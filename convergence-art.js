@@ -88,7 +88,7 @@ function buildConvergenceProbeAtlas(){
  }
 }
 function initConvergenceUI(){
- const dock=updateAbilityDock;updateAbilityDock=function(dt){dock(dt);for(let i=0;i<dockRefs.length;i++){const k=dockNames[i],r=dockRefs[i];r.root.setAttribute('data-auto',autoEnabled(k)?'true':'false');const hint=r.root.children[4];if(hint)hint.textContent=({SWP:'RMB POINT',SLC:'SPACE',NAM:'Q',DRN:'PRESS R',CLR:'2× LMB + HOLD'})[k];}};
+ 
  const render=renderOffers;renderOffers=function(){render();for(let i=0;i<currentOffers.length;i++){const u=currentOffers[i],b=currentOfferButtons[i];b.setAttribute('data-kind',u.automation?'automation':u.weaponLegend?'legendary':u.mythic?'mythic':u.hybrid?'hybrid':'ordinary');}$('draft-copy').textContent=p.loadoutChosen?'Shape the instrument. Automation unlocks at weapon upgrade 10.':'BLK and SLC are equipped. Choose another weapon.';};
  // Permanent mechanics improve a run's unlocked automation, without bypassing acquisition.
  const acquire=takeOffer;takeOffer=function(u){const ok=acquire(u);if(ok&&u.automation&&u.weapon==='SWP'&&ringRank('command3'))p.swpPriority=true;return ok;};

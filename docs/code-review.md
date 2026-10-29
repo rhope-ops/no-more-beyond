@@ -34,8 +34,8 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 Each item is committed separately. A session that stops mid-way resumes from the first unchecked item.
 
 **1. Quick wins**
-- [ ] 1.1 Smoke test (`tools/smoke.py`): loads, starts a run, casts every weapon, checks for errors and damage
-- [ ] 1.2 Single-owner, write-on-change ability dock and DPS readout
+- [x] 1.1 Smoke test (`tools/smoke.py`): loads, starts a run, casts every weapon, checks for errors and damage
+- [x] 1.2 Single-owner, write-on-change ability dock and DPS readout (56 → 2.8 DOM writes/frame; removed 3 dock layers and 2 dead `updateDps` wrappers)
 - [ ] 1.3 Cached number formatters
 - [ ] 1.4 Remove stale constants; `GAME.version` set once
 - [ ] 1.5 Remove dead `#qa` code

@@ -1,7 +1,7 @@
 /* One cached aura, one cached planet, fixed-size finale: no mass particle allocation. */
 let runClock=0,storedExperience=0,watcherDefeated=false,finaleTime=0,finaleKills=0,finaleXP=0,finaleStage=0,finaleComplete=false,energyHalo=null,planetArt=null,swarmPlanetArt=null,starArt=null;const radiantFrames=[];
 function roundElapsed(){return Math.max(runClock,time)}
-function resetRound(){signalPulse=0;runClock=storedExperience=finaleTime=finaleKills=finaleXP=finaleStage=giantCount=0;finaleComplete=false;watcherDefeated=false;buildEnergyArt();$('energy-label').textContent='STORED ENERGY / 0';$('dps-tier').textContent='BASE';$('hud').classList.remove('hidden');$('foot').classList.remove('hidden')}
+function resetRound(){signalPulse=0;runClock=storedExperience=finaleTime=finaleKills=finaleXP=finaleStage=giantCount=0;finaleComplete=false;watcherDefeated=false;buildEnergyArt();$('energy-label').textContent='STORED ENERGY / 0';hudText('dps-tier','BASE');$('hud').classList.remove('hidden');$('foot').classList.remove('hidden')}
 function absorbExperience(value){if(Number.isFinite(value)&&value>0){storedExperience+=value;pulseSignal()}}
 function energyStrength(){if(storedExperience<=0)return 0;return Math.min(1,.018+.22*Math.log1p(storedExperience)/Math.log(10001)+.8*Math.min(1,peakDps/GAME.camera.peakDps))}
 function dpsTier(value){let result=GAME.dpsTiers[0];for(const tier of GAME.dpsTiers)if(value>=tier.at)result=tier;return result}

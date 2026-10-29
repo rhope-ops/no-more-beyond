@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+"""Smoke test: the game loads, a run starts, every weapon fires and deals damage.
+
+  python3 tools/smoke.py [--shots DIR]
+
+Drives the game with real keyboard and mouse input in headless Chromium:
+BLK (hold LMB), SLC (Space), SWP (RMB drag), NAM (Q), DRN (R), CLR (double
+LMB + hold) and OVR (O). Fails if any page error occurs, the run never starts,
+or any weapon deals no damage. Exit code 0 = pass.
+"""
+import functools
+import http.server
+import sys
+import threading
+import time
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+W, H = 640, 360
+CX, CY = W // 2, H // 2
+
+
+def serve():
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv
+
+
+# Keep the player alive, NVN full, cooldowns short and a ring of tough probes nearby.
+SETUP = """() => {
+  sound = false;
+  start(); drop = 0;
+  if (typeof openingDraftPending !== 'undefined') openingDraftPending = false;
+  need = Infinity;
+  for (const k of RING_WEAPONS) acquireWeapon(k);
+  p.loadoutChosen = true;
+  for (let i = 0; i < 300; i++) {
+    makeEnemy();
+    const e = enemies.at(-1), a = i * 2.399, r = 70 + (i % 30) * 9;
+    Object.assign(e, {x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r, emerge: 0, hp: 1e9, maxHp: 1e9, speed: 0, baseSpeed: 0});
+  }
+  rebuildEnemyGrid();
+  window.__smokeKeep = setInterval(() => {
+    if (!p) return;
+    p.inv = 1e9; p.hp = p.max; need = Infinity;
+    if (typeof p.nvn === 'number') p.nvn = 1e6;
+    p.nabCd = 0; p.pathCd = 0; p.dash = 0; laserEnergy = 100;
+    if (typeof p.sliceCharges === 'number') p.sliceCharges = Math.max(1, p.sliceCharges);
+    if (state === 'upgrade') { state = 'play'; document.getElementById('up')?.classList.add('hidden'); }
+  }, 100);
+}"""
+
+
+def main():
+    shots = None
+    if "--shots" in sys.argv:
+        shots = Path(sys.argv[sys.argv.index("--shots") + 1]); shots.mkdir(parents=True, exist_ok=True)
+    srv = serve()
+    errors, failures = [], []
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+        page = browser.new_page(viewport={"width": W, "height": H})
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("console", lambda m: errors.append("console.error: " + m.text) if m.type == "error" else None)
+        page.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html")
+        page.wait_for_function("typeof start==='function' && typeof RING_WEAPONS!=='undefined' && document.readyState==='complete'", timeout=120_000)
+        time.sleep(1)
+        page.evaluate(SETUP)
+        time.sleep(1)
+        if page.evaluate("state") != "play":
+            failures.append("run did not start (state=%s)" % page.evaluate("state"))
+        mouse, kb = page.mouse, page.keyboard
+
+        def totals():
+            return page.evaluate("Object.fromEntries(ledgerNames.map((n,i)=>[n,weaponTotals[i]]))")
+
+        def snap(name):
+            if shots:
+                page.screenshot(path=str(shots / f"{name}.png"))
+
+        before = totals()
+        # BLK: hold LMB
+        mouse.move(CX + 60, CY); mouse.down(); time.sleep(2.5); mouse.up(); snap("blk")
+        # SLC: hold Space, aim, release
+        mouse.move(CX + 80, CY + 20); kb.down("Space"); time.sleep(0.8); kb.up("Space"); time.sleep(1.2); snap("slc")
+        # SWP: RMB down, drag, release
+        mouse.move(CX - 40, CY); mouse.down(button="right"); time.sleep(0.3); mouse.move(CX + 100, CY + 10, steps=5)
+        time.sleep(0.5); mouse.up(button="right"); time.sleep(2.0); snap("swp")
+        # NAM: hold Q, release
+        mouse.move(CX + 50, CY - 20); kb.down("q"); time.sleep(0.6); kb.up("q"); time.sleep(4.0); snap("nam")
+        # DRN: press R
+        kb.down("r"); time.sleep(0.2); kb.up("r"); time.sleep(4.0); snap("drn")
+        # CLR: double-click LMB, hold the second click, release
+        mouse.move(CX + 70, CY); mouse.click(CX + 70, CY); mouse.down(); time.sleep(2.5); mouse.up(); time.sleep(1.5); snap("clr")
+        # OVR: press O
+        kb.down("o"); time.sleep(0.2); kb.up("o"); time.sleep(2.0); snap("ovr")
+        after = totals()
+        stats = page.evaluate("({version: GAME.version, enemies: enemies.length, time: +time.toFixed(2), simMs: +perf.simMs.toFixed(2), drawMs: +perf.drawMs.toFixed(2), dpsText: $('dps-value').textContent, dock: [...document.querySelectorAll('#ability-dock > *')].map(e => e.textContent.replace(/\\s+/g, ' ').trim()).join(' | ')})")
+        browser.close()
+    srv.shutdown()
+
+    dealt = {k: after[k] - before.get(k, 0) for k in after}
+    for weapon in ["BLK", "SLC", "SWP", "NAM", "DRN", "CLR"]:
+        if dealt.get(weapon, 0) <= 0:
+            failures.append(f"{weapon} dealt no damage")
+    if stats["dpsText"] in ("", "0"):
+        failures.append("DPS readout never updated")
+    if "RDY" not in stats["dock"] and "LOCK" not in stats["dock"]:
+        failures.append("ability dock shows no state")
+    print("damage dealt:", {k: round(v) for k, v in dealt.items() if k != "DISCHARGE"})
+    print("state:", stats)
+    for e in errors[:10]:
+        print("ERROR:", e[:300])
+    if errors:
+        failures.append(f"{len(errors)} page error(s)")
+    if failures:
+        print("SMOKE FAIL:", "; ".join(failures))
+        sys.exit(1)
+    print("SMOKE PASS")
+
+
+if __name__ == "__main__":
+    main()

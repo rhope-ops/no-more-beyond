@@ -194,7 +194,8 @@ function updateRelicDps(dt){
  let stage=0;for(let i=1;i<counts.length;i++)if(enemies.length>=counts[i]&&roundElapsed()+advance>=times[i])stage=i;
  if(stage>pressureStage){pressureStage=stage;pickupNotice='SWARM HORIZON '+stage+' / '+enemies.length.toLocaleString()+' CONTACTS';pickupNoticeUntil=elapsed+2;}
  pressureCamera=Math.min(pressureCamera,zooms[stage]);cameraTarget=pressureCamera;
- dpsHudClock+=dt;if(dpsHudClock>=1/30){dpsHudClock%=1/30;$('dps-value').textContent=formatDps(displayDps);$('dps-tier').textContent=dpsTier(peakDps).name;}
+ 
+dpsHudClock+=dt;if(dpsHudClock>=1/30){dpsHudClock%=1/30;hudText('dps-value',formatDps(displayDps));hudText('dps-tier',dpsTier(peakDps).name);}
 }
 function updateRelicHUD(){
  if(!p||elapsed-relicHUDAt<.1)return;relicHUDAt=elapsed;
