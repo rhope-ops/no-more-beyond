@@ -16,7 +16,4 @@ function applyXenoOfferCards(){
 function installXenoRelic(){
  GAME.presentation.cards='Xenoform Relic / purpose-driven vector art + static glass';
  const previous=renderOffers;renderOffers=function(...args){const result=previous.apply(this,args);applyXenoOfferCards();return result;};
- if(typeof document.querySelectorAll!=='function'||typeof location==='undefined'||location.hostname!=='terminal.local'||location.hash!=='#qa')return;
- const b=document.createElement('button');b.id='relic-offer-review';b.textContent='RELIC OFFER REVIEW';b.style.cssText='position:fixed;top:8px;right:8px;z-index:110';
- b.onclick=()=>{start();drop=0;openingDraftPending=false;need=Infinity;p.inv=1e6;p.loadoutChosen=true;runClock=550;for(const k of RING_WEAPONS)acquireWeapon(k);p.weaponRanks.BLK=1;state='upgrade';currentOffers=['BLK_force','shortDivision','postcognition'].map((id,i)=>({...designCard(id),tier:RARITIES[[0,4,5][i]]}));renderOffers();$('up').classList.remove('hidden');sceneDirty=true;};document.body.append(b);
-}
+ }

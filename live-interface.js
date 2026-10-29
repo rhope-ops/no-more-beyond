@@ -29,7 +29,7 @@ function liveDrawResource(){
  ctx.restore();
 }
 function installLiveInterface(){
- NVN.costs={SLC:30,CLR:50,NAM:75,OVR:100};
+ 
  const begin=start;start=function(){begin();Object.assign(liveOVR,{capacity:2,elapsed:0,recharge:0,active:false,ready:true,breakAge:10,clock:0,speed:1,ticking:false});};$('start').onclick=start;$('again').onclick=start;
  timeScale=()=>liveOVR.ticking?liveOVR.speed:liveWorldSpeed();
  const emit=emitRingBullets;emitRingBullets=function(...args){const n=bullets.length;emit(...args);for(let i=n;i<bullets.length;i++){bullets[i].liveOvr=liveOVR.active;bullets[i].liveExited=false;}};
@@ -49,13 +49,7 @@ function installLiveInterface(){
   const host=$('cards');let scale=()=>{const s=Math.max(.2,Math.min(1,(innerWidth-90-48)/1800,(innerHeight-240)/680));host.style.setProperty('--card-scale',s);};scale();addEventListener('resize',scale);
  }
 
- if(typeof location!=='undefined'&&location.hostname==='terminal.local'&&location.hash==='#qa'){
-  const qa=document.createElement('nav');qa.style.cssText='position:fixed;right:10px;top:40px;z-index:110;display:flex;gap:6px';
-  for(const label of ['FIVE CARDS','OVR FIELD']){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{if(developerPaused)toggleDeveloperPause();start();drop=0;openingDraftPending=false;need=Infinity;p.inv=1e6;for(const k of RING_WEAPONS)acquireWeapon(k);p.loadoutChosen=true;runClock=550;
-   if(label==='FIVE CARDS'){state='upgrade';p.cardChoices=5;currentOffers=['BLK_force','shortDivision','postcognition','sunshard','eventHorizon'].map((id,i)=>({...designCard(id),tier:RARITIES[[0,4,5,5,4][i]]}));renderOffers();$('up').classList.remove('hidden');}
-   else{rocks=[];rockGrid.clear();hives.clear();p.nvn=100;liveActivateOVR();liveOVR.elapsed=.25;liveOVR.clock=.25;cameraZoom=cameraTarget=1;draw();toggleDeveloperPause();}
-   sceneDirty=true;};qa.append(b);}document.body.append(qa);
- }
+ 
  GAME.uiVersion=41;
  GAME.presentation.hud='Approved native radial instruments / OVR';
 }

@@ -36,10 +36,10 @@ Each item is committed separately. A session that stops mid-way resumes from the
 **1. Quick wins**
 - [x] 1.1 Smoke test (`tools/smoke.py`): loads, starts a run, casts every weapon, checks for errors and damage
 - [x] 1.2 Single-owner, write-on-change ability dock and DPS readout (56 → 2.8 DOM writes/frame; removed 3 dock layers and 2 dead `updateDps` wrappers)
-- [ ] 1.3 Cached number formatters
-- [ ] 1.4 Remove stale constants; `GAME.version` set once
-- [ ] 1.5 Remove dead `#qa` code
-- [ ] 1.6 Remove NAM Automation
+- [x] 1.3 Cached number formatters
+- [x] 1.4 Stale constants removed: NVN costs live only in `GAME.nevenite.costs`; `GAME.version` set once in `catalog.js` (8 overrides removed)
+- [x] 1.5 Dead `#qa` code removed (14.9 KB across 11 files)
+- [x] 1.6 NAM Automation removed at its source (design.js), plus the v36 shim that stripped it at runtime; smoke test now guards it
 
 **2. Three-path weapon split** (one owning file per weapon and for drafting; delete superseded layers)
 - [ ] 2.1 Design the path/rank data model from the Card Editor

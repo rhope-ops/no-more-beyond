@@ -42,7 +42,7 @@ function observeSwarmFrame(sim,draw,rawDt){
  if(g.window>=SWARM_DENSITY.windowSeconds)evaluateSwarmWindow();
 }
 function installAdaptiveSwarm(){
- GAME.version=32;GAME.swarmDensity={...SWARM_DENSITY,default:'auto',modes:['auto','standard','extended']};
+ GAME.swarmDensity={...SWARM_DENSITY,default:'auto',modes:['auto','standard','extended']};
  const load=loadMeta;loadMeta=function(){let raw=null;try{raw=JSON.parse(localStorage.getItem('nmb-progression-v1')||'null');}catch{}load();meta.settings.swarmDensity=['auto','standard','extended'].includes(raw?.settings?.swarmDensity)?raw.settings.swarmDensity:'auto';meta.version=31;saveMeta();};
  const begin=start;start=function(){begin();if(state==='play')resetAdaptiveSwarm();};$('start').onclick=start;$('again').onclick=start;
  const record=recordFrame;recordFrame=function(sim,draw,rawDt){record(sim,draw,rawDt);observeSwarmFrame(sim,draw,rawDt);};

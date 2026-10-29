@@ -403,25 +403,7 @@ function drawRelicArrival(){
  else{const t=1-impact,z=1/cameraZoom;for(let i=0,n=signalQuiet?4:10;i<n;i++){const a=i*2.399,r=t*(60+i*8),x=s.x+Math.cos(a)*r,y=s.y+Math.sin(a)*r*.5-Math.sin(t*Math.PI)*(15+i*3);ctx.globalAlpha=impact*.8;ctx.drawImage(rockChip,x-3*z,y-3*z,6*z,6*z);}if(impact>.86&&!signalQuiet&&meta.settings.flourishes!==false&&!signalMedia?.matches){ctx.globalAlpha=(impact-.86)*1.2;ctx.fillStyle='#d7f4ef';ctx.fillRect(0,0,W,H);}}
  ctx.restore();
 }
-function installRelicQA(){
- if(typeof location==='undefined'||location.hostname!=='terminal.local'||location.hash!=='#qa')return;
- const bar=$('ring-qa');
- function field(){
-  start();drop=0;need=Infinity;p.inv=1e6;time=runClock=12;
-  for(const key of RING_WEAPONS)acquireWeapon(key);p.autoArsenal=p.castSweep=p.castNam=p.autoDrone=false;
-  const r=rocks.find(r=>r.opening);awakenSpire(r,true);const h=hives.get(hiveKey(r));h.rise=2.4;h.broken=true;h.brokenAt=time-1.2;
-  for(let i=0;i<220;i++){makeEnemy();const e=enemies.at(-1),a=i*2.399,d=65+Math.sqrt(Math.random())*330;Object.assign(e,{x:Math.cos(a)*d,y:Math.sin(a)*d,emerge:0,type:[0,1,2,4,5][i%5],elite:false,giant:0,bodyScale:1,hp:5000,maxHp:5000,reflector:false,auraMask:0});}
-  cameraZoom=cameraTarget=1.35;rebuildEnemyGrid();storedExperience=25;floorDirty=true;
- }
- function freeze(){elapsed+=.2;updateAbilityDock(.1);draw();toggleDeveloperPause();}
- for(const [label,action] of [
-  ['QA / NAM',()=>{field();spawnNam({x:120,y:-30});const n=namCores[0];n.stage='vortex';n.t=.7;liveVortices=1;captureNab();for(const q of namIntake)if(q.life>0)q.life=q.duration*.68;freeze();}],
-  ['QA / SWP',()=>{field();strike={a:{x:-230,y:30},b:{x:230,y:30},t:.62,last:.5,width:20};freeze();}],
-  ['QA / DRN',()=>{field();p.drnCount=5;p.drnCd=0;deployDrone();updateDrone(.4);freeze();}],
-  ['QA / SPIRE',()=>{field();const r=rocks.find(r=>r.opening),h=hives.get(hiveKey(r));h.brokenAt=time-.35;for(let i=0;i<20;i++){makeEnemy(false,r);enemies.at(-1).emerge=.1+i*.043;}freeze();}],
-  ['QA / RESULT',()=>{field();kills=1234;level=28;runClock=477;weaponTotals[0]=1219000;weaponTotals[1]=530000;weaponTotals[3]=800000;peakDps=165000;finish(false);draw();}]
- ]){const b=document.createElement('button');b.textContent=label;b.onclick=action;bar.append(b);}
-}
+
 
 function installRelic(){
  relicFallbackPilot=drawCompactPilot;
@@ -452,7 +434,7 @@ function installRelic(){
   for(let i=relicCrawlers.length-1;i>=0;i--){const e=relicCrawlers[i];if(e.hp<=0||e.emerge<=0||!e.hive||e.hive.destroyed){e.relicCrawlTracked=false;relicCrawlers[i]=relicCrawlers.at(-1);relicCrawlers.pop();}}
  };
  const drawBase=draw;draw=function(){relicDebrisLeft=RELIC.spireDebrisBudget;relicRenderFrame++;drawBase();};
- const init=initPressureUI;initPressureUI=function(){init();const r=dockRefs[4];if(r?.root.children[4])r.root.children[4].textContent='2× LMB + HOLD';installRelicQA();};
+ const init=initPressureUI;initPressureUI=function(){init();const r=dockRefs[4];if(r?.root.children[4])r.root.children[4].textContent='2× LMB + HOLD';};
  fireRingRifle=function(){
   const m=relicMuzzle();emitRingBullets(m.x,m.y,p.count,aim,Math.min(Math.PI*1.6,.075*Math.max(0,p.count-1)));
   p.rifleFlash=.045;p.rifleVolley=(p.rifleVolley||0)+1;

@@ -83,6 +83,14 @@ def main():
             if shots:
                 page.screenshot(path=str(shots / f"{name}.png"))
 
+        rules = page.evaluate("""() => ({
+          namAutomation: RING_CARDS.some(u => u.automation && u.weapon === 'NAM') || convergenceAutos.includes('NAM'),
+          nvnCosts: JSON.stringify(NVN.costs) === JSON.stringify(GAME.nevenite.costs),
+          interdictBossOnly: JSON.stringify(GAME.commandAuras.bossOnly) === '["Interdict"]',
+        })""")
+        if rules["namAutomation"]: failures.append("NAM Automation is offered (design: NAM is never automated)")
+        if not rules["nvnCosts"]: failures.append("NVN costs differ from GAME.nevenite.costs")
+        if not rules["interdictBossOnly"]: failures.append("Interdict is not boss-only")
         before = totals()
         # BLK: hold LMB
         mouse.move(CX + 60, CY); mouse.down(); time.sleep(2.5); mouse.up(); snap("blk")

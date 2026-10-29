@@ -80,13 +80,13 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 |---|---|---|---|---|
 | 1 | `bench.js` | 6 | 8 | 0 |
 | 2 | `xeno-relic.js` | 4 | 6 | 0 |
-| 3 | `xeno-game.js` | 2 | 3 | 1 |
+| 3 | `xeno-game.js` | 1 | 3 | 1 |
 | 4 | `card-art.js` | 261 | 1 | 1 |
 | 5 | `recursive-fractal.js` | 3 | 3 | 0 |
 | 6 | `start-fractal.js` | 3 | 3 | 0 |
 | 7 | `catalog.js` | 5 | 0 | 0 |
 | 8 | `arsenal.js` | 13 | 22 | 0 |
-| 9 | `performance.js` | 3 | 8 | 0 |
+| 9 | `performance.js` | 4 | 10 | 0 |
 | 10 | `progression.js` | 12 | 19 | 0 |
 | 11 | `expansion.js` | 15 | 25 | 0 |
 | 12 | `camera.js` | 2 | 6 | 0 |
@@ -96,29 +96,29 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 16 | `drone.js` | 8 | 10 | 0 |
 | 17 | `orbital.js` | 11 | 20 | 0 |
 | 18 | `density.js` | 13 | 30 | 0 |
-| 19 | `moon.js` | 21 | 15 | 29 |
-| 20 | `refinement.js` | 14 | 16 | 23 |
+| 19 | `moon.js` | 22 | 15 | 28 |
+| 20 | `refinement.js` | 14 | 16 | 22 |
 | 21 | `sculpt.js` | 15 | 13 | 16 |
-| 22 | `pressure.js` | 16 | 20 | 22 |
-| 23 | `ring.js` | 70 | 65 | 40 |
-| 24 | `relic.js` | 41 | 46 | 16 |
+| 22 | `pressure.js` | 14 | 19 | 21 |
+| 23 | `ring.js` | 67 | 64 | 40 |
+| 24 | `relic.js` | 39 | 43 | 16 |
 | 25 | `siege.js` | 27 | 31 | 26 |
-| 26 | `siege-art.js` | 31 | 26 | 5 |
+| 26 | `siege-art.js` | 30 | 25 | 5 |
 | 27 | `convergence.js` | 36 | 34 | 20 |
 | 28 | `convergence-enemies.js` | 15 | 12 | 7 |
-| 29 | `convergence-art.js` | 20 | 21 | 12 |
+| 29 | `convergence-art.js` | 19 | 21 | 11 |
 | 30 | `memory.js` | 18 | 16 | 9 |
 | 31 | `pyramid-data.js` | 18 | 0 | 0 |
-| 32 | `design.js` | 50 | 41 | 55 |
+| 32 | `design.js` | 49 | 40 | 55 |
 | 33 | `card-copy.js` | 12 | 4 | 1 |
-| 34 | `astral.js` | 19 | 15 | 4 |
+| 34 | `astral.js` | 18 | 14 | 4 |
 | 35 | `adaptive-swarm.js` | 6 | 12 | 7 |
 | 36 | `editor-copy.js` | 43 | 0 | 0 |
-| 37 | `nevenite.js` | 12 | 17 | 11 |
-| 38 | `fidelity.js` | 11 | 8 | 3 |
+| 37 | `nevenite.js` | 11 | 16 | 9 |
+| 38 | `fidelity.js` | 9 | 8 | 2 |
 | 39 | `live-optics.mjs` | 5 | 1 | 0 |
 | 40 | `live-hud.mjs` | 24 | 24 | 2 |
-| 41 | `live-interface.js` | 6 | 9 | 4 |
+| 41 | `live-interface.js` | 5 | 9 | 4 |
 | 42 | `index.html (inline core)` | 45 | 62 | 0 |
 
 Imported ES modules (via `live-hud.mjs`): `hud-model.mjs`, `hud-visuals.mjs`, `dilation-model.mjs`
@@ -171,7 +171,5 @@ Functions wrapped by 3+ files, in install order. The **last** file listed runs f
 | `terrain` | `index.html (inline core)` | `ring.js` → `siege-art.js` → `design.js` |
 | `timeScale` | `arsenal.js` | `convergence.js` → `design.js` → `live-interface.js` |
 | `triggerAutoDrone` | `orbital.js` | `moon.js` → `refinement.js` → `pressure.js` |
-| `updateAbilityDock` | `moon.js` | `refinement.js` → `convergence-art.js` → `fidelity.js` |
-| `updateDps` | `camera.js` | `moon.js` → `pressure.js` → `design.js` |
 | `updateDrone` | `drone.js` | `moon.js` → `pressure.js` → `ring.js` |
 <!-- GENERATED:END -->

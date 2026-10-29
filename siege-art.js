@@ -175,11 +175,7 @@ function drawSiegeFinale(){
  if(t>=3.2&&t<3.42){ctx.globalAlpha=(1-(t-3.2)/.22)*.7;ctx.fillStyle='#d9fff4';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}
  ctx.textAlign='left';ctx.font='600 12px NMB';ctx.fillStyle='#bcdfd8';ctx.fillText(t<3.2?'ACCUMULATED ENERGY / CRITICAL':t<6?'MACHINE INTEGRITY / LOST':'TRAJECTORY / BEYOND',W*.07,H*.12);ctx.font='500 10px NMB';ctx.fillStyle='#7bacae';ctx.fillText(t<3.2?'THE STRUCTURE RESPONDS.':'ORIGIN UNKNOWN. PURPOSE UNKNOWN.',W*.07,H*.12+22);ctx.restore();
 }
-function installSiegeQA(){if(typeof location==='undefined'||location.hostname!=='terminal.local'||location.hash!=='#qa')return;const bar=$('ring-qa');for(const [label,fn] of [
- ['QA / 45K',()=>{start();drop=0;need=Infinity;p.inv=1e6;time=runClock=720;rocks=[];rockGrid.clear();hives.clear();siegeBossIndex=4;nextKillEruption=Infinity;for(let i=0;i<45000;i++){makeEnemy();const e=enemies.at(-1),a=i*2.399963229728653,r=40+Math.sqrt((i+.5)/45000)*1250;Object.assign(e,{x:Math.cos(a)*r,y:Math.sin(a)*r,emerge:0,elite:false,giant:0,bodyScale:1,hp:1e8,baseSpeed:0,speed:0,auraMask:0,reflector:false});}rebuildEnemyGrid();updateDps(0);cameraZoom=cameraTarget=.42;draw();toggleDeveloperPause();}],
- ['QA / BOSSES',()=>{start();drop=0;need=Infinity;p.inv=1e6;time=runClock=240;for(let j=0;j<3;j++){const e=spawnSiegeBoss(j);e.x=180+Math.cos(j*2.1)*160;e.y=100+Math.sin(j*2.1)*160;e.bossTimer=.01;}updateSiegeBosses(.02);cameraZoom=cameraTarget=1.2;rebuildEnemyGrid();draw();toggleDeveloperPause();}],
- ['QA / EXTERIOR',()=>{start();drop=0;need=Infinity;p.inv=1e6;p.x=850;p.y=650;cameraZoom=cameraTarget=.75;floorDirty=true;draw();toggleDeveloperPause();}]
- ]){const b=document.createElement('button');b.textContent=label;b.onclick=fn;bar.append(b);}}
+
 function installSiegeArt(){
  buildSiegeArt();preloadSiegeArt();drawGround=drawSiegeGround;drawCompactPilot=drawSiegePilot;relicMuzzle=siegeMuzzle;drawArsenal=drawSiegeNAM;drawCLR=drawSiegeCLR;drawRocks=drawSiegeSpires;buildRingFinale=buildSiegeFinale;drawCataclysm=drawSiegeFinale;relicBeam=siegeBeam;drawWeaponAftermath=drawSiegeAftermath;
  const deployArt=drawDrone;drawDrone=function(){const previous=droneSprite;droneSprite=siegeDroneBody;deployArt();droneSprite=previous;};const hunterArt=drawAutoDrone;drawAutoDrone=function(){const previous=droneSprite;droneSprite=siegeDroneBody;hunterArt();droneSprite=previous;};

@@ -163,7 +163,7 @@ function initSiegeUI(){
 }
 function installSiege(){
  updateCollisionRadii=function(){for(const r of rocks)r.collisionRadius=isSpentSpire(r)?0:spireHeight(r)<30?r.r*.28:r.r;};
- GAME.version=28;progressionAt=siegeProgressAt;GAME.progression.targetLevel=50;GAME.progression.bankHotkey='C';
+ progressionAt=siegeProgressAt;GAME.progression.targetLevel=50;GAME.progression.bankHotkey='C';
  const load=loadMeta;loadMeta=function(){let old;try{old=JSON.parse(localStorage.getItem('nmb-progression-v1')||'null');}catch{}load();meta.settings.upgradeKey=old?.settings?.upgradeKey||'KeyC';if(!old?.settings?.v28Audio){if(old?.settings?.musicVolume===undefined||old.settings.musicVolume===.65)meta.settings.musicVolume=.8;if(old?.settings?.effectsVolume===undefined||old.settings.effectsVolume===.8)meta.settings.effectsVolume=.55;meta.settings.v28Audio=true;}meta.version=28;};
  const startBase=start;start=function(){if(!siegeArtReady){$('start').disabled=true;$('start').innerHTML='PREPARING FIELD<small>Loading surface and optical geometry</small>';return;}startBase();if(state!=='play')return;siegeBosses.length=0;siegeBossIndex=siegeBossKills=siegeBreachBirths=0;siegeXpIssued=siegePressureClock=siegeBreachClock=0;siegeKillRate=2;siegeKillsAt=0;levelQueueActive=false;p.firing=p.running=false;p.gaitPhase=0;p.moveX=p.moveY=0;p.masteredFamily=false;p.globalConvergence=1;normalizeSiegeBuild(p);ringTerrain?.forEach((r,i)=>{if(!r.opening&&!r.ringRidge&&!r.spawnRole&&i%6===4)r.spawnRole='elite';});updateSiegeControlCopy();};$('start').onclick=start;$('again').onclick=start;
  const make=makeEnemy;makeEnemy=function(boss=false,source=null){if(!boss&&source?.spawnRole==='boss'){const h=hives.get(hiveKey(source));if(h&&h.broken&&!h.bossReleased){h.bossReleased=true;spawnSiegeBoss(source.bossKind||0,source);}return;}if(enemies.length>=SWARM_LIMIT)return;const n=enemies.length;make(boss,source);if(n===enemies.length)return;const e=enemies.at(-1);e.bossKind=-1;e.nabNext=null;e.breach=false;e.siegeLabel='';if(!e.auraMask){e.fieldHP=e.fieldMax=0;e.fieldBrokenUntil=-1;}if(source?.spawnRole==='elite'&&!e.elite){e.elite=true;e.hp*=4;e.maxHp=e.hp;e.r*=GAME.elites.scale;if(!e.ringTracked){e.ringTracked=true;ringEliteCasters.push(e);}if(auraSources.length<RING.auraLimit&&Math.random()<.25)assignAura(e);}return e;};
@@ -188,7 +188,7 @@ function installSiege(){
  const emit=emitRingBullets;emitRingBullets=function(x,y,count,angle,spread,power=1){const available=Math.max(0,SIEGE.shotLimit-bullets.length),n=bullets.length;emit(x,y,Math.min(16,count,available),angle,spread,power);for(let i=n;i<bullets.length;i++){const b=bullets[i];b.age=0;b.startX=x;b.startY=y;b.width=Math.min(2.5,p.blkWidth*.45);b.pierce=Math.min(3,p.pierce);}};
  const segment=hitSegment;hitSegment=function(ax,ay,bx,by,width,damage,kind){if(ax*ax+ay*ay<=RING.radius**2&&bx*bx+by*by>RING.radius**2){const q=ringExitPoint(ax,ay,bx,by);bx=q.x;by=q.y;}return segment(ax,ay,bx,by,width,damage,kind);};
  const awake=awakenSpire;awakenSpire=function(r,...args){const out=awake(r,...args),h=hives.get(hiveKey(r));if(h&&r.spawnRole==='boss'&&!h.siegeHull){h.hp=h.maxHp*=2;h.siegeHull=true;}return out;};
- const init=initPressureUI;initPressureUI=function(){init();initSiegeUI();installSiegeQA();};
+ const init=initPressureUI;initPressureUI=function(){init();initSiegeUI();};
  const ascend=beginCataclysm;beginCataclysm=function(){if(state==='play')settleSiegeDeaths(Infinity);return ascend();};
  installSiegeArt();
 }
