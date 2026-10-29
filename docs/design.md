@@ -78,7 +78,6 @@ NVN is the in-run fuel for manual power casts. Destroyed enemies drop NVN pickup
 > * **When it is spent:** once, when a manual activation commits. Cancelled aiming costs nothing. Without enough NVN, the cast does not happen and no cooldown or charge is used. A committed SLC blocked by Interdict still pays.
 > * **One payment covers everything the cast generates:** SLC echoes, Legion shadows and Return Vector; NAM multi-core output and Singularity's repeat collapses; CLR follow-ups, Pressure Lance and Culmination.
 > * **Refunds:** cooldown refunds never refund NVN. Upgrades that increase potency or geometry never raise the cost.
-> * **NAM Automation** spends no NVN and cannot drain the manual reserve.
 > * **Collection:** collection radius, pickup speed, Magnet and arena-wide collection apply to both EXP and NVN. XP-gain bonuses apply to EXP only. A full NVN pool keeps pickups on the field rather than destroying them.
 
 Provisional costs **[OPEN]**: SLC 30, CLR 50, NAM 75. OVR readiness threshold 100. These are the live values in v37 (set in `live-interface.js`); older values in `catalog.js` and `nevenite.js` (20 / 35 / 40) are overwritten at startup. Starting capacity and cost reductions live in the Card Editor.
@@ -97,7 +96,7 @@ Six weapons, each a different way of controlling space. Every weapon has three u
 | BMR, Block Rifle | Sustained aimed fire | No | Basic swarm | None |
 | SLC, Slice | Damaging teleport with arrival explosion | Yes | Escape and burst | None |
 | SWP, Orbital Sweep | Long orbital incision across the ground | No | Dispersed artillery | Legendary after upgrade 10 |
-| NAM, Nevenium Attractor Module | Gravity well that captures then collapses | Yes | Dense Conclaves | Legendary after upgrade 10 |
+| NAM, Nevenium Attractor Module | Gravity well that captures then collapses | Yes | Dense Conclaves | None |
 | DRN, Drone Array | Passive sniper plus orbiting laser wall | No | Skitters and Darts | Legendary after upgrade 10 |
 | CLR, Concurrent Limit Removal | Charged shield-breaking fan | Yes | Bulwark shields | None |
 
@@ -133,12 +132,11 @@ A new ability for rapid repositioning and burst damage inside a time-dilation bu
 Bound to O. **[OPEN]** NVN drain rate and how OVR is acquired (starting kit, draft or permanent node).
 
 ## 7. Automation [BUILT]
-SWP, NAM and DRN each have an Automation card: a separate one-rank Legendary that becomes eligible only after that weapon reaches upgrade 10. It is never granted automatically. BMR, SLC and CLR have no Automation. Manual and automatic behavior are independent; Automation never consumes manual readiness.
+SWP and DRN each have an Automation card: a separate one-rank Legendary that becomes eligible only after that weapon reaches upgrade 10. It is never granted automatically. BMR, SLC, NAM and CLR have no Automation. Manual and automatic behavior are independent; Automation never consumes manual readiness.
 
 | Automation | Behavior | Damage and geometry |
 | :---- | :---- | :---- |
 | SWP | Strikes random enemy positions and formations. Recasts and Refraction apply. | 25% source damage; 60% width and length (provisional). |
-| NAM | Targets the densest nearby cluster. Event Horizon and Tidal Lock apply. Spends no NVN. | 25% source damage; 55% capture radius and 50% throw range (provisional). |
 | DRN | A smaller, permanent ring of micro-drones around the player. | 50% damage, continuous. No 0.25 s projectile nullification. |
 
 **[OPEN]** Additional Automation tiers are deferred to balance review.
@@ -182,13 +180,15 @@ Completing a path to rank 10 unlocks that path's Legendary as a separate card. O
 | SLC | Long Goodbye | 1 | Doubles SLC range and grants a second charge. |
 | SLC | Terminal Bloom | 1 | +5% SLC damage per enemy inside the destination explosion. |
 | SWP | Refraction | 3 | 3, 5 or 7 total paths in a narrow arc. Extra paths deal 33.3%, 66.6% or 100% damage. All paths preview. Applies to Automation. |
-| NAM | Event Horizon | 2 | Rank 1 doubles NAM radius; rank 2 triples it (replacing, not stacking with, rank 1). Applies to Automation. |
-| NAM | Tidal Lock | 1 | Captures hostile projectiles; each adds 1% to NAM size and damage. Applies to Automation. |
+| NAM | Event Horizon | 2 | Rank 1 doubles NAM radius; rank 2 triples it (replacing, not stacking with, rank 1). |
+| NAM | Tidal Lock | 1 | Captures hostile projectiles; each adds 1% to NAM size and damage. |
 | DRN | Diffraction | 2 | Rank 1 nullifies, rank 2 reflects, hostile projectiles anywhere inside the orbit of both manual drones and micro-drones. Passive sniper mode creates no area. |
 | CLR | Delta P | 1 | Breaking a shield transfers fracture pressure into nearby shields and exposed units. |
 | Universal | Dyson Swarm | 1 | +1 card choice for the run. |
 
 **[OPEN]** Several weapons need additional Legendaries so that each path has one. Proposals live in the Card Editor.
+
+**NAM Automation is removed** (decided October 29, 2026): NAM is manual only and has no Automation card. Section 7's NAM row is retired.
 
 ### Mythics
 | Weapon | Mythic | Transformation |
@@ -423,8 +423,8 @@ Each needs a decision. Items 1–12 came from consolidating the legacy document;
 > 10. **Indivisible tuning.** Shield values, vulnerability window, attacks.
 > 11. **Balance.** Level curve, camera thresholds, crit, Automation tiers, geometry budgets.
 > 12. **6 FPS regression.** Highest priority technical issue. Measure with the benchmark (`#bench`) before and after any fix.
-> 13. **Postcognition values.** This document says 0.33 s delay at 100% damage; the code and in-game card say 0.35 s at 150% for both rifles. The Card Editor value should decide.
-> 14. **Card text vs card behavior.** In-game card text comes from a Card Editor snapshot written for the three-path system (Force / Generation / Recurrence), but gameplay still runs the two-path system (Force / Multiplicity). Players can read text that doesn't match the effect until the three-path split is built.
+> 13. **Postcognition values.** This document says 0.33 s delay at 100% damage; the code and in-game card say 0.35 s at 150% for both rifles. **Decided:** the design doc and Card Editor override the code; the code changes to match.
+> 14. **Card text vs card behavior.** In-game card text comes from a Card Editor snapshot written for the three-path system (Force / Generation / Recurrence), but gameplay still runs the two-path system (Force / Multiplicity). **Decided:** build the three-path split in gameplay; wherever code values differ from the design doc or Card Editor, the doc and editor win.
 > 15. **SLC charges.** Section 5 previously said two charges; v37 has one at base and a second from Long Goodbye. Corrected in Section 5; confirm that is the intent.
 > 16. **Missing art generator.** `card-art.js` says it is generated by `scripts/build-card-art.cjs`, which was not exported from the old environment. Card art can only be edited by hand until it is recovered or rebuilt.
 > 17. **Old QA tools.** Several developer test panels only activate on the old environment's host (`terminal.local`) and are inert now. Remove them or re-gate them to `#qa` on any host.
