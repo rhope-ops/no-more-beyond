@@ -29,6 +29,10 @@ Then open http://localhost:8000.
 - **Card names, text and per-rank values:** Card Editor
 - **Code:** this repository
 
+## Benchmark
+
+Add `#bench` to the game URL to run the seeded performance benchmark (about 75 seconds). See [`bench/README.md`](bench/README.md).
+
 ## Syncing cards from the Card Editor
 
 The Card Editor is where card names, text, rarity and display rows are edited. To bring edits into the game, ask Claude to "sync cards". It exports the editor's data, then runs:

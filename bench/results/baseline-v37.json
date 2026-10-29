@@ -1,0 +1,78 @@
+{
+ "meta": {
+  "version": 37,
+  "ui": 41,
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+  "viewport": "1280x720",
+  "dpr": 1,
+  "date": "2026-10-29T22:58:21.524Z",
+  "harness": "headless Chromium + SwiftShader (relative comparisons only)",
+  "pageErrors": []
+ },
+ "results": [
+  {
+   "id": "swarm-1500",
+   "scenario": "1,500 probes, idle",
+   "avgFps": 4.1,
+   "p50Ms": 200,
+   "p95Ms": 433.3,
+   "p99Ms": 633.3,
+   "worstMs": 633.3,
+   "slowFramePct": 100,
+   "simMs": 7.18,
+   "drawMs": 2.83,
+   "probes": 1500,
+   "projectiles": 0,
+   "renderer": "WebGL2",
+   "quality": 100
+  },
+  {
+   "id": "swarm-4000",
+   "scenario": "4,000 probes, idle",
+   "avgFps": 4.9,
+   "p50Ms": 200,
+   "p95Ms": 333.4,
+   "p99Ms": 383.5,
+   "worstMs": 383.5,
+   "slowFramePct": 100,
+   "simMs": 13.08,
+   "drawMs": 2.98,
+   "probes": 4000,
+   "projectiles": 0,
+   "renderer": "WebGL2",
+   "quality": 100
+  },
+  {
+   "id": "bmr-4000",
+   "scenario": "4,000 probes, BLK firing",
+   "avgFps": 4.3,
+   "p50Ms": 216.6,
+   "p95Ms": 350,
+   "p99Ms": 400,
+   "worstMs": 400,
+   "slowFramePct": 100,
+   "simMs": 15.08,
+   "drawMs": 3.84,
+   "probes": 4000,
+   "projectiles": 1,
+   "renderer": "WebGL2",
+   "quality": 100
+  },
+  {
+   "id": "arsenal-4000",
+   "scenario": "4,000 probes, BLK firing, all weapons owned",
+   "avgFps": 4.5,
+   "p50Ms": 216.6,
+   "p95Ms": 300,
+   "p99Ms": 350,
+   "worstMs": 350,
+   "slowFramePct": 100,
+   "simMs": 12.81,
+   "drawMs": 3.04,
+   "probes": 4000,
+   "projectiles": 0,
+   "renderer": "WebGL2",
+   "quality": 100
+  }
+ ]
+}
