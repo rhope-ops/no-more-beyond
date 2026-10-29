@@ -29,6 +29,16 @@ Then open http://localhost:8000.
 - **Card names, text and per-rank values:** Card Editor
 - **Code:** this repository
 
+## Syncing cards from the Card Editor
+
+The Card Editor is where card names, text, rarity and display rows are edited. To bring edits into the game, ask Claude to "sync cards". It exports the editor's data, then runs:
+
+```
+python3 tools/sync_cards.py <export-dir>
+```
+
+This rewrites `data/cards.json` (the versioned record) and regenerates `editor-copy.js` (what the game reads). Never edit `editor-copy.js` by hand. Gameplay stat values live in code and are not changed by a sync.
+
 ## Versions
 
 Each published build is tagged (`v37`, `v38`, …). Imported from the published artifact at v37 on 2026-10-29.

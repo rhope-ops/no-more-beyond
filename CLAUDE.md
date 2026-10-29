@@ -3,7 +3,7 @@
 ## Sources of truth
 - Read `CODEMAP.md` first; open only the files a task needs. Never read `card-art.js` in full.
 - Gameplay rules: `docs/design.md`. Read only the section a task needs. Rules are tagged [BUILT], [APPROVED] or [OPEN]. Implement [APPROVED] items only; raise [OPEN] items instead of deciding them.
-- Card names, text and per-rank values: Card Editor. Do not invent card numbers in code.
+- Card names, text and per-rank values: Card Editor → `data/cards.json` via `tools/sync_cards.py`. Never hand-edit `editor-copy.js`. Do not invent card numbers in code.
 - If code and the design doc disagree, report the conflict; do not silently pick one.
 
 ## Hard constraints
