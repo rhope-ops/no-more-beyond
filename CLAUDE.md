@@ -17,6 +17,8 @@
 - Approved visual designs (e.g. the Xenoform Relic card) are references to match, not reinterpret.
 
 ## Code conventions
-- Static site, no build step. `index.html` defines load order; later modules wrap earlier functions. Keep that order intact when adding files.
+- Static site, no build step. `index.html` defines load order.
+- **Don't add wrapper layers.** Change the file that owns the system (see `CODEMAP.md`) and delete what it replaces. Legacy files still wrap each other; consolidation is in progress (`docs/code-review.md`).
+- Run `python3 tools/smoke.py` before every commit that touches game code; it must pass.
 - Tunable numbers live in `catalog.js` (`GAME`), not inline.
-- Bump `GAME.version` when publishing a new build, and tag the commit `vNN`.
+- Bump `GAME.version` (set once, in `catalog.js`) when publishing a new build; the user tags releases.

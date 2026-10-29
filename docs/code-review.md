@@ -29,11 +29,30 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 | 9 | Missing build tooling | `card-art.js` (261 KB) generator script absent | Card art can only be hand-edited |
 | 10 | No automated checks | No tests or smoke check; only manual play | Regressions found late |
 
-## Recommended order
+## Plan and progress
 
-1. **Quick wins (low risk, measurable):** single owner and write-on-change for the ability dock and DPS readout (≈ 56 → under 10 DOM writes/frame); cache number formatters; remove stale constants and `#qa` code; remove NAM Automation. Add a headless smoke test (game loads, run starts, no errors) to catch breakage.
-2. **Consolidate while building the three-path split.** The split rewrites card and weapon-upgrade logic anyway. Build it as one owning module per system and delete the superseded layers, rather than adding layer 17. Each consolidation is checked with the benchmark and smoke test.
-3. **Adaptive resolution hysteresis** after a real-device benchmark confirms the thrash.
-4. **Enemy update / grid:** profile-guided tuning once the structure is consolidated.
+Each item is committed separately. A session that stops mid-way resumes from the first unchecked item.
+
+**1. Quick wins**
+- [ ] 1.1 Smoke test (`tools/smoke.py`): loads, starts a run, casts every weapon, checks for errors and damage
+- [ ] 1.2 Single-owner, write-on-change ability dock and DPS readout
+- [ ] 1.3 Cached number formatters
+- [ ] 1.4 Remove stale constants; `GAME.version` set once
+- [ ] 1.5 Remove dead `#qa` code
+- [ ] 1.6 Remove NAM Automation
+
+**2. Three-path weapon split** (one owning file per weapon and for drafting; delete superseded layers)
+- [ ] 2.1 Design the path/rank data model from the Card Editor
+- [ ] 2.2 Drafting module (offers, eligibility, taking cards)
+- [ ] 2.3–2.8 One weapon at a time: BLK, SLC, SWP, NAM, DRN, CLR
+
+**2b. Consolidate remaining systems** (one per session)
+- [ ] Run setup (`start`)
+- [ ] Enemies (`makeEnemy`, swarm update)
+- [ ] Draw pipeline
+- [ ] Saves and progression
+- [ ] World, bosses and finale
+
+**3.** Adaptive-resolution hysteresis after a real-device benchmark.
 
 A full rewrite is not recommended: the game works, and incremental consolidation removes most of the cost with far less regression risk.
