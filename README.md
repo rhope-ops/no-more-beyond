@@ -1,0 +1,33 @@
+# No More Beyond
+
+Browser-based isometric twin-stick survival roguelike. Carve controllable space through an immense swarm of alien self-replicating machines.
+
+## Run locally
+
+The game is static HTML/JS with no build step. Some modules (`.mjs`) need to be served over HTTP rather than opened as a file:
+
+```
+npx serve .
+# or
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Layout
+
+- `index.html` — entry point; loads every script in order
+- `catalog.js` — gameplay registry (`GAME`): IDs, tuning values, limits
+- `card-copy.js`, `editor-copy.js` — card text
+- Feature modules (`arsenal.js`, `siege.js`, `ring.js`, …) patch earlier systems in load order; later files override earlier ones
+- `art/`, `audio/`, `fonts/`, `assets/` — media
+
+## Source of truth
+
+- **Design:** No More Beyond — Game Design Document (Google Drive, `No More Beyond/Current`)
+- **Card names, text and per-rank values:** Card Editor
+- **Code:** this repository
+
+## Versions
+
+Each published build is tagged (`v37`, `v38`, …). Imported from the published artifact at v37 on 2026-10-29.

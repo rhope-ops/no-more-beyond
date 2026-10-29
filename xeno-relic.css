@@ -1,0 +1,67 @@
+/* The approved Xenoform Relic face with a quiet glass hover finish. */
+.card.xeno-relic{position:relative;isolation:isolate;overflow:hidden;--rarity:#a8b8b2}
+.card.xeno-relic>.card-copy,.card.xeno-relic>.card-top,.card.xeno-relic>.card-family,.card.xeno-relic>h3,.card.xeno-relic>.card-values,.card.xeno-relic>p,.card.xeno-relic>.card-bottom{position:relative;z-index:2}
+:is(#review,#cards) .card.xeno-relic h3{font-family:NMB,'Arial Narrow',sans-serif!important;font-weight:500!important;color:color-mix(in srgb,#e3eee5 85%,var(--rarity) 15%)!important}
+.relic-glass{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;background:linear-gradient(128deg,#f0fbff30,transparent 52%),linear-gradient(180deg,color-mix(in srgb,var(--rarity) 28%,transparent),color-mix(in srgb,var(--rarity) 17%,transparent) 48%,color-mix(in srgb,var(--rarity) 10%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rarity) 60%,#f3faff66),inset 0 14px 24px #f3faff0f,inset 0 -14px 24px #0000000d;transition:opacity .24s ease}
+.card.xeno-relic:is(:hover,:focus-visible,[data-relic-active=true])>.relic-glass{opacity:1}
+.card.xeno-relic .card-signature{width:34px;height:34px;position:relative;display:grid;place-items:center;flex-shrink:0;color:var(--rarity);opacity:.8;margin-right:3px}
+.card.xeno-relic .card-signature>i{position:absolute;inset:4px;border:1px solid currentColor;transform:rotate(45deg);opacity:.5;animation:relic-signal-orbit 64s linear infinite reverse;animation-play-state:running}
+.card.xeno-relic .card-signature>i+i{inset:8.333px;opacity:.45;animation:relic-signal-orbit 32s linear infinite;animation-play-state:running}
+.card.xeno-relic:is(:hover,:focus-visible,[data-relic-active=true]) .card-signature>i{animation-play-state:running}
+.card.xeno-relic .card-signature>svg,.card.xeno-relic .card-signature>b{width:15px;height:15px;position:relative;display:grid;place-items:center;z-index:1}
+.card.xeno-relic .card-signature svg{width:15px;height:15px;stroke-width:1.2;stroke:currentColor;fill:none}
+/* Same 45°→405°, 32-second linear inner-square orbit as the start screen. */
+@keyframes relic-signal-orbit{from{transform:rotate(45deg)}to{transform:rotate(405deg)}}
+#cards[data-card-system=xenoform] .card.xeno-relic{background:linear-gradient(155deg,#1a2830,#10171e 75%)!important;border:1px solid color-mix(in srgb,var(--rarity) 50%,#263d4b);border-top:4px solid var(--rarity);padding:20px;box-shadow:inset 0 0 40px #0003!important;min-height:560px!important;gap:2px}
+#cards[data-card-system=xenoform] .card.xeno-relic[data-relic-tier='4']{background:linear-gradient(150deg,#322b1f,#171d24 68%)!important}
+#cards[data-card-system=xenoform] .card.xeno-relic[data-relic-tier='5']{background:linear-gradient(150deg,#382432,#191a28 68%)!important}
+#cards[data-card-system=xenoform] .card-instrument{display:none}
+#cards[data-card-system=xenoform] .card:before,#cards[data-card-system=xenoform] .card:after{display:none}
+#cards[data-card-system=xenoform] h3{font-size:32px!important;line-height:1.2!important;min-height:43px;margin:5px 0 9px!important}
+#cards[data-card-system=xenoform] .card-family{letter-spacing:.15em!important}
+#cards[data-card-system=xenoform] .card p{font-size:15px!important;color:#c5d1d4;line-height:1.5!important}
+#cards[data-card-system=xenoform] .card .editor-flavor{font-size:12px!important;color:#9ca6b2!important}
+#cards[data-card-system=xenoform] .card-values{min-height:86px}
+#cards[data-card-system=xenoform] .card-values div{font-size:13px}
+#cards[data-card-system=xenoform] .card-values span{font-size:10px}
+#cards[data-card-system=xenoform] .card-values b,#cards[data-card-system=xenoform] .card-values em{text-align:left!important}
+#cards[data-card-system=xenoform] .card-bottom{margin-top:auto!important;min-height:49px}
+.xeno-art{height:155px;flex-shrink:0;position:relative;display:grid;place-items:center;margin:8px 0 15px;width:100%;color:var(--rarity);background:radial-gradient(ellipse at center,color-mix(in srgb,var(--rarity) 12%,transparent),transparent 68%)}
+.xeno-art>svg{height:128px!important;width:100%!important;stroke:currentColor;fill:none;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--rarity) 45%,transparent))}
+.xeno-art>span{position:absolute;bottom:0;font-size:9px;letter-spacing:.18em;opacity:.7}
+@media(prefers-reduced-motion:reduce){.card.xeno-relic .card-signature>i{animation:none!important}.relic-glass{transition:none}}
+#cards[data-card-system=xenoform] .card.xeno-relic:is(:hover,:focus-visible){transform:none!important;border-color:var(--rarity)}
+
+/* One physical card face at every offer count. Extra cards wrap as whole cards. */
+#review[data-view='2'] .review-columns{display:none}
+#review[data-view='2'] .review-grid{display:grid;grid-template-columns:repeat(auto-fit,360px)!important;justify-content:center;gap:20px;align-items:start;overflow:visible}
+#review[data-view='2'] .upgrade-slot{width:360px!important;min-width:360px;max-width:360px;flex:none;gap:8px;align-items:stretch}
+#review[data-view='2'] .card.xeno-relic{display:grid!important;grid-template-rows:20px 155px 18px 51px 90px minmax(0,1fr) 49px;gap:8px;width:360px!important;min-width:360px!important;max-width:360px!important;height:680px!important;min-height:680px!important;max-height:680px!important;padding:20px!important;flex:none!important;overflow:hidden!important}
+#review[data-view='2'] .card.xeno-relic>.card-top{height:20px;min-height:0;align-self:start}
+#review[data-view='2'] .card.xeno-relic>.review-art{height:155px;min-height:0;margin:0}
+#review[data-view='2'] .card.xeno-relic>.card-family{min-height:0;margin:0}
+#review[data-view='2'] .card.xeno-relic>h3{height:51px;min-height:0;margin:0!important;align-self:start;overflow:hidden}
+:is(#review[data-view='2'],#cards[data-card-system=xenoform]) .card.xeno-relic h3{font-size:18px!important;line-height:1!important}
+:is(#review[data-view='2'],#cards[data-card-system=xenoform]) .card.xeno-relic h3::first-line{font-size:32px;line-height:1}
+#review[data-view='2'] .card.xeno-relic>.card-values{height:90px;min-height:0;padding:10px 0;margin:0}
+#review[data-view='2'] .card.xeno-relic>.card-copy{align-self:stretch;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#496067 transparent;overscroll-behavior:contain}
+#review[data-view='2'] .card-copy p{margin:0 0 10px!important;overflow:visible!important}
+#review[data-view='2'] .card-copy .editor-flavor{margin-top:12px!important}
+#review[data-view='2'] .card.xeno-relic>.card-bottom{height:49px;min-height:0;margin:0!important;padding-top:10px;align-self:stretch}
+#review[data-view='2'] .review-slot-label{font-size:10px;letter-spacing:.12em;color:#829b9d;line-height:14px}
+@media(max-width:440px){#review[data-view='2'] .review-grid{grid-template-columns:360px!important;justify-content:start}#review{overflow-x:auto}}
+/* Main-screen proportions, with a slow outer orbit against the 32-second inner. */
+#review[data-view='2'] .card.xeno-relic .card-signature>i{inset:4px}
+#review[data-view='2'] .card.xeno-relic .card-signature>i+i{inset:8.333px}
+
+/* Uniformly scale the complete face; five offers fit together without reflowing copy. */
+#review{--card-scale:.62}
+#review[data-view='2'] .review-grid{display:flex!important;flex-wrap:nowrap!important;gap:12px;justify-content:safe center;overflow-x:auto!important;padding-bottom:8px}
+#review[data-view='2'] .upgrade-slot{display:grid!important;grid-template-rows:14px calc(680px * var(--card-scale)) 29px;gap:8px;width:calc(360px * var(--card-scale))!important;min-width:calc(360px * var(--card-scale));max-width:calc(360px * var(--card-scale));flex:0 0 calc(360px * var(--card-scale));overflow:hidden}
+#review[data-view='2'] .card.xeno-relic{transform:scale(var(--card-scale))!important;transform-origin:top left}
+#review[data-view='2'] .review-slot-label{font-size:8px;white-space:nowrap}
+
+/* Hover adds only the static glass layer; the face itself keeps its approved finish. */
+:is(#review[data-view='2'],#cards[data-card-system=xenoform]) .card.xeno-relic{box-shadow:inset 0 0 40px #0003!important}
+:is(#review[data-view='2'],#cards[data-card-system=xenoform]) .card.xeno-relic::before,:is(#review[data-view='2'],#cards[data-card-system=xenoform]) .card.xeno-relic::after{display:none!important;animation:none!important}
+:is(#review[data-view='2'],#cards[data-card-system=xenoform]) .card.xeno-relic:is(:hover,:focus-visible){border-color:color-mix(in srgb,var(--rarity) 64%,#263d4b)!important;box-shadow:inset 0 0 40px #0003!important}

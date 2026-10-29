@@ -1,0 +1,21 @@
+# No More Beyond — working rules
+
+## Sources of truth
+- Gameplay rules: Game Design Document (Drive, `No More Beyond/Current`). Rules are tagged [BUILT], [APPROVED] or [OPEN]. Implement [APPROVED] items only; raise [OPEN] items instead of deciding them.
+- Card names, text and per-rank values: Card Editor. Do not invent card numbers in code.
+- If code and the design doc disagree, report the conflict; do not silently pick one.
+
+## Hard constraints
+- **FPS first.** Every new weapon, effect, enemy or object must be pooled, bounded and profiled before it ships. Prefer reduced visual fidelity over lost frame rate. Check with the in-game performance panel.
+- All-caps in-game text.
+- Interdict is boss-only.
+- Artillery warnings are distinctly red.
+- Runs start at LVL 1 with BLK + SLC; the first weapon draft happens only after an earned level-up.
+- SWP shows a directional, full-range preview.
+- NAM requires NVN and is never automated.
+- Approved visual designs (e.g. the Xenoform Relic card) are references to match, not reinterpret.
+
+## Code conventions
+- Static site, no build step. `index.html` defines load order; later modules wrap earlier functions. Keep that order intact when adding files.
+- Tunable numbers live in `catalog.js` (`GAME`), not inline.
+- Bump `GAME.version` when publishing a new build, and tag the commit `vNN`.

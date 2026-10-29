@@ -1,0 +1,10 @@
+.recursive-fractal{position:absolute;inset:0;display:block;pointer-events:none;background:#000;isolation:isolate;mix-blend-mode:screen;contain:strict}
+.recursive-fractal>.fractal-poster,.recursive-fractal>.fractal-video,.recursive-fractal>.fractal-tint{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:fill}
+.recursive-fractal>.fractal-poster{z-index:0}.recursive-fractal>.fractal-video{z-index:1;opacity:0}.recursive-fractal>.fractal-tint{z-index:2;background:var(--fractal-color);mix-blend-mode:multiply}
+.recursive-fractal[data-renderer=julia-deep-zoom]>.fractal-video{opacity:1}
+/* One decoded Common clip; this surface is paused whenever the menu is hidden. */
+#menu{isolation:isolate}
+#menu>.start-fractal{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .35s ease}
+#menu>.start-fractal[data-anchor-ready=true]{opacity:1}
+#menu>.start-fractal>.recursive-fractal{inset:auto;left:var(--fractal-center-x,50%);top:var(--fractal-center-y,50%);width:min(105vw,1200px);height:auto;aspect-ratio:1;transform:translate(-50%,-50%);mask-image:radial-gradient(ellipse at center,#000 7%,#000c 43%,transparent 71%);filter:blur(.65px)}
+#menu>.panel{position:relative;z-index:1}

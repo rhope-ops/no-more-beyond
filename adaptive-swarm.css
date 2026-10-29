@@ -1,0 +1,11 @@
+#settings-screen .swarm-setting{margin:16px 0 18px;padding:18px 20px;background:#0c222a;border:1px solid #36535c;border-top:2px solid #96cfc3}
+#settings-screen .swarm-setting label{display:flex;align-items:center;justify-content:space-between;gap:22px;color:#c9dcd5;font:500 22px NMB}
+#setting-swarm-density{background:#112e36;color:#c8dfd7;border:1px solid #52756f;padding:11px 13px;font:500 15px NMB;min-width:240px;border-radius:0}
+#setting-swarm-density:focus-visible{outline:2px solid #b1d8cd;outline-offset:3px}
+#settings-screen #swarm-density-status{font:500 12px/1.5 NMB;color:#9ac3b9;letter-spacing:.04em;margin:13px 0 6px}
+#settings-screen .swarm-setting p:last-child{font:500 14px/1.5 NMB;color:#8ca8a8;margin:0;max-width:650px}
+@media(max-width:650px){#settings-screen .swarm-setting label{align-items:flex-start;flex-direction:column;gap:12px}#setting-swarm-density{width:100%;min-width:0}}
+#settings-screen>.panel{max-width:980px;padding:30px 38px;scrollbar-width:thin;scrollbar-color:#46676b transparent}
+#settings-screen .settings-row{max-width:none;padding:15px 0}
+#settings-screen>.panel>p{font:500 13px/1.5 NMB;color:#849f9f;margin:16px 0 0;max-width:none}
+@media(max-width:650px){#settings-screen>.panel{padding:22px 18px}}

@@ -1,0 +1,49 @@
+/* Gameplay registry: stable IDs/nicknames and tunable counts for rapid iteration. */
+const GAME = {
+  version: 37,
+  art:{nick:'Ashen Relic / Obsidian Array',pilotFacings:8,probeTypes:8,spireStages:4,blackHoleFrames:16,crawlerDraw:128,plateDebrisDraw:36,openingZoom:2.35},
+  enclosure:{nick:'The Enclosing Machine',radius:1280,wall:1380,revealAt:720},
+  compoundDraft:{families:['Force','Multiplicity','Precision','Vitality','Plating','Mobility','Assimilation','Precognition'],weaponVariants:16,sharedVariants:5,hybrids:4,mythics:6,legendaries:12,affinityPerCard:.2,affinityMaximum:3},
+  commandAuras:{bossOnly:['Interdict'],nick:'Command Fields',maximumSources:8,hybridAt:480,kinds:['Anchor','Frenzy','Sanctum','Null'],sanctumBreakSeconds:5},
+  camera:{nick:'Beyond View',dpsWindow:1.2,minZoom:.42,damageScale:500,zoomStrength:.6,peakDps:10000000000,peakTime:720},
+  swarmTuning:{speedMultiplier:1.3,separationGap:5,maximumCasts:8,clrCharge:1.1,clrAngle:40,clrMaxAngle:170},
+  weaponThresholds:[10000,100000,1000000,100000000,10000000000,1000000000000],
+  round:{duration:900,watcherAt:600,finaleSeconds:11},
+  powerCurve:[[0,250],[180,1000],[360,6000],[540,30000],[720,200000],[900,1000000]],
+  giants:{limit:48,monolithScale:8,colossusScale:16,monolithHp:80,colossusHp:350},
+  dpsTiers:[{name:'BASE',at:0},{name:'KILO',at:1000},{name:'MEGA',at:1000000},{name:'GIGA',at:1000000000},{name:'TERA',at:1000000000000},{name:'PETA',at:1000000000000000},{name:'EXA',at:1000000000000000000}],
+  presentation:{nick:'Signal',pilotScale:.22,flourishSwarm:1500,audioVoices:12,blockVoices:3,distantSpirePixels:55,palette:{thermal:'#53d5e3',phase:'#73dce9',channel:'#53cddd',hostile:'#e29b90'}},
+  progression:{xpModel:'kill-earned',killReward:{base:.18,atEnd:.32},nick:'Echoes',startingCurrency:3,initialXp:24,killsPerEcho:25,secondsPerEcho:60,victoryBonus:10,historyLimit:50,skillRanks:1,skillNodes:54,skillClusters:9,treeSchema:30},
+  rarityNicks:['Common','Uncommon','Rare','Epic','Legendary','Mythic'],
+  abilities: {
+    drone:{name:'DRN',nick:'DRN',range:190,width:5,damage:42,cooldown:14,duration:5},
+    block: {name:'BLK',nick:'BLK',damage:32,interval:.085,projectiles:1},
+    sweep: {autoDamage:460,name:'SWP',nick:'SWP',range:420,width:14,cooldown:9},
+    slice: {name:'SLC',nick:'SLC',range:300,width:5,cooldown:5,damage:470,blastRadius:85,blastDamage:280},
+    path:{name:'CLR',nick:'CLR',range:360,width:65,damage:640,cooldown:9,duration:5},
+    nab: {name:'NAM',nick:'NAM',range:260,radius:110,cooldown:14,damage:18,damagePerUnit:1.8,flight:.55,pullDuration:2,xpReduction:0}
+  },
+  shared: {chrono:{nick:'Chrono',scale:.12},xp:{nick:'Fragments',pickupRadius:180,normal:1,heavy:3,boss:30},overcharge:{nick:'Over',duration:12,multiplier:2},limits:{enemies:60000,particles:180,fxPerFrame:40,powerups:4,crawlersPerHive:100,birthsPerFrame:120,loot:768,lootCell:16,deathCleanupPerFrame:768}},
+  powerupPacing:{firstDropAfter:15,earlyFactor:.4,rampSeconds:120,earlyGap:18,lateGap:10,jitter:8},
+  powerups: [],
+  probes: [
+    {id:0,nick:'Shard',name:'Worker probe',weight:.44,unlock:0,radius:8,hp:20,speed:100,color:'#253335',role:'Relentless baseline pursuit'},
+    {id:1,nick:'Skitter',name:'Scout probe',weight:.34,unlock:0,radius:6,hp:14,speed:128,color:'#303735',role:'Small, faster pursuer'},
+    {id:2,nick:'Prism',name:'Armored probe',weight:.18,unlock:0,radius:11,hp:55,speed:74,color:'#3b3335',role:'Slow, durable body'},
+    {id:3,nick:'Watcher',name:'Command probe',weight:0,unlock:600,radius:40,hp:2100,speed:109,color:'#46343f',role:'Ten-minute command threat; does not end the run'},
+    {id:4,nick:'Seer',name:'Emitter probe',weight:.045,unlock:12,radius:9,hp:30,speed:90,color:'#322c42',role:'Ranged probe; circles and fires'},
+    {id:5,nick:'Dart',name:'Interceptor probe',weight:.16,unlock:20,radius:7,hp:22,speed:160,color:'#3c2b32',role:'Intermittent bursts of speed'}
+  ],
+  bosses:[{id:0,nick:'Breaker',hp:2200,speed:105,radius:38,role:'Locked crimson lane charge',windup:.95},{id:1,nick:'Crown',hp:2900,speed:48,radius:44,role:'Annular siege blast and radial emitters',windup:1.2},{id:2,nick:'Weaver',hp:2500,speed:67,radius:42,role:'Probe replication and converging red faultlines',windup:1.45}],
+  upgradeCaps:{force:6,multi:6,precision:6,BLK_multi:3,vitality:6,plating:5,mobility:4,assimilation:3,fortune:4,BLK_count:8,BLK_pierce:3},
+  probeHealth:{min:.75,max:1.3},
+  elites:{nick:'Elite',unlockKills:20,chance:.09,stepKills:120,chanceStep:.02,maxChance:.25,health:4,scale:1.35},
+  spireTypes:[{nick:'Basalt Hive',type:-1,color:'#eb7842',shape:0},{nick:'Shard Foundry',type:0,color:'#8de5ce',shape:1},{nick:'Skitter Needle',type:1,color:'#dcdf7d',shape:2},{nick:'Prism Forge',type:2,color:'#e5a977',shape:3},{nick:'Dart Crucible',type:5,color:'#ed8172',shape:4}],
+  spires:{healthSeconds:240,minimumSustain:18,rubbleSeconds:6,nick:'Hive',firstKillThreshold:25,baseThresholdStep:35,stepPerHive:15,riseTime:3,hatchInterval:.08,hatchBatch:10},
+  upgradeNicks:{'Longer sweep':'SWP Reach','Broad sweep':'SWP Width','Orbital relay':'SWP Tempo','Longer slice':'SLC Reach','Wider incision':'SLC Width','Rapid convergence':'SLC Tempo','Heavy thought':'BLK Power','Nervous system':'BLK Tempo','Split intention':'BLK Split','Hollow point':'BLK Pierce','Longer stride':'Stride','Borrowed body':'Vitality','Gravity of grief':'Magnet','Quiet repair':'Regen','Bone lattice':'Armor','Cruel precision':'Crit','Long arc':'NAM Reach','Event horizon':'NAM Horizon','Fast reactor':'NAM Tempo','Critical mass':'NAM Power'}
+};
+
+GAME.nevenite={capacity:100,starting:100,costs:{SLC:20,NAM:35,CLR:40},lootLimit:384,manualNAM:true};
+
+// Approved OVR resource and timing contract.
+GAME.abilities.overdrive={name:"Overdrive",nick:"OVR",key:"O",capacity:2,nvnCost:100,rechargeRatio:3,aimScale:.001};
