@@ -24,7 +24,8 @@ Then open http://localhost:8000.
 
 ## Source of truth
 
-- **Design:** No More Beyond — Game Design Document (Google Drive, `No More Beyond/Current`)
+- **Design:** [`docs/design.md`](docs/design.md) (master copy; the Google Doc on Drive is the pre-audit archive)
+- **Code navigation:** [`CODEMAP.md`](CODEMAP.md)
 - **Card names, text and per-rank values:** Card Editor
 - **Code:** this repository
 
