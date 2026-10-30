@@ -29,3 +29,12 @@ function drawPilotLocator(){
  ctx.save();ctx.beginPath();ctx.moveTo(s.x-5*z,s.y+8*z);ctx.lineTo(s.x,s.y+11*z);ctx.lineTo(s.x+5*z,s.y+8*z);ctx.strokeStyle='#152f38';ctx.lineWidth=3.5*z;ctx.stroke();ctx.strokeStyle='#b5e9e9';ctx.lineWidth=1.15*z;ctx.stroke();ctx.restore();
 }
 function drawConvergenceClone(){if(!p?.blkMythic||drop>0||!relicArt.pilot)return;const a=p.echoAim??aim,dir=relicPilotDirection(),scale=GAME.presentation.pilotScale*.24,q=screenPoint(p.x-Math.sin(a)*13,p.y+Math.cos(a)*13);ctx.save();ctx.translate(q.x,q.y);ctx.globalAlpha=.68;ctx.drawImage(relicArt.pilot,(dir%4)*256+76,Math.floor(dir/4)*384+168,100,58,-52*scale,-192*scale,100*scale,58*scale);ctx.restore();}
+/* Developer shortcuts for testing late builds. Shift+L: bank 50 levels (pick them from the level bank as usual).
+   Shift+K: gain 50 levels and auto-pick a random offered card for each. */
+function devAddLevels(n,autoPick){
+ if(!p||!['play','pause','upgrade'].includes(state))return;if(state==='pause')togglePause();
+ for(let i=0;i<n;i++){xp+=need;bankLevels();}
+ if(autoPick){let guard=n*3;while((pendingUpgrades>0||state==='upgrade')&&guard-->0){if(state!=='upgrade')openBank();if(state!=='upgrade')break;const b=currentOfferButtons[Math.floor(Math.random()*currentOfferButtons.length)];if(!b)break;b.click();}}
+ hudText('notice','DEVELOPER · +'+n+' LEVELS'+(autoPick?' (AUTO-PICKED)':' BANKED'));
+}
+addEventListener('keydown',e=>{if(!e.shiftKey||e.repeat)return;if(e.code==='KeyL'||e.code==='KeyK'){e.preventDefault();e.stopImmediatePropagation();devAddLevels(50,e.code==='KeyK');}},true);

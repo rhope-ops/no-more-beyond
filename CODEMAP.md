@@ -59,6 +59,9 @@ Read this before opening source files. It tells you which 2–3 files a task tou
 
 - **Backquote (`)**: developer pause
 - **F3**: performance panel
+- **Shift+P / F4**: performance snapshot (2 s draw breakdown, copied to clipboard)
+- **Shift+L**: bank 50 levels; **Shift+K**: gain 50 levels with random auto-picks
+- **Shift+B / Shift+1..4**: benchmark
 
 <!-- GENERATED:BEGIN -->
 ## Load order
