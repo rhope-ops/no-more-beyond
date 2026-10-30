@@ -20,7 +20,14 @@ const GAME = {
    nick:'Echoes',startingCurrency:3,initialXp:2,killsPerEcho:25,secondsPerEcho:60,victoryBonus:10,historyLimit:50,skillRanks:1,skillNodes:54,skillClusters:9,treeSchema:30},
   rarityNicks:['Common','Uncommon','Rare','Epic','Legendary','Mythic'],
   abilities: {
-    drone:{name:'DRN',nick:'DRN',range:190,width:5,damage:42,cooldown:14,duration:5},
+    drone:{name:'DRN',nick:'DRN',range:190,width:5,damage:42,cooldown:14,duration:5,
+     orbitPeriod:2,tick:.05,damageRate:5,ringStep:.32,mythicRings:3,drawLimit:24, // one orbit per period; orbit damage = damage x damageRate per second
+     hit:{pad:8,arc:.15,arcMinRadius:30,searchScale:1.65,searchPad:60}, // laser hit test around each orbit ring
+     micro:{radius:.55,damage:.5,spin:2.5,tick:.08,drawScale:.62}, // automated inner orbit
+     sniper:{range:1.7,speed:1000,maxLife:1.5,lifePad:50,damage:5,orbit:28,spin:.5}, // hunter shots from the idle drones
+     intercept:{pad:6,mythicRadius:1.64,nullTime:.25,reflect:{speed:460,life:1.5,autoDamage:.5,limit:1800}}, // shield rank 2 reflects
+     convergentOrbit:{damage:.35,life:.3}, // Convergent Orbit node: closing ring when the orbit ends
+     nodes:{core:.2,overclock:1.5,optics:.12,horizon:.04,autonomy:1.5,cycle:.08,convergence:.04,pyre:16,fireDuration:3}}, // legacy skill-tree node gains
     block: {name:'BLK',nick:'BLK',damage:32,interval:.085,projectiles:1,
      speed:720,life:.65,maxVolley:16,widthScale:.45,maxWidth:2.5,spreadPerRound:.055,maxSpread:.5, // volley shape
      railDamage:2.5,railPierce:2,muzzleFlash:.045,penetratorDamage:1.2, // Vector Rail charge, Penetrator node
@@ -37,7 +44,12 @@ const GAME = {
      minRecharge:.10,maxRefund:.9,invulnerable:.8,effectLife:.4, // recharge floor and refund cap (Recurrence milestones), i-frames after a cast
      returnVector:{damage:.25,window:.6}, // Return Vector node: free recast back along the path within the window
      shadows:{limit:64,minRange:.6,rangeSpread:.4,duration:.45,durationSpread:.25}}, // shadow cuts: range/duration as fraction of dash range / seconds
-    path:{name:'CLR',nick:'CLR',range:360,width:65,damage:640,cooldown:9,duration:5},
+    path:{name:'CLR',nick:'CLR',range:360,width:65,damage:640,cooldown:9,duration:5, // cone angle: GAME.swarmTuning.clrAngle at this width, capped at clrMaxAngle
+     minStrength:.08,baseDamage:.35,beamLife:.6, // release needs 8% charge; damage scales from 35% (no charge) to 100% (full)
+     doubleClick:{window:.3,distance:40}, // seconds, pixels between the two clicks
+     aftershock:{limit:12,damage:.65,delay:.17},mythicRepeats:2, // mythic repeats hit at full damage before the aftershocks
+     pressureLance:{fullCharge:.99,length:1.25,width:3,damage:.25}, // Pressure Lance node: full-charge line past the cone
+     field:{grow:.45,push:6}}, // legacy path field: grows over 0.45 s, pushes enemies 6 px past its edge
     nab: {name:'NAM',nick:'NAM',range:260,radius:110,cooldown:14,damage:18,damagePerUnit:1.8,flight:.55,pullDuration:2,xpReduction:0,
      massDamage:8,massExponent:.5, // detonation = damage + captured^massExponent * massDamage * perUnit
      castLimit:12,coresPerSide:16,wallInset:4,manualSpread:{angle:2.399,maxRadius:.9,step:.45}, // multi-cast placement (golden angle)
