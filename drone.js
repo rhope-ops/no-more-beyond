@@ -18,7 +18,7 @@ let droneLife=0,droneAge=0,droneAngle=0,droneTick=0,droneFireTick=0,droneSprite=
 const droneRays=new Float64Array(64);
 function resetDrone(){entryHeard=false;const d=GAME.abilities.drone;droneLife=droneAge=droneAngle=droneTick=droneFireTick=0;p.drnDamage=d.damage*(1+.2*rank('drnCore'))*(rank('overclock')?1.5:1);p.drnRange=d.range*(1+.12*rank('drnOptics'))*(1+.04*rank('horizon'))*(rank('autonomy')?1.5:1);p.drnWidth=d.width;p.drnCooldown=d.cooldown*(1-.08*rank('drnCycle'))*(1-.04*rank('convergence'));p.drnCd=0;p.drnDuration=d.duration;p.drnFire=rank('drnPyre')?16:0;p.drnFireDuration=3;buildDroneArt()}
 function deployDrone(){if(state!=='play'||drop>0||p.drnCd>0||droneLife>0)return false;droneLife=p.drnDuration;droneAge=droneAngle=droneTick=droneFireTick=0;p.drnCd=p.drnCooldown;playWeaponSound('drnLaunch');return true}
-function setDroneRays(){const orbit=28*Math.min(1,droneAge/.35),ox=p.x+Math.cos(droneAngle)*orbit,oy=p.y+Math.sin(droneAngle)*orbit,range=p.drnRange*overScale()*weaponReach();for(let i=0;i<2;i++){let a=droneAngle+i*Math.PI,k=i*4;droneRays[k]=ox;droneRays[k+1]=oy;droneRays[k+2]=ox+Math.cos(a)*range;droneRays[k+3]=oy+Math.sin(a)*range}}
+
 
 
 

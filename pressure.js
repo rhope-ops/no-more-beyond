@@ -10,7 +10,7 @@ function levelCost(l){return Math.round(24+8*(l-1)+1.8*Math.pow(Math.max(0,l-1),
 function xpDropScale(t=roundElapsed()){const a=progressionAt(t);return levelCost(a.level)*a.rate/(a.kills*1.3);}
 function boundArsenal(){for(const key in RANGE_CAPS)p[key]=Math.min(p[key],RANGE_CAPS[key]);p.count=Math.min(32,p.count);p.pierce=Math.min(12,p.pierce);p.armor=Math.min(10,p.armor);p.regen=Math.min(5,p.regen);p.drnCount=Math.min(8,p.drnCount);}
 
-function shieldBlocks(e,source,x=p.x,y=p.y){if(!e.reflector||source==='cataclysm')return false;if(source==='nab')return true;const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy)||1;return (dx*Math.cos(e.shieldAngle)+dy*Math.sin(e.shieldAngle))/d>-.57;}
+
 
 function bankLevels(){let n=0;while(xp>=need&&Number.isFinite(need)&&n++<100){xp-=need;level++;pendingUpgrades++;need=levelCost(level)*(p.learning||1);}updateBank();}
 function updateBank(){const b=$('upgrade-bank');b.textContent=upgradeKeyLabel()+' · '+pendingUpgrades+' UPGRADE'+(pendingUpgrades===1?'':'S')+' READY';b.classList[pendingUpgrades>0&&state==='play'?'remove':'add']('hidden');}
@@ -23,7 +23,7 @@ function updatePressure(dt){if(drop>0)return;for(let i=shieldEnemies.length-1;i>
 function installPressure(){
  const oldStart=start;start=function(){oldStart();pendingUpgrades=0;weaponTotals.fill(0);shieldEnemies.length=0;damageSource='block';ledgerVisible=false;ledgerClock=0;pressureCamera=1;pressureStage=0;need=levelCost(1)*(p.learning||1);p.drnSpread=0;boundArsenal();$('weapon-ledger').classList.add('hidden');updateBank();};$('start').onclick=start;$('again').onclick=start;
  const oldMake=makeEnemy;makeEnemy=function(...args){const n=enemies.length;oldMake(...args);if(enemies.length===n)return;const e=enemies.at(-1);e.reflector=false;e.shieldFlash=0;if(!args[0]&&!e.giant&&roundElapsed()>=60&&kills>=120&&shieldEnemies.length<64&&Math.random()<.025){e.reflector=true;e.elite=true;e.hp*=3;e.maxHp=e.hp;e.r=Math.max(13,e.r);e.speed*=.7;e.shieldAngle=Math.atan2(p.y-e.y,p.x-e.x);shieldEnemies.push(e);}};
- damageEnemy=function(e,amount,source=damageSource,x=p.x,y=p.y){if(e.hp<=0||amount<=0)return 0;if(shieldBlocks(e,source,x,y)){e.shieldFlash=.12;return 0;}const dealt=Math.min(e.hp,amount);if(!Number.isFinite(dealt))return 0;damagePending+=dealt;weaponTotals[weaponIndex(source)]+=dealt;e.hp=Math.max(0,e.hp-dealt);return dealt;};
+ 
  
  beginUpgrade=openBank;levelUp=function(){bankLevels();if(!meta.settings.deferUpgrades)openBank();};
  

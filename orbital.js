@@ -24,12 +24,12 @@ EXTRA_UPGRADES.push(
  {id:'drnAutoLinks',name:'Hunter network',nick:'DRN Auto Links',requires:()=>p.autoDrone&&p.drnAutoLinks<6,description:'DRN auto targets one additional probe per burst; maximum 6.',apply:()=>p.drnAutoLinks++}
 );
 function weaponStage(){const v=peakDps;return v>=1e12?6:v>=1e10?5:v>=1e8?4:v>=1e6?3:v>=1e5?2:v>=1e4?1:0}
-function weaponReach(){return weaponReachSteps[weaponStage()]}
-function clrScale(){return clrScaleSteps[weaponStage()]}
+
+
 function resetOrbital(){clrWindup=0;clrBeam=null;clrClickAt=-10;swpAutoFx=drnAutoFx=swpAutoCount=drnAutoCount=0;autoTargets.length=0;p.autoSweep=!!rank('swpControl');p.autoDrone=!!rank('drnControl');p.swpAutoCooldown=18*(1-.1*rank('swpCycle'));p.swpAutoPower=1+.25*rank('swpCore');p.swpAutoLinks=4+rank('swpLinks');p.drnAutoCooldown=3*(1-.1*rank('drnAutoCycle'));p.drnAutoPower=1+.25*rank('drnAutoCore');p.drnAutoLinks=1+rank('drnAutoLinks');swpAutoTimer=p.autoSweep?.35:0;drnAutoTimer=p.autoDrone?.2:0}
 
 
-function fireCLR(){if(state!=='play'||drop>0)return false;const q=mouseWorld(mouse.x,mouse.y),dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,range=p.pathRange*overScale()*clrScale(),a={x:p.x,y:p.y},b={x:p.x+dx/d*range,y:p.y+dy/d*range},width=p.pathWidth*overScale()*clrScale();if(p.eventGate){for(const e of enemies){if(e.hp<=0||e.captured||e.emerge>0||e.type===3)continue;const x=e.x-b.x,y=e.y-b.y;if(x*x+y*y<220*220){e.x=b.x+x*.2;e.y=b.y+y*.2}}rebuildEnemyGrid()}hitSegment(a.x,a.y,b.x,b.y,width,p.pathDamage*combatScale()*overScale()*(1+weaponStage()*.5),'clr');clrBeam={a,b,width,life:.24,duration:.24};p.pathCd=p.pathCooldown;if(p.slagway)addFire(a,b,width,p.fireDuration,Math.max(32,p.sweepFire));playWeaponSound('path');return true}
+
 function autoCooldown(kind){return kind==='swp'?Math.max(2,p.swpAutoCooldown*p.sweepCooldown/GAME.abilities.sweep.cooldown):Math.max(.25,p.drnAutoCooldown*p.drnCooldown/GAME.abilities.drone.cooldown)}
 function autoVisible(e){const dx=e.x-p.x,dy=e.y-p.y,x=W/2+.866*(dx-dy)*cameraZoom,y=H/2+.5*(dx+dy)*cameraZoom;return x>=0&&x<=W&&y>=0&&y<=H}
 

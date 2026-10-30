@@ -4,7 +4,7 @@ function resetDensity(){swarmBirthScale=1;clearSpatialGrid();spireBodyGrid.clear
 function isSpentSpire(r){return spentSpires.has(hiveKey(r))}
 function liveSpire(r){const h=hives.get(hiveKey(r));return h&&!h.destroyed?h:null}
 
-function hurtSpire(h,amount,source=damageSource){if(!h||h.destroyed||amount<=0)return;const finite=Number.isFinite(amount)?amount:GAME.abilities.sweep.autoDamage*combatScale()*overScale();const old=h.pressure;h.pressure=Math.min(h.maxHp*2,h.pressure+finite);if(!h.weaponPressure)h.weaponPressure=new Float64Array(7);h.weaponPressure[weaponIndex(source)]+=h.pressure-old;h.lastDamage=time}
+
 
 
 function segmentCross(ax,ay,bx,by,cx,cy,dx,dy){const a=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax),b=(bx-ax)*(dy-ay)-(by-ay)*(dx-ax),c=(dx-cx)*(ay-cy)-(dy-cy)*(ax-cx),d=(dx-cx)*(by-cy)-(dy-cy)*(bx-cx);return a*b<0&&c*d<0}

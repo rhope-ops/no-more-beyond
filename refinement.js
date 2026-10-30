@@ -35,7 +35,7 @@ function installRefinement(){
  const oldDeploy=deployDrone;deployDrone=function(){return hasWeapon('DRN')?oldDeploy():false;};
  const oldCancel=cancelCLR;cancelCLR=function(){oldCancel();clrHolding=false;lastClrClick=-10;};
  leftWeaponDown=function(e){if(developerPaused||state!=='play'||drop>0)return;mouse.down=true;mouse.x=e.clientX;mouse.y=e.clientY;const now=Number.isFinite(e.timeStamp)?e.timeStamp/1000:elapsed,dx=e.clientX-lastClrX,dy=e.clientY-lastClrY;if(hasWeapon('CLR')&&p.pathCd<=0&&now-lastClrClick>=0&&now-lastClrClick<=.3&&dx*dx+dy*dy<1600){clrHolding=true;clrWindup=0;lastClrClick=-10;playWeaponSound('nabThrow');}else{lastClrClick=now;lastClrX=e.clientX;lastClrY=e.clientY;}};
- fireCLR=function(strength=1){if(!hasWeapon('CLR')||state!=='play'||drop>0||p.pathCd>0)return false;strength=Math.max(.08,Math.min(1,strength));const dir=clrDirection(),range=p.pathRange*clrScale()*strength,half=clrHalfAngle();hitCone(p.x,p.y,dir.x,dir.y,range,half,p.pathDamage*combatScale()*(1+weaponStage()*.5)*(.35+.65*strength),'clr');clrBeam={a:{x:p.x,y:p.y},b:{x:p.x+dir.x*range,y:p.y+dir.y*range},ux:dir.x,uy:dir.y,range,half,width:p.pathWidth,life:.65,duration:.65};p.pathCd=p.pathCooldown;clrChargeRatio=strength;addAftermath('line',p.x,p.y,clrBeam.b.x,clrBeam.b.y,Math.max(5,p.pathWidth*.12),'#8564ff',1);shake=Math.max(shake,10);playWeaponSound('path');return true;};
+ 
  
  
  

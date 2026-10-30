@@ -220,7 +220,7 @@ function installConvergence(){
  rightUp=function(e){mouse.x=e.clientX;mouse.y=e.clientY;const held=laser;laser=false;if(held&&state==='play'&&!developerPaused)convergenceSweepVolley(true);};
  deployDrone=function(manual=true){if(!hasWeapon('DRN')||state!=='play'||drop>0||p.drnCd>0)return false;drnAim=false;const active=droneLife>0;droneLife=p.drnDuration;if(!active){droneAge=droneAngle=droneTick=droneFireTick=0;p.drnLastX=p.x;p.drnLastY=p.y;p.drnLastRadius=0;}p.drnCd=p.drnCooldown;ringManualCast('DRN');playWeaponSound('drnLaunch');return true;};
  
- throwNab=function(){nabAim=false;if(state==='play'&&!developerPaused)return castConvergenceNAM(true);};siegeNamVolley=castConvergenceNAM;spawnNam=spawnConvergenceNAM;detonateNab=detonateConvergenceNAM;fireCLR=fireConvergenceCLR;triggerAutoDrone=convergenceHunter;triggerAutoSweep=convergencePrioritySweep;fireRingRifle=fireConvergenceRifle;
+ throwNab=function(){nabAim=false;if(state==='play'&&!developerPaused)return castConvergenceNAM(true);};siegeNamVolley=castConvergenceNAM;spawnNam=spawnConvergenceNAM;detonateNab=detonateConvergenceNAM;triggerAutoDrone=convergenceHunter;triggerAutoSweep=convergencePrioritySweep;fireRingRifle=fireConvergenceRifle;
  updateMoonCasts=function(dt){updateConvergenceSweeps(dt);updateConvergenceAutos(dt);};
  updateOrbital=function(dt){swpAutoFx=Math.max(0,swpAutoFx-dt);drnAutoFx=Math.max(0,drnAutoFx-dt);if(clrBeam){clrBeam.life-=dt;if(clrBeam.life<=0)clrBeam=null;}if(clrHolding)clrWindup=Math.min(GAME.swarmTuning.clrCharge,clrWindup+dt/timeScale());};
  

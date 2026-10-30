@@ -12,13 +12,7 @@ const relicMuzzlePose={x:0,y:0,sx:0,sy:0,dir:0};
 function relicCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 function relicPilotDirection(){const a=Math.atan2(.5*(Math.cos(aim)+Math.sin(aim)),.866*(Math.cos(aim)-Math.sin(aim)));return (Math.round(a/(Math.PI/4))+8)%8;}
 function relicWalking(){return !!(keys.KeyW||keys.KeyA||keys.KeyS||keys.KeyD||keys.ArrowUp||keys.ArrowDown||keys.ArrowLeft||keys.ArrowRight);}
-function relicMuzzle(){
- const dir=relicPilotDirection(),m=relicMuzzles[dir],scale=GAME.presentation.pilotScale*.24;
- const bob=relicWalking()?Math.sin(time*13)*.35:0;
- const sx=(m[0]-128)*scale,sy=(m[1]-360)*scale+bob;
- relicMuzzlePose.x=p.x+sy+sx/1.73205;relicMuzzlePose.y=p.y+sy-sx/1.73205;relicMuzzlePose.sx=sx;relicMuzzlePose.sy=sy;relicMuzzlePose.dir=dir;
- return relicMuzzlePose;
-}
+
 function preloadRelicArt(){
  if(typeof Image==='undefined'){relicReady=true;return;}
  let remaining=3;
