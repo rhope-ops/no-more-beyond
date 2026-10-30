@@ -1,6 +1,6 @@
 /* Gameplay registry: stable IDs/nicknames and tunable counts for rapid iteration. */
 const GAME = {
-  version: 43,
+  version: 44,
   art:{nick:'Ashen Relic / Obsidian Array',pilotFacings:8,probeTypes:8,spireStages:4,blackHoleFrames:16,crawlerDraw:128,plateDebrisDraw:36,openingZoom:2.35},
   enclosure:{nick:'The Enclosing Machine',radius:1280,wall:1380,revealAt:720},
   compoundDraft:{families:['Force','Multiplicity','Precision','Vitality','Plating','Mobility','Assimilation','Precognition'],weaponVariants:16,sharedVariants:5,hybrids:4,mythics:6,legendaries:12,affinityPerCard:.2,affinityMaximum:3},
@@ -13,7 +13,11 @@ const GAME = {
   giants:{limit:48,monolithScale:8,colossusScale:16,monolithHp:80,colossusHp:350},
   dpsTiers:[{name:'BASE',at:0},{name:'KILO',at:1000},{name:'MEGA',at:1000000},{name:'GIGA',at:1000000000},{name:'TERA',at:1000000000000},{name:'PETA',at:1000000000000000},{name:'EXA',at:1000000000000000000}],
   presentation:{nick:'Signal',pilotScale:.22,flourishSwarm:1500,audioVoices:12,blockVoices:3,distantSpirePixels:55,palette:{thermal:'#53d5e3',phase:'#73dce9',channel:'#53cddd',hostile:'#e29b90'}},
-  progression:{xpModel:'kill-earned',killReward:{base:.18,atEnd:.32},nick:'Echoes',startingCurrency:3,initialXp:24,killsPerEcho:25,secondsPerEcho:60,victoryBonus:10,historyLimit:50,skillRanks:1,skillNodes:54,skillClusters:9,treeSchema:30},
+  progression:{xpModel:'kill-earned',killReward:{base:.18,atEnd:.32},
+   // Level curve (user, 2026-10-30): about LVL 50 at 15:00, fast early, slowing past the halfway mark.
+   // Total EXP to reach level L = finalXp * ((L-1)/(level-1))^exponent; fitted to simulated EXP income (x1.5).
+   levelCurve:{level:50,finalXp:626000,exponent:4.94,minimum:6},
+   nick:'Echoes',startingCurrency:3,initialXp:6,killsPerEcho:25,secondsPerEcho:60,victoryBonus:10,historyLimit:50,skillRanks:1,skillNodes:54,skillClusters:9,treeSchema:30},
   rarityNicks:['Common','Uncommon','Rare','Epic','Legendary','Mythic'],
   abilities: {
     drone:{name:'DRN',nick:'DRN',range:190,width:5,damage:42,cooldown:14,duration:5},

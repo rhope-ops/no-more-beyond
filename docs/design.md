@@ -106,7 +106,7 @@ Exact diagnostic copy and any numeric readings are [OPEN O-31]; the process abov
 Use the hold input in §3: hold Space for about 2 seconds. Skipping is available on every run. A visible bar drains to empty to show how long the player must hold. If Space is released early, the bar refills and disappears. During the opening Space does nothing else; once the opening is skipped or has finished, Space is SLC (§3). On completion, cut directly to capsule impact with immediate emergence of the larger needle and enemies. An initial sensor needle is already open, implying its probe was previously destroyed. This route bypasses the wait for exploration and probe destruction. HUD reveal still follows §13. The skipped player's ready state, whether firing is already latched, and what a Space still held at the moment of skipping does are [OPEN O-30].
 
 ### Progression target [OPEN O-02]
-A baseline successful run ends around LVL 100. Levels come from kills only. Character level, weapon path ranks (§5) and permanent nodes (§9) are three separate systems.
+A baseline successful run ends around LVL 50: levels come quickly early and slow after the halfway mark (curve in `GAME.progression.levelCurve`). Levels come from kills only. Character level, weapon path ranks (§5) and permanent nodes (§9) are three separate systems.
 
 ## 3. Controls and Chrono [BUILT]
 This table owns every input. Weapon sheets (§6) do not repeat inputs.

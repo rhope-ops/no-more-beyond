@@ -59,3 +59,6 @@ User decision: the Force hard limits on the weapon sheets now record the in-game
 
 ## 2026-10-30: Enemy projectiles are neon red (v39)
 Built the APPROVED rule in section 11: every enemy projectile (sniper, pulse, other) is drawn neon red with a translucent halo, after particles, so it takes visual priority. tests/conformance hostiles-red now passes (30/30 sampled pixels red). Simulation unchanged (equiv EQUIVALENT); bench bmr-4000 draw 2.18 ms vs 2.28 ms at v38.
+
+## 2026-10-30: Level curve targets LVL 50 at 15:00 (v44)
+User decision: a full run ends around LVL 50 (was about 100; play reached LVL 221 by 4:27). Levels are fast early and slow past the halfway mark. Total EXP to reach level L = finalXp × ((L−1)/49)^4.94, fitted to simulated EXP income. Levels still come from kills only.
