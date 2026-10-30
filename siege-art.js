@@ -79,18 +79,8 @@ function drawSiegeSlugs(){
  const z=1/cameraZoom;ctx.save();ctx.lineCap='butt';ctx.beginPath();for(const b of bullets){if(!visible(b.x,b.y,16))continue;const length=Math.min(4.2,Math.max(0,(b.age||0)*720)),d=Math.hypot(b.vx,b.vy)||1;ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx/d*length,b.y-b.vy/d*length);}
  ctx.strokeStyle='#4bb2cb66';ctx.lineWidth=3*z;ctx.stroke();ctx.strokeStyle='#bde7e5';ctx.lineWidth=1.45*z;ctx.stroke();ctx.strokeStyle='#f0fff7';ctx.lineWidth=.65*z;ctx.stroke();ctx.restore();
 }
-function drawSiegeNAM(){
- if(!p)return;ctx.save();if(nabAim){const q=nabTarget(),a=screenPoint(p.x,p.y),b=screenPoint(q.x,q.y),z=1/cameraZoom;relicRadius(b,p.nabRadius,'');ctx.strokeStyle='#b3e2e1';ctx.lineWidth=1.5*z;ctx.beginPath();ctx.moveTo(a.x,a.y-8);ctx.quadraticCurveTo((a.x+b.x)/2,(a.y+b.y)/2-95,b.x,b.y);ctx.stroke();}
- const step=Math.max(1,Math.ceil(namCores.length/(signalQuiet?4:12)));
- for(let i=0;i<namCores.length;i+=step){const n=namCores[i];if(!visible(n.b.x,n.b.y,n.radius+100))continue;
-  if(n.stage==='flight'){const t=Math.min(1,n.t/GAME.abilities.nab.flight),s=screenPoint(n.a.x+(n.b.x-n.a.x)*t,n.a.y+(n.b.y-n.a.y)*t);s.y-=Math.sin(t*Math.PI)*(70+(i%3)*22);s.x+=(n.arc||0)*Math.sin(t*Math.PI)*13;ctx.drawImage(relicGlow,s.x-22,s.y-22,44,44);ctx.fillStyle='#dffff4';ctx.beginPath();ctx.arc(s.x,s.y,2.8,0,Math.PI*2);ctx.fill();continue;}
-  const s=screenPoint(n.b.x,n.b.y),size=Math.min(190,n.radius*1.5)*(1+Math.sin(elapsed*17+n.id)*.012),lens=relicLensFrames[(Math.floor(elapsed*16)+i*3)%16];ctx.globalAlpha=.85;ctx.drawImage(lens,s.x-n.radius*1.225,s.y-n.radius*.707,n.radius*2.45,n.radius*1.414);ctx.globalAlpha=1;
-  const frame=siegeHoleFrames[(Math.floor(elapsed*24)+i*5)%24];ctx.drawImage(frame,s.x-size/2,s.y-size*.49,size,size);const r=n.radius,z=1/cameraZoom;ctx.strokeStyle='#88bfc24a';ctx.lineWidth=z;ctx.beginPath();for(let j=0;j<8;j++){const a=j*Math.PI/4;ctx.ellipse(s.x,s.y,r*1.225,r*.707,0,a,a+.15);}ctx.stroke();
- }
- for(let i=0;i<Math.min(namBursts.length,signalQuiet?2:8);i++){const b=namBursts[i],s=screenPoint(b.x,b.y),t=1-b.life/.6,r=b.radius*Math.sqrt(Math.max(0,t));ctx.globalAlpha=Math.max(0,1-t);ctx.strokeStyle='#b9e9e4';ctx.lineWidth=Math.max(1,7*(1-t))/cameraZoom;ctx.beginPath();ctx.ellipse(s.x,s.y,r*1.225,r*.707,0,0,Math.PI*2);ctx.stroke();if(t<.23){const d=100*(1-t*3);ctx.drawImage(relicGlow,s.x-d,s.y-d,d*2,d*2);}}
- ctx.restore();
-}
-function drawPilotAboveNAM(){if(!p||!liveVortices)return;let overlap=false;for(const n of namCores)if(n.stage==='vortex'&&(p.x-n.b.x)**2+(p.y-n.b.y)**2<n.radius*n.radius){overlap=true;break;}if(!overlap)return;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.translate(W/2+viewShakeX,H/2+viewShakeY);ctx.scale(cameraZoom,cameraZoom);ctx.transform(.866,.5,-.866,.5,0,0);ctx.translate(-p.x,-p.y);drawMachine();ctx.restore();}
+
+
 function drawSiegeCLR(){
  if(!clrBeam)return;const b=clrBeam,t=1-b.life/b.duration,a=Math.atan2(b.uy,b.ux),r=b.range*Math.min(1,.08+t*5),fade=Math.min(1,b.life*5),z=1/cameraZoom;
  ctx.save();ctx.globalAlpha=fade;relicConePath(b.a.x,b.a.y,r,a,b.half);ctx.fillStyle='#074052a6';ctx.fill();ctx.strokeStyle='#226980a8';ctx.lineWidth=15*z;ctx.stroke();ctx.strokeStyle='#72d3e1';ctx.lineWidth=5*z;ctx.stroke();ctx.strokeStyle='#e2fff3';ctx.lineWidth=1.6*z;ctx.stroke();

@@ -38,7 +38,7 @@ const HYBRID_DEFS=[
 ];
 function legendRank(id){return p?.legendRanks?.[id]||0;}
 function legendaryCount(k){let n=0;for(const d of LEGEND_DEFS)if(d[0]===k&&legendRank(d[1]))n++;return n;}
-function autoEnabled(k){return !!p?.automation?.[k];}
+
 function castFactor(auto=false){return (auto?CONVERGENCE.autoDamage:1)*(p.over>0?2:1);}
 function chronoActive(){return !!(dashAim||nabAim||laser||drnAim||clrHolding||pathAim);}
 function withCast(context,fn){const prior=castContext;castContext=context;try{return fn();}finally{castContext=prior;}}
@@ -93,28 +93,12 @@ function castConvergenceNAM(manual=false){
  for(let i=0;i<count&&namCores.length<SIEGE.coreLimit;i++){
   let q;if(manual){const angle=i*2.399,r=i?Math.min(p.nabRadius*.9,Math.sqrt(i)*p.nabRadius*.45):0;q={x:base.x+Math.cos(angle)*r,y:base.y+Math.sin(angle)*r};}
   else{const prior=p.nabRange;p.nabRange=range;q=denseNamTarget(0);p.nabRange=prior;}
-  targets.push(q);const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d>range){q.x=p.x+dx/d*range;q.y=p.y+dy/d*range;}if(spawnConvergenceNAM(q,!manual))fired++;
+  targets.push(q);const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d>range){q.x=p.x+dx/d*range;q.y=p.y+dy/d*range;}if(spawnNam(q,!manual))fired++;
  }
  if(fired){if(manual){p.nabCd=p.nabCooldown;p.accretionCharge=0;ringManualCast('NAM');}playWeaponSound('nabThrow');}return fired;
 }
-function spawnConvergenceNAM(end,auto=!!castContext?.auto,mass=0,cycle=0){
- if(namCores.length>=SIEGE.coreLimit||namCores.filter(n=>!!n.auto===auto).length>=16)return false;const boost=1+(p.accretionCharge||0),factor=castFactor(auto),radius=p.nabRadius*(auto?CONVERGENCE.namRadius:1),n={stage:'flight',a:{x:p.x,y:p.y},b:ringClampPoint({x:end.x,y:end.y},4),t:0,radius,baseRadius:radius,auto,damage:p.nabDamage*combatScale()*boost*factor,perUnit:p.nabPerUnit*combatScale()*boost*factor,captured:mass,cycle,firstUnit:null,linkedCapture:true,id:++nabCastId};namCores.push(n);nab=namCores[0];return true;
-}
-function detonateConvergenceNAM(){
- const n=nab;if(!n)return;captureNab();const damage=n.damage+Math.pow(n.captured,p.massExponent||.5)*8*n.perUnit;
- damageSpireCircle(n.b.x,n.b.y,n.radius,damage,'nab');
- // Captured, unprotected guaranteed kills need one accounting update, not a full
- // defense/weapon dispatch per probe. Survivors and defended targets use normal damage.
- const batchKills=!auraSources.length&&!shieldEnemies.length,critChance=Math.min(1,p.NAMCrit||0),random=Math.random;let batchDamage=0;
- for(let e=n.firstUnit;e;){const next=e.nabNext;e.nabNext=null;if(e.hp>0&&e.captured&&e.nabOwner===n.id){e.captured=false;e.nabOwner=0;if(batchKills&&damage>=e.hp){batchDamage+=e.hp;e.hp=0;if(critChance>0&&random()<critChance){p.resonance=Math.min(20,(p.resonance||0)+1);p.resonanceUntil=time+2;}}else damageEnemy(e,damage,'nab',n.b.x,n.b.y);e.lastHit='nab';e.hit=.15;if(e.hp>0){const dx=e.nabDirX,dy=e.nabDirY;e.x=n.b.x+dx*24;e.y=n.b.y+dy*24;e.knockX=dx*540;e.knockY=dy*540;e.knockTime=.65;markGridDirty(e);}}e=next;}
- damagePending+=batchDamage;weaponTotals[3]+=batchDamage;
- for(const e of ringList(n.b.x,n.b.y,n.radius+44)){if(e.emerge>0||(e.x-n.b.x)**2+(e.y-n.b.y)**2>(n.radius+e.r)**2)continue;damageEnemy(e,damage,'nab',n.b.x,n.b.y);e.lastHit='nab';if(e.hp>0&&e.bossKind<0){const dx=e.x-n.b.x,dy=e.y-n.b.y,d=Math.hypot(dx,dy)||1;e.knockX=dx/d*420;e.knockY=dy/d*420;e.knockTime=.5;}}
- const fx={x:n.b.x,y:n.b.y,radius:n.radius,life:.6};if(namBursts.length>=8)namBursts.shift();namBursts.push(fx);nabFx=fx;
- const i=namCores.indexOf(n);if(i>=0)namCores.splice(i,1);nab=namCores[0]||null;liveVortices=namCores.filter(q=>q.stage==='vortex').length;ringCoreCount=-1;
- if(p.namMythic&&(n.cycle||0)<2)scheduleCast({type:'namRepeat',x:n.b.x,y:n.b.y,radius:n.radius*1.12,auto:n.auto,damage:n.damage,perUnit:n.perUnit,mass:n.captured,cycle:(n.cycle||0)+1,delay:.2});
- if(ringRank('thermal6'))withCast(n,()=>{const oldSource=damageSource;damageSource='nab';for(let i=0;i<3;i++){const a=i*Math.PI*2/3;addFire(n.b,{x:n.b.x+Math.cos(a)*n.radius,y:n.b.y+Math.sin(a)*n.radius},22*(n.auto?.55:1),4,40*castFactor(n.auto));}damageSource=oldSource;});
- shake=Math.max(shake,n.auto?5:22);playWeaponSound('nabBoom');
-}
+
+
 function repeatConvergenceNAM(j){if(namCores.length>=SIEGE.coreLimit||namCores.filter(n=>!!n.auto===j.auto).length>=16)return;const n={stage:'vortex',a:{x:j.x,y:j.y},b:{x:j.x,y:j.y},t:1.45,radius:Math.min(j.radius,p.nabRadius*(j.auto?.55:1)*1.5),baseRadius:j.radius,auto:j.auto,damage:j.damage,perUnit:j.perUnit,captured:j.mass,cycle:j.cycle,firstUnit:null,linkedCapture:true,id:++nabCastId};namCores.push(n);const old=nab;nab=n;captureNab();nab=old||n;ringCoreCount=-1;}
 function fireConvergenceCLR(strength=1,auto=false,direction=null){
  if(!hasWeapon('CLR')||state!=='play'||drop>0||!auto&&p.pathCd>0)return false;
@@ -176,7 +160,7 @@ function installConvergence(){
  
  deployDrone=function(manual=true){if(!hasWeapon('DRN')||state!=='play'||drop>0||p.drnCd>0)return false;drnAim=false;const active=droneLife>0;droneLife=p.drnDuration;if(!active){droneAge=droneAngle=droneTick=droneFireTick=0;p.drnLastX=p.x;p.drnLastY=p.y;p.drnLastRadius=0;}p.drnCd=p.drnCooldown;ringManualCast('DRN');playWeaponSound('drnLaunch');return true;};
  
- throwNab=function(){nabAim=false;if(state==='play'&&!developerPaused)return castConvergenceNAM(true);};siegeNamVolley=castConvergenceNAM;spawnNam=spawnConvergenceNAM;detonateNab=detonateConvergenceNAM;triggerAutoDrone=convergenceHunter;
+ siegeNamVolley=castConvergenceNAM;detonateNab=detonateConvergenceNAM;triggerAutoDrone=convergenceHunter;
  updateMoonCasts=function(dt){updateConvergenceSweeps(dt);updateConvergenceAutos(dt);};
  
  

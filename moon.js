@@ -72,4 +72,4 @@ function startAfterMoon(){p.swpCasts=p.namCasts=1;p.castSweep=p.castNam=false;p.
 
 
 /* snapshotNabIntake() steps from this module (formerly a wrapper layer); called in order by snapshotNabIntake(). */
-function snapshotNabIntakeAfterMoon(e,n){const q=namIntake[(namIntakeCursor+127)%128];if(q&&q.id===e.id)q.castId=n.id;}
+

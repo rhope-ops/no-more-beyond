@@ -324,31 +324,8 @@ function relicRadius(s,r,label){
  ctx.strokeStyle='#a8e8e9';ctx.lineWidth=1.2*z;ctx.beginPath();for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.moveTo(s.x+Math.cos(a)*r*1.225,s.y+Math.sin(a)*r*.707);ctx.lineTo(s.x+Math.cos(a)*(r*1.225+5*z),s.y+Math.sin(a)*(r*.707+5*z));}ctx.stroke();
  if(label){ctx.fillStyle='#d5f3ef';ctx.font='500 '+11*z+'px NMB';ctx.textAlign='center';ctx.fillText(label,s.x,s.y+r*.707+19*z);}
 }
-function drawRelicNAM(){
- if(!p)return;ctx.save();
- if(nabAim){const q=nabTarget(),a=screenPoint(p.x,p.y),b=screenPoint(q.x,q.y),z=1/cameraZoom;relicRadius(b,p.nabRadius,'NAM / CAPTURE RADIUS');ctx.strokeStyle='#8fd5e2bb';ctx.lineWidth=1.4*z;ctx.beginPath();ctx.moveTo(a.x,a.y-9);ctx.quadraticCurveTo((a.x+b.x)/2,(a.y+b.y)/2-100,b.x,b.y);ctx.stroke();ctx.drawImage(relicGlow,b.x-10,b.y-10,20,20);}
- const step=Math.max(1,Math.ceil(namCores.length/(signalQuiet?4:12)));
- for(let i=0;i<namCores.length;i+=step){const n=namCores[i];if(n.stage==='flight'){const t=Math.min(1,n.t/GAME.abilities.nab.flight),s=screenPoint(n.a.x+(n.b.x-n.a.x)*t,n.a.y+(n.b.y-n.a.y)*t);s.y-=Math.sin(t*Math.PI)*100;ctx.drawImage(relicGlow,s.x-25,s.y-25,50,50);ctx.fillStyle='#d9ffff';ctx.beginPath();ctx.arc(s.x,s.y,3,0,Math.PI*2);ctx.fill();continue;}
-  const s=screenPoint(n.b.x,n.b.y),charge=Math.min(1,n.t/2),core=Math.min(55,n.radius*.28)*(1+Math.log2(1+n.captured)*.012),f=relicLensFrames[Math.floor(elapsed*18)%16];
-  if(!visible(n.b.x,n.b.y,n.radius+80))continue;
-  ctx.globalAlpha=.7;ctx.drawImage(f,s.x-n.radius*1.225,s.y-n.radius*.707,n.radius*2.45,n.radius*1.414);ctx.globalAlpha=1;
-  // The event horizon is dark and opaque; accretion is tight rather than a luminous orb.
-  ctx.drawImage(relicHole,s.x-core*1.8,s.y-core*1.8,core*3.6,core*3.6);
-  ctx.save();ctx.translate(s.x,s.y);ctx.rotate(-.16);ctx.strokeStyle='#6ebbd6b0';ctx.lineWidth=3/cameraZoom;ctx.beginPath();ctx.ellipse(0,0,core*1.65,core*.38,0,Math.PI,Math.PI*2);ctx.stroke();ctx.strokeStyle='#b8edf0';ctx.lineWidth=1.4/cameraZoom;ctx.beginPath();ctx.ellipse(0,0,core*1.65,core*.38,0,0,Math.PI);ctx.stroke();ctx.restore();
-  ctx.strokeStyle='#64a8b252';ctx.lineWidth=1/cameraZoom;ctx.beginPath();ctx.ellipse(s.x,s.y,n.radius*1.225,n.radius*.707,0,0,Math.PI*2);ctx.stroke();
-  const z=1/cameraZoom;ctx.strokeStyle='#cff3ee';ctx.lineWidth=2.1*z;ctx.beginPath();ctx.arc(s.x,s.y,core*1.12,-Math.PI/2,-Math.PI/2+charge*Math.PI*2);ctx.stroke();
-  if(i===0){ctx.font='600 '+10*z+'px NMB';ctx.fillStyle='#d0e8e3';ctx.textAlign='center';ctx.fillText(n.captured.toLocaleString()+' / COMPRESSED',s.x,s.y+core+18*z);}
- }
- for(let i=0;i<Math.min(namBursts.length,signalQuiet?2:8);i++){const b=namBursts[i],s=screenPoint(b.x,b.y),t=1-b.life/.6,r=b.radius*Math.sqrt(Math.max(0,t));ctx.globalAlpha=Math.max(0,1-t);ctx.strokeStyle='#d0f5f3';ctx.lineWidth=Math.max(1,6*(1-t))/cameraZoom;ctx.beginPath();ctx.ellipse(s.x,s.y,r*1.225,r*.707,0,0,Math.PI*2);ctx.stroke();if(t<.25){const d=70*(1-t*3);ctx.drawImage(relicGlow,s.x-d,s.y-d,d*2,d*2);}}
- ctx.restore();
-}
-function drawRelicIntake(){
- if(!liveVortices)return;let budget=signalQuiet?48:128;ctx.save();
- for(const q of namIntake){if(q.life<=0||budget<=0)continue;let n=null;for(const core of namCores)if(core.id===q.castId&&core.stage==='vortex'){n=core;break;}if(!n)continue;
-  const t=1-q.life/q.duration;if(t>.91)continue;budget--;const ease=1-Math.pow(1-t,2.2),dx=q.x-n.b.x,dy=q.y-n.b.y,twist=Math.sin(t*Math.PI)*q.turn*.35,x=n.b.x+dx*(1-ease)-dy*twist,y=n.b.y+dy*(1-ease)+dx*twist,s=screenPoint(x,y),end=screenPoint(n.b.x,n.b.y),c=(q.giant?giantAtlas:projectedAtlas)[q.type]?.[(q.id%12)*4];if(!c)continue;
-  const scale=q.scale*(c.renderScale||1)*(1-t*.85),stretch=1+t*1.6;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(Math.atan2(end.y-s.y,end.x-s.x)+Math.PI/2);ctx.globalAlpha=Math.min(1,q.life*15);ctx.drawImage(c,-c.anchorX*scale/Math.sqrt(stretch),-c.anchorY*scale*stretch,c.width*scale/Math.sqrt(stretch),c.height*scale*stretch);ctx.restore();
- }ctx.restore();
-}
+
+
 
 
 function drawRelicDrone(){
@@ -410,7 +387,7 @@ function installRelic(){
  for(const u of RING_CARDS)if(u.unlock)u.description=WEAPON_INFO[u.weapon][2];
  
  drawCompactPilot=drawRelicPilot;drawPilotLocator=drawRelicLocator;drawCrawlers=drawRelicCrawlers;crawlPose=relicCrawlPose;
- drawNabIntake=drawRelicIntake;
+ 
  
  drawLandingSky=drawRelicArrival;landingAltitude=()=>drop>0?(H+180)*Math.pow(Math.max(0,drop/1.05),.82):0;
  const ground=drawGround;
