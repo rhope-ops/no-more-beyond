@@ -1,0 +1,4496 @@
+{
+  "commit": "c07df647c5c0ca0dcbfcc0da35ac8d28acf09d73",
+  "designSha256": "ea0a6914a348081a972951890753c8d133ed942a465ed3e1efdd9d711c9c4a2c",
+  "seconds": 4.265,
+  "sourceCounts": {
+    "BUILT": 217,
+    "OPEN": 24,
+    "APPROVED": 11,
+    "UNSPECIFIED": 16,
+    "HARD": 7
+  },
+  "counts": {
+    "MANUAL": 170,
+    "PASS": 49,
+    "FAIL": 5
+  },
+  "approvedCounts": {
+    "MANUAL": 10,
+    "FAIL": 1
+  },
+  "checks": {
+    "opening": {
+      "status": "PASS",
+      "evidence": {
+        "level": 2,
+        "offers": [
+          "acquire_SWP",
+          "acquire_CLR",
+          "acquire_NAM"
+        ],
+        "pendingUpgrades": 1
+      }
+    },
+    "clock": {
+      "status": "PASS",
+      "evidence": {
+        "delta": 0.12
+      }
+    },
+    "chrono": {
+      "status": "PASS",
+      "evidence": {
+        "clrHolding": 0.001,
+        "dashAim": 0.001,
+        "laser": 0.001,
+        "nabAim": 0.001
+      }
+    },
+    "drn-no-chrono": {
+      "status": "PASS",
+      "evidence": {
+        "life": 4,
+        "worldSpeed": 1
+      }
+    },
+    "nvn-gates": {
+      "status": "PASS",
+      "evidence": {
+        "CLR": {
+          "charges": 1,
+          "clr": 0,
+          "nam": 0
+        },
+        "NAM": {
+          "charges": 1,
+          "clr": 0,
+          "nam": 0
+        },
+        "SLC": {
+          "charges": 1,
+          "clr": 0,
+          "nam": 0
+        }
+      }
+    },
+    "nvn-pay": {
+      "status": "PASS",
+      "evidence": {
+        "CLR": 50,
+        "NAM": 75,
+        "SLC": 30
+      }
+    },
+    "nvn-full": {
+      "status": "PASS",
+      "evidence": {
+        "remaining": 1,
+        "total": 0.763869
+      }
+    },
+    "nvn-merge": {
+      "status": "PASS",
+      "evidence": {
+        "after": 2.242352,
+        "before": 1.228353
+      }
+    },
+    "no-nam-auto": {
+      "status": "PASS",
+      "evidence": {
+        "autoResult": false,
+        "roster": [
+          "SWP",
+          "DRN"
+        ]
+      }
+    },
+    "automation": {
+      "status": "PASS",
+      "evidence": {
+        "DRN": {
+          "enabled": true,
+          "manualCooldown": 0
+        },
+        "SWP": {
+          "enabled": true,
+          "manualCooldown": 100
+        }
+      }
+    },
+    "paths": {
+      "status": "PASS",
+      "evidence": {
+        "BLK": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        },
+        "CLR": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        },
+        "DRN": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        },
+        "NAM": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        },
+        "SLC": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        },
+        "SWP": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        }
+      }
+    },
+    "path-separation": {
+      "status": "PASS",
+      "evidence": [
+        "BLK",
+        "SLC",
+        "SWP",
+        "NAM",
+        "DRN",
+        "CLR"
+      ]
+    },
+    "legendary-gates": {
+      "status": "PASS",
+      "evidence": {
+        "deltaP": true,
+        "diffraction": true,
+        "eventHorizon": true,
+        "longGoodbye": true,
+        "refraction": true,
+        "tidalLock": true
+      }
+    },
+    "mythic-gates": {
+      "status": "PASS",
+      "evidence": {
+        "BLK": true,
+        "CLR": true,
+        "DRN": true,
+        "NAM": true,
+        "SLC": true,
+        "SWP": true
+      }
+    },
+    "interdict": {
+      "status": "PASS",
+      "evidence": {
+        "ordinaryMask": 0
+      }
+    },
+    "swp-preview": {
+      "status": "PASS",
+      "evidence": {
+        "far": {
+          "x": 296.984848,
+          "y": -296.984848
+        },
+        "near": {
+          "x": 296.984848,
+          "y": -296.984848
+        },
+        "range": 420
+      }
+    },
+    "slc-charge": {
+      "status": "PASS",
+      "evidence": {
+        "charges": 2,
+        "range": 600
+      }
+    },
+    "clr-charge": {
+      "status": "PASS",
+      "evidence": [
+        1.5,
+        1.17,
+        0.84,
+        0.5
+      ]
+    },
+    "base-BLK": {
+      "status": "PASS",
+      "evidence": {
+        "count": 1,
+        "cycle": 0.085,
+        "damage": 32,
+        "pierce": 1
+      }
+    },
+    "base-SLC": {
+      "status": "PASS",
+      "evidence": {
+        "cycle": 5,
+        "radius": 85,
+        "range": 300,
+        "width": 5
+      }
+    },
+    "base-SWP": {
+      "status": "PASS",
+      "evidence": {
+        "cycle": 9,
+        "range": 420,
+        "width": 14
+      }
+    },
+    "base-NAM": {
+      "status": "PASS",
+      "evidence": {
+        "cycle": 14,
+        "damage": 18,
+        "radius": 110
+      }
+    },
+    "base-DRN": {
+      "status": "PASS",
+      "evidence": {
+        "cycle": 14,
+        "damage": 42,
+        "range": 190,
+        "width": 5
+      }
+    },
+    "base-CLR": {
+      "status": "PASS",
+      "evidence": {
+        "angle": 40,
+        "cycle": 9,
+        "damage": 640,
+        "range": 360
+      }
+    },
+    "limits": {
+      "status": "PASS",
+      "evidence": {
+        "BLK": 8,
+        "CLR": 12,
+        "DRN": 24,
+        "NAM": 12
+      }
+    },
+    "force-limits-SLC": {
+      "status": "FAIL",
+      "evidence": "Error: exceeds design limits {\"measured\":{\"dashRange\":2535.350469571715,\"blastRadius\":580.6009101629087},\"maxima\":{\"dashRange\":780,\"blastRadius\":220}}"
+    },
+    "force-limits-SWP": {
+      "status": "FAIL",
+      "evidence": "Error: exceeds design limits {\"measured\":{\"sweepRange\":3549.490657400402},\"maxima\":{\"sweepRange\":920}}"
+    },
+    "force-limits-NAM": {
+      "status": "FAIL",
+      "evidence": "Error: exceeds design limits {\"measured\":{\"nabRange\":2197.3037402954874,\"nabRadius\":1144.5434776878374},\"maxima\":{\"nabRange\":520,\"nabRadius\":280}}"
+    },
+    "force-limits-CLR": {
+      "status": "FAIL",
+      "evidence": "Error: exceeds design limits {\"measured\":{\"pathRange\":3042.420563486059},\"maxima\":{\"pathRange\":850}}"
+    },
+    "ovr": {
+      "status": "PASS",
+      "evidence": {
+        "capacity": 2,
+        "rechargeRatio": 3,
+        "speedHalf": 0.017719
+      }
+    },
+    "choices": {
+      "status": "PASS",
+      "evidence": {
+        "withPossibility": 6,
+        "withoutPermanent": 5
+      }
+    },
+    "affinity": {
+      "status": "PASS",
+      "evidence": {
+        "weight": 3
+      }
+    },
+    "rarities": {
+      "status": "PASS",
+      "evidence": [
+        "Planetary",
+        "Stellar",
+        "Cluster",
+        "Intergalactic",
+        "Supercluster",
+        "Cosmic",
+        "Omniversal"
+      ]
+    },
+    "all-caps": {
+      "status": "PASS",
+      "evidence": {
+        "bad": [],
+        "sample": "menu visible labels; CSS uppercase counts"
+      }
+    },
+    "permanent-count": {
+      "status": "PASS",
+      "evidence": {
+        "nodes": 96
+      }
+    },
+    "permanent-costs": {
+      "status": "PASS",
+      "evidence": {
+        "route": 70,
+        "weaponNodes": 78
+      }
+    },
+    "spire-roster": {
+      "status": "PASS",
+      "evidence": [
+        0,
+        4,
+        6
+      ]
+    },
+    "spire-indestructible": {
+      "status": "PASS",
+      "evidence": {
+        "destroyed": false,
+        "hp": "Infinity"
+      }
+    },
+    "numerals": {
+      "status": "PASS",
+      "evidence": {
+        "hold": 10,
+        "max": 0.07
+      }
+    },
+    "boss-limit": {
+      "status": "PASS",
+      "evidence": {
+        "count": 4
+      }
+    },
+    "final-boss": {
+      "status": "PASS",
+      "evidence": {
+        "mask": 25,
+        "resistance": {
+          "BLK": 0.8,
+          "CLR": 0.5,
+          "DRN": 0.1,
+          "NAM": 0.1,
+          "SLC": 0.1,
+          "SWP": 0.1
+        }
+      }
+    },
+    "powerups": {
+      "status": "PASS",
+      "evidence": {
+        "magnet": {
+          "mending": 8,
+          "over": 10,
+          "surge": -1
+        },
+        "mending": {
+          "mending": 8,
+          "over": "NaN",
+          "surge": -1
+        },
+        "overcharge": {
+          "mending": 8,
+          "over": 10,
+          "surge": -1
+        },
+        "surge": {
+          "mending": 8,
+          "over": 10,
+          "surge": 6
+        }
+      }
+    },
+    "budgets": {
+      "status": "PASS",
+      "evidence": {
+        "cores": 32,
+        "enemies": 60000,
+        "shots": 1600
+      }
+    },
+    "artillery-red": {
+      "status": "PASS",
+      "evidence": {
+        "redPixels": 316,
+        "region": [
+          55,
+          55,
+          90,
+          90
+        ]
+      }
+    },
+    "hostiles-red": {
+      "status": "FAIL",
+      "evidence": "Error: pulse is not distinctly red: 0/16 pixels"
+    }
+  },
+  "rules": [
+    {
+      "id": "D-022",
+      "line": 22,
+      "section": "No More Beyond: Game Design Document / 1. Vision [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "No More Beyond is a browser-based isometric twin-stick survival roguelike about carving controllable space through an immense swarm of alien self-replicating machines.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: No More Beyond is a browser-based isometric twin-stick survival roguelike about carving controllable space through an immense swarm of alien self-replicating machines.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-024",
+      "line": 24,
+      "section": "No More Beyond: Game Design Document / 1. Vision [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "The player is a small, lithe armored humanoid machine. The enemies are angular, diamond-like von Neumann probes with no legs, visually foreign to the barren world they emerge from. Movement pressure takes its cue from the original Geometry Wars: the player reads trajectories, preserves escape routes and chooses when to cut through danger. Each weapon is a different way of controlling space and breaking formations, and automatic support never replaces the value of a deliberate manual cast.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: The player is a small, lithe armored humanoid machine. The enemies are angular, diamond-like von Neumann probes with no legs, visually foreign to the barren world they emerge from. Movement pressure takes its cue from the original Geometry Wars: the player reads trajectories, preserves escape routes and chooses when to cut through danger. Each weapon is a different way of controlling space and breaking formations, and automatic support never replaces the value of a deliberate manual cast.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-027",
+      "line": 27,
+      "section": "No More Beyond: Game Design Document / 1. Vision [BUILT] / Design pillars",
+      "sourceStatus": "OPEN",
+      "rule": "1. **Overwhelming scale.** An enormous living swarm, progressively revealed by the camera. It must *feel* overwhelming at 20k to 45k enemies; raw count above that is not the goal. **[OPEN O-01]** 2. **Readable decisions.** Recognizable enemy families, useful weapon counters and previews that show the true result. 3. **Earned escalation.** Early power spikes, a pressured middle, then rare transformations that can break the baseline. 4. **Alien mystery.** A natural-looking landing site gradually revealed as an enigmatic machine structure. 5. **Consistent presentation.** Crisp tactical teal optics, dark probes, a quiet pale surface and intense synth music. 6. **FPS first.** Every new weapon, item, enemy, effect or object is optimized before it ships. Decorative cost is cut before playability is.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: 1. **Overwhelming scale.** An enormous living swarm, progressively revealed by the camera. It must *feel* overwhelming at 20k to 45k enemies; raw count above that is not the goal. **[OPEN O-01]** 2. **Readable decisions.** Recognizable enemy families, useful weapon counters and previews that show the true result. 3. **Earned escalation.** Early power spikes, a pressured middle, then rare transformations that can break the baseline. 4. **Alien mystery.** A natural-looking landing site gradually revealed as an enigmatic machine structure. 5. **Consistent presentation.** Crisp tactical teal optics, dark probes, a quiet pale surface and intense synth music. 6. **FPS first.** Every new weapon, item, enemy, effect or object is optimized before it ships. Decorative cost is cut before playability is.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-034",
+      "line": 34,
+      "section": "No More Beyond: Game Design Document / 1. Vision [BUILT] / Design pillars",
+      "sourceStatus": "BUILT",
+      "rule": "When two goals conflict, pillar 6 wins.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: When two goals conflict, pillar 6 wins.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-038",
+      "line": 38,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Between runs [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "The start screen offers New Game, Skills, History and Leaderboard, and Settings. Echoes (\u00a74) buy permanent nodes (\u00a79). Skills, Echoes, settings and run history (last 50 runs, top 10 by kills) save in the browser.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: The start screen offers New Game, Skills, History and Leaderboard, and Settings. Echoes (\u00a74) buy permanent nodes (\u00a79). Skills, Echoes, settings and run history (last 50 runs, top 10 by kills) save in the browser.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-041",
+      "line": 41,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Timeline",
+      "sourceStatus": "BUILT",
+      "rule": "All times are simulated run time. The clock slows with the simulation during Chrono (\u00a73) and stops while paused, so aiming never advances the victory timer at full speed. **[BUILT]**",
+      "checks": [
+        "clock"
+      ],
+      "status": "MANUAL",
+      "evidence": {
+        "clock": {
+          "status": "PASS",
+          "evidence": {
+            "delta": 0.12
+          }
+        }
+      },
+      "manual": "In a real browser, reproduce and inspect the complete rule: All times are simulated run time. The clock slows with the simulation during Chrono (\u00a73) and stops while paused, so aiming never advances the victory timer at full speed. **[BUILT]**; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-045",
+      "line": 45,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Timeline",
+      "sourceStatus": "BUILT",
+      "rule": "| 0:00 | The player arrives at extreme speed, tracing a visible arc across the sky. The impact shudders the ground and one nearby Spire rises and cracks open over about 2 to 3 seconds. | BUILT |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | 0:00 | The player arrives at extreme speed, tracing a visible arc across the sky. The impact shudders the ground and one nearby Spire rises and cracks open over about 2 to 3 seconds. | BUILT |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-046",
+      "line": 46,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Timeline",
+      "sourceStatus": "BUILT",
+      "rule": "| Opening | The player starts at LVL 1 with BMR and SLC. The first draft happens only after an earned level-up and normally offers one additional weapon. | BUILT |",
+      "checks": [
+        "opening"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "opening": {
+          "status": "PASS",
+          "evidence": {
+            "level": 2,
+            "offers": [
+              "acquire_SWP",
+              "acquire_CLR",
+              "acquire_NAM"
+            ],
+            "pendingUpgrades": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "D-047",
+      "line": 47,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Timeline",
+      "sourceStatus": "OPEN",
+      "rule": "| First minute | Competent play reaches LVL 2 to 4. | OPEN O-02 |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | First minute | Competent play reaches LVL 2 to 4. | OPEN O-02 |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-048",
+      "line": 48,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Timeline",
+      "sourceStatus": "BUILT",
+      "rule": "| Throughout | Fight, collect EXP and NVN, draft upgrades, and use weapon counters to open escape routes. More Spires wake as pressure and kills rise. Later, Mega Spires (\u00a710) send stronger forces across the ring. | BUILT |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Throughout | Fight, collect EXP and NVN, draft upgrades, and use weapon counters to open escape routes. More Spires wake as pressure and kills rise. Later, Mega Spires (\u00a710) send stronger forces across the ring. | BUILT |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-049",
+      "line": 49,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Timeline",
+      "sourceStatus": "OPEN",
+      "rule": "| Boss cadence | Bosses (\u00a711) appear on a schedule; each appearance adds a soundtrack intensity tier (\u00a714). | OPEN O-03 |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Boss cadence | Bosses (\u00a711) appear on a schedule; each appearance adds a soundtrack intensity tier (\u00a714). | OPEN O-03 |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-050",
+      "line": 50,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Timeline",
+      "sourceStatus": "BUILT",
+      "rule": "| 10:00 | The Watcher (\u00a711) appears. It does not end the run. | BUILT |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | 10:00 | The Watcher (\u00a711) appears. It does not end the run. | BUILT |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-051",
+      "line": 51,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Timeline",
+      "sourceStatus": "BUILT",
+      "rule": "| ~12:00 | The camera approaches its widest view (\u00a713) and the score and music begin their final crescendo. | BUILT |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | ~12:00 | The camera approaches its widest view (\u00a713) and the score and music begin their final crescendo. | BUILT |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-052",
+      "line": 52,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Timeline",
+      "sourceStatus": "BUILT",
+      "rule": "| 14:00 | DISCHARGE IMMINENT appears and pulses faster toward 15:00. The player's body is now a faint silhouette inside its own light. | BUILT |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | 14:00 | DISCHARGE IMMINENT appears and pulses faster toward 15:00. The player's body is now a faint silhouette inside its own light. | BUILT |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-053",
+      "line": 53,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Timeline",
+      "sourceStatus": "BUILT",
+      "rule": "| 14:30 | The body is fully engulfed in light; only a restrained chevron locator remains. | BUILT |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | 14:30 | The body is fully engulfed in light; only a restrained chevron locator remains. | BUILT |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-054",
+      "line": 54,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Timeline",
+      "sourceStatus": "BUILT",
+      "rule": "| 15:00 | A gigantic central Spire rises, levitates and transforms into Indivisible (\u00a711). All spawning stops; existing enemies remain. The upgrade bank hides and locks. | BUILT |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | 15:00 | A gigantic central Spire rises, levitates and transforms into Indivisible (\u00a711). All spawning stops; existing enemies remain. The upgrade bank hides and locks. | BUILT |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-055",
+      "line": 55,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Timeline",
+      "sourceStatus": "BUILT",
+      "rule": "| Victory | Defeating Indivisible triggers discharge: the player draws in its energy and ascends obliquely into deep space, destroying the enclosing machine and the remaining swarm. | BUILT |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Victory | Defeating Indivisible triggers discharge: the player draws in its energy and ascends obliquely into deep space, destroying the enclosing machine and the remaining swarm. | BUILT |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-056",
+      "line": 56,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Timeline",
+      "sourceStatus": "BUILT",
+      "rule": "| Results | Echoes recovered (most prominent), survival time, level, eliminations, damage, peak DPS and a sorted per-weapon damage leaderboard. | BUILT |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Results | Echoes recovered (most prominent), survival time, level, eliminations, damage, peak DPS and a sorted per-weapon damage leaderboard. | BUILT |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-059",
+      "line": 59,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Progression target [OPEN O-02]",
+      "sourceStatus": "OPEN",
+      "rule": "A baseline successful run ends around LVL 100. Levels come from kills only. Character level, weapon path ranks (\u00a75) and permanent nodes (\u00a79) are three separate systems.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: A baseline successful run ends around LVL 100. Levels come from kills only. Character level, weapon path ranks (\u00a75) and permanent nodes (\u00a79) are three separate systems.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-062",
+      "line": 62,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "This table owns every input. Weapon sheets (\u00a76) do not repeat inputs.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: This table owns every input. Weapon sheets (\u00a76) do not repeat inputs.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-066",
+      "line": 66,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Move | WASD or arrows | Running without firing is faster. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Move | WASD or arrows | Running without firing is faster. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-067",
+      "line": 67,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| BMR | Hold LMB | Continuous aimed fire. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | BMR | Hold LMB | Continuous aimed fire. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-068",
+      "line": 68,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| SLC | Hold Space, release | Aim the route and arrival explosion; release to translate. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | SLC | Hold Space, release | Aim the route and arrival explosion; release to translate. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-069",
+      "line": 69,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| SWP | Hold RMB, drag a direction, release | Direction only; dragging farther is unnecessary. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | SWP | Hold RMB, drag a direction, release | Direction only; dragging farther is unnecessary. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-070",
+      "line": 70,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| NAM | Hold Q, release | Preview placement and capture radius, then throw. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | NAM | Hold Q, release | Preview placement and capture radius, then throw. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-071",
+      "line": 71,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| DRN | Press R | Deploys immediately. No preview. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | DRN | Press R | Deploys immediately. No preview. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-072",
+      "line": 72,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| CLR | Double-click LMB, hold the second click, release | Interrupts BMR while charging. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | CLR | Double-click LMB, hold the second click, release | Interrupts BMR while charging. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-073",
+      "line": 73,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| OVR | O | \u00a77. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | OVR | O | \u00a77. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-074",
+      "line": 74,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Upgrade bank | C (rebindable) | Open and drain all banked selections. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Upgrade bank | C (rebindable) | Open and drain all banked selections. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-075",
+      "line": 75,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Damage ledger | Tab | Sorted per-weapon damage and average DPS. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Damage ledger | Tab | Sorted per-weapon damage and average DPS. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-076",
+      "line": 76,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Pause / settings | Escape | Change settings without ending the run. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Pause / settings | Escape | Change settings without ending the run. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-077",
+      "line": 77,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Developer pause | Backquote | Freeze the exact field without the pause screen. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Developer pause | Backquote | Freeze the exact field without the pause screen. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-078",
+      "line": 78,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Diagnostics | F3 | Live performance stats. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Diagnostics | F3 | Live performance stats. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-081",
+      "line": 81,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT] / Chrono",
+      "sourceStatus": "BUILT",
+      "rule": "SLC, SWP, NAM and CLR slow the simulation to 12% while aiming or charging. DRN never triggers Chrono. BMR slows the player's movement, not the world. Every preview shows the actual result, not a decorative approximation.",
+      "checks": [
+        "chrono"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "chrono": {
+          "status": "PASS",
+          "evidence": {
+            "clrHolding": 0.001,
+            "dashAim": 0.001,
+            "laser": 0.001,
+            "nabAim": 0.001
+          }
+        },
+        "resolution": "STALE DOCUMENT: user confirmed aiming should be 0.1% in this audit session (2026-10-30); runtime check passes. Update the document, not gameplay."
+      },
+      "disposition": "STALE DOCUMENT: user confirmed aiming should be 0.1% in this audit session (2026-10-30); runtime check passes. Update the document, not gameplay."
+    },
+    {
+      "id": "D-085",
+      "line": 85,
+      "section": "No More Beyond: Game Design Document / 4. Resources / Nevenite (NVN) [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "NVN is the in-run fuel for manual power casts. Destroyed enemies drop NVN pickups alongside EXP, at a lower rate than EXP. Each enemy's NVN value is rolled once and conserved when pickups merge; NVN yield is independent of EXP.",
+      "checks": [
+        "nvn-merge"
+      ],
+      "status": "MANUAL",
+      "evidence": {
+        "nvn-merge": {
+          "status": "PASS",
+          "evidence": {
+            "after": 2.242352,
+            "before": 1.228353
+          }
+        }
+      },
+      "manual": "In a real browser, reproduce and inspect the complete rule: NVN is the in-run fuel for manual power casts. Destroyed enemies drop NVN pickups alongside EXP, at a lower rate than EXP. Each enemy's NVN value is rolled once and conserved when pickups merge; NVN yield is independent of EXP.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-087",
+      "line": 87,
+      "section": "No More Beyond: Game Design Document / 4. Resources / Nevenite (NVN) [BUILT]",
+      "sourceStatus": "OPEN",
+      "rule": "> * **Costs** (provisional, **[OPEN O-04]**): SLC 30, CLR 50, NAM 75. OVR needs 100 to be ready. BMR, SWP and DRN are free. Starting capacity and cost reductions are card values (Card Editor).",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Costs** (provisional, **[OPEN O-04]**): SLC 30, CLR 50, NAM 75. OVR needs 100 to be ready. BMR, SWP and DRN are free. Starting capacity and cost reductions are card values (Card Editor).; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-088",
+      "line": 88,
+      "section": "No More Beyond: Game Design Document / 4. Resources / Nevenite (NVN) [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * **When it is spent:** once, when a manual activation commits. Cancelled aiming costs nothing. Without enough NVN the cast does not happen and no cooldown or charge is used. A committed SLC blocked by Interdict still pays.",
+      "checks": [
+        "nvn-gates"
+      ],
+      "status": "MANUAL",
+      "evidence": {
+        "nvn-gates": {
+          "status": "PASS",
+          "evidence": {
+            "CLR": {
+              "charges": 1,
+              "clr": 0,
+              "nam": 0
+            },
+            "NAM": {
+              "charges": 1,
+              "clr": 0,
+              "nam": 0
+            },
+            "SLC": {
+              "charges": 1,
+              "clr": 0,
+              "nam": 0
+            }
+          }
+        }
+      },
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * **When it is spent:** once, when a manual activation commits. Cancelled aiming costs nothing. Without enough NVN the cast does not happen and no cooldown or charge is used. A committed SLC blocked by Interdict still pays.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-089",
+      "line": 89,
+      "section": "No More Beyond: Game Design Document / 4. Resources / Nevenite (NVN) [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * **One payment covers everything the cast generates**, including follow-ups, echoes, shadows and repeat collapses from Legendaries and Mythics.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * **One payment covers everything the cast generates**, including follow-ups, echoes, shadows and repeat collapses from Legendaries and Mythics.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-090",
+      "line": 90,
+      "section": "No More Beyond: Game Design Document / 4. Resources / Nevenite (NVN) [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * **Refunds:** cooldown refunds never refund NVN. Upgrades that increase potency or geometry never raise the cost.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Refunds:** cooldown refunds never refund NVN. Upgrades that increase potency or geometry never raise the cost.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-091",
+      "line": 91,
+      "section": "No More Beyond: Game Design Document / 4. Resources / Nevenite (NVN) [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * **Collection:** collection radius, pickup speed, Magnet and arena-wide collection apply to both EXP and NVN. EXP-gain bonuses apply to EXP only. A full NVN pool leaves pickups on the field rather than destroying them.",
+      "checks": [
+        "nvn-full"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "nvn-full": {
+          "status": "PASS",
+          "evidence": {
+            "remaining": 1,
+            "total": 0.763869
+          }
+        }
+      }
+    },
+    {
+      "id": "D-094",
+      "line": 94,
+      "section": "No More Beyond: Game Design Document / 4. Resources / Nevenite recovery [APPROVED]",
+      "sourceStatus": "APPROVED",
+      "rule": "Two kinds, each available both as a draft card (\u00a78) and as a permanent node (\u00a79):",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: Two kinds, each available both as a draft card (\u00a78) and as a permanent node (\u00a79):; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-095",
+      "line": 95,
+      "section": "No More Beyond: Game Design Document / 4. Resources / Nevenite recovery [APPROVED]",
+      "sourceStatus": "APPROVED",
+      "rule": "> * **Passive recovery:** NVN accumulates on its own over time.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Passive recovery:** NVN accumulates on its own over time.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-096",
+      "line": 96,
+      "section": "No More Beyond: Game Design Document / 4. Resources / Nevenite recovery [APPROVED]",
+      "sourceStatus": "APPROVED",
+      "rule": "> * **Active recovery:** more NVN from pickups, through a higher drop rate, more NVN per drop, or both.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Active recovery:** more NVN from pickups, through a higher drop rate, more NVN per drop, or both.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-098",
+      "line": 98,
+      "section": "No More Beyond: Game Design Document / 4. Resources / Nevenite recovery [APPROVED]",
+      "sourceStatus": "OPEN",
+      "rule": "Values: Card Editor. **[OPEN O-05]**",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: Values: Card Editor. **[OPEN O-05]**; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-101",
+      "line": 101,
+      "section": "No More Beyond: Game Design Document / 4. Resources / Experience (EXP) [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "Every kill issues positive EXP through crystals that may merge while conserving value. Magnetized crystals always reach a moving player. Enemy EXP value rises with simulated time. There is no catch-up mechanic: fewer kills means less EXP.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: Every kill issues positive EXP through crystals that may merge while conserving value. Magnetized crystals always reach a moving player. Enemy EXP value rises with simulated time. There is no catch-up mechanic: fewer kills means less EXP.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-104",
+      "line": 104,
+      "section": "No More Beyond: Game Design Document / 4. Resources / Echoes [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "Recovered at the end of a run, including a retired run, and spent on permanent nodes (\u00a79).",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: Recovered at the end of a run, including a retired run, and spent on permanent nodes (\u00a79).; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-107",
+      "line": 107,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules",
+      "sourceStatus": "UNSPECIFIED",
+      "rule": "Rules shared by all six weapons. Each weapon's specifics are on its sheet (\u00a76).",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: Rules shared by all six weapons. Each weapon's specifics are on its sheet (\u00a76).; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-110",
+      "line": 110,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Upgrade paths [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "Each weapon has three independent upgrade paths, each ranked 1 to 10. A draft card upgrades one path of one weapon.",
+      "checks": [
+        "paths"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "paths": {
+          "status": "PASS",
+          "evidence": {
+            "BLK": {
+              "force": 10,
+              "generation": 10,
+              "recurrence": 10
+            },
+            "CLR": {
+              "force": 10,
+              "generation": 10,
+              "recurrence": 10
+            },
+            "DRN": {
+              "force": 10,
+              "generation": 10,
+              "recurrence": 10
+            },
+            "NAM": {
+              "force": 10,
+              "generation": 10,
+              "recurrence": 10
+            },
+            "SLC": {
+              "force": 10,
+              "generation": 10,
+              "recurrence": 10
+            },
+            "SWP": {
+              "force": 10,
+              "generation": 10,
+              "recurrence": 10
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "D-114",
+      "line": 114,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Upgrade paths [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Force | Damage, width and length | Count or speed |",
+      "checks": [
+        "path-separation"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        }
+      }
+    },
+    {
+      "id": "D-115",
+      "line": 115,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Upgrade paths [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Generation | Projectile or output count, including how many can fire at once | Damage, geometry or cooldown |",
+      "checks": [
+        "path-separation"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        }
+      }
+    },
+    {
+      "id": "D-116",
+      "line": 116,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Upgrade paths [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Recurrence | Attack speed (firing interval or cooldown) | Count, damage or geometry |",
+      "checks": [
+        "path-separation"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        }
+      }
+    },
+    {
+      "id": "D-118",
+      "line": 118,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Upgrade paths [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Rarity scales every gain. Rank 10 is a capstone.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Rarity scales every gain. Rank 10 is a capstone.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-119",
+      "line": 119,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Upgrade paths [BUILT]",
+      "sourceStatus": "OPEN",
+      "rule": "> * **Milestones:** path ranks 3, 6 and 9 grant an extra effect on top of that rank's normal gain. Each sheet lists its milestones. **[OPEN O-06]**",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Milestones:** path ranks 3, 6 and 9 grant an extra effect on top of that rank's normal gain. Each sheet lists its milestones. **[OPEN O-06]**; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-120",
+      "line": 120,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Upgrade paths [BUILT]",
+      "sourceStatus": "OPEN",
+      "rule": "> * Per-rank and milestone numbers: Card Editor. **[OPEN O-07]**",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Per-rank and milestone numbers: Card Editor. **[OPEN O-07]**; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-123",
+      "line": 123,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Legendaries [BUILT]",
+      "sourceStatus": "OPEN",
+      "rule": "> * Reaching rank 10 on a path unlocks that path's Legendary as a separate card. Each path has exactly one Legendary. **[OPEN O-08]**",
+      "checks": [
+        "legendary-gates"
+      ],
+      "status": "MANUAL",
+      "evidence": {
+        "legendary-gates": {
+          "status": "PASS",
+          "evidence": {
+            "deltaP": true,
+            "diffraction": true,
+            "eventHorizon": true,
+            "longGoodbye": true,
+            "refraction": true,
+            "tidalLock": true
+          }
+        }
+      },
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Reaching rank 10 on a path unlocks that path's Legendary as a separate card. Each path has exactly one Legendary. **[OPEN O-08]**; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-124",
+      "line": 124,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Legendaries [BUILT]",
+      "sourceStatus": "OPEN",
+      "rule": "> * A Legendary that no path names yet keeps a time gate. **[OPEN O-09]**",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * A Legendary that no path names yet keeps a time gate. **[OPEN O-09]**; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-127",
+      "line": 127,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Mythics [BUILT]",
+      "sourceStatus": "OPEN",
+      "rule": "> * Owning all three of a weapon's path Legendaries at max rank unlocks its Mythic. There is no time gate. **[OPEN O-10]**",
+      "checks": [
+        "mythic-gates"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "mythic-gates": {
+          "status": "PASS",
+          "evidence": {
+            "BLK": true,
+            "CLR": true,
+            "DRN": true,
+            "NAM": true,
+            "SLC": true,
+            "SWP": true
+          }
+        }
+      }
+    },
+    {
+      "id": "D-128",
+      "line": 128,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Mythics [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Automation never counts toward a Mythic.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Automation never counts toward a Mythic.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-131",
+      "line": 131,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Automation [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Only SWP and DRN have Automation, and NAM is never automated.",
+      "checks": [
+        "no-nam-auto"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "no-nam-auto": {
+          "status": "PASS",
+          "evidence": {
+            "autoResult": false,
+            "roster": [
+              "SWP",
+              "DRN"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "D-132",
+      "line": 132,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Automation [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Automation is a one-rank Legendary card that becomes eligible when **any one** of that weapon's paths reaches rank 10. It is never granted automatically.",
+      "checks": [
+        "automation"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "automation": {
+          "status": "PASS",
+          "evidence": {
+            "DRN": {
+              "enabled": true,
+              "manualCooldown": 0
+            },
+            "SWP": {
+              "enabled": true,
+              "manualCooldown": 100
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "D-133",
+      "line": 133,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Automation [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Manual and automatic behavior are independent; Automation never consumes manual readiness.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Manual and automatic behavior are independent; Automation never consumes manual readiness.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-134",
+      "line": 134,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Automation [BUILT]",
+      "sourceStatus": "OPEN",
+      "rule": "> * Additional Automation tiers: **[OPEN O-11]**",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Additional Automation tiers: **[OPEN O-11]**; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-137",
+      "line": 137,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Base values [OPEN O-12]",
+      "sourceStatus": "OPEN",
+      "rule": "Each sheet lists the weapon's starting values. They are pre-balance: one balance pass happens after every weapon and all three paths are implemented. Until then, change them only to match this document or the Card Editor.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: Each sheet lists the weapon's starting values. They are pre-balance: one balance pass happens after every weapon and all three paths are implemented. Until then, change them only to match this document or the Card Editor.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-140",
+      "line": 140,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Range and count limits",
+      "sourceStatus": "UNSPECIFIED",
+      "rule": "Each sheet lists its hard limits. A Generation cap is the most that path can reach at rank 10. Engine budgets (\u00a715) are separate safety limits.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: Each sheet lists its hard limits. A Generation cap is the most that path can reach at rank 10. Engine budgets (\u00a715) are separate safety limits.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-144",
+      "line": 144,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / BMR, Block Rifle [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Role:** sustained aimed fire. **NVN:** free.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Role:** sustained aimed fire. **NVN:** free.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-146",
+      "line": 146,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / BMR, Block Rifle [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "Compact rounds leave the visible barrel in the facing direction, and the player keeps a controlled firing pose. Firing slows movement; free running is faster to support run-and-gun play.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: Compact rounds leave the visible barrel in the facing direction, and the player keeps a controlled firing pose. Firing slows movement; free running is faster to support run-and-gun play.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-150",
+      "line": 150,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / BMR, Block Rifle [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Damage | 32 per round |",
+      "checks": [
+        "base-BLK"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "base-BLK": {
+          "status": "PASS",
+          "evidence": {
+            "count": 1,
+            "cycle": 0.085,
+            "damage": 32,
+            "pierce": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "D-151",
+      "line": 151,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / BMR, Block Rifle [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Geometry | 1 round, 1 pierce |",
+      "checks": [
+        "base-BLK"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "base-BLK": {
+          "status": "PASS",
+          "evidence": {
+            "count": 1,
+            "cycle": 0.085,
+            "damage": 32,
+            "pierce": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "D-152",
+      "line": 152,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / BMR, Block Rifle [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Cycle | 0.085 s |",
+      "checks": [
+        "base-BLK"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "base-BLK": {
+          "status": "PASS",
+          "evidence": {
+            "count": 1,
+            "cycle": 0.085,
+            "damage": 32,
+            "pierce": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "D-156",
+      "line": 156,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / BMR, Block Rifle [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Force | +1 pierce each | | none named |",
+      "checks": [
+        "path-separation"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        }
+      }
+    },
+    {
+      "id": "D-157",
+      "line": 157,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / BMR, Block Rifle [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Generation | | 8 rounds | none named |",
+      "checks": [
+        "path-separation"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        }
+      }
+    },
+    {
+      "id": "D-158",
+      "line": 158,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / BMR, Block Rifle [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Recurrence | An extra round every N rounds | | none named |",
+      "checks": [
+        "path-separation"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        }
+      }
+    },
+    {
+      "id": "D-160",
+      "line": 160,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / BMR, Block Rifle [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Legendary, Short Division** (path not named, O-09): on its first enemy hit a round fractures into weaker children; higher ranks add children and further fracture generations. Each projectile fractures once; descendants skip targets their ancestors hit. Adds no pierce.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Legendary, Short Division** (path not named, O-09): on its first enemy hit a round fractures into weaker children; higher ranks add children and further fracture generations. Each projectile fractures once; descendants skip targets their ancestors hit. Adds no pierce.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-162",
+      "line": 162,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / BMR, Block Rifle [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Mythic, Postcognition:** a slightly offset ghost rifle replays your actual shots toward previous cursor directions after a short delay. Mythic requirement: O-10.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Mythic, Postcognition:** a slightly offset ghost rifle replays your actual shots toward previous cursor directions after a short delay. Mythic requirement: O-10.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-164",
+      "line": 164,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / BMR, Block Rifle [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Automation:** none.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Automation:** none.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-167",
+      "line": 167,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SLC, Slice [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Role:** damaging teleport with arrival explosion. **NVN:** yes (\u00a74).",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Role:** damaging teleport with arrival explosion. **NVN:** yes (\u00a74).; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-169",
+      "line": 169,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SLC, Slice [BUILT]",
+      "sourceStatus": "OPEN",
+      "rule": "Available from the start. While aiming, phantom figures preview the narrow damaging route and the arrival explosion. Release translates instantly and explodes at the destination. One charge at base; charges recover independently. **[OPEN O-28]**",
+      "checks": [
+        "slc-charge"
+      ],
+      "status": "MANUAL",
+      "evidence": {
+        "slc-charge": {
+          "status": "PASS",
+          "evidence": {
+            "charges": 2,
+            "range": 600
+          }
+        }
+      },
+      "manual": "In a real browser, reproduce and inspect the complete rule: Available from the start. While aiming, phantom figures preview the narrow damaging route and the arrival explosion. Release translates instantly and explodes at the destination. One charge at base; charges recover independently. **[OPEN O-28]**; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-171",
+      "line": 171,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SLC, Slice [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Interdict:** blocks SLC at first contact with its aura, spends the cooldown and NVN, and turns the preview red with an X. Legion shadows obey the same obstruction.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Interdict:** blocks SLC at first contact with its aura, spends the cooldown and NVN, and turns the preview red with an X. Legion shadows obey the same obstruction.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-175",
+      "line": 175,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SLC, Slice [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Damage | 470 route, 280 blast |",
+      "checks": [
+        "base-SLC"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "base-SLC": {
+          "status": "PASS",
+          "evidence": {
+            "cycle": 5,
+            "radius": 85,
+            "range": 300,
+            "width": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "D-176",
+      "line": 176,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SLC, Slice [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Geometry | 300 reach, 5 half-width, 85 blast radius |",
+      "checks": [
+        "base-SLC"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "base-SLC": {
+          "status": "PASS",
+          "evidence": {
+            "cycle": 5,
+            "radius": 85,
+            "range": 300,
+            "width": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "D-177",
+      "line": 177,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SLC, Slice [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Cycle | 5 s |",
+      "checks": [
+        "base-SLC"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "base-SLC": {
+          "status": "PASS",
+          "evidence": {
+            "cycle": 5,
+            "radius": 85,
+            "range": 300,
+            "width": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "D-181",
+      "line": 181,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SLC, Slice [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Force | NVN cost reduction each (O-06) | range 780, arrival radius 220 | none named |",
+      "checks": [
+        "path-separation",
+        "force-limits-SLC"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        },
+        "force-limits-SLC": {
+          "status": "FAIL",
+          "evidence": "Error: exceeds design limits {\"measured\":{\"dashRange\":2535.350469571715,\"blastRadius\":580.6009101629087},\"maxima\":{\"dashRange\":780,\"blastRadius\":220}}"
+        },
+        "resolution": "DESIGN REVIEW: user says stated gameplay limits are likely outdated; do not clamp gameplay based on this finding."
+      },
+      "disposition": "DESIGN REVIEW: user says stated gameplay limits are likely outdated; do not clamp gameplay based on this finding."
+    },
+    {
+      "id": "D-182",
+      "line": 182,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SLC, Slice [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Generation | Arrival echoes (O-07) | | Long Goodbye |",
+      "checks": [
+        "path-separation"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        }
+      }
+    },
+    {
+      "id": "D-183",
+      "line": 183,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SLC, Slice [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Recurrence | Each enemy hit by the destination explosion refunds cooldown; route hits do not count | | none named |",
+      "checks": [
+        "path-separation"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        }
+      }
+    },
+    {
+      "id": "D-185",
+      "line": 185,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SLC, Slice [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Legendaries:** *Long Goodbye* doubles SLC range and grants a second charge. *Terminal Bloom* (path not named, O-09) raises SLC damage for each enemy inside the destination explosion.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Legendaries:** *Long Goodbye* doubles SLC range and grants a second charge. *Terminal Bloom* (path not named, O-09) raises SLC damage for each enemy inside the destination explosion.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-187",
+      "line": 187,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SLC, Slice [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Mythic, Legion:** every manual SLC releases shadows in random directions, each exploding with full upgraded arrival power.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Mythic, Legion:** every manual SLC releases shadows in random directions, each exploding with full upgraded arrival power.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-189",
+      "line": 189,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SLC, Slice [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Automation:** none.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Automation:** none.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-192",
+      "line": 192,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, Orbital Sweep [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Role:** long orbital incision across the ground. **NVN:** free.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Role:** long orbital incision across the ground. **NVN:** free.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-194",
+      "line": 194,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, Orbital Sweep [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "Release casts the full available path length. An orbital emitter pivots its barrel and sweeps a visible incision across the ground. The preview shows the true maximum path and all branches. Ordinary casts leave no persistent decal.",
+      "checks": [
+        "swp-preview"
+      ],
+      "status": "MANUAL",
+      "evidence": {
+        "swp-preview": {
+          "status": "PASS",
+          "evidence": {
+            "far": {
+              "x": 296.984848,
+              "y": -296.984848
+            },
+            "near": {
+              "x": 296.984848,
+              "y": -296.984848
+            },
+            "range": 420
+          }
+        }
+      },
+      "manual": "In a real browser, reproduce and inspect the complete rule: Release casts the full available path length. An orbital emitter pivots its barrel and sweeps a visible incision across the ground. The preview shows the true maximum path and all branches. Ordinary casts leave no persistent decal.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-198",
+      "line": 198,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, Orbital Sweep [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Damage | 460 |",
+      "checks": [
+        "base-SWP"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "base-SWP": {
+          "status": "PASS",
+          "evidence": {
+            "cycle": 9,
+            "range": 420,
+            "width": 14
+          }
+        }
+      }
+    },
+    {
+      "id": "D-199",
+      "line": 199,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, Orbital Sweep [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Geometry | 420 length, 14 half-width |",
+      "checks": [
+        "base-SWP"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "base-SWP": {
+          "status": "PASS",
+          "evidence": {
+            "cycle": 9,
+            "range": 420,
+            "width": 14
+          }
+        }
+      }
+    },
+    {
+      "id": "D-200",
+      "line": 200,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, Orbital Sweep [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Cycle | 9 s |",
+      "checks": [
+        "base-SWP"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "base-SWP": {
+          "status": "PASS",
+          "evidence": {
+            "cycle": 9,
+            "range": 420,
+            "width": 14
+          }
+        }
+      }
+    },
+    {
+      "id": "D-204",
+      "line": 204,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, Orbital Sweep [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Force | | range 920 | none named |",
+      "checks": [
+        "path-separation",
+        "force-limits-SWP"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        },
+        "force-limits-SWP": {
+          "status": "FAIL",
+          "evidence": "Error: exceeds design limits {\"measured\":{\"sweepRange\":3549.490657400402},\"maxima\":{\"sweepRange\":920}}"
+        },
+        "resolution": "DESIGN REVIEW: user says stated gameplay limits are likely outdated; do not clamp gameplay based on this finding."
+      },
+      "disposition": "DESIGN REVIEW: user says stated gameplay limits are likely outdated; do not clamp gameplay based on this finding."
+    },
+    {
+      "id": "D-205",
+      "line": 205,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, Orbital Sweep [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Generation | Same-path recasts (O-13) | 12 activations (Sunshard) | Refraction |",
+      "checks": [
+        "path-separation"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        }
+      }
+    },
+    {
+      "id": "D-206",
+      "line": 206,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, Orbital Sweep [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Recurrence | More stored manual charges | | none named |",
+      "checks": [
+        "path-separation"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        }
+      }
+    },
+    {
+      "id": "D-208",
+      "line": 208,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, Orbital Sweep [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Legendary, Refraction:** fires extra paths in a narrow arc; all paths preview. Applies to Automation.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Legendary, Refraction:** fires extra paths in a narrow arc; all paths preview. Applies to Automation.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-210",
+      "line": 210,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, Orbital Sweep [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Mythic, Sunshard:** replaces Refraction's paths with more full-strength paths and raises maximum range and damage. Recasts remain.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Mythic, Sunshard:** replaces Refraction's paths with more full-strength paths and raises maximum range and damage. Recasts remain.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-212",
+      "line": 212,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, Orbital Sweep [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Automation:** strikes random enemy positions and formations at reduced damage and geometry. Recasts and Refraction apply. Geometry is 60% width and length (provisional; not yet in the Card Editor).",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Automation:** strikes random enemy positions and formations at reduced damage and geometry. Recasts and Refraction apply. Geometry is 60% width and length (provisional; not yet in the Card Editor).; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-215",
+      "line": 215,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / NAM, Nevenium Attractor Module [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Role:** gravity well that captures, then collapses. **NVN:** yes (\u00a74). Manual only.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Role:** gravity well that captures, then collapses. **NVN:** yes (\u00a74). Manual only.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-217",
+      "line": 217,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / NAM, Nevenium Attractor Module [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "The thrown sphere becomes a gravitational distortion, captures eligible enemies and charges for two seconds before collapsing. Damage grows with captured mass; survivors are thrown outward. Bosses resist capture but take collapse damage. All repeat collapses happen at the original position. Shows a bounded sample of intake sprites, hides the ground beneath without hiding the player, and never shows counters or progress bars. NAM kills earn normal EXP.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: The thrown sphere becomes a gravitational distortion, captures eligible enemies and charges for two seconds before collapsing. Damage grows with captured mass; survivors are thrown outward. Bosses resist capture but take collapse damage. All repeat collapses happen at the original position. Shows a bounded sample of intake sprites, hides the ground beneath without hiding the player, and never shows counters or progress bars. NAM kills earn normal EXP.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-221",
+      "line": 221,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / NAM, Nevenium Attractor Module [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Damage | 18 + 8 \u00d7 mass^0.5 \u00d7 1.8 |",
+      "checks": [
+        "base-NAM"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "base-NAM": {
+          "status": "PASS",
+          "evidence": {
+            "cycle": 14,
+            "damage": 18,
+            "radius": 110
+          }
+        }
+      }
+    },
+    {
+      "id": "D-222",
+      "line": 222,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / NAM, Nevenium Attractor Module [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Geometry | 260 throw, 110 capture |",
+      "checks": [
+        "base-NAM"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "base-NAM": {
+          "status": "PASS",
+          "evidence": {
+            "cycle": 14,
+            "damage": 18,
+            "radius": 110
+          }
+        }
+      }
+    },
+    {
+      "id": "D-223",
+      "line": 223,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / NAM, Nevenium Attractor Module [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Cycle | 14 s |",
+      "checks": [
+        "base-NAM"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "base-NAM": {
+          "status": "PASS",
+          "evidence": {
+            "cycle": 14,
+            "damage": 18,
+            "radius": 110
+          }
+        }
+      }
+    },
+    {
+      "id": "D-227",
+      "line": 227,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / NAM, Nevenium Attractor Module [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Force | | throw 520, radius 280 before Event Horizon | Event Horizon |",
+      "checks": [
+        "path-separation",
+        "force-limits-NAM"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        },
+        "force-limits-NAM": {
+          "status": "FAIL",
+          "evidence": "Error: exceeds design limits {\"measured\":{\"nabRange\":2197.3037402954874,\"nabRadius\":1144.5434776878374},\"maxima\":{\"nabRange\":520,\"nabRadius\":280}}"
+        },
+        "resolution": "DESIGN REVIEW: user says stated gameplay limits are likely outdated; do not clamp gameplay based on this finding."
+      },
+      "disposition": "DESIGN REVIEW: user says stated gameplay limits are likely outdated; do not clamp gameplay based on this finding."
+    },
+    {
+      "id": "D-228",
+      "line": 228,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / NAM, Nevenium Attractor Module [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Generation | | 12 cores per volley | Tidal Lock |",
+      "checks": [
+        "path-separation"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        }
+      }
+    },
+    {
+      "id": "D-229",
+      "line": 229,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / NAM, Nevenium Attractor Module [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Recurrence | Longer pull each (O-06) | | none named |",
+      "checks": [
+        "path-separation"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        }
+      }
+    },
+    {
+      "id": "D-231",
+      "line": 231,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / NAM, Nevenium Attractor Module [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Legendaries:** *Event Horizon* enlarges the capture radius; rank 2 replaces rather than stacks with rank 1. *Tidal Lock* captures hostile projectiles; each one grows NAM size and damage.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Legendaries:** *Event Horizon* enlarges the capture radius; rank 2 replaces rather than stacks with rank 1. *Tidal Lock* captures hostile projectiles; each one grows NAM size and damage.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-233",
+      "line": 233,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / NAM, Nevenium Attractor Module [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Mythic, Singularity:** a core survives several collapses at the same position, expanding between detonations, and NAM damage rises.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Mythic, Singularity:** a core survives several collapses at the same position, expanding between detonations, and NAM damage rises.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-235",
+      "line": 235,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / NAM, Nevenium Attractor Module [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Automation:** never (\u00a75).",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Automation:** never (\u00a75).; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-238",
+      "line": 238,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / DRN, Drone Array [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Role:** passive sniper plus orbiting laser wall. **NVN:** free.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Role:** passive sniper plus orbiting laser wall. **NVN:** free.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-240",
+      "line": 240,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / DRN, Drone Array [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "Three modes:",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: Three modes:; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-241",
+      "line": 241,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / DRN, Drone Array [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * **Passive:** while owned, fires sniper bullets at the highest-health nearby target. Creates no area.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Passive:** while owned, fires sniper bullets at the highest-health nearby target. Creates no area.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-242",
+      "line": 242,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / DRN, Drone Array [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * **Manual:** drones orbit the player twice, lasering the terrain beneath them as a moving wall. Activation nullifies enemy projectiles for 0.25 seconds. Two seconds per orbit at base. No connecting line between drones.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Manual:** drones orbit the player twice, lasering the terrain beneath them as a moving wall. Activation nullifies enemy projectiles for 0.25 seconds. Two seconds per orbit at base. No connecting line between drones.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-243",
+      "line": 243,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / DRN, Drone Array [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * **Automation:** below.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Automation:** below.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-247",
+      "line": 247,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / DRN, Drone Array [BUILT]",
+      "sourceStatus": "OPEN",
+      "rule": "| Damage | 42 laser; sniper **[OPEN O-12]** |",
+      "checks": [
+        "base-DRN"
+      ],
+      "status": "MANUAL",
+      "evidence": {
+        "base-DRN": {
+          "status": "PASS",
+          "evidence": {
+            "cycle": 14,
+            "damage": 42,
+            "range": 190,
+            "width": 5
+          }
+        }
+      },
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Damage | 42 laser; sniper **[OPEN O-12]** |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-248",
+      "line": 248,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / DRN, Drone Array [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Geometry | 190 reach, 5 half-width |",
+      "checks": [
+        "base-DRN"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "base-DRN": {
+          "status": "PASS",
+          "evidence": {
+            "cycle": 14,
+            "damage": 42,
+            "range": 190,
+            "width": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "D-249",
+      "line": 249,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / DRN, Drone Array [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Cycle | 14 s |",
+      "checks": [
+        "base-DRN"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "base-DRN": {
+          "status": "PASS",
+          "evidence": {
+            "cycle": 14,
+            "damage": 42,
+            "range": 190,
+            "width": 5
+          }
+        }
+      }
+    },
+    {
+      "id": "D-253",
+      "line": 253,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / DRN, Drone Array [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Force | | | none named |",
+      "checks": [
+        "path-separation"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        }
+      }
+    },
+    {
+      "id": "D-254",
+      "line": 254,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / DRN, Drone Array [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Generation | | 24 drones and orbit effects | Diffraction |",
+      "checks": [
+        "path-separation"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        }
+      }
+    },
+    {
+      "id": "D-255",
+      "line": 255,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / DRN, Drone Array [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Recurrence | One more orbit each (O-06) | | none named |",
+      "checks": [
+        "path-separation"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        }
+      }
+    },
+    {
+      "id": "D-257",
+      "line": 257,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / DRN, Drone Array [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Legendary, Diffraction:** nullifies (rank 1) or reflects (rank 2) hostile projectiles anywhere inside the orbit of manual drones and micro-drones.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Legendary, Diffraction:** nullifies (rank 1) or reflects (rank 2) hostile projectiles anywhere inside the orbit of manual drones and micro-drones.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-259",
+      "line": 259,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / DRN, Drone Array [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Mythic, Lightcrown:** three concentric drone formations with more drones and more damage.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Mythic, Lightcrown:** three concentric drone formations with more drones and more damage.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-261",
+      "line": 261,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / DRN, Drone Array [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Automation:** a smaller, permanent ring of micro-drones around the player at reduced damage, continuous, without the 0.25 s projectile nullification.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Automation:** a smaller, permanent ring of micro-drones around the player at reduced damage, continuous, without the 0.25 s projectile nullification.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-264",
+      "line": 264,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / CLR, Concurrent Limit Removal [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Role:** charged shield-breaking fan. **NVN:** yes (\u00a74).",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Role:** charged shield-breaking fan. **NVN:** yes (\u00a74).; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-266",
+      "line": 266,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / CLR, Concurrent Limit Removal [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "Hold to charge, release a destructive fan. The preview shows full reach, a growing charged inner sector and a step-by-step ticker. Base full-charge time is 1.50 s; nothing reduces it below 0.50 s.",
+      "checks": [
+        "clr-charge"
+      ],
+      "status": "MANUAL",
+      "evidence": {
+        "clr-charge": {
+          "status": "PASS",
+          "evidence": [
+            1.5,
+            1.17,
+            0.84,
+            0.5
+          ]
+        }
+      },
+      "manual": "In a real browser, reproduce and inspect the complete rule: Hold to charge, release a destructive fan. The preview shows full reach, a growing charged inner sector and a step-by-step ticker. Base full-charge time is 1.50 s; nothing reduces it below 0.50 s.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-270",
+      "line": 270,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / CLR, Concurrent Limit Removal [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Damage | 640 at full charge |",
+      "checks": [
+        "base-CLR"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "base-CLR": {
+          "status": "PASS",
+          "evidence": {
+            "angle": 40,
+            "cycle": 9,
+            "damage": 640,
+            "range": 360
+          }
+        }
+      }
+    },
+    {
+      "id": "D-271",
+      "line": 271,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / CLR, Concurrent Limit Removal [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Geometry | 360 reach, 40\u00b0 arc |",
+      "checks": [
+        "base-CLR"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "base-CLR": {
+          "status": "PASS",
+          "evidence": {
+            "angle": 40,
+            "cycle": 9,
+            "damage": 640,
+            "range": 360
+          }
+        }
+      }
+    },
+    {
+      "id": "D-272",
+      "line": 272,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / CLR, Concurrent Limit Removal [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Cycle | 9 s |",
+      "checks": [
+        "base-CLR"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "base-CLR": {
+          "status": "PASS",
+          "evidence": {
+            "angle": 40,
+            "cycle": 9,
+            "damage": 640,
+            "range": 360
+          }
+        }
+      }
+    },
+    {
+      "id": "D-276",
+      "line": 276,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / CLR, Concurrent Limit Removal [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Force | | range 850, arc 170\u00b0 | Delta P |",
+      "checks": [
+        "path-separation",
+        "force-limits-CLR"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        },
+        "force-limits-CLR": {
+          "status": "FAIL",
+          "evidence": "Error: exceeds design limits {\"measured\":{\"pathRange\":3042.420563486059},\"maxima\":{\"pathRange\":850}}"
+        },
+        "resolution": "DESIGN REVIEW: user says stated gameplay limits are likely outdated; do not clamp gameplay based on this finding."
+      },
+      "disposition": "DESIGN REVIEW: user says stated gameplay limits are likely outdated; do not clamp gameplay based on this finding."
+    },
+    {
+      "id": "D-277",
+      "line": 277,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / CLR, Concurrent Limit Removal [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Generation | | 12 aftershocks | none named |",
+      "checks": [
+        "path-separation"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        }
+      }
+    },
+    {
+      "id": "D-278",
+      "line": 278,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / CLR, Concurrent Limit Removal [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Recurrence | Shorter full-charge time, reaching 0.50 s at rank 9 | | none named |",
+      "checks": [
+        "path-separation"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "path-separation": {
+          "status": "PASS",
+          "evidence": [
+            "BLK",
+            "SLC",
+            "SWP",
+            "NAM",
+            "DRN",
+            "CLR"
+          ]
+        }
+      }
+    },
+    {
+      "id": "D-280",
+      "line": 280,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / CLR, Concurrent Limit Removal [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Legendary, Delta P:** breaking a shield relays fracture pressure into nearby shields and exposed units.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Legendary, Delta P:** breaking a shield relays fracture pressure into nearby shields and exposed units.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-282",
+      "line": 282,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / CLR, Concurrent Limit Removal [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Mythic, Culmination:** CLR executes several times per cast.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Mythic, Culmination:** CLR executes several times per cast.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-284",
+      "line": 284,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / CLR, Concurrent Limit Removal [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "**Automation:** none.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: **Automation:** none.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-287",
+      "line": 287,
+      "section": "No More Beyond: Game Design Document / 7. OVR, Overdrive Time Dilation [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "An ability for rapid repositioning and burst damage inside a time-dilation bubble.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: An ability for rapid repositioning and burst damage inside a time-dilation bubble.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-289",
+      "line": 289,
+      "section": "No More Beyond: Game Design Document / 7. OVR, Overdrive Time Dilation [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * The world starts at about 99% slowdown and returns toward real time on a back-loaded curve. The player moves much faster relative to the world.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * The world starts at about 99% slowdown and returns toward real time on a back-loaded curve. The player moves much faster relative to the world.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-290",
+      "line": 290,
+      "section": "No More Beyond: Game Design Document / 7. OVR, Overdrive Time Dilation [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Projectiles fired while moving inherit the player's relative speed until they leave the bubble. Cooldowns keep ticking normally.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Projectiles fired while moving inherit the player's relative speed until they leave the bubble. Cooldowns keep ticking normally.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-291",
+      "line": 291,
+      "section": "No More Beyond: Game Design Document / 7. OVR, Overdrive Time Dilation [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Capacity starts at 2.00 seconds and is increased by upgrades; it shows in 0.25-second ticks.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Capacity starts at 2.00 seconds and is increased by upgrades; it shows in 0.25-second ticks.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-292",
+      "line": 292,
+      "section": "No More Beyond: Game Design Document / 7. OVR, Overdrive Time Dilation [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Recharge takes three times the consumed duration and fills symmetrically.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Recharge takes three times the consumed duration and fills symmetrically.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-293",
+      "line": 293,
+      "section": "No More Beyond: Game Design Document / 7. OVR, Overdrive Time Dilation [BUILT]",
+      "sourceStatus": "OPEN",
+      "rule": "> * Uses NVN (\u00a74). **[OPEN O-14]**",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Uses NVN (\u00a74). **[OPEN O-14]**; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-294",
+      "line": 294,
+      "section": "No More Beyond: Game Design Document / 7. OVR, Overdrive Time Dilation [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * When the bubble collapses it emits an outward radiant explosion.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * When the bubble collapses it emits an outward radiant explosion.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-298",
+      "line": 298,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Drafts [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Each level-up offers three cards by default. Dyson Swarm, Dyson Sphere and the permanent Possibility node each add one, for a maximum of six.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Each level-up offers three cards by default. Dyson Swarm, Dyson Sphere and the permanent Possibility node each add one, for a maximum of six.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-299",
+      "line": 299,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Drafts [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Offers are reshuffled on each new draft, but positions and number-key mapping stay fixed while one draft is open.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Offers are reshuffled on each new draft, but positions and number-key mapping stay fixed while one draft is open.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-300",
+      "line": 300,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Drafts [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Weapon affinity: a weapon's offer weight grows 20% per invested upgrade, capped at 3\u00d7. Cards show affinity without making offers deterministic.",
+      "checks": [
+        "affinity"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "affinity": {
+          "status": "PASS",
+          "evidence": {
+            "weight": 3
+          }
+        }
+      }
+    },
+    {
+      "id": "D-301",
+      "line": 301,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Drafts [BUILT]",
+      "sourceStatus": "APPROVED",
+      "rule": "> * Rarity ladder: Common, Uncommon, Rare, Epic, Legendary, Mythic. **[APPROVED] Renamed** to Planetary, Stellar, Cluster, Intergalactic, Supercluster, Cosmic, in that order, everywhere the player sees rarity. Card types keep their names (a \"Legendary\" or \"Mythic\" card is a kind of card, not a rarity name).",
+      "checks": [
+        "rarities"
+      ],
+      "status": "MANUAL",
+      "evidence": {
+        "rarities": {
+          "status": "PASS",
+          "evidence": [
+            "Planetary",
+            "Stellar",
+            "Cluster",
+            "Intergalactic",
+            "Supercluster",
+            "Cosmic",
+            "Omniversal"
+          ]
+        }
+      },
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Rarity ladder: Common, Uncommon, Rare, Epic, Legendary, Mythic. **[APPROVED] Renamed** to Planetary, Stellar, Cluster, Intergalactic, Supercluster, Cosmic, in that order, everywhere the player sees rarity. Card types keep their names (a \"Legendary\" or \"Mythic\" card is a kind of card, not a rarity name).; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-302",
+      "line": 302,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Drafts [BUILT]",
+      "sourceStatus": "APPROVED",
+      "rule": "> * **[APPROVED] Omniversal**, a seventh rarity above Cosmic, is beyond Mythic power. It uses a \"transcendent light\" palette (white with warm gold and faint lilac and aqua tints) and a slowly pulsing halo of light that spills outside the card edge; the frame itself stays clean. How Omniversal cards are earned, their offer weight and their power budget are **[OPEN O-29]**.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * **[APPROVED] Omniversal**, a seventh rarity above Cosmic, is beyond Mythic power. It uses a \"transcendent light\" palette (white with warm gold and faint lilac and aqua tints) and a slowly pulsing halo of light that spills outside the card edge; the frame itself stays clean. How Omniversal cards are earned, their offer weight and their power budget are **[OPEN O-29]**.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-303",
+      "line": 303,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Drafts [BUILT]",
+      "sourceStatus": "APPROVED",
+      "rule": "> * **[APPROVED] Innate** cards (shown at their own rank's rarity rather than scaled by the offered rarity) use a spectrum treatment: multicolor diamond and label, spectrum top edge.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * **[APPROVED] Innate** cards (shown at their own rank's rarity rather than scaled by the offered rarity) use a spectrum treatment: multicolor diamond and label, spectrum top edge.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-304",
+      "line": 304,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Drafts [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Rerolls, banishes and free redraws come from permanent utility nodes (\u00a79).",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Rerolls, banishes and free redraws come from permanent utility nodes (\u00a79).; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-309",
+      "line": 309,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal families [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Precision | Critical chance and critical damage for all weapons. Base crit chance 5% (provisional). |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Precision | Critical chance and critical damage for all weapons. Base crit chance 5% (provisional). |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-310",
+      "line": 310,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal families [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Accumulation | EXP and NVN collection radius only. Leads to two universal Legendaries (below). |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Accumulation | EXP and NVN collection radius only. Leads to two universal Legendaries (below). |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-311",
+      "line": 311,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal families [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Assimilation | EXP gain only. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Assimilation | EXP gain only. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-312",
+      "line": 312,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal families [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Vitality | Maximum health and regeneration. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Vitality | Maximum health and regeneration. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-313",
+      "line": 313,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal families [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Plating | Percentage mitigation and flat damage reduction. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Plating | Percentage mitigation and flat damage reduction. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-314",
+      "line": 314,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal families [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Mobility | Player speed only. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Mobility | Player speed only. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-315",
+      "line": 315,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal families [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Precognition | Better rarity weights; ten upgrades. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Precognition | Better rarity weights; ten upgrades. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-316",
+      "line": 316,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal families [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Convergence | All-weapon percentage damage, available after an ordinary family is mastered. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Convergence | All-weapon percentage damage, available after an ordinary family is mastered. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-317",
+      "line": 317,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal families [BUILT]",
+      "sourceStatus": "APPROVED",
+      "rule": "| Nevenite recovery | Passive and active recovery (\u00a74). **[APPROVED]** |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Nevenite recovery | Passive and active recovery (\u00a74). **[APPROVED]** |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-322",
+      "line": 322,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal Legendaries and Mythic [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Dyson Swarm | Legendary | +1 card choice for the run. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Dyson Swarm | Legendary | +1 card choice for the run. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-323",
+      "line": 323,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal Legendaries and Mythic [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Distant Accumulation | Legendary | Eligible after five Accumulation upgrades. Larger EXP and NVN collection radius. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Distant Accumulation | Legendary | Eligible after five Accumulation upgrades. Larger EXP and NVN collection radius. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-324",
+      "line": 324,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal Legendaries and Mythic [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Arena Accumulation | Legendary | Eligible after Distant Accumulation. Arena-wide collection. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Arena Accumulation | Legendary | Eligible after Distant Accumulation. Arena-wide collection. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-325",
+      "line": 325,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal Legendaries and Mythic [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Dyson Sphere | Mythic | Requires Dyson Swarm. +1 further card choice. No time gate. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Dyson Sphere | Mythic | Requires Dyson Swarm. +1 further card choice. No time gate. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-328",
+      "line": 328,
+      "section": "No More Beyond: Game Design Document / 9. Permanent progression [BUILT] [OPEN O-15]",
+      "sourceStatus": "BUILT",
+      "rule": "96 permanent nodes bought with Echoes, displayed as a seven-sector astral diagram around a central Echo hub: six weapon sectors and one utility sector. Large translucent weapon symbols sit behind each sector over restrained stars and nebula. The view supports cursor-centered zoom, drag to pan, fit-all, sector focus and keyboard navigation, with a fixed node inspector.",
+      "checks": [
+        "permanent-count"
+      ],
+      "status": "MANUAL",
+      "evidence": {
+        "permanent-count": {
+          "status": "PASS",
+          "evidence": {
+            "nodes": 96
+          }
+        }
+      },
+      "manual": "In a real browser, reproduce and inspect the complete rule: 96 permanent nodes bought with Echoes, displayed as a seven-sector astral diagram around a central Echo hub: six weapon sectors and one utility sector. Large translucent weapon symbols sit behind each sector over restrained stars and nebula. The view supports cursor-centered zoom, drag to pan, fit-all, sector focus and keyboard navigation, with a fixed node inspector.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-330",
+      "line": 330,
+      "section": "No More Beyond: Game Design Document / 9. Permanent progression [BUILT] [OPEN O-15]",
+      "sourceStatus": "BUILT",
+      "rule": "> * A weapon node improves only its own weapon. No cross-weapon dependencies, and nodes never unlock weapons, Automation, Legendaries or Mythics.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * A weapon node improves only its own weapon. No cross-weapon dependencies, and nodes never unlock weapons, Automation, Legendaries or Mythics.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-331",
+      "line": 331,
+      "section": "No More Beyond: Game Design Document / 9. Permanent progression [BUILT] [OPEN O-15]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Each weapon has two routes (A and B). Each route is three foundations, two specializations and one mastery, converging on one shared apex. Either route unlocks the apex.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Each weapon has two routes (A and B). Each route is three foundations, two specializations and one mastery, converging on one shared apex. Either route unlocks the apex.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-332",
+      "line": 332,
+      "section": "No More Beyond: Game Design Document / 9. Permanent progression [BUILT] [OPEN O-15]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Links: A4 needs A1 and A2; A5 needs A2 and A3; A6 needs A4 and A5. Route B mirrors this. The apex needs A6 or B6.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Links: A4 needs A1 and A2; A5 needs A2 and A3; A6 needs A4 and A5. Route B mirrors this. The apex needs A6 or B6.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-333",
+      "line": 333,
+      "section": "No More Beyond: Game Design Document / 9. Permanent progression [BUILT] [OPEN O-15]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Costs: foundation 3, specialization 8, mastery 15, apex 30 Echoes. One route plus apex costs 70; the second route adds 40. Additional ranks cost 2 more than the previous rank.",
+      "checks": [
+        "permanent-costs"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "permanent-costs": {
+          "status": "PASS",
+          "evidence": {
+            "route": 70,
+            "weaponNodes": 78
+          }
+        }
+      }
+    },
+    {
+      "id": "D-334",
+      "line": 334,
+      "section": "No More Beyond: Game Design Document / 9. Permanent progression [BUILT] [OPEN O-15]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Same-kind percentages add within a stat bucket. Reset refunds actual investment.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Same-kind percentages add within a stat bucket. Reset refunds actual investment.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-335",
+      "line": 335,
+      "section": "No More Beyond: Game Design Document / 9. Permanent progression [BUILT] [OPEN O-15]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Selecting an apex highlights the cheapest valid route.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Selecting an apex highlights the cheapest valid route.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-337",
+      "line": 337,
+      "section": "No More Beyond: Game Design Document / 9. Permanent progression [BUILT] [OPEN O-15]",
+      "sourceStatus": "BUILT",
+      "rule": "Full node roster: Appendix A. Values are initial and subject to the balance pass (O-12).",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: Full node roster: Appendix A. Values are initial and subject to the balance pass (O-12).; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-341",
+      "line": 341,
+      "section": "No More Beyond: Game Design Document / 10. World and Spires [BUILT] / The Enclosing Machine",
+      "sourceStatus": "BUILT",
+      "rule": "The arena is a very large enclosed circle. At first it looks natural: barren, pale, decaying lunar terrain. As the camera pulls back, repeating plates, channels and immense ring geometry reveal an alien construction. Art direction fuses the Ashen Relic and Obsidian Array looks.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: The arena is a very large enclosed circle. At first it looks natural: barren, pale, decaying lunar terrain. As the camera pulls back, repeating plates, channels and immense ring geometry reveal an alien construction. Art direction fuses the Ashen Relic and Obsidian Array looks.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-343",
+      "line": 343,
+      "section": "No More Beyond: Game Design Document / 10. World and Spires [BUILT] / The Enclosing Machine",
+      "sourceStatus": "BUILT",
+      "rule": "> * The ring keeps the player inside and stops friendly projectiles.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * The ring keeps the player inside and stops friendly projectiles.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-344",
+      "line": 344,
+      "section": "No More Beyond: Game Design Document / 10. World and Spires [BUILT] / The Enclosing Machine",
+      "sourceStatus": "BUILT",
+      "rule": "> * Terrain has relief but never falsely implies blocked movement.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Terrain has relief but never falsely implies blocked movement.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-345",
+      "line": 345,
+      "section": "No More Beyond: Game Design Document / 10. World and Spires [BUILT] / The Enclosing Machine",
+      "sourceStatus": "BUILT",
+      "rule": "> * Space outside the ring is visible: jagged shelves, erosion and large geological forms.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Space outside the ring is visible: jagged shelves, erosion and large geological forms.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-346",
+      "line": 346,
+      "section": "No More Beyond: Game Design Document / 10. World and Spires [BUILT] / The Enclosing Machine",
+      "sourceStatus": "BUILT",
+      "rule": "> * The main surface stays quiet and high-contrast against dark enemies. No isolated hex tiles or busy decorative circles.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * The main surface stays quiet and high-contrast against dark enemies. No isolated hex tiles or busy decorative circles.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-349",
+      "line": 349,
+      "section": "No More Beyond: Game Design Document / 10. World and Spires [BUILT] / Spires",
+      "sourceStatus": "BUILT",
+      "rule": "> * Spires are real isometric structures with height, depth and openings, not flat decals. Most begin buried; waking Spires rise, fracture and pour probes out of real openings.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Spires are real isometric structures with height, depth and openings, not flat decals. Most begin buried; waking Spires rise, fracture and pour probes out of real openings.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-350",
+      "line": 350,
+      "section": "No More Beyond: Game Design Document / 10. World and Spires [BUILT] / Spires",
+      "sourceStatus": "OPEN",
+      "rule": "> * Each normal Spire spawns exactly three types: the basic enemy plus the two families that best counter the player's current upgrades. Colored tips show its roster. **[OPEN O-16]**",
+      "checks": [
+        "spire-roster"
+      ],
+      "status": "MANUAL",
+      "evidence": {
+        "spire-roster": {
+          "status": "PASS",
+          "evidence": [
+            0,
+            4,
+            6
+          ]
+        }
+      },
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Each normal Spire spawns exactly three types: the basic enemy plus the two families that best counter the player's current upgrades. Colored tips show its roster. **[OPEN O-16]**; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-351",
+      "line": 351,
+      "section": "No More Beyond: Game Design Document / 10. World and Spires [BUILT] / Spires",
+      "sourceStatus": "BUILT",
+      "rule": "> * Spires are indestructible, show no health bars and take no combat damage. Normal Spires shrink slightly as more of them persist.",
+      "checks": [
+        "spire-indestructible"
+      ],
+      "status": "MANUAL",
+      "evidence": {
+        "spire-indestructible": {
+          "status": "PASS",
+          "evidence": {
+            "destroyed": false,
+            "hp": "Infinity"
+          }
+        }
+      },
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Spires are indestructible, show no health bars and take no combat damage. Normal Spires shrink slightly as more of them persist.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-352",
+      "line": 352,
+      "section": "No More Beyond: Game Design Document / 10. World and Spires [BUILT] / Spires",
+      "sourceStatus": "BUILT",
+      "rule": "> * Mega Spires sit outside the ring with a white glow, emit every family and stronger ranks, and send units across the ring. Enemies never appear from empty ground.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Mega Spires sit outside the ring with a white glow, emit every family and stronger ranks, and send units across the ring. Enemies never appear from empty ground.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-355",
+      "line": 355,
+      "section": "No More Beyond: Game Design Document / 11. Enemies",
+      "sourceStatus": "UNSPECIFIED",
+      "rule": "Players should recognize an enemy's role and its counter without reading numbers. Counters are efficient answers, never a requirement to deal damage. No enemy damage numbers are ever shown.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: Players should recognize an enemy's role and its counter without reading numbers. Counters are efficient answers, never a requirement to deal damage. No enemy damage numbers are ever shown.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-358",
+      "line": 358,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Families [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "This table owns weapon counters.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: This table owns weapon counters.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-362",
+      "line": 362,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Families [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Shard (basic) | Numerous pursuing probes. Threatening but reactable. | BMR and movement |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Shard (basic) | Numerous pursuing probes. Threatening but reactable. | BMR and movement |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-363",
+      "line": 363,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Families [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Seer (ranged) | Independent sniper fire. | Positioning; DRN passive |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Seer (ranged) | Independent sniper fire. | Positioning; DRN passive |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-364",
+      "line": 364,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Families [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Conclave (ranged swarm) | Dense clumps firing synchronized pulses. | NAM |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Conclave (ranged swarm) | Dense clumps firing synchronized pulses. | NAM |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-365",
+      "line": 365,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Families [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Bulwark (shield) | Directional shield protecting the bearer and units behind it. Wears down under sustained damage. | CLR, or flanking |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Bulwark (shield) | Directional shield protecting the bearer and units behind it. Wears down under sustained damage. | CLR, or flanking |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-366",
+      "line": 366,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Families [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Skitter (speed) | Zig-zags toward the player. | DRN laser wall |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Skitter (speed) | Zig-zags toward the player. | DRN laser wall |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-367",
+      "line": 367,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Families [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Dart (speed swarm) | Fast encircling rush from many angles. | DRN laser wall |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Dart (speed swarm) | Fast encircling rush from many angles. | DRN laser wall |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-368",
+      "line": 368,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Families [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Battery (artillery) | Small dispersed groups (2 to 3, growing) firing telegraphed missiles. | SWP |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Battery (artillery) | Small dispersed groups (2 to 3, growing) firing telegraphed missiles. | SWP |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-370",
+      "line": 370,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Families [BUILT]",
+      "sourceStatus": "APPROVED",
+      "rule": "**Enemy projectiles [APPROVED]:** every enemy projectile is a neon red that takes visual priority over everything else, so the player can always read it for positioning. Artillery fires missiles; other ranged units fire laser-like rounds. **Artillery telegraphs [APPROVED]:** impact zones are distinctly red hexagonal cells with a smooth progress fill and a small central triangle. Neighboring incoming impacts tessellate into larger movement-denial shapes. Damage tests match the hexagons exactly. **Enemy art [APPROVED]:** replace placeholder sprites with original geometric probe designs, three candidates per type from least to most corrupted. Rising angular complexity signals rank. Silhouettes stay readable at swarm scale. **[OPEN O-17]**",
+      "checks": [
+        "hostiles-red"
+      ],
+      "status": "FAIL",
+      "evidence": {
+        "hostiles-red": {
+          "status": "FAIL",
+          "evidence": "Error: pulse is not distinctly red: 0/16 pixels"
+        }
+      }
+    },
+    {
+      "id": "D-375",
+      "line": 375,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Ranks [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "Standard, then the elite ranks Numeral, Innumeral and Prime. Indivisible is the final-boss tier.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: Standard, then the elite ranks Numeral, Innumeral and Prime. Indivisible is the final-boss tier.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-377",
+      "line": 377,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Ranks [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * **Numeral:** stronger, 4\u00d7 health, somewhat resistant to its normal counter. Unlocks only after rolling DPS stays at or above 5,000 for 10 consecutive simulated seconds. Then spawns at 2.5%, plus 1 point per doubling of sustained DPS, capped at 7% (provisional).",
+      "checks": [
+        "numerals"
+      ],
+      "status": "MANUAL",
+      "evidence": {
+        "numerals": {
+          "status": "PASS",
+          "evidence": {
+            "hold": 10,
+            "max": 0.07
+          }
+        }
+      },
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Numeral:** stronger, 4\u00d7 health, somewhat resistant to its normal counter. Unlocks only after rolling DPS stays at or above 5,000 for 10 consecutive simulated seconds. Then spawns at 2.5%, plus 1 point per doubling of sustained DPS, capped at 7% (provisional).; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-378",
+      "line": 378,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Ranks [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * **Innumeral:** telegraphed, delayed evasions and committed choices. Never perfect dodges. Population cap of 16 (provisional).",
+      "checks": [
+        "numerals"
+      ],
+      "status": "MANUAL",
+      "evidence": {
+        "numerals": {
+          "status": "PASS",
+          "evidence": {
+            "hold": 10,
+            "max": 0.07
+          }
+        }
+      },
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Innumeral:** telegraphed, delayed evasions and committed choices. Never perfect dodges. Population cap of 16 (provisional).; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-379",
+      "line": 379,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Ranks [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * **Prime:** layered defenses, combined auras and an escort of 16 to 48 mostly aura-free Numerals.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Prime:** layered defenses, combined auras and an escort of 16 to 48 mostly aura-free Numerals.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-380",
+      "line": 380,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Ranks [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Innumeral and Prime deaths shatter into large fragments with a red explosion.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Innumeral and Prime deaths shatter into large fragments with a red explosion.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-381",
+      "line": 381,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Ranks [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Giants appear as the view widens; size alone is not a rank.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Giants appear as the view widens; size alone is not a rank.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-386",
+      "line": 386,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Auras (Command Fields)",
+      "sourceStatus": "UNSPECIFIED",
+      "rule": "| Anchor | Inhibits player mobility. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Anchor | Inhibits player mobility. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-387",
+      "line": 387,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Auras (Command Fields)",
+      "sourceStatus": "UNSPECIFIED",
+      "rule": "| Frenzy | Enhances nearby enemies. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Frenzy | Enhances nearby enemies. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-388",
+      "line": 388,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Auras (Command Fields)",
+      "sourceStatus": "UNSPECIFIED",
+      "rule": "| Sanctum | Protection and recovery. Must fracture under sustained fire. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Sanctum | Protection and recovery. Must fracture under sustained fire. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-389",
+      "line": 389,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Auras (Command Fields)",
+      "sourceStatus": "UNSPECIFIED",
+      "rule": "| Null | Suppresses one weapon. Must fracture under sustained fire. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Null | Suppresses one weapon. Must fracture under sustained fire. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-390",
+      "line": 390,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Auras (Command Fields)",
+      "sourceStatus": "OPEN",
+      "rule": "| Interdict | Blocks SLC (\u00a76). **[OPEN O-18]** |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Interdict | Blocks SLC (\u00a76). **[OPEN O-18]** |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-392",
+      "line": 392,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Auras (Command Fields)",
+      "sourceStatus": "BUILT",
+      "rule": "> * **[BUILT]** Auras are sparse problems, not a blanket. Same-type fields do not stack endlessly. Bosses may combine several.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * **[BUILT]** Auras are sparse problems, not a blanket. Same-type fields do not stack endlessly. Bosses may combine several.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-393",
+      "line": 393,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Auras (Command Fields)",
+      "sourceStatus": "APPROVED",
+      "rule": "> * **[APPROVED]** Elites start with one aura per rank tier and gain 1 to 3 more over the run. **[OPEN O-18]**",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * **[APPROVED]** Elites start with one aura per rank tier and gain 1 to 3 more over the run. **[OPEN O-18]**; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-398",
+      "line": 398,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Bosses [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Breaker | Locks a crimson charge lane before lunging. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Breaker | Locks a crimson charge lane before lunging. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-399",
+      "line": 399,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Bosses [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Crown | Annular siege blasts and radial emitters. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Crown | Annular siege blasts and radial emitters. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-400",
+      "line": 400,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Bosses [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Weaver | Probe replication and converging crimson faultlines. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Weaver | Probe replication and converging crimson faultlines. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-401",
+      "line": 401,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Bosses [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| The Watcher | Ten-minute command threat. Does not end the run. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | The Watcher | Ten-minute command threat. Does not end the run. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-403",
+      "line": 403,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Bosses [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "Up to four boss entities can exist at once.",
+      "checks": [
+        "boss-limit"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "boss-limit": {
+          "status": "PASS",
+          "evidence": {
+            "count": 4
+          }
+        }
+      }
+    },
+    {
+      "id": "D-406",
+      "line": 406,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Indivisible, the final boss [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Its shield resists the player's most-upgraded weapon most and the least-upgraded weapon least. CLR resistance is fixed at 50%.",
+      "checks": [
+        "final-boss"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "final-boss": {
+          "status": "PASS",
+          "evidence": {
+            "mask": 25,
+            "resistance": {
+              "BLK": 0.8,
+              "CLR": 0.5,
+              "DRN": 0.1,
+              "NAM": 0.1,
+              "SLC": 0.1,
+              "SWP": 0.1
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "D-407",
+      "line": 407,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Indivisible, the final boss [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Breaking the shield opens a vulnerability window taking 3\u00d7 damage.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Breaking the shield opens a vulnerability window taking 3\u00d7 damage.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-408",
+      "line": 408,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Indivisible, the final boss [BUILT]",
+      "sourceStatus": "OPEN",
+      "rule": "> * Always has Interdict plus additional auras, possibly all of them. **[OPEN O-19]**",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Always has Interdict plus additional auras, possibly all of them. **[OPEN O-19]**; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-413",
+      "line": 413,
+      "section": "No More Beyond: Game Design Document / 12. Powerups [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Mending | Regenerate 3% max vitality per second | 8 s |",
+      "checks": [
+        "powerups"
+      ],
+      "status": "MANUAL",
+      "evidence": {
+        "powerups": {
+          "status": "PASS",
+          "evidence": {
+            "magnet": {
+              "mending": 8,
+              "over": 10,
+              "surge": -1
+            },
+            "mending": {
+              "mending": 8,
+              "over": "NaN",
+              "surge": -1
+            },
+            "overcharge": {
+              "mending": 8,
+              "over": 10,
+              "surge": -1
+            },
+            "surge": {
+              "mending": 8,
+              "over": 10,
+              "surge": 6
+            }
+          }
+        }
+      },
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Mending | Regenerate 3% max vitality per second | 8 s |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-414",
+      "line": 414,
+      "section": "No More Beyond: Game Design Document / 12. Powerups [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Overcharge | Double damage | 10 s |",
+      "checks": [
+        "powerups"
+      ],
+      "status": "MANUAL",
+      "evidence": {
+        "powerups": {
+          "status": "PASS",
+          "evidence": {
+            "magnet": {
+              "mending": 8,
+              "over": 10,
+              "surge": -1
+            },
+            "mending": {
+              "mending": 8,
+              "over": "NaN",
+              "surge": -1
+            },
+            "overcharge": {
+              "mending": 8,
+              "over": 10,
+              "surge": -1
+            },
+            "surge": {
+              "mending": 8,
+              "over": 10,
+              "surge": 6
+            }
+          }
+        }
+      },
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Overcharge | Double damage | 10 s |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-415",
+      "line": 415,
+      "section": "No More Beyond: Game Design Document / 12. Powerups [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Magnet | Attract all EXP and NVN until collected | Instant |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Magnet | Attract all EXP and NVN until collected | Instant |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-416",
+      "line": 416,
+      "section": "No More Beyond: Game Design Document / 12. Powerups [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Reactor Surge | Double manual recharge speed | 6 s |",
+      "checks": [
+        "powerups"
+      ],
+      "status": "MANUAL",
+      "evidence": {
+        "powerups": {
+          "status": "PASS",
+          "evidence": {
+            "magnet": {
+              "mending": 8,
+              "over": 10,
+              "surge": -1
+            },
+            "mending": {
+              "mending": 8,
+              "over": "NaN",
+              "surge": -1
+            },
+            "overcharge": {
+              "mending": 8,
+              "over": 10,
+              "surge": -1
+            },
+            "surge": {
+              "mending": 8,
+              "over": 10,
+              "surge": 6
+            }
+          }
+        }
+      },
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Reactor Surge | Double manual recharge speed | 6 s |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-418",
+      "line": 418,
+      "section": "No More Beyond: Game Design Document / 12. Powerups [BUILT]",
+      "sourceStatus": "OPEN",
+      "rule": "Uncommon, sporadic drops starting around 48 seconds, with long random gaps and at most four on the field. Refreshing a buff never stacks multiplicatively. Icons stay visible as the camera widens. **[OPEN O-20]**",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: Uncommon, sporadic drops starting around 48 seconds, with long random gaps and at most four on the field. Refreshing a buff never stacks multiplicatively. Icons stay visible as the camera widens. **[OPEN O-20]**; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-422",
+      "line": 422,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / Art direction [BUILT]",
+      "sourceStatus": "OPEN",
+      "rule": "Weathered alien machinery on quiet pale lunar ground, dark angular probes and intense accumulated player light. The Falling Frontier overlay is the tactical reference: transparent teal and blue interiors, thick crisp vector edges, restrained local bloom, precise geometry. The player is a small humanoid with a restrained chevron and an energy glow that starts at the first EXP pickup and grows through the run. **[OPEN O-21]**",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: Weathered alien machinery on quiet pale lunar ground, dark angular probes and intense accumulated player light. The Falling Frontier overlay is the tactical reference: transparent teal and blue interiors, thick crisp vector edges, restrained local bloom, precise geometry. The player is a small humanoid with a restrained chevron and an energy glow that starts at the first EXP pickup and grows through the run. **[OPEN O-21]**; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-425",
+      "line": 425,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / Camera [BUILT] [OPEN O-02]",
+      "sourceStatus": "BUILT",
+      "rule": "Camera distance follows simulated time, real visible population and exceptional DPS; exceptional DPS can accelerate the reveal. It starts close enough to recognize shapes; each wider stage must reveal real threat, not empty ground. Widest dramatic view near 12:00.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: Camera distance follows simulated time, real visible population and exceptional DPS; exceptional DPS can accelerate the reveal. It starts close enough to recognize shapes; each wider stage must reveal real threat, not empty ground. Widest dramatic view near 12:00.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-428",
+      "line": 428,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / HUD [BUILT]",
+      "sourceStatus": "OPEN",
+      "rule": "The approved Best HUD Proposal is the visual reference; compare the game against it directly rather than approximating. **[OPEN O-22]**",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: The approved Best HUD Proposal is the visual reference; compare the game against it directly rather than approximating. **[OPEN O-22]**; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-430",
+      "line": 430,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / HUD [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Mirrored NVN and VIT arcs around the player, with LVL above VIT and SLC below VIT. Shield overlay, cost wedges and radially aligned readiness labels.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Mirrored NVN and VIT arcs around the player, with LVL above VIT and SLC below VIT. Shield overlay, cost wedges and radially aligned readiness labels.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-431",
+      "line": 431,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / HUD [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * OVR occupies the southern arc between NVN and VIT, draining from both ends, in ethereal blue and gunmetal. The slowdown percentage sits above the arc (without the word \"slow\"), and its center aligns exactly with the OVR countdown/RDY row. No layout jump between countdown and RDY. The bubble stays outside the HUD bars.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * OVR occupies the southern arc between NVN and VIT, draining from both ends, in ethereal blue and gunmetal. The slowdown percentage sits above the arc (without the word \"slow\"), and its center aligns exactly with the OVR countdown/RDY row. No layout jump between countdown and RDY. The bubble stays outside the HUD bars.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-432",
+      "line": 432,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / HUD [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Readiness notices: when an owned skill becomes usable, its abbreviation plus RDY (for example NAM RDY) flashes near the NVN arc. Newest first; each fades after about 2.25 s (selectable 1.5 to 3 s). Labels stay faint below cost and flash when affordable.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Readiness notices: when an owned skill becomes usable, its abbreviation plus RDY (for example NAM RDY) flashes near the NVN arc. Newest first; each fades after about 2.25 s (selectable 1.5 to 3 s). Labels stay faint below cost and flash when affordable.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-433",
+      "line": 433,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / HUD [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * A bottom skill bar.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * A bottom skill bar.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-434",
+      "line": 434,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / HUD [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Top right: actual-damage DPS with MEGA, GIGA, TERA tier names (powers of 1,000), smoothed with a 0.15 to 0.25 s rise and 0.5 to 0.75 s fall. Small FPS counter.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Top right: actual-damage DPS with MEGA, GIGA, TERA tier names (powers of 1,000), smoothed with a 0.15 to 0.25 s rise and 0.5 to 0.75 s fall. Small FPS counter.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-435",
+      "line": 435,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / HUD [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Arc tracks are visible immediately, keep minimum on-screen stroke and text sizes, and grow more opaque as the camera zooms out.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Arc tracks are visible immediately, keep minimum on-screen stroke and text sizes, and grow more opaque as the camera zooms out.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-436",
+      "line": 436,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / HUD [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Review three states: healthy, low VIT and shielded.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Review three states: healthy, low VIT and shielded.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-439",
+      "line": 439,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / Cards [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * The approved Xenoform Relic card treatment is the design reference.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * The approved Xenoform Relic card treatment is the design reference.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-440",
+      "line": 440,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / Cards [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Each card has detailed minimalist vector art showing its specific mechanic.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Each card has detailed minimalist vector art showing its specific mechanic.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-441",
+      "line": 441,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / Cards [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Card backgrounds use the Recursive Fractal Animation: a static recursive triangular fractal whose complexity scales with rarity.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Card backgrounds use the Recursive Fractal Animation: a static recursive triangular fractal whose complexity scales with rarity.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-442",
+      "line": 442,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / Cards [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Fixed positions for heading, rarity, metrics, affinity and footer regardless of text length. INTEGRATE and its number key top right.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Fixed positions for heading, rarity, metrics, affinity and footer regardless of text length. INTEGRATE and its number key top right.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-443",
+      "line": 443,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / Cards [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Three before-and-after stats, plus a fourth row when a milestone is earned. The exact rank transition appears in the family line. Never replace concrete numbers with vague summaries.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Three before-and-after stats, plus a fourth row when a milestone is earned. The exact rank transition appears in the family line. Never replace concrete numbers with vague summaries.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-444",
+      "line": 444,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / Cards [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Hover shows a perceptible glass sheen lightly tinted by rarity, plus a restrained techno-grid bloom.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Hover shows a perceptible glass sheen lightly tinted by rarity, plus a restrained techno-grid bloom.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-445",
+      "line": 445,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / Cards [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Complete descriptions never clip.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Complete descriptions never clip.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-446",
+      "line": 446,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / Cards [BUILT]",
+      "sourceStatus": "APPROVED",
+      "rule": "> * **[APPROVED] Card subtitle.** One short line per card (the same on every rank) sits directly under the card name with a very small gap. Card text stays below the stat rows' divider, above the flavor. The subtitle line is always reserved (one line), so the stat divider sits at the same height whether or not a card has a subtitle. Edited in the Card Editor as \"Card subtitle\".",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * **[APPROVED] Card subtitle.** One short line per card (the same on every rank) sits directly under the card name with a very small gap. Card text stays below the stat rows' divider, above the flavor. The subtitle line is always reserved (one line), so the stat divider sits at the same height whether or not a card has a subtitle. Edited in the Card Editor as \"Card subtitle\".; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-447",
+      "line": 447,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / Cards [BUILT]",
+      "sourceStatus": "APPROVED",
+      "rule": "> * **[APPROVED] Stat area.** The stat block always reserves room for three rows with equal space above the first row and below the last; a fourth or fifth row tightens the spacing instead of moving the divider down.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * **[APPROVED] Stat area.** The stat block always reserves room for three rows with equal space above the first row and below the last; a fourth or fifth row tightens the spacing instead of moving the divider down.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-450",
+      "line": 450,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / Title screen [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "Typography is NMB / Barlow Semi Condensed, all caps, and sets the style for every menu. The Recursive Fractal Animation plays subtly behind the period in \"NO MORE BEYOND.\" at common-card rotation speed. A tight gap before the second title line. A continuous rotating square-in-square motif.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: Typography is NMB / Barlow Semi Condensed, all caps, and sets the style for every menu. The Recursive Fractal Animation plays subtly behind the period in \"NO MORE BEYOND.\" at common-card rotation speed. A tight gap before the second title line. A continuous rotating square-in-square motif.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-453",
+      "line": 453,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / Effects [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "Manual effects are weighty, distinct and geometrically identical to their previews and collisions. Use cached stamps, bounded bloom and cheap distant detail. No generic opaque circles, leftover rectangular decals or per-enemy damage text.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: Manual effects are weighty, distinct and geometrically identical to their previews and collisions. Use cached stamps, bounded bloom and cheap distant detail. No generic opaque circles, leftover rectangular decals or per-enemy damage text.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-457",
+      "line": 457,
+      "section": "No More Beyond: Game Design Document / 14. Audio / Weapon sound [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "A cohesive technological identity with weight that does not become tiring. BMR keeps its sharp attack, impact noise and low-frequency body; harmonics stay quiet supporting layers. SWP should feel devastating. SLC, NAM, DRN and CLR get distinct charge, release and impact cues. Keep caching, loudness control and voice budgets.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: A cohesive technological identity with weight that does not become tiring. BMR keeps its sharp attack, impact noise and low-frequency body; harmonics stay quiet supporting layers. SWP should feel devastating. SLC, NAM, DRN and CLR get distinct charge, release and impact cues. Keep caching, loudness control and voice budgets.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-460",
+      "line": 460,
+      "section": "No More Beyond: Game Design Document / 14. Audio / Soundtrack [BUILT playback] [OPEN O-23]",
+      "sourceStatus": "BUILT",
+      "rule": "> * An original, long, evolving electronic score: dark synthwave intensity, driving trance momentum and drum-and-bass energy, with a hesitant opening and strong melodic and rhythmic variation.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * An original, long, evolving electronic score: dark synthwave intensity, driving trance momentum and drum-and-bass energy, with a hesitant opening and strong melodic and rhythmic variation.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-461",
+      "line": 461,
+      "section": "No More Beyond: Game Design Document / 14. Audio / Soundtrack [BUILT playback] [OPEN O-23]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Reference listening: Carpenter Brut, Sean Tyas, Matrix & Futurebound and Ilan Bluestone. Never copy existing compositions.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Reference listening: Carpenter Brut, Sean Tyas, Matrix & Futurebound and Ilan Bluestone. Never copy existing compositions.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-462",
+      "line": 462,
+      "section": "No More Beyond: Game Design Document / 14. Audio / Soundtrack [BUILT playback] [OPEN O-23]",
+      "sourceStatus": "BUILT",
+      "rule": "> * A new intensity tier joins with each boss appearance (\u00a72), peaking at the 15:00 final boss. Use stems, transitions and event-driven layering so the player never hears a short loop.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * A new intensity tier joins with each boss appearance (\u00a72), peaking at the 15:00 final boss. Use stems, transitions and event-driven layering so the player never hears a short loop.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-463",
+      "line": 463,
+      "section": "No More Beyond: Game Design Document / 14. Audio / Soundtrack [BUILT playback] [OPEN O-23]",
+      "sourceStatus": "BUILT",
+      "rule": "> * During pause and card selection, a muted compatible loop continues.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * During pause and card selection, a muted compatible loop continues.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-464",
+      "line": 464,
+      "section": "No More Beyond: Game Design Document / 14. Audio / Soundtrack [BUILT playback] [OPEN O-23]",
+      "sourceStatus": "BUILT",
+      "rule": "> * The prototype \"The Last Circuit\" (128 BPM) is not approved and does not constrain the direction.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * The prototype \"The Last Circuit\" (128 BPM) is not approved and does not constrain the direction.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-465",
+      "line": 465,
+      "section": "No More Beyond: Game Design Document / 14. Audio / Soundtrack [BUILT playback] [OPEN O-23]",
+      "sourceStatus": "BUILT",
+      "rule": "> * Tiered playback with placeholder tracks and a boss stinger is in the game; the original score replaces the placeholders.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Tiered playback with placeholder tracks and a boss stinger is in the game; the original score replaces the placeholders.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-468",
+      "line": 468,
+      "section": "No More Beyond: Game Design Document / 14. Audio / Skill-tree audio [OPEN O-24]",
+      "sourceStatus": "OPEN",
+      "rule": "A sharp metallic tick on hover, fuller confirmation on purchase and a stronger keystone variant.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: A sharp metallic tick on hover, fuller confirmation on purchase and a stronger keystone variant.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-472",
+      "line": 472,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Policy [BUILT]",
+      "sourceStatus": "OPEN",
+      "rule": "Aim for 60+ FPS on capable hardware. Optimize every new feature before it ships. When frames drop: reduce decorative load first, then internal resolution, then the new-spawn budget. Never despawn existing enemies. No invisible artificial swarm is ever injected. **[OPEN O-25]**",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: Aim for 60+ FPS on capable hardware. Optimize every new feature before it ships. When frames drop: reduce decorative load first, then internal resolution, then the new-spawn budget. Never despawn existing enemies. No invisible artificial swarm is ever injected. **[OPEN O-25]**; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-477",
+      "line": 477,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Swarm density setting [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Auto (default) | Learns from real combat. Starts at 45k on WebGL or 30k on Canvas and grows toward 60k with sustained headroom. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Auto (default) | Learns from real combat. Starts at 45k on WebGL or 30k on Canvas and grows toward 60k with sustained headroom. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-478",
+      "line": 478,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Swarm density setting [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Standard | 45k ceiling with protection. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Standard | 45k ceiling with protection. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-479",
+      "line": 479,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Swarm density setting [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Extended | 60k ceiling with protection. |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Extended | 60k ceiling with protection. |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-481",
+      "line": 481,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Swarm density setting [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "Adaptive controller (provisional): five-second windows; grow by 2,500 after 20 seconds of headroom at normal speed; hold 30 seconds after a reduction; 10k floor; each reduction cuts 15% of the current limit, rounded up to the next multiple of 2,500 (about 6% at 40k, 25% at 10k). Pauses, hidden tabs and Chrono never authorize growth.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: Adaptive controller (provisional): five-second windows; grow by 2,500 after 20 seconds of headroom at normal speed; hold 30 seconds after a reduction; 10k floor; each reduction cuts 15% of the current limit, rounded up to the next multiple of 2,500 (about 6% at 40k, 25% at 10k). Pauses, hidden tabs and Chrono never authorize growth.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-486",
+      "line": 486,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Engine budgets [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Enemy capacity | 60,000 |",
+      "checks": [
+        "budgets"
+      ],
+      "status": "MANUAL",
+      "evidence": {
+        "budgets": {
+          "status": "PASS",
+          "evidence": {
+            "cores": 32,
+            "enemies": 60000,
+            "shots": 1600
+          }
+        }
+      },
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Enemy capacity | 60,000 |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-487",
+      "line": 487,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Engine budgets [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Friendly / hostile projectiles | 1,600 / 1,800 |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Friendly / hostile projectiles | 1,600 / 1,800 |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-488",
+      "line": 488,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Engine budgets [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Short Division fracture queue / emissions per tick | 1,600 / 120 |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Short Division fracture queue / emissions per tick | 1,600 / 120 |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-489",
+      "line": 489,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Engine budgets [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| EXP sprites after merging | 768 |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | EXP sprites after merging | 768 |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-490",
+      "line": 490,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Engine budgets [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Particles | 180 |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Particles | 180 |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-491",
+      "line": 491,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Engine budgets [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Concurrent NAM cores | 32 |",
+      "checks": [
+        "budgets"
+      ],
+      "status": "MANUAL",
+      "evidence": {
+        "budgets": {
+          "status": "PASS",
+          "evidence": {
+            "cores": 32,
+            "enemies": 60000,
+            "shots": 1600
+          }
+        }
+      },
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Concurrent NAM cores | 32 |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-492",
+      "line": 492,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Engine budgets [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Sweep effects / delayed cast jobs | 48 / 64 |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Sweep effects / delayed cast jobs | 48 / 64 |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-493",
+      "line": 493,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Engine budgets [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| NAM intake sprites / rifle echoes | 128 / 128 |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | NAM intake sprites / rifle echoes | 128 / 128 |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-494",
+      "line": 494,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Engine budgets [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Artillery shells / SLC shadows | 32 / 64 |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Artillery shells / SLC shadows | 32 / 64 |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-495",
+      "line": 495,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Engine budgets [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "| Plate debris / death cleanups per frame | 36 / 768 |",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: | Plate debris / death cleanups per frame | 36 / 768 |; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-497",
+      "line": 497,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Engine budgets [BUILT]",
+      "sourceStatus": "BUILT",
+      "rule": "Budgets are safety limits, not power ceilings. If a budget ever visibly reduces gameplay output, it is disclosed and reviewed rather than silently dropping damage.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: Budgets are safety limits, not power ceilings. If a budget ever visibly reduces gameplay output, it is disclosed and reviewed rather than silently dropping damage.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-500",
+      "line": 500,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Validation standard",
+      "sourceStatus": "UNSPECIFIED",
+      "rule": "> * Test real startup order, including GPU initialization before the player exists.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Test real startup order, including GPU initialization before the player exists.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-501",
+      "line": 501,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Validation standard",
+      "sourceStatus": "UNSPECIFIED",
+      "rule": "> * Validation tiers, measured on real devices with the benchmark (`#bench`):",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Validation tiers, measured on real devices with the benchmark (`#bench`):; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-502",
+      "line": 502,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Validation standard",
+      "sourceStatus": "UNSPECIFIED",
+      "rule": ">   * **4k enemies:** effects stress with hundreds of projectiles, including overlap, mass kills, repeated casts and recovery.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: >   * **4k enemies:** effects stress with hundreds of projectiles, including overlap, mass kills, repeated casts and recovery.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-503",
+      "line": 503,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Validation standard",
+      "sourceStatus": "UNSPECIFIED",
+      "rule": ">   * **30k enemies:** Canvas starting ceiling; must hold 60 FPS on capable hardware.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: >   * **30k enemies:** Canvas starting ceiling; must hold 60 FPS on capable hardware.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-504",
+      "line": 504,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Validation standard",
+      "sourceStatus": "UNSPECIFIED",
+      "rule": ">   * **45k enemies:** Standard ceiling; must hold 60 FPS on capable hardware.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: >   * **45k enemies:** Standard ceiling; must hold 60 FPS on capable hardware.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-505",
+      "line": 505,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Validation standard",
+      "sourceStatus": "UNSPECIFIED",
+      "rule": ">   * **60k enemies:** browser cap, not a design target. Check only for no crash, no memory growth and bounded GPU submission.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: >   * **60k enemies:** browser cap, not a design target. Check only for no crash, no memory growth and bounded GPU submission.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-506",
+      "line": 506,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Validation standard",
+      "sourceStatus": "UNSPECIFIED",
+      "rule": "> * Compile real shaders and inspect real renders when visuals change.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Compile real shaders and inspect real renders when visuals change.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-507",
+      "line": 507,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Validation standard",
+      "sourceStatus": "UNSPECIFIED",
+      "rule": "> * Never present a simulation benchmark as proof of player-device FPS, or a valid waveform as proof of a good sound.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Never present a simulation benchmark as proof of player-device FPS, or a valid waveform as proof of a good sound.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-508",
+      "line": 508,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Validation standard",
+      "sourceStatus": "UNSPECIFIED",
+      "rule": "> * Before declaring a visual feature done, compare it against its approved mockup.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "In a real browser, reproduce and inspect the complete rule: > * Before declaring a visual feature done, compare it against its approved mockup.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "H-opening",
+      "section": "CLAUDE.md / Hard constraints",
+      "sourceStatus": "HARD",
+      "rule": "Runs start at LVL 1 with BLK + SLC; first weapon draft only after earned level-up",
+      "status": "PASS",
+      "checks": [
+        "opening"
+      ],
+      "evidence": {
+        "opening": {
+          "status": "PASS",
+          "evidence": {
+            "level": 2,
+            "offers": [
+              "acquire_SWP",
+              "acquire_CLR",
+              "acquire_NAM"
+            ],
+            "pendingUpgrades": 1
+          }
+        }
+      },
+      "manual": null
+    },
+    {
+      "id": "H-interdict",
+      "section": "CLAUDE.md / Hard constraints",
+      "sourceStatus": "HARD",
+      "rule": "Interdict is boss-only",
+      "status": "PASS",
+      "checks": [
+        "interdict"
+      ],
+      "evidence": {
+        "interdict": {
+          "status": "PASS",
+          "evidence": {
+            "ordinaryMask": 0
+          }
+        }
+      },
+      "manual": null
+    },
+    {
+      "id": "H-artillery-red",
+      "section": "CLAUDE.md / Hard constraints",
+      "sourceStatus": "HARD",
+      "rule": "Artillery warnings are distinctly red",
+      "status": "PASS",
+      "checks": [
+        "artillery-red"
+      ],
+      "evidence": {
+        "artillery-red": {
+          "status": "PASS",
+          "evidence": {
+            "redPixels": 316,
+            "region": [
+              55,
+              55,
+              90,
+              90
+            ]
+          }
+        }
+      },
+      "manual": null
+    },
+    {
+      "id": "H-all-caps",
+      "section": "CLAUDE.md / Hard constraints",
+      "sourceStatus": "HARD",
+      "rule": "All-caps in-game text",
+      "status": "MANUAL",
+      "checks": [
+        "all-caps"
+      ],
+      "evidence": {
+        "all-caps": {
+          "status": "PASS",
+          "evidence": {
+            "bad": [],
+            "sample": "menu visible labels; CSS uppercase counts"
+          }
+        }
+      },
+      "manual": "Review all menu, skill, draft, combat, pause and result text (sampled menu passes). CSS uppercase counts as rendered uppercase."
+    },
+    {
+      "id": "H-swp-preview",
+      "section": "CLAUDE.md / Hard constraints",
+      "sourceStatus": "HARD",
+      "rule": "SWP full-range directional preview",
+      "status": "PASS",
+      "checks": [
+        "swp-preview"
+      ],
+      "evidence": {
+        "swp-preview": {
+          "status": "PASS",
+          "evidence": {
+            "far": {
+              "x": 296.984848,
+              "y": -296.984848
+            },
+            "near": {
+              "x": 296.984848,
+              "y": -296.984848
+            },
+            "range": 420
+          }
+        }
+      },
+      "manual": null
+    },
+    {
+      "id": "H-nvn-gates",
+      "section": "CLAUDE.md / Hard constraints",
+      "sourceStatus": "HARD",
+      "rule": "NAM requires NVN",
+      "status": "PASS",
+      "checks": [
+        "nvn-gates"
+      ],
+      "evidence": {
+        "nvn-gates": {
+          "status": "PASS",
+          "evidence": {
+            "CLR": {
+              "charges": 1,
+              "clr": 0,
+              "nam": 0
+            },
+            "NAM": {
+              "charges": 1,
+              "clr": 0,
+              "nam": 0
+            },
+            "SLC": {
+              "charges": 1,
+              "clr": 0,
+              "nam": 0
+            }
+          }
+        }
+      },
+      "manual": null
+    },
+    {
+      "id": "H-no-nam-auto",
+      "section": "CLAUDE.md / Hard constraints",
+      "sourceStatus": "HARD",
+      "rule": "NAM is never automated",
+      "status": "PASS",
+      "checks": [
+        "no-nam-auto"
+      ],
+      "evidence": {
+        "no-nam-auto": {
+          "status": "PASS",
+          "evidence": {
+            "autoResult": false,
+            "roster": [
+              "SWP",
+              "DRN"
+            ]
+          }
+        }
+      },
+      "manual": null
+    }
+  ],
+  "blockingChecks": [
+    "force-limits-SLC",
+    "force-limits-SWP",
+    "force-limits-NAM",
+    "force-limits-CLR"
+  ],
+  "pageErrors": []
+}
