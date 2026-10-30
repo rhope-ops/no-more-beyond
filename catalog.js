@@ -39,7 +39,15 @@ const GAME = {
      shadows:{limit:64,minRange:.6,rangeSpread:.4,duration:.45,durationSpread:.25}}, // shadow cuts: range/duration as fraction of dash range / seconds
     path:{name:'CLR',nick:'CLR',range:360,width:65,damage:640,cooldown:9,duration:5},
     nab: {name:'NAM',nick:'NAM',range:260,radius:110,cooldown:14,damage:18,damagePerUnit:1.8,flight:.55,pullDuration:2,xpReduction:0,
-     massDamage:8}
+     massDamage:8,massExponent:.5, // detonation = damage + captured^massExponent * massDamage * perUnit
+     castLimit:12,coresPerSide:16,wallInset:4,manualSpread:{angle:2.399,maxRadius:.9,step:.45}, // multi-cast placement (golden angle)
+     knock:{captured:{offset:24,speed:540,time:.65},nearby:{speed:420,time:.5}}, // survivors are thrown out of the vortex
+     burst:{life:.6,limit:8},shake:{manual:22,auto:5},
+     resonance:{max:20,duration:2}, // NAM crit stacks
+     mythic:{cycles:2,radius:1.12,delay:.2}, // NAM mythic: the vortex re-forms twice
+     tidalWake:{radius:1.25,damage:.20}, // Tidal Wake node: final detonation adds a wider ring
+     repeat:{age:1.45,radiusCap:1.5}, // re-formed vortex: starts at this age, radius capped at x nabRadius
+     thermalJets:{count:3,width:22,duration:4,damage:40}}
   },
   shared: {chrono:{nick:'Chrono',scale:.001},xp:{nick:'Fragments',pickupRadius:180,normal:1,heavy:3,boss:30},overcharge:{nick:'Over',duration:12,multiplier:2},limits:{enemies:60000,particles:180,fxPerFrame:40,powerups:4,crawlersPerHive:100,birthsPerFrame:120,loot:768,lootCell:16,deathCleanupPerFrame:768}},
   powerupPacing:{firstDropAfter:15,earlyFactor:.4,rampSeconds:120,earlyGap:18,lateGap:10,jitter:8},
@@ -74,6 +82,7 @@ GAME.hybrids={
 };
 GAME.legends={
  terminalBloom:{blastPerEnemy:.05},
+ tidalLock:{growthPerProjectile:.01}, // NAM radius and damage +1% per captured hostile projectile
  refraction:{paths:[1,3,5,7],secondary:[1,.333,.666,1],mythicPaths:12,targets:2,delay:.12,stagger:.1,power:.65}, // SWP fan; shield refracts to 2 targets // SLC blast +5% per enemy inside it
  shortDivision:{children:[0,2,3,5],parentDamage:[0,.25,.5,.75],extraGenerations:[0,0,1,2]}
 };
