@@ -83,7 +83,7 @@ Ground text never follows the aim. It appears only for one-off moments: a skill 
 | Skill cost wedges + labels on NVN | Notches across the NVN arc at each price; labels (`NAM 40`) stacked in a column with leader lines, faint until affordable. Never rotate. |
 | VIT arc (right) + number | Mint arc mirrored on the right, shifts to amber below 50% and vermilion with a pulse at 25% or less. Upright numeral. |
 | Shield overlay + number | Cyan outer band over the VIT arc, numeral above VIT's. |
-| LVL + EXP | Thin cyan outer arc at the top with `LVL 024`. |
+| LVL + EXP | Arc on the far side with `LVL 024` inside it, in pale periwinkle-white `#dfe6ff` (between the cyan system colour and NVN violet). |
 | SLC charges + RDY / cooldown | Cyan segments below VIT, partial fill while recharging, `SLC 2/3` or `SLC RDY`. |
 | OVR arc (south) | Ice-blue arc that drains from both ends; slowdown `−62%` and countdown stacked under it in the same column (no layout jump). |
 | Readiness notices (`NAM RDY`) | Ground text one-offs (§5). |
@@ -131,7 +131,8 @@ Dark lunar basalt baked once into a 1,024-unit tile: two-hue regolith noise, fai
 
 - World clock uses the game's own curve: about 99% slow at engage, back-loaded recovery to real time over the capacity (2.00 s base). Enemies, enemy shots, artillery and spawns run on the world clock; the player, the player's shots and all cooldowns run in real time.
 - Effect is one WebGL pass over the world layer (the HUD sits on its own layer and stays sharp), active only while dilation is visible:
-  - inside the bubble: clear, untouched;
+  - a persistent glass sphere for the whole active window: a screen-space sphere centred on the body whose footprint is the ground ring, with fresnel glow, slowly turning meridians and parallels, a doubled cyan/violet-rose silhouette, and refraction strongest near its edge; the interior otherwise stays clear;
+  - the footprint's ticks stay lit for the time remaining, so the bubble itself shows the countdown;
   - the limb: thick-glass refraction with a slow 6-lobe wobble, a doubled limb (cyan inner, violet-rose outer, white core) and quarter-second ticks;
   - outside: the frozen world, desaturated toward ice blue and slightly darkened, chromatic split that grows with distance, a radial time-smear toward the bubble, and slow ripples travelling outward;
   - engage: a refracting shockwave ring sweeps from the player to the screen edge in 0.5 s;

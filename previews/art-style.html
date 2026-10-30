@@ -220,7 +220,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
 <script>
 (()=>{
 'use strict';
-const C={sys:'#41e6ff',sysDeep:'#0e5f6b',danger:'#ff4d1f',core:'#fff1e8',bone:'#e8dcc8',violet:'#a98bff',obs:'#0b0d12',obs2:'#171b24',ground:'#44464a',lo:'#2e3033',hi:'#5c5f63',seam:'#58646e',vit:'#5cf2b0',ovr:'#8fb7ff',nvn:'#c8a6ff',nvnText:'#ead8ff',omni:'#f6fbff'};
+const C={sys:'#41e6ff',sysDeep:'#0e5f6b',danger:'#ff4d1f',core:'#fff1e8',bone:'#e8dcc8',violet:'#a98bff',obs:'#0b0d12',obs2:'#171b24',ground:'#44464a',lo:'#2e3033',hi:'#5c5f63',seam:'#58646e',vit:'#5cf2b0',ovr:'#8fb7ff',nvn:'#c8a6ff',nvnText:'#ead8ff',lvl:'#dfe6ff',omni:'#f6fbff'};
 const DPR=Math.min(2,window.devicePixelRatio||1);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TAU=Math.PI*2;
@@ -555,7 +555,7 @@ function drawHUDGround(g,Z){
   // OVR: south arc, drains from both ends
   const oc=(O[0]+O[1])/2,ow=(O[1]-O[0])/2;gArc(g,R,O[0],O[1],C.ovr,w,.15);gTicks(g,R+w/2+.6,O[0],O[1],Math.round(HUD.ovrCap/.25),1.2,C.ovr,.55,th);gArc(g,R,oc-ow*HUD.ovr,oc+ow*HUD.ovr,HUD.ovrActive?C.ovr:'#7d8fa3',w,HUD.ovrActive?1:.8);
   // LVL / EXP: far arc
-  gArc(g,R,L[0],L[1],C.sys,1.6,.2);gArc(g,R,L[0],L[0]+(L[1]-L[0])*HUD.xp,C.sys,1.6,.9);
+  gArc(g,R,L[0],L[1],C.lvl,1.6,.2);gArc(g,R,L[0],L[0]+(L[1]-L[0])*HUD.xp,C.lvl,1.6,.9);
   if(HUD.hit>0){const a=HUD.hitA/DEG;gArc(g,R+11,a-16,a+16,C.danger,2.4,HUD.hit)}
   // aim chevron inside the ring
   const a=P.aim,c=Math.cos(a),s=Math.sin(a),r0=R-17;g.strokeStyle=C.sys;g.lineWidth=1.4/Z*1.6;g.lineJoin='miter';g.beginPath();g.moveTo(c*(r0-3)-s*2.6,s*(r0-3)+c*2.6);g.lineTo(c*r0,s*r0);g.lineTo(c*(r0-3)+s*2.6,s*(r0-3)-c*2.6);g.stroke();
@@ -568,7 +568,7 @@ function drawHUDGround(g,Z){
   // cost labels: radial, starting just outside each notch
   for(const c of costs)radialText(g,c.k+' '+c.s.cost,c.a,R+w/2+5.2,7,C.nvnText,HUD.nvn>=c.s.cost?.95:.3,Z);
   arcText(g,HUD.ovrActive?'−'+String(HUD.slow).padStart(2,'0')+'%  '+(HUD.ovr*HUD.ovrCap).toFixed(2)+'S':HUD.ovr>=1?'OVR RDY':'OVR '+Math.round(HUD.ovr*100)+'%',45,T1,8,HUD.ovrActive?C.ovr:'#9fb0c4',1,Z);
-  arcText(g,'LVL '+pad3(HUD.level),-136,R-7.5,9.5,C.sys,1,Z);
+  arcText(g,'LVL '+pad3(HUD.level),-136,R-7.5,9.5,C.lvl,1,Z);
 }
 function topCorners(g){
   const m=Math.floor(HUD.time/60),s=Math.floor(HUD.time%60);tag(g,16,22,String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'),TXT.hi,20);tag(g,16,42,'PHASE II · '+HUD.kills.toLocaleString('en-US')+' KILLS',TXT.mute,8);
@@ -617,33 +617,40 @@ const FX=(()=>{const cv=document.getElementById('fx');let gl=null;try{gl=cv.getC
   if(!gl)return null;
   const vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   const fs=`precision highp float;
-uniform sampler2D u_tex;uniform vec2 u_res,u_c;uniform float u_R,u_s,u_t,u_wave,u_col;
+uniform sampler2D u_tex;uniform vec2 u_res,u_c;uniform float u_R,u_s,u_t,u_wave,u_col,u_rem,u_lift;
 vec3 S(vec2 p){p=clamp(p,vec2(1.),u_res-1.);return texture2D(u_tex,vec2(p.x/u_res.x,1.-p.y/u_res.y)).rgb;}
 void main(){
   vec2 p=vec2(gl_FragCoord.x,u_res.y-gl_FragCoord.y),dl=p-u_c,q=vec2(dl.x,dl.y*1.732);
   float dist=length(q),d=dist/u_R,ang=atan(q.y,q.x);vec2 rad=dl/max(1.,length(dl));
-  float outside=smoothstep(.98,1.14,d),rim=exp(-pow((d-1.)*26.,2.));
-  // time ripples travel outward from the limb; the limb itself refracts like thick glass
-  float rip=sin((d-1.)*34.-u_t*6.5)*exp(-(d-1.)*1.4)*outside;
-  vec2 disp=rad*(rim*(10.+3.5*sin(ang*6.+u_t*3.))+rip*2.4)*u_s;
-  float wr=u_wave*3.4,ww=u_wave>=0.?exp(-pow((d-wr)*8.,2.))*(1.-u_wave):0.;disp+=rad*ww*24.;
-  float cr=1.+u_col*2.4,cw=u_col>=0.?exp(-pow((d-cr)*4.5,2.))*(1.-u_col):0.;disp-=rad*cw*34.;
+  // the sphere: a screen-space circle centred on the body; its footprint is the ground ellipse
+  vec2 sc=u_c-vec2(0.,u_lift),sv=p-sc;float sr=length(sv)/u_R;vec2 srad=sv/max(1.,length(sv));
+  float outside=smoothstep(.97,1.06,sr),inside=1.-outside,a=min(1.,u_s*2.);
+  float z=sqrt(max(0.,1.-sr*sr)),fres=pow(1.-z,3.)*inside;
+  // glass: refraction strongest near the silhouette, slow wobble on the footprint
+  float rim=exp(-pow((d-1.)*26.,2.)),srim=exp(-pow((sr-1.)*30.,2.));
+  float rip=sin((sr-1.)*30.-u_t*6.)*exp(-(sr-1.)*1.3)*outside;
+  vec2 disp=srad*(fres*14.+srim*8.+rip*2.2)*u_s+rad*rim*(6.+2.5*sin(ang*6.+u_t*3.))*u_s;
+  float wr=u_wave*3.4,ww=u_wave>=0.?exp(-pow((sr-wr)*8.,2.))*(1.-u_wave):0.;disp+=srad*ww*24.;
+  float cr=1.+u_col*2.4,cw=u_col>=0.?exp(-pow((sr-cr)*4.5,2.))*(1.-u_col):0.;disp-=srad*cw*34.;
   vec2 sp=p+disp;
-  // chromatic split grows with distance outside the bubble
-  float split=((1.+7.*clamp(d-1.,0.,2.))*outside+rim*3.)*u_s+ww*8.+cw*10.;
-  vec3 col=vec3(S(sp+rad*split).r,S(sp).g,S(sp-rad*split).b);
-  // time smear: the frozen world streaks toward the bubble
-  vec3 sm=(S(sp-rad*7.)+S(sp-rad*14.)+S(sp-rad*21.)+S(sp-rad*28.))*.25;col=mix(col,sm,.38*outside*u_s);
-  // frozen-world grade: desaturate toward ice blue, slightly darker
+  float split=((1.+7.*clamp(sr-1.,0.,2.))*outside+fres*2.5)*u_s+ww*8.+cw*10.;
+  vec3 col=vec3(S(sp+srad*split).r,S(sp).g,S(sp-srad*split).b);
+  vec3 sm=(S(sp-srad*7.)+S(sp-srad*14.)+S(sp-srad*21.)+S(sp-srad*28.))*.25;col=mix(col,sm,.38*outside*u_s);
   float L=dot(col,vec3(.299,.587,.114));col=mix(col,mix(vec3(L),vec3(L)*vec3(.62,.78,1.15),.6),.72*outside*u_s);col*=1.-.16*outside*u_s;
-  // doubled limb: cyan inner line, violet-rose outer line, white core, quarter-second ticks
-  float a=min(1.,u_s*2.);
-  col+=(vec3(.25,.85,1.)*exp(-pow((dist-u_R)/1.7,2.))*.9+vec3(.9,.45,.85)*exp(-pow((dist-u_R-5.5)/1.3,2.))*.6+vec3(1.)*exp(-pow((dist-u_R)/.7,2.))*.55)*a;
-  col+=vec3(.55,.72,1.)*step(.9,fract(ang/6.28318*72.))*exp(-pow((dist-u_R+7.)/2.2,2.))*.55*a;
-  // shockwave light on engage, radiant release on collapse
-  col+=vec3(.72,.86,1.)*exp(-pow((d-wr)*16.,2.))*(u_wave>=0.?(1.-u_wave):0.)*.45;
+  // living surface of the sphere: fresnel glow and slowly turning meridians and parallels
+  vec3 n=vec3(sv/u_R,z);float ca=cos(u_t*.35),sa=sin(u_t*.35);vec3 rn=vec3(n.x*ca+n.z*sa,n.y,-n.x*sa+n.z*ca);
+  float lon=atan(rn.x,rn.z),lat=asin(clamp(rn.y,-1.,1.));
+  float mer=exp(-pow(abs(fract(lon/6.28318*12.)-.5)*2.-1.,2.)*900.)+exp(-pow(abs(fract(lat/3.14159*8.)-.5)*2.-1.,2.)*900.);
+  col+=vec3(.45,.75,1.)*mer*.10*inside*(.35+.65*(1.-z))*a;
+  col+=vec3(.42,.66,1.)*fres*.32*a;
+  col+=(vec3(.4,.9,1.)*exp(-pow((sr-1.)*u_R/1.4,2.))*.75+vec3(.9,.5,.85)*exp(-pow((sr-1.)*u_R/1.2-4.,2.))*.45+vec3(1.)*exp(-pow((sr-1.)*u_R/.6,2.))*.4)*a;
+  // footprint on the ground: doubled limb and ticks that light up for the time remaining
+  col+=(vec3(.25,.85,1.)*exp(-pow((dist-u_R)/1.7,2.))*.7+vec3(.9,.45,.85)*exp(-pow((dist-u_R-5.5)/1.3,2.))*.45)*a;
+  float fr=fract((ang+3.14159)/6.28318),lit=step(fr,u_rem);
+  col+=mix(vec3(.25,.3,.42),vec3(.62,.82,1.),lit)*step(.88,fract(fr*64.))*exp(-pow((dist-u_R+7.)/2.4,2.))*.75*a;
+  col+=vec3(.72,.86,1.)*exp(-pow((sr-wr)*16.,2.))*(u_wave>=0.?(1.-u_wave):0.)*.45;
   float rays=pow(max(0.,sin(ang*39.+sin(ang*7.)*2.)),14.);
-  col+=(vec3(.85,.92,1.)*exp(-pow((d-cr)*14.,2.))*.55+vec3(.55,.42,.95)*rays*exp(-pow((d-cr+.15)*4.5,2.))*.38)*(u_col>=0.?(1.-u_col):0.);
+  col+=(vec3(.85,.92,1.)*exp(-pow((sr-cr)*14.,2.))*.55+vec3(.55,.42,.95)*rays*exp(-pow((sr-cr+.15)*4.5,2.))*.38)*(u_col>=0.?(1.-u_col):0.);
   vec2 v=p/u_res-.5;col*=1.-dot(v,v)*.7*u_s;
   gl_FragColor=vec4(col,1.);
 }`;
@@ -653,10 +660,10 @@ void main(){
   const loc=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
   const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
   for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
-  const U={};for(const n of ['u_tex','u_res','u_c','u_R','u_s','u_t','u_wave','u_col'])U[n]=gl.getUniformLocation(pr,n);
-  return{run(src,cx,cy,R,s,time,wave,col){if(cv.width!==src.width||cv.height!==src.height){cv.width=src.width;cv.height=src.height}
+  const U={};for(const n of ['u_tex','u_res','u_c','u_R','u_s','u_t','u_wave','u_col','u_rem','u_lift'])U[n]=gl.getUniformLocation(pr,n);
+  return{run(src,cx,cy,R,s,time,wave,col,rem,lift){if(cv.width!==src.width||cv.height!==src.height){cv.width=src.width;cv.height=src.height}
       gl.viewport(0,0,cv.width,cv.height);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);
-      gl.uniform1i(U.u_tex,0);gl.uniform2f(U.u_res,cv.width,cv.height);gl.uniform2f(U.u_c,cx,cy);gl.uniform1f(U.u_R,R);gl.uniform1f(U.u_s,s);gl.uniform1f(U.u_t,time);gl.uniform1f(U.u_wave,wave);gl.uniform1f(U.u_col,col);
+      gl.uniform1i(U.u_tex,0);gl.uniform2f(U.u_res,cv.width,cv.height);gl.uniform2f(U.u_c,cx,cy);gl.uniform1f(U.u_R,R);gl.uniform1f(U.u_s,s);gl.uniform1f(U.u_t,time);gl.uniform1f(U.u_wave,wave);gl.uniform1f(U.u_col,col);gl.uniform1f(U.u_rem,rem);gl.uniform1f(U.u_lift,lift);
       gl.drawArrays(gl.TRIANGLES,0,6);cv.hidden=false},hide(){cv.hidden=true}};
 })();
 
@@ -743,8 +750,8 @@ function draw(){
   for(const e of enemies){if(FAM[e.f].hue!=='violet')continue;const [sx,sy]=worldToScreen(e.x,e.y,cx,cy);if(sx>8&&sy>8&&sx<W-8&&sy<H-8)continue;
     const a=Math.atan2(sy-H/2,sx-W/2),m=14,ex=Math.max(m,Math.min(W-m,sx)),ey=Math.max(m,Math.min(H-m,sy));g.save();g.translate(ex,ey);g.rotate(a);g.strokeStyle=C.violet;g.lineWidth=1.5;g.beginPath();g.moveTo(-6,-6);g.lineTo(0,0);g.lineTo(-6,6);g.moveTo(-11,-6);g.lineTo(-5,0);g.lineTo(-11,6);g.stroke();g.restore()}
   // ---- OVR post effect (world only), then the HUD on its own layer so it stays sharp ----
-  const fxS=HUD.ovrActive?Math.min(1,HUD.ovrT/.15)*(.35+.65*(1-HUD.speed)):0,fxW=HUD.engage>=0?HUD.engage/.5:-1,fxC=HUD.collapse>=0?HUD.collapse/.85:-1;
-  if(FX&&(fxS>.01||fxW>=0||fxC>=0)){const [bx,by]=worldToScreen(P.x,P.y,cx,cy);FX.run(sc,bx*DPR,by*DPR,150*1.2247*Z*DPR,fxS,t,fxW,fxC)}else if(FX)FX.hide();
+  const fxS=HUD.ovrActive?Math.min(1,HUD.ovrT/.15)*(.75+.25*(1-HUD.speed)):0,fxW=HUD.engage>=0?HUD.engage/.5:-1,fxC=HUD.collapse>=0?HUD.collapse/.85:-1;
+  if(FX&&(fxS>.01||fxW>=0||fxC>=0)){const [bx,by]=worldToScreen(P.x,P.y,cx,cy);FX.run(sc,bx*DPR,by*DPR,150*1.2247*Z*DPR,fxS,t,fxW,fxC,HUD.ovrActive?HUD.ovr:0,22*DPR)}else if(FX)FX.hide();
   hg.setTransform(DPR,0,0,DPR,0,0);hg.clearRect(0,0,W,H);
   if(HUD.on){groundXform(hg,Z,ox,oy);hg.translate(cx-10,cy-10);drawHUDGround(hg,Z);drawHUDEvents(hg,Z,cx,cy);hg.setTransform(DPR,0,0,DPR,0,0);drawHUDScreen(hg,cx,cy)}
   return stamps;
