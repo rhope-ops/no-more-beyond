@@ -65,17 +65,14 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 
 ## Current task
 <!-- Overwrite this section at every handoff. -->
-- GPT legacy check (2026-10-30, base `93e5791`): `tools/deadcode.py unreferenced card-copy.js ring.js design.js` found **zero removable functions** and produced no game-file diff, both in a disposable worktree and the cleanup branch. `tools/layers.py report` found no removable layer in those three files; its one candidate is the `normalizeSiegeBuild` declaration in `siege.js`, outside this requested file scope and retained.
-- **Do not remove `card-copy.js` from index.html:** `renderRingOffers` reads `cardCopyText` and `cardCopyRank`; `installAstral` captures `cardFaceText` as `ringCardDescription`; `nvnApplyCopy`, `astralMetricRows` and `xenoOfferStyle` also read `cardCopyRank`. The editor text overlay does not eliminate these dependencies. Runtime rendering of 50 definitions / 270 rank cases observed 750 `cardCopyEntry`, 2,728 `cardCopyRank` and 270 `cardCopyText` calls, with zero page errors. Card-text SHA256 before/after the no-op candidate pass was identical: `65651e9f276657f163ec303abc19dc5438b6adb052a7871589bacab283a4a5c3`.
-- Cleanup outcome: no eligible automatic deletion in the named files. Keeping the script/load order is deliberate; retiring its live helpers/tables would require a separately scoped card-text consolidation, not unreferenced-code deletion. No card wording or gameplay has changed. Verification before commit: `tools/smoke.py` → SMOKE PASS; `tools/equiv.py --ref 60dc0c4` → EQUIVALENT (`1c7489eef779f993`); `tools/equiv_scenarios.py --ref 93e5791320dcc7f3dbda3bde3be305f7391252fc` → EQUIVALENT, all seven scenarios stable with no errors (79.09 s here). No runtime file or index.html changed.
-- Published: v38 (GAME.version 38, commit 8e28946) republished to the game artifact on 2026-10-30 (artifact version 3, 92 files: index.html + every script, CSS, module, art, audio, font and asset index.html loads; 13 files were new since the previous publish: drafting.js, card-face.css, system-*.js, weapon-*.js). Published file set run in headless Chromium: run starts, 0 console errors, 0 failed requests. The live URL itself is private and was not loadable from this session.
-- Bench at publish (bmr-4000, headless): simMs 8.89, drawMs 2.28 vs README baseline 15.08 / 3.84 (both about 41% lower). Saved as bench/results/rebench-pre-publish-v37.json. README baseline not updated; decide whether to re-baseline.
-- Next: fix what GPT's audit (gpt/audit) finds; review its PR, run smoke + equiv, merge.
-- Behavior checks: also run `python3 tools/equiv_scenarios.py --ref <reference>` when touching saves, bosses, finale, cards, OVR or drawing (about 20 min here until GPT's speed-up lands).
+- Published: v39 (commit 75c2130) to the game artifact, version 4, 2026-10-30 ~12:05 CT. Changed vs v38: index.html, catalog.js, system-world.js (neon-red enemy projectiles drawn above particles).
+- Audit triage (GPT PR #3, merged): ~86% of card mismatches are stale Card Editor rows (two-path model). User decision: editor follows design/code. GPT generates rows on `gpt/card-rows` (docs/tasks/card-rows.md); Claude then writes them to the Card Editor with a "Before sync" version per card. Non-path card mismatches (accumulation, plating, mobility, terminal bloom, diffraction, lightcrown, "unbounded continuation") were checked: editor display conventions, cap saturation at synthetic tiers 4/5, or audit setup; no code bug found. Lightcrown 9 drones matches design (three formations); its editor row is stale.
+- Open question to user: aiming world speed 0.1% (code, per GPT's PR) vs 12% (design.md, changelog "confirmed").
+- Next: review GPT's card-rows PR; write rows back to the editor; perf candidates 1-2 from docs/audit/performance.md (bench before/after).
 - Equivalence reference: 60dc0c4 (last commit with intended behavior changes). When you
   intentionally change behavior, commit it on its own and make that commit the new reference.
 - Deadline: playable build republished by 16:00 CT on 2026-10-30. Done (v38).
 - Decisions recorded 2026-10-30: SLC/SWP Generation use placeholder values (flagged in the
   design doc); Omniversal sits above Mythic with game-changing card effects; how it is earned
   and its offer weight stay open (O-29), so Omniversal cards are never offered yet.
-- Next command: git fetch origin gpt/audit (review its PR; do not touch its files).
+- Next command: gh api repos/Duxalian/no-more-beyond/pulls (look for gpt/card-rows)
