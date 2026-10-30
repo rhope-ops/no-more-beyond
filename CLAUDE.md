@@ -11,7 +11,8 @@
 2. Read the script's whole report: **every changed card and every design note**. The notes field at the bottom of each card's properties is the user's instructions; never skip it.
 3. Carry changes into the game, not just the text: a changed before/after stat row, rarity, max rank or note asking for a mechanic change means updating the owning gameplay code and `GAME` values to match. The stat rows are display values at a fixed test baseline, so derive the underlying change (for example the per-rank multiplier) from them.
 4. If a change or note is ambiguous, contradicts `docs/design.md`, or would need an [OPEN] decision, ask instead of guessing. List anything not carried into code in your reply.
-5. Run `python3 tools/smoke.py`, commit, and tell the user, card by card, what changed in game.
+5. Write back to the Card Editor whenever you filled in, derived or changed anything the user did not type themselves (numbers chosen from a note, card text, stat rows, rarity, new cards). For each such card: first save the card's current state as a version if it differs from its latest version (note "Before sync"), then write the updated card to `cards/<id>` and add a new version document to `cards/<id>/versions` with the next number, `savedAt`, the full `card` and a note starting "Sync:" that says what was filled in. This lets the user review it in the editor and roll it back from History.
+6. Run `python3 tools/smoke.py`, commit, and tell the user, card by card, what changed in game and which cards got a new editor version (with the version number) for review.
 
 ## Hard constraints
 - **FPS first.** Every new weapon, effect, enemy or object must be pooled, bounded and profiled before it ships. Prefer reduced visual fidelity over lost frame rate. Check with the in-game performance panel.
