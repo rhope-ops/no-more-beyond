@@ -13,7 +13,7 @@ Each scenario: 3 s warm-up, 15 s measured. Probes are invulnerable and the popul
 
 ## Two ways to run it
 
-**On your own machine (real FPS).** Open the game with `#bench` on the end of the URL in Chrome, leave the tab in front for about 75 seconds, and read the panel. Run only `bmr-4000` with `#bench=bmr-4000`. This is the only valid source of player-facing FPS.
+**On your own machine (real FPS).** In the game, press **Shift+B** to run every scenario (about 75 seconds), or **Shift+1 / 2 / 3 / 4** for swarm-1500 / swarm-4000 / bmr-4000 / arsenal-4000 alone (about 20 seconds). The page reloads into the benchmark; keep the tab in front and read the panel. Adding `#bench` or `#bench=bmr-4000` to the address and reloading does the same where the address is editable. This is the only valid source of player-facing FPS.
 
 **Headless, by Claude (code-change comparison).** `python3 tools/bench.py [scenario] --label NAME` saves `bench/results/NAME-vNN.json`. It uses software rendering, so displayed FPS is meaningless (about 4 FPS, dominated by software compositing). **Compare `simMs` and `drawMs` only**, which measure the game's own CPU work per frame.
 

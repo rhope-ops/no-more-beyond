@@ -1,11 +1,21 @@
 /* Repeatable performance benchmark. Inert unless the URL hash starts with #bench.
    #bench            run every scenario
    #bench=bmr-4000   run one scenario (ids below)
+   Shift+B / Shift+1..4  same, from the keyboard (for hosts where the address can't be edited)
    Results: on-screen panel, console table, and window.NMB_BENCH (JSON).
    Seeded randomness keeps runs comparable. Absolute FPS depends on the device;
    compare runs on the same machine and browser only. */
 (function () {
   const hash = typeof location !== 'undefined' ? location.hash : '';
+  // Keyboard entry (works where the page address can't be edited, e.g. inside claude.ai):
+  // Shift+B runs every scenario; Shift+1..4 runs one. The page reloads into the benchmark.
+  const BENCH_KEYS = { B: '#bench', '!': '#bench=swarm-1500', '@': '#bench=swarm-4000', '#': '#bench=bmr-4000', '$': '#bench=arsenal-4000' };
+  addEventListener('keydown', e => {
+    const target = e.shiftKey && (BENCH_KEYS[e.key] || BENCH_KEYS[{ Digit1: '!', Digit2: '@', Digit3: '#', Digit4: '$' }[e.code]]);
+    if (!target) return;
+    e.preventDefault(); location.hash = target; location.reload();
+  }, true);
+  addEventListener('hashchange', () => { if (location.hash.startsWith('#bench')) location.reload(); });
   if (!hash.startsWith('#bench')) return;
 
   // 1. Deterministic randomness, installed before any game script runs.
@@ -25,7 +35,9 @@
   ];
   const WARMUP = 3, MEASURE = 15; // seconds
   const pick = hash.split('=')[1];
-  const queue = pick ? SCENARIOS.filter(s => s.id === pick) : SCENARIOS.slice();
+  const wanted = pick ? decodeURIComponent(pick).trim() : '';
+  const queue = wanted ? SCENARIOS.filter(s => s.id === wanted) : SCENARIOS.slice();
+  if (!queue.length) queue.push(...SCENARIOS); // unknown id: run them all rather than nothing
   const results = [];
   let panel;
 
