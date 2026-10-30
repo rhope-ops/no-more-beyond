@@ -87,8 +87,8 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 7 | `catalog.js` | 7 | 0 | 0 |
 | 8 | `arsenal.js` | 13 | 22 | 0 |
 | 9 | `performance.js` | 4 | 10 | 0 |
-| 10 | `progression.js` | 12 | 19 | 0 |
-| 11 | `expansion.js` | 15 | 25 | 0 |
+| 10 | `progression.js` | 11 | 18 | 0 |
+| 11 | `expansion.js` | 14 | 21 | 0 |
 | 12 | `camera.js` | 2 | 6 | 0 |
 | 13 | `cataclysm.js` | 8 | 16 | 0 |
 | 14 | `power.js` | 2 | 6 | 0 |
@@ -97,20 +97,20 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 17 | `orbital.js` | 11 | 20 | 0 |
 | 18 | `density.js` | 13 | 30 | 0 |
 | 19 | `moon.js` | 22 | 15 | 28 |
-| 20 | `refinement.js` | 14 | 16 | 22 |
-| 21 | `sculpt.js` | 15 | 13 | 16 |
-| 22 | `pressure.js` | 14 | 19 | 21 |
-| 23 | `ring.js` | 67 | 63 | 40 |
+| 20 | `refinement.js` | 13 | 15 | 20 |
+| 21 | `sculpt.js` | 14 | 10 | 16 |
+| 22 | `pressure.js` | 14 | 19 | 19 |
+| 23 | `ring.js` | 64 | 59 | 40 |
 | 24 | `relic.js` | 39 | 43 | 16 |
-| 25 | `siege.js` | 27 | 31 | 26 |
+| 25 | `siege.js` | 23 | 29 | 22 |
 | 26 | `siege-art.js` | 30 | 25 | 5 |
-| 27 | `convergence.js` | 36 | 34 | 19 |
+| 27 | `convergence.js` | 31 | 31 | 16 |
 | 28 | `convergence-enemies.js` | 15 | 12 | 7 |
-| 29 | `convergence-art.js` | 19 | 21 | 11 |
+| 29 | `convergence-art.js` | 19 | 21 | 10 |
 | 30 | `memory.js` | 18 | 16 | 9 |
 | 31 | `pyramid-data.js` | 18 | 0 | 0 |
-| 32 | `design.js` | 38 | 31 | 49 |
-| 33 | `drafting.js` | 14 | 31 | 2 |
+| 32 | `design.js` | 38 | 30 | 49 |
+| 33 | `drafting.js` | 12 | 29 | 1 |
 | 34 | `card-copy.js` | 12 | 4 | 1 |
 | 35 | `astral.js` | 18 | 14 | 4 |
 | 36 | `adaptive-swarm.js` | 6 | 12 | 7 |
@@ -166,7 +166,6 @@ Functions wrapped by 3+ files, in install order. The **last** file listed runs f
 | `leftWeaponDown` | `orbital.js` | `moon.js` → `refinement.js` → `sculpt.js` |
 | `releaseSlice` | `index.html (inline core)` | `refinement.js` → `convergence.js` → `nevenite.js` |
 | `ringManualCast` | `ring.js` | `convergence.js` → `memory.js` → `design.js` |
-| `takeOffer` | `expansion.js` | `pressure.js` → `siege.js` → `convergence-art.js` |
 | `terrain` | `index.html (inline core)` | `ring.js` → `siege-art.js` → `design.js` |
 | `timeScale` | `arsenal.js` | `convergence.js` → `design.js` → `live-interface.js` |
 | `triggerAutoDrone` | `orbital.js` | `moon.js` → `refinement.js` → `pressure.js` |

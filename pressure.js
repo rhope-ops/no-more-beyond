@@ -26,9 +26,9 @@ function installPressure(){
  damageEnemy=function(e,amount,source=damageSource,x=p.x,y=p.y){if(e.hp<=0||amount<=0)return 0;if(shieldBlocks(e,source,x,y)){e.shieldFlash=.12;return 0;}const dealt=Math.min(e.hp,amount);if(!Number.isFinite(dealt))return 0;damagePending+=dealt;weaponTotals[weaponIndex(source)]+=dealt;e.hp=Math.max(0,e.hp-dealt);return dealt;};
  const baseXP=enemyXP;enemyXP=e=>baseXP(e)*xpDropScale();
  beginUpgrade=openBank;levelUp=function(){bankLevels();if(!meta.settings.deferUpgrades)openBank();};
- const take=takeOffer;takeOffer=function(u){const ok=take(u);boundArsenal();return ok;};
+ 
  const rarity=rollRarity;rollRarity=function(){const tier=rarity(),i=RARITIES.indexOf(tier),cap=level<12?2:level<25?3:level<38?4:5;return RARITIES[Math.min(i,cap)];};
- const eligible=eligibleUpgrades;eligibleUpgrades=()=>eligible().filter(u=>(!u.hybrid||level>=25)&&!(u.index!==undefined&&RANGE_CAPS[UPGRADE_STATS[u.index][0]]&&p[UPGRADE_STATS[u.index][0]]>=RANGE_CAPS[UPGRADE_STATS[u.index][0]]));
+ 
  for(const i of [0,1,4,5,7,8])UPGRADE_STATS[i][1]*=.5;
  weaponReach=()=>1;clrScale=()=>1;
  const desc=rarityDescription;rarityDescription=function(i,t){const key=UPGRADE_STATS[i][0];return desc(i,t)+(RANGE_CAPS[key]?' Maximum '+RANGE_CAPS[key]+' units.':'');};

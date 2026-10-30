@@ -35,28 +35,14 @@ function siegeEnemyXP(e){
  siegeXpIssued+=result;return result;
 }
 function siegeRankLimit(u){return GAME.upgradeCaps[u.key]??GAME.upgradeCaps[u.family]??Infinity;}
-function siegeEligible(){return ringEligible().filter(u=>!u.family||(p.familyRanks[u.key]||0)<siegeRankLimit(u)).filter(u=>u.family!=='overflow'||p.masteredFamily);}
+
 function normalizeSiegeBuild(s){
  s.count=Math.max(1,Math.min(8,Math.floor(s.count)));s.pierce=Math.max(1,Math.min(3,Math.floor(s.pierce)));
  for(const key in ringLimits)if(Number.isFinite(s[key]))s[key]=Math.min(s[key],ringLimits[key]);
  for(const k of RING_WEAPONS){const key=k+'Crit',extra=Math.max(0,(s[key]||0)-1);if(extra){s[k+'CritDamage']+=extra*SIEGE.critOverflow;s[key]=1;}}
  s.swpCasts=Math.min(12,s.swpCasts);s.namCasts=Math.min(12,s.namCasts);s.drnCount=Math.min(24,s.drnCount);s.drnAutoLinks=Math.min(24,s.drnAutoLinks);s.slcShadows=Math.min(24,s.slcShadows);s.clrAftershocks=Math.min(12,s.clrAftershocks);
 }
-function compoundSiege(s,u,tier){
- const m=tier.power,k=u.weapon,f=u.family;
- if(f==='overflow'){s.globalConvergence=(s.globalConvergence||1)*(1+.08*m);for(const weapon of RING_WEAPONS){s[ringPower[weapon]]*=1+.08*m;if(weapon==='NAM')s.nabPerUnit*=1+.08*m;}return;}
- if(f==='precision'){s[k+'Crit']+=.04*m;s[k+'CritDamage']+=1.05*m;}
- else if(f==='force'){const power=ringPower[k],width=ringWidth[k],reach=ringReach[k];s[power]*=1+.34*m;if(k==='NAM')s.nabPerUnit*=1+.34*m;s[width]*=1+.075*m;s[reach]*=1+.05*m;if(k==='SLC')s.blastRadius*=1+.06*m;if(k==='DRN')s.drnSpread=Math.min(12,s.drnSpread+1);}
- else if(f==='multi'){const key=ringCount[k],cap=k==='BLK'?8:k==='NAM'||k==='SWP'?12:k==='CLR'?12:24,add=1+Math.floor(RARITIES.indexOf(tier)/2),next=s[key]+add,overflow=Math.max(0,next-cap);s[key]=Math.min(cap,next);s[ringPower[k]]*=1+overflow*.12;const cd=ringTempo[k];s[cd]=Math.max(ringMinimum[k],s[cd]*Math.pow(.9,m));if(k==='DRN')s.drnAutoLinks=Math.min(24,s.drnAutoLinks+add);if(k==='BLK')s.pierce=Math.min(3,Math.max(s.pierce||1,1+Math.floor(((s.familyRanks?.BLK_multi||0)+1)/2)));}
- else if(f==='vitality'){s.max+=25*m;s.regen+=.45*m;s.hp=Math.min(s.max,s.hp+40*m);}
- else if(f==='plating'){s.armor+=.9*m;s.armorPercent=Math.min(.55,s.armorPercent+.035*m);}
- else if(f==='mobility'){s.baseMoveSpeed*=1+.065*m;s.mobilityRadius+=26*m;s.mobilitySlow=Math.min(.5,s.mobilitySlow+.035*m);}
- else if(f==='assimilation'){s.xpBonus+=.07*m;s.magnet+=38*m;}
- else if(f==='fortune'){s.luck+=.14*m;}
- // Reaching geometric bounds does not waste the adaptation.
- if(k)for(const key of [ringWidth[k],ringReach[k]])if(s[key]>ringLimits[key]){s[ringPower[k]]*=1+(s[key]/ringLimits[key]-1)*.4;s[key]=ringLimits[key];}
- normalizeSiegeBuild(s);
-}
+
 function criticalSiege(key){const c=(p[key+'Crit']??.05)+(ringRank('reson1')?(p.resonance||0)*.002:0),power=(p[key+'CritDamage']??2)+Math.max(0,c-1)*SIEGE.critOverflow;return Math.random()<Math.min(1,c)?power:1;}
 function erodeCommandField(e,amount,key){
  const sanctum=e.ringSanctumSource,nullifier=e.ringNullSource?.nullWeapon===key?e.ringNullSource:null;let changed=false;
@@ -175,12 +161,12 @@ function installSiege(){
  const lootReset=resetRelicLoot;resetRelicLoot=function(){lootReset();siegeLootNear.fill(null);siegeLootNearKeys.fill(0);};
  const shadow=addRingShadow;addRingShadow=function(...args){if(ringShadows.length>=64)return;return shadow(...args);};
  const pressure=updatePressure;updatePressure=function(dt){pressure(dt);if(state==='play'&&drop<=0){updateSiegeProgress(dt);for(const a of auraSources){if(time>=(a.fieldBrokenUntil??-1)&&time-a.fieldLastHit>4)a.fieldHP=Math.min(a.fieldMax,a.fieldHP+dt*a.fieldMax*.08);}}};
- enemyXP=siegeEnemyXP;criticalFactor=criticalSiege;queueNumber=()=>{};drawRingScreen=drawSiegeAuraLabels;compoundTo=compoundSiege;eligibleUpgrades=siegeEligible;boundArsenal=()=>normalizeSiegeBuild(p);
- const rows=compoundRows;compoundRows=function(u,tier){if(u.family==='overflow')return [{key:'globalConvergence',label:'ALL DAMAGE',before:(p.globalConvergence||1).toFixed(2)+'×',after:((p.globalConvergence||1)*(1+.08*tier.power)).toFixed(2)+'×'}];return rows(u,tier);};
- const oldEligible=ringEligible;ringEligible=function(){return oldEligible().filter(u=>!u.family||(p.familyRanks[u.key]||0)<siegeRankLimit(u)).filter(u=>u.family!=='overflow'||p.masteredFamily);};
+ enemyXP=siegeEnemyXP;criticalFactor=criticalSiege;queueNumber=()=>{};drawRingScreen=drawSiegeAuraLabels;boundArsenal=()=>normalizeSiegeBuild(p);
+ 
+ 
  RING_CARDS.push({key:'convergence',id:'convergence',name:'Convergence',nick:'ALL / CONVERGENCE',family:'overflow',description:'All weapons gain 8–25.6% damage by rarity. Available after mastering an adaptation. Repeatable.'});
- const take=takeOffer;takeOffer=function(u){if(u.family&&u.family!=='overflow'&&(p.familyRanks[u.key]||0)>=siegeRankLimit(u))return false;const ok=take(u);if(ok&&u.family&&u.family!=='overflow'&&(p.familyRanks[u.key]||0)>=siegeRankLimit(u))p.masteredFamily=true;normalizeSiegeBuild(p);return ok;};
- const describe=ringCardDescription;ringCardDescription=function(u){if(u.family==='multi')return(u.weapon==='BLK'?'Additional compact rounds, low pierce and faster fire. Maximum 8 rounds per volley. ':u.weapon==='SLC'?'Random exploding shadows and faster SLC recovery. ':u.weapon==='CLR'?'More aftershocks and faster CLR recovery. ':'Additional simultaneous activations and faster recovery. ')+(p.familyRanks[u.key]||0)+' / '+siegeRankLimit(u)+' INTEGRATIONS';if(u.family==='precision')return 'Critical chance +'+(4*u.tier.power).toFixed(1)+' points and stronger critical damage. Finite ranks; chance over 100% converts at 10% efficiency.';if(u.family&&u.family!=='overflow')return describe(u)+' '+(p.familyRanks[u.key]||0)+' / '+siegeRankLimit(u)+' INTEGRATIONS';return describe(u);};
+ 
+ 
  showSkill=showSiegeSkill;canBuy=n=>state==='menu'&&rank(n.id)<n.max&&meta.echoes>=skillPathCost(n);buySkill=buySiegeSkill;finish=finishSiege;
  const oldCasts=updateMoonCasts;updateMoonCasts=function(dt){const enabled=p.castNam;p.castNam=false;oldCasts(dt);p.castNam=enabled;if(enabled){castNamTimer-=dt;if(castNamTimer<=0&&!automaticBurstUsed){const n=siegeNamVolley();if(n)automaticBurstUsed=true;else castNamTimer=.15;}}};
  const coreSpawn=spawnNam;spawnNam=function(q){if(namCores.length>=SIEGE.coreLimit)return false;return coreSpawn(q);};

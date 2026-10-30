@@ -43,7 +43,7 @@ Each item is committed separately. A session that stops mid-way resumes from the
 
 **2. Three-path weapon split** (one owning file per weapon and for drafting; delete superseded layers)
 - [x] 2.1 Path/rank data model: `GAME.paths` in `catalog.js`; gaps listed in design doc Section 17 items 18–22
-- [ ] 2.2 Drafting module (offers, eligibility, taking cards)
+- [x] 2.2 Drafting module: `drafting.js` owns cards, eligibility, offers, taking cards, stat gains and path ranks; superseded drafting code removed from `design.js`, `ring.js`, `convergence.js`, `siege.js`, `pressure.js`, `refinement.js`, `expansion.js`, `progression.js` (`tools/deadcode.py`)
 - [ ] 2.3–2.8 One weapon at a time: BLK, SLC, SWP, NAM, DRN, CLR
 - [ ] 2.9 Card face catch-up with the Card Editor (design doc Section 13, Cards): carry the per-card `subtitle` field through `tools/sync_cards.py` into `editor-copy.js`, draw it under the card name in the draft cards, and apply the fixed three-row stat area. Re-sync cards afterward.
 

@@ -32,7 +32,7 @@ function slcCostFactor(){return 1-milestoneSum('SLC','force','nvnCostCut');}
 function blkExtraRoundEvery(){return milestoneValue('BLK','recurrence','extraRoundEvery',0);}
 
 // ---- Stat gains ------------------------------------------------------------------------------
-function draftCompound(s,u,t){
+function compoundTo(s,u,t){
  const k=u.weapon,f=u.family,P=GAME.paths;
  const capstone=k&&pathRank(k,f,s)+1===P.ranks,m=t.power*(capstone?P.capstone:1),countGain=Math.round(t.power)*(capstone?P.capstone:1);
  if(k){
@@ -71,12 +71,12 @@ function draftAllowed(u){
  if(u.family==='overflow')return !!p.masteredFamily;
  return (p.familyRanks[u.key]||0)<({precision:10,accumulation:5,fortune:10,vitality:6,plating:5,mobility:4,assimilation:10}[u.family]??Infinity);
 }
-function draftEligible(){return RING_CARDS.filter(draftAllowed);}
-function draftWeight(u){return u.weapon?Math.min(3,1+weaponRank(u.weapon)*(designNode('utilityGuidedThought')?.35:.2)):1.15;}
+function eligibleUpgrades(){return RING_CARDS.filter(draftAllowed);}
+function ringOfferWeight(u){return u.weapon?Math.min(3,1+weaponRank(u.weapon)*(designNode('utilityGuidedThought')?.35:.2)):1.15;}
 
 // ---- Offers ------------------------------------------------------------------------------------
-function draftOffers(){
- const available=draftEligible(),list=[],seen=new Set();const add=u=>{if(u&&!seen.has(u.key)){list.push(ringOffer(u));seen.add(u.key);}};
+function buildOffers(){
+ const available=eligibleUpgrades(),list=[],seen=new Set();const add=u=>{if(u&&!seen.has(u.key)){list.push(ringOffer(u));seen.add(u.key);}};
  if(!p.loadoutChosen){const pool=available.filter(u=>u.unlock);while(pool.length&&list.length<p.cardChoices)add(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);}
  else{const special=available.filter(u=>u.mythic||u.weaponLegend||u.automation||u.legendary);
   const prior=p.draftEligibleKeys,newlyUnlocked=prior?special.filter(u=>!prior.includes(u.key)):[];
@@ -90,7 +90,7 @@ function draftOffers(){
 }
 
 // ---- Taking a card -----------------------------------------------------------------------------
-function draftTake(u){
+function takeOffer(u){
  if(!draftAllowed(u))return false;
  if(u.weaponLegend){const old=legendRank(u.id);p.legendRanks[u.id]=old+1;if(u.id==='longGoodbye'&&!old){p.dashRange*=2;p.sliceCharges=2;p.sliceMaxCharges=2;}if(u.id==='eventHorizon')p.nabRadius*=old?1.5:2;}
  else if(u.id==='dysonSwarm'||u.id==='dysonSphere')p.cardChoices++;
@@ -108,15 +108,6 @@ function draftTake(u){
  }
  p.rosterEpoch=(p.rosterEpoch||0)+1;if(u.once)runTaken.add(u.key);runMutations.push({upgrade:u.name,rarity:(u.tier||RARITIES[0]).name});updateBank();return true;
 }
-
-// ---- Card rows and description -----------------------------------------------------------------
-function draftRankRows(u,t){
- if(!u.family)return [];
- if(u.weapon){const r=pathRank(u.weapon,u.family),label=PATH_NAMES[u.family].toUpperCase()+' RANK',milestone=[2,5,8].includes(r)&&hasMilestone(u.weapon,u.family);
-  return[{key:'rank',label,before:r+' / 10',after:(r+1)+' / 10'},{key:'potency',label:'UPGRADE POTENCY',before:'STANDARD',after:r===9?'CAPSTONE ×3':milestone?'STAT + MILESTONE':'STAT INCREASE'}];}
- return[{key:'shared',label:'SHARED RANK',before:String(p.familyRanks[u.key]||0),after:String((p.familyRanks[u.key]||0)+1)}];
-}
-function draftDescription(u){return u.description+(u.weaponLegend?' RANK '+legendRank(u.id)+' / '+u.maxRanks:u.weapon&&u.family?' '+pathRank(u.weapon,u.family)+' / 10':'');}
 
 // ---- Card list -----------------------------------------------------------------------------------
 function buildDraftCards(){
@@ -136,12 +127,6 @@ function buildDraftCards(){
 
 function installDrafting(){
  buildDraftCards();
- compoundTo=draftCompound;compoundRows=draftRankRows;
- convergenceEligible=ringEligible=eligibleUpgrades=draftEligible;
- buildOffers=buildConvergenceOffers=buildRingOffers=draftOffers;
- takeOffer=takeRingOffer=takeConvergenceOffer=draftTake;
- ringCardDescription=draftDescription;
- convergenceCardRows=u=>[{label:u.mythic?'TRANSFORMATION':u.automation?'AUTOMATION':'UPGRADE',before:u.weaponLegend?String(legendRank(u.id)):'NOT INTEGRATED',after:u.weaponLegend?String(legendRank(u.id)+1):'INTEGRATE'}];
+ // Card faces (rows and text) are owned by astral.js, which installs later.
  siegeRankLimit=u=>u.weapon?10:({precision:10,fortune:10,accumulation:5}[u.family]??Infinity);
- convergenceWeight=ringOfferWeight=draftWeight;
 }

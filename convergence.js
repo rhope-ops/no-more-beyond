@@ -50,7 +50,7 @@ function convergenceCards(){
  WEAPON_INFO.SWP[1]='Hold RMB / point / release';
  for(const u of RING_CARDS)if(u.unlock)u.description=WEAPON_INFO[u.weapon][2];
 }
-function convergenceEligible(){return RING_CARDS.filter(u=>{
+function eligibleUpgrades(){return RING_CARDS.filter(u=>{
  if(runBans.has(u.key)||u.once&&runTaken.has(u.key))return false;
  if(u.unlock)return !hasWeapon(u.weapon);
  if(u.weapon&&!hasWeapon(u.weapon))return false;
@@ -63,44 +63,15 @@ function convergenceEligible(){return RING_CARDS.filter(u=>{
  if(u.family)return (p.familyRanks[u.key]||0)<(u.family==='convergence'?6:siegeRankLimit(u));
  return true;
  });}
-function convergenceWeight(u){if(u.unlock)return 1;if(u.automation)return 1.1;if(u.mythic)return .25;if(u.hybrid)return .4;if(u.weaponLegend)return .9*Math.min(3,1+weaponInvestment(u.weapon)*.2);return u.weapon?Math.min(3,1+weaponInvestment(u.weapon)*(ringRank('draft4')?.35:.2)):1.15;}
+
 function convergenceDraw(excluded=new Set(),kind='any'){
- let pool=convergenceEligible().filter(u=>!excluded.has(u.key));
+ let pool=eligibleUpgrades().filter(u=>!excluded.has(u.key));
  if(kind==='shared')pool=pool.filter(u=>u.family&&!u.weapon);if(kind==='invested')pool=pool.filter(u=>u.family&&u.weapon&&weaponInvestment(u.weapon)>0);
  pool=pool.filter(u=>u.mythic?Math.random()<.018*(p.luck||1):u.hybrid?Math.random()<.05*(p.luck||1):u.legendary?Math.random()<.10*(p.luck||1):true);
  return pool.length?ringOffer(weightedRingChoice(pool)):null;
 }
-function buildConvergenceOffers(){
- const list=[],excluded=new Set(),available=convergenceEligible();
- const add=u=>{if(u&&!excluded.has(u.key)){list.push(ringOffer(u));excluded.add(u.key);}};
- if(!p.loadoutChosen){const pool=available.filter(u=>u.unlock);while(pool.length&&list.length<Math.max(p.cardChoices,ringRank('command1')?4:3)){const i=Math.floor(Math.random()*pool.length);add(pool.splice(i,1)[0]);}}
- else{
-  const guaranteed=p.firstWeapon&&level-pendingUpgrades===p.firstWeaponLevel+1&&!p.autoGuaranteeResolved&&!runBans.has('auto_'+p.firstWeapon)&&!autoEnabled(p.firstWeapon);if(guaranteed)add(available.find(u=>u.id==='auto_'+p.firstWeapon));
-  // Protected opportunities are paced by active time, never by inflated kill counts.
-  const mythics=available.filter(u=>u.mythic),hybrids=available.filter(u=>u.hybrid),legends=available.filter(u=>u.weaponLegend);
-  if(mythics.length&&roundElapsed()>=(ringRank('draft6')?480:540)&&level-(p.lastMythicOffer||-100)>=7){add(weightedRingChoice(mythics));}
-  else if(hybrids.length&&roundElapsed()>=510&&level-(p.lastHybridOffer||-100)>=8)add(weightedRingChoice(hybrids));
-  else if(legends.length&&level-(p.lastLegendOffer||-100)>=4)add(weightedRingChoice(legends));
-  for(const kind of ['invested','shared','any','any','any','any']){if(list.length>=p.cardChoices)break;const u=convergenceDraw(excluded,kind)||convergenceDraw(excluded);if(u){list.push(u);excluded.add(u.key);}}
- }
- currentOffers=list;renderOffers();
-}
-function takeConvergenceOffer(u){
- if(!u||runBans.has(u.key)||u.once&&runTaken.has(u.key))return false;
- if(u.weaponLegend){if(legendRank(u.id)>=u.maxRanks)return false;p.legendRanks[u.id]=legendRank(u.id)+1;if(u.id==='shortDivision')p.pierce=Math.min(3,p.pierce+1);if(u.id==='longGoodbye')p.dashRange=Math.min(780,p.dashRange*1.4);if(u.id==='scorchedMeridian'){p.sweepFire=Math.max(48,p.sweepFire);p.fireDuration=Math.max(6,p.fireDuration);}if(u.id==='burningHalo'){p.drnFire=Math.max(35,p.drnFire);p.drnFireDuration=4;}}
- else if(u.automation){p.automation[u.weapon]=true;p.autoTimers[u.weapon]=.45;}
- else if(u.priority){p.swpPriority=true;p.priorityTimer=.5;}
- else if(u.mythic){p.mythics[u.weapon]=true;p.mythicCount++;if(u.weapon==='BLK'){p.blkMythic=true;p.damage*=1.5;}if(u.weapon==='SLC'){p.slcShadows=12;p.slicePower*=2;}if(u.weapon==='SWP'){p.swpMythic=true;p.swpAutoPower*=2;}if(u.weapon==='NAM'){p.namMythic=true;p.nabDamage*=2;p.nabPerUnit*=2;}if(u.weapon==='DRN'){p.drnMythic=true;p.drnCount=Math.min(24,p.drnCount*3);p.drnAutoLinks=Math.min(24,p.drnAutoLinks*3);p.drnDamage*=2;}if(u.weapon==='CLR'){p.clrMythic=true;p.pathDamage*=2;}}
- else if(u.hybrid)p[u.id]=true;
- else if(u.unlock){const first=!p.firstWeapon;acquireWeapon(u.weapon);if(first){p.firstWeapon=u.weapon;p.firstWeaponLevel=level-pendingUpgrades;p.autoGuaranteeResolved=false;}}
- else if(u.family){const limit=u.family==='convergence'?6:siegeRankLimit(u);if(u.family!=='overflow'&&(p.familyRanks[u.key]||0)>=limit)return false;compoundTo(p,u,u.tier);p.familyRanks[u.key]=(p.familyRanks[u.key]||0)+1;if(p.familyRanks[u.key]>=limit)p.masteredFamily=true;}
- else if(u.apply)u.apply();
- if(u.once)runTaken.add(u.key);
- runMutations.push({upgrade:u.name,rarity:u.tier.name});
- if(p.firstWeapon&&level-pendingUpgrades>p.firstWeaponLevel)p.autoGuaranteeResolved=true;
- for(const offer of currentOffers){if(offer.mythic)p.lastMythicOffer=level;if(offer.hybrid)p.lastHybridOffer=level;if(offer.weaponLegend)p.lastLegendOffer=level;}
- normalizeSiegeBuild(p);if(p.mythics.SLC)p.slcShadows=12;updateBank();return true;
-}
+
+
 function updateCastJobs(dt){
  for(let i=castJobs.length-1;i>=0;i--){const j=castJobs[i];j.delay-=dt;if(j.delay>0)continue;castJobs.splice(i,1);
   if(j.type==='circle')hitCircle(j.x,j.y,j.radius,j.damage,j.source);
@@ -238,10 +209,10 @@ function installConvergence(){
  ringLimits.dashRange=780;ringLimits.blastRadius=220;convergenceCards();
  const startBase=start;start=function(){startBase();if(state!=='play')return;Object.assign(p,{automation:{},autoTimers:{SWP:0,NAM:0,DRN:0,CLR:0},legendRanks:{},mythics:{},firstWeapon:'',firstWeaponLevel:0,autoGuaranteeResolved:false,slcShadows:0,mobilitySlow:0,mobilityRadius:0,castSweep:false,castNam:false,autoSweep:false,autoDrone:false,blkMythic:false,swpPriority:false,priorityTimer:.5,mendingUntil:-1,surgeUntil:-1,drnLastX:0,drnLastY:0,drnLastRadius:0,vectorRailCharge:false});rifleEchoes.length=castJobs.length=primeUnits.length=formations.length=artilleryShells.length=0;convergenceClock=formationClock=0;shieldFieldClock=primeClock=0;shieldFieldGrid.clear();nextCommanderAt=70;openingDraftPending=false;sweepAim.ready=false;drnAim=false;nextPowerupDropAt=48;};$('start').onclick=start;$('again').onclick=start;
  const acquire=acquireWeapon;acquireWeapon=function(k){const ok=acquire(k);if(ok){p.castSweep=p.castNam=p.autoSweep=p.autoDrone=false;if(p.automation){p.autoTimers[k]=0;}openingDraftPending=false;}return ok;};
- const compound=compoundTo;compoundTo=function(s,u,t){const oldPierce=s.pierce;if(u.family==='convergence'){const m=t.power;s.dashCooldown=Math.max(.7,s.dashCooldown*Math.pow(.88,m));s.dashRange=Math.min(780,s.dashRange*(1+.1*m));s.slicePower*=1+.3*m;s.blastRadius=Math.min(220,s.blastRadius*(1+.09*m));}else if(u.family==='mobility'){s.baseMoveSpeed*=1+.065*t.power;s.mobilityRadius=s.mobilitySlow=0;}else compound(s,u,t);if(u.weapon==='BLK'&&u.family==='multi')s.pierce=oldPierce;};
- ringEligible=eligibleUpgrades=convergenceEligible;ringOfferWeight=convergenceWeight;ringDrawOffer=drawOffer=convergenceDraw;buildOffers=buildRingOffers=buildConvergenceOffers;takeOffer=takeRingOffer=takeConvergenceOffer;
- const rows=compoundRows;compoundRows=function(u,t){if(u.family==='convergence'){const s={...p};compoundTo(s,u,t);return [['dashCooldown','INTERVAL','s'],['dashRange','REACH',''],['blastRadius','BLAST RADIUS',''],['slicePower','BLAST POWER','×']].map(([key,label,end])=>({key,label,before:p[key].toFixed(key==='slicePower'||key==='dashCooldown'?2:0)+end,after:s[key].toFixed(key==='slicePower'||key==='dashCooldown'?2:0)+end}));}if(u.family==='mobility'){const n={...p};compoundTo(n,u,t);return[{key:'baseMoveSpeed',label:'MOVE SPEED',before:p.baseMoveSpeed.toFixed(0),after:n.baseMoveSpeed.toFixed(0)}];}return rows(u,t);};
- const desc=ringCardDescription;ringCardDescription=function(u){if(u.weaponLegend)return u.description+' RANK '+legendRank(u.id)+' / '+u.maxRanks;if(u.family==='convergence')return u.description+' '+(p.familyRanks[u.key]||0)+' / 6 INTEGRATIONS';return desc(u);};
+ 
+ ringDrawOffer=drawOffer=convergenceDraw;
+ 
+ 
  const rarity=ringRarity;ringRarity=rollRarity=function(){return RARITIES[Math.min(3,RARITIES.indexOf(rarity()))];};
  const cancel=cancelAim;cancelAim=function(){cancel();drnAim=false;};timeScale=()=>chronoActive()?GAME.shared.chrono.scale:1;
  sweeperTarget=convergenceSweepTarget;
