@@ -56,19 +56,22 @@ function spawnNam(end,auto=!!castContext?.auto,mass=0,cycle=0){
  const N=GAME.abilities.nab;if(namCores.length>=SIEGE.coreLimit||namCores.filter(n=>!!n.auto===auto).length>=N.coresPerSide)return false;const boost=1+(p.accretionCharge||0),factor=castFactor(auto),radius=p.nabRadius*(auto?CONVERGENCE.namRadius:1),n={stage:'flight',a:{x:p.x,y:p.y},b:ringClampPoint({x:end.x,y:end.y},N.wallInset),t:0,radius,baseRadius:radius,auto,damage:p.nabDamage*combatScale()*boost*factor,perUnit:p.nabPerUnit*combatScale()*boost*factor,captured:mass,cycle,firstUnit:null,linkedCapture:true,id:++nabCastId};namCores.push(n);nab=namCores[0];return true;
 }
 function updateNabIntake(dt){for(const q of namIntake)if(q.life>0)q.life=Math.max(0,q.life-dt)}
-function captureNab__Convergence(){captureRingNAM();const n=nab;if(!n||n.stage!=='vortex')return;if(legendRank('eventHorizon')){const r=Math.min(n.baseRadius*1.45,n.baseRadius*(1+Math.sqrt(n.captured)*.015));if(r>n.radius){n.radius=r;ringCoreCount=-1;}}if(legendRank('tidalLock'))for(let i=hostile.length-1;i>=0;i--){const b=hostile[i];if((b.x-n.b.x)**2+(b.y-n.b.y)**2<=n.radius**2){n.captured+=2;recycle(hostile,i);}}}
-function captureNab(){const n=nab;if(!n||n.stage!=='vortex')return;const tidal=p.legendRanks.tidalLock,horizon=p.legendRanks.eventHorizon;p.legendRanks.tidalLock=p.legendRanks.eventHorizon=0;try{captureNab__Convergence();}finally{p.legendRanks.tidalLock=tidal;p.legendRanks.eventHorizon=horizon;}if(tidal){let caught=0;for(let i=hostile.length-1;i>=0;i--){const b=hostile[i];if((b.x-n.b.x)**2+(b.y-n.b.y)**2<=n.radius**2){caught++;recycle(hostile,i);}}if(caught){n.projectileGrowth=(n.projectileGrowth||0)+caught;const g=1+n.projectileGrowth*GAME.legends.tidalLock.growthPerProjectile;n.radius=n.baseRadius*g;n.damage=(n.originalDamage??=n.damage)*g;n.perUnit=(n.originalPerUnit??=n.perUnit)*g;ringCoreCount=-1;}}}
-function castConvergenceNAM__base(manual=false){
- if(!hasWeapon('NAM')||manual&&p.nabCd>0)return 0;const N=GAME.abilities.nab,count=Math.min(N.castLimit,p.namCasts||1),base=manual?nabTarget():null,range=p.nabRange*(manual?1:CONVERGENCE.namReach);let fired=0;const targets=[];
+// Capture enemies inside the vortex, then Tidal Lock swallows hostile shots (each grows radius and damage).
+// Event Horizon's radius gain is applied when the card is taken (drafting.js), not here.
+function captureNab(){const n=nab;if(!n||n.stage!=='vortex')return;captureRingNAM();const tidal=p.legendRanks.tidalLock;if(tidal){let caught=0;for(let i=hostile.length-1;i>=0;i--){const b=hostile[i];if((b.x-n.b.x)**2+(b.y-n.b.y)**2<=n.radius**2){caught++;recycle(hostile,i);}}if(caught){n.projectileGrowth=(n.projectileGrowth||0)+caught;const g=1+n.projectileGrowth*GAME.legends.tidalLock.growthPerProjectile;n.radius=n.baseRadius*g;n.damage=(n.originalDamage??=n.damage)*g;n.perUnit=(n.originalPerUnit??=n.perUnit)*g;ringCoreCount=-1;}}}
+// Manual NAM throw (NAM is never automated: a non-manual call returns 0). Several cores spread on a golden-angle spiral.
+function castConvergenceNAM(manual=false){
+ if(!manual||state!=='play'||drop>0||!p||p.nabCd>0||!nvnCan('NAM')){if(manual&&p&&p.nabCd<=0&&!nvnCan('NAM'))nvnFailure=.6;return 0;}
+ if(!hasWeapon('NAM'))return 0;
+ const N=GAME.abilities.nab,M=N.manualSpread,count=Math.min(N.castLimit,p.namCasts||1),base=nabTarget(),range=p.nabRange;let fired=0;
  for(let i=0;i<count&&namCores.length<SIEGE.coreLimit;i++){
-  let q;if(manual){const M=N.manualSpread,angle=i*M.angle,r=i?Math.min(p.nabRadius*M.maxRadius,Math.sqrt(i)*p.nabRadius*M.step):0;q={x:base.x+Math.cos(angle)*r,y:base.y+Math.sin(angle)*r};}
-  else{const prior=p.nabRange;p.nabRange=range;q=denseNamTarget(0);p.nabRange=prior;}
-  targets.push(q);const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d>range){q.x=p.x+dx/d*range;q.y=p.y+dy/d*range;}if(spawnNam(q,!manual))fired++;
+  const angle=i*M.angle,r=i?Math.min(p.nabRadius*M.maxRadius,Math.sqrt(i)*p.nabRadius*M.step):0,q={x:base.x+Math.cos(angle)*r,y:base.y+Math.sin(angle)*r};
+  const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d>range){q.x=p.x+dx/d*range;q.y=p.y+dy/d*range;}if(spawnNam(q,false))fired++;
  }
- if(fired){if(manual){p.nabCd=p.nabCooldown;p.accretionCharge=0;ringManualCast('NAM');}playWeaponSound('nabThrow');}return fired;
+ if(fired){p.nabCd=p.nabCooldown;p.accretionCharge=0;ringManualCast('NAM');playWeaponSound('nabThrow');nvnPay('NAM');}
+ return fired;
 }
-function castConvergenceNAM(manual=false){if(!manual||state!=='play'||drop>0||!p||p.nabCd>0||!nvnCan('NAM')){if(manual&&p&&p.nabCd<=0&&!nvnCan('NAM'))nvnFailure=.6;return 0;}const fired=castConvergenceNAM__base(true);if(fired)nvnPay('NAM');return fired;}
 function detonateNab(){const n=nab;if(!n)return;const final=!p.namMythic||n.cycle>=2;detonateConvergenceNAM();if(final&&designNode('namTidalWake')){const N=GAME.abilities.nab;hitCircle(n.b.x,n.b.y,n.radius*N.tidalWake.radius,(n.damage+Math.pow(n.captured,p.massExponent)*N.massDamage*n.perUnit)*N.tidalWake.damage,'nab');}}
-function repeatConvergenceNAM__base(j){const N=GAME.abilities.nab;if(namCores.length>=SIEGE.coreLimit||namCores.filter(n=>!!n.auto===j.auto).length>=N.coresPerSide)return;const n={stage:'vortex',a:{x:j.x,y:j.y},b:{x:j.x,y:j.y},t:N.repeat.age,radius:Math.min(j.radius,p.nabRadius*(j.auto?CONVERGENCE.namRadius:1)*N.repeat.radiusCap),baseRadius:j.radius,auto:j.auto,damage:j.damage,perUnit:j.perUnit,captured:j.mass,cycle:j.cycle,firstUnit:null,linkedCapture:true,id:++nabCastId};namCores.push(n);const old=nab;nab=n;captureNab();nab=old||n;ringCoreCount=-1;}
-function repeatConvergenceNAM(j){const before=namCores.length;repeatConvergenceNAM__base(j);if(namCores.length>before){const n=namCores.at(-1);n.b.x=j.x;n.b.y=j.y;n.t=0;}}
+// NAM mythic: the vortex re-forms at the same spot; after one capture pass its age restarts at 0.
+function repeatConvergenceNAM(j){const N=GAME.abilities.nab;if(namCores.length>=SIEGE.coreLimit||namCores.filter(n=>!!n.auto===j.auto).length>=N.coresPerSide)return;const n={stage:'vortex',a:{x:j.x,y:j.y},b:{x:j.x,y:j.y},t:N.repeat.age,radius:Math.min(j.radius,p.nabRadius*(j.auto?CONVERGENCE.namRadius:1)*N.repeat.radiusCap),baseRadius:j.radius,auto:j.auto,damage:j.damage,perUnit:j.perUnit,captured:j.mass,cycle:j.cycle,firstUnit:null,linkedCapture:true,id:++nabCastId};namCores.push(n);const old=nab;nab=n;captureNab();nab=old||n;ringCoreCount=-1;n.b.x=j.x;n.b.y=j.y;n.t=0;}
 function drawArsenal(){drawSiegeNAM();drawConvergencePickups();}

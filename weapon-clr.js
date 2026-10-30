@@ -39,11 +39,9 @@ function inPath(x,y){if(!pathField)return false;let f=pathField,x0=x-f.a.x,y0=y-
 function pathTarget(){let q=mouseWorld(mouse.x,mouse.y),dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy),r=p.pathRange*overScale();if(d>r){q.x=p.x+dx/d*r;q.y=p.y+dy/d*r}return q}
 function releaseCLR(){if(!clrHolding)return;const strength=Math.min(1,clrWindup/GAME.swarmTuning.clrCharge);clrHolding=false;clrWindup=0;if(strength>=GAME.abilities.path.minStrength&&state==='play')fireCLR(strength);}
 function relicConePath(x,y,range,angle,half){ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,Math.max(.01,range),angle-half,angle+half);ctx.closePath();}
-function cancelCLR__base(){clrWindup=0;}
-function cancelCLR__Refinement(){cancelCLR__base();clrHolding=false;lastClrClick=-10;}
-function cancelCLR(){autoCLRMode=false;cancelCLR__Refinement();}
-function clrDirection__base(){const q=mouseWorld(mouse.x,mouse.y),dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);return d>.01?{x:dx/d,y:dy/d}:{x:Math.cos(aim),y:Math.sin(aim)};}
-function clrDirection(){return autoCLRMode?autoCLRDirection:clrDirection__base();}
-function leftWeaponDown__base(e){if(developerPaused||state!=='play'||drop>0)return;mouse.down=true;mouse.x=e.clientX;mouse.y=e.clientY;const now=Number.isFinite(e.timeStamp)?e.timeStamp/1000:elapsed,dx=e.clientX-lastClrX,dy=e.clientY-lastClrY;if(hasWeapon('CLR')&&p.pathCd<=0&&now-lastClrClick>=0&&now-lastClrClick<=GAME.abilities.path.doubleClick.window&&dx*dx+dy*dy<GAME.abilities.path.doubleClick.distance**2){clrHolding=true;clrWindup=0;lastClrClick=-10;playWeaponSound('nabThrow');}else{lastClrClick=now;lastClrX=e.clientX;lastClrY=e.clientY;}}
-function leftWeaponDown(e){autoCLRMode=false;leftWeaponDown__base(e);}
+function cancelCLR(){autoCLRMode=false;clrWindup=0;clrHolding=false;lastClrClick=-10;}
+// Cone direction: toward the mouse (or the current aim if the mouse is on the pilot); automation supplies its own.
+function clrDirection(){if(autoCLRMode)return autoCLRDirection;const q=mouseWorld(mouse.x,mouse.y),dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);return d>.01?{x:dx/d,y:dy/d}:{x:Math.cos(aim),y:Math.sin(aim)};}
+// LMB: a second click within the double-click window and distance starts charging CLR; otherwise it records the click.
+function leftWeaponDown(e){autoCLRMode=false;if(developerPaused||state!=='play'||drop>0)return;mouse.down=true;mouse.x=e.clientX;mouse.y=e.clientY;const now=Number.isFinite(e.timeStamp)?e.timeStamp/1000:elapsed,dx=e.clientX-lastClrX,dy=e.clientY-lastClrY;if(hasWeapon('CLR')&&p.pathCd<=0&&now-lastClrClick>=0&&now-lastClrClick<=GAME.abilities.path.doubleClick.window&&dx*dx+dy*dy<GAME.abilities.path.doubleClick.distance**2){clrHolding=true;clrWindup=0;lastClrClick=-10;playWeaponSound('nabThrow');}else{lastClrClick=now;lastClrX=e.clientX;lastClrY=e.clientY;}}
 function fireCLR(...args){if(!p||!nvnCan('CLR')){nvnFailure=.6;return false;}const ok=designCLR(...args);if(ok)nvnPay('CLR');return ok;}
