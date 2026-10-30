@@ -14,9 +14,9 @@ const GAME = {
   dpsTiers:[{name:'BASE',at:0},{name:'KILO',at:1000},{name:'MEGA',at:1000000},{name:'GIGA',at:1000000000},{name:'TERA',at:1000000000000},{name:'PETA',at:1000000000000000},{name:'EXA',at:1000000000000000000}],
   presentation:{nick:'Signal',pilotScale:.22,flourishSwarm:1500,audioVoices:12,blockVoices:3,distantSpirePixels:55,palette:{thermal:'#53d5e3',phase:'#73dce9',channel:'#53cddd',hostile:'#e29b90'}},
   progression:{xpModel:'kill-earned',killReward:{base:.18,atEnd:.32},
-   // Level curve (user, 2026-10-30): about LVL 50 at 15:00, fast early, slowing past the halfway mark.
+   // Level curve (user, 2026-10-30): about LVL 60 at 15:00 (raised from 50), fast early, slowing past the halfway mark.
    // Total EXP to reach level L = finalXp * ((L-1)/(level-1))^exponent; fitted to simulated EXP income (x1.5).
-   levelCurve:{level:50,finalXp:626000,exponent:3.88,minimum:2}, // minimum 2 EXP: LVL 2 after about 11 kills
+   levelCurve:{level:60,finalXp:626000,exponent:3.88,minimum:2}, // minimum 2 EXP: LVL 2 after about 11 kills
    nick:'Echoes',startingCurrency:3,initialXp:2,killsPerEcho:25,secondsPerEcho:60,victoryBonus:10,historyLimit:50,skillRanks:1,skillNodes:54,skillClusters:9,treeSchema:30},
   rarityNicks:['Common','Uncommon','Rare','Epic','Legendary','Mythic'],
   abilities: {
