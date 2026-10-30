@@ -32,7 +32,7 @@ const GAME = {
     path:{name:'CLR',nick:'CLR',range:360,width:65,damage:640,cooldown:9,duration:5},
     nab: {name:'NAM',nick:'NAM',range:260,radius:110,cooldown:14,damage:18,damagePerUnit:1.8,flight:.55,pullDuration:2,xpReduction:0}
   },
-  shared: {chrono:{nick:'Chrono',scale:.12},xp:{nick:'Fragments',pickupRadius:180,normal:1,heavy:3,boss:30},overcharge:{nick:'Over',duration:12,multiplier:2},limits:{enemies:60000,particles:180,fxPerFrame:40,powerups:4,crawlersPerHive:100,birthsPerFrame:120,loot:768,lootCell:16,deathCleanupPerFrame:768}},
+  shared: {chrono:{nick:'Chrono',scale:.001},xp:{nick:'Fragments',pickupRadius:180,normal:1,heavy:3,boss:30},overcharge:{nick:'Over',duration:12,multiplier:2},limits:{enemies:60000,particles:180,fxPerFrame:40,powerups:4,crawlersPerHive:100,birthsPerFrame:120,loot:768,lootCell:16,deathCleanupPerFrame:768}},
   powerupPacing:{firstDropAfter:15,earlyFactor:.4,rampSeconds:120,earlyGap:18,lateGap:10,jitter:8},
   powerups: [],
   probes: [
@@ -55,7 +55,7 @@ const GAME = {
 GAME.nevenite={capacity:100,starting:100,costs:{SLC:30,CLR:50,NAM:75,OVR:100},lootLimit:384,manualNAM:true}; // costs provisional: design doc: Resources, NVN; open item O-04
 
 // Approved OVR resource and timing contract.
-GAME.abilities.overdrive={name:"Overdrive",nick:"OVR",key:"O",capacity:2,nvnCost:100,rechargeRatio:3,aimScale:.001,bubbleRadius:306}; // bubbleRadius also in dilation-model.mjs (ES module)
+GAME.abilities.overdrive={name:"Overdrive",nick:"OVR",key:"O",capacity:2,nvnCost:100,rechargeRatio:3,bubbleRadius:306,minWorldSpeed:.01,rampExponent:8}; // aiming speed is GAME.shared.chrono.scale // bubbleRadius also in dilation-model.mjs (ES module)
 
 // Legendary per-rank tables, indexed by rank (index 0 = not owned).
 GAME.legends={

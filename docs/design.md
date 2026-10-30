@@ -129,7 +129,7 @@ This table owns every input. Weapon sheets (§6) do not repeat inputs.
 | Diagnostics | F3 | Live performance stats. |
 
 ### Chrono
-SLC, SWP, NAM and CLR slow the simulation to 12% while aiming or charging. DRN never triggers Chrono. BMR slows the player's movement, not the world. Every preview shows the actual result, not a decorative approximation.
+SLC, SWP, NAM and CLR slow the simulation to 0.1% while aiming or charging (`GAME.shared.chrono.scale`). OVR uses its own time curve, not this value. DRN never triggers Chrono. BMR slows the player's movement, not the world. Every preview shows the actual result, not a decorative approximation.
 
 ## 4. Resources
 ### Nevenite (NVN) [BUILT]
