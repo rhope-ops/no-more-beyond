@@ -359,6 +359,8 @@ A cohesive technological identity with weight that does not become tiring. BMR k
 ### Policy [BUILT]
 Aim for 60+ FPS on capable hardware. Optimize every new feature before it ships. When frames drop: reduce decorative load first, then internal resolution, then the new-spawn budget. Never despawn existing enemies. No invisible artificial swarm is ever injected.
 
+**[OPEN: deferred]** The code's fallback order does not match this policy: `adaptive-swarm.js` trims cosmetics, then cuts the population limit directly; internal resolution is not part of that loop. Revisit after the real-device benchmark (plan step 3).
+
 ### Swarm density setting [BUILT]
 | Mode | Ceiling |
 | :---- | :---- |
@@ -368,10 +370,9 @@ Aim for 60+ FPS on capable hardware. Optimize every new feature before it ships.
 
 Adaptive controller (provisional): five-second windows; grow by 2,500 after 20 seconds of headroom at normal speed; hold 30 seconds after a reduction; 10k floor; about 15% per reduction. Pauses, hidden tabs and Chrono never authorize growth.
 
-### Known issue [OPEN, priority]
-A reported drop to about 6 FPS, tied to BMR firing and active skill effects. Diagnose independently of Chrono slow-motion.
+### Base weapon values [OPEN: pre-balance]
+Starting values only; the weapons are not balanced. One balance pass happens after every weapon and all three upgrade paths are implemented. Until then, change these only to match the design doc or Card Editor.
 
-### Base weapon values [OPEN]
 | Weapon | Damage | Geometry | Cycle |
 | :---- | :---- | :---- | :---- |
 | BMR | 32 per round | 1 round, 1 pierce, 8-round limit | 0.085 s |
@@ -435,7 +436,7 @@ Each needs a decision. Items 1–12 came from consolidating the legacy document;
 > 9. **Spire rosters.** Counter scoring, ties and refresh behavior.
 > 10. **Indivisible tuning.** Shield values, vulnerability window, attacks.
 > 11. **Balance.** Level curve, camera thresholds, crit, Automation tiers, geometry budgets.
-> 12. **6 FPS regression.** Highest priority technical issue. Measure with the benchmark (`#bench`) before and after any fix.
+> 12. *Removed October 29, 2026 (6 FPS report withdrawn). Number kept so later item numbers stay stable.*
 > 13. **Postcognition values.** This document says 0.33 s delay at 100% damage; the code and in-game card say 0.35 s at 150% for both rifles. **Decided:** the design doc and Card Editor override the code; the code changes to match.
 > 14. **Card text vs card behavior.** In-game card text comes from a Card Editor snapshot written for the three-path system (Force / Generation / Recurrence), but gameplay still runs the two-path system (Force / Multiplicity). **Decided:** build the three-path split in gameplay; wherever code values differ from the design doc or Card Editor, the doc and editor win.
 > 15. **SLC charges.** Section 5 previously said two charges; v37 has one at base and a second from Long Goodbye. Corrected in Section 5; confirm that is the intent.
