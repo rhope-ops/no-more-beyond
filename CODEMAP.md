@@ -100,33 +100,33 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 20 | `refinement.js` | 8 | 13 | 6 |
 | 21 | `sculpt.js` | 9 | 11 | 3 |
 | 22 | `pressure.js` | 7 | 19 | 3 |
-| 23 | `ring.js` | 59 | 65 | 13 |
-| 24 | `relic.js` | 38 | 48 | 4 |
-| 25 | `siege.js` | 18 | 33 | 9 |
+| 23 | `ring.js` | 54 | 60 | 12 |
+| 24 | `relic.js` | 37 | 47 | 4 |
+| 25 | `siege.js` | 18 | 32 | 9 |
 | 26 | `siege-art.js` | 29 | 25 | 1 |
 | 27 | `convergence.js` | 29 | 33 | 7 |
 | 28 | `convergence-enemies.js` | 14 | 13 | 1 |
 | 29 | `convergence-art.js` | 12 | 17 | 5 |
 | 30 | `memory.js` | 18 | 20 | 2 |
 | 31 | `pyramid-data.js` | 18 | 0 | 0 |
-| 32 | `design.js` | 36 | 33 | 24 |
-| 33 | `drafting.js` | 12 | 29 | 0 |
+| 32 | `design.js` | 34 | 32 | 24 |
+| 33 | `drafting.js` | 12 | 26 | 0 |
 | 34 | `card-copy.js` | 12 | 4 | 1 |
 | 35 | `astral.js` | 18 | 19 | 0 |
 | 36 | `adaptive-swarm.js` | 7 | 16 | 3 |
 | 37 | `editor-copy.js` | 43 | 0 | 0 |
-| 38 | `nevenite.js` | 11 | 19 | 7 |
+| 38 | `nevenite.js` | 11 | 19 | 6 |
 | 39 | `fidelity.js` | 9 | 9 | 1 |
 | 40 | `live-optics.mjs` | 5 | 1 | 0 |
 | 41 | `live-hud.mjs` | 24 | 24 | 1 |
 | 42 | `live-interface.js` | 4 | 9 | 2 |
 | 43 | `weapon-blk.js` | 4 | 11 | 0 |
-| 44 | `weapon-slc.js` | 0 | 0 | 0 |
+| 44 | `weapon-slc.js` | 9 | 13 | 0 |
 | 45 | `weapon-swp.js` | 0 | 0 | 0 |
 | 46 | `weapon-nam.js` | 0 | 0 | 0 |
 | 47 | `weapon-drn.js` | 0 | 0 | 0 |
 | 48 | `weapon-clr.js` | 0 | 0 | 0 |
-| 49 | `index.html (inline core)` | 48 | 68 | 0 |
+| 49 | `index.html (inline core)` | 46 | 66 | 0 |
 
 Imported ES modules (via `live-hud.mjs`): `hud-model.mjs`, `hud-visuals.mjs`, `dilation-model.mjs`
 

@@ -126,7 +126,7 @@ def plan(names):
             why = 'unsupported shape'
         if not why:
             inst, loc = installer_locals(src, f, s)
-            inner = set(re.findall(r'(?:const|let|var)\s+([A-Za-z_$][\w$]*)', stmt))
+            inner = set(re.findall(r'(?:const|let|var)\s+([A-Za-z_$][\w$]*)', stmt)) | set(re.findall(r'(?:(?:const|let|var)\s+|,)\s*([A-Za-z_$][\w$]*)\s*=(?![=>])', stmt))
             params = set(re.findall(r'[A-Za-z_$][\w$]*', re.match(r'[^(]*\(([^)]*)\)', decl).group(1)))
             refs = sorted(v for v in loc - inner - params - {n}
                           if re.search(r'(?<![\w$.\'"])' + re.escape(v) + r'(?![\w$\'"])', stmt))
@@ -145,6 +145,8 @@ def main():
     target = sys.argv[2]
     rows, src = plan(sys.argv[3:])
     edits, moved = {}, []
+    alias_targets = {r[6][0] + str(r[6][1]) for r in rows if r[6] and not r[5]}
+    rows = [r for r in rows if not (r[1] == 'decl' and (r[2] + str(r[3])) in alias_targets)]  # moved via its alias
     for n, kind, f, span, text, why, alias_src in rows:
         if why:
             print('skip', n, '-', why)
@@ -154,6 +156,18 @@ def main():
             edits.setdefault(alias_src[0], []).append(alias_src[1])
         moved.append(text)
         print('move', n, 'from', f)
+    # A dead core declaration of a moved install-time function would override it (core runs last).
+    html = (ROOT / 'index.html').read_text()
+    core = re.search(r'<script>(.*?)</script>', html, re.S).group(1)
+    new_core = core
+    for n, kind, f, span, text, why, alias_src in rows:
+        if not why and kind == 'install':
+            sp = decl_span(new_core, n)
+            if sp:
+                new_core = new_core[:sp[0]] + new_core[sp[1]:]
+                print('  removed dead core declaration of', n)
+    if new_core != core:
+        (ROOT / 'index.html').write_text(html.replace(core, new_core, 1))
     for f, spans in edits.items():
         t = (ROOT / f).read_text()
         for s, e in sorted(spans, reverse=True):

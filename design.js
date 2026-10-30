@@ -48,19 +48,7 @@ function designCLR(strength=1,auto=false,direction=null){
  const repeats=p.clrMythic?2:0;for(let i=0;i<Math.min(12,p.clrAftershocks||0)+repeats;i++)scheduleCast({type:'cone',x,y,ux:d.x,uy:d.y,range,half,damage:amount*(i<repeats?1:.65),auto:false,delay:.17*(i+1)});
  if(s>=.99&&designNode('clrPressureLance'))hitSegment(x,y,x+d.x*range*1.25,y+d.y*range*1.25,3,amount*.25,'clr');ringManualCast('CLR');playWeaponSound('path');return true;
 }
-function designSlice(){
- dashAim=false;if(state!=='play'||!p||drop>0)return false;
- if(designReturn&&time<designReturn.until&&designNode('slcReturnVector')){const q=ringStop(p.x,p.y,designReturn.a.x,designReturn.a.y,p.radius),a={x:p.x,y:p.y};p.x=q.x;p.y=q.y;hitSegment(a.x,a.y,p.x,p.y,p.dashWidth,GAME.abilities.slice.damage*p.slicePower*combatScale()*.25,'slice');designReturn=null;return true;}
- const charges=p.sliceCharges??1;if(charges<=0)return false;const a={x:p.x,y:p.y},q=dashTarget(),radius=p.blastRadius;let count=0;
- for(const e of ringList(q.x,q.y,radius+50))if(e.hp>0&&!e.captured&&e.emerge<=0&&(e.x-q.x)**2+(e.y-q.y)**2<radius**2)count++;
- p.x=q.x;p.y=q.y;resolveRocks(p,p.radius);const b={x:p.x,y:p.y};
- hitSegment(a.x,a.y,b.x,b.y,p.dashWidth,GAME.abilities.slice.damage*p.slicePower*combatScale()*p.designSliceRoute,'slice');
- hitCircle(b.x,b.y,radius,GAME.abilities.slice.blastDamage*p.slicePower*combatScale()*p.designSliceBlast*(1+(legendRank('terminalBloom')?count*.05:0)),'slice');
- for(let i=0;i<slcEchoes();i++)scheduleCast({type:'circle',x:b.x,y:b.y,radius,damage:GAME.abilities.slice.blastDamage*p.slicePower*combatScale()*p.designSliceBlast*GAME.paths.slcEcho.damage,source:'slice',delay:GAME.paths.slcEcho.delay*(i+1)});
- p.sliceCharges=charges-1;if(!p.sliceRecharge)p.sliceRecharge=p.dashCooldown;p.sliceRecharge=Math.max(.10,p.sliceRecharge*(1-Math.min(.9,count*slcRefundPerEnemy())));p.dash=p.sliceCharges>0?0:p.sliceRecharge;p.inv=.8;sliceEffect={a,b,life:.4,scale:1,blastRadius:radius};
- for(let i=0;i<(p.slcShadows||0)&&ringShadows.length<64;i++)addRingShadow(b.x,b.y);
- if(designNode('slcReturnVector'))designReturn={a,until:time+.6};refreshTerrain();ringManualCast('SLC');playWeaponSound('slice');return true;
-}
+
 function designRoster(r){
  if(r.mega)return [0,1,2,4,5,6,7];if(r.designRosterEpoch===p.rosterEpoch&&r.roster)return r.roster;
  const counters={1:'DRN',2:'CLR',4:'DRN',5:'DRN',6:'NAM',7:'SWP'},types=[1,2,4,5,6,7];
@@ -143,7 +131,7 @@ function installDesignV33(){
  criticalFactor=criticalSiege=()=>Math.random()<Math.min(1,p.sharedCrit||.05)?(p.sharedCritDamage||2):1;
  ringManualCast=()=>{};beginDroneAim=()=>{cancelAim();mouse.down=false;return deployDrone();};chronoActive=()=>!!(dashAim||nabAim||laser||clrHolding||pathAim);timeScale=()=>chronoActive()?GAME.shared.chrono.scale:1;
  deployDrone=function(){if(!hasWeapon('DRN')||state!=='play'||drop>0||p.drnCd>0)return false;drnAim=false;droneLife=drnOrbits()*2;droneAge=droneAngle=droneTick=0;p.drnCd=p.drnCooldown;p.projectileNullUntil=time+.25;designIntercept();playWeaponSound('drnLaunch');return true;};
- const wall=wallRadius;wallRadius=()=>wall()*(p?.designOrbitRadius||1);updateDrone=updateConvergenceDrone=designUpdateDrone;convergenceHunter=designHunter;releaseSlice=designSlice;fireCLR=fireConvergenceCLR=designCLR;convergenceSweepVolley=designSweepVolley;
+ const wall=wallRadius;wallRadius=()=>wall()*(p?.designOrbitRadius||1);updateDrone=updateConvergenceDrone=designUpdateDrone;convergenceHunter=designHunter;fireCLR=fireConvergenceCLR=designCLR;convergenceSweepVolley=designSweepVolley;
  updateConvergenceAutos=function(dt){for(const k of ['SWP','NAM'])if(autoEnabled(k)){p.autoTimers[k]-=dt;if(p.autoTimers[k]<=0){const ok=k==='SWP'?designSweepVolley(false):castConvergenceNAM(false);p.autoTimers[k]=ok?p[ringTempo[k]]:.25;}}};
  const queue=queueConvergenceSweep;queueConvergenceSweep=function(a,b,auto=false,power=1){const damage=sweepDamage()*castFactor(auto)*power,aa=ringClampPoint({...a},4),bb=ringExitPoint(aa.x,aa.y,b.x,b.y);hitSegment(aa.x,aa.y,bb.x,bb.y,p.sweepWidth*(auto?.6:1),damage,'sweep');const n=sweepEchoes.length;queue(aa,bb,auto,power,false);if(sweepEchoes.length>n)sweepEchoes.at(-1).t=.001;return true;};
  

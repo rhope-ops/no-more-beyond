@@ -46,7 +46,8 @@ Each item is committed separately. A session that stops mid-way resumes from the
 - [x] 2.2 Drafting module: `drafting.js` owns cards, eligibility, offers, taking cards, stat gains and path ranks; superseded drafting code removed from `design.js`, `ring.js`, `convergence.js`, `siege.js`, `pressure.js`, `refinement.js`, `expansion.js`, `progression.js` (`tools/deadcode.py`)
 - [ ] 2.3–2.8 One weapon at a time into `weapon-<w>.js` (`tools/extract.py` moves live definitions; chains consolidated by hand)
   - [x] BLK (`weapon-blk.js`: rifle fire, volley emit with 3 layers merged, rifle echoes, hits, fracture, ricochet)
-  - [ ] SLC  - [ ] SWP  - [ ] NAM  - [ ] DRN  - [ ] CLR
+  - [x] SLC (`weapon-slc.js`: releaseSlice gate + cast merged from 2 layers, targeting, shadows, echoes, drawing)
+  - [ ] SWP  - [ ] NAM  - [ ] DRN  - [ ] CLR
 - [ ] 2.9 Card face catch-up with the Card Editor (design doc: Presentation, Cards): carry the per-card `subtitle` field through `tools/sync_cards.py` into `editor-copy.js`, draw it under the card name in the draft cards, and apply the fixed three-row stat area. Re-sync cards afterward.
 - [ ] 2.10 Rarity rename and new tiers in game (design doc Section 8): Planetary…Cosmic labels; Omniversal as tier 6 with its transcendent-light halo (performance-checked, reduced-motion safe) once O-29 is decided; Innate spectrum card. Update `tools/sync_cards.py` rarity names. Until then, sync shows tier 6 cards as Cosmic and flags them.
 

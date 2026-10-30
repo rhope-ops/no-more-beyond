@@ -47,7 +47,7 @@ learned that isn't in the code. Uncommitted work is lost.
 
 ## Current task
 <!-- Overwrite this section at every handoff. -->
-- Working on: 2.3–2.8, one owning file per weapon. BLK done; SLC next.
+- Working on: 2.3–2.8, one owning file per weapon. BLK, SLC done; SWP next. extract.py also removes dead core declarations (the core script runs last and would override moved functions).
 - Equivalence reference: 948e786 (last commit with intended behavior changes). When you
   intentionally change behavior, commit it on its own and make that commit the new reference.
 - Deadline: playable build republished by 16:00 CT on 2026-10-30.

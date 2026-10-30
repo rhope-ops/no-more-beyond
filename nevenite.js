@@ -58,7 +58,7 @@ function nvnInitCatalog(){if(!document.querySelector)return;const nav=document.q
 function installNevenite(){
  
  $('start').onclick=start;$('again').onclick=start;
- const slice=releaseSlice;releaseSlice=function(){dashAim=false;if(state!=='play'||drop>0||!p)return false;const returning=designReturn&&time<designReturn.until&&designNode('slcReturnVector');if(!returning&&(!(p.sliceCharges>0)||!nvnCan('SLC'))){if(p.sliceCharges>0)nvnFailure=.6;return false;}const ok=slice();if(ok&&!returning)nvnPay('SLC');return ok;};
+ 
  const nam=castConvergenceNAM;castConvergenceNAM=function(manual=false){if(!manual||state!=='play'||drop>0||!p||p.nabCd>0||!nvnCan('NAM')){if(manual&&p&&p.nabCd<=0&&!nvnCan('NAM'))nvnFailure=.6;return 0;}const fired=nam(true);if(fired)nvnPay('NAM');return fired;};siegeNamVolley=castConvergenceNAM;
  const clr=fireCLR;fireCLR=fireConvergenceCLR=function(...args){if(!p||!nvnCan('CLR')){nvnFailure=.6;return false;}const ok=clr(...args);if(ok)nvnPay('CLR');return ok;};
  const collect=collectConvergencePowerup;collectConvergencePowerup=function(type){const result=collect(type);if(type===2)for(const g of nvnLoot)g.attract=true;return result;};

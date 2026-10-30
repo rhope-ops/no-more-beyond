@@ -27,9 +27,9 @@ function drnOrbits(){return milestoneValue('DRN','recurrence','orbits',2);}
 function swpRecasts(){return milestoneValue('SWP','generation','recasts',0);}
 function swpCharges(){return milestoneValue('SWP','recurrence','charges',1);}
 function swpCapacity(){return 100*swpCharges();}
-function slcEchoes(){return milestoneValue('SLC','generation','echoes',0);}
-function slcRefundPerEnemy(){return milestoneValue('SLC','recurrence','refundPerEnemy',0);}
-function slcCostFactor(){return 1-milestoneSum('SLC','force','nvnCostCut');}
+
+
+
 
 
 // ---- Stat gains ------------------------------------------------------------------------------

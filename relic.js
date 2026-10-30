@@ -385,16 +385,7 @@ function drawRelicAftermath(){
 function drawRelicFire(){
  const budget=signalQuiet?3:6,step=Math.max(1,Math.ceil(fireZones.length/budget));for(let i=0;i<fireZones.length;i+=step){const f=fireZones[i],alpha=Math.min(.7,f.life*.8);ctx.save();ctx.globalAlpha=alpha;line(f.a.x,f.a.y,f.b.x,f.b.y,'#132f36bb',f.width*1.8);line(f.a.x,f.a.y,f.b.x,f.b.y,'#51acba99',f.width*.7);line(f.a.x,f.a.y,f.b.x,f.b.y,'#b4e8df',Math.max(1,1.4/cameraZoom));ctx.restore();}
 }
-function drawRelicDash(){
- if(!p)return;ctx.save();const z=1/cameraZoom;
- if(dashAim){const b=dashTarget(),s=screenPoint(p.x,p.y),e=screenPoint(b.x,b.y),goal=screenPoint(b.intendedX,b.intendedY);line(s.x,s.y,e.x,e.y,'#164f6860',5*z);line(s.x,s.y,e.x,e.y,'#a7edf1',1.8*z);
-  if(b.blocked){line(e.x,e.y,goal.x,goal.y,'#c75a6744',2*z);line(e.x-8*z,e.y-8*z,e.x+8*z,e.y+8*z,'#f0a09e',2.4*z);line(e.x+8*z,e.y-8*z,e.x-8*z,e.y+8*z,'#f0a09e',2.4*z);}
-  ctx.strokeStyle=b.blocked?'#dd939a':'#a4e8ec';ctx.lineWidth=1.8*z;ctx.beginPath();ctx.ellipse(e.x,e.y,p.blastRadius*1.225,p.blastRadius*.707,0,0,Math.PI*2);ctx.stroke();
-  if(!b.blocked){const dir=(Math.round(Math.atan2(e.y-s.y,e.x-s.x)/(Math.PI/8))+16)%16;for(let i=0;i<4;i++){const t=(elapsed*.65+i/4)%1,c=phantomAtlas[dir*4+Math.floor(elapsed*15)%4];ctx.globalAlpha=.1+Math.sin(t*Math.PI)*.6;if(c)ctx.drawImage(c,s.x+(e.x-s.x)*t-5*z,s.y+(e.y-s.y)*t-17*z,10*z,18*z);}ctx.globalAlpha=1;}
-  ctx.drawImage(relicGlow,s.x-14*z,s.y-22*z,28*z,28*z);ctx.font='600 '+11*z+'px NMB';ctx.fillStyle=b.blocked?'#f0a09e':'#c9efed';ctx.textAlign='center';ctx.fillText(b.blocked?'SLC / INTERDICTED':'SLC / RELEASE TO TRANSLATE',s.x,s.y+37*z);
- }
- if(sliceEffect){const q=sliceEffect,a=screenPoint(q.a.x,q.a.y),b=screenPoint(q.b.x,q.b.y),t=1-q.life/.4;relicBeam(a.x,a.y,b.x,b.y,4*z,1-t);ctx.globalAlpha=1-t;ctx.strokeStyle='#d0fcf4';ctx.lineWidth=4*(1-t)*z;ctx.beginPath();ctx.ellipse(b.x,b.y,q.blastRadius*1.225*Math.sqrt(t),q.blastRadius*.707*Math.sqrt(t),0,0,Math.PI*2);ctx.stroke();}ctx.restore();
-}
+
 function drawRelicArrival(){
  if(drop<=0&&impact<=0)return;const s=screenPoint(p.x,p.y);ctx.save();
  if(drop>0){const t=1-drop/1.05,h=landingAltitude(),x=s.x-h*.24,y=s.y-h,z=1/cameraZoom;ctx.strokeStyle='#246e982b';ctx.lineWidth=18*z;ctx.beginPath();ctx.moveTo(s.x-W*.55/cameraZoom,s.y-H*.8/cameraZoom);ctx.quadraticCurveTo(s.x-W*.2/cameraZoom,s.y-H*.75/cameraZoom,x,y);ctx.stroke();ctx.strokeStyle='#69cbdca0';ctx.lineWidth=4*z;ctx.stroke();ctx.strokeStyle='#e5ffff';ctx.lineWidth=1.1*z;ctx.stroke();ctx.globalAlpha=.65+t*.35;ctx.drawImage(relicGlow,x-20*z,y-25*z,40*z,50*z);}
@@ -431,7 +422,7 @@ function installRelic(){
  
  drawCompactPilot=drawRelicPilot;drawPilotLocator=drawRelicLocator;drawCrawlers=drawRelicCrawlers;crawlPose=relicCrawlPose;
  drawNabIntake=drawRelicIntake;
- drawDashVision=drawRelicDash;
+ 
  drawLandingSky=drawRelicArrival;landingAltitude=()=>drop>0?(H+180)*Math.pow(Math.max(0,drop/1.05),.82):0;
  const ground=drawGround;
  ringReveal=()=>Math.max(0,Math.min(3,(RELIC.startZoom-cameraZoom)/(RELIC.startZoom-.42)*3));

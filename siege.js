@@ -171,7 +171,7 @@ function recycleBeforeSiegeGems(list,i,pool){if(list===gems)list[i].siegeGemAliv
 function resetRelicLootAfterSiege(){siegeLootNear.fill(null);siegeLootNearKeys.fill(0);}
 
 /* addRingShadow() steps from this module (formerly a wrapper layer); called in order by addRingShadow(). */
-function addRingShadowBeforeSiege(args){if(ringShadows.length>=64)return false;return true;}
+
 
 
 /* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */
