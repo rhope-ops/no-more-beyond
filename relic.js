@@ -349,9 +349,7 @@ function drawRelicIntake(){
   const scale=q.scale*(c.renderScale||1)*(1-t*.85),stretch=1+t*1.6;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(Math.atan2(end.y-s.y,end.x-s.x)+Math.PI/2);ctx.globalAlpha=Math.min(1,q.life*15);ctx.drawImage(c,-c.anchorX*scale/Math.sqrt(stretch),-c.anchorY*scale*stretch,c.width*scale/Math.sqrt(stretch),c.height*scale*stretch);ctx.restore();
  }ctx.restore();
 }
-function relicBeam(ax,ay,bx,by,width,alpha=1){
- ctx.save();ctx.globalAlpha*=alpha;line(ax,ay,bx,by,'#1d9bc644',width*4);line(ax,ay,bx,by,'#5ed5edb3',width*1.8);line(ax,ay,bx,by,'#e6fffc',Math.max(.9/cameraZoom,width*.35));ctx.restore();
-}
+
 function drawRelicSweep(){
  if(!strike&&!sweepEchoes.length&&!swpAutoFx)return;const o=orbitalOrigin(),count=sweepEchoes.length+(strike?1:0),budget=signalQuiet?4:12,step=Math.max(1,Math.ceil(count/budget)),z=1/cameraZoom;ctx.save();
  for(let i=0;i<count;i+=step){const q=strike?(i===0?strike:sweepEchoes[i-1]):sweepEchoes[i],t=Math.min(1,q.t),a=screenPoint(q.a.x,q.a.y),b=screenPoint(q.b.x,q.b.y),x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,fade=Math.max(0,Math.min(1,(1.35-q.t)*4)),width=Math.max(3*z,(q.width||p.sweepWidth)*.55);
@@ -417,7 +415,7 @@ function installRelic(){
   p.autoArsenal=false;p.failsafeUntil=p.failsafeReadyAt=-1;relicArtApplied=true;floorDirty=sceneDirty=true;updateRelicHUD();
  };
  $('start').onclick=start;$('again').onclick=start;
- addGem=addRelicGem;addNabGem=(x,y,value)=>addRelicGem(x,y,value);updateDps=updateRelicDps;updateRingHUD=updateRelicHUD;finish=finishRelic;
+ addGem=addRelicGem;updateDps=updateRelicDps;updateRingHUD=updateRelicHUD;
  updateAutomaticArsenal=()=>{};
  const receive=receivePlayerDamage;receivePlayerDamage=function(raw,projectile=false){
   if(time<(p.failsafeUntil??-1))return 0;
@@ -435,20 +433,16 @@ function installRelic(){
  };
  const drawBase=draw;draw=function(){relicDebrisLeft=RELIC.spireDebrisBudget;relicRenderFrame++;drawBase();};
  const init=initPressureUI;initPressureUI=function(){init();const r=dockRefs[4];if(r?.root.children[4])r.root.children[4].textContent='2× LMB + HOLD';};
- fireRingRifle=function(){
-  const m=relicMuzzle();emitRingBullets(m.x,m.y,p.count,aim,Math.min(Math.PI*1.6,.075*Math.max(0,p.count-1)));
-  p.rifleFlash=.045;p.rifleVolley=(p.rifleVolley||0)+1;
-  if(p.blkMythic&&p.rifleVolley%5===0)emitRingBullets(p.x,p.y,p.count,aim,Math.PI*2,.7);
- };
+ 
  WEAPON_INFO.CLR[1]='2× LMB + HOLD';WEAPON_INFO.SWP[2]='A fixed orbital emitter angles a destructive beam across the ground. Random automatic sweeps accompany manual RMB drag / release.';WEAPON_INFO.CLR[2]='Double-click LMB and hold the second click to charge a 40° rupture fan. Release early for a shorter blast; upgrades widen its arc to 170°.';WEAPON_INFO.DRN[2]='Press R to deploy the connected orbiting laser wall. Automatic sniper shots prioritize ranged probes.';
  for(const u of RING_CARDS)if(u.unlock)u.description=WEAPON_INFO[u.weapon][2];
- const xpValue=enemyXP;enemyXP=function(e){if(e.lastHit!=='nab'||!Number.isFinite(e.nabOriginX))return xpValue(e);const x=e.x,y=e.y;e.x=e.nabOriginX;e.y=e.nabOriginY;const v=xpValue(e);e.x=x;e.y=y;return v;};
- drawCompactPilot=drawRelicPilot;drawPilotLocator=drawRelicLocator;drawRocks=drawRelicSpires;drawCrawlers=drawRelicCrawlers;crawlPose=relicCrawlPose;
- drawCLRPreview=drawRelicCLRPreview;drawCLR=drawRelicCLR;drawArsenal=drawRelicNAM;drawNabIntake=drawRelicIntake;drawOrbitalSweep=drawRelicSweep;
- drawDrone=drawRelicDrone;drawAutoDrone=drawRelicHunters;drawWeaponAftermath=drawRelicAftermath;drawDashVision=drawRelicDash;
+ 
+ drawCompactPilot=drawRelicPilot;drawPilotLocator=drawRelicLocator;drawCrawlers=drawRelicCrawlers;crawlPose=relicCrawlPose;
+ drawNabIntake=drawRelicIntake;
+ drawDashVision=drawRelicDash;
  drawLandingSky=drawRelicArrival;landingAltitude=()=>drop>0?(H+180)*Math.pow(Math.max(0,drop/1.05),.82):0;
- const ground=drawGround;drawGround=function(){ground();drawRelicGroundJoints();};
+ const ground=drawGround;
  ringReveal=()=>Math.max(0,Math.min(3,(RELIC.startZoom-cameraZoom)/(RELIC.startZoom-.42)*3));
- const fire=drawExpansionGround;drawExpansionGround=function(){drawRelicFire();drawRingGroundFX();};
+ 
  preloadRelicArt();
 }

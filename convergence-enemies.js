@@ -46,15 +46,7 @@ function launchArtillery(e){
  if(artilleryShells.length>=CONVERGENCE.artilleryLimit)return false;const radius=e.elite?61:46,travel=1.65,dx=(p.moveX||0)*p.speed*.35,dy=(p.moveY||0)*p.speed*.35,q=ringClampPoint({x:p.x+dx,y:p.y+dy},radius);
  artilleryShells.push({ax:e.x,ay:e.y,x:q.x,y:q.y,radius,life:travel,duration:travel,sourceId:e.id,blast:0});return true;
 }
-function spawnConvergenceFormation(type,options={}){
- if(formations.length>=CONVERGENCE.formationLimit)return null;const t=roundElapsed(),angle=options.angle??Math.random()*Math.PI*2,r=options.range??(type===7?590:500),group={id:++castJobSerial,type,x:options.x??p.x+Math.cos(angle)*r,y:options.y??p.y+Math.sin(angle)*r,phase:Math.random()*Math.PI*2,born:time,nextSalvo:time+2,units:[],life:90};ringClampPoint(group,70);
- const count=options.count??(type===6?Math.min(42,16+Math.floor(t/35)):type===7?2+Math.min(5,Math.floor(t/180)):Math.min(260,45+Math.floor(t*.22)));
- for(let i=0;i<count&&enemies.length<SWARM_LIMIT&&spawnBudget>0;i++){
-  const before=enemies.length;makeEnemy();if(enemies.length===before)break;const e=enemies.at(-1);configureProbe(e,type,options.elites?true:e.elite,false);
-  const a=i*2.399,spread=type===7?50:22+Math.sqrt(i)*6;e.x=group.x+Math.cos(a)*spread;e.y=group.y+Math.sin(a)*spread;e.emerge=0;e.formation=group;e.fire=group.nextSalvo+e.id%4*.045-time;e.formationOffsetX=e.x-group.x;e.formationOffsetY=e.y-group.y;group.units.push(e);markGridDirty(e);spawnBudget--;
- }
- if(group.units.length){formations.push(group);return group;}return null;
-}
+
 function reactPrime(e,dt){
  if(e.hp<=0||e.captured)return;e.primeUntil-=dt;
  if(e.primeState==='evade'){if(e.primeUntil<=0){e.primeState='commit';e.primeReadyAt=time+3.8;e.primeUntil=1.25;}return;}
@@ -119,7 +111,7 @@ function installConvergenceEnemies(){
   const prime=!spawningEscort&&roundElapsed()>150&&e.elite&&primeUnits.length<CONVERGENCE.primeLimit&&Math.random()<.08;configureProbe(e,e.type,e.elite,prime);return e;};
  const release=recycle;recycle=function(list,i,pool){if(list===enemies){const e=list[i];const pi=primeUnits.indexOf(e);if(pi>=0)primeUnits.splice(pi,1);const si=shieldEnemies.indexOf(e);if(si>=0)shieldEnemies.splice(si,1);e.formation=null;e.prime=false;e.reflector=false;}return release(list,i,pool);};
  shieldBlocks=function(e,source,x=p.x,y=p.y){return source!=='cataclysm'&&!!findBlockingShield(e,x,y);};ringNabImmune=function(e){auraAt(e);return e.bossKind>=0||e.type===2&&e.shieldHP>0||e.ringImmune==='NAM';};
- damageEnemy=convergenceDamage;hitRifle=function(e,b,x,y){if(b.reflected)return;const n=b.hits?.size||0,power=1+(legendRank('shortDivision')*.25)*n;damageEnemy(e,b.damage*power,'block',x,y);if(lastShieldBlocked){b.reflected=true;b.vx=-b.vx;b.vy=-b.vy;b.damage=0;b.life=.18;}};
+ damageEnemy=convergenceDamage;
  const boss=spawnSiegeBoss;spawnSiegeBoss=function(kind=0,source=null){const e=boss(kind,source);if(!e)return e;e.prime=false;e.reflector=true;e.shieldAngle=Math.atan2(p.y-e.y,p.x-e.x);e.shieldMax=e.shieldHP=e.maxHp*(kind===1?2.2:1.5);e.shieldLastHit=-20;e.shieldBrokenUntil=-1;shieldEnemies.push(e);allowCommander=true;aura(e,kind===2?AURA.INTERDICT|AURA.SANCTUM|(roundElapsed()>=600?AURA.NULL:0):roundElapsed()>=600?AURA.ANCHOR|AURA.SANCTUM|AURA.NULL:AURA.FRENZY|AURA.SANCTUM);allowCommander=false;e.elite=false;
   const count=Math.min(48,16+Math.floor(roundElapsed()/90)*4);spawningEscort=true;for(let i=0;i<count&&enemies.length<SWARM_LIMIT;i++){const n=enemies.length;makeEnemy();if(enemies.length===n)break;const q=enemies.at(-1);configureProbe(q,[0,1,2,4,6,7][i%6],true,i<Math.min(3,Math.floor(roundElapsed()/240))&&primeUnits.length<CONVERGENCE.primeLimit);const a=i*2.399,r=100+Math.sqrt(i)*20;q.x=e.x+Math.cos(a)*r;q.y=e.y+Math.sin(a)*r;q.emerge=0;markGridDirty(q);}spawningEscort=false;return e;};
  updateSiegeSwarm=updateConvergenceSwarm;

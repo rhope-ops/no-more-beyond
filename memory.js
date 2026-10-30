@@ -110,7 +110,7 @@ function resetMemorySkills(){if(state!=='menu')return false;const refund=memoryI
 function installMemoryCircle(){
  const previous=SKILLS.map(n=>({...n}));SKILLS.splice(0,SKILLS.length,...makeMemoryNodes(previous));GAME.progression.skillNodes=54;GAME.progression.treeSchema=30;GAME.progression.skillClusters=9;
  const load=loadMeta;loadMeta=function(){let raw=null;try{raw=JSON.parse(localStorage.getItem('nmb-progression-v1')||'null');}catch{}load();if(raw?.treeSchema===26){const refund=memoryInvested(previous,raw.skills);meta.echoes+=refund;meta.skills={};meta.memoryNotice='MEMORY RESTRUCTURED / '+refund.toLocaleString()+' ECHOES RETURNED';}else meta.memoryNotice=raw?.memoryNotice||'';meta.treeSchema=30;meta.version=30;saveMeta();};
- renderSkills=renderMemorySkills;showSkill=showMemorySkill;skillPath=memoryPath;skillPathCost=memoryRemaining;buySkill=buyMemorySkill;canBuy=n=>state==='menu'&&rank(n.id)<n.max&&memoryPath(n).length>0&&meta.echoes>=memoryRemaining(n);resetSiegeSkills=resetMemorySkills;
+ skillPath=memoryPath;skillPathCost=memoryRemaining;buySkill=buyMemorySkill;canBuy=n=>state==='menu'&&rank(n.id)<n.max&&memoryPath(n).length>0&&meta.echoes>=memoryRemaining(n);resetSiegeSkills=resetMemorySkills;
  const init=initPressureUI;initPressureUI=function(){init();$('reset-skills').onclick=resetMemorySkills;memoryStatus();};
  // Changed mechanics reuse existing combat traversals and bounded cast jobs.
  const beginning=start;start=function(){beginning();if(state!=='play')return;p.memoryMovingTime=0;p.thermalCouplerUntil=-1;p.memoryPressureMark=!!ringRank('vector3');};$('start').onclick=start;$('again').onclick=start;

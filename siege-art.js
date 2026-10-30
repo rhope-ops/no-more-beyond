@@ -177,8 +177,8 @@ function drawSiegeFinale(){
 }
 
 function installSiegeArt(){
- buildSiegeArt();preloadSiegeArt();drawGround=drawSiegeGround;drawCompactPilot=drawSiegePilot;relicMuzzle=siegeMuzzle;drawArsenal=drawSiegeNAM;drawCLR=drawSiegeCLR;drawRocks=drawSiegeSpires;buildRingFinale=buildSiegeFinale;drawCataclysm=drawSiegeFinale;relicBeam=siegeBeam;drawWeaponAftermath=drawSiegeAftermath;
- const deployArt=drawDrone;drawDrone=function(){const previous=droneSprite;droneSprite=siegeDroneBody;deployArt();droneSprite=previous;};const hunterArt=drawAutoDrone;drawAutoDrone=function(){const previous=droneSprite;droneSprite=siegeDroneBody;hunterArt();droneSprite=previous;};
+ buildSiegeArt();preloadSiegeArt();drawGround=drawSiegeGround;drawCompactPilot=drawSiegePilot;relicMuzzle=siegeMuzzle;drawArsenal=drawSiegeNAM;drawRocks=drawSiegeSpires;buildRingFinale=buildSiegeFinale;drawCataclysm=drawSiegeFinale;relicBeam=siegeBeam;
+ 
  const drawBase=draw;draw=function(){if(!siegeLegArt.length&&relicArt.pilot)buildSiegeLegArt();drawBase();};
  const oldTerrain=terrain;terrain=function(){return oldTerrain().filter(r=>!r.ringRidge);};
  // The finale has a single completion path; it must not overwrite the result ledger.

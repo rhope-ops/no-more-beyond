@@ -85,32 +85,32 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 5 | `recursive-fractal.js` | 3 | 3 | 0 |
 | 6 | `start-fractal.js` | 3 | 3 | 0 |
 | 7 | `catalog.js` | 7 | 0 | 0 |
-| 8 | `arsenal.js` | 13 | 22 | 0 |
+| 8 | `arsenal.js` | 8 | 14 | 0 |
 | 9 | `performance.js` | 4 | 10 | 0 |
-| 10 | `progression.js` | 11 | 18 | 0 |
-| 11 | `expansion.js` | 14 | 21 | 0 |
-| 12 | `camera.js` | 2 | 6 | 0 |
-| 13 | `cataclysm.js` | 8 | 16 | 0 |
+| 10 | `progression.js` | 8 | 13 | 0 |
+| 11 | `expansion.js` | 13 | 19 | 0 |
+| 12 | `camera.js` | 1 | 4 | 0 |
+| 13 | `cataclysm.js` | 5 | 12 | 0 |
 | 14 | `power.js` | 2 | 6 | 0 |
 | 15 | `flourish.js` | 2 | 6 | 0 |
-| 16 | `drone.js` | 8 | 10 | 0 |
-| 17 | `orbital.js` | 11 | 20 | 0 |
-| 18 | `density.js` | 13 | 30 | 0 |
-| 19 | `moon.js` | 22 | 15 | 28 |
-| 20 | `refinement.js` | 13 | 15 | 20 |
-| 21 | `sculpt.js` | 14 | 10 | 16 |
-| 22 | `pressure.js` | 14 | 19 | 19 |
-| 23 | `ring.js` | 64 | 59 | 40 |
-| 24 | `relic.js` | 39 | 43 | 16 |
-| 25 | `siege.js` | 23 | 29 | 22 |
-| 26 | `siege-art.js` | 30 | 25 | 5 |
-| 27 | `convergence.js` | 31 | 31 | 16 |
-| 28 | `convergence-enemies.js` | 15 | 12 | 7 |
-| 29 | `convergence-art.js` | 19 | 21 | 10 |
-| 30 | `memory.js` | 18 | 16 | 9 |
+| 16 | `drone.js` | 5 | 6 | 0 |
+| 17 | `orbital.js` | 5 | 10 | 0 |
+| 18 | `density.js` | 11 | 25 | 0 |
+| 19 | `moon.js` | 14 | 14 | 9 |
+| 20 | `refinement.js` | 9 | 12 | 9 |
+| 21 | `sculpt.js` | 9 | 10 | 4 |
+| 22 | `pressure.js` | 6 | 15 | 9 |
+| 23 | `ring.js` | 59 | 51 | 28 |
+| 24 | `relic.js` | 38 | 42 | 9 |
+| 25 | `siege.js` | 19 | 24 | 19 |
+| 26 | `siege-art.js` | 29 | 25 | 2 |
+| 27 | `convergence.js` | 30 | 31 | 11 |
+| 28 | `convergence-enemies.js` | 14 | 11 | 5 |
+| 29 | `convergence-art.js` | 12 | 15 | 7 |
+| 30 | `memory.js` | 18 | 16 | 7 |
 | 31 | `pyramid-data.js` | 18 | 0 | 0 |
-| 32 | `design.js` | 38 | 30 | 49 |
-| 33 | `drafting.js` | 12 | 29 | 1 |
+| 32 | `design.js` | 38 | 30 | 35 |
+| 33 | `drafting.js` | 12 | 29 | 0 |
 | 34 | `card-copy.js` | 12 | 4 | 1 |
 | 35 | `astral.js` | 18 | 14 | 4 |
 | 36 | `adaptive-swarm.js` | 6 | 12 | 7 |
@@ -118,7 +118,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 38 | `nevenite.js` | 11 | 17 | 9 |
 | 39 | `fidelity.js` | 9 | 8 | 2 |
 | 40 | `live-optics.mjs` | 5 | 1 | 0 |
-| 41 | `live-hud.mjs` | 24 | 24 | 2 |
+| 41 | `live-hud.mjs` | 24 | 24 | 1 |
 | 42 | `live-interface.js` | 5 | 9 | 4 |
 | 43 | `index.html (inline core)` | 45 | 62 | 0 |
 
@@ -138,36 +138,20 @@ Functions wrapped by 3+ files, in install order. The **last** file listed runs f
 | `initPressureUI` | `pressure.js` | `ring.js` → `relic.js` → `siege.js` → `convergence.js` → `memory.js` → `adaptive-swarm.js` → `design.js` → `astral.js` |
 | `makeEnemy` | `index.html (inline core)` | `pressure.js` → `ring.js` → `relic.js` → `siege.js` → `convergence-enemies.js` → `memory.js` → `design.js` → `astral.js` |
 | `updatePressure` | `pressure.js` | `ring.js` → `relic.js` → `siege.js` → `convergence.js` → `memory.js` → `design.js` → `astral.js` |
-| `throwNab` | `arsenal.js` | `moon.js` → `refinement.js` → `sculpt.js` → `ring.js` → `siege.js` → `convergence.js` |
 | `draw` | `index.html (inline core)` | `ring.js` → `relic.js` → `siege-art.js` → `design.js` → `nevenite.js` |
-| `drawAutoDrone` | `orbital.js` | `moon.js` → `sculpt.js` → `pressure.js` → `siege-art.js` → `design.js` |
 | `renderOffers` | `expansion.js` | `refinement.js` → `convergence-art.js` → `design.js` → `nevenite.js` → `xeno-game.js` |
-| `updateOrbital` | `orbital.js` | `moon.js` → `refinement.js` → `sculpt.js` → `convergence.js` → `memory.js` |
 | `deployDrone` | `drone.js` | `refinement.js` → `ring.js` → `convergence.js` → `design.js` |
 | `detonateNab` | `arsenal.js` | `moon.js` → `refinement.js` → `ring.js` → `design.js` |
-| `drawCLR` | `orbital.js` | `moon.js` → `refinement.js` → `sculpt.js` → `pressure.js` |
-| `drawDrone` | `drone.js` | `moon.js` → `sculpt.js` → `pressure.js` → `siege-art.js` |
 | `loadMeta` | `progression.js` | `siege.js` → `memory.js` → `adaptive-swarm.js` → `design.js` |
 | `recycle` | `index.html (inline core)` | `ring.js` → `siege.js` → `convergence-enemies.js` → `convergence-art.js` |
-| `rightUp` | `arsenal.js` | `moon.js` → `sculpt.js` → `ring.js` → `convergence.js` |
 | `updateArsenal` | `arsenal.js` | `moon.js` → `refinement.js` → `sculpt.js` → `ring.js` |
 | `acquireWeapon` | `refinement.js` | `sculpt.js` → `ring.js` → `convergence.js` |
 | `awakenSpire` | `index.html (inline core)` | `ring.js` → `siege.js` → `design.js` |
 | `beginCataclysm` | `cataclysm.js` | `ring.js` → `siege.js` → `design.js` |
-| `cancelCLR` | `orbital.js` | `moon.js` → `refinement.js` → `sculpt.js` |
 | `captureNab` | `arsenal.js` | `moon.js` → `convergence.js` → `design.js` |
 | `damageEnemy` | `camera.js` | `pressure.js` → `memory.js` → `design.js` |
-| `drawExpansionGround` | `expansion.js` | `pressure.js` → `ring.js` → `relic.js` |
-| `drawGround` | `index.html (inline core)` | `refinement.js` → `ring.js` → `relic.js` |
-| `drawWeaponAftermath` | `refinement.js` | `sculpt.js` → `pressure.js` → `design.js` |
 | `emitRingBullets` | `ring.js` | `siege.js` → `design.js` → `live-interface.js` |
-| `enemyXP` | `index.html (inline core)` | `pressure.js` → `ring.js` → `relic.js` |
-| `hitRifle` | `pressure.js` | `ring.js` → `convergence-enemies.js` → `design.js` |
-| `leftWeaponDown` | `orbital.js` | `moon.js` → `refinement.js` → `sculpt.js` |
-| `releaseSlice` | `index.html (inline core)` | `refinement.js` → `convergence.js` → `nevenite.js` |
 | `ringManualCast` | `ring.js` | `convergence.js` → `memory.js` → `design.js` |
 | `terrain` | `index.html (inline core)` | `ring.js` → `siege-art.js` → `design.js` |
 | `timeScale` | `arsenal.js` | `convergence.js` → `design.js` → `live-interface.js` |
-| `triggerAutoDrone` | `orbital.js` | `moon.js` → `refinement.js` → `pressure.js` |
-| `updateDrone` | `drone.js` | `moon.js` → `pressure.js` → `ring.js` |
 <!-- GENERATED:END -->

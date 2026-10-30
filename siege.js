@@ -18,11 +18,11 @@ function updateSiegeControlCopy(){
 }
 function openRunSettings(){settingsReturn=['play','pause'].includes(state)?'pause':'menu';if(settingsReturn==='pause'){state='settings';cancelAim();mouse.down=false;$('paused').classList.add('hidden');}openScreen('settings-screen');$('setting-upgrade-key').textContent=upgradeKeyLabel();$('setting-sound').checked=meta.settings.sound;$('setting-shake').checked=meta.settings.shake;$('setting-flourishes').checked=meta.settings.flourishes;}
 function closeRunSettings(){bindingUpgrade=false;$('settings-screen').classList.add('hidden');if(settingsReturn==='pause'){state='pause';$('paused').classList.remove('hidden');}else goHome();sceneDirty=true;}
-function skillPath(n){const list=[],seen=new Set();let q=n;while(q&&!seen.has(q.id)){seen.add(q.id);if(q===n||!rank(q.id))list.unshift(q);q=q.requires?SKILLS.find(x=>x.id===q.requires):null;}return list;}
+
 function skillPathCost(n){return skillPath(n).reduce((sum,q)=>sum+skillCost(q),0);}
 function buySiegeSkill(id){const n=SKILLS.find(q=>q.id===id);if(!n||state!=='menu'||rank(id)>=n.max)return false;const path=skillPath(n),cost=skillPathCost(n);if(meta.echoes<cost)return false;meta.echoes-=cost;for(const q of path)meta.skills[q.id]=rank(q.id)+1;saveMeta();renderSkills(id);return true;}
 function showSiegeSkill(id){const n=SKILLS.find(q=>q.id===id)||SKILLS[0];for(const b of $('skill-wheel').children)if(b.skillId)b.setAttribute('aria-pressed',String(b.skillId===n.id));$('skill-name').textContent=n.name;$('skill-branch').textContent=n.branch.toUpperCase()+' / RANK '+rank(n.id)+' OF '+n.max;$('skill-desc').textContent=n.description;const path=skillPath(n);$('skill-prereq').textContent=path.length>1?'INCLUDES '+path.slice(0,-1).map(q=>q.name).join(' → '):n.requires?'Prerequisites integrated.':'Root / no prerequisite.';const b=$('buy-skill');b.textContent=rank(n.id)>=n.max?'MAXIMUM RANK':'INTEGRATE '+(path.length>1?'PATH':'NODE')+' / '+skillPathCost(n)+' ECHOES';b.disabled=state!=='menu'||rank(n.id)>=n.max||meta.echoes<skillPathCost(n);b.onclick=()=>buySiegeSkill(n.id);}
-function resetSiegeSkills(){if(state!=='menu')return false;let refund=0;for(const n of SKILLS)for(let i=0;i<rank(n.id);i++)refund+=(n.cost??3+n.ring*3)+i*2;meta.echoes+=refund;meta.skills={};meta.refundNotice=refund;saveMeta();renderSkills();$('tree-refund').textContent=refund+' ECHOES RETURNED / TREE RESET';return refund;}
+
 
 function siegeProgressAt(t){for(let i=1;i<siegeLevelCurve.length;i++){const a=siegeLevelCurve[i-1],b=siegeLevelCurve[i];if(t<=b[0]){const u=Math.max(0,(t-a[0])/(b[0]-a[0]));return{level:a[1]+(b[1]-a[1])*u,rate:(b[1]-a[1])/(b[0]-a[0]),kills:Math.max(2,siegeKillRate)};}}return{level:50,rate:11/180,kills:Math.max(2,siegeKillRate)};}
 function updateSiegeProgress(dt){
@@ -34,7 +34,7 @@ function siegeEnemyXP(e){
  const result=(reward.base+(reward.atEnd-reward.base)*t)*weight*(p.xpBonus||1)*(ringRank('assim4')&&Math.hypot((e.nabOriginX??e.x)-p.x,(e.nabOriginY??e.y)-p.y)>350?1.3:1);
  siegeXpIssued+=result;return result;
 }
-function siegeRankLimit(u){return GAME.upgradeCaps[u.key]??GAME.upgradeCaps[u.family]??Infinity;}
+
 
 function normalizeSiegeBuild(s){
  s.count=Math.max(1,Math.min(8,Math.floor(s.count)));s.pierce=Math.max(1,Math.min(3,Math.floor(s.pierce)));
@@ -86,43 +86,11 @@ function updateSiegeBosses(dt){
   if(d<e.r+p.radius&&p.inv<=0){receivePlayerDamage(24);p.inv=.65;if(p.hp<=0)finish(false);}
  }
 }
-function updateSiegeWorld(dt){
- if(state!=='play'||drop>0)return;updateSiegeBosses(dt);
- const t=roundElapsed(),at=[180,420,660,810];if(siegeBossIndex<at.length&&t>=at[siegeBossIndex]){
-  const a=siegeBossIndex*2.399+1.4,r=700,q={x:Math.cos(a)*r,y:Math.sin(a)*r,r:46,h:290,seed:.98-siegeBossIndex*.011,spawnRole:'boss',bossKind:siegeBossIndex%3};rocks.push(q);awakenSpire(q);siegeBossIndex++;floorDirty=true;
- }
- siegeBreachClock+=dt;if(t<180||siegeBreachClock<.1)return;siegeBreachClock%=.1;
- const target=Math.min(SWARM_LIMIT,5000+Math.min(1,(t-180)/540)*Math.max(0,SWARM_LIMIT-5000)),live=[...hives.values()].filter(h=>!h.destroyed).length;
- if(enemies.length>=target||live>=7&&siegeKillRate<160&&enemies.length>target*.7)return;
- const n=Math.min(spawnBudget,SIEGE.breachBatch,Math.ceil((target-enemies.length)*.008+siegeKillRate*.1));
- for(let i=0;i<n&&enemies.length<SWARM_LIMIT;i++){makeEnemy();const e=enemies.at(-1),gate=Math.floor((t/13+i/5)%8),a=gate*Math.PI/4+(Math.random()-.5)*.4,r=RING.wall+80+Math.random()*380;e.x=Math.cos(a)*r;e.y=Math.sin(a)*r;e.breach=true;e.emerge=0;e.breachBorn=t;markGridDirty(e);siegeBreachBirths++;spawnBudget--;}
-}
+
 
 // Same pursuit, emitter, knockback and separation rules as the small-swarm path.
 // Constants and spatial buckets are local to this loop; distant AI remains staggered.
-function updateSiegeSwarm(dt){
- const list=enemies,player=p,px=player.x,py=player.y,t=time,tick=aiTick,grid=enemyGrid,rockMap=rockGrid,haveRocks=rockMap.size>0,sine=swarmSine,sqrt=Math.sqrt,floor=Math.floor,exp=Math.exp,mark=markGridDirty,pull=applyNabPull,live=liveVortices,shots=hostile,worldRadius=RING.radius;
- for(let i=tick%4;i<list.length;i+=4){
-  const e=list[i];if(e.hp<=0||e.captured||e.bossKind>=0)continue;
-  if(e.emerge>0){e.emerge=e.hive?.destroyed?0:Math.max(0,e.emerge-dt*4/e.crawlDuration);if(e.emerge===0){mark(e);if(e.hive)e.hive.crawlers=Math.max(0,e.hive.crawlers-1);}continue;}
-  let dx=px-e.x,dy=py-e.y,d2=dx*dx+dy*dy,stride=list.length>30000?(d2>1000000?32:d2>250000?16:d2>16384?8:4):(d2>1000000?16:d2>250000?8:4);if(i%stride!==tick%stride)continue;const step=dt*stride;
-  if(e.knockTime>0){e.knockTime=Math.max(0,e.knockTime-step);e.x+=e.knockX*step;e.y+=e.knockY*step;const drag=exp(-step*3);e.knockX*=drag;e.knockY*=drag;}
-  else{
-   const d=sqrt(d2)||1;let ux=dx/d,uy=dy/d;const wave=sine[((t*5+e.phase)*325.949)&2047];let stutter=.7+(wave>0?wave:0)*.55;
-   if(e.type===4&&d<400){const x=ux;ux=x*-.587785-uy*.809017;uy=x*.809017+uy*-.587785;}
-   if(e.type===5)stutter*=sine[((t*3+e.phase)*325.949)&2047]>.6?1.7:.72;e.fire-=step;
-   if(e.type===4&&e.fire<=0){e.fire=2.2;if(shots.length<1800)shots.push({x:e.x,y:e.y,vx:dx/d*210,vy:dy/d*210,life:5,age:0});}
-   const sway=sine[((t*2+e.phase)*325.949)&2047]*14,speed=e.speed*stutter;e.x+=(ux*speed-uy*sway)*step;e.y+=(uy*speed+ux*sway)*step;
-  }
-  if(live&&pull(e,step))continue;
-  const radius=e.r*.7;if(haveRocks){const bucket=rockMap.get(floor(e.x/128)*65536+floor(e.y/128));if(bucket)for(let k=0;k<bucket.length;k++){const r=bucket[k],rr=r.collisionRadius||0;if(rr<=0)continue;const x=e.x-r.x,y=e.y-r.y,d=x*x+y*y,min=rr+radius;if(d<min*min){const len=sqrt(d)||1;e.x=r.x+(d?x:1)/len*min;e.y=r.y+y/len*min;}}}
-  const boundary=worldRadius-radius,rad2=e.x*e.x+e.y*e.y;if(rad2>boundary*boundary&&!e.breach){const scale=boundary/sqrt(rad2);e.x*=scale;e.y*=scale;}else if(e.breach&&rad2<boundary*boundary)e.breach=false;
-  const bucket=grid.get(floor(e.x/32)*65536+floor(e.y/32));if(bucket&&bucket.length>1){const n=bucket.length;for(let k=0;k<2;k++){const other=bucket[(e.id+k*7)%n];if(other===e||other.hp<=0||other.captured)continue;const x=e.x-other.x,y=e.y-other.y,d=x*x+y*y,min=e.r+other.r+5;if(d>0&&d<min*min){const len=sqrt(d),force=(min-len)*step*4/len;e.x+=x*force;e.y+=y*force;}}}
-  if(!e.gridBucket||e.x<e.cellX||e.x>=e.cellX+32||e.y<e.cellY||e.y>=e.cellY+32)mark(e);
-  if(e.hit>0)e.hit=Math.max(0,e.hit-step);if(d2<(e.r+player.radius)**2&&player.inv<=0){receivePlayerDamage(e.giant?40:e.auraMask?32:e.elite?24:14);player.inv=.65+(ringRank('phase5')?.25:0);shake=12;playWeaponSound('hurt');if(player.hp<=0){finish(false);return false;}}
- }
- return true;
-}
+
 
 // Damage and disappearance are immediate. Loot and pool cleanup are amortized after
 // extreme mass kills, preserving every crystal and settling all statistics at run end.
@@ -161,16 +129,16 @@ function installSiege(){
  const lootReset=resetRelicLoot;resetRelicLoot=function(){lootReset();siegeLootNear.fill(null);siegeLootNearKeys.fill(0);};
  const shadow=addRingShadow;addRingShadow=function(...args){if(ringShadows.length>=64)return;return shadow(...args);};
  const pressure=updatePressure;updatePressure=function(dt){pressure(dt);if(state==='play'&&drop<=0){updateSiegeProgress(dt);for(const a of auraSources){if(time>=(a.fieldBrokenUntil??-1)&&time-a.fieldLastHit>4)a.fieldHP=Math.min(a.fieldMax,a.fieldHP+dt*a.fieldMax*.08);}}};
- enemyXP=siegeEnemyXP;criticalFactor=criticalSiege;queueNumber=()=>{};drawRingScreen=drawSiegeAuraLabels;boundArsenal=()=>normalizeSiegeBuild(p);
+ enemyXP=siegeEnemyXP;queueNumber=()=>{};drawRingScreen=drawSiegeAuraLabels;boundArsenal=()=>normalizeSiegeBuild(p);
  
  
  RING_CARDS.push({key:'convergence',id:'convergence',name:'Convergence',nick:'ALL / CONVERGENCE',family:'overflow',description:'All weapons gain 8–25.6% damage by rarity. Available after mastering an adaptation. Repeatable.'});
  
  
- showSkill=showSiegeSkill;canBuy=n=>state==='menu'&&rank(n.id)<n.max&&meta.echoes>=skillPathCost(n);buySkill=buySiegeSkill;finish=finishSiege;
+ finish=finishSiege;
  const oldCasts=updateMoonCasts;updateMoonCasts=function(dt){const enabled=p.castNam;p.castNam=false;oldCasts(dt);p.castNam=enabled;if(enabled){castNamTimer-=dt;if(castNamTimer<=0&&!automaticBurstUsed){const n=siegeNamVolley();if(n)automaticBurstUsed=true;else castNamTimer=.15;}}};
  const coreSpawn=spawnNam;spawnNam=function(q){if(namCores.length>=SIEGE.coreLimit)return false;return coreSpawn(q);};
- throwNab=function(){nabAim=false;if(developerPaused||state!=='play')return;siegeNamVolley(true);};
+ 
  const emit=emitRingBullets;emitRingBullets=function(x,y,count,angle,spread,power=1){const available=Math.max(0,SIEGE.shotLimit-bullets.length),n=bullets.length;emit(x,y,Math.min(16,count,available),angle,spread,power);for(let i=n;i<bullets.length;i++){const b=bullets[i];b.age=0;b.startX=x;b.startY=y;b.width=Math.min(2.5,p.blkWidth*.45);b.pierce=Math.min(3,p.pierce);}};
  const segment=hitSegment;hitSegment=function(ax,ay,bx,by,width,damage,kind){if(ax*ax+ay*ay<=RING.radius**2&&bx*bx+by*by>RING.radius**2){const q=ringExitPoint(ax,ay,bx,by);bx=q.x;by=q.y;}return segment(ax,ay,bx,by,width,damage,kind);};
  const awake=awakenSpire;awakenSpire=function(r,...args){const out=awake(r,...args),h=hives.get(hiveKey(r));if(h&&r.spawnRole==='boss'&&!h.siegeHull){h.hp=h.maxHp*=2;h.siegeHull=true;}return out;};
