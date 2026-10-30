@@ -42,7 +42,7 @@ Each item is committed separately. A session that stops mid-way resumes from the
 - [x] 1.6 NAM Automation removed at its source (design.js), plus the v36 shim that stripped it at runtime; smoke test now guards it
 
 **2. Three-path weapon split** (one owning file per weapon and for drafting; delete superseded layers)
-- [ ] 2.1 Design the path/rank data model from the Card Editor
+- [x] 2.1 Path/rank data model: `GAME.paths` in `catalog.js`; gaps listed in design doc Section 17 items 18–22
 - [ ] 2.2 Drafting module (offers, eligibility, taking cards)
 - [ ] 2.3–2.8 One weapon at a time: BLK, SLC, SWP, NAM, DRN, CLR
 

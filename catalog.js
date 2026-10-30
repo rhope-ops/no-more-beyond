@@ -47,3 +47,31 @@ GAME.nevenite={capacity:100,starting:100,costs:{SLC:30,CLR:50,NAM:75,OVR:100},lo
 
 // Approved OVR resource and timing contract.
 GAME.abilities.overdrive={name:"Overdrive",nick:"OVR",key:"O",capacity:2,nvnCost:100,rechargeRatio:3,aimScale:.001};
+
+// Three-path weapon upgrades (design doc Section 8). Each weapon has Force, Generation and
+// Recurrence, each ranked 1-10. Gains scale with card rarity power; rank 10 is a capstone (x3).
+// Numbers come from the pre-split code or explicit design/editor text. A path set to null is not
+// offered until its values are specified (see design doc Section 17).
+GAME.paths={
+ ranks:10,milestoneRanks:[3,6,9],capstone:3,
+ order:['force','generation','recurrence'],
+ force:{power:.20,reach:.045,width:.05,slcBlast:.04,namPerUnit:.20}, // never count or speed
+ generation:{ // count only
+  BLK:{stat:'count',max:8},NAM:{stat:'namCasts',max:12},DRN:{stat:'drnCount',max:24},CLR:{stat:'clrAftershocks',max:12},
+  SLC:null, // arrival echoes: count, damage and delay not specified
+  SWP:null  // recast interval per rank not specified
+ },
+ recurrence:{tempo:.94}, // cycle x0.94 per rarity-power unit, floored at the weapon minimum
+ milestones:{ // effects at path ranks 3, 6 and 9
+  BLK:{force:{pierce:[1,1,1]},recurrence:{extraRoundEvery:[20,12,8]}},
+  SLC:{force:{nvnCostCut:[.05,.05,.05]},recurrence:{refundPerEnemy:[.01,.02,.03]}},
+  SWP:{generation:{recasts:[1,2,3]},recurrence:{charges:[2,3,4]}},
+  NAM:{recurrence:{pull:[.33,.33,.33]}},
+  DRN:{recurrence:{orbits:[3,4,5]}},
+  CLR:{recurrence:{chargeTime:[1.17,.84,.5]}}
+ },
+ // Rank 10 on these paths unlocks the Legendary. Legendaries not listed, or whose path is not
+ // offered yet, fall back to the time gate (CONVERGENCE.legendAt).
+ legendaryUnlock:{longGoodbye:['SLC','generation'],refraction:['SWP','generation'],eventHorizon:['NAM','force'],tidalLock:['NAM','generation'],diffraction:['DRN','generation'],deltaP:['CLR','force']},
+ baseChargeTime:1.5
+};
