@@ -178,7 +178,7 @@ Available from the start. While aiming, phantom figures preview the narrow damag
 
 | Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
 | :---- | :---- | :---- | :---- |
-| Force | NVN cost reduction each (O-06) | range 780, arrival radius 220 | none named |
+| Force | NVN cost reduction each (O-06) | range 1000, arrival radius 250 | none named |
 | Generation | Arrival echoes (O-07) | | Long Goodbye |
 | Recurrence | Each enemy hit by the destination explosion refunds cooldown; route hits do not count | | none named |
 
@@ -201,7 +201,7 @@ Release casts the full available path length. An orbital emitter pivots its barr
 
 | Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
 | :---- | :---- | :---- | :---- |
-| Force | | range 920 | none named |
+| Force | | range 1400 | none named |
 | Generation | Same-path recasts (O-13) | 12 activations (Sunshard) | Refraction |
 | Recurrence | More stored manual charges | | none named |
 
@@ -224,7 +224,7 @@ The thrown sphere becomes a gravitational distortion, captures eligible enemies 
 
 | Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
 | :---- | :---- | :---- | :---- |
-| Force | | throw 520, radius 280 before Event Horizon | Event Horizon |
+| Force | | throw 865, radius 415 before Event Horizon | Event Horizon |
 | Generation | | 12 cores per volley | Tidal Lock |
 | Recurrence | Longer pull each (O-06) | | none named |
 
@@ -273,7 +273,7 @@ Hold to charge, release a destructive fan. The preview shows full reach, a growi
 
 | Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
 | :---- | :---- | :---- | :---- |
-| Force | | range 850, arc 170° | Delta P |
+| Force | | range 1200, arc 170° | Delta P |
 | Generation | | 12 aftershocks | none named |
 | Recurrence | Shorter full-charge time, reaching 0.50 s at rank 9 | | none named |
 

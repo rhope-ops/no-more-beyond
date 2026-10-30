@@ -36,3 +36,6 @@ Confirmed as written: base weapon values (Section 15), Chrono at 12%, milestones
 
 Still APPROVED, not built: the three-path weapon split (Section 8), red hexagonal artillery telegraphs, final enemy art.
 
+
+## 2026-10-30: Force range limits match the game
+User decision: the Force hard limits on the weapon sheets now record the in-game maxima at rank 10, Intergalactic (measured by GPT's audit, tests/conformance): SLC range 780 to 1000 and arrival radius 220 to 250; SWP range 920 to 1400; NAM throw 520 to 865 and radius 280 to 415; CLR range 850 to 1200. Gameplay unchanged.
