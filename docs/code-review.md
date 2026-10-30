@@ -70,3 +70,6 @@ Each item is committed separately. A session that stops mid-way resumes from the
 **3.** Adaptive-resolution hysteresis after a real-device benchmark.
 
 A full rewrite is not recommended: the game works, and incremental consolidation removes most of the cost with far less regression risk.
+
+**Opening design documentation (2026-10-30, separate from code cleanup)**
+- [x] Save Tyler's approved opening sequence, title/diagnostics, HUD reveal and skip behavior to `docs/design.md` (§2, with related references); design commit `e451f108aa27cc3ae8a17bdaba1871a43a8224be`. O-30–O-32 hold unresolved implementation decisions. Documentation only; no game implementation, preview deployment or runtime checks performed.
