@@ -63,6 +63,7 @@ function designSlice(){
  p.x=q.x;p.y=q.y;resolveRocks(p,p.radius);const b={x:p.x,y:p.y};
  hitSegment(a.x,a.y,b.x,b.y,p.dashWidth,GAME.abilities.slice.damage*p.slicePower*combatScale()*p.designSliceRoute,'slice');
  hitCircle(b.x,b.y,radius,GAME.abilities.slice.blastDamage*p.slicePower*combatScale()*p.designSliceBlast*(1+(legendRank('terminalBloom')?count*.05:0)),'slice');
+ for(let i=0;i<slcEchoes();i++)scheduleCast({type:'circle',x:b.x,y:b.y,radius,damage:GAME.abilities.slice.blastDamage*p.slicePower*combatScale()*p.designSliceBlast*GAME.paths.slcEcho.damage,source:'slice',delay:GAME.paths.slcEcho.delay*(i+1)});
  p.sliceCharges=charges-1;if(!p.sliceRecharge)p.sliceRecharge=p.dashCooldown;p.sliceRecharge=Math.max(.10,p.sliceRecharge*(1-Math.min(.9,count*slcRefundPerEnemy())));p.dash=p.sliceCharges>0?0:p.sliceRecharge;p.inv=.8;sliceEffect={a,b,life:.4,scale:1,blastRadius:radius};
  for(let i=0;i<(p.slcShadows||0)&&ringShadows.length<64;i++)addRingShadow(b.x,b.y);
  if(designNode('slcReturnVector'))designReturn={a,until:time+.6};refreshTerrain();ringManualCast('SLC');playWeaponSound('slice');return true;

@@ -64,7 +64,10 @@ DRAFT_CHECK = """() => {
   if (!p.pathRanks) return ['p.pathRanks missing'];
   const ids = RING_CARDS.filter(u => u.weapon && u.family).map(u => u.id);
   for (const k of RING_WEAPONS) for (const f of ['force','generation','recurrence']) if (!ids.includes(k + '_' + f)) out.push('missing card ' + k + '_' + f);
-  for (const k of ['SLC','SWP']) if (eligibleUpgrades().some(u => u.id === k + '_generation')) out.push(k + ' Generation offered without values');
+  for (const k of ['SLC','SWP']) if (!eligibleUpgrades().some(u => u.id === k + '_generation')) out.push(k + ' Generation not offered');
+  for (let i = 0; i < 3; i++) take('SLC_generation'); if (slcEchoes() !== 1) out.push('SLC echoes ' + slcEchoes());
+  for (let i = 0; i < 3; i++) take('SWP_generation'); if (swpRecasts() !== 1) out.push('SWP recasts ' + swpRecasts());
+  { const jobs = castJobs.length; p.sliceCharges = 1; p.nvn = 1e6; dashAim = true; releaseSlice(); if (castJobs.length !== jobs + 1) out.push('SLC echo not scheduled'); }
   const pierce0 = p.pierce; for (let i = 0; i < 3; i++) take('BLK_force');
   if (pathRank('BLK','force') !== 3) out.push('BLK force rank ' + pathRank('BLK','force'));
   if (p.pierce !== pierce0 + 1) out.push('BLK force milestone pierce ' + pierce0 + '->' + p.pierce);

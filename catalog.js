@@ -58,13 +58,13 @@ GAME.paths={
  force:{power:.20,reach:.045,width:.05,slcBlast:.04,namPerUnit:.20}, // never count or speed
  generation:{ // count only
   BLK:{stat:'count',max:8},NAM:{stat:'namCasts',max:12},DRN:{stat:'drnCount',max:24},CLR:{stat:'clrAftershocks',max:12},
-  SLC:null, // arrival echoes: count, damage and delay not specified
-  SWP:null  // recast interval per rank not specified
+  SLC:{milestoneOnly:true}, // PLACEHOLDER (O-07): arrival echoes at ranks 3/6/9 only
+  SWP:{milestoneOnly:true}  // PLACEHOLDER (O-13): same-path recasts at ranks 3/6/9 only
  },
  recurrence:{tempo:.94}, // cycle x0.94 per rarity-power unit, floored at the weapon minimum
  milestones:{ // effects at path ranks 3, 6 and 9
   BLK:{force:{pierce:[1,1,1]},recurrence:{extraRoundEvery:[20,12,8]}},
-  SLC:{force:{nvnCostCut:[.05,.05,.05]},recurrence:{refundPerEnemy:[.01,.02,.03]}},
+  SLC:{force:{nvnCostCut:[.05,.05,.05]},generation:{echoes:[1,2,3]},recurrence:{refundPerEnemy:[.01,.02,.03]}},
   SWP:{generation:{recasts:[1,2,3]},recurrence:{charges:[2,3,4]}},
   NAM:{recurrence:{pull:[.33,.33,.33]}},
   DRN:{recurrence:{orbits:[3,4,5]}},
@@ -73,5 +73,6 @@ GAME.paths={
  // Rank 10 on these paths unlocks the Legendary. Legendaries not listed, or whose path is not
  // offered yet, fall back to the time gate (CONVERGENCE.legendAt).
  legendaryUnlock:{longGoodbye:['SLC','generation'],refraction:['SWP','generation'],eventHorizon:['NAM','force'],tidalLock:['NAM','generation'],diffraction:['DRN','generation'],deltaP:['CLR','force']},
- baseChargeTime:1.5
+ baseChargeTime:1.5,
+ slcEcho:{damage:.5,delay:.15} // PLACEHOLDER (O-07): each echo repeats the arrival blast at 50%
 };

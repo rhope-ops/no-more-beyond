@@ -27,6 +27,7 @@ function drnOrbits(){return milestoneValue('DRN','recurrence','orbits',2);}
 function swpRecasts(){return milestoneValue('SWP','generation','recasts',0);}
 function swpCharges(){return milestoneValue('SWP','recurrence','charges',1);}
 function swpCapacity(){return 100*swpCharges();}
+function slcEchoes(){return milestoneValue('SLC','generation','echoes',0);}
 function slcRefundPerEnemy(){return milestoneValue('SLC','recurrence','refundPerEnemy',0);}
 function slcCostFactor(){return 1-milestoneSum('SLC','force','nvnCostCut');}
 function blkExtraRoundEvery(){return milestoneValue('BLK','recurrence','extraRoundEvery',0);}
@@ -37,7 +38,7 @@ function compoundTo(s,u,t){
  const capstone=k&&pathRank(k,f,s)+1===P.ranks,m=t.power*(capstone?P.capstone:1),countGain=Math.round(t.power)*(capstone?P.capstone:1);
  if(k){
   if(f==='force'){const F=P.force;s[ringPower[k]]*=1+F.power*m;if(k==='NAM')s.nabPerUnit*=1+F.namPerUnit*m;s[ringReach[k]]*=1+F.reach*m;if(k!=='SWP')s[ringWidth[k]]*=1+F.width*m;if(k==='SLC')s.blastRadius*=1+F.slcBlast*m;}
-  else if(f==='generation'){const g=P.generation[k];if(g)s[g.stat]=Math.min(g.max,(s[g.stat]||0)+countGain);}
+  else if(f==='generation'){const g=P.generation[k];if(g&&g.stat)s[g.stat]=Math.min(g.max,(s[g.stat]||0)+countGain);}
   else if(f==='recurrence'){const key=ringTempo[k];s[key]=Math.max(ringMinimum[k],s[key]*Math.pow(P.recurrence.tempo,m));}
  }
  else if(f==='precision'){s.sharedCrit=Math.min(1,(s.sharedCrit||.05)+.02*m);s.sharedCritDamage=(s.sharedCritDamage||2)+.20*m;for(const w of RING_WEAPONS){s[w+'Crit']=s.sharedCrit;s[w+'CritDamage']=s.sharedCritDamage;}}

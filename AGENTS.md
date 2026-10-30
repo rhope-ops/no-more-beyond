@@ -48,7 +48,7 @@ learned that isn't in the code. Uncommitted work is lost.
 ## Current task
 <!-- Overwrite this section at every handoff. -->
 - Working on: 2.3–2.8, one owning file per weapon (BLK first).
-- Equivalence reference: 423a3bf (last commit with intended behavior changes). When you
+- Equivalence reference: SEE_BELOW (last commit with intended behavior changes). When you
   intentionally change behavior, commit it on its own and make that commit the new reference.
 - Deadline: playable build republished by 16:00 CT on 2026-10-30.
 - Decisions recorded 2026-10-30: SLC/SWP Generation use placeholder values (flagged in the
