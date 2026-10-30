@@ -62,8 +62,8 @@ function draftAllowed(u){
  if(u.weapon&&!hasWeapon(u.weapon))return false;
  if(u.automation)return highestPathRank(u.weapon)>=GAME.paths.ranks&&!autoEnabled(u.weapon);
  if(u.weaponLegend)return legendaryUnlocked(u)&&legendRank(u.id)<u.maxRanks;
- if(u.id==='dysonSphere')return runTaken.has('dysonSwarm')&&roundElapsed()>=CONVERGENCE.mythicAt;
- if(u.mythic){const defs=LEGEND_DEFS.filter(d=>d[0]===u.weapon);return roundElapsed()>=CONVERGENCE.mythicAt&&!p.mythics[u.weapon]&&defs.length>0&&defs.every(d=>legendRank(d[1])>=d[3]);}
+ if(u.id==='dysonSphere')return runTaken.has('dysonSwarm'); // no time gate (design doc: Mythics)
+ if(u.mythic){const defs=LEGEND_DEFS.filter(d=>d[0]===u.weapon);return !p.mythics[u.weapon]&&defs.length>0&&defs.every(d=>legendRank(d[1])>=d[3]);}
  if(u.id==='accumulationLegend')return (p.familyRanks.accumulation||0)>=5&&!p.collectionDoubled;
  if(u.id==='arenaCollection')return p.collectionDoubled&&!p.arenaCollection;
  if(u.legendary)return !runTaken.has(u.key);
