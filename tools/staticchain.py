@@ -103,7 +103,7 @@ def convert(target, name):
             return f'{name}: unsupported wrapper in {f}'
         params, body = parts
         inst, loc = installer_locals(src, f, s)
-        inner_decl = set(re.findall(r'(?:(?:const|let|var)\s+|,)\s*([A-Za-z_$][\w$]*)\s*=(?![=>])', stmt))
+        inner_decl = set(re.findall(r'(?:(?:const|let|var)\s+|,)\s*([A-Za-z_$][\w$]*)\s*=(?![=>])', stmt)) | set(re.findall(r'(?:let|var)\s+([A-Za-z_$][\w$]*)\s*[;,]', stmt))
         own = set(re.findall(r'[A-Za-z_$][\w$]*', params))
         for pm in re.finditer(r'\(([^()]*)\)\s*=>|([A-Za-z_$][\w$]*)\s*=>|function\s*[\w$]*\s*\(([^()]*)\)|catch\s*\(([^()]*)\)|for\s*\(\s*(?:const|let|var)\s+([A-Za-z_$][\w$]*)', body):
             own |= set(re.findall(r'[A-Za-z_$][\w$]*', ' '.join(g for g in pm.groups() if g)))

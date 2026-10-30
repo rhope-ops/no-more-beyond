@@ -21,7 +21,7 @@ const SKILLS=[
  ['fortune','utility','Precognition',2,0,'Rarity rolls favor higher tiers +12% per rank.','horizon'],['memory','utility','Memory',2,1,'Echo earnings +10% per rank.','learning']
 ].map(([id,branch,name,ring,lane,description,requires])=>({id,branch,name,ring,lane,description,requires,max:3}));
 let meta={version:1,echoes:3,skills:{},runs:[],settings:{sound:true,shake:true,flourishes:true}},saveAvailable=true,runRecorded=true,runSkillRanks={},runMutations=[],historyMode='recent';
-function loadMeta(){try{let v=JSON.parse(localStorage.getItem('nmb-progression-v1')||'null');if(v&&typeof v==='object'){meta.echoes=Math.max(0,Math.min(1e9,Math.floor(Number(v.echoes)||0)));for(const n of SKILLS)meta.skills[n.id]=Math.max(0,Math.min(n.max,Math.floor(Number(v.skills?.[n.id])||0)));meta.runs=Array.isArray(v.runs)?v.runs.filter(r=>r&&Number.isFinite(r.kills)&&Number.isFinite(r.seconds)&&Number.isFinite(r.level)).slice(-50):[];meta.settings.deferUpgrades=v.settings?.deferUpgrades===true;meta.settings.sound=v.settings?.sound!==false;meta.settings.shake=v.settings?.shake!==false;meta.settings.flourishes=v.settings?.flourishes!==false}}catch{saveAvailable=false}}
+
 function saveMeta(){try{localStorage.setItem('nmb-progression-v1',JSON.stringify(meta));saveAvailable=true}catch{saveAvailable=false}updateMetaStatus()}
 function updateMetaStatus(){if(typeof $!=='function')return;$('echo-balance').textContent=meta.echoes+' ECHOES';$('save-state').textContent=saveAvailable?'Progress saved in this browser':'Saving unavailable · progress lasts for this session';}
 function rank(id){return meta.skills[id]||0}

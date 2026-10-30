@@ -119,7 +119,7 @@ function initSiegeUI(){
 function installSiege(){
  updateCollisionRadii=function(){for(const r of rocks)r.collisionRadius=isSpentSpire(r)?0:spireHeight(r)<30?r.r*.28:r.r;};
  progressionAt=siegeProgressAt;GAME.progression.targetLevel=50;GAME.progression.bankHotkey='C';
- const load=loadMeta;loadMeta=function(){let old;try{old=JSON.parse(localStorage.getItem('nmb-progression-v1')||'null');}catch{}load();meta.settings.upgradeKey=old?.settings?.upgradeKey||'KeyC';if(!old?.settings?.v28Audio){if(old?.settings?.musicVolume===undefined||old.settings.musicVolume===.65)meta.settings.musicVolume=.8;if(old?.settings?.effectsVolume===undefined||old.settings.effectsVolume===.8)meta.settings.effectsVolume=.55;meta.settings.v28Audio=true;}meta.version=28;};
+ 
  $('start').onclick=start;$('again').onclick=start;
  
  // Existing boss objects are references into the enemy pool; release before re-use.

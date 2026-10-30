@@ -84,8 +84,8 @@ function designDrawExtras(){
 }
 function installDesignV33(){
  hudText('dps-tier','BASE');GAME.progression.targetLevel=100;GAME.progression.initialXp=12;GAME.swarmTuning.clrCharge=1.5;GAME.shared.xp.pickupRadius=120;GAME.ranks=['Standard','Numeral','Innumeral','Prime','Indivisible'];GAME.elites.nick='Numeral';GAME.elites.chance=.13;GAME.elites.maxChance=.32;
- const originalNodes=SKILLS.map(n=>({...n}));SKILLS.splice(0,SKILLS.length,...designPyramidNodes());GAME.progression.skillNodes=96;GAME.progression.skillClusters=7;GAME.progression.treeSchema=33;MEMORY.schema=33;
- const load=loadMeta;loadMeta=function(){let raw;try{raw=JSON.parse(localStorage.getItem('nmb-progression-v1')||'null');}catch{}load();if(raw?.designSchema!==33){if(raw?.treeSchema!==26)meta.echoes+=memoryInvested(originalNodes,raw?.skills||{});meta.skills={};meta.memoryNotice=raw?'PYRAMIDS REBUILT / OLD NODE INVESTMENT REFUNDED':'';}meta.designSchema=33;meta.treeSchema=33;meta.version=33;saveMeta();};
+ design_originalNodes=SKILLS.map(n=>({...n}));SKILLS.splice(0,SKILLS.length,...designPyramidNodes());GAME.progression.skillNodes=96;GAME.progression.skillClusters=7;GAME.progression.treeSchema=33;MEMORY.schema=33;
+ 
  memoryStatus=function(){$('tree-refund').textContent=(meta.memoryNotice?meta.memoryNotice+' / ':'')+SKILLS.filter(n=>rank(n.id)>0).length+' / 96 INTEGRATED · '+memoryInvested(SKILLS,meta.skills)+' ECHOES INVESTED';};
  renderMemorySkills=designRenderSkills;showSkill=showMemorySkill=designShowSkill;memorySelected=SKILLS[0].id;
  const oldRank=ringRank;ringRank=function(id){return ({draft1:'utilityPossibility',draft2:'utilityRevision',draft3:'utilityErasure'})[id]?designNode(({draft1:'utilityPossibility',draft2:'utilityRevision',draft3:'utilityErasure'})[id]):0;};
@@ -151,3 +151,4 @@ function updateCastJobsBeforeDesign(dt){for(let i=castJobs.length-1;i>=0;i--){co
 
 /* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */
 function makeEnemyAfterDesign(e,boss,source){if(boss||e.bossKind>=0){e.rankName='PRIME';return;}const roster=designRoster(source);let type=roundElapsed()<60&&Math.random()<.75?0:roster[Math.floor(Math.random()*roster.length)];if(roundElapsed()<GAME.probes[type].unlock)type=0;configureProbe(e,type,e.elite||source.mega&&Math.random()<.2,e.prime);if(type===6)e.fire=3.4-time%3.4;e.rankName=e.prime?'INNUMERAL':e.elite?'NUMERAL':'STANDARD';if(source.mega)e.breach=true;return;}
+let design_originalNodes=null; // captured by installDesignV33() for save migration

@@ -43,7 +43,7 @@ function observeSwarmFrame(sim,draw,rawDt){
 }
 function installAdaptiveSwarm(){
  GAME.swarmDensity={...SWARM_DENSITY,default:'auto',modes:['auto','standard','extended']};
- const load=loadMeta;loadMeta=function(){let raw=null;try{raw=JSON.parse(localStorage.getItem('nmb-progression-v1')||'null');}catch{}load();meta.settings.swarmDensity=['auto','standard','extended'].includes(raw?.settings?.swarmDensity)?raw.settings.swarmDensity:'auto';meta.version=31;saveMeta();};
+ 
  $('start').onclick=start;$('again').onclick=start;
  
  

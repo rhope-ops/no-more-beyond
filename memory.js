@@ -108,8 +108,8 @@ function showMemorySkill(id){
 function buyMemorySkill(id){const n=memoryNode(id);if(!n||state!=='menu'||rank(id)>=n.max)return false;const path=memoryPath(n),cost=path.reduce((s,q)=>s+skillCost(q),0);if(!path.length||meta.echoes<cost)return false;meta.echoes-=cost;for(const q of path)meta.skills[q.id]=rank(q.id)+1;meta.memoryNotice='';saveMeta();renderMemorySkills(id);return true;}
 function resetMemorySkills(){if(state!=='menu')return false;const refund=memoryInvested(SKILLS,meta.skills);meta.echoes+=refund;meta.skills={};meta.memoryNotice=refund?refund.toLocaleString()+' ECHOES RETURNED / TREE RESET':'';saveMeta();renderMemorySkills(memorySelected);return refund;}
 function installMemoryCircle(){
- const previous=SKILLS.map(n=>({...n}));SKILLS.splice(0,SKILLS.length,...makeMemoryNodes(previous));GAME.progression.skillNodes=54;GAME.progression.treeSchema=30;GAME.progression.skillClusters=9;
- const load=loadMeta;loadMeta=function(){let raw=null;try{raw=JSON.parse(localStorage.getItem('nmb-progression-v1')||'null');}catch{}load();if(raw?.treeSchema===26){const refund=memoryInvested(previous,raw.skills);meta.echoes+=refund;meta.skills={};meta.memoryNotice='MEMORY RESTRUCTURED / '+refund.toLocaleString()+' ECHOES RETURNED';}else meta.memoryNotice=raw?.memoryNotice||'';meta.treeSchema=30;meta.version=30;saveMeta();};
+ memory_previous=SKILLS.map(n=>({...n}));SKILLS.splice(0,SKILLS.length,...makeMemoryNodes(memory_previous));GAME.progression.skillNodes=54;GAME.progression.treeSchema=30;GAME.progression.skillClusters=9;
+ 
  skillPath=memoryPath;skillPathCost=memoryRemaining;buySkill=buyMemorySkill;canBuy=n=>state==='menu'&&rank(n.id)<n.max&&memoryPath(n).length>0&&meta.echoes>=memoryRemaining(n);resetSiegeSkills=resetMemorySkills;
  
  // Changed mechanics reuse existing combat traversals and bounded cast jobs.
@@ -132,3 +132,4 @@ function updatePressureAfterMemory(dt){if(state!=='play'||drop>0)return;if(ringR
 
 /* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */
 function makeEnemyAfterMemory(e,boss,source){e.memoryMarkedUntil=-1;}
+let memory_previous=null; // captured by installMemoryCircle() for save migration

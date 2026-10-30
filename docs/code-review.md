@@ -59,9 +59,10 @@ Each item is committed separately. A session that stops mid-way resumes from the
 **2b. Consolidate remaining systems** (one per session)
 - [x] Run setup: `start()` in `index.html` now calls each module's named step in the original order (16 wrapper layers flattened by `tools/flatten.py`)
 - [x] Enemies: `makeEnemy()` in `index.html` runs the design and siege gates, the base, then one decorate step per module (8 wrapper layers removed; seeded 1,500-spawn comparison identical)
-- [ ] Draw pipeline
-- [ ] Saves and progression
-- [ ] World, bosses and finale
+- [x] Draw pipeline (`draw` flattened earlier; drawing chains moved with their weapons and systems)
+- [x] Saves and progression (`system-saves.js`: loadMeta's 5 layers static; save-migration snapshots are named globals; 5 save fixtures load identically to 948e786)
+- [x] World, bosses and finale (`system-world.js`, `system-bosses.js`)
+- **Result:** no install-time wrapper chains remain (35 converted). About 80 functions are still assigned at startup instead of declared; moving them is cleanup, not layering.
 
 **3.** Adaptive-resolution hysteresis after a real-device benchmark.
 
