@@ -21,7 +21,7 @@
 ## 1. Vision [BUILT]
 No More Beyond is a browser-based isometric twin-stick survival roguelike about carving controllable space through an immense swarm of alien self-replicating machines.
 
-The player is a small, lithe armored humanoid machine. The enemies are angular, diamond-like von Neumann probes with no legs, visually foreign to the barren world they emerge from. Movement pressure takes its cue from the original Geometry Wars: the player reads trajectories, preserves escape routes and chooses when to cut through danger. Each weapon is a different way of controlling space and breaking formations, and automatic support never replaces the value of a deliberate manual cast.
+**[APPROVED]** The player is a lithe human encased in a comprehensive, minimalist armored suit: sleek, technologically advanced and visibly powerful. See the opening sequence (§2). The enemies are angular, diamond-like von Neumann probes with no legs, visually foreign to the barren world they emerge from. Movement pressure takes its cue from the original Geometry Wars: the player reads trajectories, preserves escape routes and chooses when to cut through danger. Each weapon is a different way of controlling space and breaking formations, and automatic support never replaces the value of a deliberate manual cast.
 
 ### Design pillars
 > 1. **Overwhelming scale.** An enormous living swarm, progressively revealed by the camera. It must *feel* overwhelming at 20k to 45k enemies; raw count above that is not the goal. **[OPEN O-01]**
@@ -42,7 +42,7 @@ All times are simulated run time. The clock slows with the simulation during Chr
 
 | When | What happens | Status |
 | :---- | :---- | :---- |
-| 0:00 | The player arrives at extreme speed, tracing a visible arc across the sky. The impact shudders the ground and one nearby Spire rises and cracks open over about 2 to 3 seconds. | BUILT |
+| Opening sequence | Orbit → Arrival → Sensor → Alert → Emergence; see the specification below. The combat clock's starting event is [OPEN O-30]. | APPROVED |
 | Opening | The player starts at LVL 1 with BMR and SLC. The first draft happens only after an earned level-up and normally offers one additional weapon. | BUILT |
 | First minute | Competent play reaches LVL 2 to 4. | OPEN O-02 |
 | Throughout | Fight, collect EXP and NVN, draft upgrades, and use weapon counters to open escape routes. More Spires wake as pressure and kills rise. Later, Mega Spires (§10) send stronger forces across the ring. | BUILT |
@@ -55,6 +55,56 @@ All times are simulated run time. The clock slows with the simulation during Chr
 | Victory | Defeating Indivisible triggers discharge: the player draws in its energy and ascends obliquely into deep space, destroying the enclosing machine and the remaining swarm. | BUILT |
 | Results | Echoes recovered (most prominent), survival time, level, eliminations, damage, peak DPS and a sorted per-weapon damage leaderboard. | BUILT |
 
+### Opening sequence [APPROVED]
+This is the authoritative specification for the beginning, from the initial fade through the first hostile spawn. It describes intended behavior, not completed implementation. Transitions follow the events below; undecided timing and encounter values are [OPEN O-30].
+
+| Stage | Scene, action and transition |
+| :---- | :---- |
+| **1. Orbit** | Fade from pitch black into scattered points of light, revealing a massive sea of stars against cosmic dust, with the galactic core visible. Linger briefly, then pan down to reveal a complex, human-like starship: long, skinny and utilitarian. After another brief pause, a small bullet-like cylinder detaches from its belly with a hiss of gas and rockets away. Follow the cylinder downward, revealing a moon. It travels at tremendous speed and disappears into the thin atmosphere. |
+| **2. Arrival** | Hard cut. The cylinder enters at the top of the screen and flies toward the ground. Last-moment counter-thrusters hugely reduce its velocity, but impact still creates a small crater. Displaced soil, smoke and debris expose something strangely machine-like beneath the surface. The cylinder's main door retracts, revealing a humanoid suspended in gel. With finesse, the occupant moves forward out of the gel and onto the ground: a lithe human in the suit described in §1. Arrival, including exit, occurs within a few seconds. |
+| **3. Sensor** | As the player moves a little to explore, a nearby ping or series of curious beeps sounds. A gleaming metal needle swiftly rises from the soil a short distance from the crater, in a random direction. Once tall enough, a side door irises open and a small probe-like machine smoothly emerges. It quickly moves to the crater's perimeter and investigates the damage with inscrutable mechanical appendages and sensors. It continues investigating indefinitely until the player shoots it. |
+| **4. Alert** | The first projectile to hit the investigating probe destroys it. An ominous, eerie warning call begins repeating. A complex perimeter, resembling a red line, forms around the destroyed probe. Moments later, rumbling begins. |
+| **5. Emergence** | An additional needle, larger than the sensor needle, erupts at a random direction/position around the crater. It opens and a swarm of enemies streams out. Initial hostile composition and quantity are [OPEN O-30]; this sequence does not choose them from the general family roster. |
+
+**Control and combat transition.** The Sensor stage permits player exploration. Rifle activation follows §3. The investigating probe's destruction gates Alert and then Emergence in the unskipped sequence. Cinematic overlays are described below; gameplay HUD visibility is owned by §13.
+
+#### Orbit location title [APPROVED]
+During the initial fade onto the stars, place a horizontally centered three-line title in the lower third-to-fifth of the screen. Preserve the supplied wording and case, including the lowercase planetary suffix; the third line is italicized:
+
+> Westerlund 1  
+> W243 e // Superjovian Satellite Complex  
+> *Neven*
+
+Use the Omniversal rarity text treatment: luminous, gleaming white. A luminous-white placeholder is allowed until the exact style values are available. Fade the title out as the downward camera pan begins.
+
+#### Diagnostic feed [APPROVED]
+As the downward pan begins, diagnostic text starts at the bottom left, a little above the bottom edge, and scrolls upward. Use a small, gunmetal-colored type treatment, just large enough for an interested player to read. Each line lives for approximately 3–5 seconds before fading. The rate varies with context, moving faster or slower with the process being shown. This is cinematic text, independent of the gameplay HUD.
+
+Before the first system-coming-online text, show these mission records in this order:
+
+1. Previous mission time, in Earth 24-hour time.
+2. NVN extracted in the previous mission.
+3. NVN accumulated in total.
+4. Current life iteration, starting at **0**.
+
+Mission-history definitions and persistence are [OPEN O-31]. Do not substitute Echoes or the current in-run NVN pool for these records.
+
+The feed follows the depicted process in order:
+
+1. A system comes online and performs its self-diagnostic.
+2. Launch preparation initiates; readiness coincides with the cylinder's actual detachment.
+3. Exterior sensors describe conditions during spaceflight and atmospheric entry.
+4. Status checks begin for the hibernating humanoid. Interior, exterior and humanoid readings are checked against baselines and scanned for anomalies.
+5. The humanoid is prepared for consciousness.
+6. The cylinder prepares to land.
+7. After impact, the cylinder checks its integrity, then reports surface environmental conditions and anomaly detection.
+8. The humanoid undergoes an integrity check. A passing result permits the cylinder to open and the humanoid to activate.
+
+Exact diagnostic copy and any numeric readings are [OPEN O-31]; the process above is approved, not a set of invented sensor values.
+
+#### Skipping the opening [APPROVED]
+Use the hold input in §3. A visible bar drains to empty to show how long the player must hold to skip. On completion, cut directly to capsule impact with immediate emergence of the larger needle and enemies. An initial sensor needle is already open, implying its probe was previously destroyed. This route bypasses the wait for exploration and probe destruction. HUD reveal still follows §13. Hold duration, input handoff and the skipped player's ready state are [OPEN O-30].
+
 ### Progression target [OPEN O-02]
 A baseline successful run ends around LVL 100. Levels come from kills only. Character level, weapon path ranks (§5) and permanent nodes (§9) are three separate systems.
 
@@ -64,7 +114,8 @@ This table owns every input. Weapon sheets (§6) do not repeat inputs.
 | Action | Input | Notes |
 | :---- | :---- | :---- |
 | Move | WASD or arrows | Running without firing is faster. |
-| BMR | Hold LMB | Continuous aimed fire. |
+| BMR | First LMB activation starts firing | **[APPROVED]** Rifle fire continues for the rest of the round after this activation. Interaction with CLR and the existing movement penalty is [OPEN O-32]. |
+| Skip opening | Hold Space | **[APPROVED]** Opening-only skip; see §2. Handoff to SLC is [OPEN O-30]. |
 | SLC | Hold Space, release | Aim the route and arrival explosion; release to translate. |
 | SWP | Hold RMB, drag a direction, release | Direction only; dragging farther is unnecessary. |
 | NAM | Hold Q, release | Preview placement and capture radius, then throw. |
@@ -143,7 +194,7 @@ Each sheet lists its hard limits. A Generation cap is the most that path can rea
 ### BMR, Block Rifle [BUILT]
 **Role:** sustained aimed fire. **NVN:** free.
 
-Compact rounds leave the visible barrel in the facing direction, and the player keeps a controlled firing pose. Firing slows movement; free running is faster to support run-and-gun play.
+Compact rounds leave the visible barrel in the facing direction, and the player keeps a controlled firing pose. Firing slows movement; free running is faster to support run-and-gun play. **[APPROVED]** Persistent rifle activation is owned by §3; its interaction with this movement rule is [OPEN O-32].
 
 | Base | |
 | :---- | :---- |
@@ -346,6 +397,8 @@ The arena is a very large enclosed circle. At first it looks natural: barren, pa
 > * The main surface stays quiet and high-contrast against dark enemies. No isolated hex tiles or busy decorative circles.
 
 ### Spires
+**[APPROVED]** The opening's sensor needle and larger first swarm needle are specified in §2; their relationship to normal Spires is [OPEN O-30].
+
 > * Spires are real isometric structures with height, depth and openings, not flat decals. Most begin buried; waking Spires rise, fracture and pour probes out of real openings.
 > * Each normal Spire spawns exactly three types: the basic enemy plus the two families that best counter the player's current upgrades. Colored tips show its roster. **[OPEN O-16]**
 > * Spires are indestructible, show no health bars and take no combat damage. Normal Spires shrink slightly as more of them persist.
@@ -432,7 +485,8 @@ The approved Best HUD Proposal is the visual reference; compare the game against
 > * Readiness notices: when an owned skill becomes usable, its abbreviation plus RDY (for example NAM RDY) flashes near the NVN arc. Newest first; each fades after about 2.25 s (selectable 1.5 to 3 s). Labels stay faint below cost and flash when affordable.
 > * A bottom skill bar.
 > * Top right: actual-damage DPS with MEGA, GIGA, TERA tier names (powers of 1,000), smoothed with a 0.15 to 0.25 s rise and 0.5 to 0.75 s fall. Small FPS counter.
-> * Arc tracks are visible immediately, keep minimum on-screen stroke and text sizes, and grow more opaque as the camera zooms out.
+> * **[APPROVED]** The gameplay HUD stays hidden until the first hostile enemy spawns after the investigating probe's destruction (§2), including on the skip route. The investigating probe does not trigger the HUD. Orbit titles, diagnostics and the skip bar are cinematic overlays and can appear beforehand.
+> * Once the gameplay HUD appears, arc tracks are visible, keep minimum on-screen stroke and text sizes, and grow more opaque as the camera zooms out.
 > * Review three states: healthy, low VIT and shielded.
 
 ### Cards [BUILT]
@@ -541,6 +595,9 @@ The only place an open question is written. Inline tags point here by ID.
 | O-27 | Card art generator | Card art claims to be generated by a script that was never exported. Card art can only be edited by hand until it is recovered or rebuilt. |
 | O-28 | SLC charges | One charge at base and a second from Long Goodbye. An older version said two at base. Confirm. |
 | O-29 | Omniversal | Approved as a seventh rarity above Mythic. **Decided 2026-10-30:** Omniversal cards are game-changing, beyond Mythic power. Still undecided: how they are earned and their offer weight; until then they are never offered. |
+| O-30 | Opening timing and first encounter | Set shot durations, exploration trigger, needle distances/placement bounds, warning/perimeter timing and behavior, first hostile families/count/release rate and subsequent needle triggers. Define when the combat clock starts. Clarify whether opening needles are normal Spires or special structures (general roster O-16 does not settle the first swarm). Set the Space hold duration, early-release behavior, skip availability, capsule exit/player-ready state on skip, whether firing is already latched on skip, and Space release handoff to SLC. |
+| O-31 | Opening diagnostics and mission records | Write the diagnostic lines and establish sensor baselines/anomalies. Define whether previous mission time is a timestamp or elapsed duration, its exact format and first-life display; define previous-mission extracted and lifetime-accumulated NVN, when each record is saved, and when life iteration increments. These new records do not yet define changes to Echoes or in-run NVN. |
+| O-32 | Persistent rifle fire interactions | First LMB activation now starts rifle fire for the rest of the round (§3). Define its interaction with CLR's double-click/charge interruption, the existing firing movement penalty and free-running behavior, and any pre-Sensor firing availability. |
 
 ## 17. Excluded ideas
 Kept for reference only; not in the game.
