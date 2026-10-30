@@ -1,0 +1,30 @@
+{
+ "meta": {
+  "version": 39,
+  "ui": 41,
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+  "viewport": "1280x720",
+  "dpr": 1,
+  "date": "2026-10-30T19:09:20.275Z",
+  "harness": "headless Chromium + SwiftShader (relative comparisons only)",
+  "pageErrors": []
+ },
+ "results": [
+  {
+   "id": "bmr-4000",
+   "scenario": "4,000 probes, BLK firing",
+   "avgFps": 5.5,
+   "p50Ms": 166.7,
+   "p95Ms": 300,
+   "p99Ms": 383.2,
+   "worstMs": 383.2,
+   "slowFramePct": 100,
+   "simMs": 8.78,
+   "drawMs": 2.49,
+   "probes": 4000,
+   "projectiles": 0,
+   "renderer": "WebGL2",
+   "quality": 100
+  }
+ ]
+}
