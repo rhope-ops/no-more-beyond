@@ -63,7 +63,7 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 ## Current task
 <!-- Overwrite this section at every handoff. -->
 - Working on: 2b done (no wrapper chains remain). Next: card sync (subtitles) then republish by 16:00; optional cleanup: move the ~80 startup-assigned functions into declarations with tools/extract.py.
-- Equivalence reference: 948e786 (last commit with intended behavior changes). When you
+- Equivalence reference: 60dc0c4 (last commit with intended behavior changes). When you
   intentionally change behavior, commit it on its own and make that commit the new reference.
 - Deadline: playable build republished by 16:00 CT on 2026-10-30.
 - Decisions recorded 2026-10-30: SLC/SWP Generation use placeholder values (flagged in the
