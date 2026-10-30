@@ -73,12 +73,20 @@ Ground text never follows the aim. It appears only for one-off moments: a skill 
 - Replaces the current readiness notices beside the NVN arc.
 - Cost: one cached word stamp per message plus the digit sheet.
 
-## 5b. One-off notice placement (two candidates)
+## 5b. One-off notices: radial, two sides
 
-- **Arced outside the ring:** each notice curves along the near side of the HUD ring, just outside it, centred under OVR; newest closest to the ring, the detail line (key and cost) in smaller type just beyond, a short arc underline.
-- **Angled to the right:** notices lie flat on the ground to the right of the ring along the axis that runs up-right, left-aligned at a short leader tick from the ring; newest on top, older ones stepping down and away.
+Notices run radially out from the character, in the ground plane, always reading left to right on screen:
+- **Ready messages on the right** (`NAM RDY`, `SLC RDY`): cyan, with key and cost in smaller type further out.
+- **Alerts on the left** (`VIT CRITICAL`, `ADAPTIVE SHIELD`, `OVR ENGAGED`): periwinkle for status, vermilion for danger. On the left the main word sits nearest the ring and its detail extends outward, mirroring the right side.
+- A short tick links each notice to the ring. Further messages on the same side fan out about 11–12° apart; newest on the main axis. Each fades after 2.25 s.
 
-Both stay centred on the HUD ring, never rotate with aim, fade after 2.25 s, and use vermilion only for danger.
+Orientation candidates (ground angles; screen right is −45°, screen left 135°):
+
+| Preset | Ready axis | Alert axis | Fan |
+|---|---|---|---|
+| Level | −45° (straight right) | 135° (straight left) | ±12° |
+| Raised | −78° (up-right) | 168° (up-left) | fans upward |
+| Lowered | −12° (down-right) | 102° (down-left) | fans downward |
 
 ## 5a. HUD mapping (every current element)
 

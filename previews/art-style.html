@@ -127,9 +127,10 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
       <button type="button" id="tr-1" aria-pressed="false">Terrain · Obsidian array</button>
       <button type="button" id="tr-2" aria-pressed="false">Terrain · Shattered plain</button>
     </div>
-    <div class="toolbar" role="group" aria-label="Notice style">
-      <button type="button" id="ev-arc" aria-pressed="true">RDY · Arced outside ring</button>
-      <button type="button" id="ev-angled" aria-pressed="false">RDY · Angled to the right</button>
+    <div class="toolbar" role="group" aria-label="Notice orientation">
+      <button type="button" id="or-0" aria-pressed="true">Notices · Level</button>
+      <button type="button" id="or-1" aria-pressed="false">Notices · Raised</button>
+      <button type="button" id="or-2" aria-pressed="false">Notices · Lowered</button>
     </div>
     <div class="toolbar" role="group" aria-label="HUD state">
       <button type="button" id="hud-toggle" aria-pressed="true">HUD on</button>
@@ -481,12 +482,12 @@ addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 
 /* ================= HUD mockups: four layouts, one state model ================= */
 const HUD={on:true,variant:'A',mode:'healthy',nvn:72,nvnMax:100,vit:84,vitMax:100,shield:0,shieldMax:60,level:24,xp:.62,slcMax:3,slc:2,slcCd:.4,slcSec:2.2,
-  ovr:1,ovrActive:false,ovrT:0,slow:0,ovrCap:2,speed:1,collapse:-1,engage:-1,ovrIdle:0,fxMode:3,bubble:66,evStyle:'arc',dps:12.4e12,dpsShow:12.4e12,time:462,kills:18240,
+  ovr:1,ovrActive:false,ovrT:0,slow:0,ovrCap:2,speed:1,collapse:-1,engage:-1,ovrIdle:0,fxMode:3,bubble:66,evStyle:'radial',orient:0,dps:12.4e12,dpsShow:12.4e12,time:462,kills:18240,
   skills:{BMR:{key:'LMB',cost:0,cd:0,sec:0},SLC:{key:'SPACE',cost:0,cd:0,sec:0},SWP:{key:'RMB',cost:25,cd:2.1,sec:6},NAM:{key:'Q',cost:40,cd:5.2,sec:9},DRN:{key:'R',cost:30,cd:1.2,sec:12,auto:true},CLR:{key:'HOLD LMB',cost:20,cd:3.5,sec:7}},
   events:[],hit:0,hitA:0};
 const SKILL_ORDER=['BMR','SLC','SWP','NAM','DRN','CLR'],CAST=['CLR','SWP','DRN','NAM'];
 function groundAxis(aim){return Math.abs(Math.cos(aim))>=Math.abs(Math.sin(aim))?0:-Math.PI/2}
-function hudEvent(text,sub,danger){const rot=HUD.events.length?HUD.events[HUD.events.length-1].rot:groundAxis(P.aim);HUD.events.unshift({text,sub,danger,t:0,rot});if(HUD.events.length>3)HUD.events.length=3}
+function hudEvent(text,sub,danger){HUD.events.unshift({text,sub,danger,t:0});if(HUD.events.length>6)HUD.events.length=6}
 function setMode(m){HUD.mode=m;
   if(m==='healthy'){HUD.vit=84;HUD.shield=0}
   if(m==='low'){HUD.vit=17;HUD.shield=0;HUD.hit=1;HUD.hitA=-2.4;hudEvent('VIT CRITICAL','017 · REGEN 1.2/S',true)}
@@ -666,26 +667,24 @@ function drawBar(g,leftPanel){
     tag(g,cx,y0+h+9,s.key,TXT.dim,7,'c')}
   TS=ts0;g.restore();
 }
-// One-off notices (RDY, shield, warnings). Two presentations to compare; both sit in the ground plane, centred on the HUD ring.
+// One-off notices, radial from the character: READY messages fan out on the right, ALERTS on the left.
+// Each preset sets the axis angle for each side (ground degrees; screen right = -45, screen left = 135) and the fan step.
+const NOTICE_ORIENT=[
+  {name:'Level',   ready:-45, alert:135, step:12},   // straight out to either side
+  {name:'Raised',  ready:-78, alert:168, step:-11},  // up and out, fanning upward
+  {name:'Lowered', ready:-12, alert:102, step:11}];  // down and out, fanning downward
 function drawHUDEvents(g,Z,cx,cy){
-  const R=RING.R,k=1.6*UI/Z;
-  HUD.events.forEach((e,i)=>{const a=Math.min(1,e.t/.12)*Math.min(1,(2.25-e.t)/.5);if(a<=0)return;const slide=(1-Math.min(1,e.t/.25));
-    const col=e.danger?C.danger:C.sys,subCol=e.danger?'#ffd9cc':'#a9eef8';
+  const R=RING.R,o=NOTICE_ORIENT[HUD.orient||0],side={ready:0,alert:0};
+  HUD.events.forEach(e=>{const a=Math.min(1,e.t/.12)*Math.min(1,(2.25-e.t)/.5);if(a<=0)return;
+    const ready=/RDY$/.test(e.text),kind=ready?'ready':'alert',j=side[kind]++,slide=1-Math.min(1,e.t/.25);
+    const ang=(ready?o.ready:o.alert)+(ready?o.step:-o.step)*j,col=e.danger?C.danger:ready?C.sys:C.lvl,subCol=e.danger?'#ffd9cc':ready?'#a9eef8':'#b9c3d6';
+    const r0=R+(ready?15:(o.alert>95&&o.alert<150?33:15))+slide*6,px=11.5;
     g.save();groundXform(g,Z,W/2-(cx-cy)*ISO.a*Z,H/2-(cx+cy)*ISO.b*Z);g.translate(P.x-10,P.y-10);
-    if(HUD.evStyle==='arc'){
-      // Arc: curved along the near side of the ring, outside it; newest closest to the ring
-      const r0=R+20+i*20+slide*4;
-      arcText(g,e.text,45,r0,11.5,col,a,Z);arcText(g,e.sub,45,r0+8,7,subCol,a*.9,Z);
-      const sp=arcSpan(e.text,r0,11.5,Z);g.strokeStyle=col;g.globalAlpha=a*.6;g.lineWidth=1/Z;g.beginPath();g.arc(0,0,r0-4.4,(45-sp/2-3)*DEG,(45+sp/2+3)*DEG);g.stroke();g.globalAlpha=1;
-    }else{
-      // Angled: laid flat to the right of the ring along the ground axis that runs up-right, left-aligned at a leader tick; newest on top
-      const ang=-60*DEG,ax=Math.cos(ang)*(R+12),ay=Math.sin(ang)*(R+12);
-      g.translate(ax,ay);g.rotate(-Math.PI/2);
-      const big0=textStamp(e.text,12.5,600,col),sm0=textStamp(e.sub,7.5,600,subCol),big={c:big0.c,w:big0.w*k,h:big0.h*k,tw:(big0.tw||big0.w)*k},sm={c:sm0.c,w:sm0.w*k,h:sm0.h*k};
-      const yy=i*(big.h+sm.h+9)+slide*5,x0=8+slide*6;g.globalAlpha=a;
-      g.strokeStyle=col;g.lineWidth=1.2/Z;g.beginPath();g.moveTo(0,yy+big.h*.5);g.lineTo(x0-2,yy+big.h*.5);g.stroke();
-      g.globalAlpha=a*.55;g.lineWidth=1/Z;g.beginPath();g.moveTo(x0,yy+big.h+.5);g.lineTo(x0+big.tw+8,yy+big.h+.5);g.stroke();g.globalAlpha=a;
-      g.drawImage(big.c,x0-4*k,yy,big.w,big.h);g.drawImage(sm.c,x0-4*k,yy+big.h+1.5,sm.w,sm.h);g.globalAlpha=1}
+    // short tick from the ring to the text marks which side and which axis
+    const rad=ang*DEG;g.strokeStyle=col;g.globalAlpha=a*.7;g.lineWidth=1.2/Z;g.beginPath();g.moveTo(Math.cos(rad)*(R+6),Math.sin(rad)*(R+6));g.lineTo(Math.cos(rad)*(r0-3),Math.sin(rad)*(r0-3));g.stroke();g.globalAlpha=1;
+    radialText(g,e.text,ang,r0,px,col,a,Z);
+    const st=textStamp(e.text,px*UI,600,col),mainW=(st.tw||st.w)/Z;
+    radialText(g,e.sub,ang,r0+mainW+5,7.5,subCol,a*.9,Z);
     g.restore()})}
 /* ================= OVR post effect: one full-screen pass, only while dilation is visible ================= */
 const FX=(()=>{const cv=document.getElementById('fx');let gl=null;try{gl=cv.getContext('webgl',{alpha:false,antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:false})}catch(e){}
@@ -865,7 +864,7 @@ resize();addEventListener('resize',resize);
 const VARS=['A','B','C','D'];for(const v of VARS)document.getElementById('v-'+v).addEventListener('click',()=>{HUD.variant=v;for(const k of VARS)document.getElementById('v-'+k).setAttribute('aria-pressed',String(k===v))});
 for(let i=0;i<4;i++)document.getElementById('fx-'+i).addEventListener('click',()=>{HUD.fxMode=i;for(let k=0;k<4;k++)document.getElementById('fx-'+k).setAttribute('aria-pressed',String(k===i));HUD.ovr=1;HUD.ovrActive=false;HUD.collapse=-1;engageOVR()});
 for(let i=0;i<3;i++)document.getElementById('tr-'+i).addEventListener('click',()=>{setTerrain(i);for(let k=0;k<3;k++)document.getElementById('tr-'+k).setAttribute('aria-pressed',String(k===i))});
-for(const v of ['arc','angled'])document.getElementById('ev-'+v).addEventListener('click',()=>{HUD.evStyle=v;for(const k of ['arc','angled'])document.getElementById('ev-'+k).setAttribute('aria-pressed',String(k===v));hudEvent('NAM RDY','Q · 40 NVN');setTimeout(()=>hudEvent('SLC RDY','SPACE · 3 CHARGES'),350)});
+for(let i=0;i<3;i++)document.getElementById('or-'+i).addEventListener('click',()=>{HUD.orient=i;for(let k=0;k<3;k++)document.getElementById('or-'+k).setAttribute('aria-pressed',String(k===i));HUD.events.length=0;hudEvent('NAM RDY','Q · 40 NVN');setTimeout(()=>hudEvent('VIT CRITICAL','017 · REGEN 1.2/S',true),200);setTimeout(()=>hudEvent('SLC RDY','SPACE · 3'),400);setTimeout(()=>hudEvent('ADAPTIVE SHIELD','045 ABSORB'),600)});
 const MODES=['healthy','low','shield','ovr'];for(const m of MODES)document.getElementById('m-'+m).addEventListener('click',()=>{setMode(m);for(const k of MODES)document.getElementById('m-'+k).setAttribute('aria-pressed',String(k===m))});
 document.getElementById('hud-toggle').addEventListener('click',e=>{HUD.on=!HUD.on;e.currentTarget.setAttribute('aria-pressed',String(HUD.on));e.currentTarget.textContent=HUD.on?'HUD on':'HUD off'});
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{stampCache.clear()});
