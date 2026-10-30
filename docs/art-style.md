@@ -123,11 +123,20 @@ No flashing faster than 3 per second over large areas (photosensitivity). `prefe
 
 The style is mostly thin edges and empty interiors, which is the cheapest thing a GPU can draw: little overdraw, and the same atlas stamps reused. See `docs/tasks/art-overhaul.md` §3 for the full rules (baked atlases, instancing, SDF rings, digit atlas, three LOD tiers, zero per-frame allocation).
 
+## 8a. Terrain
+
+Dark lunar basalt baked once into a 1,024-unit tile: two-hue regolith noise, faint ancient flow ridges, power-law craters (lit rim on the light side, shadowed bowl, central peaks on the largest, ejecta rays on the four biggest), branching fissures with pale lips, about 190 angular boulders with cast shadows clustered near craters, wind-blown dust streaks, and machine seams beneath the dust that strengthen as the camera widens. Runtime cost is one pattern fill (the game already caches the floor and redraws it only when the view moves).
+
 ## 9. OVR time dilation (preview behaviour)
 
 - World clock uses the game's own curve: about 99% slow at engage, back-loaded recovery to real time over the capacity (2.00 s base). Enemies, enemy shots, artillery and spawns run on the world clock; the player, the player's shots and all cooldowns run in real time.
-- Bubble: clear glass, no tint or full-screen pass. A doubled chromatic limb (rose / white / cyan strokes, additive) on the ground around the player, an ice-blue outer line and inner tick ring.
-- Collapse: one expanding white ring with radial ice-blue ticks over 0.85 s.
+- Effect is one WebGL pass over the world layer (the HUD sits on its own layer and stays sharp), active only while dilation is visible:
+  - inside the bubble: clear, untouched;
+  - the limb: thick-glass refraction with a slow 6-lobe wobble, a doubled limb (cyan inner, violet-rose outer, white core) and quarter-second ticks;
+  - outside: the frozen world, desaturated toward ice blue and slightly darkened, chromatic split that grows with distance, a radial time-smear toward the bubble, and slow ripples travelling outward;
+  - engage: a refracting shockwave ring sweeps from the player to the screen edge in 0.5 s;
+  - collapse: an implosion-then-release wave with radiant violet rays over 0.85 s.
+- Cost: one full-screen fragment pass (about 16 texture reads per pixel) during the ~2 s window only. In the game it should run on the bubble's screen region plus margin (as the current optics pass already does with a 512 px region) or at half resolution at 4K. Canvas fallback draws the limb and collapse ring only.
 - HUD: OVR arc carries a tick every 0.25 s of capacity, drains from both ends while active, refills symmetrically over 3× the used time. Text reads `−97%  1.32S` (live world slowdown and remaining time, fixed-width digits).
 
 ## 10. Orbit rings behind models
