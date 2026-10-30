@@ -1,5 +1,11 @@
 /* v27 / Ashen Relic + Obsidian Array.
    Cached artwork, pooled loot and shared simulation clock. No new animation loop. */
+function resetRelicLoot(){
+ // Steps run in the order the former wrapper layers ran.
+ resetRelicLootBase();
+ resetRelicLootAfterSiege();
+}
+
 const RELIC={startZoom:2.35,lootLimit:768,lootCell:16,mergeCell:64,crawlerBudget:128,spireDebrisBudget:36};
 const relicArt={},relicLootGrid=new Map(),relicCrawlers=[],relicLensFrames=[];
 const relicMuzzles=[[243.85,105.54],[238.58,115.82],[146.81,128.64],[90.24,141.32],[12.45,83.92],[43.23,58],[42.05,65.71],[223.47,41.89]];
@@ -89,7 +95,7 @@ function unlinkRelicLoot(g){
  if(!b.length)relicLootGrid.delete(g.lootKey);
  g.lootBucket=null;g.lootSlot=-1;
 }
-function resetRelicLoot(){relicLootGrid.clear();relicMergeSerial=0;relicAbsorb=0;}
+function resetRelicLootBase(){relicLootGrid.clear();relicMergeSerial=0;relicAbsorb=0;}
 function closestRelicLoot(x,y){
  const cx=Math.floor(x/64),cy=Math.floor(y/64);let best=null,bestD=Infinity;
  for(let xx=cx-1;xx<=cx+1;xx++)for(let yy=cy-1;yy<=cy+1;yy++){

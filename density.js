@@ -1,4 +1,10 @@
 /* 30k swarm support, durable spires and a fixed 128-sprite NAM intake pool. */
+function snapshotNabIntake(e,n){
+ // Steps run in the order the former wrapper layers ran.
+ snapshotNabIntakeBase(e,n);
+ snapshotNabIntakeAfterMoon(e,n);
+}
+
 const spentSpires=new Set(),namIntake=Array.from({length:128},()=>({life:0}));let namIntakeCursor=0,rubbleArt=null,rockChip=null,swarmBirthScale=1;
 function resetDensity(){swarmBirthScale=1;clearSpatialGrid();spireBodyGrid.clear();spentSpires.clear();namIntakeCursor=0;for(const q of namIntake)q.life=0;buildRubbleArt()}
 function isSpentSpire(r){return spentSpires.has(hiveKey(r))}
@@ -15,7 +21,7 @@ function damageSpireCircle(x,y,radius,damage,source=damageSource){for(const h of
 function bulletRockHit(r,ax,ay,bx,by,damage){if(isSpentSpire(r))return false;const h=liveSpire(r);if(h){if(!hitsSpire(r,ax,ay,bx,by,3))return false;hurtSpire(h,damage);return true}return segmentDistSq(r.x,r.y,ax,ay,bx,by)<(solidRadius(r)*.85)**2}
 function drawRubbleField(){let chips=36;for(const h of hives.values()){if(!h.destroyed||!visible(h.r.x,h.r.y,150))continue;const age=time-h.destroyedAt,alpha=Math.min(1,Math.max(0,(GAME.spires.rubbleSeconds-age)/2)),r=h.r,size=r.r*2.8;ctx.save();ctx.globalAlpha=alpha;ctx.drawImage(rubbleArt,r.x-size/2,r.y-size/2,size,size);if(age<.85&&chips>0){if(age<.5){const f=age/.5;ctx.globalAlpha=alpha*(1-f)*.65;ctx.strokeStyle='#bce4de';ctx.lineWidth=3*(1-f);ctx.beginPath();ctx.arc(r.x,r.y,r.r*(1+f*1.5),0,Math.PI*2);ctx.stroke();ctx.globalAlpha=alpha*(1-f)*.45;ctx.drawImage(glowSprite,r.x-r.r*1.8,r.y-r.r*.9,r.r*3.6,r.r*1.8);ctx.globalAlpha=alpha}for(let i=0;i<3&&chips>0;i++,chips--){const a=hash(r.seed,i)*Math.PI*2,d=age*(45+i*28),x=r.x+Math.cos(a)*d,y=r.y+Math.sin(a)*d-110*age+120*age*age;ctx.save();ctx.translate(x,y);ctx.rotate(a+age*3);ctx.drawImage(rockChip,-9,-9,18,18);ctx.restore()}}ctx.restore()}}
 
-function snapshotNabIntake(e,n){if(n.captured>=128&&n.captured%128!==0)return;if(!visible(e.x,e.y,40))return;const q=namIntake[namIntakeCursor++%128];q.x=e.x;q.y=e.y;q.type=e.type;q.id=e.id;q.giant=e.giant;q.scale=(e.elite?GAME.elites.scale:1)*(e.bodyScale||1)/(e.giant?3:1);q.life=q.duration=.24+(e.id%7)*.018;q.turn=e.id%2?1:-1}
+function snapshotNabIntakeBase(e,n){if(n.captured>=128&&n.captured%128!==0)return;if(!visible(e.x,e.y,40))return;const q=namIntake[namIntakeCursor++%128];q.x=e.x;q.y=e.y;q.type=e.type;q.id=e.id;q.giant=e.giant;q.scale=(e.elite?GAME.elites.scale:1)*(e.bodyScale||1)/(e.giant?3:1);q.life=q.duration=.24+(e.id%7)*.018;q.turn=e.id%2?1:-1}
 function updateNabIntake(dt){for(const q of namIntake)if(q.life>0)q.life=Math.max(0,q.life-dt)}
 
 function buildRubbleArt(){if(rubbleArt)return;rubbleArt=document.createElement('canvas');rubbleArt.width=rubbleArt.height=128;const g=rubbleArt.getContext('2d');for(let i=0;i<16;i++){const x=64+(hash(i,5)-.5)*95,y=64+(hash(i,8)-.5)*70,r=8+hash(i,19)*15;g.fillStyle=['#3a2b31','#241f28','#634747'][i%3];g.strokeStyle='#755045';g.lineWidth=.6;g.beginPath();g.moveTo(x-r,y);g.lineTo(x-r*.3,y-r*.65);g.lineTo(x+r*.7,y-r*.3);g.lineTo(x+r,y+r*.4);g.lineTo(x-r*.4,y+r*.55);g.closePath();g.fill();g.stroke()}rockChip=document.createElement('canvas');rockChip.width=rockChip.height=24;const c=rockChip.getContext('2d');c.fillStyle='#64484a';c.strokeStyle='#b77f61';c.beginPath();c.moveTo(2,10);c.lineTo(10,2);c.lineTo(22,9);c.lineTo(18,22);c.lineTo(5,19);c.closePath();c.fill();c.stroke()}

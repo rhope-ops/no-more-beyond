@@ -1,10 +1,16 @@
 /* Bounded, data-driven abilities, pickups and cached audio. */
+function cancelAim(){
+ // Steps run in the order the former wrapper layers ran.
+ cancelAimBase();
+ cancelAimAfterConvergence();
+}
+
 let nabAim=false,nab=null,nabFx=null,nabClock=0,lastRightDown=-10,lastRightX=0,lastRightY=0,pickupNotice='',pickupNoticeUntil=0;
 let nextPowerupDropAt=0,nabCastId=0;const powerups=[],powerupPool=[],powerupSprites=[],soundBank=new Map();let audioMaster=null,nabOrb=null;const audioVoices=[],audioLast=new Map();const pullMetrics={captured:0};
 
 function timeScale(){return dashAim||nabAim||pathAim?GAME.shared.chrono.scale:1}
 function resetArsenal(){for(const q of namIntake)q.life=0;nabAim=false;nab=null;nabFx=null;lastRightDown=-10;pickupNoticeUntil=0;while(powerups.length)powerupPool.push(powerups.pop());pullMetrics.captured=0;nextPowerupDropAt=GAME.powerupPacing.firstDropAfter;buildArsenalArt();if(audioCtx){clearAudioVoices();warmSounds()}}
-function cancelAim(){cancelCLR();pathAim=false;dashAim=false;nabAim=false;laser=false}
+function cancelAimBase(){cancelCLR();pathAim=false;dashAim=false;nabAim=false;laser=false}
 
 
 function nabTarget(){let q=mouseWorld(mouse.x,mouse.y),dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy),range=p.nabRange*overScale()*weaponReach();if(len>range){q.x=p.x+dx/len*range;q.y=p.y+dy/len*range}return q}

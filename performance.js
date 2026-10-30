@@ -1,4 +1,10 @@
 /* Bounded frame scheduling, resolution and on-device diagnostics. */
+function recordFrame(sim,draw,rawDt){
+ // Steps run in the order the former wrapper layers ran.
+ recordFrameBase(sim,draw,rawDt);
+ recordFrameAfterAdaptiveSwarm(sim,draw,rawDt);
+}
+
 let sceneDirty=true,drawState='',lastPerfPanelAt=-1,qualityScale=1,frameAccumulator=0,lastQualityChange=0,floorDirty=true,renderTileW=0,renderTileH=0,renderTileSize=8,renderTiles=new Uint8Array(0),gpuStatus='Canvas fallback: WebGL2 not initialized',showPerf=false;
 const perf={simMs:0,drawMs:0,drawn:0,culled:0,frames:0,logicTicks:0,fillPixels:0,slowFrames:0};const floorPose={x:NaN,y:NaN,hives:-1};
 function prepareRenderTiles(){renderTileSize=Math.max(2,Math.round(8*cameraZoom));let w=Math.ceil(W/renderTileSize)+2,h=Math.ceil(H/renderTileSize)+2;if(w!==renderTileW||h!==renderTileH){renderTileW=w;renderTileH=h;renderTiles=new Uint8Array(w*h)}else renderTiles.fill(0);perf.drawn=0;perf.culled=0}
@@ -12,4 +18,4 @@ function hudSet(el,key,value,apply){const c=el.__hud||(el.__hud={});if(c[key]===
 function togglePerformance(){showPerf=!showPerf;$('performance').classList[showPerf?'remove':'add']('hidden');updatePerformancePanel(true)}
 function updatePerformancePanel(force=false){if(!showPerf||(!force&&elapsed-lastPerfPanelAt<.25))return;lastPerfPanelAt=elapsed;const engine=gpuSwarm&&!gpuSwarm.isContextLost()?'WebGL2 batch':'Canvas fallback';$('performance').textContent=`${engine}\n${gpuStatus}\n${state==='play'?fps+' displayed FPS':state.toUpperCase()+' PAUSE'} · simulation capped at 60 Hz\nCPU simulation ${perf.simMs.toFixed(2)} ms · drawing/submission ${perf.drawMs.toFixed(2)} ms\n${enemies.length} probes · ${bullets.length+hostile.length} projectiles\n${perf.drawn} sprites drawn · ${perf.culled} fully overlapping sprites skipped\n${canvas.width} × ${canvas.height} internal · quality ${Math.round(qualityScale*100)}% · cosmetics ${signalQuiet?'reduced':'adaptive'}\nNAM XP retained: 100% / shared crystal merging · F3 closes this panel`}
 function adaptResolution(now){if(state!=='play'||perf.frames<120||now-lastQualityChange<4000)return;let next=qualityScale;if(fps<58)next=Math.max(.7,qualityScale-.1);else if(fps>=60&&qualityScale<1&&perf.simMs+perf.drawMs<9.5&&now-lastQualityChange>8000)next=Math.min(1,qualityScale+.05);if(Math.abs(next-qualityScale)>.01){qualityScale=next;lastQualityChange=now;resize();floorDirty=true}}
-function recordFrame(sim,draw,rawDt){perf.simMs=perf.simMs*.92+sim*.08;perf.drawMs=perf.drawMs*.92+draw*.08;perf.frames++;if(rawDt>.025)perf.slowFrames++;updatePerformancePanel()}
+function recordFrameBase(sim,draw,rawDt){perf.simMs=perf.simMs*.92+sim*.08;perf.drawMs=perf.drawMs*.92+draw*.08;perf.frames++;if(rawDt>.025)perf.slowFrames++;updatePerformancePanel()}

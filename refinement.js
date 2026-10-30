@@ -27,7 +27,7 @@ function installRefinement(){
  const originalDrawOffer=drawOffer;drawOffer=function(...args){const u=originalDrawOffer(...args);if(u?.unlock)u.tier=RARITIES[0];return u;};
  
  const originalRender=renderOffers;renderOffers=function(){originalRender();enhanceOfferCards();$('draft-title').textContent=p.loadoutChosen?'Choose an adaptation.':'Acquire a weapon.';$('draft-copy').textContent=p.loadoutChosen?'The field pauses. Integrate one mutation.':'BLK stays equipped. Select the next tool in your arsenal.';$('draft-info').textContent=p.loadoutChosen?p.cardChoices+' choices · '+p.banishes+' banishes · '+runBans.size+' excluded':'SELECT YOUR FIRST WEAPON · BLK REMAINS EQUIPPED';};
- const oldDescription=extraDescription;extraDescription=function(u){if(u.unlock)return WEAPON_INFO[u.weapon][2];if(u.id==='pathWidth')return 'CLR arc +'+Math.round(25*u.tier.power)+'%. Current '+Math.round(clrHalfAngle()*360/Math.PI)+'°; maximum 170°.';return oldDescription(u);};const arcCard=EXTRA_UPGRADES.find(u=>u.id==='pathWidth');arcCard.nick='CLR Arc';arcCard.requires=()=>clrHalfAngle()<170*Math.PI/360-1e-8;
+ const arcCard=EXTRA_UPGRADES.find(u=>u.id==='pathWidth');arcCard.nick='CLR Arc';arcCard.requires=()=>clrHalfAngle()<170*Math.PI/360-1e-8;
  
  
  
@@ -49,3 +49,6 @@ function installRefinement(){
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
 function startAfterRefinement(){p.unlocked={BLK:true};p.loadoutChosen=false;p.autoSweep=p.autoDrone=p.castSweep=p.castNam=false;clrHolding=false;clrWindup=0;lastClrClick=-10;for(const q of aftermath)q.life=0;aftermathCursor=0;updateAbilityDock(.1);}
+
+/* extraDescription() steps from this module (formerly a wrapper layer); called in order by extraDescription(). */
+function extraDescriptionBeforeRefinement(u){if(u.unlock)return WEAPON_INFO[u.weapon][2];if(u.id==='pathWidth')return 'CLR arc +'+Math.round(25*u.tier.power)+'%. Current '+Math.round(clrHalfAngle()*360/Math.PI)+'°; maximum 170°.';}

@@ -45,8 +45,8 @@ function installAdaptiveSwarm(){
  GAME.swarmDensity={...SWARM_DENSITY,default:'auto',modes:['auto','standard','extended']};
  const load=loadMeta;loadMeta=function(){let raw=null;try{raw=JSON.parse(localStorage.getItem('nmb-progression-v1')||'null');}catch{}load();meta.settings.swarmDensity=['auto','standard','extended'].includes(raw?.settings?.swarmDensity)?raw.settings.swarmDensity:'auto';meta.version=31;saveMeta();};
  $('start').onclick=start;$('again').onclick=start;
- const record=recordFrame;recordFrame=function(sim,draw,rawDt){record(sim,draw,rawDt);observeSwarmFrame(sim,draw,rawDt);};
- const open=openRunSettings;openRunSettings=function(){open();updateSwarmSetting();pauseSwarmSampling();};
+ 
+ 
  
  const panel=updatePerformancePanel;updatePerformancePanel=function(force=false){const due=force||elapsed-lastPerfPanelAt>=.25;panel(force);if(showPerf&&due)$('performance').textContent+='\nSwarm '+swarmModeName()+' / '+SWARM_LIMIT.toLocaleString()+' ceiling / '+swarmGovernor.ceiling.toLocaleString()+' maximum\n'+swarmGovernor.status+' / p95 '+swarmGovernor.p95+'ms frame time';};
  const history=recordRun;recordRun=function(...args){const already=runRecorded,earned=history(...args);if(!already&&runRecorded){const run=meta.runs.at(-1);if(run){run.swarmMode=swarmGovernor.mode;run.swarmModes=swarmGovernor.modes;run.swarmPeak=swarmGovernor.peakPopulation;run.swarmBudgetLow=swarmGovernor.low;run.swarmBudgetHigh=swarmGovernor.high;saveMeta();}}return earned;};
@@ -58,3 +58,9 @@ function startAfterAdaptiveSwarm(){if(state==='play')resetAdaptiveSwarm();}
 
 /* initPressureUI() steps from this module (formerly a wrapper layer); called in order by initPressureUI(). */
 function initPressureUIAfterAdaptiveSwarm(){$('open-settings').onclick=openRunSettings;$('pause-settings').onclick=openRunSettings;$('setting-swarm-density').onchange=e=>applySwarmMode(e.target.value);resetAdaptiveSwarm();}
+
+/* recordFrame() steps from this module (formerly a wrapper layer); called in order by recordFrame(). */
+function recordFrameAfterAdaptiveSwarm(sim,draw,rawDt){observeSwarmFrame(sim,draw,rawDt);}
+
+/* openRunSettings() steps from this module (formerly a wrapper layer); called in order by openRunSettings(). */
+function openRunSettingsAfterAdaptiveSwarm(){updateSwarmSetting();pauseSwarmSampling();}

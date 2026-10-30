@@ -1,4 +1,10 @@
 /* v28 / Siege. Bounded boss simulation, earned progression and run controls. */
+function openRunSettings(){
+ // Steps run in the order the former wrapper layers ran.
+ openRunSettingsBase();
+ openRunSettingsAfterAdaptiveSwarm();
+}
+
 const SIEGE={bossLimit:4,coreLimit:16,shotLimit:1600,breachBatch:32,deathsPerFrame:768,critOverflow:.1};
 const siegeBosses=[],siegeBreachBands=new Float64Array(8),siegeNamTargets=[];
 const siegeLootNear=new Array(4096),siegeLootNearKeys=new Int32Array(4096);
@@ -16,7 +22,7 @@ function updateSiegeControlCopy(){
  const k=upgradeKeyLabel();$('foot').children[0]&&($('foot').children[0].textContent='WASD MOVE · LMB BLK · RMB POINT SWP · SPACE SLC · Q NAM · DOUBLE LMB + HOLD CLR · R DRN · '+k+' UPGRADES · TAB DAMAGE · ` DEV PAUSE · ESC SETTINGS');
  $('upgrade-bank').setAttribute('aria-label','Press '+k+' to choose all '+pendingUpgrades+' banked upgrades');
 }
-function openRunSettings(){settingsReturn=['play','pause'].includes(state)?'pause':'menu';if(settingsReturn==='pause'){state='settings';cancelAim();mouse.down=false;$('paused').classList.add('hidden');}openScreen('settings-screen');$('setting-upgrade-key').textContent=upgradeKeyLabel();$('setting-sound').checked=meta.settings.sound;$('setting-shake').checked=meta.settings.shake;$('setting-flourishes').checked=meta.settings.flourishes;}
+function openRunSettingsBase(){settingsReturn=['play','pause'].includes(state)?'pause':'menu';if(settingsReturn==='pause'){state='settings';cancelAim();mouse.down=false;$('paused').classList.add('hidden');}openScreen('settings-screen');$('setting-upgrade-key').textContent=upgradeKeyLabel();$('setting-sound').checked=meta.settings.sound;$('setting-shake').checked=meta.settings.shake;$('setting-flourishes').checked=meta.settings.flourishes;}
 function closeRunSettings(){bindingUpgrade=false;$('settings-screen').classList.add('hidden');if(settingsReturn==='pause'){state='pause';$('paused').classList.remove('hidden');}else goHome();sceneDirty=true;}
 
 
@@ -126,8 +132,8 @@ function installSiege(){
  const gemNear=closestRelicLoot;closestRelicLoot=function(x,y){const cx=Math.floor(x/64),cy=Math.floor(y/64),slot=(cx&63)*64+(cy&63),key=cx*65536+cy,old=siegeLootNear[slot];if(siegeLootNearKeys[slot]===key&&old?.siegeGemAlive)return old;const q=gemNear(x,y);siegeLootNearKeys[slot]=key;siegeLootNear[slot]=q;return q;};
  const gemAdd=addGem;addGem=function(...args){const n=gems.length;gemAdd(...args);if(gems.length>n)gems.at(-1).siegeGemAlive=true;};addNabGem=addGem;
  
- const lootReset=resetRelicLoot;resetRelicLoot=function(){lootReset();siegeLootNear.fill(null);siegeLootNearKeys.fill(0);};
- const shadow=addRingShadow;addRingShadow=function(...args){if(ringShadows.length>=64)return;return shadow(...args);};
+ 
+ 
  
  enemyXP=siegeEnemyXP;queueNumber=()=>{};drawRingScreen=drawSiegeAuraLabels;boundArsenal=()=>normalizeSiegeBuild(p);
  
@@ -140,7 +146,7 @@ function installSiege(){
  
  
  const emit=emitRingBullets;emitRingBullets=function(x,y,count,angle,spread,power=1){const available=Math.max(0,SIEGE.shotLimit-bullets.length),n=bullets.length;emit(x,y,Math.min(16,count,available),angle,spread,power);for(let i=n;i<bullets.length;i++){const b=bullets[i];b.age=0;b.startX=x;b.startY=y;b.width=Math.min(2.5,p.blkWidth*.45);b.pierce=Math.min(3,p.pierce);}};
- const segment=hitSegment;hitSegment=function(ax,ay,bx,by,width,damage,kind){if(ax*ax+ay*ay<=RING.radius**2&&bx*bx+by*by>RING.radius**2){const q=ringExitPoint(ax,ay,bx,by);bx=q.x;by=q.y;}return segment(ax,ay,bx,by,width,damage,kind);};
+ 
  const awake=awakenSpire;awakenSpire=function(r,...args){const out=awake(r,...args),h=hives.get(hiveKey(r));if(h&&r.spawnRole==='boss'&&!h.siegeHull){h.hp=h.maxHp*=2;h.siegeHull=true;}return out;};
  
  const ascend=beginCataclysm;beginCataclysm=function(){if(state==='play')settleSiegeDeaths(Infinity);return ascend();};
@@ -160,3 +166,12 @@ function updatePressureAfterSiege(dt){if(state==='play'&&drop<=0){updateSiegePro
 /* recycle() steps from this module (formerly a wrapper layer); called in order by recycle(). */
 function recycleBeforeSiege(list,i,pool){const e=list[i];if(list===enemies&&e.bossKind>=0){if(e.hp<=0)siegeBossKills++;const j=siegeBosses.indexOf(e);if(j>=0)siegeBosses.splice(j,1);e.bossKind=-1;}}
 function recycleBeforeSiege(list,i,pool){if(list===gems)list[i].siegeGemAlive=false;}
+
+/* resetRelicLoot() steps from this module (formerly a wrapper layer); called in order by resetRelicLoot(). */
+function resetRelicLootAfterSiege(){siegeLootNear.fill(null);siegeLootNearKeys.fill(0);}
+
+/* addRingShadow() steps from this module (formerly a wrapper layer); called in order by addRingShadow(). */
+function addRingShadowBeforeSiege(args){if(ringShadows.length>=64)return false;return true;}
+
+/* hitSegment() steps from this module (formerly a wrapper layer); called in order by hitSegment(). */
+function hitSegmentBeforeSiege(ax,ay,bx,by,width,damage,kind){if(ax*ax+ay*ay<=RING.radius**2&&bx*bx+by*by>RING.radius**2){const q=ringExitPoint(ax,ay,bx,by);bx=q.x;by=q.y;}}

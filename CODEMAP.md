@@ -85,42 +85,42 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 5 | `recursive-fractal.js` | 3 | 3 | 0 |
 | 6 | `start-fractal.js` | 3 | 3 | 0 |
 | 7 | `catalog.js` | 7 | 0 | 0 |
-| 8 | `arsenal.js` | 8 | 14 | 0 |
-| 9 | `performance.js` | 4 | 10 | 0 |
+| 8 | `arsenal.js` | 8 | 15 | 0 |
+| 9 | `performance.js` | 4 | 11 | 0 |
 | 10 | `progression.js` | 8 | 13 | 0 |
-| 11 | `expansion.js` | 13 | 19 | 0 |
+| 11 | `expansion.js` | 13 | 22 | 0 |
 | 12 | `camera.js` | 0 | 3 | 0 |
-| 13 | `cataclysm.js` | 5 | 12 | 0 |
+| 13 | `cataclysm.js` | 6 | 13 | 0 |
 | 14 | `power.js` | 2 | 6 | 0 |
-| 15 | `flourish.js` | 2 | 6 | 0 |
+| 15 | `flourish.js` | 3 | 7 | 0 |
 | 16 | `drone.js` | 5 | 5 | 0 |
-| 17 | `orbital.js` | 5 | 7 | 0 |
-| 18 | `density.js` | 10 | 24 | 0 |
-| 19 | `moon.js` | 12 | 13 | 6 |
-| 20 | `refinement.js` | 8 | 13 | 7 |
+| 17 | `orbital.js` | 5 | 8 | 0 |
+| 18 | `density.js` | 11 | 25 | 0 |
+| 19 | `moon.js` | 12 | 16 | 4 |
+| 20 | `refinement.js` | 8 | 14 | 6 |
 | 21 | `sculpt.js` | 9 | 11 | 3 |
-| 22 | `pressure.js` | 7 | 17 | 4 |
-| 23 | `ring.js` | 58 | 56 | 20 |
-| 24 | `relic.js` | 38 | 46 | 5 |
-| 25 | `siege.js` | 19 | 29 | 14 |
+| 22 | `pressure.js` | 7 | 18 | 4 |
+| 23 | `ring.js` | 59 | 66 | 14 |
+| 24 | `relic.js` | 38 | 47 | 5 |
+| 25 | `siege.js` | 19 | 33 | 11 |
 | 26 | `siege-art.js` | 29 | 26 | 1 |
-| 27 | `convergence.js` | 30 | 34 | 8 |
-| 28 | `convergence-enemies.js` | 14 | 12 | 3 |
+| 27 | `convergence.js` | 31 | 36 | 7 |
+| 28 | `convergence-enemies.js` | 14 | 13 | 2 |
 | 29 | `convergence-art.js` | 12 | 17 | 5 |
 | 30 | `memory.js` | 18 | 19 | 3 |
 | 31 | `pyramid-data.js` | 18 | 0 | 0 |
-| 32 | `design.js` | 38 | 33 | 29 |
+| 32 | `design.js` | 38 | 36 | 26 |
 | 33 | `drafting.js` | 12 | 29 | 0 |
 | 34 | `card-copy.js` | 12 | 4 | 1 |
 | 35 | `astral.js` | 18 | 18 | 1 |
-| 36 | `adaptive-swarm.js` | 7 | 14 | 5 |
+| 36 | `adaptive-swarm.js` | 7 | 16 | 3 |
 | 37 | `editor-copy.js` | 43 | 0 | 0 |
 | 38 | `nevenite.js` | 11 | 19 | 7 |
 | 39 | `fidelity.js` | 9 | 9 | 1 |
 | 40 | `live-optics.mjs` | 5 | 1 | 0 |
 | 41 | `live-hud.mjs` | 24 | 24 | 1 |
 | 42 | `live-interface.js` | 5 | 10 | 3 |
-| 43 | `index.html (inline core)` | 46 | 65 | 0 |
+| 43 | `index.html (inline core)` | 47 | 67 | 0 |
 
 Imported ES modules (via `live-hud.mjs`): `hud-model.mjs`, `hud-visuals.mjs`, `dilation-model.mjs`
 

@@ -152,7 +152,7 @@ function installDesignV33(){
  const wall=wallRadius;wallRadius=()=>wall()*(p?.designOrbitRadius||1);updateDrone=updateConvergenceDrone=designUpdateDrone;convergenceHunter=designHunter;releaseSlice=designSlice;fireCLR=fireConvergenceCLR=designCLR;convergenceSweepVolley=designSweepVolley;
  updateConvergenceAutos=function(dt){for(const k of ['SWP','NAM'])if(autoEnabled(k)){p.autoTimers[k]-=dt;if(p.autoTimers[k]<=0){const ok=k==='SWP'?designSweepVolley(false):castConvergenceNAM(false);p.autoTimers[k]=ok?p[ringTempo[k]]:.25;}}};
  const queue=queueConvergenceSweep;queueConvergenceSweep=function(a,b,auto=false,power=1){const damage=sweepDamage()*castFactor(auto)*power,aa=ringClampPoint({...a},4),bb=ringExitPoint(aa.x,aa.y,b.x,b.y);hitSegment(aa.x,aa.y,bb.x,bb.y,p.sweepWidth*(auto?.6:1),damage,'sweep');const n=sweepEchoes.length;queue(aa,bb,auto,power,false);if(sweepEchoes.length>n)sweepEchoes.at(-1).t=.001;return true;};
- const jobs=updateCastJobs;updateCastJobs=function(dt){for(let i=castJobs.length-1;i>=0;i--){const j=castJobs[i];if(j.type!=='designSweep')continue;j.delay-=dt;if(j.delay<=0){castJobs.splice(i,1);designSWPPaths(j.a,j.b,j.auto,j.power,false);}else j.delay+=dt;}jobs(dt);};
+ 
  const repeat=repeatConvergenceNAM;repeatConvergenceNAM=function(j){const before=namCores.length;repeat(j);if(namCores.length>before){const n=namCores.at(-1);n.b.x=j.x;n.b.y=j.y;n.t=0;}};
  const capture=captureNab;captureNab=function(){const n=nab;if(!n||n.stage!=='vortex')return;const tidal=p.legendRanks.tidalLock,horizon=p.legendRanks.eventHorizon;p.legendRanks.tidalLock=p.legendRanks.eventHorizon=0;try{capture();}finally{p.legendRanks.tidalLock=tidal;p.legendRanks.eventHorizon=horizon;}if(tidal){let caught=0;for(let i=hostile.length-1;i>=0;i--){const b=hostile[i];if((b.x-n.b.x)**2+(b.y-n.b.y)**2<=n.radius**2){caught++;recycle(hostile,i);}}if(caught){n.projectileGrowth=(n.projectileGrowth||0)+caught;n.radius=n.baseRadius*(1+n.projectileGrowth*.01);n.damage=(n.originalDamage??=n.damage)*(1+n.projectileGrowth*.01);n.perUnit=(n.originalPerUnit??=n.perUnit)*(1+n.projectileGrowth*.01);ringCoreCount=-1;}}};
  const detonate=detonateNab;detonateNab=function(){const n=nab;if(!n)return;const final=!p.namMythic||n.cycle>=2;detonate();if(final&&designNode('namTidalWake'))hitCircle(n.b.x,n.b.y,n.radius*1.25,(n.damage+Math.pow(n.captured,p.massExponent)*8*n.perUnit)*.20,'nab');};
@@ -169,10 +169,10 @@ function installDesignV33(){
  const terrainBase=terrain;terrain=function(...args){const base=terrainBase(...args),keys=new Set(base.map(hiveKey));for(const h of hives.values())if(!h.r.designTransformed&&!keys.has(hiveKey(h.r))){base.push(h.r);keys.add(hiveKey(h.r));}return base;};
  const awake=awakenSpire;awakenSpire=function(r,...args){if(designFinalBoss)return;if(!r.mega&&!r.finalSpire&&!r.designSized){r.designSized=true;r.r*=.78;r.h*=.86;}return awake(r,...args);};
  const hivesUpdate=updateHives;updateHives=function(dt){if(!designFinalBoss)return hivesUpdate(dt);};
- const resolve=resolveRocks;resolveRocks=function(o,r){if(o!==p&&o.breach&&o.x*o.x+o.y*o.y>RING.radius**2)return;resolve(o,r);};
+ 
  updateRound=function(dt){runClock+=dt;if(designFinalDefeated){beginCataclysm();return true;}if(runClock>=900&&!designFinalBoss)designSpawnFinal();return false;};
  const catastrophe=beginCataclysm;beginCataclysm=function(){if(!designFinalDefeated)return false;$('upgrade-bank').classList.add('hidden');$('upgrade-bank').disabled=true;levelQueueActive=false;offerSerial++;return catastrophe();};
- const bank=openBank;openBank=function(){if(state==='finale'||state==='end'||designFinalDefeated)return false;return bank();};
+ 
  
  const smooth=updateDps;updateDps=function(dt){const before=displayDps;smooth(dt);displayDps=before+(dps-before)*(1-Math.exp(-dt/(dps>before?.20:.625)));};
  drawDrone=designDrawDrone;drawAutoDrone=()=>{};drawConvergenceDronePreview=()=>{};drawConvergenceArtillery=designDrawArtillery;drawReadyNotices=designDrawExtras;const aftermath=drawWeaponAftermath;drawWeaponAftermath=function(){aftermath();ctx.save();ctx.lineWidth=1/cameraZoom;let budget=48;for(const t of designTraces){if(!budget--)break;ctx.globalAlpha=t.life*.35;ctx.strokeStyle='#abd8ed';ctx.beginPath();ctx.moveTo(t.a.x,t.a.y);ctx.lineTo(t.b.x,t.b.y);ctx.stroke();}ctx.restore();};
@@ -200,3 +200,11 @@ function updatePressureBeforeDesign(dt){if(state==='play'&&drop<=0){p.designClos
 
 /* draw() steps from this module (formerly a wrapper layer); called in order by draw(). */
 
+/* resolveRocks() steps from this module (formerly a wrapper layer); called in order by resolveRocks(). */
+function resolveRocksBeforeDesign(o,r){if(o!==p&&o.breach&&o.x*o.x+o.y*o.y>RING.radius**2)return false;return true;}
+
+/* updateCastJobs() steps from this module (formerly a wrapper layer); called in order by updateCastJobs(). */
+function updateCastJobsBeforeDesign(dt){for(let i=castJobs.length-1;i>=0;i--){const j=castJobs[i];if(j.type!=='designSweep')continue;j.delay-=dt;if(j.delay<=0){castJobs.splice(i,1);designSWPPaths(j.a,j.b,j.auto,j.power,false);}else j.delay+=dt;}}
+
+/* openBank() steps from this module (formerly a wrapper layer); called in order by openBank(). */
+function openBankBeforeDesign(){if(state==='finale'||state==='end'||designFinalDefeated)return false;}

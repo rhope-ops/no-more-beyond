@@ -1,11 +1,17 @@
 /* Lunar field pass. One shared clock; fixed caps for every activation and effect. */
+function toggleDeveloperPause(){
+ // Steps run in the order the former wrapper layers ran.
+ toggleDeveloperPauseBase();
+ toggleDeveloperPauseAfterRing();
+}
+
 let developerPaused=false,displayDps=0,dpsHudClock=0,moonHudTick=0,castSweepTimer=0,castNamTimer=0;
 const namCores=[],namBursts=[],sweepEchoes=[],readyNotices=[],readyPrevious=new Float64Array(5),dockRefs=[];
 const dockValues=new Float64Array(5),dockMaximum=new Float64Array(5),dockNames=['SWP','SLC','NAM','DRN','CLR'];
 const clusterBins=new Uint16Array(1024),drnCones=new Float64Array(24),droneVectors=new Float64Array(32),hunterCos2=new Float64Array(6),targetScores=new Float64Array(12);
 let automaticBurstUsed=false,liveVortices=0;
 let coneCount=0,droneDamageClock=0,droneDamagePhase=0;
-function toggleDeveloperPause(){developerPaused=!developerPaused;$('developer-pause').classList[developerPaused?'remove':'add']('hidden');document.documentElement.setAttribute('data-developer-pause',developerPaused?'true':'false');if(!developerPaused){for(const key in keys)keys[key]=false;mouse.down=false;cancelAim();}last=performance.now();frameAccumulator=0;}
+function toggleDeveloperPauseBase(){developerPaused=!developerPaused;$('developer-pause').classList[developerPaused?'remove':'add']('hidden');document.documentElement.setAttribute('data-developer-pause',developerPaused?'true':'false');if(!developerPaused){for(const key in keys)keys[key]=false;mouse.down=false;cancelAim();}last=performance.now();frameAccumulator=0;}
 function resetMoon(){developerPaused=false;displayDps=dpsHudClock=moonHudTick=castSweepTimer=castNamTimer=0;namCores.length=namBursts.length=sweepEchoes.length=readyNotices.length=0;readyPrevious.fill(0);liveVortices=0;droneDamageClock=droneDamagePhase=0;$('developer-pause').classList.add('hidden');document.documentElement.setAttribute('data-developer-pause','false');}
 function inCone(x,y,ax,ay,ux,uy,range,cos2){const dx=x-ax,dy=y-ay,d2=dx*dx+dy*dy,dot=dx*ux+dy*uy;return d2<=range*range&&dot>=0&&dot*dot+1e-8>=d2*cos2;}
 function hitCone(ax,ay,ux,uy,range,half,damage,kind){const c=Math.cos(half),c2=c*c,r2=range*range,list=enemies;let hits=0,removed=0;for(let j=0;j<list.length;j++){const e=list[j];if(e.hp<=0||e.captured||e.emerge>0)continue;const x=e.x-ax,y=e.y-ay,d2=x*x+y*y,dot=x*ux+y*uy;if(d2>r2||dot<0||dot*dot+1e-8<d2*c2)continue;damageEnemy(e,damage,kind,ax,ay);e.lastHit=kind;e.hit=.1;hits++;}for(const h of hives.values()){if(h.destroyed)continue;if(inCone(h.r.x,h.r.y,ax,ay,ux,uy,range+h.r.r,c2))hurtSpire(h,damage,kind);}return hits;}
@@ -27,7 +33,7 @@ function randomSweepVolley(count){randomSweepTargets.length=0;let seen=0;for(con
 function updateMoonCasts(dt){for(let i=sweepEchoes.length-1;i>=0;i--){const s=sweepEchoes[i],lo=Math.min(1,s.t);s.last=s.t;s.t+=dt/.12;const hi=Math.min(1,s.t);if(lo===0){hitSegment(s.a.x,s.a.y,s.b.x,s.b.y,s.width,sweepDamage(),'sweep');}if(s.t>1.35){if(p.sweepFire>0)addFire(s.a,s.b,s.width,p.fireDuration,p.sweepFire);sweepEchoes.splice(i,1);}}if(p.castSweep){castSweepTimer-=dt;if(castSweepTimer<=0&&!automaticBurstUsed){const fired=randomSweepVolley(p.swpCasts);castSweepTimer=fired?p.sweepCooldown:.4;if(fired){laserEnergy=0;automaticBurstUsed=true;playWeaponSound('sweep');}}}if(p.castNam){castNamTimer-=dt;if(castNamTimer<=0&&!automaticBurstUsed){if(namCores.length===0){automaticBurstUsed=true;for(let i=0;i<p.namCasts;i++)spawnNam(denseNamTarget(i));p.nabCd=p.nabCooldown;playWeaponSound('nabThrow');}castNamTimer=p.nabCooldown;}}}
 function installMoon(){
  $('start').onclick=start;$('again').onclick=start;
- const oldResetOrbital=resetOrbital;resetOrbital=function(){oldResetOrbital();p.drnCount=1+rank('drnAutoLinks');};
+ 
  const links=EXTRA_UPGRADES.find(u=>u.id==='drnAutoLinks');links.description='One more hunter target and one more drone deployed by R; maximum 6 hunter targets / 8 drones.';links.apply=()=>{p.drnAutoLinks++;p.drnCount=Math.min(8,p.drnCount+1);};
  const swpCard=EXTRA_UPGRADES.find(u=>u.id==='autoSweep');swpCard.nick='SWP Auto-target';swpCard.description='Periodically splits one finite damage budget among the highest-HP visible enemies. Independent of random Auto-cast and its activation count. Manual sweep remains.';
  selectAutoTargets=function(kind,limit){const selected=autoTargets,scores=targetScores,list=enemies,px=p.x,py=p.y,vx=.866*cameraZoom,vy=.5*cameraZoom,hw=W/2,hh=H/2,width=W,height=H;selected.length=0;let ranged=false;if(kind==='drn')for(let j=0;j<list.length;j++){const e=list[j];if(e.type!==4||e.hp<=0||e.captured||e.emerge>0||Math.hypot(e.x-px,e.y-py)>Math.min(500,p.drnRange*1.7))continue;const dx=e.x-px,dy=e.y-py,x=hw+vx*(dx-dy),y=hh+vy*(dx+dy);if(x>=0&&x<=width&&y>=0&&y<=height){ranged=true;break;}}for(let j=0;j<list.length;j++){const e=list[j];if(e.hp<=0||e.captured||e.emerge>0||ranged&&e.type!==4||kind==='drn'&&Math.hypot(e.x-px,e.y-py)>Math.min(500,p.drnRange*1.7))continue;const dx=e.x-px,dy=e.y-py,x=hw+vx*(dx-dy),y=hh+vy*(dx+dy);if(x<0||x>width||y<0||y>height)continue;const score=kind==='swp'?e.hp:-(dx*dx+dy*dy);let i=0;while(i<selected.length&&(score<scores[i]||score===scores[i]&&e.id>selected[i].id))i++;if(i>=limit)continue;for(let k=Math.min(selected.length,limit-1);k>i;k--){selected[k]=selected[k-1];scores[k]=scores[k-1];}selected[i]=e;scores[i]=score;if(selected.length>limit)selected.length=limit;}return selected.length;};
@@ -44,7 +50,7 @@ function installMoon(){
  
  
  captureNab=function(){const n=nab;if(!n||n.stage!=='vortex')return;const list=enemies,bx=n.b.x,by=n.b.y,r2=n.radius*n.radius;let count=0;for(let i=0;i<list.length;i++){const e=list[i];if(e.hp<=0||e.captured||e.reflector)continue;const dx=e.x-bx,dy=e.y-by,d2=dx*dx+dy*dy;if(d2>r2)continue;const d=Math.sqrt(d2);e.nabDirX=d>1?dx/d:Math.cos(e.id);e.nabDirY=d>1?dy/d:Math.sin(e.id);snapshotNabIntake(e,n);if(e.emerge>0&&e.hive)e.hive.crawlers=Math.max(0,e.hive.crawlers-1);e.emerge=0;unlinkGrid(e);e.captured=true;e.nabOwner=n.id;e.x=bx;e.y=by;n.captured++;count++;}pullMetrics.captured+=count;};
- const oldSnapshot=snapshotNabIntake;snapshotNabIntake=function(e,n){oldSnapshot(e,n);const q=namIntake[(namIntakeCursor+127)%128];if(q&&q.id===e.id)q.castId=n.id;};
+ 
  const oldUpdateArsenal=updateArsenal;
  updateArsenal=function(dt){automaticBurstUsed=false;if(nab&&!namCores.includes(nab))namCores.push(nab);for(let i=namBursts.length-1;i>=0;i--){namBursts[i].life-=dt;if(namBursts[i].life<=0)namBursts.splice(i,1);}nabFx=null;nab=null;oldUpdateArsenal(dt);for(let i=namCores.length-1;i>=0;i--){const n=namCores[i];nab=n;n.t+=dt;if(n.stage==='flight'&&n.t>=GAME.abilities.nab.flight){n.stage='vortex';n.t=0;captureNab();playWeaponSound('nabLand');}else if(n.stage==='vortex'){n.captureTick=(n.captureTick||0)+dt;if(n.captureTick>=.05){n.captureTick%=.05;captureNab();}if(n.t>=GAME.abilities.nab.pullDuration){detonateNab();}}}nab=namCores[0]||null;nabFx=namBursts[0]||null;liveVortices=0;for(const core of namCores)if(core.stage==='vortex')liveVortices++;updateMoonCasts(dt);updateAbilityDock(dt);};
  const oldDetonate=detonateNab;detonateNab=function(){const n=nab;if(!n)return;oldDetonate();if(nabFx){if(namBursts.length>=8)namBursts.shift();namBursts.push(nabFx);}const i=namCores.indexOf(n);if(i>=0)namCores.splice(i,1);nab=namCores[0]||null;};
@@ -61,3 +67,9 @@ function installMoon(){
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
 function startAfterMoon(){p.swpCasts=p.namCasts=1;p.castSweep=p.castNam=false;p.drnCount=1+rank('drnAutoLinks');$('ability-dock').classList.remove('hidden');}
+
+/* resetOrbital() steps from this module (formerly a wrapper layer); called in order by resetOrbital(). */
+function resetOrbitalAfterMoon(){p.drnCount=1+rank('drnAutoLinks');}
+
+/* snapshotNabIntake() steps from this module (formerly a wrapper layer); called in order by snapshotNabIntake(). */
+function snapshotNabIntakeAfterMoon(e,n){const q=namIntake[(namIntakeCursor+127)%128];if(q&&q.id===e.id)q.castId=n.id;}

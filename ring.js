@@ -1,4 +1,16 @@
 /* v26: finite arena, compound drafting and command auras. One simulation clock. */
+function assignAura(e,mask=0){
+ // Steps run in the order the former wrapper layers ran.
+ assignAuraBeforeConvergenceEnemies(e,mask);
+ assignAuraBase(e,mask);
+}
+
+function addRingShadow(x,y,damage=1){
+ // Steps run in the order the former wrapper layers ran.
+ if(addRingShadowBeforeSiege(x,y,damage)===false)return;
+ addRingShadowBase(x,y,damage);
+}
+
 const RING={radius:1280,wall:1380,auraLimit:24,auraCell:256,shadowBudget:28,numberBudget:64};
 const RING_WEAPONS=['BLK','SLC','SWP','NAM','DRN','CLR'];
 const AURA={ANCHOR:1,FRENZY:2,SANCTUM:4,INTERDICT:8,NULL:16};
@@ -25,7 +37,7 @@ function buildRingArt(){if(ringArt.length)return;for(let stage=0;stage<4;stage++
 
 function drawRingGround(){const phase=ringReveal(),a=Math.floor(phase);ctx.save();ctx.drawImage(ringArt[a],-1500,-1500,3000,3000);if(a<3){ctx.globalAlpha=phase-a;ctx.drawImage(ringArt[a+1],-1500,-1500,3000,3000);}ctx.restore();}
 function auraName(e){return AURA_STYLES.filter(q=>e.auraMask&q[2]).map(q=>q[0]==='NULL'?'NULL / '+e.nullWeapon:q[0]).join(' + ');}
-function assignAura(e,mask=0){if(auraSources.length>=RING.auraLimit||e.hp<=0)return false;if(!mask){const kinds=roundElapsed()<180?[1,2,4]:[1,2,4,16];mask=kinds[Math.floor(Math.random()*kinds.length)];if(roundElapsed()>=480&&Math.random()<.4){let other=kinds[Math.floor(Math.random()*kinds.length)];if(other===mask)other=kinds[(kinds.indexOf(other)+1)%kinds.length];mask|=other;}}e.auraMask=mask;e.auraRadius=210+Math.min(155,roundElapsed()*.16)+(mask&(mask-1)?55:0);e.elite=true;e.hp*=mask&(mask-1)?2.4:1.6;e.maxHp=e.hp;e.r=Math.max(e.r,13);const owned=RING_WEAPONS.filter(k=>hasWeapon(k));e.nullWeapon=owned[Math.floor(Math.random()*owned.length)]||'BLK';if((mask&AURA.NULL)&&owned.length<3){e.auraMask=(mask&~AURA.NULL)|AURA.FRENZY;}e.fieldMax=Math.max(100,e.maxHp*.22);e.fieldHP=e.fieldMax;e.fieldBrokenUntil=-1;e.fieldLastHit=-10;auraSources.push(e);auraClock=0;return true;}
+function assignAuraBase(e,mask=0){if(auraSources.length>=RING.auraLimit||e.hp<=0)return false;if(!mask){const kinds=roundElapsed()<180?[1,2,4]:[1,2,4,16];mask=kinds[Math.floor(Math.random()*kinds.length)];if(roundElapsed()>=480&&Math.random()<.4){let other=kinds[Math.floor(Math.random()*kinds.length)];if(other===mask)other=kinds[(kinds.indexOf(other)+1)%kinds.length];mask|=other;}}e.auraMask=mask;e.auraRadius=210+Math.min(155,roundElapsed()*.16)+(mask&(mask-1)?55:0);e.elite=true;e.hp*=mask&(mask-1)?2.4:1.6;e.maxHp=e.hp;e.r=Math.max(e.r,13);const owned=RING_WEAPONS.filter(k=>hasWeapon(k));e.nullWeapon=owned[Math.floor(Math.random()*owned.length)]||'BLK';if((mask&AURA.NULL)&&owned.length<3){e.auraMask=(mask&~AURA.NULL)|AURA.FRENZY;}e.fieldMax=Math.max(100,e.maxHp*.22);e.fieldHP=e.fieldMax;e.fieldBrokenUntil=-1;e.fieldLastHit=-10;auraSources.push(e);auraClock=0;return true;}
 function rebuildAuras(){auraGrid.clear();for(let i=auraSources.length-1;i>=0;i--){const e=auraSources[i];if(e.hp<=0||!e.auraMask){auraSources.splice(i,1);continue;}const r=e.auraRadius;for(let x=Math.floor((e.x-r)/256);x<=Math.floor((e.x+r)/256);x++)for(let y=Math.floor((e.y-r)/256);y<=Math.floor((e.y+r)/256);y++){const key=x*65536+y;let b=auraGrid.get(key);if(!b)auraGrid.set(key,b=[]);b.push(e);}}auraEpoch++;}
 function auraAt(e){if(e.auraEpoch===auraEpoch)return;e.auraEpoch=auraEpoch;e.ringAuraMask=0;e.ringImmune='';e.ringSanctumSource=e.ringNullSource=null;let nearest=Infinity;const b=auraGrid.get(Math.floor(e.x/256)*65536+Math.floor(e.y/256));if(!b)return;for(const a of b){if(a.hp<=0)continue;const dx=e.x-a.x,dy=e.y-a.y,d=dx*dx+dy*dy;if(d>a.auraRadius*a.auraRadius)continue;const mask=time<(a.fieldBrokenUntil??-1)||a.fieldHP<=0?a.auraMask&~(AURA.SANCTUM|AURA.NULL):a.auraMask;e.ringAuraMask|=mask;if(a.auraMask&AURA.SANCTUM)e.ringSanctumSource=a;if((a.auraMask&AURA.NULL)&&d<nearest)e.ringNullSource=a;if((mask&AURA.NULL)&&d<nearest){nearest=d;e.ringImmune=a.nullWeapon;e.ringNullSource=a;}}}
 function ringSource(source){return source==='block'?'BLK':source==='slice'?'SLC':source==='sweep'||source==='fire'?'SWP':source==='nab'?'NAM':source==='drn'?'DRN':source==='clr'||source==='path'?'CLR':'';}
@@ -37,7 +49,7 @@ function ringDamage(e,amount,source=damageSource,x=p.x,y=p.y){if(e.hp<=0||amount
 function receivePlayerDamage(raw,projectile=false){let reduction=Math.min(.55,p.armorPercent||0);if(clrHolding&&ringRank('bastion3'))reduction+=.3;if(projectile&&ringRank('bastion2')&&p.ringMoving)reduction+=.15;let dealt=Math.max(raw*.12,(raw-(p.armor||0))*(1-Math.min(.75,reduction)));if(p.phaseShield&&time<p.phaseShieldUntil){dealt*=.6;p.phaseShield=false;}if(p.shellHP>0){const n=Math.min(p.shellHP,dealt);p.shellHP-=n;dealt-=n;}p.hp-=dealt;ringLastPlayerHit=time;p.pain=Math.min(p.max*.3,(p.pain||0)+dealt);if(ringRank('reprisal1'))emitRingBullets(p.x,p.y,8,Math.random()*Math.PI*2,Math.PI*2,.6);if(projectile&&ringRank('reprisal3'))p.pathCd=Math.max(0,p.pathCd-1);if(ringRank('reprisal5'))for(const e of ringList(p.x,p.y,150)){const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1;e.knockX=dx/d*330;e.knockY=dy/d*330;e.knockTime=.35;}if(p.hp<=0&&ringRank('phase6')&&!p.secondDescent){p.secondDescent=true;p.hp=p.max*.35;p.dash=0;p.inv=2;hitCircle(p.x,p.y,210,600*combatScale(),'slice');pickupNotice='SECOND DESCENT / SIGNAL RESTORED';pickupNoticeUntil=elapsed+3;}return dealt;}
 function emitRingBullets(x,y,count,angle,spread,power=1){count=Math.max(0,Math.floor(count));for(let i=0;i<count;i++){const a=angle+(i-(count-1)/2)*(count>1?spread/(count-1):0),b=bulletPool.pop()||{hits:new Set()};b.hits.clear();bullets.push(Object.assign(b,{x,y,vx:Math.cos(a)*720,vy:Math.sin(a)*720,life:.65*(p.blkReach||1),reflected:false,damage:p.damage*combatScale()*power,pierce:p.pierce,width:p.blkWidth||4}));}}
 
-function addRingShadow(x,y,damage=1){const a=Math.random()*Math.PI*2,range=p.dashRange*(.6+Math.random()*.4),end=ringStop(x,y,x+Math.cos(a)*range,y+Math.sin(a)*range,p.radius);ringShadows.push({a:{x,y},b:{x:end.x,y:end.y},x,y,t:0,duration:.45+Math.random()*.25,damage});}
+function addRingShadowBase(x,y,damage=1){const a=Math.random()*Math.PI*2,range=p.dashRange*(.6+Math.random()*.4),end=ringStop(x,y,x+Math.cos(a)*range,y+Math.sin(a)*range,p.radius);ringShadows.push({a:{x,y},b:{x:end.x,y:end.y},x,y,t:0,duration:.45+Math.random()*.25,damage});}
 function ringSlice(){dashAim=false;if(!hasWeapon('SLC')||p.dash>0||state!=='play'||drop>0)return false;if(!gridReady&&enemies.length)rebuildEnemyGrid();const a={x:p.x,y:p.y},b=dashTarget(),boost=1+(ringRank('reprisal2')?(p.pain||0)/p.max*3:0),r=p.blastRadius*(p.nextBlast||1);p.x=b.x;p.y=b.y;resolveRocks(p,p.radius);b.x=p.x;b.y=p.y;hitSegment(a.x,a.y,b.x,b.y,p.dashWidth,GAME.abilities.slice.damage*p.slicePower*combatScale()*boost,'slice');hitCircle(b.x,b.y,r,GAME.abilities.slice.blastDamage*p.slicePower*combatScale()*boost,'slice');p.dash=p.dashCooldown;p.inv=.8+(ringRank('phase5')?.25:0);p.pain=0;p.nextBlast=1;p.balletUntil=time+3;if(ringRank('phase2')){p.phaseShield=true;p.phaseShieldUntil=time+2;}p.slipUntil=time+2;if(ringRank('phase4'))p.hp=Math.min(p.max,p.hp+p.max*.04);if(ringRank('assim1'))for(const g of gems)if(segmentDistSq(g.x,g.y,a.x,a.y,b.x,b.y)<65*65){g.x=p.x;g.y=p.y;}for(let i=0;i<p.slcShadows;i++)addRingShadow(p.x,p.y);sliceEffect={a,b,life:.4,scale:1,blastRadius:r};addAftermath('line',a.x,a.y,b.x,b.y,p.dashWidth,'#147eff');addAftermath('blast',b.x,b.y,0,0,r,'#79d7ff',.7);shake=Math.max(shake,18);playWeaponSound('slice');ringManualCast('SLC');return true;}
 function ringManualCast(key){if(!ringRank('command5'))return;if(key!=='NAM')p.nabCd=Math.max(0,p.nabCd-1);if(key!=='DRN')p.drnCd=Math.max(0,p.drnCd-1);if(key!=='SWP')castSweepTimer=Math.max(0,castSweepTimer-1);}
 function fireRingCLR(strength=1){if(!hasWeapon('CLR')||state!=='play'||drop>0||p.pathCd>0)return false;const d=clrDirection(),s=Math.max(.08,Math.min(1,strength)),range=p.pathRange*s,half=clrHalfAngle(),damage=p.pathDamage*combatScale()*(.35+.65*s);hitCone(p.x,p.y,d.x,d.y,range,half,damage,'clr');clrBeam={a:{x:p.x,y:p.y},b:{x:p.x+d.x*range,y:p.y+d.y*range},ux:d.x,uy:d.y,range,half,width:p.pathWidth,life:.65,duration:.65};p.pathCd=p.pathCooldown;if(p.clrAftershocks>0)ringAftershocks.push({x:p.x,y:p.y,ux:d.x,uy:d.y,range,half,damage:damage*(p.clrMythic?.85:.65),remaining:p.clrAftershocks,t:.18,index:0});if(p.eventGate){for(const e of ringList(p.x,p.y,range)){if(e.emerge>0||e.giant||!inCone(e.x,e.y,p.x,p.y,d.x,d.y,range,Math.cos(half)**2))continue;const a=Math.atan2(e.y-p.y,e.x-p.x);markGridDirty(e);e.x=p.x+Math.cos(a)*range*.95;e.y=p.y+Math.sin(a)*range*.95;}}if(p.slagway){damageSource='clr';const a=Math.atan2(d.y,d.x);for(const side of [-1,0,1])addFire(p,{x:p.x+Math.cos(a+side*half*.7)*range,y:p.y+Math.sin(a+side*half*.7)*range},Math.max(18,range*.12),p.fireDuration,Math.max(40,p.sweepFire));damageSource='block';}if(s>=.99&&ringRank('thermal5'))p.heatUntil=time+4;addAftermath('blast',p.x+d.x*range*.5,p.y+d.y*range*.5,0,0,range*.25,'#92c7df',.5);shake=Math.max(shake,12);playWeaponSound('path');return true;}
@@ -130,7 +142,7 @@ function updateRingHUD(){if(elapsed-ringLastHUD<.12)return;ringLastHUD=elapsed;c
 function installRing(){
  buildRingArt();const oldSkills=[...SKILLS];SKILLS.splice(0,SKILLS.length,...makeRingSkills());loadMeta=migrateRingMeta(oldSkills,loadMeta);
  GAME.shared.limits.crawlersPerHive=100;GAME.spires.hatchBatch=40;GAME.elites.chance=.025;GAME.elites.maxChance=.07;GAME.elites.chanceStep=.004;GAME.camera.peakDps=1e8;
- terrain=()=>makeRingTerrain();const height=spireHeight;spireHeight=r=>r.ringRidge?r.h:height(r);const oldResolve=resolveRocks;resolveRocks=function(o,r){if(o!==p&&o.breach&&o.x*o.x+o.y*o.y>(RING.radius-r-5)**2)return;o.breach=false;oldResolve(o,r);ringClampPoint(o,r);};const awaken=awakenSpire;awakenSpire=function(r,...args){if(r.ringRidge)return;return awaken(r,...args);};
+ terrain=()=>makeRingTerrain();const height=spireHeight;spireHeight=r=>r.ringRidge?r.h:height(r);const awaken=awakenSpire;awakenSpire=function(r,...args){if(r.ringRidge)return;return awaken(r,...args);};
  $('start').onclick=start;$('again').onclick=start;
  const make=makeEnemy;makeEnemy=function(...args){const before=enemies.length;make(...args);if(enemies.length===before)return;const e=enemies.at(-1);if(e.reflector&&roundElapsed()<180){e.reflector=false;e.hp/=3;e.maxHp=e.hp;e.speed/=.7;}e.auraMask=0;e.ringAuraMask=0;e.ringImmune='';e.auraEpoch=-1;e.burnUntil=0;e.baseSpeed=e.speed;if(e.elite&&!e.ringTracked){ringEliteCasters.push(e);e.ringTracked=true;}ringClampPoint(e,e.r);if(e.elite&&!args[0]&&roundElapsed()>=90&&auraSources.length<RING.auraLimit&&Math.random()<.24)assignAura(e);};
  
@@ -138,16 +150,16 @@ function installRing(){
  
  
  const levelBank=bankLevels;bankLevels=function(){const before=level;levelBank();if(level>before&&ringRank('assim3'))p.hp=Math.min(p.max,p.hp+p.max*.05*(level-before));};
- const absorb=absorbExperience;absorbExperience=function(v){absorb(v);if(ringRank('assim5')){p.xpConversion=(p.xpConversion||0)+v;const cuts=Math.floor(p.xpConversion/100)*.5;p.xpConversion%=100;if(cuts){const fields=['dash','nabCd','drnCd','pathCd'].sort((a,b)=>p[b]-p[a]),sweepRemaining=hasWeapon('SWP')?p.sweepCooldown*Math.max(0,100-laserEnergy)/100:0;if(sweepRemaining>p[fields[0]])laserEnergy=Math.min(swpCapacity(),laserEnergy+cuts*100/p.sweepCooldown);else p[fields[0]]=Math.max(0,p[fields[0]]-cuts);}}if(ringRank('assim6'))p.accretionCharge=Math.min(1,(p.accretionCharge||0)+v/1500);};
+ 
  energyStrength=()=>storedExperience<=0?0:Math.min(1,.008+.9*Math.pow(storedExperience/(storedExperience+6000),.8)+.1*Math.min(1,peakDps/Math.max(1,expectedDps())/20));
  boundArsenal=function(){for(const key in ringLimits)p[key]=Math.min(p[key],ringLimits[key]);};drawOffer=ringDrawOffer;renderOffers=renderRingOffers;rollRarity=ringRarity;
  const acquire=acquireWeapon;acquireWeapon=function(key){const result=acquire(key);if(result){if(ringRank('command1')&&!p.firstBlueprint){p.firstBlueprint=true;const card=RING_CARDS.find(u=>u.id===key+'_force');compoundTo(p,card,RARITIES[0]);p.familyRanks[card.key]=(p.familyRanks[card.key]||0)+1;}if(key==='SWP'){p.castSweep=true;p.autoSweep=!!ringRank('command3');castSweepTimer=.5;}if(key==='NAM'){p.castNam=true;castNamTimer=.6;}if(key==='DRN')p.autoDrone=true;if(ringRank('command4'))p.drnDuration=5+RING_WEAPONS.filter(hasWeapon).length*.75;}return result;};
  dashTarget=function(){const q=mouseWorld(mouse.x,mouse.y),dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,r=Math.min(d,p.dashRange);return ringStop(p.x,p.y,p.x+dx/d*r,p.y+dy/d*r,p.radius);};
- const devPause=toggleDeveloperPause;toggleDeveloperPause=function(){devPause();if(ringMusic)ringMusic.sync(.2);};
+ 
  updateDistantHives=()=>{};const hiveUpdate=updateHives;updateHives=function(dt){const cap=Math.min(24,1+Math.floor(roundElapsed()/45)),live=[...hives.values()].filter(h=>!h.destroyed).length,threshold=nextKillEruption;if(live>=cap)nextKillEruption=Infinity;hiveUpdate(dt);if(live>=cap)nextKillEruption=threshold;};
  
  drawCLRWindup=drawRingTicker;
- const fireBase=addFire;addFire=function(...args){fireBase(...args);const z=fireZones.at(-1);if(z)z.source=damageSource==='block'?'sweep':damageSource;};const fireUpdate=updateExpansion;updateExpansion=function(dt){ringDamageFire=true;fireUpdate(dt);ringDamageFire=false;};
+ 
  
  const budget=sweepBudget;sweepBudget=()=>budget()*(time<p.heatUntil?1.75:1);
  sweepDamage=function(){return GAME.abilities.sweep.autoDamage*combatScale()*p.swpAutoPower*(1+.3*(p.sweepWidth/GAME.abilities.sweep.width-1))*(time<p.heatUntil?1.75:1);};
@@ -157,7 +169,7 @@ function installRing(){
  const detonate=detonateNab;detonateNab=function(){const n=nab;if(!n)return;const info={type:'nab',x:n.b.x,y:n.b.y,radius:n.radius,damage:(n.damage+Math.pow(n.captured,p.massExponent)*8*n.perUnit)*.6,castId:n.id,remaining:3,t:.18,index:0};if(p.namMythic)ringNabLoot.set(n.id,{x:n.b.x,y:n.b.y,value:0,units:0});detonate();if(p.namMythic)ringAftershocks.push(info);if(p.singularityWake){p.dash=0;p.nextBlast=2.5;addRingShadow(info.x,info.y);addRingShadow(info.x,info.y);}if(ringRank('thermal6')){damageSource='nab';for(let i=0;i<3;i++){const a=i*Math.PI*2/3;addFire({x:info.x,y:info.y},{x:info.x+Math.cos(a)*info.radius,y:info.y+Math.sin(a)*info.radius},22,4,40);}damageSource='block';}};
  const deploy=deployDrone;deployDrone=function(manual=false){const ok=deploy();if(ok&&manual)ringManualCast('DRN');return ok;};
  const begin=beginCataclysm;beginCataclysm=function(){if(state!=='play')return false;buildRingFinale();for(const [id,loot] of ringNabLoot)if(loot.value>0)ringBaseGem(loot.x,loot.y,loot.value,id,loot.units);ringNabLoot.clear();const ok=begin();ringShadows.length=ringAftershocks.length=ringPulses.length=0;return ok;};
- const flourish=updateFlourishes;updateFlourishes=function(dt,raw){flourish(dt,raw);if(ringMusic)ringMusic.sync(dt);};
+ 
  
  
 }
@@ -176,3 +188,23 @@ function drawAfterRing(){if(p&&state==='play')updateRingHUD();}
 
 /* recycle() steps from this module (formerly a wrapper layer); called in order by recycle(). */
 function recycleBeforeRing(list,i,pool){const e=list[i];if(list===enemies&&e.hp<=0&&e.elite){p.eliteKills++;if(ringRank('reprisal4'))p.shellHP=Math.min(p.max*.25,(p.shellHP||0)+p.max*.1);if(ringRank('assim2'))p.collectUntil=time+2;if(ringRank('command6')&&p.eliteKills%250===0){const owned=RING_WEAPONS.filter(k=>hasWeapon(k)&&k!=='SLC').sort((a,b)=>weaponInvestment(a)-weaponInvestment(b));if(owned.length){p[ringCount[owned[0]]]++;if(owned[0]==='DRN')p.drnAutoLinks++;normalizeSiegeBuild(p);}}}}
+
+/* resolveRocks() steps from this module (formerly a wrapper layer); called in order by resolveRocks(). */
+function resolveRocksBeforeRing(o,r){if(o!==p&&o.breach&&o.x*o.x+o.y*o.y>(RING.radius-r-5)**2)return false;o.breach=false;return true;}
+function resolveRocksAfterRing(o,r){ringClampPoint(o,r);}
+
+/* absorbExperience() steps from this module (formerly a wrapper layer); called in order by absorbExperience(). */
+function absorbExperienceAfterRing(v){if(ringRank('assim5')){p.xpConversion=(p.xpConversion||0)+v;const cuts=Math.floor(p.xpConversion/100)*.5;p.xpConversion%=100;if(cuts){const fields=['dash','nabCd','drnCd','pathCd'].sort((a,b)=>p[b]-p[a]),sweepRemaining=hasWeapon('SWP')?p.sweepCooldown*Math.max(0,100-laserEnergy)/100:0;if(sweepRemaining>p[fields[0]])laserEnergy=Math.min(swpCapacity(),laserEnergy+cuts*100/p.sweepCooldown);else p[fields[0]]=Math.max(0,p[fields[0]]-cuts);}}if(ringRank('assim6'))p.accretionCharge=Math.min(1,(p.accretionCharge||0)+v/1500);}
+
+/* toggleDeveloperPause() steps from this module (formerly a wrapper layer); called in order by toggleDeveloperPause(). */
+function toggleDeveloperPauseAfterRing(){if(ringMusic)ringMusic.sync(.2);}
+
+/* addFire() steps from this module (formerly a wrapper layer); called in order by addFire(). */
+function addFireAfterRing(args){const z=fireZones.at(-1);if(z)z.source=damageSource==='block'?'sweep':damageSource;}
+
+/* updateExpansion() steps from this module (formerly a wrapper layer); called in order by updateExpansion(). */
+function updateExpansionBeforeRing(dt){ringDamageFire=true;}
+function updateExpansionAfterRing(dt){ringDamageFire=false;}
+
+/* updateFlourishes() steps from this module (formerly a wrapper layer); called in order by updateFlourishes(). */
+function updateFlourishesAfterRing(dt,raw){if(ringMusic)ringMusic.sync(dt);}

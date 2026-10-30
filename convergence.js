@@ -1,4 +1,10 @@
 /* v29 / Convergence. Explicit cast provenance, finite drafts and formation counters. */
+function updateCastJobs(dt){
+ // Steps run in the order the former wrapper layers ran.
+ updateCastJobsBeforeDesign(dt);
+ updateCastJobsBase(dt);
+}
+
 const CONVERGENCE={autoDamage:.25,namRadius:.55,namReach:.5,swpGeometry:.6,clrReach:.65,clrArc:.7,drnReach:.7,primeLimit:16,formationLimit:28,artilleryLimit:32,sweepLimit:48,echoLimit:128,legendAt:240,mythicAt:480};
 const convergenceAutos=['SWP','NAM','DRN','CLR'],castJobs=[],rifleEchoes=[],primeUnits=[],formations=[],artilleryShells=[],convergenceTargets=[];
 let drnAim=false,castContext=null,convergenceClock=0,formationClock=0,nextCommanderAt=75,openingDraftPending=false,castJobSerial=0;
@@ -72,7 +78,7 @@ function convergenceDraw(excluded=new Set(),kind='any'){
 }
 
 
-function updateCastJobs(dt){
+function updateCastJobsBase(dt){
  for(let i=castJobs.length-1;i>=0;i--){const j=castJobs[i];j.delay-=dt;if(j.delay>0)continue;castJobs.splice(i,1);
   if(j.type==='circle')hitCircle(j.x,j.y,j.radius,j.damage,j.source);
   else if(j.type==='cone')hitCone(j.x,j.y,j.ux,j.uy,j.range,j.half,j.damage,'clr');
@@ -214,7 +220,7 @@ function installConvergence(){
  
  
  const rarity=ringRarity;ringRarity=rollRarity=function(){return RARITIES[Math.min(3,RARITIES.indexOf(rarity()))];};
- const cancel=cancelAim;cancelAim=function(){cancel();drnAim=false;};timeScale=()=>chronoActive()?GAME.shared.chrono.scale:1;
+ timeScale=()=>chronoActive()?GAME.shared.chrono.scale:1;
  sweeperTarget=convergenceSweepTarget;
  rightDown=function(e){if(!hasWeapon('SWP')||state!=='play'||drop>0||laserEnergy<100)return;cancelAim();mouse.down=false;laser=true;mouse.x=e.clientX;mouse.y=e.clientY;drag=ringClampPoint(mouseWorld(e.clientX,e.clientY),4);sweepAim.screenX=e.clientX;sweepAim.screenY=e.clientY;sweepAim.ready=false;};
  rightUp=function(e){mouse.x=e.clientX;mouse.y=e.clientY;const held=laser;laser=false;if(held&&state==='play'&&!developerPaused)convergenceSweepVolley(true);};
@@ -258,3 +264,6 @@ function initPressureUIAfterConvergence(){initConvergenceUI();}
 
 /* updatePressure() steps from this module (formerly a wrapper layer); called in order by updatePressure(). */
 function updatePressureAfterConvergence(dt){if(state!=='play'||drop>0)return;const real=dt/timeScale();updateRifleEchoes(real);updateCastJobs(dt);updateConvergenceWorld(dt);updateConvergencePickups(dt);}
+
+/* cancelAim() steps from this module (formerly a wrapper layer); called in order by cancelAim(). */
+function cancelAimAfterConvergence(){drnAim=false;}

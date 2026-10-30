@@ -1,8 +1,14 @@
 /* One cached aura, one cached planet, fixed-size finale: no mass particle allocation. */
+function absorbExperience(value){
+ // Steps run in the order the former wrapper layers ran.
+ absorbExperienceBase(value);
+ absorbExperienceAfterRing(value);
+}
+
 let runClock=0,storedExperience=0,watcherDefeated=false,finaleTime=0,finaleKills=0,finaleXP=0,finaleStage=0,finaleComplete=false,energyHalo=null,planetArt=null,swarmPlanetArt=null,starArt=null;const radiantFrames=[];
 function roundElapsed(){return Math.max(runClock,time)}
 function resetRound(){signalPulse=0;runClock=storedExperience=finaleTime=finaleKills=finaleXP=finaleStage=giantCount=0;finaleComplete=false;watcherDefeated=false;buildEnergyArt();$('energy-label').textContent='STORED ENERGY / 0';hudText('dps-tier','BASE');$('hud').classList.remove('hidden');$('foot').classList.remove('hidden')}
-function absorbExperience(value){if(Number.isFinite(value)&&value>0){storedExperience+=value;pulseSignal()}}
+function absorbExperienceBase(value){if(Number.isFinite(value)&&value>0){storedExperience+=value;pulseSignal()}}
 
 function dpsTier(value){let result=GAME.dpsTiers[0];for(const tier of GAME.dpsTiers)if(value>=tier.at)result=tier;return result}
 const DPS_UNITS=['','k','M','G','T','P','E'],DPS_FORMAT=[new Intl.NumberFormat(undefined,{maximumFractionDigits:0}),new Intl.NumberFormat(undefined,{maximumFractionDigits:2})];
