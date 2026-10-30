@@ -43,15 +43,15 @@ const GAME = {
   upgradeNicks:{'Longer sweep':'SWP Reach','Broad sweep':'SWP Width','Orbital relay':'SWP Tempo','Longer slice':'SLC Reach','Wider incision':'SLC Width','Rapid convergence':'SLC Tempo','Heavy thought':'BLK Power','Nervous system':'BLK Tempo','Split intention':'BLK Split','Hollow point':'BLK Pierce','Longer stride':'Stride','Borrowed body':'Vitality','Gravity of grief':'Magnet','Quiet repair':'Regen','Bone lattice':'Armor','Cruel precision':'Crit','Long arc':'NAM Reach','Event horizon':'NAM Horizon','Fast reactor':'NAM Tempo','Critical mass':'NAM Power'}
 };
 
-GAME.nevenite={capacity:100,starting:100,costs:{SLC:30,CLR:50,NAM:75,OVR:100},lootLimit:384,manualNAM:true}; // costs provisional: design doc Section 4
+GAME.nevenite={capacity:100,starting:100,costs:{SLC:30,CLR:50,NAM:75,OVR:100},lootLimit:384,manualNAM:true}; // costs provisional: design doc: Resources, NVN; open item O-04
 
 // Approved OVR resource and timing contract.
 GAME.abilities.overdrive={name:"Overdrive",nick:"OVR",key:"O",capacity:2,nvnCost:100,rechargeRatio:3,aimScale:.001};
 
-// Three-path weapon upgrades (design doc Section 8). Each weapon has Force, Generation and
+// Three-path weapon upgrades (design doc: Weapon rules, Upgrade paths). Each weapon has Force, Generation and
 // Recurrence, each ranked 1-10. Gains scale with card rarity power; rank 10 is a capstone (x3).
 // Numbers come from the pre-split code or explicit design/editor text. A path set to null is not
-// offered until its values are specified (see design doc Section 17).
+// offered until its values are specified (see design doc open items O-07 and O-13).
 GAME.paths={
  ranks:10,milestoneRanks:[3,6,9],capstone:3,
  order:['force','generation','recurrence'],

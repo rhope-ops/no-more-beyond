@@ -1,4 +1,4 @@
-/* Drafting and three-path weapon upgrades (design doc Section 8).
+/* Drafting and three-path weapon upgrades (design doc: Weapon rules, Upgrade paths).
    Owns: the card list, eligibility, offers, taking a card, stat gains, path ranks and milestones.
    Numbers live in GAME.paths (catalog.js). Installed from installDesignV33 via installDrafting(). */
 

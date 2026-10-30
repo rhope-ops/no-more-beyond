@@ -1,22 +1,30 @@
 # No More Beyond: Game Design Document
-*Rebuilt October 29, 2026 from the legacy Design Review (revision 35 baseline), then audited against the v37 code the same day (Section 18). The legacy document is preserved in Archive / v35 on Drive. This file in the repository is now the master copy.*
 
-## How to use this document
-This is the single source of truth for how the game works. It owns gameplay rules, systems, presentation and technical policy. The Card Editor owns card names, card text and per-rank values; this document describes what each card family is allowed to do, not the exact numbers on each card.
-Every rule carries a status tag so that design decisions and code never get confused:
+## 0. How this document works
+**Ownership.** Each kind of fact has exactly one owner:
 
-> * **[BUILT]** Implemented in the code (verified against v37).
-> * **[APPROVED]** Decided and approved, but not yet in the game.
-> * **[OPEN]** Needs a decision, tuning or review. Numbers marked provisional belong here.
+| Owner | Owns |
+| :---- | :---- |
+| This document | Gameplay rules, systems, base weapon values, the economy, presentation and technical policy. |
+| Card Editor | Card names, card text and every per-rank or per-card number, including milestone values and Legendary, Mythic and Automation numbers. This document says what a card is allowed to do, never its numbers. |
+| `CODEMAP.md` | Where things live in the code. This document names no code files. |
+| `docs/changelog.md` | History: what changed, when and why. This document states only current truth. |
 
-Statuses were verified against the v37 code on October 29, 2026. Section 18 lists what changed and why; Section 17 lists what still needs a decision.
+**One home per fact.** Every rule appears once. Anywhere else that needs it links to it (for example "see §4") instead of restating it. Facts about a single weapon live on that weapon's sheet (§6); rules shared by all weapons live in §5. When you ask for a change, only the fact's home is edited.
 
-## 1. Vision
-No More Beyond is a browser-based isometric twin-stick survival roguelike about carving controllable space through an immense swarm of alien self-replicating machines. **[BUILT]**
+**Status tags** sit on headings and apply to everything under them unless a line carries its own tag:
+
+> * **[BUILT]** In the game.
+> * **[APPROVED]** Decided, not yet in the game.
+> * **[OPEN O-nn]** Undecided. The question itself lives only in the register (§16) under that ID. IDs are permanent: a resolved item is deleted from the register and recorded in the changelog, and its number is never reused.
+
+## 1. Vision [BUILT]
+No More Beyond is a browser-based isometric twin-stick survival roguelike about carving controllable space through an immense swarm of alien self-replicating machines.
+
 The player is a small, lithe armored humanoid machine. The enemies are angular, diamond-like von Neumann probes with no legs, visually foreign to the barren world they emerge from. Movement pressure takes its cue from the original Geometry Wars: the player reads trajectories, preserves escape routes and chooses when to cut through danger. Each weapon is a different way of controlling space and breaking formations, and automatic support never replaces the value of a deliberate manual cast.
 
 ### Design pillars
-> 1. **Overwhelming scale.** An enormous living swarm, progressively revealed by the camera. The swarm must *feel* overwhelming at 20k to 45k enemies; raw count above that is not the goal. **[OPEN]** Swarm readability: at wide zoom, heavy overlap and tiny on-screen size make the population read as noise rather than a swarm.
+> 1. **Overwhelming scale.** An enormous living swarm, progressively revealed by the camera. It must *feel* overwhelming at 20k to 45k enemies; raw count above that is not the goal. **[OPEN O-01]**
 > 2. **Readable decisions.** Recognizable enemy families, useful weapon counters and previews that show the true result.
 > 3. **Earned escalation.** Early power spikes, a pressured middle, then rare transformations that can break the baseline.
 > 4. **Alien mystery.** A natural-looking landing site gradually revealed as an enigmatic machine structure.
@@ -26,204 +34,305 @@ The player is a small, lithe armored humanoid machine. The enemies are angular, 
 When two goals conflict, pillar 6 wins.
 
 ## 2. Run structure
-### Between runs
-The start screen offers New Game, Skills, History and Leaderboard, and Settings. Echoes earned in runs buy permanent nodes in the Skills tree. Skills, Echoes, settings and run history (last 50 runs, top 10 by kills) save in the browser. **[BUILT]**
+### Between runs [BUILT]
+The start screen offers New Game, Skills, History and Leaderboard, and Settings. Echoes (§4) buy permanent nodes (§9). Skills, Echoes, settings and run history (last 50 runs, top 10 by kills) save in the browser.
 
-### The run, minute by minute
+### Timeline
+All times are simulated run time. The clock slows with the simulation during Chrono (§3) and stops while paused, so aiming never advances the victory timer at full speed. **[BUILT]**
+
 | When | What happens | Status |
 | :---- | :---- | :---- |
 | 0:00 | The player arrives at extreme speed, tracing a visible arc across the sky. The impact shudders the ground and one nearby Spire rises and cracks open over about 2 to 3 seconds. | BUILT |
 | Opening | The player starts at LVL 1 with BMR and SLC. The first draft happens only after an earned level-up and normally offers one additional weapon. | BUILT |
-| First minute | Competent play reaches LVL 2 to 4. | OPEN (tuning target) |
-| Throughout | Fight, collect EXP and NVN, draft upgrades, and use weapon counters to open escape routes. More Spires wake as pressure and kills rise. Later, Mega Spires outside the ring send stronger forces across it. | BUILT |
-| Every ~3 min | A boss appears and the soundtrack adds a new intensity tier. | APPROVED (music tier); see Section 17 |
-| 10:00 | The Watcher, a command threat, appears. It does not end the run. | BUILT |
-| ~12:00 | The camera approaches its widest view and the score and music begin their final crescendo. Exceptional DPS can accelerate the reveal. | BUILT (thresholds OPEN) |
+| First minute | Competent play reaches LVL 2 to 4. | OPEN O-02 |
+| Throughout | Fight, collect EXP and NVN, draft upgrades, and use weapon counters to open escape routes. More Spires wake as pressure and kills rise. Later, Mega Spires (§10) send stronger forces across the ring. | BUILT |
+| Boss cadence | Bosses (§11) appear on a schedule; each appearance adds a soundtrack intensity tier (§14). | OPEN O-03 |
+| 10:00 | The Watcher (§11) appears. It does not end the run. | BUILT |
+| ~12:00 | The camera approaches its widest view (§13) and the score and music begin their final crescendo. | BUILT |
 | 14:00 | DISCHARGE IMMINENT appears and pulses faster toward 15:00. The player's body is now a faint silhouette inside its own light. | BUILT |
 | 14:30 | The body is fully engulfed in light; only a restrained chevron locator remains. | BUILT |
-| 15:00 | A gigantic central Spire rises, levitates and transforms into Indivisible, the final boss. All spawning stops; existing enemies remain. The upgrade bank hides and locks. | BUILT |
+| 15:00 | A gigantic central Spire rises, levitates and transforms into Indivisible (§11). All spawning stops; existing enemies remain. The upgrade bank hides and locks. | BUILT |
 | Victory | Defeating Indivisible triggers discharge: the player draws in its energy and ascends obliquely into deep space, destroying the enclosing machine and the remaining swarm. | BUILT |
 | Results | Echoes recovered (most prominent), survival time, level, eliminations, damage, peak DPS and a sorted per-weapon damage leaderboard. | BUILT |
 
-All times are simulated run time. The clock slows with the simulation during Chrono aiming and stops while paused, so aiming never advances the victory timer at full speed. **[BUILT]**
+### Progression target [OPEN O-02]
+A baseline successful run ends around LVL 100. Levels come from kills only. Character level, weapon path ranks (§5) and permanent nodes (§9) are three separate systems.
 
-### Progression target
-A baseline successful run should end around LVL 100. Levels come from kills only. Character level, weapon upgrade rank and permanent node purchases are three separate systems. **[OPEN]** Curve tuning is deferred.
+## 3. Controls and Chrono [BUILT]
+This table owns every input. Weapon sheets (§6) do not repeat inputs.
 
-## 3. Controls and Chrono
-| Action | Input | Intent |
+| Action | Input | Notes |
 | :---- | :---- | :---- |
-| Move | WASD or arrows | Read the swarm and preserve space. Running without firing is faster. |
-| BMR | Hold LMB | Continuous aimed rifle fire. Slows only the player's movement. |
-| SLC | Hold Space, release | Aim the route and arrival explosion, release to translate. |
-| SWP | Hold RMB, drag a direction, release | Point a full-length orbital sweep. Dragging farther is unnecessary. |
+| Move | WASD or arrows | Running without firing is faster. |
+| BMR | Hold LMB | Continuous aimed fire. |
+| SLC | Hold Space, release | Aim the route and arrival explosion; release to translate. |
+| SWP | Hold RMB, drag a direction, release | Direction only; dragging farther is unnecessary. |
 | NAM | Hold Q, release | Preview placement and capture radius, then throw. |
-| DRN | Press R | Deploy immediately. No preview, no Chrono. |
-| CLR | Double-click LMB, hold second click, release | Interrupt BMR to charge the shield-breaking fan. |
-| OVR | O | Time-dilation bubble (Section 6). |
+| DRN | Press R | Deploys immediately. No preview. |
+| CLR | Double-click LMB, hold the second click, release | Interrupts BMR while charging. |
+| OVR | O | §7. |
 | Upgrade bank | C (rebindable) | Open and drain all banked selections. |
 | Damage ledger | Tab | Sorted per-weapon damage and average DPS. |
 | Pause / settings | Escape | Change settings without ending the run. |
 | Developer pause | Backquote | Freeze the exact field without the pause screen. |
 | Diagnostics | F3 | Live performance stats. |
 
-### Chrono (shared manual-cast behavior)
-SLC, SWP, NAM and CLR slow the simulation to 12% while aiming or charging. DRN never triggers Chrono. BMR slows the player, not the world. Every preview shows the actual result, not a decorative approximation. **[BUILT]**
+### Chrono
+SLC, SWP, NAM and CLR slow the simulation to 12% while aiming or charging. DRN never triggers Chrono. BMR slows the player's movement, not the world. Every preview shows the actual result, not a decorative approximation.
 
 ## 4. Resources
-### Nevenite (NVN)
-NVN is the in-run fuel for manual power casts. Destroyed enemies drop NVN pickups alongside EXP; each enemy's NVN value is rolled once and conserved when pickups merge. NVN yield is independent of EXP. **[BUILT]**
+### Nevenite (NVN) [BUILT]
+NVN is the in-run fuel for manual power casts. Destroyed enemies drop NVN pickups alongside EXP, at a lower rate than EXP. Each enemy's NVN value is rolled once and conserved when pickups merge; NVN yield is independent of EXP.
 
-> * **Who spends it:** SLC, NAM, CLR and OVR. BMR, SWP and DRN are free.
-> * **When it is spent:** once, when a manual activation commits. Cancelled aiming costs nothing. Without enough NVN, the cast does not happen and no cooldown or charge is used. A committed SLC blocked by Interdict still pays.
-> * **One payment covers everything the cast generates:** SLC echoes, Legion shadows and Return Vector; NAM multi-core output and Singularity's repeat collapses; CLR follow-ups, Pressure Lance and Culmination.
+> * **Costs** (provisional, **[OPEN O-04]**): SLC 30, CLR 50, NAM 75. OVR needs 100 to be ready. BMR, SWP and DRN are free. Starting capacity and cost reductions are card values (Card Editor).
+> * **When it is spent:** once, when a manual activation commits. Cancelled aiming costs nothing. Without enough NVN the cast does not happen and no cooldown or charge is used. A committed SLC blocked by Interdict still pays.
+> * **One payment covers everything the cast generates**, including follow-ups, echoes, shadows and repeat collapses from Legendaries and Mythics.
 > * **Refunds:** cooldown refunds never refund NVN. Upgrades that increase potency or geometry never raise the cost.
-> * **Collection:** collection radius, pickup speed, Magnet and arena-wide collection apply to both EXP and NVN. XP-gain bonuses apply to EXP only. A full NVN pool keeps pickups on the field rather than destroying them.
+> * **Collection:** collection radius, pickup speed, Magnet and arena-wide collection apply to both EXP and NVN. EXP-gain bonuses apply to EXP only. A full NVN pool leaves pickups on the field rather than destroying them.
 
-Provisional costs **[OPEN]**: SLC 30, CLR 50, NAM 75. OVR readiness threshold 100. These are the live values in v37 (set in `live-interface.js`); older values in `catalog.js` and `nevenite.js` (20 / 35 / 40) are overwritten at startup. Starting capacity and cost reductions live in the Card Editor.
+### Nevenite recovery [APPROVED]
+Two kinds, each available both as a draft card (§8) and as a permanent node (§9):
+> * **Passive recovery:** NVN accumulates on its own over time.
+> * **Active recovery:** more NVN from pickups, through a higher drop rate, more NVN per drop, or both.
 
-### Experience (EXP)
-Every kill issues positive EXP through crystals that may merge while conserving value. Magnetized crystals must always reach a moving player. Enemy EXP value rises with simulated time. There is no catch-up mechanic: fewer kills means less EXP. NAM kills earn normal EXP. **[BUILT]**
+Values: Card Editor. **[OPEN O-05]**
 
-### Echoes
-Echoes are recovered at the end of a run (including a retired run) and spent on permanent nodes (Section 9). **[BUILT]**
+### Experience (EXP) [BUILT]
+Every kill issues positive EXP through crystals that may merge while conserving value. Magnetized crystals always reach a moving player. Enemy EXP value rises with simulated time. There is no catch-up mechanic: fewer kills means less EXP.
 
-## 5. Weapons
-Six weapons, each a different way of controlling space. Every weapon has three upgrade paths (Section 8). Upgrades 3, 6 and 9 grant the milestones listed below. Base values are provisional **[OPEN]** and are listed in Section 15.
+### Echoes [BUILT]
+Recovered at the end of a run, including a retired run, and spent on permanent nodes (§9).
 
-| Weapon | Role | NVN | Counters | Automation |
-| :---- | :---- | :---- | :---- | :---- |
-| BMR, Block Rifle | Sustained aimed fire | No | Basic swarm | None |
-| SLC, Slice | Damaging teleport with arrival explosion | Yes | Escape and burst | None |
-| SWP, Orbital Sweep | Long orbital incision across the ground | No | Dispersed artillery | Legendary after upgrade 10 |
-| NAM, Nevenium Attractor Module | Gravity well that captures then collapses | Yes | Dense Conclaves | None |
-| DRN, Drone Array | Passive sniper plus orbiting laser wall | No | Skitters and Darts | Legendary after upgrade 10 |
-| CLR, Concurrent Limit Removal | Charged shield-breaking fan | Yes | Bulwark shields | None |
+## 5. Weapon rules
+Rules shared by all six weapons. Each weapon's specifics are on its sheet (§6).
 
-### BMR, Block Rifle [BUILT]
-Hold LMB for sustained aimed fire. Compact rounds leave the visible barrel in the facing direction, and the player keeps a controlled firing pose. Firing slows movement; free running is faster to support run-and-gun play. **Milestones:** the Force path adds +1 pierce at upgrades 3, 6 and 9. Generation and Recurrence paths do not gain pierce.
-
-### SLC, Slice [BUILT]
-Available from the start. Hold Space to slow time and preview the narrow damaging route and arrival explosion with phantom figures; release to translate instantly and explode at the destination. **Milestones:** at upgrades 3, 6 and 9, each enemy hit by the destination explosion reduces cooldown by 1%, 2% and 3% respectively. Route hits do not count. The Force path's ranks 3, 6 and 9 each reduce NVN cost by 5% of the starting cost. One charge at base; Long Goodbye adds a second. Charges recover independently.
-**Interdict:** blocks SLC at first contact with its aura, spends the cooldown and NVN, and turns the preview red with an X. Legion shadows obey the same obstruction.
-
-### SWP, Orbital Sweep [BUILT]
-Hold RMB and drag a direction; release casts the full available path length. An orbital emitter pivots its barrel and sweeps a visible incision across the ground. The preview shows the true maximum path and all branches. Ordinary casts leave no persistent decal. **Milestones:** upgrades 3, 6 and 9 each add one same-path recast (not a wider hitbox).
-
-### NAM, Nevenium Attractor Module [BUILT]
-Hold Q to preview placement and capture radius, then throw a sphere that becomes a gravitational distortion, captures eligible enemies and charges for two seconds before collapsing. Damage grows with captured mass; survivors are thrown outward. Bosses resist capture but take collapse damage. All repeat collapses happen at the original position. Shows a bounded sample of intake sprites, hides the ground beneath without hiding the player, and never shows counters or progress bars. **Milestones:** upgrades 3, 6 and 9 each add 0.33 seconds of pull.
-
-### DRN, Drone Array [BUILT]
-Three distinct modes. **Passive:** while owned, fires sniper bullets at the highest-health nearby target. **Manual:** press R to deploy drones that orbit the player twice, lasering the terrain beneath them as a moving wall; activation nullifies enemy projectiles for 0.25 seconds. Two seconds per orbit initially. No connecting line between drones. **Automation:** see Section 7. **Milestones:** upgrades 3, 6 and 9 each add one orbit (3, 4, 5 total).
-
-### CLR, Concurrent Limit Removal [BUILT]
-Double-click LMB, hold the second click to charge, release a destructive fan. BMR is interrupted while charging. The preview shows full reach, a growing charged inner sector and a step-by-step ticker. The fan starts at 40° and can grow toward a 170° limit. **Milestones:** base full-charge time 1.50 s, reduced to 1.17 s, 0.84 s and exactly 0.50 s at upgrades 3, 6 and 9. Nothing can reduce charge time below 0.50 s.
-
-## 6. OVR, Overdrive Time Dilation [BUILT]
-A new ability for rapid repositioning and burst damage inside a time-dilation bubble.
-
-> * The world starts at about 99% slowdown and returns toward real time on a back-loaded curve. The player moves much faster relative to the world.
-> * Projectiles fired while moving inherit the player's relative speed until they leave the bubble. Cooldowns keep ticking normally.
-> * Base capacity 2.00 seconds, increased by upgrades (the review mockup shows 3.00). Capacity shows in 0.25-second ticks.
-> * Recharge takes three times the consumed duration and fills symmetrically.
-> * Consumes NVN; readiness threshold 100 NVN (provisional).
-> * When the bubble collapses it emits an outward radiant explosion.
-
-Bound to O. **[OPEN]** NVN drain rate and how OVR is acquired (starting kit, draft or permanent node).
-
-## 7. Automation [BUILT]
-SWP and DRN each have an Automation card: a separate one-rank Legendary that becomes eligible only after that weapon reaches upgrade 10. It is never granted automatically. BMR, SLC, NAM and CLR have no Automation. Manual and automatic behavior are independent; Automation never consumes manual readiness.
-
-| Automation | Behavior | Damage and geometry |
-| :---- | :---- | :---- |
-| SWP | Strikes random enemy positions and formations. Recasts and Refraction apply. | 25% source damage; 60% width and length (provisional). |
-| DRN | A smaller, permanent ring of micro-drones around the player. | 50% damage, continuous. No 0.25 s projectile nullification. |
-
-**[OPEN]** Additional Automation tiers are deferred to balance review.
-
-## 8. In-run upgrades
-### Drafts [BUILT]
-> * Each level-up offers three cards by default. Dyson Swarm adds one, Dyson Sphere adds one more and the permanent Possibility node adds one, for a maximum of six.
-> * Offers are reshuffled on each new draft, but positions and number-key mapping stay fixed while one draft is open.
-> * Weapon affinity: a weapon's offer weight grows 20% per invested upgrade, capped at 3×. Cards show affinity without making offers deterministic.
-> * Rarity ladder: Common, Uncommon, Rare, Epic, Legendary, Mythic.
-> * Rerolls, banishes and free redraws come from permanent utility nodes.
-
-### Weapon paths [APPROVED]
-Each weapon has three independent upgrade paths, each ranked 1 to 10. This split was approved after revision 35 and is not yet in the game.
+### Upgrade paths [BUILT]
+Each weapon has three independent upgrade paths, each ranked 1 to 10. A draft card upgrades one path of one weapon.
 
 | Path | Improves | Never includes |
 | :---- | :---- | :---- |
 | Force | Damage, width and length | Count or speed |
-| Generation | Projectile or output count | Damage, geometry or cooldown |
+| Generation | Projectile or output count, including how many can fire at once | Damage, geometry or cooldown |
 | Recurrence | Attack speed (firing interval or cooldown) | Count, damage or geometry |
 
-**Implementation model** (`GAME.paths` in `catalog.js`): each weapon tracks three independent ranks. Force raises damage, reach and width (+20% / +4.5% / +5% per rarity unit). Generation raises count (BMR rounds up to 8, NAM cores up to 12, DRN drones up to 24, CLR ruptures up to 12). Recurrence shortens the cycle (×0.94 per rarity unit, floored per weapon). Rarity scales every gain; rank 10 is a capstone at triple strength. These rates carry over from the pre-split code.
+> * Rarity scales every gain. Rank 10 is a capstone.
+> * **Milestones:** path ranks 3, 6 and 9 grant an extra effect on top of that rank's normal gain. Each sheet lists its milestones. **[OPEN O-06]**
+> * Per-rank and milestone numbers: Card Editor. **[OPEN O-07]**
 
-| Weapon | Force milestones (3/6/9) | Generation milestones | Recurrence milestones | Rank-10 Legendary |
-| :---- | :---- | :---- | :---- | :---- |
-| BMR | +1 pierce each | — | Extra round every 20 / 12 / 8 rounds | none named (Short Division keeps the time gate) |
-| SLC | NVN cost −5% of base each | not offered yet | Destination refund 1% / 2% / 3% per enemy | Generation → Long Goodbye |
-| SWP | — | Same-path recasts 1 / 2 / 3 (not offered yet) | Store 2 / 3 / 4 manual charges | Generation → Refraction |
-| NAM | — | — | +0.33 s pull each | Force → Event Horizon; Generation → Tidal Lock |
-| DRN | — | — | 3 / 4 / 5 orbits | Generation → Diffraction |
-| CLR | — | — | Full charge 1.17 / 0.84 / 0.50 s | Force → Delta P |
+### Legendaries [BUILT]
+> * Reaching rank 10 on a path unlocks that path's Legendary as a separate card. Each path has exactly one Legendary. **[OPEN O-08]**
+> * A Legendary that no path names yet keeps a time gate. **[OPEN O-09]**
 
-Completing a path to rank 10 unlocks that path's Legendary as a separate card. Owning all three of a weapon's path Legendaries at max rank unlocks the weapon's Mythic. Exception: BMR's Mythic requires two specific Legendaries. Automation never counts toward a Mythic.
+### Mythics [BUILT]
+> * Owning all three of a weapon's path Legendaries at max rank unlocks its Mythic. There is no time gate. **[OPEN O-10]**
+> * Automation never counts toward a Mythic.
+
+### Automation [BUILT]
+> * Only SWP and DRN have Automation, and NAM is never automated.
+> * Automation is a one-rank Legendary card that becomes eligible when **any one** of that weapon's paths reaches rank 10. It is never granted automatically.
+> * Manual and automatic behavior are independent; Automation never consumes manual readiness.
+> * Additional Automation tiers: **[OPEN O-11]**
+
+### Base values [OPEN O-12]
+Each sheet lists the weapon's starting values. They are pre-balance: one balance pass happens after every weapon and all three paths are implemented. Until then, change them only to match this document or the Card Editor.
+
+### Range and count limits
+Each sheet lists its hard limits. A Generation cap is the most that path can reach at rank 10. Engine budgets (§15) are separate safety limits.
+
+## 6. Weapons
+### BMR, Block Rifle [BUILT]
+**Role:** sustained aimed fire. **NVN:** free.
+
+Compact rounds leave the visible barrel in the facing direction, and the player keeps a controlled firing pose. Firing slows movement; free running is faster to support run-and-gun play.
+
+| Base | |
+| :---- | :---- |
+| Damage | 32 per round |
+| Geometry | 1 round, 1 pierce |
+| Cycle | 0.085 s |
+
+| Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
+| :---- | :---- | :---- | :---- |
+| Force | +1 pierce each | | none named |
+| Generation | | 8 rounds | none named |
+| Recurrence | An extra round every N rounds | | none named |
+
+**Legendary, Short Division** (path not named, O-09): on its first enemy hit a round fractures into weaker children; higher ranks add children and further fracture generations. Each projectile fractures once; descendants skip targets their ancestors hit. Adds no pierce.
+
+**Mythic, Postcognition:** a slightly offset ghost rifle replays your actual shots toward previous cursor directions after a short delay. Mythic requirement: O-10.
+
+**Automation:** none.
+
+### SLC, Slice [BUILT]
+**Role:** damaging teleport with arrival explosion. **NVN:** yes (§4).
+
+Available from the start. While aiming, phantom figures preview the narrow damaging route and the arrival explosion. Release translates instantly and explodes at the destination. One charge at base; charges recover independently. **[OPEN O-28]**
+
+**Interdict:** blocks SLC at first contact with its aura, spends the cooldown and NVN, and turns the preview red with an X. Legion shadows obey the same obstruction.
+
+| Base | |
+| :---- | :---- |
+| Damage | 470 route, 280 blast |
+| Geometry | 300 reach, 5 half-width, 85 blast radius |
+| Cycle | 5 s |
+
+| Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
+| :---- | :---- | :---- | :---- |
+| Force | NVN cost reduction each (O-06) | range 780, arrival radius 220 | none named |
+| Generation | Arrival echoes (O-07) | | Long Goodbye |
+| Recurrence | Each enemy hit by the destination explosion refunds cooldown; route hits do not count | | none named |
+
+**Legendaries:** *Long Goodbye* doubles SLC range and grants a second charge. *Terminal Bloom* (path not named, O-09) raises SLC damage for each enemy inside the destination explosion.
+
+**Mythic, Legion:** every manual SLC releases shadows in random directions, each exploding with full upgraded arrival power.
+
+**Automation:** none.
+
+### SWP, Orbital Sweep [BUILT]
+**Role:** long orbital incision across the ground. **NVN:** free.
+
+Release casts the full available path length. An orbital emitter pivots its barrel and sweeps a visible incision across the ground. The preview shows the true maximum path and all branches. Ordinary casts leave no persistent decal.
+
+| Base | |
+| :---- | :---- |
+| Damage | 460 |
+| Geometry | 420 length, 14 half-width |
+| Cycle | 9 s |
+
+| Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
+| :---- | :---- | :---- | :---- |
+| Force | | range 920 | none named |
+| Generation | Same-path recasts (O-13) | 12 activations (Sunshard) | Refraction |
+| Recurrence | More stored manual charges | | none named |
+
+**Legendary, Refraction:** fires extra paths in a narrow arc; all paths preview. Applies to Automation.
+
+**Mythic, Sunshard:** replaces Refraction's paths with more full-strength paths and raises maximum range and damage. Recasts remain.
+
+**Automation:** strikes random enemy positions and formations at reduced damage and geometry. Recasts and Refraction apply. Geometry is 60% width and length (provisional; not yet in the Card Editor).
+
+### NAM, Nevenium Attractor Module [BUILT]
+**Role:** gravity well that captures, then collapses. **NVN:** yes (§4). Manual only.
+
+The thrown sphere becomes a gravitational distortion, captures eligible enemies and charges for two seconds before collapsing. Damage grows with captured mass; survivors are thrown outward. Bosses resist capture but take collapse damage. All repeat collapses happen at the original position. Shows a bounded sample of intake sprites, hides the ground beneath without hiding the player, and never shows counters or progress bars. NAM kills earn normal EXP.
+
+| Base | |
+| :---- | :---- |
+| Damage | 18 + 8 × mass^0.5 × 1.8 |
+| Geometry | 260 throw, 110 capture |
+| Cycle | 14 s |
+
+| Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
+| :---- | :---- | :---- | :---- |
+| Force | | throw 520, radius 280 before Event Horizon | Event Horizon |
+| Generation | | 12 cores per volley | Tidal Lock |
+| Recurrence | Longer pull each (O-06) | | none named |
+
+**Legendaries:** *Event Horizon* enlarges the capture radius; rank 2 replaces rather than stacks with rank 1. *Tidal Lock* captures hostile projectiles; each one grows NAM size and damage.
+
+**Mythic, Singularity:** a core survives several collapses at the same position, expanding between detonations, and NAM damage rises.
+
+**Automation:** never (§5).
+
+### DRN, Drone Array [BUILT]
+**Role:** passive sniper plus orbiting laser wall. **NVN:** free.
+
+Three modes:
+> * **Passive:** while owned, fires sniper bullets at the highest-health nearby target. Creates no area.
+> * **Manual:** drones orbit the player twice, lasering the terrain beneath them as a moving wall. Activation nullifies enemy projectiles for 0.25 seconds. Two seconds per orbit at base. No connecting line between drones.
+> * **Automation:** below.
+
+| Base | |
+| :---- | :---- |
+| Damage | 42 laser; sniper **[OPEN O-12]** |
+| Geometry | 190 reach, 5 half-width |
+| Cycle | 14 s |
+
+| Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
+| :---- | :---- | :---- | :---- |
+| Force | | | none named |
+| Generation | | 24 drones and orbit effects | Diffraction |
+| Recurrence | One more orbit each (O-06) | | none named |
+
+**Legendary, Diffraction:** nullifies (rank 1) or reflects (rank 2) hostile projectiles anywhere inside the orbit of manual drones and micro-drones.
+
+**Mythic, Lightcrown:** three concentric drone formations with more drones and more damage.
+
+**Automation:** a smaller, permanent ring of micro-drones around the player at reduced damage, continuous, without the 0.25 s projectile nullification.
+
+### CLR, Concurrent Limit Removal [BUILT]
+**Role:** charged shield-breaking fan. **NVN:** yes (§4).
+
+Hold to charge, release a destructive fan. The preview shows full reach, a growing charged inner sector and a step-by-step ticker. Base full-charge time is 1.50 s; nothing reduces it below 0.50 s.
+
+| Base | |
+| :---- | :---- |
+| Damage | 640 at full charge |
+| Geometry | 360 reach, 40° arc |
+| Cycle | 9 s |
+
+| Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
+| :---- | :---- | :---- | :---- |
+| Force | | range 850, arc 170° | Delta P |
+| Generation | | 12 aftershocks | none named |
+| Recurrence | Shorter full-charge time, reaching 0.50 s at rank 9 | | none named |
+
+**Legendary, Delta P:** breaking a shield relays fracture pressure into nearby shields and exposed units.
+
+**Mythic, Culmination:** CLR executes several times per cast.
+
+**Automation:** none.
+
+## 7. OVR, Overdrive Time Dilation [BUILT]
+An ability for rapid repositioning and burst damage inside a time-dilation bubble.
+
+> * The world starts at about 99% slowdown and returns toward real time on a back-loaded curve. The player moves much faster relative to the world.
+> * Projectiles fired while moving inherit the player's relative speed until they leave the bubble. Cooldowns keep ticking normally.
+> * Capacity starts at 2.00 seconds and is increased by upgrades; it shows in 0.25-second ticks.
+> * Recharge takes three times the consumed duration and fills symmetrically.
+> * Uses NVN (§4). **[OPEN O-14]**
+> * When the bubble collapses it emits an outward radiant explosion.
+
+## 8. Drafts and universal cards
+### Drafts [BUILT]
+> * Each level-up offers three cards by default. Dyson Swarm, Dyson Sphere and the permanent Possibility node each add one, for a maximum of six.
+> * Offers are reshuffled on each new draft, but positions and number-key mapping stay fixed while one draft is open.
+> * Weapon affinity: a weapon's offer weight grows 20% per invested upgrade, capped at 3×. Cards show affinity without making offers deterministic.
+> * Rarity ladder: Common, Uncommon, Rare, Epic, Legendary, Mythic.
+> * Rerolls, banishes and free redraws come from permanent utility nodes (§9).
 
 ### Universal families [BUILT]
 | Family | Effect |
 | :---- | :---- |
 | Precision | Critical chance and critical damage for all weapons. Base crit chance 5% (provisional). |
-| Accumulation | EXP and NVN collection radius only. After five upgrades a Legendary doubling radius becomes eligible; the next upgrade grants arena-wide collection. |
+| Accumulation | EXP and NVN collection radius only. Leads to two universal Legendaries (below). |
 | Assimilation | EXP gain only. |
 | Vitality | Maximum health and regeneration. |
 | Plating | Percentage mitigation and flat damage reduction. |
 | Mobility | Player speed only. |
 | Precognition | Better rarity weights; ten upgrades. |
 | Convergence | All-weapon percentage damage, available after an ordinary family is mastered. |
-| Nevenite Recovery | Improves NVN recovery. |
+| Nevenite recovery | Passive and active recovery (§4). **[APPROVED]** |
 
-### Legendaries
-| Weapon | Card | Ranks | Effect |
-| :---- | :---- | :---- | :---- |
-| BMR | Short Division | 3 | On a projectile's first enemy hit, it fractures into children: 2 at 25%, 3 at 50% or 5 at 75% of the parent's damage at ranks 1 to 3. Children split for 0, 1 or 2 further generations using the same rule. Each projectile fractures once; descendants skip targets their ancestors hit. Adds no pierce. |
-| SLC | Long Goodbye | 1 | Doubles SLC range and grants a second charge. |
-| SLC | Terminal Bloom | 1 | +5% SLC damage per enemy inside the destination explosion. |
-| SWP | Refraction | 3 | 3, 5 or 7 total paths in a narrow arc. Extra paths deal 33.3%, 66.6% or 100% damage. All paths preview. Applies to Automation. |
-| NAM | Event Horizon | 2 | Rank 1 doubles NAM radius; rank 2 triples it (replacing, not stacking with, rank 1). |
-| NAM | Tidal Lock | 1 | Captures hostile projectiles; each adds 1% to NAM size and damage. |
-| DRN | Diffraction | 2 | Rank 1 nullifies, rank 2 reflects, hostile projectiles anywhere inside the orbit of both manual drones and micro-drones. Passive sniper mode creates no area. |
-| CLR | Delta P | 1 | Breaking a shield transfers fracture pressure into nearby shields and exposed units. |
-| Universal | Dyson Swarm | 1 | +1 card choice for the run. |
-
-**[OPEN]** Several weapons need additional Legendaries so that each path has one. Proposals live in the Card Editor.
-
-**NAM Automation is removed** (decided October 29, 2026): NAM is manual only and has no Automation card. Section 7's NAM row is retired.
-
-### Mythics
-| Weapon | Mythic | Transformation |
+### Universal Legendaries and Mythic [BUILT]
+| Card | Kind | Rule |
 | :---- | :---- | :---- |
-| BMR | Postcognition | A slightly offset ghost rifle replays your actual shots toward previous cursor directions after 0.33 s, each at 100% source damage. |
-| SLC | Legion | Every manual SLC releases twelve shadows in random directions, each exploding with full upgraded arrival power. |
-| SWP | Sunshard | Replaces Refraction's 7 paths with 12 paths at 100% damage, and doubles maximum range and damage. Recasts remain. |
-| NAM | Singularity | A core survives three collapses at the same position, expanding between detonations. NAM damage doubles. |
-| DRN | Lightcrown | Three concentric drone formations, tripled drone count and doubled damage (provisional). |
-| CLR | Culmination | CLR executes three times per cast. |
-| Universal | Dyson Sphere | Requires Dyson Swarm. +1 further card choice. |
+| Dyson Swarm | Legendary | +1 card choice for the run. |
+| Distant Accumulation | Legendary | Eligible after five Accumulation upgrades. Larger EXP and NVN collection radius. |
+| Arena Accumulation | Legendary | Eligible after Distant Accumulation. Arena-wide collection. |
+| Dyson Sphere | Mythic | Requires Dyson Swarm. +1 further card choice. No time gate. |
 
-## 9. Permanent progression [BUILT]
+## 9. Permanent progression [BUILT] [OPEN O-15]
 96 permanent nodes bought with Echoes, displayed as a seven-sector astral diagram around a central Echo hub: six weapon sectors and one utility sector. Large translucent weapon symbols sit behind each sector over restrained stars and nebula. The view supports cursor-centered zoom, drag to pan, fit-all, sector focus and keyboard navigation, with a fixed node inspector.
 
-### Rules
 > * A weapon node improves only its own weapon. No cross-weapon dependencies, and nodes never unlock weapons, Automation, Legendaries or Mythics.
 > * Each weapon has two routes (A and B). Each route is three foundations, two specializations and one mastery, converging on one shared apex. Either route unlocks the apex.
 > * Links: A4 needs A1 and A2; A5 needs A2 and A3; A6 needs A4 and A5. Route B mirrors this. The apex needs A6 or B6.
-> * Costs: foundation 3, specialization 8, mastery 15, apex 30 Echoes. One route plus apex costs 70; the second route adds 40. Additional ranks cost 2 more than the previous rank. Possibility costs 8.
+> * Costs: foundation 3, specialization 8, mastery 15, apex 30 Echoes. One route plus apex costs 70; the second route adds 40. Additional ranks cost 2 more than the previous rank.
 > * Same-kind percentages add within a stat bucket. Reset refunds actual investment.
 > * Selecting an apex highlights the cheapest valid route.
 
-Full node roster: Appendix A. Values are initial and subject to the balance pass **[OPEN]**.
+Full node roster: Appendix A. Values are initial and subject to the balance pass (O-12).
 
 ## 10. World and Spires [BUILT]
 ### The Enclosing Machine
@@ -236,31 +345,32 @@ The arena is a very large enclosed circle. At first it looks natural: barren, pa
 
 ### Spires
 > * Spires are real isometric structures with height, depth and openings, not flat decals. Most begin buried; waking Spires rise, fracture and pour probes out of real openings.
-> * Each normal Spire spawns exactly three types: the basic enemy plus the two families that best counter the player's current upgrades. Colored tips show its roster.
+> * Each normal Spire spawns exactly three types: the basic enemy plus the two families that best counter the player's current upgrades. Colored tips show its roster. **[OPEN O-16]**
 > * Spires are indestructible, show no health bars and take no combat damage. Normal Spires shrink slightly as more of them persist.
 > * Mega Spires sit outside the ring with a white glow, emit every family and stronger ranks, and send units across the ring. Enemies never appear from empty ground.
-
-**[OPEN]** Spire counter scoring, tie-breaking and whether rosters refresh after later upgrades.
 
 ## 11. Enemies
 Players should recognize an enemy's role and its counter without reading numbers. Counters are efficient answers, never a requirement to deal damage. No enemy damage numbers are ever shown.
 
 ### Families [BUILT]
+This table owns weapon counters.
+
 | Family | Behavior | Best answer |
 | :---- | :---- | :---- |
 | Shard (basic) | Numerous pursuing probes. Threatening but reactable. | BMR and movement |
-| Seer (ranged) | Independent sniper fire with sharp orange or red bullets. | Positioning; DRN passive |
+| Seer (ranged) | Independent sniper fire. | Positioning; DRN passive |
 | Conclave (ranged swarm) | Dense clumps firing synchronized pulses. | NAM |
 | Bulwark (shield) | Directional shield protecting the bearer and units behind it. Wears down under sustained damage. | CLR, or flanking |
 | Skitter (speed) | Zig-zags toward the player. | DRN laser wall |
 | Dart (speed swarm) | Fast encircling rush from many angles. | DRN laser wall |
 | Battery (artillery) | Small dispersed groups (2 to 3, growing) firing telegraphed missiles. | SWP |
 
+**Enemy projectiles [APPROVED]:** every enemy projectile is a neon red that takes visual priority over everything else, so the player can always read it for positioning. Artillery fires missiles; other ranged units fire laser-like rounds.
 **Artillery telegraphs [APPROVED]:** impact zones are distinctly red hexagonal cells with a smooth progress fill and a small central triangle. Neighboring incoming impacts tessellate into larger movement-denial shapes. Damage tests match the hexagons exactly.
-**Enemy art [APPROVED]:** replace placeholder sprites with original geometric probe designs, three candidates per type from least to most corrupted. Rising angular complexity signals rank. Silhouettes must stay readable at swarm scale. Artillery fires missiles; other ranged units fire laser-like rounds.
+**Enemy art [APPROVED]:** replace placeholder sprites with original geometric probe designs, three candidates per type from least to most corrupted. Rising angular complexity signals rank. Silhouettes stay readable at swarm scale. **[OPEN O-17]**
 
 ### Ranks [BUILT]
-Standard, Numeral, Innumeral, Prime. Indivisible is the final-boss tier.
+Standard, then the elite ranks Numeral, Innumeral and Prime. Indivisible is the final-boss tier.
 
 > * **Numeral:** stronger, 4× health, somewhat resistant to its normal counter. Unlocks only after rolling DPS stays at or above 5,000 for 10 consecutive simulated seconds. Then spawns at 2.5%, plus 1 point per doubling of sustained DPS, capped at 7% (provisional).
 > * **Innumeral:** telegraphed, delayed evasions and committed choices. Never perfect dodges. Population cap of 16 (provisional).
@@ -268,16 +378,17 @@ Standard, Numeral, Innumeral, Prime. Indivisible is the final-boss tier.
 > * Innumeral and Prime deaths shatter into large fragments with a red explosion.
 > * Giants appear as the view widens; size alone is not a rank.
 
-### Auras (Command Fields) [BUILT]
+### Auras (Command Fields)
 | Aura | Effect |
 | :---- | :---- |
 | Anchor | Inhibits player mobility. |
 | Frenzy | Enhances nearby enemies. |
 | Sanctum | Protection and recovery. Must fracture under sustained fire. |
 | Null | Suppresses one weapon. Must fracture under sustained fire. |
-| Interdict | Blocks SLC. Prime and Indivisible only. |
+| Interdict | Blocks SLC (§6). **[OPEN O-18]** |
 
-Auras are sparse problems, not a blanket. At most two ordinary aura sources alive at once. Same-type fields do not stack endlessly. Bosses may combine several.
+> * **[BUILT]** Auras are sparse problems, not a blanket. Same-type fields do not stack endlessly. Bosses may combine several.
+> * **[APPROVED]** Elites start with one aura per rank tier and gain 1 to 3 more over the run. **[OPEN O-18]**
 
 ### Bosses [BUILT]
 | Boss | Attack identity |
@@ -292,9 +403,7 @@ Up to four boss entities can exist at once.
 ### Indivisible, the final boss [BUILT]
 > * Its shield resists the player's most-upgraded weapon most and the least-upgraded weapon least. CLR resistance is fixed at 50%.
 > * Breaking the shield opens a vulnerability window taking 3× damage.
-> * Always has Interdict plus zero to three random additional auras.
-
-**[OPEN]** Shield values, tie-breaking, vulnerability duration, attacks and clock behavior during the fight.
+> * Always has Interdict plus additional auras, possibly all of them. **[OPEN O-19]**
 
 ## 12. Powerups [BUILT]
 | Pickup | Effect | Duration |
@@ -304,22 +413,22 @@ Up to four boss entities can exist at once.
 | Magnet | Attract all EXP and NVN until collected | Instant |
 | Reactor Surge | Double manual recharge speed | 6 s |
 
-Uncommon, sporadic drops starting around 48 seconds, with long random gaps and at most four on the field. Refreshing a buff never stacks multiplicatively. Icons stay visible as the camera widens. **[OPEN]** Whether Reactor Surge stays.
+Uncommon, sporadic drops starting around 48 seconds, with long random gaps and at most four on the field. Refreshing a buff never stacks multiplicatively. Icons stay visible as the camera widens. **[OPEN O-20]**
 
 ## 13. Presentation
 ### Art direction [BUILT]
-Weathered alien machinery on quiet pale lunar ground, dark angular probes and intense accumulated player light. The Falling Frontier overlay is the tactical reference: transparent teal and blue interiors, thick crisp vector edges, restrained local bloom, precise geometry. The player is a small humanoid with a restrained chevron and an energy glow that starts at the first EXP pickup and grows through the run.
+Weathered alien machinery on quiet pale lunar ground, dark angular probes and intense accumulated player light. The Falling Frontier overlay is the tactical reference: transparent teal and blue interiors, thick crisp vector edges, restrained local bloom, precise geometry. The player is a small humanoid with a restrained chevron and an energy glow that starts at the first EXP pickup and grows through the run. **[OPEN O-21]**
 
-### Camera [BUILT]
-Camera distance follows simulated time, real visible population and exceptional DPS. It starts close enough to recognize shapes; each wider stage must reveal real threat, not empty ground. Widest dramatic view near 12:00. **[OPEN]** Exact thresholds.
+### Camera [BUILT] [OPEN O-02]
+Camera distance follows simulated time, real visible population and exceptional DPS; exceptional DPS can accelerate the reveal. It starts close enough to recognize shapes; each wider stage must reveal real threat, not empty ground. Widest dramatic view near 12:00.
 
-### HUD [BUILT, pending mockup comparison]
-The approved Best HUD Proposal is the visual reference, and the game must be compared against it directly rather than approximated.
+### HUD [BUILT]
+The approved Best HUD Proposal is the visual reference; compare the game against it directly rather than approximating. **[OPEN O-22]**
 
 > * Mirrored NVN and VIT arcs around the player, with LVL above VIT and SLC below VIT. Shield overlay, cost wedges and radially aligned readiness labels.
 > * OVR occupies the southern arc between NVN and VIT, draining from both ends, in ethereal blue and gunmetal. The slowdown percentage sits above the arc (without the word "slow"), and its center aligns exactly with the OVR countdown/RDY row. No layout jump between countdown and RDY. The bubble stays outside the HUD bars.
 > * Readiness notices: when an owned skill becomes usable, its abbreviation plus RDY (for example NAM RDY) flashes near the NVN arc. Newest first; each fades after about 2.25 s (selectable 1.5 to 3 s). Labels stay faint below cost and flash when affordable.
-> * Keep the bottom skill bar.
+> * A bottom skill bar.
 > * Top right: actual-damage DPS with MEGA, GIGA, TERA tier names (powers of 1,000), smoothed with a 0.15 to 0.25 s rise and 0.5 to 0.75 s fall. Small FPS counter.
 > * Arc tracks are visible immediately, keep minimum on-screen stroke and text sizes, and grow more opaque as the camera zooms out.
 > * Review three states: healthy, low VIT and shielded.
@@ -332,34 +441,33 @@ The approved Best HUD Proposal is the visual reference, and the game must be com
 > * Three before-and-after stats, plus a fourth row when a milestone is earned. The exact rank transition appears in the family line. Never replace concrete numbers with vague summaries.
 > * Hover shows a perceptible glass sheen lightly tinted by rarity, plus a restrained techno-grid bloom.
 > * Complete descriptions never clip.
-> * **[APPROVED] Card subtitle.** One short line per card (the same on every rank) sits directly under the card name with a very small gap. Card text stays below the stat rows' divider, above the flavor. A card with no subtitle closes the space so it looks as it does today. Edited in the Card Editor as "Card subtitle"; not yet shown in the game.
+> * **[APPROVED] Card subtitle.** One short line per card (the same on every rank) sits directly under the card name with a very small gap. Card text stays below the stat rows' divider, above the flavor. A card with no subtitle closes the space. Edited in the Card Editor as "Card subtitle".
 > * **[APPROVED] Stat area.** The stat block always reserves room for three rows with equal space above the first row and below the last; a fourth or fifth row tightens the spacing instead of moving the divider down.
 
 ### Title screen [BUILT]
-Typography is NMB / Barlow Semi Condensed, all caps, and sets the style for every menu. The Recursive Fractal Animation plays subtly behind the period in "NO MORE BEYOND." at common-card rotation speed. Reduce the gap before the second title line by about one third. Keep the continuous rotating square-in-square motif.
+Typography is NMB / Barlow Semi Condensed, all caps, and sets the style for every menu. The Recursive Fractal Animation plays subtly behind the period in "NO MORE BEYOND." at common-card rotation speed. A tight gap before the second title line. A continuous rotating square-in-square motif.
 
 ### Effects [BUILT]
-Manual effects must be weighty, distinct and geometrically identical to their previews and collisions. Use cached stamps, bounded bloom and cheap distant detail. No generic opaque circles, leftover rectangular decals or per-enemy damage text.
+Manual effects are weighty, distinct and geometrically identical to their previews and collisions. Use cached stamps, bounded bloom and cheap distant detail. No generic opaque circles, leftover rectangular decals or per-enemy damage text.
 
 ## 14. Audio
 ### Weapon sound [BUILT]
 A cohesive technological identity with weight that does not become tiring. BMR keeps its sharp attack, impact noise and low-frequency body; harmonics stay quiet supporting layers. SWP should feel devastating. SLC, NAM, DRN and CLR get distinct charge, release and impact cues. Keep caching, loudness control and voice budgets.
 
-### Soundtrack [OPEN: playback system BUILT, score not delivered]
+### Soundtrack [BUILT playback] [OPEN O-23]
 > * An original, long, evolving electronic score: dark synthwave intensity, driving trance momentum and drum-and-bass energy, with a hesitant opening and strong melodic and rhythmic variation.
 > * Reference listening: Carpenter Brut, Sean Tyas, Matrix & Futurebound and Ilan Bluestone. Never copy existing compositions.
-> * A new intensity tier joins with each boss appearance (about every 3 minutes), peaking at the 15:00 final boss. Use stems, transitions and event-driven layering so the player never hears a short loop.
-> * During pause and card selection, a muted compatible loop continues. This replaces the old rule that music stops when paused.
-> * The prototype "The Last Circuit" (128 BPM) is not approved and does not constrain the new direction.
-> * v37 already has tiered playback (`ring.js`) using six placeholder tracks in `audio/` plus a boss stinger (`convergence-art.js`). The original score replaces those files; the playback system can stay.
+> * A new intensity tier joins with each boss appearance (§2), peaking at the 15:00 final boss. Use stems, transitions and event-driven layering so the player never hears a short loop.
+> * During pause and card selection, a muted compatible loop continues.
+> * The prototype "The Last Circuit" (128 BPM) is not approved and does not constrain the direction.
+> * Tiered playback with placeholder tracks and a boss stinger is in the game; the original score replaces the placeholders.
 
-**[OPEN]** Skill-tree node audio: a sharp metallic tick on hover, fuller confirmation on purchase and a stronger keystone variant.
+### Skill-tree audio [OPEN O-24]
+A sharp metallic tick on hover, fuller confirmation on purchase and a stronger keystone variant.
 
 ## 15. Performance and tuning
 ### Policy [BUILT]
-Aim for 60+ FPS on capable hardware. Optimize every new feature before it ships. When frames drop: reduce decorative load first, then internal resolution, then the new-spawn budget. Never despawn existing enemies. No invisible artificial swarm is ever injected.
-
-**[OPEN: deferred]** The code's fallback order does not match this policy: `adaptive-swarm.js` trims cosmetics, then cuts the population limit directly; internal resolution is not part of that loop. Revisit after the real-device benchmark (plan step 3).
+Aim for 60+ FPS on capable hardware. Optimize every new feature before it ships. When frames drop: reduce decorative load first, then internal resolution, then the new-spawn budget. Never despawn existing enemies. No invisible artificial swarm is ever injected. **[OPEN O-25]**
 
 ### Swarm density setting [BUILT]
 | Mode | Ceiling |
@@ -370,32 +478,7 @@ Aim for 60+ FPS on capable hardware. Optimize every new feature before it ships.
 
 Adaptive controller (provisional): five-second windows; grow by 2,500 after 20 seconds of headroom at normal speed; hold 30 seconds after a reduction; 10k floor; each reduction cuts 15% of the current limit, rounded up to the next multiple of 2,500 (about 6% at 40k, 25% at 10k). Pauses, hidden tabs and Chrono never authorize growth.
 
-### Base weapon values [OPEN: pre-balance]
-Starting values only; the weapons are not balanced. One balance pass happens after every weapon and all three upgrade paths are implemented. Until then, change these only to match the design doc or Card Editor.
-
-| Weapon | Damage | Geometry | Cycle |
-| :---- | :---- | :---- | :---- |
-| BMR | 32 per round | 1 round, 1 pierce, 8-round limit | 0.085 s |
-| SLC | 470 route, 280 blast | 300 reach, 5 half-width, 85 blast radius | 5 s |
-| SWP | 460 | 420 length, 14 half-width | 9 s |
-| NAM | 18 + 8 × mass^0.5 × 1.8 | 260 throw, 110 capture | 14 s |
-| DRN | 42 laser (sniper TBD) | 190 reach, 5 half-width | 14 s |
-| CLR | 640 full charge | 360 reach, 40° arc | 9 s |
-
-### Geometry limits
-| System | Limit |
-| :---- | :---- |
-| BMR projectiles | 8 |
-| SWP activations | 12 |
-| NAM cores per volley | 12 |
-| DRN drones and orbit effects | 24 |
-| CLR aftershocks | 12 |
-| SLC range / arrival radius | 780 / 220 |
-| NAM throw / radius | 520 / 280 before Event Horizon |
-| SWP range | 920 |
-| CLR range / arc | 850 / 170° |
-
-### Engine budgets
+### Engine budgets [BUILT]
 | Budget | Limit |
 | :---- | :---- |
 | Enemy capacity | 60,000 |
@@ -409,7 +492,7 @@ Starting values only; the weapons are not balanced. One balance pass happens aft
 | Artillery shells / SLC shadows | 32 / 64 |
 | Plate debris / death cleanups per frame | 36 / 768 |
 
-Budgets are safety limits, not power ceilings. If a budget ever visibly reduces gameplay output, it must be disclosed and reviewed rather than silently dropping damage.
+Budgets are safety limits, not power ceilings. If a budget ever visibly reduces gameplay output, it is disclosed and reviewed rather than silently dropping damage.
 
 ### Validation standard
 > * Test real startup order, including GPU initialization before the player exists.
@@ -422,53 +505,46 @@ Budgets are safety limits, not power ceilings. If a budget ever visibly reduces 
 > * Never present a simulation benchmark as proof of player-device FPS, or a valid waveform as proof of a good sound.
 > * Before declaring a visual feature done, compare it against its approved mockup.
 
-## 16. Removed ideas
-Hybrid cards are excluded from the game and kept only for reference: Vector Rail (BMR + SLC), Event Gate (NAM + CLR), Orbital Cage (SWP + DRN) and Tidal Shear (NAM + SWP).
+## 16. Open items register
+The only place an open question is written. Inline tags point here by ID.
 
-## 17. Open questions and conflicts
-Each needs a decision. Items 1–12 came from consolidating the legacy document; 13–17 came from the v37 code audit.
+| ID | Topic | Question |
+| :---- | :---- | :---- |
+| O-01 | Swarm readability | At wide zoom, heavy overlap and tiny on-screen size make 20k–45k enemies read as noise rather than a swarm. How to make that population feel overwhelming. |
+| O-02 | Pacing curve | Level curve (LVL 2–4 in the first minute, ~LVL 100 at a successful end) and camera zoom thresholds. Deferred to the balance pass. |
+| O-03 | Boss cadence | Roughly every 3 minutes is assumed by the soundtrack plan; the boss roster has no schedule. Set the schedule. |
+| O-04 | NVN costs | Provisional: SLC 30, CLR 50, NAM 75, OVR 100. |
+| O-05 | NVN recovery values | Passive accumulation rate and active drop-rate/amount gains, for cards and nodes. |
+| O-06 | Milestones vs path rules | Several milestones break their path's "never includes" rule: SLC Force cuts NVN cost; BMR Recurrence adds rounds and SWP Recurrence adds charges (count); NAM Recurrence adds pull time and DRN Recurrence adds orbits (duration, not attack speed). Are milestones exempt from path rules, or should they move to the matching path? |
+| O-07 | Missing per-rank values | SLC Generation echoes have no count, damage or delay per rank, so SLC Generation is not offered. Secondary effects mentioned on cards (BMR round speed, NAM core travel speed, DRN sniper projectile speed, CLR rupture delay, SLC echo delay) have no values and are not implemented. Card preview rows are snapshots of the old two-path formulas and need regenerating. |
+| O-08 | Missing path Legendaries | Each path needs one Legendary. Ten candidates exist in the Card Editor, inactive. |
+| O-09 | Legendary time gate | Legendaries no path names (Short Division, Terminal Bloom) unlock by a 4:00 time gate in the code. Is that gate approved, or should these Legendaries be assigned to paths? |
+| O-10 | BMR Mythic exception | Mythics need all three path Legendaries, but an older rule says BMR's Mythic needs only two specific ones. Keep or drop the exception? |
+| O-11 | Automation tiers | Additional Automation tiers, deferred to balance. |
+| O-12 | Weapon balance | Base values are pre-balance; DRN sniper damage is unset. One pass after all weapons and paths are implemented. |
+| O-13 | SWP Generation | Generation should control how many sweeps fire at once. Do same-path recasts (sequential) still belong in Generation, and what are their values? Until set, SWP Generation is not offered and Refraction uses the time gate. |
+| O-14 | OVR | NVN drain rate, and how OVR is acquired (starting kit, draft or permanent node). |
+| O-15 | Permanent tree rework | The node tree needs serious reworking, including whether routes follow Force / Generation / Recurrence. |
+| O-16 | Spire rosters | Counter scoring, tie-breaking and whether rosters refresh after later upgrades. |
+| O-17 | Enemy size | The player was specified as smaller than ordinary enemies; newer art direction says the smallest probes are about half the player's size. |
+| O-18 | Aura rules | Elite aura counts: Numeral 1, Innumeral 2, Prime 3 at spawn, then +1 to 3 over time. Confirm that reading and the growth timing. Who can carry Interdict (an older rule says Prime and Indivisible; the code allows bosses only)? Cap on simultaneous ordinary aura sources (an older rule says 2; the code allows 8). |
+| O-19 | Indivisible tuning | Shield values, tie-breaking, vulnerability duration, attacks, which auras, and clock behavior during the fight. |
+| O-20 | Reactor Surge | Whether it stays. |
+| O-21 | BMR or BLK | This document and the Card Editor use BMR; the code and in-game menu use BLK. Pick one. |
+| O-22 | HUD review | Compare against the approved mockup; confirm the meaning of the LVL arc versus EXP. |
+| O-23 | Score | The original score is not delivered. |
+| O-24 | Skill-tree audio | Not built. |
+| O-25 | Fallback order | The code trims cosmetics, then cuts the population limit directly; internal resolution is not in that loop. Revisit after the real-device benchmark (plan step 3). |
+| O-26 | Card count | The visual review has 61 designs (44 active, 17 catalog-only); revision 34 checks cover 45 definitions; the Card Editor has 61 cards (44 active). Reconcile. |
+| O-27 | Card art generator | Card art claims to be generated by a script that was never exported. Card art can only be edited by hand until it is recovered or rebuilt. |
+| O-28 | SLC charges | One charge at base and a second from Long Goodbye. An older version said two at base. Confirm. |
 
-> 1. **BMR or BLK.** The design and Card Editor use BMR; the code and the in-game menu use BLK. Pick one code.
-> 2. **Enemy size.** The player was specified as smaller than ordinary enemies, but the newer art direction says the smallest probes are about half the player's size.
-> 3. **Boss cadence.** The soundtrack plan assumes a boss about every 3 minutes, while the boss section describes three archetypes plus the 10-minute Watcher without a schedule.
-> 4. **OVR.** NVN drain rate and how the player acquires it. (Input binding is settled: O.)
-> 5. **HUD labels.** The meaning of the LVL arc versus EXP needs confirming against the approved mockup.
-> 6. **Card count.** The visual review has 61 designs (44 active, 17 catalog-only); the revision 34 checks cover 45 card definitions. The Card Editor snapshot in v37 has 62.
-> 7. **Missing Legendaries.** Each weapon needs one Legendary per path under the new three-path system.
-> 8. **BMR Mythic.** Which two Legendaries it requires.
-> 9. **Spire rosters.** Counter scoring, ties and refresh behavior.
-> 10. **Indivisible tuning.** Shield values, vulnerability window, attacks.
-> 11. **Balance.** Level curve, camera thresholds, crit, Automation tiers, geometry budgets.
-> 12. *Removed October 29, 2026 (6 FPS report withdrawn). Number kept so later item numbers stay stable.*
-> 13. **Postcognition values.** This document says 0.33 s delay at 100% damage; the code and in-game card say 0.35 s at 150% for both rifles. **Decided:** the design doc and Card Editor override the code; the code changes to match.
-> 14. **Card text vs card behavior.** In-game card text comes from a Card Editor snapshot written for the three-path system (Force / Generation / Recurrence), but gameplay still runs the two-path system (Force / Multiplicity). **Decided:** build the three-path split in gameplay; wherever code values differ from the design doc or Card Editor, the doc and editor win.
-> 15. **SLC charges.** Section 5 previously said two charges; v37 has one at base and a second from Long Goodbye. Corrected in Section 5; confirm that is the intent.
-> 16. **Missing art generator.** `card-art.js` says it is generated by `scripts/build-card-art.cjs`, which was not exported from the old environment. Card art can only be edited by hand until it is recovered or rebuilt.
-> 17. **Old QA tools.** Several developer test panels only activate on the old environment's host (`terminal.local`) and are inert now. Remove them or re-gate them to `#qa` on any host.
+## 17. Excluded ideas
+Kept for reference only; not in the game.
+> * Hybrid cards: Vector Rail (BMR + SLC), Event Gate (NAM + CLR), Orbital Cage (SWP + DRN) and Tidal Shear (NAM + SWP).
+> * NAM Automation.
 
-> 18. **SLC Generation values.** The editor defines arrival echoes but no count, damage or delay per rank. Until set, SLC Generation is not offered and Long Goodbye uses the time gate.
-> 19. **SWP Generation values.** The editor defines same-path recasts at 3/6/9 and "reduce the interval between recasts" on other ranks, with no interval values. Until set, SWP Generation is not offered, so **SWP recasts are temporarily unavailable**, and Refraction uses the time gate.
-> 20. **Secondary path effects without numbers.** Editor text also mentions BMR round speed, NAM core travel speed, DRN sniper projectile speed, CLR rupture delay and SLC echo delay. Not implemented until values exist.
-> 21. **Generation and Recurrence stat rows.** Card Editor stat rows are the authoritative per-rank values. Force rows match the game exactly (+20% damage, +5% width, +4.5% reach per rarity unit). Every Generation card's rows still include CYCLE (cooldown), which Section 8 forbids, and every Recurrence card has no rows. Until the editor is updated, the game keeps the old cycle rate (×0.94 per rarity unit) on Recurrence and none on Generation, so Generation cards currently show a count change only.
-> 22. **Legendaries no path names.** Short Division and Terminal Bloom are not named by any path's rank 10. They keep the 4:00 time gate.
-
-## 18. Code audit (v37, October 29, 2026)
-Every status tag was checked against the code. Most [BUILT] tags held. These changed:
-
-| Section | Before | After | Evidence |
-| :---- | :---- | :---- | :---- |
-| 6. OVR | APPROVED | BUILT | `liveActivateOVR()` in `live-interface.js`, bound to O; capacity 2 s, recharge ×3, 100 NVN in `catalog.js` |
-| 13. HUD | APPROVED | BUILT, pending mockup comparison | Radial NVN / VIT / OVR instruments in `live-hud.mjs` |
-| 13. Cards | APPROVED | BUILT | Xenoform Relic treatment (`xeno-relic.js`), fractal backgrounds (`recursive-fractal.js`) |
-| 13. Title screen | APPROVED | BUILT | `start-fractal.js` |
-| 14. Soundtrack | APPROVED, not built | OPEN: system built, score not delivered | Tiered playback in `ring.js`; six placeholder tracks plus boss stinger in `audio/` |
-| 5. SLC charges | Two charges | One at base, two with Long Goodbye | `design.js` sets `sliceMaxCharges=2` only on Long Goodbye |
-
-Confirmed as written: base weapon values (Section 15), Chrono at 12%, milestones for all six weapons, swarm density modes and controller, 15:00 run with the Watcher at 10:00, NVN costs 30 / 50 / 75 / 100, powerups and first drop at about 48 s, Numeral rule (5,000 DPS for 10 s, 2.5% to 7%), 96 permanent nodes in 7 sectors, Interdict boss-only, three default card choices, weapon affinity 20% capped at 3×.
-
-Still APPROVED, not built: the three-path weapon split (Section 8), red hexagonal artillery telegraphs, final enemy art.
-
-## Appendix A. Permanent node roster
+## Appendix A. Permanent node roster [OPEN O-15]
 Each weapon: two routes (A and B) and one shared apex (P). A1 to A3 and B1 to B3 are foundations, A4, A5, B4 and B5 are specializations, A6 and B6 are masteries.
 
 ### BMR: Penetration / Ballistics

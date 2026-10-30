@@ -56,7 +56,7 @@ SETUP = """() => {
 }"""
 
 
-# Three-path drafting: ranks, milestones, gates and offers, on a fresh run (design doc Section 8).
+# Three-path drafting: ranks, milestones, gates and offers, on a fresh run (design doc: Weapon rules, Upgrade paths).
 DRAFT_CHECK = """() => {
   const out = [];
   const take = id => { const u = RING_CARDS.find(c => c.id === id); return takeOffer({...u, tier: RARITIES[0]}); };

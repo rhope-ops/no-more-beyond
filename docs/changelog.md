@@ -1,0 +1,35 @@
+# Design document changelog
+History for `docs/design.md`. The design doc states only current truth; what changed, when and why lives here. Newest first.
+
+## October 29, 2026: restructure for single-source editing
+- **Structure.** Ownership table added (design doc / Card Editor / CODEMAP / changelog). One home per fact, with links elsewhere. Per-weapon facts (behavior, base values, milestones, limits, Legendaries, Mythic, Automation) gathered onto one sheet per weapon (§6); shared weapon rules in §5. Base values and per-weapon range/count limits moved off the Performance section onto the sheets.
+- **Open items.** One register (§16) with permanent IDs O-01 to O-28; inline tags point to it. Old open-question numbers 1–22 retired. Duplicates merged (boss cadence, OVR, camera thresholds, Spire rosters, Indivisible, Balance).
+- **Card numbers.** Decided: the Card Editor owns every card number. Exact Legendary, Mythic, Automation, per-rank and milestone numbers removed from the doc (all present in the editor), except SWP Automation's 60% geometry, which is not yet in the editor.
+- **Decisions recorded:**
+  - Automation unlocks when any one path reaches rank 10 (not 10 total).
+  - Mythics need all three path Legendaries; the 8:00 Mythic time gate was never approved and is removed (code: `drafting.js`, commit 423a3bf).
+  - OVR capacity starts at 2.00 s (revised during HUD iteration; the mockup's 3.00 s is superseded).
+  - All enemy projectiles are neon red with visual priority (Seer's orange removed).
+  - Nevenite drops less often than EXP. Nevenite recovery has two kinds, passive (accumulation over time) and active (drop rate and/or amount), each as a card and a permanent node; replaces the undefined "Nevenite Recovery" family text.
+  - SWP Generation controls how many sweeps fire at once; "reduce recast interval" is a cooldown effect and belongs to SWP Recurrence.
+  - Elites start with one aura per rank tier and gain 1–3 over the run; Indivisible may carry all auras (balance open).
+  - NAM Automation removed (moved to Excluded ideas).
+- **Stale text removed:** three-path split "not yet in the game" (steps 2.1–2.2 landed); "gameplay still two-path"; NVN cost paragraph citing old files and 20/35/40 values (removed in plan step 1.4); decided items 13–14 and completed item 17 dropped from open questions; change instructions phrased as specs (title-screen gap "reduce by one third", soundtrack "replaces the old rule"); code file names.
+- Earlier the same day: validation tiers (4k / 30k / 45k, 60k no-crash only), swarm readability item, controller wording, 6 FPS issue withdrawn, base values marked pre-balance.
+
+## October 29, 2026: v37 code audit (former Section 18)
+Every status tag was checked against the code. Most [BUILT] tags held. These changed:
+
+| Section | Before | After | Evidence |
+| :---- | :---- | :---- | :---- |
+| 6. OVR | APPROVED | BUILT | `liveActivateOVR()` in `live-interface.js`, bound to O; capacity 2 s, recharge ×3, 100 NVN in `catalog.js` |
+| 13. HUD | APPROVED | BUILT, pending mockup comparison | Radial NVN / VIT / OVR instruments in `live-hud.mjs` |
+| 13. Cards | APPROVED | BUILT | Xenoform Relic treatment (`xeno-relic.js`), fractal backgrounds (`recursive-fractal.js`) |
+| 13. Title screen | APPROVED | BUILT | `start-fractal.js` |
+| 14. Soundtrack | APPROVED, not built | OPEN: system built, score not delivered | Tiered playback in `ring.js`; six placeholder tracks plus boss stinger in `audio/` |
+| 5. SLC charges | Two charges | One at base, two with Long Goodbye | `design.js` sets `sliceMaxCharges=2` only on Long Goodbye |
+
+Confirmed as written: base weapon values (Section 15), Chrono at 12%, milestones for all six weapons, swarm density modes and controller, 15:00 run with the Watcher at 10:00, NVN costs 30 / 50 / 75 / 100, powerups and first drop at about 48 s, Numeral rule (5,000 DPS for 10 s, 2.5% to 7%), 96 permanent nodes in 7 sectors, Interdict boss-only, three default card choices, weapon affinity 20% capped at 3×.
+
+Still APPROVED, not built: the three-path weapon split (Section 8), red hexagonal artillery telegraphs, final enemy art.
+
