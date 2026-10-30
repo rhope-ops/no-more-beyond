@@ -42,7 +42,7 @@ function boundArsenal(){for(const key in RANGE_CAPS)p[key]=Math.min(p[key],RANGE
 
 
 
-function bankLevels(){let n=0;while(xp>=need&&Number.isFinite(need)&&n++<100){xp-=need;level++;pendingUpgrades++;need=levelCost(level)*(p.learning||1);}updateBank();}
+
 function updateBank(){const b=$('upgrade-bank');b.textContent=upgradeKeyLabel()+' · '+pendingUpgrades+' UPGRADE'+(pendingUpgrades===1?'':'S')+' READY';b.classList[pendingUpgrades>0&&state==='play'?'remove':'add']('hidden');}
 function openBankBase(){if(state!=='play'||developerPaused||drop>0)return;bankLevels();if(!pendingUpgrades)return;levelQueueActive=true;pendingUpgrades--;state='upgrade';cancelAim();mouse.down=false;currentOffers=[];buildOffers();$('up').classList.remove('hidden');updateBank();tone(650,.35,.07);}
 function toggleLedger(){if(!p||state==='menu')return;ledgerVisible=!ledgerVisible;$('weapon-ledger').classList[ledgerVisible?'remove':'add']('hidden');renderLedger();}
@@ -73,7 +73,7 @@ function installPressure(){
  
  installPressureArt();
 }
-function wallRadius(){return Math.min(210,p.drnRange*.62)*Math.min(1,droneAge/.4);}
+
 function installPressureArt(){
  
  

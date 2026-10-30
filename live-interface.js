@@ -27,15 +27,7 @@ function installLiveInterface(){
  $('start').onclick=start;$('again').onclick=start;
  timeScale=()=>liveOVR.ticking?liveOVR.speed:liveWorldSpeed();
  
- const tick=update;update=function(dt){
-  if(!p||state!=='play'||drop>0)return tick(dt);
-  const o=liveOVR;o.speed=liveWorldSpeed();const real=dt/Math.max(.001,o.speed);o.ticking=true;o.x=p.x;o.y=p.y;
-  try{tick(dt);}finally{o.ticking=false;}
-  o.clock+=real;o.breakAge+=real;
-  if(o.active){o.elapsed=Math.min(o.capacity,o.elapsed+real*(chronoActive()?.001:1));if(o.elapsed>=o.capacity-1e-8){o.active=false;o.recharge=0;o.breakAge=0;}}
-  else if(!o.ready){o.recharge=Math.min(o.capacity*3,o.recharge+real);if(o.recharge>=o.capacity*3-1e-8)o.ready=true;}
-  if(o.lastAim&&!chronoActive()&&!o.active)o.breakAge=0;o.lastAim=chronoActive();
- };
+ 
  fidelityDrawHud=liveDrawResource;nvnDraw=liveDrawResource;
  globalThis.NMBHUDSnapshot=liveSnapshot;
  if(typeof addEventListener==='function')addEventListener('keydown',e=>{if(e.code==='KeyO'&&!e.repeat&&!e.target?.closest?.('input,select,textarea')){if(liveActivateOVR())e.preventDefault?.();}});

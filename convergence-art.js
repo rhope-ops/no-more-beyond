@@ -42,9 +42,9 @@ function initConvergenceUI(){
 }
 function installConvergenceArt(){
  drawWeaponAftermath=drawConvergenceAftermath;drawExpansionGround=drawConvergenceFire;drawShields=function(){drawConvergenceShields();drawConvergencePrimeMarkers();};
- const radius=relicRadius;relicRadius=function(s,r,label){ctx.save();radius(s,r,'');ctx.restore();};
  
- const probes=buildRelicProbes;buildRelicProbes=function(){const ok=probes();buildConvergenceProbeAtlas();return ok;};
+ 
+ 
  if(typeof Image!=='undefined'){const img=new Image();img.onload=()=>{convergenceProbeArt=img;convergenceProbeReady=true;buildRelicProbes();initSwarmGPU();sceneDirty=true;};img.onerror=()=>{convergenceProbeReady=true;};img.src='art/probes-v29.webp';}
  maybeDropPowerup=maybeConvergencePowerup;collectPowerup=collectConvergencePowerup;
  overScale=()=>1; // v29 Overcharge doubles damage only, never geometry or count.
@@ -53,7 +53,7 @@ function installConvergenceArt(){
  // All manual aiming filters the soundtrack without altering its pitch.
  const music=RingMusic.prototype.sync;RingMusic.prototype.sync=function(dt){music.call(this,dt);if(bossMusicStinger&&bossStingerActive){bossMusicStinger.volume=.28*(meta.settings.musicVolume??.8);if((state==='play'||state==='finale')&&!developerPaused){if(bossMusicStinger.paused)bossMusicStinger.play()?.catch(()=>{});}else bossMusicStinger.pause();}if(this.filter&&audioCtx)this.filter.frequency.setTargetAtTime(chronoActive()?3400:18000,audioCtx.currentTime,.12);};
  if(typeof Audio!=='undefined'){bossMusicStinger=new Audio('audio/07_boss_stinger.ogg');bossMusicStinger.preload='metadata';bossMusicStinger.onended=()=>bossStingerActive=false;}
- const boss=spawnSiegeBoss;spawnSiegeBoss=function(...args){const e=boss(...args);if(e&&bossMusicStinger){bossStingerActive=true;bossMusicStinger.currentTime=0;bossMusicStinger.volume=.28*(meta.settings.musicVolume??.8);bossMusicStinger.play()?.catch(()=>{});}return e;};
+ 
 }
 
 function drawConvergencePrimeMarkers(){

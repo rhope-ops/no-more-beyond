@@ -48,8 +48,8 @@ function installAdaptiveSwarm(){
  
  
  
- const panel=updatePerformancePanel;updatePerformancePanel=function(force=false){const due=force||elapsed-lastPerfPanelAt>=.25;panel(force);if(showPerf&&due)$('performance').textContent+='\nSwarm '+swarmModeName()+' / '+SWARM_LIMIT.toLocaleString()+' ceiling / '+swarmGovernor.ceiling.toLocaleString()+' maximum\n'+swarmGovernor.status+' / p95 '+swarmGovernor.p95+'ms frame time';};
- const history=recordRun;recordRun=function(...args){const already=runRecorded,earned=history(...args);if(!already&&runRecorded){const run=meta.runs.at(-1);if(run){run.swarmMode=swarmGovernor.mode;run.swarmModes=swarmGovernor.modes;run.swarmPeak=swarmGovernor.peakPopulation;run.swarmBudgetLow=swarmGovernor.low;run.swarmBudgetHigh=swarmGovernor.high;saveMeta();}}return earned;};
+ 
+ 
  document.addEventListener?.('visibilitychange',pauseSwarmSampling);addEventListener('blur',pauseSwarmSampling);addEventListener('focus',pauseSwarmSampling);
 }
 

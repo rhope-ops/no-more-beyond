@@ -126,10 +126,10 @@ function installConvergence(){
  
  
  siegeNamVolley=castConvergenceNAM;
- updateMoonCasts=function(dt){updateConvergenceSweeps(dt);updateConvergenceAutos(dt);};
  
  
- ringManualCast=function(k){if(ringRank('command5')){for(const other of convergenceAutos)if(other!==k&&p.autoTimers)p.autoTimers[other]=Math.max(0,p.autoTimers[other]-1);if(k!=='SWP')p.priorityTimer=Math.max(0,(p.priorityTimer||0)-1);}};
+ 
+ 
  
  
  

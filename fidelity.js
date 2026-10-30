@@ -55,7 +55,7 @@ function installFidelity(){
  GAME.presentation.hud='Reference curved instruments + bottom ability dock';fidelityLegacyHud=nvnDraw;nvnDraw=fidelityDrawHud;
  $('start').onclick=start;$('again').onclick=start;
  
- const panel=updatePerformancePanel;updatePerformancePanel=function(force=false){const due=force||elapsed-lastPerfPanelAt>=.25;panel(force);if(showPerf&&due)$('performance').textContent+='\nHUD: separate cached layer / '+fidelityHud.builds+' builds / '+fidelityHud.draws+' presentations\nSprite atlas: '+(GAME.art.atlasUnique||0)+' unique frames / '+gpuAtlasUploads+' load-time uploads';};
+ 
  
 }
 

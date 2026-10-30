@@ -69,12 +69,7 @@ function siegeNamVolley(manual=false){
 }
 function ringExitPoint(ax,ay,bx,by){const dx=bx-ax,dy=by-ay,a=dx*dx+dy*dy,r=RING.radius;if(a<1e-8)return{x:ax,y:ay};const b=ax*dx+ay*dy,c=ax*ax+ay*ay-r*r,disc=b*b-a*c;if(disc<0)return{x:bx,y:by};const t=Math.min(1,Math.max(0,(-b+Math.sqrt(disc))/a));return{x:ax+dx*t,y:ay+dy*t};}
 
-function spawnSiegeBoss(kind=0,source=null){
- if(siegeBosses.filter(e=>e.hp>0).length>=SIEGE.bossLimit||enemies.length>=SWARM_LIMIT)return null;
- const n=enemies.length;makeEnemy(true,source);if(enemies.length===n)return null;const e=enemies.at(-1);e.bossKind=kind;e.elite=false;e.reflector=false;e.auraMask=0;e.ringAuraMask=0;e.ringImmune='';const def=GAME.bosses[kind];e.r=def.radius;e.hp=e.maxHp=def.hp*enemyHealthScale();e.speed=e.baseSpeed=def.speed;e.bossState='hunt';e.bossTimer=2;e.bossAngle=0;e.bossHit=false;e.bodyScale=1;e.giant=0;e.bossAttackId=0;
- if(source){e.x=source.x+80;e.y=source.y+65;e.hive=hives.get(hiveKey(source));e.emerge=1;e.crawlDuration=2.4;e.crawlSide=0;if(e.hive)e.hive.crawlers++;}
- siegeBosses.push(e);bossSpawned=true;pickupNotice=['BREAKER / HEAVY CONTACT','CROWN / SIEGE CONTACT','WEAVER / REPLICATION CONTACT'][kind];pickupNoticeUntil=elapsed+2.5;markGridDirty(e);return e;
-}
+
 function bossWarningDamage(e){if(p.inv>0||e.bossHit)return;let hit=false;
  if(e.bossKind===0)hit=(p.x-e.x)**2+(p.y-e.y)**2<(e.r*.65+p.radius)**2;
  else if(e.bossKind===1){const d=Math.hypot(p.x-e.x,p.y-e.y);hit=d>95-p.radius&&d<245+p.radius;}
@@ -129,8 +124,8 @@ function installSiege(){
  
  // Existing boss objects are references into the enemy pool; release before re-use.
  
- const gemNear=closestRelicLoot;closestRelicLoot=function(x,y){const cx=Math.floor(x/64),cy=Math.floor(y/64),slot=(cx&63)*64+(cy&63),key=cx*65536+cy,old=siegeLootNear[slot];if(siegeLootNearKeys[slot]===key&&old?.siegeGemAlive)return old;const q=gemNear(x,y);siegeLootNearKeys[slot]=key;siegeLootNear[slot]=q;return q;};
- const gemAdd=addGem;addGem=function(...args){const n=gems.length;gemAdd(...args);if(gems.length>n)gems.at(-1).siegeGemAlive=true;};addNabGem=addGem;
+ 
+ addNabGem=addGem;
  
  
  
@@ -142,14 +137,14 @@ function installSiege(){
  
  
  finish=finishSiege;
- const oldCasts=updateMoonCasts;updateMoonCasts=function(dt){const enabled=p.castNam;p.castNam=false;oldCasts(dt);p.castNam=enabled;if(enabled){castNamTimer-=dt;if(castNamTimer<=0&&!automaticBurstUsed){const n=siegeNamVolley();if(n)automaticBurstUsed=true;else castNamTimer=.15;}}};
+ 
  
  
  
  
  const awake=awakenSpire;awakenSpire=function(r,...args){const out=awake(r,...args),h=hives.get(hiveKey(r));if(h&&r.spawnRole==='boss'&&!h.siegeHull){h.hp=h.maxHp*=2;h.siegeHull=true;}return out;};
  
- const ascend=beginCataclysm;beginCataclysm=function(){if(state==='play')settleSiegeDeaths(Infinity);return ascend();};
+ 
  installSiegeArt();
 }
 

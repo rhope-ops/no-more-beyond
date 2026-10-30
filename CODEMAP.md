@@ -79,54 +79,59 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | # | File | KB | Functions | Wraps |
 |---|---|---|---|---|
 | 1 | `bench.js` | 6 | 8 | 0 |
-| 2 | `xeno-relic.js` | 4 | 6 | 0 |
-| 3 | `xeno-game.js` | 1 | 3 | 1 |
+| 2 | `xeno-relic.js` | 5 | 6 | 0 |
+| 3 | `xeno-game.js` | 2 | 4 | 0 |
 | 4 | `card-art.js` | 261 | 1 | 1 |
 | 5 | `recursive-fractal.js` | 3 | 3 | 0 |
 | 6 | `start-fractal.js` | 3 | 3 | 0 |
 | 7 | `catalog.js` | 7 | 0 | 0 |
 | 8 | `arsenal.js` | 7 | 11 | 0 |
-| 9 | `performance.js` | 4 | 11 | 0 |
-| 10 | `progression.js` | 8 | 13 | 0 |
-| 11 | `expansion.js` | 12 | 18 | 0 |
+| 9 | `performance.js` | 3 | 10 | 0 |
+| 10 | `progression.js` | 8 | 12 | 0 |
+| 11 | `expansion.js` | 10 | 16 | 0 |
 | 12 | `camera.js` | 0 | 3 | 0 |
-| 13 | `cataclysm.js` | 6 | 13 | 0 |
+| 13 | `cataclysm.js` | 4 | 12 | 0 |
 | 14 | `power.js` | 2 | 6 | 0 |
 | 15 | `flourish.js` | 3 | 7 | 0 |
 | 16 | `drone.js` | 2 | 1 | 0 |
 | 17 | `orbital.js` | 4 | 4 | 0 |
 | 18 | `density.js` | 10 | 21 | 0 |
-| 19 | `moon.js` | 10 | 10 | 2 |
-| 20 | `refinement.js` | 7 | 10 | 3 |
+| 19 | `moon.js` | 9 | 9 | 1 |
+| 20 | `refinement.js` | 6 | 10 | 2 |
 | 21 | `sculpt.js` | 9 | 11 | 2 |
-| 22 | `pressure.js` | 6 | 19 | 3 |
-| 23 | `ring.js` | 46 | 51 | 9 |
-| 24 | `relic.js` | 28 | 39 | 4 |
-| 25 | `siege.js` | 18 | 32 | 9 |
+| 22 | `pressure.js` | 6 | 17 | 3 |
+| 23 | `ring.js` | 45 | 50 | 5 |
+| 24 | `relic.js` | 25 | 36 | 2 |
+| 25 | `siege.js` | 16 | 31 | 5 |
 | 26 | `siege-art.js` | 26 | 22 | 1 |
-| 27 | `convergence.js` | 13 | 20 | 5 |
-| 28 | `convergence-enemies.js` | 14 | 13 | 1 |
-| 29 | `convergence-art.js` | 8 | 12 | 5 |
-| 30 | `memory.js` | 18 | 20 | 2 |
+| 27 | `convergence.js` | 13 | 20 | 3 |
+| 28 | `convergence-enemies.js` | 13 | 13 | 0 |
+| 29 | `convergence-art.js` | 7 | 12 | 2 |
+| 30 | `memory.js` | 18 | 20 | 1 |
 | 31 | `pyramid-data.js` | 18 | 0 | 0 |
-| 32 | `design.js` | 26 | 24 | 19 |
+| 32 | `design.js` | 23 | 24 | 14 |
 | 33 | `drafting.js` | 12 | 20 | 0 |
 | 34 | `card-copy.js` | 12 | 4 | 1 |
 | 35 | `astral.js` | 18 | 19 | 0 |
-| 36 | `adaptive-swarm.js` | 7 | 16 | 3 |
-| 37 | `editor-copy.js` | 43 | 0 | 0 |
-| 38 | `nevenite.js` | 10 | 19 | 4 |
-| 39 | `fidelity.js` | 9 | 9 | 1 |
+| 36 | `adaptive-swarm.js` | 6 | 16 | 1 |
+| 37 | `editor-copy.js` | 46 | 0 | 0 |
+| 38 | `nevenite.js` | 10 | 19 | 2 |
+| 39 | `fidelity.js` | 8 | 9 | 0 |
 | 40 | `live-optics.mjs` | 5 | 1 | 0 |
 | 41 | `live-hud.mjs` | 24 | 24 | 1 |
-| 42 | `live-interface.js` | 4 | 9 | 2 |
+| 42 | `live-interface.js` | 4 | 9 | 1 |
 | 43 | `weapon-blk.js` | 4 | 11 | 0 |
 | 44 | `weapon-slc.js` | 9 | 13 | 0 |
 | 45 | `weapon-swp.js` | 12 | 24 | 0 |
 | 46 | `weapon-nam.js` | 15 | 28 | 0 |
 | 47 | `weapon-drn.js` | 13 | 22 | 1 |
 | 48 | `weapon-clr.js` | 11 | 28 | 0 |
-| 49 | `index.html (inline core)` | 45 | 64 | 0 |
+| 49 | `system-world.js` | 3 | 15 | 0 |
+| 50 | `system-combat.js` | 2 | 7 | 0 |
+| 51 | `system-bosses.js` | 4 | 7 | 0 |
+| 52 | `system-saves.js` | 1 | 2 | 0 |
+| 53 | `system-ui.js` | 2 | 9 | 0 |
+| 54 | `index.html (inline core)` | 45 | 63 | 0 |
 
 Imported ES modules (via `live-hud.mjs`): `hud-model.mjs`, `hud-visuals.mjs`, `dilation-model.mjs`
 
@@ -140,13 +145,10 @@ Functions wrapped by 3+ files, in install order. The **last** file listed runs f
 
 | Function | Base | Wrapped by (install order) |
 |---|---|---|
-| `renderOffers` | `expansion.js` | `refinement.js` → `convergence-art.js` → `design.js` → `nevenite.js` → `xeno-game.js` |
 | `loadMeta` | `progression.js` | `siege.js` → `memory.js` → `adaptive-swarm.js` → `design.js` |
 | `updateArsenal` | `arsenal.js` | `moon.js` → `refinement.js` → `sculpt.js` → `ring.js` |
 | `acquireWeapon` | `refinement.js` | `sculpt.js` → `ring.js` → `convergence.js` |
 | `awakenSpire` | `index.html (inline core)` | `ring.js` → `siege.js` → `design.js` |
-| `beginCataclysm` | `cataclysm.js` | `ring.js` → `siege.js` → `design.js` |
-| `ringManualCast` | `ring.js` | `convergence.js` → `memory.js` → `design.js` |
 | `terrain` | `index.html (inline core)` | `ring.js` → `siege-art.js` → `design.js` |
 | `timeScale` | `arsenal.js` | `convergence.js` → `design.js` → `live-interface.js` |
 <!-- GENERATED:END -->

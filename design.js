@@ -91,12 +91,12 @@ function installDesignV33(){
  const oldRank=ringRank;ringRank=function(id){return ({draft1:'utilityPossibility',draft2:'utilityRevision',draft3:'utilityErasure'})[id]?designNode(({draft1:'utilityPossibility',draft2:'utilityRevision',draft3:'utilityErasure'})[id]):0;};
  installDrafting();GAME.design={version:33,pyramids:6,weaponNodes:78,utilityNodes:18,shortDivision:{children:[2,3,5],parentDamage:[.25,.5,.75],extraGenerations:[0,1,2]},sunshard:{paths:12,range:2,damage:2},diffraction:{area:'inside orbit',modes:['manual','micro']}};normalizeSiegeBuild=function(s){s.count=Math.max(1,Math.min(8,s.count||1));s.pierce=Math.max(1,Math.floor(s.pierce||1));};
  levelCost=l=>Math.round(12+1.5*(l-1)+.15*Math.pow(Math.max(0,l-1),1.3));
- const render=renderOffers;renderOffers=function(){render();if(!p||!designNode('utilityConsideration')||p.draftRedrawn)return;for(let i=0;i<currentOffers.length;i++){const slot=$('cards').children[i],b=document.createElement('button');b.className='banish-card';b.textContent='REDRAW THIS CARD / FREE';b.onclick=()=>{if(state!=='upgrade'||p.draftRedrawn)return;const pool=eligibleUpgrades().filter(u=>!currentOffers.some(o=>o.key===u.key));if(!pool.length)return;currentOffers[i]=ringOffer(weightedRingChoice(pool));p.draftRedrawn=true;renderOffers();};slot.append(b);}};
+ 
  $('start').onclick=start;$('again').onclick=start;
  criticalFactor=criticalSiege=()=>Math.random()<Math.min(1,p.sharedCrit||.05)?(p.sharedCritDamage||2):1;
- ringManualCast=()=>{};chronoActive=()=>!!(dashAim||nabAim||laser||clrHolding||pathAim);timeScale=()=>chronoActive()?GAME.shared.chrono.scale:1;
+ chronoActive=()=>!!(dashAim||nabAim||laser||clrHolding||pathAim);timeScale=()=>chronoActive()?GAME.shared.chrono.scale:1;
  
- const wall=wallRadius;wallRadius=()=>wall()*(p?.designOrbitRadius||1);
+ 
  updateConvergenceAutos=function(dt){for(const k of ['SWP','NAM'])if(autoEnabled(k)){p.autoTimers[k]-=dt;if(p.autoTimers[k]<=0){const ok=k==='SWP'?convergenceSweepVolley(false):castConvergenceNAM(false);p.autoTimers[k]=ok?p[ringTempo[k]]:.25;}}};
  
  
@@ -105,23 +105,20 @@ function installDesignV33(){
  
  
  
- const hurt=damageEnemy;damageEnemy=function(e,amount,source=damageSource,x=p.x,y=p.y){
-  if(e.indivisible&&source!=='cataclysm'){if(e.emerge>0)return 0;const key=ringSource(source),res=e.designResistance[key]??.35;if(e.shieldHP>0){e.shieldHP=Math.max(0,e.shieldHP-amount*(1-res)*(key==='CLR'?8*(p.designShieldPressure||1):1));e.shieldLastHit=time;if(!e.shieldHP){e.designVulnerableUntil=time+8;e.shieldBrokenUntil=Infinity;}return 0;}amount*=3;if(time>=e.designVulnerableUntil){e.shieldHP=e.shieldMax;e.designVulnerableUntil=Infinity;return 0;}const taken=Math.min(e.hp,amount*criticalFactor(key));e.hp-=taken;damagePending+=taken;weaponTotals[weaponIndex(source)]+=taken;if(e.hp<=0)designFinalDefeated=true;return taken;}
-  const before=e.hp,result=hurt(e,amount*(ringSource(source)==='CLR'&&findBlockingShield(e,x,y)?(p.designShieldPressure||1):1),source,x,y);if(before>0&&e.hp<=0&&(e.prime||e.bossKind>=0)&&designDeaths.length<24)designDeaths.push({x:e.x,y:e.y,life:.8,radius:40+e.r});return result;
- };
+ 
  const receive=receivePlayerDamage;receivePlayerDamage=function(raw,projectile=false){if(time<(p.designImmuneUntil||-1))return 0;const r=designNode('utilityFailsafeShell'),hp=p.hp;if(projectile&&designNode('utilityGlancingImpact'))raw*=.9;const result=receive(raw,projectile);if(r&&hp>p.hp&&time>=(p.designFailsafeReady||-1)){p.designImmuneUntil=time+1+(r-1)*.25;p.designFailsafeReady=time+30;}return result;};
  initSpireHull=function(h){h.maxHp=h.hp=Infinity;h.pressure=0;h.lastDamage=-10;h.destroyed=false;indexSpireBody(h);};hurtSpire=()=>0;updateSpireHulls=()=>{};destroySpire=()=>false;drawSpireWear=()=>{};
  
  spawnConvergenceFormation=()=>null;updateConvergenceWorld=designUpdateWorld;updateSiegeWorld=designUpdateSpawns;
  const terrainBase=terrain;terrain=function(...args){const base=terrainBase(...args),keys=new Set(base.map(hiveKey));for(const h of hives.values())if(!h.r.designTransformed&&!keys.has(hiveKey(h.r))){base.push(h.r);keys.add(hiveKey(h.r));}return base;};
  const awake=awakenSpire;awakenSpire=function(r,...args){if(designFinalBoss)return;if(!r.mega&&!r.finalSpire&&!r.designSized){r.designSized=true;r.r*=.78;r.h*=.86;}return awake(r,...args);};
- const hivesUpdate=updateHives;updateHives=function(dt){if(!designFinalBoss)return hivesUpdate(dt);};
+ 
  
  updateRound=function(dt){runClock+=dt;if(designFinalDefeated){beginCataclysm();return true;}if(runClock>=900&&!designFinalBoss)designSpawnFinal();return false;};
- const catastrophe=beginCataclysm;beginCataclysm=function(){if(!designFinalDefeated)return false;$('upgrade-bank').classList.add('hidden');$('upgrade-bank').disabled=true;levelQueueActive=false;offerSerial++;return catastrophe();};
  
  
- const smooth=updateDps;updateDps=function(dt){const before=displayDps;smooth(dt);displayDps=before+(dps-before)*(1-Math.exp(-dt/(dps>before?.20:.625)));};
+ 
+ 
  drawConvergenceArtillery=designDrawArtillery;drawReadyNotices=designDrawExtras;const aftermath=drawWeaponAftermath;drawWeaponAftermath=function(){aftermath();ctx.save();ctx.lineWidth=1/cameraZoom;let budget=48;for(const t of designTraces){if(!budget--)break;ctx.globalAlpha=t.life*.35;ctx.strokeStyle='#abd8ed';ctx.beginPath();ctx.moveTo(t.a.x,t.a.y);ctx.lineTo(t.b.x,t.b.y);ctx.stroke();}ctx.restore();};
  
  drawConvergenceHostiles=function(){ctx.save();for(const kind of ['sniper','pulse','other']){ctx.beginPath();for(const b of hostile){if(!visible(b.x,b.y,40)||(b.kind==='sniper'?'sniper':b.kind==='pulse'?'pulse':'other')!==kind)continue;const d=Math.hypot(b.vx,b.vy)||1;if(kind==='pulse'){ctx.moveTo(b.x+3,b.y);ctx.arc(b.x,b.y,3,0,Math.PI*2);}else{const len=kind==='sniper'?27:9;ctx.moveTo(b.x-b.vx/d*len,b.y-b.vy/d*len);ctx.lineTo(b.x+b.vx/d*3,b.y+b.vy/d*3);}}ctx.strokeStyle=kind==='sniper'?'#ff5537':'#ffaf82';ctx.lineWidth=(kind==='sniper'?2.5:2)/cameraZoom;ctx.stroke();}ctx.restore();};

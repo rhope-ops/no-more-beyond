@@ -26,7 +26,7 @@ function installRefinement(){
  
  const originalDrawOffer=drawOffer;drawOffer=function(...args){const u=originalDrawOffer(...args);if(u?.unlock)u.tier=RARITIES[0];return u;};
  
- const originalRender=renderOffers;renderOffers=function(){originalRender();enhanceOfferCards();$('draft-title').textContent=p.loadoutChosen?'Choose an adaptation.':'Acquire a weapon.';$('draft-copy').textContent=p.loadoutChosen?'The field pauses. Integrate one mutation.':'BLK stays equipped. Select the next tool in your arsenal.';$('draft-info').textContent=p.loadoutChosen?p.cardChoices+' choices · '+p.banishes+' banishes · '+runBans.size+' excluded':'SELECT YOUR FIRST WEAPON · BLK REMAINS EQUIPPED';};
+ 
  const arcCard=EXTRA_UPGRADES.find(u=>u.id==='pathWidth');arcCard.nick='CLR Arc';arcCard.requires=()=>clrHalfAngle()<170*Math.PI/360-1e-8;
  
  

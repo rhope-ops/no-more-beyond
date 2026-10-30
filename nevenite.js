@@ -62,8 +62,8 @@ function installNevenite(){
  siegeNamVolley=castConvergenceNAM;
  
  const collect=collectConvergencePowerup;collectConvergencePowerup=function(type){const result=collect(type);if(type===2)for(const g of nvnLoot)g.attract=true;return result;};
- const tick=update;update=function(dt){tick(dt);nvnUpdate(dt);};
- const offers=renderOffers;renderOffers=function(){offers();nvnApplyCopy();};nvnInitCatalog();
+ 
+ nvnInitCatalog();
 }
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */

@@ -31,5 +31,5 @@ function applyXenoOfferCards(){
 function installXenoRelic(){
  GAME.presentation.cards='Xenoform Relic / purpose-driven vector art + static glass';
  addEventListener('resize',resizeXenoOfferCards);
- const previous=renderOffers;renderOffers=function(...args){const result=previous.apply(this,args);applyXenoOfferCards();return result;};
+ 
  }
