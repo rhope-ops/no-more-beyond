@@ -15,13 +15,7 @@ function designShieldRank(){return legendRank('diffraction');}
 
 
 
-function designCLR(strength=1,auto=false,direction=null){
- if(auto||!hasWeapon('CLR')||state!=='play'||drop>0||p.pathCd>0)return false;
- const d=direction||clrDirection(),s=Math.max(.08,Math.min(1,strength)),range=p.pathRange*s,half=clrHalfAngle(),amount=p.pathDamage*combatScale()*(.35+.65*s)*castFactor(false),x=p.x,y=p.y;
- hitCone(x,y,d.x,d.y,range,half,amount,'clr');clrBeam={a:{x,y},b:{x:x+d.x*range,y:y+d.y*range},ux:d.x,uy:d.y,range,half,width:p.pathWidth,life:.6,duration:.6};p.pathCd=p.pathCooldown;
- const repeats=p.clrMythic?2:0;for(let i=0;i<Math.min(12,p.clrAftershocks||0)+repeats;i++)scheduleCast({type:'cone',x,y,ux:d.x,uy:d.y,range,half,damage:amount*(i<repeats?1:.65),auto:false,delay:.17*(i+1)});
- if(s>=.99&&designNode('clrPressureLance'))hitSegment(x,y,x+d.x*range*1.25,y+d.y*range*1.25,3,amount*.25,'clr');ringManualCast('CLR');playWeaponSound('path');return true;
-}
+
 
 function designRoster(r){
  if(r.mega)return [0,1,2,4,5,6,7];if(r.designRosterEpoch===p.rosterEpoch&&r.roster)return r.roster;
@@ -102,7 +96,7 @@ function installDesignV33(){
  criticalFactor=criticalSiege=()=>Math.random()<Math.min(1,p.sharedCrit||.05)?(p.sharedCritDamage||2):1;
  ringManualCast=()=>{};chronoActive=()=>!!(dashAim||nabAim||laser||clrHolding||pathAim);timeScale=()=>chronoActive()?GAME.shared.chrono.scale:1;
  
- const wall=wallRadius;wallRadius=()=>wall()*(p?.designOrbitRadius||1);fireCLR=fireConvergenceCLR=designCLR;
+ const wall=wallRadius;wallRadius=()=>wall()*(p?.designOrbitRadius||1);
  updateConvergenceAutos=function(dt){for(const k of ['SWP','NAM'])if(autoEnabled(k)){p.autoTimers[k]-=dt;if(p.autoTimers[k]<=0){const ok=k==='SWP'?convergenceSweepVolley(false):castConvergenceNAM(false);p.autoTimers[k]=ok?p[ringTempo[k]]:.25;}}};
  
  

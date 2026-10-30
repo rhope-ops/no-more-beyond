@@ -60,7 +60,7 @@ function installPressure(){
  const rarity=rollRarity;rollRarity=function(){const tier=rarity(),i=RARITIES.indexOf(tier),cap=level<12?2:level<25?3:level<38?4:5;return RARITIES[Math.min(i,cap)];};
  
  for(const i of [0,1,4,5,7,8])UPGRADE_STATS[i][1]*=.5;
- weaponReach=()=>1;clrScale=()=>1;
+ weaponReach=()=>1;
  const desc=rarityDescription;rarityDescription=function(i,t){const key=UPGRADE_STATS[i][0];return desc(i,t)+(RANGE_CAPS[key]?' Maximum '+RANGE_CAPS[key]+' units.':'');};
  for(const [id,key] of [['drnRange','drnRange'],['pathReach','pathRange']]){const card=EXTRA_UPGRADES.find(u=>u.id===id);const prior=card.requires;card.requires=()=>p[key]<RANGE_CAPS[key]&&(!prior||prior());}
  const ds=EXTRA_UPGRADES.find(u=>u.id==='drnWidth');ds.nick='DRN Divergence';ds.description='Hunter beam widens by 1° on each side per card; starts at barrel width. Maximum 12° per side. Wall thickness +1.';ds.requires=()=>p.drnSpread<12;ds.apply=()=>{p.drnSpread=Math.min(12,p.drnSpread+1);p.drnWidth=Math.min(17,p.drnWidth+1);};

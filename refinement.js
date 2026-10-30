@@ -8,9 +8,9 @@ function acquireWeapon(key){if(!p||!WEAPON_KEYS.includes(key)||hasWeapon(key))re
 for(const key of WEAPON_KEYS)EXTRA_UPGRADES.push({id:'unlock'+key,name:WEAPON_INFO[key][0],nick:key+' / ACQUIRE',weapon:key,unlock:true,once:true,requires:()=>!hasWeapon(key),description:WEAPON_INFO[key][2],apply:()=>acquireWeapon(key)});
 function offerWeapon(u){if(u.unlock)return u.weapon;if(u.index!==undefined)return u.index<4?'NAM':u.index<7?'SWP':u.index<10?'SLC':u.index<14?'BLK':null;const id=u.id||'';if(id.startsWith('path'))return 'CLR';if(id.startsWith('drn')||id==='autoDrone')return 'DRN';if(id.startsWith('swp')||id==='autoSweep'||id==='castSweep'||id==='fire'||id==='fireTime')return 'SWP';if(id==='castNam')return 'NAM';return null;}
 
-function clrHalfAngle(){return Math.min(170,40*p.pathWidth/65)*Math.PI/360;}
-function clrDirection(){const q=mouseWorld(mouse.x,mouse.y),dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);return d>.01?{x:dx/d,y:dy/d}:{x:Math.cos(aim),y:Math.sin(aim)};}
-function releaseCLR(){if(!clrHolding)return;const strength=Math.min(1,clrWindup/GAME.swarmTuning.clrCharge);clrHolding=false;clrWindup=0;if(strength>=.08&&state==='play')fireCLR(strength);}
+
+
+
 function addAftermath(kind,x,y,bx,by,size,color,life=.85){const q=aftermath[aftermathCursor++%16];q.kind=kind;q.x=x;q.y=y;q.bx=bx;q.by=by;q.size=size;q.color=color;q.life=q.duration=life;}
 
 function buildRegolith(){if(regolithArt)return regolithArt;const floor=Math.floor,abs=Math.abs,min=Math.min,exp=Math.exp,n=256,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),im=g.createImageData(n,n),pixels=im.data,layers=[];for(let size=2;size<=64;size*=2){const grid=new Float32Array(size*size);for(let i=0;i<grid.length;i++)grid[i]=hash(i+size*13,size*7);layers.push({size,grid});}const craters=[];for(let i=0;i<13;i++)craters.push({x:hash(i,78)*256,y:hash(i,48)*256,r:9+hash(i,91)*25});for(let y=0;y<n;y++)for(let x=0;x<n;x++){const xx=x/(n-1)*256,yy=y/(n-1)*256;let v=0,amp=1,total=0;for(const layer of layers){const size=layer.size,grid=layer.grid,gx=xx/256*size,gy=yy/256*size,ix=floor(gx),iy=floor(gy),fx=gx-ix,fy=gy-iy,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),a=grid[(iy%size)*size+ix%size],b=grid[(iy%size)*size+(ix+1)%size],d=grid[((iy+1)%size)*size+ix%size],e=grid[((iy+1)%size)*size+(ix+1)%size];v+=((a+(b-a)*sx)*(1-sy)+(d+(e-d)*sx)*sy)*amp;total+=amp;amp*=.52;}let height=0;for(const crater of craters){let dx=abs(xx-crater.x),dy=abs(yy-crater.y);dx=min(dx,256-dx);dy=min(dy,256-dy);const r2=(dx*dx+dy*dy)/(crater.r*crater.r);if(r2<2.1)height+=-14*exp(-r2*2.6)+6*exp(-((r2-.85)**2)*12);}const grain=(((x%(n-1))*73856093)^((y%(n-1))*19349663))>>>0,dust=(grain&255)/255*2.5,base=101+v/total*44+height+dust,offset=(y*n+x)*4;pixels[offset]=base+5;pixels[offset+1]=base+5;pixels[offset+2]=base+1;pixels[offset+3]=255;}g.putImageData(im,0,0);regolithArt=document.createElement('canvas');regolithArt.width=regolithArt.height=768;const out=regolithArt.getContext('2d');out.imageSmoothingEnabled=true;out.drawImage(c,0,0,768,768);return regolithArt;}
@@ -33,8 +33,8 @@ function installRefinement(){
  
  
  
- const oldCancel=cancelCLR;cancelCLR=function(){oldCancel();clrHolding=false;lastClrClick=-10;};
- leftWeaponDown=function(e){if(developerPaused||state!=='play'||drop>0)return;mouse.down=true;mouse.x=e.clientX;mouse.y=e.clientY;const now=Number.isFinite(e.timeStamp)?e.timeStamp/1000:elapsed,dx=e.clientX-lastClrX,dy=e.clientY-lastClrY;if(hasWeapon('CLR')&&p.pathCd<=0&&now-lastClrClick>=0&&now-lastClrClick<=.3&&dx*dx+dy*dy<1600){clrHolding=true;clrWindup=0;lastClrClick=-10;playWeaponSound('nabThrow');}else{lastClrClick=now;lastClrX=e.clientX;lastClrY=e.clientY;}};
+ 
+ 
  
  
  

@@ -88,7 +88,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 8 | `arsenal.js` | 7 | 11 | 0 |
 | 9 | `performance.js` | 4 | 11 | 0 |
 | 10 | `progression.js` | 8 | 13 | 0 |
-| 11 | `expansion.js` | 13 | 22 | 0 |
+| 11 | `expansion.js` | 12 | 18 | 0 |
 | 12 | `camera.js` | 0 | 3 | 0 |
 | 13 | `cataclysm.js` | 6 | 13 | 0 |
 | 14 | `power.js` | 2 | 6 | 0 |
@@ -96,26 +96,26 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 16 | `drone.js` | 2 | 1 | 0 |
 | 17 | `orbital.js` | 4 | 4 | 0 |
 | 18 | `density.js` | 10 | 21 | 0 |
-| 19 | `moon.js` | 11 | 13 | 2 |
-| 20 | `refinement.js` | 8 | 13 | 3 |
-| 21 | `sculpt.js` | 9 | 11 | 3 |
+| 19 | `moon.js` | 10 | 10 | 2 |
+| 20 | `refinement.js` | 7 | 10 | 3 |
+| 21 | `sculpt.js` | 9 | 11 | 2 |
 | 22 | `pressure.js` | 6 | 19 | 3 |
-| 23 | `ring.js` | 48 | 53 | 9 |
-| 24 | `relic.js` | 30 | 42 | 4 |
+| 23 | `ring.js` | 46 | 51 | 9 |
+| 24 | `relic.js` | 28 | 39 | 4 |
 | 25 | `siege.js` | 18 | 32 | 9 |
-| 26 | `siege-art.js` | 27 | 23 | 1 |
-| 27 | `convergence.js` | 15 | 21 | 5 |
+| 26 | `siege-art.js` | 26 | 22 | 1 |
+| 27 | `convergence.js` | 13 | 20 | 5 |
 | 28 | `convergence-enemies.js` | 14 | 13 | 1 |
-| 29 | `convergence-art.js` | 9 | 14 | 5 |
+| 29 | `convergence-art.js` | 8 | 12 | 5 |
 | 30 | `memory.js` | 18 | 20 | 2 |
 | 31 | `pyramid-data.js` | 18 | 0 | 0 |
-| 32 | `design.js` | 26 | 25 | 19 |
-| 33 | `drafting.js` | 12 | 21 | 0 |
+| 32 | `design.js` | 26 | 24 | 19 |
+| 33 | `drafting.js` | 12 | 20 | 0 |
 | 34 | `card-copy.js` | 12 | 4 | 1 |
 | 35 | `astral.js` | 18 | 19 | 0 |
 | 36 | `adaptive-swarm.js` | 7 | 16 | 3 |
 | 37 | `editor-copy.js` | 43 | 0 | 0 |
-| 38 | `nevenite.js` | 10 | 19 | 5 |
+| 38 | `nevenite.js` | 10 | 19 | 4 |
 | 39 | `fidelity.js` | 9 | 9 | 1 |
 | 40 | `live-optics.mjs` | 5 | 1 | 0 |
 | 41 | `live-hud.mjs` | 24 | 24 | 1 |
@@ -125,7 +125,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 45 | `weapon-swp.js` | 12 | 24 | 0 |
 | 46 | `weapon-nam.js` | 15 | 28 | 0 |
 | 47 | `weapon-drn.js` | 13 | 22 | 1 |
-| 48 | `weapon-clr.js` | 0 | 0 | 0 |
+| 48 | `weapon-clr.js` | 11 | 28 | 0 |
 | 49 | `index.html (inline core)` | 45 | 64 | 0 |
 
 Imported ES modules (via `live-hud.mjs`): `hud-model.mjs`, `hud-visuals.mjs`, `dilation-model.mjs`

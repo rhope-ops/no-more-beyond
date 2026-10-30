@@ -81,12 +81,7 @@ function drawSiegeSlugs(){
 }
 
 
-function drawSiegeCLR(){
- if(!clrBeam)return;const b=clrBeam,t=1-b.life/b.duration,a=Math.atan2(b.uy,b.ux),r=b.range*Math.min(1,.08+t*5),fade=Math.min(1,b.life*5),z=1/cameraZoom;
- ctx.save();ctx.globalAlpha=fade;relicConePath(b.a.x,b.a.y,r,a,b.half);ctx.fillStyle='#074052a6';ctx.fill();ctx.strokeStyle='#226980a8';ctx.lineWidth=15*z;ctx.stroke();ctx.strokeStyle='#72d3e1';ctx.lineWidth=5*z;ctx.stroke();ctx.strokeStyle='#e2fff3';ctx.lineWidth=1.6*z;ctx.stroke();
- // Faceted pressure wave, concentric shears and fragments use a fixed optical budget.
- ctx.beginPath();const n=signalQuiet?9:19;for(let j=0;j<n;j++){const q=a-b.half+(j+.5)/n*b.half*2,front=r*(.78+hash(j,45)*.22),tail=front*(.5+hash(j,19)*.25);ctx.moveTo(b.a.x+Math.cos(q)*tail,b.a.y+Math.sin(q)*tail);ctx.lineTo(b.a.x+Math.cos(q)*front,b.a.y+Math.sin(q)*front);}ctx.strokeStyle='#b3e6e0bb';ctx.lineWidth=2*z;ctx.stroke();ctx.globalAlpha=fade*.8;for(let j=1;j<4;j++){ctx.strokeStyle=j===1?'#a2d8dc':'#66a9b68a';ctx.lineWidth=(j===1?2:1)*z;ctx.beginPath();ctx.arc(b.a.x,b.a.y,r*(1-j*.09),a-b.half,a+b.half);ctx.stroke();}ctx.restore();
-}
+
 function buildSiegeOptics(){
  if(siegeBeamStamp)return;siegeBeamStamp=relicCanvas(256,64);let g=siegeBeamStamp.getContext('2d'),v=g.createLinearGradient(0,0,0,64);for(const [at,c] of [[0,'#13516e00'],[.25,'#1a9bc32a'],[.43,'#53cadbba'],[.49,'#d0fff2'],[.51,'#f0fff7'],[.57,'#79d6dfba'],[.75,'#1a9bc32a'],[1,'#13516e00']])v.addColorStop(at,c);g.fillStyle=v;g.fillRect(0,0,256,64);g.globalCompositeOperation='source-atop';for(let j=0;j<24;j++){g.fillStyle=j%3?'#c3eee618':'#eefff836';g.fillRect(j*11,25,1,14);}g.globalCompositeOperation='source-over';
  siegeDroneBody=relicCanvas(96,96);g=siegeDroneBody.getContext('2d');g.translate(48,48);g.lineWidth=1.5;for(const side of [-1,1]){siegePolygon(g,[[side*8,-13],[side*32,-9],[side*36,9],[side*11,14]],'#243e46','#7caaa9');siegePolygon(g,[[side*11,-9],[side*28,-6],[side*29,4],[side*11,7]],'#4a6267','#a7b9af');g.fillStyle='#b0e7dd';g.fillRect(side<0?-31:24,-3,7,3);}siegePolygon(g,[[0,-24],[12,-7],[10,16],[0,25],[-10,16],[-12,-7]],'#101f2a','#a8c6c0');siegePolygon(g,[[0,-20],[7,-5],[0,1],[-7,-5]],'#657d80','#cae4da');g.fillStyle='#b6f1e6';g.fillRect(-2,3,4,12);g.fillStyle='#122d3c';g.fillRect(-7,16,14,5);

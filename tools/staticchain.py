@@ -74,7 +74,8 @@ def convert(target, name):
             base_name = name + '__base'
             base_text = re.sub(r'^function\s+' + re.escape(name), 'function ' + base_name, d)
             inst, loc = installer_locals(src, base_ev[0], base_ev[2])
-            refs = [v for v in loc if re.search(r'(?<![\w$.\'"])' + re.escape(v) + r'(?![\w$\'"])', stmt)]
+            inner_b = set(re.findall(r'(?:(?:const|let|var)\s+|,)\s*([A-Za-z_$][\w$]*)\s*=(?![=>])', stmt))
+            refs = [v for v in loc - inner_b if re.search(r'(?<![\w$.\'"])' + re.escape(v) + r'(?![\w$\'"])', stmt)]
             if refs:
                 return f'{name}: base uses installer locals {refs}'
     else:

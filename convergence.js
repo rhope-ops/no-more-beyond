@@ -92,17 +92,7 @@ function selectConvergenceTargets(kind,count,range,x=p.x,y=p.y){
 
 
 
-function fireConvergenceCLR(strength=1,auto=false,direction=null){
- if(!hasWeapon('CLR')||state!=='play'||drop>0||!auto&&p.pathCd>0)return false;
- const d=direction||clrDirection(),s=Math.max(.08,Math.min(1,strength)),range=p.pathRange*s*(auto?CONVERGENCE.clrReach:1),half=clrHalfAngle()*(auto?CONVERGENCE.clrArc:1),damage=p.pathDamage*combatScale()*(.35+.65*s)*castFactor(auto),x=p.x,y=p.y;
- hitCone(x,y,d.x,d.y,range,half,damage,'clr');clrBeam={a:{x,y},b:{x:x+d.x*range,y:y+d.y*range},ux:d.x,uy:d.y,range,half,width:p.pathWidth,life:.6,duration:.6,auto};
- if(!auto){p.pathCd=p.pathCooldown;ringManualCast('CLR');}
- const after=Math.min(12,p.clrAftershocks||0)+(p.clrMythic&&s>=.99?5:0);
- for(let j=0;j<after;j++)scheduleCast({type:'cone',x:x+d.x*range*(p.clrMythic?.08*j:0),y:y+d.y*range*(p.clrMythic?.08*j:0),ux:d.x,uy:d.y,range,half,damage:damage*(p.clrMythic?.85:.65)*(ringRank('reson5')?Math.min(2.2,1+(j+1)*.1):1),auto,delay:.17*(j+1)});
- if(legendRank('seismicReturn'))scheduleCast({type:'cone',x:x+d.x*range,y:y+d.y*range,ux:-d.x,uy:-d.y,range,half,damage:damage*.85,auto,delay:.28});
- if(p.eventGate)for(const n of namCores){if(n.stage!=='vortex'||!inCone(n.b.x,n.b.y,x,y,d.x,d.y,range,Math.cos(half)**2))continue;const bothAuto=auto||n.auto;scheduleCast({type:'cone',x:n.b.x,y:n.b.y,ux:d.x,uy:d.y,range:(bothAuto?p.pathRange*.65:range)*.7,half,damage:p.pathDamage*combatScale()*.8*castFactor(bothAuto),auto:bothAuto,delay:.12});break;}
- if(s>=.99&&ringRank('thermal5'))p.heatUntil=time+4;shake=Math.max(shake,auto?3:13);playWeaponSound('path');return true;
-}
+
 
 
 function updateConvergenceAutos(dt){
@@ -110,7 +100,7 @@ function updateConvergenceAutos(dt){
   if(k==='NAM')ok=castConvergenceNAM(false)>0;
   if(k==='SWP')ok=convergenceSweepVolley(false)>0;
   if(k==='DRN')ok=convergenceHunter();
-  if(k==='CLR'){const target=selectConvergenceTargets('hp',1,p.pathRange*.65)[0];if(target){const dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy)||1;ok=fireConvergenceCLR(1,true,{x:dx/d,y:dy/d});}}
+  if(k==='CLR'){const target=selectConvergenceTargets('hp',1,p.pathRange*.65)[0];if(target){const dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy)||1;ok=fireCLR(1,true,{x:dx/d,y:dy/d});}}
   p.autoTimers[k]=ok?(k==='DRN'?Math.max(.65,p.drnCooldown*.18):p[ringTempo[k]]):.25;if(ok)used=true;
  }
  if(autoEnabled('SWP')&&p.swpPriority){p.priorityTimer-=dt;if(p.priorityTimer<=0&&!used){const ok=triggerAutoSweep();p.priorityTimer=ok?p.sweepCooldown*1.6:.3;if(ok)used=true;}}

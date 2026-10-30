@@ -13,9 +13,9 @@ let automaticBurstUsed=false,liveVortices=0;
 let coneCount=0,droneDamageClock=0,droneDamagePhase=0;
 function toggleDeveloperPauseBase(){developerPaused=!developerPaused;$('developer-pause').classList[developerPaused?'remove':'add']('hidden');document.documentElement.setAttribute('data-developer-pause',developerPaused?'true':'false');if(!developerPaused){for(const key in keys)keys[key]=false;mouse.down=false;cancelAim();}last=performance.now();frameAccumulator=0;}
 function resetMoon(){developerPaused=false;displayDps=dpsHudClock=moonHudTick=castSweepTimer=castNamTimer=0;namCores.length=namBursts.length=sweepEchoes.length=readyNotices.length=0;readyPrevious.fill(0);liveVortices=0;droneDamageClock=droneDamagePhase=0;$('developer-pause').classList.add('hidden');document.documentElement.setAttribute('data-developer-pause','false');}
-function inCone(x,y,ax,ay,ux,uy,range,cos2){const dx=x-ax,dy=y-ay,d2=dx*dx+dy*dy,dot=dx*ux+dy*uy;return d2<=range*range&&dot>=0&&dot*dot+1e-8>=d2*cos2;}
-function hitCone(ax,ay,ux,uy,range,half,damage,kind){const c=Math.cos(half),c2=c*c,r2=range*range,list=enemies;let hits=0,removed=0;for(let j=0;j<list.length;j++){const e=list[j];if(e.hp<=0||e.captured||e.emerge>0)continue;const x=e.x-ax,y=e.y-ay,d2=x*x+y*y,dot=x*ux+y*uy;if(d2>r2||dot<0||dot*dot+1e-8<d2*c2)continue;damageEnemy(e,damage,kind,ax,ay);e.lastHit=kind;e.hit=.1;hits++;}for(const h of hives.values()){if(h.destroyed)continue;if(inCone(h.r.x,h.r.y,ax,ay,ux,uy,range+h.r.r,c2))hurtSpire(h,damage,kind);}return hits;}
-function drawCone(ax,ay,ux,uy,range,half,fill,stroke){const a=Math.atan2(uy,ux);ctx.fillStyle=fill;ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(ax,ay);ctx.arc(ax,ay,range,a-half,a+half);ctx.closePath();ctx.fill();ctx.stroke();}
+
+
+
 function rarityCopies(t){return Math.max(1,GAME.rarityNicks.indexOf(t.name)+1);}
 function addCasts(kind,t){const key=kind==='swp'?'swpCasts':'namCasts';p[key]=Math.min(8,(p[key]||1)+rarityCopies(t));}
 EXTRA_UPGRADES.push(
@@ -41,7 +41,7 @@ function installMoon(){
  
  const oldPause=togglePause;togglePause=function(){if(!developerPaused)oldPause();};$('pause').onclick=togglePause;$('resume').onclick=togglePause;
  
- cancelCLR=function(){clrWindup=0;};
+ 
  
  
  

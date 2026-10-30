@@ -3,21 +3,8 @@ const OPTICS={edge:'#bce7e4',inner:'#54b8ce',back:'#142d38',fill:'#167a9c18',hot
 let convergenceProbeArt=null,convergenceProbeReady=typeof Image==='undefined',bossMusicStinger=null,bossStingerActive=false;
 function vectorStroke(path,width=2,color=OPTICS.edge){const z=1/cameraZoom;path();ctx.strokeStyle=OPTICS.back;ctx.lineWidth=(width+2.8)*z;ctx.stroke();ctx.strokeStyle=color;ctx.lineWidth=width*z;ctx.stroke();}
 function vectorTicks(x,y,r,a=0,half=Math.PI,count=8){const z=1/cameraZoom;ctx.beginPath();for(let i=0;i<=count;i++){const q=a-half+half*2*i/count,c=Math.cos(q),s=Math.sin(q);ctx.moveTo(x+c*(r-4*z),y+s*(r-4*z));ctx.lineTo(x+c*(r+4*z),y+s*(r+4*z));}ctx.strokeStyle=OPTICS.edge;ctx.lineWidth=.9*z;ctx.stroke();}
-function drawConvergenceCLRPreview(){
- if(!clrHolding||!p)return;const d=clrDirection(),a=Math.atan2(d.y,d.x),r=p.pathRange,half=clrHalfAngle(),t=Math.min(1,clrWindup/GAME.swarmTuning.clrCharge),z=1/cameraZoom;
- ctx.save();relicConePath(p.x,p.y,r,a,half);ctx.fillStyle='#0b526a0e';ctx.fill();vectorStroke(()=>relicConePath(p.x,p.y,r,a,half),1.5,'#80b7c0');
- if(t>0){relicConePath(p.x,p.y,r*t,a,half);ctx.fillStyle=OPTICS.fill;ctx.fill();vectorStroke(()=>relicConePath(p.x,p.y,r*t,a,half),2.3,OPTICS.hot);}
- vectorTicks(p.x,p.y,r,a,half,6);
- // Sparse square cut endpoints keep the sector readable without radial clutter.
- for(const side of [-1,1]){const q=a+side*half,x=p.x+Math.cos(q)*r,y=p.y+Math.sin(q)*r;ctx.strokeStyle=OPTICS.edge;ctx.lineWidth=z;ctx.strokeRect(x-3*z,y-3*z,6*z,6*z);}ctx.restore();
-}
-function drawConvergenceCLR(){
- if(!clrBeam)return;const b=clrBeam,t=1-b.life/b.duration,a=Math.atan2(b.uy,b.ux),r=b.range*Math.min(1,.08+t*6),z=1/cameraZoom;
- ctx.save();ctx.globalAlpha=Math.min(1,b.life*5);relicConePath(b.a.x,b.a.y,r,a,b.half);ctx.fillStyle='#127a9e22';ctx.fill();vectorStroke(()=>relicConePath(b.a.x,b.a.y,r,a,b.half),3.2,OPTICS.edge);
- ctx.beginPath();ctx.arc(b.a.x,b.a.y,r*.975,a-b.half,a+b.half);ctx.strokeStyle=OPTICS.hot;ctx.lineWidth=1.1*z;ctx.stroke();vectorTicks(b.a.x,b.a.y,r,a,b.half,6);
- // The advancing pressure front carries the energy; only three fracture traces.
- ctx.strokeStyle='#b2e6e79a';ctx.lineWidth=1.3*z;ctx.beginPath();for(let i=0;i<3;i++){const q=a+(i-1)*b.half*.58,c=Math.cos(q),s=Math.sin(q);ctx.moveTo(b.a.x+c*r*.83,b.a.y+s*r*.83);ctx.lineTo(b.a.x+c*r,b.a.y+s*r);}ctx.stroke();if(t<.17){const size=32*(1-t/.17);ctx.drawImage(relicGlow,b.a.x-size,b.a.y-size,size*2,size*2);}ctx.restore();
-}
+
+
 
 
 
@@ -54,7 +41,7 @@ function initConvergenceUI(){
  
 }
 function installConvergenceArt(){
- drawCLRPreview=drawConvergenceCLRPreview;drawCLR=drawConvergenceCLR;drawWeaponAftermath=drawConvergenceAftermath;drawExpansionGround=drawConvergenceFire;drawShields=function(){drawConvergenceShields();drawConvergencePrimeMarkers();};
+ drawWeaponAftermath=drawConvergenceAftermath;drawExpansionGround=drawConvergenceFire;drawShields=function(){drawConvergenceShields();drawConvergencePrimeMarkers();};
  const radius=relicRadius;relicRadius=function(s,r,label){ctx.save();radius(s,r,'');ctx.restore();};
  
  const probes=buildRelicProbes;buildRelicProbes=function(){const ok=probes();buildConvergenceProbeAtlas();return ok;};

@@ -21,7 +21,7 @@ function milestoneSum(k,path,key){const m=milestoneTable(k,path,key),s=pathSteps
 function hasMilestone(k,path){return !!GAME.paths.milestones[k]?.[path];}
 
 // Weapon behaviors read these instead of rank arithmetic.
-function clrChargeTime(){return milestoneValue('CLR','recurrence','chargeTime',GAME.paths.baseChargeTime);}
+
 
 
 

@@ -44,13 +44,13 @@ Each item is committed separately. A session that stops mid-way resumes from the
 **2. Three-path weapon split** (one owning file per weapon and for drafting; delete superseded layers)
 - [x] 2.1 Path/rank data model: `GAME.paths` in `catalog.js`; gaps listed in design doc open items O-07, O-09 and O-13
 - [x] 2.2 Drafting module: `drafting.js` owns cards, eligibility, offers, taking cards, stat gains and path ranks; superseded drafting code removed from `design.js`, `ring.js`, `convergence.js`, `siege.js`, `pressure.js`, `refinement.js`, `expansion.js`, `progression.js` (`tools/deadcode.py`)
-- [ ] 2.3–2.8 One weapon at a time into `weapon-<w>.js` (`tools/extract.py` moves live definitions; chains consolidated by hand)
+- [x] 2.3–2.8 One weapon at a time into `weapon-<w>.js` (`tools/extract.py` moves live definitions; chains consolidated by hand)
   - [x] BLK (`weapon-blk.js`: rifle fire, volley emit with 3 layers merged, rifle echoes, hits, fracture, ricochet)
   - [x] SLC (`weapon-slc.js`: releaseSlice gate + cast merged from 2 layers, targeting, shadows, echoes, drawing)
   - [x] SWP (`weapon-swp.js`: input, volleys, paths, recasts, charges; queueConvergenceSweep, randomSweepVolley, sweepBudget, updateOrbital merged from their layers; 4 aliases collapsed)
   - [x] NAM (`weapon-nam.js`: 22 functions moved; captureNab, castConvergenceNAM, detonateNab, repeatConvergenceNAM, drawArsenal chains made static with `tools/staticchain.py`)
   - [x] DRN (`weapon-drn.js`: 22 functions; deployDrone's 3 dead layers removed; hunter and update aliases collapsed; triggerAutoDrone keeps the convergence hunter it always used)
-  - [ ] CLR
+  - [x] CLR (`weapon-clr.js`: 22 functions; fireCLR is one function (NVN gate + designCLR); cancelCLR, clrDirection, leftWeaponDown made static)
 - [ ] 2.9 Card face catch-up with the Card Editor (design doc: Presentation, Cards): carry the per-card `subtitle` field through `tools/sync_cards.py` into `editor-copy.js`, draw it under the card name in the draft cards, and apply the fixed three-row stat area. Re-sync cards afterward.
 - [ ] 2.10 Rarity rename and new tiers in game (design doc Section 8): Planetary…Cosmic labels; Omniversal as tier 6 with its transcendent-light halo (performance-checked, reduced-motion safe) once O-29 is decided; Innate spectrum card. Update `tools/sync_cards.py` rarity names. Until then, sync shows tier 6 cards as Cosmic and flags them.
 

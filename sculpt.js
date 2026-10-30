@@ -22,7 +22,7 @@ function installSculpt(){
  for(const [id,key,label] of [['castSweep','swp','SWP Barrage'],['castNam','nam','NAM Salvo']]){const u=EXTRA_UPGRADES.find(q=>q.id===id);u.nick=label;u.name=key==='swp'?'Orbital multiplication':'Gravitic multiplication';u.description='Add simultaneous '+(key==='swp'?'sweeps':'cores')+' immediately: Common +1, Uncommon +2, Rare +3, Epic +4, Legendary +5, Mythic +6; maximum 8. Autocast is already active.';u.requires=()=>p[key==='swp'?'swpCasts':'namCasts']<8;u.apply=t=>addCasts(key,t);}
  const droneUnlock=EXTRA_UPGRADES.find(u=>u.id==='autoDrone');droneUnlock.once=false;droneUnlock.nick='DRN Hunter Count';droneUnlock.name='Hunter reinforcement';droneUnlock.description='Add one hunter target and one orbiting drone. Autocast is already active. Maximum 6 hunter targets and 8 orbiting drones.';droneUnlock.requires=()=>p.drnAutoLinks<6;droneUnlock.apply=()=>{p.drnAutoLinks=Math.min(6,p.drnAutoLinks+1);p.drnCount=Math.min(8,p.drnCount+1);};
  
- const oldDir=clrDirection;clrDirection=function(){return autoCLRMode?autoCLRDirection:oldDir();};const oldLeft=leftWeaponDown;leftWeaponDown=function(e){autoCLRMode=false;oldLeft(e);};const oldCancel=cancelCLR;cancelCLR=function(){autoCLRMode=false;oldCancel();};
+ 
  
  const oldArsenal=updateArsenal;updateArsenal=function(dt){oldArsenal(dt);updateAutomaticArsenal(dt);};
  

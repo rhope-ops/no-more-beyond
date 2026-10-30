@@ -60,7 +60,7 @@ function installNevenite(){
  $('start').onclick=start;$('again').onclick=start;
  
  siegeNamVolley=castConvergenceNAM;
- const clr=fireCLR;fireCLR=fireConvergenceCLR=function(...args){if(!p||!nvnCan('CLR')){nvnFailure=.6;return false;}const ok=clr(...args);if(ok)nvnPay('CLR');return ok;};
+ 
  const collect=collectConvergencePowerup;collectConvergencePowerup=function(type){const result=collect(type);if(type===2)for(const g of nvnLoot)g.attract=true;return result;};
  const tick=update;update=function(dt){tick(dt);nvnUpdate(dt);};
  const offers=renderOffers;renderOffers=function(){offers();nvnApplyCopy();};nvnInitCatalog();
