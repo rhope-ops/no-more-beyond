@@ -1,0 +1,110 @@
+{
+  "reference": "27c97856faef44a17dc6119806062860222f6dcb",
+  "mutations": {
+    "saves": {
+      "description": "Change the victory Echo reward",
+      "file": "progression.js",
+      "baseline": "80aa2f668e774363",
+      "baselineRepeat": "80aa2f668e774363",
+      "mutated": "c72638b9504e0e51",
+      "mutatedRepeat": "c72638b9504e0e51",
+      "firstChangedPhase": "saves/win",
+      "baselineErrors": [],
+      "mutatedErrors": [],
+      "detected": true
+    },
+    "skills": {
+      "description": "Corrupt the selected skill label",
+      "file": "design.js",
+      "baseline": "ec937f35eb44b77d",
+      "baselineRepeat": "ec937f35eb44b77d",
+      "mutated": "5810a47785afd327",
+      "mutatedRepeat": "5810a47785afd327",
+      "firstChangedPhase": "skills/open",
+      "baselineErrors": [],
+      "mutatedErrors": [],
+      "detected": true
+    },
+    "bosses": {
+      "description": "Drop the boss-spawn escort layer",
+      "file": "convergence-enemies.js",
+      "baseline": "21cc1bdad5e6833f",
+      "baselineRepeat": "21cc1bdad5e6833f",
+      "mutated": "799824b7ef185d23",
+      "mutatedRepeat": "799824b7ef185d23",
+      "firstChangedPhase": "bosses/breaker/spawn",
+      "baselineErrors": [],
+      "mutatedErrors": [],
+      "detected": true
+    },
+    "finale": {
+      "description": "Reduce Indivisible's vulnerable damage multiplier",
+      "file": "design.js",
+      "baseline": "6614155d86850373",
+      "baselineRepeat": "6614155d86850373",
+      "mutated": "30feeb253591ad96",
+      "mutatedRepeat": "30feeb253591ad96",
+      "firstChangedPhase": "finale/vulnerable-hit",
+      "baselineErrors": [],
+      "mutatedErrors": [],
+      "detected": true
+    },
+    "cards": {
+      "description": "Alter the BLK Mythic damage effect",
+      "file": "drafting.js",
+      "baseline": "209ed4bcbb385e3f",
+      "baselineRepeat": "209ed4bcbb385e3f",
+      "mutated": "238942330f0385bb",
+      "mutatedRepeat": "238942330f0385bb",
+      "firstChangedPhase": "cards/postcognition/active",
+      "baselineErrors": [],
+      "mutatedErrors": [],
+      "detected": true
+    },
+    "ovr": {
+      "description": "Alter the OVR world-speed curve",
+      "file": "live-interface.js",
+      "baseline": "761e5e73ca57f95c",
+      "baselineRepeat": "761e5e73ca57f95c",
+      "mutated": "3ed8125708d550bd",
+      "mutatedRepeat": "3ed8125708d550bd",
+      "firstChangedPhase": "ovr/activated",
+      "baselineErrors": [],
+      "mutatedErrors": [],
+      "detected": true
+    },
+    "draw": {
+      "description": "Remove boss drawing (no pixel comparison)",
+      "file": "siege-art.js",
+      "baseline": "c6b4412bfa789295",
+      "baselineRepeat": "c6b4412bfa789295",
+      "mutated": "6111c982bc645a0d",
+      "mutatedRepeat": "6111c982bc645a0d",
+      "firstChangedPhase": "draw/boss",
+      "baselineErrors": [],
+      "mutatedErrors": [],
+      "detected": true
+    }
+  },
+  "controls": {
+    "pageerror": {
+      "detected": true,
+      "exitCode": 1,
+      "digest": "c6b4412bfa789295",
+      "repeatDigest": "c6b4412bfa789295",
+      "errors": [
+        "coverage pageerror sentinel",
+        "coverage pageerror sentinel"
+      ]
+    },
+    "instability": {
+      "detected": true,
+      "exitCode": 1,
+      "digest": "e1127af67cc7f57c",
+      "repeatDigest": "67df08ea83fd3576",
+      "errors": []
+    }
+  },
+  "seconds": 91.182,
+  "ok": true
+}
