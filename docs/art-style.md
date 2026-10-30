@@ -11,7 +11,7 @@ Every colour has one owner, so a player reads ownership before shape:
 | Owner | Colour | Token | Used for |
 |---|---|---|---|
 | Player and friendly | Cyan | `--sys #41e6ff`, interior `--sysDeep #0e5f6b` | Player suit glow, friendly shots, weapon previews, overlays, range rings, ground text |
-| Danger | Vermilion | `--danger #ff4d1f`, core `--dangerCore #fff1e8` | Enemy projectiles, telegraphs, artillery hexes, boss attack wedges, enemy "eyes", threat lines |
+| Danger | Vermilion | `--danger #ff4d1f`, core `--dangerCore #fff1e8` | Enemy projectiles, telegraphs, artillery hexes, boss attack wedges, enemy sensor slits, threat lines |
 | Enemy, swarm role | Bone | `--bone #e8dcc8` | Rim light on Shard, Skitter, Dart, Bulwark |
 | Enemy, ranged role | Violet | `--violet #a98bff` | Rim light on Seer, Conclave, Battery |
 | Enemy body | Obsidian | `--obsidian #0b0d12` | All enemy hulls (near black, faintly blue) |
