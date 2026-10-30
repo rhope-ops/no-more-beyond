@@ -16,7 +16,7 @@ No More Beyond is a browser-based isometric twin-stick survival roguelike about 
 The player is a small, lithe armored humanoid machine. The enemies are angular, diamond-like von Neumann probes with no legs, visually foreign to the barren world they emerge from. Movement pressure takes its cue from the original Geometry Wars: the player reads trajectories, preserves escape routes and chooses when to cut through danger. Each weapon is a different way of controlling space and breaking formations, and automatic support never replaces the value of a deliberate manual cast.
 
 ### Design pillars
-> 1. **Overwhelming scale.** An enormous living swarm, progressively revealed by the camera.
+> 1. **Overwhelming scale.** An enormous living swarm, progressively revealed by the camera. The swarm must *feel* overwhelming at 20k to 45k enemies; raw count above that is not the goal. **[OPEN]** Swarm readability: at wide zoom, heavy overlap and tiny on-screen size make the population read as noise rather than a swarm.
 > 2. **Readable decisions.** Recognizable enemy families, useful weapon counters and previews that show the true result.
 > 3. **Earned escalation.** Early power spikes, a pressured middle, then rare transformations that can break the baseline.
 > 4. **Alien mystery.** A natural-looking landing site gradually revealed as an enigmatic machine structure.
@@ -368,7 +368,7 @@ Aim for 60+ FPS on capable hardware. Optimize every new feature before it ships.
 | Standard | 45k ceiling with protection. |
 | Extended | 60k ceiling with protection. |
 
-Adaptive controller (provisional): five-second windows; grow by 2,500 after 20 seconds of headroom at normal speed; hold 30 seconds after a reduction; 10k floor; about 15% per reduction. Pauses, hidden tabs and Chrono never authorize growth.
+Adaptive controller (provisional): five-second windows; grow by 2,500 after 20 seconds of headroom at normal speed; hold 30 seconds after a reduction; 10k floor; each reduction cuts 15% of the current limit, rounded up to the next multiple of 2,500 (about 6% at 40k, 25% at 10k). Pauses, hidden tabs and Chrono never authorize growth.
 
 ### Base weapon values [OPEN: pre-balance]
 Starting values only; the weapons are not balanced. One balance pass happens after every weapon and all three upgrade paths are implemented. Until then, change these only to match the design doc or Card Editor.
@@ -413,8 +413,11 @@ Budgets are safety limits, not power ceilings. If a budget ever visibly reduces 
 
 ### Validation standard
 > * Test real startup order, including GPU initialization before the player exists.
-> * Stress affected effects at 1,500 and 4,000 enemies with hundreds of projectiles, including overlap, mass kills, repeated casts and recovery.
-> * Check 60k logical population with bounded GPU submission when capacity changes.
+> * Validation tiers, measured on real devices with the benchmark (`#bench`):
+>   * **4k enemies:** effects stress with hundreds of projectiles, including overlap, mass kills, repeated casts and recovery.
+>   * **30k enemies:** Canvas starting ceiling; must hold 60 FPS on capable hardware.
+>   * **45k enemies:** Standard ceiling; must hold 60 FPS on capable hardware.
+>   * **60k enemies:** browser cap, not a design target. Check only for no crash, no memory growth and bounded GPU submission.
 > * Compile real shaders and inspect real renders when visuals change.
 > * Never present a simulation benchmark as proof of player-device FPS, or a valid waveform as proof of a good sound.
 > * Before declaring a visual feature done, compare it against its approved mockup.
