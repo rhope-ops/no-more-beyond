@@ -299,7 +299,7 @@ An ability for rapid repositioning and burst damage inside a time-dilation bubbl
 > * Offers are reshuffled on each new draft, but positions and number-key mapping stay fixed while one draft is open.
 > * Weapon affinity: a weapon's offer weight grows 20% per invested upgrade, capped at 3×. Cards show affinity without making offers deterministic.
 > * Rarity ladder: Common, Uncommon, Rare, Epic, Legendary, Mythic. **[APPROVED] Renamed** to Planetary, Stellar, Cluster, Intergalactic, Supercluster, Cosmic, in that order, everywhere the player sees rarity. Card types keep their names (a "Legendary" or "Mythic" card is a kind of card, not a rarity name).
-> * **[APPROVED] Omniversal**, a seventh rarity above Cosmic, is beyond Mythic power. It uses the OVR blue-gunmetal palette and a card treatment that deliberately breaks the frame: rotating metallic corona, a crown bar and corner brackets outside the card, light rifts crossing the edge, metallic title. How Omniversal cards are earned, their offer weight and their power budget are **[OPEN O-29]**.
+> * **[APPROVED] Omniversal**, a seventh rarity above Cosmic, is beyond Mythic power. It uses a "transcendent light" palette (white with warm gold and faint lilac and aqua tints) and a slowly pulsing halo of light that spills outside the card edge; the frame itself stays clean. How Omniversal cards are earned, their offer weight and their power budget are **[OPEN O-29]**.
 > * **[APPROVED] Innate** cards (shown at their own rank's rarity rather than scaled by the offered rarity) use a spectrum treatment: multicolor diamond and label, spectrum top edge.
 > * Rerolls, banishes and free redraws come from permanent utility nodes (§9).
 
