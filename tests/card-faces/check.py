@@ -171,7 +171,7 @@ def main():
             # Weight-zero tier is unreachable via the live rarity roll and draft generator.
             assert page.evaluate("""() => {
               if(RARITIES[6].weight!==0)return false;
-              for(let i=0;i<10000;i++)if(rollRarity()===RARITIES[6])return false;
+              for(let i=0;i<10000;i++)if(ringRarity()===RARITIES[6])return false;
               for(const lvl of [1,12,25,38,100]){level=lvl;for(let i=0;i<100;i++){
                 buildOffers();if(currentOffers.some(u=>u.tier===RARITIES[6]))return false;
               }}
