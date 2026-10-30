@@ -27,6 +27,20 @@ Before your context or usage runs out, commit what passes the checks. Write in
 Current task what is half-done, what the next command would be, and anything you
 learned that isn't in the code. Uncommitted work is lost.
 
+## Lanes (parallel work)
+Two agents work at once. Stay in your lane so pushes don't collide.
+
+| Lane | Owner | Branch | Files |
+|---|---|---|---|
+| Consolidation, weapons, gameplay | Claude | `main` | `weapon-*.js`, `drafting.js`, `catalog.js`, the index.html inline script, all legacy gameplay files, `tools/` except `sync_cards.py` |
+| Card faces (plan 2.9, 2.10) | GPT (Codex) | `gpt/card-faces` → pull request | See `docs/tasks/2.9-2.10-card-faces.md` |
+
+- If your work needs a change in another lane's files, don't make it: write the need in your task
+  brief or PR description.
+- The card-faces lane never pushes to `main`. Claude reviews the PR, runs smoke + equiv, resolves
+  conflicts and merges.
+- Card sync (reading the Card Editor) can only be done by Claude.
+
 ## Tools (tools/)
 | Tool | Use |
 |---|---|
