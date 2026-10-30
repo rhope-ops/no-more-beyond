@@ -142,7 +142,7 @@ function installSiege(){
  
  
  
- const awake=awakenSpire;awakenSpire=function(r,...args){const out=awake(r,...args),h=hives.get(hiveKey(r));if(h&&r.spawnRole==='boss'&&!h.siegeHull){h.hp=h.maxHp*=2;h.siegeHull=true;}return out;};
+ 
  
  
  installSiegeArt();

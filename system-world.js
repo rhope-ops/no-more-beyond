@@ -44,3 +44,11 @@ function buildRelicProbes__base(){
  return true;
 }
 function buildRelicProbes(){const ok=buildRelicProbes__base();buildConvergenceProbeAtlas();return ok;}
+function terrain__base(){return makeRingTerrain();}
+function terrain__SiegeArt(){return terrain__base().filter(r=>!r.ringRidge);}
+function terrain(...args){const base=terrain__SiegeArt(...args),keys=new Set(base.map(hiveKey));for(const h of hives.values())if(!h.r.designTransformed&&!keys.has(hiveKey(h.r))){base.push(h.r);keys.add(hiveKey(h.r));}return base;}
+function spireStyle__base(r){if(r.style&&r.styleSeed===r.seed)return r.style;let v=Math.floor(hash(r.seed*31,17)*5);r.styleSeed=r.seed;return r.style=GAME.spireTypes[v]}
+function spireStyle(r){const style=spireStyle__base(r);if(r.mega)return {...style,color:'#ffffff'};const roster=r.roster;if(roster)return {...style,color:GAME.probes[roster[1]]?.color||style.color};return style;}
+function awakenSpire__Ring(r,...args){if(r.ringRidge)return;return awakenSpire__base(r,...args);}
+function awakenSpire__Siege(r,...args){const out=awakenSpire__Ring(r,...args),h=hives.get(hiveKey(r));if(h&&r.spawnRole==='boss'&&!h.siegeHull){h.hp=h.maxHp*=2;h.siegeHull=true;}return out;}
+function awakenSpire(r,...args){if(designFinalBoss)return;if(!r.mega&&!r.finalSpire&&!r.designSized){r.designSized=true;r.r*=.78;r.h*=.86;}return awakenSpire__Siege(r,...args);}

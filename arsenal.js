@@ -15,7 +15,7 @@ function cancelAimBase(){cancelCLR();pathAim=false;dashAim=false;nabAim=false;la
 
 
 
-function updateArsenal(dt){updateNabIntake(dt);updateExpansion(dt);updateDrone(dt);updateOrbital(dt);p.nabCd=Math.max(0,p.nabCd-liveCooldownDt(dt));p.over=Math.max(0,p.over-dt);p.vacuum=Math.max(0,p.vacuum-dt);if(nabFx){nabFx.life-=dt;if(nabFx.life<=0)nabFx=null}if(nab){nab.t+=dt;if(nab.stage==='flight'&&nab.t>=GAME.abilities.nab.flight){nab.stage='vortex';nab.t=0;captureNab();playWeaponSound('nabLand');shake=Math.max(shake,6)}else if(nab.stage==='vortex'){nab.captureTick=(nab.captureTick||0)+dt;if(nab.captureTick>=.05){nab.captureTick%=.05;captureNab();}if(nab.t>=GAME.abilities.nab.pullDuration)detonateNab()}}for(let i=powerups.length-1;i>=0;i--){const q=powerups[i];q.life-=dt;const dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy;if(d2<75*75){q.x+=dx*dt*5;q.y+=dy*dt*5}if(d2<25*25){collectPowerup(q.type);recycle(powerups,i,powerupPool)}else if(q.life<=0)recycle(powerups,i,powerupPool)}}
+
 
 
 

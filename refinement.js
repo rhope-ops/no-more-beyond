@@ -4,7 +4,7 @@ const WEAPON_INFO={SWP:['Orbital sweep','RMB drag / release','An orbital lance s
 let clrHolding=false,clrChargeRatio=1,lastClrClick=-10,lastClrX=0,lastClrY=0,regolithArt=null;
 let aftermathCursor=0;const aftermath=Array.from({length:16},()=>({life:0}));
 function hasWeapon(key){return !!p?.unlocked?.[key];}
-function acquireWeapon(key){if(!p||!WEAPON_KEYS.includes(key)||hasWeapon(key))return false;p.unlocked[key]=true;p.loadoutChosen=true;if(key==='SWP')p.autoSweep=!!rank('swpControl');if(key==='DRN')p.autoDrone=!!rank('drnControl');return true;}
+
 for(const key of WEAPON_KEYS)EXTRA_UPGRADES.push({id:'unlock'+key,name:WEAPON_INFO[key][0],nick:key+' / ACQUIRE',weapon:key,unlock:true,once:true,requires:()=>!hasWeapon(key),description:WEAPON_INFO[key][2],apply:()=>acquireWeapon(key)});
 function offerWeapon(u){if(u.unlock)return u.weapon;if(u.index!==undefined)return u.index<4?'NAM':u.index<7?'SWP':u.index<10?'SLC':u.index<14?'BLK':null;const id=u.id||'';if(id.startsWith('path'))return 'CLR';if(id.startsWith('drn')||id==='autoDrone')return 'DRN';if(id.startsWith('swp')||id==='autoSweep'||id==='castSweep'||id==='fire'||id==='fireTime')return 'SWP';if(id==='castNam')return 'NAM';return null;}
 
@@ -39,7 +39,7 @@ function installRefinement(){
  
  
  
- const originalArsenal=updateArsenal;updateArsenal=function(dt){originalArsenal(dt);for(const q of aftermath)if(q.life>0)q.life=Math.max(0,q.life-dt);for(const s of sweepEchoes)if(!s.weighted){s.weighted=true;addAftermath('line',s.a.x,s.a.y,s.b.x,s.b.y,s.width,'#ff6b19',1);}if(strike&&!strike.weighted){strike.weighted=true;addAftermath('line',strike.a.x,strike.a.y,strike.b.x,strike.b.y,strike.width||p.sweepWidth,'#ff6b19',1);}};
+ 
  
  
  

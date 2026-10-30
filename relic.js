@@ -318,15 +318,7 @@ function installRelic(){
  $('start').onclick=start;$('again').onclick=start;
  updateRingHUD=updateRelicHUD;
  updateAutomaticArsenal=()=>{};
- const receive=receivePlayerDamage;receivePlayerDamage=function(raw,projectile=false){
-  if(time<(p.failsafeUntil??-1))return 0;
-  const dealt=receive(raw,projectile),r=ringRank('phase1');
-  if(r&&dealt>0&&p.hp>0&&time>=(p.failsafeReadyAt??-1)){
-   const duration=1+.25*(r-1);p.failsafeUntil=time+duration;p.failsafeReadyAt=time+30;p.inv=Math.max(p.inv,duration);
-   pickupNotice='FAILSAFE / '+duration.toFixed(2)+'s';pickupNoticeUntil=elapsed+1.2;
-  }
-  return dealt;
- };
+ 
  
  
  

@@ -113,7 +113,7 @@ function installConvergence(){
  SIEGE.coreLimit=32;GAME.shared.limits.powerups=4;GAME.powerups=[{id:'mending',nick:'MENDING',color:'#a8d8bd',duration:8},{id:'overcharge',nick:'OVERCHARGE',color:'#ead4a1',duration:10},{id:'magnet',nick:'MAGNET',color:'#8bcedd',duration:0},{id:'surge',nick:'REACTOR SURGE',color:'#b1badd',duration:6}];GAME.compoundDraft.weaponVariants=16;GAME.compoundDraft.legendaries=12;GAME.compoundDraft.hybrids=4;GAME.automation={damage:.25,NAM:{radius:.55,reach:.5},SWP:{geometry:.6},DRN:{reach:.7},CLR:{reach:.65,arc:.7}};GAME.progression.firstLegendary=240;GAME.progression.firstMythic=480;GAME.upgradeCaps.convergence=6;
  ringLimits.dashRange=780;ringLimits.blastRadius=220;convergenceCards();
  $('start').onclick=start;$('again').onclick=start;
- const acquire=acquireWeapon;acquireWeapon=function(k){const ok=acquire(k);if(ok){p.castSweep=p.castNam=p.autoSweep=p.autoDrone=false;if(p.automation){p.autoTimers[k]=0;}openingDraftPending=false;}return ok;};
+ 
  
  ringDrawOffer=drawOffer=convergenceDraw;
  
@@ -141,14 +141,7 @@ function maybeConvergencePowerup(e){
  const q=powerupPool.pop()||{};Object.assign(q,{x:e.nabOriginX??e.x,y:e.nabOriginY??e.y,type:Math.floor(Math.random()*4),life:40});powerups.push(q);
  nextPowerupDropAt=roundElapsed()+(roundElapsed()<180?48:34)+Math.random()*24;return true;
 }
-function collectConvergencePowerup(type){
- const def=GAME.powerups[type];if(!def)return;
- if(def.id==='mending')p.mendingUntil=convergenceClock+8;
- if(def.id==='overcharge')p.overUntil=convergenceClock+10;
- if(def.id==='magnet'){for(const g of gems){g.attract=true;g.flySpeed=Math.max(620,p.speed*1.8+200);unlinkRelicLoot(g);}p.vacuum=1;}
- if(def.id==='surge')p.surgeUntil=convergenceClock+6;
- pickupNotice=def.nick+' / '+({mending:'3% VIT PER SECOND',overcharge:'DAMAGE ×2',magnet:'ALL FRAGMENTS CONVERGE',surge:'MANUAL RECHARGE ×2'})[def.id];pickupNoticeUntil=elapsed+2.5;playWeaponSound('pickup');
-}
+
 function updateConvergencePickups(dt){
  const real=dt/timeScale();p.over=Math.max(0,(p.overUntil||-1)-convergenceClock);
  if(convergenceClock<p.mendingUntil)p.hp=Math.min(p.max,p.hp+p.max*.03*real);

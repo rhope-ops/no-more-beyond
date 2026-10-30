@@ -61,7 +61,7 @@ function installPressure(){
  
  for(const i of [0,1,4,5,7,8])UPGRADE_STATS[i][1]*=.5;
  weaponReach=()=>1;
- const desc=rarityDescription;rarityDescription=function(i,t){const key=UPGRADE_STATS[i][0];return desc(i,t)+(RANGE_CAPS[key]?' Maximum '+RANGE_CAPS[key]+' units.':'');};
+ 
  for(const [id,key] of [['drnRange','drnRange'],['pathReach','pathRange']]){const card=EXTRA_UPGRADES.find(u=>u.id===id);const prior=card.requires;card.requires=()=>p[key]<RANGE_CAPS[key]&&(!prior||prior());}
  const ds=EXTRA_UPGRADES.find(u=>u.id==='drnWidth');ds.nick='DRN Divergence';ds.description='Hunter beam widens by 1° on each side per card; starts at barrel width. Maximum 12° per side. Wall thickness +1.';ds.requires=()=>p.drnSpread<12;ds.apply=()=>{p.drnSpread=Math.min(12,p.drnSpread+1);p.drnWidth=Math.min(17,p.drnWidth+1);};
  WEAPON_INFO.SWP[2]='Autocasts a finite-damage 420-unit sweep. Width and power upgrades improve penetration. Maximum 700-unit length.';WEAPON_INFO.SLC[2]='Slice up to 300 units through a narrow path; an 85-radius arrival blast clears breathing room.';WEAPON_INFO.NAM[2]='Autocast a short-range gravitic core: 260 throw range, 110 capture radius. Shield elites are immune. Captured mass strengthens the blast with diminishing returns.';WEAPON_INFO.DRN[2]='Autocast sniper shots hunt ranged enemies. Orbiting drones form a continuous laser wall around you.';WEAPON_INFO.CLR[2]='Double-click and hold to charge a 40° rupture, up to 360 units. Early release trades range and damage for speed.';

@@ -104,7 +104,10 @@ def convert(target, name):
         params, body = parts
         inst, loc = installer_locals(src, f, s)
         inner_decl = set(re.findall(r'(?:(?:const|let|var)\s+|,)\s*([A-Za-z_$][\w$]*)\s*=(?![=>])', stmt))
-        refs = [v for v in loc - {var} - inner_decl if re.search(r'(?<![\w$.\'"])' + re.escape(v) + r'(?![\w$\'"])', body)]
+        own = set(re.findall(r'[A-Za-z_$][\w$]*', params))
+        for pm in re.finditer(r'\(([^()]*)\)\s*=>|([A-Za-z_$][\w$]*)\s*=>|function\s*[\w$]*\s*\(([^()]*)\)|catch\s*\(([^()]*)\)|for\s*\(\s*(?:const|let|var)\s+([A-Za-z_$][\w$]*)', body):
+            own |= set(re.findall(r'[A-Za-z_$][\w$]*', ' '.join(g for g in pm.groups() if g)))
+        refs = [v for v in loc - {var} - inner_decl - own if re.search(r'(?<![\w$.\'"])' + re.escape(v) + r'(?![\w$\'"])', body)]
         if refs:
             return f'{name}: wrapper in {f} uses installer locals {refs}'
         body = re.sub(r'(?<![\w.$\'"`-])' + re.escape(var) + r'(?![\w$\'"`-])', inner, body)

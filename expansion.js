@@ -62,7 +62,7 @@ function updateExpansionBase(dt){p.pathCd=Math.max(0,p.pathCd-liveCooldownDt(dt)
 function drawLane(a,b,width,fill,edge){let dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,nx=-dy/len*width,ny=dx/len*width;polygon([[a.x+nx,a.y+ny],[b.x+nx,b.y+ny],[b.x-nx,b.y-ny],[a.x-nx,a.y-ny]],fill,edge);ctx.lineWidth=Math.max(1,.8/cameraZoom);ctx.stroke()}
 
 
-function spireStyle(r){if(r.style&&r.styleSeed===r.seed)return r.style;let v=Math.floor(hash(r.seed*31,17)*5);r.styleSeed=r.seed;return r.style=GAME.spireTypes[v]}
+
 function buildMachineArtBase(){if(machineFrames.length)return;fireStamp=document.createElement('canvas');fireStamp.width=40;fireStamp.height=56;let fg=fireStamp.getContext('2d'),glow=fg.createRadialGradient(20,39,0,20,39,20);glow.addColorStop(0,'#ff9c3388');glow.addColorStop(1,'#dd330000');fg.fillStyle=glow;fg.fillRect(0,0,40,56);fg.fillStyle='#e8572b';fg.beginPath();fg.moveTo(10,42);fg.lineTo(15,24);fg.lineTo(19,30);fg.lineTo(24,10);fg.lineTo(28,33);fg.lineTo(25,44);fg.closePath();fg.fill();fg.fillStyle='#ffcf78';fg.beginPath();fg.moveTo(17,43);fg.lineTo(21,28);fg.lineTo(24,43);fg.closePath();fg.fill();}
 function drawMachine(){drawCompactPilot()}
 

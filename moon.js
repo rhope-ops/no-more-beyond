@@ -51,8 +51,8 @@ function installMoon(){
  
  
  
- const oldUpdateArsenal=updateArsenal;
- updateArsenal=function(dt){automaticBurstUsed=false;if(nab&&!namCores.includes(nab))namCores.push(nab);for(let i=namBursts.length-1;i>=0;i--){namBursts[i].life-=dt;if(namBursts[i].life<=0)namBursts.splice(i,1);}nabFx=null;nab=null;oldUpdateArsenal(dt);for(let i=namCores.length-1;i>=0;i--){const n=namCores[i];nab=n;n.t+=dt;if(n.stage==='flight'&&n.t>=GAME.abilities.nab.flight){n.stage='vortex';n.t=0;captureNab();playWeaponSound('nabLand');}else if(n.stage==='vortex'){n.captureTick=(n.captureTick||0)+dt;if(n.captureTick>=.05){n.captureTick%=.05;captureNab();}if(n.t>=GAME.abilities.nab.pullDuration){detonateNab();}}}nab=namCores[0]||null;nabFx=namBursts[0]||null;liveVortices=0;for(const core of namCores)if(core.stage==='vortex')liveVortices++;updateMoonCasts(dt);updateAbilityDock(dt);};
+ 
+ 
  
  
  

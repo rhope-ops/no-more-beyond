@@ -61,7 +61,7 @@ function installNevenite(){
  
  siegeNamVolley=castConvergenceNAM;
  
- const collect=collectConvergencePowerup;collectConvergencePowerup=function(type){const result=collect(type);if(type===2)for(const g of nvnLoot)g.attract=true;return result;};
+ 
  
  nvnInitCatalog();
 }

@@ -43,7 +43,7 @@ function ringStop(ax,ay,bx,by,radius=4){let t=1,owner=null;const dx=bx-ax,dy=by-
 
 
 function ringDamage(e,amount,source=damageSource,x=p.x,y=p.y){if(e.hp<=0||amount<=0)return 0;const key=ringSource(source);if(source!=='cataclysm'){auraAt(e);erodeCommandField(e,amount,key);if(e.ringImmune===key||shieldBlocks(e,source,x,y)){e.shieldFlash=.12;return 0;}}let critical=source==='cataclysm'?1:criticalFactor(key);if(source!=='cataclysm'){amount*=critical;if((e.ringAuraMask&AURA.SANCTUM)&&!(critical>1&&ringRank('reson2')))amount*=.65;if(e.burnUntil>time)amount*=1.2;if(ringRank('reprisal6')&&p.hp<p.max*.25)amount*=1.5;if(ringRank('reson6'))amount*=1+.25*(p.mythicCount||0);if(key==='BLK'&&time<p.balletUntil&&(p.vectorBallet||ringRank('vector2')))amount*=2;if(p.resonance>0&&ringRank('reson1'))amount*=1+Math.min(.2,p.resonance*.01);if(ringDamageFire){if(p.slagway)amount*=2;if(ringRank('thermal2'))e.burnUntil=time+1.2;if(ringRank('thermal3')&&e.hp<=amount&&time-(p.thermalHealAt||-9)>.1){p.hp=Math.min(p.max,p.hp+.5);p.thermalHealAt=time;}}}const dealt=Math.min(e.hp,amount);if(!Number.isFinite(dealt))return 0;e.hp-=dealt;damagePending+=dealt;weaponTotals[weaponIndex(source)]+=dealt;if(critical>1){p.resonance=Math.min(20,(p.resonance||0)+1);p.resonanceUntil=time+2;}return dealt;}
-function receivePlayerDamage(raw,projectile=false){let reduction=Math.min(.55,p.armorPercent||0);if(clrHolding&&ringRank('bastion3'))reduction+=.3;if(projectile&&ringRank('bastion2')&&p.ringMoving)reduction+=.15;let dealt=Math.max(raw*.12,(raw-(p.armor||0))*(1-Math.min(.75,reduction)));if(p.phaseShield&&time<p.phaseShieldUntil){dealt*=.6;p.phaseShield=false;}if(p.shellHP>0){const n=Math.min(p.shellHP,dealt);p.shellHP-=n;dealt-=n;}p.hp-=dealt;ringLastPlayerHit=time;p.pain=Math.min(p.max*.3,(p.pain||0)+dealt);if(ringRank('reprisal1'))emitRingBullets(p.x,p.y,8,Math.random()*Math.PI*2,Math.PI*2,.6);if(projectile&&ringRank('reprisal3'))p.pathCd=Math.max(0,p.pathCd-1);if(ringRank('reprisal5'))for(const e of ringList(p.x,p.y,150)){const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1;e.knockX=dx/d*330;e.knockY=dy/d*330;e.knockTime=.35;}if(p.hp<=0&&ringRank('phase6')&&!p.secondDescent){p.secondDescent=true;p.hp=p.max*.35;p.dash=0;p.inv=2;hitCircle(p.x,p.y,210,600*combatScale(),'slice');pickupNotice='SECOND DESCENT / SIGNAL RESTORED';pickupNoticeUntil=elapsed+3;}return dealt;}
+
 
 
 
@@ -139,7 +139,7 @@ function updateRingHUD(){if(elapsed-ringLastHUD<.12)return;ringLastHUD=elapsed;c
 function installRing(){
  buildRingArt();const oldSkills=[...SKILLS];SKILLS.splice(0,SKILLS.length,...makeRingSkills());loadMeta=migrateRingMeta(oldSkills,loadMeta);
  GAME.shared.limits.crawlersPerHive=100;GAME.spires.hatchBatch=40;GAME.elites.chance=.025;GAME.elites.maxChance=.07;GAME.elites.chanceStep=.004;GAME.camera.peakDps=1e8;
- terrain=()=>makeRingTerrain();const awaken=awakenSpire;awakenSpire=function(r,...args){if(r.ringRidge)return;return awaken(r,...args);};
+ 
  $('start').onclick=start;$('again').onclick=start;
  
  
@@ -150,7 +150,7 @@ function installRing(){
  
  energyStrength=()=>storedExperience<=0?0:Math.min(1,.008+.9*Math.pow(storedExperience/(storedExperience+6000),.8)+.1*Math.min(1,peakDps/Math.max(1,expectedDps())/20));
  boundArsenal=function(){for(const key in ringLimits)p[key]=Math.min(p[key],ringLimits[key]);};drawOffer=ringDrawOffer;rollRarity=ringRarity;
- const acquire=acquireWeapon;acquireWeapon=function(key){const result=acquire(key);if(result){if(ringRank('command1')&&!p.firstBlueprint){p.firstBlueprint=true;const card=RING_CARDS.find(u=>u.id===key+'_force');compoundTo(p,card,RARITIES[0]);p.familyRanks[card.key]=(p.familyRanks[card.key]||0)+1;}if(key==='SWP'){p.castSweep=true;p.autoSweep=!!ringRank('command3');castSweepTimer=.5;}if(key==='NAM'){p.castNam=true;castNamTimer=.6;}if(key==='DRN')p.autoDrone=true;if(ringRank('command4'))p.drnDuration=5+RING_WEAPONS.filter(hasWeapon).length*.75;}return result;};
+ 
  
  
  updateDistantHives=()=>{};
@@ -161,7 +161,7 @@ function installRing(){
  
  
  
- const coreUpdate=updateArsenal;updateArsenal=function(dt){coreUpdate(dt);rebuildRingCores();};
+ 
  const gem=addNabGem;ringBaseGem=gem;
  
  
