@@ -26,7 +26,7 @@ const ringCount={BLK:'count',SLC:'slcShadows',SWP:'swpCasts',NAM:'namCasts',DRN:
 const ringTempo={BLK:'rate',SLC:'dashCooldown',SWP:'sweepCooldown',NAM:'nabCooldown',DRN:'drnCooldown',CLR:'pathCooldown'};
 const ringMinimum={BLK:.018,SLC:.7,SWP:1.2,NAM:3,DRN:3,CLR:1.2};
 const ringLimits={blkWidth:20,blkReach:2.2,dashWidth:30,dashRange:560,blastRadius:180,sweepWidth:75,sweepRange:920,nabRange:520,nabRadius:280,drnWidth:28,drnRange:420,pathWidth:276.25,pathRange:850};
-function ringRank(id){return rank('r_'+id);}
+
 function ringClampPoint(q,r=0){const d2=q.x*q.x+q.y*q.y,limit=RING.radius-r;if(d2>limit*limit){const scale=limit/Math.sqrt(d2);q.x*=scale;q.y*=scale;}return q;}
 function ringList(x,y,r){const out=[];const a=Math.floor((x-r)/32),b=Math.floor((x+r)/32),c=Math.floor((y-r)/32),d=Math.floor((y+r)/32);for(let xx=a;xx<=b;xx++)for(let yy=c;yy<=d;yy++){const bucket=enemyGrid.get(xx*65536+yy);if(bucket)for(const e of bucket)if(e.hp>0&&!e.captured)out.push(e);}return out;}
 function makeRingTerrain(){if(ringTerrain)return ringTerrain;ringTerrain=[];ringTerrain.push({x:100,y:-40,r:32,h:160,seed:.713,opening:true});for(let i=0;i<28;i++){const a=i*2.399,r=350+hash(i,88)*800;ringTerrain.push({x:Math.cos(a)*r,y:Math.sin(a)*r,r:24+hash(i,7)*25,h:120+hash(i,33)*220,seed:hash(i,157)});}for(let band=0;band<2;band++)for(let i=0;i<18;i++){if(i%6===0||i%6===1)continue;const a=i*Math.PI/9+band*.55,r=band?875:550;ringTerrain.push({x:Math.cos(a)*r,y:Math.sin(a)*r,r:30+hash(i,band)*16,h:32+hash(i,12)*27,seed:hash(i+band*100,211),ringRidge:true});}return ringTerrain;}
@@ -134,7 +134,7 @@ class RingMusic{
 }
 function ringIcon(key){const paths={BLK:'M4 8h16v8H4z M8 5v3 M12 5v3 M16 5v3',SLC:'M5 18L19 4 M9 4h10v10 M4 20l4-1-3-3z',SWP:'M3 4h18 M12 4v5 M6 20l6-11 6 11 M3 20h18',NAM:'M12 3v4 M12 17v4 M3 12h4 M17 12h4 M8 8l8 8 M16 8l-8 8',DRN:'M12 3l8 9-8 9-8-9z M7 12h10 M12 7v10',CLR:'M4 12l16-8 M4 12l16 8 M8 10v4 M13 7v10 M18 5v14'};return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(paths[key]||'M5 5h14v14H5z M9 9h6v6H9z')+'"/></svg>';}
 function initRingUI(){cardGlyph=ringIcon;const shield=document.createElement('span');shield.id='shield-readout';shield.className='hidden';$('player-vitals').append(shield);for(let i=0;i<dockRefs.length;i++){const r=dockRefs[i],b=r.root.children[0];if(b)b.innerHTML=ringIcon(dockNames[i]);}const blk=document.createElement('div');blk.className='ability rifle-cell';blk.innerHTML='<b>'+ringIcon('BLK')+'</b><span>BLK</span><i><em style="width:100%"></em></i><small>MANUAL</small><label>LMB</label>';$('ability-dock').prepend?.(blk);for(const [id,key] of [['setting-music-volume','musicVolume'],['setting-effects-volume','effectsVolume']]){const el=$(id);el.value=meta.settings[key];el.oninput=e=>{meta.settings[key]=Number(e.target.value);if(key==='effectsVolume'&&audioMaster?.gain)audioMaster.gain.value=meta.settings[key];};el.onchange=()=>saveMeta();}$('setting-shadows').checked=meta.settings.shadows;$('setting-shadows').onchange=e=>{meta.settings.shadows=e.target.checked;saveMeta();};$('tree-refund').textContent=meta.refundNotice?'TREE REBUILT / '+meta.refundNotice+' ECHOES RETURNED':'54 NODES / NINE PATHS';if(document.fonts?.load)Promise.all([document.fonts.load('500 14px NMB'),document.fonts.load('600 18px NMB')]).then(()=>{floorDirty=true;sceneDirty=true;});}
-function updateRingHUD(){if(elapsed-ringLastHUD<.12)return;ringLastHUD=elapsed;const phase=roundElapsed()<240?'CONTACT':roundElapsed()<480?'ENCIRCLEMENT':roundElapsed()<720?'REVELATION':'DISCHARGE';$('run-phase').textContent=phase;$('shield-readout').textContent='+'+Math.ceil(p.shellHP||0)+' SHIELD';$('shield-readout').classList[p.shellHP>0?'remove':'add']('hidden');$('player-vitals').setAttribute('data-critical',p.hp<p.max*.3?'true':'false');$('player-vitals').style.setProperty('--health-loss',Math.max(0,ringLastHealth-p.hp));ringLastHealth=p.hp;$('level').textContent='LV '+String(level).padStart(2,'0')+' / '+Math.floor(xp)+' : '+Math.ceil(need);$('healthlabel').textContent='VITALITY / '+Math.ceil(Math.max(0,p.hp))+' : '+Math.ceil(p.max);}
+
 
 function installRing(){
  buildRingArt();ringLegacySkills=[...SKILLS];SKILLS.splice(0,SKILLS.length,...makeRingSkills());
@@ -149,7 +149,7 @@ function installRing(){
  
  
  
- boundArsenal=function(){for(const key in ringLimits)p[key]=Math.min(p[key],ringLimits[key]);};
+ 
  
  
  

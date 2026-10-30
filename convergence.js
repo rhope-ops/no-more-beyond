@@ -119,13 +119,13 @@ function installConvergence(){
  
  
  
- timeScale=()=>chronoActive()?GAME.shared.chrono.scale:1;
  
  
  
  
  
- siegeNamVolley=castConvergenceNAM;
+ 
+ 
  
  
  

@@ -58,3 +58,4 @@ function ringReveal(){return Math.max(0,Math.min(3,(RELIC.startZoom-cameraZoom)/
 function updateAutomaticArsenal(){}
 function updateConvergenceAutos(dt){for(const k of ['SWP','NAM'])if(autoEnabled(k)){p.autoTimers[k]-=dt;if(p.autoTimers[k]<=0){const ok=k==='SWP'?convergenceSweepVolley(false):castConvergenceNAM(false);p.autoTimers[k]=ok?p[ringTempo[k]]:.25;}}}
 function weaponReach(){return 1;}
+function boundArsenal(){return normalizeSiegeBuild(p);}

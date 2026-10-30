@@ -57,16 +57,7 @@ function erodeCommandField(e,amount,key){
 }
 
 
-function siegeNamVolley(manual=false){
- if(!hasWeapon('NAM')||p.nabCd>0||namCores.length)return 0;
- const count=Math.max(1,Math.min(12,Math.floor(p.namCasts||1))),base=manual?nabTarget():null;siegeNamTargets.length=0;
- for(let i=0;i<count;i++){
-  let q;if(manual){const a=i*2.399,r=i?Math.min(p.nabRadius*1.6,50+Math.sqrt(i)*p.nabRadius*.65):0;q={x:base.x+Math.cos(a)*r,y:base.y+Math.sin(a)*r};}
-  else{q=denseNamTarget(i);if(siegeNamTargets.some(a=>(a.x-q.x)**2+(a.y-q.y)**2<36)){const a=i*2.399+time*.17,r=p.nabRange*(.35+.5*Math.sqrt((i+1)/count));q={x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r};}}
-  const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d>p.nabRange){q.x=p.x+dx/d*p.nabRange;q.y=p.y+dy/d*p.nabRange;}ringClampPoint(q,4);siegeNamTargets.push(q);spawnNam(q);namCores.at(-1).arc=i%2?1:-1;
- }
- p.nabCd=p.nabCooldown;castNamTimer=p.nabCooldown;if(manual){p.accretionCharge=0;ringManualCast('NAM');}playWeaponSound('nabThrow');return count;
-}
+
 function ringExitPoint(ax,ay,bx,by){const dx=bx-ax,dy=by-ay,a=dx*dx+dy*dy,r=RING.radius;if(a<1e-8)return{x:ax,y:ay};const b=ax*dx+ay*dy,c=ax*ax+ay*ay-r*r,disc=b*b-a*c;if(disc<0)return{x:bx,y:by};const t=Math.min(1,Math.max(0,(-b+Math.sqrt(disc))/a));return{x:ax+dx*t,y:ay+dy*t};}
 
 
@@ -125,7 +116,7 @@ function installSiege(){
  
  
  
- enemyXP=siegeEnemyXP;boundArsenal=()=>normalizeSiegeBuild(p);
+ enemyXP=siegeEnemyXP;
  
  
  RING_CARDS.push({key:'convergence',id:'convergence',name:'Convergence',nick:'ALL / CONVERGENCE',family:'overflow',description:'All weapons gain 8–25.6% damage by rarity. Available after mastering an adaptation. Repeatable.'});

@@ -143,3 +143,4 @@ function drawConvergenceHostiles(){ctx.save();for(const kind of ['sniper','pulse
 function drawConvergenceArtillery(){ctx.save();for(const s of artilleryShells){if(!visible(s.x,s.y,100))continue;ctx.globalAlpha=s.hit?Math.max(0,s.blast/.3):.85;designHex(s.x,s.y,s.radius);ctx.fillStyle='#db18352b';ctx.fill();ctx.strokeStyle='#ff536b';ctx.lineWidth=2/cameraZoom;ctx.stroke();designHex(s.x,s.y,6/cameraZoom);ctx.stroke();}ctx.restore();}
 function drawShields(){drawConvergenceShields();drawConvergencePrimeMarkers();}
 function shieldBlocks(e,source,x=p.x,y=p.y){return source!=='cataclysm'&&!!findBlockingShield(e,x,y);}
+function timeScale(){return liveOVR.ticking?liveOVR.speed:liveWorldSpeed();}

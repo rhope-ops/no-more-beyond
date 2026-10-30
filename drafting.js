@@ -131,3 +131,4 @@ function installDrafting(){
  // Card faces (rows and text) are owned by astral.js, which installs later.
  siegeRankLimit=u=>u.weapon?10:({precision:10,fortune:10,accumulation:5}[u.family]??Infinity);
 }
+function ringRank(id){return ({draft1:'utilityPossibility',draft2:'utilityRevision',draft3:'utilityErasure'})[id]?designNode(({draft1:'utilityPossibility',draft2:'utilityRevision',draft3:'utilityErasure'})[id]):0;}

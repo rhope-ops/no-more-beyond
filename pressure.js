@@ -36,9 +36,9 @@ const RANGE_CAPS={nabRange:420,nabRadius:180,sweepRange:700,sweepWidth:42,dashRa
 const DAMAGE_INDEX={block:0,sweep:1,slice:2,nab:3,drn:4,clr:5,path:5,fire:1,cataclysm:6};
 function weaponIndex(k){return DAMAGE_INDEX[k]??0;}
 
-function levelCost(l){return Math.round(24+8*(l-1)+1.8*Math.pow(Math.max(0,l-1),1.5));}
 
-function boundArsenal(){for(const key in RANGE_CAPS)p[key]=Math.min(p[key],RANGE_CAPS[key]);p.count=Math.min(32,p.count);p.pierce=Math.min(12,p.pierce);p.armor=Math.min(10,p.armor);p.regen=Math.min(5,p.regen);p.drnCount=Math.min(8,p.drnCount);}
+
+
 
 
 

@@ -25,7 +25,7 @@ function liveDrawResource(){
 function installLiveInterface(){
  
  $('start').onclick=start;$('again').onclick=start;
- timeScale=()=>liveOVR.ticking?liveOVR.speed:liveWorldSpeed();
+ 
  
  
  fidelityDrawHud=liveDrawResource;nvnDraw=liveDrawResource;
