@@ -19,10 +19,10 @@ sys.path.insert(0, str(ROOT / "tools"))
 import equiv_scenarios as scenarios
 
 MUTATIONS = {
-    "saves": ("progression.js", "(win?10:0)", "(win?11:0)", "Change the victory Echo reward"),
+    "saves": ("system-saves.js", "(win?10:0)", "(win?11:0)", "Change the victory Echo reward"),
     "skills": ("design.js", "$('skill-name').textContent=n.name;", "$('skill-name').textContent=n.name+' / MUTATED';", "Corrupt the selected skill label"),
-    "bosses": ("convergence-enemies.js", "const count=Math.min(48,16+Math.floor(roundElapsed()/90)*4);", "const count=0;", "Drop the boss-spawn escort layer"),
-    "finale": ("design.js", "amount*=3;if(time>=e.designVulnerableUntil)", "amount*=2;if(time>=e.designVulnerableUntil)", "Reduce Indivisible's vulnerable damage multiplier"),
+    "bosses": ("system-bosses.js", "const count=Math.min(48,16+Math.floor(roundElapsed()/90)*4);", "const count=0;", "Drop the boss-spawn escort layer"),
+    "finale": ("system-combat.js", "amount*=3;if(time>=e.designVulnerableUntil)", "amount*=2;if(time>=e.designVulnerableUntil)", "Reduce Indivisible's vulnerable damage multiplier"),
     "cards": ("drafting.js", "p.blkMythic=true;p.damage*=1.5;", "p.blkMythic=true;p.damage*=1.6;", "Alter the BLK Mythic damage effect"),
     "ovr": ("live-interface.js", "return .01+.99*(1-(1-x)**2);", "return .02+.98*(1-(1-x)**2);", "Alter the OVR world-speed curve"),
     "draw": ("siege-art.js", None, "\ndrawSiegeBosses=function(){};\n", "Remove boss drawing (no pixel comparison)"),

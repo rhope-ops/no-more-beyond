@@ -47,11 +47,38 @@ async function auditCards(cards) {
    hostile.length=designReflections.length=0;droneLife=4;p.projectileNullUntil=-1;hostile.push({x:p.x+5,y:p.y+5,vx:10,vy:0,life:3});designIntercept();extra['ORBIT INTERIOR']=designReflections.length?'REFLECT':hostile.length?'UNPROTECTED':'NULLIFY';
   }
   if(id==='deltaP'){
-   // Delta P has no isolated public return value. Do not use its preview's constants as evidence.
-   extra['TRANSFER PRESSURE']=null;extra['TRANSFER RANGE']=null;
+   enemies.length=shieldEnemies.length=castJobs.length=0;targetRing(3);
+   const [guard,near,far]=enemies;for(const e of enemies){configureProbe(e,2,false);e.hp=e.maxHp=1e9;e.emerge=0;e.shieldAngle=Math.PI;}
+   guard.x=p.x+100;guard.y=p.y;near.y=far.y=guard.y;far.x=guard.x+500;
+   const fracture=distance=>{guard.shieldHP=1;near.shieldHP=far.shieldHP=10000;near.x=guard.x+distance;rebuildShieldFields();castJobs.length=0;damageEnemy(guard,100,'clr',guard.x-20,guard.y);return 10000-near.shieldHP;};
+   const pressure=fracture(10);extra['TRANSFER PRESSURE']=pressure/(100*8)*100;
+   if(pressure){let low=0,high=200;for(let i=0;i<18;i++){const mid=(low+high)/2;if(fracture(mid)>0)low=mid;else high=mid;}extra['TRANSFER RANGE']=Math.round((low+high)/2*100)/100;
+    extra.transferEvidence={shieldRangeBracket:[low,high],exposedJob:plain(castJobs.find(j=>j.type==='circle'))};
+   }else extra['TRANSFER RANGE']=0;
+
   }
-  if(card.automation)extra['SOURCE DAMAGE']=null; // measured below by dedicated design checks, not eligibility alone
-  if(card.mythic){extra['DAMAGE']=p[ringPower[k]];if(k==='NAM')extra['COLLAPSES / CORE']=null;if(k==='DRN')extra['FORMATIONS']=null;if(k==='CLR'){
+  if(card.automation){
+   extra['SOURCE DAMAGE']=0;
+   if(autoEnabled(k)&&k==='SWP'){
+    sweepEchoes.length=0;designSWPPaths({x:p.x,y:p.y},{x:p.x+100,y:p.y},false,1,false);const manual=sweepEchoes[0]?.damage;
+    sweepEchoes.length=0;designSWPPaths({x:p.x,y:p.y},{x:p.x+100,y:p.y},true,1,false);extra['SOURCE DAMAGE']=manual?sweepEchoes[0].damage/manual*100:null;
+   }
+   if(autoEnabled(k)&&k==='DRN'){
+    enemies.length=0;targetRing(1);droneAge=1;droneAngle=0;const e=enemies[0],radius=wallRadius();
+    Object.assign(e,{x:p.x+radius,y:p.y});markGridDirty(e);rebuildEnemyGrid();
+    const manual=record('damageEnemy',()=>designDroneDamage(.1,false))[0]?.[1];
+    const a=-time*2.5;Object.assign(e,{x:p.x+Math.cos(a)*radius*.55,y:p.y+Math.sin(a)*radius*.55});markGridDirty(e);rebuildEnemyGrid();
+    const micro=record('damageEnemy',()=>designDroneDamage(.1,true))[0]?.[1];extra['SOURCE DAMAGE']=manual&&micro?micro/manual*100:null;
+   }
+  }
+  if(card.mythic){extra['DAMAGE']=p[ringPower[k]];if(k==='NAM'){
+   namCores.length=castJobs.length=0;spawnNam({x:p.x+100,y:p.y},false);let collapses=0;
+   while(namCores.length&&collapses<5){nab=namCores[0];nab.stage='vortex';detonateNab();collapses++;updateCastJobs(1);}
+   extra['COLLAPSES / CORE']=collapses;
+  }if(k==='DRN'){
+   droneLife=4;let images=0;const original=ctx.drawImage;ctx.drawImage=function(img,...args){if(img===siegeDroneBody)images++;return original.call(this,img,...args);};
+   try{drawDrone();}finally{ctx.drawImage=original;}extra['FORMATIONS']=images/Math.max(1,p.drnCount);extra['DRONES']=images;
+  }if(k==='CLR'){
    castJobs.length=0;p.pathCd=0;p.nvn=1e6;designCLR(1);extra['EXECUTIONS']=1+castJobs.filter(j=>j.type==='cone').length;
   }}
   return extra;
@@ -80,7 +107,7 @@ async function auditCards(cards) {
     results.push({id:c.id,gameId:def.id,rank,tier,allowed,taken,active:c.active,rows,before,after,
      rankText:spec?.text||'',path:def.family||null,rarity:RARITIES[tier].name,
      runtimeRank:def.weapon?pathRank(def.weapon,def.family):p.familyRanks[def.key]||legendRank(def.id),
-     replayDelay:afterExtra['REPLAY DELAY'],stillEligible:draftAllowed(def)});
+     transferEvidence:afterExtra.transferEvidence,replayDelay:afterExtra['REPLAY DELAY'],stillEligible:draftAllowed(def)});
    }
    if(c.unbounded)results.push({id:c.id,rank:limit+1,tier:ti,continuation:true,allowed:draftAllowed(def),active:c.active});
   }

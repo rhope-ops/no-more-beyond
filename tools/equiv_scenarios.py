@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Deterministic consolidation coverage, using equiv.py's unmodified browser harness.
+"""Deterministic consolidation coverage, reusing equiv.py's seeded clock and RNG setup.
 
-python3 tools/equiv_scenarios.py [--ref REF] [--scenario NAME] [--json PATH]
-Each scenario runs twice in fresh pages. Errors, instability or reference drift fail.
+python3 tools/equiv_scenarios.py [--ref REF] [--scenario NAME] [--json PATH] [--fast] [--jobs 4]
+Each scenario runs twice in fresh isolated contexts by default. Errors, instability or reference drift fail.
 The same injected scenarios run against both trees, even if REF predates this file.
 """
 import argparse
@@ -168,7 +168,7 @@ def main():
             subprocess.run(["git", "-C", str(ROOT), "worktree", "add", "-q", "--detach", tmp, args.ref], check=True)
             stack.callback(subprocess.run, ["git", "-C", str(ROOT), "worktree", "remove", "--force", tmp], check=True)
             trees["reference"] = Path(tmp)
-        evidence = asyncio.run(parallel_suite(trees, names, args.jobs, args.fast))
+        evidence = asyncio.run(asyncio.wait_for(parallel_suite(trees, names, args.jobs, args.fast), 570))
     failed = any(not r["ok"] for label in evidence.values() for r in label.values())
     if args.ref:
         for name in names:

@@ -54,7 +54,7 @@ def inventory(text):
             tag=re.search(r'\[(BUILT|APPROVED|OPEN)[^\]]*\]',title)
             headings.append((depth,title,tag[1] if tag else None));continue
         if not line.strip():flush();continue
-        if line.startswith('|') or re.match(r'^>?\s*\* ',line):flush();add(no,line.strip());continue
+        if line.startswith('|') or re.match(r'^>?\s*(?:\* |\d+\. )',line):flush();add(no,line.strip());continue
         if line.startswith('> '):line=line[2:]
         paragraph.append((no,line.strip()))
     flush();return rows
@@ -100,6 +100,8 @@ def main():
     if result['errors'] or not isinstance(checks,dict):raise RuntimeError(result['errors'])
     for rule in rules:
         mapped=[(key,whole) for phrase,key,whole in MAPPINGS if phrase.lower() in rule['rule'].lower()]
+        if '6. Weapons' in rule['section']:
+            mapped=[(key,False) for key,whole in mapped]
         # Baseline tables are specific enough to check directly; ignore unresolved DRN sniper value.
         if rule['rule'].startswith('|') and any(rule['rule'].startswith('| '+s+' |') for s in ['Damage','Geometry','Cycle']):
             for section,k in [('BMR,','BLK'),('SLC,','SLC'),('SWP,','SWP'),('NAM,','NAM'),('DRN,','DRN'),('CLR,','CLR')]:
@@ -112,14 +114,14 @@ def main():
         rule['checks']=[key for key,_ in mapped]
         rule['status']='FAIL' if bad else 'PASS' if whole else 'MANUAL'
         rule['evidence']={key:checks[key] for key,_ in mapped}
-        if 'SLC, SWP, NAM and CLR slow' in rule['rule']:
+        if 'SLC, SWP, NAM and CLR slow' in rule['rule'] and (m:=re.search(r'to ([\d.]+)%',rule['rule'])) and abs(float(m[1])-.1)>1e-8:
             rule['status']='FAIL'
-            rule['disposition']='STALE DOCUMENT: user confirmed aiming should be 0.1% in this audit session (2026-10-30); runtime check passes. Update the document, not gameplay.'
+            rule['disposition']='STALE DOCUMENT: user confirmed aiming should be 0.1% in this audit session (2026-10-30); the expected runtime value is 0.001 (see the check result). Update the document, not gameplay.'
             rule['evidence']['resolution']=rule['disposition']
         if any(key.startswith('force-limits-') for key in bad):
             rule['disposition']='DESIGN REVIEW: user says stated gameplay limits are likely outdated; do not clamp gameplay based on this finding.'
             rule['evidence']['resolution']=rule['disposition']
-        if rule['status']=='MANUAL':rule['manual']='In a real browser, reproduce and inspect the complete rule: '+rule['rule']+'; any automated evidence below covers only its stated subcheck.'
+        if rule['status']=='MANUAL':rule['manual']='Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: '+rule['rule']+'; any automated evidence below covers only its stated subcheck.'
     for label,key in HARD:
         v=checks[key];status=v['status']
         if key=='all-caps' and status=='PASS':status='MANUAL'

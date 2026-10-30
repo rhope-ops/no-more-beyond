@@ -23,7 +23,7 @@ ADDITIVE = {'PROJECTILES','CORES','DRONES','FOLLOW-UP RUPTURES','MILESTONE / PIE
  'REFUND / ENEMY','SAME-PATH RECASTS','MANUAL ORBITS','CRIT CHANCE','CRIT DAMAGE',
  'MAX VITALITY','REGEN / S','CURRENT VITALITY','FLAT GUARD','DAMAGE REDUCTION','XP GAIN','RARITY WEIGHT BASE','LEVEL-UP CHOICES'}
 ABSOLUTE = {'CHILD PROJECTILES','EXTRA GENERATIONS','PARENT DAMAGE','TOTAL PATHS','SECONDARY DAMAGE','PATHS',
- 'RIFLES','SHADOWS / CAST','CHARGES','EXECUTIONS','BLAST BONUS / ENEMY','GROWTH / PROJECTILE'}
+ 'RIFLES','SHADOWS / CAST','CHARGES','EXECUTIONS','FORMATIONS','COLLAPSES / CORE','BLAST BONUS / ENEMY','GROWTH / PROJECTILE','SOURCE DAMAGE'}
 
 
 def numeric(text):
@@ -50,6 +50,8 @@ def classify(observation, row):
     else: measured=a[0]+after-before;mode='additive change from zero'
     # Propagate both printed endpoints' rounding; no broad percentage tolerance.
     tolerance=b[1]+a[1]*(abs(after/before) if before and mode.startswith('multiplicative') else 1)+1e-7
+    if after==before and b[0]!=a[0] and label in {'PROJECTILES','CORES','DRONES','FOLLOW-UP RUPTURES','ROUND WIDTH'}:
+        mode+='; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade'
     return dict(item,status='MATCH' if abs(measured-b[0])<=tolerance else 'MISMATCH',normalizedMeasured=measured,
                 tolerance=tolerance,reason=mode)
 
@@ -102,7 +104,7 @@ def report(data,path):
     lines=['# Card conformance audit','',f"Source commit: `{data['commit']}`. Editor SHA256: `{data['cardsSha256']}`.",'',
      'Run: `python3 tools/audit_cards.py --json docs/audit/cards.json`. Exit 1 means discrepancies were found, not a harness crash.','',
      '## Method and limits','',
-     'All 61 records and every declared rank are inventoried, including inactive catalog cards. Ordinary ranks are exercised at all six offered rarities. For each tier, preceding ranks are actually taken in sequence. Special-card prerequisites are established before takeOffer. Each weapon group uses isolated seeded storage, fake time, disabled animation loop and sound. Numeric observations come from player state or actual cast products, never the card preview generator.','',
+     'All 61 records and every declared rank are inventoried, including inactive catalog cards. Ordinary ranks are exercised at all six numeric tiers. Tiers 4/5 are synthetic probes of editor tierRows: current ringRarity caps natural ordinary offers at tier 3. These extra probes do not establish natural reachability. For each tier, preceding ranks are actually taken in sequence. Special-card prerequisites are established before takeOffer. Each weapon group uses isolated seeded storage, fake time, disabled animation loop and sound. Numeric observations come from player state or actual cast products, never the card preview generator.','',
      'The sync script transports text; it does not define the editor baseline generator. Rows are fixed-baseline transitions, not cumulative build values. Multipliers and additive increments are projected onto the printed baseline; runtime before/after are retained in JSON. Printed endpoint precision sets tolerance. Clamped cumulative values can therefore expose a row claiming a gain after a cap. Absolute mode/count claims use actual cast results. Blank or uninstrumented contracts are explicitly NOT MEASURABLE. Static prose and visual fidelity are not comprehensively machine-checked.','',
      'The editor still identifies Generation as `_multi`; the runner explicitly measures `_generation` and separately flags the stale ID. Inactive Recurrence records are compared to live Recurrence definitions. Catalog-only cards are reported NOT IMPLEMENTED, not treated as shipped regressions. Unbounded cards receive a finite maxRank+1 eligibility probe; infinity is not asserted.','',
      'Editor/design conflict: editor Generation rows include tempo/power and Force rows claim Recurrence milestones; design §5 separates these. SLC/SWP Generation placeholders remain open (O-07/O-13). No source was chosen or repaired by this audit.','',

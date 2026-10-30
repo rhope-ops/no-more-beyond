@@ -1,0 +1,80 @@
+{
+  "ok": true,
+  "mutations": [
+    {
+      "case": "card Force multiplier .20 \u2192 .21",
+      "before": {
+        "id": "BMR_force",
+        "gameId": "BLK_force",
+        "rank": 1,
+        "tier": 0,
+        "rarity": "Planetary",
+        "active": true,
+        "metric": "ROUND DAMAGE",
+        "statedBefore": "7,227.2",
+        "statedAfter": "8,672.6",
+        "runtimeBefore": 234.91826370051342,
+        "runtimeAfter": 281.9019164406161,
+        "status": "MATCH",
+        "normalizedMeasured": 8672.64,
+        "tolerance": 0.1100001,
+        "reason": "multiplicative change at editor baseline"
+      },
+      "after": {
+        "id": "BMR_force",
+        "gameId": "BLK_force",
+        "rank": 1,
+        "tier": 0,
+        "rarity": "Planetary",
+        "active": true,
+        "metric": "ROUND DAMAGE",
+        "statedBefore": "7,227.2",
+        "statedAfter": "8,672.6",
+        "runtimeBefore": 234.91826370051342,
+        "runtimeAfter": 284.25109907762123,
+        "status": "MISMATCH",
+        "normalizedMeasured": 8744.911999999998,
+        "tolerance": 0.1105001,
+        "reason": "multiplicative change at editor baseline"
+      },
+      "detected": true
+    },
+    {
+      "case": "base BLK damage 32 \u2192 33",
+      "before": {
+        "status": "PASS",
+        "evidence": {
+          "count": 1,
+          "cycle": 0.085,
+          "damage": 32,
+          "pierce": 1
+        }
+      },
+      "after": {
+        "status": "FAIL",
+        "evidence": "Error: damage: expected 32, observed 33"
+      },
+      "detected": true
+    },
+    {
+      "case": "artillery red \u2192 blue pixels",
+      "before": {
+        "status": "PASS",
+        "evidence": {
+          "redPixels": 316,
+          "region": [
+            55,
+            55,
+            90,
+            90
+          ]
+        }
+      },
+      "after": {
+        "status": "FAIL",
+        "evidence": "Error: no distinctly red artillery pixels: 0"
+      },
+      "detected": true
+    }
+  ]
+}

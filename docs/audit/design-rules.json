@@ -1,17 +1,17 @@
 {
-  "commit": "c07df647c5c0ca0dcbfcc0da35ac8d28acf09d73",
+  "commit": "ed184166a57b61cbde3708e722b0f2d8078090b7",
   "designSha256": "ea0a6914a348081a972951890753c8d133ed942a465ed3e1efdd9d711c9c4a2c",
-  "seconds": 4.265,
+  "seconds": 2.428,
   "sourceCounts": {
-    "BUILT": 217,
+    "BUILT": 222,
     "OPEN": 24,
     "APPROVED": 11,
     "UNSPECIFIED": 16,
     "HARD": 7
   },
   "counts": {
-    "MANUAL": 170,
-    "PASS": 49,
+    "MANUAL": 189,
+    "PASS": 35,
     "FAIL": 5
   },
   "approvedCounts": {
@@ -285,19 +285,19 @@
     },
     "force-limits-SLC": {
       "status": "FAIL",
-      "evidence": "Error: exceeds design limits {\"measured\":{\"dashRange\":2535.350469571715,\"blastRadius\":580.6009101629087},\"maxima\":{\"dashRange\":780,\"blastRadius\":220}}"
+      "evidence": "Error: Intergalactic (highest current natural ordinary offer) exceeds stated design limits {\"measured\":{\"dashRange\":999.6939949438106,\"blastRadius\":249.82147953013754},\"maxima\":{\"dashRange\":780,\"blastRadius\":220}}"
     },
     "force-limits-SWP": {
       "status": "FAIL",
-      "evidence": "Error: exceeds design limits {\"measured\":{\"sweepRange\":3549.490657400402},\"maxima\":{\"sweepRange\":920}}"
+      "evidence": "Error: Intergalactic (highest current natural ordinary offer) exceeds stated design limits {\"measured\":{\"sweepRange\":1399.571592921335},\"maxima\":{\"sweepRange\":920}}"
     },
     "force-limits-NAM": {
       "status": "FAIL",
-      "evidence": "Error: exceeds design limits {\"measured\":{\"nabRange\":2197.3037402954874,\"nabRadius\":1144.5434776878374},\"maxima\":{\"nabRange\":520,\"nabRadius\":280}}"
+      "evidence": "Error: Intergalactic (highest current natural ordinary offer) exceeds stated design limits {\"measured\":{\"nabRange\":866.4014622846361,\"nabRadius\":414.8525821145482},\"maxima\":{\"nabRange\":520,\"nabRadius\":280}}"
     },
     "force-limits-CLR": {
       "status": "FAIL",
-      "evidence": "Error: exceeds design limits {\"measured\":{\"pathRange\":3042.420563486059},\"maxima\":{\"pathRange\":850}}"
+      "evidence": "Error: Intergalactic (highest current natural ordinary offer) exceeds stated design limits {\"measured\":{\"pathRange\":1199.6327939325727},\"maxima\":{\"pathRange\":850}}"
     },
     "ovr": {
       "status": "PASS",
@@ -454,7 +454,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: No More Beyond is a browser-based isometric twin-stick survival roguelike about carving controllable space through an immense swarm of alien self-replicating machines.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: No More Beyond is a browser-based isometric twin-stick survival roguelike about carving controllable space through an immense swarm of alien self-replicating machines.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-024",
@@ -465,18 +465,73 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: The player is a small, lithe armored humanoid machine. The enemies are angular, diamond-like von Neumann probes with no legs, visually foreign to the barren world they emerge from. Movement pressure takes its cue from the original Geometry Wars: the player reads trajectories, preserves escape routes and chooses when to cut through danger. Each weapon is a different way of controlling space and breaking formations, and automatic support never replaces the value of a deliberate manual cast.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: The player is a small, lithe armored humanoid machine. The enemies are angular, diamond-like von Neumann probes with no legs, visually foreign to the barren world they emerge from. Movement pressure takes its cue from the original Geometry Wars: the player reads trajectories, preserves escape routes and chooses when to cut through danger. Each weapon is a different way of controlling space and breaking formations, and automatic support never replaces the value of a deliberate manual cast.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-027",
       "line": 27,
       "section": "No More Beyond: Game Design Document / 1. Vision [BUILT] / Design pillars",
       "sourceStatus": "OPEN",
-      "rule": "1. **Overwhelming scale.** An enormous living swarm, progressively revealed by the camera. It must *feel* overwhelming at 20k to 45k enemies; raw count above that is not the goal. **[OPEN O-01]** 2. **Readable decisions.** Recognizable enemy families, useful weapon counters and previews that show the true result. 3. **Earned escalation.** Early power spikes, a pressured middle, then rare transformations that can break the baseline. 4. **Alien mystery.** A natural-looking landing site gradually revealed as an enigmatic machine structure. 5. **Consistent presentation.** Crisp tactical teal optics, dark probes, a quiet pale surface and intense synth music. 6. **FPS first.** Every new weapon, item, enemy, effect or object is optimized before it ships. Decorative cost is cut before playability is.",
+      "rule": "> 1. **Overwhelming scale.** An enormous living swarm, progressively revealed by the camera. It must *feel* overwhelming at 20k to 45k enemies; raw count above that is not the goal. **[OPEN O-01]**",
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: 1. **Overwhelming scale.** An enormous living swarm, progressively revealed by the camera. It must *feel* overwhelming at 20k to 45k enemies; raw count above that is not the goal. **[OPEN O-01]** 2. **Readable decisions.** Recognizable enemy families, useful weapon counters and previews that show the true result. 3. **Earned escalation.** Early power spikes, a pressured middle, then rare transformations that can break the baseline. 4. **Alien mystery.** A natural-looking landing site gradually revealed as an enigmatic machine structure. 5. **Consistent presentation.** Crisp tactical teal optics, dark probes, a quiet pale surface and intense synth music. 6. **FPS first.** Every new weapon, item, enemy, effect or object is optimized before it ships. Decorative cost is cut before playability is.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > 1. **Overwhelming scale.** An enormous living swarm, progressively revealed by the camera. It must *feel* overwhelming at 20k to 45k enemies; raw count above that is not the goal. **[OPEN O-01]**; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-028",
+      "line": 28,
+      "section": "No More Beyond: Game Design Document / 1. Vision [BUILT] / Design pillars",
+      "sourceStatus": "BUILT",
+      "rule": "> 2. **Readable decisions.** Recognizable enemy families, useful weapon counters and previews that show the true result.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > 2. **Readable decisions.** Recognizable enemy families, useful weapon counters and previews that show the true result.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-029",
+      "line": 29,
+      "section": "No More Beyond: Game Design Document / 1. Vision [BUILT] / Design pillars",
+      "sourceStatus": "BUILT",
+      "rule": "> 3. **Earned escalation.** Early power spikes, a pressured middle, then rare transformations that can break the baseline.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > 3. **Earned escalation.** Early power spikes, a pressured middle, then rare transformations that can break the baseline.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-030",
+      "line": 30,
+      "section": "No More Beyond: Game Design Document / 1. Vision [BUILT] / Design pillars",
+      "sourceStatus": "BUILT",
+      "rule": "> 4. **Alien mystery.** A natural-looking landing site gradually revealed as an enigmatic machine structure.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > 4. **Alien mystery.** A natural-looking landing site gradually revealed as an enigmatic machine structure.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-031",
+      "line": 31,
+      "section": "No More Beyond: Game Design Document / 1. Vision [BUILT] / Design pillars",
+      "sourceStatus": "BUILT",
+      "rule": "> 5. **Consistent presentation.** Crisp tactical teal optics, dark probes, a quiet pale surface and intense synth music.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > 5. **Consistent presentation.** Crisp tactical teal optics, dark probes, a quiet pale surface and intense synth music.; any automated evidence below covers only its stated subcheck."
+    },
+    {
+      "id": "D-032",
+      "line": 32,
+      "section": "No More Beyond: Game Design Document / 1. Vision [BUILT] / Design pillars",
+      "sourceStatus": "BUILT",
+      "rule": "> 6. **FPS first.** Every new weapon, item, enemy, effect or object is optimized before it ships. Decorative cost is cut before playability is.",
+      "checks": [],
+      "status": "MANUAL",
+      "evidence": {},
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > 6. **FPS first.** Every new weapon, item, enemy, effect or object is optimized before it ships. Decorative cost is cut before playability is.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-034",
@@ -487,7 +542,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: When two goals conflict, pillar 6 wins.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: When two goals conflict, pillar 6 wins.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-038",
@@ -498,7 +553,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: The start screen offers New Game, Skills, History and Leaderboard, and Settings. Echoes (\u00a74) buy permanent nodes (\u00a79). Skills, Echoes, settings and run history (last 50 runs, top 10 by kills) save in the browser.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: The start screen offers New Game, Skills, History and Leaderboard, and Settings. Echoes (\u00a74) buy permanent nodes (\u00a79). Skills, Echoes, settings and run history (last 50 runs, top 10 by kills) save in the browser.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-041",
@@ -518,7 +573,7 @@
           }
         }
       },
-      "manual": "In a real browser, reproduce and inspect the complete rule: All times are simulated run time. The clock slows with the simulation during Chrono (\u00a73) and stops while paused, so aiming never advances the victory timer at full speed. **[BUILT]**; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: All times are simulated run time. The clock slows with the simulation during Chrono (\u00a73) and stops while paused, so aiming never advances the victory timer at full speed. **[BUILT]**; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-045",
@@ -529,7 +584,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | 0:00 | The player arrives at extreme speed, tracing a visible arc across the sky. The impact shudders the ground and one nearby Spire rises and cracks open over about 2 to 3 seconds. | BUILT |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | 0:00 | The player arrives at extreme speed, tracing a visible arc across the sky. The impact shudders the ground and one nearby Spire rises and cracks open over about 2 to 3 seconds. | BUILT |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-046",
@@ -565,7 +620,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | First minute | Competent play reaches LVL 2 to 4. | OPEN O-02 |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | First minute | Competent play reaches LVL 2 to 4. | OPEN O-02 |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-048",
@@ -576,7 +631,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Throughout | Fight, collect EXP and NVN, draft upgrades, and use weapon counters to open escape routes. More Spires wake as pressure and kills rise. Later, Mega Spires (\u00a710) send stronger forces across the ring. | BUILT |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Throughout | Fight, collect EXP and NVN, draft upgrades, and use weapon counters to open escape routes. More Spires wake as pressure and kills rise. Later, Mega Spires (\u00a710) send stronger forces across the ring. | BUILT |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-049",
@@ -587,7 +642,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Boss cadence | Bosses (\u00a711) appear on a schedule; each appearance adds a soundtrack intensity tier (\u00a714). | OPEN O-03 |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Boss cadence | Bosses (\u00a711) appear on a schedule; each appearance adds a soundtrack intensity tier (\u00a714). | OPEN O-03 |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-050",
@@ -598,7 +653,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | 10:00 | The Watcher (\u00a711) appears. It does not end the run. | BUILT |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | 10:00 | The Watcher (\u00a711) appears. It does not end the run. | BUILT |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-051",
@@ -609,7 +664,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | ~12:00 | The camera approaches its widest view (\u00a713) and the score and music begin their final crescendo. | BUILT |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | ~12:00 | The camera approaches its widest view (\u00a713) and the score and music begin their final crescendo. | BUILT |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-052",
@@ -620,7 +675,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | 14:00 | DISCHARGE IMMINENT appears and pulses faster toward 15:00. The player's body is now a faint silhouette inside its own light. | BUILT |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | 14:00 | DISCHARGE IMMINENT appears and pulses faster toward 15:00. The player's body is now a faint silhouette inside its own light. | BUILT |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-053",
@@ -631,7 +686,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | 14:30 | The body is fully engulfed in light; only a restrained chevron locator remains. | BUILT |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | 14:30 | The body is fully engulfed in light; only a restrained chevron locator remains. | BUILT |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-054",
@@ -642,7 +697,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | 15:00 | A gigantic central Spire rises, levitates and transforms into Indivisible (\u00a711). All spawning stops; existing enemies remain. The upgrade bank hides and locks. | BUILT |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | 15:00 | A gigantic central Spire rises, levitates and transforms into Indivisible (\u00a711). All spawning stops; existing enemies remain. The upgrade bank hides and locks. | BUILT |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-055",
@@ -653,7 +708,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Victory | Defeating Indivisible triggers discharge: the player draws in its energy and ascends obliquely into deep space, destroying the enclosing machine and the remaining swarm. | BUILT |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Victory | Defeating Indivisible triggers discharge: the player draws in its energy and ascends obliquely into deep space, destroying the enclosing machine and the remaining swarm. | BUILT |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-056",
@@ -664,7 +719,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Results | Echoes recovered (most prominent), survival time, level, eliminations, damage, peak DPS and a sorted per-weapon damage leaderboard. | BUILT |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Results | Echoes recovered (most prominent), survival time, level, eliminations, damage, peak DPS and a sorted per-weapon damage leaderboard. | BUILT |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-059",
@@ -675,7 +730,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: A baseline successful run ends around LVL 100. Levels come from kills only. Character level, weapon path ranks (\u00a75) and permanent nodes (\u00a79) are three separate systems.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: A baseline successful run ends around LVL 100. Levels come from kills only. Character level, weapon path ranks (\u00a75) and permanent nodes (\u00a79) are three separate systems.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-062",
@@ -686,7 +741,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: This table owns every input. Weapon sheets (\u00a76) do not repeat inputs.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: This table owns every input. Weapon sheets (\u00a76) do not repeat inputs.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-066",
@@ -697,7 +752,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Move | WASD or arrows | Running without firing is faster. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Move | WASD or arrows | Running without firing is faster. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-067",
@@ -708,7 +763,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | BMR | Hold LMB | Continuous aimed fire. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | BMR | Hold LMB | Continuous aimed fire. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-068",
@@ -719,7 +774,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | SLC | Hold Space, release | Aim the route and arrival explosion; release to translate. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | SLC | Hold Space, release | Aim the route and arrival explosion; release to translate. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-069",
@@ -730,7 +785,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | SWP | Hold RMB, drag a direction, release | Direction only; dragging farther is unnecessary. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | SWP | Hold RMB, drag a direction, release | Direction only; dragging farther is unnecessary. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-070",
@@ -741,7 +796,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | NAM | Hold Q, release | Preview placement and capture radius, then throw. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | NAM | Hold Q, release | Preview placement and capture radius, then throw. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-071",
@@ -752,7 +807,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | DRN | Press R | Deploys immediately. No preview. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | DRN | Press R | Deploys immediately. No preview. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-072",
@@ -763,7 +818,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | CLR | Double-click LMB, hold the second click, release | Interrupts BMR while charging. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | CLR | Double-click LMB, hold the second click, release | Interrupts BMR while charging. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-073",
@@ -774,7 +829,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | OVR | O | \u00a77. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | OVR | O | \u00a77. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-074",
@@ -785,7 +840,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Upgrade bank | C (rebindable) | Open and drain all banked selections. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Upgrade bank | C (rebindable) | Open and drain all banked selections. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-075",
@@ -796,7 +851,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Damage ledger | Tab | Sorted per-weapon damage and average DPS. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Damage ledger | Tab | Sorted per-weapon damage and average DPS. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-076",
@@ -807,7 +862,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Pause / settings | Escape | Change settings without ending the run. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Pause / settings | Escape | Change settings without ending the run. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-077",
@@ -818,7 +873,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Developer pause | Backquote | Freeze the exact field without the pause screen. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Developer pause | Backquote | Freeze the exact field without the pause screen. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-078",
@@ -829,7 +884,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Diagnostics | F3 | Live performance stats. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Diagnostics | F3 | Live performance stats. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-081",
@@ -851,9 +906,9 @@
             "nabAim": 0.001
           }
         },
-        "resolution": "STALE DOCUMENT: user confirmed aiming should be 0.1% in this audit session (2026-10-30); runtime check passes. Update the document, not gameplay."
+        "resolution": "STALE DOCUMENT: user confirmed aiming should be 0.1% in this audit session (2026-10-30); the expected runtime value is 0.001 (see the check result). Update the document, not gameplay."
       },
-      "disposition": "STALE DOCUMENT: user confirmed aiming should be 0.1% in this audit session (2026-10-30); runtime check passes. Update the document, not gameplay."
+      "disposition": "STALE DOCUMENT: user confirmed aiming should be 0.1% in this audit session (2026-10-30); the expected runtime value is 0.001 (see the check result). Update the document, not gameplay."
     },
     {
       "id": "D-085",
@@ -874,7 +929,7 @@
           }
         }
       },
-      "manual": "In a real browser, reproduce and inspect the complete rule: NVN is the in-run fuel for manual power casts. Destroyed enemies drop NVN pickups alongside EXP, at a lower rate than EXP. Each enemy's NVN value is rolled once and conserved when pickups merge; NVN yield is independent of EXP.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: NVN is the in-run fuel for manual power casts. Destroyed enemies drop NVN pickups alongside EXP, at a lower rate than EXP. Each enemy's NVN value is rolled once and conserved when pickups merge; NVN yield is independent of EXP.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-087",
@@ -885,7 +940,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Costs** (provisional, **[OPEN O-04]**): SLC 30, CLR 50, NAM 75. OVR needs 100 to be ready. BMR, SWP and DRN are free. Starting capacity and cost reductions are card values (Card Editor).; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * **Costs** (provisional, **[OPEN O-04]**): SLC 30, CLR 50, NAM 75. OVR needs 100 to be ready. BMR, SWP and DRN are free. Starting capacity and cost reductions are card values (Card Editor).; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-088",
@@ -919,7 +974,7 @@
           }
         }
       },
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * **When it is spent:** once, when a manual activation commits. Cancelled aiming costs nothing. Without enough NVN the cast does not happen and no cooldown or charge is used. A committed SLC blocked by Interdict still pays.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * **When it is spent:** once, when a manual activation commits. Cancelled aiming costs nothing. Without enough NVN the cast does not happen and no cooldown or charge is used. A committed SLC blocked by Interdict still pays.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-089",
@@ -930,7 +985,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * **One payment covers everything the cast generates**, including follow-ups, echoes, shadows and repeat collapses from Legendaries and Mythics.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * **One payment covers everything the cast generates**, including follow-ups, echoes, shadows and repeat collapses from Legendaries and Mythics.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-090",
@@ -941,7 +996,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Refunds:** cooldown refunds never refund NVN. Upgrades that increase potency or geometry never raise the cost.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * **Refunds:** cooldown refunds never refund NVN. Upgrades that increase potency or geometry never raise the cost.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-091",
@@ -972,7 +1027,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: Two kinds, each available both as a draft card (\u00a78) and as a permanent node (\u00a79):; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Two kinds, each available both as a draft card (\u00a78) and as a permanent node (\u00a79):; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-095",
@@ -983,7 +1038,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Passive recovery:** NVN accumulates on its own over time.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * **Passive recovery:** NVN accumulates on its own over time.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-096",
@@ -994,7 +1049,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Active recovery:** more NVN from pickups, through a higher drop rate, more NVN per drop, or both.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * **Active recovery:** more NVN from pickups, through a higher drop rate, more NVN per drop, or both.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-098",
@@ -1005,7 +1060,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: Values: Card Editor. **[OPEN O-05]**; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Values: Card Editor. **[OPEN O-05]**; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-101",
@@ -1016,7 +1071,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: Every kill issues positive EXP through crystals that may merge while conserving value. Magnetized crystals always reach a moving player. Enemy EXP value rises with simulated time. There is no catch-up mechanic: fewer kills means less EXP.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Every kill issues positive EXP through crystals that may merge while conserving value. Magnetized crystals always reach a moving player. Enemy EXP value rises with simulated time. There is no catch-up mechanic: fewer kills means less EXP.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-104",
@@ -1027,7 +1082,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: Recovered at the end of a run, including a retired run, and spent on permanent nodes (\u00a79).; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Recovered at the end of a run, including a retired run, and spent on permanent nodes (\u00a79).; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-107",
@@ -1038,7 +1093,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: Rules shared by all six weapons. Each weapon's specifics are on its sheet (\u00a76).; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Rules shared by all six weapons. Each weapon's specifics are on its sheet (\u00a76).; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-110",
@@ -1169,7 +1224,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Rarity scales every gain. Rank 10 is a capstone.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Rarity scales every gain. Rank 10 is a capstone.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-119",
@@ -1180,7 +1235,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Milestones:** path ranks 3, 6 and 9 grant an extra effect on top of that rank's normal gain. Each sheet lists its milestones. **[OPEN O-06]**; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * **Milestones:** path ranks 3, 6 and 9 grant an extra effect on top of that rank's normal gain. Each sheet lists its milestones. **[OPEN O-06]**; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-120",
@@ -1191,7 +1246,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Per-rank and milestone numbers: Card Editor. **[OPEN O-07]**; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Per-rank and milestone numbers: Card Editor. **[OPEN O-07]**; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-123",
@@ -1216,7 +1271,7 @@
           }
         }
       },
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Reaching rank 10 on a path unlocks that path's Legendary as a separate card. Each path has exactly one Legendary. **[OPEN O-08]**; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Reaching rank 10 on a path unlocks that path's Legendary as a separate card. Each path has exactly one Legendary. **[OPEN O-08]**; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-124",
@@ -1227,7 +1282,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * A Legendary that no path names yet keeps a time gate. **[OPEN O-09]**; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * A Legendary that no path names yet keeps a time gate. **[OPEN O-09]**; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-127",
@@ -1262,7 +1317,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Automation never counts toward a Mythic.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Automation never counts toward a Mythic.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-131",
@@ -1322,7 +1377,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Manual and automatic behavior are independent; Automation never consumes manual readiness.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Manual and automatic behavior are independent; Automation never consumes manual readiness.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-134",
@@ -1333,7 +1388,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Additional Automation tiers: **[OPEN O-11]**; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Additional Automation tiers: **[OPEN O-11]**; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-137",
@@ -1344,7 +1399,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: Each sheet lists the weapon's starting values. They are pre-balance: one balance pass happens after every weapon and all three paths are implemented. Until then, change them only to match this document or the Card Editor.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Each sheet lists the weapon's starting values. They are pre-balance: one balance pass happens after every weapon and all three paths are implemented. Until then, change them only to match this document or the Card Editor.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-140",
@@ -1355,7 +1410,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: Each sheet lists its hard limits. A Generation cap is the most that path can reach at rank 10. Engine budgets (\u00a715) are separate safety limits.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Each sheet lists its hard limits. A Generation cap is the most that path can reach at rank 10. Engine budgets (\u00a715) are separate safety limits.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-144",
@@ -1366,7 +1421,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Role:** sustained aimed fire. **NVN:** free.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Role:** sustained aimed fire. **NVN:** free.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-146",
@@ -1377,7 +1432,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: Compact rounds leave the visible barrel in the facing direction, and the player keeps a controlled firing pose. Firing slows movement; free running is faster to support run-and-gun play.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Compact rounds leave the visible barrel in the facing direction, and the player keeps a controlled firing pose. Firing slows movement; free running is faster to support run-and-gun play.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-150",
@@ -1454,7 +1509,7 @@
       "checks": [
         "path-separation"
       ],
-      "status": "PASS",
+      "status": "MANUAL",
       "evidence": {
         "path-separation": {
           "status": "PASS",
@@ -1467,7 +1522,8 @@
             "CLR"
           ]
         }
-      }
+      },
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Force | +1 pierce each | | none named |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-157",
@@ -1478,7 +1534,7 @@
       "checks": [
         "path-separation"
       ],
-      "status": "PASS",
+      "status": "MANUAL",
       "evidence": {
         "path-separation": {
           "status": "PASS",
@@ -1491,7 +1547,8 @@
             "CLR"
           ]
         }
-      }
+      },
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Generation | | 8 rounds | none named |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-158",
@@ -1502,7 +1559,7 @@
       "checks": [
         "path-separation"
       ],
-      "status": "PASS",
+      "status": "MANUAL",
       "evidence": {
         "path-separation": {
           "status": "PASS",
@@ -1515,7 +1572,8 @@
             "CLR"
           ]
         }
-      }
+      },
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Recurrence | An extra round every N rounds | | none named |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-160",
@@ -1526,7 +1584,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Legendary, Short Division** (path not named, O-09): on its first enemy hit a round fractures into weaker children; higher ranks add children and further fracture generations. Each projectile fractures once; descendants skip targets their ancestors hit. Adds no pierce.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Legendary, Short Division** (path not named, O-09): on its first enemy hit a round fractures into weaker children; higher ranks add children and further fracture generations. Each projectile fractures once; descendants skip targets their ancestors hit. Adds no pierce.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-162",
@@ -1537,7 +1595,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Mythic, Postcognition:** a slightly offset ghost rifle replays your actual shots toward previous cursor directions after a short delay. Mythic requirement: O-10.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Mythic, Postcognition:** a slightly offset ghost rifle replays your actual shots toward previous cursor directions after a short delay. Mythic requirement: O-10.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-164",
@@ -1548,7 +1606,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Automation:** none.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Automation:** none.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-167",
@@ -1559,7 +1617,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Role:** damaging teleport with arrival explosion. **NVN:** yes (\u00a74).; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Role:** damaging teleport with arrival explosion. **NVN:** yes (\u00a74).; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-169",
@@ -1580,7 +1638,7 @@
           }
         }
       },
-      "manual": "In a real browser, reproduce and inspect the complete rule: Available from the start. While aiming, phantom figures preview the narrow damaging route and the arrival explosion. Release translates instantly and explodes at the destination. One charge at base; charges recover independently. **[OPEN O-28]**; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Available from the start. While aiming, phantom figures preview the narrow damaging route and the arrival explosion. Release translates instantly and explodes at the destination. One charge at base; charges recover independently. **[OPEN O-28]**; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-171",
@@ -1591,7 +1649,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Interdict:** blocks SLC at first contact with its aura, spends the cooldown and NVN, and turns the preview red with an X. Legion shadows obey the same obstruction.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Interdict:** blocks SLC at first contact with its aura, spends the cooldown and NVN, and turns the preview red with an X. Legion shadows obey the same obstruction.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-175",
@@ -1684,7 +1742,7 @@
         },
         "force-limits-SLC": {
           "status": "FAIL",
-          "evidence": "Error: exceeds design limits {\"measured\":{\"dashRange\":2535.350469571715,\"blastRadius\":580.6009101629087},\"maxima\":{\"dashRange\":780,\"blastRadius\":220}}"
+          "evidence": "Error: Intergalactic (highest current natural ordinary offer) exceeds stated design limits {\"measured\":{\"dashRange\":999.6939949438106,\"blastRadius\":249.82147953013754},\"maxima\":{\"dashRange\":780,\"blastRadius\":220}}"
         },
         "resolution": "DESIGN REVIEW: user says stated gameplay limits are likely outdated; do not clamp gameplay based on this finding."
       },
@@ -1699,7 +1757,7 @@
       "checks": [
         "path-separation"
       ],
-      "status": "PASS",
+      "status": "MANUAL",
       "evidence": {
         "path-separation": {
           "status": "PASS",
@@ -1712,7 +1770,8 @@
             "CLR"
           ]
         }
-      }
+      },
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Generation | Arrival echoes (O-07) | | Long Goodbye |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-183",
@@ -1723,7 +1782,7 @@
       "checks": [
         "path-separation"
       ],
-      "status": "PASS",
+      "status": "MANUAL",
       "evidence": {
         "path-separation": {
           "status": "PASS",
@@ -1736,7 +1795,8 @@
             "CLR"
           ]
         }
-      }
+      },
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Recurrence | Each enemy hit by the destination explosion refunds cooldown; route hits do not count | | none named |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-185",
@@ -1747,7 +1807,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Legendaries:** *Long Goodbye* doubles SLC range and grants a second charge. *Terminal Bloom* (path not named, O-09) raises SLC damage for each enemy inside the destination explosion.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Legendaries:** *Long Goodbye* doubles SLC range and grants a second charge. *Terminal Bloom* (path not named, O-09) raises SLC damage for each enemy inside the destination explosion.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-187",
@@ -1758,7 +1818,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Mythic, Legion:** every manual SLC releases shadows in random directions, each exploding with full upgraded arrival power.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Mythic, Legion:** every manual SLC releases shadows in random directions, each exploding with full upgraded arrival power.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-189",
@@ -1769,7 +1829,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Automation:** none.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Automation:** none.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-192",
@@ -1780,7 +1840,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Role:** long orbital incision across the ground. **NVN:** free.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Role:** long orbital incision across the ground. **NVN:** free.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-194",
@@ -1808,7 +1868,7 @@
           }
         }
       },
-      "manual": "In a real browser, reproduce and inspect the complete rule: Release casts the full available path length. An orbital emitter pivots its barrel and sweeps a visible incision across the ground. The preview shows the true maximum path and all branches. Ordinary casts leave no persistent decal.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Release casts the full available path length. An orbital emitter pivots its barrel and sweeps a visible incision across the ground. The preview shows the true maximum path and all branches. Ordinary casts leave no persistent decal.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-198",
@@ -1898,7 +1958,7 @@
         },
         "force-limits-SWP": {
           "status": "FAIL",
-          "evidence": "Error: exceeds design limits {\"measured\":{\"sweepRange\":3549.490657400402},\"maxima\":{\"sweepRange\":920}}"
+          "evidence": "Error: Intergalactic (highest current natural ordinary offer) exceeds stated design limits {\"measured\":{\"sweepRange\":1399.571592921335},\"maxima\":{\"sweepRange\":920}}"
         },
         "resolution": "DESIGN REVIEW: user says stated gameplay limits are likely outdated; do not clamp gameplay based on this finding."
       },
@@ -1913,7 +1973,7 @@
       "checks": [
         "path-separation"
       ],
-      "status": "PASS",
+      "status": "MANUAL",
       "evidence": {
         "path-separation": {
           "status": "PASS",
@@ -1926,7 +1986,8 @@
             "CLR"
           ]
         }
-      }
+      },
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Generation | Same-path recasts (O-13) | 12 activations (Sunshard) | Refraction |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-206",
@@ -1937,7 +1998,7 @@
       "checks": [
         "path-separation"
       ],
-      "status": "PASS",
+      "status": "MANUAL",
       "evidence": {
         "path-separation": {
           "status": "PASS",
@@ -1950,7 +2011,8 @@
             "CLR"
           ]
         }
-      }
+      },
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Recurrence | More stored manual charges | | none named |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-208",
@@ -1961,7 +2023,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Legendary, Refraction:** fires extra paths in a narrow arc; all paths preview. Applies to Automation.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Legendary, Refraction:** fires extra paths in a narrow arc; all paths preview. Applies to Automation.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-210",
@@ -1972,7 +2034,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Mythic, Sunshard:** replaces Refraction's paths with more full-strength paths and raises maximum range and damage. Recasts remain.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Mythic, Sunshard:** replaces Refraction's paths with more full-strength paths and raises maximum range and damage. Recasts remain.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-212",
@@ -1983,7 +2045,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Automation:** strikes random enemy positions and formations at reduced damage and geometry. Recasts and Refraction apply. Geometry is 60% width and length (provisional; not yet in the Card Editor).; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Automation:** strikes random enemy positions and formations at reduced damage and geometry. Recasts and Refraction apply. Geometry is 60% width and length (provisional; not yet in the Card Editor).; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-215",
@@ -1994,7 +2056,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Role:** gravity well that captures, then collapses. **NVN:** yes (\u00a74). Manual only.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Role:** gravity well that captures, then collapses. **NVN:** yes (\u00a74). Manual only.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-217",
@@ -2005,7 +2067,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: The thrown sphere becomes a gravitational distortion, captures eligible enemies and charges for two seconds before collapsing. Damage grows with captured mass; survivors are thrown outward. Bosses resist capture but take collapse damage. All repeat collapses happen at the original position. Shows a bounded sample of intake sprites, hides the ground beneath without hiding the player, and never shows counters or progress bars. NAM kills earn normal EXP.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: The thrown sphere becomes a gravitational distortion, captures eligible enemies and charges for two seconds before collapsing. Damage grows with captured mass; survivors are thrown outward. Bosses resist capture but take collapse damage. All repeat collapses happen at the original position. Shows a bounded sample of intake sprites, hides the ground beneath without hiding the player, and never shows counters or progress bars. NAM kills earn normal EXP.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-221",
@@ -2095,7 +2157,7 @@
         },
         "force-limits-NAM": {
           "status": "FAIL",
-          "evidence": "Error: exceeds design limits {\"measured\":{\"nabRange\":2197.3037402954874,\"nabRadius\":1144.5434776878374},\"maxima\":{\"nabRange\":520,\"nabRadius\":280}}"
+          "evidence": "Error: Intergalactic (highest current natural ordinary offer) exceeds stated design limits {\"measured\":{\"nabRange\":866.4014622846361,\"nabRadius\":414.8525821145482},\"maxima\":{\"nabRange\":520,\"nabRadius\":280}}"
         },
         "resolution": "DESIGN REVIEW: user says stated gameplay limits are likely outdated; do not clamp gameplay based on this finding."
       },
@@ -2110,7 +2172,7 @@
       "checks": [
         "path-separation"
       ],
-      "status": "PASS",
+      "status": "MANUAL",
       "evidence": {
         "path-separation": {
           "status": "PASS",
@@ -2123,7 +2185,8 @@
             "CLR"
           ]
         }
-      }
+      },
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Generation | | 12 cores per volley | Tidal Lock |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-229",
@@ -2134,7 +2197,7 @@
       "checks": [
         "path-separation"
       ],
-      "status": "PASS",
+      "status": "MANUAL",
       "evidence": {
         "path-separation": {
           "status": "PASS",
@@ -2147,7 +2210,8 @@
             "CLR"
           ]
         }
-      }
+      },
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Recurrence | Longer pull each (O-06) | | none named |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-231",
@@ -2158,7 +2222,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Legendaries:** *Event Horizon* enlarges the capture radius; rank 2 replaces rather than stacks with rank 1. *Tidal Lock* captures hostile projectiles; each one grows NAM size and damage.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Legendaries:** *Event Horizon* enlarges the capture radius; rank 2 replaces rather than stacks with rank 1. *Tidal Lock* captures hostile projectiles; each one grows NAM size and damage.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-233",
@@ -2169,7 +2233,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Mythic, Singularity:** a core survives several collapses at the same position, expanding between detonations, and NAM damage rises.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Mythic, Singularity:** a core survives several collapses at the same position, expanding between detonations, and NAM damage rises.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-235",
@@ -2180,7 +2244,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Automation:** never (\u00a75).; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Automation:** never (\u00a75).; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-238",
@@ -2191,7 +2255,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Role:** passive sniper plus orbiting laser wall. **NVN:** free.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Role:** passive sniper plus orbiting laser wall. **NVN:** free.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-240",
@@ -2202,7 +2266,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: Three modes:; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Three modes:; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-241",
@@ -2213,7 +2277,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Passive:** while owned, fires sniper bullets at the highest-health nearby target. Creates no area.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * **Passive:** while owned, fires sniper bullets at the highest-health nearby target. Creates no area.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-242",
@@ -2224,7 +2288,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Manual:** drones orbit the player twice, lasering the terrain beneath them as a moving wall. Activation nullifies enemy projectiles for 0.25 seconds. Two seconds per orbit at base. No connecting line between drones.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * **Manual:** drones orbit the player twice, lasering the terrain beneath them as a moving wall. Activation nullifies enemy projectiles for 0.25 seconds. Two seconds per orbit at base. No connecting line between drones.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-243",
@@ -2235,7 +2299,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Automation:** below.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * **Automation:** below.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-247",
@@ -2258,7 +2322,7 @@
           }
         }
       },
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Damage | 42 laser; sniper **[OPEN O-12]** |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Damage | 42 laser; sniper **[OPEN O-12]** |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-248",
@@ -2313,7 +2377,7 @@
       "checks": [
         "path-separation"
       ],
-      "status": "PASS",
+      "status": "MANUAL",
       "evidence": {
         "path-separation": {
           "status": "PASS",
@@ -2326,7 +2390,8 @@
             "CLR"
           ]
         }
-      }
+      },
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Force | | | none named |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-254",
@@ -2337,7 +2402,7 @@
       "checks": [
         "path-separation"
       ],
-      "status": "PASS",
+      "status": "MANUAL",
       "evidence": {
         "path-separation": {
           "status": "PASS",
@@ -2350,7 +2415,8 @@
             "CLR"
           ]
         }
-      }
+      },
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Generation | | 24 drones and orbit effects | Diffraction |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-255",
@@ -2361,7 +2427,7 @@
       "checks": [
         "path-separation"
       ],
-      "status": "PASS",
+      "status": "MANUAL",
       "evidence": {
         "path-separation": {
           "status": "PASS",
@@ -2374,7 +2440,8 @@
             "CLR"
           ]
         }
-      }
+      },
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Recurrence | One more orbit each (O-06) | | none named |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-257",
@@ -2385,7 +2452,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Legendary, Diffraction:** nullifies (rank 1) or reflects (rank 2) hostile projectiles anywhere inside the orbit of manual drones and micro-drones.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Legendary, Diffraction:** nullifies (rank 1) or reflects (rank 2) hostile projectiles anywhere inside the orbit of manual drones and micro-drones.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-259",
@@ -2396,7 +2463,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Mythic, Lightcrown:** three concentric drone formations with more drones and more damage.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Mythic, Lightcrown:** three concentric drone formations with more drones and more damage.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-261",
@@ -2407,7 +2474,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Automation:** a smaller, permanent ring of micro-drones around the player at reduced damage, continuous, without the 0.25 s projectile nullification.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Automation:** a smaller, permanent ring of micro-drones around the player at reduced damage, continuous, without the 0.25 s projectile nullification.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-264",
@@ -2418,7 +2485,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Role:** charged shield-breaking fan. **NVN:** yes (\u00a74).; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Role:** charged shield-breaking fan. **NVN:** yes (\u00a74).; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-266",
@@ -2441,7 +2508,7 @@
           ]
         }
       },
-      "manual": "In a real browser, reproduce and inspect the complete rule: Hold to charge, release a destructive fan. The preview shows full reach, a growing charged inner sector and a step-by-step ticker. Base full-charge time is 1.50 s; nothing reduces it below 0.50 s.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Hold to charge, release a destructive fan. The preview shows full reach, a growing charged inner sector and a step-by-step ticker. Base full-charge time is 1.50 s; nothing reduces it below 0.50 s.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-270",
@@ -2534,7 +2601,7 @@
         },
         "force-limits-CLR": {
           "status": "FAIL",
-          "evidence": "Error: exceeds design limits {\"measured\":{\"pathRange\":3042.420563486059},\"maxima\":{\"pathRange\":850}}"
+          "evidence": "Error: Intergalactic (highest current natural ordinary offer) exceeds stated design limits {\"measured\":{\"pathRange\":1199.6327939325727},\"maxima\":{\"pathRange\":850}}"
         },
         "resolution": "DESIGN REVIEW: user says stated gameplay limits are likely outdated; do not clamp gameplay based on this finding."
       },
@@ -2549,7 +2616,7 @@
       "checks": [
         "path-separation"
       ],
-      "status": "PASS",
+      "status": "MANUAL",
       "evidence": {
         "path-separation": {
           "status": "PASS",
@@ -2562,7 +2629,8 @@
             "CLR"
           ]
         }
-      }
+      },
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Generation | | 12 aftershocks | none named |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-278",
@@ -2573,7 +2641,7 @@
       "checks": [
         "path-separation"
       ],
-      "status": "PASS",
+      "status": "MANUAL",
       "evidence": {
         "path-separation": {
           "status": "PASS",
@@ -2586,7 +2654,8 @@
             "CLR"
           ]
         }
-      }
+      },
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Recurrence | Shorter full-charge time, reaching 0.50 s at rank 9 | | none named |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-280",
@@ -2597,7 +2666,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Legendary, Delta P:** breaking a shield relays fracture pressure into nearby shields and exposed units.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Legendary, Delta P:** breaking a shield relays fracture pressure into nearby shields and exposed units.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-282",
@@ -2608,7 +2677,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Mythic, Culmination:** CLR executes several times per cast.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Mythic, Culmination:** CLR executes several times per cast.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-284",
@@ -2619,7 +2688,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: **Automation:** none.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Automation:** none.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-287",
@@ -2630,7 +2699,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: An ability for rapid repositioning and burst damage inside a time-dilation bubble.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: An ability for rapid repositioning and burst damage inside a time-dilation bubble.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-289",
@@ -2641,7 +2710,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * The world starts at about 99% slowdown and returns toward real time on a back-loaded curve. The player moves much faster relative to the world.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * The world starts at about 99% slowdown and returns toward real time on a back-loaded curve. The player moves much faster relative to the world.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-290",
@@ -2652,7 +2721,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Projectiles fired while moving inherit the player's relative speed until they leave the bubble. Cooldowns keep ticking normally.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Projectiles fired while moving inherit the player's relative speed until they leave the bubble. Cooldowns keep ticking normally.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-291",
@@ -2663,7 +2732,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Capacity starts at 2.00 seconds and is increased by upgrades; it shows in 0.25-second ticks.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Capacity starts at 2.00 seconds and is increased by upgrades; it shows in 0.25-second ticks.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-292",
@@ -2674,7 +2743,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Recharge takes three times the consumed duration and fills symmetrically.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Recharge takes three times the consumed duration and fills symmetrically.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-293",
@@ -2685,7 +2754,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Uses NVN (\u00a74). **[OPEN O-14]**; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Uses NVN (\u00a74). **[OPEN O-14]**; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-294",
@@ -2696,7 +2765,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * When the bubble collapses it emits an outward radiant explosion.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * When the bubble collapses it emits an outward radiant explosion.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-298",
@@ -2707,7 +2776,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Each level-up offers three cards by default. Dyson Swarm, Dyson Sphere and the permanent Possibility node each add one, for a maximum of six.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Each level-up offers three cards by default. Dyson Swarm, Dyson Sphere and the permanent Possibility node each add one, for a maximum of six.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-299",
@@ -2718,7 +2787,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Offers are reshuffled on each new draft, but positions and number-key mapping stay fixed while one draft is open.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Offers are reshuffled on each new draft, but positions and number-key mapping stay fixed while one draft is open.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-300",
@@ -2763,7 +2832,7 @@
           ]
         }
       },
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Rarity ladder: Common, Uncommon, Rare, Epic, Legendary, Mythic. **[APPROVED] Renamed** to Planetary, Stellar, Cluster, Intergalactic, Supercluster, Cosmic, in that order, everywhere the player sees rarity. Card types keep their names (a \"Legendary\" or \"Mythic\" card is a kind of card, not a rarity name).; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Rarity ladder: Common, Uncommon, Rare, Epic, Legendary, Mythic. **[APPROVED] Renamed** to Planetary, Stellar, Cluster, Intergalactic, Supercluster, Cosmic, in that order, everywhere the player sees rarity. Card types keep their names (a \"Legendary\" or \"Mythic\" card is a kind of card, not a rarity name).; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-302",
@@ -2774,7 +2843,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * **[APPROVED] Omniversal**, a seventh rarity above Cosmic, is beyond Mythic power. It uses a \"transcendent light\" palette (white with warm gold and faint lilac and aqua tints) and a slowly pulsing halo of light that spills outside the card edge; the frame itself stays clean. How Omniversal cards are earned, their offer weight and their power budget are **[OPEN O-29]**.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * **[APPROVED] Omniversal**, a seventh rarity above Cosmic, is beyond Mythic power. It uses a \"transcendent light\" palette (white with warm gold and faint lilac and aqua tints) and a slowly pulsing halo of light that spills outside the card edge; the frame itself stays clean. How Omniversal cards are earned, their offer weight and their power budget are **[OPEN O-29]**.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-303",
@@ -2785,7 +2854,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * **[APPROVED] Innate** cards (shown at their own rank's rarity rather than scaled by the offered rarity) use a spectrum treatment: multicolor diamond and label, spectrum top edge.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * **[APPROVED] Innate** cards (shown at their own rank's rarity rather than scaled by the offered rarity) use a spectrum treatment: multicolor diamond and label, spectrum top edge.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-304",
@@ -2796,7 +2865,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Rerolls, banishes and free redraws come from permanent utility nodes (\u00a79).; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Rerolls, banishes and free redraws come from permanent utility nodes (\u00a79).; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-309",
@@ -2807,7 +2876,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Precision | Critical chance and critical damage for all weapons. Base crit chance 5% (provisional). |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Precision | Critical chance and critical damage for all weapons. Base crit chance 5% (provisional). |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-310",
@@ -2818,7 +2887,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Accumulation | EXP and NVN collection radius only. Leads to two universal Legendaries (below). |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Accumulation | EXP and NVN collection radius only. Leads to two universal Legendaries (below). |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-311",
@@ -2829,7 +2898,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Assimilation | EXP gain only. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Assimilation | EXP gain only. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-312",
@@ -2840,7 +2909,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Vitality | Maximum health and regeneration. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Vitality | Maximum health and regeneration. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-313",
@@ -2851,7 +2920,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Plating | Percentage mitigation and flat damage reduction. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Plating | Percentage mitigation and flat damage reduction. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-314",
@@ -2862,7 +2931,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Mobility | Player speed only. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Mobility | Player speed only. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-315",
@@ -2873,7 +2942,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Precognition | Better rarity weights; ten upgrades. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Precognition | Better rarity weights; ten upgrades. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-316",
@@ -2884,7 +2953,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Convergence | All-weapon percentage damage, available after an ordinary family is mastered. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Convergence | All-weapon percentage damage, available after an ordinary family is mastered. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-317",
@@ -2895,7 +2964,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Nevenite recovery | Passive and active recovery (\u00a74). **[APPROVED]** |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Nevenite recovery | Passive and active recovery (\u00a74). **[APPROVED]** |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-322",
@@ -2906,7 +2975,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Dyson Swarm | Legendary | +1 card choice for the run. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Dyson Swarm | Legendary | +1 card choice for the run. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-323",
@@ -2917,7 +2986,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Distant Accumulation | Legendary | Eligible after five Accumulation upgrades. Larger EXP and NVN collection radius. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Distant Accumulation | Legendary | Eligible after five Accumulation upgrades. Larger EXP and NVN collection radius. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-324",
@@ -2928,7 +2997,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Arena Accumulation | Legendary | Eligible after Distant Accumulation. Arena-wide collection. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Arena Accumulation | Legendary | Eligible after Distant Accumulation. Arena-wide collection. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-325",
@@ -2939,7 +3008,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Dyson Sphere | Mythic | Requires Dyson Swarm. +1 further card choice. No time gate. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Dyson Sphere | Mythic | Requires Dyson Swarm. +1 further card choice. No time gate. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-328",
@@ -2959,7 +3028,7 @@
           }
         }
       },
-      "manual": "In a real browser, reproduce and inspect the complete rule: 96 permanent nodes bought with Echoes, displayed as a seven-sector astral diagram around a central Echo hub: six weapon sectors and one utility sector. Large translucent weapon symbols sit behind each sector over restrained stars and nebula. The view supports cursor-centered zoom, drag to pan, fit-all, sector focus and keyboard navigation, with a fixed node inspector.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: 96 permanent nodes bought with Echoes, displayed as a seven-sector astral diagram around a central Echo hub: six weapon sectors and one utility sector. Large translucent weapon symbols sit behind each sector over restrained stars and nebula. The view supports cursor-centered zoom, drag to pan, fit-all, sector focus and keyboard navigation, with a fixed node inspector.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-330",
@@ -2970,7 +3039,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * A weapon node improves only its own weapon. No cross-weapon dependencies, and nodes never unlock weapons, Automation, Legendaries or Mythics.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * A weapon node improves only its own weapon. No cross-weapon dependencies, and nodes never unlock weapons, Automation, Legendaries or Mythics.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-331",
@@ -2981,7 +3050,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Each weapon has two routes (A and B). Each route is three foundations, two specializations and one mastery, converging on one shared apex. Either route unlocks the apex.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Each weapon has two routes (A and B). Each route is three foundations, two specializations and one mastery, converging on one shared apex. Either route unlocks the apex.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-332",
@@ -2992,7 +3061,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Links: A4 needs A1 and A2; A5 needs A2 and A3; A6 needs A4 and A5. Route B mirrors this. The apex needs A6 or B6.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Links: A4 needs A1 and A2; A5 needs A2 and A3; A6 needs A4 and A5. Route B mirrors this. The apex needs A6 or B6.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-333",
@@ -3023,7 +3092,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Same-kind percentages add within a stat bucket. Reset refunds actual investment.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Same-kind percentages add within a stat bucket. Reset refunds actual investment.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-335",
@@ -3034,7 +3103,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Selecting an apex highlights the cheapest valid route.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Selecting an apex highlights the cheapest valid route.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-337",
@@ -3045,7 +3114,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: Full node roster: Appendix A. Values are initial and subject to the balance pass (O-12).; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Full node roster: Appendix A. Values are initial and subject to the balance pass (O-12).; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-341",
@@ -3056,7 +3125,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: The arena is a very large enclosed circle. At first it looks natural: barren, pale, decaying lunar terrain. As the camera pulls back, repeating plates, channels and immense ring geometry reveal an alien construction. Art direction fuses the Ashen Relic and Obsidian Array looks.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: The arena is a very large enclosed circle. At first it looks natural: barren, pale, decaying lunar terrain. As the camera pulls back, repeating plates, channels and immense ring geometry reveal an alien construction. Art direction fuses the Ashen Relic and Obsidian Array looks.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-343",
@@ -3067,7 +3136,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * The ring keeps the player inside and stops friendly projectiles.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * The ring keeps the player inside and stops friendly projectiles.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-344",
@@ -3078,7 +3147,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Terrain has relief but never falsely implies blocked movement.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Terrain has relief but never falsely implies blocked movement.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-345",
@@ -3089,7 +3158,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Space outside the ring is visible: jagged shelves, erosion and large geological forms.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Space outside the ring is visible: jagged shelves, erosion and large geological forms.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-346",
@@ -3100,7 +3169,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * The main surface stays quiet and high-contrast against dark enemies. No isolated hex tiles or busy decorative circles.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * The main surface stays quiet and high-contrast against dark enemies. No isolated hex tiles or busy decorative circles.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-349",
@@ -3111,7 +3180,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Spires are real isometric structures with height, depth and openings, not flat decals. Most begin buried; waking Spires rise, fracture and pour probes out of real openings.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Spires are real isometric structures with height, depth and openings, not flat decals. Most begin buried; waking Spires rise, fracture and pour probes out of real openings.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-350",
@@ -3133,7 +3202,7 @@
           ]
         }
       },
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Each normal Spire spawns exactly three types: the basic enemy plus the two families that best counter the player's current upgrades. Colored tips show its roster. **[OPEN O-16]**; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Each normal Spire spawns exactly three types: the basic enemy plus the two families that best counter the player's current upgrades. Colored tips show its roster. **[OPEN O-16]**; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-351",
@@ -3154,7 +3223,7 @@
           }
         }
       },
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Spires are indestructible, show no health bars and take no combat damage. Normal Spires shrink slightly as more of them persist.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Spires are indestructible, show no health bars and take no combat damage. Normal Spires shrink slightly as more of them persist.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-352",
@@ -3165,7 +3234,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Mega Spires sit outside the ring with a white glow, emit every family and stronger ranks, and send units across the ring. Enemies never appear from empty ground.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Mega Spires sit outside the ring with a white glow, emit every family and stronger ranks, and send units across the ring. Enemies never appear from empty ground.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-355",
@@ -3176,7 +3245,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: Players should recognize an enemy's role and its counter without reading numbers. Counters are efficient answers, never a requirement to deal damage. No enemy damage numbers are ever shown.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Players should recognize an enemy's role and its counter without reading numbers. Counters are efficient answers, never a requirement to deal damage. No enemy damage numbers are ever shown.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-358",
@@ -3187,7 +3256,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: This table owns weapon counters.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: This table owns weapon counters.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-362",
@@ -3198,7 +3267,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Shard (basic) | Numerous pursuing probes. Threatening but reactable. | BMR and movement |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Shard (basic) | Numerous pursuing probes. Threatening but reactable. | BMR and movement |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-363",
@@ -3209,7 +3278,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Seer (ranged) | Independent sniper fire. | Positioning; DRN passive |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Seer (ranged) | Independent sniper fire. | Positioning; DRN passive |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-364",
@@ -3220,7 +3289,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Conclave (ranged swarm) | Dense clumps firing synchronized pulses. | NAM |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Conclave (ranged swarm) | Dense clumps firing synchronized pulses. | NAM |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-365",
@@ -3231,7 +3300,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Bulwark (shield) | Directional shield protecting the bearer and units behind it. Wears down under sustained damage. | CLR, or flanking |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Bulwark (shield) | Directional shield protecting the bearer and units behind it. Wears down under sustained damage. | CLR, or flanking |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-366",
@@ -3242,7 +3311,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Skitter (speed) | Zig-zags toward the player. | DRN laser wall |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Skitter (speed) | Zig-zags toward the player. | DRN laser wall |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-367",
@@ -3253,7 +3322,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Dart (speed swarm) | Fast encircling rush from many angles. | DRN laser wall |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Dart (speed swarm) | Fast encircling rush from many angles. | DRN laser wall |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-368",
@@ -3264,7 +3333,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Battery (artillery) | Small dispersed groups (2 to 3, growing) firing telegraphed missiles. | SWP |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Battery (artillery) | Small dispersed groups (2 to 3, growing) firing telegraphed missiles. | SWP |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-370",
@@ -3292,7 +3361,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: Standard, then the elite ranks Numeral, Innumeral and Prime. Indivisible is the final-boss tier.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Standard, then the elite ranks Numeral, Innumeral and Prime. Indivisible is the final-boss tier.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-377",
@@ -3313,7 +3382,7 @@
           }
         }
       },
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Numeral:** stronger, 4\u00d7 health, somewhat resistant to its normal counter. Unlocks only after rolling DPS stays at or above 5,000 for 10 consecutive simulated seconds. Then spawns at 2.5%, plus 1 point per doubling of sustained DPS, capped at 7% (provisional).; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * **Numeral:** stronger, 4\u00d7 health, somewhat resistant to its normal counter. Unlocks only after rolling DPS stays at or above 5,000 for 10 consecutive simulated seconds. Then spawns at 2.5%, plus 1 point per doubling of sustained DPS, capped at 7% (provisional).; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-378",
@@ -3334,7 +3403,7 @@
           }
         }
       },
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Innumeral:** telegraphed, delayed evasions and committed choices. Never perfect dodges. Population cap of 16 (provisional).; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * **Innumeral:** telegraphed, delayed evasions and committed choices. Never perfect dodges. Population cap of 16 (provisional).; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-379",
@@ -3345,7 +3414,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * **Prime:** layered defenses, combined auras and an escort of 16 to 48 mostly aura-free Numerals.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * **Prime:** layered defenses, combined auras and an escort of 16 to 48 mostly aura-free Numerals.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-380",
@@ -3356,7 +3425,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Innumeral and Prime deaths shatter into large fragments with a red explosion.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Innumeral and Prime deaths shatter into large fragments with a red explosion.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-381",
@@ -3367,7 +3436,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Giants appear as the view widens; size alone is not a rank.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Giants appear as the view widens; size alone is not a rank.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-386",
@@ -3378,7 +3447,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Anchor | Inhibits player mobility. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Anchor | Inhibits player mobility. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-387",
@@ -3389,7 +3458,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Frenzy | Enhances nearby enemies. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Frenzy | Enhances nearby enemies. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-388",
@@ -3400,7 +3469,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Sanctum | Protection and recovery. Must fracture under sustained fire. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Sanctum | Protection and recovery. Must fracture under sustained fire. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-389",
@@ -3411,7 +3480,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Null | Suppresses one weapon. Must fracture under sustained fire. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Null | Suppresses one weapon. Must fracture under sustained fire. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-390",
@@ -3422,7 +3491,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Interdict | Blocks SLC (\u00a76). **[OPEN O-18]** |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Interdict | Blocks SLC (\u00a76). **[OPEN O-18]** |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-392",
@@ -3433,7 +3502,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * **[BUILT]** Auras are sparse problems, not a blanket. Same-type fields do not stack endlessly. Bosses may combine several.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * **[BUILT]** Auras are sparse problems, not a blanket. Same-type fields do not stack endlessly. Bosses may combine several.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-393",
@@ -3444,7 +3513,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * **[APPROVED]** Elites start with one aura per rank tier and gain 1 to 3 more over the run. **[OPEN O-18]**; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * **[APPROVED]** Elites start with one aura per rank tier and gain 1 to 3 more over the run. **[OPEN O-18]**; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-398",
@@ -3455,7 +3524,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Breaker | Locks a crimson charge lane before lunging. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Breaker | Locks a crimson charge lane before lunging. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-399",
@@ -3466,7 +3535,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Crown | Annular siege blasts and radial emitters. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Crown | Annular siege blasts and radial emitters. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-400",
@@ -3477,7 +3546,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Weaver | Probe replication and converging crimson faultlines. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Weaver | Probe replication and converging crimson faultlines. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-401",
@@ -3488,7 +3557,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | The Watcher | Ten-minute command threat. Does not end the run. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | The Watcher | Ten-minute command threat. Does not end the run. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-403",
@@ -3545,7 +3614,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Breaking the shield opens a vulnerability window taking 3\u00d7 damage.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Breaking the shield opens a vulnerability window taking 3\u00d7 damage.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-408",
@@ -3556,7 +3625,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Always has Interdict plus additional auras, possibly all of them. **[OPEN O-19]**; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Always has Interdict plus additional auras, possibly all of them. **[OPEN O-19]**; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-413",
@@ -3595,7 +3664,7 @@
           }
         }
       },
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Mending | Regenerate 3% max vitality per second | 8 s |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Mending | Regenerate 3% max vitality per second | 8 s |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-414",
@@ -3634,7 +3703,7 @@
           }
         }
       },
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Overcharge | Double damage | 10 s |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Overcharge | Double damage | 10 s |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-415",
@@ -3645,7 +3714,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Magnet | Attract all EXP and NVN until collected | Instant |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Magnet | Attract all EXP and NVN until collected | Instant |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-416",
@@ -3684,7 +3753,7 @@
           }
         }
       },
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Reactor Surge | Double manual recharge speed | 6 s |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Reactor Surge | Double manual recharge speed | 6 s |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-418",
@@ -3695,7 +3764,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: Uncommon, sporadic drops starting around 48 seconds, with long random gaps and at most four on the field. Refreshing a buff never stacks multiplicatively. Icons stay visible as the camera widens. **[OPEN O-20]**; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Uncommon, sporadic drops starting around 48 seconds, with long random gaps and at most four on the field. Refreshing a buff never stacks multiplicatively. Icons stay visible as the camera widens. **[OPEN O-20]**; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-422",
@@ -3706,7 +3775,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: Weathered alien machinery on quiet pale lunar ground, dark angular probes and intense accumulated player light. The Falling Frontier overlay is the tactical reference: transparent teal and blue interiors, thick crisp vector edges, restrained local bloom, precise geometry. The player is a small humanoid with a restrained chevron and an energy glow that starts at the first EXP pickup and grows through the run. **[OPEN O-21]**; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Weathered alien machinery on quiet pale lunar ground, dark angular probes and intense accumulated player light. The Falling Frontier overlay is the tactical reference: transparent teal and blue interiors, thick crisp vector edges, restrained local bloom, precise geometry. The player is a small humanoid with a restrained chevron and an energy glow that starts at the first EXP pickup and grows through the run. **[OPEN O-21]**; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-425",
@@ -3717,7 +3786,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: Camera distance follows simulated time, real visible population and exceptional DPS; exceptional DPS can accelerate the reveal. It starts close enough to recognize shapes; each wider stage must reveal real threat, not empty ground. Widest dramatic view near 12:00.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Camera distance follows simulated time, real visible population and exceptional DPS; exceptional DPS can accelerate the reveal. It starts close enough to recognize shapes; each wider stage must reveal real threat, not empty ground. Widest dramatic view near 12:00.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-428",
@@ -3728,7 +3797,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: The approved Best HUD Proposal is the visual reference; compare the game against it directly rather than approximating. **[OPEN O-22]**; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: The approved Best HUD Proposal is the visual reference; compare the game against it directly rather than approximating. **[OPEN O-22]**; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-430",
@@ -3739,7 +3808,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Mirrored NVN and VIT arcs around the player, with LVL above VIT and SLC below VIT. Shield overlay, cost wedges and radially aligned readiness labels.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Mirrored NVN and VIT arcs around the player, with LVL above VIT and SLC below VIT. Shield overlay, cost wedges and radially aligned readiness labels.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-431",
@@ -3750,7 +3819,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * OVR occupies the southern arc between NVN and VIT, draining from both ends, in ethereal blue and gunmetal. The slowdown percentage sits above the arc (without the word \"slow\"), and its center aligns exactly with the OVR countdown/RDY row. No layout jump between countdown and RDY. The bubble stays outside the HUD bars.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * OVR occupies the southern arc between NVN and VIT, draining from both ends, in ethereal blue and gunmetal. The slowdown percentage sits above the arc (without the word \"slow\"), and its center aligns exactly with the OVR countdown/RDY row. No layout jump between countdown and RDY. The bubble stays outside the HUD bars.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-432",
@@ -3761,7 +3830,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Readiness notices: when an owned skill becomes usable, its abbreviation plus RDY (for example NAM RDY) flashes near the NVN arc. Newest first; each fades after about 2.25 s (selectable 1.5 to 3 s). Labels stay faint below cost and flash when affordable.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Readiness notices: when an owned skill becomes usable, its abbreviation plus RDY (for example NAM RDY) flashes near the NVN arc. Newest first; each fades after about 2.25 s (selectable 1.5 to 3 s). Labels stay faint below cost and flash when affordable.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-433",
@@ -3772,7 +3841,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * A bottom skill bar.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * A bottom skill bar.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-434",
@@ -3783,7 +3852,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Top right: actual-damage DPS with MEGA, GIGA, TERA tier names (powers of 1,000), smoothed with a 0.15 to 0.25 s rise and 0.5 to 0.75 s fall. Small FPS counter.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Top right: actual-damage DPS with MEGA, GIGA, TERA tier names (powers of 1,000), smoothed with a 0.15 to 0.25 s rise and 0.5 to 0.75 s fall. Small FPS counter.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-435",
@@ -3794,7 +3863,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Arc tracks are visible immediately, keep minimum on-screen stroke and text sizes, and grow more opaque as the camera zooms out.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Arc tracks are visible immediately, keep minimum on-screen stroke and text sizes, and grow more opaque as the camera zooms out.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-436",
@@ -3805,7 +3874,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Review three states: healthy, low VIT and shielded.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Review three states: healthy, low VIT and shielded.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-439",
@@ -3816,7 +3885,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * The approved Xenoform Relic card treatment is the design reference.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * The approved Xenoform Relic card treatment is the design reference.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-440",
@@ -3827,7 +3896,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Each card has detailed minimalist vector art showing its specific mechanic.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Each card has detailed minimalist vector art showing its specific mechanic.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-441",
@@ -3838,7 +3907,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Card backgrounds use the Recursive Fractal Animation: a static recursive triangular fractal whose complexity scales with rarity.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Card backgrounds use the Recursive Fractal Animation: a static recursive triangular fractal whose complexity scales with rarity.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-442",
@@ -3849,7 +3918,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Fixed positions for heading, rarity, metrics, affinity and footer regardless of text length. INTEGRATE and its number key top right.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Fixed positions for heading, rarity, metrics, affinity and footer regardless of text length. INTEGRATE and its number key top right.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-443",
@@ -3860,7 +3929,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Three before-and-after stats, plus a fourth row when a milestone is earned. The exact rank transition appears in the family line. Never replace concrete numbers with vague summaries.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Three before-and-after stats, plus a fourth row when a milestone is earned. The exact rank transition appears in the family line. Never replace concrete numbers with vague summaries.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-444",
@@ -3871,7 +3940,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Hover shows a perceptible glass sheen lightly tinted by rarity, plus a restrained techno-grid bloom.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Hover shows a perceptible glass sheen lightly tinted by rarity, plus a restrained techno-grid bloom.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-445",
@@ -3882,7 +3951,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Complete descriptions never clip.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Complete descriptions never clip.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-446",
@@ -3893,7 +3962,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * **[APPROVED] Card subtitle.** One short line per card (the same on every rank) sits directly under the card name with a very small gap. Card text stays below the stat rows' divider, above the flavor. The subtitle line is always reserved (one line), so the stat divider sits at the same height whether or not a card has a subtitle. Edited in the Card Editor as \"Card subtitle\".; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * **[APPROVED] Card subtitle.** One short line per card (the same on every rank) sits directly under the card name with a very small gap. Card text stays below the stat rows' divider, above the flavor. The subtitle line is always reserved (one line), so the stat divider sits at the same height whether or not a card has a subtitle. Edited in the Card Editor as \"Card subtitle\".; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-447",
@@ -3904,7 +3973,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * **[APPROVED] Stat area.** The stat block always reserves room for three rows with equal space above the first row and below the last; a fourth or fifth row tightens the spacing instead of moving the divider down.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * **[APPROVED] Stat area.** The stat block always reserves room for three rows with equal space above the first row and below the last; a fourth or fifth row tightens the spacing instead of moving the divider down.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-450",
@@ -3915,7 +3984,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: Typography is NMB / Barlow Semi Condensed, all caps, and sets the style for every menu. The Recursive Fractal Animation plays subtly behind the period in \"NO MORE BEYOND.\" at common-card rotation speed. A tight gap before the second title line. A continuous rotating square-in-square motif.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Typography is NMB / Barlow Semi Condensed, all caps, and sets the style for every menu. The Recursive Fractal Animation plays subtly behind the period in \"NO MORE BEYOND.\" at common-card rotation speed. A tight gap before the second title line. A continuous rotating square-in-square motif.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-453",
@@ -3926,7 +3995,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: Manual effects are weighty, distinct and geometrically identical to their previews and collisions. Use cached stamps, bounded bloom and cheap distant detail. No generic opaque circles, leftover rectangular decals or per-enemy damage text.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Manual effects are weighty, distinct and geometrically identical to their previews and collisions. Use cached stamps, bounded bloom and cheap distant detail. No generic opaque circles, leftover rectangular decals or per-enemy damage text.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-457",
@@ -3937,7 +4006,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: A cohesive technological identity with weight that does not become tiring. BMR keeps its sharp attack, impact noise and low-frequency body; harmonics stay quiet supporting layers. SWP should feel devastating. SLC, NAM, DRN and CLR get distinct charge, release and impact cues. Keep caching, loudness control and voice budgets.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: A cohesive technological identity with weight that does not become tiring. BMR keeps its sharp attack, impact noise and low-frequency body; harmonics stay quiet supporting layers. SWP should feel devastating. SLC, NAM, DRN and CLR get distinct charge, release and impact cues. Keep caching, loudness control and voice budgets.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-460",
@@ -3948,7 +4017,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * An original, long, evolving electronic score: dark synthwave intensity, driving trance momentum and drum-and-bass energy, with a hesitant opening and strong melodic and rhythmic variation.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * An original, long, evolving electronic score: dark synthwave intensity, driving trance momentum and drum-and-bass energy, with a hesitant opening and strong melodic and rhythmic variation.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-461",
@@ -3959,7 +4028,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Reference listening: Carpenter Brut, Sean Tyas, Matrix & Futurebound and Ilan Bluestone. Never copy existing compositions.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Reference listening: Carpenter Brut, Sean Tyas, Matrix & Futurebound and Ilan Bluestone. Never copy existing compositions.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-462",
@@ -3970,7 +4039,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * A new intensity tier joins with each boss appearance (\u00a72), peaking at the 15:00 final boss. Use stems, transitions and event-driven layering so the player never hears a short loop.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * A new intensity tier joins with each boss appearance (\u00a72), peaking at the 15:00 final boss. Use stems, transitions and event-driven layering so the player never hears a short loop.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-463",
@@ -3981,7 +4050,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * During pause and card selection, a muted compatible loop continues.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * During pause and card selection, a muted compatible loop continues.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-464",
@@ -3992,7 +4061,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * The prototype \"The Last Circuit\" (128 BPM) is not approved and does not constrain the direction.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * The prototype \"The Last Circuit\" (128 BPM) is not approved and does not constrain the direction.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-465",
@@ -4003,7 +4072,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Tiered playback with placeholder tracks and a boss stinger is in the game; the original score replaces the placeholders.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Tiered playback with placeholder tracks and a boss stinger is in the game; the original score replaces the placeholders.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-468",
@@ -4014,7 +4083,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: A sharp metallic tick on hover, fuller confirmation on purchase and a stronger keystone variant.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: A sharp metallic tick on hover, fuller confirmation on purchase and a stronger keystone variant.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-472",
@@ -4025,7 +4094,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: Aim for 60+ FPS on capable hardware. Optimize every new feature before it ships. When frames drop: reduce decorative load first, then internal resolution, then the new-spawn budget. Never despawn existing enemies. No invisible artificial swarm is ever injected. **[OPEN O-25]**; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Aim for 60+ FPS on capable hardware. Optimize every new feature before it ships. When frames drop: reduce decorative load first, then internal resolution, then the new-spawn budget. Never despawn existing enemies. No invisible artificial swarm is ever injected. **[OPEN O-25]**; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-477",
@@ -4036,7 +4105,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Auto (default) | Learns from real combat. Starts at 45k on WebGL or 30k on Canvas and grows toward 60k with sustained headroom. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Auto (default) | Learns from real combat. Starts at 45k on WebGL or 30k on Canvas and grows toward 60k with sustained headroom. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-478",
@@ -4047,7 +4116,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Standard | 45k ceiling with protection. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Standard | 45k ceiling with protection. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-479",
@@ -4058,7 +4127,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Extended | 60k ceiling with protection. |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Extended | 60k ceiling with protection. |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-481",
@@ -4069,7 +4138,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: Adaptive controller (provisional): five-second windows; grow by 2,500 after 20 seconds of headroom at normal speed; hold 30 seconds after a reduction; 10k floor; each reduction cuts 15% of the current limit, rounded up to the next multiple of 2,500 (about 6% at 40k, 25% at 10k). Pauses, hidden tabs and Chrono never authorize growth.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Adaptive controller (provisional): five-second windows; grow by 2,500 after 20 seconds of headroom at normal speed; hold 30 seconds after a reduction; 10k floor; each reduction cuts 15% of the current limit, rounded up to the next multiple of 2,500 (about 6% at 40k, 25% at 10k). Pauses, hidden tabs and Chrono never authorize growth.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-486",
@@ -4091,7 +4160,7 @@
           }
         }
       },
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Enemy capacity | 60,000 |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Enemy capacity | 60,000 |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-487",
@@ -4102,7 +4171,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Friendly / hostile projectiles | 1,600 / 1,800 |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Friendly / hostile projectiles | 1,600 / 1,800 |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-488",
@@ -4113,7 +4182,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Short Division fracture queue / emissions per tick | 1,600 / 120 |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Short Division fracture queue / emissions per tick | 1,600 / 120 |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-489",
@@ -4124,7 +4193,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | EXP sprites after merging | 768 |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | EXP sprites after merging | 768 |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-490",
@@ -4135,7 +4204,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Particles | 180 |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Particles | 180 |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-491",
@@ -4157,7 +4226,7 @@
           }
         }
       },
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Concurrent NAM cores | 32 |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Concurrent NAM cores | 32 |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-492",
@@ -4168,7 +4237,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Sweep effects / delayed cast jobs | 48 / 64 |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Sweep effects / delayed cast jobs | 48 / 64 |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-493",
@@ -4179,7 +4248,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | NAM intake sprites / rifle echoes | 128 / 128 |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | NAM intake sprites / rifle echoes | 128 / 128 |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-494",
@@ -4190,7 +4259,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Artillery shells / SLC shadows | 32 / 64 |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Artillery shells / SLC shadows | 32 / 64 |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-495",
@@ -4201,7 +4270,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: | Plate debris / death cleanups per frame | 36 / 768 |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Plate debris / death cleanups per frame | 36 / 768 |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-497",
@@ -4212,7 +4281,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: Budgets are safety limits, not power ceilings. If a budget ever visibly reduces gameplay output, it is disclosed and reviewed rather than silently dropping damage.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Budgets are safety limits, not power ceilings. If a budget ever visibly reduces gameplay output, it is disclosed and reviewed rather than silently dropping damage.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-500",
@@ -4223,7 +4292,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Test real startup order, including GPU initialization before the player exists.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Test real startup order, including GPU initialization before the player exists.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-501",
@@ -4234,7 +4303,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Validation tiers, measured on real devices with the benchmark (`#bench`):; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Validation tiers, measured on real devices with the benchmark (`#bench`):; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-502",
@@ -4245,7 +4314,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: >   * **4k enemies:** effects stress with hundreds of projectiles, including overlap, mass kills, repeated casts and recovery.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: >   * **4k enemies:** effects stress with hundreds of projectiles, including overlap, mass kills, repeated casts and recovery.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-503",
@@ -4256,7 +4325,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: >   * **30k enemies:** Canvas starting ceiling; must hold 60 FPS on capable hardware.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: >   * **30k enemies:** Canvas starting ceiling; must hold 60 FPS on capable hardware.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-504",
@@ -4267,7 +4336,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: >   * **45k enemies:** Standard ceiling; must hold 60 FPS on capable hardware.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: >   * **45k enemies:** Standard ceiling; must hold 60 FPS on capable hardware.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-505",
@@ -4278,7 +4347,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: >   * **60k enemies:** browser cap, not a design target. Check only for no crash, no memory growth and bounded GPU submission.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: >   * **60k enemies:** browser cap, not a design target. Check only for no crash, no memory growth and bounded GPU submission.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-506",
@@ -4289,7 +4358,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Compile real shaders and inspect real renders when visuals change.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Compile real shaders and inspect real renders when visuals change.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-507",
@@ -4300,7 +4369,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Never present a simulation benchmark as proof of player-device FPS, or a valid waveform as proof of a good sound.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Never present a simulation benchmark as proof of player-device FPS, or a valid waveform as proof of a good sound.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-508",
@@ -4311,7 +4380,7 @@
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "In a real browser, reproduce and inspect the complete rule: > * Before declaring a visual feature done, compare it against its approved mockup.; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Before declaring a visual feature done, compare it against its approved mockup.; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "H-opening",

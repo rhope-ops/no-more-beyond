@@ -1,12 +1,12 @@
 # Card conformance audit
 
-Source commit: `a749c087935761ead0cc707c4ed619d27bf449a4`. Editor SHA256: `c76b6a26717548b993f94790747ce59f152d16f8c715c1633cf80b5c8891f8dd`.
+Source commit: `ed184166a57b61cbde3708e722b0f2d8078090b7`. Editor SHA256: `c76b6a26717548b993f94790747ce59f152d16f8c715c1633cf80b5c8891f8dd`.
 
 Run: `python3 tools/audit_cards.py --json docs/audit/cards.json`. Exit 1 means discrepancies were found, not a harness crash.
 
 ## Method and limits
 
-All 61 records and every declared rank are inventoried, including inactive catalog cards. Ordinary ranks are exercised at all six offered rarities. For each tier, preceding ranks are actually taken in sequence. Special-card prerequisites are established before takeOffer. Each weapon group uses isolated seeded storage, fake time, disabled animation loop and sound. Numeric observations come from player state or actual cast products, never the card preview generator.
+All 61 records and every declared rank are inventoried, including inactive catalog cards. Ordinary ranks are exercised at all six numeric tiers. Tiers 4/5 are synthetic probes of editor tierRows: current ringRarity caps natural ordinary offers at tier 3. These extra probes do not establish natural reachability. For each tier, preceding ranks are actually taken in sequence. Special-card prerequisites are established before takeOffer. Each weapon group uses isolated seeded storage, fake time, disabled animation loop and sound. Numeric observations come from player state or actual cast products, never the card preview generator.
 
 The sync script transports text; it does not define the editor baseline generator. Rows are fixed-baseline transitions, not cumulative build values. Multipliers and additive increments are projected onto the printed baseline; runtime before/after are retained in JSON. Printed endpoint precision sets tolerance. Clamped cumulative values can therefore expose a row claiming a gain after a cap. Absolute mode/count claims use actual cast results. Blank or uninstrumented contracts are explicitly NOT MEASURABLE. Static prose and visual fidelity are not comprehensively machine-checked.
 
@@ -14,9 +14,9 @@ The editor still identifies Generation as `_multi`; the runner explicitly measur
 
 Editor/design conflict: editor Generation rows include tempo/power and Force rows claim Recurrence milestones; design §5 separates these. SLC/SWP Generation placeholders remain open (O-07/O-13). No source was chosen or repaired by this audit.
 
-Summary (individual claims, not cards): MATCH: 1682, MISMATCH: 972, NOT IMPLEMENTED: 24, NOT MEASURABLE: 366.
+Summary (individual claims, not cards): MATCH: 1687, MISMATCH: 973, NOT IMPLEMENTED: 24, NOT MEASURABLE: 360.
 
-Card-level worst status: MISMATCH: 27, NOT IMPLEMENTED: 11, MATCH: 18, NOT MEASURABLE: 5.
+Card-level worst status: MISMATCH: 28, NOT IMPLEMENTED: 11, MATCH: 22.
 
 ## Results
 
@@ -27,59 +27,59 @@ Each row below is one rank/tier; details show every nonmatching claim first. Ful
 | Card | Rank / tier | Status | Evidence |
 |---|---|---|---|
 | BMR_corioliseffect | 1 / None | NOT IMPLEMENTED 1 | implementation: — vs — (Catalog-only/inactive; intentionally unavailable. Massively increases round range. Significantly increases round penetration.) |
-| BMR_force | 10 / 0 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.6 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 10 / 1 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.78 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 10 / 2 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 5.05 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 10 / 3 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 5.44 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 10 / 4 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 5.92 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 10 / 5 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 6.7 vs 4.0 (multiplicative change at editor baseline) |
+| BMR_force | 10 / 0 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.6 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 10 / 1 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.78 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 10 / 2 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 5.05 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 10 / 3 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 5.44 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 10 / 4 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 5.92 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 10 / 5 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 6.7 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
 | BMR_force | 2 / 5 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.9 vs 4.535147392290249 (multiplicative change at editor baseline) |
 | BMR_force | 3 / 3 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.48 vs 4.428854875283446 (multiplicative change at editor baseline) |
 | BMR_force | 3 / 4 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.64 vs 4.1286827850442585 (multiplicative change at editor baseline) |
-| BMR_force | 3 / 5 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.9 vs 4.0 (multiplicative change at editor baseline) |
+| BMR_force | 3 / 5 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.9 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
 | BMR_force | 4 / 2 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.35 vs 4.319561861440943 (multiplicative change at editor baseline) |
-| BMR_force | 4 / 3 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.48 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 4 / 4 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.64 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 4 / 5 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.9 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 5 / 2 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.35 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 5 / 3 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.48 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 5 / 4 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.64 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 5 / 5 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.9 vs 4.0 (multiplicative change at editor baseline) |
+| BMR_force | 4 / 3 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.48 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 4 / 4 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.64 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 4 / 5 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.9 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 5 / 2 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.35 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 5 / 3 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.48 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 5 / 4 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.64 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 5 / 5 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.9 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
 | BMR_force | 6 / 1 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.26 vs 4.054893536227527 (multiplicative change at editor baseline) |
-| BMR_force | 6 / 2 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.35 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 6 / 3 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.48 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 6 / 4 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.64 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 6 / 5 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.9 vs 4.0 (multiplicative change at editor baseline) |
+| BMR_force | 6 / 2 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.35 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 6 / 3 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.48 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 6 / 4 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.64 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 6 / 5 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.9 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
 | BMR_force | 7 / 0 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.2 vs 4.145641092425708 (multiplicative change at editor baseline) |
-| BMR_force | 7 / 1 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.26 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 7 / 2 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.35 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 7 / 3 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.48 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 7 / 4 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.64 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 7 / 5 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.9 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 8 / 0 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.2 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 8 / 1 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.26 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 8 / 2 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.35 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 8 / 3 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.48 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 8 / 4 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.64 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 8 / 5 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.9 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 9 / 0 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.2 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 9 / 1 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.26 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 9 / 2 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.35 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 9 / 3 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.48 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 9 / 4 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.64 vs 4.0 (multiplicative change at editor baseline) |
-| BMR_force | 9 / 5 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.9 vs 4.0 (multiplicative change at editor baseline) |
+| BMR_force | 7 / 1 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.26 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 7 / 2 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.35 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 7 / 3 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.48 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 7 / 4 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.64 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 7 / 5 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.9 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 8 / 0 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.2 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 8 / 1 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.26 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 8 / 2 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.35 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 8 / 3 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.48 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 8 / 4 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.64 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 8 / 5 | MATCH 2, MISMATCH 1 | ROUND WIDTH: 4.9 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 9 / 0 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.2 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 9 / 1 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.26 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 9 / 2 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.35 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 9 / 3 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.48 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 9 / 4 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.64 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_force | 9 / 5 | MATCH 3, MISMATCH 1 | ROUND WIDTH: 4.9 vs 4.0 (multiplicative change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
 | BMR_generation | 1 / 0 | MISMATCH 1, MATCH 2 | gameId: BLK_multi vs BLK_generation (Legacy _multi identifier; measured renamed _generation card explicitly, not silently skipped.) |
 | BMR_generation | 1 / 1 | MATCH 1, MISMATCH 1 | CYCLE: 0.078s vs 0.085 (multiplicative change at editor baseline) |
 | BMR_generation | 1 / 2 | MATCH 1, MISMATCH 1 | CYCLE: 0.076s vs 0.085 (multiplicative change at editor baseline) |
 | BMR_generation | 1 / 3 | MATCH 1, MISMATCH 1 | CYCLE: 0.073s vs 0.085 (multiplicative change at editor baseline) |
 | BMR_generation | 1 / 4 | MISMATCH 2, MATCH 1 | gameId: BLK_multi vs BLK_generation (Legacy _multi identifier; measured renamed _generation card explicitly, not silently skipped.); CYCLE: 0.07s vs 0.085 (multiplicative change at editor baseline) |
 | BMR_generation | 1 / 5 | MISMATCH 2, MATCH 1 | gameId: BLK_multi vs BLK_generation (Legacy _multi identifier; measured renamed _generation card explicitly, not silently skipped.); CYCLE: 0.064s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 10 / 0 | MISMATCH 2 | PROJECTILES: 4 vs 1.0 (additive change at editor baseline); CYCLE: 0.071s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 10 / 1 | MISMATCH 2 | PROJECTILES: 4 vs 1.0 (additive change at editor baseline); CYCLE: 0.067s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 10 / 2 | MISMATCH 2 | PROJECTILES: 7 vs 1.0 (additive change at editor baseline); CYCLE: 0.061s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 10 / 3 | MISMATCH 2 | PROJECTILES: 7 vs 1.0 (additive change at editor baseline); CYCLE: 0.054s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 10 / 4 | MISMATCH 2 | PROJECTILES: 8 vs 1.0 (additive change at editor baseline); CYCLE: 0.047s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 10 / 5 | MISMATCH 2 | PROJECTILES: 8 vs 1.0 (additive change at editor baseline); CYCLE: 0.037s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 10 / 0 | MISMATCH 2 | PROJECTILES: 4 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.071s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 10 / 1 | MISMATCH 2 | PROJECTILES: 4 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.067s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 10 / 2 | MISMATCH 2 | PROJECTILES: 7 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.061s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 10 / 3 | MISMATCH 2 | PROJECTILES: 7 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.054s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 10 / 4 | MISMATCH 2 | PROJECTILES: 8 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.047s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 10 / 5 | MISMATCH 2 | PROJECTILES: 8 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.037s vs 0.085 (multiplicative change at editor baseline) |
 | BMR_generation | 2 / 1 | MATCH 1, MISMATCH 1 | CYCLE: 0.078s vs 0.085 (multiplicative change at editor baseline) |
 | BMR_generation | 2 / 2 | MATCH 1, MISMATCH 1 | CYCLE: 0.076s vs 0.085 (multiplicative change at editor baseline) |
 | BMR_generation | 2 / 3 | MATCH 1, MISMATCH 1 | CYCLE: 0.073s vs 0.085 (multiplicative change at editor baseline) |
@@ -90,40 +90,40 @@ Each row below is one rank/tier; details show every nonmatching claim first. Ful
 | BMR_generation | 3 / 2 | MATCH 1, MISMATCH 2 | CYCLE: 0.076s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
 | BMR_generation | 3 / 3 | MATCH 1, MISMATCH 2 | CYCLE: 0.073s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
 | BMR_generation | 3 / 4 | MISMATCH 3 | PROJECTILES: 4 vs 2.0 (additive change at editor baseline); CYCLE: 0.07s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
-| BMR_generation | 3 / 5 | MISMATCH 3 | PROJECTILES: 6 vs 1.0 (additive change at editor baseline); CYCLE: 0.064s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
+| BMR_generation | 3 / 5 | MISMATCH 3 | PROJECTILES: 6 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.064s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
 | BMR_generation | 4 / 1 | MATCH 1, MISMATCH 1 | CYCLE: 0.078s vs 0.085 (multiplicative change at editor baseline) |
 | BMR_generation | 4 / 2 | MISMATCH 2 | PROJECTILES: 3 vs 2.0 (additive change at editor baseline); CYCLE: 0.076s vs 0.085 (multiplicative change at editor baseline) |
 | BMR_generation | 4 / 3 | MISMATCH 2 | PROJECTILES: 3 vs 2.0 (additive change at editor baseline); CYCLE: 0.073s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 4 / 4 | MISMATCH 2 | PROJECTILES: 4 vs 1.0 (additive change at editor baseline); CYCLE: 0.07s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 4 / 5 | MISMATCH 2 | PROJECTILES: 6 vs 1.0 (additive change at editor baseline); CYCLE: 0.064s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 4 / 4 | MISMATCH 2 | PROJECTILES: 4 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.07s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 4 / 5 | MISMATCH 2 | PROJECTILES: 6 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.064s vs 0.085 (multiplicative change at editor baseline) |
 | BMR_generation | 5 / 1 | MATCH 1, MISMATCH 1 | CYCLE: 0.078s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 5 / 2 | MISMATCH 2 | PROJECTILES: 3 vs 1.0 (additive change at editor baseline); CYCLE: 0.076s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 5 / 3 | MISMATCH 2 | PROJECTILES: 3 vs 1.0 (additive change at editor baseline); CYCLE: 0.073s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 5 / 4 | MISMATCH 2 | PROJECTILES: 4 vs 1.0 (additive change at editor baseline); CYCLE: 0.07s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 5 / 5 | MISMATCH 2 | PROJECTILES: 6 vs 1.0 (additive change at editor baseline); CYCLE: 0.064s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 5 / 2 | MISMATCH 2 | PROJECTILES: 3 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.076s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 5 / 3 | MISMATCH 2 | PROJECTILES: 3 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.073s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 5 / 4 | MISMATCH 2 | PROJECTILES: 4 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.07s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 5 / 5 | MISMATCH 2 | PROJECTILES: 6 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.064s vs 0.085 (multiplicative change at editor baseline) |
 | BMR_generation | 6 / 0 | MATCH 2, MISMATCH 1 | MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
 | BMR_generation | 6 / 1 | MATCH 1, MISMATCH 2 | CYCLE: 0.078s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
-| BMR_generation | 6 / 2 | MISMATCH 3 | PROJECTILES: 3 vs 1.0 (additive change at editor baseline); CYCLE: 0.076s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
-| BMR_generation | 6 / 3 | MISMATCH 3 | PROJECTILES: 3 vs 1.0 (additive change at editor baseline); CYCLE: 0.073s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
-| BMR_generation | 6 / 4 | MISMATCH 3 | PROJECTILES: 4 vs 1.0 (additive change at editor baseline); CYCLE: 0.07s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
-| BMR_generation | 6 / 5 | MISMATCH 3 | PROJECTILES: 6 vs 1.0 (additive change at editor baseline); CYCLE: 0.064s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
+| BMR_generation | 6 / 2 | MISMATCH 3 | PROJECTILES: 3 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.076s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
+| BMR_generation | 6 / 3 | MISMATCH 3 | PROJECTILES: 3 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.073s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
+| BMR_generation | 6 / 4 | MISMATCH 3 | PROJECTILES: 4 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.07s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
+| BMR_generation | 6 / 5 | MISMATCH 3 | PROJECTILES: 6 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.064s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
 | BMR_generation | 7 / 1 | MATCH 1, MISMATCH 1 | CYCLE: 0.078s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 7 / 2 | MISMATCH 2 | PROJECTILES: 3 vs 1.0 (additive change at editor baseline); CYCLE: 0.076s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 7 / 3 | MISMATCH 2 | PROJECTILES: 3 vs 1.0 (additive change at editor baseline); CYCLE: 0.073s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 7 / 4 | MISMATCH 2 | PROJECTILES: 4 vs 1.0 (additive change at editor baseline); CYCLE: 0.07s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 7 / 5 | MISMATCH 2 | PROJECTILES: 6 vs 1.0 (additive change at editor baseline); CYCLE: 0.064s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 8 / 0 | MISMATCH 1, MATCH 1 | PROJECTILES: 2 vs 1.0 (additive change at editor baseline) |
-| BMR_generation | 8 / 1 | MISMATCH 2 | PROJECTILES: 2 vs 1.0 (additive change at editor baseline); CYCLE: 0.078s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 8 / 2 | MISMATCH 2 | PROJECTILES: 3 vs 1.0 (additive change at editor baseline); CYCLE: 0.076s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 8 / 3 | MISMATCH 2 | PROJECTILES: 3 vs 1.0 (additive change at editor baseline); CYCLE: 0.073s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 8 / 4 | MISMATCH 2 | PROJECTILES: 4 vs 1.0 (additive change at editor baseline); CYCLE: 0.07s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 8 / 5 | MISMATCH 2 | PROJECTILES: 6 vs 1.0 (additive change at editor baseline); CYCLE: 0.064s vs 0.085 (multiplicative change at editor baseline) |
-| BMR_generation | 9 / 0 | MISMATCH 2, MATCH 1 | PROJECTILES: 2 vs 1.0 (additive change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
-| BMR_generation | 9 / 1 | MISMATCH 3 | PROJECTILES: 2 vs 1.0 (additive change at editor baseline); CYCLE: 0.078s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
-| BMR_generation | 9 / 2 | MISMATCH 3 | PROJECTILES: 3 vs 1.0 (additive change at editor baseline); CYCLE: 0.076s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
-| BMR_generation | 9 / 3 | MISMATCH 3 | PROJECTILES: 3 vs 1.0 (additive change at editor baseline); CYCLE: 0.073s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
-| BMR_generation | 9 / 4 | MISMATCH 3 | PROJECTILES: 4 vs 1.0 (additive change at editor baseline); CYCLE: 0.07s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
-| BMR_generation | 9 / 5 | MISMATCH 3 | PROJECTILES: 6 vs 1.0 (additive change at editor baseline); CYCLE: 0.064s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
+| BMR_generation | 7 / 2 | MISMATCH 2 | PROJECTILES: 3 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.076s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 7 / 3 | MISMATCH 2 | PROJECTILES: 3 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.073s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 7 / 4 | MISMATCH 2 | PROJECTILES: 4 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.07s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 7 / 5 | MISMATCH 2 | PROJECTILES: 6 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.064s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 8 / 0 | MISMATCH 1, MATCH 1 | PROJECTILES: 2 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade) |
+| BMR_generation | 8 / 1 | MISMATCH 2 | PROJECTILES: 2 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.078s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 8 / 2 | MISMATCH 2 | PROJECTILES: 3 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.076s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 8 / 3 | MISMATCH 2 | PROJECTILES: 3 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.073s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 8 / 4 | MISMATCH 2 | PROJECTILES: 4 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.07s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 8 / 5 | MISMATCH 2 | PROJECTILES: 6 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.064s vs 0.085 (multiplicative change at editor baseline) |
+| BMR_generation | 9 / 0 | MISMATCH 2, MATCH 1 | PROJECTILES: 2 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
+| BMR_generation | 9 / 1 | MISMATCH 3 | PROJECTILES: 2 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.078s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
+| BMR_generation | 9 / 2 | MISMATCH 3 | PROJECTILES: 3 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.076s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
+| BMR_generation | 9 / 3 | MISMATCH 3 | PROJECTILES: 3 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.073s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
+| BMR_generation | 9 / 4 | MISMATCH 3 | PROJECTILES: 4 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.07s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
+| BMR_generation | 9 / 5 | MISMATCH 3 | PROJECTILES: 6 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 0.064s vs 0.085 (multiplicative change at editor baseline); MILESTONE / PIERCE: 2 vs 1.0 (additive change at editor baseline) |
 | BMR_recurrence | 1 / 0 | MISMATCH 1, NOT MEASURABLE 1 | active flag: False vs True (Inactive editor recurrence definition exists and is eligible in runtime.); per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
 | BMR_recurrence | 1 / 4 | MISMATCH 1, NOT MEASURABLE 1 | active flag: False vs True (Inactive editor recurrence definition exists and is eligible in runtime.); per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
 | BMR_recurrence | 1 / 5 | MISMATCH 1, NOT MEASURABLE 1 | active flag: False vs True (Inactive editor recurrence definition exists and is eligible in runtime.); per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
@@ -251,10 +251,10 @@ Each row below is one rank/tier; details show every nonmatching claim first. Ful
 | CLR_generation | 1 / 5 | MISMATCH 2, MATCH 1 | gameId: CLR_multi vs CLR_generation (Legacy _multi identifier; measured renamed _generation card explicitly, not silently skipped.); CYCLE: 6.813s vs 9.0 (multiplicative change at editor baseline) |
 | CLR_generation | 10 / 0 | MATCH 1, MISMATCH 1 | CYCLE: 7.475s vs 9.0 (multiplicative change at editor baseline) |
 | CLR_generation | 10 / 1 | MATCH 1, MISMATCH 1 | CYCLE: 7.07s vs 9.0 (multiplicative change at editor baseline) |
-| CLR_generation | 10 / 2 | MISMATCH 2 | FOLLOW-UP RUPTURES: 6 vs 0.0 (additive change at editor baseline); CYCLE: 6.504s vs 9.0 (multiplicative change at editor baseline) |
-| CLR_generation | 10 / 3 | MISMATCH 2 | FOLLOW-UP RUPTURES: 6 vs 0.0 (additive change at editor baseline); CYCLE: 5.765s vs 9.0 (multiplicative change at editor baseline) |
-| CLR_generation | 10 / 4 | MISMATCH 2 | FOLLOW-UP RUPTURES: 9 vs 0.0 (additive change at editor baseline); CYCLE: 4.969s vs 9.0 (multiplicative change at editor baseline) |
-| CLR_generation | 10 / 5 | MISMATCH 2 | FOLLOW-UP RUPTURES: 12 vs 0.0 (additive change at editor baseline); CYCLE: 3.904s vs 9.0 (multiplicative change at editor baseline) |
+| CLR_generation | 10 / 2 | MISMATCH 2 | FOLLOW-UP RUPTURES: 6 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 6.504s vs 9.0 (multiplicative change at editor baseline) |
+| CLR_generation | 10 / 3 | MISMATCH 2 | FOLLOW-UP RUPTURES: 6 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 5.765s vs 9.0 (multiplicative change at editor baseline) |
+| CLR_generation | 10 / 4 | MISMATCH 2 | FOLLOW-UP RUPTURES: 9 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 4.969s vs 9.0 (multiplicative change at editor baseline) |
+| CLR_generation | 10 / 5 | MISMATCH 2 | FOLLOW-UP RUPTURES: 12 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 3.904s vs 9.0 (multiplicative change at editor baseline) |
 | CLR_generation | 2 / 0 | MATCH 1, MISMATCH 1 | CYCLE: 8.46s vs 9.0 (multiplicative change at editor baseline) |
 | CLR_generation | 2 / 1 | MATCH 1, MISMATCH 1 | CYCLE: 8.304s vs 9.0 (multiplicative change at editor baseline) |
 | CLR_generation | 2 / 2 | MATCH 1, MISMATCH 1 | CYCLE: 8.076s vs 9.0 (multiplicative change at editor baseline) |
@@ -272,43 +272,43 @@ Each row below is one rank/tier; details show every nonmatching claim first. Ful
 | CLR_generation | 4 / 2 | MATCH 1, MISMATCH 1 | CYCLE: 8.076s vs 9.0 (multiplicative change at editor baseline) |
 | CLR_generation | 4 / 3 | MATCH 1, MISMATCH 1 | CYCLE: 7.758s vs 9.0 (multiplicative change at editor baseline) |
 | CLR_generation | 4 / 4 | MATCH 1, MISMATCH 1 | CYCLE: 7.383s vs 9.0 (multiplicative change at editor baseline) |
-| CLR_generation | 4 / 5 | MISMATCH 2 | FOLLOW-UP RUPTURES: 5 vs 0.0 (additive change at editor baseline); CYCLE: 6.813s vs 9.0 (multiplicative change at editor baseline) |
+| CLR_generation | 4 / 5 | MISMATCH 2 | FOLLOW-UP RUPTURES: 5 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 6.813s vs 9.0 (multiplicative change at editor baseline) |
 | CLR_generation | 5 / 0 | MATCH 1, MISMATCH 1 | CYCLE: 8.46s vs 9.0 (multiplicative change at editor baseline) |
 | CLR_generation | 5 / 1 | MATCH 1, MISMATCH 1 | CYCLE: 8.304s vs 9.0 (multiplicative change at editor baseline) |
 | CLR_generation | 5 / 2 | MATCH 1, MISMATCH 1 | CYCLE: 8.076s vs 9.0 (multiplicative change at editor baseline) |
 | CLR_generation | 5 / 3 | MATCH 1, MISMATCH 1 | CYCLE: 7.758s vs 9.0 (multiplicative change at editor baseline) |
-| CLR_generation | 5 / 4 | MISMATCH 2 | FOLLOW-UP RUPTURES: 3 vs 0.0 (additive change at editor baseline); CYCLE: 7.383s vs 9.0 (multiplicative change at editor baseline) |
-| CLR_generation | 5 / 5 | MISMATCH 2 | FOLLOW-UP RUPTURES: 5 vs 0.0 (additive change at editor baseline); CYCLE: 6.813s vs 9.0 (multiplicative change at editor baseline) |
+| CLR_generation | 5 / 4 | MISMATCH 2 | FOLLOW-UP RUPTURES: 3 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 7.383s vs 9.0 (multiplicative change at editor baseline) |
+| CLR_generation | 5 / 5 | MISMATCH 2 | FOLLOW-UP RUPTURES: 5 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 6.813s vs 9.0 (multiplicative change at editor baseline) |
 | CLR_generation | 6 / 0 | MATCH 1, MISMATCH 2 | CYCLE: 8.46s vs 9.0 (multiplicative change at editor baseline); FULL CHARGE: 0.84s vs 1.17 (multiplicative change at editor baseline) |
 | CLR_generation | 6 / 1 | MATCH 1, MISMATCH 2 | CYCLE: 8.304s vs 9.0 (multiplicative change at editor baseline); FULL CHARGE: 0.84s vs 1.17 (multiplicative change at editor baseline) |
 | CLR_generation | 6 / 2 | MATCH 1, MISMATCH 2 | CYCLE: 8.076s vs 9.0 (multiplicative change at editor baseline); FULL CHARGE: 0.84s vs 1.17 (multiplicative change at editor baseline) |
 | CLR_generation | 6 / 3 | MATCH 1, MISMATCH 2 | CYCLE: 7.758s vs 9.0 (multiplicative change at editor baseline); FULL CHARGE: 0.84s vs 1.17 (multiplicative change at editor baseline) |
-| CLR_generation | 6 / 4 | MISMATCH 3 | FOLLOW-UP RUPTURES: 3 vs 0.0 (additive change at editor baseline); CYCLE: 7.383s vs 9.0 (multiplicative change at editor baseline); FULL CHARGE: 0.84s vs 1.17 (multiplicative change at editor baseline) |
-| CLR_generation | 6 / 5 | MISMATCH 3 | FOLLOW-UP RUPTURES: 5 vs 0.0 (additive change at editor baseline); CYCLE: 6.813s vs 9.0 (multiplicative change at editor baseline); FULL CHARGE: 0.84s vs 1.17 (multiplicative change at editor baseline) |
+| CLR_generation | 6 / 4 | MISMATCH 3 | FOLLOW-UP RUPTURES: 3 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 7.383s vs 9.0 (multiplicative change at editor baseline); FULL CHARGE: 0.84s vs 1.17 (multiplicative change at editor baseline) |
+| CLR_generation | 6 / 5 | MISMATCH 3 | FOLLOW-UP RUPTURES: 5 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 6.813s vs 9.0 (multiplicative change at editor baseline); FULL CHARGE: 0.84s vs 1.17 (multiplicative change at editor baseline) |
 | CLR_generation | 7 / 0 | MATCH 1, MISMATCH 1 | CYCLE: 8.46s vs 9.0 (multiplicative change at editor baseline) |
 | CLR_generation | 7 / 1 | MATCH 1, MISMATCH 1 | CYCLE: 8.304s vs 9.0 (multiplicative change at editor baseline) |
-| CLR_generation | 7 / 2 | MISMATCH 2 | FOLLOW-UP RUPTURES: 2 vs 0.0 (additive change at editor baseline); CYCLE: 8.076s vs 9.0 (multiplicative change at editor baseline) |
-| CLR_generation | 7 / 3 | MISMATCH 2 | FOLLOW-UP RUPTURES: 2 vs 0.0 (additive change at editor baseline); CYCLE: 7.758s vs 9.0 (multiplicative change at editor baseline) |
-| CLR_generation | 7 / 4 | MISMATCH 2 | FOLLOW-UP RUPTURES: 3 vs 0.0 (additive change at editor baseline); CYCLE: 7.383s vs 9.0 (multiplicative change at editor baseline) |
-| CLR_generation | 7 / 5 | MISMATCH 2 | FOLLOW-UP RUPTURES: 5 vs 0.0 (additive change at editor baseline); CYCLE: 6.813s vs 9.0 (multiplicative change at editor baseline) |
+| CLR_generation | 7 / 2 | MISMATCH 2 | FOLLOW-UP RUPTURES: 2 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 8.076s vs 9.0 (multiplicative change at editor baseline) |
+| CLR_generation | 7 / 3 | MISMATCH 2 | FOLLOW-UP RUPTURES: 2 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 7.758s vs 9.0 (multiplicative change at editor baseline) |
+| CLR_generation | 7 / 4 | MISMATCH 2 | FOLLOW-UP RUPTURES: 3 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 7.383s vs 9.0 (multiplicative change at editor baseline) |
+| CLR_generation | 7 / 5 | MISMATCH 2 | FOLLOW-UP RUPTURES: 5 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 6.813s vs 9.0 (multiplicative change at editor baseline) |
 | CLR_generation | 8 / 0 | MATCH 1, MISMATCH 1 | CYCLE: 8.46s vs 9.0 (multiplicative change at editor baseline) |
 | CLR_generation | 8 / 1 | MATCH 1, MISMATCH 1 | CYCLE: 8.304s vs 9.0 (multiplicative change at editor baseline) |
-| CLR_generation | 8 / 2 | MISMATCH 2 | FOLLOW-UP RUPTURES: 2 vs 0.0 (additive change at editor baseline); CYCLE: 8.076s vs 9.0 (multiplicative change at editor baseline) |
-| CLR_generation | 8 / 3 | MISMATCH 2 | FOLLOW-UP RUPTURES: 2 vs 0.0 (additive change at editor baseline); CYCLE: 7.758s vs 9.0 (multiplicative change at editor baseline) |
-| CLR_generation | 8 / 4 | MISMATCH 2 | FOLLOW-UP RUPTURES: 3 vs 0.0 (additive change at editor baseline); CYCLE: 7.383s vs 9.0 (multiplicative change at editor baseline) |
-| CLR_generation | 8 / 5 | MISMATCH 2 | FOLLOW-UP RUPTURES: 5 vs 0.0 (additive change at editor baseline); CYCLE: 6.813s vs 9.0 (multiplicative change at editor baseline) |
+| CLR_generation | 8 / 2 | MISMATCH 2 | FOLLOW-UP RUPTURES: 2 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 8.076s vs 9.0 (multiplicative change at editor baseline) |
+| CLR_generation | 8 / 3 | MISMATCH 2 | FOLLOW-UP RUPTURES: 2 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 7.758s vs 9.0 (multiplicative change at editor baseline) |
+| CLR_generation | 8 / 4 | MISMATCH 2 | FOLLOW-UP RUPTURES: 3 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 7.383s vs 9.0 (multiplicative change at editor baseline) |
+| CLR_generation | 8 / 5 | MISMATCH 2 | FOLLOW-UP RUPTURES: 5 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 6.813s vs 9.0 (multiplicative change at editor baseline) |
 | CLR_generation | 9 / 0 | MATCH 1, MISMATCH 2 | CYCLE: 8.46s vs 9.0 (multiplicative change at editor baseline); FULL CHARGE: 0.5s vs 0.84 (multiplicative change at editor baseline) |
 | CLR_generation | 9 / 1 | MATCH 1, MISMATCH 2 | CYCLE: 8.304s vs 9.0 (multiplicative change at editor baseline); FULL CHARGE: 0.5s vs 0.84 (multiplicative change at editor baseline) |
-| CLR_generation | 9 / 2 | MISMATCH 3 | FOLLOW-UP RUPTURES: 2 vs 0.0 (additive change at editor baseline); CYCLE: 8.076s vs 9.0 (multiplicative change at editor baseline); FULL CHARGE: 0.5s vs 0.84 (multiplicative change at editor baseline) |
-| CLR_generation | 9 / 3 | MISMATCH 3 | FOLLOW-UP RUPTURES: 2 vs 0.0 (additive change at editor baseline); CYCLE: 7.758s vs 9.0 (multiplicative change at editor baseline); FULL CHARGE: 0.5s vs 0.84 (multiplicative change at editor baseline) |
-| CLR_generation | 9 / 4 | MISMATCH 3 | FOLLOW-UP RUPTURES: 3 vs 0.0 (additive change at editor baseline); CYCLE: 7.383s vs 9.0 (multiplicative change at editor baseline); FULL CHARGE: 0.5s vs 0.84 (multiplicative change at editor baseline) |
-| CLR_generation | 9 / 5 | MISMATCH 3 | FOLLOW-UP RUPTURES: 5 vs 0.0 (additive change at editor baseline); CYCLE: 6.813s vs 9.0 (multiplicative change at editor baseline); FULL CHARGE: 0.5s vs 0.84 (multiplicative change at editor baseline) |
+| CLR_generation | 9 / 2 | MISMATCH 3 | FOLLOW-UP RUPTURES: 2 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 8.076s vs 9.0 (multiplicative change at editor baseline); FULL CHARGE: 0.5s vs 0.84 (multiplicative change at editor baseline) |
+| CLR_generation | 9 / 3 | MISMATCH 3 | FOLLOW-UP RUPTURES: 2 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 7.758s vs 9.0 (multiplicative change at editor baseline); FULL CHARGE: 0.5s vs 0.84 (multiplicative change at editor baseline) |
+| CLR_generation | 9 / 4 | MISMATCH 3 | FOLLOW-UP RUPTURES: 3 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 7.383s vs 9.0 (multiplicative change at editor baseline); FULL CHARGE: 0.5s vs 0.84 (multiplicative change at editor baseline) |
+| CLR_generation | 9 / 5 | MISMATCH 3 | FOLLOW-UP RUPTURES: 5 vs 0.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 6.813s vs 9.0 (multiplicative change at editor baseline); FULL CHARGE: 0.5s vs 0.84 (multiplicative change at editor baseline) |
 | CLR_prompt_critical | 1 / None | NOT IMPLEMENTED 1 | implementation: — vs — (Catalog-only/inactive; intentionally unavailable. CLR recharges twice as fast and reaches full charge in 0.25s.) |
 | CLR_recurrence | 1 / 0 | MISMATCH 1, NOT MEASURABLE 1 | active flag: False vs True (Inactive editor recurrence definition exists and is eligible in runtime.); per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
 | CLR_recurrence | 1 / 4 | MISMATCH 1, NOT MEASURABLE 1 | active flag: False vs True (Inactive editor recurrence definition exists and is eligible in runtime.); per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
 | CLR_recurrence | 1 / 5 | MISMATCH 1, NOT MEASURABLE 1 | active flag: False vs True (Inactive editor recurrence definition exists and is eligible in runtime.); per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
 | CLR_culmination | 1 / 5 | MATCH 1 | All measured claims match (see JSON). |
-| CLR_delta_p | 1 / 4 | NOT MEASURABLE 2 | TRANSFER PRESSURE: 45% vs None (No independent isolated cast metric implemented; preview text is not measurement.); TRANSFER RANGE: 130 vs None (No independent isolated cast metric implemented; preview text is not measurement.) |
+| CLR_delta_p | 1 / 4 | MATCH 2 | All measured claims match (see JSON). |
 | CLR_force | 1 / 0 | MATCH 3 | All measured claims match (see JSON). |
 | CLR_force | 1 / 1 | MATCH 3 | All measured claims match (see JSON). |
 | CLR_force | 1 / 2 | MATCH 3 | All measured claims match (see JSON). |
@@ -449,8 +449,8 @@ Each row below is one rank/tier; details show every nonmatching claim first. Ful
 | DRN_generation | 10 / 1 | MATCH 1, MISMATCH 1 | CYCLE: 10.998s vs 14.0 (multiplicative change at editor baseline) |
 | DRN_generation | 10 / 2 | MISMATCH 2 | DRONES: 7 vs 6.0 (additive change at editor baseline); CYCLE: 10.117s vs 14.0 (multiplicative change at editor baseline) |
 | DRN_generation | 10 / 3 | MISMATCH 2 | DRONES: 7 vs 6.0 (additive change at editor baseline); CYCLE: 8.967s vs 14.0 (multiplicative change at editor baseline) |
-| DRN_generation | 10 / 4 | MISMATCH 2 | DRONES: 10 vs 1.0 (additive change at editor baseline); CYCLE: 7.73s vs 14.0 (multiplicative change at editor baseline) |
-| DRN_generation | 10 / 5 | MISMATCH 2 | DRONES: 16 vs 1.0 (additive change at editor baseline); CYCLE: 6.072s vs 14.0 (multiplicative change at editor baseline) |
+| DRN_generation | 10 / 4 | MISMATCH 2 | DRONES: 10 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 7.73s vs 14.0 (multiplicative change at editor baseline) |
+| DRN_generation | 10 / 5 | MISMATCH 2 | DRONES: 16 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 6.072s vs 14.0 (multiplicative change at editor baseline) |
 | DRN_generation | 2 / 0 | MATCH 1, MISMATCH 1 | CYCLE: 13.16s vs 14.0 (multiplicative change at editor baseline) |
 | DRN_generation | 2 / 1 | MATCH 1, MISMATCH 1 | CYCLE: 12.918s vs 14.0 (multiplicative change at editor baseline) |
 | DRN_generation | 2 / 2 | MATCH 1, MISMATCH 1 | CYCLE: 12.563s vs 14.0 (multiplicative change at editor baseline) |
@@ -480,25 +480,26 @@ Each row below is one rank/tier; details show every nonmatching claim first. Ful
 | DRN_generation | 6 / 2 | MATCH 1, MISMATCH 2 | CYCLE: 12.563s vs 14.0 (multiplicative change at editor baseline); MANUAL ORBITS: 4 vs 3.0 (additive change at editor baseline) |
 | DRN_generation | 6 / 3 | MATCH 1, MISMATCH 2 | CYCLE: 12.068s vs 14.0 (multiplicative change at editor baseline); MANUAL ORBITS: 4 vs 3.0 (additive change at editor baseline) |
 | DRN_generation | 6 / 4 | MATCH 1, MISMATCH 2 | CYCLE: 11.485s vs 14.0 (multiplicative change at editor baseline); MANUAL ORBITS: 4 vs 3.0 (additive change at editor baseline) |
-| DRN_generation | 6 / 5 | MISMATCH 3 | DRONES: 6 vs 1.0 (additive change at editor baseline); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline); MANUAL ORBITS: 4 vs 3.0 (additive change at editor baseline) |
+| DRN_generation | 6 / 5 | MISMATCH 3 | DRONES: 6 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline); MANUAL ORBITS: 4 vs 3.0 (additive change at editor baseline) |
 | DRN_generation | 7 / 0 | MATCH 1, MISMATCH 1 | CYCLE: 13.16s vs 14.0 (multiplicative change at editor baseline) |
 | DRN_generation | 7 / 1 | MATCH 1, MISMATCH 1 | CYCLE: 12.918s vs 14.0 (multiplicative change at editor baseline) |
 | DRN_generation | 7 / 2 | MATCH 1, MISMATCH 1 | CYCLE: 12.563s vs 14.0 (multiplicative change at editor baseline) |
 | DRN_generation | 7 / 3 | MATCH 1, MISMATCH 1 | CYCLE: 12.068s vs 14.0 (multiplicative change at editor baseline) |
 | DRN_generation | 7 / 4 | MATCH 1, MISMATCH 1 | CYCLE: 11.485s vs 14.0 (multiplicative change at editor baseline) |
-| DRN_generation | 7 / 5 | MISMATCH 2 | DRONES: 6 vs 1.0 (additive change at editor baseline); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline) |
+| DRN_generation | 7 / 5 | MISMATCH 2 | DRONES: 6 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline) |
 | DRN_generation | 8 / 0 | MATCH 1, MISMATCH 1 | CYCLE: 13.16s vs 14.0 (multiplicative change at editor baseline) |
 | DRN_generation | 8 / 1 | MATCH 1, MISMATCH 1 | CYCLE: 12.918s vs 14.0 (multiplicative change at editor baseline) |
 | DRN_generation | 8 / 2 | MATCH 1, MISMATCH 1 | CYCLE: 12.563s vs 14.0 (multiplicative change at editor baseline) |
 | DRN_generation | 8 / 3 | MATCH 1, MISMATCH 1 | CYCLE: 12.068s vs 14.0 (multiplicative change at editor baseline) |
 | DRN_generation | 8 / 4 | MISMATCH 2 | DRONES: 4 vs 3.0 (additive change at editor baseline); CYCLE: 11.485s vs 14.0 (multiplicative change at editor baseline) |
-| DRN_generation | 8 / 5 | MISMATCH 2 | DRONES: 6 vs 1.0 (additive change at editor baseline); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline) |
+| DRN_generation | 8 / 5 | MISMATCH 2 | DRONES: 6 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline) |
 | DRN_generation | 9 / 0 | MATCH 1, MISMATCH 2 | CYCLE: 13.16s vs 14.0 (multiplicative change at editor baseline); MANUAL ORBITS: 5 vs 4.0 (additive change at editor baseline) |
 | DRN_generation | 9 / 1 | MATCH 1, MISMATCH 2 | CYCLE: 12.918s vs 14.0 (multiplicative change at editor baseline); MANUAL ORBITS: 5 vs 4.0 (additive change at editor baseline) |
 | DRN_generation | 9 / 2 | MATCH 1, MISMATCH 2 | CYCLE: 12.563s vs 14.0 (multiplicative change at editor baseline); MANUAL ORBITS: 5 vs 4.0 (additive change at editor baseline) |
 | DRN_generation | 9 / 3 | MATCH 1, MISMATCH 2 | CYCLE: 12.068s vs 14.0 (multiplicative change at editor baseline); MANUAL ORBITS: 5 vs 4.0 (additive change at editor baseline) |
-| DRN_generation | 9 / 4 | MISMATCH 3 | DRONES: 4 vs 1.0 (additive change at editor baseline); CYCLE: 11.485s vs 14.0 (multiplicative change at editor baseline); MANUAL ORBITS: 5 vs 4.0 (additive change at editor baseline) |
-| DRN_generation | 9 / 5 | MISMATCH 3 | DRONES: 6 vs 1.0 (additive change at editor baseline); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline); MANUAL ORBITS: 5 vs 4.0 (additive change at editor baseline) |
+| DRN_generation | 9 / 4 | MISMATCH 3 | DRONES: 4 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 11.485s vs 14.0 (multiplicative change at editor baseline); MANUAL ORBITS: 5 vs 4.0 (additive change at editor baseline) |
+| DRN_generation | 9 / 5 | MISMATCH 3 | DRONES: 6 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline); MANUAL ORBITS: 5 vs 4.0 (additive change at editor baseline) |
+| DRN_lightcrown | 1 / 5 | MATCH 2, MISMATCH 1 | DRONES: 3 vs 9.0 (additive change at editor baseline) |
 | DRN_recurrence | 1 / 0 | MISMATCH 1, NOT MEASURABLE 1 | active flag: False vs True (Inactive editor recurrence definition exists and is eligible in runtime.); per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
 | DRN_recurrence | 1 / 4 | MISMATCH 1, NOT MEASURABLE 1 | active flag: False vs True (Inactive editor recurrence definition exists and is eligible in runtime.); per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
 | DRN_recurrence | 1 / 5 | MISMATCH 1, NOT MEASURABLE 1 | active flag: False vs True (Inactive editor recurrence definition exists and is eligible in runtime.); per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
@@ -538,7 +539,6 @@ Each row below is one rank/tier; details show every nonmatching claim first. Ful
 | DRN_force | 8 / 3 | MATCH 3 | All measured claims match (see JSON). |
 | DRN_force | 8 / 4 | MATCH 3 | All measured claims match (see JSON). |
 | DRN_force | 8 / 5 | MATCH 3 | All measured claims match (see JSON). |
-| DRN_lightcrown | 1 / 5 | NOT MEASURABLE 1, MATCH 2 | FORMATIONS: 3 vs None (No independent isolated cast metric implemented; preview text is not measurement.) |
 | DRN_recurrence | 1 / 1 | NOT MEASURABLE 1 | per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
 | DRN_recurrence | 1 / 2 | NOT MEASURABLE 1 | per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
 | DRN_recurrence | 1 / 3 | NOT MEASURABLE 1 | per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
@@ -597,7 +597,7 @@ Each row below is one rank/tier; details show every nonmatching claim first. Ful
 | DRN_recurrence | 9 / 4 | NOT MEASURABLE 1 | per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
 | DRN_recurrence | 9 / 5 | NOT MEASURABLE 1 | per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
 | acquire_DRN | 1 / 0 | MATCH 1 | All measured claims match (see JSON). |
-| drnAutomation | 1 / 4 | MATCH 1, NOT MEASURABLE 1 | SOURCE DAMAGE: 50% vs None (No independent isolated cast metric implemented; preview text is not measurement.) |
+| drnAutomation | 1 / 4 | MATCH 2 | All measured claims match (see JSON). |
 
 ### NAM
 
@@ -630,10 +630,10 @@ Each row below is one rank/tier; details show every nonmatching claim first. Ful
 | NAM_generation | 1 / 5 | MISMATCH 2, MATCH 1 | gameId: NAM_multi vs NAM_generation (Legacy _multi identifier; measured renamed _generation card explicitly, not silently skipped.); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline) |
 | NAM_generation | 10 / 0 | MISMATCH 2 | CORES: 4 vs 3.0 (additive change at editor baseline); CYCLE: 11.628s vs 14.0 (multiplicative change at editor baseline) |
 | NAM_generation | 10 / 1 | MISMATCH 2 | CORES: 4 vs 3.0 (additive change at editor baseline); CYCLE: 10.998s vs 14.0 (multiplicative change at editor baseline) |
-| NAM_generation | 10 / 2 | MISMATCH 2 | CORES: 7 vs 1.0 (additive change at editor baseline); CYCLE: 10.117s vs 14.0 (multiplicative change at editor baseline) |
-| NAM_generation | 10 / 3 | MISMATCH 2 | CORES: 7 vs 1.0 (additive change at editor baseline); CYCLE: 8.967s vs 14.0 (multiplicative change at editor baseline) |
-| NAM_generation | 10 / 4 | MISMATCH 2 | CORES: 10 vs 1.0 (additive change at editor baseline); CYCLE: 7.73s vs 14.0 (multiplicative change at editor baseline) |
-| NAM_generation | 10 / 5 | MISMATCH 2 | CORES: 12 vs 1.0 (additive change at editor baseline); CYCLE: 6.072s vs 14.0 (multiplicative change at editor baseline) |
+| NAM_generation | 10 / 2 | MISMATCH 2 | CORES: 7 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 10.117s vs 14.0 (multiplicative change at editor baseline) |
+| NAM_generation | 10 / 3 | MISMATCH 2 | CORES: 7 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 8.967s vs 14.0 (multiplicative change at editor baseline) |
+| NAM_generation | 10 / 4 | MISMATCH 2 | CORES: 10 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 7.73s vs 14.0 (multiplicative change at editor baseline) |
+| NAM_generation | 10 / 5 | MISMATCH 2 | CORES: 12 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 6.072s vs 14.0 (multiplicative change at editor baseline) |
 | NAM_generation | 2 / 0 | MATCH 1, MISMATCH 1 | CYCLE: 13.16s vs 14.0 (multiplicative change at editor baseline) |
 | NAM_generation | 2 / 1 | MATCH 1, MISMATCH 1 | CYCLE: 12.918s vs 14.0 (multiplicative change at editor baseline) |
 | NAM_generation | 2 / 2 | MATCH 1, MISMATCH 1 | CYCLE: 12.563s vs 14.0 (multiplicative change at editor baseline) |
@@ -651,37 +651,37 @@ Each row below is one rank/tier; details show every nonmatching claim first. Ful
 | NAM_generation | 4 / 2 | MATCH 1, MISMATCH 1 | CYCLE: 12.563s vs 14.0 (multiplicative change at editor baseline) |
 | NAM_generation | 4 / 3 | MATCH 1, MISMATCH 1 | CYCLE: 12.068s vs 14.0 (multiplicative change at editor baseline) |
 | NAM_generation | 4 / 4 | MISMATCH 2 | CORES: 4 vs 3.0 (additive change at editor baseline); CYCLE: 11.485s vs 14.0 (multiplicative change at editor baseline) |
-| NAM_generation | 4 / 5 | MISMATCH 2 | CORES: 6 vs 1.0 (additive change at editor baseline); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline) |
+| NAM_generation | 4 / 5 | MISMATCH 2 | CORES: 6 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline) |
 | NAM_generation | 5 / 0 | MATCH 1, MISMATCH 1 | CYCLE: 13.16s vs 14.0 (multiplicative change at editor baseline) |
 | NAM_generation | 5 / 1 | MATCH 1, MISMATCH 1 | CYCLE: 12.918s vs 14.0 (multiplicative change at editor baseline) |
 | NAM_generation | 5 / 2 | MATCH 1, MISMATCH 1 | CYCLE: 12.563s vs 14.0 (multiplicative change at editor baseline) |
 | NAM_generation | 5 / 3 | MATCH 1, MISMATCH 1 | CYCLE: 12.068s vs 14.0 (multiplicative change at editor baseline) |
-| NAM_generation | 5 / 4 | MISMATCH 2 | CORES: 4 vs 1.0 (additive change at editor baseline); CYCLE: 11.485s vs 14.0 (multiplicative change at editor baseline) |
-| NAM_generation | 5 / 5 | MISMATCH 2 | CORES: 6 vs 1.0 (additive change at editor baseline); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline) |
+| NAM_generation | 5 / 4 | MISMATCH 2 | CORES: 4 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 11.485s vs 14.0 (multiplicative change at editor baseline) |
+| NAM_generation | 5 / 5 | MISMATCH 2 | CORES: 6 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline) |
 | NAM_generation | 6 / 0 | MATCH 1, MISMATCH 2 | CYCLE: 13.16s vs 14.0 (multiplicative change at editor baseline); PULL DURATION: 2.66s vs 2.33 (multiplicative change at editor baseline) |
 | NAM_generation | 6 / 1 | MATCH 1, MISMATCH 2 | CYCLE: 12.918s vs 14.0 (multiplicative change at editor baseline); PULL DURATION: 2.66s vs 2.33 (multiplicative change at editor baseline) |
 | NAM_generation | 6 / 2 | MISMATCH 3 | CORES: 3 vs 2.0 (additive change at editor baseline); CYCLE: 12.563s vs 14.0 (multiplicative change at editor baseline); PULL DURATION: 2.66s vs 2.33 (multiplicative change at editor baseline) |
 | NAM_generation | 6 / 3 | MISMATCH 3 | CORES: 3 vs 2.0 (additive change at editor baseline); CYCLE: 12.068s vs 14.0 (multiplicative change at editor baseline); PULL DURATION: 2.66s vs 2.33 (multiplicative change at editor baseline) |
-| NAM_generation | 6 / 4 | MISMATCH 3 | CORES: 4 vs 1.0 (additive change at editor baseline); CYCLE: 11.485s vs 14.0 (multiplicative change at editor baseline); PULL DURATION: 2.66s vs 2.33 (multiplicative change at editor baseline) |
-| NAM_generation | 6 / 5 | MISMATCH 3 | CORES: 6 vs 1.0 (additive change at editor baseline); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline); PULL DURATION: 2.66s vs 2.33 (multiplicative change at editor baseline) |
+| NAM_generation | 6 / 4 | MISMATCH 3 | CORES: 4 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 11.485s vs 14.0 (multiplicative change at editor baseline); PULL DURATION: 2.66s vs 2.33 (multiplicative change at editor baseline) |
+| NAM_generation | 6 / 5 | MISMATCH 3 | CORES: 6 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline); PULL DURATION: 2.66s vs 2.33 (multiplicative change at editor baseline) |
 | NAM_generation | 7 / 0 | MATCH 1, MISMATCH 1 | CYCLE: 13.16s vs 14.0 (multiplicative change at editor baseline) |
 | NAM_generation | 7 / 1 | MATCH 1, MISMATCH 1 | CYCLE: 12.918s vs 14.0 (multiplicative change at editor baseline) |
-| NAM_generation | 7 / 2 | MISMATCH 2 | CORES: 3 vs 1.0 (additive change at editor baseline); CYCLE: 12.563s vs 14.0 (multiplicative change at editor baseline) |
-| NAM_generation | 7 / 3 | MISMATCH 2 | CORES: 3 vs 1.0 (additive change at editor baseline); CYCLE: 12.068s vs 14.0 (multiplicative change at editor baseline) |
-| NAM_generation | 7 / 4 | MISMATCH 2 | CORES: 4 vs 1.0 (additive change at editor baseline); CYCLE: 11.485s vs 14.0 (multiplicative change at editor baseline) |
-| NAM_generation | 7 / 5 | MISMATCH 2 | CORES: 6 vs 1.0 (additive change at editor baseline); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline) |
+| NAM_generation | 7 / 2 | MISMATCH 2 | CORES: 3 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 12.563s vs 14.0 (multiplicative change at editor baseline) |
+| NAM_generation | 7 / 3 | MISMATCH 2 | CORES: 3 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 12.068s vs 14.0 (multiplicative change at editor baseline) |
+| NAM_generation | 7 / 4 | MISMATCH 2 | CORES: 4 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 11.485s vs 14.0 (multiplicative change at editor baseline) |
+| NAM_generation | 7 / 5 | MISMATCH 2 | CORES: 6 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline) |
 | NAM_generation | 8 / 0 | MATCH 1, MISMATCH 1 | CYCLE: 13.16s vs 14.0 (multiplicative change at editor baseline) |
 | NAM_generation | 8 / 1 | MATCH 1, MISMATCH 1 | CYCLE: 12.918s vs 14.0 (multiplicative change at editor baseline) |
-| NAM_generation | 8 / 2 | MISMATCH 2 | CORES: 3 vs 1.0 (additive change at editor baseline); CYCLE: 12.563s vs 14.0 (multiplicative change at editor baseline) |
-| NAM_generation | 8 / 3 | MISMATCH 2 | CORES: 3 vs 1.0 (additive change at editor baseline); CYCLE: 12.068s vs 14.0 (multiplicative change at editor baseline) |
-| NAM_generation | 8 / 4 | MISMATCH 2 | CORES: 4 vs 1.0 (additive change at editor baseline); CYCLE: 11.485s vs 14.0 (multiplicative change at editor baseline) |
-| NAM_generation | 8 / 5 | MISMATCH 2 | CORES: 6 vs 1.0 (additive change at editor baseline); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline) |
+| NAM_generation | 8 / 2 | MISMATCH 2 | CORES: 3 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 12.563s vs 14.0 (multiplicative change at editor baseline) |
+| NAM_generation | 8 / 3 | MISMATCH 2 | CORES: 3 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 12.068s vs 14.0 (multiplicative change at editor baseline) |
+| NAM_generation | 8 / 4 | MISMATCH 2 | CORES: 4 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 11.485s vs 14.0 (multiplicative change at editor baseline) |
+| NAM_generation | 8 / 5 | MISMATCH 2 | CORES: 6 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline) |
 | NAM_generation | 9 / 0 | MATCH 1, MISMATCH 2 | CYCLE: 13.16s vs 14.0 (multiplicative change at editor baseline); PULL DURATION: 2.99s vs 2.66 (multiplicative change at editor baseline) |
 | NAM_generation | 9 / 1 | MATCH 1, MISMATCH 2 | CYCLE: 12.918s vs 14.0 (multiplicative change at editor baseline); PULL DURATION: 2.99s vs 2.66 (multiplicative change at editor baseline) |
-| NAM_generation | 9 / 2 | MISMATCH 3 | CORES: 3 vs 1.0 (additive change at editor baseline); CYCLE: 12.563s vs 14.0 (multiplicative change at editor baseline); PULL DURATION: 2.99s vs 2.66 (multiplicative change at editor baseline) |
-| NAM_generation | 9 / 3 | MISMATCH 3 | CORES: 3 vs 1.0 (additive change at editor baseline); CYCLE: 12.068s vs 14.0 (multiplicative change at editor baseline); PULL DURATION: 2.99s vs 2.66 (multiplicative change at editor baseline) |
-| NAM_generation | 9 / 4 | MISMATCH 3 | CORES: 4 vs 1.0 (additive change at editor baseline); CYCLE: 11.485s vs 14.0 (multiplicative change at editor baseline); PULL DURATION: 2.99s vs 2.66 (multiplicative change at editor baseline) |
-| NAM_generation | 9 / 5 | MISMATCH 3 | CORES: 6 vs 1.0 (additive change at editor baseline); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline); PULL DURATION: 2.99s vs 2.66 (multiplicative change at editor baseline) |
+| NAM_generation | 9 / 2 | MISMATCH 3 | CORES: 3 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 12.563s vs 14.0 (multiplicative change at editor baseline); PULL DURATION: 2.99s vs 2.66 (multiplicative change at editor baseline) |
+| NAM_generation | 9 / 3 | MISMATCH 3 | CORES: 3 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 12.068s vs 14.0 (multiplicative change at editor baseline); PULL DURATION: 2.99s vs 2.66 (multiplicative change at editor baseline) |
+| NAM_generation | 9 / 4 | MISMATCH 3 | CORES: 4 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 11.485s vs 14.0 (multiplicative change at editor baseline); PULL DURATION: 2.99s vs 2.66 (multiplicative change at editor baseline) |
+| NAM_generation | 9 / 5 | MISMATCH 3 | CORES: 6 vs 1.0 (additive change at editor baseline; saturated effective value: fixed-baseline row applicability/cap needs review, not automatically a missing upgrade); CYCLE: 10.597s vs 14.0 (multiplicative change at editor baseline); PULL DURATION: 2.99s vs 2.66 (multiplicative change at editor baseline) |
 | NAM_recurrence | 1 / 0 | MISMATCH 1, NOT MEASURABLE 1 | active flag: False vs True (Inactive editor recurrence definition exists and is eligible in runtime.); per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
 | NAM_recurrence | 1 / 4 | MISMATCH 1, NOT MEASURABLE 1 | active flag: False vs True (Inactive editor recurrence definition exists and is eligible in runtime.); per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
 | NAM_recurrence | 1 / 5 | MISMATCH 1, NOT MEASURABLE 1 | active flag: False vs True (Inactive editor recurrence definition exists and is eligible in runtime.); per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
@@ -786,7 +786,7 @@ Each row below is one rank/tier; details show every nonmatching claim first. Ful
 | NAM_recurrence | 9 / 3 | NOT MEASURABLE 1 | per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
 | NAM_recurrence | 9 / 4 | NOT MEASURABLE 1 | per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
 | NAM_recurrence | 9 / 5 | NOT MEASURABLE 1 | per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
-| NAM_singularity | 1 / 5 | NOT MEASURABLE 1, MATCH 1 | COLLAPSES / CORE: 3 vs None (No independent isolated cast metric implemented; preview text is not measurement.) |
+| NAM_singularity | 1 / 5 | MATCH 2 | All measured claims match (see JSON). |
 | NAM_tidal_lock | 1 / 4 | MATCH 1 | All measured claims match (see JSON). |
 | acquire_NAM | 1 / 0 | MATCH 1 | All measured claims match (see JSON). |
 
@@ -1170,7 +1170,7 @@ Each row below is one rank/tier; details show every nonmatching claim first. Ful
 | SWP_refraction | 3 / 4 | MATCH 2 | All measured claims match (see JSON). |
 | SWP_sunshard | 1 / 5 | MATCH 3 | All measured claims match (see JSON). |
 | acquire_SWP | 1 / 0 | MATCH 1 | All measured claims match (see JSON). |
-| swpAutomation | 1 / 4 | MATCH 1, NOT MEASURABLE 1 | SOURCE DAMAGE: 25% vs None (No independent isolated cast metric implemented; preview text is not measurement.) |
+| swpAutomation | 1 / 4 | MATCH 2 | All measured claims match (see JSON). |
 
 ### SYSTEM
 

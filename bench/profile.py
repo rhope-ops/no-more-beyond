@@ -159,15 +159,15 @@ def write_report(data,path):
         lines.append(f'| {s} | {min(values):.3f}–{max(values):.3f} | {100*(max(values)-min(values))/statistics.mean(values):.1f}% |')
     for r in results:
         lines+=['',f"## {r['scenario']} / repeat {r['repeat']}",'',f"Peaks (active and pooled separately, append observers plus frame samples): `{json.dumps(r['peaks'],sort_keys=True)}`.",'',f"Manual activations: `{json.dumps(r['casts'])}`. Damage ledger: `{json.dumps(r['damage'])}`. Renderer: {r['renderer']}.",'', '| Function | File:line | Self ms | ms / measured frame | % sampled time |','|---|---|---|---|---|']
-        for x in r['top15']:lines.append(f"| {x['function']} | {x['file'].split('/')[-1]}:{x['line']} | {x['selfMs']} | {x['msPerFrame']} | {x['percent']} |")
+        for x in r['top15']:lines.append(f"| {x['function']} | {(x['file'].split('/')[-1]+':'+str(x['line'])) if x['file'] else '(native/runtime)'} | {x['selfMs']} | {x['msPerFrame']} | {x['percent']} |")
         lines+=['','Sampled allocations:','', '| Function | File:line | Sampled bytes |','|---|---|---|']
-        for x in r['allocationTop15']:lines.append(f"| {x['function']} | {x['file'].split('/')[-1]}:{x['line']} | {x['sampledBytes']} |")
+        for x in r['allocationTop15']:lines.append(f"| {x['function']} | {(x['file'].split('/')[-1]+':'+str(x['line'])) if x['file'] else '(native/runtime)'} | {x['sampledBytes']} |")
         if r['allocationError']:lines.append('Allocation sampling unavailable: '+r['allocationError'])
     # Static review/optimization conclusions are maintained separately from the
     # generated measurements so rerunning never overwrites reviewer reasoning.
     notes=ROOT/'docs/audit/performance-notes.md'
     lines+=['','## Static allocation review and optimization estimates','',notes.read_text() if notes.exists() else 'Static review pending. Do not treat timing completion as audit completion.']
-    path.parent.mkdir(parents=True,exist_ok=True);path.write_text('\n'.join(lines)+'\n')
+    path.parent.mkdir(parents=True,exist_ok=True);path.write_text('\n'.join(lines).rstrip()+'\n')
 
 
 def main():
