@@ -1,6 +1,6 @@
 /* Gameplay registry: stable IDs/nicknames and tunable counts for rapid iteration. */
 const GAME = {
-  version: 45,
+  version: 46,
   art:{nick:'Ashen Relic / Obsidian Array',pilotFacings:8,probeTypes:8,spireStages:4,blackHoleFrames:16,crawlerDraw:128,plateDebrisDraw:36,openingZoom:2.35},
   enclosure:{nick:'The Enclosing Machine',radius:1280,wall:1380,revealAt:720},
   compoundDraft:{families:['Force','Multiplicity','Precision','Vitality','Plating','Mobility','Assimilation','Precognition'],weaponVariants:16,sharedVariants:5,hybrids:4,mythics:6,legendaries:12,affinityPerCard:.2,affinityMaximum:3},

@@ -71,7 +71,10 @@ Each item is committed separately. A session that stops mid-way resumes from the
 
 **4. Easy tweaking (next, 2026-10-30)** — goal: the user changes a number and previews it in seconds.
 - [x] 4.1 (`tuning.js`, Shift+T) Live tuning panel (developer key): edits any `GAME.*` value in-game, applies on next run/immediately, persists in localStorage, exports a diff to paste into chat. Bounded, no per-frame cost when closed.
-- [ ] 4.2 Inline numbers → `catalog.js`: sweep `weapon-*.js`, `system-*.js`, `drafting.js` for hard-coded tunables (damage, radii, timings, colours) and move them to `GAME`; equivalence must hold.
+- [~] 4.2 Inline numbers → `catalog.js`: sweep `weapon-*.js`, `system-*.js`, `drafting.js` for hard-coded tunables (damage, radii, timings, colours) and move them to `GAME`; equivalence must hold.
+  - [x] All six weapons (`GAME.abilities.*`), drafting (`GAME.families`, `GAME.drafting`, `GAME.mythics`), legendaries (`GAME.legends`), hybrids (`GAME.hybrids`), combat (`GAME.player`, OVR), enemy attacks and swarm movement (`GAME.enemyCombat`, hoisted out of the hot loop). Chrono is one value (`GAME.shared.chrono.scale`).
+  - [ ] Remaining: `system-bosses.js` attack patterns, `system-ui.js`/`system-saves.js` numbers, drawing constants (pixel sizes, colours) left inline on purpose; legacy skill-node gains (`ringRank('bastion3')` etc.) left in place until those nodes are confirmed live or dead.
+  - Findings: `GAME.swarmTuning.clrCharge` is overwritten at runtime by `takeOffer` (it is CLR's current charge time, not a tunable; move to `p`). `siegeRankLimit` caps only precision/fortune/accumulation while `draftAllowed` caps all seven families. Event Horizon's mass-growth branch in `captureNab__Convergence` never runs (ranks zeroed by `captureNab`). `dilation-model.mjs` OVR state machine is unused (HUD imports only `arc`).
 - [ ] 4.3 Fold each `X` + `X__Module` chain into one readable function per owner file (equivalence-checked), and move the ~43 startup-assigned functions to declarations.
 - [ ] 4.4 Move remaining live functions out of legacy files (`design.js`, `ring.js`, `siege.js`, `relic.js`, `pressure.js`, ...) into owners; `levelCost` (design.js) → drafting/progression owner. Retire `card-copy.js` via a card-text consolidation (it is still live; see 2c).
 - [ ] 4.5 Update CODEMAP after each move.
