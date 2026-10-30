@@ -1,11 +1,13 @@
 /* Permanent progression and menus: event-driven, no per-frame DOM/storage work. */
 const RARITIES=[
- {name:'Common',color:'#a8b8b2',weight:55,power:1},
- {name:'Uncommon',color:'#8ed5a0',weight:27,power:1.3},
- {name:'Rare',color:'#78bbff',weight:12,power:1.75},
- {name:'Epic',color:'#c099f4',weight:4.5,power:2.4},
- {name:'Legendary',color:'#efbf6c',weight:1.3,power:3.2},
- {name:'Mythic',color:'#ff7e9a',weight:.2,power:4.5}
+ {name:'Planetary',color:'#a8b8b2',weight:55,power:1},
+ {name:'Stellar',color:'#8ed5a0',weight:27,power:1.3},
+ {name:'Cluster',color:'#78bbff',weight:12,power:1.75},
+ {name:'Intergalactic',color:'#c099f4',weight:4.5,power:2.4},
+ {name:'Supercluster',color:'#efbf6c',weight:1.3,power:3.2},
+ {name:'Cosmic',color:'#ff7e9a',weight:.2,power:4.5},
+ // Display only until O-29 is decided. Zero power is an inert sentinel, not a power budget.
+ {name:'Omniversal',color:'#fff5df',weight:0,power:0}
 ];
 const SKILLS=[
  ['force','offense','Force',0,0,'BLK damage +5% per rank.'],['reactor','offense','Reactor',0,1,'NAM base and mass damage +5% per rank.'],

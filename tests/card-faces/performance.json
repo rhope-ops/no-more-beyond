@@ -1,0 +1,65 @@
+{
+  "baselineCommit": "195db0c4c7d0daf59ed57cc14c0e4f48d56e6051",
+  "scenario": "bmr-4000",
+  "note": "Same-machine headless Chromium 153, Canvas fallback. Compare CPU simMs/drawMs only; these are not real-device FPS.",
+  "before": {
+    "meta": {
+      "version": 37,
+      "ui": 41,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.0 Safari/537.36",
+      "viewport": "1280x720",
+      "dpr": 1,
+      "date": "2026-10-30T11:08:41.408Z",
+      "harness": "headless Chromium + SwiftShader (relative comparisons only)",
+      "pageErrors": []
+    },
+    "results": [
+      {
+        "id": "bmr-4000",
+        "scenario": "4,000 probes, BLK firing",
+        "avgFps": 29.5,
+        "p50Ms": 33.3,
+        "p95Ms": 50.1,
+        "p99Ms": 66.7,
+        "worstMs": 83.3,
+        "slowFramePct": 72.5,
+        "simMs": 5.84,
+        "drawMs": 4.82,
+        "probes": 4000,
+        "projectiles": 1,
+        "renderer": "Canvas",
+        "quality": 100
+      }
+    ]
+  },
+  "after": {
+    "meta": {
+      "version": 37,
+      "ui": 41,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.0 Safari/537.36",
+      "viewport": "1280x720",
+      "dpr": 1,
+      "date": "2026-10-30T11:10:27.375Z",
+      "harness": "headless Chromium + SwiftShader (relative comparisons only)",
+      "pageErrors": []
+    },
+    "results": [
+      {
+        "id": "bmr-4000",
+        "scenario": "4,000 probes, BLK firing",
+        "avgFps": 28.7,
+        "p50Ms": 33.3,
+        "p95Ms": 50.1,
+        "p99Ms": 66.7,
+        "worstMs": 83.4,
+        "slowFramePct": 73.1,
+        "simMs": 5.87,
+        "drawMs": 4.96,
+        "probes": 4000,
+        "projectiles": 2,
+        "renderer": "Canvas",
+        "quality": 100
+      }
+    ]
+  }
+}

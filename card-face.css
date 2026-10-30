@@ -1,0 +1,79 @@
+/* Draft-face layout owner. Loaded after the legacy live-interface card rules. */
+#cards[data-card-system=xenoform]{padding:16px 12px 20px}
+#cards[data-card-system=xenoform]>.upgrade-slot{
+  grid-template-rows:calc(680px * var(--face-scale,var(--card-scale))) auto;
+  flex-basis:calc(360px * var(--face-scale,var(--card-scale)));
+  width:calc(360px * var(--face-scale,var(--card-scale)));
+  min-width:calc(360px * var(--face-scale,var(--card-scale)));
+  max-width:calc(360px * var(--face-scale,var(--card-scale)));
+  overflow:visible;
+}
+#cards[data-card-system=xenoform] .live-card-slot{
+  width:calc(360px * var(--face-scale,var(--card-scale)));
+  height:calc(680px * var(--face-scale,var(--card-scale)));
+  overflow:visible;
+}
+#cards[data-card-system=xenoform] .card.xeno-relic{
+  grid-template-rows:20px 155px 18px 64px 18px 90px minmax(0,1fr) 49px;
+  transform:scale(var(--face-scale,var(--card-scale)))!important;
+  text-align:left;
+  text-transform:uppercase;
+}
+#cards[data-card-system=xenoform] .card.xeno-relic>h3{
+  height:auto;max-height:64px;align-self:end;margin:0!important;
+  padding:0 0 2px!important;line-height:1.2!important;
+}
+#cards[data-card-system=xenoform] .card.xeno-relic>h3::first-line{line-height:1.2}
+.card.xeno-relic>.card-subtitle{
+  position:relative;z-index:2;min-width:0;height:18px;
+  color:#a7bfbd;font:500 11px/18px NMB,'Arial Narrow',sans-serif;
+  letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
+}
+#cards[data-card-system=xenoform] .card.xeno-relic>.card-subtitle{margin-top:-6px}
+#cards[data-card-system=xenoform] .card.xeno-relic>.card-values{
+  display:flex;flex-direction:column;justify-content:space-evenly;
+  box-sizing:border-box;height:90px;min-height:90px;max-height:90px;
+  padding:6px 0;overflow:visible;
+}
+#cards[data-card-system=xenoform] .card.xeno-relic .card-values>div{
+  flex:0 0 auto;min-height:0!important;line-height:13px!important;
+  font-size:12px!important;letter-spacing:0;
+}
+#cards[data-card-system=xenoform] .card.xeno-relic .card-values>div>span{
+  min-width:0;font-size:10px;letter-spacing:.025em;overflow-wrap:anywhere;
+}
+#cards[data-card-system=xenoform] .card.xeno-relic .card-values>div>b,
+#cards[data-card-system=xenoform] .card.xeno-relic .card-values>div>em{font-size:12px}
+#cards[data-card-system=xenoform] .card.xeno-relic>.card-copy{
+  align-self:stretch;min-height:0;max-height:100%;overflow:auto;
+}
+
+/* Omniversal is presentation-only: one CSS halo, with no frame-loop work. */
+#cards[data-card-system=xenoform] .card.xeno-relic[data-relic-tier='6']{
+  overflow:visible!important;
+  contain:layout style;
+  background:linear-gradient(150deg,#343334,#1b242d 68%)!important;
+  border-color:#e8e3d3!important;border-top-color:#fff5df!important;
+}
+.relic-halo{
+  position:absolute;inset:-1px;z-index:-1;pointer-events:none;
+  box-shadow:-5px -3px 22px 6px #fff5df66,6px 4px 20px 5px #bceae355,
+    -4px 6px 20px 5px #d6c5ec55,5px -5px 20px 5px #ffe1a266;
+  opacity:.45;animation:relic-transcendent-light 7s ease-in-out infinite;
+}
+@keyframes relic-transcendent-light{0%,100%{opacity:.28}50%{opacity:.6}}
+.relic-spectrum{
+  position:absolute;top:-4px;left:-1px;right:-1px;height:4px;z-index:3;pointer-events:none;
+  background:linear-gradient(90deg,#f6a2ac,#f4d48c,#ace4ba,#9cdce6,#c3b0ed);
+}
+#cards[data-card-system=xenoform] .card.xeno-relic[data-innate=true]{overflow:visible!important;contain:layout style}
+.card.xeno-relic[data-innate=true] .rarity-label{
+  color:#d5dfdf;background:linear-gradient(90deg,#f6a2ac,#f4d48c,#ace4ba,#9cdce6,#c3b0ed);
+  background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.card.xeno-relic[data-innate=true] .rarity-label::before{
+  content:'';display:inline-block;width:7px;height:7px;margin:0 7px 1px 2px;
+  transform:rotate(45deg);background:conic-gradient(#f6a2ac,#f4d48c,#ace4ba,#9cdce6,#c3b0ed,#f6a2ac);
+}
+@media(prefers-reduced-motion:reduce){.relic-halo{animation:none;opacity:.4}}

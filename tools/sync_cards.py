@@ -24,12 +24,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "cards.json"
 OUT = ROOT / "editor-copy.js"
-RARITIES = ["Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"]
+RARITIES = ["Planetary", "Stellar", "Cluster", "Intergalactic", "Supercluster", "Cosmic", "Omniversal"]
 VOLATILE = {"updatedAt"}  # dropped so diffs only show real content changes
 
 
 def clean(card):
     card = {k: v for k, v in card.items() if k not in VOLATILE}
+    card["subtitle"] = card.get("subtitle") or ""
     for r in card.get("ranks", []):
         # Empty per-tier row overrides add noise without content.
         if isinstance(r.get("tierRows"), dict) and not any(r["tierRows"].values()):
@@ -54,13 +55,15 @@ def to_game(card):
     return {
         "id": card["id"],
         "name": card.get("name", ""),
+        "subtitle": card.get("subtitle") or "",
+        "innate": bool(card.get("innate", False)),
         "maxRank": card.get("maxRank", 1),
         "text": card.get("goal", ""),
         "flavor": "",
         "levels": [
             {
                 "rank": r.get("rank", i + 1),
-                "rarity": RARITIES[max(0, min(5, int(r.get("tier", 0))))],
+                "rarity": RARITIES[max(0, min(6, int(r.get("tier", 0))))],
                 "text": r.get("text", ""),
                 "flavor": r.get("flavor", ""),
             }
