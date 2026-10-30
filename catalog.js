@@ -21,6 +21,7 @@ const GAME = {
   rarityNicks:['Common','Uncommon','Rare','Epic','Legendary','Mythic'],
   abilities: {
     drone:{name:'DRN',nick:'DRN',range:190,width:5,damage:42,cooldown:14,duration:5,
+     wall:{max:210,range:.62,grow:.4}, // orbit radius = min(max, range x DRN range), grows in over 0.4 s
      orbitPeriod:2,tick:.05,damageRate:5,ringStep:.32,mythicRings:3,drawLimit:24, // one orbit per period; orbit damage = damage x damageRate per second
      hit:{pad:8,arc:.15,arcMinRadius:30,searchScale:1.65,searchPad:60}, // laser hit test around each orbit ring
      micro:{radius:.55,damage:.5,spin:2.5,tick:.08,drawScale:.62}, // automated inner orbit
@@ -77,7 +78,7 @@ const GAME = {
   probeHealth:{min:.75,max:1.3},
   elites:{nick:'Elite',unlockKills:20,chance:.09,stepKills:120,chanceStep:.02,maxChance:.25,health:4,scale:1.35},
   spireTypes:[{nick:'Basalt Hive',type:-1,color:'#eb7842',shape:0},{nick:'Shard Foundry',type:0,color:'#8de5ce',shape:1},{nick:'Skitter Needle',type:1,color:'#dcdf7d',shape:2},{nick:'Prism Forge',type:2,color:'#e5a977',shape:3},{nick:'Dart Crucible',type:5,color:'#ed8172',shape:4}],
-  spires:{healthSeconds:240,minimumSustain:18,rubbleSeconds:6,nick:'Hive',firstKillThreshold:25,baseThresholdStep:35,stepPerHive:15,riseTime:3,hatchInterval:.08,hatchBatch:10},
+  spires:{maxLive:24,liveEvery:45,healthSeconds:240,minimumSustain:18,rubbleSeconds:6,nick:'Hive',firstKillThreshold:25,baseThresholdStep:35,stepPerHive:15,riseTime:3,hatchInterval:.08,hatchBatch:10},
   upgradeNicks:{'Longer sweep':'SWP Reach','Broad sweep':'SWP Width','Orbital relay':'SWP Tempo','Longer slice':'SLC Reach','Wider incision':'SLC Width','Rapid convergence':'SLC Tempo','Heavy thought':'BLK Power','Nervous system':'BLK Tempo','Split intention':'BLK Split','Hollow point':'BLK Pierce','Longer stride':'Stride','Borrowed body':'Vitality','Gravity of grief':'Magnet','Quiet repair':'Regen','Bone lattice':'Armor','Cruel precision':'Crit','Long arc':'NAM Reach','Event horizon':'NAM Horizon','Fast reactor':'NAM Tempo','Critical mass':'NAM Power'}
 };
 
@@ -87,6 +88,18 @@ GAME.nevenite={capacity:100,starting:100,costs:{SLC:30,CLR:50,NAM:75,OVR:100},lo
 GAME.abilities.overdrive={name:"Overdrive",nick:"OVR",key:"O",capacity:2,nvnCost:100,rechargeRatio:3,bubbleRadius:306,minWorldSpeed:.01,rampExponent:8}; // aiming speed is GAME.shared.chrono.scale // bubbleRadius also in dilation-model.mjs (ES module)
 
 // Legendary per-rank tables, indexed by rank (index 0 = not owned).
+// Enemy attacks and swarm movement (system-world.js). Separation gap is GAME.swarmTuning.separationGap.
+GAME.enemyCombat={
+ contactDamage:{normal:14,elite:24,prime:28,giant:40},contactInvulnerable:.65,contactShake:10,
+ fireRange:780,hostileLimit:1800, // enemies only shoot inside this distance; hostile shot budget
+ sniper:{speed:205,life:4,interval:2.8,jitter:.1}, // Seer (type 4) shots
+ conclave:{interval:3.4,formationInterval:3.8,minInterval:.2}, // type 6
+ artillery:{interval:4.7,jitter:.18,retry:.35,damage:27,invulnerable:.6,blast:.3}, // type 7 (warnings stay red)
+ orbitRange:{4:390,6:330,7:550}, // ranged types circle the player inside this distance
+ separationForce:4,knockDrag:3,
+ commanders:{max:2,earlyInterval:75,lateInterval:55,lateAt:240,jitter:20}, // command-field elites
+ shields:{regenDelay:3,regenRate:.12,rebuildEvery:.25},primeTick:.1
+};
 // Player damage model: taken = max(raw x minDamage, (raw - armor) x (1 - min(reductionCap, reductions))).
 // Armor percent is capped at GAME.families.plating.percentCap.
 GAME.player={minDamage:.12,reductionCap:.75,dpsRise:.20,dpsFall:.625}; // DPS readout eases up over 0.2 s, down over 0.625 s
