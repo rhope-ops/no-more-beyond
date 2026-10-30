@@ -22,7 +22,7 @@ function enhanceOfferCards(){for(let i=0;i<currentOffers.length;i++){const u=cur
 function installRefinement(){
  buildRegolith();
  SKILLS.find(n=>n.id==='swpControl').description='After acquiring SWP, enable periodic high-HP auto-target strikes in every run. Manual sweep remains available.';SKILLS.find(n=>n.id==='drnControl').description='After acquiring DRN, enable periodic ranged-hunter shots in every run. Manual R orbit remains available.';
- const baseStart=start;start=function(){baseStart();p.unlocked={BLK:true};p.loadoutChosen=false;p.autoSweep=p.autoDrone=p.castSweep=p.castNam=false;clrHolding=false;clrWindup=0;lastClrClick=-10;for(const q of aftermath)q.life=0;aftermathCursor=0;updateAbilityDock(.1);};$('start').onclick=start;$('again').onclick=start;
+ $('start').onclick=start;$('again').onclick=start;
  
  const originalDrawOffer=drawOffer;drawOffer=function(...args){const u=originalDrawOffer(...args);if(u?.unlock)u.tier=RARITIES[0];return u;};
  
@@ -46,3 +46,6 @@ function installRefinement(){
  const originalRandom=randomSweepVolley;randomSweepVolley=function(count){return hasWeapon('SWP')?originalRandom(count):false;};
  
 }
+
+/* start() steps from this module (formerly a wrapper layer); called in order by start(). */
+function startAfterRefinement(){p.unlocked={BLK:true};p.loadoutChosen=false;p.autoSweep=p.autoDrone=p.castSweep=p.castNam=false;clrHolding=false;clrWindup=0;lastClrClick=-10;for(const q of aftermath)q.life=0;aftermathCursor=0;updateAbilityDock(.1);}

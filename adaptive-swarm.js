@@ -44,7 +44,7 @@ function observeSwarmFrame(sim,draw,rawDt){
 function installAdaptiveSwarm(){
  GAME.swarmDensity={...SWARM_DENSITY,default:'auto',modes:['auto','standard','extended']};
  const load=loadMeta;loadMeta=function(){let raw=null;try{raw=JSON.parse(localStorage.getItem('nmb-progression-v1')||'null');}catch{}load();meta.settings.swarmDensity=['auto','standard','extended'].includes(raw?.settings?.swarmDensity)?raw.settings.swarmDensity:'auto';meta.version=31;saveMeta();};
- const begin=start;start=function(){begin();if(state==='play')resetAdaptiveSwarm();};$('start').onclick=start;$('again').onclick=start;
+ $('start').onclick=start;$('again').onclick=start;
  const record=recordFrame;recordFrame=function(sim,draw,rawDt){record(sim,draw,rawDt);observeSwarmFrame(sim,draw,rawDt);};
  const open=openRunSettings;openRunSettings=function(){open();updateSwarmSetting();pauseSwarmSampling();};
  const init=initPressureUI;initPressureUI=function(){init();$('open-settings').onclick=openRunSettings;$('pause-settings').onclick=openRunSettings;$('setting-swarm-density').onchange=e=>applySwarmMode(e.target.value);resetAdaptiveSwarm();};
@@ -52,3 +52,6 @@ function installAdaptiveSwarm(){
  const history=recordRun;recordRun=function(...args){const already=runRecorded,earned=history(...args);if(!already&&runRecorded){const run=meta.runs.at(-1);if(run){run.swarmMode=swarmGovernor.mode;run.swarmModes=swarmGovernor.modes;run.swarmPeak=swarmGovernor.peakPopulation;run.swarmBudgetLow=swarmGovernor.low;run.swarmBudgetHigh=swarmGovernor.high;saveMeta();}}return earned;};
  document.addEventListener?.('visibilitychange',pauseSwarmSampling);addEventListener('blur',pauseSwarmSampling);addEventListener('focus',pauseSwarmSampling);
 }
+
+/* start() steps from this module (formerly a wrapper layer); called in order by start(). */
+function startAfterAdaptiveSwarm(){if(state==='play')resetAdaptiveSwarm();}

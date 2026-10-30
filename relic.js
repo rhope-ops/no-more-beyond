@@ -402,12 +402,7 @@ function installRelic(){
  buildRelicRegolith();groundPattern=null;buildRelicRing();buildRelicFX();
  const oldProjected=buildProjected;buildProjected=function(){if(!projectedAtlas.length&&!buildRelicProbes())oldProjected();};
  const oldPilot=buildMachineArt;buildMachineArt=function(){if(!machineFrames.length&&!buildRelicPilot())oldPilot();};
- const begin=start;start=function(){
-  if(!relicReady){$('start').disabled=true;$('start').innerHTML='PREPARING FIELD<small>Loading armor and machine geometry</small>';return;}
-  applyRelicArt();begin();resetRelicLoot();relicCrawlers.length=0;relicHUDAt=-1;
-  cameraZoom=cameraTarget=pressureCamera=RELIC.startZoom;pressureStage=0;p.rifleFlash=0;
-  p.autoArsenal=false;p.failsafeUntil=p.failsafeReadyAt=-1;relicArtApplied=true;floorDirty=sceneDirty=true;updateRelicHUD();
- };
+ 
  $('start').onclick=start;$('again').onclick=start;
  addGem=addRelicGem;updateDps=updateRelicDps;updateRingHUD=updateRelicHUD;
  updateAutomaticArsenal=()=>{};
@@ -440,3 +435,10 @@ function installRelic(){
  
  preloadRelicArt();
 }
+
+/* start() steps from this module (formerly a wrapper layer); called in order by start(). */
+function startBeforeRelic(){if(!relicReady){$('start').disabled=true;$('start').innerHTML='PREPARING FIELD<small>Loading armor and machine geometry</small>';return false;}
+  applyRelicArt();return true;}
+function startAfterRelic(){resetRelicLoot();relicCrawlers.length=0;relicHUDAt=-1;
+  cameraZoom=cameraTarget=pressureCamera=RELIC.startZoom;pressureStage=0;p.rifleFlash=0;
+  p.autoArsenal=false;p.failsafeUntil=p.failsafeReadyAt=-1;relicArtApplied=true;floorDirty=sceneDirty=true;updateRelicHUD();}

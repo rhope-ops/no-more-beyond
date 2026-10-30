@@ -207,7 +207,7 @@ function updateRifleEchoes(real){
 function installConvergence(){
  SIEGE.coreLimit=32;GAME.shared.limits.powerups=4;GAME.powerups=[{id:'mending',nick:'MENDING',color:'#a8d8bd',duration:8},{id:'overcharge',nick:'OVERCHARGE',color:'#ead4a1',duration:10},{id:'magnet',nick:'MAGNET',color:'#8bcedd',duration:0},{id:'surge',nick:'REACTOR SURGE',color:'#b1badd',duration:6}];GAME.compoundDraft.weaponVariants=16;GAME.compoundDraft.legendaries=12;GAME.compoundDraft.hybrids=4;GAME.automation={damage:.25,NAM:{radius:.55,reach:.5},SWP:{geometry:.6},DRN:{reach:.7},CLR:{reach:.65,arc:.7}};GAME.progression.firstLegendary=240;GAME.progression.firstMythic=480;GAME.upgradeCaps.convergence=6;
  ringLimits.dashRange=780;ringLimits.blastRadius=220;convergenceCards();
- const startBase=start;start=function(){startBase();if(state!=='play')return;Object.assign(p,{automation:{},autoTimers:{SWP:0,NAM:0,DRN:0,CLR:0},legendRanks:{},mythics:{},firstWeapon:'',firstWeaponLevel:0,autoGuaranteeResolved:false,slcShadows:0,mobilitySlow:0,mobilityRadius:0,castSweep:false,castNam:false,autoSweep:false,autoDrone:false,blkMythic:false,swpPriority:false,priorityTimer:.5,mendingUntil:-1,surgeUntil:-1,drnLastX:0,drnLastY:0,drnLastRadius:0,vectorRailCharge:false});rifleEchoes.length=castJobs.length=primeUnits.length=formations.length=artilleryShells.length=0;convergenceClock=formationClock=0;shieldFieldClock=primeClock=0;shieldFieldGrid.clear();nextCommanderAt=70;openingDraftPending=false;sweepAim.ready=false;drnAim=false;nextPowerupDropAt=48;};$('start').onclick=start;$('again').onclick=start;
+ $('start').onclick=start;$('again').onclick=start;
  const acquire=acquireWeapon;acquireWeapon=function(k){const ok=acquire(k);if(ok){p.castSweep=p.castNam=p.autoSweep=p.autoDrone=false;if(p.automation){p.autoTimers[k]=0;}openingDraftPending=false;}return ok;};
  
  ringDrawOffer=drawOffer=convergenceDraw;
@@ -249,3 +249,6 @@ function updateConvergencePickups(dt){
  if(convergenceClock<p.mendingUntil)p.hp=Math.min(p.max,p.hp+p.max*.03*real);
  if(convergenceClock<p.surgeUntil){p.dash=Math.max(0,p.dash-dt);p.nabCd=Math.max(0,p.nabCd-liveCooldownDt(dt));p.drnCd=Math.max(0,p.drnCd-liveCooldownDt(dt));p.pathCd=Math.max(0,p.pathCd-liveCooldownDt(dt));laserEnergy=Math.min(swpCapacity(),laserEnergy+dt*100/p.sweepCooldown);}
 }
+
+/* start() steps from this module (formerly a wrapper layer); called in order by start(). */
+function startAfterConvergence(){if(state!=='play')return;Object.assign(p,{automation:{},autoTimers:{SWP:0,NAM:0,DRN:0,CLR:0},legendRanks:{},mythics:{},firstWeapon:'',firstWeaponLevel:0,autoGuaranteeResolved:false,slcShadows:0,mobilitySlow:0,mobilityRadius:0,castSweep:false,castNam:false,autoSweep:false,autoDrone:false,blkMythic:false,swpPriority:false,priorityTimer:.5,mendingUntil:-1,surgeUntil:-1,drnLastX:0,drnLastY:0,drnLastRadius:0,vectorRailCharge:false});rifleEchoes.length=castJobs.length=primeUnits.length=formations.length=artilleryShells.length=0;convergenceClock=formationClock=0;shieldFieldClock=primeClock=0;shieldFieldGrid.clear();nextCommanderAt=70;openingDraftPending=false;sweepAim.ready=false;drnAim=false;nextPowerupDropAt=48;}

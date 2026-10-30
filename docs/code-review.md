@@ -47,8 +47,10 @@ Each item is committed separately. A session that stops mid-way resumes from the
 - [ ] 2.3–2.8 One weapon at a time: BLK, SLC, SWP, NAM, DRN, CLR
 - [ ] 2.9 Card face catch-up with the Card Editor (design doc Section 13, Cards): carry the per-card `subtitle` field through `tools/sync_cards.py` into `editor-copy.js`, draw it under the card name in the draft cards, and apply the fixed three-row stat area. Re-sync cards afterward.
 
+**Dead-layer removal (all systems):** `tools/layers.py` removed 88 globals' dead layers (layers a later install replaced without keeping). Zero remain.
+
 **2b. Consolidate remaining systems** (one per session)
-- [ ] Run setup (`start`)
+- [x] Run setup: `start()` in `index.html` now calls each module's named step in the original order (16 wrapper layers flattened by `tools/flatten.py`)
 - [ ] Enemies (`makeEnemy`, swarm update)
 - [ ] Draw pipeline
 - [ ] Saves and progression

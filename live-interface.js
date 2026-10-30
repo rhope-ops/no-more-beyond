@@ -30,7 +30,7 @@ function liveDrawResource(){
 }
 function installLiveInterface(){
  
- const begin=start;start=function(){begin();Object.assign(liveOVR,{capacity:2,elapsed:0,recharge:0,active:false,ready:true,breakAge:10,clock:0,speed:1,ticking:false});};$('start').onclick=start;$('again').onclick=start;
+ $('start').onclick=start;$('again').onclick=start;
  timeScale=()=>liveOVR.ticking?liveOVR.speed:liveWorldSpeed();
  const emit=emitRingBullets;emitRingBullets=function(...args){const n=bullets.length;emit(...args);for(let i=n;i<bullets.length;i++){bullets[i].liveOvr=liveOVR.active;bullets[i].liveExited=false;}};
  const tick=update;update=function(dt){
@@ -53,3 +53,6 @@ function installLiveInterface(){
  GAME.uiVersion=41;
  GAME.presentation.hud='Approved native radial instruments / OVR';
 }
+
+/* start() steps from this module (formerly a wrapper layer); called in order by start(). */
+function startAfterLiveInterface(){Object.assign(liveOVR,{capacity:2,elapsed:0,recharge:0,active:false,ready:true,breakAge:10,clock:0,speed:1,ticking:false});}

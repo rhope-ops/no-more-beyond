@@ -131,7 +131,7 @@ function installRing(){
  buildRingArt();const oldSkills=[...SKILLS];SKILLS.splice(0,SKILLS.length,...makeRingSkills());loadMeta=migrateRingMeta(oldSkills,loadMeta);
  GAME.shared.limits.crawlersPerHive=100;GAME.spires.hatchBatch=40;GAME.elites.chance=.025;GAME.elites.maxChance=.07;GAME.elites.chanceStep=.004;GAME.camera.peakDps=1e8;
  terrain=()=>makeRingTerrain();const height=spireHeight;spireHeight=r=>r.ringRidge?r.h:height(r);const oldResolve=resolveRocks;resolveRocks=function(o,r){if(o!==p&&o.breach&&o.x*o.x+o.y*o.y>(RING.radius-r-5)**2)return;o.breach=false;oldResolve(o,r);ringClampPoint(o,r);};const awaken=awakenSpire;awakenSpire=function(r,...args){if(r.ringRidge)return;return awaken(r,...args);};
- const oldStart=start;start=function(){oldStart();initRingPlayer();auraSources.length=ringShadows.length=ringAftershocks.length=ringPulses.length=ringHunterRays.length=0;auraGrid.clear();ringNabLoot.clear();ringCoreGrid.clear();ringCoreCount=ringCoreFirst=ringCoreLive=-1;ringEliteCasters.length=ringShadowElites.length=0;ringShadowRefresh=-1;ringAuraSpeedActive=false;auraClock=auraCursor=ringHatchClock=0;ringStage=-1;for(const q of numberPool)q.life=0;rebuildAuras();if(!ringMusic)ringMusic=new RingMusic();ringMusic.reset();if(audioMaster?.gain)audioMaster.gain.value=meta.settings.effectsVolume??.8;updateAbilityDock(.1);sceneDirty=true;};$('start').onclick=start;$('again').onclick=start;
+ $('start').onclick=start;$('again').onclick=start;
  const make=makeEnemy;makeEnemy=function(...args){const before=enemies.length;make(...args);if(enemies.length===before)return;const e=enemies.at(-1);if(e.reflector&&roundElapsed()<180){e.reflector=false;e.hp/=3;e.maxHp=e.hp;e.speed/=.7;}e.auraMask=0;e.ringAuraMask=0;e.ringImmune='';e.auraEpoch=-1;e.burnUntil=0;e.baseSpeed=e.speed;if(e.elite&&!e.ringTracked){ringEliteCasters.push(e);e.ringTracked=true;}ringClampPoint(e,e.r);if(e.elite&&!args[0]&&roundElapsed()>=90&&auraSources.length<RING.auraLimit&&Math.random()<.24)assignAura(e);};
  
  
@@ -161,3 +161,6 @@ function installRing(){
  const initialize=initPressureUI;initPressureUI=function(){initialize();initRingUI();};
  
 }
+
+/* start() steps from this module (formerly a wrapper layer); called in order by start(). */
+function startAfterRing(){initRingPlayer();auraSources.length=ringShadows.length=ringAftershocks.length=ringPulses.length=ringHunterRays.length=0;auraGrid.clear();ringNabLoot.clear();ringCoreGrid.clear();ringCoreCount=ringCoreFirst=ringCoreLive=-1;ringEliteCasters.length=ringShadowElites.length=0;ringShadowRefresh=-1;ringAuraSpeedActive=false;auraClock=auraCursor=ringHatchClock=0;ringStage=-1;for(const q of numberPool)q.life=0;rebuildAuras();if(!ringMusic)ringMusic=new RingMusic();ringMusic.reset();if(audioMaster?.gain)audioMaster.gain.value=meta.settings.effectsVolume??.8;updateAbilityDock(.1);sceneDirty=true;}

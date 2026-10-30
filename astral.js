@@ -65,7 +65,7 @@ function astralRenderSkills(selected){
 }
 function installAstral(){
  GAME.design.elites=ASTRAL_ELITES;GAME.design.constellation={sectors:7,zoom:[.16,1.8]};GAME.elites.chance=.025;GAME.elites.maxChance=.07;GAME.elites.unlockKills=null;
- const begin=start;start=function(){astralEliteHold=0;astralEliteUnlocked=false;begin();if(p)p.numeralDps=0;};$('start').onclick=start;$('again').onclick=start;
+ $('start').onclick=start;$('again').onclick=start;
  const pressure=updatePressure;updatePressure=function(dt){if(state==='play'&&drop<=0)astralUpdateElite(dt);pressure(dt);};
  const spawn=makeEnemy;makeEnemy=function(...args){const n=enemies.length;const result=spawn(...args);if(enemies.length>n&&!args[0]&&!spawningEscort&&!astralEliteUnlocked){const e=enemies.at(-1);if(e.bossKind<0&&e.elite){const index=auraSources.indexOf(e);if(index>=0)auraSources.splice(index,1);e.auraMask=0;configureProbe(e,e.type,false,false);e.rankName='STANDARD';}}return result;};
  ringCardDescription=cardFaceText;compoundRows=compactCardRows;convergenceCardRows=compactCardRows;renderSkills=renderMemorySkills=astralRenderSkills;
@@ -74,3 +74,7 @@ function installAstral(){
 }
 
 function compactCardRows(u,t=u.tier||RARITIES[0]){if(u.family==='overflow')return[{label:'ALL WEAPON DAMAGE',before:'100%',after:Number((100*(1+.08*t.power)).toFixed(2))+'%'}];const all=astralMetricRows(u,t),rankLabels=new Set(['WEAPON UPGRADE','LEGENDARY RANK']),effects=all.filter(r=>!rankLabels.has(r.label)&&r.before!==r.after),milestoneNames=new Set(['MILESTONE / PIERCE','REFUND / ENEMY','SAME-PATH RECASTS','PULL DURATION','MANUAL ORBITS','FULL CHARGE']),milestone=effects.find(r=>milestoneNames.has(r.label));let result;if(u.weapon&&u.family==='force'){const priorities={BLK:['ROUND DAMAGE','ROUND WIDTH','TRAVEL RANGE'],SLC:['ROUTE DAMAGE','BLAST DAMAGE','TRAVEL RANGE'],SWP:['PATH DAMAGE','MAX RANGE'],NAM:['BASE COLLAPSE','MASS DAMAGE / UNIT','CAPTURE RADIUS'],DRN:['SNIPER DAMAGE','MANUAL LASER / S','SOURCE RANGE'],CLR:['FULL FAN DAMAGE','FAN ANGLE','FAN REACH']};result=priorities[u.weapon].map(label=>effects.find(r=>r.label===label)).filter(Boolean);}else result=effects.filter(r=>r!==milestone).slice(0,3);if(milestone)result.push(milestone);return result;}
+
+/* start() steps from this module (formerly a wrapper layer); called in order by start(). */
+function startBeforeAstral(){astralEliteHold=0;astralEliteUnlocked=false;}
+function startAfterAstral(){if(p)p.numeralDps=0;}

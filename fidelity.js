@@ -53,8 +53,11 @@ function uploadSwarmAtlas(gl,program){
 }
 function installFidelity(){
  GAME.presentation.hud='Reference curved instruments + bottom ability dock';fidelityLegacyHud=nvnDraw;nvnDraw=fidelityDrawHud;
- const begin=start;start=function(){begin();fidelityHud.key='';fidelityHud.builtAt=-Infinity;};$('start').onclick=start;$('again').onclick=start;
+ $('start').onclick=start;$('again').onclick=start;
  
  const panel=updatePerformancePanel;updatePerformancePanel=function(force=false){const due=force||elapsed-lastPerfPanelAt>=.25;panel(force);if(showPerf&&due)$('performance').textContent+='\nHUD: separate cached layer / '+fidelityHud.builds+' builds / '+fidelityHud.draws+' presentations\nSprite atlas: '+(GAME.art.atlasUnique||0)+' unique frames / '+gpuAtlasUploads+' load-time uploads';};
  
 }
+
+/* start() steps from this module (formerly a wrapper layer); called in order by start(). */
+function startAfterFidelity(){fidelityHud.key='';fidelityHud.builtAt=-Infinity;}

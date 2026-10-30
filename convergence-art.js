@@ -80,7 +80,7 @@ function installConvergenceArt(){
  const recycleBase=recycle;recycle=function(list,i,pool){if(list===enemies&&list[i].hp<=0)maybeConvergencePowerup(list[i]);return recycleBase(list,i,pool);};maybeDropPowerup=maybeConvergencePowerup;collectPowerup=collectConvergencePowerup;
  overScale=()=>1; // v29 Overcharge doubles damage only, never geometry or count.
  const node=SKILLS.find(q=>q.id==='r_vector1');if(node)node.description='SLC arrival power increases by 20%. Shadows remain exclusive to Legion.';
- const originalStart=start;start=function(){originalStart();bossStingerActive=false;bossMusicStinger?.pause();if(state==='play'&&ringRank('vector1'))p.slicePower*=1.2;};$('start').onclick=start;$('again').onclick=start;
+ $('start').onclick=start;$('again').onclick=start;
  // All manual aiming filters the soundtrack without altering its pitch.
  const music=RingMusic.prototype.sync;RingMusic.prototype.sync=function(dt){music.call(this,dt);if(bossMusicStinger&&bossStingerActive){bossMusicStinger.volume=.28*(meta.settings.musicVolume??.8);if((state==='play'||state==='finale')&&!developerPaused){if(bossMusicStinger.paused)bossMusicStinger.play()?.catch(()=>{});}else bossMusicStinger.pause();}if(this.filter&&audioCtx)this.filter.frequency.setTargetAtTime(chronoActive()?3400:18000,audioCtx.currentTime,.12);};
  if(typeof Audio!=='undefined'){bossMusicStinger=new Audio('audio/07_boss_stinger.ogg');bossMusicStinger.preload='metadata';bossMusicStinger.onended=()=>bossStingerActive=false;}
@@ -90,3 +90,6 @@ function installConvergenceArt(){
 function drawConvergencePrimeMarkers(){
  if(!p||!primeUnits.length)return;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.strokeStyle='#e2c29b';ctx.lineWidth=1.1;for(const e of primeUnits){if(e.hp<=0||e.captured||e.emerge>0)continue;const q=ringProject(e.x,e.y),y=q.y-e.r*1.8*cameraZoom-9;if(q.x<-12||q.x>W+12||y<-12||y>H+12)continue;ctx.save();ctx.translate(q.x,y);ctx.rotate(Math.PI/4);ctx.fillStyle='#192a30d9';ctx.fillRect(-4,-4,8,8);ctx.strokeRect(-4,-4,8,8);ctx.strokeRect(-1.5,-1.5,3,3);ctx.restore();}ctx.restore();
 }
+
+/* start() steps from this module (formerly a wrapper layer); called in order by start(). */
+function startAfterConvergenceArt(){bossStingerActive=false;bossMusicStinger?.pause();if(state==='play'&&ringRank('vector1'))p.slicePower*=1.2;}

@@ -96,31 +96,31 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 16 | `drone.js` | 5 | 5 | 0 |
 | 17 | `orbital.js` | 5 | 7 | 0 |
 | 18 | `density.js` | 10 | 24 | 0 |
-| 19 | `moon.js` | 12 | 12 | 7 |
-| 20 | `refinement.js` | 8 | 12 | 8 |
-| 21 | `sculpt.js` | 9 | 10 | 4 |
-| 22 | `pressure.js` | 6 | 14 | 5 |
-| 23 | `ring.js` | 58 | 51 | 25 |
-| 24 | `relic.js` | 38 | 41 | 9 |
-| 25 | `siege.js` | 18 | 23 | 18 |
+| 19 | `moon.js` | 12 | 13 | 6 |
+| 20 | `refinement.js` | 8 | 13 | 7 |
+| 21 | `sculpt.js` | 9 | 11 | 3 |
+| 22 | `pressure.js` | 6 | 15 | 4 |
+| 23 | `ring.js` | 58 | 52 | 24 |
+| 24 | `relic.js` | 38 | 43 | 8 |
+| 25 | `siege.js` | 19 | 25 | 17 |
 | 26 | `siege-art.js` | 29 | 25 | 2 |
-| 27 | `convergence.js` | 30 | 31 | 11 |
+| 27 | `convergence.js` | 30 | 32 | 10 |
 | 28 | `convergence-enemies.js` | 14 | 11 | 4 |
-| 29 | `convergence-art.js` | 12 | 15 | 7 |
-| 30 | `memory.js` | 18 | 16 | 6 |
+| 29 | `convergence-art.js` | 12 | 16 | 6 |
+| 30 | `memory.js` | 18 | 17 | 5 |
 | 31 | `pyramid-data.js` | 18 | 0 | 0 |
-| 32 | `design.js` | 38 | 30 | 33 |
+| 32 | `design.js` | 38 | 31 | 32 |
 | 33 | `drafting.js` | 12 | 29 | 0 |
 | 34 | `card-copy.js` | 12 | 4 | 1 |
-| 35 | `astral.js` | 18 | 14 | 4 |
-| 36 | `adaptive-swarm.js` | 6 | 12 | 7 |
+| 35 | `astral.js` | 18 | 16 | 3 |
+| 36 | `adaptive-swarm.js` | 7 | 13 | 6 |
 | 37 | `editor-copy.js` | 43 | 0 | 0 |
-| 38 | `nevenite.js` | 11 | 17 | 9 |
-| 39 | `fidelity.js` | 9 | 8 | 2 |
+| 38 | `nevenite.js` | 11 | 18 | 8 |
+| 39 | `fidelity.js` | 9 | 9 | 1 |
 | 40 | `live-optics.mjs` | 5 | 1 | 0 |
 | 41 | `live-hud.mjs` | 24 | 24 | 1 |
-| 42 | `live-interface.js` | 5 | 9 | 4 |
-| 43 | `index.html (inline core)` | 45 | 62 | 0 |
+| 42 | `live-interface.js` | 5 | 10 | 3 |
+| 43 | `index.html (inline core)` | 46 | 63 | 0 |
 
 Imported ES modules (via `live-hud.mjs`): `hud-model.mjs`, `hud-visuals.mjs`, `dilation-model.mjs`
 
@@ -134,7 +134,6 @@ Functions wrapped by 3+ files, in install order. The **last** file listed runs f
 
 | Function | Base | Wrapped by (install order) |
 |---|---|---|
-| `start` | `index.html (inline core)` | `moon.js` → `refinement.js` → `sculpt.js` → `pressure.js` → `ring.js` → `relic.js` → `siege.js` → `convergence.js` → `convergence-art.js` → `memory.js` → `adaptive-swarm.js` → `design.js` → `astral.js` → `nevenite.js` → `fidelity.js` → `live-interface.js` |
 | `initPressureUI` | `pressure.js` | `ring.js` → `relic.js` → `siege.js` → `convergence.js` → `memory.js` → `adaptive-swarm.js` → `design.js` → `astral.js` |
 | `makeEnemy` | `index.html (inline core)` | `pressure.js` → `ring.js` → `relic.js` → `siege.js` → `convergence-enemies.js` → `memory.js` → `design.js` → `astral.js` |
 | `updatePressure` | `pressure.js` | `ring.js` → `relic.js` → `siege.js` → `convergence.js` → `memory.js` → `design.js` → `astral.js` |

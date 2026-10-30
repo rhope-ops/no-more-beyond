@@ -21,7 +21,7 @@ function initPressureUI(){$('setting-defer').checked=!!meta.settings.deferUpgrad
 function updatePressure(dt){if(drop>0)return;for(let i=shieldEnemies.length-1;i>=0;i--){const e=shieldEnemies[i];if(e.hp<=0||!e.reflector){shieldEnemies.splice(i,1);continue;}const target=Math.atan2(p.y-e.y,p.x-e.x),delta=Math.atan2(Math.sin(target-e.shieldAngle),Math.cos(target-e.shieldAngle));e.shieldAngle+=Math.max(-dt*.55,Math.min(dt*.55,delta));e.shieldFlash=Math.max(0,(e.shieldFlash||0)-dt);}ledgerClock+=dt/timeScale();if(ledgerClock>=.25){ledgerClock=0;if(ledgerVisible)renderLedger();updateBank();}if(xp>=need)levelUp();}
 
 function installPressure(){
- const oldStart=start;start=function(){oldStart();pendingUpgrades=0;weaponTotals.fill(0);shieldEnemies.length=0;damageSource='block';ledgerVisible=false;ledgerClock=0;pressureCamera=1;pressureStage=0;need=levelCost(1)*(p.learning||1);p.drnSpread=0;boundArsenal();$('weapon-ledger').classList.add('hidden');updateBank();};$('start').onclick=start;$('again').onclick=start;
+ $('start').onclick=start;$('again').onclick=start;
  const oldMake=makeEnemy;makeEnemy=function(...args){const n=enemies.length;oldMake(...args);if(enemies.length===n)return;const e=enemies.at(-1);e.reflector=false;e.shieldFlash=0;if(!args[0]&&!e.giant&&roundElapsed()>=60&&kills>=120&&shieldEnemies.length<64&&Math.random()<.025){e.reflector=true;e.elite=true;e.hp*=3;e.maxHp=e.hp;e.r=Math.max(13,e.r);e.speed*=.7;e.shieldAngle=Math.atan2(p.y-e.y,p.x-e.x);shieldEnemies.push(e);}};
  
  
@@ -54,3 +54,5 @@ function installPressureArt(){
 }
 // Preview-only controls; never available on the hosted game.
 
+/* start() steps from this module (formerly a wrapper layer); called in order by start(). */
+function startAfterPressure(){pendingUpgrades=0;weaponTotals.fill(0);shieldEnemies.length=0;damageSource='block';ledgerVisible=false;ledgerClock=0;pressureCamera=1;pressureStage=0;need=levelCost(1)*(p.learning||1);p.drnSpread=0;boundArsenal();$('weapon-ledger').classList.add('hidden');updateBank();}
