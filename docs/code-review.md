@@ -70,7 +70,7 @@ Each item is committed separately. A session that stops mid-way resumes from the
 **3.** Adaptive-resolution hysteresis. Real-device data now exists (bench/README.md "Real device"): late game dropped quality to 70–75% while draw cost 15 ms/frame. Fix the draw cost first (5.1), then retune `adaptResolution` (performance.js) so it doesn't oscillate.
 
 **4. Easy tweaking (next, 2026-10-30)** — goal: the user changes a number and previews it in seconds.
-- [ ] 4.1 Live tuning panel (developer key): edits any `GAME.*` value in-game, applies on next run/immediately, persists in localStorage, exports a diff to paste into chat. Bounded, no per-frame cost when closed.
+- [x] 4.1 (`tuning.js`, Shift+T) Live tuning panel (developer key): edits any `GAME.*` value in-game, applies on next run/immediately, persists in localStorage, exports a diff to paste into chat. Bounded, no per-frame cost when closed.
 - [ ] 4.2 Inline numbers → `catalog.js`: sweep `weapon-*.js`, `system-*.js`, `drafting.js` for hard-coded tunables (damage, radii, timings, colours) and move them to `GAME`; equivalence must hold.
 - [ ] 4.3 Fold each `X` + `X__Module` chain into one readable function per owner file (equivalence-checked), and move the ~43 startup-assigned functions to declarations.
 - [ ] 4.4 Move remaining live functions out of legacy files (`design.js`, `ring.js`, `siege.js`, `relic.js`, `pressure.js`, ...) into owners; `levelCost` (design.js) → drafting/progression owner. Retire `card-copy.js` via a card-text consolidation (it is still live; see 2c).
