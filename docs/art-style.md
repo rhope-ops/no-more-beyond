@@ -41,7 +41,7 @@ Ground vs. enemy separation is carried by value and edge, not hue: ground L\* 30
 
 ## 3. Enemy and player language
 
-**Enemies: first-version design language (chosen by Tyler, October 30).** Symmetric diamond probes: obsidian two-tone facets, a crisp rim in the role colour, a centre seam, red only as small eyes.
+**Enemies: first-version design language (chosen by Tyler, October 30).** Symmetric diamond probes: obsidian two-tone facets, a crisp rim in the role colour, a centre seam. Sharpened on request: acute proportions, every blade attached to the body (no floating thorns, no antenna lines or loose rectangles), sensors as narrow red diamonds instead of dots, the Seer's lens ring replaced by a chevron visor.
 
 | Channel | Tells you | Example |
 |---|---|---|
@@ -75,7 +75,7 @@ Ground text never follows the aim. It appears only for one-off moments: a skill 
 
 ## 5a. HUD mapping (every current element)
 
-Four layouts are in the preview for choice: A ground ring, B screen arcs, C instrument panel, D compass. The table below describes A/B/D; C moves the readouts into a bottom-left panel.
+**Chosen: A, ground ring (Tyler, October 30).** The ring and all of its text lie in the ground plane. Text curves along the ring: on the far half letters stand outward, on the near half inward, so every label reads left to right. Layout in ground angles: VIT −100°…0° (right), SLC segments outside VIT's near end, OVR 25°…65° (south), NVN 90°…190° (left) with weapon codes packed outside their cost notches, LVL/EXP −160°…−112° (far side). B, C and D remain in the preview for reference only.
 
 | Current element | New treatment |
 |---|---|

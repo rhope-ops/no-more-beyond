@@ -106,7 +106,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
       <div class="legend">Mouse: aim · WASD: move · idle: demo</div>
     </div>
     <div class="toolbar" role="group" aria-label="HUD state">
-      <button type="button" id="v-A" aria-pressed="true">A · Ground ring</button>
+      <button type="button" id="v-A" aria-pressed="true">A · Ground ring (chosen)</button>
       <button type="button" id="v-B" aria-pressed="false">B · Screen arcs</button>
       <button type="button" id="v-C" aria-pressed="false">C · Instrument panel</button>
       <button type="button" id="v-D" aria-pressed="false">D · Compass</button>
@@ -265,32 +265,53 @@ function spike(g,x,y,r,h,rim,lw,skew){
   g.fillStyle='#e9eef3';g.globalAlpha=.55;g.beginPath();g.arc(T[0],T[1]+r*.12,Math.max(.6,r*.05),0,TAU);g.fill();g.globalAlpha=1;
   edgeLit(g,[T,L,B,R],rim,lw);return{T,L,R,F0,B}}
 
+/* ---------- first-version language, sharpened: symmetric, acute, everything attached ---------- */
 function diamond(g,x,y,r,h,rim,lw,rank){
-  const T=[x,y-r*h],L=[x-r,y-r*.1],B=[x,y+r*.8],R=[x+r,y-r*.1];
+  const T=[x,y-r*h],L=[x-r,y-r*.1],B=[x,y+r*.9],R=[x+r,y-r*.1];
   facet(g,[T,L,B],C.obs2);facet(g,[T,R,B],C.obs);
-  g.lineJoin='miter';
-  if(rank>=2){g.setLineDash([r*.9,r*.28]);}
+  g.lineJoin='miter';g.miterLimit=10;
+  if(rank>=2)g.setLineDash([r*.9,r*.22]);
   facet(g,[T,L,B,R],null,rim,lw);g.setLineDash([]);
-  g.globalAlpha=.45;g.beginPath();g.moveTo(T[0],T[1]);g.lineTo(B[0],B[1]);g.strokeStyle=rim;g.lineWidth=lw*.6;g.stroke();g.globalAlpha=1;
-  if(rank>=1){const k=.62;facet(g,[[x,y-r*h*k],[x-r*k,y-r*.1],[x,y+r*.8*k],[x+r*k,y-r*.1]],null,rim+'99',lw*.6)}
+  g.globalAlpha=.5;g.beginPath();g.moveTo(T[0],T[1]);g.lineTo(B[0],B[1]);g.strokeStyle=rim;g.lineWidth=lw*.55;g.stroke();g.globalAlpha=1;
+  if(rank>=1){const k=.6;facet(g,[[x,y-r*h*k],[x-r*k,y-r*.1],[x,y+r*.9*k],[x+r*k,y-r*.1]],null,rim+'99',lw*.55)}
   return{T,L,B,R};
 }
-function eyes(g,x,y,r,n){const sp=r*.34;for(let i=0;i<n;i++){const ex=x+(i-(n-1)/2)*sp,ey=y;g.fillStyle=C.danger;g.beginPath();g.arc(ex,ey,Math.max(1,r*.13),0,TAU);g.fill();g.fillStyle=C.core;g.beginPath();g.arc(ex,ey,Math.max(.5,r*.055),0,TAU);g.fill()}}
+// sensors: narrow vertical diamonds (sharp), never dots
+function eyes(g,x,y,r,n){const sp=r*.3;for(let i=0;i<n;i++){const ex=x+(i-(n-1)/2)*sp,ey=y+Math.abs(i-(n-1)/2)*r*.06,hh=r*.24,ww=Math.max(.8,r*.07);
+  g.fillStyle=C.danger;g.beginPath();g.moveTo(ex,ey-hh);g.lineTo(ex+ww,ey);g.lineTo(ex,ey+hh);g.lineTo(ex-ww,ey);g.closePath();g.fill();
+  g.fillStyle=C.core;g.beginPath();g.moveTo(ex,ey-hh*.5);g.lineTo(ex+ww*.35,ey);g.lineTo(ex,ey+hh*.5);g.lineTo(ex-ww*.35,ey);g.closePath();g.fill()}}
+// an attached blade: a thin two-tone triangle rooted on the body, rim on its outer edge
+function blade(g,root1,root2,tip,rim,lw,lit){facet(g,[root1,tip,root2],lit?C.obs2:C.obs);g.strokeStyle=rim;g.lineWidth=lw;g.lineJoin='miter';g.beginPath();g.moveTo(root1[0],root1[1]);g.lineTo(tip[0],tip[1]);g.lineTo(root2[0],root2[1]);g.stroke()}
 function drawProbe(g,fam,rank,x,y,r,lw){
   const rim=C[FAM[fam].hue];const ne=1+rank;
-  if(fam==='shard'){diamond(g,x,y,r,2.2,rim,lw,rank);eyes(g,x,y-r*.45,r,ne)}
-  else if(fam==='skitter'){const a=[[x,y-r*1.2],[x-r*1.6,y+r*.55],[x-r*.25,y+r*.1]],b=[[x,y-r*1.2],[x+r*1.6,y+r*.55],[x+r*.25,y+r*.1]];
-    facet(g,a,C.obs2,rim,lw);facet(g,b,C.obs,rim,lw);if(rank>=1){facet(g,[[x,y-r*.7],[x-r*.9,y+r*.3],[x+r*.9,y+r*.3]],null,rim+'88',lw*.6)}eyes(g,x,y-r*.35,r,ne)}
-  else if(fam==='dart'){const T=[x,y-r*2.7],L=[x-r*.5,y+r*.1],B=[x,y+r*.95],R=[x+r*.5,y+r*.1];facet(g,[T,L,B],C.obs2);facet(g,[T,R,B],C.obs);if(rank>=2)g.setLineDash([r*.7,r*.25]);facet(g,[T,L,B,R],null,rim,lw);g.setLineDash([]);
-    g.strokeStyle=rim;g.lineWidth=lw*.8;g.beginPath();g.moveTo(x-r*.45,y);g.lineTo(x-r*1.3,y+r*.9);g.moveTo(x+r*.45,y);g.lineTo(x+r*1.3,y+r*.9);g.stroke();eyes(g,x,y-r*.6,r*.8,ne)}
-  else if(fam==='bulwark'){diamond(g,x,y,r*1.05,2,rim,lw,rank);g.globalAlpha=.18;facet(g,[[x-r*1.9,y+r*.4],[x-r*.4,y-r*1.6],[x+r*1.5,y-r*1.1],[x,y+r*.9]],rim);g.globalAlpha=1;
-    g.strokeStyle=rim;g.lineWidth=lw;g.beginPath();g.moveTo(x-r*1.9,y+r*.4);g.lineTo(x-r*.4,y-r*1.6);g.moveTo(x+r*1.5,y-r*1.1);g.lineTo(x,y+r*.9);g.stroke();eyes(g,x,y-r*.45,r,ne)}
-  else if(fam==='seer'){diamond(g,x,y,r,2.1,rim,lw,rank);g.strokeStyle=rim;g.lineWidth=lw*.8;g.beginPath();g.ellipse(x,y-r*.5,r*.62,r*.32,0,0,TAU);g.stroke();eyes(g,x,y-r*.5,r,ne)}
-  else if(fam==='conclave'){const s=r*.62;[[x,y-r*.9],[x-r*.9,y+r*.4],[x+r*.9,y+r*.4]].forEach(([px,py])=>{diamond(g,px,py,s,2,rim,lw*.85,rank);});g.strokeStyle=rim+'aa';g.lineWidth=lw*.5;g.beginPath();g.moveTo(x,y-r*.9);g.lineTo(x-r*.9,y+r*.4);g.lineTo(x+r*.9,y+r*.4);g.closePath();g.stroke();eyes(g,x,y-r*.95-s*.4,s,Math.min(ne,2))}
-  else if(fam==='battery'){diamond(g,x,y,r*1.35,1.3,rim,lw,rank);g.strokeStyle=rim;g.lineWidth=lw;g.beginPath();g.moveTo(x-r*.55,y-r*.7);g.lineTo(x-r*.2,y-r*2.1);g.moveTo(x+r*.55,y-r*.7);g.lineTo(x+r*.9,y-r*2.1);g.stroke();eyes(g,x,y-r*.25,r,ne)}
-  if(rank>=3){g.strokeStyle=rim;g.lineWidth=lw*.7;g.beginPath();g.ellipse(x,y,r*2.1,r*1.05,0,0,TAU);g.stroke();for(let i=0;i<12;i++){const a=i/12*TAU,c=Math.cos(a),s=Math.sin(a);g.beginPath();g.moveTo(x+c*r*2.1,y+s*r*1.05);g.lineTo(x+c*r*2.4,y+s*r*1.2);g.stroke()}}
+  if(fam==='shard'){diamond(g,x,y,r,2.5,rim,lw,rank);eyes(g,x,y-r*.5,r,ne)}
+  else if(fam==='skitter'){ // low arrowhead, swept-back points
+    const T=[x,y-r*1.25],L=[x-r*1.7,y+r*.6],N=[x,y+r*.05],Rr=[x+r*1.7,y+r*.6];
+    facet(g,[T,L,N],C.obs2);facet(g,[T,N,Rr],C.obs);g.lineJoin='miter';facet(g,[T,L,N,Rr],null,rim,lw);
+    g.globalAlpha=.5;g.strokeStyle=rim;g.lineWidth=lw*.55;g.beginPath();g.moveTo(T[0],T[1]);g.lineTo(N[0],N[1]);g.stroke();g.globalAlpha=1;
+    if(rank>=1)facet(g,[[x,y-r*.75],[x-r*1,y+r*.38],[x,y+r*.05],[x+r*1,y+r*.38]],null,rim+'88',lw*.55);eyes(g,x,y-r*.45,r*.85,ne)}
+  else if(fam==='dart'){ // needle with fused swept blades
+    blade(g,[x-r*.35,y-r*.2],[x-r*.2,y+r*.5],[x-r*1.35,y+r*1.15],rim,lw*.85,true);blade(g,[x+r*.35,y-r*.2],[x+r*.2,y+r*.5],[x+r*1.35,y+r*1.15],rim,lw*.85,false);
+    diamond(g,x,y,r*.48,5.4,rim,lw,rank);eyes(g,x,y-r*.9,r*.75,ne)}
+  else if(fam==='bulwark'){ // heavy diamond behind a tall faceted blade-shield, attached at the base
+    diamond(g,x-r*.2,y-r*.15,r*1.05,2.1,rim,lw,rank);
+    const S=[[x+r*.25,y-r*2.1],[x+r*1.45,y-r*.55],[x+r*.95,y+r*1.05],[x+r*.05,y+r*.75]];facet(g,[S[0],S[1],S[2]],C.obs2);facet(g,[S[0],S[2],S[3]],C.obs);
+    g.lineJoin='miter';facet(g,S,null,rim,lw);g.globalAlpha=.5;g.strokeStyle=rim;g.lineWidth=lw*.55;g.beginPath();g.moveTo(S[0][0],S[0][1]);g.lineTo(S[2][0],S[2][1]);g.stroke();g.globalAlpha=1;
+    eyes(g,x-r*.45,y-r*.55,r,ne)}
+  else if(fam==='seer'){ // diamond with a sharp chevron visor framing the sensor
+    diamond(g,x,y,r,2.3,rim,lw,rank);g.strokeStyle=rim;g.lineWidth=lw*.9;g.lineJoin='miter';g.beginPath();g.moveTo(x-r*.62,y-r*.15);g.lineTo(x,y-r*.95);g.lineTo(x+r*.62,y-r*.15);g.stroke();
+    eyes(g,x,y-r*.42,r*1.1,ne)}
+  else if(fam==='conclave'){ // three spikes fused into one base, no connecting wires
+    const base=[[x-r*1.15,y+r*.25],[x,y+r*1.0],[x+r*1.15,y+r*.25],[x,y-r*.2]];facet(g,[base[0],base[1],base[3]],C.obs2);facet(g,[base[3],base[1],base[2]],C.obs);g.lineJoin='miter';facet(g,base,null,rim,lw*.85);
+    diamond(g,x-r*.68,y+r*.05,r*.42,3.2,rim,lw*.85,rank);diamond(g,x+r*.68,y+r*.05,r*.42,3.2,rim,lw*.85,rank);diamond(g,x,y-r*.25,r*.5,3.9,rim,lw,rank);
+    eyes(g,x,y-r*.65,r*.65,Math.min(ne,3))}
+  else if(fam==='battery'){ // squat body with two launch spines fused to its shoulders
+    blade(g,[x-r*.75,y-r*.35],[x-r*.3,y-r*.95],[x-r*.55,y-r*2.6],rim,lw*.85,true);blade(g,[x+r*.75,y-r*.35],[x+r*.3,y-r*.95],[x+r*.55,y-r*2.6],rim,lw*.85,false);
+    diamond(g,x,y,r*1.35,1.45,rim,lw,rank);eyes(g,x,y-r*.35,r,ne)}
+  if(rank>=3){g.strokeStyle=rim;g.lineWidth=lw*.7;g.beginPath();g.ellipse(x,y+r*.3,r*2.1,r*1.0,0,0,TAU);g.stroke();
+    g.beginPath();for(let i=0;i<24;i++){const a=i/24*TAU,c=Math.cos(a),s=Math.sin(a),l=i%6===0?.25:.1;g.moveTo(x+c*r*2.1,y+r*.3+s*r*1.0);g.lineTo(x+c*r*(2.1+l),y+r*.3+s*r*(1.0+l*.45))}g.stroke()}
 }
-function glyph(g,fam,x,y,s){const rim=C[FAM[fam].hue];g.fillStyle=C.obs;g.strokeStyle=rim;g.lineWidth=1;g.beginPath();g.moveTo(x,y-s*1.6);g.lineTo(x-s,y);g.lineTo(x,y+s*.6);g.lineTo(x+s,y);g.closePath();g.fill();g.stroke();g.fillStyle=C.danger;g.fillRect(x-.6,y-s*.6,1.2,1.2)}
+function glyph(g,fam,x,y,s){const rim=C[FAM[fam].hue];g.fillStyle=C.obs;g.strokeStyle=rim;g.lineWidth=1;g.beginPath();g.moveTo(x,y-s*1.9);g.lineTo(x-s*.8,y);g.lineTo(x,y+s*.6);g.lineTo(x+s*.8,y);g.closePath();g.fill();g.stroke();g.fillStyle=C.danger;g.fillRect(x-.5,y-s*.8,1,1.8)}
 
 /* ---------- atlas: every probe bakes once ---------- */
 const atlas={};
@@ -467,7 +488,52 @@ function panelHUD(g,px,py,ax,ay){
   tag(g,x+w-14,y+126,HUD.ovrActive?'−'+HUD.slow+'%':HUD.ovr>=1?'RDY':Math.round(HUD.ovr*100)+'%',HUD.ovrActive?C.ovr:'#9fb0c4',11,'r');
 }
 
-function drawHUDGround(){} // all variants draw in screen space now (fixed size at any zoom)
+/* ---------- Layout A: the ring and all its text lie in the ground plane ---------- */
+// Ground angles: screen right = −45°, down = 45°, left = 135°, up = −135°.
+const RING={R:44,w:2.6,V:[-100,0],N:[90,190],O:[25,65],L:[-160,-112],S:[-26,-4]};
+function gArc(g,R,a0,a1,col,w,alpha){g.strokeStyle=col;g.globalAlpha=alpha==null?1:alpha;g.lineWidth=w;g.beginPath();g.arc(0,0,R,a0*DEG,a1*DEG);g.stroke();g.globalAlpha=1}
+function gTicks(g,R,a0,a1,n,len,col,alpha,w){g.strokeStyle=col;g.globalAlpha=alpha;g.lineWidth=w;g.beginPath();for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*DEG,c=Math.cos(a),s=Math.sin(a),l=i%5===0?len*2:len;g.moveTo(c*R,s*R);g.lineTo(c*(R+l),s*(R+l))}g.stroke();g.globalAlpha=1}
+// Text along the ring: on the far half letters stand outward, on the near half inward, so it always reads left to right.
+function arcSpan(str,R,px,Z){const track=px*.14/Z;let t=-track;for(const ch of str){const s=textStamp(ch,px,600,'#fff');t+=(ch===' '?px*.35/Z:(s.tw||s.w)/Z)+track}return t/R/DEG}
+function arcText(g,str,centerDeg,R,px,col,alpha,Z){
+  const top=Math.cos(centerDeg*DEG)+Math.sin(centerDeg*DEG)<0,track=px*.14/Z;let total=0;const gl=[];
+  for(const ch of str){const s=textStamp(ch,px,600,col),adv=(ch===' '?px*.35/Z:(s.tw||s.w)/Z)+track;gl.push({s,adv,ch});total+=adv}
+  total-=track;const span=total/R;let a=centerDeg*DEG+(top?-span/2:span/2);g.globalAlpha=alpha==null?1:alpha;
+  for(const q of gl){const mid=a+(top?1:-1)*q.adv/2/R;if(q.ch!==' '){g.save();g.translate(Math.cos(mid)*R,Math.sin(mid)*R);g.rotate(mid+(top?Math.PI/2:-Math.PI/2));
+      const w=q.s.w/Z,h=q.s.h/Z,tw=(q.s.tw||q.s.w)/Z;g.drawImage(q.s.c,-tw/2-4/Z,top?-h*.55:-h*.45,w,h);g.restore()}
+    a+=(top?1:-1)*q.adv/R}
+  g.globalAlpha=1;return span/DEG}
+function drawHUDGround(g,Z){
+  if(!HUD.on||HUD.variant!=='A')return;
+  const {R,w,V,N,O,L,S}=RING,vf=HUD.vit/HUD.vitMax,vc=vitColor(vf),crit=vf<=.25,pulse=crit?.65+.35*Math.sin(t*TAU*2):1,th=1/Z;
+  // VIT: fills from the near end (0°) back toward the far end
+  gArc(g,R,V[0],V[1],vc,w,.16);gTicks(g,R+w/2+.6,V[0],V[1],20,1.4,vc,.45,th);gArc(g,R,V[1]-(V[1]-V[0])*vf,V[1],vc,w,pulse);
+  if(HUD.shield>0){const sf=HUD.shield/HUD.shieldMax;gArc(g,R+4.2,V[0],V[1],C.sys,th,.25);gArc(g,R+4.2,V[1]-(V[1]-V[0])*sf,V[1],C.sys,1.8,1)}
+  // SLC segments outside VIT's near end
+  const segW=(S[1]-S[0]-2*(HUD.slcMax-1))/HUD.slcMax;for(let i=0;i<HUD.slcMax;i++){const a=S[1]-i*(segW+2),full=i<HUD.slc,part=i===HUD.slc?1-HUD.slcCd:0;gArc(g,R+(HUD.shield>0?7.4:4.2),a-segW,a,C.sys,1.8,.2);if(full||part>0)gArc(g,R+(HUD.shield>0?7.4:4.2),a-segW*(full?1:part),a,C.sys,1.8,full?1:.55)}
+  // NVN: fills from the near end (90°) toward the far end, cost notches across it
+  const nf=HUD.nvn/HUD.nvnMax;gArc(g,R,N[0],N[1],C.nvn,w,.16);gTicks(g,R+w/2+.6,N[0],N[1],20,1.4,C.nvn,.4,th);gArc(g,R,N[0],N[0]+(N[1]-N[0])*nf,C.nvn,w,1);
+  const costs=CAST.map(k=>({k,s:HUD.skills[k],a:N[0]+(N[1]-N[0])*HUD.skills[k].cost/HUD.nvnMax})).sort((p,q)=>p.a-q.a);
+  for(const c of costs){const ok=HUD.nvn>=c.s.cost,a=c.a*DEG;g.strokeStyle=C.nvn;g.globalAlpha=ok?1:.3;g.lineWidth=1.3/Z*1.6;g.beginPath();g.moveTo(Math.cos(a)*(R-3.2),Math.sin(a)*(R-3.2));g.lineTo(Math.cos(a)*(R+3.6),Math.sin(a)*(R+3.6));g.stroke();g.globalAlpha=1}
+  // OVR: south arc, drains from both ends
+  const oc=(O[0]+O[1])/2,ow=(O[1]-O[0])/2;gArc(g,R,O[0],O[1],C.ovr,w,.15);gArc(g,R,oc-ow*HUD.ovr,oc+ow*HUD.ovr,HUD.ovrActive?C.ovr:'#7d8fa3',w,HUD.ovrActive?1:.8);
+  // LVL / EXP: far arc
+  gArc(g,R+4.2,L[0],L[1],C.sys,1.4,.2);gArc(g,R+4.2,L[0],L[0]+(L[1]-L[0])*HUD.xp,C.sys,1.4,.9);
+  if(HUD.hit>0){const a=HUD.hitA/DEG;gArc(g,R+11,a-16,a+16,C.danger,2.4,HUD.hit)}
+  // aim chevron inside the ring
+  const a=P.aim,c=Math.cos(a),s=Math.sin(a),r0=R-8;g.strokeStyle=C.sys;g.lineWidth=1.4/Z*1.6;g.lineJoin='miter';g.beginPath();g.moveTo(c*(r0-3)-s*2.6,s*(r0-3)+c*2.6);g.lineTo(c*r0,s*r0);g.lineTo(c*(r0-3)+s*2.6,s*(r0-3)-c*2.6);g.stroke();
+  // ---- text, curved along the ring in the same plane ----
+  const T1=R+9,T2=R+16;
+  arcText(g,pad3(HUD.vit)+'  VIT',-62,T1+1,13,vc,1,Z);
+  if(HUD.shield>0)arcText(g,'+'+pad3(HUD.shield)+' SHIELD',-62,T2+3,9,C.sys,1,Z);
+  arcText(g,(HUD.slc===HUD.slcMax?'SLC RDY':'SLC '+HUD.slc+'/'+HUD.slcMax),-15,T1+(HUD.shield>0?3:0),9,C.sys,1,Z);
+  arcText(g,pad3(HUD.nvn)+'  NVN',172,T2+2,13,C.nvn,1,Z);
+  // cost labels: weapon code just outside its notch, packed along the ring so they never touch
+  let next=-1e9;for(const c of costs){const ok=HUD.nvn>=c.s.cost,span=arcSpan(c.k,R+6.5,8,Z),center=Math.max(c.a+span/2-2,next+span/2+3);arcText(g,c.k,center,R+6.5,8,C.nvn,ok?.95:.3,Z);
+    g.strokeStyle=C.nvn;g.globalAlpha=ok?.6:.2;g.lineWidth=.6;g.beginPath();g.arc(0,0,R+4.2,c.a*DEG,(center-span/2)*DEG);g.stroke();g.globalAlpha=1;next=center+span/2}
+  arcText(g,HUD.ovrActive?'−'+HUD.slow+'%  '+(HUD.ovr*5).toFixed(1)+'S':HUD.ovr>=1?'OVR RDY':'OVR '+Math.round(HUD.ovr*100)+'%',45,T1,9,HUD.ovrActive?C.ovr:'#9fb0c4',1,Z);
+  arcText(g,'LVL '+pad3(HUD.level),-136,T1+2,10,C.sys,1,Z);
+}
 function topCorners(g){
   const m=Math.floor(HUD.time/60),s=Math.floor(HUD.time%60);tag(g,16,22,String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'),TXT.hi,20);tag(g,16,42,'PHASE II · '+HUD.kills.toLocaleString('en-US')+' KILLS',TXT.mute,8);
   const tiers=[['',1],['KILO',1e3],['MEGA',1e6],['GIGA',1e9],['TERA',1e12],['PETA',1e15]];let ti=0;while(ti<tiers.length-1&&HUD.dpsShow>=tiers[ti+1][1])ti++;
@@ -476,7 +542,6 @@ function topCorners(g){
 function drawHUDScreen(g,cx,cy){
   const [psx,psy]=worldToScreen(P.x,P.y,cx,cy),sax=ISO.a*(Math.cos(P.aim)-Math.sin(P.aim)),say=ISO.b*(Math.cos(P.aim)+Math.sin(P.aim));
   const v=HUD.variant;
-  if(v==='A')ringHUD(g,psx,psy,{R:66,sy:.52,w:3,gap:20,ax:sax,ay:say/.52});
   if(v==='B')ringHUD(g,psx,psy-18,{R:58,sy:1,w:3,gap:16,ax:sax,ay:say});
   if(v==='C')panelHUD(g,psx,psy,sax,say);
   if(v==='D')ringHUD(g,psx,psy,{R:66,sy:.52,w:4,gap:26,full:true,boxes:true,ax:sax,ay:say/.52});
@@ -507,8 +572,8 @@ function drawBar(g,leftPanel){
 function drawHUDEvents(g,Z,cx,cy){ // one-off ground text: frozen orientation, follows the player, fades
   HUD.events.forEach((e,i)=>{const a=Math.min(1,e.t/.12)*Math.min(1,(2.25-e.t)/.5);if(a<=0)return;
     g.save();groundXform(g,Z,W/2-(cx-cy)*ISO.a*Z,H/2-(cx+cy)*ISO.b*Z);g.translate(P.x,P.y);g.rotate(e.rot);g.translate(-30,0);
-    const col=e.danger?C.danger:C.sys,big=textStamp(e.text,14,600,col),sm=textStamp(e.sub,9,600,e.danger?'#ffd9cc':'#a9eef8');
-    const yy=64+i*38+(1-Math.min(1,e.t/.25))*6;g.globalAlpha=a;
+    const col=e.danger?C.danger:C.sys,big0=textStamp(e.text,13,600,col),sm0=textStamp(e.sub,8,600,e.danger?'#ffd9cc':'#a9eef8'),k=1.6/Z,big={c:big0.c,w:big0.w*k,h:big0.h*k},sm={c:sm0.c,w:sm0.w*k,h:sm0.h*k};
+    const yy=66+i*42+(1-Math.min(1,e.t/.25))*6;g.globalAlpha=a;
     g.strokeStyle=col;g.lineWidth=1/Z;g.beginPath();g.moveTo(-big.w/2-6,yy+big.h+2);g.lineTo(big.w/2+6,yy+big.h+2);g.stroke();
     g.drawImage(big.c,-big.w/2,yy,big.w,big.h);g.drawImage(sm.c,-sm.w/2,yy+big.h+3,sm.w,sm.h);g.globalAlpha=1;g.restore()})}
 
@@ -619,14 +684,19 @@ function drawSpire(g,x,y,s,t){
   const q=(t%1.6)/1.6;g.strokeStyle='rgba(255,77,31,'+(1-q)*.7+')';g.lineWidth=1.2;g.beginPath();g.ellipse(x,y,s*(1.4+q*2.2),s*(.65+q*1.1),0,0,TAU);g.stroke();
 }
 function drawBoss(g,x,y,r,t){
-  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x,y+r*.8,r*1.6,r*.6,0,0,TAU);g.fill();
-  diamond(g,x,y,r,1.7,C.violet,1.6,1);
-  for(let i=0;i<6;i++){const a=-Math.PI*.85+i/5*Math.PI*.7,px=x+Math.cos(a)*r*1.1,py=y-r*.5+Math.sin(a)*r*.9;facet(g,[[px,py-r*.5],[px-r*.13,py],[px+r*.13,py]],C.obs,C.violet,1.1)}
-  eyes(g,x,y-r*.45,r*.85,4);
-  g.strokeStyle=C.violet;g.lineWidth=1;g.beginPath();g.ellipse(x,y+r*.3,r*1.9,r*.8,0,0,TAU);g.stroke();
-  for(let i=0;i<24;i++){const a=i/24*TAU+t*.4,c=Math.cos(a),s=Math.sin(a),l=i%6===0?.2:.08;g.beginPath();g.moveTo(x+c*r*1.9,y+r*.3+s*r*.8);g.lineTo(x+c*r*(1.9+l),y+r*.3+s*r*(.8+l*.4));g.stroke()}
-  for(let i=0;i<4;i++){const a=i/4*TAU+t*.4;g.fillStyle=C.violet;g.beginPath();g.arc(x+Math.cos(a)*r*1.9,y+r*.3+Math.sin(a)*r*.8,2.4,0,TAU);g.fill()}
+  g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(x,y+r*.9,r*1.6,r*.55,0,0,TAU);g.fill();
+  const lw=Math.max(1.1,r*.05),rim=C.violet,h=1.9,T=[x,y-r*h],L=[x-r,y-r*.1],Rr=[x+r,y-r*.1];
+  // crown: blades rooted along the upper edges, all attached, fanning outward
+  for(let i=0;i<3;i++){for(const sd of [-1,1]){const k1=.18+i*.26,k2=k1+.2,E=sd<0?L:Rr,a=[T[0]+(E[0]-T[0])*k1,T[1]+(E[1]-T[1])*k1],b=[T[0]+(E[0]-T[0])*k2,T[1]+(E[1]-T[1])*k2],
+    len=r*(1.15-i*.22),ang=-Math.PI/2+sd*(.42+i*.38),tip=[(a[0]+b[0])/2+Math.cos(ang)*len,(a[1]+b[1])/2+Math.sin(ang)*len];blade(g,a,b,tip,rim,lw*.85,sd<0)}}
+  diamond(g,x,y,r,h,rim,lw,1);
+  // collar of armour across the waist
+  const col=[[x-r*1.05,y-r*.05],[x,y+r*.35],[x+r*1.05,y-r*.05],[x,y+r*.6]];facet(g,[col[0],col[1],col[3]],C.obs2);facet(g,[col[1],col[2],col[3]],C.obs);g.lineJoin='miter';facet(g,col,null,rim,lw*.8);
+  eyes(g,x,y-r*.55,r*.9,4);
+  g.strokeStyle=rim;g.lineWidth=lw*.7;g.beginPath();g.ellipse(x,y+r*.35,r*1.95,r*.8,0,0,TAU);g.stroke();
+  g.beginPath();for(let i=0;i<36;i++){const a=i/36*TAU+t*.3,c=Math.cos(a),s=Math.sin(a),l=i%6===0?.22:.09;g.moveTo(x+c*r*1.95,y+r*.35+s*r*.8);g.lineTo(x+c*r*(1.95+l),y+r*.35+s*r*(.8+l*.4))}g.stroke();
 }
+
 const CMP=[
   ['Player','Silhouette placeholder','cur-pilot.webp',(g,w,h,t)=>{g.globalCompositeOperation='lighter';g.globalAlpha=.3;g.drawImage(halo,w*.33-50,h*.5-70,100,100);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.save();g.translate(w*.33,h*.5);g.strokeStyle='rgba(65,230,255,.5)';g.lineWidth=1;g.beginPath();g.ellipse(0,8,34,16,0,0,TAU);g.stroke();g.restore();drawPlayer(g,w*.3,h*.88,1,0,36);g.font='600 9px "Barlow Semi Condensed",sans-serif';g.fillStyle='#b9c3ca';g.textAlign='left';g.fillText('PLACEHOLDER · 3D MODEL PENDING',8,14);
     lodStrip(g,w,h,(g,x,y,i)=>{if(i<2)drawPlayer(g,x,y+10,1,.2,[9,6][i],0);else{g.fillStyle=C.sys;g.beginPath();g.arc(x,y+4,2.5,0,TAU);g.fill()}})}],
