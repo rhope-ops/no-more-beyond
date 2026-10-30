@@ -63,12 +63,14 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 
 ## Current task
 <!-- Overwrite this section at every handoff. -->
-- Working on: consolidation done; last dead layers removed (ae5e978, verified by equiv + equiv_scenarios). Next: rebench, republish the game artifact by 16:00, then fix what GPT's audit (gpt/audit) finds.
+- Published: v38 (GAME.version 38, commit 8e28946) republished to the game artifact on 2026-10-30 (artifact version 3, 92 files: index.html + every script, CSS, module, art, audio, font and asset index.html loads; 13 files were new since the previous publish: drafting.js, card-face.css, system-*.js, weapon-*.js). Published file set run in headless Chromium: run starts, 0 console errors, 0 failed requests. The live URL itself is private and was not loadable from this session.
+- Bench at publish (bmr-4000, headless): simMs 8.89, drawMs 2.28 vs README baseline 15.08 / 3.84 (both about 41% lower). Saved as bench/results/rebench-pre-publish-v37.json. README baseline not updated; decide whether to re-baseline.
+- Next: fix what GPT's audit (gpt/audit) finds; review its PR, run smoke + equiv, merge.
 - Behavior checks: also run `python3 tools/equiv_scenarios.py --ref <reference>` when touching saves, bosses, finale, cards, OVR or drawing (about 20 min here until GPT's speed-up lands).
 - Equivalence reference: 60dc0c4 (last commit with intended behavior changes). When you
   intentionally change behavior, commit it on its own and make that commit the new reference.
-- Deadline: playable build republished by 16:00 CT on 2026-10-30.
+- Deadline: playable build republished by 16:00 CT on 2026-10-30. Done (v38).
 - Decisions recorded 2026-10-30: SLC/SWP Generation use placeholder values (flagged in the
   design doc); Omniversal sits above Mythic with game-changing card effects; how it is earned
   and its offer weight stay open (O-29), so Omniversal cards are never offered yet.
-- Next command: python3 tools/bench.py bmr-4000 (compare with bench/README.md), then republish.
+- Next command: git fetch origin gpt/audit (review its PR; do not touch its files).
