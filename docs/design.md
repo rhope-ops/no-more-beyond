@@ -449,7 +449,7 @@ Each needs a decision. Items 1–12 came from consolidating the legacy document;
 > 18. **SLC Generation values.** The editor defines arrival echoes but no count, damage or delay per rank. Until set, SLC Generation is not offered and Long Goodbye uses the time gate.
 > 19. **SWP Generation values.** The editor defines same-path recasts at 3/6/9 and "reduce the interval between recasts" on other ranks, with no interval values. Until set, SWP Generation is not offered, so **SWP recasts are temporarily unavailable**, and Refraction uses the time gate.
 > 20. **Secondary path effects without numbers.** Editor text also mentions BMR round speed, NAM core travel speed, DRN sniper projectile speed, CLR rupture delay and SLC echo delay. Not implemented until values exist.
-> 21. **Card preview rows.** The editor's per-rank before/after rows are snapshots of the old two-path formulas (including cooldown on Generation). They are display-only; regenerate them after the split, or let the game compute them.
+> 21. **Generation and Recurrence stat rows.** Card Editor stat rows are the authoritative per-rank values. Force rows match the game exactly (+20% damage, +5% width, +4.5% reach per rarity unit). Every Generation card's rows still include CYCLE (cooldown), which Section 8 forbids, and every Recurrence card has no rows. Until the editor is updated, the game keeps the old cycle rate (×0.94 per rarity unit) on Recurrence and none on Generation, so Generation cards currently show a count change only.
 > 22. **Legendaries no path names.** Short Division and Terminal Bloom are not named by any path's rank 10. They keep the 4:00 time gate.
 
 ## 18. Code audit (v37, October 29, 2026)
