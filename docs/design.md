@@ -188,7 +188,7 @@ Each weapon has three independent upgrade paths, each ranked 1 to 10. A draft ca
 Each sheet lists the weapon's starting values. They are pre-balance: one balance pass happens after every weapon and all three paths are implemented. Until then, change them only to match this document or the Card Editor.
 
 ### Range and count limits
-Each sheet lists its hard limits. A Generation cap is the most that path can reach at rank 10. Engine budgets (§15) are separate safety limits.
+Each sheet lists its hard limits. Generation counts have no cap of their own: every Generation rank adds its full count, and counts are limited only by balance (power and synergies) and the engine budgets (§15).
 
 ## 6. Weapons
 ### BMR, Block Rifle [BUILT]
@@ -205,7 +205,7 @@ Compact rounds leave the visible barrel in the facing direction, and the player 
 | Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
 | :---- | :---- | :---- | :---- |
 | Force | +1 pierce each | | none named |
-| Generation | | 8 rounds | none named |
+| Generation | | no count cap (engine budgets) | none named |
 | Recurrence | An extra round every N rounds | | none named |
 
 **Legendary, Short Division** (path not named, O-09): on its first enemy hit a round fractures into weaker children; higher ranks add children and further fracture generations. Each projectile fractures once; descendants skip targets their ancestors hit. Adds no pierce.
@@ -276,7 +276,7 @@ The thrown sphere becomes a gravitational distortion, captures eligible enemies 
 | Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
 | :---- | :---- | :---- | :---- |
 | Force | | throw 865, radius 415 before Event Horizon | Event Horizon |
-| Generation | | 12 cores per volley | Tidal Lock |
+| Generation | | no count cap (engine budgets) | Tidal Lock |
 | Recurrence | Longer pull each (O-06) | | none named |
 
 **Legendaries:** *Event Horizon* enlarges the capture radius; rank 2 replaces rather than stacks with rank 1. *Tidal Lock* captures hostile projectiles; each one grows NAM size and damage.
@@ -302,7 +302,7 @@ Three modes:
 | Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
 | :---- | :---- | :---- | :---- |
 | Force | | | none named |
-| Generation | | 24 drones and orbit effects | Diffraction |
+| Generation | | no count cap (engine budgets) | Diffraction |
 | Recurrence | One more orbit each (O-06) | | none named |
 
 **Legendary, Diffraction:** nullifies (rank 1) or reflects (rank 2) hostile projectiles anywhere inside the orbit of manual drones and micro-drones.
@@ -325,7 +325,7 @@ Hold to charge, release a destructive fan. The preview shows full reach, a growi
 | Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
 | :---- | :---- | :---- | :---- |
 | Force | | range 1200, arc 170° | Delta P |
-| Generation | | 12 aftershocks | none named |
+| Generation | | no count cap (engine budgets) | none named |
 | Recurrence | Shorter full-charge time, reaching 0.50 s at rank 9 | | none named |
 
 **Legendary, Delta P:** breaking a shield relays fracture pressure into nearby shields and exposed units.

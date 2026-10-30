@@ -1,6 +1,6 @@
 /* Gameplay registry: stable IDs/nicknames and tunable counts for rapid iteration. */
 const GAME = {
-  version: 44,
+  version: 45,
   art:{nick:'Ashen Relic / Obsidian Array',pilotFacings:8,probeTypes:8,spireStages:4,blackHoleFrames:16,crawlerDraw:128,plateDebrisDraw:36,openingZoom:2.35},
   enclosure:{nick:'The Enclosing Machine',radius:1280,wall:1380,revealAt:720},
   compoundDraft:{families:['Force','Multiplicity','Precision','Vitality','Plating','Mobility','Assimilation','Precognition'],weaponVariants:16,sharedVariants:5,hybrids:4,mythics:6,legendaries:12,affinityPerCard:.2,affinityMaximum:3},
@@ -16,8 +16,8 @@ const GAME = {
   progression:{xpModel:'kill-earned',killReward:{base:.18,atEnd:.32},
    // Level curve (user, 2026-10-30): about LVL 50 at 15:00, fast early, slowing past the halfway mark.
    // Total EXP to reach level L = finalXp * ((L-1)/(level-1))^exponent; fitted to simulated EXP income (x1.5).
-   levelCurve:{level:50,finalXp:626000,exponent:4.94,minimum:6},
-   nick:'Echoes',startingCurrency:3,initialXp:6,killsPerEcho:25,secondsPerEcho:60,victoryBonus:10,historyLimit:50,skillRanks:1,skillNodes:54,skillClusters:9,treeSchema:30},
+   levelCurve:{level:50,finalXp:626000,exponent:3.88,minimum:2}, // minimum 2 EXP: LVL 2 after about 11 kills
+   nick:'Echoes',startingCurrency:3,initialXp:2,killsPerEcho:25,secondsPerEcho:60,victoryBonus:10,historyLimit:50,skillRanks:1,skillNodes:54,skillClusters:9,treeSchema:30},
   rarityNicks:['Common','Uncommon','Rare','Epic','Legendary','Mythic'],
   abilities: {
     drone:{name:'DRN',nick:'DRN',range:190,width:5,damage:42,cooldown:14,duration:5},
@@ -61,7 +61,7 @@ GAME.paths={
  order:['force','generation','recurrence'],
  force:{power:.20,reach:.045,width:.05,slcBlast:.04,namPerUnit:.20}, // never count or speed
  generation:{ // count only
-  BLK:{stat:'count',max:8},NAM:{stat:'namCasts',max:12},DRN:{stat:'drnCount',max:24},CLR:{stat:'clrAftershocks',max:12},
+  BLK:{stat:'count'},NAM:{stat:'namCasts'},DRN:{stat:'drnCount'},CLR:{stat:'clrAftershocks'}, // no count caps (user, 2026-10-30); engine budgets still apply
   SLC:{milestoneOnly:true}, // PLACEHOLDER (O-07): arrival echoes at ranks 3/6/9 only
   SWP:{milestoneOnly:true}  // PLACEHOLDER (O-13): same-path recasts at ranks 3/6/9 only
  },

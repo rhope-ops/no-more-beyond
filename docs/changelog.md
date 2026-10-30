@@ -62,3 +62,6 @@ Built the APPROVED rule in section 11: every enemy projectile (sniper, pulse, ot
 
 ## 2026-10-30: Level curve targets LVL 50 at 15:00 (v44)
 User decision: a full run ends around LVL 50 (was about 100; play reached LVL 221 by 4:27). Levels are fast early and slow past the halfway mark. Total EXP to reach level L = finalXp × ((L−1)/49)^4.94, fitted to simulated EXP income. Levels still come from kills only.
+
+## 2026-10-30: No Generation count caps; level curve shifted right (v45)
+User decision: Generation counts have no cap of their own (balance and engine budgets limit them); the weapon sheets' Generation caps are removed. LVL 2 now needs about 11 kills (2 EXP); the curve is shifted later (exponent 4.94 → 3.88): LVL 10 ≈ 1:20, 20 ≈ 3:50, 30 ≈ 7:05, 40 ≈ 10:50, 50 ≈ 15:00 at baseline kill income. With EXP-gain cards (same kills): about 54 at 15:00 with some Assimilation, about 63 with all.
