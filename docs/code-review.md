@@ -80,7 +80,7 @@ Each item is committed separately. A session that stops mid-way resumes from the
 - [ ] 4.5 Update CODEMAP after each move.
 
 **5. Performance and fixes**
-- [ ] 5.1 Late-game draw cost (15 ms/frame at 7–10k enemies + 1,800 enemy shots on a 4K screen). Use the user's Shift+P draw breakdown; suspects: v39 enemy-shot halo (second wide stroke), swarm draw. Prefer reduced fidelity over frame loss.
+- [~] 5.1 (v47: enemy-shot halo skipped above `GAME.presentation.hostileGlowLimit` = 600 shots; headless microbench at 1,800 shots: 13.4 → 6.1 ms per draw at 1080p, 16.7 → 7.6 ms at 4K, −54%; the single-pass rewrite alone saved nothing, the halo was the whole cost; pixel-identical below the limit. Next suspect: swarm draw.) Late-game draw cost (15 ms/frame at 7–10k enemies + 1,800 enemy shots on a 4K screen). Use the user's Shift+P draw breakdown; suspects: v39 enemy-shot halo (second wide stroke), swarm draw. Prefer reduced fidelity over frame loss.
 - [ ] 5.2 GPT audit top items (docs/audit/performance.md): batch canvas state changes; specialise common enemy update; BLK broad-phase; dirty-list grid; DRN (partly done in v42).
 - [ ] 5.3 Allocation review items: pool sniper/reflection projectiles, scratch buffers for other `ringList` callers, pool NAM cores and sweep descriptors, replace `.filter().length` counters.
 

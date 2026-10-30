@@ -141,7 +141,25 @@ function updateSiegeSwarm(dt){
  return true;
 }
 function spawnConvergenceFormation(){return null;}
-function drawConvergenceHostiles(){ctx.save();for(const kind of ['sniper','pulse','other']){ctx.beginPath();for(const b of hostile){if(!visible(b.x,b.y,40)||(b.kind==='sniper'?'sniper':b.kind==='pulse'?'pulse':'other')!==kind)continue;const d=Math.hypot(b.vx,b.vy)||1;if(kind==='pulse'){ctx.moveTo(b.x+3,b.y);ctx.arc(b.x,b.y,3,0,Math.PI*2);}else{const len=kind==='sniper'?27:9;ctx.moveTo(b.x-b.vx/d*len,b.y-b.vy/d*len);ctx.lineTo(b.x+b.vx/d*3,b.y+b.vy/d*3);}}const core=(kind==='sniper'?2.5:2)/cameraZoom;ctx.strokeStyle='#ff1a3c55';ctx.lineWidth=core*2.6;ctx.stroke();ctx.strokeStyle=kind==='sniper'?'#ff1a3c':'#ff2d4b';ctx.lineWidth=core;ctx.stroke();}ctx.restore();}
+// Enemy shots: one pass sorts visible shots into three paths (sniper streaks, pulse dots, other streaks), then each path
+// gets a soft halo stroke and a bright core stroke. Above GAME.presentation.hostileGlowLimit shots the halo is skipped:
+// it is a 2.6x-wide stroke, the main pixel cost at 4K with ~1,800 shots (FPS first; the red core stays).
+function drawConvergenceHostiles(){
+ const n=hostile.length;if(!n)return;
+ const glow=n<=GAME.presentation.hostileGlowLimit,z=cameraZoom,px=p?.x||0,py=p?.y||0,hw=W/2+40,hh=H/2+40;
+ const sniper=new Path2D(),pulse=new Path2D(),other=new Path2D();let ns=0,np=0,no=0;
+ for(let i=0;i<n;i++){const b=hostile[i],dx=b.x-px,dy=b.y-py;
+  if(Math.abs(.866*(dx-dy)*z)>=hw||Math.abs(.5*(dx+dy)*z)>=hh)continue; // same test as visible(x,y,40)
+  if(b.kind==='pulse'){pulse.moveTo(b.x+3,b.y);pulse.arc(b.x,b.y,3,0,Math.PI*2);np++;continue;}
+  const d=Math.hypot(b.vx,b.vy)||1,ux=b.vx/d,uy=b.vy/d;
+  if(b.kind==='sniper'){sniper.moveTo(b.x-ux*27,b.y-uy*27);sniper.lineTo(b.x+ux*3,b.y+uy*3);ns++;}
+  else{other.moveTo(b.x-ux*9,b.y-uy*9);other.lineTo(b.x+ux*3,b.y+uy*3);no++;}
+ }
+ ctx.save();
+ const pass=(path,count,width,color)=>{if(!count)return;const core=width/z;if(glow){ctx.strokeStyle='#ff1a3c55';ctx.lineWidth=core*2.6;ctx.stroke(path);}ctx.strokeStyle=color;ctx.lineWidth=core;ctx.stroke(path);};
+ pass(sniper,ns,2.5,'#ff1a3c');pass(pulse,np,2,'#ff2d4b');pass(other,no,2,'#ff2d4b');
+ ctx.restore();
+}
 function drawConvergenceArtillery(){ctx.save();for(const s of artilleryShells){if(!visible(s.x,s.y,100))continue;ctx.globalAlpha=s.hit?Math.max(0,s.blast/.3):.85;designHex(s.x,s.y,s.radius);ctx.fillStyle='#db18352b';ctx.fill();ctx.strokeStyle='#ff536b';ctx.lineWidth=2/cameraZoom;ctx.stroke();designHex(s.x,s.y,6/cameraZoom);ctx.stroke();}ctx.restore();}
 function drawShields(){drawConvergenceShields();drawConvergencePrimeMarkers();}
 function shieldBlocks(e,source,x=p.x,y=p.y){return source!=='cataclysm'&&!!findBlockingShield(e,x,y);}
