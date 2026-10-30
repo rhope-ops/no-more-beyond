@@ -57,8 +57,9 @@ SCRIPT = """() => {
   digest('cards');
   mouse.down = false;
   const casts = [() => { dashAim = true; releaseSlice(); }, () => { nabAim = true; throwNab(); }, () => deployDrone(true),
-                 () => { drag = mouseWorld(W / 2 - 80, H / 2); laser = true; rightUp({clientX: W / 2 + 120, clientY: H / 2 + 30}); }];
-  for (let round = 0; round < 6; round++) { p.nvn = 1e6; p.nabCd = p.drnCd = 0; p.dash = 0; laserEnergy = swpCapacity ? swpCapacity() : 100;
+                 () => { drag = mouseWorld(W / 2 - 80, H / 2); laser = true; rightUp({clientX: W / 2 + 120, clientY: H / 2 + 30}); },
+                 () => { p.pathCd = 0; clrHolding = true; clrWindup = 10; releaseCLR(); }];
+  for (let round = 0; round < 10; round++) { p.nvn = 1e6; p.nabCd = p.drnCd = 0; p.dash = 0; laserEnergy = swpCapacity ? swpCapacity() : 100;
     casts[round % casts.length](); tick(90); }
   digest('casts');
   mouse.down = true; tick(900); digest('combat 15s');
