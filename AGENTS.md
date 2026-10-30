@@ -65,6 +65,7 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 
 ## Current task
 <!-- Overwrite this section at every handoff. -->
+- Opening documentation (Codex, 2026-10-30): saving Tyler's Orbit → Arrival → Sensor → Alert → Emergence specification in docs/design.md §2, with related control/player/HUD cross-references and open decisions. Documentation only; no gameplay implementation or hosting changes. Preserve this scope when editing the design doc; re-read latest main before writing.
 - Published: v39 (commit 75c2130) to the game artifact, version 4, 2026-10-30 ~12:05 CT. Changed vs v38: index.html, catalog.js, system-world.js (neon-red enemy projectiles drawn above particles).
 - Audit triage (GPT PR #3, merged): ~86% of card mismatches are stale Card Editor rows (two-path model). User decision: editor follows design/code. GPT generates rows on `gpt/card-rows` (docs/tasks/card-rows.md); Claude then writes them to the Card Editor with a "Before sync" version per card. Non-path card mismatches (accumulation, plating, mobility, terminal bloom, diffraction, lightcrown, "unbounded continuation") were checked: editor display conventions, cap saturation at synthetic tiers 4/5, or audit setup; no code bug found. Lightcrown 9 drones matches design (three formations); its editor row is stale.
 - Open question to user: aiming world speed 0.1% (code, per GPT's PR) vs 12% (design.md, changelog "confirmed").
