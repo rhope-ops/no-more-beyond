@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+"""Audit editor records against actual takeOffer transitions. Exit 1 on discrepancies.
+
+python3 tools/audit_cards.py --json docs/audit/cards.json
+No game files or generated editor text are changed. See generated report for scope.
+"""
+import argparse
+import asyncio
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+from equiv_scenarios import Server, BROWSER_ARGS, evaluate
+from playwright.async_api import async_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+ADDITIVE = {'PROJECTILES','CORES','DRONES','FOLLOW-UP RUPTURES','MILESTONE / PIERCE',
+ 'REFUND / ENEMY','SAME-PATH RECASTS','MANUAL ORBITS','CRIT CHANCE','CRIT DAMAGE',
+ 'MAX VITALITY','REGEN / S','CURRENT VITALITY','FLAT GUARD','DAMAGE REDUCTION','XP GAIN','RARITY WEIGHT BASE','LEVEL-UP CHOICES'}
+ABSOLUTE = {'CHILD PROJECTILES','EXTRA GENERATIONS','PARENT DAMAGE','TOTAL PATHS','SECONDARY DAMAGE','PATHS',
+ 'RIFLES','SHADOWS / CAST','CHARGES','EXECUTIONS','BLAST BONUS / ENEMY','GROWTH / PROJECTILE'}
+
+
+def numeric(text):
+    m = re.fullmatch(r'\s*([+-]?[\d,.]+)([kMGT]?)(?:[%×°s])?\s*', str(text))
+    if not m: return None
+    n = m[1].replace(',', ''); scale = {'':1,'k':1e3,'M':1e6,'G':1e9,'T':1e12}[m[2]]
+    decimals = len(n.split('.')[1]) if '.' in n else 0
+    return float(n)*scale, (.5*10**(-decimals)*scale if decimals else 0)
+
+
+def classify(observation, row):
+    label=row['label']; before=observation['before'].get(label); after=observation['after'].get(label)
+    a,b=numeric(row['before']),numeric(row['after'])
+    item={'metric':label,'statedBefore':row['before'],'statedAfter':row['after'],'runtimeBefore':before,'runtimeAfter':after}
+    if after is None or before is None:
+        return dict(item,status='NOT MEASURABLE',reason='No independent isolated cast metric implemented; preview text is not measurement.')
+    if a is None or b is None:
+        return dict(item,status='MATCH' if after==row['after'] else 'MISMATCH',normalizedMeasured=after,reason='Observed runtime mode/state.')
+    if not isinstance(after,(float,int)) or not isinstance(before,(float,int)):
+        return dict(item,status='NOT MEASURABLE',reason='Numeric editor claim has nonnumeric runtime state.')
+    if label in ABSOLUTE: measured=after; mode='absolute cast result'
+    elif label in ADDITIVE: measured=a[0]+after-before;mode='additive change at editor baseline'
+    elif before: measured=a[0]*after/before;mode='multiplicative change at editor baseline'
+    else: measured=a[0]+after-before;mode='additive change from zero'
+    # Propagate both printed endpoints' rounding; no broad percentage tolerance.
+    tolerance=b[1]+a[1]*(abs(after/before) if before and mode.startswith('multiplicative') else 1)+1e-7
+    return dict(item,status='MATCH' if abs(measured-b[0])<=tolerance else 'MISMATCH',normalizedMeasured=measured,
+                tolerance=tolerance,reason=mode)
+
+
+async def observe(cards):
+    common=(ROOT/'tests/scenarios/common.js').read_text()
+    probe=(ROOT/'tests/conformance/card_probe.js').read_text()
+    semaphore=asyncio.Semaphore(2)
+    with Server(ROOT) as url:
+        async with async_playwright() as pw:
+            browser=await pw.chromium.launch(args=BROWSER_ARGS)
+            async def group(weapon):
+                async with semaphore:
+                    records=[c for c in cards if c['weapon']==weapon]
+                    script='async () => {\n'+common+'\n'+probe+'\nreturn await auditCards('+json.dumps(records)+');\n}'
+                    result=await evaluate(browser,url,script)
+                    if result['errors']:raise RuntimeError(weapon+': '+str(result['errors']))
+                    print(weapon,len(result['phases']),'transitions',flush=True)
+                    return result['phases']
+            try:return sum(await asyncio.gather(*(group(w) for w in dict.fromkeys(c['weapon'] for c in cards))),[])
+            finally:await browser.close()
+
+
+def build(cards, observations):
+    findings=[];byid={c['id']:c for c in cards}
+    for obs in observations:
+        c=byid[obs['id']];base={k:obs.get(k) for k in ['id','gameId','rank','tier','rarity','active']}
+        add=lambda **kw:findings.append(dict(base,**kw))
+        if obs.get('missing'):
+            add(metric='implementation',status='NOT IMPLEMENTED',reason=('Catalog-only/inactive; intentionally unavailable. ' if not c['active'] else 'Active editor card missing from runtime roster. ')+c['goal']);continue
+        if obs.get('continuation'):
+            add(metric='unbounded continuation',status='MATCH' if obs['allowed'] else 'MISMATCH',statedAfter='eligible beyond '+str(c['maxRank']),runtimeAfter=obs['allowed'],reason='Finite probe at next rank; does not prove infinity.');continue
+        if not obs['taken']:
+            add(metric='rank reachable',status='NOT IMPLEMENTED',reason='takeOffer refused rank '+str(obs['rank']));continue
+        if obs['rank']==1 and obs['tier'] in [0,4,5]:
+            if not c['active']:add(metric='active flag',status='MISMATCH',statedAfter=False,runtimeAfter=True,reason='Inactive editor recurrence definition exists and is eligible in runtime.')
+            if c.get('gameId') and c['gameId']!=obs['gameId']:add(metric='gameId',status='MISMATCH',statedAfter=c['gameId'],runtimeAfter=obs['gameId'],reason='Legacy _multi identifier; measured renamed _generation card explicitly, not silently skipped.')
+        for row in obs['rows']: findings.append(dict(base,**classify(obs,row)))
+        if not obs['rows']:add(metric='per-rank numeric contract',status='NOT MEASURABLE',reason='No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.')
+        if obs.get('replayDelay') is not None:add(metric='replay delay',status='MATCH' if abs(obs['replayDelay']-.33)<1e-8 else 'MISMATCH',statedAfter=.33,runtimeAfter=obs['replayDelay'],reason='Actual echo due time minus convergence clock.')
+        if c['id']=='NAM_event_horizon' and obs['rank']==2:
+            add(metric='text versus stat-row conflict',status='MISMATCH',statedAfter='text: triple base 110 = 330; row: 110 → 165',runtimeAfter=obs['after'].get('CAPTURE RADIUS'),reason='Code triples original radius; row shows only the 1.5× transition applied to original 110. Requires editor resolution.')
+        if not c.get('unbounded') and obs['rank']==c['maxRank'] and obs['stillEligible']:
+            add(metric='max rank',status='MISMATCH',statedAfter=c['maxRank'],runtimeAfter='still eligible',reason='Runtime permits another take beyond editor cap.')
+    return findings
+
+
+def report(data,path):
+    f=data['findings'];counts=Counter(x['status'] for x in f)
+    lines=['# Card conformance audit','',f"Source commit: `{data['commit']}`. Editor SHA256: `{data['cardsSha256']}`.",'',
+     'Run: `python3 tools/audit_cards.py --json docs/audit/cards.json`. Exit 1 means discrepancies were found, not a harness crash.','',
+     '## Method and limits','',
+     'All 61 records and every declared rank are inventoried, including inactive catalog cards. Ordinary ranks are exercised at all six offered rarities. For each tier, preceding ranks are actually taken in sequence. Special-card prerequisites are established before takeOffer. Each weapon group uses isolated seeded storage, fake time, disabled animation loop and sound. Numeric observations come from player state or actual cast products, never the card preview generator.','',
+     'The sync script transports text; it does not define the editor baseline generator. Rows are fixed-baseline transitions, not cumulative build values. Multipliers and additive increments are projected onto the printed baseline; runtime before/after are retained in JSON. Printed endpoint precision sets tolerance. Clamped cumulative values can therefore expose a row claiming a gain after a cap. Absolute mode/count claims use actual cast results. Blank or uninstrumented contracts are explicitly NOT MEASURABLE. Static prose and visual fidelity are not comprehensively machine-checked.','',
+     'The editor still identifies Generation as `_multi`; the runner explicitly measures `_generation` and separately flags the stale ID. Inactive Recurrence records are compared to live Recurrence definitions. Catalog-only cards are reported NOT IMPLEMENTED, not treated as shipped regressions. Unbounded cards receive a finite maxRank+1 eligibility probe; infinity is not asserted.','',
+     'Editor/design conflict: editor Generation rows include tempo/power and Force rows claim Recurrence milestones; design §5 separates these. SLC/SWP Generation placeholders remain open (O-07/O-13). No source was chosen or repaired by this audit.','',
+     'Summary (individual claims, not cards): '+', '.join(f'{k}: {v}' for k,v in sorted(counts.items()))+'.','',
+     'Card-level worst status: '+', '.join(f'{k}: {v}' for k,v in data['cardCounts'].items())+'.','',
+     '## Results','', 'Each row below is one rank/tier; details show every nonmatching claim first. Full matching measurements and tolerances are in cards.json.']
+    for weapon in dict.fromkeys(c['weapon'] for c in data['cards']):
+        ids={c['id'] for c in data['cards'] if c['weapon']==weapon};groups={}
+        for x in f:
+            if x['id'] in ids:groups.setdefault((x['id'],x['rank'],x.get('tier')),[]).append(x)
+        lines+=['',f'### {weapon}','', '| Card | Rank / tier | Status | Evidence |','|---|---|---|---|']
+        for key,items in sorted(groups.items(),key=lambda kv:(not any(x['status'] in ['MISMATCH','NOT IMPLEMENTED'] for x in kv[1]),str(kv[0]))):
+            statuses=Counter(x['status'] for x in items);bad=[x for x in items if x['status']!='MATCH']
+            def detail(x):
+                return f"{x['metric']}: {x.get('statedAfter','—')} vs {x.get('normalizedMeasured',x.get('runtimeAfter','—'))} ({x['reason']})"
+            evidence='; '.join(map(detail,bad)) or 'All measured claims match (see JSON).'
+            lines.append('| '+key[0]+' | '+str(key[1])+' / '+str(key[2])+' | '+', '.join(f'{k} {v}' for k,v in statuses.items())+' | '+evidence.replace('|','/').replace('\n',' ')+' |')
+    path.parent.mkdir(parents=True,exist_ok=True);path.write_text('\n'.join(lines)+'\n')
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--json',type=Path);p.add_argument('--report',type=Path,default=ROOT/'docs/audit/cards.md');args=p.parse_args()
+    started=time.monotonic();raw=(ROOT/'data/cards.json').read_bytes();cards=json.loads(raw)
+    observations=asyncio.run(asyncio.wait_for(observe(cards),timeout=570));findings=build(cards,observations)
+    priority={'MATCH':0,'NOT MEASURABLE':1,'NOT IMPLEMENTED':2,'MISMATCH':3};worst={c['id']:max((x['status'] for x in findings if x['id']==c['id']),key=priority.get) for c in cards}
+    data={'commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT).decode().strip(),'cardsSha256':hashlib.sha256(raw).hexdigest(),'cards':[{'id':c['id'],'weapon':c['weapon'],'active':c['active'],'maxRank':c['maxRank'],'kind':c['kind']} for c in cards], 'cardCounts':dict(Counter(worst.values())), 'claimCounts':dict(Counter(x['status'] for x in findings)), 'seconds':round(time.monotonic()-started,3),'findings':findings,'observations':observations}
+    report(data,args.report)
+    if args.json:args.json.parent.mkdir(parents=True,exist_ok=True);args.json.write_text(json.dumps(data,indent=2,allow_nan=False)+'\n')
+    print(data['claimCounts'],data['cardCounts'],data['seconds'],'s');return int(any(x['status'] in ['MISMATCH','NOT IMPLEMENTED'] for x in findings))
+
+if __name__=='__main__':sys.exit(main())
