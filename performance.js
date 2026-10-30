@@ -20,7 +20,7 @@ function togglePerformance(){showPerf=!showPerf;$('performance').classList[showP
 function adaptResolution(now){if(state!=='play'||perf.frames<120||now-lastQualityChange<4000)return;let next=qualityScale;if(fps<58)next=Math.max(.7,qualityScale-.1);else if(fps>=60&&qualityScale<1&&perf.simMs+perf.drawMs<9.5&&now-lastQualityChange>8000)next=Math.min(1,qualityScale+.05);if(Math.abs(next-qualityScale)>.01){qualityScale=next;lastQualityChange=now;resize();floorDirty=true}}
 function recordFrameBase(sim,draw,rawDt){perf.simMs=perf.simMs*.92+sim*.08;perf.drawMs=perf.drawMs*.92+draw*.08;perf.frames++;if(rawDt>.025)perf.slowFrames++;perfHistory[perfHistoryAt]=rawDt*1000;perfHistoryAt=(perfHistoryAt+1)%perfHistory.length;if(perfHistoryCount<perfHistory.length)perfHistoryCount++;updatePerformancePanel()}
 
-/* Performance snapshot (Shift+P or F4): pauses the run and shows the last ~10 s of frame timing as
+/* Performance snapshot (Shift+P or F4): profiles drawing for 2 s, then pauses the run and shows the last ~10 s of frame timing as
    text, already copied to the clipboard, for real-device reports. Fixed-size history, no allocation per frame. */
 const perfHistory=new Float32Array(1440);let perfHistoryAt=0,perfHistoryCount=0;
 function perfSnapshotText(){
@@ -34,9 +34,19 @@ function perfSnapshotText(){
   'sim '+perf.simMs.toFixed(2)+' ms  draw '+perf.drawMs.toFixed(2)+' ms  enemies '+enemies.length+'  shots '+bullets.length+'  hostile '+hostile.length+'  particles '+particles.length,
   'paths '+JSON.stringify(p&&p.pathRanks||{})+'  legends '+JSON.stringify(p&&p.legendRanks||{})].join('\n');
 }
-function showPerfSnapshot(){
+// Diagnostic only: for 2 s, time every global draw* function the frame calls, then restore them.
+let perfProfile=null;
+function startPerfProfile(){
+ if(perfProfile)return;const names=Object.getOwnPropertyNames(window).filter(n=>/^draw[A-Z]/.test(n)&&typeof window[n]==='function'&&n!=='drawBase'),orig={},t={};
+ for(const n of names){const f=window[n];orig[n]=f;t[n]=0;window[n]=function(){const s=performance.now();try{return f.apply(this,arguments);}finally{t[n]+=performance.now()-s;}};}
+ perfProfile={orig,t,frames:perf.frames};hudText('notice','PROFILING 2 S · KEEP PLAYING');
+ setTimeout(()=>{const {orig,t,frames}=perfProfile,n=Math.max(1,perf.frames-frames);for(const k in orig)window[k]=orig[k];perfProfile=null;
+  const top=Object.entries(t).filter(([k])=>!/^draw(Before|After)/.test(k)).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>k+' '+(v/n).toFixed(2));
+  showPerfSnapshot('draw ms/frame over '+n+' frames (nested calls overlap): '+top.join(', '));},2000);
+}
+function showPerfSnapshot(extra=''){
  if(state==='play')togglePause();
- const text=perfSnapshotText();let box=document.getElementById('perf-snapshot');
+ const text=perfSnapshotText()+(extra?'\n'+extra:'');let box=document.getElementById('perf-snapshot');
  if(!box){box=document.createElement('div');box.id='perf-snapshot';box.style.cssText='position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:10000;width:min(760px,92vw);padding:12px;background:#06131af2;border:1px solid #3c6b66;font:12px/1.45 monospace;color:#bfe9df';
   box.innerHTML='<div style="margin-bottom:6px">PERF SNAPSHOT · COPIED TO CLIPBOARD · ESC OR CLICK OUTSIDE TO CLOSE</div><textarea readonly style="width:100%;height:9.5em;background:#020a0e;color:#e4fff7;border:1px solid #2b4d4a;font:inherit;resize:none"></textarea>';
   document.body.append(box);addEventListener('pointerdown',e=>{if(!box.contains(e.target))box.remove();},{capture:true,once:true});}
@@ -45,5 +55,5 @@ function showPerfSnapshot(){
 }
 addEventListener('keydown',e=>{
  if(e.code==='Escape'){const b=document.getElementById('perf-snapshot');if(b){b.remove();e.stopImmediatePropagation();}return;}
- if(e.code==='F4'||(e.shiftKey&&e.code==='KeyP')){e.preventDefault();e.stopImmediatePropagation();showPerfSnapshot();}
+ if(e.code==='F4'||(e.shiftKey&&e.code==='KeyP')){e.preventDefault();e.stopImmediatePropagation();if(state==='play')startPerfProfile();else showPerfSnapshot();}
 },true);

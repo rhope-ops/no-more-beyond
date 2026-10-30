@@ -5,7 +5,9 @@ function buildDroneArt(){if(droneSprite)return;droneSprite=document.createElemen
 function designDroneDamage(dt,micro=false){
  const r=wallRadius()*(micro?.55/(p.designOrbitRadius||1):1),count=Math.max(1,p.drnCount||1),rings=p.drnMythic&&!micro?3:1;
  const damage=p.drnDamage*combatScale()*dt*5*(micro?.5:1)*(micro?p.designMicroPower:p.designOrbitPower);
- for(const e of ringList(p.x,p.y,r*1.65+60)){if(e.hp<=0||e.captured||e.emerge>0)continue;let hits=0;for(let j=0;j<rings;j++){const rr=r*(1+j*.32),a=(micro?-time*2.5:droneAngle),theta=Math.atan2(e.y-p.y,e.x-p.x)-a,near=Math.abs(Math.atan2(Math.sin(theta*count),Math.cos(theta*count)))/count,dist=Math.hypot(e.x-p.x,e.y-p.y);if(Math.abs(dist-rr)<p.drnWidth+e.r+8&&near<Math.min(Math.PI/count,.15+e.r/Math.max(30,rr)))hits++;}if(hits)damageEnemy(e,damage*hits,'drn',p.x,p.y);}
+ const list=ringListInto(drnScratch,p.x,p.y,r*1.65+60),a=(micro?-time*2.5:droneAngle);
+ for(let i=0;i<list.length;i++){const e=list[i];if(e.hp<=0||e.captured||e.emerge>0)continue;let hits=0;const theta=Math.atan2(e.y-p.y,e.x-p.x)-a,near=Math.abs(Math.atan2(Math.sin(theta*count),Math.cos(theta*count)))/count,dist=Math.hypot(e.x-p.x,e.y-p.y);for(let j=0;j<rings;j++){const rr=r*(1+j*.32);if(Math.abs(dist-rr)<p.drnWidth+e.r+8&&near<Math.min(Math.PI/count,.15+e.r/Math.max(30,rr)))hits++;}if(hits)damageEnemy(e,damage*hits,'drn',p.x,p.y);}
+ list.length=0;
 }
 function convergenceHunter(){
  const target=selectConvergenceTargets('hp',1,p.drnRange*1.7)[0];if(!target)return false;const a=time*.5+((p.hunterIndex=(p.hunterIndex||0)+1)%Math.max(1,p.drnCount))*Math.PI*2/Math.max(1,p.drnCount),x=p.x+Math.cos(a)*28,y=p.y+Math.sin(a)*28,d=Math.hypot(target.x-x,target.y-y)||1;
@@ -41,3 +43,5 @@ function resetDrone(){entryHeard=false;const d=GAME.abilities.drone;droneLife=dr
 
 
 function deployDrone(){if(!hasWeapon('DRN')||state!=='play'||drop>0||p.drnCd>0)return false;drnAim=false;droneLife=drnOrbits()*2;droneAge=droneAngle=droneTick=0;p.drnCd=p.drnCooldown;p.projectileNullUntil=time+.25;designIntercept();playWeaponSound('drnLaunch');return true;}
+// Reused candidate buffer for orbit damage (it ran every tick over the whole orbit area and allocated a new array each time).
+const drnScratch=[];
