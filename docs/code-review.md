@@ -51,8 +51,8 @@ Each item is committed separately. A session that stops mid-way resumes from the
   - [x] NAM (`weapon-nam.js`: 22 functions moved; captureNab, castConvergenceNAM, detonateNab, repeatConvergenceNAM, drawArsenal chains made static with `tools/staticchain.py`)
   - [x] DRN (`weapon-drn.js`: 22 functions; deployDrone's 3 dead layers removed; hunter and update aliases collapsed; triggerAutoDrone keeps the convergence hunter it always used)
   - [x] CLR (`weapon-clr.js`: 22 functions; fireCLR is one function (NVN gate + designCLR); cancelCLR, clrDirection, leftWeaponDown made static)
-- [ ] 2.9 Card face catch-up with the Card Editor (design doc: Presentation, Cards): carry the per-card `subtitle` field through `tools/sync_cards.py` into `editor-copy.js`, draw it under the card name in the draft cards, and apply the fixed three-row stat area. Re-sync cards afterward.
-- [ ] 2.10 Rarity rename and new tiers in game (design doc Section 8): Planetary…Cosmic labels; Omniversal as tier 6 with its transcendent-light halo (performance-checked, reduced-motion safe) once O-29 is decided; Innate spectrum card. Update `tools/sync_cards.py` rarity names. Until then, sync shows tier 6 cards as Cosmic and flags them.
+- [x] 2.9 (code done by GPT, merged; Claude still runs the real card sync to pull subtitles from the Card Editor) Card face catch-up with the Card Editor (design doc: Presentation, Cards): carry the per-card `subtitle` field through `tools/sync_cards.py` into `editor-copy.js`, draw it under the card name in the draft cards, and apply the fixed three-row stat area. Re-sync cards afterward.
+- [x] 2.10 (done by GPT, merged; Omniversal display-only until O-29) Rarity rename and new tiers in game (design doc Section 8): Planetary…Cosmic labels; Omniversal as tier 6 with its transcendent-light halo (performance-checked, reduced-motion safe) once O-29 is decided; Innate spectrum card. Update `tools/sync_cards.py` rarity names. Until then, sync shows tier 6 cards as Cosmic and flags them.
 
 **Dead-layer removal (all systems):** `tools/layers.py` removed 88 globals' dead layers (layers a later install replaced without keeping). Zero remain.
 
