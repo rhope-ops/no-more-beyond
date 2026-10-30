@@ -76,17 +76,12 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 
 ## Current task
 <!-- Overwrite this section at every handoff. -->
-- Art overhaul ("Tactical Neon"): brief `docs/tasks/art-overhaul.md`. Work lives on branch `art/tactical-neon` and a separate preview artifact (https://claude.ai/artifact/SSmM4Rs9k61XrTMRbcE82B); the live game artifact is untouched. Phase 0 (style guide `docs/art-style.md` + `previews/art-style.html`, on the branch) is waiting for the user's approval. Next: Phase 1 title, menus and cards.
-- Published: v43 (game artifact version 8). v40 keyboard benchmark, v41-42 Shift+P/F4 perf snapshot with 2 s draw breakdown, v42 DRN orbit-damage buffer reuse (equivalent), v43 Shift+L/K developer +50 levels.
-- Real device (user, 4K 144 Hz): benchmark scenarios fine; real late game (3:45-4:27, 7-10k enemies, 1,800 hostile shots) spends 15 ms/frame in draw. Waiting for a v42 Shift+P draw breakdown to pick the fix. Suspect: v39 hostile halo stroke and swarm draw.
-- Card Editor: 14 cards written back from GPT's data/card-rows.json (versions: BMR_force 2 "Before sync" + 3 "Sync", others 2 "Sync"); synced to data/cards.json (1cbac6f). Open: Generation per-rank rows at fixed baseline often show no gain (e.g. BLK projectiles 1 -> 1 at ranks 6-10) because count gains accumulate fractionally; ask the user whether rows should show cumulative values.
-- Level curve (v44): user target LVL 50 at 15:00, fast early, slowing past halfway. GAME.progression.levelCurve; design.md updated. Risk: simulated auto-play (weak build) stalls at LVL 25 from 6:00 as the swarm overruns it (45k enemies) because far fewer cards are drafted; weapon power may need rebalancing for ~50 cards per run. Needs user playtest.
-- Card Editor Generation rows now show running counts (editor version 3 on 6 cards). Balance finding: Generation caps are reached before rank 10 (BLK cap 8 at rank 7 Planetary; NAM/CLR cap 12 by rank 6 at Intergalactic), so later ranks add nothing; design says the cap is the rank-10 maximum.
-- Equivalence reference: 60dc0c4 (last commit with intended behavior changes). When you
-  intentionally change behavior, commit it on its own and make that commit the new reference.
-- Deadline: playable build republished by 16:00 CT on 2026-10-30. Done (v38).
-- Decisions recorded 2026-10-30: SLC/SWP Generation use placeholder values (flagged in the
-  design doc); Omniversal sits above Mythic with game-changing card effects; how it is earned
-  and its offer weight stay open (O-29), so Omniversal cards are never offered yet.
-- Opening previews (2026-10-30): Claude and GPT each build a separate visual preview of design.md §2 "Opening sequence" (`previews/opening-*.html`). Previews are not game code. The user compares them and picks; nothing is built into the game until they decide.
-- Next command: gh api repos/Duxalian/no-more-beyond/pulls (look for gpt/card-rows)
+- State (2026-10-30 17:40 CT): game artifact published at v45 (version 10). Plans 1, 2, 2b done; next is plan 4 (easy tweaking) and 5 (performance), see docs/code-review.md.
+- Equivalence reference: **db38a36** (v45). v44/v45 changed behavior on purpose (level curve, uncapped Generation), so compare refactors against db38a36, not 60dc0c4. Also run `python3 tools/equiv_scenarios.py --ref db38a36 --fast` (about 5 min here) for saves/bosses/finale/cards/OVR/draw. When you intentionally change behavior, commit it alone and make it the new reference.
+- Deadline: none. Deploy = republish the game artifact (only changed files need sending; bump GAME.version).
+- Dev keys: Shift+P/F4 perf snapshot with 2 s draw breakdown; Shift+L/K +50 levels; Shift+B/1-4 benchmark.
+- Waiting on the user: Shift+P snapshots at ~5:00 and ~10:00 on v45 (draw breakdown + level pacing); answer to Chrono 0.1% (code) vs 12% (design.md); balance margins for O-33.
+- Card Editor: Generation rows are stale after caps were removed (v45). Rerun `python3 tools/card_rows.py --merge <file>` on current main, then write back per CLAUDE.md "Card sync" step 5 (versions) and sync. Editor gaps from GPT PR #5: Delta P range scope, six inactive Recurrence records, stale Generation prose, SWP Force width text.
+- Level curve risk: with ~50 cards per run, simulated auto-play stalls (LVL 26 at 15:00 on v44) because the swarm outscales the build. Balance work is O-33 in design.md; do not retune card power before the user sets margins.
+- GPT lanes: none active. Good next GPT task: per-minute balance simulation report for O-33 (new files only), or plan 5.2/5.3 measurements.
+- Next command: python3 tools/smoke.py && python3 tools/equiv.py --ref db38a36
