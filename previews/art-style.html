@@ -495,6 +495,9 @@ function gArc(g,R,a0,a1,col,w,alpha){g.strokeStyle=col;g.globalAlpha=alpha==null
 function gTicks(g,R,a0,a1,n,len,col,alpha,w){g.strokeStyle=col;g.globalAlpha=alpha;g.lineWidth=w;g.beginPath();for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*DEG,c=Math.cos(a),s=Math.sin(a),l=i%5===0?len*2:len;g.moveTo(c*R,s*R);g.lineTo(c*(R+l),s*(R+l))}g.stroke();g.globalAlpha=1}
 // Text along the ring: on the far half letters stand outward, on the near half inward, so it always reads left to right.
 function arcSpan(str,R,px,Z){const track=px*.14/Z;let t=-track;for(const ch of str){const s=textStamp(ch,px,600,'#fff');t+=(ch===' '?px*.35/Z:(s.tw||s.w)/Z)+track}return t/R/DEG}
+// Text along a radius in the ground plane, always reading left to right on screen.
+function radialText(g,str,angDeg,r0,px,col,alpha,Z){const a=angDeg*DEG,s=textStamp(str,px,600,col),w=s.w/Z,h=s.h/Z,tw=(s.tw||s.w)/Z,out=Math.cos(a)-Math.sin(a)>=0;
+  g.save();g.globalAlpha=alpha==null?1:alpha;g.rotate(out?a:a+Math.PI);g.drawImage(s.c,out?r0-4/Z:-r0-tw-4/Z,-h/2,w,h);g.restore();g.globalAlpha=1}
 function arcText(g,str,centerDeg,R,px,col,alpha,Z){
   const top=Math.cos(centerDeg*DEG)+Math.sin(centerDeg*DEG)<0,track=px*.14/Z;let total=0;const gl=[];
   for(const ch of str){const s=textStamp(ch,px,600,col),adv=(ch===' '?px*.35/Z:(s.tw||s.w)/Z)+track;gl.push({s,adv,ch});total+=adv}
@@ -521,16 +524,15 @@ function drawHUDGround(g,Z){
   gArc(g,R+4.2,L[0],L[1],C.sys,1.4,.2);gArc(g,R+4.2,L[0],L[0]+(L[1]-L[0])*HUD.xp,C.sys,1.4,.9);
   if(HUD.hit>0){const a=HUD.hitA/DEG;gArc(g,R+11,a-16,a+16,C.danger,2.4,HUD.hit)}
   // aim chevron inside the ring
-  const a=P.aim,c=Math.cos(a),s=Math.sin(a),r0=R-8;g.strokeStyle=C.sys;g.lineWidth=1.4/Z*1.6;g.lineJoin='miter';g.beginPath();g.moveTo(c*(r0-3)-s*2.6,s*(r0-3)+c*2.6);g.lineTo(c*r0,s*r0);g.lineTo(c*(r0-3)+s*2.6,s*(r0-3)-c*2.6);g.stroke();
+  const a=P.aim,c=Math.cos(a),s=Math.sin(a),r0=R-17;g.strokeStyle=C.sys;g.lineWidth=1.4/Z*1.6;g.lineJoin='miter';g.beginPath();g.moveTo(c*(r0-3)-s*2.6,s*(r0-3)+c*2.6);g.lineTo(c*r0,s*r0);g.lineTo(c*(r0-3)+s*2.6,s*(r0-3)-c*2.6);g.stroke();
   // ---- text, curved along the ring in the same plane ----
   const T1=R+9,T2=R+16;
-  arcText(g,pad3(HUD.vit)+'  VIT',-62,T1+1,13,vc,1,Z);
-  if(HUD.shield>0)arcText(g,'+'+pad3(HUD.shield)+' SHIELD',-62,T2+3,9,C.sys,1,Z);
+  arcText(g,pad3(HUD.vit)+' VIT',-58,R-8,11,vc,1,Z);
+  if(HUD.shield>0)arcText(g,'+'+pad3(HUD.shield)+' SHIELD',-70,T1+3,9,C.sys,1,Z);
   arcText(g,(HUD.slc===HUD.slcMax?'SLC RDY':'SLC '+HUD.slc+'/'+HUD.slcMax),-15,T1+(HUD.shield>0?3:0),9,C.sys,1,Z);
-  arcText(g,pad3(HUD.nvn)+'  NVN',172,T2+2,13,C.nvn,1,Z);
-  // cost labels: weapon code just outside its notch, packed along the ring so they never touch
-  let next=-1e9;for(const c of costs){const ok=HUD.nvn>=c.s.cost,span=arcSpan(c.k,R+6.5,8,Z),center=Math.max(c.a+span/2-2,next+span/2+3);arcText(g,c.k,center,R+6.5,8,C.nvn,ok?.95:.3,Z);
-    g.strokeStyle=C.nvn;g.globalAlpha=ok?.6:.2;g.lineWidth=.6;g.beginPath();g.arc(0,0,R+4.2,c.a*DEG,(center-span/2)*DEG);g.stroke();g.globalAlpha=1;next=center+span/2}
+  arcText(g,pad3(HUD.nvn)+' NVN',152,R-8,11,C.nvn,1,Z);
+  // cost labels: radial, starting just outside each notch
+  for(const c of costs)radialText(g,c.k+' '+c.s.cost,c.a,R+5.5,7,C.nvn,HUD.nvn>=c.s.cost?.95:.3,Z);
   arcText(g,HUD.ovrActive?'−'+HUD.slow+'%  '+(HUD.ovr*5).toFixed(1)+'S':HUD.ovr>=1?'OVR RDY':'OVR '+Math.round(HUD.ovr*100)+'%',45,T1,9,HUD.ovrActive?C.ovr:'#9fb0c4',1,Z);
   arcText(g,'LVL '+pad3(HUD.level),-136,T1+2,10,C.sys,1,Z);
 }

@@ -75,7 +75,7 @@ Ground text never follows the aim. It appears only for one-off moments: a skill 
 
 ## 5a. HUD mapping (every current element)
 
-**Chosen: A, ground ring (Tyler, October 30).** The ring and all of its text lie in the ground plane. Text curves along the ring: on the far half letters stand outward, on the near half inward, so every label reads left to right. Layout in ground angles: VIT −100°…0° (right), SLC segments outside VIT's near end, OVR 25°…65° (south), NVN 90°…190° (left) with weapon codes packed outside their cost notches, LVL/EXP −160°…−112° (far side). B, C and D remain in the preview for reference only.
+**Chosen: A, ground ring (Tyler, October 30).** The ring and all of its text lie in the ground plane. Text curves along the ring: on the far half letters stand outward, on the near half inward, so every label reads left to right. Layout in ground angles: VIT −100°…0° (right), SLC segments outside VIT's near end, OVR 25°…65° (south), NVN 90°…190° (left). `XXX NVN` and `XXX VIT` sit inside their bars, curved along the ring; weapon cost labels (`SWP 25`) run radially outward from each notch; the shield value runs along the outside of VIT only while a shield is up, LVL/EXP −160°…−112° (far side). B, C and D remain in the preview for reference only.
 
 | Current element | New treatment |
 |---|---|
