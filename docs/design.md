@@ -443,7 +443,7 @@ The approved Best HUD Proposal is the visual reference; compare the game against
 > * Three before-and-after stats, plus a fourth row when a milestone is earned. The exact rank transition appears in the family line. Never replace concrete numbers with vague summaries.
 > * Hover shows a perceptible glass sheen lightly tinted by rarity, plus a restrained techno-grid bloom.
 > * Complete descriptions never clip.
-> * **[APPROVED] Card subtitle.** One short line per card (the same on every rank) sits directly under the card name with a very small gap. Card text stays below the stat rows' divider, above the flavor. A card with no subtitle closes the space. Edited in the Card Editor as "Card subtitle".
+> * **[APPROVED] Card subtitle.** One short line per card (the same on every rank) sits directly under the card name with a very small gap. Card text stays below the stat rows' divider, above the flavor. The subtitle line is always reserved (one line), so the stat divider sits at the same height whether or not a card has a subtitle. Edited in the Card Editor as "Card subtitle".
 > * **[APPROVED] Stat area.** The stat block always reserves room for three rows with equal space above the first row and below the last; a fourth or fifth row tightens the spacing instead of moving the divider down.
 
 ### Title screen [BUILT]
