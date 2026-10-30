@@ -23,4 +23,4 @@ function drawRadiantBody(index){let strength=energyStrength();if(strength<=0)ret
 
 
 function cachePlanetSwarm(){let g=swarmPlanetArt.getContext('2d'),reach=700;g.clearRect(0,0,512,512);for(const e of enemies){let x=.866*((e.x-p.x)-(e.y-p.y)),y=.5*((e.x-p.x)+(e.y-p.y));reach=Math.max(reach,Math.hypot(x,y))}let scale=225/reach;g.save();g.beginPath();g.arc(256,256,240,0,Math.PI*2);g.clip();g.fillStyle='#c1e2df';for(const e of enemies)if(e.hp>0){let x=.866*((e.x-p.x)-(e.y-p.y)),y=.5*((e.x-p.x)+(e.y-p.y));g.fillRect(256+x*scale,256+y*scale,1,1)}g.restore()}
-function drawBrokenPlanet(cx,cy,size,burst){ctx.save();ctx.globalAlpha=Math.max(0,1-burst/6);const push=Math.pow(burst,1.15)*100,scale=size/512;for(let i=0;i<12;i++){let a=i*Math.PI/6,mid=a+Math.PI/12,c=planetShards[i];ctx.save();ctx.translate(cx+Math.cos(mid)*push,cy+Math.sin(mid)*push*.8+burst*burst*8);ctx.rotate((i%2?1:-1)*burst*.09);ctx.drawImage(c,-c.anchorX*scale,-c.anchorY*scale,c.width*scale,c.height*scale);ctx.restore()}ctx.restore()}
+

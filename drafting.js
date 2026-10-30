@@ -18,7 +18,7 @@ function milestoneTable(k,path,key){return GAME.paths.milestones[k]?.[path]?.[ke
 function milestoneValue(k,path,key,fallback){const m=milestoneTable(k,path,key),s=pathSteps(k,path);return m&&s?m[s-1]:fallback;}
 /** Sum of an additive milestone (e.g. +0.33 s pull per milestone). */
 function milestoneSum(k,path,key){const m=milestoneTable(k,path,key),s=pathSteps(k,path);let n=0;if(m)for(let i=0;i<s;i++)n+=m[i];return n;}
-function hasMilestone(k,path){return !!GAME.paths.milestones[k]?.[path];}
+
 
 // Weapon behaviors read these instead of rank arithmetic.
 

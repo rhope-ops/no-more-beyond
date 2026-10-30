@@ -37,7 +37,7 @@ const HYBRID_DEFS=[
  ['tidalShear','Tidal Shear',['NAM','SWP'],'A manual sweep through a charging core releases its mass early as a gravity lance along your drawn line.']
 ];
 function legendRank(id){return p?.legendRanks?.[id]||0;}
-function legendaryCount(k){let n=0;for(const d of LEGEND_DEFS)if(d[0]===k&&legendRank(d[1]))n++;return n;}
+
 
 function castFactor(auto=false){return (auto?CONVERGENCE.autoDamage:1)*(p.over>0?2:1);}
 function chronoActive(){return !!(dashAim||nabAim||laser||drnAim||clrHolding||pathAim);}

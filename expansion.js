@@ -12,11 +12,7 @@ function addFire(a,b,width,duration,damage){
  addFireAfterRing(a,b,width,duration,damage);
 }
 
-function extraDescription(u){
- if(u.unlock)return WEAPON_INFO[u.weapon][2];
- if(u.id==='pathWidth')return 'CLR arc +'+Math.round(25*u.tier.power)+'%. Current '+Math.round(clrHalfAngle()*360/Math.PI)+'°; maximum 170°.';
- return extraDescriptionBase(u);
-}
+
 
 const MORE_SKILLS=[
  ['focus','offense','Focus',0,2,'BLK pierces one extra target per rank.'],['channel','offense','CLR',1,2,'CLR damage +15% per rank.','focus'],['pyre','offense','Pyre',2,2,'SWP fire lasts 1 second longer per rank.','channel'],
@@ -49,23 +45,23 @@ function resetExpansion(){pathAim=false;pathField=null;fireZones.length=0;fireTi
 
 
 
-function extraDescriptionBase(u){if(['autoSweep','swpAutoTempo','swpAutoPower','swpAutoLinks','autoDrone','drnAutoTempo','drnAutoPower','drnAutoLinks'].includes(u.id))return autoUpgradeDescription(u);if(u.id.startsWith('drn'))return droneDescription(u);let m=u.tier.power;if(u.id==='pathReach')return 'CLR length +'+Math.round(25*m)+'%.';if(u.id==='pathWidth')return 'CLR width +'+Math.round(25*m)+'%.';if(u.id==='pathTempo')return 'CLR cooldown −'+Math.round(15*m)+'% (minimum 2 seconds).';if(u.id==='fire')return p.sweepFire?'SWP fire +'+formatDps(16*m*combatScale())+' damage/second at current power, before bonuses.':'SWP leaves fire for '+p.fireDuration+' seconds, dealing '+formatDps((16+16*m)*combatScale())+' damage/second at current power, before bonuses.';if(u.id==='fireTime')return 'SWP fire duration +'+(1.5*m).toFixed(1)+' seconds (maximum active duration: 15 seconds).';return u.description+(u.once?' SINGLE ACQUISITION.':'')}
 
-function rerollOffers(){if(state!=='upgrade'||p.rerolls<=0)return false;p.rerolls--;buildOffers();return true}
-function banishOffer(i,serial=offerSerial){if(state!=='upgrade'||serial!==offerSerial||p.banishes<=0||!currentOffers[i])return false;p.banishes--;runBans.add(currentOffers[i].key);let u=convergenceDraw(new Set(currentOffers.map(u=>u.key)));if(u)currentOffers[i]=u;else currentOffers.splice(i,1);renderOffers();return true}
+
+
+
 
 
 
 
 function addFireBase(a,b,width,duration,damage){if(fireZones.length>=6)fireZones.shift();fireZones.push({a:{...a},b:{...b},width:Math.min(300,width),life:Math.min(15,duration),damage:damage*combatScale()*overScale(),source:damageSource==='drn'?'drn':damageSource==='clr'?'clr':'sweep'})}
 function updateExpansionBase(dt){p.pathCd=Math.max(0,p.pathCd-liveCooldownDt(dt));p.balletTime=Math.max(0,p.balletTime-dt);if(pathField){pathField.life-=dt;pathField.age+=dt;if(pathField.life<=0)pathField=null}p.insidePath=inPath(p.x,p.y);if(strike&&!strike.fireCreated){strike.fireCreated=true;if(p.sweepFire>0)addFire(strike.a,strike.b,(strike.width||p.sweepWidth)*(p.afterburn?1.7:1),p.fireDuration,p.sweepFire*(p.afterburn?2:1))}for(let i=fireZones.length-1;i>=0;i--){fireZones[i].life-=dt;if(fireZones[i].life<=0)fireZones.splice(i,1)}fireTick+=dt;if(fireTick>=.2){const tick=Math.min(.25,fireTick);fireTick=0;for(const z of fireZones)hitSegment(z.a.x,z.a.y,z.b.x,z.b.y,z.width,z.damage*tick,z.source||'sweep')}if(pathField)for(const e of enemies)applyPath(e)}
-function drawLane(a,b,width,fill,edge){let dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,nx=-dy/len*width,ny=dx/len*width;polygon([[a.x+nx,a.y+ny],[b.x+nx,b.y+ny],[b.x-nx,b.y-ny],[a.x-nx,a.y-ny]],fill,edge);ctx.lineWidth=Math.max(1,.8/cameraZoom);ctx.stroke()}
+
 
 
 
 function buildMachineArtBase(){if(machineFrames.length)return;fireStamp=document.createElement('canvas');fireStamp.width=40;fireStamp.height=56;let fg=fireStamp.getContext('2d'),glow=fg.createRadialGradient(20,39,0,20,39,20);glow.addColorStop(0,'#ff9c3388');glow.addColorStop(1,'#dd330000');fg.fillStyle=glow;fg.fillRect(0,0,40,56);fg.fillStyle='#e8572b';fg.beginPath();fg.moveTo(10,42);fg.lineTo(15,24);fg.lineTo(19,30);fg.lineTo(24,10);fg.lineTo(28,33);fg.lineTo(25,44);fg.closePath();fg.fill();fg.fillStyle='#ffcf78';fg.beginPath();fg.moveTo(17,43);fg.lineTo(21,28);fg.lineTo(24,43);fg.closePath();fg.fill();}
 function drawMachine(){drawCompactPilot()}
 
-function displayUpgradeName(name){return name.replace(/\bsweep\b/g,'SWP').replace(/\bslice\b/g,'SLC')}
+
 
 

@@ -26,8 +26,8 @@ function openRunSettingsBase(){settingsReturn=['play','pause'].includes(state)?'
 function closeRunSettings(){bindingUpgrade=false;$('settings-screen').classList.add('hidden');if(settingsReturn==='pause'){state='pause';$('paused').classList.remove('hidden');}else goHome();sceneDirty=true;}
 
 
-function buySiegeSkill(id){const n=SKILLS.find(q=>q.id===id);if(!n||state!=='menu'||rank(id)>=n.max)return false;const path=skillPath(n),cost=skillPathCost(n);if(meta.echoes<cost)return false;meta.echoes-=cost;for(const q of path)meta.skills[q.id]=rank(q.id)+1;saveMeta();renderSkills(id);return true;}
-function showSiegeSkill(id){const n=SKILLS.find(q=>q.id===id)||SKILLS[0];for(const b of $('skill-wheel').children)if(b.skillId)b.setAttribute('aria-pressed',String(b.skillId===n.id));$('skill-name').textContent=n.name;$('skill-branch').textContent=n.branch.toUpperCase()+' / RANK '+rank(n.id)+' OF '+n.max;$('skill-desc').textContent=n.description;const path=skillPath(n);$('skill-prereq').textContent=path.length>1?'INCLUDES '+path.slice(0,-1).map(q=>q.name).join(' → '):n.requires?'Prerequisites integrated.':'Root / no prerequisite.';const b=$('buy-skill');b.textContent=rank(n.id)>=n.max?'MAXIMUM RANK':'INTEGRATE '+(path.length>1?'PATH':'NODE')+' / '+skillPathCost(n)+' ECHOES';b.disabled=state!=='menu'||rank(n.id)>=n.max||meta.echoes<skillPathCost(n);b.onclick=()=>buySiegeSkill(n.id);}
+
+
 
 
 

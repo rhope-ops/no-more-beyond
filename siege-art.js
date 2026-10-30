@@ -87,13 +87,7 @@ function buildSiegeOptics(){
  siegeDroneBody=relicCanvas(96,96);g=siegeDroneBody.getContext('2d');g.translate(48,48);g.lineWidth=1.5;for(const side of [-1,1]){siegePolygon(g,[[side*8,-13],[side*32,-9],[side*36,9],[side*11,14]],'#243e46','#7caaa9');siegePolygon(g,[[side*11,-9],[side*28,-6],[side*29,4],[side*11,7]],'#4a6267','#a7b9af');g.fillStyle='#b0e7dd';g.fillRect(side<0?-31:24,-3,7,3);}siegePolygon(g,[[0,-24],[12,-7],[10,16],[0,25],[-10,16],[-12,-7]],'#101f2a','#a8c6c0');siegePolygon(g,[[0,-20],[7,-5],[0,1],[-7,-5]],'#657d80','#cae4da');g.fillStyle='#b6f1e6';g.fillRect(-2,3,4,12);g.fillStyle='#122d3c';g.fillRect(-7,16,14,5);
 }
 function siegeBeam(ax,ay,bx,by,width,alpha=1){const dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy);if(d<.1)return;ctx.save();ctx.globalAlpha*=alpha;ctx.translate(ax,ay);ctx.rotate(Math.atan2(dy,dx));ctx.drawImage(siegeBeamStamp,0,-width*3.5,d,width*7);ctx.strokeStyle='#9ad7d6a8';ctx.lineWidth=.65/cameraZoom;ctx.beginPath();ctx.moveTo(0,-width*.55);ctx.lineTo(d,-width*.55);ctx.moveTo(0,width*.55);ctx.lineTo(d,width*.55);ctx.stroke();ctx.restore();}
-function drawSiegeAftermath(){
- const z=1/cameraZoom;for(const q of aftermath){if(q.life<=0||!visible(q.x,q.y,q.size+500))continue;const t=1-q.life/q.duration,fade=(1-t)**1.6;ctx.save();ctx.globalAlpha=fade;
-  if(q.kind==='line'){if(q.color==='#8564ff'){ctx.restore();continue;}const phase=q.color==='#147eff',w=Math.max(2*z,q.size*(phase?.8:1.1));line(q.x,q.y,q.bx,q.by,'#152b35aa',w*2);line(q.x,q.y,q.bx,q.by,phase?'#8acee9':'#7ac9cf',w*.3);line(q.x,q.y,q.bx,q.by,'#ddf5e9',.9*z);const dx=q.bx-q.x,dy=q.by-q.y,d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d;ctx.beginPath();const n=signalQuiet?4:8;for(let j=0;j<n;j++){const k=(j+.4)/n,x=q.x+dx*k,y=q.y+dy*k,s=(j%2?1:-1)*(w*.8+Math.sin(t*3+j)*3);ctx.moveTo(x+nx*s,y+ny*s);ctx.lineTo(x+nx*s+dx/d*8,y+ny*s+dy/d*8);}ctx.strokeStyle='#b1d8d0';ctx.lineWidth=z;ctx.stroke();
-  }else{const r=q.size*Math.min(1,.15+Math.sqrt(t)*1.2);ctx.globalAlpha=fade*.8;ctx.strokeStyle='#0a2d3d99';ctx.lineWidth=10*z;ctx.beginPath();ctx.arc(q.x,q.y,r,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#8cced8';ctx.lineWidth=3*z;ctx.stroke();ctx.strokeStyle='#d4f1e4';ctx.lineWidth=z;ctx.stroke();ctx.strokeStyle='#8fbbc2';ctx.beginPath();for(let j=0;j<8;j++){const a=j*Math.PI/4;ctx.moveTo(q.x+Math.cos(a)*r*.86,q.y+Math.sin(a)*r*.86);ctx.lineTo(q.x+Math.cos(a)*(r+8*z),q.y+Math.sin(a)*(r+8*z));}ctx.stroke();if(t<.25){ctx.globalAlpha=(.25-t)*2;const d=Math.min(75,q.size*.6);ctx.drawImage(relicGlow,q.x-d,q.y-d,d*2,d*2);}}
-  ctx.restore();
- }
-}
+
 function buildSiegeArt(){buildSiegeTerrain();buildSiegeHoleFrames();buildSiegeLegArt();buildSiegeOptics();siegeArtApplied=true;floorDirty=sceneDirty=true;}
 
 function drawSiegeBosses(){

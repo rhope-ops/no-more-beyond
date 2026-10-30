@@ -227,12 +227,7 @@ function drawRelicPilot(){
  if(p.rifleFlash>0&&drop<=0){const m=relicMuzzle();ctx.save();ctx.translate(m.x,m.y);ctx.transform(.57735,-.57735,1,1,0,0);ctx.globalAlpha=p.rifleFlash/.045;ctx.drawImage(relicGlow,-5,-5,10,10);ctx.restore();}
 }
 
-function drawRelicGroundJoints(){
- // Very sparse, deterministic traces. Their scale is large enough to avoid a tile-grid appearance.
- if(!p)return;ctx.save();ctx.strokeStyle='#6c6f651c';ctx.lineWidth=1.3;ctx.beginPath();
- const cx=Math.floor(p.x/960),cy=Math.floor(p.y/960);
- for(let i=cx-2;i<=cx+2;i++)for(let j=cy-2;j<=cy+2;j++){if(hash(i+30,j+81)<.77)continue;const x=i*960+140,y=j*960+220;ctx.moveTo(x,y);ctx.lineTo(x+110,y+30);ctx.lineTo(x+135,y+16);ctx.lineTo(x+220,y+34);}ctx.stroke();ctx.restore();
-}
+
 function drawRelicSpires(front){
  if(!relicArt.spire){drawNaturalSpires(front);return;}
  const depth=p?p.x+p.y:0;
@@ -279,16 +274,8 @@ function relicCrawlPose(e){
 
 
 
-function drawRelicAftermath(){
- for(const q of aftermath){if(q.life<=0||!visible(q.x,q.y,q.size+400))continue;const t=1-q.life/q.duration,z=1/cameraZoom;ctx.save();ctx.globalAlpha=(1-t)*.75;
-  if(q.kind==='line'){line(q.x,q.y,q.bx,q.by,'#12334188',Math.max(3*z,q.size*.5));line(q.x,q.y,q.bx,q.by,'#78d6df',1.3*z);}
-  else{const r=q.size*Math.sqrt(Math.max(.01,t));ctx.strokeStyle='#99dfe7';ctx.lineWidth=Math.max(1,4*(1-t))*z;ctx.beginPath();ctx.arc(q.x,q.y,r,0,Math.PI*2);ctx.stroke();if(t<.2){ctx.globalAlpha=(1-t/.2)*.5;ctx.drawImage(relicGlow,q.x-20,q.y-20,40,40);}}
-  ctx.restore();
- }
-}
-function drawRelicFire(){
- const budget=signalQuiet?3:6,step=Math.max(1,Math.ceil(fireZones.length/budget));for(let i=0;i<fireZones.length;i+=step){const f=fireZones[i],alpha=Math.min(.7,f.life*.8);ctx.save();ctx.globalAlpha=alpha;line(f.a.x,f.a.y,f.b.x,f.b.y,'#132f36bb',f.width*1.8);line(f.a.x,f.a.y,f.b.x,f.b.y,'#51acba99',f.width*.7);line(f.a.x,f.a.y,f.b.x,f.b.y,'#b4e8df',Math.max(1,1.4/cameraZoom));ctx.restore();}
-}
+
+
 
 
 

@@ -52,7 +52,7 @@ function spireStyle(r){const style=spireStyle__base(r);if(r.mega)return {...styl
 function awakenSpire__Ring(r,...args){if(r.ringRidge)return;return awakenSpire__base(r,...args);}
 function awakenSpire__Siege(r,...args){const out=awakenSpire__Ring(r,...args),h=hives.get(hiveKey(r));if(h&&r.spawnRole==='boss'&&!h.siegeHull){h.hp=h.maxHp*=2;h.siegeHull=true;}return out;}
 function awakenSpire(r,...args){if(designFinalBoss)return;if(!r.mega&&!r.finalSpire&&!r.designSized){r.designSized=true;r.r*=.78;r.h*=.86;}return awakenSpire__Siege(r,...args);}
-function destroySpire(){return false;}
+
 function drawCrawlers(){
  let budget=signalQuiet?32:RELIC.crawlerBudget;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
  for(const e of relicCrawlers){

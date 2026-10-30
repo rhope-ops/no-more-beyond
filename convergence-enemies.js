@@ -1,6 +1,6 @@
 /* Formation AI stays on the swarm's staggered update path. Prime thinking is bounded. */
 const shieldFieldGrid=new Map(),guardCandidates=[];let shieldFieldClock=0,primeClock=0,spawningEscort=false,allowCommander=false,ignoreConvergenceShield=false,lastShieldBlocked=false;
-function isRangedProbe(e){return e.type===4||e.type===6||e.type===7;}
+
 function configureProbe(e,type,elite=e.elite,prime=false){
  if(type===2&&shieldEnemies.length>=192&&!shieldEnemies.includes(e))type=0;const d=GAME.probes[type];if(!d||e.bossKind>=0)return e;
  e.type=type;e.elite=!!elite;e.prime=!!prime;e.rankName=prime?'PRIME':elite?'ELITE':'STANDARD';e.bodyScale=e.giant?e.bodyScale:1;

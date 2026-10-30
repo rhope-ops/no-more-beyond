@@ -10,7 +10,7 @@ function loadMeta__Memory(){let raw=null;try{raw=JSON.parse(localStorage.getItem
 function loadMeta__AdaptiveSwarm(){let raw=null;try{raw=JSON.parse(localStorage.getItem('nmb-progression-v1')||'null');}catch{}loadMeta__Memory();meta.settings.swarmDensity=['auto','standard','extended'].includes(raw?.settings?.swarmDensity)?raw.settings.swarmDensity:'auto';meta.version=31;saveMeta();}
 function loadMeta(){let raw;try{raw=JSON.parse(localStorage.getItem('nmb-progression-v1')||'null');}catch{}loadMeta__AdaptiveSwarm();if(raw?.designSchema!==33){if(raw?.treeSchema!==26)meta.echoes+=memoryInvested(design_originalNodes,raw?.skills||{});meta.skills={};meta.memoryNotice=raw?'PYRAMIDS REBUILT / OLD NODE INVESTMENT REFUNDED':'';}meta.designSchema=33;meta.treeSchema=33;meta.version=33;saveMeta();}
 function memoryStatus(){$('tree-refund').textContent=(meta.memoryNotice?meta.memoryNotice+' / ':'')+SKILLS.filter(n=>rank(n.id)>0).length+' / 96 INTEGRATED · '+memoryInvested(SKILLS,meta.skills)+' ECHOES INVESTED';}
-function progressionAt(t){for(let i=1;i<siegeLevelCurve.length;i++){const a=siegeLevelCurve[i-1],b=siegeLevelCurve[i];if(t<=b[0]){const u=Math.max(0,(t-a[0])/(b[0]-a[0]));return{level:a[1]+(b[1]-a[1])*u,rate:(b[1]-a[1])/(b[0]-a[0]),kills:Math.max(2,siegeKillRate)};}}return{level:50,rate:11/180,kills:Math.max(2,siegeKillRate)};}
+
 function levelUp(){bankLevels();if(!meta.settings.deferUpgrades)openBank();}
 function finish(win){
  if(state==='end')return;settleSiegeDeaths(Infinity);finishRelic(win);$('endtitle').innerHTML='NO MORE<br><span>BEYOND.</span>';const last=meta.runs.at(-1);if(last){last.bosses=siegeBossKills;last.breaches=siegeBreachBirths;saveMeta();}

@@ -23,46 +23,21 @@ function updateDrone(dt){
  designIntercept();
 }
 function drawAutoDrone(){}
-function drawConvergenceDrone(){
- if(!p||droneLife<=0)return;const center=screenPoint(p.x,p.y),r=wallRadius(),rings=p.drnMythic?3:1,z=1/cameraZoom,fade=Math.min(1,droneLife*4);
- ctx.save();ctx.globalAlpha=fade;
- for(let j=0;j<rings;j++){const radius=r*(1+j*.32),path=()=>{ctx.beginPath();ctx.ellipse(center.x,center.y,radius*1.225,radius*.707,0,0,Math.PI*2);};path();ctx.strokeStyle='#63b3c72c';ctx.lineWidth=9*z;ctx.stroke();vectorStroke(path,2.3);ctx.strokeStyle=OPTICS.hot;ctx.lineWidth=.8*z;ctx.stroke();}
- const count=Math.min(24,p.drnCount||1);for(let i=0;i<count;i++){const j=p.drnMythic?i%3:0,a=droneAngle+i*Math.PI*2/count,rr=r*(1+j*.32),q=screenPoint(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr),size=19*z;ctx.drawImage(siegeDroneBody,q.x-size/2,q.y-size/2-5*z,size,size);}
- ctx.restore();
-}
+
 function drawConvergenceDronePreview(){}
-function drawConvergenceHunters(){if(drnAutoFx<=0)return;ctx.save();ctx.globalAlpha=Math.min(1,drnAutoFx*6);const z=1/cameraZoom;for(const r of ringHunterRays){const a=screenPoint(r.x,r.y),b=screenPoint(r.bx,r.by);if(r.half>0){const angle=Math.atan2(r.by-r.y,r.bx-r.x),d=Math.hypot(r.bx-r.x,r.by-r.y),left=screenPoint(r.x+Math.cos(angle-r.half)*d,r.y+Math.sin(angle-r.half)*d),right=screenPoint(r.x+Math.cos(angle+r.half)*d,r.y+Math.sin(angle+r.half)*d);ctx.beginPath();ctx.moveTo(a.x,a.y-7*z);ctx.lineTo(left.x,left.y);ctx.lineTo(right.x,right.y);ctx.closePath();ctx.fillStyle='#2787a01c';ctx.fill();ctx.strokeStyle='#8cc9d0a6';ctx.lineWidth=.85*z;ctx.stroke();}siegeBeam(a.x,a.y-7*z,b.x,b.y,1.2*z);ctx.strokeStyle=OPTICS.hot;ctx.lineWidth=z;ctx.strokeRect(b.x-2*z,b.y-2*z,4*z,4*z);}ctx.restore();}
+
 function drawDrone(){
  if(!p)return;const modes=[];if(hasWeapon('DRN')&&droneLife<=0)modes.push([28,time*.5,1,.8,false]);if(droneLife>0)modes.push([wallRadius(),droneAngle,p.drnMythic?3:1,1]);if(p.designClosingLife>0)modes.push([wallRadius()*p.designClosingLife/.3,droneAngle,1,1]);if(autoEnabled('DRN'))modes.push([wallRadius()*.55/(p.designOrbitRadius||1),-time*2.5,1,.62]);const z=1/cameraZoom;
  ctx.save();for(const [r,angle,rings,scale,laser=true] of modes){const count=Math.max(1,Math.min(24,p.drnCount||1));for(let j=0;j<rings;j++)for(let i=0;i<count;i++){const a=angle+i*Math.PI*2/count,rr=r*(1+j*.32),q=screenPoint(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr),size=19*z*scale;ctx.fillStyle='#e2faff';ctx.beginPath();ctx.ellipse(q.x,q.y,8*z*scale,4*z*scale,0,0,Math.PI*2);ctx.fill();if(laser)siegeBeam(q.x,q.y-22*z*scale,q.x,q.y,2*z*scale);ctx.drawImage(siegeDroneBody,q.x-size/2,q.y-size/2-22*z*scale,size,size);}}ctx.restore();
 }
-function drawRelicDrone(){
- if(!p||droneLife<=0)return;const r=wallRadius(),deploy=smooth(Math.min(1,droneAge/.35)),fade=Math.min(1,droneLife*4),z=1/cameraZoom,s=screenPoint(p.x,p.y),radius=r*deploy;
- ctx.save();ctx.globalAlpha=fade;ctx.strokeStyle='#147b9852';ctx.lineWidth=11*z;ctx.beginPath();ctx.ellipse(s.x,s.y,radius*1.225,radius*.707,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#71daeb';ctx.lineWidth=3.5*z;ctx.stroke();ctx.strokeStyle='#e2fffa';ctx.lineWidth=1.1*z;ctx.stroke();
- const visible=Math.min(128,p.drnCount),size=16*z;for(let i=0;i<visible;i++){const a=droneAngle+i*Math.PI*2/visible,q=screenPoint(p.x+Math.cos(a)*radius,p.y+Math.sin(a)*radius);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(Math.atan2(Math.cos(a)*.707,-Math.sin(a)*1.225));ctx.drawImage(droneSprite,-size/2,-size/2,size,size);ctx.restore();}
- if(p.drnCount>128){ctx.font='500 '+11*z+'px NMB';ctx.fillStyle='#d6f1e9';ctx.textAlign='center';ctx.fillText('DRN / '+p.drnCount,s.x,s.y-radius*.707-15*z);}ctx.restore();
-}
-function drawRelicHunters(){
- if(drnAutoFx<=0)return;const alpha=Math.min(1,drnAutoFx*8),z=1/cameraZoom,budget=signalQuiet?12:48,step=Math.max(1,Math.ceil(ringHunterRays.length/budget));ctx.save();
- for(let i=0;i<ringHunterRays.length;i+=step){const r=ringHunterRays[i],a=screenPoint(r.x,r.y),b=screenPoint(r.bx,r.by);a.y-=5*z;relicBeam(a.x,a.y,b.x,b.y,1.3*z,alpha);
-  if(r.half>.0001){const angle=Math.atan2(r.by-r.y,r.bx-r.x),len=Math.hypot(r.bx-r.x,r.by-r.y),left=screenPoint(r.x+Math.cos(angle-r.half)*len,r.y+Math.sin(angle-r.half)*len),right=screenPoint(r.x+Math.cos(angle+r.half)*len,r.y+Math.sin(angle+r.half)*len);ctx.globalAlpha=alpha;ctx.fillStyle='#2b879b22';ctx.strokeStyle='#8dd4dfb0';ctx.lineWidth=1.1*z;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(left.x,left.y);ctx.lineTo(right.x,right.y);ctx.closePath();ctx.fill();ctx.stroke();}
-  ctx.globalAlpha=alpha;const phase=Math.max(0,1-drnAutoFx/.32),x=a.x+(b.x-a.x)*Math.min(1,phase*5),y=a.y+(b.y-a.y)*Math.min(1,phase*5);ctx.drawImage(relicGlow,x-7*z,y-7*z,14*z,14*z);
- }ctx.restore();
-}
-function drawRingDrone(){if(!p||droneLife<=0)return;const s=screenPoint(p.x,p.y),r=wallRadius(),fade=Math.min(1,droneLife*3);ctx.save();ctx.globalAlpha=fade;ctx.strokeStyle='#6ad0bc44';ctx.lineWidth=11/cameraZoom;ctx.beginPath();ctx.ellipse(s.x,s.y,1.225*r,.707*r,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#8ee7d0';ctx.lineWidth=3/cameraZoom;ctx.stroke();ctx.strokeStyle='#f3fff7';ctx.lineWidth=1/cameraZoom;ctx.stroke();const visible=Math.min(128,p.drnCount);for(let i=0;i<visible;i++){const a=droneAngle+i*Math.PI*2/visible,q=screenPoint(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r),size=18/cameraZoom;ctx.drawImage(droneSprite,q.x-size/2,q.y-size/2-8/cameraZoom,size,size);}if(p.drnCount>128){ctx.font='600 '+11/cameraZoom+'px NMB';ctx.fillStyle='#d1ede0';ctx.textAlign='center';ctx.fillText('DRN / '+p.drnCount,s.x,s.y-r*.707-22/cameraZoom);}ctx.restore();}
-function drawRingHunters(){if(drnAutoFx<=0)return;const alpha=Math.min(1,drnAutoFx*6);for(let i=0,step=Math.max(1,Math.ceil(ringHunterRays.length/(signalQuiet?12:48)));i<ringHunterRays.length;i+=step){const r=ringHunterRays[i],a=screenPoint(r.x,r.y),b=screenPoint(r.bx,r.by);ionFilament(a.x,a.y-12/cameraZoom,b.x,b.y,1.2/cameraZoom,'#92f2dd',i,alpha);if(r.half>0){const angle=Math.atan2(r.by-r.y,r.bx-r.x),len=Math.hypot(r.bx-r.x,r.by-r.y);for(const side of [-1,1]){const q=screenPoint(r.x+Math.cos(angle+side*r.half)*len,r.y+Math.sin(angle+side*r.half)*len);line(a.x,a.y-12/cameraZoom,q.x,q.y,'#94d9c944',.7/cameraZoom);}}}}
+
+
+
+
 function drnOrbits(){return milestoneValue('DRN','recurrence','orbits',2);}
-function droneDescription(u){const m=u.tier.power;if(u.id==='drnDamage')return 'DRN laser damage +'+Math.round(30*m)+'%.';if(u.id==='drnRange')return 'DRN reach +'+Math.round(20*m)+'% (maximum 350). ';if(u.id==='drnWidth')return 'DRN hunter beam +1° per side (maximum 12°); laser wall thickness +1.';if(u.id==='drnTempo')return 'DRN cooldown −'+Math.round(15*m)+'% (minimum 6 seconds).';if(u.id==='drnDuration')return 'DRN uptime +'+m.toFixed(1)+' seconds (maximum 12 seconds).';if(u.id==='drnFireTime')return 'DRN fire duration +'+m.toFixed(1)+' seconds (maximum 10 seconds).';return p.drnFire?'DRN fire +'+formatDps(16*m*combatScale())+' damage/second at current power.':'DRN lasers leave '+p.drnFireDuration+' seconds of fire, dealing '+formatDps(16*m*combatScale())+' damage/second at current power.'}
+
 function resetDrone(){entryHeard=false;const d=GAME.abilities.drone;droneLife=droneAge=droneAngle=droneTick=droneFireTick=0;p.drnDamage=d.damage*(1+.2*rank('drnCore'))*(rank('overclock')?1.5:1);p.drnRange=d.range*(1+.12*rank('drnOptics'))*(1+.04*rank('horizon'))*(rank('autonomy')?1.5:1);p.drnWidth=d.width;p.drnCooldown=d.cooldown*(1-.08*rank('drnCycle'))*(1-.04*rank('convergence'));p.drnCd=0;p.drnDuration=d.duration;p.drnFire=rank('drnPyre')?16:0;p.drnFireDuration=3;buildDroneArt()}
-function ringHunter(){if(!hasWeapon('DRN'))return false;const range=Math.min(720,p.drnRange*1.7),targets=ringList(p.x,p.y,range).filter(e=>e.emerge<=0&&(e.x-p.x)**2+(e.y-p.y)**2<=range*range);if(!targets.length)return false;targets.sort((a,b)=>(a.type===4?-1:0)-(b.type===4?-1:0)||(ringRank('reson3')?(a.auraMask?-1:0)-(b.auraMask?-1:0):0)||((a.x-p.x)**2+(a.y-p.y)**2)-((b.x-p.x)**2+(b.y-p.y)**2));ringHunterRays.length=0;const count=Math.max(1,p.drnAutoLinks),damage=p.drnDamage*5*combatScale()*p.drnAutoPower,half=p.drnSpread*Math.PI/180;for(let i=0;i<count;i++){const e=targets[i%targets.length],dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d,len=Math.min(range,d+30);if(half>.0001)hitCone(p.x,p.y,ux,uy,len,half,damage,'drn');else hitSegment(p.x,p.y,p.x+ux*len,p.y+uy*len,2,damage,'drn');if(i<96)ringHunterRays.push({x:p.x,y:p.y,bx:p.x+ux*len,by:p.y+uy*len,half});}drnAutoFx=.32;playWeaponSound('drnBeam');return true;}
-function setDroneRays(){const count=Math.min(8,p.drnCount||1),r=wallRadius();for(let n=0;n<count;n++){const a=droneAngle+n*Math.PI*2/count,k=n*8;droneRays[k]=p.x+Math.cos(a)*r;droneRays[k+1]=p.y+Math.sin(a)*r;droneRays[k+2]=p.x+Math.cos(a+Math.PI*2/count)*r;droneRays[k+3]=p.y+Math.sin(a+Math.PI*2/count)*r;}}
-function triggerAutoDrone(){
- if(!hasWeapon('DRN'))return false;const range=p.drnRange*1.7*CONVERGENCE.drnReach,targets=selectConvergenceTargets('ranged',Math.min(24,p.drnAutoLinks||1),range);if(!targets.length)return false;
- ringHunterRays.length=0;const half=Math.min(12,p.drnSpread||0)*Math.PI/180*.7,damage=p.drnDamage*5*combatScale()*castFactor(true);
- for(const e of targets){const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1,len=Math.min(range,d+25),ux=dx/d,uy=dy/d;ringHunterRays.push({x:p.x,y:p.y,bx:p.x+ux*len,by:p.y+uy*len,half});}
- // One bounded collision traversal for the complete sniper volley.
- for(const e of enemies){if(e.hp<=0||e.captured||e.emerge>0)continue;const dx=e.x-p.x,dy=e.y-p.y;let hits=0;for(const r of ringHunterRays){const x=r.bx-r.x,y=r.by-r.y,len=Math.hypot(x,y),dot=(dx*x+dy*y)/len,cross=Math.abs(dx*y-dy*x)/len;if(dot>=0&&dot<=len&&cross<=1.25+e.r+dot*Math.tan(half))hits++;}if(hits){damageEnemy(e,damage*hits,'drn',p.x,p.y);e.lastHit='drn';e.hit=.1;}}
- for(const r of ringHunterRays){damageSpireSegment(r.x,r.y,r.bx,r.by,2,damage,'drn');if(p.drnFire>0)withCast({auto:true},()=>{damageSource='drn';addFire({x:r.x,y:r.y},{x:r.bx,y:r.by},2,p.drnFireDuration,p.drnFire*castFactor(true));damageSource='block';});}
- drnAutoFx=.3;playWeaponSound('drnBeam');return true;
-}
+
+
+
 function deployDrone(){if(!hasWeapon('DRN')||state!=='play'||drop>0||p.drnCd>0)return false;drnAim=false;droneLife=drnOrbits()*2;droneAge=droneAngle=droneTick=0;p.drnCd=p.drnCooldown;p.projectileNullUntil=time+.25;designIntercept();playWeaponSound('drnLaunch');return true;}

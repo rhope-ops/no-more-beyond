@@ -26,26 +26,9 @@ function detonateConvergenceNAM(){
  if(ringRank('thermal6'))withCast(n,()=>{const oldSource=damageSource;damageSource='nab';for(let i=0;i<3;i++){const a=i*Math.PI*2/3;addFire(n.b,{x:n.b.x+Math.cos(a)*n.radius,y:n.b.y+Math.sin(a)*n.radius},22*(n.auto?.55:1),4,40*castFactor(n.auto));}damageSource=oldSource;});
  shake=Math.max(shake,n.auto?5:22);playWeaponSound('nabBoom');
 }
-function drawNabRadius(s,r,label){ctx.fillStyle='rgba(74,186,255,0.07)';ctx.strokeStyle='#79d7ffcc';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(s.x,s.y,r*1.225,r*.707,0,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle='#d4f6ff';ctx.font='11px NMB';ctx.textAlign='center';ctx.fillText(label,s.x,s.y+r*.707+16);ctx.textAlign='start'}
+
 function drawPilotAboveNAM(){if(!p||!liveVortices)return;let overlap=false;for(const n of namCores)if(n.stage==='vortex'&&(p.x-n.b.x)**2+(p.y-n.b.y)**2<n.radius*n.radius){overlap=true;break;}if(!overlap)return;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.translate(W/2+viewShakeX,H/2+viewShakeY);ctx.scale(cameraZoom,cameraZoom);ctx.transform(.866,.5,-.866,.5,0,0);ctx.translate(-p.x,-p.y);drawMachine();ctx.restore();}
-function drawRelicNAM(){
- if(!p)return;ctx.save();
- if(nabAim){const q=nabTarget(),a=screenPoint(p.x,p.y),b=screenPoint(q.x,q.y),z=1/cameraZoom;relicRadius(b,p.nabRadius,'NAM / CAPTURE RADIUS');ctx.strokeStyle='#8fd5e2bb';ctx.lineWidth=1.4*z;ctx.beginPath();ctx.moveTo(a.x,a.y-9);ctx.quadraticCurveTo((a.x+b.x)/2,(a.y+b.y)/2-100,b.x,b.y);ctx.stroke();ctx.drawImage(relicGlow,b.x-10,b.y-10,20,20);}
- const step=Math.max(1,Math.ceil(namCores.length/(signalQuiet?4:12)));
- for(let i=0;i<namCores.length;i+=step){const n=namCores[i];if(n.stage==='flight'){const t=Math.min(1,n.t/GAME.abilities.nab.flight),s=screenPoint(n.a.x+(n.b.x-n.a.x)*t,n.a.y+(n.b.y-n.a.y)*t);s.y-=Math.sin(t*Math.PI)*100;ctx.drawImage(relicGlow,s.x-25,s.y-25,50,50);ctx.fillStyle='#d9ffff';ctx.beginPath();ctx.arc(s.x,s.y,3,0,Math.PI*2);ctx.fill();continue;}
-  const s=screenPoint(n.b.x,n.b.y),charge=Math.min(1,n.t/2),core=Math.min(55,n.radius*.28)*(1+Math.log2(1+n.captured)*.012),f=relicLensFrames[Math.floor(elapsed*18)%16];
-  if(!visible(n.b.x,n.b.y,n.radius+80))continue;
-  ctx.globalAlpha=.7;ctx.drawImage(f,s.x-n.radius*1.225,s.y-n.radius*.707,n.radius*2.45,n.radius*1.414);ctx.globalAlpha=1;
-  // The event horizon is dark and opaque; accretion is tight rather than a luminous orb.
-  ctx.drawImage(relicHole,s.x-core*1.8,s.y-core*1.8,core*3.6,core*3.6);
-  ctx.save();ctx.translate(s.x,s.y);ctx.rotate(-.16);ctx.strokeStyle='#6ebbd6b0';ctx.lineWidth=3/cameraZoom;ctx.beginPath();ctx.ellipse(0,0,core*1.65,core*.38,0,Math.PI,Math.PI*2);ctx.stroke();ctx.strokeStyle='#b8edf0';ctx.lineWidth=1.4/cameraZoom;ctx.beginPath();ctx.ellipse(0,0,core*1.65,core*.38,0,0,Math.PI);ctx.stroke();ctx.restore();
-  ctx.strokeStyle='#64a8b252';ctx.lineWidth=1/cameraZoom;ctx.beginPath();ctx.ellipse(s.x,s.y,n.radius*1.225,n.radius*.707,0,0,Math.PI*2);ctx.stroke();
-  const z=1/cameraZoom;ctx.strokeStyle='#cff3ee';ctx.lineWidth=2.1*z;ctx.beginPath();ctx.arc(s.x,s.y,core*1.12,-Math.PI/2,-Math.PI/2+charge*Math.PI*2);ctx.stroke();
-  if(i===0){ctx.font='600 '+10*z+'px NMB';ctx.fillStyle='#d0e8e3';ctx.textAlign='center';ctx.fillText(n.captured.toLocaleString()+' / COMPRESSED',s.x,s.y+core+18*z);}
- }
- for(let i=0;i<Math.min(namBursts.length,signalQuiet?2:8);i++){const b=namBursts[i],s=screenPoint(b.x,b.y),t=1-b.life/.6,r=b.radius*Math.sqrt(Math.max(0,t));ctx.globalAlpha=Math.max(0,1-t);ctx.strokeStyle='#d0f5f3';ctx.lineWidth=Math.max(1,6*(1-t))/cameraZoom;ctx.beginPath();ctx.ellipse(s.x,s.y,r*1.225,r*.707,0,0,Math.PI*2);ctx.stroke();if(t<.25){const d=70*(1-t*3);ctx.drawImage(relicGlow,s.x-d,s.y-d,d*2,d*2);}}
- ctx.restore();
-}
+
 function drawSiegeNAM(){
  if(!p)return;ctx.save();if(nabAim){const q=nabTarget(),a=screenPoint(p.x,p.y),b=screenPoint(q.x,q.y),z=1/cameraZoom;relicRadius(b,p.nabRadius,'');ctx.strokeStyle='#b3e2e1';ctx.lineWidth=1.5*z;ctx.beginPath();ctx.moveTo(a.x,a.y-8);ctx.quadraticCurveTo((a.x+b.x)/2,(a.y+b.y)/2-95,b.x,b.y);ctx.stroke();}
  const step=Math.max(1,Math.ceil(namCores.length/(signalQuiet?4:12)));

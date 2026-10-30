@@ -25,7 +25,7 @@ EXTRA_UPGRADES.push(
  {id:'drnAutoPower',name:'Hunter capacitor',nick:'DRN Auto Power',requires:()=>p.autoDrone,description:'DRN hunter-shot damage +35% × strength.',apply:t=>p.drnAutoPower*=1+.35*t.power},
  {id:'drnAutoLinks',name:'Hunter network',nick:'DRN Auto Links',requires:()=>p.autoDrone&&p.drnAutoLinks<6,description:'DRN auto targets one additional probe per burst; maximum 6.',apply:()=>p.drnAutoLinks++}
 );
-function weaponStage(){const v=peakDps;return v>=1e12?6:v>=1e10?5:v>=1e8?4:v>=1e6?3:v>=1e5?2:v>=1e4?1:0}
+
 
 
 
@@ -45,4 +45,4 @@ function autoVisible(e){const dx=e.x-p.x,dy=e.y-p.y,x=W/2+.866*(dx-dy)*cameraZoo
 
 
 
-function autoUpgradeDescription(u){const m=u.tier.power;if(u.id==='swpAutoTempo')return 'SWP auto cooldown −'+Math.round(15*m)+'% (minimum base 3 seconds).';if(u.id==='drnAutoTempo')return 'DRN auto cooldown −'+Math.round(15*m)+'% (minimum base 0.5 seconds).';if(u.id==='swpAutoPower'||u.id==='drnAutoPower')return (u.id==='swpAutoPower'?'SWP auto total budget':'DRN hunter-shot damage')+' +'+Math.round(35*m)+'%.';return u.description+(u.once?' SINGLE ACQUISITION.':'')}
+
