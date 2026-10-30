@@ -1,7 +1,7 @@
 {
-  "commit": "ed184166a57b61cbde3708e722b0f2d8078090b7",
+  "commit": "0810d9fe8d48ada9df116c958eb20bcea6858df2",
   "designSha256": "ea0a6914a348081a972951890753c8d133ed942a465ed3e1efdd9d711c9c4a2c",
-  "seconds": 2.428,
+  "seconds": 3.047,
   "sourceCounts": {
     "BUILT": 222,
     "OPEN": 24,
@@ -10,8 +10,8 @@
     "HARD": 7
   },
   "counts": {
-    "MANUAL": 189,
-    "PASS": 35,
+    "MANUAL": 160,
+    "PASS": 64,
     "FAIL": 5
   },
   "approvedCounts": {
@@ -442,6 +442,244 @@
     "hostiles-red": {
       "status": "FAIL",
       "evidence": "Error: pulse is not distinctly red: 0/16 pixels"
+    },
+    "input-move": {
+      "status": "PASS",
+      "evidence": {
+        "firing": 27.339829,
+        "run": 48.34482
+      }
+    },
+    "input-blk": {
+      "status": "PASS",
+      "evidence": {
+        "bullets": 2
+      }
+    },
+    "input-slc": {
+      "status": "PASS",
+      "evidence": {
+        "nvn": 70,
+        "x": 29.482581,
+        "y": -29.482581
+      }
+    },
+    "input-nam": {
+      "status": "PASS",
+      "evidence": {
+        "cores": 1,
+        "nvn": 25
+      }
+    },
+    "input-drn": {
+      "status": "PASS",
+      "evidence": {
+        "aim": false,
+        "life": 4
+      }
+    },
+    "input-ovr": {
+      "status": "PASS",
+      "evidence": {
+        "active": true,
+        "nvn": 0
+      }
+    },
+    "input-pause": {
+      "status": "PASS",
+      "evidence": {
+        "clock": 0,
+        "state": "play"
+      }
+    },
+    "input-developer": {
+      "status": "PASS",
+      "evidence": {
+        "clock": 0,
+        "state": "play"
+      }
+    },
+    "input-diagnostics": {
+      "status": "PASS",
+      "evidence": {
+        "panel": "CPU simulation / drawing / swarm stats"
+      }
+    },
+    "input-ledger": {
+      "status": "PASS",
+      "evidence": {
+        "ledgerToggle": true
+      }
+    },
+    "input-bank": {
+      "status": "PASS",
+      "evidence": {
+        "pendingUpgrades": 0,
+        "picks": 2
+      }
+    },
+    "save-history": {
+      "status": "PASS",
+      "evidence": {
+        "echoes": 78,
+        "runs": 50
+      }
+    },
+    "retired-echoes": {
+      "status": "PASS",
+      "evidence": {
+        "earned": 4,
+        "retired": true
+      }
+    },
+    "tree-links": {
+      "status": "PASS",
+      "evidence": {
+        "BLK": 13,
+        "CLR": 13,
+        "DRN": 13,
+        "NAM": 13,
+        "SLC": 13,
+        "SWP": 13
+      }
+    },
+    "tree-refund-buckets": {
+      "status": "PASS",
+      "evidence": {
+        "damage": 41.6,
+        "refund": 14,
+        "spent": 14
+      }
+    },
+    "universal-precision": {
+      "status": "PASS",
+      "evidence": {
+        "chance": 0.07,
+        "damage": 2.2
+      }
+    },
+    "universal-collection": {
+      "status": "PASS",
+      "evidence": {
+        "radius": 198.869077
+      }
+    },
+    "universal-assimilation": {
+      "status": "PASS",
+      "evidence": {
+        "xp": 1.07
+      }
+    },
+    "universal-vitality": {
+      "status": "PASS",
+      "evidence": {
+        "max": 125,
+        "regen": 0.45
+      }
+    },
+    "universal-plating": {
+      "status": "PASS",
+      "evidence": {
+        "guard": 0.9,
+        "percent": 0.035
+      }
+    },
+    "universal-mobility": {
+      "status": "PASS",
+      "evidence": {
+        "speed": 260.925
+      }
+    },
+    "universal-fortune": {
+      "status": "PASS",
+      "evidence": {
+        "luck": 2.2,
+        "rank": 10
+      }
+    },
+    "universal-convergence": {
+      "status": "PASS",
+      "evidence": {
+        "mass": 1.944,
+        "mastered": true
+      }
+    },
+    "collection-legendaries": {
+      "status": "PASS",
+      "evidence": {
+        "arena": true,
+        "radius": 3840
+      }
+    },
+    "powerup-effects": {
+      "status": "PASS",
+      "evidence": {
+        "damageFactor": 2,
+        "hp": 53.006
+      }
+    },
+    "surge": {
+      "status": "PASS",
+      "evidence": {
+        "CLR": 4,
+        "DRN": 4,
+        "NAM": 4
+      }
+    },
+    "magnet-both": {
+      "status": "PASS",
+      "evidence": {
+        "exp": true,
+        "nvn": true
+      }
+    },
+    "final-vulnerability": {
+      "status": "PASS",
+      "evidence": {
+        "dealt": 300,
+        "shield": 0,
+        "until": 8
+      }
+    },
+    "density-settings": {
+      "status": "PASS",
+      "evidence": {
+        "auto": {
+          "ceiling": 60000,
+          "limit": 30000
+        },
+        "extended": {
+          "ceiling": 60000,
+          "limit": 60000
+        },
+        "standard": {
+          "ceiling": 45000,
+          "limit": 45000
+        }
+      }
+    },
+    "budget-capacities": {
+      "status": "PASS",
+      "evidence": {
+        "cores": 32,
+        "deaths": 768,
+        "debris": 36,
+        "echoes": 128,
+        "enemies": 60000,
+        "friendly": 1600,
+        "intake": 128,
+        "loot": 768,
+        "particles": 180,
+        "shells": 32,
+        "sweeps": 48
+      }
+    },
+    "fragment-budget": {
+      "status": "PASS",
+      "evidence": {
+        "emitted": 120,
+        "queueBefore": 1600
+      }
     }
   },
   "rules": [
@@ -550,9 +788,19 @@
       "section": "No More Beyond: Game Design Document / 2. Run structure / Between runs [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "The start screen offers New Game, Skills, History and Leaderboard, and Settings. Echoes (\u00a74) buy permanent nodes (\u00a79). Skills, Echoes, settings and run history (last 50 runs, top 10 by kills) save in the browser.",
-      "checks": [],
+      "checks": [
+        "save-history"
+      ],
       "status": "MANUAL",
-      "evidence": {},
+      "evidence": {
+        "save-history": {
+          "status": "PASS",
+          "evidence": {
+            "echoes": 78,
+            "runs": 50
+          }
+        }
+      },
       "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: The start screen offers New Game, Skills, History and Leaderboard, and Settings. Echoes (\u00a74) buy permanent nodes (\u00a79). Skills, Echoes, settings and run history (last 50 runs, top 10 by kills) save in the browser.; any automated evidence below covers only its stated subcheck."
     },
     {
@@ -749,10 +997,19 @@
       "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Move | WASD or arrows | Running without firing is faster. |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Move | WASD or arrows | Running without firing is faster. |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "input-move"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "input-move": {
+          "status": "PASS",
+          "evidence": {
+            "firing": 27.339829,
+            "run": 48.34482
+          }
+        }
+      }
     },
     {
       "id": "D-067",
@@ -760,10 +1017,18 @@
       "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| BMR | Hold LMB | Continuous aimed fire. |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | BMR | Hold LMB | Continuous aimed fire. |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "input-blk"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "input-blk": {
+          "status": "PASS",
+          "evidence": {
+            "bullets": 2
+          }
+        }
+      }
     },
     {
       "id": "D-068",
@@ -771,9 +1036,20 @@
       "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| SLC | Hold Space, release | Aim the route and arrival explosion; release to translate. |",
-      "checks": [],
+      "checks": [
+        "input-slc"
+      ],
       "status": "MANUAL",
-      "evidence": {},
+      "evidence": {
+        "input-slc": {
+          "status": "PASS",
+          "evidence": {
+            "nvn": 70,
+            "x": 29.482581,
+            "y": -29.482581
+          }
+        }
+      },
       "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | SLC | Hold Space, release | Aim the route and arrival explosion; release to translate. |; any automated evidence below covers only its stated subcheck."
     },
     {
@@ -793,9 +1069,19 @@
       "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| NAM | Hold Q, release | Preview placement and capture radius, then throw. |",
-      "checks": [],
+      "checks": [
+        "input-nam"
+      ],
       "status": "MANUAL",
-      "evidence": {},
+      "evidence": {
+        "input-nam": {
+          "status": "PASS",
+          "evidence": {
+            "cores": 1,
+            "nvn": 25
+          }
+        }
+      },
       "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | NAM | Hold Q, release | Preview placement and capture radius, then throw. |; any automated evidence below covers only its stated subcheck."
     },
     {
@@ -804,10 +1090,19 @@
       "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| DRN | Press R | Deploys immediately. No preview. |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | DRN | Press R | Deploys immediately. No preview. |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "input-drn"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "input-drn": {
+          "status": "PASS",
+          "evidence": {
+            "aim": false,
+            "life": 4
+          }
+        }
+      }
     },
     {
       "id": "D-072",
@@ -826,10 +1121,19 @@
       "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| OVR | O | \u00a77. |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | OVR | O | \u00a77. |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "input-ovr"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "input-ovr": {
+          "status": "PASS",
+          "evidence": {
+            "active": true,
+            "nvn": 0
+          }
+        }
+      }
     },
     {
       "id": "D-074",
@@ -837,10 +1141,19 @@
       "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Upgrade bank | C (rebindable) | Open and drain all banked selections. |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Upgrade bank | C (rebindable) | Open and drain all banked selections. |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "input-bank"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "input-bank": {
+          "status": "PASS",
+          "evidence": {
+            "pendingUpgrades": 0,
+            "picks": 2
+          }
+        }
+      }
     },
     {
       "id": "D-075",
@@ -848,9 +1161,18 @@
       "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Damage ledger | Tab | Sorted per-weapon damage and average DPS. |",
-      "checks": [],
+      "checks": [
+        "input-ledger"
+      ],
       "status": "MANUAL",
-      "evidence": {},
+      "evidence": {
+        "input-ledger": {
+          "status": "PASS",
+          "evidence": {
+            "ledgerToggle": true
+          }
+        }
+      },
       "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Damage ledger | Tab | Sorted per-weapon damage and average DPS. |; any automated evidence below covers only its stated subcheck."
     },
     {
@@ -859,9 +1181,19 @@
       "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Pause / settings | Escape | Change settings without ending the run. |",
-      "checks": [],
+      "checks": [
+        "input-pause"
+      ],
       "status": "MANUAL",
-      "evidence": {},
+      "evidence": {
+        "input-pause": {
+          "status": "PASS",
+          "evidence": {
+            "clock": 0,
+            "state": "play"
+          }
+        }
+      },
       "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Pause / settings | Escape | Change settings without ending the run. |; any automated evidence below covers only its stated subcheck."
     },
     {
@@ -870,10 +1202,19 @@
       "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Developer pause | Backquote | Freeze the exact field without the pause screen. |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Developer pause | Backquote | Freeze the exact field without the pause screen. |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "input-developer"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "input-developer": {
+          "status": "PASS",
+          "evidence": {
+            "clock": 0,
+            "state": "play"
+          }
+        }
+      }
     },
     {
       "id": "D-078",
@@ -881,10 +1222,18 @@
       "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Diagnostics | F3 | Live performance stats. |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Diagnostics | F3 | Live performance stats. |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "input-diagnostics"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "input-diagnostics": {
+          "status": "PASS",
+          "evidence": {
+            "panel": "CPU simulation / drawing / swarm stats"
+          }
+        }
+      }
     },
     {
       "id": "D-081",
@@ -1079,9 +1428,19 @@
       "section": "No More Beyond: Game Design Document / 4. Resources / Echoes [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "Recovered at the end of a run, including a retired run, and spent on permanent nodes (\u00a79).",
-      "checks": [],
+      "checks": [
+        "retired-echoes"
+      ],
       "status": "MANUAL",
-      "evidence": {},
+      "evidence": {
+        "retired-echoes": {
+          "status": "PASS",
+          "evidence": {
+            "earned": 4,
+            "retired": true
+          }
+        }
+      },
       "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: Recovered at the end of a run, including a retired run, and spent on permanent nodes (\u00a79).; any automated evidence below covers only its stated subcheck."
     },
     {
@@ -2873,10 +3232,19 @@
       "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal families [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Precision | Critical chance and critical damage for all weapons. Base crit chance 5% (provisional). |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Precision | Critical chance and critical damage for all weapons. Base crit chance 5% (provisional). |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "universal-precision"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "universal-precision": {
+          "status": "PASS",
+          "evidence": {
+            "chance": 0.07,
+            "damage": 2.2
+          }
+        }
+      }
     },
     {
       "id": "D-310",
@@ -2884,9 +3252,18 @@
       "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal families [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Accumulation | EXP and NVN collection radius only. Leads to two universal Legendaries (below). |",
-      "checks": [],
+      "checks": [
+        "universal-collection"
+      ],
       "status": "MANUAL",
-      "evidence": {},
+      "evidence": {
+        "universal-collection": {
+          "status": "PASS",
+          "evidence": {
+            "radius": 198.869077
+          }
+        }
+      },
       "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Accumulation | EXP and NVN collection radius only. Leads to two universal Legendaries (below). |; any automated evidence below covers only its stated subcheck."
     },
     {
@@ -2895,10 +3272,18 @@
       "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal families [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Assimilation | EXP gain only. |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Assimilation | EXP gain only. |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "universal-assimilation"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "universal-assimilation": {
+          "status": "PASS",
+          "evidence": {
+            "xp": 1.07
+          }
+        }
+      }
     },
     {
       "id": "D-312",
@@ -2906,10 +3291,19 @@
       "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal families [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Vitality | Maximum health and regeneration. |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Vitality | Maximum health and regeneration. |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "universal-vitality"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "universal-vitality": {
+          "status": "PASS",
+          "evidence": {
+            "max": 125,
+            "regen": 0.45
+          }
+        }
+      }
     },
     {
       "id": "D-313",
@@ -2917,10 +3311,19 @@
       "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal families [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Plating | Percentage mitigation and flat damage reduction. |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Plating | Percentage mitigation and flat damage reduction. |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "universal-plating"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "universal-plating": {
+          "status": "PASS",
+          "evidence": {
+            "guard": 0.9,
+            "percent": 0.035
+          }
+        }
+      }
     },
     {
       "id": "D-314",
@@ -2928,10 +3331,18 @@
       "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal families [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Mobility | Player speed only. |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Mobility | Player speed only. |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "universal-mobility"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "universal-mobility": {
+          "status": "PASS",
+          "evidence": {
+            "speed": 260.925
+          }
+        }
+      }
     },
     {
       "id": "D-315",
@@ -2939,10 +3350,19 @@
       "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal families [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Precognition | Better rarity weights; ten upgrades. |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Precognition | Better rarity weights; ten upgrades. |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "universal-fortune"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "universal-fortune": {
+          "status": "PASS",
+          "evidence": {
+            "luck": 2.2,
+            "rank": 10
+          }
+        }
+      }
     },
     {
       "id": "D-316",
@@ -2950,10 +3370,19 @@
       "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal families [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Convergence | All-weapon percentage damage, available after an ordinary family is mastered. |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Convergence | All-weapon percentage damage, available after an ordinary family is mastered. |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "universal-convergence"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "universal-convergence": {
+          "status": "PASS",
+          "evidence": {
+            "mass": 1.944,
+            "mastered": true
+          }
+        }
+      }
     },
     {
       "id": "D-317",
@@ -2972,10 +3401,19 @@
       "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal Legendaries and Mythic [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Dyson Swarm | Legendary | +1 card choice for the run. |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Dyson Swarm | Legendary | +1 card choice for the run. |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "choices"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "choices": {
+          "status": "PASS",
+          "evidence": {
+            "withPossibility": 6,
+            "withoutPermanent": 5
+          }
+        }
+      }
     },
     {
       "id": "D-323",
@@ -2983,10 +3421,19 @@
       "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal Legendaries and Mythic [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Distant Accumulation | Legendary | Eligible after five Accumulation upgrades. Larger EXP and NVN collection radius. |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Distant Accumulation | Legendary | Eligible after five Accumulation upgrades. Larger EXP and NVN collection radius. |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "collection-legendaries"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "collection-legendaries": {
+          "status": "PASS",
+          "evidence": {
+            "arena": true,
+            "radius": 3840
+          }
+        }
+      }
     },
     {
       "id": "D-324",
@@ -2994,10 +3441,19 @@
       "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal Legendaries and Mythic [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Arena Accumulation | Legendary | Eligible after Distant Accumulation. Arena-wide collection. |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Arena Accumulation | Legendary | Eligible after Distant Accumulation. Arena-wide collection. |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "collection-legendaries"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "collection-legendaries": {
+          "status": "PASS",
+          "evidence": {
+            "arena": true,
+            "radius": 3840
+          }
+        }
+      }
     },
     {
       "id": "D-325",
@@ -3005,10 +3461,19 @@
       "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal Legendaries and Mythic [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Dyson Sphere | Mythic | Requires Dyson Swarm. +1 further card choice. No time gate. |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Dyson Sphere | Mythic | Requires Dyson Swarm. +1 further card choice. No time gate. |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "choices"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "choices": {
+          "status": "PASS",
+          "evidence": {
+            "withPossibility": 6,
+            "withoutPermanent": 5
+          }
+        }
+      }
     },
     {
       "id": "D-328",
@@ -3036,9 +3501,23 @@
       "section": "No More Beyond: Game Design Document / 9. Permanent progression [BUILT] [OPEN O-15]",
       "sourceStatus": "BUILT",
       "rule": "> * A weapon node improves only its own weapon. No cross-weapon dependencies, and nodes never unlock weapons, Automation, Legendaries or Mythics.",
-      "checks": [],
+      "checks": [
+        "tree-links"
+      ],
       "status": "MANUAL",
-      "evidence": {},
+      "evidence": {
+        "tree-links": {
+          "status": "PASS",
+          "evidence": {
+            "BLK": 13,
+            "CLR": 13,
+            "DRN": 13,
+            "NAM": 13,
+            "SLC": 13,
+            "SWP": 13
+          }
+        }
+      },
       "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * A weapon node improves only its own weapon. No cross-weapon dependencies, and nodes never unlock weapons, Automation, Legendaries or Mythics.; any automated evidence below covers only its stated subcheck."
     },
     {
@@ -3047,10 +3526,23 @@
       "section": "No More Beyond: Game Design Document / 9. Permanent progression [BUILT] [OPEN O-15]",
       "sourceStatus": "BUILT",
       "rule": "> * Each weapon has two routes (A and B). Each route is three foundations, two specializations and one mastery, converging on one shared apex. Either route unlocks the apex.",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Each weapon has two routes (A and B). Each route is three foundations, two specializations and one mastery, converging on one shared apex. Either route unlocks the apex.; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "tree-links"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "tree-links": {
+          "status": "PASS",
+          "evidence": {
+            "BLK": 13,
+            "CLR": 13,
+            "DRN": 13,
+            "NAM": 13,
+            "SLC": 13,
+            "SWP": 13
+          }
+        }
+      }
     },
     {
       "id": "D-332",
@@ -3058,10 +3550,23 @@
       "section": "No More Beyond: Game Design Document / 9. Permanent progression [BUILT] [OPEN O-15]",
       "sourceStatus": "BUILT",
       "rule": "> * Links: A4 needs A1 and A2; A5 needs A2 and A3; A6 needs A4 and A5. Route B mirrors this. The apex needs A6 or B6.",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Links: A4 needs A1 and A2; A5 needs A2 and A3; A6 needs A4 and A5. Route B mirrors this. The apex needs A6 or B6.; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "tree-links"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "tree-links": {
+          "status": "PASS",
+          "evidence": {
+            "BLK": 13,
+            "CLR": 13,
+            "DRN": 13,
+            "NAM": 13,
+            "SLC": 13,
+            "SWP": 13
+          }
+        }
+      }
     },
     {
       "id": "D-333",
@@ -3089,9 +3594,20 @@
       "section": "No More Beyond: Game Design Document / 9. Permanent progression [BUILT] [OPEN O-15]",
       "sourceStatus": "BUILT",
       "rule": "> * Same-kind percentages add within a stat bucket. Reset refunds actual investment.",
-      "checks": [],
+      "checks": [
+        "tree-refund-buckets"
+      ],
       "status": "MANUAL",
-      "evidence": {},
+      "evidence": {
+        "tree-refund-buckets": {
+          "status": "PASS",
+          "evidence": {
+            "damage": 41.6,
+            "refund": 14,
+            "spent": 14
+          }
+        }
+      },
       "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Same-kind percentages add within a stat bucket. Reset refunds actual investment.; any automated evidence below covers only its stated subcheck."
     },
     {
@@ -3286,9 +3802,19 @@
       "section": "No More Beyond: Game Design Document / 11. Enemies / Families [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Conclave (ranged swarm) | Dense clumps firing synchronized pulses. | NAM |",
-      "checks": [],
+      "checks": [
+        "input-nam"
+      ],
       "status": "MANUAL",
-      "evidence": {},
+      "evidence": {
+        "input-nam": {
+          "status": "PASS",
+          "evidence": {
+            "cores": 1,
+            "nvn": 25
+          }
+        }
+      },
       "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Conclave (ranged swarm) | Dense clumps firing synchronized pulses. | NAM |; any automated evidence below covers only its stated subcheck."
     },
     {
@@ -3611,10 +4137,20 @@
       "section": "No More Beyond: Game Design Document / 11. Enemies / Indivisible, the final boss [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "> * Breaking the shield opens a vulnerability window taking 3\u00d7 damage.",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Breaking the shield opens a vulnerability window taking 3\u00d7 damage.; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "final-vulnerability"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "final-vulnerability": {
+          "status": "PASS",
+          "evidence": {
+            "dealt": 300,
+            "shield": 0,
+            "until": 8
+          }
+        }
+      }
     },
     {
       "id": "D-408",
@@ -3634,10 +4170,18 @@
       "sourceStatus": "BUILT",
       "rule": "| Mending | Regenerate 3% max vitality per second | 8 s |",
       "checks": [
+        "powerup-effects",
         "powerups"
       ],
-      "status": "MANUAL",
+      "status": "PASS",
       "evidence": {
+        "powerup-effects": {
+          "status": "PASS",
+          "evidence": {
+            "damageFactor": 2,
+            "hp": 53.006
+          }
+        },
         "powerups": {
           "status": "PASS",
           "evidence": {
@@ -3663,8 +4207,7 @@
             }
           }
         }
-      },
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Mending | Regenerate 3% max vitality per second | 8 s |; any automated evidence below covers only its stated subcheck."
+      }
     },
     {
       "id": "D-414",
@@ -3673,10 +4216,18 @@
       "sourceStatus": "BUILT",
       "rule": "| Overcharge | Double damage | 10 s |",
       "checks": [
+        "powerup-effects",
         "powerups"
       ],
-      "status": "MANUAL",
+      "status": "PASS",
       "evidence": {
+        "powerup-effects": {
+          "status": "PASS",
+          "evidence": {
+            "damageFactor": 2,
+            "hp": 53.006
+          }
+        },
         "powerups": {
           "status": "PASS",
           "evidence": {
@@ -3702,8 +4253,7 @@
             }
           }
         }
-      },
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Overcharge | Double damage | 10 s |; any automated evidence below covers only its stated subcheck."
+      }
     },
     {
       "id": "D-415",
@@ -3711,10 +4261,19 @@
       "section": "No More Beyond: Game Design Document / 12. Powerups [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Magnet | Attract all EXP and NVN until collected | Instant |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Magnet | Attract all EXP and NVN until collected | Instant |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "magnet-both"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "magnet-both": {
+          "status": "PASS",
+          "evidence": {
+            "exp": true,
+            "nvn": true
+          }
+        }
+      }
     },
     {
       "id": "D-416",
@@ -3723,10 +4282,19 @@
       "sourceStatus": "BUILT",
       "rule": "| Reactor Surge | Double manual recharge speed | 6 s |",
       "checks": [
+        "surge",
         "powerups"
       ],
       "status": "MANUAL",
       "evidence": {
+        "surge": {
+          "status": "PASS",
+          "evidence": {
+            "CLR": 4,
+            "DRN": 4,
+            "NAM": 4
+          }
+        },
         "powerups": {
           "status": "PASS",
           "evidence": {
@@ -4102,9 +4670,29 @@
       "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Swarm density setting [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Auto (default) | Learns from real combat. Starts at 45k on WebGL or 30k on Canvas and grows toward 60k with sustained headroom. |",
-      "checks": [],
+      "checks": [
+        "density-settings"
+      ],
       "status": "MANUAL",
-      "evidence": {},
+      "evidence": {
+        "density-settings": {
+          "status": "PASS",
+          "evidence": {
+            "auto": {
+              "ceiling": 60000,
+              "limit": 30000
+            },
+            "extended": {
+              "ceiling": 60000,
+              "limit": 60000
+            },
+            "standard": {
+              "ceiling": 45000,
+              "limit": 45000
+            }
+          }
+        }
+      },
       "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Auto (default) | Learns from real combat. Starts at 45k on WebGL or 30k on Canvas and grows toward 60k with sustained headroom. |; any automated evidence below covers only its stated subcheck."
     },
     {
@@ -4113,9 +4701,29 @@
       "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Swarm density setting [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Standard | 45k ceiling with protection. |",
-      "checks": [],
+      "checks": [
+        "density-settings"
+      ],
       "status": "MANUAL",
-      "evidence": {},
+      "evidence": {
+        "density-settings": {
+          "status": "PASS",
+          "evidence": {
+            "auto": {
+              "ceiling": 60000,
+              "limit": 30000
+            },
+            "extended": {
+              "ceiling": 60000,
+              "limit": 60000
+            },
+            "standard": {
+              "ceiling": 45000,
+              "limit": 45000
+            }
+          }
+        }
+      },
       "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Standard | 45k ceiling with protection. |; any automated evidence below covers only its stated subcheck."
     },
     {
@@ -4124,9 +4732,29 @@
       "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Swarm density setting [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Extended | 60k ceiling with protection. |",
-      "checks": [],
+      "checks": [
+        "density-settings"
+      ],
       "status": "MANUAL",
-      "evidence": {},
+      "evidence": {
+        "density-settings": {
+          "status": "PASS",
+          "evidence": {
+            "auto": {
+              "ceiling": 60000,
+              "limit": 30000
+            },
+            "extended": {
+              "ceiling": 60000,
+              "limit": 60000
+            },
+            "standard": {
+              "ceiling": 45000,
+              "limit": 45000
+            }
+          }
+        }
+      },
       "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Extended | 60k ceiling with protection. |; any automated evidence below covers only its stated subcheck."
     },
     {
@@ -4147,10 +4775,27 @@
       "sourceStatus": "BUILT",
       "rule": "| Enemy capacity | 60,000 |",
       "checks": [
+        "budget-capacities",
         "budgets"
       ],
-      "status": "MANUAL",
+      "status": "PASS",
       "evidence": {
+        "budget-capacities": {
+          "status": "PASS",
+          "evidence": {
+            "cores": 32,
+            "deaths": 768,
+            "debris": 36,
+            "echoes": 128,
+            "enemies": 60000,
+            "friendly": 1600,
+            "intake": 128,
+            "loot": 768,
+            "particles": 180,
+            "shells": 32,
+            "sweeps": 48
+          }
+        },
         "budgets": {
           "status": "PASS",
           "evidence": {
@@ -4159,8 +4804,7 @@
             "shots": 1600
           }
         }
-      },
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Enemy capacity | 60,000 |; any automated evidence below covers only its stated subcheck."
+      }
     },
     {
       "id": "D-487",
@@ -4179,10 +4823,19 @@
       "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Engine budgets [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Short Division fracture queue / emissions per tick | 1,600 / 120 |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Short Division fracture queue / emissions per tick | 1,600 / 120 |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "fragment-budget"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "fragment-budget": {
+          "status": "PASS",
+          "evidence": {
+            "emitted": 120,
+            "queueBefore": 1600
+          }
+        }
+      }
     },
     {
       "id": "D-489",
@@ -4190,10 +4843,28 @@
       "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Engine budgets [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| EXP sprites after merging | 768 |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | EXP sprites after merging | 768 |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "budget-capacities"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "budget-capacities": {
+          "status": "PASS",
+          "evidence": {
+            "cores": 32,
+            "deaths": 768,
+            "debris": 36,
+            "echoes": 128,
+            "enemies": 60000,
+            "friendly": 1600,
+            "intake": 128,
+            "loot": 768,
+            "particles": 180,
+            "shells": 32,
+            "sweeps": 48
+          }
+        }
+      }
     },
     {
       "id": "D-490",
@@ -4201,10 +4872,28 @@
       "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Engine budgets [BUILT]",
       "sourceStatus": "BUILT",
       "rule": "| Particles | 180 |",
-      "checks": [],
-      "status": "MANUAL",
-      "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Particles | 180 |; any automated evidence below covers only its stated subcheck."
+      "checks": [
+        "budget-capacities"
+      ],
+      "status": "PASS",
+      "evidence": {
+        "budget-capacities": {
+          "status": "PASS",
+          "evidence": {
+            "cores": 32,
+            "deaths": 768,
+            "debris": 36,
+            "echoes": 128,
+            "enemies": 60000,
+            "friendly": 1600,
+            "intake": 128,
+            "loot": 768,
+            "particles": 180,
+            "shells": 32,
+            "sweeps": 48
+          }
+        }
+      }
     },
     {
       "id": "D-491",
@@ -4213,10 +4902,27 @@
       "sourceStatus": "BUILT",
       "rule": "| Concurrent NAM cores | 32 |",
       "checks": [
+        "budget-capacities",
         "budgets"
       ],
-      "status": "MANUAL",
+      "status": "PASS",
       "evidence": {
+        "budget-capacities": {
+          "status": "PASS",
+          "evidence": {
+            "cores": 32,
+            "deaths": 768,
+            "debris": 36,
+            "echoes": 128,
+            "enemies": 60000,
+            "friendly": 1600,
+            "intake": 128,
+            "loot": 768,
+            "particles": 180,
+            "shells": 32,
+            "sweeps": 48
+          }
+        },
         "budgets": {
           "status": "PASS",
           "evidence": {
@@ -4225,8 +4931,7 @@
             "shots": 1600
           }
         }
-      },
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Concurrent NAM cores | 32 |; any automated evidence below covers only its stated subcheck."
+      }
     },
     {
       "id": "D-492",

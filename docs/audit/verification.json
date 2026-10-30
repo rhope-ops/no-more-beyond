@@ -1,6 +1,6 @@
 {
   "main": "8d7c852fc8e46545c652d08bf0996f602d474d3d",
-  "auditSourceCommit": "ed184166a57b61cbde3708e722b0f2d8078090b7",
+  "auditSourceCommit": "0810d9fe8d48ada9df116c958eb20bcea6858df2",
   "existingFilesModified": [
     "M\ttests/scenarios/prove_breakage.py",
     "M\ttools/equiv_scenarios.py"
@@ -47,6 +47,13 @@
       "seconds": 26.258,
       "stdout": "damage dealt: {'BLK': 1693, 'SWP': 6201, 'SLC': 6616, 'NAM': 6759, 'DRN': 3036, 'CLR': 24416}\nstate: {'version': 37, 'enemies': 300, 'time': 17.01, 'simMs': 0.39, 'drawMs': 0.42, 'dpsText': '303', 'dock': 'BLKMANUALLMB | SWPRDYRMB POINT | SLCRDYSPACE | NAMRDYQ | DRN6.1PRESS R | CLRRDY2\u00d7 LMB + HOLD'}\ndrafting: ok\nSMOKE PASS\n",
       "stderr": ""
+    },
+    {
+      "command": "python3 tests/conformance/run.py (expanded state coverage)",
+      "exitCode": 1,
+      "seconds": 3.047,
+      "stdout": "BUILT/HARD {'MANUAL': 160, 'PASS': 64, 'FAIL': 5} APPROVED {'MANUAL': 10, 'FAIL': 1} checks Counter({'PASS': 71, 'FAIL': 5}) blocking ['force-limits-SLC', 'force-limits-SWP', 'force-limits-NAM', 'force-limits-CLR'] 3.047 s\n",
+      "stderr": ""
     }
   ],
   "cards": {
@@ -65,8 +72,8 @@
   },
   "rules": {
     "builtHard": {
-      "MANUAL": 189,
-      "PASS": 35,
+      "MANUAL": 160,
+      "PASS": 64,
       "FAIL": 5
     },
     "approved": {
@@ -125,7 +132,38 @@
       "powerups": "PASS",
       "budgets": "PASS",
       "artillery-red": "PASS",
-      "hostiles-red": "FAIL"
+      "hostiles-red": "FAIL",
+      "input-move": "PASS",
+      "input-blk": "PASS",
+      "input-slc": "PASS",
+      "input-nam": "PASS",
+      "input-drn": "PASS",
+      "input-ovr": "PASS",
+      "input-pause": "PASS",
+      "input-developer": "PASS",
+      "input-diagnostics": "PASS",
+      "input-ledger": "PASS",
+      "input-bank": "PASS",
+      "save-history": "PASS",
+      "retired-echoes": "PASS",
+      "tree-links": "PASS",
+      "tree-refund-buckets": "PASS",
+      "universal-precision": "PASS",
+      "universal-collection": "PASS",
+      "universal-assimilation": "PASS",
+      "universal-vitality": "PASS",
+      "universal-plating": "PASS",
+      "universal-mobility": "PASS",
+      "universal-fortune": "PASS",
+      "universal-convergence": "PASS",
+      "collection-legendaries": "PASS",
+      "powerup-effects": "PASS",
+      "surge": "PASS",
+      "magnet-both": "PASS",
+      "final-vulnerability": "PASS",
+      "density-settings": "PASS",
+      "budget-capacities": "PASS",
+      "fragment-budget": "PASS"
     }
   },
   "coverage": {

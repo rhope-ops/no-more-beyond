@@ -64,6 +64,16 @@ def inventory(text):
 # remain MANUAL even if a sampled subcheck passes. A failed subcheck proves a rule
 # violation without pretending that its other clauses were exhaustively checked.
 MAPPINGS=[
+ ('| Move |','input-move',True),('| BMR |','input-blk',True),('| SLC |','input-slc',False),('| NAM |','input-nam',False),('| DRN |','input-drn',True),('| OVR |','input-ovr',True),
+ ('| Upgrade bank |','input-bank',True),('| Damage ledger |','input-ledger',False),('| Pause / settings |','input-pause',False),('| Developer pause |','input-developer',True),('| Diagnostics |','input-diagnostics',True),
+ ('Skills, Echoes, settings','save-history',False),('including a retired run','retired-echoes',False),
+ ('| Precision |','universal-precision',True),('| Accumulation |','universal-collection',False),('| Assimilation |','universal-assimilation',True),('| Vitality |','universal-vitality',True),('| Plating |','universal-plating',True),('| Mobility |','universal-mobility',True),('| Precognition |','universal-fortune',True),('| Convergence |','universal-convergence',True),
+ ('| Distant Accumulation |','collection-legendaries',True),('| Arena Accumulation |','collection-legendaries',True),('| Dyson Swarm |','choices',True),('| Dyson Sphere |','choices',True),
+ ('Links: A4 needs','tree-links',True),('two routes (A and B)','tree-links',True),('No cross-weapon dependencies','tree-links',False),('Same-kind percentages','tree-refund-buckets',False),
+ ('Breaking the shield opens','final-vulnerability',True),('| Mending |','powerup-effects',True),('| Overcharge |','powerup-effects',True),('| Magnet |','magnet-both',True),('| Reactor Surge |','surge',False),
+ ('| Standard |','density-settings',False),('| Extended |','density-settings',False),('Auto (default)','density-settings',False),
+ ('| Enemy capacity |','budget-capacities',True),('| EXP sprites after merging |','budget-capacities',True),('| Particles |','budget-capacities',True),('| Concurrent NAM cores |','budget-capacities',True),('| Short Division fracture','fragment-budget',True),
+
  ('Opening |','opening',True),('All times are simulated','clock',False),('### impossible','clock',False),
  ('SLC, SWP, NAM and CLR slow','chrono',False),('When it is spent:','nvn-gates',False),
  ('A full NVN pool','nvn-full',True),('conserved when pickups merge','nvn-merge',False),
@@ -86,7 +96,7 @@ HARD=[('Runs start at LVL 1 with BLK + SLC; first weapon draft only after earned
 
 
 async def observe():
-    script='() => {\n'+(ROOT/'tests/scenarios/common.js').read_text()+'\n'+(ROOT/'tests/conformance/checks.js').read_text()+'\n}'
+    script='() => {\n'+(ROOT/'tests/scenarios/common.js').read_text()+'\n'+(ROOT/'tests/conformance/checks.js').read_text().replace('return outcomes;','')+'\n'+(ROOT/'tests/conformance/additional.js').read_text()+'\n}'
     with Server(ROOT) as url:
         async with async_playwright() as pw:
             b=await pw.chromium.launch(args=BROWSER_ARGS)
