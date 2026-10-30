@@ -1,7 +1,7 @@
 {
-  "commit": "ce4642b15a3c9369289116fb46c9496ed7c76200",
-  "designSha256": "ea0a6914a348081a972951890753c8d133ed942a465ed3e1efdd9d711c9c4a2c",
-  "seconds": 2.248,
+  "commit": "0120923be1549fa0f07384ff5a508df8114c2bf4",
+  "designSha256": "6a1ead58e95fb0f1ea36ceda33b47ea988334ca5043c99641a298aedeb0ccd10",
+  "seconds": 34.997,
   "sourceCounts": {
     "BUILT": 222,
     "OPEN": 24,
@@ -15,8 +15,7 @@
     "FAIL": 5
   },
   "approvedCounts": {
-    "MANUAL": 10,
-    "FAIL": 1
+    "MANUAL": 11
   },
   "checks": {
     "opening": {
@@ -430,7 +429,7 @@
     "artillery-red": {
       "status": "PASS",
       "evidence": {
-        "redPixels": 316,
+        "redPixels": 332,
         "region": [
           55,
           55,
@@ -440,8 +439,11 @@
       }
     },
     "hostiles-red": {
-      "status": "FAIL",
-      "evidence": "Error: pulse is not distinctly red: 0/16 pixels"
+      "status": "PASS",
+      "evidence": {
+        "opaque": 30,
+        "red": 30
+      }
     },
     "input-move": {
       "status": "PASS",
@@ -646,7 +648,7 @@
       "evidence": {
         "auto": {
           "ceiling": 60000,
-          "limit": 30000
+          "limit": 45000
         },
         "extended": {
           "ceiling": 60000,
@@ -2082,7 +2084,7 @@
       "line": 181,
       "section": "No More Beyond: Game Design Document / 6. Weapons / SLC, Slice [BUILT]",
       "sourceStatus": "BUILT",
-      "rule": "| Force | NVN cost reduction each (O-06) | range 780, arrival radius 220 | none named |",
+      "rule": "| Force | NVN cost reduction each (O-06) | range 1000, arrival radius 250 | none named |",
       "checks": [
         "path-separation",
         "force-limits-SLC"
@@ -2298,7 +2300,7 @@
       "line": 204,
       "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, Orbital Sweep [BUILT]",
       "sourceStatus": "BUILT",
-      "rule": "| Force | | range 920 | none named |",
+      "rule": "| Force | | range 1400 | none named |",
       "checks": [
         "path-separation",
         "force-limits-SWP"
@@ -2497,7 +2499,7 @@
       "line": 227,
       "section": "No More Beyond: Game Design Document / 6. Weapons / NAM, Nevenium Attractor Module [BUILT]",
       "sourceStatus": "BUILT",
-      "rule": "| Force | | throw 520, radius 280 before Event Horizon | Event Horizon |",
+      "rule": "| Force | | throw 865, radius 415 before Event Horizon | Event Horizon |",
       "checks": [
         "path-separation",
         "force-limits-NAM"
@@ -2941,7 +2943,7 @@
       "line": 276,
       "section": "No More Beyond: Game Design Document / 6. Weapons / CLR, Concurrent Limit Removal [BUILT]",
       "sourceStatus": "BUILT",
-      "rule": "| Force | | range 850, arc 170\u00b0 | Delta P |",
+      "rule": "| Force | | range 1200, arc 170\u00b0 | Delta P |",
       "checks": [
         "path-separation",
         "force-limits-CLR"
@@ -3871,13 +3873,17 @@
       "checks": [
         "hostiles-red"
       ],
-      "status": "FAIL",
+      "status": "MANUAL",
       "evidence": {
         "hostiles-red": {
-          "status": "FAIL",
-          "evidence": "Error: pulse is not distinctly red: 0/16 pixels"
+          "status": "PASS",
+          "evidence": {
+            "opaque": 30,
+            "red": 30
+          }
         }
-      }
+      },
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: **Enemy projectiles [APPROVED]:** every enemy projectile is a neon red that takes visual priority over everything else, so the player can always read it for positioning. Artillery fires missiles; other ranged units fire laser-like rounds. **Artillery telegraphs [APPROVED]:** impact zones are distinctly red hexagonal cells with a smooth progress fill and a small central triangle. Neighboring incoming impacts tessellate into larger movement-denial shapes. Damage tests match the hexagons exactly. **Enemy art [APPROVED]:** replace placeholder sprites with original geometric probe designs, three candidates per type from least to most corrupted. Rising angular complexity signals rank. Silhouettes stay readable at swarm scale. **[OPEN O-17]**; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-375",
@@ -4681,7 +4687,7 @@
           "evidence": {
             "auto": {
               "ceiling": 60000,
-              "limit": 30000
+              "limit": 45000
             },
             "extended": {
               "ceiling": 60000,
@@ -4712,7 +4718,7 @@
           "evidence": {
             "auto": {
               "ceiling": 60000,
-              "limit": 30000
+              "limit": 45000
             },
             "extended": {
               "ceiling": 60000,
@@ -4743,7 +4749,7 @@
           "evidence": {
             "auto": {
               "ceiling": 60000,
-              "limit": 30000
+              "limit": 45000
             },
             "extended": {
               "ceiling": 60000,
@@ -5145,7 +5151,7 @@
         "artillery-red": {
           "status": "PASS",
           "evidence": {
-            "redPixels": 316,
+            "redPixels": 332,
             "region": [
               55,
               55,

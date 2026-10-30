@@ -39,3 +39,6 @@ Still APPROVED, not built: the three-path weapon split (Section 8), red hexagona
 
 ## 2026-10-30: Force range limits match the game
 User decision: the Force hard limits on the weapon sheets now record the in-game maxima at rank 10, Intergalactic (measured by GPT's audit, tests/conformance): SLC range 780 to 1000 and arrival radius 220 to 250; SWP range 920 to 1400; NAM throw 520 to 865 and radius 280 to 415; CLR range 850 to 1200. Gameplay unchanged.
+
+## 2026-10-30: Enemy projectiles are neon red (v39)
+Built the APPROVED rule in section 11: every enemy projectile (sniper, pulse, other) is drawn neon red with a translucent halo, after particles, so it takes visual priority. tests/conformance hostiles-red now passes (30/30 sampled pixels red). Simulation unchanged (equiv EQUIVALENT); bench bmr-4000 draw 2.18 ms vs 2.28 ms at v38.
