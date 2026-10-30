@@ -56,3 +56,15 @@ Chrome, 3840×2160 at 144 Hz, browser window 2560×1263 CSS px at 1.5× (about 3
 - This CPU runs the game's own work about 12× faster than the headless machine (bmr-4000: 1.06 ms vs 11.3 ms).
 - Only arsenal-4000 drops below the refresh cap: drawing is 6.6× bmr's, and 1% of frames take 40+ ms (hitches, likely weapon-effect overdraw or GPU/compositing at near-4K).
 - The first all-scenario run (bmr 77.8 fps, arsenal 0.1 fps) is discarded: the tab was not held in front for the whole run.
+
+## Before vs after consolidation (same machine, same session, 2026-10-30)
+
+v37 (b4181d7, before the cleanup) and v41, alternated, two runs each, headless. sim + draw ms per frame:
+
+| Scenario | v37 | v41 | Change |
+|---|---|---|---|
+| bmr-4000 | 12.63 | 11.00 | -13% |
+| arsenal-4000 | 13.19 | 10.55 | -20% |
+| swarm-4000 | 10.67 | 9.70 | -9% (within noise) |
+
+The earlier "41% lower" comparison against the v37 baseline table was mostly machine-to-machine variance between sessions; this same-session comparison replaces it.
