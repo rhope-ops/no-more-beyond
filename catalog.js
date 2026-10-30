@@ -87,6 +87,24 @@ GAME.nevenite={capacity:100,starting:100,costs:{SLC:30,CLR:50,NAM:75,OVR:100},lo
 GAME.abilities.overdrive={name:"Overdrive",nick:"OVR",key:"O",capacity:2,nvnCost:100,rechargeRatio:3,bubbleRadius:306,minWorldSpeed:.01,rampExponent:8}; // aiming speed is GAME.shared.chrono.scale // bubbleRadius also in dilation-model.mjs (ES module)
 
 // Legendary per-rank tables, indexed by rank (index 0 = not owned).
+// Shared (non-weapon) card families: gain per rarity-power unit, and the rank cap for each family.
+GAME.families={
+ precision:{critPerPower:.02,critDamagePerPower:.20,baseCrit:.05,baseCritDamage:2,critCap:1},
+ assimilation:{xpPerPower:.07},
+ accumulation:{baseMagnet:120,maxBonus:2.4,rate:.32}, // magnet = base x (1 + maxBonus x (1 - e^(-ranks x rate)))
+ fortune:{luckPerPower:.12},
+ mobility:{speedPerPower:.065},
+ vitality:{maxPerPower:25,regenPerPower:.45,healPerPower:40},
+ plating:{armorPerPower:.9,percentPerPower:.035,percentCap:.55},
+ overflow:{powerPerPower:.08}, // all weapon power, offered once a path is mastered
+ rankCaps:{precision:10,accumulation:5,fortune:10,vitality:6,plating:5,mobility:4,assimilation:10}
+};
+// Offer pacing and one-off card effects.
+GAME.drafting={specialEvery:3, // a Legendary/Mythic/Automation card is forced into the offer every 3 drafts when eligible
+ offerWeight:{max:3,perRank:.2,guidedPerRank:.35,shared:1.15}, // weapon cards weigh more as the weapon is invested in
+ automationFirstDelay:.1,accumulationLegendRank:5,accumulationLegendMagnet:2,arenaCollectionRadius:3}; // radius in arena radii
+// Mythic card effects per weapon.
+GAME.mythics={BLK:{damage:1.5},SLC:{shadows:12},SWP:{autoPower:2,range:2},NAM:{damage:2,perUnit:2},DRN:{count:3,countCap:24,damage:2}};
 // Cross-weapon hybrid cards.
 GAME.hybrids={
  orbitalCage:{rings:2,radius:1.4,radiusStep:.45,autoScale:.7,damage:4,delay:.12,delayStep:.18}, // SWP through the DRN wall: DRN rings
@@ -94,6 +112,8 @@ GAME.hybrids={
 };
 GAME.legends={
  terminalBloom:{blastPerEnemy:.05},
+ longGoodbye:{range:2,charges:2}, // SLC range x2 and a second charge
+ eventHorizon:{radiusGain:[2,1.5]}, // NAM radius x2 at rank 1, then x1.5 more at rank 2
  tidalLock:{growthPerProjectile:.01}, // NAM radius and damage +1% per captured hostile projectile
  refraction:{paths:[1,3,5,7],secondary:[1,.333,.666,1],mythicPaths:12,targets:2,delay:.12,stagger:.1,power:.65}, // SWP fan; shield refracts to 2 targets // SLC blast +5% per enemy inside it
  shortDivision:{children:[0,2,3,5],parentDamage:[0,.25,.5,.75],extraGenerations:[0,0,1,2]}

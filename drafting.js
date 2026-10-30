@@ -41,14 +41,14 @@ function compoundTo(s,u,t){
   else if(f==='generation'){const g=P.generation[k];if(g&&g.stat)s[g.stat]=Math.min(g.max??Infinity,(s[g.stat]||0)+countGain);}
   else if(f==='recurrence'){const key=ringTempo[k];s[key]=Math.max(ringMinimum[k],s[key]*Math.pow(P.recurrence.tempo,m));}
  }
- else if(f==='precision'){s.sharedCrit=Math.min(1,(s.sharedCrit||.05)+.02*m);s.sharedCritDamage=(s.sharedCritDamage||2)+.20*m;for(const w of RING_WEAPONS){s[w+'Crit']=s.sharedCrit;s[w+'CritDamage']=s.sharedCritDamage;}}
- else if(f==='assimilation')s.xpBonus+=.07*m;
- else if(f==='accumulation'){const before=s.familyRanks?.accumulation||0;s.magnet=(s.collectionBase||120)*(1+2.4*(1-Math.exp(-(before+1)*.32)));}
- else if(f==='fortune')s.luck+=.12*m;
- else if(f==='mobility')s.baseMoveSpeed*=1+.065*m;
- else if(f==='vitality'){s.max+=25*m;s.regen+=.45*m;s.hp=Math.min(s.max,s.hp+40*m);}
- else if(f==='plating'){s.armor+=.9*m;s.armorPercent=Math.min(.55,s.armorPercent+.035*m);}
- else if(f==='overflow')for(const w of RING_WEAPONS){s[ringPower[w]]*=1+.08*m;if(w==='NAM')s.nabPerUnit*=1+.08*m;}
+ else if(f==='precision'){const F=GAME.families.precision;s.sharedCrit=Math.min(F.critCap,(s.sharedCrit||F.baseCrit)+F.critPerPower*m);s.sharedCritDamage=(s.sharedCritDamage||F.baseCritDamage)+F.critDamagePerPower*m;for(const w of RING_WEAPONS){s[w+'Crit']=s.sharedCrit;s[w+'CritDamage']=s.sharedCritDamage;}}
+ else if(f==='assimilation')s.xpBonus+=GAME.families.assimilation.xpPerPower*m;
+ else if(f==='accumulation'){const A=GAME.families.accumulation,before=s.familyRanks?.accumulation||0;s.magnet=(s.collectionBase||A.baseMagnet)*(1+A.maxBonus*(1-Math.exp(-(before+1)*A.rate)));}
+ else if(f==='fortune')s.luck+=GAME.families.fortune.luckPerPower*m;
+ else if(f==='mobility')s.baseMoveSpeed*=1+GAME.families.mobility.speedPerPower*m;
+ else if(f==='vitality'){const V=GAME.families.vitality;s.max+=V.maxPerPower*m;s.regen+=V.regenPerPower*m;s.hp=Math.min(s.max,s.hp+V.healPerPower*m);}
+ else if(f==='plating'){const P=GAME.families.plating;s.armor+=P.armorPerPower*m;s.armorPercent=Math.min(P.percentCap,s.armorPercent+P.percentPerPower*m);}
+ else if(f==='overflow'){const o=GAME.families.overflow.powerPerPower;for(const w of RING_WEAPONS){s[ringPower[w]]*=1+o*m;if(w==='NAM')s.nabPerUnit*=1+o*m;}}
 }
 
 // ---- Eligibility -------------------------------------------------------------------------------
@@ -65,15 +65,15 @@ function draftAllowed(u){
  if(u.weaponLegend)return legendaryUnlocked(u)&&legendRank(u.id)<u.maxRanks;
  if(u.id==='dysonSphere')return runTaken.has('dysonSwarm'); // no time gate (design doc: Mythics)
  if(u.mythic){const defs=LEGEND_DEFS.filter(d=>d[0]===u.weapon);return !p.mythics[u.weapon]&&defs.length>0&&defs.every(d=>legendRank(d[1])>=d[3]);}
- if(u.id==='accumulationLegend')return (p.familyRanks.accumulation||0)>=5&&!p.collectionDoubled;
+ if(u.id==='accumulationLegend')return (p.familyRanks.accumulation||0)>=GAME.drafting.accumulationLegendRank&&!p.collectionDoubled;
  if(u.id==='arenaCollection')return p.collectionDoubled&&!p.arenaCollection;
  if(u.legendary)return !runTaken.has(u.key);
  if(u.weapon)return pathOffered(u.weapon,u.family)&&pathRank(u.weapon,u.family)<GAME.paths.ranks;
  if(u.family==='overflow')return !!p.masteredFamily;
- return (p.familyRanks[u.key]||0)<({precision:10,accumulation:5,fortune:10,vitality:6,plating:5,mobility:4,assimilation:10}[u.family]??Infinity);
+ return (p.familyRanks[u.key]||0)<(GAME.families.rankCaps[u.family]??Infinity);
 }
 function eligibleUpgrades(){return RING_CARDS.filter(draftAllowed);}
-function ringOfferWeight(u){return u.weapon?Math.min(3,1+weaponRank(u.weapon)*(designNode('utilityGuidedThought')?.35:.2)):1.15;}
+function ringOfferWeight(u){const W=GAME.drafting.offerWeight;return u.weapon?Math.min(W.max,1+weaponRank(u.weapon)*(designNode('utilityGuidedThought')?W.guidedPerRank:W.perRank)):W.shared;}
 
 // ---- Offers ------------------------------------------------------------------------------------
 function buildOffers(){
@@ -83,7 +83,7 @@ function buildOffers(){
   const prior=p.draftEligibleKeys,newlyUnlocked=prior?special.filter(u=>!prior.includes(u.key)):[];
   const draftIndex=level-pendingUpgrades; // banked levels are already counted in level; pace by selections consumed
   if(newlyUnlocked.length){add(weightedRingChoice(newlyUnlocked));p.lastSpecialDraft=draftIndex;}
-  else if(special.length&&draftIndex-(p.lastSpecialDraft||0)>=3){add(weightedRingChoice(special));p.lastSpecialDraft=draftIndex;}
+  else if(special.length&&draftIndex-(p.lastSpecialDraft||0)>=GAME.drafting.specialEvery){add(weightedRingChoice(special));p.lastSpecialDraft=draftIndex;}
   while(list.length<p.cardChoices){const u=convergenceDraw(seen)||available.find(u=>!seen.has(u.key));if(!u)break;add(u);}}
  p.draftEligibleKeys=available.map(u=>u.key);
  for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}
@@ -93,12 +93,12 @@ function buildOffers(){
 // ---- Taking a card -----------------------------------------------------------------------------
 function takeOffer(u){
  if(!draftAllowed(u))return false;
- if(u.weaponLegend){const old=legendRank(u.id);p.legendRanks[u.id]=old+1;if(u.id==='longGoodbye'&&!old){p.dashRange*=2;p.sliceCharges=2;p.sliceMaxCharges=2;}if(u.id==='eventHorizon')p.nabRadius*=old?1.5:2;}
+ if(u.weaponLegend){const old=legendRank(u.id);p.legendRanks[u.id]=old+1;const L=GAME.legends;if(u.id==='longGoodbye'&&!old){p.dashRange*=L.longGoodbye.range;p.sliceCharges=L.longGoodbye.charges;p.sliceMaxCharges=L.longGoodbye.charges;}if(u.id==='eventHorizon')p.nabRadius*=L.eventHorizon.radiusGain[old?1:0];}
  else if(u.id==='dysonSwarm'||u.id==='dysonSphere')p.cardChoices++;
- else if(u.id==='accumulationLegend'){p.collectionDoubled=true;p.magnet*=2;}
- else if(u.id==='arenaCollection'){p.arenaCollection=true;p.magnet=RING.radius*3;}
- else if(u.automation){p.automation[u.weapon]=true;p.autoTimers[u.weapon]=.1;}
- else if(u.mythic){p.mythics[u.weapon]=true;p.mythicCount++;if(u.weapon==='BLK'){p.blkMythic=true;p.damage*=1.5;}if(u.weapon==='SLC'){p.slcShadows=12;}if(u.weapon==='SWP'){p.swpMythic=true;p.swpAutoPower*=2;p.sweepRange*=2;}if(u.weapon==='NAM'){p.namMythic=true;p.nabDamage*=2;p.nabPerUnit*=2;}if(u.weapon==='DRN'){p.drnMythic=true;p.drnCount=Math.min(24,p.drnCount*3);p.drnDamage*=2;}if(u.weapon==='CLR')p.clrMythic=true;}
+ else if(u.id==='accumulationLegend'){p.collectionDoubled=true;p.magnet*=GAME.drafting.accumulationLegendMagnet;}
+ else if(u.id==='arenaCollection'){p.arenaCollection=true;p.magnet=RING.radius*GAME.drafting.arenaCollectionRadius;}
+ else if(u.automation){p.automation[u.weapon]=true;p.autoTimers[u.weapon]=GAME.drafting.automationFirstDelay;}
+ else if(u.mythic){p.mythics[u.weapon]=true;p.mythicCount++;const M=GAME.mythics;if(u.weapon==='BLK'){p.blkMythic=true;p.damage*=M.BLK.damage;}if(u.weapon==='SLC'){p.slcShadows=M.SLC.shadows;}if(u.weapon==='SWP'){p.swpMythic=true;p.swpAutoPower*=M.SWP.autoPower;p.sweepRange*=M.SWP.range;}if(u.weapon==='NAM'){p.namMythic=true;p.nabDamage*=M.NAM.damage;p.nabPerUnit*=M.NAM.perUnit;}if(u.weapon==='DRN'){p.drnMythic=true;p.drnCount=Math.min(M.DRN.countCap,p.drnCount*M.DRN.count);p.drnDamage*=M.DRN.damage;}if(u.weapon==='CLR')p.clrMythic=true;}
  else if(u.unlock){acquireWeapon(u.weapon);p.firstWeapon||=u.weapon;p.loadoutChosen=true;}
  else if(u.family){
   compoundTo(p,u,u.tier||RARITIES[0]);p.familyRanks[u.key]=(p.familyRanks[u.key]||0)+1;
@@ -129,6 +129,6 @@ function buildDraftCards(){
 function installDrafting(){
  buildDraftCards();
  // Card faces (rows and text) are owned by astral.js, which installs later.
- siegeRankLimit=u=>u.weapon?10:({precision:10,fortune:10,accumulation:5}[u.family]??Infinity);
+ siegeRankLimit=u=>{const c=GAME.families.rankCaps;return u.weapon?GAME.paths.ranks:({precision:c.precision,fortune:c.fortune,accumulation:c.accumulation}[u.family]??Infinity);}; // NOTE: unlike draftAllowed, no cap for vitality/plating/mobility/assimilation
 }
 function ringRank(id){return ({draft1:'utilityPossibility',draft2:'utilityRevision',draft3:'utilityErasure'})[id]?designNode(({draft1:'utilityPossibility',draft2:'utilityRevision',draft3:'utilityErasure'})[id]):0;}
