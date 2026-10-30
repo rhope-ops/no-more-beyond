@@ -21,7 +21,12 @@ const GAME = {
   rarityNicks:['Common','Uncommon','Rare','Epic','Legendary','Mythic'],
   abilities: {
     drone:{name:'DRN',nick:'DRN',range:190,width:5,damage:42,cooldown:14,duration:5},
-    block: {name:'BLK',nick:'BLK',damage:32,interval:.085,projectiles:1},
+    block: {name:'BLK',nick:'BLK',damage:32,interval:.085,projectiles:1,
+     speed:720,life:.65,maxVolley:16,widthScale:.45,maxWidth:2.5,spreadPerRound:.055,maxSpread:.5, // volley shape
+     railDamage:2.5,railPierce:2,muzzleFlash:.045,penetratorDamage:1.2, // Vector Rail charge, Penetrator node
+     echo:{offset:13,flash:.07}, // Postcognition echo rounds fire from beside the pilot
+     ricochet:{radius:250,damage:.35,life:.4}, // Ricochet Lattice node
+     fragments:{limit:1600,perFrame:120,spread:.32,life:.5}}, // Short Division children (budgeted per frame)
     sweep: {autoDamage:460,name:'SWP',nick:'SWP',range:420,width:14,cooldown:9},
     slice: {name:'SLC',nick:'SLC',range:300,width:5,cooldown:5,damage:470,blastRadius:85,blastDamage:280},
     path:{name:'CLR',nick:'CLR',range:360,width:65,damage:640,cooldown:9,duration:5},
@@ -50,7 +55,12 @@ const GAME = {
 GAME.nevenite={capacity:100,starting:100,costs:{SLC:30,CLR:50,NAM:75,OVR:100},lootLimit:384,manualNAM:true}; // costs provisional: design doc: Resources, NVN; open item O-04
 
 // Approved OVR resource and timing contract.
-GAME.abilities.overdrive={name:"Overdrive",nick:"OVR",key:"O",capacity:2,nvnCost:100,rechargeRatio:3,aimScale:.001};
+GAME.abilities.overdrive={name:"Overdrive",nick:"OVR",key:"O",capacity:2,nvnCost:100,rechargeRatio:3,aimScale:.001,bubbleRadius:306}; // bubbleRadius also in dilation-model.mjs (ES module)
+
+// Legendary per-rank tables, indexed by rank (index 0 = not owned).
+GAME.legends={
+ shortDivision:{children:[0,2,3,5],parentDamage:[0,.25,.5,.75],extraGenerations:[0,0,1,2]}
+};
 
 // Three-path weapon upgrades (design doc: Weapon rules, Upgrade paths). Each weapon has Force, Generation and
 // Recurrence, each ranked 1-10. Gains scale with card rarity power; rank 10 is a capstone (x3).
