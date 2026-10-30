@@ -16,7 +16,7 @@ Every colour has one owner, so a player reads ownership before shape:
 | Enemy, ranged role | Violet | `--violet #a98bff` | Rim light on Seer, Conclave, Battery |
 | Enemy body | Obsidian | `--obsidian #0b0d12` | All enemy hulls (near black, faintly blue) |
 | Ground | Lunar basalt | `--ground #44464a`, low `#2e3033`, high `#5c5f63` | Moon surface; machine seams `#58646e` |
-| Resources | Mint / ice blue / pale gold | `--vit #5cf2b0`, `--ovr #8fb7ff`, `--nvn #f0d68a` | VIT, OVR, NVN (HUD and pickups) |
+| Resources | Mint / ice blue / purple | `--vit #5cf2b0`, `--ovr #8fb7ff`, `--nvn #c8a6ff` (text `#ead8ff`) | VIT, OVR, NVN (HUD and pickups) |
 | Transcendent | Omniversal white | `--omni #f6fbff` | Mega Spires, Indivisible, Omniversal rarity |
 
 ## 2. Why these colours (measured)
@@ -37,7 +37,7 @@ Danger never relies on hue alone: every danger element also has a **white-hot co
 
 Ground vs. enemy separation is carried by value and edge, not hue: ground L\* 30, obsidian hull L\* 4 (contrast 2.1 : 1), plus a pale rim at L\* 85+ (contrast 7 : 1 against the ground). At wide zoom, where rims are under a pixel, the distant-glyph sprites bake a one-pixel bone or violet outline.
 
-**NVN changes from lavender to pale gold**, because violet now marks ranged enemies and NVN pickups lie in the world among them.
+**NVN stays the original HUD purple** (`#c8a6ff`, Tyler's call). It sits close to the ranged-enemy violet (`#a98bff`), so NVN pickups in the world must differ by shape and motion (streaks toward the player), not colour alone.
 
 ## 3. Enemy and player language
 
@@ -75,7 +75,7 @@ Ground text never follows the aim. It appears only for one-off moments: a skill 
 
 ## 5a. HUD mapping (every current element)
 
-**Chosen: A, ground ring (Tyler, October 30).** The ring and all of its text lie in the ground plane. Text curves along the ring: on the far half letters stand outward, on the near half inward, so every label reads left to right. Layout in ground angles: VIT −100°…0° (right), SLC segments outside VIT's near end, OVR 25°…65° (south), NVN 90°…190° (left). `XXX NVN` and `XXX VIT` sit inside their bars, curved along the ring; weapon cost labels (`SWP 25`) run radially outward from each notch; the shield value runs along the outside of VIT only while a shield is up, LVL/EXP −160°…−112° (far side). B, C and D remain in the preview for reference only.
+**Chosen: A, ground ring (Tyler, October 30).** The ring and all of its text lie in the ground plane. Text curves along the ring: on the far half letters stand outward, on the near half inward, so every label reads left to right. Layout in ground angles: VIT −100°…0° (right), SLC segments outside VIT's near end, OVR 25°…65° (south), NVN 90°…190° (left). `XXX NVN`, `XXX VIT` and `LVL XXX` sit inside their bars, slightly smaller, with fixed-width digits so the text never shifts as values change, curved along the ring; weapon cost labels (`SWP 25`) run radially outward from each notch; the shield value runs along the outside of VIT only while a shield is up, LVL/EXP −160°…−112° (far side). B, C and D remain in the preview for reference only.
 
 | Current element | New treatment |
 |---|---|

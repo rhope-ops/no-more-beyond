@@ -9,7 +9,7 @@
   --sys:#41e6ff; --sysDeep:#0e5f6b; --danger:#ff4d1f; --dangerCore:#fff1e8;
   --bone:#e8dcc8; --violet:#a98bff; --obsidian:#0b0d12;
   --ground:#44464a; --groundLo:#2e3033; --groundHi:#5c5f63; --seam:#58646e;
-  --vit:#5cf2b0; --ovr:#8fb7ff; --nvn:#f0d68a; --omni:#f6fbff;
+  --vit:#5cf2b0; --ovr:#8fb7ff; --nvn:#c8a6ff; --omni:#f6fbff;
   --display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
   --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:dark;
@@ -216,7 +216,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
 <script>
 (()=>{
 'use strict';
-const C={sys:'#41e6ff',sysDeep:'#0e5f6b',danger:'#ff4d1f',core:'#fff1e8',bone:'#e8dcc8',violet:'#a98bff',obs:'#0b0d12',obs2:'#171b24',ground:'#44464a',lo:'#2e3033',hi:'#5c5f63',seam:'#58646e',vit:'#5cf2b0',ovr:'#8fb7ff',nvn:'#f0d68a',omni:'#f6fbff'};
+const C={sys:'#41e6ff',sysDeep:'#0e5f6b',danger:'#ff4d1f',core:'#fff1e8',bone:'#e8dcc8',violet:'#a98bff',obs:'#0b0d12',obs2:'#171b24',ground:'#44464a',lo:'#2e3033',hi:'#5c5f63',seam:'#58646e',vit:'#5cf2b0',ovr:'#8fb7ff',nvn:'#c8a6ff',nvnText:'#ead8ff',omni:'#f6fbff'};
 const DPR=Math.min(2,window.devicePixelRatio||1);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const TAU=Math.PI*2;
@@ -494,13 +494,14 @@ const RING={R:44,w:2.6,V:[-100,0],N:[90,190],O:[25,65],L:[-160,-112],S:[-26,-4]}
 function gArc(g,R,a0,a1,col,w,alpha){g.strokeStyle=col;g.globalAlpha=alpha==null?1:alpha;g.lineWidth=w;g.beginPath();g.arc(0,0,R,a0*DEG,a1*DEG);g.stroke();g.globalAlpha=1}
 function gTicks(g,R,a0,a1,n,len,col,alpha,w){g.strokeStyle=col;g.globalAlpha=alpha;g.lineWidth=w;g.beginPath();for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*DEG,c=Math.cos(a),s=Math.sin(a),l=i%5===0?len*2:len;g.moveTo(c*R,s*R);g.lineTo(c*(R+l),s*(R+l))}g.stroke();g.globalAlpha=1}
 // Text along the ring: on the far half letters stand outward, on the near half inward, so it always reads left to right.
-function arcSpan(str,R,px,Z){const track=px*.14/Z;let t=-track;for(const ch of str){const s=textStamp(ch,px,600,'#fff');t+=(ch===' '?px*.35/Z:(s.tw||s.w)/Z)+track}return t/R/DEG}
+function advance(ch,px,col,Z){if(ch===' ')return px*.35/Z;if(ch>='0'&&ch<='9'){let m=0;for(const d of '0123456789'){const q=textStamp(d,px,600,col);m=Math.max(m,q.tw||q.w)}return m/Z}const s=textStamp(ch,px,600,col);return (s.tw||s.w)/Z}
+function arcSpan(str,R,px,Z){const track=px*.14/Z;let t=-track;for(const ch of str)t+=advance(ch,px,'#fff',Z)+track;return t/R/DEG}
 // Text along a radius in the ground plane, always reading left to right on screen.
 function radialText(g,str,angDeg,r0,px,col,alpha,Z){const a=angDeg*DEG,s=textStamp(str,px,600,col),w=s.w/Z,h=s.h/Z,tw=(s.tw||s.w)/Z,out=Math.cos(a)-Math.sin(a)>=0;
   g.save();g.globalAlpha=alpha==null?1:alpha;g.rotate(out?a:a+Math.PI);g.drawImage(s.c,out?r0-4/Z:-r0-tw-4/Z,-h/2,w,h);g.restore();g.globalAlpha=1}
 function arcText(g,str,centerDeg,R,px,col,alpha,Z){
   const top=Math.cos(centerDeg*DEG)+Math.sin(centerDeg*DEG)<0,track=px*.14/Z;let total=0;const gl=[];
-  for(const ch of str){const s=textStamp(ch,px,600,col),adv=(ch===' '?px*.35/Z:(s.tw||s.w)/Z)+track;gl.push({s,adv,ch});total+=adv}
+  for(const ch of str){const s=textStamp(ch,px,600,col),adv=advance(ch,px,col,Z)+track;gl.push({s,adv,ch});total+=adv}
   total-=track;const span=total/R;let a=centerDeg*DEG+(top?-span/2:span/2);g.globalAlpha=alpha==null?1:alpha;
   for(const q of gl){const mid=a+(top?1:-1)*q.adv/2/R;if(q.ch!==' '){g.save();g.translate(Math.cos(mid)*R,Math.sin(mid)*R);g.rotate(mid+(top?Math.PI/2:-Math.PI/2));
       const w=q.s.w/Z,h=q.s.h/Z,tw=(q.s.tw||q.s.w)/Z;g.drawImage(q.s.c,-tw/2-4/Z,top?-h*.55:-h*.45,w,h);g.restore()}
@@ -517,24 +518,24 @@ function drawHUDGround(g,Z){
   // NVN: fills from the near end (90°) toward the far end, cost notches across it
   const nf=HUD.nvn/HUD.nvnMax;gArc(g,R,N[0],N[1],C.nvn,w,.16);gTicks(g,R+w/2+.6,N[0],N[1],20,1.4,C.nvn,.4,th);gArc(g,R,N[0],N[0]+(N[1]-N[0])*nf,C.nvn,w,1);
   const costs=CAST.map(k=>({k,s:HUD.skills[k],a:N[0]+(N[1]-N[0])*HUD.skills[k].cost/HUD.nvnMax})).sort((p,q)=>p.a-q.a);
-  for(const c of costs){const ok=HUD.nvn>=c.s.cost,a=c.a*DEG;g.strokeStyle=C.nvn;g.globalAlpha=ok?1:.3;g.lineWidth=1.3/Z*1.6;g.beginPath();g.moveTo(Math.cos(a)*(R-3.2),Math.sin(a)*(R-3.2));g.lineTo(Math.cos(a)*(R+3.6),Math.sin(a)*(R+3.6));g.stroke();g.globalAlpha=1}
+  for(const c of costs){const ok=HUD.nvn>=c.s.cost,a=c.a*DEG;g.strokeStyle=C.nvn;g.globalAlpha=ok?1:.3;g.lineWidth=1.3/Z*1.6;g.beginPath();g.moveTo(Math.cos(a)*(R+w/2+.3),Math.sin(a)*(R+w/2+.3));g.lineTo(Math.cos(a)*(R+7),Math.sin(a)*(R+7));g.stroke();g.globalAlpha=1}
   // OVR: south arc, drains from both ends
   const oc=(O[0]+O[1])/2,ow=(O[1]-O[0])/2;gArc(g,R,O[0],O[1],C.ovr,w,.15);gArc(g,R,oc-ow*HUD.ovr,oc+ow*HUD.ovr,HUD.ovrActive?C.ovr:'#7d8fa3',w,HUD.ovrActive?1:.8);
   // LVL / EXP: far arc
-  gArc(g,R+4.2,L[0],L[1],C.sys,1.4,.2);gArc(g,R+4.2,L[0],L[0]+(L[1]-L[0])*HUD.xp,C.sys,1.4,.9);
+  gArc(g,R,L[0],L[1],C.sys,1.6,.2);gArc(g,R,L[0],L[0]+(L[1]-L[0])*HUD.xp,C.sys,1.6,.9);
   if(HUD.hit>0){const a=HUD.hitA/DEG;gArc(g,R+11,a-16,a+16,C.danger,2.4,HUD.hit)}
   // aim chevron inside the ring
   const a=P.aim,c=Math.cos(a),s=Math.sin(a),r0=R-17;g.strokeStyle=C.sys;g.lineWidth=1.4/Z*1.6;g.lineJoin='miter';g.beginPath();g.moveTo(c*(r0-3)-s*2.6,s*(r0-3)+c*2.6);g.lineTo(c*r0,s*r0);g.lineTo(c*(r0-3)+s*2.6,s*(r0-3)-c*2.6);g.stroke();
   // ---- text, curved along the ring in the same plane ----
   const T1=R+9,T2=R+16;
-  arcText(g,pad3(HUD.vit)+' VIT',-58,R-8,11,vc,1,Z);
-  if(HUD.shield>0)arcText(g,'+'+pad3(HUD.shield)+' SHIELD',-70,T1+3,9,C.sys,1,Z);
-  arcText(g,(HUD.slc===HUD.slcMax?'SLC RDY':'SLC '+HUD.slc+'/'+HUD.slcMax),-15,T1+(HUD.shield>0?3:0),9,C.sys,1,Z);
-  arcText(g,pad3(HUD.nvn)+' NVN',152,R-8,11,C.nvn,1,Z);
+  arcText(g,pad3(HUD.vit)+' VIT',-58,R-7.5,9.5,vc,1,Z);
+  if(HUD.shield>0)arcText(g,'+'+pad3(HUD.shield)+' SHIELD',-70,T1+3,8,C.sys,1,Z);
+  arcText(g,(HUD.slc===HUD.slcMax?'SLC RDY':'SLC '+HUD.slc+'/'+HUD.slcMax),-15,T1+(HUD.shield>0?3:0),8,C.sys,1,Z);
+  arcText(g,pad3(HUD.nvn)+' NVN',152,R-7.5,9.5,C.nvnText,1,Z);
   // cost labels: radial, starting just outside each notch
-  for(const c of costs)radialText(g,c.k+' '+c.s.cost,c.a,R+5.5,7,C.nvn,HUD.nvn>=c.s.cost?.95:.3,Z);
-  arcText(g,HUD.ovrActive?'−'+HUD.slow+'%  '+(HUD.ovr*5).toFixed(1)+'S':HUD.ovr>=1?'OVR RDY':'OVR '+Math.round(HUD.ovr*100)+'%',45,T1,9,HUD.ovrActive?C.ovr:'#9fb0c4',1,Z);
-  arcText(g,'LVL '+pad3(HUD.level),-136,T1+2,10,C.sys,1,Z);
+  for(const c of costs)radialText(g,c.k+' '+c.s.cost,c.a,R+8.5,7,C.nvnText,HUD.nvn>=c.s.cost?.95:.3,Z);
+  arcText(g,HUD.ovrActive?'−'+HUD.slow+'%  '+(HUD.ovr*5).toFixed(1)+'S':HUD.ovr>=1?'OVR RDY':'OVR '+Math.round(HUD.ovr*100)+'%',45,T1,8,HUD.ovrActive?C.ovr:'#9fb0c4',1,Z);
+  arcText(g,'LVL '+pad3(HUD.level),-136,R-7.5,9.5,C.sys,1,Z);
 }
 function topCorners(g){
   const m=Math.floor(HUD.time/60),s=Math.floor(HUD.time%60);tag(g,16,22,String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'),TXT.hi,20);tag(g,16,42,'PHASE II · '+HUD.kills.toLocaleString('en-US')+' KILLS',TXT.mute,8);
@@ -663,7 +664,7 @@ document.getElementById('hud-toggle').addEventListener('click',e=>{HUD.on=!HUD.o
 requestAnimationFrame(frame);
 
 /* ================= swatches ================= */
-const SW=[['Player · friendly','--sys','#41e6ff','7.3 : 1'],['Danger','--danger','#ff4d1f','3.3 : 1, white core'],['Enemy rim · swarm','--bone','#e8dcc8','7.0 : 1'],['Enemy rim · ranged','--violet','#a98bff','4.1 : 1'],['Enemy hull','--obsidian','#0b0d12','2.1 : 1 + rim'],['Ground · lunar basalt','--ground','#44464a','L* 30'],['VIT','--vit','#5cf2b0','HUD'],['OVR','--ovr','#8fb7ff','HUD'],['NVN','--nvn','#f0d68a','HUD · pickups'],['Omniversal','--omni','#f6fbff','Mega Spires, final boss']];
+const SW=[['Player · friendly','--sys','#41e6ff','7.3 : 1'],['Danger','--danger','#ff4d1f','3.3 : 1, white core'],['Enemy rim · swarm','--bone','#e8dcc8','7.0 : 1'],['Enemy rim · ranged','--violet','#a98bff','4.1 : 1'],['Enemy hull','--obsidian','#0b0d12','2.1 : 1 + rim'],['Ground · lunar basalt','--ground','#44464a','L* 30'],['VIT','--vit','#5cf2b0','HUD'],['OVR','--ovr','#8fb7ff','HUD'],['NVN','--nvn','#c8a6ff','Original HUD purple'],['Omniversal','--omni','#f6fbff','Mega Spires, final boss']];
 const sw=document.getElementById('swatches');
 for(const [n,tok,hex,note] of SW){const d=document.createElement('div');d.className='sw';d.innerHTML=`<div class="chip"><i style="background:var(${tok});${tok==='--obsidian'?'outline:1px solid var(--bone)':''}${tok==='--danger'?';box-shadow:inset 0 0 0 7px var(--danger),inset 0 0 0 9px var(--dangerCore)':''}"></i></div><div class="meta"><strong>${n}</strong><span>${hex} · ${note}</span></div>`;sw.appendChild(d)}
 const modes=['none','protan','deutan','gray'];
