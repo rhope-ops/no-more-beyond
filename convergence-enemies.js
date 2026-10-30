@@ -69,38 +69,7 @@ function updateConvergenceWorld(dt){
  formationClock+=dt;const interval=roundElapsed()<180?15:roundElapsed()<540?10:7;if(roundElapsed()>35&&formationClock>=interval){formationClock=0;const turn=Math.floor(roundElapsed()/interval)%3;if(turn===2){const groups=2+Math.min(4,Math.floor(roundElapsed()/180)),base=Math.random()*Math.PI*2;for(let j=0;j<groups;j++)spawnConvergenceFormation(7,{angle:base+j*.35,range:550+j%2*80});}else spawnConvergenceFormation(turn===0?6:1);}
  if(time>=nextCommanderAt){const live=auraSources.filter(e=>e.hp>0&&e.bossKind<0).length;if(live<2){const n=enemies.length;makeEnemy();if(enemies.length>n){const e=enemies.at(-1);configureProbe(e,Math.random()<.5?2:6,true);const a=Math.random()*Math.PI*2;e.x=p.x+Math.cos(a)*490;e.y=p.y+Math.sin(a)*490;e.emerge=0;allowCommander=true;assignAura(e);allowCommander=false;markGridDirty(e);}}nextCommanderAt=time+(time<240?75:55)+Math.random()*20;}
 }
-function updateConvergenceSwarm(dt){
- const list=enemies,player=p,px=p.x,py=p.y,tick=aiTick,sqrt=Math.sqrt,mark=markGridDirty,resolve=resolveRocks,shots=hostile,now=time,sine=swarmSine,live=liveVortices,pull=applyNabPull;
- const huge=list.length>30000,dense=list.length>10000;
- for(let i=0;i<list.length;i++){
-  const e=list[i];if(e.hp<=0||e.captured||e.bossKind>=0)continue;
-  const dx=px-e.x,dy=py-e.y,d2=dx*dx+dy*dy,stride=huge?(d2>1000000?32:d2>250000?16:d2>30000?8:4):dense?(d2>1000000?16:d2>250000?8:4):d2>1000000?8:d2>250000?4:list.length>1000?2:1;
-  if((e.id&(stride-1))!==(tick&(stride-1)))continue;const step=dt*stride;
-  if(e.emerge>0){e.emerge=e.hive?.destroyed?0:Math.max(0,e.emerge-step/e.crawlDuration);if(e.emerge===0){mark(e);if(e.hive)e.hive.crawlers=Math.max(0,e.hive.crawlers-1);}continue;}
-  if(e.knockTime>0){e.knockTime=Math.max(0,e.knockTime-step);e.x+=e.knockX*step;e.y+=e.knockY*step;const drag=Math.exp(-step*3);e.knockX*=drag;e.knockY*=drag;}
-  else{
-   const d=sqrt(d2)||1;let ux=dx/d,uy=dy/d,stutter=.85+Math.max(0,sine[((now*5+e.phase)*325.949)&2047])*.3;
-   if(e.prime&&e.primeState==='evade'){ux=e.evadeX;uy=e.evadeY;stutter=1.6;}
-   else if(e.formation){const g=e.formation,fx=g.x+e.formationOffsetX-e.x,fy=g.y+e.formationOffsetY-e.y,fd=sqrt(fx*fx+fy*fy)||1;if(g.type===1){ux=dx/d+fx/fd*.35;uy=dy/d+fy/fd*.35;}else{ux=fx/fd;uy=fy/fd;stutter*=Math.min(1,fd/18);}}
-   else if(e.type===4&&d<390||e.type===6&&d<330||e.type===7&&d<550){const sign=e.id%2?1:-1,tx=ux;ux=-uy*.85*sign-tx*.25;uy=tx*.85*sign-uy*.25;}
-   if(e.type===1){const z=sine[((now*7+e.phase)*325.949)&2047]*.8,ox=ux;ux-=uy*z;uy+=ox*z;}if(e.type===1||e.type===5)stutter*=1.2;
-   const speed=e.speed*(now<e.stasisUntil?e.stasisFactor:1);e.x+=ux*speed*stutter*step;e.y+=uy*speed*stutter*step;e.fire-=step;
-   if(d<780&&e.fire<=0){
-    if(e.type===4&&shots.length<1800){shots.push({x:e.x,y:e.y,vx:dx/d*205,vy:dy/d*205,life:4,age:0,kind:'sniper',sourceId:e.id});e.fire=2.8+(e.id%5)*.1;}
-    else if(e.type===6){fireConclave(e);e.fire=e.formation?Math.max(.2,3.8-(time-e.formation.born)%3.8):3.4;}
-    else if(e.type===7){if(launchArtillery(e))e.fire=4.7+(e.id%3)*.18;else e.fire=.35;}
-   }
-  }
-  if(live&&pull(e,step))continue;
-  resolve(e,e.r*.7);
-  // A couple of stable neighbors, rather than an all-pairs repulsion pass.
-  const b=e.gridBucket;if(b&&b.length>1){for(let k=0;k<2;k++){const q=b[(e.id+k*7)%b.length];if(q===e||q.hp<=0||q.captured)continue;const x=e.x-q.x,y=e.y-q.y,d=x*x+y*y,min=e.r+q.r+5;if(d>0&&d<min*min){const len=sqrt(d),force=(min-len)*step*4/len;e.x+=x*force;e.y+=y*force;}}}
-  if(!e.gridBucket||e.x<e.cellX||e.x>=e.cellX+32||e.y<e.cellY||e.y>=e.cellY+32)mark(e);
-  if(e.hit>0)e.hit=Math.max(0,e.hit-step);
-  if(d2<(e.r+player.radius)**2&&player.inv<=0){receivePlayerDamage(e.giant?40:e.prime?28:e.elite?24:14);player.inv=.65+(ringRank('phase5')?.25:0);shake=10;if(player.hp<=0){finish(false);return false;}}
- }
- return true;
-}
+
 function installConvergenceEnemies(){
  Object.assign(GAME.probes[0],{weight:.52,hp:25});Object.assign(GAME.probes[1],{weight:.20,role:'Fast encirclement; DRN counter'});Object.assign(GAME.probes[2],{nick:'Bulwark',name:'Shield probe',weight:.10,unlock:45,hp:75,role:'Directional shield protects units behind; CLR rapidly fractures the shield'});GAME.probes[3].weight=0;GAME.probes[4].weight=.025;GAME.probes[5].weight=.08;
  GAME.probes.push({id:6,nick:'Conclave',name:'Barrage probe',weight:.025,unlock:35,radius:10,hp:44,speed:94,color:'#382e32',role:'Clumped synchronized angular barrages; NAM counter'},{id:7,nick:'Battery',name:'Artillery probe',weight:.008,unlock:65,radius:13,hp:100,speed:66,color:'#dc354b',role:'Scattered locked red artillery positions; SWP counter'});
@@ -108,10 +77,10 @@ function installConvergenceEnemies(){
  
  
  
- shieldBlocks=function(e,source,x=p.x,y=p.y){return source!=='cataclysm'&&!!findBlockingShield(e,x,y);};
  
  
- updateSiegeSwarm=updateConvergenceSwarm;
+ 
+ 
 }
 
 /* recycle() steps from this module (formerly a wrapper layer); called in order by recycle(). */

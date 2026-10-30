@@ -13,3 +13,40 @@ function beginCataclysm__base(){if(state!=='play')return false;cancelAim();drone
 function beginCataclysm__Ring(){if(state!=='play')return false;buildRingFinale();for(const [id,loot] of ringNabLoot)if(loot.value>0)ringBaseGem(loot.x,loot.y,loot.value,id,loot.units);ringNabLoot.clear();const ok=beginCataclysm__base();ringShadows.length=ringAftershocks.length=ringPulses.length=0;return ok;}
 function beginCataclysm__Siege(){if(state==='play')settleSiegeDeaths(Infinity);return beginCataclysm__Ring();}
 function beginCataclysm(){if(!designFinalDefeated)return false;$('upgrade-bank').classList.add('hidden');$('upgrade-bank').disabled=true;levelQueueActive=false;offerSerial++;return beginCataclysm__Siege();}
+function buildRingFinale(){
+ if(siegeFinalSurface)return;siegeFinalSurface=relicCanvas(1400,1000);const g=siegeFinalSurface.getContext('2d');g.translate(700,340);g.scale(.37,.37);g.transform(.866,.43,-.866,.43,0,0);
+ // Oblique exterior, with depth beneath the machine platform.
+ g.drawImage(siegeExterior,-5000,-5000,10000,10000);g.save();g.translate(95,95);g.fillStyle='#1a3037';g.beginPath();g.arc(0,0,1370,0,Math.PI*2);g.fill();g.restore();g.drawImage(siegeSurface,-1400,-1400,2800,2800);g.drawImage(ringArt[3],-1500,-1500,3000,3000);
+ // Irregular fracture cells follow nearest-seed regions; no rectangular tile grid.
+ const seeds=[];for(let i=0;seeds.length<44&&i<500;i++){const q=[24+hash(i+901,17)*1352,20+hash(i+407,71)*960];if(seeds.every(a=>(a[0]-q[0])**2+(a[1]-q[1])**2>10000))seeds.push(q);}
+ for(let index=0;index<seeds.length;index++){
+  const seed=seeds[index];let hull=[[0,0],[1400,0],[1400,1000],[0,1000]];
+  for(let k=0;k<seeds.length&&hull.length;k++){if(k===index)continue;const other=seeds[k],nx=other[0]-seed[0],ny=other[1]-seed[1],mx=(seed[0]+other[0])/2,my=(seed[1]+other[1])/2,next=[];
+   for(let j=0;j<hull.length;j++){const a=hull[j],b=hull[(j+1)%hull.length],da=(a[0]-mx)*nx+(a[1]-my)*ny,db=(b[0]-mx)*nx+(b[1]-my)*ny;if(da<=0)next.push(a);if((da<=0)!==(db<=0)){const t=da/(da-db);next.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}hull=next;
+  }
+  if(hull.length<3)continue;const pts=[];
+  for(let edge=0;edge<hull.length;edge++){const a=hull[edge],b=hull[(edge+1)%hull.length],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;for(const f of [.04,.38,.66,.96]){const cut=2+(f===.38||f===.66?hash(index,edge*4+f)*12:0);pts.push([a[0]+dx*f-dy/len*cut,a[1]+dy*f+dx/len*cut]);}}
+  const left=Math.max(0,Math.floor(Math.min(...pts.map(q=>q[0])))),top=Math.max(0,Math.floor(Math.min(...pts.map(q=>q[1])))),right=Math.min(1400,Math.ceil(Math.max(...pts.map(q=>q[0])))),bottom=Math.min(1000,Math.ceil(Math.max(...pts.map(q=>q[1])))),c=relicCanvas(right-left+2,bottom-top+2),cg=c.getContext('2d');cg.translate(-left,-top);siegePolygon(cg,pts);cg.clip();cg.drawImage(siegeFinalSurface,0,0);siegeFinalChunks.push({art:c,x:left,y:top,cx:(left+right)/2,cy:(top+bottom)/2,points:pts,seed:hash(index,71)});
+ }
+}
+function drawCataclysm(){
+ ctx=mainCtx;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(starArt,0,0,W,H);
+ const t=finaleTime,launch=Math.max(0,t-3.2),pull=Math.min(1,t/3.2),zoom=t<3.2?1.12-.055*t:Math.max(.24,.944/(1+launch*.35)),worldY=H*.26+launch*H*.095,worldX=W*.51-launch*W*.018,worldW=W*1.15*zoom,worldH=worldW/1.4;
+ ctx.save();ctx.globalAlpha=Math.max(0,1-Math.max(0,t-6.3)/3.5);if(t<3.2)ctx.drawImage(siegeFinalSurface,worldX-worldW/2,worldY,worldW,worldH);else{
+  const scale=worldW/1400;for(const piece of siegeFinalChunks){const dx=piece.cx-700,dy=piece.cy-340,d=Math.hypot(dx,dy)||1,push=launch*(15+piece.seed*45)+launch*launch*18,x=worldX-worldW/2+piece.cx*scale+dx/d*push,y=worldY+piece.cy*scale+dy/d*push*.45+launch*launch*(10+piece.seed*13);ctx.save();ctx.translate(x,y);ctx.rotate((piece.seed-.5)*launch*.38);ctx.scale(1,Math.max(.25,1-launch*.07*(.5+piece.seed)));const depth=(55+piece.seed*70)*scale;for(let edge=0;edge<piece.points.length;edge++){const a=piece.points[edge],b=piece.points[(edge+1)%piece.points.length],ax=(a[0]-piece.cx)*scale,ay=(a[1]-piece.cy)*scale,bx=(b[0]-piece.cx)*scale,by=(b[1]-piece.cy)*scale;siegePolygon(ctx,[[ax,ay],[bx,by],[bx,by+depth],[ax,ay+depth]],edge%3?'#253d45':'#526369','#101f27');if(edge%3===0)line(ax,ay+depth*.6,bx,by+depth*.6,'#7faeac88',Math.max(.5,scale));}ctx.drawImage(piece.art,(piece.x-piece.cx)*scale,(piece.y-piece.cy)*scale,piece.art.width*scale,piece.art.height*scale);if(launch<1.8){ctx.globalAlpha*=Math.max(0,1-launch/1.8);ctx.lineWidth=1.5;siegePolygon(ctx,piece.points.map(q=>[(q[0]-piece.cx)*scale,(q[1]-piece.cy)*scale]),null,'#c3eee3');}ctx.restore();}
+ }ctx.restore();
+ const originX=W*.5,originY=H*.55,px=t<3.2?originX:originX+Math.min(W*.32,launch*launch*W*.018),py=t<3.2?originY:originY-Math.min(H*.66,launch*launch*H*.024);
+ // Power is visibly drawn into the pilot from every part of the machine.
+ if(t<3.7){ctx.save();for(let j=0;j<36;j++){const a=j*2.399,cycle=(elapsed*.8+j*.071)%1,r=(1-cycle)*(160+hash(j,801)*Math.min(W,H)*.5),x=originX+Math.cos(a)*r,y=originY+Math.sin(a)*r*.48;ctx.globalAlpha=(.25+pull*.6)*cycle;line(x,y,originX+(x-originX)*.75,originY+(y-originY)*.75,'#aee5e3',1+pull*2);}ctx.restore();}
+ const radius=t<3.2?40+Math.pow(pull,3)*155:Math.max(28,170-launch*34);ctx.globalAlpha=t<3.2?.5+pull*.5:1;ctx.drawImage(relicGlow,px-radius,py-radius,radius*2,radius*2);ctx.globalAlpha=1;
+ if(launch>0){const worldOriginY=originY+launch*H*.1,thickness=Math.max(6,30-launch*3);const trailX=originX-px,trailY=worldOriginY-py,trailLength=Math.hypot(trailX,trailY)||1;ctx.save();ctx.translate(px,py+7);ctx.rotate(Math.atan2(trailY,trailX));ctx.drawImage(siegeBeamStamp,0,-thickness*2.5,trailLength,thickness*5);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(trailLength,-thickness*1.2);ctx.lineTo(trailLength,thickness*1.2);ctx.closePath();const jet=ctx.createLinearGradient(0,0,trailLength,0);jet.addColorStop(0,'#e3fff3d9');jet.addColorStop(.3,'#8bdde99c');jet.addColorStop(1,'#397ba311');ctx.fillStyle=jet;ctx.fill();ctx.restore();ctx.drawImage(relicGlow,originX-150,worldOriginY-90,300,180);
+  // Structural fragments are individually oblique, irregular, and move in depth.
+  let budget=signalQuiet?24:56;for(let j=0;j<budget;j++){const a=j*2.399,speed=30+hash(j,924)*180,r=launch*speed,x=worldX+Math.cos(a)*r,y=worldY+worldH*.35+Math.sin(a)*r*.35+launch*launch*(12+hash(j,643)*7),size=(9+hash(j,61)*24)*Math.max(.3,zoom);ctx.save();ctx.translate(x,y);ctx.rotate(a+launch*(j%2?1:-1)*.35);ctx.globalAlpha=Math.max(0,1-launch/6);ctx.drawImage(rockChip,-size,-size*.5,size*2,size);ctx.restore();}
+  const rr=launch*Math.max(W,H)*.32;ctx.save();ctx.globalAlpha=Math.max(0,1-launch/2.3);ctx.strokeStyle='#b7ede3';ctx.lineWidth=Math.max(1,12-launch*4);ctx.beginPath();ctx.ellipse(worldX,worldY+worldH*.35,rr,rr*.34,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+ }
+ const body=machineFrames[0];if(body){const scale=t<3.2?1.15:Math.max(.35,1.15-launch*.11);ctx.save();ctx.translate(px,py);ctx.rotate(launch>0?.42:0);ctx.scale(scale,scale);ctx.drawImage(body,-38,-90,76,100);ctx.restore();}
+ if(t>=3.2&&t<3.42){ctx.globalAlpha=(1-(t-3.2)/.22)*.7;ctx.fillStyle='#d9fff4';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}
+ ctx.textAlign='left';ctx.font='600 12px NMB';ctx.fillStyle='#bcdfd8';ctx.fillText(t<3.2?'ACCUMULATED ENERGY / CRITICAL':t<6?'MACHINE INTEGRITY / LOST':'TRAJECTORY / BEYOND',W*.07,H*.12);ctx.font='500 10px NMB';ctx.fillStyle='#7bacae';ctx.fillText(t<3.2?'THE STRUCTURE RESPONDS.':'ORIGIN UNKNOWN. PURPOSE UNKNOWN.',W*.07,H*.12+22);ctx.restore();
+}
+function updateFinale(dt){finaleTime+=dt;if(finaleTime>=3.2&&finaleStage===0){finaleStage=1;playWeaponSound('nabBoom');}if(finaleTime>=3.5&&finaleStage===1){finaleStage=2;playWeaponSound('slice');}if(finaleTime>=GAME.round.finaleSeconds&&!finaleComplete){finaleComplete=true;finish(true);$('endtag').textContent='ASCENSION COMPLETE';}}
+function updateRound(dt){runClock+=dt;if(designFinalDefeated){beginCataclysm();return true;}if(runClock>=900&&!designFinalBoss)designSpawnFinal();return false;}

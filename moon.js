@@ -36,7 +36,7 @@ function installMoon(){
  
  const links=EXTRA_UPGRADES.find(u=>u.id==='drnAutoLinks');links.description='One more hunter target and one more drone deployed by R; maximum 6 hunter targets / 8 drones.';links.apply=()=>{p.drnAutoLinks++;p.drnCount=Math.min(8,p.drnCount+1);};
  const swpCard=EXTRA_UPGRADES.find(u=>u.id==='autoSweep');swpCard.nick='SWP Auto-target';swpCard.description='Periodically splits one finite damage budget among the highest-HP visible enemies. Independent of random Auto-cast and its activation count. Manual sweep remains.';
- selectAutoTargets=function(kind,limit){const selected=autoTargets,scores=targetScores,list=enemies,px=p.x,py=p.y,vx=.866*cameraZoom,vy=.5*cameraZoom,hw=W/2,hh=H/2,width=W,height=H;selected.length=0;let ranged=false;if(kind==='drn')for(let j=0;j<list.length;j++){const e=list[j];if(e.type!==4||e.hp<=0||e.captured||e.emerge>0||Math.hypot(e.x-px,e.y-py)>Math.min(500,p.drnRange*1.7))continue;const dx=e.x-px,dy=e.y-py,x=hw+vx*(dx-dy),y=hh+vy*(dx+dy);if(x>=0&&x<=width&&y>=0&&y<=height){ranged=true;break;}}for(let j=0;j<list.length;j++){const e=list[j];if(e.hp<=0||e.captured||e.emerge>0||ranged&&e.type!==4||kind==='drn'&&Math.hypot(e.x-px,e.y-py)>Math.min(500,p.drnRange*1.7))continue;const dx=e.x-px,dy=e.y-py,x=hw+vx*(dx-dy),y=hh+vy*(dx+dy);if(x<0||x>width||y<0||y>height)continue;const score=kind==='swp'?e.hp:-(dx*dx+dy*dy);let i=0;while(i<selected.length&&(score<scores[i]||score===scores[i]&&e.id>selected[i].id))i++;if(i>=limit)continue;for(let k=Math.min(selected.length,limit-1);k>i;k--){selected[k]=selected[k-1];scores[k]=scores[k-1];}selected[i]=e;scores[i]=score;if(selected.length>limit)selected.length=limit;}return selected.length;};
+ 
  
  
  $('pause').onclick=togglePause;$('resume').onclick=togglePause;

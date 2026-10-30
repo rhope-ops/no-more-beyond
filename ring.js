@@ -148,12 +148,12 @@ function installRing(){
  
  
  
- energyStrength=()=>storedExperience<=0?0:Math.min(1,.008+.9*Math.pow(storedExperience/(storedExperience+6000),.8)+.1*Math.min(1,peakDps/Math.max(1,expectedDps())/20));
+ 
  boundArsenal=function(){for(const key in ringLimits)p[key]=Math.min(p[key],ringLimits[key]);};
  
  
  
- updateDistantHives=()=>{};
+ 
  
  
  

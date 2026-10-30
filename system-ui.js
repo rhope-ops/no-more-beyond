@@ -14,3 +14,18 @@ function rarityDescription(i,t){const key=UPGRADE_STATS[i][0];return rarityDescr
 function rarityRoll(){const cap=level<12?2:level<25?3:4,luck=p?.luck||1;let total=0;for(let i=0;i<=cap;i++)total+=RARITIES[i].weight*Math.pow(luck,i);let r=Math.random()*total;for(let i=0;i<=cap;i++){r-=RARITIES[i].weight*Math.pow(luck,i);if(r<=0)return RARITIES[i];}return RARITIES[0];}
 function ringRarity(){return RARITIES[Math.min(3,RARITIES.indexOf(rarityRoll()))];} // ordinary draws stop at the fourth tier
 function rollRarity(){return ringRarity();}
+function drawReadyNotices(){
+ if(!p)return;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
+ for(const list of [designSnipers,designReflections])for(const b of list){const q=ringProject(b.x,b.y),d=Math.hypot(b.vx,b.vy)||1,dx=.866*(b.vx-b.vy)/d,dy=.5*(b.vx+b.vy)/d;line(q.x-dx*22,q.y-dy*22,q.x,q.y,list===designSnipers?'#d3fdff':'#f8b0a5',2);}
+ const late=Math.max(0,Math.min(1,(roundElapsed()-780)/90));if(late>0&&state==='play'){const radius=30+late*110;ctx.globalAlpha=late*.9;ctx.drawImage(energyHalo,W/2-radius,H/2-radius-8,radius*2,radius*2);if(late>=.66){ctx.globalAlpha=Math.min(1,(late-.6)*2.5);ctx.drawImage(energyHalo,W/2-65,H/2-73,130,130);}}
+ if(designFinalBoss&&designFinalBoss.hp>0){const e=designFinalBoss;ctx.fillStyle='#130e1ee8';ctx.fillRect(W*.25,94,W*.5,44);ctx.font='600 14px NMB';ctx.textAlign='center';ctx.fillStyle='#ff8ca6';ctx.fillText('INDIVISIBLE / '+(e.shieldHP>0?'ADAPTIVE SHIELD':'VULNERABLE ×3'),W/2,112);ctx.fillStyle=e.shieldHP>0?'#df5f91':'#a9eee3';ctx.fillRect(W*.25+8,123,(W*.5-16)*Math.max(0,e.shieldHP>0?e.shieldHP/e.shieldMax:e.hp/e.maxHp),5);}
+ for(const d of designDeaths){const q=ringProject(d.x,d.y);ctx.globalAlpha=Math.max(0,d.life/.8);for(let i=0;i<8;i++){const a=i*Math.PI/4,t=1-d.life/.8,x=q.x+Math.cos(a)*t*d.radius,y=q.y+Math.sin(a)*t*d.radius*.6;ctx.fillStyle=i%2?'#ff617b':'#943447';ctx.fillRect(x,y,5,8);}}
+ ctx.restore();if(state==='play'){if(roundElapsed()>=840){hudText('notice',designFinalBoss?'INDIVISIBLE / DISCHARGE LOCKED':'DISCHARGE IMMINENT');$('notice').style.opacity=String(.45+.55*(.5+.5*Math.sin((roundElapsed()-840)*(3+Math.min(60,roundElapsed()-840)*.22))));}}
+}
+function drawRingScreen(){if(!p)return;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.textAlign='center';ctx.font='600 10px NMB';let budget=signalQuiet?6:12;for(const e of auraSources){if(e.hp<=0||budget<=0)continue;const s=ringProject(e.x,e.y);if(s.x<0||s.x>W||s.y<0||s.y>H)continue;budget--;const broken=time<(e.fieldBrokenUntil??-1)||e.fieldHP<=0;if(e.siegeLabelBroken!==broken||!e.siegeLabel){e.siegeLabelBroken=broken;e.siegeLabel=auraName(e)+(broken?' / FRACTURED':'');e.siegeLabelWidth=ctx.measureText(e.siegeLabel).width+12;}ctx.fillStyle='#0b1a21df';ctx.fillRect(s.x-e.siegeLabelWidth/2,s.y-38,e.siegeLabelWidth,15);ctx.fillStyle=broken?'#9eaaa7':'#cbded7';ctx.fillText(e.siegeLabel,s.x,s.y-27);}ctx.restore();}
+function queueNumber(){}
+function drawPilotLocator(){
+ if(!p||drop>0)return;const s=screenPoint(p.x,p.y),z=1/cameraZoom;
+ ctx.save();ctx.beginPath();ctx.moveTo(s.x-5*z,s.y+8*z);ctx.lineTo(s.x,s.y+11*z);ctx.lineTo(s.x+5*z,s.y+8*z);ctx.strokeStyle='#152f38';ctx.lineWidth=3.5*z;ctx.stroke();ctx.strokeStyle='#b5e9e9';ctx.lineWidth=1.15*z;ctx.stroke();ctx.restore();
+}
+function drawConvergenceClone(){if(!p?.blkMythic||drop>0||!relicArt.pilot)return;const a=p.echoAim??aim,dir=relicPilotDirection(),scale=GAME.presentation.pilotScale*.24,q=screenPoint(p.x-Math.sin(a)*13,p.y+Math.cos(a)*13);ctx.save();ctx.translate(q.x,q.y);ctx.globalAlpha=.68;ctx.drawImage(relicArt.pilot,(dir%4)*256+76,Math.floor(dir/4)*384+168,100,58,-52*scale,-192*scale,100*scale,58*scale);ctx.restore();}

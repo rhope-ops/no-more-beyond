@@ -55,12 +55,12 @@ function installPressure(){
  
  
  
- beginUpgrade=openBank;levelUp=function(){bankLevels();if(!meta.settings.deferUpgrades)openBank();};
+ beginUpgrade=openBank;
  
  
  
  for(const i of [0,1,4,5,7,8])UPGRADE_STATS[i][1]*=.5;
- weaponReach=()=>1;
+ 
  
  for(const [id,key] of [['drnRange','drnRange'],['pathReach','pathRange']]){const card=EXTRA_UPGRADES.find(u=>u.id===id);const prior=card.requires;card.requires=()=>p[key]<RANGE_CAPS[key]&&(!prior||prior());}
  const ds=EXTRA_UPGRADES.find(u=>u.id==='drnWidth');ds.nick='DRN Divergence';ds.description='Hunter beam widens by 1° on each side per card; starts at barrel width. Maximum 12° per side. Wall thickness +1.';ds.requires=()=>p.drnSpread<12;ds.apply=()=>{p.drnSpread=Math.min(12,p.drnSpread+1);p.drnWidth=Math.min(17,p.drnWidth+1);};

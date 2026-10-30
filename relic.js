@@ -226,10 +226,7 @@ function drawRelicPilot(){
  ctx.drawImage(machineFrames[index],-38,-90,76,100);const strength=energyStrength();if(strength>0){ctx.globalAlpha=strength*.5;ctx.drawImage(radiantFrames[index],-38,-90,76,100);}ctx.restore();
  if(p.rifleFlash>0&&drop<=0){const m=relicMuzzle();ctx.save();ctx.translate(m.x,m.y);ctx.transform(.57735,-.57735,1,1,0,0);ctx.globalAlpha=p.rifleFlash/.045;ctx.drawImage(relicGlow,-5,-5,10,10);ctx.restore();}
 }
-function drawRelicLocator(){
- if(!p||drop>0)return;const s=screenPoint(p.x,p.y),z=1/cameraZoom;
- ctx.save();ctx.beginPath();ctx.moveTo(s.x-5*z,s.y+8*z);ctx.lineTo(s.x,s.y+11*z);ctx.lineTo(s.x+5*z,s.y+8*z);ctx.strokeStyle='#152f38';ctx.lineWidth=3.5*z;ctx.stroke();ctx.strokeStyle='#b5e9e9';ctx.lineWidth=1.15*z;ctx.stroke();ctx.restore();
-}
+
 function drawRelicGroundJoints(){
  // Very sparse, deterministic traces. Their scale is large enough to avoid a tile-grid appearance.
  if(!p)return;ctx.save();ctx.strokeStyle='#6c6f651c';ctx.lineWidth=1.3;ctx.beginPath();
@@ -271,15 +268,7 @@ function relicCrawlPose(e){
  const baseX=r.x+(e.x-r.x)*offset+sideX*(1-t),baseY=r.y+(e.y-r.y)*offset+sideY*(1-t);
  relicCrawlPoint.x=baseX-lift;relicCrawlPoint.y=baseY-lift;relicCrawlPoint.alpha=Math.min(1,t/.065);return relicCrawlPoint;
 }
-function drawRelicCrawlers(){
- let budget=signalQuiet?32:RELIC.crawlerBudget;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
- for(const e of relicCrawlers){
-  if(budget<=0)break;if(e.emerge<=0||e.hp<=0||!e.hive||e.hive.destroyed)continue;const hive=e.hive;
-  if(hive.relicDrawFrame!==relicRenderFrame){hive.relicDrawFrame=relicRenderFrame;hive.relicDrawCount=0;}if(hive.relicDrawCount>=(signalQuiet?4:12))continue;
-  const q=relicCrawlPose(e);if(!visible(q.x,q.y,55))continue;const c=(e.giant?giantAtlas:projectedAtlas)[e.type]?.[(e.id%12)*4+(Math.floor(time*15)+e.id)%4];if(!c)continue;
-  hive.relicDrawCount++;budget--;const dx=q.x-p.x,dy=q.y-p.y,x=W/2+.866*(dx-dy)*cameraZoom+viewShakeX,y=H/2+.5*(dx+dy)*cameraZoom+viewShakeY,scale=cameraZoom*(c.renderScale||1)*(e.bodyScale||1)/(e.giant?3:1)*(.75+.25*smooth(Math.max(0,Math.min(1,(1-e.emerge-.65)/.35))));ctx.globalAlpha=q.alpha;ctx.drawImage(c,x-c.anchorX*scale,y-c.anchorY*scale,c.width*scale,c.height*scale);
- }ctx.restore();
-}
+
 
 
 
@@ -301,12 +290,7 @@ function drawRelicFire(){
  const budget=signalQuiet?3:6,step=Math.max(1,Math.ceil(fireZones.length/budget));for(let i=0;i<fireZones.length;i+=step){const f=fireZones[i],alpha=Math.min(.7,f.life*.8);ctx.save();ctx.globalAlpha=alpha;line(f.a.x,f.a.y,f.b.x,f.b.y,'#132f36bb',f.width*1.8);line(f.a.x,f.a.y,f.b.x,f.b.y,'#51acba99',f.width*.7);line(f.a.x,f.a.y,f.b.x,f.b.y,'#b4e8df',Math.max(1,1.4/cameraZoom));ctx.restore();}
 }
 
-function drawRelicArrival(){
- if(drop<=0&&impact<=0)return;const s=screenPoint(p.x,p.y);ctx.save();
- if(drop>0){const t=1-drop/1.05,h=landingAltitude(),x=s.x-h*.24,y=s.y-h,z=1/cameraZoom;ctx.strokeStyle='#246e982b';ctx.lineWidth=18*z;ctx.beginPath();ctx.moveTo(s.x-W*.55/cameraZoom,s.y-H*.8/cameraZoom);ctx.quadraticCurveTo(s.x-W*.2/cameraZoom,s.y-H*.75/cameraZoom,x,y);ctx.stroke();ctx.strokeStyle='#69cbdca0';ctx.lineWidth=4*z;ctx.stroke();ctx.strokeStyle='#e5ffff';ctx.lineWidth=1.1*z;ctx.stroke();ctx.globalAlpha=.65+t*.35;ctx.drawImage(relicGlow,x-20*z,y-25*z,40*z,50*z);}
- else{const t=1-impact,z=1/cameraZoom;for(let i=0,n=signalQuiet?4:10;i<n;i++){const a=i*2.399,r=t*(60+i*8),x=s.x+Math.cos(a)*r,y=s.y+Math.sin(a)*r*.5-Math.sin(t*Math.PI)*(15+i*3);ctx.globalAlpha=impact*.8;ctx.drawImage(rockChip,x-3*z,y-3*z,6*z,6*z);}if(impact>.86&&!signalQuiet&&meta.settings.flourishes!==false&&!signalMedia?.matches){ctx.globalAlpha=(impact-.86)*1.2;ctx.fillStyle='#d7f4ef';ctx.fillRect(0,0,W,H);}}
- ctx.restore();
-}
+
 
 
 function installRelic(){
@@ -317,7 +301,7 @@ function installRelic(){
  
  $('start').onclick=start;$('again').onclick=start;
  updateRingHUD=updateRelicHUD;
- updateAutomaticArsenal=()=>{};
+ 
  
  
  
@@ -327,12 +311,12 @@ function installRelic(){
  WEAPON_INFO.CLR[1]='2× LMB + HOLD';WEAPON_INFO.SWP[2]='A fixed orbital emitter angles a destructive beam across the ground. Random automatic sweeps accompany manual RMB drag / release.';WEAPON_INFO.CLR[2]='Double-click LMB and hold the second click to charge a 40° rupture fan. Release early for a shorter blast; upgrades widen its arc to 170°.';WEAPON_INFO.DRN[2]='Press R to deploy the connected orbiting laser wall. Automatic sniper shots prioritize ranged probes.';
  for(const u of RING_CARDS)if(u.unlock)u.description=WEAPON_INFO[u.weapon][2];
  
- drawCompactPilot=drawRelicPilot;drawPilotLocator=drawRelicLocator;drawCrawlers=drawRelicCrawlers;crawlPose=relicCrawlPose;
+ drawCompactPilot=drawRelicPilot;crawlPose=relicCrawlPose;
  
  
- drawLandingSky=drawRelicArrival;landingAltitude=()=>drop>0?(H+180)*Math.pow(Math.max(0,drop/1.05),.82):0;
+ 
  const ground=drawGround;
- ringReveal=()=>Math.max(0,Math.min(3,(RELIC.startZoom-cameraZoom)/(RELIC.startZoom-.42)*3));
+ 
  
  preloadRelicArt();
 }

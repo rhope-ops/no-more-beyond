@@ -95,21 +95,7 @@ function drawSiegeAftermath(){
  }
 }
 function buildSiegeArt(){buildSiegeTerrain();buildSiegeHoleFrames();buildSiegeLegArt();buildSiegeOptics();siegeArtApplied=true;floorDirty=sceneDirty=true;}
-function drawSiegeSpires(front){
- if(!siegeArt.spires){drawRelicSpires(front);return;}const depth=p?p.x+p.y:0;
- for(const r of rocks){const h=hives.get(hiveKey(r)),z=spireHeight(r);if(r.designTransformed||z<12||r.ringRidge||isSpentSpire(r)||h?.destroyed||(r.x+r.y>depth)!==front||!visible(r.x-z*.15,r.y-z*.7,z+180))continue;
-  const role=r.spawnRole==='boss'?2:r.spawnRole==='elite'?1:0,age=h?.broken?time-h.brokenAt:-1,rise=h?Math.min(1,h.rise/(h.opening?2.4:GAME.spires.riseTime)):0,opened=h?.broken?smooth(Math.min(1,Math.max(0,age)/.85)):0;
-  ctx.save();if(z>25){ctx.globalAlpha=Math.min(.3,z/r.h*.3);ctx.fillStyle='#1d2a2a';ctx.beginPath();ctx.ellipse(r.x,r.y,r.r*1.5,r.r,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}ctx.translate(r.x,r.y);ctx.transform(.57735,-.57735,1,1,0,0);if(r.finalSpire){const age=time-r.designBorn;ctx.translate(0,-Math.max(0,age-1)*45);ctx.globalAlpha=Math.max(0,Math.min(1,3.4-age));}
-  // Complete isometric base and sides stay fixed; crown panels physically separate.
-  ctx.save();ctx.beginPath();ctx.rect(-r.r*3,-r.h-60,r.r*6,r.h+68);ctx.clip();const cellW=512,cellH=768,sy=r.h/(role===2?570:500),sx=r.r/128,yy=-656*sy+r.h-z;
-  ctx.drawImage(siegeArt.spires,role*cellW,0,cellW,cellH,-292*sx,yy,cellW*sx,cellH*sy);
-  if(opened>0){ctx.globalAlpha=opened;ctx.drawImage(siegeArt.spires,role*cellW,cellH,cellW,cellH,-292*sx,yy,cellW*sx,cellH*sy);ctx.globalAlpha=1;}
-  if(h&&!h.broken&&rise>.45){ctx.strokeStyle=role===2?'#d98481':'#afd8d0';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-r.r*.16,-z*.85);ctx.lineTo(r.r*.12,-z*.63);ctx.lineTo(-r.r*.1,-z*.47);ctx.stroke();}
-  if(age>=0&&age<1.2){for(let j=0;j<6&&relicDebrisLeft>0;j++,relicDebrisLeft--){const t=Math.max(0,age-j*.04),side=j%2?1:-1;ctx.save();ctx.translate(side*r.r*(.2+t*.8),-r.h*.68+t*t*r.h*.75);ctx.rotate(side*t);ctx.globalAlpha=Math.min(1,(1.2-age)*3);ctx.drawImage(rockChip,-7,-12,14,24);ctx.restore();}}
-  ctx.restore();if(h){const roster=r.mega?[0,0,0]:designRoster(r);for(let i=0;i<3;i++){ctx.fillStyle=r.mega?'#ffffff':GAME.probes[roster[i]]?.color||'#a8dfdc';ctx.fillRect((i-1)*5-1.5,-z*.88,3,9);}}ctx.restore();
-  if(h&&(!h.broken||age<1.2)){ctx.strokeStyle='#4c56504a';ctx.lineWidth=2;ctx.beginPath();for(let j=0;j<5;j++){const a=j*2.399,rr=r.r*(1+rise*.3);ctx.moveTo(r.x+Math.cos(a)*rr,r.y+Math.sin(a)*rr);ctx.lineTo(r.x+Math.cos(a+.1)*rr*1.6,r.y+Math.sin(a+.1)*rr*1.6);}ctx.stroke();}
- }
-}
+
 function drawSiegeBosses(){
  if(!p)return;for(const e of siegeBosses){if(e.hp<=0||e.captured||!visible(e.x,e.y,200))continue;const pose=e.emerge>0?relicCrawlPose(e):e;ctx.save();ctx.translate(pose.x,pose.y);ctx.fillStyle='#0d1b2377';ctx.beginPath();ctx.ellipse(0,0,e.r*1.25,e.r*.9,0,0,Math.PI*2);ctx.fill();ctx.transform(.57735,-.57735,1,1,0,0);if(e.indivisible)ctx.scale(2.3,2.3);const w=e.bossKind===2?154:138,h=168;
   if(siegeArt.bosses)ctx.drawImage(siegeArt.bosses,e.bossKind*512,0,512,512,-w/2,-h*.62,w,h);else{ctx.scale(1.5,1.5);const c=projectedAtlas[3][0];ctx.drawImage(c,-c.width/2,-c.height,c.width,c.height);}
@@ -125,49 +111,16 @@ function drawBossWarnings(){
  }
 }
 
-function buildSiegeFinale(){
- if(siegeFinalSurface)return;siegeFinalSurface=relicCanvas(1400,1000);const g=siegeFinalSurface.getContext('2d');g.translate(700,340);g.scale(.37,.37);g.transform(.866,.43,-.866,.43,0,0);
- // Oblique exterior, with depth beneath the machine platform.
- g.drawImage(siegeExterior,-5000,-5000,10000,10000);g.save();g.translate(95,95);g.fillStyle='#1a3037';g.beginPath();g.arc(0,0,1370,0,Math.PI*2);g.fill();g.restore();g.drawImage(siegeSurface,-1400,-1400,2800,2800);g.drawImage(ringArt[3],-1500,-1500,3000,3000);
- // Irregular fracture cells follow nearest-seed regions; no rectangular tile grid.
- const seeds=[];for(let i=0;seeds.length<44&&i<500;i++){const q=[24+hash(i+901,17)*1352,20+hash(i+407,71)*960];if(seeds.every(a=>(a[0]-q[0])**2+(a[1]-q[1])**2>10000))seeds.push(q);}
- for(let index=0;index<seeds.length;index++){
-  const seed=seeds[index];let hull=[[0,0],[1400,0],[1400,1000],[0,1000]];
-  for(let k=0;k<seeds.length&&hull.length;k++){if(k===index)continue;const other=seeds[k],nx=other[0]-seed[0],ny=other[1]-seed[1],mx=(seed[0]+other[0])/2,my=(seed[1]+other[1])/2,next=[];
-   for(let j=0;j<hull.length;j++){const a=hull[j],b=hull[(j+1)%hull.length],da=(a[0]-mx)*nx+(a[1]-my)*ny,db=(b[0]-mx)*nx+(b[1]-my)*ny;if(da<=0)next.push(a);if((da<=0)!==(db<=0)){const t=da/(da-db);next.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}}hull=next;
-  }
-  if(hull.length<3)continue;const pts=[];
-  for(let edge=0;edge<hull.length;edge++){const a=hull[edge],b=hull[(edge+1)%hull.length],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;for(const f of [.04,.38,.66,.96]){const cut=2+(f===.38||f===.66?hash(index,edge*4+f)*12:0);pts.push([a[0]+dx*f-dy/len*cut,a[1]+dy*f+dx/len*cut]);}}
-  const left=Math.max(0,Math.floor(Math.min(...pts.map(q=>q[0])))),top=Math.max(0,Math.floor(Math.min(...pts.map(q=>q[1])))),right=Math.min(1400,Math.ceil(Math.max(...pts.map(q=>q[0])))),bottom=Math.min(1000,Math.ceil(Math.max(...pts.map(q=>q[1])))),c=relicCanvas(right-left+2,bottom-top+2),cg=c.getContext('2d');cg.translate(-left,-top);siegePolygon(cg,pts);cg.clip();cg.drawImage(siegeFinalSurface,0,0);siegeFinalChunks.push({art:c,x:left,y:top,cx:(left+right)/2,cy:(top+bottom)/2,points:pts,seed:hash(index,71)});
- }
-}
-function drawSiegeFinale(){
- ctx=mainCtx;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.drawImage(starArt,0,0,W,H);
- const t=finaleTime,launch=Math.max(0,t-3.2),pull=Math.min(1,t/3.2),zoom=t<3.2?1.12-.055*t:Math.max(.24,.944/(1+launch*.35)),worldY=H*.26+launch*H*.095,worldX=W*.51-launch*W*.018,worldW=W*1.15*zoom,worldH=worldW/1.4;
- ctx.save();ctx.globalAlpha=Math.max(0,1-Math.max(0,t-6.3)/3.5);if(t<3.2)ctx.drawImage(siegeFinalSurface,worldX-worldW/2,worldY,worldW,worldH);else{
-  const scale=worldW/1400;for(const piece of siegeFinalChunks){const dx=piece.cx-700,dy=piece.cy-340,d=Math.hypot(dx,dy)||1,push=launch*(15+piece.seed*45)+launch*launch*18,x=worldX-worldW/2+piece.cx*scale+dx/d*push,y=worldY+piece.cy*scale+dy/d*push*.45+launch*launch*(10+piece.seed*13);ctx.save();ctx.translate(x,y);ctx.rotate((piece.seed-.5)*launch*.38);ctx.scale(1,Math.max(.25,1-launch*.07*(.5+piece.seed)));const depth=(55+piece.seed*70)*scale;for(let edge=0;edge<piece.points.length;edge++){const a=piece.points[edge],b=piece.points[(edge+1)%piece.points.length],ax=(a[0]-piece.cx)*scale,ay=(a[1]-piece.cy)*scale,bx=(b[0]-piece.cx)*scale,by=(b[1]-piece.cy)*scale;siegePolygon(ctx,[[ax,ay],[bx,by],[bx,by+depth],[ax,ay+depth]],edge%3?'#253d45':'#526369','#101f27');if(edge%3===0)line(ax,ay+depth*.6,bx,by+depth*.6,'#7faeac88',Math.max(.5,scale));}ctx.drawImage(piece.art,(piece.x-piece.cx)*scale,(piece.y-piece.cy)*scale,piece.art.width*scale,piece.art.height*scale);if(launch<1.8){ctx.globalAlpha*=Math.max(0,1-launch/1.8);ctx.lineWidth=1.5;siegePolygon(ctx,piece.points.map(q=>[(q[0]-piece.cx)*scale,(q[1]-piece.cy)*scale]),null,'#c3eee3');}ctx.restore();}
- }ctx.restore();
- const originX=W*.5,originY=H*.55,px=t<3.2?originX:originX+Math.min(W*.32,launch*launch*W*.018),py=t<3.2?originY:originY-Math.min(H*.66,launch*launch*H*.024);
- // Power is visibly drawn into the pilot from every part of the machine.
- if(t<3.7){ctx.save();for(let j=0;j<36;j++){const a=j*2.399,cycle=(elapsed*.8+j*.071)%1,r=(1-cycle)*(160+hash(j,801)*Math.min(W,H)*.5),x=originX+Math.cos(a)*r,y=originY+Math.sin(a)*r*.48;ctx.globalAlpha=(.25+pull*.6)*cycle;line(x,y,originX+(x-originX)*.75,originY+(y-originY)*.75,'#aee5e3',1+pull*2);}ctx.restore();}
- const radius=t<3.2?40+Math.pow(pull,3)*155:Math.max(28,170-launch*34);ctx.globalAlpha=t<3.2?.5+pull*.5:1;ctx.drawImage(relicGlow,px-radius,py-radius,radius*2,radius*2);ctx.globalAlpha=1;
- if(launch>0){const worldOriginY=originY+launch*H*.1,thickness=Math.max(6,30-launch*3);const trailX=originX-px,trailY=worldOriginY-py,trailLength=Math.hypot(trailX,trailY)||1;ctx.save();ctx.translate(px,py+7);ctx.rotate(Math.atan2(trailY,trailX));ctx.drawImage(siegeBeamStamp,0,-thickness*2.5,trailLength,thickness*5);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(trailLength,-thickness*1.2);ctx.lineTo(trailLength,thickness*1.2);ctx.closePath();const jet=ctx.createLinearGradient(0,0,trailLength,0);jet.addColorStop(0,'#e3fff3d9');jet.addColorStop(.3,'#8bdde99c');jet.addColorStop(1,'#397ba311');ctx.fillStyle=jet;ctx.fill();ctx.restore();ctx.drawImage(relicGlow,originX-150,worldOriginY-90,300,180);
-  // Structural fragments are individually oblique, irregular, and move in depth.
-  let budget=signalQuiet?24:56;for(let j=0;j<budget;j++){const a=j*2.399,speed=30+hash(j,924)*180,r=launch*speed,x=worldX+Math.cos(a)*r,y=worldY+worldH*.35+Math.sin(a)*r*.35+launch*launch*(12+hash(j,643)*7),size=(9+hash(j,61)*24)*Math.max(.3,zoom);ctx.save();ctx.translate(x,y);ctx.rotate(a+launch*(j%2?1:-1)*.35);ctx.globalAlpha=Math.max(0,1-launch/6);ctx.drawImage(rockChip,-size,-size*.5,size*2,size);ctx.restore();}
-  const rr=launch*Math.max(W,H)*.32;ctx.save();ctx.globalAlpha=Math.max(0,1-launch/2.3);ctx.strokeStyle='#b7ede3';ctx.lineWidth=Math.max(1,12-launch*4);ctx.beginPath();ctx.ellipse(worldX,worldY+worldH*.35,rr,rr*.34,0,0,Math.PI*2);ctx.stroke();ctx.restore();
- }
- const body=machineFrames[0];if(body){const scale=t<3.2?1.15:Math.max(.35,1.15-launch*.11);ctx.save();ctx.translate(px,py);ctx.rotate(launch>0?.42:0);ctx.scale(scale,scale);ctx.drawImage(body,-38,-90,76,100);ctx.restore();}
- if(t>=3.2&&t<3.42){ctx.globalAlpha=(1-(t-3.2)/.22)*.7;ctx.fillStyle='#d9fff4';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}
- ctx.textAlign='left';ctx.font='600 12px NMB';ctx.fillStyle='#bcdfd8';ctx.fillText(t<3.2?'ACCUMULATED ENERGY / CRITICAL':t<6?'MACHINE INTEGRITY / LOST':'TRAJECTORY / BEYOND',W*.07,H*.12);ctx.font='500 10px NMB';ctx.fillStyle='#7bacae';ctx.fillText(t<3.2?'THE STRUCTURE RESPONDS.':'ORIGIN UNKNOWN. PURPOSE UNKNOWN.',W*.07,H*.12+22);ctx.restore();
-}
+
+
 
 function installSiegeArt(){
- buildSiegeArt();preloadSiegeArt();drawGround=drawSiegeGround;drawCompactPilot=drawSiegePilot;relicMuzzle=siegeMuzzle;drawRocks=drawSiegeSpires;buildRingFinale=buildSiegeFinale;drawCataclysm=drawSiegeFinale;relicBeam=siegeBeam;
+ buildSiegeArt();preloadSiegeArt();drawGround=drawSiegeGround;drawCompactPilot=drawSiegePilot;relicMuzzle=siegeMuzzle;relicBeam=siegeBeam;
  
  
  
  // The finale has a single completion path; it must not overwrite the result ledger.
- updateFinale=function(dt){finaleTime+=dt;if(finaleTime>=3.2&&finaleStage===0){finaleStage=1;playWeaponSound('nabBoom');}if(finaleTime>=3.5&&finaleStage===1){finaleStage=2;playWeaponSound('slice');}if(finaleTime>=GAME.round.finaleSeconds&&!finaleComplete){finaleComplete=true;finish(true);$('endtag').textContent='ASCENSION COMPLETE';}};
+ 
  RingMusic.prototype.sync=function(dt){if(!this.started||!this.tracks.length)return;this.clock+=dt;if(this.clock<.08)return;const step=this.clock;this.clock=0;const playing=(state==='play'||state==='finale')&&!developerPaused,t=roundElapsed(),phase=state==='finale'?5:t<180?0:t<420?1:t<720?2:3;if(!playing){for(const a of this.tracks)a.pause();return;}const offset=phase===5?Math.min(9.9,finaleTime):t%60;if(phase!==this.phase){this.phase=phase;this.play(phase,offset);if(phase===3)this.play(4,offset);}else if(this.tracks[phase].paused)this.play(phase,offset);if(phase===3&&this.tracks[4].paused)this.play(4,offset);const v=Math.max(0,Math.min(1,meta.settings.musicVolume??.8)),duck=dashAim||nabAim||clrHolding?.87:1;for(let j=0;j<this.tracks.length;j++){const target=(j===phase?.66:j===4&&phase===3?.30*Math.max(0,Math.min(1,(t-720)/180)):0)*v*duck,a=this.tracks[j];a.volume+=(target-a.volume)*(1-Math.exp(-step*2.2));if(target===0&&a.volume<.001){a.volume=0;a.pause();}}if(this.filter)this.filter.frequency.setTargetAtTime(dashAim||nabAim?3400:18000,audioCtx.currentTime,.12);};
 }
 

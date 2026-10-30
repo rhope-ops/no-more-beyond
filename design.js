@@ -32,19 +32,8 @@ function designSpawnFinal(){
  e.designResistance={};const ranks=RING_WEAPONS.map(k=>weaponRank(k)),lo=Math.min(...ranks),hi=Math.max(...ranks);for(const k of RING_WEAPONS)e.designResistance[k]=k==='CLR'?.5:hi===lo?.35:.10+.70*(weaponRank(k)-lo)/(hi-lo);
  const extra=[AURA.ANCHOR,AURA.FRENZY,AURA.SANCTUM,AURA.NULL];for(let i=extra.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[extra[i],extra[j]]=[extra[j],extra[i]];}let mask=AURA.INTERDICT;for(let i=0,n=Math.floor(Math.random()*4);i<n;i++)mask|=extra[i];e.auraMask=mask;e.auraKey=RING_WEAPONS[Math.floor(Math.random()*6)];rebuildAuras();floorDirty=true;pickupNotice='INDIVISIBLE / BREAK THE SHIELD';pickupNoticeUntil=elapsed+4;return true;
 }
-function designUpdateWorld(dt){
- if(!designFinalBoss&&time>=nextCommanderAt){if(auraSources.filter(e=>e.hp>0&&e.bossKind<0).length<2){const candidate=enemies.find(e=>e.hp>0&&e.elite&&e.emerge<=0&&e.bossKind<0&&!e.auraMask);if(candidate){allowCommander=true;assignAura(candidate);allowCommander=false;}}nextCommanderAt=time+(time<240?75:55)+Math.random()*20;}
 
- shieldFieldClock-=dt;if(shieldFieldClock<=0){shieldFieldClock=.25;rebuildShieldFields();}
- for(const e of shieldEnemies){if(e.hp<=0||e.indivisible)continue;if(e.shieldHP<e.shieldMax&&time>=e.shieldBrokenUntil&&time-e.shieldLastHit>3)e.shieldHP=Math.min(e.shieldMax,e.shieldHP+e.shieldMax*.12*dt);}
- primeClock+=dt;if(primeClock>=.1){const d=primeClock;primeClock=0;for(let i=primeUnits.length-1;i>=0;i--){const e=primeUnits[i];if(e.hp<=0)primeUnits.splice(i,1);else reactPrime(e,d);}}
- for(let i=artilleryShells.length-1;i>=0;i--){const s=artilleryShells[i];s.life-=dt;if(s.life<=0&&!s.hit){s.hit=true;s.blast=.3;if(designInsideHex(p.x-s.x,p.y-s.y,s.radius+p.radius)&&p.inv<=0){receivePlayerDamage(27,true);p.inv=.6;if(p.hp<=0)finish(false);}}if(s.hit&&(s.blast-=dt)<=0)artilleryShells.splice(i,1);}
-}
-function designUpdateSpawns(dt){
- updateSiegeBosses(dt);if(designFinalBoss){const r=rocks.find(r=>r.finalSpire);if(r){const h=hives.get(hiveKey(r));if(h)h.rise=Math.min(GAME.spires.riseTime,(time-r.designBorn)*GAME.spires.riseTime/1.6);if(time-r.designBorn>3.4&&!r.designTransformed){r.designTransformed=true;r.r=0;r.h=0;if(h)for(const key of h.bodyCells||[]){const bucket=spireBodyGrid.get(key);if(bucket){const i=bucket.indexOf(r);if(i>=0)bucket.splice(i,1);}}floorDirty=true;}}return;}
- const t=roundElapsed(),at=[180,420,660,810];if(siegeBossIndex<at.length&&t>=at[siegeBossIndex]){const a=siegeBossIndex*2.399+1.4,q={x:Math.cos(a)*700,y:Math.sin(a)*700,r:40,h:270,seed:.98-siegeBossIndex*.011,spawnRole:'boss',bossKind:siegeBossIndex%3};rocks.push(q);awakenSpire(q);siegeBossIndex++;}
- if(t>=180&&!p.megaCreated){p.megaCreated=true;for(let i=0;i<6;i++){const a=i*Math.PI/3,q={x:Math.cos(a)*(RING.wall+180),y:Math.sin(a)*(RING.wall+180),r:110,h:460,seed:.81+i*.01,mega:true};rocks.push(q);awakenSpire(q);const h=hives.get(hiveKey(q));if(h){h.rise=4;h.broken=true;h.brokenAt=time-2;}}floorDirty=true;}
-}
+
 function designProjectileStep(list,dt){for(let i=list.length-1;i>=0;i--){const b=list[i],ox=b.x,oy=b.y;b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;for(const e of ringList((ox+b.x)/2,(oy+b.y)/2,Math.hypot(b.x-ox,b.y-oy)+60)){if(e.hp<=0||e.captured||e.emerge>0||b.hits.has(e.id))continue;if(segmentDistSq(e.x,e.y,ox,oy,b.x,b.y)<(e.r+3)**2){damageEnemy(e,b.damage,'drn',ox,oy);b.hits.add(e.id);b.life=0;break;}}if(b.life<=0)list.splice(i,1);}}
 function designPyramidNodes(){
  const out=[];for(const w of PYRAMID_DATA.weapons){const ids=new Map(w.nodes.map(n=>[n[0],w.key+n[3][0].toUpperCase()+n[3].slice(1)]));for(const n of w.nodes){const code=n[0],i=+code.slice(1),pre=i===4?[code[0]+'1',code[0]+'2']:i===5?[code[0]+'2',code[0]+'3']:i===6?[code[0]+'4',code[0]+'5']:[];out.push({id:ids.get(code),name:n[2],description:n[4],group:w.name,code,branch:'offense',ring:code==='P'?3:i<=3?0:i<=5?1:2,max:1,cost:code==='P'?30:i<=3?3:i<=5?8:15,requiresAll:pre.map(c=>ids.get(c)),requiresAny:code==='P'?[ids.get('A6'),ids.get('B6')]:[]});}}
@@ -73,20 +62,13 @@ function designApplyNodes(){
 }
 
 function designHex(x,y,r){ctx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3,qx=x+Math.cos(a)*r,qy=y+Math.sin(a)*r;if(!i)ctx.moveTo(qx,qy);else ctx.lineTo(qx,qy);}ctx.closePath();}
-function designDrawArtillery(){ctx.save();for(const s of artilleryShells){if(!visible(s.x,s.y,100))continue;ctx.globalAlpha=s.hit?Math.max(0,s.blast/.3):.85;designHex(s.x,s.y,s.radius);ctx.fillStyle='#db18352b';ctx.fill();ctx.strokeStyle='#ff536b';ctx.lineWidth=2/cameraZoom;ctx.stroke();designHex(s.x,s.y,6/cameraZoom);ctx.stroke();}ctx.restore();}
-function designDrawExtras(){
- if(!p)return;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
- for(const list of [designSnipers,designReflections])for(const b of list){const q=ringProject(b.x,b.y),d=Math.hypot(b.vx,b.vy)||1,dx=.866*(b.vx-b.vy)/d,dy=.5*(b.vx+b.vy)/d;line(q.x-dx*22,q.y-dy*22,q.x,q.y,list===designSnipers?'#d3fdff':'#f8b0a5',2);}
- const late=Math.max(0,Math.min(1,(roundElapsed()-780)/90));if(late>0&&state==='play'){const radius=30+late*110;ctx.globalAlpha=late*.9;ctx.drawImage(energyHalo,W/2-radius,H/2-radius-8,radius*2,radius*2);if(late>=.66){ctx.globalAlpha=Math.min(1,(late-.6)*2.5);ctx.drawImage(energyHalo,W/2-65,H/2-73,130,130);}}
- if(designFinalBoss&&designFinalBoss.hp>0){const e=designFinalBoss;ctx.fillStyle='#130e1ee8';ctx.fillRect(W*.25,94,W*.5,44);ctx.font='600 14px NMB';ctx.textAlign='center';ctx.fillStyle='#ff8ca6';ctx.fillText('INDIVISIBLE / '+(e.shieldHP>0?'ADAPTIVE SHIELD':'VULNERABLE ×3'),W/2,112);ctx.fillStyle=e.shieldHP>0?'#df5f91':'#a9eee3';ctx.fillRect(W*.25+8,123,(W*.5-16)*Math.max(0,e.shieldHP>0?e.shieldHP/e.shieldMax:e.hp/e.maxHp),5);}
- for(const d of designDeaths){const q=ringProject(d.x,d.y);ctx.globalAlpha=Math.max(0,d.life/.8);for(let i=0;i<8;i++){const a=i*Math.PI/4,t=1-d.life/.8,x=q.x+Math.cos(a)*t*d.radius,y=q.y+Math.sin(a)*t*d.radius*.6;ctx.fillStyle=i%2?'#ff617b':'#943447';ctx.fillRect(x,y,5,8);}}
- ctx.restore();if(state==='play'){if(roundElapsed()>=840){hudText('notice',designFinalBoss?'INDIVISIBLE / DISCHARGE LOCKED':'DISCHARGE IMMINENT');$('notice').style.opacity=String(.45+.55*(.5+.5*Math.sin((roundElapsed()-840)*(3+Math.min(60,roundElapsed()-840)*.22))));}}
-}
+
+
 function installDesignV33(){
  hudText('dps-tier','BASE');GAME.progression.targetLevel=100;GAME.progression.initialXp=12;GAME.swarmTuning.clrCharge=1.5;GAME.shared.xp.pickupRadius=120;GAME.ranks=['Standard','Numeral','Innumeral','Prime','Indivisible'];GAME.elites.nick='Numeral';GAME.elites.chance=.13;GAME.elites.maxChance=.32;
  design_originalNodes=SKILLS.map(n=>({...n}));SKILLS.splice(0,SKILLS.length,...designPyramidNodes());GAME.progression.skillNodes=96;GAME.progression.skillClusters=7;GAME.progression.treeSchema=33;MEMORY.schema=33;
  
- memoryStatus=function(){$('tree-refund').textContent=(meta.memoryNotice?meta.memoryNotice+' / ':'')+SKILLS.filter(n=>rank(n.id)>0).length+' / 96 INTEGRATED · '+memoryInvested(SKILLS,meta.skills)+' ECHOES INVESTED';};
+ 
  renderMemorySkills=designRenderSkills;showSkill=showMemorySkill=designShowSkill;memorySelected=SKILLS[0].id;
  const oldRank=ringRank;ringRank=function(id){return ({draft1:'utilityPossibility',draft2:'utilityRevision',draft3:'utilityErasure'})[id]?designNode(({draft1:'utilityPossibility',draft2:'utilityRevision',draft3:'utilityErasure'})[id]):0;};
  installDrafting();GAME.design={version:33,pyramids:6,weaponNodes:78,utilityNodes:18,shortDivision:{children:[2,3,5],parentDamage:[.25,.5,.75],extraGenerations:[0,1,2]},sunshard:{paths:12,range:2,damage:2},diffraction:{area:'inside orbit',modes:['manual','micro']}};normalizeSiegeBuild=function(s){s.count=Math.max(1,Math.min(8,s.count||1));s.pierce=Math.max(1,Math.floor(s.pierce||1));};
@@ -97,7 +79,6 @@ function installDesignV33(){
  chronoActive=()=>!!(dashAim||nabAim||laser||clrHolding||pathAim);timeScale=()=>chronoActive()?GAME.shared.chrono.scale:1;
  
  
- updateConvergenceAutos=function(dt){for(const k of ['SWP','NAM'])if(autoEnabled(k)){p.autoTimers[k]-=dt;if(p.autoTimers[k]<=0){const ok=k==='SWP'?convergenceSweepVolley(false):castConvergenceNAM(false);p.autoTimers[k]=ok?p[ringTempo[k]]:.25;}}};
  
  
  
@@ -107,22 +88,23 @@ function installDesignV33(){
  
  
  
- initSpireHull=function(h){h.maxHp=h.hp=Infinity;h.pressure=0;h.lastDamage=-10;h.destroyed=false;indexSpireBody(h);};hurtSpire=()=>0;updateSpireHulls=()=>{};destroySpire=()=>false;drawSpireWear=()=>{};
- 
- spawnConvergenceFormation=()=>null;updateConvergenceWorld=designUpdateWorld;updateSiegeWorld=designUpdateSpawns;
  
  
  
  
- updateRound=function(dt){runClock+=dt;if(designFinalDefeated){beginCataclysm();return true;}if(runClock>=900&&!designFinalBoss)designSpawnFinal();return false;};
  
  
  
  
- drawConvergenceArtillery=designDrawArtillery;drawReadyNotices=designDrawExtras;
  
- drawConvergenceHostiles=function(){ctx.save();for(const kind of ['sniper','pulse','other']){ctx.beginPath();for(const b of hostile){if(!visible(b.x,b.y,40)||(b.kind==='sniper'?'sniper':b.kind==='pulse'?'pulse':'other')!==kind)continue;const d=Math.hypot(b.vx,b.vy)||1;if(kind==='pulse'){ctx.moveTo(b.x+3,b.y);ctx.arc(b.x,b.y,3,0,Math.PI*2);}else{const len=kind==='sniper'?27:9;ctx.moveTo(b.x-b.vx/d*len,b.y-b.vy/d*len);ctx.lineTo(b.x+b.vx/d*3,b.y+b.vy/d*3);}}ctx.strokeStyle=kind==='sniper'?'#ff5537':'#ffaf82';ctx.lineWidth=(kind==='sniper'?2.5:2)/cameraZoom;ctx.stroke();}ctx.restore();};
- drawConvergenceClone=function(){if(!p?.blkMythic||drop>0||!relicArt.pilot)return;const a=p.echoAim??aim,dir=relicPilotDirection(),scale=GAME.presentation.pilotScale*.24,q=screenPoint(p.x-Math.sin(a)*13,p.y+Math.cos(a)*13);ctx.save();ctx.translate(q.x,q.y);ctx.globalAlpha=.68;ctx.drawImage(relicArt.pilot,(dir%4)*256+76,Math.floor(dir/4)*384+168,100,58,-52*scale,-192*scale,100*scale,58*scale);ctx.restore();};
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
  
  
  

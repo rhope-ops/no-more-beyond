@@ -13,9 +13,7 @@ function vectorTicks(x,y,r,a=0,half=Math.PI,count=8){const z=1/cameraZoom;ctx.be
 function drawConvergenceAftermath(){
  const z=1/cameraZoom;for(const q of aftermath){if(q.life<=0||q.kind==='line'||!visible(q.x,q.y,q.size+100))continue;const t=1-q.life/q.duration,fade=(1-t)**2,r=q.size*Math.min(1,.12+Math.sqrt(t));ctx.save();ctx.globalAlpha=fade;vectorStroke(()=>{ctx.beginPath();ctx.arc(q.x,q.y,r,0,Math.PI*2);},2.3);if(t<.2){const d=Math.min(45,q.size*.4)*(1-t*3);ctx.drawImage(relicGlow,q.x-d,q.y-d,d*2,d*2);}ctx.restore();}
 }
-function drawConvergenceFire(){
- drawRingGroundFX();for(const f of fireZones){const dx=f.b.x-f.a.x,dy=f.b.y-f.a.y,len=Math.hypot(dx,dy)||1,n=Math.min(signalQuiet?12:22,Math.max(3,Math.ceil(len/22))),nx=-dy/len,ny=dx/len;ctx.save();ctx.globalAlpha=Math.min(.8,f.life*.65);ctx.beginPath();for(let i=0;i<n;i++){const t=i/(n-1),w=(hash(i+3,Math.floor(f.a.x))-.5)*f.width*.7,x=f.a.x+dx*t+nx*w,y=f.a.y+dy*t+ny*w;if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.strokeStyle='#17425080';ctx.lineWidth=Math.max(2,2/cameraZoom);ctx.stroke();ctx.strokeStyle='#91cbd28a';ctx.lineWidth=.8/cameraZoom;ctx.stroke();for(let i=0;i<n;i++){const t=(i+.3)/n,x=f.a.x+dx*t,y=f.a.y+dy*t,size=9+((i+Math.floor(elapsed*9))%3)*3;if(visible(x,y,20)){ctx.globalAlpha=.35+((i%3)*.1);ctx.drawImage(relicGlow,x-size,y-size*.8,size*2,size*1.6);}}ctx.restore();}
-}
+
 
 
 function drawConvergenceShields(){
@@ -41,13 +39,13 @@ function initConvergenceUI(){
  
 }
 function installConvergenceArt(){
- drawExpansionGround=drawConvergenceFire;drawShields=function(){drawConvergenceShields();drawConvergencePrimeMarkers();};
+ 
  
  
  
  if(typeof Image!=='undefined'){const img=new Image();img.onload=()=>{convergenceProbeArt=img;convergenceProbeReady=true;buildRelicProbes();initSwarmGPU();sceneDirty=true;};img.onerror=()=>{convergenceProbeReady=true;};img.src='art/probes-v29.webp';}
  maybeDropPowerup=maybeConvergencePowerup;collectPowerup=collectConvergencePowerup;
- overScale=()=>1; // v29 Overcharge doubles damage only, never geometry or count.
+  // v29 Overcharge doubles damage only, never geometry or count.
  const node=SKILLS.find(q=>q.id==='r_vector1');if(node)node.description='SLC arrival power increases by 20%. Shadows remain exclusive to Legion.';
  $('start').onclick=start;$('again').onclick=start;
  // All manual aiming filters the soundtrack without altering its pitch.

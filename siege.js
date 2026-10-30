@@ -30,7 +30,7 @@ function buySiegeSkill(id){const n=SKILLS.find(q=>q.id===id);if(!n||state!=='men
 function showSiegeSkill(id){const n=SKILLS.find(q=>q.id===id)||SKILLS[0];for(const b of $('skill-wheel').children)if(b.skillId)b.setAttribute('aria-pressed',String(b.skillId===n.id));$('skill-name').textContent=n.name;$('skill-branch').textContent=n.branch.toUpperCase()+' / RANK '+rank(n.id)+' OF '+n.max;$('skill-desc').textContent=n.description;const path=skillPath(n);$('skill-prereq').textContent=path.length>1?'INCLUDES '+path.slice(0,-1).map(q=>q.name).join(' → '):n.requires?'Prerequisites integrated.':'Root / no prerequisite.';const b=$('buy-skill');b.textContent=rank(n.id)>=n.max?'MAXIMUM RANK':'INTEGRATE '+(path.length>1?'PATH':'NODE')+' / '+skillPathCost(n)+' ECHOES';b.disabled=state!=='menu'||rank(n.id)>=n.max||meta.echoes<skillPathCost(n);b.onclick=()=>buySiegeSkill(n.id);}
 
 
-function siegeProgressAt(t){for(let i=1;i<siegeLevelCurve.length;i++){const a=siegeLevelCurve[i-1],b=siegeLevelCurve[i];if(t<=b[0]){const u=Math.max(0,(t-a[0])/(b[0]-a[0]));return{level:a[1]+(b[1]-a[1])*u,rate:(b[1]-a[1])/(b[0]-a[0]),kills:Math.max(2,siegeKillRate)};}}return{level:50,rate:11/180,kills:Math.max(2,siegeKillRate)};}
+
 function updateSiegeProgress(dt){
  // Kill-rate telemetry is used only for breach pressure, never for XP rewards.
  siegePressureClock+=dt;if(siegePressureClock>=.5){const rate=(kills-siegeKillsAt)/siegePressureClock;siegeKillRate+=(rate-siegeKillRate)*(1-Math.exp(-siegePressureClock/2));siegeKillsAt=kills;siegePressureClock=0;}
@@ -55,7 +55,7 @@ function erodeCommandField(e,amount,key){
  for(let i=0;i<2;i++){const a=i?nullifier:sanctum;if(!a||i&&a===sanctum)continue;a.fieldLastHit=time;if(time<(a.fieldBrokenUntil??-1)||a.fieldHP<=0)continue;a.fieldHP=Math.max(0,(a.fieldHP??a.fieldMax??100)-amount*(i?1:.35));if(a.fieldHP===0){a.fieldBrokenUntil=time+5;a.fieldHP=0;auraEpoch++;changed=true;}}
  if(changed){e.auraEpoch=-1;auraAt(e);}
 }
-function drawSiegeAuraLabels(){if(!p)return;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.textAlign='center';ctx.font='600 10px NMB';let budget=signalQuiet?6:12;for(const e of auraSources){if(e.hp<=0||budget<=0)continue;const s=ringProject(e.x,e.y);if(s.x<0||s.x>W||s.y<0||s.y>H)continue;budget--;const broken=time<(e.fieldBrokenUntil??-1)||e.fieldHP<=0;if(e.siegeLabelBroken!==broken||!e.siegeLabel){e.siegeLabelBroken=broken;e.siegeLabel=auraName(e)+(broken?' / FRACTURED':'');e.siegeLabelWidth=ctx.measureText(e.siegeLabel).width+12;}ctx.fillStyle='#0b1a21df';ctx.fillRect(s.x-e.siegeLabelWidth/2,s.y-38,e.siegeLabelWidth,15);ctx.fillStyle=broken?'#9eaaa7':'#cbded7';ctx.fillText(e.siegeLabel,s.x,s.y-27);}ctx.restore();}
+
 
 function siegeNamVolley(manual=false){
  if(!hasWeapon('NAM')||p.nabCd>0||namCores.length)return 0;
@@ -106,19 +106,14 @@ function settleSiegeDeaths(budget){
   else if(type===3){watcherDefeated=true;pickupNotice='THE WATCHER IS SILENT · KEEP ACCUMULATING';pickupNoticeUntil=elapsed+3;}
  }
 }
-function finishSiege(win){
- if(state==='end')return;settleSiegeDeaths(Infinity);finishRelic(win);$('endtitle').innerHTML='NO MORE<br><span>BEYOND.</span>';const last=meta.runs.at(-1);if(last){last.bosses=siegeBossKills;last.breaches=siegeBreachBirths;saveMeta();}
- const seconds=Math.max(1,roundElapsed()),order=[0,1,2,3,4,5].sort((a,b)=>weaponTotals[b]-weaponTotals[a]);
- $('summary').innerHTML+='<div class="result-extra"><span>'+siegeBossKills+' BOSSES ELIMINATED</span><span>'+siegeBreachBirths.toLocaleString()+' WALL BREACHES</span></div><section class="result-ledger"><header><b>ARSENAL / DAMAGE</b><span>AVG DPS</span><span>TOTAL</span></header>'+order.filter(i=>weaponTotals[i]>0||hasWeapon(ledgerNames[i])).map((i,n)=>'<div><b><small>'+String(n+1).padStart(2,'0')+'</small> '+ledgerNames[i]+'</b><span>'+formatDps(weaponTotals[i]/seconds)+'</span><strong>'+formatDps(weaponTotals[i])+'</strong></div>').join('')+'</section>';
- $('weapon-ledger').classList.add('hidden');ledgerVisible=false;
-}
+
 function initSiegeUI(){
  $('pause-settings').onclick=openRunSettings;$('open-settings').onclick=openRunSettings;$('settings-back').onclick=closeRunSettings;$('setting-upgrade-key').onclick=()=>{bindingUpgrade=true;$('setting-upgrade-key').textContent='PRESS A KEY / ESC CANCEL';};$('reset-skills').onclick=resetSiegeSkills;$('retire').onclick=()=>{if(state!=='pause')return;$('paused').classList.add('hidden');finish(false);const last=meta.runs.at(-1);if(last){last.retired=true;saveMeta();}$('endtag').textContent='SIGNAL RECALLED';};updateSiegeControlCopy();
  const basePause=togglePause;togglePause=function(){if(state==='settings'){closeRunSettings();return;}basePause();};$('pause').onclick=togglePause;$('resume').onclick=togglePause;
 }
 function installSiege(){
- updateCollisionRadii=function(){for(const r of rocks)r.collisionRadius=isSpentSpire(r)?0:spireHeight(r)<30?r.r*.28:r.r;};
- progressionAt=siegeProgressAt;GAME.progression.targetLevel=50;GAME.progression.bankHotkey='C';
+ 
+ GAME.progression.targetLevel=50;GAME.progression.bankHotkey='C';
  
  $('start').onclick=start;$('again').onclick=start;
  
@@ -130,13 +125,13 @@ function installSiege(){
  
  
  
- enemyXP=siegeEnemyXP;queueNumber=()=>{};drawRingScreen=drawSiegeAuraLabels;boundArsenal=()=>normalizeSiegeBuild(p);
+ enemyXP=siegeEnemyXP;boundArsenal=()=>normalizeSiegeBuild(p);
  
  
  RING_CARDS.push({key:'convergence',id:'convergence',name:'Convergence',nick:'ALL / CONVERGENCE',family:'overflow',description:'All weapons gain 8–25.6% damage by rarity. Available after mastering an adaptation. Repeatable.'});
  
  
- finish=finishSiege;
+ 
  
  
  
