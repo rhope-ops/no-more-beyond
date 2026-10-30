@@ -21,8 +21,9 @@ def drop_layers(name):
         t = t[:s] + t[e:]
         if k == 'capture':
             var = chains.captured_var(f, src, s, name)
-            c = list(re.finditer(r'const\s+' + re.escape(var) + r'\s*=\s*' + re.escape(name) + r'\s*;', t[:s]))[-1]
-            t = t[:c.start()] + t[c.end():]
+            caps = list(re.finditer(r'const\s+' + re.escape(var) + r'\s*=\s*' + re.escape(name) + r'\s*;', t[:s])) if var else []
+            if caps:
+                t = t[:caps[-1].start()] + t[caps[-1].end():]
         (ROOT / f).write_text(t)
     return [(x[0], x[4], x[5]) for x in evs]
 
