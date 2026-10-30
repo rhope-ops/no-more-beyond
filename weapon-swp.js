@@ -2,16 +2,16 @@
    Path ranks and milestones come from drafting.js / GAME.paths. */
 function rightDown(e){if(!hasWeapon('SWP')||state!=='play'||drop>0||laserEnergy<100)return;cancelAim();mouse.down=false;laser=true;mouse.x=e.clientX;mouse.y=e.clientY;drag=ringClampPoint(mouseWorld(e.clientX,e.clientY),4);sweepAim.screenX=e.clientX;sweepAim.screenY=e.clientY;sweepAim.ready=false;}
 function rightUp(e){mouse.x=e.clientX;mouse.y=e.clientY;const held=laser;laser=false;if(held&&state==='play'&&!developerPaused)convergenceSweepVolley(true);}
-function convergencePrioritySweep(){const targets=selectConvergenceTargets('hp',Math.min(12,p.swpAutoLinks||4),RING.radius*2);if(!targets.length)return false;const amount=sweepDamage()*castFactor(true)/targets.length;swpAutoCount=targets.length;for(let i=0;i<targets.length;i++){const e=targets[i];swpAutoPoints[i*2]=e.x;swpAutoPoints[i*2+1]=e.y;damageEnemy(e,amount,'sweep');e.lastHit='sweep';if(p.sweepFire>0)withCast({auto:true},()=>addFire(e,e,p.sweepWidth*.6,p.fireDuration,p.sweepFire*castFactor(true)));}swpAutoFx=.28;return true;}
-function convergenceSweepTarget(x,y){
+function triggerAutoSweep(){const targets=selectConvergenceTargets('hp',Math.min(12,p.swpAutoLinks||4),RING.radius*2);if(!targets.length)return false;const amount=sweepDamage()*castFactor(true)/targets.length;swpAutoCount=targets.length;for(let i=0;i<targets.length;i++){const e=targets[i];swpAutoPoints[i*2]=e.x;swpAutoPoints[i*2+1]=e.y;damageEnemy(e,amount,'sweep');e.lastHit='sweep';if(p.sweepFire>0)withCast({auto:true},()=>addFire(e,e,p.sweepWidth*.6,p.fireDuration,p.sweepFire*castFactor(true)));}swpAutoFx=.28;return true;}
+function sweeperTarget(x,y){
  const dx=x-sweepAim.screenX,dy=y-sweepAim.screenY;
  if(Math.hypot(dx,dy)>=4){const wx=dy+dx/1.732,wy=dy-dx/1.732,d=Math.hypot(wx,wy)||1;sweepAim.ux=wx/d;sweepAim.uy=wy/d;sweepAim.ready=true;}
  if(!sweepAim.ready)return{x:drag.x,y:drag.y};
  const reach=p.sweepRange*overScale()*weaponReach();return ringExitPoint(drag.x,drag.y,drag.x+sweepAim.ux*reach,drag.y+sweepAim.uy*reach);
 }
-function designSweepVolley(manual=false){
+function convergenceSweepVolley(manual=false){
  if(!hasWeapon('SWP')||manual&&laserEnergy<100)return 0;let fired=0;
- if(manual){const a={...drag},b=convergenceSweepTarget(mouse.x,mouse.y);if(Math.hypot(b.x-a.x,b.y-a.y)<18)return 0;fired=designSWPPaths(a,b,false);if(fired){laserEnergy=Math.max(0,laserEnergy-100);ringManualCast('SWP');}}
+ if(manual){const a={...drag},b=sweeperTarget(mouse.x,mouse.y);if(Math.hypot(b.x-a.x,b.y-a.y)<18)return 0;fired=designSWPPaths(a,b,false);if(fired){laserEnergy=Math.max(0,laserEnergy-100);ringManualCast('SWP');}}
  else{const targets=randomSweepTargets;targets.length=0;const count=Math.min(12,p.swpCasts||1);let seen=0;for(const e of enemies){if(e.hp<=0||e.captured||e.emerge>0||!autoVisible(e))continue;seen++;if(targets.length<count)targets.push(e);else{const slot=Math.floor(Math.random()*seen);if(slot<count)targets[slot]=e;}}for(const e of targets){const a=Math.random()*Math.PI*2,r=p.sweepRange*.6/2;fired+=designSWPPaths({x:e.x-Math.cos(a)*r,y:e.y-Math.sin(a)*r},{x:e.x+Math.cos(a)*r,y:e.y+Math.sin(a)*r},true);}}
  if(fired)playWeaponSound('sweep');return fired;
 }
@@ -41,7 +41,7 @@ function resetOrbital(){
 }
 function resetOrbitalBase(){clrWindup=0;clrBeam=null;clrClickAt=-10;swpAutoFx=drnAutoFx=swpAutoCount=drnAutoCount=0;autoTargets.length=0;p.autoSweep=!!rank('swpControl');p.autoDrone=!!rank('drnControl');p.swpAutoCooldown=18*(1-.1*rank('swpCycle'));p.swpAutoPower=1+.25*rank('swpCore');p.swpAutoLinks=4+rank('swpLinks');p.drnAutoCooldown=3*(1-.1*rank('drnAutoCycle'));p.drnAutoPower=1+.25*rank('drnAutoCore');p.drnAutoLinks=1+rank('drnAutoLinks');swpAutoTimer=p.autoSweep?.35:0;drnAutoTimer=p.autoDrone?.2:0}
 function resetOrbitalAfterMoon(){p.drnCount=1+rank('drnAutoLinks');}
-function drawConvergenceOrbital(){
+function drawOrbitalSweep(){
  if(!sweepEchoes.length&&!swpAutoFx)return;const o=orbitalOrigin(),z=1/cameraZoom;ctx.save();
  const budget=signalQuiet?8:18,step=Math.max(1,Math.ceil(sweepEchoes.length/budget));
  for(let i=0;i<sweepEchoes.length;i+=step){const s=sweepEchoes[i],t=Math.min(1,s.t),tail=Math.max(0,t-.2),a=screenPoint(s.a.x,s.a.y),b=screenPoint(s.b.x,s.b.y),x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,lx=a.x+(b.x-a.x)*tail,ly=a.y+(b.y-a.y)*tail,fade=Math.max(0,1-(s.t-1)/.45);
@@ -54,7 +54,7 @@ function drawConvergenceOrbital(){
  if(swpAutoFx>0){ctx.globalAlpha=Math.min(1,swpAutoFx*5);for(let i=0;i<swpAutoCount;i++){const q=screenPoint(swpAutoPoints[i*2],swpAutoPoints[i*2+1]);siegeBeam(o.x,o.y,q.x,q.y,2.2*z);}}
  ctx.restore();
 }
-function drawConvergenceSweepPreview(){if(!laser||!p)return;const a=drag,b=convergenceSweepTarget(mouse.x,mouse.y),angle=Math.atan2(b.y-a.y,b.x-a.x),range=Math.hypot(b.x-a.x,b.y-a.y),n=p.swpMythic?12:[1,3,5,7][legendRank('refraction')];ctx.save();ctx.lineWidth=1.5/cameraZoom;for(let i=0;i<n;i++){const offset=i===0?0:((i+1)>>1)*(i%2?1:-1)*.038,aa=angle+offset;ctx.strokeStyle=i?'#8dd3df99':'#e4fff5';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+Math.cos(aa)*range,a.y+Math.sin(aa)*range);ctx.stroke();}ctx.restore();}
+function drawConvergenceSweepPreview(){if(!laser||!p)return;const a=drag,b=sweeperTarget(mouse.x,mouse.y),angle=Math.atan2(b.y-a.y,b.x-a.x),range=Math.hypot(b.x-a.x,b.y-a.y),n=p.swpMythic?12:[1,3,5,7][legendRank('refraction')];ctx.save();ctx.lineWidth=1.5/cameraZoom;for(let i=0;i<n;i++){const offset=i===0?0:((i+1)>>1)*(i%2?1:-1)*.038,aa=angle+offset;ctx.strokeStyle=i?'#8dd3df99':'#e4fff5';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+Math.cos(aa)*range,a.y+Math.sin(aa)*range);ctx.stroke();}ctx.restore();}
 function drawRelicSweep(){
  if(!strike&&!sweepEchoes.length&&!swpAutoFx)return;const o=orbitalOrigin(),count=sweepEchoes.length+(strike?1:0),budget=signalQuiet?4:12,step=Math.max(1,Math.ceil(count/budget)),z=1/cameraZoom;ctx.save();
  for(let i=0;i<count;i+=step){const q=strike?(i===0?strike:sweepEchoes[i-1]):sweepEchoes[i],t=Math.min(1,q.t),a=screenPoint(q.a.x,q.a.y),b=screenPoint(q.b.x,q.b.y),x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,fade=Math.max(0,Math.min(1,(1.35-q.t)*4)),width=Math.max(3*z,(q.width||p.sweepWidth)*.55);

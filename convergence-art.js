@@ -60,7 +60,7 @@ function initConvergenceUI(){
  
 }
 function installConvergenceArt(){
- drawCLRPreview=drawConvergenceCLRPreview;drawCLR=drawConvergenceCLR;drawOrbitalSweep=drawOrbital=drawConvergenceOrbital;drawWeaponAftermath=drawConvergenceAftermath;drawExpansionGround=drawConvergenceFire;drawShields=function(){drawConvergenceShields();drawConvergencePrimeMarkers();};
+ drawCLRPreview=drawConvergenceCLRPreview;drawCLR=drawConvergenceCLR;drawWeaponAftermath=drawConvergenceAftermath;drawExpansionGround=drawConvergenceFire;drawShields=function(){drawConvergenceShields();drawConvergencePrimeMarkers();};
  const radius=relicRadius;relicRadius=function(s,r,label){ctx.save();radius(s,r,'');ctx.restore();};
  const arsenal=drawArsenal;drawArsenal=function(){arsenal();drawConvergencePickups();};
  const probes=buildRelicProbes;buildRelicProbes=function(){const ok=probes();buildConvergenceProbeAtlas();return ok;};

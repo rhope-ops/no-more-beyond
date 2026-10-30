@@ -83,20 +83,7 @@ function queueConvergenceSweep(a,b,auto=false,power=1,refract=true){
  if(auto&&sweepEchoes.filter(s=>s.auto).length>=16)return false;if(sweepEchoes.length>=CONVERGENCE.sweepLimit){const victim=auto?-1:sweepEchoes.findIndex(s=>s.auto);if(victim<0)return false;sweepEchoes.splice(victim,1);}
  const aa=ringClampPoint({x:a.x,y:a.y},4),bb=ringExitPoint(aa.x,aa.y,b.x,b.y),s={a:aa,b:bb,t:0,last:0,width:p.sweepWidth*(auto?CONVERGENCE.swpGeometry:1),damage:sweepDamage()*castFactor(auto)*power,auto,fire:p.sweepFire*castFactor(auto),refract};sweepEchoes.push(s);return true;
 }
-function convergenceSweepVolley(manual=false){
- if(!hasWeapon('SWP')||manual&&laserEnergy<100)return 0;
- const count=Math.max(1,Math.min(12,p.swpCasts||1)),a=drag,end=sweeperTarget(mouse.x,mouse.y);let fired=0;
- if(manual){const dx=end.x-a.x,dy=end.y-a.y,d=Math.hypot(dx,dy)||1;if(d<18)return 0;
-  for(let i=0;i<count;i++){const offset=(i-(count-1)/2)*p.sweepWidth*1.8;if(queueConvergenceSweep({x:a.x-dy/d*offset,y:a.y+dx/d*offset},{x:end.x-dy/d*offset,y:end.y+dx/d*offset},false))fired++;}
-  if(p.swpMythic)for(const turn of [-.13,.13]){const mx=(a.x+end.x)/2,my=(a.y+end.y)/2,c=Math.cos(turn),s=Math.sin(turn),hx=dx*.5,hy=dy*.5;scheduleCast({type:'sweep',a:{x:mx-hx*c+hy*s,y:my-hx*s-hy*c},b:{x:mx+hx*c-hy*s,y:my+hx*s+hy*c},auto:false,delay:turn<0?.16:.32,power:1});}
-  if(ringRank('vector4'))scheduleCast({type:'sweep',a:{x:(a.x+end.x)/2-dy*.5,y:(a.y+end.y)/2+dx*.5},b:{x:(a.x+end.x)/2+dy*.5,y:(a.y+end.y)/2-dx*.5},auto:false,delay:.1,power:.7});
-  laserEnergy=Math.max(0,laserEnergy-100);ringManualCast('SWP');
- }else{
-  randomSweepTargets.length=0;let seen=0;for(const e of enemies){if(e.hp<=0||e.captured||e.emerge>0||!autoVisible(e))continue;seen++;if(randomSweepTargets.length<count)randomSweepTargets.push(e);else{const slot=Math.floor(Math.random()*seen);if(slot<count)randomSweepTargets[slot]=e;}}
-  for(const e of randomSweepTargets){const r=p.sweepRange*CONVERGENCE.swpGeometry/2,angle=Math.random()*Math.PI*2,dx=Math.cos(angle)*r,dy=Math.sin(angle)*r;if(queueConvergenceSweep({x:e.x-dx,y:e.y-dy},{x:e.x+dx,y:e.y+dy},true)){fired++;if(p.swpMythic)for(const turn of [-.13,.13]){const c=Math.cos(turn),s=Math.sin(turn);scheduleCast({type:'sweep',a:{x:e.x-dx*c+dy*s,y:e.y-dx*s-dy*c},b:{x:e.x+dx*c-dy*s,y:e.y+dx*s+dy*c},auto:true,delay:turn<0?.23:.46,power:1});}}}randomSweepTargets.length=0;
- }
- if(fired){playWeaponSound('sweep');shake=Math.max(shake,manual?16:3);}return fired;
-}
+
 
 function selectConvergenceTargets(kind,count,range,x=p.x,y=p.y){
  convergenceTargets.length=0;let ranged=false;const r2=range*range;
@@ -161,7 +148,7 @@ function updateConvergenceAutos(dt){
   if(k==='CLR'){const target=selectConvergenceTargets('hp',1,p.pathRange*.65)[0];if(target){const dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy)||1;ok=fireConvergenceCLR(1,true,{x:dx/d,y:dy/d});}}
   p.autoTimers[k]=ok?(k==='DRN'?Math.max(.65,p.drnCooldown*.18):p[ringTempo[k]]):.25;if(ok)used=true;
  }
- if(autoEnabled('SWP')&&p.swpPriority){p.priorityTimer-=dt;if(p.priorityTimer<=0&&!used){const ok=convergencePrioritySweep();p.priorityTimer=ok?p.sweepCooldown*1.6:.3;if(ok)used=true;}}
+ if(autoEnabled('SWP')&&p.swpPriority){p.priorityTimer-=dt;if(p.priorityTimer<=0&&!used){const ok=triggerAutoSweep();p.priorityTimer=ok?p.sweepCooldown*1.6:.3;if(ok)used=true;}}
  automaticBurstUsed=used;
 }
 function updateConvergenceDrone(dt){
@@ -187,12 +174,12 @@ function installConvergence(){
  
  const rarity=ringRarity;ringRarity=rollRarity=function(){return RARITIES[Math.min(3,RARITIES.indexOf(rarity()))];};
  timeScale=()=>chronoActive()?GAME.shared.chrono.scale:1;
- sweeperTarget=convergenceSweepTarget;
+ 
  
  
  deployDrone=function(manual=true){if(!hasWeapon('DRN')||state!=='play'||drop>0||p.drnCd>0)return false;drnAim=false;const active=droneLife>0;droneLife=p.drnDuration;if(!active){droneAge=droneAngle=droneTick=droneFireTick=0;p.drnLastX=p.x;p.drnLastY=p.y;p.drnLastRadius=0;}p.drnCd=p.drnCooldown;ringManualCast('DRN');playWeaponSound('drnLaunch');return true;};
  
- throwNab=function(){nabAim=false;if(state==='play'&&!developerPaused)return castConvergenceNAM(true);};siegeNamVolley=castConvergenceNAM;spawnNam=spawnConvergenceNAM;detonateNab=detonateConvergenceNAM;triggerAutoDrone=convergenceHunter;triggerAutoSweep=convergencePrioritySweep;
+ throwNab=function(){nabAim=false;if(state==='play'&&!developerPaused)return castConvergenceNAM(true);};siegeNamVolley=castConvergenceNAM;spawnNam=spawnConvergenceNAM;detonateNab=detonateConvergenceNAM;triggerAutoDrone=convergenceHunter;
  updateMoonCasts=function(dt){updateConvergenceSweeps(dt);updateConvergenceAutos(dt);};
  updateOrbital=function(dt){swpAutoFx=Math.max(0,swpAutoFx-dt);drnAutoFx=Math.max(0,drnAutoFx-dt);if(clrBeam){clrBeam.life-=dt;if(clrBeam.life<=0)clrBeam=null;}if(clrHolding)clrWindup=Math.min(GAME.swarmTuning.clrCharge,clrWindup+dt/timeScale());};
  
