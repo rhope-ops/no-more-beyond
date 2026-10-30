@@ -53,7 +53,7 @@ Rejected: the "lit metal, asymmetric" revision read as cute rather than menacing
 
 **Final production route (pending):** build the probes and the player as 3D models, bake them into direction sprite sheets at load (enemies) or draw the single player model live, so proportions, lighting and animation are real while runtime cost stays a sprite copy.
 
-**Player: placeholder silhouette** until Tyler supplies a CC0 rigged 3D character. Requirements for the real one: correct proportions, a real walk cycle in the move direction, torso and rifle turning together toward the cursor (the rifle never rotates on its own). The current painted sheet has only 8 facings (45° aim steps) and no real walk cycle, so it does not meet this bar either.
+**Player: placeholder Innate diamond** (the Innate rarity's pastel spectrum, white edges, gentle hover) until Tyler supplies a CC0 rigged 3D character. Requirements for the real one: correct proportions, a real walk cycle in the move direction, torso and rifle turning together toward the cursor (the rifle never rotates on its own). The current painted sheet has only 8 facings (45° aim steps) and no real walk cycle, so it does not meet this bar either.
 
 ## 4. Line language
 
@@ -122,3 +122,14 @@ No flashing faster than 3 per second over large areas (photosensitivity). `prefe
 ## 8. Cost rules this style is designed around
 
 The style is mostly thin edges and empty interiors, which is the cheapest thing a GPU can draw: little overdraw, and the same atlas stamps reused. See `docs/tasks/art-overhaul.md` §3 for the full rules (baked atlases, instancing, SDF rings, digit atlas, three LOD tiers, zero per-frame allocation).
+
+## 9. OVR time dilation (preview behaviour)
+
+- World clock uses the game's own curve: about 99% slow at engage, back-loaded recovery to real time over the capacity (2.00 s base). Enemies, enemy shots, artillery and spawns run on the world clock; the player, the player's shots and all cooldowns run in real time.
+- Bubble: clear glass, no tint or full-screen pass. A doubled chromatic limb (rose / white / cyan strokes, additive) on the ground around the player, an ice-blue outer line and inner tick ring.
+- Collapse: one expanding white ring with radial ice-blue ticks over 0.85 s.
+- HUD: OVR arc carries a tick every 0.25 s of capacity, drains from both ends while active, refills symmetrically over 3× the used time. Text reads `−97%  1.32S` (live world slowdown and remaining time, fixed-width digits).
+
+## 10. Orbit rings behind models
+
+Rings around ranked enemies, bosses and Spires are drawn in two halves: the far half before the body, the near half after, so the model hides the part behind it. For baked sprites this is free (same strokes, done once at load). For a live animated ring it is two short strokes instead of one, which is negligible.
