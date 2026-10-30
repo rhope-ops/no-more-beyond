@@ -73,6 +73,13 @@ Ground text never follows the aim. It appears only for one-off moments: a skill 
 - Replaces the current readiness notices beside the NVN arc.
 - Cost: one cached word stamp per message plus the digit sheet.
 
+## 5b. One-off notice placement (two candidates)
+
+- **Arced outside the ring:** each notice curves along the near side of the HUD ring, just outside it, centred under OVR; newest closest to the ring, the detail line (key and cost) in smaller type just beyond, a short arc underline.
+- **Angled to the right:** notices lie flat on the ground to the right of the ring along the axis that runs up-right, left-aligned at a short leader tick from the ring; newest on top, older ones stepping down and away.
+
+Both stay centred on the HUD ring, never rotate with aim, fade after 2.25 s, and use vermilion only for danger.
+
 ## 5a. HUD mapping (every current element)
 
 **Chosen: A, ground ring (Tyler, October 30).** The ring and all of its text lie in the ground plane. Text curves along the ring: on the far half letters stand outward, on the near half inward, so every label reads left to right. Layout in ground angles: VIT −100°…0° (right), SLC segments outside VIT's near end, OVR 25°…65° (south), NVN 90°…190° (left). `XXX NVN`, `XXX VIT` and `LVL XXX` sit inside their bars, slightly smaller, with fixed-width digits so the text never shifts as values change, curved along the ring; each weapon cost is the original HUD's half-triangle flag on the NVN bar's outer edge (vertical edge at the price, curved edge trailing toward empty; solid when affordable, faint otherwise) with its label (`SWP 25`) running radially outward; the shield is a cyan overlay on the VIT bar itself, and while it is up `XXX SHD` mirrors `XXX VIT` on the outside of the bar. SLC never moves, LVL/EXP −160°…−112° (far side). B, C and D remain in the preview for reference only.
