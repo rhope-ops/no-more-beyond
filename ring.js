@@ -161,9 +161,9 @@ function installRing(){
  
  
  
- captureNab=captureRingNAM;const coreUpdate=updateArsenal;updateArsenal=function(dt){coreUpdate(dt);rebuildRingCores();};
+ const coreUpdate=updateArsenal;updateArsenal=function(dt){coreUpdate(dt);rebuildRingCores();};
  const gem=addNabGem;ringBaseGem=gem;
- const detonate=detonateNab;detonateNab=function(){const n=nab;if(!n)return;const info={type:'nab',x:n.b.x,y:n.b.y,radius:n.radius,damage:(n.damage+Math.pow(n.captured,p.massExponent)*8*n.perUnit)*.6,castId:n.id,remaining:3,t:.18,index:0};if(p.namMythic)ringNabLoot.set(n.id,{x:n.b.x,y:n.b.y,value:0,units:0});detonate();if(p.namMythic)ringAftershocks.push(info);if(p.singularityWake){p.dash=0;p.nextBlast=2.5;addRingShadow(info.x,info.y);addRingShadow(info.x,info.y);}if(ringRank('thermal6')){damageSource='nab';for(let i=0;i<3;i++){const a=i*Math.PI*2/3;addFire({x:info.x,y:info.y},{x:info.x+Math.cos(a)*info.radius,y:info.y+Math.sin(a)*info.radius},22,4,40);}damageSource='block';}};
+ 
  const deploy=deployDrone;deployDrone=function(manual=false){const ok=deploy();if(ok&&manual)ringManualCast('DRN');return ok;};
  const begin=beginCataclysm;beginCataclysm=function(){if(state!=='play')return false;buildRingFinale();for(const [id,loot] of ringNabLoot)if(loot.value>0)ringBaseGem(loot.x,loot.y,loot.value,id,loot.units);ringNabLoot.clear();const ok=begin();ringShadows.length=ringAftershocks.length=ringPulses.length=0;return ok;};
  

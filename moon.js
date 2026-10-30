@@ -49,11 +49,11 @@ function installMoon(){
  
  
  
- captureNab=function(){const n=nab;if(!n||n.stage!=='vortex')return;const list=enemies,bx=n.b.x,by=n.b.y,r2=n.radius*n.radius;let count=0;for(let i=0;i<list.length;i++){const e=list[i];if(e.hp<=0||e.captured||e.reflector)continue;const dx=e.x-bx,dy=e.y-by,d2=dx*dx+dy*dy;if(d2>r2)continue;const d=Math.sqrt(d2);e.nabDirX=d>1?dx/d:Math.cos(e.id);e.nabDirY=d>1?dy/d:Math.sin(e.id);snapshotNabIntake(e,n);if(e.emerge>0&&e.hive)e.hive.crawlers=Math.max(0,e.hive.crawlers-1);e.emerge=0;unlinkGrid(e);e.captured=true;e.nabOwner=n.id;e.x=bx;e.y=by;n.captured++;count++;}pullMetrics.captured+=count;};
+ 
  
  const oldUpdateArsenal=updateArsenal;
  updateArsenal=function(dt){automaticBurstUsed=false;if(nab&&!namCores.includes(nab))namCores.push(nab);for(let i=namBursts.length-1;i>=0;i--){namBursts[i].life-=dt;if(namBursts[i].life<=0)namBursts.splice(i,1);}nabFx=null;nab=null;oldUpdateArsenal(dt);for(let i=namCores.length-1;i>=0;i--){const n=namCores[i];nab=n;n.t+=dt;if(n.stage==='flight'&&n.t>=GAME.abilities.nab.flight){n.stage='vortex';n.t=0;captureNab();playWeaponSound('nabLand');}else if(n.stage==='vortex'){n.captureTick=(n.captureTick||0)+dt;if(n.captureTick>=.05){n.captureTick%=.05;captureNab();}if(n.t>=GAME.abilities.nab.pullDuration){detonateNab();}}}nab=namCores[0]||null;nabFx=namBursts[0]||null;liveVortices=0;for(const core of namCores)if(core.stage==='vortex')liveVortices++;updateMoonCasts(dt);updateAbilityDock(dt);};
- const oldDetonate=detonateNab;detonateNab=function(){const n=nab;if(!n)return;oldDetonate();if(nabFx){if(namBursts.length>=8)namBursts.shift();namBursts.push(nabFx);}const i=namCores.indexOf(n);if(i>=0)namCores.splice(i,1);nab=namCores[0]||null;};
+ 
  
  
  

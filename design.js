@@ -125,9 +125,9 @@ function installDesignV33(){
  updateConvergenceAutos=function(dt){for(const k of ['SWP','NAM'])if(autoEnabled(k)){p.autoTimers[k]-=dt;if(p.autoTimers[k]<=0){const ok=k==='SWP'?convergenceSweepVolley(false):castConvergenceNAM(false);p.autoTimers[k]=ok?p[ringTempo[k]]:.25;}}};
  
  
- const repeat=repeatConvergenceNAM;repeatConvergenceNAM=function(j){const before=namCores.length;repeat(j);if(namCores.length>before){const n=namCores.at(-1);n.b.x=j.x;n.b.y=j.y;n.t=0;}};
- const capture=captureNab;captureNab=function(){const n=nab;if(!n||n.stage!=='vortex')return;const tidal=p.legendRanks.tidalLock,horizon=p.legendRanks.eventHorizon;p.legendRanks.tidalLock=p.legendRanks.eventHorizon=0;try{capture();}finally{p.legendRanks.tidalLock=tidal;p.legendRanks.eventHorizon=horizon;}if(tidal){let caught=0;for(let i=hostile.length-1;i>=0;i--){const b=hostile[i];if((b.x-n.b.x)**2+(b.y-n.b.y)**2<=n.radius**2){caught++;recycle(hostile,i);}}if(caught){n.projectileGrowth=(n.projectileGrowth||0)+caught;n.radius=n.baseRadius*(1+n.projectileGrowth*.01);n.damage=(n.originalDamage??=n.damage)*(1+n.projectileGrowth*.01);n.perUnit=(n.originalPerUnit??=n.perUnit)*(1+n.projectileGrowth*.01);ringCoreCount=-1;}}};
- const detonate=detonateNab;detonateNab=function(){const n=nab;if(!n)return;const final=!p.namMythic||n.cycle>=2;detonate();if(final&&designNode('namTidalWake'))hitCircle(n.b.x,n.b.y,n.radius*1.25,(n.damage+Math.pow(n.captured,p.massExponent)*8*n.perUnit)*.20,'nab');};
+ 
+ 
+ 
  
  
  const hurt=damageEnemy;damageEnemy=function(e,amount,source=damageSource,x=p.x,y=p.y){

@@ -62,7 +62,7 @@ function initConvergenceUI(){
 function installConvergenceArt(){
  drawCLRPreview=drawConvergenceCLRPreview;drawCLR=drawConvergenceCLR;drawWeaponAftermath=drawConvergenceAftermath;drawExpansionGround=drawConvergenceFire;drawShields=function(){drawConvergenceShields();drawConvergencePrimeMarkers();};
  const radius=relicRadius;relicRadius=function(s,r,label){ctx.save();radius(s,r,'');ctx.restore();};
- const arsenal=drawArsenal;drawArsenal=function(){arsenal();drawConvergencePickups();};
+ 
  const probes=buildRelicProbes;buildRelicProbes=function(){const ok=probes();buildConvergenceProbeAtlas();return ok;};
  if(typeof Image!=='undefined'){const img=new Image();img.onload=()=>{convergenceProbeArt=img;convergenceProbeReady=true;buildRelicProbes();initSwarmGPU();sceneDirty=true;};img.onerror=()=>{convergenceProbeReady=true;};img.src='art/probes-v29.webp';}
  maybeDropPowerup=maybeConvergencePowerup;collectPowerup=collectConvergencePowerup;

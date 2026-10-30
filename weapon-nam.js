@@ -73,3 +73,19 @@ function spawnNam(end,auto=!!castContext?.auto,mass=0,cycle=0){
  if(namCores.length>=SIEGE.coreLimit||namCores.filter(n=>!!n.auto===auto).length>=16)return false;const boost=1+(p.accretionCharge||0),factor=castFactor(auto),radius=p.nabRadius*(auto?CONVERGENCE.namRadius:1),n={stage:'flight',a:{x:p.x,y:p.y},b:ringClampPoint({x:end.x,y:end.y},4),t:0,radius,baseRadius:radius,auto,damage:p.nabDamage*combatScale()*boost*factor,perUnit:p.nabPerUnit*combatScale()*boost*factor,captured:mass,cycle,firstUnit:null,linkedCapture:true,id:++nabCastId};namCores.push(n);nab=namCores[0];return true;
 }
 function updateNabIntake(dt){for(const q of namIntake)if(q.life>0)q.life=Math.max(0,q.life-dt)}
+function captureNab__Convergence(){captureRingNAM();const n=nab;if(!n||n.stage!=='vortex')return;if(legendRank('eventHorizon')){const r=Math.min(n.baseRadius*1.45,n.baseRadius*(1+Math.sqrt(n.captured)*.015));if(r>n.radius){n.radius=r;ringCoreCount=-1;}}if(legendRank('tidalLock'))for(let i=hostile.length-1;i>=0;i--){const b=hostile[i];if((b.x-n.b.x)**2+(b.y-n.b.y)**2<=n.radius**2){n.captured+=2;recycle(hostile,i);}}}
+function captureNab(){const n=nab;if(!n||n.stage!=='vortex')return;const tidal=p.legendRanks.tidalLock,horizon=p.legendRanks.eventHorizon;p.legendRanks.tidalLock=p.legendRanks.eventHorizon=0;try{captureNab__Convergence();}finally{p.legendRanks.tidalLock=tidal;p.legendRanks.eventHorizon=horizon;}if(tidal){let caught=0;for(let i=hostile.length-1;i>=0;i--){const b=hostile[i];if((b.x-n.b.x)**2+(b.y-n.b.y)**2<=n.radius**2){caught++;recycle(hostile,i);}}if(caught){n.projectileGrowth=(n.projectileGrowth||0)+caught;n.radius=n.baseRadius*(1+n.projectileGrowth*.01);n.damage=(n.originalDamage??=n.damage)*(1+n.projectileGrowth*.01);n.perUnit=(n.originalPerUnit??=n.perUnit)*(1+n.projectileGrowth*.01);ringCoreCount=-1;}}}
+function castConvergenceNAM__base(manual=false){
+ if(!hasWeapon('NAM')||manual&&p.nabCd>0)return 0;const count=Math.min(12,p.namCasts||1),base=manual?nabTarget():null,range=p.nabRange*(manual?1:CONVERGENCE.namReach);let fired=0;const targets=[];
+ for(let i=0;i<count&&namCores.length<SIEGE.coreLimit;i++){
+  let q;if(manual){const angle=i*2.399,r=i?Math.min(p.nabRadius*.9,Math.sqrt(i)*p.nabRadius*.45):0;q={x:base.x+Math.cos(angle)*r,y:base.y+Math.sin(angle)*r};}
+  else{const prior=p.nabRange;p.nabRange=range;q=denseNamTarget(0);p.nabRange=prior;}
+  targets.push(q);const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d>range){q.x=p.x+dx/d*range;q.y=p.y+dy/d*range;}if(spawnNam(q,!manual))fired++;
+ }
+ if(fired){if(manual){p.nabCd=p.nabCooldown;p.accretionCharge=0;ringManualCast('NAM');}playWeaponSound('nabThrow');}return fired;
+}
+function castConvergenceNAM(manual=false){if(!manual||state!=='play'||drop>0||!p||p.nabCd>0||!nvnCan('NAM')){if(manual&&p&&p.nabCd<=0&&!nvnCan('NAM'))nvnFailure=.6;return 0;}const fired=castConvergenceNAM__base(true);if(fired)nvnPay('NAM');return fired;}
+function detonateNab(){const n=nab;if(!n)return;const final=!p.namMythic||n.cycle>=2;detonateConvergenceNAM();if(final&&designNode('namTidalWake'))hitCircle(n.b.x,n.b.y,n.radius*1.25,(n.damage+Math.pow(n.captured,p.massExponent)*8*n.perUnit)*.20,'nab');}
+function repeatConvergenceNAM__base(j){if(namCores.length>=SIEGE.coreLimit||namCores.filter(n=>!!n.auto===j.auto).length>=16)return;const n={stage:'vortex',a:{x:j.x,y:j.y},b:{x:j.x,y:j.y},t:1.45,radius:Math.min(j.radius,p.nabRadius*(j.auto?.55:1)*1.5),baseRadius:j.radius,auto:j.auto,damage:j.damage,perUnit:j.perUnit,captured:j.mass,cycle:j.cycle,firstUnit:null,linkedCapture:true,id:++nabCastId};namCores.push(n);const old=nab;nab=n;captureNab();nab=old||n;ringCoreCount=-1;}
+function repeatConvergenceNAM(j){const before=namCores.length;repeatConvergenceNAM__base(j);if(namCores.length>before){const n=namCores.at(-1);n.b.x=j.x;n.b.y=j.y;n.t=0;}}
+function drawArsenal(){drawSiegeNAM();drawConvergencePickups();}

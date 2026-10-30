@@ -167,7 +167,7 @@ function drawSiegeFinale(){
 }
 
 function installSiegeArt(){
- buildSiegeArt();preloadSiegeArt();drawGround=drawSiegeGround;drawCompactPilot=drawSiegePilot;relicMuzzle=siegeMuzzle;drawArsenal=drawSiegeNAM;drawRocks=drawSiegeSpires;buildRingFinale=buildSiegeFinale;drawCataclysm=drawSiegeFinale;relicBeam=siegeBeam;
+ buildSiegeArt();preloadSiegeArt();drawGround=drawSiegeGround;drawCompactPilot=drawSiegePilot;relicMuzzle=siegeMuzzle;drawRocks=drawSiegeSpires;buildRingFinale=buildSiegeFinale;drawCataclysm=drawSiegeFinale;relicBeam=siegeBeam;
  
  
  const oldTerrain=terrain;terrain=function(){return oldTerrain().filter(r=>!r.ringRidge);};

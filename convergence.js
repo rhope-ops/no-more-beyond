@@ -88,18 +88,10 @@ function selectConvergenceTargets(kind,count,range,x=p.x,y=p.y){
  for(const e of enemies){if(e.hp<=0||e.captured||e.emerge>0||ranged&&e.type!==4&&e.type<6)continue;const d2=(e.x-x)**2+(e.y-y)**2;if(d2>r2||kind==='hp'&&!autoVisible(e))continue;const score=kind==='hp'?e.hp:(kind==='ranged'&&!ranged&&ringRank('reson3')&&e.auraMask?1e12:0)-d2;let at=0;while(at<convergenceTargets.length){const q=convergenceTargets[at],other=kind==='hp'?q.hp:(kind==='ranged'&&!ranged&&ringRank('reson3')&&q.auraMask?1e12:0)-((q.x-x)**2+(q.y-y)**2);if(score>other)break;at++;}if(at>=count)continue;convergenceTargets.splice(at,0,e);if(convergenceTargets.length>count)convergenceTargets.pop();}
  return convergenceTargets;
 }
-function castConvergenceNAM(manual=false){
- if(!hasWeapon('NAM')||manual&&p.nabCd>0)return 0;const count=Math.min(12,p.namCasts||1),base=manual?nabTarget():null,range=p.nabRange*(manual?1:CONVERGENCE.namReach);let fired=0;const targets=[];
- for(let i=0;i<count&&namCores.length<SIEGE.coreLimit;i++){
-  let q;if(manual){const angle=i*2.399,r=i?Math.min(p.nabRadius*.9,Math.sqrt(i)*p.nabRadius*.45):0;q={x:base.x+Math.cos(angle)*r,y:base.y+Math.sin(angle)*r};}
-  else{const prior=p.nabRange;p.nabRange=range;q=denseNamTarget(0);p.nabRange=prior;}
-  targets.push(q);const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d>range){q.x=p.x+dx/d*range;q.y=p.y+dy/d*range;}if(spawnNam(q,!manual))fired++;
- }
- if(fired){if(manual){p.nabCd=p.nabCooldown;p.accretionCharge=0;ringManualCast('NAM');}playWeaponSound('nabThrow');}return fired;
-}
 
 
-function repeatConvergenceNAM(j){if(namCores.length>=SIEGE.coreLimit||namCores.filter(n=>!!n.auto===j.auto).length>=16)return;const n={stage:'vortex',a:{x:j.x,y:j.y},b:{x:j.x,y:j.y},t:1.45,radius:Math.min(j.radius,p.nabRadius*(j.auto?.55:1)*1.5),baseRadius:j.radius,auto:j.auto,damage:j.damage,perUnit:j.perUnit,captured:j.mass,cycle:j.cycle,firstUnit:null,linkedCapture:true,id:++nabCastId};namCores.push(n);const old=nab;nab=n;captureNab();nab=old||n;ringCoreCount=-1;}
+
+
 function fireConvergenceCLR(strength=1,auto=false,direction=null){
  if(!hasWeapon('CLR')||state!=='play'||drop>0||!auto&&p.pathCd>0)return false;
  const d=direction||clrDirection(),s=Math.max(.08,Math.min(1,strength)),range=p.pathRange*s*(auto?CONVERGENCE.clrReach:1),half=clrHalfAngle()*(auto?CONVERGENCE.clrArc:1),damage=p.pathDamage*combatScale()*(.35+.65*s)*castFactor(auto),x=p.x,y=p.y;
@@ -160,13 +152,13 @@ function installConvergence(){
  
  deployDrone=function(manual=true){if(!hasWeapon('DRN')||state!=='play'||drop>0||p.drnCd>0)return false;drnAim=false;const active=droneLife>0;droneLife=p.drnDuration;if(!active){droneAge=droneAngle=droneTick=droneFireTick=0;p.drnLastX=p.x;p.drnLastY=p.y;p.drnLastRadius=0;}p.drnCd=p.drnCooldown;ringManualCast('DRN');playWeaponSound('drnLaunch');return true;};
  
- siegeNamVolley=castConvergenceNAM;detonateNab=detonateConvergenceNAM;triggerAutoDrone=convergenceHunter;
+ siegeNamVolley=castConvergenceNAM;triggerAutoDrone=convergenceHunter;
  updateMoonCasts=function(dt){updateConvergenceSweeps(dt);updateConvergenceAutos(dt);};
  
  
  ringManualCast=function(k){if(ringRank('command5')){for(const other of convergenceAutos)if(other!==k&&p.autoTimers)p.autoTimers[other]=Math.max(0,p.autoTimers[other]-1);if(k!=='SWP')p.priorityTimer=Math.max(0,(p.priorityTimer||0)-1);}};
  
- const capture=captureNab;captureNab=function(){capture();const n=nab;if(!n||n.stage!=='vortex')return;if(legendRank('eventHorizon')){const r=Math.min(n.baseRadius*1.45,n.baseRadius*(1+Math.sqrt(n.captured)*.015));if(r>n.radius){n.radius=r;ringCoreCount=-1;}}if(legendRank('tidalLock'))for(let i=hostile.length-1;i>=0;i--){const b=hostile[i];if((b.x-n.b.x)**2+(b.y-n.b.y)**2<=n.radius**2){n.captured+=2;recycle(hostile,i);}}};
+ 
  
  installConvergenceEnemies();installConvergenceArt();
 }

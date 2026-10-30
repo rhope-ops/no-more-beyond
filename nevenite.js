@@ -59,7 +59,7 @@ function installNevenite(){
  
  $('start').onclick=start;$('again').onclick=start;
  
- const nam=castConvergenceNAM;castConvergenceNAM=function(manual=false){if(!manual||state!=='play'||drop>0||!p||p.nabCd>0||!nvnCan('NAM')){if(manual&&p&&p.nabCd<=0&&!nvnCan('NAM'))nvnFailure=.6;return 0;}const fired=nam(true);if(fired)nvnPay('NAM');return fired;};siegeNamVolley=castConvergenceNAM;
+ siegeNamVolley=castConvergenceNAM;
  const clr=fireCLR;fireCLR=fireConvergenceCLR=function(...args){if(!p||!nvnCan('CLR')){nvnFailure=.6;return false;}const ok=clr(...args);if(ok)nvnPay('CLR');return ok;};
  const collect=collectConvergencePowerup;collectConvergencePowerup=function(type){const result=collect(type);if(type===2)for(const g of nvnLoot)g.attract=true;return result;};
  const tick=update;update=function(dt){tick(dt);nvnUpdate(dt);};

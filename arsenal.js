@@ -17,8 +17,8 @@ function cancelAimBase(){cancelCLR();pathAim=false;dashAim=false;nabAim=false;la
 
 function updateArsenal(dt){updateNabIntake(dt);updateExpansion(dt);updateDrone(dt);updateOrbital(dt);p.nabCd=Math.max(0,p.nabCd-liveCooldownDt(dt));p.over=Math.max(0,p.over-dt);p.vacuum=Math.max(0,p.vacuum-dt);if(nabFx){nabFx.life-=dt;if(nabFx.life<=0)nabFx=null}if(nab){nab.t+=dt;if(nab.stage==='flight'&&nab.t>=GAME.abilities.nab.flight){nab.stage='vortex';nab.t=0;captureNab();playWeaponSound('nabLand');shake=Math.max(shake,6)}else if(nab.stage==='vortex'){nab.captureTick=(nab.captureTick||0)+dt;if(nab.captureTick>=.05){nab.captureTick%=.05;captureNab();}if(nab.t>=GAME.abilities.nab.pullDuration)detonateNab()}}for(let i=powerups.length-1;i>=0;i--){const q=powerups[i];q.life-=dt;const dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy;if(d2<75*75){q.x+=dx*dt*5;q.y+=dy*dt*5}if(d2<25*25){collectPowerup(q.type);recycle(powerups,i,powerupPool)}else if(q.life<=0)recycle(powerups,i,powerupPool)}}
 
-function captureNab(){for(const e of enemies)applyNabPull(e,0)}
-function detonateNab(){captureNab();const n=nab,damage=n.damage+Math.pow(n.captured,p.massExponent??.5)*8*(n.perUnit||0);damageSpireCircle(n.b.x,n.b.y,n.radius,damage,'nab');let totalXP=0,dead=0;for(let at=0,e=n.linkedCapture?n.firstUnit:enemies[0];e;e=n.linkedCapture?e.nabNext:enemies[++at]){if(e.hp<=0||!e.captured||e.nabOwner!==n.id)continue;e.captured=false;e.nabOwner=0;damageEnemy(e,damage,'nab',n.b.x,n.b.y);e.lastHit='nab';e.hit=.15;if(e.hp<=0){dead++}else{markGridDirty(e);let dx=e.nabDirX??Math.cos(e.id),dy=e.nabDirY??Math.sin(e.id);e.x=n.b.x+dx*20;e.y=n.b.y+dy*20;e.knockX=dx*540;e.knockY=dy*540;e.knockTime=.65}}nabFx={x:n.b.x,y:n.b.y,radius:n.radius,life:.6};nab=null;pickupNotice='';pickupNoticeUntil=0;if(p.singularityWake){p.dash=0;p.nextBlast=1.5}shake=24;burst(n.b.x,n.b.y,'#92dfff',20);playWeaponSound('nabBoom')}
+
+
 
 
 

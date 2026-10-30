@@ -61,7 +61,7 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 
 ## Current task
 <!-- Overwrite this section at every handoff. -->
-- Working on: 2.3–2.8, one owning file per weapon. BLK, SLC, SWP done; NAM next. Helpers: tools/alias.py (collapse NAME=OTHER aliases), tools/merge_helpers.py (drop a chain's layers, take declarations) for hand merges. extract.py also removes dead core declarations (the core script runs last and would override moved functions).
+- Working on: 2.3–2.8, one owning file per weapon. BLK, SLC, SWP, NAM done; DRN next. For any chain the hand-merge helpers can't do simply, use tools/staticchain.py (each former layer becomes a named function; same behavior by construction). Helpers: tools/alias.py (collapse NAME=OTHER aliases), tools/merge_helpers.py (drop a chain's layers, take declarations) for hand merges. extract.py also removes dead core declarations (the core script runs last and would override moved functions).
 - Equivalence reference: 948e786 (last commit with intended behavior changes). When you
   intentionally change behavior, commit it on its own and make that commit the new reference.
 - Deadline: playable build republished by 16:00 CT on 2026-10-30.

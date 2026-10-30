@@ -40,7 +40,7 @@ function installRefinement(){
  
  
  const originalArsenal=updateArsenal;updateArsenal=function(dt){originalArsenal(dt);for(const q of aftermath)if(q.life>0)q.life=Math.max(0,q.life-dt);for(const s of sweepEchoes)if(!s.weighted){s.weighted=true;addAftermath('line',s.a.x,s.a.y,s.b.x,s.b.y,s.width,'#ff6b19',1);}if(strike&&!strike.weighted){strike.weighted=true;addAftermath('line',strike.a.x,strike.a.y,strike.b.x,strike.b.y,strike.width||p.sweepWidth,'#ff6b19',1);}};
- const originalDetonate=detonateNab;detonateNab=function(){const n=nab;if(n)addAftermath('blast',n.b.x,n.b.y,0,0,n.radius,'#247bff',1);originalDetonate();};
+ 
  
  
  
