@@ -47,11 +47,11 @@ learned that isn't in the code. Uncommitted work is lost.
 
 ## Current task
 <!-- Overwrite this section at every handoff. -->
-- Working on: 2.3–2.8, one owning file per weapon (BLK first).
+- Working on: 2.3–2.8, one owning file per weapon. BLK done; SLC next.
 - Equivalence reference: 948e786 (last commit with intended behavior changes). When you
   intentionally change behavior, commit it on its own and make that commit the new reference.
 - Deadline: playable build republished by 16:00 CT on 2026-10-30.
 - Decisions recorded 2026-10-30: SLC/SWP Generation use placeholder values (flagged in the
   design doc); Omniversal sits above Mythic with game-changing card effects; how it is earned
   and its offer weight stay open (O-29), so Omniversal cards are never offered yet.
-- Next command: python3 tools/chains.py throwNab detonateNab captureNab updateArsenal
+- Next command: python3 tools/extract.py report <SLC function names> (candidate list: grep slice|Slice|dash|Dash|Shadow|Return in function names)

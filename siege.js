@@ -145,7 +145,7 @@ function installSiege(){
  const oldCasts=updateMoonCasts;updateMoonCasts=function(dt){const enabled=p.castNam;p.castNam=false;oldCasts(dt);p.castNam=enabled;if(enabled){castNamTimer-=dt;if(castNamTimer<=0&&!automaticBurstUsed){const n=siegeNamVolley();if(n)automaticBurstUsed=true;else castNamTimer=.15;}}};
  
  
- const emit=emitRingBullets;emitRingBullets=function(x,y,count,angle,spread,power=1){const available=Math.max(0,SIEGE.shotLimit-bullets.length),n=bullets.length;emit(x,y,Math.min(16,count,available),angle,spread,power);for(let i=n;i<bullets.length;i++){const b=bullets[i];b.age=0;b.startX=x;b.startY=y;b.width=Math.min(2.5,p.blkWidth*.45);b.pierce=Math.min(3,p.pierce);}};
+ 
  
  const awake=awakenSpire;awakenSpire=function(r,...args){const out=awake(r,...args),h=hives.get(hiveKey(r));if(h&&r.spawnRole==='boss'&&!h.siegeHull){h.hp=h.maxHp*=2;h.siegeHull=true;}return out;};
  

@@ -30,7 +30,7 @@ function swpCapacity(){return 100*swpCharges();}
 function slcEchoes(){return milestoneValue('SLC','generation','echoes',0);}
 function slcRefundPerEnemy(){return milestoneValue('SLC','recurrence','refundPerEnemy',0);}
 function slcCostFactor(){return 1-milestoneSum('SLC','force','nvnCostCut');}
-function blkExtraRoundEvery(){return milestoneValue('BLK','recurrence','extraRoundEvery',0);}
+
 
 // ---- Stat gains ------------------------------------------------------------------------------
 function compoundTo(s,u,t){

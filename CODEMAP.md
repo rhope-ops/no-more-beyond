@@ -95,21 +95,21 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 15 | `flourish.js` | 3 | 7 | 0 |
 | 16 | `drone.js` | 5 | 5 | 0 |
 | 17 | `orbital.js` | 5 | 8 | 0 |
-| 18 | `density.js` | 11 | 25 | 0 |
+| 18 | `density.js` | 10 | 24 | 0 |
 | 19 | `moon.js` | 12 | 16 | 4 |
 | 20 | `refinement.js` | 8 | 13 | 6 |
 | 21 | `sculpt.js` | 9 | 11 | 3 |
 | 22 | `pressure.js` | 7 | 19 | 3 |
-| 23 | `ring.js` | 59 | 66 | 13 |
+| 23 | `ring.js` | 59 | 65 | 13 |
 | 24 | `relic.js` | 38 | 48 | 4 |
-| 25 | `siege.js` | 19 | 33 | 10 |
-| 26 | `siege-art.js` | 29 | 26 | 1 |
-| 27 | `convergence.js` | 30 | 35 | 7 |
+| 25 | `siege.js` | 18 | 33 | 9 |
+| 26 | `siege-art.js` | 29 | 25 | 1 |
+| 27 | `convergence.js` | 29 | 33 | 7 |
 | 28 | `convergence-enemies.js` | 14 | 13 | 1 |
 | 29 | `convergence-art.js` | 12 | 17 | 5 |
 | 30 | `memory.js` | 18 | 20 | 2 |
 | 31 | `pyramid-data.js` | 18 | 0 | 0 |
-| 32 | `design.js` | 38 | 36 | 25 |
+| 32 | `design.js` | 36 | 33 | 24 |
 | 33 | `drafting.js` | 12 | 29 | 0 |
 | 34 | `card-copy.js` | 12 | 4 | 1 |
 | 35 | `astral.js` | 18 | 19 | 0 |
@@ -119,8 +119,14 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 39 | `fidelity.js` | 9 | 9 | 1 |
 | 40 | `live-optics.mjs` | 5 | 1 | 0 |
 | 41 | `live-hud.mjs` | 24 | 24 | 1 |
-| 42 | `live-interface.js` | 5 | 10 | 3 |
-| 43 | `index.html (inline core)` | 48 | 68 | 0 |
+| 42 | `live-interface.js` | 4 | 9 | 2 |
+| 43 | `weapon-blk.js` | 4 | 11 | 0 |
+| 44 | `weapon-slc.js` | 0 | 0 | 0 |
+| 45 | `weapon-swp.js` | 0 | 0 | 0 |
+| 46 | `weapon-nam.js` | 0 | 0 | 0 |
+| 47 | `weapon-drn.js` | 0 | 0 | 0 |
+| 48 | `weapon-clr.js` | 0 | 0 | 0 |
+| 49 | `index.html (inline core)` | 48 | 68 | 0 |
 
 Imported ES modules (via `live-hud.mjs`): `hud-model.mjs`, `hud-visuals.mjs`, `dilation-model.mjs`
 
@@ -143,7 +149,6 @@ Functions wrapped by 3+ files, in install order. The **last** file listed runs f
 | `awakenSpire` | `index.html (inline core)` | `ring.js` → `siege.js` → `design.js` |
 | `beginCataclysm` | `cataclysm.js` | `ring.js` → `siege.js` → `design.js` |
 | `captureNab` | `arsenal.js` | `moon.js` → `convergence.js` → `design.js` |
-| `emitRingBullets` | `ring.js` | `siege.js` → `design.js` → `live-interface.js` |
 | `ringManualCast` | `ring.js` | `convergence.js` → `memory.js` → `design.js` |
 | `terrain` | `index.html (inline core)` | `ring.js` → `siege-art.js` → `design.js` |
 | `timeScale` | `arsenal.js` | `convergence.js` → `design.js` → `live-interface.js` |

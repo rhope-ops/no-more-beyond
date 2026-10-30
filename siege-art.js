@@ -58,7 +58,7 @@ function buildSiegeLegArt(){
  for(const part of [[565,184,56,100],[550,276,65,86],[665,184,55,100],[685,278,63,84]]){const c=relicCanvas(64,100),g=c.getContext('2d');g.drawImage(relicArt.pilot,...part,0,0,64,100);siegeLegArt.push(c);}
 }
 function siegePose(){const walking=relicWalking()||Math.hypot(p.moveX||0,p.moveY||0)>.01;const dir=p.running?((Math.round(Math.atan2(.5*((p.moveX||0)+(p.moveY||0)),.866*((p.moveX||0)-(p.moveY||0)))/(Math.PI/4))+8)%8):relicPilotDirection();siegePilotPose.dir=dir;siegePilotPose.bob=walking?Math.cos((p.gaitPhase||0)*2)*(p.running?3:1.5):0;siegePilotPose.lean=p.running?(dir<2||dir===7?5:dir>3&&dir<7?-5:0):0;return siegePilotPose;}
-function siegeMuzzle(){const pose=siegePose(),m=relicMuzzles[pose.dir],scale=GAME.presentation.pilotScale*.24,bob=pose.bob*scale;let sx=(m[0]-128)*scale+pose.lean*scale,sy=(m[1]-360)*scale+bob;siegePilotMuzzle.x=p.x+sy+sx/1.73205;siegePilotMuzzle.y=p.y+sy-sx/1.73205;siegePilotMuzzle.sx=sx;siegePilotMuzzle.sy=sy;siegePilotMuzzle.dir=pose.dir;return siegePilotMuzzle;}
+
 function drawSiegeLimb(ax,ay,bx,by,art,width){const dx=bx-ax,dy=by-ay,len=Math.hypot(dx,dy);ctx.save();ctx.translate(ax,ay);ctx.rotate(Math.atan2(dy,dx)-Math.PI/2);ctx.drawImage(art,-width/2,-5,width,len+10);ctx.restore();}
 function drawSiegePilot(){
  if(!relicArt.pilot||siegeLegArt.length<4){drawRelicPilot();return;}

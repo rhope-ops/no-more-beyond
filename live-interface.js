@@ -5,13 +5,7 @@ function livePlayerDt(dt){return liveOVR.active&&!chronoActive()?dt/Math.max(.00
 function liveCooldownDt(dt){return liveOVR.active?dt/Math.max(.001,liveOVR.speed):dt;}
 function liveActivateOVR(){if(!p||state!=='play'||drop>0||developerPaused||!liveOVR.ready||!nvnCan('OVR'))return false;if(!nvnPay('OVR'))return false;liveOVR.active=true;liveOVR.ready=false;liveOVR.elapsed=liveOVR.recharge=0;sceneDirty=true;return true;}
 const liveBulletTravel={dt:0,x:0,y:0};
-function liveBulletStep(b,dt){
- const result=liveBulletTravel;result.dt=dt;result.x=result.y=0;
- if(!b.liveOvr||!liveOVR.active||b.liveExited)return result;
- const dx=b.x-p.x,dy=b.y-p.y,scale=liveHUDScale(),r=306*scale/Math.max(.01,cameraZoom);
- if(Math.hypot(.866*(dx-dy),.5*(dx+dy))>=r){b.liveExited=true;return result;}
- result.dt=livePlayerDt(dt);if(!chronoActive()){result.x=p.x-liveOVR.x;result.y=p.y-liveOVR.y;}return result;
-}
+
 function liveHUDScale(){return Math.min(.66,(W-30)/1040,(H-150)/730);}
 function liveSnapshot(){
  if(!p)return null;const o=liveOVR,charge=o.active?Math.max(0,1-o.elapsed/o.capacity):o.ready?1:Math.min(1,o.recharge/(o.capacity*3)),speed=liveWorldSpeed();
@@ -32,7 +26,7 @@ function installLiveInterface(){
  
  $('start').onclick=start;$('again').onclick=start;
  timeScale=()=>liveOVR.ticking?liveOVR.speed:liveWorldSpeed();
- const emit=emitRingBullets;emitRingBullets=function(...args){const n=bullets.length;emit(...args);for(let i=n;i<bullets.length;i++){bullets[i].liveOvr=liveOVR.active;bullets[i].liveExited=false;}};
+ 
  const tick=update;update=function(dt){
   if(!p||state!=='play'||drop>0)return tick(dt);
   const o=liveOVR;o.speed=liveWorldSpeed();const real=dt/Math.max(.001,o.speed);o.ticking=true;o.x=p.x;o.y=p.y;

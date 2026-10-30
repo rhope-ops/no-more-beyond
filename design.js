@@ -4,16 +4,9 @@ const designFragments=[],designTraces=[],designDeaths=[],designSnipers=[],design
 function designNode(id){return rank(id)||0;}
 function designSum(ids){return ids.reduce((n,id)=>n+designNode(id),0);}
 
-function designQueueFracture(e,b){
- const r=legendRank('shortDivision'),depth=[0,0,1,2][r],generation=b.generation||0;
- if(designFragments.length>=1600||!r||b.noFracture||b.fractured||generation>depth)return;
- b.fractured=true;const ids=[...(b.hits||[])];ids.push(e.id);
- designFragments.push({x:e.x,y:e.y,angle:Math.atan2(b.vy,b.vx),count:[0,2,3,5][r],damage:b.damage*[0,.25,.5,.75][r],generation:generation+1,ids,echo:b.echo,next:0});
-}
-function designFlushFragments(){
- let budget=120;while(designFragments.length&&budget>0&&bullets.length<SIEGE.shotLimit){const j=designFragments[0];while(j.next<j.count&&budget-->0&&bullets.length<SIEGE.shotLimit){const a=j.angle+(j.next-(j.count-1)/2)*.32,b=bulletPool.pop()||{hits:new Set()};b.liveOvr=liveOVR.active;b.liveExited=false;b.hits.clear();for(const id of j.ids)b.hits.add(id);Object.assign(b,{x:j.x,y:j.y,vx:Math.cos(a)*720,vy:Math.sin(a)*720,life:.5,damage:j.damage,pierce:0,width:p.blkWidth,generation:j.generation,echo:j.echo,fractured:false,noFracture:false,reflected:false,ricocheted:true,age:0,startX:j.x,startY:j.y});bullets.push(b);j.next++;}if(j.next>=j.count)designFragments.shift();else break;}
-}
-function designRicochet(b){if(!p||!designNode('blkRicochetLattice')||b.generation||b.ricocheted||b.reflected||b.hits.size<=b.pierce)return;let best=null,d2=250**2;for(const e of ringList(b.x,b.y,250)){const d=(e.x-b.x)**2+(e.y-b.y)**2;if(e.hp>0&&!b.hits.has(e.id)&&d<d2){best=e;d2=d;}}if(!best)return;const d=Math.sqrt(d2)||1;b.vx=(best.x-b.x)/d*720;b.vy=(best.y-b.y)/d*720;b.damage*=.35;b.life=.4;b.pierce=b.hits.size;b.ricocheted=true;b.noFracture=true;}
+
+
+
 function designInsideHex(dx,dy,r){dx=Math.abs(dx);dy=Math.abs(dy);return dx<=r&&dy<=Math.sqrt(3)*r/2&&Math.sqrt(3)*dx+dy<=Math.sqrt(3)*r;}
 function designShieldRank(){return legendRank('diffraction');}
 function designIntercept(){
@@ -157,8 +150,8 @@ function installDesignV33(){
  const repeat=repeatConvergenceNAM;repeatConvergenceNAM=function(j){const before=namCores.length;repeat(j);if(namCores.length>before){const n=namCores.at(-1);n.b.x=j.x;n.b.y=j.y;n.t=0;}};
  const capture=captureNab;captureNab=function(){const n=nab;if(!n||n.stage!=='vortex')return;const tidal=p.legendRanks.tidalLock,horizon=p.legendRanks.eventHorizon;p.legendRanks.tidalLock=p.legendRanks.eventHorizon=0;try{capture();}finally{p.legendRanks.tidalLock=tidal;p.legendRanks.eventHorizon=horizon;}if(tidal){let caught=0;for(let i=hostile.length-1;i>=0;i--){const b=hostile[i];if((b.x-n.b.x)**2+(b.y-n.b.y)**2<=n.radius**2){caught++;recycle(hostile,i);}}if(caught){n.projectileGrowth=(n.projectileGrowth||0)+caught;n.radius=n.baseRadius*(1+n.projectileGrowth*.01);n.damage=(n.originalDamage??=n.damage)*(1+n.projectileGrowth*.01);n.perUnit=(n.originalPerUnit??=n.perUnit)*(1+n.projectileGrowth*.01);ringCoreCount=-1;}}};
  const detonate=detonateNab;detonateNab=function(){const n=nab;if(!n)return;const final=!p.namMythic||n.cycle>=2;detonate();if(final&&designNode('namTidalWake'))hitCircle(n.b.x,n.b.y,n.radius*1.25,(n.damage+Math.pow(n.captured,p.massExponent)*8*n.perUnit)*.20,'nab');};
- const emit=emitRingBullets;emitRingBullets=function(...args){const n=bullets.length;emit(...args);for(let i=n;i<bullets.length;i++){const b=bullets[i];b.pierce=p.pierce;b.generation=0;b.fractured=false;b.noFracture=false;b.ricocheted=false;b.vx*=p.designSlugSpeed||1;b.vy*=p.designSlugSpeed||1;}};
- hitRifle=function(e,b,x,y){if(b.reflected)return;const before=e.hp;damageEnemy(e,b.damage*(b.hits.size&&designNode('blkPenetrator')?1.2:1),'block',x,y);if(before>e.hp||lastShieldBlocked)designQueueFracture(e,b);};
+ 
+ 
  const hurt=damageEnemy;damageEnemy=function(e,amount,source=damageSource,x=p.x,y=p.y){
   if(e.indivisible&&source!=='cataclysm'){if(e.emerge>0)return 0;const key=ringSource(source),res=e.designResistance[key]??.35;if(e.shieldHP>0){e.shieldHP=Math.max(0,e.shieldHP-amount*(1-res)*(key==='CLR'?8*(p.designShieldPressure||1):1));e.shieldLastHit=time;if(!e.shieldHP){e.designVulnerableUntil=time+8;e.shieldBrokenUntil=Infinity;}return 0;}amount*=3;if(time>=e.designVulnerableUntil){e.shieldHP=e.shieldMax;e.designVulnerableUntil=Infinity;return 0;}const taken=Math.min(e.hp,amount*criticalFactor(key));e.hp-=taken;damagePending+=taken;weaponTotals[weaponIndex(source)]+=taken;if(e.hp<=0)designFinalDefeated=true;return taken;}
   const before=e.hp,result=hurt(e,amount*(ringSource(source)==='CLR'&&findBlockingShield(e,x,y)?(p.designShieldPressure||1):1),source,x,y);if(before>0&&e.hp<=0&&(e.prime||e.bossKind>=0)&&designDeaths.length<24)designDeaths.push({x:e.x,y:e.y,life:.8,radius:40+e.r});return result;

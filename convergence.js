@@ -188,16 +188,8 @@ function updateConvergenceDrone(dt){
  }
  if(p.drnFire>0&&droneFireTick>=.5){droneFireTick%=.5;damageSource='drn';for(let i=0;i<Math.min(6,p.drnCount);i++){const a=droneAngle+i*Math.PI*2/Math.min(6,p.drnCount),r=wallRadius();addFire({x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r},{x:p.x+Math.cos(a+.45)*r,y:p.y+Math.sin(a+.45)*r},p.drnWidth,p.drnFireDuration,p.drnFire*castFactor(false));}damageSource='block';}
 }
-function fireConvergenceRifle(){
- const m=siegeMuzzle(),rail=p.vectorRailCharge?2.5:1,start=bullets.length,every=blkExtraRoundEvery(),count=p.count+(every&&(p.blkShots=(p.blkShots||0)+1)%every===0?1:0);emitRingBullets(m.x,m.y,count,aim,Math.min(.5,.055*Math.max(0,count-1)),rail*(p.over>0?2:1));
- for(let i=start;i<bullets.length;i++){bullets[i].pierce=p.pierce+(rail>1?2:0);bullets[i].echo=false;}
- p.vectorRailCharge=false;p.rifleFlash=.045;
- if(p.blkMythic&&rifleEchoes.length<CONVERGENCE.echoLimit)rifleEchoes.push({due:convergenceClock+.35,angle:aim,count:p.count,spread:Math.min(.5,.055*Math.max(0,p.count-1)),damage:p.damage*combatScale()*rail*(p.over>0?2:1),pierce:p.pierce,width:p.blkWidth});
-}
-function updateRifleEchoes(real){
- convergenceClock+=real;for(let i=0;i<rifleEchoes.length;){const e=rifleEchoes[i];if(e.due>convergenceClock){i++;continue;}rifleEchoes.splice(i,1);const x=p.x-Math.sin(e.angle)*13,y=p.y+Math.cos(e.angle)*13,start=bullets.length;emitRingBullets(x,y,e.count,e.angle,e.spread,1);for(let j=start;j<bullets.length;j++){const b=bullets[j];b.damage=e.damage;b.pierce=e.pierce;b.echo=true;}p.echoAim=e.angle;p.echoFlash=.07;}
- p.echoFlash=Math.max(0,(p.echoFlash||0)-real);
-}
+
+
 function installConvergence(){
  SIEGE.coreLimit=32;GAME.shared.limits.powerups=4;GAME.powerups=[{id:'mending',nick:'MENDING',color:'#a8d8bd',duration:8},{id:'overcharge',nick:'OVERCHARGE',color:'#ead4a1',duration:10},{id:'magnet',nick:'MAGNET',color:'#8bcedd',duration:0},{id:'surge',nick:'REACTOR SURGE',color:'#b1badd',duration:6}];GAME.compoundDraft.weaponVariants=16;GAME.compoundDraft.legendaries=12;GAME.compoundDraft.hybrids=4;GAME.automation={damage:.25,NAM:{radius:.55,reach:.5},SWP:{geometry:.6},DRN:{reach:.7},CLR:{reach:.65,arc:.7}};GAME.progression.firstLegendary=240;GAME.progression.firstMythic=480;GAME.upgradeCaps.convergence=6;
  ringLimits.dashRange=780;ringLimits.blastRadius=220;convergenceCards();
@@ -214,7 +206,7 @@ function installConvergence(){
  rightUp=function(e){mouse.x=e.clientX;mouse.y=e.clientY;const held=laser;laser=false;if(held&&state==='play'&&!developerPaused)convergenceSweepVolley(true);};
  deployDrone=function(manual=true){if(!hasWeapon('DRN')||state!=='play'||drop>0||p.drnCd>0)return false;drnAim=false;const active=droneLife>0;droneLife=p.drnDuration;if(!active){droneAge=droneAngle=droneTick=droneFireTick=0;p.drnLastX=p.x;p.drnLastY=p.y;p.drnLastRadius=0;}p.drnCd=p.drnCooldown;ringManualCast('DRN');playWeaponSound('drnLaunch');return true;};
  
- throwNab=function(){nabAim=false;if(state==='play'&&!developerPaused)return castConvergenceNAM(true);};siegeNamVolley=castConvergenceNAM;spawnNam=spawnConvergenceNAM;detonateNab=detonateConvergenceNAM;triggerAutoDrone=convergenceHunter;triggerAutoSweep=convergencePrioritySweep;fireRingRifle=fireConvergenceRifle;
+ throwNab=function(){nabAim=false;if(state==='play'&&!developerPaused)return castConvergenceNAM(true);};siegeNamVolley=castConvergenceNAM;spawnNam=spawnConvergenceNAM;detonateNab=detonateConvergenceNAM;triggerAutoDrone=convergenceHunter;triggerAutoSweep=convergencePrioritySweep;
  updateMoonCasts=function(dt){updateConvergenceSweeps(dt);updateConvergenceAutos(dt);};
  updateOrbital=function(dt){swpAutoFx=Math.max(0,swpAutoFx-dt);drnAutoFx=Math.max(0,drnAutoFx-dt);if(clrBeam){clrBeam.life-=dt;if(clrBeam.life<=0)clrBeam=null;}if(clrHolding)clrWindup=Math.min(GAME.swarmTuning.clrCharge,clrWindup+dt/timeScale());};
  
