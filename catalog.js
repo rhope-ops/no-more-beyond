@@ -27,10 +27,19 @@ const GAME = {
      echo:{offset:13,flash:.07}, // Postcognition echo rounds fire from beside the pilot
      ricochet:{radius:250,damage:.35,life:.4}, // Ricochet Lattice node
      fragments:{limit:1600,perFrame:120,spread:.32,life:.5}}, // Short Division children (budgeted per frame)
-    sweep: {autoDamage:460,name:'SWP',nick:'SWP',range:420,width:14,cooldown:9},
-    slice: {name:'SLC',nick:'SLC',range:300,width:5,cooldown:5,damage:470,blastRadius:85,blastDamage:280},
+    sweep: {autoDamage:460,name:'SWP',nick:'SWP',range:420,width:14,cooldown:9,
+     energy:100,aimDeadzone:4,wallInset:4,minDrag:18,fanSpread:.038,recastDelay:.15, // energy per charge/cast; pixels; radians between fan paths; seconds
+     travel:.12,linger:.45,widthDamageBonus:.3,heatDamage:1.75,fireWidth:.6, // sweep travel/fade seconds; +30% damage per +100% width
+     autoCastLimit:12,autoLinkLimit:12,autoEchoLimit:16,autoFx:.28,
+     auto:{cooldown:18,cycleCut:.1,coreBonus:.25,links:4,firstDelay:.35}, // legacy skill nodes swpControl/swpCycle/swpCore/swpLinks
+     ionTrace:{power:.15,limit:576}}, // Ion Trace node: lingering path damage
+    slice: {name:'SLC',nick:'SLC',range:300,width:5,cooldown:5,damage:470,blastRadius:85,blastDamage:280,
+     minRecharge:.10,maxRefund:.9,invulnerable:.8,effectLife:.4, // recharge floor and refund cap (Recurrence milestones), i-frames after a cast
+     returnVector:{damage:.25,window:.6}, // Return Vector node: free recast back along the path within the window
+     shadows:{limit:64,minRange:.6,rangeSpread:.4,duration:.45,durationSpread:.25}}, // shadow cuts: range/duration as fraction of dash range / seconds
     path:{name:'CLR',nick:'CLR',range:360,width:65,damage:640,cooldown:9,duration:5},
-    nab: {name:'NAM',nick:'NAM',range:260,radius:110,cooldown:14,damage:18,damagePerUnit:1.8,flight:.55,pullDuration:2,xpReduction:0}
+    nab: {name:'NAM',nick:'NAM',range:260,radius:110,cooldown:14,damage:18,damagePerUnit:1.8,flight:.55,pullDuration:2,xpReduction:0,
+     massDamage:8}
   },
   shared: {chrono:{nick:'Chrono',scale:.001},xp:{nick:'Fragments',pickupRadius:180,normal:1,heavy:3,boss:30},overcharge:{nick:'Over',duration:12,multiplier:2},limits:{enemies:60000,particles:180,fxPerFrame:40,powerups:4,crawlersPerHive:100,birthsPerFrame:120,loot:768,lootCell:16,deathCleanupPerFrame:768}},
   powerupPacing:{firstDropAfter:15,earlyFactor:.4,rampSeconds:120,earlyGap:18,lateGap:10,jitter:8},
@@ -58,7 +67,14 @@ GAME.nevenite={capacity:100,starting:100,costs:{SLC:30,CLR:50,NAM:75,OVR:100},lo
 GAME.abilities.overdrive={name:"Overdrive",nick:"OVR",key:"O",capacity:2,nvnCost:100,rechargeRatio:3,bubbleRadius:306,minWorldSpeed:.01,rampExponent:8}; // aiming speed is GAME.shared.chrono.scale // bubbleRadius also in dilation-model.mjs (ES module)
 
 // Legendary per-rank tables, indexed by rank (index 0 = not owned).
+// Cross-weapon hybrid cards.
+GAME.hybrids={
+ orbitalCage:{rings:2,radius:1.4,radiusStep:.45,autoScale:.7,damage:4,delay:.12,delayStep:.18}, // SWP through the DRN wall: DRN rings
+ tidalShear:{width:1.6} // manual SWP through a NAM vortex detonates it along the path
+};
 GAME.legends={
+ terminalBloom:{blastPerEnemy:.05},
+ refraction:{paths:[1,3,5,7],secondary:[1,.333,.666,1],mythicPaths:12,targets:2,delay:.12,stagger:.1,power:.65}, // SWP fan; shield refracts to 2 targets // SLC blast +5% per enemy inside it
  shortDivision:{children:[0,2,3,5],parentDamage:[0,.25,.5,.75],extraGenerations:[0,0,1,2]}
 };
 

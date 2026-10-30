@@ -68,7 +68,7 @@ function castConvergenceNAM__base(manual=false){
  if(fired){if(manual){p.nabCd=p.nabCooldown;p.accretionCharge=0;ringManualCast('NAM');}playWeaponSound('nabThrow');}return fired;
 }
 function castConvergenceNAM(manual=false){if(!manual||state!=='play'||drop>0||!p||p.nabCd>0||!nvnCan('NAM')){if(manual&&p&&p.nabCd<=0&&!nvnCan('NAM'))nvnFailure=.6;return 0;}const fired=castConvergenceNAM__base(true);if(fired)nvnPay('NAM');return fired;}
-function detonateNab(){const n=nab;if(!n)return;const final=!p.namMythic||n.cycle>=2;detonateConvergenceNAM();if(final&&designNode('namTidalWake'))hitCircle(n.b.x,n.b.y,n.radius*1.25,(n.damage+Math.pow(n.captured,p.massExponent)*8*n.perUnit)*.20,'nab');}
+function detonateNab(){const n=nab;if(!n)return;const final=!p.namMythic||n.cycle>=2;detonateConvergenceNAM();if(final&&designNode('namTidalWake'))hitCircle(n.b.x,n.b.y,n.radius*1.25,(n.damage+Math.pow(n.captured,p.massExponent)*GAME.abilities.nab.massDamage*n.perUnit)*.20,'nab');}
 function repeatConvergenceNAM__base(j){if(namCores.length>=SIEGE.coreLimit||namCores.filter(n=>!!n.auto===j.auto).length>=16)return;const n={stage:'vortex',a:{x:j.x,y:j.y},b:{x:j.x,y:j.y},t:1.45,radius:Math.min(j.radius,p.nabRadius*(j.auto?.55:1)*1.5),baseRadius:j.radius,auto:j.auto,damage:j.damage,perUnit:j.perUnit,captured:j.mass,cycle:j.cycle,firstUnit:null,linkedCapture:true,id:++nabCastId};namCores.push(n);const old=nab;nab=n;captureNab();nab=old||n;ringCoreCount=-1;}
 function repeatConvergenceNAM(j){const before=namCores.length;repeatConvergenceNAM__base(j);if(namCores.length>before){const n=namCores.at(-1);n.b.x=j.x;n.b.y=j.y;n.t=0;}}
 function drawArsenal(){drawSiegeNAM();drawConvergencePickups();}
