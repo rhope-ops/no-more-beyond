@@ -1,0 +1,104 @@
+{
+  "stable": true,
+  "gameIdsCorrect": true,
+  "allActiveRanksAndTiersCovered": true,
+  "preservedMatchCards": [
+    "BMR_short_division",
+    "BMR_postcognition",
+    "CLR_culmination",
+    "acquire_CLR",
+    "acquire_DRN",
+    "drnAutomation",
+    "NAM_tidal_lock",
+    "NAM_singularity",
+    "acquire_NAM",
+    "SLC_long_goodbye",
+    "SLC_legion",
+    "SWP_refraction",
+    "SWP_sunshard",
+    "acquire_SWP",
+    "swpAutomation",
+    "precognition",
+    "convergence",
+    "dysonSwarm",
+    "dysonSphere",
+    "accumulationLegend",
+    "arenaCollection"
+  ],
+  "mutationControls": [
+    {
+      "card": "BMR_force",
+      "metric": "ROUND DAMAGE",
+      "mutatedAfter": "999k",
+      "detected": true,
+      "mismatchCount": 1
+    },
+    {
+      "card": "NAM_event_horizon",
+      "metric": "CAPTURE RADIUS",
+      "mutatedAfter": "165",
+      "detected": true,
+      "mismatchCount": 2
+    },
+    {
+      "card": "DRN_diffraction",
+      "metric": "ORBIT INTERIOR",
+      "mutatedAfter": "NULLIFY",
+      "detected": true,
+      "mismatchCount": 1
+    },
+    {
+      "card": "BMR_force",
+      "metric": "runtime Force power",
+      "mutatedFrom": 0.2,
+      "mutatedTo": 0.21,
+      "detected": true,
+      "mismatchCount": 60
+    }
+  ],
+  "formatterExamples": [
+    {
+      "value": 106150,
+      "label": "ROUTE DAMAGE",
+      "formatted": "106.15k"
+    },
+    {
+      "value": 4.7,
+      "label": "CYCLE",
+      "formatted": "4.7s"
+    },
+    {
+      "value": 7227.2,
+      "label": "ROUND DAMAGE",
+      "formatted": "7,227.2"
+    },
+    {
+      "value": 0,
+      "label": "CRIT CHANCE",
+      "formatted": "0%"
+    },
+    {
+      "value": 204.9625,
+      "label": "SOURCE RANGE",
+      "formatted": "205"
+    },
+    {
+      "value": 2.2,
+      "label": "CRIT DAMAGE",
+      "formatted": "2.2×"
+    },
+    {
+      "value": 417.95,
+      "label": "THROW RANGE",
+      "formatted": "417.9"
+    },
+    {
+      "value": 1.265,
+      "label": "ROUND WIDTH",
+      "formatted": "1.26"
+    }
+  ],
+  "catalogUnchanged": true,
+  "observations": 1146,
+  "rowsSha256": "72ea7efaa719b11e0270a0386bcaa1b165ed8ed7b04ed2da72aecf6d2bb203e4"
+}

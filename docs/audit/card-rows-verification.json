@@ -1,0 +1,62 @@
+{
+  "a": {
+    "smoke": "PASS",
+    "equivalenceRef": "60dc0c4",
+    "equivalenceDigest": "1c7489eef779f993",
+    "equivalence": "EQUIVALENT",
+    "scenarioRef": "ea39337f1000fdbd907b67c2a495dc5dd273dd54",
+    "scenarioSeconds": 22.842,
+    "allSevenStable": true,
+    "pageErrors": 0,
+    "digests": {
+      "skills": "ec937f35eb44b77d",
+      "saves": "80aa2f668e774363",
+      "bosses": "21cc1bdad5e6833f",
+      "finale": "6614155d86850373",
+      "ovr": "761e5e73ca57f95c",
+      "cards": "6dd348b49c212c27",
+      "draw": "f49fd27848cf366e"
+    }
+  },
+  "b": {
+    "smoke": "PASS",
+    "equivalenceRef": "60dc0c4",
+    "equivalenceDigest": "1c7489eef779f993",
+    "equivalence": "EQUIVALENT",
+    "scenarioRef": "89a32f363e484ef68a503d868fcf51cd790f5f31",
+    "scenarioSeconds": 20.741,
+    "allSevenStable": true,
+    "pageErrors": 0,
+    "digests": {
+      "saves": "80aa2f668e774363",
+      "skills": "ec937f35eb44b77d",
+      "bosses": "21cc1bdad5e6833f",
+      "finale": "6614155d86850373",
+      "ovr": "761e5e73ca57f95c",
+      "cards": "6dd348b49c212c27",
+      "draw": "f49fd27848cf366e"
+    }
+  },
+  "lane": {
+    "base": "ea39337f1000fdbd907b67c2a495dc5dd273dd54",
+    "files": [
+      "data/card-rows.json",
+      "docs/audit/card-rows-full-scope.json",
+      "docs/audit/card-rows-measurements.json",
+      "docs/audit/card-rows-proof.json",
+      "docs/audit/card-rows-proof.md",
+      "docs/audit/card-rows-validation.json",
+      "docs/audit/card-rows-verification.json",
+      "docs/audit/card-rows.md",
+      "tests/conformance/card_probe.js",
+      "tests/conformance/prove_card_rows.py",
+      "tools/audit_cards.py",
+      "tools/card_rows.py"
+    ],
+    "allowed": true,
+    "gameFilesUnchanged": true,
+    "catalogSha256": "c76b6a26717548b993f94790747ce59f152d16f8c715c1633cf80b5c8891f8dd",
+    "latestMainObserved": "35ceef88d86bd58cd75ebd8d3657d8ee39412cc0",
+    "mainDrift": "Performance snapshot UI and version 40\u219241 only; no card values changed; branch stays on tested task base."
+  }
+}
