@@ -36,6 +36,7 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 | Card faces (plan 2.9, 2.10) | GPT (Codex) | done, merged 2026-10-30 | `docs/tasks/2.9-2.10-card-faces.md` |
 | Behavior coverage | GPT (Codex) | done, merged 2026-10-30 | `docs/tasks/coverage-scenarios.md` |
 | Conformance and performance audit | GPT (Codex) | `gpt/audit` → pull request | See `docs/tasks/conformance-audit.md` (new files only, plus its own coverage suite) |
+| Targeted legacy retirement check | GPT (Codex) | `gpt/legacy-cleanup` → pull request | User-assigned check of `card-copy.js`, `ring.js`, `design.js`; retain live code and record findings |
 
 - If your work needs a change in another lane's files, don't make it: write the need in your task
   brief or PR description.
@@ -63,6 +64,9 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 
 ## Current task
 <!-- Overwrite this section at every handoff. -->
+- GPT legacy check (2026-10-30, base `93e5791`): `tools/deadcode.py unreferenced card-copy.js ring.js design.js` found **zero removable functions** and produced no game-file diff, both in a disposable worktree and the cleanup branch. `tools/layers.py report` found no removable layer in those three files; its one candidate is the `normalizeSiegeBuild` declaration in `siege.js`, outside this requested file scope and retained.
+- **Do not remove `card-copy.js` from index.html:** `renderRingOffers` reads `cardCopyText` and `cardCopyRank`; `installAstral` captures `cardFaceText` as `ringCardDescription`; `nvnApplyCopy`, `astralMetricRows` and `xenoOfferStyle` also read `cardCopyRank`. The editor text overlay does not eliminate these dependencies. Runtime rendering of 50 definitions / 270 rank cases observed 750 `cardCopyEntry`, 2,728 `cardCopyRank` and 270 `cardCopyText` calls, with zero page errors. Card-text SHA256 before/after the no-op candidate pass was identical: `65651e9f276657f163ec303abc19dc5438b6adb052a7871589bacab283a4a5c3`.
+- Cleanup outcome: no eligible automatic deletion in the named files. Keeping the script/load order is deliberate; retiring its live helpers/tables would require a separately scoped card-text consolidation, not unreferenced-code deletion. No card wording or gameplay has changed. Verification before commit: `tools/smoke.py` → SMOKE PASS; `tools/equiv.py --ref 60dc0c4` → EQUIVALENT (`1c7489eef779f993`); `tools/equiv_scenarios.py --ref 93e5791320dcc7f3dbda3bde3be305f7391252fc` → EQUIVALENT, all seven scenarios stable with no errors (79.09 s here). No runtime file or index.html changed.
 - Published: v38 (GAME.version 38, commit 8e28946) republished to the game artifact on 2026-10-30 (artifact version 3, 92 files: index.html + every script, CSS, module, art, audio, font and asset index.html loads; 13 files were new since the previous publish: drafting.js, card-face.css, system-*.js, weapon-*.js). Published file set run in headless Chromium: run starts, 0 console errors, 0 failed requests. The live URL itself is private and was not loadable from this session.
 - Bench at publish (bmr-4000, headless): simMs 8.89, drawMs 2.28 vs README baseline 15.08 / 3.84 (both about 41% lower). Saved as bench/results/rebench-pre-publish-v37.json. README baseline not updated; decide whether to re-baseline.
 - Next: fix what GPT's audit (gpt/audit) finds; review its PR, run smoke + equiv, merge.
