@@ -1389,6 +1389,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "BMR"
  },
@@ -2432,6 +2433,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "BMR"
  },
@@ -2520,6 +2522,7 @@
    }
   ],
   "status": "Draft",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "BMR"
  },
@@ -2545,6 +2548,7 @@
    }
   ],
   "status": "Draft",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "BMR"
  },
@@ -2627,6 +2631,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "BMR"
  },
@@ -2666,6 +2671,7 @@
    }
   ],
   "status": "Draft",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "BMR"
  },
@@ -2702,6 +2708,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "BMR"
  },
@@ -4095,6 +4102,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "CLR"
  },
@@ -5138,6 +5146,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "CLR"
  },
@@ -5226,6 +5235,7 @@
    }
   ],
   "status": "Draft",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "CLR"
  },
@@ -5262,6 +5272,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "CLR"
  },
@@ -5301,6 +5312,7 @@
    }
   ],
   "status": "Draft",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "CLR"
  },
@@ -5326,6 +5338,7 @@
    }
   ],
   "status": "Draft",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "CLR"
  },
@@ -5357,6 +5370,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "CLR"
  },
@@ -5388,6 +5402,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "CLR"
  },
@@ -6781,6 +6796,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "DRN"
  },
@@ -7824,6 +7840,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "DRN"
  },
@@ -7912,6 +7929,7 @@
    }
   ],
   "status": "Draft",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "DRN"
  },
@@ -7937,6 +7955,7 @@
    }
   ],
   "status": "Draft",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "DRN"
  },
@@ -7981,6 +8000,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "DRN"
  },
@@ -8006,6 +8026,7 @@
    }
   ],
   "status": "Draft",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "DRN"
  },
@@ -8047,6 +8068,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "DRN"
  },
@@ -8078,6 +8100,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "DRN"
  },
@@ -8114,6 +8137,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "DRN"
  },
@@ -9507,6 +9531,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "NAM"
  },
@@ -10550,6 +10575,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "NAM"
  },
@@ -10638,6 +10664,7 @@
    }
   ],
   "status": "Draft",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "NAM"
  },
@@ -10682,6 +10709,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "NAM"
  },
@@ -10713,6 +10741,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "NAM"
  },
@@ -10738,6 +10767,7 @@
    }
   ],
   "status": "Draft",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "NAM"
  },
@@ -10774,6 +10804,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "NAM"
  },
@@ -10805,6 +10836,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "NAM"
  },
@@ -12198,6 +12230,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SLC"
  },
@@ -13591,6 +13624,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SLC"
  },
@@ -13679,6 +13713,7 @@
    }
   ],
   "status": "Draft",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SLC"
  },
@@ -13710,6 +13745,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SLC"
  },
@@ -13746,6 +13782,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SLC"
  },
@@ -13771,6 +13808,7 @@
    }
   ],
   "status": "Draft",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SLC"
  },
@@ -13802,6 +13840,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SLC"
  },
@@ -14845,6 +14884,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SWP"
  },
@@ -15888,6 +15928,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SWP"
  },
@@ -15976,6 +16017,7 @@
    }
   ],
   "status": "Draft",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SWP"
  },
@@ -16001,6 +16043,7 @@
    }
   ],
   "status": "Draft",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SWP"
  },
@@ -16073,6 +16116,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SWP"
  },
@@ -16098,6 +16142,7 @@
    }
   ],
   "status": "Draft",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SWP"
  },
@@ -16139,6 +16184,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SWP"
  },
@@ -16170,6 +16216,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SWP"
  },
@@ -16206,6 +16253,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SWP"
  },
@@ -16316,6 +16364,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": true,
   "weapon": "SYSTEM"
  },
@@ -16461,6 +16510,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": true,
   "weapon": "SYSTEM"
  },
@@ -16571,6 +16621,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": true,
   "weapon": "SYSTEM"
  },
@@ -16646,6 +16697,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": true,
   "weapon": "SYSTEM"
  },
@@ -16721,6 +16773,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": true,
   "weapon": "SYSTEM"
  },
@@ -17024,6 +17077,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SYSTEM"
  },
@@ -17612,6 +17666,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SYSTEM"
  },
@@ -17687,6 +17742,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": true,
   "weapon": "SYSTEM"
  },
@@ -17718,6 +17774,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SYSTEM"
  },
@@ -17749,6 +17806,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SYSTEM"
  },
@@ -17780,6 +17838,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SYSTEM"
  },
@@ -17811,6 +17870,7 @@
    }
   ],
   "status": "Built",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SYSTEM"
  },
@@ -17899,6 +17959,7 @@
    }
   ],
   "status": "Draft",
+  "subtitle": "",
   "unbounded": false,
   "weapon": "SYSTEM"
  }
