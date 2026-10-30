@@ -1,6 +1,13 @@
 # Design document changelog
 History for `docs/design.md`. The design doc states only current truth; what changed, when and why lives here. Newest first.
 
+## October 30, 2026: opening sequence specification
+- Recorded Tyler's approved Orbit → Arrival → Sensor → Alert → Emergence sequence in §2, including the ship/capsule, armored human and gel exit, investigating probe, warning perimeter and first swarm.
+- Added the exact Westerlund 1 / W243 e / italic Neven title, Omniversal-white styling, mission-history preamble and context-paced diagnostic feed.
+- Recorded first-enemy HUD reveal, persistent rifle fire after the first LMB activation, and hold-Space skip with a draining bar and an already-open sensor needle.
+- Updated player identity, controls, rifle and Spire/HUD cross-references. New open items O-30–O-32 retain unspecified timings, encounter values, mission-record semantics and input interactions; normal Spire rosters remain unchanged.
+- Documentation only: no game code, assets, deployment or preview site changed. Preview workflow discussed in chat is not an implementation assignment.
+
 ## October 30, 2026: restored lost decision
 - The October 29 restructure (b8d978e) overwrote a decision committed 18 minutes earlier by another session (18a9d87): Card Editor stat rows are the authoritative per-rank values. Restored into O-07.
 
