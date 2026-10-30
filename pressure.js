@@ -68,7 +68,7 @@ function installPressure(){
  
  
  // Disjoint pieces of one orbit wall. Drone count strengthens the wall without multiplying collisions.
- setDroneRays=function(){const count=Math.min(8,p.drnCount||1),r=wallRadius();for(let n=0;n<count;n++){const a=droneAngle+n*Math.PI*2/count,k=n*8;droneRays[k]=p.x+Math.cos(a)*r;droneRays[k+1]=p.y+Math.sin(a)*r;droneRays[k+2]=p.x+Math.cos(a+Math.PI*2/count)*r;droneRays[k+3]=p.y+Math.sin(a+Math.PI*2/count)*r;}};
+ 
  
  
  installPressureArt();

@@ -328,19 +328,8 @@ function relicRadius(s,r,label){
 
 
 
-function drawRelicDrone(){
- if(!p||droneLife<=0)return;const r=wallRadius(),deploy=smooth(Math.min(1,droneAge/.35)),fade=Math.min(1,droneLife*4),z=1/cameraZoom,s=screenPoint(p.x,p.y),radius=r*deploy;
- ctx.save();ctx.globalAlpha=fade;ctx.strokeStyle='#147b9852';ctx.lineWidth=11*z;ctx.beginPath();ctx.ellipse(s.x,s.y,radius*1.225,radius*.707,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#71daeb';ctx.lineWidth=3.5*z;ctx.stroke();ctx.strokeStyle='#e2fffa';ctx.lineWidth=1.1*z;ctx.stroke();
- const visible=Math.min(128,p.drnCount),size=16*z;for(let i=0;i<visible;i++){const a=droneAngle+i*Math.PI*2/visible,q=screenPoint(p.x+Math.cos(a)*radius,p.y+Math.sin(a)*radius);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(Math.atan2(Math.cos(a)*.707,-Math.sin(a)*1.225));ctx.drawImage(droneSprite,-size/2,-size/2,size,size);ctx.restore();}
- if(p.drnCount>128){ctx.font='500 '+11*z+'px NMB';ctx.fillStyle='#d6f1e9';ctx.textAlign='center';ctx.fillText('DRN / '+p.drnCount,s.x,s.y-radius*.707-15*z);}ctx.restore();
-}
-function drawRelicHunters(){
- if(drnAutoFx<=0)return;const alpha=Math.min(1,drnAutoFx*8),z=1/cameraZoom,budget=signalQuiet?12:48,step=Math.max(1,Math.ceil(ringHunterRays.length/budget));ctx.save();
- for(let i=0;i<ringHunterRays.length;i+=step){const r=ringHunterRays[i],a=screenPoint(r.x,r.y),b=screenPoint(r.bx,r.by);a.y-=5*z;relicBeam(a.x,a.y,b.x,b.y,1.3*z,alpha);
-  if(r.half>.0001){const angle=Math.atan2(r.by-r.y,r.bx-r.x),len=Math.hypot(r.bx-r.x,r.by-r.y),left=screenPoint(r.x+Math.cos(angle-r.half)*len,r.y+Math.sin(angle-r.half)*len),right=screenPoint(r.x+Math.cos(angle+r.half)*len,r.y+Math.sin(angle+r.half)*len);ctx.globalAlpha=alpha;ctx.fillStyle='#2b879b22';ctx.strokeStyle='#8dd4dfb0';ctx.lineWidth=1.1*z;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(left.x,left.y);ctx.lineTo(right.x,right.y);ctx.closePath();ctx.fill();ctx.stroke();}
-  ctx.globalAlpha=alpha;const phase=Math.max(0,1-drnAutoFx/.32),x=a.x+(b.x-a.x)*Math.min(1,phase*5),y=a.y+(b.y-a.y)*Math.min(1,phase*5);ctx.drawImage(relicGlow,x-7*z,y-7*z,14*z,14*z);
- }ctx.restore();
-}
+
+
 function drawRelicAftermath(){
  for(const q of aftermath){if(q.life<=0||!visible(q.x,q.y,q.size+400))continue;const t=1-q.life/q.duration,z=1/cameraZoom;ctx.save();ctx.globalAlpha=(1-t)*.75;
   if(q.kind==='line'){line(q.x,q.y,q.bx,q.by,'#12334188',Math.max(3*z,q.size*.5));line(q.x,q.y,q.bx,q.by,'#78d6df',1.3*z);}

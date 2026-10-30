@@ -23,7 +23,7 @@ function hasMilestone(k,path){return !!GAME.paths.milestones[k]?.[path];}
 // Weapon behaviors read these instead of rank arithmetic.
 function clrChargeTime(){return milestoneValue('CLR','recurrence','chargeTime',GAME.paths.baseChargeTime);}
 
-function drnOrbits(){return milestoneValue('DRN','recurrence','orbits',2);}
+
 
 
 

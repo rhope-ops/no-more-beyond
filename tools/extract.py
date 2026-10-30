@@ -125,6 +125,11 @@ def plan(names):
         if not why and decl is None:
             why = 'unsupported shape'
         if not why:
+            for g, tt in list(src.items()) + [('core', core)]:
+                lm = re.search(r'(?:^|(?<=[;}\n]))\s*(?:let|var|const)\s+([^;]*)', tt)
+                for lm in re.finditer(r'(?:^|(?<=[;}\n]))[ \t]*(?:let|var|const)\s+[^;]*?(?<![\w$.])' + re.escape(n) + r'(?![\w$])\s*(?:=|,|;)', tt):
+                    why = f'top-level let/var/const {n} in {g} (remove it first)'
+        if not why:
             inst, loc = installer_locals(src, f, s)
             inner = set(re.findall(r'(?:const|let|var)\s+([A-Za-z_$][\w$]*)', stmt)) | set(re.findall(r'(?:(?:const|let|var)\s+|,)\s*([A-Za-z_$][\w$]*)\s*=(?![=>])', stmt))
             params = set(re.findall(r'[A-Za-z_$][\w$]*', re.match(r'[^(]*\(([^)]*)\)', decl).group(1)))

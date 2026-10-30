@@ -9,26 +9,10 @@ function designSum(ids){return ids.reduce((n,id)=>n+designNode(id),0);}
 
 function designInsideHex(dx,dy,r){dx=Math.abs(dx);dy=Math.abs(dy);return dx<=r&&dy<=Math.sqrt(3)*r/2&&Math.sqrt(3)*dx+dy<=Math.sqrt(3)*r;}
 function designShieldRank(){return legendRank('diffraction');}
-function designIntercept(){
- if(!p)return;const manual=droneLife>0,micro=autoEnabled('DRN'),rank=designShieldRank(),radius=manual?wallRadius()*(p.drnMythic?1.64:1):wallRadius()*.55/(p.designOrbitRadius||1),enabled=manual&&time<(p.projectileNullUntil||0)||rank&&(manual||micro);
- if(!enabled)return;for(let i=hostile.length-1;i>=0;i--){const b=hostile[i],r=radius+6,inside=(b.x-p.x)**2+(b.y-p.y)**2<=r*r;if(!inside)continue;
-  if(rank>=2){const d=Math.hypot(b.vx,b.vy)||1;designReflections.push({x:b.x,y:b.y,vx:-b.vx/d*460,vy:-b.vy/d*460,life:1.5,damage:p.drnDamage*combatScale()*(manual?1:.5),hits:new Set()});if(designReflections.length>1800)designReflections.shift();}recycle(hostile,i);
- }
-}
-function designDroneDamage(dt,micro=false){
- const r=wallRadius()*(micro?.55/(p.designOrbitRadius||1):1),count=Math.max(1,p.drnCount||1),rings=p.drnMythic&&!micro?3:1;
- const damage=p.drnDamage*combatScale()*dt*5*(micro?.5:1)*(micro?p.designMicroPower:p.designOrbitPower);
- for(const e of ringList(p.x,p.y,r*1.65+60)){if(e.hp<=0||e.captured||e.emerge>0)continue;let hits=0;for(let j=0;j<rings;j++){const rr=r*(1+j*.32),a=(micro?-time*2.5:droneAngle),theta=Math.atan2(e.y-p.y,e.x-p.x)-a,near=Math.abs(Math.atan2(Math.sin(theta*count),Math.cos(theta*count)))/count,dist=Math.hypot(e.x-p.x,e.y-p.y);if(Math.abs(dist-rr)<p.drnWidth+e.r+8&&near<Math.min(Math.PI/count,.15+e.r/Math.max(30,rr)))hits++;}if(hits)damageEnemy(e,damage*hits,'drn',p.x,p.y);}
-}
-function designUpdateDrone(dt){
- p.drnCd=Math.max(0,p.drnCd-liveCooldownDt(dt));if(droneLife>0){const was=droneLife,active=Math.min(dt,was);droneLife=Math.max(0,was-dt);droneAge+=active;droneAngle+=active*Math.PI*2/2;droneTick+=active;if(droneTick>=.05){designDroneDamage(droneTick);droneTick=0;}if(!droneLife&&designNode('drnConvergentOrbit')){hitCircle(p.x,p.y,wallRadius(),p.drnDamage*combatScale()*.35,'drn');p.designClosingLife=.3;}}
- if(autoEnabled('DRN')){p.microTick=(p.microTick||0)+dt;if(p.microTick>=.08){designDroneDamage(p.microTick,true);p.microTick=0;}}
- designIntercept();
-}
-function designHunter(){
- const target=selectConvergenceTargets('hp',1,p.drnRange*1.7)[0];if(!target)return false;const a=time*.5+((p.hunterIndex=(p.hunterIndex||0)+1)%Math.max(1,p.drnCount))*Math.PI*2/Math.max(1,p.drnCount),x=p.x+Math.cos(a)*28,y=p.y+Math.sin(a)*28,d=Math.hypot(target.x-x,target.y-y)||1;
- designSnipers.push({x,y,vx:(target.x-x)/d*1000,vy:(target.y-y)/d*1000,life:Math.min(1.5,(d+50)/1000),damage:p.drnDamage*5*combatScale()*p.designSniperPower,hits:new Set()});return true;
-}
+
+
+
+
 
 
 function designCLR(strength=1,auto=false,direction=null){
@@ -93,10 +77,7 @@ function designApplyNodes(){
  p.cardChoices=3+n('utilityPossibility');p.rerolls=n('utilityRevision');p.banishes=n('utilityErasure');p.max*=1+.10*sum('utilityVitalFrame','utilityReinforcedFrame');p.regen+=.25*n('utilityRecoveryCycle');p.armor+=n('utilityPlatedFrame');p.xpBonus*=1+.05*sum('utilityAssimilationReserve','utilityExperienceReserve');p.magnet*=1+.10*n('utilityCollectionReach');p.collectionBase=p.magnet;p.baseMoveSpeed*=1+.05*n('utilityLightFrame');p.luck*=1+.10*n('utilityForesight');p.hp=p.max;
  GAME.abilities.nab.pullDuration=namPullDuration();
 }
-function designDrawDrone(){
- if(!p)return;const modes=[];if(hasWeapon('DRN')&&droneLife<=0)modes.push([28,time*.5,1,.8,false]);if(droneLife>0)modes.push([wallRadius(),droneAngle,p.drnMythic?3:1,1]);if(p.designClosingLife>0)modes.push([wallRadius()*p.designClosingLife/.3,droneAngle,1,1]);if(autoEnabled('DRN'))modes.push([wallRadius()*.55/(p.designOrbitRadius||1),-time*2.5,1,.62]);const z=1/cameraZoom;
- ctx.save();for(const [r,angle,rings,scale,laser=true] of modes){const count=Math.max(1,Math.min(24,p.drnCount||1));for(let j=0;j<rings;j++)for(let i=0;i<count;i++){const a=angle+i*Math.PI*2/count,rr=r*(1+j*.32),q=screenPoint(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr),size=19*z*scale;ctx.fillStyle='#e2faff';ctx.beginPath();ctx.ellipse(q.x,q.y,8*z*scale,4*z*scale,0,0,Math.PI*2);ctx.fill();if(laser)siegeBeam(q.x,q.y-22*z*scale,q.x,q.y,2*z*scale);ctx.drawImage(siegeDroneBody,q.x-size/2,q.y-size/2-22*z*scale,size,size);}}ctx.restore();
-}
+
 function designHex(x,y,r){ctx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3,qx=x+Math.cos(a)*r,qy=y+Math.sin(a)*r;if(!i)ctx.moveTo(qx,qy);else ctx.lineTo(qx,qy);}ctx.closePath();}
 function designDrawArtillery(){ctx.save();for(const s of artilleryShells){if(!visible(s.x,s.y,100))continue;ctx.globalAlpha=s.hit?Math.max(0,s.blast/.3):.85;designHex(s.x,s.y,s.radius);ctx.fillStyle='#db18352b';ctx.fill();ctx.strokeStyle='#ff536b';ctx.lineWidth=2/cameraZoom;ctx.stroke();designHex(s.x,s.y,6/cameraZoom);ctx.stroke();}ctx.restore();}
 function designDrawExtras(){
@@ -119,9 +100,9 @@ function installDesignV33(){
  const render=renderOffers;renderOffers=function(){render();if(!p||!designNode('utilityConsideration')||p.draftRedrawn)return;for(let i=0;i<currentOffers.length;i++){const slot=$('cards').children[i],b=document.createElement('button');b.className='banish-card';b.textContent='REDRAW THIS CARD / FREE';b.onclick=()=>{if(state!=='upgrade'||p.draftRedrawn)return;const pool=eligibleUpgrades().filter(u=>!currentOffers.some(o=>o.key===u.key));if(!pool.length)return;currentOffers[i]=ringOffer(weightedRingChoice(pool));p.draftRedrawn=true;renderOffers();};slot.append(b);}};
  $('start').onclick=start;$('again').onclick=start;
  criticalFactor=criticalSiege=()=>Math.random()<Math.min(1,p.sharedCrit||.05)?(p.sharedCritDamage||2):1;
- ringManualCast=()=>{};beginDroneAim=()=>{cancelAim();mouse.down=false;return deployDrone();};chronoActive=()=>!!(dashAim||nabAim||laser||clrHolding||pathAim);timeScale=()=>chronoActive()?GAME.shared.chrono.scale:1;
- deployDrone=function(){if(!hasWeapon('DRN')||state!=='play'||drop>0||p.drnCd>0)return false;drnAim=false;droneLife=drnOrbits()*2;droneAge=droneAngle=droneTick=0;p.drnCd=p.drnCooldown;p.projectileNullUntil=time+.25;designIntercept();playWeaponSound('drnLaunch');return true;};
- const wall=wallRadius;wallRadius=()=>wall()*(p?.designOrbitRadius||1);updateDrone=updateConvergenceDrone=designUpdateDrone;convergenceHunter=designHunter;fireCLR=fireConvergenceCLR=designCLR;
+ ringManualCast=()=>{};chronoActive=()=>!!(dashAim||nabAim||laser||clrHolding||pathAim);timeScale=()=>chronoActive()?GAME.shared.chrono.scale:1;
+ 
+ const wall=wallRadius;wallRadius=()=>wall()*(p?.designOrbitRadius||1);fireCLR=fireConvergenceCLR=designCLR;
  updateConvergenceAutos=function(dt){for(const k of ['SWP','NAM'])if(autoEnabled(k)){p.autoTimers[k]-=dt;if(p.autoTimers[k]<=0){const ok=k==='SWP'?convergenceSweepVolley(false):castConvergenceNAM(false);p.autoTimers[k]=ok?p[ringTempo[k]]:.25;}}};
  
  
@@ -147,7 +128,7 @@ function installDesignV33(){
  
  
  const smooth=updateDps;updateDps=function(dt){const before=displayDps;smooth(dt);displayDps=before+(dps-before)*(1-Math.exp(-dt/(dps>before?.20:.625)));};
- drawDrone=designDrawDrone;drawAutoDrone=()=>{};drawConvergenceDronePreview=()=>{};drawConvergenceArtillery=designDrawArtillery;drawReadyNotices=designDrawExtras;const aftermath=drawWeaponAftermath;drawWeaponAftermath=function(){aftermath();ctx.save();ctx.lineWidth=1/cameraZoom;let budget=48;for(const t of designTraces){if(!budget--)break;ctx.globalAlpha=t.life*.35;ctx.strokeStyle='#abd8ed';ctx.beginPath();ctx.moveTo(t.a.x,t.a.y);ctx.lineTo(t.b.x,t.b.y);ctx.stroke();}ctx.restore();};
+ drawConvergenceArtillery=designDrawArtillery;drawReadyNotices=designDrawExtras;const aftermath=drawWeaponAftermath;drawWeaponAftermath=function(){aftermath();ctx.save();ctx.lineWidth=1/cameraZoom;let budget=48;for(const t of designTraces){if(!budget--)break;ctx.globalAlpha=t.life*.35;ctx.strokeStyle='#abd8ed';ctx.beginPath();ctx.moveTo(t.a.x,t.a.y);ctx.lineTo(t.b.x,t.b.y);ctx.stroke();}ctx.restore();};
  
  drawConvergenceHostiles=function(){ctx.save();for(const kind of ['sniper','pulse','other']){ctx.beginPath();for(const b of hostile){if(!visible(b.x,b.y,40)||(b.kind==='sniper'?'sniper':b.kind==='pulse'?'pulse':'other')!==kind)continue;const d=Math.hypot(b.vx,b.vy)||1;if(kind==='pulse'){ctx.moveTo(b.x+3,b.y);ctx.arc(b.x,b.y,3,0,Math.PI*2);}else{const len=kind==='sniper'?27:9;ctx.moveTo(b.x-b.vx/d*len,b.y-b.vy/d*len);ctx.lineTo(b.x+b.vx/d*3,b.y+b.vy/d*3);}}ctx.strokeStyle=kind==='sniper'?'#ff5537':'#ffaf82';ctx.lineWidth=(kind==='sniper'?2.5:2)/cameraZoom;ctx.stroke();}ctx.restore();};
  drawConvergenceClone=function(){if(!p?.blkMythic||drop>0||!relicArt.pilot)return;const a=p.echoAim??aim,dir=relicPilotDirection(),scale=GAME.presentation.pilotScale*.24,q=screenPoint(p.x-Math.sin(a)*13,p.y+Math.cos(a)*13);ctx.save();ctx.translate(q.x,q.y);ctx.globalAlpha=.68;ctx.drawImage(relicArt.pilot,(dir%4)*256+76,Math.floor(dir/4)*384+168,100,58,-52*scale,-192*scale,100*scale,58*scale);ctx.restore();};
@@ -164,7 +145,7 @@ function startAfterDesign(){if(state!=='play')return;Object.assign(p,{pathRanks:
 function initPressureUIAfterDesign(){const legend=document.querySelector?.('.memory-legend');if(legend)legend.textContent='3 FOUNDATIONS → 2 SPECIALIZATIONS → 1 MASTERY → SHARED APEX';$('reset-skills').onclick=resetMemorySkills;$('upgrade-bank').disabled=false;}
 
 /* updatePressure() steps from this module (formerly a wrapper layer); called in order by updatePressure(). */
-function updatePressureBeforeDesign(dt){if(state==='play'&&drop<=0){p.designClosingLife=Math.max(0,(p.designClosingLife||0)-dt);designIntercept();if(p.sliceCharges<p.sliceMaxCharges){p.sliceRecharge=Math.max(0,(p.sliceRecharge||p.dashCooldown)-liveCooldownDt(dt));if(!p.sliceRecharge){p.sliceCharges++;p.sliceRecharge=p.sliceCharges<p.sliceMaxCharges?p.dashCooldown:0;}}p.dash=p.sliceCharges>0?0:p.sliceRecharge;GAME.swarmTuning.clrCharge=clrChargeTime();GAME.abilities.nab.pullDuration=namPullDuration();p.hunterTimer-=dt;if(hasWeapon('DRN')&&p.hunterTimer<=0){designHunter();p.hunterTimer=Math.max(.35,p.drnCooldown*.18*p.designSniperCycle);}designFlushFragments();designProjectileStep(designSnipers,dt);designProjectileStep(designReflections,dt);
+function updatePressureBeforeDesign(dt){if(state==='play'&&drop<=0){p.designClosingLife=Math.max(0,(p.designClosingLife||0)-dt);designIntercept();if(p.sliceCharges<p.sliceMaxCharges){p.sliceRecharge=Math.max(0,(p.sliceRecharge||p.dashCooldown)-liveCooldownDt(dt));if(!p.sliceRecharge){p.sliceCharges++;p.sliceRecharge=p.sliceCharges<p.sliceMaxCharges?p.dashCooldown:0;}}p.dash=p.sliceCharges>0?0:p.sliceRecharge;GAME.swarmTuning.clrCharge=clrChargeTime();GAME.abilities.nab.pullDuration=namPullDuration();p.hunterTimer-=dt;if(hasWeapon('DRN')&&p.hunterTimer<=0){convergenceHunter();p.hunterTimer=Math.max(.35,p.drnCooldown*.18*p.designSniperCycle);}designFlushFragments();designProjectileStep(designSnipers,dt);designProjectileStep(designReflections,dt);
   for(let i=designDeaths.length-1;i>=0;i--)if((designDeaths[i].life-=dt)<=0)designDeaths.splice(i,1);
   for(let i=designTraces.length-1;i>=0;i--){const z=designTraces[i];z.life-=dt;z.tick+=dt;if(z.tick>=.1){hitSegment(z.a.x,z.a.y,z.b.x,z.b.y,p.sweepWidth,sweepDamage()*castFactor(z.auto)*z.power*z.tick,'sweep');z.tick=0;}if(z.life<=0)designTraces.splice(i,1);}
   if(designNode('utilityCollectionPulse')&&(p.collectionTimer+=dt)>=30){p.collectionTimer%=30;collectConvergencePowerup(2);if(p.arenaCollection)for(const g of gems)g.flySpeed=Math.max(g.flySpeed||0,1500);}if(p.arenaCollection)for(const g of gems){g.attract=true;g.flySpeed=Math.max(g.flySpeed||0,620*(designNode('utilityCrystalTransit')?1.2:1)*(designNode('utilityCollectionReach')?1.1:1));}

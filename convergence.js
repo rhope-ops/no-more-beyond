@@ -103,15 +103,7 @@ function fireConvergenceCLR(strength=1,auto=false,direction=null){
  if(p.eventGate)for(const n of namCores){if(n.stage!=='vortex'||!inCone(n.b.x,n.b.y,x,y,d.x,d.y,range,Math.cos(half)**2))continue;const bothAuto=auto||n.auto;scheduleCast({type:'cone',x:n.b.x,y:n.b.y,ux:d.x,uy:d.y,range:(bothAuto?p.pathRange*.65:range)*.7,half,damage:p.pathDamage*combatScale()*.8*castFactor(bothAuto),auto:bothAuto,delay:.12});break;}
  if(s>=.99&&ringRank('thermal5'))p.heatUntil=time+4;shake=Math.max(shake,auto?3:13);playWeaponSound('path');return true;
 }
-function convergenceHunter(){
- if(!hasWeapon('DRN'))return false;const range=p.drnRange*1.7*CONVERGENCE.drnReach,targets=selectConvergenceTargets('ranged',Math.min(24,p.drnAutoLinks||1),range);if(!targets.length)return false;
- ringHunterRays.length=0;const half=Math.min(12,p.drnSpread||0)*Math.PI/180*.7,damage=p.drnDamage*5*combatScale()*castFactor(true);
- for(const e of targets){const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1,len=Math.min(range,d+25),ux=dx/d,uy=dy/d;ringHunterRays.push({x:p.x,y:p.y,bx:p.x+ux*len,by:p.y+uy*len,half});}
- // One bounded collision traversal for the complete sniper volley.
- for(const e of enemies){if(e.hp<=0||e.captured||e.emerge>0)continue;const dx=e.x-p.x,dy=e.y-p.y;let hits=0;for(const r of ringHunterRays){const x=r.bx-r.x,y=r.by-r.y,len=Math.hypot(x,y),dot=(dx*x+dy*y)/len,cross=Math.abs(dx*y-dy*x)/len;if(dot>=0&&dot<=len&&cross<=1.25+e.r+dot*Math.tan(half))hits++;}if(hits){damageEnemy(e,damage*hits,'drn',p.x,p.y);e.lastHit='drn';e.hit=.1;}}
- for(const r of ringHunterRays){damageSpireSegment(r.x,r.y,r.bx,r.by,2,damage,'drn');if(p.drnFire>0)withCast({auto:true},()=>{damageSource='drn';addFire({x:r.x,y:r.y},{x:r.bx,y:r.by},2,p.drnFireDuration,p.drnFire*castFactor(true));damageSource='block';});}
- drnAutoFx=.3;playWeaponSound('drnBeam');return true;
-}
+
 
 function updateConvergenceAutos(dt){
  let used=automaticBurstUsed;for(const k of convergenceAutos){if(!autoEnabled(k))continue;p.autoTimers[k]-=dt;if(p.autoTimers[k]>0||used)continue;let ok=false;
@@ -124,16 +116,7 @@ function updateConvergenceAutos(dt){
  if(autoEnabled('SWP')&&p.swpPriority){p.priorityTimer-=dt;if(p.priorityTimer<=0&&!used){const ok=triggerAutoSweep();p.priorityTimer=ok?p.sweepCooldown*1.6:.3;if(ok)used=true;}}
  automaticBurstUsed=used;
 }
-function updateConvergenceDrone(dt){
- p.drnCd=Math.max(0,p.drnCd-liveCooldownDt(dt));if(droneLife<=0)return;const active=Math.min(dt,droneLife);droneLife=Math.max(0,droneLife-dt);droneAge+=active;droneAngle=(droneAngle+active*1.8)%(Math.PI*2);droneTick+=active;droneFireTick+=active;
- if(droneTick>=.1){const step=Math.min(.15,droneTick);droneTick%=.1;const r=wallRadius(),motion=Math.min(45,Math.hypot(p.x-(p.drnLastX??p.x),p.y-(p.drnLastY??p.y))+Math.abs(r-(p.drnLastRadius||0))),width=p.drnWidth+4+motion,damage=p.drnDamage*combatScale()*step*5*(1+.22*((p.drnCount||1)-1))*castFactor(false)*(ringRank('bastion6')&&p.memoryMovingTime>=1.5?2:1),rings=p.drnMythic?3:1;
-  for(const e of enemies){if(e.hp<=0||e.captured||e.emerge>0)continue;const d=Math.hypot(e.x-p.x,e.y-p.y);let hits=0;for(let j=0;j<rings;j++)if(Math.abs(d-r*(1+j*.32))<=width+e.r)hits++;if(hits){damageEnemy(e,damage*hits,'drn',p.x,p.y);e.lastHit='drn';e.hit=.08;}}
-  for(const h of hives.values())if(Math.abs(Math.hypot(h.r.x-p.x,h.r.y-p.y)-r)<width+h.r.r)hurtSpire(h,damage,'drn');
-  if(legendRank('diffraction')){let returned=0;for(let i=hostile.length-1;i>=0;i--){const b=hostile[i],d=Math.hypot(b.x-p.x,b.y-p.y);if(Math.abs(d-r)>width+12)continue;recycle(hostile,i);if(returned++<4){const dx=b.vx,dy=b.vy,v=Math.hypot(dx,dy)||1;hitSegment(p.x,p.y,p.x-dx/v*p.drnRange,p.y-dy/v*p.drnRange,2,damage*3,'drn');}}}
-  p.drnLastX=p.x;p.drnLastY=p.y;p.drnLastRadius=r;playWeaponSound('drnBeam');
- }
- if(p.drnFire>0&&droneFireTick>=.5){droneFireTick%=.5;damageSource='drn';for(let i=0;i<Math.min(6,p.drnCount);i++){const a=droneAngle+i*Math.PI*2/Math.min(6,p.drnCount),r=wallRadius();addFire({x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r},{x:p.x+Math.cos(a+.45)*r,y:p.y+Math.sin(a+.45)*r},p.drnWidth,p.drnFireDuration,p.drnFire*castFactor(false));}damageSource='block';}
-}
+
 
 
 function installConvergence(){
@@ -150,9 +133,9 @@ function installConvergence(){
  
  
  
- deployDrone=function(manual=true){if(!hasWeapon('DRN')||state!=='play'||drop>0||p.drnCd>0)return false;drnAim=false;const active=droneLife>0;droneLife=p.drnDuration;if(!active){droneAge=droneAngle=droneTick=droneFireTick=0;p.drnLastX=p.x;p.drnLastY=p.y;p.drnLastRadius=0;}p.drnCd=p.drnCooldown;ringManualCast('DRN');playWeaponSound('drnLaunch');return true;};
  
- siegeNamVolley=castConvergenceNAM;triggerAutoDrone=convergenceHunter;
+ 
+ siegeNamVolley=castConvergenceNAM;
  updateMoonCasts=function(dt){updateConvergenceSweeps(dt);updateConvergenceAutos(dt);};
  
  
@@ -162,7 +145,7 @@ function installConvergence(){
  
  installConvergenceEnemies();installConvergenceArt();
 }
-let beginDroneAim=()=>{};
+
 function maybeConvergencePowerup(e){
  if(roundElapsed()<nextPowerupDropAt||powerups.length>=4||e.captured)return false;
  const q=powerupPool.pop()||{};Object.assign(q,{x:e.nabOriginX??e.x,y:e.nabOriginY??e.y,type:Math.floor(Math.random()*4),life:40});powerups.push(q);

@@ -20,15 +20,9 @@ function drawConvergenceCLR(){
 }
 
 
-function drawConvergenceDrone(){
- if(!p||droneLife<=0)return;const center=screenPoint(p.x,p.y),r=wallRadius(),rings=p.drnMythic?3:1,z=1/cameraZoom,fade=Math.min(1,droneLife*4);
- ctx.save();ctx.globalAlpha=fade;
- for(let j=0;j<rings;j++){const radius=r*(1+j*.32),path=()=>{ctx.beginPath();ctx.ellipse(center.x,center.y,radius*1.225,radius*.707,0,0,Math.PI*2);};path();ctx.strokeStyle='#63b3c72c';ctx.lineWidth=9*z;ctx.stroke();vectorStroke(path,2.3);ctx.strokeStyle=OPTICS.hot;ctx.lineWidth=.8*z;ctx.stroke();}
- const count=Math.min(24,p.drnCount||1);for(let i=0;i<count;i++){const j=p.drnMythic?i%3:0,a=droneAngle+i*Math.PI*2/count,rr=r*(1+j*.32),q=screenPoint(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr),size=19*z;ctx.drawImage(siegeDroneBody,q.x-size/2,q.y-size/2-5*z,size,size);}
- ctx.restore();
-}
 
-function drawConvergenceHunters(){if(drnAutoFx<=0)return;ctx.save();ctx.globalAlpha=Math.min(1,drnAutoFx*6);const z=1/cameraZoom;for(const r of ringHunterRays){const a=screenPoint(r.x,r.y),b=screenPoint(r.bx,r.by);if(r.half>0){const angle=Math.atan2(r.by-r.y,r.bx-r.x),d=Math.hypot(r.bx-r.x,r.by-r.y),left=screenPoint(r.x+Math.cos(angle-r.half)*d,r.y+Math.sin(angle-r.half)*d),right=screenPoint(r.x+Math.cos(angle+r.half)*d,r.y+Math.sin(angle+r.half)*d);ctx.beginPath();ctx.moveTo(a.x,a.y-7*z);ctx.lineTo(left.x,left.y);ctx.lineTo(right.x,right.y);ctx.closePath();ctx.fillStyle='#2787a01c';ctx.fill();ctx.strokeStyle='#8cc9d0a6';ctx.lineWidth=.85*z;ctx.stroke();}siegeBeam(a.x,a.y-7*z,b.x,b.y,1.2*z);ctx.strokeStyle=OPTICS.hot;ctx.lineWidth=z;ctx.strokeRect(b.x-2*z,b.y-2*z,4*z,4*z);}ctx.restore();}
+
+
 function drawConvergenceAftermath(){
  const z=1/cameraZoom;for(const q of aftermath){if(q.life<=0||q.kind==='line'||!visible(q.x,q.y,q.size+100))continue;const t=1-q.life/q.duration,fade=(1-t)**2,r=q.size*Math.min(1,.12+Math.sqrt(t));ctx.save();ctx.globalAlpha=fade;vectorStroke(()=>{ctx.beginPath();ctx.arc(q.x,q.y,r,0,Math.PI*2);},2.3);if(t<.2){const d=Math.min(45,q.size*.4)*(1-t*3);ctx.drawImage(relicGlow,q.x-d,q.y-d,d*2,d*2);}ctx.restore();}
 }

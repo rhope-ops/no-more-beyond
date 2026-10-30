@@ -93,24 +93,24 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 13 | `cataclysm.js` | 6 | 13 | 0 |
 | 14 | `power.js` | 2 | 6 | 0 |
 | 15 | `flourish.js` | 3 | 7 | 0 |
-| 16 | `drone.js` | 5 | 5 | 0 |
+| 16 | `drone.js` | 2 | 1 | 0 |
 | 17 | `orbital.js` | 4 | 4 | 0 |
 | 18 | `density.js` | 10 | 21 | 0 |
 | 19 | `moon.js` | 11 | 13 | 2 |
-| 20 | `refinement.js` | 8 | 13 | 4 |
+| 20 | `refinement.js` | 8 | 13 | 3 |
 | 21 | `sculpt.js` | 9 | 11 | 3 |
-| 22 | `pressure.js` | 7 | 19 | 3 |
-| 23 | `ring.js` | 51 | 56 | 10 |
-| 24 | `relic.js` | 32 | 44 | 4 |
+| 22 | `pressure.js` | 6 | 19 | 3 |
+| 23 | `ring.js` | 48 | 53 | 9 |
+| 24 | `relic.js` | 30 | 42 | 4 |
 | 25 | `siege.js` | 18 | 32 | 9 |
 | 26 | `siege-art.js` | 27 | 23 | 1 |
-| 27 | `convergence.js` | 18 | 23 | 6 |
+| 27 | `convergence.js` | 15 | 21 | 5 |
 | 28 | `convergence-enemies.js` | 14 | 13 | 1 |
-| 29 | `convergence-art.js` | 11 | 16 | 5 |
+| 29 | `convergence-art.js` | 9 | 14 | 5 |
 | 30 | `memory.js` | 18 | 20 | 2 |
 | 31 | `pyramid-data.js` | 18 | 0 | 0 |
-| 32 | `design.js` | 30 | 30 | 20 |
-| 33 | `drafting.js` | 12 | 22 | 0 |
+| 32 | `design.js` | 26 | 25 | 19 |
+| 33 | `drafting.js` | 12 | 21 | 0 |
 | 34 | `card-copy.js` | 12 | 4 | 1 |
 | 35 | `astral.js` | 18 | 19 | 0 |
 | 36 | `adaptive-swarm.js` | 7 | 16 | 3 |
@@ -124,7 +124,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 44 | `weapon-slc.js` | 9 | 13 | 0 |
 | 45 | `weapon-swp.js` | 12 | 24 | 0 |
 | 46 | `weapon-nam.js` | 15 | 28 | 0 |
-| 47 | `weapon-drn.js` | 0 | 0 | 0 |
+| 47 | `weapon-drn.js` | 13 | 22 | 1 |
 | 48 | `weapon-clr.js` | 0 | 0 | 0 |
 | 49 | `index.html (inline core)` | 45 | 64 | 0 |
 
@@ -141,7 +141,6 @@ Functions wrapped by 3+ files, in install order. The **last** file listed runs f
 | Function | Base | Wrapped by (install order) |
 |---|---|---|
 | `renderOffers` | `expansion.js` | `refinement.js` → `convergence-art.js` → `design.js` → `nevenite.js` → `xeno-game.js` |
-| `deployDrone` | `drone.js` | `refinement.js` → `ring.js` → `convergence.js` → `design.js` |
 | `loadMeta` | `progression.js` | `siege.js` → `memory.js` → `adaptive-swarm.js` → `design.js` |
 | `updateArsenal` | `arsenal.js` | `moon.js` → `refinement.js` → `sculpt.js` → `ring.js` |
 | `acquireWeapon` | `refinement.js` | `sculpt.js` → `ring.js` → `convergence.js` |

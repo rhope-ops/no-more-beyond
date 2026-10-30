@@ -89,6 +89,9 @@ def convert(target, name):
             base_text = re.sub(r'^function\s+' + re.escape(name), 'function ' + base_name, t[sp[0]:sp[1]])
         else:
             return f'{name}: cannot find a unique base declaration'
+    if not wraps and base_text:  # a single live replacement: it simply becomes NAME
+        base_text = re.sub(r'^function\s+' + re.escape(base_name), 'function ' + name, base_text)
+        base_name = name
     # Wrappers
     out, inner = [], base_name
     used_names = set()

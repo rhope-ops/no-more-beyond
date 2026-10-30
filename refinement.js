@@ -32,7 +32,7 @@ function installRefinement(){
  
  
  
- const oldDeploy=deployDrone;deployDrone=function(){return hasWeapon('DRN')?oldDeploy():false;};
+ 
  const oldCancel=cancelCLR;cancelCLR=function(){oldCancel();clrHolding=false;lastClrClick=-10;};
  leftWeaponDown=function(e){if(developerPaused||state!=='play'||drop>0)return;mouse.down=true;mouse.x=e.clientX;mouse.y=e.clientY;const now=Number.isFinite(e.timeStamp)?e.timeStamp/1000:elapsed,dx=e.clientX-lastClrX,dy=e.clientY-lastClrY;if(hasWeapon('CLR')&&p.pathCd<=0&&now-lastClrClick>=0&&now-lastClrClick<=.3&&dx*dx+dy*dy<1600){clrHolding=true;clrWindup=0;lastClrClick=-10;playWeaponSound('nabThrow');}else{lastClrClick=now;lastClrX=e.clientX;lastClrY=e.clientY;}};
  
