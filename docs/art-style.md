@@ -130,13 +130,13 @@ Dark lunar basalt baked once into a 1,024-unit tile: two-hue regolith noise, fai
 ## 9. OVR time dilation (preview behaviour)
 
 - World clock uses the game's own curve: about 99% slow at engage, back-loaded recovery to real time over the capacity (2.00 s base). Enemies, enemy shots, artillery and spawns run on the world clock; the player, the player's shots and all cooldowns run in real time.
-- Effect is one WebGL pass over the world layer (the HUD sits on its own layer and stays sharp), active only while dilation is visible:
-  - a persistent glass sphere for the whole active window: a screen-space sphere centred on the body whose footprint is the ground ring, with fresnel glow, slowly turning meridians and parallels, a doubled cyan/violet-rose silhouette, and refraction strongest near its edge; the interior otherwise stays clear;
-  - the footprint's ticks stay lit for the time remaining, so the bubble itself shows the countdown;
-  - the limb: thick-glass refraction with a slow 6-lobe wobble, a doubled limb (cyan inner, violet-rose outer, white core) and quarter-second ticks;
-  - outside: the frozen world, desaturated toward ice blue and slightly darkened, chromatic split that grows with distance, a radial time-smear toward the bubble, and slow ripples travelling outward;
-  - engage: a refracting shockwave ring sweeps from the player to the screen edge in 0.5 s;
-  - collapse: an implosion-then-release wave with radiant violet rays over 0.85 s.
+- Effect is one WebGL pass over the world layer (the HUD sits on its own layer and stays sharp), active only while dilation is visible. It is built like a screen-space gravitational lens (Einstein ring, frame dragging); nothing is painted on top, every visible change comes from bending the world image:
+  - inside the bubble: clear, with a slight inward magnification near the edge so the glass reads as thick;
+  - the edge: the outside world is pulled toward the bubble (deflection falls off as 1/r), forming a magnified, stretched Einstein-ring band that brightens itself (photon ring);
+  - outside: the world twists around the bubble (frame dragging, strongest at the edge, falling off as 1/r²), shimmers, smears toward the bubble, splits chromatically with deflection, and is graded frozen: desaturated toward ice blue and darker with distance;
+  - engage: a refracting shockwave pushes the image outward to the screen edge in 0.5 s;
+  - collapse: the lens tightens and twists harder (implosion), then a release wave pushes everything outward.
+- The countdown lives on the HUD's OVR arc only; the bubble carries no ticks or drawn lines.
 - Cost: one full-screen fragment pass (about 16 texture reads per pixel) during the ~2 s window only. In the game it should run on the bubble's screen region plus margin (as the current optics pass already does with a 512 px region) or at half resolution at 4K. Canvas fallback draws the limb and collapse ring only.
 - HUD: OVR arc carries a tick every 0.25 s of capacity, drains from both ends while active, refills symmetrically over 3× the used time. Text reads `−97%  1.32S` (live world slowdown and remaining time, fixed-width digits).
 

@@ -617,41 +617,42 @@ const FX=(()=>{const cv=document.getElementById('fx');let gl=null;try{gl=cv.getC
   if(!gl)return null;
   const vs='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
   const fs=`precision highp float;
+// OVR as a gravitational lens: no drawn lines, every visible change comes from bending the world image.
 uniform sampler2D u_tex;uniform vec2 u_res,u_c;uniform float u_R,u_s,u_t,u_wave,u_col,u_rem,u_lift;
 vec3 S(vec2 p){p=clamp(p,vec2(1.),u_res-1.);return texture2D(u_tex,vec2(p.x/u_res.x,1.-p.y/u_res.y)).rgb;}
 void main(){
-  vec2 p=vec2(gl_FragCoord.x,u_res.y-gl_FragCoord.y),dl=p-u_c,q=vec2(dl.x,dl.y*1.732);
-  float dist=length(q),d=dist/u_R,ang=atan(q.y,q.x);vec2 rad=dl/max(1.,length(dl));
-  // the sphere: a screen-space circle centred on the body; its footprint is the ground ellipse
-  vec2 sc=u_c-vec2(0.,u_lift),sv=p-sc;float sr=length(sv)/u_R;vec2 srad=sv/max(1.,length(sv));
-  float outside=smoothstep(.97,1.06,sr),inside=1.-outside,a=min(1.,u_s*2.);
-  float z=sqrt(max(0.,1.-sr*sr)),fres=pow(1.-z,3.)*inside;
-  // glass: refraction strongest near the silhouette, slow wobble on the footprint
-  float rim=exp(-pow((d-1.)*26.,2.)),srim=exp(-pow((sr-1.)*30.,2.));
-  float rip=sin((sr-1.)*30.-u_t*6.)*exp(-(sr-1.)*1.3)*outside;
-  vec2 disp=srad*(fres*14.+srim*8.+rip*2.2)*u_s+rad*rim*(6.+2.5*sin(ang*6.+u_t*3.))*u_s;
-  float wr=u_wave*3.4,ww=u_wave>=0.?exp(-pow((sr-wr)*8.,2.))*(1.-u_wave):0.;disp+=srad*ww*24.;
-  float cr=1.+u_col*2.4,cw=u_col>=0.?exp(-pow((sr-cr)*4.5,2.))*(1.-u_col):0.;disp-=srad*cw*34.;
-  vec2 sp=p+disp;
-  float split=((1.+7.*clamp(sr-1.,0.,2.))*outside+fres*2.5)*u_s+ww*8.+cw*10.;
-  vec3 col=vec3(S(sp+srad*split).r,S(sp).g,S(sp-srad*split).b);
-  vec3 sm=(S(sp-srad*7.)+S(sp-srad*14.)+S(sp-srad*21.)+S(sp-srad*28.))*.25;col=mix(col,sm,.38*outside*u_s);
-  float L=dot(col,vec3(.299,.587,.114));col=mix(col,mix(vec3(L),vec3(L)*vec3(.62,.78,1.15),.6),.72*outside*u_s);col*=1.-.16*outside*u_s;
-  // living surface of the sphere: fresnel glow and slowly turning meridians and parallels
-  vec3 n=vec3(sv/u_R,z);float ca=cos(u_t*.35),sa=sin(u_t*.35);vec3 rn=vec3(n.x*ca+n.z*sa,n.y,-n.x*sa+n.z*ca);
-  float lon=atan(rn.x,rn.z),lat=asin(clamp(rn.y,-1.,1.));
-  float mer=exp(-pow(abs(fract(lon/6.28318*12.)-.5)*2.-1.,2.)*900.)+exp(-pow(abs(fract(lat/3.14159*8.)-.5)*2.-1.,2.)*900.);
-  col+=vec3(.45,.75,1.)*mer*.10*inside*(.35+.65*(1.-z))*a;
-  col+=vec3(.42,.66,1.)*fres*.32*a;
-  col+=(vec3(.4,.9,1.)*exp(-pow((sr-1.)*u_R/1.4,2.))*.75+vec3(.9,.5,.85)*exp(-pow((sr-1.)*u_R/1.2-4.,2.))*.45+vec3(1.)*exp(-pow((sr-1.)*u_R/.6,2.))*.4)*a;
-  // footprint on the ground: doubled limb and ticks that light up for the time remaining
-  col+=(vec3(.25,.85,1.)*exp(-pow((dist-u_R)/1.7,2.))*.7+vec3(.9,.45,.85)*exp(-pow((dist-u_R-5.5)/1.3,2.))*.45)*a;
-  float fr=fract((ang+3.14159)/6.28318),lit=step(fr,u_rem);
-  col+=mix(vec3(.25,.3,.42),vec3(.62,.82,1.),lit)*step(.88,fract(fr*64.))*exp(-pow((dist-u_R+7.)/2.4,2.))*.75*a;
-  col+=vec3(.72,.86,1.)*exp(-pow((sr-wr)*16.,2.))*(u_wave>=0.?(1.-u_wave):0.)*.45;
-  float rays=pow(max(0.,sin(ang*39.+sin(ang*7.)*2.)),14.);
-  col+=(vec3(.85,.92,1.)*exp(-pow((sr-cr)*14.,2.))*.55+vec3(.55,.42,.95)*rays*exp(-pow((sr-cr+.15)*4.5,2.))*.38)*(u_col>=0.?(1.-u_col):0.);
-  vec2 v=p/u_res-.5;col*=1.-dot(v,v)*.7*u_s;
+  vec2 p=vec2(gl_FragCoord.x,u_res.y-gl_FragCoord.y),c=u_c-vec2(0.,u_lift),dv=p-c;
+  float r=length(dv),x=r/u_R;vec2 dir=dv/max(r,1.);
+  float shell=smoothstep(.9,1.02,x);                       // 0 inside the bubble, 1 outside
+  // collapse: the lens tightens (implosion) then releases outward
+  float implode=u_col>=0.?sin(min(u_col/.35,1.)*1.5708)*(1.-smoothstep(.35,.55,u_col)):0.;
+  float k=u_s*.42+implode*.9;
+  // deflection pulls the background toward the bubble: an Einstein-ring band of magnified, stretched world at the edge
+  float defl=u_R*k*shell/max(x,1.);
+  // frame dragging: the outside world twists around the bubble, strongest at the edge
+  float sw=(u_s*1.05+implode*1.6)*shell/(x*x)*(1.+.12*sin(u_t*1.3));
+  // inside edge: slight inward magnification so the glass reads as thick
+  float bulge=u_s*.09*smoothstep(.55,1.,x)*(1.-shell);
+  float ang=atan(dv.y,dv.x)+sw,rs=r*(1.-bulge)-defl;
+  // shockwaves (engage outward, collapse release outward) push the image radially
+  float wr=u_wave*3.6,ww=u_wave>=0.?exp(-pow((x-wr)*7.,2.))*(1.-u_wave):0.;
+  float cr=1.+max(0.,u_col-.35)/.65*2.6,cw=u_col>=.35?exp(-pow((x-cr)*5.,2.))*(1.-u_col):0.;
+  rs-=(ww*28.+cw*40.);
+  vec2 sp=c+vec2(cos(ang),sin(ang))*rs;
+  // heat shimmer across the frozen world
+  sp+=vec2(sin(p.y*.043+u_t*3.1)+sin(p.y*.11-u_t*1.7)*.5,cos(p.x*.037-u_t*2.7)+cos(p.x*.09+u_t*1.9)*.5)*1.3*u_s*shell;
+  vec2 sd=normalize(sp-c+.001);
+  float ca=(defl*.05+1.5+ww*9.+cw*12.)*max(shell,ww+cw)*u_s+(ww+cw)*6.;
+  vec3 col=vec3(S(sp+sd*ca).r,S(sp).g,S(sp-sd*ca).b);
+  // the frozen world smears toward the bubble
+  vec3 sm=(S(sp-sd*8.)+S(sp-sd*16.)+S(sp-sd*24.))/3.;col=mix(col,sm,.3*shell*u_s);
+  // frozen grade: desaturate toward ice blue, darken with distance
+  float L=dot(col,vec3(.299,.587,.114));col=mix(col,mix(vec3(L),vec3(L)*vec3(.6,.78,1.18),.65),.75*shell*u_s);
+  col*=1.-shell*u_s*(.12+.18*clamp(x-1.,0.,1.5));
+  // photon ring: the lensed band brightens itself (light gathered from the image, not a painted line)
+  float ring=exp(-pow((x-1.04)*9.,2.))*u_s;col*=1.+.45*ring;col+=vec3(.3,.55,1.)*ring*L*.35;
+  col+=vec3(.6,.8,1.)*(ww*.18+cw*.22)*L;
+  vec2 v=p/u_res-.5;col*=1.-dot(v,v)*.8*u_s;
   gl_FragColor=vec4(col,1.);
 }`;
   const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
