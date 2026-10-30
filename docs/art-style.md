@@ -140,7 +140,10 @@ Dark lunar basalt baked once into a 1,024-unit tile: two-hue regolith noise, fai
 - Cost: one full-screen fragment pass (about 16 texture reads per pixel) during the ~2 s window only. In the game it should run on the bubble's screen region plus margin (as the current optics pass already does with a 512 px region) or at half resolution at 4K. Canvas fallback draws the limb and collapse ring only.
 - HUD: OVR arc carries a tick every 0.25 s of capacity, drains from both ends while active, refills symmetrically over 3× the used time. Text reads `−97%  1.32S` (live world slowdown and remaining time, fixed-width digits).
 
-## 9a. OVR effect proposals (pick one)
+## 9a. OVR effect proposals
+
+**Chosen: D · Time echo (Tyler, October 30)**, with the bubble collapsed to just outside the player's HUD ring (radius 66 world units vs. the HUD ring's 44, centred on the ring). A, B and C stay in the preview for reference only.
+
 
 All four are one WebGL pass over the world layer that only re-samples and re-grades the world image (no painted overlays), share the same engage shockwave and collapse implosion/release, and run only while OVR is visible.
 

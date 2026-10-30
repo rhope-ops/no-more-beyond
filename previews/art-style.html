@@ -117,10 +117,10 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
       <button type="button" id="v-D" aria-pressed="false">D · Compass</button>
     </div>
     <div class="toolbar" role="group" aria-label="OVR effect style">
-      <button type="button" id="fx-0" aria-pressed="true">OVR · Event horizon</button>
+      <button type="button" id="fx-0" aria-pressed="false">OVR · Event horizon</button>
       <button type="button" id="fx-1" aria-pressed="false">OVR · Chrono shatter</button>
       <button type="button" id="fx-2" aria-pressed="false">OVR · Stasis nova</button>
-      <button type="button" id="fx-3" aria-pressed="false">OVR · Time echo</button>
+      <button type="button" id="fx-3" aria-pressed="true">OVR · Time echo (chosen)</button>
     </div>
     <div class="toolbar" role="group" aria-label="HUD state">
       <button type="button" id="hud-toggle" aria-pressed="true">HUD on</button>
@@ -428,7 +428,7 @@ addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 
 /* ================= HUD mockups: four layouts, one state model ================= */
 const HUD={on:true,variant:'A',mode:'healthy',nvn:72,nvnMax:100,vit:84,vitMax:100,shield:0,shieldMax:60,level:24,xp:.62,slcMax:3,slc:2,slcCd:.4,slcSec:2.2,
-  ovr:1,ovrActive:false,ovrT:0,slow:0,ovrCap:2,speed:1,collapse:-1,engage:-1,ovrIdle:0,fxMode:0,dps:12.4e12,dpsShow:12.4e12,time:462,kills:18240,
+  ovr:1,ovrActive:false,ovrT:0,slow:0,ovrCap:2,speed:1,collapse:-1,engage:-1,ovrIdle:0,fxMode:3,bubble:66,dps:12.4e12,dpsShow:12.4e12,time:462,kills:18240,
   skills:{BMR:{key:'LMB',cost:0,cd:0,sec:0},SLC:{key:'SPACE',cost:0,cd:0,sec:0},SWP:{key:'RMB',cost:25,cd:2.1,sec:6},NAM:{key:'Q',cost:40,cd:5.2,sec:9},DRN:{key:'R',cost:30,cd:1.2,sec:12,auto:true},CLR:{key:'HOLD LMB',cost:20,cd:3.5,sec:7}},
   events:[],hit:0,hitA:0};
 const SKILL_ORDER=['BMR','SLC','SWP','NAM','DRN','CLR'],CAST=['CLR','SWP','DRN','NAM'];
@@ -681,7 +681,7 @@ void main(){
     vec3 acc=S(pw);float wsum=1.;
     for(int i=1;i<7;i++){float f=float(i);vec2 q=c+(pw-c)*(1.-f*.045*s*shell)+vec2(sin(u_t*2.+f),cos(u_t*1.7+f))*f*.8*s*shell;vec3 e=S(q);vec3 tint=mod(f,2.)<1.?vec3(.5,.95,1.15):vec3(1.,.55,1.1);float w=.7/f;acc+=e*mix(vec3(1.),tint,.75*shell)*w;wsum+=w;}
     col=acc/wsum;col=freeze(col,.55*shell*s);
-    float pr=pow(.5+.5*sin((x-1.)*20.-u_t*6.),8.);col*=1.+.35*pr*shell*s;col*=1.-shell*s*.15*clamp(x-1.,0.,1.5);
+    float pr=pow(.5+.5*sin((x-1.)*8.5-u_t*5.),8.)*exp(-(x-1.)*.35);col*=1.+.4*pr*shell*s;col*=1.-shell*s*.15*clamp(x-1.,0.,1.5);
     col+=vec3(.55,.8,1.)*exp(-pow((x-1.)*20.,2.))*s*.55+vec3(.9,.6,1.)*exp(-pow((x-1.04)*14.,2.))*s*.3;
   }
   col+=vec3(.75,.88,1.)*(wave*.25+cw*.3)*(.4+luma(col));
@@ -785,7 +785,7 @@ function draw(){
     const a=Math.atan2(sy-H/2,sx-W/2),m=14,ex=Math.max(m,Math.min(W-m,sx)),ey=Math.max(m,Math.min(H-m,sy));g.save();g.translate(ex,ey);g.rotate(a);g.scale(UI,UI);g.strokeStyle=C.violet;g.lineWidth=1.5;g.beginPath();g.moveTo(-6,-6);g.lineTo(0,0);g.lineTo(-6,6);g.moveTo(-11,-6);g.lineTo(-5,0);g.lineTo(-11,6);g.stroke();g.restore()}
   // ---- OVR post effect (world only), then the HUD on its own layer so it stays sharp ----
   const fxS=HUD.ovrActive?Math.min(1,HUD.ovrT/.15)*(.75+.25*(1-HUD.speed)):0,fxW=HUD.engage>=0?HUD.engage/.5:-1,fxC=HUD.collapse>=0?HUD.collapse/.85:-1;
-  if(FX&&(fxS>.01||fxW>=0||fxC>=0)){const [bx,by]=worldToScreen(P.x,P.y,cx,cy);FX.run(sc,bx*DPR,by*DPR,150*1.2247*Z*DPR,fxS,t,fxW,fxC,HUD.ovrActive?HUD.ovr:0,22*DPR)}else if(FX)FX.hide();
+  if(FX&&(fxS>.01||fxW>=0||fxC>=0)){const [bx,by]=worldToScreen(P.x,P.y,cx,cy);FX.run(sc,bx*DPR,by*DPR,HUD.bubble*1.2247*Z*DPR,fxS,t,fxW,fxC,HUD.ovrActive?HUD.ovr:0,16*UI*DPR)}else if(FX)FX.hide();
   hg.setTransform(DPR,0,0,DPR,0,0);hg.clearRect(0,0,W,H);
   if(HUD.on){groundXform(hg,Z,ox,oy);hg.translate(cx-10,cy-10);drawHUDGround(hg,Z);drawHUDEvents(hg,Z,cx,cy);hg.setTransform(DPR,0,0,DPR,0,0);drawHUDScreen(hg,cx,cy)}
   return stamps;
