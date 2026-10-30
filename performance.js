@@ -18,4 +18,32 @@ function hudSet(el,key,value,apply){const c=el.__hud||(el.__hud={});if(c[key]===
 function togglePerformance(){showPerf=!showPerf;$('performance').classList[showPerf?'remove':'add']('hidden');updatePerformancePanel(true)}
 
 function adaptResolution(now){if(state!=='play'||perf.frames<120||now-lastQualityChange<4000)return;let next=qualityScale;if(fps<58)next=Math.max(.7,qualityScale-.1);else if(fps>=60&&qualityScale<1&&perf.simMs+perf.drawMs<9.5&&now-lastQualityChange>8000)next=Math.min(1,qualityScale+.05);if(Math.abs(next-qualityScale)>.01){qualityScale=next;lastQualityChange=now;resize();floorDirty=true}}
-function recordFrameBase(sim,draw,rawDt){perf.simMs=perf.simMs*.92+sim*.08;perf.drawMs=perf.drawMs*.92+draw*.08;perf.frames++;if(rawDt>.025)perf.slowFrames++;updatePerformancePanel()}
+function recordFrameBase(sim,draw,rawDt){perf.simMs=perf.simMs*.92+sim*.08;perf.drawMs=perf.drawMs*.92+draw*.08;perf.frames++;if(rawDt>.025)perf.slowFrames++;perfHistory[perfHistoryAt]=rawDt*1000;perfHistoryAt=(perfHistoryAt+1)%perfHistory.length;if(perfHistoryCount<perfHistory.length)perfHistoryCount++;updatePerformancePanel()}
+
+/* Performance snapshot (Shift+P or F4): pauses the run and shows the last ~10 s of frame timing as
+   text, already copied to the clipboard, for real-device reports. Fixed-size history, no allocation per frame. */
+const perfHistory=new Float32Array(1440);let perfHistoryAt=0,perfHistoryCount=0;
+function perfSnapshotText(){
+ const n=perfHistoryCount,frames=Array.from(perfHistory.subarray(0,n)).sort((a,b)=>a-b),total=frames.reduce((a,b)=>a+b,0)||1;
+ const q=v=>frames.length?frames[Math.min(frames.length-1,Math.floor(v*frames.length))].toFixed(2):'-';
+ const owned=typeof RING_WEAPONS!=='undefined'&&typeof hasWeapon==='function'?RING_WEAPONS.filter(k=>hasWeapon(k)).join(' '):'?';
+ const gpu=typeof gpuSwarm!=='undefined'&&gpuSwarm&&!gpuSwarm.isContextLost()?'WebGL2':'Canvas';
+ return ['NMB PERF SNAPSHOT  v'+GAME.version+'  '+innerWidth+'x'+innerHeight+' @'+devicePixelRatio+'x  quality '+Math.round(qualityScale*100)+'%  '+gpu,
+  'run '+(typeof roundElapsed==='function'?format(roundElapsed()):'-')+'  level '+(typeof level!=='undefined'?level:'-')+'  weapons '+owned,
+  'last '+frames.length+' frames: '+(1000*frames.length/total).toFixed(1)+' fps  p50 '+q(.5)+' ms  p95 '+q(.95)+' ms  p99 '+q(.99)+' ms  worst '+q(1)+' ms  slow(>25ms) '+(100*frames.filter(f=>f>25).length/Math.max(1,frames.length)).toFixed(1)+'%',
+  'sim '+perf.simMs.toFixed(2)+' ms  draw '+perf.drawMs.toFixed(2)+' ms  enemies '+enemies.length+'  shots '+bullets.length+'  hostile '+hostile.length+'  particles '+particles.length,
+  'paths '+JSON.stringify(p&&p.pathRanks||{})+'  legends '+JSON.stringify(p&&p.legendRanks||{})].join('\n');
+}
+function showPerfSnapshot(){
+ if(state==='play')togglePause();
+ const text=perfSnapshotText();let box=document.getElementById('perf-snapshot');
+ if(!box){box=document.createElement('div');box.id='perf-snapshot';box.style.cssText='position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:10000;width:min(760px,92vw);padding:12px;background:#06131af2;border:1px solid #3c6b66;font:12px/1.45 monospace;color:#bfe9df';
+  box.innerHTML='<div style="margin-bottom:6px">PERF SNAPSHOT · COPIED TO CLIPBOARD · ESC OR CLICK OUTSIDE TO CLOSE</div><textarea readonly style="width:100%;height:9.5em;background:#020a0e;color:#e4fff7;border:1px solid #2b4d4a;font:inherit;resize:none"></textarea>';
+  document.body.append(box);addEventListener('pointerdown',e=>{if(!box.contains(e.target))box.remove();},{capture:true,once:true});}
+ const area=box.querySelector('textarea');area.value=text;area.focus();area.select();
+ try{navigator.clipboard?.writeText(text).catch(()=>document.execCommand('copy'));}catch{try{document.execCommand('copy');}catch{}}
+}
+addEventListener('keydown',e=>{
+ if(e.code==='Escape'){const b=document.getElementById('perf-snapshot');if(b){b.remove();e.stopImmediatePropagation();}return;}
+ if(e.code==='F4'||(e.shiftKey&&e.code==='KeyP')){e.preventDefault();e.stopImmediatePropagation();showPerfSnapshot();}
+},true);
