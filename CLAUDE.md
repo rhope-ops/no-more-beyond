@@ -1,5 +1,7 @@
 # No More Beyond — working rules
 
+Before resuming or handing off work, read `AGENTS.md`.
+
 ## Sources of truth
 - Read `CODEMAP.md` first; open only the files a task needs. Never read `card-art.js` in full.
 - Gameplay rules: `docs/design.md`. Read only the section a task needs. Rules are tagged [BUILT], [APPROVED] or [OPEN]. Implement [APPROVED] items only; raise [OPEN] items instead of deciding them.
