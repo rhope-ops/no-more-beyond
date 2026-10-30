@@ -1,0 +1,4180 @@
+{
+  "commit": "9608623e42001b78571cb4ed52ed4ba626368545",
+  "browser": "headless Chromium / SwiftShader; see userAgent",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.0 Safari/537.36",
+  "seconds": 271.282,
+  "settings": {
+    "seed": "0x4e4d42",
+    "enemies": 4000,
+    "simulatedSeconds": 60,
+    "repeats": 2,
+    "viewport": [
+      640,
+      360
+    ]
+  },
+  "results": [
+    {
+      "stateDigest": "9c131a129d3c29ce",
+      "scenario": "BLK",
+      "repeat": 1,
+      "seconds": 22.566,
+      "simulatedSeconds": 60,
+      "update": {
+        "meanMs": 3.58111,
+        "p95Ms": 7.3,
+        "frames": 3600
+      },
+      "draw": {
+        "meanMs": 1.76825,
+        "p95Ms": 6,
+        "frames": 3600
+      },
+      "profileWallMs": 19775.808,
+      "top15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "selfMs": 4398.348,
+          "msPerFrame": 1.22176,
+          "percent": 22.241
+        },
+        {
+          "function": "restore",
+          "file": "",
+          "line": 0,
+          "selfMs": 2916.633,
+          "msPerFrame": 0.81018,
+          "percent": 14.748
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 90,
+          "selfMs": 2694.088,
+          "msPerFrame": 0.74836,
+          "percent": 13.623
+        },
+        {
+          "function": "drawImage",
+          "file": "",
+          "line": 0,
+          "selfMs": 1606.644,
+          "msPerFrame": 0.44629,
+          "percent": 8.124
+        },
+        {
+          "function": "updateSpatialGrid",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 30,
+          "selfMs": 1535.767,
+          "msPerFrame": 0.4266,
+          "percent": 7.766
+        },
+        {
+          "function": "segmentDistSq",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 154,
+          "selfMs": 1126.243,
+          "msPerFrame": 0.31285,
+          "percent": 5.695
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "selfMs": 985.976,
+          "msPerFrame": 0.27388,
+          "percent": 4.986
+        },
+        {
+          "function": "resolveRocks",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 30,
+          "selfMs": 907.767,
+          "msPerFrame": 0.25216,
+          "percent": 4.59
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "selfMs": 834.233,
+          "msPerFrame": 0.23173,
+          "percent": 4.218
+        },
+        {
+          "function": "(idle)",
+          "file": "",
+          "line": 0,
+          "selfMs": 299.176,
+          "msPerFrame": 0.0831,
+          "percent": 1.513
+        },
+        {
+          "function": "update__Nevenite",
+          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
+          "line": 11,
+          "selfMs": 292.19,
+          "msPerFrame": 0.08116,
+          "percent": 1.478
+        },
+        {
+          "function": "(program)",
+          "file": "",
+          "line": 0,
+          "selfMs": 182.677,
+          "msPerFrame": 0.05074,
+          "percent": 0.924
+        },
+        {
+          "function": "closePath",
+          "file": "",
+          "line": 0,
+          "selfMs": 162.115,
+          "msPerFrame": 0.04503,
+          "percent": 0.82
+        },
+        {
+          "function": "resolveRocksBeforeRing",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 190,
+          "selfMs": 125.414,
+          "msPerFrame": 0.03484,
+          "percent": 0.634
+        },
+        {
+          "function": "drawBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 93,
+          "selfMs": 123.618,
+          "msPerFrame": 0.03434,
+          "percent": 0.625
+        }
+      ],
+      "allocationTop15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "sampledBytes": 736197680
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "sampledBytes": 130062024
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 90,
+          "sampledBytes": 48116388
+        },
+        {
+          "function": "hypot",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 42311244
+        },
+        {
+          "function": "next",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 37301360
+        },
+        {
+          "function": "segmentDistSq",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 154,
+          "sampledBytes": 21192088
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "sampledBytes": 8881864
+        },
+        {
+          "function": "drawBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 93,
+          "sampledBytes": 5539028
+        },
+        {
+          "function": "processRingEffects",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 53,
+          "sampledBytes": 4523368
+        },
+        {
+          "function": "updateCollisionRadii",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 86,
+          "sampledBytes": 3080904
+        },
+        {
+          "function": "ringDamage",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 45,
+          "sampledBytes": 2917236
+        },
+        {
+          "function": "entries",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 2819172
+        },
+        {
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 2810532
+        },
+        {
+          "function": "sample",
+          "file": "",
+          "line": 14,
+          "sampledBytes": 2458472
+        },
+        {
+          "function": "emitRingBullets",
+          "file": "http://127.0.0.1:37535/weapon-blk.js?v=1",
+          "line": 3,
+          "sampledBytes": 1839468
+        }
+      ],
+      "allocationError": null,
+      "heapBefore": {
+        "usedSize": 17619708,
+        "totalSize": 39391232,
+        "embedderHeapUsedSize": 6966240,
+        "backingStorageSize": 4847042
+      },
+      "heapAfter": {
+        "usedSize": 12283564,
+        "totalSize": 49614848,
+        "embedderHeapUsedSize": 3844360,
+        "backingStorageSize": 4848774
+      },
+      "pageErrors": [],
+      "peaks": {
+        "bullets": 177,
+        "particles": 127,
+        "bulletPool": 177,
+        "enemies": 4000,
+        "enemyPool": 0,
+        "particlePool": 127,
+        "hostile": 0,
+        "gems": 0,
+        "gemPool": 0,
+        "nvnLoot": 0,
+        "nvnPool": 0,
+        "namCores": 0,
+        "castJobs": 0,
+        "sweepEchoes": 0,
+        "designSnipers": 0,
+        "designFragments": 0,
+        "rifleEchoes": 0,
+        "designReflections": 0,
+        "ringShadows": 0,
+        "artilleryShells": 0
+      },
+      "casts": {
+        "BLK": 0
+      },
+      "populationMin": 4000,
+      "populationMax": 4000,
+      "refills": 0,
+      "ranks": {
+        "BLK": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        }
+      },
+      "damage": {
+        "BLK": 13919185.65923425,
+        "SWP": 0,
+        "SLC": 0,
+        "NAM": 0,
+        "DRN": 0,
+        "CLR": 0,
+        "DISCHARGE": 0
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.0 Safari/537.36",
+      "renderer": "Canvas",
+      "quality": 1
+    },
+    {
+      "stateDigest": "9c131a129d3c29ce",
+      "scenario": "BLK",
+      "repeat": 2,
+      "seconds": 22.282,
+      "simulatedSeconds": 60,
+      "update": {
+        "meanMs": 3.51961,
+        "p95Ms": 7.1,
+        "frames": 3600
+      },
+      "draw": {
+        "meanMs": 1.76692,
+        "p95Ms": 6.1,
+        "frames": 3600
+      },
+      "profileWallMs": 19522.234,
+      "top15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "selfMs": 4235.681,
+          "msPerFrame": 1.17658,
+          "percent": 21.697
+        },
+        {
+          "function": "restore",
+          "file": "",
+          "line": 0,
+          "selfMs": 2964.751,
+          "msPerFrame": 0.82354,
+          "percent": 15.187
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 90,
+          "selfMs": 2750.901,
+          "msPerFrame": 0.76414,
+          "percent": 14.091
+        },
+        {
+          "function": "drawImage",
+          "file": "",
+          "line": 0,
+          "selfMs": 1577.236,
+          "msPerFrame": 0.43812,
+          "percent": 8.079
+        },
+        {
+          "function": "updateSpatialGrid",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 30,
+          "selfMs": 1513.342,
+          "msPerFrame": 0.42037,
+          "percent": 7.752
+        },
+        {
+          "function": "segmentDistSq",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 154,
+          "selfMs": 1176.1,
+          "msPerFrame": 0.32669,
+          "percent": 6.024
+        },
+        {
+          "function": "resolveRocks",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 30,
+          "selfMs": 928.473,
+          "msPerFrame": 0.25791,
+          "percent": 4.756
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "selfMs": 923.505,
+          "msPerFrame": 0.25653,
+          "percent": 4.731
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "selfMs": 860.754,
+          "msPerFrame": 0.2391,
+          "percent": 4.409
+        },
+        {
+          "function": "(idle)",
+          "file": "",
+          "line": 0,
+          "selfMs": 284.586,
+          "msPerFrame": 0.07905,
+          "percent": 1.458
+        },
+        {
+          "function": "update__Nevenite",
+          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
+          "line": 11,
+          "selfMs": 255.139,
+          "msPerFrame": 0.07087,
+          "percent": 1.307
+        },
+        {
+          "function": "(program)",
+          "file": "",
+          "line": 0,
+          "selfMs": 167.083,
+          "msPerFrame": 0.04641,
+          "percent": 0.856
+        },
+        {
+          "function": "closePath",
+          "file": "",
+          "line": 0,
+          "selfMs": 140.317,
+          "msPerFrame": 0.03898,
+          "percent": 0.719
+        },
+        {
+          "function": "rebuildEnemyGrid",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 121,
+          "selfMs": 122.413,
+          "msPerFrame": 0.034,
+          "percent": 0.627
+        },
+        {
+          "function": "resolveRocksBeforeRing",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 190,
+          "selfMs": 110.027,
+          "msPerFrame": 0.03056,
+          "percent": 0.564
+        }
+      ],
+      "allocationTop15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "sampledBytes": 734553488
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "sampledBytes": 128897288
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 90,
+          "sampledBytes": 61096372
+        },
+        {
+          "function": "hypot",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 40871848
+        },
+        {
+          "function": "next",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 35564968
+        },
+        {
+          "function": "segmentDistSq",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 154,
+          "sampledBytes": 30315960
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "sampledBytes": 8914624
+        },
+        {
+          "function": "drawBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 93,
+          "sampledBytes": 5309580
+        },
+        {
+          "function": "processRingEffects",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 53,
+          "sampledBytes": 4851148
+        },
+        {
+          "function": "ringDamage",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 45,
+          "sampledBytes": 3605460
+        },
+        {
+          "function": "updateCollisionRadii",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 86,
+          "sampledBytes": 3441376
+        },
+        {
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 3278420
+        },
+        {
+          "function": "entries",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 2884688
+        },
+        {
+          "function": "sample",
+          "file": "",
+          "line": 14,
+          "sampledBytes": 2622412
+        },
+        {
+          "function": "emitRingBullets",
+          "file": "http://127.0.0.1:37535/weapon-blk.js?v=1",
+          "line": 3,
+          "sampledBytes": 2495712
+        }
+      ],
+      "allocationError": null,
+      "heapBefore": {
+        "usedSize": 20187904,
+        "totalSize": 39129088,
+        "embedderHeapUsedSize": 6982800,
+        "backingStorageSize": 4847042
+      },
+      "heapAfter": {
+        "usedSize": 12282996,
+        "totalSize": 49614848,
+        "embedderHeapUsedSize": 3680568,
+        "backingStorageSize": 4848774
+      },
+      "pageErrors": [],
+      "peaks": {
+        "bullets": 177,
+        "particles": 127,
+        "bulletPool": 177,
+        "enemies": 4000,
+        "enemyPool": 0,
+        "particlePool": 127,
+        "hostile": 0,
+        "gems": 0,
+        "gemPool": 0,
+        "nvnLoot": 0,
+        "nvnPool": 0,
+        "namCores": 0,
+        "castJobs": 0,
+        "sweepEchoes": 0,
+        "designSnipers": 0,
+        "designFragments": 0,
+        "rifleEchoes": 0,
+        "designReflections": 0,
+        "ringShadows": 0,
+        "artilleryShells": 0
+      },
+      "casts": {
+        "BLK": 0
+      },
+      "populationMin": 4000,
+      "populationMax": 4000,
+      "refills": 0,
+      "ranks": {
+        "BLK": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        }
+      },
+      "damage": {
+        "BLK": 13919185.65923425,
+        "SWP": 0,
+        "SLC": 0,
+        "NAM": 0,
+        "DRN": 0,
+        "CLR": 0,
+        "DISCHARGE": 0
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.0 Safari/537.36",
+      "renderer": "Canvas",
+      "quality": 1
+    },
+    {
+      "stateDigest": "f7b5e5b22df02fa2",
+      "scenario": "SLC",
+      "repeat": 1,
+      "seconds": 17.237,
+      "simulatedSeconds": 60,
+      "update": {
+        "meanMs": 1.80369,
+        "p95Ms": 3.3,
+        "frames": 3600
+      },
+      "draw": {
+        "meanMs": 2.10761,
+        "p95Ms": 6.9,
+        "frames": 3600
+      },
+      "profileWallMs": 14656.116,
+      "top15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "selfMs": 3358.494,
+          "msPerFrame": 0.93292,
+          "percent": 22.915
+        },
+        {
+          "function": "restore",
+          "file": "",
+          "line": 0,
+          "selfMs": 2912.07,
+          "msPerFrame": 0.80891,
+          "percent": 19.869
+        },
+        {
+          "function": "drawImage",
+          "file": "",
+          "line": 0,
+          "selfMs": 2409.796,
+          "msPerFrame": 0.66939,
+          "percent": 16.442
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "selfMs": 992.687,
+          "msPerFrame": 0.27575,
+          "percent": 6.773
+        },
+        {
+          "function": "updateSpatialGrid",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 30,
+          "selfMs": 837.583,
+          "msPerFrame": 0.23266,
+          "percent": 5.715
+        },
+        {
+          "function": "resolveRocks",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 30,
+          "selfMs": 783.923,
+          "msPerFrame": 0.21776,
+          "percent": 5.349
+        },
+        {
+          "function": "closePath",
+          "file": "",
+          "line": 0,
+          "selfMs": 535.08,
+          "msPerFrame": 0.14863,
+          "percent": 3.651
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "selfMs": 522.894,
+          "msPerFrame": 0.14525,
+          "percent": 3.568
+        },
+        {
+          "function": "(idle)",
+          "file": "",
+          "line": 0,
+          "selfMs": 376.236,
+          "msPerFrame": 0.10451,
+          "percent": 2.567
+        },
+        {
+          "function": "(program)",
+          "file": "",
+          "line": 0,
+          "selfMs": 167.15,
+          "msPerFrame": 0.04643,
+          "percent": 1.14
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 90,
+          "selfMs": 139.372,
+          "msPerFrame": 0.03871,
+          "percent": 0.951
+        },
+        {
+          "function": "resolveRocksBeforeRing",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 190,
+          "selfMs": 109.292,
+          "msPerFrame": 0.03036,
+          "percent": 0.746
+        },
+        {
+          "function": "settleSiegeDeaths",
+          "file": "http://127.0.0.1:37535/siege.js?v=35",
+          "line": 89,
+          "selfMs": 105.471,
+          "msPerFrame": 0.0293,
+          "percent": 0.72
+        },
+        {
+          "function": "clearRect",
+          "file": "",
+          "line": 0,
+          "selfMs": 95.486,
+          "msPerFrame": 0.02652,
+          "percent": 0.652
+        },
+        {
+          "function": "drawBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 93,
+          "selfMs": 94.366,
+          "msPerFrame": 0.02621,
+          "percent": 0.644
+        }
+      ],
+      "allocationTop15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "sampledBytes": 597888000
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "sampledBytes": 37985064
+        },
+        {
+          "function": "next",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 33083244
+        },
+        {
+          "function": "ringDamage",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 45,
+          "sampledBytes": 30122904
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "sampledBytes": 14453344
+        },
+        {
+          "function": "hypot",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 12978492
+        },
+        {
+          "function": "processRingEffects",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 53,
+          "sampledBytes": 4490592
+        },
+        {
+          "function": "updateCollisionRadii",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 86,
+          "sampledBytes": 4031312
+        },
+        {
+          "function": "ringList",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 31,
+          "sampledBytes": 3774468
+        },
+        {
+          "function": "convergenceDamage",
+          "file": "http://127.0.0.1:37535/convergence-enemies.js?v=35",
+          "line": 20,
+          "sampledBytes": 3277404
+        },
+        {
+          "function": "entries",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 3179680
+        },
+        {
+          "function": "damageEnemy",
+          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
+          "line": 4,
+          "sampledBytes": 2949660
+        },
+        {
+          "function": "drawConvergenceAftermath",
+          "file": "http://127.0.0.1:37535/convergence-art.js?v=37",
+          "line": 13,
+          "sampledBytes": 2885044
+        },
+        {
+          "function": "sliceCast",
+          "file": "http://127.0.0.1:37535/weapon-slc.js?v=1",
+          "line": 9,
+          "sampledBytes": 2654956
+        },
+        {
+          "function": "hitCircle",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 156,
+          "sampledBytes": 2622264
+        }
+      ],
+      "allocationError": null,
+      "heapBefore": {
+        "usedSize": 15288500,
+        "totalSize": 32051200,
+        "embedderHeapUsedSize": 5144160,
+        "backingStorageSize": 17429998
+      },
+      "heapAfter": {
+        "usedSize": 16648328,
+        "totalSize": 50925568,
+        "embedderHeapUsedSize": 66870656,
+        "backingStorageSize": 4848828
+      },
+      "pageErrors": [],
+      "peaks": {
+        "bullets": 0,
+        "bulletPool": 0,
+        "enemies": 4000,
+        "enemyPool": 0,
+        "particles": 1,
+        "particlePool": 1,
+        "hostile": 0,
+        "gems": 0,
+        "gemPool": 0,
+        "nvnLoot": 0,
+        "nvnPool": 0,
+        "namCores": 0,
+        "castJobs": 5,
+        "sweepEchoes": 0,
+        "designSnipers": 0,
+        "designFragments": 0,
+        "rifleEchoes": 0,
+        "designReflections": 0,
+        "ringShadows": 0,
+        "artilleryShells": 0
+      },
+      "casts": {
+        "SLC": 81
+      },
+      "populationMin": 4000,
+      "populationMax": 4000,
+      "refills": 0,
+      "ranks": {
+        "SLC": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        }
+      },
+      "damage": {
+        "BLK": 0,
+        "SWP": 0,
+        "SLC": 659054734.2170817,
+        "NAM": 0,
+        "DRN": 0,
+        "CLR": 0,
+        "DISCHARGE": 0
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.0 Safari/537.36",
+      "renderer": "Canvas",
+      "quality": 1
+    },
+    {
+      "stateDigest": "f7b5e5b22df02fa2",
+      "scenario": "SLC",
+      "repeat": 2,
+      "seconds": 17.938,
+      "simulatedSeconds": 60,
+      "update": {
+        "meanMs": 1.87044,
+        "p95Ms": 3.4,
+        "frames": 3600
+      },
+      "draw": {
+        "meanMs": 2.16233,
+        "p95Ms": 7.1,
+        "frames": 3600
+      },
+      "profileWallMs": 15072.09,
+      "top15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "selfMs": 3446.561,
+          "msPerFrame": 0.95738,
+          "percent": 22.867
+        },
+        {
+          "function": "restore",
+          "file": "",
+          "line": 0,
+          "selfMs": 2932.628,
+          "msPerFrame": 0.81462,
+          "percent": 19.457
+        },
+        {
+          "function": "drawImage",
+          "file": "",
+          "line": 0,
+          "selfMs": 2386.502,
+          "msPerFrame": 0.66292,
+          "percent": 15.834
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "selfMs": 1186.74,
+          "msPerFrame": 0.32965,
+          "percent": 7.874
+        },
+        {
+          "function": "updateSpatialGrid",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 30,
+          "selfMs": 964.971,
+          "msPerFrame": 0.26805,
+          "percent": 6.402
+        },
+        {
+          "function": "resolveRocks",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 30,
+          "selfMs": 824.859,
+          "msPerFrame": 0.22913,
+          "percent": 5.473
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "selfMs": 585.258,
+          "msPerFrame": 0.16257,
+          "percent": 3.883
+        },
+        {
+          "function": "closePath",
+          "file": "",
+          "line": 0,
+          "selfMs": 544.378,
+          "msPerFrame": 0.15122,
+          "percent": 3.612
+        },
+        {
+          "function": "(idle)",
+          "file": "",
+          "line": 0,
+          "selfMs": 364.258,
+          "msPerFrame": 0.10118,
+          "percent": 2.417
+        },
+        {
+          "function": "(program)",
+          "file": "",
+          "line": 0,
+          "selfMs": 167.694,
+          "msPerFrame": 0.04658,
+          "percent": 1.113
+        },
+        {
+          "function": "resolveRocksBeforeRing",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 190,
+          "selfMs": 100.934,
+          "msPerFrame": 0.02804,
+          "percent": 0.67
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 90,
+          "selfMs": 97.648,
+          "msPerFrame": 0.02712,
+          "percent": 0.648
+        },
+        {
+          "function": "clearRect",
+          "file": "",
+          "line": 0,
+          "selfMs": 91.694,
+          "msPerFrame": 0.02547,
+          "percent": 0.608
+        },
+        {
+          "function": "settleSiegeDeaths",
+          "file": "http://127.0.0.1:37535/siege.js?v=35",
+          "line": 89,
+          "selfMs": 89.952,
+          "msPerFrame": 0.02499,
+          "percent": 0.597
+        },
+        {
+          "function": "drawBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 93,
+          "selfMs": 88.831,
+          "msPerFrame": 0.02468,
+          "percent": 0.589
+        }
+      ],
+      "allocationTop15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "sampledBytes": 594492344
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "sampledBytes": 39236036
+        },
+        {
+          "function": "next",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 34417364
+        },
+        {
+          "function": "ringDamage",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 45,
+          "sampledBytes": 28451496
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "sampledBytes": 14453444
+        },
+        {
+          "function": "hypot",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 12421344
+        },
+        {
+          "function": "processRingEffects",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 53,
+          "sampledBytes": 5310068
+        },
+        {
+          "function": "ringList",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 31,
+          "sampledBytes": 3496384
+        },
+        {
+          "function": "drawConvergenceAftermath",
+          "file": "http://127.0.0.1:37535/convergence-art.js?v=37",
+          "line": 13,
+          "sampledBytes": 3311200
+        },
+        {
+          "function": "updateCollisionRadii",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 86,
+          "sampledBytes": 3310284
+        },
+        {
+          "function": "sliceCast",
+          "file": "http://127.0.0.1:37535/weapon-slc.js?v=1",
+          "line": 9,
+          "sampledBytes": 3179376
+        },
+        {
+          "function": "hitCircle",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 156,
+          "sampledBytes": 3015620
+        },
+        {
+          "function": "sample",
+          "file": "",
+          "line": 14,
+          "sampledBytes": 2917512
+        },
+        {
+          "function": "damageEnemy",
+          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
+          "line": 4,
+          "sampledBytes": 2884116
+        },
+        {
+          "function": "convergenceDamage",
+          "file": "http://127.0.0.1:37535/convergence-enemies.js?v=35",
+          "line": 20,
+          "sampledBytes": 2818560
+        }
+      ],
+      "allocationError": null,
+      "heapBefore": {
+        "usedSize": 11368576,
+        "totalSize": 30740480,
+        "embedderHeapUsedSize": 4231952,
+        "backingStorageSize": 17429947
+      },
+      "heapAfter": {
+        "usedSize": 25676604,
+        "totalSize": 49090560,
+        "embedderHeapUsedSize": 13261224,
+        "backingStorageSize": 4848828
+      },
+      "pageErrors": [],
+      "peaks": {
+        "bullets": 0,
+        "bulletPool": 0,
+        "enemies": 4000,
+        "enemyPool": 0,
+        "particles": 1,
+        "particlePool": 1,
+        "hostile": 0,
+        "gems": 0,
+        "gemPool": 0,
+        "nvnLoot": 0,
+        "nvnPool": 0,
+        "namCores": 0,
+        "castJobs": 5,
+        "sweepEchoes": 0,
+        "designSnipers": 0,
+        "designFragments": 0,
+        "rifleEchoes": 0,
+        "designReflections": 0,
+        "ringShadows": 0,
+        "artilleryShells": 0
+      },
+      "casts": {
+        "SLC": 81
+      },
+      "populationMin": 4000,
+      "populationMax": 4000,
+      "refills": 0,
+      "ranks": {
+        "SLC": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        }
+      },
+      "damage": {
+        "BLK": 0,
+        "SWP": 0,
+        "SLC": 659054734.2170817,
+        "NAM": 0,
+        "DRN": 0,
+        "CLR": 0,
+        "DISCHARGE": 0
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.0 Safari/537.36",
+      "renderer": "Canvas",
+      "quality": 1
+    },
+    {
+      "stateDigest": "102be3fbf6eba0ef",
+      "scenario": "SWP",
+      "repeat": 1,
+      "seconds": 20.366,
+      "simulatedSeconds": 60,
+      "update": {
+        "meanMs": 2.84542,
+        "p95Ms": 5.5,
+        "frames": 3600
+      },
+      "draw": {
+        "meanMs": 1.91975,
+        "p95Ms": 6.8,
+        "frames": 3600
+      },
+      "profileWallMs": 17690.132,
+      "top15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "selfMs": 4873.358,
+          "msPerFrame": 1.35371,
+          "percent": 27.548
+        },
+        {
+          "function": "restore",
+          "file": "",
+          "line": 0,
+          "selfMs": 3131.592,
+          "msPerFrame": 0.86989,
+          "percent": 17.702
+        },
+        {
+          "function": "updateSpatialGrid",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 30,
+          "selfMs": 1822.551,
+          "msPerFrame": 0.50626,
+          "percent": 10.303
+        },
+        {
+          "function": "drawImage",
+          "file": "",
+          "line": 0,
+          "selfMs": 1688.523,
+          "msPerFrame": 0.46903,
+          "percent": 9.545
+        },
+        {
+          "function": "resolveRocks",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 30,
+          "selfMs": 1125.533,
+          "msPerFrame": 0.31265,
+          "percent": 6.362
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "selfMs": 1062.022,
+          "msPerFrame": 0.29501,
+          "percent": 6.003
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "selfMs": 1047.937,
+          "msPerFrame": 0.29109,
+          "percent": 5.924
+        },
+        {
+          "function": "(idle)",
+          "file": "",
+          "line": 0,
+          "selfMs": 319.604,
+          "msPerFrame": 0.08878,
+          "percent": 1.807
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 90,
+          "selfMs": 184.278,
+          "msPerFrame": 0.05119,
+          "percent": 1.042
+        },
+        {
+          "function": "(program)",
+          "file": "",
+          "line": 0,
+          "selfMs": 179.958,
+          "msPerFrame": 0.04999,
+          "percent": 1.017
+        },
+        {
+          "function": "closePath",
+          "file": "",
+          "line": 0,
+          "selfMs": 157.785,
+          "msPerFrame": 0.04383,
+          "percent": 0.892
+        },
+        {
+          "function": "save",
+          "file": "",
+          "line": 0,
+          "selfMs": 145.737,
+          "msPerFrame": 0.04048,
+          "percent": 0.824
+        },
+        {
+          "function": "markGridDirty",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 35,
+          "selfMs": 143.163,
+          "msPerFrame": 0.03977,
+          "percent": 0.809
+        },
+        {
+          "function": "rebuildEnemyGrid",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 121,
+          "selfMs": 137.155,
+          "msPerFrame": 0.0381,
+          "percent": 0.775
+        },
+        {
+          "function": "resolveRocksBeforeRing",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 190,
+          "selfMs": 131.178,
+          "msPerFrame": 0.03644,
+          "percent": 0.742
+        }
+      ],
+      "allocationTop15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "sampledBytes": 746706256
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "sampledBytes": 129578032
+        },
+        {
+          "function": "hypot",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 45396404
+        },
+        {
+          "function": "next",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 33799952
+        },
+        {
+          "function": "ringDamage",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 45,
+          "sampledBytes": 19764960
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "sampledBytes": 8521308
+        },
+        {
+          "function": "processRingEffects",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 53,
+          "sampledBytes": 4293952
+        },
+        {
+          "function": "updateCollisionRadii",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 86,
+          "sampledBytes": 3769176
+        },
+        {
+          "function": "entries",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 3114128
+        },
+        {
+          "function": "hitSegmentBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 155,
+          "sampledBytes": 3015584
+        },
+        {
+          "function": "convergenceDamage",
+          "file": "http://127.0.0.1:37535/convergence-enemies.js?v=35",
+          "line": 20,
+          "sampledBytes": 2458044
+        },
+        {
+          "function": "sample",
+          "file": "",
+          "line": 14,
+          "sampledBytes": 2360404
+        },
+        {
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 2303408
+        },
+        {
+          "function": "drawConvergenceAftermath",
+          "file": "http://127.0.0.1:37535/convergence-art.js?v=37",
+          "line": 13,
+          "sampledBytes": 2163712
+        },
+        {
+          "function": "damageEnemy",
+          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
+          "line": 4,
+          "sampledBytes": 1933668
+        }
+      ],
+      "allocationError": null,
+      "heapBefore": {
+        "usedSize": 11307792,
+        "totalSize": 30478336,
+        "embedderHeapUsedSize": 4524096,
+        "backingStorageSize": 17429952
+      },
+      "heapAfter": {
+        "usedSize": 14724144,
+        "totalSize": 48304128,
+        "embedderHeapUsedSize": 18608280,
+        "backingStorageSize": 4848851
+      },
+      "pageErrors": [],
+      "peaks": {
+        "particles": 3,
+        "bullets": 0,
+        "bulletPool": 0,
+        "enemies": 4000,
+        "enemyPool": 0,
+        "particlePool": 3,
+        "hostile": 0,
+        "gems": 0,
+        "gemPool": 0,
+        "nvnLoot": 0,
+        "nvnPool": 0,
+        "namCores": 0,
+        "castJobs": 3,
+        "sweepEchoes": 2,
+        "designSnipers": 0,
+        "designFragments": 0,
+        "rifleEchoes": 0,
+        "designReflections": 0,
+        "ringShadows": 0,
+        "artilleryShells": 0
+      },
+      "casts": {
+        "SWP": 15
+      },
+      "populationMin": 4000,
+      "populationMax": 4000,
+      "refills": 0,
+      "ranks": {
+        "SWP": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        }
+      },
+      "damage": {
+        "BLK": 0,
+        "SWP": 1061274954.6554381,
+        "SLC": 0,
+        "NAM": 0,
+        "DRN": 0,
+        "CLR": 0,
+        "DISCHARGE": 0
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.0 Safari/537.36",
+      "renderer": "Canvas",
+      "quality": 1
+    },
+    {
+      "stateDigest": "102be3fbf6eba0ef",
+      "scenario": "SWP",
+      "repeat": 2,
+      "seconds": 18.438,
+      "simulatedSeconds": 60,
+      "update": {
+        "meanMs": 2.42578,
+        "p95Ms": 4.3,
+        "frames": 3600
+      },
+      "draw": {
+        "meanMs": 1.79075,
+        "p95Ms": 6.4,
+        "frames": 3600
+      },
+      "profileWallMs": 15695.423,
+      "top15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "selfMs": 4155.984,
+          "msPerFrame": 1.15444,
+          "percent": 26.479
+        },
+        {
+          "function": "restore",
+          "file": "",
+          "line": 0,
+          "selfMs": 3022.915,
+          "msPerFrame": 0.8397,
+          "percent": 19.26
+        },
+        {
+          "function": "drawImage",
+          "file": "",
+          "line": 0,
+          "selfMs": 1640.295,
+          "msPerFrame": 0.45564,
+          "percent": 10.451
+        },
+        {
+          "function": "updateSpatialGrid",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 30,
+          "selfMs": 1526.977,
+          "msPerFrame": 0.42416,
+          "percent": 9.729
+        },
+        {
+          "function": "resolveRocks",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 30,
+          "selfMs": 978.456,
+          "msPerFrame": 0.27179,
+          "percent": 6.234
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "selfMs": 977.637,
+          "msPerFrame": 0.27157,
+          "percent": 6.229
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "selfMs": 930.96,
+          "msPerFrame": 0.2586,
+          "percent": 5.931
+        },
+        {
+          "function": "(idle)",
+          "file": "",
+          "line": 0,
+          "selfMs": 290.866,
+          "msPerFrame": 0.0808,
+          "percent": 1.853
+        },
+        {
+          "function": "(program)",
+          "file": "",
+          "line": 0,
+          "selfMs": 186.368,
+          "msPerFrame": 0.05177,
+          "percent": 1.187
+        },
+        {
+          "function": "markGridDirty",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 35,
+          "selfMs": 173.417,
+          "msPerFrame": 0.04817,
+          "percent": 1.105
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 90,
+          "selfMs": 169.378,
+          "msPerFrame": 0.04705,
+          "percent": 1.079
+        },
+        {
+          "function": "closePath",
+          "file": "",
+          "line": 0,
+          "selfMs": 148.58,
+          "msPerFrame": 0.04127,
+          "percent": 0.947
+        },
+        {
+          "function": "rebuildEnemyGrid",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 121,
+          "selfMs": 132.205,
+          "msPerFrame": 0.03672,
+          "percent": 0.842
+        },
+        {
+          "function": "save",
+          "file": "",
+          "line": 0,
+          "selfMs": 117.934,
+          "msPerFrame": 0.03276,
+          "percent": 0.751
+        },
+        {
+          "function": "drawBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 93,
+          "selfMs": 90.463,
+          "msPerFrame": 0.02513,
+          "percent": 0.576
+        }
+      ],
+      "allocationTop15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "sampledBytes": 737945468
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "sampledBytes": 129236388
+        },
+        {
+          "function": "hypot",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 45720552
+        },
+        {
+          "function": "next",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 33663060
+        },
+        {
+          "function": "ringDamage",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 45,
+          "sampledBytes": 20355132
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "sampledBytes": 11012204
+        },
+        {
+          "function": "processRingEffects",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 53,
+          "sampledBytes": 4031712
+        },
+        {
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 3752464
+        },
+        {
+          "function": "updateCollisionRadii",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 86,
+          "sampledBytes": 3506968
+        },
+        {
+          "function": "entries",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 2622432
+        },
+        {
+          "function": "hitSegmentBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 155,
+          "sampledBytes": 2458340
+        },
+        {
+          "function": "sample",
+          "file": "",
+          "line": 14,
+          "sampledBytes": 2294660
+        },
+        {
+          "function": "damageEnemy",
+          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
+          "line": 4,
+          "sampledBytes": 2294184
+        },
+        {
+          "function": "convergenceDamage",
+          "file": "http://127.0.0.1:37535/convergence-enemies.js?v=35",
+          "line": 20,
+          "sampledBytes": 1966440
+        },
+        {
+          "function": "drawConvergenceAftermath",
+          "file": "http://127.0.0.1:37535/convergence-art.js?v=37",
+          "line": 13,
+          "sampledBytes": 1835884
+        }
+      ],
+      "allocationError": null,
+      "heapBefore": {
+        "usedSize": 11303676,
+        "totalSize": 30740480,
+        "embedderHeapUsedSize": 3749744,
+        "backingStorageSize": 17429952
+      },
+      "heapAfter": {
+        "usedSize": 12833884,
+        "totalSize": 48304128,
+        "embedderHeapUsedSize": 18299888,
+        "backingStorageSize": 4848851
+      },
+      "pageErrors": [],
+      "peaks": {
+        "particles": 3,
+        "bullets": 0,
+        "bulletPool": 0,
+        "enemies": 4000,
+        "enemyPool": 0,
+        "particlePool": 3,
+        "hostile": 0,
+        "gems": 0,
+        "gemPool": 0,
+        "nvnLoot": 0,
+        "nvnPool": 0,
+        "namCores": 0,
+        "castJobs": 3,
+        "sweepEchoes": 2,
+        "designSnipers": 0,
+        "designFragments": 0,
+        "rifleEchoes": 0,
+        "designReflections": 0,
+        "ringShadows": 0,
+        "artilleryShells": 0
+      },
+      "casts": {
+        "SWP": 15
+      },
+      "populationMin": 4000,
+      "populationMax": 4000,
+      "refills": 0,
+      "ranks": {
+        "SWP": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        }
+      },
+      "damage": {
+        "BLK": 0,
+        "SWP": 1061274954.6554381,
+        "SLC": 0,
+        "NAM": 0,
+        "DRN": 0,
+        "CLR": 0,
+        "DISCHARGE": 0
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.0 Safari/537.36",
+      "renderer": "Canvas",
+      "quality": 1
+    },
+    {
+      "stateDigest": "b0b169306f349251",
+      "scenario": "NAM",
+      "repeat": 1,
+      "seconds": 15.339,
+      "simulatedSeconds": 60,
+      "update": {
+        "meanMs": 1.40586,
+        "p95Ms": 3.6,
+        "frames": 3600
+      },
+      "draw": {
+        "meanMs": 1.94344,
+        "p95Ms": 6.5,
+        "frames": 3600
+      },
+      "profileWallMs": 12724.416,
+      "top15": [
+        {
+          "function": "restore",
+          "file": "",
+          "line": 0,
+          "selfMs": 3455.436,
+          "msPerFrame": 0.95984,
+          "percent": 27.156
+        },
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "selfMs": 2808.591,
+          "msPerFrame": 0.78016,
+          "percent": 22.072
+        },
+        {
+          "function": "drawImage",
+          "file": "",
+          "line": 0,
+          "selfMs": 1873.585,
+          "msPerFrame": 0.52044,
+          "percent": 14.724
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "selfMs": 780.405,
+          "msPerFrame": 0.21678,
+          "percent": 6.133
+        },
+        {
+          "function": "updateSpatialGrid",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 30,
+          "selfMs": 723.285,
+          "msPerFrame": 0.20091,
+          "percent": 5.684
+        },
+        {
+          "function": "(idle)",
+          "file": "",
+          "line": 0,
+          "selfMs": 469.427,
+          "msPerFrame": 0.1304,
+          "percent": 3.689
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "selfMs": 441.992,
+          "msPerFrame": 0.12278,
+          "percent": 3.474
+        },
+        {
+          "function": "unlinkGrid",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 29,
+          "selfMs": 205.361,
+          "msPerFrame": 0.05704,
+          "percent": 1.614
+        },
+        {
+          "function": "closePath",
+          "file": "",
+          "line": 0,
+          "selfMs": 184.975,
+          "msPerFrame": 0.05138,
+          "percent": 1.454
+        },
+        {
+          "function": "(program)",
+          "file": "",
+          "line": 0,
+          "selfMs": 141.961,
+          "msPerFrame": 0.03943,
+          "percent": 1.116
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 90,
+          "selfMs": 94.882,
+          "msPerFrame": 0.02636,
+          "percent": 0.746
+        },
+        {
+          "function": "markGridDirty",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 35,
+          "selfMs": 94.27,
+          "msPerFrame": 0.02619,
+          "percent": 0.741
+        },
+        {
+          "function": "settleSiegeDeaths",
+          "file": "http://127.0.0.1:37535/siege.js?v=35",
+          "line": 89,
+          "selfMs": 88.834,
+          "msPerFrame": 0.02468,
+          "percent": 0.698
+        },
+        {
+          "function": "drawBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 93,
+          "selfMs": 84.611,
+          "msPerFrame": 0.0235,
+          "percent": 0.665
+        },
+        {
+          "function": "save",
+          "file": "",
+          "line": 0,
+          "selfMs": 81.543,
+          "msPerFrame": 0.02265,
+          "percent": 0.641
+        }
+      ],
+      "allocationTop15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "sampledBytes": 392596180
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "sampledBytes": 71106948
+        },
+        {
+          "function": "next",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 35170840
+        },
+        {
+          "function": "hypot",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 20909808
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "sampledBytes": 11077692
+        },
+        {
+          "function": "drawSiegeNAM",
+          "file": "http://127.0.0.1:37535/weapon-nam.js?v=1",
+          "line": 32,
+          "sampledBytes": 10029268
+        },
+        {
+          "function": "processRingEffects",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 53,
+          "sampledBytes": 4949508
+        },
+        {
+          "function": "updateCollisionRadii",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 86,
+          "sampledBytes": 4064120
+        },
+        {
+          "function": "drawNabIntake",
+          "file": "http://127.0.0.1:37535/weapon-nam.js?v=1",
+          "line": 5,
+          "sampledBytes": 3310572
+        },
+        {
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 3280552
+        },
+        {
+          "function": "detonateConvergenceNAM",
+          "file": "http://127.0.0.1:37535/weapon-nam.js?v=1",
+          "line": 14,
+          "sampledBytes": 2723584
+        },
+        {
+          "function": "entries",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 2622432
+        },
+        {
+          "function": "sample",
+          "file": "",
+          "line": 14,
+          "sampledBytes": 2294728
+        },
+        {
+          "function": "ringDamage",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 45,
+          "sampledBytes": 2228808
+        },
+        {
+          "function": "drawConvergenceAftermath",
+          "file": "http://127.0.0.1:37535/convergence-art.js?v=37",
+          "line": 13,
+          "sampledBytes": 1639204
+        }
+      ],
+      "allocationError": null,
+      "heapBefore": {
+        "usedSize": 11691068,
+        "totalSize": 31789056,
+        "embedderHeapUsedSize": 6304760,
+        "backingStorageSize": 4847040
+      },
+      "heapAfter": {
+        "usedSize": 16623608,
+        "totalSize": 50925568,
+        "embedderHeapUsedSize": 38990352,
+        "backingStorageSize": 4848824
+      },
+      "pageErrors": [],
+      "peaks": {
+        "particles": 3,
+        "bullets": 0,
+        "bulletPool": 0,
+        "enemies": 4000,
+        "enemyPool": 0,
+        "particlePool": 3,
+        "hostile": 0,
+        "gems": 0,
+        "gemPool": 0,
+        "nvnLoot": 0,
+        "nvnPool": 0,
+        "namCores": 12,
+        "castJobs": 0,
+        "sweepEchoes": 0,
+        "designSnipers": 0,
+        "designFragments": 0,
+        "rifleEchoes": 0,
+        "designReflections": 0,
+        "ringShadows": 0,
+        "artilleryShells": 0
+      },
+      "casts": {
+        "NAM": 10
+      },
+      "populationMin": 4000,
+      "populationMax": 4000,
+      "refills": 0,
+      "ranks": {
+        "NAM": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        }
+      },
+      "damage": {
+        "BLK": 0,
+        "SWP": 0,
+        "SLC": 0,
+        "NAM": 289861145.5912284,
+        "DRN": 0,
+        "CLR": 0,
+        "DISCHARGE": 0
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.0 Safari/537.36",
+      "renderer": "Canvas",
+      "quality": 1
+    },
+    {
+      "stateDigest": "b0b169306f349251",
+      "scenario": "NAM",
+      "repeat": 2,
+      "seconds": 15.603,
+      "simulatedSeconds": 60,
+      "update": {
+        "meanMs": 1.43542,
+        "p95Ms": 3.6,
+        "frames": 3600
+      },
+      "draw": {
+        "meanMs": 1.93108,
+        "p95Ms": 6.3,
+        "frames": 3600
+      },
+      "profileWallMs": 12789.549,
+      "top15": [
+        {
+          "function": "restore",
+          "file": "",
+          "line": 0,
+          "selfMs": 3424.084,
+          "msPerFrame": 0.95113,
+          "percent": 26.773
+        },
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "selfMs": 2877.803,
+          "msPerFrame": 0.79939,
+          "percent": 22.501
+        },
+        {
+          "function": "drawImage",
+          "file": "",
+          "line": 0,
+          "selfMs": 1908.471,
+          "msPerFrame": 0.53013,
+          "percent": 14.922
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "selfMs": 760.635,
+          "msPerFrame": 0.21129,
+          "percent": 5.947
+        },
+        {
+          "function": "updateSpatialGrid",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 30,
+          "selfMs": 653.519,
+          "msPerFrame": 0.18153,
+          "percent": 5.11
+        },
+        {
+          "function": "(idle)",
+          "file": "",
+          "line": 0,
+          "selfMs": 462.959,
+          "msPerFrame": 0.1286,
+          "percent": 3.62
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "selfMs": 449.434,
+          "msPerFrame": 0.12484,
+          "percent": 3.514
+        },
+        {
+          "function": "unlinkGrid",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 29,
+          "selfMs": 218.66,
+          "msPerFrame": 0.06074,
+          "percent": 1.71
+        },
+        {
+          "function": "closePath",
+          "file": "",
+          "line": 0,
+          "selfMs": 182.511,
+          "msPerFrame": 0.0507,
+          "percent": 1.427
+        },
+        {
+          "function": "(program)",
+          "file": "",
+          "line": 0,
+          "selfMs": 167.811,
+          "msPerFrame": 0.04661,
+          "percent": 1.312
+        },
+        {
+          "function": "markGridDirty",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 35,
+          "selfMs": 120.254,
+          "msPerFrame": 0.0334,
+          "percent": 0.94
+        },
+        {
+          "function": "save",
+          "file": "",
+          "line": 0,
+          "selfMs": 119.638,
+          "msPerFrame": 0.03323,
+          "percent": 0.935
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 90,
+          "selfMs": 105.036,
+          "msPerFrame": 0.02918,
+          "percent": 0.821
+        },
+        {
+          "function": "settleSiegeDeaths",
+          "file": "http://127.0.0.1:37535/siege.js?v=35",
+          "line": 89,
+          "selfMs": 101.875,
+          "msPerFrame": 0.0283,
+          "percent": 0.797
+        },
+        {
+          "function": "drawBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 93,
+          "selfMs": 80.537,
+          "msPerFrame": 0.02237,
+          "percent": 0.63
+        }
+      ],
+      "allocationTop15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "sampledBytes": 390259228
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "sampledBytes": 68409848
+        },
+        {
+          "function": "next",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 36776980
+        },
+        {
+          "function": "hypot",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 23957796
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "sampledBytes": 11864372
+        },
+        {
+          "function": "drawSiegeNAM",
+          "file": "http://127.0.0.1:37535/weapon-nam.js?v=1",
+          "line": 32,
+          "sampledBytes": 11438460
+        },
+        {
+          "function": "processRingEffects",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 53,
+          "sampledBytes": 4457824
+        },
+        {
+          "function": "drawNabIntake",
+          "file": "http://127.0.0.1:37535/weapon-nam.js?v=1",
+          "line": 5,
+          "sampledBytes": 3572748
+        },
+        {
+          "function": "updateCollisionRadii",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 86,
+          "sampledBytes": 3441412
+        },
+        {
+          "function": "detonateConvergenceNAM",
+          "file": "http://127.0.0.1:37535/weapon-nam.js?v=1",
+          "line": 14,
+          "sampledBytes": 2920868
+        },
+        {
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 2641648
+        },
+        {
+          "function": "entries",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 2589472
+        },
+        {
+          "function": "sample",
+          "file": "",
+          "line": 14,
+          "sampledBytes": 2425872
+        },
+        {
+          "function": "captureRingNAM",
+          "file": "http://127.0.0.1:37535/weapon-nam.js?v=1",
+          "line": 13,
+          "sampledBytes": 2130312
+        },
+        {
+          "function": "ringDamage",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 45,
+          "sampledBytes": 1671636
+        }
+      ],
+      "allocationError": null,
+      "heapBefore": {
+        "usedSize": 11428896,
+        "totalSize": 31002624,
+        "embedderHeapUsedSize": 4520776,
+        "backingStorageSize": 17429918
+      },
+      "heapAfter": {
+        "usedSize": 17133012,
+        "totalSize": 51187712,
+        "embedderHeapUsedSize": 43505880,
+        "backingStorageSize": 4848824
+      },
+      "pageErrors": [],
+      "peaks": {
+        "particles": 3,
+        "bullets": 0,
+        "bulletPool": 0,
+        "enemies": 4000,
+        "enemyPool": 0,
+        "particlePool": 3,
+        "hostile": 0,
+        "gems": 0,
+        "gemPool": 0,
+        "nvnLoot": 0,
+        "nvnPool": 0,
+        "namCores": 12,
+        "castJobs": 0,
+        "sweepEchoes": 0,
+        "designSnipers": 0,
+        "designFragments": 0,
+        "rifleEchoes": 0,
+        "designReflections": 0,
+        "ringShadows": 0,
+        "artilleryShells": 0
+      },
+      "casts": {
+        "NAM": 10
+      },
+      "populationMin": 4000,
+      "populationMax": 4000,
+      "refills": 0,
+      "ranks": {
+        "NAM": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        }
+      },
+      "damage": {
+        "BLK": 0,
+        "SWP": 0,
+        "SLC": 0,
+        "NAM": 289861145.5912284,
+        "DRN": 0,
+        "CLR": 0,
+        "DISCHARGE": 0
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.0 Safari/537.36",
+      "renderer": "Canvas",
+      "quality": 1
+    },
+    {
+      "stateDigest": "e54753c4221e60bd",
+      "scenario": "DRN",
+      "repeat": 1,
+      "seconds": 17.105,
+      "simulatedSeconds": 60,
+      "update": {
+        "meanMs": 2.21231,
+        "p95Ms": 3.8,
+        "frames": 3600
+      },
+      "draw": {
+        "meanMs": 1.63803,
+        "p95Ms": 5.6,
+        "frames": 3600
+      },
+      "profileWallMs": 14346.689,
+      "top15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "selfMs": 3093.862,
+          "msPerFrame": 0.85941,
+          "percent": 21.565
+        },
+        {
+          "function": "restore",
+          "file": "",
+          "line": 0,
+          "selfMs": 2795.32,
+          "msPerFrame": 0.77648,
+          "percent": 19.484
+        },
+        {
+          "function": "drawImage",
+          "file": "",
+          "line": 0,
+          "selfMs": 1551.65,
+          "msPerFrame": 0.43101,
+          "percent": 10.815
+        },
+        {
+          "function": "designDroneDamage",
+          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
+          "line": 5,
+          "selfMs": 1232.017,
+          "msPerFrame": 0.34223,
+          "percent": 8.587
+        },
+        {
+          "function": "updateSpatialGrid",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 30,
+          "selfMs": 1163.986,
+          "msPerFrame": 0.32333,
+          "percent": 8.113
+        },
+        {
+          "function": "resolveRocks",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 30,
+          "selfMs": 764.852,
+          "msPerFrame": 0.21246,
+          "percent": 5.331
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "selfMs": 680.984,
+          "msPerFrame": 0.18916,
+          "percent": 4.747
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "selfMs": 680.18,
+          "msPerFrame": 0.18894,
+          "percent": 4.741
+        },
+        {
+          "function": "(idle)",
+          "file": "",
+          "line": 0,
+          "selfMs": 275.745,
+          "msPerFrame": 0.0766,
+          "percent": 1.922
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 90,
+          "selfMs": 178.085,
+          "msPerFrame": 0.04947,
+          "percent": 1.241
+        },
+        {
+          "function": "(program)",
+          "file": "",
+          "line": 0,
+          "selfMs": 173.631,
+          "msPerFrame": 0.04823,
+          "percent": 1.21
+        },
+        {
+          "function": "markGridDirty",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 35,
+          "selfMs": 124.524,
+          "msPerFrame": 0.03459,
+          "percent": 0.868
+        },
+        {
+          "function": "save",
+          "file": "",
+          "line": 0,
+          "selfMs": 118.48,
+          "msPerFrame": 0.03291,
+          "percent": 0.826
+        },
+        {
+          "function": "closePath",
+          "file": "",
+          "line": 0,
+          "selfMs": 117.741,
+          "msPerFrame": 0.03271,
+          "percent": 0.821
+        },
+        {
+          "function": "rebuildEnemyGrid",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 121,
+          "selfMs": 108.189,
+          "msPerFrame": 0.03005,
+          "percent": 0.754
+        }
+      ],
+      "allocationTop15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "sampledBytes": 738715656
+        },
+        {
+          "function": "designDroneDamage",
+          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
+          "line": 5,
+          "sampledBytes": 173903196
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "sampledBytes": 130621360
+        },
+        {
+          "function": "hypot",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 97502640
+        },
+        {
+          "function": "next",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 32024160
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "sampledBytes": 9111260
+        },
+        {
+          "function": "drawDrone",
+          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
+          "line": 29,
+          "sampledBytes": 8489980
+        },
+        {
+          "function": "ringDamage",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 45,
+          "sampledBytes": 5965548
+        },
+        {
+          "function": "processRingEffects",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 53,
+          "sampledBytes": 4883932
+        },
+        {
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 3609416
+        },
+        {
+          "function": "updateCollisionRadii",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 86,
+          "sampledBytes": 3048088
+        },
+        {
+          "function": "entries",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 2851816
+        },
+        {
+          "function": "ringList",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 31,
+          "sampledBytes": 2758476
+        },
+        {
+          "function": "sample",
+          "file": "",
+          "line": 14,
+          "sampledBytes": 2261880
+        },
+        {
+          "function": "siegeBeam",
+          "file": "http://127.0.0.1:37535/siege-art.js?v=35",
+          "line": 89,
+          "sampledBytes": 2097540
+        }
+      ],
+      "allocationError": null,
+      "heapBefore": {
+        "usedSize": 23209592,
+        "totalSize": 40177664,
+        "embedderHeapUsedSize": 6740896,
+        "backingStorageSize": 17429963
+      },
+      "heapAfter": {
+        "usedSize": 12109120,
+        "totalSize": 49352704,
+        "embedderHeapUsedSize": 3720704,
+        "backingStorageSize": 4848790
+      },
+      "pageErrors": [],
+      "peaks": {
+        "particles": 3,
+        "bullets": 0,
+        "bulletPool": 0,
+        "enemies": 4000,
+        "enemyPool": 0,
+        "particlePool": 3,
+        "hostile": 0,
+        "gems": 0,
+        "gemPool": 0,
+        "nvnLoot": 0,
+        "nvnPool": 0,
+        "namCores": 0,
+        "castJobs": 0,
+        "sweepEchoes": 0,
+        "designSnipers": 1,
+        "designFragments": 0,
+        "rifleEchoes": 0,
+        "designReflections": 0,
+        "ringShadows": 0,
+        "artilleryShells": 0
+      },
+      "casts": {
+        "DRN": 10
+      },
+      "populationMin": 4000,
+      "populationMax": 4000,
+      "refills": 0,
+      "ranks": {
+        "DRN": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        }
+      },
+      "damage": {
+        "BLK": 0,
+        "SWP": 0,
+        "SLC": 0,
+        "NAM": 0,
+        "DRN": 7538118.600111883,
+        "CLR": 0,
+        "DISCHARGE": 0
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.0 Safari/537.36",
+      "renderer": "Canvas",
+      "quality": 1
+    },
+    {
+      "stateDigest": "e54753c4221e60bd",
+      "scenario": "DRN",
+      "repeat": 2,
+      "seconds": 18.799,
+      "simulatedSeconds": 60,
+      "update": {
+        "meanMs": 2.63575,
+        "p95Ms": 4.5,
+        "frames": 3600
+      },
+      "draw": {
+        "meanMs": 1.69606,
+        "p95Ms": 5.7,
+        "frames": 3600
+      },
+      "profileWallMs": 16062.828,
+      "top15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "selfMs": 3810.846,
+          "msPerFrame": 1.05857,
+          "percent": 23.725
+        },
+        {
+          "function": "restore",
+          "file": "",
+          "line": 0,
+          "selfMs": 2788.384,
+          "msPerFrame": 0.77455,
+          "percent": 17.359
+        },
+        {
+          "function": "drawImage",
+          "file": "",
+          "line": 0,
+          "selfMs": 1576.54,
+          "msPerFrame": 0.43793,
+          "percent": 9.815
+        },
+        {
+          "function": "updateSpatialGrid",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 30,
+          "selfMs": 1484.152,
+          "msPerFrame": 0.41226,
+          "percent": 9.24
+        },
+        {
+          "function": "designDroneDamage",
+          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
+          "line": 5,
+          "selfMs": 1342.148,
+          "msPerFrame": 0.37282,
+          "percent": 8.356
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "selfMs": 889.125,
+          "msPerFrame": 0.24698,
+          "percent": 5.535
+        },
+        {
+          "function": "resolveRocks",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 30,
+          "selfMs": 870.497,
+          "msPerFrame": 0.2418,
+          "percent": 5.419
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "selfMs": 804.678,
+          "msPerFrame": 0.22352,
+          "percent": 5.01
+        },
+        {
+          "function": "(idle)",
+          "file": "",
+          "line": 0,
+          "selfMs": 255.819,
+          "msPerFrame": 0.07106,
+          "percent": 1.593
+        },
+        {
+          "function": "(program)",
+          "file": "",
+          "line": 0,
+          "selfMs": 183.296,
+          "msPerFrame": 0.05092,
+          "percent": 1.141
+        },
+        {
+          "function": "markGridDirty",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 35,
+          "selfMs": 154.672,
+          "msPerFrame": 0.04296,
+          "percent": 0.963
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 90,
+          "selfMs": 146.275,
+          "msPerFrame": 0.04063,
+          "percent": 0.911
+        },
+        {
+          "function": "closePath",
+          "file": "",
+          "line": 0,
+          "selfMs": 132.037,
+          "msPerFrame": 0.03668,
+          "percent": 0.822
+        },
+        {
+          "function": "resolveRocksBeforeRing",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 190,
+          "selfMs": 126.013,
+          "msPerFrame": 0.035,
+          "percent": 0.785
+        },
+        {
+          "function": "rebuildEnemyGrid",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 121,
+          "selfMs": 124.51,
+          "msPerFrame": 0.03459,
+          "percent": 0.775
+        }
+      ],
+      "allocationTop15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "sampledBytes": 724548076
+        },
+        {
+          "function": "designDroneDamage",
+          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
+          "line": 5,
+          "sampledBytes": 173315304
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "sampledBytes": 129238388
+        },
+        {
+          "function": "hypot",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 98322156
+        },
+        {
+          "function": "next",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 33564700
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "sampledBytes": 9963428
+        },
+        {
+          "function": "drawDrone",
+          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
+          "line": 29,
+          "sampledBytes": 9079676
+        },
+        {
+          "function": "ringDamage",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 45,
+          "sampledBytes": 6424392
+        },
+        {
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 4236296
+        },
+        {
+          "function": "processRingEffects",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 53,
+          "sampledBytes": 4228356
+        },
+        {
+          "function": "updateCollisionRadii",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 86,
+          "sampledBytes": 3343060
+        },
+        {
+          "function": "siegeBeam",
+          "file": "http://127.0.0.1:37535/siege-art.js?v=35",
+          "line": 89,
+          "sampledBytes": 2654700
+        },
+        {
+          "function": "sample",
+          "file": "",
+          "line": 14,
+          "sampledBytes": 2556872
+        },
+        {
+          "function": "ringList",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 31,
+          "sampledBytes": 2430616
+        },
+        {
+          "function": "entries",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 2392856
+        }
+      ],
+      "allocationError": null,
+      "heapBefore": {
+        "usedSize": 15219820,
+        "totalSize": 31789056,
+        "embedderHeapUsedSize": 6808472,
+        "backingStorageSize": 4847051
+      },
+      "heapAfter": {
+        "usedSize": 20690704,
+        "totalSize": 47779840,
+        "embedderHeapUsedSize": 27848848,
+        "backingStorageSize": 4848824
+      },
+      "pageErrors": [],
+      "peaks": {
+        "particles": 3,
+        "bullets": 0,
+        "bulletPool": 0,
+        "enemies": 4000,
+        "enemyPool": 0,
+        "particlePool": 3,
+        "hostile": 0,
+        "gems": 0,
+        "gemPool": 0,
+        "nvnLoot": 0,
+        "nvnPool": 0,
+        "namCores": 0,
+        "castJobs": 0,
+        "sweepEchoes": 0,
+        "designSnipers": 1,
+        "designFragments": 0,
+        "rifleEchoes": 0,
+        "designReflections": 0,
+        "ringShadows": 0,
+        "artilleryShells": 0
+      },
+      "casts": {
+        "DRN": 10
+      },
+      "populationMin": 4000,
+      "populationMax": 4000,
+      "refills": 0,
+      "ranks": {
+        "DRN": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        }
+      },
+      "damage": {
+        "BLK": 0,
+        "SWP": 0,
+        "SLC": 0,
+        "NAM": 0,
+        "DRN": 7538118.600111883,
+        "CLR": 0,
+        "DISCHARGE": 0
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.0 Safari/537.36",
+      "renderer": "Canvas",
+      "quality": 1
+    },
+    {
+      "stateDigest": "c6c6a7fa6abf8627",
+      "scenario": "CLR",
+      "repeat": 1,
+      "seconds": 22.219,
+      "simulatedSeconds": 60,
+      "update": {
+        "meanMs": 3.04653,
+        "p95Ms": 6.1,
+        "frames": 3600
+      },
+      "draw": {
+        "meanMs": 2.15986,
+        "p95Ms": 8.3,
+        "frames": 3600
+      },
+      "profileWallMs": 19311.291,
+      "top15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "selfMs": 5306.213,
+          "msPerFrame": 1.47395,
+          "percent": 27.477
+        },
+        {
+          "function": "restore",
+          "file": "",
+          "line": 0,
+          "selfMs": 3723.369,
+          "msPerFrame": 1.03427,
+          "percent": 19.281
+        },
+        {
+          "function": "drawImage",
+          "file": "",
+          "line": 0,
+          "selfMs": 1902.877,
+          "msPerFrame": 0.52858,
+          "percent": 9.854
+        },
+        {
+          "function": "updateSpatialGrid",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 30,
+          "selfMs": 1873.423,
+          "msPerFrame": 0.5204,
+          "percent": 9.701
+        },
+        {
+          "function": "resolveRocks",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 30,
+          "selfMs": 1224.937,
+          "msPerFrame": 0.34026,
+          "percent": 6.343
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "selfMs": 1142.64,
+          "msPerFrame": 0.3174,
+          "percent": 5.917
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "selfMs": 1106.593,
+          "msPerFrame": 0.30739,
+          "percent": 5.73
+        },
+        {
+          "function": "(idle)",
+          "file": "",
+          "line": 0,
+          "selfMs": 316.237,
+          "msPerFrame": 0.08784,
+          "percent": 1.638
+        },
+        {
+          "function": "(program)",
+          "file": "",
+          "line": 0,
+          "selfMs": 225.528,
+          "msPerFrame": 0.06265,
+          "percent": 1.168
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 90,
+          "selfMs": 214.878,
+          "msPerFrame": 0.05969,
+          "percent": 1.113
+        },
+        {
+          "function": "markGridDirty",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 35,
+          "selfMs": 166.587,
+          "msPerFrame": 0.04627,
+          "percent": 0.863
+        },
+        {
+          "function": "settleSiegeDeaths",
+          "file": "http://127.0.0.1:37535/siege.js?v=35",
+          "line": 89,
+          "selfMs": 159.301,
+          "msPerFrame": 0.04425,
+          "percent": 0.825
+        },
+        {
+          "function": "rebuildEnemyGrid",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 121,
+          "selfMs": 153.91,
+          "msPerFrame": 0.04275,
+          "percent": 0.797
+        },
+        {
+          "function": "resolveRocksBeforeRing",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 190,
+          "selfMs": 145.8,
+          "msPerFrame": 0.0405,
+          "percent": 0.755
+        },
+        {
+          "function": "closePath",
+          "file": "",
+          "line": 0,
+          "selfMs": 131.334,
+          "msPerFrame": 0.03648,
+          "percent": 0.68
+        }
+      ],
+      "allocationTop15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "sampledBytes": 736035644
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "sampledBytes": 129527964
+        },
+        {
+          "function": "hypot",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 43589428
+        },
+        {
+          "function": "next",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 34613600
+        },
+        {
+          "function": "ringDamage",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 45,
+          "sampledBytes": 15438420
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "sampledBytes": 8783532
+        },
+        {
+          "function": "processRingEffects",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 53,
+          "sampledBytes": 4949464
+        },
+        {
+          "function": "updateCollisionRadii",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 86,
+          "sampledBytes": 3539776
+        },
+        {
+          "function": "entries",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 3015732
+        },
+        {
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 2797488
+        },
+        {
+          "function": "sample",
+          "file": "",
+          "line": 14,
+          "sampledBytes": 1999712
+        },
+        {
+          "function": "convergenceDamage",
+          "file": "http://127.0.0.1:37535/convergence-enemies.js?v=35",
+          "line": 20,
+          "sampledBytes": 1835340
+        },
+        {
+          "function": "damageEnemy",
+          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
+          "line": 4,
+          "sampledBytes": 1769808
+        },
+        {
+          "function": "drawConvergenceAftermath",
+          "file": "http://127.0.0.1:37535/convergence-art.js?v=37",
+          "line": 13,
+          "sampledBytes": 1606420
+        },
+        {
+          "function": "spireHeight__base",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 137,
+          "sampledBytes": 1507608
+        }
+      ],
+      "allocationError": null,
+      "heapBefore": {
+        "usedSize": 11326804,
+        "totalSize": 42012672,
+        "embedderHeapUsedSize": 4486312,
+        "backingStorageSize": 17429963
+      },
+      "heapAfter": {
+        "usedSize": 14950132,
+        "totalSize": 48041984,
+        "embedderHeapUsedSize": 18096728,
+        "backingStorageSize": 4848851
+      },
+      "pageErrors": [],
+      "peaks": {
+        "particles": 2,
+        "bullets": 0,
+        "bulletPool": 0,
+        "enemies": 4000,
+        "enemyPool": 0,
+        "particlePool": 2,
+        "hostile": 0,
+        "gems": 0,
+        "gemPool": 0,
+        "nvnLoot": 0,
+        "nvnPool": 0,
+        "namCores": 0,
+        "castJobs": 12,
+        "sweepEchoes": 0,
+        "designSnipers": 0,
+        "designFragments": 0,
+        "rifleEchoes": 0,
+        "designReflections": 0,
+        "ringShadows": 0,
+        "artilleryShells": 0
+      },
+      "casts": {
+        "CLR": 15
+      },
+      "populationMin": 4000,
+      "populationMax": 4000,
+      "refills": 0,
+      "ranks": {
+        "CLR": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        }
+      },
+      "damage": {
+        "BLK": 0,
+        "SWP": 0,
+        "SLC": 0,
+        "NAM": 0,
+        "DRN": 0,
+        "CLR": 702774994.2960978,
+        "DISCHARGE": 0
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.0 Safari/537.36",
+      "renderer": "Canvas",
+      "quality": 1
+    },
+    {
+      "stateDigest": "c6c6a7fa6abf8627",
+      "scenario": "CLR",
+      "repeat": 2,
+      "seconds": 20.684,
+      "simulatedSeconds": 60,
+      "update": {
+        "meanMs": 2.473,
+        "p95Ms": 4.3,
+        "frames": 3600
+      },
+      "draw": {
+        "meanMs": 1.89886,
+        "p95Ms": 6.7,
+        "frames": 3600
+      },
+      "profileWallMs": 16278.185,
+      "top15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "selfMs": 4428.564,
+          "msPerFrame": 1.23016,
+          "percent": 27.206
+        },
+        {
+          "function": "restore",
+          "file": "",
+          "line": 0,
+          "selfMs": 3286.844,
+          "msPerFrame": 0.91301,
+          "percent": 20.192
+        },
+        {
+          "function": "resolveRocksBeforeRing",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 190,
+          "selfMs": 1713.205,
+          "msPerFrame": 0.47589,
+          "percent": 10.525
+        },
+        {
+          "function": "drawImage",
+          "file": "",
+          "line": 0,
+          "selfMs": 1682.139,
+          "msPerFrame": 0.46726,
+          "percent": 10.334
+        },
+        {
+          "function": "updateSpatialGrid",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 30,
+          "selfMs": 1591.356,
+          "msPerFrame": 0.44204,
+          "percent": 9.776
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "selfMs": 915.852,
+          "msPerFrame": 0.2544,
+          "percent": 5.626
+        },
+        {
+          "function": "(idle)",
+          "file": "",
+          "line": 0,
+          "selfMs": 310.285,
+          "msPerFrame": 0.08619,
+          "percent": 1.906
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 90,
+          "selfMs": 240.844,
+          "msPerFrame": 0.0669,
+          "percent": 1.48
+        },
+        {
+          "function": "(program)",
+          "file": "",
+          "line": 0,
+          "selfMs": 193.925,
+          "msPerFrame": 0.05387,
+          "percent": 1.191
+        },
+        {
+          "function": "closePath",
+          "file": "",
+          "line": 0,
+          "selfMs": 171.693,
+          "msPerFrame": 0.04769,
+          "percent": 1.055
+        },
+        {
+          "function": "rebuildEnemyGrid",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 121,
+          "selfMs": 135.925,
+          "msPerFrame": 0.03776,
+          "percent": 0.835
+        },
+        {
+          "function": "admitSprite",
+          "file": "http://127.0.0.1:37535/performance.js?v=35",
+          "line": 11,
+          "selfMs": 125.282,
+          "msPerFrame": 0.0348,
+          "percent": 0.77
+        },
+        {
+          "function": "markGridDirty",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 35,
+          "selfMs": 124.731,
+          "msPerFrame": 0.03465,
+          "percent": 0.766
+        },
+        {
+          "function": "save",
+          "file": "",
+          "line": 0,
+          "selfMs": 99.773,
+          "msPerFrame": 0.02771,
+          "percent": 0.613
+        },
+        {
+          "function": "settleSiegeDeaths",
+          "file": "http://127.0.0.1:37535/siege.js?v=35",
+          "line": 89,
+          "selfMs": 99.141,
+          "msPerFrame": 0.02754,
+          "percent": 0.609
+        }
+      ],
+      "allocationTop15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "sampledBytes": 793058652
+        },
+        {
+          "function": "hypot",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 43861424
+        },
+        {
+          "function": "next",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 33204140
+        },
+        {
+          "function": "ringDamage",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 45,
+          "sampledBytes": 14160108
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "sampledBytes": 8652424
+        },
+        {
+          "function": "processRingEffects",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 53,
+          "sampledBytes": 4359468
+        },
+        {
+          "function": "updateCollisionRadii",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 86,
+          "sampledBytes": 3441416
+        },
+        {
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 3316496
+        },
+        {
+          "function": "sample",
+          "file": "",
+          "line": 14,
+          "sampledBytes": 2458648
+        },
+        {
+          "function": "updateAbilityDock",
+          "file": "http://127.0.0.1:37535/moon.js?v=35",
+          "line": 26,
+          "sampledBytes": 2163488
+        },
+        {
+          "function": "entries",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 1999640
+        },
+        {
+          "function": "convergenceDamage",
+          "file": "http://127.0.0.1:37535/convergence-enemies.js?v=35",
+          "line": 20,
+          "sampledBytes": 1638696
+        },
+        {
+          "function": "updateArsenal__Refinement",
+          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
+          "line": 34,
+          "sampledBytes": 1507816
+        },
+        {
+          "function": "damageEnemy",
+          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
+          "line": 4,
+          "sampledBytes": 1343736
+        },
+        {
+          "function": "drawConvergenceAftermath",
+          "file": "http://127.0.0.1:37535/convergence-art.js?v=37",
+          "line": 13,
+          "sampledBytes": 1278624
+        }
+      ],
+      "allocationError": null,
+      "heapBefore": {
+        "usedSize": 11341712,
+        "totalSize": 30740480,
+        "embedderHeapUsedSize": 4487616,
+        "backingStorageSize": 17429963
+      },
+      "heapAfter": {
+        "usedSize": 15432780,
+        "totalSize": 51187712,
+        "embedderHeapUsedSize": 22697896,
+        "backingStorageSize": 4848851
+      },
+      "pageErrors": [],
+      "peaks": {
+        "particles": 2,
+        "bullets": 0,
+        "bulletPool": 0,
+        "enemies": 4000,
+        "enemyPool": 0,
+        "particlePool": 2,
+        "hostile": 0,
+        "gems": 0,
+        "gemPool": 0,
+        "nvnLoot": 0,
+        "nvnPool": 0,
+        "namCores": 0,
+        "castJobs": 12,
+        "sweepEchoes": 0,
+        "designSnipers": 0,
+        "designFragments": 0,
+        "rifleEchoes": 0,
+        "designReflections": 0,
+        "ringShadows": 0,
+        "artilleryShells": 0
+      },
+      "casts": {
+        "CLR": 15
+      },
+      "populationMin": 4000,
+      "populationMax": 4000,
+      "refills": 0,
+      "ranks": {
+        "CLR": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        }
+      },
+      "damage": {
+        "BLK": 0,
+        "SWP": 0,
+        "SLC": 0,
+        "NAM": 0,
+        "DRN": 0,
+        "CLR": 702774994.2960978,
+        "DISCHARGE": 0
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.0 Safari/537.36",
+      "renderer": "Canvas",
+      "quality": 1
+    },
+    {
+      "stateDigest": "6c72d655d9247442",
+      "scenario": "ALL",
+      "repeat": 1,
+      "seconds": 23.262,
+      "simulatedSeconds": 60,
+      "update": {
+        "meanMs": 2.51564,
+        "p95Ms": 6.7,
+        "frames": 3600
+      },
+      "draw": {
+        "meanMs": 2.81831,
+        "p95Ms": 8.7,
+        "frames": 3600
+      },
+      "profileWallMs": 19975.135,
+      "top15": [
+        {
+          "function": "restore",
+          "file": "",
+          "line": 0,
+          "selfMs": 3900.09,
+          "msPerFrame": 1.08336,
+          "percent": 19.525
+        },
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "selfMs": 3793.176,
+          "msPerFrame": 1.05366,
+          "percent": 18.989
+        },
+        {
+          "function": "drawImage",
+          "file": "",
+          "line": 0,
+          "selfMs": 2871.914,
+          "msPerFrame": 0.79775,
+          "percent": 14.377
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "selfMs": 1285.064,
+          "msPerFrame": 0.35696,
+          "percent": 6.433
+        },
+        {
+          "function": "updateSpatialGrid",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 30,
+          "selfMs": 1065.615,
+          "msPerFrame": 0.296,
+          "percent": 5.335
+        },
+        {
+          "function": "closePath",
+          "file": "",
+          "line": 0,
+          "selfMs": 806.452,
+          "msPerFrame": 0.22401,
+          "percent": 4.037
+        },
+        {
+          "function": "designDroneDamage",
+          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
+          "line": 5,
+          "selfMs": 764.647,
+          "msPerFrame": 0.2124,
+          "percent": 3.828
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 90,
+          "selfMs": 755.417,
+          "msPerFrame": 0.20984,
+          "percent": 3.782
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "selfMs": 614.209,
+          "msPerFrame": 0.17061,
+          "percent": 3.075
+        },
+        {
+          "function": "(idle)",
+          "file": "",
+          "line": 0,
+          "selfMs": 523.996,
+          "msPerFrame": 0.14555,
+          "percent": 2.623
+        },
+        {
+          "function": "ringDamage",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 45,
+          "selfMs": 198.289,
+          "msPerFrame": 0.05508,
+          "percent": 0.993
+        },
+        {
+          "function": "(program)",
+          "file": "",
+          "line": 0,
+          "selfMs": 186.704,
+          "msPerFrame": 0.05186,
+          "percent": 0.935
+        },
+        {
+          "function": "save",
+          "file": "",
+          "line": 0,
+          "selfMs": 166.857,
+          "msPerFrame": 0.04635,
+          "percent": 0.835
+        },
+        {
+          "function": "settleSiegeDeaths",
+          "file": "http://127.0.0.1:37535/siege.js?v=35",
+          "line": 89,
+          "selfMs": 147.238,
+          "msPerFrame": 0.0409,
+          "percent": 0.737
+        },
+        {
+          "function": "ringList",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 31,
+          "selfMs": 145.593,
+          "msPerFrame": 0.04044,
+          "percent": 0.729
+        }
+      ],
+      "allocationTop15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "sampledBytes": 363765320
+        },
+        {
+          "function": "designDroneDamage",
+          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
+          "line": 5,
+          "sampledBytes": 93322232
+        },
+        {
+          "function": "ringDamage",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 45,
+          "sampledBytes": 78863832
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "sampledBytes": 72813984
+        },
+        {
+          "function": "hypot",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 54155804
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 90,
+          "sampledBytes": 41723076
+        },
+        {
+          "function": "next",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 36946204
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "sampledBytes": 15207244
+        },
+        {
+          "function": "drawSiegeNAM",
+          "file": "http://127.0.0.1:37535/weapon-nam.js?v=1",
+          "line": 32,
+          "sampledBytes": 11569712
+        },
+        {
+          "function": "drawDrone",
+          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
+          "line": 29,
+          "sampledBytes": 9866464
+        },
+        {
+          "function": "segmentDistSq",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 154,
+          "sampledBytes": 8733600
+        },
+        {
+          "function": "damageEnemy",
+          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
+          "line": 4,
+          "sampledBytes": 8554032
+        },
+        {
+          "function": "convergenceDamage",
+          "file": "http://127.0.0.1:37535/convergence-enemies.js?v=35",
+          "line": 20,
+          "sampledBytes": 8062404
+        },
+        {
+          "function": "processRingEffects",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 53,
+          "sampledBytes": 4588928
+        },
+        {
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 4156484
+        }
+      ],
+      "allocationError": null,
+      "heapBefore": {
+        "usedSize": 13779932,
+        "totalSize": 46993408,
+        "embedderHeapUsedSize": 10950600,
+        "backingStorageSize": 4847140
+      },
+      "heapAfter": {
+        "usedSize": 14935476,
+        "totalSize": 86577152,
+        "embedderHeapUsedSize": 7084448,
+        "backingStorageSize": 4848927
+      },
+      "pageErrors": [],
+      "peaks": {
+        "bulletPool": 179,
+        "bullets": 179,
+        "enemies": 4000,
+        "enemyPool": 0,
+        "particles": 92,
+        "particlePool": 92,
+        "hostile": 0,
+        "gems": 0,
+        "gemPool": 0,
+        "nvnLoot": 0,
+        "nvnPool": 0,
+        "namCores": 12,
+        "castJobs": 20,
+        "sweepEchoes": 2,
+        "designSnipers": 1,
+        "designFragments": 0,
+        "rifleEchoes": 0,
+        "designReflections": 0,
+        "ringShadows": 0,
+        "artilleryShells": 0
+      },
+      "casts": {
+        "BLK": 0,
+        "SLC": 55,
+        "SWP": 15,
+        "NAM": 10,
+        "DRN": 10,
+        "CLR": 15
+      },
+      "populationMin": 4000,
+      "populationMax": 4000,
+      "refills": 0,
+      "ranks": {
+        "BLK": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        },
+        "SLC": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        },
+        "SWP": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        },
+        "NAM": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        },
+        "DRN": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        },
+        "CLR": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        }
+      },
+      "damage": {
+        "BLK": 4564359.325307852,
+        "SWP": 45581193.6449396,
+        "SLC": 499862376.10731155,
+        "NAM": 269547150.79192305,
+        "DRN": 49156853.32103978,
+        "CLR": 351051733.40122455,
+        "DISCHARGE": 0
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.0 Safari/537.36",
+      "renderer": "Canvas",
+      "quality": 1
+    },
+    {
+      "stateDigest": "6c72d655d9247442",
+      "scenario": "ALL",
+      "repeat": 2,
+      "seconds": 18.335,
+      "simulatedSeconds": 60,
+      "update": {
+        "meanMs": 1.84594,
+        "p95Ms": 4.8,
+        "frames": 3600
+      },
+      "draw": {
+        "meanMs": 2.32936,
+        "p95Ms": 7.2,
+        "frames": 3600
+      },
+      "profileWallMs": 15699.859,
+      "top15": [
+        {
+          "function": "restore",
+          "file": "",
+          "line": 0,
+          "selfMs": 3346.735,
+          "msPerFrame": 0.92965,
+          "percent": 21.317
+        },
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "selfMs": 2641.604,
+          "msPerFrame": 0.73378,
+          "percent": 16.826
+        },
+        {
+          "function": "drawImage",
+          "file": "",
+          "line": 0,
+          "selfMs": 2377.444,
+          "msPerFrame": 0.6604,
+          "percent": 15.143
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "selfMs": 898.508,
+          "msPerFrame": 0.24959,
+          "percent": 5.723
+        },
+        {
+          "function": "closePath",
+          "file": "",
+          "line": 0,
+          "selfMs": 724.2,
+          "msPerFrame": 0.20117,
+          "percent": 4.613
+        },
+        {
+          "function": "updateSpatialGrid",
+          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "line": 30,
+          "selfMs": 717.564,
+          "msPerFrame": 0.19932,
+          "percent": 4.571
+        },
+        {
+          "function": "designDroneDamage",
+          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
+          "line": 5,
+          "selfMs": 625.156,
+          "msPerFrame": 0.17365,
+          "percent": 3.982
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 90,
+          "selfMs": 588.944,
+          "msPerFrame": 0.1636,
+          "percent": 3.751
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "selfMs": 461.85,
+          "msPerFrame": 0.12829,
+          "percent": 2.942
+        },
+        {
+          "function": "(idle)",
+          "file": "",
+          "line": 0,
+          "selfMs": 443.526,
+          "msPerFrame": 0.1232,
+          "percent": 2.825
+        },
+        {
+          "function": "(program)",
+          "file": "",
+          "line": 0,
+          "selfMs": 185.005,
+          "msPerFrame": 0.05139,
+          "percent": 1.178
+        },
+        {
+          "function": "ringDamage",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 45,
+          "selfMs": 167.085,
+          "msPerFrame": 0.04641,
+          "percent": 1.064
+        },
+        {
+          "function": "save",
+          "file": "",
+          "line": 0,
+          "selfMs": 120.113,
+          "msPerFrame": 0.03336,
+          "percent": 0.765
+        },
+        {
+          "function": "segmentDistSq",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 154,
+          "selfMs": 117.148,
+          "msPerFrame": 0.03254,
+          "percent": 0.746
+        },
+        {
+          "function": "settleSiegeDeaths",
+          "file": "http://127.0.0.1:37535/siege.js?v=35",
+          "line": 89,
+          "selfMs": 114.473,
+          "msPerFrame": 0.0318,
+          "percent": 0.729
+        }
+      ],
+      "allocationTop15": [
+        {
+          "function": "updateSiegeSwarm",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 109,
+          "sampledBytes": 365723924
+        },
+        {
+          "function": "designDroneDamage",
+          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
+          "line": 5,
+          "sampledBytes": 93328812
+        },
+        {
+          "function": "ringDamage",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 45,
+          "sampledBytes": 80371536
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 104,
+          "sampledBytes": 75462212
+        },
+        {
+          "function": "hypot",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 56404564
+        },
+        {
+          "function": "next",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 43974640
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 90,
+          "sampledBytes": 42771984
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 123,
+          "sampledBytes": 16157716
+        },
+        {
+          "function": "drawSiegeNAM",
+          "file": "http://127.0.0.1:37535/weapon-nam.js?v=1",
+          "line": 32,
+          "sampledBytes": 10881396
+        },
+        {
+          "function": "damageEnemy",
+          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
+          "line": 4,
+          "sampledBytes": 8914536
+        },
+        {
+          "function": "drawDrone",
+          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
+          "line": 29,
+          "sampledBytes": 8817584
+        },
+        {
+          "function": "convergenceDamage",
+          "file": "http://127.0.0.1:37535/convergence-enemies.js?v=35",
+          "line": 20,
+          "sampledBytes": 8750640
+        },
+        {
+          "function": "segmentDistSq",
+          "file": "http://127.0.0.1:37535/index.html",
+          "line": 154,
+          "sampledBytes": 8404252
+        },
+        {
+          "function": "processRingEffects",
+          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "line": 53,
+          "sampledBytes": 4490608
+        },
+        {
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 3595468
+        }
+      ],
+      "allocationError": null,
+      "heapBefore": {
+        "usedSize": 24545084,
+        "totalSize": 42536960,
+        "embedderHeapUsedSize": 10601928,
+        "backingStorageSize": 4847140
+      },
+      "heapAfter": {
+        "usedSize": 14006412,
+        "totalSize": 84742144,
+        "embedderHeapUsedSize": 3711672,
+        "backingStorageSize": 4848893
+      },
+      "pageErrors": [],
+      "peaks": {
+        "bulletPool": 179,
+        "bullets": 179,
+        "enemies": 4000,
+        "enemyPool": 0,
+        "particles": 92,
+        "particlePool": 92,
+        "hostile": 0,
+        "gems": 0,
+        "gemPool": 0,
+        "nvnLoot": 0,
+        "nvnPool": 0,
+        "namCores": 12,
+        "castJobs": 20,
+        "sweepEchoes": 2,
+        "designSnipers": 1,
+        "designFragments": 0,
+        "rifleEchoes": 0,
+        "designReflections": 0,
+        "ringShadows": 0,
+        "artilleryShells": 0
+      },
+      "casts": {
+        "BLK": 0,
+        "SLC": 55,
+        "SWP": 15,
+        "NAM": 10,
+        "DRN": 10,
+        "CLR": 15
+      },
+      "populationMin": 4000,
+      "populationMax": 4000,
+      "refills": 0,
+      "ranks": {
+        "BLK": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        },
+        "SLC": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        },
+        "SWP": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        },
+        "NAM": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        },
+        "DRN": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        },
+        "CLR": {
+          "force": 10,
+          "generation": 10,
+          "recurrence": 10
+        }
+      },
+      "damage": {
+        "BLK": 4564359.325307852,
+        "SWP": 45581193.6449396,
+        "SLC": 499862376.10731155,
+        "NAM": 269547150.79192305,
+        "DRN": 49156853.32103978,
+        "CLR": 351051733.40122455,
+        "DISCHARGE": 0
+      },
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.0 Safari/537.36",
+      "renderer": "Canvas",
+      "quality": 1
+    }
+  ]
+}
