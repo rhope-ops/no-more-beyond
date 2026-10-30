@@ -23,7 +23,7 @@ const LEGEND_DEFS=[
  ['CLR','seismicReturn','Seismic Return',1,'A reverse rupture returns from the far edge, striking the shield line from behind.']
 ];
 const MYTHIC_DEFS=[
- ['BLK','postcognition','Postcognition','A spectral rifle replays your shots toward your previous cursor direction, 0.35 seconds behind you. Both rifles deal 150% damage.'],
+ ['BLK','postcognition','Postcognition','A spectral rifle replays your shots toward your previous cursor direction, 0.33 seconds behind you. Both rifles deal 150% damage.'],
  ['SLC','legion','Legion','Every manual SLC releases twelve shadows in random directions. Each explodes with your upgraded SLC arrival power.'],
  ['SWP','sunshard','Sunshard','Your selected corridor receives three devastating, angled orbital passes. Sweep damage doubles.'],
  ['NAM','singularity','Singularity','A core survives three collapses, retaining its mass and expanding between detonations. NAM damage doubles.'],

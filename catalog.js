@@ -74,5 +74,6 @@ GAME.paths={
  // offered yet, fall back to the time gate (CONVERGENCE.legendAt).
  legendaryUnlock:{longGoodbye:['SLC','generation'],refraction:['SWP','generation'],eventHorizon:['NAM','force'],tidalLock:['NAM','generation'],diffraction:['DRN','generation'],deltaP:['CLR','force']},
  baseChargeTime:1.5,
+ postcognitionDelay:.33, // Card Editor: Postcognition repeats shots after 0.33 s
  slcEcho:{damage:.5,delay:.15} // PLACEHOLDER (O-07): each echo repeats the arrival blast at 50%
 };

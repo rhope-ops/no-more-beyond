@@ -11,7 +11,7 @@ function fireRingRifle(){
  const m=siegeMuzzle(),rail=p.vectorRailCharge?2.5:1,start=bullets.length,every=blkExtraRoundEvery(),count=p.count+(every&&(p.blkShots=(p.blkShots||0)+1)%every===0?1:0);emitRingBullets(m.x,m.y,count,aim,Math.min(.5,.055*Math.max(0,count-1)),rail*(p.over>0?2:1));
  for(let i=start;i<bullets.length;i++){bullets[i].pierce=p.pierce+(rail>1?2:0);bullets[i].echo=false;}
  p.vectorRailCharge=false;p.rifleFlash=.045;
- if(p.blkMythic&&rifleEchoes.length<CONVERGENCE.echoLimit)rifleEchoes.push({due:convergenceClock+.35,angle:aim,count:p.count,spread:Math.min(.5,.055*Math.max(0,p.count-1)),damage:p.damage*combatScale()*rail*(p.over>0?2:1),pierce:p.pierce,width:p.blkWidth});
+ if(p.blkMythic&&rifleEchoes.length<CONVERGENCE.echoLimit)rifleEchoes.push({due:convergenceClock+GAME.paths.postcognitionDelay,angle:aim,count:p.count,spread:Math.min(.5,.055*Math.max(0,p.count-1)),damage:p.damage*combatScale()*rail*(p.over>0?2:1),pierce:p.pierce,width:p.blkWidth});
 }
 function updateRifleEchoes(real){
  convergenceClock+=real;for(let i=0;i<rifleEchoes.length;){const e=rifleEchoes[i];if(e.due>convergenceClock){i++;continue;}rifleEchoes.splice(i,1);const x=p.x-Math.sin(e.angle)*13,y=p.y+Math.cos(e.angle)*13,start=bullets.length;emitRingBullets(x,y,e.count,e.angle,e.spread,1);for(let j=start;j<bullets.length;j++){const b=bullets[j];b.damage=e.damage;b.pierce=e.pierce;b.echo=true;}p.echoAim=e.angle;p.echoFlash=.07;}
