@@ -63,7 +63,7 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 
 ## Current task
 <!-- Overwrite this section at every handoff. -->
-- Working on: consolidation done; last dead layers removed. Next: rebench, republish the game artifact by 16:00, then fix what GPT's audit (gpt/audit) finds.
+- Working on: consolidation done; last dead layers removed (ae5e978, verified by equiv + equiv_scenarios). Next: rebench, republish the game artifact by 16:00, then fix what GPT's audit (gpt/audit) finds.
 - Behavior checks: also run `python3 tools/equiv_scenarios.py --ref <reference>` when touching saves, bosses, finale, cards, OVR or drawing (about 20 min here until GPT's speed-up lands).
 - Equivalence reference: 60dc0c4 (last commit with intended behavior changes). When you
   intentionally change behavior, commit it on its own and make that commit the new reference.
