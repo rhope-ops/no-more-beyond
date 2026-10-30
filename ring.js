@@ -144,7 +144,7 @@ function installRing(){
  GAME.shared.limits.crawlersPerHive=100;GAME.spires.hatchBatch=40;GAME.elites.chance=.025;GAME.elites.maxChance=.07;GAME.elites.chanceStep=.004;GAME.camera.peakDps=1e8;
  terrain=()=>makeRingTerrain();const height=spireHeight;spireHeight=r=>r.ringRidge?r.h:height(r);const awaken=awakenSpire;awakenSpire=function(r,...args){if(r.ringRidge)return;return awaken(r,...args);};
  $('start').onclick=start;$('again').onclick=start;
- const make=makeEnemy;makeEnemy=function(...args){const before=enemies.length;make(...args);if(enemies.length===before)return;const e=enemies.at(-1);if(e.reflector&&roundElapsed()<180){e.reflector=false;e.hp/=3;e.maxHp=e.hp;e.speed/=.7;}e.auraMask=0;e.ringAuraMask=0;e.ringImmune='';e.auraEpoch=-1;e.burnUntil=0;e.baseSpeed=e.speed;if(e.elite&&!e.ringTracked){ringEliteCasters.push(e);e.ringTracked=true;}ringClampPoint(e,e.r);if(e.elite&&!args[0]&&roundElapsed()>=90&&auraSources.length<RING.auraLimit&&Math.random()<.24)assignAura(e);};
+ 
  
  
  
@@ -208,3 +208,6 @@ function updateExpansionAfterRing(dt){ringDamageFire=false;}
 
 /* updateFlourishes() steps from this module (formerly a wrapper layer); called in order by updateFlourishes(). */
 function updateFlourishesAfterRing(dt,raw){if(ringMusic)ringMusic.sync(dt);}
+
+/* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */
+function makeEnemyAfterRing(e,boss,source){if(e.reflector&&roundElapsed()<180){e.reflector=false;e.hp/=3;e.maxHp=e.hp;e.speed/=.7;}e.auraMask=0;e.ringAuraMask=0;e.ringImmune='';e.auraEpoch=-1;e.burnUntil=0;e.baseSpeed=e.speed;if(e.elite&&!e.ringTracked){ringEliteCasters.push(e);e.ringTracked=true;}ringClampPoint(e,e.r);if(e.elite&&!boss&&roundElapsed()>=90&&auraSources.length<RING.auraLimit&&Math.random()<.24)assignAura(e);}

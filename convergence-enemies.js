@@ -106,9 +106,7 @@ function installConvergenceEnemies(){
  GAME.probes.push({id:6,nick:'Conclave',name:'Barrage probe',weight:.025,unlock:35,radius:10,hp:44,speed:94,color:'#382e32',role:'Clumped synchronized angular barrages; NAM counter'},{id:7,nick:'Battery',name:'Artillery probe',weight:.008,unlock:65,radius:13,hp:100,speed:66,color:'#dc354b',role:'Scattered locked red artillery positions; SWP counter'});
  GAME.ranks=['Standard','Elite','Prime','Boss'];GAME.commandAuras.maximumSources=8;GAME.commandAuras.ordinaryGap=[75,95];GAME.commandAuras.ordinaryNearbyLimit=2;RING.auraLimit=8;
  
- const make=makeEnemy;makeEnemy=function(...args){const n=enemies.length;make(...args);if(enemies.length===n)return;const e=enemies.at(-1);e.prime=false;e.formation=null;e.stasisUntil=-1;e.stasisFactor=1;e.shieldHP=e.shieldMax=0;e.rankName=e.elite?'ELITE':'STANDARD';if(args[0])return e;
-  const idx=shieldEnemies.indexOf(e);if(idx>=0)shieldEnemies.splice(idx,1);e.reflector=false;
-  const prime=!spawningEscort&&roundElapsed()>150&&e.elite&&primeUnits.length<CONVERGENCE.primeLimit&&Math.random()<.08;configureProbe(e,e.type,e.elite,prime);return e;};
+ 
  
  shieldBlocks=function(e,source,x=p.x,y=p.y){return source!=='cataclysm'&&!!findBlockingShield(e,x,y);};ringNabImmune=function(e){auraAt(e);return e.bossKind>=0||e.type===2&&e.shieldHP>0||e.ringImmune==='NAM';};
  damageEnemy=convergenceDamage;
@@ -122,3 +120,8 @@ function recycleBeforeConvergenceEnemies(list,i,pool){if(list===enemies){const e
 
 /* assignAura() steps from this module (formerly a wrapper layer); called in order by assignAura(). */
 function assignAuraBeforeConvergenceEnemies(e,mask){if(!mask&&!allowCommander)return false;if(!(e.bossKind>=0)&&mask&AURA.INTERDICT){mask&=~AURA.INTERDICT;if(!mask)return false;}}
+
+/* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */
+function makeEnemyAfterConvergenceEnemies(e,boss,source){e.prime=false;e.formation=null;e.stasisUntil=-1;e.stasisFactor=1;e.shieldHP=e.shieldMax=0;e.rankName=e.elite?'ELITE':'STANDARD';if(boss)return;
+  const idx=shieldEnemies.indexOf(e);if(idx>=0)shieldEnemies.splice(idx,1);e.reflector=false;
+  const prime=!spawningEscort&&roundElapsed()>150&&e.elite&&primeUnits.length<CONVERGENCE.primeLimit&&Math.random()<.08;configureProbe(e,e.type,e.elite,prime);return;}

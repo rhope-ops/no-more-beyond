@@ -126,7 +126,7 @@ function installSiege(){
  progressionAt=siegeProgressAt;GAME.progression.targetLevel=50;GAME.progression.bankHotkey='C';
  const load=loadMeta;loadMeta=function(){let old;try{old=JSON.parse(localStorage.getItem('nmb-progression-v1')||'null');}catch{}load();meta.settings.upgradeKey=old?.settings?.upgradeKey||'KeyC';if(!old?.settings?.v28Audio){if(old?.settings?.musicVolume===undefined||old.settings.musicVolume===.65)meta.settings.musicVolume=.8;if(old?.settings?.effectsVolume===undefined||old.settings.effectsVolume===.8)meta.settings.effectsVolume=.55;meta.settings.v28Audio=true;}meta.version=28;};
  $('start').onclick=start;$('again').onclick=start;
- const make=makeEnemy;makeEnemy=function(boss=false,source=null){if(!boss&&source?.spawnRole==='boss'){const h=hives.get(hiveKey(source));if(h&&h.broken&&!h.bossReleased){h.bossReleased=true;spawnSiegeBoss(source.bossKind||0,source);}return;}if(enemies.length>=SWARM_LIMIT)return;const n=enemies.length;make(boss,source);if(n===enemies.length)return;const e=enemies.at(-1);e.bossKind=-1;e.nabNext=null;e.breach=false;e.siegeLabel='';if(!e.auraMask){e.fieldHP=e.fieldMax=0;e.fieldBrokenUntil=-1;}if(source?.spawnRole==='elite'&&!e.elite){e.elite=true;e.hp*=4;e.maxHp=e.hp;e.r*=GAME.elites.scale;if(!e.ringTracked){e.ringTracked=true;ringEliteCasters.push(e);}if(auraSources.length<RING.auraLimit&&Math.random()<.25)assignAura(e);}return e;};
+ 
  // Existing boss objects are references into the enemy pool; release before re-use.
  
  const gemNear=closestRelicLoot;closestRelicLoot=function(x,y){const cx=Math.floor(x/64),cy=Math.floor(y/64),slot=(cx&63)*64+(cy&63),key=cx*65536+cy,old=siegeLootNear[slot];if(siegeLootNearKeys[slot]===key&&old?.siegeGemAlive)return old;const q=gemNear(x,y);siegeLootNearKeys[slot]=key;siegeLootNear[slot]=q;return q;};
@@ -175,3 +175,6 @@ function addRingShadowBeforeSiege(args){if(ringShadows.length>=64)return false;r
 
 /* hitSegment() steps from this module (formerly a wrapper layer); called in order by hitSegment(). */
 function hitSegmentBeforeSiege(ax,ay,bx,by,width,damage,kind){if(ax*ax+ay*ay<=RING.radius**2&&bx*bx+by*by>RING.radius**2){const q=ringExitPoint(ax,ay,bx,by);bx=q.x;by=q.y;}}
+
+/* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */
+function makeEnemyAfterSiege(e,boss,source){e.bossKind=-1;e.nabNext=null;e.breach=false;e.siegeLabel='';if(!e.auraMask){e.fieldHP=e.fieldMax=0;e.fieldBrokenUntil=-1;}if(source?.spawnRole==='elite'&&!e.elite){e.elite=true;e.hp*=4;e.maxHp=e.hp;e.r*=GAME.elites.scale;if(!e.ringTracked){e.ringTracked=true;ringEliteCasters.push(e);}if(auraSources.length<RING.auraLimit&&Math.random()<.25)assignAura(e);}return;}

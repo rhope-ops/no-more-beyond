@@ -51,7 +51,7 @@ Each item is committed separately. A session that stops mid-way resumes from the
 
 **2b. Consolidate remaining systems** (one per session)
 - [x] Run setup: `start()` in `index.html` now calls each module's named step in the original order (16 wrapper layers flattened by `tools/flatten.py`)
-- [ ] Enemies (`makeEnemy`, swarm update)
+- [x] Enemies: `makeEnemy()` in `index.html` runs the design and siege gates, the base, then one decorate step per module (8 wrapper layers removed; seeded 1,500-spawn comparison identical)
 - [ ] Draw pipeline
 - [ ] Saves and progression
 - [ ] World, bosses and finale

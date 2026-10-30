@@ -164,7 +164,7 @@ function installDesignV33(){
  };
  const receive=receivePlayerDamage;receivePlayerDamage=function(raw,projectile=false){if(time<(p.designImmuneUntil||-1))return 0;const r=designNode('utilityFailsafeShell'),hp=p.hp;if(projectile&&designNode('utilityGlancingImpact'))raw*=.9;const result=receive(raw,projectile);if(r&&hp>p.hp&&time>=(p.designFailsafeReady||-1)){p.designImmuneUntil=time+1+(r-1)*.25;p.designFailsafeReady=time+30;}return result;};
  initSpireHull=function(h){h.maxHp=h.hp=Infinity;h.pressure=0;h.lastDamage=-10;h.destroyed=false;indexSpireBody(h);};hurtSpire=()=>0;updateSpireHulls=()=>{};destroySpire=()=>false;drawSpireWear=()=>{};
- const make=makeEnemy;makeEnemy=function(boss=false,source=null){if(designFinalBoss||designSpawningFinal&&!boss)return;source||=boss?null:designSource();if(!boss&&!source)return;const n=enemies.length;make(boss,source);if(enemies.length===n)return;const e=enemies.at(-1);if(boss||e.bossKind>=0){e.rankName='PRIME';return e;}const roster=designRoster(source);let type=roundElapsed()<60&&Math.random()<.75?0:roster[Math.floor(Math.random()*roster.length)];if(roundElapsed()<GAME.probes[type].unlock)type=0;configureProbe(e,type,e.elite||source.mega&&Math.random()<.2,e.prime);if(type===6)e.fire=3.4-time%3.4;e.rankName=e.prime?'INNUMERAL':e.elite?'NUMERAL':'STANDARD';if(source.mega)e.breach=true;return e;};
+ 
  spawnConvergenceFormation=()=>null;updateConvergenceWorld=designUpdateWorld;updateSiegeWorld=designUpdateSpawns;
  const terrainBase=terrain;terrain=function(...args){const base=terrainBase(...args),keys=new Set(base.map(hiveKey));for(const h of hives.values())if(!h.r.designTransformed&&!keys.has(hiveKey(h.r))){base.push(h.r);keys.add(hiveKey(h.r));}return base;};
  const awake=awakenSpire;awakenSpire=function(r,...args){if(designFinalBoss)return;if(!r.mega&&!r.finalSpire&&!r.designSized){r.designSized=true;r.r*=.78;r.h*=.86;}return awake(r,...args);};
@@ -208,3 +208,6 @@ function updateCastJobsBeforeDesign(dt){for(let i=castJobs.length-1;i>=0;i--){co
 
 /* openBank() steps from this module (formerly a wrapper layer); called in order by openBank(). */
 function openBankBeforeDesign(){if(state==='finale'||state==='end'||designFinalDefeated)return false;}
+
+/* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */
+function makeEnemyAfterDesign(e,boss,source){if(boss||e.bossKind>=0){e.rankName='PRIME';return;}const roster=designRoster(source);let type=roundElapsed()<60&&Math.random()<.75?0:roster[Math.floor(Math.random()*roster.length)];if(roundElapsed()<GAME.probes[type].unlock)type=0;configureProbe(e,type,e.elite||source.mega&&Math.random()<.2,e.prime);if(type===6)e.fire=3.4-time%3.4;e.rankName=e.prime?'INNUMERAL':e.elite?'NUMERAL':'STANDARD';if(source.mega)e.breach=true;return;}

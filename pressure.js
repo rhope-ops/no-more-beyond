@@ -53,7 +53,7 @@ function updatePressureBase(dt){if(drop>0)return;for(let i=shieldEnemies.length-
 
 function installPressure(){
  $('start').onclick=start;$('again').onclick=start;
- const oldMake=makeEnemy;makeEnemy=function(...args){const n=enemies.length;oldMake(...args);if(enemies.length===n)return;const e=enemies.at(-1);e.reflector=false;e.shieldFlash=0;if(!args[0]&&!e.giant&&roundElapsed()>=60&&kills>=120&&shieldEnemies.length<64&&Math.random()<.025){e.reflector=true;e.elite=true;e.hp*=3;e.maxHp=e.hp;e.r=Math.max(13,e.r);e.speed*=.7;e.shieldAngle=Math.atan2(p.y-e.y,p.x-e.x);shieldEnemies.push(e);}};
+ 
  
  
  beginUpgrade=openBank;levelUp=function(){bankLevels();if(!meta.settings.deferUpgrades)openBank();};
@@ -87,3 +87,6 @@ function installPressureArt(){
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
 function startAfterPressure(){pendingUpgrades=0;weaponTotals.fill(0);shieldEnemies.length=0;damageSource='block';ledgerVisible=false;ledgerClock=0;pressureCamera=1;pressureStage=0;need=levelCost(1)*(p.learning||1);p.drnSpread=0;boundArsenal();$('weapon-ledger').classList.add('hidden');updateBank();}
+
+/* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */
+function makeEnemyAfterPressure(e,boss,source){e.reflector=false;e.shieldFlash=0;if(!boss&&!e.giant&&roundElapsed()>=60&&kills>=120&&shieldEnemies.length<64&&Math.random()<.025){e.reflector=true;e.elite=true;e.hp*=3;e.maxHp=e.hp;e.r=Math.max(13,e.r);e.speed*=.7;e.shieldAngle=Math.atan2(p.y-e.y,p.x-e.x);shieldEnemies.push(e);}}

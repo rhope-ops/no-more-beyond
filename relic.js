@@ -421,7 +421,7 @@ function installRelic(){
   }
   return dealt;
  };
- const make=makeEnemy;makeEnemy=function(...args){const n=enemies.length;make(...args);if(enemies.length>n){const e=enemies.at(-1);e.nabOriginX=e.nabOriginY=undefined;if(e.emerge>0&&!e.relicCrawlTracked){e.relicCrawlTracked=true;relicCrawlers.push(e);}}};
+ 
  
  
  
@@ -455,3 +455,6 @@ function updatePressureAfterRelic(dt){relicAbsorb=Math.max(0,relicAbsorb-dt);if(
 
 /* draw() steps from this module (formerly a wrapper layer); called in order by draw(). */
 function drawBeforeRelic(){relicDebrisLeft=RELIC.spireDebrisBudget;relicRenderFrame++;}
+
+/* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */
+function makeEnemyAfterRelic(e,boss,source){e.nabOriginX=e.nabOriginY=undefined;if(e.emerge>0&&!e.relicCrawlTracked){e.relicCrawlTracked=true;relicCrawlers.push(e);}}

@@ -67,7 +67,7 @@ function installAstral(){
  GAME.design.elites=ASTRAL_ELITES;GAME.design.constellation={sectors:7,zoom:[.16,1.8]};GAME.elites.chance=.025;GAME.elites.maxChance=.07;GAME.elites.unlockKills=null;
  $('start').onclick=start;$('again').onclick=start;
  
- const spawn=makeEnemy;makeEnemy=function(...args){const n=enemies.length;const result=spawn(...args);if(enemies.length>n&&!args[0]&&!spawningEscort&&!astralEliteUnlocked){const e=enemies.at(-1);if(e.bossKind<0&&e.elite){const index=auraSources.indexOf(e);if(index>=0)auraSources.splice(index,1);e.auraMask=0;configureProbe(e,e.type,false,false);e.rankName='STANDARD';}}return result;};
+ 
  ringCardDescription=cardFaceText;compoundRows=compactCardRows;convergenceCardRows=compactCardRows;renderSkills=renderMemorySkills=astralRenderSkills;
  
  window.addEventListener?.('resize',()=>{if(!astralViewport)return;const bounds=astralViewBounds();if(bounds.width>0&&bounds.height>0)astralFit();else astralView.initialized=false;});
@@ -84,3 +84,6 @@ function initPressureUIAfterAstral(){const intro=document.querySelector?.('#skil
 
 /* updatePressure() steps from this module (formerly a wrapper layer); called in order by updatePressure(). */
 function updatePressureBeforeAstral(dt){if(state==='play'&&drop<=0)astralUpdateElite(dt);}
+
+/* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */
+function makeEnemyAfterAstral(e,boss,source){if(boss||spawningEscort||astralEliteUnlocked)return;if(e.bossKind<0&&e.elite){const index=auraSources.indexOf(e);if(index>=0)auraSources.splice(index,1);e.auraMask=0;configureProbe(e,e.type,false,false);e.rankName='STANDARD';}}
