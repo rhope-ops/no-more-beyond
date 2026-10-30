@@ -102,6 +102,13 @@ These override the design doc **for this task only**. The overhaul is an experim
 4. **BMR replaces BLK everywhere** (O-21 resolved). All new labels, ground text and the weapon bar use BMR.
 5. **Late-game draw diagnosis is deferred;** it does not block the art direction. The measurement gate in §8 still applies to each in-combat phase.
 
+6. **Work happens on branch `art/tactical-neon`** and is published as a **separate preview artifact**; the live game and its artifact stay untouched until the user accepts.
+7. **BMR rename:** player-facing text now; internal identifiers, file names and save keys later as a separate cleanup with a save migration.
+8. **Colour-blind safety:** danger uses vermilion rather than pure red, always with a white-hot core and a distinct shape (see `docs/art-style.md` §2).
+9. **Enemy accent colours** are Claude's call (see `docs/art-style.md`).
+10. **Checkpoints:** the user runs Shift+B after the world, units, effects and HUD phases.
+11. **Handoffs:** keep `## Current task` in AGENTS.md current after each phase.
+
 Remaining open: permanent-node *structure* (O-15) is not decided here; the particle budget (180) changes only with user approval.
 
 ## 8. Measurement and acceptance
