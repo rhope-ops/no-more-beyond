@@ -64,6 +64,9 @@ Each item is committed separately. A session that stops mid-way resumes from the
 - [x] World, bosses and finale (`system-world.js`, `system-bosses.js`)
 - **Result:** no install-time wrapper chains remain (35 converted). About 80 functions are still assigned at startup instead of declared; moving them is cleanup, not layering.
 
+**2c. Targeted legacy retirement check (2026-10-30)**
+- [x] Run `deadcode.py unreferenced` on `card-copy.js`, `ring.js` and `design.js`, and `layers.py report`: no removals identified in those files. `card-copy.js` remains on the live card-rendering path (including `cardCopyRank` consumers in the editor overlay and Xenoform faces); 270 rendered rank cases confirmed usage and identical text. Retained the file and script tag. The layer tool's separate `siege.js` declaration candidate is outside this check's requested files and was not removed. See `AGENTS.md` for evidence and handoff.
+
 **3.** Adaptive-resolution hysteresis after a real-device benchmark.
 
 A full rewrite is not recommended: the game works, and incremental consolidation removes most of the cost with far less regression risk.
