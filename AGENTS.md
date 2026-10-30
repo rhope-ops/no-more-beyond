@@ -35,8 +35,9 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 | Consolidation, weapons, gameplay | Claude | `main` | `weapon-*.js`, `drafting.js`, `catalog.js`, the index.html inline script, all legacy gameplay files, `tools/` except `sync_cards.py` |
 | Card faces (plan 2.9, 2.10) | GPT (Codex) | done, merged 2026-10-30 | `docs/tasks/2.9-2.10-card-faces.md` |
 | Behavior coverage | GPT (Codex) | done, merged 2026-10-30 | `docs/tasks/coverage-scenarios.md` |
-| Conformance and performance audit | GPT (Codex) | `gpt/audit` → pull request | See `docs/tasks/conformance-audit.md` (new files only, plus its own coverage suite) |
-| Targeted legacy retirement check | GPT (Codex) | `gpt/legacy-cleanup` → pull request | User-assigned check of `card-copy.js`, `ring.js`, `design.js`; retain live code and record findings |
+| Conformance and performance audit | GPT (Codex) | done, merged 2026-10-30 | `docs/tasks/conformance-audit.md`; reports in `docs/audit/` |
+| Card Editor rows from the game | GPT (Codex) | `gpt/card-rows` → pull request | See `docs/tasks/card-rows.md` (new files only) |
+| Targeted legacy retirement check | GPT (Codex) | done, merged 2026-10-30 | User-assigned check of `card-copy.js`, `ring.js`, `design.js`; retain live code and record findings |
 
 - If your work needs a change in another lane's files, don't make it: write the need in your task
   brief or PR description.
