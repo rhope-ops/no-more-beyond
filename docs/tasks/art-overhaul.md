@@ -24,7 +24,7 @@ Be creative and flexible inside the rules below. The user explicitly wants new t
 
 1. **FPS first (design pillar 6 wins every conflict).** Real device today: late game (7–10k enemies, ~1,800 hostile shots, 4K) already spends ~15 ms/frame in draw. The overhaul must not add draw cost to that state, and should reduce it. Prefer reduced fidelity over lost frames.
 2. **Read before building:** `AGENTS.md` (resume steps, git safety, lanes), `CLAUDE.md`, `CODEMAP.md`, and only the `docs/design.md` sections a phase touches (§1, §2 Opening, §9, §10, §11, §13, §15).
-3. **Approved items are references to match, not reinterpret,** unless the user approves the change in writing for this task: the Opening sequence stages and text (§2), the Best HUD Proposal layout (§13 HUD), the Xenoform Relic card treatment, and the Recursive Fractal Animation (currently the approved Julia deep zoom). This task restyles them; it does not change their structure, order, wording or gameplay meaning.
+3. **Approved designs may be re-imagined for this task** (see §7). Gameplay meaning stays: what each element tells the player, and the opening's story beats, must survive the redesign.
 4. **Gameplay rules unchanged:** artillery warnings stay distinctly red; SWP keeps its directional full-range preview; effects stay geometrically identical to their collisions; no per-enemy damage numbers; no opaque generic circles or rectangular decals; all-caps in-game text (opening text excepted per §2).
 5. **No raster art generation.** Everything is drawn procedurally (Canvas 2D paths baked to atlases, or WebGL2 shaders). This is what gives crisp edges at 4K and removes the 5.5 MB of bitmaps.
 6. **Owner files only, no wrapper layers** (CLAUDE.md). Tunables go in `GAME` in `catalog.js`. Delete what you replace.
@@ -64,7 +64,7 @@ Each phase: build a standalone preview page in `previews/` first (no game code),
 | # | Phase | Scope | Owner files (check CODEMAP) |
 |---|---|---|---|
 | 0 | Style bible | §4 above | new docs + preview |
-| 1 | Title and menus | Re-imagined title screen (NMB typography, square-in-square motif, period fractal), menu panels with tick-ring frames and bracket corners, transitions between menus, offers screen frame (card faces stay per the Xenoform Relic reference) | `system-ui.js`, `design.css`, `index.html` markup |
+| 1 | Title, menus and cards | Re-imagined title screen, menu panels, transitions between menus, offers screen and card faces | `system-ui.js`, `design.css`, `index.html` markup |
 | 2 | Recursive Fractal Animation | Restyle within the "static recursive triangular fractal whose complexity scales with rarity" rule; propose a shader-based replacement for the 8 MP4 videos if it is cheaper and crisper (measure decode cost vs. shader cost) | `recursive-fractal.js`, `start-fractal.js` |
 | 3 | Permanent-node diagram | Restyle the seven-sector astral diagram: sector wedges, tick rings around the Echo hub, node glyphs per tier (foundation/specialization/mastery/apex), link lines with travelling pulses, purchase/keystone animations, inspector panel. Visual only: node structure is [OPEN O-15] | `astral.js`, `progression.js`, `progression.css` |
 | 4 | Opening | Rebuild the approved five stages with the new style: starfield and galactic core, starship, capsule detach and entry, impact crater exposing machinery, gel exit, sensor needle and probe, red perimeter, emergence. Reuse/upgrade `previews/opening-claude.html`. Diagnostic feed and title text unchanged | opening code in `index.html`, preview |
@@ -92,16 +92,17 @@ Each needs a preview, an LOD rule, a pool size and a measured cost. Ideas to sta
 - **Damage-direction arcs** at the edge of the VIT arc.
 - **Menu micro-animation:** scan lines, tick sweeps, bracket "lock-on" on hover, number count-ups.
 
-## 7. [OPEN] items and conflicts to raise before or during the work
+## 7. Decisions from the user (October 30, 2026)
 
-Raise these to the user; do not decide them:
+These override the design doc **for this task only**. The overhaul is an experiment: nothing ships to the live game unless the user accepts it.
 
-1. **Ground colour.** §1 pillar 5 and §10 require a "quiet pale surface" with dark probes. Falling Frontier's look is a dark teal space scene. A dark ground would contradict a [BUILT] rule and change enemy readability. Options: keep pale ground and apply the neon only to overlays; darken the ground and make probes light-edged; or blend (pale near the player, darkening outward as the machine is revealed).
-2. **Red as a general accent.** CLAUDE.md requires artillery warnings to be *distinctly* red. If red also marks all hostiles and range limits, artillery loses distinctness. Needs a rule (e.g. hostile = coral, artillery = pure red with pulse and countdown ticks).
-3. **Approved references.** Confirm in writing which of these may change beyond restyling: Recursive Fractal Animation (Julia deep zoom), Best HUD Proposal, opening staging, Xenoform Relic card.
-4. **Weapon names in labels:** BMR vs BLK is [OPEN O-21] and will appear in new ground text and the skill bar.
-5. **Permanent-node structure** is [OPEN O-15]; this task restyles the current 96-node layout only.
-6. **Particle budget** (180): new effects may need more; any increase is a §15 change the user must approve.
+1. **Ground: a darker lunar surface,** but it must never blend with the enemies. Ground vs. enemy separation must read instantly through value (lightness), edge treatment and hue, not colour alone.
+2. **Red belongs to danger, not to enemies.** Red is for enemy projectiles, telegraphs and other special dangerous effects. Enemy bodies are not red; only small red details are allowed (e.g. "eyes", sensor points). Artillery stays the most distinct red signal.
+3. **Everything may be re-imagined,** including the approved Opening, Best HUD Proposal, Recursive Fractal Animation, Xenoform Relic card treatment and permanent-node diagram. Make confident design decisions from the user's taste and the current game rather than following current implementations. Still raise genuinely game-changing questions.
+4. **BMR replaces BLK everywhere** (O-21 resolved). All new labels, ground text and the weapon bar use BMR.
+5. **Late-game draw diagnosis is deferred;** it does not block the art direction. The measurement gate in §8 still applies to each in-combat phase.
+
+Remaining open: permanent-node *structure* (O-15) is not decided here; the particle budget (180) changes only with user approval.
 
 ## 8. Measurement and acceptance
 

@@ -472,7 +472,7 @@ Uncommon, sporadic drops starting around 48 seconds, with long random gaps and a
 
 ## 13. Presentation
 ### Art direction [BUILT]
-Weathered alien machinery on quiet pale lunar ground, dark angular probes and intense accumulated player light. The Falling Frontier overlay is the tactical reference: transparent teal and blue interiors, thick crisp vector edges, restrained local bloom, precise geometry. The player is a small humanoid with a restrained chevron and an energy glow that starts at the first EXP pickup and grows through the run. **[OPEN O-21]**
+Weathered alien machinery on quiet pale lunar ground, dark angular probes and intense accumulated player light. The Falling Frontier overlay is the tactical reference: transparent teal and blue interiors, thick crisp vector edges, restrained local bloom, precise geometry. The player is a small humanoid with a restrained chevron and an energy glow that starts at the first EXP pickup and grows through the run.
 
 ### Camera [BUILT] [OPEN O-02]
 Camera distance follows simulated time, real visible population and exceptional DPS; exceptional DPS can accelerate the reveal. It starts close enough to recognize shapes; each wider stage must reveal real threat, not empty ground. Widest dramatic view near 12:00.
@@ -586,7 +586,6 @@ The only place an open question is written. Inline tags point here by ID.
 | O-18 | Aura rules | Elite aura counts: Numeral 1, Innumeral 2, Prime 3 at spawn, then +1 to 3 over time. Confirm that reading and the growth timing. Who can carry Interdict (an older rule says Prime and Indivisible; the code allows bosses only)? Cap on simultaneous ordinary aura sources (an older rule says 2; the code allows 8). |
 | O-19 | Indivisible tuning | Shield values, tie-breaking, vulnerability duration, attacks, which auras, and clock behavior during the fight. |
 | O-20 | Reactor Surge | Whether it stays. |
-| O-21 | BMR or BLK | This document and the Card Editor use BMR; the code and in-game menu use BLK. Pick one. |
 | O-22 | HUD review | Compare against the approved mockup; confirm the meaning of the LVL arc versus EXP. |
 | O-23 | Score | The original score is not delivered. |
 | O-24 | Skill-tree audio | Not built. |

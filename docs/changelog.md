@@ -1,6 +1,10 @@
 # Design document changelog
 History for `docs/design.md`. The design doc states only current truth; what changed, when and why lives here. Newest first.
 
+## October 30, 2026: BMR name (O-21 resolved)
+- Decided by Tyler: BMR is the rifle's name everywhere and replaces BLK. Removed O-21 from the register and its inline tag in §13 Art direction. The code and in-game menu still say BLK; the rename is a separate code task.
+- Documentation only.
+
 ## October 30, 2026: opening skip and cinematic text decisions
 - **Skip.** Decided by Tyler: hold Space for about 2 seconds to skip, available on every run. Releasing early refills the bar and it disappears. Space is skip-only during the opening and becomes SLC once the opening is skipped or finished.
 - **Text.** Decided by Tyler: the all-caps rule does not apply to opening cinematic text; the diagnostic feed is expected to be all lowercase. The Westerlund 1 title keeps its specified case.
