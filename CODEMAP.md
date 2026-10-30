@@ -84,7 +84,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 4 | `card-art.js` | 261 | 1 | 1 |
 | 5 | `recursive-fractal.js` | 3 | 3 | 0 |
 | 6 | `start-fractal.js` | 3 | 3 | 0 |
-| 7 | `catalog.js` | 5 | 0 | 0 |
+| 7 | `catalog.js` | 7 | 0 | 0 |
 | 8 | `arsenal.js` | 13 | 22 | 0 |
 | 9 | `performance.js` | 4 | 10 | 0 |
 | 10 | `progression.js` | 12 | 19 | 0 |
@@ -100,26 +100,27 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 20 | `refinement.js` | 14 | 16 | 22 |
 | 21 | `sculpt.js` | 15 | 13 | 16 |
 | 22 | `pressure.js` | 14 | 19 | 21 |
-| 23 | `ring.js` | 67 | 64 | 40 |
+| 23 | `ring.js` | 67 | 63 | 40 |
 | 24 | `relic.js` | 39 | 43 | 16 |
 | 25 | `siege.js` | 27 | 31 | 26 |
 | 26 | `siege-art.js` | 30 | 25 | 5 |
-| 27 | `convergence.js` | 36 | 34 | 20 |
+| 27 | `convergence.js` | 36 | 34 | 19 |
 | 28 | `convergence-enemies.js` | 15 | 12 | 7 |
 | 29 | `convergence-art.js` | 19 | 21 | 11 |
 | 30 | `memory.js` | 18 | 16 | 9 |
 | 31 | `pyramid-data.js` | 18 | 0 | 0 |
-| 32 | `design.js` | 49 | 40 | 55 |
-| 33 | `card-copy.js` | 12 | 4 | 1 |
-| 34 | `astral.js` | 18 | 14 | 4 |
-| 35 | `adaptive-swarm.js` | 6 | 12 | 7 |
-| 36 | `editor-copy.js` | 43 | 0 | 0 |
-| 37 | `nevenite.js` | 11 | 16 | 9 |
-| 38 | `fidelity.js` | 9 | 8 | 2 |
-| 39 | `live-optics.mjs` | 5 | 1 | 0 |
-| 40 | `live-hud.mjs` | 24 | 24 | 2 |
-| 41 | `live-interface.js` | 5 | 9 | 4 |
-| 42 | `index.html (inline core)` | 45 | 62 | 0 |
+| 32 | `design.js` | 38 | 31 | 49 |
+| 33 | `drafting.js` | 14 | 31 | 2 |
+| 34 | `card-copy.js` | 12 | 4 | 1 |
+| 35 | `astral.js` | 18 | 14 | 4 |
+| 36 | `adaptive-swarm.js` | 6 | 12 | 7 |
+| 37 | `editor-copy.js` | 43 | 0 | 0 |
+| 38 | `nevenite.js` | 11 | 17 | 9 |
+| 39 | `fidelity.js` | 9 | 8 | 2 |
+| 40 | `live-optics.mjs` | 5 | 1 | 0 |
+| 41 | `live-hud.mjs` | 24 | 24 | 2 |
+| 42 | `live-interface.js` | 5 | 9 | 4 |
+| 43 | `index.html (inline core)` | 45 | 62 | 0 |
 
 Imported ES modules (via `live-hud.mjs`): `hud-model.mjs`, `hud-visuals.mjs`, `dilation-model.mjs`
 
@@ -159,13 +160,11 @@ Functions wrapped by 3+ files, in install order. The **last** file listed runs f
 | `drawExpansionGround` | `expansion.js` | `pressure.js` → `ring.js` → `relic.js` |
 | `drawGround` | `index.html (inline core)` | `refinement.js` → `ring.js` → `relic.js` |
 | `drawWeaponAftermath` | `refinement.js` | `sculpt.js` → `pressure.js` → `design.js` |
-| `eligibleUpgrades` | `expansion.js` | `refinement.js` → `pressure.js` → `design.js` |
 | `emitRingBullets` | `ring.js` | `siege.js` → `design.js` → `live-interface.js` |
 | `enemyXP` | `index.html (inline core)` | `pressure.js` → `ring.js` → `relic.js` |
 | `hitRifle` | `pressure.js` | `ring.js` → `convergence-enemies.js` → `design.js` |
 | `leftWeaponDown` | `orbital.js` | `moon.js` → `refinement.js` → `sculpt.js` |
 | `releaseSlice` | `index.html (inline core)` | `refinement.js` → `convergence.js` → `nevenite.js` |
-| `ringCardDescription` | `ring.js` | `siege.js` → `convergence.js` → `design.js` |
 | `ringManualCast` | `ring.js` | `convergence.js` → `memory.js` → `design.js` |
 | `takeOffer` | `expansion.js` | `pressure.js` → `siege.js` → `convergence-art.js` |
 | `terrain` | `index.html (inline core)` | `ring.js` → `siege-art.js` → `design.js` |

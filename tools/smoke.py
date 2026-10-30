@@ -56,6 +56,36 @@ SETUP = """() => {
 }"""
 
 
+# Three-path drafting: ranks, milestones, gates and offers, on a fresh run (design doc Section 8).
+DRAFT_CHECK = """() => {
+  const out = [];
+  const take = id => { const u = RING_CARDS.find(c => c.id === id); return takeOffer({...u, tier: RARITIES[0]}); };
+  start(); drop = 0; need = Infinity; for (const k of RING_WEAPONS) acquireWeapon(k); p.loadoutChosen = true;
+  if (!p.pathRanks) return ['p.pathRanks missing'];
+  const ids = RING_CARDS.filter(u => u.weapon && u.family).map(u => u.id);
+  for (const k of RING_WEAPONS) for (const f of ['force','generation','recurrence']) if (!ids.includes(k + '_' + f)) out.push('missing card ' + k + '_' + f);
+  for (const k of ['SLC','SWP']) if (eligibleUpgrades().some(u => u.id === k + '_generation')) out.push(k + ' Generation offered without values');
+  const pierce0 = p.pierce; for (let i = 0; i < 3; i++) take('BLK_force');
+  if (pathRank('BLK','force') !== 3) out.push('BLK force rank ' + pathRank('BLK','force'));
+  if (p.pierce !== pierce0 + 1) out.push('BLK force milestone pierce ' + pierce0 + '->' + p.pierce);
+  const rate0 = p.rate; take('BLK_recurrence'); if (!(p.rate < rate0)) out.push('BLK recurrence did not shorten cycle');
+  const count0 = p.count; take('BLK_generation'); if (!(p.count > count0)) out.push('BLK generation did not add rounds');
+  for (let i = 0; i < 3; i++) take('CLR_recurrence'); if (Math.abs(clrChargeTime() - 1.17) > 1e-9) out.push('CLR charge ' + clrChargeTime());
+  for (let i = 0; i < 3; i++) take('NAM_recurrence'); if (Math.abs(namPullDuration() - 2.33 - (p.designNamDuration||0)) > 1e-9) out.push('NAM pull ' + namPullDuration());
+  for (let i = 0; i < 3; i++) take('DRN_recurrence'); if (drnOrbits() !== 3) out.push('DRN orbits ' + drnOrbits());
+  for (let i = 0; i < 3; i++) take('SLC_force'); if (Math.abs(nvnCost('SLC') - GAME.nevenite.costs.SLC * .95) > 1e-9) out.push('SLC cost ' + nvnCost('SLC'));
+  for (let i = 0; i < 3; i++) take('SWP_recurrence'); if (swpCharges() !== 2) out.push('SWP charges ' + swpCharges());
+  if (eligibleUpgrades().some(u => u.id === 'eventHorizon')) out.push('Event Horizon eligible before NAM Force 10');
+  for (let i = 0; i < 10; i++) take('NAM_force');
+  if (pathRank('NAM','force') !== 10) out.push('NAM force did not reach 10');
+  if (!eligibleUpgrades().some(u => u.id === 'eventHorizon')) out.push('Event Horizon not eligible at NAM Force 10');
+  if (eligibleUpgrades().some(u => u.id === 'NAM_force')) out.push('NAM force offered past rank 10');
+  for (let i = 0; i < 3; i++) { p.loadoutChosen = true; buildOffers(); if (!currentOffers.length) out.push('no offers built'); }
+  state = 'play'; document.getElementById('up')?.classList.add('hidden');
+  return out;
+}"""
+
+
 def main():
     shots = None
     if "--shots" in sys.argv:
@@ -109,6 +139,7 @@ def main():
         kb.down("o"); time.sleep(0.2); kb.up("o"); time.sleep(2.0); snap("ovr")
         after = totals()
         stats = page.evaluate("({version: GAME.version, enemies: enemies.length, time: +time.toFixed(2), simMs: +perf.simMs.toFixed(2), drawMs: +perf.drawMs.toFixed(2), dpsText: $('dps-value').textContent, dock: [...document.querySelectorAll('#ability-dock > *')].map(e => e.textContent.replace(/\\s+/g, ' ').trim()).join(' | ')})")
+        draft = page.evaluate(DRAFT_CHECK)
         browser.close()
     srv.shutdown()
 
@@ -126,6 +157,8 @@ def main():
         print("ERROR:", e[:300])
     if errors:
         failures.append(f"{len(errors)} page error(s)")
+    failures += ["draft: " + d for d in draft]
+    print("drafting:", "ok" if not draft else draft)
     if failures:
         print("SMOKE FAIL:", "; ".join(failures))
         sys.exit(1)

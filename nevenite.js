@@ -2,7 +2,8 @@
 const NVN={capacity:GAME.nevenite.capacity,start:GAME.nevenite.starting,costs:GAME.nevenite.costs,limit:GAME.nevenite.lootLimit,duration:2.25};
 const nvnLoot=[],nvnCells=new Map(),nvnPool=[],nvnReady=new Uint8Array(5),nvnNotices=[];
 let nvnPulse=0,nvnFailure=0,nvnCatalog=null;
-function nvnCost(key){return NVN.costs[key]||0;}
+function nvnCost(key){const c=NVN.costs[key]||0;return key==='SLC'&&p?.pathRanks?c*slcCostFactor():c;}
+function nvnCosts(){const out={};for(const k in NVN.costs)out[k]=nvnCost(k);return out;}
 function nvnCan(key){return !!p&&(p.nvn||0)+1e-8>=nvnCost(key);}
 function nvnPay(key){if(!nvnCan(key)){nvnFailure=.6;return false;}p.nvn=Math.max(0,p.nvn-nvnCost(key));return true;}
 function nvnDrop(e){
@@ -49,7 +50,7 @@ function nvnDraw(){
  for(let i=0;i<nvnNotices.length;i++){const n=nvnNotices[i],angle=Math.PI+.80-i*.18,x=Math.cos(angle)*(r+15),y=Math.sin(angle)*(r+15);ctx.save();ctx.translate(x,y);ctx.rotate(angle-Math.PI);ctx.textAlign='right';ctx.font='500 13px NMB';ctx.fillStyle='#dec9ff';ctx.globalAlpha=opacity*Math.min(1,n.life/.5)*(1-i*.12);ctx.fillText(n.key+' RDY',0,0);ctx.restore();}
  ctx.restore();
 }
-function nvnCopy(u){const weapon=u.weapon==='BLK'?'BMR':u.weapon,names={shortDivision:'BMR_short_division',postcognition:'BMR_postcognition',longGoodbye:'SLC_long_goodbye',terminalBloom:'SLC_terminal_bloom',legion:'SLC_legion',refraction:'SWP_refraction',sunshard:'SWP_sunshard',eventHorizon:'NAM_event_horizon',tidalLock:'NAM_tidal_lock',singularity:'NAM_singularity',diffraction:'DRN_diffraction',lightcrown:'DRN_lightcrown',deltaP:'CLR_delta_p',culmination:'CLR_culmination',fortune:'precognition',overflow:'convergence'};const id=u.unlock?'acquire_'+weapon:u.weapon&&u.family?weapon+'_'+(u.family==='force'?'force':'generation'):names[u.id]||names[u.family]||u.id;return EDITOR_COPY.find(c=>c.id===id);}
+function nvnCopy(u){const weapon=u.weapon==='BLK'?'BMR':u.weapon,names={shortDivision:'BMR_short_division',postcognition:'BMR_postcognition',longGoodbye:'SLC_long_goodbye',terminalBloom:'SLC_terminal_bloom',legion:'SLC_legion',refraction:'SWP_refraction',sunshard:'SWP_sunshard',eventHorizon:'NAM_event_horizon',tidalLock:'NAM_tidal_lock',singularity:'NAM_singularity',diffraction:'DRN_diffraction',lightcrown:'DRN_lightcrown',deltaP:'CLR_delta_p',culmination:'CLR_culmination',fortune:'precognition',overflow:'convergence'};const id=u.unlock?'acquire_'+weapon:u.weapon&&u.family?weapon+'_'+u.family:names[u.id]||names[u.family]||u.id;return EDITOR_COPY.find(c=>c.id===id);}
 function nvnCopyLevel(c,rank){return c?.levels.find(l=>l.rank===Math.min(c.maxRank||1,rank))||c?.levels[0];}
 function nvnCopyText(c,l){return (l?.text||c.text||'').replaceAll('{rank}',l?.rank||1).replaceAll('{next}',l?.rank||1).replaceAll('{maxRank}',c.maxRank||'∞').replace(/([.!?]) +(?=[A-Z])/g,'$1\n');}
 function nvnApplyCopy(){if(!document.querySelectorAll)return;const slots=document.querySelectorAll('#cards .card');slots.forEach((slot,i)=>{const u=currentOffers[i],c=nvnCopy(u||{});if(!c)return;const l=nvnCopyLevel(c,cardCopyRank(u)+1),name=slot.querySelector('h3'),body=slot.querySelector('p'),family=slot.querySelector('.card-family');slot.setAttribute('aria-label',(i+1)+'. '+c.name+'. '+nvnCopyText(c,l));slot.setAttribute('aria-description',nvnCopyText(c,l)+'\n'+(slot.querySelector('.card-values')?.textContent||''));if(name)name.textContent=c.name;if(body){body.textContent=nvnCopyText(c,l);body.style.whiteSpace='pre-line';const flavor=l?.flavor||c.flavor;if(flavor){const f=document.createElement('p');f.className='editor-flavor';f.textContent=flavor;body.after(f);}}if(family)family.textContent=(cardCopyRank(u))+' → '+(cardCopyRank(u)+1);});}

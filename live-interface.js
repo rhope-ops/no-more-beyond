@@ -15,7 +15,7 @@ function liveBulletStep(b,dt){
 function liveHUDScale(){return Math.min(.66,(W-30)/1040,(H-150)/730);}
 function liveSnapshot(){
  if(!p)return null;const o=liveOVR,charge=o.active?Math.max(0,1-o.elapsed/o.capacity):o.ready?1:Math.min(1,o.recharge/(o.capacity*3)),speed=liveWorldSpeed();
- return{visible:['play','upgrade','paused','pause','finale'].includes(state),x:W/2,y:H/2,scale:liveHUDScale(),opacity:.53+.47*Math.max(0,Math.min(1,(2.35-cameraZoom)/1.93)),clock:o.clock,nvn:100*(p.nvn||0)/NVN.capacity,hp:Math.max(0,p.hp),max:p.max,shield:p.shellHP||0,level,xp:Math.min(1,xp/Math.max(1,need)),slcSeconds:p.dashCooldown,slcCharges:p.sliceCharges||0,slcMax:Math.min(2,p.sliceMaxCharges||1),slcCooldown:p.sliceRecharge||0,costs:NVN.costs,capacity:NVN.capacity,
+ return{visible:['play','upgrade','paused','pause','finale'].includes(state),x:W/2,y:H/2,scale:liveHUDScale(),opacity:.53+.47*Math.max(0,Math.min(1,(2.35-cameraZoom)/1.93)),clock:o.clock,nvn:100*(p.nvn||0)/NVN.capacity,hp:Math.max(0,p.hp),max:p.max,shield:p.shellHP||0,level,xp:Math.min(1,xp/Math.max(1,need)),slcSeconds:p.dashCooldown,slcCharges:p.sliceCharges||0,slcMax:Math.min(2,p.sliceMaxCharges||1),slcCooldown:p.sliceRecharge||0,costs:nvnCosts(),capacity:NVN.capacity,
  ovr:{capacity:o.capacity,ready:o.ready,charge,barOpacity:o.ready?1:.09+.91*charge**.72,readout:o.ready?'RDY':(o.active?o.capacity-o.elapsed:o.capacity*charge).toFixed(2),speed,strength:1-speed}};
 }
 function liveDrawResource(){
