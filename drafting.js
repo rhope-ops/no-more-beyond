@@ -24,9 +24,9 @@ function hasMilestone(k,path){return !!GAME.paths.milestones[k]?.[path];}
 function clrChargeTime(){return milestoneValue('CLR','recurrence','chargeTime',GAME.paths.baseChargeTime);}
 function namPullDuration(){return 2+milestoneSum('NAM','recurrence','pull')+(p?.designNamDuration||0);}
 function drnOrbits(){return milestoneValue('DRN','recurrence','orbits',2);}
-function swpRecasts(){return milestoneValue('SWP','generation','recasts',0);}
-function swpCharges(){return milestoneValue('SWP','recurrence','charges',1);}
-function swpCapacity(){return 100*swpCharges();}
+
+
+
 
 
 

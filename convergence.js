@@ -78,12 +78,7 @@ function updateCastJobsBase(dt){
 }
 // Cache the last intentional screen-space direction so camera/player motion cannot aim a held click.
 const sweepAim={screenX:0,screenY:0,ux:1,uy:0,ready:false};
-function convergenceSweepTarget(x,y){
- const dx=x-sweepAim.screenX,dy=y-sweepAim.screenY;
- if(Math.hypot(dx,dy)>=4){const wx=dy+dx/1.732,wy=dy-dx/1.732,d=Math.hypot(wx,wy)||1;sweepAim.ux=wx/d;sweepAim.uy=wy/d;sweepAim.ready=true;}
- if(!sweepAim.ready)return{x:drag.x,y:drag.y};
- const reach=p.sweepRange*overScale()*weaponReach();return ringExitPoint(drag.x,drag.y,drag.x+sweepAim.ux*reach,drag.y+sweepAim.uy*reach);
-}
+
 function queueConvergenceSweep(a,b,auto=false,power=1,refract=true){
  if(auto&&sweepEchoes.filter(s=>s.auto).length>=16)return false;if(sweepEchoes.length>=CONVERGENCE.sweepLimit){const victim=auto?-1:sweepEchoes.findIndex(s=>s.auto);if(victim<0)return false;sweepEchoes.splice(victim,1);}
  const aa=ringClampPoint({x:a.x,y:a.y},4),bb=ringExitPoint(aa.x,aa.y,b.x,b.y),s={a:aa,b:bb,t:0,last:0,width:p.sweepWidth*(auto?CONVERGENCE.swpGeometry:1),damage:sweepDamage()*castFactor(auto)*power,auto,fire:p.sweepFire*castFactor(auto),refract};sweepEchoes.push(s);return true;
@@ -102,16 +97,7 @@ function convergenceSweepVolley(manual=false){
  }
  if(fired){playWeaponSound('sweep');shake=Math.max(shake,manual?16:3);}return fired;
 }
-function updateConvergenceSweeps(dt){
- for(let i=sweepEchoes.length-1;i>=0;i--){const s=sweepEchoes[i];s.last=s.t;s.t+=dt/.12;
-  if(s.last===0){hitSegment(s.a.x,s.a.y,s.b.x,s.b.y,s.width,s.damage??sweepDamage(), 'sweep');if(s.fire>0)withCast({auto:s.auto},()=>addFire(s.a,s.b,s.width,p.fireDuration,s.fire));
-   if(s.refract&&legendRank('refraction')){let picked=0;for(const e of shieldEnemies){if(e.shieldMax<=0||segmentDistSq(e.x,e.y,s.a.x,s.a.y,s.b.x,s.b.y)>(s.width+e.r)**2)continue;for(const target of selectConvergenceTargets('hp',3,p.sweepRange*(s.auto?.6:1),e.x,e.y).filter(t=>t!==e).slice(0,2))scheduleCast({type:'sweep',a:{x:e.x,y:e.y},b:{x:target.x,y:target.y},auto:s.auto,delay:.12+.1*picked++,power:.65});break;}}
-   if(p.orbitalCage&&droneLife>0&&segmentDistSq(p.x,p.y,s.a.x,s.a.y,s.b.x,s.b.y)<wallRadius()**2)for(let j=0;j<2;j++)scheduleCast({type:'circle',x:p.x,y:p.y,radius:wallRadius()*(1.4+j*.45)*(s.auto?.7:1),damage:p.drnDamage*combatScale()*4*castFactor(s.auto),source:'drn',delay:.12+j*.18});
-   if(p.tidalShear&&!s.auto)for(const n of namCores)if(n.stage==='vortex'&&segmentDistSq(n.b.x,n.b.y,s.a.x,s.a.y,s.b.x,s.b.y)<n.radius*n.radius){const old=nab;nab=n;const mass=n.damage+Math.pow(n.captured,p.massExponent)*8*n.perUnit;hitSegment(s.a.x,s.a.y,s.b.x,s.b.y,s.width*1.6,mass,'nab');detonateNab();nab=namCores.includes(old)?old:namCores[0]||null;break;}
-  }
-  if(s.t>1.45)sweepEchoes.splice(i,1);
- }
-}
+
 function selectConvergenceTargets(kind,count,range,x=p.x,y=p.y){
  convergenceTargets.length=0;let ranged=false;const r2=range*range;
  if(kind==='ranged')for(const e of enemies)if(e.hp>0&&!e.captured&&e.emerge<=0&&(e.type===4||e.type>=6)&&(e.x-x)**2+(e.y-y)**2<=r2){ranged=true;break;}
@@ -166,7 +152,7 @@ function convergenceHunter(){
  for(const r of ringHunterRays){damageSpireSegment(r.x,r.y,r.bx,r.by,2,damage,'drn');if(p.drnFire>0)withCast({auto:true},()=>{damageSource='drn';addFire({x:r.x,y:r.y},{x:r.bx,y:r.by},2,p.drnFireDuration,p.drnFire*castFactor(true));damageSource='block';});}
  drnAutoFx=.3;playWeaponSound('drnBeam');return true;
 }
-function convergencePrioritySweep(){const targets=selectConvergenceTargets('hp',Math.min(12,p.swpAutoLinks||4),RING.radius*2);if(!targets.length)return false;const amount=sweepDamage()*castFactor(true)/targets.length;swpAutoCount=targets.length;for(let i=0;i<targets.length;i++){const e=targets[i];swpAutoPoints[i*2]=e.x;swpAutoPoints[i*2+1]=e.y;damageEnemy(e,amount,'sweep');e.lastHit='sweep';if(p.sweepFire>0)withCast({auto:true},()=>addFire(e,e,p.sweepWidth*.6,p.fireDuration,p.sweepFire*castFactor(true)));}swpAutoFx=.28;return true;}
+
 function updateConvergenceAutos(dt){
  let used=automaticBurstUsed;for(const k of convergenceAutos){if(!autoEnabled(k))continue;p.autoTimers[k]-=dt;if(p.autoTimers[k]>0||used)continue;let ok=false;
   if(k==='NAM')ok=castConvergenceNAM(false)>0;
@@ -202,8 +188,8 @@ function installConvergence(){
  const rarity=ringRarity;ringRarity=rollRarity=function(){return RARITIES[Math.min(3,RARITIES.indexOf(rarity()))];};
  timeScale=()=>chronoActive()?GAME.shared.chrono.scale:1;
  sweeperTarget=convergenceSweepTarget;
- rightDown=function(e){if(!hasWeapon('SWP')||state!=='play'||drop>0||laserEnergy<100)return;cancelAim();mouse.down=false;laser=true;mouse.x=e.clientX;mouse.y=e.clientY;drag=ringClampPoint(mouseWorld(e.clientX,e.clientY),4);sweepAim.screenX=e.clientX;sweepAim.screenY=e.clientY;sweepAim.ready=false;};
- rightUp=function(e){mouse.x=e.clientX;mouse.y=e.clientY;const held=laser;laser=false;if(held&&state==='play'&&!developerPaused)convergenceSweepVolley(true);};
+ 
+ 
  deployDrone=function(manual=true){if(!hasWeapon('DRN')||state!=='play'||drop>0||p.drnCd>0)return false;drnAim=false;const active=droneLife>0;droneLife=p.drnDuration;if(!active){droneAge=droneAngle=droneTick=droneFireTick=0;p.drnLastX=p.x;p.drnLastY=p.y;p.drnLastRadius=0;}p.drnCd=p.drnCooldown;ringManualCast('DRN');playWeaponSound('drnLaunch');return true;};
  
  throwNab=function(){nabAim=false;if(state==='play'&&!developerPaused)return castConvergenceNAM(true);};siegeNamVolley=castConvergenceNAM;spawnNam=spawnConvergenceNAM;detonateNab=detonateConvergenceNAM;triggerAutoDrone=convergenceHunter;triggerAutoSweep=convergencePrioritySweep;

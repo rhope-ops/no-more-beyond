@@ -1,9 +1,5 @@
 /* One shared clock, bounded targeting (12 SWP / 6 DRN), one CLR burst. */
-function resetOrbital(){
- // Steps run in the order the former wrapper layers ran.
- resetOrbitalBase();
- resetOrbitalAfterMoon();
-}
+
 
 let clrWindup=0,clrBeam=null,clrClickAt=-10,clrClickX=0,clrClickY=0,swpAutoTimer=0,drnAutoTimer=0,swpAutoFx=0,drnAutoFx=0,swpAutoCount=0,drnAutoCount=0;
 const weaponReachSteps=[1,1.15,1.4,1.8,2.5,3.5,5],clrScaleSteps=[1,1.3,1.8,2.6,3.8,5.5,8];
@@ -32,7 +28,7 @@ EXTRA_UPGRADES.push(
 function weaponStage(){const v=peakDps;return v>=1e12?6:v>=1e10?5:v>=1e8?4:v>=1e6?3:v>=1e5?2:v>=1e4?1:0}
 
 
-function resetOrbitalBase(){clrWindup=0;clrBeam=null;clrClickAt=-10;swpAutoFx=drnAutoFx=swpAutoCount=drnAutoCount=0;autoTargets.length=0;p.autoSweep=!!rank('swpControl');p.autoDrone=!!rank('drnControl');p.swpAutoCooldown=18*(1-.1*rank('swpCycle'));p.swpAutoPower=1+.25*rank('swpCore');p.swpAutoLinks=4+rank('swpLinks');p.drnAutoCooldown=3*(1-.1*rank('drnAutoCycle'));p.drnAutoPower=1+.25*rank('drnAutoCore');p.drnAutoLinks=1+rank('drnAutoLinks');swpAutoTimer=p.autoSweep?.35:0;drnAutoTimer=p.autoDrone?.2:0}
+
 
 
 
@@ -43,7 +39,7 @@ function sweepBudget(){return GAME.abilities.sweep.autoDamage*combatScale()*over
 
 
 
-function orbitalOrigin(){return{x:W/2+(W*.52-W/2)/cameraZoom,y:H/2+(18-H/2)/cameraZoom}}
+
 
 
 

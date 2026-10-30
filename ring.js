@@ -159,8 +159,8 @@ function installRing(){
  
  
  const budget=sweepBudget;sweepBudget=()=>budget()*(time<p.heatUntil?1.75:1);
- sweepDamage=function(){return GAME.abilities.sweep.autoDamage*combatScale()*p.swpAutoPower*(1+.3*(p.sweepWidth/GAME.abilities.sweep.width-1))*(time<p.heatUntil?1.75:1);};
- spawnSweeps=function(a,b,count){const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1;for(let i=0;i<count;i++){const offset=(i-(count-1)/2)*p.sweepWidth*1.4;sweepEchoes.push({a:{x:a.x-dy/len*offset,y:a.y+dx/len*offset},b:{x:b.x-dy/len*offset,y:b.y+dx/len*offset},t:0,last:0,width:p.sweepWidth});if(ringRank('vector4')||p.swpMythic){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;sweepEchoes.push({a:{x:mx-dy/2,y:my+dx/2},b:{x:mx+dy/2,y:my-dx/2},t:0,last:0,width:p.sweepWidth});}}};
+ 
+ 
  captureNab=captureRingNAM;applyNabPull=applyRingNAM;const coreUpdate=updateArsenal;updateArsenal=function(dt){coreUpdate(dt);rebuildRingCores();};
  const gem=addNabGem;ringBaseGem=gem;
  const detonate=detonateNab;detonateNab=function(){const n=nab;if(!n)return;const info={type:'nab',x:n.b.x,y:n.b.y,radius:n.radius,damage:(n.damage+Math.pow(n.captured,p.massExponent)*8*n.perUnit)*.6,castId:n.id,remaining:3,t:.18,index:0};if(p.namMythic)ringNabLoot.set(n.id,{x:n.b.x,y:n.b.y,value:0,units:0});detonate();if(p.namMythic)ringAftershocks.push(info);if(p.singularityWake){p.dash=0;p.nextBlast=2.5;addRingShadow(info.x,info.y);addRingShadow(info.x,info.y);}if(ringRank('thermal6')){damageSource='nab';for(let i=0;i<3;i++){const a=i*Math.PI*2/3;addFire({x:info.x,y:info.y},{x:info.x+Math.cos(a)*info.radius,y:info.y+Math.sin(a)*info.radius},22,4,40);}damageSource='block';}};

@@ -29,18 +29,8 @@ function designHunter(){
  const target=selectConvergenceTargets('hp',1,p.drnRange*1.7)[0];if(!target)return false;const a=time*.5+((p.hunterIndex=(p.hunterIndex||0)+1)%Math.max(1,p.drnCount))*Math.PI*2/Math.max(1,p.drnCount),x=p.x+Math.cos(a)*28,y=p.y+Math.sin(a)*28,d=Math.hypot(target.x-x,target.y-y)||1;
  designSnipers.push({x,y,vx:(target.x-x)/d*1000,vy:(target.y-y)/d*1000,life:Math.min(1.5,(d+50)/1000),damage:p.drnDamage*5*combatScale()*p.designSniperPower,hits:new Set()});return true;
 }
-function designSWPPaths(a,b,auto=false,power=1,recast=true){
- const rank=legendRank('refraction'),n=p.swpMythic?12:[1,3,5,7][rank],dx=b.x-a.x,dy=b.y-a.y,range=Math.hypot(dx,dy),angle=Math.atan2(dy,dx),secondary=p.swpMythic?1:[1,.333,.666,1][rank];let fired=0;
- for(let i=0;i<n;i++){const offset=i===0?0:((i+1)>>1)*(i%2?1:-1)*.038,aa=angle+offset,end={x:a.x+Math.cos(aa)*range,y:a.y+Math.sin(aa)*range},factor=power*(i?secondary:1);if(queueConvergenceSweep(a,end,auto,factor,false))fired++;if(designNode('swpIonTrace')){let trace=designTraces.find(t=>t.auto===auto&&Math.hypot(t.a.x-a.x,t.a.y-a.y)<2&&Math.hypot(t.b.x-end.x,t.b.y-end.y)<2);if(trace){trace.life=1;trace.power=factor*.15;}else if(designTraces.length<576)designTraces.push({a:{...a},b:end,auto,life:1,tick:0,power:factor*.15});}}
- if(recast)for(let j=0;j<swpRecasts();j++)scheduleCast({type:'designSweep',a:{...a},b:{...b},auto,power,delay:.15*(j+1)});
- return fired;
-}
-function designSweepVolley(manual=false){
- if(!hasWeapon('SWP')||manual&&laserEnergy<100)return 0;let fired=0;
- if(manual){const a={...drag},b=convergenceSweepTarget(mouse.x,mouse.y);if(Math.hypot(b.x-a.x,b.y-a.y)<18)return 0;fired=designSWPPaths(a,b,false);if(fired){laserEnergy=Math.max(0,laserEnergy-100);ringManualCast('SWP');}}
- else{const targets=randomSweepTargets;targets.length=0;const count=Math.min(12,p.swpCasts||1);let seen=0;for(const e of enemies){if(e.hp<=0||e.captured||e.emerge>0||!autoVisible(e))continue;seen++;if(targets.length<count)targets.push(e);else{const slot=Math.floor(Math.random()*seen);if(slot<count)targets[slot]=e;}}for(const e of targets){const a=Math.random()*Math.PI*2,r=p.sweepRange*.6/2;fired+=designSWPPaths({x:e.x-Math.cos(a)*r,y:e.y-Math.sin(a)*r},{x:e.x+Math.cos(a)*r,y:e.y+Math.sin(a)*r},true);}}
- if(fired)playWeaponSound('sweep');return fired;
-}
+
+
 function designCLR(strength=1,auto=false,direction=null){
  if(auto||!hasWeapon('CLR')||state!=='play'||drop>0||p.pathCd>0)return false;
  const d=direction||clrDirection(),s=Math.max(.08,Math.min(1,strength)),range=p.pathRange*s,half=clrHalfAngle(),amount=p.pathDamage*combatScale()*(.35+.65*s)*castFactor(false),x=p.x,y=p.y;
@@ -158,7 +148,7 @@ function installDesignV33(){
  
  const smooth=updateDps;updateDps=function(dt){const before=displayDps;smooth(dt);displayDps=before+(dps-before)*(1-Math.exp(-dt/(dps>before?.20:.625)));};
  drawDrone=designDrawDrone;drawAutoDrone=()=>{};drawConvergenceDronePreview=()=>{};drawConvergenceArtillery=designDrawArtillery;drawReadyNotices=designDrawExtras;const aftermath=drawWeaponAftermath;drawWeaponAftermath=function(){aftermath();ctx.save();ctx.lineWidth=1/cameraZoom;let budget=48;for(const t of designTraces){if(!budget--)break;ctx.globalAlpha=t.life*.35;ctx.strokeStyle='#abd8ed';ctx.beginPath();ctx.moveTo(t.a.x,t.a.y);ctx.lineTo(t.b.x,t.b.y);ctx.stroke();}ctx.restore();};
- drawConvergenceSweepPreview=function(){if(!laser||!p)return;const a=drag,b=convergenceSweepTarget(mouse.x,mouse.y),angle=Math.atan2(b.y-a.y,b.x-a.x),range=Math.hypot(b.x-a.x,b.y-a.y),n=p.swpMythic?12:[1,3,5,7][legendRank('refraction')];ctx.save();ctx.lineWidth=1.5/cameraZoom;for(let i=0;i<n;i++){const offset=i===0?0:((i+1)>>1)*(i%2?1:-1)*.038,aa=angle+offset;ctx.strokeStyle=i?'#8dd3df99':'#e4fff5';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(a.x+Math.cos(aa)*range,a.y+Math.sin(aa)*range);ctx.stroke();}ctx.restore();};
+ 
  drawConvergenceHostiles=function(){ctx.save();for(const kind of ['sniper','pulse','other']){ctx.beginPath();for(const b of hostile){if(!visible(b.x,b.y,40)||(b.kind==='sniper'?'sniper':b.kind==='pulse'?'pulse':'other')!==kind)continue;const d=Math.hypot(b.vx,b.vy)||1;if(kind==='pulse'){ctx.moveTo(b.x+3,b.y);ctx.arc(b.x,b.y,3,0,Math.PI*2);}else{const len=kind==='sniper'?27:9;ctx.moveTo(b.x-b.vx/d*len,b.y-b.vy/d*len);ctx.lineTo(b.x+b.vx/d*3,b.y+b.vy/d*3);}}ctx.strokeStyle=kind==='sniper'?'#ff5537':'#ffaf82';ctx.lineWidth=(kind==='sniper'?2.5:2)/cameraZoom;ctx.stroke();}ctx.restore();};
  drawConvergenceClone=function(){if(!p?.blkMythic||drop>0||!relicArt.pilot)return;const a=p.echoAim??aim,dir=relicPilotDirection(),scale=GAME.presentation.pilotScale*.24,q=screenPoint(p.x-Math.sin(a)*13,p.y+Math.cos(a)*13);ctx.save();ctx.translate(q.x,q.y);ctx.globalAlpha=.68;ctx.drawImage(relicArt.pilot,(dir%4)*256+76,Math.floor(dir/4)*384+168,100,58,-52*scale,-192*scale,100*scale,58*scale);ctx.restore();};
  const spire=spireStyle;spireStyle=function(r){const style=spire(r);if(r.mega)return {...style,color:'#ffffff'};const roster=r.roster;if(roster)return {...style,color:GAME.probes[roster[1]]?.color||style.color};return style;};

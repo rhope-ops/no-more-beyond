@@ -350,18 +350,7 @@ function drawRelicIntake(){
  }ctx.restore();
 }
 
-function drawRelicSweep(){
- if(!strike&&!sweepEchoes.length&&!swpAutoFx)return;const o=orbitalOrigin(),count=sweepEchoes.length+(strike?1:0),budget=signalQuiet?4:12,step=Math.max(1,Math.ceil(count/budget)),z=1/cameraZoom;ctx.save();
- for(let i=0;i<count;i+=step){const q=strike?(i===0?strike:sweepEchoes[i-1]):sweepEchoes[i],t=Math.min(1,q.t),a=screenPoint(q.a.x,q.a.y),b=screenPoint(q.b.x,q.b.y),x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,fade=Math.max(0,Math.min(1,(1.35-q.t)*4)),width=Math.max(3*z,(q.width||p.sweepWidth)*.55);
-  ctx.globalAlpha=fade;ctx.fillStyle='#1c8fac20';ctx.beginPath();ctx.moveTo(o.x,o.y);const lo=Math.max(0,t-.16);ctx.lineTo(a.x+(b.x-a.x)*lo,a.y+(b.y-a.y)*lo);ctx.lineTo(x,y);ctx.closePath();ctx.fill();
-  // All prior-angle trails converge on one orbital origin: the emitter does not translate.
-  for(let k=2;k>0;k--){const past=Math.max(0,t-k*.055);line(o.x,o.y,a.x+(b.x-a.x)*past,a.y+(b.y-a.y)*past,'#6ecfe31a',width*.7);}
-  relicBeam(o.x,o.y,x,y,width,fade);line(a.x,a.y,x,y,'#152c3db0',Math.max(3*z,(q.width||p.sweepWidth)*1.3));line(a.x,a.y,x,y,'#83e1e5',1.6*z);ctx.drawImage(relicGlow,x-28*z,y-16*z,56*z,32*z);
-  ctx.strokeStyle='#d6ffff';ctx.lineWidth=1.4*z;ctx.beginPath();ctx.moveTo(x-10*z,y);ctx.lineTo(x-4*z,y);ctx.moveTo(x+4*z,y);ctx.lineTo(x+10*z,y);ctx.stroke();
- }
- if(swpAutoFx>0)for(let i=0;i<swpAutoCount;i++){const s=screenPoint(swpAutoPoints[i*2],swpAutoPoints[i*2+1]),alpha=Math.min(1,swpAutoFx*8);relicBeam(o.x,o.y,s.x,s.y,3.4*z,alpha);ctx.globalAlpha=alpha;ctx.drawImage(relicGlow,s.x-18*z,s.y-18*z,36*z,36*z);}
- ctx.globalAlpha=1;ctx.strokeStyle='#bde8e5';ctx.lineWidth=z;ctx.strokeRect(o.x-4*z,o.y-4*z,8*z,8*z);ctx.restore();
-}
+
 function drawRelicDrone(){
  if(!p||droneLife<=0)return;const r=wallRadius(),deploy=smooth(Math.min(1,droneAge/.35)),fade=Math.min(1,droneLife*4),z=1/cameraZoom,s=screenPoint(p.x,p.y),radius=r*deploy;
  ctx.save();ctx.globalAlpha=fade;ctx.strokeStyle='#147b9852';ctx.lineWidth=11*z;ctx.beginPath();ctx.ellipse(s.x,s.y,radius*1.225,radius*.707,0,0,Math.PI*2);ctx.stroke();ctx.strokeStyle='#71daeb';ctx.lineWidth=3.5*z;ctx.stroke();ctx.strokeStyle='#e2fffa';ctx.lineWidth=1.1*z;ctx.stroke();

@@ -19,19 +19,7 @@ function drawConvergenceCLR(){
  ctx.strokeStyle='#b2e6e79a';ctx.lineWidth=1.3*z;ctx.beginPath();for(let i=0;i<3;i++){const q=a+(i-1)*b.half*.58,c=Math.cos(q),s=Math.sin(q);ctx.moveTo(b.a.x+c*r*.83,b.a.y+s*r*.83);ctx.lineTo(b.a.x+c*r,b.a.y+s*r);}ctx.stroke();if(t<.17){const size=32*(1-t/.17);ctx.drawImage(relicGlow,b.a.x-size,b.a.y-size,size*2,size*2);}ctx.restore();
 }
 
-function drawConvergenceOrbital(){
- if(!sweepEchoes.length&&!swpAutoFx)return;const o=orbitalOrigin(),z=1/cameraZoom;ctx.save();
- const budget=signalQuiet?8:18,step=Math.max(1,Math.ceil(sweepEchoes.length/budget));
- for(let i=0;i<sweepEchoes.length;i+=step){const s=sweepEchoes[i],t=Math.min(1,s.t),tail=Math.max(0,t-.2),a=screenPoint(s.a.x,s.a.y),b=screenPoint(s.b.x,s.b.y),x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,lx=a.x+(b.x-a.x)*tail,ly=a.y+(b.y-a.y)*tail,fade=Math.max(0,1-(s.t-1)/.45);
-  ctx.globalAlpha=fade;ctx.fillStyle='#4cafc416';ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.lineTo(lx,ly);ctx.lineTo(x,y);ctx.closePath();ctx.fill();
-  siegeBeam(o.x,o.y,x,y,Math.max(2.4*z,s.width*.35),.9);line(lx,ly,x,y,OPTICS.inner,4*z);line(lx,ly,x,y,OPTICS.hot,1.3*z);
-  if(s.t<1.12){const size=28*z;ctx.drawImage(relicGlow,x-size,y-size*.5,size*2,size);}
-  // A stationary emitter pivots its barrel. Its origin never translates with the sweep.
-  ctx.save();ctx.translate(o.x,o.y);ctx.rotate(Math.atan2(y-o.y,x-o.x));ctx.fillStyle='#314953';ctx.strokeStyle=OPTICS.edge;ctx.lineWidth=z;ctx.fillRect(-8*z,-4*z,21*z,8*z);ctx.strokeRect(-8*z,-4*z,21*z,8*z);line(13*z,0,24*z,0,OPTICS.hot,2*z);ctx.restore();
- }
- if(swpAutoFx>0){ctx.globalAlpha=Math.min(1,swpAutoFx*5);for(let i=0;i<swpAutoCount;i++){const q=screenPoint(swpAutoPoints[i*2],swpAutoPoints[i*2+1]);siegeBeam(o.x,o.y,q.x,q.y,2.2*z);}}
- ctx.restore();
-}
+
 function drawConvergenceDrone(){
  if(!p||droneLife<=0)return;const center=screenPoint(p.x,p.y),r=wallRadius(),rings=p.drnMythic?3:1,z=1/cameraZoom,fade=Math.min(1,droneLife*4);
  ctx.save();ctx.globalAlpha=fade;
