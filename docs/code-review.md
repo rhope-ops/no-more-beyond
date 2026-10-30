@@ -45,6 +45,7 @@ Each item is committed separately. A session that stops mid-way resumes from the
 - [x] 2.1 Path/rank data model: `GAME.paths` in `catalog.js`; gaps listed in design doc Section 17 items 18–22
 - [ ] 2.2 Drafting module (offers, eligibility, taking cards)
 - [ ] 2.3–2.8 One weapon at a time: BLK, SLC, SWP, NAM, DRN, CLR
+- [ ] 2.9 Card face catch-up with the Card Editor (design doc Section 13, Cards): carry the per-card `subtitle` field through `tools/sync_cards.py` into `editor-copy.js`, draw it under the card name in the draft cards, and apply the fixed three-row stat area. Re-sync cards afterward.
 
 **2b. Consolidate remaining systems** (one per session)
 - [ ] Run setup (`start`)
