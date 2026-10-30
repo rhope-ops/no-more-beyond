@@ -13,9 +13,9 @@ function addFire(a,b,width,duration,damage){
 }
 
 function extraDescription(u){
- // Steps run in the order the former wrapper layers ran.
- extraDescriptionBeforeRefinement(u);
- extraDescriptionBase(u);
+ if(u.unlock)return WEAPON_INFO[u.weapon][2];
+ if(u.id==='pathWidth')return 'CLR arc +'+Math.round(25*u.tier.power)+'%. Current '+Math.round(clrHalfAngle()*360/Math.PI)+'°; maximum 170°.';
+ return extraDescriptionBase(u);
 }
 
 const MORE_SKILLS=[

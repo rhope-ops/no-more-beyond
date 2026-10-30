@@ -198,16 +198,12 @@ function updatePressureBeforeDesign(dt){if(state==='play'&&drop<=0){p.designClos
   if(designNode('utilityCollectionPulse')&&(p.collectionTimer+=dt)>=30){p.collectionTimer%=30;collectConvergencePowerup(2);if(p.arenaCollection)for(const g of gems)g.flySpeed=Math.max(g.flySpeed||0,1500);}if(p.arenaCollection)for(const g of gems){g.attract=true;g.flySpeed=Math.max(g.flySpeed||0,620*(designNode('utilityCrystalTransit')?1.2:1)*(designNode('utilityCollectionReach')?1.1:1));}
  }}
 
-/* draw() steps from this module (formerly a wrapper layer); called in order by draw(). */
-
 /* resolveRocks() steps from this module (formerly a wrapper layer); called in order by resolveRocks(). */
 function resolveRocksBeforeDesign(o,r){if(o!==p&&o.breach&&o.x*o.x+o.y*o.y>RING.radius**2)return false;return true;}
 
 /* updateCastJobs() steps from this module (formerly a wrapper layer); called in order by updateCastJobs(). */
 function updateCastJobsBeforeDesign(dt){for(let i=castJobs.length-1;i>=0;i--){const j=castJobs[i];if(j.type!=='designSweep')continue;j.delay-=dt;if(j.delay<=0){castJobs.splice(i,1);designSWPPaths(j.a,j.b,j.auto,j.power,false);}else j.delay+=dt;}}
 
-/* openBank() steps from this module (formerly a wrapper layer); called in order by openBank(). */
-function openBankBeforeDesign(){if(state==='finale'||state==='end'||designFinalDefeated)return false;}
 
 /* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */
 function makeEnemyAfterDesign(e,boss,source){if(boss||e.bossKind>=0){e.rankName='PRIME';return;}const roster=designRoster(source);let type=roundElapsed()<60&&Math.random()<.75?0:roster[Math.floor(Math.random()*roster.length)];if(roundElapsed()<GAME.probes[type].unlock)type=0;configureProbe(e,type,e.elite||source.mega&&Math.random()<.2,e.prime);if(type===6)e.fire=3.4-time%3.4;e.rankName=e.prime?'INNUMERAL':e.elite?'NUMERAL':'STANDARD';if(source.mega)e.breach=true;return;}

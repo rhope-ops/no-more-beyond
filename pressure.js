@@ -1,8 +1,7 @@
 /* Pressure: bounded range, earned progression, directional armor, fixed telemetry. */
 function openBank(){
- // Steps run in the order the former wrapper layers ran.
- openBankBeforeDesign();
- openBankBase();
+ if(state==='finale'||state==='end'||designFinalDefeated)return false;
+ return openBankBase();
 }
 
 function updatePressure(dt){

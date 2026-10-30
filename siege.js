@@ -165,7 +165,7 @@ function updatePressureAfterSiege(dt){if(state==='play'&&drop<=0){updateSiegePro
 
 /* recycle() steps from this module (formerly a wrapper layer); called in order by recycle(). */
 function recycleBeforeSiege(list,i,pool){const e=list[i];if(list===enemies&&e.bossKind>=0){if(e.hp<=0)siegeBossKills++;const j=siegeBosses.indexOf(e);if(j>=0)siegeBosses.splice(j,1);e.bossKind=-1;}}
-function recycleBeforeSiege(list,i,pool){if(list===gems)list[i].siegeGemAlive=false;}
+function recycleBeforeSiegeGems(list,i,pool){if(list===gems)list[i].siegeGemAlive=false;}
 
 /* resetRelicLoot() steps from this module (formerly a wrapper layer); called in order by resetRelicLoot(). */
 function resetRelicLootAfterSiege(){siegeLootNear.fill(null);siegeLootNearKeys.fill(0);}
@@ -173,8 +173,6 @@ function resetRelicLootAfterSiege(){siegeLootNear.fill(null);siegeLootNearKeys.f
 /* addRingShadow() steps from this module (formerly a wrapper layer); called in order by addRingShadow(). */
 function addRingShadowBeforeSiege(args){if(ringShadows.length>=64)return false;return true;}
 
-/* hitSegment() steps from this module (formerly a wrapper layer); called in order by hitSegment(). */
-function hitSegmentBeforeSiege(ax,ay,bx,by,width,damage,kind){if(ax*ax+ay*ay<=RING.radius**2&&bx*bx+by*by>RING.radius**2){const q=ringExitPoint(ax,ay,bx,by);bx=q.x;by=q.y;}}
 
 /* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */
-function makeEnemyAfterSiege(e,boss,source){e.bossKind=-1;e.nabNext=null;e.breach=false;e.siegeLabel='';if(!e.auraMask){e.fieldHP=e.fieldMax=0;e.fieldBrokenUntil=-1;}if(source?.spawnRole==='elite'&&!e.elite){e.elite=true;e.hp*=4;e.maxHp=e.hp;e.r*=GAME.elites.scale;if(!e.ringTracked){e.ringTracked=true;ringEliteCasters.push(e);}if(auraSources.length<RING.auraLimit&&Math.random()<.25)assignAura(e);}return;}
+function makeEnemySiegeStep(e,boss,source){e.bossKind=-1;e.nabNext=null;e.breach=false;e.siegeLabel='';if(!e.auraMask){e.fieldHP=e.fieldMax=0;e.fieldBrokenUntil=-1;}if(source?.spawnRole==='elite'&&!e.elite){e.elite=true;e.hp*=4;e.maxHp=e.hp;e.r*=GAME.elites.scale;if(!e.ringTracked){e.ringTracked=true;ringEliteCasters.push(e);}if(auraSources.length<RING.auraLimit&&Math.random()<.25)assignAura(e);}return;}

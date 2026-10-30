@@ -1,8 +1,9 @@
 /* v26: finite arena, compound drafting and command auras. One simulation clock. */
 function assignAura(e,mask=0){
- // Steps run in the order the former wrapper layers ran.
- assignAuraBeforeConvergenceEnemies(e,mask);
- assignAuraBase(e,mask);
+ // Ordinary units only get auras when a commander is being placed; Interdict is boss-only.
+ if(!mask&&!allowCommander)return false;
+ if(!(e.bossKind>=0)&&mask&AURA.INTERDICT){mask&=~AURA.INTERDICT;if(!mask)return false;}
+ return assignAuraBase(e,mask);
 }
 
 function addRingShadow(x,y,damage=1){
@@ -81,7 +82,7 @@ const RING_HYBRIDS=[
 for(const q of RING_HYBRIDS)RING_CARDS.push({...q,key:q.id,nick:q.name,hybrid:true,once:true});
 RING_CARDS.push({id:'dysonSwarm',key:'dysonSwarm',name:'Dyson Swarm',nick:'Dyson Swarm',legendary:true,once:true,description:'Add one card choice for the remainder of this run. Single acquisition.',apply:()=>p.cardChoices++});
 
-function eligibleUpgrades(){return RING_CARDS.filter(u=>!runBans.has(u.key)&&(!u.once||!runTaken.has(u.key))&&(u.unlock?!hasWeapon(u.weapon):u.weapon?hasWeapon(u.weapon):true)&&(!u.hybrid||level>=25-(ringRank('draft5')?3:0)&&u.weapons.every(k=>hasWeapon(k)&&weaponInvestment(k)>=2))&&(!u.mythic||level>=32&&weaponInvestment(u.weapon)>=5));}
+
 
 
 function weightedRingChoice(pool){let total=0;for(const u of pool)total+=ringOfferWeight(u);let roll=Math.random()*total;for(const u of pool){roll-=ringOfferWeight(u);if(roll<=0)return u;}return pool.at(-1);}

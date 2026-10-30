@@ -59,6 +59,12 @@ def split_body(body, var):
         return None
     m = found[0]
     pre, post = body[:m.start()].strip(), body[m.end():].strip()
+    if re.search(r'(?<![\w$])return\s+[^;}\s]', pre):
+        return None  # an early return with a value cannot become a separate step
+    if re.search(r'(?<![\w$])return\s+[^;}\s]', post):
+        return None  # the wrapper's result would be lost
+    if m.group(0).lstrip().startswith('return') and post:
+        return None
     for v in re.findall(r'(?:const|let|var)\s+([A-Za-z_$][\w$]*)', pre):
         if re.search(r'(?<![\w.$])' + re.escape(v) + r'(?![\w$])', post):
             return None  # the two halves share a local variable
@@ -94,6 +100,7 @@ def main():
     if not base_file:
         sys.exit(f'{name}: base declaration not found')
     steps = []  # (file, params, pre, post, wrapper span)
+    returns_base = False
     for f, n, s, e, kind, stmt in evs:
         var = chains.captured_var(f, src, s, name)
         m = re.match(r'\s*' + re.escape(name) + r'\s*=\s*function\s*[\w$]*\s*\(([^)]*)\)\s*\{', stmt)
@@ -105,6 +112,14 @@ def main():
         if parts is None:
             sys.exit(f'{name}: wrapper in {f} does not call {var} as a plain statement: {body[:160]}')
         params = m.group(1).replace('...args', 'args').strip()
+        for pnm in [re.sub(r'=.*', '', x).replace('...', '').strip() for x in params.split(',') if x.strip()]:
+            if re.search(r'(?<![\w.$])' + re.escape(pnm) + r'\s*(?:[-+*/&|^%]|&&|\|\||\?\?)?=(?!=)|(?<![\w.$])' + re.escape(pnm) + r'\s*(?:\+\+|--)', parts[0]):
+                sys.exit(f'{name}: wrapper in {f} changes argument {pnm} before calling the previous version')
+        inst_uses = len(re.findall(r'(?<![\w.$\'"-])' + re.escape(var) + r'(?![\w$\'"-])', src[f].replace(stmt, '')))
+        if inst_uses > 1:
+            sys.exit(f'{name}: {var} (the captured previous version) is also used outside the wrapper in {f}')
+        if re.search(r'return\s+' + re.escape(var) + r'\s*\(', body):
+            returns_base = True
         steps.append((f, params, parts[0], parts[1], s, e, var))
     base_m = re.search(r'(?<![\w.$])function\s+' + re.escape(name) + r'\s*\(([^)]*)\)', base_text)
     params = base_m.group(1).strip()
@@ -129,10 +144,14 @@ def main():
             gate = bool(re.search(r'(?<![\w$])return\s*;', pre))
             body = fix(re.sub(r'(?<![\w$])return\s*;', 'return false;', pre))
             fn = f'{name}Before{mod}'
+            while any(fn == x[0] for x in before_calls):
+                fn += 'Next'
             by_file[f].append(('def', f'function {fn}({sig}){{{body}{"return true;" if gate else ""}}}'))
             before_calls.append((fn, gate))
         if post:
             fn = f'{name}After{mod}'
+            while fn in after_calls:
+                fn += 'Next'
             by_file[f].append(('def', f'function {fn}({sig}){{{fix(post)}}}'))
             after_calls.append(fn)
     for f, items in by_file.items():
@@ -153,7 +172,7 @@ def main():
     lines = []
     for fn, gate in reversed(before_calls):
         lines.append(f'if({fn}({args})===false)return;' if gate else f'{fn}({args});')
-    lines.append(f'{name}Base({args});')
+    lines.append((f'return {name}Base({args});' if returns_base and not after_calls else f'{name}Base({args});'))
     for fn in after_calls:
         lines.append(f'{fn}({args});')
     orchestrator = f'function {name}({params}){{\n // Steps run in the order the former wrapper layers ran.\n ' + '\n '.join(lines) + '\n}\n'

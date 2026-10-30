@@ -50,5 +50,3 @@ function installRefinement(){
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
 function startAfterRefinement(){p.unlocked={BLK:true};p.loadoutChosen=false;p.autoSweep=p.autoDrone=p.castSweep=p.castNam=false;clrHolding=false;clrWindup=0;lastClrClick=-10;for(const q of aftermath)q.life=0;aftermathCursor=0;updateAbilityDock(.1);}
 
-/* extraDescription() steps from this module (formerly a wrapper layer); called in order by extraDescription(). */
-function extraDescriptionBeforeRefinement(u){if(u.unlock)return WEAPON_INFO[u.weapon][2];if(u.id==='pathWidth')return 'CLR arc +'+Math.round(25*u.tier.power)+'%. Current '+Math.round(clrHalfAngle()*360/Math.PI)+'°; maximum 170°.';}

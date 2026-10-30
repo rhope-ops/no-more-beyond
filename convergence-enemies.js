@@ -110,7 +110,7 @@ function installConvergenceEnemies(){
  
  shieldBlocks=function(e,source,x=p.x,y=p.y){return source!=='cataclysm'&&!!findBlockingShield(e,x,y);};ringNabImmune=function(e){auraAt(e);return e.bossKind>=0||e.type===2&&e.shieldHP>0||e.ringImmune==='NAM';};
  damageEnemy=convergenceDamage;
- const boss=spawnSiegeBoss;spawnSiegeBoss=function(kind=0,source=null){const e=boss(kind,source);if(!e)return e;e.prime=false;e.reflector=true;e.shieldAngle=Math.atan2(p.y-e.y,p.x-e.x);e.shieldMax=e.shieldHP=e.maxHp*(kind===1?2.2:1.5);e.shieldLastHit=-20;e.shieldBrokenUntil=-1;shieldEnemies.push(e);allowCommander=true;aura(e,kind===2?AURA.INTERDICT|AURA.SANCTUM|(roundElapsed()>=600?AURA.NULL:0):roundElapsed()>=600?AURA.ANCHOR|AURA.SANCTUM|AURA.NULL:AURA.FRENZY|AURA.SANCTUM);allowCommander=false;e.elite=false;
+ const boss=spawnSiegeBoss;spawnSiegeBoss=function(kind=0,source=null){const e=boss(kind,source);if(!e)return e;e.prime=false;e.reflector=true;e.shieldAngle=Math.atan2(p.y-e.y,p.x-e.x);e.shieldMax=e.shieldHP=e.maxHp*(kind===1?2.2:1.5);e.shieldLastHit=-20;e.shieldBrokenUntil=-1;shieldEnemies.push(e);allowCommander=true;assignAuraBase(e,kind===2?AURA.INTERDICT|AURA.SANCTUM|(roundElapsed()>=600?AURA.NULL:0):roundElapsed()>=600?AURA.ANCHOR|AURA.SANCTUM|AURA.NULL:AURA.FRENZY|AURA.SANCTUM);allowCommander=false;e.elite=false;
   const count=Math.min(48,16+Math.floor(roundElapsed()/90)*4);spawningEscort=true;for(let i=0;i<count&&enemies.length<SWARM_LIMIT;i++){const n=enemies.length;makeEnemy();if(enemies.length===n)break;const q=enemies.at(-1);configureProbe(q,[0,1,2,4,6,7][i%6],true,i<Math.min(3,Math.floor(roundElapsed()/240))&&primeUnits.length<CONVERGENCE.primeLimit);const a=i*2.399,r=100+Math.sqrt(i)*20;q.x=e.x+Math.cos(a)*r;q.y=e.y+Math.sin(a)*r;q.emerge=0;markGridDirty(q);}spawningEscort=false;return e;};
  updateSiegeSwarm=updateConvergenceSwarm;
 }
@@ -118,8 +118,6 @@ function installConvergenceEnemies(){
 /* recycle() steps from this module (formerly a wrapper layer); called in order by recycle(). */
 function recycleBeforeConvergenceEnemies(list,i,pool){if(list===enemies){const e=list[i];const pi=primeUnits.indexOf(e);if(pi>=0)primeUnits.splice(pi,1);const si=shieldEnemies.indexOf(e);if(si>=0)shieldEnemies.splice(si,1);e.formation=null;e.prime=false;e.reflector=false;}}
 
-/* assignAura() steps from this module (formerly a wrapper layer); called in order by assignAura(). */
-function assignAuraBeforeConvergenceEnemies(e,mask){if(!mask&&!allowCommander)return false;if(!(e.bossKind>=0)&&mask&AURA.INTERDICT){mask&=~AURA.INTERDICT;if(!mask)return false;}}
 
 /* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */
 function makeEnemyAfterConvergenceEnemies(e,boss,source){e.prime=false;e.formation=null;e.stasisUntil=-1;e.stasisFactor=1;e.shieldHP=e.shieldMax=0;e.rankName=e.elite?'ELITE':'STANDARD';if(boss)return;

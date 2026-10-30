@@ -56,19 +56,7 @@ function convergenceCards(){
  WEAPON_INFO.SWP[1]='Hold RMB / point / release';
  for(const u of RING_CARDS)if(u.unlock)u.description=WEAPON_INFO[u.weapon][2];
 }
-function eligibleUpgrades(){return RING_CARDS.filter(u=>{
- if(runBans.has(u.key)||u.once&&runTaken.has(u.key))return false;
- if(u.unlock)return !hasWeapon(u.weapon);
- if(u.weapon&&!hasWeapon(u.weapon))return false;
- if(u.legendary&&roundElapsed()<CONVERGENCE.legendAt)return false;if(u.automation)return !autoEnabled(u.weapon);
- if(u.priority)return autoEnabled('SWP')&&!p.swpPriority;
- if(u.weaponLegend)return roundElapsed()>=CONVERGENCE.legendAt&&legendRank(u.id)<u.maxRanks;
- if(u.mythic)return roundElapsed()>=CONVERGENCE.mythicAt&&legendaryCount(u.weapon)>=2;
- if(u.hybrid)return roundElapsed()>=(ringRank('draft5')?420:480)&&u.weapons.every(k=>legendaryCount(k)>=1);
- if(u.family==='overflow')return !!p.masteredFamily;
- if(u.family)return (p.familyRanks[u.key]||0)<(u.family==='convergence'?6:siegeRankLimit(u));
- return true;
- });}
+
 
 function convergenceDraw(excluded=new Set(),kind='any'){
  let pool=eligibleUpgrades().filter(u=>!excluded.has(u.key));
