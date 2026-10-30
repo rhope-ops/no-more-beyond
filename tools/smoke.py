@@ -75,6 +75,12 @@ DRAFT_CHECK = """() => {
   for (let i = 0; i < 3; i++) take('DRN_recurrence'); if (drnOrbits() !== 3) out.push('DRN orbits ' + drnOrbits());
   for (let i = 0; i < 3; i++) take('SLC_force'); if (Math.abs(nvnCost('SLC') - GAME.nevenite.costs.SLC * .95) > 1e-9) out.push('SLC cost ' + nvnCost('SLC'));
   for (let i = 0; i < 3; i++) take('SWP_recurrence'); if (swpCharges() !== 2) out.push('SWP charges ' + swpCharges());
+  laserEnergy = 0; for (let i = 0; i < 2000; i++) laserEnergy = Math.min(swpCapacity(), laserEnergy + 1); if (laserEnergy !== 200) out.push('SWP energy cap ' + laserEnergy);
+  for (let i = 0; i < 3; i++) take('BLK_recurrence');
+  if (blkExtraRoundEvery() !== 20) out.push('BLK extra round every ' + blkExtraRoundEvery());
+  else { const fire = () => { const n0 = bullets.length; fireRingRifle(); return bullets.length - n0; };
+    p.blkShots = 18; const normal = fire(), extra = fire();
+    if (extra !== normal + 1) out.push('BLK 20th shot fired ' + extra + ' rounds vs ' + normal); }
   if (eligibleUpgrades().some(u => u.id === 'eventHorizon')) out.push('Event Horizon eligible before NAM Force 10');
   for (let i = 0; i < 10; i++) take('NAM_force');
   if (pathRank('NAM','force') !== 10) out.push('NAM force did not reach 10');

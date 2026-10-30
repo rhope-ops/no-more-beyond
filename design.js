@@ -44,7 +44,7 @@ function designSWPPaths(a,b,auto=false,power=1,recast=true){
 }
 function designSweepVolley(manual=false){
  if(!hasWeapon('SWP')||manual&&laserEnergy<100)return 0;let fired=0;
- if(manual){const a={...drag},b=convergenceSweepTarget(mouse.x,mouse.y);if(Math.hypot(b.x-a.x,b.y-a.y)<18)return 0;fired=designSWPPaths(a,b,false);if(fired){laserEnergy=0;ringManualCast('SWP');}}
+ if(manual){const a={...drag},b=convergenceSweepTarget(mouse.x,mouse.y);if(Math.hypot(b.x-a.x,b.y-a.y)<18)return 0;fired=designSWPPaths(a,b,false);if(fired){laserEnergy=Math.max(0,laserEnergy-100);ringManualCast('SWP');}}
  else{const targets=randomSweepTargets;targets.length=0;const count=Math.min(12,p.swpCasts||1);let seen=0;for(const e of enemies){if(e.hp<=0||e.captured||e.emerge>0||!autoVisible(e))continue;seen++;if(targets.length<count)targets.push(e);else{const slot=Math.floor(Math.random()*seen);if(slot<count)targets[slot]=e;}}for(const e of targets){const a=Math.random()*Math.PI*2,r=p.sweepRange*.6/2;fired+=designSWPPaths({x:e.x-Math.cos(a)*r,y:e.y-Math.sin(a)*r},{x:e.x+Math.cos(a)*r,y:e.y+Math.sin(a)*r},true);}}
  if(fired)playWeaponSound('sweep');return fired;
 }

@@ -101,7 +101,7 @@ function convergenceSweepVolley(manual=false){
   for(let i=0;i<count;i++){const offset=(i-(count-1)/2)*p.sweepWidth*1.8;if(queueConvergenceSweep({x:a.x-dy/d*offset,y:a.y+dx/d*offset},{x:end.x-dy/d*offset,y:end.y+dx/d*offset},false))fired++;}
   if(p.swpMythic)for(const turn of [-.13,.13]){const mx=(a.x+end.x)/2,my=(a.y+end.y)/2,c=Math.cos(turn),s=Math.sin(turn),hx=dx*.5,hy=dy*.5;scheduleCast({type:'sweep',a:{x:mx-hx*c+hy*s,y:my-hx*s-hy*c},b:{x:mx+hx*c-hy*s,y:my+hx*s+hy*c},auto:false,delay:turn<0?.16:.32,power:1});}
   if(ringRank('vector4'))scheduleCast({type:'sweep',a:{x:(a.x+end.x)/2-dy*.5,y:(a.y+end.y)/2+dx*.5},b:{x:(a.x+end.x)/2+dy*.5,y:(a.y+end.y)/2-dx*.5},auto:false,delay:.1,power:.7});
-  laserEnergy=0;ringManualCast('SWP');
+  laserEnergy=Math.max(0,laserEnergy-100);ringManualCast('SWP');
  }else{
   randomSweepTargets.length=0;let seen=0;for(const e of enemies){if(e.hp<=0||e.captured||e.emerge>0||!autoVisible(e))continue;seen++;if(randomSweepTargets.length<count)randomSweepTargets.push(e);else{const slot=Math.floor(Math.random()*seen);if(slot<count)randomSweepTargets[slot]=e;}}
   for(const e of randomSweepTargets){const r=p.sweepRange*CONVERGENCE.swpGeometry/2,angle=Math.random()*Math.PI*2,dx=Math.cos(angle)*r,dy=Math.sin(angle)*r;if(queueConvergenceSweep({x:e.x-dx,y:e.y-dy},{x:e.x+dx,y:e.y+dy},true)){fired++;if(p.swpMythic)for(const turn of [-.13,.13]){const c=Math.cos(turn),s=Math.sin(turn);scheduleCast({type:'sweep',a:{x:e.x-dx*c+dy*s,y:e.y-dx*s-dy*c},b:{x:e.x+dx*c-dy*s,y:e.y+dx*s+dy*c},auto:true,delay:turn<0?.23:.46,power:1});}}}randomSweepTargets.length=0;
@@ -195,7 +195,7 @@ function updateConvergenceDrone(dt){
  if(p.drnFire>0&&droneFireTick>=.5){droneFireTick%=.5;damageSource='drn';for(let i=0;i<Math.min(6,p.drnCount);i++){const a=droneAngle+i*Math.PI*2/Math.min(6,p.drnCount),r=wallRadius();addFire({x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r},{x:p.x+Math.cos(a+.45)*r,y:p.y+Math.sin(a+.45)*r},p.drnWidth,p.drnFireDuration,p.drnFire*castFactor(false));}damageSource='block';}
 }
 function fireConvergenceRifle(){
- const m=siegeMuzzle(),rail=p.vectorRailCharge?2.5:1,start=bullets.length;emitRingBullets(m.x,m.y,p.count,aim,Math.min(.5,.055*Math.max(0,p.count-1)),rail*(p.over>0?2:1));
+ const m=siegeMuzzle(),rail=p.vectorRailCharge?2.5:1,start=bullets.length,every=blkExtraRoundEvery(),count=p.count+(every&&(p.blkShots=(p.blkShots||0)+1)%every===0?1:0);emitRingBullets(m.x,m.y,count,aim,Math.min(.5,.055*Math.max(0,count-1)),rail*(p.over>0?2:1));
  for(let i=start;i<bullets.length;i++){bullets[i].pierce=p.pierce+(rail>1?2:0);bullets[i].echo=false;}
  p.vectorRailCharge=false;p.rifleFlash=.045;
  if(p.blkMythic&&rifleEchoes.length<CONVERGENCE.echoLimit)rifleEchoes.push({due:convergenceClock+.35,angle:aim,count:p.count,spread:Math.min(.5,.055*Math.max(0,p.count-1)),damage:p.damage*combatScale()*rail*(p.over>0?2:1),pierce:p.pierce,width:p.blkWidth});
@@ -247,5 +247,5 @@ function collectConvergencePowerup(type){
 function updateConvergencePickups(dt){
  const real=dt/timeScale();p.over=Math.max(0,(p.overUntil||-1)-convergenceClock);
  if(convergenceClock<p.mendingUntil)p.hp=Math.min(p.max,p.hp+p.max*.03*real);
- if(convergenceClock<p.surgeUntil){p.dash=Math.max(0,p.dash-dt);p.nabCd=Math.max(0,p.nabCd-liveCooldownDt(dt));p.drnCd=Math.max(0,p.drnCd-liveCooldownDt(dt));p.pathCd=Math.max(0,p.pathCd-liveCooldownDt(dt));laserEnergy=Math.min(100,laserEnergy+dt*100/p.sweepCooldown);}
+ if(convergenceClock<p.surgeUntil){p.dash=Math.max(0,p.dash-dt);p.nabCd=Math.max(0,p.nabCd-liveCooldownDt(dt));p.drnCd=Math.max(0,p.drnCd-liveCooldownDt(dt));p.pathCd=Math.max(0,p.pathCd-liveCooldownDt(dt));laserEnergy=Math.min(swpCapacity(),laserEnergy+dt*100/p.sweepCooldown);}
 }
