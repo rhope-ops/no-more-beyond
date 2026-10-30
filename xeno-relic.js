@@ -2,7 +2,7 @@
 (function(root){
   'use strict';
   let serial=0;
-  function profile(tier,rank){return{tier:Math.max(0,Math.min(5,Number(tier)||0)),rank:Math.max(1,Math.min(10,Number(rank)||1))};}
+  function profile(tier,rank){return{tier:Math.max(0,Math.min(6,Number(tier)||0)),rank:Math.max(1,Math.min(10,Number(rank)||1))};}
   function valuesDiffer(before,after){
     const normalize=value=>String(value).replace(/^\s*→\s*/,'').trim().replace(/\s+/g,' ');
     const a=normalize(before),b=normalize(after);if(a===b)return false;
@@ -15,11 +15,22 @@
       const before=row.querySelector('b'),after=row.querySelector('em');if(before&&after&&!valuesDiffer(before.textContent,after.textContent))row.remove();
     }
     values.dataset.count=String(values.children.length);
-    const body=card.querySelector('p');if(body)card.setAttribute('aria-description',body.textContent+'\n'+values.textContent);
+    const body=card.querySelector('p');if(body)card.setAttribute('aria-description',(card.querySelector('.card-subtitle')?.textContent||'')+'\n'+body.textContent+'\n'+values.textContent);
   }
   function decorate(card,options={}){
     if(!card||!card.querySelector)return;
     const p=profile(options.tier,options.rank);card.classList.add('xeno-relic');card.dataset.relicTier=p.tier;card.dataset.relicRank=p.rank;
+    card.dataset.innate=String(!!options.innate);
+    let spectrum=card.querySelector('.relic-spectrum');
+    if(options.innate&&!spectrum){spectrum=document.createElement('span');spectrum.className='relic-spectrum';spectrum.setAttribute('aria-hidden','true');card.append(spectrum);}
+    else if(!options.innate&&spectrum)spectrum.remove();
+    const name=card.querySelector('h3');
+    let subtitle=card.querySelector('.card-subtitle');
+    if(!subtitle&&name){subtitle=document.createElement('div');subtitle.className='card-subtitle';name.after(subtitle);}
+    if(subtitle){subtitle.textContent=options.subtitle||'';subtitle.title=subtitle.textContent;}
+    let halo=card.querySelector('.relic-halo');
+    if(p.tier===6&&!halo){halo=document.createElement('span');halo.className='relic-halo';halo.setAttribute('aria-hidden','true');card.append(halo);}
+    else if(p.tier!==6&&halo)halo.remove();
     for(const old of card.querySelectorAll(':scope > .relic-fractal,:scope > .relic-satin'))old.remove();
     card.removeAttribute('data-fractal-depth');
     const id='xeno-art-'+(++serial);
@@ -31,7 +42,7 @@
     pruneUnchangedValues(card);
     if(!card.querySelector('.relic-glass')){const glass=document.createElement('span');glass.className='relic-glass';glass.setAttribute('aria-hidden','true');card.append(glass);}
     if(!card.querySelector('.review-art,.xeno-art')&&options.art!==false){
-      const art=document.createElement('div');art.className='xeno-art';art.innerHTML=artwork(p.tier===5?2:p.tier===4?1:0,id+'-art')+`<span>${options.caption||'XENOFORM ADAPTATION'}</span>`;
+      const art=document.createElement('div');art.className='xeno-art';art.innerHTML=artwork(p.tier>=5?2:p.tier===4?1:0,id+'-art')+`<span>${options.caption||'XENOFORM ADAPTATION'}</span>`;
       const anchor=card.querySelector('.card-instrument');if(anchor)anchor.after(art);else card.prepend(art);
     }
     let mark=card.querySelector('.card-signature');
