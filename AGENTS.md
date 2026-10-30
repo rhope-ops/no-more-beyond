@@ -34,7 +34,8 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 |---|---|---|---|
 | Consolidation, weapons, gameplay | Claude | `main` | `weapon-*.js`, `drafting.js`, `catalog.js`, the index.html inline script, all legacy gameplay files, `tools/` except `sync_cards.py` |
 | Card faces (plan 2.9, 2.10) | GPT (Codex) | done, merged 2026-10-30 | `docs/tasks/2.9-2.10-card-faces.md` |
-| Behavior coverage | GPT (Codex) | `gpt/coverage` → pull request | See `docs/tasks/coverage-scenarios.md` (new files only) |
+| Behavior coverage | GPT (Codex) | done, merged 2026-10-30 | `docs/tasks/coverage-scenarios.md` |
+| Conformance and performance audit | GPT (Codex) | `gpt/audit` → pull request | See `docs/tasks/conformance-audit.md` (new files only, plus its own coverage suite) |
 
 - If your work needs a change in another lane's files, don't make it: write the need in your task
   brief or PR description.
@@ -62,11 +63,12 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 
 ## Current task
 <!-- Overwrite this section at every handoff. -->
-- Working on: 2b done (no wrapper chains remain). Next: card sync (subtitles) then republish by 16:00; optional cleanup: move the ~80 startup-assigned functions into declarations with tools/extract.py.
+- Working on: consolidation done; last dead layers removed. Next: rebench, republish the game artifact by 16:00, then fix what GPT's audit (gpt/audit) finds.
+- Behavior checks: also run `python3 tools/equiv_scenarios.py --ref <reference>` when touching saves, bosses, finale, cards, OVR or drawing (about 20 min here until GPT's speed-up lands).
 - Equivalence reference: 60dc0c4 (last commit with intended behavior changes). When you
   intentionally change behavior, commit it on its own and make that commit the new reference.
 - Deadline: playable build republished by 16:00 CT on 2026-10-30.
 - Decisions recorded 2026-10-30: SLC/SWP Generation use placeholder values (flagged in the
   design doc); Omniversal sits above Mythic with game-changing card effects; how it is earned
   and its offer weight stay open (O-29), so Omniversal cards are never offered yet.
-- Next command: python3 tools/extract.py report <SLC function names> (candidate list: grep slice|Slice|dash|Dash|Shadow|Return in function names)
+- Next command: python3 tools/bench.py bmr-4000 (compare with bench/README.md), then republish.
