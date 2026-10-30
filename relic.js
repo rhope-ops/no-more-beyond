@@ -416,12 +416,9 @@ function installRelic(){
   return dealt;
  };
  const make=makeEnemy;makeEnemy=function(...args){const n=enemies.length;make(...args);if(enemies.length>n){const e=enemies.at(-1);e.nabOriginX=e.nabOriginY=undefined;if(e.emerge>0&&!e.relicCrawlTracked){e.relicCrawlTracked=true;relicCrawlers.push(e);}}};
- const pressure=updatePressure;updatePressure=function(dt){
-  pressure(dt);relicAbsorb=Math.max(0,relicAbsorb-dt);if(p){p.rifleFlash=Math.max(0,(p.rifleFlash||0)-dt);p.inv=Math.max(p.inv,(p.failsafeUntil??-1)-time);}
-  for(let i=relicCrawlers.length-1;i>=0;i--){const e=relicCrawlers[i];if(e.hp<=0||e.emerge<=0||!e.hive||e.hive.destroyed){e.relicCrawlTracked=false;relicCrawlers[i]=relicCrawlers.at(-1);relicCrawlers.pop();}}
- };
- const drawBase=draw;draw=function(){relicDebrisLeft=RELIC.spireDebrisBudget;relicRenderFrame++;drawBase();};
- const init=initPressureUI;initPressureUI=function(){init();const r=dockRefs[4];if(r?.root.children[4])r.root.children[4].textContent='2× LMB + HOLD';};
+ 
+ 
+ 
  
  WEAPON_INFO.CLR[1]='2× LMB + HOLD';WEAPON_INFO.SWP[2]='A fixed orbital emitter angles a destructive beam across the ground. Random automatic sweeps accompany manual RMB drag / release.';WEAPON_INFO.CLR[2]='Double-click LMB and hold the second click to charge a 40° rupture fan. Release early for a shorter blast; upgrades widen its arc to 170°.';WEAPON_INFO.DRN[2]='Press R to deploy the connected orbiting laser wall. Automatic sniper shots prioritize ranged probes.';
  for(const u of RING_CARDS)if(u.unlock)u.description=WEAPON_INFO[u.weapon][2];
@@ -442,3 +439,13 @@ function startBeforeRelic(){if(!relicReady){$('start').disabled=true;$('start').
 function startAfterRelic(){resetRelicLoot();relicCrawlers.length=0;relicHUDAt=-1;
   cameraZoom=cameraTarget=pressureCamera=RELIC.startZoom;pressureStage=0;p.rifleFlash=0;
   p.autoArsenal=false;p.failsafeUntil=p.failsafeReadyAt=-1;relicArtApplied=true;floorDirty=sceneDirty=true;updateRelicHUD();}
+
+/* initPressureUI() steps from this module (formerly a wrapper layer); called in order by initPressureUI(). */
+function initPressureUIAfterRelic(){const r=dockRefs[4];if(r?.root.children[4])r.root.children[4].textContent='2× LMB + HOLD';}
+
+/* updatePressure() steps from this module (formerly a wrapper layer); called in order by updatePressure(). */
+function updatePressureAfterRelic(dt){relicAbsorb=Math.max(0,relicAbsorb-dt);if(p){p.rifleFlash=Math.max(0,(p.rifleFlash||0)-dt);p.inv=Math.max(p.inv,(p.failsafeUntil??-1)-time);}
+  for(let i=relicCrawlers.length-1;i>=0;i--){const e=relicCrawlers[i];if(e.hp<=0||e.emerge<=0||!e.hive||e.hive.destroyed){e.relicCrawlTracked=false;relicCrawlers[i]=relicCrawlers.at(-1);relicCrawlers.pop();}}}
+
+/* draw() steps from this module (formerly a wrapper layer); called in order by draw(). */
+function drawBeforeRelic(){relicDebrisLeft=RELIC.spireDebrisBudget;relicRenderFrame++;}

@@ -225,9 +225,9 @@ function installConvergence(){
  updateOrbital=function(dt){swpAutoFx=Math.max(0,swpAutoFx-dt);drnAutoFx=Math.max(0,drnAutoFx-dt);if(clrBeam){clrBeam.life-=dt;if(clrBeam.life<=0)clrBeam=null;}if(clrHolding)clrWindup=Math.min(GAME.swarmTuning.clrCharge,clrWindup+dt/timeScale());};
  
  ringManualCast=function(k){if(ringRank('command5')){for(const other of convergenceAutos)if(other!==k&&p.autoTimers)p.autoTimers[other]=Math.max(0,p.autoTimers[other]-1);if(k!=='SWP')p.priorityTimer=Math.max(0,(p.priorityTimer||0)-1);}};
- const pressure=updatePressure;updatePressure=function(dt){pressure(dt);if(state!=='play'||drop>0)return;const real=dt/timeScale();updateRifleEchoes(real);updateCastJobs(dt);updateConvergenceWorld(dt);updateConvergencePickups(dt);};
+ 
  const capture=captureNab;captureNab=function(){capture();const n=nab;if(!n||n.stage!=='vortex')return;if(legendRank('eventHorizon')){const r=Math.min(n.baseRadius*1.45,n.baseRadius*(1+Math.sqrt(n.captured)*.015));if(r>n.radius){n.radius=r;ringCoreCount=-1;}}if(legendRank('tidalLock'))for(let i=hostile.length-1;i>=0;i--){const b=hostile[i];if((b.x-n.b.x)**2+(b.y-n.b.y)**2<=n.radius**2){n.captured+=2;recycle(hostile,i);}}};
- const init=initPressureUI;initPressureUI=function(){init();initConvergenceUI();};
+ 
  installConvergenceEnemies();installConvergenceArt();
 }
 let beginDroneAim=()=>{};
@@ -252,3 +252,9 @@ function updateConvergencePickups(dt){
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
 function startAfterConvergence(){if(state!=='play')return;Object.assign(p,{automation:{},autoTimers:{SWP:0,NAM:0,DRN:0,CLR:0},legendRanks:{},mythics:{},firstWeapon:'',firstWeaponLevel:0,autoGuaranteeResolved:false,slcShadows:0,mobilitySlow:0,mobilityRadius:0,castSweep:false,castNam:false,autoSweep:false,autoDrone:false,blkMythic:false,swpPriority:false,priorityTimer:.5,mendingUntil:-1,surgeUntil:-1,drnLastX:0,drnLastY:0,drnLastRadius:0,vectorRailCharge:false});rifleEchoes.length=castJobs.length=primeUnits.length=formations.length=artilleryShells.length=0;convergenceClock=formationClock=0;shieldFieldClock=primeClock=0;shieldFieldGrid.clear();nextCommanderAt=70;openingDraftPending=false;sweepAim.ready=false;drnAim=false;nextPowerupDropAt=48;}
+
+/* initPressureUI() steps from this module (formerly a wrapper layer); called in order by initPressureUI(). */
+function initPressureUIAfterConvergence(){initConvergenceUI();}
+
+/* updatePressure() steps from this module (formerly a wrapper layer); called in order by updatePressure(). */
+function updatePressureAfterConvergence(dt){if(state!=='play'||drop>0)return;const real=dt/timeScale();updateRifleEchoes(real);updateCastJobs(dt);updateConvergenceWorld(dt);updateConvergencePickups(dt);}

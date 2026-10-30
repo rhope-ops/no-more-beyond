@@ -111,15 +111,21 @@ function installMemoryCircle(){
  const previous=SKILLS.map(n=>({...n}));SKILLS.splice(0,SKILLS.length,...makeMemoryNodes(previous));GAME.progression.skillNodes=54;GAME.progression.treeSchema=30;GAME.progression.skillClusters=9;
  const load=loadMeta;loadMeta=function(){let raw=null;try{raw=JSON.parse(localStorage.getItem('nmb-progression-v1')||'null');}catch{}load();if(raw?.treeSchema===26){const refund=memoryInvested(previous,raw.skills);meta.echoes+=refund;meta.skills={};meta.memoryNotice='MEMORY RESTRUCTURED / '+refund.toLocaleString()+' ECHOES RETURNED';}else meta.memoryNotice=raw?.memoryNotice||'';meta.treeSchema=30;meta.version=30;saveMeta();};
  skillPath=memoryPath;skillPathCost=memoryRemaining;buySkill=buyMemorySkill;canBuy=n=>state==='menu'&&rank(n.id)<n.max&&memoryPath(n).length>0&&meta.echoes>=memoryRemaining(n);resetSiegeSkills=resetMemorySkills;
- const init=initPressureUI;initPressureUI=function(){init();$('reset-skills').onclick=resetMemorySkills;memoryStatus();};
+ 
  // Changed mechanics reuse existing combat traversals and bounded cast jobs.
  $('start').onclick=start;$('again').onclick=start;
  const make=makeEnemy;makeEnemy=function(...args){const count=enemies.length;make(...args);if(enemies.length>count)enemies.at(-1).memoryMarkedUntil=-1;};
  const deal=damageEnemy;damageEnemy=function(e,amount,source=damageSource,x=p.x,y=p.y){if(!p.memoryPressureMark)return deal(e,amount,source,x,y);const key=ringSource(source),marked=key&&key!=='BLK'&&!ringDamageFire&&time<(e.memoryMarkedUntil??-1),result=deal(e,amount*(marked?1.25:1),source,x,y);if(result>0){if(key==='BLK')e.memoryMarkedUntil=time+2;else if(marked)e.memoryMarkedUntil=-1;}return result;};
  const manual=ringManualCast;ringManualCast=function(key){manual(key);if(key==='SWP'&&ringRank('thermal1'))p.thermalCouplerUntil=time+4;};
  const orbital=updateOrbital;updateOrbital=function(dt){orbital(dt);if(clrHolding&&ringRank('thermal1')&&time<p.thermalCouplerUntil)clrWindup=Math.min(GAME.swarmTuning.clrCharge,clrWindup+dt/timeScale()*.35);};
- const pressure=updatePressure;updatePressure=function(dt){pressure(dt);if(state!=='play'||drop>0)return;if(ringRank('bastion6'))p.memoryMovingTime=p.ringMoving?(p.memoryMovingTime||0)+dt:0;};
+ 
 }
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
 function startAfterMemory(){if(state!=='play')return;p.memoryMovingTime=0;p.thermalCouplerUntil=-1;p.memoryPressureMark=!!ringRank('vector3');}
+
+/* initPressureUI() steps from this module (formerly a wrapper layer); called in order by initPressureUI(). */
+function initPressureUIAfterMemory(){$('reset-skills').onclick=resetMemorySkills;memoryStatus();}
+
+/* updatePressure() steps from this module (formerly a wrapper layer); called in order by updatePressure(). */
+function updatePressureAfterMemory(dt){if(state!=='play'||drop>0)return;if(ringRank('bastion6'))p.memoryMovingTime=p.ringMoving?(p.memoryMovingTime||0)+dt:0;}

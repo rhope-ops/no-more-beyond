@@ -77,7 +77,7 @@ function installConvergenceArt(){
  const arsenal=drawArsenal;drawArsenal=function(){arsenal();drawConvergencePickups();};
  const probes=buildRelicProbes;buildRelicProbes=function(){const ok=probes();buildConvergenceProbeAtlas();return ok;};
  if(typeof Image!=='undefined'){const img=new Image();img.onload=()=>{convergenceProbeArt=img;convergenceProbeReady=true;buildRelicProbes();initSwarmGPU();sceneDirty=true;};img.onerror=()=>{convergenceProbeReady=true;};img.src='art/probes-v29.webp';}
- const recycleBase=recycle;recycle=function(list,i,pool){if(list===enemies&&list[i].hp<=0)maybeConvergencePowerup(list[i]);return recycleBase(list,i,pool);};maybeDropPowerup=maybeConvergencePowerup;collectPowerup=collectConvergencePowerup;
+ maybeDropPowerup=maybeConvergencePowerup;collectPowerup=collectConvergencePowerup;
  overScale=()=>1; // v29 Overcharge doubles damage only, never geometry or count.
  const node=SKILLS.find(q=>q.id==='r_vector1');if(node)node.description='SLC arrival power increases by 20%. Shadows remain exclusive to Legion.';
  $('start').onclick=start;$('again').onclick=start;
@@ -93,3 +93,6 @@ function drawConvergencePrimeMarkers(){
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
 function startAfterConvergenceArt(){bossStingerActive=false;bossMusicStinger?.pause();if(state==='play'&&ringRank('vector1'))p.slicePower*=1.2;}
+
+/* recycle() steps from this module (formerly a wrapper layer); called in order by recycle(). */
+function recycleBeforeConvergenceArt(list,i,pool){if(list===enemies&&list[i].hp<=0)maybeConvergencePowerup(list[i]);}

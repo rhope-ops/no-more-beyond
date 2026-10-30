@@ -1,4 +1,29 @@
 /* Pressure: bounded range, earned progression, directional armor, fixed telemetry. */
+function updatePressure(dt){
+ // Steps run in the order the former wrapper layers ran.
+ updatePressureBeforeAstral(dt);
+ updatePressureBeforeDesign(dt);
+ updatePressureBase(dt);
+ updatePressureAfterRing(dt);
+ updatePressureAfterRelic(dt);
+ updatePressureAfterSiege(dt);
+ updatePressureAfterConvergence(dt);
+ updatePressureAfterMemory(dt);
+}
+
+function initPressureUI(){
+ // Steps run in the order the former wrapper layers ran.
+ initPressureUIBase();
+ initPressureUIAfterRing();
+ initPressureUIAfterRelic();
+ initPressureUIAfterSiege();
+ initPressureUIAfterConvergence();
+ initPressureUIAfterMemory();
+ initPressureUIAfterAdaptiveSwarm();
+ initPressureUIAfterDesign();
+ initPressureUIAfterAstral();
+}
+
 const ledgerNames=['BLK','SWP','SLC','NAM','DRN','CLR','DISCHARGE'],weaponTotals=new Float64Array(7),shieldEnemies=[];
 let damageSource='block',pendingUpgrades=0,ledgerVisible=false,ledgerClock=0,pressureCamera=1,pressureStage=0;
 const LEVEL_CURVE=[[0,1,2],[60,6,12],[180,13,35],[360,22,70],[540,31,100],[720,40,160],[900,50,200]];
@@ -17,8 +42,8 @@ function updateBank(){const b=$('upgrade-bank');b.textContent=upgradeKeyLabel()+
 function openBank(){if(state!=='play'||developerPaused||drop>0)return;bankLevels();if(!pendingUpgrades)return;levelQueueActive=true;pendingUpgrades--;state='upgrade';cancelAim();mouse.down=false;currentOffers=[];buildOffers();$('up').classList.remove('hidden');updateBank();tone(650,.35,.07);}
 function toggleLedger(){if(!p||state==='menu')return;ledgerVisible=!ledgerVisible;$('weapon-ledger').classList[ledgerVisible?'remove':'add']('hidden');renderLedger();}
 function renderLedger(){const seconds=Math.max(1,roundElapsed()),order=[0,1,2,3,4,5,6].sort((a,b)=>weaponTotals[b]-weaponTotals[a]);$('weapon-ledger-rows').innerHTML=order.filter(i=>i<6||weaponTotals[i]>0).map((i,n)=>'<div class="weapon-row"><b>'+String(n+1).padStart(2,'0')+' '+ledgerNames[i]+'</b><span>'+formatDps(weaponTotals[i]/seconds)+'<small>AVG DPS</small></span><span>'+formatDps(weaponTotals[i])+'<small>TOTAL DAMAGE</small></span></div>').join('');}
-function initPressureUI(){$('setting-defer').checked=!!meta.settings.deferUpgrades;$('setting-defer').onchange=e=>{meta.settings.deferUpgrades=e.target.checked;saveMeta();};$('upgrade-bank').onclick=openBank;}
-function updatePressure(dt){if(drop>0)return;for(let i=shieldEnemies.length-1;i>=0;i--){const e=shieldEnemies[i];if(e.hp<=0||!e.reflector){shieldEnemies.splice(i,1);continue;}const target=Math.atan2(p.y-e.y,p.x-e.x),delta=Math.atan2(Math.sin(target-e.shieldAngle),Math.cos(target-e.shieldAngle));e.shieldAngle+=Math.max(-dt*.55,Math.min(dt*.55,delta));e.shieldFlash=Math.max(0,(e.shieldFlash||0)-dt);}ledgerClock+=dt/timeScale();if(ledgerClock>=.25){ledgerClock=0;if(ledgerVisible)renderLedger();updateBank();}if(xp>=need)levelUp();}
+function initPressureUIBase(){$('setting-defer').checked=!!meta.settings.deferUpgrades;$('setting-defer').onchange=e=>{meta.settings.deferUpgrades=e.target.checked;saveMeta();};$('upgrade-bank').onclick=openBank;}
+function updatePressureBase(dt){if(drop>0)return;for(let i=shieldEnemies.length-1;i>=0;i--){const e=shieldEnemies[i];if(e.hp<=0||!e.reflector){shieldEnemies.splice(i,1);continue;}const target=Math.atan2(p.y-e.y,p.x-e.x),delta=Math.atan2(Math.sin(target-e.shieldAngle),Math.cos(target-e.shieldAngle));e.shieldAngle+=Math.max(-dt*.55,Math.min(dt*.55,delta));e.shieldFlash=Math.max(0,(e.shieldFlash||0)-dt);}ledgerClock+=dt/timeScale();if(ledgerClock>=.25){ledgerClock=0;if(ledgerVisible)renderLedger();updateBank();}if(xp>=need)levelUp();}
 
 function installPressure(){
  $('start').onclick=start;$('again').onclick=start;

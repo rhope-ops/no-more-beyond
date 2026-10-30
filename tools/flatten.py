@@ -59,6 +59,9 @@ def split_body(body, var):
         return None
     m = found[0]
     pre, post = body[:m.start()].strip(), body[m.end():].strip()
+    for v in re.findall(r'(?:const|let|var)\s+([A-Za-z_$][\w$]*)', pre):
+        if re.search(r'(?<![\w.$])' + re.escape(v) + r'(?![\w$])', post):
+            return None  # the two halves share a local variable
     if re.search(r'(?<![\w.$])' + re.escape(var) + r'(?![\w$])', pre + post):
         return None
     return pre, post

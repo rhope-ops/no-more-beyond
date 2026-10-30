@@ -135,7 +135,7 @@ function installRing(){
  const make=makeEnemy;makeEnemy=function(...args){const before=enemies.length;make(...args);if(enemies.length===before)return;const e=enemies.at(-1);if(e.reflector&&roundElapsed()<180){e.reflector=false;e.hp/=3;e.maxHp=e.hp;e.speed/=.7;}e.auraMask=0;e.ringAuraMask=0;e.ringImmune='';e.auraEpoch=-1;e.burnUntil=0;e.baseSpeed=e.speed;if(e.elite&&!e.ringTracked){ringEliteCasters.push(e);e.ringTracked=true;}ringClampPoint(e,e.r);if(e.elite&&!args[0]&&roundElapsed()>=90&&auraSources.length<RING.auraLimit&&Math.random()<.24)assignAura(e);};
  
  
- const recycleBase=recycle;recycle=function(list,i,pool){const e=list[i];if(list===enemies&&e.hp<=0&&e.elite){p.eliteKills++;if(ringRank('reprisal4'))p.shellHP=Math.min(p.max*.25,(p.shellHP||0)+p.max*.1);if(ringRank('assim2'))p.collectUntil=time+2;if(ringRank('command6')&&p.eliteKills%250===0){const owned=RING_WEAPONS.filter(k=>hasWeapon(k)&&k!=='SLC').sort((a,b)=>weaponInvestment(a)-weaponInvestment(b));if(owned.length){p[ringCount[owned[0]]]++;if(owned[0]==='DRN')p.drnAutoLinks++;normalizeSiegeBuild(p);}}}recycleBase(list,i,pool);};
+ 
  
  const levelBank=bankLevels;bankLevels=function(){const before=level;levelBank();if(level>before&&ringRank('assim3'))p.hp=Math.min(p.max,p.hp+p.max*.05*(level-before));};
  const absorb=absorbExperience;absorbExperience=function(v){absorb(v);if(ringRank('assim5')){p.xpConversion=(p.xpConversion||0)+v;const cuts=Math.floor(p.xpConversion/100)*.5;p.xpConversion%=100;if(cuts){const fields=['dash','nabCd','drnCd','pathCd'].sort((a,b)=>p[b]-p[a]),sweepRemaining=hasWeapon('SWP')?p.sweepCooldown*Math.max(0,100-laserEnergy)/100:0;if(sweepRemaining>p[fields[0]])laserEnergy=Math.min(swpCapacity(),laserEnergy+cuts*100/p.sweepCooldown);else p[fields[0]]=Math.max(0,p[fields[0]]-cuts);}}if(ringRank('assim6'))p.accretionCharge=Math.min(1,(p.accretionCharge||0)+v/1500);};
@@ -145,7 +145,7 @@ function installRing(){
  dashTarget=function(){const q=mouseWorld(mouse.x,mouse.y),dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,r=Math.min(d,p.dashRange);return ringStop(p.x,p.y,p.x+dx/d*r,p.y+dy/d*r,p.radius);};
  const devPause=toggleDeveloperPause;toggleDeveloperPause=function(){devPause();if(ringMusic)ringMusic.sync(.2);};
  updateDistantHives=()=>{};const hiveUpdate=updateHives;updateHives=function(dt){const cap=Math.min(24,1+Math.floor(roundElapsed()/45)),live=[...hives.values()].filter(h=>!h.destroyed).length,threshold=nextKillEruption;if(live>=cap)nextKillEruption=Infinity;hiveUpdate(dt);if(live>=cap)nextKillEruption=threshold;};
- const oldPressure=updatePressure;updatePressure=function(dt){oldPressure(dt);if(state==='play'&&drop<=0)updateRing(dt);};
+ 
  drawCLRWindup=drawRingTicker;
  const fireBase=addFire;addFire=function(...args){fireBase(...args);const z=fireZones.at(-1);if(z)z.source=damageSource==='block'?'sweep':damageSource;};const fireUpdate=updateExpansion;updateExpansion=function(dt){ringDamageFire=true;fireUpdate(dt);ringDamageFire=false;};
  
@@ -157,10 +157,22 @@ function installRing(){
  const detonate=detonateNab;detonateNab=function(){const n=nab;if(!n)return;const info={type:'nab',x:n.b.x,y:n.b.y,radius:n.radius,damage:(n.damage+Math.pow(n.captured,p.massExponent)*8*n.perUnit)*.6,castId:n.id,remaining:3,t:.18,index:0};if(p.namMythic)ringNabLoot.set(n.id,{x:n.b.x,y:n.b.y,value:0,units:0});detonate();if(p.namMythic)ringAftershocks.push(info);if(p.singularityWake){p.dash=0;p.nextBlast=2.5;addRingShadow(info.x,info.y);addRingShadow(info.x,info.y);}if(ringRank('thermal6')){damageSource='nab';for(let i=0;i<3;i++){const a=i*Math.PI*2/3;addFire({x:info.x,y:info.y},{x:info.x+Math.cos(a)*info.radius,y:info.y+Math.sin(a)*info.radius},22,4,40);}damageSource='block';}};
  const deploy=deployDrone;deployDrone=function(manual=false){const ok=deploy();if(ok&&manual)ringManualCast('DRN');return ok;};
  const begin=beginCataclysm;beginCataclysm=function(){if(state!=='play')return false;buildRingFinale();for(const [id,loot] of ringNabLoot)if(loot.value>0)ringBaseGem(loot.x,loot.y,loot.value,id,loot.units);ringNabLoot.clear();const ok=begin();ringShadows.length=ringAftershocks.length=ringPulses.length=0;return ok;};
- const drawBase=draw;draw=function(){drawBase();if(p&&state==='play')updateRingHUD();};const flourish=updateFlourishes;updateFlourishes=function(dt,raw){flourish(dt,raw);if(ringMusic)ringMusic.sync(dt);};
- const initialize=initPressureUI;initPressureUI=function(){initialize();initRingUI();};
+ const flourish=updateFlourishes;updateFlourishes=function(dt,raw){flourish(dt,raw);if(ringMusic)ringMusic.sync(dt);};
+ 
  
 }
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
 function startAfterRing(){initRingPlayer();auraSources.length=ringShadows.length=ringAftershocks.length=ringPulses.length=ringHunterRays.length=0;auraGrid.clear();ringNabLoot.clear();ringCoreGrid.clear();ringCoreCount=ringCoreFirst=ringCoreLive=-1;ringEliteCasters.length=ringShadowElites.length=0;ringShadowRefresh=-1;ringAuraSpeedActive=false;auraClock=auraCursor=ringHatchClock=0;ringStage=-1;for(const q of numberPool)q.life=0;rebuildAuras();if(!ringMusic)ringMusic=new RingMusic();ringMusic.reset();if(audioMaster?.gain)audioMaster.gain.value=meta.settings.effectsVolume??.8;updateAbilityDock(.1);sceneDirty=true;}
+
+/* initPressureUI() steps from this module (formerly a wrapper layer); called in order by initPressureUI(). */
+function initPressureUIAfterRing(){initRingUI();}
+
+/* updatePressure() steps from this module (formerly a wrapper layer); called in order by updatePressure(). */
+function updatePressureAfterRing(dt){if(state==='play'&&drop<=0)updateRing(dt);}
+
+/* draw() steps from this module (formerly a wrapper layer); called in order by draw(). */
+function drawAfterRing(){if(p&&state==='play')updateRingHUD();}
+
+/* recycle() steps from this module (formerly a wrapper layer); called in order by recycle(). */
+function recycleBeforeRing(list,i,pool){const e=list[i];if(list===enemies&&e.hp<=0&&e.elite){p.eliteKills++;if(ringRank('reprisal4'))p.shellHP=Math.min(p.max*.25,(p.shellHP||0)+p.max*.1);if(ringRank('assim2'))p.collectUntil=time+2;if(ringRank('command6')&&p.eliteKills%250===0){const owned=RING_WEAPONS.filter(k=>hasWeapon(k)&&k!=='SLC').sort((a,b)=>weaponInvestment(a)-weaponInvestment(b));if(owned.length){p[ringCount[owned[0]]]++;if(owned[0]==='DRN')p.drnAutoLinks++;normalizeSiegeBuild(p);}}}}

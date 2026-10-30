@@ -122,13 +122,13 @@ function installSiege(){
  $('start').onclick=start;$('again').onclick=start;
  const make=makeEnemy;makeEnemy=function(boss=false,source=null){if(!boss&&source?.spawnRole==='boss'){const h=hives.get(hiveKey(source));if(h&&h.broken&&!h.bossReleased){h.bossReleased=true;spawnSiegeBoss(source.bossKind||0,source);}return;}if(enemies.length>=SWARM_LIMIT)return;const n=enemies.length;make(boss,source);if(n===enemies.length)return;const e=enemies.at(-1);e.bossKind=-1;e.nabNext=null;e.breach=false;e.siegeLabel='';if(!e.auraMask){e.fieldHP=e.fieldMax=0;e.fieldBrokenUntil=-1;}if(source?.spawnRole==='elite'&&!e.elite){e.elite=true;e.hp*=4;e.maxHp=e.hp;e.r*=GAME.elites.scale;if(!e.ringTracked){e.ringTracked=true;ringEliteCasters.push(e);}if(auraSources.length<RING.auraLimit&&Math.random()<.25)assignAura(e);}return e;};
  // Existing boss objects are references into the enemy pool; release before re-use.
- const recycleBase=recycle;recycle=function(list,i,pool){const e=list[i];if(list===enemies&&e.bossKind>=0){if(e.hp<=0)siegeBossKills++;const j=siegeBosses.indexOf(e);if(j>=0)siegeBosses.splice(j,1);e.bossKind=-1;}recycleBase(list,i,pool);};
+ 
  const gemNear=closestRelicLoot;closestRelicLoot=function(x,y){const cx=Math.floor(x/64),cy=Math.floor(y/64),slot=(cx&63)*64+(cy&63),key=cx*65536+cy,old=siegeLootNear[slot];if(siegeLootNearKeys[slot]===key&&old?.siegeGemAlive)return old;const q=gemNear(x,y);siegeLootNearKeys[slot]=key;siegeLootNear[slot]=q;return q;};
  const gemAdd=addGem;addGem=function(...args){const n=gems.length;gemAdd(...args);if(gems.length>n)gems.at(-1).siegeGemAlive=true;};addNabGem=addGem;
- const gemRecycle=recycle;recycle=function(list,i,pool){if(list===gems)list[i].siegeGemAlive=false;gemRecycle(list,i,pool);};
+ 
  const lootReset=resetRelicLoot;resetRelicLoot=function(){lootReset();siegeLootNear.fill(null);siegeLootNearKeys.fill(0);};
  const shadow=addRingShadow;addRingShadow=function(...args){if(ringShadows.length>=64)return;return shadow(...args);};
- const pressure=updatePressure;updatePressure=function(dt){pressure(dt);if(state==='play'&&drop<=0){updateSiegeProgress(dt);for(const a of auraSources){if(time>=(a.fieldBrokenUntil??-1)&&time-a.fieldLastHit>4)a.fieldHP=Math.min(a.fieldMax,a.fieldHP+dt*a.fieldMax*.08);}}};
+ 
  enemyXP=siegeEnemyXP;queueNumber=()=>{};drawRingScreen=drawSiegeAuraLabels;boundArsenal=()=>normalizeSiegeBuild(p);
  
  
@@ -142,7 +142,7 @@ function installSiege(){
  const emit=emitRingBullets;emitRingBullets=function(x,y,count,angle,spread,power=1){const available=Math.max(0,SIEGE.shotLimit-bullets.length),n=bullets.length;emit(x,y,Math.min(16,count,available),angle,spread,power);for(let i=n;i<bullets.length;i++){const b=bullets[i];b.age=0;b.startX=x;b.startY=y;b.width=Math.min(2.5,p.blkWidth*.45);b.pierce=Math.min(3,p.pierce);}};
  const segment=hitSegment;hitSegment=function(ax,ay,bx,by,width,damage,kind){if(ax*ax+ay*ay<=RING.radius**2&&bx*bx+by*by>RING.radius**2){const q=ringExitPoint(ax,ay,bx,by);bx=q.x;by=q.y;}return segment(ax,ay,bx,by,width,damage,kind);};
  const awake=awakenSpire;awakenSpire=function(r,...args){const out=awake(r,...args),h=hives.get(hiveKey(r));if(h&&r.spawnRole==='boss'&&!h.siegeHull){h.hp=h.maxHp*=2;h.siegeHull=true;}return out;};
- const init=initPressureUI;initPressureUI=function(){init();initSiegeUI();};
+ 
  const ascend=beginCataclysm;beginCataclysm=function(){if(state==='play')settleSiegeDeaths(Infinity);return ascend();};
  installSiegeArt();
 }
@@ -150,3 +150,13 @@ function installSiege(){
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
 function startBeforeSiege(){if(!siegeArtReady){$('start').disabled=true;$('start').innerHTML='PREPARING FIELD<small>Loading surface and optical geometry</small>';return false;}return true;}
 function startAfterSiege(){if(state!=='play')return;siegeBosses.length=0;siegeBossIndex=siegeBossKills=siegeBreachBirths=0;siegeXpIssued=siegePressureClock=siegeBreachClock=0;siegeKillRate=2;siegeKillsAt=0;levelQueueActive=false;p.firing=p.running=false;p.gaitPhase=0;p.moveX=p.moveY=0;p.masteredFamily=false;p.globalConvergence=1;normalizeSiegeBuild(p);ringTerrain?.forEach((r,i)=>{if(!r.opening&&!r.ringRidge&&!r.spawnRole&&i%6===4)r.spawnRole='elite';});updateSiegeControlCopy();}
+
+/* initPressureUI() steps from this module (formerly a wrapper layer); called in order by initPressureUI(). */
+function initPressureUIAfterSiege(){initSiegeUI();}
+
+/* updatePressure() steps from this module (formerly a wrapper layer); called in order by updatePressure(). */
+function updatePressureAfterSiege(dt){if(state==='play'&&drop<=0){updateSiegeProgress(dt);for(const a of auraSources){if(time>=(a.fieldBrokenUntil??-1)&&time-a.fieldLastHit>4)a.fieldHP=Math.min(a.fieldMax,a.fieldHP+dt*a.fieldMax*.08);}}}
+
+/* recycle() steps from this module (formerly a wrapper layer); called in order by recycle(). */
+function recycleBeforeSiege(list,i,pool){const e=list[i];if(list===enemies&&e.bossKind>=0){if(e.hp<=0)siegeBossKills++;const j=siegeBosses.indexOf(e);if(j>=0)siegeBosses.splice(j,1);e.bossKind=-1;}}
+function recycleBeforeSiege(list,i,pool){if(list===gems)list[i].siegeGemAlive=false;}

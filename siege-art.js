@@ -179,9 +179,12 @@ function drawSiegeFinale(){
 function installSiegeArt(){
  buildSiegeArt();preloadSiegeArt();drawGround=drawSiegeGround;drawCompactPilot=drawSiegePilot;relicMuzzle=siegeMuzzle;drawArsenal=drawSiegeNAM;drawRocks=drawSiegeSpires;buildRingFinale=buildSiegeFinale;drawCataclysm=drawSiegeFinale;relicBeam=siegeBeam;
  
- const drawBase=draw;draw=function(){if(!siegeLegArt.length&&relicArt.pilot)buildSiegeLegArt();drawBase();};
+ 
  const oldTerrain=terrain;terrain=function(){return oldTerrain().filter(r=>!r.ringRidge);};
  // The finale has a single completion path; it must not overwrite the result ledger.
  updateFinale=function(dt){finaleTime+=dt;if(finaleTime>=3.2&&finaleStage===0){finaleStage=1;playWeaponSound('nabBoom');}if(finaleTime>=3.5&&finaleStage===1){finaleStage=2;playWeaponSound('slice');}if(finaleTime>=GAME.round.finaleSeconds&&!finaleComplete){finaleComplete=true;finish(true);$('endtag').textContent='ASCENSION COMPLETE';}};
  RingMusic.prototype.sync=function(dt){if(!this.started||!this.tracks.length)return;this.clock+=dt;if(this.clock<.08)return;const step=this.clock;this.clock=0;const playing=(state==='play'||state==='finale')&&!developerPaused,t=roundElapsed(),phase=state==='finale'?5:t<180?0:t<420?1:t<720?2:3;if(!playing){for(const a of this.tracks)a.pause();return;}const offset=phase===5?Math.min(9.9,finaleTime):t%60;if(phase!==this.phase){this.phase=phase;this.play(phase,offset);if(phase===3)this.play(4,offset);}else if(this.tracks[phase].paused)this.play(phase,offset);if(phase===3&&this.tracks[4].paused)this.play(4,offset);const v=Math.max(0,Math.min(1,meta.settings.musicVolume??.8)),duck=dashAim||nabAim||clrHolding?.87:1;for(let j=0;j<this.tracks.length;j++){const target=(j===phase?.66:j===4&&phase===3?.30*Math.max(0,Math.min(1,(t-720)/180)):0)*v*duck,a=this.tracks[j];a.volume+=(target-a.volume)*(1-Math.exp(-step*2.2));if(target===0&&a.volume<.001){a.volume=0;a.pause();}}if(this.filter)this.filter.frequency.setTargetAtTime(dashAim||nabAim?3400:18000,audioCtx.currentTime,.12);};
 }
+
+/* draw() steps from this module (formerly a wrapper layer); called in order by draw(). */
+function drawBeforeSiegeArt(){if(!siegeLegArt.length&&relicArt.pilot)buildSiegeLegArt();}

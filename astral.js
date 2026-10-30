@@ -66,10 +66,10 @@ function astralRenderSkills(selected){
 function installAstral(){
  GAME.design.elites=ASTRAL_ELITES;GAME.design.constellation={sectors:7,zoom:[.16,1.8]};GAME.elites.chance=.025;GAME.elites.maxChance=.07;GAME.elites.unlockKills=null;
  $('start').onclick=start;$('again').onclick=start;
- const pressure=updatePressure;updatePressure=function(dt){if(state==='play'&&drop<=0)astralUpdateElite(dt);pressure(dt);};
+ 
  const spawn=makeEnemy;makeEnemy=function(...args){const n=enemies.length;const result=spawn(...args);if(enemies.length>n&&!args[0]&&!spawningEscort&&!astralEliteUnlocked){const e=enemies.at(-1);if(e.bossKind<0&&e.elite){const index=auraSources.indexOf(e);if(index>=0)auraSources.splice(index,1);e.auraMask=0;configureProbe(e,e.type,false,false);e.rankName='STANDARD';}}return result;};
  ringCardDescription=cardFaceText;compoundRows=compactCardRows;convergenceCardRows=compactCardRows;renderSkills=renderMemorySkills=astralRenderSkills;
- const init=initPressureUI;initPressureUI=function(){init();const intro=document.querySelector?.('#skills-screen .memory-intro p');if(intro)intro.textContent='Six weapon constellations and one utility sector. Zoom into a branch, inspect its links, and complete either route to reach its outer apex.';};
+ 
  window.addEventListener?.('resize',()=>{if(!astralViewport)return;const bounds=astralViewBounds();if(bounds.width>0&&bounds.height>0)astralFit();else astralView.initialized=false;});
 }
 
@@ -78,3 +78,9 @@ function compactCardRows(u,t=u.tier||RARITIES[0]){if(u.family==='overflow')retur
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
 function startBeforeAstral(){astralEliteHold=0;astralEliteUnlocked=false;}
 function startAfterAstral(){if(p)p.numeralDps=0;}
+
+/* initPressureUI() steps from this module (formerly a wrapper layer); called in order by initPressureUI(). */
+function initPressureUIAfterAstral(){const intro=document.querySelector?.('#skills-screen .memory-intro p');if(intro)intro.textContent='Six weapon constellations and one utility sector. Zoom into a branch, inspect its links, and complete either route to reach its outer apex.';}
+
+/* updatePressure() steps from this module (formerly a wrapper layer); called in order by updatePressure(). */
+function updatePressureBeforeAstral(dt){if(state==='play'&&drop<=0)astralUpdateElite(dt);}
