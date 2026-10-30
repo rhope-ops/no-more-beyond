@@ -1,0 +1,90 @@
+{
+  "base": "402ce98be71c0b55746f6d1e9fb65bba91ba8789",
+  "oldDigests": {
+    "saves": "80aa2f668e774363",
+    "skills": "ec937f35eb44b77d",
+    "bosses": "21cc1bdad5e6833f",
+    "finale": "6614155d86850373",
+    "cards": "6dd348b49c212c27",
+    "ovr": "761e5e73ca57f95c",
+    "draw": "c6b4412bfa789295"
+  },
+  "default": {
+    "fast": false,
+    "jobs": 4,
+    "seconds": 22.812,
+    "ok": true
+  },
+  "fast": {
+    "fast": true,
+    "jobs": 4,
+    "seconds": 11.419,
+    "ok": true
+  },
+  "scenarios": {
+    "saves": {
+      "digest": "80aa2f668e774363",
+      "repeatDigest": "80aa2f668e774363",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "instability": null,
+      "seconds": 5.035
+    },
+    "skills": {
+      "digest": "ec937f35eb44b77d",
+      "repeatDigest": "ec937f35eb44b77d",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "instability": null,
+      "seconds": 5.622
+    },
+    "bosses": {
+      "digest": "21cc1bdad5e6833f",
+      "repeatDigest": "21cc1bdad5e6833f",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "instability": null,
+      "seconds": 5.215
+    },
+    "finale": {
+      "digest": "6614155d86850373",
+      "repeatDigest": "6614155d86850373",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "instability": null,
+      "seconds": 5.409
+    },
+    "ovr": {
+      "digest": "761e5e73ca57f95c",
+      "repeatDigest": "761e5e73ca57f95c",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "instability": null,
+      "seconds": 5.26
+    },
+    "cards": {
+      "digest": "6dd348b49c212c27",
+      "repeatDigest": "6dd348b49c212c27",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "instability": null,
+      "seconds": 7.362
+    },
+    "draw": {
+      "digest": "c6b4412bfa789295",
+      "repeatDigest": "c6b4412bfa789295",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "instability": null,
+      "seconds": 5.089
+    }
+  },
+  "allOldNewFastDigestsEqual": true
+}
