@@ -1,6 +1,12 @@
 # Design document changelog
 History for `docs/design.md`. The design doc states only current truth; what changed, when and why lives here. Newest first.
 
+## October 30, 2026: opening skip and cinematic text decisions
+- **Skip.** Decided by Tyler: hold Space for about 2 seconds to skip, available on every run. Releasing early refills the bar and it disappears. Space is skip-only during the opening and becomes SLC once the opening is skipped or finished.
+- **Text.** Decided by Tyler: the all-caps rule does not apply to opening cinematic text; the diagnostic feed is expected to be all lowercase. The Westerlund 1 title keeps its specified case.
+- **O-30 narrowed.** Removed the resolved parts (hold duration, early release, skip availability, SLC handoff after skipping). Still open: skipped player's ready state, whether firing is latched on skip, what a still-held Space does at the moment of skipping, plus all timings and encounter values.
+- Documentation only.
+
 ## October 30, 2026: opening sequence specification
 - Recorded Tyler's approved Orbit → Arrival → Sensor → Alert → Emergence sequence in §2, including the ship/capsule, armored human and gel exit, investigating probe, warning perimeter and first swarm.
 - Added the exact Westerlund 1 / W243 e / italic Neven title, Omniversal-white styling, mission-history preamble and context-paced diagnostic feed.

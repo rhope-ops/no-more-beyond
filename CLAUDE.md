@@ -18,7 +18,8 @@ Before resuming or handing off work, read `AGENTS.md`.
 
 ## Hard constraints
 - **FPS first.** Every new weapon, effect, enemy or object must be pooled, bounded and profiled before it ships. Prefer reduced visual fidelity over lost frame rate. Check with the in-game performance panel.
-- All-caps in-game text.
+- All-caps in-game text, except the opening cinematic text (title, diagnostics, skip bar), which `docs/design.md` §2 styles separately.
+- Never force-push or rewrite pushed history; see "Git safety" in `AGENTS.md`.
 - Interdict is boss-only.
 - Artillery warnings are distinctly red.
 - Runs start at LVL 1 with BLK + SLC; the first weapon draft happens only after an earned level-up.

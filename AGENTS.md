@@ -3,6 +3,15 @@
 Any agent (Claude, Codex, Cursor, a scheduled run) working in this repo reads this first.
 Rules for the code itself are in CLAUDE.md. This file covers how to pick up and hand off work.
 
+## Git safety (every agent, no exceptions)
+A force-push rewrote `main`'s history on 2026-10-30. No code was lost, but other sessions' work can be erased this way. Rules:
+- **Never force-push.** No `--force`, `-f` or `--force-with-lease`, and never delete and re-push a branch. If a push is rejected, run `git pull --rebase origin main` and push again. If that still fails, stop and write the problem in `## Current task` for the user.
+- **Never rewrite pushed history.** No rebase, amend or reset of a commit that has been pushed.
+- **GPT (Codex) never pushes to `main`.** Push to your own `gpt/<topic>` branch; Claude reviews and merges.
+- **Add new files by default.** Do not edit a file outside your lane (see Lanes). If you need a change there, write the need in your task brief.
+- Before any push: `git fetch origin`, confirm `origin/main` is an ancestor of what you push (`git merge-base --is-ancestor origin/main HEAD`).
+- These rules are only instructions. The real lock is a GitHub branch-protection rule on `main` that blocks force pushes; only the user can set that.
+
 ## Resume in 5 steps
 1. `git pull --rebase origin main`. Other sessions push here too.
 2. Read `## Current task` below, then `docs/code-review.md` "Plan and progress".
@@ -38,10 +47,12 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 | Conformance and performance audit | GPT (Codex) | done, merged 2026-10-30 | `docs/tasks/conformance-audit.md`; reports in `docs/audit/` |
 | Card Editor rows from the game | GPT (Codex) | `gpt/card-rows` → pull request | See `docs/tasks/card-rows.md` (new files only) |
 | Targeted legacy retirement check | GPT (Codex) | done, merged 2026-10-30 | User-assigned check of `card-copy.js`, `ring.js`, `design.js`; retain live code and record findings |
+| Opening preview (GPT's visual take) | GPT (Codex) | `gpt/opening-preview` | `previews/opening-gpt.html` (new file only; no game code, no design doc) |
+| Opening preview (Claude's visual take) | Claude | `main` | `previews/opening-claude.html` (new file only; no game code, no design doc) |
 
 - If your work needs a change in another lane's files, don't make it: write the need in your task
   brief or PR description.
-- The card-faces lane never pushes to `main`. Claude reviews the PR, runs smoke + equiv, resolves
+- No GPT lane pushes to `main`. Claude reviews the PR, runs smoke + equiv, resolves
   conflicts and merges.
 - Card sync (reading the Card Editor) can only be done by Claude.
 
@@ -76,4 +87,5 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 - Decisions recorded 2026-10-30: SLC/SWP Generation use placeholder values (flagged in the
   design doc); Omniversal sits above Mythic with game-changing card effects; how it is earned
   and its offer weight stay open (O-29), so Omniversal cards are never offered yet.
+- Opening previews (2026-10-30): Claude and GPT each build a separate visual preview of design.md §2 "Opening sequence" (`previews/opening-*.html`). Previews are not game code. The user compares them and picks; nothing is built into the game until they decide.
 - Next command: gh api repos/Duxalian/no-more-beyond/pulls (look for gpt/card-rows)
