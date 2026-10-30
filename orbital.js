@@ -35,7 +35,7 @@ function weaponStage(){const v=peakDps;return v>=1e12?6:v>=1e10?5:v>=1e8?4:v>=1e
 function autoCooldown(kind){return kind==='swp'?Math.max(2,p.swpAutoCooldown*p.sweepCooldown/GAME.abilities.sweep.cooldown):Math.max(.25,p.drnAutoCooldown*p.drnCooldown/GAME.abilities.drone.cooldown)}
 function autoVisible(e){const dx=e.x-p.x,dy=e.y-p.y,x=W/2+.866*(dx-dy)*cameraZoom,y=H/2+.5*(dx+dy)*cameraZoom;return x>=0&&x<=W&&y>=0&&y<=H}
 
-function sweepBudget(){return GAME.abilities.sweep.autoDamage*combatScale()*overScale()*p.swpAutoPower*(rank('overclock')?1.5:1)*(p.sweepRange/GAME.abilities.sweep.range)*(p.sweepWidth/GAME.abilities.sweep.width)*weaponReach()}
+
 
 
 

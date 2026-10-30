@@ -79,10 +79,7 @@ function updateCastJobsBase(dt){
 // Cache the last intentional screen-space direction so camera/player motion cannot aim a held click.
 const sweepAim={screenX:0,screenY:0,ux:1,uy:0,ready:false};
 
-function queueConvergenceSweep(a,b,auto=false,power=1,refract=true){
- if(auto&&sweepEchoes.filter(s=>s.auto).length>=16)return false;if(sweepEchoes.length>=CONVERGENCE.sweepLimit){const victim=auto?-1:sweepEchoes.findIndex(s=>s.auto);if(victim<0)return false;sweepEchoes.splice(victim,1);}
- const aa=ringClampPoint({x:a.x,y:a.y},4),bb=ringExitPoint(aa.x,aa.y,b.x,b.y),s={a:aa,b:bb,t:0,last:0,width:p.sweepWidth*(auto?CONVERGENCE.swpGeometry:1),damage:sweepDamage()*castFactor(auto)*power,auto,fire:p.sweepFire*castFactor(auto),refract};sweepEchoes.push(s);return true;
-}
+
 
 
 function selectConvergenceTargets(kind,count,range,x=p.x,y=p.y){
@@ -181,7 +178,7 @@ function installConvergence(){
  
  throwNab=function(){nabAim=false;if(state==='play'&&!developerPaused)return castConvergenceNAM(true);};siegeNamVolley=castConvergenceNAM;spawnNam=spawnConvergenceNAM;detonateNab=detonateConvergenceNAM;triggerAutoDrone=convergenceHunter;
  updateMoonCasts=function(dt){updateConvergenceSweeps(dt);updateConvergenceAutos(dt);};
- updateOrbital=function(dt){swpAutoFx=Math.max(0,swpAutoFx-dt);drnAutoFx=Math.max(0,drnAutoFx-dt);if(clrBeam){clrBeam.life-=dt;if(clrBeam.life<=0)clrBeam=null;}if(clrHolding)clrWindup=Math.min(GAME.swarmTuning.clrCharge,clrWindup+dt/timeScale());};
+ 
  
  ringManualCast=function(k){if(ringRank('command5')){for(const other of convergenceAutos)if(other!==k&&p.autoTimers)p.autoTimers[other]=Math.max(0,p.autoTimers[other]-1);if(k!=='SWP')p.priorityTimer=Math.max(0,(p.priorityTimer||0)-1);}};
  

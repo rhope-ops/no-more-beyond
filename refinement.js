@@ -43,7 +43,7 @@ function installRefinement(){
  const originalDetonate=detonateNab;detonateNab=function(){const n=nab;if(n)addAftermath('blast',n.b.x,n.b.y,0,0,n.radius,'#247bff',1);originalDetonate();};
  
  
- const originalRandom=randomSweepVolley;randomSweepVolley=function(count){return hasWeapon('SWP')?originalRandom(count):false;};
+ 
  
 }
 

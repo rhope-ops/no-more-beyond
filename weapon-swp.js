@@ -70,3 +70,15 @@ function drawRelicSweep(){
 function swpCapacity(){return 100*swpCharges();}
 function swpCharges(){return milestoneValue('SWP','recurrence','charges',1);}
 function swpRecasts(){return milestoneValue('SWP','generation','recasts',0);}
+function queueSweepEcho(a,b,auto=false,power=1,refract=true){
+ if(auto&&sweepEchoes.filter(s=>s.auto).length>=16)return false;if(sweepEchoes.length>=CONVERGENCE.sweepLimit){const victim=auto?-1:sweepEchoes.findIndex(s=>s.auto);if(victim<0)return false;sweepEchoes.splice(victim,1);}
+ const aa=ringClampPoint({x:a.x,y:a.y},4),bb=ringExitPoint(aa.x,aa.y,b.x,b.y),s={a:aa,b:bb,t:0,last:0,width:p.sweepWidth*(auto?CONVERGENCE.swpGeometry:1),damage:sweepDamage()*castFactor(auto)*power,auto,fire:p.sweepFire*castFactor(auto),refract};sweepEchoes.push(s);return true;
+}
+function queueConvergenceSweep(a,b,auto=false,power=1){
+ // Damage lands at once along the clamped path; the queued echo is drawn without a second hit.
+ const damage=sweepDamage()*castFactor(auto)*power,aa=ringClampPoint({...a},4),bb=ringExitPoint(aa.x,aa.y,b.x,b.y);hitSegment(aa.x,aa.y,bb.x,bb.y,p.sweepWidth*(auto?.6:1),damage,'sweep');
+ const n=sweepEchoes.length;queueSweepEcho(aa,bb,auto,power,false);if(sweepEchoes.length>n)sweepEchoes.at(-1).t=.001;return true;
+}
+function randomSweepVolley(count){if(!hasWeapon('SWP'))return false;randomSweepTargets.length=0;let seen=0;for(const e of enemies){if(e.hp<=0||e.captured||e.emerge>0||!autoVisible(e))continue;seen++;if(randomSweepTargets.length<count)randomSweepTargets.push(e);else{const slot=Math.floor(Math.random()*seen);if(slot<count)randomSweepTargets[slot]=e;}}for(const target of randomSweepTargets){const range=p.sweepRange*weaponReach(),angle=Math.random()*Math.PI*2,dx=Math.cos(angle)*range/2,dy=Math.sin(angle)*range/2;spawnSweeps({x:target.x-dx,y:target.y-dy},{x:target.x+dx,y:target.y+dy},1);}const fired=randomSweepTargets.length>0;randomSweepTargets.length=0;return fired;}
+function sweepBudget(){return GAME.abilities.sweep.autoDamage*combatScale()*overScale()*p.swpAutoPower*(rank('overclock')?1.5:1)*(p.sweepRange/GAME.abilities.sweep.range)*(p.sweepWidth/GAME.abilities.sweep.width)*weaponReach()*(time<p.heatUntil?1.75:1)}
+function updateOrbital(dt){swpAutoFx=Math.max(0,swpAutoFx-dt);drnAutoFx=Math.max(0,drnAutoFx-dt);if(clrBeam){clrBeam.life-=dt;if(clrBeam.life<=0)clrBeam=null;}if(clrHolding)clrWindup=Math.min(GAME.swarmTuning.clrCharge,clrWindup+dt/timeScale());if(clrHolding&&ringRank('thermal1')&&time<p.thermalCouplerUntil)clrWindup=Math.min(GAME.swarmTuning.clrCharge,clrWindup+dt/timeScale()*.35);}

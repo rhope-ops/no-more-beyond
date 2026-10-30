@@ -158,7 +158,7 @@ function installRing(){
  drawCLRWindup=drawRingTicker;
  
  
- const budget=sweepBudget;sweepBudget=()=>budget()*(time<p.heatUntil?1.75:1);
+ 
  
  
  captureNab=captureRingNAM;applyNabPull=applyRingNAM;const coreUpdate=updateArsenal;updateArsenal=function(dt){coreUpdate(dt);rebuildRingCores();};

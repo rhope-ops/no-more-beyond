@@ -117,7 +117,7 @@ function installMemoryCircle(){
  
  const deal=damageEnemy;damageEnemy=function(e,amount,source=damageSource,x=p.x,y=p.y){if(!p.memoryPressureMark)return deal(e,amount,source,x,y);const key=ringSource(source),marked=key&&key!=='BLK'&&!ringDamageFire&&time<(e.memoryMarkedUntil??-1),result=deal(e,amount*(marked?1.25:1),source,x,y);if(result>0){if(key==='BLK')e.memoryMarkedUntil=time+2;else if(marked)e.memoryMarkedUntil=-1;}return result;};
  const manual=ringManualCast;ringManualCast=function(key){manual(key);if(key==='SWP'&&ringRank('thermal1'))p.thermalCouplerUntil=time+4;};
- const orbital=updateOrbital;updateOrbital=function(dt){orbital(dt);if(clrHolding&&ringRank('thermal1')&&time<p.thermalCouplerUntil)clrWindup=Math.min(GAME.swarmTuning.clrCharge,clrWindup+dt/timeScale()*.35);};
+ 
  
 }
 
