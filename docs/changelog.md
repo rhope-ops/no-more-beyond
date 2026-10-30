@@ -1,6 +1,9 @@
 # Design document changelog
 History for `docs/design.md`. The design doc states only current truth; what changed, when and why lives here. Newest first.
 
+## October 30, 2026: restored lost decision
+- The October 29 restructure (b8d978e) overwrote a decision committed 18 minutes earlier by another session (18a9d87): Card Editor stat rows are the authoritative per-rank values. Restored into O-07.
+
 ## October 29, 2026: restructure for single-source editing
 - **Structure.** Ownership table added (design doc / Card Editor / CODEMAP / changelog). One home per fact, with links elsewhere. Per-weapon facts (behavior, base values, milestones, limits, Legendaries, Mythic, Automation) gathered onto one sheet per weapon (§6); shared weapon rules in §5. Base values and per-weapon range/count limits moved off the Performance section onto the sheets.
 - **Open items.** One register (§16) with permanent IDs O-01 to O-28; inline tags point to it. Old open-question numbers 1–22 retired. Duplicates merged (boss cadence, OVR, camera thresholds, Spire rosters, Indivisible, Balance).
