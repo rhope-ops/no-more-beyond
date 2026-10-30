@@ -140,6 +140,19 @@ Dark lunar basalt baked once into a 1,024-unit tile: two-hue regolith noise, fai
 - Cost: one full-screen fragment pass (about 16 texture reads per pixel) during the ~2 s window only. In the game it should run on the bubble's screen region plus margin (as the current optics pass already does with a 512 px region) or at half resolution at 4K. Canvas fallback draws the limb and collapse ring only.
 - HUD: OVR arc carries a tick every 0.25 s of capacity, drains from both ends while active, refills symmetrically over 3× the used time. Text reads `−97%  1.32S` (live world slowdown and remaining time, fixed-width digits).
 
+## 9a. OVR effect proposals (pick one)
+
+All four are one WebGL pass over the world layer that only re-samples and re-grades the world image (no painted overlays), share the same engage shockwave and collapse implosion/release, and run only while OVR is visible.
+
+| Style | Idea | Texture reads per pixel |
+|---|---|---|
+| A · Event horizon | Gravitational lens: Einstein-ring edge, frame-dragging twist, accretion glow taken from the image, frozen ice grade | ~7 |
+| B · Chrono shatter | The frozen world outside cracks into crystalline shards that rotate and drift apart; cracks come from the cell geometry and shimmer | ~4 (+9-cell search) |
+| C · Stasis nova | The player becomes a light source: god rays tear outward through a deep-blue duotone world; engage inverts colours behind the shock front | ~17 |
+| D · Time echo | The world outside stutters into hue-split echoes collapsing toward the player, with pulsing chrono rings in the image | ~7 |
+
+The world clock (enemies, enemy shots, artillery, enemy animation) runs at the dilated speed; the player, the player's shots and cooldowns stay on real time.
+
 ## 10. Orbit rings behind models
 
 Rings around ranked enemies, bosses and Spires are drawn in two halves: the far half before the body, the near half after, so the model hides the part behind it. For baked sprites this is free (same strokes, done once at load). For a live animated ring it is two short strokes instead of one, which is negligible.
