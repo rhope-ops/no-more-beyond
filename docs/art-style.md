@@ -154,7 +154,7 @@ All four are one WebGL pass over the world layer that only re-samples and re-gra
 | C · Stasis nova | The player becomes a light source: god rays tear outward through a deep-blue duotone world; engage inverts colours behind the shock front | ~17 |
 | D · Time echo | The world outside stutters into hue-split echoes collapsing toward the player, with pulsing chrono rings in the image | ~7 |
 
-The world clock (enemies, enemy shots, artillery, enemy animation) runs at the dilated speed; the player, the player's shots and cooldowns stay on real time.
+Dilation applies to everything **outside** the bubble (Tyler, October 30): enemies, enemy shots, artillery timers and enemy animation outside it run at the dilated speed; anything inside the bubble, like the player, the player's shots and cooldowns, keeps real time. The preview tests each object against the bubble as drawn on screen.
 
 ## 10. Orbit rings behind models
 

@@ -717,17 +717,20 @@ function step(dt){
   for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;let hit=false;
     for(let j=enemies.length-1;j>=0;j--){const e=enemies[j];if((e.x-s.x)**2+(e.y-s.y)**2<(e.r+4)**2){e.hp--;hit=true;if(e.hp<=0){if(rings.length<24)rings.push({x:e.x,y:e.y,t:0,c:C[FAM[e.f].hue]});enemies.splice(j,1)}else if(rings.length<24)rings.push({x:s.x,y:s.y,t:.25,c:C.sys,small:1});break}}
     if(hit||s.life<=0)shots.splice(i,1)}
-  const wdt=dt*HUD.speed;wt+=wdt; // world clock (OVR slows everything except the player)
+  // OVR slows everything OUTSIDE the bubble; inside it, enemies and shots keep real time like the player.
+  // The test uses the bubble exactly as drawn on screen, so what looks frozen is frozen.
+  const bR=HUD.bubble*1.2247*Z,bcx=W/2,bcy=H/2-16*UI,slowAt=(x,y)=>{if(!HUD.ovrActive)return 1;const [sx,sy]=worldToScreen(x,y,P.x,P.y);return Math.hypot(sx-bcx,sy-bcy)<bR?1:HUD.speed};
+  const wdt=dt*HUD.speed;wt+=wdt;
   // enemies
-  for(const e of enemies){const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1;const ranged=FAM[e.f].hue==='violet';const sp=e.f==='dart'?95:e.f==='skitter'?75:e.f==='bulwark'?32:48;
-    if(ranged&&d<230){e.x+=(-dy/d)*sp*.5*wdt;e.y+=(dx/d)*sp*.5*wdt}else{const z=e.f==='skitter'?Math.sin(wt*6+e.ph)*.8:0;e.x+=(dx/d+(-dy/d)*z)*sp*wdt;e.y+=(dy/d+(dx/d)*z)*sp*wdt}
+  for(const e of enemies){const edt=dt*slowAt(e.x,e.y);e.wt=(e.wt||0)+edt;const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1;const ranged=FAM[e.f].hue==='violet';const sp=e.f==='dart'?95:e.f==='skitter'?75:e.f==='bulwark'?32:48;
+    if(ranged&&d<230){e.x+=(-dy/d)*sp*.5*edt;e.y+=(dx/d)*sp*.5*edt}else{const z=e.f==='skitter'?Math.sin(e.wt*6+e.ph)*.8:0;e.x+=(dx/d+(-dy/d)*z)*sp*edt;e.y+=(dy/d+(dx/d)*z)*sp*edt}
     if(d<16){P.shield=.35;e.x-=dx/d*30;e.y-=dy/d*30}
-    if(ranged&&e.f!=='battery'&&d<320){e.cd-=wdt;if(e.cd<=0&&hostile.length<60){e.cd=1.6+rnd();const a=Math.atan2(dy,dx);hostile.push({x:e.x,y:e.y,vx:Math.cos(a)*190,vy:Math.sin(a)*190,life:2.4})}}}
-  for(let i=hostile.length-1;i>=0;i--){const h=hostile[i];h.x+=h.vx*wdt;h.y+=h.vy*wdt;h.life-=wdt;if((h.x-P.x)**2+(h.y-P.y)**2<100){P.shield=.35;h.life=0}if(h.life<=0)hostile.splice(i,1)}
+    if(ranged&&e.f!=='battery'&&d<320){e.cd-=edt;if(e.cd<=0&&hostile.length<60){e.cd=1.6+rnd();const a=Math.atan2(dy,dx);hostile.push({x:e.x,y:e.y,vx:Math.cos(a)*190,vy:Math.sin(a)*190,life:2.4})}}}
+  for(let i=hostile.length-1;i>=0;i--){const h=hostile[i],hdt=dt*slowAt(h.x,h.y);h.x+=h.vx*hdt;h.y+=h.vy*hdt;h.life-=hdt;if((h.x-P.x)**2+(h.y-P.y)**2<100){P.shield=.35;h.life=0}if(h.life<=0)hostile.splice(i,1)}
   // artillery
   hexT-=wdt;if(hexT<=0){hexT=4.2;const bat=enemies.find(e=>e.f==='battery');const cx=P.x+Math.cos(t)*40,cy=P.y+Math.sin(t)*40;const R=24,offs=[[0,0],[1.5*R,R*.866],[0,R*1.732],[-1.5*R,R*.866]];offs.slice(0,2+((rnd()*3)|0)).forEach(([ox,oy])=>hexes.push({x:cx+ox,y:cy+oy,R,t:0,dur:2.2,src:bat}))}
-  for(let i=hexes.length-1;i>=0;i--){const h=hexes[i];h.t+=wdt;if(h.t>h.dur+.35)hexes.splice(i,1)}
-  for(let i=rings.length-1;i>=0;i--){rings[i].t+=wdt;if(rings[i].t>.5)rings.splice(i,1)}
+  for(let i=hexes.length-1;i>=0;i--){const h=hexes[i];h.t+=dt*slowAt(h.x,h.y);if(h.t>h.dur+.35)hexes.splice(i,1)}
+  for(let i=rings.length-1;i>=0;i--){rings[i].t+=dt*slowAt(rings[i].x,rings[i].y);if(rings[i].t>.5)rings.splice(i,1)}
   P.shield=Math.max(0,P.shield-dt);stepHUD(dt);
   if(enemies.length<46&&rnd()<dt*HUD.speed*4)spawn();
   for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if((e.x-P.x)**2+(e.y-P.y)**2>760*760)enemies.splice(i,1)}
@@ -740,7 +743,7 @@ function draw(){
   groundXform(g,Z,ox,oy);g.fillStyle=groundPat;g.fillRect(cx-900,cy-900,1800,1800);
   // ---- ground plane overlays ----
   // artillery hexes
-  for(const h of hexes){const p=Math.min(1,h.t/h.dur),pulse=.7+.3*Math.sin(wt*TAU*2);
+  for(const h of hexes){const p=Math.min(1,h.t/h.dur),pulse=.7+.3*Math.sin(h.t*TAU*2);
     if(h.t<=h.dur){g.fillStyle='rgba(255,77,31,'+(.08+.10*p)+')';hexPath(g,h.x,h.y,h.R);g.fill();g.fillStyle='rgba(255,77,31,'+(.22*pulse)+')';hexPath(g,h.x,h.y,h.R*p);g.fill();
       g.strokeStyle=C.danger;g.globalAlpha=pulse;g.lineWidth=1.6/Z;hexPath(g,h.x,h.y,h.R);g.stroke();g.globalAlpha=1;
       g.fillStyle=C.core;g.beginPath();g.moveTo(h.x,h.y-4);g.lineTo(h.x+3.5,h.y+2.5);g.lineTo(h.x-3.5,h.y+2.5);g.closePath();g.fill();
