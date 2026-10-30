@@ -41,3 +41,18 @@ What this already shows:
 - Neither explains a drop to ~6 FPS (about 167 ms per frame). The regression is likely in GPU or compositing work, which headless software rendering can't measure, or in a state this benchmark doesn't reach yet (active skill effects, kills and pickups). A real-device run is the next step.
 
 Full numbers: `bench/results/baseline-v37.json`.
+
+## Real device (v40, 2026-10-30, user's PC)
+
+Chrome, 3840×2160 at 144 Hz, browser window 2560×1263 CSS px at 1.5× (about 3840×1895 rendered), WebGL2, quality 100%.
+
+| Scenario | FPS | p95 ms | p99 ms | simMs | drawMs |
+|---|---|---|---|---|---|
+| swarm-1500 | 144 (cap) | 6.96 | 6.96 | 0.28 | 0.25 |
+| swarm-4000 | 143.9 | 6.96 | 6.96 | 0.65 | 0.32 |
+| bmr-4000 | 144 (cap) | 6.96 | 6.96 | 0.73 | 0.33 |
+| arsenal-4000 | 121.4 | 6.96 | 41.66 | 0.78 | 2.19 |
+
+- This CPU runs the game's own work about 12× faster than the headless machine (bmr-4000: 1.06 ms vs 11.3 ms).
+- Only arsenal-4000 drops below the refresh cap: drawing is 6.6× bmr's, and 1% of frames take 40+ ms (hitches, likely weapon-effect overdraw or GPU/compositing at near-4K).
+- The first all-scenario run (bmr 77.8 fps, arsenal 0.1 fps) is discarded: the tab was not held in front for the whole run.
