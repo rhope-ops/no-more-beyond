@@ -1,5 +1,5 @@
 {
-  "commit": "ed184166a57b61cbde3708e722b0f2d8078090b7",
+  "commit": "ce4642b15a3c9369289116fb46c9496ed7c76200",
   "cardsSha256": "c76b6a26717548b993f94790747ce59f152d16f8c715c1633cf80b5c8891f8dd",
   "cards": [
     {
@@ -433,15 +433,16 @@
   "cardCounts": {
     "MISMATCH": 28,
     "NOT IMPLEMENTED": 11,
-    "MATCH": 22
+    "MATCH": 21,
+    "NOT MEASURABLE": 1
   },
   "claimCounts": {
     "MATCH": 1687,
     "MISMATCH": 973,
-    "NOT MEASURABLE": 360,
+    "NOT MEASURABLE": 361,
     "NOT IMPLEMENTED": 24
   },
-  "seconds": 9.621,
+  "seconds": 9.16,
   "findings": [
     {
       "id": "BMR_force",
@@ -13603,6 +13604,22 @@
       "normalizedMeasured": 130.0,
       "tolerance": 1e-07,
       "reason": "additive change from zero"
+    },
+    {
+      "id": "CLR_delta_p",
+      "gameId": "deltaP",
+      "rank": 1,
+      "tier": 4,
+      "rarity": "Supercluster",
+      "active": true,
+      "metric": "transfer-range scope",
+      "status": "NOT MEASURABLE",
+      "statedAfter": "TRANSFER RANGE 130 (unscoped)",
+      "runtimeAfter": {
+        "shield": 130,
+        "exposed": 100
+      },
+      "reason": "Measured shield transfer is 130; the exposed-unit job reaches 100. The editor does not scope its range row. Clarify which recipients the row describes; do not silently choose a code change."
     },
     {
       "id": "CLR_aftershock",

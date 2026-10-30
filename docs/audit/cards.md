@@ -1,6 +1,6 @@
 # Card conformance audit
 
-Source commit: `ed184166a57b61cbde3708e722b0f2d8078090b7`. Editor SHA256: `c76b6a26717548b993f94790747ce59f152d16f8c715c1633cf80b5c8891f8dd`.
+Source commit: `ce4642b15a3c9369289116fb46c9496ed7c76200`. Editor SHA256: `c76b6a26717548b993f94790747ce59f152d16f8c715c1633cf80b5c8891f8dd`.
 
 Run: `python3 tools/audit_cards.py --json docs/audit/cards.json`. Exit 1 means discrepancies were found, not a harness crash.
 
@@ -14,9 +14,9 @@ The editor still identifies Generation as `_multi`; the runner explicitly measur
 
 Editor/design conflict: editor Generation rows include tempo/power and Force rows claim Recurrence milestones; design §5 separates these. SLC/SWP Generation placeholders remain open (O-07/O-13). No source was chosen or repaired by this audit.
 
-Summary (individual claims, not cards): MATCH: 1687, MISMATCH: 973, NOT IMPLEMENTED: 24, NOT MEASURABLE: 360.
+Summary (individual claims, not cards): MATCH: 1687, MISMATCH: 973, NOT IMPLEMENTED: 24, NOT MEASURABLE: 361.
 
-Card-level worst status: MISMATCH: 28, NOT IMPLEMENTED: 11, MATCH: 22.
+Card-level worst status: MISMATCH: 28, NOT IMPLEMENTED: 11, MATCH: 21, NOT MEASURABLE: 1.
 
 ## Results
 
@@ -308,7 +308,7 @@ Each row below is one rank/tier; details show every nonmatching claim first. Ful
 | CLR_recurrence | 1 / 4 | MISMATCH 1, NOT MEASURABLE 1 | active flag: False vs True (Inactive editor recurrence definition exists and is eligible in runtime.); per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
 | CLR_recurrence | 1 / 5 | MISMATCH 1, NOT MEASURABLE 1 | active flag: False vs True (Inactive editor recurrence definition exists and is eligible in runtime.); per-rank numeric contract: — vs — (No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.) |
 | CLR_culmination | 1 / 5 | MATCH 1 | All measured claims match (see JSON). |
-| CLR_delta_p | 1 / 4 | MATCH 2 | All measured claims match (see JSON). |
+| CLR_delta_p | 1 / 4 | MATCH 2, NOT MEASURABLE 1 | transfer-range scope: TRANSFER RANGE 130 (unscoped) vs {'shield': 130, 'exposed': 100} (Measured shield transfer is 130; the exposed-unit job reaches 100. The editor does not scope its range row. Clarify which recipients the row describes; do not silently choose a code change.) |
 | CLR_force | 1 / 0 | MATCH 3 | All measured claims match (see JSON). |
 | CLR_force | 1 / 1 | MATCH 3 | All measured claims match (see JSON). |
 | CLR_force | 1 / 2 | MATCH 3 | All measured claims match (see JSON). |

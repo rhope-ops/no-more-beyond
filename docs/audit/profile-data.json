@@ -1,8 +1,8 @@
 {
-  "commit": "9608623e42001b78571cb4ed52ed4ba626368545",
+  "commit": "ce4642b15a3c9369289116fb46c9496ed7c76200",
   "browser": "headless Chromium / SwiftShader; see userAgent",
   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.0 Safari/537.36",
-  "seconds": 271.282,
+  "seconds": 268.582,
   "settings": {
     "seed": "0x4e4d42",
     "enemies": 4000,
@@ -18,245 +18,245 @@
       "stateDigest": "9c131a129d3c29ce",
       "scenario": "BLK",
       "repeat": 1,
-      "seconds": 22.566,
+      "seconds": 22.426,
       "simulatedSeconds": 60,
       "update": {
-        "meanMs": 3.58111,
+        "meanMs": 3.51256,
         "p95Ms": 7.3,
         "frames": 3600
       },
       "draw": {
-        "meanMs": 1.76825,
-        "p95Ms": 6,
+        "meanMs": 1.72083,
+        "p95Ms": 5.9,
         "frames": 3600
       },
-      "profileWallMs": 19775.808,
+      "profileWallMs": 19345.845,
       "top15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "selfMs": 4398.348,
-          "msPerFrame": 1.22176,
-          "percent": 22.241
+          "selfMs": 4161.971,
+          "msPerFrame": 1.1561,
+          "percent": 21.514
         },
         {
           "function": "restore",
           "file": "",
           "line": 0,
-          "selfMs": 2916.633,
-          "msPerFrame": 0.81018,
-          "percent": 14.748
+          "selfMs": 2852.627,
+          "msPerFrame": 0.7924,
+          "percent": 14.745
         },
         {
           "function": "update__base",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 90,
-          "selfMs": 2694.088,
-          "msPerFrame": 0.74836,
-          "percent": 13.623
+          "selfMs": 2743.684,
+          "msPerFrame": 0.76213,
+          "percent": 14.182
         },
         {
           "function": "drawImage",
           "file": "",
           "line": 0,
-          "selfMs": 1606.644,
-          "msPerFrame": 0.44629,
-          "percent": 8.124
+          "selfMs": 1593.148,
+          "msPerFrame": 0.44254,
+          "percent": 8.235
         },
         {
           "function": "updateSpatialGrid",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
           "line": 30,
-          "selfMs": 1535.767,
-          "msPerFrame": 0.4266,
-          "percent": 7.766
+          "selfMs": 1487.059,
+          "msPerFrame": 0.41307,
+          "percent": 7.687
         },
         {
           "function": "segmentDistSq",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 154,
-          "selfMs": 1126.243,
-          "msPerFrame": 0.31285,
-          "percent": 5.695
-        },
-        {
-          "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 104,
-          "selfMs": 985.976,
-          "msPerFrame": 0.27388,
-          "percent": 4.986
+          "selfMs": 1123.872,
+          "msPerFrame": 0.31219,
+          "percent": 5.809
         },
         {
           "function": "resolveRocks",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 30,
-          "selfMs": 907.767,
-          "msPerFrame": 0.25216,
-          "percent": 4.59
+          "selfMs": 968.088,
+          "msPerFrame": 0.26891,
+          "percent": 5.004
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 104,
+          "selfMs": 868.347,
+          "msPerFrame": 0.24121,
+          "percent": 4.489
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "selfMs": 834.233,
-          "msPerFrame": 0.23173,
-          "percent": 4.218
+          "selfMs": 832.641,
+          "msPerFrame": 0.23129,
+          "percent": 4.304
+        },
+        {
+          "function": "update__Nevenite",
+          "file": "http://127.0.0.1:46805/system-combat.js?v=1",
+          "line": 11,
+          "selfMs": 279.138,
+          "msPerFrame": 0.07754,
+          "percent": 1.443
         },
         {
           "function": "(idle)",
           "file": "",
           "line": 0,
-          "selfMs": 299.176,
-          "msPerFrame": 0.0831,
-          "percent": 1.513
-        },
-        {
-          "function": "update__Nevenite",
-          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
-          "line": 11,
-          "selfMs": 292.19,
-          "msPerFrame": 0.08116,
-          "percent": 1.478
+          "selfMs": 274.778,
+          "msPerFrame": 0.07633,
+          "percent": 1.42
         },
         {
           "function": "(program)",
           "file": "",
           "line": 0,
-          "selfMs": 182.677,
-          "msPerFrame": 0.05074,
-          "percent": 0.924
+          "selfMs": 185.608,
+          "msPerFrame": 0.05156,
+          "percent": 0.959
         },
         {
           "function": "closePath",
           "file": "",
           "line": 0,
-          "selfMs": 162.115,
-          "msPerFrame": 0.04503,
-          "percent": 0.82
-        },
-        {
-          "function": "resolveRocksBeforeRing",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
-          "line": 190,
-          "selfMs": 125.414,
-          "msPerFrame": 0.03484,
-          "percent": 0.634
+          "selfMs": 144.546,
+          "msPerFrame": 0.04015,
+          "percent": 0.747
         },
         {
           "function": "drawBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 93,
-          "selfMs": 123.618,
-          "msPerFrame": 0.03434,
-          "percent": 0.625
+          "selfMs": 136.838,
+          "msPerFrame": 0.03801,
+          "percent": 0.707
+        },
+        {
+          "function": "markGridDirty",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
+          "line": 35,
+          "selfMs": 117.887,
+          "msPerFrame": 0.03275,
+          "percent": 0.609
         }
       ],
       "allocationTop15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "sampledBytes": 736197680
+          "sampledBytes": 738069752
         },
         {
           "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 104,
-          "sampledBytes": 130062024
+          "sampledBytes": 129970464
         },
         {
           "function": "update__base",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 90,
-          "sampledBytes": 48116388
+          "sampledBytes": 57773848
         },
         {
           "function": "hypot",
           "file": "",
           "line": 0,
-          "sampledBytes": 42311244
+          "sampledBytes": 45457536
         },
         {
           "function": "next",
           "file": "",
           "line": 0,
-          "sampledBytes": 37301360
+          "sampledBytes": 41005320
         },
         {
           "function": "segmentDistSq",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 154,
-          "sampledBytes": 21192088
+          "sampledBytes": 27759588
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "sampledBytes": 8881864
+          "sampledBytes": 9734020
         },
         {
           "function": "drawBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 93,
-          "sampledBytes": 5539028
+          "sampledBytes": 6096196
         },
         {
           "function": "processRingEffects",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 53,
-          "sampledBytes": 4523368
+          "sampledBytes": 5146176
         },
         {
           "function": "updateCollisionRadii",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 86,
-          "sampledBytes": 3080904
+          "sampledBytes": 3539732
         },
         {
-          "function": "ringDamage",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
-          "line": 45,
-          "sampledBytes": 2917236
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 3103800
         },
         {
           "function": "entries",
           "file": "",
           "line": 0,
-          "sampledBytes": 2819172
+          "sampledBytes": 3048672
         },
         {
-          "function": "drawRocks",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
-          "line": 68,
-          "sampledBytes": 2810532
+          "function": "ringDamage",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
+          "line": 45,
+          "sampledBytes": 2753316
+        },
+        {
+          "function": "emitRingBullets",
+          "file": "http://127.0.0.1:46805/weapon-blk.js?v=1",
+          "line": 3,
+          "sampledBytes": 2693712
         },
         {
           "function": "sample",
           "file": "",
           "line": 14,
-          "sampledBytes": 2458472
-        },
-        {
-          "function": "emitRingBullets",
-          "file": "http://127.0.0.1:37535/weapon-blk.js?v=1",
-          "line": 3,
-          "sampledBytes": 1839468
+          "sampledBytes": 2688096
         }
       ],
       "allocationError": null,
       "heapBefore": {
-        "usedSize": 17619708,
-        "totalSize": 39391232,
-        "embedderHeapUsedSize": 6966240,
+        "usedSize": 18507932,
+        "totalSize": 31789056,
+        "embedderHeapUsedSize": 7520104,
         "backingStorageSize": 4847042
       },
       "heapAfter": {
-        "usedSize": 12283564,
-        "totalSize": 49614848,
-        "embedderHeapUsedSize": 3844360,
-        "backingStorageSize": 4848774
+        "usedSize": 18691436,
+        "totalSize": 49876992,
+        "embedderHeapUsedSize": 18809024,
+        "backingStorageSize": 4848808
       },
       "pageErrors": [],
       "peaks": {
@@ -311,244 +311,244 @@
       "stateDigest": "9c131a129d3c29ce",
       "scenario": "BLK",
       "repeat": 2,
-      "seconds": 22.282,
+      "seconds": 23.948,
       "simulatedSeconds": 60,
       "update": {
-        "meanMs": 3.51961,
-        "p95Ms": 7.1,
+        "meanMs": 3.82392,
+        "p95Ms": 8.3,
         "frames": 3600
       },
       "draw": {
-        "meanMs": 1.76692,
-        "p95Ms": 6.1,
+        "meanMs": 1.94453,
+        "p95Ms": 6.9,
         "frames": 3600
       },
-      "profileWallMs": 19522.234,
+      "profileWallMs": 21273.599,
       "top15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "selfMs": 4235.681,
-          "msPerFrame": 1.17658,
-          "percent": 21.697
+          "selfMs": 4505.153,
+          "msPerFrame": 1.25143,
+          "percent": 21.177
         },
         {
           "function": "restore",
           "file": "",
           "line": 0,
-          "selfMs": 2964.751,
-          "msPerFrame": 0.82354,
-          "percent": 15.187
+          "selfMs": 3195.069,
+          "msPerFrame": 0.88752,
+          "percent": 15.019
         },
         {
           "function": "update__base",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 90,
-          "selfMs": 2750.901,
-          "msPerFrame": 0.76414,
-          "percent": 14.091
+          "selfMs": 3088.116,
+          "msPerFrame": 0.85781,
+          "percent": 14.516
         },
         {
           "function": "drawImage",
           "file": "",
           "line": 0,
-          "selfMs": 1577.236,
-          "msPerFrame": 0.43812,
-          "percent": 8.079
+          "selfMs": 1738.605,
+          "msPerFrame": 0.48295,
+          "percent": 8.173
         },
         {
           "function": "updateSpatialGrid",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
           "line": 30,
-          "selfMs": 1513.342,
-          "msPerFrame": 0.42037,
-          "percent": 7.752
+          "selfMs": 1688.593,
+          "msPerFrame": 0.46905,
+          "percent": 7.938
         },
         {
           "function": "segmentDistSq",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 154,
-          "selfMs": 1176.1,
-          "msPerFrame": 0.32669,
-          "percent": 6.024
+          "selfMs": 1156.103,
+          "msPerFrame": 0.32114,
+          "percent": 5.434
         },
         {
           "function": "resolveRocks",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 30,
-          "selfMs": 928.473,
-          "msPerFrame": 0.25791,
-          "percent": 4.756
+          "selfMs": 1037.67,
+          "msPerFrame": 0.28824,
+          "percent": 4.878
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "selfMs": 923.505,
-          "msPerFrame": 0.25653,
-          "percent": 4.731
+          "selfMs": 953.773,
+          "msPerFrame": 0.26494,
+          "percent": 4.483
         },
         {
           "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 104,
-          "selfMs": 860.754,
-          "msPerFrame": 0.2391,
-          "percent": 4.409
+          "selfMs": 891.568,
+          "msPerFrame": 0.24766,
+          "percent": 4.191
         },
         {
           "function": "(idle)",
           "file": "",
           "line": 0,
-          "selfMs": 284.586,
-          "msPerFrame": 0.07905,
-          "percent": 1.458
+          "selfMs": 274.901,
+          "msPerFrame": 0.07636,
+          "percent": 1.292
         },
         {
           "function": "update__Nevenite",
-          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
+          "file": "http://127.0.0.1:46805/system-combat.js?v=1",
           "line": 11,
-          "selfMs": 255.139,
-          "msPerFrame": 0.07087,
-          "percent": 1.307
+          "selfMs": 274.337,
+          "msPerFrame": 0.0762,
+          "percent": 1.29
         },
         {
           "function": "(program)",
           "file": "",
           "line": 0,
-          "selfMs": 167.083,
-          "msPerFrame": 0.04641,
-          "percent": 0.856
+          "selfMs": 184.142,
+          "msPerFrame": 0.05115,
+          "percent": 0.866
         },
         {
           "function": "closePath",
           "file": "",
           "line": 0,
-          "selfMs": 140.317,
-          "msPerFrame": 0.03898,
-          "percent": 0.719
+          "selfMs": 142.918,
+          "msPerFrame": 0.0397,
+          "percent": 0.672
+        },
+        {
+          "function": "settleSiegeDeaths",
+          "file": "http://127.0.0.1:46805/siege.js?v=35",
+          "line": 89,
+          "selfMs": 141.357,
+          "msPerFrame": 0.03927,
+          "percent": 0.664
         },
         {
           "function": "rebuildEnemyGrid",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 121,
-          "selfMs": 122.413,
-          "msPerFrame": 0.034,
-          "percent": 0.627
-        },
-        {
-          "function": "resolveRocksBeforeRing",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
-          "line": 190,
-          "selfMs": 110.027,
-          "msPerFrame": 0.03056,
-          "percent": 0.564
+          "selfMs": 138.164,
+          "msPerFrame": 0.03838,
+          "percent": 0.649
         }
       ],
       "allocationTop15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "sampledBytes": 734553488
+          "sampledBytes": 741866380
         },
         {
           "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 104,
-          "sampledBytes": 128897288
+          "sampledBytes": 129288556
         },
         {
           "function": "update__base",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 90,
-          "sampledBytes": 61096372
+          "sampledBytes": 48308324
         },
         {
           "function": "hypot",
           "file": "",
           "line": 0,
-          "sampledBytes": 40871848
+          "sampledBytes": 44534492
         },
         {
           "function": "next",
           "file": "",
           "line": 0,
-          "sampledBytes": 35564968
+          "sampledBytes": 38026220
         },
         {
           "function": "segmentDistSq",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 154,
-          "sampledBytes": 30315960
+          "sampledBytes": 21487776
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "sampledBytes": 8914624
+          "sampledBytes": 9570152
         },
         {
           "function": "drawBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 93,
-          "sampledBytes": 5309580
+          "sampledBytes": 6194544
         },
         {
           "function": "processRingEffects",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 53,
-          "sampledBytes": 4851148
-        },
-        {
-          "function": "ringDamage",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
-          "line": 45,
-          "sampledBytes": 3605460
+          "sampledBytes": 4982292
         },
         {
           "function": "updateCollisionRadii",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 86,
-          "sampledBytes": 3441376
+          "sampledBytes": 3474152
+        },
+        {
+          "function": "ringDamage",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
+          "line": 45,
+          "sampledBytes": 3441636
+        },
+        {
+          "function": "emitRingBullets",
+          "file": "http://127.0.0.1:46805/weapon-blk.js?v=1",
+          "line": 3,
+          "sampledBytes": 3086964
         },
         {
           "function": "drawRocks",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 68,
-          "sampledBytes": 3278420
+          "sampledBytes": 3015432
         },
         {
           "function": "entries",
           "file": "",
           "line": 0,
-          "sampledBytes": 2884688
+          "sampledBytes": 2753640
         },
         {
           "function": "sample",
           "file": "",
           "line": 14,
-          "sampledBytes": 2622412
-        },
-        {
-          "function": "emitRingBullets",
-          "file": "http://127.0.0.1:37535/weapon-blk.js?v=1",
-          "line": 3,
-          "sampledBytes": 2495712
+          "sampledBytes": 1901308
         }
       ],
       "allocationError": null,
       "heapBefore": {
-        "usedSize": 20187904,
-        "totalSize": 39129088,
-        "embedderHeapUsedSize": 6982800,
+        "usedSize": 14436840,
+        "totalSize": 30740480,
+        "embedderHeapUsedSize": 7172192,
         "backingStorageSize": 4847042
       },
       "heapAfter": {
-        "usedSize": 12282996,
+        "usedSize": 12282796,
         "totalSize": 49614848,
-        "embedderHeapUsedSize": 3680568,
+        "embedderHeapUsedSize": 3681168,
         "backingStorageSize": 4848774
       },
       "pageErrors": [],
@@ -604,244 +604,244 @@
       "stateDigest": "f7b5e5b22df02fa2",
       "scenario": "SLC",
       "repeat": 1,
-      "seconds": 17.237,
+      "seconds": 21.577,
       "simulatedSeconds": 60,
       "update": {
-        "meanMs": 1.80369,
-        "p95Ms": 3.3,
+        "meanMs": 2.36628,
+        "p95Ms": 4.6,
         "frames": 3600
       },
       "draw": {
-        "meanMs": 2.10761,
-        "p95Ms": 6.9,
+        "meanMs": 2.55803,
+        "p95Ms": 8.5,
         "frames": 3600
       },
-      "profileWallMs": 14656.116,
+      "profileWallMs": 18472.496,
       "top15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "selfMs": 3358.494,
-          "msPerFrame": 0.93292,
-          "percent": 22.915
+          "selfMs": 4421.061,
+          "msPerFrame": 1.22807,
+          "percent": 23.933
         },
         {
           "function": "restore",
           "file": "",
           "line": 0,
-          "selfMs": 2912.07,
-          "msPerFrame": 0.80891,
-          "percent": 19.869
+          "selfMs": 3326.122,
+          "msPerFrame": 0.92392,
+          "percent": 18.006
         },
         {
           "function": "drawImage",
           "file": "",
           "line": 0,
-          "selfMs": 2409.796,
-          "msPerFrame": 0.66939,
-          "percent": 16.442
+          "selfMs": 2906.555,
+          "msPerFrame": 0.80738,
+          "percent": 15.735
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "selfMs": 992.687,
-          "msPerFrame": 0.27575,
-          "percent": 6.773
+          "selfMs": 1453.688,
+          "msPerFrame": 0.4038,
+          "percent": 7.869
         },
         {
           "function": "updateSpatialGrid",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
           "line": 30,
-          "selfMs": 837.583,
-          "msPerFrame": 0.23266,
-          "percent": 5.715
+          "selfMs": 1118.6,
+          "msPerFrame": 0.31072,
+          "percent": 6.055
         },
         {
           "function": "resolveRocks",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 30,
-          "selfMs": 783.923,
-          "msPerFrame": 0.21776,
-          "percent": 5.349
+          "selfMs": 1078.67,
+          "msPerFrame": 0.29963,
+          "percent": 5.839
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 104,
+          "selfMs": 592.83,
+          "msPerFrame": 0.16468,
+          "percent": 3.209
         },
         {
           "function": "closePath",
           "file": "",
           "line": 0,
-          "selfMs": 535.08,
-          "msPerFrame": 0.14863,
-          "percent": 3.651
-        },
-        {
-          "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 104,
-          "selfMs": 522.894,
-          "msPerFrame": 0.14525,
-          "percent": 3.568
+          "selfMs": 571.205,
+          "msPerFrame": 0.15867,
+          "percent": 3.092
         },
         {
           "function": "(idle)",
           "file": "",
           "line": 0,
-          "selfMs": 376.236,
-          "msPerFrame": 0.10451,
-          "percent": 2.567
+          "selfMs": 452.604,
+          "msPerFrame": 0.12572,
+          "percent": 2.45
         },
         {
           "function": "(program)",
           "file": "",
           "line": 0,
-          "selfMs": 167.15,
-          "msPerFrame": 0.04643,
-          "percent": 1.14
+          "selfMs": 237.574,
+          "msPerFrame": 0.06599,
+          "percent": 1.286
         },
         {
           "function": "update__base",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 90,
-          "selfMs": 139.372,
-          "msPerFrame": 0.03871,
-          "percent": 0.951
-        },
-        {
-          "function": "resolveRocksBeforeRing",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
-          "line": 190,
-          "selfMs": 109.292,
-          "msPerFrame": 0.03036,
-          "percent": 0.746
-        },
-        {
-          "function": "settleSiegeDeaths",
-          "file": "http://127.0.0.1:37535/siege.js?v=35",
-          "line": 89,
-          "selfMs": 105.471,
-          "msPerFrame": 0.0293,
-          "percent": 0.72
+          "selfMs": 189.42,
+          "msPerFrame": 0.05262,
+          "percent": 1.025
         },
         {
           "function": "clearRect",
           "file": "",
           "line": 0,
-          "selfMs": 95.486,
-          "msPerFrame": 0.02652,
-          "percent": 0.652
+          "selfMs": 149.615,
+          "msPerFrame": 0.04156,
+          "percent": 0.81
         },
         {
-          "function": "drawBase",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 93,
-          "selfMs": 94.366,
-          "msPerFrame": 0.02621,
-          "percent": 0.644
+          "function": "resolveRocksBeforeRing",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
+          "line": 190,
+          "selfMs": 149.575,
+          "msPerFrame": 0.04155,
+          "percent": 0.81
+        },
+        {
+          "function": "save",
+          "file": "",
+          "line": 0,
+          "selfMs": 123.439,
+          "msPerFrame": 0.03429,
+          "percent": 0.668
+        },
+        {
+          "function": "settleSiegeDeaths",
+          "file": "http://127.0.0.1:46805/siege.js?v=35",
+          "line": 89,
+          "selfMs": 107.446,
+          "msPerFrame": 0.02985,
+          "percent": 0.582
         }
       ],
       "allocationTop15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "sampledBytes": 597888000
+          "sampledBytes": 595184936
         },
         {
           "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 104,
-          "sampledBytes": 37985064
+          "sampledBytes": 35801436
         },
         {
           "function": "next",
           "file": "",
           "line": 0,
-          "sampledBytes": 33083244
+          "sampledBytes": 34585780
         },
         {
           "function": "ringDamage",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 45,
-          "sampledBytes": 30122904
+          "sampledBytes": 29073888
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "sampledBytes": 14453344
+          "sampledBytes": 14846732
         },
         {
           "function": "hypot",
           "file": "",
           "line": 0,
-          "sampledBytes": 12978492
+          "sampledBytes": 12093600
         },
         {
           "function": "processRingEffects",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 53,
-          "sampledBytes": 4490592
-        },
-        {
-          "function": "updateCollisionRadii",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
-          "line": 86,
-          "sampledBytes": 4031312
+          "sampledBytes": 4523388
         },
         {
           "function": "ringList",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 31,
-          "sampledBytes": 3774468
+          "sampledBytes": 4010744
+        },
+        {
+          "function": "drawConvergenceAftermath",
+          "file": "http://127.0.0.1:46805/convergence-art.js?v=37",
+          "line": 13,
+          "sampledBytes": 3671884
+        },
+        {
+          "function": "updateCollisionRadii",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
+          "line": 86,
+          "sampledBytes": 3310332
         },
         {
           "function": "convergenceDamage",
-          "file": "http://127.0.0.1:37535/convergence-enemies.js?v=35",
+          "file": "http://127.0.0.1:46805/convergence-enemies.js?v=35",
           "line": 20,
-          "sampledBytes": 3277404
+          "sampledBytes": 3244620
         },
         {
           "function": "entries",
           "file": "",
           "line": 0,
-          "sampledBytes": 3179680
-        },
-        {
-          "function": "damageEnemy",
-          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
-          "line": 4,
-          "sampledBytes": 2949660
-        },
-        {
-          "function": "drawConvergenceAftermath",
-          "file": "http://127.0.0.1:37535/convergence-art.js?v=37",
-          "line": 13,
-          "sampledBytes": 2885044
+          "sampledBytes": 3081360
         },
         {
           "function": "sliceCast",
-          "file": "http://127.0.0.1:37535/weapon-slc.js?v=1",
+          "file": "http://127.0.0.1:46805/weapon-slc.js?v=1",
           "line": 9,
-          "sampledBytes": 2654956
+          "sampledBytes": 2786072
         },
         {
-          "function": "hitCircle",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 156,
-          "sampledBytes": 2622264
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 2758820
+        },
+        {
+          "function": "sample",
+          "file": "",
+          "line": 14,
+          "sampledBytes": 2753780
         }
       ],
       "allocationError": null,
       "heapBefore": {
-        "usedSize": 15288500,
-        "totalSize": 32051200,
-        "embedderHeapUsedSize": 5144160,
-        "backingStorageSize": 17429998
+        "usedSize": 23058756,
+        "totalSize": 39129088,
+        "embedderHeapUsedSize": 5905312,
+        "backingStorageSize": 17429981
       },
       "heapAfter": {
-        "usedSize": 16648328,
-        "totalSize": 50925568,
-        "embedderHeapUsedSize": 66870656,
+        "usedSize": 21230748,
+        "totalSize": 50663424,
+        "embedderHeapUsedSize": 61509264,
         "backingStorageSize": 4848828
       },
       "pageErrors": [],
@@ -897,245 +897,245 @@
       "stateDigest": "f7b5e5b22df02fa2",
       "scenario": "SLC",
       "repeat": 2,
-      "seconds": 17.938,
+      "seconds": 18.448,
       "simulatedSeconds": 60,
       "update": {
-        "meanMs": 1.87044,
-        "p95Ms": 3.4,
+        "meanMs": 1.92994,
+        "p95Ms": 3.7,
         "frames": 3600
       },
       "draw": {
-        "meanMs": 2.16233,
-        "p95Ms": 7.1,
+        "meanMs": 2.28222,
+        "p95Ms": 7.7,
         "frames": 3600
       },
-      "profileWallMs": 15072.09,
+      "profileWallMs": 15767.012,
       "top15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "selfMs": 3446.561,
-          "msPerFrame": 0.95738,
-          "percent": 22.867
+          "selfMs": 3624.497,
+          "msPerFrame": 1.0068,
+          "percent": 22.988
         },
         {
           "function": "restore",
           "file": "",
           "line": 0,
-          "selfMs": 2932.628,
-          "msPerFrame": 0.81462,
-          "percent": 19.457
+          "selfMs": 3157.855,
+          "msPerFrame": 0.87718,
+          "percent": 20.028
         },
         {
           "function": "drawImage",
           "file": "",
           "line": 0,
-          "selfMs": 2386.502,
-          "msPerFrame": 0.66292,
-          "percent": 15.834
+          "selfMs": 2483.094,
+          "msPerFrame": 0.68975,
+          "percent": 15.749
+        },
+        {
+          "function": "resolveRocksBeforeRing",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
+          "line": 190,
+          "selfMs": 1324.042,
+          "msPerFrame": 0.36779,
+          "percent": 8.398
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "selfMs": 1186.74,
-          "msPerFrame": 0.32965,
-          "percent": 7.874
+          "selfMs": 1175.373,
+          "msPerFrame": 0.32649,
+          "percent": 7.455
         },
         {
           "function": "updateSpatialGrid",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
           "line": 30,
-          "selfMs": 964.971,
-          "msPerFrame": 0.26805,
-          "percent": 6.402
-        },
-        {
-          "function": "resolveRocks",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 30,
-          "selfMs": 824.859,
-          "msPerFrame": 0.22913,
-          "percent": 5.473
-        },
-        {
-          "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 104,
-          "selfMs": 585.258,
-          "msPerFrame": 0.16257,
-          "percent": 3.883
+          "selfMs": 973.114,
+          "msPerFrame": 0.27031,
+          "percent": 6.172
         },
         {
           "function": "closePath",
           "file": "",
           "line": 0,
-          "selfMs": 544.378,
-          "msPerFrame": 0.15122,
-          "percent": 3.612
+          "selfMs": 564.44,
+          "msPerFrame": 0.15679,
+          "percent": 3.58
         },
         {
           "function": "(idle)",
           "file": "",
           "line": 0,
-          "selfMs": 364.258,
-          "msPerFrame": 0.10118,
-          "percent": 2.417
+          "selfMs": 376.333,
+          "msPerFrame": 0.10454,
+          "percent": 2.387
         },
         {
           "function": "(program)",
           "file": "",
           "line": 0,
-          "selfMs": 167.694,
-          "msPerFrame": 0.04658,
-          "percent": 1.113
-        },
-        {
-          "function": "resolveRocksBeforeRing",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
-          "line": 190,
-          "selfMs": 100.934,
-          "msPerFrame": 0.02804,
-          "percent": 0.67
+          "selfMs": 186.021,
+          "msPerFrame": 0.05167,
+          "percent": 1.18
         },
         {
           "function": "update__base",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 90,
-          "selfMs": 97.648,
-          "msPerFrame": 0.02712,
-          "percent": 0.648
+          "selfMs": 166.02,
+          "msPerFrame": 0.04612,
+          "percent": 1.053
+        },
+        {
+          "function": "markGridDirty",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
+          "line": 35,
+          "selfMs": 115.338,
+          "msPerFrame": 0.03204,
+          "percent": 0.732
+        },
+        {
+          "function": "drawBase",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 93,
+          "selfMs": 100.258,
+          "msPerFrame": 0.02785,
+          "percent": 0.636
+        },
+        {
+          "function": "admitSprite",
+          "file": "http://127.0.0.1:46805/performance.js?v=35",
+          "line": 11,
+          "selfMs": 93.946,
+          "msPerFrame": 0.0261,
+          "percent": 0.596
+        },
+        {
+          "function": "settleSiegeDeaths",
+          "file": "http://127.0.0.1:46805/siege.js?v=35",
+          "line": 89,
+          "selfMs": 91.562,
+          "msPerFrame": 0.02543,
+          "percent": 0.581
         },
         {
           "function": "clearRect",
           "file": "",
           "line": 0,
-          "selfMs": 91.694,
-          "msPerFrame": 0.02547,
-          "percent": 0.608
-        },
-        {
-          "function": "settleSiegeDeaths",
-          "file": "http://127.0.0.1:37535/siege.js?v=35",
-          "line": 89,
-          "selfMs": 89.952,
-          "msPerFrame": 0.02499,
-          "percent": 0.597
-        },
-        {
-          "function": "drawBase",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 93,
-          "selfMs": 88.831,
-          "msPerFrame": 0.02468,
-          "percent": 0.589
+          "selfMs": 90.404,
+          "msPerFrame": 0.02511,
+          "percent": 0.573
         }
       ],
       "allocationTop15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "sampledBytes": 594492344
-        },
-        {
-          "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 104,
-          "sampledBytes": 39236036
+          "sampledBytes": 555073156
         },
         {
           "function": "next",
           "file": "",
           "line": 0,
-          "sampledBytes": 34417364
+          "sampledBytes": 34253060
         },
         {
           "function": "ringDamage",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 45,
-          "sampledBytes": 28451496
+          "sampledBytes": 27468000
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "sampledBytes": 14453444
+          "sampledBytes": 15404008
         },
         {
           "function": "hypot",
           "file": "",
           "line": 0,
-          "sampledBytes": 12421344
+          "sampledBytes": 11340048
         },
         {
           "function": "processRingEffects",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 53,
-          "sampledBytes": 5310068
-        },
-        {
-          "function": "ringList",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
-          "line": 31,
-          "sampledBytes": 3496384
-        },
-        {
-          "function": "drawConvergenceAftermath",
-          "file": "http://127.0.0.1:37535/convergence-art.js?v=37",
-          "line": 13,
-          "sampledBytes": 3311200
+          "sampledBytes": 4818360
         },
         {
           "function": "updateCollisionRadii",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 86,
-          "sampledBytes": 3310284
+          "sampledBytes": 3834704
         },
         {
-          "function": "sliceCast",
-          "file": "http://127.0.0.1:37535/weapon-slc.js?v=1",
-          "line": 9,
-          "sampledBytes": 3179376
+          "function": "damageEnemy",
+          "file": "http://127.0.0.1:46805/system-combat.js?v=1",
+          "line": 4,
+          "sampledBytes": 3572364
         },
         {
           "function": "hitCircle",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 156,
-          "sampledBytes": 3015620
+          "sampledBytes": 3540068
+        },
+        {
+          "function": "ringList",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
+          "line": 31,
+          "sampledBytes": 3540012
+        },
+        {
+          "function": "drawConvergenceAftermath",
+          "file": "http://127.0.0.1:46805/convergence-art.js?v=37",
+          "line": 13,
+          "sampledBytes": 3442368
+        },
+        {
+          "function": "sliceCast",
+          "file": "http://127.0.0.1:46805/weapon-slc.js?v=1",
+          "line": 9,
+          "sampledBytes": 3376072
         },
         {
           "function": "sample",
           "file": "",
           "line": 14,
-          "sampledBytes": 2917512
-        },
-        {
-          "function": "damageEnemy",
-          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
-          "line": 4,
-          "sampledBytes": 2884116
+          "sampledBytes": 3015956
         },
         {
           "function": "convergenceDamage",
-          "file": "http://127.0.0.1:37535/convergence-enemies.js?v=35",
+          "file": "http://127.0.0.1:46805/convergence-enemies.js?v=35",
           "line": 20,
-          "sampledBytes": 2818560
+          "sampledBytes": 3015216
+        },
+        {
+          "function": "entries",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 2556984
         }
       ],
       "allocationError": null,
       "heapBefore": {
-        "usedSize": 11368576,
-        "totalSize": 30740480,
-        "embedderHeapUsedSize": 4231952,
-        "backingStorageSize": 17429947
+        "usedSize": 16065700,
+        "totalSize": 40177664,
+        "embedderHeapUsedSize": 5400288,
+        "backingStorageSize": 17429981
       },
       "heapAfter": {
-        "usedSize": 25676604,
-        "totalSize": 49090560,
-        "embedderHeapUsedSize": 13261224,
-        "backingStorageSize": 4848828
+        "usedSize": 12525944,
+        "totalSize": 49614848,
+        "embedderHeapUsedSize": 3699112,
+        "backingStorageSize": 4848794
       },
       "pageErrors": [],
       "peaks": {
@@ -1190,244 +1190,244 @@
       "stateDigest": "102be3fbf6eba0ef",
       "scenario": "SWP",
       "repeat": 1,
-      "seconds": 20.366,
+      "seconds": 17.303,
       "simulatedSeconds": 60,
       "update": {
-        "meanMs": 2.84542,
-        "p95Ms": 5.5,
+        "meanMs": 2.20053,
+        "p95Ms": 4.2,
         "frames": 3600
       },
       "draw": {
-        "meanMs": 1.91975,
-        "p95Ms": 6.8,
+        "meanMs": 1.70608,
+        "p95Ms": 6.2,
         "frames": 3600
       },
-      "profileWallMs": 17690.132,
+      "profileWallMs": 14559.158,
       "top15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "selfMs": 4873.358,
-          "msPerFrame": 1.35371,
-          "percent": 27.548
+          "selfMs": 3790.705,
+          "msPerFrame": 1.05297,
+          "percent": 26.037
         },
         {
           "function": "restore",
           "file": "",
           "line": 0,
-          "selfMs": 3131.592,
-          "msPerFrame": 0.86989,
-          "percent": 17.702
-        },
-        {
-          "function": "updateSpatialGrid",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
-          "line": 30,
-          "selfMs": 1822.551,
-          "msPerFrame": 0.50626,
-          "percent": 10.303
+          "selfMs": 2989.526,
+          "msPerFrame": 0.83042,
+          "percent": 20.534
         },
         {
           "function": "drawImage",
           "file": "",
           "line": 0,
-          "selfMs": 1688.523,
-          "msPerFrame": 0.46903,
-          "percent": 9.545
+          "selfMs": 1551.999,
+          "msPerFrame": 0.43111,
+          "percent": 10.66
+        },
+        {
+          "function": "updateSpatialGrid",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
+          "line": 30,
+          "selfMs": 1334.782,
+          "msPerFrame": 0.37077,
+          "percent": 9.168
         },
         {
           "function": "resolveRocks",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 30,
-          "selfMs": 1125.533,
-          "msPerFrame": 0.31265,
-          "percent": 6.362
+          "selfMs": 954.092,
+          "msPerFrame": 0.26503,
+          "percent": 6.553
         },
         {
           "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 104,
-          "selfMs": 1062.022,
-          "msPerFrame": 0.29501,
-          "percent": 6.003
+          "selfMs": 792.037,
+          "msPerFrame": 0.22001,
+          "percent": 5.44
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "selfMs": 1047.937,
-          "msPerFrame": 0.29109,
-          "percent": 5.924
+          "selfMs": 761.932,
+          "msPerFrame": 0.21165,
+          "percent": 5.233
         },
         {
           "function": "(idle)",
           "file": "",
           "line": 0,
-          "selfMs": 319.604,
-          "msPerFrame": 0.08878,
-          "percent": 1.807
-        },
-        {
-          "function": "update__base",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 90,
-          "selfMs": 184.278,
-          "msPerFrame": 0.05119,
-          "percent": 1.042
+          "selfMs": 265.522,
+          "msPerFrame": 0.07376,
+          "percent": 1.824
         },
         {
           "function": "(program)",
           "file": "",
           "line": 0,
-          "selfMs": 179.958,
-          "msPerFrame": 0.04999,
-          "percent": 1.017
+          "selfMs": 187.658,
+          "msPerFrame": 0.05213,
+          "percent": 1.289
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 90,
+          "selfMs": 173.229,
+          "msPerFrame": 0.04812,
+          "percent": 1.19
         },
         {
           "function": "closePath",
           "file": "",
           "line": 0,
-          "selfMs": 157.785,
-          "msPerFrame": 0.04383,
-          "percent": 0.892
+          "selfMs": 150.44,
+          "msPerFrame": 0.04179,
+          "percent": 1.033
+        },
+        {
+          "function": "rebuildEnemyGrid",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 121,
+          "selfMs": 115.555,
+          "msPerFrame": 0.0321,
+          "percent": 0.794
+        },
+        {
+          "function": "resolveRocksBeforeRing",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
+          "line": 190,
+          "selfMs": 97.494,
+          "msPerFrame": 0.02708,
+          "percent": 0.67
+        },
+        {
+          "function": "settleSiegeDeaths",
+          "file": "http://127.0.0.1:46805/siege.js?v=35",
+          "line": 89,
+          "selfMs": 95.625,
+          "msPerFrame": 0.02656,
+          "percent": 0.657
         },
         {
           "function": "save",
           "file": "",
           "line": 0,
-          "selfMs": 145.737,
-          "msPerFrame": 0.04048,
-          "percent": 0.824
-        },
-        {
-          "function": "markGridDirty",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
-          "line": 35,
-          "selfMs": 143.163,
-          "msPerFrame": 0.03977,
-          "percent": 0.809
-        },
-        {
-          "function": "rebuildEnemyGrid",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 121,
-          "selfMs": 137.155,
-          "msPerFrame": 0.0381,
-          "percent": 0.775
-        },
-        {
-          "function": "resolveRocksBeforeRing",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
-          "line": 190,
-          "selfMs": 131.178,
-          "msPerFrame": 0.03644,
-          "percent": 0.742
+          "selfMs": 95.063,
+          "msPerFrame": 0.02641,
+          "percent": 0.653
         }
       ],
       "allocationTop15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "sampledBytes": 746706256
+          "sampledBytes": 741951852
         },
         {
           "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 104,
-          "sampledBytes": 129578032
+          "sampledBytes": 127303012
         },
         {
           "function": "hypot",
           "file": "",
           "line": 0,
-          "sampledBytes": 45396404
+          "sampledBytes": 43392780
         },
         {
           "function": "next",
           "file": "",
           "line": 0,
-          "sampledBytes": 33799952
+          "sampledBytes": 35400300
         },
         {
           "function": "ringDamage",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 45,
-          "sampledBytes": 19764960
+          "sampledBytes": 19142292
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "sampledBytes": 8521308
+          "sampledBytes": 10979512
         },
         {
           "function": "processRingEffects",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 53,
-          "sampledBytes": 4293952
+          "sampledBytes": 5670632
         },
         {
           "function": "updateCollisionRadii",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 86,
-          "sampledBytes": 3769176
+          "sampledBytes": 3539708
+        },
+        {
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 3171244
+        },
+        {
+          "function": "hitSegmentBase",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 155,
+          "sampledBytes": 2786144
         },
         {
           "function": "entries",
           "file": "",
           "line": 0,
-          "sampledBytes": 3114128
+          "sampledBytes": 2720672
         },
         {
-          "function": "hitSegmentBase",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 155,
-          "sampledBytes": 3015584
-        },
-        {
-          "function": "convergenceDamage",
-          "file": "http://127.0.0.1:37535/convergence-enemies.js?v=35",
-          "line": 20,
-          "sampledBytes": 2458044
+          "function": "damageEnemy",
+          "file": "http://127.0.0.1:46805/system-combat.js?v=1",
+          "line": 4,
+          "sampledBytes": 2523600
         },
         {
           "function": "sample",
           "file": "",
           "line": 14,
-          "sampledBytes": 2360404
-        },
-        {
-          "function": "drawRocks",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
-          "line": 68,
-          "sampledBytes": 2303408
+          "sampledBytes": 2458576
         },
         {
           "function": "drawConvergenceAftermath",
-          "file": "http://127.0.0.1:37535/convergence-art.js?v=37",
+          "file": "http://127.0.0.1:46805/convergence-art.js?v=37",
           "line": 13,
-          "sampledBytes": 2163712
+          "sampledBytes": 2163724
         },
         {
-          "function": "damageEnemy",
-          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
-          "line": 4,
-          "sampledBytes": 1933668
+          "function": "convergenceDamage",
+          "file": "http://127.0.0.1:46805/convergence-enemies.js?v=35",
+          "line": 20,
+          "sampledBytes": 2031996
         }
       ],
       "allocationError": null,
       "heapBefore": {
-        "usedSize": 11307792,
+        "usedSize": 11306568,
         "totalSize": 30478336,
-        "embedderHeapUsedSize": 4524096,
+        "embedderHeapUsedSize": 4234528,
         "backingStorageSize": 17429952
       },
       "heapAfter": {
-        "usedSize": 14724144,
-        "totalSize": 48304128,
-        "embedderHeapUsedSize": 18608280,
+        "usedSize": 18986856,
+        "totalSize": 47517696,
+        "embedderHeapUsedSize": 30318792,
         "backingStorageSize": 4848851
       },
       "pageErrors": [],
@@ -1483,244 +1483,244 @@
       "stateDigest": "102be3fbf6eba0ef",
       "scenario": "SWP",
       "repeat": 2,
-      "seconds": 18.438,
+      "seconds": 17.652,
       "simulatedSeconds": 60,
       "update": {
-        "meanMs": 2.42578,
-        "p95Ms": 4.3,
+        "meanMs": 2.21094,
+        "p95Ms": 3.9,
         "frames": 3600
       },
       "draw": {
-        "meanMs": 1.79075,
-        "p95Ms": 6.4,
+        "meanMs": 1.70622,
+        "p95Ms": 5.9,
         "frames": 3600
       },
-      "profileWallMs": 15695.423,
+      "profileWallMs": 14616.736,
       "top15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "selfMs": 4155.984,
-          "msPerFrame": 1.15444,
-          "percent": 26.479
+          "selfMs": 3680.0,
+          "msPerFrame": 1.02222,
+          "percent": 25.177
         },
         {
           "function": "restore",
           "file": "",
           "line": 0,
-          "selfMs": 3022.915,
-          "msPerFrame": 0.8397,
-          "percent": 19.26
+          "selfMs": 2979.964,
+          "msPerFrame": 0.82777,
+          "percent": 20.387
         },
         {
           "function": "drawImage",
           "file": "",
           "line": 0,
-          "selfMs": 1640.295,
-          "msPerFrame": 0.45564,
-          "percent": 10.451
+          "selfMs": 1537.209,
+          "msPerFrame": 0.427,
+          "percent": 10.517
         },
         {
           "function": "updateSpatialGrid",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
           "line": 30,
-          "selfMs": 1526.977,
-          "msPerFrame": 0.42416,
-          "percent": 9.729
+          "selfMs": 1341.342,
+          "msPerFrame": 0.37259,
+          "percent": 9.177
         },
         {
           "function": "resolveRocks",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 30,
-          "selfMs": 978.456,
-          "msPerFrame": 0.27179,
-          "percent": 6.234
-        },
-        {
-          "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 123,
-          "selfMs": 977.637,
-          "msPerFrame": 0.27157,
-          "percent": 6.229
+          "selfMs": 964.259,
+          "msPerFrame": 0.26785,
+          "percent": 6.597
         },
         {
           "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 104,
-          "selfMs": 930.96,
-          "msPerFrame": 0.2586,
-          "percent": 5.931
+          "selfMs": 785.746,
+          "msPerFrame": 0.21826,
+          "percent": 5.376
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 123,
+          "selfMs": 716.812,
+          "msPerFrame": 0.19911,
+          "percent": 4.904
         },
         {
           "function": "(idle)",
           "file": "",
           "line": 0,
-          "selfMs": 290.866,
-          "msPerFrame": 0.0808,
-          "percent": 1.853
+          "selfMs": 302.886,
+          "msPerFrame": 0.08414,
+          "percent": 2.072
         },
         {
           "function": "(program)",
           "file": "",
           "line": 0,
-          "selfMs": 186.368,
-          "msPerFrame": 0.05177,
-          "percent": 1.187
-        },
-        {
-          "function": "markGridDirty",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
-          "line": 35,
-          "selfMs": 173.417,
-          "msPerFrame": 0.04817,
-          "percent": 1.105
+          "selfMs": 187.773,
+          "msPerFrame": 0.05216,
+          "percent": 1.285
         },
         {
           "function": "update__base",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 90,
-          "selfMs": 169.378,
-          "msPerFrame": 0.04705,
-          "percent": 1.079
+          "selfMs": 180.334,
+          "msPerFrame": 0.05009,
+          "percent": 1.234
         },
         {
           "function": "closePath",
           "file": "",
           "line": 0,
-          "selfMs": 148.58,
-          "msPerFrame": 0.04127,
-          "percent": 0.947
+          "selfMs": 159.594,
+          "msPerFrame": 0.04433,
+          "percent": 1.092
         },
         {
           "function": "rebuildEnemyGrid",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 121,
-          "selfMs": 132.205,
-          "msPerFrame": 0.03672,
-          "percent": 0.842
+          "selfMs": 149.468,
+          "msPerFrame": 0.04152,
+          "percent": 1.023
         },
         {
-          "function": "save",
-          "file": "",
-          "line": 0,
-          "selfMs": 117.934,
-          "msPerFrame": 0.03276,
-          "percent": 0.751
+          "function": "resolveRocksBeforeRing",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
+          "line": 190,
+          "selfMs": 136.588,
+          "msPerFrame": 0.03794,
+          "percent": 0.934
+        },
+        {
+          "function": "admitSprite",
+          "file": "http://127.0.0.1:46805/performance.js?v=35",
+          "line": 11,
+          "selfMs": 113.382,
+          "msPerFrame": 0.03149,
+          "percent": 0.776
         },
         {
           "function": "drawBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 93,
-          "selfMs": 90.463,
-          "msPerFrame": 0.02513,
-          "percent": 0.576
+          "selfMs": 99.675,
+          "msPerFrame": 0.02769,
+          "percent": 0.682
         }
       ],
       "allocationTop15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "sampledBytes": 737945468
+          "sampledBytes": 743672924
         },
         {
           "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 104,
-          "sampledBytes": 129236388
+          "sampledBytes": 131639160
         },
         {
           "function": "hypot",
           "file": "",
           "line": 0,
-          "sampledBytes": 45720552
-        },
-        {
-          "function": "next",
-          "file": "",
-          "line": 0,
-          "sampledBytes": 33663060
+          "sampledBytes": 43294812
         },
         {
           "function": "ringDamage",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 45,
-          "sampledBytes": 20355132
+          "sampledBytes": 19797828
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "sampledBytes": 11012204
+          "sampledBytes": 10815548
         },
         {
           "function": "processRingEffects",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 53,
-          "sampledBytes": 4031712
-        },
-        {
-          "function": "drawRocks",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
-          "line": 68,
-          "sampledBytes": 3752464
+          "sampledBytes": 4851168
         },
         {
           "function": "updateCollisionRadii",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 86,
-          "sampledBytes": 3506968
+          "sampledBytes": 3080872
         },
         {
           "function": "entries",
           "file": "",
           "line": 0,
-          "sampledBytes": 2622432
+          "sampledBytes": 2950240
+        },
+        {
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 2925928
         },
         {
           "function": "hitSegmentBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 155,
-          "sampledBytes": 2458340
+          "sampledBytes": 2556684
+        },
+        {
+          "function": "drawConvergenceAftermath",
+          "file": "http://127.0.0.1:46805/convergence-art.js?v=37",
+          "line": 13,
+          "sampledBytes": 2458756
         },
         {
           "function": "sample",
           "file": "",
           "line": 14,
-          "sampledBytes": 2294660
-        },
-        {
-          "function": "damageEnemy",
-          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
-          "line": 4,
-          "sampledBytes": 2294184
+          "sampledBytes": 2393084
         },
         {
           "function": "convergenceDamage",
-          "file": "http://127.0.0.1:37535/convergence-enemies.js?v=35",
+          "file": "http://127.0.0.1:46805/convergence-enemies.js?v=35",
           "line": 20,
-          "sampledBytes": 1966440
+          "sampledBytes": 2359728
         },
         {
-          "function": "drawConvergenceAftermath",
-          "file": "http://127.0.0.1:37535/convergence-art.js?v=37",
-          "line": 13,
-          "sampledBytes": 1835884
+          "function": "next",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 2065080
+        },
+        {
+          "function": "damageEnemy",
+          "file": "http://127.0.0.1:46805/system-combat.js?v=1",
+          "line": 4,
+          "sampledBytes": 1999212
         }
       ],
       "allocationError": null,
       "heapBefore": {
-        "usedSize": 11303676,
-        "totalSize": 30740480,
-        "embedderHeapUsedSize": 3749744,
+        "usedSize": 11304144,
+        "totalSize": 30216192,
+        "embedderHeapUsedSize": 4522336,
         "backingStorageSize": 17429952
       },
       "heapAfter": {
-        "usedSize": 12833884,
-        "totalSize": 48304128,
-        "embedderHeapUsedSize": 18299888,
+        "usedSize": 19874928,
+        "totalSize": 51712000,
+        "embedderHeapUsedSize": 34438128,
         "backingStorageSize": 4848851
       },
       "pageErrors": [],
@@ -1776,244 +1776,244 @@
       "stateDigest": "b0b169306f349251",
       "scenario": "NAM",
       "repeat": 1,
-      "seconds": 15.339,
+      "seconds": 16.068,
       "simulatedSeconds": 60,
       "update": {
-        "meanMs": 1.40586,
-        "p95Ms": 3.6,
+        "meanMs": 1.40944,
+        "p95Ms": 3.5,
         "frames": 3600
       },
       "draw": {
-        "meanMs": 1.94344,
+        "meanMs": 2.03125,
         "p95Ms": 6.5,
         "frames": 3600
       },
-      "profileWallMs": 12724.416,
+      "profileWallMs": 13106.602,
       "top15": [
         {
           "function": "restore",
           "file": "",
           "line": 0,
-          "selfMs": 3455.436,
-          "msPerFrame": 0.95984,
-          "percent": 27.156
+          "selfMs": 3614.901,
+          "msPerFrame": 1.00414,
+          "percent": 27.581
         },
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "selfMs": 2808.591,
-          "msPerFrame": 0.78016,
-          "percent": 22.072
+          "selfMs": 2858.359,
+          "msPerFrame": 0.79399,
+          "percent": 21.809
         },
         {
           "function": "drawImage",
           "file": "",
           "line": 0,
-          "selfMs": 1873.585,
-          "msPerFrame": 0.52044,
-          "percent": 14.724
+          "selfMs": 1958.175,
+          "msPerFrame": 0.54394,
+          "percent": 14.94
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "selfMs": 780.405,
-          "msPerFrame": 0.21678,
-          "percent": 6.133
+          "selfMs": 725.394,
+          "msPerFrame": 0.2015,
+          "percent": 5.535
         },
         {
           "function": "updateSpatialGrid",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
           "line": 30,
-          "selfMs": 723.285,
-          "msPerFrame": 0.20091,
-          "percent": 5.684
+          "selfMs": 715.142,
+          "msPerFrame": 0.19865,
+          "percent": 5.456
         },
         {
           "function": "(idle)",
           "file": "",
           "line": 0,
-          "selfMs": 469.427,
-          "msPerFrame": 0.1304,
-          "percent": 3.689
+          "selfMs": 488.329,
+          "msPerFrame": 0.13565,
+          "percent": 3.726
         },
         {
           "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 104,
-          "selfMs": 441.992,
-          "msPerFrame": 0.12278,
-          "percent": 3.474
-        },
-        {
-          "function": "unlinkGrid",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
-          "line": 29,
-          "selfMs": 205.361,
-          "msPerFrame": 0.05704,
-          "percent": 1.614
-        },
-        {
-          "function": "closePath",
-          "file": "",
-          "line": 0,
-          "selfMs": 184.975,
-          "msPerFrame": 0.05138,
-          "percent": 1.454
+          "selfMs": 249.276,
+          "msPerFrame": 0.06924,
+          "percent": 1.902
         },
         {
           "function": "(program)",
           "file": "",
           "line": 0,
-          "selfMs": 141.961,
-          "msPerFrame": 0.03943,
-          "percent": 1.116
+          "selfMs": 193.544,
+          "msPerFrame": 0.05376,
+          "percent": 1.477
         },
         {
-          "function": "update__base",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 90,
-          "selfMs": 94.882,
-          "msPerFrame": 0.02636,
-          "percent": 0.746
+          "function": "closePath",
+          "file": "",
+          "line": 0,
+          "selfMs": 178.706,
+          "msPerFrame": 0.04964,
+          "percent": 1.363
         },
         {
-          "function": "markGridDirty",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
-          "line": 35,
-          "selfMs": 94.27,
-          "msPerFrame": 0.02619,
-          "percent": 0.741
-        },
-        {
-          "function": "settleSiegeDeaths",
-          "file": "http://127.0.0.1:37535/siege.js?v=35",
-          "line": 89,
-          "selfMs": 88.834,
-          "msPerFrame": 0.02468,
-          "percent": 0.698
-        },
-        {
-          "function": "drawBase",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 93,
-          "selfMs": 84.611,
-          "msPerFrame": 0.0235,
-          "percent": 0.665
+          "function": "unlinkGrid",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
+          "line": 29,
+          "selfMs": 166.979,
+          "msPerFrame": 0.04638,
+          "percent": 1.274
         },
         {
           "function": "save",
           "file": "",
           "line": 0,
-          "selfMs": 81.543,
-          "msPerFrame": 0.02265,
-          "percent": 0.641
+          "selfMs": 157.925,
+          "msPerFrame": 0.04387,
+          "percent": 1.205
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 90,
+          "selfMs": 116.475,
+          "msPerFrame": 0.03235,
+          "percent": 0.889
+        },
+        {
+          "function": "markGridDirty",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
+          "line": 35,
+          "selfMs": 110.521,
+          "msPerFrame": 0.0307,
+          "percent": 0.843
+        },
+        {
+          "function": "nearbyRocks",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 120,
+          "selfMs": 101.513,
+          "msPerFrame": 0.0282,
+          "percent": 0.775
+        },
+        {
+          "function": "settleSiegeDeaths",
+          "file": "http://127.0.0.1:46805/siege.js?v=35",
+          "line": 89,
+          "selfMs": 99.215,
+          "msPerFrame": 0.02756,
+          "percent": 0.757
         }
       ],
       "allocationTop15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "sampledBytes": 392596180
-        },
-        {
-          "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 104,
-          "sampledBytes": 71106948
+          "sampledBytes": 412229228
         },
         {
           "function": "next",
           "file": "",
           "line": 0,
-          "sampledBytes": 35170840
+          "sampledBytes": 37302024
         },
         {
           "function": "hypot",
           "file": "",
           "line": 0,
-          "sampledBytes": 20909808
-        },
-        {
-          "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 123,
-          "sampledBytes": 11077692
+          "sampledBytes": 21561880
         },
         {
           "function": "drawSiegeNAM",
-          "file": "http://127.0.0.1:37535/weapon-nam.js?v=1",
+          "file": "http://127.0.0.1:46805/weapon-nam.js?v=1",
           "line": 32,
-          "sampledBytes": 10029268
+          "sampledBytes": 11438488
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 123,
+          "sampledBytes": 10389472
         },
         {
           "function": "processRingEffects",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 53,
-          "sampledBytes": 4949508
+          "sampledBytes": 4523388
         },
         {
           "function": "updateCollisionRadii",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 86,
-          "sampledBytes": 4064120
+          "sampledBytes": 3506980
         },
         {
           "function": "drawNabIntake",
-          "file": "http://127.0.0.1:37535/weapon-nam.js?v=1",
+          "file": "http://127.0.0.1:46805/weapon-nam.js?v=1",
           "line": 5,
-          "sampledBytes": 3310572
-        },
-        {
-          "function": "drawRocks",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
-          "line": 68,
-          "sampledBytes": 3280552
+          "sampledBytes": 3441532
         },
         {
           "function": "detonateConvergenceNAM",
-          "file": "http://127.0.0.1:37535/weapon-nam.js?v=1",
+          "file": "http://127.0.0.1:46805/weapon-nam.js?v=1",
           "line": 14,
-          "sampledBytes": 2723584
+          "sampledBytes": 2850888
         },
         {
-          "function": "entries",
-          "file": "",
-          "line": 0,
-          "sampledBytes": 2622432
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 2589380
         },
         {
           "function": "sample",
           "file": "",
           "line": 14,
-          "sampledBytes": 2294728
+          "sampledBytes": 2524328
+        },
+        {
+          "function": "entries",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 2491424
         },
         {
           "function": "ringDamage",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 45,
-          "sampledBytes": 2228808
+          "sampledBytes": 2425452
         },
         {
           "function": "drawConvergenceAftermath",
-          "file": "http://127.0.0.1:37535/convergence-art.js?v=37",
+          "file": "http://127.0.0.1:46805/convergence-art.js?v=37",
           "line": 13,
-          "sampledBytes": 1639204
+          "sampledBytes": 1868744
+        },
+        {
+          "function": "captureRingNAM",
+          "file": "http://127.0.0.1:46805/weapon-nam.js?v=1",
+          "line": 13,
+          "sampledBytes": 1638696
         }
       ],
       "allocationError": null,
       "heapBefore": {
-        "usedSize": 11691068,
-        "totalSize": 31789056,
-        "embedderHeapUsedSize": 6304760,
-        "backingStorageSize": 4847040
+        "usedSize": 11426204,
+        "totalSize": 30740480,
+        "embedderHeapUsedSize": 4489064,
+        "backingStorageSize": 17429918
       },
       "heapAfter": {
-        "usedSize": 16623608,
+        "usedSize": 27330868,
         "totalSize": 50925568,
-        "embedderHeapUsedSize": 38990352,
+        "embedderHeapUsedSize": 52031864,
         "backingStorageSize": 4848824
       },
       "pageErrors": [],
@@ -2069,244 +2069,244 @@
       "stateDigest": "b0b169306f349251",
       "scenario": "NAM",
       "repeat": 2,
-      "seconds": 15.603,
+      "seconds": 16.507,
       "simulatedSeconds": 60,
       "update": {
-        "meanMs": 1.43542,
-        "p95Ms": 3.6,
+        "meanMs": 1.47436,
+        "p95Ms": 3.8,
         "frames": 3600
       },
       "draw": {
-        "meanMs": 1.93108,
-        "p95Ms": 6.3,
+        "meanMs": 2.02103,
+        "p95Ms": 6.7,
         "frames": 3600
       },
-      "profileWallMs": 12789.549,
+      "profileWallMs": 13262.81,
       "top15": [
         {
           "function": "restore",
           "file": "",
           "line": 0,
-          "selfMs": 3424.084,
-          "msPerFrame": 0.95113,
-          "percent": 26.773
+          "selfMs": 3587.643,
+          "msPerFrame": 0.99657,
+          "percent": 27.05
         },
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "selfMs": 2877.803,
-          "msPerFrame": 0.79939,
-          "percent": 22.501
+          "selfMs": 2942.393,
+          "msPerFrame": 0.81733,
+          "percent": 22.185
         },
         {
           "function": "drawImage",
           "file": "",
           "line": 0,
-          "selfMs": 1908.471,
-          "msPerFrame": 0.53013,
-          "percent": 14.922
+          "selfMs": 1893.445,
+          "msPerFrame": 0.52596,
+          "percent": 14.276
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "selfMs": 760.635,
-          "msPerFrame": 0.21129,
-          "percent": 5.947
+          "selfMs": 787.123,
+          "msPerFrame": 0.21865,
+          "percent": 5.935
         },
         {
           "function": "updateSpatialGrid",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
           "line": 30,
-          "selfMs": 653.519,
-          "msPerFrame": 0.18153,
-          "percent": 5.11
+          "selfMs": 784.867,
+          "msPerFrame": 0.21802,
+          "percent": 5.918
         },
         {
           "function": "(idle)",
           "file": "",
           "line": 0,
-          "selfMs": 462.959,
-          "msPerFrame": 0.1286,
-          "percent": 3.62
+          "selfMs": 450.629,
+          "msPerFrame": 0.12517,
+          "percent": 3.398
         },
         {
           "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 104,
-          "selfMs": 449.434,
-          "msPerFrame": 0.12484,
-          "percent": 3.514
+          "selfMs": 423.004,
+          "msPerFrame": 0.1175,
+          "percent": 3.189
         },
         {
           "function": "unlinkGrid",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
           "line": 29,
-          "selfMs": 218.66,
-          "msPerFrame": 0.06074,
-          "percent": 1.71
+          "selfMs": 230.45,
+          "msPerFrame": 0.06401,
+          "percent": 1.738
         },
         {
           "function": "closePath",
           "file": "",
           "line": 0,
-          "selfMs": 182.511,
-          "msPerFrame": 0.0507,
-          "percent": 1.427
+          "selfMs": 199.107,
+          "msPerFrame": 0.05531,
+          "percent": 1.501
         },
         {
           "function": "(program)",
           "file": "",
           "line": 0,
-          "selfMs": 167.811,
-          "msPerFrame": 0.04661,
-          "percent": 1.312
+          "selfMs": 189.788,
+          "msPerFrame": 0.05272,
+          "percent": 1.431
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 90,
+          "selfMs": 110.502,
+          "msPerFrame": 0.03069,
+          "percent": 0.833
         },
         {
           "function": "markGridDirty",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
           "line": 35,
-          "selfMs": 120.254,
-          "msPerFrame": 0.0334,
-          "percent": 0.94
+          "selfMs": 102.578,
+          "msPerFrame": 0.02849,
+          "percent": 0.773
         },
         {
           "function": "save",
           "file": "",
           "line": 0,
-          "selfMs": 119.638,
-          "msPerFrame": 0.03323,
-          "percent": 0.935
-        },
-        {
-          "function": "update__base",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 90,
-          "selfMs": 105.036,
-          "msPerFrame": 0.02918,
-          "percent": 0.821
-        },
-        {
-          "function": "settleSiegeDeaths",
-          "file": "http://127.0.0.1:37535/siege.js?v=35",
-          "line": 89,
-          "selfMs": 101.875,
-          "msPerFrame": 0.0283,
-          "percent": 0.797
+          "selfMs": 101.047,
+          "msPerFrame": 0.02807,
+          "percent": 0.762
         },
         {
           "function": "drawBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 93,
-          "selfMs": 80.537,
-          "msPerFrame": 0.02237,
-          "percent": 0.63
+          "selfMs": 95.864,
+          "msPerFrame": 0.02663,
+          "percent": 0.723
+        },
+        {
+          "function": "settleSiegeDeaths",
+          "file": "http://127.0.0.1:46805/siege.js?v=35",
+          "line": 89,
+          "selfMs": 75.768,
+          "msPerFrame": 0.02105,
+          "percent": 0.571
         }
       ],
       "allocationTop15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "sampledBytes": 390259228
+          "sampledBytes": 390385616
         },
         {
           "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 104,
-          "sampledBytes": 68409848
+          "sampledBytes": 67488912
         },
         {
           "function": "next",
           "file": "",
           "line": 0,
-          "sampledBytes": 36776980
+          "sampledBytes": 36088620
         },
         {
           "function": "hypot",
           "file": "",
           "line": 0,
-          "sampledBytes": 23957796
+          "sampledBytes": 23171208
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "sampledBytes": 11864372
+          "sampledBytes": 11733280
         },
         {
           "function": "drawSiegeNAM",
-          "file": "http://127.0.0.1:37535/weapon-nam.js?v=1",
+          "file": "http://127.0.0.1:46805/weapon-nam.js?v=1",
           "line": 32,
-          "sampledBytes": 11438460
+          "sampledBytes": 11372988
         },
         {
           "function": "processRingEffects",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 53,
-          "sampledBytes": 4457824
+          "sampledBytes": 5408388
         },
         {
           "function": "drawNabIntake",
-          "file": "http://127.0.0.1:37535/weapon-nam.js?v=1",
+          "file": "http://127.0.0.1:46805/weapon-nam.js?v=1",
           "line": 5,
-          "sampledBytes": 3572748
-        },
-        {
-          "function": "updateCollisionRadii",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
-          "line": 86,
-          "sampledBytes": 3441412
-        },
-        {
-          "function": "detonateConvergenceNAM",
-          "file": "http://127.0.0.1:37535/weapon-nam.js?v=1",
-          "line": 14,
-          "sampledBytes": 2920868
-        },
-        {
-          "function": "drawRocks",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
-          "line": 68,
-          "sampledBytes": 2641648
+          "sampledBytes": 3376008
         },
         {
           "function": "entries",
           "file": "",
           "line": 0,
-          "sampledBytes": 2589472
+          "sampledBytes": 3146952
+        },
+        {
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 3121496
+        },
+        {
+          "function": "updateCollisionRadii",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
+          "line": 86,
+          "sampledBytes": 2785860
         },
         {
           "function": "sample",
           "file": "",
           "line": 14,
-          "sampledBytes": 2425872
-        },
-        {
-          "function": "captureRingNAM",
-          "file": "http://127.0.0.1:37535/weapon-nam.js?v=1",
-          "line": 13,
-          "sampledBytes": 2130312
+          "sampledBytes": 2425712
         },
         {
           "function": "ringDamage",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 45,
-          "sampledBytes": 1671636
+          "sampledBytes": 2425488
+        },
+        {
+          "function": "detonateConvergenceNAM",
+          "file": "http://127.0.0.1:46805/weapon-nam.js?v=1",
+          "line": 14,
+          "sampledBytes": 2415500
+        },
+        {
+          "function": "updateAbilityDock",
+          "file": "http://127.0.0.1:46805/moon.js?v=35",
+          "line": 26,
+          "sampledBytes": 1934096
         }
       ],
       "allocationError": null,
       "heapBefore": {
-        "usedSize": 11428896,
-        "totalSize": 31002624,
-        "embedderHeapUsedSize": 4520776,
+        "usedSize": 11407308,
+        "totalSize": 30740480,
+        "embedderHeapUsedSize": 4490008,
         "backingStorageSize": 17429918
       },
       "heapAfter": {
-        "usedSize": 17133012,
-        "totalSize": 51187712,
-        "embedderHeapUsedSize": 43505880,
+        "usedSize": 15056508,
+        "totalSize": 50663424,
+        "embedderHeapUsedSize": 52010000,
         "backingStorageSize": 4848824
       },
       "pageErrors": [],
@@ -2362,245 +2362,245 @@
       "stateDigest": "e54753c4221e60bd",
       "scenario": "DRN",
       "repeat": 1,
-      "seconds": 17.105,
+      "seconds": 20.116,
       "simulatedSeconds": 60,
       "update": {
-        "meanMs": 2.21231,
-        "p95Ms": 3.8,
+        "meanMs": 2.64044,
+        "p95Ms": 4.6,
         "frames": 3600
       },
       "draw": {
-        "meanMs": 1.63803,
-        "p95Ms": 5.6,
+        "meanMs": 1.76039,
+        "p95Ms": 5.9,
         "frames": 3600
       },
-      "profileWallMs": 14346.689,
+      "profileWallMs": 16357.367,
       "top15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "selfMs": 3093.862,
-          "msPerFrame": 0.85941,
-          "percent": 21.565
+          "selfMs": 3874.35,
+          "msPerFrame": 1.07621,
+          "percent": 23.686
         },
         {
           "function": "restore",
           "file": "",
           "line": 0,
-          "selfMs": 2795.32,
-          "msPerFrame": 0.77648,
-          "percent": 19.484
+          "selfMs": 2848.464,
+          "msPerFrame": 0.79124,
+          "percent": 17.414
+        },
+        {
+          "function": "resolveRocksBeforeRing",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
+          "line": 190,
+          "selfMs": 1725.869,
+          "msPerFrame": 0.47941,
+          "percent": 10.551
         },
         {
           "function": "drawImage",
           "file": "",
           "line": 0,
-          "selfMs": 1551.65,
-          "msPerFrame": 0.43101,
-          "percent": 10.815
-        },
-        {
-          "function": "designDroneDamage",
-          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
-          "line": 5,
-          "selfMs": 1232.017,
-          "msPerFrame": 0.34223,
-          "percent": 8.587
+          "selfMs": 1697.649,
+          "msPerFrame": 0.47157,
+          "percent": 10.378
         },
         {
           "function": "updateSpatialGrid",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
           "line": 30,
-          "selfMs": 1163.986,
-          "msPerFrame": 0.32333,
-          "percent": 8.113
+          "selfMs": 1432.189,
+          "msPerFrame": 0.39783,
+          "percent": 8.756
         },
         {
-          "function": "resolveRocks",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 30,
-          "selfMs": 764.852,
-          "msPerFrame": 0.21246,
-          "percent": 5.331
-        },
-        {
-          "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 104,
-          "selfMs": 680.984,
-          "msPerFrame": 0.18916,
-          "percent": 4.747
+          "function": "designDroneDamage",
+          "file": "http://127.0.0.1:46805/weapon-drn.js?v=1",
+          "line": 5,
+          "selfMs": 1320.029,
+          "msPerFrame": 0.36667,
+          "percent": 8.07
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "selfMs": 680.18,
-          "msPerFrame": 0.18894,
-          "percent": 4.741
+          "selfMs": 798.71,
+          "msPerFrame": 0.22186,
+          "percent": 4.883
         },
         {
           "function": "(idle)",
           "file": "",
           "line": 0,
-          "selfMs": 275.745,
-          "msPerFrame": 0.0766,
-          "percent": 1.922
+          "selfMs": 275.596,
+          "msPerFrame": 0.07655,
+          "percent": 1.685
         },
         {
           "function": "update__base",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 90,
-          "selfMs": 178.085,
-          "msPerFrame": 0.04947,
-          "percent": 1.241
+          "selfMs": 233.881,
+          "msPerFrame": 0.06497,
+          "percent": 1.43
         },
         {
           "function": "(program)",
           "file": "",
           "line": 0,
-          "selfMs": 173.631,
-          "msPerFrame": 0.04823,
-          "percent": 1.21
+          "selfMs": 196.988,
+          "msPerFrame": 0.05472,
+          "percent": 1.204
         },
         {
           "function": "markGridDirty",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
           "line": 35,
-          "selfMs": 124.524,
-          "msPerFrame": 0.03459,
-          "percent": 0.868
-        },
-        {
-          "function": "save",
-          "file": "",
-          "line": 0,
-          "selfMs": 118.48,
-          "msPerFrame": 0.03291,
-          "percent": 0.826
+          "selfMs": 168.051,
+          "msPerFrame": 0.04668,
+          "percent": 1.027
         },
         {
           "function": "closePath",
           "file": "",
           "line": 0,
-          "selfMs": 117.741,
-          "msPerFrame": 0.03271,
-          "percent": 0.821
+          "selfMs": 132.172,
+          "msPerFrame": 0.03671,
+          "percent": 0.808
         },
         {
           "function": "rebuildEnemyGrid",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 121,
-          "selfMs": 108.189,
-          "msPerFrame": 0.03005,
-          "percent": 0.754
+          "selfMs": 107.064,
+          "msPerFrame": 0.02974,
+          "percent": 0.655
+        },
+        {
+          "function": "save",
+          "file": "",
+          "line": 0,
+          "selfMs": 103.313,
+          "msPerFrame": 0.0287,
+          "percent": 0.632
+        },
+        {
+          "function": "drawBase",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 93,
+          "selfMs": 101.084,
+          "msPerFrame": 0.02808,
+          "percent": 0.618
         }
       ],
       "allocationTop15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "sampledBytes": 738715656
+          "sampledBytes": 784917256
         },
         {
           "function": "designDroneDamage",
-          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
+          "file": "http://127.0.0.1:46805/weapon-drn.js?v=1",
           "line": 5,
-          "sampledBytes": 173903196
-        },
-        {
-          "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 104,
-          "sampledBytes": 130621360
+          "sampledBytes": 177063492
         },
         {
           "function": "hypot",
           "file": "",
           "line": 0,
-          "sampledBytes": 97502640
+          "sampledBytes": 101418428
         },
         {
           "function": "next",
           "file": "",
           "line": 0,
-          "sampledBytes": 32024160
+          "sampledBytes": 29172460
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "sampledBytes": 9111260
+          "sampledBytes": 12454396
         },
         {
           "function": "drawDrone",
-          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
+          "file": "http://127.0.0.1:46805/weapon-drn.js?v=1",
           "line": 29,
-          "sampledBytes": 8489980
+          "sampledBytes": 7244264
         },
         {
           "function": "ringDamage",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 45,
-          "sampledBytes": 5965548
+          "sampledBytes": 5506704
         },
         {
           "function": "processRingEffects",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 53,
-          "sampledBytes": 4883932
-        },
-        {
-          "function": "drawRocks",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
-          "line": 68,
-          "sampledBytes": 3609416
+          "sampledBytes": 4883944
         },
         {
           "function": "updateCollisionRadii",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 86,
-          "sampledBytes": 3048088
+          "sampledBytes": 3539732
+        },
+        {
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 2982608
         },
         {
           "function": "entries",
           "file": "",
           "line": 0,
-          "sampledBytes": 2851816
-        },
-        {
-          "function": "ringList",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
-          "line": 31,
-          "sampledBytes": 2758476
+          "sampledBytes": 2622392
         },
         {
           "function": "sample",
           "file": "",
           "line": 14,
-          "sampledBytes": 2261880
+          "sampledBytes": 2360224
+        },
+        {
+          "function": "ringList",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
+          "line": 31,
+          "sampledBytes": 2199000
         },
         {
           "function": "siegeBeam",
-          "file": "http://127.0.0.1:37535/siege-art.js?v=35",
+          "file": "http://127.0.0.1:46805/siege-art.js?v=35",
           "line": 89,
-          "sampledBytes": 2097540
+          "sampledBytes": 1966440
+        },
+        {
+          "function": "designProjectileStep",
+          "file": "http://127.0.0.1:46805/design.js?v=41",
+          "line": 37,
+          "sampledBytes": 1507652
         }
       ],
       "allocationError": null,
       "heapBefore": {
-        "usedSize": 23209592,
-        "totalSize": 40177664,
-        "embedderHeapUsedSize": 6740896,
-        "backingStorageSize": 17429963
+        "usedSize": 19081944,
+        "totalSize": 31002624,
+        "embedderHeapUsedSize": 7688800,
+        "backingStorageSize": 4847051
       },
       "heapAfter": {
-        "usedSize": 12109120,
-        "totalSize": 49352704,
-        "embedderHeapUsedSize": 3720704,
-        "backingStorageSize": 4848790
+        "usedSize": 18221620,
+        "totalSize": 47779840,
+        "embedderHeapUsedSize": 32696360,
+        "backingStorageSize": 4848824
       },
       "pageErrors": [],
       "peaks": {
@@ -2655,244 +2655,244 @@
       "stateDigest": "e54753c4221e60bd",
       "scenario": "DRN",
       "repeat": 2,
-      "seconds": 18.799,
+      "seconds": 21.242,
       "simulatedSeconds": 60,
       "update": {
-        "meanMs": 2.63575,
-        "p95Ms": 4.5,
+        "meanMs": 2.91364,
+        "p95Ms": 5.3,
         "frames": 3600
       },
       "draw": {
-        "meanMs": 1.69606,
-        "p95Ms": 5.7,
+        "meanMs": 1.88861,
+        "p95Ms": 6.4,
         "frames": 3600
       },
-      "profileWallMs": 16062.828,
+      "profileWallMs": 17826.038,
       "top15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "selfMs": 3810.846,
-          "msPerFrame": 1.05857,
-          "percent": 23.725
+          "selfMs": 4478.475,
+          "msPerFrame": 1.24402,
+          "percent": 25.123
         },
         {
           "function": "restore",
           "file": "",
           "line": 0,
-          "selfMs": 2788.384,
-          "msPerFrame": 0.77455,
-          "percent": 17.359
+          "selfMs": 3072.58,
+          "msPerFrame": 0.85349,
+          "percent": 17.236
+        },
+        {
+          "function": "resolveRocksBeforeRing",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
+          "line": 190,
+          "selfMs": 1704.638,
+          "msPerFrame": 0.47351,
+          "percent": 9.563
         },
         {
           "function": "drawImage",
           "file": "",
           "line": 0,
-          "selfMs": 1576.54,
-          "msPerFrame": 0.43793,
-          "percent": 9.815
+          "selfMs": 1683.74,
+          "msPerFrame": 0.46771,
+          "percent": 9.445
         },
         {
           "function": "updateSpatialGrid",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
           "line": 30,
-          "selfMs": 1484.152,
-          "msPerFrame": 0.41226,
-          "percent": 9.24
+          "selfMs": 1643.335,
+          "msPerFrame": 0.45648,
+          "percent": 9.219
         },
         {
           "function": "designDroneDamage",
-          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
+          "file": "http://127.0.0.1:46805/weapon-drn.js?v=1",
           "line": 5,
-          "selfMs": 1342.148,
-          "msPerFrame": 0.37282,
-          "percent": 8.356
-        },
-        {
-          "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 104,
-          "selfMs": 889.125,
-          "msPerFrame": 0.24698,
-          "percent": 5.535
-        },
-        {
-          "function": "resolveRocks",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 30,
-          "selfMs": 870.497,
-          "msPerFrame": 0.2418,
-          "percent": 5.419
+          "selfMs": 1433.986,
+          "msPerFrame": 0.39833,
+          "percent": 8.044
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "selfMs": 804.678,
-          "msPerFrame": 0.22352,
-          "percent": 5.01
+          "selfMs": 893.503,
+          "msPerFrame": 0.2482,
+          "percent": 5.012
         },
         {
           "function": "(idle)",
           "file": "",
           "line": 0,
-          "selfMs": 255.819,
-          "msPerFrame": 0.07106,
-          "percent": 1.593
+          "selfMs": 289.957,
+          "msPerFrame": 0.08054,
+          "percent": 1.627
         },
         {
           "function": "(program)",
           "file": "",
           "line": 0,
-          "selfMs": 183.296,
-          "msPerFrame": 0.05092,
-          "percent": 1.141
-        },
-        {
-          "function": "markGridDirty",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
-          "line": 35,
-          "selfMs": 154.672,
-          "msPerFrame": 0.04296,
-          "percent": 0.963
+          "selfMs": 226.465,
+          "msPerFrame": 0.06291,
+          "percent": 1.27
         },
         {
           "function": "update__base",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 90,
-          "selfMs": 146.275,
-          "msPerFrame": 0.04063,
-          "percent": 0.911
+          "selfMs": 210.945,
+          "msPerFrame": 0.0586,
+          "percent": 1.183
         },
         {
           "function": "closePath",
           "file": "",
           "line": 0,
-          "selfMs": 132.037,
-          "msPerFrame": 0.03668,
-          "percent": 0.822
+          "selfMs": 166.625,
+          "msPerFrame": 0.04628,
+          "percent": 0.935
         },
         {
-          "function": "resolveRocksBeforeRing",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
-          "line": 190,
-          "selfMs": 126.013,
-          "msPerFrame": 0.035,
-          "percent": 0.785
+          "function": "markGridDirty",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
+          "line": 35,
+          "selfMs": 161.269,
+          "msPerFrame": 0.0448,
+          "percent": 0.905
+        },
+        {
+          "function": "save",
+          "file": "",
+          "line": 0,
+          "selfMs": 123.094,
+          "msPerFrame": 0.03419,
+          "percent": 0.691
+        },
+        {
+          "function": "(garbage collector)",
+          "file": "",
+          "line": 0,
+          "selfMs": 120.612,
+          "msPerFrame": 0.0335,
+          "percent": 0.677
         },
         {
           "function": "rebuildEnemyGrid",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 121,
-          "selfMs": 124.51,
-          "msPerFrame": 0.03459,
-          "percent": 0.775
+          "selfMs": 119.913,
+          "msPerFrame": 0.03331,
+          "percent": 0.673
         }
       ],
       "allocationTop15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "sampledBytes": 724548076
+          "sampledBytes": 782003528
         },
         {
           "function": "designDroneDamage",
-          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
+          "file": "http://127.0.0.1:46805/weapon-drn.js?v=1",
           "line": 5,
-          "sampledBytes": 173315304
-        },
-        {
-          "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 104,
-          "sampledBytes": 129238388
+          "sampledBytes": 173315732
         },
         {
           "function": "hypot",
           "file": "",
           "line": 0,
-          "sampledBytes": 98322156
+          "sampledBytes": 100925616
         },
         {
           "function": "next",
           "file": "",
           "line": 0,
-          "sampledBytes": 33564700
+          "sampledBytes": 33433600
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "sampledBytes": 9963428
+          "sampledBytes": 9209648
         },
         {
           "function": "drawDrone",
-          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
+          "file": "http://127.0.0.1:46805/weapon-drn.js?v=1",
           "line": 29,
-          "sampledBytes": 9079676
+          "sampledBytes": 8194820
         },
         {
           "function": "ringDamage",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 45,
-          "sampledBytes": 6424392
-        },
-        {
-          "function": "drawRocks",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
-          "line": 68,
-          "sampledBytes": 4236296
+          "sampledBytes": 5932752
         },
         {
           "function": "processRingEffects",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 53,
-          "sampledBytes": 4228356
+          "sampledBytes": 4818372
         },
         {
           "function": "updateCollisionRadii",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 86,
-          "sampledBytes": 3343060
+          "sampledBytes": 3605272
         },
         {
-          "function": "siegeBeam",
-          "file": "http://127.0.0.1:37535/siege-art.js?v=35",
-          "line": 89,
-          "sampledBytes": 2654700
-        },
-        {
-          "function": "sample",
-          "file": "",
-          "line": 14,
-          "sampledBytes": 2556872
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 3539788
         },
         {
           "function": "ringList",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 31,
-          "sampledBytes": 2430616
+          "sampledBytes": 2800228
+        },
+        {
+          "function": "siegeBeam",
+          "file": "http://127.0.0.1:46805/siege-art.js?v=35",
+          "line": 89,
+          "sampledBytes": 2654700
         },
         {
           "function": "entries",
           "file": "",
           "line": 0,
-          "sampledBytes": 2392856
+          "sampledBytes": 2589752
+        },
+        {
+          "function": "sample",
+          "file": "",
+          "line": 14,
+          "sampledBytes": 2360308
+        },
+        {
+          "function": "designProjectileStep",
+          "file": "http://127.0.0.1:46805/design.js?v=41",
+          "line": 37,
+          "sampledBytes": 1900940
         }
       ],
       "allocationError": null,
       "heapBefore": {
-        "usedSize": 15219820,
-        "totalSize": 31789056,
-        "embedderHeapUsedSize": 6808472,
+        "usedSize": 14488812,
+        "totalSize": 30740480,
+        "embedderHeapUsedSize": 8314608,
         "backingStorageSize": 4847051
       },
       "heapAfter": {
-        "usedSize": 20690704,
-        "totalSize": 47779840,
-        "embedderHeapUsedSize": 27848848,
+        "usedSize": 13851728,
+        "totalSize": 48304128,
+        "embedderHeapUsedSize": 45865520,
         "backingStorageSize": 4848824
       },
       "pageErrors": [],
@@ -2948,244 +2948,244 @@
       "stateDigest": "c6c6a7fa6abf8627",
       "scenario": "CLR",
       "repeat": 1,
-      "seconds": 22.219,
+      "seconds": 16.768,
       "simulatedSeconds": 60,
       "update": {
-        "meanMs": 3.04653,
-        "p95Ms": 6.1,
+        "meanMs": 2.14042,
+        "p95Ms": 3.7,
         "frames": 3600
       },
       "draw": {
-        "meanMs": 2.15986,
-        "p95Ms": 8.3,
+        "meanMs": 1.64931,
+        "p95Ms": 5.7,
         "frames": 3600
       },
-      "profileWallMs": 19311.291,
+      "profileWallMs": 14111.686,
       "top15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "selfMs": 5306.213,
-          "msPerFrame": 1.47395,
-          "percent": 27.477
+          "selfMs": 3635.806,
+          "msPerFrame": 1.00995,
+          "percent": 25.765
         },
         {
           "function": "restore",
           "file": "",
           "line": 0,
-          "selfMs": 3723.369,
-          "msPerFrame": 1.03427,
-          "percent": 19.281
+          "selfMs": 2788.056,
+          "msPerFrame": 0.77446,
+          "percent": 19.757
         },
         {
           "function": "drawImage",
           "file": "",
           "line": 0,
-          "selfMs": 1902.877,
-          "msPerFrame": 0.52858,
-          "percent": 9.854
+          "selfMs": 1479.536,
+          "msPerFrame": 0.41098,
+          "percent": 10.484
         },
         {
           "function": "updateSpatialGrid",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
           "line": 30,
-          "selfMs": 1873.423,
-          "msPerFrame": 0.5204,
-          "percent": 9.701
+          "selfMs": 1353.158,
+          "msPerFrame": 0.37588,
+          "percent": 9.589
         },
         {
           "function": "resolveRocks",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 30,
-          "selfMs": 1224.937,
-          "msPerFrame": 0.34026,
-          "percent": 6.343
-        },
-        {
-          "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 123,
-          "selfMs": 1142.64,
-          "msPerFrame": 0.3174,
-          "percent": 5.917
+          "selfMs": 847.629,
+          "msPerFrame": 0.23545,
+          "percent": 6.007
         },
         {
           "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 104,
-          "selfMs": 1106.593,
-          "msPerFrame": 0.30739,
-          "percent": 5.73
+          "selfMs": 817.547,
+          "msPerFrame": 0.2271,
+          "percent": 5.793
+        },
+        {
+          "function": "drawSwarm",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 123,
+          "selfMs": 811.568,
+          "msPerFrame": 0.22544,
+          "percent": 5.751
         },
         {
           "function": "(idle)",
           "file": "",
           "line": 0,
-          "selfMs": 316.237,
-          "msPerFrame": 0.08784,
-          "percent": 1.638
+          "selfMs": 270.925,
+          "msPerFrame": 0.07526,
+          "percent": 1.92
         },
         {
           "function": "(program)",
           "file": "",
           "line": 0,
-          "selfMs": 225.528,
-          "msPerFrame": 0.06265,
-          "percent": 1.168
+          "selfMs": 169.792,
+          "msPerFrame": 0.04716,
+          "percent": 1.203
         },
         {
           "function": "update__base",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 90,
-          "selfMs": 214.878,
-          "msPerFrame": 0.05969,
-          "percent": 1.113
-        },
-        {
-          "function": "markGridDirty",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
-          "line": 35,
-          "selfMs": 166.587,
-          "msPerFrame": 0.04627,
-          "percent": 0.863
-        },
-        {
-          "function": "settleSiegeDeaths",
-          "file": "http://127.0.0.1:37535/siege.js?v=35",
-          "line": 89,
-          "selfMs": 159.301,
-          "msPerFrame": 0.04425,
-          "percent": 0.825
-        },
-        {
-          "function": "rebuildEnemyGrid",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 121,
-          "selfMs": 153.91,
-          "msPerFrame": 0.04275,
-          "percent": 0.797
-        },
-        {
-          "function": "resolveRocksBeforeRing",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
-          "line": 190,
-          "selfMs": 145.8,
-          "msPerFrame": 0.0405,
-          "percent": 0.755
+          "selfMs": 151.392,
+          "msPerFrame": 0.04205,
+          "percent": 1.073
         },
         {
           "function": "closePath",
           "file": "",
           "line": 0,
-          "selfMs": 131.334,
-          "msPerFrame": 0.03648,
-          "percent": 0.68
+          "selfMs": 147.226,
+          "msPerFrame": 0.0409,
+          "percent": 1.043
+        },
+        {
+          "function": "resolveRocksBeforeRing",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
+          "line": 190,
+          "selfMs": 120.198,
+          "msPerFrame": 0.03339,
+          "percent": 0.852
+        },
+        {
+          "function": "save",
+          "file": "",
+          "line": 0,
+          "selfMs": 108.709,
+          "msPerFrame": 0.0302,
+          "percent": 0.77
+        },
+        {
+          "function": "rebuildEnemyGrid",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 121,
+          "selfMs": 103.403,
+          "msPerFrame": 0.02872,
+          "percent": 0.733
+        },
+        {
+          "function": "markGridDirty",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
+          "line": 35,
+          "selfMs": 100.333,
+          "msPerFrame": 0.02787,
+          "percent": 0.711
         }
       ],
       "allocationTop15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "sampledBytes": 736035644
+          "sampledBytes": 741885660
         },
         {
           "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 104,
-          "sampledBytes": 129527964
+          "sampledBytes": 130905988
         },
         {
           "function": "hypot",
           "file": "",
           "line": 0,
-          "sampledBytes": 43589428
+          "sampledBytes": 43491096
         },
         {
           "function": "next",
           "file": "",
           "line": 0,
-          "sampledBytes": 34613600
+          "sampledBytes": 35400260
         },
         {
           "function": "ringDamage",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 45,
-          "sampledBytes": 15438420
+          "sampledBytes": 14323860
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "sampledBytes": 8783532
+          "sampledBytes": 8849116
         },
         {
           "function": "processRingEffects",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 53,
-          "sampledBytes": 4949464
+          "sampledBytes": 4621684
         },
         {
           "function": "updateCollisionRadii",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 86,
-          "sampledBytes": 3539776
+          "sampledBytes": 3474148
+        },
+        {
+          "function": "drawRocks",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
+          "line": 68,
+          "sampledBytes": 3020332
         },
         {
           "function": "entries",
           "file": "",
           "line": 0,
-          "sampledBytes": 3015732
-        },
-        {
-          "function": "drawRocks",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
-          "line": 68,
-          "sampledBytes": 2797488
+          "sampledBytes": 2688184
         },
         {
           "function": "sample",
           "file": "",
           "line": 14,
-          "sampledBytes": 1999712
-        },
-        {
-          "function": "convergenceDamage",
-          "file": "http://127.0.0.1:37535/convergence-enemies.js?v=35",
-          "line": 20,
-          "sampledBytes": 1835340
-        },
-        {
-          "function": "damageEnemy",
-          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
-          "line": 4,
-          "sampledBytes": 1769808
+          "sampledBytes": 2229096
         },
         {
           "function": "drawConvergenceAftermath",
-          "file": "http://127.0.0.1:37535/convergence-art.js?v=37",
+          "file": "http://127.0.0.1:46805/convergence-art.js?v=37",
           "line": 13,
-          "sampledBytes": 1606420
+          "sampledBytes": 1508164
         },
         {
-          "function": "spireHeight__base",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 137,
-          "sampledBytes": 1507608
+          "function": "damageEnemy",
+          "file": "http://127.0.0.1:46805/system-combat.js?v=1",
+          "line": 4,
+          "sampledBytes": 1442064
+        },
+        {
+          "function": "updateArsenal__Refinement",
+          "file": "http://127.0.0.1:46805/system-combat.js?v=1",
+          "line": 34,
+          "sampledBytes": 1409484
+        },
+        {
+          "function": "convergenceDamage",
+          "file": "http://127.0.0.1:46805/convergence-enemies.js?v=35",
+          "line": 20,
+          "sampledBytes": 1409292
         }
       ],
       "allocationError": null,
       "heapBefore": {
-        "usedSize": 11326804,
-        "totalSize": 42012672,
-        "embedderHeapUsedSize": 4486312,
+        "usedSize": 11326244,
+        "totalSize": 31264768,
+        "embedderHeapUsedSize": 4520720,
         "backingStorageSize": 17429963
       },
       "heapAfter": {
-        "usedSize": 14950132,
-        "totalSize": 48041984,
-        "embedderHeapUsedSize": 18096728,
+        "usedSize": 18229428,
+        "totalSize": 48566272,
+        "embedderHeapUsedSize": 17591776,
         "backingStorageSize": 4848851
       },
       "pageErrors": [],
@@ -3241,244 +3241,244 @@
       "stateDigest": "c6c6a7fa6abf8627",
       "scenario": "CLR",
       "repeat": 2,
-      "seconds": 20.684,
+      "seconds": 16.16,
       "simulatedSeconds": 60,
       "update": {
-        "meanMs": 2.473,
-        "p95Ms": 4.3,
+        "meanMs": 2.02897,
+        "p95Ms": 3.2,
         "frames": 3600
       },
       "draw": {
-        "meanMs": 1.89886,
-        "p95Ms": 6.7,
+        "meanMs": 1.60344,
+        "p95Ms": 5.5,
         "frames": 3600
       },
-      "profileWallMs": 16278.185,
+      "profileWallMs": 13554.393,
       "top15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "selfMs": 4428.564,
-          "msPerFrame": 1.23016,
-          "percent": 27.206
+          "selfMs": 3404.457,
+          "msPerFrame": 0.94568,
+          "percent": 25.117
         },
         {
           "function": "restore",
           "file": "",
           "line": 0,
-          "selfMs": 3286.844,
-          "msPerFrame": 0.91301,
-          "percent": 20.192
-        },
-        {
-          "function": "resolveRocksBeforeRing",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
-          "line": 190,
-          "selfMs": 1713.205,
-          "msPerFrame": 0.47589,
-          "percent": 10.525
+          "selfMs": 2770.741,
+          "msPerFrame": 0.76965,
+          "percent": 20.442
         },
         {
           "function": "drawImage",
           "file": "",
           "line": 0,
-          "selfMs": 1682.139,
-          "msPerFrame": 0.46726,
-          "percent": 10.334
+          "selfMs": 1448.331,
+          "msPerFrame": 0.40231,
+          "percent": 10.685
         },
         {
           "function": "updateSpatialGrid",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
           "line": 30,
-          "selfMs": 1591.356,
-          "msPerFrame": 0.44204,
-          "percent": 9.776
+          "selfMs": 1240.925,
+          "msPerFrame": 0.3447,
+          "percent": 9.155
+        },
+        {
+          "function": "resolveRocks",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 30,
+          "selfMs": 882.643,
+          "msPerFrame": 0.24518,
+          "percent": 6.512
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 104,
+          "selfMs": 688.632,
+          "msPerFrame": 0.19129,
+          "percent": 5.081
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "selfMs": 915.852,
-          "msPerFrame": 0.2544,
-          "percent": 5.626
+          "selfMs": 685.371,
+          "msPerFrame": 0.19038,
+          "percent": 5.056
         },
         {
           "function": "(idle)",
           "file": "",
           "line": 0,
-          "selfMs": 310.285,
-          "msPerFrame": 0.08619,
-          "percent": 1.906
-        },
-        {
-          "function": "update__base",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 90,
-          "selfMs": 240.844,
-          "msPerFrame": 0.0669,
-          "percent": 1.48
+          "selfMs": 283.101,
+          "msPerFrame": 0.07864,
+          "percent": 2.089
         },
         {
           "function": "(program)",
           "file": "",
           "line": 0,
-          "selfMs": 193.925,
-          "msPerFrame": 0.05387,
-          "percent": 1.191
+          "selfMs": 169.941,
+          "msPerFrame": 0.04721,
+          "percent": 1.254
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 90,
+          "selfMs": 161.08,
+          "msPerFrame": 0.04474,
+          "percent": 1.188
         },
         {
           "function": "closePath",
           "file": "",
           "line": 0,
-          "selfMs": 171.693,
-          "msPerFrame": 0.04769,
-          "percent": 1.055
-        },
-        {
-          "function": "rebuildEnemyGrid",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 121,
-          "selfMs": 135.925,
-          "msPerFrame": 0.03776,
-          "percent": 0.835
-        },
-        {
-          "function": "admitSprite",
-          "file": "http://127.0.0.1:37535/performance.js?v=35",
-          "line": 11,
-          "selfMs": 125.282,
-          "msPerFrame": 0.0348,
-          "percent": 0.77
+          "selfMs": 155.085,
+          "msPerFrame": 0.04308,
+          "percent": 1.144
         },
         {
           "function": "markGridDirty",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
           "line": 35,
-          "selfMs": 124.731,
-          "msPerFrame": 0.03465,
-          "percent": 0.766
+          "selfMs": 121.76,
+          "msPerFrame": 0.03382,
+          "percent": 0.898
+        },
+        {
+          "function": "resolveRocksBeforeRing",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
+          "line": 190,
+          "selfMs": 118.539,
+          "msPerFrame": 0.03293,
+          "percent": 0.875
         },
         {
           "function": "save",
           "file": "",
           "line": 0,
-          "selfMs": 99.773,
-          "msPerFrame": 0.02771,
-          "percent": 0.613
+          "selfMs": 111.666,
+          "msPerFrame": 0.03102,
+          "percent": 0.824
         },
         {
-          "function": "settleSiegeDeaths",
-          "file": "http://127.0.0.1:37535/siege.js?v=35",
-          "line": 89,
-          "selfMs": 99.141,
-          "msPerFrame": 0.02754,
-          "percent": 0.609
+          "function": "rebuildEnemyGrid",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 121,
+          "selfMs": 109.931,
+          "msPerFrame": 0.03054,
+          "percent": 0.811
         }
       ],
       "allocationTop15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "sampledBytes": 793058652
+          "sampledBytes": 744240348
+        },
+        {
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 104,
+          "sampledBytes": 125183960
         },
         {
           "function": "hypot",
           "file": "",
           "line": 0,
-          "sampledBytes": 43861424
+          "sampledBytes": 45228132
         },
         {
           "function": "next",
           "file": "",
           "line": 0,
-          "sampledBytes": 33204140
+          "sampledBytes": 33400840
         },
         {
           "function": "ringDamage",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 45,
-          "sampledBytes": 14160108
+          "sampledBytes": 13668396
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "sampledBytes": 8652424
+          "sampledBytes": 9176828
         },
         {
           "function": "processRingEffects",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 53,
-          "sampledBytes": 4359468
+          "sampledBytes": 5703368
         },
         {
           "function": "updateCollisionRadii",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 86,
-          "sampledBytes": 3441416
+          "sampledBytes": 3441384
         },
         {
           "function": "drawRocks",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 68,
-          "sampledBytes": 3316496
+          "sampledBytes": 2982616
         },
         {
           "function": "sample",
           "file": "",
           "line": 14,
-          "sampledBytes": 2458648
-        },
-        {
-          "function": "updateAbilityDock",
-          "file": "http://127.0.0.1:37535/moon.js?v=35",
-          "line": 26,
-          "sampledBytes": 2163488
+          "sampledBytes": 2655312
         },
         {
           "function": "entries",
           "file": "",
           "line": 0,
-          "sampledBytes": 1999640
+          "sampledBytes": 2458608
         },
         {
           "function": "convergenceDamage",
-          "file": "http://127.0.0.1:37535/convergence-enemies.js?v=35",
+          "file": "http://127.0.0.1:46805/convergence-enemies.js?v=35",
           "line": 20,
-          "sampledBytes": 1638696
+          "sampledBytes": 1573152
         },
         {
           "function": "updateArsenal__Refinement",
-          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
+          "file": "http://127.0.0.1:46805/system-combat.js?v=1",
           "line": 34,
-          "sampledBytes": 1507816
+          "sampledBytes": 1475048
         },
         {
           "function": "damageEnemy",
-          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
+          "file": "http://127.0.0.1:46805/system-combat.js?v=1",
           "line": 4,
-          "sampledBytes": 1343736
+          "sampledBytes": 1442052
         },
         {
-          "function": "drawConvergenceAftermath",
-          "file": "http://127.0.0.1:37535/convergence-art.js?v=37",
-          "line": 13,
-          "sampledBytes": 1278624
+          "function": "updateAbilityDock",
+          "file": "http://127.0.0.1:46805/moon.js?v=35",
+          "line": 26,
+          "sampledBytes": 1344048
         }
       ],
       "allocationError": null,
       "heapBefore": {
-        "usedSize": 11341712,
-        "totalSize": 30740480,
-        "embedderHeapUsedSize": 4487616,
+        "usedSize": 11331028,
+        "totalSize": 39391232,
+        "embedderHeapUsedSize": 4493808,
         "backingStorageSize": 17429963
       },
       "heapAfter": {
-        "usedSize": 15432780,
-        "totalSize": 51187712,
-        "embedderHeapUsedSize": 22697896,
+        "usedSize": 16331640,
+        "totalSize": 48304128,
+        "embedderHeapUsedSize": 9263712,
         "backingStorageSize": 4848851
       },
       "pageErrors": [],
@@ -3534,244 +3534,244 @@
       "stateDigest": "6c72d655d9247442",
       "scenario": "ALL",
       "repeat": 1,
-      "seconds": 23.262,
+      "seconds": 19.25,
       "simulatedSeconds": 60,
       "update": {
-        "meanMs": 2.51564,
-        "p95Ms": 6.7,
+        "meanMs": 1.94506,
+        "p95Ms": 5.1,
         "frames": 3600
       },
       "draw": {
-        "meanMs": 2.81831,
-        "p95Ms": 8.7,
+        "meanMs": 2.37081,
+        "p95Ms": 7.4,
         "frames": 3600
       },
-      "profileWallMs": 19975.135,
+      "profileWallMs": 16263.773,
       "top15": [
         {
           "function": "restore",
           "file": "",
           "line": 0,
-          "selfMs": 3900.09,
-          "msPerFrame": 1.08336,
-          "percent": 19.525
+          "selfMs": 3304.639,
+          "msPerFrame": 0.91796,
+          "percent": 20.319
         },
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "selfMs": 3793.176,
-          "msPerFrame": 1.05366,
-          "percent": 18.989
+          "selfMs": 2845.338,
+          "msPerFrame": 0.79037,
+          "percent": 17.495
         },
         {
           "function": "drawImage",
           "file": "",
           "line": 0,
-          "selfMs": 2871.914,
-          "msPerFrame": 0.79775,
-          "percent": 14.377
+          "selfMs": 2436.191,
+          "msPerFrame": 0.67672,
+          "percent": 14.979
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "selfMs": 1285.064,
-          "msPerFrame": 0.35696,
-          "percent": 6.433
+          "selfMs": 871.082,
+          "msPerFrame": 0.24197,
+          "percent": 5.356
         },
         {
           "function": "updateSpatialGrid",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
           "line": 30,
-          "selfMs": 1065.615,
-          "msPerFrame": 0.296,
-          "percent": 5.335
+          "selfMs": 758.129,
+          "msPerFrame": 0.21059,
+          "percent": 4.661
         },
         {
           "function": "closePath",
           "file": "",
           "line": 0,
-          "selfMs": 806.452,
-          "msPerFrame": 0.22401,
-          "percent": 4.037
+          "selfMs": 725.903,
+          "msPerFrame": 0.20164,
+          "percent": 4.463
         },
         {
           "function": "designDroneDamage",
-          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
+          "file": "http://127.0.0.1:46805/weapon-drn.js?v=1",
           "line": 5,
-          "selfMs": 764.647,
-          "msPerFrame": 0.2124,
-          "percent": 3.828
+          "selfMs": 639.509,
+          "msPerFrame": 0.17764,
+          "percent": 3.932
         },
         {
           "function": "update__base",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 90,
-          "selfMs": 755.417,
-          "msPerFrame": 0.20984,
-          "percent": 3.782
-        },
-        {
-          "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 104,
-          "selfMs": 614.209,
-          "msPerFrame": 0.17061,
-          "percent": 3.075
+          "selfMs": 637.187,
+          "msPerFrame": 0.177,
+          "percent": 3.918
         },
         {
           "function": "(idle)",
           "file": "",
           "line": 0,
-          "selfMs": 523.996,
-          "msPerFrame": 0.14555,
-          "percent": 2.623
+          "selfMs": 477.758,
+          "msPerFrame": 0.13271,
+          "percent": 2.938
         },
         {
-          "function": "ringDamage",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
-          "line": 45,
-          "selfMs": 198.289,
-          "msPerFrame": 0.05508,
-          "percent": 0.993
+          "function": "resolveRocksBase",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 104,
+          "selfMs": 473.62,
+          "msPerFrame": 0.13156,
+          "percent": 2.912
         },
         {
           "function": "(program)",
           "file": "",
           "line": 0,
-          "selfMs": 186.704,
-          "msPerFrame": 0.05186,
-          "percent": 0.935
+          "selfMs": 203.874,
+          "msPerFrame": 0.05663,
+          "percent": 1.254
         },
         {
           "function": "save",
           "file": "",
           "line": 0,
-          "selfMs": 166.857,
-          "msPerFrame": 0.04635,
-          "percent": 0.835
+          "selfMs": 173.888,
+          "msPerFrame": 0.0483,
+          "percent": 1.069
         },
         {
-          "function": "settleSiegeDeaths",
-          "file": "http://127.0.0.1:37535/siege.js?v=35",
-          "line": 89,
-          "selfMs": 147.238,
-          "msPerFrame": 0.0409,
-          "percent": 0.737
+          "function": "ringDamage",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
+          "line": 45,
+          "selfMs": 142.119,
+          "msPerFrame": 0.03948,
+          "percent": 0.874
         },
         {
-          "function": "ringList",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
-          "line": 31,
-          "selfMs": 145.593,
-          "msPerFrame": 0.04044,
-          "percent": 0.729
+          "function": "clearRect",
+          "file": "",
+          "line": 0,
+          "selfMs": 124.014,
+          "msPerFrame": 0.03445,
+          "percent": 0.763
+        },
+        {
+          "function": "drawBase",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 93,
+          "selfMs": 119.452,
+          "msPerFrame": 0.03318,
+          "percent": 0.734
         }
       ],
       "allocationTop15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "sampledBytes": 363765320
+          "sampledBytes": 356379300
         },
         {
           "function": "designDroneDamage",
-          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
+          "file": "http://127.0.0.1:46805/weapon-drn.js?v=1",
           "line": 5,
-          "sampledBytes": 93322232
+          "sampledBytes": 93334140
         },
         {
           "function": "ringDamage",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 45,
-          "sampledBytes": 78863832
+          "sampledBytes": 80699208
         },
         {
           "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 104,
-          "sampledBytes": 72813984
-        },
-        {
-          "function": "hypot",
-          "file": "",
-          "line": 0,
-          "sampledBytes": 54155804
-        },
-        {
-          "function": "update__base",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 90,
-          "sampledBytes": 41723076
+          "sampledBytes": 71752812
         },
         {
           "function": "next",
           "file": "",
           "line": 0,
-          "sampledBytes": 36946204
+          "sampledBytes": 56135904
+        },
+        {
+          "function": "hypot",
+          "file": "",
+          "line": 0,
+          "sampledBytes": 54602400
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 90,
+          "sampledBytes": 40838192
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "sampledBytes": 15207244
+          "sampledBytes": 18419116
         },
         {
           "function": "drawSiegeNAM",
-          "file": "http://127.0.0.1:37535/weapon-nam.js?v=1",
+          "file": "http://127.0.0.1:46805/weapon-nam.js?v=1",
           "line": 32,
-          "sampledBytes": 11569712
-        },
-        {
-          "function": "drawDrone",
-          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
-          "line": 29,
-          "sampledBytes": 9866464
+          "sampledBytes": 11307320
         },
         {
           "function": "segmentDistSq",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 154,
-          "sampledBytes": 8733600
+          "sampledBytes": 10586244
+        },
+        {
+          "function": "drawDrone",
+          "file": "http://127.0.0.1:46805/weapon-drn.js?v=1",
+          "line": 29,
+          "sampledBytes": 8850296
         },
         {
           "function": "damageEnemy",
-          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
+          "file": "http://127.0.0.1:46805/system-combat.js?v=1",
           "line": 4,
-          "sampledBytes": 8554032
+          "sampledBytes": 8390160
         },
         {
           "function": "convergenceDamage",
-          "file": "http://127.0.0.1:37535/convergence-enemies.js?v=35",
+          "file": "http://127.0.0.1:46805/convergence-enemies.js?v=35",
           "line": 20,
-          "sampledBytes": 8062404
+          "sampledBytes": 7964076
         },
         {
           "function": "processRingEffects",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 53,
-          "sampledBytes": 4588928
+          "sampledBytes": 4523388
         },
         {
           "function": "drawRocks",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 68,
-          "sampledBytes": 4156484
+          "sampledBytes": 4374216
         }
       ],
       "allocationError": null,
       "heapBefore": {
-        "usedSize": 13779932,
-        "totalSize": 46993408,
-        "embedderHeapUsedSize": 10950600,
+        "usedSize": 25504124,
+        "totalSize": 43847680,
+        "embedderHeapUsedSize": 10765072,
         "backingStorageSize": 4847140
       },
       "heapAfter": {
-        "usedSize": 14935476,
-        "totalSize": 86577152,
-        "embedderHeapUsedSize": 7084448,
+        "usedSize": 14329720,
+        "totalSize": 85790720,
+        "embedderHeapUsedSize": 5577384,
         "backingStorageSize": 4848927
       },
       "pageErrors": [],
@@ -3857,244 +3857,244 @@
       "stateDigest": "6c72d655d9247442",
       "scenario": "ALL",
       "repeat": 2,
-      "seconds": 18.335,
+      "seconds": 19.982,
       "simulatedSeconds": 60,
       "update": {
-        "meanMs": 1.84594,
-        "p95Ms": 4.8,
+        "meanMs": 2.06558,
+        "p95Ms": 5.3,
         "frames": 3600
       },
       "draw": {
-        "meanMs": 2.32936,
-        "p95Ms": 7.2,
+        "meanMs": 2.41133,
+        "p95Ms": 7.4,
         "frames": 3600
       },
-      "profileWallMs": 15699.859,
+      "profileWallMs": 16840.597,
       "top15": [
         {
           "function": "restore",
           "file": "",
           "line": 0,
-          "selfMs": 3346.735,
-          "msPerFrame": 0.92965,
-          "percent": 21.317
+          "selfMs": 3396.062,
+          "msPerFrame": 0.94335,
+          "percent": 20.166
         },
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "selfMs": 2641.604,
-          "msPerFrame": 0.73378,
-          "percent": 16.826
+          "selfMs": 3116.661,
+          "msPerFrame": 0.86574,
+          "percent": 18.507
         },
         {
           "function": "drawImage",
           "file": "",
           "line": 0,
-          "selfMs": 2377.444,
-          "msPerFrame": 0.6604,
-          "percent": 15.143
+          "selfMs": 2514.933,
+          "msPerFrame": 0.69859,
+          "percent": 14.934
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "selfMs": 898.508,
-          "msPerFrame": 0.24959,
-          "percent": 5.723
+          "selfMs": 898.049,
+          "msPerFrame": 0.24946,
+          "percent": 5.333
+        },
+        {
+          "function": "updateSpatialGrid",
+          "file": "http://127.0.0.1:46805/density.js?v=35",
+          "line": 30,
+          "selfMs": 784.619,
+          "msPerFrame": 0.21795,
+          "percent": 4.659
         },
         {
           "function": "closePath",
           "file": "",
           "line": 0,
-          "selfMs": 724.2,
-          "msPerFrame": 0.20117,
-          "percent": 4.613
-        },
-        {
-          "function": "updateSpatialGrid",
-          "file": "http://127.0.0.1:37535/density.js?v=35",
-          "line": 30,
-          "selfMs": 717.564,
-          "msPerFrame": 0.19932,
-          "percent": 4.571
-        },
-        {
-          "function": "designDroneDamage",
-          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
-          "line": 5,
-          "selfMs": 625.156,
-          "msPerFrame": 0.17365,
-          "percent": 3.982
+          "selfMs": 726.696,
+          "msPerFrame": 0.20186,
+          "percent": 4.315
         },
         {
           "function": "update__base",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 90,
-          "selfMs": 588.944,
-          "msPerFrame": 0.1636,
-          "percent": 3.751
+          "selfMs": 685.692,
+          "msPerFrame": 0.19047,
+          "percent": 4.072
+        },
+        {
+          "function": "designDroneDamage",
+          "file": "http://127.0.0.1:46805/weapon-drn.js?v=1",
+          "line": 5,
+          "selfMs": 640.706,
+          "msPerFrame": 0.17797,
+          "percent": 3.805
         },
         {
           "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 104,
-          "selfMs": 461.85,
-          "msPerFrame": 0.12829,
-          "percent": 2.942
+          "selfMs": 534.696,
+          "msPerFrame": 0.14853,
+          "percent": 3.175
         },
         {
           "function": "(idle)",
           "file": "",
           "line": 0,
-          "selfMs": 443.526,
-          "msPerFrame": 0.1232,
-          "percent": 2.825
+          "selfMs": 486.426,
+          "msPerFrame": 0.13512,
+          "percent": 2.888
         },
         {
           "function": "(program)",
           "file": "",
           "line": 0,
-          "selfMs": 185.005,
-          "msPerFrame": 0.05139,
-          "percent": 1.178
+          "selfMs": 186.483,
+          "msPerFrame": 0.0518,
+          "percent": 1.107
         },
         {
           "function": "ringDamage",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 45,
-          "selfMs": 167.085,
-          "msPerFrame": 0.04641,
-          "percent": 1.064
+          "selfMs": 140.478,
+          "msPerFrame": 0.03902,
+          "percent": 0.834
+        },
+        {
+          "function": "clearRect",
+          "file": "",
+          "line": 0,
+          "selfMs": 137.961,
+          "msPerFrame": 0.03832,
+          "percent": 0.819
         },
         {
           "function": "save",
           "file": "",
           "line": 0,
-          "selfMs": 120.113,
-          "msPerFrame": 0.03336,
-          "percent": 0.765
+          "selfMs": 133.055,
+          "msPerFrame": 0.03696,
+          "percent": 0.79
         },
         {
-          "function": "segmentDistSq",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 154,
-          "selfMs": 117.148,
-          "msPerFrame": 0.03254,
-          "percent": 0.746
-        },
-        {
-          "function": "settleSiegeDeaths",
-          "file": "http://127.0.0.1:37535/siege.js?v=35",
-          "line": 89,
-          "selfMs": 114.473,
-          "msPerFrame": 0.0318,
-          "percent": 0.729
+          "function": "ringList",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
+          "line": 31,
+          "selfMs": 126.897,
+          "msPerFrame": 0.03525,
+          "percent": 0.754
         }
       ],
       "allocationTop15": [
         {
           "function": "updateSiegeSwarm",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 109,
-          "sampledBytes": 365723924
+          "sampledBytes": 366248620
         },
         {
           "function": "designDroneDamage",
-          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
+          "file": "http://127.0.0.1:46805/weapon-drn.js?v=1",
           "line": 5,
-          "sampledBytes": 93328812
+          "sampledBytes": 93273780
         },
         {
           "function": "ringDamage",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 45,
-          "sampledBytes": 80371536
+          "sampledBytes": 79912596
         },
         {
           "function": "resolveRocksBase",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 104,
-          "sampledBytes": 75462212
+          "sampledBytes": 73914764
         },
         {
           "function": "hypot",
           "file": "",
           "line": 0,
-          "sampledBytes": 56404564
+          "sampledBytes": 55795824
+        },
+        {
+          "function": "update__base",
+          "file": "http://127.0.0.1:46805/index.html",
+          "line": 90,
+          "sampledBytes": 41067616
         },
         {
           "function": "next",
           "file": "",
           "line": 0,
-          "sampledBytes": 43974640
-        },
-        {
-          "function": "update__base",
-          "file": "http://127.0.0.1:37535/index.html",
-          "line": 90,
-          "sampledBytes": 42771984
+          "sampledBytes": 18552420
         },
         {
           "function": "drawSwarm",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 123,
-          "sampledBytes": 16157716
+          "sampledBytes": 13732608
         },
         {
           "function": "drawSiegeNAM",
-          "file": "http://127.0.0.1:37535/weapon-nam.js?v=1",
+          "file": "http://127.0.0.1:46805/weapon-nam.js?v=1",
           "line": 32,
-          "sampledBytes": 10881396
-        },
-        {
-          "function": "damageEnemy",
-          "file": "http://127.0.0.1:37535/system-combat.js?v=1",
-          "line": 4,
-          "sampledBytes": 8914536
-        },
-        {
-          "function": "drawDrone",
-          "file": "http://127.0.0.1:37535/weapon-drn.js?v=1",
-          "line": 29,
-          "sampledBytes": 8817584
-        },
-        {
-          "function": "convergenceDamage",
-          "file": "http://127.0.0.1:37535/convergence-enemies.js?v=35",
-          "line": 20,
-          "sampledBytes": 8750640
+          "sampledBytes": 10422488
         },
         {
           "function": "segmentDistSq",
-          "file": "http://127.0.0.1:37535/index.html",
+          "file": "http://127.0.0.1:46805/index.html",
           "line": 154,
-          "sampledBytes": 8404252
+          "sampledBytes": 9864972
+        },
+        {
+          "function": "damageEnemy",
+          "file": "http://127.0.0.1:46805/system-combat.js?v=1",
+          "line": 4,
+          "sampledBytes": 8980068
+        },
+        {
+          "function": "drawDrone",
+          "file": "http://127.0.0.1:46805/weapon-drn.js?v=1",
+          "line": 29,
+          "sampledBytes": 8751836
+        },
+        {
+          "function": "convergenceDamage",
+          "file": "http://127.0.0.1:46805/convergence-enemies.js?v=35",
+          "line": 20,
+          "sampledBytes": 8619564
         },
         {
           "function": "processRingEffects",
-          "file": "http://127.0.0.1:37535/ring.js?v=35",
+          "file": "http://127.0.0.1:46805/ring.js?v=35",
           "line": 53,
-          "sampledBytes": 4490608
+          "sampledBytes": 4883912
         },
         {
           "function": "drawRocks",
-          "file": "http://127.0.0.1:37535/system-world.js?v=1",
+          "file": "http://127.0.0.1:46805/system-world.js?v=1",
           "line": 68,
-          "sampledBytes": 3595468
+          "sampledBytes": 4362828
         }
       ],
       "allocationError": null,
       "heapBefore": {
-        "usedSize": 24545084,
-        "totalSize": 42536960,
-        "embedderHeapUsedSize": 10601928,
+        "usedSize": 13629264,
+        "totalSize": 30740480,
+        "embedderHeapUsedSize": 8396224,
         "backingStorageSize": 4847140
       },
       "heapAfter": {
-        "usedSize": 14006412,
+        "usedSize": 13997188,
         "totalSize": 84742144,
-        "embedderHeapUsedSize": 3711672,
+        "embedderHeapUsedSize": 3685624,
         "backingStorageSize": 4848893
       },
       "pageErrors": [],

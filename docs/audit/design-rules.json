@@ -1,7 +1,7 @@
 {
-  "commit": "0810d9fe8d48ada9df116c958eb20bcea6858df2",
+  "commit": "ce4642b15a3c9369289116fb46c9496ed7c76200",
   "designSha256": "ea0a6914a348081a972951890753c8d133ed942a465ed3e1efdd9d711c9c4a2c",
-  "seconds": 3.047,
+  "seconds": 2.248,
   "sourceCounts": {
     "BUILT": 222,
     "OPEN": 24,
@@ -1652,7 +1652,7 @@
       "checks": [
         "mythic-gates"
       ],
-      "status": "PASS",
+      "status": "MANUAL",
       "evidence": {
         "mythic-gates": {
           "status": "PASS",
@@ -1665,7 +1665,8 @@
             "SWP": true
           }
         }
-      }
+      },
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: > * Owning all three of a weapon's path Legendaries at max rank unlocks its Mythic. There is no time gate. **[OPEN O-10]**; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-128",

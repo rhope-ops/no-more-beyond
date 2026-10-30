@@ -1,58 +1,71 @@
 {
-  "main": "8d7c852fc8e46545c652d08bf0996f602d474d3d",
-  "auditSourceCommit": "0810d9fe8d48ada9df116c958eb20bcea6858df2",
-  "existingFilesModified": [
-    "M\ttests/scenarios/prove_breakage.py",
-    "M\ttools/equiv_scenarios.py"
-  ],
+  "main": "93e5791320dcc7f3dbda3bde3be305f7391252fc",
+  "auditSourceCommit": "ce4642b15a3c9369289116fb46c9496ed7c76200",
+  "verificationSeconds": 130.893,
+  "laneCheck": {
+    "ok": true,
+    "filesChanged": 21,
+    "existingFilesChanged": [
+      "M\ttests/scenarios/prove_breakage.py",
+      "M\ttools/equiv_scenarios.py"
+    ],
+    "gameCodeChanged": false
+  },
   "commands": [
     {
-      "command": "python3 tools/audit_cards.py --json docs/audit/cards.json",
-      "exitCode": 1,
-      "seconds": 9.895,
-      "stdout": "BMR 188 transitions\nCLR 187 transitions\nDRN 187 transitions\nNAM 186 transitions\nSLC 184 transitions\nSWP 188 transitions\nSYSTEM 410 transitions\n{'MATCH': 1687, 'MISMATCH': 973, 'NOT MEASURABLE': 360, 'NOT IMPLEMENTED': 24} {'MISMATCH': 28, 'NOT IMPLEMENTED': 11, 'MATCH': 22} 9.621 s\n",
-      "stderr": ""
-    },
-    {
-      "command": "python3 tests/conformance/run.py",
-      "exitCode": 1,
-      "seconds": 2.567,
-      "stdout": "BUILT/HARD {'MANUAL': 189, 'PASS': 35, 'FAIL': 5} APPROVED {'MANUAL': 10, 'FAIL': 1} checks Counter({'PASS': 40, 'FAIL': 5}) blocking ['force-limits-SLC', 'force-limits-SWP', 'force-limits-NAM', 'force-limits-CLR'] 2.428 s\n",
-      "stderr": ""
-    },
-    {
-      "command": "python3 tools/equiv_scenarios.py --ref origin/main --json /tmp/audit-final-default.json",
+      "command": "python3 tools/equiv_scenarios.py --ref origin/main --json /tmp/audit-v38-default.json",
       "exitCode": 0,
-      "seconds": 20.986,
-      "stdout": "working saves: 80aa2f668e774363 / 80aa2f668e774363 STABLE (4.80s)\nreference saves: 80aa2f668e774363 / 80aa2f668e774363 STABLE (4.86s)\nworking skills: ec937f35eb44b77d / ec937f35eb44b77d STABLE (5.33s)\nreference skills: ec937f35eb44b77d / ec937f35eb44b77d STABLE (5.36s)\nworking bosses: 21cc1bdad5e6833f / 21cc1bdad5e6833f STABLE (5.45s)\nworking finale: 6614155d86850373 / 6614155d86850373 STABLE (4.92s)\nreference finale: 6614155d86850373 / 6614155d86850373 STABLE (4.89s)\nreference bosses: 21cc1bdad5e6833f / 21cc1bdad5e6833f STABLE (5.41s)\nworking ovr: 761e5e73ca57f95c / 761e5e73ca57f95c STABLE (4.46s)\nreference ovr: 761e5e73ca57f95c / 761e5e73ca57f95c STABLE (4.45s)\nworking cards: 6dd348b49c212c27 / 6dd348b49c212c27 STABLE (6.85s)\nreference cards: 6dd348b49c212c27 / 6dd348b49c212c27 STABLE (6.86s)\nworking draw: c6b4412bfa789295 / c6b4412bfa789295 STABLE (4.54s)\nreference draw: c6b4412bfa789295 / c6b4412bfa789295 STABLE (4.54s)\nEQUIVALENT (20.68s)\n",
+      "seconds": 26.5,
+      "stdout": "reference saves: 80aa2f668e774363 / 80aa2f668e774363 STABLE (5.65s)\nworking saves: 80aa2f668e774363 / 80aa2f668e774363 STABLE (5.74s)\nworking skills: ec937f35eb44b77d / ec937f35eb44b77d STABLE (7.14s)\nreference skills: ec937f35eb44b77d / ec937f35eb44b77d STABLE (7.73s)\nworking bosses: 21cc1bdad5e6833f / 21cc1bdad5e6833f STABLE (7.35s)\nreference bosses: 21cc1bdad5e6833f / 21cc1bdad5e6833f STABLE (7.27s)\nreference finale: 6614155d86850373 / 6614155d86850373 STABLE (6.48s)\nworking finale: 6614155d86850373 / 6614155d86850373 STABLE (7.07s)\nreference ovr: 761e5e73ca57f95c / 761e5e73ca57f95c STABLE (5.69s)\nworking ovr: 761e5e73ca57f95c / 761e5e73ca57f95c STABLE (5.83s)\nworking cards: 6dd348b49c212c27 / 6dd348b49c212c27 STABLE (8.79s)\nreference cards: 6dd348b49c212c27 / 6dd348b49c212c27 STABLE (8.80s)\nreference draw: c6b4412bfa789295 / c6b4412bfa789295 STABLE (5.06s)\nworking draw: c6b4412bfa789295 / c6b4412bfa789295 STABLE (5.20s)\nEQUIVALENT (26.08s)\n",
       "stderr": ""
     },
     {
-      "command": "python3 tools/equiv_scenarios.py --ref origin/main --fast --json /tmp/audit-final-fast.json",
+      "command": "python3 tools/equiv_scenarios.py --ref origin/main --fast --json /tmp/audit-v38-fast.json",
       "exitCode": 0,
-      "seconds": 11.576,
-      "stdout": "reference saves: 80aa2f668e774363 / None OK (stability skipped) (2.35s)\nworking saves: 80aa2f668e774363 / None OK (stability skipped) (2.37s)\nreference skills: ec937f35eb44b77d / None OK (stability skipped) (2.71s)\nworking skills: ec937f35eb44b77d / None OK (stability skipped) (2.78s)\nworking bosses: 21cc1bdad5e6833f / None OK (stability skipped) (2.77s)\nreference bosses: 21cc1bdad5e6833f / None OK (stability skipped) (2.76s)\nreference finale: 6614155d86850373 / None OK (stability skipped) (2.36s)\nworking finale: 6614155d86850373 / None OK (stability skipped) (2.45s)\nreference ovr: 761e5e73ca57f95c / None OK (stability skipped) (2.37s)\nworking ovr: 761e5e73ca57f95c / None OK (stability skipped) (2.40s)\nreference cards: 6dd348b49c212c27 / None OK (stability skipped) (3.77s)\nworking cards: 6dd348b49c212c27 / None OK (stability skipped) (3.78s)\nworking draw: c6b4412bfa789295 / None OK (stability skipped) (2.37s)\nreference draw: c6b4412bfa789295 / None OK (stability skipped) (2.37s)\nEQUIVALENT (11.31s)\n",
+      "seconds": 14.082,
+      "stdout": "working saves: 80aa2f668e774363 / None OK (stability skipped) (3.00s)\nreference saves: 80aa2f668e774363 / None OK (stability skipped) (3.15s)\nreference skills: ec937f35eb44b77d / None OK (stability skipped) (3.75s)\nworking skills: ec937f35eb44b77d / None OK (stability skipped) (3.75s)\nworking bosses: 21cc1bdad5e6833f / None OK (stability skipped) (2.97s)\nreference bosses: 21cc1bdad5e6833f / None OK (stability skipped) (3.63s)\nreference finale: 6614155d86850373 / None OK (stability skipped) (3.05s)\nworking finale: 6614155d86850373 / None OK (stability skipped) (3.07s)\nworking ovr: 761e5e73ca57f95c / None OK (stability skipped) (2.55s)\nworking cards: 6dd348b49c212c27 / None OK (stability skipped) (4.12s)\nreference ovr: 761e5e73ca57f95c / None OK (stability skipped) (3.28s)\nreference cards: 6dd348b49c212c27 / None OK (stability skipped) (4.54s)\nworking draw: c6b4412bfa789295 / None OK (stability skipped) (2.99s)\nreference draw: c6b4412bfa789295 / None OK (stability skipped) (2.62s)\nEQUIVALENT (13.77s)\n",
       "stderr": ""
     },
     {
       "command": "python3 tools/equiv.py --ref 60dc0c4",
       "exitCode": 0,
-      "seconds": 5.729,
+      "seconds": 6.645,
       "stdout": "working tree: digest 1c7489eef779f993\n60dc0c4: digest 1c7489eef779f993\nEQUIVALENT\n",
       "stderr": ""
     },
     {
       "command": "python3 tools/smoke.py",
       "exitCode": 0,
-      "seconds": 26.258,
-      "stdout": "damage dealt: {'BLK': 1693, 'SWP': 6201, 'SLC': 6616, 'NAM': 6759, 'DRN': 3036, 'CLR': 24416}\nstate: {'version': 37, 'enemies': 300, 'time': 17.01, 'simMs': 0.39, 'drawMs': 0.42, 'dpsText': '303', 'dock': 'BLKMANUALLMB | SWPRDYRMB POINT | SLCRDYSPACE | NAMRDYQ | DRN6.1PRESS R | CLRRDY2\u00d7 LMB + HOLD'}\ndrafting: ok\nSMOKE PASS\n",
+      "seconds": 26.591,
+      "stdout": "damage dealt: {'BLK': 1725, 'SWP': 6198, 'SLC': 6325, 'NAM': 6635, 'DRN': 3249, 'CLR': 23689}\nstate: {'version': 38, 'enemies': 300, 'time': 16.96, 'simMs': 0.69, 'drawMs': 0.46, 'dpsText': '265', 'dock': 'BLKMANUALLMB | SWPRDYRMB POINT | SLCRDYSPACE | NAMRDYQ | DRN6.1PRESS R | CLRRDY2\u00d7 LMB + HOLD'}\ndrafting: ok\nSMOKE PASS\n",
       "stderr": ""
     },
     {
-      "command": "python3 tests/conformance/run.py (expanded state coverage)",
+      "command": "python3 tests/scenarios/prove_breakage.py --ref origin/main --json docs/audit/coverage-breakage.json",
+      "exitCode": 0,
+      "seconds": 95.354,
+      "stdout": "saves: DETECTED 80aa2f668e774363 -> c72638b9504e0e51\nskills: DETECTED ec937f35eb44b77d -> 5810a47785afd327\nbosses: DETECTED 21cc1bdad5e6833f -> 799824b7ef185d23\nfinale: DETECTED 6614155d86850373 -> 30feeb253591ad96\ncards: DETECTED 6dd348b49c212c27 -> 6c34abfc3bfb2d53\novr: DETECTED 761e5e73ca57f95c -> 3ed8125708d550bd\ndraw: DETECTED c6b4412bfa789295 -> 6111c982bc645a0d\nBREAKAGE PASS (95.14s)\n",
+      "stderr": ""
+    },
+    {
+      "command": "python3 tools/audit_cards.py --json docs/audit/cards.json",
       "exitCode": 1,
-      "seconds": 3.047,
-      "stdout": "BUILT/HARD {'MANUAL': 160, 'PASS': 64, 'FAIL': 5} APPROVED {'MANUAL': 10, 'FAIL': 1} checks Counter({'PASS': 71, 'FAIL': 5}) blocking ['force-limits-SLC', 'force-limits-SWP', 'force-limits-NAM', 'force-limits-CLR'] 3.047 s\n",
+      "seconds": 9.423,
+      "stdout": "BMR 188 transitions\nCLR 187 transitions\nNAM 186 transitions\nDRN 187 transitions\nSLC 184 transitions\nSWP 188 transitions\nSYSTEM 410 transitions\n{'MATCH': 1687, 'MISMATCH': 973, 'NOT MEASURABLE': 361, 'NOT IMPLEMENTED': 24} {'MISMATCH': 28, 'NOT IMPLEMENTED': 11, 'MATCH': 21, 'NOT MEASURABLE': 1} 9.16 s\n",
+      "stderr": ""
+    },
+    {
+      "command": "python3 tests/conformance/run.py",
+      "exitCode": 1,
+      "seconds": 2.395,
+      "stdout": "BUILT/HARD {'MANUAL': 160, 'PASS': 64, 'FAIL': 5} APPROVED {'MANUAL': 10, 'FAIL': 1} checks Counter({'PASS': 71, 'FAIL': 5}) blocking ['force-limits-SLC', 'force-limits-SWP', 'force-limits-NAM', 'force-limits-CLR'] 2.248 s\n",
+      "stderr": ""
+    },
+    {
+      "command": "python3 tests/conformance/prove_checks.py --json docs/audit/check-sensitivity.json",
+      "exitCode": 0,
+      "seconds": 28.217,
+      "stdout": "SENSITIVITY PASS\n",
       "stderr": ""
     }
   ],
@@ -60,12 +73,13 @@
     "cardCounts": {
       "MISMATCH": 28,
       "NOT IMPLEMENTED": 11,
-      "MATCH": 22
+      "MATCH": 21,
+      "NOT MEASURABLE": 1
     },
     "claimCounts": {
       "MATCH": 1687,
       "MISMATCH": 973,
-      "NOT MEASURABLE": 360,
+      "NOT MEASURABLE": 361,
       "NOT IMPLEMENTED": 24
     },
     "observations": 1530
@@ -167,8 +181,8 @@
     }
   },
   "coverage": {
-    "seconds": 20.676,
-    "fastSeconds": 11.308,
+    "seconds": 26.079,
+    "fastSeconds": 13.766,
     "ok": true,
     "digests": {
       "saves": "80aa2f668e774363",
@@ -181,9 +195,10 @@
     }
   },
   "profile": {
-    "seconds": 271.282,
+    "seconds": 268.582,
     "scenarios": 14,
-    "repeatStateDigestsMatch": true
+    "repeatStateDigestsMatch": true,
+    "v37v38StateDigestsEqual": true
   },
   "sensitivity": {
     "ok": true,
@@ -271,19 +286,10 @@
     "User says stated gameplay limits are likely outdated; range differences are design-review items."
   ],
   "limitations": [
-    "Manual rule rows remain unverified; some automated checks only establish a subclaim.",
+    "Manual rule rows remain unverified; compound rules retain MANUAL when only a subclaim is automated.",
     "No real-device FPS, GPU completion, browser matrix, original score or approved-art fidelity review.",
     "Ordinary tier 4/5 card probes are synthetic; natural ordinary offers currently stop at tier 3.",
     "Catalog-only missing cards intentionally cause the default audit exit to remain 1.",
     "Explicit state assertions must be reviewed when their source contracts change."
-  ],
-  "laneCheck": {
-    "ok": true,
-    "filesChanged": 20,
-    "existingFilesChanged": [
-      "tests/scenarios/prove_breakage.py",
-      "tools/equiv_scenarios.py"
-    ],
-    "gameCodeChanged": false
-  }
+  ]
 }

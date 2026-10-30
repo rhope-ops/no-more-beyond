@@ -1,5 +1,5 @@
 {
-  "reference": "8d7c852fc8e46545c652d08bf0996f602d474d3d",
+  "reference": "93e5791320dcc7f3dbda3bde3be305f7391252fc",
   "mutations": {
     "saves": {
       "description": "Change the victory Echo reward",
@@ -100,11 +100,11 @@
     "instability": {
       "detected": true,
       "exitCode": 1,
-      "digest": "f27a063a0861d1d0",
-      "repeatDigest": "65a1f40c429a01e5",
+      "digest": "642743a921594692",
+      "repeatDigest": "0056ec3bf2c20f44",
       "errors": []
     }
   },
-  "seconds": 86.922,
+  "seconds": 95.141,
   "ok": true
 }

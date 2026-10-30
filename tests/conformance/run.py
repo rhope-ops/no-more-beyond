@@ -78,7 +78,7 @@ MAPPINGS=[
  ('SLC, SWP, NAM and CLR slow','chrono',False),('When it is spent:','nvn-gates',False),
  ('A full NVN pool','nvn-full',True),('conserved when pickups merge','nvn-merge',False),
  ('Each weapon has three independent','paths',True),('| Force |','path-separation',True),('| Generation |','path-separation',True),('| Recurrence |','path-separation',True),
- ('Reaching rank 10 on a path','legendary-gates',False),('Owning all three','mythic-gates',True),
+ ('Reaching rank 10 on a path','legendary-gates',False),('Owning all three','mythic-gates',False),
  ('Automation is a one-rank','automation',True),('Only SWP and DRN','no-nam-auto',True),
  ('full available path length','swp-preview',False),('one charge at base','slc-charge',False),
  ('Base full-charge time','clr-charge',False),('Weapon affinity:','affinity',True),

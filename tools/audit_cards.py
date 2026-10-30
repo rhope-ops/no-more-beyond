@@ -92,6 +92,9 @@ def build(cards, observations):
         for row in obs['rows']: findings.append(dict(base,**classify(obs,row)))
         if not obs['rows']:add(metric='per-rank numeric contract',status='NOT MEASURABLE',reason='No editor stat rows; acquisition was measured, but prose does not specify per-rank numeric gains.')
         if obs.get('replayDelay') is not None:add(metric='replay delay',status='MATCH' if abs(obs['replayDelay']-.33)<1e-8 else 'MISMATCH',statedAfter=.33,runtimeAfter=obs['replayDelay'],reason='Actual echo due time minus convergence clock.')
+        if c['id']=='CLR_delta_p' and obs.get('transferEvidence'):
+            job=obs['transferEvidence'].get('exposedJob') or {}
+            add(metric='transfer-range scope',status='NOT MEASURABLE',statedAfter='TRANSFER RANGE 130 (unscoped)',runtimeAfter={'shield':obs['after'].get('TRANSFER RANGE'),'exposed':job.get('radius')},reason='Measured shield transfer is 130; the exposed-unit job reaches 100. The editor does not scope its range row. Clarify which recipients the row describes; do not silently choose a code change.')
         if c['id']=='NAM_event_horizon' and obs['rank']==2:
             add(metric='text versus stat-row conflict',status='MISMATCH',statedAfter='text: triple base 110 = 330; row: 110 → 165',runtimeAfter=obs['after'].get('CAPTURE RADIUS'),reason='Code triples original radius; row shows only the 1.5× transition applied to original 110. Requires editor resolution.')
         if not c.get('unbounded') and obs['rank']==c['maxRank'] and obs['stillEligible']:

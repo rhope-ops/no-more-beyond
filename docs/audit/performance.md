@@ -1,6 +1,6 @@
 # Performance profile
 
-Source commit: `9608623e42001b78571cb4ed52ed4ba626368545`. Browser: headless Chromium / SwiftShader; see userAgent. Seed: `0x4e4d42`.
+Source commit: `ce4642b15a3c9369289116fb46c9496ed7c76200`. Browser: headless Chromium / SwiftShader; see userAgent. Seed: `0x4e4d42`.
 
 Run `python3 bench/profile.py --json docs/audit/profile-data.json`. Default: seven scenarios, two independent contexts each, 60 simulated seconds at 60 ticks/s after three simulated seconds of warm-up, 4,000 invulnerable probes, 640×360 viewport. All three paths are taken to rank 10 at Planetary rarity; no advanced cards.
 
@@ -14,30 +14,30 @@ RNG is restored/reset to the same seed immediately before each setup, independen
 
 | Scenario | Repeat | Update mean / p95 ms | Draw mean / p95 ms | Combined / BLK | Enemy min–max | Wall s |
 |---|---|---|---|---|---|---|
-| BLK | 1 | 3.581 / 7.300 | 1.768 / 6.000 | 1.01× | 4000–4000 | 22.566 |
-| BLK | 2 | 3.520 / 7.100 | 1.767 / 6.100 | 0.99× | 4000–4000 | 22.282 |
-| SLC | 1 | 1.804 / 3.300 | 2.108 / 6.900 | 0.74× | 4000–4000 | 17.237 |
-| SLC | 2 | 1.870 / 3.400 | 2.162 / 7.100 | 0.76× | 4000–4000 | 17.938 |
-| SWP | 1 | 2.845 / 5.500 | 1.920 / 6.800 | 0.90× | 4000–4000 | 20.366 |
-| SWP | 2 | 2.426 / 4.300 | 1.791 / 6.400 | 0.79× | 4000–4000 | 18.438 |
-| NAM | 1 | 1.406 / 3.600 | 1.943 / 6.500 | 0.63× | 4000–4000 | 15.339 |
-| NAM | 2 | 1.435 / 3.600 | 1.931 / 6.300 | 0.63× | 4000–4000 | 15.603 |
-| DRN | 1 | 2.212 / 3.800 | 1.638 / 5.600 | 0.72× | 4000–4000 | 17.105 |
-| DRN | 2 | 2.636 / 4.500 | 1.696 / 5.700 | 0.81× | 4000–4000 | 18.799 |
-| CLR | 1 | 3.047 / 6.100 | 2.160 / 8.300 | 0.98× | 4000–4000 | 22.219 |
-| CLR | 2 | 2.473 / 4.300 | 1.899 / 6.700 | 0.82× | 4000–4000 | 20.684 |
-| ALL | 1 | 2.516 / 6.700 | 2.818 / 8.700 | 1.00× | 4000–4000 | 23.262 |
-| ALL | 2 | 1.846 / 4.800 | 2.329 / 7.200 | 0.79× | 4000–4000 | 18.335 |
+| BLK | 1 | 3.513 / 7.300 | 1.721 / 5.900 | 0.95× | 4000–4000 | 22.426 |
+| BLK | 2 | 3.824 / 8.300 | 1.945 / 6.900 | 1.05× | 4000–4000 | 23.948 |
+| SLC | 1 | 2.366 / 4.600 | 2.558 / 8.500 | 0.90× | 4000–4000 | 21.577 |
+| SLC | 2 | 1.930 / 3.700 | 2.282 / 7.700 | 0.77× | 4000–4000 | 18.448 |
+| SWP | 1 | 2.201 / 4.200 | 1.706 / 6.200 | 0.71× | 4000–4000 | 17.303 |
+| SWP | 2 | 2.211 / 3.900 | 1.706 / 5.900 | 0.71× | 4000–4000 | 17.652 |
+| NAM | 1 | 1.409 / 3.500 | 2.031 / 6.500 | 0.63× | 4000–4000 | 16.068 |
+| NAM | 2 | 1.474 / 3.800 | 2.021 / 6.700 | 0.64× | 4000–4000 | 16.507 |
+| DRN | 1 | 2.640 / 4.600 | 1.760 / 5.900 | 0.80× | 4000–4000 | 20.116 |
+| DRN | 2 | 2.914 / 5.300 | 1.889 / 6.400 | 0.87× | 4000–4000 | 21.242 |
+| CLR | 1 | 2.140 / 3.700 | 1.649 / 5.700 | 0.69× | 4000–4000 | 16.768 |
+| CLR | 2 | 2.029 / 3.200 | 1.603 / 5.500 | 0.66× | 4000–4000 | 16.16 |
+| ALL | 1 | 1.945 / 5.100 | 2.371 / 7.400 | 0.78× | 4000–4000 | 19.25 |
+| ALL | 2 | 2.066 / 5.300 | 2.411 / 7.400 | 0.81× | 4000–4000 | 19.982 |
 
 | Scenario | Combined mean range ms | Relative spread |
 |---|---|---|
-| BLK | 5.287–5.349 | 1.2% |
-| SLC | 3.911–4.033 | 3.1% |
-| SWP | 4.217–4.765 | 12.2% |
-| NAM | 3.349–3.366 | 0.5% |
-| DRN | 3.850–4.332 | 11.8% |
-| CLR | 4.372–5.206 | 17.4% |
-| ALL | 4.175–5.334 | 24.4% |
+| BLK | 5.233–5.768 | 9.7% |
+| SLC | 4.212–4.924 | 15.6% |
+| SWP | 3.907–3.917 | 0.3% |
+| NAM | 3.441–3.495 | 1.6% |
+| DRN | 4.401–4.802 | 8.7% |
+| CLR | 3.632–3.790 | 4.2% |
+| ALL | 4.316–4.477 | 3.7% |
 
 ## BLK / repeat 1
 
@@ -47,41 +47,41 @@ Manual activations: `{"BLK": 0}`. Damage ledger: `{"BLK": 13919185.65923425, "SW
 
 | Function | File:line | Self ms | ms / measured frame | % sampled time |
 |---|---|---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 4398.348 | 1.22176 | 22.241 |
-| restore | (native/runtime) | 2916.633 | 0.81018 | 14.748 |
-| update__base | index.html:90 | 2694.088 | 0.74836 | 13.623 |
-| drawImage | (native/runtime) | 1606.644 | 0.44629 | 8.124 |
-| updateSpatialGrid | density.js?v=35:30 | 1535.767 | 0.4266 | 7.766 |
-| segmentDistSq | index.html:154 | 1126.243 | 0.31285 | 5.695 |
-| resolveRocksBase | index.html:104 | 985.976 | 0.27388 | 4.986 |
-| resolveRocks | index.html:30 | 907.767 | 0.25216 | 4.59 |
-| drawSwarm | index.html:123 | 834.233 | 0.23173 | 4.218 |
-| (idle) | (native/runtime) | 299.176 | 0.0831 | 1.513 |
-| update__Nevenite | system-combat.js?v=1:11 | 292.19 | 0.08116 | 1.478 |
-| (program) | (native/runtime) | 182.677 | 0.05074 | 0.924 |
-| closePath | (native/runtime) | 162.115 | 0.04503 | 0.82 |
-| resolveRocksBeforeRing | ring.js?v=35:190 | 125.414 | 0.03484 | 0.634 |
-| drawBase | index.html:93 | 123.618 | 0.03434 | 0.625 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 4161.971 | 1.1561 | 21.514 |
+| restore | (native/runtime) | 2852.627 | 0.7924 | 14.745 |
+| update__base | index.html:90 | 2743.684 | 0.76213 | 14.182 |
+| drawImage | (native/runtime) | 1593.148 | 0.44254 | 8.235 |
+| updateSpatialGrid | density.js?v=35:30 | 1487.059 | 0.41307 | 7.687 |
+| segmentDistSq | index.html:154 | 1123.872 | 0.31219 | 5.809 |
+| resolveRocks | index.html:30 | 968.088 | 0.26891 | 5.004 |
+| resolveRocksBase | index.html:104 | 868.347 | 0.24121 | 4.489 |
+| drawSwarm | index.html:123 | 832.641 | 0.23129 | 4.304 |
+| update__Nevenite | system-combat.js?v=1:11 | 279.138 | 0.07754 | 1.443 |
+| (idle) | (native/runtime) | 274.778 | 0.07633 | 1.42 |
+| (program) | (native/runtime) | 185.608 | 0.05156 | 0.959 |
+| closePath | (native/runtime) | 144.546 | 0.04015 | 0.747 |
+| drawBase | index.html:93 | 136.838 | 0.03801 | 0.707 |
+| markGridDirty | density.js?v=35:35 | 117.887 | 0.03275 | 0.609 |
 
 Sampled allocations:
 
 | Function | File:line | Sampled bytes |
 |---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 736197680 |
-| resolveRocksBase | index.html:104 | 130062024 |
-| update__base | index.html:90 | 48116388 |
-| hypot | (native/runtime) | 42311244 |
-| next | (native/runtime) | 37301360 |
-| segmentDistSq | index.html:154 | 21192088 |
-| drawSwarm | index.html:123 | 8881864 |
-| drawBase | index.html:93 | 5539028 |
-| processRingEffects | ring.js?v=35:53 | 4523368 |
-| updateCollisionRadii | system-world.js?v=1:86 | 3080904 |
-| ringDamage | ring.js?v=35:45 | 2917236 |
-| entries | (native/runtime) | 2819172 |
-| drawRocks | system-world.js?v=1:68 | 2810532 |
-| sample | :14 | 2458472 |
-| emitRingBullets | weapon-blk.js?v=1:3 | 1839468 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 738069752 |
+| resolveRocksBase | index.html:104 | 129970464 |
+| update__base | index.html:90 | 57773848 |
+| hypot | (native/runtime) | 45457536 |
+| next | (native/runtime) | 41005320 |
+| segmentDistSq | index.html:154 | 27759588 |
+| drawSwarm | index.html:123 | 9734020 |
+| drawBase | index.html:93 | 6096196 |
+| processRingEffects | ring.js?v=35:53 | 5146176 |
+| updateCollisionRadii | system-world.js?v=1:86 | 3539732 |
+| drawRocks | system-world.js?v=1:68 | 3103800 |
+| entries | (native/runtime) | 3048672 |
+| ringDamage | ring.js?v=35:45 | 2753316 |
+| emitRingBullets | weapon-blk.js?v=1:3 | 2693712 |
+| sample | (native/runtime) | 2688096 |
 
 ## BLK / repeat 2
 
@@ -91,41 +91,41 @@ Manual activations: `{"BLK": 0}`. Damage ledger: `{"BLK": 13919185.65923425, "SW
 
 | Function | File:line | Self ms | ms / measured frame | % sampled time |
 |---|---|---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 4235.681 | 1.17658 | 21.697 |
-| restore | (native/runtime) | 2964.751 | 0.82354 | 15.187 |
-| update__base | index.html:90 | 2750.901 | 0.76414 | 14.091 |
-| drawImage | (native/runtime) | 1577.236 | 0.43812 | 8.079 |
-| updateSpatialGrid | density.js?v=35:30 | 1513.342 | 0.42037 | 7.752 |
-| segmentDistSq | index.html:154 | 1176.1 | 0.32669 | 6.024 |
-| resolveRocks | index.html:30 | 928.473 | 0.25791 | 4.756 |
-| drawSwarm | index.html:123 | 923.505 | 0.25653 | 4.731 |
-| resolveRocksBase | index.html:104 | 860.754 | 0.2391 | 4.409 |
-| (idle) | (native/runtime) | 284.586 | 0.07905 | 1.458 |
-| update__Nevenite | system-combat.js?v=1:11 | 255.139 | 0.07087 | 1.307 |
-| (program) | (native/runtime) | 167.083 | 0.04641 | 0.856 |
-| closePath | (native/runtime) | 140.317 | 0.03898 | 0.719 |
-| rebuildEnemyGrid | index.html:121 | 122.413 | 0.034 | 0.627 |
-| resolveRocksBeforeRing | ring.js?v=35:190 | 110.027 | 0.03056 | 0.564 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 4505.153 | 1.25143 | 21.177 |
+| restore | (native/runtime) | 3195.069 | 0.88752 | 15.019 |
+| update__base | index.html:90 | 3088.116 | 0.85781 | 14.516 |
+| drawImage | (native/runtime) | 1738.605 | 0.48295 | 8.173 |
+| updateSpatialGrid | density.js?v=35:30 | 1688.593 | 0.46905 | 7.938 |
+| segmentDistSq | index.html:154 | 1156.103 | 0.32114 | 5.434 |
+| resolveRocks | index.html:30 | 1037.67 | 0.28824 | 4.878 |
+| drawSwarm | index.html:123 | 953.773 | 0.26494 | 4.483 |
+| resolveRocksBase | index.html:104 | 891.568 | 0.24766 | 4.191 |
+| (idle) | (native/runtime) | 274.901 | 0.07636 | 1.292 |
+| update__Nevenite | system-combat.js?v=1:11 | 274.337 | 0.0762 | 1.29 |
+| (program) | (native/runtime) | 184.142 | 0.05115 | 0.866 |
+| closePath | (native/runtime) | 142.918 | 0.0397 | 0.672 |
+| settleSiegeDeaths | siege.js?v=35:89 | 141.357 | 0.03927 | 0.664 |
+| rebuildEnemyGrid | index.html:121 | 138.164 | 0.03838 | 0.649 |
 
 Sampled allocations:
 
 | Function | File:line | Sampled bytes |
 |---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 734553488 |
-| resolveRocksBase | index.html:104 | 128897288 |
-| update__base | index.html:90 | 61096372 |
-| hypot | (native/runtime) | 40871848 |
-| next | (native/runtime) | 35564968 |
-| segmentDistSq | index.html:154 | 30315960 |
-| drawSwarm | index.html:123 | 8914624 |
-| drawBase | index.html:93 | 5309580 |
-| processRingEffects | ring.js?v=35:53 | 4851148 |
-| ringDamage | ring.js?v=35:45 | 3605460 |
-| updateCollisionRadii | system-world.js?v=1:86 | 3441376 |
-| drawRocks | system-world.js?v=1:68 | 3278420 |
-| entries | (native/runtime) | 2884688 |
-| sample | :14 | 2622412 |
-| emitRingBullets | weapon-blk.js?v=1:3 | 2495712 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 741866380 |
+| resolveRocksBase | index.html:104 | 129288556 |
+| update__base | index.html:90 | 48308324 |
+| hypot | (native/runtime) | 44534492 |
+| next | (native/runtime) | 38026220 |
+| segmentDistSq | index.html:154 | 21487776 |
+| drawSwarm | index.html:123 | 9570152 |
+| drawBase | index.html:93 | 6194544 |
+| processRingEffects | ring.js?v=35:53 | 4982292 |
+| updateCollisionRadii | system-world.js?v=1:86 | 3474152 |
+| ringDamage | ring.js?v=35:45 | 3441636 |
+| emitRingBullets | weapon-blk.js?v=1:3 | 3086964 |
+| drawRocks | system-world.js?v=1:68 | 3015432 |
+| entries | (native/runtime) | 2753640 |
+| sample | (native/runtime) | 1901308 |
 
 ## SLC / repeat 1
 
@@ -135,41 +135,41 @@ Manual activations: `{"SLC": 81}`. Damage ledger: `{"BLK": 0, "SWP": 0, "SLC": 6
 
 | Function | File:line | Self ms | ms / measured frame | % sampled time |
 |---|---|---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 3358.494 | 0.93292 | 22.915 |
-| restore | (native/runtime) | 2912.07 | 0.80891 | 19.869 |
-| drawImage | (native/runtime) | 2409.796 | 0.66939 | 16.442 |
-| drawSwarm | index.html:123 | 992.687 | 0.27575 | 6.773 |
-| updateSpatialGrid | density.js?v=35:30 | 837.583 | 0.23266 | 5.715 |
-| resolveRocks | index.html:30 | 783.923 | 0.21776 | 5.349 |
-| closePath | (native/runtime) | 535.08 | 0.14863 | 3.651 |
-| resolveRocksBase | index.html:104 | 522.894 | 0.14525 | 3.568 |
-| (idle) | (native/runtime) | 376.236 | 0.10451 | 2.567 |
-| (program) | (native/runtime) | 167.15 | 0.04643 | 1.14 |
-| update__base | index.html:90 | 139.372 | 0.03871 | 0.951 |
-| resolveRocksBeforeRing | ring.js?v=35:190 | 109.292 | 0.03036 | 0.746 |
-| settleSiegeDeaths | siege.js?v=35:89 | 105.471 | 0.0293 | 0.72 |
-| clearRect | (native/runtime) | 95.486 | 0.02652 | 0.652 |
-| drawBase | index.html:93 | 94.366 | 0.02621 | 0.644 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 4421.061 | 1.22807 | 23.933 |
+| restore | (native/runtime) | 3326.122 | 0.92392 | 18.006 |
+| drawImage | (native/runtime) | 2906.555 | 0.80738 | 15.735 |
+| drawSwarm | index.html:123 | 1453.688 | 0.4038 | 7.869 |
+| updateSpatialGrid | density.js?v=35:30 | 1118.6 | 0.31072 | 6.055 |
+| resolveRocks | index.html:30 | 1078.67 | 0.29963 | 5.839 |
+| resolveRocksBase | index.html:104 | 592.83 | 0.16468 | 3.209 |
+| closePath | (native/runtime) | 571.205 | 0.15867 | 3.092 |
+| (idle) | (native/runtime) | 452.604 | 0.12572 | 2.45 |
+| (program) | (native/runtime) | 237.574 | 0.06599 | 1.286 |
+| update__base | index.html:90 | 189.42 | 0.05262 | 1.025 |
+| clearRect | (native/runtime) | 149.615 | 0.04156 | 0.81 |
+| resolveRocksBeforeRing | ring.js?v=35:190 | 149.575 | 0.04155 | 0.81 |
+| save | (native/runtime) | 123.439 | 0.03429 | 0.668 |
+| settleSiegeDeaths | siege.js?v=35:89 | 107.446 | 0.02985 | 0.582 |
 
 Sampled allocations:
 
 | Function | File:line | Sampled bytes |
 |---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 597888000 |
-| resolveRocksBase | index.html:104 | 37985064 |
-| next | (native/runtime) | 33083244 |
-| ringDamage | ring.js?v=35:45 | 30122904 |
-| drawSwarm | index.html:123 | 14453344 |
-| hypot | (native/runtime) | 12978492 |
-| processRingEffects | ring.js?v=35:53 | 4490592 |
-| updateCollisionRadii | system-world.js?v=1:86 | 4031312 |
-| ringList | ring.js?v=35:31 | 3774468 |
-| convergenceDamage | convergence-enemies.js?v=35:20 | 3277404 |
-| entries | (native/runtime) | 3179680 |
-| damageEnemy | system-combat.js?v=1:4 | 2949660 |
-| drawConvergenceAftermath | convergence-art.js?v=37:13 | 2885044 |
-| sliceCast | weapon-slc.js?v=1:9 | 2654956 |
-| hitCircle | index.html:156 | 2622264 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 595184936 |
+| resolveRocksBase | index.html:104 | 35801436 |
+| next | (native/runtime) | 34585780 |
+| ringDamage | ring.js?v=35:45 | 29073888 |
+| drawSwarm | index.html:123 | 14846732 |
+| hypot | (native/runtime) | 12093600 |
+| processRingEffects | ring.js?v=35:53 | 4523388 |
+| ringList | ring.js?v=35:31 | 4010744 |
+| drawConvergenceAftermath | convergence-art.js?v=37:13 | 3671884 |
+| updateCollisionRadii | system-world.js?v=1:86 | 3310332 |
+| convergenceDamage | convergence-enemies.js?v=35:20 | 3244620 |
+| entries | (native/runtime) | 3081360 |
+| sliceCast | weapon-slc.js?v=1:9 | 2786072 |
+| drawRocks | system-world.js?v=1:68 | 2758820 |
+| sample | (native/runtime) | 2753780 |
 
 ## SLC / repeat 2
 
@@ -179,41 +179,41 @@ Manual activations: `{"SLC": 81}`. Damage ledger: `{"BLK": 0, "SWP": 0, "SLC": 6
 
 | Function | File:line | Self ms | ms / measured frame | % sampled time |
 |---|---|---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 3446.561 | 0.95738 | 22.867 |
-| restore | (native/runtime) | 2932.628 | 0.81462 | 19.457 |
-| drawImage | (native/runtime) | 2386.502 | 0.66292 | 15.834 |
-| drawSwarm | index.html:123 | 1186.74 | 0.32965 | 7.874 |
-| updateSpatialGrid | density.js?v=35:30 | 964.971 | 0.26805 | 6.402 |
-| resolveRocks | index.html:30 | 824.859 | 0.22913 | 5.473 |
-| resolveRocksBase | index.html:104 | 585.258 | 0.16257 | 3.883 |
-| closePath | (native/runtime) | 544.378 | 0.15122 | 3.612 |
-| (idle) | (native/runtime) | 364.258 | 0.10118 | 2.417 |
-| (program) | (native/runtime) | 167.694 | 0.04658 | 1.113 |
-| resolveRocksBeforeRing | ring.js?v=35:190 | 100.934 | 0.02804 | 0.67 |
-| update__base | index.html:90 | 97.648 | 0.02712 | 0.648 |
-| clearRect | (native/runtime) | 91.694 | 0.02547 | 0.608 |
-| settleSiegeDeaths | siege.js?v=35:89 | 89.952 | 0.02499 | 0.597 |
-| drawBase | index.html:93 | 88.831 | 0.02468 | 0.589 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 3624.497 | 1.0068 | 22.988 |
+| restore | (native/runtime) | 3157.855 | 0.87718 | 20.028 |
+| drawImage | (native/runtime) | 2483.094 | 0.68975 | 15.749 |
+| resolveRocksBeforeRing | ring.js?v=35:190 | 1324.042 | 0.36779 | 8.398 |
+| drawSwarm | index.html:123 | 1175.373 | 0.32649 | 7.455 |
+| updateSpatialGrid | density.js?v=35:30 | 973.114 | 0.27031 | 6.172 |
+| closePath | (native/runtime) | 564.44 | 0.15679 | 3.58 |
+| (idle) | (native/runtime) | 376.333 | 0.10454 | 2.387 |
+| (program) | (native/runtime) | 186.021 | 0.05167 | 1.18 |
+| update__base | index.html:90 | 166.02 | 0.04612 | 1.053 |
+| markGridDirty | density.js?v=35:35 | 115.338 | 0.03204 | 0.732 |
+| drawBase | index.html:93 | 100.258 | 0.02785 | 0.636 |
+| admitSprite | performance.js?v=35:11 | 93.946 | 0.0261 | 0.596 |
+| settleSiegeDeaths | siege.js?v=35:89 | 91.562 | 0.02543 | 0.581 |
+| clearRect | (native/runtime) | 90.404 | 0.02511 | 0.573 |
 
 Sampled allocations:
 
 | Function | File:line | Sampled bytes |
 |---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 594492344 |
-| resolveRocksBase | index.html:104 | 39236036 |
-| next | (native/runtime) | 34417364 |
-| ringDamage | ring.js?v=35:45 | 28451496 |
-| drawSwarm | index.html:123 | 14453444 |
-| hypot | (native/runtime) | 12421344 |
-| processRingEffects | ring.js?v=35:53 | 5310068 |
-| ringList | ring.js?v=35:31 | 3496384 |
-| drawConvergenceAftermath | convergence-art.js?v=37:13 | 3311200 |
-| updateCollisionRadii | system-world.js?v=1:86 | 3310284 |
-| sliceCast | weapon-slc.js?v=1:9 | 3179376 |
-| hitCircle | index.html:156 | 3015620 |
-| sample | :14 | 2917512 |
-| damageEnemy | system-combat.js?v=1:4 | 2884116 |
-| convergenceDamage | convergence-enemies.js?v=35:20 | 2818560 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 555073156 |
+| next | (native/runtime) | 34253060 |
+| ringDamage | ring.js?v=35:45 | 27468000 |
+| drawSwarm | index.html:123 | 15404008 |
+| hypot | (native/runtime) | 11340048 |
+| processRingEffects | ring.js?v=35:53 | 4818360 |
+| updateCollisionRadii | system-world.js?v=1:86 | 3834704 |
+| damageEnemy | system-combat.js?v=1:4 | 3572364 |
+| hitCircle | index.html:156 | 3540068 |
+| ringList | ring.js?v=35:31 | 3540012 |
+| drawConvergenceAftermath | convergence-art.js?v=37:13 | 3442368 |
+| sliceCast | weapon-slc.js?v=1:9 | 3376072 |
+| sample | (native/runtime) | 3015956 |
+| convergenceDamage | convergence-enemies.js?v=35:20 | 3015216 |
+| entries | (native/runtime) | 2556984 |
 
 ## SWP / repeat 1
 
@@ -223,41 +223,41 @@ Manual activations: `{"SWP": 15}`. Damage ledger: `{"BLK": 0, "SWP": 1061274954.
 
 | Function | File:line | Self ms | ms / measured frame | % sampled time |
 |---|---|---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 4873.358 | 1.35371 | 27.548 |
-| restore | (native/runtime) | 3131.592 | 0.86989 | 17.702 |
-| updateSpatialGrid | density.js?v=35:30 | 1822.551 | 0.50626 | 10.303 |
-| drawImage | (native/runtime) | 1688.523 | 0.46903 | 9.545 |
-| resolveRocks | index.html:30 | 1125.533 | 0.31265 | 6.362 |
-| resolveRocksBase | index.html:104 | 1062.022 | 0.29501 | 6.003 |
-| drawSwarm | index.html:123 | 1047.937 | 0.29109 | 5.924 |
-| (idle) | (native/runtime) | 319.604 | 0.08878 | 1.807 |
-| update__base | index.html:90 | 184.278 | 0.05119 | 1.042 |
-| (program) | (native/runtime) | 179.958 | 0.04999 | 1.017 |
-| closePath | (native/runtime) | 157.785 | 0.04383 | 0.892 |
-| save | (native/runtime) | 145.737 | 0.04048 | 0.824 |
-| markGridDirty | density.js?v=35:35 | 143.163 | 0.03977 | 0.809 |
-| rebuildEnemyGrid | index.html:121 | 137.155 | 0.0381 | 0.775 |
-| resolveRocksBeforeRing | ring.js?v=35:190 | 131.178 | 0.03644 | 0.742 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 3790.705 | 1.05297 | 26.037 |
+| restore | (native/runtime) | 2989.526 | 0.83042 | 20.534 |
+| drawImage | (native/runtime) | 1551.999 | 0.43111 | 10.66 |
+| updateSpatialGrid | density.js?v=35:30 | 1334.782 | 0.37077 | 9.168 |
+| resolveRocks | index.html:30 | 954.092 | 0.26503 | 6.553 |
+| resolveRocksBase | index.html:104 | 792.037 | 0.22001 | 5.44 |
+| drawSwarm | index.html:123 | 761.932 | 0.21165 | 5.233 |
+| (idle) | (native/runtime) | 265.522 | 0.07376 | 1.824 |
+| (program) | (native/runtime) | 187.658 | 0.05213 | 1.289 |
+| update__base | index.html:90 | 173.229 | 0.04812 | 1.19 |
+| closePath | (native/runtime) | 150.44 | 0.04179 | 1.033 |
+| rebuildEnemyGrid | index.html:121 | 115.555 | 0.0321 | 0.794 |
+| resolveRocksBeforeRing | ring.js?v=35:190 | 97.494 | 0.02708 | 0.67 |
+| settleSiegeDeaths | siege.js?v=35:89 | 95.625 | 0.02656 | 0.657 |
+| save | (native/runtime) | 95.063 | 0.02641 | 0.653 |
 
 Sampled allocations:
 
 | Function | File:line | Sampled bytes |
 |---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 746706256 |
-| resolveRocksBase | index.html:104 | 129578032 |
-| hypot | (native/runtime) | 45396404 |
-| next | (native/runtime) | 33799952 |
-| ringDamage | ring.js?v=35:45 | 19764960 |
-| drawSwarm | index.html:123 | 8521308 |
-| processRingEffects | ring.js?v=35:53 | 4293952 |
-| updateCollisionRadii | system-world.js?v=1:86 | 3769176 |
-| entries | (native/runtime) | 3114128 |
-| hitSegmentBase | index.html:155 | 3015584 |
-| convergenceDamage | convergence-enemies.js?v=35:20 | 2458044 |
-| sample | :14 | 2360404 |
-| drawRocks | system-world.js?v=1:68 | 2303408 |
-| drawConvergenceAftermath | convergence-art.js?v=37:13 | 2163712 |
-| damageEnemy | system-combat.js?v=1:4 | 1933668 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 741951852 |
+| resolveRocksBase | index.html:104 | 127303012 |
+| hypot | (native/runtime) | 43392780 |
+| next | (native/runtime) | 35400300 |
+| ringDamage | ring.js?v=35:45 | 19142292 |
+| drawSwarm | index.html:123 | 10979512 |
+| processRingEffects | ring.js?v=35:53 | 5670632 |
+| updateCollisionRadii | system-world.js?v=1:86 | 3539708 |
+| drawRocks | system-world.js?v=1:68 | 3171244 |
+| hitSegmentBase | index.html:155 | 2786144 |
+| entries | (native/runtime) | 2720672 |
+| damageEnemy | system-combat.js?v=1:4 | 2523600 |
+| sample | (native/runtime) | 2458576 |
+| drawConvergenceAftermath | convergence-art.js?v=37:13 | 2163724 |
+| convergenceDamage | convergence-enemies.js?v=35:20 | 2031996 |
 
 ## SWP / repeat 2
 
@@ -267,41 +267,41 @@ Manual activations: `{"SWP": 15}`. Damage ledger: `{"BLK": 0, "SWP": 1061274954.
 
 | Function | File:line | Self ms | ms / measured frame | % sampled time |
 |---|---|---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 4155.984 | 1.15444 | 26.479 |
-| restore | (native/runtime) | 3022.915 | 0.8397 | 19.26 |
-| drawImage | (native/runtime) | 1640.295 | 0.45564 | 10.451 |
-| updateSpatialGrid | density.js?v=35:30 | 1526.977 | 0.42416 | 9.729 |
-| resolveRocks | index.html:30 | 978.456 | 0.27179 | 6.234 |
-| drawSwarm | index.html:123 | 977.637 | 0.27157 | 6.229 |
-| resolveRocksBase | index.html:104 | 930.96 | 0.2586 | 5.931 |
-| (idle) | (native/runtime) | 290.866 | 0.0808 | 1.853 |
-| (program) | (native/runtime) | 186.368 | 0.05177 | 1.187 |
-| markGridDirty | density.js?v=35:35 | 173.417 | 0.04817 | 1.105 |
-| update__base | index.html:90 | 169.378 | 0.04705 | 1.079 |
-| closePath | (native/runtime) | 148.58 | 0.04127 | 0.947 |
-| rebuildEnemyGrid | index.html:121 | 132.205 | 0.03672 | 0.842 |
-| save | (native/runtime) | 117.934 | 0.03276 | 0.751 |
-| drawBase | index.html:93 | 90.463 | 0.02513 | 0.576 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 3680.0 | 1.02222 | 25.177 |
+| restore | (native/runtime) | 2979.964 | 0.82777 | 20.387 |
+| drawImage | (native/runtime) | 1537.209 | 0.427 | 10.517 |
+| updateSpatialGrid | density.js?v=35:30 | 1341.342 | 0.37259 | 9.177 |
+| resolveRocks | index.html:30 | 964.259 | 0.26785 | 6.597 |
+| resolveRocksBase | index.html:104 | 785.746 | 0.21826 | 5.376 |
+| drawSwarm | index.html:123 | 716.812 | 0.19911 | 4.904 |
+| (idle) | (native/runtime) | 302.886 | 0.08414 | 2.072 |
+| (program) | (native/runtime) | 187.773 | 0.05216 | 1.285 |
+| update__base | index.html:90 | 180.334 | 0.05009 | 1.234 |
+| closePath | (native/runtime) | 159.594 | 0.04433 | 1.092 |
+| rebuildEnemyGrid | index.html:121 | 149.468 | 0.04152 | 1.023 |
+| resolveRocksBeforeRing | ring.js?v=35:190 | 136.588 | 0.03794 | 0.934 |
+| admitSprite | performance.js?v=35:11 | 113.382 | 0.03149 | 0.776 |
+| drawBase | index.html:93 | 99.675 | 0.02769 | 0.682 |
 
 Sampled allocations:
 
 | Function | File:line | Sampled bytes |
 |---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 737945468 |
-| resolveRocksBase | index.html:104 | 129236388 |
-| hypot | (native/runtime) | 45720552 |
-| next | (native/runtime) | 33663060 |
-| ringDamage | ring.js?v=35:45 | 20355132 |
-| drawSwarm | index.html:123 | 11012204 |
-| processRingEffects | ring.js?v=35:53 | 4031712 |
-| drawRocks | system-world.js?v=1:68 | 3752464 |
-| updateCollisionRadii | system-world.js?v=1:86 | 3506968 |
-| entries | (native/runtime) | 2622432 |
-| hitSegmentBase | index.html:155 | 2458340 |
-| sample | :14 | 2294660 |
-| damageEnemy | system-combat.js?v=1:4 | 2294184 |
-| convergenceDamage | convergence-enemies.js?v=35:20 | 1966440 |
-| drawConvergenceAftermath | convergence-art.js?v=37:13 | 1835884 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 743672924 |
+| resolveRocksBase | index.html:104 | 131639160 |
+| hypot | (native/runtime) | 43294812 |
+| ringDamage | ring.js?v=35:45 | 19797828 |
+| drawSwarm | index.html:123 | 10815548 |
+| processRingEffects | ring.js?v=35:53 | 4851168 |
+| updateCollisionRadii | system-world.js?v=1:86 | 3080872 |
+| entries | (native/runtime) | 2950240 |
+| drawRocks | system-world.js?v=1:68 | 2925928 |
+| hitSegmentBase | index.html:155 | 2556684 |
+| drawConvergenceAftermath | convergence-art.js?v=37:13 | 2458756 |
+| sample | (native/runtime) | 2393084 |
+| convergenceDamage | convergence-enemies.js?v=35:20 | 2359728 |
+| next | (native/runtime) | 2065080 |
+| damageEnemy | system-combat.js?v=1:4 | 1999212 |
 
 ## NAM / repeat 1
 
@@ -311,41 +311,41 @@ Manual activations: `{"NAM": 10}`. Damage ledger: `{"BLK": 0, "SWP": 0, "SLC": 0
 
 | Function | File:line | Self ms | ms / measured frame | % sampled time |
 |---|---|---|---|---|
-| restore | (native/runtime) | 3455.436 | 0.95984 | 27.156 |
-| updateSiegeSwarm | system-world.js?v=1:109 | 2808.591 | 0.78016 | 22.072 |
-| drawImage | (native/runtime) | 1873.585 | 0.52044 | 14.724 |
-| drawSwarm | index.html:123 | 780.405 | 0.21678 | 6.133 |
-| updateSpatialGrid | density.js?v=35:30 | 723.285 | 0.20091 | 5.684 |
-| (idle) | (native/runtime) | 469.427 | 0.1304 | 3.689 |
-| resolveRocksBase | index.html:104 | 441.992 | 0.12278 | 3.474 |
-| unlinkGrid | density.js?v=35:29 | 205.361 | 0.05704 | 1.614 |
-| closePath | (native/runtime) | 184.975 | 0.05138 | 1.454 |
-| (program) | (native/runtime) | 141.961 | 0.03943 | 1.116 |
-| update__base | index.html:90 | 94.882 | 0.02636 | 0.746 |
-| markGridDirty | density.js?v=35:35 | 94.27 | 0.02619 | 0.741 |
-| settleSiegeDeaths | siege.js?v=35:89 | 88.834 | 0.02468 | 0.698 |
-| drawBase | index.html:93 | 84.611 | 0.0235 | 0.665 |
-| save | (native/runtime) | 81.543 | 0.02265 | 0.641 |
+| restore | (native/runtime) | 3614.901 | 1.00414 | 27.581 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 2858.359 | 0.79399 | 21.809 |
+| drawImage | (native/runtime) | 1958.175 | 0.54394 | 14.94 |
+| drawSwarm | index.html:123 | 725.394 | 0.2015 | 5.535 |
+| updateSpatialGrid | density.js?v=35:30 | 715.142 | 0.19865 | 5.456 |
+| (idle) | (native/runtime) | 488.329 | 0.13565 | 3.726 |
+| resolveRocksBase | index.html:104 | 249.276 | 0.06924 | 1.902 |
+| (program) | (native/runtime) | 193.544 | 0.05376 | 1.477 |
+| closePath | (native/runtime) | 178.706 | 0.04964 | 1.363 |
+| unlinkGrid | density.js?v=35:29 | 166.979 | 0.04638 | 1.274 |
+| save | (native/runtime) | 157.925 | 0.04387 | 1.205 |
+| update__base | index.html:90 | 116.475 | 0.03235 | 0.889 |
+| markGridDirty | density.js?v=35:35 | 110.521 | 0.0307 | 0.843 |
+| nearbyRocks | index.html:120 | 101.513 | 0.0282 | 0.775 |
+| settleSiegeDeaths | siege.js?v=35:89 | 99.215 | 0.02756 | 0.757 |
 
 Sampled allocations:
 
 | Function | File:line | Sampled bytes |
 |---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 392596180 |
-| resolveRocksBase | index.html:104 | 71106948 |
-| next | (native/runtime) | 35170840 |
-| hypot | (native/runtime) | 20909808 |
-| drawSwarm | index.html:123 | 11077692 |
-| drawSiegeNAM | weapon-nam.js?v=1:32 | 10029268 |
-| processRingEffects | ring.js?v=35:53 | 4949508 |
-| updateCollisionRadii | system-world.js?v=1:86 | 4064120 |
-| drawNabIntake | weapon-nam.js?v=1:5 | 3310572 |
-| drawRocks | system-world.js?v=1:68 | 3280552 |
-| detonateConvergenceNAM | weapon-nam.js?v=1:14 | 2723584 |
-| entries | (native/runtime) | 2622432 |
-| sample | :14 | 2294728 |
-| ringDamage | ring.js?v=35:45 | 2228808 |
-| drawConvergenceAftermath | convergence-art.js?v=37:13 | 1639204 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 412229228 |
+| next | (native/runtime) | 37302024 |
+| hypot | (native/runtime) | 21561880 |
+| drawSiegeNAM | weapon-nam.js?v=1:32 | 11438488 |
+| drawSwarm | index.html:123 | 10389472 |
+| processRingEffects | ring.js?v=35:53 | 4523388 |
+| updateCollisionRadii | system-world.js?v=1:86 | 3506980 |
+| drawNabIntake | weapon-nam.js?v=1:5 | 3441532 |
+| detonateConvergenceNAM | weapon-nam.js?v=1:14 | 2850888 |
+| drawRocks | system-world.js?v=1:68 | 2589380 |
+| sample | (native/runtime) | 2524328 |
+| entries | (native/runtime) | 2491424 |
+| ringDamage | ring.js?v=35:45 | 2425452 |
+| drawConvergenceAftermath | convergence-art.js?v=37:13 | 1868744 |
+| captureRingNAM | weapon-nam.js?v=1:13 | 1638696 |
 
 ## NAM / repeat 2
 
@@ -355,41 +355,41 @@ Manual activations: `{"NAM": 10}`. Damage ledger: `{"BLK": 0, "SWP": 0, "SLC": 0
 
 | Function | File:line | Self ms | ms / measured frame | % sampled time |
 |---|---|---|---|---|
-| restore | (native/runtime) | 3424.084 | 0.95113 | 26.773 |
-| updateSiegeSwarm | system-world.js?v=1:109 | 2877.803 | 0.79939 | 22.501 |
-| drawImage | (native/runtime) | 1908.471 | 0.53013 | 14.922 |
-| drawSwarm | index.html:123 | 760.635 | 0.21129 | 5.947 |
-| updateSpatialGrid | density.js?v=35:30 | 653.519 | 0.18153 | 5.11 |
-| (idle) | (native/runtime) | 462.959 | 0.1286 | 3.62 |
-| resolveRocksBase | index.html:104 | 449.434 | 0.12484 | 3.514 |
-| unlinkGrid | density.js?v=35:29 | 218.66 | 0.06074 | 1.71 |
-| closePath | (native/runtime) | 182.511 | 0.0507 | 1.427 |
-| (program) | (native/runtime) | 167.811 | 0.04661 | 1.312 |
-| markGridDirty | density.js?v=35:35 | 120.254 | 0.0334 | 0.94 |
-| save | (native/runtime) | 119.638 | 0.03323 | 0.935 |
-| update__base | index.html:90 | 105.036 | 0.02918 | 0.821 |
-| settleSiegeDeaths | siege.js?v=35:89 | 101.875 | 0.0283 | 0.797 |
-| drawBase | index.html:93 | 80.537 | 0.02237 | 0.63 |
+| restore | (native/runtime) | 3587.643 | 0.99657 | 27.05 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 2942.393 | 0.81733 | 22.185 |
+| drawImage | (native/runtime) | 1893.445 | 0.52596 | 14.276 |
+| drawSwarm | index.html:123 | 787.123 | 0.21865 | 5.935 |
+| updateSpatialGrid | density.js?v=35:30 | 784.867 | 0.21802 | 5.918 |
+| (idle) | (native/runtime) | 450.629 | 0.12517 | 3.398 |
+| resolveRocksBase | index.html:104 | 423.004 | 0.1175 | 3.189 |
+| unlinkGrid | density.js?v=35:29 | 230.45 | 0.06401 | 1.738 |
+| closePath | (native/runtime) | 199.107 | 0.05531 | 1.501 |
+| (program) | (native/runtime) | 189.788 | 0.05272 | 1.431 |
+| update__base | index.html:90 | 110.502 | 0.03069 | 0.833 |
+| markGridDirty | density.js?v=35:35 | 102.578 | 0.02849 | 0.773 |
+| save | (native/runtime) | 101.047 | 0.02807 | 0.762 |
+| drawBase | index.html:93 | 95.864 | 0.02663 | 0.723 |
+| settleSiegeDeaths | siege.js?v=35:89 | 75.768 | 0.02105 | 0.571 |
 
 Sampled allocations:
 
 | Function | File:line | Sampled bytes |
 |---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 390259228 |
-| resolveRocksBase | index.html:104 | 68409848 |
-| next | (native/runtime) | 36776980 |
-| hypot | (native/runtime) | 23957796 |
-| drawSwarm | index.html:123 | 11864372 |
-| drawSiegeNAM | weapon-nam.js?v=1:32 | 11438460 |
-| processRingEffects | ring.js?v=35:53 | 4457824 |
-| drawNabIntake | weapon-nam.js?v=1:5 | 3572748 |
-| updateCollisionRadii | system-world.js?v=1:86 | 3441412 |
-| detonateConvergenceNAM | weapon-nam.js?v=1:14 | 2920868 |
-| drawRocks | system-world.js?v=1:68 | 2641648 |
-| entries | (native/runtime) | 2589472 |
-| sample | :14 | 2425872 |
-| captureRingNAM | weapon-nam.js?v=1:13 | 2130312 |
-| ringDamage | ring.js?v=35:45 | 1671636 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 390385616 |
+| resolveRocksBase | index.html:104 | 67488912 |
+| next | (native/runtime) | 36088620 |
+| hypot | (native/runtime) | 23171208 |
+| drawSwarm | index.html:123 | 11733280 |
+| drawSiegeNAM | weapon-nam.js?v=1:32 | 11372988 |
+| processRingEffects | ring.js?v=35:53 | 5408388 |
+| drawNabIntake | weapon-nam.js?v=1:5 | 3376008 |
+| entries | (native/runtime) | 3146952 |
+| drawRocks | system-world.js?v=1:68 | 3121496 |
+| updateCollisionRadii | system-world.js?v=1:86 | 2785860 |
+| sample | (native/runtime) | 2425712 |
+| ringDamage | ring.js?v=35:45 | 2425488 |
+| detonateConvergenceNAM | weapon-nam.js?v=1:14 | 2415500 |
+| updateAbilityDock | moon.js?v=35:26 | 1934096 |
 
 ## DRN / repeat 1
 
@@ -399,41 +399,41 @@ Manual activations: `{"DRN": 10}`. Damage ledger: `{"BLK": 0, "SWP": 0, "SLC": 0
 
 | Function | File:line | Self ms | ms / measured frame | % sampled time |
 |---|---|---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 3093.862 | 0.85941 | 21.565 |
-| restore | (native/runtime) | 2795.32 | 0.77648 | 19.484 |
-| drawImage | (native/runtime) | 1551.65 | 0.43101 | 10.815 |
-| designDroneDamage | weapon-drn.js?v=1:5 | 1232.017 | 0.34223 | 8.587 |
-| updateSpatialGrid | density.js?v=35:30 | 1163.986 | 0.32333 | 8.113 |
-| resolveRocks | index.html:30 | 764.852 | 0.21246 | 5.331 |
-| resolveRocksBase | index.html:104 | 680.984 | 0.18916 | 4.747 |
-| drawSwarm | index.html:123 | 680.18 | 0.18894 | 4.741 |
-| (idle) | (native/runtime) | 275.745 | 0.0766 | 1.922 |
-| update__base | index.html:90 | 178.085 | 0.04947 | 1.241 |
-| (program) | (native/runtime) | 173.631 | 0.04823 | 1.21 |
-| markGridDirty | density.js?v=35:35 | 124.524 | 0.03459 | 0.868 |
-| save | (native/runtime) | 118.48 | 0.03291 | 0.826 |
-| closePath | (native/runtime) | 117.741 | 0.03271 | 0.821 |
-| rebuildEnemyGrid | index.html:121 | 108.189 | 0.03005 | 0.754 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 3874.35 | 1.07621 | 23.686 |
+| restore | (native/runtime) | 2848.464 | 0.79124 | 17.414 |
+| resolveRocksBeforeRing | ring.js?v=35:190 | 1725.869 | 0.47941 | 10.551 |
+| drawImage | (native/runtime) | 1697.649 | 0.47157 | 10.378 |
+| updateSpatialGrid | density.js?v=35:30 | 1432.189 | 0.39783 | 8.756 |
+| designDroneDamage | weapon-drn.js?v=1:5 | 1320.029 | 0.36667 | 8.07 |
+| drawSwarm | index.html:123 | 798.71 | 0.22186 | 4.883 |
+| (idle) | (native/runtime) | 275.596 | 0.07655 | 1.685 |
+| update__base | index.html:90 | 233.881 | 0.06497 | 1.43 |
+| (program) | (native/runtime) | 196.988 | 0.05472 | 1.204 |
+| markGridDirty | density.js?v=35:35 | 168.051 | 0.04668 | 1.027 |
+| closePath | (native/runtime) | 132.172 | 0.03671 | 0.808 |
+| rebuildEnemyGrid | index.html:121 | 107.064 | 0.02974 | 0.655 |
+| save | (native/runtime) | 103.313 | 0.0287 | 0.632 |
+| drawBase | index.html:93 | 101.084 | 0.02808 | 0.618 |
 
 Sampled allocations:
 
 | Function | File:line | Sampled bytes |
 |---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 738715656 |
-| designDroneDamage | weapon-drn.js?v=1:5 | 173903196 |
-| resolveRocksBase | index.html:104 | 130621360 |
-| hypot | (native/runtime) | 97502640 |
-| next | (native/runtime) | 32024160 |
-| drawSwarm | index.html:123 | 9111260 |
-| drawDrone | weapon-drn.js?v=1:29 | 8489980 |
-| ringDamage | ring.js?v=35:45 | 5965548 |
-| processRingEffects | ring.js?v=35:53 | 4883932 |
-| drawRocks | system-world.js?v=1:68 | 3609416 |
-| updateCollisionRadii | system-world.js?v=1:86 | 3048088 |
-| entries | (native/runtime) | 2851816 |
-| ringList | ring.js?v=35:31 | 2758476 |
-| sample | :14 | 2261880 |
-| siegeBeam | siege-art.js?v=35:89 | 2097540 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 784917256 |
+| designDroneDamage | weapon-drn.js?v=1:5 | 177063492 |
+| hypot | (native/runtime) | 101418428 |
+| next | (native/runtime) | 29172460 |
+| drawSwarm | index.html:123 | 12454396 |
+| drawDrone | weapon-drn.js?v=1:29 | 7244264 |
+| ringDamage | ring.js?v=35:45 | 5506704 |
+| processRingEffects | ring.js?v=35:53 | 4883944 |
+| updateCollisionRadii | system-world.js?v=1:86 | 3539732 |
+| drawRocks | system-world.js?v=1:68 | 2982608 |
+| entries | (native/runtime) | 2622392 |
+| sample | (native/runtime) | 2360224 |
+| ringList | ring.js?v=35:31 | 2199000 |
+| siegeBeam | siege-art.js?v=35:89 | 1966440 |
+| designProjectileStep | design.js?v=41:37 | 1507652 |
 
 ## DRN / repeat 2
 
@@ -443,41 +443,41 @@ Manual activations: `{"DRN": 10}`. Damage ledger: `{"BLK": 0, "SWP": 0, "SLC": 0
 
 | Function | File:line | Self ms | ms / measured frame | % sampled time |
 |---|---|---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 3810.846 | 1.05857 | 23.725 |
-| restore | (native/runtime) | 2788.384 | 0.77455 | 17.359 |
-| drawImage | (native/runtime) | 1576.54 | 0.43793 | 9.815 |
-| updateSpatialGrid | density.js?v=35:30 | 1484.152 | 0.41226 | 9.24 |
-| designDroneDamage | weapon-drn.js?v=1:5 | 1342.148 | 0.37282 | 8.356 |
-| resolveRocksBase | index.html:104 | 889.125 | 0.24698 | 5.535 |
-| resolveRocks | index.html:30 | 870.497 | 0.2418 | 5.419 |
-| drawSwarm | index.html:123 | 804.678 | 0.22352 | 5.01 |
-| (idle) | (native/runtime) | 255.819 | 0.07106 | 1.593 |
-| (program) | (native/runtime) | 183.296 | 0.05092 | 1.141 |
-| markGridDirty | density.js?v=35:35 | 154.672 | 0.04296 | 0.963 |
-| update__base | index.html:90 | 146.275 | 0.04063 | 0.911 |
-| closePath | (native/runtime) | 132.037 | 0.03668 | 0.822 |
-| resolveRocksBeforeRing | ring.js?v=35:190 | 126.013 | 0.035 | 0.785 |
-| rebuildEnemyGrid | index.html:121 | 124.51 | 0.03459 | 0.775 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 4478.475 | 1.24402 | 25.123 |
+| restore | (native/runtime) | 3072.58 | 0.85349 | 17.236 |
+| resolveRocksBeforeRing | ring.js?v=35:190 | 1704.638 | 0.47351 | 9.563 |
+| drawImage | (native/runtime) | 1683.74 | 0.46771 | 9.445 |
+| updateSpatialGrid | density.js?v=35:30 | 1643.335 | 0.45648 | 9.219 |
+| designDroneDamage | weapon-drn.js?v=1:5 | 1433.986 | 0.39833 | 8.044 |
+| drawSwarm | index.html:123 | 893.503 | 0.2482 | 5.012 |
+| (idle) | (native/runtime) | 289.957 | 0.08054 | 1.627 |
+| (program) | (native/runtime) | 226.465 | 0.06291 | 1.27 |
+| update__base | index.html:90 | 210.945 | 0.0586 | 1.183 |
+| closePath | (native/runtime) | 166.625 | 0.04628 | 0.935 |
+| markGridDirty | density.js?v=35:35 | 161.269 | 0.0448 | 0.905 |
+| save | (native/runtime) | 123.094 | 0.03419 | 0.691 |
+| (garbage collector) | (native/runtime) | 120.612 | 0.0335 | 0.677 |
+| rebuildEnemyGrid | index.html:121 | 119.913 | 0.03331 | 0.673 |
 
 Sampled allocations:
 
 | Function | File:line | Sampled bytes |
 |---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 724548076 |
-| designDroneDamage | weapon-drn.js?v=1:5 | 173315304 |
-| resolveRocksBase | index.html:104 | 129238388 |
-| hypot | (native/runtime) | 98322156 |
-| next | (native/runtime) | 33564700 |
-| drawSwarm | index.html:123 | 9963428 |
-| drawDrone | weapon-drn.js?v=1:29 | 9079676 |
-| ringDamage | ring.js?v=35:45 | 6424392 |
-| drawRocks | system-world.js?v=1:68 | 4236296 |
-| processRingEffects | ring.js?v=35:53 | 4228356 |
-| updateCollisionRadii | system-world.js?v=1:86 | 3343060 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 782003528 |
+| designDroneDamage | weapon-drn.js?v=1:5 | 173315732 |
+| hypot | (native/runtime) | 100925616 |
+| next | (native/runtime) | 33433600 |
+| drawSwarm | index.html:123 | 9209648 |
+| drawDrone | weapon-drn.js?v=1:29 | 8194820 |
+| ringDamage | ring.js?v=35:45 | 5932752 |
+| processRingEffects | ring.js?v=35:53 | 4818372 |
+| updateCollisionRadii | system-world.js?v=1:86 | 3605272 |
+| drawRocks | system-world.js?v=1:68 | 3539788 |
+| ringList | ring.js?v=35:31 | 2800228 |
 | siegeBeam | siege-art.js?v=35:89 | 2654700 |
-| sample | :14 | 2556872 |
-| ringList | ring.js?v=35:31 | 2430616 |
-| entries | (native/runtime) | 2392856 |
+| entries | (native/runtime) | 2589752 |
+| sample | (native/runtime) | 2360308 |
+| designProjectileStep | design.js?v=41:37 | 1900940 |
 
 ## CLR / repeat 1
 
@@ -487,41 +487,41 @@ Manual activations: `{"CLR": 15}`. Damage ledger: `{"BLK": 0, "SWP": 0, "SLC": 0
 
 | Function | File:line | Self ms | ms / measured frame | % sampled time |
 |---|---|---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 5306.213 | 1.47395 | 27.477 |
-| restore | (native/runtime) | 3723.369 | 1.03427 | 19.281 |
-| drawImage | (native/runtime) | 1902.877 | 0.52858 | 9.854 |
-| updateSpatialGrid | density.js?v=35:30 | 1873.423 | 0.5204 | 9.701 |
-| resolveRocks | index.html:30 | 1224.937 | 0.34026 | 6.343 |
-| drawSwarm | index.html:123 | 1142.64 | 0.3174 | 5.917 |
-| resolveRocksBase | index.html:104 | 1106.593 | 0.30739 | 5.73 |
-| (idle) | (native/runtime) | 316.237 | 0.08784 | 1.638 |
-| (program) | (native/runtime) | 225.528 | 0.06265 | 1.168 |
-| update__base | index.html:90 | 214.878 | 0.05969 | 1.113 |
-| markGridDirty | density.js?v=35:35 | 166.587 | 0.04627 | 0.863 |
-| settleSiegeDeaths | siege.js?v=35:89 | 159.301 | 0.04425 | 0.825 |
-| rebuildEnemyGrid | index.html:121 | 153.91 | 0.04275 | 0.797 |
-| resolveRocksBeforeRing | ring.js?v=35:190 | 145.8 | 0.0405 | 0.755 |
-| closePath | (native/runtime) | 131.334 | 0.03648 | 0.68 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 3635.806 | 1.00995 | 25.765 |
+| restore | (native/runtime) | 2788.056 | 0.77446 | 19.757 |
+| drawImage | (native/runtime) | 1479.536 | 0.41098 | 10.484 |
+| updateSpatialGrid | density.js?v=35:30 | 1353.158 | 0.37588 | 9.589 |
+| resolveRocks | index.html:30 | 847.629 | 0.23545 | 6.007 |
+| resolveRocksBase | index.html:104 | 817.547 | 0.2271 | 5.793 |
+| drawSwarm | index.html:123 | 811.568 | 0.22544 | 5.751 |
+| (idle) | (native/runtime) | 270.925 | 0.07526 | 1.92 |
+| (program) | (native/runtime) | 169.792 | 0.04716 | 1.203 |
+| update__base | index.html:90 | 151.392 | 0.04205 | 1.073 |
+| closePath | (native/runtime) | 147.226 | 0.0409 | 1.043 |
+| resolveRocksBeforeRing | ring.js?v=35:190 | 120.198 | 0.03339 | 0.852 |
+| save | (native/runtime) | 108.709 | 0.0302 | 0.77 |
+| rebuildEnemyGrid | index.html:121 | 103.403 | 0.02872 | 0.733 |
+| markGridDirty | density.js?v=35:35 | 100.333 | 0.02787 | 0.711 |
 
 Sampled allocations:
 
 | Function | File:line | Sampled bytes |
 |---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 736035644 |
-| resolveRocksBase | index.html:104 | 129527964 |
-| hypot | (native/runtime) | 43589428 |
-| next | (native/runtime) | 34613600 |
-| ringDamage | ring.js?v=35:45 | 15438420 |
-| drawSwarm | index.html:123 | 8783532 |
-| processRingEffects | ring.js?v=35:53 | 4949464 |
-| updateCollisionRadii | system-world.js?v=1:86 | 3539776 |
-| entries | (native/runtime) | 3015732 |
-| drawRocks | system-world.js?v=1:68 | 2797488 |
-| sample | :14 | 1999712 |
-| convergenceDamage | convergence-enemies.js?v=35:20 | 1835340 |
-| damageEnemy | system-combat.js?v=1:4 | 1769808 |
-| drawConvergenceAftermath | convergence-art.js?v=37:13 | 1606420 |
-| spireHeight__base | index.html:137 | 1507608 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 741885660 |
+| resolveRocksBase | index.html:104 | 130905988 |
+| hypot | (native/runtime) | 43491096 |
+| next | (native/runtime) | 35400260 |
+| ringDamage | ring.js?v=35:45 | 14323860 |
+| drawSwarm | index.html:123 | 8849116 |
+| processRingEffects | ring.js?v=35:53 | 4621684 |
+| updateCollisionRadii | system-world.js?v=1:86 | 3474148 |
+| drawRocks | system-world.js?v=1:68 | 3020332 |
+| entries | (native/runtime) | 2688184 |
+| sample | (native/runtime) | 2229096 |
+| drawConvergenceAftermath | convergence-art.js?v=37:13 | 1508164 |
+| damageEnemy | system-combat.js?v=1:4 | 1442064 |
+| updateArsenal__Refinement | system-combat.js?v=1:34 | 1409484 |
+| convergenceDamage | convergence-enemies.js?v=35:20 | 1409292 |
 
 ## CLR / repeat 2
 
@@ -531,41 +531,41 @@ Manual activations: `{"CLR": 15}`. Damage ledger: `{"BLK": 0, "SWP": 0, "SLC": 0
 
 | Function | File:line | Self ms | ms / measured frame | % sampled time |
 |---|---|---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 4428.564 | 1.23016 | 27.206 |
-| restore | (native/runtime) | 3286.844 | 0.91301 | 20.192 |
-| resolveRocksBeforeRing | ring.js?v=35:190 | 1713.205 | 0.47589 | 10.525 |
-| drawImage | (native/runtime) | 1682.139 | 0.46726 | 10.334 |
-| updateSpatialGrid | density.js?v=35:30 | 1591.356 | 0.44204 | 9.776 |
-| drawSwarm | index.html:123 | 915.852 | 0.2544 | 5.626 |
-| (idle) | (native/runtime) | 310.285 | 0.08619 | 1.906 |
-| update__base | index.html:90 | 240.844 | 0.0669 | 1.48 |
-| (program) | (native/runtime) | 193.925 | 0.05387 | 1.191 |
-| closePath | (native/runtime) | 171.693 | 0.04769 | 1.055 |
-| rebuildEnemyGrid | index.html:121 | 135.925 | 0.03776 | 0.835 |
-| admitSprite | performance.js?v=35:11 | 125.282 | 0.0348 | 0.77 |
-| markGridDirty | density.js?v=35:35 | 124.731 | 0.03465 | 0.766 |
-| save | (native/runtime) | 99.773 | 0.02771 | 0.613 |
-| settleSiegeDeaths | siege.js?v=35:89 | 99.141 | 0.02754 | 0.609 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 3404.457 | 0.94568 | 25.117 |
+| restore | (native/runtime) | 2770.741 | 0.76965 | 20.442 |
+| drawImage | (native/runtime) | 1448.331 | 0.40231 | 10.685 |
+| updateSpatialGrid | density.js?v=35:30 | 1240.925 | 0.3447 | 9.155 |
+| resolveRocks | index.html:30 | 882.643 | 0.24518 | 6.512 |
+| resolveRocksBase | index.html:104 | 688.632 | 0.19129 | 5.081 |
+| drawSwarm | index.html:123 | 685.371 | 0.19038 | 5.056 |
+| (idle) | (native/runtime) | 283.101 | 0.07864 | 2.089 |
+| (program) | (native/runtime) | 169.941 | 0.04721 | 1.254 |
+| update__base | index.html:90 | 161.08 | 0.04474 | 1.188 |
+| closePath | (native/runtime) | 155.085 | 0.04308 | 1.144 |
+| markGridDirty | density.js?v=35:35 | 121.76 | 0.03382 | 0.898 |
+| resolveRocksBeforeRing | ring.js?v=35:190 | 118.539 | 0.03293 | 0.875 |
+| save | (native/runtime) | 111.666 | 0.03102 | 0.824 |
+| rebuildEnemyGrid | index.html:121 | 109.931 | 0.03054 | 0.811 |
 
 Sampled allocations:
 
 | Function | File:line | Sampled bytes |
 |---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 793058652 |
-| hypot | (native/runtime) | 43861424 |
-| next | (native/runtime) | 33204140 |
-| ringDamage | ring.js?v=35:45 | 14160108 |
-| drawSwarm | index.html:123 | 8652424 |
-| processRingEffects | ring.js?v=35:53 | 4359468 |
-| updateCollisionRadii | system-world.js?v=1:86 | 3441416 |
-| drawRocks | system-world.js?v=1:68 | 3316496 |
-| sample | :14 | 2458648 |
-| updateAbilityDock | moon.js?v=35:26 | 2163488 |
-| entries | (native/runtime) | 1999640 |
-| convergenceDamage | convergence-enemies.js?v=35:20 | 1638696 |
-| updateArsenal__Refinement | system-combat.js?v=1:34 | 1507816 |
-| damageEnemy | system-combat.js?v=1:4 | 1343736 |
-| drawConvergenceAftermath | convergence-art.js?v=37:13 | 1278624 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 744240348 |
+| resolveRocksBase | index.html:104 | 125183960 |
+| hypot | (native/runtime) | 45228132 |
+| next | (native/runtime) | 33400840 |
+| ringDamage | ring.js?v=35:45 | 13668396 |
+| drawSwarm | index.html:123 | 9176828 |
+| processRingEffects | ring.js?v=35:53 | 5703368 |
+| updateCollisionRadii | system-world.js?v=1:86 | 3441384 |
+| drawRocks | system-world.js?v=1:68 | 2982616 |
+| sample | (native/runtime) | 2655312 |
+| entries | (native/runtime) | 2458608 |
+| convergenceDamage | convergence-enemies.js?v=35:20 | 1573152 |
+| updateArsenal__Refinement | system-combat.js?v=1:34 | 1475048 |
+| damageEnemy | system-combat.js?v=1:4 | 1442052 |
+| updateAbilityDock | moon.js?v=35:26 | 1344048 |
 
 ## ALL / repeat 1
 
@@ -575,41 +575,41 @@ Manual activations: `{"BLK": 0, "SLC": 55, "SWP": 15, "NAM": 10, "DRN": 10, "CLR
 
 | Function | File:line | Self ms | ms / measured frame | % sampled time |
 |---|---|---|---|---|
-| restore | (native/runtime) | 3900.09 | 1.08336 | 19.525 |
-| updateSiegeSwarm | system-world.js?v=1:109 | 3793.176 | 1.05366 | 18.989 |
-| drawImage | (native/runtime) | 2871.914 | 0.79775 | 14.377 |
-| drawSwarm | index.html:123 | 1285.064 | 0.35696 | 6.433 |
-| updateSpatialGrid | density.js?v=35:30 | 1065.615 | 0.296 | 5.335 |
-| closePath | (native/runtime) | 806.452 | 0.22401 | 4.037 |
-| designDroneDamage | weapon-drn.js?v=1:5 | 764.647 | 0.2124 | 3.828 |
-| update__base | index.html:90 | 755.417 | 0.20984 | 3.782 |
-| resolveRocksBase | index.html:104 | 614.209 | 0.17061 | 3.075 |
-| (idle) | (native/runtime) | 523.996 | 0.14555 | 2.623 |
-| ringDamage | ring.js?v=35:45 | 198.289 | 0.05508 | 0.993 |
-| (program) | (native/runtime) | 186.704 | 0.05186 | 0.935 |
-| save | (native/runtime) | 166.857 | 0.04635 | 0.835 |
-| settleSiegeDeaths | siege.js?v=35:89 | 147.238 | 0.0409 | 0.737 |
-| ringList | ring.js?v=35:31 | 145.593 | 0.04044 | 0.729 |
+| restore | (native/runtime) | 3304.639 | 0.91796 | 20.319 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 2845.338 | 0.79037 | 17.495 |
+| drawImage | (native/runtime) | 2436.191 | 0.67672 | 14.979 |
+| drawSwarm | index.html:123 | 871.082 | 0.24197 | 5.356 |
+| updateSpatialGrid | density.js?v=35:30 | 758.129 | 0.21059 | 4.661 |
+| closePath | (native/runtime) | 725.903 | 0.20164 | 4.463 |
+| designDroneDamage | weapon-drn.js?v=1:5 | 639.509 | 0.17764 | 3.932 |
+| update__base | index.html:90 | 637.187 | 0.177 | 3.918 |
+| (idle) | (native/runtime) | 477.758 | 0.13271 | 2.938 |
+| resolveRocksBase | index.html:104 | 473.62 | 0.13156 | 2.912 |
+| (program) | (native/runtime) | 203.874 | 0.05663 | 1.254 |
+| save | (native/runtime) | 173.888 | 0.0483 | 1.069 |
+| ringDamage | ring.js?v=35:45 | 142.119 | 0.03948 | 0.874 |
+| clearRect | (native/runtime) | 124.014 | 0.03445 | 0.763 |
+| drawBase | index.html:93 | 119.452 | 0.03318 | 0.734 |
 
 Sampled allocations:
 
 | Function | File:line | Sampled bytes |
 |---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 363765320 |
-| designDroneDamage | weapon-drn.js?v=1:5 | 93322232 |
-| ringDamage | ring.js?v=35:45 | 78863832 |
-| resolveRocksBase | index.html:104 | 72813984 |
-| hypot | (native/runtime) | 54155804 |
-| update__base | index.html:90 | 41723076 |
-| next | (native/runtime) | 36946204 |
-| drawSwarm | index.html:123 | 15207244 |
-| drawSiegeNAM | weapon-nam.js?v=1:32 | 11569712 |
-| drawDrone | weapon-drn.js?v=1:29 | 9866464 |
-| segmentDistSq | index.html:154 | 8733600 |
-| damageEnemy | system-combat.js?v=1:4 | 8554032 |
-| convergenceDamage | convergence-enemies.js?v=35:20 | 8062404 |
-| processRingEffects | ring.js?v=35:53 | 4588928 |
-| drawRocks | system-world.js?v=1:68 | 4156484 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 356379300 |
+| designDroneDamage | weapon-drn.js?v=1:5 | 93334140 |
+| ringDamage | ring.js?v=35:45 | 80699208 |
+| resolveRocksBase | index.html:104 | 71752812 |
+| next | (native/runtime) | 56135904 |
+| hypot | (native/runtime) | 54602400 |
+| update__base | index.html:90 | 40838192 |
+| drawSwarm | index.html:123 | 18419116 |
+| drawSiegeNAM | weapon-nam.js?v=1:32 | 11307320 |
+| segmentDistSq | index.html:154 | 10586244 |
+| drawDrone | weapon-drn.js?v=1:29 | 8850296 |
+| damageEnemy | system-combat.js?v=1:4 | 8390160 |
+| convergenceDamage | convergence-enemies.js?v=35:20 | 7964076 |
+| processRingEffects | ring.js?v=35:53 | 4523388 |
+| drawRocks | system-world.js?v=1:68 | 4374216 |
 
 ## ALL / repeat 2
 
@@ -619,41 +619,41 @@ Manual activations: `{"BLK": 0, "SLC": 55, "SWP": 15, "NAM": 10, "DRN": 10, "CLR
 
 | Function | File:line | Self ms | ms / measured frame | % sampled time |
 |---|---|---|---|---|
-| restore | (native/runtime) | 3346.735 | 0.92965 | 21.317 |
-| updateSiegeSwarm | system-world.js?v=1:109 | 2641.604 | 0.73378 | 16.826 |
-| drawImage | (native/runtime) | 2377.444 | 0.6604 | 15.143 |
-| drawSwarm | index.html:123 | 898.508 | 0.24959 | 5.723 |
-| closePath | (native/runtime) | 724.2 | 0.20117 | 4.613 |
-| updateSpatialGrid | density.js?v=35:30 | 717.564 | 0.19932 | 4.571 |
-| designDroneDamage | weapon-drn.js?v=1:5 | 625.156 | 0.17365 | 3.982 |
-| update__base | index.html:90 | 588.944 | 0.1636 | 3.751 |
-| resolveRocksBase | index.html:104 | 461.85 | 0.12829 | 2.942 |
-| (idle) | (native/runtime) | 443.526 | 0.1232 | 2.825 |
-| (program) | (native/runtime) | 185.005 | 0.05139 | 1.178 |
-| ringDamage | ring.js?v=35:45 | 167.085 | 0.04641 | 1.064 |
-| save | (native/runtime) | 120.113 | 0.03336 | 0.765 |
-| segmentDistSq | index.html:154 | 117.148 | 0.03254 | 0.746 |
-| settleSiegeDeaths | siege.js?v=35:89 | 114.473 | 0.0318 | 0.729 |
+| restore | (native/runtime) | 3396.062 | 0.94335 | 20.166 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 3116.661 | 0.86574 | 18.507 |
+| drawImage | (native/runtime) | 2514.933 | 0.69859 | 14.934 |
+| drawSwarm | index.html:123 | 898.049 | 0.24946 | 5.333 |
+| updateSpatialGrid | density.js?v=35:30 | 784.619 | 0.21795 | 4.659 |
+| closePath | (native/runtime) | 726.696 | 0.20186 | 4.315 |
+| update__base | index.html:90 | 685.692 | 0.19047 | 4.072 |
+| designDroneDamage | weapon-drn.js?v=1:5 | 640.706 | 0.17797 | 3.805 |
+| resolveRocksBase | index.html:104 | 534.696 | 0.14853 | 3.175 |
+| (idle) | (native/runtime) | 486.426 | 0.13512 | 2.888 |
+| (program) | (native/runtime) | 186.483 | 0.0518 | 1.107 |
+| ringDamage | ring.js?v=35:45 | 140.478 | 0.03902 | 0.834 |
+| clearRect | (native/runtime) | 137.961 | 0.03832 | 0.819 |
+| save | (native/runtime) | 133.055 | 0.03696 | 0.79 |
+| ringList | ring.js?v=35:31 | 126.897 | 0.03525 | 0.754 |
 
 Sampled allocations:
 
 | Function | File:line | Sampled bytes |
 |---|---|---|
-| updateSiegeSwarm | system-world.js?v=1:109 | 365723924 |
-| designDroneDamage | weapon-drn.js?v=1:5 | 93328812 |
-| ringDamage | ring.js?v=35:45 | 80371536 |
-| resolveRocksBase | index.html:104 | 75462212 |
-| hypot | (native/runtime) | 56404564 |
-| next | (native/runtime) | 43974640 |
-| update__base | index.html:90 | 42771984 |
-| drawSwarm | index.html:123 | 16157716 |
-| drawSiegeNAM | weapon-nam.js?v=1:32 | 10881396 |
-| damageEnemy | system-combat.js?v=1:4 | 8914536 |
-| drawDrone | weapon-drn.js?v=1:29 | 8817584 |
-| convergenceDamage | convergence-enemies.js?v=35:20 | 8750640 |
-| segmentDistSq | index.html:154 | 8404252 |
-| processRingEffects | ring.js?v=35:53 | 4490608 |
-| drawRocks | system-world.js?v=1:68 | 3595468 |
+| updateSiegeSwarm | system-world.js?v=1:109 | 366248620 |
+| designDroneDamage | weapon-drn.js?v=1:5 | 93273780 |
+| ringDamage | ring.js?v=35:45 | 79912596 |
+| resolveRocksBase | index.html:104 | 73914764 |
+| hypot | (native/runtime) | 55795824 |
+| update__base | index.html:90 | 41067616 |
+| next | (native/runtime) | 18552420 |
+| drawSwarm | index.html:123 | 13732608 |
+| drawSiegeNAM | weapon-nam.js?v=1:32 | 10422488 |
+| segmentDistSq | index.html:154 | 9864972 |
+| damageEnemy | system-combat.js?v=1:4 | 8980068 |
+| drawDrone | weapon-drn.js?v=1:29 | 8751836 |
+| convergenceDamage | convergence-enemies.js?v=35:20 | 8619564 |
+| processRingEffects | ring.js?v=35:53 | 4883912 |
+| drawRocks | system-world.js?v=1:68 | 4362828 |
 
 ## Static allocation review and optimization estimates
 
