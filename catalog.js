@@ -51,7 +51,7 @@ const GAME = {
      pressureLance:{fullCharge:.99,length:1.25,width:3,damage:.25}, // Pressure Lance node: full-charge line past the cone
      field:{grow:.45,push:6}}, // legacy path field: grows over 0.45 s, pushes enemies 6 px past its edge
     nab: {name:'NAM',nick:'NAM',range:260,radius:110,cooldown:14,damage:18,damagePerUnit:1.8,flight:.55,pullDuration:2,xpReduction:0,
-     massDamage:8,massExponent:.5, // detonation = damage + captured^massExponent * massDamage * perUnit
+     massDamage:8,massExponent:.5,captureTick:.05, // detonation = damage + captured^massExponent * massDamage * perUnit
      castLimit:12,coresPerSide:16,wallInset:4,manualSpread:{angle:2.399,maxRadius:.9,step:.45}, // multi-cast placement (golden angle)
      knock:{captured:{offset:24,speed:540,time:.65},nearby:{speed:420,time:.5}}, // survivors are thrown out of the vortex
      burst:{life:.6,limit:8},shake:{manual:22,auto:5},
@@ -87,6 +87,9 @@ GAME.nevenite={capacity:100,starting:100,costs:{SLC:30,CLR:50,NAM:75,OVR:100},lo
 GAME.abilities.overdrive={name:"Overdrive",nick:"OVR",key:"O",capacity:2,nvnCost:100,rechargeRatio:3,bubbleRadius:306,minWorldSpeed:.01,rampExponent:8}; // aiming speed is GAME.shared.chrono.scale // bubbleRadius also in dilation-model.mjs (ES module)
 
 // Legendary per-rank tables, indexed by rank (index 0 = not owned).
+// Player damage model: taken = max(raw x minDamage, (raw - armor) x (1 - min(reductionCap, reductions))).
+// Armor percent is capped at GAME.families.plating.percentCap.
+GAME.player={minDamage:.12,reductionCap:.75,dpsRise:.20,dpsFall:.625}; // DPS readout eases up over 0.2 s, down over 0.625 s
 // Shared (non-weapon) card families: gain per rarity-power unit, and the rank cap for each family.
 GAME.families={
  precision:{critPerPower:.02,critDamagePerPower:.20,baseCrit:.05,baseCritDamage:2,critCap:1},
