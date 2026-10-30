@@ -134,6 +134,16 @@ The style is mostly thin edges and empty interiors, which is the cheapest thing 
 
 Dark lunar basalt baked once into a 1,024-unit tile: two-hue regolith noise, faint ancient flow ridges, power-law craters (lit rim on the light side, shadowed bowl, central peaks on the largest, ejecta rays on the four biggest), branching fissures with pale lips, about 190 angular boulders with cast shadows clustered near craters, wind-blown dust streaks, and machine seams beneath the dust that strengthen as the camera widens. Runtime cost is one pattern fill (the game already caches the floor and redraws it only when the view moves).
 
+## 8b. Terrain candidates (pick one)
+
+All three share the dark basalt base, now with more variation: a very-low-frequency value field so large regions differ, fine grit, two-hue regolith, ridges, fissures, dust and craters. All are baked once and cost one pattern fill.
+
+| Candidate | Rock vs. machine | What hints at purpose |
+|---|---|---|
+| Ashen relic | Mostly rock | Half-buried chamfered machine plates, orthogonal conduits with 45° turns and diamond joints, exposed rib rows like a buried spine, one survey arc |
+| Obsidian array | Mostly machine | Darker ground; where the dust thins, an etched octagon-and-square lattice shows through; ten conduits with a faint violet core (the enemy machine is alive); two survey arcs |
+| Shattered plain | Geometric rock | Basalt broken into offset Voronoi plates with lit and shadowed seams, fallen angular slabs, three arcs of enormous rings with tick marks (the enclosing machine's geometry) |
+
 ## 9. OVR time dilation (preview behaviour)
 
 - World clock uses the game's own curve: about 99% slow at engage, back-loaded recovery to real time over the capacity (2.00 s base). Enemies, enemy shots, artillery and spawns run on the world clock; the player, the player's shots and all cooldowns run in real time.
@@ -143,6 +153,7 @@ Dark lunar basalt baked once into a 1,024-unit tile: two-hue regolith noise, fai
   - outside: the world twists around the bubble (frame dragging, strongest at the edge, falling off as 1/r²), shimmers, smears toward the bubble, splits chromatically with deflection, and is graded frozen: desaturated toward ice blue and darker with distance;
   - engage: a refracting shockwave pushes the image outward to the screen edge in 0.5 s;
   - collapse: the lens tightens and twists harder (implosion), then a release wave pushes everything outward.
+- Ending: the effect holds full strength until the moment OVR ends, then the whole treatment (grade, echoes, edge) eases out with a smoothstep over the 0.85 s collapse instead of dropping in steps.
 - The countdown lives on the HUD's OVR arc only; the bubble carries no ticks or drawn lines.
 - Cost: one full-screen fragment pass (about 16 texture reads per pixel) during the ~2 s window only. In the game it should run on the bubble's screen region plus margin (as the current optics pass already does with a 512 px region) or at half resolution at 4K. Canvas fallback draws the limb and collapse ring only.
 - HUD: OVR arc carries a tick every 0.25 s of capacity, drains from both ends while active, refills symmetrically over 3× the used time. Text reads `−97%  1.32S` (live world slowdown and remaining time, fixed-width digits).
