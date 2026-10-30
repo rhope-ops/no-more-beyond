@@ -10,7 +10,8 @@ A force-push rewrote `main`'s history on 2026-10-30. No code was lost, but other
 - State (2026-10-30 ~18:30 CT): game artifact published at **v46** (artifact version 11). Done this session: 4.1 live tuning panel (`tuning.js`, Shift+T); 4.2 for weapons, drafting, combat, enemy attacks (see docs/code-review.md 4.2 for the remaining scope and findings); Chrono unified; level curve LVL 60 at 15:00.
 - Equivalence reference: **7e05c74** (level curve 60). Every later commit is behavior-identical to it (equiv + equiv_scenarios --fast passed at ef4b171).
 - User answers (2026-10-30): Chrono is 0.1% while aiming, OVR has its own curve (code was right; design.md §3 fixed). Level baseline LVL 60 at 15:00; user cannot yet define a "fair build" margin, more balance work later. Do not retune card power until O-33 margins exist.
-- Next, in order: 5.1 late-game draw cost (enemy-shot glow, swarm draw), 4.3 fold `X__Module` chains (note Event Horizon finding in code-review 4.2), 4.4 legacy moves (also delete unused OVR state machine in dilation-model.mjs, keep its `arc`), 5.2/5.3, then 3 (adaptive resolution).
+- 4.3 progress: NAM, CLR and combat chains folded (18 of 53). Remaining 35: system-world 11, system-saves 6, system-ui 5, system-bosses 5, index core 6, combat 2 (collectConvergencePowerup, playWeaponSound). Startup-assigned functions not started.
+- Next, in order: finish 4.3, 4.4 legacy moves (also delete unused OVR state machine in dilation-model.mjs, keep its `arc`), 5.2/5.3, then 3 (adaptive resolution).
 - Card Editor: Generation rows still stale after v45 cap removal. Rerun `python3 tools/card_rows.py --merge <file>`, write back per CLAUDE.md "Card sync" step 5, then sync.
 - Bench baseline this machine (bmr-4000 headless): sim ≈5.0 ms, draw ≈1.6 ms (README numbers are from a different machine; always compare against a same-session worktree run).
 - Dev keys: Shift+T tuning; Shift+P/F4 perf snapshot; Shift+L/K +50 levels; Shift+B/1-4 benchmark.
