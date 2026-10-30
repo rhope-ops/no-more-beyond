@@ -76,6 +76,7 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 
 ## Current task
 <!-- Overwrite this section at every handoff. -->
+- Art overhaul ("Tactical Neon"): brief `docs/tasks/art-overhaul.md`. Work lives on branch `art/tactical-neon` and a separate preview artifact (https://claude.ai/artifact/SSmM4Rs9k61XrTMRbcE82B); the live game artifact is untouched. Phase 0 (style guide `docs/art-style.md` + `previews/art-style.html`, on the branch) is waiting for the user's approval. Next: Phase 1 title, menus and cards.
 - Published: v43 (game artifact version 8). v40 keyboard benchmark, v41-42 Shift+P/F4 perf snapshot with 2 s draw breakdown, v42 DRN orbit-damage buffer reuse (equivalent), v43 Shift+L/K developer +50 levels.
 - Real device (user, 4K 144 Hz): benchmark scenarios fine; real late game (3:45-4:27, 7-10k enemies, 1,800 hostile shots) spends 15 ms/frame in draw. Waiting for a v42 Shift+P draw breakdown to pick the fix. Suspect: v39 hostile halo stroke and swarm draw.
 - Card Editor: 14 cards written back from GPT's data/card-rows.json (versions: BMR_force 2 "Before sync" + 3 "Sync", others 2 "Sync"); synced to data/cards.json (1cbac6f). Open: Generation per-rank rows at fixed baseline often show no gain (e.g. BLK projectiles 1 -> 1 at ranks 6-10) because count gains accumulate fractionally; ask the user whether rows should show cumulative values.
