@@ -39,17 +39,19 @@ Ground vs. enemy separation is carried by value and edge, not hue: ground L\* 30
 
 **NVN changes from lavender to pale gold**, because violet now marks ranged enemies and NVN pickups lie in the world among them.
 
-## 3. Enemy language
+## 3. Enemy and player language
 
-Three channels, one job each:
+**Mature, not cartoon.** Everything is lit from one side like machined metal: gradient facets from gunmetal to near black, panel lines, vent strips, a specular glint at tips. There are **no uniform outlines** (a full outline is the main thing that makes a sprite read as a cartoon); edge light appears only on the edges facing the light. No round dots: sensors are thin slits.
 
 | Channel | Tells you | Example |
 |---|---|---|
-| Rim hue | Role group | Bone = comes at you. Violet = shoots you. |
-| Silhouette | Family | Shard = tall diamond; Skitter = low split chevron; Dart = needle with swept fins; Bulwark = diamond with a floating shield plane; Seer = diamond with a lens ring; Conclave = three linked small diamonds; Battery = squat diamond with launch rails. |
-| Edge complexity and eye count | Rank | Standard: 1 eye, single rim. Numeral: 2 eyes, inner rim. Innumeral: 3 eyes, broken rim segments. Prime: 4 eyes, rim plus orbiting tick ring. |
+| Edge-light hue | Role group | Bone = comes at you. Violet = shoots you. |
+| Silhouette | Family | Shard = tall octahedral spike with flank blades; Skitter = low body with raked leg blades; Dart = needle with long swept blades; Bulwark = spike behind a bevelled shield slab; Seer = spike with a recessed hex lens; Conclave = three spikes fused at a root; Battery = squat base with twin launch rails. |
+| Detail and slit count | Rank | Standard: 1 slit. Numeral: 2 slits, chevron seam. Innumeral: 3 slits, glowing fractures. Prime: 4 slits, orbiting tick ring. |
 
-Red appears on an enemy only as eyes or sensor points (1–4 small vermilion dots), never as body colour.
+Red appears on an enemy only as sensor slits or rail tips (vermilion with a white core), never as body colour.
+
+**Player:** realistic proportions (about 7.5 heads), ceramic-grey armour plates over a dark undersuit, layered angular pauldrons, a faceted helmet with a thin cyan visor slit, a restrained cyan chevron, cyan edge light only on the lit silhouette. Back view swaps the chest for a spine plate with a cyan core line.
 
 ## 4. Line language
 
@@ -60,9 +62,34 @@ Red appears on an enemy only as eyes or sensor points (1–4 small vermilion dot
 - **Chevrons** point toward motion or off-screen threats.
 - **Glow** is a pre-baked halo stamp drawn additively at 25–40% strength, never a live blur.
 
-## 5. Ground text
+## 5. Ground text (one-off events only)
 
-Labels drawn on the ground plane in isometric perspective (the game's `0.866, 0.5, −0.866, 0.5` ground transform), rotated to the aim angle and placed behind the player. Content: weapon code and the one number that matters for it (BMR rate, SLC charges, SWP cooldown, NAM cost, DRN count, CLR charge). Cached as one stamp per string; numbers come from a digit atlas, so a changing number costs no text rendering.
+Ground text never follows the aim. It appears only for one-off moments: a skill coming off cooldown (`NAM RDY · Q · 40 NVN`), SLC charges full, a level, a shield, OVR engaged, and danger warnings (`VIT CRITICAL`, `DISCHARGE IMMINENT`, in vermilion).
+
+- Laid flat on the ground, along whichever ground axis is closest to the direction the player faced at that instant, then **frozen**: it follows the player's position but never rotates.
+- Up to three stacked, newest nearest the player; each fades after 2.25 s.
+- Replaces the current readiness notices beside the NVN arc.
+- Cost: one cached word stamp per message plus the digit sheet.
+
+## 5a. HUD mapping (every current element)
+
+| Current element | New treatment |
+|---|---|
+| NVN arc (left) + number | Gold arc lying on the ground around the player, graduated ticks, fills upward. Upright numeral at its upper end. |
+| Skill cost wedges + labels on NVN | Notches across the NVN arc at each price; labels (`NAM 40`) stacked in a column with leader lines, faint until affordable. Never rotate. |
+| VIT arc (right) + number | Mint arc mirrored on the right, shifts to amber below 50% and vermilion with a pulse at 25% or less. Upright numeral. |
+| Shield overlay + number | Cyan outer band over the VIT arc, numeral above VIT's. |
+| LVL + EXP | Thin cyan outer arc at the top with `LVL 024`. |
+| SLC charges + RDY / cooldown | Cyan segments below VIT, partial fill while recharging, `SLC 2/3` or `SLC RDY`. |
+| OVR arc (south) | Ice-blue arc that drains from both ends; slowdown `−62%` and countdown stacked under it in the same column (no layout jump). |
+| Readiness notices (`NAM RDY`) | Ground text one-offs (§5). |
+| Damage halo | Vermilion damage-direction arc outside the ring, pointing to the hit. |
+| Bottom skill bar | Clipped-corner cells: weapon icon, tick-ring cooldown with seconds, gold NVN cost, key label, `AUTO` chip, ready flash. |
+| DPS (MEGA/GIGA/TERA) | Top right: large value with cyan tier word, same smoothing. |
+| FPS | Small, bottom right. |
+| Run clock / phase / kills | Top left. |
+
+The ring keeps a fixed on-screen size at every camera zoom (design rule: minimum stroke and text size).
 
 ## 6. Type
 
