@@ -126,7 +126,7 @@ function installDesignV33(){
  
  
  
- const sound=playWeaponSound,cache=new Map();playWeaponSound=function(name){if(name==='block'&&audioCtx?.createBuffer){if(!audioMaster)warmSounds();const count=Math.min(8,p?.count||1);if(!cache.has(count)){const buffer=synthesizeSound('block'),data=buffer.getChannelData(0);if(count>1)for(let i=0;i<data.length;i++){const t=i/audioCtx.sampleRate,envelope=(1-Math.exp(-t*500))*Math.exp(-t*45);let harmonics=0;for(let h=2;h<=count;h++)harmonics+=Math.sin(t*2*Math.PI*110*h)/h;data[i]=Math.max(-.95,Math.min(.95,data[i]+harmonics*envelope*.018));}cache.set(count,buffer);}soundBank.set('block',cache.get(count));}return sound(name);};
+ 
 }
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */

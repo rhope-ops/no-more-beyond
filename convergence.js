@@ -115,10 +115,10 @@ function installConvergence(){
  $('start').onclick=start;$('again').onclick=start;
  
  
- ringDrawOffer=drawOffer=convergenceDraw;
  
  
- const rarity=ringRarity;ringRarity=rollRarity=function(){return RARITIES[Math.min(3,RARITIES.indexOf(rarity()))];};
+ 
+ 
  timeScale=()=>chronoActive()?GAME.shared.chrono.scale:1;
  
  

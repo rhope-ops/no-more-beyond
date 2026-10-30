@@ -35,7 +35,7 @@ function goHome(){if(state==='play'||state==='pause'||state==='upgrade')return;s
 
 
 function renderHistory(){let items=[...meta.runs];if(historyMode==='best')items=items.sort((a,b)=>b.kills-a.kills||b.seconds-a.seconds).slice(0,10);else items.reverse();$('history-list').replaceChildren();$('history-empty').classList[items.length?'add':'remove']('hidden');items.forEach((r,i)=>{let row=document.createElement('div');row.className='history-row';const d=new Date(r.date);row.textContent=String(i+1).padStart(2,'0')+'   '+(Number.isNaN(d.getTime())?'Previous run':d.toLocaleDateString())+'   '+(r.retired?'RETIRED':r.win?'VICTORY':'LOST')+'   '+r.kills+' kills   '+format(r.seconds)+'   Lv '+r.level+'   +'+r.earned+' Echoes';$('history-list').append(row)})}
-function rollRarity(){let luck=1+.12*(runSkillRanks.fortune||0),total=0;for(let i=0;i<RARITIES.length;i++)total+=RARITIES[i].weight*Math.pow(luck,i);let r=Math.random()*total;for(let i=0;i<RARITIES.length;i++){r-=RARITIES[i].weight*Math.pow(luck,i);if(r<=0)return RARITIES[i]}return RARITIES[0]}
+
 const UPGRADE_STATS=[['nabRange',.25],['nabRadius',.2],['nabCooldown',-.18,3],['nabDamage',.3,'nabPerUnit'],['sweepRange',.25],['sweepWidth',.35],['sweepCooldown',-.18,1],['dashRange',.25],['dashWidth',.5],['dashCooldown',-.18,.8],['damage',.3],['rate',-.2,.018],['count',1,'add'],['pierce',1,'add'],['speed',.15],['max',25,'health'],['magnet',70,'add'],['regen',1.2,'add'],['armor',3,'add'],['crit',.15,'add']];
 
 

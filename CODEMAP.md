@@ -85,10 +85,10 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 5 | `recursive-fractal.js` | 3 | 3 | 0 |
 | 6 | `start-fractal.js` | 3 | 3 | 0 |
 | 7 | `catalog.js` | 7 | 0 | 0 |
-| 8 | `arsenal.js` | 6 | 10 | 0 |
+| 8 | `arsenal.js` | 5 | 9 | 0 |
 | 9 | `performance.js` | 3 | 10 | 0 |
-| 10 | `progression.js` | 7 | 11 | 0 |
-| 11 | `expansion.js` | 10 | 15 | 0 |
+| 10 | `progression.js` | 7 | 10 | 0 |
+| 11 | `expansion.js` | 10 | 14 | 0 |
 | 12 | `camera.js` | 0 | 3 | 0 |
 | 13 | `cataclysm.js` | 4 | 12 | 0 |
 | 14 | `power.js` | 2 | 6 | 0 |
@@ -97,19 +97,19 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 17 | `orbital.js` | 4 | 4 | 0 |
 | 18 | `density.js` | 10 | 21 | 0 |
 | 19 | `moon.js` | 8 | 9 | 0 |
-| 20 | `refinement.js` | 5 | 9 | 1 |
+| 20 | `refinement.js` | 5 | 9 | 0 |
 | 21 | `sculpt.js` | 8 | 11 | 0 |
-| 22 | `pressure.js` | 6 | 17 | 2 |
-| 23 | `ring.js` | 43 | 49 | 1 |
+| 22 | `pressure.js` | 6 | 17 | 1 |
+| 23 | `ring.js` | 42 | 47 | 1 |
 | 24 | `relic.js` | 25 | 36 | 1 |
 | 25 | `siege.js` | 16 | 31 | 4 |
 | 26 | `siege-art.js` | 26 | 22 | 0 |
-| 27 | `convergence.js` | 12 | 19 | 2 |
+| 27 | `convergence.js` | 12 | 19 | 1 |
 | 28 | `convergence-enemies.js` | 13 | 13 | 0 |
 | 29 | `convergence-art.js` | 7 | 12 | 2 |
 | 30 | `memory.js` | 18 | 20 | 1 |
 | 31 | `pyramid-data.js` | 18 | 0 | 0 |
-| 32 | `design.js` | 22 | 24 | 10 |
+| 32 | `design.js` | 21 | 24 | 9 |
 | 33 | `drafting.js` | 12 | 20 | 0 |
 | 34 | `card-copy.js` | 12 | 4 | 1 |
 | 35 | `astral.js` | 18 | 19 | 0 |
@@ -127,10 +127,10 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 47 | `weapon-drn.js` | 13 | 22 | 1 |
 | 48 | `weapon-clr.js` | 11 | 28 | 0 |
 | 49 | `system-world.js` | 4 | 23 | 0 |
-| 50 | `system-combat.js` | 8 | 22 | 0 |
+| 50 | `system-combat.js` | 10 | 24 | 0 |
 | 51 | `system-bosses.js` | 4 | 7 | 0 |
 | 52 | `system-saves.js` | 1 | 2 | 0 |
-| 53 | `system-ui.js` | 3 | 11 | 0 |
+| 53 | `system-ui.js` | 4 | 14 | 0 |
 | 54 | `index.html (inline core)` | 44 | 62 | 0 |
 
 Imported ES modules (via `live-hud.mjs`): `hud-model.mjs`, `hud-visuals.mjs`, `dilation-model.mjs`

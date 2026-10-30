@@ -57,7 +57,7 @@ function installPressure(){
  
  beginUpgrade=openBank;levelUp=function(){bankLevels();if(!meta.settings.deferUpgrades)openBank();};
  
- const rarity=rollRarity;rollRarity=function(){const tier=rarity(),i=RARITIES.indexOf(tier),cap=level<12?2:level<25?3:level<38?4:5;return RARITIES[Math.min(i,cap)];};
+ 
  
  for(const i of [0,1,4,5,7,8])UPGRADE_STATS[i][1]*=.5;
  weaponReach=()=>1;

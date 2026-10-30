@@ -24,7 +24,7 @@ function installRefinement(){
  SKILLS.find(n=>n.id==='swpControl').description='After acquiring SWP, enable periodic high-HP auto-target strikes in every run. Manual sweep remains available.';SKILLS.find(n=>n.id==='drnControl').description='After acquiring DRN, enable periodic ranged-hunter shots in every run. Manual R orbit remains available.';
  $('start').onclick=start;$('again').onclick=start;
  
- const originalDrawOffer=drawOffer;drawOffer=function(...args){const u=originalDrawOffer(...args);if(u?.unlock)u.tier=RARITIES[0];return u;};
+ 
  
  
  const arcCard=EXTRA_UPGRADES.find(u=>u.id==='pathWidth');arcCard.nick='CLR Arc';arcCard.requires=()=>clrHalfAngle()<170*Math.PI/360-1e-8;
