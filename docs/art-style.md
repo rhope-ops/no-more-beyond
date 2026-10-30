@@ -41,17 +41,19 @@ Ground vs. enemy separation is carried by value and edge, not hue: ground L\* 30
 
 ## 3. Enemy and player language
 
-**Mature, not cartoon.** Everything is lit from one side like machined metal: gradient facets from gunmetal to near black, panel lines, vent strips, a specular glint at tips. There are **no uniform outlines** (a full outline is the main thing that makes a sprite read as a cartoon); edge light appears only on the edges facing the light. No round dots: sensors are thin slits.
+**Enemies: first-version design language (chosen by Tyler, October 30).** Symmetric diamond probes: obsidian two-tone facets, a crisp rim in the role colour, a centre seam, red only as small eyes.
 
 | Channel | Tells you | Example |
 |---|---|---|
-| Edge-light hue | Role group | Bone = comes at you. Violet = shoots you. |
-| Silhouette | Family | Shard = tall octahedral spike with flank blades; Skitter = low body with raked leg blades; Dart = needle with long swept blades; Bulwark = spike behind a bevelled shield slab; Seer = spike with a recessed hex lens; Conclave = three spikes fused at a root; Battery = squat base with twin launch rails. |
-| Detail and slit count | Rank | Standard: 1 slit. Numeral: 2 slits, chevron seam. Innumeral: 3 slits, glowing fractures. Prime: 4 slits, orbiting tick ring. |
+| Rim hue | Role group | Bone = comes at you. Violet = shoots you. |
+| Silhouette | Family | Shard = tall diamond; Skitter = low split chevron; Dart = needle with swept fins; Bulwark = diamond with a shield plane; Seer = diamond with a lens ring; Conclave = three linked diamonds; Battery = squat diamond with launch rails. |
+| Edges and eye count | Rank | Standard: 1 eye. Numeral: 2 eyes, inner rim. Innumeral: 3 eyes, broken rim. Prime: 4 eyes, orbiting tick ring. |
 
-Red appears on an enemy only as sensor slits or rail tips (vermilion with a white core), never as body colour.
+Rejected: the "lit metal, asymmetric" revision read as cute rather than menacing.
 
-**Player:** realistic proportions (about 7.5 heads), ceramic-grey armour plates over a dark undersuit, layered angular pauldrons, a faceted helmet with a thin cyan visor slit, a restrained cyan chevron, cyan edge light only on the lit silhouette. Back view swaps the chest for a spine plate with a cyan core line.
+**Final production route (pending):** build the probes and the player as 3D models, bake them into direction sprite sheets at load (enemies) or draw the single player model live, so proportions, lighting and animation are real while runtime cost stays a sprite copy.
+
+**Player: placeholder silhouette** until Tyler supplies a CC0 rigged 3D character. Requirements for the real one: correct proportions, a real walk cycle in the move direction, torso and rifle turning together toward the cursor (the rifle never rotates on its own). The current painted sheet has only 8 facings (45° aim steps) and no real walk cycle, so it does not meet this bar either.
 
 ## 4. Line language
 
@@ -72,6 +74,8 @@ Ground text never follows the aim. It appears only for one-off moments: a skill 
 - Cost: one cached word stamp per message plus the digit sheet.
 
 ## 5a. HUD mapping (every current element)
+
+Four layouts are in the preview for choice: A ground ring, B screen arcs, C instrument panel, D compass. The table below describes A/B/D; C moves the readouts into a bottom-left panel.
 
 | Current element | New treatment |
 |---|---|
