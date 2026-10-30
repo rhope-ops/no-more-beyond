@@ -1,0 +1,466 @@
+{
+  "baseCommit": "27c97856faef44a17dc6119806062860222f6dcb",
+  "command": "python3 tools/equiv_scenarios.py --ref HEAD",
+  "seconds": 79.539,
+  "ok": true,
+  "scenarios": {
+    "saves": {
+      "digest": "80aa2f668e774363",
+      "repeatDigest": "80aa2f668e774363",
+      "referenceDigest": "80aa2f668e774363",
+      "referenceRepeatDigest": "80aa2f668e774363",
+      "stable": true,
+      "pageErrors": [],
+      "phases": [
+        {
+          "label": "saves/bought",
+          "digest": "e30563fe81b69cfb"
+        },
+        {
+          "label": "saves/reset",
+          "digest": "b94e0245d70624cc"
+        },
+        {
+          "label": "saves/loss",
+          "digest": "57f5a8445076da2c"
+        },
+        {
+          "label": "saves/win",
+          "digest": "74d58a653d9bef70"
+        },
+        {
+          "label": "saves/reloaded",
+          "digest": "fba7dea62f4132f0"
+        },
+        {
+          "label": "saves/new-run",
+          "digest": "33f28285e7c83322"
+        }
+      ]
+    },
+    "skills": {
+      "digest": "ec937f35eb44b77d",
+      "repeatDigest": "ec937f35eb44b77d",
+      "referenceDigest": "ec937f35eb44b77d",
+      "referenceRepeatDigest": "ec937f35eb44b77d",
+      "stable": true,
+      "pageErrors": [],
+      "phases": [
+        {
+          "label": "skills/open",
+          "digest": "d84f25c08a75435b"
+        },
+        {
+          "label": "skills/selected/blkDamage",
+          "digest": "98ccedd2d190aae1"
+        },
+        {
+          "label": "skills/bought/blkDamage",
+          "digest": "2bfcb861fc63b11f"
+        },
+        {
+          "label": "skills/selected/blkSpeed",
+          "digest": "a071e591295ca714"
+        },
+        {
+          "label": "skills/bought/blkSpeed",
+          "digest": "715c970658f82141"
+        },
+        {
+          "label": "skills/selected/blkImpact",
+          "digest": "e37febf645a46db4"
+        },
+        {
+          "label": "skills/bought/blkImpact",
+          "digest": "a3f2b984b57d866b"
+        },
+        {
+          "label": "skills/selected/blkPierce",
+          "digest": "3788ac05b7e23985"
+        },
+        {
+          "label": "skills/bought/blkPierce",
+          "digest": "b518cfe6be58a123"
+        },
+        {
+          "label": "skills/selected/blkVelocity",
+          "digest": "fe7b6cdeed73f975"
+        },
+        {
+          "label": "skills/bought/blkVelocity",
+          "digest": "743e2d6be027ce73"
+        },
+        {
+          "label": "skills/selected/blkPenetrator",
+          "digest": "9840bfdda134ebc3"
+        },
+        {
+          "label": "skills/bought/blkPenetrator",
+          "digest": "7148eba911351eb8"
+        },
+        {
+          "label": "skills/selected/blkRicochetLattice",
+          "digest": "cd42657a96f0e420"
+        },
+        {
+          "label": "skills/bought/blkRicochetLattice",
+          "digest": "b77274653d77bb34"
+        },
+        {
+          "label": "skills/apex-start",
+          "digest": "58080fb65029b19f"
+        }
+      ]
+    },
+    "bosses": {
+      "digest": "21cc1bdad5e6833f",
+      "repeatDigest": "21cc1bdad5e6833f",
+      "referenceDigest": "21cc1bdad5e6833f",
+      "referenceRepeatDigest": "21cc1bdad5e6833f",
+      "stable": true,
+      "pageErrors": [],
+      "phases": [
+        {
+          "label": "bosses/breaker/spawn",
+          "digest": "07c7e175de011a26"
+        },
+        {
+          "label": "bosses/breaker/attack-0",
+          "digest": "61d57f06b388a1ba"
+        },
+        {
+          "label": "bosses/breaker/attack-1",
+          "digest": "cc4dbe243ca93de2"
+        },
+        {
+          "label": "bosses/breaker/attack-2",
+          "digest": "a386bdfee2bd8ee0"
+        },
+        {
+          "label": "bosses/crown/spawn",
+          "digest": "ad54d747ee165405"
+        },
+        {
+          "label": "bosses/crown/attack-0",
+          "digest": "be6eaabdea47d0e5"
+        },
+        {
+          "label": "bosses/crown/attack-1",
+          "digest": "8a33999528122643"
+        },
+        {
+          "label": "bosses/crown/attack-2",
+          "digest": "f0cf588402937940"
+        },
+        {
+          "label": "bosses/weaver/spawn",
+          "digest": "91b072b556ec21b7"
+        },
+        {
+          "label": "bosses/weaver/attack-0",
+          "digest": "b5cca49b67ee8849"
+        },
+        {
+          "label": "bosses/weaver/attack-1",
+          "digest": "a615e90758fb272c"
+        },
+        {
+          "label": "bosses/weaver/attack-2",
+          "digest": "bcb0e68c657e52d4"
+        },
+        {
+          "label": "bosses/watcher/spawn",
+          "digest": "b19a3785dd5a49c7"
+        },
+        {
+          "label": "bosses/watcher/attack-0",
+          "digest": "7e230da5866177b6"
+        },
+        {
+          "label": "bosses/watcher/attack-1",
+          "digest": "ee3431b8270a1fde"
+        },
+        {
+          "label": "bosses/watcher/attack-2",
+          "digest": "89dfa429b5c5e6ef"
+        }
+      ]
+    },
+    "finale": {
+      "digest": "6614155d86850373",
+      "repeatDigest": "6614155d86850373",
+      "referenceDigest": "6614155d86850373",
+      "referenceRepeatDigest": "6614155d86850373",
+      "stable": true,
+      "pageErrors": [],
+      "phases": [
+        {
+          "label": "finale/spawn",
+          "digest": "4dc68866242aa667"
+        },
+        {
+          "label": "finale/shield-broken",
+          "digest": "db39241fb04c218a"
+        },
+        {
+          "label": "finale/vulnerable-hit",
+          "digest": "807621ab3bfe85bc"
+        },
+        {
+          "label": "finale/defeated",
+          "digest": "e30dafdbb350d8c5"
+        },
+        {
+          "label": "finale/discharge",
+          "digest": "aea539ae8c31ab79"
+        },
+        {
+          "label": "finale/rupture",
+          "digest": "b900205ae4886d95"
+        },
+        {
+          "label": "finale/launch",
+          "digest": "331352dea5745d81"
+        },
+        {
+          "label": "finale/results",
+          "digest": "0520fa906dd7ec49"
+        }
+      ]
+    },
+    "cards": {
+      "digest": "209ed4bcbb385e3f",
+      "repeatDigest": "209ed4bcbb385e3f",
+      "referenceDigest": "209ed4bcbb385e3f",
+      "referenceRepeatDigest": "209ed4bcbb385e3f",
+      "stable": true,
+      "pageErrors": [],
+      "phases": [
+        {
+          "label": "cards/shortDivision/active",
+          "digest": "5c238abac6b03422"
+        },
+        {
+          "label": "cards/shortDivision/settled",
+          "digest": "722b9c9b18926bcc"
+        },
+        {
+          "label": "cards/longGoodbye/active",
+          "digest": "0cdd7c53b91d5ee0"
+        },
+        {
+          "label": "cards/longGoodbye/settled",
+          "digest": "9f5c07b086c3fe4c"
+        },
+        {
+          "label": "cards/terminalBloom/active",
+          "digest": "65ccf3d61f4abf1e"
+        },
+        {
+          "label": "cards/terminalBloom/settled",
+          "digest": "9a816a40ddf5d02d"
+        },
+        {
+          "label": "cards/refraction/active",
+          "digest": "f6cb26f46ac3966d"
+        },
+        {
+          "label": "cards/refraction/settled",
+          "digest": "c0b69de17e58a1ee"
+        },
+        {
+          "label": "cards/tidalLock/active",
+          "digest": "3e0ca8073f514a1e"
+        },
+        {
+          "label": "cards/tidalLock/settled",
+          "digest": "2e5af1a601a20d54"
+        },
+        {
+          "label": "cards/eventHorizon/active",
+          "digest": "fcab4e0bfabc03c4"
+        },
+        {
+          "label": "cards/eventHorizon/settled",
+          "digest": "3b999a0c8e6d8f18"
+        },
+        {
+          "label": "cards/diffraction/active",
+          "digest": "2ae749e45a19e48f"
+        },
+        {
+          "label": "cards/diffraction/settled",
+          "digest": "48b6e01bc3bc7023"
+        },
+        {
+          "label": "cards/deltaP/active",
+          "digest": "9ea73d005c5cf54d"
+        },
+        {
+          "label": "cards/deltaP/settled",
+          "digest": "63371201a0508223"
+        },
+        {
+          "label": "cards/postcognition/active",
+          "digest": "db59c0864fa88dc3"
+        },
+        {
+          "label": "cards/postcognition/settled",
+          "digest": "bae65490f2ea466c"
+        },
+        {
+          "label": "cards/legion/active",
+          "digest": "49cf325afbd07d67"
+        },
+        {
+          "label": "cards/legion/settled",
+          "digest": "f24b2def25279e7a"
+        },
+        {
+          "label": "cards/sunshard/active",
+          "digest": "2293949c42827e06"
+        },
+        {
+          "label": "cards/sunshard/settled",
+          "digest": "4e63fcd7782dd212"
+        },
+        {
+          "label": "cards/singularity/active",
+          "digest": "d257799915e4cce8"
+        },
+        {
+          "label": "cards/singularity/settled",
+          "digest": "e3506100e8f74e35"
+        },
+        {
+          "label": "cards/lightcrown/active",
+          "digest": "9750730f789a5888"
+        },
+        {
+          "label": "cards/lightcrown/settled",
+          "digest": "68d170b060e92d9c"
+        },
+        {
+          "label": "cards/culmination/active",
+          "digest": "8f65ce90177a1342"
+        },
+        {
+          "label": "cards/culmination/settled",
+          "digest": "30a68713e1d7717e"
+        },
+        {
+          "label": "cards/swpAutomation/active",
+          "digest": "7fec9efea2640b72"
+        },
+        {
+          "label": "cards/swpAutomation/settled",
+          "digest": "2e339ab667f25449"
+        },
+        {
+          "label": "cards/drnAutomation/active",
+          "digest": "3bc0f80d6e3b9b80"
+        },
+        {
+          "label": "cards/drnAutomation/settled",
+          "digest": "cff1ada7fe3aa85c"
+        },
+        {
+          "label": "cards/dysonSwarm/active",
+          "digest": "22b26d9c67eb7719"
+        },
+        {
+          "label": "cards/dysonSwarm/settled",
+          "digest": "9fb58a40fb7afc31"
+        },
+        {
+          "label": "cards/dysonSphere/active",
+          "digest": "91d681cf660558c2"
+        },
+        {
+          "label": "cards/dysonSphere/settled",
+          "digest": "b9d9a6aff183d4cf"
+        },
+        {
+          "label": "cards/accumulationLegend/active",
+          "digest": "638cae467a9c6137"
+        },
+        {
+          "label": "cards/accumulationLegend/settled",
+          "digest": "7f7c1428f70074e5"
+        },
+        {
+          "label": "cards/arenaCollection/active",
+          "digest": "221f9e3a7e7759c0"
+        },
+        {
+          "label": "cards/arenaCollection/settled",
+          "digest": "ce763effba4c44f6"
+        }
+      ]
+    },
+    "ovr": {
+      "digest": "761e5e73ca57f95c",
+      "repeatDigest": "761e5e73ca57f95c",
+      "referenceDigest": "761e5e73ca57f95c",
+      "referenceRepeatDigest": "761e5e73ca57f95c",
+      "stable": true,
+      "pageErrors": [],
+      "phases": [
+        {
+          "label": "ovr/activated",
+          "digest": "fcdfdf837e904bf9"
+        },
+        {
+          "label": "ovr/dilation",
+          "digest": "bb43a61521b68407"
+        },
+        {
+          "label": "ovr/collapse",
+          "digest": "8273e5e5a7881d98"
+        },
+        {
+          "label": "ovr/recharged",
+          "digest": "af521925d26ca757"
+        }
+      ]
+    },
+    "draw": {
+      "digest": "c6b4412bfa789295",
+      "repeatDigest": "c6b4412bfa789295",
+      "referenceDigest": "c6b4412bfa789295",
+      "referenceRepeatDigest": "c6b4412bfa789295",
+      "stable": true,
+      "pageErrors": [],
+      "phases": [
+        {
+          "label": "draw/menu",
+          "digest": "e585fd7a75d3ca47"
+        },
+        {
+          "label": "draw/skills",
+          "digest": "8cd433aac2ab7c2a"
+        },
+        {
+          "label": "draw/combat",
+          "digest": "6ec713c2b2284ca2"
+        },
+        {
+          "label": "draw/draft",
+          "digest": "d35085bc7dd904c8"
+        },
+        {
+          "label": "draw/boss",
+          "digest": "70bb04430c2d023d"
+        },
+        {
+          "label": "draw/discharge",
+          "digest": "b55e066ac8ff481f"
+        },
+        {
+          "label": "draw/results",
+          "digest": "b76420eb97191130"
+        }
+      ]
+    }
+  }
+}

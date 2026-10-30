@@ -1,0 +1,15 @@
+__equivReset();fresh();equip();p.inv=1e9;
+runClock=899.99;step(1);check(designFinalBoss,'15:00 spawns Indivisible');
+snapshot('finale/spawn',{boss:entities([designFinalBoss])});
+step(190);const final=designFinalBoss;check(final.emerge<=0,'final boss emerges');
+damageEnemy(final,final.shieldMax*2,'clr',p.x,p.y);check(final.shieldHP===0,'shield breaks');
+snapshot('finale/shield-broken',{boss:entities([final])});
+const hit=damageEnemy(final,final.maxHp*.1,'clr',p.x,p.y);check(hit>0&&final.hp>0,'nonlethal vulnerable hit');
+snapshot('finale/vulnerable-hit',{boss:entities([final]),hit});
+damageEnemy(final,final.maxHp*2,'clr',p.x,p.y);check(designFinalDefeated,'final boss defeated');
+snapshot('finale/defeated',{boss:entities([final])});
+step(1);check(state==='finale','discharge begins');snapshot('finale/discharge');
+step(196);snapshot('finale/rupture');step(20);snapshot('finale/launch');
+step(Math.ceil((GAME.round.finaleSeconds-finaleTime+.1)*60));
+check(state==='end'&&finaleComplete&&meta.runs.at(-1)?.win,'victory recorded');
+snapshot('finale/results',{stored:metaStorage(),tag:$('endtag').textContent,summary:$('summary').textContent});
