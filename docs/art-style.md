@@ -142,7 +142,10 @@ The style is mostly thin edges and empty interiors, which is the cheapest thing 
 
 Dark lunar basalt baked once into a 1,024-unit tile: two-hue regolith noise, faint ancient flow ridges, power-law craters (lit rim on the light side, shadowed bowl, central peaks on the largest, ejecta rays on the four biggest), branching fissures with pale lips, about 190 angular boulders with cast shadows clustered near craters, wind-blown dust streaks, and machine seams beneath the dust that strengthen as the camera widens. Runtime cost is one pattern fill (the game already caches the floor and redraws it only when the view moves).
 
-## 8b. Terrain candidates (pick one)
+## 8b. Terrain candidates
+
+**Chosen: Ashen relic, without the squiggly lines (Tyler, October 30).** Fissures and ridge grooves are removed from it; the machine plates, conduits, ribs and survey arcs remain. The other two stay in the preview for reference only.
+
 
 All three share the dark basalt base, now with more variation: a very-low-frequency value field so large regions differ, fine grit, two-hue regolith, ridges, fissures, dust and craters. All are baked once and cost one pattern fill.
 

@@ -123,7 +123,7 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
       <button type="button" id="fx-3" aria-pressed="true">OVR · Time echo (chosen)</button>
     </div>
     <div class="toolbar" role="group" aria-label="Terrain">
-      <button type="button" id="tr-0" aria-pressed="true">Terrain · Ashen relic</button>
+      <button type="button" id="tr-0" aria-pressed="true">Terrain · Ashen relic (chosen)</button>
       <button type="button" id="tr-1" aria-pressed="false">Terrain · Obsidian array</button>
       <button type="button" id="tr-2" aria-pressed="false">Terrain · Shattered plain</button>
     </div>
@@ -373,7 +373,7 @@ function bakeGround(size,seed,reveal,variant){
     let v=0;for(const o of base)v+=o.w*sample(o,x,y);
     let r=0;for(const o of ridge)r+=o.w*(1-Math.abs(2*sample(o,x,y)-1));
     const groove=Math.max(0,r-.82)*5,h=sample(hue,x,y),m=sample(macro,x,y),gr=grit.a[((y>>2)&255)*256+((x>>2)&255)];
-    let L=50+v*38-groove*15+(m-.5)*22+(gr-.5)*7+(rnd()-.5)*5;
+    let L=50+v*38-groove*(variant===0?0:15)+(m-.5)*22+(gr-.5)*7+(rnd()-.5)*5;
     if(variant===1){L-=12;const e=sm(Math.min(1,Math.max(0,(sample(expose,x,y)-.5)*4)));
       if(e>0){// octagon-and-square lattice (tiles exactly): etched groove with a pale lip, smoother panel faces
         const gx=((x%GRID)+GRID)%GRID-GRID/2,gy=((y%GRID)+GRID)%GRID-GRID/2,ax=Math.abs(gx),ay=Math.abs(gy),ch=Math.max(ax,ay,(ax+ay)*.7071*1.08);
@@ -382,7 +382,7 @@ function bakeGround(size,seed,reveal,variant){
     if(variant===2){const p=plateAt(x,y);L+=(p.v-.5)*16;if(p.edge<1.8)L-=26;else if(p.edge<3.4&&(x-p.nx)+(y-p.ny)<0)L+=9;else if(p.edge<3.4)L-=7}
     const i=(y*N+x)*4;d[i]=L+(h-.5)*8;d[i+1]=L+1;d[i+2]=L+4-(h-.5)*6;d[i+3]=255}
   g.putImageData(img,0,0);
-  const CFG=[{dust:46,crack:14,crater:22,rock:190,plate:9,conduit:4,arc:1,rib:3,slab:0},{dust:26,crack:6,crater:8,rock:60,plate:3,conduit:10,arc:2,rib:0,slab:0},{dust:40,crack:4,crater:12,rock:110,plate:0,conduit:2,arc:3,rib:1,slab:14}][variant];
+  const CFG=[{dust:46,crack:0,crater:22,rock:190,plate:9,conduit:4,arc:1,rib:3,slab:0},{dust:26,crack:6,crater:8,rock:60,plate:3,conduit:10,arc:2,rib:0,slab:0},{dust:40,crack:4,crater:12,rock:110,plate:0,conduit:2,arc:3,rib:1,slab:14}][variant];
   // dust streaks
   for(let i=0;i<CFG.dust;i++){const x=rnd()*size,y=rnd()*size,len=60+rnd()*200,wd=4+rnd()*14;wrap((ox,oy)=>{g.save();g.translate(x+ox,y+oy);g.rotate(.62);const q=g.createLinearGradient(-len/2,0,len/2,0);q.addColorStop(0,'rgba(150,150,154,0)');q.addColorStop(.5,'rgba(150,150,154,.07)');q.addColorStop(1,'rgba(150,150,154,0)');g.fillStyle=q;g.beginPath();g.ellipse(0,0,len/2,wd/2,0,0,TAU);g.fill();g.restore()})}
   // survey arcs: fragments of enormous circles, the enclosing machine's geometry showing through
