@@ -11,6 +11,8 @@ async function auditCards(cards) {
    'FULL FAN DAMAGE':p.pathDamage*combatScale(),'FAN ANGLE':clrHalfAngle()*360/Math.PI,'FAN REACH':p.pathRange,
    'PROJECTILES':p.count,'CORES':p.namCasts,'DRONES':p.drnCount,'FOLLOW-UP RUPTURES':p.clrAftershocks,
    'MILESTONE / PIERCE':p.pierce,'REFUND / ENEMY':slcRefundPerEnemy()*100,'SAME-PATH RECASTS':swpRecasts(),
+   'ROUTE WIDTH':p.dashWidth,'BLAST RADIUS':p.blastRadius,'THROW RANGE':p.nabRange,'LASER WIDTH':p.drnWidth,
+   'ARRIVAL ECHOES':slcEchoes(),'NVN COST REDUCTION':(1-slcCostFactor())*100,
    'CRIT CHANCE':p.sharedCrit*100,'CRIT DAMAGE':p.sharedCritDamage,'MAX VITALITY':p.max,'REGEN / S':p.regen,
    'CURRENT VITALITY':p.hp,'FLAT GUARD':p.armor,'DAMAGE REDUCTION':p.armorPercent*100,'MOVE SPEED':p.baseMoveSpeed,
    'XP GAIN':p.xpBonus,'COLLECTION RADIUS':p.magnet,'RARITY WEIGHT BASE':p.luck,'ALL WEAPON DAMAGE':p.damage,
@@ -37,14 +39,16 @@ async function auditCards(cards) {
    bullets.length=rifleEchoes.length=0;fireRingRifle();const original=bullets.length;extra['REPLAY DELAY']=rifleEchoes[0]?rifleEchoes[0].due-convergenceClock:0;updateRifleEchoes(.34);extra['RIFLES']=original?bullets.length/original:0;extra['DAMAGE / RIFLE']=p.damage;
   }
   if(id==='terminalBloom'){
-   enemies.length=0;targetRing(1);const q=dashTarget();Object.assign(enemies[0],{x:q.x,y:q.y,r:1});markGridDirty(enemies[0]);rebuildEnemyGrid();
+   const origin={x:p.x,y:p.y};enemies.length=0;enemyGrid.clear();targetRing(1);enemies.splice(1);
+   const q=dashTarget();Object.assign(enemies[0],{x:q.x,y:q.y,r:1});enemyGrid.clear();markGridDirty(enemies[0]);rebuildEnemyGrid();
    const calls=record('hitCircle',()=>{p.sliceCharges=1;sliceCast();});extra['BLAST BONUS / ENEMY']=calls.length?(calls[0][3]/(280*p.slicePower*combatScale()*p.designSliceBlast)-1)*100:0;
+   Object.assign(p,origin);
   }
   if(id==='tidalLock'){
    namCores.length=0;spawnNam({x:p.x+100,y:p.y},false);const n=namCores.at(-1);n.stage='vortex';const r=n.radius;hostile.length=0;hostile.push({x:n.b.x,y:n.b.y,vx:1,vy:0,life:3});nab=n;captureNab();extra['GROWTH / PROJECTILE']=(n.radius/r-1)*100;
   }
   if(id==='diffraction'){
-   hostile.length=designReflections.length=0;droneLife=4;p.projectileNullUntil=-1;hostile.push({x:p.x+5,y:p.y+5,vx:10,vy:0,life:3});designIntercept();extra['ORBIT INTERIOR']=designReflections.length?'REFLECT':hostile.length?'UNPROTECTED':'NULLIFY';
+   hostile.length=designReflections.length=0;droneLife=4;droneAge=1;p.projectileNullUntil=-1;hostile.push({x:p.x+5,y:p.y+5,vx:10,vy:0,life:3});designIntercept();extra['ORBIT INTERIOR']=designReflections.length?'REFLECT':hostile.length?'UNPROTECTED':'NULLIFY';
   }
   if(id==='deltaP'){
    enemies.length=shieldEnemies.length=castJobs.length=0;targetRing(3);
@@ -95,16 +99,17 @@ async function auditCards(cards) {
    if(def.mythic&&def.weapon)for(const d of LEGEND_DEFS.filter(d=>d[0]===def.weapon))for(let i=0;i<d[3];i++)take(d[1]);
    if(def.id==='dysonSphere')take('dysonSwarm');
    if(def.id==='accumulationLegend'||def.id==='arenaCollection'){p.familyRanks.accumulation=5;p.collectionDoubled=false;if(def.id==='arenaCollection')take('accumulationLegend');}
-   const limit=c.maxRank;
+   const limit=c.maxRank,initial={};
    for(let rank=1;rank<=limit;rank++){
     const spec=c.ranks.find(r=>r.rank===rank)||c.ranks[0];const tier=ti??spec?.tier??0;
     const rows=(spec?.tierRows?.[tier]||spec?.rows||[]);const labels=[...new Set(rows.map(r=>r.label))];
     const beforeExtra=probes(def);const before=Object.fromEntries(labels.map(l=>[l,value(l,def.weapon,beforeExtra)]));
+    for(const l of labels)if(!Object.hasOwn(initial,l))initial[l]=before[l];
     // Cast probes must not consume readiness for the measured acquisition.
     p.nvn=1e6;p.pathCd=p.nabCd=p.drnCd=0;castJobs.length=sweepEchoes.length=0;
     const allowed=draftAllowed(def),taken=takeOffer({...def,tier:RARITIES[tier]});
     const afterExtra=probes(def);const after=Object.fromEntries(labels.map(l=>[l,value(l,def.weapon,afterExtra)]));
-    results.push({id:c.id,gameId:def.id,rank,tier,allowed,taken,active:c.active,rows,before,after,
+    results.push({id:c.id,gameId:def.id,rank,tier,allowed,taken,active:c.active,rows,before,after,initial:{...initial},
      rankText:spec?.text||'',path:def.family||null,rarity:RARITIES[tier].name,
      runtimeRank:def.weapon?pathRank(def.weapon,def.family):p.familyRanks[def.key]||legendRank(def.id),
      transferEvidence:afterExtra.transferEvidence,replayDelay:afterExtra['REPLAY DELAY'],stillEligible:draftAllowed(def)});
