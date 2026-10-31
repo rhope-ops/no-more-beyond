@@ -72,7 +72,7 @@ function drawRocks(front){
   ctx.save();if(z>25){ctx.globalAlpha=Math.min(.3,z/r.h*.3);ctx.fillStyle='#1d2a2a';ctx.beginPath();ctx.ellipse(r.x,r.y,r.r*1.5,r.r,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}ctx.translate(r.x,r.y);ctx.transform(.57735,-.57735,1,1,0,0);if(r.finalSpire){const age=time-r.designBorn;ctx.translate(0,-Math.max(0,age-1)*45);ctx.globalAlpha=Math.max(0,Math.min(1,3.4-age));}
   // Complete isometric base and sides stay fixed; crown panels physically separate.
   ctx.save();ctx.beginPath();ctx.rect(-r.r*3,-r.h-60,r.r*6,r.h+68);ctx.clip();
-  {const roster=h?(r.mega?[0,0,0]:designRoster(r)).map(id=>NEON.familyOf(id).rim):null;ctx.save();ctx.translate(0,r.h-z);NEON.drawSpire(ctx,r.r*(role===2?.62:.55),r.h,{mega:!!r.mega,open:h?.broken?Math.max(.35,opened):h?rise*.35:0,roster});ctx.restore();}
+  {const roster=h?(r.mega?[0,0,0]:designRoster(r)).map(id=>NEON.familyOf(id).rim):null;ctx.save();ctx.translate(0,r.h-z);NEON.drawSpire(ctx,r.r*(role===2?GAME.art.spireWidth.boss:GAME.art.spireWidth.normal),r.h,{mega:!!r.mega,open:h?.broken?Math.max(.35,opened):h?rise*.35:0,roster});ctx.restore();}
   if(h&&!h.broken&&rise>.45){ctx.strokeStyle=role===2?GAME.palette.danger:GAME.palette.bone;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-r.r*.16,-z*.85);ctx.lineTo(r.r*.12,-z*.63);ctx.lineTo(-r.r*.1,-z*.47);ctx.stroke();}
   if(age>=0&&age<1.2){for(let j=0;j<6&&relicDebrisLeft>0;j++,relicDebrisLeft--){const t=Math.max(0,age-j*.04),side=j%2?1:-1;ctx.save();ctx.translate(side*r.r*(.2+t*.8),-r.h*.68+t*t*r.h*.75);ctx.rotate(side*t);ctx.globalAlpha=Math.min(1,(1.2-age)*3);ctx.drawImage(rockChip,-7,-12,14,24);ctx.restore();}}
   ctx.restore();ctx.restore();

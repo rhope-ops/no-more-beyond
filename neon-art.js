@@ -54,14 +54,21 @@ function drawProbe(g,type,rank,x,y,r,lw){const f=familyOf(type);if(rank>=3)orbit
 
 /* Probe atlas in the game's contract: atlas[type][dir*4+frame] canvases with anchor and render metrics.
    Probes are symmetric, so all twelve directions share one bake per frame. */
+// Visible size of a bake: sqrt(w*h) of its opaque pixels (load time only, one read per family).
+function visibleSize(c){const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let l=c.width,t=c.height,r=-1,b=-1;
+  for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>24){if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y}
+  return r<l?0:Math.sqrt((r-l+1)*(b-t+1))}
 function buildProbeAtlas(projected,giant){
-  projected.length=giant.length=0;
+  projected.length=giant.length=0;const K=GAME.art.probeSize;
   for(const def of GAME.probes){const type=def.id,big=def.radius>=10;projected[type]=[];giant[type]=[];
-    for(const isGiant of [false,true])for(let frame=0;frame<4;frame++){
-      const h=isGiant?128:big?124:112,w=isGiant?124:big?112:104,c=mk(w,h),g=c.getContext('2d'),r=h*.24,bob=frame===1?-.7:frame===3?.7:0,ay=h-r*1.15+bob;
-      drawProbe(g,type,0,w/2,ay,r,Math.max(1.6,r*.075));
-      c.anchorX=w/2;c.anchorY=ay+r*.9;c.fullW=isGiant?128:big?114:88;c.fullH=isGiant?128:big?72:56;c.renderScale=isGiant?.7:.40;
-      for(let dir=0;dir<12;dir++)(isGiant?giant:projected)[type][dir*4+frame]=c}}
+    for(const isGiant of [false,true]){let scale=isGiant?.7:.40;
+      for(let frame=0;frame<4;frame++){
+        const h=isGiant?128:big?124:112,w=isGiant?124:big?112:104,c=mk(w,h),g=c.getContext('2d'),r=h*.24,bob=frame===1?-.7:frame===3?.7:0,ay=h-r*1.15+bob;
+        drawProbe(g,type,0,w/2,ay,r,Math.max(1.6,r*.075));
+        // On-screen size tracks the hitbox: K x radius (giants are drawn at bodyScale/3, hence x3). Type 3 keeps its fixed 380x220 path.
+        if(frame===0&&type!==3){const v=visibleSize(c);if(v>0)scale=(isGiant?K.giant*3:K.normal)*def.radius/v}
+        c.anchorX=w/2;c.anchorY=ay+r*.9;c.fullW=isGiant?128:big?114:88;c.fullH=isGiant?128:big?72:56;c.renderScale=scale;
+        for(let dir=0;dir<12;dir++)(isGiant?giant:projected)[type][dir*4+frame]=c}}}
   return true;
 }
 

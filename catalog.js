@@ -1,7 +1,6 @@
 /* Gameplay registry: stable IDs/nicknames and tunable counts for rapid iteration. */
 const GAME = {
   version: 47,
-  art:{nick:'Ashen Relic / Obsidian Array',pilotFacings:8,probeTypes:8,spireStages:4,blackHoleFrames:16,crawlerDraw:128,plateDebrisDraw:36,openingZoom:2.35},
   enclosure:{nick:'The Enclosing Machine',radius:1280,wall:1380,revealAt:720},
   compoundDraft:{families:['Force','Multiplicity','Precision','Vitality','Plating','Mobility','Assimilation','Precognition'],weaponVariants:16,sharedVariants:5,hybrids:4,mythics:6,legendaries:12,affinityPerCard:.2,affinityMaximum:3},
   commandAuras:{bossOnly:['Interdict'],nick:'Command Fields',maximumSources:8,hybridAt:480,kinds:['Anchor','Frenzy','Sanctum','Null'],sanctumBreakSeconds:5},
@@ -18,7 +17,10 @@ const GAME = {
     ground:'#44464a',vit:'#5cf2b0',ovr:'#8fb7ff',nvn:'#c8a6ff',nvnText:'#ead8ff',lvl:'#dfe6ff',omni:'#f6fbff',innate:['#f6a2ac','#f4d48c','#ace4ba','#9cdce6','#c3b0ed','#f6a2ac']},
   // Enemy art families: probe id -> drawer in neon-art.js FAMILY and its role colour (bone: comes at you, violet: shoots you).
   // Add a family by adding a drawer there and an entry here; unknown ids fall back to default.
-  art:{groundTile:1024,groundSeed:7,playerSize:9,
+  // probeSize: on-screen size of a probe = factor x hitbox radius (sqrt of visible w*h at zoom 1), so size reads threat as on main; giants run smaller relative to their hitbox, as on main.
+  // spireWidth: NEON.drawSpire unit s as a fraction of the spire's collision radius (base matches main's footprint, ~3r wide).
+  art:{nick:'Ashen Relic / Obsidian Array',pilotFacings:8,probeTypes:8,spireStages:4,blackHoleFrames:16,crawlerDraw:128,plateDebrisDraw:36,openingZoom:2.35,
+    groundTile:1024,groundSeed:7,playerSize:9,probeSize:{normal:3.5,giant:2.5},spireWidth:{normal:.69,boss:.66},
     families:{0:{art:'shard',role:'bone'},1:{art:'skitter',role:'bone'},2:{art:'bulwark',role:'bone'},3:{art:'watcher',role:'bone'},4:{art:'seer',role:'violet'},5:{art:'dart',role:'bone'},6:{art:'conclave',role:'violet'},7:{art:'battery',role:'violet'},default:{art:'shard',role:'bone'}}},
   progression:{xpModel:'kill-earned',killReward:{base:.18,atEnd:.32},
    // Level curve (user, 2026-10-30): about LVL 60 at 15:00 (raised from 50), fast early, slowing past the halfway mark.

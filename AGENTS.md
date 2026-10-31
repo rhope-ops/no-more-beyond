@@ -77,7 +77,7 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 
 ## Current task
 <!-- Overwrite this section at every handoff. -->
-- **Art overhaul (branch `art/tactical-neon`):** integration in progress. Read `docs/tasks/art-overhaul.md` "Integration status" for done / next / later. Resume at "Verify enemy and spire scale".
+- **Art overhaul (branch `art/tactical-neon`):** integration in progress. Read `docs/tasks/art-overhaul.md` "Integration status" for done / next / later. Resume at "Check OVR in a real run" (scale verified and fixed 2026-10-30 22:30 CT; two new follow-ups logged under Next: giant/Command pixelation, `hostiles-red` vs white core).
 - State (2026-10-30 ~19:15 CT): game artifact published at **v47** (artifact version 12; v47 = enemy-shot halo limit + 4.3 folds). Done this session: 4.1 live tuning panel (`tuning.js`, Shift+T); 4.2 for weapons, drafting, combat, enemy attacks (see docs/code-review.md 4.2 for the remaining scope and findings); Chrono unified; level curve LVL 60 at 15:00.
 - Equivalence reference: **7e05c74** (level curve 60) for `equiv.py` and all scenarios except `draw`; for the `draw` scenario use **386c2c1** (v47 shot halo) (it intentionally changes canvas call counts). Every later commit is behavior-identical to it (equiv + equiv_scenarios --fast passed at ef4b171).
 - User answers (2026-10-30): Chrono is 0.1% while aiming, OVR has its own curve (code was right; design.md §3 fixed). Level baseline LVL 60 at 15:00; user cannot yet define a "fair build" margin, more balance work later. Do not retune card power until O-33 margins exist.
