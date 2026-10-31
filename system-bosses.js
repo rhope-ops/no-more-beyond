@@ -29,10 +29,20 @@ function spawnSiegeBoss(kind=0,source=null){
   const count=Math.min(GAME.bossCombat.escortLimit,GAME.bossCombat.escortBase+Math.floor(roundElapsed()/GAME.bossCombat.escortGrowthSeconds)*GAME.bossCombat.escortGrowth);spawningEscort=true;for(let i=0;i<count&&enemies.length<SWARM_LIMIT;i++){const n=enemies.length;makeEnemy();if(enemies.length===n)break;const q=enemies.at(-1);configureProbe(q,GAME.bossCombat.escortTypes[i%GAME.bossCombat.escortTypes.length],true,i<Math.min(GAME.bossCombat.primeEscorts,Math.floor(roundElapsed()/GAME.bossCombat.primeEscortSeconds))&&primeUnits.length<CONVERGENCE.primeLimit);const a=i*GAME.bossCombat.replicationAngle,r=GAME.bossCombat.escortRadius+Math.sqrt(i)*GAME.bossCombat.escortSpacing;q.x=e.x+Math.cos(a)*r;q.y=e.y+Math.sin(a)*r;q.emerge=0;markGridDirty(q);}spawningEscort=false;
  if(bossMusicStinger){bossStingerActive=true;bossMusicStinger.currentTime=0;bossMusicStinger.volume=.28*(meta.settings.musicVolume??.8);bossMusicStinger.play()?.catch(()=>{});}return e;}
 
-function beginCataclysm__base(){if(state!=='play')return false;cancelAim();droneLife=0;clrBeam=null;swpAutoFx=drnAutoFx=0;mouse.down=false;for(const k of Object.keys(keys))keys[k]=false;finaleKills=0;finaleXP=0;cachePlanetSwarm();for(const e of enemies){if(e.hp<=0)continue;damageEnemy(e,Infinity,'cataclysm');finaleKills++;finaleXP+=enemyXP(e);e.captured=false}kills+=finaleKills;absorbExperience(finaleXP+gems.reduce((v,g)=>v+g.value,0));while(enemies.length)enemyPool.push(enemies.pop());while(bullets.length)bulletPool.push(bullets.pop());while(particles.length)particlePool.push(particles.pop());while(gems.length)gemPool.push(gems.pop());hostile.length=0;gemCells.clear();clearSpatialGrid();fireZones.length=0;pathField=nab=nabFx=strike=sliceEffect=null;finaleTime=0;finaleStage=0;state='finale';sceneDirty=true;for(const id of ['hud','foot','notice','pause','up','paused','ability-dock'])$(id).classList.add('hidden');floorCtx.save();floorCtx.setTransform(1,0,0,1,0,0);floorCtx.fillStyle='#02050c';floorCtx.fillRect(0,0,floorCanvas.width,floorCanvas.height);floorCtx.restore();giantCount=0;showPerf=false;$('performance').classList.add('hidden');if(gpuSwarm)gpuSwarm.clear(gpuSwarm.COLOR_BUFFER_BIT);playWeaponSound('nabLand');return true}
-function beginCataclysm__Ring(){if(state!=='play')return false;buildRingFinale();for(const [id,loot] of ringNabLoot)if(loot.value>0)ringBaseGem(loot.x,loot.y,loot.value,id,loot.units);ringNabLoot.clear();const ok=beginCataclysm__base();ringShadows.length=ringAftershocks.length=ringPulses.length=0;return ok;}
-function beginCataclysm__Siege(){if(state==='play')settleSiegeDeaths(Infinity);return beginCataclysm__Ring();}
-function beginCataclysm(){if(!designFinalDefeated)return false;$('upgrade-bank').classList.add('hidden');$('upgrade-bank').disabled=true;levelQueueActive=false;offerSerial++;return beginCataclysm__Siege();}
+function beginCataclysm(){
+ if(!designFinalDefeated)return false;$('upgrade-bank').classList.add('hidden');$('upgrade-bank').disabled=true;levelQueueActive=false;offerSerial++;
+ if(state==='play')settleSiegeDeaths(Infinity);
+ if(state!=='play')return false;
+ buildRingFinale();for(const [id,loot] of ringNabLoot)if(loot.value>0)ringBaseGem(loot.x,loot.y,loot.value,id,loot.units);ringNabLoot.clear();
+ let entered=false;
+ if(state==='play'){
+  cancelAim();droneLife=0;clrBeam=null;swpAutoFx=drnAutoFx=0;mouse.down=false;for(const k of Object.keys(keys))keys[k]=false;finaleKills=0;finaleXP=0;cachePlanetSwarm();for(const e of enemies){if(e.hp<=0)continue;damageEnemy(e,Infinity,'cataclysm');finaleKills++;finaleXP+=enemyXP(e);e.captured=false}kills+=finaleKills;absorbExperience(finaleXP+gems.reduce((v,g)=>v+g.value,0));while(enemies.length)enemyPool.push(enemies.pop());while(bullets.length)bulletPool.push(bullets.pop());while(particles.length)particlePool.push(particles.pop());while(gems.length)gemPool.push(gems.pop());hostile.length=0;gemCells.clear();clearSpatialGrid();fireZones.length=0;pathField=nab=nabFx=strike=sliceEffect=null;finaleTime=0;finaleStage=0;state='finale';sceneDirty=true;for(const id of ['hud','foot','notice','pause','up','paused','ability-dock'])$(id).classList.add('hidden');floorCtx.save();floorCtx.setTransform(1,0,0,1,0,0);floorCtx.fillStyle='#02050c';floorCtx.fillRect(0,0,floorCanvas.width,floorCanvas.height);floorCtx.restore();giantCount=0;showPerf=false;$('performance').classList.add('hidden');if(gpuSwarm)gpuSwarm.clear(gpuSwarm.COLOR_BUFFER_BIT);playWeaponSound('nabLand');
+  entered=true;
+ }
+ ringShadows.length=ringAftershocks.length=ringPulses.length=0;
+ return entered;
+}
+
 function buildRingFinale(){
  if(siegeFinalSurface)return;siegeFinalSurface=relicCanvas(1400,1000);const g=siegeFinalSurface.getContext('2d');g.translate(700,340);g.scale(.37,.37);g.transform(.866,.43,-.866,.43,0,0);
  // Oblique exterior, with depth beneath the machine platform.

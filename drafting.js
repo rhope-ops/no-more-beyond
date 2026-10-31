@@ -2,6 +2,12 @@
    Owns: the card list, eligibility, offers, taking a card, stat gains, path ranks and milestones.
    Numbers live in GAME.paths (catalog.js). Installed from installDesignV33 via installDrafting(). */
 
+// Earned-level curve belongs to progression, not a late installer assignment.
+function levelCost(level){
+ const curve=GAME.progression.levelCurve,lastLevel=curve.level-1;
+ return Math.max(curve.minimum,Math.round(curve.finalXp*(Math.pow(level/lastLevel,curve.exponent)-Math.pow(Math.max(0,level-1)/lastLevel,curve.exponent))));
+}
+
 const PATH_NAMES={force:'Force',generation:'Generation',recurrence:'Recurrence'};
 
 // ---- Path ranks and milestones ---------------------------------------------------------------

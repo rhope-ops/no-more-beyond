@@ -50,18 +50,24 @@ function acquireWeapon(key){
  p.castSweep=p.castNam=p.autoSweep=p.autoDrone=false;if(p.automation){p.autoTimers[key]=0;}openingDraftPending=false;return true;
 }
 function drawWeaponAftermath(){drawConvergenceAftermath();ctx.save();ctx.lineWidth=1/cameraZoom;let budget=48;for(const t of designTraces){if(!budget--)break;ctx.globalAlpha=t.life*.35;ctx.strokeStyle='#abd8ed';ctx.beginPath();ctx.moveTo(t.a.x,t.a.y);ctx.lineTo(t.b.x,t.b.y);ctx.stroke();}ctx.restore();}
-function collectConvergencePowerup__base(type){
- const def=GAME.powerups[type];if(!def)return;
+function collectConvergencePowerup(type){
+ const def=GAME.powerups[type];
+ if(def){
  if(def.id==='mending')p.mendingUntil=convergenceClock+def.duration;
  if(def.id==='overcharge')p.overUntil=convergenceClock+def.duration;
  if(def.id==='magnet'){for(const g of gems){g.attract=true;g.flySpeed=Math.max(620,p.speed*1.8+200);unlinkRelicLoot(g);}p.vacuum=1;}
  if(def.id==='surge')p.surgeUntil=convergenceClock+def.duration;
  pickupNotice=def.nick+' / '+({mending:'3% VIT PER SECOND',overcharge:'DAMAGE ×2',magnet:'ALL FRAGMENTS CONVERGE',surge:'MANUAL RECHARGE ×2'})[def.id];pickupNoticeUntil=elapsed+2.5;playWeaponSound('pickup');
+
+ }
+ if(type===2)for(const g of nvnLoot)g.attract=true;
 }
-function collectConvergencePowerup(type){const result=collectConvergencePowerup__base(type);if(type===2)for(const g of nvnLoot)g.attract=true;return result;}
-function playWeaponSound__base(name){if(!audioCtx||!sound)return false;if(!audioMaster)warmSounds();const buffer=soundBank.get(name);if(!buffer)return false;const now=audioCtx.currentTime,gap=name==='drnBeam'?.09:name==='block'?.035:name==='spire'||name==='impact'?.18:name==='pickup'?.08:.025;if(now-(audioLast.get(name)??-Infinity)<gap)return false;for(let i=audioVoices.length-1;i>=0;i--)if(audioVoices[i].end<=now)releaseAudioVoice(audioVoices[i]);const priority=name==='block'||name==='drnBeam'?0:name==='spire'||name==='pickup'?1:2;if(name==='block'){let count=0;for(const v of audioVoices)if(v.name===name)count++;if(count>=GAME.presentation.blockVoices)return false}if(audioVoices.length>=GAME.presentation.audioVoices){let victim=null;for(const v of audioVoices)if(v.priority<priority&&(!victim||v.priority<victim.priority))victim=v;if(!victim)return false;releaseAudioVoice(victim,true)}const src=audioCtx.createBufferSource();src.buffer=buffer;if(name==='block'&&src.playbackRate)src.playbackRate.value=.99+Math.random()*.02;src.connect(audioMaster);const v={src,name,priority,end:now+buffer.duration,done:false};audioVoices.push(v);src.onended=()=>releaseAudioVoice(v);audioLast.set(name,now);src.start();return true}
+
+
 const blockSoundCache=new Map(); // BLK volley sounds, one buffer per round count
-function playWeaponSound(name){if(name==='block'&&audioCtx?.createBuffer){if(!audioMaster)warmSounds();const count=Math.min(8,p?.count||1);if(!blockSoundCache.has(count)){const buffer=synthesizeSound('block'),data=buffer.getChannelData(0);if(count>1)for(let i=0;i<data.length;i++){const t=i/audioCtx.sampleRate,envelope=(1-Math.exp(-t*500))*Math.exp(-t*45);let harmonics=0;for(let h=2;h<=count;h++)harmonics+=Math.sin(t*2*Math.PI*110*h)/h;data[i]=Math.max(-.95,Math.min(.95,data[i]+harmonics*envelope*.018));}blockSoundCache.set(count,buffer);}soundBank.set('block',blockSoundCache.get(count));}return playWeaponSound__base(name);}
+function playWeaponSound(name){if(name==='block'&&audioCtx?.createBuffer){if(!audioMaster)warmSounds();const count=Math.min(8,p?.count||1);if(!blockSoundCache.has(count)){const buffer=synthesizeSound('block'),data=buffer.getChannelData(0);if(count>1)for(let i=0;i<data.length;i++){const t=i/audioCtx.sampleRate,envelope=(1-Math.exp(-t*500))*Math.exp(-t*45);let harmonics=0;for(let h=2;h<=count;h++)harmonics+=Math.sin(t*2*Math.PI*110*h)/h;data[i]=Math.max(-.95,Math.min(.95,data[i]+harmonics*envelope*.018));}blockSoundCache.set(count,buffer);}soundBank.set('block',blockSoundCache.get(count));}
+ if(!audioCtx||!sound)return false;if(!audioMaster)warmSounds();const buffer=soundBank.get(name);if(!buffer)return false;const now=audioCtx.currentTime,gap=name==='drnBeam'?.09:name==='block'?.035:name==='spire'||name==='impact'?.18:name==='pickup'?.08:.025;if(now-(audioLast.get(name)??-Infinity)<gap)return false;for(let i=audioVoices.length-1;i>=0;i--)if(audioVoices[i].end<=now)releaseAudioVoice(audioVoices[i]);const priority=name==='block'||name==='drnBeam'?0:name==='spire'||name==='pickup'?1:2;if(name==='block'){let count=0;for(const v of audioVoices)if(v.name===name)count++;if(count>=GAME.presentation.blockVoices)return false}if(audioVoices.length>=GAME.presentation.audioVoices){let victim=null;for(const v of audioVoices)if(v.priority<priority&&(!victim||v.priority<victim.priority))victim=v;if(!victim)return false;releaseAudioVoice(victim,true)}const src=audioCtx.createBufferSource();src.buffer=buffer;if(name==='block'&&src.playbackRate)src.playbackRate.value=.99+Math.random()*.02;src.connect(audioMaster);const v={src,name,priority,end:now+buffer.duration,done:false};audioVoices.push(v);src.onended=()=>releaseAudioVoice(v);audioLast.set(name,now);src.start();return true}
+
 function energyStrength(){return storedExperience<=0?0:Math.min(1,.008+.9*Math.pow(storedExperience/(storedExperience+6000),.8)+.1*Math.min(1,peakDps/Math.max(1,expectedDps())/20));}
 function overScale(){return 1;}
 function ringReveal(){return Math.max(0,Math.min(3,(RELIC.startZoom-cameraZoom)/(RELIC.startZoom-.42)*3));}

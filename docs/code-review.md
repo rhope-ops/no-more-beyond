@@ -111,3 +111,5 @@ A full rewrite is not recommended: the game works, and incremental consolidation
 **Current priority (Tyler, 2026-10-31):** Sprite-capacity results are withdrawn from gameplay planning because the test conditions were rejected. Resume cleanup for balance/card readiness: 4.2 tuning/default versus run-state ownership, competing caps, then 4.3/4.4 consolidation, reliable regression baseline and representative performance work.
 
 **Cleanup checkpoint (2026-10-31):** boss spawn chain folded, live boss attacks moved into `system-bosses.js`, pause behavior moved into its UI owner, first-load menu fractal fixed. 46 targeted checks pass; seven repeated scenario pairs match `49fc53a`; conformance 76 PASS / four explicit MANUAL Force-policy reviews / zero FAIL. Remaining 4.3/4.4 legacy work and 5.3 allocation work are still open.
+
+- [x] Consolidation round 2: declared `levelCost` in its owner; folded finale, powerup, sound and record-run chains (six helpers removed, 26 to 20 precise declarations in weapon/system owners). Baseline `a8393b7` equivalence and repeated scenarios pass. Evidence: `docs/audit/consolidation-round2-2026-10-31.md`.

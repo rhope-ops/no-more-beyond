@@ -113,7 +113,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 32 | `memory.js` | 17 | 20 | 0 |
 | 33 | `pyramid-data.js` | 18 | 0 | 0 |
 | 34 | `design.js` | 14 | 20 | 2 |
-| 35 | `drafting.js` | 13 | 20 | 0 |
+| 35 | `drafting.js` | 13 | 21 | 0 |
 | 36 | `card-copy.js` | 12 | 4 | 1 |
 | 37 | `astral.js` | 18 | 19 | 0 |
 | 38 | `adaptive-swarm.js` | 6 | 16 | 0 |
@@ -131,9 +131,9 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 50 | `weapon-clr.js` | 7 | 18 | 0 |
 | 51 | `system-response.js` | 19 | 28 | 0 |
 | 52 | `system-world.js` | 29 | 56 | 0 |
-| 53 | `system-combat.js` | 11 | 23 | 0 |
-| 54 | `system-bosses.js` | 14 | 11 | 0 |
-| 55 | `system-saves.js` | 4 | 11 | 0 |
+| 53 | `system-combat.js` | 10 | 21 | 0 |
+| 54 | `system-bosses.js` | 14 | 8 | 0 |
+| 55 | `system-saves.js` | 4 | 10 | 0 |
 | 56 | `system-ui.js` | 6 | 15 | 0 |
 | 57 | `index.html (inline core)` | 39 | 57 | 0 |
 
