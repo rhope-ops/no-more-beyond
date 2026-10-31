@@ -418,10 +418,16 @@ This table owns weapon counters.
 | Bulwark (shield) | Directional shield protecting the bearer and units behind it. Wears down under sustained damage. | CLR, or flanking |
 | Skitter (speed) | Zig-zags toward the player. | DRN laser wall |
 | Dart (speed swarm) | Fast encircling rush from many angles. | DRN laser wall |
-| Battery (artillery) | Small dispersed groups (2 to 3, growing) firing telegraphed missiles. | SWP |
+| Battery (artillery) | Fires in synchronized volleys with every other Battery (see below); more Batteries mean a larger, denser impact field. | SWP; walking or SLC escape routes |
 
 **Enemy projectiles [BUILT]:** every enemy projectile is a neon red that takes visual priority over everything else, so the player can always read it for positioning. Artillery fires missiles; other ranged units fire laser-like rounds.
 **Artillery telegraphs [APPROVED]:** impact zones are distinctly red hexagonal cells with a smooth progress fill and a small central triangle. Neighboring incoming impacts tessellate into larger movement-denial shapes. Damage tests match the hexagons exactly.
+**Synchronized artillery [APPROVED]:** every Battery attacks on one shared beat, so each volley is a single combined impact field. As more Batteries spawn, the field grows and adjacent hexagons become extremely dense. Every volley always leaves:
+> * a partial path to safety that can be traversed by walking within the telegraph;
+> * a longer-distance safe gap that can be reached by SLC but not on foot.
+>
+> On impact, each hexagon pulses around its perimeter and then fades; it does not fragment.
+> Volley interval, telegraph time, density per Battery, field size, and the walking and SLC distances are **[OPEN O-34]**.
 **Enemy art [APPROVED]:** replace placeholder sprites with original geometric probe designs, three candidates per type from least to most corrupted. Rising angular complexity signals rank. Silhouettes stay readable at swarm scale. **[OPEN O-17]**
 
 ### Ranks [BUILT]
@@ -598,6 +604,7 @@ The only place an open question is written. Inline tags point here by ID.
 | O-31 | Opening diagnostics and mission records | Write the diagnostic lines and establish sensor baselines/anomalies. Define whether previous mission time is a timestamp or elapsed duration, its exact format and first-life display; define previous-mission extracted and lifetime-accumulated NVN, when each record is saved, and when life iteration increments. These new records do not yet define changes to Echoes or in-run NVN. |
 | O-32 | Persistent rifle fire interactions | First LMB activation now starts rifle fire for the rest of the round (§3). Define its interaction with CLR's double-click/charge interruption, the existing firing movement penalty and free-running behavior, and any pre-Sensor firing availability. |
 | O-33 | Balance targets (TODO) | Balance by working backwards from pacing. Agree three curves against run time: (1) level per minute, now set (user baseline 2026-10-30: LVL 60 at 15:00; ≈12 at 1:20, ≈36 at 7:00 under the same EXP income; `GAME.progression.levelCurve`; more tuning later); (2) threat: enemy health arriving per second; (3) player DPS from the ~L cards held at level L. Card power is then solved so an average build kills threat with a margin. Undecided: the margin for an average build (e.g. 110%), whether a weak build (no EXP cards, poor synergy) should fail around 10:00, and how comfortably a strong build finishes 15:00. Then build a per-minute simulation report (none / some / all EXP cards) to tune against. |
+| O-34 | Synchronized artillery values | Volley interval, telegraph duration, hex size, field radius and density as a function of Battery count, walking-route length and SLC-gap distance. Preview starting values (`docs/art-style.md` §11, art branch): 4.6 s interval, 1.5 s telegraph, 19-unit hexes, `2 + ceil(B/2)` rings (cap 8), danger chance `0.30 + 0.06·B` (cap 0.97), 3-cell walk route, SLC pocket 7 cells out. |
 
 ## 17. Excluded ideas
 Kept for reference only; not in the game.

@@ -1,6 +1,11 @@
 # Design document changelog
 History for `docs/design.md`. The design doc states only current truth; what changed, when and why lives here. Newest first.
 
+## October 30, 2026: synchronized artillery
+- Decided by Tyler: all Batteries fire on one shared beat; more Batteries make the combined hex field larger and denser. Every volley guarantees a partial walking route to safety and a longer safe gap reachable only by SLC. Impact hexes pulse around their perimeter and fade instead of fragmenting.
+- Updated the §11 Families row for Battery and added **Synchronized artillery [APPROVED]** under Artillery telegraphs. New open item O-34 holds the numeric values, seeded with the art-preview starting values.
+- Documentation only; the game code still uses dispersed artillery.
+
 ## October 30, 2026: BMR name (O-21 resolved)
 - Decided by Tyler: BMR is the rifle's name everywhere and replaces BLK. Removed O-21 from the register and its inline tag in §13 Art direction. The code and in-game menu still say BLK; the rename is a separate code task.
 - Documentation only.
