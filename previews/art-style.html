@@ -35,7 +35,7 @@ section{display:grid;gap:18px}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
 .scene #fx,.scene #hud{pointer-events:none}
 .scene #fx[hidden]{display:none}
-.scene .legend{display:var(--legend,block);position:absolute;left:50%;transform:translateX(-50%);top:10px;white-space:nowrap;font:500 11px/1.4 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);pointer-events:none}
+.scene .legend{display:var(--legend,block);position:absolute;left:16px;bottom:8px;white-space:nowrap;font:500 11px/1.4 var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);pointer-events:none}
 .scene .stat{position:absolute;right:16px;bottom:8px;font:600 11px/1 var(--display);letter-spacing:.12em;color:var(--sys);pointer-events:none;font-variant-numeric:tabular-nums}
 .rule{font:600 clamp(18px,2.6vw,26px)/1.25 var(--display);letter-spacing:.06em;text-transform:uppercase}
 .rule b{font-weight:600}
@@ -129,6 +129,12 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
     </div>
     <div class="toolbar" role="group" aria-label="Notices">
       <button type="button" id="note-demo" aria-pressed="false">Fire sample notices</button>
+      <button type="button" id="crit-demo" aria-pressed="false">Fire critical alert</button>
+    </div>
+    <div class="toolbar" role="group" aria-label="Artillery">
+      <button type="button" id="ar-2" aria-pressed="false">Artillery · 2 batteries</button>
+      <button type="button" id="ar-6" aria-pressed="false">Artillery · 6</button>
+      <button type="button" id="ar-12" aria-pressed="false">Artillery · 12</button>
     </div>
     <div class="toolbar" role="group" aria-label="HUD state">
       <button type="button" id="hud-toggle" aria-pressed="true">HUD on</button>
@@ -506,6 +512,7 @@ function stepHUD(dt){
   if(HUD.engage>=0){HUD.engage+=dt;if(HUD.engage>.5)HUD.engage=-1}
   HUD.dps*=1+(Math.random()-.5)*dt*.4;HUD.dpsShow+=(HUD.dps-HUD.dpsShow)*(1-Math.exp(-dt*(HUD.dps>HUD.dpsShow?5:1.6)));
   HUD.hit=Math.max(0,HUD.hit-dt*.9);if(HUD.mode==='low'&&Math.random()<dt*.6){HUD.hit=1;HUD.hitA=rnd()*TAU}
+  if(HUD.crit)HUD.crit.t+=dt;
   for(const e of HUD.events)e.t+=dt;HUD.events=HUD.events.filter(e=>e.t<NOTE_LIFE);
 }
 /* ---- shared drawing kit ---- */
@@ -630,10 +637,23 @@ function drawHUDGround(g,Z){
   arcText(g,'LVL '+pad3(HUD.level),-136,R-7.5,9.5,C.lvl,1,Z);
 }
 function topCorners(g){
-  const m=Math.floor(HUD.time/60),s=Math.floor(HUD.time%60);tag(g,16,22,String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'),TXT.hi,20);tag(g,16,42,'PHASE II · '+HUD.kills.toLocaleString('en-US')+' KILLS',TXT.mute,8);
+  const m=Math.floor(HUD.time/60),sec=Math.floor(HUD.time%60),cxT=W/2;
+  tag(g,cxT,22*UI,String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0'),TXT.hi,22,'c');
+  tag(g,cxT,44*UI,'PHASE II · SIEGE',TXT.mute,8.5,'c');
+  tag(g,16,22,HUD.kills.toLocaleString('en-US'),TXT.hi,14);tag(g,16,40,'KILLS',TXT.mute,8);
   const tiers=[['',1],['KILO',1e3],['MEGA',1e6],['GIGA',1e9],['TERA',1e12],['PETA',1e15]];let ti=0;while(ti<tiers.length-1&&HUD.dpsShow>=tiers[ti+1][1])ti++;
   const tw=tag(g,W-16,22,tiers[ti][0],C.sys,11,'r');tag(g,W-22-tw,22,(HUD.dpsShow/tiers[ti][1]).toFixed(1),TXT.hi,20,'r');tag(g,W-16,42,'DPS · ACTUAL DAMAGE',TXT.mute,8,'r');
+  // critical alerts: between the phase line and the top of the player's HUD ring
+  const c=HUD.crit;if(c&&c.t<CRIT_LIFE){const ringTop=H/2-(RING.R+20)*Z*.707-16*UI,y=Math.max(64*UI,Math.min(ringTop-26*UI,(44*UI+ringTop)/2)),a=Math.min(1,c.t/.1)*Math.min(1,(CRIT_LIFE-c.t)/.6),flash=Math.max(0,1-c.t/.6),fl=flash*(.5+.5*Math.cos(c.t*36));
+    const col=c.danger?C.danger:c.col||C.lvl,size=15,tw2=textStamp(c.text,size*TS,600,col).tw||0,half=tw2/2+18*UI;
+    g.globalAlpha=a;g.strokeStyle=col;g.lineWidth=1.2;const k=8*UI,h=15*UI;
+    for(const sd of [-1,1]){const x0=cxT+sd*half;g.beginPath();g.moveTo(x0-sd*k,y-h);g.lineTo(x0,y-h);g.lineTo(x0,y+h);g.lineTo(x0-sd*k,y+h);g.stroke();g.beginPath();g.moveTo(x0+sd*4*UI,y);g.lineTo(x0+sd*(4+22*(1-flash*.5))*UI,y);g.stroke()}
+    tag(g,cxT,y-3*UI,c.text,col,size,'c');tag(g,cxT,y+10*UI,c.sub,c.danger?'#ffd9cc':'#c3cbe0',8,'c');
+    if(fl>0){g.globalCompositeOperation='lighter';g.globalAlpha=a*fl*.8;tag(g,cxT,y-3*UI,c.text,col,size,'c');g.globalCompositeOperation='source-over'}
+    g.globalAlpha=1}
 }
+const CRIT_LIFE=3.6,CRITS=[['BOSS SPAWN IMMINENT','CROWN · 0:20',true],['SWARM SURGE','DENSITY ×2 · 30 S',true],['AGGRESSION RISING','PROBE SPEED +20%',true],['ARTILLERY BARRAGE','BATTERIES SYNCHRONIZED',true],['MEGA SPIRE AWAKENED','NORTH-EAST · OUTSIDE THE RING',false,'#f6fbff'],['PHASE III','THE MACHINE WAKES',false]];
+let critIdx=0;function critAlert(text,sub,danger,col){HUD.crit={text,sub,danger,col,t:0}}
 function drawHUDScreen(g,cx,cy){
   const [psx,psy]=worldToScreen(P.x,P.y,cx,cy),sax=ISO.a*(Math.cos(P.aim)-Math.sin(P.aim)),say=ISO.b*(Math.cos(P.aim)+Math.sin(P.aim));
   const v=HUD.variant;
@@ -789,13 +809,30 @@ function step(dt){
     if(d<16){P.shield=.35;e.x-=dx/d*30;e.y-=dy/d*30}
     if(ranged&&e.f!=='battery'&&d<320){e.cd-=edt;if(e.cd<=0&&hostile.length<60){e.cd=1.6+rnd();const a=Math.atan2(dy,dx);hostile.push({x:e.x,y:e.y,vx:Math.cos(a)*190,vy:Math.sin(a)*190,life:2.4})}}}
   for(let i=hostile.length-1;i>=0;i--){const h=hostile[i],hdt=dt*slowAt(h.x,h.y);h.x+=h.vx*hdt;h.y+=h.vy*hdt;h.life-=hdt;if((h.x-P.x)**2+(h.y-P.y)**2<100){P.shield=.35;h.life=0}if(h.life<=0)hostile.splice(i,1)}
-  // artillery
-  hexT-=wdt;if(hexT<=0){hexT=4.2;const bat=enemies.find(e=>e.f==='battery');const cx=P.x+Math.cos(t)*40,cy=P.y+Math.sin(t)*40;const R=24,offs=[[0,0],[1.5*R,R*.866],[0,R*1.732],[-1.5*R,R*.866]];offs.slice(0,2+((rnd()*3)|0)).forEach(([ox,oy])=>hexes.push({x:cx+ox,y:cy+oy,R,t:0,dur:2.2,src:bat}))}
-  for(let i=hexes.length-1;i>=0;i--){const h=hexes[i];h.t+=dt*slowAt(h.x,h.y);if(h.t>h.dur+.35)hexes.splice(i,1)}
+  // artillery: every battery fires together
+  hexT-=wdt;if(hexT<=0){hexT=4.6;artilleryVolley()}
+  for(let i=hexes.length-1;i>=0;i--){const h=hexes[i];h.t+=dt*(h.line?slowAt(h.cx,h.cy):slowAt(h.x,h.y));if(h.t>h.dur+.35)hexes.splice(i,1)}
   for(let i=rings.length-1;i>=0;i--){rings[i].t+=dt*slowAt(rings[i].x,rings[i].y);if(rings[i].t>.5)rings.splice(i,1)}
   P.shield=Math.max(0,P.shield-dt);stepHUD(dt);
   if(enemies.length<46&&rnd()<dt*HUD.speed*4)spawn();
   for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if((e.x-P.x)**2+(e.y-P.y)**2>760*760)enemies.splice(i,1)}
+}
+const ARTY={batteries:4,size:19,dur:1.5,walk:3,dash:7,lastCount:0};
+const HEXDIR=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+function hexDist(q,r){return (Math.abs(q)+Math.abs(r)+Math.abs(q+r))/2}
+function artilleryVolley(){
+  const b=ARTY.batteries,K=Math.min(8,2+Math.ceil(b/2)),dens=Math.min(.97,.3+.06*b),S=ARTY.size,key=(q,r)=>q+','+r,danger=new Map();
+  for(let q=-K;q<=K;q++)for(let r=-K;r<=K;r++){if(hexDist(q,r)>K)continue;danger.set(key(q,r),q===0&&r===0?true:rnd()<dens)}
+  // walking route: a short safe chain from the player's cell to a two-cell pocket, reachable on foot within the telegraph
+  const d0=(rnd()*6)|0;let q=0,r=0;for(let i=0;i<ARTY.walk;i++){const d=HEXDIR[(d0+(rnd()<.5?0:rnd()<.5?1:5))%6];q+=d[0];r+=d[1];danger.set(key(q,r),false)}
+  const pk=HEXDIR[(d0+1)%6];danger.set(key(q+pk[0],r+pk[1]),false);
+  // SLC gap: a pocket on the far side, beyond walking reach, with every cell on the way dangerous
+  const d1=HEXDIR[(d0+3)%6],sd=HEXDIR[(d0+4)%6];for(let i=1;i<ARTY.dash;i++){danger.set(key(d1[0]*i,d1[1]*i),true);danger.set(key(d1[0]*i+sd[0],d1[1]*i+sd[1]),true)}
+  const tq=d1[0]*ARTY.dash,tr=d1[1]*ARTY.dash;for(const [a,c] of [[0,0],[sd[0],sd[1]],[HEXDIR[(d0+2)%6][0],HEXDIR[(d0+2)%6][1]]])danger.set(key(tq+a,tr+c),false);
+  const cx=P.x,cy=P.y,bats=enemies.filter(e=>e.f==='battery');
+  for(const [k,v] of danger){if(!v)continue;const [qq,rr]=k.split(',').map(Number);hexes.push({x:cx+S*1.5*qq,y:cy+S*1.7321*(rr+qq/2),R:S,t:0,dur:ARTY.dur,cx,cy})}
+  if(bats.length)hexes.push({line:true,bats,cx,cy,t:0,dur:ARTY.dur});
+  if(b>=6&&ARTY.lastCount!==b){ARTY.lastCount=b;critAlert('ARTILLERY BARRAGE',b+' BATTERIES SYNCHRONIZED',true)}
 }
 function hexPath(g,x,y,R){g.beginPath();for(let i=0;i<6;i++){const a=i/6*TAU;g[i?'lineTo':'moveTo'](x+Math.cos(a)*R,y+Math.sin(a)*R)}g.closePath()}
 function draw(){
@@ -805,7 +842,8 @@ function draw(){
   groundXform(g,Z,ox,oy);g.fillStyle=groundPat;g.fillRect(cx-900,cy-900,1800,1800);
   // ---- ground plane overlays ----
   // artillery hexes
-  for(const h of hexes){const p=Math.min(1,h.t/h.dur),pulse=.7+.3*Math.sin(h.t*TAU*2);
+  for(const h of hexes){if(h.line){if(h.t<=h.dur){g.strokeStyle='rgba(255,77,31,.4)';g.lineWidth=1/Z;g.setLineDash([6,5]);g.lineDashOffset=-wt*30;g.beginPath();for(const bt of h.bats){if(!enemies.includes(bt))continue;g.moveTo(bt.x,bt.y);g.lineTo(h.cx,h.cy)}g.stroke();g.setLineDash([])}continue}
+    const p=Math.min(1,h.t/h.dur),pulse=.7+.3*Math.sin(h.t*TAU*2);
     if(h.t<=h.dur){g.fillStyle='rgba(255,77,31,'+(.08+.10*p)+')';hexPath(g,h.x,h.y,h.R);g.fill();g.fillStyle='rgba(255,77,31,'+(.22*pulse)+')';hexPath(g,h.x,h.y,h.R*p);g.fill();
       g.strokeStyle=C.danger;g.globalAlpha=pulse;g.lineWidth=1.6/Z;hexPath(g,h.x,h.y,h.R);g.stroke();g.globalAlpha=1;
       g.fillStyle=C.core;g.beginPath();g.moveTo(h.x,h.y-4);g.lineTo(h.x+3.5,h.y+2.5);g.lineTo(h.x-3.5,h.y+2.5);g.closePath();g.fill();
@@ -860,6 +898,8 @@ resize();addEventListener('resize',resize);
 const VARS=['A','B','C','D'];for(const v of VARS)document.getElementById('v-'+v).addEventListener('click',()=>{HUD.variant=v;for(const k of VARS)document.getElementById('v-'+k).setAttribute('aria-pressed',String(k===v))});
 for(let i=0;i<4;i++)document.getElementById('fx-'+i).addEventListener('click',()=>{HUD.fxMode=i;for(let k=0;k<4;k++)document.getElementById('fx-'+k).setAttribute('aria-pressed',String(k===i));HUD.ovr=1;HUD.ovrActive=false;HUD.collapse=-1;engageOVR()});
 for(let i=0;i<3;i++)document.getElementById('tr-'+i).addEventListener('click',()=>{setTerrain(i);for(let k=0;k<3;k++)document.getElementById('tr-'+k).setAttribute('aria-pressed',String(k===i))});
+document.getElementById('crit-demo').addEventListener('click',()=>{const c=CRITS[critIdx++%CRITS.length];critAlert(c[0],c[1],c[2],c[3])});
+for(const n of [2,6,12])document.getElementById('ar-'+n).addEventListener('click',()=>{ARTY.batteries=n;for(const k of [2,6,12])document.getElementById('ar-'+k).setAttribute('aria-pressed',String(k===n));for(let i=hexes.length-1;i>=0;i--)hexes.splice(i,1);hexT=.05});
 document.getElementById('note-demo').addEventListener('click',()=>{HUD.events.length=0;hudEvent('NAM RDY','Q · 40 NVN');setTimeout(()=>hudEvent('VIT CRITICAL','017 · REGEN 1.2/S',true),300);setTimeout(()=>hudEvent('SLC RDY','SPACE · 3'),700);setTimeout(()=>hudEvent('ADAPTIVE SHIELD','045 ABSORB'),1000);setTimeout(()=>hudEvent('SWP RDY','RMB · 25 NVN'),1300)});
 const MODES=['healthy','low','shield','ovr'];for(const m of MODES)document.getElementById('m-'+m).addEventListener('click',()=>{setMode(m);for(const k of MODES)document.getElementById('m-'+k).setAttribute('aria-pressed',String(k===m))});
 document.getElementById('hud-toggle').addEventListener('click',e=>{HUD.on=!HUD.on;e.currentTarget.setAttribute('aria-pressed',String(HUD.on));e.currentTarget.textContent=HUD.on?'HUD on':'HUD off'});

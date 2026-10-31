@@ -97,6 +97,8 @@ Ground text never follows the aim. It appears only for one-off moments: a skill 
 | Damage halo | Vermilion damage-direction arc outside the ring, pointing to the hit. |
 | Bottom skill bar | Clipped-corner cells: weapon icon, tick-ring cooldown with seconds, gold NVN cost, key label, `AUTO` chip, ready flash. |
 | DPS (MEGA/GIGA/TERA) | Top right: large value with cyan tier word, same smoothing. |
+| Run clock | **Top centre**, large; the phase name directly under it (`PHASE II · SIEGE`). Kills move to top left. |
+| Critical alerts (new) | Centred between the phase line and the top of the player's HUD ring, inside corner brackets: boss spawn imminent, swarm surge, aggression rising, artillery barrage, Mega Spire awakened, phase changes. Vermilion for danger, periwinkle or Omniversal white for game-state changes. Arrive with a flicker and extending side ticks, fade after 3.6 s. |
 | FPS | Small, bottom right. |
 | Run clock / phase / kills | Top left. |
 
@@ -180,3 +182,9 @@ Dilation applies to everything **outside** the bubble (Tyler, October 30): enemi
 ## 10. Orbit rings behind models
 
 Rings around ranked enemies, bosses and Spires are drawn in two halves: the far half before the body, the near half after, so the model hides the part behind it. For baked sprites this is free (same strokes, done once at load). For a live animated ring it is two short strokes instead of one, which is negligible.
+
+## 11. Synchronized artillery (preview demo; gameplay rule pending in design.md)
+
+Requested by Tyler: every artillery enemy fires on one shared beat; the more batteries, the denser the field of adjacent impact hexes. Every volley must leave a partial route to safety on foot and a longer gap reachable only with SLC.
+
+Preview implementation: one volley every 4.6 s (world clock) with a 1.5 s telegraph. The field is a flat-top hex grid (radius 19 world units) of up to `2 + ceil(batteries / 2)` rings (cap 8), each cell dangerous with probability `0.30 + 0.06 × batteries` (cap 0.97). The player's own cell is always dangerous. A three-cell walking route plus a pocket cell is carved from the player in a random direction; on the opposite side, a three-cell pocket sits seven cells out with every cell between dangerous, so only SLC reaches it in time. Threat lines run from each battery to the volley centre during the telegraph. At six or more batteries the barrage raises a critical alert.
