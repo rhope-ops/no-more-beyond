@@ -157,7 +157,7 @@ function drawConvergenceHostiles(){
   else{other.moveTo(b.x-ux*9,b.y-uy*9);other.lineTo(b.x+ux*3,b.y+uy*3);no++;}
  }
  ctx.save();
- const P=GAME.palette,pass=(path,count,width)=>{if(!count)return;const core=width/z;if(glow){ctx.strokeStyle=P.danger+'55';ctx.lineWidth=core*2.6;ctx.stroke(path);}ctx.strokeStyle=P.danger;ctx.lineWidth=core;ctx.stroke(path);ctx.strokeStyle=P.dangerCore;ctx.lineWidth=core*.4;ctx.stroke(path);};
+ const P=GAME.palette,pass=(path,count,width)=>{if(!count)return;const core=width/z;if(glow){ctx.strokeStyle=P.danger+'55';ctx.lineWidth=core*2.6;ctx.stroke(path);}ctx.strokeStyle=P.danger;ctx.lineWidth=core;ctx.stroke(path);ctx.strokeStyle=P.dangerCore;ctx.lineWidth=core*GAME.presentation.hostileCore;ctx.stroke(path);};
  pass(sniper,ns,2.5);pass(pulse,np,2);pass(other,no,2);
  ctx.restore();
 }
