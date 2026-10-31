@@ -32,8 +32,8 @@ function bulletRockHit(r,ax,ay,bx,by,damage){if(isSpentSpire(r))return false;con
 function liveBulletStep(b,dt){
  const result=liveBulletTravel;result.dt=dt;result.x=result.y=0;
  if(!b.liveOvr||!liveOVR.active||b.liveExited)return result;
- const dx=b.x-p.x,dy=b.y-p.y,scale=liveHUDScale(),r=GAME.abilities.overdrive.bubbleRadius*scale/Math.max(.01,cameraZoom);
- if(Math.hypot(.866*(dx-dy),.5*(dx+dy))>=r){b.liveExited=true;return result;}
+ const dx=b.x-p.x,dy=b.y-p.y,inBubble=liveBubbleContains(dx,dy);
+ if(!inBubble){b.liveExited=true;return result;}
  result.dt=livePlayerDt(dt);if(!chronoActive()){result.x=p.x-liveOVR.x;result.y=p.y-liveOVR.y;}return result;
 }
 function siegeMuzzle(){const pose=siegePose(),m=relicMuzzles[pose.dir],scale=GAME.presentation.pilotScale*.24,bob=pose.bob*scale;let sx=(m[0]-128)*scale+pose.lean*scale,sy=(m[1]-360)*scale+bob;siegePilotMuzzle.x=p.x+sy+sx/1.73205;siegePilotMuzzle.y=p.y+sy-sx/1.73205;siegePilotMuzzle.sx=sx;siegePilotMuzzle.sy=sy;siegePilotMuzzle.dir=pose.dir;return siegePilotMuzzle;}

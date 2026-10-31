@@ -13,6 +13,13 @@ const GAME = {
   giants:{limit:48,monolithScale:8,colossusScale:16,monolithHp:80,colossusHp:350},
   dpsTiers:[{name:'BASE',at:0},{name:'KILO',at:1000},{name:'MEGA',at:1000000},{name:'GIGA',at:1000000000},{name:'TERA',at:1000000000000},{name:'PETA',at:1000000000000000},{name:'EXA',at:1000000000000000000}],
   presentation:{nick:'Signal',hostileGlowLimit:600,pilotScale:.22,flourishSwarm:1500,audioVoices:12,blockVoices:3,distantSpirePixels:55,palette:{thermal:'#53d5e3',phase:'#73dce9',channel:'#53cddd',hostile:'#e29b90'}},
+  // Tactical Neon palette (docs/art-style.md): every colour has one owner.
+  palette:{sys:'#41e6ff',sysDeep:'#0e5f6b',danger:'#ff4d1f',dangerCore:'#fff1e8',bone:'#e8dcc8',violet:'#a98bff',obsidian:'#0b0d12',obsidianLit:'#171b24',obsidianHi:'#1f2530',
+    ground:'#44464a',vit:'#5cf2b0',ovr:'#8fb7ff',nvn:'#c8a6ff',nvnText:'#ead8ff',lvl:'#dfe6ff',omni:'#f6fbff',innate:['#f6a2ac','#f4d48c','#ace4ba','#9cdce6','#c3b0ed','#f6a2ac']},
+  // Enemy art families: probe id -> drawer in neon-art.js FAMILY and its role colour (bone: comes at you, violet: shoots you).
+  // Add a family by adding a drawer there and an entry here; unknown ids fall back to default.
+  art:{groundTile:1024,groundSeed:7,playerSize:17,
+    families:{0:{art:'shard',role:'bone'},1:{art:'skitter',role:'bone'},2:{art:'bulwark',role:'bone'},3:{art:'watcher',role:'bone'},4:{art:'seer',role:'violet'},5:{art:'dart',role:'bone'},6:{art:'conclave',role:'violet'},7:{art:'battery',role:'violet'},default:{art:'shard',role:'bone'}}},
   progression:{xpModel:'kill-earned',killReward:{base:.18,atEnd:.32},
    // Level curve (user, 2026-10-30): about LVL 60 at 15:00 (raised from 50), fast early, slowing past the halfway mark.
    // Total EXP to reach level L = finalXp * ((L-1)/(level-1))^exponent; fitted to simulated EXP income (x1.5).
@@ -85,7 +92,7 @@ const GAME = {
 GAME.nevenite={capacity:100,starting:100,costs:{SLC:30,CLR:50,NAM:75,OVR:100},lootLimit:384,manualNAM:true}; // costs provisional: design doc: Resources, NVN; open item O-04
 
 // Approved OVR resource and timing contract.
-GAME.abilities.overdrive={name:"Overdrive",nick:"OVR",key:"O",capacity:2,nvnCost:100,rechargeRatio:3,bubbleRadius:306,minWorldSpeed:.01,rampExponent:8}; // aiming speed is GAME.shared.chrono.scale // bubbleRadius also in dilation-model.mjs (ES module)
+GAME.abilities.overdrive={name:"Overdrive",nick:"OVR",key:"O",capacity:2,nvnCost:100,rechargeRatio:3,bubbleRadius:132,bubbleLift:16,minWorldSpeed:.01,rampExponent:8}; // aiming speed is GAME.shared.chrono.scale. bubbleRadius/bubbleLift: screen px at full UI scale; the bubble both draws the Time Echo edge and decides what is slowed (live-interface.js liveBubbleContains)
 
 // Legendary per-rank tables, indexed by rank (index 0 = not owned).
 // Enemy attacks and swarm movement (system-world.js). Separation gap is GAME.swarmTuning.separationGap.

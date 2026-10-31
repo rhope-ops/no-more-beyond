@@ -109,12 +109,14 @@ function updateSiegeWorld(dt){
 function updateSiegeSwarm(dt){
  const list=enemies,player=p,px=p.x,py=p.y,tick=aiTick,sqrt=Math.sqrt,mark=markGridDirty,resolve=resolveRocks,shots=hostile,now=time,sine=swarmSine,live=liveVortices,pull=applyNabPull;
  const huge=list.length>30000,dense=list.length>10000;
+ // OVR: enemies inside the bubble keep real time; everything outside runs on the dilated world clock.
+ const bubbleOn=liveOVR.active&&!chronoActive(),bubbleBoost=bubbleOn?1/Math.max(.001,liveOVR.speed):1;
  // Tunables hoisted out of the per-enemy loop.
  const C=GAME.enemyCombat,fireRange=C.fireRange,hostileLimit=C.hostileLimit,SN=C.sniper,CO=C.conclave,AR=C.artillery,OR=C.orbitRange,CD=C.contactDamage,gap=GAME.swarmTuning.separationGap,push=C.separationForce,knockDrag=C.knockDrag;
  for(let i=0;i<list.length;i++){
   const e=list[i];if(e.hp<=0||e.captured||e.bossKind>=0)continue;
   const dx=px-e.x,dy=py-e.y,d2=dx*dx+dy*dy,stride=huge?(d2>1000000?32:d2>250000?16:d2>30000?8:4):dense?(d2>1000000?16:d2>250000?8:4):d2>1000000?8:d2>250000?4:list.length>1000?2:1;
-  if((e.id&(stride-1))!==(tick&(stride-1)))continue;const step=dt*stride;
+  if((e.id&(stride-1))!==(tick&(stride-1)))continue;const step=dt*stride*(bubbleOn&&liveBubbleContains(-dx,-dy)?bubbleBoost:1);
   if(e.emerge>0){e.emerge=e.hive?.destroyed?0:Math.max(0,e.emerge-step/e.crawlDuration);if(e.emerge===0){mark(e);if(e.hive)e.hive.crawlers=Math.max(0,e.hive.crawlers-1);}continue;}
   if(e.knockTime>0){e.knockTime=Math.max(0,e.knockTime-step);e.x+=e.knockX*step;e.y+=e.knockY*step;const drag=Math.exp(-step*knockDrag);e.knockX*=drag;e.knockY*=drag;}
   else{

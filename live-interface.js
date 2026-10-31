@@ -7,6 +7,14 @@ function liveCooldownDt(dt){return liveOVR.active?dt/Math.max(.001,liveOVR.speed
 function liveActivateOVR(){if(!p||state!=='play'||drop>0||developerPaused||!liveOVR.ready||!nvnCan('OVR'))return false;if(!nvnPay('OVR'))return false;liveOVR.active=true;liveOVR.ready=false;liveOVR.elapsed=liveOVR.recharge=0;sceneDirty=true;return true;}
 const liveBulletTravel={dt:0,x:0,y:0};
 
+// The OVR bubble: one radius drives the visual and the slowing. Everything outside it runs on the dilated world clock;
+// enemies, shots and timers inside it keep real time like the player. Screen-space, centred just above the player's feet.
+function neonUI(){return Math.max(.42,Math.min(1,W/1100));}
+function liveBubbleRadiusPx(){return GAME.abilities.overdrive.bubbleRadius*neonUI();}
+function liveBubbleLiftPx(){return GAME.abilities.overdrive.bubbleLift*neonUI();}
+function liveBubbleContains(dx,dy){const z=cameraZoom,sx=(dx-dy)*.866*z,sy=(dx+dy)*.5*z+liveBubbleLiftPx(),R=liveBubbleRadiusPx();return sx*sx+sy*sy<R*R;}
+// dt multiplier that restores real time for something inside the bubble during OVR (1 outside, or when OVR is off)
+function liveBubbleBoost(dx,dy){return liveOVR.active&&!chronoActive()&&liveBubbleContains(dx,dy)?1/Math.max(.001,liveOVR.speed):1;}
 function liveHUDScale(){return Math.min(.66,(W-30)/1040,(H-150)/730);}
 function liveSnapshot(){
  if(!p)return null;const o=liveOVR,charge=o.active?Math.max(0,1-o.elapsed/o.capacity):o.ready?1:Math.min(1,o.recharge/(o.capacity*GAME.abilities.overdrive.rechargeRatio)),speed=liveWorldSpeed();
@@ -17,10 +25,10 @@ function liveDrawResource(){
  if(!p||!['play','upgrade','paused','pause','finale'].includes(state))return;
  ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#b99cf2';ctx.beginPath();let budget=160;
  for(const g of nvnLoot){if(!budget)break;const q=ringProject(g.x,g.y);if(q.x<-8||q.x>W+8||q.y<-8||q.y>H+8)continue;budget--;const z=Math.max(.7,cameraZoom);ctx.moveTo(q.x,q.y-3*z);ctx.lineTo(q.x+2*z,q.y);ctx.lineTo(q.x,q.y+3*z);ctx.lineTo(q.x-2*z,q.y);ctx.closePath();}ctx.fill();
- const o=liveOVR,strength=1-liveWorldSpeed(),radius=GAME.abilities.overdrive.bubbleRadius*liveHUDScale();
- if(globalThis.NMBOpticsDraw?.({strength,radius,x:W/2,y:H/2,width:W,visible:state==='play',decorative:!signalQuiet&&meta.settings.flourishes!==false,active:o.active,elapsed:o.elapsed,breakAge:o.breakAge,clock:o.clock},[floorCanvas,swarmCanvas,canvas])){ctx.restore();return;}
- if(strength>.001){for(let i=0;i<3;i++){ctx.globalAlpha=strength*(i===1?.3:.17);ctx.strokeStyle=['#e6a6fa','#c5eeff','#80baf5'][i];ctx.lineWidth=i===1?1.5:3;ctx.beginPath();ctx.arc(W/2+(i-1)*3*strength,H/2,radius+(i-1)*2,0,Math.PI*2);ctx.stroke();}}
- if(o.breakAge<.85){const t=o.breakAge/.85;ctx.globalAlpha=(1-t)**1.5*.65;ctx.strokeStyle='#c0e8ff';ctx.lineWidth=2+8*(1-t);ctx.beginPath();ctx.arc(W/2,H/2,radius*(1+t*.9),0,Math.PI*2);ctx.stroke();ctx.lineWidth=1;for(let i=0;i<24;i++){const a=i*Math.PI/12,r=radius*(1+t*.9);ctx.beginPath();ctx.moveTo(W/2+Math.cos(a)*r,H/2+Math.sin(a)*r);ctx.lineTo(W/2+Math.cos(a)*(r+12+30*t),H/2+Math.sin(a)*(r+12+30*t));ctx.stroke();}}
+ const o=liveOVR,strength=o.active?1-liveWorldSpeed():0,radius=liveBubbleRadiusPx(),by=H/2-liveBubbleLiftPx();
+ if(globalThis.NMBOpticsDraw?.({strength:o.active?Math.max(.002,strength):0,radius,x:W/2,y:by,width:W,height:H,visible:state==='play',decorative:!signalQuiet&&meta.settings.flourishes!==false,engage:o.active?o.elapsed:-1,breakAge:o.breakAge,clock:o.clock},[floorCanvas,swarmCanvas,canvas])){ctx.restore();return;}
+ if(strength>.001){for(let i=0;i<3;i++){ctx.globalAlpha=strength*(i===1?.3:.17);ctx.strokeStyle=['#e6a6fa','#c5eeff','#80baf5'][i];ctx.lineWidth=i===1?1.5:3;ctx.beginPath();ctx.arc(W/2+(i-1)*3*strength,by,radius+(i-1)*2,0,Math.PI*2);ctx.stroke();}}
+ if(o.breakAge<.85){const t=o.breakAge/.85;ctx.globalAlpha=(1-t)**1.5*.65;ctx.strokeStyle='#c0e8ff';ctx.lineWidth=2+8*(1-t);ctx.beginPath();ctx.arc(W/2,by,radius*(1+t*.9),0,Math.PI*2);ctx.stroke();ctx.lineWidth=1;for(let i=0;i<24;i++){const a=i*Math.PI/12,r=radius*(1+t*.9);ctx.beginPath();ctx.moveTo(W/2+Math.cos(a)*r,by+Math.sin(a)*r);ctx.lineTo(W/2+Math.cos(a)*(r+12+30*t),by+Math.sin(a)*(r+12+30*t));ctx.stroke();}}
  ctx.restore();
 }
 function installLiveInterface(){
