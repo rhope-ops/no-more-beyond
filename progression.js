@@ -10,9 +10,9 @@ const RARITIES=[
  {name:'Omniversal',color:'#fff5df',weight:0,power:0}
 ];
 const SKILLS=[
- ['force','offense','Force',0,0,'BLK damage +5% per rank.'],['reactor','offense','Reactor',0,1,'NAM base and mass damage +5% per rank.'],
+ ['force','offense','Force',0,0,'BMR damage +5% per rank.'],['reactor','offense','Reactor',0,1,'NAM base and mass damage +5% per rank.'],
  ['incision','offense','Incision',1,0,'SLC damage +8% per rank.','force'],['precision','offense','Precision',1,1,'Critical chance +2 points per rank.','reactor'],
- ['barrage','offense','Barrage',2,0,'One extra BLK projectile per rank.','incision'],['convergence','offense','Convergence',2,1,'All ability cooldowns −4% per rank.','precision'],
+ ['barrage','offense','Barrage',2,0,'One extra BMR projectile per rank.','incision'],['convergence','offense','Convergence',2,1,'All ability cooldowns −4% per rank.','precision'],
  ['vessel','defense','Vessel',0,0,'Maximum vitality +10 per rank.'],['shell','defense','Shell',0,1,'Armor +1 per rank.'],
  ['mending','defense','Mending',1,0,'Regeneration +0.2 per second per rank.','vessel'],['plating','defense','Plating',1,1,'Maximum vitality +15 per rank.','shell'],
  ['renewal','defense','Renewal',2,0,'Regeneration +0.4 per second per rank.','mending'],['bulwark','defense','Bulwark',2,1,'Armor +2 per rank.','plating'],

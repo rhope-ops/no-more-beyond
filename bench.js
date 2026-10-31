@@ -30,8 +30,8 @@
   const SCENARIOS = [
     { id: 'swarm-1500', enemies: 1500, fire: false, arsenal: false, label: '1,500 probes, idle' },
     { id: 'swarm-4000', enemies: 4000, fire: false, arsenal: false, label: '4,000 probes, idle' },
-    { id: 'bmr-4000', enemies: 4000, fire: true, arsenal: false, label: '4,000 probes, BLK firing' },
-    { id: 'arsenal-4000', enemies: 4000, fire: true, arsenal: true, label: '4,000 probes, BLK firing, all weapons owned' },
+    { id: 'bmr-4000', enemies: 4000, fire: true, arsenal: false, label: '4,000 probes, BMR firing' },
+    { id: 'arsenal-4000', enemies: 4000, fire: true, arsenal: true, label: '4,000 probes, BMR firing, all weapons owned' },
   ];
   const WARMUP = 3, MEASURE = 15; // seconds
   const pick = hash.split('=')[1];

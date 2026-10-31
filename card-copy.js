@@ -27,7 +27,7 @@ const CARD_COPY={
   deltaP:{body:'Breaking a shield with CLR transfers fracture pressure to nearby shields and damages exposed units. The transfer does not recurse.'},
   swpAutomation:{extends:['automation'],body:'Automatically sweep random enemy positions at 25% source damage, with reduced geometry. Same-path recasts and Refraction apply.'},
   drnAutomation:{extends:['automation'],body:'Maintain a smaller orbit of micro-drones that laser the terrain at 50% source damage continuously. Does not gain the manual activation’s 0.25-second protection window.'},
-  postcognition:{extends:['mythic'],body:'An offset copy of the BLK rifle replays your shots toward their original aim directions after 0.33 seconds. Both rifles deal 150% damage.'},
+  postcognition:{extends:['mythic'],body:'An offset copy of the BMR rifle replays your shots toward their original aim directions after 0.33 seconds. Both rifles deal 150% damage.'},
   legion:{extends:['mythic'],body:'Each manual SLC creates 12 shadows that travel in random directions and explode with the upgraded SLC destination damage. Interdict blocks shadows.'},
   sunshard:{extends:['mythic'],body:'Replace Refraction’s 7-path pattern with 12 paths at full source damage each. Double SWP damage and maximum range. Recasts and Automation inherit the new pattern.'},
   singularity:{extends:['mythic'],body:'Double NAM damage. Each core collapses 3 times at its original position, retaining captured mass and expanding between collapses.'},

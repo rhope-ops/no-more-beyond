@@ -10,7 +10,7 @@ const convergenceAutos=['SWP','NAM','DRN','CLR'],castJobs=[],rifleEchoes=[],prim
 let drnAim=false,castContext=null,convergenceClock=0,formationClock=0,nextCommanderAt=75,openingDraftPending=false,castJobSerial=0;
 const LEGEND_DEFS=[
  ['BLK','shortDivision','Short Division',3,'Rounds pierce one additional probe per rank. Each penetration increases damage by 25% per rank.'],
- ['BLK','stasisRounds','Stasis Rounds',3,'BLK stacks a short slowing effect. Each rank strengthens the slow; bosses resist it.'],
+ ['BLK','stasisRounds','Stasis Rounds',3,'BMR stacks a short slowing effect. Each rank strengthens the slow; bosses resist it.'],
  ['SLC','longGoodbye','Long Goodbye',1,'SLC gains 40% reach. Completing a long slice recovers up to 35% of its cooldown.'],
  ['SLC','terminalBloom','Terminal Bloom',1,'Arrival triggers two additional expanding detonations beyond the first blast.'],
  ['SWP','scorchedMeridian','Scorched Meridian',1,'The incision burns for six seconds. Burning defensive fields cannot repair.'],
@@ -31,7 +31,7 @@ const MYTHIC_DEFS=[
  ['CLR','culmination','Culmination','A full charge releases an advancing wall of overlapping ruptures, repeatedly breaking defensive lines.']
 ];
 const HYBRID_DEFS=[
- ['vectorRail','Vector Rail',['BLK','SLC'],'SLC arrival charges your next manual BLK volley into a devastating penetrating rail barrage.'],
+ ['vectorRail','Vector Rail',['BLK','SLC'],'SLC arrival charges your next manual BMR volley into a devastating penetrating rail barrage.'],
  ['eventGate','Event Gate',['NAM','CLR'],'Fire CLR through a live NAM to release a secondary rupture from its core, behind the shield line.'],
  ['orbitalCage','Orbital Cage',['SWP','DRN'],'A sweep crossing your deployed drone wall releases expanding laser fronts.'],
  ['tidalShear','Tidal Shear',['NAM','SWP'],'A manual sweep through a charging core releases its mass early as a gravity lance along your drawn line.']
@@ -52,7 +52,7 @@ function convergenceCards(){
  for(const [weapon,id,name,description] of MYTHIC_DEFS)RING_CARDS.push({id,key:id,weapon,name,nick:name,mythic:true,once:true,description});
  for(const [id,name,weapons,description] of HYBRID_DEFS)RING_CARDS.push({id,key:id,name,nick:name,weapons,hybrid:true,once:true,description});
  RING_CARDS.push({id:'swpPriority',key:'swpPriority',weapon:'SWP',name:'Priority Adjudication',nick:'SWP / PRIORITY',once:true,priority:true,description:'Add a separate automatic strike budget divided equally among the highest-health visible targets. Does not multiply with sweep count. Requires SWP Automation.'});
- for(const k of ['SWP','NAM','DRN','CLR'])WEAPON_INFO[k][2]=({SWP:'Hold RMB and point with a short drag; release a full-length orbital incision. The overlay shows its maximum path and width. Counters artillery formations.',NAM:'Hold Q to place a gravitational core. Release to capture a nearby clump and detonate its mass.',DRN:'Hold R to inspect your perimeter; release to deploy all drones as a moving laser wall. Counters encirclement.',CLR:'Double-click LMB and hold the second click to charge. Release a shield-breaking fan; BLK stops during charge.'})[k];
+ for(const k of ['SWP','NAM','DRN','CLR'])WEAPON_INFO[k][2]=({SWP:'Hold RMB and point with a short drag; release a full-length orbital incision. The overlay shows its maximum path and width. Counters artillery formations.',NAM:'Hold Q to place a gravitational core. Release to capture a nearby clump and detonate its mass.',DRN:'Hold R to inspect your perimeter; release to deploy all drones as a moving laser wall. Counters encirclement.',CLR:'Double-click LMB and hold the second click to charge. Release a shield-breaking fan; BMR stops during charge.'})[k];
  WEAPON_INFO.SWP[1]='Hold RMB / point / release';
  for(const u of RING_CARDS)if(u.unlock)u.description=WEAPON_INFO[u.weapon][2];
 }

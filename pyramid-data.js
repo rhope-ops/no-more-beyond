@@ -3,7 +3,7 @@ const PYRAMID_DATA = {
   "weapons": [
     {
       "key": "blk",
-      "name": "BLK",
+      "name": "BMR",
       "a": "Penetration",
       "b": "Ballistics",
       "nodes": [
@@ -12,91 +12,91 @@ const PYRAMID_DATA = {
           "Foundation",
           "Dense Rounds",
           "damage",
-          "+15% BLK damage."
+          "+15% BMR damage."
         ],
         [
           "A2",
           "Foundation",
           "Muzzle Energy",
           "speed",
-          "+15% BLK projectile speed."
+          "+15% BMR projectile speed."
         ],
         [
           "A3",
           "Foundation",
           "Piercing Thought",
           "pierce",
-          "+1 BLK pierce, stacking with upgrades 3/6/9. This is the requested permanent pierce node."
+          "+1 BMR pierce, stacking with upgrades 3/6/9. This is the requested permanent pierce node."
         ],
         [
           "A4",
           "Specialization",
           "Impact Mass",
           "impact",
-          "+15% BLK damage."
+          "+15% BMR damage."
         ],
         [
           "A5",
           "Specialization",
           "Throughput",
           "velocity",
-          "+10% BLK projectile speed."
+          "+10% BMR projectile speed."
         ],
         [
           "A6",
           "Mastery",
           "Penetrator",
           "penetrator",
-          "+20% damage to BLK hits after the projectile has pierced its first enemy."
+          "+20% damage to BMR hits after the projectile has pierced its first enemy."
         ],
         [
           "B1",
           "Foundation",
           "Long Barrel",
           "range",
-          "+15% BLK projectile travel range."
+          "+15% BMR projectile travel range."
         ],
         [
           "B2",
           "Foundation",
           "Broad Rounds",
           "width",
-          "+10% BLK projectile width."
+          "+10% BMR projectile width."
         ],
         [
           "B3",
           "Foundation",
           "Cycle Rate",
           "cycle",
-          "Reduce BLK firing interval by 5%."
+          "Reduce BMR firing interval by 5%."
         ],
         [
           "B4",
           "Specialization",
           "Field of Fire",
           "coverage",
-          "+15% BLK projectile width."
+          "+15% BMR projectile width."
         ],
         [
           "B5",
           "Specialization",
           "Rapid Cycling",
           "rapidCycle",
-          "Reduce BLK firing interval by another 5%."
+          "Reduce BMR firing interval by another 5%."
         ],
         [
           "B6",
           "Mastery",
           "Extended Ballistics",
           "extendedRange",
-          "+20% BLK projectile travel range."
+          "+20% BMR projectile travel range."
         ],
         [
           "P",
           "Shared apex",
           "Ricochet Lattice",
           "ricochetLattice",
-          "After exhausting pierce, an original BLK projectile can ricochet once toward a nearby enemy for 35% source damage. Short Division children cannot ricochet; the ricochet cannot fracture or echo. Postcognition replays may inherit this once without creating another replay."
+          "After exhausting pierce, an original BMR projectile can ricochet once toward a nearby enemy for 35% source damage. Short Division children cannot ricochet; the ricochet cannot fracture or echo. Postcognition replays may inherit this once without creating another replay."
         ]
       ]
     },

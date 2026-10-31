@@ -35,7 +35,7 @@ function buildConvergenceProbeAtlas(){
 }
 function initConvergenceUI(){
  
- const render=renderOffers;renderOffers=function(){render();for(let i=0;i<currentOffers.length;i++){const u=currentOffers[i],b=currentOfferButtons[i];b.setAttribute('data-kind',u.automation?'automation':u.weaponLegend?'legendary':u.mythic?'mythic':u.hybrid?'hybrid':'ordinary');}$('draft-copy').textContent=p.loadoutChosen?'Shape the instrument. A path at rank 10 unlocks its Legendary.':'BLK and SLC are equipped. Choose another weapon.';};
+ const render=renderOffers;renderOffers=function(){render();for(let i=0;i<currentOffers.length;i++){const u=currentOffers[i],b=currentOfferButtons[i];b.setAttribute('data-kind',u.automation?'automation':u.weaponLegend?'legendary':u.mythic?'mythic':u.hybrid?'hybrid':'ordinary');}$('draft-copy').textContent=p.loadoutChosen?'Shape the instrument. A path at rank 10 unlocks its Legendary.':'BMR and SLC are equipped. Choose another weapon.';};
  
 }
 function installConvergenceArt(){

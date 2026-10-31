@@ -25,9 +25,9 @@ function makeMemoryNodes(previous){
  });
  const amend=(id,values)=>Object.assign(nodes.find(n=>n.id==='r_'+id),values);
  amend('vector1',{description:'SLC cut and arrival explosion deal 20% more damage. Does not grant shadows.'});
- amend('vector3',{name:'Pressure Mark',description:'BLK marks a surviving target for two seconds. Its next SLC, SWP, NAM, DRN or CLR hit consumes the mark for 25% more damage. Does not grant pierce.'});
+ amend('vector3',{name:'Pressure Mark',description:'BMR marks a surviving target for two seconds. Its next SLC, SWP, NAM, DRN or CLR hit consumes the mark for 25% more damage. Does not grant pierce.'});
  amend('vector4',{description:'Each manual SWP volley adds one perpendicular crossing pass at 70% damage. Automatic sweeps do not gain this extra pass.'});
- amend('vector5',{condition:'Requires the Legion Mythic during a run.',description:'Legion shadows release a radial BLK volley on arrival. This node improves unlocked shadows; it never grants them.'});
+ amend('vector5',{condition:'Requires the Legion Mythic during a run.',description:'Legion shadows release a radial BMR volley on arrival. This node improves unlocked shadows; it never grants them.'});
  amend('thermal1',{name:'Thermal Coupler',description:'After manually firing SWP, CLR charges 35% faster for four seconds. Does not grant lingering fire.'});
  amend('thermal2',{condition:'Requires a source of lingering fire during a run.',description:'Fire scorches a victim for 1.2 seconds. Subsequent hits from any weapon deal 20% more damage while scorched.'});
  amend('thermal3',{condition:'Requires a source of lingering fire during a run.',description:'Burning kills restore 0.5 vitality, at most once every 0.1 seconds. Maximum five vitality per second.'});
@@ -50,7 +50,7 @@ function makeMemoryNodes(previous){
  amend('command1',{description:'The opening draft displays all four weapon blueprints. Your first acquired weapon also receives one Common Force adaptation.'});
  amend('command2',{condition:'Requires DRN Automation during a run.'});
  amend('command3',{condition:'Requires SWP Automation during a run.'});
- amend('command4',{description:'Each acquired weapon adds 0.75 seconds to manual DRN deployment, including BLK and SLC. Automatic hunter shots keep their separate cycle.'});
+ amend('command4',{description:'Each acquired weapon adds 0.75 seconds to manual DRN deployment, including BMR and SLC. Automatic hunter shots keep their separate cycle.'});
  amend('command5',{condition:'Requires at least one Automation during a run.'});
  amend('command6',{description:'Every 250 elite kills add an activation to your least-invested owned weapon except SLC. DRN also gains a hunter shot. Existing weapon limits apply.'});
  return nodes;

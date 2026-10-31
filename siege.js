@@ -19,7 +19,7 @@ function captureUpgradeBinding(e){
  meta.settings.upgradeKey=e.code;bindingUpgrade=false;saveMeta();$('setting-upgrade-key').textContent=upgradeKeyLabel();updateBank();updateSiegeControlCopy();return true;
 }
 function updateSiegeControlCopy(){
- const k=upgradeKeyLabel();$('foot').children[0]&&($('foot').children[0].textContent='WASD MOVE · LMB BLK · RMB POINT SWP · SPACE SLC · Q NAM · DOUBLE LMB + HOLD CLR · R DRN · '+k+' UPGRADES · TAB DAMAGE · ` DEV PAUSE · ESC SETTINGS');
+ const k=upgradeKeyLabel();$('foot').children[0]&&($('foot').children[0].textContent='WASD MOVE · LMB BMR · RMB POINT SWP · SPACE SLC · Q NAM · DOUBLE LMB + HOLD CLR · R DRN · '+k+' UPGRADES · TAB DAMAGE · ` DEV PAUSE · ESC SETTINGS');
  $('upgrade-bank').setAttribute('aria-label','Press '+k+' to choose all '+pendingUpgrades+' banked upgrades');
 }
 function openRunSettingsBase(){settingsReturn=['play','pause'].includes(state)?'pause':'menu';if(settingsReturn==='pause'){state='settings';cancelAim();mouse.down=false;$('paused').classList.add('hidden');}openScreen('settings-screen');$('setting-upgrade-key').textContent=upgradeKeyLabel();$('setting-sound').checked=meta.settings.sound;$('setting-shake').checked=meta.settings.shake;$('setting-flourishes').checked=meta.settings.flourishes;}

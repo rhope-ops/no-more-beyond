@@ -191,7 +191,7 @@ function finishRelic(win){
  const lastRun=meta.runs.at(-1);if(lastRun){lastRun.totalDamage=total;lastRun.peakDps=peakDps;lastRun.weaponDamage=Array.from(weaponTotals);saveMeta();}
  cancelAim();state='end';$('end').classList.remove('hidden');$('pause').classList.add('hidden');
  $('endtag').textContent=win?'DISCHARGE COMPLETE':'SIGNAL LOST';$('endtitle').innerHTML=win?'No more.<br>Beyond.':'Signal lost.';
- const rows=[['SURVIVAL',format(seconds)+' / 15:00'],['LVL',String(level)],['ELIMINATED',kills.toLocaleString()],['TOTAL DAMAGE',formatDps(total)],['PEAK DPS',formatDps(peakDps)],['STRONGEST WEAPON',total>0?ledgerNames[bestWeapon]:'-']];
+ const rows=[['SURVIVAL',format(seconds)+' / 15:00'],['LVL',String(level)],['ELIMINATED',kills.toLocaleString()],['TOTAL DAMAGE',formatDps(total)],['PEAK DPS',formatDps(peakDps)],['STRONGEST WEAPON',total>0?(GAME.weaponLabels[ledgerNames[bestWeapon]]||ledgerNames[bestWeapon]):'-']];
  $('summary').innerHTML='<div class="result-echoes"><strong>+'+earned.toLocaleString()+'</strong><span>ECHOES RECOVERED</span></div><dl class="result-stats">'+rows.map(q=>'<div><dt>'+q[0]+'</dt><dd>'+q[1]+'</dd></div>').join('')+'</dl><div class="result-wallet">'+meta.echoes.toLocaleString()+' ECHOES AVAILABLE</div>';
  best=Math.max(best,kills);try{localStorage.setItem('nmb-best',best);}catch{}
 }
