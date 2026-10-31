@@ -1,9 +1,9 @@
 /* WORLD system: live behavior consolidated from layered legacy files.
    Functions named X__Module are former wrapper layers, called in their original nesting order by X. */
 function spireHeight(r){return r.ringRidge?r.h:spireHeight__base(r);}
-function updateHives__Ring(dt){const cap=Math.min(24,1+Math.floor(roundElapsed()/45)),live=[...hives.values()].filter(h=>!h.destroyed).length,threshold=nextKillEruption;if(live>=cap)nextKillEruption=Infinity;updateHives__base(dt);if(live>=cap)nextKillEruption=threshold;}
+function updateHives__Ring(dt){const S=GAME.spires,cap=Math.min(S.maxLive,1+Math.floor(roundElapsed()/S.liveEvery)),live=[...hives.values()].filter(h=>!h.destroyed).length,threshold=nextKillEruption;if(live>=cap)nextKillEruption=Infinity;updateHives__base(dt);if(live>=cap)nextKillEruption=threshold;}
 function updateHives(dt){if(!designFinalBoss)return updateHives__Ring(dt);}
-function wallRadius__base(){return Math.min(210,p.drnRange*.62)*Math.min(1,droneAge/.4);}
+function wallRadius__base(){const w=GAME.abilities.drone.wall;return Math.min(w.max,p.drnRange*w.range)*Math.min(1,droneAge/w.grow);}
 function wallRadius(){return wallRadius__base()*(p?.designOrbitRadius||1);}
 function closestRelicLoot__base(x,y){
  const cx=Math.floor(x/64),cy=Math.floor(y/64);let best=null,bestD=Infinity;
@@ -94,12 +94,12 @@ function drawLandingSky(){
  ctx.restore();
 }
 function updateConvergenceWorld(dt){
- if(!designFinalBoss&&time>=nextCommanderAt){if(auraSources.filter(e=>e.hp>0&&e.bossKind<0).length<2){const candidate=enemies.find(e=>e.hp>0&&e.elite&&e.emerge<=0&&e.bossKind<0&&!e.auraMask);if(candidate){allowCommander=true;assignAura(candidate);allowCommander=false;}}nextCommanderAt=time+(time<240?75:55)+Math.random()*20;}
+ const C=GAME.enemyCombat;if(!designFinalBoss&&time>=nextCommanderAt){const M=C.commanders;if(auraSources.filter(e=>e.hp>0&&e.bossKind<0).length<M.max){const candidate=enemies.find(e=>e.hp>0&&e.elite&&e.emerge<=0&&e.bossKind<0&&!e.auraMask);if(candidate){allowCommander=true;assignAura(candidate);allowCommander=false;}}nextCommanderAt=time+(time<M.lateAt?M.earlyInterval:M.lateInterval)+Math.random()*M.jitter;}
 
- shieldFieldClock-=dt;if(shieldFieldClock<=0){shieldFieldClock=.25;rebuildShieldFields();}
- for(const e of shieldEnemies){if(e.hp<=0||e.indivisible)continue;if(e.shieldHP<e.shieldMax&&time>=e.shieldBrokenUntil&&time-e.shieldLastHit>3)e.shieldHP=Math.min(e.shieldMax,e.shieldHP+e.shieldMax*.12*dt);}
- primeClock+=dt;if(primeClock>=.1){const d=primeClock;primeClock=0;for(let i=primeUnits.length-1;i>=0;i--){const e=primeUnits[i];if(e.hp<=0)primeUnits.splice(i,1);else reactPrime(e,d);}}
- for(let i=artilleryShells.length-1;i>=0;i--){const s=artilleryShells[i];s.life-=dt;if(s.life<=0&&!s.hit){s.hit=true;s.blast=.3;if(designInsideHex(p.x-s.x,p.y-s.y,s.radius+p.radius)&&p.inv<=0){receivePlayerDamage(27,true);p.inv=.6;if(p.hp<=0)finish(false);}}if(s.hit&&(s.blast-=dt)<=0)artilleryShells.splice(i,1);}
+ shieldFieldClock-=dt;if(shieldFieldClock<=0){shieldFieldClock=C.shields.rebuildEvery;rebuildShieldFields();}
+ for(const e of shieldEnemies){if(e.hp<=0||e.indivisible)continue;if(e.shieldHP<e.shieldMax&&time>=e.shieldBrokenUntil&&time-e.shieldLastHit>C.shields.regenDelay)e.shieldHP=Math.min(e.shieldMax,e.shieldHP+e.shieldMax*C.shields.regenRate*dt);}
+ primeClock+=dt;if(primeClock>=C.primeTick){const d=primeClock;primeClock=0;for(let i=primeUnits.length-1;i>=0;i--){const e=primeUnits[i];if(e.hp<=0)primeUnits.splice(i,1);else reactPrime(e,d);}}
+ for(let i=artilleryShells.length-1;i>=0;i--){const s=artilleryShells[i];s.life-=dt;if(s.life<=0&&!s.hit){const A=C.artillery;s.hit=true;s.blast=A.blast;if(designInsideHex(p.x-s.x,p.y-s.y,s.radius+p.radius)&&p.inv<=0){receivePlayerDamage(A.damage,true);p.inv=A.invulnerable;if(p.hp<=0)finish(false);}}if(s.hit&&(s.blast-=dt)<=0)artilleryShells.splice(i,1);}
 }
 function updateSiegeWorld(dt){
  updateSiegeBosses(dt);if(designFinalBoss){const r=rocks.find(r=>r.finalSpire);if(r){const h=hives.get(hiveKey(r));if(h)h.rise=Math.min(GAME.spires.riseTime,(time-r.designBorn)*GAME.spires.riseTime/1.6);if(time-r.designBorn>3.4&&!r.designTransformed){r.designTransformed=true;r.r=0;r.h=0;if(h)for(const key of h.bodyCells||[]){const bucket=spireBodyGrid.get(key);if(bucket){const i=bucket.indexOf(r);if(i>=0)bucket.splice(i,1);}}floorDirty=true;}}return;}
@@ -109,37 +109,57 @@ function updateSiegeWorld(dt){
 function updateSiegeSwarm(dt){
  const list=enemies,player=p,px=p.x,py=p.y,tick=aiTick,sqrt=Math.sqrt,mark=markGridDirty,resolve=resolveRocks,shots=hostile,now=time,sine=swarmSine,live=liveVortices,pull=applyNabPull;
  const huge=list.length>30000,dense=list.length>10000;
+ // Tunables hoisted out of the per-enemy loop.
+ const C=GAME.enemyCombat,fireRange=C.fireRange,hostileLimit=C.hostileLimit,SN=C.sniper,CO=C.conclave,AR=C.artillery,OR=C.orbitRange,CD=C.contactDamage,gap=GAME.swarmTuning.separationGap,push=C.separationForce,knockDrag=C.knockDrag;
  for(let i=0;i<list.length;i++){
   const e=list[i];if(e.hp<=0||e.captured||e.bossKind>=0)continue;
   const dx=px-e.x,dy=py-e.y,d2=dx*dx+dy*dy,stride=huge?(d2>1000000?32:d2>250000?16:d2>30000?8:4):dense?(d2>1000000?16:d2>250000?8:4):d2>1000000?8:d2>250000?4:list.length>1000?2:1;
   if((e.id&(stride-1))!==(tick&(stride-1)))continue;const step=dt*stride;
   if(e.emerge>0){e.emerge=e.hive?.destroyed?0:Math.max(0,e.emerge-step/e.crawlDuration);if(e.emerge===0){mark(e);if(e.hive)e.hive.crawlers=Math.max(0,e.hive.crawlers-1);}continue;}
-  if(e.knockTime>0){e.knockTime=Math.max(0,e.knockTime-step);e.x+=e.knockX*step;e.y+=e.knockY*step;const drag=Math.exp(-step*3);e.knockX*=drag;e.knockY*=drag;}
+  if(e.knockTime>0){e.knockTime=Math.max(0,e.knockTime-step);e.x+=e.knockX*step;e.y+=e.knockY*step;const drag=Math.exp(-step*knockDrag);e.knockX*=drag;e.knockY*=drag;}
   else{
    const d=sqrt(d2)||1;let ux=dx/d,uy=dy/d,stutter=.85+Math.max(0,sine[((now*5+e.phase)*325.949)&2047])*.3;
    if(e.prime&&e.primeState==='evade'){ux=e.evadeX;uy=e.evadeY;stutter=1.6;}
    else if(e.formation){const g=e.formation,fx=g.x+e.formationOffsetX-e.x,fy=g.y+e.formationOffsetY-e.y,fd=sqrt(fx*fx+fy*fy)||1;if(g.type===1){ux=dx/d+fx/fd*.35;uy=dy/d+fy/fd*.35;}else{ux=fx/fd;uy=fy/fd;stutter*=Math.min(1,fd/18);}}
-   else if(e.type===4&&d<390||e.type===6&&d<330||e.type===7&&d<550){const sign=e.id%2?1:-1,tx=ux;ux=-uy*.85*sign-tx*.25;uy=tx*.85*sign-uy*.25;}
+   else if(e.type===4&&d<OR[4]||e.type===6&&d<OR[6]||e.type===7&&d<OR[7]){const sign=e.id%2?1:-1,tx=ux;ux=-uy*.85*sign-tx*.25;uy=tx*.85*sign-uy*.25;}
    if(e.type===1){const z=sine[((now*7+e.phase)*325.949)&2047]*.8,ox=ux;ux-=uy*z;uy+=ox*z;}if(e.type===1||e.type===5)stutter*=1.2;
    const speed=e.speed*(now<e.stasisUntil?e.stasisFactor:1);e.x+=ux*speed*stutter*step;e.y+=uy*speed*stutter*step;e.fire-=step;
-   if(d<780&&e.fire<=0){
-    if(e.type===4&&shots.length<1800){shots.push({x:e.x,y:e.y,vx:dx/d*205,vy:dy/d*205,life:4,age:0,kind:'sniper',sourceId:e.id});e.fire=2.8+(e.id%5)*.1;}
-    else if(e.type===6){fireConclave(e);e.fire=e.formation?Math.max(.2,3.8-(time-e.formation.born)%3.8):3.4;}
-    else if(e.type===7){if(launchArtillery(e))e.fire=4.7+(e.id%3)*.18;else e.fire=.35;}
+   if(d<fireRange&&e.fire<=0){
+    if(e.type===4&&shots.length<hostileLimit){shots.push({x:e.x,y:e.y,vx:dx/d*SN.speed,vy:dy/d*SN.speed,life:SN.life,age:0,kind:'sniper',sourceId:e.id});e.fire=SN.interval+(e.id%5)*SN.jitter;}
+    else if(e.type===6){fireConclave(e);e.fire=e.formation?Math.max(CO.minInterval,CO.formationInterval-(time-e.formation.born)%CO.formationInterval):CO.interval;}
+    else if(e.type===7){if(launchArtillery(e))e.fire=AR.interval+(e.id%3)*AR.jitter;else e.fire=AR.retry;}
    }
   }
   if(live&&pull(e,step))continue;
   resolve(e,e.r*.7);
   // A couple of stable neighbors, rather than an all-pairs repulsion pass.
-  const b=e.gridBucket;if(b&&b.length>1){for(let k=0;k<2;k++){const q=b[(e.id+k*7)%b.length];if(q===e||q.hp<=0||q.captured)continue;const x=e.x-q.x,y=e.y-q.y,d=x*x+y*y,min=e.r+q.r+5;if(d>0&&d<min*min){const len=sqrt(d),force=(min-len)*step*4/len;e.x+=x*force;e.y+=y*force;}}}
+  const b=e.gridBucket;if(b&&b.length>1){for(let k=0;k<2;k++){const q=b[(e.id+k*7)%b.length];if(q===e||q.hp<=0||q.captured)continue;const x=e.x-q.x,y=e.y-q.y,d=x*x+y*y,min=e.r+q.r+gap;if(d>0&&d<min*min){const len=sqrt(d),force=(min-len)*step*push/len;e.x+=x*force;e.y+=y*force;}}}
   if(!e.gridBucket||e.x<e.cellX||e.x>=e.cellX+32||e.y<e.cellY||e.y>=e.cellY+32)mark(e);
   if(e.hit>0)e.hit=Math.max(0,e.hit-step);
-  if(d2<(e.r+player.radius)**2&&player.inv<=0){receivePlayerDamage(e.giant?40:e.prime?28:e.elite?24:14);player.inv=.65+(ringRank('phase5')?.25:0);shake=10;if(player.hp<=0){finish(false);return false;}}
+  if(d2<(e.r+player.radius)**2&&player.inv<=0){receivePlayerDamage(e.giant?CD.giant:e.prime?CD.prime:e.elite?CD.elite:CD.normal);player.inv=C.contactInvulnerable+(ringRank('phase5')?.25:0);shake=C.contactShake;if(player.hp<=0){finish(false);return false;}}
  }
  return true;
 }
 function spawnConvergenceFormation(){return null;}
-function drawConvergenceHostiles(){ctx.save();for(const kind of ['sniper','pulse','other']){ctx.beginPath();for(const b of hostile){if(!visible(b.x,b.y,40)||(b.kind==='sniper'?'sniper':b.kind==='pulse'?'pulse':'other')!==kind)continue;const d=Math.hypot(b.vx,b.vy)||1;if(kind==='pulse'){ctx.moveTo(b.x+3,b.y);ctx.arc(b.x,b.y,3,0,Math.PI*2);}else{const len=kind==='sniper'?27:9;ctx.moveTo(b.x-b.vx/d*len,b.y-b.vy/d*len);ctx.lineTo(b.x+b.vx/d*3,b.y+b.vy/d*3);}}const core=(kind==='sniper'?2.5:2)/cameraZoom;ctx.strokeStyle='#ff1a3c55';ctx.lineWidth=core*2.6;ctx.stroke();ctx.strokeStyle=kind==='sniper'?'#ff1a3c':'#ff2d4b';ctx.lineWidth=core;ctx.stroke();}ctx.restore();}
+// Enemy shots: one pass sorts visible shots into three paths (sniper streaks, pulse dots, other streaks), then each path
+// gets a soft halo stroke and a bright core stroke. Above GAME.presentation.hostileGlowLimit shots the halo is skipped:
+// it is a 2.6x-wide stroke, the main pixel cost at 4K with ~1,800 shots (FPS first; the red core stays).
+function drawConvergenceHostiles(){
+ const n=hostile.length;if(!n)return;
+ const glow=n<=GAME.presentation.hostileGlowLimit,z=cameraZoom,px=p?.x||0,py=p?.y||0,hw=W/2+40,hh=H/2+40;
+ const sniper=new Path2D(),pulse=new Path2D(),other=new Path2D();let ns=0,np=0,no=0;
+ for(let i=0;i<n;i++){const b=hostile[i],dx=b.x-px,dy=b.y-py;
+  if(Math.abs(.866*(dx-dy)*z)>=hw||Math.abs(.5*(dx+dy)*z)>=hh)continue; // same test as visible(x,y,40)
+  if(b.kind==='pulse'){pulse.moveTo(b.x+3,b.y);pulse.arc(b.x,b.y,3,0,Math.PI*2);np++;continue;}
+  const d=Math.hypot(b.vx,b.vy)||1,ux=b.vx/d,uy=b.vy/d;
+  if(b.kind==='sniper'){sniper.moveTo(b.x-ux*27,b.y-uy*27);sniper.lineTo(b.x+ux*3,b.y+uy*3);ns++;}
+  else{other.moveTo(b.x-ux*9,b.y-uy*9);other.lineTo(b.x+ux*3,b.y+uy*3);no++;}
+ }
+ ctx.save();
+ const pass=(path,count,width,color)=>{if(!count)return;const core=width/z;if(glow){ctx.strokeStyle='#ff1a3c55';ctx.lineWidth=core*2.6;ctx.stroke(path);}ctx.strokeStyle=color;ctx.lineWidth=core;ctx.stroke(path);};
+ pass(sniper,ns,2.5,'#ff1a3c');pass(pulse,np,2,'#ff2d4b');pass(other,no,2,'#ff2d4b');
+ ctx.restore();
+}
 function drawConvergenceArtillery(){ctx.save();for(const s of artilleryShells){if(!visible(s.x,s.y,100))continue;ctx.globalAlpha=s.hit?Math.max(0,s.blast/.3):.85;designHex(s.x,s.y,s.radius);ctx.fillStyle='#db18352b';ctx.fill();ctx.strokeStyle='#ff536b';ctx.lineWidth=2/cameraZoom;ctx.stroke();designHex(s.x,s.y,6/cameraZoom);ctx.stroke();}ctx.restore();}
 function drawShields(){drawConvergenceShields();drawConvergencePrimeMarkers();}
 function shieldBlocks(e,source,x=p.x,y=p.y){return source!=='cataclysm'&&!!findBlockingShield(e,x,y);}

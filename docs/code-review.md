@@ -67,7 +67,23 @@ Each item is committed separately. A session that stops mid-way resumes from the
 **2c. Targeted legacy retirement check (2026-10-30)**
 - [x] Run `deadcode.py unreferenced` on `card-copy.js`, `ring.js` and `design.js`, and `layers.py report`: no removals identified in those files. `card-copy.js` remains on the live card-rendering path (including `cardCopyRank` consumers in the editor overlay and Xenoform faces); 270 rendered rank cases confirmed usage and identical text. Retained the file and script tag. The layer tool's separate `siege.js` declaration candidate is outside this check's requested files and was not removed. See `AGENTS.md` for evidence and handoff.
 
-**3.** Adaptive-resolution hysteresis after a real-device benchmark.
+**3.** Adaptive-resolution hysteresis. Real-device data now exists (bench/README.md "Real device"): late game dropped quality to 70–75% while draw cost 15 ms/frame. Fix the draw cost first (5.1), then retune `adaptResolution` (performance.js) so it doesn't oscillate.
+
+**4. Easy tweaking (next, 2026-10-30)** — goal: the user changes a number and previews it in seconds.
+- [x] 4.1 (`tuning.js`, Shift+T) Live tuning panel (developer key): edits any `GAME.*` value in-game, applies on next run/immediately, persists in localStorage, exports a diff to paste into chat. Bounded, no per-frame cost when closed.
+- [~] 4.2 Inline numbers → `catalog.js`: sweep `weapon-*.js`, `system-*.js`, `drafting.js` for hard-coded tunables (damage, radii, timings, colours) and move them to `GAME`; equivalence must hold.
+  - [x] All six weapons (`GAME.abilities.*`), drafting (`GAME.families`, `GAME.drafting`, `GAME.mythics`), legendaries (`GAME.legends`), hybrids (`GAME.hybrids`), combat (`GAME.player`, OVR), enemy attacks and swarm movement (`GAME.enemyCombat`, hoisted out of the hot loop). Chrono is one value (`GAME.shared.chrono.scale`).
+  - [ ] Remaining: `system-bosses.js` attack patterns, `system-ui.js`/`system-saves.js` numbers, drawing constants (pixel sizes, colours) left inline on purpose; legacy skill-node gains (`ringRank('bastion3')` etc.) left in place until those nodes are confirmed live or dead.
+  - Findings: `GAME.swarmTuning.clrCharge` is overwritten at runtime by `takeOffer` (it is CLR's current charge time, not a tunable; move to `p`). `siegeRankLimit` caps only precision/fortune/accumulation while `draftAllowed` caps all seven families. Event Horizon's mass-growth branch in `captureNab__Convergence` never runs (ranks zeroed by `captureNab`). `dilation-model.mjs` OVR state machine is unused (HUD imports only `arc`).
+- [~] 4.3 (NAM, CLR, combat done: 18 of 53 chain functions; see AGENTS.md) Fold each `X` + `X__Module` chain into one readable function per owner file (equivalence-checked), and move the ~43 startup-assigned functions to declarations.
+- [ ] 4.4 Move remaining live functions out of legacy files (`design.js`, `ring.js`, `siege.js`, `relic.js`, `pressure.js`, ...) into owners; `levelCost` (design.js) → drafting/progression owner. Retire `card-copy.js` via a card-text consolidation (it is still live; see 2c).
+- [ ] 4.5 Update CODEMAP after each move.
+
+**5. Performance and fixes**
+- [~] 5.1 (v47: enemy-shot halo skipped above `GAME.presentation.hostileGlowLimit` = 600 shots; headless microbench at 1,800 shots: 13.4 → 6.1 ms per draw at 1080p, 16.7 → 7.6 ms at 4K, −54%; the single-pass rewrite alone saved nothing, the halo was the whole cost; pixel-identical below the limit. Next suspect: swarm draw.) Late-game draw cost (15 ms/frame at 7–10k enemies + 1,800 enemy shots on a 4K screen). Use the user's Shift+P draw breakdown; suspects: v39 enemy-shot halo (second wide stroke), swarm draw. Prefer reduced fidelity over frame loss.
+- [ ] 5.2 GPT audit top items (docs/audit/performance.md): batch canvas state changes; specialise common enemy update; BLK broad-phase; dirty-list grid; DRN (partly done in v42).
+- [ ] 5.3 Allocation review items: pool sniper/reflection projectiles, scratch buffers for other `ringList` callers, pool NAM cores and sweep descriptors, replace `.filter().length` counters.
+
 
 A full rewrite is not recommended: the game works, and incremental consolidation removes most of the cost with far less regression risk.
 

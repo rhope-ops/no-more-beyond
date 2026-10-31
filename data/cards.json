@@ -1468,8 +1468,8 @@
     "rank": 2,
     "rows": [
      {
-      "after": "2",
-      "before": "1",
+      "after": "3",
+      "before": "2",
       "label": "PROJECTILES"
      }
     ],
@@ -1478,43 +1478,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "3",
+       "before": "2",
        "label": "PROJECTILES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "3",
+       "before": "2",
        "label": "PROJECTILES"
       }
      ],
      "2": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "5",
+       "before": "3",
        "label": "PROJECTILES"
       }
      ],
      "3": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "5",
+       "before": "3",
        "label": "PROJECTILES"
       }
      ],
      "4": [
       {
-       "after": "4",
-       "before": "1",
+       "after": "7",
+       "before": "4",
        "label": "PROJECTILES"
       }
      ],
      "5": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "8",
+       "before": "6",
        "label": "PROJECTILES"
       }
      ]
@@ -1525,8 +1525,8 @@
     "rank": 3,
     "rows": [
      {
-      "after": "2",
-      "before": "1",
+      "after": "4",
+      "before": "3",
       "label": "PROJECTILES"
      }
     ],
@@ -1535,43 +1535,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "4",
+       "before": "3",
        "label": "PROJECTILES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "4",
+       "before": "3",
        "label": "PROJECTILES"
       }
      ],
      "2": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "7",
+       "before": "5",
        "label": "PROJECTILES"
       }
      ],
      "3": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "7",
+       "before": "5",
        "label": "PROJECTILES"
       }
      ],
      "4": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "8",
+       "before": "7",
        "label": "PROJECTILES"
       }
      ],
      "5": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ]
@@ -1582,8 +1582,8 @@
     "rank": 4,
     "rows": [
      {
-      "after": "2",
-      "before": "1",
+      "after": "5",
+      "before": "4",
       "label": "PROJECTILES"
      }
     ],
@@ -1592,43 +1592,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "5",
+       "before": "4",
        "label": "PROJECTILES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "5",
+       "before": "4",
        "label": "PROJECTILES"
       }
      ],
      "2": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "8",
+       "before": "7",
        "label": "PROJECTILES"
       }
      ],
      "3": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "8",
+       "before": "7",
        "label": "PROJECTILES"
       }
      ],
      "4": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "5": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ]
@@ -1639,8 +1639,8 @@
     "rank": 5,
     "rows": [
      {
-      "after": "2",
-      "before": "1",
+      "after": "6",
+      "before": "5",
       "label": "PROJECTILES"
      }
     ],
@@ -1649,43 +1649,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "6",
+       "before": "5",
        "label": "PROJECTILES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "6",
+       "before": "5",
        "label": "PROJECTILES"
       }
      ],
      "2": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "3": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "4": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "5": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ]
@@ -1696,8 +1696,8 @@
     "rank": 6,
     "rows": [
      {
-      "after": "1",
-      "before": "1",
+      "after": "8",
+      "before": "8",
       "label": "PROJECTILES"
      }
     ],
@@ -1706,43 +1706,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "7",
+       "before": "6",
        "label": "PROJECTILES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "7",
+       "before": "6",
        "label": "PROJECTILES"
       }
      ],
      "2": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "3": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "4": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "5": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ]
@@ -1753,8 +1753,8 @@
     "rank": 7,
     "rows": [
      {
-      "after": "1",
-      "before": "1",
+      "after": "8",
+      "before": "8",
       "label": "PROJECTILES"
      }
     ],
@@ -1763,43 +1763,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "8",
+       "before": "7",
        "label": "PROJECTILES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "8",
+       "before": "7",
        "label": "PROJECTILES"
       }
      ],
      "2": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "3": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "4": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "5": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ]
@@ -1810,8 +1810,8 @@
     "rank": 8,
     "rows": [
      {
-      "after": "1",
-      "before": "1",
+      "after": "8",
+      "before": "8",
       "label": "PROJECTILES"
      }
     ],
@@ -1820,43 +1820,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "1": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "2": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "3": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "4": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "5": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ]
@@ -1867,8 +1867,8 @@
     "rank": 9,
     "rows": [
      {
-      "after": "1",
-      "before": "1",
+      "after": "8",
+      "before": "8",
       "label": "PROJECTILES"
      }
     ],
@@ -1877,43 +1877,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "1": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "2": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "3": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "4": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "5": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ]
@@ -1924,8 +1924,8 @@
     "rank": 10,
     "rows": [
      {
-      "after": "1",
-      "before": "1",
+      "after": "8",
+      "before": "8",
       "label": "PROJECTILES"
      }
     ],
@@ -1934,43 +1934,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "1": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "2": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "3": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "4": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ],
      "5": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "8",
+       "before": "8",
        "label": "PROJECTILES"
       }
      ]
@@ -3621,8 +3621,8 @@
     "rank": 2,
     "rows": [
      {
-      "after": "1",
-      "before": "0",
+      "after": "2",
+      "before": "1",
       "label": "FOLLOW-UP RUPTURES"
      }
     ],
@@ -3631,43 +3631,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "1",
-       "before": "0",
+       "after": "2",
+       "before": "1",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "1": [
       {
-       "after": "1",
-       "before": "0",
+       "after": "2",
+       "before": "1",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "2": [
       {
-       "after": "2",
-       "before": "0",
+       "after": "4",
+       "before": "2",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "3": [
       {
-       "after": "2",
-       "before": "0",
+       "after": "4",
+       "before": "2",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "4": [
       {
-       "after": "3",
-       "before": "0",
+       "after": "6",
+       "before": "3",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "5": [
       {
-       "after": "5",
-       "before": "0",
+       "after": "10",
+       "before": "5",
        "label": "FOLLOW-UP RUPTURES"
       }
      ]
@@ -3678,8 +3678,8 @@
     "rank": 3,
     "rows": [
      {
-      "after": "1",
-      "before": "0",
+      "after": "3",
+      "before": "2",
       "label": "FOLLOW-UP RUPTURES"
      }
     ],
@@ -3688,43 +3688,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "1",
-       "before": "0",
+       "after": "3",
+       "before": "2",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "1": [
       {
-       "after": "1",
-       "before": "0",
+       "after": "3",
+       "before": "2",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "2": [
       {
-       "after": "2",
-       "before": "0",
+       "after": "6",
+       "before": "4",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "3": [
       {
-       "after": "2",
-       "before": "0",
+       "after": "6",
+       "before": "4",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "4": [
       {
-       "after": "3",
-       "before": "0",
+       "after": "9",
+       "before": "6",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "5": [
       {
-       "after": "2",
-       "before": "0",
+       "after": "12",
+       "before": "10",
        "label": "FOLLOW-UP RUPTURES"
       }
      ]
@@ -3735,8 +3735,8 @@
     "rank": 4,
     "rows": [
      {
-      "after": "1",
-      "before": "0",
+      "after": "4",
+      "before": "3",
       "label": "FOLLOW-UP RUPTURES"
      }
     ],
@@ -3745,43 +3745,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "1",
-       "before": "0",
+       "after": "4",
+       "before": "3",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "1": [
       {
-       "after": "1",
-       "before": "0",
+       "after": "4",
+       "before": "3",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "2": [
       {
-       "after": "2",
-       "before": "0",
+       "after": "8",
+       "before": "6",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "3": [
       {
-       "after": "2",
-       "before": "0",
+       "after": "8",
+       "before": "6",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "4": [
       {
-       "after": "3",
-       "before": "0",
+       "after": "12",
+       "before": "9",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "5": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ]
@@ -3792,8 +3792,8 @@
     "rank": 5,
     "rows": [
      {
-      "after": "1",
-      "before": "0",
+      "after": "5",
+      "before": "4",
       "label": "FOLLOW-UP RUPTURES"
      }
     ],
@@ -3802,43 +3802,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "1",
-       "before": "0",
+       "after": "5",
+       "before": "4",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "1": [
       {
-       "after": "1",
-       "before": "0",
+       "after": "5",
+       "before": "4",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "2": [
       {
-       "after": "2",
-       "before": "0",
+       "after": "10",
+       "before": "8",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "3": [
       {
-       "after": "2",
-       "before": "0",
+       "after": "10",
+       "before": "8",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "4": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "5": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ]
@@ -3849,8 +3849,8 @@
     "rank": 6,
     "rows": [
      {
-      "after": "2",
-      "before": "0",
+      "after": "12",
+      "before": "10",
       "label": "FOLLOW-UP RUPTURES"
      }
     ],
@@ -3859,43 +3859,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "1",
-       "before": "0",
+       "after": "6",
+       "before": "5",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "1": [
       {
-       "after": "1",
-       "before": "0",
+       "after": "6",
+       "before": "5",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "2": [
       {
-       "after": "2",
-       "before": "0",
+       "after": "12",
+       "before": "10",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "3": [
       {
-       "after": "2",
-       "before": "0",
+       "after": "12",
+       "before": "10",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "4": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "5": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ]
@@ -3906,8 +3906,8 @@
     "rank": 7,
     "rows": [
      {
-      "after": "0",
-      "before": "0",
+      "after": "12",
+      "before": "12",
       "label": "FOLLOW-UP RUPTURES"
      }
     ],
@@ -3916,43 +3916,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "1",
-       "before": "0",
+       "after": "7",
+       "before": "6",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "1": [
       {
-       "after": "1",
-       "before": "0",
+       "after": "7",
+       "before": "6",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "2": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "3": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "4": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "5": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ]
@@ -3963,8 +3963,8 @@
     "rank": 8,
     "rows": [
      {
-      "after": "0",
-      "before": "0",
+      "after": "12",
+      "before": "12",
       "label": "FOLLOW-UP RUPTURES"
      }
     ],
@@ -3973,43 +3973,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "1",
-       "before": "0",
+       "after": "8",
+       "before": "7",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "1": [
       {
-       "after": "1",
-       "before": "0",
+       "after": "8",
+       "before": "7",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "2": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "3": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "4": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "5": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ]
@@ -4020,8 +4020,8 @@
     "rank": 9,
     "rows": [
      {
-      "after": "0",
-      "before": "0",
+      "after": "12",
+      "before": "12",
       "label": "FOLLOW-UP RUPTURES"
      }
     ],
@@ -4030,43 +4030,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "1",
-       "before": "0",
+       "after": "9",
+       "before": "8",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "1": [
       {
-       "after": "1",
-       "before": "0",
+       "after": "9",
+       "before": "8",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "2": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "3": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "4": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "5": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ]
@@ -4077,8 +4077,8 @@
     "rank": 10,
     "rows": [
      {
-      "after": "0",
-      "before": "0",
+      "after": "12",
+      "before": "12",
       "label": "FOLLOW-UP RUPTURES"
      }
     ],
@@ -4087,43 +4087,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "3",
-       "before": "0",
+       "after": "12",
+       "before": "9",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "1": [
       {
-       "after": "3",
-       "before": "0",
+       "after": "12",
+       "before": "9",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "2": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "3": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "4": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ],
      "5": [
       {
-       "after": "0",
-       "before": "0",
+       "after": "12",
+       "before": "12",
        "label": "FOLLOW-UP RUPTURES"
       }
      ]
@@ -6105,8 +6105,8 @@
     "rank": 2,
     "rows": [
      {
-      "after": "2",
-      "before": "1",
+      "after": "3",
+      "before": "2",
       "label": "DRONES"
      }
     ],
@@ -6115,43 +6115,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "3",
+       "before": "2",
        "label": "DRONES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "3",
+       "before": "2",
        "label": "DRONES"
       }
      ],
      "2": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "5",
+       "before": "3",
        "label": "DRONES"
       }
      ],
      "3": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "5",
+       "before": "3",
        "label": "DRONES"
       }
      ],
      "4": [
       {
-       "after": "4",
-       "before": "1",
+       "after": "7",
+       "before": "4",
        "label": "DRONES"
       }
      ],
      "5": [
       {
-       "after": "6",
-       "before": "1",
+       "after": "11",
+       "before": "6",
        "label": "DRONES"
       }
      ]
@@ -6162,8 +6162,8 @@
     "rank": 3,
     "rows": [
      {
-      "after": "2",
-      "before": "1",
+      "after": "4",
+      "before": "3",
       "label": "DRONES"
      }
     ],
@@ -6172,43 +6172,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "4",
+       "before": "3",
        "label": "DRONES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "4",
+       "before": "3",
        "label": "DRONES"
       }
      ],
      "2": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "7",
+       "before": "5",
        "label": "DRONES"
       }
      ],
      "3": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "7",
+       "before": "5",
        "label": "DRONES"
       }
      ],
      "4": [
       {
-       "after": "4",
-       "before": "1",
+       "after": "10",
+       "before": "7",
        "label": "DRONES"
       }
      ],
      "5": [
       {
-       "after": "6",
-       "before": "1",
+       "after": "16",
+       "before": "11",
        "label": "DRONES"
       }
      ]
@@ -6219,8 +6219,8 @@
     "rank": 4,
     "rows": [
      {
-      "after": "2",
-      "before": "1",
+      "after": "5",
+      "before": "4",
       "label": "DRONES"
      }
     ],
@@ -6229,43 +6229,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "5",
+       "before": "4",
        "label": "DRONES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "5",
+       "before": "4",
        "label": "DRONES"
       }
      ],
      "2": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "9",
+       "before": "7",
        "label": "DRONES"
       }
      ],
      "3": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "9",
+       "before": "7",
        "label": "DRONES"
       }
      ],
      "4": [
       {
-       "after": "4",
-       "before": "1",
+       "after": "13",
+       "before": "10",
        "label": "DRONES"
       }
      ],
      "5": [
       {
-       "after": "6",
-       "before": "1",
+       "after": "21",
+       "before": "16",
        "label": "DRONES"
       }
      ]
@@ -6276,8 +6276,8 @@
     "rank": 5,
     "rows": [
      {
-      "after": "2",
-      "before": "1",
+      "after": "6",
+      "before": "5",
       "label": "DRONES"
      }
     ],
@@ -6286,43 +6286,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "6",
+       "before": "5",
        "label": "DRONES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "6",
+       "before": "5",
        "label": "DRONES"
       }
      ],
      "2": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "11",
+       "before": "9",
        "label": "DRONES"
       }
      ],
      "3": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "11",
+       "before": "9",
        "label": "DRONES"
       }
      ],
      "4": [
       {
-       "after": "4",
-       "before": "1",
+       "after": "16",
+       "before": "13",
        "label": "DRONES"
       }
      ],
      "5": [
       {
-       "after": "4",
-       "before": "1",
+       "after": "24",
+       "before": "21",
        "label": "DRONES"
       }
      ]
@@ -6333,8 +6333,8 @@
     "rank": 6,
     "rows": [
      {
-      "after": "3",
-      "before": "1",
+      "after": "13",
+      "before": "11",
       "label": "DRONES"
      }
     ],
@@ -6343,43 +6343,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "7",
+       "before": "6",
        "label": "DRONES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "7",
+       "before": "6",
        "label": "DRONES"
       }
      ],
      "2": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "13",
+       "before": "11",
        "label": "DRONES"
       }
      ],
      "3": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "13",
+       "before": "11",
        "label": "DRONES"
       }
      ],
      "4": [
       {
-       "after": "4",
-       "before": "1",
+       "after": "19",
+       "before": "16",
        "label": "DRONES"
       }
      ],
      "5": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "24",
+       "before": "24",
        "label": "DRONES"
       }
      ]
@@ -6390,8 +6390,8 @@
     "rank": 7,
     "rows": [
      {
-      "after": "3",
-      "before": "1",
+      "after": "15",
+      "before": "13",
       "label": "DRONES"
      }
     ],
@@ -6400,43 +6400,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "8",
+       "before": "7",
        "label": "DRONES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "8",
+       "before": "7",
        "label": "DRONES"
       }
      ],
      "2": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "15",
+       "before": "13",
        "label": "DRONES"
       }
      ],
      "3": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "15",
+       "before": "13",
        "label": "DRONES"
       }
      ],
      "4": [
       {
-       "after": "4",
-       "before": "1",
+       "after": "22",
+       "before": "19",
        "label": "DRONES"
       }
      ],
      "5": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "24",
+       "before": "24",
        "label": "DRONES"
       }
      ]
@@ -6447,8 +6447,8 @@
     "rank": 8,
     "rows": [
      {
-      "after": "3",
-      "before": "1",
+      "after": "17",
+      "before": "15",
       "label": "DRONES"
      }
     ],
@@ -6457,43 +6457,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "9",
+       "before": "8",
        "label": "DRONES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "9",
+       "before": "8",
        "label": "DRONES"
       }
      ],
      "2": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "17",
+       "before": "15",
        "label": "DRONES"
       }
      ],
      "3": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "17",
+       "before": "15",
        "label": "DRONES"
       }
      ],
      "4": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "24",
+       "before": "22",
        "label": "DRONES"
       }
      ],
      "5": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "24",
+       "before": "24",
        "label": "DRONES"
       }
      ]
@@ -6504,8 +6504,8 @@
     "rank": 9,
     "rows": [
      {
-      "after": "3",
-      "before": "1",
+      "after": "19",
+      "before": "17",
       "label": "DRONES"
      }
     ],
@@ -6514,43 +6514,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "10",
+       "before": "9",
        "label": "DRONES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "10",
+       "before": "9",
        "label": "DRONES"
       }
      ],
      "2": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "19",
+       "before": "17",
        "label": "DRONES"
       }
      ],
      "3": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "19",
+       "before": "17",
        "label": "DRONES"
       }
      ],
      "4": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "24",
+       "before": "24",
        "label": "DRONES"
       }
      ],
      "5": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "24",
+       "before": "24",
        "label": "DRONES"
       }
      ]
@@ -6561,8 +6561,8 @@
     "rank": 10,
     "rows": [
      {
-      "after": "6",
-      "before": "1",
+      "after": "24",
+      "before": "19",
       "label": "DRONES"
      }
     ],
@@ -6571,43 +6571,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "4",
-       "before": "1",
+       "after": "13",
+       "before": "10",
        "label": "DRONES"
       }
      ],
      "1": [
       {
-       "after": "4",
-       "before": "1",
+       "after": "13",
+       "before": "10",
        "label": "DRONES"
       }
      ],
      "2": [
       {
-       "after": "6",
-       "before": "1",
+       "after": "24",
+       "before": "19",
        "label": "DRONES"
       }
      ],
      "3": [
       {
-       "after": "6",
-       "before": "1",
+       "after": "24",
+       "before": "19",
        "label": "DRONES"
       }
      ],
      "4": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "24",
+       "before": "24",
        "label": "DRONES"
       }
      ],
      "5": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "24",
+       "before": "24",
        "label": "DRONES"
       }
      ]
@@ -8630,8 +8630,8 @@
     "rank": 2,
     "rows": [
      {
-      "after": "2",
-      "before": "1",
+      "after": "3",
+      "before": "2",
       "label": "CORES"
      }
     ],
@@ -8640,43 +8640,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "3",
+       "before": "2",
        "label": "CORES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "3",
+       "before": "2",
        "label": "CORES"
       }
      ],
      "2": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "5",
+       "before": "3",
        "label": "CORES"
       }
      ],
      "3": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "5",
+       "before": "3",
        "label": "CORES"
       }
      ],
      "4": [
       {
-       "after": "4",
-       "before": "1",
+       "after": "7",
+       "before": "4",
        "label": "CORES"
       }
      ],
      "5": [
       {
-       "after": "6",
-       "before": "1",
+       "after": "11",
+       "before": "6",
        "label": "CORES"
       }
      ]
@@ -8687,8 +8687,8 @@
     "rank": 3,
     "rows": [
      {
-      "after": "2",
-      "before": "1",
+      "after": "4",
+      "before": "3",
       "label": "CORES"
      }
     ],
@@ -8697,43 +8697,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "4",
+       "before": "3",
        "label": "CORES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "4",
+       "before": "3",
        "label": "CORES"
       }
      ],
      "2": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "7",
+       "before": "5",
        "label": "CORES"
       }
      ],
      "3": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "7",
+       "before": "5",
        "label": "CORES"
       }
      ],
      "4": [
       {
-       "after": "4",
-       "before": "1",
+       "after": "10",
+       "before": "7",
        "label": "CORES"
       }
      ],
      "5": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "12",
+       "before": "11",
        "label": "CORES"
       }
      ]
@@ -8744,8 +8744,8 @@
     "rank": 4,
     "rows": [
      {
-      "after": "2",
-      "before": "1",
+      "after": "5",
+      "before": "4",
       "label": "CORES"
      }
     ],
@@ -8754,43 +8754,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "5",
+       "before": "4",
        "label": "CORES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "5",
+       "before": "4",
        "label": "CORES"
       }
      ],
      "2": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "9",
+       "before": "7",
        "label": "CORES"
       }
      ],
      "3": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "9",
+       "before": "7",
        "label": "CORES"
       }
      ],
      "4": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "12",
+       "before": "10",
        "label": "CORES"
       }
      ],
      "5": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ]
@@ -8801,8 +8801,8 @@
     "rank": 5,
     "rows": [
      {
-      "after": "2",
-      "before": "1",
+      "after": "6",
+      "before": "5",
       "label": "CORES"
      }
     ],
@@ -8811,43 +8811,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "6",
+       "before": "5",
        "label": "CORES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "6",
+       "before": "5",
        "label": "CORES"
       }
      ],
      "2": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "11",
+       "before": "9",
        "label": "CORES"
       }
      ],
      "3": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "11",
+       "before": "9",
        "label": "CORES"
       }
      ],
      "4": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ],
      "5": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ]
@@ -8858,8 +8858,8 @@
     "rank": 6,
     "rows": [
      {
-      "after": "2",
-      "before": "1",
+      "after": "12",
+      "before": "11",
       "label": "CORES"
      }
     ],
@@ -8868,43 +8868,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "7",
+       "before": "6",
        "label": "CORES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "7",
+       "before": "6",
        "label": "CORES"
       }
      ],
      "2": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "12",
+       "before": "11",
        "label": "CORES"
       }
      ],
      "3": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "12",
+       "before": "11",
        "label": "CORES"
       }
      ],
      "4": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ],
      "5": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ]
@@ -8915,8 +8915,8 @@
     "rank": 7,
     "rows": [
      {
-      "after": "1",
-      "before": "1",
+      "after": "12",
+      "before": "12",
       "label": "CORES"
      }
     ],
@@ -8925,43 +8925,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "8",
+       "before": "7",
        "label": "CORES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "8",
+       "before": "7",
        "label": "CORES"
       }
      ],
      "2": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ],
      "3": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ],
      "4": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ],
      "5": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ]
@@ -8972,8 +8972,8 @@
     "rank": 8,
     "rows": [
      {
-      "after": "1",
-      "before": "1",
+      "after": "12",
+      "before": "12",
       "label": "CORES"
      }
     ],
@@ -8982,43 +8982,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "9",
+       "before": "8",
        "label": "CORES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "9",
+       "before": "8",
        "label": "CORES"
       }
      ],
      "2": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ],
      "3": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ],
      "4": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ],
      "5": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ]
@@ -9029,8 +9029,8 @@
     "rank": 9,
     "rows": [
      {
-      "after": "1",
-      "before": "1",
+      "after": "12",
+      "before": "12",
       "label": "CORES"
      }
     ],
@@ -9039,43 +9039,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "10",
+       "before": "9",
        "label": "CORES"
       }
      ],
      "1": [
       {
-       "after": "2",
-       "before": "1",
+       "after": "10",
+       "before": "9",
        "label": "CORES"
       }
      ],
      "2": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ],
      "3": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ],
      "4": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ],
      "5": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ]
@@ -9086,8 +9086,8 @@
     "rank": 10,
     "rows": [
      {
-      "after": "1",
-      "before": "1",
+      "after": "12",
+      "before": "12",
       "label": "CORES"
      }
     ],
@@ -9096,43 +9096,43 @@
     "tierRows": {
      "0": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "12",
+       "before": "10",
        "label": "CORES"
       }
      ],
      "1": [
       {
-       "after": "3",
-       "before": "1",
+       "after": "12",
+       "before": "10",
        "label": "CORES"
       }
      ],
      "2": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ],
      "3": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ],
      "4": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ],
      "5": [
       {
-       "after": "1",
-       "before": "1",
+       "after": "12",
+       "before": "12",
        "label": "CORES"
       }
      ]

@@ -5,7 +5,6 @@ const spireArt=[],beamArt=new Map(),SPIRE_LEVELS=5;
 
 
 
-function updateAutomaticArsenal(dt){if(!p.autoArsenal||state!=='play'||drop>0)return;autoCastWarmup=Math.max(0,autoCastWarmup-dt);if(autoCastWarmup>0||automaticBurstUsed||dashAim||nabAim||laser||pathAim||clrHolding)return;if(hasWeapon('DRN')&&p.drnCd<=0&&droneLife<=0&&deployDrone())automaticBurstUsed=true;}
 function buildBeamArt(color){const c=document.createElement('canvas');c.width=192;c.height=48;const g=c.getContext('2d'),grad=g.createLinearGradient(0,0,0,48);grad.addColorStop(0,color+'00');grad.addColorStop(.28,color+'28');grad.addColorStop(.46,color+'b0');grad.addColorStop(.5,'#ffffffff');grad.addColorStop(.54,color+'b0');grad.addColorStop(.72,color+'28');grad.addColorStop(1,color+'00');g.fillStyle=grad;g.fillRect(0,0,192,48);g.globalCompositeOperation='destination-in';const ends=g.createLinearGradient(0,0,192,0);ends.addColorStop(0,'#0000');ends.addColorStop(.04,'#000');ends.addColorStop(.94,'#000');ends.addColorStop(1,'#0000');g.fillStyle=ends;g.fillRect(0,0,192,48);return c;}
 
 

@@ -1,6 +1,6 @@
 /* Gameplay registry: stable IDs/nicknames and tunable counts for rapid iteration. */
 const GAME = {
-  version: 43,
+  version: 47,
   art:{nick:'Ashen Relic / Obsidian Array',pilotFacings:8,probeTypes:8,spireStages:4,blackHoleFrames:16,crawlerDraw:128,plateDebrisDraw:36,openingZoom:2.35},
   enclosure:{nick:'The Enclosing Machine',radius:1280,wall:1380,revealAt:720},
   compoundDraft:{families:['Force','Multiplicity','Precision','Vitality','Plating','Mobility','Assimilation','Precognition'],weaponVariants:16,sharedVariants:5,hybrids:4,mythics:6,legendaries:12,affinityPerCard:.2,affinityMaximum:3},
@@ -12,18 +12,57 @@ const GAME = {
   powerCurve:[[0,250],[180,1000],[360,6000],[540,30000],[720,200000],[900,1000000]],
   giants:{limit:48,monolithScale:8,colossusScale:16,monolithHp:80,colossusHp:350},
   dpsTiers:[{name:'BASE',at:0},{name:'KILO',at:1000},{name:'MEGA',at:1000000},{name:'GIGA',at:1000000000},{name:'TERA',at:1000000000000},{name:'PETA',at:1000000000000000},{name:'EXA',at:1000000000000000000}],
-  presentation:{nick:'Signal',pilotScale:.22,flourishSwarm:1500,audioVoices:12,blockVoices:3,distantSpirePixels:55,palette:{thermal:'#53d5e3',phase:'#73dce9',channel:'#53cddd',hostile:'#e29b90'}},
-  progression:{xpModel:'kill-earned',killReward:{base:.18,atEnd:.32},nick:'Echoes',startingCurrency:3,initialXp:24,killsPerEcho:25,secondsPerEcho:60,victoryBonus:10,historyLimit:50,skillRanks:1,skillNodes:54,skillClusters:9,treeSchema:30},
+  presentation:{nick:'Signal',hostileGlowLimit:600,pilotScale:.22,flourishSwarm:1500,audioVoices:12,blockVoices:3,distantSpirePixels:55,palette:{thermal:'#53d5e3',phase:'#73dce9',channel:'#53cddd',hostile:'#e29b90'}},
+  progression:{xpModel:'kill-earned',killReward:{base:.18,atEnd:.32},
+   // Level curve (user, 2026-10-30): about LVL 60 at 15:00 (raised from 50), fast early, slowing past the halfway mark.
+   // Total EXP to reach level L = finalXp * ((L-1)/(level-1))^exponent; fitted to simulated EXP income (x1.5).
+   levelCurve:{level:60,finalXp:626000,exponent:3.88,minimum:2}, // minimum 2 EXP: LVL 2 after about 11 kills
+   nick:'Echoes',startingCurrency:3,initialXp:2,killsPerEcho:25,secondsPerEcho:60,victoryBonus:10,historyLimit:50,skillRanks:1,skillNodes:54,skillClusters:9,treeSchema:30},
   rarityNicks:['Common','Uncommon','Rare','Epic','Legendary','Mythic'],
   abilities: {
-    drone:{name:'DRN',nick:'DRN',range:190,width:5,damage:42,cooldown:14,duration:5},
-    block: {name:'BLK',nick:'BLK',damage:32,interval:.085,projectiles:1},
-    sweep: {autoDamage:460,name:'SWP',nick:'SWP',range:420,width:14,cooldown:9},
-    slice: {name:'SLC',nick:'SLC',range:300,width:5,cooldown:5,damage:470,blastRadius:85,blastDamage:280},
-    path:{name:'CLR',nick:'CLR',range:360,width:65,damage:640,cooldown:9,duration:5},
-    nab: {name:'NAM',nick:'NAM',range:260,radius:110,cooldown:14,damage:18,damagePerUnit:1.8,flight:.55,pullDuration:2,xpReduction:0}
+    drone:{name:'DRN',nick:'DRN',range:190,width:5,damage:42,cooldown:14,duration:5,
+     wall:{max:210,range:.62,grow:.4}, // orbit radius = min(max, range x DRN range), grows in over 0.4 s
+     orbitPeriod:2,tick:.05,damageRate:5,ringStep:.32,mythicRings:3,drawLimit:24, // one orbit per period; orbit damage = damage x damageRate per second
+     hit:{pad:8,arc:.15,arcMinRadius:30,searchScale:1.65,searchPad:60}, // laser hit test around each orbit ring
+     micro:{radius:.55,damage:.5,spin:2.5,tick:.08,drawScale:.62}, // automated inner orbit
+     sniper:{range:1.7,speed:1000,maxLife:1.5,lifePad:50,damage:5,orbit:28,spin:.5}, // hunter shots from the idle drones
+     intercept:{pad:6,mythicRadius:1.64,nullTime:.25,reflect:{speed:460,life:1.5,autoDamage:.5,limit:1800}}, // shield rank 2 reflects
+     convergentOrbit:{damage:.35,life:.3}, // Convergent Orbit node: closing ring when the orbit ends
+     nodes:{core:.2,overclock:1.5,optics:.12,horizon:.04,autonomy:1.5,cycle:.08,convergence:.04,pyre:16,fireDuration:3}}, // legacy skill-tree node gains
+    block: {name:'BLK',nick:'BLK',damage:32,interval:.085,projectiles:1,
+     speed:720,life:.65,maxVolley:16,widthScale:.45,maxWidth:2.5,spreadPerRound:.055,maxSpread:.5, // volley shape
+     railDamage:2.5,railPierce:2,muzzleFlash:.045,penetratorDamage:1.2, // Vector Rail charge, Penetrator node
+     echo:{offset:13,flash:.07}, // Postcognition echo rounds fire from beside the pilot
+     ricochet:{radius:250,damage:.35,life:.4}, // Ricochet Lattice node
+     fragments:{limit:1600,perFrame:120,spread:.32,life:.5}}, // Short Division children (budgeted per frame)
+    sweep: {autoDamage:460,name:'SWP',nick:'SWP',range:420,width:14,cooldown:9,
+     energy:100,aimDeadzone:4,wallInset:4,minDrag:18,fanSpread:.038,recastDelay:.15, // energy per charge/cast; pixels; radians between fan paths; seconds
+     travel:.12,linger:.45,widthDamageBonus:.3,heatDamage:1.75,fireWidth:.6, // sweep travel/fade seconds; +30% damage per +100% width
+     autoCastLimit:12,autoLinkLimit:12,autoEchoLimit:16,autoFx:.28,
+     auto:{cooldown:18,cycleCut:.1,coreBonus:.25,links:4,firstDelay:.35}, // legacy skill nodes swpControl/swpCycle/swpCore/swpLinks
+     ionTrace:{power:.15,limit:576}}, // Ion Trace node: lingering path damage
+    slice: {name:'SLC',nick:'SLC',range:300,width:5,cooldown:5,damage:470,blastRadius:85,blastDamage:280,
+     minRecharge:.10,maxRefund:.9,invulnerable:.8,effectLife:.4, // recharge floor and refund cap (Recurrence milestones), i-frames after a cast
+     returnVector:{damage:.25,window:.6}, // Return Vector node: free recast back along the path within the window
+     shadows:{limit:64,minRange:.6,rangeSpread:.4,duration:.45,durationSpread:.25}}, // shadow cuts: range/duration as fraction of dash range / seconds
+    path:{name:'CLR',nick:'CLR',range:360,width:65,damage:640,cooldown:9,duration:5, // cone angle: GAME.swarmTuning.clrAngle at this width, capped at clrMaxAngle
+     minStrength:.08,baseDamage:.35,beamLife:.6, // release needs 8% charge; damage scales from 35% (no charge) to 100% (full)
+     doubleClick:{window:.3,distance:40}, // seconds, pixels between the two clicks
+     aftershock:{limit:12,damage:.65,delay:.17},mythicRepeats:2, // mythic repeats hit at full damage before the aftershocks
+     pressureLance:{fullCharge:.99,length:1.25,width:3,damage:.25}, // Pressure Lance node: full-charge line past the cone
+     field:{grow:.45,push:6}}, // legacy path field: grows over 0.45 s, pushes enemies 6 px past its edge
+    nab: {name:'NAM',nick:'NAM',range:260,radius:110,cooldown:14,damage:18,damagePerUnit:1.8,flight:.55,pullDuration:2,xpReduction:0,
+     massDamage:8,massExponent:.5,captureTick:.05, // detonation = damage + captured^massExponent * massDamage * perUnit
+     castLimit:12,coresPerSide:16,wallInset:4,manualSpread:{angle:2.399,maxRadius:.9,step:.45}, // multi-cast placement (golden angle)
+     knock:{captured:{offset:24,speed:540,time:.65},nearby:{speed:420,time:.5}}, // survivors are thrown out of the vortex
+     burst:{life:.6,limit:8},shake:{manual:22,auto:5},
+     resonance:{max:20,duration:2}, // NAM crit stacks
+     mythic:{cycles:2,radius:1.12,delay:.2}, // NAM mythic: the vortex re-forms twice
+     tidalWake:{radius:1.25,damage:.20}, // Tidal Wake node: final detonation adds a wider ring
+     repeat:{age:1.45,radiusCap:1.5}, // re-formed vortex: starts at this age, radius capped at x nabRadius
+     thermalJets:{count:3,width:22,duration:4,damage:40}}
   },
-  shared: {chrono:{nick:'Chrono',scale:.12},xp:{nick:'Fragments',pickupRadius:180,normal:1,heavy:3,boss:30},overcharge:{nick:'Over',duration:12,multiplier:2},limits:{enemies:60000,particles:180,fxPerFrame:40,powerups:4,crawlersPerHive:100,birthsPerFrame:120,loot:768,lootCell:16,deathCleanupPerFrame:768}},
+  shared: {chrono:{nick:'Chrono',scale:.001},xp:{nick:'Fragments',pickupRadius:180,normal:1,heavy:3,boss:30},overcharge:{nick:'Over',duration:12,multiplier:2},limits:{enemies:60000,particles:180,fxPerFrame:40,powerups:4,crawlersPerHive:100,birthsPerFrame:120,loot:768,lootCell:16,deathCleanupPerFrame:768}},
   powerupPacing:{firstDropAfter:15,earlyFactor:.4,rampSeconds:120,earlyGap:18,lateGap:10,jitter:8},
   powerups: [],
   probes: [
@@ -39,14 +78,62 @@ const GAME = {
   probeHealth:{min:.75,max:1.3},
   elites:{nick:'Elite',unlockKills:20,chance:.09,stepKills:120,chanceStep:.02,maxChance:.25,health:4,scale:1.35},
   spireTypes:[{nick:'Basalt Hive',type:-1,color:'#eb7842',shape:0},{nick:'Shard Foundry',type:0,color:'#8de5ce',shape:1},{nick:'Skitter Needle',type:1,color:'#dcdf7d',shape:2},{nick:'Prism Forge',type:2,color:'#e5a977',shape:3},{nick:'Dart Crucible',type:5,color:'#ed8172',shape:4}],
-  spires:{healthSeconds:240,minimumSustain:18,rubbleSeconds:6,nick:'Hive',firstKillThreshold:25,baseThresholdStep:35,stepPerHive:15,riseTime:3,hatchInterval:.08,hatchBatch:10},
+  spires:{maxLive:24,liveEvery:45,healthSeconds:240,minimumSustain:18,rubbleSeconds:6,nick:'Hive',firstKillThreshold:25,baseThresholdStep:35,stepPerHive:15,riseTime:3,hatchInterval:.08,hatchBatch:10},
   upgradeNicks:{'Longer sweep':'SWP Reach','Broad sweep':'SWP Width','Orbital relay':'SWP Tempo','Longer slice':'SLC Reach','Wider incision':'SLC Width','Rapid convergence':'SLC Tempo','Heavy thought':'BLK Power','Nervous system':'BLK Tempo','Split intention':'BLK Split','Hollow point':'BLK Pierce','Longer stride':'Stride','Borrowed body':'Vitality','Gravity of grief':'Magnet','Quiet repair':'Regen','Bone lattice':'Armor','Cruel precision':'Crit','Long arc':'NAM Reach','Event horizon':'NAM Horizon','Fast reactor':'NAM Tempo','Critical mass':'NAM Power'}
 };
 
 GAME.nevenite={capacity:100,starting:100,costs:{SLC:30,CLR:50,NAM:75,OVR:100},lootLimit:384,manualNAM:true}; // costs provisional: design doc: Resources, NVN; open item O-04
 
 // Approved OVR resource and timing contract.
-GAME.abilities.overdrive={name:"Overdrive",nick:"OVR",key:"O",capacity:2,nvnCost:100,rechargeRatio:3,aimScale:.001};
+GAME.abilities.overdrive={name:"Overdrive",nick:"OVR",key:"O",capacity:2,nvnCost:100,rechargeRatio:3,bubbleRadius:306,minWorldSpeed:.01,rampExponent:8}; // aiming speed is GAME.shared.chrono.scale // bubbleRadius also in dilation-model.mjs (ES module)
+
+// Legendary per-rank tables, indexed by rank (index 0 = not owned).
+// Enemy attacks and swarm movement (system-world.js). Separation gap is GAME.swarmTuning.separationGap.
+GAME.enemyCombat={
+ contactDamage:{normal:14,elite:24,prime:28,giant:40},contactInvulnerable:.65,contactShake:10,
+ fireRange:780,hostileLimit:1800, // enemies only shoot inside this distance; hostile shot budget
+ sniper:{speed:205,life:4,interval:2.8,jitter:.1}, // Seer (type 4) shots
+ conclave:{interval:3.4,formationInterval:3.8,minInterval:.2}, // type 6
+ artillery:{interval:4.7,jitter:.18,retry:.35,damage:27,invulnerable:.6,blast:.3}, // type 7 (warnings stay red)
+ orbitRange:{4:390,6:330,7:550}, // ranged types circle the player inside this distance
+ separationForce:4,knockDrag:3,
+ commanders:{max:2,earlyInterval:75,lateInterval:55,lateAt:240,jitter:20}, // command-field elites
+ shields:{regenDelay:3,regenRate:.12,rebuildEvery:.25},primeTick:.1
+};
+// Player damage model: taken = max(raw x minDamage, (raw - armor) x (1 - min(reductionCap, reductions))).
+// Armor percent is capped at GAME.families.plating.percentCap.
+GAME.player={minDamage:.12,reductionCap:.75,dpsRise:.20,dpsFall:.625}; // DPS readout eases up over 0.2 s, down over 0.625 s
+// Shared (non-weapon) card families: gain per rarity-power unit, and the rank cap for each family.
+GAME.families={
+ precision:{critPerPower:.02,critDamagePerPower:.20,baseCrit:.05,baseCritDamage:2,critCap:1},
+ assimilation:{xpPerPower:.07},
+ accumulation:{baseMagnet:120,maxBonus:2.4,rate:.32}, // magnet = base x (1 + maxBonus x (1 - e^(-ranks x rate)))
+ fortune:{luckPerPower:.12},
+ mobility:{speedPerPower:.065},
+ vitality:{maxPerPower:25,regenPerPower:.45,healPerPower:40},
+ plating:{armorPerPower:.9,percentPerPower:.035,percentCap:.55},
+ overflow:{powerPerPower:.08}, // all weapon power, offered once a path is mastered
+ rankCaps:{precision:10,accumulation:5,fortune:10,vitality:6,plating:5,mobility:4,assimilation:10}
+};
+// Offer pacing and one-off card effects.
+GAME.drafting={specialEvery:3, // a Legendary/Mythic/Automation card is forced into the offer every 3 drafts when eligible
+ offerWeight:{max:3,perRank:.2,guidedPerRank:.35,shared:1.15}, // weapon cards weigh more as the weapon is invested in
+ automationFirstDelay:.1,accumulationLegendRank:5,accumulationLegendMagnet:2,arenaCollectionRadius:3}; // radius in arena radii
+// Mythic card effects per weapon.
+GAME.mythics={BLK:{damage:1.5},SLC:{shadows:12},SWP:{autoPower:2,range:2},NAM:{damage:2,perUnit:2},DRN:{count:3,countCap:24,damage:2}};
+// Cross-weapon hybrid cards.
+GAME.hybrids={
+ orbitalCage:{rings:2,radius:1.4,radiusStep:.45,autoScale:.7,damage:4,delay:.12,delayStep:.18}, // SWP through the DRN wall: DRN rings
+ tidalShear:{width:1.6} // manual SWP through a NAM vortex detonates it along the path
+};
+GAME.legends={
+ terminalBloom:{blastPerEnemy:.05},
+ longGoodbye:{range:2,charges:2}, // SLC range x2 and a second charge
+ eventHorizon:{radiusGain:[2,1.5]}, // NAM radius x2 at rank 1, then x1.5 more at rank 2
+ tidalLock:{growthPerProjectile:.01}, // NAM radius and damage +1% per captured hostile projectile
+ refraction:{paths:[1,3,5,7],secondary:[1,.333,.666,1],mythicPaths:12,targets:2,delay:.12,stagger:.1,power:.65}, // SWP fan; shield refracts to 2 targets // SLC blast +5% per enemy inside it
+ shortDivision:{children:[0,2,3,5],parentDamage:[0,.25,.5,.75],extraGenerations:[0,0,1,2]}
+};
 
 // Three-path weapon upgrades (design doc: Weapon rules, Upgrade paths). Each weapon has Force, Generation and
 // Recurrence, each ranked 1-10. Gains scale with card rarity power; rank 10 is a capstone (x3).
@@ -57,7 +144,7 @@ GAME.paths={
  order:['force','generation','recurrence'],
  force:{power:.20,reach:.045,width:.05,slcBlast:.04,namPerUnit:.20}, // never count or speed
  generation:{ // count only
-  BLK:{stat:'count',max:8},NAM:{stat:'namCasts',max:12},DRN:{stat:'drnCount',max:24},CLR:{stat:'clrAftershocks',max:12},
+  BLK:{stat:'count'},NAM:{stat:'namCasts'},DRN:{stat:'drnCount'},CLR:{stat:'clrAftershocks'}, // no count caps (user, 2026-10-30); engine budgets still apply
   SLC:{milestoneOnly:true}, // PLACEHOLDER (O-07): arrival echoes at ranks 3/6/9 only
   SWP:{milestoneOnly:true}  // PLACEHOLDER (O-13): same-path recasts at ranks 3/6/9 only
  },

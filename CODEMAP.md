@@ -32,7 +32,8 @@ Read this before opening source files. It tells you which 2–3 files a task tou
 | System | Owning file | Notes |
 |---|---|---|
 | Game loop, input, base update/draw | `index.html` inline core | `frame()`, `update()`, `draw()` |
-| Tuning registry | `catalog.js` | All `GAME.*` constants, including `GAME.paths` (three-path ranks and milestones) |
+| Tuning registry | `catalog.js` | All `GAME.*` constants: `abilities.*` (per weapon), `paths` (three-path ranks/milestones), `legends`, `mythics`, `hybrids`, `families`, `drafting`, `player`, `enemyCombat`, `shared.chrono` |
+| Live tuning panel | `tuning.js` | Shift+T; edits `GAME.*`, saves overrides in localStorage `nmb-tuning-v1`, re-applied after installs by `tuningApplyLate()` in the core |
 | Drafting, offers, path ranks, milestones | `drafting.js` | Cards, eligibility, `takeOffer`, stat gains; rarity names in `progression.js` |
 | BLK / SLC / SWP / NAM / DRN / CLR | `weapon-blk.js` ... `weapon-clr.js` | Each weapon's live behavior and its milestone helpers |
 | World: terrain, spires, spawning, camera | `system-world.js` | |
@@ -62,6 +63,7 @@ Read this before opening source files. It tells you which 2–3 files a task tou
 - **Shift+P / F4**: performance snapshot (2 s draw breakdown, copied to clipboard)
 - **Shift+L**: bank 50 levels; **Shift+K**: gain 50 levels with random auto-picks
 - **Shift+B / Shift+1..4**: benchmark
+- **Shift+T**: live tuning panel (edit `GAME.*`, COPY DIFF for chat, RELOAD applies load-time values)
 
 <!-- GENERATED:BEGIN -->
 ## Load order
@@ -76,54 +78,55 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 4 | `card-art.js` | 261 | 1 | 1 |
 | 5 | `recursive-fractal.js` | 3 | 3 | 0 |
 | 6 | `start-fractal.js` | 3 | 3 | 0 |
-| 7 | `catalog.js` | 7 | 0 | 0 |
-| 8 | `arsenal.js` | 5 | 9 | 0 |
-| 9 | `performance.js` | 3 | 10 | 0 |
-| 10 | `progression.js` | 6 | 9 | 0 |
-| 11 | `expansion.js` | 8 | 8 | 0 |
-| 12 | `camera.js` | 0 | 3 | 0 |
-| 13 | `cataclysm.js` | 4 | 11 | 0 |
-| 14 | `power.js` | 2 | 6 | 0 |
-| 15 | `flourish.js` | 3 | 7 | 0 |
-| 16 | `drone.js` | 2 | 1 | 0 |
-| 17 | `orbital.js` | 3 | 2 | 0 |
-| 18 | `density.js` | 10 | 20 | 0 |
-| 19 | `moon.js` | 7 | 9 | 0 |
-| 20 | `refinement.js` | 4 | 6 | 0 |
-| 21 | `sculpt.js` | 7 | 8 | 0 |
-| 22 | `pressure.js` | 6 | 16 | 0 |
-| 23 | `ring.js` | 40 | 44 | 1 |
-| 24 | `relic.js` | 21 | 30 | 0 |
-| 25 | `siege.js` | 12 | 26 | 2 |
-| 26 | `siege-art.js` | 15 | 18 | 0 |
-| 27 | `convergence.js` | 12 | 18 | 1 |
-| 28 | `convergence-enemies.js` | 10 | 11 | 0 |
-| 29 | `convergence-art.js` | 6 | 11 | 2 |
-| 30 | `memory.js` | 17 | 20 | 0 |
-| 31 | `pyramid-data.js` | 18 | 0 | 0 |
-| 32 | `design.js` | 15 | 20 | 6 |
-| 33 | `drafting.js` | 12 | 19 | 0 |
-| 34 | `card-copy.js` | 12 | 4 | 1 |
-| 35 | `astral.js` | 18 | 19 | 0 |
-| 36 | `adaptive-swarm.js` | 6 | 16 | 0 |
-| 37 | `editor-copy.js` | 46 | 0 | 0 |
-| 38 | `nevenite.js` | 10 | 19 | 1 |
-| 39 | `fidelity.js` | 8 | 9 | 0 |
-| 40 | `live-optics.mjs` | 5 | 1 | 0 |
-| 41 | `live-hud.mjs` | 24 | 24 | 1 |
-| 42 | `live-interface.js` | 4 | 9 | 1 |
-| 43 | `weapon-blk.js` | 5 | 11 | 0 |
-| 44 | `weapon-slc.js` | 6 | 11 | 0 |
-| 45 | `weapon-swp.js` | 9 | 20 | 0 |
-| 46 | `weapon-nam.js` | 12 | 26 | 0 |
-| 47 | `weapon-drn.js` | 5 | 12 | 0 |
-| 48 | `weapon-clr.js` | 7 | 22 | 0 |
-| 49 | `system-world.js` | 16 | 42 | 0 |
-| 50 | `system-combat.js` | 11 | 30 | 0 |
-| 51 | `system-bosses.js` | 11 | 11 | 0 |
-| 52 | `system-saves.js` | 4 | 11 | 0 |
-| 53 | `system-ui.js` | 5 | 14 | 0 |
-| 54 | `index.html (inline core)` | 39 | 57 | 0 |
+| 7 | `catalog.js` | 8 | 0 | 0 |
+| 8 | `tuning.js` | 8 | 16 | 0 |
+| 9 | `arsenal.js` | 4 | 8 | 0 |
+| 10 | `performance.js` | 7 | 13 | 0 |
+| 11 | `progression.js` | 6 | 9 | 0 |
+| 12 | `expansion.js` | 8 | 8 | 0 |
+| 13 | `camera.js` | 0 | 3 | 0 |
+| 14 | `cataclysm.js` | 4 | 11 | 0 |
+| 15 | `power.js` | 2 | 6 | 0 |
+| 16 | `flourish.js` | 3 | 7 | 0 |
+| 17 | `drone.js` | 2 | 1 | 0 |
+| 18 | `orbital.js` | 3 | 2 | 0 |
+| 19 | `density.js` | 10 | 20 | 0 |
+| 20 | `moon.js` | 7 | 9 | 0 |
+| 21 | `refinement.js` | 4 | 6 | 0 |
+| 22 | `sculpt.js` | 7 | 8 | 0 |
+| 23 | `pressure.js` | 5 | 14 | 0 |
+| 24 | `ring.js` | 39 | 43 | 0 |
+| 25 | `relic.js` | 21 | 30 | 0 |
+| 26 | `siege.js` | 12 | 25 | 1 |
+| 27 | `siege-art.js` | 15 | 18 | 0 |
+| 28 | `convergence.js` | 12 | 18 | 0 |
+| 29 | `convergence-enemies.js` | 10 | 11 | 0 |
+| 30 | `convergence-art.js` | 6 | 11 | 2 |
+| 31 | `memory.js` | 17 | 20 | 0 |
+| 32 | `pyramid-data.js` | 18 | 0 | 0 |
+| 33 | `design.js` | 15 | 20 | 3 |
+| 34 | `drafting.js` | 12 | 20 | 0 |
+| 35 | `card-copy.js` | 12 | 4 | 1 |
+| 36 | `astral.js` | 18 | 19 | 0 |
+| 37 | `adaptive-swarm.js` | 6 | 16 | 0 |
+| 38 | `editor-copy.js` | 46 | 0 | 0 |
+| 39 | `nevenite.js` | 10 | 19 | 1 |
+| 40 | `fidelity.js` | 8 | 9 | 0 |
+| 41 | `live-optics.mjs` | 5 | 1 | 0 |
+| 42 | `live-hud.mjs` | 24 | 24 | 1 |
+| 43 | `live-interface.js` | 4 | 9 | 0 |
+| 44 | `weapon-blk.js` | 5 | 11 | 0 |
+| 45 | `weapon-slc.js` | 6 | 11 | 0 |
+| 46 | `weapon-swp.js` | 9 | 20 | 0 |
+| 47 | `weapon-nam.js` | 12 | 26 | 0 |
+| 48 | `weapon-drn.js` | 5 | 12 | 0 |
+| 49 | `weapon-clr.js` | 7 | 22 | 0 |
+| 50 | `system-world.js` | 16 | 43 | 0 |
+| 51 | `system-combat.js` | 11 | 31 | 0 |
+| 52 | `system-bosses.js` | 11 | 11 | 0 |
+| 53 | `system-saves.js` | 4 | 11 | 0 |
+| 54 | `system-ui.js` | 6 | 15 | 0 |
+| 55 | `index.html (inline core)` | 39 | 57 | 0 |
 
 Imported ES modules (via `live-hud.mjs`): `hud-model.mjs`, `hud-visuals.mjs`, `dilation-model.mjs`
 
@@ -137,5 +140,4 @@ Functions wrapped by 3+ files, in install order. The **last** file listed runs f
 
 | Function | Base | Wrapped by (install order) |
 |---|---|---|
-| `timeScale` | `arsenal.js` | `convergence.js` → `design.js` → `live-interface.js` |
 <!-- GENERATED:END -->

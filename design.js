@@ -72,7 +72,7 @@ function installDesignV33(){
  renderMemorySkills=designRenderSkills;showSkill=showMemorySkill=designShowSkill;memorySelected=SKILLS[0].id;
  
  installDrafting();GAME.design={version:33,pyramids:6,weaponNodes:78,utilityNodes:18,shortDivision:{children:[2,3,5],parentDamage:[.25,.5,.75],extraGenerations:[0,1,2]},sunshard:{paths:12,range:2,damage:2},diffraction:{area:'inside orbit',modes:['manual','micro']}};normalizeSiegeBuild=function(s){s.count=Math.max(1,Math.min(8,s.count||1));s.pierce=Math.max(1,Math.floor(s.pierce||1));};
- levelCost=l=>Math.round(12+1.5*(l-1)+.15*Math.pow(Math.max(0,l-1),1.3));
+ levelCost=l=>{const c=GAME.progression.levelCurve,n=c.level-1;return Math.max(c.minimum,Math.round(c.finalXp*(Math.pow(l/n,c.exponent)-Math.pow(Math.max(0,l-1)/n,c.exponent))));};
  
  $('start').onclick=start;$('again').onclick=start;
  criticalFactor=criticalSiege=()=>Math.random()<Math.min(1,p.sharedCrit||.05)?(p.sharedCritDamage||2):1;

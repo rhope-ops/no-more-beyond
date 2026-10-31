@@ -5,7 +5,7 @@ Rules for the code itself are in CLAUDE.md. This file covers how to pick up and 
 
 ## Git safety (every agent, no exceptions)
 A force-push rewrote `main`'s history on 2026-10-30. No code was lost, but other sessions' work can be erased this way. Rules:
-- **Never force-push.** No `--force`, `-f` or `--force-with-lease`, and never delete and re-push a branch. If a push is rejected, run `git pull --rebase origin main` and push again. If that still fails, stop and write the problem in `## Current task` for the user.
+- **Never force-push.** No `--force`, `-f` or `--force-with-lease`, and never delete and re-push a branch. If a push is rejected, run `git pull --rebase origin main` and push again. If that still fails, stop and write the problem in the Current task section at the end of this file for the user.
 - **Never rewrite pushed history.** No rebase, amend or reset of a commit that has been pushed.
 - **GPT (Codex) never pushes to `main`.** Push to your own `gpt/<topic>` branch; Claude reviews and merges.
 - **Add new files by default.** Do not edit a file outside your lane (see Lanes). If you need a change there, write the need in your task brief.
@@ -14,7 +14,7 @@ A force-push rewrote `main`'s history on 2026-10-30. No code was lost, but other
 
 ## Resume in 5 steps
 1. `git pull --rebase origin main`. Other sessions push here too.
-2. Read `## Current task` below, then `docs/code-review.md` "Plan and progress".
+2. Read the Current task section at the end, then `docs/code-review.md` "Plan and progress".
    Resume at the first unchecked item. If Current task names a half-finished step, finish or undo that first.
 3. Read `CLAUDE.md` (rules) and `CODEMAP.md` (where things live). Open only the files the task needs.
 4. Verify the starting point: `python3 tools/smoke.py` must pass before you change anything.
@@ -28,7 +28,7 @@ A force-push rewrote `main`'s history on 2026-10-30. No code was lost, but other
   behavior; this happened once (see commit 253f6d9).
 - For performance-sensitive changes: `python3 tools/bench.py bmr-4000`; compare simMs/drawMs
   to bench/README.md. Under 5% difference is noise.
-- Update `## Current task` below and tick the item in docs/code-review.md.
+- Update the Current task section at the end and tick the item in docs/code-review.md.
 - Commit with a clear message and push to main. Never leave work uncommitted at the end of a turn.
 
 ## If you stop mid-task
@@ -48,6 +48,7 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 | Card Editor rows from the game | GPT (Codex) | `gpt/card-rows` → pull request | See `docs/tasks/card-rows.md` (new files only) |
 | Targeted legacy retirement check | GPT (Codex) | done, merged 2026-10-30 | User-assigned check of `card-copy.js`, `ring.js`, `design.js`; retain live code and record findings |
 | Opening preview (GPT's visual take) | GPT (Codex) | `gpt/opening-preview` | `previews/opening-gpt.html` (new file only; no game code, no design doc) |
+| Art overhaul "Tactical Neon" | Claude | `art/tactical-neon` | `previews/art-style.html`, `docs/art-style.md`, `docs/tasks/art-overhaul.md`; preview artifact https://claude.ai/artifact/SSmM4Rs9k61XrTMRbcE82B. Style guide approved 2026-10-30; game integration not started (touches draw code: coordinate with 4.3 / 5.1). |
 | Opening preview (Claude's visual take) | Claude | `main` | `previews/opening-claude.html` (new file only; no game code, no design doc) |
 
 - If your work needs a change in another lane's files, don't make it: write the need in your task
@@ -76,15 +77,13 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 
 ## Current task
 <!-- Overwrite this section at every handoff. -->
-- Published: v43 (game artifact version 8). v40 keyboard benchmark, v41-42 Shift+P/F4 perf snapshot with 2 s draw breakdown, v42 DRN orbit-damage buffer reuse (equivalent), v43 Shift+L/K developer +50 levels.
-- Real device (user, 4K 144 Hz): benchmark scenarios fine; real late game (3:45-4:27, 7-10k enemies, 1,800 hostile shots) spends 15 ms/frame in draw. Waiting for a v42 Shift+P draw breakdown to pick the fix. Suspect: v39 hostile halo stroke and swarm draw.
-- Card Editor: 14 cards written back from GPT's data/card-rows.json (versions: BMR_force 2 "Before sync" + 3 "Sync", others 2 "Sync"); synced to data/cards.json (1cbac6f). Open: Generation per-rank rows at fixed baseline often show no gain (e.g. BLK projectiles 1 -> 1 at ranks 6-10) because count gains accumulate fractionally; ask the user whether rows should show cumulative values.
-- Open: level curve. Design says a successful run ends around LVL 100; user saw LVL 221 at 4:27. User wants early levels fast, slowing over time; need target levels at checkpoints before retuning levelCost (design.js) / XP.
-- Equivalence reference: 60dc0c4 (last commit with intended behavior changes). When you
-  intentionally change behavior, commit it on its own and make that commit the new reference.
-- Deadline: playable build republished by 16:00 CT on 2026-10-30. Done (v38).
-- Decisions recorded 2026-10-30: SLC/SWP Generation use placeholder values (flagged in the
-  design doc); Omniversal sits above Mythic with game-changing card effects; how it is earned
-  and its offer weight stay open (O-29), so Omniversal cards are never offered yet.
-- Opening previews (2026-10-30): Claude and GPT each build a separate visual preview of design.md §2 "Opening sequence" (`previews/opening-*.html`). Previews are not game code. The user compares them and picks; nothing is built into the game until they decide.
-- Next command: gh api repos/Duxalian/no-more-beyond/pulls (look for gpt/card-rows)
+- State (2026-10-30 ~19:15 CT): game artifact published at **v47** (artifact version 12; v47 = enemy-shot halo limit + 4.3 folds). Done this session: 4.1 live tuning panel (`tuning.js`, Shift+T); 4.2 for weapons, drafting, combat, enemy attacks (see docs/code-review.md 4.2 for the remaining scope and findings); Chrono unified; level curve LVL 60 at 15:00.
+- Equivalence reference: **7e05c74** (level curve 60) for `equiv.py` and all scenarios except `draw`; for the `draw` scenario use **386c2c1** (v47 shot halo) (it intentionally changes canvas call counts). Every later commit is behavior-identical to it (equiv + equiv_scenarios --fast passed at ef4b171).
+- User answers (2026-10-30): Chrono is 0.1% while aiming, OVR has its own curve (code was right; design.md §3 fixed). Level baseline LVL 60 at 15:00; user cannot yet define a "fair build" margin, more balance work later. Do not retune card power until O-33 margins exist.
+- 4.3 progress: NAM, CLR and combat chains folded (18 of 53). Remaining 35: system-world 11, system-saves 6, system-ui 5, system-bosses 5, index core 6, combat 2 (collectConvergencePowerup, playWeaponSound). Startup-assigned functions not started.
+- 5.1 progress: shot halo done (−54% shot draw at 1,800 shots). Next 5.1 suspect: swarm draw (`drawSwarm`/`submitDenseSwarm`); still want the user's real-device Shift+P at ~10:00 on v47.
+- Next, in order: finish 4.3, 4.4 legacy moves (also delete unused OVR state machine in dilation-model.mjs, keep its `arc`), 5.2/5.3, then 3 (adaptive resolution).
+- Card Editor: Generation rows still stale after v45 cap removal. Rerun `python3 tools/card_rows.py --merge <file>`, write back per CLAUDE.md "Card sync" step 5, then sync.
+- Bench baseline this machine (bmr-4000 headless): sim ≈5.0 ms, draw ≈1.6 ms (README numbers are from a different machine; always compare against a same-session worktree run).
+- Dev keys: Shift+T tuning; Shift+P/F4 perf snapshot; Shift+L/K +50 levels; Shift+B/1-4 benchmark.
+- Next command: python3 tools/smoke.py && python3 tools/equiv.py --ref 7e05c74

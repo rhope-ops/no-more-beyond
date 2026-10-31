@@ -1,6 +1,11 @@
 # Design document changelog
 History for `docs/design.md`. The design doc states only current truth; what changed, when and why lives here. Newest first.
 
+## October 30, 2026: synchronized artillery
+- Decided by Tyler: all Batteries fire on one shared beat; more Batteries make the combined hex field larger and denser. Every volley guarantees a partial walking route to safety and a longer safe gap reachable only by SLC. Impact hexes pulse around their perimeter and fade instead of fragmenting.
+- Updated the §11 Families row for Battery and added **Synchronized artillery [APPROVED]** under Artillery telegraphs. New open item O-34 holds the numeric values, seeded with the art-preview starting values.
+- Documentation only; the game code still uses dispersed artillery.
+
 ## October 30, 2026: BMR name (O-21 resolved)
 - Decided by Tyler: BMR is the rifle's name everywhere and replaces BLK. Removed O-21 from the register and its inline tag in §13 Art direction. The code and in-game menu still say BLK; the rename is a separate code task.
 - Documentation only.
@@ -59,3 +64,9 @@ User decision: the Force hard limits on the weapon sheets now record the in-game
 
 ## 2026-10-30: Enemy projectiles are neon red (v39)
 Built the APPROVED rule in section 11: every enemy projectile (sniper, pulse, other) is drawn neon red with a translucent halo, after particles, so it takes visual priority. tests/conformance hostiles-red now passes (30/30 sampled pixels red). Simulation unchanged (equiv EQUIVALENT); bench bmr-4000 draw 2.18 ms vs 2.28 ms at v38.
+
+## 2026-10-30: Level curve targets LVL 50 at 15:00 (v44)
+User decision: a full run ends around LVL 50 (was about 100; play reached LVL 221 by 4:27). Levels are fast early and slow past the halfway mark. Total EXP to reach level L = finalXp × ((L−1)/49)^4.94, fitted to simulated EXP income. Levels still come from kills only.
+
+## 2026-10-30: No Generation count caps; level curve shifted right (v45)
+User decision: Generation counts have no cap of their own (balance and engine budgets limit them); the weapon sheets' Generation caps are removed. LVL 2 now needs about 11 kills (2 EXP); the curve is shifted later (exponent 4.94 → 3.88): LVL 10 ≈ 1:20, 20 ≈ 3:50, 30 ≈ 7:05, 40 ≈ 10:50, 50 ≈ 15:00 at baseline kill income. With EXP-gain cards (same kills): about 54 at 15:00 with some Assimilation, about 63 with all.

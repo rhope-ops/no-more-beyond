@@ -106,7 +106,7 @@ Exact diagnostic copy and any numeric readings are [OPEN O-31]; the process abov
 Use the hold input in §3: hold Space for about 2 seconds. Skipping is available on every run. A visible bar drains to empty to show how long the player must hold. If Space is released early, the bar refills and disappears. During the opening Space does nothing else; once the opening is skipped or has finished, Space is SLC (§3). On completion, cut directly to capsule impact with immediate emergence of the larger needle and enemies. An initial sensor needle is already open, implying its probe was previously destroyed. This route bypasses the wait for exploration and probe destruction. HUD reveal still follows §13. The skipped player's ready state, whether firing is already latched, and what a Space still held at the moment of skipping does are [OPEN O-30].
 
 ### Progression target [OPEN O-02]
-A baseline successful run ends around LVL 100. Levels come from kills only. Character level, weapon path ranks (§5) and permanent nodes (§9) are three separate systems.
+A baseline successful run ends around LVL 60: levels come quickly early and slow after the halfway mark (curve in `GAME.progression.levelCurve`). Levels come from kills only. Character level, weapon path ranks (§5) and permanent nodes (§9) are three separate systems.
 
 ## 3. Controls and Chrono [BUILT]
 This table owns every input. Weapon sheets (§6) do not repeat inputs.
@@ -129,7 +129,7 @@ This table owns every input. Weapon sheets (§6) do not repeat inputs.
 | Diagnostics | F3 | Live performance stats. |
 
 ### Chrono
-SLC, SWP, NAM and CLR slow the simulation to 12% while aiming or charging. DRN never triggers Chrono. BMR slows the player's movement, not the world. Every preview shows the actual result, not a decorative approximation.
+SLC, SWP, NAM and CLR slow the simulation to 0.1% while aiming or charging (`GAME.shared.chrono.scale`). OVR uses its own time curve, not this value. DRN never triggers Chrono. BMR slows the player's movement, not the world. Every preview shows the actual result, not a decorative approximation.
 
 ## 4. Resources
 ### Nevenite (NVN) [BUILT]
@@ -188,7 +188,7 @@ Each weapon has three independent upgrade paths, each ranked 1 to 10. A draft ca
 Each sheet lists the weapon's starting values. They are pre-balance: one balance pass happens after every weapon and all three paths are implemented. Until then, change them only to match this document or the Card Editor.
 
 ### Range and count limits
-Each sheet lists its hard limits. A Generation cap is the most that path can reach at rank 10. Engine budgets (§15) are separate safety limits.
+Each sheet lists its hard limits. Generation counts have no cap of their own: every Generation rank adds its full count, and counts are limited only by balance (power and synergies) and the engine budgets (§15).
 
 ## 6. Weapons
 ### BMR, Block Rifle [BUILT]
@@ -205,7 +205,7 @@ Compact rounds leave the visible barrel in the facing direction, and the player 
 | Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
 | :---- | :---- | :---- | :---- |
 | Force | +1 pierce each | | none named |
-| Generation | | 8 rounds | none named |
+| Generation | | no count cap (engine budgets) | none named |
 | Recurrence | An extra round every N rounds | | none named |
 
 **Legendary, Short Division** (path not named, O-09): on its first enemy hit a round fractures into weaker children; higher ranks add children and further fracture generations. Each projectile fractures once; descendants skip targets their ancestors hit. Adds no pierce.
@@ -276,7 +276,7 @@ The thrown sphere becomes a gravitational distortion, captures eligible enemies 
 | Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
 | :---- | :---- | :---- | :---- |
 | Force | | throw 865, radius 415 before Event Horizon | Event Horizon |
-| Generation | | 12 cores per volley | Tidal Lock |
+| Generation | | no count cap (engine budgets) | Tidal Lock |
 | Recurrence | Longer pull each (O-06) | | none named |
 
 **Legendaries:** *Event Horizon* enlarges the capture radius; rank 2 replaces rather than stacks with rank 1. *Tidal Lock* captures hostile projectiles; each one grows NAM size and damage.
@@ -302,7 +302,7 @@ Three modes:
 | Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
 | :---- | :---- | :---- | :---- |
 | Force | | | none named |
-| Generation | | 24 drones and orbit effects | Diffraction |
+| Generation | | no count cap (engine budgets) | Diffraction |
 | Recurrence | One more orbit each (O-06) | | none named |
 
 **Legendary, Diffraction:** nullifies (rank 1) or reflects (rank 2) hostile projectiles anywhere inside the orbit of manual drones and micro-drones.
@@ -325,7 +325,7 @@ Hold to charge, release a destructive fan. The preview shows full reach, a growi
 | Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
 | :---- | :---- | :---- | :---- |
 | Force | | range 1200, arc 170° | Delta P |
-| Generation | | 12 aftershocks | none named |
+| Generation | | no count cap (engine budgets) | none named |
 | Recurrence | Shorter full-charge time, reaching 0.50 s at rank 9 | | none named |
 
 **Legendary, Delta P:** breaking a shield relays fracture pressure into nearby shields and exposed units.
@@ -418,10 +418,16 @@ This table owns weapon counters.
 | Bulwark (shield) | Directional shield protecting the bearer and units behind it. Wears down under sustained damage. | CLR, or flanking |
 | Skitter (speed) | Zig-zags toward the player. | DRN laser wall |
 | Dart (speed swarm) | Fast encircling rush from many angles. | DRN laser wall |
-| Battery (artillery) | Small dispersed groups (2 to 3, growing) firing telegraphed missiles. | SWP |
+| Battery (artillery) | Fires in synchronized volleys with every other Battery (see below); more Batteries mean a larger, denser impact field. | SWP; walking or SLC escape routes |
 
 **Enemy projectiles [BUILT]:** every enemy projectile is a neon red that takes visual priority over everything else, so the player can always read it for positioning. Artillery fires missiles; other ranged units fire laser-like rounds.
 **Artillery telegraphs [APPROVED]:** impact zones are distinctly red hexagonal cells with a smooth progress fill and a small central triangle. Neighboring incoming impacts tessellate into larger movement-denial shapes. Damage tests match the hexagons exactly.
+**Synchronized artillery [APPROVED]:** every Battery attacks on one shared beat, so each volley is a single combined impact field. As more Batteries spawn, the field grows and adjacent hexagons become extremely dense. Every volley always leaves:
+> * a partial path to safety that can be traversed by walking within the telegraph;
+> * a longer-distance safe gap that can be reached by SLC but not on foot.
+>
+> On impact, each hexagon pulses around its perimeter and then fades; it does not fragment.
+> Volley interval, telegraph time, density per Battery, field size, and the walking and SLC distances are **[OPEN O-34]**.
 **Enemy art [APPROVED]:** replace placeholder sprites with original geometric probe designs, three candidates per type from least to most corrupted. Rising angular complexity signals rank. Silhouettes stay readable at swarm scale. **[OPEN O-17]**
 
 ### Ranks [BUILT]
@@ -597,6 +603,8 @@ The only place an open question is written. Inline tags point here by ID.
 | O-30 | Opening timing and first encounter | Set shot durations, exploration trigger, needle distances/placement bounds, warning/perimeter timing and behavior, first hostile families/count/release rate and subsequent needle triggers. Define when the combat clock starts. Clarify whether opening needles are normal Spires or special structures (general roster O-16 does not settle the first swarm). Set the capsule exit/player-ready state on skip, whether firing is already latched on skip, and what a still-held Space does at the moment of skipping. |
 | O-31 | Opening diagnostics and mission records | Write the diagnostic lines and establish sensor baselines/anomalies. Define whether previous mission time is a timestamp or elapsed duration, its exact format and first-life display; define previous-mission extracted and lifetime-accumulated NVN, when each record is saved, and when life iteration increments. These new records do not yet define changes to Echoes or in-run NVN. |
 | O-32 | Persistent rifle fire interactions | First LMB activation now starts rifle fire for the rest of the round (§3). Define its interaction with CLR's double-click/charge interruption, the existing firing movement penalty and free-running behavior, and any pre-Sensor firing availability. |
+| O-33 | Balance targets (TODO) | Balance by working backwards from pacing. Agree three curves against run time: (1) level per minute, now set (user baseline 2026-10-30: LVL 60 at 15:00; ≈12 at 1:20, ≈36 at 7:00 under the same EXP income; `GAME.progression.levelCurve`; more tuning later); (2) threat: enemy health arriving per second; (3) player DPS from the ~L cards held at level L. Card power is then solved so an average build kills threat with a margin. Undecided: the margin for an average build (e.g. 110%), whether a weak build (no EXP cards, poor synergy) should fail around 10:00, and how comfortably a strong build finishes 15:00. Then build a per-minute simulation report (none / some / all EXP cards) to tune against. |
+| O-34 | Synchronized artillery values | Volley interval, telegraph duration, hex size, field radius and density as a function of Battery count, walking-route length and SLC-gap distance. Preview starting values (`docs/art-style.md` §11, art branch): 4.6 s interval, 1.5 s telegraph, 19-unit hexes, `2 + ceil(B/2)` rings (cap 8), danger chance `0.30 + 0.06·B` (cap 0.97), 3-cell walk route, SLC pocket 7 cells out. |
 
 ## 17. Excluded ideas
 Kept for reference only; not in the game.
