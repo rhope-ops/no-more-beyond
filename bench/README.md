@@ -71,4 +71,4 @@ The earlier "41% lower" comparison against the v37 baseline table was mostly mac
 
 ## Maximum-upgrade sprite capacity (2026-10-31)
 
-The older arsenal scenario does not exercise every weapon. Use [the dedicated capacity benchmark](capacity/README.md) for max upgrades, all manual/automatic triggers and doubled emission counts. Hardware results and fixture limitations: [capacity report](../docs/audit/sprite-capacity-2026-10-31.md). Roughly 100 enemies is a provisional average-60-FPS planning budget for the extreme doubled workload on the measured RTX 3080 near-4K setup, with frame-time spikes; it is not a universal or locked-60 cap.
+The older arsenal scenario does not exercise every weapon. Use [the dedicated capacity benchmark](capacity/README.md) for max upgrades, all manual/automatic triggers and doubled emission counts. Hardware results and fixture limitations: [capacity report](../docs/audit/sprite-capacity-2026-10-31.md). Tyler rejected the test conditions. Its results and enemy-budget recommendations are withdrawn from gameplay planning; benchmark redesign is deferred while code cleanup resumes.

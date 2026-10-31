@@ -1,5 +1,7 @@
 # Maximum-upgrade enemy capacity — October 31, 2026
 
+**WITHDRAWN FROM GAMEPLAY PLANNING:** Tyler rejected these test conditions. Retain this report only as historical diagnostic evidence. Do not use its enemy-count recommendations, FPS boundary or provisional budget for balance or gameplay caps. Benchmark redesign is deferred while code cleanup resumes.
+
 Measured on the NVIDIA RTX 3080 through native Edge/D3D11, at 2560×1263 CSS pixels and DPR 1.5 (approximately 3840×1895 rendered pixels). Game implementation: `f503bb3`, v48. Browser audio was forcibly muted.
 
 ## Result

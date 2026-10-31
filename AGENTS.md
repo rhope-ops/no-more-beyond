@@ -79,6 +79,18 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 ## Current task
 <!-- Overwrite this section at every handoff. -->
 
+**GPT cleanup readiness, October 31, 2026. Branch `gpt/combat-systems`, PR #8.**
+
+- Tyler explicitly said to ignore the sprite-capacity benchmark results because the test conditions were poorly considered. All benchmark-derived enemy budgets (including 100) are withdrawn. Do not use the historical report or later handoffs below to set balance/caps. Benchmark redesign is deferred.
+- Objective is now to finish rebuilding/consolidating the game so balance and Card Editor changes can be applied reliably. Existing system-owner split and install-wrapper removal are done; do not restart a wholesale rewrite.
+- Next cleanup: docs/code-review.md 4.2. Finish centralizing behavioral tuning (boss patterns/UI/save constants where relevant); separate mutable run stats from GAME defaults (notably CLR charge and NAM duration); audit competing count/force limits against approved rules. Preserve behavior for refactors; flag rule changes separately.
+- Then finish 4.3/4.4: remaining static chain folds and live legacy ownership, keeping live card-copy paths until replacements are verified; update CODEMAP. Follow with reliable repeated smoke/scenario checks and retirement/replacement of obsolete conformance assertions, then focused allocation/performance work in representative combat.
+- Card migration checklist remains `docs/tasks/combat-card-migration.md`. Claude alone syncs the editor and publishes. No new per-rank values or unresolved specialization replacements should be invented during cleanup.
+- All browser test launches must force audio muted. No new game-code changes in this handoff update.
+
+### Previous benchmark handoff (historical; conclusions withdrawn)
+
+
 **GPT maximum-upgrade sprite capacity bench, October 31, 2026. Branch `gpt/combat-systems`, PR #8.**
 
 - User requested max enemy sprites with all weapon upgrades firing at maximum cadence plus automatic triggers, then doubled emission counts. Added an isolated benchmark under `bench/capacity.html` and `bench/capacity/`; no production gameplay/art/card changes.
