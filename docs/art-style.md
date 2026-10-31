@@ -73,20 +73,12 @@ Ground text never follows the aim. It appears only for one-off moments: a skill 
 - Replaces the current readiness notices beside the NVN arc.
 - Cost: one cached word stamp per message plus the digit sheet.
 
-## 5b. One-off notices: radial, two sides
+## 5b. One-off notices: radial, two sides (chosen behaviour)
 
-Notices run radially out from the character, in the ground plane, always reading left to right on screen:
-- **Ready messages on the right** (`NAM RDY`, `SLC RDY`): cyan, with key and cost in smaller type further out.
-- **Alerts on the left** (`VIT CRITICAL`, `ADAPTIVE SHIELD`, `OVR ENGAGED`): periwinkle for status, vermilion for danger. On the left the main word sits nearest the ring and its detail extends outward, mirroring the right side.
-- A short tick links each notice to the ring. Further messages on the same side fan out about 11–12° apart; newest on the main axis. Each fades after 2.25 s.
-
-Orientation candidates (ground angles; screen right is −45°, screen left 135°):
-
-| Preset | Ready axis | Alert axis | Fan |
-|---|---|---|---|
-| Level | −45° (straight right) | 135° (straight left) | ±12° |
-| Raised | −78° (up-right) | 168° (up-left) | fans upward |
-| Lowered | −12° (down-right) | 102° (down-left) | fans downward |
+- **Ready messages on the right**, **alerts on the left**, running radially out from the character in the ground plane and always reading left to right.
+- The newest notice appears level with the character (screen 0° on the right, 180° on the left), starting far enough out to clear the VIT/shield text and the NVN cost labels (right starts at ring radius + 23, left at + 37). Each older notice swings upward 13° toward screen 90°, easing into its new slot, and fades out after 3 s.
+- Arrival: a quick pulse (brightened additive copy flickering for 0.45 s), a slight slide outward and a thicker leader tick.
+- Colours: ready = cyan (yours); danger = vermilion; other alerts use the colour of the system they concern (OVR ice blue, shield pale cyan, level periwinkle). Detail text (key, cost, values) is the same hue, lighter and smaller, further out.
 
 ## 5a. HUD mapping (every current element)
 

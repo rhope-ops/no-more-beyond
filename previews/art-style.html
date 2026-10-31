@@ -127,10 +127,8 @@ footer{color:var(--mute);font-size:13px;border-top:1px solid var(--line);padding
       <button type="button" id="tr-1" aria-pressed="false">Terrain · Obsidian array</button>
       <button type="button" id="tr-2" aria-pressed="false">Terrain · Shattered plain</button>
     </div>
-    <div class="toolbar" role="group" aria-label="Notice orientation">
-      <button type="button" id="or-0" aria-pressed="true">Notices · Level</button>
-      <button type="button" id="or-1" aria-pressed="false">Notices · Raised</button>
-      <button type="button" id="or-2" aria-pressed="false">Notices · Lowered</button>
+    <div class="toolbar" role="group" aria-label="Notices">
+      <button type="button" id="note-demo" aria-pressed="false">Fire sample notices</button>
     </div>
     <div class="toolbar" role="group" aria-label="HUD state">
       <button type="button" id="hud-toggle" aria-pressed="true">HUD on</button>
@@ -508,7 +506,7 @@ function stepHUD(dt){
   if(HUD.engage>=0){HUD.engage+=dt;if(HUD.engage>.5)HUD.engage=-1}
   HUD.dps*=1+(Math.random()-.5)*dt*.4;HUD.dpsShow+=(HUD.dps-HUD.dpsShow)*(1-Math.exp(-dt*(HUD.dps>HUD.dpsShow?5:1.6)));
   HUD.hit=Math.max(0,HUD.hit-dt*.9);if(HUD.mode==='low'&&Math.random()<dt*.6){HUD.hit=1;HUD.hitA=rnd()*TAU}
-  for(const e of HUD.events)e.t+=dt;HUD.events=HUD.events.filter(e=>e.t<2.25);
+  for(const e of HUD.events)e.t+=dt;HUD.events=HUD.events.filter(e=>e.t<NOTE_LIFE);
 }
 /* ---- shared drawing kit ---- */
 const DEG=Math.PI/180,pad3=n=>String(Math.max(0,Math.floor(n))).padStart(3,'0');
@@ -667,24 +665,22 @@ function drawBar(g,leftPanel){
     tag(g,cx,y0+h+9,s.key,TXT.dim,7,'c')}
   TS=ts0;g.restore();
 }
-// One-off notices, radial from the character: READY messages fan out on the right, ALERTS on the left.
-// Each preset sets the axis angle for each side (ground degrees; screen right = -45, screen left = 135) and the fan step.
-const NOTICE_ORIENT=[
-  {name:'Level',   ready:-45, alert:135, step:12},   // straight out to either side
-  {name:'Raised',  ready:-78, alert:168, step:-11},  // up and out, fanning upward
-  {name:'Lowered', ready:-12, alert:102, step:11}];  // down and out, fanning downward
+// One-off notices, radial from the character. READY on the right, ALERTS on the left.
+// The newest appears level with the character (screen 0° / 180°); older ones swing upward toward 90° and fade.
+const NOTE_LIFE=3,NOTE_STEP=13;
+function noteColor(e){if(e.danger)return[C.danger,'#ffd9cc'];if(/RDY$/.test(e.text))return[C.sys,'#a9eef8'];if(/OVR/.test(e.text))return[C.ovr,'#c9d8ff'];if(/SHIELD/.test(e.text))return['#bdf6ff','#a9eef8'];return[C.lvl,'#c3cbe0']}
 function drawHUDEvents(g,Z,cx,cy){
-  const R=RING.R,o=NOTICE_ORIENT[HUD.orient||0],side={ready:0,alert:0};
-  HUD.events.forEach(e=>{const a=Math.min(1,e.t/.12)*Math.min(1,(2.25-e.t)/.5);if(a<=0)return;
-    const ready=/RDY$/.test(e.text),kind=ready?'ready':'alert',j=side[kind]++,slide=1-Math.min(1,e.t/.25);
-    const ang=(ready?o.ready:o.alert)+(ready?o.step:-o.step)*j,col=e.danger?C.danger:ready?C.sys:C.lvl,subCol=e.danger?'#ffd9cc':ready?'#a9eef8':'#b9c3d6';
-    const r0=R+(ready?15:(o.alert>95&&o.alert<150?33:15))+slide*6,px=11.5;
+  const R=RING.R,side={ready:0,alert:0};
+  HUD.events.forEach(e=>{const ready=/RDY$/.test(e.text),j=side[ready?'ready':'alert']++;
+    e.slot=e.slot==null?j:e.slot+(j-e.slot)*.18;            // ease into the new slot when a newer notice arrives
+    const a=Math.min(1,e.t/.08)*Math.min(1,(NOTE_LIFE-e.t)/.7);if(a<=0)return;
+    const ang=ready?-45-NOTE_STEP*e.slot:135+NOTE_STEP*e.slot; // ground degrees: -45 is screen right, 135 screen left, -135 screen up
+    const [col,subCol]=noteColor(e),r0=R+(ready?23:37),px=11.5,flash=Math.max(0,1-e.t/.45),pulse=flash*(.55+.45*Math.cos(e.t*42));
     g.save();groundXform(g,Z,W/2-(cx-cy)*ISO.a*Z,H/2-(cx+cy)*ISO.b*Z);g.translate(P.x-10,P.y-10);
-    // short tick from the ring to the text marks which side and which axis
-    const rad=ang*DEG;g.strokeStyle=col;g.globalAlpha=a*.7;g.lineWidth=1.2/Z;g.beginPath();g.moveTo(Math.cos(rad)*(R+6),Math.sin(rad)*(R+6));g.lineTo(Math.cos(rad)*(r0-3),Math.sin(rad)*(r0-3));g.stroke();g.globalAlpha=1;
-    radialText(g,e.text,ang,r0,px,col,a,Z);
-    const st=textStamp(e.text,px*UI,600,col),mainW=(st.tw||st.w)/Z;
-    radialText(g,e.sub,ang,r0+mainW+5,7.5,subCol,a*.9,Z);
+    const rad=ang*DEG;g.strokeStyle=col;g.globalAlpha=a*(.55+.45*pulse);g.lineWidth=(1.2+pulse*1.2)/Z;g.beginPath();g.moveTo(Math.cos(rad)*(r0-9),Math.sin(rad)*(r0-9));g.lineTo(Math.cos(rad)*(r0-3),Math.sin(rad)*(r0-3));g.stroke();g.globalAlpha=1;
+    const st=textStamp(e.text,px*UI,600,col),mainW=(st.tw||st.w)/Z,r1=r0+(1-Math.min(1,e.t/.2))*5;
+    radialText(g,e.text,ang,r1,px,col,a,Z);radialText(g,e.sub,ang,r1+mainW+5,7.5,subCol,a*.9,Z);
+    if(pulse>0){g.globalCompositeOperation='lighter';radialText(g,e.text,ang,r1,px,col,a*pulse*.9,Z);radialText(g,e.text,ang,r1,px,'#ffffff',a*pulse*.35,Z);g.globalCompositeOperation='source-over'}
     g.restore()})}
 /* ================= OVR post effect: one full-screen pass, only while dilation is visible ================= */
 const FX=(()=>{const cv=document.getElementById('fx');let gl=null;try{gl=cv.getContext('webgl',{alpha:false,antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:false})}catch(e){}
@@ -864,7 +860,7 @@ resize();addEventListener('resize',resize);
 const VARS=['A','B','C','D'];for(const v of VARS)document.getElementById('v-'+v).addEventListener('click',()=>{HUD.variant=v;for(const k of VARS)document.getElementById('v-'+k).setAttribute('aria-pressed',String(k===v))});
 for(let i=0;i<4;i++)document.getElementById('fx-'+i).addEventListener('click',()=>{HUD.fxMode=i;for(let k=0;k<4;k++)document.getElementById('fx-'+k).setAttribute('aria-pressed',String(k===i));HUD.ovr=1;HUD.ovrActive=false;HUD.collapse=-1;engageOVR()});
 for(let i=0;i<3;i++)document.getElementById('tr-'+i).addEventListener('click',()=>{setTerrain(i);for(let k=0;k<3;k++)document.getElementById('tr-'+k).setAttribute('aria-pressed',String(k===i))});
-for(let i=0;i<3;i++)document.getElementById('or-'+i).addEventListener('click',()=>{HUD.orient=i;for(let k=0;k<3;k++)document.getElementById('or-'+k).setAttribute('aria-pressed',String(k===i));HUD.events.length=0;hudEvent('NAM RDY','Q · 40 NVN');setTimeout(()=>hudEvent('VIT CRITICAL','017 · REGEN 1.2/S',true),200);setTimeout(()=>hudEvent('SLC RDY','SPACE · 3'),400);setTimeout(()=>hudEvent('ADAPTIVE SHIELD','045 ABSORB'),600)});
+document.getElementById('note-demo').addEventListener('click',()=>{HUD.events.length=0;hudEvent('NAM RDY','Q · 40 NVN');setTimeout(()=>hudEvent('VIT CRITICAL','017 · REGEN 1.2/S',true),300);setTimeout(()=>hudEvent('SLC RDY','SPACE · 3'),700);setTimeout(()=>hudEvent('ADAPTIVE SHIELD','045 ABSORB'),1000);setTimeout(()=>hudEvent('SWP RDY','RMB · 25 NVN'),1300)});
 const MODES=['healthy','low','shield','ovr'];for(const m of MODES)document.getElementById('m-'+m).addEventListener('click',()=>{setMode(m);for(const k of MODES)document.getElementById('m-'+k).setAttribute('aria-pressed',String(k===m))});
 document.getElementById('hud-toggle').addEventListener('click',e=>{HUD.on=!HUD.on;e.currentTarget.setAttribute('aria-pressed',String(HUD.on));e.currentTarget.textContent=HUD.on?'HUD on':'HUD off'});
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{stampCache.clear()});
