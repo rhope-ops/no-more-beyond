@@ -147,7 +147,7 @@ def main():
         # OVR: press O
         kb.down("o"); time.sleep(0.2); kb.up("o"); time.sleep(2.0); snap("ovr")
         after = totals()
-        stats = page.evaluate("({version: GAME.version, enemies: enemies.length, time: +time.toFixed(2), simMs: +perf.simMs.toFixed(2), drawMs: +perf.drawMs.toFixed(2), dpsText: $('dps-value').textContent, dock: [...document.querySelectorAll('#ability-dock > *')].map(e => e.textContent.replace(/\\s+/g, ' ').trim()).join(' | ')})")
+        stats = page.evaluate("({version: GAME.version, enemies: enemies.length, time: +time.toFixed(2), simMs: +perf.simMs.toFixed(2), drawMs: +perf.drawMs.toFixed(2), dpsText: NMBHUD.model().dps, dock: NMBHUD.model().dock.join(' | '), ring: NMBHUD.model().ring})")
         draft = page.evaluate(DRAFT_CHECK)
         browser.close()
     srv.shutdown()

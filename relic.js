@@ -174,7 +174,7 @@ dpsHudClock+=dt;if(dpsHudClock>=1/30){dpsHudClock%=1/30;hudText('dps-value',form
 }
 function updateRelicHUD(){
  if(!p||elapsed-relicHUDAt<.1)return;relicHUDAt=elapsed;
- const phase=roundElapsed()<240?'CONTACT':roundElapsed()<480?'ENCIRCLEMENT':roundElapsed()<720?'REVELATION':'DISCHARGE';
+ const phase=(()=>{const t=roundElapsed(),P=GAME.hud.phases;let i=0;while(i<P.length-1&&t>=P[i+1][0])i++;return P[i][1];})();
  $('run-phase').textContent=phase;
  $('shield-readout').textContent='+'+Math.ceil(p.shellHP||0)+' SHIELD';$('shield-readout').classList[p.shellHP>0?'remove':'add']('hidden');
  $('player-vitals').setAttribute('data-critical',p.hp<p.max*.3?'true':'false');

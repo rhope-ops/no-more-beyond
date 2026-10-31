@@ -187,7 +187,7 @@ function fireArtilleryVolley(){
  for(const [k,v] of D){if(!v||artilleryShells.length>=A.cellLimit)continue;const qq=Math.round(k/1024),rr=k-qq*1024;
   artilleryShells.push({x:cx+S*1.5*qq,y:cy+S*Math.sqrt(3)*(rr+qq/2),radius:S,age:0,duration:A.telegraph,hit:false,volley:id});}
  artilleryVolleys.push({id,cx,cy,bats,age:0,struck:false});if(artilleryVolleys.length>4)artilleryVolleys.shift();
- if(B>=A.alertAt&&B!==artilleryLastAlert){artilleryLastAlert=B;pickupNotice='ARTILLERY BARRAGE · '+B+' BATTERIES SYNCHRONIZED';pickupNoticeUntil=elapsed+3.6;}
+ if(B>=A.alertAt&&B!==artilleryLastAlert){artilleryLastAlert=B;NMBHUD.critical('ARTILLERY BARRAGE',B+' BATTERIES SYNCHRONIZED',true);}
 }
 function updateArtillery(dt){
  const A=GAME.enemyCombat.artillery;artilleryClock-=dt;if(artilleryClock<=0){artilleryClock+=A.interval;if(artilleryClock<0)artilleryClock=A.interval;fireArtilleryVolley();}

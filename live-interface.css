@@ -24,3 +24,7 @@
 #cards[data-card-system=xenoform]>.upgrade-slot{display:grid!important;grid-template-rows:calc(680px * var(--card-scale)) auto;gap:7px;flex:0 0 calc(360px * var(--card-scale));width:calc(360px * var(--card-scale));min-width:calc(360px * var(--card-scale));max-width:calc(360px * var(--card-scale))}
 #cards[data-card-system=xenoform] .live-card-slot{width:calc(360px * var(--card-scale));height:calc(680px * var(--card-scale))}
 #cards[data-card-system=xenoform] .card-values>div{min-height:0!important;line-height:17px!important;padding:0!important;font-size:12px!important;grid-template-columns:minmax(0,1fr) 70px 80px;gap:6px}
+
+/* Tactical Neon HUD (hud-ring.js) replaces the SVG instruments and the DOM readouts; FPS moves small to the bottom right (art-style §5a). */
+#native-hud,#player-vitals,#dps-panel,#run-phase,#stats,#notice,#ability-dock{display:none!important}
+#browser-fps{position:fixed;right:22px;bottom:58px;margin:0;font-size:10px;opacity:.7}

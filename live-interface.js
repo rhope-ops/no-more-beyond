@@ -10,8 +10,8 @@ const liveBulletTravel={dt:0,x:0,y:0};
 // The OVR bubble: one radius drives the visual and the slowing. Everything outside it runs on the dilated world clock;
 // enemies, shots and timers inside it keep real time like the player. Screen-space, centred just above the player's feet.
 function neonUI(){return Math.max(.42,Math.min(1,W/1100));}
-function liveBubbleRadiusPx(){return GAME.abilities.overdrive.bubbleRadius*neonUI();}
-function liveBubbleLiftPx(){return GAME.abilities.overdrive.bubbleLift*neonUI();}
+function liveBubbleRadiusPx(){return NMBHUD.ringRadiusPx()*GAME.hud.bubbleRatio;}
+function liveBubbleLiftPx(){return 0;} // centred on the HUD ring (art-style §9a)
 function liveBubbleContains(dx,dy){const z=cameraZoom,sx=(dx-dy)*.866*z,sy=(dx+dy)*.5*z+liveBubbleLiftPx(),R=liveBubbleRadiusPx();return sx*sx+sy*sy<R*R;}
 // dt multiplier that restores real time for something inside the bubble during OVR (1 outside, or when OVR is off)
 function liveBubbleBoost(dx,dy){return liveOVR.active&&!chronoActive()&&liveBubbleContains(dx,dy)?1/Math.max(.001,liveOVR.speed):1;}
@@ -38,7 +38,7 @@ function installLiveInterface(){
  
  
  fidelityDrawHud=liveDrawResource;nvnDraw=liveDrawResource;
- globalThis.NMBHUDSnapshot=liveSnapshot;
+ globalThis.NMBHUDSnapshot=liveSnapshot;NMBHUD.install();
  if(typeof addEventListener==='function')addEventListener('keydown',e=>{if(e.code==='KeyO'&&!e.repeat&&!e.target?.closest?.('input,select,textarea')){if(liveActivateOVR())e.preventDefault?.();}});
  if(typeof document.querySelectorAll==='function'){
   const host=$('cards');let scale=()=>{const s=Math.max(.2,Math.min(1,(innerWidth-90-48)/1800,(innerHeight-240)/680));host.style.setProperty('--card-scale',s);};scale();addEventListener('resize',scale);
