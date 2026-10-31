@@ -193,7 +193,7 @@ GAME.response={
  conclave:{initial:6,initialWindow:1,ageSeconds:12,linksPerSecond:2,brainGrowth:1.1,growthExponent:1.6,capacityLimit:96,brainLimit:60000,depth:8,range:400,scan:16,cellScans:32,thinkInterval:.2,recovery:4,health:1.12,damage:1.25,orbit:70,fluidity:2,drawLinks:96},
  shield:{vulnerabilities:{2:'CLR'},normalDegrees:120,eliteDegrees:210,primeDegrees:280,turn:1.4,intelligenceTurn:8,regenDelay:3,regenFraction:.35,broken:3},
  elite:{limit:24,fireRate:1.25,damageMultiplier:1.3,armorBonus:.1,speedMultiplier:1.12,range:650,interval:7,prediction:.3,warning:1.2,speed:1.5,radius:42,slamRadius:85,damage:24,invulnerable:.5,fade:.3},
- artillery:{probeDelay:.35,prediction:.65,fastWarning:.45,highIntelligence:2/3,learningRate:.15,damageScale:3},
+ artillery:{escapeWarning:1.2,reactionTime:.3,probeDelay:.35,prediction:.65,fastWarning:.45,highIntelligence:2/3,learningRate:.15,damageScale:3},
  boss:{highIntelligence:.5,healthIntelligence:1.5,deadline:180,contraction:.65,grace:30,pulseInterval:8,damageFraction:.04},
  ovr:{damage:140,innerRatio:.88,outerRatio:1.12}
 };

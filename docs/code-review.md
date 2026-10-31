@@ -102,3 +102,5 @@ A full rewrite is not recommended: the game works, and incremental consolidation
 - [x] Implement normal Spire doors and live base emergence, plus provisional ominous boss/Mega staging.
 - [x] Add explicit behavior contracts and bounded high-intelligence workload; report performance and remaining stale conformance checks.
 - [ ] Real-device playtest, balance calibration and Card Editor migration/sync by Claude before release.
+
+- [x] Combat integration follow-up (2026-10-31): enforce stripped-unit recovery across brains; validate artillery escape resources/terrain/Interdict and extend provisional warnings. Diagnostics and remaining performance/playability work: `docs/audit/combat-response/integration-review.md`.

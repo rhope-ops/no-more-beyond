@@ -35,7 +35,7 @@ All new base-system values are in `GAME.response`; door stages are in `GAME.spir
 | OVR collapse | 140 base damage in the .88R–1.12R band, no knockback |
 | Boss/Mega doors | Boss .45 s split/.4 hold/.9 retract; Mega .8/.6/1.4; provisional visual/movement timing |
 
-The safe-pocket test covers geometric reach and arena boundaries. Interdict and world obstructions remain separate tactical constraints; real playtesting must inspect their interaction with barrages. Numeric defaults are not claims that the current balance is good.
+The integration follow-up validates candidate escape pockets against SLC charge/NVN, Interdict, terrain, current arena bounds and committed elite telegraphs. High-intelligence initial and follow-up warnings have a provisional 1.2 s floor, with a .3 s reaction allowance for walking. If no distant route is executable the pocket may remain at the player; if that point is already threatened by an elite telegraph, the field is withheld while the committed probe remains. Future enemy movement/attacks and human reaction still require playtesting. Numeric defaults are not claims that the current balance is good.
 
 ## Card and design work still requiring review
 
@@ -58,3 +58,10 @@ Screenshots: [Conclave/NAM](../audit/combat-response/conclave-nam.png), [artille
 Run `tests/response/run.py` for the new behavior contracts and `tests/response/stress.py` for the bounded high-intelligence CPU workload. The existing smoke and scenario suites remain required. Old-reference equivalence is intentionally not expected for this gameplay redesign; it remains appropriate for unrelated refactors.
 
 The existing conformance suite still has five retired limit failures (`limits`, `force-limits-*`). Boss-resistance and NVN-merge fixtures were updated to the approved contracts rather than preserving obsolete expectations. Generated conformance reports stay under ignored `.venv/`.
+
+## Integration follow-up, October 31
+
+- Fixed cross-brain recruitment bypassing a stripped defender's recovery window.
+- Added executable artillery escape checks and provisional warning floor described above. Existing markers remain fixed and retain launch intelligence.
+- Added full-run scripted diagnostics, separate staged boss diagnostics, draw/heap allocation sampling, and two focused regressions. Detailed evidence and limitations: [integration review](../audit/combat-response/integration-review.md).
+- Exact Claude-only editor checklist: [combat-card-migration.md](combat-card-migration.md). Source/generated cards remain untouched.

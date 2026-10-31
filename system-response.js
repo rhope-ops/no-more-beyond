@@ -17,7 +17,7 @@ function responseUnlink(e){if(!e.response)return;const b=e.response.link&&e.resp
 function responseCapacity(b){const C=GAME.response.conclave;return Math.min(C.capacityLimit,Math.floor((C.initial+Math.max(0,time-b.response.born)/C.ageSeconds)*Math.pow(1+C.brainGrowth*(b.response.brains-1),C.growthExponent)));}
 function responseLink(b,e){
  const C=GAME.response.conclave;responseInitEnemy(b);responseInitEnemy(e);
- if(b===e||b.hp<=0||e.hp<=0||e.elite||e.prime||e.bossKind>=0||e.indivisible||e.type===3||e.emerge>0||responseOwner(b)||b.response.links>=responseCapacity(b))return false;
+ if(b===e||b.hp<=0||e.hp<=0||time<e.response.recoverAt||e.elite||e.prime||e.bossKind>=0||e.indivisible||e.type===3||e.emerge>0||responseOwner(b)||b.response.links>=responseCapacity(b))return false;
  for(let q=b,i=0;q&&i<C.depth;i++,q=responseOwner(q))if(q===e)return false;
  if(e.type===6&&(b.response.links<=e.response.links||e.response.depth+1>C.depth))return false;
  const old=responseOwner(e);if(old===b||old&&old.response.links>=b.response.links)return false;

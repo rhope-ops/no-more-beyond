@@ -79,6 +79,19 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 ## Current task
 <!-- Overwrite this section at every handoff. -->
 
+**GPT integration follow-up, October 31, 2026. Branch `gpt/combat-systems`, PR #8 still targets `gpt/art-followups`.**
+
+- Fixed cross-brain recruitment bypassing stripped defenders' recovery. Artillery escape candidates now check charge/NVN, Interdict, arrival terrain, walking distance, contraction and existing elite telegraphs. High-intelligence warnings provisionally floor at 1.2 s; walking reaction allowance .3 s. Probe overlap removed at the safe pocket; unavailable distant routes may leave a stationary pocket. Threatened stationary fallback withholds the field, retaining committed probes.
+- Baseline and post-change SMOKE PASS. Final targeted suite: 39 PASS. Repeated broad saves/skills/finale stable; bosses attempt failed during incomplete script loads (`GAME is not defined`), not a gameplay assertion. Remaining repeated suite stopped after renderer/server instability; do not claim full repeated stability.
+- Three synthetic natural runs died at 84.4/89.7/68.5 simulated seconds, with peak tiers 1/5/6. No natural boss arrival. Forced boss diagnostics at average .1/.5/.9 yielded no completion in 210 s / defeat of boss at 163.4 s / defeat of boss at 2.1 s. Granted all-path ranks 0/3/9 are not representative earned builds.
+- Busy stress budgets pass, but noisy profiled p95 reached 49.1 ms sim / 53 ms draw. Screenshot shows severe clutter; readability and device performance are NOT accepted. Allocation samples included lazy initialization; harness now preinitializes records before sampling. No optimization speedup claimed.
+- `docs/audit/combat-response/integration-review.md` records findings and limitations. Exact Claude-only Card Editor migration checklist: `docs/tasks/combat-card-migration.md`. Cards and generated copy untouched.
+- Added `tests/response/integration.py`, `boss_diagnostics.py`, and draw/heap sampling to stress. Harnesses now wait for art readiness; subsequent exact-ledger rerun still hit incomplete script load (`radiantFrames` absent). Historical completed diagnostic evidence retained. Next: resolve local server/browser script-load instability, finish exact NVN ledgers + broad stability, run controlled CPU/draw profiles and representative earned-build encounters, then human warning/door readability acceptance. Do not tune boss health from artificial rank-9 results.
+- Local playtest started at http://127.0.0.1:61778/index.html. Only Claude publishes/syncs; no main push or history rewrite.
+
+### Previous implementation handoff (historical)
+
+
 **GPT combat implementation, October 31, 2026. Branch `gpt/combat-systems`, stacked on `gpt/art-followups` (PR #7).**
 
 - Tyler explicitly expanded the task to implement the approved systems, allowing marked provisional base-system tuning where discussion/balance is unfinished. This authorizes the gameplay owner changes on this branch beyond the old art-only lane. Never push main or sync Card Editor.

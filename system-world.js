@@ -185,20 +185,31 @@ function fireArtilleryVolley(){
  const v=artilleryVolleyPool.pop()||{bats:[],batIds:[]};v.bats.length=v.batIds.length=0;let count=0,elites=0;
  for(const e of enemies)if(e.type===7&&e.hp>0&&e.emerge<=0&&!e.captured){count++;if(e.elite||e.prime)elites++;if(v.bats.length<24){v.bats.push(e);v.batIds.push(e.id);}}
  if(!count){artilleryVolleyPool.push(v);return;}
- const warning=Math.max(C.fastWarning,A.telegraph*(1-I*.55)*(1-Math.min(.35,elites/count*.35))),probe=I>.15&&Math.random()<I*(1-RESPONSE.learning*.5);
+ const warning=Math.max(I>=C.highIntelligence?C.escapeWarning:C.fastWarning,A.telegraph*(1-I*.55)*(1-Math.min(.35,elites/count*.35))),probe=I>.15&&Math.random()<I*(1-RESPONSE.learning*.5);
  Object.assign(v,{id:++artilleryVolleyId,cx:p.x,cy:p.y,age:0,struck:false,count,intelligence:I,damageFactor:1+(GAME.response.elite.damageMultiplier-1)*elites/count,warning,probe,followed:!probe,followAt:Math.min(C.probeDelay,warning*.4),life:warning+A.impact});artilleryVolleys.push(v);
  if(probe)artilleryCell(v,p.x,p.y,warning);else fireArtilleryField(v);
  if(count>=A.alertAt)NMBHUD.notice('ARTILLERY BARRAGE',count+' BATTERIES SYNCHRONIZED','danger');
 }
+// Validate the same Interdict stop and solid terrain used by SLC arrival.
+function artilleryEscapeReachable(x,y,warning){
+ const distance=Math.hypot(x-p.x,y-p.y);let dash=(p.sliceCharges>0)&&nvnCan('SLC')&&distance<=p.dashRange;
+ if(dash){const end=ringStop(p.x,p.y,x,y,p.radius);dash=!end.blocked&&Math.hypot(end.x-x,end.y-y)<=1;}
+ if(!dash&&distance>p.speed*.82*Math.max(0,warning-GAME.response.artillery.reactionTime))return false;
+ for(const r of nearbyRocks(x,y))if(!isSpentSpire(r)&&Math.hypot(x-r.x,y-r.y)<solidRadius(r)+p.radius)return false;
+ if(!dash)for(const r of nearbyRocks(p.x,p.y))if(!isSpentSpire(r)&&segmentDistSq(r.x,r.y,p.x,p.y,x,y)<(solidRadius(r)+p.radius)**2)return false;
+ for(const q of responseTelegraphs)if(!q.hit&&(q.line?segmentDistSq(x,y,q.fromX,q.fromY,q.x,q.y)<(q.radius+p.radius)**2:Math.hypot(x-q.x,y-q.y)<q.radius+p.radius))return false;
+ return true;
+}
 function fireArtilleryField(v){
  const A=GAME.enemyCombat.artillery,C=GAME.response.artillery,I=v.intelligence,S=A.hex,step=S*Math.sqrt(3),high=I>=C.highIntelligence;
- const duration=v.probe?(Math.random()<I?Math.max(.18,v.warning-v.age):v.warning):v.warning,lead=I*C.prediction*(.5+.5*RESPONSE.learning),cx=p.x+RESPONSE.vx*lead,cy=p.y+RESPONSE.vy*lead;
+ const duration=Math.max(high?C.escapeWarning:0,v.probe?(Math.random()<I?Math.max(.18,v.warning-v.age):v.warning):v.warning),lead=I*C.prediction*(.5+.5*RESPONSE.learning),cx=p.x+RESPONSE.vx*lead,cy=p.y+RESPONSE.vy*lead;
  const walk=Math.max(1,Math.floor(p.speed*.82*duration/step)),liveDash=Math.min(Math.max(2,Math.floor(p.dashRange/step)),A.pocketBase+Math.floor(v.count/A.pocketEvery)),K=Math.min(13,Math.max(A.ringsBase+Math.ceil(v.count/2),high?Math.min(13,liveDash+2):0)),dash=Math.min(Math.max(2,K-2),liveDash);
  const D=artilleryDanger,key=(q,r)=>q*1024+r;D.clear();const density=high?1:Math.min(A.densityCap,A.densityBase+A.densityPerBattery*v.count+I*.25);
  for(let q=-K;q<=K;q++)for(let r=-K;r<=K;r++)if(hexDist(q,r)<=K)D.set(key(q,r),high||q===0&&r===0||Math.random()<density);
  const heading=Math.atan2(RESPONSE.vy,RESPONSE.vx),preferred=(Math.round(heading/(Math.PI/3))+6)%6;let tq=0,tr=0;
  const arena=Math.max(1,responseArenaRadius()-p.radius),anchorX=high?p.x:cx,anchorY=high?p.y:cy;
- searchPocket:for(let distance=dash;distance>=1;distance--)for(let j=0;j<6;j++){const dir=HEXDIR[(preferred+j)%6],q=dir[0]*distance,r=dir[1]*distance,x=anchorX+S*1.5*q,y=anchorY+S*Math.sqrt(3)*(r+q/2);if(x*x+y*y<=arena*arena&&(x-p.x)**2+(y-p.y)**2<=p.dashRange*p.dashRange){tq=q;tr=r;break searchPocket;}}
+ searchPocket:for(let distance=dash;distance>=1;distance--)for(let j=0;j<6;j++){const dir=HEXDIR[(preferred+j)%6],q=dir[0]*distance,r=dir[1]*distance,x=anchorX+S*1.5*q,y=anchorY+S*Math.sqrt(3)*(r+q/2);if(x*x+y*y<=arena*arena&&artilleryEscapeReachable(x,y,duration)){tq=q;tr=r;break searchPocket;}}
+ if(high&&tq===0&&tr===0&&!artilleryEscapeReachable(p.x,p.y,duration)){v.followed=true;return;}
  // High intelligence leaves exactly one hole inside the impact field; its centre is
  // selected relative to the player's actual position so it remains in live SLC reach.
  const px=p.x+S*1.5*tq,py=p.y+S*Math.sqrt(3)*(tr+tq/2),offsetX=px-(cx+S*1.5*tq),offsetY=py-(cy+S*Math.sqrt(3)*(tr+tq/2));
@@ -206,6 +217,7 @@ function fireArtilleryField(v){
  if(!high){D.set(key(0,Math.min(walk,K)),false);D.set(key(1,Math.min(walk,K)),false);D.set(key(tq+1,tr),false);}
  let needed=0;for(const danger of D.values())if(danger)needed++;if(artilleryShells.length+needed>A.cellLimit){v.followed=false;v.followAt=v.age+.05;v.life=Math.max(v.life,v.followAt+duration+A.impact);return;}
  for(const [k,danger] of D){if(!danger)continue;const q=Math.round(k/1024),r=k-q*1024;artilleryCell(v,originX+S*1.5*q,originY+S*Math.sqrt(3)*(r+q/2),duration);}
+ for(let i=artilleryShells.length-1;i>=0;i--){const cell=artilleryShells[i];if(cell.volley===v.id&&designInsideHex(px-cell.x,py-cell.y,cell.radius)){artilleryShells.splice(i,1);artilleryCellPool.push(cell);}}
  v.cx=originX;v.cy=originY;v.safeX=originX+S*1.5*tq;v.safeY=originY+S*Math.sqrt(3)*(tr+tq/2);v.life=Math.max(v.life,v.age+duration+A.impact);v.followed=true;
 }
 function updateArtillery(dt){
