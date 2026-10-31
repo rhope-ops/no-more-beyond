@@ -16,7 +16,7 @@ const CAST=['SWP','SLC','NAM','DRN','CLR'];
 let canvas=null,g=null,cw=0,ch=0,DPR=1,UI=1,last=0,clock=0;
 const stamps=new Map();
 const events=[];let crit=null;
-const prev={usable:{},ovrReady:true,ovrActive:false,low:false,shield:0,level:1,notice:'',phase:'',discharge:false,run:-1};
+const prev={usable:{},ovrReady:true,ovrActive:false,low:false,shield:0,level:1,notice:'',phase:'',discharge:false,drop:false,landed:false,run:-1};
 const model={ms:0,dps:'0',tier:'BASE',kills:'0',clock:'00:00',phase:'',dock:[],ring:null,notices:[],critical:null};
 const C=()=>GAME.palette,H_=()=>GAME.hud;
 const pad3=n=>String(Math.max(0,Math.floor(n))).padStart(3,'0');
@@ -67,7 +67,7 @@ const ROMAN=['I','II','III','IV','V','VI'];
 function notice(text,sub,kind){events.unshift({text,sub,kind,t:0,slot:null});if(events.length>6)events.length=6}
 function critical(text,sub,danger,col){crit={text,sub,danger,col,t:0}}
 function detect(st){
-  if(prev.run!==runId()){prev.run=runId();events.length=0;crit=null;prev.usable={};prev.ovrReady=true;prev.ovrActive=false;prev.low=false;prev.shield=0;prev.level=level;prev.notice='';prev.phase=phaseInfo().name;prev.discharge=false;return}
+  if(prev.run!==runId()){prev.run=runId();events.length=0;crit=null;prev.usable={};prev.ovrReady=true;prev.ovrActive=false;prev.low=false;prev.shield=0;prev.level=level;prev.notice='';prev.phase=phaseInfo().name;prev.discharge=false;prev.drop=false;prev.landed=false;return}
   for(const k of CAST){if(!hasWeapon(k))continue;const u=nvnUsable(k);if(prev.usable[k]===false&&u){const c=nvnCost(k);notice(k+' RDY',SKILLS.find(s=>s[0]===k)[2]+(c?' · '+c+' NVN':''),'ready')}prev.usable[k]=u}
   if(!prev.ovrReady&&st.ovr.ready)notice('OVR RDY','O · '+st.ovr.cap.toFixed(2)+'S','ready');prev.ovrReady=st.ovr.ready;
   if(!prev.ovrActive&&st.ovr.active)notice('OVR ENGAGED','TIME DILATION · '+st.ovr.cap.toFixed(2)+'S','ovr');prev.ovrActive=st.ovr.active;
@@ -76,6 +76,9 @@ function detect(st){
   if(level>prev.level)notice('LVL '+pad3(level),'LEVEL UP','level');prev.level=level;
   // pickups keep using the game's pickup notice (left side, system colour)
   const pick=elapsed<pickupNoticeUntil?pickupNotice:'';if(pick&&pick!==prev.notice)notice(pick,'','level');prev.notice=pick;
+  // insertion and landing (formerly the centre notice line): game-state alerts
+  if(drop>0&&!prev.drop){prev.drop=true;critical('KINETIC INSERTION','BRACE',false)}
+  if(drop<=0&&prev.drop&&!prev.landed&&time>0&&time<7){prev.landed=true;critical('THE LANDING HAS AWAKENED SOMETHING','',false)}
   const ph=phaseInfo();if(ph.name!==prev.phase){prev.phase=ph.name;critical(ph.name,'PHASE '+ROMAN[ph.index],false)}
   if(!prev.discharge&&roundElapsed()>840){prev.discharge=true;critical('DISCHARGE IMMINENT',Math.max(0,Math.ceil(900-roundElapsed()))+' S',true)}
 }
