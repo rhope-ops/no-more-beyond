@@ -3,7 +3,7 @@ const PYRAMID_DATA = {
   "weapons": [
     {
       "key": "blk",
-      "name": "BMR",
+      "name": "BLK",
       "a": "Penetration",
       "b": "Ballistics",
       "nodes": [
