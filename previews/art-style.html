@@ -848,7 +848,11 @@ function draw(){
       g.strokeStyle=C.danger;g.globalAlpha=pulse;g.lineWidth=1.6/Z;hexPath(g,h.x,h.y,h.R);g.stroke();g.globalAlpha=1;
       g.fillStyle=C.core;g.beginPath();g.moveTo(h.x,h.y-4);g.lineTo(h.x+3.5,h.y+2.5);g.lineTo(h.x-3.5,h.y+2.5);g.closePath();g.fill();
       if(h.src&&enemies.includes(h.src)){g.strokeStyle='rgba(255,77,31,.45)';g.lineWidth=1/Z;g.setLineDash([6,5]);g.lineDashOffset=-wt*30;g.beginPath();g.moveTo(h.src.x,h.src.y);g.lineTo(h.x,h.y);g.stroke();g.setLineDash([])}}
-    else{const q=(h.t-h.dur)/.35;g.strokeStyle='rgba(255,241,232,'+(1-q)+')';g.lineWidth=2/Z;hexPath(g,h.x,h.y,h.R*(1+q*.3));g.stroke()}}
+    else{// impact: the perimeter pulses twice (vermilion with a white-hot core, a bright run travelling round the edge), then fades in place
+      const q=(h.t-h.dur)/.35,pz=.5+.5*Math.cos(q*TAU*2),fade=(1-q)*(1-q);
+      g.fillStyle='rgba(255,77,31,'+(.22*fade*pz)+')';hexPath(g,h.x,h.y,h.R);g.fill();
+      g.strokeStyle='rgba(255,77,31,'+fade+')';g.lineWidth=(1.6+2.2*pz)/Z;hexPath(g,h.x,h.y,h.R*.97);g.stroke();
+      g.strokeStyle='rgba(255,241,232,'+(fade*pz)+')';g.lineWidth=(.8+1*pz)/Z;g.setLineDash([h.R*1.2,h.R*4.8]);g.lineDashOffset=-q*h.R*6;hexPath(g,h.x,h.y,h.R*.97);g.stroke();g.setLineDash([])}}
   // OVR time-dilation bubble: clear glass with a doubled chromatic limb; collapse emits a radiant ring
   if(!FX&&(HUD.ovrActive||HUD.collapse>=0)){g.save();g.translate(cx,cy);g.globalCompositeOperation='lighter';
     if(HUD.ovrActive){const st=Math.min(1,HUD.ovrT/.12)*(.45+.55*(1-HUD.speed)),Rb=150,wob=Math.sin(t*2.5)*1.2;
