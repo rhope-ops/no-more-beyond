@@ -30,7 +30,7 @@ function playerDamageWithFailsafe(raw,projectile=false){
   }
   return dealt;
  }
-function receivePlayerDamage(raw,projectile=false){if(time<(p.designImmuneUntil||-1))return 0;const r=designNode('utilityFailsafeShell'),hp=p.hp;if(projectile&&designNode('utilityGlancingImpact'))raw*=.9;const result=playerDamageWithFailsafe(raw,projectile);if(r&&hp>p.hp&&time>=(p.designFailsafeReady||-1)){p.designImmuneUntil=time+1+(r-1)*.25;p.designFailsafeReady=time+30;}return result;}
+function receivePlayerDamage(raw,projectile=false,fromX=null,fromY=null){if(time<(p.designImmuneUntil||-1))return 0;if(fromX!=null){p.hitFromX=fromX;p.hitFromY=fromY;p.hitAt=elapsed;}const r=designNode('utilityFailsafeShell'),hp=p.hp;if(projectile&&designNode('utilityGlancingImpact'))raw*=.9;const result=playerDamageWithFailsafe(raw,projectile);if(r&&hp>p.hp&&time>=(p.designFailsafeReady||-1)){p.designImmuneUntil=time+1+(r-1)*.25;p.designFailsafeReady=time+30;}return result;}
 // Per-tick weapon state: NAM cores (flight -> vortex -> detonation), cooldowns, pickups, aftermath marks.
 function updateArsenal(dt){
  automaticBurstUsed=false;if(nab&&!namCores.includes(nab))namCores.push(nab);for(let i=namBursts.length-1;i>=0;i--){namBursts[i].life-=dt;if(namBursts[i].life<=0)namBursts.splice(i,1);}nabFx=null;nab=null;

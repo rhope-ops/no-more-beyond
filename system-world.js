@@ -137,7 +137,7 @@ function updateSiegeSwarm(dt){
   const b=e.gridBucket;if(b&&b.length>1){for(let k=0;k<2;k++){const q=b[(e.id+k*7)%b.length];if(q===e||q.hp<=0||q.captured)continue;const x=e.x-q.x,y=e.y-q.y,d=x*x+y*y,min=e.r+q.r+gap;if(d>0&&d<min*min){const len=sqrt(d),force=(min-len)*step*push/len;e.x+=x*force;e.y+=y*force;}}}
   if(!e.gridBucket||e.x<e.cellX||e.x>=e.cellX+32||e.y<e.cellY||e.y>=e.cellY+32)mark(e);
   if(e.hit>0)e.hit=Math.max(0,e.hit-step);
-  if(d2<(e.r+player.radius)**2&&player.inv<=0){receivePlayerDamage(e.giant?CD.giant:e.prime?CD.prime:e.elite?CD.elite:CD.normal);player.inv=C.contactInvulnerable+(ringRank('phase5')?.25:0);shake=C.contactShake;if(player.hp<=0){finish(false);return false;}}
+  if(d2<(e.r+player.radius)**2&&player.inv<=0){receivePlayerDamage(e.giant?CD.giant:e.prime?CD.prime:e.elite?CD.elite:CD.normal,false,e.x,e.y);player.inv=C.contactInvulnerable+(ringRank('phase5')?.25:0);shake=C.contactShake;if(player.hp<=0){finish(false);return false;}}
  }
  return true;
 }
@@ -193,7 +193,7 @@ function updateArtillery(dt){
  const A=GAME.enemyCombat.artillery;artilleryClock-=dt;if(artilleryClock<=0){artilleryClock+=A.interval;if(artilleryClock<0)artilleryClock=A.interval;fireArtilleryVolley();}
  for(let i=artilleryShells.length-1;i>=0;i--){const s=artilleryShells[i],step=liveOVR.active?liveBubbleBoost(s.x-p.x,s.y-p.y)*dt:dt;s.age+=step;
   if(!s.hit&&s.age>=s.duration){s.hit=true;const v=artilleryVolleys.find(v=>v.id===s.volley);
-   if(v&&!v.struck&&p.inv<=0&&designInsideHex(p.x-s.x,p.y-s.y,s.radius)){v.struck=true;receivePlayerDamage(A.damage,true);p.inv=A.invulnerable;if(p.hp<=0)finish(false);}}
+   if(v&&!v.struck&&p.inv<=0&&designInsideHex(p.x-s.x,p.y-s.y,s.radius)){v.struck=true;let src=null,bd=Infinity;for(const b of v.bats){if(b.hp<=0)continue;const d=(b.x-p.x)**2+(b.y-p.y)**2;if(d<bd){bd=d;src=b;}}receivePlayerDamage(A.damage,true,src?.x??null,src?.y??null);p.inv=A.invulnerable;if(p.hp<=0)finish(false);}}
   if(s.age>=s.duration+A.impact)artilleryShells.splice(i,1);}
  for(let i=artilleryVolleys.length-1;i>=0;i--){const v=artilleryVolleys[i];v.age+=dt;if(v.age>A.telegraph+A.impact)artilleryVolleys.splice(i,1);}
 }

@@ -4,7 +4,7 @@ const GAME = {
   weaponLabels:{BLK:'BMR'},
   // Tactical Neon HUD (hud-ring.js; docs/art-style.md §5a/§5b). Ring angles are ground degrees; R/w in ground units at ring.zoom (fixed on screen at every camera zoom).
   // The OVR bubble radius = bubbleRatio x the ring's on-screen radius, centred on the ring (art-style §9a: 66 vs 44).
-  hud:{ring:{R:44,w:2.6,zoom:1.6,V:[-100,0],N:[90,190],O:[25,65],L:[-160,-112],S:[-26,-4]},bubbleRatio:1.5,notices:{life:3,step:13,rightStart:23,leftStart:37},critical:{life:3.6},
+  hud:{ring:{R:44,w:2.6,zoom:1.6,V:[-100,0],N:[90,190],O:[25,65],L:[-160,-112],S:[-26,-4]},bubbleRatio:1.5,notices:{life:3,step:13,rightStart:23,leftStart:37},critical:{life:3.6},damageArc:{life:1.1,gap:11,span:16,width:2.4},
     phases:[[0,'CONTACT'],[240,'ENCIRCLEMENT'],[480,'REVELATION'],[720,'DISCHARGE']]}, // player-facing names where an internal key differs (BMR = Block Materiel Rifle; internal id stays BLK until a save migration)
   enclosure:{nick:'The Enclosing Machine',radius:1280,wall:1380,revealAt:720},
   compoundDraft:{families:['Force','Multiplicity','Precision','Vitality','Plating','Mobility','Assimilation','Precognition'],weaponVariants:16,sharedVariants:5,hybrids:4,mythics:6,legendaries:12,affinityPerCard:.2,affinityMaximum:3},

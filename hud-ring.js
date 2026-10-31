@@ -101,6 +101,8 @@ function drawRing(st,sx,sy){
   const oc=(O[0]+O[1])/2,ow=(O[1]-O[0])/2;gArc(R,O[0],O[1],P.ovr,w,.15);gTicks(R+w/2+.6,O[0],O[1],Math.max(1,Math.round(st.ovr.cap/.25)),1.2,P.ovr,.55,th);gArc(R,oc-ow*st.ovr.charge,oc+ow*st.ovr.charge,st.ovr.active?P.ovr:'#7d8fa3',w,st.ovr.active?1:.8);
   // LVL / EXP far arc
   gArc(R,L[0],L[1],P.lvl,1.6,.2);gArc(R,L[0],L[0]+(L[1]-L[0])*st.xp,P.lvl,1.6,.9);
+  // damage direction: vermilion arc outside the ring pointing at the last hit's source, fading out
+  const DA=H_().damageArc,age=elapsed-(p.hitAt??-1e9);if(age>=0&&age<DA.life){const a=Math.atan2(p.hitFromY-p.y,p.hitFromX-p.x)/DEG,k=1-age/DA.life;gArc(R+DA.gap,a-DA.span,a+DA.span,P.danger,DA.width,k*k)}
   // aim chevron inside the ring (world angle; the ground transform maps it to screen)
   let aim=0;try{const q=mouseWorld(mouse.x,mouse.y);aim=Math.atan2(q.y-p.y,q.x-p.x)}catch(e){}
   const c=Math.cos(aim),s=Math.sin(aim),r0=R-17;g.strokeStyle=P.sys;g.lineWidth=1.4/Z*1.6;g.lineJoin='miter';g.beginPath();g.moveTo(c*(r0-3)-s*2.6,s*(r0-3)+c*2.6);g.lineTo(c*r0,s*r0);g.lineTo(c*(r0-3)+s*2.6,s*(r0-3)-c*2.6);g.stroke();

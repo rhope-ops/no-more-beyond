@@ -65,7 +65,7 @@ function bossWarningDamage(e){if(p.inv>0||e.bossHit)return;let hit=false;
  if(e.bossKind===0)hit=(p.x-e.x)**2+(p.y-e.y)**2<(e.r*.65+p.radius)**2;
  else if(e.bossKind===1){const d=Math.hypot(p.x-e.x,p.y-e.y);hit=d>95-p.radius&&d<245+p.radius;}
  else for(let i=0;i<3;i++){const a=e.bossAngle+i*Math.PI*2/3,x=e.x+Math.cos(a)*350,y=e.y+Math.sin(a)*350;if(segmentDistSq(p.x,p.y,e.x,e.y,x,y)<(17+p.radius)**2)hit=true;}
- if(hit){receivePlayerDamage(e.bossKind===0?34:28);p.inv=.7;e.bossHit=true;shake=Math.max(shake,8);if(p.hp<=0)finish(false);}
+ if(hit){receivePlayerDamage(e.bossKind===0?34:28,false,e.x,e.y);p.inv=.7;e.bossHit=true;shake=Math.max(shake,8);if(p.hp<=0)finish(false);}
 }
 function updateSiegeBosses(dt){
  for(let i=siegeBosses.length-1;i>=0;i--){const e=siegeBosses[i];if(e.hp<=0||e.bossKind<0){siegeBosses.splice(i,1);continue;}if(e.captured)continue;
@@ -75,7 +75,7 @@ function updateSiegeBosses(dt){
   else if(e.bossState==='warn'&&e.bossTimer<=0){e.bossState='strike';e.bossTimer=e.bossKind===0?.4:.28;bossWarningDamage(e);if(e.bossKind===1){for(let j=0;j<12&&hostile.length<1800;j++){const a=j*Math.PI/6+e.bossAngle;hostile.push({x:e.x+Math.cos(a)*60,y:e.y+Math.sin(a)*60,vx:Math.cos(a)*190,vy:Math.sin(a)*190,life:5,age:0});}}if(e.bossKind===2){for(let j=0;j<28&&!designFinalBoss&&spawnBudget>0&&enemies.length<SWARM_LIMIT;j++){makeEnemy();const q=enemies.at(-1),a=j*2.399;Object.assign(q,{x:e.x+Math.cos(a)*80,y:e.y+Math.sin(a)*80,emerge:0});markGridDirty(q);spawnBudget--;}}}
   else if(e.bossState==='strike'){if(e.bossKind===0){const f=Math.max(0,Math.min(1,1-e.bossTimer/.4));e.x=e.bossAX+(e.bossBX-e.bossAX)*f;e.y=e.bossAY+(e.bossBY-e.bossAY)*f;}bossWarningDamage(e);if(e.bossTimer<=0){e.bossState='recover';e.bossTimer=e.bossKind===0?1.9:2.2;}}
   else if(e.bossState==='recover'&&e.bossTimer<=0){e.bossState='hunt';e.bossTimer=1.6;}
-  if(d<e.r+p.radius&&p.inv<=0){receivePlayerDamage(24);p.inv=.65;if(p.hp<=0)finish(false);}
+  if(d<e.r+p.radius&&p.inv<=0){receivePlayerDamage(24,false,e.x,e.y);p.inv=.65;if(p.hp<=0)finish(false);}
  }
 }
 
