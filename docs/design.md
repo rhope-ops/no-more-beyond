@@ -114,7 +114,7 @@ This table owns every input. Weapon sheets (§6) do not repeat inputs.
 | Action | Input | Notes |
 | :---- | :---- | :---- |
 | Move | WASD or arrows | Running without firing is faster. |
-| BMR | First LMB activation starts firing | **[APPROVED]** Rifle fire continues for the rest of the round after this activation. Interaction with CLR and the existing movement penalty is [OPEN O-32]. |
+| BMR (Block Materiel Rifle) | First LMB activation starts firing | **[APPROVED]** Rifle fire continues for the rest of the round after this activation. Interaction with CLR and the existing movement penalty is [OPEN O-32]. |
 | Skip opening | Hold Space (about 2 s) | **[APPROVED]** Exists only during the opening, on every run. Space is skip-only there and becomes SLC afterward; see §2. What a still-held Space does at the moment of skipping is [OPEN O-30]. |
 | SLC | Hold Space, release | Aim the route and arrival explosion; release to translate. |
 | SWP | Hold RMB, drag a direction, release | Direction only; dragging farther is unnecessary. |
@@ -427,7 +427,9 @@ This table owns weapon counters.
 > * a longer-distance safe gap that can be reached by SLC but not on foot.
 >
 > On impact, each hexagon pulses around its perimeter and then fades; it does not fragment.
-> Volley interval, telegraph time, density per Battery, field size, and the walking and SLC distances are **[OPEN O-34]**.
+> **Provisional values [APPROVED 2026-10-30, tune later]:** one volley every 4.6 s with a 1.5 s telegraph; 19-unit flat-top hexes; field `2 + ceil(B/2)` rings (cap 8); cell danger `0.30 + 0.06·B` (cap 0.97), where B = live Batteries.
+> **Escape distances grow with Battery count (user rule):** walking route `3 + floor(B/3)` cells and SLC pocket `7 + floor(B/4)` cells out. Each is capped so it stays reachable: the walk at 70% of the distance the player covers on foot during the telegraph (leaving reaction time), the pocket at SLC's current range. Both caps read the player's live speed and SLC range, so upgrades extend them.
+> Final values remain **[OPEN O-34]** pending balance work (O-33).
 **Enemy art [APPROVED]:** replace placeholder sprites with original geometric probe designs, three candidates per type from least to most corrupted. Rising angular complexity signals rank. Silhouettes stay readable at swarm scale. **[OPEN O-17]**
 
 ### Ranks [BUILT]
@@ -604,7 +606,7 @@ The only place an open question is written. Inline tags point here by ID.
 | O-31 | Opening diagnostics and mission records | Write the diagnostic lines and establish sensor baselines/anomalies. Define whether previous mission time is a timestamp or elapsed duration, its exact format and first-life display; define previous-mission extracted and lifetime-accumulated NVN, when each record is saved, and when life iteration increments. These new records do not yet define changes to Echoes or in-run NVN. |
 | O-32 | Persistent rifle fire interactions | First LMB activation now starts rifle fire for the rest of the round (§3). Define its interaction with CLR's double-click/charge interruption, the existing firing movement penalty and free-running behavior, and any pre-Sensor firing availability. |
 | O-33 | Balance targets (TODO) | Balance by working backwards from pacing. Agree three curves against run time: (1) level per minute, now set (user baseline 2026-10-30: LVL 60 at 15:00; ≈12 at 1:20, ≈36 at 7:00 under the same EXP income; `GAME.progression.levelCurve`; more tuning later); (2) threat: enemy health arriving per second; (3) player DPS from the ~L cards held at level L. Card power is then solved so an average build kills threat with a margin. Undecided: the margin for an average build (e.g. 110%), whether a weak build (no EXP cards, poor synergy) should fail around 10:00, and how comfortably a strong build finishes 15:00. Then build a per-minute simulation report (none / some / all EXP cards) to tune against. |
-| O-34 | Synchronized artillery values | Volley interval, telegraph duration, hex size, field radius and density as a function of Battery count, walking-route length and SLC-gap distance. Preview starting values (`docs/art-style.md` §11, art branch): 4.6 s interval, 1.5 s telegraph, 19-unit hexes, `2 + ceil(B/2)` rings (cap 8), danger chance `0.30 + 0.06·B` (cap 0.97), 3-cell walk route, SLC pocket 7 cells out. |
+| O-34 | Synchronized artillery values (provisional values in §11 approved 2026-10-30; escape distances scale with Battery count) | Volley interval, telegraph duration, hex size, field radius and density as a function of Battery count, walking-route length and SLC-gap distance. Preview starting values (`docs/art-style.md` §11, art branch): 4.6 s interval, 1.5 s telegraph, 19-unit hexes, `2 + ceil(B/2)` rings (cap 8), danger chance `0.30 + 0.06·B` (cap 0.97), 3-cell walk route, SLC pocket 7 cells out. |
 
 ## 17. Excluded ideas
 Kept for reference only; not in the game.
