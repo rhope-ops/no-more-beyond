@@ -191,7 +191,7 @@ Each sheet lists the weapon's starting values. They are pre-balance: one balance
 Each sheet lists its hard limits. Generation counts have no cap of their own: every Generation rank adds its full count, and counts are limited only by balance (power and synergies) and the engine budgets (§15).
 
 ## 6. Weapons
-### BMR, Block Rifle [BUILT]
+### BMR, Block Materiel Rifle [BUILT]
 **Role:** sustained aimed fire. **NVN:** free.
 
 Compact rounds leave the visible barrel in the facing direction, and the player keeps a controlled firing pose. Firing slows movement; free running is faster to support run-and-gun play. **[APPROVED]** Persistent rifle activation is owned by §3; its interaction with this movement rule is [OPEN O-32].
@@ -343,6 +343,8 @@ An ability for rapid repositioning and burst damage inside a time-dilation bubbl
 > * Recharge takes three times the consumed duration and fills symmetrically.
 > * Uses NVN (§4). **[OPEN O-14]**
 > * When the bubble collapses it emits an outward radiant explosion.
+> * **Bubble [BUILT, art branch]:** one radius drives both the visual and the slowing. It is a screen circle centred on the HUD ring at 1.5x the ring's on-screen radius (`GAME.hud.bubbleRatio`), so it sits just outside the ring at every zoom. Outside it, enemies, enemy shots, artillery timers and enemy animation run on the dilated world clock; inside it, the player, the player's shots, cooldowns and anything else inside keep real time.
+> * **Effect [BUILT, art branch]:** the Time Echo pass (`docs/art-style.md` §9a): hue-split echoes collapsing toward the player outside the bubble, clear inside. It holds full strength until OVR ends, then eases out over the 0.85 s collapse.
 
 ## 8. Drafts and universal cards
 ### Drafts [BUILT]
@@ -389,12 +391,12 @@ Full node roster: Appendix A. Values are initial and subject to the balance pass
 
 ## 10. World and Spires [BUILT]
 ### The Enclosing Machine
-The arena is a very large enclosed circle. At first it looks natural: barren, pale, decaying lunar terrain. As the camera pulls back, repeating plates, channels and immense ring geometry reveal an alien construction. Art direction fuses the Ashen Relic and Obsidian Array looks.
+The arena is a very large enclosed circle. At first it looks natural: barren, dark, decaying lunar ground (the Ashen relic tile: cratered basalt grey with rimmed craters and scattered boulders). As the camera pulls back, repeating plates, channels and immense ring geometry reveal an alien construction. Art direction fuses the Ashen Relic and Obsidian Array looks.
 
 > * The ring keeps the player inside and stops friendly projectiles.
 > * Terrain has relief but never falsely implies blocked movement.
 > * Space outside the ring is visible: jagged shelves, erosion and large geological forms.
-> * The main surface stays quiet and high-contrast against dark enemies. No isolated hex tiles or busy decorative circles.
+> * The main surface stays quiet. Enemies read against it by their rims (bone or violet role colour) and danger by vermilion with a white-hot core, not by body brightness. No isolated hex tiles or busy decorative circles.
 
 ### Spires
 **[APPROVED]** The opening's sensor needle and larger first swarm needle are specified in §2; their relationship to normal Spires is [OPEN O-30].
@@ -480,21 +482,30 @@ Uncommon, sporadic drops starting around 48 seconds, with long random gaps and a
 
 ## 13. Presentation
 ### Art direction [BUILT]
-Weathered alien machinery on quiet pale lunar ground, dark angular probes and intense accumulated player light. The Falling Frontier overlay is the tactical reference: transparent teal and blue interiors, thick crisp vector edges, restrained local bloom, precise geometry. The player is a small humanoid with a restrained chevron and an energy glow that starts at the first EXP pickup and grows through the run.
+**Tactical Neon** (`docs/art-style.md` owns the palette, line, type and motion rules; approved October 30, 2026). Dark lunar ground, obsidian two-tone diamond probes with a crisp rim in their role colour (bone = comes at you, violet = shoots you), and one owner per colour: cyan is the player's systems, vermilion with a white-hot core is danger and nothing else, NVN keeps its original purple (`#c8a6ff`), VIT mint, OVR ice blue, LVL pale periwinkle, Omniversal white for transcendent tiers. Danger never relies on hue alone: it also has a white core and a distinct shape, so it reads in greyscale.
+
+> * Enemy size follows the hitbox: on-screen size is a fixed multiple of each probe's radius (`GAME.art.probeSize`), so size reads threat.
+> * Edges are the art: fills transparent or near black, 1-1.5 px edges at every zoom.
+> * The player is a placeholder Innate diamond (the Innate rarity's pastel spectrum, white edges, gentle hover) until a CC0 rigged 3D character replaces it. **[APPROVED]** The real character must have correct proportions, a real walk cycle in the move direction, and torso and rifle turning together toward the cursor.
+> * Weapon effects, menus, cards and the opening still use the previous art; converting them is tracked in `docs/tasks/art-overhaul.md`.
 
 ### Camera [BUILT] [OPEN O-02]
 Camera distance follows simulated time, real visible population and exceptional DPS; exceptional DPS can accelerate the reveal. It starts close enough to recognize shapes; each wider stage must reveal real threat, not empty ground. Widest dramatic view near 12:00.
 
 ### HUD [BUILT]
-The approved Best HUD Proposal is the visual reference; compare the game against it directly rather than approximating. **[OPEN O-22]**
+Tactical Neon ground ring (`docs/art-style.md` §5a, §5b; preview variant A is the reference). Built in `hud-ring.js`; layout values in `GAME.hud`. **[OPEN O-22]**
 
-> * Mirrored NVN and VIT arcs around the player, with LVL above VIT and SLC below VIT. Shield overlay, cost wedges and radially aligned readiness labels.
-> * OVR occupies the southern arc between NVN and VIT, draining from both ends, in ethereal blue and gunmetal. The slowdown percentage sits above the arc (without the word "slow"), and its center aligns exactly with the OVR countdown/RDY row. No layout jump between countdown and RDY. The bubble stays outside the HUD bars.
-> * Readiness notices: when an owned skill becomes usable, its abbreviation plus RDY (for example NAM RDY) flashes near the NVN arc. Newest first; each fades after about 2.25 s (selectable 1.5 to 3 s). Labels stay faint below cost and flash when affordable.
-> * A bottom skill bar.
-> * Top right: actual-damage DPS with MEGA, GIGA, TERA tier names (powers of 1,000), smoothed with a 0.15 to 0.25 s rise and 0.5 to 0.75 s fall. Small FPS counter.
-> * **[APPROVED]** The gameplay HUD stays hidden until the first hostile enemy spawns after the investigating probe's destruction (§2), including on the skip route. The investigating probe does not trigger the HUD. Orbit titles, diagnostics and the skip bar are cinematic overlays and can appear beforehand.
-> * Once the gameplay HUD appears, arc tracks are visible, keep minimum on-screen stroke and text sizes, and grow more opaque as the camera zooms out.
+> * The ring and its text lie in the ground plane around the player and keep a fixed on-screen size at every camera zoom. Text curves along the ring and always reads left to right; digits are fixed width so text never shifts.
+> * VIT right (fills from the near end; mint, amber below 50%, vermilion with a pulse at 25% or less) with `XXX VIT` inside; the shield is a cyan overlay on the VIT bar in the same units, with `XXX SHD` outside while it is up. SLC segments just outside VIT's near end (`SLC RDY` or `SLC n/m`).
+> * NVN left (fills upward) with `XXX NVN` inside. Each owned weapon's cost is a half-triangle flag on the NVN bar's outer edge (solid when affordable, faint otherwise) with a radial label (`SWP 25`).
+> * OVR south arc in ice blue: drains from both ends while active, refills symmetrically, a tick every 0.25 s of capacity; text `−97%  1.32S` (slowdown and remaining time), `OVR RDY`, or `OVR nn%`. No layout jump.
+> * LVL/EXP on the far arc with `LVL XXX` in pale periwinkle. An aim chevron sits inside the ring.
+> * One-off notices run radially from the player: ready messages on the right, alerts on the left. The newest appears level with the player; older ones swing up 13° and fade after 3 s; arrival pulses.
+> * Critical alerts sit centred between the phase line and the top of the ring inside corner brackets for 3.6 s: vermilion for danger (artillery barrage, discharge imminent), periwinkle for game state (phase changes, insertion, landing).
+> * Top centre: run clock with the phase name under it. Top left: kills. Top right: actual-damage DPS with the tier word (powers of 1,000), smoothed with a fast rise and slow fall. FPS small at the bottom right.
+> * Bottom skill bar: clipped-corner cells with icon, tick-ring cooldown with seconds, NVN cost, key label, `AUTO` chip and a ready flash.
+> * **[APPROVED]** The gameplay HUD stays hidden until the first hostile enemy spawns after the investigating probe's destruction (§2), including on the skip route. The investigating probe does not trigger the HUD. Orbit titles, diagnostics and the skip bar are cinematic overlays and can appear beforehand. (Not built: the opening sequence itself is not in the game yet.)
+> * Not built yet: the damage-direction arc and the boss-spawn, swarm-surge, aggression and Mega Spire critical alerts.
 > * Review three states: healthy, low VIT and shielded.
 
 ### Cards [BUILT]
@@ -594,7 +605,7 @@ The only place an open question is written. Inline tags point here by ID.
 | O-18 | Aura rules | Elite aura counts: Numeral 1, Innumeral 2, Prime 3 at spawn, then +1 to 3 over time. Confirm that reading and the growth timing. Who can carry Interdict (an older rule says Prime and Indivisible; the code allows bosses only)? Cap on simultaneous ordinary aura sources (an older rule says 2; the code allows 8). |
 | O-19 | Indivisible tuning | Shield values, tie-breaking, vulnerability duration, attacks, which auras, and clock behavior during the fight. |
 | O-20 | Reactor Surge | Whether it stays. |
-| O-22 | HUD review | Compare against the approved mockup; confirm the meaning of the LVL arc versus EXP. |
+| O-22 | HUD review | Compare the Tactical Neon HUD against the approved preview (variant A) on a real device; confirm the meaning of the LVL arc versus EXP. |
 | O-23 | Score | The original score is not delivered. |
 | O-24 | Skill-tree audio | Not built. |
 | O-25 | Fallback order | The code trims cosmetics, then cuts the population limit directly; internal resolution is not in that loop. Revisit after the real-device benchmark (plan step 3). |

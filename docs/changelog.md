@@ -1,6 +1,14 @@
 # Design document changelog
 History for `docs/design.md`. The design doc states only current truth; what changed, when and why lives here. Newest first.
 
+## October 30, 2026: Tactical Neon in the game (art branch)
+- **§13 Art direction** rewritten for the approved Tactical Neon style (palette owners, dark lunar ground, rim-coloured obsidian probes, size follows hitbox, Innate diamond player placeholder). **§10** terrain now describes dark ground and rim/vermilion contrast.
+- **§13 HUD** replaces the Best HUD Proposal description with the ground ring, radial notices, critical alerts, top readouts and skill bar. Readiness notices change from near the NVN arc (2.25 s) to radial right/left (3 s). O-22 now asks for a real-device comparison against preview variant A.
+- **§7 OVR**: bubble radius = 1.5x the HUD ring, centred on it; one radius drives visual and slowing; outside slowed, inside real time; Time Echo effect and 0.85 s collapse.
+- **§11 Synchronized artillery**: provisional values approved by Tyler; walking and SLC escape distances grow with Battery count, capped by reach. O-34 stays open for final values.
+- **BMR** heading uses the full name, Block Materiel Rifle; player-facing text in the game now says BMR (internal id stays BLK).
+- Game code on branch `art/tactical-neon`; merges to main after the playtest.
+
 ## October 30, 2026: synchronized artillery
 - Decided by Tyler: all Batteries fire on one shared beat; more Batteries make the combined hex field larger and denser. Every volley guarantees a partial walking route to safety and a longer safe gap reachable only by SLC. Impact hexes pulse around their perimeter and fade instead of fragmenting.
 - Updated the §11 Families row for Battery and added **Synchronized artillery [APPROVED]** under Artillery telegraphs. New open item O-34 holds the numeric values, seeded with the art-preview starting values.
