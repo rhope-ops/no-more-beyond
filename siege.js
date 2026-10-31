@@ -37,7 +37,7 @@ function updateSiegeProgress(dt){
 }
 function siegeEnemyXP(e){
  const reward=GAME.progression.killReward,t=Math.min(1,roundElapsed()/GAME.round.duration),weight=e.bossKind>=0?12:e.elite?1.8:e.type===2?1.25:1;
- const result=(reward.base+(reward.atEnd-reward.base)*t)*weight*(p.xpBonus||1)*(ringRank('assim4')&&Math.hypot((e.nabOriginX??e.x)-p.x,(e.nabOriginY??e.y)-p.y)>350?1.3:1);
+ const result=(reward.base+(reward.atEnd-reward.base)*t)*weight*responseReward()*(p.xpBonus||1)*(ringRank('assim4')&&Math.hypot((e.nabOriginX??e.x)-p.x,(e.nabOriginY??e.y)-p.y)>350?1.3:1);
  siegeXpIssued+=result;return result;
 }
 

@@ -79,6 +79,21 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 ## Current task
 <!-- Overwrite this section at every handoff. -->
 
+**GPT combat implementation, October 31, 2026. Branch `gpt/combat-systems`, stacked on `gpt/art-followups` (PR #7).**
+
+- Tyler explicitly expanded the task to implement the approved systems, allowing marked provisional base-system tuning where discussion/balance is unfinished. This authorizes the gameplay owner changes on this branch beyond the old art-only lane. Never push main or sync Card Editor.
+- Implemented: performance-relative aggression + additional Spire spawning; randomized distributed swarm events; tier/progress HUD and alert routing; intelligence tactics and elite telegraphs; Conclave recruitment/takeovers/linked defenses/recovery; finite internal/external NVN; non-capturing NAM siphon/pull/explosion; Bulwark coverage/regen/CLR bypass; arena-wide adaptive Batteries; run-average final boss with high-tier contraction/damage/deadline; damaging OVR collapse; normal and provisional boss/Mega Spire doors/base emergence.
+- Owner module: `system-response.js` with explicit calls from existing owners, no install-time wrappers. Values in `GAME.response`; doors in `GAME.spires.doors`. All new numeric defaults are provisional. Full implementation notes, budgets, card migrations and validation: `docs/tasks/combat-response.md`.
+- NAM uses finite per-unit extractable reserves. Depleted survivors can be relinked without minting NVN. Siphoning blocks regeneration through the active core lifetime, even on slow frames. Boss health uses run-average intelligence and the time baseline, not instantaneous end DPS. Existing shield-break vulnerability and Interdict remain.
+- Validation: 37 targeted checks PASS; SMOKE PASS; all seven broad scenarios pass in a single-observation run; bounded high-intelligence stress passes (81 links, 24 telegraphs, 547 cells, four NAM cores). Same five stale conformance limit failures. Paired CPU evidence and screenshots are in `docs/tasks/combat-response.md` and `docs/audit/combat-response/`.
+- Test: `tests/response/run.py`; stress: `tests/response/stress.py`. Use the bundled Python and `.venv/testdeps`/`.venv/browsers` environment from retained setup. Required smoke and broader scenario checks also run. Gameplay intentionally differs from `12651fe`; do not claim old-reference equivalence for this redesign. Keep that reference for unrelated refactors until Claude establishes a new baseline after merge.
+- Existing conformance still reports the same five retired count/force-limit checks; do not clamp gameplay to obsolete test limits or overwrite committed design-rules reports. Boss and NVN fixtures now test the approved behavior.
+- Card Editor source/generated copy are untouched. Claude must migrate capture/mass wording, NAM stat rows, repeat/projectile specialization text and CLR/Delta P interactions before release. O-39's aggression-exclusive resource is still exploratory and was not implemented.
+- Next after review: playtest and tune exposed values, especially high-tier warning windows, boss grace/damage, link limits and ominous door variants; then Claude reviews/merges and publishes a separate artifact. No live deployment by GPT.
+
+### Previous art/setup handoff (historical)
+
+
 **GPT art follow-up, October 31, 2026. Branch `gpt/art-followups`; main base `6a20dc5`.**
 
 - PR #6 is merged. Completed the section-by-section source/check review in `docs/audit/design-review-2026-10-31.md`; visual/audio/balance/real-device acceptance remains explicitly separate. Report includes stale conformance limits, resource/Convergence/audio/HUD/budget differences; no gameplay limits silently changed.

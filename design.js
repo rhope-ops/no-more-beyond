@@ -19,7 +19,7 @@ function designShieldRank(){return legendRank('diffraction');}
 
 function designRoster(r){
  if(r.mega)return [0,1,2,4,5,6,7];if(r.designRosterEpoch===p.rosterEpoch&&r.roster)return r.roster;
- const counters={1:'DRN',2:'CLR',4:'DRN',5:'DRN',6:'NAM',7:'SWP'},types=[1,2,4,5,6,7];
+ const counters={1:'DRN',2:'CLR',4:'SWP',5:'DRN',6:'NAM',7:'SWP'},types=[1,2,4,5,6,7];
  types.sort((a,b)=>{const score=k=>(hasWeapon(counters[k])?0:15)+10-weaponRank(counters[k])+hash(k,r.seed||0);return score(b)-score(a);});
  r.designRosterEpoch=p.rosterEpoch;r.roster=[0,types[0],types[1]];return r.roster;
 }
@@ -28,8 +28,7 @@ function designSpawnFinal(){
  const r={x:0,y:0,r:150,h:560,seed:.999,finalSpire:true,mega:true,designBorn:time};rocks.push(r);awakenSpire(r);designSpawningFinal=true;
  const e=spawnSiegeBoss(1,r);designSpawningFinal=false;if(!e)return false;
  designFinalBoss=e;Object.assign(e,{indivisible:true,rankName:'INDIVISIBLE',r:80,bodyScale:2.3,x:0,y:0,emerge:1,crawlDuration:3,speed:34,baseSpeed:34,designBorn:time});
- const expected=Math.max(expectedDps(),dps,p.damage*combatScale()/Math.max(.018,p.rate));e.hp=e.maxHp=Math.max(100000,expected*35);e.shieldHP=e.shieldMax=e.maxHp*.55;e.shieldBrokenUntil=-1;e.auraRadius=240;
- e.designResistance={};const ranks=RING_WEAPONS.map(k=>weaponRank(k)),lo=Math.min(...ranks),hi=Math.max(...ranks);for(const k of RING_WEAPONS)e.designResistance[k]=k==='CLR'?.5:hi===lo?.35:.10+.70*(weaponRank(k)-lo)/(hi-lo);
+ responseFreezeBoss(e);const expected=expectedDps()*(1+RESPONSE.average*GAME.response.boss.healthIntelligence);e.hp=e.maxHp=Math.max(100000,expected*35);e.shieldHP=e.shieldMax=e.maxHp*.55;e.shieldBrokenUntil=-1;e.auraRadius=240;
  const extra=[AURA.ANCHOR,AURA.FRENZY,AURA.SANCTUM,AURA.NULL];for(let i=extra.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[extra[i],extra[j]]=[extra[j],extra[i]];}let mask=AURA.INTERDICT;for(let i=0,n=Math.floor(Math.random()*4);i<n;i++)mask|=extra[i];e.auraMask=mask;e.auraKey=RING_WEAPONS[Math.floor(Math.random()*6)];rebuildAuras();floorDirty=true;pickupNotice='INDIVISIBLE / BREAK THE SHIELD';pickupNoticeUntil=elapsed+4;return true;
 }
 

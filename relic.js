@@ -254,14 +254,9 @@ function drawRelicSpires(front){
 }
 const relicCrawlPoint={x:0,y:0,alpha:1};
 function relicCrawlPose(e){
- const r=e.hive.r,t=Math.max(0,Math.min(1,1-e.emerge)),side=e.crawlSide||0,sideX=side*r.r*.27,sideY=-side*r.r*.27;
- // Counter-isometric screen height maps equally into world x/y. The body follows the tower face.
- let lift,offset;
- if(t<.2){lift=r.h*(.5-.04*t/.2);offset=t/.2*.14;}
- else if(t<.76){const f=(t-.2)/.56;lift=r.h*(.46*(1-f)+.09*f);offset=.14+.46*f;}
- else{const f=smooth((t-.76)/.24);lift=r.h*.09*(1-f);offset=.6+.4*f;}
- const baseX=r.x+(e.x-r.x)*offset+sideX*(1-t),baseY=r.y+(e.y-r.y)*offset+sideY*(1-t);
- relicCrawlPoint.x=baseX-lift;relicCrawlPoint.y=baseY-lift;relicCrawlPoint.alpha=Math.min(1,t/.065);return relicCrawlPoint;
+ const r=e.hive.r,t=smooth(Math.max(0,Math.min(1,1-e.emerge))),side=e.crawlSide||0,s=r.r*(r.spawnRole==='boss'?GAME.art.spireWidth.boss:GAME.art.spireWidth.normal),lane=side*s*.2;
+ const x=r.x+s*.35+lane,y=r.y+s*.35-lane;
+ relicCrawlPoint.x=x+(e.x-x)*t;relicCrawlPoint.y=y+(e.y-y)*t;relicCrawlPoint.alpha=Math.min(1,t/.12);return relicCrawlPoint;
 }
 
 

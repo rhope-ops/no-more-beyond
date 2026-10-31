@@ -95,4 +95,10 @@ A full rewrite is not recommended: the game works, and incremental consolidation
 - [x] Focused source audit of NAM, Conclave, shields, artillery, final boss, OVR and art follow-up gaps (`docs/audit/design-review-2026-10-31.md`).
 - [x] Complete section-by-section source/check review of remaining sections; manual visual/audio/balance acceptance is separate in the audit.
 - [x] HUD clearance and player-resolution fix, rendered at close/normal zoom and DPR 1/1.5/2; real-device acceptance remains O-22.
-- [ ] Normal Spire doors/base emergence; distinct boss/Mega proposals.
+- [x] Normal Spire doors/base emergence; provisional ominous boss/Mega variants implemented in combat-response branch, with playtest timing still open.
+
+**Approved combat systems (GPT, October 31, 2026)**
+- [x] Implement the approved response, defense, NAM, artillery and boss mechanics with marked provisional base values; see `docs/tasks/combat-response.md`.
+- [x] Implement normal Spire doors and live base emergence, plus provisional ominous boss/Mega staging.
+- [x] Add explicit behavior contracts and bounded high-intelligence workload; report performance and remaining stale conformance checks.
+- [ ] Real-device playtest, balance calibration and Card Editor migration/sync by Claude before release.

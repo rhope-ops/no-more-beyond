@@ -182,3 +182,21 @@ GAME.paths={
  postcognitionDelay:.33, // Card Editor: Postcognition repeats shots after 0.33 s
  slcEcho:{damage:.5,delay:.15} // PLACEHOLDER (O-07): each echo repeats the arrival blast at 50%
 };
+
+// PROVISIONAL O-37/O-38 playtest values. These are base-system tuning, not Card Editor values.
+GAME.response={
+ names:['VERY LOW','LOW','MEDIUM','HIGH','VERY HIGH','EXTREME','CRITICAL'],thresholds:[0,.5,1,1.5,2.2,3.2,4.5],
+ rise:4,fall:1.2,killWindow:3,velocityWindow:.25,expectedKills:6,killGrowthSeconds:120,scoreHeadroom:1.3,
+ extraSpawns:18,spawnGrowthSeconds:120,spawnGrowthExponent:1.5,birthsPerFrame:8,maintenance:128,rangedLimit:128,screenDistance:70,armorCap:.8,armor:[0,.35,0,0,.45,.35,0,.65],counters:[null,'DRN','CLR',null,'SWP','DRN','NAM','SWP'],rewardBonus:.18,eventInterval:32,eventFrequency:2,eventSize:12,eventSizeGain:2,eventTypes:[1,4,6,7],flank:.55,scatter:.4,interceptLead:.7,
+ nvn:{internal:1,eliteInternal:5,bossInternal:25,conclave:30,eliteExternal:12,primeExternal:35,bossExternal:80,link:6,internalRate:.08,externalRate:24,regen:5,regenDelay:4,siphonHold:.12},
+ nam:{pullSpeed:160,smallRadius:6,slow:.75,eliteResistance:.65,primeResistance:.97,bossResistance:.99,damagePerNVN:6,radiusPerNVN:.012,maxExplosionScale:2.5},
+ conclave:{initial:6,initialWindow:1,ageSeconds:12,linksPerSecond:2,brainGrowth:1.1,growthExponent:1.6,capacityLimit:96,brainLimit:60000,depth:8,range:400,scan:16,cellScans:32,thinkInterval:.2,recovery:4,health:1.12,damage:1.25,orbit:70,fluidity:2,drawLinks:96},
+ shield:{vulnerabilities:{2:'CLR'},normalDegrees:120,eliteDegrees:210,primeDegrees:280,turn:1.4,intelligenceTurn:8,regenDelay:3,regenFraction:.35,broken:3},
+ elite:{limit:24,fireRate:1.25,damageMultiplier:1.3,armorBonus:.1,speedMultiplier:1.12,range:650,interval:7,prediction:.3,warning:1.2,speed:1.5,radius:42,slamRadius:85,damage:24,invulnerable:.5,fade:.3},
+ artillery:{probeDelay:.35,prediction:.65,fastWarning:.45,highIntelligence:2/3,learningRate:.15,damageScale:3},
+ boss:{highIntelligence:.5,healthIntelligence:1.5,deadline:180,contraction:.65,grace:30,pulseInterval:8,damageFraction:.04},
+ ovr:{damage:140,innerRatio:.88,outerRatio:1.12}
+};
+
+// Normal door timing approved; boss/Mega holds and retraction are provisional ominous variants (O-36).
+GAME.spires.doors={normal:{split:.2,hold:0,retract:.5},boss:{split:.45,hold:.4,retract:.9},mega:{split:.8,hold:.6,retract:1.4},exitDuration:.65};

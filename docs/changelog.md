@@ -1,5 +1,8 @@
 # Design document changelog
 
+## October 31, 2026: Playable combat-response implementation (provisional tuning)
+Implemented the approved aggression/intelligence layer, distributed swarm events, Conclave networks, finite NVN siphoning and non-capturing NAM, directional Bulwarks with source-based shield bypass, adaptive synchronized artillery, run-average final boss response, OVR collapse damage, and arch-door emergence. Existing owners call the new response module directly. New base values are marked provisional in the registry; Card Editor text/stat migrations and real-device balance acceptance remain outstanding. No live artifact deployment.
+
 ## October 31, 2026: HUD clearance and player-resolution fix (GPT review branch)
 Moved LVL outside the far arc with opening-view clearance, preserving fixed on-screen placement. Player bakes now follow projected canvas resolution in bounded resolution bands with a 24-entry cache. Gameplay, OVR radius and the player silhouette are unchanged. Completed the section-by-section source/check review; findings and remaining manual acceptance are in `docs/audit/design-review-2026-10-31.md`. No live deployment or version bump.
 

@@ -14,7 +14,7 @@ function memoryStatus(){$('tree-refund').textContent=(meta.memoryNotice?meta.mem
 function levelUp(){bankLevels();if(!meta.settings.deferUpgrades)openBank();}
 function finish(win){
  if(state==='end')return;settleSiegeDeaths(Infinity);finishRelic(win);$('endtitle').innerHTML='NO MORE<br><span>BEYOND.</span>';const last=meta.runs.at(-1);if(last){last.bosses=siegeBossKills;last.breaches=siegeBreachBirths;saveMeta();}
- const seconds=Math.max(1,roundElapsed()),order=[0,1,2,3,4,5].sort((a,b)=>weaponTotals[b]-weaponTotals[a]);
+ const seconds=Math.max(1,roundElapsed()),order=[0,1,2,3,4,5,7].sort((a,b)=>weaponTotals[b]-weaponTotals[a]);
  $('summary').innerHTML+='<div class="result-extra"><span>'+siegeBossKills+' BOSSES ELIMINATED</span><span>'+siegeBreachBirths.toLocaleString()+' WALL BREACHES</span></div><section class="result-ledger"><header><b>ARSENAL / DAMAGE</b><span>AVG DPS</span><span>TOTAL</span></header>'+order.filter(i=>weaponTotals[i]>0||hasWeapon(ledgerNames[i])).map((i,n)=>'<div><b><small>'+String(n+1).padStart(2,'0')+'</small> '+ledgerNames[i]+'</b><span>'+formatDps(weaponTotals[i]/seconds)+'</span><strong>'+formatDps(weaponTotals[i])+'</strong></div>').join('')+'</section>';
  $('weapon-ledger').classList.add('hidden');ledgerVisible=false;
 }
