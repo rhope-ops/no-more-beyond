@@ -36,7 +36,13 @@ function spireStyle__base(r){if(r.style&&r.styleSeed===r.seed)return r.style;let
 function spireStyle(r){const style=spireStyle__base(r);if(r.mega)return {...style,color:'#ffffff'};const roster=r.roster;if(roster)return {...style,color:GAME.probes[roster[1]]?.color||style.color};return style;}
 function awakenSpire__Ring(r,...args){if(r.ringRidge)return;return awakenSpire__base(r,...args);}
 function awakenSpire__Siege(r,...args){const out=awakenSpire__Ring(r,...args),h=hives.get(hiveKey(r));if(h&&r.spawnRole==='boss'&&!h.siegeHull){h.hp=h.maxHp*=2;h.siegeHull=true;}return out;}
-function awakenSpire(r,...args){if(designFinalBoss)return;if(!r.mega&&!r.finalSpire&&!r.designSized){r.designSized=true;r.r*=.78;r.h*=.86;}return awakenSpire__Siege(r,...args);}
+// Screen direction from the player to a world point, as the HUD names it (NORTH = up on screen).
+function screenHeading(x,y){const dx=x-p.x,dy=y-p.y,sx=.866*(dx-dy),sy=.5*(dx+dy),a=(Math.atan2(-sy,sx)*180/Math.PI+360)%360;return ['EAST','NORTH-EAST','NORTH','NORTH-WEST','WEST','SOUTH-WEST','SOUTH','SOUTH-EAST'][Math.round(a/45)%8];}
+function awakenSpire(r,...args){if(designFinalBoss)return;const fresh=r&&!hives.has(hiveKey(r))&&!isSpentSpire(r);if(!r.mega&&!r.finalSpire&&!r.designSized){r.designSized=true;r.r*=.78;r.h*=.86;}const out=awakenSpire__Siege(r,...args);
+ // critical alerts (art-style §5a): a boss Spire releases its boss when it breaks open; a Mega Spire waking outside the ring
+ if(fresh&&hives.has(hiveKey(r))){if(r.spawnRole==='boss'){const b=GAME.bosses[r.bossKind||0];NMBHUD.critical('BOSS SPAWN IMMINENT',(b?b.nick.toUpperCase():'BOSS')+' · '+screenHeading(r.x,r.y)+' · '+GAME.spires.riseTime.toFixed(0)+' S',true);}
+  else if(r.mega)NMBHUD.critical('MEGA SPIRE AWAKENED',screenHeading(r.x,r.y)+(r.x*r.x+r.y*r.y>RING.radius*RING.radius?' · OUTSIDE THE RING':''),false,GAME.palette.omni);}
+ return out;}
 
 function drawCrawlers(){
  let budget=signalQuiet?32:RELIC.crawlerBudget;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);

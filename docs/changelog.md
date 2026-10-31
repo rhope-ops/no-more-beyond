@@ -1,6 +1,9 @@
 # Design document changelog
 History for `docs/design.md`. The design doc states only current truth; what changed, when and why lives here. Newest first.
 
+## October 31, 2026: HUD damage arc and alerts
+- §13 HUD: damage-direction arc and boss-spawn / Mega Spire critical alerts built (art branch). New O-35: the surge and aggression alerts in the art style have no game mechanic behind them.
+
 ## October 30, 2026: Tactical Neon in the game (art branch)
 - **§13 Art direction** rewritten for the approved Tactical Neon style (palette owners, dark lunar ground, rim-coloured obsidian probes, size follows hitbox, Innate diamond player placeholder). **§10** terrain now describes dark ground and rim/vermilion contrast.
 - **§13 HUD** replaces the Best HUD Proposal description with the ground ring, radial notices, critical alerts, top readouts and skill bar. Readiness notices change from near the NVN arc (2.25 s) to radial right/left (3 s). O-22 now asks for a real-device comparison against preview variant A.
