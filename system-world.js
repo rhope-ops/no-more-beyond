@@ -98,7 +98,7 @@ function updateConvergenceWorld(dt){
  shieldFieldClock-=dt;if(shieldFieldClock<=0){shieldFieldClock=C.shields.rebuildEvery;rebuildShieldFields();}
  for(const e of shieldEnemies){if(e.hp<=0||e.indivisible)continue;if(e.shieldHP<e.shieldMax&&time>=e.shieldBrokenUntil&&time-e.shieldLastHit>C.shields.regenDelay)e.shieldHP=Math.min(e.shieldMax,e.shieldHP+e.shieldMax*C.shields.regenRate*dt);}
  primeClock+=dt;if(primeClock>=C.primeTick){const d=primeClock;primeClock=0;for(let i=primeUnits.length-1;i>=0;i--){const e=primeUnits[i];if(e.hp<=0)primeUnits.splice(i,1);else reactPrime(e,d);}}
- for(let i=artilleryShells.length-1;i>=0;i--){const s=artilleryShells[i];s.life-=dt;if(s.life<=0&&!s.hit){const A=C.artillery;s.hit=true;s.blast=A.blast;if(designInsideHex(p.x-s.x,p.y-s.y,s.radius+p.radius)&&p.inv<=0){receivePlayerDamage(A.damage,true);p.inv=A.invulnerable;if(p.hp<=0)finish(false);}}if(s.hit&&(s.blast-=dt)<=0)artilleryShells.splice(i,1);}
+ updateArtillery(dt);
 }
 function updateSiegeWorld(dt){
  updateSiegeBosses(dt);if(designFinalBoss){const r=rocks.find(r=>r.finalSpire);if(r){const h=hives.get(hiveKey(r));if(h)h.rise=Math.min(GAME.spires.riseTime,(time-r.designBorn)*GAME.spires.riseTime/1.6);if(time-r.designBorn>3.4&&!r.designTransformed){r.designTransformed=true;r.r=0;r.h=0;if(h)for(const key of h.bodyCells||[]){const bucket=spireBodyGrid.get(key);if(bucket){const i=bucket.indexOf(r);if(i>=0)bucket.splice(i,1);}}floorDirty=true;}}return;}
@@ -128,7 +128,7 @@ function updateSiegeSwarm(dt){
    if(d<fireRange&&e.fire<=0){
     if(e.type===4&&shots.length<hostileLimit){shots.push({x:e.x,y:e.y,vx:dx/d*SN.speed,vy:dy/d*SN.speed,life:SN.life,age:0,kind:'sniper',sourceId:e.id});e.fire=SN.interval+(e.id%5)*SN.jitter;}
     else if(e.type===6){fireConclave(e);e.fire=e.formation?Math.max(CO.minInterval,CO.formationInterval-(time-e.formation.born)%CO.formationInterval):CO.interval;}
-    else if(e.type===7){if(launchArtillery(e))e.fire=AR.interval+(e.id%3)*AR.jitter;else e.fire=AR.retry;}
+    else if(e.type===7)e.fire=AR.interval; // Batteries fire only on the shared volley beat (updateArtillery)
    }
   }
   if(live&&pull(e,step))continue;
@@ -161,7 +161,61 @@ function drawConvergenceHostiles(){
  pass(sniper,ns,2.5);pass(pulse,np,2);pass(other,no,2);
  ctx.restore();
 }
-function drawConvergenceArtillery(){ctx.save();for(const s of artilleryShells){if(!visible(s.x,s.y,100))continue;ctx.globalAlpha=s.hit?Math.max(0,s.blast/.3):.85;designHex(s.x,s.y,s.radius);ctx.fillStyle='#db18352b';ctx.fill();ctx.strokeStyle='#ff536b';ctx.lineWidth=2/cameraZoom;ctx.stroke();designHex(s.x,s.y,6/cameraZoom);ctx.stroke();}ctx.restore();}
+/* ---------- Synchronized artillery (design §11, values GAME.enemyCombat.artillery) ----------
+   Every Battery in fire range attacks on one shared beat; each volley is one flat-top hex field centred on the player.
+   Cells live in artilleryShells as {x,y,radius,age,duration,hit,volley}; age runs on the world clock (real time inside the OVR bubble).
+   Damage tests the exact hexagon the player stands in, once per volley. */
+const HEXDIR=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]],artilleryVolleys=[],artilleryDanger=new Map();
+let artilleryClock=0,artilleryVolleyId=0,artilleryLastAlert=0;
+function hexDist(q,r){return (Math.abs(q)+Math.abs(r)+Math.abs(q+r))/2}
+function artilleryReach(A){const step=A.hex*Math.sqrt(3);return{walk:Math.max(1,Math.floor(A.walkReach*p.speed*A.telegraph/step)),dash:Math.max(2,Math.floor((p.dashRange||GAME.abilities.slice.range)/step))}}
+function fireArtilleryVolley(){
+ const A=GAME.enemyCombat.artillery,range2=GAME.enemyCombat.fireRange**2,bats=[];
+ for(const e of enemies)if(e.type===7&&e.hp>0&&e.emerge<=0&&!e.captured&&(e.x-p.x)**2+(e.y-p.y)**2<range2)bats.push(e);
+ const B=bats.length;if(!B)return;
+ const K=Math.min(A.ringsCap,A.ringsBase+Math.ceil(B/2)),dens=Math.min(A.densityCap,A.densityBase+A.densityPerBattery*B),reach=artilleryReach(A),
+  walk=Math.min(reach.walk,A.walkBase+Math.floor(B/A.walkEvery)),dash=Math.min(reach.dash,Math.max(walk+2,A.pocketBase+Math.floor(B/A.pocketEvery))),
+  D=artilleryDanger,key=(q,r)=>q*1024+r;D.clear();
+ for(let q=-K;q<=K;q++)for(let r=-K;r<=K;r++)if(hexDist(q,r)<=K)D.set(key(q,r),q===0&&r===0||Math.random()<dens);
+ // walking escape: only the end of a meandering route is guaranteed safe (a two-cell pocket), so the distance walked grows with B
+ const d0=(Math.random()*6)|0;let q=0,r=0;for(let i=0;i<walk;i++){const d=HEXDIR[(d0+(Math.random()<.5?0:Math.random()<.5?1:5))%6];q+=d[0];r+=d[1];}
+ const pk=HEXDIR[(d0+1)%6];D.set(key(q,r),false);D.set(key(q+pk[0],r+pk[1]),false);
+ // SLC escape: a three-cell pocket on the far side, every cell on the way dangerous (two wide), out of walking reach
+ const d1=HEXDIR[(d0+3)%6],sd=HEXDIR[(d0+4)%6],s2=HEXDIR[(d0+2)%6];for(let i=1;i<dash;i++){D.set(key(d1[0]*i,d1[1]*i),true);D.set(key(d1[0]*i+sd[0],d1[1]*i+sd[1]),true);}
+ const tq=d1[0]*dash,tr=d1[1]*dash;for(const [a,c] of [[0,0],sd,s2])D.set(key(tq+a,tr+c),false);
+ const id=++artilleryVolleyId,cx=p.x,cy=p.y,S=A.hex;
+ for(const [k,v] of D){if(!v||artilleryShells.length>=A.cellLimit)continue;const qq=Math.round(k/1024),rr=k-qq*1024;
+  artilleryShells.push({x:cx+S*1.5*qq,y:cy+S*Math.sqrt(3)*(rr+qq/2),radius:S,age:0,duration:A.telegraph,hit:false,volley:id});}
+ artilleryVolleys.push({id,cx,cy,bats,age:0,struck:false});if(artilleryVolleys.length>4)artilleryVolleys.shift();
+ if(B>=A.alertAt&&B!==artilleryLastAlert){artilleryLastAlert=B;pickupNotice='ARTILLERY BARRAGE · '+B+' BATTERIES SYNCHRONIZED';pickupNoticeUntil=elapsed+3.6;}
+}
+function updateArtillery(dt){
+ const A=GAME.enemyCombat.artillery;artilleryClock-=dt;if(artilleryClock<=0){artilleryClock+=A.interval;if(artilleryClock<0)artilleryClock=A.interval;fireArtilleryVolley();}
+ for(let i=artilleryShells.length-1;i>=0;i--){const s=artilleryShells[i],step=liveOVR.active?liveBubbleBoost(s.x-p.x,s.y-p.y)*dt:dt;s.age+=step;
+  if(!s.hit&&s.age>=s.duration){s.hit=true;const v=artilleryVolleys.find(v=>v.id===s.volley);
+   if(v&&!v.struck&&p.inv<=0&&designInsideHex(p.x-s.x,p.y-s.y,s.radius)){v.struck=true;receivePlayerDamage(A.damage,true);p.inv=A.invulnerable;if(p.hp<=0)finish(false);}}
+  if(s.age>=s.duration+A.impact)artilleryShells.splice(i,1);}
+ for(let i=artilleryVolleys.length-1;i>=0;i--){const v=artilleryVolleys[i];v.age+=dt;if(v.age>A.telegraph+A.impact)artilleryVolleys.splice(i,1);}
+}
+const artilleryHex=(path,x,y,R)=>{for(let i=0;i<6;i++){const a=i*Math.PI/3,qx=x+Math.cos(a)*R,qy=y+Math.sin(a)*R;if(i)path.lineTo(qx,qy);else path.moveTo(qx,qy);}path.closePath();};
+// Telegraph: faint fill, a progress fill that grows to the rim, a pulsing vermilion rim and a white-hot centre triangle; threat lines from each Battery.
+// Impact: the rim pulses twice with a white-hot run round the edge, then fades in place (never expands or fragments). Batched into a few paths per frame.
+function drawConvergenceArtillery(){if(!artilleryShells.length)return;const A=GAME.enemyCombat.artillery,P=GAME.palette,z=cameraZoom,TAU=Math.PI*2,t=performance.now()/1000;
+ const base=new Path2D(),grow=new Path2D(),rim=new Path2D(),tri=new Path2D(),hit=new Path2D();let tele=0,hitQ=-1,meanP=0;
+ for(const s of artilleryShells){if(!visible(s.x,s.y,s.radius+10))continue;const dur=s.duration||1,age=s.age||0;
+  if(!s.hit&&age<dur){const pr=Math.min(1,age/dur);artilleryHex(base,s.x,s.y,s.radius);artilleryHex(rim,s.x,s.y,s.radius);if(pr>.02)artilleryHex(grow,s.x,s.y,s.radius*pr);
+   tri.moveTo(s.x,s.y-4);tri.lineTo(s.x+3.5,s.y+2.5);tri.lineTo(s.x-3.5,s.y+2.5);tri.closePath();tele++;meanP+=pr;}
+  else{artilleryHex(hit,s.x,s.y,s.radius*.97);hitQ=Math.max(hitQ,Math.min(1,(age-dur)/(A.impact||.35)));}}
+ ctx.save();
+ if(tele){meanP/=tele;const pulse=.7+.3*Math.sin(t*TAU*2);
+  ctx.fillStyle='rgba(255,77,31,'+(.08+.10*meanP).toFixed(3)+')';ctx.fill(base);ctx.fillStyle='rgba(255,77,31,'+(.22*pulse).toFixed(3)+')';ctx.fill(grow);
+  ctx.globalAlpha=pulse;ctx.strokeStyle=P.danger;ctx.lineWidth=1.6/z;ctx.stroke(rim);ctx.globalAlpha=1;ctx.fillStyle=P.dangerCore;ctx.fill(tri);
+  ctx.strokeStyle='rgba(255,77,31,.4)';ctx.lineWidth=1/z;ctx.setLineDash([6/z,5/z]);ctx.lineDashOffset=-t*30/z;ctx.beginPath();
+  for(const v of artilleryVolleys){if(v.age>A.telegraph)continue;for(const b of v.bats){if(b.hp<=0)continue;ctx.moveTo(b.x,b.y);ctx.lineTo(v.cx,v.cy);}}ctx.stroke();ctx.setLineDash([]);}
+ if(hitQ>=0){const q=hitQ,pz=.5+.5*Math.cos(q*TAU*2),fade=(1-q)*(1-q),R=A.hex;
+  ctx.fillStyle='rgba(255,77,31,'+(.22*fade*pz).toFixed(3)+')';ctx.fill(hit);ctx.strokeStyle='rgba(255,77,31,'+fade.toFixed(3)+')';ctx.lineWidth=(1.6+2.2*pz)/z;ctx.stroke(hit);
+  ctx.strokeStyle='rgba(255,241,232,'+(fade*pz).toFixed(3)+')';ctx.lineWidth=(.8+pz)/z;ctx.setLineDash([R*1.2,R*4.8]);ctx.lineDashOffset=-q*R*6;ctx.stroke(hit);ctx.setLineDash([]);}
+ ctx.restore();}
 function drawShields(){drawConvergenceShields();drawConvergencePrimeMarkers();}
 function shieldBlocks(e,source,x=p.x,y=p.y){return source!=='cataclysm'&&!!findBlockingShield(e,x,y);}
 function timeScale(){return liveOVR.ticking?liveOVR.speed:liveWorldSpeed();}

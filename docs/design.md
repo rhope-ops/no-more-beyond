@@ -109,12 +109,12 @@ Use the hold input in §3: hold Space for about 2 seconds. Skipping is available
 A baseline successful run ends around LVL 60: levels come quickly early and slow after the halfway mark (curve in `GAME.progression.levelCurve`). Levels come from kills only. Character level, weapon path ranks (§5) and permanent nodes (§9) are three separate systems.
 
 ## 3. Controls and Chrono [BUILT]
-This table owns every input. Weapon sheets (§6) do not repeat inputs.
+This table owns every input. Weapon sheets (§6) do not repeat inputs. BMR is the Block Materiel Rifle (internal id `BLK` until a save migration renames it).
 
 | Action | Input | Notes |
 | :---- | :---- | :---- |
 | Move | WASD or arrows | Running without firing is faster. |
-| BMR (Block Materiel Rifle) | First LMB activation starts firing | **[APPROVED]** Rifle fire continues for the rest of the round after this activation. Interaction with CLR and the existing movement penalty is [OPEN O-32]. |
+| BMR | First LMB activation starts firing | **[APPROVED]** Rifle fire continues for the rest of the round after this activation. Interaction with CLR and the existing movement penalty is [OPEN O-32]. |
 | Skip opening | Hold Space (about 2 s) | **[APPROVED]** Exists only during the opening, on every run. Space is skip-only there and becomes SLC afterward; see §2. What a still-held Space does at the moment of skipping is [OPEN O-30]. |
 | SLC | Hold Space, release | Aim the route and arrival explosion; release to translate. |
 | SWP | Hold RMB, drag a direction, release | Direction only; dragging farther is unnecessary. |

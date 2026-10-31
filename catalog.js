@@ -104,7 +104,11 @@ GAME.enemyCombat={
  fireRange:780,hostileLimit:1800, // enemies only shoot inside this distance; hostile shot budget
  sniper:{speed:205,life:4,interval:2.8,jitter:.1}, // Seer (type 4) shots
  conclave:{interval:3.4,formationInterval:3.8,minInterval:.2}, // type 6
- artillery:{interval:4.7,jitter:.18,retry:.35,damage:27,invulnerable:.6,blast:.3}, // type 7 (warnings stay red)
+ // type 7, synchronized volleys (design §11, O-34 provisional). B = live Batteries in fire range. One shared beat; one hex field centred on the player.
+ // walk: safe pocket at walkBase + floor(B/walkEvery) cells along a meandering route, capped at walkReach x the distance walked during the telegraph.
+ // pocket: SLC-only pocket at pocketBase + floor(B/pocketEvery) cells, every cell before it dangerous, capped at the player's SLC range. Warnings stay red.
+ artillery:{interval:4.6,telegraph:1.5,impact:.35,hex:19,ringsBase:2,ringsCap:8,densityBase:.3,densityPerBattery:.06,densityCap:.97,
+   walkBase:3,walkEvery:3,walkReach:.7,pocketBase:7,pocketEvery:4,damage:27,invulnerable:.6,alertAt:6,cellLimit:640},
  orbitRange:{4:390,6:330,7:550}, // ranged types circle the player inside this distance
  separationForce:4,knockDrag:3,
  commanders:{max:2,earlyInterval:75,lateInterval:55,lateAt:240,jitter:20}, // command-field elites

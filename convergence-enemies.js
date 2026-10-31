@@ -42,10 +42,6 @@ function fireConclave(e){
  const d=Math.hypot(p.x-e.x,p.y-e.y)||1,angle=Math.atan2(p.y-e.y,p.x-e.x),count=e.elite?7:5;
  for(let j=0;j<count&&hostile.length<1800;j++){const a=angle+(j-(count-1)/2)*.09;hostile.push({x:e.x,y:e.y,vx:Math.cos(a)*205,vy:Math.sin(a)*205,life:4,age:0,kind:'pulse',sourceId:e.id});}
 }
-function launchArtillery(e){
- if(artilleryShells.length>=CONVERGENCE.artilleryLimit)return false;const radius=e.elite?61:46,travel=1.65,dx=(p.moveX||0)*p.speed*.35,dy=(p.moveY||0)*p.speed*.35,q=ringClampPoint({x:p.x+dx,y:p.y+dy},radius);
- artilleryShells.push({ax:e.x,ay:e.y,x:q.x,y:q.y,radius,life:travel,duration:travel,sourceId:e.id,blast:0});return true;
-}
 
 function reactPrime(e,dt){
  if(e.hp<=0||e.captured)return;e.primeUntil-=dt;
