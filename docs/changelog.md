@@ -1,6 +1,11 @@
 # Design document changelog
 History for `docs/design.md`. The design doc states only current truth; what changed, when and why lives here. Newest first.
 
+## October 31, 2026: Spire arch spawning, HUD opening-zoom fix, more alerts
+- Decided by Tyler: enemies spawn from the arch at a Spire's base; when the Spire has fully erupted the arch slices open, the doors retract and enemies pour out (§10). Timing open as O-36.
+- Decided by Tyler: at the opening zoom the HUD ring must not overlap the player model (it currently covers the `LVL` text) and the model must render sharp, not pixelated or blurry (§13 HUD).
+- O-35 widened: more critical alerts are needed, not only surge and aggression.
+
 ## October 31, 2026: HUD damage arc and alerts
 - §13 HUD: damage-direction arc and boss-spawn / Mega Spire critical alerts built (art branch). New O-35: the surge and aggression alerts in the art style have no game mechanic behind them.
 

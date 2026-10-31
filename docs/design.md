@@ -405,6 +405,7 @@ The arena is a very large enclosed circle. At first it looks natural: barren, da
 > * Each normal Spire spawns exactly three types: the basic enemy plus the two families that best counter the player's current upgrades. Colored tips show its roster. **[OPEN O-16]**
 > * Spires are indestructible, show no health bars and take no combat damage. Normal Spires shrink slightly as more of them persist.
 > * Mega Spires sit outside the ring with a white glow, emit every family and stronger ranks, and send units across the ring. Enemies never appear from empty ground.
+> * **[APPROVED] Spawning from the arch (Tyler, October 31):** enemies leave a Spire through the angular arch at its base, never from the top or sides. While the Spire rises the arch stays sealed. When the Spire has fully erupted, the arch slices open along its centre seam, the two door panels retract into the base, and enemies pour out of the opening onto the ground in front of it. Not built: probes currently crawl down from the Spire's upper body. Timing of the slice and door retraction is open (O-36).
 
 ## 11. Enemies
 Players should recognize an enemy's role and its counter without reading numbers. Counters are efficient answers, never a requirement to deal damage. No enemy damage numbers are ever shown.
@@ -507,8 +508,9 @@ Tactical Neon ground ring (`docs/art-style.md` §5a, §5b; preview variant A is 
 > * **[APPROVED]** The gameplay HUD stays hidden until the first hostile enemy spawns after the investigating probe's destruction (§2), including on the skip route. The investigating probe does not trigger the HUD. Orbit titles, diagnostics and the skip bar are cinematic overlays and can appear beforehand. (Not built: the opening sequence itself is not in the game yet.)
 > * A vermilion damage-direction arc outside the ring points at the source of the last hit and fades over about 1 s.
 > * Critical alerts in use: boss spawn imminent (a boss Spire wakes; names the boss and its screen direction), Mega Spire awakened (Omniversal white, direction, outside the ring), artillery barrage, phase changes, discharge imminent, insertion and landing. A new danger alert cannot be replaced by a game-state alert for 1.5 s.
-> * The art style lists swarm-surge and aggression-rising alerts, but the game has no such mechanics. **[OPEN O-35]**
+> * More critical alerts are needed beyond the current set, including the art style's swarm-surge and aggression-rising alerts, which have no game mechanic yet. **[OPEN O-35]**
 > * Review three states: healthy, low VIT and shielded.
+> * **[APPROVED] Fix at the opening zoom (Tyler, October 31):** at the run's starting camera zoom the player model overlaps the `LVL` text on the ring's far arc, and the player model looks pixelated and blurry. The ring and its text must clear the model at every zoom, and the model must render sharp (draw it at the screen's real resolution, not upscaled from a small bake). Not fixed yet.
 
 ### Cards [BUILT]
 > * The approved Xenoform Relic card treatment is the design reference.
@@ -620,7 +622,8 @@ The only place an open question is written. Inline tags point here by ID.
 | O-32 | Persistent rifle fire interactions | First LMB activation now starts rifle fire for the rest of the round (§3). Define its interaction with CLR's double-click/charge interruption, the existing firing movement penalty and free-running behavior, and any pre-Sensor firing availability. |
 | O-33 | Balance targets (TODO) | Balance by working backwards from pacing. Agree three curves against run time: (1) level per minute, now set (user baseline 2026-10-30: LVL 60 at 15:00; ≈12 at 1:20, ≈36 at 7:00 under the same EXP income; `GAME.progression.levelCurve`; more tuning later); (2) threat: enemy health arriving per second; (3) player DPS from the ~L cards held at level L. Card power is then solved so an average build kills threat with a margin. Undecided: the margin for an average build (e.g. 110%), whether a weak build (no EXP cards, poor synergy) should fail around 10:00, and how comfortably a strong build finishes 15:00. Then build a per-minute simulation report (none / some / all EXP cards) to tune against. |
 | O-34 | Synchronized artillery values (provisional values in §11 approved 2026-10-30; escape distances scale with Battery count) | Volley interval, telegraph duration, hex size, field radius and density as a function of Battery count, walking-route length and SLC-gap distance. Preview starting values (`docs/art-style.md` §11, art branch): 4.6 s interval, 1.5 s telegraph, 19-unit hexes, `2 + ceil(B/2)` rings (cap 8), danger chance `0.30 + 0.06·B` (cap 0.97), 3-cell walk route, SLC pocket 7 cells out. |
-| O-35 | Surge and aggression alerts | `docs/art-style.md` §5a lists SWARM SURGE and AGGRESSION RISING critical alerts. No surge or aggression mechanic exists. Define the mechanics, or drop the alerts. |
+| O-35 | More critical alerts | More critical alerts need to be added (Tyler, October 31). Known candidates: SWARM SURGE and AGGRESSION RISING from `docs/art-style.md` §5a, which need a game mechanic first. List the events that deserve an alert, define any missing mechanics, and wire each through `NMBHUD.critical`. |
+| O-36 | Spire arch timing | How long the arch takes to slice open and the doors to retract; how fast and how densely enemies pour out; whether boss and Mega Spires use a larger arch. |
 
 ## 17. Excluded ideas
 Kept for reference only; not in the game.

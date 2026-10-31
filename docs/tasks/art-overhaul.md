@@ -152,6 +152,12 @@ Branch `art/tactical-neon` (merged with main at v47). Preview artifact: https://
 - [x] v48 + playtest artifact https://claude.ai/artifact/9Lr5xDczuzxQi8Us1JRgDM (binaries copied from the live artifact); equivalence baseline 0697823 in AGENTS.md.
 - [ ] After the user's playtest and real-device Shift+P / Shift+B: merge to main and republish the live artifact.
 
+### Next for the GPT session (added 2026-10-31 by Tyler)
+- [ ] Review `docs/design.md` (start here; see AGENTS.md Current task).
+- [ ] HUD at the opening zoom: the player model overlaps the ring's `LVL` text and looks pixelated/blurry. Fix in `hud-ring.js` (ring radius or LVL arc position vs. model height, `GAME.hud.ring`) and `neon-art.js` `bakePlayer`/`drawPlayer` (bake at the on-screen size x devicePixelRatio; it is currently baked small and scaled up). Check at the starting zoom (2.35) and at zoom 1.
+- [ ] Spire arch spawning (design §10): probes leave through the base arch; when the Spire has fully erupted the arch slices open, doors retract, probes pour out. Owners: `neon-art.js` `drawSpire` (arch and doors, already has an arch), spawn position in `makeEnemyBase` (index.html, the `if(source)` block) and the crawl path `crawlPose` (index.html). Timing values are O-36: use clearly marked provisional values in `GAME.spires` and raise O-36.
+- [ ] O-35: more critical alerts; list candidates for Tyler, do not invent mechanics.
+
 ### Later (not in this pass)
 - [ ] Weapon effects: BMR, SLC, SWP, NAM, DRN, CLR, pickups (EXP/NVN streaks)
 - [ ] Title, menus, cards, permanent-node diagram, Recursive Fractal Animation, opening
