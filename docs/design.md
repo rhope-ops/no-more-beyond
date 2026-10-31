@@ -51,7 +51,7 @@ All times are simulated run time. The clock slows with the simulation during Chr
 | ~12:00 | The camera approaches its widest view (§13) and the score and music begin their final crescendo. | BUILT |
 | 14:00 | DISCHARGE IMMINENT appears and pulses faster toward 15:00. The player's body is now a faint silhouette inside its own light. | BUILT |
 | 14:30 | The body is fully engulfed in light; only a restrained chevron locator remains. | BUILT |
-| 15:00 | A gigantic central Spire rises, levitates and transforms into Indivisible (§11). All spawning stops; existing enemies remain. The upgrade bank hides and locks. | BUILT |
+| 15:00 | A gigantic central Spire rises, levitates and transforms into Indivisible (§11). **[APPROVED]** New enemy spawning stops; existing enemies remain and Conclave recruitment continues (§11). The upgrade bank hides and locks. | BUILT |
 | Victory | Defeating Indivisible triggers discharge: the player draws in its energy and ascends obliquely into deep space, destroying the enclosing machine and the remaining swarm. | BUILT |
 | Results | Echoes recovered (most prominent), survival time, level, eliminations, damage, peak DPS and a sorted per-weapon damage leaderboard. | BUILT |
 
@@ -103,7 +103,7 @@ The feed follows the depicted process in order:
 Exact diagnostic copy and any numeric readings are [OPEN O-31]; the process above is approved, not a set of invented sensor values.
 
 #### Skipping the opening [APPROVED]
-Use the hold input in §3: hold Space for about 2 seconds. Skipping is available on every run. A visible bar drains to empty to show how long the player must hold. If Space is released early, the bar refills and disappears. During the opening Space does nothing else; once the opening is skipped or has finished, Space is SLC (§3). On completion, cut directly to capsule impact with immediate emergence of the larger needle and enemies. An initial sensor needle is already open, implying its probe was previously destroyed. This route bypasses the wait for exploration and probe destruction. HUD reveal still follows §13. The skipped player's ready state, whether firing is already latched, and what a Space still held at the moment of skipping does are [OPEN O-30].
+Use the hold input in §3: hold Space for about 2 seconds. Skipping is available on every run. A visible bar drains to empty to show how long the player must hold. If Space is released early, the bar refills and disappears. During the opening Space does nothing else; once the opening is skipped or has finished, Space is SLC (§3). On completion, cut directly to capsule impact with immediate emergence of the larger needle and enemies. An initial sensor needle is already open, implying its probe was previously destroyed. This route bypasses the wait for exploration and probe destruction. HUD reveal still follows §13. The skipped player's ready state, and what a Space still held at the moment of skipping does are [OPEN O-30].
 
 ### Progression target [OPEN O-02]
 A baseline successful run ends around LVL 60: levels come quickly early and slow after the halfway mark (curve in `GAME.progression.levelCurve`). Levels come from kills only. Character level, weapon path ranks (§5) and permanent nodes (§9) are three separate systems.
@@ -114,11 +114,11 @@ This table owns every input. Weapon sheets (§6) do not repeat inputs. BMR is th
 | Action | Input | Notes |
 | :---- | :---- | :---- |
 | Move | WASD or arrows | Running without firing is faster. |
-| BMR | First LMB activation starts firing | **[APPROVED]** Rifle fire continues for the rest of the round after this activation. Interaction with CLR and the existing movement penalty is [OPEN O-32]. |
+| BMR | Hold LMB | Fires while held and slows movement. Double-click and hold the second click to charge CLR instead. |
 | Skip opening | Hold Space (about 2 s) | **[APPROVED]** Exists only during the opening, on every run. Space is skip-only there and becomes SLC afterward; see §2. What a still-held Space does at the moment of skipping is [OPEN O-30]. |
 | SLC | Hold Space, release | Aim the route and arrival explosion; release to translate. |
 | SWP | Hold RMB, drag a direction, release | Direction only; dragging farther is unnecessary. |
-| NAM | Hold Q, release | Preview placement and capture radius, then throw. |
+| NAM | Hold Q, release | Preview placement and the fixed pull/siphon radius, then throw. |
 | DRN | Press R | Deploys immediately. No preview. |
 | CLR | Double-click LMB, hold the second click, release | Interrupts BMR while charging. |
 | OVR | O | §7. |
@@ -160,11 +160,13 @@ Rules shared by all six weapons. Each weapon's specifics are on its sheet (§6).
 ### Upgrade paths [BUILT]
 Each weapon has three independent upgrade paths, each ranked 1 to 10. A draft card upgrades one path of one weapon.
 
-| Path | Improves | Never includes |
+| Path | Thematic focus | Usually outside its focus |
 | :---- | :---- | :---- |
 | Force | Damage, width and length | Count or speed |
 | Generation | Projectile or output count, including how many can fire at once | Damage, geometry or cooldown |
 | Recurrence | Attack speed (firing interval or cooldown) | Count, damage or geometry |
+
+**[APPROVED]** For upgrades and cards these are themes for cohesion, not hard restrictions. Milestones and individual cards may cross those themes; do not reject a design solely because its effect belongs to another column.
 
 > * Rarity scales every gain. Rank 10 is a capstone.
 > * **Milestones:** path ranks 3, 6 and 9 grant an extra effect on top of that rank's normal gain. Each sheet lists its milestones. **[OPEN O-06]**
@@ -194,7 +196,7 @@ Each sheet lists its hard limits. Generation counts have no cap of their own: ev
 ### BMR, Block Materiel Rifle [BUILT]
 **Role:** sustained aimed fire. **NVN:** free.
 
-Compact rounds leave the visible barrel in the facing direction, and the player keeps a controlled firing pose. Firing slows movement; free running is faster to support run-and-gun play. **[APPROVED]** Persistent rifle activation is owned by §3; its interaction with this movement rule is [OPEN O-32].
+Compact rounds leave the visible barrel in the facing direction, and the player keeps a controlled firing pose. Firing slows movement; free running is faster to support run-and-gun play.
 
 | Base | |
 | :---- | :---- |
@@ -262,28 +264,18 @@ Release casts the full available path length. An orbital emitter pivots its barr
 
 **Automation:** strikes random enemy positions and formations at reduced damage and geometry. Recasts and Refraction apply. Geometry is 60% width and length (provisional; not yet in the Card Editor).
 
-### NAM, Nevenium Attractor Module [BUILT]
-**Role:** gravity well that captures, then collapses. **NVN:** yes (§4). Manual only.
+### NAM, Nevenium Attractor Module [APPROVED]
+**Role:** attract, siphon NVN, then detonate. **NVN:** yes (§4). Manual only. This replaces the built capture/mass model; the redesign is not implemented.
 
-The thrown sphere becomes a gravitational distortion, captures eligible enemies and charges for two seconds before collapsing. Damage grows with captured mass; survivors are thrown outward. Bosses resist capture but take collapse damage. All repeat collapses happen at the original position. Shows a bounded sample of intake sprites, hides the ground beneath without hiding the player, and never shows counters or progress bars. NAM kills earn normal EXP.
+The player throws NAM into a pack. Its fixed pull/siphon field tugs on internal NVN, heavily slowing enemies and pulling them toward its centre. Resistance increases with size: the smallest enemies can reach the centre immediately; top-tier elites and bosses are almost immune to displacement. Reaching the centre never captures, consumes or automatically kills an enemy. Survivors remain on the field.
 
-| Base | |
-| :---- | :---- |
-| Damage | 18 + 8 × mass^0.5 × 1.8 |
-| Geometry | 260 throw, 110 capture |
-| Cycle | 14 s |
+NAM extracts internal NVN slowly and externalized/imbued NVN quickly. Every enemy has internal NVN; Conclave links and elites also have external NVN. Siphoned NVN supplies collectible fuel for the player and increases explosion damage and explosion radius. The pull/siphon area never grows from siphoning, avoiding a self-feeding growth loop. Explosion power no longer depends on absorbed enemy count or mass. Wrong targets still take damage but provide much less fuel.
 
-| Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
-| :---- | :---- | :---- | :---- |
-| Force | | throw 865, radius 415 before Event Horizon | Event Horizon |
-| Generation | | no count cap (engine budgets) | Tidal Lock |
-| Recurrence | Longer pull each (O-06) | | none named |
+Ordinary enemies stay depleted, making repeated NAM on the same surviving pack ineffective. Elite regeneration is delayed. Top-tier elites and bosses regenerate immediately once NAM ends, but no affected enemy regenerates NVN while NAM is actively siphoning it.
 
-**Legendaries:** *Event Horizon* enlarges the capture radius; rank 2 replaces rather than stacks with rank 1. *Tidal Lock* captures hostile projectiles; each one grows NAM size and damage.
+Against Conclave, hitting the brain siphons its network; hitting a subordinate siphons that individual's link and is much less effective. Links visibly pull away from enslaved units into NAM, freeing them. Conclave formation and recovery are owned by §11.
 
-**Mythic, Singularity:** a core survives several collapses at the same position, expanding between detonations, and NAM damage rises.
-
-**Automation:** never (§5).
+**Values and upgrades:** base damage, siphon rates, resistance curves, duration, explosion growth and limits require balance work (O-37). Capture/mass-based Force, Generation, Recurrence, Event Horizon, Tidal Lock, Singularity and permanent-node effects need review against this model. Do not invent replacement card values or silently retain capture-based mechanics. Card values remain owned by the Card Editor. NAM is never automated.
 
 ### DRN, Drone Array [BUILT]
 **Role:** passive sniper plus orbiting laser wall. **NVN:** free.
@@ -342,7 +334,7 @@ An ability for rapid repositioning and burst damage inside a time-dilation bubbl
 > * Capacity starts at 2.00 seconds and is increased by upgrades; it shows in 0.25-second ticks.
 > * Recharge takes three times the consumed duration and fills symmetrically.
 > * Uses NVN (§4). **[OPEN O-14]**
-> * When the bubble collapses it emits an outward radiant explosion.
+> * **[APPROVED]** When the bubble collapses it deals damage close to the bubble boundary, with no knockback. Exact affected geometry and damage remain O-37; knockback is a possible card upgrade, not a base effect.
 > * **Bubble [BUILT, art branch]:** one radius drives both the visual and the slowing. It is a screen circle centred on the HUD ring at 1.5x the ring's on-screen radius (`GAME.hud.bubbleRatio`), so it sits just outside the ring at every zoom. Outside it, enemies, enemy shots, artillery timers and enemy animation run on the dilated world clock; inside it, the player, the player's shots, cooldowns and anything else inside keep real time.
 > * **Effect [BUILT, art branch]:** the Time Echo pass (`docs/art-style.md` §9a): hue-split echoes collapsing toward the player outside the bubble, clear inside. It holds full strength until OVR ends, then eases out over the 0.85 s collapse.
 
@@ -405,10 +397,10 @@ The arena is a very large enclosed circle. At first it looks natural: barren, da
 > * Each normal Spire spawns exactly three types: the basic enemy plus the two families that best counter the player's current upgrades. Colored tips show its roster. **[OPEN O-16]**
 > * Spires are indestructible, show no health bars and take no combat damage. Normal Spires shrink slightly as more of them persist.
 > * Mega Spires sit outside the ring with a white glow, emit every family and stronger ranks, and send units across the ring. Enemies never appear from empty ground.
-> * **[APPROVED] Spawning from the arch (Tyler, October 31):** enemies leave a Spire through the angular arch at its base, never from the top or sides. While the Spire rises the arch stays sealed. When the Spire has fully erupted, the arch slices open along its centre seam, the two door panels retract into the base, and enemies pour out of the opening onto the ground in front of it. Not built: probes currently crawl down from the Spire's upper body. Timing of the slice and door retraction is open (O-36).
+> * **[APPROVED] Spawning from the arch (Tyler, October 31):** enemies leave a Spire through the angular arch at its base, never from the top or sides. While the Spire rises the arch stays sealed. When the Spire has fully erupted, the arch slices open along its centre seam, the two door panels retract into the base, and enemies pour out of the opening onto the ground in front of it. Not built: probes currently crawl down from the Spire's upper body. Normal Spires have visible door panels beneath the arch: after full eruption, split for 0.2 s, retract for 0.5 s, and only then release enemies. Boss and Mega Spires need distinct, more ominous emergence sequences (O-36).
 
 ## 11. Enemies
-Players should recognize an enemy's role and its counter without reading numbers. Counters are efficient answers, never a requirement to deal damage. No enemy damage numbers are ever shown.
+Players should recognize an enemy's role and its counter without reading numbers. Counters are efficient answers, never a requirement to deal damage. **[APPROVED]** The appropriate source generally removes or bypasses 90% of relevant defense, with weapon-specific exceptions below (CLR bypasses Bulwark shields entirely). BMR remains all-purpose; SLC is repositioning, not a dedicated enemy counter. No enemy damage numbers are ever shown.
 
 ### Families [BUILT]
 This table owns weapon counters.
@@ -416,24 +408,47 @@ This table owns weapon counters.
 | Family | Behavior | Best answer |
 | :---- | :---- | :---- |
 | Shard (basic) | Numerous pursuing probes. Threatening but reactable. | BMR and movement |
-| Seer (ranged) | Independent sniper fire. | Positioning; DRN passive |
-| Conclave (ranged swarm) | Dense clumps firing synchronized pulses. | NAM |
-| Bulwark (shield) | Directional shield protecting the bearer and units behind it. Wears down under sustained damage. | CLR, or flanking |
+| Seer (ranged) | Mid-range fire; tends to bunch up. | SWP through intervening swarms; DRN passive within its shorter reach |
+| Conclave (linked formation) | NVN brain enslaves and coordinates nearby enemies; see below. **[APPROVED]** | NAM aimed at the brain |
+| Bulwark (shield) | Dense directional shield intercepts attacks on itself and units behind it; see below. **[APPROVED]** | CLR bypasses shield; positional fire reaches the core |
 | Skitter (speed) | Zig-zags toward the player. | DRN laser wall |
 | Dart (speed swarm) | Fast encircling rush from many angles. | DRN laser wall |
 | Battery (artillery) | Fires in synchronized volleys with every other Battery (see below); more Batteries mean a larger, denser impact field. | SWP; walking or SLC escape routes |
 
 **Enemy projectiles [BUILT]:** every enemy projectile is a neon red that takes visual priority over everything else, so the player can always read it for positioning. Artillery fires missiles; other ranged units fire laser-like rounds.
 **Artillery telegraphs [APPROVED]:** impact zones are distinctly red hexagonal cells with a smooth progress fill and a small central triangle. Neighboring incoming impacts tessellate into larger movement-denial shapes. Damage tests match the hexagons exactly.
-**Synchronized artillery [APPROVED]:** every Battery attacks on one shared beat, so each volley is a single combined impact field. As more Batteries spawn, the field grows and adjacent hexagons become extremely dense. Every volley always leaves:
-> * a partial path to safety that can be traversed by walking within the telegraph;
-> * a longer-distance safe gap that can be reached by SLC but not on foot.
->
-> On impact, each hexagon pulses around its perimeter and then fades; it does not fragment.
-> **Provisional values [APPROVED 2026-10-30, tune later]:** one volley every 4.6 s with a 1.5 s telegraph; 19-unit flat-top hexes; field `2 + ceil(B/2)` rings (cap 8); cell danger `0.30 + 0.06·B` (cap 0.97), where B = live Batteries.
-> **Escape distances grow with Battery count (user rule):** walking route `3 + floor(B/3)` cells and SLC pocket `7 + floor(B/4)` cells out. Each is capped so it stays reachable: the walk at 70% of the distance the player covers on foot during the telegraph (leaving reaction time), the pocket at SLC's current range. Both caps read the player's live speed and SLC range, so upgrades extend them.
-> Final values remain **[OPEN O-34]** pending balance work (O-33).
+**Adaptive synchronized artillery [APPROVED]:** Batteries spawn in groups scattered across the arena and coordinate their attacks. Usually they share a barrage; alternatively one marker appears beneath the player first, observes the initial movement direction, then the remaining Batteries place predictive markers. Placed telegraphs never chase or relocate. Both common-impact volleys and individually timed strikes are supported.
+
+Attack success affects their choice between simultaneous saturation and continued prediction; learning sophistication follows intelligence. Higher intelligence improves prediction and field coverage. Elite rank and intelligence can make impacts much faster. Very high intelligence may leave only one specific SLC-reachable safe pocket in the entire barrage: walking is no longer guaranteed to escape. OVR may provide a different escape opportunity. Telegraphs remain readable and committed. Timing, learning, geometry and difficulty curves remain O-34.
+
 **Enemy art [APPROVED]:** replace placeholder sprites with original geometric probe designs, three candidates per type from least to most corrupted. Rising angular complexity signals rank. Silhouettes stay readable at swarm scale. **[OPEN O-17]**
+
+### Defense and linked formations [APPROVED]
+Armor reduces incoming damage by a percentage. Enemy shields reduce damage from sources other than their vulnerability source; vulnerabilities can differ. The player's shield instead absorbs damage before health.
+
+**Conclave:** a brain uses external NVN links to enslave any family, including weaker Conclaves but excluding elites. It starts with many links and gains more capacity with age. The brain with more links wins a takeover. Enslaving another Conclave increases formation speed and capacity nonlinearly; two brains form links at least 3× as fast as one. Exact curves, equal-strength ties and network limits remain O-38.
+
+Linked defenders overwhelmingly intercept incoming attacks and also protect the brain through damage reduction:
+
+| Links remaining | Brain damage reduction | Damage received |
+| :---- | :---- | :---- |
+| 3 or more | 90% | 10% |
+| 2 | 60% | 40% |
+| 1 | 30% | 70% |
+| 0 | 0% | 100% |
+
+Linked units respond more fluidly, coordinate better, deal more damage and gain a modest amount of health. Brain death immediately releases survivors as independent enemies. After NAM ends, a surviving brain slowly reasserts control over nearby units, including previous defenders or fresh units, leaving a vulnerability period. Siphoning is owned by §6.
+
+**Bulwark:** normal shield coverage starts around 120°, growing toward 270° or more with elite tier, leaving progressively less exposed area. CLR bypasses the shield entirely and hits a fragile core that should die almost immediately to that damage. Sustained BMR can eventually break the shield; flanking reaches exposed areas. Ordinary regeneration pauses under fire and resumes after a delay; elites regenerate even under fire. A broken shield creates a vulnerability window before rebuilding. Exact curves and timing remain O-38.
+
+### Aggression and intelligence [APPROVED]
+The autonomous enemy system responds to being attacked. A fixed time-based spawn system remains; a dynamic layer responds to sustained DPS and kill rate relative to expectations for the current simulated minute. Track weapon investment and damage as inputs to composition and counterplay. Aggression follows a curve through VERY LOW, LOW, MEDIUM, HIGH, VERY HIGH, EXTREME and CRITICAL. Poor kill rate or struggling play reduces aggression relatively quickly.
+
+Aggression raises spawn pressure, tactical intelligence and the frequency of partly random swarm events. Higher aggression noticeably but modestly increases both EXP and NVN yields in addition to the extra enemies. Critical aggression is sustainable with a sufficiently lucky card build.
+
+Defining family behaviors exist at baseline. Intelligence improves flanking, interception, predictive targeting, range management, volleys and cooperation between families. Bulwarks turn faster, making a successful rear SLC demanding; Seers scatter and predict movement; Batteries use adaptive barrages. Bulwarks can screen ranged units while fast units steer the player toward artillery danger. Existing enemies gain and lose intelligence; finish committed attacks before switching tactics, with readable transitions.
+
+Elite rank is separate: elites gain stats and abilities, including distinct ground-telegraphed attacks across families, not just artillery. Aggression and intelligence curves, event selection, stat values and elite attacks require development and tuning (O-38).
 
 ### Ranks [BUILT]
 Standard, then the elite ranks Numeral, Innumeral and Prime. Indivisible is the final-boss tier.
@@ -466,10 +481,12 @@ Standard, then the elite ranks Numeral, Innumeral and Prime. Indivisible is the 
 
 Up to four boss entities can exist at once.
 
-### Indivisible, the final boss [BUILT]
-> * Its shield resists the player's most-upgraded weapon most and the least-upgraded weapon least. CLR resistance is fixed at 50%.
-> * Breaking the shield opens a vulnerability window taking 3× damage.
-> * Always has Interdict plus additional auras, possibly all of them. **[OPEN O-19]**
+### Indivisible, the final boss [APPROVED]
+At 15:00 stop new enemy spawning, but leave existing enemies fighting and permit Conclave recruitment of existing units. Surviving enemies retain their intelligence at transition. Stop adapting aggression/intelligence during the encounter. The boss is determined by the simulated-time-weighted average intelligence across the run, preventing last-minute manipulation.
+
+Remove resistance based on the player's most/least-upgraded weapon and the fixed CLR resistance. A competent average build should usually reach the encounter but struggle to kill the boss before dying. Weak builds need not survive the preceding swarm and intelligence pressure.
+
+Low-intelligence encounters have no forced deadline. At higher intelligence, combine arena contraction, unavoidable damage and a maximum three-minute kill window ending in self-destruction. Boss self-destruction is defeat. The intelligence thresholds and unavoidable-damage timing require experimentation (O-19).
 
 ## 12. Powerups [BUILT]
 | Pickup | Effect | Duration |
@@ -500,7 +517,7 @@ Tactical Neon ground ring (`docs/art-style.md` §5a, §5b; preview variant A is 
 > * VIT right (fills from the near end; mint, amber below 50%, vermilion with a pulse at 25% or less) with `XXX VIT` inside; the shield is a cyan overlay on the VIT bar in the same units, with `XXX SHD` outside while it is up. SLC segments just outside VIT's near end (`SLC RDY` or `SLC n/m`).
 > * NVN left (fills upward) with `XXX NVN` inside. Each owned weapon's cost is a half-triangle flag on the NVN bar's outer edge (solid when affordable, faint otherwise) with a radial label (`SWP 25`).
 > * OVR south arc in ice blue: drains from both ends while active, refills symmetrically, a tick every 0.25 s of capacity; text `−97%  1.32S` (slowdown and remaining time), `OVR RDY`, or `OVR nn%`. No layout jump.
-> * LVL/EXP on the far arc with `LVL XXX` in pale periwinkle. An aim chevron sits inside the ring.
+> * LVL/EXP on the far arc with `LVL XXX` in pale periwinkle; the arc shows progress toward the next level. An aim chevron sits inside the ring.
 > * One-off notices run radially from the player: ready messages on the right, alerts on the left. The newest appears level with the player; older ones swing up 13° and fade after 3 s; arrival pulses.
 > * Critical alerts sit centred between the phase line and the top of the ring inside corner brackets for 3.6 s: vermilion for danger (artillery barrage, discharge imminent), periwinkle for game state (phase changes, insertion, landing).
 > * Top centre: run clock with the phase name under it. Top left: kills. Top right: actual-damage DPS with the tier word (powers of 1,000), smoothed with a fast rise and slow fall. FPS small at the bottom right.
@@ -511,6 +528,9 @@ Tactical Neon ground ring (`docs/art-style.md` §5a, §5b; preview variant A is 
 > * More critical alerts are needed beyond the current set, including the art style's swarm-surge and aggression-rising alerts, which have no game mechanic yet. **[OPEN O-35]**
 > * Review three states: healthy, low VIT and shielded.
 > * **[APPROVED] Fix at the opening zoom (Tyler, October 31):** at the run's starting camera zoom the player model overlaps the `LVL` text on the ring's far arc, and the player model looks pixelated and blurry. The ring and its text must clear the model at every zoom, and the model must render sharp (draw it at the screen's real resolution, not upscaled from a small bake). Not fixed yet.
+
+#### Notification channels [APPROVED]
+Top-centre alerts announce major, infrequent events such as aggression threshold increases and boss events. Left-side critical messages announce intermittent swarm behaviors, including concentrated enemy-type attacks. Right-side messages announce weapon readiness, such as SWP RDY. This classification supersedes the broader current notice routing above; it is not fully wired yet. Always display the current aggression tier with a narrow bar and percentage toward the next threshold.
 
 ### Cards [BUILT]
 > * The approved Xenoform Relic card treatment is the design reference.
@@ -590,11 +610,10 @@ The only place an open question is written. Inline tags point here by ID.
 | ID | Topic | Question |
 | :---- | :---- | :---- |
 | O-01 | Swarm readability | At wide zoom, heavy overlap and tiny on-screen size make 20k–45k enemies read as noise rather than a swarm. How to make that population feel overwhelming. |
-| O-02 | Pacing curve | Level curve (LVL 2–4 in the first minute, ~LVL 100 at a successful end) and camera zoom thresholds. Deferred to the balance pass. |
+| O-02 | Pacing curve | Level curve (LVL 2–4 in the first minute, ~LVL 60 at a successful end) and camera zoom thresholds. Deferred to the balance pass. |
 | O-03 | Boss cadence | Roughly every 3 minutes is assumed by the soundtrack plan; the boss roster has no schedule. Set the schedule. |
 | O-04 | NVN costs | Provisional: SLC 30, CLR 50, NAM 75, OVR 100. |
 | O-05 | NVN recovery values | Passive accumulation rate and active drop-rate/amount gains, for cards and nodes. |
-| O-06 | Milestones vs path rules | Several milestones break their path's "never includes" rule: SLC Force cuts NVN cost; BMR Recurrence adds rounds and SWP Recurrence adds charges (count); NAM Recurrence adds pull time and DRN Recurrence adds orbits (duration, not attack speed). Are milestones exempt from path rules, or should they move to the matching path? |
 | O-07 | Missing per-rank values | **Placeholder in game (2026-10-30):** SLC Generation gives 1 / 2 / 3 arrival echoes at ranks 3 / 6 / 9, each repeating the arrival blast at 50%, 0.15 s apart; other ranks add nothing yet. Replace with Card Editor values. Secondary effects mentioned on cards (BMR round speed, NAM core travel speed, DRN sniper projectile speed, CLR rupture delay, SLC echo delay) have no values and are not implemented. Card Editor stat rows are the authoritative per-rank values. Force rows match the game exactly; every Generation card's rows still include CYCLE (cooldown), which Generation forbids, and every Recurrence card has no rows. Until the editor is updated, the game keeps the old cycle rate on Recurrence and none on Generation, so Generation cards show a count change only. |
 | O-08 | Missing path Legendaries | Each path needs one Legendary. Ten candidates exist in the Card Editor, inactive. |
 | O-09 | Legendary time gate | Legendaries no path names (Short Division, Terminal Bloom) unlock by a 4:00 time gate in the code. Is that gate approved, or should these Legendaries be assigned to paths? |
@@ -607,9 +626,9 @@ The only place an open question is written. Inline tags point here by ID.
 | O-16 | Spire rosters | Counter scoring, tie-breaking and whether rosters refresh after later upgrades. |
 | O-17 | Enemy size | The player was specified as smaller than ordinary enemies; newer art direction says the smallest probes are about half the player's size. |
 | O-18 | Aura rules | Elite aura counts: Numeral 1, Innumeral 2, Prime 3 at spawn, then +1 to 3 over time. Confirm that reading and the growth timing. Who can carry Interdict (an older rule says Prime and Indivisible; the code allows bosses only)? Cap on simultaneous ordinary aura sources (an older rule says 2; the code allows 8). |
-| O-19 | Indivisible tuning | Shield values, tie-breaking, vulnerability duration, attacks, which auras, and clock behavior during the fight. |
+| O-19 | Indivisible tuning | Intelligence thresholds, arena-contraction curve, unavoidable-damage timing/grace period, attack roster, shield rules and auras require experimentation against §11. |
 | O-20 | Reactor Surge | Whether it stays. |
-| O-22 | HUD review | Compare the Tactical Neon HUD against the approved preview (variant A) on a real device; confirm the meaning of the LVL arc versus EXP. |
+| O-22 | HUD review | Compare the Tactical Neon HUD against the approved preview (variant A) on a real device; LVL/EXP meaning is resolved in §13; real-device visual review remains. |
 | O-23 | Score | The original score is not delivered. |
 | O-24 | Skill-tree audio | Not built. |
 | O-25 | Fallback order | The code trims cosmetics, then cuts the population limit directly; internal resolution is not in that loop. Revisit after the real-device benchmark (plan step 3). |
@@ -617,13 +636,16 @@ The only place an open question is written. Inline tags point here by ID.
 | O-27 | Card art generator | Card art claims to be generated by a script that was never exported. Card art can only be edited by hand until it is recovered or rebuilt. |
 | O-28 | SLC charges | One charge at base and a second from Long Goodbye. An older version said two at base. Confirm. |
 | O-29 | Omniversal | Approved as a seventh rarity above Mythic. **Decided 2026-10-30:** Omniversal cards are game-changing, beyond Mythic power. Still undecided: how they are earned and their offer weight; until then they are never offered. |
-| O-30 | Opening timing and first encounter | Set shot durations, exploration trigger, needle distances/placement bounds, warning/perimeter timing and behavior, first hostile families/count/release rate and subsequent needle triggers. Define when the combat clock starts. Clarify whether opening needles are normal Spires or special structures (general roster O-16 does not settle the first swarm). Set the capsule exit/player-ready state on skip, whether firing is already latched on skip, and what a still-held Space does at the moment of skipping. |
+| O-30 | Opening timing and first encounter | Set shot durations, exploration trigger, needle distances/placement bounds, warning/perimeter timing and behavior, first hostile families/count/release rate and subsequent needle triggers. Define when the combat clock starts. Clarify whether opening needles are normal Spires or special structures (general roster O-16 does not settle the first swarm). Set the capsule exit/player-ready state on skip, and what a still-held Space does at the moment of skipping. |
 | O-31 | Opening diagnostics and mission records | Write the diagnostic lines and establish sensor baselines/anomalies. Define whether previous mission time is a timestamp or elapsed duration, its exact format and first-life display; define previous-mission extracted and lifetime-accumulated NVN, when each record is saved, and when life iteration increments. These new records do not yet define changes to Echoes or in-run NVN. |
-| O-32 | Persistent rifle fire interactions | First LMB activation now starts rifle fire for the rest of the round (§3). Define its interaction with CLR's double-click/charge interruption, the existing firing movement penalty and free-running behavior, and any pre-Sensor firing availability. |
 | O-33 | Balance targets (TODO) | Balance by working backwards from pacing. Agree three curves against run time: (1) level per minute, now set (user baseline 2026-10-30: LVL 60 at 15:00; ≈12 at 1:20, ≈36 at 7:00 under the same EXP income; `GAME.progression.levelCurve`; more tuning later); (2) threat: enemy health arriving per second; (3) player DPS from the ~L cards held at level L. Card power is then solved so an average build kills threat with a margin. Undecided: the margin for an average build (e.g. 110%), whether a weak build (no EXP cards, poor synergy) should fail around 10:00, and how comfortably a strong build finishes 15:00. Then build a per-minute simulation report (none / some / all EXP cards) to tune against. |
 | O-34 | Synchronized artillery values (provisional values in §11 approved 2026-10-30; escape distances scale with Battery count) | Volley interval, telegraph duration, hex size, field radius and density as a function of Battery count, walking-route length and SLC-gap distance. Preview starting values (`docs/art-style.md` §11, art branch): 4.6 s interval, 1.5 s telegraph, 19-unit hexes, `2 + ceil(B/2)` rings (cap 8), danger chance `0.30 + 0.06·B` (cap 0.97), 3-cell walk route, SLC pocket 7 cells out. |
-| O-35 | More critical alerts | More critical alerts need to be added (Tyler, October 31). Known candidates: SWARM SURGE and AGGRESSION RISING from `docs/art-style.md` §5a, which need a game mechanic first. List the events that deserve an alert, define any missing mechanics, and wire each through `NMBHUD.critical`. |
-| O-36 | Spire arch timing | How long the arch takes to slice open and the doors to retract; how fast and how densely enemies pour out; whether boss and Mega Spires use a larger arch. |
+| O-35 | Alert implementation | Channel purposes are approved in §13. Define event triggers, wording, priorities and bounded routing alongside aggression/swarm mechanics. |
+| O-36 | Spire emergence | Normal timing approved in §10. Design distinct ominous boss/Mega emergence; release rate and density remain to tune. |
+
+| O-37 | NAM and OVR tuning | NAM siphon rates, internal NVN versus later kill-drop accounting, regeneration delays, size resistance, explosion scaling/limits, overlapping-field behavior and card/node migrations. OVR collapse damage and close-to-bubble geometry. |
+| O-38 | Aggression, defenses and formations | Time-normalized performance curves, smoothing and decay; reward gains; learning and event cadence; elite telegraphs; Bulwark coverage/regeneration; Conclave initial links, age growth, takeover ties, capacity scaling and bounded networks. |
+| O-39 | Aggression-exclusive resource idea | Explore linking OVR or a new weapon to resources/enemies available only through aggressive play. No acquisition or weapon change is approved yet. |
 
 ## 17. Excluded ideas
 Kept for reference only; not in the game.
@@ -684,7 +706,7 @@ Each weapon: two routes (A and B) and one shared apex (P). A1 to A3 and B1 to B3
 | B6 | Sustained Output | +20% manual and automatic damage |
 | P | Ion Trace | Leaves a one-second damaging trace along actual paths totaling 15% damage. Recasts refresh rather than stack. |
 
-### NAM: Collapse / Capture
+### NAM: legacy Collapse / Capture roster (pending redesign, O-37)
 | Code | Node | Effect |
 | :---- | :---- | :---- |
 | A1 | Collapse Force | +15% collapse damage |
