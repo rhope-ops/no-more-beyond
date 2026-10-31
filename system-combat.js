@@ -35,7 +35,7 @@ function receivePlayerDamage(raw,projectile=false,fromX=null,fromY=null){if(time
 function updateArsenal(dt){
  automaticBurstUsed=false;if(nab&&!namCores.includes(nab))namCores.push(nab);for(let i=namBursts.length-1;i>=0;i--){namBursts[i].life-=dt;if(namBursts[i].life<=0)namBursts.splice(i,1);}nabFx=null;nab=null;
  updateNabIntake(dt);updateExpansion(dt);updateDrone(dt);updateOrbital(dt);p.nabCd=Math.max(0,p.nabCd-liveCooldownDt(dt));p.over=Math.max(0,p.over-dt);p.vacuum=Math.max(0,p.vacuum-dt);for(let i=powerups.length-1;i>=0;i--){const q=powerups[i];q.life-=dt;const dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy;if(d2<75*75){q.x+=dx*dt*5;q.y+=dy*dt*5}if(d2<25*25){collectPowerup(q.type);recycle(powerups,i,powerupPool)}else if(q.life<=0)recycle(powerups,i,powerupPool)}
- for(let i=namCores.length-1;i>=0;i--){const n=namCores[i];nab=n;n.t+=dt;if(n.stage==='flight'&&n.t>=GAME.abilities.nab.flight){n.stage='vortex';n.t=0;captureNab();playWeaponSound('nabLand');}else if(n.stage==='vortex'){const tick=GAME.abilities.nab.captureTick;n.captureTick=(n.captureTick||0)+dt;if(n.captureTick>=tick){n.captureTick%=tick;captureNab();}if(n.t>=GAME.abilities.nab.pullDuration){detonateNab();}}}nab=namCores[0]||null;nabFx=namBursts[0]||null;liveVortices=0;for(const core of namCores)if(core.stage==='vortex')liveVortices++;updateMoonCasts(dt);updateAbilityDock(dt);
+ for(let i=namCores.length-1;i>=0;i--){const n=namCores[i];nab=n;n.t+=dt;if(n.stage==='flight'&&n.t>=GAME.abilities.nab.flight){n.stage='vortex';n.t=0;captureNab();playWeaponSound('nabLand');}else if(n.stage==='vortex'){const tick=GAME.abilities.nab.captureTick;n.captureTick=(n.captureTick||0)+dt;if(n.captureTick>=tick){n.captureTick%=tick;captureNab();}if(n.t>=namPullDuration()){detonateNab();}}}nab=namCores[0]||null;nabFx=namBursts[0]||null;liveVortices=0;for(const core of namCores)if(core.stage==='vortex')liveVortices++;updateMoonCasts(dt);updateAbilityDock(dt);
  for(const q of aftermath)if(q.life>0)q.life=Math.max(0,q.life-dt);for(const s of sweepEchoes)if(!s.weighted){s.weighted=true;addAftermath('line',s.a.x,s.a.y,s.b.x,s.b.y,s.width,'#ff6b19',1);}if(strike&&!strike.weighted){strike.weighted=true;addAftermath('line',strike.a.x,strike.a.y,strike.b.x,strike.b.y,strike.width||p.sweepWidth,'#ff6b19',1);}
  rebuildRingCores();
 }
@@ -52,10 +52,10 @@ function acquireWeapon(key){
 function drawWeaponAftermath(){drawConvergenceAftermath();ctx.save();ctx.lineWidth=1/cameraZoom;let budget=48;for(const t of designTraces){if(!budget--)break;ctx.globalAlpha=t.life*.35;ctx.strokeStyle='#abd8ed';ctx.beginPath();ctx.moveTo(t.a.x,t.a.y);ctx.lineTo(t.b.x,t.b.y);ctx.stroke();}ctx.restore();}
 function collectConvergencePowerup__base(type){
  const def=GAME.powerups[type];if(!def)return;
- if(def.id==='mending')p.mendingUntil=convergenceClock+8;
- if(def.id==='overcharge')p.overUntil=convergenceClock+10;
+ if(def.id==='mending')p.mendingUntil=convergenceClock+def.duration;
+ if(def.id==='overcharge')p.overUntil=convergenceClock+def.duration;
  if(def.id==='magnet'){for(const g of gems){g.attract=true;g.flySpeed=Math.max(620,p.speed*1.8+200);unlinkRelicLoot(g);}p.vacuum=1;}
- if(def.id==='surge')p.surgeUntil=convergenceClock+6;
+ if(def.id==='surge')p.surgeUntil=convergenceClock+def.duration;
  pickupNotice=def.nick+' / '+({mending:'3% VIT PER SECOND',overcharge:'DAMAGE ×2',magnet:'ALL FRAGMENTS CONVERGE',surge:'MANUAL RECHARGE ×2'})[def.id];pickupNoticeUntil=elapsed+2.5;playWeaponSound('pickup');
 }
 function collectConvergencePowerup(type){const result=collectConvergencePowerup__base(type);if(type===2)for(const g of nvnLoot)g.attract=true;return result;}
@@ -68,4 +68,5 @@ function ringReveal(){return Math.max(0,Math.min(3,(RELIC.startZoom-cameraZoom)/
 
 function updateConvergenceAutos(dt){for(const k of ['SWP','NAM'])if(autoEnabled(k)){p.autoTimers[k]-=dt;if(p.autoTimers[k]<=0){const ok=k==='SWP'?convergenceSweepVolley(false):castConvergenceNAM(false);p.autoTimers[k]=ok?p[ringTempo[k]]:.25;}}}
 function weaponReach(){return 1;}
+function normalizeSiegeBuild(s){s.count=Math.max(1,s.count||1);s.pierce=Math.max(1,Math.floor(s.pierce||1));}
 function boundArsenal(){return normalizeSiegeBuild(p);}

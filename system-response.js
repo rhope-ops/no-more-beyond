@@ -36,7 +36,7 @@ function responseSiphon(e,n,dt,network=false,depth=0){
  if(e.response.siphonStamp!==time){responseRefreshNVN(e);e.response.siphonStamp=time;const a=Math.min(e.response.internalNVN,C.internalRate*dt),b=Math.min(e.response.externalNVN,C.externalRate*dt),l=Math.min(e.response.linkNVN,C.externalRate*dt);e.response.internalNVN-=a;e.response.externalNVN-=b;e.response.linkNVN-=l;e.response.linkReserve=Math.max(0,e.response.linkReserve-l);n.siphoned=(n.siphoned||0)+a+b+l;
   if(b+l>0&&responseSiphonFX.length<GAME.response.conclave.drawLinks&&time-(e.response.visualAt||-1)>.15){e.response.visualAt=time;const f=responseSiphonPool.pop()||{};Object.assign(f,{x:e.x,y:e.y,tx:n.b?.x??e.x,ty:n.b?.y??e.y,age:0,life:.35});responseSiphonFX.push(f);}
   if(e.response.link&&e.response.linkNVN<=1e-8)responseUnlink(e);}
- const remaining=n.stage==='vortex'?Math.max(0,GAME.abilities.nab.pullDuration-(n.t||0)):C.siphonHold,delay=e.prime||e.bossKind>=0||e.indivisible||e.type===3?0:C.regenDelay;e.response.blockedUntil=Math.max(e.response.blockedUntil,time+remaining+delay);e.response.recoverAt=Math.max(e.response.recoverAt,time+remaining+GAME.response.conclave.recovery);
+ const remaining=n.stage==='vortex'?Math.max(0,namPullDuration()-(n.t||0)):C.siphonHold,delay=e.prime||e.bossKind>=0||e.indivisible||e.type===3?0:C.regenDelay;e.response.blockedUntil=Math.max(e.response.blockedUntil,time+remaining+delay);e.response.recoverAt=Math.max(e.response.recoverAt,time+remaining+GAME.response.conclave.recovery);
  if(network&&e.type===6){let q=e.response.head;for(let i=0;q&&i<GAME.response.conclave.capacityLimit;i++){const next=q.response.next;responseSiphon(q,n,dt,true,depth+1);q=next;}}
 }
 function responseRecruit(b,dt){

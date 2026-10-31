@@ -9,7 +9,7 @@ mimetypes.add_type('text/javascript','.mjs')
 srv=serve()
 try:
  with sync_playwright() as pw:
-  b=pw.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+  b=pw.chromium.launch(args=['--mute-audio','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
   page=b.new_page(viewport={'width':1280,'height':720});page.add_init_script('window.__cpuNow=performance.now.bind(performance);'+INIT)
   page.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html');page.wait_for_function('typeof start==="function"');page.wait_for_timeout(500)
   page.wait_for_function("(typeof relicReady==='undefined'||relicReady)&&(typeof siegeArtReady==='undefined'||siegeArtReady)",timeout=120000)

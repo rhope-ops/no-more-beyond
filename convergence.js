@@ -5,7 +5,7 @@ function updateCastJobs(dt){
  updateCastJobsBase(dt);
 }
 
-const CONVERGENCE={autoDamage:.25,namRadius:.55,namReach:.5,swpGeometry:.6,clrReach:.65,clrArc:.7,drnReach:.7,primeLimit:16,formationLimit:28,artilleryLimit:32,sweepLimit:48,echoLimit:128,legendAt:240,mythicAt:480};
+const CONVERGENCE=GAME.shared.limits;
 const convergenceAutos=['SWP','NAM','DRN','CLR'],castJobs=[],rifleEchoes=[],primeUnits=[],formations=[],artilleryShells=[],convergenceTargets=[];
 let drnAim=false,castContext=null,convergenceClock=0,formationClock=0,nextCommanderAt=75,openingDraftPending=false,castJobSerial=0;
 const LEGEND_DEFS=[
@@ -39,7 +39,7 @@ const HYBRID_DEFS=[
 function legendRank(id){return p?.legendRanks?.[id]||0;}
 
 
-function castFactor(auto=false){return (auto?CONVERGENCE.autoDamage:1)*(p.over>0?2:1);}
+function castFactor(auto=false){return (auto?GAME.automation.damage:1)*(p.over>0?2:1);}
 function chronoActive(){return !!(dashAim||nabAim||laser||drnAim||clrHolding||pathAim);}
 function withCast(context,fn){const prior=castContext;castContext=context;try{return fn();}finally{castContext=prior;}}
 function scheduleCast(job){if(castJobs.length>=64)return false;job.serial=++castJobSerial;castJobs.push(job);return true;}
@@ -110,8 +110,8 @@ function updateConvergenceAutos(dt){
 
 
 function installConvergence(){
- SIEGE.coreLimit=32;GAME.shared.limits.powerups=4;GAME.powerups=[{id:'mending',nick:'MENDING',color:'#a8d8bd',duration:8},{id:'overcharge',nick:'OVERCHARGE',color:'#ead4a1',duration:10},{id:'magnet',nick:'MAGNET',color:'#8bcedd',duration:0},{id:'surge',nick:'REACTOR SURGE',color:'#b1badd',duration:6}];GAME.compoundDraft.weaponVariants=16;GAME.compoundDraft.legendaries=12;GAME.compoundDraft.hybrids=4;GAME.automation={damage:.25,NAM:{radius:.55,reach:.5},SWP:{geometry:.6},DRN:{reach:.7},CLR:{reach:.65,arc:.7}};GAME.progression.firstLegendary=240;GAME.progression.firstMythic=480;GAME.upgradeCaps.convergence=6;
- ringLimits.dashRange=780;ringLimits.blastRadius=220;convergenceCards();
+ GAME.compoundDraft.weaponVariants=16;GAME.compoundDraft.legendaries=12;GAME.compoundDraft.hybrids=4;
+ convergenceCards();
  $('start').onclick=start;$('again').onclick=start;
  
  

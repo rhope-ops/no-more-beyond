@@ -55,7 +55,7 @@ function compoundTo(s,u,t){
 function legendaryUnlocked(u){
  const gate=GAME.paths.legendaryUnlock[u.id];
  if(gate&&pathOffered(gate[0],gate[1]))return pathRank(gate[0],gate[1])>=GAME.paths.ranks;
- return roundElapsed()>=CONVERGENCE.legendAt; // no path names it, or its path is not offered yet
+ return roundElapsed()>=GAME.progression.firstLegendary; // no path names it, or its path is not offered yet
 }
 function draftAllowed(u){
  if(!p||!u||runBans.has(u.key)||u.once&&runTaken.has(u.key))return false;
@@ -105,7 +105,7 @@ function takeOffer(u){
   if(u.weapon){const r=pathRank(u.weapon,u.family)+1;p.pathRanks[u.weapon][u.family]=r;
    const pierce=milestoneTable(u.weapon,u.family,'pierce');if(pierce&&r%3===0&&r<10)p.pierce+=pierce[r/3-1];
    if(r>=GAME.paths.ranks)p.masteredFamily=true;}
-  GAME.swarmTuning.clrCharge=clrChargeTime();
+
  }
  p.rosterEpoch=(p.rosterEpoch||0)+1;if(u.once)runTaken.add(u.key);runMutations.push({upgrade:u.name,rarity:(u.tier||RARITIES[0]).name});updateBank();return true;
 }

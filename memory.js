@@ -108,7 +108,7 @@ function showMemorySkill(id){
 function buyMemorySkill(id){const n=memoryNode(id);if(!n||state!=='menu'||rank(id)>=n.max)return false;const path=memoryPath(n),cost=path.reduce((s,q)=>s+skillCost(q),0);if(!path.length||meta.echoes<cost)return false;meta.echoes-=cost;for(const q of path)meta.skills[q.id]=rank(q.id)+1;meta.memoryNotice='';saveMeta();renderMemorySkills(id);return true;}
 function resetMemorySkills(){if(state!=='menu')return false;const refund=memoryInvested(SKILLS,meta.skills);meta.echoes+=refund;meta.skills={};meta.memoryNotice=refund?refund.toLocaleString()+' ECHOES RETURNED / TREE RESET':'';saveMeta();renderMemorySkills(memorySelected);return refund;}
 function installMemoryCircle(){
- memory_previous=SKILLS.map(n=>({...n}));SKILLS.splice(0,SKILLS.length,...makeMemoryNodes(memory_previous));GAME.progression.skillNodes=54;GAME.progression.treeSchema=30;GAME.progression.skillClusters=9;
+ memory_previous=SKILLS.map(n=>({...n}));SKILLS.splice(0,SKILLS.length,...makeMemoryNodes(memory_previous));
  
  skillPath=memoryPath;skillPathCost=memoryRemaining;buySkill=buyMemorySkill;canBuy=n=>state==='menu'&&rank(n.id)<n.max&&memoryPath(n).length>0&&meta.echoes>=memoryRemaining(n);resetSiegeSkills=resetMemorySkills;
  

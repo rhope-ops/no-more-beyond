@@ -9,7 +9,7 @@ mimetypes.add_type('text/javascript','.mjs')
 srv=serve()
 try:
  with sync_playwright() as pw:
-  browser=pw.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+  browser=pw.chromium.launch(args=['--mute-audio','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
   results=[]
   for build,ranks in [('weak',0),('typical',3),('strong',9)]:
    page=browser.new_page(viewport={'width':1280,'height':720});page.add_init_script('window.__cpuNow=performance.now.bind(performance);'+INIT)

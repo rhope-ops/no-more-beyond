@@ -5,14 +5,14 @@ function renderOffers__Nevenite(){renderOffers__Design();nvnApplyCopy();}
 function renderOffers(...args){const result=renderOffers__Nevenite.apply(this,args);applyXenoOfferCards();return result;}
 function bankLevels__base(){let n=0;while(xp>=need&&Number.isFinite(need)&&n++<100){xp-=need;level++;pendingUpgrades++;need=levelCost(level)*(p.learning||1);}updateBank();}
 function bankLevels(){const before=level;bankLevels__base();if(level>before&&ringRank('assim3'))p.hp=Math.min(p.max,p.hp+p.max*.05*(level-before));}
-function togglePause(){if(!developerPaused)togglePause__base();}
+function togglePause(){if(state==='settings'){closeRunSettings();return;}if(!developerPaused)togglePause__base();}
 function updatePerformancePanel__base(force=false){if(!showPerf||(!force&&elapsed-lastPerfPanelAt<.25))return;lastPerfPanelAt=elapsed;const engine=gpuSwarm&&!gpuSwarm.isContextLost()?'WebGL2 batch':'Canvas fallback';$('performance').textContent=`${engine}\n${gpuStatus}\n${state==='play'?fps+' displayed FPS':state.toUpperCase()+' PAUSE'} · simulation capped at 60 Hz\nCPU simulation ${perf.simMs.toFixed(2)} ms · drawing/submission ${perf.drawMs.toFixed(2)} ms\n${enemies.length} probes · ${bullets.length+hostile.length} projectiles\n${perf.drawn} sprites drawn · ${perf.culled} fully overlapping sprites skipped\n${canvas.width} × ${canvas.height} internal · quality ${Math.round(qualityScale*100)}% · cosmetics ${signalQuiet?'reduced':'adaptive'}\nNAM XP retained: 100% / shared crystal merging · F3 closes this panel`}
 function updatePerformancePanel__AdaptiveSwarm(force=false){const due=force||elapsed-lastPerfPanelAt>=.25;updatePerformancePanel__base(force);if(showPerf&&due)$('performance').textContent+='\nSwarm '+swarmModeName()+' / '+SWARM_LIMIT.toLocaleString()+' ceiling / '+swarmGovernor.ceiling.toLocaleString()+' maximum\n'+swarmGovernor.status+' / p95 '+swarmGovernor.p95+'ms frame time';}
 function updatePerformancePanel(force=false){const due=force||elapsed-lastPerfPanelAt>=.25;updatePerformancePanel__AdaptiveSwarm(force);if(showPerf&&due)$('performance').textContent+='\nHUD: separate cached layer / '+fidelityHud.builds+' builds / '+fidelityHud.draws+' presentations\nSprite atlas: '+(GAME.art.atlasUnique||0)+' unique frames / '+gpuAtlasUploads+' load-time uploads';}
 
 
-function rarityRoll(){const cap=level<12?2:level<25?3:4,luck=p?.luck||1;let total=0;for(let i=0;i<=cap;i++)total+=RARITIES[i].weight*Math.pow(luck,i);let r=Math.random()*total;for(let i=0;i<=cap;i++){r-=RARITIES[i].weight*Math.pow(luck,i);if(r<=0)return RARITIES[i];}return RARITIES[0];}
-function ringRarity(){return RARITIES[Math.min(3,RARITIES.indexOf(rarityRoll()))];} // ordinary draws stop at the fourth tier
+function rarityRoll(){const R=GAME.drafting.rarity,cap=level<R.earlyLevel?R.earlyCap:level<R.midLevel?R.midCap:R.lateCap,luck=p?.luck||1;let total=0;for(let i=0;i<=cap;i++)total+=RARITIES[i].weight*Math.pow(luck,i);let r=Math.random()*total;for(let i=0;i<=cap;i++){r-=RARITIES[i].weight*Math.pow(luck,i);if(r<=0)return RARITIES[i];}return RARITIES[0];}
+function ringRarity(){return RARITIES[Math.min(GAME.drafting.rarity.ordinaryCap,RARITIES.indexOf(rarityRoll()))];} // ordinary draws stop at the fourth tier
 
 function drawReadyNotices(){
  if(!p)return;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);

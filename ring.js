@@ -8,7 +8,7 @@ function assignAura(e,mask=0){
 
 
 
-const RING={radius:1280,wall:1380,auraLimit:24,auraCell:256,shadowBudget:28,numberBudget:64};
+const RING=GAME.enclosure;
 const RING_WEAPONS=['BLK','SLC','SWP','NAM','DRN','CLR'];
 const AURA={ANCHOR:1,FRENZY:2,SANCTUM:4,INTERDICT:8,NULL:16};
 const AURA_STYLES=[['ANCHOR','#c4a2df',1],['FRENZY','#e2ae79',2],['SANCTUM','#b7c99b',4],['INTERDICT','#e09297',8],['NULL','#89b9d3',16]];
@@ -25,7 +25,6 @@ const ringReach={BLK:'blkReach',SLC:'dashRange',SWP:'sweepRange',NAM:'nabRange',
 const ringCount={BLK:'count',SLC:'slcShadows',SWP:'swpCasts',NAM:'namCasts',DRN:'drnCount',CLR:'clrAftershocks'};
 const ringTempo={BLK:'rate',SLC:'dashCooldown',SWP:'sweepCooldown',NAM:'nabCooldown',DRN:'drnCooldown',CLR:'pathCooldown'};
 const ringMinimum={BLK:.018,SLC:.7,SWP:1.2,NAM:3,DRN:3,CLR:1.2};
-const ringLimits={blkWidth:20,blkReach:2.2,dashWidth:30,dashRange:560,blastRadius:180,sweepWidth:75,sweepRange:920,nabRange:520,nabRadius:280,drnWidth:28,drnRange:420,pathWidth:276.25,pathRange:850};
 
 function ringClampPoint(q,r=0){const d2=q.x*q.x+q.y*q.y,limit=RING.radius-r;if(d2>limit*limit){const scale=limit/Math.sqrt(d2);q.x*=scale;q.y*=scale;}return q;}
 function ringList(x,y,r){return ringListInto([],x,y,r);}
@@ -139,36 +138,36 @@ function initRingUI(){cardGlyph=ringIcon;const shield=document.createElement('sp
 
 function installRing(){
  buildRingArt();ringLegacySkills=[...SKILLS];SKILLS.splice(0,SKILLS.length,...makeRingSkills());
- GAME.shared.limits.crawlersPerHive=100;GAME.spires.hatchBatch=40;GAME.elites.chance=.025;GAME.elites.maxChance=.07;GAME.elites.chanceStep=.004;GAME.camera.peakDps=1e8;
+
  
  $('start').onclick=start;$('again').onclick=start;
+
  
+
  
+
  
+
  
+
  
+
  
+
  
+
  
+
  
+
  
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
+
  const gem=addNabGem;ringBaseGem=gem;
+
  
+
  
- 
- 
- 
+
  
 }
 

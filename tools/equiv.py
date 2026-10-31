@@ -76,11 +76,13 @@ def run(root):
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *args):
             pass
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root)))
+    class TestServer(http.server.ThreadingHTTPServer):
+        request_queue_size = 64  # Startup requests scripts, art and media in parallel.
+    srv = TestServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     errors = []
     with sync_playwright() as pw:
-        b = pw.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+        b = pw.chromium.launch(args=["--mute-audio", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
         pg = b.new_page(viewport={"width": 640, "height": 360})
         pg.add_init_script(INIT)
         pg.on("pageerror", lambda e: errors.append(str(e)))

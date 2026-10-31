@@ -69,7 +69,7 @@ def build():
     out = ["## Load order", "",
            "Scripts load in this order, then the inline core in `index.html` runs last. "
            "The core defines the base functions and calls each module's `install*()` "
-           "in the sequence below; each install wraps functions defined before it.", "",
+           "in the sequence below. System owners call named steps directly; remaining assignments are listed for cleanup.", "",
            "| # | File | KB | Functions | Wraps |", "|---|---|---|---|---|"]
     for i, f in enumerate(order + [core], 1):
         t = src[f]

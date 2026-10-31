@@ -1,0 +1,31 @@
+{
+  "meta": {
+    "version": 48,
+    "ui": 41,
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36 Edg/156.0.0.0",
+    "viewport": "1280x720",
+    "dpr": 1,
+    "date": "2026-10-31T23:00:19.044Z",
+    "harness": "Muted headless Edge; native graphics requested by validation wrapper for both trees. CPU comparison only; not capacity or player-device FPS.",
+    "pageErrors": [],
+    "toolDefaultHarness": "headless Chromium + SwiftShader (relative comparisons only)"
+  },
+  "results": [
+    {
+      "id": "bmr-4000",
+      "scenario": "4,000 probes, BMR firing",
+      "avgFps": 98,
+      "p50Ms": 7,
+      "p95Ms": 16.3,
+      "p99Ms": 17.8,
+      "worstMs": 27.7,
+      "slowFramePct": 0.1,
+      "simMs": 2.4,
+      "drawMs": 0.59,
+      "probes": 4000,
+      "projectiles": 5,
+      "renderer": "WebGL2",
+      "quality": 100
+    }
+  ]
+}

@@ -5,7 +5,7 @@ function openRunSettings(){
  openRunSettingsAfterAdaptiveSwarm();
 }
 
-const SIEGE={bossLimit:4,coreLimit:16,shotLimit:1600,breachBatch:32,deathsPerFrame:768,critOverflow:.1};
+const SIEGE=GAME.shared.limits; // Live alias: engine budgets have one tunable owner.
 const siegeBosses=[],siegeBreachBands=new Float64Array(8),siegeNamTargets=[];
 const siegeLootNear=new Array(4096),siegeLootNearKeys=new Int32Array(4096);
 let levelQueueActive=false,bindingUpgrade=false,settingsReturn='menu',siegeBossIndex=0;
@@ -42,12 +42,6 @@ function siegeEnemyXP(e){
 }
 
 
-function normalizeSiegeBuild(s){
- s.count=Math.max(1,Math.min(8,Math.floor(s.count)));s.pierce=Math.max(1,Math.min(3,Math.floor(s.pierce)));
- for(const key in ringLimits)if(Number.isFinite(s[key]))s[key]=Math.min(s[key],ringLimits[key]);
- for(const k of RING_WEAPONS){const key=k+'Crit',extra=Math.max(0,(s[key]||0)-1);if(extra){s[k+'CritDamage']+=extra*SIEGE.critOverflow;s[key]=1;}}
- s.swpCasts=Math.min(12,s.swpCasts);s.namCasts=Math.min(12,s.namCasts);s.drnCount=Math.min(24,s.drnCount);s.drnAutoLinks=Math.min(24,s.drnAutoLinks);s.slcShadows=Math.min(24,s.slcShadows);s.clrAftershocks=Math.min(12,s.clrAftershocks);
-}
 
 function criticalSiege(key){const c=(p[key+'Crit']??.05)+(ringRank('reson1')?(p.resonance||0)*.002:0),power=(p[key+'CritDamage']??2)+Math.max(0,c-1)*SIEGE.critOverflow;return Math.random()<Math.min(1,c)?power:1;}
 function erodeCommandField(e,amount,key){
@@ -59,25 +53,6 @@ function erodeCommandField(e,amount,key){
 
 
 function ringExitPoint(ax,ay,bx,by){const dx=bx-ax,dy=by-ay,a=dx*dx+dy*dy,r=RING.radius;if(a<1e-8)return{x:ax,y:ay};const b=ax*dx+ay*dy,c=ax*ax+ay*ay-r*r,disc=b*b-a*c;if(disc<0)return{x:bx,y:by};const t=Math.min(1,Math.max(0,(-b+Math.sqrt(disc))/a));return{x:ax+dx*t,y:ay+dy*t};}
-
-
-function bossWarningDamage(e){if(p.inv>0||e.bossHit)return;let hit=false;
- if(e.bossKind===0)hit=(p.x-e.x)**2+(p.y-e.y)**2<(e.r*.65+p.radius)**2;
- else if(e.bossKind===1){const d=Math.hypot(p.x-e.x,p.y-e.y);hit=d>95-p.radius&&d<245+p.radius;}
- else for(let i=0;i<3;i++){const a=e.bossAngle+i*Math.PI*2/3,x=e.x+Math.cos(a)*350,y=e.y+Math.sin(a)*350;if(segmentDistSq(p.x,p.y,e.x,e.y,x,y)<(17+p.radius)**2)hit=true;}
- if(hit){receivePlayerDamage(e.bossKind===0?34:28,false,e.x,e.y);p.inv=.7;e.bossHit=true;shake=Math.max(shake,8);if(p.hp<=0)finish(false);}
-}
-function updateSiegeBosses(dt){
- for(let i=siegeBosses.length-1;i>=0;i--){const e=siegeBosses[i];if(e.hp<=0||e.bossKind<0){siegeBosses.splice(i,1);continue;}if(e.captured)continue;
-  if(e.emerge>0){e.emerge=Math.max(0,e.emerge-dt/e.crawlDuration);if(e.emerge===0&&e.hive)e.hive.crawlers=Math.max(0,e.hive.crawlers-1);continue;}
-  const dx=p.x-e.x,dy=p.y-e.y,d=Math.hypot(dx,dy)||1;e.hit=Math.max(0,e.hit-dt);e.bossTimer-=dt;markGridDirty(e);
-  if(e.bossState==='hunt'){if(d>(e.bossKind===1?300:160)){e.x+=dx/d*e.speed*dt;e.y+=dy/d*e.speed*dt;resolveRocks(e,e.r*.6);}if(e.bossTimer<=0&&d<650){e.bossState='warn';e.bossTimer=GAME.bosses[e.bossKind].windup;e.bossAngle=Math.atan2(dy,dx);e.bossAX=e.x;e.bossAY=e.y;const q=ringExitPoint(e.x,e.y,e.x+dx/d*520,e.y+dy/d*520);e.bossBX=q.x;e.bossBY=q.y;e.bossHit=false;e.bossAttackId++;}}
-  else if(e.bossState==='warn'&&e.bossTimer<=0){e.bossState='strike';e.bossTimer=e.bossKind===0?.4:.28;bossWarningDamage(e);if(e.bossKind===1){for(let j=0;j<12&&hostile.length<1800;j++){const a=j*Math.PI/6+e.bossAngle;hostile.push({x:e.x+Math.cos(a)*60,y:e.y+Math.sin(a)*60,vx:Math.cos(a)*190,vy:Math.sin(a)*190,life:5,age:0});}}if(e.bossKind===2){for(let j=0;j<28&&!designFinalBoss&&spawnBudget>0&&enemies.length<SWARM_LIMIT;j++){makeEnemy();const q=enemies.at(-1),a=j*2.399;Object.assign(q,{x:e.x+Math.cos(a)*80,y:e.y+Math.sin(a)*80,emerge:0});markGridDirty(q);spawnBudget--;}}}
-  else if(e.bossState==='strike'){if(e.bossKind===0){const f=Math.max(0,Math.min(1,1-e.bossTimer/.4));e.x=e.bossAX+(e.bossBX-e.bossAX)*f;e.y=e.bossAY+(e.bossBY-e.bossAY)*f;}bossWarningDamage(e);if(e.bossTimer<=0){e.bossState='recover';e.bossTimer=e.bossKind===0?1.9:2.2;}}
-  else if(e.bossState==='recover'&&e.bossTimer<=0){e.bossState='hunt';e.bossTimer=1.6;}
-  if(d<e.r+p.radius&&p.inv<=0){receivePlayerDamage(24,false,e.x,e.y);p.inv=.65;if(p.hp<=0)finish(false);}
- }
-}
 
 
 // Same pursuit, emitter, knockback and separation rules as the small-swarm path.
@@ -100,37 +75,37 @@ function settleSiegeDeaths(budget){
 
 function initSiegeUI(){
  $('pause-settings').onclick=openRunSettings;$('open-settings').onclick=openRunSettings;$('settings-back').onclick=closeRunSettings;$('setting-upgrade-key').onclick=()=>{bindingUpgrade=true;$('setting-upgrade-key').textContent='PRESS A KEY / ESC CANCEL';};$('reset-skills').onclick=resetSiegeSkills;$('retire').onclick=()=>{if(state!=='pause')return;$('paused').classList.add('hidden');finish(false);const last=meta.runs.at(-1);if(last){last.retired=true;saveMeta();}$('endtag').textContent='SIGNAL RECALLED';};updateSiegeControlCopy();
- const basePause=togglePause;togglePause=function(){if(state==='settings'){closeRunSettings();return;}basePause();};$('pause').onclick=togglePause;$('resume').onclick=togglePause;
+ $('pause').onclick=togglePause;$('resume').onclick=togglePause;
 }
 function installSiege(){
+
  
- GAME.progression.targetLevel=50;GAME.progression.bankHotkey='C';
- 
+
  $('start').onclick=start;$('again').onclick=start;
- 
+
  // Existing boss objects are references into the enemy pool; release before re-use.
- 
+
  
  addNabGem=addGem;
+
  
- 
- 
+
  
  enemyXP=siegeEnemyXP;
- 
+
  
  RING_CARDS.push({key:'convergence',id:'convergence',name:'Convergence',nick:'ALL / CONVERGENCE',family:'overflow',description:'All weapons gain 8–25.6% damage by rarity. Available after mastering an adaptation. Repeatable.'});
+
  
+
  
+
  
+
  
+
  
- 
- 
- 
- 
- 
- 
+
  installSiegeArt();
 }
 

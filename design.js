@@ -57,20 +57,20 @@ function designApplyNodes(){
  p.designSniperPower=1+.15*sum('drnSniperDamage','drnSniperPower')+.20*n('drnSniperMastery');p.designSniperCycle=1-.05*sum('drnSniperCycle','drnSniperRecovery');p.drnRange*=1+.15*n('drnSniperRange');p.designOrbitPower=1+.15*sum('drnOrbitDamage','drnWallDamage','drnMicroDamage')+.20*n('drnOrbitMastery');p.designMicroPower=1+.15*n('drnMicroDamage');p.designOrbitRadius=1+.10*n('drnOrbitRadius');p.drnCooldown*=1-.05*n('drnCooldown');
  p.pathDamage*=1+.15*sum('clrDamage','clrPressureGain')+.20*sum('clrPeakPressure','clrProjection')+.10*n('clrReleaseDamage');p.designShieldPressure=1+.15*sum('clrShieldPressure','clrFractureGain');p.pathRange*=1+.15*sum('clrRange','clrReach');p.pathWidth*=1+.10*sum('clrArc','clrFront');p.pathCooldown*=1-.05*n('clrCooldown');
  p.cardChoices=3+n('utilityPossibility');p.rerolls=n('utilityRevision');p.banishes=n('utilityErasure');p.max*=1+.10*sum('utilityVitalFrame','utilityReinforcedFrame');p.regen+=.25*n('utilityRecoveryCycle');p.armor+=n('utilityPlatedFrame');p.xpBonus*=1+.05*sum('utilityAssimilationReserve','utilityExperienceReserve');p.magnet*=1+.10*n('utilityCollectionReach');p.collectionBase=p.magnet;p.baseMoveSpeed*=1+.05*n('utilityLightFrame');p.luck*=1+.10*n('utilityForesight');p.hp=p.max;
- GAME.abilities.nab.pullDuration=namPullDuration();
+
 }
 
 function designHex(x,y,r){ctx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3,qx=x+Math.cos(a)*r,qy=y+Math.sin(a)*r;if(!i)ctx.moveTo(qx,qy);else ctx.lineTo(qx,qy);}ctx.closePath();}
 
 
 function installDesignV33(){
- hudText('dps-tier','BASE');GAME.progression.targetLevel=100;GAME.progression.initialXp=12;GAME.swarmTuning.clrCharge=1.5;GAME.shared.xp.pickupRadius=120;GAME.ranks=['Standard','Numeral','Innumeral','Prime','Indivisible'];GAME.elites.nick='Numeral';GAME.elites.chance=.13;GAME.elites.maxChance=.32;
- design_originalNodes=SKILLS.map(n=>({...n}));SKILLS.splice(0,SKILLS.length,...designPyramidNodes());GAME.progression.skillNodes=96;GAME.progression.skillClusters=7;GAME.progression.treeSchema=33;MEMORY.schema=33;
+ hudText('dps-tier','BASE');
+ design_originalNodes=SKILLS.map(n=>({...n}));SKILLS.splice(0,SKILLS.length,...designPyramidNodes());MEMORY.schema=33;
  
  
  renderMemorySkills=designRenderSkills;showSkill=showMemorySkill=designShowSkill;memorySelected=SKILLS[0].id;
  
- installDrafting();GAME.design={version:33,pyramids:6,weaponNodes:78,utilityNodes:18,shortDivision:{children:[2,3,5],parentDamage:[.25,.5,.75],extraGenerations:[0,1,2]},sunshard:{paths:12,range:2,damage:2},diffraction:{area:'inside orbit',modes:['manual','micro']}};normalizeSiegeBuild=function(s){s.count=Math.max(1,Math.min(8,s.count||1));s.pierce=Math.max(1,Math.floor(s.pierce||1));};
+ installDrafting();GAME.design={version:33,pyramids:6,weaponNodes:78,utilityNodes:18,shortDivision:{children:[2,3,5],parentDamage:[.25,.5,.75],extraGenerations:[0,1,2]},sunshard:{paths:12,range:2,damage:2},diffraction:{area:'inside orbit',modes:['manual','micro']}};
  levelCost=l=>{const c=GAME.progression.levelCurve,n=c.level-1;return Math.max(c.minimum,Math.round(c.finalXp*(Math.pow(l/n,c.exponent)-Math.pow(Math.max(0,l-1)/n,c.exponent))));};
  
  $('start').onclick=start;$('again').onclick=start;
@@ -111,13 +111,13 @@ function installDesignV33(){
 }
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
-function startAfterDesign(){if(state!=='play')return;Object.assign(p,{pathRanks:newPathRanks(),blkShots:0,sharedCrit:.05,sharedCritDamage:2,baseMoveSpeed:245,collectionBase:120,magnet:120,sliceCharges:1,sliceMaxCharges:1,sliceRecharge:0,designSliceRoute:1,designSliceBlast:1,designOrbitPower:1,designMicroPower:1,designSniperPower:1,designSniperCycle:1,designOrbitRadius:1,rosterEpoch:0,hunterTimer:.15,collectionTimer:0});designApplyNodes();designFinalBoss=null;designFinalDefeated=false;designReturn=null;designWorldClock=0;designFragments.length=designTraces.length=designDeaths.length=designSnipers.length=designReflections.length=0;need=levelCost(1);GAME.swarmTuning.clrCharge=clrChargeTime();for(const k of RING_WEAPONS){p[k+'Crit']=p.sharedCrit;p[k+'CritDamage']=p.sharedCritDamage;}}
+function startAfterDesign(){if(state!=='play')return;Object.assign(p,{pathRanks:newPathRanks(),blkShots:0,sharedCrit:.05,sharedCritDamage:2,baseMoveSpeed:245,collectionBase:120,magnet:120,sliceCharges:1,sliceMaxCharges:1,sliceRecharge:0,designSliceRoute:1,designSliceBlast:1,designOrbitPower:1,designMicroPower:1,designSniperPower:1,designSniperCycle:1,designOrbitRadius:1,rosterEpoch:0,hunterTimer:.15,collectionTimer:0});designApplyNodes();designFinalBoss=null;designFinalDefeated=false;designReturn=null;designWorldClock=0;designFragments.length=designTraces.length=designDeaths.length=designSnipers.length=designReflections.length=0;need=levelCost(1);for(const k of RING_WEAPONS){p[k+'Crit']=p.sharedCrit;p[k+'CritDamage']=p.sharedCritDamage;}}
 
 /* initPressureUI() steps from this module (formerly a wrapper layer); called in order by initPressureUI(). */
 function initPressureUIAfterDesign(){const legend=document.querySelector?.('.memory-legend');if(legend)legend.textContent='3 FOUNDATIONS → 2 SPECIALIZATIONS → 1 MASTERY → SHARED APEX';$('reset-skills').onclick=resetMemorySkills;$('upgrade-bank').disabled=false;}
 
 /* updatePressure() steps from this module (formerly a wrapper layer); called in order by updatePressure(). */
-function updatePressureBeforeDesign(dt){if(state==='play'&&drop<=0){p.designClosingLife=Math.max(0,(p.designClosingLife||0)-dt);designIntercept();if(p.sliceCharges<p.sliceMaxCharges){p.sliceRecharge=Math.max(0,(p.sliceRecharge||p.dashCooldown)-liveCooldownDt(dt));if(!p.sliceRecharge){p.sliceCharges++;p.sliceRecharge=p.sliceCharges<p.sliceMaxCharges?p.dashCooldown:0;}}p.dash=p.sliceCharges>0?0:p.sliceRecharge;GAME.swarmTuning.clrCharge=clrChargeTime();GAME.abilities.nab.pullDuration=namPullDuration();p.hunterTimer-=dt;if(hasWeapon('DRN')&&p.hunterTimer<=0){convergenceHunter();p.hunterTimer=Math.max(.35,p.drnCooldown*.18*p.designSniperCycle);}designFlushFragments();designProjectileStep(designSnipers,dt);designProjectileStep(designReflections,dt);
+function updatePressureBeforeDesign(dt){if(state==='play'&&drop<=0){p.designClosingLife=Math.max(0,(p.designClosingLife||0)-dt);designIntercept();if(p.sliceCharges<p.sliceMaxCharges){p.sliceRecharge=Math.max(0,(p.sliceRecharge||p.dashCooldown)-liveCooldownDt(dt));if(!p.sliceRecharge){p.sliceCharges++;p.sliceRecharge=p.sliceCharges<p.sliceMaxCharges?p.dashCooldown:0;}}p.dash=p.sliceCharges>0?0:p.sliceRecharge;p.hunterTimer-=dt;if(hasWeapon('DRN')&&p.hunterTimer<=0){convergenceHunter();p.hunterTimer=Math.max(.35,p.drnCooldown*.18*p.designSniperCycle);}designFlushFragments();designProjectileStep(designSnipers,dt);designProjectileStep(designReflections,dt);
   for(let i=designDeaths.length-1;i>=0;i--)if((designDeaths[i].life-=dt)<=0)designDeaths.splice(i,1);
   for(let i=designTraces.length-1;i>=0;i--){const z=designTraces[i];z.life-=dt;z.tick+=dt;if(z.tick>=.1){hitSegment(z.a.x,z.a.y,z.b.x,z.b.y,p.sweepWidth,sweepDamage()*castFactor(z.auto)*z.power*z.tick,'sweep');z.tick=0;}if(z.life<=0)designTraces.splice(i,1);}
   if(designNode('utilityCollectionPulse')&&(p.collectionTimer+=dt)>=30){p.collectionTimer%=30;collectConvergencePowerup(2);if(p.arenaCollection)for(const g of gems)g.flySpeed=Math.max(g.flySpeed||0,1500);}if(p.arenaCollection)for(const g of gems){g.attract=true;g.flySpeed=Math.max(g.flySpeed||0,620*(designNode('utilityCrystalTransit')?1.2:1)*(designNode('utilityCollectionReach')?1.1:1));}
