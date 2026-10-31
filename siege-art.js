@@ -92,8 +92,8 @@ function buildSiegeArt(){buildSiegeTerrain();buildSiegeHoleFrames();buildSiegeLe
 
 function drawSiegeBosses(){
  if(!p)return;for(const e of siegeBosses){if(e.hp<=0||e.captured||!visible(e.x,e.y,200))continue;const pose=e.emerge>0?relicCrawlPose(e):e;ctx.save();ctx.translate(pose.x,pose.y);ctx.fillStyle='#0d1b2377';ctx.beginPath();ctx.ellipse(0,0,e.r*1.25,e.r*.9,0,0,Math.PI*2);ctx.fill();ctx.transform(.57735,-.57735,1,1,0,0);if(e.indivisible)ctx.scale(2.3,2.3);const w=e.bossKind===2?154:138,h=168;
-  if(siegeArt.bosses)ctx.drawImage(siegeArt.bosses,e.bossKind*512,0,512,512,-w/2,-h*.62,w,h);else{ctx.scale(1.5,1.5);const c=projectedAtlas[3][0];ctx.drawImage(c,-c.width/2,-c.height,c.width,c.height);}
-  if(e.bossState==='warn'){ctx.globalAlpha=.6+.3*Math.sin(elapsed*20);ctx.strokeStyle='#ed6666';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-18,-30);ctx.lineTo(0,-47);ctx.lineTo(18,-30);ctx.stroke();}ctx.restore();}
+  ctx.translate(0,-h*.22);NEON.drawBoss(ctx,e.bossKind,h*.22,time);
+  if(e.bossState==='warn'){ctx.globalAlpha=.6+.3*Math.sin(elapsed*20);ctx.strokeStyle=GAME.palette.danger;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-18,-30);ctx.lineTo(0,-47);ctx.lineTo(18,-30);ctx.stroke();}ctx.restore();}
 }
 function bossLanePath(ax,ay,bx,by,width){const dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy)||1,nx=-dy/d*width,ny=dx/d*width;ctx.beginPath();ctx.moveTo(ax+nx,ay+ny);ctx.lineTo(bx+nx,by+ny);ctx.lineTo(bx-nx,by-ny);ctx.lineTo(ax-nx,ay-ny);ctx.closePath();}
 function drawBossWarnings(){
@@ -109,7 +109,7 @@ function drawBossWarnings(){
 
 
 function installSiegeArt(){
- buildSiegeArt();preloadSiegeArt();drawGround=drawSiegeGround;drawCompactPilot=drawSiegePilot;relicMuzzle=siegeMuzzle;relicBeam=siegeBeam;
+ buildSiegeArt();preloadSiegeArt();drawGround=drawNeonGround;drawCompactPilot=drawNeonPilot;relicMuzzle=neonMuzzle;relicBeam=siegeBeam;
  
  
  

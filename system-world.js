@@ -27,23 +27,8 @@ function relicRadius(s,r,label){ctx.save();relicRadius__base(s,r,'');ctx.restore
 function buildProjected(){if(!projectedAtlas.length&&!buildRelicProbes())buildProjected__base();}
 function buildMachineArt__base(){buildPilotFrames()}
 function buildMachineArt(){if(!machineFrames.length&&!buildRelicPilot())buildMachineArt__base();}
-function buildRelicProbes__base(){
- if(!relicArt.probes)return false;
- projectedAtlas.length=giantAtlas.length=0;
- for(let type=0;type<GAME.probes.length;type++){
-  projectedAtlas[type]=[];giantAtlas[type]=[];
-  for(const giant of [false,true])for(let mirror=0;mirror<2;mirror++)for(let frame=0;frame<4;frame++){
-   const h=giant?128:type===2?124:112,w=giant?124:type===2?112:104,c=relicCanvas(w,h),g=c.getContext('2d'),scale=(h-8)/256,dx=(w-256*scale)/2,dy=3+(frame===1?-.7:frame===3?.7:0);
-   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.save();if(mirror){g.translate(w,0);g.scale(-1,1);}
-   g.drawImage(relicArt.probes,((type%6)%3)*256,Math.floor((type%6)/3)*256,256,256,dx,dy,256*scale,256*scale);g.restore();
-   c.anchorX=w/2;c.anchorY=dy+220*scale;c.fullW=giant?128:type===2?114:88;c.fullH=giant?128:type===2?72:56;c.renderScale=giant?.7:.40;
-   // The source has two mirrored facings, not twelve independent paintings. Share identical cells.
-   for(let dir=mirror*6;dir<(mirror+1)*6;dir++)(giant?giantAtlas:projectedAtlas)[type][dir*4+frame]=c;
-  }
- }
- return true;
-}
-function buildRelicProbes(){const ok=buildRelicProbes__base();buildConvergenceProbeAtlas();return ok;}
+// Probe sprites: procedural Tactical Neon families (neon-art.js), baked once into the atlas contract the swarm renderers read.
+function buildRelicProbes(){return NEON.buildProbeAtlas(projectedAtlas,giantAtlas);}
 function terrain__base(){return makeRingTerrain();}
 function terrain__SiegeArt(){return terrain__base().filter(r=>!r.ringRidge);}
 function terrain(...args){const base=terrain__SiegeArt(...args),keys=new Set(base.map(hiveKey));for(const h of hives.values())if(!h.r.designTransformed&&!keys.has(hiveKey(h.r))){base.push(h.r);keys.add(hiveKey(h.r));}return base;}
@@ -62,21 +47,35 @@ function drawCrawlers(){
   hive.relicDrawCount++;budget--;const dx=q.x-p.x,dy=q.y-p.y,x=W/2+.866*(dx-dy)*cameraZoom+viewShakeX,y=H/2+.5*(dx+dy)*cameraZoom+viewShakeY,scale=cameraZoom*(c.renderScale||1)*(e.bodyScale||1)/(e.giant?3:1)*(.75+.25*smooth(Math.max(0,Math.min(1,(1-e.emerge-.65)/.35))));ctx.globalAlpha=q.alpha;ctx.drawImage(c,x-c.anchorX*scale,y-c.anchorY*scale,c.width*scale,c.height*scale);
  }ctx.restore();
 }
+// Floor (owner): Ashen relic tile inside the ring, the existing exterior cliffs graded down to the dark lunar palette, then the ring reveal art.
+let neonGroundPattern=null;
+function drawNeonGround(){
+ if(!neonGroundPattern)neonGroundPattern=ctx.createPattern(NEON.ground(),'repeat');
+ const extent=(W+H)/cameraZoom,x=p?.x||0,y=p?.y||0;ctx.fillStyle='#24262a';ctx.fillRect(x-extent,y-extent,extent*2,extent*2);
+ if(siegeExterior){ctx.drawImage(siegeExterior,-5000,-5000,10000,10000);ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle='#5b5f66';ctx.fillRect(x-extent,y-extent,extent*2,extent*2);ctx.restore();}
+ ctx.save();ctx.beginPath();ctx.arc(0,0,RING.radius+12,0,Math.PI*2);ctx.clip();ctx.fillStyle=neonGroundPattern;ctx.fillRect(-RING.radius-20,-RING.radius-20,RING.radius*2+40,RING.radius*2+40);ctx.restore();
+ drawRingGround();
+}
+// Player: Innate diamond placeholder until the 3D model arrives (docs/art-style.md §3). Muzzle sits at the diamond's centre.
+function drawNeonPilot(){
+ ctx.save();ctx.translate(p.x,p.y);ctx.transform(.57735,-.57735,1,1,0,0);const altitude=landingAltitude();ctx.translate(-altitude*.24,-altitude);drawEnergyAura();
+ if(p.inv>0)ctx.globalAlpha=.85+.15*Math.sin(time*45);NEON.drawPlayer(ctx,GAME.art.playerSize,time);ctx.restore();
+}
+function neonMuzzle(){const h=GAME.art.playerSize*1.4,m=siegePilotMuzzle;m.x=p.x-h;m.y=p.y-h;m.sx=0;m.sy=-h;m.dir=siegePose().dir;return m;}
 function drawExpansionGround(){
  drawRingGroundFX();for(const f of fireZones){const dx=f.b.x-f.a.x,dy=f.b.y-f.a.y,len=Math.hypot(dx,dy)||1,n=Math.min(signalQuiet?12:22,Math.max(3,Math.ceil(len/22))),nx=-dy/len,ny=dx/len;ctx.save();ctx.globalAlpha=Math.min(.8,f.life*.65);ctx.beginPath();for(let i=0;i<n;i++){const t=i/(n-1),w=(hash(i+3,Math.floor(f.a.x))-.5)*f.width*.7,x=f.a.x+dx*t+nx*w,y=f.a.y+dy*t+ny*w;if(!i)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.strokeStyle='#17425080';ctx.lineWidth=Math.max(2,2/cameraZoom);ctx.stroke();ctx.strokeStyle='#91cbd28a';ctx.lineWidth=.8/cameraZoom;ctx.stroke();for(let i=0;i<n;i++){const t=(i+.3)/n,x=f.a.x+dx*t,y=f.a.y+dy*t,size=9+((i+Math.floor(elapsed*9))%3)*3;if(visible(x,y,20)){ctx.globalAlpha=.35+((i%3)*.1);ctx.drawImage(relicGlow,x-size,y-size*.8,size*2,size*1.6);}}ctx.restore();}
 }
 function drawRocks(front){
- if(!siegeArt.spires){drawRelicSpires(front);return;}const depth=p?p.x+p.y:0;
+ const depth=p?p.x+p.y:0;
  for(const r of rocks){const h=hives.get(hiveKey(r)),z=spireHeight(r);if(r.designTransformed||z<12||r.ringRidge||isSpentSpire(r)||h?.destroyed||(r.x+r.y>depth)!==front||!visible(r.x-z*.15,r.y-z*.7,z+180))continue;
   const role=r.spawnRole==='boss'?2:r.spawnRole==='elite'?1:0,age=h?.broken?time-h.brokenAt:-1,rise=h?Math.min(1,h.rise/(h.opening?2.4:GAME.spires.riseTime)):0,opened=h?.broken?smooth(Math.min(1,Math.max(0,age)/.85)):0;
   ctx.save();if(z>25){ctx.globalAlpha=Math.min(.3,z/r.h*.3);ctx.fillStyle='#1d2a2a';ctx.beginPath();ctx.ellipse(r.x,r.y,r.r*1.5,r.r,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}ctx.translate(r.x,r.y);ctx.transform(.57735,-.57735,1,1,0,0);if(r.finalSpire){const age=time-r.designBorn;ctx.translate(0,-Math.max(0,age-1)*45);ctx.globalAlpha=Math.max(0,Math.min(1,3.4-age));}
   // Complete isometric base and sides stay fixed; crown panels physically separate.
-  ctx.save();ctx.beginPath();ctx.rect(-r.r*3,-r.h-60,r.r*6,r.h+68);ctx.clip();const cellW=512,cellH=768,sy=r.h/(role===2?570:500),sx=r.r/128,yy=-656*sy+r.h-z;
-  ctx.drawImage(siegeArt.spires,role*cellW,0,cellW,cellH,-292*sx,yy,cellW*sx,cellH*sy);
-  if(opened>0){ctx.globalAlpha=opened;ctx.drawImage(siegeArt.spires,role*cellW,cellH,cellW,cellH,-292*sx,yy,cellW*sx,cellH*sy);ctx.globalAlpha=1;}
-  if(h&&!h.broken&&rise>.45){ctx.strokeStyle=role===2?'#d98481':'#afd8d0';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-r.r*.16,-z*.85);ctx.lineTo(r.r*.12,-z*.63);ctx.lineTo(-r.r*.1,-z*.47);ctx.stroke();}
+  ctx.save();ctx.beginPath();ctx.rect(-r.r*3,-r.h-60,r.r*6,r.h+68);ctx.clip();
+  {const roster=h?(r.mega?[0,0,0]:designRoster(r)).map(id=>NEON.familyOf(id).rim):null;ctx.save();ctx.translate(0,r.h-z);NEON.drawSpire(ctx,r.r*(role===2?.62:.55),r.h,{mega:!!r.mega,open:h?.broken?Math.max(.35,opened):h?rise*.35:0,roster});ctx.restore();}
+  if(h&&!h.broken&&rise>.45){ctx.strokeStyle=role===2?GAME.palette.danger:GAME.palette.bone;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-r.r*.16,-z*.85);ctx.lineTo(r.r*.12,-z*.63);ctx.lineTo(-r.r*.1,-z*.47);ctx.stroke();}
   if(age>=0&&age<1.2){for(let j=0;j<6&&relicDebrisLeft>0;j++,relicDebrisLeft--){const t=Math.max(0,age-j*.04),side=j%2?1:-1;ctx.save();ctx.translate(side*r.r*(.2+t*.8),-r.h*.68+t*t*r.h*.75);ctx.rotate(side*t);ctx.globalAlpha=Math.min(1,(1.2-age)*3);ctx.drawImage(rockChip,-7,-12,14,24);ctx.restore();}}
-  ctx.restore();if(h){const roster=r.mega?[0,0,0]:designRoster(r);for(let i=0;i<3;i++){ctx.fillStyle=r.mega?'#ffffff':GAME.probes[roster[i]]?.color||'#a8dfdc';ctx.fillRect((i-1)*5-1.5,-z*.88,3,9);}}ctx.restore();
+  ctx.restore();ctx.restore();
   if(h&&(!h.broken||age<1.2)){ctx.strokeStyle='#4c56504a';ctx.lineWidth=2;ctx.beginPath();for(let j=0;j<5;j++){const a=j*2.399,rr=r.r*(1+rise*.3);ctx.moveTo(r.x+Math.cos(a)*rr,r.y+Math.sin(a)*rr);ctx.lineTo(r.x+Math.cos(a+.1)*rr*1.6,r.y+Math.sin(a+.1)*rr*1.6);}ctx.stroke();}
  }
 }
@@ -158,8 +157,8 @@ function drawConvergenceHostiles(){
   else{other.moveTo(b.x-ux*9,b.y-uy*9);other.lineTo(b.x+ux*3,b.y+uy*3);no++;}
  }
  ctx.save();
- const pass=(path,count,width,color)=>{if(!count)return;const core=width/z;if(glow){ctx.strokeStyle='#ff1a3c55';ctx.lineWidth=core*2.6;ctx.stroke(path);}ctx.strokeStyle=color;ctx.lineWidth=core;ctx.stroke(path);};
- pass(sniper,ns,2.5,'#ff1a3c');pass(pulse,np,2,'#ff2d4b');pass(other,no,2,'#ff2d4b');
+ const P=GAME.palette,pass=(path,count,width)=>{if(!count)return;const core=width/z;if(glow){ctx.strokeStyle=P.danger+'55';ctx.lineWidth=core*2.6;ctx.stroke(path);}ctx.strokeStyle=P.danger;ctx.lineWidth=core;ctx.stroke(path);ctx.strokeStyle=P.dangerCore;ctx.lineWidth=core*.4;ctx.stroke(path);};
+ pass(sniper,ns,2.5);pass(pulse,np,2);pass(other,no,2);
  ctx.restore();
 }
 function drawConvergenceArtillery(){ctx.save();for(const s of artilleryShells){if(!visible(s.x,s.y,100))continue;ctx.globalAlpha=s.hit?Math.max(0,s.blast/.3):.85;designHex(s.x,s.y,s.radius);ctx.fillStyle='#db18352b';ctx.fill();ctx.strokeStyle='#ff536b';ctx.lineWidth=2/cameraZoom;ctx.stroke();designHex(s.x,s.y,6/cameraZoom);ctx.stroke();}ctx.restore();}

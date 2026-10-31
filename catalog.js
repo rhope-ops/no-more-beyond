@@ -18,7 +18,7 @@ const GAME = {
     ground:'#44464a',vit:'#5cf2b0',ovr:'#8fb7ff',nvn:'#c8a6ff',nvnText:'#ead8ff',lvl:'#dfe6ff',omni:'#f6fbff',innate:['#f6a2ac','#f4d48c','#ace4ba','#9cdce6','#c3b0ed','#f6a2ac']},
   // Enemy art families: probe id -> drawer in neon-art.js FAMILY and its role colour (bone: comes at you, violet: shoots you).
   // Add a family by adding a drawer there and an entry here; unknown ids fall back to default.
-  art:{groundTile:1024,groundSeed:7,playerSize:17,
+  art:{groundTile:1024,groundSeed:7,playerSize:9,
     families:{0:{art:'shard',role:'bone'},1:{art:'skitter',role:'bone'},2:{art:'bulwark',role:'bone'},3:{art:'watcher',role:'bone'},4:{art:'seer',role:'violet'},5:{art:'dart',role:'bone'},6:{art:'conclave',role:'violet'},7:{art:'battery',role:'violet'},default:{art:'shard',role:'bone'}}},
   progression:{xpModel:'kill-earned',killReward:{base:.18,atEnd:.32},
    // Level curve (user, 2026-10-30): about LVL 60 at 15:00 (raised from 50), fast early, slowing past the halfway mark.

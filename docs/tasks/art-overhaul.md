@@ -124,3 +124,35 @@ Before Phase 5 (first in-combat change), record a baseline; then after every in-
 ## 9. Report back after each phase
 
 One short message: what changed (with before/after screenshots or the preview link), measured cost (before → after, % change), what was cut for budget, and any new [OPEN] items.
+
+
+## Integration status (handoff, 2026-10-30 22:00 CT)
+
+Branch `art/tactical-neon` (merged with main at v47). Preview artifact: https://claude.ai/artifact/SSmM4Rs9k61XrTMRbcE82B (source `previews/art-style.html` is the visual reference for everything below).
+
+**User decisions (2026-10-30):** scoped lane, no other session active; skip the perf baseline for now; ship partially and track the rest; rewrite the HUD and update its tests; create any missing enemy families, keep them modular; player = Innate diamond; update design.md to the new style; OVR radius = the bubble (one value drives visual and slowing); equivalence references will need a new baseline; publish to a separate playtest artifact first, then merge to main.
+
+### Done (committed on the branch)
+- [x] `GAME.palette`, `GAME.art.families` (probe id -> drawer + role colour; add a family by adding a drawer in `neon-art.js` FAMILY and an entry in catalog)
+- [x] `neon-art.js`: baked probe atlas (all 8 probe types incl. new `watcher`), Innate diamond player, spire tower, bosses (Breaker, Crown, Weaver), Ashen relic terrain tile
+- [x] Wired: probe atlas (`buildRelicProbes`), floor (`drawNeonGround`), player (`drawNeonPilot`, `neonMuzzle`), spires (`drawRocks`), bosses (`drawSiegeBosses`), enemy shots vermilion + white core
+- [x] OVR: `GAME.abilities.overdrive.bubbleRadius` drives both the Time Echo visual (`live-optics.mjs`) and the slowing (`liveBubbleContains`/`liveBubbleBoost` in live-interface.js; enemies in system-world.js; bullets in weapon-blk.js; hostile shots in index.html)
+- [x] Artillery rule approved in design.md §11 (O-34 holds values)
+- [x] smoke passes
+
+### Next (in order)
+- [ ] Verify enemy and spire scale at 1600x900 against main (`look.py`-style screenshot; smoke viewport 640x360 made enemies look oversized). Tune `renderScale`/`r` in `NEON.buildProbeAtlas` and spire `s` factor in `drawRocks` if needed.
+- [ ] Check OVR in a real run: bubble radius vs. slowing boundary match; ending fade smooth.
+- [ ] HUD rewrite (task 15): canvas ground ring (NVN/VIT/shield overlay/LVL/SLC/OVR, flag cost marks, radial cost labels, fixed-width digits), radial notices (ready right, alerts left, start 0°/180°, swing up, 3 s, pulse), critical-alert band, top-centre timer + phase, kills top left, DPS top right, skill bar; replace SVG `live-hud.mjs` usage; update `tools/smoke.py` (reads `dps-value`, `ability-dock`) and `tests/conformance`.
+- [ ] Synchronized artillery (task 16): replace dispersed shells in `convergence-enemies.js`/`system-world.js` with shared-beat volleys per design §11 + O-34 values; perimeter-pulse impact.
+- [ ] Player-facing BLK -> BMR text rename (internal ids later, with save migration).
+- [ ] design.md updates: §1/§13 palette and dark lunar ground, §10 terrain, §13 HUD (replaces Best HUD Proposal), notices, NVN colour, §7 OVR (bubble radius = dilation radius; outside slowed, inside real time) + changelog.
+- [ ] Bump `GAME.version`, publish a separate playtest artifact, new equivalence baseline in AGENTS.md, then merge to main.
+
+### Later (not in this pass)
+- [ ] Weapon effects: BMR, SLC, SWP, NAM, DRN, CLR, pickups (EXP/NVN streaks)
+- [ ] Title, menus, cards, permanent-node diagram, Recursive Fractal Animation, opening
+- [ ] Mega Spires, outside-ring geology, Indivisible
+- [ ] 3D player model (user will supply a CC0 rigged character)
+- [ ] Remove unused bitmap art (`art/*.webp`) once nothing references it
+- [ ] Perf: real-device Shift+B / Shift+P after integration
