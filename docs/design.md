@@ -169,7 +169,7 @@ Each weapon has three independent upgrade paths, each ranked 1 to 10. A draft ca
 **[APPROVED]** For upgrades and cards these are themes for cohesion, not hard restrictions. Milestones and individual cards may cross those themes; do not reject a design solely because its effect belongs to another column.
 
 > * Rarity scales every gain. Rank 10 is a capstone.
-> * **Milestones:** path ranks 3, 6 and 9 grant an extra effect on top of that rank's normal gain. Each sheet lists its milestones. **[OPEN O-06]**
+> * **Milestones:** path ranks 3, 6 and 9 grant an extra effect on top of that rank's normal gain. Each sheet lists its milestones.
 > * Per-rank and milestone numbers: Card Editor. **[OPEN O-07]**
 
 ### Legendaries [BUILT]
@@ -231,7 +231,7 @@ Available from the start. While aiming, phantom figures preview the narrow damag
 
 | Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
 | :---- | :---- | :---- | :---- |
-| Force | NVN cost reduction each (O-06) | range 1000, arrival radius 250 | none named |
+| Force | NVN cost reduction each | range 1000, arrival radius 250 | none named |
 | Generation | Arrival echoes (O-07) | | Long Goodbye |
 | Recurrence | Each enemy hit by the destination explosion refunds cooldown; route hits do not count | | none named |
 
@@ -295,7 +295,7 @@ Three modes:
 | :---- | :---- | :---- | :---- |
 | Force | | | none named |
 | Generation | | no count cap (engine budgets) | Diffraction |
-| Recurrence | One more orbit each (O-06) | | none named |
+| Recurrence | One more orbit each | | none named |
 
 **Legendary, Diffraction:** nullifies (rank 1) or reflects (rank 2) hostile projectiles anywhere inside the orbit of manual drones and micro-drones.
 
@@ -304,7 +304,7 @@ Three modes:
 **Automation:** a smaller, permanent ring of micro-drones around the player at reduced damage, continuous, without the 0.25 s projectile nullification.
 
 ### CLR, Concurrent Limit Removal [BUILT]
-**Role:** charged shield-breaking fan. **NVN:** yes (§4).
+**Role:** charged fan. **[APPROVED]** Bypasses Bulwark shields entirely (§11). **NVN:** yes (§4).
 
 Hold to charge, release a destructive fan. The preview shows full reach, a growing charged inner sector and a step-by-step ticker. Base full-charge time is 1.50 s; nothing reduces it below 0.50 s.
 
@@ -413,7 +413,7 @@ This table owns weapon counters.
 | Bulwark (shield) | Dense directional shield intercepts attacks on itself and units behind it; see below. **[APPROVED]** | CLR bypasses shield; positional fire reaches the core |
 | Skitter (speed) | Zig-zags toward the player. | DRN laser wall |
 | Dart (speed swarm) | Fast encircling rush from many angles. | DRN laser wall |
-| Battery (artillery) | Fires in synchronized volleys with every other Battery (see below); more Batteries mean a larger, denser impact field. | SWP; walking or SLC escape routes |
+| Battery (artillery) | Long-range, scattered synchronized attackers; adaptive targeting below is APPROVED. | SWP through intervening swarms; SLC or OVR at high intelligence |
 
 **Enemy projectiles [BUILT]:** every enemy projectile is a neon red that takes visual priority over everything else, so the player can always read it for positioning. Artillery fires missiles; other ranged units fire laser-like rounds.
 **Artillery telegraphs [APPROVED]:** impact zones are distinctly red hexagonal cells with a smooth progress fill and a small central triangle. Neighboring incoming impacts tessellate into larger movement-denial shapes. Damage tests match the hexagons exactly.
@@ -486,6 +486,8 @@ At 15:00 stop new enemy spawning, but leave existing enemies fighting and permit
 
 Remove resistance based on the player's most/least-upgraded weapon and the fixed CLR resistance. A competent average build should usually reach the encounter but struggle to kill the boss before dying. Weak builds need not survive the preceding swarm and intelligence pressure.
 
+The existing shield-break vulnerability window (3× damage) and Interdict plus additional auras remain the baseline; this review did not remove them. Their values and encounter interactions remain O-19.
+
 Low-intelligence encounters have no forced deadline. At higher intelligence, combine arena contraction, unavoidable damage and a maximum three-minute kill window ending in self-destruction. Boss self-destruction is defeat. The intelligence thresholds and unavoidable-damage timing require experimentation (O-19).
 
 ## 12. Powerups [BUILT]
@@ -525,7 +527,7 @@ Tactical Neon ground ring (`docs/art-style.md` §5a, §5b; preview variant A is 
 > * **[APPROVED]** The gameplay HUD stays hidden until the first hostile enemy spawns after the investigating probe's destruction (§2), including on the skip route. The investigating probe does not trigger the HUD. Orbit titles, diagnostics and the skip bar are cinematic overlays and can appear beforehand. (Not built: the opening sequence itself is not in the game yet.)
 > * A vermilion damage-direction arc outside the ring points at the source of the last hit and fades over about 1 s.
 > * Critical alerts in use: boss spawn imminent (a boss Spire wakes; names the boss and its screen direction), Mega Spire awakened (Omniversal white, direction, outside the ring), artillery barrage, phase changes, discharge imminent, insertion and landing. A new danger alert cannot be replaced by a game-state alert for 1.5 s.
-> * More critical alerts are needed beyond the current set, including the art style's swarm-surge and aggression-rising alerts, which have no game mechanic yet. **[OPEN O-35]**
+> * **[APPROVED]** Aggression and swarm-event notifications use the three channels below. Trigger/routing implementation remains **[OPEN O-35]**.
 > * Review three states: healthy, low VIT and shielded.
 > * **[APPROVED] Fix at the opening zoom (Tyler, October 31):** at the run's starting camera zoom the player model overlaps the `LVL` text on the ring's far arc, and the player model looks pixelated and blurry. The ring and its text must clear the model at every zoom, and the model must render sharp (draw it at the screen's real resolution, not upscaled from a small bake). Not fixed yet.
 
@@ -614,7 +616,7 @@ The only place an open question is written. Inline tags point here by ID.
 | O-03 | Boss cadence | Roughly every 3 minutes is assumed by the soundtrack plan; the boss roster has no schedule. Set the schedule. |
 | O-04 | NVN costs | Provisional: SLC 30, CLR 50, NAM 75, OVR 100. |
 | O-05 | NVN recovery values | Passive accumulation rate and active drop-rate/amount gains, for cards and nodes. |
-| O-07 | Missing per-rank values | **Placeholder in game (2026-10-30):** SLC Generation gives 1 / 2 / 3 arrival echoes at ranks 3 / 6 / 9, each repeating the arrival blast at 50%, 0.15 s apart; other ranks add nothing yet. Replace with Card Editor values. Secondary effects mentioned on cards (BMR round speed, NAM core travel speed, DRN sniper projectile speed, CLR rupture delay, SLC echo delay) have no values and are not implemented. Card Editor stat rows are the authoritative per-rank values. Force rows match the game exactly; every Generation card's rows still include CYCLE (cooldown), which Generation forbids, and every Recurrence card has no rows. Until the editor is updated, the game keeps the old cycle rate on Recurrence and none on Generation, so Generation cards show a count change only. |
+| O-07 | Missing per-rank values | **Placeholder in game (2026-10-30):** SLC Generation gives 1 / 2 / 3 arrival echoes at ranks 3 / 6 / 9, each repeating the arrival blast at 50%, 0.15 s apart; other ranks add nothing yet. Replace with Card Editor values. Secondary effects mentioned on cards (BMR round speed, NAM core travel speed, DRN sniper projectile speed, CLR rupture delay, SLC echo delay) have no values and are not implemented. Card Editor stat rows are the authoritative per-rank values. Force rows match the game exactly; every Generation card's rows still include CYCLE (cooldown), which differs from Generation's thematic focus, and every Recurrence card has no rows. Until the editor is updated, the game keeps the old cycle rate on Recurrence and none on Generation, so Generation cards show a count change only. |
 | O-08 | Missing path Legendaries | Each path needs one Legendary. Ten candidates exist in the Card Editor, inactive. |
 | O-09 | Legendary time gate | Legendaries no path names (Short Division, Terminal Bloom) unlock by a 4:00 time gate in the code. Is that gate approved, or should these Legendaries be assigned to paths? |
 | O-10 | BMR Mythic exception | Mythics need all three path Legendaries, but an older rule says BMR's Mythic needs only two specific ones. Keep or drop the exception? |
@@ -638,8 +640,8 @@ The only place an open question is written. Inline tags point here by ID.
 | O-29 | Omniversal | Approved as a seventh rarity above Mythic. **Decided 2026-10-30:** Omniversal cards are game-changing, beyond Mythic power. Still undecided: how they are earned and their offer weight; until then they are never offered. |
 | O-30 | Opening timing and first encounter | Set shot durations, exploration trigger, needle distances/placement bounds, warning/perimeter timing and behavior, first hostile families/count/release rate and subsequent needle triggers. Define when the combat clock starts. Clarify whether opening needles are normal Spires or special structures (general roster O-16 does not settle the first swarm). Set the capsule exit/player-ready state on skip, and what a still-held Space does at the moment of skipping. |
 | O-31 | Opening diagnostics and mission records | Write the diagnostic lines and establish sensor baselines/anomalies. Define whether previous mission time is a timestamp or elapsed duration, its exact format and first-life display; define previous-mission extracted and lifetime-accumulated NVN, when each record is saved, and when life iteration increments. These new records do not yet define changes to Echoes or in-run NVN. |
-| O-33 | Balance targets (TODO) | Balance by working backwards from pacing. Agree three curves against run time: (1) level per minute, now set (user baseline 2026-10-30: LVL 60 at 15:00; ≈12 at 1:20, ≈36 at 7:00 under the same EXP income; `GAME.progression.levelCurve`; more tuning later); (2) threat: enemy health arriving per second; (3) player DPS from the ~L cards held at level L. Card power is then solved so an average build kills threat with a margin. Undecided: the margin for an average build (e.g. 110%), whether a weak build (no EXP cards, poor synergy) should fail around 10:00, and how comfortably a strong build finishes 15:00. Then build a per-minute simulation report (none / some / all EXP cards) to tune against. |
-| O-34 | Synchronized artillery values (provisional values in §11 approved 2026-10-30; escape distances scale with Battery count) | Volley interval, telegraph duration, hex size, field radius and density as a function of Battery count, walking-route length and SLC-gap distance. Preview starting values (`docs/art-style.md` §11, art branch): 4.6 s interval, 1.5 s telegraph, 19-unit hexes, `2 + ceil(B/2)` rings (cap 8), danger chance `0.30 + 0.06·B` (cap 0.97), 3-cell walk route, SLC pocket 7 cells out. |
+| O-33 | Balance targets | Competent average builds should usually reach 15:00 but struggle to beat the boss; weak builds fail to keep up with swarm/intelligence pressure. Critical aggression is sustainable with lucky cards. LVL 60 at 15:00 remains the progression target. Derive damage, health, armor, rewards and time-normalized performance expectations through per-minute reports and experimentation. |
+| O-34 | Adaptive artillery tuning | Define intelligence/elite timing curves, shared versus individual impact timing, probing cadence, success-based strategy selection, arena-wide coordination and SLC-pocket placement. Prior v48 timing/field constants are implementation baselines, not constraints on the newly approved adaptive behavior. |
 | O-35 | Alert implementation | Channel purposes are approved in §13. Define event triggers, wording, priorities and bounded routing alongside aggression/swarm mechanics. |
 | O-36 | Spire emergence | Normal timing approved in §10. Design distinct ominous boss/Mega emergence; release rate and density remain to tune. |
 
