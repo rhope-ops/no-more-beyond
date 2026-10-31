@@ -79,6 +79,18 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 ## Current task
 <!-- Overwrite this section at every handoff. -->
 
+**GPT art follow-up, October 31, 2026. Branch `gpt/art-followups`; main base `6a20dc5`.**
+
+- PR #6 is merged. Completed the section-by-section source/check review in `docs/audit/design-review-2026-10-31.md`; visual/audio/balance/real-device acceptance remains explicitly separate. Report includes stale conformance limits, resource/Convergence/audio/HUD/budget differences; no gameplay limits silently changed.
+- Implemented opening-view LVL clearance in `hud-ring.js` with `GAME.hud.ring.levelTextGap`; placement stays fixed through camera zoom. Player bake now follows projected canvas resolution in `neon-art.js`, with a 24-entry cache and upward half-scale bands. OVR radius and gameplay unchanged. Captured 18 before/after states (2 zooms × 3 DPRs × healthy/low/shielded) under ignored `.venv/`.
+- Validation and performance evidence: see the audit and PR. Smoke and main equivalence passed. Test tooling remains in ignored `.venv/`; use bundled Python and the existing MIME-fixing launcher described in the retained setup context below.
+- Next implementation: normal Spire doors/base emergence (0.2 s seam split, 0.5 s retraction; no spawn until fully open). IMPORTANT: the handoff's `index.html: crawlPose` is overwritten at startup; `system-world.js: drawCrawlers` directly calls live `relicCrawlPose` in `relic.js`. Replace the live path in the owner, coordinating any legacy-file change rather than editing only the dead core declaration. Boss/Mega emergence still needs an ominous proposal and O-36 tuning.
+- Do not change NAM/Conclave/aggression/card values as part of this art fix. Their approved redesign is documented, not built. Claude alone syncs Card Editor and deploys.
+- Equivalence reference stays `12651fe`; no release/version bump or live deployment in this branch.
+
+### Retained setup and design handoff
+
+
 **GPT progress, 2026-10-31. Branch: `gpt/design-decisions-2026-10-31`. Documentation checkpoint; no game-code changes.**
 
 - Recorded Tyler's approved decisions in `docs/design.md`: hold-to-fire BMR; thematic card paths; normal Spire doors (0.2 s split + 0.5 s retract, spawn only fully open); three notification channels; damaging OVR collapse; NAM siphoning; Conclave links; Bulwark/CLR counters; dynamic aggression/intelligence; adaptive artillery; run-average-intelligence final boss.

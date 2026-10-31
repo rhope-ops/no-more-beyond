@@ -1,5 +1,8 @@
 # Design document changelog
 
+## October 31, 2026: HUD clearance and player-resolution fix (GPT review branch)
+Moved LVL outside the far arc with opening-view clearance, preserving fixed on-screen placement. Player bakes now follow projected canvas resolution in bounded resolution bands with a 24-entry cache. Gameplay, OVR radius and the player silhouette are unchanged. Completed the section-by-section source/check review; findings and remaining manual acceptance are in `docs/audit/design-review-2026-10-31.md`. No live deployment or version bump.
+
 ## 2026-10-31: Approved combat and intelligence redesign (documentation only)
 Recorded Tyler's review decisions: hold-to-fire BMR; flexible card-path themes (O-06 and O-32 resolved); normal Spire door timing; three notification channels and EXP-arc meaning; damaging OVR collapse; NAM pull/siphon/explosion replacing capture/mass; Conclave linked brains and nonlinear growth; directional Bulwarks with CLR bypass; time-normalized aggression, tactical cooperation and adaptive predictive artillery; final boss based on run-average intelligence with build-dependent resistance removed from the approved design. New systems remain APPROVED, not implemented. O-37–O-39 track outstanding tuning/accounting and an exploratory aggression-exclusive resource. Legacy NAM cards/nodes require review through Claude's Card Editor workflow. No game version bump or deployment.
 History for `docs/design.md`. The design doc states only current truth; what changed, when and why lives here. Newest first.

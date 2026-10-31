@@ -93,6 +93,6 @@ A full rewrite is not recommended: the game works, and incremental consolidation
 **Design decisions and art follow-ups (2026-10-31, GPT)**
 - [x] Record Tyler's approved combat/intelligence/presentation decisions, with status tags and unresolved tuning separated.
 - [x] Focused source audit of NAM, Conclave, shields, artillery, final boss, OVR and art follow-up gaps (`docs/audit/design-review-2026-10-31.md`).
-- [ ] Finish end-to-end design/code review of remaining sections.
-- [ ] HUD clearance and player-resolution fix, rendered at close/normal zoom and DPR 1/1.5/2.
+- [x] Complete section-by-section source/check review of remaining sections; manual visual/audio/balance acceptance is separate in the audit.
+- [x] HUD clearance and player-resolution fix, rendered at close/normal zoom and DPR 1/1.5/2; real-device acceptance remains O-22.
 - [ ] Normal Spire doors/base emergence; distinct boss/Mega proposals.

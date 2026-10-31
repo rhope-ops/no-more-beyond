@@ -116,7 +116,11 @@ function drawRing(st,sx,sy){
   for(const q of costs)radialText(q.k+' '+q.c,q.a,R+w/2+5.2,7,P.nvnText,q.ok?.95:.3,Z);
   const ovrTxt=st.ovr.active?'−'+String(Math.round((1-st.ovr.speed)*100)).padStart(2,'0')+'%  '+st.ovr.left.toFixed(2)+'S':st.ovr.ready?'OVR RDY':'OVR '+String(Math.round(st.ovr.charge*100)).padStart(2,'0')+'%';
   arcText(ovrTxt,45,T1,8,st.ovr.active?P.ovr:'#9fb0c4',1,Z);
-  arcText('LVL '+pad3(level),-136,R-7.5,9.5,P.lvl,1,Z);
+  // Reserve clearance for the tallest opening-zoom player even as the camera pulls back.
+  // Using the opening zoom keeps this label fixed on screen like the rest of the ring.
+  const playerTop=GAME.art.playerSize*(2.4+.25+.08)*GAME.art.openingZoom,
+    levelR=Math.max(R+9,(playerTop+H_().ring.levelTextGap*UI)/(Z*.5*Math.SQRT2));
+  arcText('LVL '+pad3(level),-136,levelR,9.5,P.lvl,1,Z);
   g.setTransform(DPR,0,0,DPR,0,0);
   model.ring={vit:pad3(st.vit),nvn:pad3(st.nvn),level:pad3(level),slc:st.slc+'/'+st.slcMax,ovr:ovrTxt,radiusPx:+ringRadiusPx().toFixed(1)};
 }
