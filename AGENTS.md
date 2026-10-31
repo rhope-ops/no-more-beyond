@@ -78,6 +78,18 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 
 ## Current task
 <!-- Overwrite this section at every handoff. -->
+
+**GPT progress, 2026-10-31. Branch: `gpt/design-decisions-2026-10-31`. Documentation checkpoint; no game-code changes.**
+
+- Recorded Tyler's approved decisions in `docs/design.md`: hold-to-fire BMR; thematic card paths; normal Spire doors (0.2 s split + 0.5 s retract, spawn only fully open); three notification channels; damaging OVR collapse; NAM siphoning; Conclave links; Bulwark/CLR counters; dynamic aggression/intelligence; adaptive artillery; run-average-intelligence final boss.
+- New mechanics are APPROVED, not BUILT. O-06 and O-32 resolved. O-37–O-39 preserve tuning, resource accounting and exploratory ideas. No Card Editor sync or game implementation performed.
+- Focused source audit: `docs/audit/design-review-2026-10-31.md`. End-to-end review is NOT complete; finish remaining sections before HUD/player and Spire code work.
+- Local checkout and Git now work. Bundled Python: `C:/Users/Duxalian/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe`. Playwright/test browser installed under ignored `.venv/`. Set PYTHONPATH to `.venv/testdeps` and PLAYWRIGHT_BROWSERS_PATH to `.venv/browsers`. Windows serves `.mjs` as text/plain by default; `.venv/run_smoke.py` registers text/javascript before running unmodified smoke.py.
+- Validation results are recorded in the review/PR. Keep equivalence reference `12651fe`; no refactor or behavior change in this checkpoint.
+- Next: finish design/code comparison; then branch from this work for HUD clearance/player resolution and normal Spire arch spawning. Boss/Mega emergence needs an ominous proposal; do not invent final timings or card values. Claude alone syncs Card Editor and deploys the live artifact.
+
+### Previous handoff context (retained for implementation references)
+
 **Handoff to GPT (Codex), 2026-10-31 ~08:15 CT.** Claude is near its weekly usage cap; GPT works today and tomorrow. Claude reviews and merges GPT's pull requests when it is back.
 
 - **State:** the Tactical Neon art overhaul is merged to `main` as **v48** (fast-forward from `art/tactical-neon`). The live game artifact is still **v47**: only Claude can republish it (deploy happens after Tyler's playtest). Playtest build: https://claude.ai/artifact/9Lr5xDczuzxQi8Us1JRgDM.

@@ -89,3 +89,10 @@ A full rewrite is not recommended: the game works, and incremental consolidation
 
 **Opening design documentation (2026-10-30, separate from code cleanup)**
 - [x] Save Tyler's approved opening sequence, title/diagnostics, HUD reveal and skip behavior to `docs/design.md` (§2, with related references); design commit `e451f108aa27cc3ae8a17bdaba1871a43a8224be`. O-30–O-32 hold unresolved implementation decisions. Documentation only; no game implementation, preview deployment or runtime checks performed.
+
+**Design decisions and art follow-ups (2026-10-31, GPT)**
+- [x] Record Tyler's approved combat/intelligence/presentation decisions, with status tags and unresolved tuning separated.
+- [x] Focused source audit of NAM, Conclave, shields, artillery, final boss, OVR and art follow-up gaps (`docs/audit/design-review-2026-10-31.md`).
+- [ ] Finish end-to-end design/code review of remaining sections.
+- [ ] HUD clearance and player-resolution fix, rendered at close/normal zoom and DPR 1/1.5/2.
+- [ ] Normal Spire doors/base emergence; distinct boss/Mega proposals.

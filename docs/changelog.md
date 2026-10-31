@@ -1,4 +1,7 @@
 # Design document changelog
+
+## 2026-10-31: Approved combat and intelligence redesign (documentation only)
+Recorded Tyler's review decisions: hold-to-fire BMR; flexible card-path themes (O-06 and O-32 resolved); normal Spire door timing; three notification channels and EXP-arc meaning; damaging OVR collapse; NAM pull/siphon/explosion replacing capture/mass; Conclave linked brains and nonlinear growth; directional Bulwarks with CLR bypass; time-normalized aggression, tactical cooperation and adaptive predictive artillery; final boss based on run-average intelligence with build-dependent resistance removed from the approved design. New systems remain APPROVED, not implemented. O-37–O-39 track outstanding tuning/accounting and an exploratory aggression-exclusive resource. Legacy NAM cards/nodes require review through Claude's Card Editor workflow. No game version bump or deployment.
 History for `docs/design.md`. The design doc states only current truth; what changed, when and why lives here. Newest first.
 
 ## October 31, 2026: Spire arch spawning, HUD opening-zoom fix, more alerts
