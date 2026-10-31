@@ -68,3 +68,7 @@ v37 (b4181d7, before the cleanup) and v41, alternated, two runs each, headless. 
 | swarm-4000 | 10.67 | 9.70 | -9% (within noise) |
 
 The earlier "41% lower" comparison against the v37 baseline table was mostly machine-to-machine variance between sessions; this same-session comparison replaces it.
+
+## Maximum-upgrade sprite capacity (2026-10-31)
+
+The older arsenal scenario does not exercise every weapon. Use [the dedicated capacity benchmark](capacity/README.md) for max upgrades, all manual/automatic triggers and doubled emission counts. Hardware results and fixture limitations: [capacity report](../docs/audit/sprite-capacity-2026-10-31.md). Roughly 100 enemies is a provisional average-60-FPS planning budget for the extreme doubled workload on the measured RTX 3080 near-4K setup, with frame-time spikes; it is not a universal or locked-60 cap.

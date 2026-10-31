@@ -104,3 +104,5 @@ A full rewrite is not recommended: the game works, and incremental consolidation
 - [ ] Real-device playtest, balance calibration and Card Editor migration/sync by Claude before release.
 
 - [x] Combat integration follow-up (2026-10-31): enforce stripped-unit recovery across brains; validate artillery escape resources/terrain/Interdict and extend provisional warnings. Diagnostics and remaining performance/playability work: `docs/audit/combat-response/integration-review.md`.
+
+- [x] Hardware maximum-upgrade/doubled-emission sprite capacity sweep (RTX 3080, near-4K), including true invulnerability confirmation and raw sprite counts. See `docs/audit/sprite-capacity-2026-10-31.md`; no production enemy cap changed.

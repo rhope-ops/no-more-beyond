@@ -79,6 +79,19 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 ## Current task
 <!-- Overwrite this section at every handoff. -->
 
+**GPT maximum-upgrade sprite capacity bench, October 31, 2026. Branch `gpt/combat-systems`, PR #8.**
+
+- User requested max enemy sprites with all weapon upgrades firing at maximum cadence plus automatic triggers, then doubled emission counts. Added an isolated benchmark under `bench/capacity.html` and `bench/capacity/`; no production gameplay/art/card changes.
+- Hardware: native Edge/D3D11, RTX 3080, 2560x1263 CSS at DPR 1.5 (near 3840x1895 rendered), quality 100%, zoom .55. Browser launches MUST use `--mute-audio`; game sound and music/effects volumes are also zero. Tyler explicitly objected to audible new Edge windows. Reuse a single muted window for each suite.
+- All 18 paths rank 10 at Cosmic (Omniversal is zero-power display-only), eight legendary types maxed, six weapon mythics, both automations, 96 permanent nodes. All six manual triggers overlap intentionally; doubled emitted counts/budgets exercise ~3200 projectiles and 32 NAM cores. Raw density culling disabled; record actual submitted sprites separately from live population.
+- Corrected doubled-workload sweep: 100 enemies 62 FPS, 250 ~60, 500 43, 1000 30, 2000 16. Hard-floor confirmation: 100 = 64.6 FPS; 250 = 58.7; 32000 retained/submitted enemies = .775 FPS. Boundary p95 20.9/27.8 ms; no locked-60 guarantee. Main cost is simulation; do not infer GPU-only capacity from drawing CPU time or adopt a production cap silently. Roughly 100 is a provisional planning budget for this deliberately extreme scene/device, pending optimization.
+- Important fixture lessons: 1e100 HP suppresses health-change-dependent on-hit effects through floating-point precision. Replenished 1e12 HP preserves those effects but the first 32000 setup still lost an enemy and aborted. A positive health floor makes the confirmation actually invulnerable. 100/250 had zero floor events; 32000 had 53616 floor events and only nine samples, so its precise throughput is diagnostic, with accessor overhead and possible suppressed later same-tick hits.
+- Evidence and all limitations: `docs/audit/sprite-capacity-2026-10-31.md`; raw primary sweep and completed confirmation in `bench/results/capacity-rtx3080-*.json`. Primary file retains its aborted last-stage error honestly. Confirmation workload validation passes. Normal-game smoke passed before/after benchmark work.
+- Next: profile weapon collision/siphon/repeat work under this reproducible load, optimize evidenced costs, repeat longer hardware samples and representative layouts before designing a large enemy cap. No Card Editor sync or live publish by GPT.
+
+### Previous integration handoff (historical)
+
+
 **GPT integration follow-up, October 31, 2026. Branch `gpt/combat-systems`, PR #8 still targets `gpt/art-followups`.**
 
 - Fixed cross-brain recruitment bypassing stripped defenders' recovery. Artillery escape candidates now check charge/NVN, Interdict, arrival terrain, walking distance, contraction and existing elite telegraphs. High-intelligence warnings provisionally floor at 1.2 s; walking reaction allowance .3 s. Probe overlap removed at the safe pocket; unavailable distant routes may leave a stationary pocket. Threatened stationary fallback withholds the field, retaining committed probes.
