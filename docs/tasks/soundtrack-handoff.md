@@ -26,7 +26,7 @@ Open `http://127.0.0.1:8000/previews/sound-workshop/`. The complete three-song r
 ## Sources and validation
 
 - Existing shared music engine, session policy, revisions, schema, local-file loader and explicit game adapter are retained.
-- `tools/music/composition.py` contains portable pure synthesis extracted without arithmetic changes from the original authoring sources. `rebuild_current_parts.py --output FRESH_DIRECTORY` regenerates Collapse surge, bass-locked aggression, Kaleidoscope's current theme and all seven Tidal layers, and compares the quantized PCM exactly with repository assets.
+- `tools/music/composition.py` contains portable pure synthesis extracted without arithmetic changes from the original authoring sources. `rebuild_current_parts.py --output FRESH_DIRECTORY` regenerates Collapse surge, bass-locked aggression, Kaleidoscope's current theme all seven Tidal layers and all six preserved Kaleidoscope backing layers, and compares the quantized PCM exactly with repository assets.
 - `docs/music/workshop/composition-source.zip` retains the source-only historical composition recipes. Some historical derivative scripts reference Site Git baselines; the portable current-parts builder does not require them. Original Core backing assets and historical Core regression fixtures remain included.
 - Music preflight covers runtime regression tests, the current three-track catalog, file integrity and complete lossless decoding of every current/historical manifest asset. `tests/music/workshop.py` covers actual muted browser decoding, aligned start times, current layer controls and loop boundaries. Playwright is needed only for that optional browser suite.
 - Baseline and final game smoke are recorded separately. No audio-enabled game benchmark, integrated gameplay acceptance, fifteen-minute arrangement, boss score or deployed game is claimed.
@@ -37,4 +37,6 @@ Use `docs/music/claude-handoff.md` for the API/lifecycle and Music Editor storag
 
 Current listening Site: https://nmb-music-review.perkyhorse15.chatgpt.site (version 16, source f687f11c4d3f14789be596c31360bd9c85fcc08a). Repository copy preserves all current asset/download bytes; relative URLs are adapted for the local preview.
 
-Validation at handoff: 20 music tests PASS; 96 unique runtime FLACs across six current/historical manifests fully decoded with exact hashes/bytes/frames/channels; 10 portable synthesized parts reproduce quantized PCM exactly; repository workshop browser PASS with no page errors; baseline and final unchanged-game SMOKE PASS.
+Validation at handoff: 20 music tests PASS; 96 unique runtime FLACs across six current/historical manifests fully decoded with exact hashes/bytes/frames/channels; 16 portable synthesized parts reproduce quantized PCM exactly; repository workshop browser PASS with no page errors; baseline and final unchanged-game SMOKE PASS.
+
+`tools/music/build_isolation_source.py` preserves the original Isolation/Kaleidoscope foundation recipe and seed. The current-part rebuild includes its six unchanged backing layers as exact PCM comparisons, so the renamed track has its original synthesis source as well as the latest theme source.

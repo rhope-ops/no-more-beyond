@@ -43,7 +43,7 @@ def main():
  (preview/'workshop.mjs').write_text(script)
  for path in (site/'checks').glob('*.json'):
   if path.name in ['workshop-browser.json','workshop-assets.json','collapse-surge.json','final-layer-retry.json','music-revisions-nov1.json','core-theme-smoothing.json']:transfer(path,ROOT/'docs/music/workshop'/path.name)
- # A compact source-only snapshot retains every original composition recipe.
+ # A compact source-only snapshot retains the historical Site composition recipes.
  # It deliberately excludes Git, tokens, environments, uploads and source audio.
  snapshot=ROOT/'docs/music/workshop/composition-source.zip'
  with zipfile.ZipFile(snapshot,'w',zipfile.ZIP_DEFLATED) as z:

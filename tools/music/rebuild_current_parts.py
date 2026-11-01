@@ -9,6 +9,7 @@ import argparse,json
 import numpy as np
 import soundfile as sf
 import composition as C
+import build_isolation_source as I
 ROOT=Path(__file__).resolve().parents[2]
 
 def stems(track):
@@ -23,8 +24,8 @@ def main():
  p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);a=p.parse_args();target=a.output.resolve()
  if target.exists():raise SystemExit('Choose a fresh output directory.')
  target.mkdir(parents=True);catalog=json.loads((ROOT/'data/music/workshop.json').read_text());tracks={s['id']:json.loads((ROOT/s['versions'][0]['manifest']).read_text()) for s in catalog['songs']}
- source=stems(tracks['core-collapse']);tide,_=C.tidal_dominion()
- generated={'core-collapse-theme':C.collapse_surge(source)[0],'core-collapse-aggression':C.bass_locked_aggression(source['bass'])[0],'kaleidoscope-theme':C.root_fifth_theme()[0],**{'tidal-dominion-'+k:x for k,x in tide.items()}}
+ source=stems(tracks['core-collapse']);tide,_=C.tidal_dominion();kaleidoscope_foundation,_=I.synth()
+ generated={'core-collapse-theme':C.collapse_surge(source)[0],'core-collapse-aggression':C.bass_locked_aggression(source['bass'])[0],'kaleidoscope-theme':C.root_fifth_theme()[0],**{'tidal-dominion-'+k:x for k,x in tide.items()},**{'kaleidoscope-'+k:x for k,x in kaleidoscope_foundation.items() if k!='theme'}}
  checks=[]
  for name,x in generated.items():
   id=next(id for id in tracks if name.startswith(id+'-'));layer=name[len(id)+1:];m=tracks[id]
