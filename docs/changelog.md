@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 1, 2026: SWP passive acquisition, flat activation costs and targeting intelligence
+Tyler clarified that SWP initially has no passive missiles; cards grant them, and the resulting passive is free. All NVN-enabled activated skills other than BMR have flat activation costs, including DRN alongside its sustained toggle/drain. Preserve previously free DSH absent an explicit revision. SWP passive prioritizes highest-health elite then highest-health non-elite; smart recognition of invulnerable/no-damage targets is an upgrade rather than baseline awareness. User also referenced DRN awareness; exact shared scope remains unresolved. Active missiles attack committed ground positions, not enemies, and their centres never leave the selected footprint. Arena-edge valid-area redistribution is tagged smart-versus-dumb targeting, potentially node-unlocked: do not silently concentrate the full payload into a smaller area and reward poor aim. Exact baseline/upgrade handling remains O-45. Online documentation only; no runtime/card/editor/local changes.
+
 ## November 1, 2026: SLC charges, Interdict truncation and valid destinations
 Tyler confirmed one base charge, an additional charge earned in-run and a potential further permanent-node charge, with sequential recovery matching the HUD. O-28 is resolved and retired. SLC may translate across terrain/needles to valid destinations; destination shimmer and visible blocking feedback must prevent arrival inside immovable terrain or immune enemies. A committed SLC aimed into Interdict travels until its first boundary intersection, stops and still pays. After SLC unlocks there is no DSH fallback. Potential Mythic recharge changes remain editor work, not a new card definition.
 

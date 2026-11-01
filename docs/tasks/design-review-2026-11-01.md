@@ -17,6 +17,9 @@ Documentation branch: `gpt/design-review-nov1`, based on PR #8. PR #9 remains a 
 - [ ] Continue in document order through controls, resources, paths/weapons, OVR, drafts/progression, world, enemies/bosses, presentation/audio and performance.
 
 ## Implementation backlog
+- [ ] SWP initially active-only; card unlocks free passive missiles. Prioritize highest-health elite then highest-health non-elite. Awareness of invulnerable/no-damage targets is an upgrade; clarify DRN scope O-44/O-45.
+- [ ] Flat activation fees for NVN-enabled active skills including DRN/SWP; DRN retains ongoing toggle drain. Define costs O-04, no per-intercept surcharge. Preserve BMR/free passives and previously free DSH unless explicitly changed.
+- [ ] Active SWP attacks fixed ground area; all impact centres stay in selected polygon. Define smart/dumb arena-edge behavior and potential node before redistributing full payload into clipped area; avoid automatic density buffs for bad targeting.
 - [ ] SLC: retain one base charge/sequential HUD recovery; in-run extra charge editor-owned, possible node charge not new approved tuning. No DSH fallback after SLC unlock.
 - [ ] SLC: valid-endpoint shimmer/blocking for terrain or immovable/immune enemies, allow translation across terrain/needles, prohibit arena exit, show paid stop at first Interdict intersection. Resolve already-inside-field and invalid shortened-endpoint cases O-41.
 - [ ] Verify user-reported SLC explosion-hit cooldown/NVN-refund Mythic in Card Editor/code. weapon-slc.js releaseSlice pays once; sliceCast adjusts recharge by explosion-area count via slcRefundPerEnemy; this owner does not establish NVN refund/Mythic binding. Do not invent a refund rate or silently declare it implemented. Preserve explicit exception to ordinary cooldown-only refund policy.
@@ -90,3 +93,12 @@ Tyler prefers all future repository tweaks online/cloud. This checkpoint uses Gi
 - [x] Approved card boundary applied and GEN generative role recorded. Next: §6 SLC/DSH, especially arrival safety, Interdict blocked-cast payment, charge baseline and terrain routing. No card effects/values to re-author here.
 
 - [x] §6 SLC decisions recorded; O-28 resolved (one base charge). Next in order: SWP remaining base/NVN and activation/aim boundary questions, then NAM siphon specializations/accounting. Numeric/card details stay editor-owned.
+
+## Next-chat handoff
+Latest answers have been recorded online. Continue the same grouped, plain-language design review, not implementation/cleanup. §§0–5 and BMR/SLC have been discussed; SWP visual/targeting design is largely established. First resolve only the remaining consequential SWP ambiguities, then proceed to NAM, DRN, CLR, OVR and onward in document order.
+
+Pending SWP clarification: user prefers valid-part targeting at arena edge, but suggested a smart-targeting node and rejected automatically empowering poor aim. Decide baseline versus upgrade clipping, missile loss/redistribution and density. Invalid/invulnerable/no-damage awareness is an upgrade; clarify whether SWP and DRN share it while keeping DRN's ranged-threat restriction. Initial SWP has no passive missiles; card unlock required. Base pre-NVN payload distinction remains undefined.
+
+Online-only preference persists. Remote branch is authoritative; local checkout is intentionally behind. Do not perform local writes/tests or rewrite history. This checkpoint changed only documentation and was checked by remote content comparison, not smoke. Recheck PR/remote/main state next chat; do not trust the historical AGENTS status block over newer decisions. Editor cards/values/recipes are Tyler+Claude's work.
+
+Maintain approved versus implemented versus merged versus human-accepted status. First resolve consequential ambiguities in grouped questions; defer numbers/art until reviewable balance/visual passes. Card catalog was removed from design by approval; do not reintroduce named-card definitions. Permanent-node appendix is still awaiting §9 review.
