@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 1, 2026: Extracted NVN means total collected
+Tyler approved previous-mission extracted NVN as total collected during the run, including collected NAM fuel and fuel subsequently spent, excluding starting fuel. Lifetime aggregation and persistence remain O-31. Documentation only; no resource or reward changes.
+
 ## November 1, 2026: Mission start date and fictional year
 Tyler approved dating each mission by its start, using the user’s local day and month and a fictional year after 2200. Exact year and whether it advances remain O-31. This specifies the opening diagnostic record, not a change to system time or gameplay. Documentation only.
 

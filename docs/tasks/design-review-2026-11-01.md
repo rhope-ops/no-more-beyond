@@ -7,7 +7,8 @@ Documentation branch: `gpt/design-review-nov1`, based on PR #8. PR #9 remains a 
 - [x] §2 combat-clock start: first hostile spawn on normal and skipped openings.
 - [x] §2 previous mission time means both date and run duration.
 - [x] §2 mission date: start, user’s local day/month, fictional year after 2200.
-- [ ] §2 remaining opening timing and mission records — next: define previous-mission NVN extracted. Exact fictional year and whether it advances remain open.
+- [x] §2 previous-mission NVN extracted: total collected, including spent fuel; starting fuel excluded.
+- [ ] §2 remaining opening timing and mission records — next: bundled lifetime/iteration/persistence/first-life/date questions. Exact fictional year and whether it advances remain open.
 - [ ] Continue in document order through controls, resources, paths/weapons, OVR, drafts/progression, world, enemies/bosses, presentation/audio and performance.
 
 ## Implementation backlog
@@ -17,3 +18,5 @@ Documentation branch: `gpt/design-review-nov1`, based on PR #8. PR #9 remains a 
 - Existing engineering packages are complete within their scopes; review/merge, Card Editor migration and human/device acceptance remain separate. Retain the rebuild/hardening reports and combat-card migration checklist as evidence/backlog sources.
 
 No gameplay, Card Editor, publication or version changes are authorized by this review.
+
+Review preference: ask larger batches of related questions so Tyler can answer several decisions together; wait for answers before moving to the next segment.
