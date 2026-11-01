@@ -31,6 +31,8 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 
 ## Plan and progress
 
+- [x] November 1 NVN economy/DRN barrier/SWP missile redesign and Automation deprecation recorded online; implementation and card migration pending O-44/O-45.
+
 - [x] November 1 mouse bindings/99% provisional slowdown/difficulty-only scaling recorded online; CLR confirmation and controller mappings remain O-43. No gameplay change or local check this checkpoint.
 
 - [x] November 1 aiming/dash-safety/discovery-reward decisions recorded; O-43 bindings/slowdown and O-44 DRN proposal remain unresolved.

@@ -138,9 +138,9 @@ This table owns every input. Unless individually revised, entries describe exist
 | BMR | Hold LMB | Fires while held and slows movement. Double-click and hold the second click to charge CLR instead. |
 | Skip space scene | Hold Space (about 2 s) | **[APPROVED]** The ground scene cannot be skipped (§2). Release Space before any DSH/SLC activation after landing. |
 | DSH / SLC | DSH: tap Space; SLC: hold Space, release | **[APPROVED]** DSH triggers instantly and cannot be cancelled; movement direction/facing fallback and no Chrono. SLC specifically uses Space to aim and Space release to fire, never left-click; right-click cancels it. Unlock/replacement rules are in §6/§9. |
-| SWP | RMB to enter aim while idle; LMB confirms | **[APPROVED revision; not implemented]** Once any ability is being aimed, RMB only cancels it; that click cannot also trigger SWP. Direction only; dragging farther is unnecessary. |
+| SWP | RMB sets centre; drag radius; LMB confirms | **[APPROVED redesign; not implemented]** §6 owns footprint/range rules. RMB during an active aim cancels and cannot also start a new cast; exact initial-click/drag handling remains O-45. |
 | NAM | Q to enter aim; LMB confirms, RMB cancels | **[APPROVED revision; not implemented]** Releasing Q does neither. Preview placement and fixed pull/siphon radius, then throw. |
-| DRN | Press R | Deploys immediately. No preview. |
+| DRN | R toggles active | **[APPROVED redesign; not implemented]** Toggle the NVN-draining barrier; no aim preview. Passive sniper behavior is owned by §6. |
 | CLR | Double-click LMB to begin charging | **[APPROVED]** Retain the double-click binding unless playtesting calls for another key. BMR is interrupted while charging; full charge remains cancellable. Exact subsequent confirmation/charge-hold sequence remains O-43. |
 | OVR | O | §7. |
 | Upgrade bank | C (rebindable) | Open and drain all banked selections. |
@@ -164,7 +164,7 @@ This table owns every input. Unless individually revised, entries describe exist
 ### Nevenite (NVN) [BUILT]
 NVN is the in-run fuel for manual power casts. Destroyed enemies drop NVN pickups alongside EXP, at a lower rate than EXP. Each enemy's NVN value is rolled once and conserved when pickups merge; NVN yield is independent of EXP.
 
-> * **Costs** (provisional, **[OPEN O-04]**): SLC 30, CLR 50, NAM 75. OVR needs 100 to be ready. BMR, SWP and DRN are free. Starting capacity and cost reductions are card values (Card Editor).
+> * **Costs** (provisional, **[OPEN O-04]**): SLC 30, CLR 50, NAM 75. OVR needs 100 to be ready. BMR is free. SWP and DRN are free in the superseded implementation; the approved DRN active drains NVN, and redesigned SWP's fuel policy remains O-45. Starting capacity and cost reductions are card values (Card Editor).
 > * **When it is spent:** once, when a manual activation commits. Cancelled aiming costs nothing. Without enough NVN the cast does not happen and no cooldown or charge is used. A committed SLC blocked by Interdict still pays.
 > * **One payment covers everything the cast generates**, including follow-ups, echoes, shadows and repeat collapses from Legendaries and Mythics.
 > * **Refunds:** cooldown refunds never refund NVN. Upgrades that increase potency or geometry never raise the cost.
@@ -172,9 +172,11 @@ NVN is the in-run fuel for manual power casts. Destroyed enemies drop NVN pickup
 
 **[APPROVED] Drop-rate revision:** reduce the overall NVN drop rate. The first-run discovery drop is specified in §2. Exact ordinary drop probability, yield and first-wave exceptions remain O-04/O-42; this approval does not choose new values.
 
+**[APPROVED economy direction; not implemented]** Start with zero NVN without permanent starting-reserve upgrades. Permanent upgrades are expected to raise starting reserves, potentially to 100% capacity; that full-start endpoint remains provisional, with no node values approved. The first-discovery sequence in §2 remains authoritative for a new player. The economy should support regular, constant but judicious skill use rather than unrestricted casting or rare-only emergency use.
+
 ### Nevenite recovery [APPROVED]
 Two kinds, each available both as a draft card (§8) and as a permanent node (§9):
-> * **Passive recovery:** NVN accumulates on its own over time.
+> * **Passive recovery:** a small/modest gain over time is unlocked through permanent nodes; there is no innate passive recovery before those nodes. Recovery cards remain approved as upgrades, with values and unlock interactions unresolved.
 > * **Active recovery:** more NVN from pickups, through a higher drop rate, more NVN per drop, or both.
 
 Values: Card Editor. **[OPEN O-05]**
@@ -212,13 +214,12 @@ Each weapon has three independent upgrade paths, each ranked 1 to 10. A draft ca
 
 ### Mythics [BUILT]
 > * Owning all three of a weapon's path Legendaries at max rank unlocks its Mythic. There is no time gate. **[OPEN O-10]**
-> * Automation never counts toward a Mythic.
+> * Deprecated Automation never counts toward a Mythic; inherent passive modes are weapon behavior, not separate Automation cards.
 
-### Automation [BUILT]
-> * Only SWP and DRN have Automation, and NAM is never automated.
-> * Automation is a one-rank Legendary card that becomes eligible when **any one** of that weapon's paths reaches rank 10. It is never granted automatically.
-> * Manual and automatic behavior are independent; Automation never consumes manual readiness.
-> * Additional Automation tiers: **[OPEN O-11]**
+### Automation [APPROVED deprecation; runtime removal pending]
+Separate SWP and DRN Automation cards/behaviors are deprecated: the redesigned weapons' inherent passive modes fill their automatic role. Retain prior descriptions on their weapon sheets as reference only, not as active design requirements. Remove separate offers and old Automation behavior in the implementation/Card Editor migration; do not remove the inherent passive modes. NAM remains manual only.
+
+**Historical reference:** Automation was a one-rank Legendary, eligible when any path of SWP/DRN reached rank 10, drafted rather than granted, with automatic readiness separate from manual readiness. Additional tiers are not current planned work; any future return requires a new decision.
 
 ### Base values [OPEN O-12]
 Each sheet lists the weapon's starting values. They are pre-balance: one balance pass happens after every weapon and all three paths are implemented. Until then, change them only to match this document or the Card Editor.
@@ -279,7 +280,19 @@ Compact rounds leave the visible barrel in the facing direction, and the player 
 
 **Automation:** none.
 
-### SWP, Orbital Sweep [BUILT]
+### SWP, backpack micro-missile artillery [APPROVED redesign; not implemented]
+The orbital sweep is superseded by a backpack module generating micro-missiles empowered with NVN payloads. The player's term is “counter-missile artillery”; whether this implies hostile-missile interception or describes the weapon's role remains O-45. Base pre-NVN form and exact NVN costs/drain remain O-41/O-45.
+
+**Passive:** seeks the highest-health threat. Exact cadence, targeting boundaries and fuel policy remain O-45.
+
+**Active targeting:** right-click establishes the cast centre; drag outward to choose radius and left-click confirms. The no-drag confirm uses the minimum radius. Minimum and maximum radius overlays are faintly visible from initial targeting. Cast-centre range and radius have finite limits affected by upgrades. The outer edge may extend beyond centre cast range when the centre is placed at its limit. Exact click/drag sequence, 2D ground projection and cancellation state are O-45 and §3.
+
+**Footprint/density:** the circle-like boundary has eight sides at minimum missile density, increasing in multiples of eight as density rises toward the smallest radius. Upgrades do not change the minimum-density octagon but can increase the smallest footprint's apparent complexity. Exact density-to-sides rule and what “minimum distance” means for a no-drag cast remain O-45.
+
+**Execution:** the micro-missile swarm launches from the backpack, arcs upward like artillery and slams into randomly chosen locations within the selected area. Each missile has a small damage radius. Overlapping damage applies at 100% effectiveness, making concentrated small-area casts capable of enormous damage. No missile counts, radii, cooldowns or per-rank values are chosen here. Rework paths, Legendaries, Mythic and permanent nodes through design review/Card Editor migration.
+
+#### Superseded SWP implementation — reference only
+The following orbital behavior and values describe the existing implementation, not the approved replacement.
 **Role:** long orbital incision across the ground. **NVN:** free.
 
 Release casts the full available path length. An orbital emitter pivots its barrel and sweeps a visible incision across the ground. The preview shows the true maximum path and all branches. Ordinary casts leave no persistent decal.
@@ -300,7 +313,7 @@ Release casts the full available path length. An orbital emitter pivots its barr
 
 **Mythic, Sunshard:** replaces Refraction's paths with more full-strength paths and raises maximum range and damage. Recasts remain.
 
-**Automation:** strikes random enemy positions and formations at reduced damage and geometry. Recasts and Refraction apply. Geometry is 60% width and length (provisional; not yet in the Card Editor).
+**Deprecated Automation reference (remove separate card/behavior; retain this record):** strikes random enemy positions and formations at reduced damage and geometry. Recasts and Refraction apply. Geometry is 60% width and length (provisional; not yet in the Card Editor).
 
 ### NAM, Nevenium Attractor Module [BUILT, provisional tuning]
 **Role:** attract, siphon NVN, then detonate. **NVN:** yes (§4). Manual only. This replaces capture/mass with a playable siphon implementation. Base-system values are provisional; Card Editor text/stat-row migration remains O-37.
@@ -313,10 +326,19 @@ Ordinary enemies stay depleted, making repeated NAM on the same surviving pack i
 
 Against Conclave, hitting the brain siphons its network; hitting a subordinate siphons that individual's link and is much less effective. Links visibly pull away from enslaved units into NAM, freeing them. Conclave formation and recovery are owned by §11.
 
+**[APPROVED recovery balance target; not implemented as accepted tuning]** Base NAM begins relatively ineffective at recouping its cost; permanent nodes improve recovery. A well-placed developed NAM should ideally recoup most of its cost. Perfect use against a rich Conclave network may recover its full cost and a small surplus. This is a tuning target, not a guaranteed refund or a new extraction cap; depleted-target conservation still applies.
+
 **Values and upgrades:** base damage, siphon rates, resistance curves, duration, explosion growth and limits require balance work (O-37). Capture/mass-based Force, Generation, Recurrence, Event Horizon, Tidal Lock, Singularity and permanent-node effects need review against this model. Do not invent replacement card values or silently retain capture-based mechanics. Card values remain owned by the Card Editor. NAM is never automated.
 
-### DRN, Drone Array [BUILT]
-**[OPEN O-44] NVN toggle proposal:** make the active DRN deployment consume NVN while running and permit toggling it on/off at will. This is a proposed direction, not a confirmed change to the current free, timed deployment or Automation. Define fuel/drain, passive sniper and automatic-ring interaction before implementation.
+### DRN, Drone Array [APPROVED redesign; not implemented]
+**Passive:** a sniper effect locks onto ranged threats within its radius, superseding general highest-health targeting. Exact selection among ranged threats, cadence and fuel policy remain O-44.
+
+**Active:** toggled on/off, drains NVN while active and forms a drone barrier network. Drones fan out and interlock via NVN links, visually akin to Conclave links. Anything touching the barrier takes damage and is slowed. Drones hover above the ground so enemies/projectiles visibly pass beneath the drone bodies; the effective barrier lies in the links, not the elevated bodies. Exact link geometry, coverage, movement/follow behavior and projectile interactions remain O-44. At empty fuel the active shuts down and stays off until explicitly reactivated. Passive sniper and active barrier coexist; separate Automation is deprecated.
+
+The rotating ground-laser presentation is superseded. Rework existing paths, Legendary/Mythic and permanent nodes for the barrier; do not silently reinterpret orbit-based values.
+
+#### Superseded DRN implementation — reference only
+The following modes, values and upgrades describe the existing implementation, not the approved replacement.
 
 **Role:** passive sniper plus orbiting laser wall. **NVN:** free.
 
@@ -341,7 +363,7 @@ Three modes:
 
 **Mythic, Lightcrown:** three concentric drone formations with more drones and more damage.
 
-**Automation:** a smaller, permanent ring of micro-drones around the player at reduced damage, continuous, without the 0.25 s projectile nullification.
+**Deprecated Automation reference (remove separate card/behavior; retain this record):** a smaller, permanent ring of micro-drones around the player at reduced damage, continuous, without the 0.25 s projectile nullification.
 
 ### CLR, Concurrent Limit Removal [BUILT]
 **Role:** charged fan. **[BUILT]** Bypasses Bulwark shields entirely (§11). **NVN:** yes (§4).
@@ -671,9 +693,8 @@ The only place an open question is written. Inline tags point here by ID.
 | O-08 | Missing path Legendaries | Each path needs one Legendary. Ten candidates exist in the Card Editor, inactive. |
 | O-09 | Legendary time gate | Legendaries no path names (Short Division, Terminal Bloom) unlock by a 4:00 time gate in the code. Is that gate approved, or should these Legendaries be assigned to paths? |
 | O-10 | BMR Mythic exception | Mythics need all three path Legendaries, but an older rule says BMR's Mythic needs only two specific ones. Keep or drop the exception? |
-| O-11 | Automation tiers | Additional Automation tiers, deferred to balance. |
 | O-12 | Weapon balance | Base values are pre-balance; DRN sniper damage is unset. One pass after all weapons and paths are implemented. |
-| O-13 | SWP Generation | **Placeholder in game (2026-10-30):** SWP Generation gives 1 / 2 / 3 same-path recasts at ranks 3 / 6 / 9 at the existing 0.15 s interval; other ranks add nothing yet; Refraction unlocks at SWP Generation 10. Still open: should Generation control simultaneous sweeps instead, and what are the per-rank values? |
+| O-13 | Superseded SWP Generation values | **Placeholder in game (2026-10-30):** SWP Generation gives 1 / 2 / 3 same-path recasts at ranks 3 / 6 / 9 at the existing 0.15 s interval; other ranks add nothing yet; Refraction unlocks at SWP Generation 10. Historical orbital question superseded by the missile redesign (§6). Replacement Generation and other path values must come from the Card Editor after O-45 design decisions. |
 | O-14 | OVR | NVN drain rate and in-run acquisition-card eligibility/rarity/values; acquisition via card is approved in §7. |
 | O-15 | Permanent tree rework | The node tree needs serious reworking, including whether routes follow Force / Generation / Recurrence. |
 | O-16 | Needle rosters | Counter scoring, tie-breaking and whether rosters refresh after later upgrades. |
@@ -706,12 +727,15 @@ The only place an open question is written. Inline tags point here by ID.
 | O-42 | First-run NVN tutorial and HUD | Define durable collection-completion checkpoint, early-death/retry persistence, later-run starting reserves, automatic-collection edge cases, camera pan/return and pause/reveal synchronization, and remaining transition edge cases after collection enables normal spawning. Preserve approved alert copy and hidden-bar anchors in §2/§13. |
 
 | O-43 | Aim confirmation and pressure | Define CLR's exact charge/confirmation sequence while retaining double-click activation and full-charge cancellation; controller mappings and pause/resume behavior. Set difficulty-option values for reduced slowdown and their presentation; baseline and exclusion of aggression scaling are approved in §3. |
-| O-44 | DRN NVN toggle | Decide whether active DRN becomes an on/off NVN-consuming deployment, its drain/empty-fuel policy, manual readiness and interactions with passive sniper, Automation and upgrade paths. No new card values approved. |
+| O-44 | DRN NVN toggle | Define approved barrier geometry, link collision/slowing, projectile interaction, player/enemy traversal, movement/follow behavior, drain and passive-sniper targeting/fuel. Rework orbit-based paths/nodes and Legendary/Mythic effects; empty-fuel shutoff and separate Automation deprecation are approved. No new card values approved. |
+
+| O-45 | SWP missile artillery | Define counter-missile meaning, passive target/cadence/fuel, active payment/cooldown/count budgets, no-drag radius meaning, click/drag/confirm/cancel sequence, ground-plane footprint, density-to-sides mapping, uniform/random impact placement, edge clipping and impact-radius behavior. Redesign paths/Legendaries/Mythic/nodes without inventing rank values. |
 
 ## 17. Excluded ideas
 Kept for reference only; not in the game.
 > * Hybrid cards: Vector Rail (BMR + SLC), Event Gate (NAM + CLR), Orbital Cage (SWP + DRN) and Tidal Shear (NAM + SWP).
 > * NAM Automation.
+> * Separate DRN/SWP Automation: deprecated for now; historical behavior retained under §5 and §6 in case a future form is approved.
 
 ## Appendix A. Permanent node roster [OPEN O-15]
 Each weapon: two routes (A and B) and one shared apex (P). A1 to A3 and B1 to B3 are foundations, A4, A5, B4 and B5 are specializations, A6 and B6 are masteries.

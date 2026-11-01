@@ -17,11 +17,15 @@ Documentation branch: `gpt/design-review-nov1`, based on PR #8. PR #9 remains a 
 - [ ] Continue in document order through controls, resources, paths/weapons, OVR, drafts/progression, world, enemies/bosses, presentation/audio and performance.
 
 ## Implementation backlog
+- [ ] NVN economy: node-based starting reserve/passive recovery, lower ordinary drops supporting regular judicious casts, NAM recovery progression/conservation. No numeric card values selected.
+- [ ] DRN: ranged-threat passive sniper, toggled/draining NVN-link barrier, elevated bodies, damage/slow links, empty-fuel latch; resolve O-44 and redesign paths/nodes/specializations before implementation.
+- [ ] SWP: replace orbital sweep with backpack missile passive/active, centre/radius selection with faint min/max overlays, density-dependent 8-multiple polygon, random small full-overlap impacts. Resolve O-45; rework all paths/nodes/specializations and budgets.
+- [ ] Deprecate separate DRN/SWP Automation cards/offers/behavior while retaining inherent passives. Preserve historical descriptions in §5/§6. Claude performs Card Editor migration; no source/generated cards edited here.
 - [ ] Implement §3 per-ability mouse bindings: stationary/single aim; Space release fires SLC, RMB cancels; DSH instant/uncancellable; NAM click-confirm; SWP idle-RMB/context cancel; CLR double-click/full-charge cancel. Honor held-LMB BMR resumption. Resolve CLR confirmation/controller details O-43.
 - [ ] Implement provisional 99% aim slowdown and difficulty option after defining setting values; no aggression scaling.
 - [ ] Implement DSH enemy traversal/terrain boundaries and post-dash vulnerability, SLC safe arrival displacement/protection after defining exceptional cases O-41.
 - [ ] Finalize discovery on first NVN collection, then normal spawning; award qualifying deployment an SLC-affording Echo minimum at results with non-duplicating accounting.
-- [ ] Decide DRN NVN toggle O-44 before implementation/card migration; current free timed deployment is unchanged.
+- [x] DRN NVN toggle approved, barrier redesign recorded; current runtime remains unchanged pending O-44 implementation/migration.
 - [ ] Implement space-only skip and release-to-rearm, mandatory introductory ground sequence until discovery, then returning impact/immediate needle emergence. Define durable discovery checkpoint O-42.
 - [ ] Implement DSH tap/movement-facing fallback, no Chrono/cost/damage, brief invulnerability and replacement by SLC. Define collision, timings and first-mission Echo guarantee O-41.
 - [ ] Implement discovery camera cue/return and collection lock, coordinated with simulation/clock/spawn pause and combat-ring reveal. Preserve ordinary returning-run behavior after discovery.
@@ -41,3 +45,5 @@ Review preference: ask larger batches of related questions so Tyler can answer s
 
 ## Execution preference and validation
 Tyler prefers all future repository tweaks online/cloud. This checkpoint uses GitHub tools only; the local checkout remains at the prior checkpoint and must not be overwritten or force-pushed. No new cloud execution session was created. Documentation-only content checks were performed in memory; smoke was not run because no cloud command runner is bound here. Prior local smoke results do not validate this new documentation checkpoint. Gameplay is unchanged.
+
+- [x] §4 NVN economy direction and linked §6 DRN/SWP redesign recorded; separate Automation deprecated, historical references retained. Next: focused missile/barrier recommendations and decisions, then resume §5 path rules. Values remain open.

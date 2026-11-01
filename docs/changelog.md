@@ -1,5 +1,12 @@
 # Design document changelog
 
+## November 1, 2026: NVN economy, linked DRN barrier and SWP missile artillery
+Tyler approved zero starting fuel without permanent reserve upgrades, node-unlocked modest passive recovery and regular judicious casting; full-capacity starting reserves through nodes remain an expected/provisional endpoint without values. NAM recovery starts weak and improves through nodes, ideally recouping most cost on a good placement and full cost/small surplus on ideal Conclave use.
+
+DRN passive sniper targets ranged threats; the toggled NVN-draining active becomes an elevated drone network with damaging/slowing NVN links, replacing rotating ground lasers. Empty fuel shuts it off until explicitly restarted. SWP becomes backpack micro-missile artillery with highest-health passive targeting and an active centre/radius-selected area barrage, small random missile impacts and full overlapping damage; density governs polygon complexity in multiples of eight. O-44/O-45 retain mechanics and value questions; all affected paths/nodes/specializations need redesign.
+
+Tyler explicitly deprecated separate DRN/SWP Automation because inherent passive modes fill that role. Retained old behavior/card descriptions as reference; remove separate cards/offers/behavior in future implementation and Claude's Card Editor migration. O-11 additional tiers is retired. Documentation only, committed through GitHub; no gameplay/card-data changes or local execution.
+
 ## November 1, 2026: Aim bindings and difficulty-based Chrono
 Tyler approved 99% aiming slowdown (1% simulation speed) as the provisional baseline, with reduced slowdown a difficulty option and no aggression scaling. SLC specifically remains hold-Space/release-Space, cancellable by RMB; DSH is instant and uncancellable. NAM uses Q to aim/LMB to confirm/RMB to cancel. SWP starts on RMB only when idle; during any aim RMB exclusively cancels. CLR retains double-click LMB pending playtesting, with full-charge cancellation and exact confirmation sequence still open. BMR resumes only when LMB is held, without an unconditional repress requirement. Approved specifications only, not implemented or human accepted. This checkpoint is edited directly through GitHub; local checkout untouched and no local smoke run under the user's online-only preference.
 
