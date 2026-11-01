@@ -12,11 +12,13 @@ Documentation branch: `gpt/design-review-nov1`, based on PR #8. PR #9 remains a 
 - [x] §2 opening direction recorded: ~20 seconds, sensor guidance, triangulation, Shard wave, submergence/normal spawning and first-run NVN reveal.
 - [x] Record Echo-funded activation/SLC affordability, DSH controls/invulnerability/replacement, discovery retry/returning runs, NVN camera cue and space-only skipping.
 - [x] §3 stationary/single aim, mouse confirm/cancel direction, DSH/SLC safety and collection-qualified onboarding reward recorded.
-- [ ] Resolve §3 bindings/slowdown O-43; DRN NVN proposal O-44 carried to weapon/economy review. Remaining onboarding details: DSH and activation nodes, HUD/tutorial edge cases (O-41/O-42), then continue document order. Exact initial fictional year, diagnostic copy and save cadence remain open.
+- [x] §3 SLC Space-release exception, immediate DSH, idle-RMB SWP/context cancel, NAM click-confirm, double-click CLR retention, held-LMB BMR and 99% provisional slowdown/difficulty-only scaling recorded.
+- [ ] Remaining §3 CLR confirmation/controller details O-43; continue with §4 resources; DRN NVN proposal O-44 carried to weapon/economy review. Remaining onboarding details: DSH and activation nodes, HUD/tutorial edge cases (O-41/O-42), then continue document order. Exact initial fictional year, diagnostic copy and save cadence remain open.
 - [ ] Continue in document order through controls, resources, paths/weapons, OVR, drafts/progression, world, enemies/bosses, presentation/audio and performance.
 
 ## Implementation backlog
-- [ ] Implement stationary single-ability aim with left-confirm/right-cancel after resolving per-ability/controller bindings O-43; full-charge CLR remains cancellable. Tune visibly moving Chrono only after baseline decision; pressure scaling remains exploratory.
+- [ ] Implement §3 per-ability mouse bindings: stationary/single aim; Space release fires SLC, RMB cancels; DSH instant/uncancellable; NAM click-confirm; SWP idle-RMB/context cancel; CLR double-click/full-charge cancel. Honor held-LMB BMR resumption. Resolve CLR confirmation/controller details O-43.
+- [ ] Implement provisional 99% aim slowdown and difficulty option after defining setting values; no aggression scaling.
 - [ ] Implement DSH enemy traversal/terrain boundaries and post-dash vulnerability, SLC safe arrival displacement/protection after defining exceptional cases O-41.
 - [ ] Finalize discovery on first NVN collection, then normal spawning; award qualifying deployment an SLC-affording Echo minimum at results with non-duplicating accounting.
 - [ ] Decide DRN NVN toggle O-44 before implementation/card migration; current free timed deployment is unchanged.
@@ -36,3 +38,6 @@ Documentation branch: `gpt/design-review-nov1`, based on PR #8. PR #9 remains a 
 No gameplay, Card Editor, publication or version changes are authorized by this review.
 
 Review preference: ask larger batches of related questions so Tyler can answer several decisions together; wait for answers before moving to the next segment.
+
+## Execution preference and validation
+Tyler prefers all future repository tweaks online/cloud. This checkpoint uses GitHub tools only; the local checkout remains at the prior checkpoint and must not be overwritten or force-pushed. No new cloud execution session was created. Documentation-only content checks were performed in memory; smoke was not run because no cloud command runner is bound here. Prior local smoke results do not validate this new documentation checkpoint. Gameplay is unchanged.

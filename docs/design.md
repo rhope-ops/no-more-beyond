@@ -130,18 +130,18 @@ Use the hold input in §3: hold Space for about 2 seconds. Only the opening scen
 A baseline successful run ends around LVL 60: levels come quickly early and slow after the halfway mark (curve in `GAME.progression.levelCurve`). Levels come from kills only. Character level, weapon path ranks (§5) and permanent nodes (§9) are three separate systems.
 
 ## 3. Controls and Chrono [BUILT]
-This table owns every input. Unless individually revised, entries describe existing inputs; the approved confirm/cancel direction below supersedes release-to-commit intent, with exact replacement bindings O-43. Weapon sheets (§6) do not repeat inputs. BMR is the Block Materiel Rifle (internal id `BLK` until a save migration renames it).
+This table owns every input. Unless individually revised, entries describe existing inputs; the approved mouse flow below retains release-to-fire for SLC and revises the other aimed controls; remaining controller/CLR details are O-43. Weapon sheets (§6) do not repeat inputs. BMR is the Block Materiel Rifle (internal id `BLK` until a save migration renames it).
 
 | Action | Input | Notes |
 | :---- | :---- | :---- |
 | Move | WASD or arrows | Running without firing is faster. |
 | BMR | Hold LMB | Fires while held and slows movement. Double-click and hold the second click to charge CLR instead. |
 | Skip space scene | Hold Space (about 2 s) | **[APPROVED]** The ground scene cannot be skipped (§2). Release Space before any DSH/SLC activation after landing. |
-| DSH / SLC | DSH: tap Space; SLC: hold Space, release | **[APPROVED]** DSH moves in the movement direction, falling back to facing when stationary; no Chrono. SLC aims the route and arrival explosion; release translates. Unlock/replacement rules are in §6/§9. |
-| SWP | Hold RMB, drag a direction, release | Direction only; dragging farther is unnecessary. |
-| NAM | Hold Q, release | Preview placement and the fixed pull/siphon radius, then throw. |
+| DSH / SLC | DSH: tap Space; SLC: hold Space, release | **[APPROVED]** DSH triggers instantly and cannot be cancelled; movement direction/facing fallback and no Chrono. SLC specifically uses Space to aim and Space release to fire, never left-click; right-click cancels it. Unlock/replacement rules are in §6/§9. |
+| SWP | RMB to enter aim while idle; LMB confirms | **[APPROVED revision; not implemented]** Once any ability is being aimed, RMB only cancels it; that click cannot also trigger SWP. Direction only; dragging farther is unnecessary. |
+| NAM | Q to enter aim; LMB confirms, RMB cancels | **[APPROVED revision; not implemented]** Releasing Q does neither. Preview placement and fixed pull/siphon radius, then throw. |
 | DRN | Press R | Deploys immediately. No preview. |
-| CLR | Double-click LMB, hold the second click, release | Interrupts BMR while charging. |
+| CLR | Double-click LMB to begin charging | **[APPROVED]** Retain the double-click binding unless playtesting calls for another key. BMR is interrupted while charging; full charge remains cancellable. Exact subsequent confirmation/charge-hold sequence remains O-43. |
 | OVR | O | §7. |
 | Upgrade bank | C (rebindable) | Open and drain all banked selections. |
 | Damage ledger | Tab | Sorted per-weapon damage and average DPS. |
@@ -154,9 +154,11 @@ This table owns every input. Unless individually revised, entries describe exist
 
 **[APPROVED revision; not implemented]** Aiming is a decision under slow but visibly continuing simulation, never a full pause. The player cannot move while aiming. Allow only one aimed/charged ability at a time, suspend BMR during it and never silently release it when another ability is requested. Previews still show the actual result.
 
-**[APPROVED mouse-control direction; not implemented]** Trigger an ability to enter aim, left-click to confirm and right-click to cancel without NVN/charge/cooldown expenditure. This supersedes release-to-commit as the intended mouse flow; per-ability mappings and the conflict with RMB-triggered SWP remain O-43. CLR must permit cancellation at full charge rather than forcing a max-charge discharge. Escape remains for pause/settings; controller cancellation mapping remains open.
+**[APPROVED mouse-control revision; not implemented]** Use the per-ability bindings above. SLC is explicitly the hold-Space/release-Space exception to left-click confirmation; RMB can cancel while aiming it. DSH is immediate and cannot be cancelled. RMB cancels any active aim without NVN/charge/cooldown expenditure and cannot start SWP in that same click. CLR remains on double-click LMB and permits cancellation at full charge. Escape remains for pause/settings; controller mapping and CLR's exact confirmation sequence remain O-43.
 
-**[OPEN O-43]** A 99% slowdown (1% simulation speed) is proposed as a more perceptible alternative to the existing 0.1% speed. Exact slowdown remains provisional, not numerically approved. Reducing slowdown at higher difficulty or aggression is an exploratory option, not an implemented/approved curve.
+**[APPROVED BMR held-input rule; not implemented as this revised aim flow]** BMR fires only while LMB is held. After aiming ends/cancels, it can resume if LMB remains held; otherwise a new press is required. Do not add an unconditional release/repress requirement. During active aiming, BMR stays suspended.
+
+**[APPROVED provisional tuning; not implemented]** Baseline aiming slowdown is **99%**, meaning simulation runs at **1% normal speed**, rather than the current 0.1%. It must remain visibly moving. Reduced slowdown is an approved difficulty option, with exact settings/values remaining O-43. Aggression does not modify aiming slowdown.
 
 ## 4. Resources
 ### Nevenite (NVN) [BUILT]
@@ -687,7 +689,7 @@ The only place an open question is written. Inline tags point here by ID.
 | O-27 | Card art generator | Card art claims to be generated by a script that was never exported. Card art can only be edited by hand until it is recovered or rebuilt. |
 | O-28 | SLC charges | One charge at base and a second from Long Goodbye. An older version said two at base. Confirm. |
 | O-29 | Omniversal | Approved as a seventh rarity above Mythic. **Decided 2026-10-30:** Omniversal cards are game-changing, beyond Mythic power. Still undecided: how they are earned and their offer weight; until then they are never offered. |
-| O-30 | Opening timing and first encounter | Set shot durations within the approved ~20-second cinematic target, short-movement threshold, guidance inactivity-timer start, needle placement bounds, triangulation timing/behavior, sensor-needle submergence timing, Shard-wave count/release rate and transition to normal spawning. Define whether triangulation has physical effects. Set the capsule exit/player-ready state on skip, and what a still-held Space does at the moment of skipping. |
+| O-30 | Opening timing and first encounter | Set shot durations within the approved ~20-second cinematic target, short-movement threshold, guidance inactivity-timer start, needle placement bounds, triangulation timing/behavior, sensor-needle submergence timing, Shard-wave count/release rate and transition to normal spawning. Define whether triangulation has physical effects. Set the precise space-to-ground cut and capsule exit/player-ready timing; release-to-rearm is already approved in §2. |
 | O-31 | Opening diagnostics and mission records | Write the diagnostic lines and establish sensor baselines/anomalies. Choose the initial fictional year after 2200. Define periodic-save cadence and any remaining interruption/recovery edge cases. These new records do not yet define changes to Echoes or in-run NVN. |
 | O-33 | Balance targets | Competent average builds should usually reach 15:00 but struggle to beat the boss; weak builds fail to keep up with swarm/intelligence pressure. Critical aggression is sustainable with lucky cards. LVL 60 at 15:00 remains the progression target. Derive damage, health, armor, rewards and time-normalized performance expectations through per-minute reports and experimentation. |
 | O-34 | Adaptive artillery tuning | Define intelligence/elite timing curves, shared versus individual impact timing, probing cadence, success-based strategy selection, arena-wide coordination and SLC-pocket placement. Prior v48 timing/field constants are implementation baselines, not constraints on the newly approved adaptive behavior. |
@@ -703,7 +705,7 @@ The only place an open question is written. Inline tags point here by ID.
 | O-41 | NVN activation nodes and DSH | Define each weapon’s base and NVN-enabled form, relative elite effectiveness, first-node Echo costs/prerequisites, first-mission SLC affordability guarantee and migration/reset rules. Define DSH distance, cooldown and invulnerability duration; SLC arrival displacement/protection boundaries, exceptional-target and blocked-cast handling; and exact discovery-qualified Echo guarantee accounting. No numeric values or replacement card rows approved. |
 | O-42 | First-run NVN tutorial and HUD | Define durable collection-completion checkpoint, early-death/retry persistence, later-run starting reserves, automatic-collection edge cases, camera pan/return and pause/reveal synchronization, and remaining transition edge cases after collection enables normal spawning. Preserve approved alert copy and hidden-bar anchors in §2/§13. |
 
-| O-43 | Aim confirmation and pressure | Set trigger/left-confirm/right-cancel bindings for each ability, especially RMB-triggered SWP, CLR full-charge hold, controller input and pause/resume behavior. Confirm whether proposed 99% slowdown is the baseline; decide whether difficulty/aggression reduces slowdown and how changes during aiming remain readable. |
+| O-43 | Aim confirmation and pressure | Define CLR's exact charge/confirmation sequence while retaining double-click activation and full-charge cancellation; controller mappings and pause/resume behavior. Set difficulty-option values for reduced slowdown and their presentation; baseline and exclusion of aggression scaling are approved in §3. |
 | O-44 | DRN NVN toggle | Decide whether active DRN becomes an on/off NVN-consuming deployment, its drain/empty-fuel policy, manual readiness and interactions with passive sniper, Automation and upgrade paths. No new card values approved. |
 
 ## 17. Excluded ideas
