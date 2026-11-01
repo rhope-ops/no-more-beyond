@@ -31,6 +31,8 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 
 ## Plan and progress
 
+- [x] November 1 exclusive Mythics/specific recipes/drafted acquisition and ordinary minimum-tier direction recorded online; O-46 recipes and O-47 tier/offset details remain open.
+
 - [x] November 1 PWR/GEN/AUX labels, removal of orphan time gates, two paired Mythics per weapon and cross-weapon Omniversal prerequisites recorded online; implementation/editor migration pending.
 
 - [x] November 1 SWP prototype geometry/interception feedback and slight DRN motion/no per-interception fuel decisions recorded online; visual pass still pending.

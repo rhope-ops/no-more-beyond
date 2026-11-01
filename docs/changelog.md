@@ -1,5 +1,10 @@
 # Design document changelog
 
+## November 1, 2026: Exclusive transformative Mythics and ordinary offer floors
+Tyler approved specific Legendary prerequisite pairs for two alternative Mythics per weapon, with only one chosen per weapon/run. Mythics should fundamentally break the weapon's power and retain prerequisite Legendaries/investment. Max-ranked prerequisites are a likely balance expectation, not a blanket hard gate; requirements can vary by card. Mythics and Omniversal require drafting after eligibility, never automatic grants. Omniversal is a distinct card tier/type with specific chosen Mythics from two or more weapons, not an ordinary rarity roll.
+
+Repeatable upgrades retain a Common–Legendary spectrum. Path upgrades honor minimum-tier fields already owned by the Card Editor and may roll higher; the third path upgrade has an Uncommon minimum. Offset/roll details and reconciliation with existing display bands remain O-47; no per-rank table or card data was invented. Documentation only, online checkpoint.
+
 ## November 1, 2026: PWR/GEN/AUX, assigned Legendaries and paired Mythics
 Tyler renamed the paths Force→PWR, Generation→GEN and Recurrence→AUX while retaining ten ranks, 3/6/9 milestones, capstone and separately drafted path Legendary. Base weapons retain their counters; drafted paths improve base forms, while NVN activation generally adds damage and stronger counter effectiveness. Approved first-pass SWP and DRN path roles; ordinary SWP cast range/min-max footprint are expected fixed, with possible Legendary changes not yet approved.
 
