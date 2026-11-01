@@ -45,30 +45,46 @@ All times are simulated run time. The clock slows with the simulation during Chr
 | When | What happens | Status |
 | :---- | :---- | :---- |
 | Opening sequence | Orbit → Arrival → Sensor → Alert → Emergence; see the specification below. The combat clock starts with the first hostile spawn, on both normal and skipped openings. Cinematic and pre-hostile exploration time do not advance it. | APPROVED |
-| Opening | The player starts at LVL 1 with BMR and SLC. The first draft happens only after an earned level-up and normally offers one additional weapon. | BUILT |
+| Opening | Start at LVL 1 with BMR and the mobility state defined in §6 SLC/DSH. A new player has DSH, not SLC; permanent NVN activation is defined in §9. The first draft happens only after an earned level-up and normally offers one additional weapon. | APPROVED starting-kit revision; earned draft BUILT |
 | First minute | Competent play reaches LVL 2 to 4. | OPEN O-02 |
-| Throughout | Fight, collect EXP and NVN, draft upgrades, and use weapon counters to open escape routes. More Spires wake as pressure and kills rise. Later, Mega Spires (§10) send stronger forces across the ring. | BUILT |
+| Throughout | Fight, collect EXP and NVN, draft upgrades, and use weapon counters to open escape routes. More Needles wake as pressure and kills rise. Later, Mega Needles (§10) send stronger forces across the ring. | BUILT |
 | Boss cadence | Bosses (§11) appear on a schedule; each appearance adds a soundtrack intensity tier (§14). | OPEN O-03 |
 | 10:00 | The Watcher (§11) appears. It does not end the run. | BUILT |
 | ~12:00 | The camera approaches its widest view (§13) and the score and music begin their final crescendo. | BUILT |
 | 14:00 | DISCHARGE IMMINENT appears and pulses faster toward 15:00. The player's body is now a faint silhouette inside its own light. | BUILT |
 | 14:30 | The body is fully engulfed in light; only a restrained chevron locator remains. | BUILT |
-| 15:00 | A gigantic central Spire rises, levitates and transforms into Indivisible (§11). **[BUILT]** New enemy spawning stops; existing enemies remain and Conclave recruitment continues (§11). The upgrade bank hides and locks. | BUILT |
+| 15:00 | A gigantic central Needle rises, levitates and transforms into Indivisible (§11). **[BUILT]** New enemy spawning stops; existing enemies remain and Conclave recruitment continues (§11). The upgrade bank hides and locks. | BUILT |
 | Victory | Defeating Indivisible triggers discharge: the player draws in its energy and ascends obliquely into deep space, destroying the enclosing machine and the remaining swarm. | BUILT |
 | Results | Echoes recovered (most prominent), survival time, level, eliminations, damage, peak DPS and a sorted per-weapon damage leaderboard. | BUILT |
 
 ### Opening sequence [APPROVED]
+Target approximately **20 seconds** from the initial fade to free exploration; 30 seconds is more than enough. Player-led exploration is outside that cinematic target.
+
 This is the authoritative specification for the beginning, from the initial fade through the first hostile spawn. It describes intended behavior, not completed implementation. Transitions follow the events below; undecided timing and encounter values are [OPEN O-30].
 
 | Stage | Scene, action and transition |
 | :---- | :---- |
 | **1. Orbit** | Fade from pitch black into scattered points of light, revealing a massive sea of stars against cosmic dust, with the galactic core visible. Linger briefly, then pan down to reveal a complex, human-like starship: long, skinny and utilitarian. After another brief pause, a small bullet-like cylinder detaches from its belly with a hiss of gas and rockets away. Follow the cylinder downward, revealing a moon. It travels at tremendous speed and disappears into the thin atmosphere. |
 | **2. Arrival** | Hard cut. The cylinder enters at the top of the screen and flies toward the ground. Last-moment counter-thrusters hugely reduce its velocity, but impact still creates a small crater. Displaced soil, smoke and debris expose something strangely machine-like beneath the surface. The cylinder's main door retracts, revealing a humanoid suspended in gel. With finesse, the occupant moves forward out of the gel and onto the ground: a lithe human in the suit described in §1. Arrival, including exit, occurs within a few seconds. |
-| **3. Sensor** | As the player moves a little to explore, a nearby ping or series of curious beeps sounds. A gleaming metal needle swiftly rises from the soil a short distance from the crater, in a random direction. Once tall enough, a side door irises open and a small probe-like machine smoothly emerges. It quickly moves to the crater's perimeter and investigates the damage with inscrutable mechanical appendages and sensors. It continues investigating indefinitely until the player shoots it. |
-| **4. Alert** | The first projectile to hit the investigating probe destroys it. An ominous, eerie warning call begins repeating. A complex perimeter, resembling a red line, forms around the destroyed probe. Moments later, rumbling begins. |
-| **5. Emergence** | An additional needle, larger than the sensor needle, erupts at a random direction/position around the crater. It opens and a swarm of enemies streams out. Initial hostile composition and quantity are [OPEN O-30]; this sequence does not choose them from the general family roster. |
+| **3. Sensor** | As the player moves a little to explore, a nearby ping or series of curious beeps sounds. A gleaming metal needle swiftly rises from the soil a short distance from the crater, in a random direction. Once tall enough, a side door irises open and a small probe-like machine smoothly emerges. It quickly moves to the crater's perimeter and investigates the damage with inscrutable mechanical appendages and sensors. It continues investigating indefinitely until the player shoots it. On probe spawn, issue the left-side alert specified under Opening guidance below. The sensor needle subsequently submerges; exact timing remains O-30. |
+| **4. Alert** | The first projectile to hit the investigating probe destroys it, without EXP or NVN reward. A pronounced triangulation effect converges on the dead probe: triangle edges or dots align, then a triangle appears and the alert begins. A second set of dots swiftly triangulates on the player, followed by an alarm and emergence of the first regular needle. Exact timing and visual treatment remain O-30; physical collision/damage from this effect is not defined. |
+| **5. Emergence** | An additional needle, larger than the sensor needle, erupts at a random direction/position around the crater. It opens and a swarm of enemies streams out. The authored first wave contains Shards only, streaming through the opening. After that wave the larger regular needle begins normal spawning. Count, release rate and transition timing remain [OPEN O-30]; initial composition does not come from the general family roster. |
 
-**Control and combat transition.** The Sensor stage permits player exploration. Rifle activation follows §3. The investigating probe's destruction gates Alert and then Emergence in the unskipped sequence. Cinematic overlays are described below; gameplay HUD visibility is owned by §13.
+**Control and combat transition.** Movement and BMR control begin once the character exits the capsule. A short player movement triggers the sensor sequence, with no automatic timeout forcing it. Rifle activation follows §3. The investigating probe's destruction gates Alert and then Emergence in the unskipped sequence. Cinematic overlays are described below; gameplay HUD visibility is owned by §13.
+
+#### Opening guidance and NVN discovery [APPROVED; not implemented]
+On sensor-probe spawn, the left-side HUD alert displays the following authored text, with a flash and new line between its parts:
+> Parameter Update:\
+> Investigate and report.
+
+After 3–5 seconds without player movement, a compass arrow outside the HUD, styled similarly to the blue firing-direction indicator, points toward the probe. Exact inactivity-timer start remains O-30. Tutorial alert text preserves the authored case above and below as an exception to the general all-caps rule.
+
+On the very first run, the NVN bar starts hidden. The last enemy killed in the authored first swarm drops NVN and triggers this left-side alert, with a flash and new line between parts:
+> Parameter Update.\
+> NVN detected.\
+> Recover NVN.
+
+Pause the background simulation throughout this alert and until the NVN bar has faded in on the left. Then resume; the dropped NVN remains on the ground for the player to collect and begin filling the bar. The alert animation and HUD reveal continue while simulation is paused. Alert placement must retain its normal anchor when the NVN bar is hidden. Other first-wave drops, pickup gating, repeat-run tutorial policy and automatic-collection interactions remain O-42. Overall NVN drop policy is owned by §4.
 
 #### Orbit location title [APPROVED]
 During the initial fade onto the stars, place a horizontally centered three-line title in the lower third-to-fifth of the screen. Preserve the supplied wording and case, including the lowercase planetary suffix; the third line is italicized:
@@ -105,7 +121,7 @@ The feed follows the depicted process in order:
 Exact diagnostic copy and any numeric readings are [OPEN O-31]; the process above is approved, not a set of invented sensor values.
 
 #### Skipping the opening [APPROVED]
-Use the hold input in §3: hold Space for about 2 seconds. Skipping is available on every run. A visible bar drains to empty to show how long the player must hold. If Space is released early, the bar refills and disappears. During the opening Space does nothing else; once the opening is skipped or has finished, Space is SLC (§3). On completion, cut directly to capsule impact with immediate emergence of the larger needle and enemies. An initial sensor needle is already open, implying its probe was previously destroyed. This route bypasses the wait for exploration and probe destruction. HUD reveal still follows §13. The skipped player's ready state, and what a Space still held at the moment of skipping does are [OPEN O-30].
+Use the hold input in §3: hold Space for about 2 seconds. Skipping is available on every run. A visible bar drains to empty to show how long the player must hold. If Space is released early, the bar refills and disappears. During the opening Space does nothing else; once the opening is skipped or has finished, Space operates DSH or SLC according to permanent progression (§3, §6). On completion, cut directly to capsule impact with immediate emergence of the larger needle and enemies. The sensor encounter is bypassed; its needle ultimately submerges as on the normal route. This route bypasses the wait for exploration and probe destruction. HUD reveal still follows §13. The skipped player's ready state, and what a Space still held at the moment of skipping does are [OPEN O-30].
 
 ### Progression target [OPEN O-02]
 A baseline successful run ends around LVL 60: levels come quickly early and slow after the halfway mark (curve in `GAME.progression.levelCurve`). Levels come from kills only. Character level, weapon path ranks (§5) and permanent nodes (§9) are three separate systems.
@@ -117,8 +133,8 @@ This table owns every input. Weapon sheets (§6) do not repeat inputs. BMR is th
 | :---- | :---- | :---- |
 | Move | WASD or arrows | Running without firing is faster. |
 | BMR | Hold LMB | Fires while held and slows movement. Double-click and hold the second click to charge CLR instead. |
-| Skip opening | Hold Space (about 2 s) | **[APPROVED]** Exists only during the opening, on every run. Space is skip-only there and becomes SLC afterward; see §2. What a still-held Space does at the moment of skipping is [OPEN O-30]. |
-| SLC | Hold Space, release | Aim the route and arrival explosion; release to translate. |
+| Skip opening | Hold Space (about 2 s) | **[APPROVED]** Exists only during the opening, on every run. Space is skip-only there and becomes DSH or SLC afterward; see §2. What a still-held Space does at the moment of skipping is [OPEN O-30]. |
+| DSH / SLC | Space; SLC uses hold/release | **[APPROVED]** DSH is the short human-like dodge before the permanent NVN activation node unlocks SLC (§6, §9). Exact DSH input/aim/Chrono behavior remains O-41. SLC aims the route and arrival explosion; release translates. |
 | SWP | Hold RMB, drag a direction, release | Direction only; dragging farther is unnecessary. |
 | NAM | Hold Q, release | Preview placement and the fixed pull/siphon radius, then throw. |
 | DRN | Press R | Deploys immediately. No preview. |
@@ -143,6 +159,8 @@ NVN is the in-run fuel for manual power casts. Destroyed enemies drop NVN pickup
 > * **Refunds:** cooldown refunds never refund NVN. Upgrades that increase potency or geometry never raise the cost.
 > * **Collection:** collection radius, pickup speed, Magnet and arena-wide collection apply to both EXP and NVN. EXP-gain bonuses apply to EXP only. A full NVN pool leaves pickups on the field rather than destroying them.
 
+**[APPROVED] Drop-rate revision:** reduce the overall NVN drop rate. The first-run discovery drop is specified in §2. Exact ordinary drop probability, yield and first-wave exceptions remain O-04/O-42; this approval does not choose new values.
+
 ### Nevenite recovery [APPROVED]
 Two kinds, each available both as a draft card (§8) and as a permanent node (§9):
 > * **Passive recovery:** NVN accumulates on its own over time.
@@ -158,6 +176,9 @@ Recovered at the end of a run, including a retired run, and spent on permanent n
 
 ## 5. Weapon rules
 Rules shared by all six weapons. Each weapon's specifics are on its sheet (§6).
+
+### NVN activation [APPROVED; not implemented]
+All six weapons continue to exist before their NVN upgrade. Each weapon gains its NVN effects through the first node of its permanent tree (§9); without that upgrade, weapons are relatively ineffective against elites. This is not removal of the base weapons. Base forms, activated effects and elite interactions remain O-41; no new per-rank numbers are implied.
 
 ### Upgrade paths [BUILT]
 Each weapon has three independent upgrade paths, each ranked 1 to 10. A draft card upgrades one path of one weapon.
@@ -221,7 +242,9 @@ Compact rounds leave the visible barrel in the facing direction, and the player 
 ### SLC, Slice [BUILT]
 **Role:** damaging teleport with arrival explosion. **NVN:** yes (§4).
 
-Available from the start. While aiming, phantom figures preview the narrow damaging route and the arrival explosion. Release translates instantly and explodes at the destination. One charge at base; charges recover independently. **[OPEN O-28]**
+**[APPROVED starting mobility revision; not implemented]** On the very first run, SLC is unavailable. The player instead has DSH: a much shorter, human-like dodge that boosts a modest distance. Its HUD bar reads `DSH` rather than `SLC`. The first permanent node in this weapon’s tree unlocks the NVN-enabled SLC; costs, DSH behavior and migration remain O-41. This supersedes unconditional starting SLC.
+
+**Existing SLC behavior once unlocked:** while aiming, phantom figures preview the narrow damaging route and the arrival explosion. Release translates instantly and explodes at the destination. One charge at base; charges recover independently. **[OPEN O-28]**
 
 **Interdict:** blocks SLC at first contact with its aura, spends the cooldown and NVN, and turns the preview red with an X. Legion shadows obey the same obstruction.
 
@@ -331,6 +354,8 @@ Hold to charge, release a destructive fan. The preview shows full reach, a growi
 ## 7. OVR, Overdrive Time Dilation [BUILT]
 An ability for rapid repositioning and burst damage inside a time-dilation bubble.
 
+**[APPROVED acquisition/visibility revision; not implemented]** OVR is acquired through an in-run upgrade card. Its bar is never visible before that card is acquired, including on the first run. Exact card eligibility, rarity and values remain O-14; this supersedes starting-kit or permanent-node acquisition alternatives.
+
 > * The world starts at about 99% slowdown and returns toward real time on a back-loaded curve. The player moves much faster relative to the world.
 > * Projectiles fired while moving inherit the player's relative speed until they leave the bubble. Cooldowns keep ticking normally.
 > * Capacity starts at 2.00 seconds and is increased by upgrades; it shows in 0.25-second ticks.
@@ -374,7 +399,7 @@ An ability for rapid repositioning and burst damage inside a time-dilation bubbl
 ## 9. Permanent progression [BUILT] [OPEN O-15]
 96 permanent nodes bought with Echoes, displayed as a seven-sector astral diagram around a central Echo hub: six weapon sectors and one utility sector. Large translucent weapon symbols sit behind each sector over restrained stars and nebula. The view supports cursor-centered zoom, drag to pan, fit-all, sector focus and keyboard navigation, with a fixed node inspector.
 
-> * A weapon node improves only its own weapon. No cross-weapon dependencies, and nodes never unlock weapons, Automation, Legendaries or Mythics.
+> * **[APPROVED revision; not implemented]** The very first node of each weapon tree unlocks that weapon’s NVN upgrade (§5), including DSH becoming SLC (§6). These effects derive from NVN found on this Jovian moon. This supersedes the blanket rule that nodes never unlock weapons/effects. Base weapons still exist without activation. No cross-weapon dependencies; nodes do not unlock Automation, Legendaries or Mythics. Node costs, tree prerequisites, existing-save migration and reset behavior remain O-41/O-15.
 > * Each weapon has two routes (A and B). Each route is three foundations, two specializations and one mastery, converging on one shared apex. Either route unlocks the apex.
 > * Links: A4 needs A1 and A2; A5 needs A2 and A3; A6 needs A4 and A5. Route B mirrors this. The apex needs A6 or B6.
 > * Costs: foundation 3, specialization 8, mastery 15, apex 30 Echoes. One route plus apex costs 70; the second route adds 40. Additional ranks cost 2 more than the previous rank.
@@ -383,7 +408,7 @@ An ability for rapid repositioning and burst damage inside a time-dilation bubbl
 
 Full node roster: Appendix A. Values are initial and subject to the balance pass (O-12).
 
-## 10. World and Spires [BUILT]
+## 10. World and Needles [BUILT]
 ### The Enclosing Machine
 The arena is a very large enclosed circle. At first it looks natural: barren, dark, decaying lunar ground (the Ashen relic tile: cratered basalt grey with rimmed craters and scattered boulders). As the camera pulls back, repeating plates, channels and immense ring geometry reveal an alien construction. Art direction fuses the Ashen Relic and Obsidian Array looks.
 
@@ -392,14 +417,16 @@ The arena is a very large enclosed circle. At first it looks natural: barren, da
 > * Space outside the ring is visible: jagged shelves, erosion and large geological forms.
 > * The main surface stays quiet. Enemies read against it by their rims (bone or violet role colour) and danger by vermilion with a white-hot core, not by body brightness. No isolated hex tiles or busy decorative circles.
 
-### Spires
-**[APPROVED]** The opening's sensor needle and larger first swarm needle are specified in §2; their relationship to normal Spires is [OPEN O-30].
+### Needles
+**[APPROVED naming/art revision; not implemented]** Rename all player-facing Spire terminology to Needle, including Mega/boss variants. Make the base slightly narrower; retain the approved base-arch/door emergence concept. Exact proportions and visual/collision/spawn alignment require review (O-36). Internal identifiers and historical reports need not be renamed.
 
-> * Spires are real isometric structures with height, depth and openings, not flat decals. Most begin buried; waking Spires rise, fracture and pour probes out of real openings.
-> * Each normal Spire spawns exactly three types: the basic enemy plus the two families that best counter the player's current upgrades. Colored tips show its roster. **[OPEN O-16]**
-> * Spires are indestructible, show no health bars and take no combat damage. Normal Spires shrink slightly as more of them persist.
-> * Mega Spires sit outside the ring with a white glow, emit every family and stronger ranks, and send units across the ring. Enemies never appear from empty ground.
-> * **[BUILT] Spawning from the arch (Tyler, October 31):** enemies leave a Spire through the angular arch at its base, never from the top or sides. While the Spire rises the arch stays sealed. When the Spire has fully erupted, the arch slices open along its centre seam, the two door panels retract into the base, and enemies pour out of the opening onto the ground in front of it. Implemented: probes emerge at the base arch and move out onto the ground. Normal Spires have visible door panels beneath the arch: after full eruption, split for 0.2 s, retract for 0.5 s, and only then release enemies. Boss and Mega Spires use longer seam/hold/retract sequences as provisional ominous variants (O-36).
+The opening’s special sensor needle submerges; the larger regular needle switches to normal spawning after the authored wave (§2).
+
+> * Needles are real isometric structures with height, depth and openings, not flat decals. Most begin buried; waking Needles rise, fracture and pour probes out of real openings.
+> * Each normal Needle spawns exactly three types: the basic enemy plus the two families that best counter the player's current upgrades. Colored tips show its roster. **[OPEN O-16]**
+> * Needles are indestructible, show no health bars and take no combat damage. Normal Needles shrink slightly as more of them persist.
+> * Mega Needles sit outside the ring with a white glow, emit every family and stronger ranks, and send units across the ring. Enemies never appear from empty ground.
+> * **[BUILT] Spawning from the arch (Tyler, October 31):** enemies leave a Needle through the angular arch at its base, never from the top or sides. While the Needle rises the arch stays sealed. When the Needle has fully erupted, the arch slices open along its centre seam, the two door panels retract into the base, and enemies pour out of the opening onto the ground in front of it. Implemented: probes emerge at the base arch and move out onto the ground. Normal Needles have visible door panels beneath the arch: after full eruption, split for 0.2 s, retract for 0.5 s, and only then release enemies. Boss and Mega Needles use longer seam/hold/retract sequences as provisional ominous variants (O-36).
 
 ## 11. Enemies
 Players should recognize an enemy's role and its counter without reading numbers. Counters are efficient answers, never a requirement to deal damage. **[APPROVED]** The appropriate source generally removes or bypasses 90% of relevant defense, with weapon-specific exceptions below (CLR bypasses Bulwark shields entirely). BMR remains all-purpose; SLC is repositioning, not a dedicated enemy counter. No enemy damage numbers are ever shown.
@@ -529,9 +556,9 @@ Tactical Neon ground ring (`docs/art-style.md` §5a, §5b; preview variant A is 
 > * Critical alerts sit centred between the phase line and the top of the ring inside corner brackets for 3.6 s: vermilion for major danger (aggression increases, discharge imminent), periwinkle for game state (phase changes, insertion, landing).
 > * Top centre: run clock with the phase name under it. Top left: kills. Top right: actual-damage DPS with the tier word (powers of 1,000), smoothed with a fast rise and slow fall. FPS small at the bottom right.
 > * Bottom skill bar: clipped-corner cells with icon, tick-ring cooldown with seconds, NVN cost, key label, `AUTO` chip and a ready flash.
-> * **[APPROVED]** The gameplay HUD stays hidden until the first hostile enemy spawns after the investigating probe's destruction (§2), including on the skip route. The investigating probe does not trigger the HUD. Orbit titles, diagnostics and the skip bar are cinematic overlays and can appear beforehand. (Not built: the opening sequence itself is not in the game yet.)
+> * **[APPROVED revision; not implemented]** Reveal the combat HUD with the first hostile spawn on either route, but permit the sensor-stage left-side guidance channel and compass arrow beforehand (§2). This is an explicit exception to the former blanket HUD-hidden rule. On the first run, the NVN bar remains hidden until its discovery sequence; OVR stays hidden until its in-run card is acquired (§7). Alert anchors remain valid when bars are hidden. Full pre-combat ring visibility remains O-42.
 > * A vermilion damage-direction arc outside the ring points at the source of the last hit and fades over about 1 s.
-> * Critical alerts in use: boss spawn imminent (a boss Spire wakes; names the boss and its screen direction), Mega Spire awakened (Omniversal white, direction, outside the ring), aggression increases, phase changes, discharge imminent, insertion and landing. A new danger alert cannot be replaced by a game-state alert for 1.5 s.
+> * Critical alerts in use: boss spawn imminent (a boss Needle wakes; names the boss and its screen direction), Mega Needle awakened (Omniversal white, direction, outside the ring), aggression increases, phase changes, discharge imminent, insertion and landing. A new danger alert cannot be replaced by a game-state alert for 1.5 s.
 > * **[BUILT]** Aggression and swarm-event notifications use the three channels below. Wording, priorities and playtest tuning remain **[OPEN O-35]**.
 > * Review three states: healthy, low VIT and shielded.
 > * **[BUILT] Opening-zoom clearance and sharpness:** the LVL label sits outside the far arc with clearance reserved for the opening-view player. Its position stays fixed as the camera pulls back. The player is baked for its projected canvas resolution rather than enlarged from a small bitmap. Browser renders cover close/normal zoom and DPR 1/1.5/2; real-device acceptance remains O-22.
@@ -632,9 +659,9 @@ The only place an open question is written. Inline tags point here by ID.
 | O-11 | Automation tiers | Additional Automation tiers, deferred to balance. |
 | O-12 | Weapon balance | Base values are pre-balance; DRN sniper damage is unset. One pass after all weapons and paths are implemented. |
 | O-13 | SWP Generation | **Placeholder in game (2026-10-30):** SWP Generation gives 1 / 2 / 3 same-path recasts at ranks 3 / 6 / 9 at the existing 0.15 s interval; other ranks add nothing yet; Refraction unlocks at SWP Generation 10. Still open: should Generation control simultaneous sweeps instead, and what are the per-rank values? |
-| O-14 | OVR | NVN drain rate, and how OVR is acquired (starting kit, draft or permanent node). |
+| O-14 | OVR | NVN drain rate and in-run acquisition-card eligibility/rarity/values; acquisition via card is approved in §7. |
 | O-15 | Permanent tree rework | The node tree needs serious reworking, including whether routes follow Force / Generation / Recurrence. |
-| O-16 | Spire rosters | Counter scoring, tie-breaking and whether rosters refresh after later upgrades. |
+| O-16 | Needle rosters | Counter scoring, tie-breaking and whether rosters refresh after later upgrades. |
 | O-17 | Enemy size | The player was specified as smaller than ordinary enemies; newer art direction says the smallest probes are about half the player's size. |
 | O-18 | Aura rules | Elite aura counts: Numeral 1, Innumeral 2, Prime 3 at spawn, then +1 to 3 over time. Confirm that reading and the growth timing. Who can carry Interdict (an older rule says Prime and Indivisible; the code allows bosses only)? Cap on simultaneous ordinary aura sources (an older rule says 2; the code allows 8). |
 | O-19 | Indivisible tuning | Intelligence thresholds, arena-contraction curve, unavoidable-damage timing/grace period, attack roster, shield rules and auras require experimentation against §11. |
@@ -647,18 +674,21 @@ The only place an open question is written. Inline tags point here by ID.
 | O-27 | Card art generator | Card art claims to be generated by a script that was never exported. Card art can only be edited by hand until it is recovered or rebuilt. |
 | O-28 | SLC charges | One charge at base and a second from Long Goodbye. An older version said two at base. Confirm. |
 | O-29 | Omniversal | Approved as a seventh rarity above Mythic. **Decided 2026-10-30:** Omniversal cards are game-changing, beyond Mythic power. Still undecided: how they are earned and their offer weight; until then they are never offered. |
-| O-30 | Opening timing and first encounter | Set shot durations, exploration trigger, needle distances/placement bounds, warning/perimeter timing and behavior, first hostile families/count/release rate and subsequent needle triggers. Clarify whether opening needles are normal Spires or special structures (general roster O-16 does not settle the first swarm). Set the capsule exit/player-ready state on skip, and what a still-held Space does at the moment of skipping. |
+| O-30 | Opening timing and first encounter | Set shot durations within the approved ~20-second cinematic target, short-movement threshold, guidance inactivity-timer start, needle placement bounds, triangulation timing/behavior, sensor-needle submergence timing, Shard-wave count/release rate and transition to normal spawning. Define whether triangulation has physical effects. Set the capsule exit/player-ready state on skip, and what a still-held Space does at the moment of skipping. |
 | O-31 | Opening diagnostics and mission records | Write the diagnostic lines and establish sensor baselines/anomalies. Choose the initial fictional year after 2200. Define periodic-save cadence and any remaining interruption/recovery edge cases. These new records do not yet define changes to Echoes or in-run NVN. |
 | O-33 | Balance targets | Competent average builds should usually reach 15:00 but struggle to beat the boss; weak builds fail to keep up with swarm/intelligence pressure. Critical aggression is sustainable with lucky cards. LVL 60 at 15:00 remains the progression target. Derive damage, health, armor, rewards and time-normalized performance expectations through per-minute reports and experimentation. |
 | O-34 | Adaptive artillery tuning | Define intelligence/elite timing curves, shared versus individual impact timing, probing cadence, success-based strategy selection, arena-wide coordination and SLC-pocket placement. Prior v48 timing/field constants are implementation baselines, not constraints on the newly approved adaptive behavior. |
 | O-35 | Alert implementation | Channel purposes are approved in §13. Define event triggers, wording, priorities and bounded routing alongside aggression/swarm mechanics. |
-| O-36 | Spire emergence | Normal timing approved in §10. Design distinct ominous boss/Mega emergence; release rate and density remain to tune. |
+| O-36 | Needle emergence | Normal timing approved in §10. Design distinct ominous boss/Mega emergence; release rate and density remain to tune. |
 
 | O-37 | NAM and OVR tuning | NAM siphon rates, internal NVN versus later kill-drop accounting, regeneration delays, size resistance, explosion scaling/limits, overlapping-field behavior and card/node migrations. OVR collapse damage and close-to-bubble geometry. |
 | O-38 | Aggression, defenses and formations | Time-normalized performance curves, smoothing and decay; reward gains; learning and event cadence; elite telegraphs; Bulwark coverage/regeneration; Conclave initial links, age growth, takeover ties, capacity scaling and bounded networks. |
 | O-39 | Aggression-exclusive resource idea | Explore linking OVR or a new weapon to resources/enemies available only through aggressive play. No acquisition or weapon change is approved yet. |
 
 | O-40 | Movement-blocking enemy | Define Wall movement, formation/obstruction geometry, warning and commitment, counterplay and how several escape directions remain available. Decide interactions with SLC, terrain, other enemies and artillery before implementation. No values approved. |
+
+| O-41 | NVN activation nodes and DSH | Define each weapon’s base and NVN-enabled form, relative elite effectiveness, first-node costs/prerequisites and migration/reset rules. Define DSH distance, cooldown, invulnerability/collision, input/aim/Chrono, costs and interaction with SLC progression. No numeric values or replacement card rows approved. |
+| O-42 | First-run NVN tutorial and HUD | Define pre-hostile ring visibility, first-wave drops before the guaranteed final NVN drop, empty/reserve starting state, early death/retry and repeat-run discovery policy, pickup/automatic-collection gating, pause/reveal timing and normal-spawn coordination. Preserve approved alert copy and hidden-bar anchors in §2/§13. |
 
 ## 17. Excluded ideas
 Kept for reference only; not in the game.

@@ -1,5 +1,10 @@
 # Design document changelog
 
+## November 1, 2026: Opening, Needles and NVN activation progression approved
+Tyler set an approximately 20-second cinematic target; approved exit-time control and movement-triggered sensor, idle probe guidance, authored Parameter Update alerts, a rewardless sensor kill, pronounced dead-probe then player triangulation, a Shard-only first wave, sensor-needle submergence and subsequent normal spawning by the larger needle. Renamed Spires to Needles in the design and approved a slightly narrower base; runtime terminology/art remain unchanged.
+
+First-run mobility becomes human-like DSH, upgraded permanently to SLC by its first weapon-tree node. All weapons retain base forms; each tree’s first node unlocks NVN effects and base forms are relatively ineffective against elites. This supersedes unconditional starting SLC and the blanket no-unlock-node rule. OVR requires an in-run acquisition card and remains hidden until then. First-run NVN UI is hidden until the last first-wave kill drops NVN and triggers the approved detection/recovery alert: background pauses through the alert and NVN-bar reveal, then resumes for collection. Overall NVN drop rate must decrease. O-41/O-42 preserve missing mechanics, migration and tutorial definitions; O-30/O-36 retain timing/art details. Documentation only, not implemented, merged or human accepted; no Card Editor or gameplay changes.
+
 ## November 1, 2026: Mission-record continuity approved
 Tyler approved lifetime collected NVN across all outcomes, iteration as a deployment identifier beginning at zero, and new-run creation as the deployment boundary independent of cinematic progress. Approved periodic interruption-safe records, immediate finalization on death/victory/retirement, first-life empty history, local start stamps `YYYY-MM-DD HH:MM:SS`, separate `HH:MM:SS` run durations and yearly advancement of the fictional year. Exact initial year remains undecided. Records do not alter Echoes or spendable NVN. Documentation only; persistence and cinematic integration are not implemented by this checkpoint.
 

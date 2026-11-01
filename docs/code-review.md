@@ -31,6 +31,8 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 
 ## Plan and progress
 
+- [x] November 1 opening/Needle/NVN-activation redesign recorded; implementation remains pending O-41/O-42 and the design-review backlog.
+
 - [x] November 1 opening mission-record continuity decisions recorded; implementation remains on the design-review backlog.
 
 - [x] November 1 extracted NVN definition recorded: total collected, excluding starting fuel.

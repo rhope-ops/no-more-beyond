@@ -9,10 +9,16 @@ Documentation branch: `gpt/design-review-nov1`, based on PR #8. PR #9 remains a 
 - [x] §2 mission date: start, user’s local day/month, fictional year after 2200.
 - [x] §2 previous-mission NVN extracted: total collected, including spent fuel; starting fuel excluded.
 - [x] §2 mission continuity: lifetime totals, deployment ID/new-run boundary, interrupted records, first-life display, local date/duration formats and advancing fictional year approved.
-- [ ] §2 remaining opening timing — next: grouped pacing, skip and first-encounter decisions. Exact initial fictional year, diagnostic copy and save cadence remain open.
+- [x] §2 opening direction recorded: ~20 seconds, sensor guidance, triangulation, Shard wave, submergence/normal spawning and first-run NVN reveal.
+- [ ] Resolve linked §2/§3/§9 foundation questions: DSH and activation nodes, HUD/tutorial edge cases (O-41/O-42), then continue document order. Exact initial fictional year, diagnostic copy and save cadence remain open.
 - [ ] Continue in document order through controls, resources, paths/weapons, OVR, drafts/progression, world, enemies/bosses, presentation/audio and performance.
 
 ## Implementation backlog
+- [ ] Integrate ~20-second opening, authored sensor alerts/idle arrow, pronounced triangulation sequence, rewardless sensor kill, Shard-only wave and sensor submergence/regular spawning. O-30 retains exact timing/placement and skip-held-Space questions.
+- [ ] Implement Needle naming and slightly narrower base across player-facing presentation; verify doors/spawn/collision alignment, including provisional boss/Mega variants (O-36). Historical paths and code identifiers unchanged by this documentation edit.
+- [ ] Redesign permanent first nodes for all six NVN activations, preserve base weapon availability and define elite effectiveness; implement DSH→SLC and save/refund migration after O-41/O-15 decisions. No rank values invented; Claude owns Card Editor migration.
+- [ ] Implement OVR in-run acquisition card and visibility gate; define card details O-14.
+- [ ] Implement first-run NVN discovery, guaranteed last-wave drop, paused alert/reveal, persistent hidden-bar anchors and lower ordinary drop rate after O-04/O-42 decisions. Preserve exact authored text/case in §2.
 - [ ] Opening mission records: approved date/duration, lifetime totals, deployment IDs and interruption-safe persistence in §2; implement and verify migration/non-duplication/restart behavior. Exact initial year, diagnostic copy and checkpoint cadence remain O-31. Standalone `previews/opening-claude.html` is on main and #7–#9; it is not integrated with the playable game or persistent mission records.
 - [ ] Opening combat-clock gate: approved first-hostile start (§2); implement with the complete opening. Not implemented, merged or human accepted.
 - [ ] Wall enemy: approved role, not implemented or human accepted. Resolve O-40 before implementation; no geometry, counter or numeric values chosen.
