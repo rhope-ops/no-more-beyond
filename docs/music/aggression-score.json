@@ -1,0 +1,702 @@
+[
+  {
+    "bar": 0,
+    "beat": 0.5,
+    "pitch": 48,
+    "duration": 0.5507692307692308,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 0,
+    "beat": 2.75,
+    "pitch": 48,
+    "duration": 0.4161538461538462,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 1,
+    "beat": 1,
+    "pitch": 48,
+    "duration": 0.6469230769230769,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 1,
+    "beat": 3.25,
+    "pitch": 48,
+    "duration": 0.32,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 2,
+    "beat": 0,
+    "pitch": 48,
+    "duration": 0.8007692307692307,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 2,
+    "beat": 3,
+    "pitch": 48,
+    "duration": 0.3392307692307692,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 3,
+    "beat": 0.25,
+    "pitch": 48,
+    "duration": 0.7623076923076924,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 4,
+    "beat": 0.5,
+    "pitch": 44,
+    "duration": 0.5507692307692308,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 4,
+    "beat": 2.75,
+    "pitch": 44,
+    "duration": 0.4161538461538462,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 5,
+    "beat": 1,
+    "pitch": 44,
+    "duration": 0.6469230769230769,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 5,
+    "beat": 3.25,
+    "pitch": 44,
+    "duration": 0.32,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 6,
+    "beat": 0,
+    "pitch": 44,
+    "duration": 0.8007692307692307,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 6,
+    "beat": 3,
+    "pitch": 44,
+    "duration": 0.3392307692307692,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 7,
+    "beat": 0.25,
+    "pitch": 44,
+    "duration": 0.7623076923076924,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 8,
+    "beat": 0.5,
+    "pitch": 41,
+    "duration": 0.5507692307692308,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 9,
+    "beat": 1,
+    "pitch": 41,
+    "duration": 0.6469230769230769,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 10,
+    "beat": 0,
+    "pitch": 41,
+    "duration": 0.8007692307692307,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 11,
+    "beat": 0.25,
+    "pitch": 41,
+    "duration": 0.7623076923076924,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 12,
+    "beat": 0.5,
+    "pitch": 46,
+    "duration": 0.5507692307692308,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 12,
+    "beat": 2.75,
+    "pitch": 46,
+    "duration": 0.4161538461538462,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 13,
+    "beat": 1,
+    "pitch": 46,
+    "duration": 0.6469230769230769,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 13,
+    "beat": 3.25,
+    "pitch": 46,
+    "duration": 0.32,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 14,
+    "beat": 0,
+    "pitch": 43,
+    "duration": 0.8007692307692307,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 14,
+    "beat": 3,
+    "pitch": 43,
+    "duration": 0.3392307692307692,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 15,
+    "beat": 0.25,
+    "pitch": 43,
+    "duration": 0.7623076923076924,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 16,
+    "beat": 0.5,
+    "pitch": 48,
+    "duration": 0.5507692307692308,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 16,
+    "beat": 2.75,
+    "pitch": 48,
+    "duration": 0.4161538461538462,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 17,
+    "beat": 1,
+    "pitch": 48,
+    "duration": 0.6469230769230769,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 17,
+    "beat": 3.25,
+    "pitch": 48,
+    "duration": 0.32,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 18,
+    "beat": 0,
+    "pitch": 51,
+    "duration": 0.8007692307692307,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 18,
+    "beat": 3,
+    "pitch": 51,
+    "duration": 0.3392307692307692,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 19,
+    "beat": 0.25,
+    "pitch": 51,
+    "duration": 0.7623076923076924,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 20,
+    "beat": 0.5,
+    "pitch": 44,
+    "duration": 0.5507692307692308,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 20,
+    "beat": 2.75,
+    "pitch": 44,
+    "duration": 0.4161538461538462,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 21,
+    "beat": 1,
+    "pitch": 44,
+    "duration": 0.6469230769230769,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 21,
+    "beat": 3.25,
+    "pitch": 44,
+    "duration": 0.32,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 22,
+    "beat": 0,
+    "pitch": 41,
+    "duration": 0.8007692307692307,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 22,
+    "beat": 3,
+    "pitch": 41,
+    "duration": 0.3392307692307692,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 23,
+    "beat": 0.25,
+    "pitch": 41,
+    "duration": 0.7623076923076924,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 24,
+    "beat": 0.5,
+    "pitch": 49,
+    "duration": 0.5507692307692308,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 25,
+    "beat": 1,
+    "pitch": 49,
+    "duration": 0.6469230769230769,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 26,
+    "beat": 0,
+    "pitch": 41,
+    "duration": 0.8007692307692307,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 27,
+    "beat": 0.25,
+    "pitch": 41,
+    "duration": 0.7623076923076924,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 28,
+    "beat": 0.5,
+    "pitch": 50,
+    "duration": 0.5507692307692308,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 28,
+    "beat": 2.75,
+    "pitch": 50,
+    "duration": 0.4161538461538462,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 29,
+    "beat": 1,
+    "pitch": 50,
+    "duration": 0.6469230769230769,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 29,
+    "beat": 3.25,
+    "pitch": 50,
+    "duration": 0.32,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 30,
+    "beat": 0,
+    "pitch": 43,
+    "duration": 0.8007692307692307,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 30,
+    "beat": 3,
+    "pitch": 43,
+    "duration": 0.3392307692307692,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 31,
+    "beat": 0.25,
+    "pitch": 43,
+    "duration": 0.7623076923076924,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 32,
+    "beat": 0.5,
+    "pitch": 48,
+    "duration": 0.5507692307692308,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 32,
+    "beat": 2.75,
+    "pitch": 48,
+    "duration": 0.4161538461538462,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 33,
+    "beat": 1,
+    "pitch": 48,
+    "duration": 0.6469230769230769,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 33,
+    "beat": 3.25,
+    "pitch": 48,
+    "duration": 0.32,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 34,
+    "beat": 0,
+    "pitch": 44,
+    "duration": 0.8007692307692307,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 34,
+    "beat": 3,
+    "pitch": 44,
+    "duration": 0.3392307692307692,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 35,
+    "beat": 0.25,
+    "pitch": 44,
+    "duration": 0.7623076923076924,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 36,
+    "beat": 0.5,
+    "pitch": 51,
+    "duration": 0.5507692307692308,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 36,
+    "beat": 2.75,
+    "pitch": 51,
+    "duration": 0.4161538461538462,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 37,
+    "beat": 1,
+    "pitch": 51,
+    "duration": 0.6469230769230769,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 37,
+    "beat": 3.25,
+    "pitch": 51,
+    "duration": 0.32,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 38,
+    "beat": 0,
+    "pitch": 46,
+    "duration": 0.8007692307692307,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 38,
+    "beat": 3,
+    "pitch": 46,
+    "duration": 0.3392307692307692,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 39,
+    "beat": 0.25,
+    "pitch": 46,
+    "duration": 0.7623076923076924,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 40,
+    "beat": 0.5,
+    "pitch": 41,
+    "duration": 0.5507692307692308,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 41,
+    "beat": 1,
+    "pitch": 41,
+    "duration": 0.6469230769230769,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 42,
+    "beat": 0,
+    "pitch": 44,
+    "duration": 0.8007692307692307,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 43,
+    "beat": 0.25,
+    "pitch": 44,
+    "duration": 0.7623076923076924,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 44,
+    "beat": 0.5,
+    "pitch": 50,
+    "duration": 0.5507692307692308,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 44,
+    "beat": 2.75,
+    "pitch": 50,
+    "duration": 0.4161538461538462,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 45,
+    "beat": 1,
+    "pitch": 50,
+    "duration": 0.6469230769230769,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 45,
+    "beat": 3.25,
+    "pitch": 50,
+    "duration": 0.32,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 46,
+    "beat": 0,
+    "pitch": 43,
+    "duration": 0.8007692307692307,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 46,
+    "beat": 3,
+    "pitch": 43,
+    "duration": 0.3392307692307692,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 47,
+    "beat": 0.25,
+    "pitch": 43,
+    "duration": 0.7623076923076924,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 48,
+    "beat": 0.5,
+    "pitch": 48,
+    "duration": 0.5507692307692308,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 48,
+    "beat": 2.75,
+    "pitch": 48,
+    "duration": 0.4161538461538462,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 49,
+    "beat": 1,
+    "pitch": 48,
+    "duration": 0.6469230769230769,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 49,
+    "beat": 3.25,
+    "pitch": 48,
+    "duration": 0.32,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 50,
+    "beat": 0,
+    "pitch": 48,
+    "duration": 0.8007692307692307,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 50,
+    "beat": 3,
+    "pitch": 48,
+    "duration": 0.3392307692307692,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 51,
+    "beat": 0.25,
+    "pitch": 48,
+    "duration": 0.7623076923076924,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 52,
+    "beat": 0.5,
+    "pitch": 44,
+    "duration": 0.5507692307692308,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 52,
+    "beat": 2.75,
+    "pitch": 44,
+    "duration": 0.4161538461538462,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 53,
+    "beat": 1,
+    "pitch": 44,
+    "duration": 0.6469230769230769,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 53,
+    "beat": 3.25,
+    "pitch": 44,
+    "duration": 0.32,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 54,
+    "beat": 0,
+    "pitch": 51,
+    "duration": 0.8007692307692307,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 54,
+    "beat": 3,
+    "pitch": 51,
+    "duration": 0.3392307692307692,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 55,
+    "beat": 0.25,
+    "pitch": 51,
+    "duration": 0.7623076923076924,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 56,
+    "beat": 0.5,
+    "pitch": 41,
+    "duration": 0.5507692307692308,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 57,
+    "beat": 1,
+    "pitch": 41,
+    "duration": 0.6469230769230769,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 58,
+    "beat": 0,
+    "pitch": 49,
+    "duration": 0.8007692307692307,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 59,
+    "beat": 0.25,
+    "pitch": 49,
+    "duration": 0.7623076923076924,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 60,
+    "beat": 0.5,
+    "pitch": 43,
+    "duration": 0.5507692307692308,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 60,
+    "beat": 2.75,
+    "pitch": 43,
+    "duration": 0.4161538461538462,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 61,
+    "beat": 1,
+    "pitch": 43,
+    "duration": 0.6469230769230769,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 61,
+    "beat": 3.25,
+    "pitch": 43,
+    "duration": 0.32,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 62,
+    "beat": 0,
+    "pitch": 43,
+    "duration": 0.8007692307692307,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 62,
+    "beat": 3,
+    "pitch": 43,
+    "duration": 0.3392307692307692,
+    "voice": "fracture_texture"
+  },
+  {
+    "bar": 63,
+    "beat": 0.25,
+    "pitch": 43,
+    "duration": 0.7623076923076924,
+    "voice": "fracture_texture"
+  }
+]

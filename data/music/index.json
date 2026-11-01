@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "defaultTrack": "core-collapse",
+  "tracks": [
+    {
+      "id": "core-collapse",
+      "published": "core-collapse.published.json",
+      "draft": "core-collapse.draft.json"
+    }
+  ]
+}
