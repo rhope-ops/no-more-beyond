@@ -4,10 +4,12 @@ Documentation branch: `gpt/design-review-nov1`, based on PR #8. PR #9 remains a 
 
 ## Progress
 - [x] §1: provisional population ambition, survival loop and approved Wall role recorded.
-- [ ] §2: opening timing and mission records — discuss next, beginning with combat-clock start.
+- [x] §2 combat-clock start: first hostile spawn on normal and skipped openings.
+- [ ] §2 remaining opening timing and mission records — next: previous mission time meaning.
 - [ ] Continue in document order through controls, resources, paths/weapons, OVR, drafts/progression, world, enemies/bosses, presentation/audio and performance.
 
 ## Implementation backlog
+- [ ] Opening combat-clock gate: approved first-hostile start (§2); implement with the complete opening. Not implemented, merged or human accepted.
 - [ ] Wall enemy: approved role, not implemented or human accepted. Resolve O-40 before implementation; no geometry, counter or numeric values chosen.
 - Existing engineering packages are complete within their scopes; review/merge, Card Editor migration and human/device acceptance remain separate. Retain the rebuild/hardening reports and combat-card migration checklist as evidence/backlog sources.
 

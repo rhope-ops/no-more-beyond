@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 1, 2026: Combat-clock start approved
+Tyler approved starting simulated combat time at the first hostile spawn on both normal and skipped openings (§2). Cinematic and pre-hostile exploration time do not consume the combat timeline. O-30 retains its remaining opening questions. Approved specification only; the complete opening and its clock gate remain unimplemented and unaccepted.
+
 ## November 1, 2026: Survival loop, provisional swarm scale and Wall concept
 Tyler approved treating 20k–45k enemies as a provisional ambition subordinate to readable escape routes and the 60 FPS floor. Clarified the Geometry Wars-inspired survival loop: clear space, move there, deal damage, repeat. Added the approved role of a dedicated movement-blocking Wall enemy in §11; O-40 preserves undecided behavior and interactions. Documentation only: no gameplay, card values, release or acceptance changes.
 

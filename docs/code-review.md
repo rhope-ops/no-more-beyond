@@ -31,6 +31,7 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 
 ## Plan and progress
 
+- [x] November 1 design review §2 combat-clock start recorded; opening implementation remains pending.
 - [x] November 1 design review §1 decisions recorded; further discussion tracked in `docs/tasks/design-review-2026-11-01.md`. This is documentation review, not another cleanup block.
 
 Each item is committed separately. A session that stops mid-way resumes from the first unchecked item.
