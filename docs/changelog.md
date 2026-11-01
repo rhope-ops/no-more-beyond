@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 1, 2026: Opening records include date and duration
+Tyler clarified that the opening diagnostic feed must show both the previous mission date and its run duration. O-31 retains exact formats, date event/timezone, first-life display and persistence questions. The standalone Claude opening prototype exists on main; full playable opening integration and persistent mission diagnostics remain pending. Documentation only.
+
 ## November 1, 2026: Combat-clock start approved
 Tyler approved starting simulated combat time at the first hostile spawn on both normal and skipped openings (§2). Cinematic and pre-hostile exploration time do not consume the combat timeline. O-30 retains its remaining opening questions. Approved specification only; the complete opening and its clock gate remain unimplemented and unaccepted.
 
