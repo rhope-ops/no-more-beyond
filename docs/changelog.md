@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 1, 2026: Mission start date and fictional year
+Tyler approved dating each mission by its start, using the user’s local day and month and a fictional year after 2200. Exact year and whether it advances remain O-31. This specifies the opening diagnostic record, not a change to system time or gameplay. Documentation only.
+
 ## November 1, 2026: Opening records include date and duration
 Tyler clarified that the opening diagnostic feed must show both the previous mission date and its run duration. O-31 retains exact formats, date event/timezone, first-life display and persistence questions. The standalone Claude opening prototype exists on main; full playable opening integration and persistent mission diagnostics remain pending. Documentation only.
 

@@ -6,7 +6,8 @@ Documentation branch: `gpt/design-review-nov1`, based on PR #8. PR #9 remains a 
 - [x] §1: provisional population ambition, survival loop and approved Wall role recorded.
 - [x] §2 combat-clock start: first hostile spawn on normal and skipped openings.
 - [x] §2 previous mission time means both date and run duration.
-- [ ] §2 remaining opening timing and mission records — next: date event (mission start or end).
+- [x] §2 mission date: start, user’s local day/month, fictional year after 2200.
+- [ ] §2 remaining opening timing and mission records — next: define previous-mission NVN extracted. Exact fictional year and whether it advances remain open.
 - [ ] Continue in document order through controls, resources, paths/weapons, OVR, drafts/progression, world, enemies/bosses, presentation/audio and performance.
 
 ## Implementation backlog
