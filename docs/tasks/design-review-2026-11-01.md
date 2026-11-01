@@ -10,11 +10,15 @@ Documentation branch: `gpt/design-review-nov1`, based on PR #8. PR #9 remains a 
 - [x] §2 previous-mission NVN extracted: total collected, including spent fuel; starting fuel excluded.
 - [x] §2 mission continuity: lifetime totals, deployment ID/new-run boundary, interrupted records, first-life display, local date/duration formats and advancing fictional year approved.
 - [x] §2 opening direction recorded: ~20 seconds, sensor guidance, triangulation, Shard wave, submergence/normal spawning and first-run NVN reveal.
-- [ ] Resolve linked §2/§3/§9 foundation questions: DSH and activation nodes, HUD/tutorial edge cases (O-41/O-42), then continue document order. Exact initial fictional year, diagnostic copy and save cadence remain open.
+- [x] Record Echo-funded activation/SLC affordability, DSH controls/invulnerability/replacement, discovery retry/returning runs, NVN camera cue and space-only skipping.
+- [ ] Continue with §3 controls/Chrono and closely linked unresolved onboarding conditions: DSH and activation nodes, HUD/tutorial edge cases (O-41/O-42), then continue document order. Exact initial fictional year, diagnostic copy and save cadence remain open.
 - [ ] Continue in document order through controls, resources, paths/weapons, OVR, drafts/progression, world, enemies/bosses, presentation/audio and performance.
 
 ## Implementation backlog
-- [ ] Integrate ~20-second opening, authored sensor alerts/idle arrow, pronounced triangulation sequence, rewardless sensor kill, Shard-only wave and sensor submergence/regular spawning. O-30 retains exact timing/placement and skip-held-Space questions.
+- [ ] Implement space-only skip and release-to-rearm, mandatory introductory ground sequence until discovery, then returning impact/immediate needle emergence. Define durable discovery checkpoint O-42.
+- [ ] Implement DSH tap/movement-facing fallback, no Chrono/cost/damage, brief invulnerability and replacement by SLC. Define collision, timings and first-mission Echo guarantee O-41.
+- [ ] Implement discovery camera cue/return and collection lock, coordinated with simulation/clock/spawn pause and combat-ring reveal. Preserve ordinary returning-run behavior after discovery.
+- [ ] Integrate ~20-second opening, authored sensor alerts/idle arrow, pronounced triangulation sequence, rewardless sensor kill, Shard-only wave and sensor submergence/regular spawning. O-30 retains exact timing/placement and space-to-ground cut details; release-to-rearm is approved.
 - [ ] Implement Needle naming and slightly narrower base across player-facing presentation; verify doors/spawn/collision alignment, including provisional boss/Mega variants (O-36). Historical paths and code identifiers unchanged by this documentation edit.
 - [ ] Redesign permanent first nodes for all six NVN activations, preserve base weapon availability and define elite effectiveness; implement DSH→SLC and save/refund migration after O-41/O-15 decisions. No rank values invented; Claude owns Card Editor migration.
 - [ ] Implement OVR in-run acquisition card and visibility gate; define card details O-14.

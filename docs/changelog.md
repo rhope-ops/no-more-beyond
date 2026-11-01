@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 1, 2026: DSH, tutorial continuity and space-only skip
+Tyler approved Echo-funded activation nodes with first-mission earnings sufficient for SLC at minimum; DSH is a shorter, non-damaging dash with brief invulnerability and is replaced by SLC. Approved proposed tap/direction/no-Chrono/no-NVN DSH controls. Initial fuel is zero; only the introductory swarm’s final kill drops NVN. Discovery holds collection and pauses simulation, clock and spawning through the bar reveal, with a small camera zoom/pan onto NVN and return. Combat ring appears with the first hostile; guidance can appear earlier. Introductory ground content repeats if the player dies before discovery; after discovery later runs omit the sensor and authored swarm, and a regular needle emerges immediately after impact. Only the space scene can be skipped; the applicable ground scene remains mandatory, and Space release is required before mobility input. Exact timing, discovery checkpoint and reward-guarantee mechanics remain open. Documentation only, not implemented or human accepted.
+
 ## November 1, 2026: Opening, Needles and NVN activation progression approved
 Tyler set an approximately 20-second cinematic target; approved exit-time control and movement-triggered sensor, idle probe guidance, authored Parameter Update alerts, a rewardless sensor kill, pronounced dead-probe then player triangulation, a Shard-only first wave, sensor-needle submergence and subsequent normal spawning by the larger needle. Renamed Spires to Needles in the design and approved a slightly narrower base; runtime terminology/art remain unchanged.
 
