@@ -31,6 +31,8 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 
 ## Plan and progress
 
+- [x] November 1 PWR/GEN/AUX labels, removal of orphan time gates, two paired Mythics per weapon and cross-weapon Omniversal prerequisites recorded online; implementation/editor migration pending.
+
 - [x] November 1 SWP prototype geometry/interception feedback and slight DRN motion/no per-interception fuel decisions recorded online; visual pass still pending.
 
 - [x] November 1 SWP fixed payload/cost, random footprint-only targeting, optional interception upgrade and DRN projectile-destroying perimeter recorded online; side progression remains O-45.

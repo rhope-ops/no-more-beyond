@@ -17,6 +17,12 @@ Documentation branch: `gpt/design-review-nov1`, based on PR #8. PR #9 remains a 
 - [ ] Continue in document order through controls, resources, paths/weapons, OVR, drafts/progression, world, enemies/bosses, presentation/audio and performance.
 
 ## Implementation backlog
+- [ ] Rename player-facing paths everywhere to PWR/GEN/AUX, coordinating UI/runtime/cards/generated copy and preserving save IDs or explicit migration. Historical audits/editor-owned legacy node names remain reference.
+- [ ] Preserve meaningful base-form path upgrades and existing counters; NVN activation generally boosts damage/counter effectiveness. Define per-weapon base/enhanced effects O-41.
+- [ ] Implement first-pass SWP PWR damage/blast, GEN missile count, AUX readiness/passive cadence; ordinary range/min-max footprint fixed. Potential Legendary geometry changes unapproved.
+- [ ] Implement first-pass DRN PWR potency, GEN network, AUX fuel efficiency/sniper cadence after path/node/card redesign.
+- [ ] Remove time eligibility gates; suppress orphaned Legendaries until Tyler/Claude assign paths in editor. Rank-10 assigned path unlocks offer eligibility, not an automatic grant.
+- [ ] Implement two Mythics per weapon requiring two same-weapon Legendaries; cross-weapon Omniversal from two or more weapons' Mythics only after recipes/rank/coexistence decisions O-46/O-29. Existing Mythic gates must be revised.
 - [ ] Build reviewable SWP visual prototype: approved 8/12/16/24/32/48… side stages, provisional thresholds, minimal interior missile/formation and/or descending silhouette paths. No exact-impact preview or density fill. Random centres inside polygon; edge splash may extend outside.
 - [ ] Interception feedback: random cancelled sites become blue/green safe hexes; show upward player missiles, no offscreen interception explosion/animation, no replacement sites or survivor retargeting.
 - [ ] DRN formation permits slight rotation/adjustment; destroying projectiles uses no additional fuel beyond ongoing drain.
@@ -57,3 +63,5 @@ Tyler prefers all future repository tweaks online/cloud. This checkpoint uses Gi
 - [x] SWP payload/preview/interception and DRN projectile-defense answers recorded; side-step alternatives are suggestions only. Complete DRN perimeter interpreted from affirmative answer; user may correct. Next discussion: side progression and unresolved geometry/interception boundaries, then §5 path rules.
 
 - [x] SWP side stages/visual-pass direction/edge splash/safe interception and DRN slight-motion/no-extra-fuel decisions recorded. Next: resume §5 path structure, base/NVN upgrade application and Legendary/Mythic gates. No visual prototype or gameplay was built in this documentation checkpoint.
+
+- [x] §5 PWR/GEN/AUX names/structure, base-form gains, orphan suppression/time-gate removal, paired Mythics and Omniversal direction recorded. Next: define Mythic pairs/ranks/coexistence/Omniversal prerequisites without inventing card effects or values; then resume weapon sheets. Historical O-09/O-10 resolved/superseded.

@@ -1,5 +1,10 @@
 # Design document changelog
 
+## November 1, 2026: PWR/GEN/AUX, assigned Legendaries and paired Mythics
+Tyler renamed the paths Force→PWR, Generation→GEN and Recurrence→AUX while retaining ten ranks, 3/6/9 milestones, capstone and separately drafted path Legendary. Base weapons retain their counters; drafted paths improve base forms, while NVN activation generally adds damage and stronger counter effectiveness. Approved first-pass SWP and DRN path roles; ordinary SWP cast range/min-max footprint are expected fixed, with possible Legendary changes not yet approved.
+
+Remove time eligibility gates: rank 10 in an assigned path is the prerequisite; orphaned Legendaries stay unavailable until Tyler/Claude assign them in the editor. Retired O-09/O-10 as superseded. Each weapon now has two Mythics, each requiring two of its Legendaries. Omniversal requires Mythics from two or more weapons; recipes/ranks/coexistence and effects remain O-29/O-46. Active design terminology updated; historical reports and editor-owned legacy node names preserved. Runtime/UI/card/source-generated migrations are backlog work. Documentation only, edited online.
+
 ## November 1, 2026: SWP visual prototype and safe interception feedback
 Tyler approved side stages 8/12/16/24/32/48… for SWP's visual prototype, with provisional thresholds and maximum-size octagon retained. Impact centres are random inside the polygon; complete edge explosions may extend beyond it. The targeting footprint should include a minimal missile icon/formation and/or descending paths with missile silhouettes, to be explored in the first visual pass, not treated as accepted art or exact impact preview. Intercepted hostile sites remain cancelled without replacements; their hexes change blue/green safe while surviving sites retain positions/timing. Show interceptor launches upward, with offscreen interception and no explosion/interception animation. DRN may rotate/adjust slightly; destroying projectiles has no added fuel consumption beyond ongoing drain. Documentation only; implementation, card migration and visual/device acceptance remain pending.
 
