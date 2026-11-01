@@ -23,8 +23,10 @@ No More Beyond is a browser-based isometric twin-stick survival roguelike about 
 
 **[APPROVED]** The player is a lithe human encased in a comprehensive, minimalist armored suit: sleek, technologically advanced and visibly powerful. See the opening sequence (§2). The enemies are angular, diamond-like von Neumann probes with no legs, visually foreign to the barren world they emerge from. Movement pressure takes its cue from the original Geometry Wars: the player reads trajectories, preserves escape routes and chooses when to cut through danger. Each weapon is a different way of controlling space and breaking formations, and automatic support never replaces the value of a deliberate manual cast.
 
+**[APPROVED] Survival loop:** clear space, move into it, deal damage and repeat. Following the Geometry Wars inspiration, survival depends on continually creating and choosing escape routes; damage supports that movement loop.
+
 ### Design pillars
-> 1. **Overwhelming scale.** An enormous living swarm, progressively revealed by the camera. It must *feel* overwhelming at 20k to 45k enemies; raw count above that is not the goal. **[OPEN O-01]**
+> 1. **Overwhelming scale.** An enormous living swarm, progressively revealed by the camera. It must feel overwhelming while preserving readable escape routes and the 60 FPS floor (§15). A population of 20k to 45k enemies is a provisional ambition subordinate to those requirements, not a required population target. **[OPEN O-01]**
 > 2. **Readable decisions.** Recognizable enemy families, useful weapon counters and previews that show the true result.
 > 3. **Earned escalation.** Early power spikes, a pressured middle, then rare transformations that can break the baseline.
 > 4. **Alien mystery.** A natural-looking landing site gradually revealed as an enigmatic machine structure.
@@ -423,6 +425,9 @@ Attack success affects their choice between simultaneous saturation and continue
 
 **Enemy art [APPROVED]:** replace placeholder sprites with original geometric probe designs, three candidates per type from least to most corrupted. Rising angular complexity signals rank. Silhouettes stay readable at swarm scale. **[OPEN O-17]**
 
+### Movement-blocking enemy [APPROVED concept; not implemented]
+A dedicated enemy, provisionally called **Wall**, exists to block movement and force the player to choose among several directions of escape. Its role differs from Bulwark’s damage interception and from rushing or encircling swarms. It supports the survival loop in §1. Detailed behavior remains [OPEN O-40]; approval of this role does not approve a particular geometry, counter or numerical tuning.
+
 ### Defense and linked formations [BUILT, provisional tuning]
 Armor reduces incoming damage by a percentage. Enemy shields reduce damage from sources other than their vulnerability source; vulnerabilities can differ. The player's shield instead absorbs damage before health.
 
@@ -615,7 +620,7 @@ The only place an open question is written. Inline tags point here by ID.
 
 | ID | Topic | Question |
 | :---- | :---- | :---- |
-| O-01 | Swarm readability | At wide zoom, heavy overlap and tiny on-screen size make 20k–45k enemies read as noise rather than a swarm. How to make that population feel overwhelming. |
+| O-01 | Swarm readability | How should an immense swarm remain readable at wide zoom, with useful escape routes? Population ambitions are subordinate to the acceptance priorities in §1. |
 | O-02 | Pacing curve | Level curve (LVL 2–4 in the first minute, ~LVL 60 at a successful end) and camera zoom thresholds. Deferred to the balance pass. |
 | O-03 | Boss cadence | Roughly every 3 minutes is assumed by the soundtrack plan; the boss roster has no schedule. Set the schedule. |
 | O-04 | NVN costs | Provisional: SLC 30, CLR 50, NAM 75, OVR 100. |
@@ -652,6 +657,8 @@ The only place an open question is written. Inline tags point here by ID.
 | O-37 | NAM and OVR tuning | NAM siphon rates, internal NVN versus later kill-drop accounting, regeneration delays, size resistance, explosion scaling/limits, overlapping-field behavior and card/node migrations. OVR collapse damage and close-to-bubble geometry. |
 | O-38 | Aggression, defenses and formations | Time-normalized performance curves, smoothing and decay; reward gains; learning and event cadence; elite telegraphs; Bulwark coverage/regeneration; Conclave initial links, age growth, takeover ties, capacity scaling and bounded networks. |
 | O-39 | Aggression-exclusive resource idea | Explore linking OVR or a new weapon to resources/enemies available only through aggressive play. No acquisition or weapon change is approved yet. |
+
+| O-40 | Movement-blocking enemy | Define Wall movement, formation/obstruction geometry, warning and commitment, counterplay and how several escape directions remain available. Decide interactions with SLC, terrain, other enemies and artillery before implementation. No values approved. |
 
 ## 17. Excluded ideas
 Kept for reference only; not in the game.

@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 1, 2026: Survival loop, provisional swarm scale and Wall concept
+Tyler approved treating 20k–45k enemies as a provisional ambition subordinate to readable escape routes and the 60 FPS floor. Clarified the Geometry Wars-inspired survival loop: clear space, move there, deal damage, repeat. Added the approved role of a dedicated movement-blocking Wall enemy in §11; O-40 preserves undecided behavior and interactions. Documentation only: no gameplay, card values, release or acceptance changes.
+
 ## October 31, 2026: Playable combat-response implementation (provisional tuning)
 Implemented the approved aggression/intelligence layer, distributed swarm events, Conclave networks, finite NVN siphoning and non-capturing NAM, directional Bulwarks with source-based shield bypass, adaptive synchronized artillery, run-average final boss response, OVR collapse damage, and arch-door emergence. Existing owners call the new response module directly. New base values are marked provisional in the registry; Card Editor text/stat migrations and real-device balance acceptance remain outstanding. No live artifact deployment.
 

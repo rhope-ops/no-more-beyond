@@ -79,6 +79,10 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 ## Current task
 <!-- Overwrite this section at every handoff. -->
 
+**Active GPT design review, November 1, 2026. Branch `gpt/design-review-nov1` (based on PR #8).**
+Documentation-only review with Tyler. §1 approved: population ambition subordinate to readability/60 FPS; clear-space-and-move survival loop; dedicated Wall movement-blocking role, details O-40. Backlog/progress: `docs/tasks/design-review-2026-11-01.md`. Next: §2 opening timing, starting with combat-clock start, then mission records. Ask one focused question and wait; preserve unresolved questions. PRs #7/#8/#9 are open and unmerged; hardening report read from `origin/gpt/isolated-hardening`. No gameplay/Card Editor/publication/version changes. Baseline smoke passed. Historical engineering handoff follows.
+
+
 **GPT rebuild-readiness handoff, October 31, 2026. Branch `gpt/combat-systems`, PR #8 targeting `gpt/art-followups`.**
 
 - Both requested engineering blocks completed through passing changes and explicit evidence-based deferrals. Main documentation `5d6156f` merged without rewriting history. No main push. Structural baseline `a47036f`; renderer/performance reference `433a81d` (after the confirmed walking-route fix).

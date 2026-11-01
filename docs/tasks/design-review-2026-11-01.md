@@ -1,0 +1,14 @@
+# Section-by-section design review — November 1, 2026
+
+Documentation branch: `gpt/design-review-nov1`, based on PR #8. PR #9 remains a separate successor and is not merged into this branch. PRs #7, #8 and #9 were all open/unmerged at review start.
+
+## Progress
+- [x] §1: provisional population ambition, survival loop and approved Wall role recorded.
+- [ ] §2: opening timing and mission records — discuss next, beginning with combat-clock start.
+- [ ] Continue in document order through controls, resources, paths/weapons, OVR, drafts/progression, world, enemies/bosses, presentation/audio and performance.
+
+## Implementation backlog
+- [ ] Wall enemy: approved role, not implemented or human accepted. Resolve O-40 before implementation; no geometry, counter or numeric values chosen.
+- Existing engineering packages are complete within their scopes; review/merge, Card Editor migration and human/device acceptance remain separate. Retain the rebuild/hardening reports and combat-card migration checklist as evidence/backlog sources.
+
+No gameplay, Card Editor, publication or version changes are authorized by this review.
