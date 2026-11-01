@@ -242,7 +242,7 @@ function drawConvergenceArtillery(){if(!artilleryShells.length)return;const A=GA
   ctx.fillStyle='rgba(255,77,31,'+(.08+.10*meanP).toFixed(3)+')';ctx.fill(base);ctx.fillStyle='rgba(255,77,31,'+(.22*pulse).toFixed(3)+')';ctx.fill(grow);
   ctx.globalAlpha=pulse;ctx.strokeStyle=P.danger;ctx.lineWidth=1.6/z;ctx.stroke(base);ctx.globalAlpha=1;ctx.fillStyle=P.dangerCore;ctx.fill(tri);
   ctx.strokeStyle='rgba(255,77,31,.4)';ctx.lineWidth=1/z;ctx.setLineDash([6/z,5/z]);ctx.lineDashOffset=-t*30/z;ctx.beginPath();
-  for(const v of artilleryVolleys){if(v.age>A.telegraph)continue;for(const b of v.bats){if(b.hp<=0)continue;ctx.moveTo(b.x,b.y);ctx.lineTo(v.cx,v.cy);}}ctx.stroke();ctx.setLineDash([]);}
+  for(const v of artilleryVolleys){if(v.age>A.telegraph)continue;for(let i=0;i<v.bats.length;i++){const b=v.bats[i];if(b.hp<=0||b.id!==v.batIds[i])continue;ctx.moveTo(b.x,b.y);ctx.lineTo(v.cx,v.cy);}}ctx.stroke();ctx.setLineDash([]);}
  if(hitQ>=0){const q=hitQ,pz=.5+.5*Math.cos(q*TAU*2),fade=(1-q)*(1-q),R=A.hex;
   ctx.fillStyle='rgba(255,77,31,'+(.22*fade*pz).toFixed(3)+')';ctx.fill(hit);ctx.strokeStyle='rgba(255,77,31,'+fade.toFixed(3)+')';ctx.lineWidth=(1.6+2.2*pz)/z;ctx.stroke(hit);
   ctx.strokeStyle='rgba(255,241,232,'+(fade*pz).toFixed(3)+')';ctx.lineWidth=(.8+pz)/z;ctx.setLineDash([R*1.2,R*4.8]);ctx.lineDashOffset=-q*R*6;ctx.stroke(hit);ctx.setLineDash([]);}

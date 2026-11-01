@@ -1,0 +1,258 @@
+{
+  "note": "Sixty active-run restarts in one headless browser/context; no scene reload. Native GL create/delete handles tracked, post-GC JS/backing heap sampled. Stable handles do not establish real-device driver memory or universal leak freedom.",
+  "samples": [
+    {
+      "resources": {
+        "Buffer": 2,
+        "Texture": 1,
+        "Program": 1,
+        "Shader": 2,
+        "VertexArray": 1
+      },
+      "enemies": 128,
+      "reflections": 50,
+      "snipers": 1,
+      "pool": 0,
+      "atlasUploads": 6,
+      "heap": {
+        "usedSize": 3813104,
+        "totalSize": 4788224,
+        "embedderHeapUsedSize": 3623424,
+        "backingStorageSize": 5081255
+      },
+      "restart": 5
+    },
+    {
+      "resources": {
+        "Buffer": 2,
+        "Texture": 1,
+        "Program": 1,
+        "Shader": 2,
+        "VertexArray": 1
+      },
+      "enemies": 128,
+      "reflections": 50,
+      "snipers": 1,
+      "pool": 0,
+      "atlasUploads": 11,
+      "heap": {
+        "usedSize": 4315608,
+        "totalSize": 4526080,
+        "embedderHeapUsedSize": 3288968,
+        "backingStorageSize": 5081255
+      },
+      "restart": 10
+    },
+    {
+      "resources": {
+        "Buffer": 2,
+        "Texture": 1,
+        "Program": 1,
+        "Shader": 2,
+        "VertexArray": 1
+      },
+      "enemies": 128,
+      "reflections": 50,
+      "snipers": 1,
+      "pool": 0,
+      "atlasUploads": 16,
+      "heap": {
+        "usedSize": 4411624,
+        "totalSize": 4788224,
+        "embedderHeapUsedSize": 3290064,
+        "backingStorageSize": 5081255
+      },
+      "restart": 15
+    },
+    {
+      "resources": {
+        "Buffer": 2,
+        "Texture": 1,
+        "Program": 1,
+        "Shader": 2,
+        "VertexArray": 1
+      },
+      "enemies": 128,
+      "reflections": 50,
+      "snipers": 1,
+      "pool": 0,
+      "atlasUploads": 21,
+      "heap": {
+        "usedSize": 4451820,
+        "totalSize": 5836800,
+        "embedderHeapUsedSize": 3289144,
+        "backingStorageSize": 5081255
+      },
+      "restart": 20
+    },
+    {
+      "resources": {
+        "Buffer": 2,
+        "Texture": 1,
+        "Program": 1,
+        "Shader": 2,
+        "VertexArray": 1
+      },
+      "enemies": 128,
+      "reflections": 50,
+      "snipers": 1,
+      "pool": 0,
+      "atlasUploads": 26,
+      "heap": {
+        "usedSize": 4458972,
+        "totalSize": 5050368,
+        "embedderHeapUsedSize": 3289176,
+        "backingStorageSize": 5081255
+      },
+      "restart": 25
+    },
+    {
+      "resources": {
+        "Buffer": 2,
+        "Texture": 1,
+        "Program": 1,
+        "Shader": 2,
+        "VertexArray": 1
+      },
+      "enemies": 128,
+      "reflections": 50,
+      "snipers": 1,
+      "pool": 0,
+      "atlasUploads": 31,
+      "heap": {
+        "usedSize": 4486048,
+        "totalSize": 5050368,
+        "embedderHeapUsedSize": 3391240,
+        "backingStorageSize": 5081255
+      },
+      "restart": 30
+    },
+    {
+      "resources": {
+        "Buffer": 2,
+        "Texture": 1,
+        "Program": 1,
+        "Shader": 2,
+        "VertexArray": 1
+      },
+      "enemies": 128,
+      "reflections": 50,
+      "snipers": 1,
+      "pool": 0,
+      "atlasUploads": 36,
+      "heap": {
+        "usedSize": 4489824,
+        "totalSize": 5312512,
+        "embedderHeapUsedSize": 3289176,
+        "backingStorageSize": 5081255
+      },
+      "restart": 35
+    },
+    {
+      "resources": {
+        "Buffer": 2,
+        "Texture": 1,
+        "Program": 1,
+        "Shader": 2,
+        "VertexArray": 1
+      },
+      "enemies": 128,
+      "reflections": 50,
+      "snipers": 1,
+      "pool": 0,
+      "atlasUploads": 41,
+      "heap": {
+        "usedSize": 4504660,
+        "totalSize": 5050368,
+        "embedderHeapUsedSize": 3289176,
+        "backingStorageSize": 5081255
+      },
+      "restart": 40
+    },
+    {
+      "resources": {
+        "Buffer": 2,
+        "Texture": 1,
+        "Program": 1,
+        "Shader": 2,
+        "VertexArray": 1
+      },
+      "enemies": 128,
+      "reflections": 50,
+      "snipers": 1,
+      "pool": 0,
+      "atlasUploads": 46,
+      "heap": {
+        "usedSize": 4504016,
+        "totalSize": 5050368,
+        "embedderHeapUsedSize": 3416896,
+        "backingStorageSize": 5081255
+      },
+      "restart": 45
+    },
+    {
+      "resources": {
+        "Buffer": 2,
+        "Texture": 1,
+        "Program": 1,
+        "Shader": 2,
+        "VertexArray": 1
+      },
+      "enemies": 128,
+      "reflections": 50,
+      "snipers": 1,
+      "pool": 0,
+      "atlasUploads": 51,
+      "heap": {
+        "usedSize": 4505084,
+        "totalSize": 5050368,
+        "embedderHeapUsedSize": 3288888,
+        "backingStorageSize": 5081255
+      },
+      "restart": 50
+    },
+    {
+      "resources": {
+        "Buffer": 2,
+        "Texture": 1,
+        "Program": 1,
+        "Shader": 2,
+        "VertexArray": 1
+      },
+      "enemies": 128,
+      "reflections": 50,
+      "snipers": 1,
+      "pool": 0,
+      "atlasUploads": 56,
+      "heap": {
+        "usedSize": 4505120,
+        "totalSize": 5050368,
+        "embedderHeapUsedSize": 3289040,
+        "backingStorageSize": 5081255
+      },
+      "restart": 55
+    },
+    {
+      "resources": {
+        "Buffer": 2,
+        "Texture": 1,
+        "Program": 1,
+        "Shader": 2,
+        "VertexArray": 1
+      },
+      "enemies": 128,
+      "reflections": 50,
+      "snipers": 1,
+      "pool": 0,
+      "atlasUploads": 61,
+      "heap": {
+        "usedSize": 4505712,
+        "totalSize": 5050368,
+        "embedderHeapUsedSize": 3289072,
+        "backingStorageSize": 5081255
+      },
+      "restart": 60
+    }
+  ],
+  "errors": []
+}

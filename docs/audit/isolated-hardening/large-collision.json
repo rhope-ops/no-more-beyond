@@ -1,0 +1,24 @@
+{
+  "reference": {
+    "phases": {
+      "retiredId": 351,
+      "newId": 352,
+      "radius": 8,
+      "largeFallbacks": 0,
+      "membership": 1
+    },
+    "errors": [],
+    "digest": "916f1b8c07c40f4c"
+  },
+  "working": {
+    "phases": {
+      "retiredId": 351,
+      "newId": 352,
+      "radius": 8,
+      "largeFallbacks": 0,
+      "membership": 1
+    },
+    "errors": [],
+    "digest": "916f1b8c07c40f4c"
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "reference": {
+    "before": {
+      "uploads": 2,
+      "lost": 1,
+      "restored": 1
+    },
+    "cycles": [
+      {
+        "lost": 2,
+        "restored": 2,
+        "uploads": 3,
+        "state": "play",
+        "visible": "visible",
+        "error": 1282,
+        "uploadsThisRestore": 1
+      },
+      {
+        "lost": 3,
+        "restored": 3,
+        "uploads": 5,
+        "state": "play",
+        "visible": "visible",
+        "error": 1282,
+        "uploadsThisRestore": 2
+      },
+      {
+        "lost": 4,
+        "restored": 4,
+        "uploads": 8,
+        "state": "play",
+        "visible": "visible",
+        "error": 1282,
+        "uploadsThisRestore": 3
+      },
+      {
+        "lost": 5,
+        "restored": 5,
+        "uploads": 12,
+        "state": "play",
+        "visible": "visible",
+        "error": 1282,
+        "uploadsThisRestore": 4
+      },
+      {
+        "lost": 6,
+        "restored": 6,
+        "uploads": 17,
+        "state": "play",
+        "visible": "visible",
+        "error": 1282,
+        "uploadsThisRestore": 5
+      }
+    ],
+    "errors": []
+  },
+  "working": {
+    "before": {
+      "uploads": 2,
+      "lost": 1,
+      "restored": 1
+    },
+    "cycles": [
+      {
+        "lost": 1,
+        "restored": 1,
+        "uploads": 3,
+        "state": "play",
+        "visible": "visible",
+        "error": 0,
+        "uploadsThisRestore": 1
+      },
+      {
+        "lost": 1,
+        "restored": 1,
+        "uploads": 4,
+        "state": "play",
+        "visible": "visible",
+        "error": 0,
+        "uploadsThisRestore": 1
+      },
+      {
+        "lost": 1,
+        "restored": 1,
+        "uploads": 5,
+        "state": "play",
+        "visible": "visible",
+        "error": 0,
+        "uploadsThisRestore": 1
+      },
+      {
+        "lost": 1,
+        "restored": 1,
+        "uploads": 6,
+        "state": "play",
+        "visible": "visible",
+        "error": 0,
+        "uploadsThisRestore": 1
+      },
+      {
+        "lost": 1,
+        "restored": 1,
+        "uploads": 7,
+        "state": "play",
+        "visible": "visible",
+        "error": 0,
+        "uploadsThisRestore": 1
+      }
+    ],
+    "errors": []
+  }
+}

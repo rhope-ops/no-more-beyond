@@ -108,7 +108,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 27 | `siege.js` | 8 | 21 | 0 |
 | 28 | `siege-art.js` | 15 | 18 | 0 |
 | 29 | `convergence.js` | 11 | 17 | 0 |
-| 30 | `convergence-enemies.js` | 10 | 10 | 0 |
+| 30 | `convergence-enemies.js` | 10 | 11 | 0 |
 | 31 | `convergence-art.js` | 6 | 11 | 1 |
 | 32 | `memory.js` | 17 | 20 | 0 |
 | 33 | `pyramid-data.js` | 18 | 0 | 0 |
@@ -135,7 +135,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 54 | `system-bosses.js` | 14 | 8 | 0 |
 | 55 | `system-saves.js` | 5 | 8 | 0 |
 | 56 | `system-ui.js` | 9 | 11 | 0 |
-| 57 | `index.html (inline core)` | 37 | 53 | 0 |
+| 57 | `index.html (inline core)` | 37 | 55 | 0 |
 
 Imported ES modules (via `live-hud.mjs`): `hud-model.mjs`, `hud-visuals.mjs`, `dilation-model.mjs`
 

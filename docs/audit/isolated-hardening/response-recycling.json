@@ -1,0 +1,111 @@
+{
+  "working": {
+    "phases": {
+      "cycles": 240,
+      "retired": 23040,
+      "siphoned": 1680.0848800862432,
+      "entityPool": 96,
+      "telegraphPool": 1,
+      "summary": [
+        {
+          "round": 0,
+          "retired": 96,
+          "pool": 96,
+          "telegraphPool": 1,
+          "gems": 96,
+          "nvn": 6
+        },
+        {
+          "round": 20,
+          "retired": 2016,
+          "pool": 96,
+          "telegraphPool": 1,
+          "gems": 96,
+          "nvn": 6
+        },
+        {
+          "round": 40,
+          "retired": 3936,
+          "pool": 96,
+          "telegraphPool": 1,
+          "gems": 96,
+          "nvn": 6
+        },
+        {
+          "round": 60,
+          "retired": 5856,
+          "pool": 96,
+          "telegraphPool": 1,
+          "gems": 96,
+          "nvn": 6
+        },
+        {
+          "round": 80,
+          "retired": 7776,
+          "pool": 96,
+          "telegraphPool": 1,
+          "gems": 96,
+          "nvn": 6
+        },
+        {
+          "round": 100,
+          "retired": 9696,
+          "pool": 96,
+          "telegraphPool": 1,
+          "gems": 96,
+          "nvn": 6
+        },
+        {
+          "round": 120,
+          "retired": 11616,
+          "pool": 96,
+          "telegraphPool": 1,
+          "gems": 96,
+          "nvn": 6
+        },
+        {
+          "round": 140,
+          "retired": 13536,
+          "pool": 96,
+          "telegraphPool": 1,
+          "gems": 96,
+          "nvn": 6
+        },
+        {
+          "round": 160,
+          "retired": 15456,
+          "pool": 96,
+          "telegraphPool": 1,
+          "gems": 96,
+          "nvn": 6
+        },
+        {
+          "round": 180,
+          "retired": 17376,
+          "pool": 96,
+          "telegraphPool": 1,
+          "gems": 96,
+          "nvn": 6
+        },
+        {
+          "round": 200,
+          "retired": 19296,
+          "pool": 96,
+          "telegraphPool": 1,
+          "gems": 96,
+          "nvn": 6
+        },
+        {
+          "round": 220,
+          "retired": 21216,
+          "pool": 96,
+          "telegraphPool": 1,
+          "gems": 96,
+          "nvn": 6
+        }
+      ]
+    },
+    "errors": [],
+    "digest": "81932fce8fc01a4d"
+  }
+}

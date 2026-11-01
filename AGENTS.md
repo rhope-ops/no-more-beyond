@@ -79,14 +79,16 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 ## Current task
 <!-- Overwrite this section at every handoff. -->
 
-**GPT isolated hardening, October 31/November 1, 2026. Branch `gpt/isolated-hardening`, worktree `.venv/isolated-hardening`. In progress.**
+**GPT isolated hardening completed, November 1, 2026. Branch `gpt/isolated-hardening`, PR #9 targeting `gpt/combat-systems`.**
 
-- User authorized an additional isolated, unmanaged 2–3-hour engineering block. Scope/task checklist: `docs/tasks/isolated-hardening.md`. Parent checkout/PR #8 remain unchanged; this branch is based on `371cba8` and will target `gpt/combat-systems` for review.
-- Baseline: SMOKE PASS, all 55 focused checks PASS. New reflection/sniper trace is repeat-stable (`cb3cc3dd6b7a03e0` for 720 dense ticks). Nominal and dense 30-second DRN subsystem profiles are repeat-stable; existing Generation gate and Diffraction rank 2 are admitted via `takeOffer`, with no card values changed.
-- Measured baseline: nominal stepping .0074/.0085 ms, dense diagnostic .0907/.1022 ms per tick. Dense peak 390 reflections; projectile step samples ~19–20 MB temporary allocation per 1800 measured ticks. These are controlled subsystem fixtures, not whole-game/device FPS or an enemy-capacity result.
-- DRN checkpoint: bounded object/Set reuse plus a first-hit query in unchanged cell/bucket order; the weak scratch prototype was rejected. Exact trace `cb3cc3dd6b7a03e0`, eight lifecycle contracts, 6,000-query oracle and 12,000 grid operations pass. Smoke/basic and seven repeated scenarios match `371cba8`; 55 existing focused checks pass. Required rifle benchmark 4.00/.68 ms sim/draw. Final DRN profiles/data: `docs/audit/isolated-hardening/README.md`.
-- Next: fix confirmed Battery threat-line owner reuse and investigate the real-factory Prime registry duplicate exposed by long-cycle tests; extended recycling is not yet a pass. No card/balance values changed.
-- Runtime dependencies remain in the parent `.venv` and require absolute PYTHONPATH/PLAYWRIGHT_BROWSERS_PATH here; bundled Python with PYTHONUTF8=1. Always headless/muted. No card migration, per-rank/balance changes, main push, history rewrite or publication.
+- Isolated worktree `.venv/isolated-hardening`; parent checkout/PR #8 unchanged. Baseline `371cba8`, DRN-only refactor checkpoint `f2f52e0`. Scope complete: `docs/tasks/isolated-hardening.md`; durable evidence `docs/audit/isolated-hardening/README.md`.
+- Bounded DRN object/Set reuse and first-hit query preserve exact old order; dense trace, eight contracts, 6,000-query oracle, 12,000 grid operations and strict basic/broad equivalence passed before intentional defect fixes. Controlled profiles reduce dense temporary allocations; no device FPS or capacity claim.
+- Confirmed fail-before/pass-after fixes: duplicate/demoted/recycled Prime/shield registration, recycled Battery warning-line ownership, and accumulating WebGL restoration listeners/invalid old-context texture references. Existing numerical limits and card/balance values unchanged. Unique Prime slot accounting can deliberately change late-run populations/RNG decisions within the old limits.
+- Final smoke PASS; 55 response checks; eight pool/three registry contracts; all seven broad scenarios repeated and equivalent to `371cba8`; twelve save traces and six artillery pixel phases match. Conformance 76 PASS/four MANUAL/zero blocking failures. 240-cycle response recycling repeated; large-collision fixture matches original; five native GL restores and sixty active restarts pass lifecycle checks.
+- Basic old-reference equivalence is intentionally DIFFERENT at finale: corrected `1db105cf94086246`, old `57434db69b158a82`. Causality fixture proves only restoring defective Prime handling restores the old digest; corrected repeat is stable. Do not misreport final basic EQUIVALENT. Use corrected reviewed checkpoint for future refactors.
+- Alternating rifle sim reference 7.58/8.47 vs working 7.96/7.88 ms, draw 1.19/1.30 vs 1.29/1.34; host/load noise precludes speedup claims. No continuous multi-hour soak claim.
+- Next: Claude reviews PR #9 after parent PR #8, performs Card Editor migration and merge/publication. Human readability/balance/device performance and four Force policies remain decisions. No mandatory isolated step half-done. No main push, rewrite, version bump or Card Editor/generated-copy edit.
+- Runtime: bundled Python; parent `.venv/testdeps` and `.venv/browsers` through absolute PYTHONPATH/PLAYWRIGHT_BROWSERS_PATH, PYTHONUTF8=1; parent `.venv/run_tool.py` for .mjs MIME. All browser launches headless/muted.
 
 ### Previous rebuild-readiness handoff (historical)
 

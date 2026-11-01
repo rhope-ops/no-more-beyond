@@ -7,9 +7,9 @@ User authorized an additional 2–3-hour unattended engineering block after the 
 - [x] Verify baseline smoke and focused behavior (SMOKE PASS, 55 checks).
 - [x] Profile current DRN sniper/reflection churn with actual admission and collision paths; separate ordinary use from deliberately dense diagnostics. Preserve existing stats and specialization behavior.
 - [x] If measurements justify it, implement bounded projectile reuse with explicit reset, expiry, eviction and run-reset contracts; verify exact targeting, hit history and update order.
-- [ ] Exercise grid membership/dirty updates and collision candidates across movement, birth, death, emergence, recycling and large-enemy handling. Fix only confirmed defects; do not change targeting or collision order as an optimization.
-- [ ] Run long-cycle response/entity/resource lifecycle checks, especially reused references and committed attacks.
-- [ ] Validate coherent checkpoints, record rejected experiments honestly, update handoff and open a successor review PR against `gpt/combat-systems`.
+- [x] Exercise grid membership/dirty updates and collision candidates across movement, birth, death, emergence, recycling and large-enemy handling. Fix only confirmed defects; do not change targeting or collision order as an optimization.
+- [x] Run long-cycle response/entity/resource lifecycle checks, especially reused references and committed attacks.
+- [x] Validate coherent checkpoints, record rejected experiments honestly, update handoff and open a successor review PR against `gpt/combat-systems`.
 
 ## Guardrails
 
@@ -18,3 +18,5 @@ No Card Editor access/source/generated copy changes; no per-rank values, balance
 ## Runtime
 
 Use the existing parent `.venv/testdeps` and `.venv/browsers` through absolute environment paths, bundled Python with PYTHONUTF8=1, and the parent `.venv/run_tool.py` when invoking tools that need .mjs MIME registration. Keep temporary outputs under ignored worktree `.venv/`; commit durable reports in `docs/audit/isolated-hardening/`.
+
+Completed: DRN reuse/first-hit query, grid and large-target contracts, confirmed Prime/shield registration and Battery warning owner fixes, native graphics recovery, 240-cycle recycling and sixty restarts. Final evidence and intentional basic-digest difference: `docs/audit/isolated-hardening/README.md`. Review PR #9 targets `gpt/combat-systems`; Claude-only migration/merge/publication and human/device/balance decisions remain.
