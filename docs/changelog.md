@@ -1,5 +1,10 @@
 # Design document changelog
 
+## November 1, 2026: NAM grenade/NVN progression and rapid SWP safety feedback
+Tyler defined pre-NVN NAM as a powerful thrown grenade; NVN activation adds its magnetic pull/siphon. Siphoned fuel drops at automatic detonation, with no manual detonation. Internal extraction reduces the same enemy's later NVN kill reward; EXP remains unchanged. Pull respects terrain/Needle collision. NAM has one core until a Mythic: the described second core launches slightly later and arcs randomly near the first. Exact delay/separation and incidental overlap accounting remain open; ordinary extra-core gains require migration, not new invented card values.
+
+SWP interception must resolve extremely quickly to inform barrage movement. Proposed ~0.2 s amber/~0.2 s green visual stages are provisional; exact total response timing remains open. Barrage impact times decrease over the run, demanding strategic evasion. Documentation only; main/unmerged implementation distinctions retained, no gameplay/card/publication/version changes.
+
 ## November 1, 2026: SWP boundary loss, reactive interception and DRN targeting correction
 Tyler confirmed that outside-arena missile assignments are wasted rather than redistributed. SWP targeting shows distinct incoming-strike and OUT-OF-BOUNDS overlays. A smart boundary node remains unapproved. Counter-missiles react after a hostile artillery barrage/red telegraphs appear; after a very brief delay, some random sites cancel with a yellow/amber flash then green, retaining no replacement/retargeting rule. SWP has no passive enemy-targeting attack: the elite-first/current-health priority and upgradeable non-damageable-target awareness belong to DRN. Retain DRN's ranged-threat role pending its focused review; recognition timing remains unresolved. SWP's conventional pre-NVN active is free; permanent NVN enhancement adds paid payload potency. This corrects the prior SWP/DRN attribution, without altering historical changelog entries or editor data. Online documentation only; no gameplay, local commands/tests, publication or version change.
 
