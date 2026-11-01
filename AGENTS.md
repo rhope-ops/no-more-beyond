@@ -79,6 +79,16 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 ## Current task
 <!-- Overwrite this section at every handoff. -->
 
+**GPT isolated hardening, October 31/November 1, 2026. Branch `gpt/isolated-hardening`, worktree `.venv/isolated-hardening`. In progress.**
+
+- User authorized an additional isolated, unmanaged 2–3-hour engineering block. Scope/task checklist: `docs/tasks/isolated-hardening.md`. Parent checkout/PR #8 remain unchanged; this branch is based on `371cba8` and will target `gpt/combat-systems` for review.
+- Baseline: SMOKE PASS, all 55 focused checks PASS. New reflection/sniper trace is repeat-stable (`cb3cc3dd6b7a03e0` for 720 dense ticks). Nominal and dense 30-second DRN subsystem profiles are repeat-stable; existing Generation gate and Diffraction rank 2 are admitted via `takeOffer`, with no card values changed.
+- Measured baseline: nominal stepping .0074/.0085 ms, dense diagnostic .0907/.1022 ms per tick. Dense peak 390 reflections; projectile step samples ~19–20 MB temporary allocation per 1800 measured ticks. These are controlled subsystem fixtures, not whole-game/device FPS or an enemy-capacity result.
+- Next: bounded DRN projectile/set reuse and reentrant scratch candidates, preserving expiry/hit/eviction/order behavior; then exact trace/profile comparison, lifecycle/grid checks and appropriate regression suites. No production change yet.
+- Runtime dependencies remain in the parent `.venv` and require absolute PYTHONPATH/PLAYWRIGHT_BROWSERS_PATH here; bundled Python with PYTHONUTF8=1. Always headless/muted. No card migration, per-rank/balance changes, main push, history rewrite or publication.
+
+### Previous rebuild-readiness handoff (historical)
+
 **GPT rebuild-readiness handoff, October 31, 2026. Branch `gpt/combat-systems`, PR #8 targeting `gpt/art-followups`.**
 
 - Both requested engineering blocks completed through passing changes and explicit evidence-based deferrals. Main documentation `5d6156f` merged without rewriting history. No main push. Structural baseline `a47036f`; renderer/performance reference `433a81d` (after the confirmed walking-route fix).
