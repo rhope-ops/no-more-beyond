@@ -1,5 +1,10 @@
 # Design document changelog
 
+## November 1, 2026: Remove duplicate draft-card catalog; broaden GEN
+Tyler approved applying the documentation boundary: design owns weapon base/NVN behavior and shared rules; Card Editor owns individual card names/effects/values, milestones, assignments and recipes. Removed named weapon/universal card definitions and weapon milestone/Legendary tables, plus superseded orbital/drone catalog blocks. Preserved reusable effect/payment/preview/defense contracts and existing system limits. Retained generic deprecated SWP/DRN Automation behavior in §5 as previously requested; historical reports and card sources remain unchanged. The permanent-node appendix is held for the separate §9 tree review, not silently deleted with draft cards. O-13's old SWP card-data question is superseded by editor migration; its ID is retired.
+
+GEN now means generative functionality, covering output/projectile count and/or activation frequency. PWR remains direct damage and AUX special enhancements. This is an online documentation-only edit; no gameplay, Card Editor data, generated copy or publication change.
+
 ## November 1, 2026: Shared path roles and BMR identity
 Tyler defined PWR as direct damage, GEN as reduced time between activations and AUX as special enhancements across all weapons, superseding earlier per-weapon roles and GEN-count/AUX-cadence proposals. BMR never consumes NVN; permanent enhancement adds damage and small armor penetration. Upgrades develop range/pierce/spread/count/speed; a tight fan accommodates extra projectiles by sharing/overlapping space, with widening assigned to a milestone in the editor.
 

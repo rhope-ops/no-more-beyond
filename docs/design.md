@@ -6,7 +6,7 @@
 | Owner | Owns |
 | :---- | :---- |
 | This document | Gameplay rules, systems, base weapon values, the economy, presentation and technical policy. |
-| Card Editor | Card names, card text and every per-rank or per-card number, including milestone values and Legendary, Mythic and Automation numbers. This document says what a card is allowed to do, never its numbers. |
+| Card Editor | Individual card names, text, effects, ranks, minimum tiers, values, milestones and prerequisite assignments/recipes. This document owns shared system rules and permitted interactions, not a parallel card catalog. |
 | `CODEMAP.md` | Where things live in the code. This document names no code files. |
 | `docs/changelog.md` | History: what changed, when and why. This document states only current truth. |
 
@@ -203,10 +203,10 @@ Each weapon has three independent upgrade paths, each ranked 1 to 10. Before its
 | Path | Shared role across every weapon |
 | :---- | :---- |
 | PWR | Increases direct damage |
-| GEN | Reduces time between activations |
+| GEN | Generative functionality: increases output/projectile count and/or activation frequency |
 | AUX | Provides special enhancements |
 
-**[APPROVED revision; not implemented]** These shared roles supersede the earlier per-weapon path definitions and the former GEN-count/AUX-cadence split. Do not separately redefine PWR/GEN/AUX on each weapon sheet. Specific gains, milestones and card exceptions remain Card Editor-owned; prior approval that individual cards may cross themes does not authorize inventing new effects or numbers.
+**[APPROVED revision; not implemented]** These shared roles supersede the earlier per-weapon definitions. GEN covers both increased output and shorter intervals between activations, rather than being restricted to only one. Do not separately redefine PWR/GEN/AUX on each weapon sheet. Specific gains, milestones and card exceptions remain Card Editor-owned; prior approval that individual cards may cross themes does not authorize inventing new effects or numbers.
 
 > * Rarity scales every gain. Rank 10 is a capstone.
 > * **Milestones:** path ranks 3, 6 and 9 grant an extra effect on top of that rank's normal gain. Each sheet lists its milestones.
@@ -223,7 +223,7 @@ Named Legendaries, Mythics and Omniversal cards have fixed, authored ranks and p
 
 A Mythic enhances/transforms the weapon while retaining prerequisite Legendaries and their investment; it does not consume them or discard their paid upgrades. Maxing prerequisite Legendaries is a likely balance expectation, **not a universal hard prerequisite**. Exact rank requirements may vary by card and must be explicitly authored in the Card Editor; do not enforce a blanket max-rank requirement from this discussion.
 
-Meeting prerequisites makes the Mythic eligible; it **must still be drafted**, never granted automatically. No time gate applies. This supersedes the all-three-Legendaries gate and old BMR-specific exception. Exact pair assignments and transformation effects remain **[OPEN O-46]**, to be authored with Claude in the editor. Existing sheets retain the currently named Mythic effects as reference, not a completed two-choice roster.
+Meeting prerequisites makes the Mythic eligible; it **must still be drafted**, never granted automatically. No time gate applies. This supersedes the all-three-Legendaries gate and old BMR-specific exception. Exact pair assignments and transformation effects remain **[OPEN O-46]**, to be authored with Claude in the editor; they are not duplicated on weapon sheets.
 
 Deprecated Automation never counts toward a Mythic; inherent passive modes are weapon behavior, not separate Automation cards.
 
@@ -231,9 +231,16 @@ Deprecated Automation never counts toward a Mythic; inherent passive modes are w
 Omniversal is a **distinct card tier/type above Mythic**, not a random rarity roll available to ordinary upgrades. Each card names **specific Mythics from at least two distinct weapons**. Only the chosen Mythic from each participating weapon is available under the mutually exclusive rule above; both siblings are not a general prerequisite. Qualifying makes an Omniversal eligible to be **drafted**, never automatically granted. Exact recipes, rank requirements, offer weight and effects remain **[OPEN O-29 / O-46]**. Presentation is owned by §8. No new per-card values or recipes are chosen here.
 
 ### Automation [APPROVED deprecation; runtime removal pending]
-Separate SWP and DRN Automation cards/behaviors are deprecated: the redesigned weapons' inherent passive modes fill their automatic role. Retain prior descriptions on their weapon sheets as reference only, not as active design requirements. Remove separate offers and old Automation behavior in the implementation/Card Editor migration; do not remove the inherent passive modes. NAM remains manual only.
+Separate SWP and DRN Automation cards/behaviors are deprecated: the redesigned weapons' inherent passive modes fill their automatic role. Retain the generic historical behavior below as reference only, not as an active design requirement or card definition. Remove separate offers and old Automation behavior in the implementation/Card Editor migration; do not remove the inherent passive modes. NAM remains manual only.
 
-**Historical reference:** Automation was a one-rank Legendary, eligible when any path of SWP/DRN reached rank 10, drafted rather than granted, with automatic readiness separate from manual readiness. Additional tiers are not current planned work; any future return requires a new decision.
+**Historical Automation reference — deprecated:** SWP automatically struck random enemy positions/formations with reduced geometry and damage, using applicable extra-path/recast effects. DRN provided a smaller persistent micro-drone ring with reduced damage and without manual activation's brief projectile nullification. Both were separately drafted upgrades with automatic readiness separate from manual readiness. Retain these concepts in case a future form returns; do not offer their separate cards or preserve their retired implementation as a requirement. Historical card ranks/values remain in editor/Git history. Any return requires a new design decision.
+
+### Generated-effect contracts
+> * Generated follow-ups/repeats retain the shared once-per-cast NVN payment rule (§4).
+> * A projectile's descendants must not re-hit targets already hit by their ancestors unless an explicitly approved card rule says otherwise.
+> * A delayed replay of player shots reproduces the recorded shots/directions, rather than sampling the current cursor.
+> * Additional paths/branches must appear in targeting geometry; SWP random impact locations are the deliberate footprint-only exception (§6).
+> * Shield-breaking effects require an actual shield break. Bypassing a shield does not silently count as breaking it; CLR's unresolved specialization interactions remain in the migration/design backlog.
 
 ### Base values [OPEN O-12]
 Each sheet lists the weapon's starting values. They are pre-balance: one balance pass happens after every weapon and all three paths are implemented. Until then, change them only to match this document or the Card Editor.
@@ -242,7 +249,7 @@ Each sheet lists the weapon's starting values. They are pre-balance: one balance
 Each sheet lists its hard limits. Projectile/output-count gains have no independent path-specific count cap: approved gains apply in full, subject to balance (power and synergies) and engine budgets (§15). This is not a definition of GEN, whose shared role is activation speed.
 
 ## 6. Weapons
-**Card-reference status under review:** existing named-card descriptions and milestone tables below are retained temporarily as legacy references, not a second authoritative card catalog or current per-weapon definitions of PWR/GEN/AUX. The Card Editor owns names/text/rank values and individual card effects. A documentation-boundary decision is pending; do not remove card-source data or rewrite historical reports as part of it.
+**Documentation boundary:** weapon sheets define base behavior, NVN enhancement, controls by reference to §3 and system interactions. Individual card definitions, named transformations, path assignments, per-rank values and milestone tables belong only to the Card Editor. Historical versions/audits remain evidence, not current card definitions.
 
 ### BMR, Block Materiel Rifle [BUILT firing; APPROVED NVN/fan refinements not implemented]
 **Role:** sustained aimed fire. **NVN:** never required for firing, even after permanent NVN enhancement.
@@ -259,18 +266,6 @@ Compact rounds leave the visible barrel in the facing direction, and the player 
 | Geometry | 1 round, 1 pierce |
 | Cycle | 0.085 s |
 
-| Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
-| :---- | :---- | :---- | :---- |
-| PWR | +1 pierce each | | none named |
-| GEN | | no count cap (engine budgets) | none named |
-| AUX | An extra round every N rounds | | none named |
-
-**Legendary, Short Division** (unassigned path; unavailable in offers until assigned, O-08): on its first enemy hit a round fractures into weaker children; higher ranks add children and further fracture generations. Each projectile fractures once; descendants skip targets their ancestors hit. Adds no pierce.
-
-**Mythic, Postcognition:** a slightly offset ghost rifle replays your actual shots toward previous cursor directions after a short delay. Mythic prerequisite pairing follows §5 and O-46.
-
-**Automation:** none.
-
 ### SLC, Slice [BUILT]
 **Role:** damaging teleport with arrival explosion. **NVN:** yes (§4).
 
@@ -280,25 +275,15 @@ Compact rounds leave the visible barrel in the facing direction, and the player 
 
 **Existing SLC behavior once unlocked:** while aiming, phantom figures preview the narrow damaging route and the arrival explosion. Release translates instantly and explodes at the destination. One charge at base; charges recover independently. **[OPEN O-28]**
 
-**Interdict:** blocks SLC at first contact with its aura, spends the cooldown and NVN, and turns the preview red with an X. Legion shadows obey the same obstruction.
+**System limits:** maximum SLC reach 1000 and arrival radius 250 remain the current documented limits pending balance review; upgraded values are editor-owned.
+
+**Interdict:** blocks SLC at first contact with its aura, spends the cooldown and NVN, and turns the preview red with an X. Generated follow-up translations obey the same obstruction.
 
 | Base | |
 | :---- | :---- |
 | Damage | 470 route, 280 blast |
 | Geometry | 300 reach, 5 half-width, 85 blast radius |
 | Cycle | 5 s |
-
-| Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
-| :---- | :---- | :---- | :---- |
-| PWR | NVN cost reduction each | range 1000, arrival radius 250 | none named |
-| GEN | Arrival echoes (O-07) | | Long Goodbye |
-| AUX | Each enemy hit by the destination explosion refunds cooldown; route hits do not count | | none named |
-
-**Legendaries:** *Long Goodbye* doubles SLC range and grants a second charge. *Terminal Bloom* (unassigned path; unavailable in offers until assigned, O-08) raises SLC damage for each enemy inside the destination explosion.
-
-**Mythic, Legion:** every manual SLC releases shadows in random directions, each exploding with full upgraded arrival power.
-
-**Automation:** none.
 
 ### SWP, backpack micro-missile artillery [APPROVED redesign; not implemented]
 The orbital sweep is superseded by a backpack module generating micro-missiles empowered with NVN payloads. Barrage interception is a separate passive upgrade, not part of the initially unlocked weapon. Base pre-NVN form, active NVN cost and interception-upgrade details remain O-41/O-45.
@@ -311,33 +296,11 @@ The orbital sweep is superseded by a backpack module generating micro-missiles e
 
 **Payload and footprint:** missile count is constant while resizing a given cast; upgrades change missile count. Resizing also preserves that cast's NVN cost. The largest allowable footprint is always an octagon, even at extremely high upgraded missile counts. Dragging outward decreases the number of sides; the smallest footprint has higher complexity and upgrades can increase that complexity. The number of sides is the density/concentration cue: do not add density dots, shading or an impact-position preview. The footprint is the targeting preview; exact impacts are not. Faint minimum/maximum overlays remain. **Approved for the visual prototype:** use side stages `8 → 12 → 16 → 24 → 32 → 48…` when concentrating inward, reversed when expanding. Upgrades may add higher-complexity small-radius stages; the maximum-radius octagon remains fixed. Exact transition thresholds remain provisional (O-45).
 
-**Execution:** the micro-missile swarm launches from the backpack, arcs upward like artillery and slams into randomly chosen locations throughout the displayed polygon, not around its perimeter. Individual missile blast radii may extend beyond the footprint when impact centres land near its edge; the footprint bounds landing positions rather than clipping explosions. Exact landing sites are intentionally random and are not previewed. Each missile has a small damage radius. Overlapping damage applies at 100% effectiveness, making concentrated small-area casts capable of enormous damage. No missile counts, radii, cooldowns or per-rank values are chosen here. Rework paths, Legendaries, Mythic and permanent nodes through design review/Card Editor migration.
+**Execution:** the micro-missile swarm launches from the backpack, arcs upward like artillery and slams into randomly chosen locations throughout the displayed polygon, not around its perimeter. Individual missile blast radii may extend beyond the footprint when impact centres land near its edge; the footprint bounds landing positions rather than clipping explosions. Exact landing sites are intentionally random and are not previewed. Each missile has a small damage radius. Overlapping damage applies at 100% effectiveness, making concentrated small-area casts capable of enormous damage. No missile counts, radii, cooldowns or per-rank values are chosen here. Rework individual cards and permanent nodes through the Card Editor/migration workflow.
 
 **[APPROVED first-visual-pass direction; not visually accepted]** The footprint should feel complete rather than a plain telegraph. Explore a minimal missile-sprite icon or small formation inside the shape, and/or descending lines carrying a silhouetted missile toward the area. Keep the treatment creative but restrained, with no implied exact landing sites and no density dots/shading. Motif choice and motion need a reviewable first visual pass; this approval does not accept a finished design. Player-owned targeting remains distinct from red hostile danger.
 
-#### Superseded SWP implementation — reference only
-The following orbital behavior and values describe the existing implementation, not the approved replacement.
-**Role:** long orbital incision across the ground. **NVN:** free.
-
-Release casts the full available path length. An orbital emitter pivots its barrel and sweeps a visible incision across the ground. The preview shows the true maximum path and all branches. Ordinary casts leave no persistent decal.
-
-| Base | |
-| :---- | :---- |
-| Damage | 460 |
-| Geometry | 420 length, 14 half-width |
-| Cycle | 9 s |
-
-| Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
-| :---- | :---- | :---- | :---- |
-| PWR | | range 1400 | none named |
-| GEN | Same-path recasts (O-13) | 12 activations (Sunshard) | Refraction |
-| AUX | More stored manual charges | | none named |
-
-**Legendary, Refraction:** fires extra paths in a narrow arc; all paths preview. Applies to Automation.
-
-**Mythic, Sunshard:** replaces Refraction's paths with more full-strength paths and raises maximum range and damage. Recasts remain.
-
-**Deprecated Automation reference (remove separate card/behavior; retain this record):** strikes random enemy positions and formations at reduced damage and geometry. Recasts and Refraction apply. Geometry is 60% width and length (provisional; not yet in the Card Editor).
+**Implementation status:** the game still uses the superseded orbital-sweep behavior until the approved missile redesign is implemented. Historical values and card definitions are not current design requirements.
 
 ### NAM, Nevenium Attractor Module [BUILT, provisional tuning]
 **Role:** attract, siphon NVN, then detonate. **NVN:** yes (§4). Manual only. This replaces capture/mass with a playable siphon implementation. Base-system values are provisional; Card Editor text/stat-row migration remains O-37.
@@ -352,7 +315,7 @@ Against Conclave, hitting the brain siphons its network; hitting a subordinate s
 
 **[APPROVED recovery balance target; not implemented as accepted tuning]** Base NAM begins relatively ineffective at recouping its cost; permanent nodes improve recovery. A well-placed developed NAM should ideally recoup most of its cost. Perfect use against a rich Conclave network may recover its full cost and a small surplus. This is a tuning target, not a guaranteed refund or a new extraction cap; depleted-target conservation still applies.
 
-**Values and upgrades:** base damage, siphon rates, resistance curves, duration, explosion growth and limits require balance work (O-37). Capture/mass-based PWR, GEN, AUX, Event Horizon, Tidal Lock, Singularity and permanent-node effects need review against this model. Do not invent replacement card values or silently retain capture-based mechanics. Card values remain owned by the Card Editor. NAM is never automated.
+**Values and upgrades:** base damage, siphon rates, resistance curves, duration, explosion growth and limits require balance work (O-37). Capture/mass-based cards and permanent-node effects need migration against this model. Do not invent replacement card values or silently retain capture-based mechanics. Card values remain owned by the Card Editor. NAM is never automated.
 
 ### DRN, Drone Array [APPROVED redesign; not implemented]
 **Shared path roles:** see §5; the earlier weapon-specific PWR/GEN/AUX proposal is superseded. Barrier/network/efficiency details are editor-owned enhancements, not separate path definitions. Existing orbit/count/cadence effects require redesign rather than automatic numeric reuse.
@@ -361,38 +324,14 @@ Against Conclave, hitting the brain siphons its network; hitting a subordinate s
 
 **Active:** toggled on/off, drains NVN while active and forms a drone barrier network. Drones fan out into a complete perimeter around the player and interlock via NVN links, visually akin to Conclave links. The barrier destroys incoming projectiles and damages/slows enemies crossing it. Upgrades increase the potency of these effects; no potency values are chosen here. Drones hover above the ground so enemies/projectiles visibly pass beneath the drone bodies; the effective barrier lies in the links, not the elevated bodies. The formation may rotate and adjust slightly so it does not look rigid; the superseded ground-laser orbit is not required. Incoming projectile destruction adds no per-interception fuel charge: only the ongoing active drain applies. Exact link geometry, following/rotation, activation/deactivation and projectile exceptions remain O-44. At empty fuel the active shuts down and stays off until explicitly reactivated. Passive sniper and active barrier coexist; separate Automation is deprecated.
 
-The rotating ground-laser presentation is superseded. Rework existing paths, Legendary/Mythic and permanent nodes for the barrier; do not silently reinterpret orbit-based values.
+The rotating ground-laser presentation is superseded. Rework individual cards and permanent nodes for the barrier; do not silently reinterpret orbit-based values.
 
-#### Superseded DRN implementation — reference only
-The following modes, values and upgrades describe the existing implementation, not the approved replacement.
-
-**Role:** passive sniper plus orbiting laser wall. **NVN:** free.
-
-Three modes:
-> * **Passive:** while owned, fires sniper bullets at the highest-health nearby target. Creates no area.
-> * **Manual:** drones orbit the player twice, lasering the terrain beneath them as a moving wall. Activation nullifies enemy projectiles for 0.25 seconds. Two seconds per orbit at base. No connecting line between drones.
-> * **Automation:** below.
-
-| Base | |
-| :---- | :---- |
-| Damage | 42 laser; sniper **[OPEN O-12]** |
-| Geometry | 190 reach, 5 half-width |
-| Cycle | 14 s |
-
-| Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
-| :---- | :---- | :---- | :---- |
-| PWR | | | none named |
-| GEN | | no count cap (engine budgets) | Diffraction |
-| AUX | One more orbit each | | none named |
-
-**Legendary, Diffraction:** nullifies (rank 1) or reflects (rank 2) hostile projectiles anywhere inside the orbit of manual drones and micro-drones.
-
-**Mythic, Lightcrown:** three concentric drone formations with more drones and more damage.
-
-**Deprecated Automation reference (remove separate card/behavior; retain this record):** a smaller, permanent ring of micro-drones around the player at reduced damage, continuous, without the 0.25 s projectile nullification.
+**Implementation status:** the game still uses the superseded orbiting ground-laser deployment until the approved linked-barrier redesign is implemented.
 
 ### CLR, Concurrent Limit Removal [BUILT]
 **Role:** charged fan. **[BUILT]** Bypasses Bulwark shields entirely (§11). **NVN:** yes (§4).
+
+**System limits:** maximum reach 1200 and fan arc 170° remain the current documented limits pending balance review; per-rank values are editor-owned.
 
 Current input holds to charge and releases a destructive fan. **[APPROVED revision; not implemented]** Full charge must remain cancellable rather than force a discharge; mouse confirmation/cancellation is owned by §3. The preview shows full reach, a growing charged inner sector and a step-by-step ticker. Base full-charge time is 1.50 s; nothing reduces it below 0.50 s.
 
@@ -401,18 +340,6 @@ Current input holds to charge and releases a destructive fan. **[APPROVED revisi
 | Damage | 640 at full charge |
 | Geometry | 360 reach, 40° arc |
 | Cycle | 9 s |
-
-| Path | Milestones (ranks 3 / 6 / 9) | Limit | Legendary |
-| :---- | :---- | :---- | :---- |
-| PWR | | range 1200, arc 170° | Delta P |
-| GEN | | no count cap (engine budgets) | none named |
-| AUX | Shorter full-charge time, reaching 0.50 s at rank 9 | | none named |
-
-**Legendary, Delta P:** breaking a shield relays fracture pressure into nearby shields and exposed units.
-
-**Mythic, Culmination:** CLR executes several times per cast.
-
-**Automation:** none.
 
 ## 7. OVR, Overdrive Time Dilation [BUILT]
 An ability for rapid repositioning and burst damage inside a time-dilation bubble.
@@ -430,7 +357,7 @@ An ability for rapid repositioning and burst damage inside a time-dilation bubbl
 
 ## 8. Drafts and universal cards
 ### Drafts [BUILT]
-> * Each level-up offers three cards by default. Dyson Swarm, Dyson Sphere and the permanent Possibility node each add one, for a maximum of six.
+> * Each level-up offers three cards by default. Editor-authored card effects and permanent upgrades may increase choices, up to six; individual bonus values and prerequisites are not duplicated here.
 > * Offers are reshuffled on each new draft, but positions and number-key mapping stay fixed while one draft is open.
 > * Weapon affinity: a weapon's offer weight grows 20% per invested upgrade, capped at 3×. Cards show affinity without making offers deterministic.
 > * **Displayed quality names:** Planetary, Stellar, Cluster, Intergalactic, Supercluster, Cosmic are the approved names corresponding to the internal discussion shorthand Common, Uncommon, Rare, Epic, Legendary, Mythic respectively. Internal shorthand is not a request to rename the presentation back. Ordinary repeatable quality is Common–Legendary (Planetary–Supercluster), not Mythic/Cosmic or Omniversal. Transformative card kinds have fixed authored ranks/power; Omniversal is not an ordinary random-quality roll.
@@ -449,22 +376,14 @@ Roll only among ordinary qualities at or above the authored minimum, retaining t
 | Family | Effect |
 | :---- | :---- |
 | Precision | Critical chance and critical damage for all weapons. Base crit chance 5% (provisional). |
-| Accumulation | EXP and NVN collection radius only. Leads to two universal Legendaries (below). |
+| Accumulation | EXP and NVN collection radius only; collection upgrades may extend to arena-wide collection under §4. |
 | Assimilation | EXP gain only. |
 | Vitality | Maximum health and regeneration. |
 | Plating | Percentage mitigation and flat damage reduction. |
 | Mobility | Player speed only. |
-| Precognition | Better rarity weights; ten upgrades. |
+| Precognition | Better rarity weights; individual ranks/values are editor-owned. |
 | Convergence | All-weapon percentage damage, available after an ordinary family is mastered. |
 | Nevenite recovery | Passive and active recovery (§4). **[APPROVED]** |
-
-### Universal Legendaries and Mythic [BUILT]
-| Card | Kind | Rule |
-| :---- | :---- | :---- |
-| Dyson Swarm | Legendary | +1 card choice for the run. |
-| Distant Accumulation | Legendary | Eligible after five Accumulation upgrades. Larger EXP and NVN collection radius. |
-| Arena Accumulation | Legendary | Eligible after Distant Accumulation. Arena-wide collection. |
-| Dyson Sphere | Mythic | Requires Dyson Swarm. +1 further card choice. No time gate. |
 
 ## 9. Permanent progression [BUILT] [OPEN O-15]
 96 permanent nodes bought with Echoes, displayed as a seven-sector astral diagram around a central Echo hub: six weapon sectors and one utility sector. Large translucent weapon symbols sit behind each sector over restrained stars and nebula. The view supports cursor-centered zoom, drag to pan, fit-all, sector focus and keyboard navigation, with a fixed node inspector.
@@ -722,10 +641,10 @@ The only place an open question is written. Inline tags point here by ID.
 | O-03 | Boss cadence | Roughly every 3 minutes is assumed by the soundtrack plan; the boss roster has no schedule. Set the schedule. |
 | O-04 | NVN costs | Provisional: SLC 30, CLR 50, NAM 75, OVR 100. |
 | O-05 | NVN recovery values | Passive accumulation rate and active drop-rate/amount gains, for cards and nodes. |
-| O-07 | Missing per-rank values | **Placeholder in game (2026-10-30):** SLC GEN gives 1 / 2 / 3 arrival echoes at ranks 3 / 6 / 9, each repeating the arrival blast at 50%, 0.15 s apart; other ranks add nothing yet. Replace with Card Editor values. Secondary effects mentioned on cards (BMR round speed, NAM core travel speed, DRN sniper projectile speed, CLR rupture delay, SLC echo delay) have no values and are not implemented. Card Editor stat rows are the authoritative per-rank values. PWR rows match the game exactly; every GEN card's rows still include CYCLE (cooldown), which differs from GEN's thematic focus, and every AUX card has no rows. Until the editor is updated, the game keeps the old cycle rate on AUX and none on GEN, so GEN cards show a count change only. |
-| O-08 | Missing path Legendaries | Each path needs one Legendary. Ten candidates exist in the Card Editor, inactive. |
+| O-07 | Missing card data and migration | Resolve missing per-rank/milestone values, minimum-tier fields and old path-role mappings in the Card Editor with Claude. Do not invent values in code or duplicate card stat rows here; preserve historical discrepancies in audit/migration reports. |
+| O-08 | Missing path Legendary assignments | Complete editor-owned path assignments with Claude. Unassigned Legendaries stay unavailable under §5; the design doc does not maintain a candidate-card catalog. |
 | O-12 | Weapon balance | Base values are pre-balance; DRN sniper damage is unset. One pass after all weapons and paths are implemented. |
-| O-13 | Superseded SWP GEN values | **Placeholder in game (2026-10-30):** SWP GEN gives 1 / 2 / 3 same-path recasts at ranks 3 / 6 / 9 at the existing 0.15 s interval; other ranks add nothing yet; Refraction unlocks at SWP GEN 10. Historical orbital question superseded by the missile redesign (§6). Replacement GEN and other path values must come from the Card Editor after O-45 design decisions. |
+
 | O-14 | OVR | NVN drain rate and in-run acquisition-card eligibility/rarity/values; acquisition via card is approved in §7. |
 | O-15 | Permanent tree rework | The node tree needs serious reworking, including whether routes follow PWR / GEN / AUX. |
 | O-16 | Needle rosters | Counter scoring, tie-breaking and whether rosters refresh after later upgrades. |
@@ -739,7 +658,7 @@ The only place an open question is written. Inline tags point here by ID.
 | O-25 | Fallback order | The code trims cosmetics, then cuts the population limit directly; internal resolution is not in that loop. Revisit after the real-device benchmark (plan step 3). |
 | O-26 | Card count | The visual review has 61 designs (44 active, 17 catalog-only); revision 34 checks cover 45 definitions; the Card Editor has 61 cards (44 active). Reconcile. |
 | O-27 | Card art generator | Card art claims to be generated by a script that was never exported. Card art can only be edited by hand until it is recovered or rebuilt. |
-| O-28 | SLC charges | One charge at base and a second from Long Goodbye. An older version said two at base. Confirm. |
+| O-28 | SLC base charges | Confirm one base charge versus the older two-charge baseline; extra-charge card effects are editor-owned. |
 | O-29 | Omniversal | Distinct transformative card tier/type above Mythic, with specific cross-weapon Mythic prerequisites and drafted acquisition defined in §5. Define exact recipes, offer weight, rank requirements and effects; no offers should be enabled without defined recipes. |
 | O-30 | Opening timing and first encounter | Set shot durations within the approved ~20-second cinematic target, short-movement threshold, guidance inactivity-timer start, needle placement bounds, triangulation timing/behavior, sensor-needle submergence timing, Shard-wave count/release rate and transition to normal spawning. Define whether triangulation has physical effects. Set the precise space-to-ground cut and capsule exit/player-ready timing; release-to-rearm is already approved in §2. |
 | O-31 | Opening diagnostics and mission records | Write the diagnostic lines and establish sensor baselines/anomalies. Choose the initial fictional year after 2200. Define periodic-save cadence and any remaining interruption/recovery edge cases. These new records do not yet define changes to Echoes or in-run NVN. |
@@ -770,10 +689,10 @@ The only place an open question is written. Inline tags point here by ID.
 Kept for reference only; not in the game.
 > * Hybrid cards: Vector Rail (BMR + SLC), Event Gate (NAM + CLR), Orbital Cage (SWP + DRN) and Tidal Shear (NAM + SWP).
 > * NAM Automation.
-> * Separate DRN/SWP Automation: deprecated for now; historical behavior retained under §5 and §6 in case a future form is approved.
+> * Separate DRN/SWP Automation: deprecated for now; generic historical behavior retained under §5 in case a future form is approved.
 
 ## Appendix A. Permanent node roster [OPEN O-15]
-The following legacy node/card names and values are retained as reference pending Card Editor/tree migration; they are not exceptions to the current PWR / GEN / AUX path labels. Do not rename editor-owned nodes by hand.
+The following legacy permanent-node names and values are retained pending the separate §9 tree review; draft-card definitions have been removed from weapon sheets. These are node references pending migration, they are not exceptions to the current PWR / GEN / AUX path labels. Do not rename editor-owned nodes by hand.
 Each weapon: two routes (A and B) and one shared apex (P). A1 to A3 and B1 to B3 are foundations, A4, A5, B4 and B5 are specializations, A6 and B6 are masteries.
 
 ### BMR: Penetration / Ballistics

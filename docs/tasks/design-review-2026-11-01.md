@@ -17,10 +17,12 @@ Documentation branch: `gpt/design-review-nov1`, based on PR #8. PR #9 remains a 
 - [ ] Continue in document order through controls, resources, paths/weapons, OVR, drafts/progression, world, enemies/bosses, presentation/audio and performance.
 
 ## Implementation backlog
+- [ ] Apply shared GEN generative functionality to output/count and/or activation frequency, with editor-owned effects/values. This supersedes the narrower GEN-speed-only wording; PWR damage/AUX special enhancements unchanged.
+- [x] Remove duplicate draft-card catalog from active design: named weapon/universal cards and milestone tables removed, reusable contracts/system limits retained, generic deprecated Automation reference preserved. Historical reports and card source data untouched. Review permanent-node appendix separately in §9.
 - [ ] Apply shared PWR direct damage/GEN activation speed/AUX special enhancements across all weapons, superseding earlier per-weapon role proposals. Claude/editor audit must resolve old mapped effects/labels; do not invent rank values.
 - [ ] BMR: permanently free firing, useful base form, NVN damage/small armor penetration, tight fan with shared/overlapping extra projectiles and editor-defined widening milestone.
 - [ ] Reconcile intended enemy armor with provisional unmerged code before adding BMR penetration or another damage-reduction layer. Evidence: responseArmorDamage in system-response.js uses family armor plus elite bonus, counter-source bypass; convergence-enemies.js invokes it. User describes intended armor as not yet implemented. No complete design/human acceptance inferred.
-- [ ] Decide documentation boundary for named cards/milestones/node rosters; retain existing references until approved removal. Card Editor remains authoritative, historical audits retained.
+- [x] Draft-card documentation boundary applied; permanent-node roster remains for §9 review. Card Editor remains authoritative; historical audits retained.
 - [ ] Roll ordinary quality at/above editor-authored minima with eligible relative weights, apply authored offset without exceeding Legendary/Supercluster; do not hard-code path-rank floors. Offset values/application unresolved O-47.
 - [ ] At each path's rank 10, enable one-stat repeatable cards across the full Common–Legendary spectrum while retaining rank cap/milestone state. Define stats/gains/offer weights/editor data with Claude.
 - [ ] Keep named Legendary/Mythic/Omniversal ranks/power authored, without ordinary random-quality scaling. Preserve displayed Planetary–Cosmic names; internal discussion shorthand is not a label rollback.
@@ -81,3 +83,5 @@ Tyler prefers all future repository tweaks online/cloud. This checkpoint uses Gi
 - [x] Linked §8 ordinary-tier/minimum/offset/repeatable rules recorded; actual minimums remain editor-owned. Next: resume §6 BMR base/NVN form and path identity, leaving detailed offset and post-cap stat values to editor/design O-47.
 
 - [x] BMR answers recorded; no independent per-weapon PWR/GEN/AUX definitions. Next: explain named-card duplication/ownership and agree design-doc boundary, then continue §6 SLC. Armor status discrepancy remains explicit for later enemy review.
+
+- [x] Approved card boundary applied and GEN generative role recorded. Next: §6 SLC/DSH, especially arrival safety, Interdict blocked-cast payment, charge baseline and terrain routing. No card effects/values to re-author here.
