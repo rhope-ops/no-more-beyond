@@ -7,7 +7,7 @@
     "core-collapse.published.json",
     "core-collapse.surge-original.json",
     "core-collapse.surge-reworked.json",
-    "great-red-silence.r1.json",
+    "great-red-silence.r2.json",
     "jovian-mass.r1.json",
     "kaleidoscope.r3.json",
     "tidal-dominion.r1.json"
@@ -422,173 +422,173 @@
       "channels": 2,
       "bytes": 152584
     },
-    "great-red-silence/drums-0-e1eb65e18f0a.flac": {
-      "sha256": "e1eb65e18f0a9b4c70f911c12785753a3a63937fbaa8f31de377ec0e579d403b",
-      "frames": 661500,
+    "great-red-silence/drums-0-e13adc138f1c.flac": {
+      "sha256": "e13adc138f1c16bfa6bcf283a9afea85c049698c3358adf3ef4429462a3268e9",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 989630
+      "bytes": 187761
     },
-    "great-red-silence/bass-0-1848a96d7f98.flac": {
-      "sha256": "1848a96d7f98b859df7c5ad29abdd7b2399540a1f93c79ffb07b4da7978e593e",
-      "frames": 661500,
+    "great-red-silence/bass-0-d0643d0c1144.flac": {
+      "sha256": "d0643d0c114478330cf26c6fe3cff904a84ea237bde90694b36de275975b9015",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 142321
+      "bytes": 182577
     },
-    "great-red-silence/harmony-0-a1a36e42536e.flac": {
-      "sha256": "a1a36e42536eb137bb20fcf7825de78bbb995f2e797dc5de9dede8d2c3a7c87f",
-      "frames": 661500,
+    "great-red-silence/harmony-0-1894537eeb3a.flac": {
+      "sha256": "1894537eeb3ac809f816229f0374db1210a2a5b9c881483af360d2633e61dcbf",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 468612
+      "bytes": 542267
     },
-    "great-red-silence/theme-0-557ab6978151.flac": {
-      "sha256": "557ab697815157f3d09a728846619677ad37d266588a57b1f76ca0d9e548d27c",
-      "frames": 661500,
+    "great-red-silence/theme-0-fd6c4a715387.flac": {
+      "sha256": "fd6c4a7153876b714c16fbba666636949df14f2960366bc294f457fb2a11e6d7",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 94105
+      "bytes": 491568
     },
-    "great-red-silence/aggression-0-01ae5b61b6a8.flac": {
-      "sha256": "01ae5b61b6a8118979bca03d35b07f80e4d0d16b50b10b06dc77d91d4c16fda3",
-      "frames": 661500,
+    "great-red-silence/aggression-0-aeeb645cebf4.flac": {
+      "sha256": "aeeb645cebf4d0991d685eb154e6644bba272ad10d95936a467fc91129afac81",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 135673
+      "bytes": 297337
     },
-    "great-red-silence/drive-0-4b068fac01c0.flac": {
-      "sha256": "4b068fac01c07428e34bb4ae86918d13dc6619183b099550dbb9b4a7e9e6d0ea",
-      "frames": 661500,
+    "great-red-silence/drive-0-dd11a655f26f.flac": {
+      "sha256": "dd11a655f26f61c305327cc8a44f8faccae449e912ab1c30905e26234cddb6eb",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 641734
+      "bytes": 493751
     },
-    "great-red-silence/space-0-59b01932d161.flac": {
-      "sha256": "59b01932d161035cc2231a528ab84acc448d4bae7f82e5af636f585852dabd5a",
-      "frames": 661500,
+    "great-red-silence/space-0-20686739210b.flac": {
+      "sha256": "20686739210b4a476d5592ab72bcdef32c319ed387f2ab8a2da91ccd2b1339fb",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 614534
+      "bytes": 929418
     },
-    "great-red-silence/drums-1-95efc84b6bdd.flac": {
-      "sha256": "95efc84b6bddcee431d3606d316c58d9d24adb4162a7ec7a2f5720f919d4df20",
-      "frames": 661500,
+    "great-red-silence/drums-1-7bca5ab5b893.flac": {
+      "sha256": "7bca5ab5b893cd643516a4becf693e9ea5cdc41f4aa6fbce53983df895f46e7d",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 989661
+      "bytes": 187590
     },
-    "great-red-silence/bass-1-5184893bd1a2.flac": {
-      "sha256": "5184893bd1a2326efaa8bdc6494a2b3d4883e709793b88c8c27990cdc1972b2e",
-      "frames": 661500,
+    "great-red-silence/bass-1-efe433a198a1.flac": {
+      "sha256": "efe433a198a182f5c085229edb81c476cd5a7484590bd745751af4606de78a9f",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 157399
+      "bytes": 182607
     },
-    "great-red-silence/harmony-1-0a2ca521da49.flac": {
-      "sha256": "0a2ca521da4962f915d202635276ccafa4af1102619f7f6203657969c1c82f9e",
-      "frames": 661500,
+    "great-red-silence/harmony-1-7dadefe5aead.flac": {
+      "sha256": "7dadefe5aead26a39072bca193b7b4ce5c0cabc0531bd2b89aecbe279e52b0c5",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 461204
+      "bytes": 542153
     },
-    "great-red-silence/theme-1-e8c6c157cac0.flac": {
-      "sha256": "e8c6c157cac06baa0cbfde7fb514719cc48afbd5b4cef9630af3ba6a6a9dc7b0",
-      "frames": 661500,
+    "great-red-silence/theme-1-b736bd3c7eb8.flac": {
+      "sha256": "b736bd3c7eb87c15b2c2a40720f43b346bc924a97628733ef0952a2c4d420505",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 310658
+      "bytes": 491545
     },
-    "great-red-silence/aggression-1-8b8ca86fbab0.flac": {
-      "sha256": "8b8ca86fbab0563b58491ed1db8d228756fddf017687644e1edb2450e4c7585d",
-      "frames": 661500,
+    "great-red-silence/aggression-1-df8ace173798.flac": {
+      "sha256": "df8ace173798519c3bc1fc0f534bea9d30039ae641c119380943b00a82b5464d",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 135307
+      "bytes": 297406
     },
-    "great-red-silence/drive-1-dc0e9ebaf4fb.flac": {
-      "sha256": "dc0e9ebaf4fbd8ab3b4e314f1b25b3bc9749fa39ff8cc8517b9c6f18c9ca3802",
-      "frames": 661500,
+    "great-red-silence/drive-1-33d02a8b3b46.flac": {
+      "sha256": "33d02a8b3b462bbb5739c679329f75f3a97f294ab8ca60ea6ba99f31a14b34d9",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 641423
+      "bytes": 493286
     },
-    "great-red-silence/space-1-1b579b74079b.flac": {
-      "sha256": "1b579b74079b862dd16ac70ff144be48c1f1715368f9ac825345a17e0c5373f0",
-      "frames": 661500,
+    "great-red-silence/space-1-e47edff0c44e.flac": {
+      "sha256": "e47edff0c44ee8e21a53026c628712ba31b518070f827938439d0068b6a8cdc4",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 614273
+      "bytes": 929314
     },
-    "great-red-silence/drums-2-0c877bf20e65.flac": {
-      "sha256": "0c877bf20e651b755f1a68309f2e68b8feafa30a8692279e341f4484a60c9804",
-      "frames": 661500,
+    "great-red-silence/drums-2-ebd4022d0154.flac": {
+      "sha256": "ebd4022d0154ce6973769f11f33a273cf0efd28557c4ec30071c2a7a0b272daf",
+      "frames": 814153,
       "channels": 2,
-      "bytes": 989993
+      "bytes": 187388
     },
-    "great-red-silence/bass-2-1848a96d7f98.flac": {
-      "sha256": "1848a96d7f98b859df7c5ad29abdd7b2399540a1f93c79ffb07b4da7978e593e",
-      "frames": 661500,
+    "great-red-silence/bass-2-eb1a3e471cdd.flac": {
+      "sha256": "eb1a3e471cdd527e5c3e5d3ca13a214278b92ba91b45f547042e93e7d533c493",
+      "frames": 814153,
       "channels": 2,
-      "bytes": 142321
+      "bytes": 182606
     },
-    "great-red-silence/harmony-2-a1a36e42536e.flac": {
-      "sha256": "a1a36e42536eb137bb20fcf7825de78bbb995f2e797dc5de9dede8d2c3a7c87f",
-      "frames": 661500,
+    "great-red-silence/harmony-2-544175a52930.flac": {
+      "sha256": "544175a52930fc1f89be2087b6b0ce762fea9a29044ac6c404d132bad93864fc",
+      "frames": 814153,
       "channels": 2,
-      "bytes": 468612
+      "bytes": 541854
     },
-    "great-red-silence/theme-2-537696d1b421.flac": {
-      "sha256": "537696d1b421dd7ab0aa2c7f60b06b34c8696733fdd7d5fcdab2ceb2009aa56f",
-      "frames": 661500,
+    "great-red-silence/theme-2-b9e3f10db187.flac": {
+      "sha256": "b9e3f10db187149b1cacfc48f0e1c442ce77195776d7b4ae683fcee6c73e4b3d",
+      "frames": 814153,
       "channels": 2,
-      "bytes": 103749
+      "bytes": 491582
     },
-    "great-red-silence/aggression-2-14106d85fd40.flac": {
-      "sha256": "14106d85fd407bf82a0fc603c56ff58c423e6f1b337ef88542e30a4e0dcf5479",
-      "frames": 661500,
+    "great-red-silence/aggression-2-aec6876cedb2.flac": {
+      "sha256": "aec6876cedb25471103c899785ca73d21ecc18a3fafe72b71e308c37a4a2a324",
+      "frames": 814153,
       "channels": 2,
-      "bytes": 133997
+      "bytes": 297373
     },
-    "great-red-silence/drive-2-cc0b81515df1.flac": {
-      "sha256": "cc0b81515df16525709ce897aace69e44a350c11c6936a5f6e37c4bc661fbd69",
-      "frames": 661500,
+    "great-red-silence/drive-2-5f5b0e020ba0.flac": {
+      "sha256": "5f5b0e020ba09dc4ad14c7b0bc8178f28ca894743778a84ec07485131b6ae816",
+      "frames": 814153,
       "channels": 2,
-      "bytes": 641713
+      "bytes": 493378
     },
-    "great-red-silence/space-2-fc57113067c0.flac": {
-      "sha256": "fc57113067c00d8661bb8e4c2ad0a57c2e0fbe7fde3d0c7720eb8345f83e6116",
-      "frames": 661500,
+    "great-red-silence/space-2-95e8263f6b8d.flac": {
+      "sha256": "95e8263f6b8d0d9f77f25d08d7cd42655e8698261ad9de3efd2f4e4633c96b91",
+      "frames": 814153,
       "channels": 2,
-      "bytes": 614493
+      "bytes": 929518
     },
-    "great-red-silence/drums-3-78366afb03e0.flac": {
-      "sha256": "78366afb03e097e0ebb59bc5d8e8e9dfd244670e01abb3cda7fba3a38d16bbf2",
-      "frames": 661500,
+    "great-red-silence/drums-3-509d47c95aee.flac": {
+      "sha256": "509d47c95aeed5f28499cf6ef20dbb678fad6034a8f21e2debc04147aae741e6",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 989516
+      "bytes": 187603
     },
-    "great-red-silence/bass-3-5184893bd1a2.flac": {
-      "sha256": "5184893bd1a2326efaa8bdc6494a2b3d4883e709793b88c8c27990cdc1972b2e",
-      "frames": 661500,
+    "great-red-silence/bass-3-6c05dad32fa7.flac": {
+      "sha256": "6c05dad32fa734842be83f7233387bbd05fca279ddc35fb506a0d43862fdd141",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 157399
+      "bytes": 182621
     },
-    "great-red-silence/harmony-3-0a2ca521da49.flac": {
-      "sha256": "0a2ca521da4962f915d202635276ccafa4af1102619f7f6203657969c1c82f9e",
-      "frames": 661500,
+    "great-red-silence/harmony-3-8972a8835141.flac": {
+      "sha256": "8972a883514163ddf81bd8a05ef3aa1dda810a6cd0cb326ae59c097d7613a62a",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 461204
+      "bytes": 541981
     },
-    "great-red-silence/theme-3-a75e7805ae57.flac": {
-      "sha256": "a75e7805ae5788ec5d9e6024f8b5db06ec6cc4543dc369b6858565f9f287690f",
-      "frames": 661500,
+    "great-red-silence/theme-3-411915a43914.flac": {
+      "sha256": "411915a4391425360cda9a84b4fc9bb63f3d5d00a3a5637d796d8c0fb6caf9e5",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 319883
+      "bytes": 491574
     },
-    "great-red-silence/aggression-3-23112788f0fa.flac": {
-      "sha256": "23112788f0facd2c13ace05c67ebba92c4f04dd3dc2aefda23216cda61c53196",
-      "frames": 661500,
+    "great-red-silence/aggression-3-038313f3e870.flac": {
+      "sha256": "038313f3e87041464a46f5aee6fbffe052a9e64e98d79b2f3d65616bbc8af684",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 133868
+      "bytes": 297336
     },
-    "great-red-silence/drive-3-33e98b08b751.flac": {
-      "sha256": "33e98b08b75135035a81e82d0de6375a7e7a45926e5af99147114d93c7430f30",
-      "frames": 661500,
+    "great-red-silence/drive-3-dcb578004dfb.flac": {
+      "sha256": "dcb578004dfbcc41cb19eb1dd06f514b5bfc0b005836e41a476b353051d0d656",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 642073
+      "bytes": 493435
     },
-    "great-red-silence/space-3-1919159aa200.flac": {
-      "sha256": "1919159aa200315f1e4815f0cb370ef4345bc82f29a37036edca2350032ffcbd",
-      "frames": 661500,
+    "great-red-silence/space-3-49b99e4f522a.flac": {
+      "sha256": "49b99e4f522a4bad13e834ba5ed060af4637a1dc6318c8a8cc7efa92811f2954",
+      "frames": 814154,
       "channels": 2,
-      "bytes": 614307
+      "bytes": 929229
     },
     "jovian-mass/drums-0-e62822926865.flac": {
       "sha256": "e62822926865e58d4eb03a5c4abd8e8c01917b7d7999dfa329398143f5f60a1f",

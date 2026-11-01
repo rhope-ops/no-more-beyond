@@ -347,3 +347,60 @@ def layered_song(kind):
     full = sum(mix.stems.values())
     gain = 0.82 / np.max(abs(full))
     return ({k: np.asarray(x * gain, np.float32) for k, x in mix.stems.items()}, mix, events)
+
+def despair_song():
+    mix = Mix(104, 32)
+    beat = mix.beat
+    rng = np.random.default_rng(61121)
+    events = []
+    route = [(24, [48, 51, 55]), (20, [44, 48, 51]), (17, [41, 48, 53]), (19, [43, 50, 55])]
+
+    def veil(note, dur, attack=0.7, release=1.3):
+        t = np.arange(round(dur * SR)) / SR
+        f = note_hz(note)
+        x = sum((a * np.sin(2 * np.pi * f * 2 ** (c / 1200) * t + p) for c, p in [(-3, 0.2), (3, 1.1)] for a in [0.28]))
+        x += 0.12 * np.sin(4 * np.pi * f * t + 0.4) + 0.035 * np.sin(6 * np.pi * f * t)
+        return filt(x, 1050) * envelope(t, dur, attack, release)
+
+    def note(layer, n, at, length, amp, pan=0):
+        mix.put(layer, veil(n, length * beat + 1.5), at, amp, pan)
+        events.append({'layer': layer, 'midi': n, 'beat': at, 'beats': length})
+    for bar in range(32):
+        at = bar * 4
+        root, chord = route[bar // 2 % 4]
+        if bar % 2 == 0:
+            for pos, amp in [(0, 0.55), (0.8, 0.25)]:
+                d = 0.95
+                t = np.arange(round(d * SR)) / SR
+                p = 2 * np.pi * (33 * t + 29 * 0.09 * (1 - np.exp(-t / 0.09)))
+                x = (np.sin(p) * np.exp(-t / 0.24) + 0.15 * filt(rng.normal(size=len(t)), [80, 450], 'bandpass') * np.exp(-t / 0.08)) * envelope(t, d, 0.008, 0.3)
+                mix.put('drums', x, at + pos, amp)
+            note('bass', root, at, 6.5, 0.43)
+            for j, n in enumerate(chord):
+                note('harmony', n, at - 0.5, 7.7, 0.22, (j - 1) * 0.55)
+        if bar % 4 == 3:
+            d = 1.2
+            t = np.arange(round(d * SR)) / SR
+            x = filt(rng.normal(size=len(t)), [180, 1700], 'bandpass') * envelope(t, d, 0.12, 0.65) * np.exp(-t / 0.65)
+            mix.put('drums', x, at + 2, 0.075, -0.2)
+        if bar % 2 == 1:
+            note('aggression', root + 12, at - 0.25, 3.8, 0.18, -0.18)
+            note('aggression', root + 19, at + 0.25, 3.1, 0.08, 0.18)
+        if bar % 4 == 0:
+            d = 16 * beat + 2
+            t = np.arange(round(d * SR)) / SR
+            air = filt(rng.normal(size=len(t)), [100, 900], 'bandpass')
+            swell = np.sin(np.pi * np.clip(t / d, 0, 1)) ** 2
+            mix.put('space', air * swell, at - 2, 0.09, -0.55)
+            mix.put('space', filt(air, 500) * swell, at - 0.4, 0.07, 0.55)
+        if bar % 2 == 1:
+            d = 2.2
+            t = np.arange(round(d * SR)) / SR
+            drag = filt(rng.normal(size=len(t)), [700, 2300], 'bandpass') * envelope(t, d, 0.65, 0.9)
+            mix.put('drive', drag, at + 1, 0.035, (-1) ** (bar // 2) * 0.5)
+    for base in [0, 32, 64, 96]:
+        for pos, n, length, amp in [(2, 67, 3, 0.18), (6, 63, 4, 0.23), (12, 60, 5, 0.24), (20, 60, 3, 0.16), (24, 56, 3, 0.2), (28, 55, 3, 0.18)]:
+            note('theme', n, base + pos, length, amp, 0.05)
+    full = sum(mix.stems.values())
+    gain = 0.8 / np.max(abs(full))
+    return ({k: np.asarray(x * gain, np.float32) for k, x in mix.stems.items()}, mix, events)

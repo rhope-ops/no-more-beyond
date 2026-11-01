@@ -78,6 +78,9 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 
 ## Current task
 
+**Music branch checkpoint, November 1:** Great Red Silence r2 completely replaces its previous 192 BPM arrangement with a 104 BPM, 73.85-second despair cue. Current brief: `docs/tasks/soundtrack-handoff.md`. Other five songs unchanged. No gameplay edits or game release; push only `gpt/core-collapse-music`, PR #10.
+
+
 **Six-track workshop extension, November 1, 2026 — `gpt/core-collapse-music`, PR #10.** Current handoff: `docs/tasks/soundtrack-handoff.md`. Added layered Jovian Mass, Great Red Silence and hopeful Celestial Ascendant; all are listening drafts. Existing Core/Kaleidoscope/Tidal entries and audio are preserved exactly; original Jovian reference MP3s included. All sources and local previews included. Validation: 20 music tests, 180 complete runtime FLAC checks, 37 exact regenerated PCM parts and six-song browser playback. No game hook, Card Editor or playable-game publication change.
 
 **Complete soundtrack repository handoff, November 1, 2026 — `gpt/core-collapse-music`, PR #10.** Read `docs/tasks/soundtrack-handoff.md` first. All three current tracks, hashed section assets, local workshop, full-length downloads, portable synthesis and validation are included. New Core Collapse surge and current Kaleidoscope remain unapproved auditions; Tidal Dominion has Tyler's immediate listening approval and is preserved exactly. Historical Core fixtures are not current recommendations. No game hooks, release revision, Card Editor or playable-game publication changed. Next: Claude review/merge and editor/game integration per the handoff.

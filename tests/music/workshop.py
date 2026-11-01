@@ -70,7 +70,7 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Play',exact=True).click();page.wait_for_timeout(2600);assert float(page.locator('#seek').input_value())<5
  page.get_by_role('button',name='Pause',exact=True).click()
  page.screenshot(path=str(ROOT/'docs/music/workshop/workshop-tidal.png'),full_page=True)
- for song_id,title,lead in [('jovian-mass','Jovian Mass','Jovian statement'),('great-red-silence','Great Red Silence','Distant questions'),('celestial-ascendant','Celestial Ascendant','Ascendant motif')]:
+ for song_id,title,lead in [('jovian-mass','Jovian Mass','Jovian statement'),('great-red-silence','Great Red Silence','Falling lament'),('celestial-ascendant','Celestial Ascendant','Ascendant motif')]:
   page.locator('#songs [data-song='+song_id+']').click()
   page.wait_for_function("title=>document.querySelector('#title').textContent===title && !document.querySelector('#play').disabled",arg=title)
   assert page.locator('[data-layer]').count()==7

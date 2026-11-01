@@ -35,7 +35,7 @@ def main():
  del generated,tide,kaleidoscope_foundation,source
  for id in ['jovian-mass','great-red-silence','celestial-ascendant']:
   if id not in tracks:continue
-  current,_,_=C.layered_song(id)
+  current,_,_=C.despair_song() if id=='great-red-silence' else C.layered_song(id)
   for layer,x in current.items():
    m=tracks[id];expected=np.concatenate([sf.read(ROOT/'audio/music'/id/s['assets'][layer]['file'],dtype='int16',always_2d=True)[0] for s in m['sections']])
    pcm=np.round(x*32767).astype(np.int16);assert np.array_equal(pcm,expected),id+'-'+layer

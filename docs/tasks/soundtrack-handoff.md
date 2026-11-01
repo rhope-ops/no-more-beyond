@@ -8,10 +8,10 @@ Branch `gpt/core-collapse-music`, PR #10. The current review catalog is `data/mu
 | Kaleidoscope | Latest root–fifth–root theme remains a listening draft. |
 | Tidal Dominion | Explicitly approved immediately. All audio, levels, timing and assets are unchanged. |
 | Jovian Mass | New 160 BPM, 48-bar / 72-second layered development of the old slow gravity study. Original motifs, harmonic route and piano-to-bowed character retained; new percussion/pressure foundation. Audition pending. |
-| Great Red Silence | New 192 BPM double-time, 48-bar / 60-second layered development. Its old 96 BPM phrase pacing and piano questions remain broad. Audition pending. |
+| Great Red Silence | Entirely recomposed at 104 BPM, 32 bars / 73.85 seconds: death, despair and dread. Funeral heartbeat, sinking minor harmony, falling lament and slow abrasion replace all seven layers. Listening draft; user feedback pending. |
 | Celestial Ascendant | New 170 BPM, 48-bar / 67.76-second hopeful triumph cue: open major harmony, rising string-like motifs and unpitched starlight shimmer. Audition pending. |
 
-The two original Jovian MP3 studies are preserved as exact reference downloads in addition to the new layered arrangements. Older sparse piano is retained only for those Jovian identities; Celestial Ascendant uses no piano, bell, mallet, horn or shrill lead recipe. All audio is original project synthesis, with no reference-recording samples.
+The two original Jovian MP3 studies are preserved as exact reference downloads in addition to the new layered arrangements. Older sparse piano is retained only in Jovian Mass; the new Great Red Silence uses none; Celestial Ascendant uses no piano, bell, mallet, horn or shrill lead recipe. All audio is original project synthesis, with no reference-recording samples.
 
 ## Review and validate
 
@@ -29,4 +29,8 @@ Claude owns review/merge, explicit promotion of reviewed metadata, the Music Edi
 
 Hosting note: the Sites source Git endpoint enforces a 64 MiB per-push limit. This extension was uploaded as three song-sized asset commits followed by final metadata, without rewriting any pushed history. The final source tree matches the verified complete build exactly; no partial Site version was deployed.
 
-Published listening workshop: https://nmb-music-review.perkyhorse15.chatgpt.site, version 17, source 7dd234b2d92f745fce82f01c3eb8e9fa41fdd8e0. The repository preview uses the same audio and adapted local URLs. No playable-game publication is included.
+Previous listening publication (superseded by the Great Red Silence rework): https://nmb-music-review.perkyhorse15.chatgpt.site, version 17, source 7dd234b2d92f745fce82f01c3eb8e9fa41fdd8e0. The repository preview uses the same audio and adapted local URLs. No playable-game publication is included.
+
+Great Red Silence r2 source: `scripts/red_descent.py` in the source snapshot; portable `composition.despair_song()`. `rebuild_red_descent.py` supersedes the old three-song builder for this song. All other five songs were protected (207 files, unchanged hashes); all 28 replacement sections fully decoded. Existing original-study MP3 remains available as historical reference.
+
+Current Great Red Silence listening publication: version 18, source fb160be7b07e486d785d16cf6f1235db48c97657. Validation: 20 music tests; 180 fully decoded assets across nine manifests; 37 exact rebuilt PCM matches; six-song browser PASS; baseline and final game SMOKE PASS.

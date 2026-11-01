@@ -362,58 +362,58 @@
     {
       "id": "great-red-silence",
       "title": "Great Red Silence",
-      "tagline": "Vast storm \u00b7 distant questions \u00b7 unresolved wonder",
-      "summary": "The enigmatic Jovian study, now with independently layered propulsion. Its original piano questions and long harmonic turns remain spacious over a 192 BPM double-time engine, retaining the broad feel of the earlier 96 BPM study.",
+      "tagline": "Death \u00b7 despair \u00b7 dread",
+      "summary": "The opposite of Celestial Ascendant: the heavens offer no promise, no rescue, and no answer. A slow 104 BPM funeral heartbeat, sinking minor harmony and a falling lament build oppressive weight through silence and long fades. Entirely recomposed, with seven independent layers and a seamless loop.",
       "chapters": [
-        "Distant questions",
-        "Storm response",
-        "Empty horizon",
-        "Unresolved expansion / loop"
+        "The last light",
+        "No rescue",
+        "Below the horizon",
+        "Nothing answers / return"
       ],
       "layers": {
         "drums": {
-          "label": "Storm clock",
-          "sound": "Fast displaced kicks with a broad half-time backbeat."
+          "label": "Funeral heartbeat",
+          "sound": "Two soft low impacts every two bars, separated by silence."
         },
         "bass": {
-          "label": "Low circulation",
-          "sound": "A deep root/fifth current beneath the questions."
+          "label": "The weight below",
+          "sound": "Long sub-bass roots descend beneath the harmony."
         },
         "harmony": {
-          "label": "Cloud horizon",
-          "sound": "The original three-bar harmonic turns, held across the new clock."
+          "label": "Failing light",
+          "sound": "Dark sustained minor voicings with overlapping releases."
         },
         "theme": {
-          "label": "Distant questions",
-          "sound": "The original sparse piano phrases and answering space."
+          "label": "Falling lament",
+          "sound": "A deliberate falling phrase, held and repeated with breathing space."
         },
         "aggression": {
-          "label": "Storm response",
-          "sound": "A low chord-tone response, independently removable."
+          "label": "Burial pressure",
+          "sound": "Slow root/fifth swells add weight without a competing melody."
         },
         "drive": {
-          "label": "Cyclonic pressure",
-          "sound": "Quick hats and short storm-like percussion rolls."
+          "label": "Slow abrasion",
+          "sound": "Sparse, slowly fading noise drags; no fast hats or rolls."
         },
         "space": {
-          "label": "Red silence",
-          "sound": "Quiet low resonance and misted, unpitched air."
+          "label": "Nothing answers",
+          "sound": "Low, diffuse air swells around the empty spaces."
         }
       },
       "versions": [
         {
           "id": "audition",
-          "label": "First layered development",
-          "manifest": "data/music/great-red-silence.r1.json",
+          "label": "Descent / complete rework",
+          "manifest": "data/music/great-red-silence.r2.json",
           "download": "audio/music/audition/great-red-silence-audition-full.mp3",
           "stems": {
             "drums": {
               "download": "audio/music/audition/great-red-silence-audition-drums.flac",
-              "firstSound": 9.070294784580499e-05
+              "firstSound": 0.0005442176870748299
             },
             "bass": {
               "download": "audio/music/audition/great-red-silence-audition-bass.flac",
-              "firstSound": 0.00045351473922902497
+              "firstSound": 0.0
             },
             "harmony": {
               "download": "audio/music/audition/great-red-silence-audition-harmony.flac",
@@ -421,11 +421,11 @@
             },
             "theme": {
               "download": "audio/music/audition/great-red-silence-audition-theme.flac",
-              "firstSound": 0.0004761904761904762
+              "firstSound": 0.0
             },
             "aggression": {
               "download": "audio/music/audition/great-red-silence-audition-aggression.flac",
-              "firstSound": 0.1566439909297052
+              "firstSound": 0.0
             },
             "drive": {
               "download": "audio/music/audition/great-red-silence-audition-drive.flac",

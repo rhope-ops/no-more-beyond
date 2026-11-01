@@ -1,3 +1,5 @@
+**Great Red Silence r2:** fully recomposed at 104 BPM for death, despair and dread; all seven layers replaced. The other five songs are unchanged. See the current soundtrack handoff and `workshop/red-descent.json`.
+
 # Soundtrack and layer workshop
 
 Start with [the current six-track handoff](../tasks/soundtrack-handoff.md). It records the exact current audio, approval state, sources and remaining game/editor work.

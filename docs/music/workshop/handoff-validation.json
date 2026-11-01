@@ -13,10 +13,13 @@
   "currentCoreLayerApproved": false,
   "kaleidoscopeApproved": false,
   "tidalDominionApproved": true,
-  "siteVersion": 17,
-  "siteSourceCommit": "7dd234b2d92f745fce82f01c3eb8e9fa41fdd8e0",
+  "siteVersion": 18,
+  "siteSourceCommit": "fb160be7b07e486d785d16cf6f1235db48c97657",
   "siteURL": "https://nmb-music-review.perkyhorse15.chatgpt.site",
   "songs": 6,
   "originalStudyDownloads": 2,
-  "currentCoreLayerListeningStatus": "positively received; unchanged"
+  "currentCoreLayerListeningStatus": "positively received; unchanged",
+  "greatRedSilenceRevision": "r2-descent-audition",
+  "greatRedSilenceBPM": 104,
+  "otherFiveSongsUnchanged": true
 }
