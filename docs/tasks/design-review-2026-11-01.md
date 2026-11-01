@@ -17,6 +17,9 @@ Documentation branch: `gpt/design-review-nov1`, based on PR #8. PR #9 remains a 
 - [ ] Continue in document order through controls, resources, paths/weapons, OVR, drafts/progression, world, enemies/bosses, presentation/audio and performance.
 
 ## Implementation backlog
+- [ ] SLC: retain one base charge/sequential HUD recovery; in-run extra charge editor-owned, possible node charge not new approved tuning. No DSH fallback after SLC unlock.
+- [ ] SLC: valid-endpoint shimmer/blocking for terrain or immovable/immune enemies, allow translation across terrain/needles, prohibit arena exit, show paid stop at first Interdict intersection. Resolve already-inside-field and invalid shortened-endpoint cases O-41.
+- [ ] Verify user-reported SLC explosion-hit cooldown/NVN-refund Mythic in Card Editor/code. weapon-slc.js releaseSlice pays once; sliceCast adjusts recharge by explosion-area count via slcRefundPerEnemy; this owner does not establish NVN refund/Mythic binding. Do not invent a refund rate or silently declare it implemented. Preserve explicit exception to ordinary cooldown-only refund policy.
 - [ ] Apply shared GEN generative functionality to output/count and/or activation frequency, with editor-owned effects/values. This supersedes the narrower GEN-speed-only wording; PWR damage/AUX special enhancements unchanged.
 - [x] Remove duplicate draft-card catalog from active design: named weapon/universal cards and milestone tables removed, reusable contracts/system limits retained, generic deprecated Automation reference preserved. Historical reports and card source data untouched. Review permanent-node appendix separately in §9.
 - [ ] Apply shared PWR direct damage/GEN activation speed/AUX special enhancements across all weapons, superseding earlier per-weapon role proposals. Claude/editor audit must resolve old mapped effects/labels; do not invent rank values.
@@ -85,3 +88,5 @@ Tyler prefers all future repository tweaks online/cloud. This checkpoint uses Gi
 - [x] BMR answers recorded; no independent per-weapon PWR/GEN/AUX definitions. Next: explain named-card duplication/ownership and agree design-doc boundary, then continue §6 SLC. Armor status discrepancy remains explicit for later enemy review.
 
 - [x] Approved card boundary applied and GEN generative role recorded. Next: §6 SLC/DSH, especially arrival safety, Interdict blocked-cast payment, charge baseline and terrain routing. No card effects/values to re-author here.
+
+- [x] §6 SLC decisions recorded; O-28 resolved (one base charge). Next in order: SWP remaining base/NVN and activation/aim boundary questions, then NAM siphon specializations/accounting. Numeric/card details stay editor-owned.

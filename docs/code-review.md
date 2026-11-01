@@ -31,6 +31,8 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 
 ## Plan and progress
 
+- [x] November 1 SLC base charge/sequential recovery, paid Interdict truncation, valid-destination shimmer and no DSH fallback recorded. Reported hit-based NVN refund remains unverified migration work.
+
 - [x] November 1 duplicate draft-card catalog removed from design; shared contracts/limits and deprecated Automation concept retained. GEN broadened to generative functionality. Node appendix awaits §9 review.
 
 - [x] November 1 shared PWR-damage/GEN-activation-speed/AUX-enhancement rules and BMR refinements recorded; armor status and card-doc ownership boundary flagged.
