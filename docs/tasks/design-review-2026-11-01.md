@@ -17,7 +17,10 @@ Documentation branch: `gpt/design-review-nov1`, based on PR #8. PR #9 remains a 
 - [ ] Continue in document order through controls, resources, paths/weapons, OVR, drafts/progression, world, enemies/bosses, presentation/audio and performance.
 
 ## Implementation backlog
-- [ ] SWP: constant missile count/payment while resizing, minimum-size quick confirm, maximum octagon, inward-increasing side complexity only (no density fill/impact preview), random area impacts. Side-step progression still requires approval O-45.
+- [ ] Build reviewable SWP visual prototype: approved 8/12/16/24/32/48… side stages, provisional thresholds, minimal interior missile/formation and/or descending silhouette paths. No exact-impact preview or density fill. Random centres inside polygon; edge splash may extend outside.
+- [ ] Interception feedback: random cancelled sites become blue/green safe hexes; show upward player missiles, no offscreen interception explosion/animation, no replacement sites or survivor retargeting.
+- [ ] DRN formation permits slight rotation/adjustment; destroying projectiles uses no additional fuel beyond ongoing drain.
+- [ ] SWP: constant missile count/payment while resizing, minimum-size quick confirm, maximum octagon, inward-increasing side complexity only (no density fill/impact preview), random area impacts. Side stages approved for prototype; thresholds/higher-complexity mapping remain O-45.
 - [ ] SWP optional passive barrage interception: random reduction of incoming impact sites, absent at initial unlock. Define amount/timing/readable telegraph removal and all bound interactions O-45.
 - [ ] DRN complete perimeter: destroy incoming projectiles, damage/slow crossing enemies, upgrade potency; free sniper passive. Resolve geometry/follow and exceptional-projectile behavior O-44.
 - [ ] NVN economy: node-based starting reserve/passive recovery, lower ordinary drops supporting regular judicious casts, NAM recovery progression/conservation. No numeric card values selected.
@@ -52,3 +55,5 @@ Tyler prefers all future repository tweaks online/cloud. This checkpoint uses Gi
 - [x] §4 NVN economy direction and linked §6 DRN/SWP redesign recorded; separate Automation deprecated, historical references retained. Next: focused missile/barrier recommendations and decisions, then resume §5 path rules. Values remain open.
 
 - [x] SWP payload/preview/interception and DRN projectile-defense answers recorded; side-step alternatives are suggestions only. Complete DRN perimeter interpreted from affirmative answer; user may correct. Next discussion: side progression and unresolved geometry/interception boundaries, then §5 path rules.
+
+- [x] SWP side stages/visual-pass direction/edge splash/safe interception and DRN slight-motion/no-extra-fuel decisions recorded. Next: resume §5 path structure, base/NVN upgrade application and Legendary/Mythic gates. No visual prototype or gameplay was built in this documentation checkpoint.
