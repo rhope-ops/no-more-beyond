@@ -128,3 +128,5 @@ A full rewrite is not recommended: the game works, and incremental consolidation
 - [x] Final readiness checks: smoke; 55 focused checks; seven repeated reference scenarios; basic equivalence; twelve save traces; six exact artillery pixel phases; conformance; early-fractal lifecycle; normal-start resource ledger and localhost link. Detailed references, noisy performance samples, manual reviews and next-stage gates are in the rebuild audit.
 
 **Additional isolated hardening (user-authorized unattended block):** baseline smoke/55 checks pass; a new repeat-stable DRN subsystem trace/profile isolates reflection/sniper allocation. Work is tracked in `docs/tasks/isolated-hardening.md`; this reopens measured work without changing the parent readiness checkpoint or card/balance decisions.
+
+- [x] Additional isolated DRN hardening: measured object/Set reuse, first-hit candidate query, exact repeated traces, eight lifecycle contracts, 6,000-query oracle, 12,000 grid operations, smoke/basic/broad equivalence and required rifle benchmark. Evidence in `docs/audit/isolated-hardening/README.md`. Further recycled-owner/Prime-registration checks remain active.

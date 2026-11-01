@@ -5,8 +5,8 @@ User authorized an additional 2–3-hour unattended engineering block after the 
 ## Authorized package
 
 - [x] Verify baseline smoke and focused behavior (SMOKE PASS, 55 checks).
-- [ ] Profile current DRN sniper/reflection churn with actual admission and collision paths; separate ordinary use from deliberately dense diagnostics. Preserve existing stats and specialization behavior.
-- [ ] If measurements justify it, implement bounded projectile reuse with explicit reset, expiry, eviction and run-reset contracts; verify exact targeting, hit history and update order.
+- [x] Profile current DRN sniper/reflection churn with actual admission and collision paths; separate ordinary use from deliberately dense diagnostics. Preserve existing stats and specialization behavior.
+- [x] If measurements justify it, implement bounded projectile reuse with explicit reset, expiry, eviction and run-reset contracts; verify exact targeting, hit history and update order.
 - [ ] Exercise grid membership/dirty updates and collision candidates across movement, birth, death, emergence, recycling and large-enemy handling. Fix only confirmed defects; do not change targeting or collision order as an optimization.
 - [ ] Run long-cycle response/entity/resource lifecycle checks, especially reused references and committed attacks.
 - [ ] Validate coherent checkpoints, record rejected experiments honestly, update handoff and open a successor review PR against `gpt/combat-systems`.

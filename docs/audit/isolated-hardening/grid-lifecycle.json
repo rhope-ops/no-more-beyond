@@ -1,0 +1,16 @@
+{
+  "working": {
+    "phases": {
+      "births": 1573,
+      "deaths": 1333,
+      "moves": 5335,
+      "clears": 1333,
+      "live": 240,
+      "cells": 107,
+      "pooled": 0,
+      "dirty": 0
+    },
+    "errors": [],
+    "digest": "385d99ef3e1e8cfd"
+  }
+}

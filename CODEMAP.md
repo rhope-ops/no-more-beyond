@@ -112,7 +112,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 31 | `convergence-art.js` | 6 | 11 | 1 |
 | 32 | `memory.js` | 17 | 20 | 0 |
 | 33 | `pyramid-data.js` | 18 | 0 | 0 |
-| 34 | `design.js` | 14 | 19 | 0 |
+| 34 | `design.js` | 13 | 18 | 0 |
 | 35 | `drafting.js` | 13 | 22 | 0 |
 | 36 | `card-copy.js` | 12 | 4 | 1 |
 | 37 | `astral.js` | 18 | 19 | 0 |
@@ -127,7 +127,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 46 | `weapon-slc.js` | 6 | 11 | 0 |
 | 47 | `weapon-swp.js` | 10 | 20 | 0 |
 | 48 | `weapon-nam.js` | 11 | 25 | 0 |
-| 49 | `weapon-drn.js` | 6 | 12 | 0 |
+| 49 | `weapon-drn.js` | 8 | 18 | 0 |
 | 50 | `weapon-clr.js` | 7 | 18 | 0 |
 | 51 | `system-response.js` | 19 | 28 | 0 |
 | 52 | `system-world.js` | 31 | 47 | 0 |

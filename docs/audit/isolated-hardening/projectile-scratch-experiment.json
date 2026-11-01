@@ -1,0 +1,2608 @@
+{
+  "reference": "371cba8",
+  "sourceHashes": {
+    "weapon-drn.js": "dc4c9492208913d697b0cf5537f9fdf401155836465b9bd176e34af39586cebb",
+    "design.js": "f240fca4c78eb29b3a512bc0ce3280aef89bd1956020715b71dea259cdaaaebd",
+    "index.html": "98e9c00a1bf4f6f8c6ce03c78749748f845e84e633b0d9d709a0c468d0eeab87"
+  },
+  "note": "DRN subsystem, actual Diffraction unlock, twelve Conclave pulse sources and 600 fixed-health targets. Nominal pulses follow 3.4s cadence; dense diagnostic forces 120 fireConclave calls from those twelve sources per .5s, retaining existing hostile/reflection budgets. 240 warmup + 1800 measured ticks, no drawing measured. Headless CPU/allocation only.",
+  "results": {
+    "nominal": {
+      "reference": [
+        {
+          "meanMs": 0.006833333273728689,
+          "p95Ms": 0.09999996423721313,
+          "behavior": {
+            "tick": 2040,
+            "emitted": 600,
+            "peak": 35,
+            "sniperPeak": 1,
+            "checksums": [
+              [
+                0,
+                60,
+                0,
+                1,
+                600000000000,
+                0
+              ],
+              [
+                120,
+                60,
+                0,
+                0,
+                599999999789.973,
+                210.02695745378867
+              ],
+              [
+                240,
+                120,
+                2,
+                0,
+                599999998029.928,
+                1970.072031082456
+              ],
+              [
+                360,
+                120,
+                0,
+                0,
+                599999997811.5995,
+                2317.18022855715
+              ],
+              [
+                480,
+                180,
+                0,
+                0,
+                599999996090.2289,
+                4126.681797064108
+              ],
+              [
+                600,
+                180,
+                5,
+                0,
+                599999994642.2109,
+                5574.699735740506
+              ],
+              [
+                720,
+                240,
+                0,
+                0,
+                599999994279.4792,
+                6027.900535807431
+              ],
+              [
+                840,
+                300,
+                2,
+                0,
+                599999992422.2676,
+                7885.112235451072
+              ],
+              [
+                960,
+                300,
+                0,
+                0,
+                599999992186.3386,
+                8213.910611550935
+              ],
+              [
+                1080,
+                360,
+                0,
+                0,
+                599999990324.5367,
+                10171.045951216505
+              ],
+              [
+                1200,
+                360,
+                25,
+                0,
+                599999989737.2346,
+                10758.348049524217
+              ],
+              [
+                1320,
+                420,
+                0,
+                0,
+                599999988317.1249,
+                12276.320550059972
+              ],
+              [
+                1440,
+                480,
+                2,
+                0,
+                599999986308.3901,
+                14285.05534691568
+              ],
+              [
+                1560,
+                480,
+                0,
+                0,
+                599999986053.4419,
+                14640.462723636323
+              ],
+              [
+                1680,
+                540,
+                0,
+                0,
+                599999983781.8082,
+                17015.220893403864
+              ],
+              [
+                1800,
+                540,
+                0,
+                0,
+                599999983781.8082,
+                17015.220893403864
+              ],
+              [
+                1920,
+                600,
+                0,
+                0,
+                599999981557.6833,
+                19345.20633631144
+              ]
+            ],
+            "damage": [
+              0,
+              0,
+              0,
+              0,
+              21517.798789506644,
+              0,
+              0,
+              0
+            ]
+          },
+          "digest": "05217e76e326f446",
+          "allocationTop15": [
+            {
+              "function": "designProjectileStep",
+              "file": "http://127.0.0.1:56621/design.js?v=rebuild2",
+              "line": 36,
+              "sampledBytes": 3222564
+            },
+            {
+              "function": "ringListInto",
+              "file": "http://127.0.0.1:56621/ring.js?v=rebuild2",
+              "line": 31,
+              "sampledBytes": 1043932
+            },
+            {
+              "function": "segmentDistSq",
+              "file": "http://127.0.0.1:56621/index.html",
+              "line": 154,
+              "sampledBytes": 631248
+            },
+            {
+              "function": "step",
+              "file": "",
+              "line": 87,
+              "sampledBytes": 461356
+            },
+            {
+              "function": "(anonymous)",
+              "file": "",
+              "line": 96,
+              "sampledBytes": 188556
+            },
+            {
+              "function": "selectConvergenceTargets",
+              "file": "http://127.0.0.1:56621/convergence.js?v=rebuild2",
+              "line": 85,
+              "sampledBytes": 155832
+            },
+            {
+              "function": "fireConclave",
+              "file": "http://127.0.0.1:56621/convergence-enemies.js?v=36",
+              "line": 41,
+              "sampledBytes": 82024
+            },
+            {
+              "function": "hypot",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 57384
+            },
+            {
+              "function": "(anonymous)",
+              "file": "",
+              "line": 1,
+              "sampledBytes": 42160
+            },
+            {
+              "function": "designIntercept",
+              "file": "http://127.0.0.1:56621/weapon-drn.js?v=46",
+              "line": 16,
+              "sampledBytes": 41144
+            },
+            {
+              "function": "Set",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 32868
+            },
+            {
+              "function": "next",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 32800
+            },
+            {
+              "function": "autoVisible",
+              "file": "http://127.0.0.1:56621/orbital.js?v=35",
+              "line": 36,
+              "sampledBytes": 32796
+            },
+            {
+              "function": "wallRadius",
+              "file": "http://127.0.0.1:56621/system-world.js?v=rebuild4",
+              "line": 7,
+              "sampledBytes": 32796
+            },
+            {
+              "function": "ringRank",
+              "file": "http://127.0.0.1:56621/drafting.js?v=rebuild2",
+              "line": 140,
+              "sampledBytes": 24640
+            }
+          ],
+          "cpuTop15": [
+            {
+              "function": "(idle)",
+              "file": "",
+              "line": 0,
+              "selfMs": 87.908,
+              "msPerFrame": 0.04884,
+              "percent": 52.226
+            },
+            {
+              "function": "(program)",
+              "file": "",
+              "line": 0,
+              "selfMs": 70.913,
+              "msPerFrame": 0.0394,
+              "percent": 42.13
+            },
+            {
+              "function": "designProjectileStep",
+              "file": "http://127.0.0.1:56621/design.js?v=rebuild2",
+              "line": 36,
+              "selfMs": 6.786,
+              "msPerFrame": 0.00377,
+              "percent": 4.032
+            },
+            {
+              "function": "(anonymous)",
+              "file": "",
+              "line": 1,
+              "selfMs": 1.636,
+              "msPerFrame": 0.00091,
+              "percent": 0.972
+            },
+            {
+              "function": "step",
+              "file": "",
+              "line": 87,
+              "selfMs": 0.557,
+              "msPerFrame": 0.00031,
+              "percent": 0.331
+            },
+            {
+              "function": "innerSerialize",
+              "file": "",
+              "line": 214,
+              "selfMs": 0.521,
+              "msPerFrame": 0.00029,
+              "percent": 0.31
+            }
+          ],
+          "errors": []
+        },
+        {
+          "meanMs": 0.0075555556350284155,
+          "p95Ms": 0.09999996423721313,
+          "behavior": {
+            "tick": 2040,
+            "emitted": 600,
+            "peak": 35,
+            "sniperPeak": 1,
+            "checksums": [
+              [
+                0,
+                60,
+                0,
+                1,
+                600000000000,
+                0
+              ],
+              [
+                120,
+                60,
+                0,
+                0,
+                599999999789.973,
+                210.02695745378867
+              ],
+              [
+                240,
+                120,
+                2,
+                0,
+                599999998029.928,
+                1970.072031082456
+              ],
+              [
+                360,
+                120,
+                0,
+                0,
+                599999997811.5995,
+                2317.18022855715
+              ],
+              [
+                480,
+                180,
+                0,
+                0,
+                599999996090.2289,
+                4126.681797064108
+              ],
+              [
+                600,
+                180,
+                5,
+                0,
+                599999994642.2109,
+                5574.699735740506
+              ],
+              [
+                720,
+                240,
+                0,
+                0,
+                599999994279.4792,
+                6027.900535807431
+              ],
+              [
+                840,
+                300,
+                2,
+                0,
+                599999992422.2676,
+                7885.112235451072
+              ],
+              [
+                960,
+                300,
+                0,
+                0,
+                599999992186.3386,
+                8213.910611550935
+              ],
+              [
+                1080,
+                360,
+                0,
+                0,
+                599999990324.5367,
+                10171.045951216505
+              ],
+              [
+                1200,
+                360,
+                25,
+                0,
+                599999989737.2346,
+                10758.348049524217
+              ],
+              [
+                1320,
+                420,
+                0,
+                0,
+                599999988317.1249,
+                12276.320550059972
+              ],
+              [
+                1440,
+                480,
+                2,
+                0,
+                599999986308.3901,
+                14285.05534691568
+              ],
+              [
+                1560,
+                480,
+                0,
+                0,
+                599999986053.4419,
+                14640.462723636323
+              ],
+              [
+                1680,
+                540,
+                0,
+                0,
+                599999983781.8082,
+                17015.220893403864
+              ],
+              [
+                1800,
+                540,
+                0,
+                0,
+                599999983781.8082,
+                17015.220893403864
+              ],
+              [
+                1920,
+                600,
+                0,
+                0,
+                599999981557.6833,
+                19345.20633631144
+              ]
+            ],
+            "damage": [
+              0,
+              0,
+              0,
+              0,
+              21517.798789506644,
+              0,
+              0,
+              0
+            ]
+          },
+          "digest": "05217e76e326f446",
+          "allocationTop15": [
+            {
+              "function": "designProjectileStep",
+              "file": "http://127.0.0.1:56621/design.js?v=rebuild2",
+              "line": 36,
+              "sampledBytes": 3246996
+            },
+            {
+              "function": "ringListInto",
+              "file": "http://127.0.0.1:56621/ring.js?v=rebuild2",
+              "line": 31,
+              "sampledBytes": 863504
+            },
+            {
+              "function": "segmentDistSq",
+              "file": "http://127.0.0.1:56621/index.html",
+              "line": 154,
+              "sampledBytes": 508272
+            },
+            {
+              "function": "step",
+              "file": "",
+              "line": 87,
+              "sampledBytes": 457624
+            },
+            {
+              "function": "selectConvergenceTargets",
+              "file": "http://127.0.0.1:56621/convergence.js?v=rebuild2",
+              "line": 85,
+              "sampledBytes": 205020
+            },
+            {
+              "function": "(anonymous)",
+              "file": "",
+              "line": 96,
+              "sampledBytes": 106572
+            },
+            {
+              "function": "fireConclave",
+              "file": "http://127.0.0.1:56621/convergence-enemies.js?v=36",
+              "line": 41,
+              "sampledBytes": 73936
+            },
+            {
+              "function": "designIntercept",
+              "file": "http://127.0.0.1:56621/weapon-drn.js?v=46",
+              "line": 16,
+              "sampledBytes": 57700
+            },
+            {
+              "function": "hypot",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 49188
+            },
+            {
+              "function": "(anonymous)",
+              "file": "",
+              "line": 1,
+              "sampledBytes": 34656
+            },
+            {
+              "function": "Set",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 32840
+            },
+            {
+              "function": "next",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 32800
+            },
+            {
+              "function": "splice",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 24612
+            },
+            {
+              "function": "autoVisible",
+              "file": "http://127.0.0.1:56621/orbital.js?v=35",
+              "line": 36,
+              "sampledBytes": 24600
+            },
+            {
+              "function": "expectedDps",
+              "file": "http://127.0.0.1:56621/power.js?v=35",
+              "line": 3,
+              "sampledBytes": 24600
+            }
+          ],
+          "cpuTop15": [
+            {
+              "function": "(idle)",
+              "file": "",
+              "line": 0,
+              "selfMs": 65.104,
+              "msPerFrame": 0.03617,
+              "percent": 49.8
+            },
+            {
+              "function": "(program)",
+              "file": "",
+              "line": 0,
+              "selfMs": 53.82,
+              "msPerFrame": 0.0299,
+              "percent": 41.169
+            },
+            {
+              "function": "designProjectileStep",
+              "file": "http://127.0.0.1:56621/design.js?v=rebuild2",
+              "line": 36,
+              "selfMs": 4.608,
+              "msPerFrame": 0.00256,
+              "percent": 3.525
+            },
+            {
+              "function": "(garbage collector)",
+              "file": "",
+              "line": 0,
+              "selfMs": 3.043,
+              "msPerFrame": 0.00169,
+              "percent": 2.328
+            },
+            {
+              "function": "segmentDistSq",
+              "file": "http://127.0.0.1:56621/index.html",
+              "line": 154,
+              "selfMs": 1.585,
+              "msPerFrame": 0.00088,
+              "percent": 1.212
+            },
+            {
+              "function": "selectConvergenceTargets",
+              "file": "http://127.0.0.1:56621/convergence.js?v=rebuild2",
+              "line": 85,
+              "selfMs": 1.514,
+              "msPerFrame": 0.00084,
+              "percent": 1.158
+            },
+            {
+              "function": "step",
+              "file": "",
+              "line": 87,
+              "selfMs": 1.057,
+              "msPerFrame": 0.00059,
+              "percent": 0.809
+            }
+          ],
+          "errors": []
+        }
+      ],
+      "working": [
+        {
+          "meanMs": 0.0082777777645323,
+          "p95Ms": 0.09999996423721313,
+          "behavior": {
+            "tick": 2040,
+            "emitted": 600,
+            "peak": 35,
+            "sniperPeak": 1,
+            "checksums": [
+              [
+                0,
+                60,
+                0,
+                1,
+                600000000000,
+                0
+              ],
+              [
+                120,
+                60,
+                0,
+                0,
+                599999999789.973,
+                210.02695745378867
+              ],
+              [
+                240,
+                120,
+                2,
+                0,
+                599999998029.928,
+                1970.072031082456
+              ],
+              [
+                360,
+                120,
+                0,
+                0,
+                599999997811.5995,
+                2317.18022855715
+              ],
+              [
+                480,
+                180,
+                0,
+                0,
+                599999996090.2289,
+                4126.681797064108
+              ],
+              [
+                600,
+                180,
+                5,
+                0,
+                599999994642.2109,
+                5574.699735740506
+              ],
+              [
+                720,
+                240,
+                0,
+                0,
+                599999994279.4792,
+                6027.900535807431
+              ],
+              [
+                840,
+                300,
+                2,
+                0,
+                599999992422.2676,
+                7885.112235451072
+              ],
+              [
+                960,
+                300,
+                0,
+                0,
+                599999992186.3386,
+                8213.910611550935
+              ],
+              [
+                1080,
+                360,
+                0,
+                0,
+                599999990324.5367,
+                10171.045951216505
+              ],
+              [
+                1200,
+                360,
+                25,
+                0,
+                599999989737.2346,
+                10758.348049524217
+              ],
+              [
+                1320,
+                420,
+                0,
+                0,
+                599999988317.1249,
+                12276.320550059972
+              ],
+              [
+                1440,
+                480,
+                2,
+                0,
+                599999986308.3901,
+                14285.05534691568
+              ],
+              [
+                1560,
+                480,
+                0,
+                0,
+                599999986053.4419,
+                14640.462723636323
+              ],
+              [
+                1680,
+                540,
+                0,
+                0,
+                599999983781.8082,
+                17015.220893403864
+              ],
+              [
+                1800,
+                540,
+                0,
+                0,
+                599999983781.8082,
+                17015.220893403864
+              ],
+              [
+                1920,
+                600,
+                0,
+                0,
+                599999981557.6833,
+                19345.20633631144
+              ]
+            ],
+            "damage": [
+              0,
+              0,
+              0,
+              0,
+              21517.798789506644,
+              0,
+              0,
+              0
+            ]
+          },
+          "digest": "05217e76e326f446",
+          "allocationTop15": [
+            {
+              "function": "designProjectileStep",
+              "file": "http://127.0.0.1:56622/weapon-drn.js?v=hardening1",
+              "line": 67,
+              "sampledBytes": 3820896
+            },
+            {
+              "function": "ringListInto",
+              "file": "http://127.0.0.1:56622/ring.js?v=rebuild2",
+              "line": 31,
+              "sampledBytes": 838560
+            },
+            {
+              "function": "step",
+              "file": "",
+              "line": 87,
+              "sampledBytes": 511228
+            },
+            {
+              "function": "segmentDistSq",
+              "file": "http://127.0.0.1:56622/index.html",
+              "line": 154,
+              "sampledBytes": 483684
+            },
+            {
+              "function": "selectConvergenceTargets",
+              "file": "http://127.0.0.1:56622/convergence.js?v=rebuild2",
+              "line": 85,
+              "sampledBytes": 123020
+            },
+            {
+              "function": "(anonymous)",
+              "file": "",
+              "line": 96,
+              "sampledBytes": 90180
+            },
+            {
+              "function": "fireConclave",
+              "file": "http://127.0.0.1:56622/convergence-enemies.js?v=36",
+              "line": 41,
+              "sampledBytes": 73828
+            },
+            {
+              "function": "(anonymous)",
+              "file": "",
+              "line": 1,
+              "sampledBytes": 69336
+            },
+            {
+              "function": "autoVisible",
+              "file": "http://127.0.0.1:56622/orbital.js?v=35",
+              "line": 36,
+              "sampledBytes": 57384
+            },
+            {
+              "function": "hypot",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 57384
+            },
+            {
+              "function": "ringRank",
+              "file": "http://127.0.0.1:56622/drafting.js?v=rebuild2",
+              "line": 140,
+              "sampledBytes": 41056
+            },
+            {
+              "function": "designIntercept",
+              "file": "http://127.0.0.1:56622/weapon-drn.js?v=hardening1",
+              "line": 16,
+              "sampledBytes": 32820
+            },
+            {
+              "function": "(V8 API)",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 24620
+            },
+            {
+              "function": "wallRadius",
+              "file": "http://127.0.0.1:56622/system-world.js?v=rebuild4",
+              "line": 7,
+              "sampledBytes": 24600
+            },
+            {
+              "function": "min",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 24588
+            }
+          ],
+          "cpuTop15": [
+            {
+              "function": "(program)",
+              "file": "",
+              "line": 0,
+              "selfMs": 55.485,
+              "msPerFrame": 0.03082,
+              "percent": 44.727
+            },
+            {
+              "function": "(idle)",
+              "file": "",
+              "line": 0,
+              "selfMs": 53.856,
+              "msPerFrame": 0.02992,
+              "percent": 43.414
+            },
+            {
+              "function": "ringListInto",
+              "file": "http://127.0.0.1:56622/ring.js?v=rebuild2",
+              "line": 31,
+              "selfMs": 4.347,
+              "msPerFrame": 0.00242,
+              "percent": 3.504
+            },
+            {
+              "function": "designProjectileStep",
+              "file": "http://127.0.0.1:56622/weapon-drn.js?v=hardening1",
+              "line": 67,
+              "selfMs": 3.167,
+              "msPerFrame": 0.00176,
+              "percent": 2.553
+            },
+            {
+              "function": "step",
+              "file": "",
+              "line": 87,
+              "selfMs": 3.067,
+              "msPerFrame": 0.0017,
+              "percent": 2.472
+            },
+            {
+              "function": "damageWithPressureMark",
+              "file": "http://127.0.0.1:56622/system-combat.js?v=rebuild2",
+              "line": 4,
+              "selfMs": 1.549,
+              "msPerFrame": 0.00086,
+              "percent": 1.249
+            },
+            {
+              "function": "fireConclave",
+              "file": "http://127.0.0.1:56622/convergence-enemies.js?v=36",
+              "line": 41,
+              "selfMs": 1.367,
+              "msPerFrame": 0.00076,
+              "percent": 1.102
+            },
+            {
+              "function": "(garbage collector)",
+              "file": "",
+              "line": 0,
+              "selfMs": 1.214,
+              "msPerFrame": 0.00067,
+              "percent": 0.979
+            }
+          ],
+          "errors": []
+        },
+        {
+          "meanMs": 0.00811111095878813,
+          "p95Ms": 0.09999996423721313,
+          "behavior": {
+            "tick": 2040,
+            "emitted": 600,
+            "peak": 35,
+            "sniperPeak": 1,
+            "checksums": [
+              [
+                0,
+                60,
+                0,
+                1,
+                600000000000,
+                0
+              ],
+              [
+                120,
+                60,
+                0,
+                0,
+                599999999789.973,
+                210.02695745378867
+              ],
+              [
+                240,
+                120,
+                2,
+                0,
+                599999998029.928,
+                1970.072031082456
+              ],
+              [
+                360,
+                120,
+                0,
+                0,
+                599999997811.5995,
+                2317.18022855715
+              ],
+              [
+                480,
+                180,
+                0,
+                0,
+                599999996090.2289,
+                4126.681797064108
+              ],
+              [
+                600,
+                180,
+                5,
+                0,
+                599999994642.2109,
+                5574.699735740506
+              ],
+              [
+                720,
+                240,
+                0,
+                0,
+                599999994279.4792,
+                6027.900535807431
+              ],
+              [
+                840,
+                300,
+                2,
+                0,
+                599999992422.2676,
+                7885.112235451072
+              ],
+              [
+                960,
+                300,
+                0,
+                0,
+                599999992186.3386,
+                8213.910611550935
+              ],
+              [
+                1080,
+                360,
+                0,
+                0,
+                599999990324.5367,
+                10171.045951216505
+              ],
+              [
+                1200,
+                360,
+                25,
+                0,
+                599999989737.2346,
+                10758.348049524217
+              ],
+              [
+                1320,
+                420,
+                0,
+                0,
+                599999988317.1249,
+                12276.320550059972
+              ],
+              [
+                1440,
+                480,
+                2,
+                0,
+                599999986308.3901,
+                14285.05534691568
+              ],
+              [
+                1560,
+                480,
+                0,
+                0,
+                599999986053.4419,
+                14640.462723636323
+              ],
+              [
+                1680,
+                540,
+                0,
+                0,
+                599999983781.8082,
+                17015.220893403864
+              ],
+              [
+                1800,
+                540,
+                0,
+                0,
+                599999983781.8082,
+                17015.220893403864
+              ],
+              [
+                1920,
+                600,
+                0,
+                0,
+                599999981557.6833,
+                19345.20633631144
+              ]
+            ],
+            "damage": [
+              0,
+              0,
+              0,
+              0,
+              21517.798789506644,
+              0,
+              0,
+              0
+            ]
+          },
+          "digest": "05217e76e326f446",
+          "allocationTop15": [
+            {
+              "function": "designProjectileStep",
+              "file": "http://127.0.0.1:56622/weapon-drn.js?v=hardening1",
+              "line": 67,
+              "sampledBytes": 3443764
+            },
+            {
+              "function": "ringListInto",
+              "file": "http://127.0.0.1:56622/ring.js?v=rebuild2",
+              "line": 31,
+              "sampledBytes": 855392
+            },
+            {
+              "function": "segmentDistSq",
+              "file": "http://127.0.0.1:56622/index.html",
+              "line": 154,
+              "sampledBytes": 573864
+            },
+            {
+              "function": "step",
+              "file": "",
+              "line": 87,
+              "sampledBytes": 532588
+            },
+            {
+              "function": "selectConvergenceTargets",
+              "file": "http://127.0.0.1:56622/convergence.js?v=rebuild2",
+              "line": 85,
+              "sampledBytes": 147640
+            },
+            {
+              "function": "fireConclave",
+              "file": "http://127.0.0.1:56622/convergence-enemies.js?v=36",
+              "line": 41,
+              "sampledBytes": 123036
+            },
+            {
+              "function": "(anonymous)",
+              "file": "",
+              "line": 96,
+              "sampledBytes": 122976
+            },
+            {
+              "function": "autoVisible",
+              "file": "http://127.0.0.1:56622/orbital.js?v=35",
+              "line": 36,
+              "sampledBytes": 65580
+            },
+            {
+              "function": "(anonymous)",
+              "file": "",
+              "line": 1,
+              "sampledBytes": 60028
+            },
+            {
+              "function": "releaseDroneProjectile",
+              "file": "http://127.0.0.1:56622/weapon-drn.js?v=hardening1",
+              "line": 58,
+              "sampledBytes": 49320
+            },
+            {
+              "function": "ringRank",
+              "file": "http://127.0.0.1:56622/drafting.js?v=rebuild2",
+              "line": 140,
+              "sampledBytes": 49240
+            },
+            {
+              "function": "wallRadius",
+              "file": "http://127.0.0.1:56622/system-world.js?v=rebuild4",
+              "line": 7,
+              "sampledBytes": 40992
+            },
+            {
+              "function": "designIntercept",
+              "file": "http://127.0.0.1:56622/weapon-drn.js?v=hardening1",
+              "line": 16,
+              "sampledBytes": 32808
+            },
+            {
+              "function": "(V8 API)",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 32808
+            },
+            {
+              "function": "ringDamage",
+              "file": "http://127.0.0.1:56622/ring.js?v=rebuild2",
+              "line": 45,
+              "sampledBytes": 32796
+            }
+          ],
+          "cpuTop15": [
+            {
+              "function": "(program)",
+              "file": "",
+              "line": 0,
+              "selfMs": 81.949,
+              "msPerFrame": 0.04553,
+              "percent": 53.57
+            },
+            {
+              "function": "(idle)",
+              "file": "",
+              "line": 0,
+              "selfMs": 34.228,
+              "msPerFrame": 0.01902,
+              "percent": 22.375
+            },
+            {
+              "function": "segmentDistSq",
+              "file": "http://127.0.0.1:56622/index.html",
+              "line": 154,
+              "selfMs": 14.938,
+              "msPerFrame": 0.0083,
+              "percent": 9.765
+            },
+            {
+              "function": "designProjectileStep",
+              "file": "http://127.0.0.1:56622/weapon-drn.js?v=hardening1",
+              "line": 67,
+              "selfMs": 6.199,
+              "msPerFrame": 0.00344,
+              "percent": 4.052
+            },
+            {
+              "function": "step",
+              "file": "",
+              "line": 87,
+              "selfMs": 4.928,
+              "msPerFrame": 0.00274,
+              "percent": 3.221
+            },
+            {
+              "function": "recycle",
+              "file": "http://127.0.0.1:56622/index.html",
+              "line": 37,
+              "selfMs": 4.518,
+              "msPerFrame": 0.00251,
+              "percent": 2.953
+            },
+            {
+              "function": "ringListInto",
+              "file": "http://127.0.0.1:56622/ring.js?v=rebuild2",
+              "line": 31,
+              "selfMs": 3.093,
+              "msPerFrame": 0.00172,
+              "percent": 2.022
+            },
+            {
+              "function": "now",
+              "file": "",
+              "line": 0,
+              "selfMs": 1.562,
+              "msPerFrame": 0.00087,
+              "percent": 1.021
+            },
+            {
+              "function": "(anonymous)",
+              "file": "",
+              "line": 96,
+              "selfMs": 1.56,
+              "msPerFrame": 0.00087,
+              "percent": 1.02
+            }
+          ],
+          "errors": []
+        }
+      ]
+    },
+    "dense-diagnostic": {
+      "reference": [
+        {
+          "meanMs": 0.09161111103163826,
+          "p95Ms": 0.19999998807907104,
+          "behavior": {
+            "tick": 2040,
+            "emitted": 17562,
+            "peak": 390,
+            "sniperPeak": 1,
+            "checksums": [
+              [
+                0,
+                600,
+                0,
+                1,
+                600000000000,
+                0
+              ],
+              [
+                120,
+                1800,
+                0,
+                0,
+                599999999789.973,
+                210.02695745378867
+              ],
+              [
+                240,
+                2880,
+                290,
+                0,
+                599999964181.6765,
+                35818.32348070956
+              ],
+              [
+                360,
+                3816,
+                150,
+                0,
+                599999950502.4482,
+                52212.041144209616
+              ],
+              [
+                480,
+                4824,
+                120,
+                0,
+                599999916446.7677,
+                87412.27267595696
+              ],
+              [
+                600,
+                5787,
+                105,
+                0,
+                599999892587.1973,
+                112873.7672171683
+              ],
+              [
+                720,
+                6817,
+                112,
+                0,
+                599999863281.4298,
+                143762.41253260136
+              ],
+              [
+                840,
+                7809,
+                124,
+                0,
+                599999836946.9573,
+                171749.27924897938
+              ],
+              [
+                960,
+                8817,
+                122,
+                0,
+                599999808473.1504,
+                201902.38637010448
+              ],
+              [
+                1080,
+                9810,
+                122,
+                0,
+                599999780174.2288,
+                232000.65747716418
+              ],
+              [
+                1200,
+                10812,
+                119,
+                0,
+                599999751487.0884,
+                262468.0054109015
+              ],
+              [
+                1320,
+                11811,
+                123,
+                0,
+                599999722206.5472,
+                293505.5769195804
+              ],
+              [
+                1440,
+                12813,
+                122,
+                0,
+                599999692121.1985,
+                325525.256437815
+              ],
+              [
+                1560,
+                13811,
+                122,
+                0,
+                599999661616.9049,
+                357893.17518829985
+              ],
+              [
+                1680,
+                14814,
+                122,
+                0,
+                599999630535.4735,
+                390866.9628249003
+              ],
+              [
+                1800,
+                15811,
+                122,
+                0,
+                599999600076.225,
+                423248.1418832307
+              ],
+              [
+                1920,
+                16813,
+                122,
+                0,
+                599999568240.8611,
+                457141.3748766193
+              ]
+            ],
+            "damage": [
+              0,
+              0,
+              0,
+              0,
+              491291.9382113461,
+              0,
+              0,
+              0
+            ]
+          },
+          "digest": "99ddf08cdfb1466d",
+          "allocationTop15": [
+            {
+              "function": "designProjectileStep",
+              "file": "http://127.0.0.1:56621/design.js?v=rebuild2",
+              "line": 36,
+              "sampledBytes": 18103172
+            },
+            {
+              "function": "step",
+              "file": "",
+              "line": 87,
+              "sampledBytes": 1990648
+            },
+            {
+              "function": "fireConclave",
+              "file": "http://127.0.0.1:56621/convergence-enemies.js?v=36",
+              "line": 41,
+              "sampledBytes": 1813380
+            },
+            {
+              "function": "hypot",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 1572180
+            },
+            {
+              "function": "designIntercept",
+              "file": "http://127.0.0.1:56621/weapon-drn.js?v=46",
+              "line": 16,
+              "sampledBytes": 1161928
+            },
+            {
+              "function": "Set",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 599820
+            },
+            {
+              "function": "ringDamage",
+              "file": "http://127.0.0.1:56621/ring.js?v=rebuild2",
+              "line": 45,
+              "sampledBytes": 352512
+            },
+            {
+              "function": "expectedDps",
+              "file": "http://127.0.0.1:56621/power.js?v=35",
+              "line": 3,
+              "sampledBytes": 278736
+            },
+            {
+              "function": "splice",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 262388
+            },
+            {
+              "function": "selectConvergenceTargets",
+              "file": "http://127.0.0.1:56621/convergence.js?v=rebuild2",
+              "line": 85,
+              "sampledBytes": 196820
+            },
+            {
+              "function": "Math.random",
+              "file": "",
+              "line": 4,
+              "sampledBytes": 155760
+            },
+            {
+              "function": "responseArmorDamage",
+              "file": "http://127.0.0.1:56621/system-response.js?v=2",
+              "line": 80,
+              "sampledBytes": 98376
+            },
+            {
+              "function": "convergenceDamage",
+              "file": "http://127.0.0.1:56621/convergence-enemies.js?v=36",
+              "line": 20,
+              "sampledBytes": 81984
+            },
+            {
+              "function": "autoVisible",
+              "file": "http://127.0.0.1:56621/orbital.js?v=35",
+              "line": 36,
+              "sampledBytes": 49188
+            },
+            {
+              "function": "(V8 API)",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 16432
+            }
+          ],
+          "cpuTop15": [
+            {
+              "function": "designProjectileStep",
+              "file": "http://127.0.0.1:56621/design.js?v=rebuild2",
+              "line": 36,
+              "selfMs": 127.044,
+              "msPerFrame": 0.07058,
+              "percent": 36.262
+            },
+            {
+              "function": "(idle)",
+              "file": "",
+              "line": 0,
+              "selfMs": 117.414,
+              "msPerFrame": 0.06523,
+              "percent": 33.513
+            },
+            {
+              "function": "(program)",
+              "file": "",
+              "line": 0,
+              "selfMs": 59.904,
+              "msPerFrame": 0.03328,
+              "percent": 17.098
+            },
+            {
+              "function": "step",
+              "file": "",
+              "line": 87,
+              "selfMs": 26.448,
+              "msPerFrame": 0.01469,
+              "percent": 7.549
+            },
+            {
+              "function": "designIntercept",
+              "file": "http://127.0.0.1:56621/weapon-drn.js?v=46",
+              "line": 16,
+              "selfMs": 13.357,
+              "msPerFrame": 0.00742,
+              "percent": 3.812
+            },
+            {
+              "function": "(garbage collector)",
+              "file": "",
+              "line": 0,
+              "selfMs": 3.063,
+              "msPerFrame": 0.0017,
+              "percent": 0.874
+            },
+            {
+              "function": "fireConclave",
+              "file": "http://127.0.0.1:56621/convergence-enemies.js?v=36",
+              "line": 41,
+              "selfMs": 1.522,
+              "msPerFrame": 0.00085,
+              "percent": 0.434
+            },
+            {
+              "function": "evaluate",
+              "file": "",
+              "line": 364,
+              "selfMs": 1.2,
+              "msPerFrame": 0.00067,
+              "percent": 0.343
+            },
+            {
+              "function": "convergenceDamage",
+              "file": "http://127.0.0.1:56621/convergence-enemies.js?v=36",
+              "line": 20,
+              "selfMs": 0.205,
+              "msPerFrame": 0.00011,
+              "percent": 0.059
+            },
+            {
+              "function": "(anonymous)",
+              "file": "",
+              "line": 1,
+              "selfMs": 0.197,
+              "msPerFrame": 0.00011,
+              "percent": 0.056
+            }
+          ],
+          "errors": []
+        },
+        {
+          "meanMs": 0.08933333343929714,
+          "p95Ms": 0.20000004768371582,
+          "behavior": {
+            "tick": 2040,
+            "emitted": 17562,
+            "peak": 390,
+            "sniperPeak": 1,
+            "checksums": [
+              [
+                0,
+                600,
+                0,
+                1,
+                600000000000,
+                0
+              ],
+              [
+                120,
+                1800,
+                0,
+                0,
+                599999999789.973,
+                210.02695745378867
+              ],
+              [
+                240,
+                2880,
+                290,
+                0,
+                599999964181.6765,
+                35818.32348070956
+              ],
+              [
+                360,
+                3816,
+                150,
+                0,
+                599999950502.4482,
+                52212.041144209616
+              ],
+              [
+                480,
+                4824,
+                120,
+                0,
+                599999916446.7677,
+                87412.27267595696
+              ],
+              [
+                600,
+                5787,
+                105,
+                0,
+                599999892587.1973,
+                112873.7672171683
+              ],
+              [
+                720,
+                6817,
+                112,
+                0,
+                599999863281.4298,
+                143762.41253260136
+              ],
+              [
+                840,
+                7809,
+                124,
+                0,
+                599999836946.9573,
+                171749.27924897938
+              ],
+              [
+                960,
+                8817,
+                122,
+                0,
+                599999808473.1504,
+                201902.38637010448
+              ],
+              [
+                1080,
+                9810,
+                122,
+                0,
+                599999780174.2288,
+                232000.65747716418
+              ],
+              [
+                1200,
+                10812,
+                119,
+                0,
+                599999751487.0884,
+                262468.0054109015
+              ],
+              [
+                1320,
+                11811,
+                123,
+                0,
+                599999722206.5472,
+                293505.5769195804
+              ],
+              [
+                1440,
+                12813,
+                122,
+                0,
+                599999692121.1985,
+                325525.256437815
+              ],
+              [
+                1560,
+                13811,
+                122,
+                0,
+                599999661616.9049,
+                357893.17518829985
+              ],
+              [
+                1680,
+                14814,
+                122,
+                0,
+                599999630535.4735,
+                390866.9628249003
+              ],
+              [
+                1800,
+                15811,
+                122,
+                0,
+                599999600076.225,
+                423248.1418832307
+              ],
+              [
+                1920,
+                16813,
+                122,
+                0,
+                599999568240.8611,
+                457141.3748766193
+              ]
+            ],
+            "damage": [
+              0,
+              0,
+              0,
+              0,
+              491291.9382113461,
+              0,
+              0,
+              0
+            ]
+          },
+          "digest": "99ddf08cdfb1466d",
+          "allocationTop15": [
+            {
+              "function": "designProjectileStep",
+              "file": "http://127.0.0.1:56621/design.js?v=rebuild2",
+              "line": 36,
+              "sampledBytes": 19466904
+            },
+            {
+              "function": "step",
+              "file": "",
+              "line": 87,
+              "sampledBytes": 9673960
+            },
+            {
+              "function": "hypot",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 1851712
+            },
+            {
+              "function": "fireConclave",
+              "file": "http://127.0.0.1:56621/convergence-enemies.js?v=36",
+              "line": 41,
+              "sampledBytes": 1780056
+            },
+            {
+              "function": "designIntercept",
+              "file": "http://127.0.0.1:56621/weapon-drn.js?v=46",
+              "line": 16,
+              "sampledBytes": 1153324
+            },
+            {
+              "function": "Set",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 698408
+            },
+            {
+              "function": "expectedDps",
+              "file": "http://127.0.0.1:56621/power.js?v=35",
+              "line": 3,
+              "sampledBytes": 295128
+            },
+            {
+              "function": "splice",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 270592
+            },
+            {
+              "function": "ringDamage",
+              "file": "http://127.0.0.1:56621/ring.js?v=rebuild2",
+              "line": 45,
+              "sampledBytes": 254136
+            },
+            {
+              "function": "Math.random",
+              "file": "",
+              "line": 4,
+              "sampledBytes": 163956
+            },
+            {
+              "function": "selectConvergenceTargets",
+              "file": "http://127.0.0.1:56621/convergence.js?v=rebuild2",
+              "line": 85,
+              "sampledBytes": 147604
+            },
+            {
+              "function": "convergenceDamage",
+              "file": "http://127.0.0.1:56621/convergence-enemies.js?v=36",
+              "line": 20,
+              "sampledBytes": 139368
+            },
+            {
+              "function": "responseArmorDamage",
+              "file": "http://127.0.0.1:56621/system-response.js?v=2",
+              "line": 80,
+              "sampledBytes": 106572
+            },
+            {
+              "function": "autoVisible",
+              "file": "http://127.0.0.1:56621/orbital.js?v=35",
+              "line": 36,
+              "sampledBytes": 40992
+            },
+            {
+              "function": "(V8 API)",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 32840
+            }
+          ],
+          "cpuTop15": [
+            {
+              "function": "(idle)",
+              "file": "",
+              "line": 0,
+              "selfMs": 103.038,
+              "msPerFrame": 0.05724,
+              "percent": 28.36
+            },
+            {
+              "function": "(program)",
+              "file": "",
+              "line": 0,
+              "selfMs": 94.73,
+              "msPerFrame": 0.05263,
+              "percent": 26.074
+            },
+            {
+              "function": "designProjectileStep",
+              "file": "http://127.0.0.1:56621/design.js?v=rebuild2",
+              "line": 36,
+              "selfMs": 86.103,
+              "msPerFrame": 0.04783,
+              "percent": 23.699
+            },
+            {
+              "function": "step",
+              "file": "",
+              "line": 87,
+              "selfMs": 49.39,
+              "msPerFrame": 0.02744,
+              "percent": 13.594
+            },
+            {
+              "function": "designIntercept",
+              "file": "http://127.0.0.1:56621/weapon-drn.js?v=46",
+              "line": 16,
+              "selfMs": 14.441,
+              "msPerFrame": 0.00802,
+              "percent": 3.975
+            },
+            {
+              "function": "(garbage collector)",
+              "file": "",
+              "line": 0,
+              "selfMs": 7.744,
+              "msPerFrame": 0.0043,
+              "percent": 2.131
+            },
+            {
+              "function": "(anonymous)",
+              "file": "",
+              "line": 1,
+              "selfMs": 6.557,
+              "msPerFrame": 0.00364,
+              "percent": 1.805
+            },
+            {
+              "function": "convergenceDamage",
+              "file": "http://127.0.0.1:56621/convergence-enemies.js?v=36",
+              "line": 20,
+              "selfMs": 1.316,
+              "msPerFrame": 0.00073,
+              "percent": 0.362
+            }
+          ],
+          "errors": []
+        }
+      ],
+      "working": [
+        {
+          "meanMs": 0.0936666668123669,
+          "p95Ms": 0.20000004768371582,
+          "behavior": {
+            "tick": 2040,
+            "emitted": 17562,
+            "peak": 390,
+            "sniperPeak": 1,
+            "checksums": [
+              [
+                0,
+                600,
+                0,
+                1,
+                600000000000,
+                0
+              ],
+              [
+                120,
+                1800,
+                0,
+                0,
+                599999999789.973,
+                210.02695745378867
+              ],
+              [
+                240,
+                2880,
+                290,
+                0,
+                599999964181.6765,
+                35818.32348070956
+              ],
+              [
+                360,
+                3816,
+                150,
+                0,
+                599999950502.4482,
+                52212.041144209616
+              ],
+              [
+                480,
+                4824,
+                120,
+                0,
+                599999916446.7677,
+                87412.27267595696
+              ],
+              [
+                600,
+                5787,
+                105,
+                0,
+                599999892587.1973,
+                112873.7672171683
+              ],
+              [
+                720,
+                6817,
+                112,
+                0,
+                599999863281.4298,
+                143762.41253260136
+              ],
+              [
+                840,
+                7809,
+                124,
+                0,
+                599999836946.9573,
+                171749.27924897938
+              ],
+              [
+                960,
+                8817,
+                122,
+                0,
+                599999808473.1504,
+                201902.38637010448
+              ],
+              [
+                1080,
+                9810,
+                122,
+                0,
+                599999780174.2288,
+                232000.65747716418
+              ],
+              [
+                1200,
+                10812,
+                119,
+                0,
+                599999751487.0884,
+                262468.0054109015
+              ],
+              [
+                1320,
+                11811,
+                123,
+                0,
+                599999722206.5472,
+                293505.5769195804
+              ],
+              [
+                1440,
+                12813,
+                122,
+                0,
+                599999692121.1985,
+                325525.256437815
+              ],
+              [
+                1560,
+                13811,
+                122,
+                0,
+                599999661616.9049,
+                357893.17518829985
+              ],
+              [
+                1680,
+                14814,
+                122,
+                0,
+                599999630535.4735,
+                390866.9628249003
+              ],
+              [
+                1800,
+                15811,
+                122,
+                0,
+                599999600076.225,
+                423248.1418832307
+              ],
+              [
+                1920,
+                16813,
+                122,
+                0,
+                599999568240.8611,
+                457141.3748766193
+              ]
+            ],
+            "damage": [
+              0,
+              0,
+              0,
+              0,
+              491291.9382113461,
+              0,
+              0,
+              0
+            ]
+          },
+          "digest": "99ddf08cdfb1466d",
+          "allocationTop15": [
+            {
+              "function": "designProjectileStep",
+              "file": "http://127.0.0.1:56622/weapon-drn.js?v=hardening1",
+              "line": 67,
+              "sampledBytes": 17016280
+            },
+            {
+              "function": "step",
+              "file": "",
+              "line": 87,
+              "sampledBytes": 2445176
+            },
+            {
+              "function": "fireConclave",
+              "file": "http://127.0.0.1:56622/convergence-enemies.js?v=36",
+              "line": 41,
+              "sampledBytes": 1821564
+            },
+            {
+              "function": "hypot",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 1667304
+            },
+            {
+              "function": "designIntercept",
+              "file": "http://127.0.0.1:56622/weapon-drn.js?v=hardening1",
+              "line": 16,
+              "sampledBytes": 690048
+            },
+            {
+              "function": "releaseDroneProjectile",
+              "file": "http://127.0.0.1:56622/weapon-drn.js?v=hardening1",
+              "line": 58,
+              "sampledBytes": 583740
+            },
+            {
+              "function": "ringDamage",
+              "file": "http://127.0.0.1:56622/ring.js?v=rebuild2",
+              "line": 45,
+              "sampledBytes": 336120
+            },
+            {
+              "function": "splice",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 311588
+            },
+            {
+              "function": "expectedDps",
+              "file": "http://127.0.0.1:56622/power.js?v=35",
+              "line": 3,
+              "sampledBytes": 221352
+            },
+            {
+              "function": "selectConvergenceTargets",
+              "file": "http://127.0.0.1:56622/convergence.js?v=rebuild2",
+              "line": 85,
+              "sampledBytes": 155836
+            },
+            {
+              "function": "responseArmorDamage",
+              "file": "http://127.0.0.1:56622/system-response.js?v=2",
+              "line": 80,
+              "sampledBytes": 73788
+            },
+            {
+              "function": "Math.random",
+              "file": "",
+              "line": 4,
+              "sampledBytes": 65580
+            },
+            {
+              "function": "convergenceDamage",
+              "file": "http://127.0.0.1:56622/convergence-enemies.js?v=36",
+              "line": 20,
+              "sampledBytes": 49188
+            },
+            {
+              "function": "(anonymous)",
+              "file": "",
+              "line": 1,
+              "sampledBytes": 43676
+            },
+            {
+              "function": "(anonymous)",
+              "file": "",
+              "line": 96,
+              "sampledBytes": 40992
+            }
+          ],
+          "cpuTop15": [
+            {
+              "function": "(idle)",
+              "file": "",
+              "line": 0,
+              "selfMs": 102.685,
+              "msPerFrame": 0.05705,
+              "percent": 31.327
+            },
+            {
+              "function": "designProjectileStep",
+              "file": "http://127.0.0.1:56622/weapon-drn.js?v=hardening1",
+              "line": 67,
+              "selfMs": 78.732,
+              "msPerFrame": 0.04374,
+              "percent": 24.019
+            },
+            {
+              "function": "(program)",
+              "file": "",
+              "line": 0,
+              "selfMs": 58.471,
+              "msPerFrame": 0.03248,
+              "percent": 17.838
+            },
+            {
+              "function": "step",
+              "file": "",
+              "line": 87,
+              "selfMs": 49.003,
+              "msPerFrame": 0.02722,
+              "percent": 14.95
+            },
+            {
+              "function": "designIntercept",
+              "file": "http://127.0.0.1:56622/weapon-drn.js?v=hardening1",
+              "line": 16,
+              "selfMs": 24.759,
+              "msPerFrame": 0.01375,
+              "percent": 7.553
+            },
+            {
+              "function": "fireConclave",
+              "file": "http://127.0.0.1:56622/convergence-enemies.js?v=36",
+              "line": 41,
+              "selfMs": 3.051,
+              "msPerFrame": 0.0017,
+              "percent": 0.931
+            },
+            {
+              "function": "convergenceDamage",
+              "file": "http://127.0.0.1:56622/convergence-enemies.js?v=36",
+              "line": 20,
+              "selfMs": 2.558,
+              "msPerFrame": 0.00142,
+              "percent": 0.78
+            },
+            {
+              "function": "(garbage collector)",
+              "file": "",
+              "line": 0,
+              "selfMs": 2.41,
+              "msPerFrame": 0.00134,
+              "percent": 0.735
+            },
+            {
+              "function": "damageEnemy",
+              "file": "http://127.0.0.1:56622/system-combat.js?v=rebuild2",
+              "line": 5,
+              "selfMs": 1.549,
+              "msPerFrame": 0.00086,
+              "percent": 0.473
+            },
+            {
+              "function": "releaseDroneProjectile",
+              "file": "http://127.0.0.1:56622/weapon-drn.js?v=hardening1",
+              "line": 58,
+              "selfMs": 1.547,
+              "msPerFrame": 0.00086,
+              "percent": 0.472
+            },
+            {
+              "function": "evaluate",
+              "file": "",
+              "line": 364,
+              "selfMs": 1.517,
+              "msPerFrame": 0.00084,
+              "percent": 0.463
+            },
+            {
+              "function": "ringDamage",
+              "file": "http://127.0.0.1:56622/ring.js?v=rebuild2",
+              "line": 45,
+              "selfMs": 1.507,
+              "msPerFrame": 0.00084,
+              "percent": 0.46
+            }
+          ],
+          "errors": []
+        },
+        {
+          "meanMs": 0.09477777779102325,
+          "p95Ms": 0.20000004768371582,
+          "behavior": {
+            "tick": 2040,
+            "emitted": 17562,
+            "peak": 390,
+            "sniperPeak": 1,
+            "checksums": [
+              [
+                0,
+                600,
+                0,
+                1,
+                600000000000,
+                0
+              ],
+              [
+                120,
+                1800,
+                0,
+                0,
+                599999999789.973,
+                210.02695745378867
+              ],
+              [
+                240,
+                2880,
+                290,
+                0,
+                599999964181.6765,
+                35818.32348070956
+              ],
+              [
+                360,
+                3816,
+                150,
+                0,
+                599999950502.4482,
+                52212.041144209616
+              ],
+              [
+                480,
+                4824,
+                120,
+                0,
+                599999916446.7677,
+                87412.27267595696
+              ],
+              [
+                600,
+                5787,
+                105,
+                0,
+                599999892587.1973,
+                112873.7672171683
+              ],
+              [
+                720,
+                6817,
+                112,
+                0,
+                599999863281.4298,
+                143762.41253260136
+              ],
+              [
+                840,
+                7809,
+                124,
+                0,
+                599999836946.9573,
+                171749.27924897938
+              ],
+              [
+                960,
+                8817,
+                122,
+                0,
+                599999808473.1504,
+                201902.38637010448
+              ],
+              [
+                1080,
+                9810,
+                122,
+                0,
+                599999780174.2288,
+                232000.65747716418
+              ],
+              [
+                1200,
+                10812,
+                119,
+                0,
+                599999751487.0884,
+                262468.0054109015
+              ],
+              [
+                1320,
+                11811,
+                123,
+                0,
+                599999722206.5472,
+                293505.5769195804
+              ],
+              [
+                1440,
+                12813,
+                122,
+                0,
+                599999692121.1985,
+                325525.256437815
+              ],
+              [
+                1560,
+                13811,
+                122,
+                0,
+                599999661616.9049,
+                357893.17518829985
+              ],
+              [
+                1680,
+                14814,
+                122,
+                0,
+                599999630535.4735,
+                390866.9628249003
+              ],
+              [
+                1800,
+                15811,
+                122,
+                0,
+                599999600076.225,
+                423248.1418832307
+              ],
+              [
+                1920,
+                16813,
+                122,
+                0,
+                599999568240.8611,
+                457141.3748766193
+              ]
+            ],
+            "damage": [
+              0,
+              0,
+              0,
+              0,
+              491291.9382113461,
+              0,
+              0,
+              0
+            ]
+          },
+          "digest": "99ddf08cdfb1466d",
+          "allocationTop15": [
+            {
+              "function": "designProjectileStep",
+              "file": "http://127.0.0.1:56622/weapon-drn.js?v=hardening1",
+              "line": 67,
+              "sampledBytes": 17057440
+            },
+            {
+              "function": "hypot",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 1644196
+            },
+            {
+              "function": "step",
+              "file": "",
+              "line": 87,
+              "sampledBytes": 1633432
+            },
+            {
+              "function": "fireConclave",
+              "file": "http://127.0.0.1:56622/convergence-enemies.js?v=36",
+              "line": 41,
+              "sampledBytes": 1417560
+            },
+            {
+              "function": "designIntercept",
+              "file": "http://127.0.0.1:56622/weapon-drn.js?v=hardening1",
+              "line": 16,
+              "sampledBytes": 624420
+            },
+            {
+              "function": "releaseDroneProjectile",
+              "file": "http://127.0.0.1:56622/weapon-drn.js?v=hardening1",
+              "line": 58,
+              "sampledBytes": 402900
+            },
+            {
+              "function": "ringDamage",
+              "file": "http://127.0.0.1:56622/ring.js?v=rebuild2",
+              "line": 45,
+              "sampledBytes": 311520
+            },
+            {
+              "function": "splice",
+              "file": "",
+              "line": 0,
+              "sampledBytes": 270584
+            },
+            {
+              "function": "selectConvergenceTargets",
+              "file": "http://127.0.0.1:56622/convergence.js?v=rebuild2",
+              "line": 85,
+              "sampledBytes": 213232
+            },
+            {
+              "function": "expectedDps",
+              "file": "http://127.0.0.1:56622/power.js?v=35",
+              "line": 3,
+              "sampledBytes": 204948
+            },
+            {
+              "function": "responseArmorDamage",
+              "file": "http://127.0.0.1:56622/system-response.js?v=2",
+              "line": 80,
+              "sampledBytes": 90180
+            },
+            {
+              "function": "convergenceDamage",
+              "file": "http://127.0.0.1:56622/convergence-enemies.js?v=36",
+              "line": 20,
+              "sampledBytes": 81984
+            },
+            {
+              "function": "Math.random",
+              "file": "",
+              "line": 4,
+              "sampledBytes": 81984
+            },
+            {
+              "function": "autoVisible",
+              "file": "http://127.0.0.1:56622/orbital.js?v=35",
+              "line": 36,
+              "sampledBytes": 32796
+            },
+            {
+              "function": "(anonymous)",
+              "file": "",
+              "line": 96,
+              "sampledBytes": 24600
+            }
+          ],
+          "cpuTop15": [
+            {
+              "function": "(idle)",
+              "file": "",
+              "line": 0,
+              "selfMs": 106.228,
+              "msPerFrame": 0.05902,
+              "percent": 33.19
+            },
+            {
+              "function": "designProjectileStep",
+              "file": "http://127.0.0.1:56622/weapon-drn.js?v=hardening1",
+              "line": 67,
+              "selfMs": 85.964,
+              "msPerFrame": 0.04776,
+              "percent": 26.859
+            },
+            {
+              "function": "(program)",
+              "file": "",
+              "line": 0,
+              "selfMs": 70.693,
+              "msPerFrame": 0.03927,
+              "percent": 22.088
+            },
+            {
+              "function": "designIntercept",
+              "file": "http://127.0.0.1:56622/weapon-drn.js?v=hardening1",
+              "line": 16,
+              "selfMs": 26.391,
+              "msPerFrame": 0.01466,
+              "percent": 8.246
+            },
+            {
+              "function": "step",
+              "file": "",
+              "line": 87,
+              "selfMs": 23.402,
+              "msPerFrame": 0.013,
+              "percent": 7.312
+            },
+            {
+              "function": "(anonymous)",
+              "file": "",
+              "line": 1,
+              "selfMs": 3.991,
+              "msPerFrame": 0.00222,
+              "percent": 1.247
+            },
+            {
+              "function": "fireConclave",
+              "file": "http://127.0.0.1:56622/convergence-enemies.js?v=36",
+              "line": 41,
+              "selfMs": 2.604,
+              "msPerFrame": 0.00145,
+              "percent": 0.814
+            },
+            {
+              "function": "ringDamage",
+              "file": "http://127.0.0.1:56622/ring.js?v=rebuild2",
+              "line": 45,
+              "selfMs": 0.543,
+              "msPerFrame": 0.0003,
+              "percent": 0.17
+            },
+            {
+              "function": "convergenceDamage",
+              "file": "http://127.0.0.1:56622/convergence-enemies.js?v=36",
+              "line": 20,
+              "selfMs": 0.241,
+              "msPerFrame": 0.00013,
+              "percent": 0.075
+            }
+          ],
+          "errors": []
+        }
+      ]
+    }
+  },
+  "serialization": "Full target/projectile outcomes were hashed before trimming repetitive arrays for this report; the fixture and 720-tick exact comparison reproduce them."
+}

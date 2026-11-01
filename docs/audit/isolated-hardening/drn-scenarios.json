@@ -1,0 +1,105 @@
+{
+  "reference": {
+    "saves": {
+      "digest": "7cf0b14a5929b80e",
+      "repeatDigest": "7cf0b14a5929b80e",
+      "stable": true,
+      "ok": true,
+      "errors": []
+    },
+    "skills": {
+      "digest": "848f38f64642c94e",
+      "repeatDigest": "848f38f64642c94e",
+      "stable": true,
+      "ok": true,
+      "errors": []
+    },
+    "bosses": {
+      "digest": "d21fbe4eb113704c",
+      "repeatDigest": "d21fbe4eb113704c",
+      "stable": true,
+      "ok": true,
+      "errors": []
+    },
+    "finale": {
+      "digest": "46fa6b8e6e6ed8c4",
+      "repeatDigest": "46fa6b8e6e6ed8c4",
+      "stable": true,
+      "ok": true,
+      "errors": []
+    },
+    "cards": {
+      "digest": "02d1517e7306fe4e",
+      "repeatDigest": "02d1517e7306fe4e",
+      "stable": true,
+      "ok": true,
+      "errors": []
+    },
+    "ovr": {
+      "digest": "ead7874285bdbb26",
+      "repeatDigest": "ead7874285bdbb26",
+      "stable": true,
+      "ok": true,
+      "errors": []
+    },
+    "draw": {
+      "digest": "bb74dd8dd2903f87",
+      "repeatDigest": "bb74dd8dd2903f87",
+      "stable": true,
+      "ok": true,
+      "errors": []
+    }
+  },
+  "working": {
+    "saves": {
+      "digest": "7cf0b14a5929b80e",
+      "repeatDigest": "7cf0b14a5929b80e",
+      "stable": true,
+      "ok": true,
+      "errors": []
+    },
+    "skills": {
+      "digest": "848f38f64642c94e",
+      "repeatDigest": "848f38f64642c94e",
+      "stable": true,
+      "ok": true,
+      "errors": []
+    },
+    "bosses": {
+      "digest": "d21fbe4eb113704c",
+      "repeatDigest": "d21fbe4eb113704c",
+      "stable": true,
+      "ok": true,
+      "errors": []
+    },
+    "finale": {
+      "digest": "46fa6b8e6e6ed8c4",
+      "repeatDigest": "46fa6b8e6e6ed8c4",
+      "stable": true,
+      "ok": true,
+      "errors": []
+    },
+    "cards": {
+      "digest": "02d1517e7306fe4e",
+      "repeatDigest": "02d1517e7306fe4e",
+      "stable": true,
+      "ok": true,
+      "errors": []
+    },
+    "ovr": {
+      "digest": "ead7874285bdbb26",
+      "repeatDigest": "ead7874285bdbb26",
+      "stable": true,
+      "ok": true,
+      "errors": []
+    },
+    "draw": {
+      "digest": "bb74dd8dd2903f87",
+      "repeatDigest": "bb74dd8dd2903f87",
+      "stable": true,
+      "ok": true,
+      "errors": []
+    }
+  },
+  "referenceCommit": "371cba8"
+}

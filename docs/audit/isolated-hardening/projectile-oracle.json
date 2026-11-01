@@ -1,0 +1,11 @@
+{
+  "working": {
+    "phases": {
+      "queries": 6000,
+      "matched": 4425,
+      "checksum": 197560640
+    },
+    "errors": [],
+    "digest": "f4bb1d8ef3b9101b"
+  }
+}
