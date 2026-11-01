@@ -76,3 +76,5 @@ function updateConvergenceAutos(dt){for(const k of ['SWP','NAM'])if(autoEnabled(
 function weaponReach(){return 1;}
 function normalizeSiegeBuild(s){s.count=Math.max(1,s.count||1);s.pierce=Math.max(1,Math.floor(s.pierce||1));}
 function boundArsenal(){return normalizeSiegeBuild(p);}
+
+function criticalFactor(){return Math.random()<Math.min(1,p.sharedCrit||.05)?(p.sharedCritDamage||2):1;}

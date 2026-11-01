@@ -43,7 +43,7 @@ function siegeEnemyXP(e){
 
 
 
-function criticalSiege(key){const c=(p[key+'Crit']??.05)+(ringRank('reson1')?(p.resonance||0)*.002:0),power=(p[key+'CritDamage']??2)+Math.max(0,c-1)*SIEGE.critOverflow;return Math.random()<Math.min(1,c)?power:1;}
+
 function erodeCommandField(e,amount,key){
  const sanctum=e.ringSanctumSource,nullifier=e.ringNullSource?.nullWeapon===key?e.ringNullSource:null;let changed=false;
  for(let i=0;i<2;i++){const a=i?nullifier:sanctum;if(!a||i&&a===sanctum)continue;a.fieldLastHit=time;if(time<(a.fieldBrokenUntil??-1)||a.fieldHP<=0)continue;a.fieldHP=Math.max(0,(a.fieldHP??a.fieldMax??100)-amount*(i?1:.35));if(a.fieldHP===0){a.fieldBrokenUntil=time+5;a.fieldHP=0;auraEpoch++;changed=true;}}

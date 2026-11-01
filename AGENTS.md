@@ -83,7 +83,7 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 
 - User authorized both structural consolidation and measured performance/integration work through rebuild readiness. No main push, card migration or publication. Main documentation commit `5d6156f` merged without history rewrite. Baseline `a47036f`: SMOKE PASS, 48 focused checks PASS; use `a47036f` for unrelated refactors.
 - Save compatibility consolidated into `system-saves.js`; six snapshots and all historical intermediate writes retained. Twelve exact trace fixtures match `a47036f`, including old/partial/malformed saves and read/write failures. Repeat-load echoes/invested ranks are idempotent. Smoke and basic equivalence pass.
-- Next: UI/world chains and justified owner moves; then representative performance/allocation evidence, interaction and final readiness checks. See `docs/audit/rebuild-readiness-2026-10-31.md`. Work is not complete. Browser tests require elevated process access here and always launch headless with `--mute-audio`.
+- UI/world chains and justified owner moves completed; 51 focused checks and all seven repeated reference scenarios pass. Two unreferenced renderers removed; post-deletion smoke, basic equivalence and twelve save traces pass. Remaining structural deferrals are enumerated in the audit. Next: representative performance/allocation evidence, interaction and final readiness checks. See `docs/audit/rebuild-readiness-2026-10-31.md`. Work is not complete. Browser tests require elevated process access here and always launch headless with `--mute-audio`.
 - Card source/generated copy untouched. Rejected capacity conclusions remain withdrawn. Four Force policy reviews remain manual.
 
 ### Previous consolidation checkpoint (historical)

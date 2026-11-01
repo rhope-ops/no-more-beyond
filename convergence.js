@@ -40,7 +40,7 @@ function legendRank(id){return p?.legendRanks?.[id]||0;}
 
 
 function castFactor(auto=false){return (auto?GAME.automation.damage:1)*(p.over>0?2:1);}
-function chronoActive(){return !!(dashAim||nabAim||laser||drnAim||clrHolding||pathAim);}
+
 function withCast(context,fn){const prior=castContext;castContext=context;try{return fn();}finally{castContext=prior;}}
 function scheduleCast(job){if(castJobs.length>=64)return false;job.serial=++castJobSerial;castJobs.push(job);return true;}
 function convergenceCards(){

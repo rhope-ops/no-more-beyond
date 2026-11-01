@@ -51,3 +51,5 @@ function installLiveInterface(){
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
 function startAfterLiveInterface(){resetResponse();Object.assign(liveOVR,{capacity:2,elapsed:0,recharge:0,active:false,ready:true,breakAge:10,clock:0,speed:1,ticking:false});}
+
+function chronoActive(){return !!(dashAim||nabAim||laser||clrHolding||pathAim);}

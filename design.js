@@ -60,7 +60,7 @@ function designApplyNodes(){
 
 }
 
-function designHex(x,y,r){ctx.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3,qx=x+Math.cos(a)*r,qy=y+Math.sin(a)*r;if(!i)ctx.moveTo(qx,qy);else ctx.lineTo(qx,qy);}ctx.closePath();}
+
 
 
 function installDesignV33(){
@@ -74,8 +74,8 @@ function installDesignV33(){
 
  
  $('start').onclick=start;$('again').onclick=start;
- criticalFactor=criticalSiege=()=>Math.random()<Math.min(1,p.sharedCrit||.05)?(p.sharedCritDamage||2):1;
- chronoActive=()=>!!(dashAim||nabAim||laser||clrHolding||pathAim);
+ 
+ 
  
  
  

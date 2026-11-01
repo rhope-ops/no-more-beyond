@@ -1,10 +1,10 @@
 /* WORLD system: live behavior consolidated from layered legacy files.
    Functions named X__Module are former wrapper layers, called in their original nesting order by X. */
-function spireHeight(r){return r.ringRidge?r.h:spireHeight__base(r);}
-function updateHives__Ring(dt){const S=GAME.spires,cap=Math.min(S.maxLive,1+Math.floor(roundElapsed()/S.liveEvery)),live=[...hives.values()].filter(h=>!h.destroyed).length,threshold=nextKillEruption;if(live>=cap)nextKillEruption=Infinity;updateHives__base(dt);if(live>=cap)nextKillEruption=threshold;}
-function updateHives(dt){if(!designFinalBoss)return updateHives__Ring(dt);}
-function wallRadius__base(){const w=GAME.abilities.drone.wall;return Math.min(w.max,p.drnRange*w.range)*Math.min(1,droneAge/w.grow);}
-function wallRadius(){return wallRadius__base()*(p?.designOrbitRadius||1);}
+function spireHeight(r){if(r.ringRidge)return r.h;let h=hives.get(hiveKey(r));return h?12+(r.h-12)*smooth(Math.min(1,h.rise/(h.opening?2.4:GAME.spires.riseTime))):8+r.seed*10}
+
+function updateHives(dt){if(designFinalBoss)return;const S=GAME.spires,cap=Math.min(S.maxLive,1+Math.floor(roundElapsed()/S.liveEvery)),live=[...hives.values()].filter(h=>!h.destroyed).length,threshold=nextKillEruption;if(live>=cap)nextKillEruption=Infinity;swarmBirthScale=1+4*Math.min(1,Math.max(0,(time-10)/110));if(kills>=nextKillEruption){let choices=rocks.filter(r=>!hives.has(hiveKey(r))&&!isSpentSpire(r)&&Math.hypot(r.x-p.x,r.y-p.y)<1500/cameraZoom);if(choices.length){choices.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));awakenSpire(choices[Math.floor(Math.random()*Math.min(3,choices.length))]);nextKillEruption+=GAME.spires.baseThresholdStep+hives.size*GAME.spires.stepPerHive}}activeHiveCount=0;for(const h of hives.values()){if(h.destroyed)continue;h.rise+=dt;if(!h.broken&&h.rise>=(h.opening?2.4:GAME.spires.riseTime)){h.broken=true;h.brokenAt=time;if(visible(h.r.x,h.r.y,h.r.h+100)){shake=Math.max(shake,14);tone(42,.6,.12);burst(h.r.x-h.r.h*.65,h.r.y-h.r.h*.65,'#b1b49d',12)}}if(!h.broken||time-h.brokenAt<spireDoorDelay(h.r)||Math.hypot(h.r.x-p.x,h.r.y-p.y)>1900/cameraZoom)continue;activeHiveCount++;h.pulse-=dt;if(h.pulse<=0){h.pulse=Math.max(.3,1.1-time*.007);let density=1+4*Math.min(1,Math.max(0,(time-10)/110)),n=h.burst||Math.floor(Math.min(24,3+Math.floor(time*.12))*density);h.burst=0;h.pending=Math.min(500,h.pending+n);if(visible(h.r.x,h.r.y,h.r.h+100))burst(h.r.x-h.r.h*.65,h.r.y-h.r.h*.65,'#839ba0',1)}h.hatchTimer-=dt;let allowed=h.hatchTimer<=0?Math.min(Math.min(GAME.spires.hatchBatch,2+Math.floor(8*Math.min(1,Math.max(0,(time-10)/110))*(1+3*Math.min(1,Math.max(0,(time-240)/480))))),h.pending,spawnBudget,Math.max(0,GAME.shared.limits.crawlersPerHive-h.crawlers),SWARM_LIMIT-enemies.length):0;if(allowed)h.hatchTimer=GAME.spires.hatchInterval;for(let i=0;i<allowed;i++)makeEnemy(false,h.r);h.pending-=allowed;spawnBudget-=allowed;};if(live>=cap)nextKillEruption=threshold;}
+
+function wallRadius(){const w=GAME.abilities.drone.wall;return (Math.min(w.max,p.drnRange*w.range)*Math.min(1,droneAge/w.grow))*(p?.designOrbitRadius||1);}
 function closestRelicLoot__base(x,y){
  const cx=Math.floor(x/64),cy=Math.floor(y/64);let best=null,bestD=Infinity;
  for(let xx=cx-1;xx<=cx+1;xx++)for(let yy=cy-1;yy<=cy+1;yy++){
@@ -18,31 +18,30 @@ function closestRelicLoot__base(x,y){
 }
 function closestRelicLoot(x,y){const cx=Math.floor(x/64),cy=Math.floor(y/64),slot=(cx&63)*64+(cy&63),key=cx*65536+cy,old=siegeLootNear[slot];if(siegeLootNearKeys[slot]===key&&old?.siegeGemAlive)return old;const q=closestRelicLoot__base(x,y);siegeLootNearKeys[slot]=key;siegeLootNear[slot]=q;return q;}
 function addGem(...args){const n=gems.length;addRelicGem(...args);if(gems.length>n)gems.at(-1).siegeGemAlive=true;}
-function relicRadius__base(s,r,label){
+
+function relicRadius(s,r,label){ctx.save();
  const z=1/cameraZoom;ctx.fillStyle='#0c58721a';ctx.strokeStyle='#a5e4e9';ctx.lineWidth=2*z;ctx.beginPath();ctx.ellipse(s.x,s.y,r*1.225,r*.707,0,0,Math.PI*2);ctx.fill();ctx.stroke();
  ctx.strokeStyle='#a8e8e9';ctx.lineWidth=1.2*z;ctx.beginPath();for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.moveTo(s.x+Math.cos(a)*r*1.225,s.y+Math.sin(a)*r*.707);ctx.lineTo(s.x+Math.cos(a)*(r*1.225+5*z),s.y+Math.sin(a)*(r*.707+5*z));}ctx.stroke();
- if(label){ctx.fillStyle='#d5f3ef';ctx.font='500 '+11*z+'px NMB';ctx.textAlign='center';ctx.fillText(label,s.x,s.y+r*.707+19*z);}
-}
-function relicRadius(s,r,label){ctx.save();relicRadius__base(s,r,'');ctx.restore();}
+ctx.restore();}
 function buildProjected(){if(!projectedAtlas.length&&!buildRelicProbes())buildProjected__base();}
-function buildMachineArt__base(){buildPilotFrames()}
-function buildMachineArt(){if(!machineFrames.length&&!buildRelicPilot())buildMachineArt__base();}
+
+function buildMachineArt(){if(!machineFrames.length&&!buildRelicPilot())buildPilotFrames();}
 // Probe sprites: procedural Tactical Neon families (neon-art.js), baked once into the atlas contract the swarm renderers read.
 function buildRelicProbes(){return NEON.buildProbeAtlas(projectedAtlas,giantAtlas);}
-function terrain__base(){return makeRingTerrain();}
-function terrain__SiegeArt(){return terrain__base().filter(r=>!r.ringRidge);}
-function terrain(...args){const base=terrain__SiegeArt(...args),keys=new Set(base.map(hiveKey));for(const h of hives.values())if(!h.r.designTransformed&&!keys.has(hiveKey(h.r))){base.push(h.r);keys.add(hiveKey(h.r));}return base;}
-function spireStyle__base(r){if(r.style&&r.styleSeed===r.seed)return r.style;let v=Math.floor(hash(r.seed*31,17)*5);r.styleSeed=r.seed;return r.style=GAME.spireTypes[v]}
-function spireStyle(r){const style=spireStyle__base(r);if(r.mega)return {...style,color:'#ffffff'};const roster=r.roster;if(roster)return {...style,color:GAME.probes[roster[1]]?.color||style.color};return style;}
-function awakenSpire__Ring(r,...args){if(r.ringRidge)return;return awakenSpire__base(r,...args);}
-function awakenSpire__Siege(r,...args){const out=awakenSpire__Ring(r,...args),h=hives.get(hiveKey(r));if(h&&r.spawnRole==='boss'&&!h.siegeHull){h.hp=h.maxHp*=2;h.siegeHull=true;}return out;}
+
+
+function terrain(){const base=makeRingTerrain().filter(r=>!r.ringRidge),keys=new Set(base.map(hiveKey));for(const h of hives.values())if(!h.r.designTransformed&&!keys.has(hiveKey(h.r))){base.push(h.r);keys.add(hiveKey(h.r));}return base;}
+
+function spireStyle(r){let style=r.style;if(!style||r.styleSeed!==r.seed){let v=Math.floor(hash(r.seed*31,17)*5);r.styleSeed=r.seed;style=r.style=GAME.spireTypes[v];}if(r.mega)return {...style,color:'#ffffff'};const roster=r.roster;if(roster)return {...style,color:GAME.probes[roster[1]]?.color||style.color};return style;}
+
+
 // Screen direction from the player to a world point, as the HUD names it (NORTH = up on screen).
 function screenHeading(x,y){const dx=x-p.x,dy=y-p.y,sx=.866*(dx-dy),sy=.5*(dx+dy),a=(Math.atan2(-sy,sx)*180/Math.PI+360)%360;return ['EAST','NORTH-EAST','NORTH','NORTH-WEST','WEST','SOUTH-WEST','SOUTH','SOUTH-EAST'][Math.round(a/45)%8];}
-function awakenSpire(r,...args){if(designFinalBoss)return;const fresh=r&&!hives.has(hiveKey(r))&&!isSpentSpire(r);if(!r.mega&&!r.finalSpire&&!r.designSized){r.designSized=true;r.r*=.78;r.h*=.86;}const out=awakenSpire__Siege(r,...args);
+function awakenSpire(r,...args){if(designFinalBoss)return;const fresh=r&&!hives.has(hiveKey(r))&&!isSpentSpire(r);if(!r.mega&&!r.finalSpire&&!r.designSized){r.designSized=true;r.r*=.78;r.h*=.86;}if(!r.ringRidge&&!hives.has(hiveKey(r))&&!isSpentSpire(r)){const opening=args[0]===undefined?false:args[0];let h={r,opened:time,rise:0,broken:false,brokenAt:0,pulse:0,burst:opening?12:Math.min(80,28+Math.floor(kills*.08)),opening,crawlers:0,pending:0,hatchTimer:0};initSpireHull(h);hives.set(hiveKey(r),h);if(visible(r.x,r.y,r.h+100)){shake=Math.max(shake,opening?18:5);tone(65,.4,.07)}}const h=hives.get(hiveKey(r));if(h&&r.spawnRole==='boss'&&!h.siegeHull){h.hp=h.maxHp*=2;h.siegeHull=true;}
  // critical alerts (art-style §5a): a boss Spire releases its boss when it breaks open; a Mega Spire waking outside the ring
  if(fresh&&hives.has(hiveKey(r))){if(r.spawnRole==='boss'){const b=GAME.bosses[r.bossKind||0];NMBHUD.critical('BOSS SPAWN IMMINENT',(b?b.nick.toUpperCase():'BOSS')+' · '+screenHeading(r.x,r.y)+' · '+GAME.spires.riseTime.toFixed(0)+' S',true);}
   else if(r.mega)NMBHUD.critical('MEGA SPIRE AWAKENED',screenHeading(r.x,r.y)+(r.x*r.x+r.y*r.y>RING.radius*RING.radius?' · OUTSIDE THE RING':''),false,GAME.palette.omni);}
- return out;}
+ return;}
 
 function drawCrawlers(){
  let budget=signalQuiet?32:RELIC.crawlerBudget;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);

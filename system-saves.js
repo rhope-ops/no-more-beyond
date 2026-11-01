@@ -31,3 +31,7 @@ function finish(win){
  $('summary').innerHTML+='<div class="result-extra"><span>'+siegeBossKills+' BOSSES ELIMINATED</span><span>'+siegeBreachBirths.toLocaleString()+' WALL BREACHES</span></div><section class="result-ledger"><header><b>ARSENAL / DAMAGE</b><span>AVG DPS</span><span>TOTAL</span></header>'+order.filter(i=>weaponTotals[i]>0||hasWeapon(ledgerNames[i])).map((i,n)=>'<div><b><small>'+String(n+1).padStart(2,'0')+'</small> '+ledgerNames[i]+'</b><span>'+formatDps(weaponTotals[i]/seconds)+'</span><strong>'+formatDps(weaponTotals[i])+'</strong></div>').join('')+'</section>';
  $('weapon-ledger').classList.add('hidden');ledgerVisible=false;
 }
+
+function saveMeta(){try{localStorage.setItem('nmb-progression-v1',JSON.stringify(meta));saveAvailable=true}catch{saveAvailable=false}updateMetaStatus()}
+
+function updateMetaStatus(){if(typeof $!=='function')return;$('echo-balance').textContent=meta.echoes+' ECHOES';$('save-state').textContent=saveAvailable?'Progress saved in this browser':'Saving unavailable · progress lasts for this session';}

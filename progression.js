@@ -22,8 +22,8 @@ const SKILLS=[
 ].map(([id,branch,name,ring,lane,description,requires])=>({id,branch,name,ring,lane,description,requires,max:3}));
 let meta={version:1,echoes:3,skills:{},runs:[],settings:{sound:true,shake:true,flourishes:true}},saveAvailable=true,runRecorded=true,runSkillRanks={},runMutations=[],historyMode='recent';
 
-function saveMeta(){try{localStorage.setItem('nmb-progression-v1',JSON.stringify(meta));saveAvailable=true}catch{saveAvailable=false}updateMetaStatus()}
-function updateMetaStatus(){if(typeof $!=='function')return;$('echo-balance').textContent=meta.echoes+' ECHOES';$('save-state').textContent=saveAvailable?'Progress saved in this browser':'Saving unavailable · progress lasts for this session';}
+
+
 function rank(id){return meta.skills[id]||0}
 function skillCost(n){return (n.cost??(3+n.ring*3))+rank(n.id)*2}
 
