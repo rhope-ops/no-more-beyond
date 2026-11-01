@@ -6,21 +6,13 @@ Tyler approved the implementation plan in this conversation. Arrangement **Core 
 
 **Status:** shared modules, configuration, asset builder, local-file loader, revision operations, development harness and regression tests are implemented. Existing game files have not been changed. This is not a live-game deployment, the completed fifteen-minute arrangement, a finished Music Editor artifact, or a boss-fight score.
 
-## Audio delivery and current approval blocker
+## Audio delivery
 
-The complete audio pack is [Core_Collapse_Integration_Audio.zip](https://chatgpt.com/library?file_id=libfile_bfec73a3fd288191995edba81aa2fc13&account_id=personal).
+Tyler explicitly authorized the 32-asset upload to private `Duxalian/no-more-beyond` on `gpt/core-collapse-music` on November 1, resolving the earlier approval blocker. All 32 manifest-listed FLAC assets are included under `audio/music/core-collapse/`; fresh checkouts need no separate pack.
 
-It contains all 32 content-hashed lossless section assets, two MP3 comparisons and the full revised aggression FLAC. Fourteen GitHub blob uploads succeeded, but no audio files are attached to the branch. On November 1 the user asked to retry; automatic approval review again rejected an upload because it considered that reply insufficiently explicit about the audio payload and destination. Uploads stopped after that rejection. The repository is verified private and owned by the connected account. **Do not bypass this gate through another upload route or indirect command.**
+The supplied ZIP passed installer SHA-256 and exact byte checks. Music preflight passes 19 tests and full FLAC decoding with exact frame/channel counts for all 32 files. The unchanged game now prints SMOKE PASS in Windows headless Chromium with the retained MIME setup. This is not validation of future game/music hookups or audio-enabled performance. No merge or live publication.
 
-The requested approval is: “I authorize uploading the 32 generated Core Collapse audio assets to my private GitHub repository Duxalian/no-more-beyond on branch gpt/core-collapse-music.” This permission does not authorize merging or live publication.
-After the user explicitly authorizes adding the generated audio to this repository, download the pack, install locally, then commit the files normally on this branch:
-
-```sh
-python3 tools/music/install_asset_pack.py /path/to/Core_Collapse_Integration_Audio.zip
-python3 tools/music/preflight.py
-```
-
-The installer verifies every expected SHA-256 and byte count before installing anything. It accepts only manifest-listed asset paths, refuses different pre-existing files and performs no upload or publication. Until the assets are installed, the asset-dependent tests and audio preview will correctly fail on a fresh checkout. Code and policy checks are not proof of a live game integration.
+The separately saved ZIP remains a backup; its MP3 comparisons and full revised aggression track are not part of this repository upload.
 
 ## What changed musically
 
@@ -111,7 +103,7 @@ Initially the repository's published JSON is the game contract. If the artifact 
 
 ## Remaining scope
 
-- Obtain explicit authorization for the blocked audio upload, then attach the verified assets to this branch.
+- Audio delivery complete: 32 verified FLAC assets included on this branch.
 - Claude builds the artifact UI/storage, wires the owning game hooks, runs game-level checks, merges and republishes.
 - Tyler auditions the new aggression instrument before promoting r2.
 - Gameplay aggression/intelligence implementation and its final mappings are separate work; the music simulator is available now.

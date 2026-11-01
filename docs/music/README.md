@@ -2,14 +2,13 @@
 
 Start with [Claude's handoff](claude-handoff.md). Task status is in [the implementation checklist](../tasks/core-collapse-music.md).
 
-The runtime and development harness are implemented. Existing game hooks and the Music Editor artifact remain Claude's work. The audio files are delivered separately while automatic approval review blocks their GitHub upload; the handoff links the complete verified pack. Do not merge as a finished live integration.
+The runtime and development harness are implemented. Existing game hooks and the Music Editor artifact remain Claude's work. All 32 verified FLAC assets are included in the branch. Do not merge as a finished live integration.
 
 ## Local development
 
-After installing the pack locally:
+From a fresh checkout:
 
 ```sh
-python3 tools/music/install_asset_pack.py /path/to/Core_Collapse_Integration_Audio.zip
 python3 tools/music/preflight.py
 python3 -m http.server 8000
 ```
@@ -19,7 +18,7 @@ Open `http://localhost:8000/previews/music-lab.html`. The harness lets you compa
 ## Claude’s next steps
 
 1. Read `AGENTS.md` and `docs/music/claude-handoff.md` before touching existing game files.
-2. Resolve the audio-upload approval gate; alternatively install the linked pack locally to review without uploading it. Run the preflight above (Python 3, Node 18+, FFmpeg; no model or package installation required).
+2. Audio delivery is complete. Run the preflight above (Python 3, Node 18+, FFmpeg; no model or package installation required).
 3. Wire `music/game-adapter.mjs` into the existing game using the handoff’s exact lifecycle hooks. Consume explicit normalized aggression; do not derive a replacement gameplay rule.
 4. Build the Music Editor artifact around the shared engine, schema and revision operations. Keep r2 as an auditionable draft until approved.
 5. Run the repository-required game smoke and audio-enabled performance checks. Keep this PR draft until those integration checks and review are complete. Merging and live publication remain separate actions.

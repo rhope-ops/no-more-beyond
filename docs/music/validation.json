@@ -35,25 +35,25 @@
     "note": "A browser fetch/timer receiver bug was found and corrected; portable SHA-256 keeps verification active on the HTTP preview. This is not a human perceptual audition."
   },
   "game": {
-    "smoke": "NOT PASSED: earlier unchanged-base attempt ended with TargetClosedError; checkout/browser then pruned",
+    "smoke": "SMOKE PASS: Windows headless Chromium with retained MIME setup, November 1, 2026; existing hooks unchanged",
     "equivalence": "Not run: no existing gameplay code changed",
     "audioEnabled4kBenchmark": "Pending Claude integration; no player-device FPS claim",
     "liveHooksModified": false,
     "liveArtifactPublished": false
   },
   "audioUpload": {
-    "status": "BLOCKED_BY_AUTOMATIC_APPROVAL_REVIEW",
+    "status": "AUTHORIZED_ASSETS_INCLUDED",
     "assetsRequired": 32,
-    "assetsAttachedToBranch": 0,
+    "assetsAttachedToBranch": 32,
     "repositoryOwnershipVerified": true,
     "repositoryVisibility": "private",
-    "reason": "Review required more explicit authorization for private audio asset upload to GitHub.",
+    "reason": "Explicit payload/repository/branch authorization received November 1, 2026.",
     "separatePackLibraryId": "libfile_bfec73a3fd288191995edba81aa2fc13",
     "unattachedBlobObjects": 14,
-    "latestAttempt": "2026-11-01: retry requested; automatic review rejected one upload as insufficiently explicit payload/destination authorization; no further audio uploads attempted."
+    "latestAttempt": "Supplied ZIP verified; only 32 manifest-listed FLAC files added."
   },
   "preflight": {
     "command": "python3 tools/music/preflight.py",
-    "scope": "19 music regression tests and full decoding of 32 local assets; does not certify a fresh GitHub checkout while audio remains absent."
+    "scope": "19 tests and full decoding of all 32 included assets; no separate pack required."
   }
 }

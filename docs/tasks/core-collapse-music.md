@@ -16,7 +16,7 @@ Read [the complete Claude handoff](../music/claude-handoff.md) first. It records
 
 ## Not complete / Claude's owning lane
 
-- [ ] Explicit authorization for the audio uploads rejected by automatic approval review, then add the audio files to this branch. The separate pack is complete and verified. No bypass upload route is authorized.
+- [x] Explicit upload authorization received November 1; all 32 verified FLAC assets included.
 - [ ] Wire the existing New Game/combat-clock, music update, pause/card, Chrono, visibility, boss-spawn-complete and run-end hooks.
 - [ ] Remove the old RingMusic/stinger path at its owner; do not add wrappers or run both systems.
 - [ ] Build the Music Editor artifact UI and persistent versioned storage.
@@ -25,4 +25,4 @@ Read [the complete Claude handoff](../music/claude-handoff.md) first. It records
 
 ## Validation limit
 
-The unchanged game's smoke test was attempted in the earlier workspace and terminated with a closed browser/page before completion. Workspace maintenance then removed that checkout and browser installation. There is **no SMOKE PASS claim**. This branch changes no active gameplay/audio hook; game-level activation and validation are deliberately left to Claude under AGENTS.md. The new isolated music tests and actual-browser audition checks are documented in [validation.json](../music/validation.json).
+Windows headless game check now prints SMOKE PASS. Music preflight passes 19 tests and full decoding/hash/byte/frame/channel checks for all 32 included assets. Existing game hooks remain unchanged; Claude still owns game/music integration and audio-enabled performance validation. Earlier browser audition evidence remains in [validation.json](../music/validation.json).

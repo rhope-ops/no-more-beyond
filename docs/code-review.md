@@ -96,3 +96,6 @@ A full rewrite is not recommended: the game works, and incremental consolidation
 - [ ] Finish end-to-end design/code review of remaining sections.
 - [ ] HUD clearance and player-resolution fix, rendered at close/normal zoom and DPR 1/1.5/2.
 - [ ] Normal Spire doors/base emergence; distinct boss/Mega proposals.
+
+**Core Collapse audio delivery (2026-11-01, separate music lane)**
+- [x] Explicitly authorized 32-asset delivery; hashes/bytes, full decoding/frames/channels and 19 music tests pass. Unchanged game SMOKE PASS. Claude owns live integration/performance.
