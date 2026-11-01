@@ -10,6 +10,9 @@ Moved LVL outside the far arc with opening-view clearance, preserving fixed on-s
 Recorded Tyler's review decisions: hold-to-fire BMR; flexible card-path themes (O-06 and O-32 resolved); normal Spire door timing; three notification channels and EXP-arc meaning; damaging OVR collapse; NAM pull/siphon/explosion replacing capture/mass; Conclave linked brains and nonlinear growth; directional Bulwarks with CLR bypass; time-normalized aggression, tactical cooperation and adaptive predictive artillery; final boss based on run-average intelligence with build-dependent resistance removed from the approved design. New systems remain APPROVED, not implemented. O-37–O-39 track outstanding tuning/accounting and an exploratory aggression-exclusive resource. Legacy NAM cards/nodes require review through Claude's Card Editor workflow. No game version bump or deployment.
 History for `docs/design.md`. The design doc states only current truth; what changed, when and why lives here. Newest first.
 
+## October 31, 2026: FPS target
+- Decided by Tyler (§15 Policy): 60 FPS is the floor; above it, use headroom up to the display refresh rate. Quality cuts protect only the 60 FPS floor. Relevant to plan step 3 (adaptive resolution), whose code already drops quality only below 58 FPS. Documentation only.
+
 ## October 31, 2026: Spire arch spawning, HUD opening-zoom fix, more alerts
 - Decided by Tyler: enemies spawn from the arch at a Spire's base; when the Spire has fully erupted the arch slices open, the doors retract and enemies pour out (§10). Timing open as O-36.
 - Decided by Tyler: at the opening zoom the HUD ring must not overlap the player model (it currently covers the `LVL` text) and the model must render sharp, not pixelated or blurry (§13 HUD).
