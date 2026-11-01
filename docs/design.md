@@ -73,7 +73,7 @@ This is the authoritative specification for the beginning, from the initial fade
 **Control and combat transition.** Movement and BMR control begin once the character exits the capsule. A short player movement triggers the sensor sequence, with no automatic timeout forcing it. Rifle activation follows §3. The investigating probe's destruction gates Alert and then Emergence in the unskipped sequence. Cinematic overlays are described below; gameplay HUD visibility is owned by §13.
 
 #### Returning deployments and tutorial retry [APPROVED; not implemented]
-After the introductory discovery is completed, subsequent runs omit the investigating probe and one-off Shard-only swarm. The player impacts and a regular needle immediately begins emerging. If the player dies during the introductory swarm before discovering NVN, repeat the introductory ground sequence on the next deployment; discovery completion, not deployment number alone, controls this gate. Exact completion/checkpoint boundary remains O-42.
+After the introductory discovery is completed, subsequent runs omit the investigating probe and one-off Shard-only swarm. The player impacts and a regular needle immediately begins emerging. If the player dies during the introductory swarm before discovering NVN, repeat the introductory ground sequence on the next deployment; discovery completion, not deployment number alone, controls this gate. Discovery completes when the player actually collects the first NVN; death before collection repeats the introductory ground sequence. Durable checkpoint implementation remains O-42.
 
 #### Opening guidance and NVN discovery [APPROVED; not implemented]
 On sensor-probe spawn, the left-side HUD alert displays the following authored text, with a flash and new line between its parts:
@@ -87,7 +87,7 @@ Before discovery, the player starts with zero NVN and the NVN bar hidden. No ear
 > NVN detected.\
 > Recover NVN.
 
-Pause the combat clock, enemies and needle spawning throughout this alert and until the NVN bar has faded in on the left. Hold the discovery pickup out of collection until that reveal completes. On the recovery instruction, the camera makes a small zoom/pan onto the NVN, then returns to the player. Resume normal simulation and collection after the reveal; the dropped NVN remains on the ground for the player to collect and begin filling the bar. Exact camera/reveal synchronization and when normal spawning follows remain O-42. The alert animation and HUD reveal continue while simulation is paused. Alert placement must retain its normal anchor when the NVN bar is hidden. Discovery completion, early-death/retry persistence, camera timing, subsequent starting reserves and remaining automatic-collection edge cases remain O-42. Overall NVN drop policy is owned by §4.
+Pause the combat clock, enemies and needle spawning throughout this alert and until the NVN bar has faded in on the left. Hold the discovery pickup out of collection until that reveal completes. On the recovery instruction, the camera makes a small zoom/pan onto the NVN, then returns to the player. Resume normal simulation and collection after the reveal; the dropped NVN remains on the ground for the player to collect and begin filling the bar. The introductory needle begins normal spawning only after that first NVN is collected. Exact camera/reveal synchronization remains O-42. The alert animation and HUD reveal continue while simulation is paused. Alert placement must retain its normal anchor when the NVN bar is hidden. Discovery completion, early-death/retry persistence, camera timing, subsequent starting reserves and remaining automatic-collection edge cases remain O-42. Overall NVN drop policy is owned by §4.
 
 #### Orbit location title [APPROVED]
 During the initial fade onto the stars, place a horizontally centered three-line title in the lower third-to-fifth of the screen. Preserve the supplied wording and case, including the lowercase planetary suffix; the third line is italicized:
@@ -130,7 +130,7 @@ Use the hold input in §3: hold Space for about 2 seconds. Only the opening scen
 A baseline successful run ends around LVL 60: levels come quickly early and slow after the halfway mark (curve in `GAME.progression.levelCurve`). Levels come from kills only. Character level, weapon path ranks (§5) and permanent nodes (§9) are three separate systems.
 
 ## 3. Controls and Chrono [BUILT]
-This table owns every input. Weapon sheets (§6) do not repeat inputs. BMR is the Block Materiel Rifle (internal id `BLK` until a save migration renames it).
+This table owns every input. Unless individually revised, entries describe existing inputs; the approved confirm/cancel direction below supersedes release-to-commit intent, with exact replacement bindings O-43. Weapon sheets (§6) do not repeat inputs. BMR is the Block Materiel Rifle (internal id `BLK` until a save migration renames it).
 
 | Action | Input | Notes |
 | :---- | :---- | :---- |
@@ -150,7 +150,13 @@ This table owns every input. Weapon sheets (§6) do not repeat inputs. BMR is th
 | Diagnostics | F3 | Live performance stats. |
 
 ### Chrono
-SLC, SWP, NAM and CLR slow the simulation to 0.1% while aiming or charging (`GAME.shared.chrono.scale`). OVR uses its own time curve, not this value. DRN never triggers Chrono. BMR slows the player's movement, not the world. Every preview shows the actual result, not a decorative approximation.
+**Current implementation:** SLC, SWP, NAM and CLR slow the simulation to 0.1% while aiming/charging. OVR has a separate curve; DRN does not trigger Chrono. BMR slows player movement, not the world.
+
+**[APPROVED revision; not implemented]** Aiming is a decision under slow but visibly continuing simulation, never a full pause. The player cannot move while aiming. Allow only one aimed/charged ability at a time, suspend BMR during it and never silently release it when another ability is requested. Previews still show the actual result.
+
+**[APPROVED mouse-control direction; not implemented]** Trigger an ability to enter aim, left-click to confirm and right-click to cancel without NVN/charge/cooldown expenditure. This supersedes release-to-commit as the intended mouse flow; per-ability mappings and the conflict with RMB-triggered SWP remain O-43. CLR must permit cancellation at full charge rather than forcing a max-charge discharge. Escape remains for pause/settings; controller cancellation mapping remains open.
+
+**[OPEN O-43]** A 99% slowdown (1% simulation speed) is proposed as a more perceptible alternative to the existing 0.1% speed. Exact slowdown remains provisional, not numerically approved. Reducing slowdown at higher difficulty or aggression is an exploratory option, not an implemented/approved curve.
 
 ## 4. Resources
 ### Nevenite (NVN) [BUILT]
@@ -245,7 +251,9 @@ Compact rounds leave the visible barrel in the facing direction, and the player 
 ### SLC, Slice [BUILT]
 **Role:** damaging teleport with arrival explosion. **NVN:** yes (§4).
 
-**[APPROVED starting mobility revision; not implemented]** On the very first run, SLC is unavailable. The player instead has DSH: a much shorter, human-like dodge that boosts a modest distance. DSH is a shorter dash with no damage or explosion, costs no NVN and provides brief invulnerability when triggered. Its HUD bar reads `DSH` rather than `SLC`. The first permanent node in this weapon’s tree unlocks the NVN-enabled SLC, which replaces DSH. Exact distance, cooldown, invulnerability duration, collision/Interdict behavior and migration remain O-41. This supersedes unconditional starting SLC.
+**[APPROVED starting mobility revision; not implemented]** On the very first run, SLC is unavailable. The player instead has DSH: a much shorter, human-like dodge that boosts a modest distance. DSH is a shorter dash with no damage or explosion, costs no NVN and provides brief invulnerability when triggered. It can pass through ordinary enemy bodies but not solid terrain or the arena boundary, and Interdict does not block it. Ending inside enemies leaves the player vulnerable to damage as the dash ends. Its HUD bar reads `DSH` rather than `SLC`. The first permanent node in this weapon’s tree unlocks the NVN-enabled SLC, which replaces DSH. Exact distance, cooldown, invulnerability duration and migration remain O-41. This supersedes unconditional starting SLC.
+
+**[APPROVED arrival-safety revision; not implemented]** SLC explodes and displaces enemies on arrival so the dash itself never causes the player to take damage. Afterward the player can move and be damaged normally. Exact displacement and protection boundaries, including exceptional targets and blocked casts, remain O-41.
 
 **Existing SLC behavior once unlocked:** while aiming, phantom figures preview the narrow damaging route and the arrival explosion. Release translates instantly and explodes at the destination. One charge at base; charges recover independently. **[OPEN O-28]**
 
@@ -306,6 +314,8 @@ Against Conclave, hitting the brain siphons its network; hitting a subordinate s
 **Values and upgrades:** base damage, siphon rates, resistance curves, duration, explosion growth and limits require balance work (O-37). Capture/mass-based Force, Generation, Recurrence, Event Horizon, Tidal Lock, Singularity and permanent-node effects need review against this model. Do not invent replacement card values or silently retain capture-based mechanics. Card values remain owned by the Card Editor. NAM is never automated.
 
 ### DRN, Drone Array [BUILT]
+**[OPEN O-44] NVN toggle proposal:** make the active DRN deployment consume NVN while running and permit toggling it on/off at will. This is a proposed direction, not a confirmed change to the current free, timed deployment or Automation. Define fuel/drain, passive sniper and automatic-ring interaction before implementation.
+
 **Role:** passive sniper plus orbiting laser wall. **NVN:** free.
 
 Three modes:
@@ -334,7 +344,7 @@ Three modes:
 ### CLR, Concurrent Limit Removal [BUILT]
 **Role:** charged fan. **[BUILT]** Bypasses Bulwark shields entirely (§11). **NVN:** yes (§4).
 
-Hold to charge, release a destructive fan. The preview shows full reach, a growing charged inner sector and a step-by-step ticker. Base full-charge time is 1.50 s; nothing reduces it below 0.50 s.
+Current input holds to charge and releases a destructive fan. **[APPROVED revision; not implemented]** Full charge must remain cancellable rather than force a discharge; mouse confirmation/cancellation is owned by §3. The preview shows full reach, a growing charged inner sector and a step-by-step ticker. Base full-charge time is 1.50 s; nothing reduces it below 0.50 s.
 
 | Base | |
 | :---- | :---- |
@@ -402,7 +412,7 @@ An ability for rapid repositioning and burst damage inside a time-dilation bubbl
 ## 9. Permanent progression [BUILT] [OPEN O-15]
 96 permanent nodes bought with Echoes, displayed as a seven-sector astral diagram around a central Echo hub: six weapon sectors and one utility sector. Large translucent weapon symbols sit behind each sector over restrained stars and nebula. The view supports cursor-centered zoom, drag to pan, fit-all, sector focus and keyboard navigation, with a fixed node inspector.
 
-> * **[APPROVED revision; not implemented]** The very first node of each weapon tree unlocks that weapon’s NVN upgrade (§5), including DSH becoming SLC (§6). These effects derive from NVN found on this Jovian moon. This supersedes the blanket rule that nodes never unlock weapons/effects. Base weapons still exist without activation. No cross-weapon dependencies; nodes do not unlock Automation, Legendaries or Mythics. Activation nodes still cost Echoes. The first mission must provide enough Echoes to unlock SLC at minimum. Exact guarantee/award conditions, node costs, tree prerequisites, existing-save migration and reset behavior remain O-41/O-15.
+> * **[APPROVED revision; not implemented]** The very first node of each weapon tree unlocks that weapon’s NVN upgrade (§5), including DSH becoming SLC (§6). These effects derive from NVN found on this Jovian moon. This supersedes the blanket rule that nodes never unlock weapons/effects. Base weapons still exist without activation. No cross-weapon dependencies; nodes do not unlock Automation, Legendaries or Mythics. Activation nodes still cost Echoes. Completing NVN discovery qualifies the introductory deployment for a minimum Echo payout at its results screen sufficient to unlock SLC. An early death before discovery does not qualify for this guarantee. Exact payout/top-up accounting, node costs, tree prerequisites, existing-save migration and reset behavior remain O-41/O-15.
 > * Each weapon has two routes (A and B). Each route is three foundations, two specializations and one mastery, converging on one shared apex. Either route unlocks the apex.
 > * Links: A4 needs A1 and A2; A5 needs A2 and A3; A6 needs A4 and A5. Route B mirrors this. The apex needs A6 or B6.
 > * Costs: foundation 3, specialization 8, mastery 15, apex 30 Echoes. One route plus apex costs 70; the second route adds 40. Additional ranks cost 2 more than the previous rank.
@@ -690,8 +700,11 @@ The only place an open question is written. Inline tags point here by ID.
 
 | O-40 | Movement-blocking enemy | Define Wall movement, formation/obstruction geometry, warning and commitment, counterplay and how several escape directions remain available. Decide interactions with SLC, terrain, other enemies and artillery before implementation. No values approved. |
 
-| O-41 | NVN activation nodes and DSH | Define each weapon’s base and NVN-enabled form, relative elite effectiveness, first-node Echo costs/prerequisites, first-mission SLC affordability guarantee and migration/reset rules. Define DSH distance, cooldown, invulnerability duration, collision and Interdict interaction. No numeric values or replacement card rows approved. |
-| O-42 | First-run NVN tutorial and HUD | Define discovery-completion/checkpoint boundary, early-death/retry persistence, later-run starting reserves, automatic-collection edge cases, camera pan/return and pause/reveal synchronization, and when the introductory needle transitions to normal spawning. Preserve approved alert copy and hidden-bar anchors in §2/§13. |
+| O-41 | NVN activation nodes and DSH | Define each weapon’s base and NVN-enabled form, relative elite effectiveness, first-node Echo costs/prerequisites, first-mission SLC affordability guarantee and migration/reset rules. Define DSH distance, cooldown and invulnerability duration; SLC arrival displacement/protection boundaries, exceptional-target and blocked-cast handling; and exact discovery-qualified Echo guarantee accounting. No numeric values or replacement card rows approved. |
+| O-42 | First-run NVN tutorial and HUD | Define durable collection-completion checkpoint, early-death/retry persistence, later-run starting reserves, automatic-collection edge cases, camera pan/return and pause/reveal synchronization, and remaining transition edge cases after collection enables normal spawning. Preserve approved alert copy and hidden-bar anchors in §2/§13. |
+
+| O-43 | Aim confirmation and pressure | Set trigger/left-confirm/right-cancel bindings for each ability, especially RMB-triggered SWP, CLR full-charge hold, controller input and pause/resume behavior. Confirm whether proposed 99% slowdown is the baseline; decide whether difficulty/aggression reduces slowdown and how changes during aiming remain readable. |
+| O-44 | DRN NVN toggle | Decide whether active DRN becomes an on/off NVN-consuming deployment, its drain/empty-fuel policy, manual readiness and interactions with passive sniper, Automation and upgrade paths. No new card values approved. |
 
 ## 17. Excluded ideas
 Kept for reference only; not in the game.

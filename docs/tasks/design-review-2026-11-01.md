@@ -11,10 +11,15 @@ Documentation branch: `gpt/design-review-nov1`, based on PR #8. PR #9 remains a 
 - [x] §2 mission continuity: lifetime totals, deployment ID/new-run boundary, interrupted records, first-life display, local date/duration formats and advancing fictional year approved.
 - [x] §2 opening direction recorded: ~20 seconds, sensor guidance, triangulation, Shard wave, submergence/normal spawning and first-run NVN reveal.
 - [x] Record Echo-funded activation/SLC affordability, DSH controls/invulnerability/replacement, discovery retry/returning runs, NVN camera cue and space-only skipping.
-- [ ] Continue with §3 controls/Chrono and closely linked unresolved onboarding conditions: DSH and activation nodes, HUD/tutorial edge cases (O-41/O-42), then continue document order. Exact initial fictional year, diagnostic copy and save cadence remain open.
+- [x] §3 stationary/single aim, mouse confirm/cancel direction, DSH/SLC safety and collection-qualified onboarding reward recorded.
+- [ ] Resolve §3 bindings/slowdown O-43; DRN NVN proposal O-44 carried to weapon/economy review. Remaining onboarding details: DSH and activation nodes, HUD/tutorial edge cases (O-41/O-42), then continue document order. Exact initial fictional year, diagnostic copy and save cadence remain open.
 - [ ] Continue in document order through controls, resources, paths/weapons, OVR, drafts/progression, world, enemies/bosses, presentation/audio and performance.
 
 ## Implementation backlog
+- [ ] Implement stationary single-ability aim with left-confirm/right-cancel after resolving per-ability/controller bindings O-43; full-charge CLR remains cancellable. Tune visibly moving Chrono only after baseline decision; pressure scaling remains exploratory.
+- [ ] Implement DSH enemy traversal/terrain boundaries and post-dash vulnerability, SLC safe arrival displacement/protection after defining exceptional cases O-41.
+- [ ] Finalize discovery on first NVN collection, then normal spawning; award qualifying deployment an SLC-affording Echo minimum at results with non-duplicating accounting.
+- [ ] Decide DRN NVN toggle O-44 before implementation/card migration; current free timed deployment is unchanged.
 - [ ] Implement space-only skip and release-to-rearm, mandatory introductory ground sequence until discovery, then returning impact/immediate needle emergence. Define durable discovery checkpoint O-42.
 - [ ] Implement DSH tap/movement-facing fallback, no Chrono/cost/damage, brief invulnerability and replacement by SLC. Define collision, timings and first-mission Echo guarantee O-41.
 - [ ] Implement discovery camera cue/return and collection lock, coordinated with simulation/clock/spawn pause and combat-ring reveal. Preserve ordinary returning-run behavior after discovery.
