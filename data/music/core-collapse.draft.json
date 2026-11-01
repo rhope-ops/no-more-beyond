@@ -506,5 +506,6 @@
     "deadband": 0.05,
     "holdSeconds": 1.5
   },
-  "notes": "A is omitted in game. Revised aggression remains a reviewable draft; other six layers are preserved."
+  "notes": "A is omitted in game. Revised aggression remains a reviewable draft; other six layers are preserved.",
+  "parentRevision": "r1"
 }

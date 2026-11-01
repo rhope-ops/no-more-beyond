@@ -1,0 +1,334 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:nmb:music-track:v1",
+  "title": "No More Beyond music track",
+  "description": "Use music/config.mjs for cross-field, duration, ordering and publication validation.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "id",
+    "title",
+    "revision",
+    "status",
+    "bpm",
+    "bars",
+    "sampleRate",
+    "frames",
+    "assetBase",
+    "layers",
+    "sections",
+    "transition"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "parentRevision": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "published"
+      ]
+    },
+    "bpm": {
+      "type": "number",
+      "minimum": 40,
+      "maximum": 240
+    },
+    "bars": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "sampleRate": {
+      "type": "integer",
+      "minimum": 8000,
+      "maximum": 96000
+    },
+    "frames": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "assetBase": {
+      "type": "string"
+    },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "$ref": "#/$defs/layer"
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "startFrame",
+          "endFrame",
+          "assets"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "startFrame": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "endFrame": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "assets": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/asset"
+            }
+          }
+        }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "required": [
+        "fadeInSeconds",
+        "fadeOutSeconds",
+        "smoothingSeconds",
+        "quantizeBeats",
+        "deadband",
+        "holdSeconds"
+      ],
+      "properties": {
+        "fadeInSeconds": {
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 20
+        },
+        "fadeOutSeconds": {
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 20
+        },
+        "smoothingSeconds": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10
+        },
+        "quantizeBeats": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 16
+        },
+        "deadband": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5
+        },
+        "holdSeconds": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        }
+      }
+    }
+  },
+  "$defs": {
+    "curve": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 32,
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        ],
+        "items": false,
+        "minItems": 2,
+        "maxItems": 2
+      }
+    },
+    "asset": {
+      "type": "object",
+      "required": [
+        "file",
+        "frames",
+        "bytes",
+        "sha256"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^[-a-zA-Z0-9_.]+\\.flac$"
+        },
+        "frames": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 128
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "role",
+        "enabled",
+        "gainDb",
+        "channels",
+        "pan",
+        "peak",
+        "rules"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "gainDb": {
+          "type": "number",
+          "minimum": -60,
+          "maximum": 3
+        },
+        "channels": {
+          "enum": [
+            1,
+            2
+          ]
+        },
+        "pan": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "peak": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "readOnly": true
+        },
+        "rules": {
+          "type": "object",
+          "required": [
+            "modes",
+            "aggression",
+            "progress"
+          ],
+          "properties": {
+            "modes": {
+              "type": "object",
+              "required": [
+                "running",
+                "pause",
+                "cards",
+                "chrono",
+                "emergence"
+              ],
+              "properties": {
+                "running": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "pause": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "cards": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "chrono": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "emergence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            },
+            "aggression": {
+              "$ref": "#/$defs/curve"
+            },
+            "progress": {
+              "$ref": "#/$defs/curve"
+            },
+            "modifiers": {
+              "type": "object",
+              "maxProperties": 8,
+              "additionalProperties": {
+                "type": "object",
+                "required": [
+                  "defaultInput",
+                  "curve"
+                ],
+                "properties": {
+                  "defaultInput": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "curve": {
+                    "$ref": "#/$defs/curve"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

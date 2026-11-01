@@ -77,6 +77,8 @@ Two agents work at once. Stay in your lane so pushes don't collide.
   Claude session can do this.
 
 ## Current task
+
+**Parallel music handoff, 2026-11-01:** `gpt/core-collapse-music`. Read [`docs/tasks/core-collapse-music.md`](docs/tasks/core-collapse-music.md) and [`docs/music/claude-handoff.md`](docs/music/claude-handoff.md). New modular music engine/configuration/tests and the Core Collapse aggression revision are prepared. Claude owns existing game hooks, the Music Editor artifact and publication. Audio asset uploads are paused after automatic approval review requested more explicit authorization; the complete verified pack is linked in the handoff. The earlier task below remains pending and is preserved.
 <!-- Overwrite this section at every handoff. -->
 
 **GPT progress, 2026-10-31. Branch: `gpt/design-decisions-2026-10-31`. Documentation checkpoint; no game-code changes.**

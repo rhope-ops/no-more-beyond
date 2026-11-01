@@ -5,18 +5,26 @@ import {webcrypto} from 'node:crypto';
 import {MusicEngine} from '../../music/engine.mjs';
 import {MusicSession} from '../../music/session.mjs';
 import {validateTrack,targetsFor,sectionAt,decodedBytes} from '../../music/config.mjs';
+import {draftFrom,publishDraft,restoreAsDraft} from '../../music/revisions.mjs';
+import {localAssetFetcher} from '../../music/local-assets.mjs';
+import {portableSHA256} from '../../music/digest.mjs';
+import {createHash} from 'node:crypto';
+import {createGameMusic} from '../../music/game-adapter.mjs';
 globalThis.crypto??=webcrypto;
 const root=new URL('../../',import.meta.url),manifest=JSON.parse(await readFile(new URL('data/music/core-collapse.published.json',root),'utf8'));
 const draft=JSON.parse(await readFile(new URL('data/music/core-collapse.draft.json',root),'utf8'));
 class Param{value=0;events=[];cancelScheduledValues(at){this.events.push(['cancel',at])}setTargetAtTime(v,at,tau){this.value=v;this.events.push([v,at,tau])}}
 class Node{gain=new Param();pan=new Param();connect(){}disconnect(){this.disconnected=true}start(...args){this.args=args}stop(){this.stopped=true}}
-class Context{currentTime=0;sampleRate=44100;destination={};sources=[];resume(){return Promise.resolve()}close(){return Promise.resolve()}createGain(){return new Node()}createStereoPanner(){return new Node()}createBufferSource(){const s=new Node();this.sources.push(s);return s}async decodeAudioData(bytes){const v=new DataView(bytes),bits=v.getBigUint64(18),sampleRate=Number(bits>>44n),numberOfChannels=Number((bits>>41n)&7n)+1,length=Number(bits&0xfffffffffn);return{duration:length/sampleRate,length,numberOfChannels}}}
+class Context{currentTime=0;sampleRate=44100;destination={};sources=[];resume(){return Promise.resolve()}close(){this.closed=true;return Promise.resolve()}createGain(){return new Node()}createStereoPanner(){return new Node()}createBufferSource(){const s=new Node();this.sources.push(s);return s}async decodeAudioData(bytes){const v=new DataView(bytes),bits=v.getBigUint64(18),sampleRate=Number(bits>>44n),numberOfChannels=Number((bits>>41n)&7n)+1,length=Number(bits&0xfffffffffn);return{duration:length/sampleRate,length,numberOfChannels}}}
 async function fetcher(url){const p=new URL(new URL(url).pathname.slice(1),root);const bytes=await readFile(p);return{ok:true,headers:{get:()=> 'audio/flac'},arrayBuffer:async()=>bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength)}}
 function make(options={}){const context=new Context(),events=[];const engine=new MusicEngine({context,fetcher,onStatus:e=>events.push(e),setTimer:()=>1,clearTimer:()=>{},...options});engine.configure(manifest,'http://music.test/data/music/core-collapse.published.json');engine.setTargets(targetsFor(manifest));return{engine,context,events}}
 
 test('schema: reject drafts in game, invalid assets, duplicate layers and section gaps',()=>{
  assert.equal(validateTrack(manifest),manifest);assert.throws(()=>validateTrack(draft,{publishedOnly:true}),/published/);
  for(const edit of [t=>t.layers.push(t.layers[0]),t=>t.sections[1].startFrame++,t=>t.layers[0].gainDb=9,t=>t.sections[0].assets.drums.file='../outside.flac',t=>t.assetBase='javascript:alert(1)',t=>t.layers[0].rules.aggression=[[.7,1],[.2,0]]]){const t=structuredClone(manifest);edit(t);assert.throws(()=>validateTrack(t))}
+});
+test('portable integrity checks match Node SHA-256 for known and multiblock inputs',()=>{
+ for(const value of ['', 'abc', 'a'.repeat(2000), 'abcdefgh'.repeat(8192)]){const bytes=new TextEncoder().encode(value);assert.equal(portableSHA256(bytes.buffer),createHash('sha256').update(bytes).digest('hex'));}
 });
 test('published/draft share the other six layers and correctly bounded section memory',()=>{
  for(const l of manifest.layers)if(l.id!=='aggression')for(let i=0;i<4;i++)assert.deepEqual(manifest.sections[i].assets[l.id],draft.sections[i].assets[l.id]);
@@ -40,6 +48,9 @@ test('pending start cannot resurrect playback after stop/restart',async()=>{
 test('asset corruption rejects loading and retry is possible',async()=>{
  let corrupt=true;const {engine:e}=make({fetcher:async url=>{const r=await fetcher(url);if(!corrupt)return r;return{...r,arrayBuffer:async()=>new ArrayBuffer(4)}}});await assert.rejects(e.play(),/size mismatch/);corrupt=false;await e.play();assert.equal(e.playing,true);await e.dispose();
 });
+test('native-style fetchers are called without the engine as their receiver',async()=>{
+ const {engine:e}=make({fetcher:async function(url){assert.equal(this,undefined);return fetcher(url)}});await e.play();assert.equal(e.playing,true);await e.dispose();
+});
 test('slow next section buffers all layers together and user pause cancels auto-resume',async()=>{
  let release;const gate=new Promise(r=>release=r);const blocked=manifest.sections[1].assets.drums.file;
  const {engine:e,context:c,events}=make({fetcher:async url=>{if(url.endsWith(blocked))await gate;return fetcher(url)}});await e.play();c.currentTime=e.next.when+.01;e.tick();assert.ok(events.some(v=>v.type==='buffering'));assert.equal(e.playing,false);e.pause();release();await e.loadSection(1);await new Promise(r=>setTimeout(r,5));assert.equal(e.playing,false);await e.dispose();
@@ -57,4 +68,29 @@ test('pause/cards/Chrono change mix without changing audio rate; overrides are i
 });
 test('overlapping suspension reasons and boss handoff are idempotent',async()=>{
  const e=policyEngine();let calls=0;const s=new MusicSession(e,{onHandoff:()=>calls++});s.suspend('hidden',true);s.suspend('developer',true);await s.suspend('hidden',false);assert.equal(e.plays,0);await s.suspend('developer',false);assert.equal(e.plays,1);s.spawnComplete();s.spawnComplete();assert.equal(calls,1);assert.equal(e.playing,false);s.update({aggression:1},9);assert.equal(e.playing,false);
+});
+test('named future modifiers use neutral defaults and explicit normalized inputs',()=>{
+ const t=structuredClone(manifest);t.layers[0].rules.modifiers={threat:{defaultInput:0,curve:[[0,1],[1,.4]]}};validateTrack(t);
+ assert.equal(targetsFor(t).drums,1);assert.equal(targetsFor(t,{modifiers:{threat:1}}).drums,.4);assert.throws(()=>targetsFor(t,{modifiers:{threat:2}}));
+});
+test('draft/publish/restore preserve history and reject stale publication',()=>{
+ const d=draftFrom(manifest,{revision:'r2-test'});d.layers[0].gainDb=-3;const published=publishDraft(d,manifest,{expectedRevision:'r1',note:'Reviewed mix'});assert.equal(published.status,'published');assert.equal(manifest.layers[0].gainDb,0);assert.throws(()=>publishDraft(d,manifest,{expectedRevision:'old',note:'wrong'}));assert.throws(()=>publishDraft(d,manifest,{expectedRevision:'r1'}));assert.equal(draftFrom(d).parentRevision,'r1');assert.equal(restoreAsDraft(manifest,published).parentRevision,'r2-test');
+});
+test('local asset selection supports the artifact without private site access',async()=>{
+ const file={name:'test.flac',type:'audio/flac',arrayBuffer:async()=>new ArrayBuffer(16)};const f=localAssetFetcher([file]);assert.equal((await(await f('https://ignored.invalid/test.flac')).arrayBuffer()).byteLength,16);await assert.rejects(f('https://ignored.invalid/missing.flac'),/Select/);assert.throws(()=>localAssetFetcher([file,file]),/Duplicate/);
+});
+test('solo is transient and never contaminates saved layer overrides',()=>{
+ const e=policyEngine(),s=new MusicSession(e);s.setOverride('theme',{gainDb:-3});s.setSolo('bass');assert.equal(e.targets.theme,0);assert.equal(s.overrides.theme.enabled,undefined);s.setSolo(null);assert.ok(e.targets.theme>0);assert.equal(s.overrides.bass,undefined);
+});
+test('game adapter handles state immediately, bounds updates and retains the shared effects context',async()=>{
+ const context=new Context();const api=await createGameMusic({manifestURL:'http://music.test/data/music/core-collapse.published.json',contextFactory:()=>context,ownsContext:false,fetcher:async url=>url.endsWith('.json')?{ok:true,json:async()=>manifest}:fetcher(url)});
+ await api.combatClockStarted('test-run');let calls=0;const update=api.session.update.bind(api.session);api.session.update=(...args)=>{calls++;return update(...args)};
+ for(let i=0;i<100;i++)api.update({simulationSeconds:i/100,aggression:null},i/100);assert.ok(calls>=9&&calls<=11);const before=calls;api.update({simulationSeconds:1,cards:true},1);assert.equal(calls,before+1);assert.equal(api.engine.targets.drums,0);
+ await api.dispose();assert.ok(!context.closed);
+});
+test('a previous fade cannot stop a new run',async()=>{
+ const {engine:e}=make();await e.play();const old=e.fadeOut(.02);e.stop();e.setTargets(targetsFor(manifest));await e.play();await old;assert.equal(e.playing,true);await e.dispose();
+});
+test('run end releases decoded buffers and cancels old loads while allowing a new run',async()=>{
+ const {engine:e}=make();const s=new MusicSession(e);await s.start('one');await e.loadSection(1);assert.equal(e.cache.size,2);s.end();assert.equal(e.cache.size,0);assert.equal(e.wantPlaying,false);await s.start('two');assert.equal(e.playing,true);await e.dispose();
 });

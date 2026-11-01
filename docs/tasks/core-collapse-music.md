@@ -1,17 +1,28 @@
-# Core Collapse modular music — implementation handoff
+# Core Collapse modular music — handoff
 
 Branch: `gpt/core-collapse-music`. Base: `5d6156f43695e283cee605ad13ed837cf3be4bf3`.
 
-## User-approved scope
+Read [the complete Claude handoff](../music/claude-handoff.md) first. It records the user's approved scope, actual implementation, game hook call sites, editor/storage contract, validation, asset delivery and remaining blockers.
 
-Integrate arrangement A as **Core Collapse** (drop the A in game). Keep the system modular: individual layer gains, enabled states, aggression/progression rules, and future modifiers must be data-driven. Rework the inaudible aggression layer into a distinct gritty midrange instrument, with longer phrases answering the bass. Do not use the rejected newer horn/brass recipes or shrill repeating ornaments. Claude will build the Music Editor artifact and wire/merge/publish the existing game hooks.
+## Completed
 
-Preserve current audio and separate a published configuration from an auditionable draft. The editor and game must share the playback implementation. Do not infer gameplay aggression from DPS: the seven-tier aggression/intelligence design is approved but not implemented in the inspected base.
+- [x] Shared bounded-memory stem engine, explicit game adapter and music-state controller.
+- [x] Core Collapse registration; published r1 and revised-aggression r2 draft. The in-game title drops A.
+- [x] New aggression sound and separately downloadable mix/solo comparisons. Six other musical parts preserved.
+- [x] Four sample-aligned sections per layer, 32 content-hashed runtime files across both revisions.
+- [x] Schema, named future modifier rules, local-file asset adapter and guarded revision operations.
+- [x] Development audition harness sharing the runtime rather than duplicating its logic.
+- [x] 19 regression tests; all 32 FLAC files decoded and hash/frame/channel verified.
 
-## Checkpoint
+## Not complete / Claude's owning lane
 
-This initial checkpoint preserves the task across workspace maintenance. Audio, shared modules, test results and exact integration instructions will be added on this branch. No existing game file or gameplay behavior is changed.
+- [ ] Explicit authorization for the audio uploads rejected by automatic approval review, then add the audio files to this branch. The separate pack is complete and verified. No bypass upload route is authorized.
+- [ ] Wire the existing New Game/combat-clock, music update, pause/card, Chrono, visibility, boss-spawn-complete and run-end hooks.
+- [ ] Remove the old RingMusic/stinger path at its owner; do not add wrappers or run both systems.
+- [ ] Build the Music Editor artifact UI and persistent versioned storage.
+- [ ] Run game smoke, equivalence/scenarios and a real audio-enabled performance check; merge and publish through Claude.
+- [ ] Audition r2 before promoting it. Full fifteen-minute musical development and the reserved boss-emergence sound remain later work.
 
-## Repository boundaries
+## Validation limit
 
-`AGENTS.md` assigns existing core/legacy hooks and live artifact deployment to Claude. New music modules, configuration, assets, standalone demonstration and tests belong to this handoff. Do not add another wrapper layer over RingMusic. Claude must remove/disable the old music path when attaching the new owner, update CODEMAP and complete smoke/equivalence/performance checks before merging or publishing.
+The unchanged game's smoke test was attempted in the earlier workspace and terminated with a closed browser/page before completion. Workspace maintenance then removed that checkout and browser installation. There is **no SMOKE PASS claim**. This branch changes no active gameplay/audio hook; game-level activation and validation are deliberately left to Claude under AGENTS.md. The new isolated music tests and actual-browser audition checks are documented in [validation.json](../music/validation.json).

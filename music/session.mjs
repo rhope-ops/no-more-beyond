@@ -2,7 +2,7 @@ import {targetsFor} from './config.mjs';
 
 // Music policy consumes explicit game state; it never implements enemy aggression.
 export class MusicSession{
- constructor(engine,{onHandoff=()=>{}}={}){this.engine=engine;this.onHandoff=onHandoff;this.input={mode:'running',aggression:0,simulationSeconds:0};this.accepted=0;this.candidate=0;this.since=0;this.overrides={};this.last='';this.pending=null;this.handedOff=false;this.suspensions=new Set();this.resumeWanted=false;}
+ constructor(engine,{onHandoff=()=>{}}={}){this.engine=engine;this.onHandoff=onHandoff;this.input={mode:'running',aggression:0,simulationSeconds:0};this.accepted=0;this.candidate=0;this.since=0;this.overrides={};this.last='';this.pending=null;this.handedOff=false;this.suspensions=new Set();this.resumeWanted=false;this.solo=null;}
  async start(runId){this.engine.stop();this.runId=runId;this.handedOff=false;this.accepted=0;this.candidate=0;this.since=0;this.last='';this.pending=null;this.input={mode:'running',aggression:0,simulationSeconds:0};this.apply(true);const result=await this.engine.play();if(this.suspensions.size){this.resumeWanted=true;this.engine.pause()}return result}
  update(input,wallSeconds){
   if(this.handedOff)return;if(!Number.isFinite(wallSeconds))throw Error('Monotonic music timestamp required');
@@ -14,15 +14,16 @@ export class MusicSession{
   this.apply(oldMode!==this.input.mode);
  }
  apply(immediate=false){
-  if(!this.engine.track||this.handedOff)return;const targets=targetsFor(this.engine.track,{...this.input,aggression:this.accepted},this.overrides),key=JSON.stringify(targets);if(key===this.last){this.pending=null;return;}
+  if(!this.engine.track||this.handedOff)return;const targets=targetsFor(this.engine.track,{...this.input,aggression:this.accepted},this.overrides);if(this.solo)for(const id of Object.keys(targets))if(id!==this.solo)targets[id]=0;const key=JSON.stringify(targets);if(key===this.last){this.pending=null;return;}
   const q=this.engine.track.transition.quantizeBeats*60/this.engine.track.bpm;
   if(immediate||!this.engine.playing||q===0){this.engine.setTargets(targets);this.last=key;this.pending=null;return;}
   const now=this.engine.context.currentTime;this.pending??={when:now+q-(this.engine.position%q),targets,key};this.pending.targets=targets;this.pending.key=key;
   if(now>=this.pending.when){this.engine.setTargets(this.pending.targets);this.last=this.pending.key;this.pending=null;}
  }
  setOverride(id,change){if(!this.engine.track.layers.some(l=>l.id===id))throw Error('Unknown layer');if(change.gainDb!==undefined&&(!Number.isFinite(change.gainDb)||change.gainDb<-60||change.gainDb>3))throw Error('Layer level must be -60..3 dB');if(change.enabled!==undefined&&typeof change.enabled!=='boolean')throw Error('Invalid enabled state');this.overrides[id]={...this.overrides[id],...change};this.apply(true)}
+ setSolo(id){if(id!==null&&!this.engine.track.layers.some(l=>l.id===id))throw Error('Unknown layer');this.solo=id;this.apply(true)}
  clearOverrides(){this.overrides={};this.apply(true)}
  suspend(reason,active){const before=this.suspensions.size;if(active)this.suspensions.add(reason);else this.suspensions.delete(reason);if(!before&&this.suspensions.size){this.resumeWanted=this.engine.wantPlaying;this.engine.pause()}else if(before&&!this.suspensions.size&&this.resumeWanted&&!this.handedOff)return this.engine.play()}
- spawnComplete(){if(this.handedOff)return;this.handedOff=true;this.engine.fadeOut().catch(()=>this.engine.stop());this.onHandoff({type:'boss-score-requested',trackId:this.engine.track.id,runId:this.runId})}
- end(){this.handedOff=true;this.resumeWanted=false;this.engine.stop()}
+ spawnComplete(){if(this.handedOff)return;this.handedOff=true;const track=this.engine.track,runId=this.runId;this.engine.fadeOut().then(()=>{if(this.handedOff&&this.runId===runId&&this.engine.track===track)this.engine.release?.()}).catch(()=>{if(this.engine.track===track)this.engine.stop()});this.onHandoff({type:'boss-score-requested',trackId:track.id,runId})}
+ end(){this.handedOff=true;this.resumeWanted=false;if(this.engine.release)this.engine.release();else this.engine.stop()}
 }

@@ -1,14 +1,15 @@
 import {validateTrack,sectionAt} from './config.mjs';
+import {sha256} from './digest.mjs';
 
 // A bounded section cache and one audio clock for every independently mixed stem.
 export class MusicEngine{
- constructor({context=null,contextFactory=()=>new AudioContext({sampleRate:44100}),fetcher=fetch,onStatus=()=>{},verifyHashes=true,setTimer=setInterval,clearTimer=clearInterval}={}){
-  Object.assign(this,{context,contextFactory,fetcher,onStatus,verifyHashes,setTimer,clearTimer});this.ownsContext=!context;this.cache=new Map();this.pending=new Map();this.groups=[];this.nodes={};this.targets={};this.needed=new Set();this.epoch=0;this.offset=0;this.startedAt=0;this.playing=false;this.wantPlaying=false;this.masterLevel=.75;this.loop=true;this.track=null;this.work=[];this.inflight=0;
+ constructor({context=null,contextFactory=()=>new AudioContext({sampleRate:44100}),ownsContext=null,fetcher=(...args)=>globalThis.fetch(...args),onStatus=()=>{},verifyHashes=true,setTimer=(...args)=>globalThis.setInterval(...args),clearTimer=(...args)=>globalThis.clearInterval(...args)}={}){
+  Object.assign(this,{context,contextFactory,fetcher,onStatus,verifyHashes,setTimer,clearTimer});this.fetcher=(...args)=>fetcher(...args);this.ownsContext=ownsContext??!context;this.cache=new Map();this.pending=new Map();this.groups=[];this.nodes={};this.targets={};this.needed=new Set();this.epoch=0;this.offset=0;this.startedAt=0;this.playing=false;this.wantPlaying=false;this.masterLevel=.75;this.loop=true;this.track=null;this.work=[];this.inflight=0;this.retryAfter=new Map();
  }
  configure(track,manifestURL,{publishedOnly=true}={}){
-  validateTrack(track,{publishedOnly});this.stop();this.abort?.abort();this.abort=new AbortController();this.cache.clear();this.pending.clear();this.needed.clear();this.track=structuredClone(track);this.assetBase=new URL(track.assetBase,new URL(manifestURL,globalThis.location?.href||'http://localhost/'));return this;
+  validateTrack(track,{publishedOnly});this.stop();this.abort?.abort();this.abort=new AbortController();this.cache.clear();this.pending.clear();this.needed.clear();this.retryAfter.clear();this.track=structuredClone(track);this.assetBase=new URL(track.assetBase,new URL(manifestURL,globalThis.location?.href||'http://localhost/'));return this;
  }
- unlock(){if(!this.context)this.context=this.contextFactory();if(!this.master){this.master=this.context.createGain();this.master.gain.value=this.masterLevel;this.master.connect(this.context.destination)}return this.context.resume()}
+ unlock(){if(!this.context)this.context=this.contextFactory();if(!this.context)throw Error('Audio context unavailable; unlock from New Game first');if(!this.master){this.master=this.context.createGain();this.master.gain.value=this.masterLevel;this.master.connect(this.context.destination)}return this.context.resume()}
  get duration(){return this.track?this.track.frames/this.track.sampleRate:0}
  get position(){if(!this.playing)return this.offset;const p=this.offset+Math.max(0,this.context.currentTime-this.startedAt);return this.loop?p%this.duration:Math.min(p,this.duration)}
  get diagnostics(){return{playing:this.playing,position:this.position,cache:[...this.cache.keys()],decodedBytes:[...this.cache.values()].reduce((n,b)=>n+Object.values(b).reduce((n,b)=>n+b.length*b.numberOfChannels*4,0),0),sourceGroups:this.groups.length,inflight:this.inflight}}
@@ -17,9 +18,9 @@ export class MusicEngine{
  async _asset(a,channels,signal,track){
   if(signal.aborted)throw new DOMException('Cancelled','AbortError');
   const r=await this.fetcher(new URL(a.file,this.assetBase).href,{credentials:'same-origin',signal});if(!r.ok||r.headers?.get('content-type')?.includes('text/html'))throw Error('Music file unavailable: '+a.file);
-  const bytes=await r.arrayBuffer();if(bytes.byteLength!==a.bytes)throw Error('Music file size mismatch');
-  if(this.verifyHashes){if(!globalThis.crypto?.subtle)throw Error('Secure context required for audio integrity');const d=await crypto.subtle.digest('SHA-256',bytes);const sha=[...new Uint8Array(d)].map(v=>v.toString(16).padStart(2,'0')).join('');if(sha!==a.sha256)throw Error('Music checksum mismatch');}
-  const b=await this.context.decodeAudioData(bytes);if(signal.aborted)throw new DOMException('Cancelled','AbortError');if(b.numberOfChannels!==channels||Math.abs(b.duration-a.frames/track.sampleRate)>.003)throw Error('Music channel/duration mismatch');return b;
+  const bytes=await r.arrayBuffer();if(signal.aborted)throw new DOMException('Cancelled','AbortError');if(bytes.byteLength!==a.bytes)throw Error('Music file size mismatch');
+  if(this.verifyHashes&&await sha256(bytes)!==a.sha256)throw Error('Music checksum mismatch');
+  if(signal.aborted)throw new DOMException('Cancelled','AbortError');const context=this.context;if(!context)throw new DOMException('Cancelled','AbortError');const b=await context.decodeAudioData(bytes);if(signal.aborted)throw new DOMException('Cancelled','AbortError');if(b.numberOfChannels!==channels||Math.abs(b.duration-a.frames/track.sampleRate)>.003)throw Error('Music channel/duration mismatch');return b;
  }
  loadSection(i){
   if(this.cache.has(i))return Promise.resolve(this.cache.get(i));if(this.pending.has(i))return this.pending.get(i);if(!this.context)return Promise.reject(Error('Unlock music first'));
@@ -27,9 +28,9 @@ export class MusicEngine{
   const promise=Promise.all(track.layers.map(l=>this._limited(async()=>[l.id,await this._asset(track.sections[i].assets[l.id],l.channels,signal,track)]))).then(pairs=>{if(track!==this.track||signal.aborted)throw new DOMException('Cancelled','AbortError');const buffers=Object.fromEntries(pairs);if(this.needed.has(i))this.cache.set(i,buffers);return buffers}).finally(()=>{if(this.pending.get(i)===promise)this.pending.delete(i)});
   this.pending.set(i,promise);return promise;
  }
- _preload(i){this.loadSection(i).catch(e=>{if(e.name!=='AbortError')this.onStatus({type:'load-error',message:e.message})})}
+ _preload(i){if(!this.context||this.cache.has(i)||this.pending.has(i)||this.context.currentTime<(this.retryAfter.get(i)||0))return;const token=this.abort;this.loadSection(i).catch(e=>{if(this.context&&this.abort===token&&!token.signal.aborted&&e.name!=='AbortError'){this.retryAfter.set(i,this.context.currentTime+3);this.onStatus({type:'load-error',message:e.message})}})}
  _makeNodes(){for(const l of this.track.layers){if(this.nodes[l.id])continue;const g=this.context.createGain();g.gain.value=0;if(l.channels===1){const p=this.context.createStereoPanner();p.pan.value=l.pan;g.connect(p);p.connect(this.master);g.panNode=p}else g.connect(this.master);this.nodes[l.id]=g;}}
- setMaster(v){if(!Number.isFinite(v))throw Error('Invalid music volume');this.masterLevel=Math.max(0,Math.min(1,v));if(this.master)this.master.gain.setTargetAtTime(this.masterLevel,this.context.currentTime,.04)}
+ setMaster(v){if(!Number.isFinite(v))throw Error('Invalid music volume');v=Math.max(0,Math.min(1,v));if(Math.abs(v-this.masterLevel)<.0001)return;this.masterLevel=v;if(this.master)this.master.gain.setTargetAtTime(this.masterLevel,this.context.currentTime,.04)}
  setTargets(values,{seconds=this.track?.transition.smoothingSeconds??.5}={}){for(const l of this.track?.layers||[]){const v=values[l.id]??0;if(!Number.isFinite(v)||v<0||v>1.413)throw Error('Invalid layer gain');this.targets[l.id]=v;const p=this.nodes[l.id]?.gain;if(p){p.cancelScheduledValues(this.context.currentTime);p.setTargetAtTime(v,this.context.currentTime,Math.max(.01,seconds/3));}}}
  _schedule(index,when,offset=0){
   const s=this.track.sections[index],duration=(s.endFrame-s.startFrame)/this.track.sampleRate,b=this.cache.get(index);if(!b)throw Error('Section not loaded');const sources=[];
@@ -64,6 +65,7 @@ export class MusicEngine{
  pause(){this.offset=this.position;this.playing=false;this.wantPlaying=false;this.epoch++;this._stopSources();this.onStatus({type:'paused'})}
  async seek(seconds){if(!Number.isFinite(seconds))throw Error('Invalid seek');const resume=this.wantPlaying;this.pause();this.offset=Math.max(0,Math.min(this.duration,seconds));const i=sectionAt(this.track,this.offset);this.needed=new Set([i,(i+1)%this.track.sections.length]);for(const k of this.cache.keys())if(!this.needed.has(k))this.cache.delete(k);return resume?this.play():true}
  stop(){this.pause();this.offset=0;for(const g of Object.values(this.nodes)){g.disconnect();g.panNode?.disconnect()}this.nodes={};this.targets={}}
+ release(){this.stop();this.abort?.abort();this.abort=new AbortController();this.cache.clear();this.pending.clear();this.needed.clear();this.retryAfter.clear()}
  async fadeOut(seconds=this.track?.transition.fadeOutSeconds??.2){const token=this.epoch;this.setTargets(Object.fromEntries((this.track?.layers||[]).map(l=>[l.id,0])),{seconds});await new Promise(r=>setTimeout(r,seconds*1000));if(token===this.epoch)this.stop()}
  async dispose(){this.stop();this.abort?.abort();this.cache.clear();this.pending.clear();this.master?.disconnect();if(this.ownsContext&&this.context)await this.context.close();this.context=null;this.master=null;this.track=null}
 }
