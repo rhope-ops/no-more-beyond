@@ -52,7 +52,10 @@ def export_mp3(x,path,title):
  raw=np.round(np.clip(x,-1,1)*32767).astype(np.int16)
  subprocess.run(['ffmpeg','-y','-v','error','-f','s16le','-ar',str(SR),'-ac','2','-i','pipe:0','-codec:a','libmp3lame','-b:a','256k','-metadata','title='+title,str(path)],input=raw.tobytes(),check=True)
 def main():
- parser=argparse.ArgumentParser();parser.add_argument('--source',type=Path,required=True);args=parser.parse_args()
+ global ROOT
+ parser=argparse.ArgumentParser();parser.add_argument('--source',type=Path,required=True);parser.add_argument('--output-root',type=Path);args=parser.parse_args()
+ if args.output_root:ROOT=args.output_root.resolve()
+ if (ROOT/'data/music/core-collapse.published.json').exists():raise SystemExit('Published manifests are immutable. Choose a fresh --output-root for regeneration.')
  out=ROOT/'audio/music/core-collapse';out.mkdir(parents=True,exist_ok=True);(ROOT/'data/music').mkdir(parents=True,exist_ok=True);reports=ROOT/'docs/music';reports.mkdir(parents=True,exist_ok=True)
  stems={k:decode(args.source/f'Core_Collapse_Loop_A_{k}.flac') for k,_,_ in LAYERS};new,events=aggression();old=stems['aggression'];mix=sum(v for k,v in stems.items() if k!='aggression')+new
  assert np.max(abs(mix))<.88
