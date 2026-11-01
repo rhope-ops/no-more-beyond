@@ -7,7 +7,7 @@
       "id": "core-collapse",
       "title": "Core Collapse",
       "draft": "core-collapse.surge-reworked.json",
-      "listeningStatus": "audition",
+      "listeningStatus": "positively-received",
       "approvedForGameRelease": false
     },
     {
@@ -22,6 +22,27 @@
       "title": "Tidal Dominion",
       "draft": "tidal-dominion.r1.json",
       "listeningStatus": "approved",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "jovian-mass",
+      "title": "Jovian Mass",
+      "draft": "jovian-mass.r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "great-red-silence",
+      "title": "Great Red Silence",
+      "draft": "great-red-silence.r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "celestial-ascendant",
+      "title": "Celestial Ascendant",
+      "draft": "celestial-ascendant.r1.json",
+      "listeningStatus": "audition",
       "approvedForGameRelease": false
     }
   ],

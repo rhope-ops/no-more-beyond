@@ -1,11 +1,11 @@
 {
   "result": "PASS",
   "musicTests": 20,
-  "decodedSectionAssets": 96,
-  "currentSectionAssets": 88,
-  "fullMixAndLayerDownloads": 32,
-  "exactRebuiltPCMMatchedParts": 16,
-  "repositoryWorkshopBrowser": "PASS: three songs, four versions, seven layers each, no page errors",
+  "decodedSectionAssets": 180,
+  "currentSectionAssets": 172,
+  "fullMixAndLayerDownloads": 56,
+  "exactRebuiltPCMMatchedParts": 37,
+  "repositoryWorkshopBrowser": "PASS: six songs, seven versions, seven layers each; no page errors",
   "gameSmokeBefore": "SMOKE PASS",
   "gameSmokeAfter": "SMOKE PASS",
   "gameHooksModified": false,
@@ -13,7 +13,10 @@
   "currentCoreLayerApproved": false,
   "kaleidoscopeApproved": false,
   "tidalDominionApproved": true,
-  "siteVersion": 16,
-  "siteSourceCommit": "f687f11c4d3f14789be596c31360bd9c85fcc08a",
-  "siteURL": "https://nmb-music-review.perkyhorse15.chatgpt.site"
+  "siteVersion": 17,
+  "siteSourceCommit": "7dd234b2d92f745fce82f01c3eb8e9fa41fdd8e0",
+  "siteURL": "https://nmb-music-review.perkyhorse15.chatgpt.site",
+  "songs": 6,
+  "originalStudyDownloads": 2,
+  "currentCoreLayerListeningStatus": "positively received; unchanged"
 }

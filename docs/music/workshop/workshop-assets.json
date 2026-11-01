@@ -1,7 +1,7 @@
 {
   "result": "PASS",
-  "songs": 3,
-  "uniqueAssets": 88,
+  "songs": 6,
+  "uniqueAssets": 172,
   "files": {
     "dist/audio/music/core-collapse/drums-0-d3a30ec1367a.flac": {
       "sha256": "d3a30ec1367aa6d168be56d9fe2930fc04b966801313e7f2f5c683fc85828cb5",
@@ -354,6 +354,342 @@
     "dist/audio/music/tidal-dominion/space-3-922342dede6e.flac": {
       "sha256": "922342dede6e9293283b6c3851b4d2a77cdfd0486e8768a76f189ffc172c94b0",
       "frames": 756000
+    },
+    "dist/audio/music/jovian-mass/drums-0-e62822926865.flac": {
+      "sha256": "e62822926865e58d4eb03a5c4abd8e8c01917b7d7999dfa329398143f5f60a1f",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/bass-0-4e547da07876.flac": {
+      "sha256": "4e547da07876c00167c460a8ebc25b41eb8f6e1f5b25efbaac5119dfc2a1d618",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/harmony-0-72dba5c87328.flac": {
+      "sha256": "72dba5c87328c685ef544e913e6791c31858bed154a741000f459e72d35994ba",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/theme-0-226d280b60c8.flac": {
+      "sha256": "226d280b60c833a987f4eed5b84b635036bf76b0a90130040463d46c6c394791",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/aggression-0-e12c3573ee67.flac": {
+      "sha256": "e12c3573ee679ab2943f7e82ef58d4af1b30e8766b0bcbf9ba9dcffcba2b954c",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/drive-0-aada9cec8d2d.flac": {
+      "sha256": "aada9cec8d2dfcb04b19a7d11b8b2b04b1ba7f06f48cb89df2ceda43466775d5",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/space-0-4481c3fa4fef.flac": {
+      "sha256": "4481c3fa4fef7a1d69a539050c0f09ebb67058272e1c1296c23b9e15352e8ca6",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/drums-1-3d25ea110e1e.flac": {
+      "sha256": "3d25ea110e1e30d882a951269035d60898fad43bb2a47eac6b8d70cfe980af36",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/bass-1-9a5e2b243665.flac": {
+      "sha256": "9a5e2b24366560ed96c05f3d36b1180982701bd39601a938c96c69d8360154cd",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/harmony-1-1a7e869aa9db.flac": {
+      "sha256": "1a7e869aa9dbd1f6593d9ddee4b96f08d889ed42c0477265417981488ff56243",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/theme-1-a04cf8d23f2a.flac": {
+      "sha256": "a04cf8d23f2ab022053b5a7793eb36277b2fa227ecfe16a6e2fd9a742e6e33a0",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/aggression-1-cf7213b2505b.flac": {
+      "sha256": "cf7213b2505be87dab39e0310037a45fe120e65e0286c4c3c72521ae7b3c3364",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/drive-1-9d629c3c7726.flac": {
+      "sha256": "9d629c3c772654fa80d0c9e67ca9cfd7922fc2e40f5b0901ea0e49b3384c5d48",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/space-1-652caf2e69c3.flac": {
+      "sha256": "652caf2e69c31ad4b5ece4f473b52faacf413792f94dcd0957b040c88779b3ad",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/drums-2-92f50f844e07.flac": {
+      "sha256": "92f50f844e077a793c3cff004672724e3872207f395c5145b75fb8a788c7dc8b",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/bass-2-e645619c074c.flac": {
+      "sha256": "e645619c074c566011756e3b38b2a1c72660ab2f8f9fcc4d2e30885508a0cbff",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/harmony-2-3a030a6a8937.flac": {
+      "sha256": "3a030a6a8937f09fe1a8fe2687e3db49037811d27840fb0b6d7ddb1fe1d31861",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/theme-2-9d794f02f26f.flac": {
+      "sha256": "9d794f02f26f98f1985e653a5aeeae912276a9a6e1d44601b919f3bd4bbb9eac",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/aggression-2-6572521e9b06.flac": {
+      "sha256": "6572521e9b068a7d6c5741b446bd4c3f90afb4e89d908272dbddc16ad2451c84",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/drive-2-ff12412e6868.flac": {
+      "sha256": "ff12412e68681510d2f0193f27926c9d0838005dab5aed396e9bab37270bfc64",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/space-2-1d2980d817bc.flac": {
+      "sha256": "1d2980d817bcc2897dfae7af509f53e641ec9d0826336062ce5cab44d2124876",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/drums-3-2c0e4c3ee22c.flac": {
+      "sha256": "2c0e4c3ee22c0edfcf300090c9cd09fe0d4277c42a930eec94bd8d7865af17e4",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/bass-3-ec5b87766787.flac": {
+      "sha256": "ec5b877667875043fba580295f53a8a7e86fa7fb73ef9cd23838466134b793da",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/harmony-3-0541e4530be9.flac": {
+      "sha256": "0541e4530be95170993aaaf26d2ec3561139b958d7358596f934811cd43fa72b",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/theme-3-721b2a04f35a.flac": {
+      "sha256": "721b2a04f35a81a6de34d9250160e323296012f50f3a2b4fc0819565433dd728",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/aggression-3-038b594331db.flac": {
+      "sha256": "038b594331db1e263f3bb527649ce4167a67ab793091ea66d73945e7bf339625",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/drive-3-4f9d22fa4c29.flac": {
+      "sha256": "4f9d22fa4c29b7085ab8786f55493c0068e9c3f4a4153205ee899d1fbc07ac72",
+      "frames": 793800
+    },
+    "dist/audio/music/jovian-mass/space-3-e3941784adb0.flac": {
+      "sha256": "e3941784adb00bce7754a0cc3fd05db14aff11bf60b99e03e40b0014b1357e36",
+      "frames": 793800
+    },
+    "dist/audio/music/great-red-silence/drums-0-e1eb65e18f0a.flac": {
+      "sha256": "e1eb65e18f0a9b4c70f911c12785753a3a63937fbaa8f31de377ec0e579d403b",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/bass-0-1848a96d7f98.flac": {
+      "sha256": "1848a96d7f98b859df7c5ad29abdd7b2399540a1f93c79ffb07b4da7978e593e",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/harmony-0-a1a36e42536e.flac": {
+      "sha256": "a1a36e42536eb137bb20fcf7825de78bbb995f2e797dc5de9dede8d2c3a7c87f",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/theme-0-557ab6978151.flac": {
+      "sha256": "557ab697815157f3d09a728846619677ad37d266588a57b1f76ca0d9e548d27c",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/aggression-0-01ae5b61b6a8.flac": {
+      "sha256": "01ae5b61b6a8118979bca03d35b07f80e4d0d16b50b10b06dc77d91d4c16fda3",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/drive-0-4b068fac01c0.flac": {
+      "sha256": "4b068fac01c07428e34bb4ae86918d13dc6619183b099550dbb9b4a7e9e6d0ea",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/space-0-59b01932d161.flac": {
+      "sha256": "59b01932d161035cc2231a528ab84acc448d4bae7f82e5af636f585852dabd5a",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/drums-1-95efc84b6bdd.flac": {
+      "sha256": "95efc84b6bddcee431d3606d316c58d9d24adb4162a7ec7a2f5720f919d4df20",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/bass-1-5184893bd1a2.flac": {
+      "sha256": "5184893bd1a2326efaa8bdc6494a2b3d4883e709793b88c8c27990cdc1972b2e",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/harmony-1-0a2ca521da49.flac": {
+      "sha256": "0a2ca521da4962f915d202635276ccafa4af1102619f7f6203657969c1c82f9e",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/theme-1-e8c6c157cac0.flac": {
+      "sha256": "e8c6c157cac06baa0cbfde7fb514719cc48afbd5b4cef9630af3ba6a6a9dc7b0",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/aggression-1-8b8ca86fbab0.flac": {
+      "sha256": "8b8ca86fbab0563b58491ed1db8d228756fddf017687644e1edb2450e4c7585d",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/drive-1-dc0e9ebaf4fb.flac": {
+      "sha256": "dc0e9ebaf4fbd8ab3b4e314f1b25b3bc9749fa39ff8cc8517b9c6f18c9ca3802",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/space-1-1b579b74079b.flac": {
+      "sha256": "1b579b74079b862dd16ac70ff144be48c1f1715368f9ac825345a17e0c5373f0",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/drums-2-0c877bf20e65.flac": {
+      "sha256": "0c877bf20e651b755f1a68309f2e68b8feafa30a8692279e341f4484a60c9804",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/bass-2-1848a96d7f98.flac": {
+      "sha256": "1848a96d7f98b859df7c5ad29abdd7b2399540a1f93c79ffb07b4da7978e593e",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/harmony-2-a1a36e42536e.flac": {
+      "sha256": "a1a36e42536eb137bb20fcf7825de78bbb995f2e797dc5de9dede8d2c3a7c87f",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/theme-2-537696d1b421.flac": {
+      "sha256": "537696d1b421dd7ab0aa2c7f60b06b34c8696733fdd7d5fcdab2ceb2009aa56f",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/aggression-2-14106d85fd40.flac": {
+      "sha256": "14106d85fd407bf82a0fc603c56ff58c423e6f1b337ef88542e30a4e0dcf5479",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/drive-2-cc0b81515df1.flac": {
+      "sha256": "cc0b81515df16525709ce897aace69e44a350c11c6936a5f6e37c4bc661fbd69",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/space-2-fc57113067c0.flac": {
+      "sha256": "fc57113067c00d8661bb8e4c2ad0a57c2e0fbe7fde3d0c7720eb8345f83e6116",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/drums-3-78366afb03e0.flac": {
+      "sha256": "78366afb03e097e0ebb59bc5d8e8e9dfd244670e01abb3cda7fba3a38d16bbf2",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/bass-3-5184893bd1a2.flac": {
+      "sha256": "5184893bd1a2326efaa8bdc6494a2b3d4883e709793b88c8c27990cdc1972b2e",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/harmony-3-0a2ca521da49.flac": {
+      "sha256": "0a2ca521da4962f915d202635276ccafa4af1102619f7f6203657969c1c82f9e",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/theme-3-a75e7805ae57.flac": {
+      "sha256": "a75e7805ae5788ec5d9e6024f8b5db06ec6cc4543dc369b6858565f9f287690f",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/aggression-3-23112788f0fa.flac": {
+      "sha256": "23112788f0facd2c13ace05c67ebba92c4f04dd3dc2aefda23216cda61c53196",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/drive-3-33e98b08b751.flac": {
+      "sha256": "33e98b08b75135035a81e82d0de6375a7e7a45926e5af99147114d93c7430f30",
+      "frames": 661500
+    },
+    "dist/audio/music/great-red-silence/space-3-1919159aa200.flac": {
+      "sha256": "1919159aa200315f1e4815f0cb370ef4345bc82f29a37036edca2350032ffcbd",
+      "frames": 661500
+    },
+    "dist/audio/music/celestial-ascendant/drums-0-3399a3b6a365.flac": {
+      "sha256": "3399a3b6a3655f5943fd63415ff2aeaee86d6394adc9ce9e3af2d0b9f2664b3b",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/bass-0-4a4673829115.flac": {
+      "sha256": "4a4673829115d999033dd7d4a8c7560482770b885c31800eb8df1dcb02fe2a50",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/harmony-0-6f4c7084f1bf.flac": {
+      "sha256": "6f4c7084f1bfffe0b0c5d53a11700d1f9b7a3f6054a12b88bb215574d3c1d8b7",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/theme-0-bf5524cde24d.flac": {
+      "sha256": "bf5524cde24dc835f8d0355a8ac8958b20ae051824cdf469816640b7461cda82",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/aggression-0-203388fb6103.flac": {
+      "sha256": "203388fb61038eb7d71d1239f32e4059c2146049252ac1f57c11a84c29d550aa",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/drive-0-790ccb618faf.flac": {
+      "sha256": "790ccb618fafdd34ebc1ff4f206ad22794f63b9428788bfffee57fc018a69576",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/space-0-84c792171170.flac": {
+      "sha256": "84c7921711706cf90a43bf8777944fe9eb9c4f63046c2d2c0e27cc598837b363",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/drums-1-658f6edf98ab.flac": {
+      "sha256": "658f6edf98abc21ed7ffc7315fdee8748c9f7fe5d434ffc7eb008bb6d1790546",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/bass-1-60eafb378b7c.flac": {
+      "sha256": "60eafb378b7c29180fc1de73ae5c6ff580c7457bf2b22e4f638599022edff302",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/harmony-1-cb929e253198.flac": {
+      "sha256": "cb929e25319841afae78566760186821c92fae39f8191b38aa79b3a77d61633f",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/theme-1-0f1543dadb6a.flac": {
+      "sha256": "0f1543dadb6a96867598f7bbc0beb75a2805f5b366bb3e253c263bdb0019d6e4",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/aggression-1-b204505940c6.flac": {
+      "sha256": "b204505940c67a7c40035ede8d22a2933d6d76f06dbe9d1b1bfc2335144109a1",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/drive-1-f9da4d7718cc.flac": {
+      "sha256": "f9da4d7718cc4f8f607e8a209fb9219c24a7954765cd9660c5c9041f66da0a16",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/space-1-f9e800519322.flac": {
+      "sha256": "f9e800519322f519c05b4a34facc4c8e1dfb6fa30f4078c741285ab718a5e2c0",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/drums-2-7299198e493c.flac": {
+      "sha256": "7299198e493ca4dd8d936fc65209561cccae702baf4b1f7d5c1c4e9e35818e5f",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/bass-2-4dec73853a0d.flac": {
+      "sha256": "4dec73853a0d05a0f9d8fbdb4b4305803a601971339465c31a5650c0501d696d",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/harmony-2-94aaae4c5ac7.flac": {
+      "sha256": "94aaae4c5ac79529a5e9e4498f6c9832c3ce4d5057eac08ecdda413711e21a5c",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/theme-2-7148dd767fac.flac": {
+      "sha256": "7148dd767facd5c157c3a89da75eb4dbde53eee59ed445ee49a022a7e391c34c",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/aggression-2-e4763887aabc.flac": {
+      "sha256": "e4763887aabc723be58196580632bb3affce66bd174ef165987edb0e0fe26e13",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/drive-2-b312a50a1565.flac": {
+      "sha256": "b312a50a156545f4cd15a192393113da5121cab71a17f00a15ef4917946910b0",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/space-2-21da27639cf6.flac": {
+      "sha256": "21da27639cf659599069ec3819c76e9cbb66512a25c89a5cd65aebf657257e76",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/drums-3-bcc84dca0d0b.flac": {
+      "sha256": "bcc84dca0d0b0318d85a63c4885e31917102a1eaf3218d7ca2fd111d059cb836",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/bass-3-0589bcb32945.flac": {
+      "sha256": "0589bcb32945bf492bf65bf130bcd290faa9908ad051b2ff69193eaae6b57310",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/harmony-3-94aaae4c5ac7.flac": {
+      "sha256": "94aaae4c5ac79529a5e9e4498f6c9832c3ce4d5057eac08ecdda413711e21a5c",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/theme-3-9cf64970c83f.flac": {
+      "sha256": "9cf64970c83fa0393b5aa70da50576810c0d7ea1445b5ef71df87fb473b0af0a",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/aggression-3-da2fd9d4128a.flac": {
+      "sha256": "da2fd9d4128a75a48ac6691fe4793b0f6373f3f38f21a1de180dc4f047c9e886",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/drive-3-037a3ad0d77c.flac": {
+      "sha256": "037a3ad0d77c8fac92f54829d74ccd4411ef2bfe8e1ccb66f4310edaae933e1d",
+      "frames": 747106
+    },
+    "dist/audio/music/celestial-ascendant/space-3-73fc12e63b3f.flac": {
+      "sha256": "73fc12e63b3fd0c829b2acd5a3d2cc26c39e7a4750995cc71075c0fc560e163a",
+      "frames": 747106
     }
   }
 }

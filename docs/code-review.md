@@ -102,3 +102,6 @@ A full rewrite is not recommended: the game works, and incremental consolidation
 
 **Three-track soundtrack handoff (2026-11-01, music lane)**
 - [x] Consolidate Core Collapse, Kaleidoscope and approved Tidal Dominion with exact assets, self-contained review workshop and sources; current approval state in `docs/tasks/soundtrack-handoff.md`. Game/editor integration remains Claude's work.
+
+**Jovian and heavens extension (2026-11-01, music lane)**
+- [x] Full layered Jovian Mass/Great Red Silence developments and Celestial Ascendant, with original study references, portable sources and the six-song workshop. Existing songs preserved; see `docs/tasks/soundtrack-handoff.md`.

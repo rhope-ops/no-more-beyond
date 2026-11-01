@@ -32,5 +32,13 @@ def main():
   expected=np.concatenate([sf.read(ROOT/'audio/music'/id/s['assets'][layer]['file'],dtype='int16',always_2d=True)[0] for s in m['sections']])
   pcm=np.round(x*32767).astype(np.int16);assert np.array_equal(pcm,expected),name
   sf.write(target/(name+'.flac'),pcm,C.SR,format='FLAC',subtype='PCM_16');checks.append(name)
+ del generated,tide,kaleidoscope_foundation,source
+ for id in ['jovian-mass','great-red-silence','celestial-ascendant']:
+  if id not in tracks:continue
+  current,_,_=C.layered_song(id)
+  for layer,x in current.items():
+   m=tracks[id];expected=np.concatenate([sf.read(ROOT/'audio/music'/id/s['assets'][layer]['file'],dtype='int16',always_2d=True)[0] for s in m['sections']])
+   pcm=np.round(x*32767).astype(np.int16);assert np.array_equal(pcm,expected),id+'-'+layer
+   sf.write(target/(id+'-'+layer+'.flac'),pcm,C.SR,format='FLAC',subtype='PCM_16');checks.append(id+'-'+layer)
  (target/'validation.json').write_text(json.dumps({'result':'PASS','exactPCMMatches':checks},indent=2)+'\n');print('CURRENT PART REBUILD PASS:',len(checks),'exact PCM matches')
 if __name__=='__main__':main()

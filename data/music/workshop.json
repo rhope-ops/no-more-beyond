@@ -277,6 +277,248 @@
           "download": "audio/music/audition/tidal-dominion-audition-full.mp3"
         }
       ]
+    },
+    {
+      "id": "jovian-mass",
+      "title": "Jovian Mass",
+      "tagline": "Monumental weight \u00b7 silent strength \u00b7 gravity",
+      "summary": "The original Jovian study developed into a fast layered arrangement. Its broad D-minor phrases, deep foundations and sparse piano-to-bowed character remain; a 160 BPM engine supplies motion beneath the slow, monumental gestures.",
+      "chapters": [
+        "Distant mass",
+        "Monumental orbit",
+        "Suspended horizon",
+        "Bowed arrival / return"
+      ],
+      "layers": {
+        "drums": {
+          "label": "Orbital engine",
+          "sound": "Deep kick, broad backbeat and a fast hat pulse."
+        },
+        "bass": {
+          "label": "Monumental foundation",
+          "sound": "Root/octave weight articulated beneath the slow phrases."
+        },
+        "harmony": {
+          "label": "Gravity body",
+          "sound": "The original harmonic route in sustained, wide voicings."
+        },
+        "theme": {
+          "label": "Jovian statement",
+          "sound": "Original score motifs: sparse piano, then soft bowed weight."
+        },
+        "aggression": {
+          "label": "Compression",
+          "sound": "A quiet chord-root pulse that adds harmonic pressure."
+        },
+        "drive": {
+          "label": "Orbital pressure",
+          "sound": "Independent subdivisions and short percussion fills."
+        },
+        "space": {
+          "label": "Immense distance",
+          "sound": "Low resonance and diffuse air, with no extra melody."
+        }
+      },
+      "versions": [
+        {
+          "id": "audition",
+          "label": "First layered development",
+          "manifest": "data/music/jovian-mass.r1.json",
+          "download": "audio/music/audition/jovian-mass-audition-full.mp3",
+          "stems": {
+            "drums": {
+              "download": "audio/music/audition/jovian-mass-audition-drums.flac",
+              "firstSound": 0.00013605442176870748
+            },
+            "bass": {
+              "download": "audio/music/audition/jovian-mass-audition-bass.flac",
+              "firstSound": 0.0004988662131519275
+            },
+            "harmony": {
+              "download": "audio/music/audition/jovian-mass-audition-harmony.flac",
+              "firstSound": 0.0
+            },
+            "theme": {
+              "download": "audio/music/audition/jovian-mass-audition-theme.flac",
+              "firstSound": 10.125170068027211
+            },
+            "aggression": {
+              "download": "audio/music/audition/jovian-mass-audition-aggression.flac",
+              "firstSound": 0.18793650793650793
+            },
+            "drive": {
+              "download": "audio/music/audition/jovian-mass-audition-drive.flac",
+              "firstSound": 0.0
+            },
+            "space": {
+              "download": "audio/music/audition/jovian-mass-audition-space.flac",
+              "firstSound": 0.0
+            }
+          }
+        }
+      ],
+      "referenceDownload": "audio/music/audition/jovian-mass-original-study.mp3"
+    },
+    {
+      "id": "great-red-silence",
+      "title": "Great Red Silence",
+      "tagline": "Vast storm \u00b7 distant questions \u00b7 unresolved wonder",
+      "summary": "The enigmatic Jovian study, now with independently layered propulsion. Its original piano questions and long harmonic turns remain spacious over a 192 BPM double-time engine, retaining the broad feel of the earlier 96 BPM study.",
+      "chapters": [
+        "Distant questions",
+        "Storm response",
+        "Empty horizon",
+        "Unresolved expansion / loop"
+      ],
+      "layers": {
+        "drums": {
+          "label": "Storm clock",
+          "sound": "Fast displaced kicks with a broad half-time backbeat."
+        },
+        "bass": {
+          "label": "Low circulation",
+          "sound": "A deep root/fifth current beneath the questions."
+        },
+        "harmony": {
+          "label": "Cloud horizon",
+          "sound": "The original three-bar harmonic turns, held across the new clock."
+        },
+        "theme": {
+          "label": "Distant questions",
+          "sound": "The original sparse piano phrases and answering space."
+        },
+        "aggression": {
+          "label": "Storm response",
+          "sound": "A low chord-tone response, independently removable."
+        },
+        "drive": {
+          "label": "Cyclonic pressure",
+          "sound": "Quick hats and short storm-like percussion rolls."
+        },
+        "space": {
+          "label": "Red silence",
+          "sound": "Quiet low resonance and misted, unpitched air."
+        }
+      },
+      "versions": [
+        {
+          "id": "audition",
+          "label": "First layered development",
+          "manifest": "data/music/great-red-silence.r1.json",
+          "download": "audio/music/audition/great-red-silence-audition-full.mp3",
+          "stems": {
+            "drums": {
+              "download": "audio/music/audition/great-red-silence-audition-drums.flac",
+              "firstSound": 9.070294784580499e-05
+            },
+            "bass": {
+              "download": "audio/music/audition/great-red-silence-audition-bass.flac",
+              "firstSound": 0.00045351473922902497
+            },
+            "harmony": {
+              "download": "audio/music/audition/great-red-silence-audition-harmony.flac",
+              "firstSound": 0.0
+            },
+            "theme": {
+              "download": "audio/music/audition/great-red-silence-audition-theme.flac",
+              "firstSound": 0.0004761904761904762
+            },
+            "aggression": {
+              "download": "audio/music/audition/great-red-silence-audition-aggression.flac",
+              "firstSound": 0.1566439909297052
+            },
+            "drive": {
+              "download": "audio/music/audition/great-red-silence-audition-drive.flac",
+              "firstSound": 0.0
+            },
+            "space": {
+              "download": "audio/music/audition/great-red-silence-audition-space.flac",
+              "firstSound": 0.0
+            }
+          }
+        }
+      ],
+      "referenceDownload": "audio/music/audition/great-red-silence-original-study.mp3"
+    },
+    {
+      "id": "celestial-ascendant",
+      "title": "Celestial Ascendant",
+      "tagline": "Wonder \u00b7 starlight \u00b7 hopeful triumph",
+      "summary": "Looking up from a planet into the majesty of the heavens: the Milky Way, cosmic dust and countless lights. Open major harmony and a clear rising string motif turn a fast 170 BPM pulse into hope and triumph, with soft unpitched shimmer rather than horns or shrill ornaments.",
+      "chapters": [
+        "First starlight",
+        "The Milky Way",
+        "A widening sky",
+        "Triumph / continuous return"
+      ],
+      "layers": {
+        "drums": {
+          "label": "Triumphant pulse",
+          "sound": "A fast, open kick/snare engine with bright restrained hats."
+        },
+        "bass": {
+          "label": "Upward current",
+          "sound": "A moving root/fifth foundation with space around the kick."
+        },
+        "harmony": {
+          "label": "Open heavens",
+          "sound": "Wide major/add-nine harmony and relative-minor contrast."
+        },
+        "theme": {
+          "label": "Ascendant motif",
+          "sound": "A deliberate D\u2013F#\u2013A rise, answered by a second hopeful arch."
+        },
+        "aggression": {
+          "label": "Radiant lift",
+          "sound": "A restrained chord-tone pulse that lifts the energy."
+        },
+        "drive": {
+          "label": "Forward momentum",
+          "sound": "Independent fast percussion and short ascending-energy fills."
+        },
+        "space": {
+          "label": "Cosmic dust",
+          "sound": "Soft noise glints and broad resonance: no pitched bells or whistles."
+        }
+      },
+      "versions": [
+        {
+          "id": "audition",
+          "label": "First triumph audition",
+          "manifest": "data/music/celestial-ascendant.r1.json",
+          "download": "audio/music/audition/celestial-ascendant-audition-full.mp3",
+          "stems": {
+            "drums": {
+              "download": "audio/music/audition/celestial-ascendant-audition-drums.flac",
+              "firstSound": 0.00013605442176870748
+            },
+            "bass": {
+              "download": "audio/music/audition/celestial-ascendant-audition-bass.flac",
+              "firstSound": 0.0004988662131519275
+            },
+            "harmony": {
+              "download": "audio/music/audition/celestial-ascendant-audition-harmony.flac",
+              "firstSound": 0.0
+            },
+            "theme": {
+              "download": "audio/music/audition/celestial-ascendant-audition-theme.flac",
+              "firstSound": 0.0016326530612244899
+            },
+            "aggression": {
+              "download": "audio/music/audition/celestial-ascendant-audition-aggression.flac",
+              "firstSound": 0.17700680272108843
+            },
+            "drive": {
+              "download": "audio/music/audition/celestial-ascendant-audition-drive.flac",
+              "firstSound": 9.070294784580499e-05
+            },
+            "space": {
+              "download": "audio/music/audition/celestial-ascendant-audition-space.flac",
+              "firstSound": 0.0
+            }
+          }
+        }
+      ]
     }
   ]
 }

@@ -12,7 +12,8 @@ test('current review catalog is self-contained and every revision resolves to in
  const local=path=>{assert(!/^[a-z]+:|^\/|\.\./i.test(path),path);return new URL(path,root)};
  for(const song of catalog.songs){
   const entry=registry.tracks.find(t=>t.id===song.id);assert(entry,song.id);
-  assert(['approved','audition'].includes(entry.listeningStatus));
+  assert(['approved','positively-received','audition'].includes(entry.listeningStatus));
+  if(song.referenceDownload)assert((await readFile(local(song.referenceDownload))).length>128);
   for(const version of song.versions){
    const track=validateTrack(JSON.parse(await readFile(local(version.manifest),'utf8')));
    assert.equal(track.id,song.id);assert.equal(track.title,song.title);

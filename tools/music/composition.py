@@ -218,3 +218,132 @@ def collapse_surge(stems):
     duck = np.clip(1 - energy, 0.82, 1)
     x = body * (contour * pulse * duck)[:, None]
     return (set_rms(x, -32.5), score)
+
+JOVIAN_H = [(26, [50, 57, 60, 65]), (34, [53, 58, 62, 69]), (31, [50, 55, 58, 65]), (27, [51, 58, 62, 67]), (24, [52, 55, 62, 67]), (33, [49, 55, 61, 64])]
+
+JOVIAN_THEME = [[(0.5, 62, 2.7)], [(1, 65, 1.3), (3, 69, 0.65)], [(0, 67, 2.7)], [(1.5, 64, 1.7)], [(0, 65, 1.5), (2.5, 62, 1.2)], [(1, 61, 2.2)]]
+
+RED_H = [(30, [54, 57, 61, 68]), (28, [52, 59, 63, 66]), (35, [54, 58, 61, 66]), (38, [54, 57, 61, 64])]
+
+RED_THEME = [[(0.75, 61, 1.3), (2.75, 68, 0.8)], [(0.5, 66, 2)], [(1.5, 63, 1.7)], [(0, 64, 1), (2.25, 59, 1.3)], [(0.75, 61, 2.1)], [(1, 56, 1.5), (3, 61, 0.7)]]
+
+MAJOR_H = [(38, [54, 57, 62, 66]), (35, [54, 57, 62, 66]), (31, [55, 59, 62, 66]), (33, [57, 61, 64, 69]), (40, [55, 59, 62, 66]), (33, [57, 61, 64, 69])]
+
+IDS = ['drums', 'bass', 'harmony', 'theme', 'aggression', 'drive', 'space']
+
+def legacy_piano(note, duration):
+    t = np.arange(round(duration * SR)) / SR
+    p = 2 * np.pi * note_hz(note) * t
+    x = sum((a * np.sin(p * h + 0.0003 * h * np.sin(2 * np.pi * 3 * t)) * np.exp(-t / (1.8 / h ** 0.75)) for h, a in [(1, 0.65), (2, 0.25), (3, 0.11), (4, 0.045), (5, 0.018), (7, 0.006)]))
+    e = np.minimum(1, t / 0.004) * (0.85 + 0.15 * np.exp(-t / 0.1)) * np.clip((duration - t) / 0.16, 0, 1)
+    return filt(x * e, 4200)
+
+def layered_song(kind):
+    assert kind in ['jovian-mass', 'great-red-silence', 'celestial-ascendant']
+    hopeful = kind == 'celestial-ascendant'
+    red = kind == 'great-red-silence'
+    bpm = 170 if hopeful else 192 if red else 160
+    mix = Mix(bpm, 48)
+    beat = mix.beat
+    rng = np.random.default_rng({'jovian-mass': 61111, 'great-red-silence': 61112, 'celestial-ascendant': 61113}[kind])
+    events = []
+
+    def kick():
+        dur = 0.35
+        t = np.arange(round(dur * SR)) / SR
+        p = 2 * np.pi * (43 * t + 100 * 0.024 * (1 - np.exp(-t / 0.024)))
+        return np.tanh(1.65 * np.sin(p)) * np.exp(-t / 0.105) * envelope(t, dur, 0.001, 0.045) * 0.63
+
+    def snare():
+        dur = 0.24
+        t = np.arange(round(dur * SR)) / SR
+        n = filt(rng.normal(size=len(t)), [650, 8500], 'bandpass')
+        x = 0.28 * n * np.exp(-t / 0.055) + 0.16 * np.sin(2 * np.pi * 174 * t) * np.exp(-t / 0.042)
+        return np.tanh(x * 1.5) * envelope(t, dur, 0.001, 0.04) * 0.64
+
+    def hat(opened=False):
+        dur = 0.16 if opened else 0.052
+        t = np.arange(round(dur * SR)) / SR
+        return filt(rng.normal(size=len(t)), [5000, 14000], 'bandpass') * np.exp(-t / (0.047 if opened else 0.014)) * envelope(t, dur, 0.001, 0.012) * 0.15
+
+    def tone(layer, note, at, beats, amp, pan=0, piano=False, dark=False, ref=None):
+        dur = beats * beat + (0.12 if piano else 0.18)
+        x = legacy_piano(note, dur) if piano else string_voice(note, dur, dark)
+        mix.put(layer, x, at, amp, pan)
+        if layer in ['theme', 'harmony']:
+            mix.put(layer, filt(x, 1800), at + 0.23 / beat, amp * 0.1, -pan)
+        events.append({'layer': layer, 'midi': note, 'beat': at, 'beats': beats, 'voice': 'original-round7-piano' if piano else 'soft-string-ensemble', 'sourcePhrase': ref})
+    route = [0, 0, 1, 1, 2, 2, 3, 3, 0, 0, 4, 4, 1, 1, 5, 5, 2, 3, 5, 0, 2, 3, 5, 0]
+    for bar in range(48):
+        logical = bar // 2
+        chapter = bar // 12
+        base = bar * 4
+        if hopeful:
+            root, chord = MAJOR_H[bar % 12 // 2]
+        elif red:
+            root, chord = RED_H[logical // 3 % 4]
+        else:
+            root, chord = JOVIAN_H[route[logical]]
+        kicks = [0, 1, 2, 3] if hopeful or not red else [0, 0.75, 2, 3.25]
+        for pos in kicks:
+            mix.put('drums', kick(), base + pos, 0.86 if pos in (1, 3) else 1)
+        for pos in [1, 3] if hopeful else [2]:
+            mix.put('drums', snare(), base + pos, 0.92)
+        for j in range(8):
+            mix.put('drums', hat(j % 4 == 3), base + j * 0.5, 0.82 if j % 2 else 0.64, (-1) ** j * 0.28)
+        bass_root = root if hopeful else root + 12
+        pattern = [(0, 0, 0.34), (1, 0, 0.28), (1.75, 7, 0.28), (2.5, 0, 0.38), (3.25, 12, 0.28)] if hopeful else [(0, 0, 0.62), (0.75, 0, 0.35), (1.5, 7, 0.45), (2.5, 0, 0.65), (3.5, 0, 0.28)]
+        for pos, offset, beats in pattern:
+            note = bass_root + offset
+            dur = beats * beat
+            t = np.arange(round(dur * SR)) / SR
+            p = 2 * np.pi * note_hz(note) * t
+            wave = np.sin(p) + 0.28 * np.sin(2 * p) + 0.1 * np.sin(3 * p)
+            wave = filt(np.tanh(wave * 1.3) / 1.3, 1300) * envelope(t, dur, 0.006, 0.045)
+            mix.put('bass', wave, base + pos, 0.33 * (0.52 if pos == 0 else 1))
+        if bar % 2 == 0:
+            for j, note in enumerate(chord):
+                tone('harmony', note, base, 7.7, 0.068 if hopeful else 0.08, (j - 1.5) * 0.32, dark=True)
+        if not hopeful and bar % 2 == 0:
+            if red:
+                active = 6 <= logical < 12 or logical >= 16
+                phrase = RED_THEME[(logical - 6) % 6] if active else RED_THEME[logical % 6][:1] if logical in (2, 4) else []
+                for pos, note, beats in phrase:
+                    tone('theme', note, base + pos * 2, beats * 2, 0.24 if logical >= 18 else 0.2, 0.12, piano=True, ref='RED_THEME')
+            else:
+                active = 4 <= logical < 10 or 14 <= logical < 20
+                phrase = JOVIAN_THEME[(logical - 4) % 6] if active else JOVIAN_THEME[logical % 6] if logical in (3, 7) else []
+                for pos, note, beats in phrase:
+                    tone('theme', note, base + pos * 2, beats * 2, 0.22 if logical >= 14 else 0.2, -0.04, piano=logical < 14, dark=logical >= 14, ref='JOVIAN_THEME')
+        if hopeful and bar % 12 in (0, 8):
+            notes = [62, 66, 69, 66, 62] if bar % 12 == 0 else [64, 67, 71, 69, 64]
+            for pos, note, length, amp in zip([0, 2, 4, 8, 10], notes, [1.5, 1.5, 3, 1.5, 3], [0.17, 0.18, 0.22, 0.17, 0.18]):
+                tone('theme', note, base + pos, length, amp, 0.03, ref='triumph-arch')
+        theme_busy = hopeful and bar % 12 in (0, 1, 2, 3, 8, 9, 10, 11) or (not hopeful and (logical >= 14 or 4 <= logical < 10))
+        amp = 0.075 if theme_busy else 0.13
+        for pos, note, length in [(0.5, chord[0], 0.4), (2.75, chord[0] + (7 if (chord[0] + 7) % 12 in {n % 12 for n in chord} else 0), 0.5)]:
+            mix.put('aggression', rounded_voice(note, length * beat + 0.03), base + pos, amp, -0.06)
+        for j in range(16):
+            if j % 4 == 0:
+                continue
+            mix.put('drive', hat(), base + j * 0.25, 0.22 if j % 4 == 3 else 0.11, (-1) ** j * 0.5)
+        if bar % 4 == 3:
+            for j in range(3):
+                mix.put('drive', snare(), base + 3 + j * 0.25, 0.08 + j * 0.035, (-1) ** j * 0.3)
+        if bar % 2 == 0:
+            dur = 8 * beat + 0.6
+            t = np.arange(round(dur * SR)) / SR
+            floor = sum((np.sin(2 * np.pi * note_hz(note - 12) * t) * 0.019 for note in chord[:3]))
+            air = filt(rng.normal(size=len(t)), [2400, 7600] if hopeful else [140, 1100], 'bandpass') * (0.012 if hopeful else 0.035)
+            wave = (floor + air) * envelope(t, dur, 0.45, 0.65) * (0.75 + 0.25 * np.sin(np.pi * np.clip(t / (8 * beat), 0, 1)) ** 2)
+            mix.put('space', wave, base, 0.75, -0.35)
+            mix.put('space', filt(wave, 4800 if hopeful else 1500), base + 0.3, 0.55, 0.35)
+            if hopeful:
+                for pos in [1.5, 4.5, 6.25]:
+                    d = 0.24
+                    u = np.arange(round(d * SR)) / SR
+                    glitter = filt(rng.normal(size=len(u)), [3800, 9500], 'bandpass') * envelope(u, d, 0.06, 0.12) * 0.018
+                    mix.put('space', glitter, base + pos, 0.75, 0.45 if pos < 4 else -0.45)
+    full = sum(mix.stems.values())
+    gain = 0.82 / np.max(abs(full))
+    return ({k: np.asarray(x * gain, np.float32) for k, x in mix.stems.items()}, mix, events)

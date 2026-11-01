@@ -1,3 +1,5 @@
+**Current six-track extension:** Jovian Mass, Great Red Silence and Celestial Ascendant are added as layered auditions. Original Jovian references remain downloadable. Existing three songs are unchanged. Use `docs/tasks/soundtrack-handoff.md` for current counts and approval state; the three-track notes below are historical foundation context.
+
 # Current soundtrack handoff
 
 **The current three-track package supersedes the r1/r2 notes below. Read [soundtrack-handoff.md](../tasks/soundtrack-handoff.md) first.** Core Collapse now auditions Collapse surge; Kaleidoscope has the latest root/fifth theme; Tidal Dominion has Tyler's listening approval and remains unchanged. Current review catalog: `data/music/workshop.json`; local workshop: `previews/sound-workshop/`. Historical Core published/draft files remain regression fixtures, not approved current content. No game hook or release was activated.

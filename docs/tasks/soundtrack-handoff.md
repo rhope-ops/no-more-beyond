@@ -1,42 +1,32 @@
-# Three-track soundtrack handoff — November 1, 2026
+# Six-track soundtrack handoff — November 1, 2026
 
-Branch `gpt/core-collapse-music`, PR #10. This checkpoint supersedes the first Core Collapse r1/r2 listening handoff. Tyler explicitly requested pushing the current music regardless of whether the latest new Core layer is accepted.
+Branch `gpt/core-collapse-music`, PR #10. The current review catalog is `data/music/workshop.json`; historical Core fixtures are not current listening recommendations.
 
-## Current listening status
+| Song | Current listening state |
+| --- | --- |
+| Core Collapse | Collapse surge was positively received by Tyler. Its harmonic swells and both aggression choices are preserved unchanged. |
+| Kaleidoscope | Latest root–fifth–root theme remains a listening draft. |
+| Tidal Dominion | Explicitly approved immediately. All audio, levels, timing and assets are unchanged. |
+| Jovian Mass | New 160 BPM, 48-bar / 72-second layered development of the old slow gravity study. Original motifs, harmonic route and piano-to-bowed character retained; new percussion/pressure foundation. Audition pending. |
+| Great Red Silence | New 192 BPM double-time, 48-bar / 60-second layered development. Its old 96 BPM phrase pacing and piano questions remain broad. Audition pending. |
+| Celestial Ascendant | New 170 BPM, 48-bar / 67.76-second hopeful triumph cue: open major harmony, rising string-like motifs and unpitched starlight shimmer. Audition pending. |
 
-| Song | Current content | Listening status |
-| --- | --- | --- |
-| Core Collapse | Collapse surge replaces the rejected foreground tune with eight harmony-derived pressure/release swells. New bass-locked and original aggression choices remain. | New surge is an unapproved audition. Earlier melody and aggression attempts were rejected; do not mistake historical fixtures for approved music. |
-| Kaleidoscope | Renamed from Isolation. Latest theme is the restrained root–fifth–root pattern with rests. | Listening draft; no acceptance received. |
-| Tidal Dominion | 168 BPM, 48-bar, seven-layer water/gravity/ancient-alien audition. | Tyler approved it immediately. Its palette, levels, timing, source assets and downloads are unchanged. |
+The two original Jovian MP3 studies are preserved as exact reference downloads in addition to the new layered arrangements. Older sparse piano is retained only for those Jovian identities; Celestial Ascendant uses no piano, bell, mallet, horn or shrill lead recipe. All audio is original project synthesis, with no reference-recording samples.
 
-Approval of a sound is separate from publication of a game/editor revision. All current review manifests intentionally remain drafts. `data/music/index.json` records listening status; no new published game revision is silently minted. The historical Core `.published.json` and `.draft.json` are retained regression fixtures, not current recommendations. The game adapter rejects drafts by design; Claude must explicitly promote the reviewed track metadata before activating a game hook. No existing game hook was changed.
+## Review and validate
 
-## Review locally
+Run `python tools/music/preflight.py`, then `python tools/music/serve.py`; open `http://127.0.0.1:8000/previews/sound-workshop/`. Six songs, seven layers each, solo/mute/hear-alone, levels, presets, mode preview, section jumps, seek/loop, full-mix downloads and layer downloads are self-contained. Ratings and notes remain removed; feedback happens in chat. Historical music-lab redirects here.
 
-```sh
-python tools/music/preflight.py
-python tools/music/serve.py
-```
+Current active media: 172 hashed section FLACs, 56 full-mix/layer downloads and two original-study MP3s. The full preflight also checks eight retained historical Core section assets: 180 unique runtime FLACs across nine manifests. Twenty music tests pass. The six-song muted browser suite covers actual playback, new-song solos and loop wraps, original references and mobile layout, with no page errors. Source-level and numerical checks do not assert listening acceptance.
 
-Open `http://127.0.0.1:8000/previews/sound-workshop/`. The complete three-song review site, layers, solo/mute, with/without comparisons, levels, presets, mode previews, looping, seeking, section jumps and downloads work from the checkout. There are no private Site, Library, signed URL, GitHub token or CORS dependencies. Ratings and layer-note forms remain removed; feedback happens in chat.
+`tools/music/rebuild_current_parts.py --output FRESH_DIRECTORY` regenerates 37 current parts and compares quantized PCM exactly: two current Core parts, all seven Kaleidoscope parts, all seven Tidal parts and all 21 new-song parts. Requires numpy/scipy/soundfile. Pure portable synthesis is in `tools/music/composition.py`; the original Kaleidoscope foundation is `build_isolation_source.py`. The source-only historical archive retains original composition recipes; old derivative scripts may refer to Site Git baselines, while the portable builder does not. Import and preservation reports are in `docs/music/workshop/`.
 
-`data/music/workshop.json` selects exact current revisions. `audio/music/` contains hashed section FLACs; `audio/music/audition/` contains the full mixes and independent full-length layer downloads. The import report records exact source-copy hashes. The older music-lab entry redirects to this workshop to avoid presenting a rejected historic draft as current.
+## Approval, game integration and handoff
 
-## Sources and validation
+All current review manifests remain drafts. Listening approval is recorded separately in `data/music/index.json`; no published game revision or game-hook activation is silently performed. The game adapter intentionally rejects drafts. Historical Core `.published.json` and `.draft.json` remain regression fixtures, not approved current content.
 
-- Existing shared music engine, session policy, revisions, schema, local-file loader and explicit game adapter are retained.
-- `tools/music/composition.py` contains portable pure synthesis extracted without arithmetic changes from the original authoring sources. `rebuild_current_parts.py --output FRESH_DIRECTORY` regenerates Collapse surge, bass-locked aggression, Kaleidoscope's current theme all seven Tidal layers and all six preserved Kaleidoscope backing layers, and compares the quantized PCM exactly with repository assets.
-- `docs/music/workshop/composition-source.zip` retains the source-only historical composition recipes. Some historical derivative scripts reference Site Git baselines; the portable current-parts builder does not require them. Original Core backing assets and historical Core regression fixtures remain included.
-- Music preflight covers runtime regression tests, the current three-track catalog, file integrity and complete lossless decoding of every current/historical manifest asset. `tests/music/workshop.py` covers actual muted browser decoding, aligned start times, current layer controls and loop boundaries. Playwright is needed only for that optional browser suite.
-- Baseline and final game smoke are recorded separately. No audio-enabled game benchmark, integrated gameplay acceptance, fifteen-minute arrangement, boss score or deployed game is claimed.
+Claude owns review/merge, explicit promotion of reviewed metadata, the Music Editor UI/storage, owning game hooks and replacement of old RingMusic routing. See `docs/music/claude-handoff.md` for API/lifecycle/storage details. Game equivalence/scenarios and an audio-enabled performance comparison are required before a separate playable-game release. This music package does not claim a completed fifteen-minute arrangement, boss score, integrated game acceptance or new game publication.
 
-## Claude's next work
+Hosting note: the Sites source Git endpoint enforces a 64 MiB per-push limit. This extension was uploaded as three song-sized asset commits followed by final metadata, without rewriting any pushed history. The final source tree matches the verified complete build exactly; no partial Site version was deployed.
 
-Use `docs/music/claude-handoff.md` for the API/lifecycle and Music Editor storage requirements. Review/merge PR #10, preserve Tidal's accepted sound, obtain listening acceptance for Core/Kaleidoscope before promoting them, build the editor artifact, explicitly promote the appropriate approved manifest, connect owning game hooks and remove the old RingMusic route. Run the required game equivalence/scenarios and an audio-enabled performance check before a separate game release. Only Claude publishes the playable game artifact; this handoff updates the listening workshop and repository only.
-
-Current listening Site: https://nmb-music-review.perkyhorse15.chatgpt.site (version 16, source f687f11c4d3f14789be596c31360bd9c85fcc08a). Repository copy preserves all current asset/download bytes; relative URLs are adapted for the local preview.
-
-Validation at handoff: 20 music tests PASS; 96 unique runtime FLACs across six current/historical manifests fully decoded with exact hashes/bytes/frames/channels; 16 portable synthesized parts reproduce quantized PCM exactly; repository workshop browser PASS with no page errors; baseline and final unchanged-game SMOKE PASS.
-
-`tools/music/build_isolation_source.py` preserves the original Isolation/Kaleidoscope foundation recipe and seed. The current-part rebuild includes its six unchanged backing layers as exact PCM comparisons, so the renamed track has its original synthesis source as well as the latest theme source.
+Published listening workshop: https://nmb-music-review.perkyhorse15.chatgpt.site, version 17, source 7dd234b2d92f745fce82f01c3eb8e9fa41fdd8e0. The repository preview uses the same audio and adapted local URLs. No playable-game publication is included.

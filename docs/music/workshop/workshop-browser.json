@@ -1,8 +1,8 @@
 {
   "result": "PASS",
-  "songs": 3,
+  "songs": 6,
   "layersPerSong": 7,
-  "musicVersions": 4,
+  "musicVersions": 7,
   "pageErrors": [],
   "checked": [
     "Kaleidoscope theme hear-alone",
@@ -20,7 +20,9 @@
     "obsolete catalog/study URLs removed",
     "renamed Isolation URL opens Kaleidoscope",
     "with/without replacement layer comparison",
-    "Tidal Dominion solo playback and loop wrap"
+    "Tidal Dominion solo playback and loop wrap",
+    "all three new songs: seven-layer playback, solos and loop wraps",
+    "original Jovian reference downloads"
   ],
   "limitation": "Muted browser checks verify decoding and controls, not subjective listening."
 }
