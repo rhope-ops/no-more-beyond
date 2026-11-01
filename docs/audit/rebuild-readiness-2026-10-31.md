@@ -36,3 +36,11 @@ Spire update/awakening and height move from the inline core to the world owner. 
 | Legacy module names | Ring arena/aura/geometry, Relic assets/loot, pressure level-bank/input, memory investment/tree UI and design permanent-node application remain coherent subsystems with live callers. Moving every function solely to eliminate historical filenames adds churn without removing competing ownership. Further splits require an independent module boundary or measured hot path. |
 
 This closes the structural block through completed consolidation plus concrete deferrals. It does not claim all historical files can be deleted or every startup binding is a declaration.
+
+## Confirmed walking escape defect
+
+A solid rock at x=117 was missed by a walk from x=-3 to x=237 with a 1.5-second warning at base speed: it lies outside the starting grid bucket and does not overlap the destination. The existing checker considered only starting-cell rocks for the segment, so it advertised this blocked route as executable. The regression fails on `c6cc5ee` and passes with the fix. Walking candidates now check the segment against the live terrain list. This runs only during volley pocket selection, not once per enemy/frame. Dash retains its actual Interdict/arrival behavior; no warning, speed, resource or balance value changed.
+
+Also added a live NAM manual-cast ledger check: three admitted cores pay once; automation rejection and full-pool rejection pay nothing. Validation recorded at the checkpoint.
+
+Obstacle checkpoint: 53 focused checks PASS, SMOKE PASS, basic digest EQUIVALENT to `c6cc5ee`. The new obstacle contract intentionally differs from the old code; no claim of equivalence for that defect.

@@ -117,3 +117,5 @@ A full rewrite is not recommended: the game works, and incremental consolidation
 - [x] Rebuild block 1 save compatibility: single owner, exact six-read/intermediate-write traces match `a47036f` across twelve fixtures; repeat investment/refunds idempotent. See `docs/audit/rebuild-readiness-2026-10-31.md`.
 
 - [x] Rebuild block 1 UI/world chains and justified owner moves: offers/bank/performance/pause, Spire ownership, terrain/style/wall/radius, save writing, critical/manual-aim formulas and rank admission consolidated; two verified dead renderers removed. Remaining clock/cache/fallback/compatibility bindings have concrete evidence and deferrals in the rebuild audit. No card-copy retirement.
+
+- [x] Confirmed artillery walking-route defect: test the complete route against live terrain rather than only the starting bucket; regression reproduced before fix. NAM manual admission/payment ledger added. 53 focused checks, smoke and unaffected basic equivalence pass.

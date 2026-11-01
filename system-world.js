@@ -195,7 +195,8 @@ function artilleryEscapeReachable(x,y,warning){
  if(dash){const end=ringStop(p.x,p.y,x,y,p.radius);dash=!end.blocked&&Math.hypot(end.x-x,end.y-y)<=1;}
  if(!dash&&distance>p.speed*.82*Math.max(0,warning-GAME.response.artillery.reactionTime))return false;
  for(const r of nearbyRocks(x,y))if(!isSpentSpire(r)&&Math.hypot(x-r.x,y-r.y)<solidRadius(r)+p.radius)return false;
- if(!dash)for(const r of nearbyRocks(p.x,p.y))if(!isSpentSpire(r)&&segmentDistSq(r.x,r.y,p.x,p.y,x,y)<(solidRadius(r)+p.radius)**2)return false;
+ // A walk can cross a rock in a middle grid cell even when both endpoints are clear.
+ if(!dash)for(const r of rocks)if(!isSpentSpire(r)&&segmentDistSq(r.x,r.y,p.x,p.y,x,y)<(solidRadius(r)+p.radius)**2)return false;
  for(const q of responseTelegraphs)if(!q.hit&&(q.line?segmentDistSq(x,y,q.fromX,q.fromY,q.x,q.y)<(q.radius+p.radius)**2:Math.hypot(x-q.x,y-q.y)<q.radius+p.radius))return false;
  return true;
 }
