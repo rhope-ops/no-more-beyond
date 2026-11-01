@@ -568,7 +568,7 @@ A sharp metallic tick on hover, fuller confirmation on purchase and a stronger k
 
 ## 15. Performance and tuning
 ### Policy [BUILT]
-Aim for 60+ FPS on capable hardware. Optimize every new feature before it ships. When frames drop: reduce decorative load first, then internal resolution, then the new-spawn budget. Never despawn existing enemies. No invisible artificial swarm is ever injected. **[OPEN O-25]**
+**[APPROVED]** FPS target: never below 60 FPS on capable hardware; above that, use any headroom up to the display's refresh rate (for example 144 Hz). Quality is cut only to protect the 60 FPS floor, never to chase a higher refresh rate. Optimize every new feature before it ships. When frames drop: reduce decorative load first, then internal resolution, then the new-spawn budget. Never despawn existing enemies. No invisible artificial swarm is ever injected. **[OPEN O-25]**
 
 ### Swarm density setting [BUILT]
 | Mode | Ceiling |
