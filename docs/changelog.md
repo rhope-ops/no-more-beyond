@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 1, 2026: Mission-record continuity approved
+Tyler approved lifetime collected NVN across all outcomes, iteration as a deployment identifier beginning at zero, and new-run creation as the deployment boundary independent of cinematic progress. Approved periodic interruption-safe records, immediate finalization on death/victory/retirement, first-life empty history, local start stamps `YYYY-MM-DD HH:MM:SS`, separate `HH:MM:SS` run durations and yearly advancement of the fictional year. Exact initial year remains undecided. Records do not alter Echoes or spendable NVN. Documentation only; persistence and cinematic integration are not implemented by this checkpoint.
+
 ## November 1, 2026: Extracted NVN means total collected
 Tyler approved previous-mission extracted NVN as total collected during the run, including collected NAM fuel and fuel subsequently spent, excluding starting fuel. Lifetime aggregation and persistence remain O-31. Documentation only; no resource or reward changes.
 

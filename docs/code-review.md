@@ -31,6 +31,8 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 
 ## Plan and progress
 
+- [x] November 1 opening mission-record continuity decisions recorded; implementation remains on the design-review backlog.
+
 - [x] November 1 extracted NVN definition recorded: total collected, excluding starting fuel.
 
 - [x] November 1 mission dating: start date, local day/month, fictional year after 2200 recorded; exact year remains open.

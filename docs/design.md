@@ -84,12 +84,12 @@ As the downward pan begins, diagnostic text starts at the bottom left, a little 
 
 Before the first system-coming-online text, show these mission records in this order:
 
-1. Previous mission start date and run duration. The date uses the user’s local day and month at mission start, with a fictional year after 2200. Any clock time displayed uses Earth 24-hour notation. Exact year and display format remain [OPEN O-31].
+1. Previous mission start date and run duration. The date uses the user’s local day and month at mission start, with a fictional year after 2200. Any clock time displayed uses Earth 24-hour notation. Display the start stamp as `YYYY-MM-DD HH:MM:SS` and run duration separately as `HH:MM:SS`. The fictional year advances when the user’s local calendar year advances; its initial value remains [OPEN O-31].
 2. NVN extracted in the previous mission: total NVN collected during the run, including NAM-siphoned NVN once collected, whether subsequently spent or retained. Starting fuel does not count.
-3. NVN accumulated in total.
-4. Current life iteration, starting at **0**.
+3. NVN accumulated in total: lifetime sum of collected NVN across missions, including victory, death, retirement and interrupted runs. Spending never reduces this historical total.
+4. Current life iteration, starting at **0**: a deployment identifier that advances once for each new run, regardless of the previous outcome. Creating a new run creates the deployment; watching, skipping or leaving the cinematic does not independently change that identifier.
 
-Mission-history definitions and persistence are [OPEN O-31]. Do not substitute Echoes or the current in-run NVN pool for these records.
+**[APPROVED] Mission-record persistence and first deployment.** Save the deployment start record when a new run is created. Periodically preserve collected NVN and run duration during play; finalize immediately on death, victory or retirement. Closing the game leaves an interrupted mission record rather than erasing the attempt; preserve its collected NVN in lifetime history. On the first deployment, show `previous mission: none`, previous extracted NVN `0`, lifetime NVN `0` and iteration `0`. These are historical records only: they neither create a spendable NVN balance nor change Echoes or in-run fuel. Do not substitute Echoes or the current in-run NVN pool for these records. Exact diagnostic copy, checkpoint cadence and remaining definitions are [OPEN O-31].
 
 The feed follows the depicted process in order:
 
@@ -648,7 +648,7 @@ The only place an open question is written. Inline tags point here by ID.
 | O-28 | SLC charges | One charge at base and a second from Long Goodbye. An older version said two at base. Confirm. |
 | O-29 | Omniversal | Approved as a seventh rarity above Mythic. **Decided 2026-10-30:** Omniversal cards are game-changing, beyond Mythic power. Still undecided: how they are earned and their offer weight; until then they are never offered. |
 | O-30 | Opening timing and first encounter | Set shot durations, exploration trigger, needle distances/placement bounds, warning/perimeter timing and behavior, first hostile families/count/release rate and subsequent needle triggers. Clarify whether opening needles are normal Spires or special structures (general roster O-16 does not settle the first swarm). Set the capsule exit/player-ready state on skip, and what a still-held Space does at the moment of skipping. |
-| O-31 | Opening diagnostics and mission records | Write the diagnostic lines and establish sensor baselines/anomalies. Define the fictional year after 2200 (fixed or advancing), exact date/duration formats and first-life display; define lifetime-accumulated NVN, when each record is saved, and when life iteration increments. These new records do not yet define changes to Echoes or in-run NVN. |
+| O-31 | Opening diagnostics and mission records | Write the diagnostic lines and establish sensor baselines/anomalies. Choose the initial fictional year after 2200. Define periodic-save cadence and any remaining interruption/recovery edge cases. These new records do not yet define changes to Echoes or in-run NVN. |
 | O-33 | Balance targets | Competent average builds should usually reach 15:00 but struggle to beat the boss; weak builds fail to keep up with swarm/intelligence pressure. Critical aggression is sustainable with lucky cards. LVL 60 at 15:00 remains the progression target. Derive damage, health, armor, rewards and time-normalized performance expectations through per-minute reports and experimentation. |
 | O-34 | Adaptive artillery tuning | Define intelligence/elite timing curves, shared versus individual impact timing, probing cadence, success-based strategy selection, arena-wide coordination and SLC-pocket placement. Prior v48 timing/field constants are implementation baselines, not constraints on the newly approved adaptive behavior. |
 | O-35 | Alert implementation | Channel purposes are approved in §13. Define event triggers, wording, priorities and bounded routing alongside aggression/swarm mechanics. |

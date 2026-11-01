@@ -8,11 +8,12 @@ Documentation branch: `gpt/design-review-nov1`, based on PR #8. PR #9 remains a 
 - [x] §2 previous mission time means both date and run duration.
 - [x] §2 mission date: start, user’s local day/month, fictional year after 2200.
 - [x] §2 previous-mission NVN extracted: total collected, including spent fuel; starting fuel excluded.
-- [ ] §2 remaining opening timing and mission records — next: bundled lifetime/iteration/persistence/first-life/date questions. Exact fictional year and whether it advances remain open.
+- [x] §2 mission continuity: lifetime totals, deployment ID/new-run boundary, interrupted records, first-life display, local date/duration formats and advancing fictional year approved.
+- [ ] §2 remaining opening timing — next: grouped pacing, skip and first-encounter decisions. Exact initial fictional year, diagnostic copy and save cadence remain open.
 - [ ] Continue in document order through controls, resources, paths/weapons, OVR, drafts/progression, world, enemies/bosses, presentation/audio and performance.
 
 ## Implementation backlog
-- [ ] Opening mission records: date plus run duration approved, persistence/format details pending O-31. Standalone `previews/opening-claude.html` is on main and #7–#9; it is not integrated with the playable game or persistent mission records.
+- [ ] Opening mission records: approved date/duration, lifetime totals, deployment IDs and interruption-safe persistence in §2; implement and verify migration/non-duplication/restart behavior. Exact initial year, diagnostic copy and checkpoint cadence remain O-31. Standalone `previews/opening-claude.html` is on main and #7–#9; it is not integrated with the playable game or persistent mission records.
 - [ ] Opening combat-clock gate: approved first-hostile start (§2); implement with the complete opening. Not implemented, merged or human accepted.
 - [ ] Wall enemy: approved role, not implemented or human accepted. Resolve O-40 before implementation; no geometry, counter or numeric values chosen.
 - Existing engineering packages are complete within their scopes; review/merge, Card Editor migration and human/device acceptance remain separate. Retain the rebuild/hardening reports and combat-card migration checklist as evidence/backlog sources.
