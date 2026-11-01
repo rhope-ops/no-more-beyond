@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>No More Beyond — Sound workshop</title><meta name="description" content="Listen inside Core Collapse and Isolation. Preview the mix, then solo, mute and compare every layer."><link rel="stylesheet" href="workshop.css"></head>
+<body><main>
+<header><a class="wordmark" href="./">NO MORE BEYOND <span>/ SOUND WORKSHOP</span></a><div class="intro"><h1>Inside the soundtrack.</h1><p>Hear the whole. Find the sound.</p></div></header>
+<nav id="songs" aria-label="Songs"></nav>
+<section class="track-heading" aria-labelledby="title"><div><p class="eyebrow" id="meta"></p><h2 id="title">Loading the workshop…</h2><p id="summary"></p><div id="compare" class="comparison" aria-label="Compare revised layer" hidden></div></div><div class="version"><label for="revision">Version</label><select id="revision" aria-label="Song version"></select><a id="download-mix" download>Download full mix ↗</a></div></section>
+<section class="transport" aria-label="Synchronized layer player">
+<div class="controls"><button id="back" aria-label="Rewind ten seconds">−10s</button><button id="play" class="primary" disabled>Play</button><button id="forward" aria-label="Skip forward ten seconds">+10s</button><button id="loop" aria-pressed="true">Loop</button><label class="volume">Volume <input id="volume" aria-label="Master volume" type="range" min="0" max="1" step=".01" value=".75"></label></div>
+<div class="timeline"><output id="position">0:00</output><input id="seek" aria-label="Seek all layers together" type="range" min="0" max="48" value="0" step=".01"><output id="duration">0:48</output></div>
+<div class="player-line"><span id="status" role="status" aria-live="polite">Choose a song to begin.</span><span id="count">7 layers</span></div>
+</section>
+<section class="mixbar" aria-label="Mix preview"><div><span class="eyebrow">MIX PREVIEW</span><div class="presets"><button data-preset="foundation">Foundation</button><button data-preset="theme">With theme</button><button data-preset="high">High aggression</button><button data-preset="full" aria-pressed="true">Full mix</button></div></div><label class="mode">Preview state<select id="mode"><option value="running">Running</option><option value="chrono">Chrono</option><option value="pause">Pause</option><option value="cards">Cards</option></select></label></section>
+<section aria-labelledby="layers-title"><div class="section-heading"><div><h2 id="layers-title">The layers</h2><p>Solo keeps your place. Hear alone jumps to the first sound.</p></div><button id="reset">Reset mix</button></div><div id="layers"></div></section>
+<section class="chapters-section" aria-label="Song sections"><span class="eyebrow">JUMP TO A SECTION</span><div id="chapters"></div></section>
+<footer><span>Original synthesized music · Three songs, every layer.</span><span>Share your listening feedback in chat.</span></footer>
+</main><script type="module" src="workshop.mjs"></script></body></html>

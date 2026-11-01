@@ -13,7 +13,7 @@ def main():
  missing=[name for name in required if not shutil.which(name)]
  if missing:raise SystemExit('Missing required executable(s): '+', '.join(missing))
  print('Music regression tests',flush=True)
- subprocess.run(['node','--test','tests/music/runtime.test.mjs'],cwd=ROOT,check=True)
+ subprocess.run(['node','--test','tests/music/runtime.test.mjs','tests/music/catalog.test.mjs'],cwd=ROOT,check=True)
  if not a.quick:
   print('Full lossless asset verification',flush=True)
   subprocess.run([sys.executable,'tools/music/audit_assets.py'],cwd=ROOT,check=True)

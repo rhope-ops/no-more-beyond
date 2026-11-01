@@ -1,38 +1,7 @@
-# Modular music
+# Soundtrack and layer workshop
 
-Start with [Claude's handoff](claude-handoff.md). Task status is in [the implementation checklist](../tasks/core-collapse-music.md).
+Start with [the current handoff](../tasks/soundtrack-handoff.md). It identifies the exact current audio, approval state, sources and remaining game/editor work.
 
-The runtime and development harness are implemented. Existing game hooks and the Music Editor artifact remain Claude's work. All 32 verified FLAC assets are included in the branch. Do not merge as a finished live integration.
+Run `python tools/music/preflight.py`, then `python tools/music/serve.py` and open `http://127.0.0.1:8000/previews/sound-workshop/`. All three songs, section assets, full-length layer downloads and preview controls are included in this checkout. Python 3, Node 18+ and FFmpeg are sufficient for preflight; numpy/scipy/soundfile are needed only for synthesis reproduction.
 
-## Local development
-
-From a fresh checkout:
-
-```sh
-python3 tools/music/preflight.py
-python3 -m http.server 8000
-```
-
-Open `http://localhost:8000/previews/music-lab.html`. The harness lets you compare original/reworked aggression, independently adjust layers, seek, solo, simulate music states and export a draft. This is an integration test tool, not the finished artifact editor. A selected local audio folder is an alternative to serving the assets from the repository.
-
-## Claude’s next steps
-
-1. Read `AGENTS.md` and `docs/music/claude-handoff.md` before touching existing game files.
-2. Audio delivery is complete. Run the preflight above (Python 3, Node 18+, FFmpeg; no model or package installation required).
-3. Wire `music/game-adapter.mjs` into the existing game using the handoff’s exact lifecycle hooks. Consume explicit normalized aggression; do not derive a replacement gameplay rule.
-4. Build the Music Editor artifact around the shared engine, schema and revision operations. Keep r2 as an auditionable draft until approved.
-5. Run the repository-required game smoke and audio-enabled performance checks. Keep this PR draft until those integration checks and review are complete. Merging and live publication remain separate actions.
-
-The preflight verifies only the music package. It does not establish a successful full-game integration.
-
-## Regenerating audio
-
-Requires Python numpy/scipy and libsndfile or Python soundfile, plus FFmpeg. The original full-length layer pack is `NMB_Core_Collapse_Loops_and_Layers.zip` from the music review. Extract it and use its `audio/core-loops/` directory as input:
-
-```sh
-python3 tools/music/build_core_collapse.py --source /path/to/audio/core-loops --output-root /path/to/fresh-build
-```
-
-The builder refuses to overwrite existing published manifests. Content hashes can change across encoders even when decoded PCM is equivalent; generate a new revision and review it, rather than silently rewriting a published revision.
-
-All material is original project synthesis. No reference recording, copyrighted song extract or third-party sample is included in the audio delivery. File checks and numerical measurements do not certify subjective listening quality.
+Tidal Dominion has listening approval and is unchanged. Core Collapse's new Collapse surge and Kaleidoscope remain auditions. No game revision was published or activated. Historical Core manifests are retained for regression coverage, not as current track recommendations.

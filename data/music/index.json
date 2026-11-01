@@ -1,11 +1,33 @@
 {
   "schemaVersion": 1,
-  "defaultTrack": "core-collapse",
+  "defaultTrack": "tidal-dominion",
+  "reviewCatalog": "workshop.json",
   "tracks": [
     {
       "id": "core-collapse",
-      "published": "core-collapse.published.json",
-      "draft": "core-collapse.draft.json"
+      "title": "Core Collapse",
+      "draft": "core-collapse.surge-reworked.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "kaleidoscope",
+      "title": "Kaleidoscope",
+      "draft": "kaleidoscope.r3.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "tidal-dominion",
+      "title": "Tidal Dominion",
+      "draft": "tidal-dominion.r1.json",
+      "listeningStatus": "approved",
+      "approvedForGameRelease": false
     }
-  ]
+  ],
+  "historicalCoreFixtures": [
+    "core-collapse.published.json",
+    "core-collapse.draft.json"
+  ],
+  "note": "Tidal Dominion has listening approval. No game hook or release publication is activated by this registry. Historical Core fixtures are not current listening recommendations."
 }

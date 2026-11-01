@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 1,
+  "id": "tidal-dominion",
+  "title": "Tidal Dominion",
+  "revision": "r1-audition",
+  "parentRevision": null,
+  "status": "draft",
+  "bpm": 168,
+  "bars": 48,
+  "sampleRate": 44100,
+  "frames": 3024000,
+  "assetBase": "../../audio/music/tidal-dominion/",
+  "layers": [
+    {
+      "id": "drums",
+      "label": "Wavefront",
+      "role": "foundation",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.8025147914886475,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.6,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "bass",
+      "label": "Gravitational pull",
+      "role": "foundation",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.13648243248462677,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0.2,
+          "cards": 0.2,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "harmony",
+      "label": "Cloud cathedral",
+      "role": "foundation",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.0974573865532875,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0.2,
+          "cards": 0.2,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "theme",
+      "label": "Ancient presence",
+      "role": "theme",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.057670190930366516,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "aggression",
+      "label": "Undertow",
+      "role": "aggression",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.06374655663967133,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            0.25
+          ],
+          [
+            0.5,
+            0.65
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "drive",
+      "label": "Storm bands",
+      "role": "pressure",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.08962532132863998,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.6,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.5,
+            0
+          ],
+          [
+            0.75,
+            0.55
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "space",
+      "label": "Alien deep",
+      "role": "atmosphere",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.06422562897205353,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0.2,
+          "cards": 0.2,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "section-0",
+      "startFrame": 0,
+      "endFrame": 756000,
+      "assets": {
+        "drums": {
+          "file": "drums-0-7bd2e753dbde.flac",
+          "frames": 756000,
+          "bytes": 1129205,
+          "sha256": "7bd2e753dbde48edced60d14796917aa0ba4c261f4db7b6c52f0702bbf907e33"
+        },
+        "bass": {
+          "file": "bass-0-f5495721fd5b.flac",
+          "frames": 756000,
+          "bytes": 183876,
+          "sha256": "f5495721fd5bdaa480eeb37fc67a67b47582aee399e914fb7aff76b01c8e1e60"
+        },
+        "harmony": {
+          "file": "harmony-0-10ea9f167074.flac",
+          "frames": 756000,
+          "bytes": 525657,
+          "sha256": "10ea9f167074e4346a52329165355c995858ef966c7ba8e7b648117d8a5cd9de"
+        },
+        "theme": {
+          "file": "theme-0-405468a2eca0.flac",
+          "frames": 756000,
+          "bytes": 257951,
+          "sha256": "405468a2eca02326e6431750a9015fac811d7e895cfbe41f3ac7ea2c9e6d16e7"
+        },
+        "aggression": {
+          "file": "aggression-0-95b125ef7b34.flac",
+          "frames": 756000,
+          "bytes": 304971,
+          "sha256": "95b125ef7b34b5727b65732121863cd5bf0293aa0dbef4f6fe71c65bcad5b1f3"
+        },
+        "drive": {
+          "file": "drive-0-0ca20ff58e92.flac",
+          "frames": 756000,
+          "bytes": 738061,
+          "sha256": "0ca20ff58e92abcd79115669d467f8fb19665b417a4a21f79b8f85d81e27ab49"
+        },
+        "space": {
+          "file": "space-0-864bf25f7af0.flac",
+          "frames": 756000,
+          "bytes": 826529,
+          "sha256": "864bf25f7af08f384132a2acb1f3a2fdec22653e4a76c31e0eda31817cdb4d25"
+        }
+      }
+    },
+    {
+      "id": "section-1",
+      "startFrame": 756000,
+      "endFrame": 1512000,
+      "assets": {
+        "drums": {
+          "file": "drums-1-7d1f29af891e.flac",
+          "frames": 756000,
+          "bytes": 1130044,
+          "sha256": "7d1f29af891e52a32990e5bbfac2d194316982eb208c6bb7661964972e48bd57"
+        },
+        "bass": {
+          "file": "bass-1-5a5258dc3586.flac",
+          "frames": 756000,
+          "bytes": 183873,
+          "sha256": "5a5258dc3586ef88b218b058d00815737651bde35d0d33045e3e7c1ff281010c"
+        },
+        "harmony": {
+          "file": "harmony-1-654c12c3da92.flac",
+          "frames": 756000,
+          "bytes": 525656,
+          "sha256": "654c12c3da92d2978225ba69b59ed767f159617c710a5729499437814ed1468a"
+        },
+        "theme": {
+          "file": "theme-1-9c5d54f23fe0.flac",
+          "frames": 756000,
+          "bytes": 257912,
+          "sha256": "9c5d54f23fe05784a655241e07626257237b887b88281bdebe506694baadf385"
+        },
+        "aggression": {
+          "file": "aggression-1-cfd9049ca462.flac",
+          "frames": 756000,
+          "bytes": 304972,
+          "sha256": "cfd9049ca46224a1371b91b06413b626bbb94c9fc9fd8966b407f206d6c860b3"
+        },
+        "drive": {
+          "file": "drive-1-5952655ad48b.flac",
+          "frames": 756000,
+          "bytes": 737728,
+          "sha256": "5952655ad48b0e285d160891eb323bbb2f3f57f03ccad4c4ca950770ae025eb7"
+        },
+        "space": {
+          "file": "space-1-d8d954c09d4e.flac",
+          "frames": 756000,
+          "bytes": 826254,
+          "sha256": "d8d954c09d4e5ef3468901dec25edd91b4f791b0dbad6f070c8c37baeaa9a560"
+        }
+      }
+    },
+    {
+      "id": "section-2",
+      "startFrame": 1512000,
+      "endFrame": 2268000,
+      "assets": {
+        "drums": {
+          "file": "drums-2-f0147ac50f66.flac",
+          "frames": 756000,
+          "bytes": 1129145,
+          "sha256": "f0147ac50f66775d8c57f86dad64fbd72dc65b18c4287eb53156def8b0ac7e23"
+        },
+        "bass": {
+          "file": "bass-2-1f2411bf7355.flac",
+          "frames": 756000,
+          "bytes": 183841,
+          "sha256": "1f2411bf735525ffd20a7276d2bbc253f243cfb7318e5bfa02c4f88c28dc94c9"
+        },
+        "harmony": {
+          "file": "harmony-2-654c12c3da92.flac",
+          "frames": 756000,
+          "bytes": 525656,
+          "sha256": "654c12c3da92d2978225ba69b59ed767f159617c710a5729499437814ed1468a"
+        },
+        "theme": {
+          "file": "theme-2-ba9bc1365b19.flac",
+          "frames": 756000,
+          "bytes": 258013,
+          "sha256": "ba9bc1365b19677a4fbb1443a1751344683911974c434a0f4cfd7ac96529ec45"
+        },
+        "aggression": {
+          "file": "aggression-2-e628f0776ae0.flac",
+          "frames": 756000,
+          "bytes": 304969,
+          "sha256": "e628f0776ae0daafe5347d0e3e40c3f64facc84ac79834acde4cc82de66e87bb"
+        },
+        "drive": {
+          "file": "drive-2-78610ad0095d.flac",
+          "frames": 756000,
+          "bytes": 737800,
+          "sha256": "78610ad0095db8af961fd4c2c88f2d0e9afbc4b52907ea1a1eafa9d9ce56d630"
+        },
+        "space": {
+          "file": "space-2-2bf6698ef7df.flac",
+          "frames": 756000,
+          "bytes": 826229,
+          "sha256": "2bf6698ef7df7a0b5bfa9e422a53ac3175bee000a5a74b07855105d86aa3db90"
+        }
+      }
+    },
+    {
+      "id": "section-3",
+      "startFrame": 2268000,
+      "endFrame": 3024000,
+      "assets": {
+        "drums": {
+          "file": "drums-3-f59fcda4b7e5.flac",
+          "frames": 756000,
+          "bytes": 1130390,
+          "sha256": "f59fcda4b7e53823e83bd5ce542c96e5db39cfe46c19020ccb33966dc17d14f0"
+        },
+        "bass": {
+          "file": "bass-3-13ac1728fb07.flac",
+          "frames": 756000,
+          "bytes": 183869,
+          "sha256": "13ac1728fb074700c279062abd0f2fa67ab3a85cf89be1a47058af93e497b09b"
+        },
+        "harmony": {
+          "file": "harmony-3-654c12c3da92.flac",
+          "frames": 756000,
+          "bytes": 525656,
+          "sha256": "654c12c3da92d2978225ba69b59ed767f159617c710a5729499437814ed1468a"
+        },
+        "theme": {
+          "file": "theme-3-2a32a4622604.flac",
+          "frames": 756000,
+          "bytes": 255902,
+          "sha256": "2a32a4622604b35c50762709df1b00fe9c642d09f633ae4039439e2315b45411"
+        },
+        "aggression": {
+          "file": "aggression-3-20d66cff99bd.flac",
+          "frames": 756000,
+          "bytes": 304974,
+          "sha256": "20d66cff99bdd77dca0e75f52b64043bad6b4df01a8df81a6d2ea25627906cab"
+        },
+        "drive": {
+          "file": "drive-3-59a9d3d43800.flac",
+          "frames": 756000,
+          "bytes": 737792,
+          "sha256": "59a9d3d4380000cb8567cd2818647e4202c6401cadc520e30952f9aca1fb9315"
+        },
+        "space": {
+          "file": "space-3-922342dede6e.flac",
+          "frames": 756000,
+          "bytes": 826589,
+          "sha256": "922342dede6e9293283b6c3851b4d2a77cdfd0486e8768a76f189ffc172c94b0"
+        }
+      }
+    }
+  ],
+  "transition": {
+    "fadeInSeconds": 0.35,
+    "fadeOutSeconds": 0.2,
+    "smoothingSeconds": 1.25,
+    "quantizeBeats": 4,
+    "deadband": 0.05,
+    "holdSeconds": 1.5
+  },
+  "notes": "Original 48-bar layered audition: tides, gas-giant clouds, gravity and ancient alien awe. No horns or samples. Not a game-published revision."
+}

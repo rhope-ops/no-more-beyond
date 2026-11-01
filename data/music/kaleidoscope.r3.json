@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 1,
+  "id": "kaleidoscope",
+  "title": "Kaleidoscope",
+  "revision": "r3-simple-motif-draft",
+  "parentRevision": "r2-harmonic-draft",
+  "status": "draft",
+  "bpm": 160,
+  "bars": 32,
+  "sampleRate": 44100,
+  "frames": 2116800,
+  "assetBase": "../../audio/music/kaleidoscope/",
+  "layers": [
+    {
+      "id": "drums",
+      "label": "Hull pulse",
+      "role": "foundation",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.6731910705566406,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.6,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "bass",
+      "label": "Stranded engine",
+      "role": "foundation",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.16954807937145233,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0.2,
+          "cards": 0.2,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "harmony",
+      "label": "Unresolved horizon",
+      "role": "foundation",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.07993055135011673,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0.2,
+          "cards": 0.2,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "theme",
+      "label": "Refracted theme",
+      "role": "theme",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.07436024397611618,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "aggression",
+      "label": "Panic current",
+      "role": "aggression",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.10597588866949081,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            0.25
+          ],
+          [
+            0.5,
+            0.65
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "drive",
+      "label": "Pursuit machinery",
+      "role": "pressure",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.24371668696403503,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.6,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.5,
+            0
+          ],
+          [
+            0.75,
+            0.55
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "space",
+      "label": "Empty orbit",
+      "role": "atmosphere",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.05447577312588692,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0.2,
+          "cards": 0.2,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "section-0",
+      "startFrame": 0,
+      "endFrame": 529200,
+      "assets": {
+        "drums": {
+          "file": "drums-0-edcd30fd656a.flac",
+          "frames": 529200,
+          "bytes": 725769,
+          "sha256": "edcd30fd656a060fac6b6efc0eb149b066e7dda704afb5941dc0618d5b5f2359"
+        },
+        "bass": {
+          "file": "bass-0-571149fd77f2.flac",
+          "frames": 529200,
+          "bytes": 114044,
+          "sha256": "571149fd77f231f07814be4fdf514784e108b54adfff4e90a6bb617602a5c8ea"
+        },
+        "harmony": {
+          "file": "harmony-0-927e8c7b4824.flac",
+          "frames": 529200,
+          "bytes": 307084,
+          "sha256": "927e8c7b482486bbaab97f3c805d7fdc45a0169dc16037a9214a798c7aea16f9"
+        },
+        "theme": {
+          "file": "r3-simple-motif-draft-theme-0-825a4b171fac.flac",
+          "frames": 529200,
+          "bytes": 107237,
+          "sha256": "825a4b171fac1a93d9384e75e0ca6ea67ee6d6d684697affd1ac85fcd54013ef"
+        },
+        "aggression": {
+          "file": "aggression-0-0bf6f9a8e20b.flac",
+          "frames": 529200,
+          "bytes": 389040,
+          "sha256": "0bf6f9a8e20b7c64a6f68ee5f7e75903875b12925cb2b720d9bd1e9cbec1a160"
+        },
+        "drive": {
+          "file": "drive-0-e2957053d523.flac",
+          "frames": 529200,
+          "bytes": 556590,
+          "sha256": "e2957053d5233093228afa5aff4c69cb45141a685be7ca9b782694cfb8e97582"
+        },
+        "space": {
+          "file": "space-0-439b1a4389a7.flac",
+          "frames": 529200,
+          "bytes": 374185,
+          "sha256": "439b1a4389a763d956d6d2b96b136980b2835baf96e336261b5400f8b65b387c"
+        }
+      }
+    },
+    {
+      "id": "section-1",
+      "startFrame": 529200,
+      "endFrame": 1058400,
+      "assets": {
+        "drums": {
+          "file": "drums-1-fb34380bfeb8.flac",
+          "frames": 529200,
+          "bytes": 725767,
+          "sha256": "fb34380bfeb862f95d410594987977f849b75ce235449a95f316f0878ea34231"
+        },
+        "bass": {
+          "file": "bass-1-18f7cff46cd7.flac",
+          "frames": 529200,
+          "bytes": 113612,
+          "sha256": "18f7cff46cd7b775a257771ba36f621edeba346436b642650fc343e654f1ec8f"
+        },
+        "harmony": {
+          "file": "harmony-1-bfb2c9a9eabf.flac",
+          "frames": 529200,
+          "bytes": 309711,
+          "sha256": "bfb2c9a9eabf859d5a7197b9e57e2f3f19dd236a6cc362ac428bb7a18aad3313"
+        },
+        "theme": {
+          "file": "r3-simple-motif-draft-theme-1-21c5b5cf6f61.flac",
+          "frames": 529200,
+          "bytes": 107228,
+          "sha256": "21c5b5cf6f610d2f75fbb0a65d5d348eec9d452720612ec954a8f176565f794c"
+        },
+        "aggression": {
+          "file": "aggression-1-72deee81e5d3.flac",
+          "frames": 529200,
+          "bytes": 388688,
+          "sha256": "72deee81e5d365641cdc34e9862b57678e5dfd41828e3b9d54bb2922fe3f2c56"
+        },
+        "drive": {
+          "file": "drive-1-3e089d0cdc2b.flac",
+          "frames": 529200,
+          "bytes": 556453,
+          "sha256": "3e089d0cdc2b18e5ae95a6a2978587a2c898714d23e43fbe9b4683110385ba3b"
+        },
+        "space": {
+          "file": "space-1-9a865c1d683c.flac",
+          "frames": 529200,
+          "bytes": 370656,
+          "sha256": "9a865c1d683c05d0840a9a006a9f9142b0ae3e895d3468db83f017ed45db11ab"
+        }
+      }
+    },
+    {
+      "id": "section-2",
+      "startFrame": 1058400,
+      "endFrame": 1587600,
+      "assets": {
+        "drums": {
+          "file": "drums-2-c7e9d75d6313.flac",
+          "frames": 529200,
+          "bytes": 725594,
+          "sha256": "c7e9d75d63134278fb13df6366e05e9f5f8ec0147465c976f0db5c52af7c66f7"
+        },
+        "bass": {
+          "file": "bass-2-571149fd77f2.flac",
+          "frames": 529200,
+          "bytes": 114044,
+          "sha256": "571149fd77f231f07814be4fdf514784e108b54adfff4e90a6bb617602a5c8ea"
+        },
+        "harmony": {
+          "file": "harmony-2-927e8c7b4824.flac",
+          "frames": 529200,
+          "bytes": 307084,
+          "sha256": "927e8c7b482486bbaab97f3c805d7fdc45a0169dc16037a9214a798c7aea16f9"
+        },
+        "theme": {
+          "file": "r3-simple-motif-draft-theme-2-825a4b171fac.flac",
+          "frames": 529200,
+          "bytes": 107237,
+          "sha256": "825a4b171fac1a93d9384e75e0ca6ea67ee6d6d684697affd1ac85fcd54013ef"
+        },
+        "aggression": {
+          "file": "aggression-2-f3d81adf46b9.flac",
+          "frames": 529200,
+          "bytes": 389147,
+          "sha256": "f3d81adf46b9973e85726d88800d079f574bd2bf7b5343fc1321c970e83687d8"
+        },
+        "drive": {
+          "file": "drive-2-91d2e519998b.flac",
+          "frames": 529200,
+          "bytes": 556577,
+          "sha256": "91d2e519998ba26513ace24ea6f02b85dcf18732ffcb3b8dd9acb2ff98b13b9c"
+        },
+        "space": {
+          "file": "space-2-8c979241da83.flac",
+          "frames": 529200,
+          "bytes": 373079,
+          "sha256": "8c979241da830b27d10b332bbcb11f66948d6453716cba300a1fe6536c11afa8"
+        }
+      }
+    },
+    {
+      "id": "section-3",
+      "startFrame": 1587600,
+      "endFrame": 2116800,
+      "assets": {
+        "drums": {
+          "file": "drums-3-55d7fd742e3f.flac",
+          "frames": 529200,
+          "bytes": 725617,
+          "sha256": "55d7fd742e3f0293fa267c340246797379db527397a42dce12665afc8e3d88ee"
+        },
+        "bass": {
+          "file": "bass-3-18f7cff46cd7.flac",
+          "frames": 529200,
+          "bytes": 113612,
+          "sha256": "18f7cff46cd7b775a257771ba36f621edeba346436b642650fc343e654f1ec8f"
+        },
+        "harmony": {
+          "file": "harmony-3-bfb2c9a9eabf.flac",
+          "frames": 529200,
+          "bytes": 309711,
+          "sha256": "bfb2c9a9eabf859d5a7197b9e57e2f3f19dd236a6cc362ac428bb7a18aad3313"
+        },
+        "theme": {
+          "file": "r3-simple-motif-draft-theme-3-21c5b5cf6f61.flac",
+          "frames": 529200,
+          "bytes": 107228,
+          "sha256": "21c5b5cf6f610d2f75fbb0a65d5d348eec9d452720612ec954a8f176565f794c"
+        },
+        "aggression": {
+          "file": "aggression-3-0ea42d7e077e.flac",
+          "frames": 529200,
+          "bytes": 388899,
+          "sha256": "0ea42d7e077e5ac135c7eff50f1ae2d55d418b1b1e9e4175d5be0b39c6b3e42a"
+        },
+        "drive": {
+          "file": "drive-3-7b6ec5bf4626.flac",
+          "frames": 529200,
+          "bytes": 556550,
+          "sha256": "7b6ec5bf4626085d88a62aada9c38c7a6a95e11617a715630742d0cc37a5e749"
+        },
+        "space": {
+          "file": "space-3-9a10189f727a.flac",
+          "frames": 529200,
+          "bytes": 375909,
+          "sha256": "9a10189f727a349456b63f8baff639eca21f85b2cc2358c5ba707cc286ede266"
+        }
+      }
+    }
+  ],
+  "transition": {
+    "fadeInSeconds": 0.35,
+    "fadeOutSeconds": 0.2,
+    "smoothingSeconds": 1.25,
+    "quantizeBeats": 4,
+    "deadband": 0.05,
+    "holdSeconds": 1.5
+  },
+  "notes": "Final requested layer retry. Only theme changed. Supporting assets remain byte-identical. Not approved until Tyler listens."
+}

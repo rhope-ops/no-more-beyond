@@ -1,0 +1,2892 @@
+{
+  "result": "PASS",
+  "baselineCommit": "71eb4f997a330fb86f1cce7d5ee5ecc33ee231c7",
+  "changedOnly": {
+    "core-collapse": "aggression",
+    "kaleidoscope": "theme"
+  },
+  "tidalDominion": {
+    "approval": "Tyler approved November 1, 2026: perfect immediately",
+    "unchangedFiles": {
+      "audio/music/tidal-dominion/space-1-d8d954c09d4e.flac": "d8d954c09d4e5ef3468901dec25edd91b4f791b0dbad6f070c8c37baeaa9a560",
+      "audio/music/tidal-dominion/drive-1-5952655ad48b.flac": "5952655ad48b0e285d160891eb323bbb2f3f57f03ccad4c4ca950770ae025eb7",
+      "audio/music/tidal-dominion/drums-2-f0147ac50f66.flac": "f0147ac50f66775d8c57f86dad64fbd72dc65b18c4287eb53156def8b0ac7e23",
+      "audio/music/tidal-dominion/space-2-2bf6698ef7df.flac": "2bf6698ef7df7a0b5bfa9e422a53ac3175bee000a5a74b07855105d86aa3db90",
+      "downloads/tidal-dominion-audition-bass.flac": "c51a384e93ef1e1aad0681600bd1f5930e23b466f64a1da883be684beea82dfe",
+      "audio/music/tidal-dominion/drums-1-7d1f29af891e.flac": "7d1f29af891e52a32990e5bbfac2d194316982eb208c6bb7661964972e48bd57",
+      "audio/music/tidal-dominion/theme-3-2a32a4622604.flac": "2a32a4622604b35c50762709df1b00fe9c642d09f633ae4039439e2315b45411",
+      "audio/music/tidal-dominion/drums-3-f59fcda4b7e5.flac": "f59fcda4b7e53823e83bd5ce542c96e5db39cfe46c19020ccb33966dc17d14f0",
+      "audio/music/tidal-dominion/theme-2-ba9bc1365b19.flac": "ba9bc1365b19677a4fbb1443a1751344683911974c434a0f4cfd7ac96529ec45",
+      "downloads/tidal-dominion-audition-aggression.flac": "c1dcc4c6db0d91520a7efd25bf76b32ba98292fca7f8c3779342c25548b49fa4",
+      "audio/music/tidal-dominion/harmony-2-654c12c3da92.flac": "654c12c3da92d2978225ba69b59ed767f159617c710a5729499437814ed1468a",
+      "audio/music/tidal-dominion/bass-1-5a5258dc3586.flac": "5a5258dc3586ef88b218b058d00815737651bde35d0d33045e3e7c1ff281010c",
+      "audio/music/tidal-dominion/aggression-1-cfd9049ca462.flac": "cfd9049ca46224a1371b91b06413b626bbb94c9fc9fd8966b407f206d6c860b3",
+      "audio/music/tidal-dominion/space-0-864bf25f7af0.flac": "864bf25f7af08f384132a2acb1f3a2fdec22653e4a76c31e0eda31817cdb4d25",
+      "audio/music/tidal-dominion/bass-2-1f2411bf7355.flac": "1f2411bf735525ffd20a7276d2bbc253f243cfb7318e5bfa02c4f88c28dc94c9",
+      "audio/music/tidal-dominion/drums-0-7bd2e753dbde.flac": "7bd2e753dbde48edced60d14796917aa0ba4c261f4db7b6c52f0702bbf907e33",
+      "audio/music/tidal-dominion/drive-0-0ca20ff58e92.flac": "0ca20ff58e92abcd79115669d467f8fb19665b417a4a21f79b8f85d81e27ab49",
+      "audio/music/tidal-dominion/aggression-3-20d66cff99bd.flac": "20d66cff99bdd77dca0e75f52b64043bad6b4df01a8df81a6d2ea25627906cab",
+      "audio/music/tidal-dominion/drive-2-78610ad0095d.flac": "78610ad0095db8af961fd4c2c88f2d0e9afbc4b52907ea1a1eafa9d9ce56d630",
+      "audio/music/tidal-dominion/harmony-0-10ea9f167074.flac": "10ea9f167074e4346a52329165355c995858ef966c7ba8e7b648117d8a5cd9de",
+      "audio/music/tidal-dominion/harmony-3-654c12c3da92.flac": "654c12c3da92d2978225ba69b59ed767f159617c710a5729499437814ed1468a",
+      "downloads/tidal-dominion-audition-drums.flac": "4e26bacf68b3fa4f0fd51873becfec132d56ad76a03dc721d8212cb62e181fe1",
+      "audio/music/tidal-dominion/harmony-1-654c12c3da92.flac": "654c12c3da92d2978225ba69b59ed767f159617c710a5729499437814ed1468a",
+      "audio/music/tidal-dominion/aggression-2-e628f0776ae0.flac": "e628f0776ae0daafe5347d0e3e40c3f64facc84ac79834acde4cc82de66e87bb",
+      "audio/music/tidal-dominion/drive-3-59a9d3d43800.flac": "59a9d3d4380000cb8567cd2818647e4202c6401cadc520e30952f9aca1fb9315",
+      "audio/music/tidal-dominion/theme-0-405468a2eca0.flac": "405468a2eca02326e6431750a9015fac811d7e895cfbe41f3ac7ea2c9e6d16e7",
+      "audio/music/tidal-dominion/bass-0-f5495721fd5b.flac": "f5495721fd5bdaa480eeb37fc67a67b47582aee399e914fb7aff76b01c8e1e60",
+      "audio/music/tidal-dominion/bass-3-13ac1728fb07.flac": "13ac1728fb074700c279062abd0f2fa67ab3a85cf89be1a47058af93e497b09b",
+      "downloads/tidal-dominion-audition-space.flac": "34bc3b8fe596085af8cc16c45c0aff1a27d414c71b1c741498494f8317a7f4d9",
+      "audio/music/tidal-dominion/aggression-0-95b125ef7b34.flac": "95b125ef7b34b5727b65732121863cd5bf0293aa0dbef4f6fe71c65bcad5b1f3",
+      "downloads/tidal-dominion-audition-full.mp3": "1833ea1c0b5d699eda7b9440694d6a787e6c134f935201ff6cf73cf41df95be6",
+      "downloads/tidal-dominion-audition-theme.flac": "3496aa495b3c72689676469393e46c8b9467a0df30c3a3506ad14ce7115699fe",
+      "audio/music/tidal-dominion/space-3-922342dede6e.flac": "922342dede6e9293283b6c3851b4d2a77cdfd0486e8768a76f189ffc172c94b0",
+      "data/music/tidal-dominion.r1.json": "f66d0f37413503229c8089360100a46119d81ac35b42437d2c8c36e37a4c3819",
+      "audio/music/tidal-dominion/theme-1-9c5d54f23fe0.flac": "9c5d54f23fe05784a655241e07626257237b887b88281bdebe506694baadf385",
+      "downloads/tidal-dominion-audition-harmony.flac": "839fc249aa333b1b6f503bdb72dbdb701c26503c6c5414b009c647d5b9015069",
+      "downloads/tidal-dominion-audition-drive.flac": "6cf9f400c21da9a9de2ee5b0b532e0e2af11efc90428b5c812ce1b1c570fcc6b"
+    },
+    "catalogEntryIdentical": true
+  },
+  "preservedBackingSections": [
+    {
+      "song": "core-collapse",
+      "layer": "drums",
+      "file": "drums-0-d3a30ec1367a.flac",
+      "sha256": "d3a30ec1367aa6d168be56d9fe2930fc04b966801313e7f2f5c683fc85828cb5"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "bass",
+      "file": "bass-0-26d711030721.flac",
+      "sha256": "26d7110307219c279141bd4b1d8ea2b4829cf83cde0c048f379e3a8093ec6084"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "harmony",
+      "file": "harmony-0-efd16369657b.flac",
+      "sha256": "efd16369657b605ceaf9132d3ffeaa5445518474206b16463683d02b9d415998"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "theme",
+      "file": "theme-0-bce2fafc2cf1.flac",
+      "sha256": "bce2fafc2cf181b01d70cdd9bc29c87e1bd084a4bcff93f797ed66bb7aa818c6"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "drive",
+      "file": "drive-0-9e001cc660ba.flac",
+      "sha256": "9e001cc660ba9df491dc51a92f57676e185da2e3855b353e181a8bd9c1d6c1cc"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "space",
+      "file": "space-0-4ef238603dcb.flac",
+      "sha256": "4ef238603dcb6647458f3dba3c951eef5823e50e7c80faab810070fac09ad906"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "drums",
+      "file": "drums-1-4279d0c4a0fa.flac",
+      "sha256": "4279d0c4a0fa7552049ca1f08717f827290233d96538893947d2df9e95d04485"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "bass",
+      "file": "bass-1-02015e7397f4.flac",
+      "sha256": "02015e7397f4f692b607f6b5d0ebf9b9e372de306ed75c119046529e863d1ceb"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "harmony",
+      "file": "harmony-1-bfabd33a7a6f.flac",
+      "sha256": "bfabd33a7a6f56e220fc3ee5198e6031d18e025ecfa2c83a81263b922a01513c"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "theme",
+      "file": "theme-1-543aab23925f.flac",
+      "sha256": "543aab23925f4ac99a7e1cbe1c4643c154227fd3254140f15f1a9c73919711af"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "drive",
+      "file": "drive-1-e33c4d6a8c93.flac",
+      "sha256": "e33c4d6a8c93083a544834796a162d17594dd5497821ec69182487b114d6ae96"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "space",
+      "file": "space-1-22bffc90fa59.flac",
+      "sha256": "22bffc90fa5936c7b00d38bc1a8dac7be9425d65e1c5b0a9ed8f98fa5fa62258"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "drums",
+      "file": "drums-2-3eaab2e9a894.flac",
+      "sha256": "3eaab2e9a894a22637503a7bad2d4b8659e817406273acfd3e3a440a31c15609"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "bass",
+      "file": "bass-2-dfc0ce9bf9fd.flac",
+      "sha256": "dfc0ce9bf9fd053d9abdaf794b42d930e5095b3559bddad7396d28792865c9e0"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "harmony",
+      "file": "harmony-2-fb697324556f.flac",
+      "sha256": "fb697324556fe5b82032c1cdb67fb9086f59cf22a76b4acbc51b17b4db4936d9"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "theme",
+      "file": "theme-2-e93034549900.flac",
+      "sha256": "e930345499003b3139ab56dbbaa04e3cbadfb3e9d231c350b7cb053ff75d9fdd"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "drive",
+      "file": "drive-2-313a3945d130.flac",
+      "sha256": "313a3945d13002ab9fbda39f731c20009990f9737880b66e9e7a5429bef9bec3"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "space",
+      "file": "space-2-338c7c341d68.flac",
+      "sha256": "338c7c341d68b9fed22106eb9140f39c22d822a5d3ec2789caf59f18e6c9c397"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "drums",
+      "file": "drums-3-d3d51301d06f.flac",
+      "sha256": "d3d51301d06f1b6c2a860f9e12df64ee4e6c46fbe8d1c6e99759ec9fdabe5f5b"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "bass",
+      "file": "bass-3-bb27033cbc8c.flac",
+      "sha256": "bb27033cbc8c50d17d479d68f3fd713c94e450a131c8b37784b3019b45e138c0"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "harmony",
+      "file": "harmony-3-26a4b3512a73.flac",
+      "sha256": "26a4b3512a732af9a1e935dcdb5235e14e26b886056d1450d1e1eb80434b980d"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "theme",
+      "file": "theme-3-620240a74e23.flac",
+      "sha256": "620240a74e235f600c7a4eaeeb446dff418f8565d29666d8f888479607afa1dc"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "drive",
+      "file": "drive-3-fe9659a44156.flac",
+      "sha256": "fe9659a44156a962a80f53a184b7b12e4feb04bf8acc3bdb335d2a3cdf973102"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "space",
+      "file": "space-3-ed504a6f7df6.flac",
+      "sha256": "ed504a6f7df64b753b5af114b671018bfe1b48dcf19c195e4ae02726e6f5306b"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "drums",
+      "file": "drums-0-edcd30fd656a.flac",
+      "sha256": "edcd30fd656a060fac6b6efc0eb149b066e7dda704afb5941dc0618d5b5f2359"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "bass",
+      "file": "bass-0-571149fd77f2.flac",
+      "sha256": "571149fd77f231f07814be4fdf514784e108b54adfff4e90a6bb617602a5c8ea"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "harmony",
+      "file": "harmony-0-927e8c7b4824.flac",
+      "sha256": "927e8c7b482486bbaab97f3c805d7fdc45a0169dc16037a9214a798c7aea16f9"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "aggression",
+      "file": "aggression-0-0bf6f9a8e20b.flac",
+      "sha256": "0bf6f9a8e20b7c64a6f68ee5f7e75903875b12925cb2b720d9bd1e9cbec1a160"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "drive",
+      "file": "drive-0-e2957053d523.flac",
+      "sha256": "e2957053d5233093228afa5aff4c69cb45141a685be7ca9b782694cfb8e97582"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "space",
+      "file": "space-0-439b1a4389a7.flac",
+      "sha256": "439b1a4389a763d956d6d2b96b136980b2835baf96e336261b5400f8b65b387c"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "drums",
+      "file": "drums-1-fb34380bfeb8.flac",
+      "sha256": "fb34380bfeb862f95d410594987977f849b75ce235449a95f316f0878ea34231"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "bass",
+      "file": "bass-1-18f7cff46cd7.flac",
+      "sha256": "18f7cff46cd7b775a257771ba36f621edeba346436b642650fc343e654f1ec8f"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "harmony",
+      "file": "harmony-1-bfb2c9a9eabf.flac",
+      "sha256": "bfb2c9a9eabf859d5a7197b9e57e2f3f19dd236a6cc362ac428bb7a18aad3313"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "aggression",
+      "file": "aggression-1-72deee81e5d3.flac",
+      "sha256": "72deee81e5d365641cdc34e9862b57678e5dfd41828e3b9d54bb2922fe3f2c56"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "drive",
+      "file": "drive-1-3e089d0cdc2b.flac",
+      "sha256": "3e089d0cdc2b18e5ae95a6a2978587a2c898714d23e43fbe9b4683110385ba3b"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "space",
+      "file": "space-1-9a865c1d683c.flac",
+      "sha256": "9a865c1d683c05d0840a9a006a9f9142b0ae3e895d3468db83f017ed45db11ab"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "drums",
+      "file": "drums-2-c7e9d75d6313.flac",
+      "sha256": "c7e9d75d63134278fb13df6366e05e9f5f8ec0147465c976f0db5c52af7c66f7"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "bass",
+      "file": "bass-2-571149fd77f2.flac",
+      "sha256": "571149fd77f231f07814be4fdf514784e108b54adfff4e90a6bb617602a5c8ea"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "harmony",
+      "file": "harmony-2-927e8c7b4824.flac",
+      "sha256": "927e8c7b482486bbaab97f3c805d7fdc45a0169dc16037a9214a798c7aea16f9"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "aggression",
+      "file": "aggression-2-f3d81adf46b9.flac",
+      "sha256": "f3d81adf46b9973e85726d88800d079f574bd2bf7b5343fc1321c970e83687d8"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "drive",
+      "file": "drive-2-91d2e519998b.flac",
+      "sha256": "91d2e519998ba26513ace24ea6f02b85dcf18732ffcb3b8dd9acb2ff98b13b9c"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "space",
+      "file": "space-2-8c979241da83.flac",
+      "sha256": "8c979241da830b27d10b332bbcb11f66948d6453716cba300a1fe6536c11afa8"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "drums",
+      "file": "drums-3-55d7fd742e3f.flac",
+      "sha256": "55d7fd742e3f0293fa267c340246797379db527397a42dce12665afc8e3d88ee"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "bass",
+      "file": "bass-3-18f7cff46cd7.flac",
+      "sha256": "18f7cff46cd7b775a257771ba36f621edeba346436b642650fc343e654f1ec8f"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "harmony",
+      "file": "harmony-3-bfb2c9a9eabf.flac",
+      "sha256": "bfb2c9a9eabf859d5a7197b9e57e2f3f19dd236a6cc362ac428bb7a18aad3313"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "aggression",
+      "file": "aggression-3-0ea42d7e077e.flac",
+      "sha256": "0ea42d7e077e5ac135c7eff50f1ae2d55d418b1b1e9e4175d5be0b39c6b3e42a"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "drive",
+      "file": "drive-3-7b6ec5bf4626.flac",
+      "sha256": "7b6ec5bf4626085d88a62aada9c38c7a6a95e11617a715630742d0cc37a5e749"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "space",
+      "file": "space-3-9a10189f727a.flac",
+      "sha256": "9a10189f727a349456b63f8baff639eca21f85b2cc2358c5ba707cc286ede266"
+    }
+  ],
+  "verifiedFLACs": [
+    {
+      "file": "audio/music/core-collapse/r4-bass-locked-draft-aggression-0-056899319f19.flac",
+      "sha256": "056899319f1924cee6797168f4d8ec4ea9b580289f2e6d6bce9ede7c3f893d54",
+      "frames": 1085538,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/core-collapse/r4-bass-locked-draft-aggression-1-a6f473b8624b.flac",
+      "sha256": "a6f473b8624b84e92a1ba8298d9147662b3952ffa1e29088a52a9515df5edd6e",
+      "frames": 1085539,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/core-collapse/r4-bass-locked-draft-aggression-2-780bffca86da.flac",
+      "sha256": "780bffca86dac8dca649172fd90014503427a276c1a54a38bc78e3d8b1bb9bd9",
+      "frames": 1085539,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/core-collapse/r4-bass-locked-draft-aggression-3-61a76a779bfe.flac",
+      "sha256": "61a76a779bfef81145073986e0e2bf00badca703a6bf650880959eeba5450e8c",
+      "frames": 1085538,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\core-collapse-reworked-drums.flac",
+      "sha256": "858b355620ecfc9bb9b18a546fae76a1507faaaf15b2d4d33ad30b304758eec3",
+      "frames": 4342154,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\core-collapse-reworked-bass.flac",
+      "sha256": "f068258dd78ff26970d262ec0373931ab99881aff77279c45b9ebfad9b5e7c40",
+      "frames": 4342154,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\core-collapse-reworked-harmony.flac",
+      "sha256": "b8c9f6d95deb49440d45f573bfbc5340739f45d5dabd85e0ef7133f8ea5bfa6d",
+      "frames": 4342154,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\core-collapse-reworked-theme.flac",
+      "sha256": "a8dd44c1ebc87a84032ec475d2c66df9747620804f7f332d0bc71ee614223bcc",
+      "frames": 4342154,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\core-collapse-reworked-aggression.flac",
+      "sha256": "1e4de3ef2dcbb8595e82f9ded869aefe4494fab04f217716976cad963a9fbffe",
+      "frames": 4342154,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\core-collapse-reworked-drive.flac",
+      "sha256": "d257347bbda9baf0f6cb0dc81f8b4c4c0bfcaf82282cb2e25c892cd917336b51",
+      "frames": 4342154,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\core-collapse-reworked-space.flac",
+      "sha256": "e60e82346ca03cd8ce1a11d9db36e81a47e96797edcd223aef9c1e806d6869a4",
+      "frames": 4342154,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/kaleidoscope/r3-simple-motif-draft-theme-0-825a4b171fac.flac",
+      "sha256": "825a4b171fac1a93d9384e75e0ca6ea67ee6d6d684697affd1ac85fcd54013ef",
+      "frames": 529200,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/kaleidoscope/r3-simple-motif-draft-theme-1-21c5b5cf6f61.flac",
+      "sha256": "21c5b5cf6f610d2f75fbb0a65d5d348eec9d452720612ec954a8f176565f794c",
+      "frames": 529200,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/kaleidoscope/r3-simple-motif-draft-theme-2-825a4b171fac.flac",
+      "sha256": "825a4b171fac1a93d9384e75e0ca6ea67ee6d6d684697affd1ac85fcd54013ef",
+      "frames": 529200,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/kaleidoscope/r3-simple-motif-draft-theme-3-21c5b5cf6f61.flac",
+      "sha256": "21c5b5cf6f610d2f75fbb0a65d5d348eec9d452720612ec954a8f176565f794c",
+      "frames": 529200,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\kaleidoscope-harmonic-drums.flac",
+      "sha256": "27aee0bbe78997be1e75c2ae56abacb6db243a3b0f49ecf5eda1474dd2ff04d5",
+      "frames": 2116800,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\kaleidoscope-harmonic-bass.flac",
+      "sha256": "5ede2dc20d06378bcbe659cb3db2128d508ad7585b85c33992ea3599ef4ed6cd",
+      "frames": 2116800,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\kaleidoscope-harmonic-harmony.flac",
+      "sha256": "988b6833c2af7a1a025e288434a823650d9271586b1444de9664d312023382d2",
+      "frames": 2116800,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\kaleidoscope-harmonic-theme.flac",
+      "sha256": "1eec6a9c9959c3d94546c81fbf74fda2df9f6ff66ccd1686f87b0d939ab6101b",
+      "frames": 2116800,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\kaleidoscope-harmonic-aggression.flac",
+      "sha256": "6e816e1dda251d5a36e85998b2e311008854ccb182c161d8906d0988cc29d7a0",
+      "frames": 2116800,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\kaleidoscope-harmonic-drive.flac",
+      "sha256": "91217db0214677bd97ccb6d486832a9564af82173123cd5c083bd031af391faa",
+      "frames": 2116800,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\kaleidoscope-harmonic-space.flac",
+      "sha256": "20acedca4ccb98320ba4b1414c080920e617f1f7bb8efb3aa4c4310934ebf46e",
+      "frames": 2116800,
+      "channels": 2
+    }
+  ],
+  "mixes": {
+    "core-collapse": {
+      "peak": 0.6895185493524434,
+      "rmsDbfs": -18.081141810741556
+    },
+    "kaleidoscope": {
+      "peak": 0.819976806640625,
+      "rmsDbfs": -18.05648422241211
+    }
+  },
+  "scores": {
+    "core-collapse": [
+      {
+        "bar": 0,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 0,
+        "beat": 1.5,
+        "durationBeats": 0.34,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 0,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 1,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 1,
+        "beat": 1.5,
+        "durationBeats": 0.34,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 1,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 2,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 2,
+        "beat": 1.5,
+        "durationBeats": 0.34,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 2,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 3,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 3,
+        "beat": 1.5,
+        "durationBeats": 0.34,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 3,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 4,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 4,
+        "beat": 1.5,
+        "durationBeats": 0.34,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 4,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 5,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 5,
+        "beat": 1.5,
+        "durationBeats": 0.34,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 5,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 6,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 6,
+        "beat": 1.5,
+        "durationBeats": 0.34,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 6,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 7,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 7,
+        "beat": 1.5,
+        "durationBeats": 0.34,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 7,
+        "beat": 3,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 8,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 8,
+        "beat": 1.5,
+        "durationBeats": 0.34,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 8,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 9,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 9,
+        "beat": 1.5,
+        "durationBeats": 0.34,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 9,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 10,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 10,
+        "beat": 1.5,
+        "durationBeats": 0.34,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 10,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 11,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 11,
+        "beat": 1.5,
+        "durationBeats": 0.34,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 11,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 12,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 12,
+        "beat": 1.5,
+        "durationBeats": 0.34,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 12,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 13,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 13,
+        "beat": 1.5,
+        "durationBeats": 0.34,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 13,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 14,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 14,
+        "beat": 1.5,
+        "durationBeats": 0.34,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 14,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 15,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 15,
+        "beat": 1.5,
+        "durationBeats": 0.34,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 15,
+        "beat": 3,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 16,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 16,
+        "beat": 0.75,
+        "durationBeats": 0.255,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 16,
+        "beat": 2,
+        "durationBeats": 0.3825,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 16,
+        "beat": 3.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 17,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 17,
+        "beat": 0.75,
+        "durationBeats": 0.255,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 17,
+        "beat": 2,
+        "durationBeats": 0.3825,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 17,
+        "beat": 3.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 18,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 18,
+        "beat": 0.75,
+        "durationBeats": 0.255,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 18,
+        "beat": 2,
+        "durationBeats": 0.3825,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 18,
+        "beat": 3.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 19,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 19,
+        "beat": 0.75,
+        "durationBeats": 0.255,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 19,
+        "beat": 2,
+        "durationBeats": 0.3825,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 19,
+        "beat": 3.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 20,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 20,
+        "beat": 0.75,
+        "durationBeats": 0.255,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 20,
+        "beat": 2,
+        "durationBeats": 0.3825,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 20,
+        "beat": 3.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 21,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 21,
+        "beat": 0.75,
+        "durationBeats": 0.255,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 21,
+        "beat": 2,
+        "durationBeats": 0.3825,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 21,
+        "beat": 3.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 22,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 22,
+        "beat": 0.75,
+        "durationBeats": 0.255,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 22,
+        "beat": 2,
+        "durationBeats": 0.3825,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 22,
+        "beat": 3.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 23,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 23,
+        "beat": 0.75,
+        "durationBeats": 0.255,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 23,
+        "beat": 2,
+        "durationBeats": 0.3825,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 23,
+        "beat": 3,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 24,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 24,
+        "beat": 0.75,
+        "durationBeats": 0.255,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 24,
+        "beat": 2,
+        "durationBeats": 0.3825,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 24,
+        "beat": 3.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 25,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 25,
+        "beat": 0.75,
+        "durationBeats": 0.255,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 25,
+        "beat": 2,
+        "durationBeats": 0.3825,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 25,
+        "beat": 3.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 26,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 26,
+        "beat": 0.75,
+        "durationBeats": 0.255,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 26,
+        "beat": 2,
+        "durationBeats": 0.3825,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 26,
+        "beat": 3.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 27,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 27,
+        "beat": 0.75,
+        "durationBeats": 0.255,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 27,
+        "beat": 2,
+        "durationBeats": 0.3825,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 27,
+        "beat": 3.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 28,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 28,
+        "beat": 0.75,
+        "durationBeats": 0.255,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 28,
+        "beat": 2,
+        "durationBeats": 0.3825,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 28,
+        "beat": 3.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 29,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 29,
+        "beat": 0.75,
+        "durationBeats": 0.255,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 29,
+        "beat": 2,
+        "durationBeats": 0.3825,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 29,
+        "beat": 3.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 30,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 30,
+        "beat": 0.75,
+        "durationBeats": 0.255,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 30,
+        "beat": 2,
+        "durationBeats": 0.3825,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 30,
+        "beat": 3.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 31,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 31,
+        "beat": 0.75,
+        "durationBeats": 0.255,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 31,
+        "beat": 2,
+        "durationBeats": 0.3825,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 31,
+        "beat": 3,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 32,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 32,
+        "beat": 1.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 32,
+        "beat": 2.5,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 33,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 33,
+        "beat": 1.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 33,
+        "beat": 2.5,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 34,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 34,
+        "beat": 1.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 34,
+        "beat": 2.5,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 35,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 35,
+        "beat": 1.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 35,
+        "beat": 2.5,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 36,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 36,
+        "beat": 1.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 36,
+        "beat": 2.5,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 37,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 37,
+        "beat": 1.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 37,
+        "beat": 2.5,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 38,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 38,
+        "beat": 1.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 38,
+        "beat": 2.5,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 39,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 39,
+        "beat": 1.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 39,
+        "beat": 3,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 40,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 40,
+        "beat": 1.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 40,
+        "beat": 2.5,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 41,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 41,
+        "beat": 1.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 41,
+        "beat": 2.5,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 42,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 42,
+        "beat": 1.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 42,
+        "beat": 2.5,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 43,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 43,
+        "beat": 1.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 43,
+        "beat": 2.5,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 44,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 44,
+        "beat": 1.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 44,
+        "beat": 2.5,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 45,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 45,
+        "beat": 1.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 45,
+        "beat": 2.5,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 46,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 46,
+        "beat": 1.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 46,
+        "beat": 2.5,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 47,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 47,
+        "beat": 1.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 47,
+        "beat": 3,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 48,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 48,
+        "beat": 1.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 48,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 48,
+        "beat": 3.5,
+        "durationBeats": 0.2125,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 49,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 49,
+        "beat": 1.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 49,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 49,
+        "beat": 3.5,
+        "durationBeats": 0.2125,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 50,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 50,
+        "beat": 1.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 50,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 50,
+        "beat": 3.5,
+        "durationBeats": 0.2125,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 51,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 51,
+        "beat": 1.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 51,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 51,
+        "beat": 3.5,
+        "durationBeats": 0.2125,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 52,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 52,
+        "beat": 1.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 52,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 52,
+        "beat": 3.5,
+        "durationBeats": 0.2125,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 53,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 53,
+        "beat": 1.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 53,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 53,
+        "beat": 3.5,
+        "durationBeats": 0.2125,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 54,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 54,
+        "beat": 1.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 54,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 54,
+        "beat": 3.5,
+        "durationBeats": 0.2125,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 55,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 55,
+        "beat": 1.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 55,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 55,
+        "beat": 3,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 56,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 56,
+        "beat": 1.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 56,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 56,
+        "beat": 3.5,
+        "durationBeats": 0.2125,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 57,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 57,
+        "beat": 1.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 57,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 57,
+        "beat": 3.5,
+        "durationBeats": 0.2125,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 58,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 58,
+        "beat": 1.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 58,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 58,
+        "beat": 3.5,
+        "durationBeats": 0.2125,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 59,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 59,
+        "beat": 1.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 59,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 59,
+        "beat": 3.5,
+        "durationBeats": 0.2125,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 60,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 60,
+        "beat": 1.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 60,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 60,
+        "beat": 3.5,
+        "durationBeats": 0.2125,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 61,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 61,
+        "beat": 1.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 61,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 61,
+        "beat": 3.5,
+        "durationBeats": 0.2125,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 62,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 62,
+        "beat": 1.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 62,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 62,
+        "beat": 3.5,
+        "durationBeats": 0.2125,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 63,
+        "beat": 0,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 63,
+        "beat": 1.25,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 63,
+        "beat": 2.5,
+        "durationBeats": 0.2975,
+        "pitchSource": "the existing bass audio at the same frame"
+      },
+      {
+        "bar": 63,
+        "beat": 3,
+        "durationBeats": 0.42,
+        "pitchSource": "the existing bass audio at the same frame"
+      }
+    ],
+    "kaleidoscope": [
+      {
+        "bar": 0,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 0,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 0,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 1,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 1,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 1,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 2,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 2,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 2,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 3,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 3,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 3,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 4,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 4,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 4,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 5,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 5,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 5,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 6,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 6,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 6,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 7,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 7,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 7,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 8,
+        "beat": 0,
+        "midi": 51,
+        "durationBeats": 0.78,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 8,
+        "beat": 1,
+        "midi": 58,
+        "durationBeats": 0.58,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 8,
+        "beat": 2,
+        "midi": 51,
+        "durationBeats": 0.78,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 9,
+        "beat": 0,
+        "midi": 51,
+        "durationBeats": 0.78,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 9,
+        "beat": 1,
+        "midi": 58,
+        "durationBeats": 0.58,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 9,
+        "beat": 2,
+        "midi": 51,
+        "durationBeats": 0.78,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 10,
+        "beat": 0,
+        "midi": 51,
+        "durationBeats": 0.78,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 10,
+        "beat": 1,
+        "midi": 58,
+        "durationBeats": 0.58,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 10,
+        "beat": 2,
+        "midi": 51,
+        "durationBeats": 0.78,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 11,
+        "beat": 0,
+        "midi": 51,
+        "durationBeats": 0.78,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 11,
+        "beat": 1,
+        "midi": 58,
+        "durationBeats": 0.58,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 11,
+        "beat": 2,
+        "midi": 51,
+        "durationBeats": 0.78,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 12,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 12,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 12,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 13,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 13,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 13,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 14,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 14,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 14,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 15,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 15,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 15,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 16,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 16,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 16,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 17,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 17,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 17,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 18,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 18,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 18,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 19,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 19,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 19,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 20,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 20,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 20,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 21,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 21,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 21,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 22,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 22,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 22,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 23,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 23,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 23,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 24,
+        "beat": 0,
+        "midi": 51,
+        "durationBeats": 0.78,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 24,
+        "beat": 1,
+        "midi": 58,
+        "durationBeats": 0.58,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 24,
+        "beat": 2,
+        "midi": 51,
+        "durationBeats": 0.78,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 25,
+        "beat": 0,
+        "midi": 51,
+        "durationBeats": 0.78,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 25,
+        "beat": 1,
+        "midi": 58,
+        "durationBeats": 0.58,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 25,
+        "beat": 2,
+        "midi": 51,
+        "durationBeats": 0.78,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 26,
+        "beat": 0,
+        "midi": 51,
+        "durationBeats": 0.78,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 26,
+        "beat": 1,
+        "midi": 58,
+        "durationBeats": 0.58,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 26,
+        "beat": 2,
+        "midi": 51,
+        "durationBeats": 0.78,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 27,
+        "beat": 0,
+        "midi": 51,
+        "durationBeats": 0.78,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 27,
+        "beat": 1,
+        "midi": 58,
+        "durationBeats": 0.58,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 27,
+        "beat": 2,
+        "midi": 51,
+        "durationBeats": 0.78,
+        "backingChord": [
+          51,
+          58,
+          64
+        ]
+      },
+      {
+        "bar": 28,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 28,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 28,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 29,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 29,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 29,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          50,
+          57,
+          63
+        ]
+      },
+      {
+        "bar": 30,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 30,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 30,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 31,
+        "beat": 0,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 31,
+        "beat": 1,
+        "midi": 57,
+        "durationBeats": 0.58,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      },
+      {
+        "bar": 31,
+        "beat": 2,
+        "midi": 50,
+        "durationBeats": 0.78,
+        "backingChord": [
+          45,
+          50,
+          58
+        ]
+      }
+    ]
+  },
+  "listeningStatus": "Two final-retry drafts; numeric checks are not perceptual acceptance."
+}

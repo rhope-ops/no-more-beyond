@@ -78,6 +78,8 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 
 ## Current task
 
+**Complete soundtrack repository handoff, November 1, 2026 — `gpt/core-collapse-music`, PR #10.** Read `docs/tasks/soundtrack-handoff.md` first. All three current tracks, hashed section assets, local workshop, full-length downloads, portable synthesis and validation are included. New Core Collapse surge and current Kaleidoscope remain unapproved auditions; Tidal Dominion has Tyler's immediate listening approval and is preserved exactly. Historical Core fixtures are not current recommendations. No game hooks, release revision, Card Editor or playable-game publication changed. Next: Claude review/merge and editor/game integration per the handoff.
+
 **Parallel music handoff, 2026-11-01:** `gpt/core-collapse-music`. Read [`docs/tasks/core-collapse-music.md`](docs/tasks/core-collapse-music.md) and [`docs/music/claude-handoff.md`](docs/music/claude-handoff.md). New modular music engine/configuration/tests and the Core Collapse aggression revision are prepared. Claude owns existing game hooks, the Music Editor artifact and publication. Explicit upload authorization received November 1; all 32 verified assets included on this branch. Music preflight passes 19 tests plus full decoding of 32 assets; unchanged game SMOKE PASS. Next: Claude integration/review, no merge or publication performed. The earlier task below remains pending and is preserved.
 <!-- Overwrite this section at every handoff. -->
 

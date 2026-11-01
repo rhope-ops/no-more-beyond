@@ -1,0 +1,35 @@
+"""Regenerate current new musical parts without the Site or its Git history.
+
+python tools/music/rebuild_current_parts.py --output FRESH_DIRECTORY
+Requires numpy/scipy/soundfile. Compares every quantized sample with repo FLACs.
+Writes audition sources only; never overwrites manifests or approved assets.
+"""
+from pathlib import Path
+import argparse,json
+import numpy as np
+import soundfile as sf
+import composition as C
+ROOT=Path(__file__).resolve().parents[2]
+
+def stems(track):
+ result={}
+ for layer in track['layers']:
+  x=np.concatenate([sf.read(ROOT/'audio/music'/track['id']/s['assets'][layer['id']]['file'],dtype='float32',always_2d=True)[0] for s in track['sections']])
+  if layer['channels']==1:x=x*np.array([np.cos((layer['pan']+1)*np.pi/4),np.sin((layer['pan']+1)*np.pi/4)])[None,:]
+  result[layer['id']]=x
+ return result
+
+def main():
+ p=argparse.ArgumentParser();p.add_argument('--output',type=Path,required=True);a=p.parse_args();target=a.output.resolve()
+ if target.exists():raise SystemExit('Choose a fresh output directory.')
+ target.mkdir(parents=True);catalog=json.loads((ROOT/'data/music/workshop.json').read_text());tracks={s['id']:json.loads((ROOT/s['versions'][0]['manifest']).read_text()) for s in catalog['songs']}
+ source=stems(tracks['core-collapse']);tide,_=C.tidal_dominion()
+ generated={'core-collapse-theme':C.collapse_surge(source)[0],'core-collapse-aggression':C.bass_locked_aggression(source['bass'])[0],'kaleidoscope-theme':C.root_fifth_theme()[0],**{'tidal-dominion-'+k:x for k,x in tide.items()}}
+ checks=[]
+ for name,x in generated.items():
+  id=next(id for id in tracks if name.startswith(id+'-'));layer=name[len(id)+1:];m=tracks[id]
+  expected=np.concatenate([sf.read(ROOT/'audio/music'/id/s['assets'][layer]['file'],dtype='int16',always_2d=True)[0] for s in m['sections']])
+  pcm=np.round(x*32767).astype(np.int16);assert np.array_equal(pcm,expected),name
+  sf.write(target/(name+'.flac'),pcm,C.SR,format='FLAC',subtype='PCM_16');checks.append(name)
+ (target/'validation.json').write_text(json.dumps({'result':'PASS','exactPCMMatches':checks},indent=2)+'\n');print('CURRENT PART REBUILD PASS:',len(checks),'exact PCM matches')
+if __name__=='__main__':main()

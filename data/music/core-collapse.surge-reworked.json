@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 1,
+  "id": "core-collapse",
+  "title": "Core Collapse",
+  "revision": "r6-collapse-surge-draft",
+  "status": "draft",
+  "bpm": 156,
+  "bars": 64,
+  "sampleRate": 44100,
+  "frames": 4342154,
+  "assetBase": "../../audio/music/core-collapse/",
+  "layers": [
+    {
+      "id": "drums",
+      "label": "Ground pulse",
+      "role": "foundation",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.54608154296875,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.6,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "bass",
+      "label": "Core bass",
+      "role": "foundation",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 1,
+      "pan": 0,
+      "peak": 0.4402585616994611,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0.2,
+          "cards": 0.2,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "harmony",
+      "label": "Harmonic body",
+      "role": "foundation",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.09747314453125,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0.2,
+          "cards": 0.2,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "theme",
+      "label": "Collapse surge",
+      "role": "theme",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.24587468802928925,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "aggression",
+      "label": "Rhythmic resolve",
+      "role": "aggression",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.3102779686450958,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            0.25
+          ],
+          [
+            0.5,
+            0.65
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "drive",
+      "label": "Percussion pressure",
+      "role": "pressure",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.12890625,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.6,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.5,
+            0
+          ],
+          [
+            0.75,
+            0.55
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "space",
+      "label": "Machine depth",
+      "role": "atmosphere",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.02630615234375,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0.2,
+          "cards": 0.2,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "section-0",
+      "startFrame": 0,
+      "endFrame": 1085538,
+      "assets": {
+        "drums": {
+          "file": "drums-0-d3a30ec1367a.flac",
+          "frames": 1085538,
+          "bytes": 984932,
+          "sha256": "d3a30ec1367aa6d168be56d9fe2930fc04b966801313e7f2f5c683fc85828cb5"
+        },
+        "bass": {
+          "file": "bass-0-26d711030721.flac",
+          "frames": 1085538,
+          "bytes": 244072,
+          "sha256": "26d7110307219c279141bd4b1d8ea2b4829cf83cde0c048f379e3a8093ec6084"
+        },
+        "harmony": {
+          "file": "harmony-0-efd16369657b.flac",
+          "frames": 1085538,
+          "bytes": 731875,
+          "sha256": "efd16369657b605ceaf9132d3ffeaa5445518474206b16463683d02b9d415998"
+        },
+        "theme": {
+          "file": "collapse-surge-0-ed83bfbc6b66.flac",
+          "frames": 1085538,
+          "bytes": 326233,
+          "sha256": "ed83bfbc6b668d595b0b94ad29eae33edc6917621e6ec2356f95210b5c449135"
+        },
+        "aggression": {
+          "file": "r4-bass-locked-draft-aggression-0-056899319f19.flac",
+          "frames": 1085538,
+          "bytes": 125292,
+          "sha256": "056899319f1924cee6797168f4d8ec4ea9b580289f2e6d6bce9ede7c3f893d54"
+        },
+        "drive": {
+          "file": "drive-0-9e001cc660ba.flac",
+          "frames": 1085538,
+          "bytes": 689296,
+          "sha256": "9e001cc660ba9df491dc51a92f57676e185da2e3855b353e181a8bd9c1d6c1cc"
+        },
+        "space": {
+          "file": "space-0-4ef238603dcb.flac",
+          "frames": 1085538,
+          "bytes": 481641,
+          "sha256": "4ef238603dcb6647458f3dba3c951eef5823e50e7c80faab810070fac09ad906"
+        }
+      }
+    },
+    {
+      "id": "section-1",
+      "startFrame": 1085538,
+      "endFrame": 2171077,
+      "assets": {
+        "drums": {
+          "file": "drums-1-4279d0c4a0fa.flac",
+          "frames": 1085539,
+          "bytes": 985464,
+          "sha256": "4279d0c4a0fa7552049ca1f08717f827290233d96538893947d2df9e95d04485"
+        },
+        "bass": {
+          "file": "bass-1-02015e7397f4.flac",
+          "frames": 1085539,
+          "bytes": 296499,
+          "sha256": "02015e7397f4f692b607f6b5d0ebf9b9e372de306ed75c119046529e863d1ceb"
+        },
+        "harmony": {
+          "file": "harmony-1-bfabd33a7a6f.flac",
+          "frames": 1085539,
+          "bytes": 730183,
+          "sha256": "bfabd33a7a6f56e220fc3ee5198e6031d18e025ecfa2c83a81263b922a01513c"
+        },
+        "theme": {
+          "file": "collapse-surge-1-fc861ec6d823.flac",
+          "frames": 1085539,
+          "bytes": 322562,
+          "sha256": "fc861ec6d82320e8a678c93ce6892bd46074e74a87690d9369ced924608e6ecc"
+        },
+        "aggression": {
+          "file": "r4-bass-locked-draft-aggression-1-a6f473b8624b.flac",
+          "frames": 1085539,
+          "bytes": 163117,
+          "sha256": "a6f473b8624b84e92a1ba8298d9147662b3952ffa1e29088a52a9515df5edd6e"
+        },
+        "drive": {
+          "file": "drive-1-e33c4d6a8c93.flac",
+          "frames": 1085539,
+          "bytes": 689345,
+          "sha256": "e33c4d6a8c93083a544834796a162d17594dd5497821ec69182487b114d6ae96"
+        },
+        "space": {
+          "file": "space-1-22bffc90fa59.flac",
+          "frames": 1085539,
+          "bytes": 487590,
+          "sha256": "22bffc90fa5936c7b00d38bc1a8dac7be9425d65e1c5b0a9ed8f98fa5fa62258"
+        }
+      }
+    },
+    {
+      "id": "section-2",
+      "startFrame": 2171077,
+      "endFrame": 3256616,
+      "assets": {
+        "drums": {
+          "file": "drums-2-3eaab2e9a894.flac",
+          "frames": 1085539,
+          "bytes": 984861,
+          "sha256": "3eaab2e9a894a22637503a7bad2d4b8659e817406273acfd3e3a440a31c15609"
+        },
+        "bass": {
+          "file": "bass-2-dfc0ce9bf9fd.flac",
+          "frames": 1085539,
+          "bytes": 282563,
+          "sha256": "dfc0ce9bf9fd053d9abdaf794b42d930e5095b3559bddad7396d28792865c9e0"
+        },
+        "harmony": {
+          "file": "harmony-2-fb697324556f.flac",
+          "frames": 1085539,
+          "bytes": 671510,
+          "sha256": "fb697324556fe5b82032c1cdb67fb9086f59cf22a76b4acbc51b17b4db4936d9"
+        },
+        "theme": {
+          "file": "collapse-surge-2-cd605f6a7625.flac",
+          "frames": 1085539,
+          "bytes": 296776,
+          "sha256": "cd605f6a762516062d7713043a33c64542a45bc0ae6807f07a825e5772e078b1"
+        },
+        "aggression": {
+          "file": "r4-bass-locked-draft-aggression-2-780bffca86da.flac",
+          "frames": 1085539,
+          "bytes": 133113,
+          "sha256": "780bffca86dac8dca649172fd90014503427a276c1a54a38bc78e3d8b1bb9bd9"
+        },
+        "drive": {
+          "file": "drive-2-313a3945d130.flac",
+          "frames": 1085539,
+          "bytes": 689249,
+          "sha256": "313a3945d13002ab9fbda39f731c20009990f9737880b66e9e7a5429bef9bec3"
+        },
+        "space": {
+          "file": "space-2-338c7c341d68.flac",
+          "frames": 1085539,
+          "bytes": 488381,
+          "sha256": "338c7c341d68b9fed22106eb9140f39c22d822a5d3ec2789caf59f18e6c9c397"
+        }
+      }
+    },
+    {
+      "id": "section-3",
+      "startFrame": 3256616,
+      "endFrame": 4342154,
+      "assets": {
+        "drums": {
+          "file": "drums-3-d3d51301d06f.flac",
+          "frames": 1085538,
+          "bytes": 985429,
+          "sha256": "d3d51301d06f1b6c2a860f9e12df64ee4e6c46fbe8d1c6e99759ec9fdabe5f5b"
+        },
+        "bass": {
+          "file": "bass-3-bb27033cbc8c.flac",
+          "frames": 1085538,
+          "bytes": 288411,
+          "sha256": "bb27033cbc8c50d17d479d68f3fd713c94e450a131c8b37784b3019b45e138c0"
+        },
+        "harmony": {
+          "file": "harmony-3-26a4b3512a73.flac",
+          "frames": 1085538,
+          "bytes": 728907,
+          "sha256": "26a4b3512a732af9a1e935dcdb5235e14e26b886056d1450d1e1eb80434b980d"
+        },
+        "theme": {
+          "file": "collapse-surge-3-9fad99ae407c.flac",
+          "frames": 1085538,
+          "bytes": 325024,
+          "sha256": "9fad99ae407c0fcfa5aa68808d724801f88df2e5e721bef8269385133f022643"
+        },
+        "aggression": {
+          "file": "r4-bass-locked-draft-aggression-3-61a76a779bfe.flac",
+          "frames": 1085538,
+          "bytes": 152584,
+          "sha256": "61a76a779bfef81145073986e0e2bf00badca703a6bf650880959eeba5450e8c"
+        },
+        "drive": {
+          "file": "drive-3-fe9659a44156.flac",
+          "frames": 1085538,
+          "bytes": 689306,
+          "sha256": "fe9659a44156a962a80f53a184b7b12e4feb04bf8acc3bdb335d2a3cdf973102"
+        },
+        "space": {
+          "file": "space-3-ed504a6f7df6.flac",
+          "frames": 1085538,
+          "bytes": 480301,
+          "sha256": "ed504a6f7df64b753b5af114b671018bfe1b48dcf19c195e4ae02726e6f5306b"
+        }
+      }
+    }
+  ],
+  "transition": {
+    "fadeInSeconds": 0.35,
+    "fadeOutSeconds": 0.2,
+    "smoothingSeconds": 1.25,
+    "quantizeBeats": 4,
+    "deadband": 0.05,
+    "holdSeconds": 1.5
+  },
+  "notes": "New harmony-derived pressure/release swell replaces the rejected old Core melody. Audition pending. Other six layers unchanged; no new independent pitch sequence.",
+  "parentRevision": "r5-smooth-theme-draft"
+}

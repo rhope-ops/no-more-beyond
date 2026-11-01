@@ -1,0 +1,282 @@
+{
+  "songs": [
+    {
+      "id": "core-collapse",
+      "title": "Core Collapse",
+      "tagline": "Momentum \u00b7 weight \u00b7 controlled escalation",
+      "summary": "A heavy, propulsive survival score: a steady engine, spacious string-like theme and evolving harmony. Independent aggression and percussion layers raise the stakes while leaving the central melody room to breathe.",
+      "chapters": [
+        "Establish",
+        "Harmonic departure",
+        "Expanded movement",
+        "Return / loop seam"
+      ],
+      "layers": {
+        "drums": {
+          "label": "Ground pulse",
+          "sound": "Kick, snare and restrained hats."
+        },
+        "bass": {
+          "label": "Core bass",
+          "sound": "Root-and-fifth motion beneath the rhythm."
+        },
+        "harmony": {
+          "label": "Harmonic body",
+          "sound": "Slow, sustained chord movement."
+        },
+        "theme": {
+          "label": "Collapse surge",
+          "sound": "Broad pressure-and-release swells grown from the existing harmony, with no foreground tune."
+        },
+        "aggression": {
+          "label": "Rhythmic resolve",
+          "sound": "A dry upper-bass pulse shaped from the existing bass notes and attacks."
+        },
+        "drive": {
+          "label": "Percussion pressure",
+          "sound": "Syncopation and short high-pressure fills."
+        },
+        "space": {
+          "label": "Machine depth",
+          "sound": "A quiet, sustained low-mid atmosphere."
+        }
+      },
+      "versions": [
+        {
+          "id": "reworked",
+          "label": "Collapse surge \u00b7 new aggression",
+          "manifest": "data/music/core-collapse.surge-reworked.json",
+          "download": "audio/music/audition/core-collapse-reworked-full.mp3",
+          "stems": {
+            "drums": {
+              "download": "audio/music/audition/core-collapse-reworked-drums.flac",
+              "firstSound": 0.0
+            },
+            "bass": {
+              "download": "audio/music/audition/core-collapse-reworked-bass.flac",
+              "firstSound": 0.0005668934240362812
+            },
+            "harmony": {
+              "download": "audio/music/audition/core-collapse-reworked-harmony.flac",
+              "firstSound": 0.0
+            },
+            "theme": {
+              "download": "audio/music/audition/core-collapse-reworked-theme.flac",
+              "firstSound": 6.53609977324263
+            },
+            "aggression": {
+              "download": "audio/music/audition/core-collapse-reworked-aggression.flac",
+              "firstSound": 0.0008616780045351474
+            },
+            "drive": {
+              "download": "audio/music/audition/core-collapse-reworked-drive.flac",
+              "firstSound": 0.0
+            },
+            "space": {
+              "download": "audio/music/audition/core-collapse-reworked-space.flac",
+              "firstSound": 0.015306122448979591
+            }
+          },
+          "compareLayer": "theme"
+        },
+        {
+          "id": "original",
+          "label": "Collapse surge \u00b7 original aggression",
+          "manifest": "data/music/core-collapse.surge-original.json",
+          "download": "audio/music/audition/core-collapse-original-full.mp3",
+          "stems": {
+            "drums": {
+              "download": "audio/music/audition/core-collapse-original-drums.flac",
+              "firstSound": 0.0
+            },
+            "bass": {
+              "download": "audio/music/audition/core-collapse-original-bass.flac",
+              "firstSound": 0.00040816326530612246
+            },
+            "harmony": {
+              "download": "audio/music/audition/core-collapse-original-harmony.flac",
+              "firstSound": 0.0
+            },
+            "theme": {
+              "download": "audio/music/audition/core-collapse-original-theme.flac",
+              "firstSound": 6.53609977324263
+            },
+            "aggression": {
+              "download": "audio/music/audition/core-collapse-original-aggression.flac",
+              "firstSound": 0.2890249433106576
+            },
+            "drive": {
+              "download": "audio/music/audition/core-collapse-original-drive.flac",
+              "firstSound": 0.0
+            },
+            "space": {
+              "download": "audio/music/audition/core-collapse-original-space.flac",
+              "firstSound": 0.0
+            }
+          },
+          "compareLayer": "theme"
+        }
+      ]
+    },
+    {
+      "id": "kaleidoscope",
+      "title": "Kaleidoscope",
+      "tagline": "Anxiety \u00b7 shifting harmony \u00b7 relentless motion",
+      "summary": "The former Isolation: marooned beneath an alien sky, with cold machinery and a trapped bass pulse. A softer, chord-following string phrase now blends into the shifting harmonic space; a separate panic layer raises the pressure.",
+      "chapters": [
+        "Lost signal",
+        "Alien horizon",
+        "Pressure rising",
+        "No answer / loop seam"
+      ],
+      "layers": {
+        "drums": {
+          "label": "Hull pulse",
+          "sound": "Hard kick, snare and clipped hats."
+        },
+        "bass": {
+          "label": "Stranded engine",
+          "sound": "A repeating low bass pulse with semitone shadows."
+        },
+        "harmony": {
+          "label": "Unresolved horizon",
+          "sound": "Soft, suspended harmonic tension."
+        },
+        "theme": {
+          "label": "Refracted theme",
+          "sound": "A repeating low root\u2013fifth\u2013root string phrase, followed by a clear rest."
+        },
+        "aggression": {
+          "label": "Panic current",
+          "sound": "Rough midrange grain and dissonant answering phrases."
+        },
+        "drive": {
+          "label": "Pursuit machinery",
+          "sound": "Fast metallic ticks and short percussion fills."
+        },
+        "space": {
+          "label": "Empty orbit",
+          "sound": "Distant low resonance and filtered air."
+        }
+      },
+      "versions": [
+        {
+          "id": "harmonic",
+          "label": "Simple root\u2013fifth motif \u00b7 final retry",
+          "manifest": "data/music/kaleidoscope.r3.json",
+          "stems": {
+            "drums": {
+              "download": "audio/music/audition/kaleidoscope-harmonic-drums.flac",
+              "firstSound": 4.5351473922902495e-05
+            },
+            "bass": {
+              "download": "audio/music/audition/kaleidoscope-harmonic-bass.flac",
+              "firstSound": 0.0005668934240362812
+            },
+            "harmony": {
+              "download": "audio/music/audition/kaleidoscope-harmonic-harmony.flac",
+              "firstSound": 0.0
+            },
+            "theme": {
+              "download": "audio/music/audition/kaleidoscope-harmonic-theme.flac",
+              "firstSound": 0.00040816326530612246
+            },
+            "aggression": {
+              "download": "audio/music/audition/kaleidoscope-harmonic-aggression.flac",
+              "firstSound": 0.0
+            },
+            "drive": {
+              "download": "audio/music/audition/kaleidoscope-harmonic-drive.flac",
+              "firstSound": 9.070294784580499e-05
+            },
+            "space": {
+              "download": "audio/music/audition/kaleidoscope-harmonic-space.flac",
+              "firstSound": 0.0
+            }
+          },
+          "download": "audio/music/audition/kaleidoscope-harmonic-full.mp3"
+        }
+      ]
+    },
+    {
+      "id": "tidal-dominion",
+      "title": "Tidal Dominion",
+      "tagline": "Tides \u00b7 overwhelming gravity \u00b7 ancient alien awe",
+      "summary": "A world of water beneath swirling gas-giant clouds. Rolling bass and fast percussion pull against immense, slowly turning harmony; an ancient melodic presence suggests forces and civilizations far beyond human scale. Intensity comes from motion and weight, with no horns.",
+      "chapters": [
+        "World ocean",
+        "Cloud bands",
+        "Gravity well",
+        "Ancient presence / return"
+      ],
+      "layers": {
+        "drums": {
+          "label": "Wavefront",
+          "sound": "Driving kick, snare and rolling spray-like hats."
+        },
+        "bass": {
+          "label": "Gravitational pull",
+          "sound": "A deep 3+3+2 pulse pulling against the straight beat."
+        },
+        "harmony": {
+          "label": "Cloud cathedral",
+          "sound": "Broad suspended chords moving like immense cloud bands."
+        },
+        "theme": {
+          "label": "Ancient presence",
+          "sound": "A long-arching string-like motif over the fast engine."
+        },
+        "aggression": {
+          "label": "Undertow",
+          "sound": "A chordal rhythmic answer beneath the foreground theme."
+        },
+        "drive": {
+          "label": "Storm bands",
+          "sound": "Fast supporting percussion and short storm-like fills."
+        },
+        "space": {
+          "label": "Alien deep",
+          "sound": "Low chord resonance and slowly swelling filtered air."
+        }
+      },
+      "versions": [
+        {
+          "id": "audition",
+          "label": "First layered audition",
+          "manifest": "data/music/tidal-dominion.r1.json",
+          "stems": {
+            "drums": {
+              "download": "audio/music/audition/tidal-dominion-audition-drums.flac",
+              "firstSound": 0.0
+            },
+            "bass": {
+              "download": "audio/music/audition/tidal-dominion-audition-bass.flac",
+              "firstSound": 0.0
+            },
+            "harmony": {
+              "download": "audio/music/audition/tidal-dominion-audition-harmony.flac",
+              "firstSound": 0.0
+            },
+            "theme": {
+              "download": "audio/music/audition/tidal-dominion-audition-theme.flac",
+              "firstSound": 0.1790249433106576
+            },
+            "aggression": {
+              "download": "audio/music/audition/tidal-dominion-audition-aggression.flac",
+              "firstSound": 0.0
+            },
+            "drive": {
+              "download": "audio/music/audition/tidal-dominion-audition-drive.flac",
+              "firstSound": 0.00018140589569160998
+            },
+            "space": {
+              "download": "audio/music/audition/tidal-dominion-audition-space.flac",
+              "firstSound": 0.0
+            }
+          },
+          "download": "audio/music/audition/tidal-dominion-audition-full.mp3"
+        }
+      ]
+    }
+  ]
+}

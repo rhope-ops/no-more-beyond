@@ -1,3 +1,11 @@
+# Current soundtrack handoff
+
+**The current three-track package supersedes the r1/r2 notes below. Read [soundtrack-handoff.md](../tasks/soundtrack-handoff.md) first.** Core Collapse now auditions Collapse surge; Kaleidoscope has the latest root/fifth theme; Tidal Dominion has Tyler's listening approval and remains unchanged. Current review catalog: `data/music/workshop.json`; local workshop: `previews/sound-workshop/`. Historical Core published/draft files remain regression fixtures, not approved current content. No game hook or release was activated.
+
+The game adapter intentionally accepts only published revisions. Claude must promote the reviewed approved manifest explicitly before hooking it into gameplay; none of the current review drafts should bypass that guard. In the API example below, `approvedPublishedManifestURL` is the URL Claude sets after that promotion.
+
+## Historical foundation and integration API
+
 # Claude handoff: modular music and Core Collapse
 
 ## Read this first
@@ -57,7 +65,7 @@ Do not install wrappers. Replace the old owner at its existing call sites. At in
 ```js
 const musicReady = import('./music/game-adapter.mjs').then(({createGameMusic}) =>
   createGameMusic({
-    manifestURL: new URL('./data/music/core-collapse.published.json', location.href).href,
+    manifestURL: approvedPublishedManifestURL,
     contextFactory: () => audioCtx,
     ownsContext: false,
     onStatus: handleMusicStatus,

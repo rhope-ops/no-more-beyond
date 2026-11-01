@@ -99,3 +99,6 @@ A full rewrite is not recommended: the game works, and incremental consolidation
 
 **Core Collapse audio delivery (2026-11-01, separate music lane)**
 - [x] Explicitly authorized 32-asset delivery; hashes/bytes, full decoding/frames/channels and 19 music tests pass. Unchanged game SMOKE PASS. Claude owns live integration/performance.
+
+**Three-track soundtrack handoff (2026-11-01, music lane)**
+- [x] Consolidate Core Collapse, Kaleidoscope and approved Tidal Dominion with exact assets, self-contained review workshop and sources; current approval state in `docs/tasks/soundtrack-handoff.md`. Game/editor integration remains Claude's work.

@@ -1,3 +1,7 @@
+# Historical Core Collapse foundation
+
+**Superseded listening material: use [soundtrack-handoff.md](soundtrack-handoff.md) for the current three-track package and approval state.** The original foundation and integration checklist below is retained for provenance; r2 is no longer the current candidate.
+
 # Core Collapse modular music — handoff
 
 Branch: `gpt/core-collapse-music`. Base: `5d6156f43695e283cee605ad13ed837cf3be4bf3`.

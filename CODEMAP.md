@@ -142,3 +142,7 @@ Functions wrapped by 3+ files, in install order. The **last** file listed runs f
 | Function | Base | Wrapped by (install order) |
 |---|---|---|
 <!-- GENERATED:END -->
+
+## Independent soundtrack review package
+
+Current listening catalog: `data/music/workshop.json`; listening approval registry: `data/music/index.json`; section assets and downloads: `audio/music/`; self-contained workshop: `previews/sound-workshop/`. Shared engine/policy owners remain `music/`. Current-part synthesis is `tools/music/composition.py`; preflight is `tools/music/preflight.py`. No gameplay call sites are activated. See `docs/tasks/soundtrack-handoff.md`.

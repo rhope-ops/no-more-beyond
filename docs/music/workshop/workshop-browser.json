@@ -1,0 +1,26 @@
+{
+  "result": "PASS",
+  "songs": 3,
+  "layersPerSong": 7,
+  "musicVersions": 4,
+  "pageErrors": [],
+  "checked": [
+    "Kaleidoscope theme hear-alone",
+    "solo/mute/level/reset",
+    "all four presets",
+    "pause/cards/Chrono preview",
+    "paused seeking",
+    "synchronized seven-source start times",
+    "48-second wrap",
+    "Core Collapse original and revised aggression playback",
+    "track switching stops old playback",
+    "section jumps",
+    "desktop/mobile layout",
+    "all full-mix and layer downloads",
+    "obsolete catalog/study URLs removed",
+    "renamed Isolation URL opens Kaleidoscope",
+    "with/without replacement layer comparison",
+    "Tidal Dominion solo playback and loop wrap"
+  ],
+  "limitation": "Muted browser checks verify decoding and controls, not subjective listening."
+}
