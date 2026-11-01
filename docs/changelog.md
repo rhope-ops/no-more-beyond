@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 1, 2026: Missile targeting, interception upgrade and DRN projectile defense
+Tyler confirmed constant missile count and NVN cost while resizing each SWP cast; upgrades change count. Immediate LMB confirmation uses the minimum footprint. The maximum footprint is always an octagon, even with extreme missile counts; side count decreases while expanding and is the concentration cue, without density dots/shading. Exact side progression remains under discussion. Missile impacts are random throughout the area and never previewed; only footprint/min-max bounds are previewed. SWP's optional passive barrage-defense upgrade randomly removes incoming impact sites; initial weapon unlock does not intercept. DRN and SWP passive attacks are free. DRN forms a complete linked perimeter (interpreting the affirmative perimeter answer), destroys incoming projectiles and harms/slows enemies crossing it, with upgradeable potency. Remaining geometry, interception feedback, values and edge cases stay O-44/O-45. Documentation only; no gameplay or card-data edits.
+
 ## November 1, 2026: NVN economy, linked DRN barrier and SWP missile artillery
 Tyler approved zero starting fuel without permanent reserve upgrades, node-unlocked modest passive recovery and regular judicious casting; full-capacity starting reserves through nodes remain an expected/provisional endpoint without values. NAM recovery starts weak and improves through nodes, ideally recouping most cost on a good placement and full cost/small surplus on ideal Conclave use.
 

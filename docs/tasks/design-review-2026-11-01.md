@@ -17,6 +17,9 @@ Documentation branch: `gpt/design-review-nov1`, based on PR #8. PR #9 remains a 
 - [ ] Continue in document order through controls, resources, paths/weapons, OVR, drafts/progression, world, enemies/bosses, presentation/audio and performance.
 
 ## Implementation backlog
+- [ ] SWP: constant missile count/payment while resizing, minimum-size quick confirm, maximum octagon, inward-increasing side complexity only (no density fill/impact preview), random area impacts. Side-step progression still requires approval O-45.
+- [ ] SWP optional passive barrage interception: random reduction of incoming impact sites, absent at initial unlock. Define amount/timing/readable telegraph removal and all bound interactions O-45.
+- [ ] DRN complete perimeter: destroy incoming projectiles, damage/slow crossing enemies, upgrade potency; free sniper passive. Resolve geometry/follow and exceptional-projectile behavior O-44.
 - [ ] NVN economy: node-based starting reserve/passive recovery, lower ordinary drops supporting regular judicious casts, NAM recovery progression/conservation. No numeric card values selected.
 - [ ] DRN: ranged-threat passive sniper, toggled/draining NVN-link barrier, elevated bodies, damage/slow links, empty-fuel latch; resolve O-44 and redesign paths/nodes/specializations before implementation.
 - [ ] SWP: replace orbital sweep with backpack missile passive/active, centre/radius selection with faint min/max overlays, density-dependent 8-multiple polygon, random small full-overlap impacts. Resolve O-45; rework all paths/nodes/specializations and budgets.
@@ -47,3 +50,5 @@ Review preference: ask larger batches of related questions so Tyler can answer s
 Tyler prefers all future repository tweaks online/cloud. This checkpoint uses GitHub tools only; the local checkout remains at the prior checkpoint and must not be overwritten or force-pushed. No new cloud execution session was created. Documentation-only content checks were performed in memory; smoke was not run because no cloud command runner is bound here. Prior local smoke results do not validate this new documentation checkpoint. Gameplay is unchanged.
 
 - [x] §4 NVN economy direction and linked §6 DRN/SWP redesign recorded; separate Automation deprecated, historical references retained. Next: focused missile/barrier recommendations and decisions, then resume §5 path rules. Values remain open.
+
+- [x] SWP payload/preview/interception and DRN projectile-defense answers recorded; side-step alternatives are suggestions only. Complete DRN perimeter interpreted from affirmative answer; user may correct. Next discussion: side progression and unresolved geometry/interception boundaries, then §5 path rules.
