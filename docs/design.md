@@ -196,7 +196,9 @@ All six weapons continue to exist before their NVN upgrade. Each weapon gains it
 ### Upgrade paths [BUILT structure; APPROVED naming revision not implemented]
 The path names are **PWR / GEN / AUX** everywhere in current player-facing design, replacing Force / Generation / Recurrence respectively. Runtime labels, editor cards and generated copy require coordinated migration; internal IDs/save compatibility must be preserved or migrated explicitly.
 
-Each weapon has three independent upgrade paths, each ranked 1 to 10. A draft card upgrades one path of one weapon.
+Each weapon has three independent upgrade paths, each ranked 1 to 10. Before its cap, a draft card upgrades one path of one weapon.
+
+**[APPROVED post-cap repeatables; not implemented]** Once a path reaches rank 10, its cards recur as ordinary Common–Legendary-quality repeatables, each improving **one stat only**. This repeatable phase does not raise the path's rank cap or create new numbered milestones. It does not inherit a permanently elevated ordinary-path floor: the full ordinary spectrum is available again. Exact eligible stats, values, selection/offer weights and interactions with minimum-tier fields remain O-07/O-47 and Card Editor work.
 
 | Path | Thematic focus | Usually outside its focus |
 | :---- | :---- | :---- |
@@ -216,6 +218,8 @@ Each weapon has three independent upgrade paths, each ranked 1 to 10. A draft ca
 
 ### Mythics [APPROVED redesign; not implemented]
 Each weapon has **two alternative Mythics**, each requiring its own **specific pair of that weapon's Legendaries**. Only one of the two can be acquired per weapon per run; choosing it excludes the other. Each Mythic should fundamentally “break” the weapon in power, making a transformative alternative rather than something intended to stack with its sibling.
+
+Named Legendaries, Mythics and Omniversal cards have fixed, authored ranks and power rather than ordinary random-quality multipliers; this does not imply every such card has only one authored rank.
 
 A Mythic enhances/transforms the weapon while retaining prerequisite Legendaries and their investment; it does not consume them or discard their paid upgrades. Maxing prerequisite Legendaries is a likely balance expectation, **not a universal hard prerequisite**. Exact rank requirements may vary by card and must be explicitly authored in the Card Editor; do not enforce a blanket max-rank requirement from this discussion.
 
@@ -423,13 +427,17 @@ An ability for rapid repositioning and burst damage inside a time-dilation bubbl
 > * Each level-up offers three cards by default. Dyson Swarm, Dyson Sphere and the permanent Possibility node each add one, for a maximum of six.
 > * Offers are reshuffled on each new draft, but positions and number-key mapping stay fixed while one draft is open.
 > * Weapon affinity: a weapon's offer weight grows 20% per invested upgrade, capped at 3×. Cards show affinity without making offers deterministic.
-> * **Existing display ladder:** Common, Uncommon, Rare, Epic, Legendary, Mythic were mapped to Planetary, Stellar, Cluster, Intergalactic, Supercluster, Cosmic. **[APPROVED revision; not implemented]** Repeatable upgrades use an ordinary Common–Legendary spectrum, separate from transformative Legendary/Mythic/Omniversal card kinds. Exact reconciliation of the existing display names/upper band with this spectrum remains O-47; do not silently treat Omniversal as an ordinary rarity roll.
+> * **Displayed quality names:** Planetary, Stellar, Cluster, Intergalactic, Supercluster, Cosmic are the approved names corresponding to the internal discussion shorthand Common, Uncommon, Rare, Epic, Legendary, Mythic respectively. Internal shorthand is not a request to rename the presentation back. Ordinary repeatable quality is Common–Legendary (Planetary–Supercluster), not Mythic/Cosmic or Omniversal. Transformative card kinds have fixed authored ranks/power; Omniversal is not an ordinary random-quality roll.
 > * **[APPROVED] Omniversal** is the distinct tier/type defined in §5, beyond Mythic power; this supersedes the former description as a seventh ordinary rarity. It uses a "transcendent light" palette (white with warm gold and faint lilac and aqua tints) and a slowly pulsing halo of light that spills outside the card edge; the frame itself stays clean. Their cross-weapon Mythic prerequisite is defined in §5. Exact recipes, offer weight and power budget remain **[OPEN O-29 / O-46]**.
 > * **[APPROVED] Innate** cards (shown at their own rank's rarity rather than scaled by the offered rarity) use a spectrum treatment: multicolor diamond and label, spectrum top edge.
 > * Rerolls, banishes and free redraws come from permanent utility nodes (§9).
 
 ### Minimum offer tiers [APPROVED direction; implementation audit pending]
-The Card Editor owns each card's minimum tier. Path offers must honor that minimum and may roll higher. The third upgrade in a path, for example, has an Uncommon minimum rather than being allowed to roll Common. An offset may help keep later path upgrades valuable; its exact meaning, progression and interaction with rarity weights remain **[OPEN O-47]**. Do not invent a full rank-by-rank floor/offset table or overwrite the editor's existing minimum-tier fields.
+The Card Editor currently defines each card's minimum tier. That data is authoritative; do not infer or hard-code a minimum from a generic path-rank formula. The third-path-upgrade Uncommon example illustrates the floor concept rather than overriding current editor data.
+
+Roll only among ordinary qualities at or above the authored minimum, retaining their relative weights; do not roll below the floor and clamp failed rolls upward. An additional **offset beyond the minimum** is approved in direction, but final ordinary quality must **never exceed Legendary** (Supercluster). Exact offset values/application and eligible quality weights remain **[OPEN O-47]**. Do not invent a full rank-by-rank floor/offset table or overwrite editor-owned minimum-tier fields.
+
+**Repeatable categories:** universal stat families are repeatables, separate from the three ranked weapon paths. After a weapon path reaches rank 10, it enters the one-stat repeatable phase specified in §5 and returns to the ordinary Common–Legendary spectrum.
 
 ### Universal families [BUILT]
 | Family | Effect |
@@ -750,7 +758,7 @@ The only place an open question is written. Inline tags point here by ID.
 
 | O-46 | Paired Mythics and cross-weapon Omniversal | Author specific Legendary pairs and transformation effects for each of two alternative Mythics per weapon. Set per-card rank requirements without a blanket max-rank rule. Define specific cross-weapon chosen-Mythic recipes/ranks and effects for Omniversal. Mythic exclusivity, retained Legendary investment and drafted acquisition are approved in §5. No per-card values or completed recipes approved. |
 
-| O-47 | Ordinary offer tiers and path floors | Reconcile Common–Legendary repeatable spectrum with existing Planetary–Cosmic display bands; clarify which repeatable families it covers. Honor editor-owned minimum tiers, including the third-path-upgrade Uncommon floor. Define any rank/card-specific offset, roll distribution and upper-band handling without inventing per-rank values. |
+| O-47 | Ordinary offer tiers and path floors | Define editor-owned offset amounts/application above each authored minimum, constrained to the ordinary Legendary ceiling, and eligible roll weights. Define post-cap path repeatable single-stat choices/values, offer weights and editor representation so rank-10 repeatables return to the full ordinary spectrum. Preserve approved display-name mapping; do not impose a generic rank-floor formula or invent per-rank values. |
 
 ## 17. Excluded ideas
 Kept for reference only; not in the game.

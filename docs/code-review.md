@@ -31,6 +31,8 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 
 ## Plan and progress
 
+- [x] November 1 editor-minimum/offset ceiling, universal and post-cap one-stat repeatables, fixed transformative power and display-name mapping recorded online; values remain O-07/O-47.
+
 - [x] November 1 exclusive Mythics/specific recipes/drafted acquisition and ordinary minimum-tier direction recorded online; O-46 recipes and O-47 tier/offset details remain open.
 
 - [x] November 1 PWR/GEN/AUX labels, removal of orphan time gates, two paired Mythics per weapon and cross-weapon Omniversal prerequisites recorded online; implementation/editor migration pending.

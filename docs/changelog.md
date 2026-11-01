@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 1, 2026: Ordinary quality rolls and rank-10 repeatables
+Tyler confirmed rolling only among eligible qualities at/above editor-authored minimums; offsets raise quality beyond the minimum but never above internal Legendary (displayed Supercluster). Editor data, not an inferred rank formula, supplies minimums. Universal stat families are repeatables; each weapon path returns after rank 10 as a one-stat repeatable across the full Common–Legendary spectrum. The numbered path cap remains ten. Named Legendaries/Mythics/Omniversal have fixed authored ranks/power rather than random ordinary-quality scaling. Existing Planetary/Stellar/Cluster/Intergalactic/Supercluster/Cosmic names remain; Common–Legendary/Mythic is internal discussion shorthand. Offset amounts and repeatable gains remain editor-owned and unresolved, with no values invented. Online documentation only.
+
 ## November 1, 2026: Exclusive transformative Mythics and ordinary offer floors
 Tyler approved specific Legendary prerequisite pairs for two alternative Mythics per weapon, with only one chosen per weapon/run. Mythics should fundamentally break the weapon's power and retain prerequisite Legendaries/investment. Max-ranked prerequisites are a likely balance expectation, not a blanket hard gate; requirements can vary by card. Mythics and Omniversal require drafting after eligibility, never automatic grants. Omniversal is a distinct card tier/type with specific chosen Mythics from two or more weapons, not an ordinary rarity roll.
 
