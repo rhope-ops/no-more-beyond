@@ -1,5 +1,10 @@
 # Design document changelog
 
+## November 1, 2026: Shared path roles and BMR identity
+Tyler defined PWR as direct damage, GEN as reduced time between activations and AUX as special enhancements across all weapons, superseding earlier per-weapon roles and GEN-count/AUX-cadence proposals. BMR never consumes NVN; permanent enhancement adds damage and small armor penetration. Upgrades develop range/pierce/spread/count/speed; a tight fan accommodates extra projectiles by sharing/overlapping space, with widening assigned to a milestone in the editor.
+
+Tyler questioned named-card definitions in the design doc. Retained them temporarily pending a boundary decision; no card catalog deletion was authorized yet. Flagged armor status conflict: user describes intended enemy armor as unimplemented, while the unmerged response code contains provisional percentage reduction/counter bypass. This is not evidence of accepted complete armor design. Documentation only, online checkpoint.
+
 ## November 1, 2026: Ordinary quality rolls and rank-10 repeatables
 Tyler confirmed rolling only among eligible qualities at/above editor-authored minimums; offsets raise quality beyond the minimum but never above internal Legendary (displayed Supercluster). Editor data, not an inferred rank formula, supplies minimums. Universal stat families are repeatables; each weapon path returns after rank 10 as a one-stat repeatable across the full Common–Legendary spectrum. The numbered path cap remains ten. Named Legendaries/Mythics/Omniversal have fixed authored ranks/power rather than random ordinary-quality scaling. Existing Planetary/Stellar/Cluster/Intergalactic/Supercluster/Cosmic names remain; Common–Legendary/Mythic is internal discussion shorthand. Offset amounts and repeatable gains remain editor-owned and unresolved, with no values invented. Online documentation only.
 

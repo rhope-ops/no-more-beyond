@@ -200,13 +200,13 @@ Each weapon has three independent upgrade paths, each ranked 1 to 10. Before its
 
 **[APPROVED post-cap repeatables; not implemented]** Once a path reaches rank 10, its cards recur as ordinary Common–Legendary-quality repeatables, each improving **one stat only**. This repeatable phase does not raise the path's rank cap or create new numbered milestones. It does not inherit a permanently elevated ordinary-path floor: the full ordinary spectrum is available again. Exact eligible stats, values, selection/offer weights and interactions with minimum-tier fields remain O-07/O-47 and Card Editor work.
 
-| Path | Thematic focus | Usually outside its focus |
-| :---- | :---- | :---- |
-| PWR | Damage, potency and relevant geometry | Count or cadence |
-| GEN | Projectile/output count and network development | Damage or cooldown |
-| AUX | Cadence, readiness and supporting efficiency, including DRN fuel efficiency | Count or direct damage |
+| Path | Shared role across every weapon |
+| :---- | :---- |
+| PWR | Increases direct damage |
+| GEN | Reduces time between activations |
+| AUX | Provides special enhancements |
 
-**[APPROVED]** For upgrades and cards these are themes for cohesion, not hard restrictions. Milestones and individual cards may cross those themes; do not reject a design solely because its effect belongs to another column.
+**[APPROVED revision; not implemented]** These shared roles supersede the earlier per-weapon path definitions and the former GEN-count/AUX-cadence split. Do not separately redefine PWR/GEN/AUX on each weapon sheet. Specific gains, milestones and card exceptions remain Card Editor-owned; prior approval that individual cards may cross themes does not authorize inventing new effects or numbers.
 
 > * Rarity scales every gain. Rank 10 is a capstone.
 > * **Milestones:** path ranks 3, 6 and 9 grant an extra effect on top of that rank's normal gain. Each sheet lists its milestones.
@@ -239,11 +239,17 @@ Separate SWP and DRN Automation cards/behaviors are deprecated: the redesigned w
 Each sheet lists the weapon's starting values. They are pre-balance: one balance pass happens after every weapon and all three paths are implemented. Until then, change them only to match this document or the Card Editor.
 
 ### Range and count limits
-Each sheet lists its hard limits. GEN counts have no cap of their own: every GEN rank adds its full count, and counts are limited only by balance (power and synergies) and the engine budgets (§15).
+Each sheet lists its hard limits. Projectile/output-count gains have no independent path-specific count cap: approved gains apply in full, subject to balance (power and synergies) and engine budgets (§15). This is not a definition of GEN, whose shared role is activation speed.
 
 ## 6. Weapons
-### BMR, Block Materiel Rifle [BUILT]
-**Role:** sustained aimed fire. **NVN:** free.
+**Card-reference status under review:** existing named-card descriptions and milestone tables below are retained temporarily as legacy references, not a second authoritative card catalog or current per-weapon definitions of PWR/GEN/AUX. The Card Editor owns names/text/rank values and individual card effects. A documentation-boundary decision is pending; do not remove card-source data or rewrite historical reports as part of it.
+
+### BMR, Block Materiel Rifle [BUILT firing; APPROVED NVN/fan refinements not implemented]
+**Role:** sustained aimed fire. **NVN:** never required for firing, even after permanent NVN enhancement.
+
+The unenhanced weapon remains a conventional fast-firing projectile rifle, useful against basic probes and its usual counters but less efficient against elite defenses. Permanent NVN enhancement adds damage and small enemy-armor penetration; it never consumes in-run NVN. Armor's implementation/status distinction is recorded in §11 and the review backlog.
+
+Upgrades can increase range, pierce, spread, projectile count and attack speed. Use a **tight fan**: extra projectiles share and then overlap the available fan space rather than automatically widening it. A milestone explicitly increases the fan arc/width. Exact values and milestone assignments belong to the Card Editor, not new per-weapon path definitions.
 
 Compact rounds leave the visible barrel in the facing direction, and the player keeps a controlled firing pose. Firing slows movement; free running is faster to support run-and-gun play.
 
@@ -297,7 +303,7 @@ Compact rounds leave the visible barrel in the facing direction, and the player 
 ### SWP, backpack micro-missile artillery [APPROVED redesign; not implemented]
 The orbital sweep is superseded by a backpack module generating micro-missiles empowered with NVN payloads. Barrage interception is a separate passive upgrade, not part of the initially unlocked weapon. Base pre-NVN form, active NVN cost and interception-upgrade details remain O-41/O-45.
 
-**[APPROVED first-pass path roles]** PWR improves missile damage/blast geometry; GEN increases missiles per salvo; AUX improves active readiness and passive cadence. Cast-centre range and minimum/maximum footprint sizes are expected to remain fixed rather than scale through ordinary ranks; a possible Legendary may modify them, but no such card is approved yet. This revises the earlier general range/size-upgrade assumption.
+**Shared path roles:** see §5; the earlier weapon-specific PWR/GEN/AUX proposal is superseded. Missile count and other specific enhancements are editor-owned. Cast-centre range and minimum/maximum footprint sizes are expected to remain fixed rather than scale through ordinary ranks; a possible Legendary may modify them, but no such card is approved yet.
 
 **Passive:** free micro-missiles seek the highest-health threat. Exact cadence and targeting boundaries remain O-45. An optional passive upgrade automatically intercepts randomly selected incoming barrage missiles/sites, reducing the total number of impact sites. Initially unlocking SWP does not grant that interception. Intercepted sites remain cancelled for that barrage; surviving markers retain their original positions/timing and no replacement site is generated. The corresponding hex changes to a blue/green safe treatment so the player can see the upgrade's effect. Player interceptor missiles visibly launch upward; interception occurs offscreen with no explosion or other interception animation. Exact safe palette, persistence and timing remain O-45; no per-rank values are approved.
 
@@ -349,7 +355,7 @@ Against Conclave, hitting the brain siphons its network; hitting a subordinate s
 **Values and upgrades:** base damage, siphon rates, resistance curves, duration, explosion growth and limits require balance work (O-37). Capture/mass-based PWR, GEN, AUX, Event Horizon, Tidal Lock, Singularity and permanent-node effects need review against this model. Do not invent replacement card values or silently retain capture-based mechanics. Card values remain owned by the Card Editor. NAM is never automated.
 
 ### DRN, Drone Array [APPROVED redesign; not implemented]
-**[APPROVED first-pass path roles]** PWR improves barrier potency; GEN develops the drone network; AUX improves active fuel efficiency and passive sniper cadence. Existing orbit/count/cadence effects require redesign rather than automatic numeric reuse.
+**Shared path roles:** see §5; the earlier weapon-specific PWR/GEN/AUX proposal is superseded. Barrier/network/efficiency details are editor-owned enhancements, not separate path definitions. Existing orbit/count/cadence effects require redesign rather than automatic numeric reuse.
 
 **Passive:** a sniper effect locks onto ranged threats within its radius, superseding general highest-health targeting. This passive sniper is free. Exact selection among ranged threats and cadence remain O-44.
 
@@ -520,7 +526,7 @@ Attack success affects their choice between simultaneous saturation and continue
 A dedicated enemy, provisionally called **Wall**, exists to block movement and force the player to choose among several directions of escape. Its role differs from Bulwark’s damage interception and from rushing or encircling swarms. It supports the survival loop in §1. Detailed behavior remains [OPEN O-40]; approval of this role does not approve a particular geometry, counter or numerical tuning.
 
 ### Defense and linked formations [BUILT, provisional tuning]
-Armor reduces incoming damage by a percentage. Enemy shields reduce damage from sources other than their vulnerability source; vulnerabilities can differ. The player's shield instead absorbs damage before health.
+**Armor status:** intended armor rules and BMR's small penetration require further definition. The unmerged combat-response branch already has provisional family/elite percentage damage reduction with source-counter bypass; this does not establish completion or acceptance of the intended armor system. Do not silently add a second armor layer or treat that provisional implementation as human-accepted. Enemy shields reduce damage from sources other than their vulnerability source; vulnerabilities can differ. The player's shield instead absorbs damage before health.
 
 **Conclave:** a brain uses external NVN links to enslave any family, including weaker Conclaves but excluding elites. It starts with many links and gains more capacity with age. The brain with more links wins a takeover. Enslaving another Conclave increases formation speed and capacity nonlinearly; two brains form links at least 3× as fast as one. Exact curves, equal-strength ties and network limits remain O-38.
 
