@@ -15,3 +15,7 @@ Do not sync until these entries have been reviewed in the editor. Numeric replac
 | All Generation / Recurrence cards | Resolve existing CYCLE rows on Generation versus cooldown progression on Recurrence; fill projectile/travel/delay rows only from approved editor values. | Pre-existing O-07 mismatch remains; combat fixes do not define rank tables. |
 
 Claude's release sequence: review each affected editor card; record new editor version IDs and approved rows; sync with `tools/sync_cards.py`; review generated diff; run smoke, combat checks and broad scenarios; publish separately. This checklist changes neither `data/cards.json` nor `editor-copy.js`.
+
+## Engineering handoff after rebuild checks
+
+The exact card list above remains pending Claude review; no source/generated cards or per-rank values were changed by the rebuild. The live NAM ledger now has focused coverage for once-per-cast payment, rejected admission, finite reserve debit, detonation pickup, repeat non-duplication and collection. CLR/Delta P and Tidal Lock still need the design/editor decisions listed above. Four Force-limit policies remain explicitly manual; do not restore retired caps to satisfy historical limits. Final test references and structural/performance dispositions: [rebuild-readiness audit](../audit/rebuild-readiness-2026-10-31.md).

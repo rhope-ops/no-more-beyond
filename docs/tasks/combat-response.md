@@ -2,6 +2,10 @@
 
 User authorized code implementation on October 31, 2026, including provisional values where tuning remains open. Branch: `gpt/combat-systems`, stacked on the HUD/player fix in `gpt/art-followups` (PR #7). This is a playable implementation for review, not a balanced release or live deployment.
 
+## Current engineering checkpoint
+
+The subsequent rebuild-readiness work consolidates saves/UI/world ownership, fixes walking escape paths that missed middle-route terrain, and removes duplicate artillery drawing geometry. Current validation and all remaining structural/performance deferrals are in [the rebuild audit](../audit/rebuild-readiness-2026-10-31.md). The original validation numbers below are historical; final executable conformance has 76 passes and four explicit manual Force-policy reviews, zero failures. The broader source-rule manual inventory, human/device acceptance and provisional balance remain separate. Card Editor migration remains Claude-only via [the exact checklist](combat-card-migration.md).
+
 ## Implemented
 
 - Time-based spawning remains. A second spawn stream follows sustained DPS and kill rate relative to expectations for the current simulated minute. Aggression rises along a smoothed curve through all seven named tiers and falls faster when performance drops. Extra spawning and randomized, distributed swarm events increase with aggression. EXP and kill-drop NVN increase modestly.

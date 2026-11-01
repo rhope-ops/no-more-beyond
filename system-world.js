@@ -232,15 +232,15 @@ const artilleryHex=(path,x,y,R)=>{for(let i=0;i<6;i++){const a=i*Math.PI/3,qx=x+
 // Telegraph: faint fill, a progress fill that grows to the rim, a pulsing vermilion rim and a white-hot centre triangle; threat lines from each Battery.
 // Impact: the rim pulses twice with a white-hot run round the edge, then fades in place (never expands or fragments). Batched into a few paths per frame.
 function drawConvergenceArtillery(){if(!artilleryShells.length)return;const A=GAME.enemyCombat.artillery,P=GAME.palette,z=cameraZoom,TAU=Math.PI*2,t=performance.now()/1000;
- const base=new Path2D(),grow=new Path2D(),rim=new Path2D(),tri=new Path2D(),hit=new Path2D();let tele=0,hitQ=-1,meanP=0;
+ const base=new Path2D(),grow=new Path2D(),tri=new Path2D(),hit=new Path2D();let tele=0,hitQ=-1,meanP=0;
  for(const s of artilleryShells){if(!visible(s.x,s.y,s.radius+10))continue;const dur=s.duration||1,age=s.age||0;
-  if(!s.hit&&age<dur){const pr=Math.min(1,age/dur);artilleryHex(base,s.x,s.y,s.radius);artilleryHex(rim,s.x,s.y,s.radius);if(pr>.02)artilleryHex(grow,s.x,s.y,s.radius*pr);
+  if(!s.hit&&age<dur){const pr=Math.min(1,age/dur);artilleryHex(base,s.x,s.y,s.radius);if(pr>.02)artilleryHex(grow,s.x,s.y,s.radius*pr);
    tri.moveTo(s.x,s.y-4);tri.lineTo(s.x+3.5,s.y+2.5);tri.lineTo(s.x-3.5,s.y+2.5);tri.closePath();tele++;meanP+=pr;}
   else{artilleryHex(hit,s.x,s.y,s.radius*.97);hitQ=Math.max(hitQ,Math.min(1,(age-dur)/(A.impact||.35)));}}
  ctx.save();
  if(tele){meanP/=tele;const pulse=.7+.3*Math.sin(t*TAU*2);
   ctx.fillStyle='rgba(255,77,31,'+(.08+.10*meanP).toFixed(3)+')';ctx.fill(base);ctx.fillStyle='rgba(255,77,31,'+(.22*pulse).toFixed(3)+')';ctx.fill(grow);
-  ctx.globalAlpha=pulse;ctx.strokeStyle=P.danger;ctx.lineWidth=1.6/z;ctx.stroke(rim);ctx.globalAlpha=1;ctx.fillStyle=P.dangerCore;ctx.fill(tri);
+  ctx.globalAlpha=pulse;ctx.strokeStyle=P.danger;ctx.lineWidth=1.6/z;ctx.stroke(base);ctx.globalAlpha=1;ctx.fillStyle=P.dangerCore;ctx.fill(tri);
   ctx.strokeStyle='rgba(255,77,31,.4)';ctx.lineWidth=1/z;ctx.setLineDash([6/z,5/z]);ctx.lineDashOffset=-t*30/z;ctx.beginPath();
   for(const v of artilleryVolleys){if(v.age>A.telegraph)continue;for(const b of v.bats){if(b.hp<=0)continue;ctx.moveTo(b.x,b.y);ctx.lineTo(v.cx,v.cy);}}ctx.stroke();ctx.setLineDash([]);}
  if(hitQ>=0){const q=hitQ,pz=.5+.5*Math.cos(q*TAU*2),fade=(1-q)*(1-q),R=A.hex;

@@ -1,0 +1,51 @@
+{
+  "checks": {
+    "PASS": 76,
+    "MANUAL": 4
+  },
+  "manualChecks": {
+    "force-limits-SLC": {
+      "status": "MANUAL",
+      "evidence": {
+        "manual": true,
+        "reason": "Retired legacy maxima are not authoritative. Reconcile current design-table Force limits with approved Card Editor values; no cap is silently reintroduced.",
+        "weapon": "SLC"
+      }
+    },
+    "force-limits-SWP": {
+      "status": "MANUAL",
+      "evidence": {
+        "manual": true,
+        "reason": "Retired legacy maxima are not authoritative. Reconcile current design-table Force limits with approved Card Editor values; no cap is silently reintroduced.",
+        "weapon": "SWP"
+      }
+    },
+    "force-limits-NAM": {
+      "status": "MANUAL",
+      "evidence": {
+        "manual": true,
+        "reason": "Retired legacy maxima are not authoritative. Reconcile current design-table Force limits with approved Card Editor values; no cap is silently reintroduced.",
+        "weapon": "NAM"
+      }
+    },
+    "force-limits-CLR": {
+      "status": "MANUAL",
+      "evidence": {
+        "manual": true,
+        "reason": "Retired legacy maxima are not authoritative. Reconcile current design-table Force limits with approved Card Editor values; no cap is silently reintroduced.",
+        "weapon": "CLR"
+      }
+    }
+  },
+  "builtHardSourceClaims": {
+    "MANUAL": 201,
+    "PASS": 59
+  },
+  "approvedSourceClaims": {
+    "MANUAL": 43,
+    "PASS": 1
+  },
+  "pageErrors": [],
+  "blockingChecks": [],
+  "designSha256": "c5cc283e380d5803181e765ffc8a1b45dc84cfbc936748a3caf225d823cf91ef"
+}

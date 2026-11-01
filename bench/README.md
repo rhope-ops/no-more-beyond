@@ -72,3 +72,7 @@ The earlier "41% lower" comparison against the v37 baseline table was mostly mac
 ## Maximum-upgrade sprite capacity (2026-10-31)
 
 The older arsenal scenario does not exercise every weapon. Use [the dedicated capacity benchmark](capacity/README.md) for max upgrades, all manual/automatic triggers and doubled emission counts. Hardware results and fixture limitations: [capacity report](../docs/audit/sprite-capacity-2026-10-31.md). Tyler rejected the test conditions. Its results and enemy-budget recommendations are withdrawn from gameplay planning; benchmark redesign is deferred while code cleanup resumes.
+
+## Rebuild-readiness comparison (2026-10-31)
+
+Current-art profiling and the exact built-in rifle comparison are recorded in [the rebuild audit](../docs/audit/rebuild-readiness-2026-10-31.md) and [raw paired rifle evidence](../docs/audit/rebuild/rifle-paired.json). An alternating reference/current/current/reference run measured reference simulation 4.03/4.81 ms and drawing .65/.80; current simulation 3.92/3.93 and drawing .65/.67. Earlier serial samples were much noisier and remain under `results/rebuild-*-v48.json`. No regression is demonstrated by the contemporary pair; no causal simulation speedup is claimed. The historical v37 baseline is a different session/environment and cannot support a percentage improvement. Mixed/stress drawing and allocation results, including explicit deferrals, are separate from real-device FPS and withdrawn capacity conclusions.

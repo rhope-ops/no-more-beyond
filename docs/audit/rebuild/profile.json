@@ -1,0 +1,1322 @@
+{
+  "reference": "433a81d",
+  "sourceHashes": {
+    "index.html": "7eb29eee668ac90bcdbdd61696517a4c6e37e6b942b321eb71a63d237a9372b4",
+    "system-world.js": "95f748714b2a7b35d13d0fa0546dfa6c5a3aba8812e4e15dabcf47e50423bf13",
+    "system-response.js": "10dcb754c4ac16dc16c4c4b9d6f549f68b56d5cf5310b2d02106db2c29b2a93c",
+    "weapon-drn.js": "151a2525988ea0810467d93fdbff162b345bceca16f2d85cfad984bdb85359de",
+    "weapon-nam.js": "5fe41b3f3ee102badee9b364cafa8eed1be87e829daa0cc8f75fcec6e0a7cf52",
+    "weapon-swp.js": "e26414f70fd68f7110600501bdd62d2a33d2766697962718632d1b25f38d2c2f"
+  },
+  "note": "Fixed 600 mixed / 4000 stress populations, all paths rank 3 Planetary, 180 warmup + 600 measured ticks, 1280x720 current art, invulnerability and replenished NVN. Not earned-build balance, maximum capacity or real-device FPS. Admissions/spawns remain live; measured min/max populations reported. Timings include manual admissions, update and drawing, with CPU/allocation profiler overhead in both trees.",
+  "results": {
+    "mixed": {
+      "reference": [
+        {
+          "sim": {
+            "mean": 0.9123333344856898,
+            "p95": 2.199999988079071
+          },
+          "draw": {
+            "mean": 1.061833332379659,
+            "p95": 2.399999976158142
+          },
+          "casts": {
+            "SLC": 9,
+            "NAM": 2,
+            "SWP": 2,
+            "DRN": 2,
+            "CLR": 2
+          },
+          "population": [
+            600,
+            600
+          ],
+          "peakHostile": 312,
+          "peakLinks": 124,
+          "peakCores": 4,
+          "damage": [
+            49765.25879368146,
+            414104.7349997919,
+            3609878.197313342,
+            892211.5379238545,
+            17578.552901907264,
+            179189.40477389665,
+            0,
+            0
+          ],
+          "clock": 13.000000000000226,
+          "renderer": "WebGL2",
+          "quality": 1,
+          "errors": [],
+          "allocations": [
+            [
+              "updateSiegeSwarm",
+              31464008
+            ],
+            [
+              "update__base",
+              14454028
+            ],
+            [
+              "drawConvergenceArtillery",
+              11077804
+            ],
+            [
+              "hypot",
+              4785000
+            ],
+            [
+              "drawConvergenceShields",
+              4720984
+            ],
+            [
+              "resolveRocksBase",
+              4391712
+            ],
+            [
+              "segmentDistSq",
+              2884104
+            ],
+            [
+              "applyNabPull",
+              2828260
+            ],
+            [
+              "drawConvergenceHostiles",
+              2228680
+            ],
+            [
+              "responseSteer",
+              2228628
+            ],
+            [
+              "updateArtillery",
+              1704572
+            ],
+            [
+              "resolveRocks",
+              1474824
+            ],
+            [
+              "next",
+              1392820
+            ],
+            [
+              "designDroneDamage",
+              1259308
+            ],
+            [
+              "updateConvergenceWorld",
+              1081680
+            ]
+          ],
+          "cpuSelfMs": [
+            [
+              "(idle)",
+              4417.022000000011
+            ],
+            [
+              "closePath",
+              165.54700000000005
+            ],
+            [
+              "updateSiegeSwarm",
+              164.58
+            ],
+            [
+              "artilleryHex",
+              108.99600000000002
+            ],
+            [
+              "(program)",
+              104.87100000000001
+            ],
+            [
+              "submitDenseSwarm",
+              60.103
+            ],
+            [
+              "update__base",
+              57.87699999999999
+            ],
+            [
+              "resolveRocksBase",
+              41.837
+            ],
+            [
+              "stroke",
+              40.629
+            ],
+            [
+              "responseSteer",
+              36.992999999999995
+            ],
+            [
+              "responseInitEnemy",
+              33.843
+            ],
+            [
+              "updateSpatialGrid",
+              28.677
+            ],
+            [
+              "(garbage collector)",
+              23.032999999999998
+            ],
+            [
+              "arc",
+              19.595
+            ],
+            [
+              "lineTo",
+              19.581
+            ]
+          ]
+        },
+        {
+          "sim": {
+            "mean": 1.0726666673024496,
+            "p95": 2.800000011920929
+          },
+          "draw": {
+            "mean": 1.18866666585207,
+            "p95": 3.300000011920929
+          },
+          "casts": {
+            "SLC": 9,
+            "NAM": 2,
+            "SWP": 2,
+            "DRN": 2,
+            "CLR": 2
+          },
+          "population": [
+            600,
+            600
+          ],
+          "peakHostile": 312,
+          "peakLinks": 124,
+          "peakCores": 4,
+          "damage": [
+            49765.25879368146,
+            414104.7349997919,
+            3609878.197313342,
+            892211.5379238545,
+            17578.552901907264,
+            179189.40477389665,
+            0,
+            0
+          ],
+          "clock": 13.000000000000226,
+          "renderer": "WebGL2",
+          "quality": 1,
+          "errors": [],
+          "allocations": [
+            [
+              "updateSiegeSwarm",
+              32086784
+            ],
+            [
+              "update__base",
+              14552308
+            ],
+            [
+              "drawConvergenceArtillery",
+              12716568
+            ],
+            [
+              "hypot",
+              5472468
+            ],
+            [
+              "resolveRocksBase",
+              4162296
+            ],
+            [
+              "drawConvergenceShields",
+              3934332
+            ],
+            [
+              "segmentDistSq",
+              2687460
+            ],
+            [
+              "applyNabPull",
+              2525624
+            ],
+            [
+              "responseSteer",
+              2326956
+            ],
+            [
+              "drawConvergenceHostiles",
+              2261440
+            ],
+            [
+              "updateArtillery",
+              1933860
+            ],
+            [
+              "next",
+              1802840
+            ],
+            [
+              "designDroneDamage",
+              1779392
+            ],
+            [
+              "resolveRocks",
+              1376508
+            ],
+            [
+              "drawDrone",
+              1278276
+            ]
+          ],
+          "cpuSelfMs": [
+            [
+              "updateSiegeSwarm",
+              213.248
+            ],
+            [
+              "closePath",
+              159.33700000000007
+            ],
+            [
+              "artilleryHex",
+              141.57100000000008
+            ],
+            [
+              "(program)",
+              121.88199999999998
+            ],
+            [
+              "update__base",
+              73.854
+            ],
+            [
+              "responseSteer",
+              56.57499999999999
+            ],
+            [
+              "submitDenseSwarm",
+              47.65200000000001
+            ],
+            [
+              "(idle)",
+              40.332
+            ],
+            [
+              "stroke",
+              34.702
+            ],
+            [
+              "responseInitEnemy",
+              33.861000000000004
+            ],
+            [
+              "updateSpatialGrid",
+              27.054
+            ],
+            [
+              "resolveRocksBase",
+              26.355999999999995
+            ],
+            [
+              "save",
+              26.238000000000003
+            ],
+            [
+              "drawImage",
+              26.086
+            ],
+            [
+              "lineTo",
+              25.194
+            ]
+          ]
+        }
+      ],
+      "working": [
+        {
+          "sim": {
+            "mean": 1.0516666659712792,
+            "p95": 2.700000047683716
+          },
+          "draw": {
+            "mean": 1.1011666675408682,
+            "p95": 2.399999976158142
+          },
+          "casts": {
+            "SLC": 9,
+            "NAM": 2,
+            "SWP": 2,
+            "DRN": 2,
+            "CLR": 2
+          },
+          "population": [
+            600,
+            600
+          ],
+          "peakHostile": 312,
+          "peakLinks": 124,
+          "peakCores": 4,
+          "damage": [
+            49765.25879368146,
+            414104.7349997919,
+            3609878.197313342,
+            892211.5379238545,
+            17578.552901907264,
+            179189.40477389665,
+            0,
+            0
+          ],
+          "clock": 13.000000000000226,
+          "renderer": "WebGL2",
+          "quality": 1,
+          "errors": [],
+          "allocations": [
+            [
+              "updateSiegeSwarm",
+              33595568
+            ],
+            [
+              "update__base",
+              14945596
+            ],
+            [
+              "drawConvergenceArtillery",
+              9701284
+            ],
+            [
+              "resolveRocksBase",
+              5926928
+            ],
+            [
+              "drawConvergenceShields",
+              4852044
+            ],
+            [
+              "hypot",
+              4358956
+            ],
+            [
+              "responseSteer",
+              2916888
+            ],
+            [
+              "applyNabPull",
+              2595788
+            ],
+            [
+              "segmentDistSq",
+              2326944
+            ],
+            [
+              "next",
+              1966752
+            ],
+            [
+              "updateArtillery",
+              1901084
+            ],
+            [
+              "drawConvergenceHostiles",
+              1868140
+            ],
+            [
+              "updateConvergenceWorld",
+              1475012
+            ],
+            [
+              "designDroneDamage",
+              1250884
+            ],
+            [
+              "drawDrone",
+              1179920
+            ]
+          ],
+          "cpuSelfMs": [
+            [
+              "(idle)",
+              4233.847999999999
+            ],
+            [
+              "updateSiegeSwarm",
+              196.1219999999999
+            ],
+            [
+              "closePath",
+              137.24900000000002
+            ],
+            [
+              "(program)",
+              103.254
+            ],
+            [
+              "artilleryHex",
+              102.433
+            ],
+            [
+              "update__base",
+              84.12400000000001
+            ],
+            [
+              "responseSteer",
+              68.584
+            ],
+            [
+              "resolveRocksBase",
+              43.21
+            ],
+            [
+              "drawConvergenceArtillery",
+              41.227
+            ],
+            [
+              "stroke",
+              39.366
+            ],
+            [
+              "arc",
+              33.08800000000001
+            ],
+            [
+              "submitDenseSwarm",
+              27.12899999999999
+            ],
+            [
+              "lineTo",
+              25.270000000000003
+            ],
+            [
+              "drawImage",
+              23.487000000000002
+            ],
+            [
+              "applyNabPull",
+              23.481
+            ]
+          ]
+        },
+        {
+          "sim": {
+            "mean": 1.0653333334128061,
+            "p95": 2.399999976158142
+          },
+          "draw": {
+            "mean": 1.0421666665871938,
+            "p95": 2.300000011920929
+          },
+          "casts": {
+            "SLC": 9,
+            "NAM": 2,
+            "SWP": 2,
+            "DRN": 2,
+            "CLR": 2
+          },
+          "population": [
+            600,
+            600
+          ],
+          "peakHostile": 312,
+          "peakLinks": 124,
+          "peakCores": 4,
+          "damage": [
+            49765.25879368146,
+            414104.7349997919,
+            3609878.197313342,
+            892211.5379238545,
+            17578.552901907264,
+            179189.40477389665,
+            0,
+            0
+          ],
+          "clock": 13.000000000000226,
+          "renderer": "WebGL2",
+          "quality": 1,
+          "errors": [],
+          "allocations": [
+            [
+              "updateSiegeSwarm",
+              31758992
+            ],
+            [
+              "update__base",
+              16059940
+            ],
+            [
+              "drawConvergenceArtillery",
+              10520668
+            ],
+            [
+              "hypot",
+              4260672
+            ],
+            [
+              "resolveRocksBase",
+              3846116
+            ],
+            [
+              "drawConvergenceShields",
+              3671888
+            ],
+            [
+              "applyNabPull",
+              3052168
+            ],
+            [
+              "segmentDistSq",
+              2654676
+            ],
+            [
+              "responseSteer",
+              2626008
+            ],
+            [
+              "drawConvergenceHostiles",
+              1999212
+            ],
+            [
+              "next",
+              1975752
+            ],
+            [
+              "updateArtillery",
+              1933836
+            ],
+            [
+              "resolveRocks",
+              1859720
+            ],
+            [
+              "designDroneDamage",
+              1246720
+            ],
+            [
+              "updateConvergenceWorld",
+              1212792
+            ]
+          ],
+          "cpuSelfMs": [
+            [
+              "updateSiegeSwarm",
+              241.403
+            ],
+            [
+              "closePath",
+              110.345
+            ],
+            [
+              "(program)",
+              99.66399999999999
+            ],
+            [
+              "stroke",
+              79.935
+            ],
+            [
+              "artilleryHex",
+              61.952999999999996
+            ],
+            [
+              "responseSteer",
+              59.87700000000002
+            ],
+            [
+              "submitDenseSwarm",
+              54.847
+            ],
+            [
+              "update__base",
+              51.85
+            ],
+            [
+              "fill",
+              36.934
+            ],
+            [
+              "resolveRocksBase",
+              36.668
+            ],
+            [
+              "updateSpatialGrid",
+              32.824999999999996
+            ],
+            [
+              "lineTo",
+              31.638000000000005
+            ],
+            [
+              "(idle)",
+              30.357
+            ],
+            [
+              "rebuildShieldFields",
+              29.514
+            ],
+            [
+              "arc",
+              28.289
+            ]
+          ]
+        }
+      ]
+    },
+    "stress": {
+      "reference": [
+        {
+          "sim": {
+            "mean": 6.752500000496705,
+            "p95": 18.200000047683716
+          },
+          "draw": {
+            "mean": 3.1861666664481163,
+            "p95": 9.699999988079071
+          },
+          "casts": {
+            "SLC": 10,
+            "NAM": 2,
+            "SWP": 2,
+            "DRN": 2,
+            "CLR": 2
+          },
+          "population": [
+            4000,
+            4000
+          ],
+          "peakHostile": 1800,
+          "peakLinks": 808,
+          "peakCores": 4,
+          "damage": [
+            82409.27361590066,
+            2776707.7263123607,
+            26448388.888607863,
+            37678823.76928307,
+            136486.64619194696,
+            1196589.5495654268,
+            0,
+            0
+          ],
+          "clock": 13.000000000000226,
+          "renderer": "WebGL2",
+          "quality": 1,
+          "errors": [],
+          "allocations": [
+            [
+              "updateSiegeSwarm",
+              112872464
+            ],
+            [
+              "update__base",
+              26056172
+            ],
+            [
+              "hypot",
+              21974992
+            ],
+            [
+              "resolveRocksBase",
+              16000752
+            ],
+            [
+              "drawConvergenceArtillery",
+              13011636
+            ],
+            [
+              "designDroneDamage",
+              11234752
+            ],
+            [
+              "applyNabPull",
+              10166376
+            ],
+            [
+              "responseSteer",
+              7006028
+            ],
+            [
+              "ringDamage",
+              6457188
+            ],
+            [
+              "drawConvergenceShields",
+              6196852
+            ],
+            [
+              "drawConvergenceHostiles",
+              5768220
+            ],
+            [
+              "segmentDistSq",
+              4916100
+            ],
+            [
+              "next",
+              2524004
+            ],
+            [
+              "updateArtillery",
+              2392720
+            ],
+            [
+              "drawResponse",
+              2327252
+            ]
+          ],
+          "cpuSelfMs": [
+            [
+              "updateSiegeSwarm",
+              1772.9239999999998
+            ],
+            [
+              "submitDenseSwarm",
+              508.6139999999998
+            ],
+            [
+              "updateSpatialGrid",
+              364.883
+            ],
+            [
+              "update__base",
+              285.6890000000001
+            ],
+            [
+              "resolveRocksBase",
+              260.9310000000001
+            ],
+            [
+              "artilleryHex",
+              209.29899999999998
+            ],
+            [
+              "closePath",
+              208.35499999999996
+            ],
+            [
+              "responseSteer",
+              194.88900000000004
+            ],
+            [
+              "(program)",
+              187.198
+            ],
+            [
+              "arc",
+              181.20100000000005
+            ],
+            [
+              "designDroneDamage",
+              126.86299999999997
+            ],
+            [
+              "stroke",
+              124.96600000000001
+            ],
+            [
+              "lineTo",
+              95.01099999999998
+            ],
+            [
+              "drawResponse",
+              78.25099999999998
+            ],
+            [
+              "updatePressureBase",
+              77.978
+            ]
+          ]
+        },
+        {
+          "sim": {
+            "mean": 3.4616666686534883,
+            "p95": 7.800000011920929
+          },
+          "draw": {
+            "mean": 1.7308333317438762,
+            "p95": 3.299999952316284
+          },
+          "casts": {
+            "SLC": 10,
+            "NAM": 2,
+            "SWP": 2,
+            "DRN": 2,
+            "CLR": 2
+          },
+          "population": [
+            4000,
+            4000
+          ],
+          "peakHostile": 1800,
+          "peakLinks": 808,
+          "peakCores": 4,
+          "damage": [
+            82409.27361590066,
+            2776707.7263123607,
+            26448388.888607863,
+            37678823.76928307,
+            136486.64619194696,
+            1196589.5495654268,
+            0,
+            0
+          ],
+          "clock": 13.000000000000226,
+          "renderer": "WebGL2",
+          "quality": 1,
+          "errors": [],
+          "allocations": [
+            [
+              "updateSiegeSwarm",
+              114614592
+            ],
+            [
+              "update__base",
+              33070204
+            ],
+            [
+              "hypot",
+              21259652
+            ],
+            [
+              "resolveRocksBase",
+              15593068
+            ],
+            [
+              "drawConvergenceArtillery",
+              12421652
+            ],
+            [
+              "applyNabPull",
+              11471332
+            ],
+            [
+              "designDroneDamage",
+              10762840
+            ],
+            [
+              "ringDamage",
+              7604496
+            ],
+            [
+              "drawConvergenceHostiles",
+              7341408
+            ],
+            [
+              "drawConvergenceShields",
+              7082148
+            ],
+            [
+              "responseSteer",
+              6591948
+            ],
+            [
+              "segmentDistSq",
+              5964864
+            ],
+            [
+              "submitDenseSwarm",
+              3506820
+            ],
+            [
+              "updateArtillery",
+              2556604
+            ],
+            [
+              "next",
+              2425672
+            ]
+          ],
+          "cpuSelfMs": [
+            [
+              "updateSiegeSwarm",
+              893.9270000000005
+            ],
+            [
+              "submitDenseSwarm",
+              277.1199999999999
+            ],
+            [
+              "(program)",
+              174.17300000000003
+            ],
+            [
+              "updateSpatialGrid",
+              157.47799999999998
+            ],
+            [
+              "update__base",
+              136.44
+            ],
+            [
+              "resolveRocksBase",
+              131.072
+            ],
+            [
+              "closePath",
+              130.22
+            ],
+            [
+              "arc",
+              120.15699999999997
+            ],
+            [
+              "artilleryHex",
+              113.64
+            ],
+            [
+              "responseSteer",
+              112.786
+            ],
+            [
+              "(idle)",
+              106.221
+            ],
+            [
+              "designDroneDamage",
+              93.281
+            ],
+            [
+              "updatePressureBase",
+              56.74999999999999
+            ],
+            [
+              "stroke",
+              41.486000000000004
+            ],
+            [
+              "applyNabPull",
+              33.981
+            ]
+          ]
+        }
+      ],
+      "working": [
+        {
+          "sim": {
+            "mean": 3.0811666676402094,
+            "p95": 6.400000035762787
+          },
+          "draw": {
+            "mean": 1.5379999987284343,
+            "p95": 2.5
+          },
+          "casts": {
+            "SLC": 10,
+            "NAM": 2,
+            "SWP": 2,
+            "DRN": 2,
+            "CLR": 2
+          },
+          "population": [
+            4000,
+            4000
+          ],
+          "peakHostile": 1800,
+          "peakLinks": 808,
+          "peakCores": 4,
+          "damage": [
+            82409.27361590066,
+            2776707.7263123607,
+            26448388.888607863,
+            37678823.76928307,
+            136486.64619194696,
+            1196589.5495654268,
+            0,
+            0
+          ],
+          "clock": 13.000000000000226,
+          "renderer": "WebGL2",
+          "quality": 1,
+          "errors": [],
+          "allocations": [
+            [
+              "updateSiegeSwarm",
+              113915248
+            ],
+            [
+              "update__base",
+              27268936
+            ],
+            [
+              "hypot",
+              20714500
+            ],
+            [
+              "resolveRocksBase",
+              15014040
+            ],
+            [
+              "drawConvergenceArtillery",
+              12651092
+            ],
+            [
+              "designDroneDamage",
+              10218556
+            ],
+            [
+              "applyNabPull",
+              9763380
+            ],
+            [
+              "drawConvergenceHostiles",
+              6423712
+            ],
+            [
+              "responseSteer",
+              6259848
+            ],
+            [
+              "drawConvergenceShields",
+              6000064
+            ],
+            [
+              "ringDamage",
+              5932788
+            ],
+            [
+              "segmentDistSq",
+              4293396
+            ],
+            [
+              "drawResponse",
+              2163376
+            ],
+            [
+              "updateArtillery",
+              2163300
+            ],
+            [
+              "next",
+              2097884
+            ]
+          ],
+          "cpuSelfMs": [
+            [
+              "updateSiegeSwarm",
+              798.5440000000003
+            ],
+            [
+              "submitDenseSwarm",
+              228.14200000000002
+            ],
+            [
+              "update__base",
+              148.28799999999998
+            ],
+            [
+              "updateSpatialGrid",
+              145.11700000000008
+            ],
+            [
+              "(idle)",
+              142.47100000000003
+            ],
+            [
+              "arc",
+              133.21599999999998
+            ],
+            [
+              "resolveRocksBase",
+              129.50200000000004
+            ],
+            [
+              "(program)",
+              115.61599999999999
+            ],
+            [
+              "closePath",
+              104.06399999999998
+            ],
+            [
+              "artilleryHex",
+              98.21400000000001
+            ],
+            [
+              "stroke",
+              80.75499999999998
+            ],
+            [
+              "designDroneDamage",
+              73.60999999999999
+            ],
+            [
+              "responseSteer",
+              70.64000000000001
+            ],
+            [
+              "updatePressureBase",
+              36.399
+            ],
+            [
+              "(garbage collector)",
+              32.519
+            ]
+          ]
+        },
+        {
+          "sim": {
+            "mean": 3.469166667262713,
+            "p95": 7.5
+          },
+          "draw": {
+            "mean": 1.5783333326379458,
+            "p95": 2.699999988079071
+          },
+          "casts": {
+            "SLC": 10,
+            "NAM": 2,
+            "SWP": 2,
+            "DRN": 2,
+            "CLR": 2
+          },
+          "population": [
+            4000,
+            4000
+          ],
+          "peakHostile": 1800,
+          "peakLinks": 808,
+          "peakCores": 4,
+          "damage": [
+            82409.27361590066,
+            2776707.7263123607,
+            26448388.888607863,
+            37678823.76928307,
+            136486.64619194696,
+            1196589.5495654268,
+            0,
+            0
+          ],
+          "clock": 13.000000000000226,
+          "renderer": "WebGL2",
+          "quality": 1,
+          "errors": [],
+          "allocations": [
+            [
+              "updateSiegeSwarm",
+              117383316
+            ],
+            [
+              "update__base",
+              35069740
+            ],
+            [
+              "hypot",
+              20540204
+            ],
+            [
+              "resolveRocksBase",
+              14673168
+            ],
+            [
+              "drawConvergenceArtillery",
+              12651108
+            ],
+            [
+              "applyNabPull",
+              11965748
+            ],
+            [
+              "designDroneDamage",
+              10023524
+            ],
+            [
+              "segmentDistSq",
+              7538172
+            ],
+            [
+              "drawConvergenceHostiles",
+              6685924
+            ],
+            [
+              "drawConvergenceShields",
+              6557552
+            ],
+            [
+              "responseSteer",
+              6231952
+            ],
+            [
+              "ringDamage",
+              6031092
+            ],
+            [
+              "next",
+              3966236
+            ],
+            [
+              "updateArtillery",
+              2394720
+            ],
+            [
+              "drawResponse",
+              2360056
+            ]
+          ],
+          "cpuSelfMs": [
+            [
+              "updateSiegeSwarm",
+              933.7129999999997
+            ],
+            [
+              "submitDenseSwarm",
+              295.43399999999997
+            ],
+            [
+              "update__base",
+              167.46899999999997
+            ],
+            [
+              "updateSpatialGrid",
+              150.96400000000003
+            ],
+            [
+              "resolveRocksBase",
+              133.815
+            ],
+            [
+              "arc",
+              120.97999999999998
+            ],
+            [
+              "closePath",
+              114.08500000000002
+            ],
+            [
+              "responseSteer",
+              93.36899999999999
+            ],
+            [
+              "artilleryHex",
+              91.68599999999999
+            ],
+            [
+              "designDroneDamage",
+              90.556
+            ],
+            [
+              "(program)",
+              84.28699999999999
+            ],
+            [
+              "stroke",
+              81.31600000000002
+            ],
+            [
+              "applyNabPull",
+              49.528999999999996
+            ],
+            [
+              "updatePressureBase",
+              41.34
+            ],
+            [
+              "resolveRocks",
+              33.675
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "reference": "a47036f",
+  "digest": "bb689f20cb80d872",
+  "errors": [],
+  "cases": [
+    {
+      "label": "missing",
+      "reads": 12,
+      "writes": 6,
+      "idempotent": true
+    },
+    {
+      "label": "malformed",
+      "reads": 12,
+      "writes": 6,
+      "idempotent": true
+    },
+    {
+      "label": "primitive",
+      "reads": 12,
+      "writes": 7,
+      "idempotent": true
+    },
+    {
+      "label": "partial",
+      "reads": 12,
+      "writes": 7,
+      "idempotent": true
+    },
+    {
+      "label": "legacy",
+      "reads": 12,
+      "writes": 7,
+      "idempotent": true
+    },
+    {
+      "label": "ring",
+      "reads": 12,
+      "writes": 6,
+      "idempotent": true
+    },
+    {
+      "label": "memory",
+      "reads": 12,
+      "writes": 6,
+      "idempotent": true
+    },
+    {
+      "label": "current",
+      "reads": 12,
+      "writes": 6,
+      "idempotent": true
+    },
+    {
+      "label": "invalid-fields",
+      "reads": 12,
+      "writes": 6,
+      "idempotent": true
+    },
+    {
+      "label": "old-audio",
+      "reads": 12,
+      "writes": 6,
+      "idempotent": true
+    },
+    {
+      "label": "read-failure",
+      "reads": 12,
+      "writes": 6,
+      "idempotent": true
+    },
+    {
+      "label": "write-failure",
+      "reads": 12,
+      "writes": 7,
+      "idempotent": true
+    }
+  ]
+}

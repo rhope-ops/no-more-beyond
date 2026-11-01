@@ -1,6 +1,6 @@
 # Rebuild readiness — October 31, 2026
 
-Work in progress. Reference: `a47036f`; main documentation `5d6156f` merged. PR #8 remains stacked on `gpt/art-followups`.
+Engineering readiness checkpoint. Reference: `a47036f`; main documentation `5d6156f` merged. PR #8 remains stacked on `gpt/art-followups`.
 
 ## Save ownership checkpoint
 
@@ -10,9 +10,9 @@ Work in progress. Reference: `a47036f`; main documentation `5d6156f` merged. PR 
 
 Baseline: SMOKE PASS; 48 focused checks PASS. Save checkpoint: SMOKE PASS; deterministic digest `57434db69b158a82` equivalent to `a47036f`. Browser tests use headless Chromium with audio muted.
 
-## Remaining
+## Acceptance
 
-UI/world consolidation and startup assignments; justified legacy ownership and dead-code audit; representative profiling and allocation work; interaction/final validation; localhost and fractal verification. Card migration, balance policy, real-device/human acceptance and publication remain separate. No readiness claim yet.
+Both requested engineering blocks are complete through passing changes and the explicit evidence-based deferrals below. Ready for Claude review and balance/card migration work; human/device acceptance and publication are separate gates. No live artifact was published.
 
 ## UI/world and legacy ownership checkpoint
 
@@ -44,3 +44,51 @@ A solid rock at x=117 was missed by a walk from x=-3 to x=237 with a 1.5-second 
 Also added a live NAM manual-cast ledger check: three admitted cores pay once; automation rejection and full-pool rejection pay nothing. Validation recorded at the checkpoint.
 
 Obstacle checkpoint: 53 focused checks PASS, SMOKE PASS, basic digest EQUIVALENT to `c6cc5ee`. The new obstacle contract intentionally differs from the old code; no claim of equivalence for that defect.
+
+## Current-art performance and allocation review
+
+Final code shares each artillery warning's identical fill/rim geometry: four Path2D objects instead of five per artillery draw, and one full-size hex build per warning instead of two. Fill/stroke order, colors, progress geometry, cell admission and impacts are unchanged. Six Canvas pixel comparisons (271 cells, warning and impact phases) exactly match `433a81d`.
+
+`tests/rebuild/profile.py --ref 433a81d` alternates independent reference/current contexts twice per scene, 1280×720, WebGL2/SwiftShader, current art, 180 warmup + 600 measured 1/60-second ticks. Mixed scene: 600 enemies with ordinary melee, shields, snipers, brains and Batteries. Stress diagnostic: 4,000. All weapon paths are granted rank 3 Planetary; health/NVN are maintained for profiling. These are controlled workload fixtures, not earned-build balance, enemy capacity or player-device FPS. Cast totals, exact damage ledger, population bounds, peak hostile/link/core counts and clock match across all repeats and trees. See `rebuild/profile.json` for source fingerprints, CPU/allocation samples and exact scene populations/activity.
+
+| Scene | Simulation before / after ms (two repeats) | Drawing before / after ms (two repeats) |
+|---|---|---|
+| Mixed | .912, 1.073 / 1.052, 1.065 | 1.062, 1.189 / 1.101, 1.042 |
+| Stress | 6.753, 3.462 / 3.081, 3.469 | 3.186, 1.731 / 1.538, 1.578 |
+
+The mixed mean simulation difference is +6.6%, above the nominal 5% noise guide, but pair differences oppose one another and the unchanged reference varies by 17.6%. The stress reference has a large first-run outlier. The final change contains no simulation edits. These samples do not establish a causal simulation regression or speedup; the ranges are preserved rather than hiding the outlier. Mixed drawing improves about 4.8% in the mean, within the documented ±15% drawing noise. No overall rendering speedup is claimed.
+
+Sampled temporary bytes attributed to `drawConvergenceArtillery` fall from 11.08/12.72 MB to 9.70/10.52 MB in mixed combat (about 15% mean), but remain about 12.7 MB in stress. These are stochastic cumulative allocation estimates including collected objects, not retained heap or leak evidence. The enemy loop remains the largest sampled allocation attribution; arithmetic/native boxing cannot be assigned to a specific reusable object from that attribution alone. An experimental coordinate lookup table was rejected: it was faster in drawing but increased sampled temporary allocation, and is absent from final code.
+
+Required `tools/bench.py bmr-4000` runs were executed twice before and twice after. Early before sim/draw: 4.74/.76 and 4.15/.68 ms; later after: 9.13/1.36 and 7.50/1.17. This prompted a new exact built-in comparison in reference/current/current/reference order, one reused muted browser and fresh contexts: reference 4.03/.65 and 4.81/.80; current 3.92/.65 and 3.93/.67. No regression is demonstrated by the contemporary alternating comparison. The earlier slow samples remain in `bench/results/rebuild-*-v48.json`. No simulation speedup is claimed. The v37 README baseline (15.08/3.84) comes from a different session/environment and cannot establish a percentage improvement. `rebuild/rifle-paired.json` preserves the full contemporary data.
+
+### Performance dispositions
+
+| Remaining proposal | Evidence and reason to defer |
+|---|---|
+| Pool hostile sniper, passive sniper/reflection projectiles | The mixed scene exercises ranged rounds; they do not dominate the sampled allocation list. Hostile/reflection admission has existing hard budgets; passive sniper has a timer/lifetime bound rather than a hard array cap. Adding cross-owner pool reset/recycle contracts without an isolated dominant allocation would add stale-hit/source-field risk. Reflection-heavy advanced-card tuning remains a separate controlled diagnostic after Claude's specialization migration. No leak or pooling speedup is claimed. |
+| Pool NAM cores and sweep descriptors; replace bounded filter counters | Four core peaks are exercised and casts/damage repeat exactly. These admissions are cooldown-driven and small compared with per-enemy work. Current samples do not justify new cached-count invariants or more reset state. Keep existing hard runtime budgets; reconsider if advanced-card profiling isolates a material cost. |
+| Scratch buffers for other ring queries | DRN already uses `drnScratch`; other queries may nest through damage/kill callbacks. A shared buffer could corrupt collision order. No additional safe caller dominates the current profile enough to justify that risk. |
+| Dirty-only grid, enemy specialization, BMR broad phase | Grid/radius/boss-list and collision ordering contracts remain live. The current rifle and mixed samples show no stable new regression; these are larger independent optimizations requiring a separate equivalence experiment, not cleanup prerequisites. No gameplay limits changed. |
+| Adaptive resolution and real-device draw fidelity | Current hysteresis cuts quality only below 58 FPS and recovers at 60 with CPU headroom. It does not cut quality to chase 144 Hz. Retuning needs fresh foreground real-device measurements under the approved 60 FPS floor; rejected capacity tests cannot supply them. Human warning/HUD/door clarity and compositor/GPU cost remain unaccepted. |
+
+## Integration and final validation
+
+- SMOKE PASS. Basic deterministic digest `57434db69b158a82`, EQUIVALENT to `433a81d`.
+- 55 focused response/cleanup checks PASS, no page errors. Includes exact NAM reserve→fuel→detonation pickup→collection accounting, repeat non-duplication, payment/admission, Conclave recovery/takeover, artillery terrain/Interdict/contraction/overlap and committed-probe preservation, intelligence transitions, boss run-average behavior, alerts and live Spire gating.
+- All seven broad scenarios repeat-stable in both trees and equivalent to `a47036f`: saves, skills, bosses, finale, cards, OVR and draw. This does not claim the new blocked-walk contract matches the defective old code; that has its own fail-before/pass-after evidence.
+- Twelve save traces match every intermediate write and final state; six artillery warning/impact images are pixel-identical.
+- Executable conformance checks: {'PASS': 76, 'MANUAL': 4}; no blocking checks/page errors. Four Force-limit policies remain explicitly MANUAL. Built/hard source-claim mapping remains {'MANUAL': 201, 'PASS': 59}; this broader manual inventory is not a set of automated passes. Retired limits were not restored. Generated historical design-rules reports were not overwritten.
+- Early fractal: first playback 1533.5 ms, DOMContentLoaded 3618.9 ms with catalog delayed 1.5 seconds. Pause/resume, reduced motion and hidden-menu checks pass. These local timings do not guarantee deployed loading speed.
+- Existing localhost playtest responds HTTP 200: http://127.0.0.1:61778/index.html. No visible browser was opened. All browser launches muted.
+
+Normal-start scripted diagnostic (landing animation skipped, first earned offer selected, .1-second steps; no granted cards/invulnerability/refill): defeat at 84.9 simulated seconds, level 3, 164 kills, peak 544 enemies. NVN ledger: 100 initial + 31.85978479 collected − 75 spent = 56.85978479, error 0. No boss reached. Sparse/cold draw samples from this controller are not used for performance conclusions. The result does not establish human survivability or balance.
+
+## Handoff gates
+
+1. Claude reviews/merges PR #8 (still stacked on `gpt/art-followups`) and migrates cards using `docs/tasks/combat-card-migration.md`. Card source/generated text and all per-rank values are untouched here.
+2. Balance decisions: Force-limit reconciliation, NAM/Tidal Lock/Delta P specialization wording/effects, provisional aggression/intelligence/boss warning/damage and emergence staging. O-39 remains exploratory. No invented rank tables or enemy caps.
+3. Human/device acceptance: earned builds, warning/escape readability under clutter, boss grace/deadline, HUD/player/door art, audio and foreground 60 FPS with headroom. Scripted fixtures are not approval of these items.
+4. Publication: Claude only, after review and acceptance. No release/version bump, Card Editor sync or live publication performed.
+
+Remaining structural and performance items each have an explicit disposition above; none is silently counted as implemented. The rejected maximum-upgrade capacity results remain withdrawn. Continue from Claude review/migration and human balance acceptance, not from an unsupported cleanup percentage.

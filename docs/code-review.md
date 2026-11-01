@@ -76,14 +76,14 @@ Each item is committed separately. A session that stops mid-way resumes from the
   - [x] Boss attack geometry/timing/escorts, ordinary rarity staging, Echo rewards/history, engine budgets, arena/automation/elite defaults and per-run weapon timing ownership (2026-10-31). Values retain the effective runtime defaults.
   - [ ] Legacy skill-node gains remain pending live/dead review and Card Editor migration; drawing/presentation constants are intentionally separate. See `docs/audit/cleanup-readiness-2026-10-31.md`.
   - Resolved: CLR/NAM current timings are derived from player ranks/nodes without writing into `GAME`; saved CLR/aura tuning paths migrate. The dead `ringLimits`/`upgradeCaps` tables are gone and engine budgets have one live owner. `siegeRankLimit` caps only precision/fortune/accumulation while `draftAllowed` caps all seven families. The older capture/mass observations are historical; current NAM migration is tracked in `docs/tasks/combat-card-migration.md`. `dilation-model.mjs` OVR state machine is unused (HUD imports only `arc`).
-- [~] 4.3 (NAM, CLR, combat done: 18 of 53 chain functions; see AGENTS.md) Fold each `X` + `X__Module` chain into one readable function per owner file (equivalence-checked), and move the ~43 startup-assigned functions to declarations.
-- [ ] 4.4 Move remaining live functions out of legacy files (`design.js`, `ring.js`, `siege.js`, `relic.js`, `pressure.js`, ...) into owners; `levelCost` (design.js) → drafting/progression owner. Retire `card-copy.js` via a card-text consolidation (it is still live; see 2c).
-- [ ] 4.5 Update CODEMAP after each move.
+- [~] 4.3 Live owner chains consolidated for rebuild readiness. Remaining simulation/clock, cache/search, art-fallback boundaries and startup API bindings are explicitly retained with evidence in `docs/audit/rebuild-readiness-2026-10-31.md`; they are not additional nested wrapper implementations. Further tree/card/module migration is separately deferred.
+- [~] 4.4 Justified legacy owner moves complete for rebuild readiness: progression, save writing, offer UI, Spires, critical/manual-aim formulas and bosses now have clear owners. Remaining coherent legacy subsystems, schema snapshots, art fallbacks and live card-copy providers have explicit evidence-based deferrals in `docs/audit/rebuild-readiness-2026-10-31.md`. Claude handles the later card-text migration; no live provider retired.
+- [x] 4.5 CODEMAP regenerated after each owner move; cache keys updated.
 
 **5. Performance and fixes**
 - [~] 5.1 (v47: enemy-shot halo skipped above `GAME.presentation.hostileGlowLimit` = 600 shots; headless microbench at 1,800 shots: 13.4 → 6.1 ms per draw at 1080p, 16.7 → 7.6 ms at 4K, −54%; the single-pass rewrite alone saved nothing, the halo was the whole cost; pixel-identical below the limit. Next suspect: swarm draw.) Late-game draw cost (15 ms/frame at 7–10k enemies + 1,800 enemy shots on a 4K screen). Use the user's Shift+P draw breakdown; suspects: v39 enemy-shot halo (second wide stroke), swarm draw. Prefer reduced fidelity over frame loss.
-- [ ] 5.2 GPT audit top items (docs/audit/performance.md): batch canvas state changes; specialise common enemy update; BLK broad-phase; dirty-list grid; DRN (partly done in v42).
-- [ ] 5.3 Allocation review items: pool sniper/reflection projectiles, scratch buffers for other `ringList` callers, pool NAM cores and sweep descriptors, replace `.filter().length` counters.
+- [~] 5.2 Current-art mixed/stress CPU and allocation profiles complete; shared artillery geometry removes duplicated work. Larger collision/grid/specialization proposals have measured, explicit deferrals in the rebuild audit. Original GPT audit top items (docs/audit/performance.md): batch canvas state changes; specialise common enemy update; BLK broad-phase; dirty-list grid; DRN (partly done in v42).
+- [~] 5.3 Allocation review complete for rebuild readiness; mixed artillery temporary sampling improves, with pooling/scratch/count proposals explicitly deferred by cost and reentrancy/reset risks in the rebuild audit. Original review items: pool sniper/reflection projectiles, scratch buffers for other `ringList` callers, pool NAM cores and sweep descriptors, replace `.filter().length` counters.
 
 
 A full rewrite is not recommended: the game works, and incremental consolidation removes most of the cost with far less regression risk.
@@ -108,7 +108,7 @@ A full rewrite is not recommended: the game works, and incremental consolidation
 
 - [x] Hardware maximum-upgrade/doubled-emission sprite capacity sweep (RTX 3080, near-4K), including true invulnerability confirmation and raw sprite counts. See `docs/audit/sprite-capacity-2026-10-31.md`; no production enemy cap changed.
 
-**Current priority (Tyler, 2026-10-31):** Sprite-capacity results are withdrawn from gameplay planning because the test conditions were rejected. Resume cleanup for balance/card readiness: 4.2 tuning/default versus run-state ownership, competing caps, then 4.3/4.4 consolidation, reliable regression baseline and representative performance work.
+**Earlier priority (Tyler, 2026-10-31; disposition below):** Sprite-capacity results are withdrawn from gameplay planning because the test conditions were rejected. Resume cleanup for balance/card readiness: 4.2 tuning/default versus run-state ownership, competing caps, then 4.3/4.4 consolidation, reliable regression baseline and representative performance work.
 
 **Cleanup checkpoint (2026-10-31):** boss spawn chain folded, live boss attacks moved into `system-bosses.js`, pause behavior moved into its UI owner, first-load menu fractal fixed. 46 targeted checks pass; seven repeated scenario pairs match `49fc53a`; conformance 76 PASS / four explicit MANUAL Force-policy reviews / zero FAIL. Remaining 4.3/4.4 legacy work and 5.3 allocation work are still open.
 
@@ -119,3 +119,10 @@ A full rewrite is not recommended: the game works, and incremental consolidation
 - [x] Rebuild block 1 UI/world chains and justified owner moves: offers/bank/performance/pause, Spire ownership, terrain/style/wall/radius, save writing, critical/manual-aim formulas and rank admission consolidated; two verified dead renderers removed. Remaining clock/cache/fallback/compatibility bindings have concrete evidence and deferrals in the rebuild audit. No card-copy retirement.
 
 - [x] Confirmed artillery walking-route defect: test the complete route against live terrain rather than only the starting bucket; regression reproduced before fix. NAM manual admission/payment ledger added. 53 focused checks, smoke and unaffected basic equivalence pass.
+
+- [x] Rebuild block 2 current-art profiling: controlled 600-enemy mixed scene and separate 4,000-enemy diagnostic, repeat-state/ledger checks, allocation review, exact warning/impact pixels and contemporary alternating rifle comparison. No device FPS/capacity or causal simulation-speedup claim. See the rebuild audit for noisy sample ranges and retained slow samples.
+- [x] Confirmed duplicate artillery geometry removed; coordinate caching rejected after higher sampled allocation. No balance, collision, targeting, resource or committed-attack change in the renderer.
+
+**Current handoff:** engineering readiness is checked against the final validation/evidence in `docs/audit/rebuild-readiness-2026-10-31.md`. Remaining work is Claude review/card migration, explicit balance decisions, human/device acceptance and Claude publication. Historical unchecked proposals above are not silently counted as implemented; their readiness dispositions are in the audit.
+
+- [x] Final readiness checks: smoke; 55 focused checks; seven repeated reference scenarios; basic equivalence; twelve save traces; six exact artillery pixel phases; conformance; early-fractal lifecycle; normal-start resource ledger and localhost link. Detailed references, noisy performance samples, manual reviews and next-stage gates are in the rebuild audit.
