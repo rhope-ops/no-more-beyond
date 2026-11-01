@@ -10,12 +10,21 @@ After installing the pack locally:
 
 ```sh
 python3 tools/music/install_asset_pack.py /path/to/Core_Collapse_Integration_Audio.zip
-node --test tests/music/runtime.test.mjs
-python3 tools/music/audit_assets.py
+python3 tools/music/preflight.py
 python3 -m http.server 8000
 ```
 
 Open `http://localhost:8000/previews/music-lab.html`. The harness lets you compare original/reworked aggression, independently adjust layers, seek, solo, simulate music states and export a draft. This is an integration test tool, not the finished artifact editor. A selected local audio folder is an alternative to serving the assets from the repository.
+
+## Claude’s next steps
+
+1. Read `AGENTS.md` and `docs/music/claude-handoff.md` before touching existing game files.
+2. Resolve the audio-upload approval gate; alternatively install the linked pack locally to review without uploading it. Run the preflight above (Python 3, Node 18+, FFmpeg; no model or package installation required).
+3. Wire `music/game-adapter.mjs` into the existing game using the handoff’s exact lifecycle hooks. Consume explicit normalized aggression; do not derive a replacement gameplay rule.
+4. Build the Music Editor artifact around the shared engine, schema and revision operations. Keep r2 as an auditionable draft until approved.
+5. Run the repository-required game smoke and audio-enabled performance checks. Keep this PR draft until those integration checks and review are complete. Merging and live publication remain separate actions.
+
+The preflight verifies only the music package. It does not establish a successful full-game integration.
 
 ## Regenerating audio
 

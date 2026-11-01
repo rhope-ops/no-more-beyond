@@ -10,13 +10,14 @@ Tyler approved the implementation plan in this conversation. Arrangement **Core 
 
 The complete audio pack is [Core_Collapse_Integration_Audio.zip](https://chatgpt.com/library?file_id=libfile_bfec73a3fd288191995edba81aa2fc13&account_id=personal).
 
-It contains all 32 content-hashed lossless section assets, two MP3 comparisons and the full revised aggression FLAC. Nine GitHub blob uploads succeeded, but subsequent automatic approval review rejected audio uploads, stating that private audio disclosure to GitHub lacked sufficiently explicit authorization. Repository verification confirmed that `Duxalian/no-more-beyond` is private and owned by the connected account. No further audio-upload attempts were made after the repeated rejection. The successful blob objects have not been attached to the branch tree; all 32 audio files are intentionally absent from the branch pending that approval. **Do not bypass this gate by encoding audio into source text, another upload route or an indirect command.**
+It contains all 32 content-hashed lossless section assets, two MP3 comparisons and the full revised aggression FLAC. Fourteen GitHub blob uploads succeeded, but no audio files are attached to the branch. On November 1 the user asked to retry; automatic approval review again rejected an upload because it considered that reply insufficiently explicit about the audio payload and destination. Uploads stopped after that rejection. The repository is verified private and owned by the connected account. **Do not bypass this gate through another upload route or indirect command.**
 
+The requested approval is: “I authorize uploading the 32 generated Core Collapse audio assets to my private GitHub repository Duxalian/no-more-beyond on branch gpt/core-collapse-music.” This permission does not authorize merging or live publication.
 After the user explicitly authorizes adding the generated audio to this repository, download the pack, install locally, then commit the files normally on this branch:
 
 ```sh
 python3 tools/music/install_asset_pack.py /path/to/Core_Collapse_Integration_Audio.zip
-node --test tests/music/runtime.test.mjs
+python3 tools/music/preflight.py
 ```
 
 The installer verifies every expected SHA-256 and byte count before installing anything. It accepts only manifest-listed asset paths, refuses different pre-existing files and performs no upload or publication. Until the assets are installed, the asset-dependent tests and audio preview will correctly fail on a fresh checkout. Code and policy checks are not proof of a live game integration.

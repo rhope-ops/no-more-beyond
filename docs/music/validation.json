@@ -48,6 +48,12 @@
     "repositoryOwnershipVerified": true,
     "repositoryVisibility": "private",
     "reason": "Review required more explicit authorization for private audio asset upload to GitHub.",
-    "separatePackLibraryId": "libfile_bfec73a3fd288191995edba81aa2fc13"
+    "separatePackLibraryId": "libfile_bfec73a3fd288191995edba81aa2fc13",
+    "unattachedBlobObjects": 14,
+    "latestAttempt": "2026-11-01: retry requested; automatic review rejected one upload as insufficiently explicit payload/destination authorization; no further audio uploads attempted."
+  },
+  "preflight": {
+    "command": "python3 tools/music/preflight.py",
+    "scope": "19 music regression tests and full decoding of 32 local assets; does not certify a fresh GitHub checkout while audio remains absent."
   }
 }
