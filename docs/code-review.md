@@ -113,3 +113,5 @@ A full rewrite is not recommended: the game works, and incremental consolidation
 **Cleanup checkpoint (2026-10-31):** boss spawn chain folded, live boss attacks moved into `system-bosses.js`, pause behavior moved into its UI owner, first-load menu fractal fixed. 46 targeted checks pass; seven repeated scenario pairs match `49fc53a`; conformance 76 PASS / four explicit MANUAL Force-policy reviews / zero FAIL. Remaining 4.3/4.4 legacy work and 5.3 allocation work are still open.
 
 - [x] Consolidation round 2: declared `levelCost` in its owner; folded finale, powerup, sound and record-run chains (six helpers removed, 26 to 20 precise declarations in weapon/system owners). Baseline `a8393b7` equivalence and repeated scenarios pass. Evidence: `docs/audit/consolidation-round2-2026-10-31.md`.
+
+- [x] Rebuild block 1 save compatibility: single owner, exact six-read/intermediate-write traces match `a47036f` across twelve fixtures; repeat investment/refunds idempotent. See `docs/audit/rebuild-readiness-2026-10-31.md`.

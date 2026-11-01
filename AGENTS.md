@@ -79,6 +79,15 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 ## Current task
 <!-- Overwrite this section at every handoff. -->
 
+**GPT rebuild readiness, October 31, 2026. Branch `gpt/combat-systems`, PR #8. In progress.**
+
+- User authorized both structural consolidation and measured performance/integration work through rebuild readiness. No main push, card migration or publication. Main documentation commit `5d6156f` merged without history rewrite. Baseline `a47036f`: SMOKE PASS, 48 focused checks PASS; use `a47036f` for unrelated refactors.
+- Save compatibility consolidated into `system-saves.js`; six snapshots and all historical intermediate writes retained. Twelve exact trace fixtures match `a47036f`, including old/partial/malformed saves and read/write failures. Repeat-load echoes/invested ranks are idempotent. Smoke and basic equivalence pass.
+- Next: UI/world chains and justified owner moves; then representative performance/allocation evidence, interaction and final readiness checks. See `docs/audit/rebuild-readiness-2026-10-31.md`. Work is not complete. Browser tests require elevated process access here and always launch headless with `--mute-audio`.
+- Card source/generated copy untouched. Rejected capacity conclusions remain withdrawn. Four Force policy reviews remain manual.
+
+### Previous consolidation checkpoint (historical)
+
 **GPT consolidation round 2, October 31, 2026. Branch `gpt/combat-systems`, PR #8.**
 
 - User assigned another consolidation round; Claude handles card migration later. Before work, estimated structural cleanup about 75% complete (70–80%), with 6–10 focused engineering/test hours across 3–5 rounds remaining, excluding migration/balance/features. This is a weighted backlog estimate, not line coverage. Initial helper count 45 was an incorrect broad-search count and was explicitly corrected: 26 precise legacy-named helper declarations before this round, 20 after, scoped to weapon/system owners.

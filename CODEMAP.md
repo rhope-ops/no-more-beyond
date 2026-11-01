@@ -103,7 +103,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 22 | `refinement.js` | 4 | 6 | 0 |
 | 23 | `sculpt.js` | 7 | 7 | 0 |
 | 24 | `pressure.js` | 5 | 14 | 0 |
-| 25 | `ring.js` | 38 | 42 | 0 |
+| 25 | `ring.js` | 37 | 41 | 0 |
 | 26 | `relic.js` | 21 | 30 | 0 |
 | 27 | `siege.js` | 8 | 22 | 0 |
 | 28 | `siege-art.js` | 15 | 18 | 0 |
@@ -133,7 +133,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 52 | `system-world.js` | 29 | 56 | 0 |
 | 53 | `system-combat.js` | 10 | 21 | 0 |
 | 54 | `system-bosses.js` | 14 | 8 | 0 |
-| 55 | `system-saves.js` | 4 | 10 | 0 |
+| 55 | `system-saves.js` | 5 | 6 | 0 |
 | 56 | `system-ui.js` | 6 | 15 | 0 |
 | 57 | `index.html (inline core)` | 39 | 57 | 0 |
 
