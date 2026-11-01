@@ -31,6 +31,8 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 
 ## Plan and progress
 
+- [x] November 1 DRN elite-first targeting regardless of family, immune-target behavior, conventional base/NVN enhancement, perfect following and no missile interception recorded online. Health/distance ordering remains O-44. Next: CLR.
+
 - [x] November 1 NAM base grenade/NVN magnetism, detonation fuel/conservation, collision, automatic detonation and Mythic-only extra cores recorded; SWP rapid feedback/provisional stages and shorter later barrage impact times recorded. Next: DRN; implementation/editor migration pending.
 
 - [x] November 1 SWP/DRN targeting attribution corrected; boundary waste/two overlays, reactive red→amber/yellow→green interception and conventional free pre-NVN active recorded online. Next: NAM. No gameplay/card changes.

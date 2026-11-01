@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 1, 2026: DRN consistent elite priority and barrier boundaries
+Tyler superseded ranged-only targeting: highest-health elite furthest from the player regardless of family, then ranged enemies. Both health/distance criteria are retained; their ordering when they disagree remains O-44. DRN targets immune enemies rather than recognizing immunity before firing; earlier upgrade-awareness wording requires explicit reconciliation. Base DRN has free sniper/conventional damaging laser perimeter; NVN adds projectile destruction and stronger damage/slowing. Perimeter follows the player perfectly without lag. It destroys crossing ordinary rounds but cannot intercept artillery missiles, cancel ground-impact zones or stop non-crossing inside-origin attacks. No card values, gameplay or publication changed.
+
 ## November 1, 2026: NAM grenade/NVN progression and rapid SWP safety feedback
 Tyler defined pre-NVN NAM as a powerful thrown grenade; NVN activation adds its magnetic pull/siphon. Siphoned fuel drops at automatic detonation, with no manual detonation. Internal extraction reduces the same enemy's later NVN kill reward; EXP remains unchanged. Pull respects terrain/Needle collision. NAM has one core until a Mythic: the described second core launches slightly later and arcs randomly near the first. Exact delay/separation and incidental overlap accounting remain open; ordinary extra-core gains require migration, not new invented card values.
 
