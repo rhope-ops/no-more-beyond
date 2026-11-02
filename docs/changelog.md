@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: opening artillery targets and Hierarch migration
+[APPROVED provisional tuning] (Tyler, Nov 2): first barrage approximately 9–12 impact cells total, 3-second warning at normal world speed, gradual time-based escalation over the first two minutes; exact ramp/endpoints remain open. [APPROVED] (Tyler, Nov 2): NAM progressively severs links during siphoning and clears eligible remaining links at detonation; either endpoint inside the blast qualifies, crossing segment alone does not. Exclusive ownership and physical fusion replace takeovers/nested brains; elite Hierarchs may enslave elites, ordinary Hierarchs may not. Siphon efficiency unchanged; defensive/recovery/reacquisition rules still open. Docs only; no gameplay tuning applied.
+
 ## November 2, 2026: new soundtrack in game
 Tyler: runs play Core Collapse (newest), Kaleidoscope or Tidal Dominion; Indivisible plays Siege Mind. Old soundtrack files, the boss stinger and superseded song versions deleted. §14 Soundtrack and O-23 updated.
 
