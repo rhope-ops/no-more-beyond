@@ -1,0 +1,1605 @@
+{
+  "result": "PASS",
+  "verifiedAssets": 264,
+  "manifests": [
+    "celestial-ascendant.r1.json",
+    "core-collapse.draft.json",
+    "core-collapse.published.json",
+    "core-collapse.surge-original.json",
+    "core-collapse.surge-reworked.json",
+    "great-red-silence.r2.json",
+    "indivisible.fracture-unison.json",
+    "indivisible.siege-mind.json",
+    "indivisible.sovereign.json",
+    "jovian-mass.r1.json",
+    "kaleidoscope.r3.json",
+    "tidal-dominion.r1.json"
+  ],
+  "method": "SHA-256, exact byte count, complete decode; exact frames for FLAC, within 3 ms (engine tolerance) for Opus",
+  "assets": {
+    "celestial-ascendant/drums-0-3399a3b6a365.opus": {
+      "sha256": "b371e103f4dd25655fb2b18fc9ce7e4799393089b5882766eb31ad71a3357d24",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 188670
+    },
+    "celestial-ascendant/bass-0-4a4673829115.opus": {
+      "sha256": "d9682f5ee3abc6876502a27af31f809364a34854552f6977541c9095f5d31f95",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 209845
+    },
+    "celestial-ascendant/harmony-0-6f4c7084f1bf.opus": {
+      "sha256": "3786f20d79ce28518b8aa596d47ad626515d2b8524fdfdc345bbce3f0a8f37e3",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 249211
+    },
+    "celestial-ascendant/theme-0-bf5524cde24d.opus": {
+      "sha256": "f4dc233e0aa5d50e67e48579fe7afde6bde0bf8213724c4c7a3ef5af38ae2c52",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 169633
+    },
+    "celestial-ascendant/aggression-0-203388fb6103.opus": {
+      "sha256": "6b5950d66db796ba669321bd72a9a74d6f57aa08e39437adc65edc85139fa936",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 129121
+    },
+    "celestial-ascendant/drive-0-790ccb618faf.opus": {
+      "sha256": "11740a8d7d4aed523dc71e6ccb3ffff8364b28743d32412c6e67deeaab3d101a",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 180774
+    },
+    "celestial-ascendant/space-0-84c792171170.opus": {
+      "sha256": "ae314971092a03b53d986cde9910b431f826342e05086800023d94f65192b79e",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 185596
+    },
+    "celestial-ascendant/drums-1-658f6edf98ab.opus": {
+      "sha256": "8de11975527d8ae95793e7c89fb757f9bb0c72c64ba1aaf70c68d29aa5371b2c",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 187610
+    },
+    "celestial-ascendant/bass-1-60eafb378b7c.opus": {
+      "sha256": "55d7dd2a5a661c70b85c20c0b11da4a3c98b1500ec910c3f94e9a96e02acea5b",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 209413
+    },
+    "celestial-ascendant/harmony-1-cb929e253198.opus": {
+      "sha256": "b47a878b83ec9a4221d4b6ff70be2271f7e8b14461027544a186c728d119e92b",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 249461
+    },
+    "celestial-ascendant/theme-1-0f1543dadb6a.opus": {
+      "sha256": "4c85917f168a6c8c43491aabc090c6337d63b23c57e82b5ad0555534f34454b1",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 169601
+    },
+    "celestial-ascendant/aggression-1-b204505940c6.opus": {
+      "sha256": "8f4dfbf5ffef72e72c3742c2c4be8ef86e90b4b8df59671d6b5332069889eee9",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 129124
+    },
+    "celestial-ascendant/drive-1-f9da4d7718cc.opus": {
+      "sha256": "aa6fd24e65d66a956d3242deab3c866bb567bd8f1b2d7f03441bc8d89e144dc7",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 180408
+    },
+    "celestial-ascendant/space-1-f9e800519322.opus": {
+      "sha256": "a163ae7def475aa1d723b023cb167baac3a81c7118ccd1c01afa8a22572f5e1c",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 185749
+    },
+    "celestial-ascendant/drums-2-7299198e493c.opus": {
+      "sha256": "ca879ec136347e507046d5ab670f335da33edce2d73515d23850386f03d4986a",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 188147
+    },
+    "celestial-ascendant/bass-2-4dec73853a0d.opus": {
+      "sha256": "bd9422ef12fad004f54c05bae134c2dc6f6a883622c1f1d6bde82a24783d3d5d",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 209119
+    },
+    "celestial-ascendant/harmony-2-94aaae4c5ac7.opus": {
+      "sha256": "e4b0b5cf4f634ea2916ecaa972c9bdcb29c686fe887b095938cc02843dd105e6",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 249666
+    },
+    "celestial-ascendant/theme-2-7148dd767fac.opus": {
+      "sha256": "2ef19f29c5fb42fc0084f5e5e7801630a2b946f53302b4faba653a5f1eadcb94",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 169560
+    },
+    "celestial-ascendant/aggression-2-e4763887aabc.opus": {
+      "sha256": "68ac64b9dc5f983674cfa79976cb688ef350693143ad2ae705aa4d446fef965c",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 129133
+    },
+    "celestial-ascendant/drive-2-b312a50a1565.opus": {
+      "sha256": "c6eed57edf05f69d83533beba042fce8be474d075b289e8391be93210fa93745",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 181055
+    },
+    "celestial-ascendant/space-2-21da27639cf6.opus": {
+      "sha256": "265780e12732ad4e4a55ab1710a96744473363d45c72acb487fe44c6ef8a0c04",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 186018
+    },
+    "celestial-ascendant/drums-3-bcc84dca0d0b.opus": {
+      "sha256": "bbe6fa00d47f31f01d5aff7b16f4b68457d67fa0d41a007449e853e300b74c54",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 188016
+    },
+    "celestial-ascendant/bass-3-0589bcb32945.opus": {
+      "sha256": "96c0e69f74efcd0e62ec240b464978948b5829b3a987509de9b1d9b019dc46af",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 209073
+    },
+    "celestial-ascendant/harmony-3-94aaae4c5ac7.opus": {
+      "sha256": "6e2f67585f1de8d822b810ad64d4af8fc2aba6fdd3179c25241ed24beba9a559",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 249666
+    },
+    "celestial-ascendant/theme-3-9cf64970c83f.opus": {
+      "sha256": "c5cb8d0f1977a872c2da4ff1383c4fade68dbb8bc26be202f18e96c5f5b08bb9",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 169576
+    },
+    "celestial-ascendant/aggression-3-da2fd9d4128a.opus": {
+      "sha256": "34e56e690e70a38664d154e1aa1adcfdc98aec7ea547d066ed19486905483f8d",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 129139
+    },
+    "celestial-ascendant/drive-3-037a3ad0d77c.opus": {
+      "sha256": "27ce992d9a7a7d4ea560464cfd06ff9619001269cf2974bd42153e85fb825036",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 180712
+    },
+    "celestial-ascendant/space-3-73fc12e63b3f.opus": {
+      "sha256": "94ebe6febbf1bed9a56ae0a89975969a79d14463d8f4430f05a1b06d4e99ff61",
+      "frames": 747106,
+      "channels": 2,
+      "bytes": 185840
+    },
+    "core-collapse/drums-0-d3a30ec1367a.opus": {
+      "sha256": "cc900dd1a4a3c775bd76ae1f252c4be81987152a4a9f667534756ab8c18dec9e",
+      "frames": 1085538,
+      "channels": 2,
+      "bytes": 272630
+    },
+    "core-collapse/bass-0-26d711030721.opus": {
+      "sha256": "2f911a779b1e141ba127c959bfdbf325ef67ccad00cde8e756e0351b86d67b51",
+      "frames": 1085538,
+      "channels": 1,
+      "bytes": 313652
+    },
+    "core-collapse/harmony-0-efd16369657b.opus": {
+      "sha256": "e64c4b65e67bc54055d501affc8e01f025a44f9a3293f477b47483f6e5734710",
+      "frames": 1085538,
+      "channels": 2,
+      "bytes": 370064
+    },
+    "core-collapse/theme-0-bce2fafc2cf1.opus": {
+      "sha256": "ce148ef8e5a3cb98851503375101c0b25387136db4ed612f53a9597fa304bdbe",
+      "frames": 1085538,
+      "channels": 2,
+      "bytes": 111491
+    },
+    "core-collapse/aggression-v2-0-220651c3e7a8.opus": {
+      "sha256": "8baeb238a21facf4e89ea4a21341156c5b998f0cd89fa0f4ea4a7b2fbdb3e2b1",
+      "frames": 1085538,
+      "channels": 1,
+      "bytes": 201406
+    },
+    "core-collapse/drive-0-9e001cc660ba.opus": {
+      "sha256": "e6e3df0377ba31892f3757904646ffdb5f774987df708fe029eaf8f89599ed3f",
+      "frames": 1085538,
+      "channels": 2,
+      "bytes": 257831
+    },
+    "core-collapse/space-0-4ef238603dcb.opus": {
+      "sha256": "aa9c10c808af3dffe89c01a08dd417a962c766bb338e99d8b2e0fb106ebf7c39",
+      "frames": 1085538,
+      "channels": 2,
+      "bytes": 286622
+    },
+    "core-collapse/drums-1-4279d0c4a0fa.opus": {
+      "sha256": "e4e3d64f8f592effbe774e3bf91a8b0b8a47771801262d9c63abbf07a6ad40bb",
+      "frames": 1085539,
+      "channels": 2,
+      "bytes": 272296
+    },
+    "core-collapse/bass-1-02015e7397f4.opus": {
+      "sha256": "a5bb344e9361ceb6c4c8701845936bf592319285952141b87669cca1fe925446",
+      "frames": 1085539,
+      "channels": 1,
+      "bytes": 336023
+    },
+    "core-collapse/harmony-1-bfabd33a7a6f.opus": {
+      "sha256": "8288d94cb54df1f576eb478446e2b56744169ce7a2bbb5de1a80bf60d86464e4",
+      "frames": 1085539,
+      "channels": 2,
+      "bytes": 372386
+    },
+    "core-collapse/theme-1-543aab23925f.opus": {
+      "sha256": "8c1e497393955aa53d6ec7d20aeb02b187f22f3e0e637a526eb7e92581a55384",
+      "frames": 1085539,
+      "channels": 2,
+      "bytes": 138094
+    },
+    "core-collapse/aggression-v2-1-0fec8f9b2f89.opus": {
+      "sha256": "65329b7a15e6066a5d18d940a3308e64af7e8b202522c2d4988167ad6421637b",
+      "frames": 1085539,
+      "channels": 1,
+      "bytes": 209636
+    },
+    "core-collapse/drive-1-e33c4d6a8c93.opus": {
+      "sha256": "b80cd00a1eb838089de0f179d705dfd79ae1e69573e9cfafc763c2d307ef71bc",
+      "frames": 1085539,
+      "channels": 2,
+      "bytes": 257962
+    },
+    "core-collapse/space-1-22bffc90fa59.opus": {
+      "sha256": "439036bfd6947a13df5b6dea8479616a4a6b5b0de919b3e55e1039cba99dfb76",
+      "frames": 1085539,
+      "channels": 2,
+      "bytes": 288582
+    },
+    "core-collapse/drums-2-3eaab2e9a894.opus": {
+      "sha256": "fa2feca251ff3a49938ff7bf99a9d661fd1c4bf62cc96d6b0ca5446952e22135",
+      "frames": 1085539,
+      "channels": 2,
+      "bytes": 272811
+    },
+    "core-collapse/bass-2-dfc0ce9bf9fd.opus": {
+      "sha256": "8698e976371dd01dbe69c76903a8142923153377403eb30c64fcdd77fb315863",
+      "frames": 1085539,
+      "channels": 1,
+      "bytes": 347472
+    },
+    "core-collapse/harmony-2-fb697324556f.opus": {
+      "sha256": "547f9e785b99620a4012fd027dfae1f69307cd83c32dd2eb674296b5398afb15",
+      "frames": 1085539,
+      "channels": 2,
+      "bytes": 360519
+    },
+    "core-collapse/theme-2-e93034549900.opus": {
+      "sha256": "d5dab115206fc72a07fbd42478ee6d6818ea13654dba43168619c4331e8d764d",
+      "frames": 1085539,
+      "channels": 2,
+      "bytes": 111443
+    },
+    "core-collapse/aggression-v2-2-3a4a0d91bd93.opus": {
+      "sha256": "8f263193af44f5c898d0ab13cf25392c9a8296f4ed7895fadc8b9dc229a71977",
+      "frames": 1085539,
+      "channels": 1,
+      "bytes": 209711
+    },
+    "core-collapse/drive-2-313a3945d130.opus": {
+      "sha256": "d88f1e67b161ad0c12e0c857828dc611316600f73e2923337f6e39034278f6e3",
+      "frames": 1085539,
+      "channels": 2,
+      "bytes": 257773
+    },
+    "core-collapse/space-2-338c7c341d68.opus": {
+      "sha256": "5a3881d3364573681e6de0445bf94986a22c668fdb5b28444ca9b6406bd35210",
+      "frames": 1085539,
+      "channels": 2,
+      "bytes": 298932
+    },
+    "core-collapse/drums-3-d3d51301d06f.opus": {
+      "sha256": "e27b91ef25551c32892f372b6db85e4b0f4cd0b062c11fc10009daa6642a120e",
+      "frames": 1085538,
+      "channels": 2,
+      "bytes": 272571
+    },
+    "core-collapse/bass-3-bb27033cbc8c.opus": {
+      "sha256": "7955c5767fdf16e45feb12d62c89f356e9b4d7743d181ea89e350696e9b48bfe",
+      "frames": 1085538,
+      "channels": 1,
+      "bytes": 319084
+    },
+    "core-collapse/harmony-3-26a4b3512a73.opus": {
+      "sha256": "97dbd9446ed6784dfc08326ccec6ac192e99c005f421e1442bf3ad4e3b6f155e",
+      "frames": 1085538,
+      "channels": 2,
+      "bytes": 365728
+    },
+    "core-collapse/theme-3-620240a74e23.opus": {
+      "sha256": "a7f11af47341355b58247642523d98ee84576c7c7712eb9f0abf3060f9f3d733",
+      "frames": 1085538,
+      "channels": 2,
+      "bytes": 143398
+    },
+    "core-collapse/aggression-v2-3-e6886def2d05.opus": {
+      "sha256": "700bb1d85c88683819c5e51c44716927d7c20fc4d643599972e3da6ff2cb123e",
+      "frames": 1085538,
+      "channels": 1,
+      "bytes": 207880
+    },
+    "core-collapse/drive-3-fe9659a44156.opus": {
+      "sha256": "08daed6c7e201577c783b1694c8bf98d79593ee11142f3d266dd5f0bdf46eeec",
+      "frames": 1085538,
+      "channels": 2,
+      "bytes": 258217
+    },
+    "core-collapse/space-3-ed504a6f7df6.opus": {
+      "sha256": "81ee687eba8e29f9db05e9976b9b798c999b7223498c607a52d6f5c2406f4140",
+      "frames": 1085538,
+      "channels": 2,
+      "bytes": 294533
+    },
+    "core-collapse/aggression-0-f7b8ca1984cf.opus": {
+      "sha256": "e0a497a37df0dd315a0b9f5abcd9f73d9d761119cdcfb4c310f0fe57b5ba93d5",
+      "frames": 1085538,
+      "channels": 1,
+      "bytes": 224854
+    },
+    "core-collapse/aggression-1-74cad26c0077.opus": {
+      "sha256": "e715f7330206a9ad775261c3efa374c3293084cf97e56b0a2ae73135791a4be9",
+      "frames": 1085539,
+      "channels": 1,
+      "bytes": 226530
+    },
+    "core-collapse/aggression-2-f6dcdcbd4d84.opus": {
+      "sha256": "f7e69788b7e8449294564daafa2a28b35c8daed6da4eb340a140cd5647b5e2ee",
+      "frames": 1085539,
+      "channels": 1,
+      "bytes": 225931
+    },
+    "core-collapse/aggression-3-04daa0194880.opus": {
+      "sha256": "a2544aef52126216cda29806c0a827f2647e0413d2741d63f809102b052a4031",
+      "frames": 1085538,
+      "channels": 1,
+      "bytes": 226750
+    },
+    "core-collapse/collapse-surge-0-ed83bfbc6b66.opus": {
+      "sha256": "8fac33f4d5f407eb9877c83ccc0bc762c6edff4595761c30e2f1f9c775fa3412",
+      "frames": 1085538,
+      "channels": 2,
+      "bytes": 162509
+    },
+    "core-collapse/collapse-surge-1-fc861ec6d823.opus": {
+      "sha256": "83c711f422fc5cf767e215c3d7bca638adba77e4b81fe37aa730a0d15299b2f3",
+      "frames": 1085539,
+      "channels": 2,
+      "bytes": 165409
+    },
+    "core-collapse/collapse-surge-2-cd605f6a7625.opus": {
+      "sha256": "10f7f7ce66afb24b8786f86fee77d9f9ee65102231f5485f94b1d5c0a491c78f",
+      "frames": 1085539,
+      "channels": 2,
+      "bytes": 153268
+    },
+    "core-collapse/collapse-surge-3-9fad99ae407c.opus": {
+      "sha256": "d29a5388da034c35673f19452a6bdcbe7eece30da87d1cb77f9a016a9c8cf3a1",
+      "frames": 1085538,
+      "channels": 2,
+      "bytes": 162391
+    },
+    "core-collapse/r4-bass-locked-draft-aggression-0-056899319f19.opus": {
+      "sha256": "c2072373cc8833f5cbf4457842cf5545e49f11812ebaa87807137aee5339fa1d",
+      "frames": 1085538,
+      "channels": 2,
+      "bytes": 203256
+    },
+    "core-collapse/r4-bass-locked-draft-aggression-1-a6f473b8624b.opus": {
+      "sha256": "71149383f3b9a765134f5293813fa2ed3ca464e9c3d3adc590afa6f9518ae26f",
+      "frames": 1085539,
+      "channels": 2,
+      "bytes": 235694
+    },
+    "core-collapse/r4-bass-locked-draft-aggression-2-780bffca86da.opus": {
+      "sha256": "111972ef8c18a902cae883a5e4fd2a7d1f16f37a74ef8ecac9674e90b7a25d38",
+      "frames": 1085539,
+      "channels": 2,
+      "bytes": 197339
+    },
+    "core-collapse/r4-bass-locked-draft-aggression-3-61a76a779bfe.opus": {
+      "sha256": "fa973eb77848fa426521a316f74bd939527cd9a21bcf371ff10ce09ebe2f4b2b",
+      "frames": 1085538,
+      "channels": 2,
+      "bytes": 222234
+    },
+    "great-red-silence/drums-0-e13adc138f1c.opus": {
+      "sha256": "4e4b21999216496d685be1e8452e8066e2b2495e1ed0cbc3f9b653e4aa280697",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 75305
+    },
+    "great-red-silence/bass-0-d0643d0c1144.opus": {
+      "sha256": "f1ac02b9d46dedb0ca89c69d59448286f78540eea2ffa6c0e6a27990e8c7c0b0",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 160963
+    },
+    "great-red-silence/harmony-0-1894537eeb3a.opus": {
+      "sha256": "a86e645fb2b881f5bb5ba01e36b380564475ff82f9570bf3d08b6d41d75f1533",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 236830
+    },
+    "great-red-silence/theme-0-fd6c4a715387.opus": {
+      "sha256": "6300c3649081a522bab21f36a11e3103199e3448996ec6cab66ac1ff3080b3e4",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 265181
+    },
+    "great-red-silence/aggression-0-aeeb645cebf4.opus": {
+      "sha256": "86702e94059880d3de6ee45bb21d56377443471856ad2a373072daba5ed5f892",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 170704
+    },
+    "great-red-silence/drive-0-dd11a655f26f.opus": {
+      "sha256": "c96a62a80e87b5f188e8b891eb1e249410e31a85b0520bb18803cd268d51fdef",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 87852
+    },
+    "great-red-silence/space-0-20686739210b.opus": {
+      "sha256": "f1837629212d9699d00fde01dbcf0496f90aa2e390ce9e4e304ecfd88ed630cf",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 176317
+    },
+    "great-red-silence/drums-1-7bca5ab5b893.opus": {
+      "sha256": "9243005c3fba1be114e0100409e8c94503c45c7299c4576b4f6eb9dcd9b1ad78",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 75419
+    },
+    "great-red-silence/bass-1-efe433a198a1.opus": {
+      "sha256": "bf6037e2f57bcd27943969299a0c2aaa7d963a4dbbaf233697d9712b8ad645de",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 160990
+    },
+    "great-red-silence/harmony-1-7dadefe5aead.opus": {
+      "sha256": "3b857d2f5177db4092341729da056aaa60812cabb7c6fe3dadc2c3c084e315b0",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 236779
+    },
+    "great-red-silence/theme-1-b736bd3c7eb8.opus": {
+      "sha256": "37be36e3764fcfa50f401b33e6b63b490816ccab15c4e2b9ff5e88e61bdc3de9",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 264913
+    },
+    "great-red-silence/aggression-1-df8ace173798.opus": {
+      "sha256": "5b65c13073caa3d8d8dfe7f342d6e9b6cbe540669f126ca9524d3ee99615ca44",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 170778
+    },
+    "great-red-silence/drive-1-33d02a8b3b46.opus": {
+      "sha256": "1cb17ca8af9230410491a6be69112648260fbc4aa8d1ad3adf18349a0071bfe7",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 88110
+    },
+    "great-red-silence/space-1-e47edff0c44e.opus": {
+      "sha256": "32662d2ba757a114d85e16072cd2bfa5bb5cf5d95967428806e4448376cd0081",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 176956
+    },
+    "great-red-silence/drums-2-ebd4022d0154.opus": {
+      "sha256": "09511ce740c75c0672b79d7ea47db6669d10fcda9b30bb4de870ad2ae55bdeab",
+      "frames": 814153,
+      "channels": 2,
+      "bytes": 75564
+    },
+    "great-red-silence/bass-2-eb1a3e471cdd.opus": {
+      "sha256": "416fdd53861cd4bf8427dd7bd9c0ca78aad032449a52ea942190aae08863599e",
+      "frames": 814153,
+      "channels": 2,
+      "bytes": 160991
+    },
+    "great-red-silence/harmony-2-544175a52930.opus": {
+      "sha256": "f2fcba83f61ecd0a15633dc21d282aa3ff11d44b4d227961f89f750e9665a3ce",
+      "frames": 814153,
+      "channels": 2,
+      "bytes": 237460
+    },
+    "great-red-silence/theme-2-b9e3f10db187.opus": {
+      "sha256": "8136f69ab64954a2605a0a9a763be1833f68e3c0b21df645ff01199cb9fd247b",
+      "frames": 814153,
+      "channels": 2,
+      "bytes": 265212
+    },
+    "great-red-silence/aggression-2-aec6876cedb2.opus": {
+      "sha256": "d4ae07106c32f5fa0c6e22991806e60a95e999ef793651396f7c6cf6aa0567bd",
+      "frames": 814153,
+      "channels": 2,
+      "bytes": 170697
+    },
+    "great-red-silence/drive-2-5f5b0e020ba0.opus": {
+      "sha256": "6ed7b3278126b898c5035cb8b49a93033b8cadfcbfe05368a927a6851fc091bc",
+      "frames": 814153,
+      "channels": 2,
+      "bytes": 88358
+    },
+    "great-red-silence/space-2-95e8263f6b8d.opus": {
+      "sha256": "15aad2481320bf74ff8cc144966fc9fd54c36106f3b39a7632a522ea1c2a047a",
+      "frames": 814153,
+      "channels": 2,
+      "bytes": 176185
+    },
+    "great-red-silence/drums-3-509d47c95aee.opus": {
+      "sha256": "0586d7df4ea1797cca19b9b83b9648eb6de07c23b9945553076ba1ff0b8be5ad",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 75397
+    },
+    "great-red-silence/bass-3-6c05dad32fa7.opus": {
+      "sha256": "e8dfb0042867e5b882e988c839bc384fa66ef7742f8ebbf44687b89dc8be0306",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 161454
+    },
+    "great-red-silence/harmony-3-8972a8835141.opus": {
+      "sha256": "35520fa7ce1fd2d8e642ce63e697165c0a86c385aa1790fb5db8d0dbdac6bba1",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 236741
+    },
+    "great-red-silence/theme-3-411915a43914.opus": {
+      "sha256": "82d0f58ca19861d6b973a0ec55810f58c61f6b6fd02b3fd65b8e6f389e4ce350",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 264717
+    },
+    "great-red-silence/aggression-3-038313f3e870.opus": {
+      "sha256": "b579a24bfde6738483d3f30bdd5af83b7e6e5f3c89b24aa5fd4423a8f7420f4e",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 170519
+    },
+    "great-red-silence/drive-3-dcb578004dfb.opus": {
+      "sha256": "b6e9f8435d3a31b0cbefe7afe79c88cf77e9ffa2eb9a256a7d0d1c1cd9e2dd15",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 87959
+    },
+    "great-red-silence/space-3-49b99e4f522a.opus": {
+      "sha256": "439c8c741297af152363b418905d8ef94d0467140570a7554d1904e191a3dc7b",
+      "frames": 814154,
+      "channels": 2,
+      "bytes": 177072
+    },
+    "indivisible/fracture-unison-drums-0-2067efd5c0fb.opus": {
+      "sha256": "5d3846e8c05ce494d9905311a168e9d6eabb7a547a45f1f8a845f3955adb2ecb",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 67097
+    },
+    "indivisible/fracture-unison-bass-0-329b84a39e90.opus": {
+      "sha256": "dc169cd6b9afe3430784b1acd50e6aa82628742a1f87b3ddaae469b9230d565c",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 76516
+    },
+    "indivisible/fracture-unison-harmony-0-f4f39496d082.opus": {
+      "sha256": "a9ff53f1f4f7041741d484137c47d1968d8b64c3e327ad3e32f502320d0d639f",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 109575
+    },
+    "indivisible/fracture-unison-theme-0-f1ae1bd5fbf1.opus": {
+      "sha256": "f7ea890c0e10bc31d7aff313072ce795446bdac24946e4fe0d2a753daa92808e",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 80565
+    },
+    "indivisible/fracture-unison-aggression-0-035259ff50b6.opus": {
+      "sha256": "26158278874e005f1b93eee957957b91dec0f563178f72fc5918800789f6d502",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 39109
+    },
+    "indivisible/fracture-unison-drive-0-afbb420cb0da.opus": {
+      "sha256": "f33846da5df2e0a2cdd30bbd94e00b1921ea8c23871e6d89d931a8b780e8e0f1",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 10869
+    },
+    "indivisible/fracture-unison-space-0-aded1bb82cbb.opus": {
+      "sha256": "316fd7d028c287bbcd9033592486e31b3470088403f008b480ae863e224c7899",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 79070
+    },
+    "indivisible/fracture-unison-drums-1-47ba901c417f.opus": {
+      "sha256": "9c4e6e84f7dc27979f6c698866636b92b1c0c059f47aecb19041290193da2ea6",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 81756
+    },
+    "indivisible/fracture-unison-bass-1-805be4043a8a.opus": {
+      "sha256": "5c138e3c26e7d6a7d7327bd0f9377b81e9cfe2f34700c426db77643707323c0b",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 76299
+    },
+    "indivisible/fracture-unison-harmony-1-32b093eff847.opus": {
+      "sha256": "2e38e0bf1ac9671522f6415da2d4e8576cd8478abb70111c5e7d481272cd60c1",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 109965
+    },
+    "indivisible/fracture-unison-theme-1-35c47fac155e.opus": {
+      "sha256": "4c972c0a76a5e714b50155e62c04c3720ddcdb3f6b55e5a973f0c4b3a1d19b8d",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 80562
+    },
+    "indivisible/fracture-unison-aggression-1-f4aced074caa.opus": {
+      "sha256": "bfd76409e8b41d9294a8cda34436b03a89d0f9eade6572b8832a7bad6b43712a",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 73546
+    },
+    "indivisible/fracture-unison-drive-1-c3ef9d750676.opus": {
+      "sha256": "14c52c5555cf5ef71447167c8ad05fe42adce6af25ff601b5e35407e83c1992e",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 31374
+    },
+    "indivisible/fracture-unison-space-1-9dc2fc722fdb.opus": {
+      "sha256": "85cc79b415ca664ad40434893db7dfe374e91cf7800d96599343a650022ed2c2",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 77732
+    },
+    "indivisible/fracture-unison-drums-2-3bff70f69afd.opus": {
+      "sha256": "55c041352bf48a179aadd8eba1f9abf6d7c350ad9b5887b5eeba9d67f4952427",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 60265
+    },
+    "indivisible/fracture-unison-bass-2-6810f19eaced.opus": {
+      "sha256": "a5070e0bdaa5e39bd8c854df0b551e55d85291e87eadab96867ea500b5547c67",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 70131
+    },
+    "indivisible/fracture-unison-harmony-2-75a2ecb56127.opus": {
+      "sha256": "83dcbd0875ce0fc98a808a8a14ca29805f4196839b8d4f88c80c536c5dc42f7d",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 110613
+    },
+    "indivisible/fracture-unison-theme-2-35c47fac155e.opus": {
+      "sha256": "d1d9effe00bfe0e000390ccdf8fe27446ad2b78af07db0f84c87aebf3c57c292",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 80562
+    },
+    "indivisible/fracture-unison-aggression-2-62766571fa07.opus": {
+      "sha256": "b4209d152206b0354c1a1d78a3c1181ff99b353a9704765db5765cfa025b2fed",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 37763
+    },
+    "indivisible/fracture-unison-drive-2-ca7b021e00b7.opus": {
+      "sha256": "3993bf062da88d4275384369d7c2f1a35cd0435b22a8a362a2ae3957cb17fffa",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 20444
+    },
+    "indivisible/fracture-unison-space-2-f1a7f1c85d38.opus": {
+      "sha256": "377ebcfa582dec2eba28ab09692e231db72095e2637f91cab1915c33a14cc9aa",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 78954
+    },
+    "indivisible/fracture-unison-drums-3-b1caaa562d81.opus": {
+      "sha256": "2dd28a47eb857534dccaa7c518cecf035bc67730e20da14dc2176de5ec45e23e",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 96990
+    },
+    "indivisible/fracture-unison-bass-3-563d4ff6f1d7.opus": {
+      "sha256": "b881417a347ca677cefd0c72a6fa15810c24fe4bb353d773f7c31d3fd08da6b0",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 74265
+    },
+    "indivisible/fracture-unison-harmony-3-378d603a0a32.opus": {
+      "sha256": "daff075ae8e8a4db6a4b80b5f758721736c264074ad94585304f0d4a29103678",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 109979
+    },
+    "indivisible/fracture-unison-theme-3-4d0e455b7cf2.opus": {
+      "sha256": "12bf7462a144194ff76d2e67cc06cbd0b7e75a8209cbe0752959bda917368733",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 108955
+    },
+    "indivisible/fracture-unison-aggression-3-96ca9c64d3d5.opus": {
+      "sha256": "27dccbdd1813afa12a6f5d1b01b21040fc9808a92741fa6a286452f55221810c",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 86184
+    },
+    "indivisible/fracture-unison-drive-3-a605bb770db5.opus": {
+      "sha256": "5a3d325edbf1f64ebf67dcbfafbb591c6640f77d4bc07713c16da6de13fa74da",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 31601
+    },
+    "indivisible/fracture-unison-space-3-a70e8f494294.opus": {
+      "sha256": "aaaefd064468ceb50ce57d8f3f62f5153aad69ea10e1e79e47d59841fc3b9cea",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 77835
+    },
+    "indivisible/siege-mind-drums-0-f8bc7b722d44.opus": {
+      "sha256": "d9eea60e0d73f41432c8037b104a2654e2b93746a862b59c6eff4de3d89b1631",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 79816
+    },
+    "indivisible/siege-mind-bass-0-382cd9d18ed3.opus": {
+      "sha256": "d97261f9431f6f8cf270ee889c3fd0349ca9d3c95fd8494346530eb272464eef",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 70454
+    },
+    "indivisible/siege-mind-harmony-0-fc190990b5fd.opus": {
+      "sha256": "a976380951fc65c8708c9967b81036c66c89932c8441a9ded952f28a54ece38b",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 113004
+    },
+    "indivisible/siege-mind-theme-0-77b5f1b07d4c.opus": {
+      "sha256": "8a16477e689e729aba0213ed3b2e56ebbffa5fa9c4c0732d665ace1c12e26c1b",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 101861
+    },
+    "indivisible/siege-mind-aggression-0-6ae27da99afb.opus": {
+      "sha256": "045039423fa7c3abea1c3ff79f0912441480a639766a88e5dc3c88fe10f75442",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 6975
+    },
+    "indivisible/siege-mind-drive-0-d05f5be49d43.opus": {
+      "sha256": "45938cbd4160c5fd02d8fe9d18f0c23e796bdb6e4f34818765795c65afe0ec6a",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 29966
+    },
+    "indivisible/siege-mind-space-0-33ba75c0182b.opus": {
+      "sha256": "299f1f174bc6b41a844a6bedb3840a3b7be81e841cba5cbca8bffca62a0e788f",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 82547
+    },
+    "indivisible/siege-mind-drums-1-b3e5091b43a5.opus": {
+      "sha256": "34d32421e94b3b3f488ec12882ca3c2800904ad1908890b4e33f86b99b808dcc",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 96753
+    },
+    "indivisible/siege-mind-bass-1-142b28dd51ad.opus": {
+      "sha256": "32f557c61f5c6a7058136f2a062f4c13b0b08f86c8db3ea2296203ec31405808",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 70754
+    },
+    "indivisible/siege-mind-harmony-1-52c2b39b0285.opus": {
+      "sha256": "cf3b16d273227498db75aa5764b834e2f6a0f3163641a2b5a3c9faa1dd1afd87",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 114388
+    },
+    "indivisible/siege-mind-theme-1-9c05b4c36b71.opus": {
+      "sha256": "36766a8a40bedd3ae867cd62313f571e445016a312c1e484e35389fc6617c76f",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 80142
+    },
+    "indivisible/siege-mind-aggression-1-0f38ce361bc0.opus": {
+      "sha256": "b512e1d4d9ad79282c27c05c3adf31aec3614e286c65111ac7338f48080d5db4",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 73190
+    },
+    "indivisible/siege-mind-drive-1-b5b69b96b518.opus": {
+      "sha256": "1026adae7146f4136931db829880dc3b5e68ad567d2c53f165104338bbbabbac",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 81193
+    },
+    "indivisible/siege-mind-space-1-ffc5440420cb.opus": {
+      "sha256": "50b9ad89d14209ae804c52c82893942e459203b3771c4eb3ae5b1767a19faa38",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 81517
+    },
+    "indivisible/siege-mind-drums-2-f85b7c4f1581.opus": {
+      "sha256": "51c77cae58cd49ddc9ae3e0b13fa534de8300745db05907a240e3f6b1876d9eb",
+      "frames": 360819,
+      "channels": 2,
+      "bytes": 73043
+    },
+    "indivisible/siege-mind-bass-2-8b5bdb045c33.opus": {
+      "sha256": "715cdcab95db3257059d6c496bb26546499c53d6e4f0abd0317c8841a627e0c6",
+      "frames": 360819,
+      "channels": 2,
+      "bytes": 63583
+    },
+    "indivisible/siege-mind-harmony-2-0fb8e8e906f9.opus": {
+      "sha256": "2503ec64089401be11158ef148fd944ee834172deadcc12b1376c8dcbb68b6e6",
+      "frames": 360819,
+      "channels": 2,
+      "bytes": 114522
+    },
+    "indivisible/siege-mind-theme-2-1586f7827a21.opus": {
+      "sha256": "2e151a856209929b92af78889613ca1064f4da4ea61215af71490de8286422eb",
+      "frames": 360819,
+      "channels": 2,
+      "bytes": 101859
+    },
+    "indivisible/siege-mind-aggression-2-b20ffd968c6c.opus": {
+      "sha256": "6d66053dc3ed2810de9541312c2a1596c3d58e6dc7f9db1d9543d2595a2362f4",
+      "frames": 360819,
+      "channels": 2,
+      "bytes": 44637
+    },
+    "indivisible/siege-mind-drive-2-c8bf26ede751.opus": {
+      "sha256": "f9979b14c217c4af4804e1fe642414cc34d50a33d0c4bf7929d6587a789abc62",
+      "frames": 360819,
+      "channels": 2,
+      "bytes": 55327
+    },
+    "indivisible/siege-mind-space-2-284b202214a3.opus": {
+      "sha256": "294d96968d662ee4ee1ac3c23126637efc841e04a65d93046b9e9e6d531afb19",
+      "frames": 360819,
+      "channels": 2,
+      "bytes": 80777
+    },
+    "indivisible/siege-mind-drums-3-c53b3d2ca286.opus": {
+      "sha256": "030e38cf4e5a543aada636ac2ec051c1821eb1b0a3b35659c3d2d07a157d8f40",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 96852
+    },
+    "indivisible/siege-mind-bass-3-9dd96f9d3a88.opus": {
+      "sha256": "a9f2ddecce9be130c1259f0d16ae6423c815f597cb5e3ce3d5397eae6ebe294d",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 69858
+    },
+    "indivisible/siege-mind-harmony-3-5fbc418e40fe.opus": {
+      "sha256": "f0b54c7db7440d40373785f5172ac8b968c32437d29862334659f59b5c629cb9",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 112125
+    },
+    "indivisible/siege-mind-theme-3-b18b4036535a.opus": {
+      "sha256": "69c041833ff81fa6ee3574c5ed3bc033cc61318a8f05d0245555dec0437f686b",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 80092
+    },
+    "indivisible/siege-mind-aggression-3-899a8b5ad1aa.opus": {
+      "sha256": "4eed1e28a20da972d27809401734e637143f9e9201603335beaecaeefe356d00",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 73287
+    },
+    "indivisible/siege-mind-drive-3-ea13efa0430f.opus": {
+      "sha256": "02338d71fbe3f5d9c049318953e85fda57552948aab0350332361e6753846470",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 79591
+    },
+    "indivisible/siege-mind-space-3-740feb4f9dbf.opus": {
+      "sha256": "f8f9d2bb82c0205012660b6935928bca1350dc472098677510925c05e2108202",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 82202
+    },
+    "indivisible/sovereign-drums-0-b9c41d14734a.opus": {
+      "sha256": "d8f3b198fbae51dbd73700663b9d95fd259feee45b9c1382d168ae87927e1418",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 85124
+    },
+    "indivisible/sovereign-bass-0-cd0aede7400f.opus": {
+      "sha256": "ab629d4157f2c90f8da11d52174e82a7cafd88c1c715bf2d065c6ded73ea64fe",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 75402
+    },
+    "indivisible/sovereign-harmony-0-2bf9bfb84ef8.opus": {
+      "sha256": "a14495051d064901496b245fa05e3e0baeabcb6680a44f6be5f304d94966997b",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 114204
+    },
+    "indivisible/sovereign-theme-0-f998f8a9b2d9.opus": {
+      "sha256": "6e5e3d19b788d865f2ea3fa0f563d681209c477fe8ec4d239385ecdc4d3e7495",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 74080
+    },
+    "indivisible/sovereign-aggression-0-226c297df368.opus": {
+      "sha256": "b4d620e2beaef5a8bd2a18af98b80ced79d34d3f5bf8cb21b2b7a184d31cf931",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 2056
+    },
+    "indivisible/sovereign-drive-0-990759b8fc10.opus": {
+      "sha256": "8f3dc4a34766998b08a4113c303546fdb2c4ebf5996d34bb81f2672b0eaf1cd7",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 13570
+    },
+    "indivisible/sovereign-space-0-e648f934b05d.opus": {
+      "sha256": "17fca1123013192731cc0c967c31c91c4aa78ef00caccd0ae20d0450ebb19007",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 82965
+    },
+    "indivisible/sovereign-drums-1-59b71618acb4.opus": {
+      "sha256": "7f1579ff38c5a8b5bff38e850955dd8b0180de8cc54a22563bb699120b5f9420",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 105307
+    },
+    "indivisible/sovereign-bass-1-03ca18df71c0.opus": {
+      "sha256": "8a7d751fe8b763525c764f04418c9754a6d989d444d71e88d4e0a6f3510d4a03",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 75562
+    },
+    "indivisible/sovereign-harmony-1-f7f31e279a39.opus": {
+      "sha256": "792b556fe92148f908d0aeb9ab4467b3115a32eb24eb3fdcd09fe7c69cb20f8d",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 116597
+    },
+    "indivisible/sovereign-theme-1-5787153ea6a4.opus": {
+      "sha256": "3a555c3277b4a5344de3f0d35da015bf8297c2112aae8d6a292df95d04f12481",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 63917
+    },
+    "indivisible/sovereign-aggression-1-ac5c4348838b.opus": {
+      "sha256": "8dc50f21876cab29e2321aced9857eb61279e19fbfbfe41855901fadd1cf734f",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 44261
+    },
+    "indivisible/sovereign-drive-1-f34946743ca8.opus": {
+      "sha256": "6026e02062761fae5857b0b67d9eb14fda81f1f3ab45f3ea2d373b23c6134412",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 36767
+    },
+    "indivisible/sovereign-space-1-372661a78e42.opus": {
+      "sha256": "6fb80fffbbc5944c20f8022e1060a706b14b35e6233b1b38a4090f6dc7324f15",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 81739
+    },
+    "indivisible/sovereign-drums-2-ea5812b7383c.opus": {
+      "sha256": "aefb1800de4a2fba3af8af0560afd35f574d5a096c87c9b289b95f4dcc46fa6a",
+      "frames": 369210,
+      "channels": 2,
+      "bytes": 78288
+    },
+    "indivisible/sovereign-bass-2-b14e9ae21e36.opus": {
+      "sha256": "871be11cc5247e3ff3978d9dea4ec0c5341f7662f35fb683d6e3dd021e7f3ab8",
+      "frames": 369210,
+      "channels": 2,
+      "bytes": 68899
+    },
+    "indivisible/sovereign-harmony-2-aa56d5466a75.opus": {
+      "sha256": "9a0bb66f7067af5d85d89d2cb09b0f90153be12de64d03f14e3eef56541cd15b",
+      "frames": 369210,
+      "channels": 2,
+      "bytes": 116912
+    },
+    "indivisible/sovereign-theme-2-380db22ded1a.opus": {
+      "sha256": "b96630c4536d503ab54967106f51f83cba5bd2bc72d2673a071220647f3eeac9",
+      "frames": 369210,
+      "channels": 2,
+      "bytes": 38733
+    },
+    "indivisible/sovereign-aggression-2-cbe87ae90631.opus": {
+      "sha256": "775672ed869c1b138be778094f7e563d8664c1ccc9bc79db716a54c003533406",
+      "frames": 369210,
+      "channels": 2,
+      "bytes": 43449
+    },
+    "indivisible/sovereign-drive-2-71a05c4a30bd.opus": {
+      "sha256": "0f57fded4c86d2a95adbd0eb01db1288f7b5e981eddb0c68a75cc405f73a0af7",
+      "frames": 369210,
+      "channels": 2,
+      "bytes": 25034
+    },
+    "indivisible/sovereign-space-2-93158be01041.opus": {
+      "sha256": "0039faec4f5e9098040ae049ffc9d85ade3b4b1b780e59f7df16ad166b3da80c",
+      "frames": 369210,
+      "channels": 2,
+      "bytes": 82127
+    },
+    "indivisible/sovereign-drums-3-20e0fa7d00ea.opus": {
+      "sha256": "487d58332a8c740a86423c2f2c054aa090e9ca327616a1425b57102ce8bce4ab",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 105360
+    },
+    "indivisible/sovereign-bass-3-877609dbeee6.opus": {
+      "sha256": "5f53e57acc5a7de5a0d5fb2533c17a108fb063f8646544fa948d2d49832ff92c",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 74532
+    },
+    "indivisible/sovereign-harmony-3-3058a9e796b2.opus": {
+      "sha256": "05a3f5038eec23f29d6c2709173765109b932d1d1dae2944829f8a6ccfdb6b45",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 114244
+    },
+    "indivisible/sovereign-theme-3-f03cb7bb123c.opus": {
+      "sha256": "cb9de5de3a11cb3bf2f5ec716f876ea49cf4988ed9b72ab8bca7a0426ceabf20",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 48091
+    },
+    "indivisible/sovereign-aggression-3-3d6f8e34ea3b.opus": {
+      "sha256": "f575d773b67551432a624d3ccf57dab4b2f45c94a66202266aa1a7af8fc2ed51",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 43430
+    },
+    "indivisible/sovereign-drive-3-9cc15ff5dad1.opus": {
+      "sha256": "70e528785dd79c27956eca6bbc0012bdcefa7ca01b768f2a55acbe71b56daf32",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 37978
+    },
+    "indivisible/sovereign-space-3-5f1787528093.opus": {
+      "sha256": "65e0529f0201ae535a5fdd82ae383c13e2e5cd709a1554aa11d132d6983a16ed",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 81597
+    },
+    "jovian-mass/drums-0-e62822926865.opus": {
+      "sha256": "6972448956dddfec92a99a727c7e3322ce31e36e8c00c1a65098da49e07d4b11",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 204784
+    },
+    "jovian-mass/bass-0-4e547da07876.opus": {
+      "sha256": "2ea4d33768a43732c7437cbeefa70e31c44436be74c98aa320b4dfcc140cf8e4",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 211430
+    },
+    "jovian-mass/harmony-0-72dba5c87328.opus": {
+      "sha256": "5e0c80d50f9d8b8d180cfafc706bb493c51773cddd8897d9a0642c41c91c5da8",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 265386
+    },
+    "jovian-mass/theme-0-226d280b60c8.opus": {
+      "sha256": "8c956d607cffa7d47b870b351a5f898cdee0fe05a65c9df0ad9d576d1976601b",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 100747
+    },
+    "jovian-mass/aggression-0-e12c3573ee67.opus": {
+      "sha256": "fb84bf395a869c6197673a2bf094c73413f0e1969138c0b1edcb177c4146897b",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 134621
+    },
+    "jovian-mass/drive-0-aada9cec8d2d.opus": {
+      "sha256": "d138ece1a5d6bf239ca86db7267908cbb02b16b8fb064ef80b16a1368f3bc29e",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 178609
+    },
+    "jovian-mass/space-0-4481c3fa4fef.opus": {
+      "sha256": "5ff68854a7d70072be9bb51d1a3101950c539892e001d71acc6c26e5f61c0fc9",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 173193
+    },
+    "jovian-mass/drums-1-3d25ea110e1e.opus": {
+      "sha256": "3db2840eacd052c70d5bce8db25cc1a8a49907d58a4b8009b2b0dd940a82dce9",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 205154
+    },
+    "jovian-mass/bass-1-9a5e2b243665.opus": {
+      "sha256": "0b47fef5dace95e374d9f48ceb04a6aff663bb9eb7a48a1a43154cd520fc646b",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 198124
+    },
+    "jovian-mass/harmony-1-1a7e869aa9db.opus": {
+      "sha256": "64a058cd6d6504de406282307ebd97224ab89740f19c4c85caa88742ce46f777",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 269340
+    },
+    "jovian-mass/theme-1-a04cf8d23f2a.opus": {
+      "sha256": "66f5af2d9dfb7a81851a4036b287ce3e4805a595bc5562171e30f1c837a62e3e",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 141102
+    },
+    "jovian-mass/aggression-1-cf7213b2505b.opus": {
+      "sha256": "f7c9943ac2d473deede48471a3e8ca7d18f7b1547332289e7be8a0229d0fb4bd",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 131402
+    },
+    "jovian-mass/drive-1-9d629c3c7726.opus": {
+      "sha256": "51bbac03384ec3decfe222471bfc4da774efc9beea33b12c72d947cae4c88c36",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 178717
+    },
+    "jovian-mass/space-1-652caf2e69c3.opus": {
+      "sha256": "ce2f69e8056f89eb1eedb2a8947ec4a854aa610df8204b6498eede4ff040051a",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 173418
+    },
+    "jovian-mass/drums-2-92f50f844e07.opus": {
+      "sha256": "967efbd4c6b69fd0ea815989655afb22b317adc5e0617d4bc8cbda66800681e5",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 204508
+    },
+    "jovian-mass/bass-2-e645619c074c.opus": {
+      "sha256": "b26f3d523d575d83c9d4a48418feae684f84cc9ea8e2ae1360ec37e0314ccdd9",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 217373
+    },
+    "jovian-mass/harmony-2-3a030a6a8937.opus": {
+      "sha256": "b0a27b6532faee55d9f4db76bc3101a65a8f8de1328bacdff536663ef43626ff",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 263565
+    },
+    "jovian-mass/theme-2-9d794f02f26f.opus": {
+      "sha256": "33bfe54e0b43cdf5859881d1c4f9c4ee73bfa933eff63706abe539a0591d6afb",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 156598
+    },
+    "jovian-mass/aggression-2-6572521e9b06.opus": {
+      "sha256": "6ba1d89412b8fc303bc8c95a0243f5b61237c3e81bbad106df27fbece3634c8d",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 132087
+    },
+    "jovian-mass/drive-2-ff12412e6868.opus": {
+      "sha256": "a63bb599eee082ab507aea7dde1df5772ceaf3b046c4203af8929e5df05fcf41",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 178013
+    },
+    "jovian-mass/space-2-1d2980d817bc.opus": {
+      "sha256": "2c8283cf2cbe84b3bd3163740de25bec6ca1cde031224ad167c2039841116288",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 172973
+    },
+    "jovian-mass/drums-3-2c0e4c3ee22c.opus": {
+      "sha256": "5ebf5a837a28c556baf46d6898b97c53b87cefa40e456c206ea17d4ed67de917",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 204796
+    },
+    "jovian-mass/bass-3-ec5b87766787.opus": {
+      "sha256": "4ef9b67d804101a38bafd33699ccaef8ae0bfd2f9e3e02e3b94baef44faf7483",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 209753
+    },
+    "jovian-mass/harmony-3-0541e4530be9.opus": {
+      "sha256": "d1042e5afad60ddc67b3515094f1299ea8e4623fdbd865c500b3c40b5f75ab7f",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 263292
+    },
+    "jovian-mass/theme-3-721b2a04f35a.opus": {
+      "sha256": "1f4fb2dfc30b69ff192a5fa1d30319bb18874f59428047b36afcd81927bff8d0",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 70563
+    },
+    "jovian-mass/aggression-3-038b594331db.opus": {
+      "sha256": "e488f02780e33cc9d7def80f2a807dbec7f75daba0b6cbf86580db38524d5fc0",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 127023
+    },
+    "jovian-mass/drive-3-4f9d22fa4c29.opus": {
+      "sha256": "2c21c0d45d45e222c93effca2443d43d34b3547e90169f08473a3fb3bb506a33",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 178670
+    },
+    "jovian-mass/space-3-e3941784adb0.opus": {
+      "sha256": "11a415f70282a118fab287dc3bbb05e5169dedb8f5e0913e940456129ed1c4a2",
+      "frames": 793800,
+      "channels": 2,
+      "bytes": 173249
+    },
+    "kaleidoscope/drums-0-edcd30fd656a.opus": {
+      "sha256": "b7da17fc6591be9c44cfbcebb4ca1c0c999c62514c471690bd9a118468a618a1",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 140715
+    },
+    "kaleidoscope/bass-0-571149fd77f2.opus": {
+      "sha256": "a2c9861ab5d8e2fd62b9e7322222b47fd17449c708451f3d29865a2f96c76bb0",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 139435
+    },
+    "kaleidoscope/harmony-0-927e8c7b4824.opus": {
+      "sha256": "08b2f7216bb15a3561562b274ea6f166be41f4ad01f00a826bee5acba57d8826",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 159257
+    },
+    "kaleidoscope/r3-simple-motif-draft-theme-0-825a4b171fac.opus": {
+      "sha256": "bef4422c7034df8854036e698f9da3f84b4a6148a74a89714f387a38952c5d68",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 87149
+    },
+    "kaleidoscope/aggression-0-0bf6f9a8e20b.opus": {
+      "sha256": "037bcfa476a5bea643ab5923abcfa9bfbbc433d8556b863e73c8fbb95fd5806a",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 140349
+    },
+    "kaleidoscope/drive-0-e2957053d523.opus": {
+      "sha256": "26b91d84b46587ee498b027c96c046f2a3064c1894329987f98b4dc1d16ec409",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 132382
+    },
+    "kaleidoscope/space-0-439b1a4389a7.opus": {
+      "sha256": "bba26810f129a91d0e3b7ce58a901cdc1e7ab8eb260ba4fed0369e5d9257ba4a",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 134862
+    },
+    "kaleidoscope/drums-1-fb34380bfeb8.opus": {
+      "sha256": "cf54613689fa1d33841187a8ec9c59e9a5d3193d62183c27538b31414de27055",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 140322
+    },
+    "kaleidoscope/bass-1-18f7cff46cd7.opus": {
+      "sha256": "2888c29afee088c3c175ec05f5bc74e497b6271effa293a5964334288898bc2e",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 137352
+    },
+    "kaleidoscope/harmony-1-bfb2c9a9eabf.opus": {
+      "sha256": "3bddb3e416be963ea4c5071d0a4dfc48f8e38bf564bacb83232f3ca9debe4967",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 163079
+    },
+    "kaleidoscope/r3-simple-motif-draft-theme-1-21c5b5cf6f61.opus": {
+      "sha256": "d88be2a7e9a2bd7b6b73211a5c5d2bd4696b95b7a05e08b288c786712ba0124d",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 87390
+    },
+    "kaleidoscope/aggression-1-72deee81e5d3.opus": {
+      "sha256": "8106890a35290cf2f636e0b36dff7796319b211c697b5e0190ecdab8020624cc",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 138765
+    },
+    "kaleidoscope/drive-1-3e089d0cdc2b.opus": {
+      "sha256": "b31c7f4df907579f9d151c904cdbe85335812be90f6f133cf3a76251c7356869",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 132508
+    },
+    "kaleidoscope/space-1-9a865c1d683c.opus": {
+      "sha256": "fa062bd0fa1ae1db371ec87ccc678f46df91057530cf6b93393c9ca5966aec18",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 137810
+    },
+    "kaleidoscope/drums-2-c7e9d75d6313.opus": {
+      "sha256": "3963a7bdc69a0c986b57924925657bd645b148ff47cb05ad1fd755b7f1fdb125",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 140818
+    },
+    "kaleidoscope/bass-2-571149fd77f2.opus": {
+      "sha256": "e97e224b8faa9d9f798ef5a56a06abf577fdc52193f79cd9bd181eff3134a5da",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 139435
+    },
+    "kaleidoscope/harmony-2-927e8c7b4824.opus": {
+      "sha256": "014c6de938571a16b1a7de12481c7faacd4433cd45f067a1196114ab7a8fb45f",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 159257
+    },
+    "kaleidoscope/r3-simple-motif-draft-theme-2-825a4b171fac.opus": {
+      "sha256": "bd0e356fd06e7e2f3010712499c9dbc45c7fd4b33976a78c60010f9c58bc7ad5",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 87149
+    },
+    "kaleidoscope/aggression-2-f3d81adf46b9.opus": {
+      "sha256": "2eb570826f908d1dd3df60a3ea90c97bfc4d7d25a490588194ed6586133ca372",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 141096
+    },
+    "kaleidoscope/drive-2-91d2e519998b.opus": {
+      "sha256": "98025bce40efdc51630804142c1f54a8235b1bcbfa18ee403f08b2f12ba53b96",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 131800
+    },
+    "kaleidoscope/space-2-8c979241da83.opus": {
+      "sha256": "e61ed51b294abd016b275c6c236f2927201e374f82d9ad839fe54e0a165551cb",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 137808
+    },
+    "kaleidoscope/drums-3-55d7fd742e3f.opus": {
+      "sha256": "653a83255e3c8cdfa2cb895872b9ff8679248005aed2904216ea18876d64059b",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 140331
+    },
+    "kaleidoscope/bass-3-18f7cff46cd7.opus": {
+      "sha256": "552fb0937f910787463618eb4db7a06dee4f36cd0f3614da9ec927a18c4a86fe",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 137352
+    },
+    "kaleidoscope/harmony-3-bfb2c9a9eabf.opus": {
+      "sha256": "98f028bf05074a5351a5264fb4de728f22688bede1c777b3e1bc4fd3d7ed4f49",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 163079
+    },
+    "kaleidoscope/r3-simple-motif-draft-theme-3-21c5b5cf6f61.opus": {
+      "sha256": "e463ea75f3ad3daa69041e5448c7e4dd75b01c7257a20b9b7606c9284dd2a8ea",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 87390
+    },
+    "kaleidoscope/aggression-3-0ea42d7e077e.opus": {
+      "sha256": "dee262c7b5c9d6eec9168b18a97ea8087473678d787ad0492af97195e78980e7",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 138768
+    },
+    "kaleidoscope/drive-3-7b6ec5bf4626.opus": {
+      "sha256": "cb2913f2ba3ab21c748d71f654468f3081707ca285850459e2610bea7ba5b541",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 133406
+    },
+    "kaleidoscope/space-3-9a10189f727a.opus": {
+      "sha256": "9c6ad3592dadb3ae9046ebc971fabf756cd6116f5ab63af38b05043873c6a034",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 135625
+    },
+    "tidal-dominion/drums-0-7bd2e753dbde.opus": {
+      "sha256": "877ba034e78cad4557403b521dbce17e3f4846151461602f723a18cff916faec",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 187347
+    },
+    "tidal-dominion/bass-0-f5495721fd5b.opus": {
+      "sha256": "c9873c187e130c1f03b15bbe60707e8fe19a790803594ad76116e1d1674c2b70",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 161131
+    },
+    "tidal-dominion/harmony-0-10ea9f167074.opus": {
+      "sha256": "e9a2d748eefdc9b4bd3827b6e80c5dc86052d3b9a93775e034b8b232f0bc511b",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 246333
+    },
+    "tidal-dominion/theme-0-405468a2eca0.opus": {
+      "sha256": "47fb716e76a7f7d6d27f7c43456237acf6233aad6e5db313ef077f13e5b58707",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 148710
+    },
+    "tidal-dominion/aggression-0-95b125ef7b34.opus": {
+      "sha256": "c0ebc5a6b0a7ec2ed88ec6028b69c7e3388bd0a0c8fba205213e6a262fb8e5d2",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 217353
+    },
+    "tidal-dominion/drive-0-0ca20ff58e92.opus": {
+      "sha256": "4cb9558b4da8b41619622bb936708db99c6bbfb9a352616f03df1c0647402707",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 180616
+    },
+    "tidal-dominion/space-0-864bf25f7af0.opus": {
+      "sha256": "77d10b8746df88d7c1f81794a809c4a290eef913c5289a6306e31fd4d6c538f1",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 167007
+    },
+    "tidal-dominion/drums-1-7d1f29af891e.opus": {
+      "sha256": "b2bcc46908279fe9ad2e309afe357e5d53ff477d4aab5635305e991f655a8898",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 186984
+    },
+    "tidal-dominion/bass-1-5a5258dc3586.opus": {
+      "sha256": "5648f56c5138bb186efd5af97e678253d9d308f09c4b315230475646f8dfe9ad",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 161034
+    },
+    "tidal-dominion/harmony-1-654c12c3da92.opus": {
+      "sha256": "f9beb542b284dc318cce659ce4746fdb872f2f1ce7214e76dddb3f3fb3a750ec",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 246335
+    },
+    "tidal-dominion/theme-1-9c5d54f23fe0.opus": {
+      "sha256": "aed05578324ffd43a0dbc5a019199e1e9a5b324d91d4e496c3c8acb63714a843",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 148735
+    },
+    "tidal-dominion/aggression-1-cfd9049ca462.opus": {
+      "sha256": "32fcd7f0e8538ea2ffb4331c2a014661823f6786d7393995005e39a8c48090c5",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 217375
+    },
+    "tidal-dominion/drive-1-5952655ad48b.opus": {
+      "sha256": "3c25fd3e7071855ac5f2f646fbd4dd78206b8b04013ef1b964f689d51a19c3b4",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 179673
+    },
+    "tidal-dominion/space-1-d8d954c09d4e.opus": {
+      "sha256": "7a9e26877ec3922fe8f905e6f8fc6add453e2959e6f40e441b7c6d63116623b9",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 166910
+    },
+    "tidal-dominion/drums-2-f0147ac50f66.opus": {
+      "sha256": "953d7b3ac6ec115c9d54e078218fea8b751682380ec59a599684d719c785a5ad",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 187401
+    },
+    "tidal-dominion/bass-2-1f2411bf7355.opus": {
+      "sha256": "7a578e47bd0ed68ad03d734ee5d979af2c95438f0568b203eda4545e3acc9f6e",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 161056
+    },
+    "tidal-dominion/harmony-2-654c12c3da92.opus": {
+      "sha256": "a3783ceb218c51d42b6d34674caf11e48ceb2223adb1bb299ad4569a879a24b3",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 246335
+    },
+    "tidal-dominion/theme-2-ba9bc1365b19.opus": {
+      "sha256": "3de1fb44acfc5333d6a7aa644685cdec8ed4a18d47a3f8eeb1eb70ed3e5040d4",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 148725
+    },
+    "tidal-dominion/aggression-2-e628f0776ae0.opus": {
+      "sha256": "f3c33d089d327c23d63d1a0ea8755d675f04ec51ba9f1f545e2032dbd4e141b2",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 217292
+    },
+    "tidal-dominion/drive-2-78610ad0095d.opus": {
+      "sha256": "15ac9ffe7b5208d5e046fae4d18eac8f98ec1861da1165255f587679fc3c9be6",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 180212
+    },
+    "tidal-dominion/space-2-2bf6698ef7df.opus": {
+      "sha256": "07c4acd0d5dd874c1264ff7b8803509e1deef76c6c75ed04be976ab21f9947f6",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 166741
+    },
+    "tidal-dominion/drums-3-f59fcda4b7e5.opus": {
+      "sha256": "83733cefb5b5d846bf358bbbcf96c667d373ed665f4550a29c4dbf1d459706cf",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 186968
+    },
+    "tidal-dominion/bass-3-13ac1728fb07.opus": {
+      "sha256": "3c4d11a67d241cce31ad259e561c45f1e2b9e25b3750ab21acefa66f85c34895",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 161052
+    },
+    "tidal-dominion/harmony-3-654c12c3da92.opus": {
+      "sha256": "3ad25890a05f3fc6ef73f9af039a0c2bc60382785b51f0f5688972f0895571fb",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 246335
+    },
+    "tidal-dominion/theme-3-2a32a4622604.opus": {
+      "sha256": "e43ead251d0799fd9cb6334ea1abecd311b67b4bfea398096aa6ce17477e9dda",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 148674
+    },
+    "tidal-dominion/aggression-3-20d66cff99bd.opus": {
+      "sha256": "268baac8dbd2c894f20f41693cc1e5b26adc9af109bcdaeaf26389d73feef2ec",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 217316
+    },
+    "tidal-dominion/drive-3-59a9d3d43800.opus": {
+      "sha256": "f9e74b1b0ab88e383d20bc89c2745262895386730a2f0bdca64204e11a14f690",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 180089
+    },
+    "tidal-dominion/space-3-922342dede6e.opus": {
+      "sha256": "9c17fd635b66732e5b9ae2c508884d5893d9ef01dbea2c8950ff5ec1c5c03003",
+      "frames": 756000,
+      "channels": 2,
+      "bytes": 166560
+    }
+  }
+}

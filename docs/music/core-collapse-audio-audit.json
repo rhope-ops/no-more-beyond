@@ -1,0 +1,20 @@
+{
+  "frames": 4342154,
+  "sampleRate": 44100,
+  "durationSeconds": 98.46154195011339,
+  "originalAggressionRmsDbfs": -36.234222412109375,
+  "revisedAggressionRmsDbfs": -27.000003814697266,
+  "revisedFullPeak": 0.7442497611045837,
+  "unchangedSupportingLayers": [
+    "drums",
+    "bass",
+    "harmony",
+    "theme",
+    "drive",
+    "space"
+  ],
+  "sectionedAssets": 32,
+  "decodedWholeTrackMiB": 231.8960418701172,
+  "decodedTwoSectionsMiB": 99.38406372070312,
+  "method": "All FLAC outputs decoded and compared byte-for-byte with their intended PCM. Loudness is RMS, not LUFS; this is not a perceptual audition."
+}

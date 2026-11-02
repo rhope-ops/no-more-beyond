@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 1,
+  "id": "great-red-silence",
+  "title": "Great Red Silence",
+  "revision": "r2-descent-audition",
+  "parentRevision": "r1-layered-audition",
+  "status": "draft",
+  "bpm": 104,
+  "bars": 32,
+  "sampleRate": 44100,
+  "frames": 3256615,
+  "assetBase": "../../audio/music/great-red-silence/",
+  "layers": [
+    {
+      "id": "drums",
+      "label": "Funeral heartbeat",
+      "role": "foundation",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.5609455704689026,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.6,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "bass",
+      "label": "The weight below",
+      "role": "foundation",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.2650209665298462,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0.2,
+          "cards": 0.2,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "harmony",
+      "label": "Failing light",
+      "role": "foundation",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.39090707898139954,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0.2,
+          "cards": 0.2,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "theme",
+      "label": "Falling lament",
+      "role": "theme",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.1792338341474533,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "aggression",
+      "label": "Burial pressure",
+      "role": "aggression",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.12849873304367065,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            0.25
+          ],
+          [
+            0.5,
+            0.65
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "drive",
+      "label": "Slow abrasion",
+      "role": "pressure",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.06417972594499588,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.6,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.5,
+            0
+          ],
+          [
+            0.75,
+            0.55
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "space",
+      "label": "Nothing answers",
+      "role": "atmosphere",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.12652675807476044,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0.2,
+          "cards": 0.2,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "section-0",
+      "startFrame": 0,
+      "endFrame": 814154,
+      "assets": {
+        "drums": {
+          "file": "drums-0-e13adc138f1c.opus",
+          "frames": 814154,
+          "bytes": 75305,
+          "sha256": "4e4b21999216496d685be1e8452e8066e2b2495e1ed0cbc3f9b653e4aa280697"
+        },
+        "bass": {
+          "file": "bass-0-d0643d0c1144.opus",
+          "frames": 814154,
+          "bytes": 160963,
+          "sha256": "f1ac02b9d46dedb0ca89c69d59448286f78540eea2ffa6c0e6a27990e8c7c0b0"
+        },
+        "harmony": {
+          "file": "harmony-0-1894537eeb3a.opus",
+          "frames": 814154,
+          "bytes": 236830,
+          "sha256": "a86e645fb2b881f5bb5ba01e36b380564475ff82f9570bf3d08b6d41d75f1533"
+        },
+        "theme": {
+          "file": "theme-0-fd6c4a715387.opus",
+          "frames": 814154,
+          "bytes": 265181,
+          "sha256": "6300c3649081a522bab21f36a11e3103199e3448996ec6cab66ac1ff3080b3e4"
+        },
+        "aggression": {
+          "file": "aggression-0-aeeb645cebf4.opus",
+          "frames": 814154,
+          "bytes": 170704,
+          "sha256": "86702e94059880d3de6ee45bb21d56377443471856ad2a373072daba5ed5f892"
+        },
+        "drive": {
+          "file": "drive-0-dd11a655f26f.opus",
+          "frames": 814154,
+          "bytes": 87852,
+          "sha256": "c96a62a80e87b5f188e8b891eb1e249410e31a85b0520bb18803cd268d51fdef"
+        },
+        "space": {
+          "file": "space-0-20686739210b.opus",
+          "frames": 814154,
+          "bytes": 176317,
+          "sha256": "f1837629212d9699d00fde01dbcf0496f90aa2e390ce9e4e304ecfd88ed630cf"
+        }
+      }
+    },
+    {
+      "id": "section-1",
+      "startFrame": 814154,
+      "endFrame": 1628308,
+      "assets": {
+        "drums": {
+          "file": "drums-1-7bca5ab5b893.opus",
+          "frames": 814154,
+          "bytes": 75419,
+          "sha256": "9243005c3fba1be114e0100409e8c94503c45c7299c4576b4f6eb9dcd9b1ad78"
+        },
+        "bass": {
+          "file": "bass-1-efe433a198a1.opus",
+          "frames": 814154,
+          "bytes": 160990,
+          "sha256": "bf6037e2f57bcd27943969299a0c2aaa7d963a4dbbaf233697d9712b8ad645de"
+        },
+        "harmony": {
+          "file": "harmony-1-7dadefe5aead.opus",
+          "frames": 814154,
+          "bytes": 236779,
+          "sha256": "3b857d2f5177db4092341729da056aaa60812cabb7c6fe3dadc2c3c084e315b0"
+        },
+        "theme": {
+          "file": "theme-1-b736bd3c7eb8.opus",
+          "frames": 814154,
+          "bytes": 264913,
+          "sha256": "37be36e3764fcfa50f401b33e6b63b490816ccab15c4e2b9ff5e88e61bdc3de9"
+        },
+        "aggression": {
+          "file": "aggression-1-df8ace173798.opus",
+          "frames": 814154,
+          "bytes": 170778,
+          "sha256": "5b65c13073caa3d8d8dfe7f342d6e9b6cbe540669f126ca9524d3ee99615ca44"
+        },
+        "drive": {
+          "file": "drive-1-33d02a8b3b46.opus",
+          "frames": 814154,
+          "bytes": 88110,
+          "sha256": "1cb17ca8af9230410491a6be69112648260fbc4aa8d1ad3adf18349a0071bfe7"
+        },
+        "space": {
+          "file": "space-1-e47edff0c44e.opus",
+          "frames": 814154,
+          "bytes": 176956,
+          "sha256": "32662d2ba757a114d85e16072cd2bfa5bb5cf5d95967428806e4448376cd0081"
+        }
+      }
+    },
+    {
+      "id": "section-2",
+      "startFrame": 1628308,
+      "endFrame": 2442461,
+      "assets": {
+        "drums": {
+          "file": "drums-2-ebd4022d0154.opus",
+          "frames": 814153,
+          "bytes": 75564,
+          "sha256": "09511ce740c75c0672b79d7ea47db6669d10fcda9b30bb4de870ad2ae55bdeab"
+        },
+        "bass": {
+          "file": "bass-2-eb1a3e471cdd.opus",
+          "frames": 814153,
+          "bytes": 160991,
+          "sha256": "416fdd53861cd4bf8427dd7bd9c0ca78aad032449a52ea942190aae08863599e"
+        },
+        "harmony": {
+          "file": "harmony-2-544175a52930.opus",
+          "frames": 814153,
+          "bytes": 237460,
+          "sha256": "f2fcba83f61ecd0a15633dc21d282aa3ff11d44b4d227961f89f750e9665a3ce"
+        },
+        "theme": {
+          "file": "theme-2-b9e3f10db187.opus",
+          "frames": 814153,
+          "bytes": 265212,
+          "sha256": "8136f69ab64954a2605a0a9a763be1833f68e3c0b21df645ff01199cb9fd247b"
+        },
+        "aggression": {
+          "file": "aggression-2-aec6876cedb2.opus",
+          "frames": 814153,
+          "bytes": 170697,
+          "sha256": "d4ae07106c32f5fa0c6e22991806e60a95e999ef793651396f7c6cf6aa0567bd"
+        },
+        "drive": {
+          "file": "drive-2-5f5b0e020ba0.opus",
+          "frames": 814153,
+          "bytes": 88358,
+          "sha256": "6ed7b3278126b898c5035cb8b49a93033b8cadfcbfe05368a927a6851fc091bc"
+        },
+        "space": {
+          "file": "space-2-95e8263f6b8d.opus",
+          "frames": 814153,
+          "bytes": 176185,
+          "sha256": "15aad2481320bf74ff8cc144966fc9fd54c36106f3b39a7632a522ea1c2a047a"
+        }
+      }
+    },
+    {
+      "id": "section-3",
+      "startFrame": 2442461,
+      "endFrame": 3256615,
+      "assets": {
+        "drums": {
+          "file": "drums-3-509d47c95aee.opus",
+          "frames": 814154,
+          "bytes": 75397,
+          "sha256": "0586d7df4ea1797cca19b9b83b9648eb6de07c23b9945553076ba1ff0b8be5ad"
+        },
+        "bass": {
+          "file": "bass-3-6c05dad32fa7.opus",
+          "frames": 814154,
+          "bytes": 161454,
+          "sha256": "e8dfb0042867e5b882e988c839bc384fa66ef7742f8ebbf44687b89dc8be0306"
+        },
+        "harmony": {
+          "file": "harmony-3-8972a8835141.opus",
+          "frames": 814154,
+          "bytes": 236741,
+          "sha256": "35520fa7ce1fd2d8e642ce63e697165c0a86c385aa1790fb5db8d0dbdac6bba1"
+        },
+        "theme": {
+          "file": "theme-3-411915a43914.opus",
+          "frames": 814154,
+          "bytes": 264717,
+          "sha256": "82d0f58ca19861d6b973a0ec55810f58c61f6b6fd02b3fd65b8e6f389e4ce350"
+        },
+        "aggression": {
+          "file": "aggression-3-038313f3e870.opus",
+          "frames": 814154,
+          "bytes": 170519,
+          "sha256": "b579a24bfde6738483d3f30bdd5af83b7e6e5f3c89b24aa5fd4423a8f7420f4e"
+        },
+        "drive": {
+          "file": "drive-3-dcb578004dfb.opus",
+          "frames": 814154,
+          "bytes": 87959,
+          "sha256": "b6e9f8435d3a31b0cbefe7afe79c88cf77e9ffa2eb9a256a7d0d1c1cd9e2dd15"
+        },
+        "space": {
+          "file": "space-3-49b99e4f522a.opus",
+          "frames": 814154,
+          "bytes": 177072,
+          "sha256": "439c8c741297af152363b418905d8ef94d0467140570a7554d1904e191a3dc7b"
+        }
+      }
+    }
+  ],
+  "transition": {
+    "fadeInSeconds": 0.35,
+    "fadeOutSeconds": 0.2,
+    "smoothingSeconds": 1.25,
+    "quantizeBeats": 4,
+    "deadband": 0.05,
+    "holdSeconds": 1.5
+  },
+  "notes": "Entirely recomposed at 104 BPM: death, despair and dread. Falling minor phrases, funeral heartbeat, long fades and sparse abrasion. No horns, piano, bells, fast hats or borrowed recordings. All effect tails wrap over the exact loop."
+}
