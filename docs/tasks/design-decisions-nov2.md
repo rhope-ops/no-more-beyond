@@ -70,3 +70,10 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 - [APPROVED] Tyler, Nov 2: bright-green cancelled-cell flash then faint green through scheduled impact.
 - [OPEN] Interceptor clock unanswered: user asked whether this is the Stalker. Clarified SWP counter-missile belongs to player; Stalker is an enemy. No timing-clock decision inferred.
 - [OPEN] Next batch: interceptor clock, upgraded-duration cooldown normalization; then remaining artillery/alerts/emergence/NAM/aggression tuning. Tentative airborne SWP destruction remains open.
+
+### Latest checkpoint: alert inventory requested before further decisions
+- [APPROVED] Tyler, Nov 2: automatic SWP interceptor travel follows simulation time; aiming delays these missiles too. Mark processing demand and profile FPS impact before acceptance. Current redesigned interception is not implemented; no burden measured here.
+- [HOLD] Tyler, Nov 2: upgraded-duration OVR cooldown formula undecided (option C).
+- [APPROVED testing direction] Tyler, Nov 2: choose artillery warning floor over the round through tests; elites/intelligence/aggression lower it further. Run movement/SLC/SWP upgrade build matrix and propose tuning afterward. No numeric floor/modifiers chosen; tests pending.
+- [APPROVED] Tyler, Nov 2: later barrage density follows surviving Torrent count; first-barrage plus major-escalation alert policy; boss AND Mega emergence 4 s total, stage breakdown open.
+- Current priority: show all alerts and triggers before ANY further doc-decision questions. Inventory `docs/audit/alert-inventory-2026-11-02.md` distinguishes source-confirmed runtime, approved pending implementation and legacy hidden outputs. Source inspection only, not visual/runtime validation.

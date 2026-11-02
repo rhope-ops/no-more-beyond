@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: simulation-time interception and tuning-review pause
+[APPROVED] (Tyler, Nov 2): automatic SWP counter-missiles follow simulation time, so aiming delays them; profile their processing/FPS burden. OVR upgraded-duration cooldown remains held. Artillery density follows surviving Torrent count; choose a round-long warning floor and elite/intelligence/aggression reductions through movement/SLC/SWP build tests before proposed values. Alerts at first barrage and major escalation; boss and Mega emergence each 4 s total. Pause further design questions for a complete alert/trigger inventory. No game/card edits; profiling/build-matrix tests not run in this docs-only checkpoint.
+
 ## November 2, 2026: OVR shutdown economics and clock baseline
 [APPROVED] (Tyler, Nov 2): no refund for cancelled SWP missiles; whole salvo should launch within ~0.2 s or less, with instant launch versus short burst still open. DRN sniper and perimeter stop during OVR; active deactivates, stops drain and requires manual reactivation. Outside aiming, OVR countdown advances in real time; unlocked aiming still advances it at 0.5% simulation speed. Cancelled-cell feedback flashes bright green then stays faint green until originally scheduled impact. Interceptor timing-clock question remains open: player SWP counter-missiles are distinct from the enemy Stalker. Docs only.
 
