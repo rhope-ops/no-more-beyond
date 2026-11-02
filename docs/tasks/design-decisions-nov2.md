@@ -112,3 +112,12 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 - [APPROVED] #34–39 RDY: {ABILITY}; #42 DISABLED: {ABILITY}. Announce every swarm spawn/coordination event. Competing alerts flash serially, no overlap; smart combination only if too dense. Timing/order/bounded backlog OPEN.
 - Next concise batch: deadline level definition/combination, floor, scaled warning positions, countdown clock, series display timing/backlog. Do not re-ask approved copy/events/terminal package. #40–41 remain suspended.
 - Docs-only checks: stable grouped IDs #1–50, added-line whitespace/scope/main ancestry; current-branch smoke NOT run, artillery matrix/interceptor FPS profiling pending.
+
+### Latest checkpoint: additive reduction / 60-second floor / sixths / simulation clock
+- [APPROVED] Tyler, Nov 2: difficulty and intelligence reductions separate, additive, not multiplicative; no universal combined 15 s/level. [APPROVED provisional tuning] difficulty 5/10/15 s per level; clarify whether these are alternative coefficients or a progression. Intelligence reduces duration further, mapping/value OPEN.
+- [APPROVED provisional tuning] minimum duration 60 s. Conceptual T=max(60,180-D-I). No new coefficients chosen.
+- [APPROVED] countdown simulation-time; proportional sixths accepted: #48 T/6,2T/6,3T/6; #49 4T/6; #50 5T/6; expiry T. Five notices + expiry, not six notices + expiry.
+- [OPEN numeric conflict] T=60 yields first notice 10 s; prior provisional first-delay range had 15 s lower target. Ask whether accepted proportional schedule supersedes that older provisional target; do not silently shift/clamp.
+- [APPROVED] sequential presentation reaffirmed. [OPEN tentative styling] critical alerts perhaps brighter neon red/larger/different flashing. No critical queue jump, flash duration, size or color selected.
+- Next concise batch: difficulty coefficient interpretation, intelligence reduction scale/value, first-warning numeric reconciliation; then resume unresolved design queue without re-asking resolved alert copy/clock/floor/terminal sequence. Critical styling/backlog can remain OPEN pending preview/performance validation.
+- Current-branch smoke NOT run; artillery build matrix and interceptor processing/FPS profiling remain pending. Docs-only whitespace/ID/scope/ancestry checks only.

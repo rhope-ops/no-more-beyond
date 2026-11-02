@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: additive deadline reductions and proportional simulation warnings
+[APPROVED] (Tyler, Nov 2): difficulty and intelligence reductions separate/additive, not multiplicative; replaces universal combined 15 s/level interpretation. [APPROVED provisional tuning] difficulty 5/10/15 s per level (meaning OPEN), minimum 60 s; intelligence reduction mapping OPEN. Countdown simulation-time. Approves notices at sixths of encounter: increasing at 1/6–3/6, critical 4/6, supercritical 5/6, expiry 6/6. At 60 s this gives 10 s first notice, conflicting with prior provisional 15 s target; flagged for reconciliation. Sequential alerts reaffirmed; brighter neon red/larger/different flashing only tentative styling. Docs only; no smoke/build-matrix/FPS tests run.
+
 ## November 2, 2026: approved Indivisible deadline and serial alerts
 [APPROVED] (Tyler, Nov 2): replace unavoidable damage with deadline/cataclysm/white blast/disconnection and normal defeat SIGNAL: LOST. All encounters have 180 s baseline from full spawn, reduced 15 s per intelligence/difficulty level (level definition/combination/floor/clock OPEN). Spawn intelligence determines boss skills/damage/decisions. Density warnings equally spaced according to encounter duration/intelligence/difficulty; first warning delayed, about 30→15 s [APPROVED provisional tuning]. Exact scaling/critical positions OPEN. RDY: {ABILITY}, DISABLED: {ABILITY}; announce every swarm spawn/coordination event. Competing alerts flash in series; combine intelligently only if density later requires it. Series timing/order/bounded backlog OPEN. Docs only; requested smoke/build-matrix/FPS tests not run.
 

@@ -6,7 +6,7 @@ Stable review numbers **1–50** identify individual message variants. Preserve 
 
 ## Current grouped review — Tyler, Nov 2
 
-This is the current consolidated decision view. IDs are stable references, **not display order or priority**. Earlier runtime tables and checkpoints below are historical evidence; this view supersedes their outdated OPEN notes and #7 timing. All changes are documentation only and await implementation. The latest approvals below promote #48–50 from tentative proposals to approved density-warning copy; exact scaled cadence still needs clarification.
+This is the current consolidated decision view. IDs are stable references, **not display order or priority**. Earlier runtime tables and checkpoints below are historical evidence; this view supersedes their outdated OPEN notes and #7 timing. All changes are documentation only and await implementation. The latest approvals below promote #48–50 from tentative proposals to approved density-warning copy; scaled cadence is approved below; difficulty/intelligence reduction coefficients remain partly OPEN.
 
 ### Mission progression and environment
 
@@ -71,9 +71,9 @@ This is the current consolidated decision view. IDs are stable references, **not
 | 24 | TERMINATED: BREAKER | APPROVED | Breaker dies. |
 | 25 | TERMINATED: CROWN | APPROVED | Crown dies. |
 | 26 | TERMINATED: WEAVER | APPROVED | Weaver dies. |
-| 48 | ANOMALY: INCREASING NVN DENSITY | APPROVED copy / scaled cadence direction | Regular, equally spaced warnings scaled to encounter duration/intelligence/difficulty; first warning delayed, not immediate. Baseline ~30 s down to ~15 s first delay is provisional. |
-| 49 | ANOMALY: CRITICAL NVN DENSITY | APPROVED copy / scaled cadence direction | Escalating warning in the scaled cadence; fixed 60 s versus relative encounter fraction needs clarification. |
-| 50 | ANOMALY: SUPERCRITICAL NVN DENSITY | APPROVED copy / scaled cadence direction | Final warning in the scaled cadence; fixed 30 s versus relative encounter fraction needs clarification. |
+| 48 | ANOMALY: INCREASING NVN DENSITY | APPROVED | At encounter elapsed T/6, 2T/6 and 3T/6; simulation-time. |
+| 49 | ANOMALY: CRITICAL NVN DENSITY | APPROVED | At 4T/6 elapsed (two-thirds); simulation-time. |
+| 50 | ANOMALY: SUPERCRITICAL NVN DENSITY | APPROVED | At 5T/6 elapsed (five-sixths); expiry at T. |
 
 ### Suspended opening guidance
 
@@ -94,17 +94,20 @@ This is the current consolidated decision view. IDs are stable references, **not
 | 33 | ARENA DISCHARGE / UNAVOIDABLE DAMAGE | RETIRED | Both message and unavoidable-damage mechanic replaced by the approved deadline/cataclysm sequence. |
 
 ### Final-boss deadline and outcome — APPROVED, Tyler, Nov 2
-- Every Indivisible encounter has a deadline, including low-intelligence encounters. Baseline is 180 seconds from **fully spawned**. Higher intelligence/difficulty shortens it, with **15 seconds removed per level**. What constitutes a level, how intelligence/difficulty combine, and a lower duration bound remain OPEN; do not map this to player LVL or choose a floor.
-- Boss intelligence at spawn determines its skills, damage and decision making. This does not yet define which intelligence calculation supplies that value or authorize a dynamic mid-fight rescale.
-- Replace unavoidable damage with timed auto-loss. At expiry a cataclysm causes Indivisible to explode in an overwhelming white blast; black out the screen with a disconnection effect, then show `SIGNAL: LOST` on the normal defeat screen. This label is not an extra transient alert ID.
-- #48–50 warnings must be equally spaced according to encounter duration, intelligence and difficulty. First warning occurs some time into the fight, not immediately. **[APPROVED provisional tuning]** first-warning delay roughly 30 s at baseline down to 15 s at higher intensity. Exact scaling/number of notices and whether the previously proposed 60 s/30 s critical thresholds become relative fractions remain OPEN; do not enforce fixed 30 s cadence across all encounter lengths.
-- Countdown clock (real/simulation/aim/OVR), simultaneous boss-kill/expiry ordering and visual stage timing remain OPEN.
+- Every Indivisible encounter has a deadline from **fully spawned**, baseline 180 seconds. Difficulty and intelligence reduce it **separately and additively, not multiplicatively**. **[APPROVED provisional tuning]** difficulty reduces time by 5/10/15 seconds per level; exact meaning of these three values remains OPEN (not silently selected). Intelligence reduces it further; intelligence reduction scale/coefficient remains OPEN. This supersedes a universal 15-seconds-per-combined-level assumption.
+- **[APPROVED provisional tuning]** minimum encounter duration 60 seconds. Conceptual rule: T = max(60, 180 − difficulty reduction − intelligence reduction), seconds. No per-level mapping or additional multiplier inferred.
+- Boss intelligence at spawn determines skills, damage and decision making. Input calculation remains OPEN; no dynamic mid-fight rescale approved.
+- Replace unavoidable damage with timed auto-loss. At expiry a cataclysm causes Indivisible to explode in an overwhelming white blast; black out the screen with a disconnection effect, then show `SIGNAL: LOST` on the normal defeat screen.
+- **[APPROVED]** countdown uses simulation time, including simulation slowdown during aim/OVR. Warning schedule uses the same clock.
+- **[APPROVED]** proportional six-boundary schedule: #48 at T/6, 2T/6, 3T/6; #49 at 4T/6; #50 at 5T/6; terminal defeat at T. There are five notices and then expiry, not six notices plus expiry. Baseline T=180: notices at 30/60/90/120/150 s, expiry 180 s. First warning is not immediate.
+- **[OPEN numeric conflict]** earlier provisional first-warning range was 30→15 s, but accepted proportional schedule at the new provisional T=60 floor yields 10 s first warning. Preserve the approved proportional rule; ask whether that supersedes the earlier provisional 15 s lower target. Do not clamp/shift warning times silently.
+- Simultaneous boss-kill/expiry ordering and terminal visual stage timing remain OPEN.
 
 ### Presentation — APPROVED, Tyler, Nov 2
-Competing alerts flash in series instead of overlapping. Every swarm spawn/coordination event is announced. If that becomes too visually dense, smart combination is a conditional follow-up, not an approved immediate aggregation algorithm. Serial flash/hold duration, ordering across channels and bounded backlog/overflow handling remain OPEN. Logical grouping above is not a chosen priority ordering.
+Competing alerts flash in series instead of overlapping. Every swarm spawn/coordination event is announced. If that becomes too visually dense, smart combination is a conditional follow-up, not an approved immediate aggregation algorithm. Tyler reaffirmed sequential presentation; do not infer critical preemption/reordering. **[OPEN visual suggestion]** critical notices might use more vibrant neon red, larger text or different flashing; no treatment or value selected. Serial flash/hold duration, ordering across channels and bounded backlog/overflow handling remain OPEN. Logical grouping above is not a chosen priority ordering.
 
 ### Latest unanswered alert questions
-- Resolve deadline level definition/combination, minimum duration, countdown clock and scaled critical/supercritical positions.
+- Clarify provisional difficulty 5/10/15 s interpretation, intelligence reduction mapping, and proportional T=60 first-warning 10 s versus earlier provisional 15 s target. Minimum, additive combination, simulation clock and proportional critical positions are now answered.
 - Resolve serial presentation timing and bounded backlog without silently dropping the approved every-event notices.
 - Mixed-unit name formatting, eligible coordination events and barrage major-escalation threshold remain OPEN.
 - #40–41 remain suspended for cutscene integration.
