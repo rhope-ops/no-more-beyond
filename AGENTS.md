@@ -79,6 +79,18 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 ## Current task
 <!-- Overwrite this section at every handoff. -->
 
+**Claude merge review, 2026-11-02 (scheduled run). Main = `851a632` (still GAME.version 48; live artifact still v47, not deployed).**
+
+- Merged: #7 HUD/LVL clearance + player resolution; #8 combat response systems; #9 DRN pooling + lifecycle fixes; #11 Nov 1 design reconciliation (docs). Closed #5: its content was already on main from the rewritten history.
+- Checks on merged main: smoke PASS; `tests/response/run.py` PASS; conformance 76 PASS / 4 MANUAL / 0 blocking; `equiv.py --ref origin/gpt/isolated-hardening` EQUIVALENT (`1db105cf94086246`). **New equivalence reference: `2a17e4a`** (#8 and #9 changed behavior on purpose; `12651fe` is retired).
+- Headless bench bmr-4000, 6 alternating pairs vs `5d6156f`: simMs 9.68 → 10.30 (+6.4%), drawMs 2.56 → 3.11 (+21%). This is above the noise line. Tyler's Shift+B on the real device decides whether optimization comes before deploy.
+- Held: #10 music (adds 353 binaries, repo 28 → 266 MB); the options are in the PR comment. Card Editor write-back: 0 cards written. `data/card-rows.json` was re-measured on main (5/44 cards changed), and write-back needs Tyler's decisions on the Force policies, NAM migration (O-37, `docs/tasks/combat-card-migration.md`) and Generation cycle rows (O-07).
+- Open conflict: Chrono aim speed is 1% (§3, dc68021) vs 0.1% (Nov 1 summary). It is flagged inline and in O-50; code stays 0.1%.
+- Next: Tyler decides O-48–O-50, #10 and the card migration items; Claude does the card sync and then deploys after the playtest. Claude's code queue (4.3 folds, 4.4, 5.x) is unchanged.
+- Next command: `python3 tools/smoke.py && python3 tools/equiv.py --ref 2a17e4a`
+
+### Previous handoff (GPT, Nov 1)
+
 **GPT merge preparation, November 1, 2026. Branch `gpt/design-review-merge-prep`, source `gpt/design-review-nov1` at `62393fc`.**
 Documentation reconciliation complete against the user-supplied initial/Segments 1–12 summary and recovered Segments 13–16. Source summary archived under `docs/audit/design-review-conversation-summary-2026-11-01.txt`; preparation evidence/scope: `docs/tasks/design-review-merge-prep.md`. Fetched and merged origin/main (already ancestor). This turn edits documentation only; cumulative PR to main inherits earlier engineering and must be reviewed accordingly. Nine enemy names/roles, CLR obstruction and moving charge, provisional OVR 2s / 10-to-5s post-end simulation cooldown, cross-system restrictions, separate limited SWP counter-missile pool, artillery/aggression/Bulwarks and permanent Hierarch enslavement/fusion recorded. Preserve internal IDs; no card values invented. O-48 = six unanswered Segment 17 questions; O-49 = NAM/Hierarch migration conflicts; O-50 = CLR/aim/OVR/interception/artillery/aggression inconsistencies. Existing approvals retained; implementation/card migration/human acceptance remain future work. Baseline smoke PASS and source equivalence digest 57434db69b158a82 EQUIVALENT; final smoke PASS, documentation scope/decision coverage PASS, git diff --check PASS. Next: Claude reviews PR, resolves explicit decisions with Tyler, implements and migrates editor separately. No main push/merge, publication, Card Editor sync or version change. Historical engineering handoffs follow.
 

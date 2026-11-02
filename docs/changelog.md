@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: Claude merge review
+Merged PRs #7, #8, #9 and #11 into main. §3 Chrono: the [APPROVED provisional] 1% aiming speed conflicts with the Nov 1 summary's 0.1%. Added an inline conflict note pointing to O-50; no decision taken, and code stays at 0.1%.
+
 ## November 1, 2026: merge-preparation reconciliation
 Recorded available conversation Segments 13–16 and current handoff: Shiver/Scythe/Vector/Lancer/Hierarch/Monolith/Rampart/Torrent/Stalker names, distinct empowered elites and temporary auras, permanent exclusive enslavement, berserk release, 100% command activation and extreme-aggression physical fusion with 1.5× combined intelligence and battlefield influence. Preserved provisional legacy defenses while flagging conflicts. O-48 holds six unanswered Segment 17 questions; O-49 holds NAM/Hierarch migration conflicts. OVR provisional playtest now uses at most 2 seconds and a simulation-time cooldown starting at end, 10 seconds minus up to 5 proportional to use. SWP active remains missiles, passive interception a separate limited counter-missile pool. User supplied Segments 1–12, completing the summary: incorporated CLR obstruction/energy/moving-charge, OVR economy/bubble/projectiles/restrictions, artillery/global aggression/temporary auras and Monolith/Rampart distinctions. O-50 records conflicting earlier rules without choosing values. Documentation only; no new card values, runtime, internal-ID migration or publication changes.
 
