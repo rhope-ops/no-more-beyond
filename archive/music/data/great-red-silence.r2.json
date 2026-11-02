@@ -9,7 +9,7 @@
   "bars": 32,
   "sampleRate": 44100,
   "frames": 3256615,
-  "assetBase": "../../audio/music/great-red-silence/",
+  "assetBase": "../audio/great-red-silence/",
   "layers": [
     {
       "id": "drums",

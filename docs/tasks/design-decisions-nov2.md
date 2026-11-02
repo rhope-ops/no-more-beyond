@@ -186,3 +186,20 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 - [OPEN] maximum-health/current-health adjustments when external stats drop, shield function, CLR coefficient, funding and exact interpolation. Don't re-ask drain/creator/lowest-aggression/2 s choices.
 - Next bulk batch: remaining Hierarch fusion eligibility/commitment protection/defensive-stat combination and berserk speed, with values provisional/held where appropriate; avoid micro-question loops on settled NVN rules.
 - Docs-only whitespace/scope/main ancestry checks; current-branch smoke NOT run; artillery matrix/interceptor FPS profiling PENDING.
+
+### Latest checkpoint: vulnerable linked Hierarch pair / shield / 2× berserk
+- [APPROVED] Tyler, Nov 2: aggression speeds decision to merge; no minimum sustained-eligibility time, retain option to add later. Initial ≥100% eligibility retained; falling below after approach starts does not abort.
+- [APPROVED correction] never protected, vulnerable throughout; NAM especially potent, no multiplier chosen. Physical single-body fusion replaced by close visible powerful NVN interlink; approach lightning-like effect, two bodies move in unison/orbit in unsettling spider-like manner.
+- [APPROVED] powerful NVN shield for linked pair; removing all enslaved units doesn't immediately give unshielded full damage. Shield must be destroyed/removed too. Previous single-body summed-health/no-added-durability model superseded; HP pools, shield shared/separate, group ownership, severance/one-body-death behavior OPEN.
+- [APPROVED] berserk move speed +100% (2×). No new health/damage stat bonus.
+- Existing 1.5× combined command intelligence and global influence retained pending explicit change, not reopened automatically. No protected-commitment timing question remains.
+- Next bulk batch: paired HP/shield, severing inter-Hierarch link, one-body death, subgroup ownership, NVN shield counter behavior. Values remain OPEN.
+- Main advanced to e625352 (Claude music replacement/archive); reviewed and preserved music §14/changelog plus entire main tree via two-parent integration. Main audio handoff flags DELEGATION: NULL 14:50 versus our 14:55; leave OPEN, no silent timing choice. Music content no longer GPT rotation; do not ask obsolete auditions.
+- Docs-only decision edits; stable alerts unchanged, whitespace/scope/main ancestry checks. Current-branch smoke NOT run, artillery matrix/interceptor FPS profiling PENDING; no claims from main's tests.
+
+### Latest checkpoint: NULL 14:50 / requested checks and PR review preparation
+- [APPROVED] Tyler, Nov 2: #7 DELEGATION: NULL at 14:50 (890 s), superseding 14:55; current inventory/music design reconciled. Main runtime bossApproachAt=895 remains separately owned implementation work, recorded in PR.
+- User requested all checks and prepare review request if passed. Remote main e625352 merged via reviewed two-parent integration, preserving Claude audio changes; no game-code/card/editor edits.
+- Static checks run on exact connector-fetched remote snapshots: docs scope, whitespace, stable IDs, decision consistency and ancestry. Report docs/audit/design-decisions-nov2-review-checks.md.
+- Smoke BLOCKED, not PASS: no Python Playwright or Chromium in cloud runtime; GitHub shell clone lacks credentials. Automatic approval review rejected Playwright dependency installation under user install-permission rule; no retry/bypass. Python smoke/equiv/performance not claimed. PR kept draft pending runtime smoke; requested artillery build matrix/interceptor FPS profiling still PENDING.
+- Current unresolved Hierarch linked-pair health/shield/severance/one-body-death/group ownership remain OPEN, not decisions made during review prep.

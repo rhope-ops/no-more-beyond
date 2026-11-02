@@ -17,7 +17,7 @@ This is the current consolidated decision view. IDs are stable references, **not
 | 4 | DELEGATION: MEDIUM | APPROVED | Existing 8:00 phase transition. |
 | 5 | DELEGATION: LOW | APPROVED | Existing 12:00 phase transition. |
 | 9 | ANOMALY: SEISMIC ACTIVITY DETECTED | APPROVED | 14:00. |
-| 7 | DELEGATION: NULL | APPROVED; corrected | 14:55; supersedes earlier 14:00/boss-Needle mapping. |
+| 7 | DELEGATION: NULL | APPROVED; latest correction | 14:50 (890 s); supersedes 14:55, earlier 14:00 and boss-Needle mapping. |
 | 8 | ANOMALY: STRUCTURAL ACTIVITY DETECTED | APPROVED | Mega Needle awakening; direction removed. Emergence spans the full 4 s while warnings flash. |
 | 23 | HORIZON: INCREASED | APPROVED | Camera stage increases; not swarm coordination. |
 

@@ -9,7 +9,7 @@
   "bars": 48,
   "sampleRate": 44100,
   "frames": 2988424,
-  "assetBase": "../../audio/music/celestial-ascendant/",
+  "assetBase": "../audio/celestial-ascendant/",
   "layers": [
     {
       "id": "drums",

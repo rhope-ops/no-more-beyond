@@ -1,3 +1,14 @@
+LATEST REVIEW-PREPARATION OVERRIDE — Tyler, Nov 2 (read before historical instructions below)
+- Existing branch/PR preserved. Latest remote main e625352 integrated without rewriting history; Claude music/archive work preserved.
+- DELEGATION: NULL is now 14:50 (890 s), superseding 14:55. Runtime bossApproachAt=895 still needs Claude implementation; docs-only PR does not change code.
+- Latest linked-Hierarch decisions: no minimum wait (reserve option), aggression speeds tactical decision, approach continues below 100%; vulnerable throughout, no protected stage; two orbiting linked bodies with lightning-like approach effect/powerful NVN shield, no physical single-body merger. Berserk speed +100%. Shared health/shields/severance/one-body-death/ownership OPEN. Earlier physical-fusion/protected-stage assumptions below are superseded.
+- NAM latest: enhancement shares fuse; external NVN from aggression, elites enhanced by default; immediate stat weakening when depleted, shield generation non-consuming, internal NVN size/type death drops; CLR destroys external proportional to damage. GEN pull radius. Internal siphoning/death-deduction rule superseded. Hierarch aura adds no reserve, baseline intelligence restored over 2 simulation s outside range; Hierarch creates links. Full latest brief owns details.
+- Boss deadline provisional max(60,180-10D-10I) simulation s; five density notices at sixths, run-average intelligence snapshot. SWP instantaneous ascent, 1.5–2 simulation s offscreen-to-impact, normal contact explosion replaces ground impact; DRN passive auto resumes, active manual. Alerts simulation-speed sequential outside bubble; mixed-unit alerts TBD, #40–41 suspended. Grouped stable IDs #1–50 current view supersedes historical checkpoint rows.
+- User requested all checks and review preparation if passed. See docs/audit/design-decisions-nov2-review-checks.md. Static docs checks pass; runtime smoke BLOCKED, not run. Cloud lacks Python Playwright/browser and shell GitHub credentials. Automatic review rejected dependency install pending user permission; do not retry/bypass. Keep PR draft until branch-current smoke passes. Artillery matrix/interceptor FPS profiling still pending, not implied by docs checks.
+- Do not recycle settled questions. No game/card/editor/deploy/merge changes authorized by review preparation. User PC remains untouched.
+
+HISTORICAL CONTINUATION PROMPT (latest override above and task checkpoints take precedence)
+
 Continue Tyler's No More Beyond design-decision session in Duxalian/no-more-beyond.
 
 CURRENT WORK

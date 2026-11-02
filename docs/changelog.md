@@ -1,5 +1,14 @@
 # Design document changelog
 
+## November 2, 2026: final NULL timing and review preparation
+[APPROVED] (Tyler, Nov 2): DELEGATION: NULL at 14:50 (890 s), superseding 14:55. Music §14 and current grouped inventory reconciled; main runtime bossApproachAt remains 895 pending separate implementation. User requested all checks and review preparation. Static documentation checks performed on exact remote snapshots; branch-current smoke blocked by absent Python Playwright/browser and shell GitHub credentials. Automatic review rejected dependency installation pending permission; no bypass. PR remains draft until smoke can pass. See docs/audit/design-decisions-nov2-review-checks.md.
+
+## November 2, 2026: Hierarch linked pair replaces physical fusion
+[APPROVED] (Tyler, Nov 2): higher aggression speeds merger decision; no minimum wait, option to add later. Approach continues below 100%; vulnerable throughout, no protected stage, NAM particularly potent. Converging Hierarchs develop lightning-like close NVN interlink and remain two bodies orbiting/moving in unison with unsettling spider-like motion. Gain powerful NVN shield, requiring removal even after all enslaved units die. Prior single-body health sum/no-extra-durability/protected-final-stage rules superseded; two-body health/shield/group ownership/severance consequences OPEN. Berserk speed +100% (2×). Integrated main e625352 audio changes preserving latest music/archive decisions; 14:50/14:55 NULL conflict remains OPEN. Docs only; branch-current smoke/artillery matrix/interceptor FPS tests not run.
+
+## November 2, 2026: Claude score replaces GPT's
+Tyler: Perihelion approved as the only run track for now; GPT's music removed from the game and archived (`archive/music/`). Boss score fades in with DELEGATION: NULL and starts at full emergence; start-screen theme added to the plan; Tidal Dominion re-imagined as Tidal Lock. Open: NULL time 14:50 (Tyler) vs 14:55 (alert inventory). §14 updated.
+
 ## November 2, 2026: external-reserve weakening and shield generation
 [APPROVED] (Tyler, Nov 2): external NVN depletion immediately weakens enhancements; internal death NVN scales with size/type. Lowest-aggression ordinary units have no external NVN. Shields are a non-consuming byproduct of external NVN, so NAM weakens shield units as well as Hierarchs; CLR destroys external reserve proportional to damage, coefficient/basis OPEN. Hierarch creates link, funding not inferred; out-of-range intelligence returns to baseline over 2 simulation seconds. Exact stat/health adjustment, shield curves and aura interpolation OPEN. Docs only; smoke/artillery matrix/interceptor FPS tests not run.
 
