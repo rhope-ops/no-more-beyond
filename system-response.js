@@ -1,6 +1,6 @@
 /* Autonomous response, NVN reserves and linked defenses. O-37/O-38 values are
    provisional in GAME.response. No install-time wrappers; owner systems call these steps. */
-const RESPONSE={run:null,score:0,tier:0,intelligence:0,integral:0,seconds:0,kills:0,killRate:0,vx:0,vy:0,x:0,y:0,spawn:0,event:0,think:0,cursor:0,brainCursor:0,frozen:false,average:0,bossAge:0,bossPulse:0,learning:0};
+const RESPONSE={eliteRun:null,elites:0,eliteAt:-1e9,run:null,score:0,tier:0,intelligence:0,integral:0,seconds:0,kills:0,killRate:0,vx:0,vy:0,x:0,y:0,spawn:0,event:0,think:0,cursor:0,brainCursor:0,frozen:false,average:0,bossAge:0,bossPulse:0,learning:0};
 const responseBrains=[],responseRanged=[],responseTelegraphs=[],responseTelegraphPool=[],responseSiphonFX=[],responseSiphonPool=[];
 function resetResponse(){Object.assign(RESPONSE,{run:p,score:0,tier:0,intelligence:0,integral:0,seconds:0,kills,killRate:0,vx:0,vy:0,x:p.x,y:p.y,spawn:0,event:0,think:0,cursor:0,brainCursor:0,frozen:false,average:0,bossAge:0,bossPulse:0,learning:0});responseBrains.length=responseRanged.length=0;while(responseSiphonFX.length)responseSiphonPool.push(responseSiphonFX.pop());while(responseTelegraphs.length)responseTelegraphPool.push(responseTelegraphs.pop());}
 function responseInitEnemy(e){
@@ -30,7 +30,10 @@ function responseRefreshNVN(e){responseInitEnemy(e);if(responseOwner(e)===null&&
  const from=Math.max(e.response.updated,e.response.blockedUntil),dt=Math.max(0,time-from);e.response.updated=time;if(!e.elite&&!e.prime&&e.bossKind<0&&!e.indivisible&&e.type!==3||time<=e.response.blockedUntil)return;
  if(e.prime||e.bossKind>=0||e.indivisible||e.type===3)e.response.externalNVN=e.response.externalMax;else e.response.externalNVN=Math.min(e.response.externalMax,e.response.externalNVN+GAME.response.nvn.regen*dt);
 }
-function responseRecycle(e){if(!e.response)return;responseUnlink(e);while(e.response.head)responseUnlink(e.response.head);const i=responseBrains.indexOf(e);if(i>=0)responseBrains.splice(i,1);const j=responseRanged.indexOf(e);if(j>=0)responseRanged.splice(j,1);e.response.id=-1;}
+// Live elite/prime count and last spawn time for music (system-music.js reads them; no enemy-array polling).
+// Keyed to the run's player object so pooled enemies from an earlier run never skew the count.
+function responseEliteCount(e,on){const R=RESPONSE;if(R.eliteRun!==p){R.eliteRun=p;R.elites=0;R.eliteAt=-1e9;}const was=e.eliteCounted===p;if(on===was)return;e.eliteCounted=on?p:null;R.elites=Math.max(0,R.elites+(on?1:-1));if(on)R.eliteAt=time;}
+function responseRecycle(e){responseEliteCount(e,false);if(!e.response)return;responseUnlink(e);while(e.response.head)responseUnlink(e.response.head);const i=responseBrains.indexOf(e);if(i>=0)responseBrains.splice(i,1);const j=responseRanged.indexOf(e);if(j>=0)responseRanged.splice(j,1);e.response.id=-1;}
 function responseSiphon(e,n,dt,network=false,depth=0){
  if(e.hp<=0||e.emerge>0||depth>GAME.response.conclave.depth)return;responseInitEnemy(e);const C=GAME.response.nvn;
  if(e.response.siphonStamp!==time){responseRefreshNVN(e);e.response.siphonStamp=time;const a=Math.min(e.response.internalNVN,C.internalRate*dt),b=Math.min(e.response.externalNVN,C.externalRate*dt),l=Math.min(e.response.linkNVN,C.externalRate*dt);e.response.internalNVN-=a;e.response.externalNVN-=b;e.response.linkNVN-=l;e.response.linkReserve=Math.max(0,e.response.linkReserve-l);n.siphoned=(n.siphoned||0)+a+b+l;

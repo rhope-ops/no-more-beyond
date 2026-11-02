@@ -1,9 +1,9 @@
 import {MusicEngine} from './engine.mjs';
 import {MusicSession} from './session.mjs';
 
-export async function createGameMusic({manifestURL,context=null,contextFactory,ownsContext,fetcher=(...args)=>globalThis.fetch(...args),onStatus=()=>{},onBossScoreRequested=()=>{}}){
+export async function createGameMusic({manifestURL,context=null,contextFactory,ownsContext,fetcher=(...args)=>globalThis.fetch(...args),onStatus=()=>{},onBossScoreRequested=()=>{},engineOptions={}}){
  const r=await fetcher(manifestURL,{credentials:'same-origin'});if(!r.ok)throw Error('Music manifest unavailable');
- const engine=new MusicEngine({context,contextFactory,ownsContext,fetcher,onStatus});engine.configure(await r.json(),manifestURL,{publishedOnly:true});
+ const engine=new MusicEngine({context,contextFactory,ownsContext,fetcher,onStatus,...engineOptions});engine.configure(await r.json(),manifestURL,{publishedOnly:true});
  const session=new MusicSession(engine,{onHandoff:onBossScoreRequested});let lastWall=-Infinity,lastMode=null;
  return {engine,session,
   unlock:()=>engine.unlock(), // Synchronously call from the trusted New Game click.

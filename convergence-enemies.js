@@ -11,7 +11,7 @@ function syncProbeRegistration(list,e,active,limit){
 
 function configureProbe(e,type,elite=e.elite,prime=false){
  if(type===2&&shieldEnemies.length>=192&&!shieldEnemies.includes(e))type=0;const d=GAME.probes[type];if(!d||e.bossKind>=0)return e;if(e.response)responseRecycle(e);
- e.type=type;e.elite=!!elite;e.prime=!!prime;e.rankName=prime?'PRIME':elite?'ELITE':'STANDARD';e.bodyScale=e.giant?e.bodyScale:1;
+ e.type=type;e.elite=!!elite;e.prime=!!prime;responseEliteCount(e,e.elite||e.prime);e.rankName=prime?'PRIME':elite?'ELITE':'STANDARD';e.bodyScale=e.giant?e.bodyScale:1;
  const health=d.hp*enemyHealthScale()*(elite?GAME.elites.health:1)*(prime?2.3:1)*(e.giant===2?GAME.giants.colossusHp:e.giant===1?GAME.giants.monolithHp:1);
  e.hp=e.maxHp=health;e.r=d.radius*(elite?GAME.elites.scale:1)*(e.bodyScale||1);e.speed=e.baseSpeed=d.speed*(e.giant?.45:1);e.reflector=type===2;e.shieldAngle=Math.atan2(p.y-e.y,p.x-e.x);e.shieldMax=e.reflector?(320+d.hp*.5)*enemyHealthScale()*(prime?28:elite?18:1):0;e.shieldHP=e.shieldMax;e.shieldBrokenUntil=-1;e.shieldLastHit=-20;e.stasisUntil=-1;e.stasisStacks=0;e.formation=null;e.primeState='commit';e.primeReactAt=0;e.primeReadyAt=time+2;e.primeUntil=0;e.primeThreat=0;
  syncProbeRegistration(shieldEnemies,e,e.reflector,192);
