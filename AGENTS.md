@@ -79,6 +79,8 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 ## Current task
 <!-- Overwrite this section at every handoff. -->
 
+**Update 2026-11-02 05:50 CT (Tyler present):** v49 published to the live game artifact (version 13, 96 files; same file set loaded locally with 0 page errors and 0 404s). Aiming speed is now 1% (`GAME.shared.chrono.scale` .01; Tyler accepts 0.5% too, which can be tried in Shift+T). PR #10 music merged as Ogg Opus 96 kbps (216 MB FLAC → 85 MB; FLACs gitignored; `tools/music/compress_assets.py`). **Equivalence reference is now `01a61e0`.** Still open: real-device Shift+B for the +6%/+21% headless cost, O-48/O-49/rest of O-50, and the card write-back decisions.
+
 **Claude merge review, 2026-11-02 (scheduled run). Main = `851a632` (still GAME.version 48; live artifact still v47, not deployed).**
 
 - Merged: #7 HUD/LVL clearance + player resolution; #8 combat response systems; #9 DRN pooling + lifecycle fixes; #11 Nov 1 design reconciliation (docs). Closed #5: its content was already on main from the rewritten history.
