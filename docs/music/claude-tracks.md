@@ -65,3 +65,19 @@ Limits: the reference line is a non-ML extraction of a dense mix (Demucs weights
 | GPT Core Collapse, any state | −20.6 | 0.55 | +37 | +34 | +19 | −3.5 |
 
 Perihelion grows 3.9 dB from start to peak; the shipped tracks stay within 0.1 dB across those states.
+
+## Music Desk (previewer)
+Artifact: https://claude.ai/artifact/2UsQzBsG9CBVwagBC6rxjT. Source `previews/claude-audio/desk.template.html`; `python3 tools/music/build_desk.py` inlines the game's music modules and writes `index.html` plus the publish file list (`.opus` must be published with contentType `audio/ogg`, in batches under 255 files).
+- Song and version pickers, compare-and-switch (A ⇄ B keeps the position and game state), section jumps.
+- Simulator: aggression, run time, health, elites, Chrono, OVR, pause, card screen, kill burst, elite spawn; boss controls for boss scores. Presets.
+- Per layer: name, role, live level meter, solo, mute, WAV download, takes (click one to hold it), Keep/Change/Cut + note.
+- Feedback is stored in the artifact database (`feedback`, `sfx`); Claude reads it with ArtifactData.
+
+## SFX A/B
+`audio/sfx/` (3 samples, 44 KB total) + `previews/claude-audio/sfx-ab.js`. Nodes per trigger: BMR live 9 vs hybrid 4; NAM live 16 vs hybrid 4; hover live 9 vs hybrid 2. Voice caps: weapon 10, explosion 4, UI 3; per-frame trigger budgets 3/1/2; minimum retrigger gap 28/120/35 ms; the oldest voice is faded and stolen at the cap.
+
+## Open items (Tyler decides)
+1. **Chrono vs OVR in the music mode.** `system-music.js` still merges aiming and OVR into one `chrono` mode for GPT's tracks (pre-existing). My tracks use separate `chrono` and `ovr` signals. Options: (a) leave as is; (b) split the mode for every track (changes how GPT's tracks react to OVR); (c) GPT's tracks ignore OVR.
+2. **Indivisible has no explicit phases in code.** Boss music phases are currently: damage dealt (0-100%), shield broken, arena pressure (high-intelligence deadline) and defeat. Options: (a) use these; (b) define phases in the design doc (e.g. health thirds with distinct behaviour) first.
+3. **Repo size.** Perihelion is 26 MB (150 files); four tracks would add ~100 MB (estimate was 50-80). Options: (a) accept (repo 243 -> ~320 MB); (b) mono layers at 64 kbps (~-20%); (c) fewer variant takes per layer.
+4. **SFX method**: live or hybrid (pick on the Desk's SFX tab).

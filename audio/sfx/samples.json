@@ -1,0 +1,23 @@
+{
+  "bmr-shot": {
+    "file": "bmr-shot-0a0c361274.opus",
+    "bytes": 3279,
+    "sha256": "0a0c36127463b3207aafd7f0f2520e472e247a1e93d71f0fa298e0ce9f3105b6",
+    "seconds": 0.22,
+    "channels": 2
+  },
+  "nam-detonation": {
+    "file": "nam-detonation-45ccd5a5de.opus",
+    "bytes": 39192,
+    "sha256": "45ccd5a5de1be969f441fbfa933b915ab587a3d0fc888f45095488dcd64c8ec4",
+    "seconds": 3.2,
+    "channels": 2
+  },
+  "ui-hover": {
+    "file": "ui-hover-c747b0f3a9.opus",
+    "bytes": 2108,
+    "sha256": "c747b0f3a9b2793b64741ec1cd0a43b6ca28ae1f6dfdfefdbfb2c939d3ee10e5",
+    "seconds": 0.09,
+    "channels": 2
+  }
+}
