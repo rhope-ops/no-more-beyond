@@ -6,7 +6,7 @@ Stable review numbers **1–50** identify individual message variants. Preserve 
 
 ## Current grouped review — Tyler, Nov 2
 
-This is the current consolidated decision view. IDs are stable references, **not display order or priority**. Earlier runtime tables and checkpoints below are historical evidence; this view supersedes their outdated OPEN notes and #7 timing. All changes are documentation only and await implementation. IDs #48–50 reserve tentative copy for review; reservation is not approval.
+This is the current consolidated decision view. IDs are stable references, **not display order or priority**. Earlier runtime tables and checkpoints below are historical evidence; this view supersedes their outdated OPEN notes and #7 timing. All changes are documentation only and await implementation. The latest approvals below promote #48–50 from tentative proposals to approved density-warning copy; exact scaled cadence still needs clarification.
 
 ### Mission progression and environment
 
@@ -27,10 +27,10 @@ This is the current consolidated decision view. IDs are stable references, **not
 |---|---|---|---|
 | 6 | AGGRESSION INCREASED: {TIER} | APPROVED | Aggression tier increases. |
 | 47 | AGGRESSION DECREASED: {TIER} | APPROVED; new ID | Aggression tier decreases; no smoothing/threshold changes inferred. |
-| 30 | ALERT: {UNIT NAME} SWARM | APPROVED | Torrent swarm spawns. |
-| 31 | ALERT: {UNIT NAME} SWARM | APPROVED | Lancer swarm spawns. |
-| 32 | ALERT: {UNIT NAME} SWARM | APPROVED | Other swarm spawns; use actual unit name. |
-| 46 | ANOMALY: {UNIT NAME} SWARM | APPROVED | Coordinated behavior begins; eligibility/mixed names/repetition OPEN. |
+| 30 | ALERT: {UNIT NAME} SWARM | APPROVED | Announce every Torrent swarm spawn. |
+| 31 | ALERT: {UNIT NAME} SWARM | APPROVED | Announce every Lancer swarm spawn. |
+| 32 | ALERT: {UNIT NAME} SWARM | APPROVED | Announce every other swarm spawn; use actual unit name. |
+| 46 | ANOMALY: {UNIT NAME} SWARM | APPROVED | Announce every coordinated-behavior event when it begins; eligibility/mixed names OPEN. |
 | 29 | ALERT: BARRAGE | APPROVED | First barrage and major escalation. |
 | 43 | Policy reference for #29; no separate concurrent message | APPROVED | First-barrage/major-escalation cadence; escalation thresholds OPEN. |
 
@@ -55,25 +55,25 @@ This is the current consolidated decision view. IDs are stable references, **not
 |---|---|---|---|
 | 16 | {WPN}: OBTAINED | APPROVED | First unlock of a weapon only. |
 | 44 | {CARD NAME}: INTEGRATED | APPROVED; clarified | Explicitly tagged cards only; no rarity-based automatic selection. Tag assignment/editing implementation separate. |
-| 34 | SLC RDY / {key, cost} | OPEN; existing runtime copy | SLC becomes usable. |
-| 35 | SWP RDY / {key, cost} | OPEN; existing runtime copy | SWP becomes usable. |
-| 36 | NAM RDY / {key, cost} | OPEN; existing runtime copy | NAM becomes usable, including capacity. |
-| 37 | DRN RDY / {key, cost} | OPEN; existing runtime copy | DRN becomes usable. |
-| 38 | CLR RDY / {key, cost} | OPEN; existing runtime copy | CLR becomes usable. |
-| 39 | OVR RDY / O · {duration}S | OPEN; existing runtime copy | OVR becomes ready. |
-| 42 | {ABILITY} DISABLED (colon form still to clarify) | APPROVED notice; punctuation OPEN | User confirmed blocked-ability notice; preceding prompt offered both with/without colon, so do not infer punctuation. Existing every-attempt policy retained. |
+| 34 | RDY: SLC | APPROVED | Existing usability/readiness trigger retained; no new key/cost/duration suffix approved. |
+| 35 | RDY: SWP | APPROVED | Existing usability/readiness trigger retained; no new key/cost/duration suffix approved. |
+| 36 | RDY: NAM | APPROVED | Existing usability/readiness trigger retained; no new key/cost/duration suffix approved. |
+| 37 | RDY: DRN | APPROVED | Existing usability/readiness trigger retained; no new key/cost/duration suffix approved. |
+| 38 | RDY: CLR | APPROVED | Existing usability/readiness trigger retained; no new key/cost/duration suffix approved. |
+| 39 | RDY: OVR | APPROVED | Existing usability/readiness trigger retained; no new key/cost/duration suffix approved. |
+| 42 | DISABLED: {ABILITY} | APPROVED | Every attempt to use an OVR-disabled ability, including repeated attempts. |
 
-### Boss arrival, elimination and proposed deadline
+### Boss arrival, elimination and deadline
 
 | # | Copy / disposition | Decision | Trigger / constraints |
 |---|---|---|---|
-| 10 | ANOMALY: INDIVISIBLE ENEMY / INTELLIGENCE QUOTIENT {percentage} | APPROVED | Final boss appears; existing run-average intelligence source. |
+| 10 | ANOMALY: INDIVISIBLE ENEMY / INTELLIGENCE QUOTIENT {percentage} | APPROVED | Final boss appears; intelligence at spawn determines skills, damage and decision making. Intelligence input calculation remains OPEN. |
 | 24 | TERMINATED: BREAKER | APPROVED | Breaker dies. |
 | 25 | TERMINATED: CROWN | APPROVED | Crown dies. |
 | 26 | TERMINATED: WEAVER | APPROVED | Weaver dies. |
-| 48 | ANOMALY: INCREASING NVN DENSITY | OPEN; tentative proposal, new reserved ID | Proposed 30 s cadence during boss deadline, until 1 min remains; first emission timing OPEN. |
-| 49 | ANOMALY: CRITICAL NVN DENSITY | OPEN; tentative proposal, new reserved ID | Proposed 1 min remaining. |
-| 50 | ANOMALY: SUPERCRITICAL NVN DENSITY | OPEN; tentative proposal, new reserved ID | Proposed 30 s remaining. |
+| 48 | ANOMALY: INCREASING NVN DENSITY | APPROVED copy / scaled cadence direction | Regular, equally spaced warnings scaled to encounter duration/intelligence/difficulty; first warning delayed, not immediate. Baseline ~30 s down to ~15 s first delay is provisional. |
+| 49 | ANOMALY: CRITICAL NVN DENSITY | APPROVED copy / scaled cadence direction | Escalating warning in the scaled cadence; fixed 60 s versus relative encounter fraction needs clarification. |
+| 50 | ANOMALY: SUPERCRITICAL NVN DENSITY | APPROVED copy / scaled cadence direction | Final warning in the scaled cadence; fixed 30 s versus relative encounter fraction needs clarification. |
 
 ### Suspended opening guidance
 
@@ -91,16 +91,23 @@ This is the current consolidated decision view. IDs are stable references, **not
 | 14 | ADAPTIVE SHIELD / {amount} ABSORB | RETIRED | Message removed; shield retained. |
 | 27 | THE WATCHER IS SILENT · KEEP ACCUMULATING | RETIRED | Legacy death message removed. |
 | 28 | INDIVISIBLE / BREAK THE SHIELD | RETIRED | Duplicate final-boss instruction removed. |
-| 33 | ARENA DISCHARGE / UNAVOIDABLE DAMAGE | RETIRED for now | Remove message only. Underlying unavoidable damage replacement is tentative, not approved. |
+| 33 | ARENA DISCHARGE / UNAVOIDABLE DAMAGE | RETIRED | Both message and unavoidable-damage mechanic replaced by the approved deadline/cataclysm sequence. |
 
-### Proposed final-boss deadline — OPEN, not approved
-Tyler said he "might" remove unavoidable damage and "probably" use three minutes starting when Indivisible is fully spawned. Preserve as a tentative package: replace unavoidable damage with a timed auto-loss; escalating density notices (#48–50); at zero a cataclysm, Indivisible explodes in an overwhelming white blast, screen blacks out with a disconnection effect, then the normal defeat screen says `SIGNAL: LOST`. This is a defeat-screen label, not a new transient alert ID. Final approval, exact duration/clock, applicability by intelligence, first/repeat warning details and handling a boss kill at expiry remain OPEN. Existing §11 low-intelligence no-deadline rule and higher-intelligence deadline/damage remain authoritative until explicitly superseded. #33 message retirement does not itself remove damage.
+### Final-boss deadline and outcome — APPROVED, Tyler, Nov 2
+- Every Indivisible encounter has a deadline, including low-intelligence encounters. Baseline is 180 seconds from **fully spawned**. Higher intelligence/difficulty shortens it, with **15 seconds removed per level**. What constitutes a level, how intelligence/difficulty combine, and a lower duration bound remain OPEN; do not map this to player LVL or choose a floor.
+- Boss intelligence at spawn determines its skills, damage and decision making. This does not yet define which intelligence calculation supplies that value or authorize a dynamic mid-fight rescale.
+- Replace unavoidable damage with timed auto-loss. At expiry a cataclysm causes Indivisible to explode in an overwhelming white blast; black out the screen with a disconnection effect, then show `SIGNAL: LOST` on the normal defeat screen. This label is not an extra transient alert ID.
+- #48–50 warnings must be equally spaced according to encounter duration, intelligence and difficulty. First warning occurs some time into the fight, not immediately. **[APPROVED provisional tuning]** first-warning delay roughly 30 s at baseline down to 15 s at higher intensity. Exact scaling/number of notices and whether the previously proposed 60 s/30 s critical thresholds become relative fractions remain OPEN; do not enforce fixed 30 s cadence across all encounter lengths.
+- Countdown clock (real/simulation/aim/OVR), simultaneous boss-kill/expiry ordering and visual stage timing remain OPEN.
+
+### Presentation — APPROVED, Tyler, Nov 2
+Competing alerts flash in series instead of overlapping. Every swarm spawn/coordination event is announced. If that becomes too visually dense, smart combination is a conditional follow-up, not an approved immediate aggregation algorithm. Serial flash/hold duration, ordering across channels and bounded backlog/overflow handling remain OPEN. Logical grouping above is not a chosen priority ordering.
 
 ### Latest unanswered alert questions
-- #34–39 readiness copy was omitted from Tyler's latest answer; remains OPEN.
-- #42 notice confirmed ("correct"), but preceding question offered existing and colon variants; clarify exact punctuation without reopening the effect.
-- Swarm duplicate/repeat policy, mixed-unit name formatting, alert priority and major-escalation threshold remain OPEN.
-- #40–41 suspended, not cancelled; tagged cards only resolved #44's selection policy.
+- Resolve deadline level definition/combination, minimum duration, countdown clock and scaled critical/supercritical positions.
+- Resolve serial presentation timing and bounded backlog without silently dropping the approved every-event notices.
+- Mixed-unit name formatting, eligible coordination events and barrage major-escalation threshold remain OPEN.
+- #40–41 remain suspended for cutscene integration.
 - Pending engineering tests unchanged: current-branch smoke NOT run, artillery build matrix and interceptor FPS profiling NOT run.
 
 ## Historical runtime inventory and prior decision checkpoints

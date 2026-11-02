@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: approved Indivisible deadline and serial alerts
+[APPROVED] (Tyler, Nov 2): replace unavoidable damage with deadline/cataclysm/white blast/disconnection and normal defeat SIGNAL: LOST. All encounters have 180 s baseline from full spawn, reduced 15 s per intelligence/difficulty level (level definition/combination/floor/clock OPEN). Spawn intelligence determines boss skills/damage/decisions. Density warnings equally spaced according to encounter duration/intelligence/difficulty; first warning delayed, about 30→15 s [APPROVED provisional tuning]. Exact scaling/critical positions OPEN. RDY: {ABILITY}, DISABLED: {ABILITY}; announce every swarm spawn/coordination event. Competing alerts flash in series; combine intelligently only if density later requires it. Series timing/order/bounded backlog OPEN. Docs only; requested smoke/build-matrix/FPS tests not run.
+
 ## November 2, 2026: grouped alerts, aggression decreases and final timing correction
 [APPROVED] (Tyler, Nov 2): #6 AGGRESSION INCREASED: {TIER}, append #47 AGGRESSION DECREASED: {TIER} on tier decrease. #9 at 14:00; #7 DELEGATION: NULL corrected to 14:55. Retire #33 message for now; suspend #40–41 for cutscene integration; #44 explicitly tagged cards only. #42 notice confirmed, exact punctuation ambiguous. Inventory now starts with a logically grouped current view preserving every ID; historical source/checkpoints remain. Tentative boss deadline/density/cataclysm proposal explicitly OPEN, reserved #48–50 not approved. No game/card edits, smoke, artillery build tests or interceptor FPS profiling.
 

@@ -103,3 +103,12 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 - Grouped current inventory now appears first (all #1–50 exactly once in current view), historical runtime/checkpoints retained below. Grouping is editorial, not approved priority/routing.
 - Next batch: confirm tentative boss package/intelligence scope/cadence; readiness #34–39; #42 punctuation; swarm repeats/mixed names and notification priority. Suspended opening questions stay suspended. Other O-34–O-38 work after alerts.
 - Current main refreshed 4738cbe; docs-only scope/added-line whitespace/stable IDs/ancestry checks. Current-branch smoke NOT run; artillery matrix and interceptor FPS profiling still pending.
+
+### Latest checkpoint: boss deadline approved / scaled warnings / serial alerts
+- [APPROVED] Tyler, Nov 2: full previous tentative terminal package approved: remove unavoidable damage; auto-loss cataclysm, overwhelming white Indivisible blast, blackout/disconnection, normal defeat SIGNAL: LOST. Applies to every encounter. 180 s baseline starts fully spawned; higher intelligence/difficulty removes 15 s per level.
+- [OPEN] "Level" scale/combination, duration floor, countdown clock, simultaneous kill-expiry priority. Do not assume player LVL, invent coefficients/floor or keep old low-intelligence exemption.
+- [APPROVED] boss intelligence at spawn determines skills/damage/decision making; exact intelligence input remains OPEN.
+- [APPROVED] density notices #48–50 equally spaced based on encounter duration/intelligence/difficulty; first notice delayed, not immediate. [APPROVED provisional tuning] ~30 s baseline toward ~15 s first warning. Exact spacing/count/critical-supercritical positions OPEN; fixed 60/30 remaining from old proposal needs reconciliation.
+- [APPROVED] #34–39 RDY: {ABILITY}; #42 DISABLED: {ABILITY}. Announce every swarm spawn/coordination event. Competing alerts flash serially, no overlap; smart combination only if too dense. Timing/order/bounded backlog OPEN.
+- Next concise batch: deadline level definition/combination, floor, scaled warning positions, countdown clock, series display timing/backlog. Do not re-ask approved copy/events/terminal package. #40–41 remain suspended.
+- Docs-only checks: stable grouped IDs #1–50, added-line whitespace/scope/main ancestry; current-branch smoke NOT run, artillery matrix/interceptor FPS profiling pending.
