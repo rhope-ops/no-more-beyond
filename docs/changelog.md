@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: aiming speed 0.5%
+Tyler: try 0.5% for the aiming slowdown. `GAME.shared.chrono.scale` = 0.005 (v50).
+
 ## November 2, 2026: aiming speed 1%
 Tyler: aiming should visibly move, at 1% or 0.5%. Measured: the old value was a true 0.1%, about 1 px per 10 s for a 100 unit/s enemy. `GAME.shared.chrono.scale` is now 0.01 (0.5% can be tried live in Shift+T). The O-50 time-scale item is resolved.
 

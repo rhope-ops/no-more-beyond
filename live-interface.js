@@ -1,6 +1,6 @@
 /* Production bindings for the approved HUD and the separate world/player clocks. */
 const liveOVR={capacity:GAME.abilities.overdrive.capacity,elapsed:0,recharge:0,active:false,ready:true,breakAge:10,clock:0,speed:1,ticking:false,x:0,y:0,dx:0,dy:0};
-// World speed: Chrono while aiming (GAME.shared.chrono.scale, 1%; Shift+T to try 0.5%); during OVR it ramps from minWorldSpeed back to 1 over the charge.
+// World speed: Chrono while aiming (GAME.shared.chrono.scale, 0.5%); during OVR it ramps from minWorldSpeed back to 1 over the charge.
 function liveWorldSpeed(){if(chronoActive())return GAME.shared.chrono.scale;if(!liveOVR.active)return 1;const O=GAME.abilities.overdrive,x=Math.min(1,liveOVR.elapsed/liveOVR.capacity)**O.rampExponent;return O.minWorldSpeed+(1-O.minWorldSpeed)*(1-(1-x)**2);}
 function livePlayerDt(dt){return liveOVR.active&&!chronoActive()?dt/Math.max(.001,liveOVR.speed):dt;}
 function liveCooldownDt(dt){return liveOVR.active?dt/Math.max(.001,liveOVR.speed):dt;}
