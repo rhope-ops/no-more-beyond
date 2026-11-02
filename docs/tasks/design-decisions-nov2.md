@@ -17,8 +17,12 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 `git fetch origin` and confirm `git merge-base --is-ancestor origin/main HEAD`; `git diff --check`; smoke (`.venv/run_smoke.py`) must still pass. Docs only, so equiv/bench are not needed. Never force-push.
 
 ## Running summary
-- [APPROVED] Tyler, Nov 2: SLC Force/PWR policy B — retain damage, travel-range and explosion-radius gains through 10 ranks, with no restored retired geometry caps. Exact gains remain editor-owned; engine safety budgets unchanged.
+- [APPROVED] Tyler, Nov 2 (corrected): SLC PWR = damage/explosion radius; GEN = travel range; AUX = cooldown/NVN consumption. Supersedes the initial B answer's travel-range assignment. General categories permit weapon-specific assignments; no restored retired geometry caps or new rank values.
+- [APPROVED] Tyler, Nov 2: SWP PWR = damage/explosion radius per missile, not telegraph footprint. NAM/CLR PWR = damage-only; destination paths for removed geometry gains remain [OPEN O-07].
+- [APPROVED] Tyler, Nov 2: migrate confirmed NAM siphon wording now; hold effects/rows requiring new designs or values. No approval of ordinary extra cores, repeated collapses or projectile-conversion values. One ordinary core; additional cores require explicit Mythic.
+- [APPROVED] Tyler, Nov 2: Delta P improves CLR energy efficiency through shields; coefficients [OPEN].
+- [APPROVED] Tyler, Nov 2: GEN generally owns ordinary cycle/cooldown reductions; vary by weapon, including SLC cooldown on AUX. Replacement AUX effects/rows remain [OPEN O-07].
 - Session preference: batch several related questions per response; record only explicit answers.
-- [OPEN] Next batch: SWP/NAM/CLR Force policies, NAM migration wording/hold, Delta P role and GEN/AUX cycle ownership. All later queue items remain open.
+- [OPEN] Remaining card replacements/values are held for explicit decisions/editor work; the policy/wording batch is answered. Next: O-48's six Hierarch tactical-control questions, then O-49. All later queue items remain open.
 - Remote branch created from main at `0fa989ca93fab7ac6807c515b7c64b47507773a7`. Local fetch failed (`.git/FETCH_HEAD`: permission denied); use GitHub APIs and verify main ancestry before branch writes. No local game/card files edited.
 - Validation limitation: local checkout is older than the remote branch. A local smoke run cannot validate current main; Claude must run branch-current smoke before merge. No equivalence or performance claim.
