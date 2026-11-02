@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: SLC PWR geometry exception
+[APPROVED] (Tyler, Nov 2): SLC PWR retains damage, travel-range and explosion-radius gains across its 10 ranks, without restoring retired geometry caps. Exact gains remain editor-owned; no new card values, engine-budget changes or game implementation. Other Force policies remain open.
+
 ## November 2, 2026: aiming speed 0.5%
 Tyler: try 0.5% for the aiming slowdown. `GAME.shared.chrono.scale` = 0.005 (v50).
 
