@@ -1,6 +1,6 @@
 /* Gameplay registry: stable IDs/nicknames and tunable counts for rapid iteration. */
 const GAME = {
-  version: 48,
+  version: 49,
   weaponLabels:{BLK:'BMR'}, // player-facing names where an internal key differs (BMR = Block Materiel Rifle; internal id stays BLK until a save migration)
   // Tactical Neon HUD (hud-ring.js; docs/art-style.md §5a/§5b). Ring angles are ground degrees; R/w in ground units at ring.zoom (fixed on screen at every camera zoom).
   // The OVR bubble radius = bubbleRatio x the ring's on-screen radius, centred on the ring (art-style §9a: 66 vs 44).
@@ -76,7 +76,7 @@ const GAME = {
      repeat:{age:1.45,radiusCap:1.5}, // re-formed vortex: starts at this age, radius capped at x nabRadius
      thermalJets:{count:3,width:22,duration:4,damage:40}}
   },
-  shared: {chrono:{nick:'Chrono',scale:.001},xp:{nick:'Fragments',pickupRadius:120,normal:1,heavy:3,boss:30},overcharge:{nick:'Over',duration:12,multiplier:2},limits:{primeLimit:16,formationLimit:28,artilleryLimit:32,sweepLimit:48,echoLimit:128,bossLimit:4,coreLimit:32,shotLimit:1600,breachBatch:32,critOverflow:.1,enemies:60000,particles:180,fxPerFrame:40,powerups:4,crawlersPerHive:100,birthsPerFrame:120,loot:768,lootCell:16,deathCleanupPerFrame:768}},
+  shared: {chrono:{nick:'Chrono',scale:.01},xp:{nick:'Fragments',pickupRadius:120,normal:1,heavy:3,boss:30},overcharge:{nick:'Over',duration:12,multiplier:2},limits:{primeLimit:16,formationLimit:28,artilleryLimit:32,sweepLimit:48,echoLimit:128,bossLimit:4,coreLimit:32,shotLimit:1600,breachBatch:32,critOverflow:.1,enemies:60000,particles:180,fxPerFrame:40,powerups:4,crawlersPerHive:100,birthsPerFrame:120,loot:768,lootCell:16,deathCleanupPerFrame:768}},
   powerupPacing:{firstDropAfter:15,earlyFactor:.4,rampSeconds:120,earlyGap:18,lateGap:10,jitter:8},
   powerups:[{id:'mending',nick:'MENDING',color:'#a8d8bd',duration:8},{id:'overcharge',nick:'OVERCHARGE',color:'#ead4a1',duration:10},{id:'magnet',nick:'MAGNET',color:'#8bcedd',duration:0},{id:'surge',nick:'REACTOR SURGE',color:'#b1badd',duration:6}],
   ranks:['Standard','Numeral','Innumeral','Prime','Indivisible'],
