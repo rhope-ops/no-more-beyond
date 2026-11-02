@@ -209,6 +209,8 @@ Each weapon has three independent upgrade paths, each ranked 1 to 10. Before its
 | GEN | Generative functionality: increases output/projectile count and/or activation frequency |
 | AUX | Provides special enhancements |
 
+**[APPROVED — Tyler, Nov 2] SLC PWR exception:** SLC's PWR path retains direct-damage, travel-range and explosion-radius gains through its 10 ranks. Do not restore retired geometry caps. Exact gains remain Card Editor-owned; this decision neither invents rank values nor changes engine safety budgets. The SWP, NAM and CLR Force/PWR geometry policies remain [OPEN].
+
 **[APPROVED revision; not implemented]** These shared roles supersede the earlier per-weapon definitions. GEN covers both increased output and shorter intervals between activations, rather than being restricted to only one. Do not separately redefine PWR/GEN/AUX on each weapon sheet. Specific gains, milestones and card exceptions remain Card Editor-owned; prior approval that individual cards may cross themes does not authorize inventing new effects or numbers.
 
 > * Rarity scales every gain. Rank 10 is a capstone.
