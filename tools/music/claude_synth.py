@@ -180,7 +180,7 @@ def supersaw(midi, dur, voices=7, detune=0.16, seed=0, glide_from=None, glide=0.
 
 
 def mono_saw(midi, dur, seed=0, sub=0.0, glide_from=None, glide=0.0, unison=2, detune=0.08):
-    n = int(dur * SR)
+    n = int(round(dur * SR))  # round: callers pass n/SR back in and expect n samples
     rng = RNG(seed)
     f = np.full(n, hz(midi))
     if glide_from is not None and glide > 0:
@@ -426,3 +426,18 @@ def heartbeat(length=0.7, seed=14):
     k = int(0.2 * SR)
     two[k:] = one[: n - k] * 0.7
     return sat(one + two, 1.4)
+
+
+def pulse_lead(midi, dur, seed=0, width=0.25, bright=1.0, glide_from=None):
+    """Square/pulse lead for chip-flavoured lines: two detuned pulses, filter envelope. Returns (2, n)."""
+    n = int((dur + 0.25) * SR)
+    f = np.full(n, hz(midi))
+    if glide_from is not None:
+        g = int(0.03 * SR)
+        f[:g] = hz(glide_from) * (hz(midi) / hz(glide_from)) ** (np.arange(g) / g)
+    rng = RNG(seed)
+    a = pulse_osc(f * 2 ** (-6 / 1200), width, rng.random())
+    b = pulse_osc(f * 2 ** (6 / 1200), width + 0.1, rng.random())
+    env = adsr(n, 0.002, 0.12, 0.6, 0.12, gate=dur)
+    cut = 900 + 5000 * bright * np.exp(-np.arange(n) / SR / 0.09)
+    return np.stack([lp(a * env, cut, 1.2), lp(b * env, cut, 1.2)]) * 0.7

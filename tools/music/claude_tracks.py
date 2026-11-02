@@ -547,8 +547,8 @@ def build(song, masters, encode=True, bitrate='96k'):
 
 
 def all_songs():
-    import claude_song
-    return {**SONGS, **claude_song.SONGS}
+    import claude_song, claude_runs
+    return {**SONGS, **claude_song.SONGS, **claude_runs.SONGS}
 
 
 def main():
@@ -579,5 +579,5 @@ ORIGINALITY_LINES = {'perihelion': lambda: {
 
 
 def originality_lines():
-    import claude_song
-    return {**ORIGINALITY_LINES, **claude_song.ORIGINALITY}
+    import claude_song, claude_runs
+    return {**ORIGINALITY_LINES, **claude_song.ORIGINALITY, **claude_runs.ORIGINALITY}

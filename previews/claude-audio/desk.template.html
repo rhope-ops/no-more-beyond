@@ -170,7 +170,7 @@ let db=null,user=null,downloads=null,feedback=new Map(),sfxPicks=new Map();
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 const say=(t,err)=>{$('msg').textContent=t;$('msg').className='status'+(err?' err':'')};
 
-function ensureCtx(){if(!ctx){ctx=new AudioContext({sampleRate:44100});NMBSfxAB.init(ctx);NMBSfxAB.loadSamples('audio/sfx/').catch(e=>say('SFX samples failed to load: '+e.message,true));}return ctx.resume();}
+function ensureCtx(){if(!ctx){ctx=new AudioContext({sampleRate:44100});NMBSfxAB.init(ctx);NMBSfxAB.loadSamples('s/').catch(e=>say('SFX samples failed to load: '+e.message,true));}return ctx.resume();}
 function mode(){return S.cards?'cards':S.pause?'pause':track?.role==='boss'&&!S.emerged?'emergence':(S.chrono||S.ovr)?'chrono':'running'}
 function modifiers(){return{health:S.hp,elites:Math.min(1,S.elites/4),'elite-spawn':S.spawn,chrono:S.chrono?1:0,ovr:S.ovr?1:0,kills:Math.min(1,S.kills),
  'boss-approach':.6,'boss-time':S.emerged?S.bpr:0,'boss-health':S.bhp,'boss-vulnerable':S.vuln?1:0,'boss-pressure':0,'boss-defeat':S.defeat?1:0}}

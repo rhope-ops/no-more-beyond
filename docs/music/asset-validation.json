@@ -1,12 +1,1747 @@
 {
   "result": "PASS",
-  "verifiedAssets": 265,
+  "verifiedAssets": 1136,
   "manifests": [
+    "core-collapse.claude-r1.json",
+    "heliopause.claude-r1.json",
     "indivisible.claude-r1.json",
-    "perihelion.published.json"
+    "kaleidoscope.claude-r1.json",
+    "no-more-beyond.claude-r1.json",
+    "null-grid.claude-r1.json",
+    "perihelion.published.json",
+    "redshift.claude-r1.json",
+    "tidal-lock.claude-r1.json"
   ],
   "method": "SHA-256, exact byte count, complete decode; exact frames for FLAC, within 3 ms (engine tolerance) for Opus",
   "assets": {
+    "core-collapse/kick-0-base-4e92b85db23b.opus": {
+      "sha256": "4e92b85db23b28364367a88078c44990c2f4ace7cee8c3b6ff7e41ddf12764d0",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 286632
+    },
+    "core-collapse/clap-0-base-61ad6880b92e.opus": {
+      "sha256": "61ad6880b92e5290cafdbc6f066ec2822d9bd926ef9d3d6a36146a7dcdd2a361",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 126199
+    },
+    "core-collapse/hats-0-base-165e0b15f1f5.opus": {
+      "sha256": "165e0b15f1f50ad1ab9d02516cda9c1276d684961cae0ad76077e493092c723c",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 155019
+    },
+    "core-collapse/hats-0-shuffle-921159ab91b3.opus": {
+      "sha256": "921159ab91b3ac2ef0a760aa80f01f3a455b27ca626f8d6dd024fa3383d73dc4",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 155490
+    },
+    "core-collapse/break-0-base-1cefcbd817e4.opus": {
+      "sha256": "1cefcbd817e495466aed49f390ba36387db4c3aba4de33f3ca355924a528c544",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 136225
+    },
+    "core-collapse/break-0-alt-0adeb1a5dd92.opus": {
+      "sha256": "0adeb1a5dd92ed4026627c0207b2385edbe4968bbf147184e8e106fe750c07f4",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 138759
+    },
+    "core-collapse/break-0-fills-82f433340348.opus": {
+      "sha256": "82f433340348512d20a2f9e8c400b561ad84a9f15b8403b336685b79a35e46e8",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 135713
+    },
+    "core-collapse/sub-0-base-f3835bfaa0a3.opus": {
+      "sha256": "f3835bfaa0a3828f3043478ced2a94d6f35cdb655735aff79d110b01d9a44ab6",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 279774
+    },
+    "core-collapse/drive-0-roll-29cb1cb3fff9.opus": {
+      "sha256": "29cb1cb3fff96f72cf0d7e2fb9f32eddf6597c7e9275cfd8a0861a84a0e4ab74",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 265447
+    },
+    "core-collapse/drive-0-step-b411706e9d4c.opus": {
+      "sha256": "b411706e9d4c2d4387f3f8b52a16e96df3669f54bd50b5fe396729bc7ec7ac71",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 258033
+    },
+    "core-collapse/drive-0-reese-d01c7cdd0d69.opus": {
+      "sha256": "d01c7cdd0d6924b254796c81f5fbf1c846e8a530a24bc285fbf8b892a16d5be3",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 233391
+    },
+    "core-collapse/pad-0-base-ea9c30e5fda0.opus": {
+      "sha256": "ea9c30e5fda0257550add83226b30385a455a5d486918f0193500650434e2a54",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 160141
+    },
+    "core-collapse/arp-0-up-4bae1b262ed3.opus": {
+      "sha256": "4bae1b262ed384eae2be41f08a584c6018a0c2e7a6d5b39dcf6ea0cf5e5f4399",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 219598
+    },
+    "core-collapse/arp-0-three-6e1897d78727.opus": {
+      "sha256": "6e1897d787277a41d67b5d1239ee08ea07427d8530b9041a03fe96c671e1570e",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 222241
+    },
+    "core-collapse/hook-0-base-fae3e913739e.opus": {
+      "sha256": "fae3e913739ed6ebbd362dd2a51c3f4aeb449c1fdbae9836266866da9b6e4ed4",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 48386
+    },
+    "core-collapse/hook-0-vary-2e6441591fe5.opus": {
+      "sha256": "2e6441591fe5ddd2254e7e761da93e29a66bd8f59b0d4085323a5a39db813cde",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 45037
+    },
+    "core-collapse/hook-0-soar-df39b24a1d9b.opus": {
+      "sha256": "df39b24a1d9b1e7405bbee8fc7096e619227d605c2cfb786579e1ea0aabad52d",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 49061
+    },
+    "core-collapse/answer-0-base-d55a87e7e4d9.opus": {
+      "sha256": "d55a87e7e4d95c666588982bb711550f6419c438434ea83d2632eacc579c631f",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 99994
+    },
+    "core-collapse/answer-0-rise-06a6a55c9b67.opus": {
+      "sha256": "06a6a55c9b6786ef4370f0d97f4404d719d586fe6d005d7540078fc2e3627739",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 99072
+    },
+    "core-collapse/heavy-0-base-207d9cf68897.opus": {
+      "sha256": "207d9cf688971a286f3d86f2bfb1faf2bf700307171de3f15462747d2b3c56e2",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 30319
+    },
+    "core-collapse/tension-0-base-3af474750ec9.opus": {
+      "sha256": "3af474750ec937b7f725f058a7b20ef0f0d054b3d706a316e980a084f241a27f",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 181700
+    },
+    "core-collapse/chrono-0-base-bd6beba4f60b.opus": {
+      "sha256": "bd6beba4f60b5aabbf0c701dbfe64e9e5d92237cdea3cc636b86f1f38193488d",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 242122
+    },
+    "core-collapse/ovr-0-base-0dfbd75b6298.opus": {
+      "sha256": "0dfbd75b62980baaf479fad7be857797a717c7a7223d9db254588a88603892f9",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 155317
+    },
+    "core-collapse/fx-0-base-65940c6aeaeb.opus": {
+      "sha256": "65940c6aeaeb02759ccfc47c9fb06e9fb4c9469ed481f6fd23d713aceea6da01",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 51145
+    },
+    "core-collapse/kick-1-base-71fd69222dc7.opus": {
+      "sha256": "71fd69222dc7fd78b3e33ae8b3bee2e98174b7cbe36ae2cb24085d0aec3de39b",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 286632
+    },
+    "core-collapse/clap-1-base-40425199cb70.opus": {
+      "sha256": "40425199cb70ba9e62dac991e44feee2f749892b329f567cf602c5e4ff927fa8",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 133646
+    },
+    "core-collapse/hats-1-base-5a92fa1d4266.opus": {
+      "sha256": "5a92fa1d42663bfa90daf623b33e6203926bb6bd37c2040886b83cba0c563511",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 154905
+    },
+    "core-collapse/hats-1-shuffle-4d24eb175d56.opus": {
+      "sha256": "4d24eb175d568a9aa8a0b8e81d6cc6bc36c95b21ca9ee4cc879903115c4dc609",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 155389
+    },
+    "core-collapse/break-1-base-7324f74ddfba.opus": {
+      "sha256": "7324f74ddfba7c923c196919b1b12f1d3c027fa171a0bbacaa62cef9f153c512",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 135498
+    },
+    "core-collapse/break-1-alt-bd2ba1aa60b6.opus": {
+      "sha256": "bd2ba1aa60b631535b85c4faa3f5a257d81d68f78cf243b9fcc9ef9d95094a09",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 137556
+    },
+    "core-collapse/break-1-fills-7ed674b78545.opus": {
+      "sha256": "7ed674b785455a6619ea5b44fecf446d0594527ba17446ca2aaa84bd1bf50a33",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 135331
+    },
+    "core-collapse/sub-1-base-8d7e76c9b0e8.opus": {
+      "sha256": "8d7e76c9b0e8c61ae26cabe694075cf7228ccff17552e3352eab5b618572a115",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 279774
+    },
+    "core-collapse/drive-1-roll-d947d42cd0e0.opus": {
+      "sha256": "d947d42cd0e022dda964660551831aa9e45143e1f37d6c575fa1e0768099102f",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 265447
+    },
+    "core-collapse/drive-1-step-884e29b3132b.opus": {
+      "sha256": "884e29b3132b06e3774a06fc50a801f1547b3a31b9f475cc5eb850fd9277114e",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 258033
+    },
+    "core-collapse/drive-1-reese-6a493b5a9472.opus": {
+      "sha256": "6a493b5a9472e16cdf88612485b497cd4e23d4bae517850434da7c3cc8ef9cfd",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 233391
+    },
+    "core-collapse/pad-1-base-4ae60efccf09.opus": {
+      "sha256": "4ae60efccf09e59aec79b31ade238fb9fb3db546a486c215feb2a5cccf4f1dab",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 159473
+    },
+    "core-collapse/arp-1-up-aad1d605d61e.opus": {
+      "sha256": "aad1d605d61e25be9e53a3e6986f2373c9fc149ad8e738de37523e7d83fde6a3",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 219344
+    },
+    "core-collapse/arp-1-three-70e716df3000.opus": {
+      "sha256": "70e716df3000cae8bf1fae347a163ffa2178b2f119cc58095678110e379030ee",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 221980
+    },
+    "core-collapse/hook-1-base-5f9337a8da83.opus": {
+      "sha256": "5f9337a8da83292f28e560d8e229a56edd60946e991636bd6e788a81211418ae",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 186475
+    },
+    "core-collapse/hook-1-vary-ac5c8eea91e5.opus": {
+      "sha256": "ac5c8eea91e5fb96926b3d735edd0002632c3f8d00b9ce542bec4dddd5b077fb",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 186335
+    },
+    "core-collapse/hook-1-soar-a10f3070063b.opus": {
+      "sha256": "a10f3070063bfbbbb573fb22757270c5d4caa4862626b7cc592ed76fd9ce50b3",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 186477
+    },
+    "core-collapse/answer-1-base-a40823849a24.opus": {
+      "sha256": "a40823849a24754915c035fdcca2fd7ce26beae0cd53cd63d82b5661bbd860c8",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 80824
+    },
+    "core-collapse/answer-1-rise-c5f4ac842890.opus": {
+      "sha256": "c5f4ac8428902864b781877e4f921c68d6a77571be2c8811b1c8755da0b6642e",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 81300
+    },
+    "core-collapse/heavy-1-base-f78c82936bf7.opus": {
+      "sha256": "f78c82936bf7b8413f4d1ca74513e6be558301af65fcc636ba3c84d355cc03ee",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 2892
+    },
+    "core-collapse/tension-1-base-9f3264ea8c5e.opus": {
+      "sha256": "9f3264ea8c5e6e4fb539317efd1ff3bab833651a6db47fdd82cd1792f3612575",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 181644
+    },
+    "core-collapse/chrono-1-base-8d7ca7c1a841.opus": {
+      "sha256": "8d7ca7c1a8414ce1e53c70891252b0514453ff61e1a6666b4cf8d08ee9c8603b",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 233862
+    },
+    "core-collapse/ovr-1-base-d3b200e30297.opus": {
+      "sha256": "d3b200e302976ce3a57255afc8adb3e0b5ca090d73ec8d1dc530da740962f5c9",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 154737
+    },
+    "core-collapse/fx-1-base-6e42e19fbf6d.opus": {
+      "sha256": "6e42e19fbf6da537c8b128488a9335f79f050b582281b7b3bf84ad49709d04ce",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 35998
+    },
+    "core-collapse/kick-2-base-20eb5c981110.opus": {
+      "sha256": "20eb5c9811108db88ca8ae5fe57c9f7c6df17d144166bc69b19c1a7f66ef32ee",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 286632
+    },
+    "core-collapse/clap-2-base-6fd82ec0d2fe.opus": {
+      "sha256": "6fd82ec0d2fe640e864ad8901403f7b9509d4de729738b0cc9012912ab4efc57",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 133648
+    },
+    "core-collapse/hats-2-base-19dc4ff0f024.opus": {
+      "sha256": "19dc4ff0f024bb541e1ce5402ee4f16381301ca98633f6c973749955328de0c0",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 154903
+    },
+    "core-collapse/hats-2-shuffle-05dee1adc4bc.opus": {
+      "sha256": "05dee1adc4bcf018dffa71aa4648b1cbefa78a35225fd33162c0668a34f36469",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 155386
+    },
+    "core-collapse/break-2-base-21ccf411039d.opus": {
+      "sha256": "21ccf411039da96f5bf73ac7b468abfe88e9aff2dfd6037a83b13a60f9e06b45",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 135497
+    },
+    "core-collapse/break-2-alt-53973a7ddb63.opus": {
+      "sha256": "53973a7ddb635c4c0120beca77e91e96b478bfaa6cceece2e2856551fced9d8c",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 137556
+    },
+    "core-collapse/break-2-fills-a10b01c6bf08.opus": {
+      "sha256": "a10b01c6bf08b03c6e4f3479ba534edf4439273936fb15588416575a76db296e",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 135331
+    },
+    "core-collapse/sub-2-base-bc8d32992470.opus": {
+      "sha256": "bc8d329924702cc1afd2c7eb8a9008dcb694334773745dcf1b9639c3fe030111",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 288298
+    },
+    "core-collapse/drive-2-roll-80a473ad3328.opus": {
+      "sha256": "80a473ad3328fcf4074495a10a1712032be24febd777e66bf3f96c5dda062e63",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 268287
+    },
+    "core-collapse/drive-2-step-5b0c99166955.opus": {
+      "sha256": "5b0c9916695530c33c433ca7730dc1613449d64844c7040136b034c28a05413e",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 259952
+    },
+    "core-collapse/drive-2-reese-b4375d626977.opus": {
+      "sha256": "b4375d626977ec535c95ecca9ac610ac60731b2cde4cf5a9ee0f2dc43587ce77",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 239175
+    },
+    "core-collapse/pad-2-base-9f57906502d7.opus": {
+      "sha256": "9f57906502d76e3d9efce0ade8c5989e4cfc3b1f3d0911cbfc51fd499c07ea71",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 152804
+    },
+    "core-collapse/arp-2-up-9fda910f70aa.opus": {
+      "sha256": "9fda910f70aa883ae7e34a7d16ca3e0ce78575eb8b9d54e75561d73e983e8099",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 214368
+    },
+    "core-collapse/arp-2-three-b45d528ae3bd.opus": {
+      "sha256": "b45d528ae3bdcfee58a40e5d8324b83c3f32852900fa85297318dc70af2df13d",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 217031
+    },
+    "core-collapse/hook-2-base-8c90795914f5.opus": {
+      "sha256": "8c90795914f52f27589804fd310e22ff3b7d4d908a2002d78da5f102cd372ffd",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 179978
+    },
+    "core-collapse/hook-2-vary-9534071408cb.opus": {
+      "sha256": "9534071408cbe1f2c4ada89071d4828cf17fad725951b30916db6859b3a6663d",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 180447
+    },
+    "core-collapse/hook-2-soar-5a188f72689e.opus": {
+      "sha256": "5a188f72689ee68a21a314ed2c2ec2de2f7fc54ce184149b3f4e099e5a8979c7",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 179979
+    },
+    "core-collapse/answer-2-base-7741d4712595.opus": {
+      "sha256": "7741d47125956a9624c43ce7b768542cbb2f28ba7db22952c5cc3c5e3a9bb231",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 61513
+    },
+    "core-collapse/answer-2-rise-132889ba83e4.opus": {
+      "sha256": "132889ba83e4c263c7c96b2b605f5d5301aeaa0e98ee5f6c522172cd390e5973",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 61512
+    },
+    "core-collapse/heavy-2-base-84e661491b3f.opus": {
+      "sha256": "84e661491b3fd25408869b24358ab8a2594d07bee39944f8ed74de621b59db6c",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 169310
+    },
+    "core-collapse/tension-2-base-9023937a489a.opus": {
+      "sha256": "9023937a489a2d08bff9c8208ea78ccd7891ae1263e1451c2f2aec90a06ddd15",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 186903
+    },
+    "core-collapse/chrono-2-base-cda852cffbf3.opus": {
+      "sha256": "cda852cffbf3de1708475c7aae31ecf2f66c9047b5fc557a42ab8a33bf677ca2",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 223646
+    },
+    "core-collapse/ovr-2-base-95534ba570c0.opus": {
+      "sha256": "95534ba570c0c095ff81268c29670266ecb8cd53df7f7ef97409fe4f140bf0a7",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 154890
+    },
+    "core-collapse/fx-2-base-276e90710a66.opus": {
+      "sha256": "276e90710a66fea9b22a41501c54193bead705a9af99527cfb32623fadbccf04",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 49794
+    },
+    "core-collapse/kick-3-base-fbf27665461e.opus": {
+      "sha256": "fbf27665461e6533b732b20fd6c9ea1e16e6422e3964c6eb144445ce99f84651",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 286632
+    },
+    "core-collapse/clap-3-base-8f18a0dcf185.opus": {
+      "sha256": "8f18a0dcf1851f063010c8cd20c5eeee65f6aa08eb628f281e6e8258086e0cb8",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 133646
+    },
+    "core-collapse/hats-3-base-1920f35d93c1.opus": {
+      "sha256": "1920f35d93c1462e49d826bd53769524b555ed534be37b7a81deaa985f304779",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 154901
+    },
+    "core-collapse/hats-3-shuffle-d0d941fbb130.opus": {
+      "sha256": "d0d941fbb130a9d8c07e1691b3fc3ddb73a124b8a329c2f4c7d0353239f47d86",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 155388
+    },
+    "core-collapse/break-3-base-8382dd241d60.opus": {
+      "sha256": "8382dd241d60da7793468f84de78c3c9cb4e10234801e23c8ace7583ba75c283",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 135498
+    },
+    "core-collapse/break-3-alt-cacbd836ba2a.opus": {
+      "sha256": "cacbd836ba2ab5073d24787ea13766003e6866bcc2d2ce11c5f6e23b080ea1c6",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 137556
+    },
+    "core-collapse/break-3-fills-6b1ef8798c14.opus": {
+      "sha256": "6b1ef8798c140fdb3f82d9f7a06a94fa435e3863aa02b34386418acf94c06e98",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 135331
+    },
+    "core-collapse/sub-3-base-b8242602a676.opus": {
+      "sha256": "b8242602a6765cf81f7e9cdd40086844792258ee27b1593187c7f7e3b75e61df",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 288179
+    },
+    "core-collapse/drive-3-roll-fb45f954be79.opus": {
+      "sha256": "fb45f954be79cb5872eb2b2cf5011253958785d0b779b59a71ae14564e4930b3",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 268404
+    },
+    "core-collapse/drive-3-step-49ffba54b177.opus": {
+      "sha256": "49ffba54b177f238ec74d8de595041a1d84aa70b6f8cd5369cd187c44efe1eda",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 259961
+    },
+    "core-collapse/drive-3-reese-cd23017a8da6.opus": {
+      "sha256": "cd23017a8da61dc3f13f2c34889061a90a9e22e84e2034d156d324c346c2ca65",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 239175
+    },
+    "core-collapse/pad-3-base-4748e645ab9d.opus": {
+      "sha256": "4748e645ab9dcfd57a659da3165acc6e538ce16b17e4fcc9df4e1a998328e29d",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 151531
+    },
+    "core-collapse/arp-3-up-8844e0725c33.opus": {
+      "sha256": "8844e0725c33493d92cea2e75071894d0e2969021317da47b9abddc60093c86c",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 214064
+    },
+    "core-collapse/arp-3-three-087f8cfc1c3b.opus": {
+      "sha256": "087f8cfc1c3b87ac99be21a224f0760cfdcf688ed7de417e8c980837a324de21",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 216699
+    },
+    "core-collapse/hook-3-base-f35baa60275d.opus": {
+      "sha256": "f35baa60275dda763272479626cd7ef665587dce7cfa051b0d3b4fb2090bd360",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 180088
+    },
+    "core-collapse/hook-3-vary-e0c6e6363c09.opus": {
+      "sha256": "e0c6e6363c093e98860e99dd4514055e058fff84e81179675827902ec851185a",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 180692
+    },
+    "core-collapse/hook-3-soar-100a906075e6.opus": {
+      "sha256": "100a906075e61cb3847f65dc5f26c8938522e357e88d5b62170fefafb656900e",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 174459
+    },
+    "core-collapse/answer-3-base-0d6ac79d1218.opus": {
+      "sha256": "0d6ac79d1218d3c10abadf3a6fb21e0e25d7279281fd9fdd8c7c74fd52075223",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 61513
+    },
+    "core-collapse/answer-3-rise-638571b41f35.opus": {
+      "sha256": "638571b41f35bc78883d55ad0fcd43b40658ef072c5c6f3c8a9a42b187432ec7",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 61512
+    },
+    "core-collapse/heavy-3-base-7ee50b01826f.opus": {
+      "sha256": "7ee50b01826fe6c37b543590d00b36f783abb9cd61e5838e8c44949d749e48be",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 170464
+    },
+    "core-collapse/tension-3-base-f7d7da3a280a.opus": {
+      "sha256": "f7d7da3a280a96d9b25c94726a30ce353089f9f6a28e2c7629f6621d398194d0",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 187252
+    },
+    "core-collapse/chrono-3-base-01c086acdaff.opus": {
+      "sha256": "01c086acdaffe7a2bce00a04e077af4734d5c625ebdee086e452cb2732f497c2",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 221573
+    },
+    "core-collapse/ovr-3-base-d9b9fd6cbd45.opus": {
+      "sha256": "d9b9fd6cbd453e5097fefbec759605595023405174704e70565adfc3a12522d4",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 154266
+    },
+    "core-collapse/fx-3-base-e7a230268549.opus": {
+      "sha256": "e7a230268549c0eeda9c8ceee4a289f13b9d0e4202ffa5d9db0eec44d0c70041",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 2892
+    },
+    "core-collapse/kick-4-base-b5cf63f3f81d.opus": {
+      "sha256": "b5cf63f3f81dc8147cc4a57cc944fa17c690097047bafc64e7870c512c34b7a0",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 283183
+    },
+    "core-collapse/clap-4-base-4f105b1043bf.opus": {
+      "sha256": "4f105b1043bffa859443a17fab44b43486ff8a41863841e21a5f7e98b59f3763",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 72982
+    },
+    "core-collapse/hats-4-base-a86f3c81c8eb.opus": {
+      "sha256": "a86f3c81c8ebd4d69b79092d52cf3eafc66cc03eceb6428634d08a4181bccc58",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 150314
+    },
+    "core-collapse/hats-4-shuffle-aab8b5a4ab6c.opus": {
+      "sha256": "aab8b5a4ab6cb707f1f15edfaf83d750741d27c7520d40720416b6ead5c0de2e",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 150589
+    },
+    "core-collapse/break-4-base-2470934c8bbc.opus": {
+      "sha256": "2470934c8bbcc5ae927b29f0b92b18765383774ea0fcd1813160b898f0bf883c",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 14751
+    },
+    "core-collapse/break-4-alt-4709f79d811c.opus": {
+      "sha256": "4709f79d811c818b6279bc7ddc08067a1a46b9cb02df08e997b4f52df67c4840",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 14729
+    },
+    "core-collapse/break-4-fills-c06a242e2f59.opus": {
+      "sha256": "c06a242e2f59cbc9913eeeca7de6e2d2d6208aa3e1480b14080f90d98bbb3e9a",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 14979
+    },
+    "core-collapse/sub-4-base-4335395660e2.opus": {
+      "sha256": "4335395660e27c4f2bb1483215930ca9bb35a9fccbfa900da71af90f2bca57a9",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 254219
+    },
+    "core-collapse/drive-4-roll-9d9c695301c1.opus": {
+      "sha256": "9d9c695301c13fde60f8055f63fdfa69e0352883f53523b8ded8d73b964e6f98",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 262237
+    },
+    "core-collapse/drive-4-step-65e65ca67c71.opus": {
+      "sha256": "65e65ca67c71f02845476c494d5ac75282e321972c795c126567f9b1280831ce",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 251473
+    },
+    "core-collapse/drive-4-reese-f558c353ed36.opus": {
+      "sha256": "f558c353ed368600c163c24a49a28919199236efe3baf02d576cabf18708339c",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 219770
+    },
+    "core-collapse/pad-4-base-6018ca9d3704.opus": {
+      "sha256": "6018ca9d370437cda465667e4f6b86675dc2534421640c78ea240e411c1d7d49",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 159642
+    },
+    "core-collapse/arp-4-up-96df1847ffc6.opus": {
+      "sha256": "96df1847ffc64e2c2001ff78e563b2e5a72eab6e32f00f6c1f843768333ad3d0",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 221495
+    },
+    "core-collapse/arp-4-three-1e1beb3865ef.opus": {
+      "sha256": "1e1beb3865ef5ca6d4e05fa4b1fa166ae216f373c1bcf2b159fd321d8e5d0365",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 223716
+    },
+    "core-collapse/hook-4-base-447efde7088d.opus": {
+      "sha256": "447efde7088df313b9be08ca50756807c2edac12c756fa9aa48ca3596de6fa55",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 59134
+    },
+    "core-collapse/hook-4-vary-6d1c85453aa5.opus": {
+      "sha256": "6d1c85453aa52217f9074c683fb415e381f369bb0c1a77259f7036ffbc6209f2",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 57260
+    },
+    "core-collapse/hook-4-soar-9df78eee0c21.opus": {
+      "sha256": "9df78eee0c21d0fb1760dd2ba103b7e486bb3028653b9f40852259e08df31c0e",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 60583
+    },
+    "core-collapse/answer-4-base-4327e58a9978.opus": {
+      "sha256": "4327e58a9978143eefcf05914754972ba27d1f2e1e702bb0678d2efa78e5ca9f",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 99994
+    },
+    "core-collapse/answer-4-rise-2af06e119fee.opus": {
+      "sha256": "2af06e119feece5b3c9effa130aac240742bd4ee2dc199a1d4d1e41b44d43cac",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 99072
+    },
+    "core-collapse/heavy-4-base-99c1b89fbaf9.opus": {
+      "sha256": "99c1b89fbaf916625b25bc53ffa2389e44d191e7aded82f057d6345c31bdb301",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 32957
+    },
+    "core-collapse/tension-4-base-9036391afa7c.opus": {
+      "sha256": "9036391afa7ccef2f334f2ead615784a2bdfa7a7814fbbd41cde598f9d1c77de",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 181113
+    },
+    "core-collapse/chrono-4-base-940ce95c94af.opus": {
+      "sha256": "940ce95c94af8e8765ece1b4150da2236e28b991d8ee6e22b56fc2271f428741",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 230867
+    },
+    "core-collapse/ovr-4-base-bc20ad000747.opus": {
+      "sha256": "bc20ad000747fa5577c9407b40855897f1b1fc1d4b0ce829e8568608d70a837b",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 155426
+    },
+    "core-collapse/fx-4-base-e37532793188.opus": {
+      "sha256": "e37532793188583bf207203a6fb664cf4bf61e0a2fe42f10bed2a62fb369a7a4",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 72439
+    },
+    "core-collapse/kick-5-base-5c68ac08c64a.opus": {
+      "sha256": "5c68ac08c64a0533d01b3940544e3f21f496c6799c2ee97dd7711c1a1356be95",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 286632
+    },
+    "core-collapse/clap-5-base-f3c62bb049d8.opus": {
+      "sha256": "f3c62bb049d8847cd962c7601dae963716e6be54b25531a04bbc89902e549dd3",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 130094
+    },
+    "core-collapse/hats-5-base-20fd71d7e9bb.opus": {
+      "sha256": "20fd71d7e9bb054b94f20457d80bbfacf734a1027c443c7f2830fa68b6b93a7e",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 154902
+    },
+    "core-collapse/hats-5-shuffle-5a5809247469.opus": {
+      "sha256": "5a5809247469507ab26ec0b182be042bc7cd03e1daa38a9e870f6bb258c79ec9",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 155389
+    },
+    "core-collapse/break-5-base-e50f39b42f0f.opus": {
+      "sha256": "e50f39b42f0f1d4e2c318ffd8c3d89b2fdc54f43d7b23d326a9dff018c9b324b",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 136945
+    },
+    "core-collapse/break-5-alt-2b1bbdba9852.opus": {
+      "sha256": "2b1bbdba9852128e1c4f332f157c65b217403c98dfd6db13e82ad5415e2cc08a",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 138795
+    },
+    "core-collapse/break-5-fills-0a82498f72a4.opus": {
+      "sha256": "0a82498f72a4858784b734bc1cacac303e073a22a55f0a20d81e4483f8d884a2",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 136864
+    },
+    "core-collapse/sub-5-base-4a53f8ce597c.opus": {
+      "sha256": "4a53f8ce597cfc9e6f60a1761291870063dae495e500df9fadba107d1c230a17",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 279774
+    },
+    "core-collapse/drive-5-roll-ddda8ee756cf.opus": {
+      "sha256": "ddda8ee756cf19795a93919a7551084a5a23bfd5d94175e8a532d4633a6616c0",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 265447
+    },
+    "core-collapse/drive-5-step-f6a2557214f6.opus": {
+      "sha256": "f6a2557214f6eb58081ebb3940890102fb6ce0a7ea04d7d850c8d8007b73e15b",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 258033
+    },
+    "core-collapse/drive-5-reese-70dbb6435f62.opus": {
+      "sha256": "70dbb6435f62c43244dbd9d92422f1336cef845a0737b07165c3a80c7f425201",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 233391
+    },
+    "core-collapse/pad-5-base-b5a7c937b465.opus": {
+      "sha256": "b5a7c937b4654b280355d06166247d4767d88f824d994d7fdc83f51ad52e8901",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 158127
+    },
+    "core-collapse/arp-5-up-b52462dc6fde.opus": {
+      "sha256": "b52462dc6fded45369d3d2f2654c00ec20cb1b40feb3825d428e74a0399a1b5e",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 219497
+    },
+    "core-collapse/arp-5-three-43a8ca55d3ab.opus": {
+      "sha256": "43a8ca55d3abcb6b0127b2d32b50ea21773cd80cbab2bb735f0ca522f189ec0e",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 221882
+    },
+    "core-collapse/hook-5-base-1274aff9978d.opus": {
+      "sha256": "1274aff9978d173de1461b9011311ad31420b3cf4244da6a03ac64f5560af89a",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 188973
+    },
+    "core-collapse/hook-5-vary-86db55be5e70.opus": {
+      "sha256": "86db55be5e7068a2e1aed7eadff763663a8e2cae2c8edf8924a1f11319822bc1",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 188307
+    },
+    "core-collapse/hook-5-soar-267e38d0043a.opus": {
+      "sha256": "267e38d0043a639e40d581dfcf4bb18245df7c8d19cac923a12ad71c64c96e49",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 190879
+    },
+    "core-collapse/answer-5-base-a60f46328c76.opus": {
+      "sha256": "a60f46328c767a2e53bd12d8ce49781415696306c33e5b0ae93166048b7092ce",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 80824
+    },
+    "core-collapse/answer-5-rise-a7e9eed17527.opus": {
+      "sha256": "a7e9eed1752741c7a16c1665e4bacca0bf44bbfca6fa683522c7945240476947",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 81300
+    },
+    "core-collapse/heavy-5-base-6bf2ca4b6356.opus": {
+      "sha256": "6bf2ca4b63564dd47f48e4f92f76b45f1a0bac8bced8222f534e911994807c4a",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 172847
+    },
+    "core-collapse/tension-5-base-dedd26cb8183.opus": {
+      "sha256": "dedd26cb81834215455c2ac919268444eff368914063ebb82d279152b95df26f",
+      "frames": 529200,
+      "channels": 1,
+      "bytes": 181643
+    },
+    "core-collapse/chrono-5-base-dfd4a076929a.opus": {
+      "sha256": "dfd4a076929a0b0a7a13d7177ae6c4e1c6e56c7a31f2016b23933494009ac5f2",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 229810
+    },
+    "core-collapse/ovr-5-base-ef3bcfd198c9.opus": {
+      "sha256": "ef3bcfd198c91ec7762ef59718febab9e17736bdd87514808a8d49809d4795d5",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 154753
+    },
+    "core-collapse/fx-5-base-8fe15933208f.opus": {
+      "sha256": "8fe15933208fce88cba8afe40a18b8520a280d7b906354243c787251fcd761ee",
+      "frames": 529200,
+      "channels": 2,
+      "bytes": 48493
+    },
+    "heliopause/kick-0-base-0c86db33726e.opus": {
+      "sha256": "0c86db33726ed866a210dbbfacf7f12d75a35762cecd5be23161817e1464c188",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 312540
+    },
+    "heliopause/clap-0-base-8a3746034be7.opus": {
+      "sha256": "8a3746034be79e6eda91e2711fbfe8eb6938e3b9e143f2dbb3a6994b51e29a52",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 136215
+    },
+    "heliopause/hats-0-base-5e6d7d9899da.opus": {
+      "sha256": "5e6d7d9899da5c368cfb4112535cba03c333153c2b02dd88538417dc054296a8",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 165502
+    },
+    "heliopause/hats-0-shuffle-8bb27474bf8e.opus": {
+      "sha256": "8bb27474bf8ed2f2f17f389f2f0dc8a85f119cf7d7d4487fed8a281e21615c40",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 166513
+    },
+    "heliopause/break-0-base-3b4f142c0372.opus": {
+      "sha256": "3b4f142c03722972d8afdd05bf79b4e5360e8f9cfe704333c1207c43ac6a5a27",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 149300
+    },
+    "heliopause/break-0-alt-959c78ed4572.opus": {
+      "sha256": "959c78ed4572c3054bb4c8afeb309ed67c910b6f3ed0249b7227d6d3faa2bc0b",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 149239
+    },
+    "heliopause/break-0-fills-ea406482a40a.opus": {
+      "sha256": "ea406482a40a17171369734d42e3692d69c6c02b42fc8ac17526d3ae9816fa9d",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 148766
+    },
+    "heliopause/sub-0-base-e770be5c5c59.opus": {
+      "sha256": "e770be5c5c59ae4f255e99b7211f351120be783634cc53c5ef1bf2b949e07a5b",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 313710
+    },
+    "heliopause/drive-0-roll-d64e7e18b98d.opus": {
+      "sha256": "d64e7e18b98db37afaa01c812f8a6ddc41340051711070c09be77b29d38d647e",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 292520
+    },
+    "heliopause/drive-0-step-14c055dd93a6.opus": {
+      "sha256": "14c055dd93a617e0564172c22924a02ca2e047edc4a65bb5e3e5c58056b12220",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 285291
+    },
+    "heliopause/drive-0-reese-c60e5afa5f6e.opus": {
+      "sha256": "c60e5afa5f6e085927faca02bb067f4c50d732101ef668df40617bcafc2a8302",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 261698
+    },
+    "heliopause/pad-0-base-4e58a9c367a9.opus": {
+      "sha256": "4e58a9c367a9467209445e1e7d2ff8cbb454ebb8d31e655f351cd6ad7ddba7a9",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 162562
+    },
+    "heliopause/arp-0-up-f9ae564b3f25.opus": {
+      "sha256": "f9ae564b3f25f24547d7fb54dde29152eff74fa1ed7b63b1259000dc027b55bf",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 232179
+    },
+    "heliopause/arp-0-three-87e6c0b3f992.opus": {
+      "sha256": "87e6c0b3f992241e594182407a70f0d1dcb56bca7a49a9f3f65b72ce7b1a77ad",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 232093
+    },
+    "heliopause/hook-0-base-2d6b2b8c333a.opus": {
+      "sha256": "2d6b2b8c333ae90636c6f37c7347f2345f5d592e16b71dd573ff638af902ac20",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 53379
+    },
+    "heliopause/hook-0-vary-c899688b2edc.opus": {
+      "sha256": "c899688b2edc38bd2c0d4b7974e36b2e95a92b21f409508a5feb26af6a5e5b00",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 47642
+    },
+    "heliopause/hook-0-soar-da6f0f580c14.opus": {
+      "sha256": "da6f0f580c14c521f3b1540545b52daf2c0cf6e2416f188f63f421cb488a6c4b",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 50465
+    },
+    "heliopause/answer-0-base-a13bb5d82987.opus": {
+      "sha256": "a13bb5d82987acbe614bf656da14ed3856203bc86d133ef6b29a4422d50ab2ec",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 117383
+    },
+    "heliopause/answer-0-rise-13b9a1867faa.opus": {
+      "sha256": "13b9a1867faa2a21dba9e7e5cb0eb6ae13dce34de4f019068aa7fd22db4fecd2",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 117046
+    },
+    "heliopause/heavy-0-base-6858aaabc0b6.opus": {
+      "sha256": "6858aaabc0b67358d5ebea0be84c19372a39dcce3989c16533b99f8a96fa822c",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 31408
+    },
+    "heliopause/tension-0-base-bd643e967c56.opus": {
+      "sha256": "bd643e967c564eefef9ea9200ceb945546bfdb5dc9f54d1dbcc8a009d5c7cf19",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 195467
+    },
+    "heliopause/chrono-0-base-b7f6275209f4.opus": {
+      "sha256": "b7f6275209f4e1f698d29b2fe42561479b154ff97af6a94b1d147241e3c9c49c",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 248257
+    },
+    "heliopause/ovr-0-base-fe1a95ab6da5.opus": {
+      "sha256": "fe1a95ab6da5575f93ed5ef913f94ce0c3ef81de4a504ccf6846f72ef0c77496",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 165084
+    },
+    "heliopause/fx-0-base-cc69191547a7.opus": {
+      "sha256": "cc69191547a791735b5f6cd25f1e48fa7b123b35e3371492f2e28e572ac0419d",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 51437
+    },
+    "heliopause/kick-1-base-9f109ba7de9d.opus": {
+      "sha256": "9f109ba7de9d04f380fed8a640acb293bbc346bdb76aeb5e55c8ba925262d798",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 312540
+    },
+    "heliopause/clap-1-base-1cdc56a49677.opus": {
+      "sha256": "1cdc56a49677656fa7414cf6e1513fcd03d9804945681a87037f87099298ff9e",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 143455
+    },
+    "heliopause/hats-1-base-0784f02976e8.opus": {
+      "sha256": "0784f02976e850da5b1eed48c13a2a797ca25d1910eccfa8b71622c0f20a76fd",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 165465
+    },
+    "heliopause/hats-1-shuffle-a41d1c394bab.opus": {
+      "sha256": "a41d1c394baba6c891915e492a3e17343b5cf54f7cc9df04eb84404c5c1f5511",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 166472
+    },
+    "heliopause/break-1-base-2eb0a306c94a.opus": {
+      "sha256": "2eb0a306c94a8a4bd8a9a933c43dd155a861d55ba979e3ddc6b1e0f8e15fd5b3",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 148436
+    },
+    "heliopause/break-1-alt-06081a7c8d40.opus": {
+      "sha256": "06081a7c8d403674b136c2ebba3a4743d4f377cb1af88276bb0bebb90038a40c",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 147912
+    },
+    "heliopause/break-1-fills-05e1f9353d6d.opus": {
+      "sha256": "05e1f9353d6d9ccbadd9ae679ce4542bbf2d60b4aee628a360d3f9406d3b90a8",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 148032
+    },
+    "heliopause/sub-1-base-ab7c8292810a.opus": {
+      "sha256": "ab7c8292810ad33c06074480eaeff8d8a072658125399a187d49107384440881",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 313710
+    },
+    "heliopause/drive-1-roll-1d081ff717a5.opus": {
+      "sha256": "1d081ff717a58cc66e99ad3ce794d78ca986f33400c59c4b97cc53ad363f561c",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 292520
+    },
+    "heliopause/drive-1-step-7febac4b7f24.opus": {
+      "sha256": "7febac4b7f24d8a09fee506996c06a7ee76c42b426290decad884f1d2e6e7b0a",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 285291
+    },
+    "heliopause/drive-1-reese-912975042eac.opus": {
+      "sha256": "912975042eac115170a431bdfb5b730ad23dd66738a6174c8d5d0e1688122bc5",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 261698
+    },
+    "heliopause/pad-1-base-25dbdd90b47c.opus": {
+      "sha256": "25dbdd90b47c6d4bee3f91b26621db7483bacd59b39d50791c96b7ceff69814f",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 163717
+    },
+    "heliopause/arp-1-up-71be4c6b7cf3.opus": {
+      "sha256": "71be4c6b7cf39185e907147dada824b60f90db01645f6e9868d2d761db030c4b",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 232032
+    },
+    "heliopause/arp-1-three-9f68e8613c45.opus": {
+      "sha256": "9f68e8613c454cc8bcf083fd33edccf99615a97495c9882b5909d28c738d268c",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 231988
+    },
+    "heliopause/hook-1-base-52b58fe07f2f.opus": {
+      "sha256": "52b58fe07f2f4e60466a96da28a24b5980c8845249b0091ba7917ce85f3cba53",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 206067
+    },
+    "heliopause/hook-1-vary-33c68904899e.opus": {
+      "sha256": "33c68904899edb7e7c11bc359f3244ad7facba186e77b950a28db4072d1a4f15",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 206024
+    },
+    "heliopause/hook-1-soar-7de863db1792.opus": {
+      "sha256": "7de863db1792b7b172e2482561d3162b3c5ec2edee6eeaad4b12d30762a003d6",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 206067
+    },
+    "heliopause/answer-1-base-59c8f8a1fbcb.opus": {
+      "sha256": "59c8f8a1fbcbed4bd5722d5d0b3fa3586eaee89b7c36eea0519f05f7ff7d599a",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 93845
+    },
+    "heliopause/answer-1-rise-8a9a5628ade5.opus": {
+      "sha256": "8a9a5628ade5e3966a7d73fffd98719995234620b39dceb488b501a4235a9cd4",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 94336
+    },
+    "heliopause/heavy-1-base-6e50807f7dff.opus": {
+      "sha256": "6e50807f7dffb7702899033e8dd1b4deae498e7088c3bdbff98fe18110b32c63",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 3131
+    },
+    "heliopause/tension-1-base-0b28312a0569.opus": {
+      "sha256": "0b28312a056965d42010320c489822d52763e247cd42bf7cd0605538a1ed75d1",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 195088
+    },
+    "heliopause/chrono-1-base-e25186587e9f.opus": {
+      "sha256": "e25186587e9f048f6a68e86eaae445d13fbabfa932cf73bfa7d80a297cfa45f7",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 241664
+    },
+    "heliopause/ovr-1-base-4a71d0a68034.opus": {
+      "sha256": "4a71d0a68034dfa1211673be80f88df4faf529e9756511a08056f329674be2a6",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 163863
+    },
+    "heliopause/fx-1-base-a614de24cade.opus": {
+      "sha256": "a614de24cade9765f6d5e935327649ecb59e6ee43e01f3a3f085fd81f5f88859",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 38916
+    },
+    "heliopause/kick-2-base-d167a67f6e01.opus": {
+      "sha256": "d167a67f6e010a4a2a629ca5dc13e85573b4baeb94d9ae73e8972e03ca684363",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 312540
+    },
+    "heliopause/clap-2-base-55c5bc42c35f.opus": {
+      "sha256": "55c5bc42c35f47fd0760d83ccf58cdb789d1980a881d8cff508de7d7e0a33b82",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 143455
+    },
+    "heliopause/hats-2-base-39737186b1ff.opus": {
+      "sha256": "39737186b1ff642fa096eaf83307d909a28afa3cfa4f6ef18759f9fbc6f5abd0",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 165469
+    },
+    "heliopause/hats-2-shuffle-ed95a81478f7.opus": {
+      "sha256": "ed95a81478f706cb296d3361ec6978e1525dfd3e84303a6c46d0d94fb47a5f3b",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 166474
+    },
+    "heliopause/break-2-base-dd61d66ec0a2.opus": {
+      "sha256": "dd61d66ec0a22db3baa56e3638658f128d47b8741e2d83d5c2a8b882d363cb72",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 148436
+    },
+    "heliopause/break-2-alt-471e268eb8dc.opus": {
+      "sha256": "471e268eb8dcaa5aad5819c20cb2ca8448b1335f42d6de86bd35705c7ed96564",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 147912
+    },
+    "heliopause/break-2-fills-a8a575fca8d0.opus": {
+      "sha256": "a8a575fca8d05b1d63daf88690887206aa38c53a7d8db9e5b7b63e1c44df6e87",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 148032
+    },
+    "heliopause/sub-2-base-301fdbb768d7.opus": {
+      "sha256": "301fdbb768d763cfd3c47dade23932fde112c314c71099b84ed9c1e421d1ecf0",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 312945
+    },
+    "heliopause/drive-2-roll-d783625847fe.opus": {
+      "sha256": "d783625847fe7d486beac9c95989f7964f2f5a2a2d92432d9689c70bc2fad4ea",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 292146
+    },
+    "heliopause/drive-2-step-3922abd425c4.opus": {
+      "sha256": "3922abd425c4e91d56b62a54629eaf314f5a4fefe3cd45dd6c1dd4d7c371d117",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 285145
+    },
+    "heliopause/drive-2-reese-e846a66d9e6d.opus": {
+      "sha256": "e846a66d9e6d852435f22e26272deaa692ccdbfbafda4d902b10bacc1bcf22a9",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 262837
+    },
+    "heliopause/pad-2-base-5e2399aaa9ff.opus": {
+      "sha256": "5e2399aaa9ffe60d98a0c7d49015571769942442f4d5e3f3bc7fed336f6a0a5d",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 162268
+    },
+    "heliopause/arp-2-up-ed40f41a33ea.opus": {
+      "sha256": "ed40f41a33eaa57736b76e82d8a736e0ecaa5724f95db97b89778d3e033e92a5",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 233607
+    },
+    "heliopause/arp-2-three-0025958b1beb.opus": {
+      "sha256": "0025958b1beb7d44acd37fc04953174147a9344eff1765cc0e98936f9726ea05",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 232654
+    },
+    "heliopause/hook-2-base-577c1b7eff21.opus": {
+      "sha256": "577c1b7eff21cd4b706052e940728e02cc9e82c14e354f22f2427ecb7b92efba",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 205909
+    },
+    "heliopause/hook-2-vary-25aa5b74c76f.opus": {
+      "sha256": "25aa5b74c76fa49f94412da3367c141948ea252640d07a76f79d08034e7738cf",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 205998
+    },
+    "heliopause/hook-2-soar-9461181f8517.opus": {
+      "sha256": "9461181f851757efe4143fbac5cf282e13ccfa1cbfefb1ad5790ad052aaa1e3d",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 205908
+    },
+    "heliopause/answer-2-base-1baf2f26ed27.opus": {
+      "sha256": "1baf2f26ed27507022e04ad1173cb2b7bfb76a0359fe415805185caeb5f39726",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 72090
+    },
+    "heliopause/answer-2-rise-3a7ddbdf49b7.opus": {
+      "sha256": "3a7ddbdf49b7e1925154681ac4e87d2d0d61c2bc65ffc3bba6dfc23f8e5c8b87",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 72537
+    },
+    "heliopause/heavy-2-base-d97db53805ac.opus": {
+      "sha256": "d97db53805ac0e7ebf1e74b8248f45f79c8d8fceed90c2ef11c062f78b756e16",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 189163
+    },
+    "heliopause/tension-2-base-14e2ea7bf3d8.opus": {
+      "sha256": "14e2ea7bf3d8ea21e782d724e84e941d64fbaa319ea88ea8293228bce583fa60",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 201514
+    },
+    "heliopause/chrono-2-base-733929539c96.opus": {
+      "sha256": "733929539c96d5cde887effaa0d4ceca1bedc8cbc51b084b8c0bddd9282b59d0",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 244274
+    },
+    "heliopause/ovr-2-base-455544698d67.opus": {
+      "sha256": "455544698d67a9984d86495663090c28a9a60de1356c62936dc8cf7168403ce2",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 163721
+    },
+    "heliopause/fx-2-base-bb6cd7e3cf38.opus": {
+      "sha256": "bb6cd7e3cf386e01cf1c88423dcac0a29fa2de909f11cc0c73c6744bb3e0bf1b",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 49842
+    },
+    "heliopause/kick-3-base-2cf03a6b1741.opus": {
+      "sha256": "2cf03a6b17415a30fe7e4dba14e37af7059d3168485c62ba08f8249b5b2cac5a",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 312540
+    },
+    "heliopause/clap-3-base-a295b8242b3b.opus": {
+      "sha256": "a295b8242b3b537e8e2a1a8a7b923a4e0ee83efdd233f577c2447a6ed96993ce",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 143454
+    },
+    "heliopause/hats-3-base-98d09f0e81c5.opus": {
+      "sha256": "98d09f0e81c5cb5bc9bd40e0029f6f783e23bb8f03b317dc1d258aafbfe2f58c",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 165464
+    },
+    "heliopause/hats-3-shuffle-ceb4f70bee06.opus": {
+      "sha256": "ceb4f70bee06aa77d7bb106bbf96d238fc71d8c3e49c24a07bfbc45b214c86ab",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 166473
+    },
+    "heliopause/break-3-base-5019bc981ae0.opus": {
+      "sha256": "5019bc981ae0ac758c6403a909263106b503e3c7e2e7f4e49a7bded4e4ce5cdf",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 148436
+    },
+    "heliopause/break-3-alt-2408e494a7ac.opus": {
+      "sha256": "2408e494a7ac2c6831e28ac009d33b5c54341d99bfc0cf2f70a2c09374ae3fbd",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 147912
+    },
+    "heliopause/break-3-fills-b41e9e1f1292.opus": {
+      "sha256": "b41e9e1f129252085c985642c7c2da4a382e8404844824a4216f590350e2c2af",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 148032
+    },
+    "heliopause/sub-3-base-13b02b17aee9.opus": {
+      "sha256": "13b02b17aee9d1ace7a816d2d2d2ca006ea9ad3e414aaecca5f51ecbc553eebb",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 312819
+    },
+    "heliopause/drive-3-roll-95303598cb58.opus": {
+      "sha256": "95303598cb589440a0737715c6c3b311758841e12fc2e5a0e5347330d134ff8c",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 292138
+    },
+    "heliopause/drive-3-step-31b5e5aeb957.opus": {
+      "sha256": "31b5e5aeb957b658d3a642797390312e9f1bb4ab8c6cb6d5ce0d7f88389d40dc",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 285148
+    },
+    "heliopause/drive-3-reese-612f3f26c43f.opus": {
+      "sha256": "612f3f26c43ff74134eae01ef653c569d4128acc64695d04a0ffb92c7d2e6174",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 262837
+    },
+    "heliopause/pad-3-base-1508225e2005.opus": {
+      "sha256": "1508225e20053e6f9a025dc9d090b2bad0b246e5ff35c707fed942b6bc42b167",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 162956
+    },
+    "heliopause/arp-3-up-4f4df4d3a6e8.opus": {
+      "sha256": "4f4df4d3a6e881675984f586dceead679f6d6aa624ad803575af5f74fe965c6b",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 233483
+    },
+    "heliopause/arp-3-three-c5844d355eea.opus": {
+      "sha256": "c5844d355eea7f8d046ce194ae450f5d1097d5eaaf17f6b6595c999d621c030c",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 232161
+    },
+    "heliopause/hook-3-base-8909357ed1b5.opus": {
+      "sha256": "8909357ed1b5966dc55edd71910744959d6e9beaea1a45571e2db45e03dde078",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 205756
+    },
+    "heliopause/hook-3-vary-e7eb41fc8e73.opus": {
+      "sha256": "e7eb41fc8e739a86f8112fc252c268f44d9e0a63d80c5ef5230e65a79ade45c3",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 206453
+    },
+    "heliopause/hook-3-soar-d74b206abddf.opus": {
+      "sha256": "d74b206abddfb1b9a49a4bca00569baed3da4c085eafdc41822f61743e5fed16",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 199023
+    },
+    "heliopause/answer-3-base-41f793d2fbf7.opus": {
+      "sha256": "41f793d2fbf786abc8d681b7ad2b54583cbf78cac44261fb9a6e02da8f44061a",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 72090
+    },
+    "heliopause/answer-3-rise-6f2b4eee8d69.opus": {
+      "sha256": "6f2b4eee8d69a9ef6f7ad017a9d30ad75821acb83854ada20dc70774d02e5435",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 72537
+    },
+    "heliopause/heavy-3-base-1f69de888294.opus": {
+      "sha256": "1f69de88829414cb5c39e1fd1c5c74b7f34e6b73a72cf3cf770b2c83e14b7073",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 189448
+    },
+    "heliopause/tension-3-base-b4e84f163562.opus": {
+      "sha256": "b4e84f1635624f7c640b33a69796f8195fdfc85b9270507c043dfc3c3fc50bce",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 201895
+    },
+    "heliopause/chrono-3-base-6a332283d70f.opus": {
+      "sha256": "6a332283d70f0a858b411feb99fc19e252774085dac9307d3e40b481d6270d44",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 241459
+    },
+    "heliopause/ovr-3-base-b2c560d7c204.opus": {
+      "sha256": "b2c560d7c204acd7049726a68891eb0c0c52b2e3c6aa6a46ce5ef2eeed5d1e47",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 163831
+    },
+    "heliopause/fx-3-base-3f11b786e2cc.opus": {
+      "sha256": "3f11b786e2cc14d0063710298331e19a2ac662af879c74bc7f7e0e7a43f6490c",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 3131
+    },
+    "heliopause/kick-4-base-dffa647ac519.opus": {
+      "sha256": "dffa647ac51986ee44405e284896a64028f8f16668d85695eb567875d5e2f793",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 305106
+    },
+    "heliopause/clap-4-base-58dc38fada3e.opus": {
+      "sha256": "58dc38fada3e3a6a25054967a53244ae0b318f1d89c6fb460c0397b4a7afb9e6",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 76948
+    },
+    "heliopause/hats-4-base-830c4c539b22.opus": {
+      "sha256": "830c4c539b22e8b45bd7b6a887c9dc544afb6c9c9cc521a929ada4a7771a62b7",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 161468
+    },
+    "heliopause/hats-4-shuffle-3c37c1ca3683.opus": {
+      "sha256": "3c37c1ca368309955c1f6338ff9304c9f619b283db6b0aa379c06ae694221398",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 161891
+    },
+    "heliopause/break-4-base-b67a36aeea9d.opus": {
+      "sha256": "b67a36aeea9d1d6b64a5908fbb3e0dbb2b696acd557f447e28ff3b42b0279062",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 14919
+    },
+    "heliopause/break-4-alt-474ff7abe9d5.opus": {
+      "sha256": "474ff7abe9d55a5d7e338a9e4556ba8bbe2925890610d319ec217832af087389",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 14891
+    },
+    "heliopause/break-4-fills-f703a2ef4284.opus": {
+      "sha256": "f703a2ef42840128a0b57780bce7be5b6b6004f3bb4f88ae7e3ae21a7079615c",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 15167
+    },
+    "heliopause/sub-4-base-7bf207a3d5fb.opus": {
+      "sha256": "7bf207a3d5fb38d2a666a48483a5ee6f5859830f08e642e993f3707cb8f12f17",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 306599
+    },
+    "heliopause/drive-4-roll-22d1e307c20e.opus": {
+      "sha256": "22d1e307c20ef53a658c949dad02807d08074ad7a6420243e1fc5cad8322b349",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 290465
+    },
+    "heliopause/drive-4-step-3ac7ed92d7ad.opus": {
+      "sha256": "3ac7ed92d7ad64d8968a6d726ace4e5295495c86ed89edf46c9660cd909960ed",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 285180
+    },
+    "heliopause/drive-4-reese-353f84e2a1b1.opus": {
+      "sha256": "353f84e2a1b1b8b30006b4510a0ab360df931341e03a7c882492661ba70609a6",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 264804
+    },
+    "heliopause/pad-4-base-3a5f969112a1.opus": {
+      "sha256": "3a5f969112a13814d834751fad58d695ec9658c524baf5ef8cd3fba6dfa6a53e",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 160251
+    },
+    "heliopause/arp-4-up-2146d8027c4d.opus": {
+      "sha256": "2146d8027c4d9e4a815a3247d4fc02ddae2a7948618d1f68bf1e9d20a9170637",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 231770
+    },
+    "heliopause/arp-4-three-85f8da05a5a3.opus": {
+      "sha256": "85f8da05a5a35155d29c211a3a7978d0bd6addca22be68f707136a6593f24cbd",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 231447
+    },
+    "heliopause/hook-4-base-4f7372eef4b5.opus": {
+      "sha256": "4f7372eef4b5eedbe3a351e76a235fe7a5addb2b6f9bafd4cc7d6a6241fe0f4f",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 65894
+    },
+    "heliopause/hook-4-vary-25cca6e371a9.opus": {
+      "sha256": "25cca6e371a9b0839a7dd26645b7c7cb641d07633e06a378fef7f41930eb9966",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 62660
+    },
+    "heliopause/hook-4-soar-5de65428ae2c.opus": {
+      "sha256": "5de65428ae2c34de9895626937015155679a7ced95e0ee9234048eee00ee1b2c",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 67155
+    },
+    "heliopause/answer-4-base-625bea07e8b5.opus": {
+      "sha256": "625bea07e8b5cf4c545ed151447ab2b2c86ed68b1ea21635026ba9dcca4829d2",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 117383
+    },
+    "heliopause/answer-4-rise-60d4b5c8e79a.opus": {
+      "sha256": "60d4b5c8e79ae8ff57c151dce8dad7fafdf528453568b7158d2808eaf47c5ff5",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 117046
+    },
+    "heliopause/heavy-4-base-ad43202554b0.opus": {
+      "sha256": "ad43202554b064bb7ca2effa0845a4c60d1de5e463ae48427adb2446da27c273",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 35120
+    },
+    "heliopause/tension-4-base-a57d4b3841e5.opus": {
+      "sha256": "a57d4b3841e511c541faa5d217a42a3da30e22737b1c3194318a9b166aa45628",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 194867
+    },
+    "heliopause/chrono-4-base-5e1db3ebeac9.opus": {
+      "sha256": "5e1db3ebeac9b654f410c5df8d87af7263ab4a2eca438fbd8b4e866479b072c5",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 244550
+    },
+    "heliopause/ovr-4-base-d4550d0fa1e4.opus": {
+      "sha256": "d4550d0fa1e45622d5c63ecd42054a7eba739dbf1ac316bdc04f64bda68519e0",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 164110
+    },
+    "heliopause/fx-4-base-4b9a8c2f5440.opus": {
+      "sha256": "4b9a8c2f544003c08cf0019aefc99394cc821378ee387162471877865d73ede9",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 75273
+    },
+    "heliopause/kick-5-base-3f457a681395.opus": {
+      "sha256": "3f457a681395f557915442bc7ff125d603a4389e85bced93ecc2e9b633ff4628",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 312540
+    },
+    "heliopause/clap-5-base-5efeb0d62219.opus": {
+      "sha256": "5efeb0d62219c682997a5a8ab94e4f2d57c54bc797fe21703b2c540d289ed571",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 140531
+    },
+    "heliopause/hats-5-base-3d06bae8262f.opus": {
+      "sha256": "3d06bae8262f65578ab47befe6ca73b6d150292c064ee12cf8c86de538a1351d",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 165469
+    },
+    "heliopause/hats-5-shuffle-77abad399b79.opus": {
+      "sha256": "77abad399b79adabf5e5e3081bc1563e3d125cf741e3dc622e2a07aea7baed7a",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 166470
+    },
+    "heliopause/break-5-base-6431dc17620a.opus": {
+      "sha256": "6431dc17620aed3585ac38fc6213a89d1b21be39b8b1805c193b9e91086f6469",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 149928
+    },
+    "heliopause/break-5-alt-9728b4e61067.opus": {
+      "sha256": "9728b4e610675e21c46df7f73b8be2ff1a971109b8bdf7a596fbbe02e426d322",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 149262
+    },
+    "heliopause/break-5-fills-d404150e98db.opus": {
+      "sha256": "d404150e98db2aa6c2dfa45a00d1030914ebffb62baee4c847c2290d0677173a",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 149662
+    },
+    "heliopause/sub-5-base-c34c0554b6ad.opus": {
+      "sha256": "c34c0554b6ad598696736bc1342806d37464095631645949edd1e3dd2ad3b3c2",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 313902
+    },
+    "heliopause/drive-5-roll-68e959d958d2.opus": {
+      "sha256": "68e959d958d25400301b023e93018dcbb0205ca1637e323d5b30280adcbd5082",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 292524
+    },
+    "heliopause/drive-5-step-9c581752264e.opus": {
+      "sha256": "9c581752264e43adf5b697b7f1ca5ca2aeaf820be1fd6d5766d9e77f6a5729b4",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 285297
+    },
+    "heliopause/drive-5-reese-a2b0dc246859.opus": {
+      "sha256": "a2b0dc246859b76630425083513c5a8269f0d22e3a29e110103587936007e172",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 261698
+    },
+    "heliopause/pad-5-base-87f3fb2c09fc.opus": {
+      "sha256": "87f3fb2c09fc75a99c82e1498e7651b2495fd3c56ddb563a2a52723bd9be943a",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 161464
+    },
+    "heliopause/arp-5-up-342e1b490474.opus": {
+      "sha256": "342e1b490474242887c151d24733dad933a79a8db733a2ee57c958a56a32feff",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 232105
+    },
+    "heliopause/arp-5-three-18a2a6fbe469.opus": {
+      "sha256": "18a2a6fbe469f85e89b37f457e27dd6473ddead30a40b3a1572fff093bb368c8",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 231878
+    },
+    "heliopause/hook-5-base-df9841dbe002.opus": {
+      "sha256": "df9841dbe002cae98a3be24cfa6938fda2668496d049b0dbb1c27671ce727fd1",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 206998
+    },
+    "heliopause/hook-5-vary-cba1bf62a439.opus": {
+      "sha256": "cba1bf62a4392f668253eb957763b34d6160cb058349e39d8f2552679d6d9dcf",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 207329
+    },
+    "heliopause/hook-5-soar-cf0e475883f8.opus": {
+      "sha256": "cf0e475883f84f0ea2e73fd6adeb365c05bc339c577a4c012fc946f52c03161f",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 208724
+    },
+    "heliopause/answer-5-base-65c30bcebafc.opus": {
+      "sha256": "65c30bcebafc1f5338904023bf2cdc8b9fda0851539c00f54f4e81e7e9f666b5",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 93845
+    },
+    "heliopause/answer-5-rise-2b209e58b335.opus": {
+      "sha256": "2b209e58b335ffdf57ac5b5bef88f5c574b138e2a50e39f1ee7ffa42af965289",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 94336
+    },
+    "heliopause/heavy-5-base-c9e1101e87c5.opus": {
+      "sha256": "c9e1101e87c5aea5ec1f0400a35e7a7ca2c66f96ead1a0a6c6dbd8c46d9c5031",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 187276
+    },
+    "heliopause/tension-5-base-7186cb568689.opus": {
+      "sha256": "7186cb568689e0a40cb6cae4aa59fd40c02eea46cd55baff448e5585e06fee31",
+      "frames": 576000,
+      "channels": 1,
+      "bytes": 195091
+    },
+    "heliopause/chrono-5-base-3c3e1a3fa20b.opus": {
+      "sha256": "3c3e1a3fa20b04264233e932a53de7e85d2aa1312a30714a0d6b7ae3f78393ef",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 241134
+    },
+    "heliopause/ovr-5-base-44fc8fb2d110.opus": {
+      "sha256": "44fc8fb2d110b8b8fbb9f5dfa4d3fa47e794bb4b24018fbe8b1c9eaec1b43959",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 164630
+    },
+    "heliopause/fx-5-base-26b201728dd8.opus": {
+      "sha256": "26b201728dd8a1b9c624655cd85400c35283b32e9483199d383d15bc632a3db5",
+      "frames": 576000,
+      "channels": 2,
+      "bytes": 48694
+    },
     "indivisible/kick-0-base-6c5752a75021.opus": {
       "sha256": "6c5752a750212548e8cdd142b465e8e83e4d21c54e66ab6c907647fc638852e0",
       "frames": 483840,
@@ -732,6 +2467,1788 @@
       "frames": 483840,
       "channels": 2,
       "bytes": 48666
+    },
+    "kaleidoscope/kick-0-base-3a16064c8b55.opus": {
+      "sha256": "3a16064c8b557506aabb994ade46fe6eaf1d33a5e1cc9fbb77e7a68df74306c9",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 319477
+    },
+    "kaleidoscope/clap-0-base-2c3b3e1c3254.opus": {
+      "sha256": "2c3b3e1c3254f69f46323d471bb99b69f0ac81d28e8b62d4aafbd6e8aed53588",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 138834
+    },
+    "kaleidoscope/hats-0-base-7af0ca3bd24b.opus": {
+      "sha256": "7af0ca3bd24bee447f7502acd3f698bff775e0015be1053577f8beca9b5ad9e8",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 170362
+    },
+    "kaleidoscope/hats-0-shuffle-12ebc5d7a706.opus": {
+      "sha256": "12ebc5d7a7063b7d548449e8e75f458d1795ebcf6abbeb3aa47179bb37b2c824",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 171087
+    },
+    "kaleidoscope/break-0-base-9ed772921657.opus": {
+      "sha256": "9ed7729216574004604913f18773e54f1075df6c95fcdd0c735da2942c05d1cd",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 151218
+    },
+    "kaleidoscope/break-0-alt-fc589ca2d538.opus": {
+      "sha256": "fc589ca2d53896feecfa057fe8009892c44a1739574eb6b5af0f279275b7cc42",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 151349
+    },
+    "kaleidoscope/break-0-fills-a9c1c15831ac.opus": {
+      "sha256": "a9c1c15831ac7254d251218c30ff8b0be7a6f614551be53b838e28b6fa105b00",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 150532
+    },
+    "kaleidoscope/sub-0-base-f4ebc1e7c3c1.opus": {
+      "sha256": "f4ebc1e7c3c15365e8a29f99bf5b4b81145a91ccd40eb0db16aea6663947b088",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 321198
+    },
+    "kaleidoscope/drive-0-roll-8436da5bc2c1.opus": {
+      "sha256": "8436da5bc2c1b0975734bad1ec15c862b4bb1a609983ab941e42dc1cd318780e",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 299102
+    },
+    "kaleidoscope/drive-0-step-9e0b0789c9dc.opus": {
+      "sha256": "9e0b0789c9dcf166171a0aa3773b3d8730d90a18f52b6b35bae893746ac65200",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 289736
+    },
+    "kaleidoscope/drive-0-reese-40d361094aa5.opus": {
+      "sha256": "40d361094aa561a97ff6dc7b72bc664226d0b084386d5c2c56f947007e8a0286",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 265038
+    },
+    "kaleidoscope/pad-0-base-c8a92c3de4ee.opus": {
+      "sha256": "c8a92c3de4ee687ff8e5548d9ee984f0d3388f0961fe30736517e12579c25a63",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 167247
+    },
+    "kaleidoscope/arp-0-three-d40cfa40bda4.opus": {
+      "sha256": "d40cfa40bda4ed4eb8c929e42a561b7ec4875037b0f5114d5e8f6e0d5eb9dab7",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 233624
+    },
+    "kaleidoscope/arp-0-wide-7eb99dcace43.opus": {
+      "sha256": "7eb99dcace438f711b57d75af58a33b65e5e3e0a0fc196e70e1425b1abac2b9a",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 237263
+    },
+    "kaleidoscope/hook-0-base-c7a98cf53837.opus": {
+      "sha256": "c7a98cf53837baea296e647157dd40fd378d5308210483e119ce05c840c251a0",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 52173
+    },
+    "kaleidoscope/hook-0-vary-c58386bbc05e.opus": {
+      "sha256": "c58386bbc05e9ae7b1523f34145ab25346e061e7dd48a7679db9b5bd03118722",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 50332
+    },
+    "kaleidoscope/hook-0-soar-82c62764f464.opus": {
+      "sha256": "82c62764f464e4aa0b275566f5ed5dffe4a36f3465dcf446ecfd3f7924f052d6",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 53707
+    },
+    "kaleidoscope/answer-0-base-e55c89a0ad40.opus": {
+      "sha256": "e55c89a0ad40a414495371e5f63c96413a0e1b507e2e76636f302701e6862561",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 122173
+    },
+    "kaleidoscope/answer-0-rise-98c63867ce58.opus": {
+      "sha256": "98c63867ce58b6bf075250dce7d179eaede266e22a755206258c8807e3a41e9d",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 123249
+    },
+    "kaleidoscope/heavy-0-base-1a58ed55530a.opus": {
+      "sha256": "1a58ed55530a304bbad3255aeb324c71797ff79bceb891eb1b7451771e2e4ccd",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 31040
+    },
+    "kaleidoscope/tension-0-base-82bf6db6a90c.opus": {
+      "sha256": "82bf6db6a90cea8c2eb18c2b616a0fe8bdb0aa044c86a767a457b651b819b0f1",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 198230
+    },
+    "kaleidoscope/chrono-0-base-06d6749eebf1.opus": {
+      "sha256": "06d6749eebf108cc0123d93b1e084acaef8793613191b3b985867503ecee87e7",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 258214
+    },
+    "kaleidoscope/ovr-0-base-c5affe3babf1.opus": {
+      "sha256": "c5affe3babf12933d24f2cbe716ff75077f334fc801496dc9912fe559b25edc7",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 166722
+    },
+    "kaleidoscope/fx-0-base-67d76a371037.opus": {
+      "sha256": "67d76a371037e08b896ee8bd500a490d2d282416b3a30975d47959142eb38ddb",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 51476
+    },
+    "kaleidoscope/kick-1-base-86beabc51cc9.opus": {
+      "sha256": "86beabc51cc924c7c3387f29c7d5d85ad26a4968b17c04ddd4b7fcd40a30c021",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 319477
+    },
+    "kaleidoscope/clap-1-base-95ca87cccc1a.opus": {
+      "sha256": "95ca87cccc1a140fb495aa3e765410df7d74f2f8434f51f35eba0097ca19e402",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 146023
+    },
+    "kaleidoscope/hats-1-base-231856e97aeb.opus": {
+      "sha256": "231856e97aeb450370907608b4c863ff980b316e5792e04b939428dc4dbfeec7",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 170397
+    },
+    "kaleidoscope/hats-1-shuffle-8e606105eab4.opus": {
+      "sha256": "8e606105eab464228e6983e5f1eb0b18761c2b11686e5a13244cc6248ef39308",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 171221
+    },
+    "kaleidoscope/break-1-base-ee37f11f35cd.opus": {
+      "sha256": "ee37f11f35cd676a0a50b15d9e1b826abc4a42a69eab46e3f834f38475fb234c",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 150473
+    },
+    "kaleidoscope/break-1-alt-1c5874789a7f.opus": {
+      "sha256": "1c5874789a7fb123021c55d9459b72f08d1abf64fd93937fadfb1567414d9349",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 150279
+    },
+    "kaleidoscope/break-1-fills-999184e5d4bc.opus": {
+      "sha256": "999184e5d4bc80b8b85d91fedc160374b28bfe1d5ab6165f0713b2baa4d9766d",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 149995
+    },
+    "kaleidoscope/sub-1-base-e95a05fe52c3.opus": {
+      "sha256": "e95a05fe52c33a6dcb342cbb279dc113353a269c3857664aaf48eabea9be5eef",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 321198
+    },
+    "kaleidoscope/drive-1-roll-0579b5cffc9a.opus": {
+      "sha256": "0579b5cffc9aced269657463535fbcafa401f3387f42cea55aa5bde581966c09",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 299102
+    },
+    "kaleidoscope/drive-1-step-82701bce1ec2.opus": {
+      "sha256": "82701bce1ec2653bdef15b8e3b454d5279afc52856ebeb681a255b4844b461e6",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 289636
+    },
+    "kaleidoscope/drive-1-reese-2cc1d8375799.opus": {
+      "sha256": "2cc1d8375799cd29901839d9a903a328fcaa3832478d8b252206b43d00d0137b",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 265038
+    },
+    "kaleidoscope/pad-1-base-809c63fe2c36.opus": {
+      "sha256": "809c63fe2c3680ccd5a643f77d6cc6fa28e7a99239b79457a219575e71e18ec4",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 168430
+    },
+    "kaleidoscope/arp-1-three-656483c216bc.opus": {
+      "sha256": "656483c216bc56d6811c6c7c9c1ae15f174ddf1b9a28161b3392e05f7b715e43",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 233484
+    },
+    "kaleidoscope/arp-1-wide-5cf64ecbfed2.opus": {
+      "sha256": "5cf64ecbfed2b0826c85d62af638eeb34c914475cdf43e53fa5ba9c0e3b54469",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 237536
+    },
+    "kaleidoscope/hook-1-base-d22d23182798.opus": {
+      "sha256": "d22d23182798bb0a293907f0ea001641b23ed58d7e5e022034b3b912bf982a33",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 205279
+    },
+    "kaleidoscope/hook-1-vary-691ca4dea6d8.opus": {
+      "sha256": "691ca4dea6d8c1ff83f2e3f1a2768e08ace881817b286edfad7454154395e67a",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 206096
+    },
+    "kaleidoscope/hook-1-soar-36701786575c.opus": {
+      "sha256": "36701786575c2ea0021427d8d12b6078e919b68da96bad10eee6bb5f600aa154",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 205278
+    },
+    "kaleidoscope/answer-1-base-32dc815b40a0.opus": {
+      "sha256": "32dc815b40a0077073e744fd6984766325bee2ea5874df49e210538fda10e325",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 100669
+    },
+    "kaleidoscope/answer-1-rise-c7825eec3686.opus": {
+      "sha256": "c7825eec3686ed570b487ab1a0a940644c368b2a6387d401a296432fcf13a4fc",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 104117
+    },
+    "kaleidoscope/heavy-1-base-843f12feec67.opus": {
+      "sha256": "843f12feec67e916e80cd760a70091e05db7841f86d5d1afafbb567e59b00cfb",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 3183
+    },
+    "kaleidoscope/tension-1-base-da71faba6148.opus": {
+      "sha256": "da71faba61484e34d0850c2df503598b1b217d8bceb67323a84e1601b286cc4b",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 197819
+    },
+    "kaleidoscope/chrono-1-base-683ad47d0b9b.opus": {
+      "sha256": "683ad47d0b9b99dd2c6e94603cf5c789f8732a70a72fba51584e83bd94195d4b",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 251723
+    },
+    "kaleidoscope/ovr-1-base-32c98a5bb579.opus": {
+      "sha256": "32c98a5bb5793033ef1d20e6ce50805d8aadb213089906790a93c8856972f884",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 165687
+    },
+    "kaleidoscope/fx-1-base-0695133b3f6d.opus": {
+      "sha256": "0695133b3f6df1d43aa3f8a2dbc3aa562865c51f2d1a658a1edef43cc89f5b5f",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 39577
+    },
+    "kaleidoscope/kick-2-base-e2c4f71c75d7.opus": {
+      "sha256": "e2c4f71c75d70a73273bcd9f1c25936d5d3c3491b7cee9c9bc120eb43782676e",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 319477
+    },
+    "kaleidoscope/clap-2-base-c0c4de4eb26c.opus": {
+      "sha256": "c0c4de4eb26cc625338855ca2a4a874044e105eb3658e7675def24d339ea4251",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 146029
+    },
+    "kaleidoscope/hats-2-base-3df05326af2b.opus": {
+      "sha256": "3df05326af2be1c27a5fce7a8692713f76f52d72eb33cc0232dba97cfa432f73",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 170418
+    },
+    "kaleidoscope/hats-2-shuffle-03c808f5390d.opus": {
+      "sha256": "03c808f5390d0a4586ddfe3c0613948330985335a1b75f6afcdcd3b3a5eaa84b",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 171289
+    },
+    "kaleidoscope/break-2-base-6d2be6869759.opus": {
+      "sha256": "6d2be68697596f17671b1acd20bba3c89d17f9fc5047eb084d44a21d4e22c7db",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 150490
+    },
+    "kaleidoscope/break-2-alt-59e6a95b76c4.opus": {
+      "sha256": "59e6a95b76c47818a4d724e4f803be846a994521f23ef9f9276128436ac01ec7",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 150268
+    },
+    "kaleidoscope/break-2-fills-bab5794b9aba.opus": {
+      "sha256": "bab5794b9aba4e85d95ea69f5da603d638bb9b35d9e209c86238fbe78c0395ef",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 150020
+    },
+    "kaleidoscope/sub-2-base-4eb722a45553.opus": {
+      "sha256": "4eb722a45553c8fa4a6886e7bc4df30c4c6ee9a57329f112ce5c6b9a6b4ab2b9",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 309183
+    },
+    "kaleidoscope/drive-2-roll-2c6d6a3e58b0.opus": {
+      "sha256": "2c6d6a3e58b0008302c8c9fe45ef92fc5e11df2cfcbd1292475c114b2333dc5e",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 294909
+    },
+    "kaleidoscope/drive-2-step-ab8534b9cbe9.opus": {
+      "sha256": "ab8534b9cbe943e332b92a35ff8d129874fe226126748cfb50034a2c2dc099c0",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 284939
+    },
+    "kaleidoscope/drive-2-reese-4f405ce12119.opus": {
+      "sha256": "4f405ce12119505543fe5ee5786e8de6706efca2c56e0de96fafcc1156e02ff0",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 252534
+    },
+    "kaleidoscope/pad-2-base-ccf1be1f753e.opus": {
+      "sha256": "ccf1be1f753edebb7c5f72c63842871f5d41cc4a0875e0540470d99aea272706",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 170300
+    },
+    "kaleidoscope/arp-2-three-bdabe2e53423.opus": {
+      "sha256": "bdabe2e534232c088ccef63ab8e0a286f2e66b55998c7f368e8afc8fa9b7937b",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 238930
+    },
+    "kaleidoscope/arp-2-wide-864a155df88b.opus": {
+      "sha256": "864a155df88bc03ff2e28cc5e5713646425771691db42750b1675bd385e0d00d",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 244728
+    },
+    "kaleidoscope/hook-2-base-9a13ef7bdf71.opus": {
+      "sha256": "9a13ef7bdf71aaede1234c482afc2b3dc9fbb0b0307b44bbffa1638946d3242e",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 207165
+    },
+    "kaleidoscope/hook-2-vary-0f9203be4193.opus": {
+      "sha256": "0f9203be4193396e9f5559509853b05b758caf1f8006586263404c76a42b9662",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 207604
+    },
+    "kaleidoscope/hook-2-soar-8760bfeb7c6e.opus": {
+      "sha256": "8760bfeb7c6e6d5732d005fb5f3cf4214e2af8061ef19fa45d9ab34b4058c35b",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 207165
+    },
+    "kaleidoscope/answer-2-base-9a6c224ab4f5.opus": {
+      "sha256": "9a6c224ab4f550a8102e40198a178b03e5c2ac8cb4b65b2335f9a87b7dd220b9",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 79386
+    },
+    "kaleidoscope/answer-2-rise-904e6401f460.opus": {
+      "sha256": "904e6401f4601d47f9669515eeca1e054fea4545b9656073cb82abccc3566e1c",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 82411
+    },
+    "kaleidoscope/heavy-2-base-0298d3880154.opus": {
+      "sha256": "0298d38801549f7b30c47c06eb365ba97c7f99857a31d5ae04c8213a21c3c103",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 192632
+    },
+    "kaleidoscope/tension-2-base-4bdb5ac20cb0.opus": {
+      "sha256": "4bdb5ac20cb0ea1ea76b9607db0cf05e3eddd19a830be561c43a94fc21af034b",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 197738
+    },
+    "kaleidoscope/chrono-2-base-d66656116212.opus": {
+      "sha256": "d666561162121e6c14cd29338188638fe4e9c75ce7015ece923fa12adfc797ef",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 245856
+    },
+    "kaleidoscope/ovr-2-base-bba779bf065d.opus": {
+      "sha256": "bba779bf065de3f7c591b4a612e8ea4613ddfa9e6a41ec040326b771837f2fdb",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 165835
+    },
+    "kaleidoscope/fx-2-base-a83f89d24220.opus": {
+      "sha256": "a83f89d2422021a67e40d2e6b4882585a4a95b94099782614c699617b9c4c354",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 49890
+    },
+    "kaleidoscope/kick-3-base-267cc51c280f.opus": {
+      "sha256": "267cc51c280fec8efbe16f712fda4b0b60188e7ade52dd8101bee03740fd17f9",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 319477
+    },
+    "kaleidoscope/clap-3-base-b619852a8c91.opus": {
+      "sha256": "b619852a8c91815e6aed986628e56ff7be9ab9b4b4ac8457b21c6b438c131ae7",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 146029
+    },
+    "kaleidoscope/hats-3-base-c882b011918c.opus": {
+      "sha256": "c882b011918cf13dc87cb80a924591aa4c5ae032f0e519c8994098fc19c311f0",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 170318
+    },
+    "kaleidoscope/hats-3-shuffle-2cf8fa56ac98.opus": {
+      "sha256": "2cf8fa56ac988089d74257618dd377806df1e1398d7c52b5afd24787eb4959a7",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 171046
+    },
+    "kaleidoscope/break-3-base-2df7874543cb.opus": {
+      "sha256": "2df7874543cbe6a12e8abe3d6e3329efcf8a176789ab280946650cbb75a2b341",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 150498
+    },
+    "kaleidoscope/break-3-alt-78acec80385d.opus": {
+      "sha256": "78acec80385dcc515b5702e3043f9564f565bd8fcb96ee4a37dbce691bcbe8e8",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 150283
+    },
+    "kaleidoscope/break-3-fills-9e8b82f4a6db.opus": {
+      "sha256": "9e8b82f4a6dba27c6e2d595b08d2dff4d12b145b45fbb447304ff1d9ddef44df",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 150002
+    },
+    "kaleidoscope/sub-3-base-476c93c279c9.opus": {
+      "sha256": "476c93c279c93f2856318645204065333e10c0b3409df9212435c1032b3db42e",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 318417
+    },
+    "kaleidoscope/drive-3-roll-57b73ca64088.opus": {
+      "sha256": "57b73ca64088bbbc7193b6d798bb0a1d2d9ba31ceb171e8cb1c2c770a28df836",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 300109
+    },
+    "kaleidoscope/drive-3-step-cf57e627b035.opus": {
+      "sha256": "cf57e627b035c9768f7f6c2ac2cf69f6397e30cb9d49f07a7100bf3998a8fc28",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 288384
+    },
+    "kaleidoscope/drive-3-reese-77bcc0ca6e96.opus": {
+      "sha256": "77bcc0ca6e960415c42f2548b39b6a930d1747e6fccffc3663b7fdac9c6f4442",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 262383
+    },
+    "kaleidoscope/pad-3-base-d49ab45f3017.opus": {
+      "sha256": "d49ab45f3017f894efd25ffa85a93f4b782c31b076a8d7370eaa1e3595398cbc",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 164299
+    },
+    "kaleidoscope/arp-3-three-daab684f83da.opus": {
+      "sha256": "daab684f83dace8b62165eb62cf420f471e00398fd87a52a1c06438abb025b48",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 231395
+    },
+    "kaleidoscope/arp-3-wide-098f09ee7a3e.opus": {
+      "sha256": "098f09ee7a3ed9511e37f11fcb5fa9c382a2b9fce28b278c36501c6d16bbd526",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 232907
+    },
+    "kaleidoscope/hook-3-base-2a7803f73d68.opus": {
+      "sha256": "2a7803f73d6872f910724ace490d86ad05e9be502b8b16bf4d4f9b166e10d1f6",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 204768
+    },
+    "kaleidoscope/hook-3-vary-51c36af0655c.opus": {
+      "sha256": "51c36af0655cd7a5ffe91522bb996d911b5d6e0c26bbdc2b630c9adad1224bd1",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 205059
+    },
+    "kaleidoscope/hook-3-soar-a568f2708a23.opus": {
+      "sha256": "a568f2708a236d0c8f0a9f97ab72696d898d82c7ae2072d06cf476f709de11e1",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 199539
+    },
+    "kaleidoscope/answer-3-base-45e8126219ed.opus": {
+      "sha256": "45e8126219ed9a2b15a3d3dbb7422182b6b37fe89b28d2bbca85ea9c535183cc",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 77857
+    },
+    "kaleidoscope/answer-3-rise-b2956b6f4c8d.opus": {
+      "sha256": "b2956b6f4c8db5c01d520690536042b2af5768dafbd39602f24463a6b8ed2dce",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 80177
+    },
+    "kaleidoscope/heavy-3-base-143062d08cc7.opus": {
+      "sha256": "143062d08cc7ef2dbfcfaf44544bb6ef5473fcfb38f3272d72a2aec72d2fd982",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 33394
+    },
+    "kaleidoscope/tension-3-base-813ed255078c.opus": {
+      "sha256": "813ed255078c33b5ee667ab10bbbdb016bb7b67a11370f0383c479536bd40d7a",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 197748
+    },
+    "kaleidoscope/chrono-3-base-c3dd8cfa5836.opus": {
+      "sha256": "c3dd8cfa5836122ce877750fc1e19a0ba722c22c8e89a31bb92ee6e6acf36dfd",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 242117
+    },
+    "kaleidoscope/ovr-3-base-7b107404b4fe.opus": {
+      "sha256": "7b107404b4fe5ae234fb0a009b85ab2b85cadadfd68ad6e331ddeed59b969488",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 166202
+    },
+    "kaleidoscope/fx-3-base-6d2d7defa522.opus": {
+      "sha256": "6d2d7defa522188b3375ecbe0377861628c03513673c7da6e9ffa35c27e2f7c2",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 3183
+    },
+    "kaleidoscope/kick-4-base-9585ad5ad9ce.opus": {
+      "sha256": "9585ad5ad9cef01cae45c1c5c5e49298adac7f387860ff020d2d3f20e3a1dbea",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 311487
+    },
+    "kaleidoscope/clap-4-base-2e5c4614a085.opus": {
+      "sha256": "2e5c4614a085c242a7ec48aa5ce445aed9007a2d664405782a48bd11ad55e8e6",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 77756
+    },
+    "kaleidoscope/hats-4-base-7d9764253d8d.opus": {
+      "sha256": "7d9764253d8d0f37f680a720bb39c95a36ccdaf368ca7e2afba8e08becea75e2",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 165845
+    },
+    "kaleidoscope/hats-4-shuffle-79a348167a4e.opus": {
+      "sha256": "79a348167a4ee8b8d8e75b1b42a973e5af3a1b29c15b535e0768c75a36e0643f",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 166236
+    },
+    "kaleidoscope/break-4-base-aa5430d3bffb.opus": {
+      "sha256": "aa5430d3bffb65e23a4f9eac02e6a95de776b318e5d3a030129211a637b451a7",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 15082
+    },
+    "kaleidoscope/break-4-alt-b3d664e3875f.opus": {
+      "sha256": "b3d664e3875f24c3c5453adde4251b42cee9d44e720e785b7d3e296d3fec2d1d",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 14949
+    },
+    "kaleidoscope/break-4-fills-78a185524d5b.opus": {
+      "sha256": "78a185524d5be52b8e1ffdde09e5788e7122eb902c381aaca977cc864824a351",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 15176
+    },
+    "kaleidoscope/sub-4-base-c33760d74ae3.opus": {
+      "sha256": "c33760d74ae388356d793de940d2bd585761b266e1336de153932533c4945cd0",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 313562
+    },
+    "kaleidoscope/drive-4-roll-5aa682509606.opus": {
+      "sha256": "5aa682509606a0f0e6a35f035f4f198ad180cc29f03fcebbdabdd7554cb6fa92",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 295835
+    },
+    "kaleidoscope/drive-4-step-e99c53c40349.opus": {
+      "sha256": "e99c53c403494c5bf2b16036ca02a1d546b5c581e54f237edc27ace771f3af90",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 290699
+    },
+    "kaleidoscope/drive-4-reese-8ab4b730b04d.opus": {
+      "sha256": "8ab4b730b04da224fd3064a45b733ab161a792526f2dc6bef3bcf06e23ad6054",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 269506
+    },
+    "kaleidoscope/pad-4-base-3ac64e649d1c.opus": {
+      "sha256": "3ac64e649d1ca38e68cd0c417bd2d8a586463a38a66ad4652b402f5022796d34",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 163755
+    },
+    "kaleidoscope/arp-4-three-20d7491a7798.opus": {
+      "sha256": "20d7491a779859193602e75358ab54db6b023728bf2c746b8db4a394f1dd9f0f",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 234569
+    },
+    "kaleidoscope/arp-4-wide-9c382a6177c1.opus": {
+      "sha256": "9c382a6177c19f145b917ed539208609a33a97e4df9b9a5e69e66bc723e8b1a9",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 234766
+    },
+    "kaleidoscope/hook-4-base-47a7843d25fa.opus": {
+      "sha256": "47a7843d25fa1a51756f32798e4bec237ea8a192a30ba83ff8e50e1e9e63cfab",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 63947
+    },
+    "kaleidoscope/hook-4-vary-e82b5e0d13a7.opus": {
+      "sha256": "e82b5e0d13a7ea15699c1c375b7a8513914de491209b2a74d83adb505a7efb73",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 62752
+    },
+    "kaleidoscope/hook-4-soar-ed2963e37dba.opus": {
+      "sha256": "ed2963e37dba7a5cbcc4f8d6daec800d81552ee7910cbc47a7a4b9b3b4b8bb41",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 65432
+    },
+    "kaleidoscope/answer-4-base-4f8a61d17835.opus": {
+      "sha256": "4f8a61d178350332ca010dde4ab448c823de0b56972614f0face4a1847c92507",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 122288
+    },
+    "kaleidoscope/answer-4-rise-e08e5eb91d83.opus": {
+      "sha256": "e08e5eb91d83e27f71e2c06061cd9b909f90a3f74370763ad510fd1b4225c12c",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 122453
+    },
+    "kaleidoscope/heavy-4-base-b96a1976ece7.opus": {
+      "sha256": "b96a1976ece7d9899bebbe388814a985ce5f14dc70648145cead2119a7d3d82f",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 3183
+    },
+    "kaleidoscope/tension-4-base-8fa43b3d710e.opus": {
+      "sha256": "8fa43b3d710e93eb573603f1e15842ab6baf387e1f664a6e45484b8463036414",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 197755
+    },
+    "kaleidoscope/chrono-4-base-feb8fc8d26a0.opus": {
+      "sha256": "feb8fc8d26a0f787c122c13bc28d6c855af3dbcccfba5e1a10d4401815259ccb",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 245567
+    },
+    "kaleidoscope/ovr-4-base-8ac45e5ddd39.opus": {
+      "sha256": "8ac45e5ddd398e97bb82f4c3ad67658a12af71f7e17e0c342ced1c94e3f42d5b",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 165779
+    },
+    "kaleidoscope/fx-4-base-bee3f637ac8b.opus": {
+      "sha256": "bee3f637ac8b464ba0dad6d29bc44d1167c3d9277843bfde0bfdc1b7f693d8b9",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 75813
+    },
+    "kaleidoscope/kick-5-base-a2fa4969ab23.opus": {
+      "sha256": "a2fa4969ab238ac32f67b6cea01d1cabc8cf51eb57edd699463be8163f55582c",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 319477
+    },
+    "kaleidoscope/clap-5-base-7c51b25f54ce.opus": {
+      "sha256": "7c51b25f54ce524aba44553bf885f1a80f4c1407dd7943a780cd1e3fae5541b5",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 143190
+    },
+    "kaleidoscope/hats-5-base-10bd60396206.opus": {
+      "sha256": "10bd603962066379c761e46814421db2c5c1e236f82d988313ca87f12257b307",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 170300
+    },
+    "kaleidoscope/hats-5-shuffle-d51ac36d7347.opus": {
+      "sha256": "d51ac36d7347e81553234da8a4e067f75a5cd92813b4adbcdd2b904291223ecf",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 171029
+    },
+    "kaleidoscope/break-5-base-9dad3c906ad2.opus": {
+      "sha256": "9dad3c906ad2fd30bd39e2f0fb84539ab53a1a6ba98864948d158cd6855fbb66",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 151905
+    },
+    "kaleidoscope/break-5-alt-e19f67418df7.opus": {
+      "sha256": "e19f67418df7c9416e29503aa17343137259bbbd3600e2acf8170d4c0a280127",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 151393
+    },
+    "kaleidoscope/break-5-fills-b2008f96fb21.opus": {
+      "sha256": "b2008f96fb21117e5fe87978f2ca3792d72a91ca4a019dca6679e42f08c706a7",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 151569
+    },
+    "kaleidoscope/sub-5-base-08eabdc0974f.opus": {
+      "sha256": "08eabdc0974f6c4ffac6dbb3837cb4c5ee49cb1d1c948781a0918458b28b9e72",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 321162
+    },
+    "kaleidoscope/drive-5-roll-7139f3fb6aaf.opus": {
+      "sha256": "7139f3fb6aafdb212094600a722401b86a4e97705abfe7a38f70cad4f525677a",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 299066
+    },
+    "kaleidoscope/drive-5-step-0a5d9a488fe1.opus": {
+      "sha256": "0a5d9a488fe1ca331090d96972f6371340cf46f988a859be3f4059fddfafbb12",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 289676
+    },
+    "kaleidoscope/drive-5-reese-d2e58a499ac1.opus": {
+      "sha256": "d2e58a499ac18d119de949ab98821ae849498e05587db10df266edcd7361daf9",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 265038
+    },
+    "kaleidoscope/pad-5-base-65ef1a3a6c52.opus": {
+      "sha256": "65ef1a3a6c527023ea3c71dad5e71bc801a97938c9a70ef5c89bedb6d69c9b61",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 167079
+    },
+    "kaleidoscope/arp-5-three-a3b9d4f40d72.opus": {
+      "sha256": "a3b9d4f40d72b5c53d7daab508e76b47b1913be0f9b9e7200e0567d9ea777dd4",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 233470
+    },
+    "kaleidoscope/arp-5-wide-e78c1e874fed.opus": {
+      "sha256": "e78c1e874fed15454752bb7a2d73dfe0a47c4c97faada773a91bb6f8644fef59",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 237235
+    },
+    "kaleidoscope/hook-5-base-6bdf5be261d1.opus": {
+      "sha256": "6bdf5be261d1efd8657afb5ad125465cc29a176fee5f3c32317f278044e837fb",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 208452
+    },
+    "kaleidoscope/hook-5-vary-cf62d8fb64a5.opus": {
+      "sha256": "cf62d8fb64a524b1a521907ed253c3881b4c25317d186442413590d9881635f8",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 208713
+    },
+    "kaleidoscope/hook-5-soar-ace8769aeb4f.opus": {
+      "sha256": "ace8769aeb4fa695122e770f722842cd8040f6c48607ca9ff1c6d39067e6bb51",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 209297
+    },
+    "kaleidoscope/answer-5-base-c7b460696914.opus": {
+      "sha256": "c7b460696914f5062adfa23f78c431f059b5332dd1aafb33beb2251aaed5fc0d",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 100682
+    },
+    "kaleidoscope/answer-5-rise-0b62ce2df183.opus": {
+      "sha256": "0b62ce2df183d283772643e07df3c0403e83f9b9733d6258de064f459bb55478",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 103942
+    },
+    "kaleidoscope/heavy-5-base-bd41b17a2e51.opus": {
+      "sha256": "bd41b17a2e5112d39eac771f9a8b42c078b43dec04befe59fa29504d820a1295",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 191266
+    },
+    "kaleidoscope/tension-5-base-c2ad2c3d67b2.opus": {
+      "sha256": "c2ad2c3d67b2105c124ffea5b127caa2fce1c4243bad2575743a862caaadee3f",
+      "frames": 588000,
+      "channels": 1,
+      "bytes": 197647
+    },
+    "kaleidoscope/chrono-5-base-b11db4f8d6ac.opus": {
+      "sha256": "b11db4f8d6ac76f26ae760047131fd1b336b116dfbdb69832050f352d9dd0437",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 251545
+    },
+    "kaleidoscope/ovr-5-base-ada4ac72c7b8.opus": {
+      "sha256": "ada4ac72c7b848e5485c8b28982d3ad28970faa192822921790541a73dd46dea",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 166056
+    },
+    "kaleidoscope/fx-5-base-a39bf15ad2ea.opus": {
+      "sha256": "a39bf15ad2eaea5f13c54e68c09b2e7c5af1b8795828f0a0be220f0aeed1d04d",
+      "frames": 588000,
+      "channels": 2,
+      "bytes": 48770
+    },
+    "no-more-beyond/bed-0-base-30af8f39091d.opus": {
+      "sha256": "30af8f39091d320870b01e8db6abdb4de5449c422af2b3412e3d10de69f8aecd",
+      "frames": 1008000,
+      "channels": 2,
+      "bytes": 288043
+    },
+    "no-more-beyond/motif-0-base-1f43c49d79a8.opus": {
+      "sha256": "1f43c49d79a890305fc4ff94ac085729d7e4afdb6adf333ec1799cfeb11aeffe",
+      "frames": 1008000,
+      "channels": 2,
+      "bytes": 366320
+    },
+    "no-more-beyond/stars-0-base-3f8c60f20323.opus": {
+      "sha256": "3f8c60f2032383abf11c5edecad18c05fb687f46e4fcc78196edcccb4601c928",
+      "frames": 1008000,
+      "channels": 2,
+      "bytes": 381628
+    },
+    "no-more-beyond/bed-1-base-3ab916a2a4c8.opus": {
+      "sha256": "3ab916a2a4c8b30c6a6d1d99bef03f1c24c3b4eb5c918c8d07a68af6a109a360",
+      "frames": 1008000,
+      "channels": 2,
+      "bytes": 289441
+    },
+    "no-more-beyond/motif-1-base-d5d41e56a2f6.opus": {
+      "sha256": "d5d41e56a2f6ec7f80a21ede7cec86388e46941e43a840dc4ba76437f481b0df",
+      "frames": 1008000,
+      "channels": 2,
+      "bytes": 362932
+    },
+    "no-more-beyond/stars-1-base-aaadc01ed236.opus": {
+      "sha256": "aaadc01ed23628d50e36bb4d273c3b0e58a2d7a3fd6feb8a142e549e1412dcf2",
+      "frames": 1008000,
+      "channels": 2,
+      "bytes": 387833
+    },
+    "no-more-beyond/bed-2-base-6f2f7300ea1c.opus": {
+      "sha256": "6f2f7300ea1c3148401e684958b0abc5d02e0889208f9f36d2d7f853ac676573",
+      "frames": 1008000,
+      "channels": 2,
+      "bytes": 288633
+    },
+    "no-more-beyond/motif-2-base-fd5fe5561b1f.opus": {
+      "sha256": "fd5fe5561b1fb0a54af37867bbea076fa0ca4f44df9995f51f15a2f3d6b3730d",
+      "frames": 1008000,
+      "channels": 2,
+      "bytes": 362090
+    },
+    "no-more-beyond/stars-2-base-4012028a1a74.opus": {
+      "sha256": "4012028a1a74f42c184039a5ae0c945148957e9d9d294410521910c3abb690c5",
+      "frames": 1008000,
+      "channels": 2,
+      "bytes": 378063
+    },
+    "null-grid/kick-0-base-6ef13a5d1353.opus": {
+      "sha256": "6ef13a5d13537874d46d39e6fe431a685ec133636de00898c40eb311b334701a",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 252165
+    },
+    "null-grid/clap-0-base-c08b67ca4a6a.opus": {
+      "sha256": "c08b67ca4a6ac4ea49bff704ab98ffbc086929fe1b8b1c01d38686205fbafefa",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 111695
+    },
+    "null-grid/hats-0-base-124d3c78fd93.opus": {
+      "sha256": "124d3c78fd93d94981d2141c30065a0c22df38953a849d4dee491cce04b4fece",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 140774
+    },
+    "null-grid/hats-0-shuffle-59ec6d000865.opus": {
+      "sha256": "59ec6d000865be253c787521a5c946ab771944cde2bd8e3954d5b008e8708b3b",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 140650
+    },
+    "null-grid/break-0-base-c3eac55f3444.opus": {
+      "sha256": "c3eac55f3444f4a6a2c36e4116537adab99bb822bc5e2ab0371b45289541a4a5",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 119253
+    },
+    "null-grid/break-0-alt-15de40e05c4b.opus": {
+      "sha256": "15de40e05c4bc98e0e1c3f33c19ad29cd09ecabc20e574fb9534876cd2748872",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 120093
+    },
+    "null-grid/break-0-fills-33929ef21987.opus": {
+      "sha256": "33929ef21987d4cff34182beb39e84505dded4ba89841d913796202736154035",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 118760
+    },
+    "null-grid/sub-0-base-5e047cc47bcb.opus": {
+      "sha256": "5e047cc47bcbbd16ed1dd7eeb91eead74b5e52ac5463a02c16d8e776155d1bd4",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 259888
+    },
+    "null-grid/drive-0-pedal-dd2abfc2454d.opus": {
+      "sha256": "dd2abfc2454d382d066f3c20761a685ece6d496e2de253c06eb8e27000accdba",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 233872
+    },
+    "null-grid/drive-0-roll-895210286b6c.opus": {
+      "sha256": "895210286b6c6db584cf526c57ce612f708e89fe1b476ecab3c8b7346ccd99d9",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 235441
+    },
+    "null-grid/drive-0-reese-31a885d0310b.opus": {
+      "sha256": "31a885d0310be5634731d912f98b6d9612fb75b431be42ee8a6a163f92cf110a",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 217998
+    },
+    "null-grid/pad-0-base-49ee41693841.opus": {
+      "sha256": "49ee416938416a34412c84117b26fa7260945fd8169303cd8fcf71fe908ddb4c",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 140801
+    },
+    "null-grid/arp-0-chip-882a99fe7c4e.opus": {
+      "sha256": "882a99fe7c4e72143d03e34ffa015dc407682b5d014a8e405755520ea7837f63",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 197775
+    },
+    "null-grid/arp-0-chip2-4a02f278ed0d.opus": {
+      "sha256": "4a02f278ed0dab0c769fa38dae826a1ad7a00974cfee271092c5a2ebcafb74d9",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 205736
+    },
+    "null-grid/hook-0-base-e96c32ee5829.opus": {
+      "sha256": "e96c32ee5829e336e2810ef9ac8cad54ad3b49c40aeaf3f6b80027737d085473",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 40585
+    },
+    "null-grid/hook-0-vary-2795206af569.opus": {
+      "sha256": "2795206af569ff987d211c0609d20179cc501083fe057d8d7353b5ccae0cf3f4",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 36032
+    },
+    "null-grid/hook-0-soar-973ff3315079.opus": {
+      "sha256": "973ff3315079af434c6e60dd3fe09d35625f37990ad32167960b73a49cfb0029",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 44427
+    },
+    "null-grid/answer-0-base-8ed18ec8a065.opus": {
+      "sha256": "8ed18ec8a0656c8320b136cd3543ab1684603d0389dd6c989386a5c8c45049cf",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 95248
+    },
+    "null-grid/answer-0-rise-264a367f0059.opus": {
+      "sha256": "264a367f005955cae4a66f7bcf80211f4110a1ab9b6d3052c2cd9d6a15c7cab0",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 96259
+    },
+    "null-grid/heavy-0-base-259110abadee.opus": {
+      "sha256": "259110abadeea6a48d92707b0022caba08e86394c196b36da31d852b2ddff102",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 25147
+    },
+    "null-grid/tension-0-base-b9cd6125c2b9.opus": {
+      "sha256": "b9cd6125c2b9b9324026a84b89b0860d8ad7ac88f8ed6f52a0437c91db8b95fd",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 169849
+    },
+    "null-grid/chrono-0-base-57804b41f7ed.opus": {
+      "sha256": "57804b41f7edba41549a341d8c7c27b9fa54c754cfcc7a2f716920ff55a3ee50",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 217951
+    },
+    "null-grid/ovr-0-base-0b35bd07978f.opus": {
+      "sha256": "0b35bd07978fc743114643865d625cef9192146ffa480f039816b3b732c0ed97",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 139002
+    },
+    "null-grid/fx-0-base-3518c314e53a.opus": {
+      "sha256": "3518c314e53a749f343c09665ea841e5efdad6da0b36bebf0f22c4ee7c9b6dc5",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 50921
+    },
+    "null-grid/kick-1-base-b1c685e429b2.opus": {
+      "sha256": "b1c685e429b205d22ca515723e4145483666b8dbabb8a641c3934ff8703a2cd1",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 252165
+    },
+    "null-grid/clap-1-base-b4ced228bdd6.opus": {
+      "sha256": "b4ced228bdd64a517437056df7579e95404cf24d43822af912cbbd3c1f38c128",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 118944
+    },
+    "null-grid/hats-1-base-79b414572fab.opus": {
+      "sha256": "79b414572fab951ec3c38fbde50a19f72e3aea5c2a15c8dc94b2ecdd54626fa5",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 140696
+    },
+    "null-grid/hats-1-shuffle-09626cd3f7bf.opus": {
+      "sha256": "09626cd3f7bfff6205d83420e7f727bf45788dd2b571bb1957a8b55e5aa72d54",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 140582
+    },
+    "null-grid/break-1-base-e6624ad5adc8.opus": {
+      "sha256": "e6624ad5adc8c975d53d8daa853e74fe6762a36a2946b84c126e712d9d5641b2",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 118445
+    },
+    "null-grid/break-1-alt-ee39a087b7f1.opus": {
+      "sha256": "ee39a087b7f18cfc908be3df61971c2977e5dc3a2d39865add14eb6247389c85",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 118811
+    },
+    "null-grid/break-1-fills-fce768198830.opus": {
+      "sha256": "fce768198830fc90eda696e4adec06310654b069907f9982f2c62fcb524b71df",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 118374
+    },
+    "null-grid/sub-1-base-b8edae1dbb73.opus": {
+      "sha256": "b8edae1dbb737c7ee6f609b28c681e4d6dec0ea2c36940a7ec0badda07fcb99f",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 259888
+    },
+    "null-grid/drive-1-pedal-a19ac85943d3.opus": {
+      "sha256": "a19ac85943d36eab1b76229e244794a062f9c67e7bec59ea23b065c7254d92d4",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 233872
+    },
+    "null-grid/drive-1-roll-11b4c2197fc8.opus": {
+      "sha256": "11b4c2197fc8262285e8282b18a41ff5078dccbe73d13655eee94bef53e37606",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 235441
+    },
+    "null-grid/drive-1-reese-c4fc420bfa69.opus": {
+      "sha256": "c4fc420bfa691e0c56e8a4f425e3c74daa7b73c668f883289633e03598bcf902",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 217998
+    },
+    "null-grid/pad-1-base-b9dd4fdaf072.opus": {
+      "sha256": "b9dd4fdaf072a137b6b74b931d8f773a691e160442a540df85a8b1db4c2b2be3",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 141401
+    },
+    "null-grid/arp-1-chip-b6fb5ef9ffce.opus": {
+      "sha256": "b6fb5ef9ffce09039ac7d702291fb58bb80b733a385a04cadcd66f7a1696f130",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 197651
+    },
+    "null-grid/arp-1-chip2-57156f146c50.opus": {
+      "sha256": "57156f146c508570f405a579606bb75450acc66ebe1ea329af4e94759f94bca6",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 205485
+    },
+    "null-grid/hook-1-base-d0fbb293f32d.opus": {
+      "sha256": "d0fbb293f32d0a8ade252a275b556b87b5e7055d14b02739910026f63b7596e7",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 178090
+    },
+    "null-grid/hook-1-vary-ec4c0a52d8ff.opus": {
+      "sha256": "ec4c0a52d8ffd08c0069870507a8276d1b4f3852b43bffc4f9dd375872e3769b",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 177208
+    },
+    "null-grid/hook-1-soar-a71655d2409a.opus": {
+      "sha256": "a71655d2409a69a773d0ce1b0ac9c981452b2e6630f8f6b5f27f0e0b0a5b3867",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 178091
+    },
+    "null-grid/answer-1-base-31392df27400.opus": {
+      "sha256": "31392df27400862fe0ff5c77ad38eda346104dae0942c7dfd804532cdcfaecfe",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 74534
+    },
+    "null-grid/answer-1-rise-6ca358a2d880.opus": {
+      "sha256": "6ca358a2d880f68322edb443a97fcc62339b660e4cefc8fbc81afabb76ccae67",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 74921
+    },
+    "null-grid/heavy-1-base-e74e448c7f4a.opus": {
+      "sha256": "e74e448c7f4a32484c689f3b425fdd961b906603e5bd88cd28a0ce9da185990a",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 2570
+    },
+    "null-grid/tension-1-base-763b5fa94fe5.opus": {
+      "sha256": "763b5fa94fe5ad14d0ba9da557dacd3dbae1789496e13a5b4e9a8c4b2aed6b3f",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 169358
+    },
+    "null-grid/chrono-1-base-c5a50890c06c.opus": {
+      "sha256": "c5a50890c06c6ac9b600caeaea6ec4e7bc4328cc9ed5976a7d93ea6bc29b99e5",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 208870
+    },
+    "null-grid/ovr-1-base-faa24b045170.opus": {
+      "sha256": "faa24b045170ef7c48a15ce066ef55c63f9f7a1c71995dca9093c128e299e410",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 138529
+    },
+    "null-grid/fx-1-base-16c0cc58b95f.opus": {
+      "sha256": "16c0cc58b95f10ee451907e0ea29b4494552e238ca10e80cfc27aea0205952c2",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 31851
+    },
+    "null-grid/kick-2-base-eb9838d3726e.opus": {
+      "sha256": "eb9838d3726e5bbb834137aa898244350e2b73f075dbdb410d34752318a1cd87",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 252165
+    },
+    "null-grid/clap-2-base-7d549582e069.opus": {
+      "sha256": "7d549582e06935552688163499d721f2241f85271d213bf2e0ef9121d504cd51",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 118945
+    },
+    "null-grid/hats-2-base-523d2548890b.opus": {
+      "sha256": "523d2548890b28c791513b85a4ef2ba7550c7eb69ded8cb88e12bcd7db0dc3a9",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 140696
+    },
+    "null-grid/hats-2-shuffle-66cdf6b2b75c.opus": {
+      "sha256": "66cdf6b2b75c9324167a7d0ec3775a6f5d4c8a7abc8e6916e5ec7b3514d32073",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 140584
+    },
+    "null-grid/break-2-base-5c4980ffde15.opus": {
+      "sha256": "5c4980ffde15e826a5696db779a590dcae5ad5eb4482c206cb03c3802c6b03b1",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 118445
+    },
+    "null-grid/break-2-alt-36c1bb68436c.opus": {
+      "sha256": "36c1bb68436c733ef07f91706994752aad2f63ff3282745960e83ea870de0f07",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 118811
+    },
+    "null-grid/break-2-fills-827498344b34.opus": {
+      "sha256": "827498344b346311fb8a2ee650bc33495163e22d0c65769dbee42864aff1382a",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 118374
+    },
+    "null-grid/sub-2-base-be5f33956508.opus": {
+      "sha256": "be5f3395650809a3e2e1b42a730c26ba2e6b37e566d30e74cf3b3122a167f963",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 257487
+    },
+    "null-grid/drive-2-pedal-fa4ca055211b.opus": {
+      "sha256": "fa4ca055211b1c23e0a099cbc4c51272b82f39d7854f1e01ca506d18a5e804dd",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 234473
+    },
+    "null-grid/drive-2-roll-ce50dc2bb60c.opus": {
+      "sha256": "ce50dc2bb60c2dbec951b1218bf76f6ca25254153dad30ca40c531a77e685be6",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 240775
+    },
+    "null-grid/drive-2-reese-c068aeaec221.opus": {
+      "sha256": "c068aeaec221084cff4151c1cd2bdeccfcc3b5c81e1282d424226ba48bd4f92f",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 213113
+    },
+    "null-grid/pad-2-base-318805b3ba76.opus": {
+      "sha256": "318805b3ba76ec07c4c2a6f6594d39ad28ad41ba61e406f0b5af52dfd159a08f",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 141129
+    },
+    "null-grid/arp-2-chip-8ca88811696d.opus": {
+      "sha256": "8ca88811696d30db71fbf66b48606b92b38dbf629b508009ee12ed2bce979bab",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 200415
+    },
+    "null-grid/arp-2-chip2-8c20293b93b6.opus": {
+      "sha256": "8c20293b93b6154070cab69655ce92b98862749eeba9375ffe99176c621181b9",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 206199
+    },
+    "null-grid/hook-2-base-26a65342c9e8.opus": {
+      "sha256": "26a65342c9e8e94e0b1ea305fea31f56b8adad574f71f2ad9f312ef7f19d01b2",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 182630
+    },
+    "null-grid/hook-2-vary-830bc8c05703.opus": {
+      "sha256": "830bc8c05703d0ce6f4d939b039bb360e86ed36b0a9ec8f3701be4feb273dcbf",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 182216
+    },
+    "null-grid/hook-2-soar-752179878700.opus": {
+      "sha256": "7521798787005f5836242cb58f06454bce23d7d7518e5f729e0328e11eb7bc76",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 182630
+    },
+    "null-grid/answer-2-base-54d502359eba.opus": {
+      "sha256": "54d502359eba8629ba041a8d30c3ecb5ab99ed81780db9eed07e599fd3b38d3e",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 59220
+    },
+    "null-grid/answer-2-rise-f7661630ec91.opus": {
+      "sha256": "f7661630ec91ca60ff8801284d741db96778a23f0df6e30d1023e70d036c3453",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 59397
+    },
+    "null-grid/heavy-2-base-eb4e55fe14df.opus": {
+      "sha256": "eb4e55fe14df32389f15a0aeb28c07f1e7d9683066593ca2b65b84242c43b7b9",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 2570
+    },
+    "null-grid/tension-2-base-5adf8d5766b0.opus": {
+      "sha256": "5adf8d5766b0facb36c3398bcc88d3d5bd46854ec18619b2e10b5d68e259a7be",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 163333
+    },
+    "null-grid/chrono-2-base-8e54274314fd.opus": {
+      "sha256": "8e54274314fd1837ad7a849c8904f236a69384b8a5a80b98ad306e0a25eeb84b",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 202025
+    },
+    "null-grid/ovr-2-base-f8906fd5b59d.opus": {
+      "sha256": "f8906fd5b59d9bcd0b3f7621ab0295135df210a735fd58e0932c023f38217aeb",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 138690
+    },
+    "null-grid/fx-2-base-d4629cbe9372.opus": {
+      "sha256": "d4629cbe937246dfa4dc45ae7d393e0b6d5232bb2b605677591cb1d6cc744c0a",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 49518
+    },
+    "null-grid/kick-3-base-2833009ae486.opus": {
+      "sha256": "2833009ae4868f96b8e4e8df7de2f7ddd6189343dda35f6108ed450577fff3a8",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 252165
+    },
+    "null-grid/clap-3-base-4f7be9322e2c.opus": {
+      "sha256": "4f7be9322e2c9314a86e3dbf3b18a8466ca8227b18dcea615799e540e8549f60",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 118945
+    },
+    "null-grid/hats-3-base-8dfebbc99881.opus": {
+      "sha256": "8dfebbc99881337cd0fa1dcc3c61679b17fd2dbfd41c6d7a56db155fb33df336",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 140695
+    },
+    "null-grid/hats-3-shuffle-fa9a7a0afc57.opus": {
+      "sha256": "fa9a7a0afc57f46c9126bb081ffd4fa153986ec9426005452b23d26f4eee04bc",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 140587
+    },
+    "null-grid/break-3-base-261dcc0cb307.opus": {
+      "sha256": "261dcc0cb3076e8a508e74906a068ea32d96c382aaa142ab282c0f8d691d5489",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 118445
+    },
+    "null-grid/break-3-alt-630eecfdfa7e.opus": {
+      "sha256": "630eecfdfa7e5fc61f708f314303aab07768db64d049c6010c7444641d0050be",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 118812
+    },
+    "null-grid/break-3-fills-1f55dc40c8a8.opus": {
+      "sha256": "1f55dc40c8a85b02046f1c34d8e70a36e478aabf7fdce20c636c19772171d45d",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 118374
+    },
+    "null-grid/sub-3-base-f496d3befbf3.opus": {
+      "sha256": "f496d3befbf358b04344860ef8ec690305c57d025064f211e73be4d63ac31d16",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 257663
+    },
+    "null-grid/drive-3-pedal-20c6a4d86aa2.opus": {
+      "sha256": "20c6a4d86aa277227155a65ff2530e15908e9bfd22420065893f18f3f038d4e3",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 234479
+    },
+    "null-grid/drive-3-roll-f7aced45a8db.opus": {
+      "sha256": "f7aced45a8db5ec4cb0f17d9b5dcc83b1d4f8e17f7ef9a9902b131bac7ac0d96",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 240841
+    },
+    "null-grid/drive-3-reese-292655bbc25e.opus": {
+      "sha256": "292655bbc25e1580a0ec06e4c5c673b9033943ab06a121b0f9273d3d6088a15d",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 213113
+    },
+    "null-grid/pad-3-base-1d2d3c1f583e.opus": {
+      "sha256": "1d2d3c1f583e120a25f09b91774ad08f58ec76019bbc8e5f9b19f0df04fa14f8",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 142103
+    },
+    "null-grid/arp-3-chip-98cbe659b397.opus": {
+      "sha256": "98cbe659b3974f0027ea978ecb91da656952283ad10fb79002fcb2e3f99e79fe",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 200420
+    },
+    "null-grid/arp-3-chip2-f6f782f3d96b.opus": {
+      "sha256": "f6f782f3d96b26fd73d79c5048e5dcaa6601569b8331d79b4131b9291d89a9f4",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 206200
+    },
+    "null-grid/hook-3-base-802ae7f7a7dc.opus": {
+      "sha256": "802ae7f7a7dc2d54f7496d75352de2de5876dabf325cffb9d5a2cba9497c2886",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 184888
+    },
+    "null-grid/hook-3-vary-77b1518c1f55.opus": {
+      "sha256": "77b1518c1f55296016ea862466a785606973ab6c9a74f4aa59a62c1cc28bb976",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 183556
+    },
+    "null-grid/hook-3-soar-c5e69edbb371.opus": {
+      "sha256": "c5e69edbb371d5288f2d7e53b56929d79cd6f3adcb3c6101415be42be95ef2db",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 180248
+    },
+    "null-grid/answer-3-base-3e0c56bb50fc.opus": {
+      "sha256": "3e0c56bb50fcd0b87dbf8a1f043524a945c5bb2229d76a9c7cb327b0c78f9cea",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 59220
+    },
+    "null-grid/answer-3-rise-e7d62399cbe9.opus": {
+      "sha256": "e7d62399cbe9cc604941831e2aaee76b45cb3be4441803c3b9f9cb4c827e1a3c",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 59397
+    },
+    "null-grid/heavy-3-base-a504c1454b5d.opus": {
+      "sha256": "a504c1454b5deb8bb52e1fd0105d4d3e0b7674a4627c014dfabaaf56cc440d9b",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 171734
+    },
+    "null-grid/tension-3-base-a7107a3fbb77.opus": {
+      "sha256": "a7107a3fbb773b81472e6474b5002314f2d1f638b5cac4f41daa57cda4faf43d",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 163257
+    },
+    "null-grid/chrono-3-base-2b15b5e59b76.opus": {
+      "sha256": "2b15b5e59b76462452b6646171476d3ea265918e4be52a689566eb13d7661af3",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 202769
+    },
+    "null-grid/ovr-3-base-8a54365d5d5a.opus": {
+      "sha256": "8a54365d5d5a89d74c93b3e91a02fc7194dbd4be7b46bef9a99f40b91d626511",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 138969
+    },
+    "null-grid/fx-3-base-ae2785ac48be.opus": {
+      "sha256": "ae2785ac48be45a7ba3a4b264b167ec5251769203696ba213d4524de271fe465",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 2570
+    },
+    "null-grid/kick-4-base-81facea6b630.opus": {
+      "sha256": "81facea6b630d55d99ce9f269e7543340d6d0876b9f42757aaba33d74153d41c",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 251791
+    },
+    "null-grid/clap-4-base-cecbef464cb0.opus": {
+      "sha256": "cecbef464cb04b81a9217f09b50d835eb4c8dbeb050f2950eb9d20eee2ba0a9d",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 66770
+    },
+    "null-grid/hats-4-base-b99442aa5d40.opus": {
+      "sha256": "b99442aa5d401e2143b05ecfa42fe73519f6617c68e448bdf14c34ae9b26c5d8",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 134628
+    },
+    "null-grid/hats-4-shuffle-37093d70475e.opus": {
+      "sha256": "37093d70475e0888fe21749b66be202652e0785749518b1cc1afe1ac85fa9b5f",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 134538
+    },
+    "null-grid/break-4-base-1bac728f4e79.opus": {
+      "sha256": "1bac728f4e79bc8c0e39bc162c1c693806913ed1862866c4f79f098573346ec2",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 14661
+    },
+    "null-grid/break-4-alt-934cce4b98ba.opus": {
+      "sha256": "934cce4b98ba95e0cb872ea5ee46592c18ec92e81bf7458d9f42e8060092096c",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 14463
+    },
+    "null-grid/break-4-fills-6ecbafbf1cfe.opus": {
+      "sha256": "6ecbafbf1cfe66d1ee4c7debbfbacb959146f961ad95cfba19dcb51016d15dea",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 14850
+    },
+    "null-grid/sub-4-base-cc223a45506f.opus": {
+      "sha256": "cc223a45506f11355ecadc26964f4ba0d81c4267ef89d6eb2b1425027d8dbdd4",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 260278
+    },
+    "null-grid/drive-4-pedal-263280d681c0.opus": {
+      "sha256": "263280d681c072c310d89c0334772d22b2b69f644868829a7e30cec5169a7de1",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 233828
+    },
+    "null-grid/drive-4-roll-fd9144255953.opus": {
+      "sha256": "fd91442559537c547a9351d25a5287d9288f93e4ac0783e6d7a771106a343441",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 235647
+    },
+    "null-grid/drive-4-reese-c118ff0e9f9b.opus": {
+      "sha256": "c118ff0e9f9ba68a606f61ad8c0add0f1a43076527c85aefc3041a09aa375668",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 218301
+    },
+    "null-grid/pad-4-base-b43b0e14d516.opus": {
+      "sha256": "b43b0e14d51651eebdd160471975426e0540edef4ef581e8571dfa9ff5171dd9",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 144093
+    },
+    "null-grid/arp-4-chip-1c0d3ca77cc6.opus": {
+      "sha256": "1c0d3ca77cc62947d02463692c4644a47c39473cc0c215ddfb9e2e20ce69a2b8",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 199147
+    },
+    "null-grid/arp-4-chip2-a021e34ee8df.opus": {
+      "sha256": "a021e34ee8dfb79752dceb96e5542b08211a1c1de2bfad74656017b8b287ff80",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 207378
+    },
+    "null-grid/hook-4-base-2b878250736b.opus": {
+      "sha256": "2b878250736b30b02f5b4b4de939d674a2596527493f5a63b20469b1c2357ce5",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 58539
+    },
+    "null-grid/hook-4-vary-4dc53fe5d1b3.opus": {
+      "sha256": "4dc53fe5d1b3cc939a982296d1fc92c2045fa7ab0f6f914a9eba54aa49f203d9",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 56946
+    },
+    "null-grid/hook-4-soar-86083c6cce1f.opus": {
+      "sha256": "86083c6cce1fcdfb2a46302af73aeb365b15929ce4df35d05ece73f1ebbecdcf",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 63576
+    },
+    "null-grid/answer-4-base-0e998241e29c.opus": {
+      "sha256": "0e998241e29c553e986766aa4e6b64e346a447a58e7db5ce496c4572182a319f",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 95248
+    },
+    "null-grid/answer-4-rise-d5740e9e7043.opus": {
+      "sha256": "d5740e9e7043bd6639c46fc2c01a08963c0ba0cbe6cbfd9d0579071c049876d8",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 96259
+    },
+    "null-grid/heavy-4-base-8e901f2360fb.opus": {
+      "sha256": "8e901f2360fb9a527dd26661b81e89e776a3d6c3b59e2ea9941868948d05ee4f",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 34028
+    },
+    "null-grid/tension-4-base-b1239a6345e8.opus": {
+      "sha256": "b1239a6345e841a6191517276ea3cdff7e05de3d996e781513f7168b4fc2e971",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 169117
+    },
+    "null-grid/chrono-4-base-78171b8b58bb.opus": {
+      "sha256": "78171b8b58bb161363d6b0b9c01a4faea09d20ad2dfdb0f622f4633252b7cd63",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 199893
+    },
+    "null-grid/ovr-4-base-ca6370c05d4b.opus": {
+      "sha256": "ca6370c05d4bcf241cbc1bc9b4123da4dd23a396ac1268bfc776229d03f3aac7",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 138556
+    },
+    "null-grid/fx-4-base-59eb68ff7228.opus": {
+      "sha256": "59eb68ff7228df8e2d6c90bdefcf2a72b92ca84ce59d8b66e66372a00aaf2e63",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 68303
+    },
+    "null-grid/kick-5-base-eb358cd7b559.opus": {
+      "sha256": "eb358cd7b559d8f8ac93cb47d613f4d8da30cf43313bb541d0a014f0fa862584",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 252165
+    },
+    "null-grid/clap-5-base-6a7ff79a8dd9.opus": {
+      "sha256": "6a7ff79a8dd924fd353f786959d5bd6f1fa1aad98699c4adffe1ee1907db8c0d",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 115177
+    },
+    "null-grid/hats-5-base-12ce29d97bc2.opus": {
+      "sha256": "12ce29d97bc24cb0b8a7385a6f6031293d95ec401afac2e5fce0b1481fb5ec94",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 140698
+    },
+    "null-grid/hats-5-shuffle-ab2d711ddc4b.opus": {
+      "sha256": "ab2d711ddc4b9a3dd9cf1b89e3d678cc7c85b4ee659b2174235f7b5f8ef217dd",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 140586
+    },
+    "null-grid/break-5-base-574678ca15a9.opus": {
+      "sha256": "574678ca15a99138c55d307f3d6faaa8f89edcb259aa2e33ce8ec1a205bfc918",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 120012
+    },
+    "null-grid/break-5-alt-d43163208b93.opus": {
+      "sha256": "d43163208b931da33961222756730403143d11eac530bd9254468b7c9f7859af",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 120143
+    },
+    "null-grid/break-5-fills-cac7ff1c2d20.opus": {
+      "sha256": "cac7ff1c2d208461555da6d8b9e63970473ea8da342ba4a9fe73edfb8689c79a",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 120016
+    },
+    "null-grid/sub-5-base-8308101e0249.opus": {
+      "sha256": "8308101e0249cc3bcf10c4daf68e596a1deb6cc8305a3332b0ceaab5ae425c8b",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 259888
+    },
+    "null-grid/drive-5-pedal-4b30b12cd96f.opus": {
+      "sha256": "4b30b12cd96f0b3de6ed8a0a56433a09c8e8eeb6268780d1632dbdcadd015ac0",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 233872
+    },
+    "null-grid/drive-5-roll-d3e529f5e907.opus": {
+      "sha256": "d3e529f5e9074a961f27a491a7c24ded84e1b36c212eba49136b50b500ef18c5",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 235441
+    },
+    "null-grid/drive-5-reese-dc984512db20.opus": {
+      "sha256": "dc984512db2025d5d83f40dbbcd3a7cf40f109a633b9a47c2fe22897412768c3",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 217998
+    },
+    "null-grid/pad-5-base-c1d543c1f53a.opus": {
+      "sha256": "c1d543c1f53a0da1fd165a43520e16d61ca7dfdcae0d73da2c659407ab7a2605",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 141038
+    },
+    "null-grid/arp-5-chip-8dc33b4fda18.opus": {
+      "sha256": "8dc33b4fda187def65c284a8f79b778677c8e5762fe156bb9f922e31405e4ec1",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 197651
+    },
+    "null-grid/arp-5-chip2-a54f2fbfe22e.opus": {
+      "sha256": "a54f2fbfe22ea77f514f2a524757aef9fe97bb35a1a402e57739f14c9389cc05",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 205485
+    },
+    "null-grid/hook-5-base-a1a9ba6e218d.opus": {
+      "sha256": "a1a9ba6e218d9e8f5a3ee25b8a010cf30d37fe4f6612c4ebf60fa687a0171bbc",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 177268
+    },
+    "null-grid/hook-5-vary-c70a035184ee.opus": {
+      "sha256": "c70a035184ee8ee1ef670a6f1f1a72f099a464760b0bbcdaa5f59b6e04753752",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 176669
+    },
+    "null-grid/hook-5-soar-6e66a863e240.opus": {
+      "sha256": "6e66a863e2400c8b7969760a7eb60e8b02a9685aeab89fa030b62c1c0f76d643",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 181186
+    },
+    "null-grid/answer-5-base-cdf12746cabd.opus": {
+      "sha256": "cdf12746cabd4c9fedeecb609598ef3dad51d649e61e038a5bd96feb6033b720",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 74534
+    },
+    "null-grid/answer-5-rise-1f26fa623a1c.opus": {
+      "sha256": "1f26fa623a1c6d0f9eb93e441ec8ddf98b1bfbd1af59667311919e7ee6af3dd9",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 74921
+    },
+    "null-grid/heavy-5-base-19d64f003994.opus": {
+      "sha256": "19d64f003994db50e88c8b885a88388f87f67ea59ff68cd4fddb44f39eb42a4b",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 168628
+    },
+    "null-grid/tension-5-base-dc3fa1014409.opus": {
+      "sha256": "dc3fa1014409be9cedf9ebb5a2141e9bbdecb4008a88b1cad9a8f0e0492f0d24",
+      "frames": 470400,
+      "channels": 1,
+      "bytes": 169345
+    },
+    "null-grid/chrono-5-base-1aedfbddbd0d.opus": {
+      "sha256": "1aedfbddbd0ded4455db9674b72357a01d163fdef576bf207841362a9b1799ec",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 208777
+    },
+    "null-grid/ovr-5-base-00dddea93623.opus": {
+      "sha256": "00dddea936237654269e74d1cdb216ef11eb168902bb439fe24884df79c7fbd8",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 139160
+    },
+    "null-grid/fx-5-base-bd81547e3df8.opus": {
+      "sha256": "bd81547e3df8e62e99ff73544a54166f5044fd9ce9ad2f75d5b8129cca752bc5",
+      "frames": 470400,
+      "channels": 2,
+      "bytes": 48316
     },
     "perihelion/kick-0-base-01b27c6b1e35.opus": {
       "sha256": "01b27c6b1e357176969789971e1e3cb40d28112c3a927b11a10844f38971dc6b",
@@ -1596,6 +5113,1722 @@
       "frames": 564480,
       "channels": 2,
       "bytes": 48606
+    },
+    "redshift/kick-0-base-83d7c950d517.opus": {
+      "sha256": "83d7c950d517de455bdb3e1bfe6a2819aef17823a7197d29bfc736eaa7648912",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 264440
+    },
+    "redshift/clap-0-base-737a055931e1.opus": {
+      "sha256": "737a055931e1de60b713d011d6b552e8e99fc02031c0b45712b5e4cce4702a09",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 119488
+    },
+    "redshift/hats-0-base-0f9f1a038f68.opus": {
+      "sha256": "0f9f1a038f687136bdad3cb06f0bd79b2eb7efdbc0ba7e9c06057e139a9f3fcd",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 149389
+    },
+    "redshift/hats-0-shuffle-fdd988cfd129.opus": {
+      "sha256": "fdd988cfd129aa0b4f59ec7ca827c0d5c74b46cdbfb08dd929b25c57b908e664",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 149278
+    },
+    "redshift/break-0-base-36bbfd4e2bda.opus": {
+      "sha256": "36bbfd4e2bdaf0f47a454007dd5a2a118b7804b26ae02f17b5280804ddb908b5",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 130287
+    },
+    "redshift/break-0-alt-d568d8da7bf7.opus": {
+      "sha256": "d568d8da7bf78808935572b5a6e01e54e7c30417ab6b2c3304bca16c9de14646",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 130888
+    },
+    "redshift/break-0-fills-c16564817c20.opus": {
+      "sha256": "c16564817c203a3597427801a643ba7e45671b6fa75dd4277e3700517e358cc4",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 129663
+    },
+    "redshift/sub-0-base-a1ad689b64c4.opus": {
+      "sha256": "a1ad689b64c4d1741cb98b6e5c362c861b3766ebd451c40d3aa5bd73619b9832",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 271259
+    },
+    "redshift/drive-0-reese-424894870a49.opus": {
+      "sha256": "424894870a4919d6fe2d727742059cf283c78b51bb58da0d3949ca25112b670a",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 229928
+    },
+    "redshift/drive-0-step-71440cd91b2a.opus": {
+      "sha256": "71440cd91b2ae6dab25e0fda608a99d1f96bcf864752ba76e095c576bdcdccf3",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 248155
+    },
+    "redshift/drive-0-roll-69a7b51539e9.opus": {
+      "sha256": "69a7b51539e9c2f2ac1090da5761b7a22c51d7d88e752150effb618a85d1854c",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 254904
+    },
+    "redshift/pad-0-base-5947165a6503.opus": {
+      "sha256": "5947165a650348af457b3117501c7957daad4732d62ffcb4917a59501d908e07",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 141412
+    },
+    "redshift/arp-0-up-bf5c1d6616ee.opus": {
+      "sha256": "bf5c1d6616ee2f9d87707301b0db023b4f897752a2d9bdf079bd476e8e2c661b",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 206418
+    },
+    "redshift/arp-0-three-d4dcf50754c8.opus": {
+      "sha256": "d4dcf50754c87ce16bf50c223abd1973236d607643d8d046b5f3922eee5aa1d3",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 209550
+    },
+    "redshift/hook-0-base-fea92a8917e9.opus": {
+      "sha256": "fea92a8917e931cc71628ba6f0c0f4cc558feed8bd9caca8e62c3a829bb4232f",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 2872
+    },
+    "redshift/answer-0-base-35e2aa575b2b.opus": {
+      "sha256": "35e2aa575b2bb6f4cdb6fdd150de1743a7d9bd69fb44863c617c6959db3dd35d",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 102807
+    },
+    "redshift/answer-0-rise-b45b2b4cbb0e.opus": {
+      "sha256": "b45b2b4cbb0e9648e8c02746a14876995c1fdb7986862240861e499feccec870",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 104011
+    },
+    "redshift/heavy-0-base-c9d67b9de4aa.opus": {
+      "sha256": "c9d67b9de4aa0aa610614cec31e9dbfedb3331e80fc9773c7c236afc29506c33",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 2749
+    },
+    "redshift/tension-0-base-3495254f88d4.opus": {
+      "sha256": "3495254f88d4c4d09aec62dda7bf04313c237d9023002c2448390253509dd449",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 172150
+    },
+    "redshift/chrono-0-base-7c03935d466d.opus": {
+      "sha256": "7c03935d466d2d8f2426a73c2e5f93b8313a67de166cabfe96632fbf9f7f3042",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 222045
+    },
+    "redshift/ovr-0-base-be13ffcd0254.opus": {
+      "sha256": "be13ffcd02544a82344c9c1ee983f100f130c4632d84c656423ab3ff60630973",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 147231
+    },
+    "redshift/fx-0-base-ef170da92dfa.opus": {
+      "sha256": "ef170da92dfa491f8abcbca95832af90fb3529a739d3fe92347ba8268a82b2e5",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 50992
+    },
+    "redshift/kick-1-base-33aff273693c.opus": {
+      "sha256": "33aff273693c0ee3425523625d99706c9c7145fc2bafb140ce1a02bdd9b13a38",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 264444
+    },
+    "redshift/clap-1-base-f5944b08c0b3.opus": {
+      "sha256": "f5944b08c0b32faf8efa6a1c6d530438fafbe7e4f19dc7c3422ad76064269ef5",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 126372
+    },
+    "redshift/hats-1-base-8147a9ce1b25.opus": {
+      "sha256": "8147a9ce1b250c2bed4041a2018340228e07797d4ce9f815088ddc7673527c30",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 149281
+    },
+    "redshift/hats-1-shuffle-637936d6039c.opus": {
+      "sha256": "637936d6039c4830ad9d4f5593f67bf21c7842b0b75b06969cf9c7240d571be1",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 149146
+    },
+    "redshift/break-1-base-ccee958f9721.opus": {
+      "sha256": "ccee958f9721bb4f525220684821d12b7f4c1324346706c4af43cf8a41f41283",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 129692
+    },
+    "redshift/break-1-alt-7434883a897a.opus": {
+      "sha256": "7434883a897a47653296d22018cbe9a6db66e1126423355e914b0348dd2fc621",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 129848
+    },
+    "redshift/break-1-fills-e743e8f68673.opus": {
+      "sha256": "e743e8f68673fe4e800935ecbf51c7788a4a08e051707696ed5aa5706b766bba",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 129303
+    },
+    "redshift/sub-1-base-3f2632d19360.opus": {
+      "sha256": "3f2632d193605cceeca88a33bceb1251db9fafc996cf80a403d21ac93a31fe82",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 271250
+    },
+    "redshift/drive-1-reese-7659d9da7d63.opus": {
+      "sha256": "7659d9da7d63305d51dafe4e95c49757d61b939798259566156faeff6efe2799",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 229927
+    },
+    "redshift/drive-1-step-e74de819f8b6.opus": {
+      "sha256": "e74de819f8b604b052be0deabcf16cb919052272952af9ee11558ebb5597d596",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 248178
+    },
+    "redshift/drive-1-roll-d14ec794684a.opus": {
+      "sha256": "d14ec794684ab8a59be97cd5c26ed8accd9630188459b0f07e0e2afaeaaff372",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 254894
+    },
+    "redshift/pad-1-base-819ac678776d.opus": {
+      "sha256": "819ac678776dc8cf4393ebc7f476818334dc69dd1324172eda030ed554b89e39",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 142094
+    },
+    "redshift/arp-1-up-f0d79f21edbc.opus": {
+      "sha256": "f0d79f21edbcea073dc19a63b532f3a08a0c1c5811e0b695fdf7d35c2cc49974",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 206040
+    },
+    "redshift/arp-1-three-1aacb6b19e96.opus": {
+      "sha256": "1aacb6b19e961575ec6df37ea53911abe28679b0cd8538aeec4e219d2eaf7809",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 208958
+    },
+    "redshift/hook-1-base-657cad3149b0.opus": {
+      "sha256": "657cad3149b0ea71d4e0e6370cfc928cc3642c03c6a251f506b2acb49a3a79b7",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 179386
+    },
+    "redshift/hook-1-vary-cf46edbc04f9.opus": {
+      "sha256": "cf46edbc04f9fb37b673ed283f7ec91f36b8f778304aa2fc064bb53e3262377c",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 179500
+    },
+    "redshift/hook-1-soar-259882120d24.opus": {
+      "sha256": "259882120d2470cd6e3f143ff6cd7eefe4b44b0675895067dc01e1879aea0e6d",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 179386
+    },
+    "redshift/answer-1-base-9d7b3494667b.opus": {
+      "sha256": "9d7b3494667bad2fe1d1658bd6b2f2b62b5cf6399cb1fbb1b197477b41e4b596",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 83283
+    },
+    "redshift/answer-1-rise-755ae0c06b33.opus": {
+      "sha256": "755ae0c06b33fadabc26569dbcf14bb438e99026312828a2a2e10f6c4a0fea2f",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 84550
+    },
+    "redshift/heavy-1-base-0a0dcfc7409f.opus": {
+      "sha256": "0a0dcfc7409f6527d001b66cf9270358220042446cc45cc862a505ce6553cc6e",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 2749
+    },
+    "redshift/tension-1-base-90df8842ea38.opus": {
+      "sha256": "90df8842ea3841b688dff829a38d0891ba30bf73ddbcb392396f3384bef372c1",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 171606
+    },
+    "redshift/chrono-1-base-d3f6d96e2eca.opus": {
+      "sha256": "d3f6d96e2ecac3c9ea782105bd68ebed863a78d101a32df95572d3ccef272812",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 216429
+    },
+    "redshift/ovr-1-base-5b3a1900a479.opus": {
+      "sha256": "5b3a1900a4793f06c43fb55fe36a4ac961d195bfa4507fc908fa0309445a5a35",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 146993
+    },
+    "redshift/fx-1-base-3fa554629a3e.opus": {
+      "sha256": "3fa554629a3e4f37f7ae634b51bd23398a928f13dc8b4b4d7622f23266ff7c69",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 34386
+    },
+    "redshift/kick-2-base-176675c0535e.opus": {
+      "sha256": "176675c0535e765addc6fd51152a176d3db8aa8d9a1a3649bc3fc97e0a3cedd7",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 264439
+    },
+    "redshift/clap-2-base-2b07162c1715.opus": {
+      "sha256": "2b07162c1715d852d9b07697f97195668ce29a0c2d563dae5dbbbfeaafd96726",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 126372
+    },
+    "redshift/hats-2-base-e048811e0707.opus": {
+      "sha256": "e048811e07073470d88302045eaf7689ea63f6c0f391cbff2e94678e2516a380",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 149296
+    },
+    "redshift/hats-2-shuffle-18595d21c66d.opus": {
+      "sha256": "18595d21c66dd22fa565467385cc3c8aba1e0c2a29b46c179fa683846d7e8654",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 149155
+    },
+    "redshift/break-2-base-cbdd481b8b17.opus": {
+      "sha256": "cbdd481b8b1742f14cefaed240ac0a96defc00278a47c751edd61e8251f65f53",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 129711
+    },
+    "redshift/break-2-alt-81c712c746f9.opus": {
+      "sha256": "81c712c746f9dc2af7c3e09d0b090c49bf644c7a7de81965727a88c8f6623007",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 129862
+    },
+    "redshift/break-2-fills-aceb310acd18.opus": {
+      "sha256": "aceb310acd18f8ced8e3dc6a554a326d6816e9e586470ed69cc24520c42c5583",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 129309
+    },
+    "redshift/sub-2-base-62a3545e2a77.opus": {
+      "sha256": "62a3545e2a77df0fb3c119364c8e223b87a79f894b93559103b027e784003d39",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 270497
+    },
+    "redshift/drive-2-reese-c53a04a2e998.opus": {
+      "sha256": "c53a04a2e998fd93d2ca332b64397c773b6e8dd814d4786d6df0e39268065576",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 226508
+    },
+    "redshift/drive-2-step-a8e1241a5d76.opus": {
+      "sha256": "a8e1241a5d7608167173aea529f43ce3c99c6c4abe6b8263eafb223e20794a79",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 247602
+    },
+    "redshift/drive-2-roll-241bbae26e03.opus": {
+      "sha256": "241bbae26e03b364dc0c4626f311adc6c2174b96e2d0586e76af5524f6b244d4",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 255951
+    },
+    "redshift/pad-2-base-9fc08295a668.opus": {
+      "sha256": "9fc08295a66893a6a032422f0e81e919d8723fa1c6bf6f3f35cb45cc51490f43",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 151173
+    },
+    "redshift/arp-2-up-78fc7d4910af.opus": {
+      "sha256": "78fc7d4910af3c07f7d826cbdf198898e825d24de6aef8bd0df8429752cc0f5b",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 210293
+    },
+    "redshift/arp-2-three-c89819727ed0.opus": {
+      "sha256": "c89819727ed0db50d3744732bc54ccc79861f4dbcc51076bf491c0450946a7ba",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 209912
+    },
+    "redshift/hook-2-base-946a6f536fdc.opus": {
+      "sha256": "946a6f536fdc2964557bdefda5b7aff324cea95a7e1f656177fbaa29b53798ca",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 180488
+    },
+    "redshift/hook-2-vary-7ca2880af7cb.opus": {
+      "sha256": "7ca2880af7cb80138c7c14c0dbde14fd42165e4ef9d277af13f196504c1ab161",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 180844
+    },
+    "redshift/hook-2-soar-7a92b1ccbd0e.opus": {
+      "sha256": "7a92b1ccbd0e33cdcb6b26f4ca076920878673ac1f3bd945ff01aaecc6ca40d6",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 180488
+    },
+    "redshift/answer-2-base-e6cde13ef1f0.opus": {
+      "sha256": "e6cde13ef1f0673c429e4a0e435060dd123d243d17de2686693fdf8d523ce8ad",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 64225
+    },
+    "redshift/answer-2-rise-d95e963071c5.opus": {
+      "sha256": "d95e963071c54a7fc57c2203ef59f2fee9a65b5f2823ac4b2ddcf3a89fa112cd",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 65071
+    },
+    "redshift/heavy-2-base-e435b0879097.opus": {
+      "sha256": "e435b087909770ce7c636647b5fa10db798fa1582bff2f495639372c50a60289",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 166110
+    },
+    "redshift/tension-2-base-364d725f1c8d.opus": {
+      "sha256": "364d725f1c8d8d5e46cf06d51ddf8a87e40bad2067c0df7bedb01fcae9a2c396",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 175626
+    },
+    "redshift/chrono-2-base-86521738054e.opus": {
+      "sha256": "86521738054e799b52868fc2a716b684c2ebbd941fefa4501f5b006ed819120e",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 218819
+    },
+    "redshift/ovr-2-base-68c730efc2f2.opus": {
+      "sha256": "68c730efc2f2a05f40d9ad07ca393bbb2825955848eb964af852bbd87ae7991f",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 146254
+    },
+    "redshift/fx-2-base-09fd07e606ba.opus": {
+      "sha256": "09fd07e606baaa652c7c17bf827f5827191ff80c7fc2d7137bcdc44ce70203e8",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 49499
+    },
+    "redshift/kick-3-base-29b1c95e558f.opus": {
+      "sha256": "29b1c95e558fede011cab8573ebb27fac7ea02ec1660cff4dad691328f5ccb34",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 264439
+    },
+    "redshift/clap-3-base-b1275d8c17b2.opus": {
+      "sha256": "b1275d8c17b2c945e4dccdaf1bcee345f8b176c206bb741948cd9181e969b0c6",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 126370
+    },
+    "redshift/hats-3-base-fc2a888aee23.opus": {
+      "sha256": "fc2a888aee235865349d981fb046012d7009eaec569eeacc9e078c9d03522656",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 149287
+    },
+    "redshift/hats-3-shuffle-7f92e5f2a466.opus": {
+      "sha256": "7f92e5f2a4664f505d325c289fcf66d4ccbeca77f07e01e66ec7c3762e32fd44",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 149207
+    },
+    "redshift/break-3-base-3ae6b5e58eb3.opus": {
+      "sha256": "3ae6b5e58eb3b8f136a5c3b9a8ffb2436efe055e22e16439d77ef8ff2122fc5f",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 129707
+    },
+    "redshift/break-3-alt-17ded0699afd.opus": {
+      "sha256": "17ded0699afdce685ec3325fdd10ebf3ede7564e5a2f016bb71f295d86b4cd55",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 129840
+    },
+    "redshift/break-3-fills-5d7f7347e7ec.opus": {
+      "sha256": "5d7f7347e7ec3fed024cbfbe906711bfd2f4f7d6a35dad08827febf101265870",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 129307
+    },
+    "redshift/sub-3-base-92001975b1f1.opus": {
+      "sha256": "92001975b1f18d6782d995266751c87f5f89912a5978c654224d51836aec2c1c",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 270236
+    },
+    "redshift/drive-3-reese-613266fd2c27.opus": {
+      "sha256": "613266fd2c27ec330228235d59699bc0e0273b90eea51e5d7546a4c695aa7f95",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 226508
+    },
+    "redshift/drive-3-step-9cb5adbf04f0.opus": {
+      "sha256": "9cb5adbf04f0ec5e15697ab3c7fa673e071d06179cc4ca535a409aca55d09e1a",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 247609
+    },
+    "redshift/drive-3-roll-1c8559463d9d.opus": {
+      "sha256": "1c8559463d9d249ca632b5c982607df2c2c81b853a85ceff41196b33ef694bf6",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 255981
+    },
+    "redshift/pad-3-base-11e89acc4ac6.opus": {
+      "sha256": "11e89acc4ac6399ca32550287bb80ca34692c9471e0f4f2d4eaf54170962a912",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 150731
+    },
+    "redshift/arp-3-up-cbd6fd8c6101.opus": {
+      "sha256": "cbd6fd8c610173a989f731a018bd8c8b9145b8fdc4ae6b6a7461e2726278f6b1",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 210680
+    },
+    "redshift/arp-3-three-b4b499f046bf.opus": {
+      "sha256": "b4b499f046bf76ef56985f1c14fb2e4549994ffc16113461519205e05d8b9ec2",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 209916
+    },
+    "redshift/hook-3-base-2f011de1f5ad.opus": {
+      "sha256": "2f011de1f5ad1cd406fbe349dca3c8a8dd079092f09cca35e878291fb1bd522d",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 182911
+    },
+    "redshift/hook-3-vary-20c4c3a9e384.opus": {
+      "sha256": "20c4c3a9e38493b5e620387dc79e49f6cb55c50afdff696a0867c5370b19c00f",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 182081
+    },
+    "redshift/hook-3-soar-22230c688608.opus": {
+      "sha256": "22230c688608a24c8b8454a99fbe04140d4ba7ec797e41439b41b5237f4d5896",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 176215
+    },
+    "redshift/answer-3-base-da35fb2a5c26.opus": {
+      "sha256": "da35fb2a5c26740765b22d5366d784e5ab33a717591da7464e06562d5c2595fb",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 64225
+    },
+    "redshift/answer-3-rise-67f3c1e46f46.opus": {
+      "sha256": "67f3c1e46f464233b5855d174bc7440e05885421bac658c3fa8295d3285aaa1b",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 65071
+    },
+    "redshift/heavy-3-base-8e473bfabb2d.opus": {
+      "sha256": "8e473bfabb2d073baac4993a09ee846f58bed1075ae33f60ad4dd190a8b54b05",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 166585
+    },
+    "redshift/tension-3-base-13f9c221f8fd.opus": {
+      "sha256": "13f9c221f8fd2144739f41ab2a4559b12660ef96eb26f17ed9e90b9a300c3635",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 175717
+    },
+    "redshift/chrono-3-base-fa9c9fb37011.opus": {
+      "sha256": "fa9c9fb370116f9ce3bcf3395541690bbe936e5f240fe4c379fd6bf6214113b0",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 215389
+    },
+    "redshift/ovr-3-base-14967e6d2f96.opus": {
+      "sha256": "14967e6d2f966fa21d71a37728fdd26e2e0b7cf717e2514bdeee810483f32414",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 146374
+    },
+    "redshift/fx-3-base-20a6d0c9e0a2.opus": {
+      "sha256": "20a6d0c9e0a233a13cf91d73cea22d5e7135fbde2c2598776d1f5dc40666242a",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 2749
+    },
+    "redshift/kick-4-base-f70655c45fc3.opus": {
+      "sha256": "f70655c45fc3ab740c3dcd0662068d1f139ba1a4fae3470e81248bcb3b77c428",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 211914
+    },
+    "redshift/clap-4-base-2db47fe794db.opus": {
+      "sha256": "2db47fe794db6307a8dfab0f801d1e4f78001dc49f9805fd07ac67c8e4bf67c7",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 68453
+    },
+    "redshift/hats-4-base-d33a7d971a44.opus": {
+      "sha256": "d33a7d971a4485d9aebec00f8352ea00d5c7fa210c7f24764c4ba9ba04610df5",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 143903
+    },
+    "redshift/hats-4-shuffle-ebed5be6ad15.opus": {
+      "sha256": "ebed5be6ad1584c675130dc0d57b3d6004adebaee4cd6f31814f62fe8a17a379",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 143786
+    },
+    "redshift/break-4-base-f45ed91f6944.opus": {
+      "sha256": "f45ed91f69448dd43f0f241a81ba178ca58e2c04c33c7d543c810651baa1bdec",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 15049
+    },
+    "redshift/break-4-alt-87d0221dc27b.opus": {
+      "sha256": "87d0221dc27b6eb96d2e31936003a1082166171d5bc69444976c794c67978784",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 14700
+    },
+    "redshift/break-4-fills-86df0e860fbf.opus": {
+      "sha256": "86df0e860fbf9b33a79b6d983162c617ed0077e662ed276018c7bab69e4ed2ff",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 15025
+    },
+    "redshift/sub-4-base-14a661d0a627.opus": {
+      "sha256": "14a661d0a627a432a542c0ab7860e2ad353d82391ffb3f7431f8c15341edc30f",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 273185
+    },
+    "redshift/drive-4-reese-466ad5788696.opus": {
+      "sha256": "466ad57886962c770db0797ccfc142768fa8dbcffd535b7697616bd7fd901899",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 232463
+    },
+    "redshift/drive-4-step-715709c36459.opus": {
+      "sha256": "715709c36459084694b566dc546d04bd1f03da4fbdab00ee3a92609571695d47",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 248696
+    },
+    "redshift/drive-4-roll-745c15998f31.opus": {
+      "sha256": "745c15998f313cd5046f0c71ebea1436553688109a4d0664c9d08b7fc2c0b340",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 252758
+    },
+    "redshift/pad-4-base-165b7ec6c965.opus": {
+      "sha256": "165b7ec6c965d97c1c4ea2c74006abde59e33cde7f29fb77988b787d5029ae5c",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 143529
+    },
+    "redshift/arp-4-up-cf9c37a5cda2.opus": {
+      "sha256": "cf9c37a5cda2b489b9422414570a6c73667a61699aecc8b94b5064437ef9030e",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 206156
+    },
+    "redshift/arp-4-three-d94dccf2db10.opus": {
+      "sha256": "d94dccf2db10d110307cb4bc202579775816be9744854c6406b006ce9d79477a",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 206893
+    },
+    "redshift/hook-4-base-73a5f7495c71.opus": {
+      "sha256": "73a5f7495c71784f5e901e99ecc15c7116fcf6767132a6b6aa16c83b39653418",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 52155
+    },
+    "redshift/hook-4-vary-4c2b3d2608eb.opus": {
+      "sha256": "4c2b3d2608eb4346c1f713f95f68dab647f3cef6ceefff1be018493e913f6eb8",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 51169
+    },
+    "redshift/hook-4-soar-e8102adb904e.opus": {
+      "sha256": "e8102adb904e25f3c22823fb69d6b223e04c5544ecee0ad66b12fa1623b58655",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 55388
+    },
+    "redshift/answer-4-base-0e67740a7530.opus": {
+      "sha256": "0e67740a7530ee3e2636fafcdce619f8e275afab78c46ab005b66384b562beeb",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 102807
+    },
+    "redshift/answer-4-rise-7d7aff17a2b0.opus": {
+      "sha256": "7d7aff17a2b02a43f02755493452f50d5d9b0df47264fe37022a1ef7ff829823",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 104011
+    },
+    "redshift/heavy-4-base-fc2ba4fe5c9d.opus": {
+      "sha256": "fc2ba4fe5c9d24d059de400def340c912531c2df053fa78b4d137859d4eb0522",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 28578
+    },
+    "redshift/tension-4-base-732cb447ba91.opus": {
+      "sha256": "732cb447ba915938151214324d1ad694445f595ecd282fc8ab2f848d8309991c",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 171509
+    },
+    "redshift/chrono-4-base-5628e00a8d30.opus": {
+      "sha256": "5628e00a8d30dcee70a8360571660fa532596a6326e60986027bfc16e097fd60",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 214875
+    },
+    "redshift/ovr-4-base-87cf5df7c890.opus": {
+      "sha256": "87cf5df7c8900ec08e2012d155e6a09fe2435065587adc051d5bfe4aafffdc3c",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 146828
+    },
+    "redshift/fx-4-base-2a0be82d977d.opus": {
+      "sha256": "2a0be82d977d65524e0c6c7858374582123816e3df35d9fb0a83c6491705990d",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 70831
+    },
+    "redshift/kick-5-base-7430d18f7905.opus": {
+      "sha256": "7430d18f790519fedda8d2305c97e558b77e62a3e130dabd41c3f52583b4c0c0",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 264444
+    },
+    "redshift/clap-5-base-b2920675b12d.opus": {
+      "sha256": "b2920675b12dd02eea8905b2dae1324d094968b6b425e0c453432d79ea11a57a",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 123156
+    },
+    "redshift/hats-5-base-b57b0f0ea7bc.opus": {
+      "sha256": "b57b0f0ea7bc05bc995a30d9fcdc46323484c89bd3c9f77a03fcaa52d24346cc",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 149289
+    },
+    "redshift/hats-5-shuffle-dbb1763accca.opus": {
+      "sha256": "dbb1763acccacf91cadf52ff1216bf4bb88319b30afe5d67e1c425f2f6e5ce4f",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 149162
+    },
+    "redshift/break-5-base-9edd7167f3b5.opus": {
+      "sha256": "9edd7167f3b5df58050c832ca90806885f79b721fe0c02617ef88da625403309",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 131029
+    },
+    "redshift/break-5-alt-c2e9e346c78c.opus": {
+      "sha256": "c2e9e346c78c1c44857d482935ccfddbf4fd4c4ed7b0020d5b93d38ab3cd5296",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 130906
+    },
+    "redshift/break-5-fills-d29177352693.opus": {
+      "sha256": "d291773526936d4b2ebe47c52eaa0ec923058a0265d20be71d609309462a3ca8",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 130780
+    },
+    "redshift/sub-5-base-da5b17a5e038.opus": {
+      "sha256": "da5b17a5e038234b958119fab7cda1312855842d6260fa8a2ae8da2aca722de0",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 271250
+    },
+    "redshift/drive-5-reese-63329bd02e3d.opus": {
+      "sha256": "63329bd02e3d988b1067d216e2723f1a3d00e305fa3263d9abbdb1caeb12b2fd",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 229927
+    },
+    "redshift/drive-5-step-cdd41efa4a09.opus": {
+      "sha256": "cdd41efa4a092642d2d34b980c372c344df4564271ddc4d683093c86e3a6e1de",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 248212
+    },
+    "redshift/drive-5-roll-7339b137cf9f.opus": {
+      "sha256": "7339b137cf9fe8155c90bed034940b2aa5287d94c69da0be97227246f9f464fc",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 254910
+    },
+    "redshift/pad-5-base-bacb5d2d1e32.opus": {
+      "sha256": "bacb5d2d1e3262bbfc12d4f83a38e99c99a31b3fdbdb6b1e5a70712f3f2c917a",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 141367
+    },
+    "redshift/arp-5-up-248cacaa79aa.opus": {
+      "sha256": "248cacaa79aa0cf8d055609b7f291edcfb62ac644484df881eb18e5ed97b1e04",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 206232
+    },
+    "redshift/arp-5-three-d6b79ed25f5c.opus": {
+      "sha256": "d6b79ed25f5cb5fd00c693346e9c542f53aff54fe2abd721be6c7c7f7bd7caed",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 208969
+    },
+    "redshift/hook-5-base-326b2b84365f.opus": {
+      "sha256": "326b2b84365f28a34857b8a97076cd0c93509f12077576ea338bf64bc271a880",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 180562
+    },
+    "redshift/hook-5-vary-fff7049b26ee.opus": {
+      "sha256": "fff7049b26eefb38b595e132c8222c13b4ce9d4135fa95a9480dd29a74d03858",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 180962
+    },
+    "redshift/hook-5-soar-a69a4e05ea07.opus": {
+      "sha256": "a69a4e05ea077b803ec9586af9a36aa72e21b5872ceef6074fd36afe80eb8723",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 185298
+    },
+    "redshift/answer-5-base-f3f31c8fd477.opus": {
+      "sha256": "f3f31c8fd4772c5b0a800798bbc49c615ce5086d785a62f5608209289c18abcb",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 83283
+    },
+    "redshift/answer-5-rise-303b27eea80e.opus": {
+      "sha256": "303b27eea80e7fb7f641469a67006c10eea0bc5084097be925a8c661cd4a55ec",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 84550
+    },
+    "redshift/heavy-5-base-f2edd1becd11.opus": {
+      "sha256": "f2edd1becd115c1de53f617f7f846cdbb9f80a971c69132ac2a7c35fd70a52c9",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 165245
+    },
+    "redshift/tension-5-base-0729b2834f4f.opus": {
+      "sha256": "0729b2834f4f2147a083be58016e4c99e36f67ca2bdfb2bdab5dc5c8b4a3fa33",
+      "frames": 504000,
+      "channels": 1,
+      "bytes": 171592
+    },
+    "redshift/chrono-5-base-e5a76cf325af.opus": {
+      "sha256": "e5a76cf325af0a371729f57c02d13d91ea1c9ef9895e9c46085d1bc8b596554f",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 213366
+    },
+    "redshift/ovr-5-base-5cbd1885e82c.opus": {
+      "sha256": "5cbd1885e82c0711652d6e027773698b94a6b800f8c1828774f117c87235de92",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 147046
+    },
+    "redshift/fx-5-base-4c3a2e28f6d4.opus": {
+      "sha256": "4c3a2e28f6d4e4fd733cc881802bd2d8867af13eab7e646eb21db1555fe95f60",
+      "frames": 504000,
+      "channels": 2,
+      "bytes": 48488
+    },
+    "tidal-lock/kick-0-base-b50001fef18b.opus": {
+      "sha256": "b50001fef18bca765e844ab0d8a77ee5abb20a7d88f367c723b251956aed04e3",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 326659
+    },
+    "tidal-lock/clap-0-base-004b015ea3bb.opus": {
+      "sha256": "004b015ea3bb61ab2265cd1508c70f4570a1567bcd99c2fae718fb52142f955c",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 143176
+    },
+    "tidal-lock/hats-0-base-6efc77b6fce8.opus": {
+      "sha256": "6efc77b6fce8ea7cd5dac25f974aff6f9b313907e9b1cd748e84b3d592d7ddbf",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 174055
+    },
+    "tidal-lock/hats-0-shuffle-736c67053c42.opus": {
+      "sha256": "736c67053c42c0d5a69a9266cf14ed1cc5549933b8d22d25decda9d6c661aedd",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 175404
+    },
+    "tidal-lock/break-0-base-07b7a6ff3f61.opus": {
+      "sha256": "07b7a6ff3f6133d637649426327960012e3c6694155e66369685375fb7220baf",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 156579
+    },
+    "tidal-lock/break-0-alt-a46cc467f02c.opus": {
+      "sha256": "a46cc467f02c342531613a932629561fd6120e2badeb225cad23b2104ada9326",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 156072
+    },
+    "tidal-lock/break-0-fills-5924f7d473e6.opus": {
+      "sha256": "5924f7d473e69dc44eec284a366fc0fcc4d5d5f62600d17562b6947957ee574a",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 155957
+    },
+    "tidal-lock/sub-0-base-c71fc68aff10.opus": {
+      "sha256": "c71fc68aff107e77ec8364c8be054b0a6f20424012af9eb2c712190faa61f654",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 318321
+    },
+    "tidal-lock/drive-0-tide-ece4daa79bc0.opus": {
+      "sha256": "ece4daa79bc0fd4d39622171d2cb76d135651bd96891fd6fbe23674b67b8474f",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 283607
+    },
+    "tidal-lock/drive-0-roll-49d2782e248e.opus": {
+      "sha256": "49d2782e248e07c8ae65c4e4161a2257fd688c25ccd5738c645a785d36288275",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 303893
+    },
+    "tidal-lock/drive-0-reese-66838fe08fa7.opus": {
+      "sha256": "66838fe08fa768539adaf1077d70c05be9256d1144298464ed9436a818e17cd4",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 263688
+    },
+    "tidal-lock/pad-0-base-c8630ddf4400.opus": {
+      "sha256": "c8630ddf4400f602ac5d14c1d8304eddd6ab669bd1f6f629d0e7a22c37a8933c",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 186444
+    },
+    "tidal-lock/arp-0-up-56de321087b6.opus": {
+      "sha256": "56de321087b6d7a24fc18efcbc4ced30cb8877178afca67536460cc91edfe2e1",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 246350
+    },
+    "tidal-lock/arp-0-three-50b784871817.opus": {
+      "sha256": "50b784871817bbce24665245da5eade913983d1a1e34f21cab5a5ddbd2a238f2",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 244442
+    },
+    "tidal-lock/hook-0-base-ce8c2b43977e.opus": {
+      "sha256": "ce8c2b43977ef1760e75ce6f634f65b380d4499405b2e757ce90ab4130608995",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 53279
+    },
+    "tidal-lock/hook-0-vary-95610e866434.opus": {
+      "sha256": "95610e8664344abb8dc4b36109546812ee1697a8d55e030b2c2b32160849c661",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 47721
+    },
+    "tidal-lock/hook-0-soar-0be57f473adb.opus": {
+      "sha256": "0be57f473adb94d460db653b6b797a61c3250783cf92326cf2c8ccfaf783f3ce",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 53599
+    },
+    "tidal-lock/answer-0-base-efdef4f12790.opus": {
+      "sha256": "efdef4f127909bf43a9be7dc36e47dad3f20a739cc50a25543e31e0d7d627516",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 120047
+    },
+    "tidal-lock/answer-0-rise-786fe0d7f648.opus": {
+      "sha256": "786fe0d7f6483c7906a6d52dea13a0efe28ce6f35212fe04a7a51271fd410e4c",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 119887
+    },
+    "tidal-lock/heavy-0-base-5077f70b262a.opus": {
+      "sha256": "5077f70b262a48ba3cc9a3bcfcd05aff73c25c51fd23acf4ca647c55f2520340",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 31639
+    },
+    "tidal-lock/tension-0-base-50b303b37b0b.opus": {
+      "sha256": "50b303b37b0b23812e702f26301a01924673843e3778047fd8c03ef946f3ce1e",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 210134
+    },
+    "tidal-lock/chrono-0-base-c8cc42c82536.opus": {
+      "sha256": "c8cc42c82536c9da698b74c183560ff1916dc88a614cf5e102331847057d22ac",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 260808
+    },
+    "tidal-lock/ovr-0-base-b2c8ff5d027f.opus": {
+      "sha256": "b2c8ff5d027f2947c23041b0c5135a748ed678200b836adced5d459773266df8",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 172732
+    },
+    "tidal-lock/fx-0-base-a7a38cdb9530.opus": {
+      "sha256": "a7a38cdb9530115b6099f610021495179497a79d92cd6796380ae220d0e50bb2",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 51537
+    },
+    "tidal-lock/kick-1-base-0e1036906cba.opus": {
+      "sha256": "0e1036906cbaf17ad27242698d398a3ca2a425837189415b3fd22d7c14c4138a",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 326659
+    },
+    "tidal-lock/clap-1-base-b83399daddae.opus": {
+      "sha256": "b83399daddae1ff4be2247e0d6219bb6cb59e477a12a33818b8f27f9995205df",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 150382
+    },
+    "tidal-lock/hats-1-base-9ce43a7f359c.opus": {
+      "sha256": "9ce43a7f359c850ab4236e3670151d91eb77f10d326c1e51601bf7721a301c07",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 174033
+    },
+    "tidal-lock/hats-1-shuffle-a97b2e388545.opus": {
+      "sha256": "a97b2e38854568e434be1d26b5754e276b2ead4520ee6bfaaa2e5c99c60bd6d0",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 175366
+    },
+    "tidal-lock/break-1-base-d9a7f12a7ac1.opus": {
+      "sha256": "d9a7f12a7ac1be0a1c903415abef0c6ad8ceba0db7fe147c2c59b6c986abb05d",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 155692
+    },
+    "tidal-lock/break-1-alt-796e89483c52.opus": {
+      "sha256": "796e89483c52b2b291193985dd27071b81a2583c6b5d69505cafb7e15c69e868",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 154888
+    },
+    "tidal-lock/break-1-fills-c47bf02bb57a.opus": {
+      "sha256": "c47bf02bb57a0e8cceb0b6d3443affd3652b8541da36b72a6a191227f203d02f",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 155240
+    },
+    "tidal-lock/sub-1-base-eef342ccede7.opus": {
+      "sha256": "eef342ccede7854cd22419fc3045626fb3f3c05bcf074e81b270a69512d0fb4f",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 318321
+    },
+    "tidal-lock/drive-1-tide-a6e1699fbb96.opus": {
+      "sha256": "a6e1699fbb966ee269608eaf4483461a7c1f906e955dbaa28a46873797cd16bc",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 283607
+    },
+    "tidal-lock/drive-1-roll-47d591944c94.opus": {
+      "sha256": "47d591944c942360c421872ef85529f8729ed87d2f31fdfa948d58891bc0327b",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 303893
+    },
+    "tidal-lock/drive-1-reese-bcd49a841a56.opus": {
+      "sha256": "bcd49a841a564561abbb7b4098de489894b0ecd4ed7db58c936040a382aca931",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 263688
+    },
+    "tidal-lock/pad-1-base-95d14f05d678.opus": {
+      "sha256": "95d14f05d678625f0743cabe2abca1e835231f9493eca660f2c545ac29aca75f",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 186649
+    },
+    "tidal-lock/arp-1-up-f364545a6b1b.opus": {
+      "sha256": "f364545a6b1b558586b08b090db37b2447511990cafc3dc891aa7e75b7d7603d",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 246064
+    },
+    "tidal-lock/arp-1-three-68ef6fa49ea0.opus": {
+      "sha256": "68ef6fa49ea0ab987f7365eb93d4145211a529bea409c6cac938e269c8b9b52a",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 244331
+    },
+    "tidal-lock/hook-1-base-c114165b7838.opus": {
+      "sha256": "c114165b783807e9008cb83c92da2c6c4d5ebed20009d970ec96dc00727ef296",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 212514
+    },
+    "tidal-lock/hook-1-vary-87b9b46248ff.opus": {
+      "sha256": "87b9b46248ff319ebdbb111dabcf9e8642e8d707117d0167ec8b3b7bcc1135e5",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 212445
+    },
+    "tidal-lock/hook-1-soar-0b9de461381d.opus": {
+      "sha256": "0b9de461381d143f80c4c886d05a7d2674067aaa156f52aaba7f23aead10b8aa",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 212513
+    },
+    "tidal-lock/answer-1-base-0f8dd9ff39f9.opus": {
+      "sha256": "0f8dd9ff39f90e11a5788a675358394539946c69fa2730cf996a43c08718d9be",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 95769
+    },
+    "tidal-lock/answer-1-rise-28a574f71063.opus": {
+      "sha256": "28a574f7106337040d62d6a539eeef2ceec5a60b8d8b988248aa2877e8ee7cf9",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 95684
+    },
+    "tidal-lock/heavy-1-base-06b289392b57.opus": {
+      "sha256": "06b289392b57cf94ed9ac4995fb8cecf580cdc4e164491a51788ca2f07027117",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 3263
+    },
+    "tidal-lock/tension-1-base-7fb7d9fb693f.opus": {
+      "sha256": "7fb7d9fb693f09f48943d68887ebaad5b61f2b0364002e69aa29ece8ccb2337f",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 210002
+    },
+    "tidal-lock/chrono-1-base-73e70b24ab98.opus": {
+      "sha256": "73e70b24ab98a44ea6c0ff595627573428691fb124db8a4bf6a0641310c39faf",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 254642
+    },
+    "tidal-lock/ovr-1-base-c018502d128a.opus": {
+      "sha256": "c018502d128a984261b52a62c2db33c5af82c1444656d083383ed87425f2af3b",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 171623
+    },
+    "tidal-lock/fx-1-base-2f8eeca5ee0d.opus": {
+      "sha256": "2f8eeca5ee0da95657f72b16f5b4006df2a2446d9afc305625150c487f7c1ad3",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 41145
+    },
+    "tidal-lock/kick-2-base-a1eefb5d2b34.opus": {
+      "sha256": "a1eefb5d2b34f8f4e86cd94feb828a84727bc880611e95056d65bc2a41bfc61b",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 326659
+    },
+    "tidal-lock/clap-2-base-3ff57b2fcc11.opus": {
+      "sha256": "3ff57b2fcc11dc584a602b7ac61dfd0c2e6a3b839e714f63d6b629c3cc09c31b",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 150383
+    },
+    "tidal-lock/hats-2-base-9ace158c49ae.opus": {
+      "sha256": "9ace158c49aea39a60fa4468bf81fa2b2a3bd2bc2c6b5c73b3f24d06a9ceb608",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 174030
+    },
+    "tidal-lock/hats-2-shuffle-b4af37763dba.opus": {
+      "sha256": "b4af37763dba91b5411a701f4dae0af0cf34d68c8834ed16e4c4c433e816fc5d",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 175388
+    },
+    "tidal-lock/break-2-base-c9b9d67b1a69.opus": {
+      "sha256": "c9b9d67b1a69e26fbfb5286195ef13c8bc714ea40d48924e93a1ed57a9e48fc9",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 155692
+    },
+    "tidal-lock/break-2-alt-9b2aa5dfa58d.opus": {
+      "sha256": "9b2aa5dfa58d81cdf41e399f279e48143c8f1c56cee01de531e79a7b78f180c6",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 154888
+    },
+    "tidal-lock/break-2-fills-075d95ad7f79.opus": {
+      "sha256": "075d95ad7f797d859a25717450016f2d9fd1876f78d74860e96c1a8a9bde3bfe",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 155241
+    },
+    "tidal-lock/sub-2-base-06de6f889443.opus": {
+      "sha256": "06de6f88944369aae5a75d3b2aeb19be594fa97d91b8f699b7fa1c15d43fd2f1",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 326332
+    },
+    "tidal-lock/drive-2-tide-e00063413027.opus": {
+      "sha256": "e00063413027c17513d6b51fbb46a67d3611cdc7a1b09a730062a0cb0a4f7d27",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 288938
+    },
+    "tidal-lock/drive-2-roll-0bf5dbd668fd.opus": {
+      "sha256": "0bf5dbd668fdcc8c9ef7618a722ba4e29ed80973476c5d961c2a3c7376300bd0",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 306278
+    },
+    "tidal-lock/drive-2-reese-abc42c3bb1c6.opus": {
+      "sha256": "abc42c3bb1c683f5ab848bb3b123dc199425339f24a4666eb442d3e734aa2ed2",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 271237
+    },
+    "tidal-lock/pad-2-base-1aaf580132fd.opus": {
+      "sha256": "1aaf580132fd66bcf9af02d188935bce6546bb85ec9afb23cc3317e6001e307c",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 198706
+    },
+    "tidal-lock/arp-2-up-5fd1a42bab89.opus": {
+      "sha256": "5fd1a42bab8911dfedac039a62e894004e6445bf519ab86634587aa35675927d",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 252435
+    },
+    "tidal-lock/arp-2-three-0d27caf8c879.opus": {
+      "sha256": "0d27caf8c8793bd5ec01443b683ac81750e425fe2a8d57fcbc671746a7c77fad",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 253367
+    },
+    "tidal-lock/hook-2-base-5fe1225ccf0b.opus": {
+      "sha256": "5fe1225ccf0b8b6be3889b7c6351d126d12933da7d94c68fb941c6ae00a359b6",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 203076
+    },
+    "tidal-lock/hook-2-vary-9da2a0e246af.opus": {
+      "sha256": "9da2a0e246af07ef7c87c50c5ff688176243b58d1cd90a6ba6f6e3b6f8f99f60",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 203015
+    },
+    "tidal-lock/hook-2-soar-0471727f4784.opus": {
+      "sha256": "0471727f478487e7c50cc09bcffcf1fc4a4a319d946cf06befb87ba20a167e61",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 203076
+    },
+    "tidal-lock/answer-2-base-b33e4e7b3386.opus": {
+      "sha256": "b33e4e7b3386d9f76c60fe4d059a883909cee1dceff586a23528e443c53573f0",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 73359
+    },
+    "tidal-lock/answer-2-rise-35f9d7e86bf5.opus": {
+      "sha256": "35f9d7e86bf5f7fb91a058b7a020f75b2296ddfbf5526b481aec47af4c046538",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 72725
+    },
+    "tidal-lock/heavy-2-base-03dca7c0023c.opus": {
+      "sha256": "03dca7c0023c4a5fd81fb923eaaeefafd90a10b97218cdc91a826222315433c1",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 3263
+    },
+    "tidal-lock/tension-2-base-3c80569bee0b.opus": {
+      "sha256": "3c80569bee0bec1e85f468902190a9fc729e403e6b8e70ffc930242f6a2b9c23",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 199571
+    },
+    "tidal-lock/chrono-2-base-d2eb0c5f0d43.opus": {
+      "sha256": "d2eb0c5f0d43a321a1e0560647ee12c687b42a6ea580952e066e9fd9dd8057d7",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 265428
+    },
+    "tidal-lock/ovr-2-base-9bb764294f9e.opus": {
+      "sha256": "9bb764294f9e08e59d479531364a24535b68233e1d0850acb7f1491b97e55cfe",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 171585
+    },
+    "tidal-lock/fx-2-base-1cb9daecb9bb.opus": {
+      "sha256": "1cb9daecb9bbc66cb89134744400f9d3d3ccc9141dcdd22bd8a4e619e091ee40",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 49798
+    },
+    "tidal-lock/kick-3-base-931f6ff7c949.opus": {
+      "sha256": "931f6ff7c94995cb74bd6f3022a2a4bb855dba74aabf1ce423408871c12ef2a1",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 326659
+    },
+    "tidal-lock/clap-3-base-14a110914c26.opus": {
+      "sha256": "14a110914c2634f96ca48cc9faeccd71261e868fbfb554c55da294710ea0c63d",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 150381
+    },
+    "tidal-lock/hats-3-base-293549f091c3.opus": {
+      "sha256": "293549f091c37219ac8e54289f057d347f7bc0d85ff5d1e00d7e341506bc7666",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 174036
+    },
+    "tidal-lock/hats-3-shuffle-0cb54116f883.opus": {
+      "sha256": "0cb54116f883d28bf7bdd9cf9f8945c62dca8567b4c89e313b4bdccfa02efe93",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 175353
+    },
+    "tidal-lock/break-3-base-687e458ee3c9.opus": {
+      "sha256": "687e458ee3c96f7ad6ded6274d730b6389d08a6f32c208763939f38f4e716105",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 155692
+    },
+    "tidal-lock/break-3-alt-20abab697bf7.opus": {
+      "sha256": "20abab697bf700dc8f49586f423590c99f61ff0fc58e512fd74e8b5abfb155af",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 154888
+    },
+    "tidal-lock/break-3-fills-e969f2e68b1c.opus": {
+      "sha256": "e969f2e68b1c3987af1a8a2c2c063cf2d987001d7d6306d05ef1763741de2153",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 155241
+    },
+    "tidal-lock/sub-3-base-29520005bf6d.opus": {
+      "sha256": "29520005bf6d81c462b2f61b8d87533d67c4193d0f182dae3e6418169f4aa748",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 326375
+    },
+    "tidal-lock/drive-3-tide-514699da04a1.opus": {
+      "sha256": "514699da04a1a81c58a3a169808c47431ae192a8926096e83af0787c03034827",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 289115
+    },
+    "tidal-lock/drive-3-roll-eb18c6333011.opus": {
+      "sha256": "eb18c6333011fb34192b4fa2f221818c66fd899d6fe4baadc4ac88950b9303c5",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 306204
+    },
+    "tidal-lock/drive-3-reese-10d2442fcfd5.opus": {
+      "sha256": "10d2442fcfd5441f582332d382094de5db444ccb69a5984c2a013ff08fe96760",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 271237
+    },
+    "tidal-lock/pad-3-base-94c0e25f0355.opus": {
+      "sha256": "94c0e25f035505fb276cfbc222b4a2e77e29830ff7a833c11deaf1adf1ee8386",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 200601
+    },
+    "tidal-lock/arp-3-up-c38778aff35a.opus": {
+      "sha256": "c38778aff35a01b023a9c33b806916ee60aa82b58903615b353ca4e58e794c46",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 252442
+    },
+    "tidal-lock/arp-3-three-b713c2f82ce4.opus": {
+      "sha256": "b713c2f82ce4ba52566ebeaa47ac33f473597d6c7dbf1b5cf8bdb461b7e4d782",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 253442
+    },
+    "tidal-lock/hook-3-base-e1b39dab8c45.opus": {
+      "sha256": "e1b39dab8c458b068aedc17b61a16c3b18090b94a141a72f5e861332493e92d7",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 203596
+    },
+    "tidal-lock/hook-3-vary-9fb3dea12f83.opus": {
+      "sha256": "9fb3dea12f8349bb309ff35dbdd802a41014c107db2e3cb21f84eeaabfe195e5",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 203964
+    },
+    "tidal-lock/hook-3-soar-84cabb9f40b4.opus": {
+      "sha256": "84cabb9f40b4f14884eafd8d352a3569e571539ffe0666d3c6e9c1788351402b",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 195125
+    },
+    "tidal-lock/answer-3-base-374278e35c1e.opus": {
+      "sha256": "374278e35c1e884b9d4b819ffcd40a154eddacdeff33f752c254fd6a98dba193",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 73359
+    },
+    "tidal-lock/answer-3-rise-f464d1e38877.opus": {
+      "sha256": "f464d1e38877bd525d165869c510eaa5da052a9c59729deb1123e1785dbf4bbb",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 72725
+    },
+    "tidal-lock/heavy-3-base-ef385c8ba37f.opus": {
+      "sha256": "ef385c8ba37ff98312304094a2ca24613658007f0255d8a16f50c20f97e94496",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 198819
+    },
+    "tidal-lock/tension-3-base-8c3be770eb06.opus": {
+      "sha256": "8c3be770eb06111b9883eb2f376bad79a8602e8604ab592ecc549808c57b06b5",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 199595
+    },
+    "tidal-lock/chrono-3-base-13be9fd3610d.opus": {
+      "sha256": "13be9fd3610d9effccca55f2125a9196f31616e9b8fd25653e2649332a1f03ac",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 264987
+    },
+    "tidal-lock/ovr-3-base-d5c9cb3971b4.opus": {
+      "sha256": "d5c9cb3971b49608267d3ced9a89817c4f622dac1fc270fec57e394a9718ea72",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 172044
+    },
+    "tidal-lock/fx-3-base-92e5be586262.opus": {
+      "sha256": "92e5be58626276f38e61297eda7c3a92bf22b54772a896d13ffaaddcb13094af",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 3263
+    },
+    "tidal-lock/kick-4-base-c341bffd3782.opus": {
+      "sha256": "c341bffd37823209a9c9f1711918a9a5490d6889fa3b5cccb692e8b0339af74c",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 313926
+    },
+    "tidal-lock/clap-4-base-3ef87048d4c5.opus": {
+      "sha256": "3ef87048d4c5e0dd4cbcda178735675be60e54285c1b5c78b4cb0521a1dd49ec",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 79705
+    },
+    "tidal-lock/hats-4-base-5098d7dd91fe.opus": {
+      "sha256": "5098d7dd91feec344fe6b6148eaabe5384c9e40c48d81bf6d1985eef8e59509b",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 169536
+    },
+    "tidal-lock/hats-4-shuffle-380524a56fd0.opus": {
+      "sha256": "380524a56fd017916ebefff1b8a2fa5559504f057ee8b5370eb854203b1e098a",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 170191
+    },
+    "tidal-lock/break-4-base-529c6aa8a290.opus": {
+      "sha256": "529c6aa8a290c794e44a001269d0faca72c3823493cd22b770571d02df681d60",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 15100
+    },
+    "tidal-lock/break-4-alt-6bcdf480c029.opus": {
+      "sha256": "6bcdf480c02925562538b204e9ed38316fe3b2d079c385a2036a15ede88917f3",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 15076
+    },
+    "tidal-lock/break-4-fills-68d8d7c4ccab.opus": {
+      "sha256": "68d8d7c4ccab5f0d4e8d2ea789a28b2a0be9fcd331cbcd4dc1b4e7a700bbc88c",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 15210
+    },
+    "tidal-lock/sub-4-base-ce238251d180.opus": {
+      "sha256": "ce238251d180389906a091d15e725ea7167f0f496a0954701d5123e958ca4f31",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 331500
+    },
+    "tidal-lock/drive-4-tide-77a196582492.opus": {
+      "sha256": "77a196582492759ced61922e748fdd797e8db0b3dfbfef86528ac742eced87d7",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 291175
+    },
+    "tidal-lock/drive-4-roll-7de313920f10.opus": {
+      "sha256": "7de313920f10ae61cc059b621601d0b3823f704574859fe504b1f5d0ff7aaf1c",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 309073
+    },
+    "tidal-lock/drive-4-reese-65ee12784dac.opus": {
+      "sha256": "65ee12784dac7261852da7e250f6da6fdabf090b287c1773ae84122cfba15deb",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 273382
+    },
+    "tidal-lock/pad-4-base-27ca1ad5421e.opus": {
+      "sha256": "27ca1ad5421ec0c5a5bdf128f28752c7b71767496761c79c5371042f585f6a7b",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 183735
+    },
+    "tidal-lock/arp-4-up-bd802e6ee61b.opus": {
+      "sha256": "bd802e6ee61b21979de5b0d49506c80c13157e99d46e3711270104a870fdb7c9",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 239487
+    },
+    "tidal-lock/arp-4-three-17963e436387.opus": {
+      "sha256": "17963e436387016baf9f13d76cbff1f64e933f1d4bee4c4fdff220f41e3ce038",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 240072
+    },
+    "tidal-lock/hook-4-base-00b6f3291ece.opus": {
+      "sha256": "00b6f3291ecef568ed90c845a65e83af8182955a39b22cc9f66b455c279037fc",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 63536
+    },
+    "tidal-lock/hook-4-vary-2c4281dca1f8.opus": {
+      "sha256": "2c4281dca1f89936184f0d65f18a201b75f73578716907b203452cef6165e230",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 62220
+    },
+    "tidal-lock/hook-4-soar-b9c046fc0328.opus": {
+      "sha256": "b9c046fc032869f906c4515879106fcd79bc923872bee4b589079cb812715828",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 64757
+    },
+    "tidal-lock/answer-4-base-92587afec7ad.opus": {
+      "sha256": "92587afec7ad3ee37825612eba326b97a5f60f68dd06da93c1743c29c5057f65",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 120164
+    },
+    "tidal-lock/answer-4-rise-17072d9e59cb.opus": {
+      "sha256": "17072d9e59cb68dc9c6db0dd28facb266ab38e076532531306c79a891324ecd0",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 120358
+    },
+    "tidal-lock/heavy-4-base-3c9a04dd5e78.opus": {
+      "sha256": "3c9a04dd5e7811be3f82d469307c700f8fb9ec662bc6ae354dfc1f2855f90a28",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 32928
+    },
+    "tidal-lock/tension-4-base-ee60f38bdba3.opus": {
+      "sha256": "ee60f38bdba3bf2dfb0d313fce7e661a35af1bf7af9c52b9de8bf2ed41f196e1",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 209543
+    },
+    "tidal-lock/chrono-4-base-b24550f2c71a.opus": {
+      "sha256": "b24550f2c71a9ad7fd48b007bea39906823be76c7e46efa5cd4e5add754c9a13",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 246914
+    },
+    "tidal-lock/ovr-4-base-a8c913fb72c3.opus": {
+      "sha256": "a8c913fb72c3146f2ed7322307e88ca0a535fa31862e05051ac2eaeec14c21d1",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 172551
+    },
+    "tidal-lock/fx-4-base-92092f185cf5.opus": {
+      "sha256": "92092f185cf5f58ffe56224d12ca003910d2a6770294503b956798bc99721839",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 77323
+    },
+    "tidal-lock/kick-5-base-0cf296cbfbff.opus": {
+      "sha256": "0cf296cbfbff365322238e1fdb1d18643c372c8170dff58a8b9700dafe20de9d",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 326659
+    },
+    "tidal-lock/clap-5-base-14629fa3764b.opus": {
+      "sha256": "14629fa3764b885a1644fd9d2e137759078514c08d1a5ebaa29a5489b79288f1",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 147628
+    },
+    "tidal-lock/hats-5-base-32c612e671dd.opus": {
+      "sha256": "32c612e671dd634e96f33b6e87c9962c3bba54426617607f29fc8d4fa9a74e24",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 174034
+    },
+    "tidal-lock/hats-5-shuffle-9bbed100cf5d.opus": {
+      "sha256": "9bbed100cf5dab5e2309174b12f0fdc2060bcda69e3226781139f3ea4bd5c154",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 175261
+    },
+    "tidal-lock/break-5-base-47a293f360df.opus": {
+      "sha256": "47a293f360df9013fe3a582832844e35c6f2b272a7c813952094a7a5f4c672b0",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 157120
+    },
+    "tidal-lock/break-5-alt-e5d81a5118ae.opus": {
+      "sha256": "e5d81a5118ae6428806f2cac6d21a76145ea22e197ef8c67e9faeb6fece78c38",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 156121
+    },
+    "tidal-lock/break-5-fills-a550138420ee.opus": {
+      "sha256": "a550138420ee19ed5b67de888edb7f1a43efa9198d829bc737ed2b460c6c2c77",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 156834
+    },
+    "tidal-lock/sub-5-base-0c1f7f7e450d.opus": {
+      "sha256": "0c1f7f7e450d434466e7c9400e643a35c3363268caa308bd6058e16f04561828",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 318217
+    },
+    "tidal-lock/drive-5-tide-91bd66a8bfba.opus": {
+      "sha256": "91bd66a8bfba1bf892a796134f71019d5e0a4abe7bb8ab257cb48f78b664acc9",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 283245
+    },
+    "tidal-lock/drive-5-roll-5fcef138245c.opus": {
+      "sha256": "5fcef138245c989153c86878c635f863cbd9a6f1007e3dcd19494fb7095b93e6",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 303863
+    },
+    "tidal-lock/drive-5-reese-f1e5905c6c37.opus": {
+      "sha256": "f1e5905c6c370977f7c1f3e2cf4d44a5eb3e56c1c2ab117e18404b81e3fb5014",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 263688
+    },
+    "tidal-lock/pad-5-base-96e5385493f0.opus": {
+      "sha256": "96e5385493f0d363441124574e61483e2437febcad05d3e7cc2436f6effd7639",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 186983
+    },
+    "tidal-lock/arp-5-up-225f03a998c8.opus": {
+      "sha256": "225f03a998c801936547291cf118c30c7bf618510c36b88fecdb3f6f4cbd2b77",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 245773
+    },
+    "tidal-lock/arp-5-three-b541f576df29.opus": {
+      "sha256": "b541f576df2937f4287a4e898fee6d2eda540e1bcde47ae41c331abef57d08c2",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 243882
+    },
+    "tidal-lock/hook-5-base-d5008a8f277b.opus": {
+      "sha256": "d5008a8f277b4d1d0e1150433bf9358fe7d80b87270596418a294f4c200cd8fe",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 213992
+    },
+    "tidal-lock/hook-5-vary-f75c392f4f07.opus": {
+      "sha256": "f75c392f4f07418ecafff87e66b54929e429c9f3e031004e7c5c2656ab0b1652",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 213833
+    },
+    "tidal-lock/hook-5-soar-8680de775560.opus": {
+      "sha256": "8680de77556093df804394fdc6d79aa04612da1592447b890b165bc1f4e77760",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 218087
+    },
+    "tidal-lock/answer-5-base-3e472b941c64.opus": {
+      "sha256": "3e472b941c64df4e5d865810ef871eac060f15bb285bfb8a79453135790c886d",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 95939
+    },
+    "tidal-lock/answer-5-rise-1ffa30754133.opus": {
+      "sha256": "1ffa307541335c50ad41f8c8deac883f364d6f9eaf13a96ee3719db0a9f9a9d3",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 95760
+    },
+    "tidal-lock/heavy-5-base-9fc9d9af7ada.opus": {
+      "sha256": "9fc9d9af7adad0c900625f4ff46a1eeaa6b34a7ab3382ae7f5d78ca897b2650b",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 199125
+    },
+    "tidal-lock/tension-5-base-c022a098a689.opus": {
+      "sha256": "c022a098a689d9a28597573ac3f7c948136cb682bb5da0df6c196da3dc3d8cd2",
+      "frames": 604800,
+      "channels": 1,
+      "bytes": 210002
+    },
+    "tidal-lock/chrono-5-base-7d947788f989.opus": {
+      "sha256": "7d947788f9897772a619150adde521f8fb8f98eb49f7faea73f4e4cbe676a4c4",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 255578
+    },
+    "tidal-lock/ovr-5-base-6a2e476868f8.opus": {
+      "sha256": "6a2e476868f84c7fafbebff171d13b306fcebfc55b6865e04b2e317a6f480460",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 172451
+    },
+    "tidal-lock/fx-5-base-5490bfee1946.opus": {
+      "sha256": "5490bfee1946780aee5b2422ca0d73274e18ba5225d998c5f039c264114f788d",
+      "frames": 604800,
+      "channels": 2,
+      "bytes": 48856
     }
   }
 }

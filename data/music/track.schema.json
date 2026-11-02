@@ -194,7 +194,7 @@
       "properties": {
         "file": {
           "type": "string",
-          "pattern": "^[-a-zA-Z0-9_.]+\\.(flac|opus)$"
+          "pattern": "^[-a-zA-Z0-9_.]+\\.(flac|opus|ogg)$"
         },
         "frames": {
           "type": "integer",

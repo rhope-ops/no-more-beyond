@@ -18,6 +18,69 @@
       "draft": "indivisible.claude-r1.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
+    },
+    {
+      "id": "core-collapse",
+      "title": "Core Collapse",
+      "author": "Claude",
+      "role": "run",
+      "draft": "core-collapse.claude-r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "kaleidoscope",
+      "title": "Kaleidoscope",
+      "author": "Claude",
+      "role": "run",
+      "draft": "kaleidoscope.claude-r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "tidal-lock",
+      "title": "Tidal Lock",
+      "author": "Claude",
+      "role": "run",
+      "draft": "tidal-lock.claude-r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "redshift",
+      "title": "Redshift",
+      "author": "Claude",
+      "role": "run",
+      "draft": "redshift.claude-r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "heliopause",
+      "title": "Heliopause",
+      "author": "Claude",
+      "role": "run",
+      "draft": "heliopause.claude-r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "null-grid",
+      "title": "Null Grid",
+      "author": "Claude",
+      "role": "run",
+      "draft": "null-grid.claude-r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "no-more-beyond",
+      "title": "No More Beyond",
+      "author": "Claude",
+      "role": "menu",
+      "draft": "no-more-beyond.claude-r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
     }
   ],
   "inRunRotation": [

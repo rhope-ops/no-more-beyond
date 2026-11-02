@@ -1,6 +1,6 @@
 # Claude's soundtrack drafts
 
-Status: **drafts**. None is in `inRunRotation` or `bossRotation`; Tyler approves each one before it joins (then its manifest is promoted to `status: "published"`). Builder: `tools/music/claude_tracks.py`; toolkit: `tools/music/claude_synth.py`; checks: `tools/music/originality.py`, `tools/music/mixcheck.py`. Techniques come from `reference-analysis.md`; no reference melody, progression or rhythm is used.
+Status (Nov 2, evening): **Perihelion approved and the only run track in game**; everything else is a draft. GPT's tracks are archived in `archive/music/`. Tyler approves each one before it joins (then its manifest is promoted to `status: "published"`). Builder: `tools/music/claude_tracks.py`; toolkit: `tools/music/claude_synth.py`; checks: `tools/music/originality.py`, `tools/music/mixcheck.py`. Techniques come from `reference-analysis.md`; no reference melody, progression or rhythm is used.
 
 ## Engine features these tracks use (Nov 2)
 - **Variant takes**: a section's layer can list up to 6 takes. One is chosen and decoded per section load, never the same take twice in a row, and `minSeconds` unlocks takes by run time. Memory stays at one take per layer.
@@ -77,7 +77,30 @@ Artifact: https://claude.ai/artifact/2UsQzBsG9CBVwagBC6rxjT. Source `previews/cl
 `audio/sfx/` (3 samples, 44 KB total) + `previews/claude-audio/sfx-ab.js`. Nodes per trigger: BMR live 9 vs hybrid 4; NAM live 16 vs hybrid 4; hover live 9 vs hybrid 2. Voice caps: weapon 10, explosion 4, UI 3; per-frame trigger budgets 3/1/2; minimum retrigger gap 28/120/35 ms; the oldest voice is faded and stolen at the cap.
 
 ## Open items (Tyler decides)
+0. Resolved Nov 2: SFX method = hybrid; no compression until ship or near a size limit; boss score per deadline escalation; GW track in rotation, darker.
 1. **Chrono vs OVR in the music mode.** `system-music.js` still merges aiming and OVR into one `chrono` mode for GPT's tracks (pre-existing). My tracks use separate `chrono` and `ovr` signals. Options: (a) leave as is; (b) split the mode for every track (changes how GPT's tracks react to OVR); (c) GPT's tracks ignore OVR.
 2. **Indivisible has no explicit phases in code.** Boss music phases are currently: damage dealt (0-100%), shield broken, arena pressure (high-intelligence deadline) and defeat. Options: (a) use these; (b) define phases in the design doc (e.g. health thirds with distinct behaviour) first.
 3. **Repo size.** Perihelion is 26 MB (150 files); four tracks would add ~100 MB (estimate was 50-80). Options: (a) accept (repo 243 -> ~320 MB); (b) mono layers at 64 kbps (~-20%); (c) fewer variant takes per layer.
 4. **SFX method**: live or hybrid (pick on the Desk's SFX tab).
+
+## Nov 2 evening: the full set (drafts)
+Tyler: re-imagine Core Collapse, Kaleidoscope and Tidal Dominion (renamed **Tidal Lock**) with new melodies; two originals; an Indivisible boss score; a Geometry Wars: Retro Evolved-inspired run track pulled darker; a start-screen theme. Run tracks use `claude_song.run_track` (Perihelion's 15-layer structure without the elite alarm); specs in `tools/music/claude_runs.py`.
+
+| Track | BPM, key | Concept | Loop | Peak RMS / start RMS |
+|---|---|---|---|---|
+| Core Collapse | 160, E minor | Hook falls in leaps and claws back; fall sections drop a major third; chromatic-slide answer | 72.0 s | −20.0 / −23.7 dB |
+| Kaleidoscope | 144, G modal | One melody in scale degrees, played in Dorian, Lydian and Phrygian | 80.0 s | −19.9 / −23.7 |
+| Tidal Lock | 140, B minor | Long swelling hook over a dotted tide bass; flood sections rise a fifth; choir pad | 82.3 s | −20.0 / −23.7 |
+| Redshift | 168, F♯ minor | Drum and bass: two-step, reese; lift up a whole step | 68.6 s | −19.5 / −23.7 |
+| Heliopause | 147, G minor → B♭ major | Trance anthem; the lift replays the hook cells in a new order over a major progression | 78.4 s | −20.0 / −23.8 |
+| Null Grid | 180, C minor | GW-inspired: pedal bass under moving chords, square-wave bursts, drumless "void" breakdown | 64.0 s | −20.1 / −23.8 |
+| Indivisible (boss) | 175, D minor | Held approach, fight loop; fixed foe motif vs climbing hero; layers enter at each sixth of the deadline | 65.8 s | −19.0 at SUPERCRITICAL |
+| No More Beyond (menu) | 84, E Lydian → ♭VI | Choir bed, unresolved "beyond" motif, stars and a distant beacon; not dynamic | 68.6 s | −26.2 |
+
+Originality (salience melody lines, chance baseline = 300 random lines): every hook's longest shared interval run is 3 (random 95th: 3) after fixing four over-chance lines (Kaleidoscope cell D, Heliopause cell C, Core Collapse anticipation take moved to cells B/D, Indivisible hero rhythm). Short 4-note answers reach rhythm 0.57 (= random 95th) with no pitch match. Null Grid was also checked against the Geometry Wars line: run 2, rhythm 0.46 (chance).
+
+Engine/game for these: `loopFrom` + `holdIndex`/`releaseHold()` (boss approach), `.ogg` accepted for desk copies. Boss flow in game (test-only override): fades in at 14:55, holds the approach in emergence mode; release at full emergence verified by unit test and on the Desk, not yet seen in a real run (the final Needle sequence is very slow on the 2-core test host).
+
+Music Desk moved to a new artifact (the old one held too many files): https://claude.ai/artifact/EaZyg5t7sNsiAr4jSeeWBV. It plays desk copies with two long sections per track (built by `tools/music/build_desk.py` into `.venv/desk`, not committed); the game uses the 8-bar files.
+
+Desk feedback so far: Perihelion elite alarm cut (done, r1b); SFX: hybrid for BMR and NAM; Chrono aim layer liked.
