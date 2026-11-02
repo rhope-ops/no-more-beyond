@@ -81,3 +81,10 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 ### New-chat handoff
 - Numbered alert inventory now has stable review IDs #1–43, separate phase/boss/readiness variants. Preserve IDs on replacement/retirement; append future IDs. #43 is approved replacement cadence for current runtime #29.
 - Continuation prompt: `docs/tasks/design-decisions-nov2-next-chat.md`. Tyler's immediate priority remains alert replacement review before any other document decisions. No new gameplay decision in this indexing checkpoint.
+
+### Latest checkpoint: numbered alert replacements / swarm-warning priority
+- [APPROVED] Tyler, Nov 2: exact replacements and removals saved in alert inventory checkpoint; #1–43 preserved, #44 tagged-card integration and #45 VIT nominal recovery appended. #6 omitted/unreviewed, not removed. #30–43 review continues.
+- [APPROVED] VIT critical <=20%, no repeat until nominal >=80%; weapon obtained only first unlock; tagged cards get separate integration alert. Acquisition replaces collection category Accumulation everywhere; collection power-up removed after arena-wide upgrade. No effect/value changes inferred for renamed surge notices.
+- [OPEN] #22 legacy phase1 immunity explanation provided (existing 30 s cooldown, rank-based duration); no removal approved. #23 is camera stage, distinct from actual #30–32 spawn notices; user requests split. Their replacement wording/timing remains open.
+- Immediate next response: explain #22/#23 concisely, show current #30–32 and options for swarm warning copy/timing; flag #7 trigger mismatch. Finish alert review before other design questions. Existing #33–43/#6 await review.
+- Checks: remote main still 4738cbe; PR #12 open/draft, head fd1a96e at start. Docs-only scope, stable IDs and added-line whitespace checked; current-branch smoke NOT run. Artillery build matrix/interceptor FPS profiling pending.

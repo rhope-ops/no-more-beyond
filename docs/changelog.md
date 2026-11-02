@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: numbered alert replacements and Acquisition terminology
+[APPROVED] (Tyler, Nov 2): record explicit alert replacements/retirements against stable IDs; preserve runtime snapshot separately. VIT critical <=20%, rearm at >=80% nominal; weapon-obtained only on first unlock; tagged-card integration separate. Append #44 tagged-card integration and #45 recovery nominal without renumbering. Rename collection category Accumulation to Acquisition; remove its power-up after arena-wide upgrade. #22 effect explained and #23 identified as camera stage; their final copy/disposition and #30–32 swarm warning design remain OPEN. No gameplay/card/editor changes. Current-branch smoke, artillery matrix and interceptor profiling NOT run.
+
 ## November 2, 2026: simulation-time interception and tuning-review pause
 [APPROVED] (Tyler, Nov 2): automatic SWP counter-missiles follow simulation time, so aiming delays them; profile their processing/FPS burden. OVR upgraded-duration cooldown remains held. Artillery density follows surviving Torrent count; choose a round-long warning floor and elite/intelligence/aggression reductions through movement/SLC/SWP build tests before proposed values. Alerts at first barrage and major escalation; boss and Mega emergence each 4 s total. Pause further design questions for a complete alert/trigger inventory. No game/card edits; profiling/build-matrix tests not run in this docs-only checkpoint.
 

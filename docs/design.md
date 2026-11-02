@@ -396,7 +396,7 @@ Roll only among ordinary qualities at or above the authored minimum, retaining t
 | Family | Effect |
 | :---- | :---- |
 | Precision | Critical chance and critical damage for all weapons. Base crit chance 5% (provisional). |
-| Accumulation | EXP and NVN collection radius only; collection upgrades may extend to arena-wide collection under §4. |
+| Acquisition | EXP and NVN collection radius only; collection upgrades may extend to arena-wide collection under §4. |
 | Assimilation | EXP gain only. |
 | Vitality | Maximum health and regeneration. |
 | Plating | Percentage mitigation and flat damage reduction. |
@@ -599,6 +599,8 @@ Tactical Neon ground ring (`docs/art-style.md` §5a, §5b; preview variant A is 
 
 #### Notification channels [BUILT, provisional tuning]
 Top-centre alerts announce major, infrequent events such as aggression threshold increases and boss events. Left-side critical messages announce intermittent swarm behaviors, including concentrated enemy-type attacks. Right-side messages announce weapon readiness, such as SWP RDY. This classification supersedes the older notice routing above. Event selection and timing remain provisional. **[APPROVED — Tyler, Nov 2; not implemented]** Artillery notifications occur for the first barrage and major escalation, rather than every barrage; define major-escalation thresholds under O-35. Review the complete current/design alert inventory before proceeding to further design decisions. Always display the current aggression tier with a narrow bar and percentage toward the next threshold.
+
+**[APPROVED — Tyler, Nov 2; pending implementation] Alert revision:** stable IDs and exact copy are recorded in `docs/audit/alert-inventory-2026-11-02.md`, alert review checkpoint (now #1–45). Retire #1/11/14/27/28; replace the explicitly reviewed copy, preserving event identity unless expressly changed. #13 is `VIT: CRITICAL` at <=20%, suppressed until recovery to >=80% (`VIT: NOMINAL`, #45). This changes the alert threshold; no bar-colour threshold change is inferred. #16 `{WPN}: OBTAINED` fires only at first weapon unlock; specially tagged cards use #44 `{CARD NAME}: INTEGRATED`, without a slash (tag eligibility OPEN). #29 `ALERT: BARRAGE` follows the first-barrage/major-escalation policy #43. Rename the collection category Accumulation to **Acquisition** throughout player-facing material; remove its collection power-up once arena-wide Acquisition is obtained. Code/card/editor migration remains Claude's task. #22 legacy Failsafe disposition, #23 camera notice, #30–32 swarm warnings and unreviewed IDs remain OPEN; camera and swarm notifications must be distinct. Exact warning priorities/timing remain O-35. The new #7 `DELEGATION: NULL` currently maps to boss-Needle emergence, not a newly approved phase transition.
 
 ### Cards [BUILT]
 > * The approved Xenoform Relic card treatment is the design reference.

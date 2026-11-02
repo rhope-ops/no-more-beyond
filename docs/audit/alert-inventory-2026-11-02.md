@@ -2,7 +2,7 @@
 
 Source snapshot: main `4738cbe6b02c52889bfdc550cece6c84458a9b90`; design decisions from `gpt/design-decisions-nov2`. This is a static source/approved-design inventory, not runtime or visual validation. Text alerts/readiness/pickup notices are included; menu/result screens, persistent meters and geometric telegraphs are separate. No new alert is approved by this inventory.
 
-Stable review numbers **1–43** identify individual message variants. Preserve these numbers when replacing wording, changing triggers or retiring an alert; append future entries with new numbers. They are review references, not new runtime IDs. Number 43 is the approved replacement policy for current alert 29.
+Stable review numbers **1–45** identify individual message variants. Preserve these numbers when replacing wording, changing triggers or retiring an alert; append future entries with new numbers. They are review references, not new runtime IDs. Number 43 is the approved replacement policy for current alert 29.
 
 ## Runtime: top-centre
 
@@ -86,6 +86,50 @@ Stable review numbers **1–43** identify individual message variants. Preserve 
 ## Outstanding test work
 
 Tyler requested a movement/SLC/SWP upgrade matrix to propose artillery warning-floor/ramp tuning, with elite/intelligence/aggression modifiers and reachability/readability checks. He also requested processing/FPS profiling of automatic SWP interception (simulation-time flight and aim slowdown). These tests are pending; the redesigned interceptor is not implemented, so current runtime cannot measure its cost. No FPS burden or numeric warning floor is claimed here. Further design questions are paused until Tyler reviews the alert table.
+
+## Alert review checkpoint — Tyler, Nov 2
+
+**[APPROVED; pending implementation]** The decisions below supersede the runtime copy/trigger descriptions for these stable IDs. Runtime tables above remain a source snapshot, not the approved final copy. Retired IDs remain reserved; no renumbering. Omitted #6 and #30–43 remain unreviewed, except #43's existing cadence and #29's new copy. No gameplay/card/editor changes made.
+
+| # | Approved copy / disposition | Trigger or scope |
+|---|---|---|
+| 1 | RETIRED | Remove insertion alert. |
+| 2 | INSERTION: SUCCESSFUL; BEGIN INVESTIGATION | Landing/insertion completion; no new timing chosen. |
+| 3 | DELEGATION: HIGH | Existing phase transition; no phase-time change approved. |
+| 4 | DELEGATION: MEDIUM | Existing phase transition. |
+| 5 | DELEGATION: LOW | Existing phase transition. |
+| 7 | DELEGATION: NULL | Boss-Needle alert replacement; no reassignment to a different event inferred. |
+| 8 | ANOMALY: STRUCTURAL ACTIVITY DETECTED | Remove direction; no additional suffix approved. |
+| 9 | ANOMALY: SEISMIC ACTIVITY DETECTED | Existing discharge-imminent event. |
+| 10 | ANOMALY: INDIVISIBLE ENEMY / INTELLIGENCE QUOTIENT {percentage} | Existing final-boss event and run-average intelligence source. |
+| 11 | RETIRED | Remove alert; no removal of underlying deadline/end behavior approved. |
+| 12 | OVR: ENGAGED | On OVR engagement. |
+| 13 | VIT: CRITICAL | Trigger at VIT <=20%; latch against repeats until VIT >=80% (VIT: NOMINAL). |
+| 14 | RETIRED | Remove shield-acquisition alert, not shield mechanic. |
+| 15 | LVL: INCREASED | On level increase. |
+| 16 | {WPN}: OBTAINED | Only first unlock of each weapon; general card-selection integration notice replaced by #44 for specially tagged cards. |
+| 17 | SURGE: VIT | Existing Mending pickup event; no effect change approved. |
+| 18 | SURGE: DMG | Existing Overcharge pickup event; no effect change approved. |
+| 19 | SURGE: ACQ | Existing collection pickup; remove this power-up once arena-wide Acquisition is obtained. Disposition of already-dropped/active pickups remains OPEN. |
+| 20 | SURGE: NVN | Existing Reactor Surge pickup event; no effect change approved. |
+| 21 | ACTIVE: SAMSARA PROTOCOL | Existing lethal-hit prevention event; no underlying upgrade rename/effect change inferred. |
+| 24 | TERMINATED: BREAKER | Existing boss death. |
+| 25 | TERMINATED: CROWN | Existing boss death. |
+| 26 | TERMINATED: WEAVER | Existing boss death. |
+| 27 | RETIRED | Remove legacy Watcher death alert. |
+| 28 | RETIRED | Remove duplicate final-boss shield instruction. |
+| 29 | ALERT: BARRAGE | First barrage + major escalation per #43; no every-barrage repeat. Escalation threshold OPEN. |
+| 44 | {CARD NAME}: INTEGRATED | NEW stable ID: specially tagged cards only, no slash. Tag identity/eligibility and overlap with weapon unlock remain OPEN. |
+| 45 | VIT: NOMINAL | NEW stable ID: recovery reaches >=80%, rearming #13. Initial/full-health announcement not approved. |
+
+**[APPROVED] Tyler, Nov 2:** rename the collection upgrade/category **Accumulation → Acquisition** everywhere. Docs use the new category name; implementation/UI/card/editor migration is a separate Claude task. Do not rename generic physical accumulation concepts or internal identifiers without review.
+
+### Immediate OPEN review: legacy effect and swarm warnings
+- **#22:** source-confirmed legacy phase1 Failsafe: after a damaging hit that the player survives, grants temporary invulnerability; 30 s cooldown; source formula 1 + 0.25 × (rank − 1) seconds. These are existing source values, not newly approved tuning or Card Editor data. The separate utilityFailsafeShell implementation also grants timed immunity but does not emit this legacy alert. Keep/remove/rename #22 remains OPEN.
+- **#23:** SWARM HORIZON is a camera-zoom-stage notification, triggered by enemy count plus time/DPS gates. It does not announce coordinated swarm behavior. **[APPROVED direction]** Tyler requests separation of camera and swarm notifications; camera wording/retention and behavior-warning design remain OPEN. #30–32 are already distinct event notices, not a hidden second trigger in #23.
+- **#30–32:** priority review requested. Current code reports units successfully spawned, after spawning, not advance warning of an attack. #30 = type-7 artillery/Torrent; #31 = legacy SEER/type-4 ranged; #32 = other selected families (types 1 and 6). Event interval is about 32–10.7 simulation seconds across current intelligence, not an approved new cadence. Copy, advance-versus-spawn timing, routing, priority, repetition/deduplication and relation to #29 remain OPEN.
+- **Conflict to review:** #7's new DELEGATION: NULL is attached to boss-Needle emergence, whose current schedule differs from phase transitions #3–5. Do not silently change its trigger or move it onto the phase clock.
+- #6 was omitted, not retired. #33–43 still need Tyler's review. Other design questions remain paused.
 
 ## Sources
 
