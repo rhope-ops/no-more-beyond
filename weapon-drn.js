@@ -11,12 +11,12 @@ function designDroneDamage(dt,micro=false){
 }
 function convergenceHunter(){
  const S=GAME.abilities.drone.sniper,target=selectConvergenceTargets('hp',1,p.drnRange*S.range)[0];if(!target)return false;const a=time*S.spin+((p.hunterIndex=(p.hunterIndex||0)+1)%Math.max(1,p.drnCount))*Math.PI*2/Math.max(1,p.drnCount),x=p.x+Math.cos(a)*S.orbit,y=p.y+Math.sin(a)*S.orbit,d=Math.hypot(target.x-x,target.y-y)||1;
- designSnipers.push({x,y,vx:(target.x-x)/d*S.speed,vy:(target.y-y)/d*S.speed,life:Math.min(S.maxLife,(d+S.lifePad)/S.speed),damage:p.drnDamage*S.damage*combatScale()*p.designSniperPower,hits:new Set()});return true;
+ designSnipers.push(takeDroneProjectile(x,y,(target.x-x)/d*S.speed,(target.y-y)/d*S.speed,Math.min(S.maxLife,(d+S.lifePad)/S.speed),p.drnDamage*S.damage*combatScale()*p.designSniperPower));return true;
 }
 function designIntercept(){
  if(!p)return;const manual=droneLife>0,micro=autoEnabled('DRN'),rank=designShieldRank(),I=GAME.abilities.drone.intercept,radius=manual?wallRadius()*(p.drnMythic?I.mythicRadius:1):wallRadius()*GAME.abilities.drone.micro.radius/(p.designOrbitRadius||1),enabled=manual&&time<(p.projectileNullUntil||0)||rank&&(manual||micro);
  if(!enabled)return;for(let i=hostile.length-1;i>=0;i--){const b=hostile[i],r=radius+I.pad,inside=(b.x-p.x)**2+(b.y-p.y)**2<=r*r;if(!inside)continue;
-  if(rank>=2){const d=Math.hypot(b.vx,b.vy)||1;const R=I.reflect;designReflections.push({x:b.x,y:b.y,vx:-b.vx/d*R.speed,vy:-b.vy/d*R.speed,life:R.life,damage:p.drnDamage*combatScale()*(manual?1:R.autoDamage),hits:new Set()});if(designReflections.length>R.limit)designReflections.shift();}recycle(hostile,i);
+  if(rank>=2){const d=Math.hypot(b.vx,b.vy)||1;const R=I.reflect;designReflections.push(takeDroneProjectile(b.x,b.y,-b.vx/d*R.speed,-b.vy/d*R.speed,R.life,p.drnDamage*combatScale()*(manual?1:R.autoDamage)));if(designReflections.length>R.limit)releaseDroneProjectile(designReflections.shift());}recycle(hostile,i);
  }
 }
 function updateDrone(dt){
@@ -45,3 +45,42 @@ function resetDrone(){entryHeard=false;const d=GAME.abilities.drone,N=d.nodes;dr
 function deployDrone(){if(!hasWeapon('DRN')||state!=='play'||drop>0||p.drnCd>0)return false;drnAim=false;droneLife=drnOrbits()*GAME.abilities.drone.orbitPeriod;droneAge=droneAngle=droneTick=0;p.drnCd=p.drnCooldown;p.projectileNullUntil=time+GAME.abilities.drone.intercept.nullTime;designIntercept();playWeaponSound('drnLaunch');return true;}
 // Reused candidate buffer for orbit damage (it ran every tick over the whole orbit area and allocated a new array each time).
 const drnScratch=[];
+
+// Both DRN round types have the same state contract. The free list uses the
+// existing reflection storage budget; it never limits live sniper admission.
+const drnProjectilePool=[];
+function droneProjectilePoolLimit(){const limit=GAME.abilities.drone.intercept.reflect.limit;return Number.isFinite(limit)?Math.max(0,Math.floor(limit)):0;}
+function takeDroneProjectile(x,y,vx,vy,life,damage){
+ const limit=droneProjectilePoolLimit();if(drnProjectilePool.length>limit)drnProjectilePool.length=limit;
+ const b=drnProjectilePool.pop()||{hits:new Set()};b.hits.clear();
+ b.x=x;b.y=y;b.vx=vx;b.vy=vy;b.life=life;b.damage=damage;return b;
+}
+function releaseDroneProjectile(b){
+ b.hits.clear();const limit=droneProjectilePoolLimit();
+ if(drnProjectilePool.length>limit)drnProjectilePool.length=limit;
+ if(drnProjectilePool.length<limit)drnProjectilePool.push(b);
+}
+function resetDroneProjectiles(){
+ while(designReflections.length)releaseDroneProjectile(designReflections.pop());
+ while(designSnipers.length)releaseDroneProjectile(designSnipers.pop());
+}
+// ringList builds a full snapshot before damage. A DRN round stops at its first
+// collision, so find that target in the identical cell/bucket order before
+// invoking any callback. No candidate array or shared scratch is needed.
+function droneProjectileTarget(b,ox,oy){
+ const x=(ox+b.x)/2,y=(oy+b.y)/2,r=Math.hypot(b.x-ox,b.y-oy)+60;
+ const ax=Math.floor((x-r)/32),bx=Math.floor((x+r)/32),ay=Math.floor((y-r)/32),by=Math.floor((y+r)/32);
+ for(let xx=ax;xx<=bx;xx++)for(let yy=ay;yy<=by;yy++){
+  const bucket=enemyGrid.get(xx*65536+yy);if(!bucket)continue;
+  for(const e of bucket){if(!(e.hp>0)||e.captured||e.emerge>0||b.hits.has(e.id))continue;
+   if(segmentDistSq(e.x,e.y,ox,oy,b.x,b.y)<(e.r+3)**2)return e;}
+ }
+ return null;
+}
+function designProjectileStep(list,dt){
+ for(let i=list.length-1;i>=0;i--){
+  const b=list[i],ox=b.x,oy=b.y;b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
+  const e=droneProjectileTarget(b,ox,oy);if(e){damageEnemy(e,b.damage,'drn',ox,oy);b.hits.add(e.id);b.life=0;}
+  if(b.life<=0){list.splice(i,1);releaseDroneProjectile(b);}
+ }
+}

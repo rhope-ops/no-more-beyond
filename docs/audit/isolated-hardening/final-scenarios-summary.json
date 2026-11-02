@@ -1,0 +1,121 @@
+{
+  "working": {
+    "saves": {
+      "digest": "7cf0b14a5929b80e",
+      "repeatDigest": "7cf0b14a5929b80e",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "seconds": 105.328
+    },
+    "skills": {
+      "digest": "848f38f64642c94e",
+      "repeatDigest": "848f38f64642c94e",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "seconds": 60.922
+    },
+    "bosses": {
+      "digest": "d21fbe4eb113704c",
+      "repeatDigest": "d21fbe4eb113704c",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "seconds": 18.922
+    },
+    "finale": {
+      "digest": "46fa6b8e6e6ed8c4",
+      "repeatDigest": "46fa6b8e6e6ed8c4",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "seconds": 16.937
+    },
+    "cards": {
+      "digest": "02d1517e7306fe4e",
+      "repeatDigest": "02d1517e7306fe4e",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "seconds": 18.718
+    },
+    "ovr": {
+      "digest": "ead7874285bdbb26",
+      "repeatDigest": "ead7874285bdbb26",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "seconds": 16.984
+    },
+    "draw": {
+      "digest": "bb74dd8dd2903f87",
+      "repeatDigest": "bb74dd8dd2903f87",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "seconds": 18.063
+    }
+  },
+  "reference": {
+    "saves": {
+      "digest": "7cf0b14a5929b80e",
+      "repeatDigest": "7cf0b14a5929b80e",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "seconds": 171.328
+    },
+    "skills": {
+      "digest": "848f38f64642c94e",
+      "repeatDigest": "848f38f64642c94e",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "seconds": 36.328
+    },
+    "bosses": {
+      "digest": "d21fbe4eb113704c",
+      "repeatDigest": "d21fbe4eb113704c",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "seconds": 17.422
+    },
+    "finale": {
+      "digest": "46fa6b8e6e6ed8c4",
+      "repeatDigest": "46fa6b8e6e6ed8c4",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "seconds": 16.563
+    },
+    "cards": {
+      "digest": "02d1517e7306fe4e",
+      "repeatDigest": "02d1517e7306fe4e",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "seconds": 18.657
+    },
+    "ovr": {
+      "digest": "ead7874285bdbb26",
+      "repeatDigest": "ead7874285bdbb26",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "seconds": 16.531
+    },
+    "draw": {
+      "digest": "bb74dd8dd2903f87",
+      "repeatDigest": "bb74dd8dd2903f87",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "seconds": 17.062
+    }
+  },
+  "ok": true,
+  "seconds": 551.938,
+  "referenceCommit": "371cba8"
+}

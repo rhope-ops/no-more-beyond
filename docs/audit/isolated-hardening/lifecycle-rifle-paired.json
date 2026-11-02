@@ -1,0 +1,134 @@
+{
+  "reference": "f2f52e0",
+  "note": "Exact built-in bmr-4000, one reused muted headless browser, fresh contexts in reference/working/working/reference order. Only simMs and drawMs compare CPU work, never displayed FPS.",
+  "samples": [
+    {
+      "tree": "reference",
+      "result": {
+        "meta": {
+          "version": 48,
+          "ui": 41,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+          "viewport": "1280x720",
+          "dpr": 1,
+          "date": "2026-11-01T12:09:44.799Z"
+        },
+        "results": [
+          {
+            "id": "bmr-4000",
+            "scenario": "4,000 probes, BMR firing",
+            "avgFps": 18.3,
+            "p50Ms": 50,
+            "p95Ms": 83.4,
+            "p99Ms": 100,
+            "worstMs": 116.7,
+            "slowFramePct": 94.2,
+            "simMs": 7.58,
+            "drawMs": 1.19,
+            "probes": 4000,
+            "projectiles": 0,
+            "renderer": "WebGL2",
+            "quality": 100
+          }
+        ]
+      },
+      "errors": []
+    },
+    {
+      "tree": "working",
+      "result": {
+        "meta": {
+          "version": 48,
+          "ui": 41,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+          "viewport": "1280x720",
+          "dpr": 1,
+          "date": "2026-11-01T12:10:16.490Z"
+        },
+        "results": [
+          {
+            "id": "bmr-4000",
+            "scenario": "4,000 probes, BMR firing",
+            "avgFps": 18,
+            "p50Ms": 50,
+            "p95Ms": 83.4,
+            "p99Ms": 100,
+            "worstMs": 116.7,
+            "slowFramePct": 94.9,
+            "simMs": 7.96,
+            "drawMs": 1.29,
+            "probes": 4000,
+            "projectiles": 0,
+            "renderer": "WebGL2",
+            "quality": 100
+          }
+        ]
+      },
+      "errors": []
+    },
+    {
+      "tree": "working",
+      "result": {
+        "meta": {
+          "version": 48,
+          "ui": 41,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+          "viewport": "1280x720",
+          "dpr": 1,
+          "date": "2026-11-01T12:10:47.946Z"
+        },
+        "results": [
+          {
+            "id": "bmr-4000",
+            "scenario": "4,000 probes, BMR firing",
+            "avgFps": 18.3,
+            "p50Ms": 50,
+            "p95Ms": 100,
+            "p99Ms": 100.1,
+            "worstMs": 133.3,
+            "slowFramePct": 96,
+            "simMs": 7.88,
+            "drawMs": 1.34,
+            "probes": 4000,
+            "projectiles": 0,
+            "renderer": "WebGL2",
+            "quality": 100
+          }
+        ]
+      },
+      "errors": []
+    },
+    {
+      "tree": "reference",
+      "result": {
+        "meta": {
+          "version": 48,
+          "ui": 41,
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+          "viewport": "1280x720",
+          "dpr": 1,
+          "date": "2026-11-01T12:11:19.218Z"
+        },
+        "results": [
+          {
+            "id": "bmr-4000",
+            "scenario": "4,000 probes, BMR firing",
+            "avgFps": 18.2,
+            "p50Ms": 50,
+            "p95Ms": 83.4,
+            "p99Ms": 116.7,
+            "worstMs": 133.4,
+            "slowFramePct": 93.1,
+            "simMs": 8.47,
+            "drawMs": 1.3,
+            "probes": 4000,
+            "projectiles": 0,
+            "renderer": "WebGL2",
+            "quality": 100
+          }
+        ]
+      },
+      "errors": []
+    }
+  ]
+}

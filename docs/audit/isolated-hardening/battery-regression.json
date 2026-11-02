@@ -1,0 +1,19 @@
+{
+  "reference": {
+    "phases": [],
+    "errors": [
+      "Page.evaluate: Error: Coverage prerequisite: recycled non-Battery inherited committed threat line\n    at check (eval at evaluate (:370:30), <anonymous>:3:47)\n    at eval (eval at evaluate (:370:30), <anonymous>:109:29)\n    at UtilityScript.evaluate (<anonymous>:377:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    ],
+    "digest": null
+  },
+  "working": {
+    "phases": {
+      "ownerId": 1,
+      "replacementId": 2,
+      "markers": 14,
+      "lines": 0
+    },
+    "errors": [],
+    "digest": "bf39162dcfd2059d"
+  }
+}

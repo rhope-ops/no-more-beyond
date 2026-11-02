@@ -1,13 +1,21 @@
 /* Formation AI stays on the swarm's staggered update path. Prime thinking is bounded. */
 const shieldFieldGrid=new Map(),guardCandidates=[];let shieldFieldClock=0,primeClock=0,spawningEscort=false,allowCommander=false,ignoreConvergenceShield=false,lastShieldBlocked=false;
 
+// Reconfiguration may be applied by several factory decorators. Preserve the
+// first registration's order, remove duplicates, and retire demoted roles.
+function syncProbeRegistration(list,e,active,limit){
+ const first=list.indexOf(e);
+ if(first<0){if(active&&list.length<limit)list.push(e);return;}
+ for(let i=list.length-1;i>=first;i--)if(list[i]===e&&(!active||i!==first))list.splice(i,1);
+}
+
 function configureProbe(e,type,elite=e.elite,prime=false){
  if(type===2&&shieldEnemies.length>=192&&!shieldEnemies.includes(e))type=0;const d=GAME.probes[type];if(!d||e.bossKind>=0)return e;if(e.response)responseRecycle(e);
  e.type=type;e.elite=!!elite;e.prime=!!prime;e.rankName=prime?'PRIME':elite?'ELITE':'STANDARD';e.bodyScale=e.giant?e.bodyScale:1;
  const health=d.hp*enemyHealthScale()*(elite?GAME.elites.health:1)*(prime?2.3:1)*(e.giant===2?GAME.giants.colossusHp:e.giant===1?GAME.giants.monolithHp:1);
  e.hp=e.maxHp=health;e.r=d.radius*(elite?GAME.elites.scale:1)*(e.bodyScale||1);e.speed=e.baseSpeed=d.speed*(e.giant?.45:1);e.reflector=type===2;e.shieldAngle=Math.atan2(p.y-e.y,p.x-e.x);e.shieldMax=e.reflector?(320+d.hp*.5)*enemyHealthScale()*(prime?28:elite?18:1):0;e.shieldHP=e.shieldMax;e.shieldBrokenUntil=-1;e.shieldLastHit=-20;e.stasisUntil=-1;e.stasisStacks=0;e.formation=null;e.primeState='commit';e.primeReactAt=0;e.primeReadyAt=time+2;e.primeUntil=0;e.primeThreat=0;
- if(e.reflector&&!shieldEnemies.includes(e)&&shieldEnemies.length<192)shieldEnemies.push(e);
- if(prime&&primeUnits.length<CONVERGENCE.primeLimit)primeUnits.push(e);if(elite){e.speed*=GAME.response.elite.speedMultiplier;e.baseSpeed=e.speed;}if(e.response)e.response.id=-1;responseInitEnemy(e);return e;
+ syncProbeRegistration(shieldEnemies,e,e.reflector,192);
+ syncProbeRegistration(primeUnits,e,prime,CONVERGENCE.primeLimit);if(elite){e.speed*=GAME.response.elite.speedMultiplier;e.baseSpeed=e.speed;}if(e.response)e.response.id=-1;responseInitEnemy(e);return e;
 }
 function rebuildShieldFields(){shieldFieldGrid.clear();for(let i=shieldEnemies.length-1;i>=0;i--){const e=shieldEnemies[i];if(e.hp<=0||!e.reflector){shieldEnemies.splice(i,1);continue;}if(e.shieldHP<=0||e.captured||e.emerge>0)continue;const cx=Math.floor(e.x/128),cy=Math.floor(e.y/128);for(let x=cx-1;x<=cx+1;x++)for(let y=cy-1;y<=cy+1;y++){const key=x*65536+y;let b=shieldFieldGrid.get(key);if(!b)shieldFieldGrid.set(key,b=[]);if(b.length<6)b.push(e);}}}
 function findBlockingShield(e,x,y){
@@ -80,7 +88,7 @@ function installConvergenceEnemies(){
 }
 
 /* recycle() steps from this module (formerly a wrapper layer); called in order by recycle(). */
-function recycleBeforeConvergenceEnemies(list,i,pool){if(list===enemies){const e=list[i];responseRecycle(e);const pi=primeUnits.indexOf(e);if(pi>=0)primeUnits.splice(pi,1);const si=shieldEnemies.indexOf(e);if(si>=0)shieldEnemies.splice(si,1);e.formation=null;e.prime=false;e.reflector=false;}}
+function recycleBeforeConvergenceEnemies(list,i,pool){if(list===enemies){const e=list[i];responseRecycle(e);syncProbeRegistration(primeUnits,e,false,CONVERGENCE.primeLimit);syncProbeRegistration(shieldEnemies,e,false,192);e.formation=null;e.prime=false;e.reflector=false;}}
 
 
 /* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */

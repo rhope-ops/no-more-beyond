@@ -1,0 +1,23 @@
+{
+  "working": {
+    "phases": {
+      "prime-reconfiguration-preserves-first-registration-order": {
+        "pass": true,
+        "evidence": [
+          1,
+          3
+        ]
+      },
+      "prime-registry-keeps-existing-distinct-unit-budget": {
+        "pass": true,
+        "evidence": 16
+      },
+      "shield-role-transitions-and-recycle-remove-all-references": {
+        "pass": true,
+        "evidence": true
+      }
+    },
+    "errors": [],
+    "digest": "08a82862773c4761"
+  }
+}

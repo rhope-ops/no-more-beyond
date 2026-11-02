@@ -1,0 +1,43 @@
+{
+  "working": {
+    "phases": {
+      "projectile-reuse-clears-every-live-field-and-hit-id": {
+        "pass": true,
+        "evidence": true
+      },
+      "free-list-bound-does-not-become-live-sniper-cap": {
+        "pass": true,
+        "evidence": 1800
+      },
+      "expiry-releases-projectile-and-keeps-array-order": {
+        "pass": true,
+        "evidence": true
+      },
+      "run-reset-releases-both-projectile-types": {
+        "pass": true,
+        "evidence": true
+      },
+      "nested-projectile-query-preserves-outer-order": {
+        "pass": true,
+        "evidence": [
+          1,
+          2
+        ]
+      },
+      "throwing-damage-callback-does-not-poison-later-query": {
+        "pass": true,
+        "evidence": true
+      },
+      "oldest-reflection-eviction-is-recycled-with-order-intact": {
+        "pass": true,
+        "evidence": true
+      },
+      "retention-budget-handles-fractional-and-nonfinite-tuning": {
+        "pass": true,
+        "evidence": true
+      }
+    },
+    "errors": [],
+    "digest": "20d64a4530438d4d"
+  }
+}

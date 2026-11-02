@@ -79,6 +79,19 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 ## Current task
 <!-- Overwrite this section at every handoff. -->
 
+**GPT isolated hardening completed, November 1, 2026. Branch `gpt/isolated-hardening`, PR #9 targeting `gpt/combat-systems`.**
+
+- Isolated worktree `.venv/isolated-hardening`; parent checkout/PR #8 unchanged. Baseline `371cba8`, DRN-only refactor checkpoint `f2f52e0`. Scope complete: `docs/tasks/isolated-hardening.md`; durable evidence `docs/audit/isolated-hardening/README.md`.
+- Bounded DRN object/Set reuse and first-hit query preserve exact old order; dense trace, eight contracts, 6,000-query oracle, 12,000 grid operations and strict basic/broad equivalence passed before intentional defect fixes. Controlled profiles reduce dense temporary allocations; no device FPS or capacity claim.
+- Confirmed fail-before/pass-after fixes: duplicate/demoted/recycled Prime/shield registration, recycled Battery warning-line ownership, and accumulating WebGL restoration listeners/invalid old-context texture references. Existing numerical limits and card/balance values unchanged. Unique Prime slot accounting can deliberately change late-run populations/RNG decisions within the old limits.
+- Final smoke PASS; 55 response checks; eight pool/three registry contracts; all seven broad scenarios repeated and equivalent to `371cba8`; twelve save traces and six artillery pixel phases match. Conformance 76 PASS/four MANUAL/zero blocking failures. 240-cycle response recycling repeated; large-collision fixture matches original; five native GL restores and sixty active restarts pass lifecycle checks.
+- Basic old-reference equivalence is intentionally DIFFERENT at finale: corrected `1db105cf94086246`, old `57434db69b158a82`. Causality fixture proves only restoring defective Prime handling restores the old digest; corrected repeat is stable. Do not misreport final basic EQUIVALENT. Use corrected reviewed checkpoint for future refactors.
+- Alternating rifle sim reference 7.58/8.47 vs working 7.96/7.88 ms, draw 1.19/1.30 vs 1.29/1.34; host/load noise precludes speedup claims. No continuous multi-hour soak claim.
+- Next: Claude reviews PR #9 after parent PR #8, performs Card Editor migration and merge/publication. Human readability/balance/device performance and four Force policies remain decisions. No mandatory isolated step half-done. No main push, rewrite, version bump or Card Editor/generated-copy edit.
+- Runtime: bundled Python; parent `.venv/testdeps` and `.venv/browsers` through absolute PYTHONPATH/PLAYWRIGHT_BROWSERS_PATH, PYTHONUTF8=1; parent `.venv/run_tool.py` for .mjs MIME. All browser launches headless/muted.
+
+### Previous rebuild-readiness handoff (historical)
+
 **GPT rebuild-readiness handoff, October 31, 2026. Branch `gpt/combat-systems`, PR #8 targeting `gpt/art-followups`.**
 
 - Both requested engineering blocks completed through passing changes and explicit evidence-based deferrals. Main documentation `5d6156f` merged without rewriting history. No main push. Structural baseline `a47036f`; renderer/performance reference `433a81d` (after the confirmed walking-route fix).
