@@ -40,5 +40,13 @@ def main():
    m=tracks[id];expected=np.concatenate([sf.read(ROOT/'audio/music'/id/s['assets'][layer]['file'],dtype='int16',always_2d=True)[0] for s in m['sections']])
    pcm=np.round(x*32767).astype(np.int16);assert np.array_equal(pcm,expected),id+'-'+layer
    sf.write(target/(id+'-'+layer+'.flac'),pcm,C.SR,format='FLAC',subtype='PCM_16');checks.append(id+'-'+layer)
+ for song in catalog['songs']:
+  if song['id']!='indivisible':continue
+  for version in song['versions']:
+   m=json.loads((ROOT/version['manifest']).read_text());current,_,_=C.boss_proposal(version['id'])
+   for layer,x in current.items():
+    expected=np.concatenate([sf.read(ROOT/'audio/music/indivisible'/s['assets'][layer]['file'],dtype='int16',always_2d=True)[0] for s in m['sections']])
+    pcm=np.round(x*32767).astype(np.int16);assert np.array_equal(pcm,expected),version['id']+'-'+layer
+    name='indivisible-'+version['id']+'-'+layer;sf.write(target/(name+'.flac'),pcm,C.SR,format='FLAC',subtype='PCM_16');checks.append(name)
  (target/'validation.json').write_text(json.dumps({'result':'PASS','exactPCMMatches':checks},indent=2)+'\n');print('CURRENT PART REBUILD PASS:',len(checks),'exact PCM matches')
 if __name__=='__main__':main()

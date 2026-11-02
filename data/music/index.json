@@ -44,6 +44,13 @@
       "draft": "celestial-ascendant.r1.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
+    },
+    {
+      "id": "indivisible",
+      "title": "Indivisible",
+      "draft": "indivisible.sovereign.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
     }
   ],
   "historicalCoreFixtures": [

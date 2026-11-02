@@ -33,7 +33,7 @@ async function seek(value){if(!ready)return;try{await engine.seek(Number(value))
 function render(){
  document.body.dataset.song=song.id;document.title=`${song.title} — No More Beyond Sound Workshop`;
  for(const b of document.querySelectorAll('#songs [data-song]'))b.setAttribute('aria-pressed',String(b.dataset.song===song.id));
- $('#title').textContent=song.title;$('#summary').textContent=song.summary;$('#meta').textContent=`${track.bpm} BPM · ${track.bars} BARS · ${time(track.frames/track.sampleRate)} LOOP · 7 LAYERS`;
+ $('#title').textContent=song.title;$('#summary').textContent=version.summary?song.summary+' '+version.summary:song.summary;$('#meta').textContent=`${track.bpm} BPM · ${track.bars} BARS · ${time(track.frames/track.sampleRate)} LOOP · 7 LAYERS`;
  $('#revision').innerHTML=song.versions.map(v=>`<option value="${v.id}" ${v.id===version.id?'selected':''}>${esc(v.label)}</option>`).join('');
  const changed=version.compareLayer||(song.id==='kaleidoscope'?'theme':song.id==='core-collapse'&&version.id==='reworked'?'aggression':null);
  $('#compare').hidden=!changed;$('#compare').innerHTML=changed?`<span>Compare the new ${changed==='theme'?'theme':'aggression'} in context</span><div><button data-compare="with" data-target="${changed}" aria-pressed="true">With new layer</button><button data-compare="without" data-target="${changed}" aria-pressed="false">Without it</button></div>`:'';

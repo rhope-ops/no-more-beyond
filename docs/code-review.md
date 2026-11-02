@@ -107,3 +107,5 @@ A full rewrite is not recommended: the game works, and incremental consolidation
 - [x] Full layered Jovian Mass/Great Red Silence developments and Celestial Ascendant, with original study references, portable sources and the six-song workshop. Existing songs preserved; see `docs/tasks/soundtrack-handoff.md`.
 
 - [x] Music-only follow-up: completely rebuild Great Red Silence for death/despair/dread at 104 BPM; retain the other five tracks. See `docs/tasks/soundtrack-handoff.md` and its validation reports.
+
+- [x] Music-only: three increasingly experimental Indivisible auditions with seven independent layers, proposal summaries and version switching; see `docs/tasks/indivisible-proposals.md`.

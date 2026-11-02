@@ -9,3 +9,5 @@ body[data-song=tidal-dominion]{--accent:#a8e2d5;--glow:#173b3b}.comparison{margi
 .version a[hidden]{display:none}.version #reference{margin-top:12px;font-size:11px}@media(max-width:560px){nav{grid-template-columns:1fr 1fr}nav small{display:none}nav strong{font-size:20px}nav .song-number{float:right;font-size:9px;margin-left:5px}nav button{min-height:63px}.version #reference{margin-top:0}}
 
 body[data-song=jovian-mass]{--accent:#b8cef0;--glow:#25344c}body[data-song=great-red-silence]{--accent:#e6bbb4;--glow:#493030}body[data-song=celestial-ascendant]{--accent:#f0dda9;--glow:#453c28}
+
+body[data-song=indivisible]{--accent:#f0b3ac;--glow:#452b36}

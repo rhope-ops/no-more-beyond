@@ -404,3 +404,120 @@ def despair_song():
     full = sum(mix.stems.values())
     gain = 0.8 / np.max(abs(full))
     return ({k: np.asarray(x * gain, np.float32) for k, x in mix.stems.items()}, mix, events)
+
+def boss_proposal(proposal):
+    assert proposal in ['sovereign', 'siege-mind', 'fracture-unison']
+    ix = ['sovereign', 'siege-mind', 'fracture-unison'].index(proposal)
+    mix = Mix([172, 176, 180][ix], 24)
+    b = mix.beat
+    rng = np.random.default_rng(61200 + ix)
+    events = []
+    routes = [[(26, [50, 53, 57]), (22, [46, 50, 53]), (19, [43, 50, 55]), (21, [45, 52, 57])], [(27, [51, 54, 58]), (23, [47, 51, 54]), (20, [44, 51, 56]), (22, [46, 53, 58])], [(24, [48, 51, 55]), (24, [48, 53, 55]), (20, [44, 48, 55]), (19, [43, 50, 55])]]
+
+    def drum(kind):
+        d = {'kick': 0.4, 'snare': 0.24, 'hat': 0.06, 'metal': 0.19}[kind]
+        t = np.arange(round(d * SR)) / SR
+        if kind == 'kick':
+            p = 2 * np.pi * (39 * t + 73 * 0.028 * (1 - np.exp(-t / 0.028)))
+            x = np.tanh(1.6 * np.sin(p)) * np.exp(-t / 0.12) * 0.65
+        elif kind == 'snare':
+            x = (filt(rng.normal(size=len(t)), [800, 6500], 'bandpass') * 0.3 + np.sin(2 * np.pi * 160 * t) * 0.2) * np.exp(-t / 0.055)
+        else:
+            x = filt(rng.normal(size=len(t)), [4500, 10500] if kind == 'hat' else [1100, 4300], 'bandpass') * np.exp(-t / (0.016 if kind == 'hat' else 0.055)) * 0.11
+        return x * envelope(t, d, 0.002, 0.03)
+
+    def note(layer, n, at, length, amp, pan=0, voice='string'):
+        d = length * b + 0.13
+        if voice == 'bass':
+            t = np.arange(round(d * SR)) / SR
+            p = 2 * np.pi * note_hz(n) * t
+            x = filt(np.tanh((np.sin(p) + 0.3 * np.sin(2 * p) + 0.09 * np.sin(3 * p)) * 1.35), 950) * envelope(t, d, 0.009, 0.07)
+        elif voice == 'rounded':
+            x = rounded_voice(n, d)
+        else:
+            x = string_voice(n, d, layer in ['harmony', 'space'])
+        mix.put(layer, x, at, amp, pan)
+        if layer in ['theme', 'aggression']:
+            mix.put(layer, filt(x, 1400), at + 0.375, amp * 0.12, -pan)
+        events.append({'layer': layer, 'midi': n, 'beat': at, 'beats': length})
+    for bar in range(24):
+        base = bar * 4
+        section = bar // 6
+        root, chord = routes[ix][bar // 2 % 4]
+        exposed = section == 2 and bar % 6 < 2
+        if ix == 0:
+            kicks = [0, 1.5, 2.75] if bar % 2 == 0 else [0, 0.75, 2.5, 3.5]
+            back = [2]
+        elif ix == 1:
+            kicks = [0, 0.75, 1.5, 2.5, 3.25] if bar % 2 == 0 else [0.25, 1, 2, 2.75]
+            back = [1.5, 3.5]
+        else:
+            kicks = [p for p in [0, 0.75, 1.5, 2.25, 3] if (base + p) % 3 < 0.01 or section == 3]
+            back = [2.75] if bar % 3 == 2 else [1.75]
+            if section == 3:
+                kicks = [0, 1, 2, 3]
+                back = [2]
+        if section == 0 and bar < 2:
+            kicks = [0]
+            back = []
+        if exposed:
+            kicks = [0] if bar % 2 == 0 else []
+            back = []
+        for pos in kicks:
+            mix.put('drums', drum('kick'), base + pos, 0.85)
+        for pos in back:
+            mix.put('drums', drum('snare'), base + pos, 0.9)
+        if not exposed and bar >= 2:
+            for j in range(8):
+                mix.put('drums', drum('hat'), base + j * 0.5, 0.48 if j % 2 else 0.32, (-1) ** j * 0.25)
+        pattern = [(0, 0, 0.7), (1, 0, 0.32), (1.75, 7, 0.42), (2.5, 0, 0.6), (3.5, 0, 0.25)] if ix == 0 else [(0, 0, 0.4), (0.75, 0, 0.42), (1.5, 7, 0.65), (2.5, 0, 0.4), (3.25, 0, 0.4)] if ix == 1 else [(0, 0, 1.15), (1.5, 0, 0.65), (3, 7, 0.65)]
+        for pos, offset, length in pattern:
+            if not exposed or pos == 0:
+                note('bass', root + offset, base + pos, length, 0.32 if pos == 0 else 0.24, voice='bass')
+        if bar % 2 == 0:
+            for j, n in enumerate(chord):
+                note('harmony', n, base - 0.1, 7.8, 0.14, (j - 1) * 0.42)
+        if bar >= 4 and (not exposed):
+            if ix < 2:
+                for j in [1, 3, 6, 9, 11, 14] if ix == 1 else [3, 7, 11, 15]:
+                    mix.put('drive', drum('metal' if ix else 'hat'), base + j * 0.25, 0.3 if section == 3 else 0.17, (-1) ** j * 0.55)
+            else:
+                for j in range(8):
+                    if (bar * 8 + j) % 5 == 0:
+                        mix.put('drive', drum('metal'), base + j * 0.5, 0.4, (-1) ** j * 0.5)
+        if bar % 2 == 0:
+            d = 8 * b + 0.8
+            t = np.arange(round(d * SR)) / SR
+            air = filt(rng.normal(size=len(t)), [180, 1100], 'bandpass') * 0.018
+            body = sum((np.sin(2 * np.pi * note_hz(n - 12) * t) * 0.024 for n in chord))
+            x = (body + air) * envelope(t, d, 0.4, 0.6)
+            mix.put('space', x, base, 0.8, -0.35)
+            mix.put('space', x, base + 0.4, 0.5, 0.35)
+    if ix == 0:
+        for base in [0, 32, 64]:
+            for p, n, d in [(2, 62, 1.5), (4, 69, 2.5), (8, 65, 2.5), (12, 64, 1.5), (14, 62, 3.5)]:
+                note('theme', n, base + p, d, 0.22)
+        for base in [24, 56, 80]:
+            for p, n, d in [(0, 57, 1.5), (2, 60, 1.5), (4, 62, 3)]:
+                note('aggression', n, base + p, d, 0.16, -0.12)
+    elif ix == 1:
+        for base in [0, 16, 32, 48, 64, 80]:
+            for p, n, d in [(0, 63, 0.9), (1.5, 66, 0.9), (3, 65, 0.9), (5, 63, 1.8), (8, 58, 2.8)]:
+                note('theme', n, base + p, d, 0.22, -0.1)
+            if base >= 16:
+                for p, n, d in [(0, 51, 1), (1.5, 54, 1), (3, 53, 1), (5, 51, 2)]:
+                    note('aggression', n, base + 9 + p, d, 0.13, 0.16, voice='rounded')
+    else:
+        for base in range(0, 72, 12):
+            for p, n, d in [(0, 60, 0.8), (1, 67, 0.8), (2, 63, 1.5), (6, 60, 2.4)]:
+                note('theme', n, base + p, d, 0.21, -0.08)
+            if base not in [0, 48]:
+                for p, n in [(0, 48), (2.5, 55), (5, 51)]:
+                    note('aggression', n, base + 3 + p, 1.8, 0.13, 0.18, voice='rounded')
+        for base in [72, 84]:
+            for p, n, d in [(0, 60, 2.6), (3, 67, 2.6), (6, 63, 2.6), (9, 60, 2.5)]:
+                note('theme', n, base + p, d, 0.28)
+                note('aggression', n - 12, base + p, d, 0.14)
+    full = sum(mix.stems.values())
+    gain = 0.82 / np.max(abs(full))
+    return ({k: np.asarray(x * gain, np.float32) for k, x in mix.stems.items()}, mix, events)

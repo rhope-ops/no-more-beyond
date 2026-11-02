@@ -1,3 +1,5 @@
+**Indivisible proposals added:** seven-song workshop, with Sovereign, Siege Mind and Fracture / Unison selectable under Indivisible. All are compact listening drafts; no game integration. See `docs/tasks/indivisible-proposals.md` for current counts and remaining work.
+
 **Great Red Silence r2:** fully recomposed at 104 BPM for death, despair and dread; all seven layers replaced. The other five songs are unchanged. See the current soundtrack handoff and `workshop/red-descent.json`.
 
 # Soundtrack and layer workshop

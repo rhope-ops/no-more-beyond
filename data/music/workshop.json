@@ -519,6 +519,161 @@
           }
         }
       ]
+    },
+    {
+      "id": "indivisible",
+      "title": "Indivisible",
+      "tagline": "Final showdown \u00b7 three increasingly experimental proposals",
+      "summary": "One overwhelming machine, one voice trying to break free. Three compact seven-layer directions for the final boss; select a proposal to compare before developing a full encounter score.",
+      "chapters": [
+        "Emergence",
+        "The machine speaks",
+        "Enclosure / exposed",
+        "Convergence / return"
+      ],
+      "layers": {
+        "drums": {
+          "label": "Impact drums",
+          "sound": "Heavy impacts and a clear underlying combat pulse."
+        },
+        "bass": {
+          "label": "Bass engine",
+          "sound": "Low articulated roots and fifths anchor the pattern."
+        },
+        "harmony": {
+          "label": "Harmonic mass",
+          "sound": "Sustained, overlapping minor voicings."
+        },
+        "theme": {
+          "label": "Boss motif",
+          "sound": "A deliberate recurring boss phrase; compare its treatment between proposals."
+        },
+        "aggression": {
+          "label": "Rising answer",
+          "sound": "An independent answering voice: rising, interlocking or converging."
+        },
+        "drive": {
+          "label": "Urgency percussion",
+          "sound": "Additional accents and subdivisions; removable without losing the main beat."
+        },
+        "space": {
+          "label": "Machine horizon",
+          "sound": "Diffuse low resonance and unpitched air."
+        }
+      },
+      "versions": [
+        {
+          "id": "sovereign",
+          "label": "1 \u00b7 Sovereign",
+          "summary": "The clearest anthem: 172 BPM, massive half-time impacts, a D\u2013A\u2013F\u2013E\u2013D boss statement and an ascending answer. Broad harmony and a fast bass engine frame a direct final confrontation.",
+          "manifest": "data/music/indivisible.sovereign.json",
+          "download": "audio/music/audition/indivisible-sovereign-full.mp3",
+          "stems": {
+            "drums": {
+              "download": "audio/music/audition/indivisible-sovereign-drums.flac",
+              "firstSound": 0.0
+            },
+            "bass": {
+              "download": "audio/music/audition/indivisible-sovereign-bass.flac",
+              "firstSound": 0.0
+            },
+            "harmony": {
+              "download": "audio/music/audition/indivisible-sovereign-harmony.flac",
+              "firstSound": 0.0
+            },
+            "theme": {
+              "download": "audio/music/audition/indivisible-sovereign-theme.flac",
+              "firstSound": 0.6992290249433106
+            },
+            "aggression": {
+              "download": "audio/music/audition/indivisible-sovereign-aggression.flac",
+              "firstSound": 8.372607709750566
+            },
+            "drive": {
+              "download": "audio/music/audition/indivisible-sovereign-drive.flac",
+              "firstSound": 5.843219954648526
+            },
+            "space": {
+              "download": "audio/music/audition/indivisible-sovereign-space.flac",
+              "firstSound": 0.0
+            }
+          }
+        },
+        {
+          "id": "siege-mind",
+          "label": "2 \u00b7 Siege Mind",
+          "summary": "More experimental: 176 BPM, displaced 3+3+2 accents and a fixed E-flat motif answered by a delayed lower-register cell. Interlocking parts suggest a machine coordinating around the player.",
+          "manifest": "data/music/indivisible.siege-mind.json",
+          "download": "audio/music/audition/indivisible-siege-mind-full.mp3",
+          "stems": {
+            "drums": {
+              "download": "audio/music/audition/indivisible-siege-mind-drums.flac",
+              "firstSound": 0.00013605442176870748
+            },
+            "bass": {
+              "download": "audio/music/audition/indivisible-siege-mind-bass.flac",
+              "firstSound": 0.0
+            },
+            "harmony": {
+              "download": "audio/music/audition/indivisible-siege-mind-harmony.flac",
+              "firstSound": 0.0
+            },
+            "theme": {
+              "download": "audio/music/audition/indivisible-siege-mind-theme.flac",
+              "firstSound": 0.0004761904761904762
+            },
+            "aggression": {
+              "download": "audio/music/audition/indivisible-siege-mind-aggression.flac",
+              "firstSound": 0.0
+            },
+            "drive": {
+              "download": "audio/music/audition/indivisible-siege-mind-drive.flac",
+              "firstSound": 0.001179138321995465
+            },
+            "space": {
+              "download": "audio/music/audition/indivisible-siege-mind-space.flac",
+              "firstSound": 0.0
+            }
+          }
+        },
+        {
+          "id": "fracture-unison",
+          "label": "3 \u00b7 Fracture / Unison",
+          "summary": "Most experimental: 180 BPM, three-beat phrases and five-eighth percussion accents cross a steady combat clock. Exposed gaps break the machinery apart before the final six bars converge into broad unison.",
+          "manifest": "data/music/indivisible.fracture-unison.json",
+          "download": "audio/music/audition/indivisible-fracture-unison-full.mp3",
+          "stems": {
+            "drums": {
+              "download": "audio/music/audition/indivisible-fracture-unison-drums.flac",
+              "firstSound": 4.5351473922902495e-05
+            },
+            "bass": {
+              "download": "audio/music/audition/indivisible-fracture-unison-bass.flac",
+              "firstSound": 0.0
+            },
+            "harmony": {
+              "download": "audio/music/audition/indivisible-fracture-unison-harmony.flac",
+              "firstSound": 0.0
+            },
+            "theme": {
+              "download": "audio/music/audition/indivisible-fracture-unison-theme.flac",
+              "firstSound": 0.0
+            },
+            "aggression": {
+              "download": "audio/music/audition/indivisible-fracture-unison-aggression.flac",
+              "firstSound": 0.0
+            },
+            "drive": {
+              "download": "audio/music/audition/indivisible-fracture-unison-drive.flac",
+              "firstSound": 5.833537414965987
+            },
+            "space": {
+              "download": "audio/music/audition/indivisible-fracture-unison-space.flac",
+              "firstSound": 0.0
+            }
+          }
+        }
+      ]
     }
   ]
 }

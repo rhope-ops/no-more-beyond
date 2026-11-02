@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 1,
+  "id": "indivisible",
+  "title": "Indivisible",
+  "revision": "siege-mind-proposal-r1",
+  "parentRevision": null,
+  "status": "draft",
+  "bpm": 176,
+  "bars": 24,
+  "sampleRate": 44100,
+  "frames": 1443273,
+  "assetBase": "../../audio/music/indivisible/",
+  "layers": [
+    {
+      "id": "drums",
+      "label": "Impact drums",
+      "role": "foundation",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.8026737570762634,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.6,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "bass",
+      "label": "Bass engine",
+      "role": "foundation",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.2099784016609192,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0.2,
+          "cards": 0.2,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "harmony",
+      "label": "Harmonic mass",
+      "role": "foundation",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.1377827674150467,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0.2,
+          "cards": 0.2,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "theme",
+      "label": "Boss motif",
+      "role": "theme",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.06670356541872025,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "aggression",
+      "label": "Rising answer",
+      "role": "aggression",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.0668690875172615,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            0.25
+          ],
+          [
+            0.5,
+            0.65
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "drive",
+      "label": "Urgency percussion",
+      "role": "pressure",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.04538716748356819,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.6,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.5,
+            0
+          ],
+          [
+            0.75,
+            0.55
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "space",
+      "label": "Machine horizon",
+      "role": "atmosphere",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.08791353553533554,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0.2,
+          "cards": 0.2,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "section-0",
+      "startFrame": 0,
+      "endFrame": 360818,
+      "assets": {
+        "drums": {
+          "file": "siege-mind-drums-0-f8bc7b722d44.flac",
+          "frames": 360818,
+          "bytes": 261784,
+          "sha256": "f8bc7b722d4423c90472cb7255a9c21b524cb33d587f316598e8296d3954869d"
+        },
+        "bass": {
+          "file": "siege-mind-bass-0-382cd9d18ed3.flac",
+          "frames": 360818,
+          "bytes": 84052,
+          "sha256": "382cd9d18ed3b085980f62a4e33f7595a578e0c595efc8048154ae5f5007aaff"
+        },
+        "harmony": {
+          "file": "siege-mind-harmony-0-fc190990b5fd.flac",
+          "frames": 360818,
+          "bytes": 242466,
+          "sha256": "fc190990b5fdbd4ddca50f5c74b67c793fa794825fe81fe602362d58459e6f34"
+        },
+        "theme": {
+          "file": "siege-mind-theme-0-77b5f1b07d4c.flac",
+          "frames": 360818,
+          "bytes": 194052,
+          "sha256": "77b5f1b07d4cb02c7c3999dcd6e2a2636aa4eff64beb7e65327969a6cf4ee0a1"
+        },
+        "aggression": {
+          "file": "siege-mind-aggression-0-6ae27da99afb.flac",
+          "frames": 360818,
+          "bytes": 7448,
+          "sha256": "6ae27da99afb0e1ae84085bb9153bf33801e329f6165d0b12f387b4535799359"
+        },
+        "drive": {
+          "file": "siege-mind-drive-0-d05f5be49d43.flac",
+          "frames": 360818,
+          "bytes": 111479,
+          "sha256": "d05f5be49d4375138656f80786bbefad012b2909a618e89c516e67b7af68ebc1"
+        },
+        "space": {
+          "file": "siege-mind-space-0-33ba75c0182b.flac",
+          "frames": 360818,
+          "bytes": 326375,
+          "sha256": "33ba75c0182b47872baee8f90120ff4eeded965a8967166382321d67e90236e7"
+        }
+      }
+    },
+    {
+      "id": "section-1",
+      "startFrame": 360818,
+      "endFrame": 721636,
+      "assets": {
+        "drums": {
+          "file": "siege-mind-drums-1-b3e5091b43a5.flac",
+          "frames": 360818,
+          "bytes": 373887,
+          "sha256": "b3e5091b43a5bbf4bc77b30b7ab8f4e1f0e8db9257d650cd6f3cf058238cf576"
+        },
+        "bass": {
+          "file": "siege-mind-bass-1-142b28dd51ad.flac",
+          "frames": 360818,
+          "bytes": 84212,
+          "sha256": "142b28dd51ad49c2ab9a4199c84904b7491e7e9f9963492a1f75caf5f70a9475"
+        },
+        "harmony": {
+          "file": "siege-mind-harmony-1-52c2b39b0285.flac",
+          "frames": 360818,
+          "bytes": 243406,
+          "sha256": "52c2b39b02859c573e00c0587db969d0fcc20af22f89d6f2f8c8a39ab5abbe96"
+        },
+        "theme": {
+          "file": "siege-mind-theme-1-9c05b4c36b71.flac",
+          "frames": 360818,
+          "bytes": 152912,
+          "sha256": "9c05b4c36b711a19efe546dd69e6fd244f6cf0fb8bece35c9eaeb160f22c9f8d"
+        },
+        "aggression": {
+          "file": "siege-mind-aggression-1-0f38ce361bc0.flac",
+          "frames": 360818,
+          "bytes": 135820,
+          "sha256": "0f38ce361bc03c7d9f17124863804a3dfba79c5b672de615676720e2523dbba8"
+        },
+        "drive": {
+          "file": "siege-mind-drive-1-b5b69b96b518.flac",
+          "frames": 360818,
+          "bytes": 329237,
+          "sha256": "b5b69b96b5180832b0fae496c1a1e12e8a85314b85d5777a7415edaa9f984ae4"
+        },
+        "space": {
+          "file": "siege-mind-space-1-ffc5440420cb.flac",
+          "frames": 360818,
+          "bytes": 326167,
+          "sha256": "ffc5440420cbedd8cdbd56eb38053247450e83a40d04362fe76751ce8a7a0f24"
+        }
+      }
+    },
+    {
+      "id": "section-2",
+      "startFrame": 721636,
+      "endFrame": 1082455,
+      "assets": {
+        "drums": {
+          "file": "siege-mind-drums-2-f85b7c4f1581.flac",
+          "frames": 360819,
+          "bytes": 258103,
+          "sha256": "f85b7c4f15815faf444840d61734ff61c61cc03240fbebe37454e3694f3e07f1"
+        },
+        "bass": {
+          "file": "siege-mind-bass-2-8b5bdb045c33.flac",
+          "frames": 360819,
+          "bytes": 62969,
+          "sha256": "8b5bdb045c332c0fa28474d3593a9826c9cbe27041524436266b7f9397d80494"
+        },
+        "harmony": {
+          "file": "siege-mind-harmony-2-0fb8e8e906f9.flac",
+          "frames": 360819,
+          "bytes": 243980,
+          "sha256": "0fb8e8e906f9d4a44de5a3a7dc66ebff27727132566b78a08c3a620b7f921cbe"
+        },
+        "theme": {
+          "file": "siege-mind-theme-2-1586f7827a21.flac",
+          "frames": 360819,
+          "bytes": 193992,
+          "sha256": "1586f7827a213c013e1b57e67ecc327029eec90644402afdfecb407c1c3c9187"
+        },
+        "aggression": {
+          "file": "siege-mind-aggression-2-b20ffd968c6c.flac",
+          "frames": 360819,
+          "bytes": 77188,
+          "sha256": "b20ffd968c6c9d0a6d87f485681f718ff67502d22a59643e4c0abce3a9bdeaba"
+        },
+        "drive": {
+          "file": "siege-mind-drive-2-c8bf26ede751.flac",
+          "frames": 360819,
+          "bytes": 220104,
+          "sha256": "c8bf26ede7512daac7d7146b63dfcd3f3f72986ba199250fc70eb7671a6aff0c"
+        },
+        "space": {
+          "file": "siege-mind-space-2-284b202214a3.flac",
+          "frames": 360819,
+          "bytes": 326052,
+          "sha256": "284b202214a396f6dfef24914f602e9284d85948e6954252c348c37e7d1567c2"
+        }
+      }
+    },
+    {
+      "id": "section-3",
+      "startFrame": 1082455,
+      "endFrame": 1443273,
+      "assets": {
+        "drums": {
+          "file": "siege-mind-drums-3-c53b3d2ca286.flac",
+          "frames": 360818,
+          "bytes": 373964,
+          "sha256": "c53b3d2ca2860cac269e8dd7d7f2f1bc017afcf46bd011b51255088765ff1ee2"
+        },
+        "bass": {
+          "file": "siege-mind-bass-3-9dd96f9d3a88.flac",
+          "frames": 360818,
+          "bytes": 82661,
+          "sha256": "9dd96f9d3a88ca2e9829b26bf1382baae428c16355e4c08ee2ed0a258026f7fb"
+        },
+        "harmony": {
+          "file": "siege-mind-harmony-3-5fbc418e40fe.flac",
+          "frames": 360818,
+          "bytes": 242326,
+          "sha256": "5fbc418e40fe38cfbbbf6942f5ed5a54c619db29243352491c085543763a5e19"
+        },
+        "theme": {
+          "file": "siege-mind-theme-3-b18b4036535a.flac",
+          "frames": 360818,
+          "bytes": 153014,
+          "sha256": "b18b4036535a40c286793806a162df905a909bda024c97d8ccf471577127e3c2"
+        },
+        "aggression": {
+          "file": "siege-mind-aggression-3-899a8b5ad1aa.flac",
+          "frames": 360818,
+          "bytes": 135600,
+          "sha256": "899a8b5ad1aad7fcbd8086a283c8fd23ab13aa0616ed5b3ee3a83b88380143b1"
+        },
+        "drive": {
+          "file": "siege-mind-drive-3-ea13efa0430f.flac",
+          "frames": 360818,
+          "bytes": 372776,
+          "sha256": "ea13efa0430f2c38bb4952ddcb61abc99908d7cffbfffc648413ca441d23390a"
+        },
+        "space": {
+          "file": "siege-mind-space-3-740feb4f9dbf.flac",
+          "frames": 360818,
+          "bytes": 325785,
+          "sha256": "740feb4f9dbf0c7397c1aa981941f21e0ff748d3204e293423f4ea8d1fbb4f0b"
+        }
+      }
+    }
+  ],
+  "transition": {
+    "fadeInSeconds": 0.35,
+    "fadeOutSeconds": 0.2,
+    "smoothingSeconds": 1.25,
+    "quantizeBeats": 4,
+    "deadband": 0.05,
+    "holdSeconds": 1.5
+  },
+  "notes": "Compact 24-bar direction audition, not the complete encounter score. More experimental: 176 BPM, displaced 3+3+2 accents and a fixed E-flat motif answered by a delayed lower-register cell. Interlocking parts suggest a machine coordinating around the player. All original synthesis, no horns or recording samples; circular effect tails."
+}

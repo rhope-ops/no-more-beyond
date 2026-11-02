@@ -1,4 +1,4 @@
-"""Muted local browser checks for the six-song listening workshop."""
+"""Muted local browser checks for the seven-song listening workshop."""
 from pathlib import Path
 from urllib.parse import urljoin
 import functools,http.server,json,mimetypes,threading
@@ -15,7 +15,7 @@ with sync_playwright() as p:
  page=browser.new_page(viewport={'width':1280,'height':1000});errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.add_init_script('''window.__starts=[];const original=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...args){window.__starts.push(args[0]);return original.apply(this,args)}''')
  page.goto(url+'/previews/sound-workshop/?song=isolation');page.wait_for_function("document.querySelector('#play').disabled===false")
- assert page.locator('#songs [data-song]').count()==6
+ assert page.locator('#songs [data-song]').count()==7
  assert page.locator('[data-layer]').count()==7
  assert page.locator('textarea').count()==0
  assert page.get_by_role('heading',name='Refracted theme',exact=False).count()==1
@@ -84,6 +84,25 @@ with sync_playwright() as p:
    assert page.locator('#reference').is_visible();assert page.request.get(urljoin(url+'/',page.locator('#reference').get_attribute('href'))).ok
   else:assert not page.locator('#reference').is_visible()
  page.screenshot(path=str(ROOT/'docs/music/workshop/workshop-heavens.png'),full_page=True)
+ page.locator('#songs [data-song=indivisible]').click()
+ page.wait_for_function("document.querySelector('#title').textContent==='Indivisible' && !document.querySelector('#play').disabled")
+ for proposal in ['sovereign','siege-mind','fracture-unison']:
+  page.locator('#revision').select_option(proposal)
+  page.wait_for_function("p=>!document.querySelector('#play').disabled && document.querySelector('#revision').value===p",arg=proposal)
+  assert page.locator('[data-layer]').count()==7
+  assert page.locator('#summary').inner_text().find({'sovereign':'clearest anthem','siege-mind':'More experimental','fracture-unison':'Most experimental'}[proposal])>=0
+  assert page.get_by_role('button',name='Play',exact=True).is_visible()
+  page.get_by_role('button',name='Hear Boss motif alone',exact=True).click()
+  page.wait_for_function("document.querySelector('#status').textContent.startsWith('Playing.')")
+  assert page.locator('#count').inner_text()=='1 / 7 layers'
+  page.get_by_role('button',name='Pause',exact=True).click();page.get_by_role('button',name='Reset mix',exact=True).click()
+  page.locator('#seek').evaluate("e=>{e.value=Number(e.max)-1;e.dispatchEvent(new Event('change',{bubbles:true}))}")
+  page.get_by_role('button',name='Play',exact=True).click();page.wait_for_timeout(2400)
+  assert float(page.locator('#seek').input_value())<5
+  page.get_by_role('button',name='Pause',exact=True).click()
+  assert not page.locator('#reference').is_visible()
+ page.screenshot(path=str(ROOT/'docs/music/workshop/workshop-indivisible.png'),full_page=True)
+
  page.set_viewport_size({'width':390,'height':844});page.screenshot(path=str(ROOT/'docs/music/workshop/workshop-mobile.png'),full_page=True)
  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'Mobile overflow'
  for song in json.loads((ROOT/'data/music/workshop.json').read_text())['songs']:
@@ -93,7 +112,7 @@ with sync_playwright() as p:
  assert page.request.get(url+'/catalog.json').status==404
  assert page.request.get(url+'/study-02.html').status==404
  assert not errors,errors
- result={'result':'PASS','songs':6,'layersPerSong':7,'musicVersions':7,'pageErrors':errors,'checked':['Kaleidoscope theme hear-alone','solo/mute/level/reset','all four presets','pause/cards/Chrono preview','paused seeking','synchronized seven-source start times','48-second wrap','Core Collapse original and revised aggression playback','track switching stops old playback','section jumps','desktop/mobile layout','all full-mix and layer downloads','obsolete catalog/study URLs removed','renamed Isolation URL opens Kaleidoscope','with/without replacement layer comparison','Tidal Dominion solo playback and loop wrap','all three new songs: seven-layer playback, solos and loop wraps','original Jovian reference downloads'],'limitation':'Muted browser checks verify decoding and controls, not subjective listening.'}
+ result={'result':'PASS','songs':7,'layersPerSong':7,'musicVersions':10,'pageErrors':errors,'checked':['Kaleidoscope theme hear-alone','solo/mute/level/reset','all four presets','pause/cards/Chrono preview','paused seeking','synchronized seven-source start times','48-second wrap','Core Collapse original and revised aggression playback','track switching stops old playback','section jumps','desktop/mobile layout','all full-mix and layer downloads','obsolete catalog/study URLs removed','renamed Isolation URL opens Kaleidoscope','with/without replacement layer comparison','Tidal Dominion solo playback and loop wrap','all three new songs: seven-layer playback, solos and loop wraps','original Jovian reference downloads','all three boss proposals: summaries, version switching, motif solos and loop wraps'],'limitation':'Muted browser checks verify decoding and controls, not subjective listening.'}
  (ROOT/'docs/music/workshop/workshop-browser.json').write_text(json.dumps(result,indent=2)+'\n');print('WORKSHOP BROWSER PASS',json.dumps(result))
  browser.close()
 server.shutdown()

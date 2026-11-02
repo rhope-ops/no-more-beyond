@@ -1,3 +1,5 @@
+**Current extension:** Indivisible adds three increasingly experimental boss proposals under one entry. See [indivisible-proposals.md](indivisible-proposals.md). Current catalog: seven songs / ten versions; 256 active sections, 80 full-mix/layer downloads plus two references; audit 264 assets / twelve manifests; 58 reproducible parts. Existing six songs are unchanged. Six-track figures below describe the preceding checkpoint.
+
 # Six-track soundtrack handoff — November 1, 2026
 
 Branch `gpt/core-collapse-music`, PR #10. The current review catalog is `data/music/workshop.json`; historical Core fixtures are not current listening recommendations.

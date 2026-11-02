@@ -1,6 +1,6 @@
 {
   "result": "PASS",
-  "verifiedAssets": 180,
+  "verifiedAssets": 264,
   "manifests": [
     "celestial-ascendant.r1.json",
     "core-collapse.draft.json",
@@ -8,6 +8,9 @@
     "core-collapse.surge-original.json",
     "core-collapse.surge-reworked.json",
     "great-red-silence.r2.json",
+    "indivisible.fracture-unison.json",
+    "indivisible.siege-mind.json",
+    "indivisible.sovereign.json",
     "jovian-mass.r1.json",
     "kaleidoscope.r3.json",
     "tidal-dominion.r1.json"
@@ -589,6 +592,510 @@
       "frames": 814154,
       "channels": 2,
       "bytes": 929229
+    },
+    "indivisible/fracture-unison-drums-0-2067efd5c0fb.flac": {
+      "sha256": "2067efd5c0fb45a9aa2edf006420adde5c1466b5de12a080283f09daef1735a5",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 210138
+    },
+    "indivisible/fracture-unison-bass-0-329b84a39e90.flac": {
+      "sha256": "329b84a39e907c786ecd408bd3d3dbefd4b52931f3d4332576e2545c0ddc1d87",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 75258
+    },
+    "indivisible/fracture-unison-harmony-0-f4f39496d082.flac": {
+      "sha256": "f4f39496d0829f0e3df0e881c509229a7ca9fe8fb026efe7278b4dc340bc93a1",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 235360
+    },
+    "indivisible/fracture-unison-theme-0-f1ae1bd5fbf1.flac": {
+      "sha256": "f1ae1bd5fbf166f361aa8dd7ea486bf8eedb3eb30cec5314a0a8e4ecf9745d9f",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 150824
+    },
+    "indivisible/fracture-unison-aggression-0-035259ff50b6.flac": {
+      "sha256": "035259ff50b6ba457f0d8af258c66fa2f44e3e6c8b5aad995005747a13189118",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 69423
+    },
+    "indivisible/fracture-unison-drive-0-afbb420cb0da.flac": {
+      "sha256": "afbb420cb0da94c8ac5e875e13431307ad44feefcbccac4d1293a4c3d14c8973",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 35441
+    },
+    "indivisible/fracture-unison-space-0-aded1bb82cbb.flac": {
+      "sha256": "aded1bb82cbbe0c3892af1ec22162dd189ff8621ef64374e81792a506c356b4b",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 311401
+    },
+    "indivisible/fracture-unison-drums-1-47ba901c417f.flac": {
+      "sha256": "47ba901c417ff826a636b8b7a37ff9ccea345faac52350560f3cec0acaafea47",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 302189
+    },
+    "indivisible/fracture-unison-bass-1-805be4043a8a.flac": {
+      "sha256": "805be4043a8ad41f16d1d7404ed25e9f29ce41bd14bba9311825176259b907c8",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 75004
+    },
+    "indivisible/fracture-unison-harmony-1-32b093eff847.flac": {
+      "sha256": "32b093eff8476e65e943b6feef80fd235a29546ade94fc7064739e5b31800c3d",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 235491
+    },
+    "indivisible/fracture-unison-theme-1-35c47fac155e.flac": {
+      "sha256": "35c47fac155e2ca796404b1034de6967028e21c148bee63372af0e07843b7098",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 150757
+    },
+    "indivisible/fracture-unison-aggression-1-f4aced074caa.flac": {
+      "sha256": "f4aced074caa2d7b8751a74898ed458a3d77729d19478cb86ebfd80399ae6897",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 135872
+    },
+    "indivisible/fracture-unison-drive-1-c3ef9d750676.flac": {
+      "sha256": "c3ef9d7506768133926a34caa7f1e1f6e1f44f6f62319acd21fe15948ddec9db",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 113966
+    },
+    "indivisible/fracture-unison-space-1-9dc2fc722fdb.flac": {
+      "sha256": "9dc2fc722fdb3beef2c63bfa2c35cb57b5f4470b3f24caaa28122ebfb3ef6670",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 311261
+    },
+    "indivisible/fracture-unison-drums-2-3bff70f69afd.flac": {
+      "sha256": "3bff70f69afd2bd9f844cb7878d351a109c7dad41613c59f4e949a04e4afaf36",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 205610
+    },
+    "indivisible/fracture-unison-bass-2-6810f19eaced.flac": {
+      "sha256": "6810f19eaced934b036891f48947e4f56e2c092e85b07170a8a4fbde0fa8c044",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 60981
+    },
+    "indivisible/fracture-unison-harmony-2-75a2ecb56127.flac": {
+      "sha256": "75a2ecb5612717e7a467b803cac0dd99ae04c92cf6c8119896e0956037d20797",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 234670
+    },
+    "indivisible/fracture-unison-theme-2-35c47fac155e.flac": {
+      "sha256": "35c47fac155e2ca796404b1034de6967028e21c148bee63372af0e07843b7098",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 150757
+    },
+    "indivisible/fracture-unison-aggression-2-62766571fa07.flac": {
+      "sha256": "62766571fa07dbeeb3f48f60f3992fa43a080e34f201499f259c9505abbd9fdf",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 68548
+    },
+    "indivisible/fracture-unison-drive-2-ca7b021e00b7.flac": {
+      "sha256": "ca7b021e00b70db0c5c7c8f89cc2aa16b43d384b1f365fba80a21c9cd94213a6",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 72067
+    },
+    "indivisible/fracture-unison-space-2-f1a7f1c85d38.flac": {
+      "sha256": "f1a7f1c85d38147364d66566033eef1673954f20538b90ea3d6e0368f1dbcf39",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 311240
+    },
+    "indivisible/fracture-unison-drums-3-b1caaa562d81.flac": {
+      "sha256": "b1caaa562d8141d872f7481dae48dc0397d93f89651539fc959cdd2dca7f26e6",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 332365
+    },
+    "indivisible/fracture-unison-bass-3-563d4ff6f1d7.flac": {
+      "sha256": "563d4ff6f1d71c36fe3953e5e47c498810d7ffaf1736838b656f6ef327cc7762",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 74527
+    },
+    "indivisible/fracture-unison-harmony-3-378d603a0a32.flac": {
+      "sha256": "378d603a0a320f4db0decc90497df36bc3ec987967041f170184e7a29af00c57",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 235009
+    },
+    "indivisible/fracture-unison-theme-3-4d0e455b7cf2.flac": {
+      "sha256": "4d0e455b7cf273745a9e36f8c284967acc45d93b83ddf4f7d30f870fe36163e1",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 134954
+    },
+    "indivisible/fracture-unison-aggression-3-96ca9c64d3d5.flac": {
+      "sha256": "96ca9c64d3d5f5d76bdaebcc485301f6e0bc9af89180abed348a652d8c7b8c7f",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 111523
+    },
+    "indivisible/fracture-unison-drive-3-a605bb770db5.flac": {
+      "sha256": "a605bb770db52a7fb889a59a4d43454f2446ca8cb89107be00042b3ab37016fe",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 115281
+    },
+    "indivisible/fracture-unison-space-3-a70e8f494294.flac": {
+      "sha256": "a70e8f4942945c692cf60935b8bc35ca65237917baf7f0c38894255b6b0c245f",
+      "frames": 352800,
+      "channels": 2,
+      "bytes": 311413
+    },
+    "indivisible/siege-mind-drums-0-f8bc7b722d44.flac": {
+      "sha256": "f8bc7b722d4423c90472cb7255a9c21b524cb33d587f316598e8296d3954869d",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 261784
+    },
+    "indivisible/siege-mind-bass-0-382cd9d18ed3.flac": {
+      "sha256": "382cd9d18ed3b085980f62a4e33f7595a578e0c595efc8048154ae5f5007aaff",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 84052
+    },
+    "indivisible/siege-mind-harmony-0-fc190990b5fd.flac": {
+      "sha256": "fc190990b5fdbd4ddca50f5c74b67c793fa794825fe81fe602362d58459e6f34",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 242466
+    },
+    "indivisible/siege-mind-theme-0-77b5f1b07d4c.flac": {
+      "sha256": "77b5f1b07d4cb02c7c3999dcd6e2a2636aa4eff64beb7e65327969a6cf4ee0a1",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 194052
+    },
+    "indivisible/siege-mind-aggression-0-6ae27da99afb.flac": {
+      "sha256": "6ae27da99afb0e1ae84085bb9153bf33801e329f6165d0b12f387b4535799359",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 7448
+    },
+    "indivisible/siege-mind-drive-0-d05f5be49d43.flac": {
+      "sha256": "d05f5be49d4375138656f80786bbefad012b2909a618e89c516e67b7af68ebc1",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 111479
+    },
+    "indivisible/siege-mind-space-0-33ba75c0182b.flac": {
+      "sha256": "33ba75c0182b47872baee8f90120ff4eeded965a8967166382321d67e90236e7",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 326375
+    },
+    "indivisible/siege-mind-drums-1-b3e5091b43a5.flac": {
+      "sha256": "b3e5091b43a5bbf4bc77b30b7ab8f4e1f0e8db9257d650cd6f3cf058238cf576",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 373887
+    },
+    "indivisible/siege-mind-bass-1-142b28dd51ad.flac": {
+      "sha256": "142b28dd51ad49c2ab9a4199c84904b7491e7e9f9963492a1f75caf5f70a9475",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 84212
+    },
+    "indivisible/siege-mind-harmony-1-52c2b39b0285.flac": {
+      "sha256": "52c2b39b02859c573e00c0587db969d0fcc20af22f89d6f2f8c8a39ab5abbe96",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 243406
+    },
+    "indivisible/siege-mind-theme-1-9c05b4c36b71.flac": {
+      "sha256": "9c05b4c36b711a19efe546dd69e6fd244f6cf0fb8bece35c9eaeb160f22c9f8d",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 152912
+    },
+    "indivisible/siege-mind-aggression-1-0f38ce361bc0.flac": {
+      "sha256": "0f38ce361bc03c7d9f17124863804a3dfba79c5b672de615676720e2523dbba8",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 135820
+    },
+    "indivisible/siege-mind-drive-1-b5b69b96b518.flac": {
+      "sha256": "b5b69b96b5180832b0fae496c1a1e12e8a85314b85d5777a7415edaa9f984ae4",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 329237
+    },
+    "indivisible/siege-mind-space-1-ffc5440420cb.flac": {
+      "sha256": "ffc5440420cbedd8cdbd56eb38053247450e83a40d04362fe76751ce8a7a0f24",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 326167
+    },
+    "indivisible/siege-mind-drums-2-f85b7c4f1581.flac": {
+      "sha256": "f85b7c4f15815faf444840d61734ff61c61cc03240fbebe37454e3694f3e07f1",
+      "frames": 360819,
+      "channels": 2,
+      "bytes": 258103
+    },
+    "indivisible/siege-mind-bass-2-8b5bdb045c33.flac": {
+      "sha256": "8b5bdb045c332c0fa28474d3593a9826c9cbe27041524436266b7f9397d80494",
+      "frames": 360819,
+      "channels": 2,
+      "bytes": 62969
+    },
+    "indivisible/siege-mind-harmony-2-0fb8e8e906f9.flac": {
+      "sha256": "0fb8e8e906f9d4a44de5a3a7dc66ebff27727132566b78a08c3a620b7f921cbe",
+      "frames": 360819,
+      "channels": 2,
+      "bytes": 243980
+    },
+    "indivisible/siege-mind-theme-2-1586f7827a21.flac": {
+      "sha256": "1586f7827a213c013e1b57e67ecc327029eec90644402afdfecb407c1c3c9187",
+      "frames": 360819,
+      "channels": 2,
+      "bytes": 193992
+    },
+    "indivisible/siege-mind-aggression-2-b20ffd968c6c.flac": {
+      "sha256": "b20ffd968c6c9d0a6d87f485681f718ff67502d22a59643e4c0abce3a9bdeaba",
+      "frames": 360819,
+      "channels": 2,
+      "bytes": 77188
+    },
+    "indivisible/siege-mind-drive-2-c8bf26ede751.flac": {
+      "sha256": "c8bf26ede7512daac7d7146b63dfcd3f3f72986ba199250fc70eb7671a6aff0c",
+      "frames": 360819,
+      "channels": 2,
+      "bytes": 220104
+    },
+    "indivisible/siege-mind-space-2-284b202214a3.flac": {
+      "sha256": "284b202214a396f6dfef24914f602e9284d85948e6954252c348c37e7d1567c2",
+      "frames": 360819,
+      "channels": 2,
+      "bytes": 326052
+    },
+    "indivisible/siege-mind-drums-3-c53b3d2ca286.flac": {
+      "sha256": "c53b3d2ca2860cac269e8dd7d7f2f1bc017afcf46bd011b51255088765ff1ee2",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 373964
+    },
+    "indivisible/siege-mind-bass-3-9dd96f9d3a88.flac": {
+      "sha256": "9dd96f9d3a88ca2e9829b26bf1382baae428c16355e4c08ee2ed0a258026f7fb",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 82661
+    },
+    "indivisible/siege-mind-harmony-3-5fbc418e40fe.flac": {
+      "sha256": "5fbc418e40fe38cfbbbf6942f5ed5a54c619db29243352491c085543763a5e19",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 242326
+    },
+    "indivisible/siege-mind-theme-3-b18b4036535a.flac": {
+      "sha256": "b18b4036535a40c286793806a162df905a909bda024c97d8ccf471577127e3c2",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 153014
+    },
+    "indivisible/siege-mind-aggression-3-899a8b5ad1aa.flac": {
+      "sha256": "899a8b5ad1aad7fcbd8086a283c8fd23ab13aa0616ed5b3ee3a83b88380143b1",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 135600
+    },
+    "indivisible/siege-mind-drive-3-ea13efa0430f.flac": {
+      "sha256": "ea13efa0430f2c38bb4952ddcb61abc99908d7cffbfffc648413ca441d23390a",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 372776
+    },
+    "indivisible/siege-mind-space-3-740feb4f9dbf.flac": {
+      "sha256": "740feb4f9dbf0c7397c1aa981941f21e0ff748d3204e293423f4ea8d1fbb4f0b",
+      "frames": 360818,
+      "channels": 2,
+      "bytes": 325785
+    },
+    "indivisible/sovereign-drums-0-b9c41d14734a.flac": {
+      "sha256": "b9c41d14734a1985900f05e5e98281443b19a7a10dee40d28c7d118bd68d5812",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 240216
+    },
+    "indivisible/sovereign-bass-0-cd0aede7400f.flac": {
+      "sha256": "cd0aede7400faedd3002322f154cc86237ed77bb3933633ad622805688fa2a23",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 84716
+    },
+    "indivisible/sovereign-harmony-0-2bf9bfb84ef8.flac": {
+      "sha256": "2bf9bfb84ef8a1a2dc46e845778cd5a6a942b4e25f434da75d079c3b48919aef",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 247926
+    },
+    "indivisible/sovereign-theme-0-f998f8a9b2d9.flac": {
+      "sha256": "f998f8a9b2d99aa75f854421f19fac688f696179adc4efdbbb1755e61af0a2b9",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 88159
+    },
+    "indivisible/sovereign-aggression-0-226c297df368.flac": {
+      "sha256": "226c297df368bf0eef77818fc4866be8e14b2b219a2ca75ecb7d11ed842823bc",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 1362
+    },
+    "indivisible/sovereign-drive-0-990759b8fc10.flac": {
+      "sha256": "990759b8fc10e4f32dd1fae922f70bd45a8913f6a91773be5cfc2e2f00f74397",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 38302
+    },
+    "indivisible/sovereign-space-0-e648f934b05d.flac": {
+      "sha256": "e648f934b05d784f94cc25ac14b8752de88b0308f1c3072d3b7056e57f5650ca",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 342722
+    },
+    "indivisible/sovereign-drums-1-59b71618acb4.flac": {
+      "sha256": "59b71618acb46ef3be76298b68d7a99391815adc07308c75477e9953c6b61a92",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 344615
+    },
+    "indivisible/sovereign-bass-1-03ca18df71c0.flac": {
+      "sha256": "03ca18df71c0561da4aeaeb827035513fa086547b9f9800dc9faec5ad32e028e",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 84989
+    },
+    "indivisible/sovereign-harmony-1-f7f31e279a39.flac": {
+      "sha256": "f7f31e279a3978c22248e1e6b9dd57aed662bccaf4c82d0d7050ae44f9fe1dc0",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 248641
+    },
+    "indivisible/sovereign-theme-1-5787153ea6a4.flac": {
+      "sha256": "5787153ea6a496b86973d067a72408974090c03e5f4eb7e58d00b7362df57681",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 75179
+    },
+    "indivisible/sovereign-aggression-1-ac5c4348838b.flac": {
+      "sha256": "ac5c4348838bdfce1ba40439110d9d37329e8aff8b1a76667eac2e8154a92b90",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 83369
+    },
+    "indivisible/sovereign-drive-1-f34946743ca8.flac": {
+      "sha256": "f34946743ca8ddc4fb82e259858f6f8b9ea5363bf43b57ba2bf83f3fe822be21",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 109884
+    },
+    "indivisible/sovereign-space-1-372661a78e42.flac": {
+      "sha256": "372661a78e428177b15e44d31bca23e162099d169572c1e6a45a5331b65eb785",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 342489
+    },
+    "indivisible/sovereign-drums-2-ea5812b7383c.flac": {
+      "sha256": "ea5812b7383c2dfc09543dc107d1fe71d4ca23c52f4965849d15b02ae371d064",
+      "frames": 369210,
+      "channels": 2,
+      "bytes": 235503
+    },
+    "indivisible/sovereign-bass-2-b14e9ae21e36.flac": {
+      "sha256": "b14e9ae21e367a67c5c3bba9e91ebf442c3c5ce5a3d80dcb6dc5a2f5aa6b5c73",
+      "frames": 369210,
+      "channels": 2,
+      "bytes": 65814
+    },
+    "indivisible/sovereign-harmony-2-aa56d5466a75.flac": {
+      "sha256": "aa56d5466a7582b268225fa1b40507cd42d1b1408770fe29e5a3f78ae1dcd4a3",
+      "frames": 369210,
+      "channels": 2,
+      "bytes": 249115
+    },
+    "indivisible/sovereign-theme-2-380db22ded1a.flac": {
+      "sha256": "380db22ded1acebc1903df676cbb708d633ef1cf6f4657da61eaef38cb17489b",
+      "frames": 369210,
+      "channels": 2,
+      "bytes": 45981
+    },
+    "indivisible/sovereign-aggression-2-cbe87ae90631.flac": {
+      "sha256": "cbe87ae9063154084e6858005a31f5541ad0bd1b17602af2be87eff0e6e3e9af",
+      "frames": 369210,
+      "channels": 2,
+      "bytes": 83383
+    },
+    "indivisible/sovereign-drive-2-71a05c4a30bd.flac": {
+      "sha256": "71a05c4a30bd45479681f9a11be7e21731c4bffb89dfecd05de5d2c40859fde8",
+      "frames": 369210,
+      "channels": 2,
+      "bytes": 74918
+    },
+    "indivisible/sovereign-space-2-93158be01041.flac": {
+      "sha256": "93158be010414344c287ce99fe4d368f6b43fe04b42effc465cf6ac0c8ac0461",
+      "frames": 369210,
+      "channels": 2,
+      "bytes": 342625
+    },
+    "indivisible/sovereign-drums-3-20e0fa7d00ea.flac": {
+      "sha256": "20e0fa7d00eacc79e8d7f19327ad008ae5810472a70245d77190b7135ff50fc2",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 344443
+    },
+    "indivisible/sovereign-bass-3-877609dbeee6.flac": {
+      "sha256": "877609dbeee6a58c8ea466c3f4dee39504855219c248a1223e38d4ba8395be46",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 83434
+    },
+    "indivisible/sovereign-harmony-3-3058a9e796b2.flac": {
+      "sha256": "3058a9e796b281db8f52b9c5fabd61086020884ef0875b4a6bba10ca7ddfa4a7",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 247691
+    },
+    "indivisible/sovereign-theme-3-f03cb7bb123c.flac": {
+      "sha256": "f03cb7bb123cfe8e8bba6174bb712fffaff03a81fc566dd5e229f6a29d76eaf2",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 56353
+    },
+    "indivisible/sovereign-aggression-3-3d6f8e34ea3b.flac": {
+      "sha256": "3d6f8e34ea3b88968e28e990bcc8b5143e8321a9aacf884e41f4a0884020b091",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 83370
+    },
+    "indivisible/sovereign-drive-3-9cc15ff5dad1.flac": {
+      "sha256": "9cc15ff5dad1dbccc6fda2e24b1aa0fa309349e5d696ff759c7d223e9105e52d",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 120248
+    },
+    "indivisible/sovereign-space-3-5f1787528093.flac": {
+      "sha256": "5f1787528093a983ffd7d3cda84dae5407a660b77bc49e34a7cf663e26ba62f8",
+      "frames": 369209,
+      "channels": 2,
+      "bytes": 342302
     },
     "jovian-mass/drums-0-e62822926865.flac": {
       "sha256": "e62822926865e58d4eb03a5c4abd8e8c01917b7d7999dfa329398143f5f60a1f",

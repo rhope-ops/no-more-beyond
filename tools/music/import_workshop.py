@@ -45,7 +45,7 @@ def main():
  script=script.replace("fetch('songs.json')","fetch(new URL('data/music/workshop.json',contentRoot))")
  (preview/'workshop.mjs').write_text(script)
  for path in (site/'checks').glob('*.json'):
-  if path.name in ['workshop-browser.json','workshop-assets.json','collapse-surge.json','final-layer-retry.json','music-revisions-nov1.json','core-theme-smoothing.json','jovian-heavens.json','red-descent.json']:transfer(path,ROOT/'docs/music/workshop'/path.name)
+  if path.name in ['workshop-browser.json','workshop-assets.json','collapse-surge.json','final-layer-retry.json','music-revisions-nov1.json','core-theme-smoothing.json','jovian-heavens.json','red-descent.json','indivisible.json']:transfer(path,ROOT/'docs/music/workshop'/path.name)
  # A compact source-only snapshot retains the historical Site composition recipes.
  # It deliberately excludes Git, tokens, environments, uploads and source audio.
  snapshot=ROOT/'docs/music/workshop/composition-source.zip'
@@ -55,7 +55,7 @@ def main():
  # Extract pure synthesis functions into a portable module with no Site Git or
  # path assumptions. The arithmetic and authored note plans remain unchanged.
  definitions=[]
- selections=[('revise_music_nov1.py',{'filt','note_hz','envelope','string_voice','rounded_voice','Mix','set_rms','tidal_dominion'}),('final_layer_retry.py',{'bass_locked_aggression','root_fifth_theme'}),('replace_core_theme.py',{'collapse_surge'}),('new_songs.py',{'legacy_piano','layered_song'}),('red_descent.py',{'despair_song'})]
+ selections=[('revise_music_nov1.py',{'filt','note_hz','envelope','string_voice','rounded_voice','Mix','set_rms','tidal_dominion'}),('final_layer_retry.py',{'bass_locked_aggression','root_fifth_theme'}),('replace_core_theme.py',{'collapse_surge'}),('new_songs.py',{'legacy_piano','layered_song'}),('red_descent.py',{'despair_song'}),('indivisible.py',{'boss_proposal'})]
  for name,names in selections:
   tree=ast.parse((site/'scripts'/name).read_text())
   for node in tree.body:

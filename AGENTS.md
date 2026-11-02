@@ -78,6 +78,9 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 
 ## Current task
 
+**Boss music checkpoint:** three compact Indivisible proposals added on `gpt/core-collapse-music`, PR #10. Brief: `docs/tasks/indivisible-proposals.md`. Existing six tracks unchanged; all three proposals are unapproved direction auditions. No gameplay code or release.
+
+
 **Music branch checkpoint, November 1:** Great Red Silence r2 completely replaces its previous 192 BPM arrangement with a 104 BPM, 73.85-second despair cue. Current brief: `docs/tasks/soundtrack-handoff.md`. Other five songs unchanged. No gameplay edits or game release; push only `gpt/core-collapse-music`, PR #10.
 
 

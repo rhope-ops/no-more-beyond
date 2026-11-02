@@ -1,0 +1,511 @@
+{
+  "schemaVersion": 1,
+  "id": "indivisible",
+  "title": "Indivisible",
+  "revision": "fracture-unison-proposal-r1",
+  "parentRevision": null,
+  "status": "draft",
+  "bpm": 180,
+  "bars": 24,
+  "sampleRate": 44100,
+  "frames": 1411200,
+  "assetBase": "../../audio/music/indivisible/",
+  "layers": [
+    {
+      "id": "drums",
+      "label": "Impact drums",
+      "role": "foundation",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.645192563533783,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.6,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "bass",
+      "label": "Bass engine",
+      "role": "foundation",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.19077551364898682,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0.2,
+          "cards": 0.2,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "harmony",
+      "label": "Harmonic mass",
+      "role": "foundation",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.12985071539878845,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0.2,
+          "cards": 0.2,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "theme",
+      "label": "Boss motif",
+      "role": "theme",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.12083398550748825,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "aggression",
+      "label": "Rising answer",
+      "role": "aggression",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.056466322392225266,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.25,
+            0.25
+          ],
+          [
+            0.5,
+            0.65
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "drive",
+      "label": "Urgency percussion",
+      "role": "pressure",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.04808260500431061,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 0.6,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.5,
+            0
+          ],
+          [
+            0.75,
+            0.55
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "space",
+      "label": "Machine horizon",
+      "role": "atmosphere",
+      "enabled": true,
+      "gainDb": 0,
+      "channels": 2,
+      "pan": 0,
+      "peak": 0.06588896363973618,
+      "rules": {
+        "modes": {
+          "running": 1,
+          "pause": 0.2,
+          "cards": 0.2,
+          "chrono": 0.85,
+          "emergence": 1
+        },
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            900,
+            1
+          ]
+        ]
+      }
+    }
+  ],
+  "sections": [
+    {
+      "id": "section-0",
+      "startFrame": 0,
+      "endFrame": 352800,
+      "assets": {
+        "drums": {
+          "file": "fracture-unison-drums-0-2067efd5c0fb.flac",
+          "frames": 352800,
+          "bytes": 210138,
+          "sha256": "2067efd5c0fb45a9aa2edf006420adde5c1466b5de12a080283f09daef1735a5"
+        },
+        "bass": {
+          "file": "fracture-unison-bass-0-329b84a39e90.flac",
+          "frames": 352800,
+          "bytes": 75258,
+          "sha256": "329b84a39e907c786ecd408bd3d3dbefd4b52931f3d4332576e2545c0ddc1d87"
+        },
+        "harmony": {
+          "file": "fracture-unison-harmony-0-f4f39496d082.flac",
+          "frames": 352800,
+          "bytes": 235360,
+          "sha256": "f4f39496d0829f0e3df0e881c509229a7ca9fe8fb026efe7278b4dc340bc93a1"
+        },
+        "theme": {
+          "file": "fracture-unison-theme-0-f1ae1bd5fbf1.flac",
+          "frames": 352800,
+          "bytes": 150824,
+          "sha256": "f1ae1bd5fbf166f361aa8dd7ea486bf8eedb3eb30cec5314a0a8e4ecf9745d9f"
+        },
+        "aggression": {
+          "file": "fracture-unison-aggression-0-035259ff50b6.flac",
+          "frames": 352800,
+          "bytes": 69423,
+          "sha256": "035259ff50b6ba457f0d8af258c66fa2f44e3e6c8b5aad995005747a13189118"
+        },
+        "drive": {
+          "file": "fracture-unison-drive-0-afbb420cb0da.flac",
+          "frames": 352800,
+          "bytes": 35441,
+          "sha256": "afbb420cb0da94c8ac5e875e13431307ad44feefcbccac4d1293a4c3d14c8973"
+        },
+        "space": {
+          "file": "fracture-unison-space-0-aded1bb82cbb.flac",
+          "frames": 352800,
+          "bytes": 311401,
+          "sha256": "aded1bb82cbbe0c3892af1ec22162dd189ff8621ef64374e81792a506c356b4b"
+        }
+      }
+    },
+    {
+      "id": "section-1",
+      "startFrame": 352800,
+      "endFrame": 705600,
+      "assets": {
+        "drums": {
+          "file": "fracture-unison-drums-1-47ba901c417f.flac",
+          "frames": 352800,
+          "bytes": 302189,
+          "sha256": "47ba901c417ff826a636b8b7a37ff9ccea345faac52350560f3cec0acaafea47"
+        },
+        "bass": {
+          "file": "fracture-unison-bass-1-805be4043a8a.flac",
+          "frames": 352800,
+          "bytes": 75004,
+          "sha256": "805be4043a8ad41f16d1d7404ed25e9f29ce41bd14bba9311825176259b907c8"
+        },
+        "harmony": {
+          "file": "fracture-unison-harmony-1-32b093eff847.flac",
+          "frames": 352800,
+          "bytes": 235491,
+          "sha256": "32b093eff8476e65e943b6feef80fd235a29546ade94fc7064739e5b31800c3d"
+        },
+        "theme": {
+          "file": "fracture-unison-theme-1-35c47fac155e.flac",
+          "frames": 352800,
+          "bytes": 150757,
+          "sha256": "35c47fac155e2ca796404b1034de6967028e21c148bee63372af0e07843b7098"
+        },
+        "aggression": {
+          "file": "fracture-unison-aggression-1-f4aced074caa.flac",
+          "frames": 352800,
+          "bytes": 135872,
+          "sha256": "f4aced074caa2d7b8751a74898ed458a3d77729d19478cb86ebfd80399ae6897"
+        },
+        "drive": {
+          "file": "fracture-unison-drive-1-c3ef9d750676.flac",
+          "frames": 352800,
+          "bytes": 113966,
+          "sha256": "c3ef9d7506768133926a34caa7f1e1f6e1f44f6f62319acd21fe15948ddec9db"
+        },
+        "space": {
+          "file": "fracture-unison-space-1-9dc2fc722fdb.flac",
+          "frames": 352800,
+          "bytes": 311261,
+          "sha256": "9dc2fc722fdb3beef2c63bfa2c35cb57b5f4470b3f24caaa28122ebfb3ef6670"
+        }
+      }
+    },
+    {
+      "id": "section-2",
+      "startFrame": 705600,
+      "endFrame": 1058400,
+      "assets": {
+        "drums": {
+          "file": "fracture-unison-drums-2-3bff70f69afd.flac",
+          "frames": 352800,
+          "bytes": 205610,
+          "sha256": "3bff70f69afd2bd9f844cb7878d351a109c7dad41613c59f4e949a04e4afaf36"
+        },
+        "bass": {
+          "file": "fracture-unison-bass-2-6810f19eaced.flac",
+          "frames": 352800,
+          "bytes": 60981,
+          "sha256": "6810f19eaced934b036891f48947e4f56e2c092e85b07170a8a4fbde0fa8c044"
+        },
+        "harmony": {
+          "file": "fracture-unison-harmony-2-75a2ecb56127.flac",
+          "frames": 352800,
+          "bytes": 234670,
+          "sha256": "75a2ecb5612717e7a467b803cac0dd99ae04c92cf6c8119896e0956037d20797"
+        },
+        "theme": {
+          "file": "fracture-unison-theme-2-35c47fac155e.flac",
+          "frames": 352800,
+          "bytes": 150757,
+          "sha256": "35c47fac155e2ca796404b1034de6967028e21c148bee63372af0e07843b7098"
+        },
+        "aggression": {
+          "file": "fracture-unison-aggression-2-62766571fa07.flac",
+          "frames": 352800,
+          "bytes": 68548,
+          "sha256": "62766571fa07dbeeb3f48f60f3992fa43a080e34f201499f259c9505abbd9fdf"
+        },
+        "drive": {
+          "file": "fracture-unison-drive-2-ca7b021e00b7.flac",
+          "frames": 352800,
+          "bytes": 72067,
+          "sha256": "ca7b021e00b70db0c5c7c8f89cc2aa16b43d384b1f365fba80a21c9cd94213a6"
+        },
+        "space": {
+          "file": "fracture-unison-space-2-f1a7f1c85d38.flac",
+          "frames": 352800,
+          "bytes": 311240,
+          "sha256": "f1a7f1c85d38147364d66566033eef1673954f20538b90ea3d6e0368f1dbcf39"
+        }
+      }
+    },
+    {
+      "id": "section-3",
+      "startFrame": 1058400,
+      "endFrame": 1411200,
+      "assets": {
+        "drums": {
+          "file": "fracture-unison-drums-3-b1caaa562d81.flac",
+          "frames": 352800,
+          "bytes": 332365,
+          "sha256": "b1caaa562d8141d872f7481dae48dc0397d93f89651539fc959cdd2dca7f26e6"
+        },
+        "bass": {
+          "file": "fracture-unison-bass-3-563d4ff6f1d7.flac",
+          "frames": 352800,
+          "bytes": 74527,
+          "sha256": "563d4ff6f1d71c36fe3953e5e47c498810d7ffaf1736838b656f6ef327cc7762"
+        },
+        "harmony": {
+          "file": "fracture-unison-harmony-3-378d603a0a32.flac",
+          "frames": 352800,
+          "bytes": 235009,
+          "sha256": "378d603a0a320f4db0decc90497df36bc3ec987967041f170184e7a29af00c57"
+        },
+        "theme": {
+          "file": "fracture-unison-theme-3-4d0e455b7cf2.flac",
+          "frames": 352800,
+          "bytes": 134954,
+          "sha256": "4d0e455b7cf273745a9e36f8c284967acc45d93b83ddf4f7d30f870fe36163e1"
+        },
+        "aggression": {
+          "file": "fracture-unison-aggression-3-96ca9c64d3d5.flac",
+          "frames": 352800,
+          "bytes": 111523,
+          "sha256": "96ca9c64d3d5f5d76bdaebcc485301f6e0bc9af89180abed348a652d8c7b8c7f"
+        },
+        "drive": {
+          "file": "fracture-unison-drive-3-a605bb770db5.flac",
+          "frames": 352800,
+          "bytes": 115281,
+          "sha256": "a605bb770db52a7fb889a59a4d43454f2446ca8cb89107be00042b3ab37016fe"
+        },
+        "space": {
+          "file": "fracture-unison-space-3-a70e8f494294.flac",
+          "frames": 352800,
+          "bytes": 311413,
+          "sha256": "a70e8f4942945c692cf60935b8bc35ca65237917baf7f0c38894255b6b0c245f"
+        }
+      }
+    }
+  ],
+  "transition": {
+    "fadeInSeconds": 0.35,
+    "fadeOutSeconds": 0.2,
+    "smoothingSeconds": 1.25,
+    "quantizeBeats": 4,
+    "deadband": 0.05,
+    "holdSeconds": 1.5
+  },
+  "notes": "Compact 24-bar direction audition, not the complete encounter score. Most experimental: 180 BPM, three-beat phrases and five-eighth percussion accents cross a steady combat clock. Exposed gaps break the machinery apart before the final six bars converge into broad unison. All original synthesis, no horns or recording samples; circular effect tails."
+}
