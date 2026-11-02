@@ -238,9 +238,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4.54",
               "before": "4",
-              "after": "4.54"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "562.8",
@@ -348,9 +348,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4.43",
               "before": "4",
-              "after": "4.43"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "518.5",
@@ -370,9 +370,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4.13",
               "before": "4",
-              "after": "4.13"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "535.4",
@@ -392,9 +392,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "562.8",
@@ -470,9 +470,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4.32",
               "before": "4",
-              "after": "4.32"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "504.9",
@@ -487,9 +487,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "518.5",
@@ -504,9 +504,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "535.4",
@@ -521,9 +521,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "562.8",
@@ -594,9 +594,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "504.9",
@@ -611,9 +611,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "518.5",
@@ -628,9 +628,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "535.4",
@@ -645,9 +645,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "562.8",
@@ -666,9 +666,9 @@
             "label": "ROUND DAMAGE"
           },
           {
-            "label": "ROUND WIDTH",
+            "after": "4",
             "before": "4",
-            "after": "4"
+            "label": "ROUND WIDTH"
           },
           {
             "after": "504.9",
@@ -711,9 +711,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4.05",
               "before": "4",
-              "after": "4.05"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "495.4",
@@ -733,9 +733,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "504.9",
@@ -755,9 +755,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "518.5",
@@ -777,9 +777,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "535.4",
@@ -799,9 +799,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "562.8",
@@ -825,9 +825,9 @@
             "label": "ROUND DAMAGE"
           },
           {
-            "label": "ROUND WIDTH",
+            "after": "4",
             "before": "4",
-            "after": "4"
+            "label": "ROUND WIDTH"
           },
           {
             "after": "504.9",
@@ -843,9 +843,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4.15",
               "before": "4",
-              "after": "4.15"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "489.1",
@@ -860,9 +860,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "495.4",
@@ -877,9 +877,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "504.9",
@@ -894,9 +894,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "518.5",
@@ -911,9 +911,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "535.4",
@@ -928,9 +928,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "562.8",
@@ -949,9 +949,9 @@
             "label": "ROUND DAMAGE"
           },
           {
-            "label": "ROUND WIDTH",
+            "after": "4",
             "before": "4",
-            "after": "4"
+            "label": "ROUND WIDTH"
           },
           {
             "after": "504.9",
@@ -967,9 +967,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "489.1",
@@ -984,9 +984,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "495.4",
@@ -1001,9 +1001,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "504.9",
@@ -1018,9 +1018,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "518.5",
@@ -1035,9 +1035,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "535.4",
@@ -1052,9 +1052,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "562.8",
@@ -1073,9 +1073,9 @@
             "label": "ROUND DAMAGE"
           },
           {
-            "label": "ROUND WIDTH",
+            "after": "4",
             "before": "4",
-            "after": "4"
+            "label": "ROUND WIDTH"
           },
           {
             "after": "518.5",
@@ -1096,9 +1096,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "489.1",
@@ -1118,9 +1118,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "495.4",
@@ -1140,9 +1140,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "504.9",
@@ -1162,9 +1162,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "518.5",
@@ -1184,9 +1184,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "535.4",
@@ -1206,9 +1206,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "562.8",
@@ -1232,9 +1232,9 @@
             "label": "ROUND DAMAGE"
           },
           {
-            "label": "ROUND WIDTH",
+            "after": "4",
             "before": "4",
-            "after": "4"
+            "label": "ROUND WIDTH"
           },
           {
             "after": "619.6",
@@ -1250,9 +1250,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "531.2",
@@ -1267,9 +1267,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "550.1",
@@ -1284,9 +1284,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "578.6",
@@ -1301,9 +1301,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "619.6",
@@ -1318,9 +1318,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "670.2",
@@ -1335,9 +1335,9 @@
               "label": "ROUND DAMAGE"
             },
             {
-              "label": "ROUND WIDTH",
+              "after": "4",
               "before": "4",
-              "after": "4"
+              "label": "ROUND WIDTH"
             },
             {
               "after": "752.3",
@@ -1410,52 +1410,52 @@
         "rank": 2,
         "rows": [
           {
-            "after": "2",
-            "before": "1",
+            "after": "3",
+            "before": "2",
             "label": "PROJECTILES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "3",
+              "before": "2",
               "label": "PROJECTILES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "3",
+              "before": "2",
               "label": "PROJECTILES"
             }
           ],
           "2": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "5",
+              "before": "3",
               "label": "PROJECTILES"
             }
           ],
           "3": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "5",
+              "before": "3",
               "label": "PROJECTILES"
             }
           ],
           "4": [
             {
-              "after": "4",
-              "before": "1",
+              "after": "7",
+              "before": "4",
               "label": "PROJECTILES"
             }
           ],
           "5": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "3"
+              "before": "6",
+              "after": "11"
             }
           ]
         }
@@ -1464,52 +1464,52 @@
         "rank": 3,
         "rows": [
           {
-            "after": "2",
-            "before": "1",
+            "after": "4",
+            "before": "3",
             "label": "PROJECTILES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "4",
+              "before": "3",
               "label": "PROJECTILES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "4",
+              "before": "3",
               "label": "PROJECTILES"
             }
           ],
           "2": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "7",
+              "before": "5",
               "label": "PROJECTILES"
             }
           ],
           "3": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "7",
+              "before": "5",
               "label": "PROJECTILES"
             }
           ],
           "4": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "2"
+              "before": "7",
+              "after": "10"
             }
           ],
           "5": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "13"
             }
           ]
         }
@@ -1518,52 +1518,52 @@
         "rank": 4,
         "rows": [
           {
-            "after": "2",
-            "before": "1",
+            "after": "5",
+            "before": "4",
             "label": "PROJECTILES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "5",
+              "before": "4",
               "label": "PROJECTILES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "5",
+              "before": "4",
               "label": "PROJECTILES"
             }
           ],
           "2": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "2"
+              "before": "7",
+              "after": "9"
             }
           ],
           "3": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "2"
+              "before": "7",
+              "after": "9"
             }
           ],
           "4": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "11"
             }
           ],
           "5": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "13"
             }
           ]
         }
@@ -1572,52 +1572,52 @@
         "rank": 5,
         "rows": [
           {
-            "after": "2",
-            "before": "1",
+            "after": "6",
+            "before": "5",
             "label": "PROJECTILES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "6",
+              "before": "5",
               "label": "PROJECTILES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "6",
+              "before": "5",
               "label": "PROJECTILES"
             }
           ],
           "2": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "10"
             }
           ],
           "3": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "10"
             }
           ],
           "4": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "11"
             }
           ],
           "5": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "13"
             }
           ]
         }
@@ -1627,51 +1627,51 @@
         "rows": [
           {
             "label": "PROJECTILES",
-            "before": "1",
-            "after": "1"
+            "before": "8",
+            "after": "10"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "7",
+              "before": "6",
               "label": "PROJECTILES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "7",
+              "before": "6",
               "label": "PROJECTILES"
             }
           ],
           "2": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "10"
             }
           ],
           "3": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "10"
             }
           ],
           "4": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "11"
             }
           ],
           "5": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "13"
             }
           ]
         }
@@ -1681,51 +1681,51 @@
         "rows": [
           {
             "label": "PROJECTILES",
-            "before": "1",
-            "after": "1"
+            "before": "8",
+            "after": "10"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "8",
+              "before": "7",
               "label": "PROJECTILES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "8",
+              "before": "7",
               "label": "PROJECTILES"
             }
           ],
           "2": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "10"
             }
           ],
           "3": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "10"
             }
           ],
           "4": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "11"
             }
           ],
           "5": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "13"
             }
           ]
         }
@@ -1735,51 +1735,51 @@
         "rows": [
           {
             "label": "PROJECTILES",
-            "before": "1",
-            "after": "1"
+            "before": "8",
+            "after": "10"
           }
         ],
         "tierRows": {
           "0": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "9"
             }
           ],
           "1": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "9"
             }
           ],
           "2": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "10"
             }
           ],
           "3": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "10"
             }
           ],
           "4": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "11"
             }
           ],
           "5": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "13"
             }
           ]
         }
@@ -1789,51 +1789,51 @@
         "rows": [
           {
             "label": "PROJECTILES",
-            "before": "1",
-            "after": "1"
+            "before": "8",
+            "after": "10"
           }
         ],
         "tierRows": {
           "0": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "9"
             }
           ],
           "1": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "9"
             }
           ],
           "2": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "10"
             }
           ],
           "3": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "10"
             }
           ],
           "4": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "11"
             }
           ],
           "5": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "13"
             }
           ]
         }
@@ -1843,51 +1843,51 @@
         "rows": [
           {
             "label": "PROJECTILES",
-            "before": "1",
-            "after": "1"
+            "before": "8",
+            "after": "14"
           }
         ],
         "tierRows": {
           "0": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "11"
             }
           ],
           "1": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "11"
             }
           ],
           "2": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "14"
             }
           ],
           "3": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "14"
             }
           ],
           "4": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "17"
             }
           ],
           "5": [
             {
               "label": "PROJECTILES",
-              "before": "1",
-              "after": "1"
+              "before": "8",
+              "after": "23"
             }
           ]
         }
@@ -2961,9 +2961,9 @@
               "label": "FULL FAN DAMAGE"
             },
             {
-              "label": "FAN ANGLE",
+              "after": "41.1°",
               "before": "40°",
-              "after": "41.1°"
+              "label": "FAN ANGLE"
             },
             {
               "after": "432.9",
@@ -3085,9 +3085,9 @@
               "label": "FULL FAN DAMAGE"
             },
             {
-              "label": "FAN ANGLE",
+              "after": "40°",
               "before": "40°",
-              "after": "40°"
+              "label": "FAN ANGLE"
             },
             {
               "after": "432.9",
@@ -3192,9 +3192,9 @@
               "label": "FULL FAN DAMAGE"
             },
             {
-              "label": "FAN ANGLE",
+              "after": "44.7°",
               "before": "40°",
-              "after": "44.7°"
+              "label": "FAN ANGLE"
             },
             {
               "after": "515.5",
@@ -3209,9 +3209,9 @@
               "label": "FULL FAN DAMAGE"
             },
             {
-              "label": "FAN ANGLE",
+              "after": "40°",
               "before": "40°",
-              "after": "40°"
+              "label": "FAN ANGLE"
             },
             {
               "after": "578.7",
@@ -3284,51 +3284,51 @@
         "rank": 2,
         "rows": [
           {
-            "after": "1",
-            "before": "0",
+            "after": "2",
+            "before": "1",
             "label": "FOLLOW-UP RUPTURES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "1",
-              "before": "0",
+              "after": "2",
+              "before": "1",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "1": [
             {
-              "after": "1",
-              "before": "0",
+              "after": "2",
+              "before": "1",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "2": [
             {
-              "after": "2",
-              "before": "0",
+              "after": "4",
+              "before": "2",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "3": [
             {
-              "after": "2",
-              "before": "0",
+              "after": "4",
+              "before": "2",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "4": [
             {
-              "after": "3",
-              "before": "0",
+              "after": "6",
+              "before": "3",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "5": [
             {
-              "after": "5",
-              "before": "0",
+              "after": "10",
+              "before": "5",
               "label": "FOLLOW-UP RUPTURES"
             }
           ]
@@ -3338,52 +3338,52 @@
         "rank": 3,
         "rows": [
           {
-            "after": "1",
-            "before": "0",
+            "after": "3",
+            "before": "2",
             "label": "FOLLOW-UP RUPTURES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "1",
-              "before": "0",
+              "after": "3",
+              "before": "2",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "1": [
             {
-              "after": "1",
-              "before": "0",
+              "after": "3",
+              "before": "2",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "2": [
             {
-              "after": "2",
-              "before": "0",
+              "after": "6",
+              "before": "4",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "3": [
             {
-              "after": "2",
-              "before": "0",
+              "after": "6",
+              "before": "4",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "4": [
             {
-              "after": "3",
-              "before": "0",
+              "after": "9",
+              "before": "6",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "5": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "2"
+              "before": "10",
+              "after": "15"
             }
           ]
         }
@@ -3392,52 +3392,52 @@
         "rank": 4,
         "rows": [
           {
-            "after": "1",
-            "before": "0",
+            "after": "4",
+            "before": "3",
             "label": "FOLLOW-UP RUPTURES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "1",
-              "before": "0",
+              "after": "4",
+              "before": "3",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "1": [
             {
-              "after": "1",
-              "before": "0",
+              "after": "4",
+              "before": "3",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "2": [
             {
-              "after": "2",
-              "before": "0",
+              "after": "8",
+              "before": "6",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "3": [
             {
-              "after": "2",
-              "before": "0",
+              "after": "8",
+              "before": "6",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "4": [
             {
-              "after": "3",
-              "before": "0",
+              "after": "12",
+              "before": "9",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "5": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "17"
             }
           ]
         }
@@ -3446,52 +3446,52 @@
         "rank": 5,
         "rows": [
           {
-            "after": "1",
-            "before": "0",
+            "after": "5",
+            "before": "4",
             "label": "FOLLOW-UP RUPTURES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "1",
-              "before": "0",
+              "after": "5",
+              "before": "4",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "1": [
             {
-              "after": "1",
-              "before": "0",
+              "after": "5",
+              "before": "4",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "2": [
             {
-              "after": "2",
-              "before": "0",
+              "after": "10",
+              "before": "8",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "3": [
             {
-              "after": "2",
-              "before": "0",
+              "after": "10",
+              "before": "8",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "4": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "15"
             }
           ],
           "5": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "17"
             }
           ]
         }
@@ -3500,52 +3500,52 @@
         "rank": 6,
         "rows": [
           {
-            "after": "2",
-            "before": "0",
+            "after": "12",
+            "before": "10",
             "label": "FOLLOW-UP RUPTURES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "1",
-              "before": "0",
+              "after": "6",
+              "before": "5",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "1": [
             {
-              "after": "1",
-              "before": "0",
+              "after": "6",
+              "before": "5",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "2": [
             {
-              "after": "2",
-              "before": "0",
+              "after": "12",
+              "before": "10",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "3": [
             {
-              "after": "2",
-              "before": "0",
+              "after": "12",
+              "before": "10",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "4": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "15"
             }
           ],
           "5": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "17"
             }
           ]
         }
@@ -3555,51 +3555,51 @@
         "rows": [
           {
             "label": "FOLLOW-UP RUPTURES",
-            "before": "0",
-            "after": "0"
+            "before": "12",
+            "after": "14"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "1",
-              "before": "0",
+              "after": "7",
+              "before": "6",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "1": [
             {
-              "after": "1",
-              "before": "0",
+              "after": "7",
+              "before": "6",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "2": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "14"
             }
           ],
           "3": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "14"
             }
           ],
           "4": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "15"
             }
           ],
           "5": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "17"
             }
           ]
         }
@@ -3609,51 +3609,51 @@
         "rows": [
           {
             "label": "FOLLOW-UP RUPTURES",
-            "before": "0",
-            "after": "0"
+            "before": "12",
+            "after": "14"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "1",
-              "before": "0",
+              "after": "8",
+              "before": "7",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "1": [
             {
-              "after": "1",
-              "before": "0",
+              "after": "8",
+              "before": "7",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "2": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "14"
             }
           ],
           "3": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "14"
             }
           ],
           "4": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "15"
             }
           ],
           "5": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "17"
             }
           ]
         }
@@ -3663,51 +3663,51 @@
         "rows": [
           {
             "label": "FOLLOW-UP RUPTURES",
-            "before": "0",
-            "after": "0"
+            "before": "12",
+            "after": "14"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "1",
-              "before": "0",
+              "after": "9",
+              "before": "8",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "1": [
             {
-              "after": "1",
-              "before": "0",
+              "after": "9",
+              "before": "8",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "2": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "14"
             }
           ],
           "3": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "14"
             }
           ],
           "4": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "15"
             }
           ],
           "5": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "17"
             }
           ]
         }
@@ -3717,51 +3717,51 @@
         "rows": [
           {
             "label": "FOLLOW-UP RUPTURES",
-            "before": "0",
-            "after": "0"
+            "before": "12",
+            "after": "18"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "3",
-              "before": "0",
+              "after": "12",
+              "before": "9",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "1": [
             {
-              "after": "3",
-              "before": "0",
+              "after": "12",
+              "before": "9",
               "label": "FOLLOW-UP RUPTURES"
             }
           ],
           "2": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "18"
             }
           ],
           "3": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "18"
             }
           ],
           "4": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "21"
             }
           ],
           "5": [
             {
               "label": "FOLLOW-UP RUPTURES",
-              "before": "0",
-              "after": "0"
+              "before": "12",
+              "after": "27"
             }
           ]
         }
@@ -3775,14 +3775,14 @@
         "rank": 1,
         "rows": [
           {
-            "after": "45%",
+            "label": "TRANSFER PRESSURE",
             "before": "0%",
-            "label": "TRANSFER PRESSURE"
+            "after": "0%"
           },
           {
-            "after": "130",
+            "label": "TRANSFER RANGE",
             "before": "0",
-            "label": "TRANSFER RANGE"
+            "after": "0"
           }
         ],
         "tierRows": {}
@@ -3843,9 +3843,9 @@
             "label": "SOURCE RANGE"
           },
           {
-            "label": "LASER WIDTH",
+            "after": "5.25",
             "before": "5",
-            "after": "5.25"
+            "label": "LASER WIDTH"
           }
         ],
         "tierRows": {
@@ -3866,9 +3866,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.25",
               "before": "5",
-              "after": "5.25"
+              "label": "LASER WIDTH"
             }
           ],
           "1": [
@@ -3888,9 +3888,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.32",
               "before": "5",
-              "after": "5.32"
+              "label": "LASER WIDTH"
             }
           ],
           "2": [
@@ -3910,9 +3910,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.44",
               "before": "5",
-              "after": "5.44"
+              "label": "LASER WIDTH"
             }
           ],
           "3": [
@@ -3932,9 +3932,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.6",
               "before": "5",
-              "after": "5.6"
+              "label": "LASER WIDTH"
             }
           ],
           "4": [
@@ -3954,9 +3954,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.8",
               "before": "5",
-              "after": "5.8"
+              "label": "LASER WIDTH"
             }
           ],
           "5": [
@@ -3976,9 +3976,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "6.13",
               "before": "5",
-              "after": "6.13"
+              "label": "LASER WIDTH"
             }
           ]
         }
@@ -4002,9 +4002,9 @@
             "label": "SOURCE RANGE"
           },
           {
-            "label": "LASER WIDTH",
+            "after": "5.25",
             "before": "5",
-            "after": "5.25"
+            "label": "LASER WIDTH"
           }
         ],
         "tierRows": {
@@ -4025,9 +4025,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.25",
               "before": "5",
-              "after": "5.25"
+              "label": "LASER WIDTH"
             }
           ],
           "1": [
@@ -4047,9 +4047,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.33",
               "before": "5",
-              "after": "5.33"
+              "label": "LASER WIDTH"
             }
           ],
           "2": [
@@ -4069,9 +4069,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.44",
               "before": "5",
-              "after": "5.44"
+              "label": "LASER WIDTH"
             }
           ],
           "3": [
@@ -4091,9 +4091,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.6",
               "before": "5",
-              "after": "5.6"
+              "label": "LASER WIDTH"
             }
           ],
           "4": [
@@ -4113,9 +4113,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.8",
               "before": "5",
-              "after": "5.8"
+              "label": "LASER WIDTH"
             }
           ],
           "5": [
@@ -4135,9 +4135,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "6.13",
               "before": "5",
-              "after": "6.13"
+              "label": "LASER WIDTH"
             }
           ]
         }
@@ -4161,9 +4161,9 @@
             "label": "SOURCE RANGE"
           },
           {
-            "label": "LASER WIDTH",
+            "after": "5.33",
             "before": "5",
-            "after": "5.33"
+            "label": "LASER WIDTH"
           }
         ],
         "tierRows": {
@@ -4184,9 +4184,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.25",
               "before": "5",
-              "after": "5.25"
+              "label": "LASER WIDTH"
             }
           ],
           "1": [
@@ -4206,9 +4206,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.33",
               "before": "5",
-              "after": "5.33"
+              "label": "LASER WIDTH"
             }
           ],
           "2": [
@@ -4228,9 +4228,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.44",
               "before": "5",
-              "after": "5.44"
+              "label": "LASER WIDTH"
             }
           ],
           "3": [
@@ -4250,9 +4250,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.6",
               "before": "5",
-              "after": "5.6"
+              "label": "LASER WIDTH"
             }
           ],
           "4": [
@@ -4272,9 +4272,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.8",
               "before": "5",
-              "after": "5.8"
+              "label": "LASER WIDTH"
             }
           ],
           "5": [
@@ -4294,9 +4294,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "6.13",
               "before": "5",
-              "after": "6.13"
+              "label": "LASER WIDTH"
             }
           ]
         }
@@ -4320,9 +4320,9 @@
             "label": "SOURCE RANGE"
           },
           {
-            "label": "LASER WIDTH",
+            "after": "5.32",
             "before": "5",
-            "after": "5.32"
+            "label": "LASER WIDTH"
           }
         ],
         "tierRows": {
@@ -4343,9 +4343,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.25",
               "before": "5",
-              "after": "5.25"
+              "label": "LASER WIDTH"
             }
           ],
           "1": [
@@ -4365,9 +4365,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.32",
               "before": "5",
-              "after": "5.32"
+              "label": "LASER WIDTH"
             }
           ],
           "2": [
@@ -4387,9 +4387,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.44",
               "before": "5",
-              "after": "5.44"
+              "label": "LASER WIDTH"
             }
           ],
           "3": [
@@ -4409,9 +4409,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.6",
               "before": "5",
-              "after": "5.6"
+              "label": "LASER WIDTH"
             }
           ],
           "4": [
@@ -4431,9 +4431,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.8",
               "before": "5",
-              "after": "5.8"
+              "label": "LASER WIDTH"
             }
           ],
           "5": [
@@ -4453,9 +4453,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "6.13",
               "before": "5",
-              "after": "6.13"
+              "label": "LASER WIDTH"
             }
           ]
         }
@@ -4479,9 +4479,9 @@
             "label": "SOURCE RANGE"
           },
           {
-            "label": "LASER WIDTH",
+            "after": "5.32",
             "before": "5",
-            "after": "5.32"
+            "label": "LASER WIDTH"
           }
         ],
         "tierRows": {
@@ -4502,9 +4502,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.25",
               "before": "5",
-              "after": "5.25"
+              "label": "LASER WIDTH"
             }
           ],
           "1": [
@@ -4524,9 +4524,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.32",
               "before": "5",
-              "after": "5.32"
+              "label": "LASER WIDTH"
             }
           ],
           "2": [
@@ -4546,9 +4546,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.44",
               "before": "5",
-              "after": "5.44"
+              "label": "LASER WIDTH"
             }
           ],
           "3": [
@@ -4568,9 +4568,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.6",
               "before": "5",
-              "after": "5.6"
+              "label": "LASER WIDTH"
             }
           ],
           "4": [
@@ -4590,9 +4590,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.8",
               "before": "5",
-              "after": "5.8"
+              "label": "LASER WIDTH"
             }
           ],
           "5": [
@@ -4612,9 +4612,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "6.13",
               "before": "5",
-              "after": "6.13"
+              "label": "LASER WIDTH"
             }
           ]
         }
@@ -4638,9 +4638,9 @@
             "label": "SOURCE RANGE"
           },
           {
-            "label": "LASER WIDTH",
+            "after": "5.44",
             "before": "5",
-            "after": "5.44"
+            "label": "LASER WIDTH"
           }
         ],
         "tierRows": {
@@ -4661,9 +4661,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.25",
               "before": "5",
-              "after": "5.25"
+              "label": "LASER WIDTH"
             }
           ],
           "1": [
@@ -4683,9 +4683,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.33",
               "before": "5",
-              "after": "5.33"
+              "label": "LASER WIDTH"
             }
           ],
           "2": [
@@ -4705,9 +4705,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.44",
               "before": "5",
-              "after": "5.44"
+              "label": "LASER WIDTH"
             }
           ],
           "3": [
@@ -4727,9 +4727,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.6",
               "before": "5",
-              "after": "5.6"
+              "label": "LASER WIDTH"
             }
           ],
           "4": [
@@ -4749,9 +4749,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.8",
               "before": "5",
-              "after": "5.8"
+              "label": "LASER WIDTH"
             }
           ],
           "5": [
@@ -4771,9 +4771,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "6.13",
               "before": "5",
-              "after": "6.13"
+              "label": "LASER WIDTH"
             }
           ]
         }
@@ -4797,9 +4797,9 @@
             "label": "SOURCE RANGE"
           },
           {
-            "label": "LASER WIDTH",
+            "after": "5.44",
             "before": "5",
-            "after": "5.44"
+            "label": "LASER WIDTH"
           }
         ],
         "tierRows": {
@@ -4820,9 +4820,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.25",
               "before": "5",
-              "after": "5.25"
+              "label": "LASER WIDTH"
             }
           ],
           "1": [
@@ -4842,9 +4842,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.32",
               "before": "5",
-              "after": "5.32"
+              "label": "LASER WIDTH"
             }
           ],
           "2": [
@@ -4864,9 +4864,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.44",
               "before": "5",
-              "after": "5.44"
+              "label": "LASER WIDTH"
             }
           ],
           "3": [
@@ -4886,9 +4886,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.6",
               "before": "5",
-              "after": "5.6"
+              "label": "LASER WIDTH"
             }
           ],
           "4": [
@@ -4908,9 +4908,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.8",
               "before": "5",
-              "after": "5.8"
+              "label": "LASER WIDTH"
             }
           ],
           "5": [
@@ -4930,9 +4930,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "6.13",
               "before": "5",
-              "after": "6.13"
+              "label": "LASER WIDTH"
             }
           ]
         }
@@ -4956,9 +4956,9 @@
             "label": "SOURCE RANGE"
           },
           {
-            "label": "LASER WIDTH",
+            "after": "5.44",
             "before": "5",
-            "after": "5.44"
+            "label": "LASER WIDTH"
           }
         ],
         "tierRows": {
@@ -4979,9 +4979,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.25",
               "before": "5",
-              "after": "5.25"
+              "label": "LASER WIDTH"
             }
           ],
           "1": [
@@ -5001,9 +5001,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.33",
               "before": "5",
-              "after": "5.33"
+              "label": "LASER WIDTH"
             }
           ],
           "2": [
@@ -5023,9 +5023,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.44",
               "before": "5",
-              "after": "5.44"
+              "label": "LASER WIDTH"
             }
           ],
           "3": [
@@ -5045,9 +5045,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.6",
               "before": "5",
-              "after": "5.6"
+              "label": "LASER WIDTH"
             }
           ],
           "4": [
@@ -5067,9 +5067,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.8",
               "before": "5",
-              "after": "5.8"
+              "label": "LASER WIDTH"
             }
           ],
           "5": [
@@ -5089,9 +5089,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "6.13",
               "before": "5",
-              "after": "6.13"
+              "label": "LASER WIDTH"
             }
           ]
         }
@@ -5115,9 +5115,9 @@
             "label": "SOURCE RANGE"
           },
           {
-            "label": "LASER WIDTH",
+            "after": "5.6",
             "before": "5",
-            "after": "5.6"
+            "label": "LASER WIDTH"
           }
         ],
         "tierRows": {
@@ -5138,9 +5138,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.25",
               "before": "5",
-              "after": "5.25"
+              "label": "LASER WIDTH"
             }
           ],
           "1": [
@@ -5160,9 +5160,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.32",
               "before": "5",
-              "after": "5.32"
+              "label": "LASER WIDTH"
             }
           ],
           "2": [
@@ -5182,9 +5182,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.44",
               "before": "5",
-              "after": "5.44"
+              "label": "LASER WIDTH"
             }
           ],
           "3": [
@@ -5204,9 +5204,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.6",
               "before": "5",
-              "after": "5.6"
+              "label": "LASER WIDTH"
             }
           ],
           "4": [
@@ -5226,9 +5226,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.8",
               "before": "5",
-              "after": "5.8"
+              "label": "LASER WIDTH"
             }
           ],
           "5": [
@@ -5248,9 +5248,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "6.13",
               "before": "5",
-              "after": "6.13"
+              "label": "LASER WIDTH"
             }
           ]
         }
@@ -5274,9 +5274,9 @@
             "label": "SOURCE RANGE"
           },
           {
-            "label": "LASER WIDTH",
+            "after": "6.8",
             "before": "5",
-            "after": "6.8"
+            "label": "LASER WIDTH"
           }
         ],
         "tierRows": {
@@ -5297,9 +5297,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.75",
               "before": "5",
-              "after": "5.75"
+              "label": "LASER WIDTH"
             }
           ],
           "1": [
@@ -5319,9 +5319,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "5.98",
               "before": "5",
-              "after": "5.98"
+              "label": "LASER WIDTH"
             }
           ],
           "2": [
@@ -5341,9 +5341,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "6.31",
               "before": "5",
-              "after": "6.31"
+              "label": "LASER WIDTH"
             }
           ],
           "3": [
@@ -5363,9 +5363,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "6.8",
               "before": "5",
-              "after": "6.8"
+              "label": "LASER WIDTH"
             }
           ],
           "4": [
@@ -5385,9 +5385,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "7.4",
               "before": "5",
-              "after": "7.4"
+              "label": "LASER WIDTH"
             }
           ],
           "5": [
@@ -5407,9 +5407,9 @@
               "label": "SOURCE RANGE"
             },
             {
-              "label": "LASER WIDTH",
+              "after": "8.38",
               "before": "5",
-              "after": "8.38"
+              "label": "LASER WIDTH"
             }
           ]
         }
@@ -5477,51 +5477,51 @@
         "rank": 2,
         "rows": [
           {
-            "after": "2",
-            "before": "1",
+            "after": "3",
+            "before": "2",
             "label": "DRONES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "3",
+              "before": "2",
               "label": "DRONES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "3",
+              "before": "2",
               "label": "DRONES"
             }
           ],
           "2": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "5",
+              "before": "3",
               "label": "DRONES"
             }
           ],
           "3": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "5",
+              "before": "3",
               "label": "DRONES"
             }
           ],
           "4": [
             {
-              "after": "4",
-              "before": "1",
+              "after": "7",
+              "before": "4",
               "label": "DRONES"
             }
           ],
           "5": [
             {
-              "after": "6",
-              "before": "1",
+              "after": "11",
+              "before": "6",
               "label": "DRONES"
             }
           ]
@@ -5531,51 +5531,51 @@
         "rank": 3,
         "rows": [
           {
-            "after": "2",
-            "before": "1",
+            "after": "4",
+            "before": "3",
             "label": "DRONES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "4",
+              "before": "3",
               "label": "DRONES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "4",
+              "before": "3",
               "label": "DRONES"
             }
           ],
           "2": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "7",
+              "before": "5",
               "label": "DRONES"
             }
           ],
           "3": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "7",
+              "before": "5",
               "label": "DRONES"
             }
           ],
           "4": [
             {
-              "after": "4",
-              "before": "1",
+              "after": "10",
+              "before": "7",
               "label": "DRONES"
             }
           ],
           "5": [
             {
-              "after": "6",
-              "before": "1",
+              "after": "16",
+              "before": "11",
               "label": "DRONES"
             }
           ]
@@ -5585,51 +5585,51 @@
         "rank": 4,
         "rows": [
           {
-            "after": "2",
-            "before": "1",
+            "after": "5",
+            "before": "4",
             "label": "DRONES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "5",
+              "before": "4",
               "label": "DRONES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "5",
+              "before": "4",
               "label": "DRONES"
             }
           ],
           "2": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "9",
+              "before": "7",
               "label": "DRONES"
             }
           ],
           "3": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "9",
+              "before": "7",
               "label": "DRONES"
             }
           ],
           "4": [
             {
-              "after": "4",
-              "before": "1",
+              "after": "13",
+              "before": "10",
               "label": "DRONES"
             }
           ],
           "5": [
             {
-              "after": "6",
-              "before": "1",
+              "after": "21",
+              "before": "16",
               "label": "DRONES"
             }
           ]
@@ -5639,52 +5639,52 @@
         "rank": 5,
         "rows": [
           {
-            "after": "2",
-            "before": "1",
+            "after": "6",
+            "before": "5",
             "label": "DRONES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "6",
+              "before": "5",
               "label": "DRONES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "6",
+              "before": "5",
               "label": "DRONES"
             }
           ],
           "2": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "11",
+              "before": "9",
               "label": "DRONES"
             }
           ],
           "3": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "11",
+              "before": "9",
               "label": "DRONES"
             }
           ],
           "4": [
             {
-              "after": "4",
-              "before": "1",
+              "after": "16",
+              "before": "13",
               "label": "DRONES"
             }
           ],
           "5": [
             {
               "label": "DRONES",
-              "before": "1",
-              "after": "4"
+              "before": "21",
+              "after": "26"
             }
           ]
         }
@@ -5693,52 +5693,52 @@
         "rank": 6,
         "rows": [
           {
-            "after": "3",
-            "before": "1",
+            "after": "13",
+            "before": "11",
             "label": "DRONES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "7",
+              "before": "6",
               "label": "DRONES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "7",
+              "before": "6",
               "label": "DRONES"
             }
           ],
           "2": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "13",
+              "before": "11",
               "label": "DRONES"
             }
           ],
           "3": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "13",
+              "before": "11",
               "label": "DRONES"
             }
           ],
           "4": [
             {
-              "after": "4",
-              "before": "1",
+              "after": "19",
+              "before": "16",
               "label": "DRONES"
             }
           ],
           "5": [
             {
               "label": "DRONES",
-              "before": "1",
-              "after": "1"
+              "before": "24",
+              "after": "29"
             }
           ]
         }
@@ -5747,52 +5747,52 @@
         "rank": 7,
         "rows": [
           {
-            "after": "3",
-            "before": "1",
+            "after": "15",
+            "before": "13",
             "label": "DRONES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "8",
+              "before": "7",
               "label": "DRONES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "8",
+              "before": "7",
               "label": "DRONES"
             }
           ],
           "2": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "15",
+              "before": "13",
               "label": "DRONES"
             }
           ],
           "3": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "15",
+              "before": "13",
               "label": "DRONES"
             }
           ],
           "4": [
             {
-              "after": "4",
-              "before": "1",
+              "after": "22",
+              "before": "19",
               "label": "DRONES"
             }
           ],
           "5": [
             {
               "label": "DRONES",
-              "before": "1",
-              "after": "1"
+              "before": "24",
+              "after": "29"
             }
           ]
         }
@@ -5801,52 +5801,52 @@
         "rank": 8,
         "rows": [
           {
-            "after": "3",
-            "before": "1",
+            "after": "17",
+            "before": "15",
             "label": "DRONES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "9",
+              "before": "8",
               "label": "DRONES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "9",
+              "before": "8",
               "label": "DRONES"
             }
           ],
           "2": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "17",
+              "before": "15",
               "label": "DRONES"
             }
           ],
           "3": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "17",
+              "before": "15",
               "label": "DRONES"
             }
           ],
           "4": [
             {
               "label": "DRONES",
-              "before": "1",
-              "after": "3"
+              "before": "22",
+              "after": "25"
             }
           ],
           "5": [
             {
               "label": "DRONES",
-              "before": "1",
-              "after": "1"
+              "before": "24",
+              "after": "29"
             }
           ]
         }
@@ -5855,52 +5855,52 @@
         "rank": 9,
         "rows": [
           {
-            "after": "3",
-            "before": "1",
+            "after": "19",
+            "before": "17",
             "label": "DRONES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "10",
+              "before": "9",
               "label": "DRONES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "10",
+              "before": "9",
               "label": "DRONES"
             }
           ],
           "2": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "19",
+              "before": "17",
               "label": "DRONES"
             }
           ],
           "3": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "19",
+              "before": "17",
               "label": "DRONES"
             }
           ],
           "4": [
             {
               "label": "DRONES",
-              "before": "1",
-              "after": "1"
+              "before": "24",
+              "after": "27"
             }
           ],
           "5": [
             {
               "label": "DRONES",
-              "before": "1",
-              "after": "1"
+              "before": "24",
+              "after": "29"
             }
           ]
         }
@@ -5910,51 +5910,51 @@
         "rows": [
           {
             "label": "DRONES",
-            "before": "1",
-            "after": "6"
+            "before": "19",
+            "after": "25"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "4",
-              "before": "1",
+              "after": "13",
+              "before": "10",
               "label": "DRONES"
             }
           ],
           "1": [
             {
-              "after": "4",
-              "before": "1",
+              "after": "13",
+              "before": "10",
               "label": "DRONES"
             }
           ],
           "2": [
             {
               "label": "DRONES",
-              "before": "1",
-              "after": "6"
+              "before": "19",
+              "after": "25"
             }
           ],
           "3": [
             {
               "label": "DRONES",
-              "before": "1",
-              "after": "6"
+              "before": "19",
+              "after": "25"
             }
           ],
           "4": [
             {
               "label": "DRONES",
-              "before": "1",
-              "after": "1"
+              "before": "24",
+              "after": "33"
             }
           ],
           "5": [
             {
               "label": "DRONES",
-              "before": "1",
-              "after": "1"
+              "before": "24",
+              "after": "39"
             }
           ]
         }
@@ -6000,9 +6000,9 @@
             "label": "FORMATIONS"
           },
           {
-            "label": "DRONES",
+            "after": "9",
             "before": "1",
-            "after": "9"
+            "label": "DRONES"
           },
           {
             "after": "2×",
@@ -6073,9 +6073,9 @@
             "label": "CAPTURE RADIUS"
           },
           {
-            "label": "THROW RANGE",
+            "after": "271.7",
             "before": "260",
-            "after": "271.7"
+            "label": "THROW RANGE"
           }
         ],
         "tierRows": {
@@ -6096,9 +6096,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "271.7",
               "before": "260",
-              "after": "271.7"
+              "label": "THROW RANGE"
             }
           ],
           "1": [
@@ -6118,9 +6118,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "275.2",
               "before": "260",
-              "after": "275.2"
+              "label": "THROW RANGE"
             }
           ],
           "2": [
@@ -6140,9 +6140,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "280.5",
               "before": "260",
-              "after": "280.5"
+              "label": "THROW RANGE"
             }
           ],
           "3": [
@@ -6162,9 +6162,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "288.1",
               "before": "260",
-              "after": "288.1"
+              "label": "THROW RANGE"
             }
           ],
           "4": [
@@ -6184,9 +6184,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "297.4",
               "before": "260",
-              "after": "297.4"
+              "label": "THROW RANGE"
             }
           ],
           "5": [
@@ -6206,9 +6206,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "312.6",
               "before": "260",
-              "after": "312.6"
+              "label": "THROW RANGE"
             }
           ]
         }
@@ -6232,9 +6232,9 @@
             "label": "CAPTURE RADIUS"
           },
           {
-            "label": "THROW RANGE",
+            "after": "271.7",
             "before": "260",
-            "after": "271.7"
+            "label": "THROW RANGE"
           }
         ],
         "tierRows": {
@@ -6255,9 +6255,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "271.7",
               "before": "260",
-              "after": "271.7"
+              "label": "THROW RANGE"
             }
           ],
           "1": [
@@ -6277,9 +6277,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "275.2",
               "before": "260",
-              "after": "275.2"
+              "label": "THROW RANGE"
             }
           ],
           "2": [
@@ -6299,9 +6299,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "280.5",
               "before": "260",
-              "after": "280.5"
+              "label": "THROW RANGE"
             }
           ],
           "3": [
@@ -6321,9 +6321,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "288.1",
               "before": "260",
-              "after": "288.1"
+              "label": "THROW RANGE"
             }
           ],
           "4": [
@@ -6343,9 +6343,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "297.4",
               "before": "260",
-              "after": "297.4"
+              "label": "THROW RANGE"
             }
           ],
           "5": [
@@ -6365,9 +6365,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "312.6",
               "before": "260",
-              "after": "312.6"
+              "label": "THROW RANGE"
             }
           ]
         }
@@ -6391,9 +6391,9 @@
             "label": "CAPTURE RADIUS"
           },
           {
-            "label": "THROW RANGE",
+            "after": "275.2",
             "before": "260",
-            "after": "275.2"
+            "label": "THROW RANGE"
           }
         ],
         "tierRows": {
@@ -6414,9 +6414,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "271.7",
               "before": "260",
-              "after": "271.7"
+              "label": "THROW RANGE"
             }
           ],
           "1": [
@@ -6436,9 +6436,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "275.2",
               "before": "260",
-              "after": "275.2"
+              "label": "THROW RANGE"
             }
           ],
           "2": [
@@ -6458,9 +6458,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "280.5",
               "before": "260",
-              "after": "280.5"
+              "label": "THROW RANGE"
             }
           ],
           "3": [
@@ -6480,9 +6480,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "288.1",
               "before": "260",
-              "after": "288.1"
+              "label": "THROW RANGE"
             }
           ],
           "4": [
@@ -6502,9 +6502,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "297.4",
               "before": "260",
-              "after": "297.4"
+              "label": "THROW RANGE"
             }
           ],
           "5": [
@@ -6524,9 +6524,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "312.6",
               "before": "260",
-              "after": "312.6"
+              "label": "THROW RANGE"
             }
           ]
         }
@@ -6550,9 +6550,9 @@
             "label": "CAPTURE RADIUS"
           },
           {
-            "label": "THROW RANGE",
+            "after": "275.2",
             "before": "260",
-            "after": "275.2"
+            "label": "THROW RANGE"
           }
         ],
         "tierRows": {
@@ -6573,9 +6573,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "271.7",
               "before": "260",
-              "after": "271.7"
+              "label": "THROW RANGE"
             }
           ],
           "1": [
@@ -6595,9 +6595,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "275.2",
               "before": "260",
-              "after": "275.2"
+              "label": "THROW RANGE"
             }
           ],
           "2": [
@@ -6617,9 +6617,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "280.5",
               "before": "260",
-              "after": "280.5"
+              "label": "THROW RANGE"
             }
           ],
           "3": [
@@ -6639,9 +6639,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "288.1",
               "before": "260",
-              "after": "288.1"
+              "label": "THROW RANGE"
             }
           ],
           "4": [
@@ -6661,9 +6661,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "297.4",
               "before": "260",
-              "after": "297.4"
+              "label": "THROW RANGE"
             }
           ],
           "5": [
@@ -6683,9 +6683,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "312.6",
               "before": "260",
-              "after": "312.6"
+              "label": "THROW RANGE"
             }
           ]
         }
@@ -6709,9 +6709,9 @@
             "label": "CAPTURE RADIUS"
           },
           {
-            "label": "THROW RANGE",
+            "after": "275.2",
             "before": "260",
-            "after": "275.2"
+            "label": "THROW RANGE"
           }
         ],
         "tierRows": {
@@ -6732,9 +6732,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "271.7",
               "before": "260",
-              "after": "271.7"
+              "label": "THROW RANGE"
             }
           ],
           "1": [
@@ -6754,9 +6754,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "275.2",
               "before": "260",
-              "after": "275.2"
+              "label": "THROW RANGE"
             }
           ],
           "2": [
@@ -6776,9 +6776,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "280.5",
               "before": "260",
-              "after": "280.5"
+              "label": "THROW RANGE"
             }
           ],
           "3": [
@@ -6798,9 +6798,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "288.1",
               "before": "260",
-              "after": "288.1"
+              "label": "THROW RANGE"
             }
           ],
           "4": [
@@ -6820,9 +6820,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "297.4",
               "before": "260",
-              "after": "297.4"
+              "label": "THROW RANGE"
             }
           ],
           "5": [
@@ -6842,9 +6842,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "312.6",
               "before": "260",
-              "after": "312.6"
+              "label": "THROW RANGE"
             }
           ]
         }
@@ -6868,9 +6868,9 @@
             "label": "CAPTURE RADIUS"
           },
           {
-            "label": "THROW RANGE",
+            "after": "280.5",
             "before": "260",
-            "after": "280.5"
+            "label": "THROW RANGE"
           }
         ],
         "tierRows": {
@@ -6891,9 +6891,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "271.7",
               "before": "260",
-              "after": "271.7"
+              "label": "THROW RANGE"
             }
           ],
           "1": [
@@ -6913,9 +6913,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "275.2",
               "before": "260",
-              "after": "275.2"
+              "label": "THROW RANGE"
             }
           ],
           "2": [
@@ -6935,9 +6935,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "280.5",
               "before": "260",
-              "after": "280.5"
+              "label": "THROW RANGE"
             }
           ],
           "3": [
@@ -6957,9 +6957,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "288.1",
               "before": "260",
-              "after": "288.1"
+              "label": "THROW RANGE"
             }
           ],
           "4": [
@@ -6979,9 +6979,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "297.4",
               "before": "260",
-              "after": "297.4"
+              "label": "THROW RANGE"
             }
           ],
           "5": [
@@ -7001,9 +7001,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "312.6",
               "before": "260",
-              "after": "312.6"
+              "label": "THROW RANGE"
             }
           ]
         }
@@ -7027,9 +7027,9 @@
             "label": "CAPTURE RADIUS"
           },
           {
-            "label": "THROW RANGE",
+            "after": "280.5",
             "before": "260",
-            "after": "280.5"
+            "label": "THROW RANGE"
           }
         ],
         "tierRows": {
@@ -7050,9 +7050,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "271.7",
               "before": "260",
-              "after": "271.7"
+              "label": "THROW RANGE"
             }
           ],
           "1": [
@@ -7072,9 +7072,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "275.2",
               "before": "260",
-              "after": "275.2"
+              "label": "THROW RANGE"
             }
           ],
           "2": [
@@ -7094,9 +7094,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "280.5",
               "before": "260",
-              "after": "280.5"
+              "label": "THROW RANGE"
             }
           ],
           "3": [
@@ -7116,9 +7116,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "288.1",
               "before": "260",
-              "after": "288.1"
+              "label": "THROW RANGE"
             }
           ],
           "4": [
@@ -7138,9 +7138,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "297.4",
               "before": "260",
-              "after": "297.4"
+              "label": "THROW RANGE"
             }
           ],
           "5": [
@@ -7160,9 +7160,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "312.6",
               "before": "260",
-              "after": "312.6"
+              "label": "THROW RANGE"
             }
           ]
         }
@@ -7186,9 +7186,9 @@
             "label": "CAPTURE RADIUS"
           },
           {
-            "label": "THROW RANGE",
+            "after": "280.5",
             "before": "260",
-            "after": "280.5"
+            "label": "THROW RANGE"
           }
         ],
         "tierRows": {
@@ -7209,9 +7209,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "271.7",
               "before": "260",
-              "after": "271.7"
+              "label": "THROW RANGE"
             }
           ],
           "1": [
@@ -7231,9 +7231,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "275.2",
               "before": "260",
-              "after": "275.2"
+              "label": "THROW RANGE"
             }
           ],
           "2": [
@@ -7253,9 +7253,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "280.5",
               "before": "260",
-              "after": "280.5"
+              "label": "THROW RANGE"
             }
           ],
           "3": [
@@ -7275,9 +7275,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "288.1",
               "before": "260",
-              "after": "288.1"
+              "label": "THROW RANGE"
             }
           ],
           "4": [
@@ -7297,9 +7297,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "297.4",
               "before": "260",
-              "after": "297.4"
+              "label": "THROW RANGE"
             }
           ],
           "5": [
@@ -7319,9 +7319,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "312.6",
               "before": "260",
-              "after": "312.6"
+              "label": "THROW RANGE"
             }
           ]
         }
@@ -7345,9 +7345,9 @@
             "label": "CAPTURE RADIUS"
           },
           {
-            "label": "THROW RANGE",
+            "after": "288.1",
             "before": "260",
-            "after": "288.1"
+            "label": "THROW RANGE"
           }
         ],
         "tierRows": {
@@ -7368,9 +7368,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "271.7",
               "before": "260",
-              "after": "271.7"
+              "label": "THROW RANGE"
             }
           ],
           "1": [
@@ -7390,9 +7390,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "275.2",
               "before": "260",
-              "after": "275.2"
+              "label": "THROW RANGE"
             }
           ],
           "2": [
@@ -7412,9 +7412,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "280.5",
               "before": "260",
-              "after": "280.5"
+              "label": "THROW RANGE"
             }
           ],
           "3": [
@@ -7434,9 +7434,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "288.1",
               "before": "260",
-              "after": "288.1"
+              "label": "THROW RANGE"
             }
           ],
           "4": [
@@ -7456,9 +7456,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "297.4",
               "before": "260",
-              "after": "297.4"
+              "label": "THROW RANGE"
             }
           ],
           "5": [
@@ -7478,9 +7478,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "312.7",
               "before": "260",
-              "after": "312.7"
+              "label": "THROW RANGE"
             }
           ]
         }
@@ -7504,9 +7504,9 @@
             "label": "CAPTURE RADIUS"
           },
           {
-            "label": "THROW RANGE",
+            "after": "344.2",
             "before": "260",
-            "after": "344.2"
+            "label": "THROW RANGE"
           }
         ],
         "tierRows": {
@@ -7527,9 +7527,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "295.1",
               "before": "260",
-              "after": "295.1"
+              "label": "THROW RANGE"
             }
           ],
           "1": [
@@ -7549,9 +7549,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "305.6",
               "before": "260",
-              "after": "305.6"
+              "label": "THROW RANGE"
             }
           ],
           "2": [
@@ -7571,9 +7571,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "321.4",
               "before": "260",
-              "after": "321.4"
+              "label": "THROW RANGE"
             }
           ],
           "3": [
@@ -7593,9 +7593,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "344.2",
               "before": "260",
-              "after": "344.2"
+              "label": "THROW RANGE"
             }
           ],
           "4": [
@@ -7615,9 +7615,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "372.3",
               "before": "260",
-              "after": "372.3"
+              "label": "THROW RANGE"
             }
           ],
           "5": [
@@ -7637,9 +7637,9 @@
               "label": "CAPTURE RADIUS"
             },
             {
-              "label": "THROW RANGE",
+              "after": "417.9",
               "before": "260",
-              "after": "417.9"
+              "label": "THROW RANGE"
             }
           ]
         }
@@ -7707,51 +7707,51 @@
         "rank": 2,
         "rows": [
           {
-            "after": "2",
-            "before": "1",
+            "after": "3",
+            "before": "2",
             "label": "CORES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "3",
+              "before": "2",
               "label": "CORES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "3",
+              "before": "2",
               "label": "CORES"
             }
           ],
           "2": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "5",
+              "before": "3",
               "label": "CORES"
             }
           ],
           "3": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "5",
+              "before": "3",
               "label": "CORES"
             }
           ],
           "4": [
             {
-              "after": "4",
-              "before": "1",
+              "after": "7",
+              "before": "4",
               "label": "CORES"
             }
           ],
           "5": [
             {
-              "after": "6",
-              "before": "1",
+              "after": "11",
+              "before": "6",
               "label": "CORES"
             }
           ]
@@ -7761,52 +7761,52 @@
         "rank": 3,
         "rows": [
           {
-            "after": "2",
-            "before": "1",
+            "after": "4",
+            "before": "3",
             "label": "CORES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "4",
+              "before": "3",
               "label": "CORES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "4",
+              "before": "3",
               "label": "CORES"
             }
           ],
           "2": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "7",
+              "before": "5",
               "label": "CORES"
             }
           ],
           "3": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "7",
+              "before": "5",
               "label": "CORES"
             }
           ],
           "4": [
             {
-              "after": "4",
-              "before": "1",
+              "after": "10",
+              "before": "7",
               "label": "CORES"
             }
           ],
           "5": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "2"
+              "before": "11",
+              "after": "16"
             }
           ]
         }
@@ -7815,52 +7815,52 @@
         "rank": 4,
         "rows": [
           {
-            "after": "2",
-            "before": "1",
+            "after": "5",
+            "before": "4",
             "label": "CORES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "5",
+              "before": "4",
               "label": "CORES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "5",
+              "before": "4",
               "label": "CORES"
             }
           ],
           "2": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "9",
+              "before": "7",
               "label": "CORES"
             }
           ],
           "3": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "9",
+              "before": "7",
               "label": "CORES"
             }
           ],
           "4": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "3"
+              "before": "10",
+              "after": "13"
             }
           ],
           "5": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "17"
             }
           ]
         }
@@ -7869,52 +7869,52 @@
         "rank": 5,
         "rows": [
           {
-            "after": "2",
-            "before": "1",
+            "after": "6",
+            "before": "5",
             "label": "CORES"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "6",
+              "before": "5",
               "label": "CORES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "6",
+              "before": "5",
               "label": "CORES"
             }
           ],
           "2": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "11",
+              "before": "9",
               "label": "CORES"
             }
           ],
           "3": [
             {
-              "after": "3",
-              "before": "1",
+              "after": "11",
+              "before": "9",
               "label": "CORES"
             }
           ],
           "4": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "15"
             }
           ],
           "5": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "17"
             }
           ]
         }
@@ -7924,51 +7924,51 @@
         "rows": [
           {
             "label": "CORES",
-            "before": "1",
-            "after": "2"
+            "before": "11",
+            "after": "13"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "7",
+              "before": "6",
               "label": "CORES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "7",
+              "before": "6",
               "label": "CORES"
             }
           ],
           "2": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "2"
+              "before": "11",
+              "after": "13"
             }
           ],
           "3": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "2"
+              "before": "11",
+              "after": "13"
             }
           ],
           "4": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "15"
             }
           ],
           "5": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "17"
             }
           ]
         }
@@ -7978,51 +7978,51 @@
         "rows": [
           {
             "label": "CORES",
-            "before": "1",
-            "after": "1"
+            "before": "12",
+            "after": "14"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "8",
+              "before": "7",
               "label": "CORES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "8",
+              "before": "7",
               "label": "CORES"
             }
           ],
           "2": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "14"
             }
           ],
           "3": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "14"
             }
           ],
           "4": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "15"
             }
           ],
           "5": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "17"
             }
           ]
         }
@@ -8032,51 +8032,51 @@
         "rows": [
           {
             "label": "CORES",
-            "before": "1",
-            "after": "1"
+            "before": "12",
+            "after": "14"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "9",
+              "before": "8",
               "label": "CORES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "9",
+              "before": "8",
               "label": "CORES"
             }
           ],
           "2": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "14"
             }
           ],
           "3": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "14"
             }
           ],
           "4": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "15"
             }
           ],
           "5": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "17"
             }
           ]
         }
@@ -8086,51 +8086,51 @@
         "rows": [
           {
             "label": "CORES",
-            "before": "1",
-            "after": "1"
+            "before": "12",
+            "after": "14"
           }
         ],
         "tierRows": {
           "0": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "10",
+              "before": "9",
               "label": "CORES"
             }
           ],
           "1": [
             {
-              "after": "2",
-              "before": "1",
+              "after": "10",
+              "before": "9",
               "label": "CORES"
             }
           ],
           "2": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "14"
             }
           ],
           "3": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "14"
             }
           ],
           "4": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "15"
             }
           ],
           "5": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "17"
             }
           ]
         }
@@ -8140,51 +8140,51 @@
         "rows": [
           {
             "label": "CORES",
-            "before": "1",
-            "after": "1"
+            "before": "12",
+            "after": "18"
           }
         ],
         "tierRows": {
           "0": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "3"
+              "before": "10",
+              "after": "13"
             }
           ],
           "1": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "3"
+              "before": "10",
+              "after": "13"
             }
           ],
           "2": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "18"
             }
           ],
           "3": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "18"
             }
           ],
           "4": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "21"
             }
           ],
           "5": [
             {
               "label": "CORES",
-              "before": "1",
-              "after": "1"
+              "before": "12",
+              "after": "27"
             }
           ]
         }
@@ -8209,9 +8209,9 @@
         "rank": 2,
         "rows": [
           {
-            "label": "CAPTURE RADIUS",
+            "after": "330",
             "before": "110",
-            "after": "330"
+            "label": "CAPTURE RADIUS"
           }
         ],
         "tierRows": {}
@@ -8293,14 +8293,14 @@
             "label": "TRAVEL RANGE"
           },
           {
-            "label": "ROUTE WIDTH",
+            "after": "5.25",
             "before": "5",
-            "after": "5.25"
+            "label": "ROUTE WIDTH"
           },
           {
-            "label": "BLAST RADIUS",
+            "after": "88.4",
             "before": "85",
-            "after": "88.4"
+            "label": "BLAST RADIUS"
           }
         ],
         "tierRows": {
@@ -8321,14 +8321,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.25",
               "before": "5",
-              "after": "5.25"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "88.4",
               "before": "85",
-              "after": "88.4"
+              "label": "BLAST RADIUS"
             }
           ],
           "1": [
@@ -8348,14 +8348,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.32",
               "before": "5",
-              "after": "5.32"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "89.4",
               "before": "85",
-              "after": "89.4"
+              "label": "BLAST RADIUS"
             }
           ],
           "2": [
@@ -8375,14 +8375,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.44",
               "before": "5",
-              "after": "5.44"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "91",
               "before": "85",
-              "after": "91"
+              "label": "BLAST RADIUS"
             }
           ],
           "3": [
@@ -8402,14 +8402,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.6",
               "before": "5",
-              "after": "5.6"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "93.2",
               "before": "85",
-              "after": "93.2"
+              "label": "BLAST RADIUS"
             }
           ],
           "4": [
@@ -8429,14 +8429,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.8",
               "before": "5",
-              "after": "5.8"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "95.9",
               "before": "85",
-              "after": "95.9"
+              "label": "BLAST RADIUS"
             }
           ],
           "5": [
@@ -8456,14 +8456,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "6.13",
               "before": "5",
-              "after": "6.13"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "100.3",
               "before": "85",
-              "after": "100.3"
+              "label": "BLAST RADIUS"
             }
           ]
         }
@@ -8487,14 +8487,14 @@
             "label": "TRAVEL RANGE"
           },
           {
-            "label": "ROUTE WIDTH",
+            "after": "5.25",
             "before": "5",
-            "after": "5.25"
+            "label": "ROUTE WIDTH"
           },
           {
-            "label": "BLAST RADIUS",
+            "after": "88.4",
             "before": "85",
-            "after": "88.4"
+            "label": "BLAST RADIUS"
           }
         ],
         "tierRows": {
@@ -8515,14 +8515,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.25",
               "before": "5",
-              "after": "5.25"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "88.4",
               "before": "85",
-              "after": "88.4"
+              "label": "BLAST RADIUS"
             }
           ],
           "1": [
@@ -8542,14 +8542,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.33",
               "before": "5",
-              "after": "5.33"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "89.4",
               "before": "85",
-              "after": "89.4"
+              "label": "BLAST RADIUS"
             }
           ],
           "2": [
@@ -8569,14 +8569,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.44",
               "before": "5",
-              "after": "5.44"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "91",
               "before": "85",
-              "after": "91"
+              "label": "BLAST RADIUS"
             }
           ],
           "3": [
@@ -8596,14 +8596,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.6",
               "before": "5",
-              "after": "5.6"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "93.2",
               "before": "85",
-              "after": "93.2"
+              "label": "BLAST RADIUS"
             }
           ],
           "4": [
@@ -8623,14 +8623,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.8",
               "before": "5",
-              "after": "5.8"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "95.9",
               "before": "85",
-              "after": "95.9"
+              "label": "BLAST RADIUS"
             }
           ],
           "5": [
@@ -8650,14 +8650,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "6.13",
               "before": "5",
-              "after": "6.13"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "100.3",
               "before": "85",
-              "after": "100.3"
+              "label": "BLAST RADIUS"
             }
           ]
         }
@@ -8681,14 +8681,14 @@
             "label": "TRAVEL RANGE"
           },
           {
-            "label": "ROUTE WIDTH",
+            "after": "5.33",
             "before": "5",
-            "after": "5.33"
+            "label": "ROUTE WIDTH"
           },
           {
-            "label": "BLAST RADIUS",
+            "after": "89.4",
             "before": "85",
-            "after": "89.4"
+            "label": "BLAST RADIUS"
           },
           {
             "label": "NVN COST REDUCTION",
@@ -8714,14 +8714,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.25",
               "before": "5",
-              "after": "5.25"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "88.4",
               "before": "85",
-              "after": "88.4"
+              "label": "BLAST RADIUS"
             },
             {
               "label": "NVN COST REDUCTION",
@@ -8746,14 +8746,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.33",
               "before": "5",
-              "after": "5.33"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "89.4",
               "before": "85",
-              "after": "89.4"
+              "label": "BLAST RADIUS"
             },
             {
               "label": "NVN COST REDUCTION",
@@ -8778,14 +8778,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.44",
               "before": "5",
-              "after": "5.44"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "91",
               "before": "85",
-              "after": "91"
+              "label": "BLAST RADIUS"
             },
             {
               "label": "NVN COST REDUCTION",
@@ -8810,14 +8810,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.6",
               "before": "5",
-              "after": "5.6"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "93.2",
               "before": "85",
-              "after": "93.2"
+              "label": "BLAST RADIUS"
             },
             {
               "label": "NVN COST REDUCTION",
@@ -8842,14 +8842,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.8",
               "before": "5",
-              "after": "5.8"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "95.9",
               "before": "85",
-              "after": "95.9"
+              "label": "BLAST RADIUS"
             },
             {
               "label": "NVN COST REDUCTION",
@@ -8874,14 +8874,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "6.13",
               "before": "5",
-              "after": "6.13"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "100.3",
               "before": "85",
-              "after": "100.3"
+              "label": "BLAST RADIUS"
             },
             {
               "label": "NVN COST REDUCTION",
@@ -8910,14 +8910,14 @@
             "label": "TRAVEL RANGE"
           },
           {
-            "label": "ROUTE WIDTH",
+            "after": "5.32",
             "before": "5",
-            "after": "5.32"
+            "label": "ROUTE WIDTH"
           },
           {
-            "label": "BLAST RADIUS",
+            "after": "89.4",
             "before": "85",
-            "after": "89.4"
+            "label": "BLAST RADIUS"
           }
         ],
         "tierRows": {
@@ -8938,14 +8938,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.25",
               "before": "5",
-              "after": "5.25"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "88.4",
               "before": "85",
-              "after": "88.4"
+              "label": "BLAST RADIUS"
             }
           ],
           "1": [
@@ -8965,14 +8965,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.32",
               "before": "5",
-              "after": "5.32"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "89.4",
               "before": "85",
-              "after": "89.4"
+              "label": "BLAST RADIUS"
             }
           ],
           "2": [
@@ -8992,14 +8992,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.44",
               "before": "5",
-              "after": "5.44"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "91",
               "before": "85",
-              "after": "91"
+              "label": "BLAST RADIUS"
             }
           ],
           "3": [
@@ -9019,14 +9019,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.6",
               "before": "5",
-              "after": "5.6"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "93.2",
               "before": "85",
-              "after": "93.2"
+              "label": "BLAST RADIUS"
             }
           ],
           "4": [
@@ -9046,14 +9046,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.8",
               "before": "5",
-              "after": "5.8"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "95.9",
               "before": "85",
-              "after": "95.9"
+              "label": "BLAST RADIUS"
             }
           ],
           "5": [
@@ -9073,14 +9073,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "6.13",
               "before": "5",
-              "after": "6.13"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "100.3",
               "before": "85",
-              "after": "100.3"
+              "label": "BLAST RADIUS"
             }
           ]
         }
@@ -9104,14 +9104,14 @@
             "label": "TRAVEL RANGE"
           },
           {
-            "label": "ROUTE WIDTH",
+            "after": "5.32",
             "before": "5",
-            "after": "5.32"
+            "label": "ROUTE WIDTH"
           },
           {
-            "label": "BLAST RADIUS",
+            "after": "89.4",
             "before": "85",
-            "after": "89.4"
+            "label": "BLAST RADIUS"
           }
         ],
         "tierRows": {
@@ -9132,14 +9132,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.25",
               "before": "5",
-              "after": "5.25"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "88.4",
               "before": "85",
-              "after": "88.4"
+              "label": "BLAST RADIUS"
             }
           ],
           "1": [
@@ -9159,14 +9159,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.32",
               "before": "5",
-              "after": "5.32"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "89.4",
               "before": "85",
-              "after": "89.4"
+              "label": "BLAST RADIUS"
             }
           ],
           "2": [
@@ -9186,14 +9186,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.44",
               "before": "5",
-              "after": "5.44"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "91",
               "before": "85",
-              "after": "91"
+              "label": "BLAST RADIUS"
             }
           ],
           "3": [
@@ -9213,14 +9213,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.6",
               "before": "5",
-              "after": "5.6"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "93.2",
               "before": "85",
-              "after": "93.2"
+              "label": "BLAST RADIUS"
             }
           ],
           "4": [
@@ -9240,14 +9240,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.8",
               "before": "5",
-              "after": "5.8"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "95.9",
               "before": "85",
-              "after": "95.9"
+              "label": "BLAST RADIUS"
             }
           ],
           "5": [
@@ -9267,14 +9267,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "6.13",
               "before": "5",
-              "after": "6.13"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "100.3",
               "before": "85",
-              "after": "100.3"
+              "label": "BLAST RADIUS"
             }
           ]
         }
@@ -9298,14 +9298,14 @@
             "label": "TRAVEL RANGE"
           },
           {
-            "label": "ROUTE WIDTH",
+            "after": "5.44",
             "before": "5",
-            "after": "5.44"
+            "label": "ROUTE WIDTH"
           },
           {
-            "label": "BLAST RADIUS",
+            "after": "91",
             "before": "85",
-            "after": "91"
+            "label": "BLAST RADIUS"
           },
           {
             "label": "NVN COST REDUCTION",
@@ -9331,14 +9331,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.25",
               "before": "5",
-              "after": "5.25"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "88.4",
               "before": "85",
-              "after": "88.4"
+              "label": "BLAST RADIUS"
             },
             {
               "label": "NVN COST REDUCTION",
@@ -9363,14 +9363,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.33",
               "before": "5",
-              "after": "5.33"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "89.4",
               "before": "85",
-              "after": "89.4"
+              "label": "BLAST RADIUS"
             },
             {
               "label": "NVN COST REDUCTION",
@@ -9395,14 +9395,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.44",
               "before": "5",
-              "after": "5.44"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "91",
               "before": "85",
-              "after": "91"
+              "label": "BLAST RADIUS"
             },
             {
               "label": "NVN COST REDUCTION",
@@ -9427,14 +9427,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.6",
               "before": "5",
-              "after": "5.6"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "93.2",
               "before": "85",
-              "after": "93.2"
+              "label": "BLAST RADIUS"
             },
             {
               "label": "NVN COST REDUCTION",
@@ -9459,14 +9459,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.8",
               "before": "5",
-              "after": "5.8"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "95.9",
               "before": "85",
-              "after": "95.9"
+              "label": "BLAST RADIUS"
             },
             {
               "label": "NVN COST REDUCTION",
@@ -9491,14 +9491,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "6.13",
               "before": "5",
-              "after": "6.13"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "100.3",
               "before": "85",
-              "after": "100.3"
+              "label": "BLAST RADIUS"
             },
             {
               "label": "NVN COST REDUCTION",
@@ -9527,14 +9527,14 @@
             "label": "TRAVEL RANGE"
           },
           {
-            "label": "ROUTE WIDTH",
+            "after": "5.44",
             "before": "5",
-            "after": "5.44"
+            "label": "ROUTE WIDTH"
           },
           {
-            "label": "BLAST RADIUS",
+            "after": "91",
             "before": "85",
-            "after": "91"
+            "label": "BLAST RADIUS"
           }
         ],
         "tierRows": {
@@ -9555,14 +9555,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.25",
               "before": "5",
-              "after": "5.25"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "88.4",
               "before": "85",
-              "after": "88.4"
+              "label": "BLAST RADIUS"
             }
           ],
           "1": [
@@ -9582,14 +9582,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.32",
               "before": "5",
-              "after": "5.32"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "89.4",
               "before": "85",
-              "after": "89.4"
+              "label": "BLAST RADIUS"
             }
           ],
           "2": [
@@ -9609,14 +9609,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.44",
               "before": "5",
-              "after": "5.44"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "91",
               "before": "85",
-              "after": "91"
+              "label": "BLAST RADIUS"
             }
           ],
           "3": [
@@ -9636,14 +9636,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.6",
               "before": "5",
-              "after": "5.6"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "93.2",
               "before": "85",
-              "after": "93.2"
+              "label": "BLAST RADIUS"
             }
           ],
           "4": [
@@ -9663,14 +9663,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.8",
               "before": "5",
-              "after": "5.8"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "95.9",
               "before": "85",
-              "after": "95.9"
+              "label": "BLAST RADIUS"
             }
           ],
           "5": [
@@ -9690,14 +9690,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "6.13",
               "before": "5",
-              "after": "6.13"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "100.3",
               "before": "85",
-              "after": "100.3"
+              "label": "BLAST RADIUS"
             }
           ]
         }
@@ -9721,14 +9721,14 @@
             "label": "TRAVEL RANGE"
           },
           {
-            "label": "ROUTE WIDTH",
+            "after": "5.44",
             "before": "5",
-            "after": "5.44"
+            "label": "ROUTE WIDTH"
           },
           {
-            "label": "BLAST RADIUS",
+            "after": "91",
             "before": "85",
-            "after": "91"
+            "label": "BLAST RADIUS"
           }
         ],
         "tierRows": {
@@ -9749,14 +9749,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.25",
               "before": "5",
-              "after": "5.25"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "88.4",
               "before": "85",
-              "after": "88.4"
+              "label": "BLAST RADIUS"
             }
           ],
           "1": [
@@ -9776,14 +9776,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.33",
               "before": "5",
-              "after": "5.33"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "89.4",
               "before": "85",
-              "after": "89.4"
+              "label": "BLAST RADIUS"
             }
           ],
           "2": [
@@ -9803,14 +9803,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.44",
               "before": "5",
-              "after": "5.44"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "91",
               "before": "85",
-              "after": "91"
+              "label": "BLAST RADIUS"
             }
           ],
           "3": [
@@ -9830,14 +9830,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.6",
               "before": "5",
-              "after": "5.6"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "93.2",
               "before": "85",
-              "after": "93.2"
+              "label": "BLAST RADIUS"
             }
           ],
           "4": [
@@ -9857,14 +9857,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.8",
               "before": "5",
-              "after": "5.8"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "95.9",
               "before": "85",
-              "after": "95.9"
+              "label": "BLAST RADIUS"
             }
           ],
           "5": [
@@ -9884,14 +9884,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "6.13",
               "before": "5",
-              "after": "6.13"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "100.3",
               "before": "85",
-              "after": "100.3"
+              "label": "BLAST RADIUS"
             }
           ]
         }
@@ -9915,14 +9915,14 @@
             "label": "TRAVEL RANGE"
           },
           {
-            "label": "ROUTE WIDTH",
+            "after": "5.6",
             "before": "5",
-            "after": "5.6"
+            "label": "ROUTE WIDTH"
           },
           {
-            "label": "BLAST RADIUS",
+            "after": "93.2",
             "before": "85",
-            "after": "93.2"
+            "label": "BLAST RADIUS"
           },
           {
             "label": "NVN COST REDUCTION",
@@ -9948,14 +9948,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.25",
               "before": "5",
-              "after": "5.25"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "88.4",
               "before": "85",
-              "after": "88.4"
+              "label": "BLAST RADIUS"
             },
             {
               "label": "NVN COST REDUCTION",
@@ -9980,14 +9980,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.32",
               "before": "5",
-              "after": "5.32"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "89.4",
               "before": "85",
-              "after": "89.4"
+              "label": "BLAST RADIUS"
             },
             {
               "label": "NVN COST REDUCTION",
@@ -10012,14 +10012,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.44",
               "before": "5",
-              "after": "5.44"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "91",
               "before": "85",
-              "after": "91"
+              "label": "BLAST RADIUS"
             },
             {
               "label": "NVN COST REDUCTION",
@@ -10044,14 +10044,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.6",
               "before": "5",
-              "after": "5.6"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "93.2",
               "before": "85",
-              "after": "93.2"
+              "label": "BLAST RADIUS"
             },
             {
               "label": "NVN COST REDUCTION",
@@ -10076,14 +10076,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.8",
               "before": "5",
-              "after": "5.8"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "95.9",
               "before": "85",
-              "after": "95.9"
+              "label": "BLAST RADIUS"
             },
             {
               "label": "NVN COST REDUCTION",
@@ -10108,14 +10108,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "6.13",
               "before": "5",
-              "after": "6.13"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "100.3",
               "before": "85",
-              "after": "100.3"
+              "label": "BLAST RADIUS"
             },
             {
               "label": "NVN COST REDUCTION",
@@ -10144,14 +10144,14 @@
             "label": "TRAVEL RANGE"
           },
           {
-            "label": "ROUTE WIDTH",
+            "after": "6.8",
             "before": "5",
-            "after": "6.8"
+            "label": "ROUTE WIDTH"
           },
           {
-            "label": "BLAST RADIUS",
+            "after": "109.5",
             "before": "85",
-            "after": "109.5"
+            "label": "BLAST RADIUS"
           }
         ],
         "tierRows": {
@@ -10172,14 +10172,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.75",
               "before": "5",
-              "after": "5.75"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "95.2",
               "before": "85",
-              "after": "95.2"
+              "label": "BLAST RADIUS"
             }
           ],
           "1": [
@@ -10199,14 +10199,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "5.98",
               "before": "5",
-              "after": "5.98"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "98.3",
               "before": "85",
-              "after": "98.3"
+              "label": "BLAST RADIUS"
             }
           ],
           "2": [
@@ -10226,14 +10226,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "6.31",
               "before": "5",
-              "after": "6.31"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "102.8",
               "before": "85",
-              "after": "102.8"
+              "label": "BLAST RADIUS"
             }
           ],
           "3": [
@@ -10253,14 +10253,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "6.8",
               "before": "5",
-              "after": "6.8"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "109.5",
               "before": "85",
-              "after": "109.5"
+              "label": "BLAST RADIUS"
             }
           ],
           "4": [
@@ -10280,14 +10280,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "7.4",
               "before": "5",
-              "after": "7.4"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "117.6",
               "before": "85",
-              "after": "117.6"
+              "label": "BLAST RADIUS"
             }
           ],
           "5": [
@@ -10307,14 +10307,14 @@
               "label": "TRAVEL RANGE"
             },
             {
-              "label": "ROUTE WIDTH",
+              "after": "8.38",
               "before": "5",
-              "after": "8.38"
+              "label": "ROUTE WIDTH"
             },
             {
-              "label": "BLAST RADIUS",
+              "after": "130.9",
               "before": "85",
-              "after": "130.9"
+              "label": "BLAST RADIUS"
             }
           ]
         }

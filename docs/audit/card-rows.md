@@ -164,3 +164,6 @@ No Card Editor/artifact writeback or live artifact rendering was verified here. 
 Part A was pushed as `89a32f3`. Part B contains the proof, reproducible controls and this report. Allowed scope is new output files plus the GPT-owned audit harness; AGENTS.md, code-review.md, game files, source catalog, design and editor-copy.js are intentionally not edited. Claude reviews/merges the PR and performs versioned editor writeback.
 
 Final Part B: smoke PASS; equiv against `60dc0c4` EQUIVALENT (`1c7489eef779f993`); all seven scenarios stable/equivalent against Part A `89a32f3` in 20.74 seconds, zero page errors. Full evidence: [verification](card-rows-verification.json). Main advanced to `35ceef8` during the task (performance snapshot UI and version only); no card values changed. The branch remains on its tested base.
+
+## Re-measured on main 2026-11-02 (Claude, after merging PRs #7, #8, #9, #11)
+`data/card-rows.json` regenerated with `tools/card_rows.py` on the merged main. 39 of 44 cards are unchanged from the v40 payload; 5 differ (506 leaf values): BMR_generation, CLR_generation, DRN_generation, NAM_generation, CLR_delta_p. Card Editor write-back is still pending: Force policies, NAM migration (O-37, `docs/tasks/combat-card-migration.md`) and Generation/Recurrence cycle rows (O-07) need Tyler's decisions first. No editor cards were written.
