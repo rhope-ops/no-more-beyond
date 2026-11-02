@@ -95,3 +95,11 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 - [OPEN] Eligible behavior events, mixed-unit group wording, repetition/priority; #7 and #9 both at 14:00 require presentation decision.
 - User requests next questions: continue remaining alert review (#6, #33–42, #44 eligibility), then remaining O-35 policy as needed. #43 shares #29's approved copy/cadence; thresholds still OPEN. No re-asking #22/#23 disposition.
 - Current-branch smoke NOT run; requested artillery matrix and interceptor processing/FPS profiling remain pending. Docs-only/whitespace/ID/scope/ancestry checks only.
+
+### Latest checkpoint: grouped current alert view / aggression / tentative boss deadline
+- [APPROVED] Tyler, Nov 2: #6 AGGRESSION INCREASED: {TIER}; new #47 AGGRESSION DECREASED: {TIER} on tier decrease. #9 at 14:00, #7 at 14:55 (supersedes 14:00). #33 message removed for now. #40–41 suspended pending cutscene integration. #44 tagged cards only, no rarity-based automatic selection.
+- [APPROVED notice, punctuation OPEN] #42 answered "correct" after a question offering existing and colon variants; clarify punctuation only. #34–39 unanswered.
+- [OPEN tentative proposal] might remove unavoidable damage; probably 3 min auto-loss from full boss spawn, density notices every 30 s, critical at 1 min remaining, supercritical at 30 s, cataclysm/white Indivisible blast -> blackout/disconnection -> normal defeat SIGNAL: LOST. Preserve tentativeness; do not approve damage removal, timer, intelligence applicability or terminal sequence. Reserve #48–50 for proposed density copy.
+- Grouped current inventory now appears first (all #1–50 exactly once in current view), historical runtime/checkpoints retained below. Grouping is editorial, not approved priority/routing.
+- Next batch: confirm tentative boss package/intelligence scope/cadence; readiness #34–39; #42 punctuation; swarm repeats/mixed names and notification priority. Suspended opening questions stay suspended. Other O-34–O-38 work after alerts.
+- Current main refreshed 4738cbe; docs-only scope/added-line whitespace/stable IDs/ancestry checks. Current-branch smoke NOT run; artillery matrix and interceptor FPS profiling still pending.

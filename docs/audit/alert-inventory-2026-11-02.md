@@ -2,7 +2,109 @@
 
 Source snapshot: main `4738cbe6b02c52889bfdc550cece6c84458a9b90`; design decisions from `gpt/design-decisions-nov2`. This is a static source/approved-design inventory, not runtime or visual validation. Text alerts/readiness/pickup notices are included; menu/result screens, persistent meters and geometric telegraphs are separate. No new alert is approved by this inventory.
 
-Stable review numbers **1–46** identify individual message variants. Preserve these numbers when replacing wording, changing triggers or retiring an alert; append future entries with new numbers. They are review references, not new runtime IDs. Number 43 is the approved replacement policy for current alert 29.
+Stable review numbers **1–50** identify individual message variants. Preserve these numbers when replacing wording, changing triggers or retiring an alert; append future entries with new numbers. They are review references, not new runtime IDs. Number 43 is the approved replacement policy for current alert 29.
+
+## Current grouped review — Tyler, Nov 2
+
+This is the current consolidated decision view. IDs are stable references, **not display order or priority**. Earlier runtime tables and checkpoints below are historical evidence; this view supersedes their outdated OPEN notes and #7 timing. All changes are documentation only and await implementation. IDs #48–50 reserve tentative copy for review; reservation is not approval.
+
+### Mission progression and environment
+
+| # | Copy / disposition | Decision | Trigger / constraints |
+|---|---|---|---|
+| 2 | INSERTION: SUCCESSFUL; BEGIN INVESTIGATION | APPROVED | Insertion completes. |
+| 3 | DELEGATION: HIGH | APPROVED | Existing 4:00 phase transition. |
+| 4 | DELEGATION: MEDIUM | APPROVED | Existing 8:00 phase transition. |
+| 5 | DELEGATION: LOW | APPROVED | Existing 12:00 phase transition. |
+| 9 | ANOMALY: SEISMIC ACTIVITY DETECTED | APPROVED | 14:00. |
+| 7 | DELEGATION: NULL | APPROVED; corrected | 14:55; supersedes earlier 14:00/boss-Needle mapping. |
+| 8 | ANOMALY: STRUCTURAL ACTIVITY DETECTED | APPROVED | Mega Needle awakening; direction removed. |
+| 23 | HORIZON: INCREASED | APPROVED | Camera stage increases; not swarm coordination. |
+
+### Aggression, swarm spawning and coordinated behavior
+
+| # | Copy / disposition | Decision | Trigger / constraints |
+|---|---|---|---|
+| 6 | AGGRESSION INCREASED: {TIER} | APPROVED | Aggression tier increases. |
+| 47 | AGGRESSION DECREASED: {TIER} | APPROVED; new ID | Aggression tier decreases; no smoothing/threshold changes inferred. |
+| 30 | ALERT: {UNIT NAME} SWARM | APPROVED | Torrent swarm spawns. |
+| 31 | ALERT: {UNIT NAME} SWARM | APPROVED | Lancer swarm spawns. |
+| 32 | ALERT: {UNIT NAME} SWARM | APPROVED | Other swarm spawns; use actual unit name. |
+| 46 | ANOMALY: {UNIT NAME} SWARM | APPROVED | Coordinated behavior begins; eligibility/mixed names/repetition OPEN. |
+| 29 | ALERT: BARRAGE | APPROVED | First barrage and major escalation. |
+| 43 | Policy reference for #29; no separate concurrent message | APPROVED | First-barrage/major-escalation cadence; escalation thresholds OPEN. |
+
+### Player status and temporary surges
+
+| # | Copy / disposition | Decision | Trigger / constraints |
+|---|---|---|---|
+| 12 | OVR: ENGAGED | APPROVED | OVR engages. |
+| 13 | VIT: CRITICAL | APPROVED | VIT <=20%; suppress repeats until recovery >=80%. |
+| 45 | VIT: NOMINAL | APPROVED | Recovery reaches >=80%; rearms #13. No initial-health notice approved. |
+| 15 | LVL: INCREASED | APPROVED | Level increases. |
+| 17 | SURGE: VIT | APPROVED | Mending pickup; effect unchanged. |
+| 18 | SURGE: DMG | APPROVED | Overcharge pickup; effect unchanged. |
+| 19 | SURGE: ACQ | APPROVED | Collection pickup; remove power-up after arena-wide Acquisition. Existing-drop/active-effect handling OPEN. |
+| 20 | SURGE: NVN | APPROVED | Reactor Surge pickup; effect unchanged. |
+| 21 | ACTIVE: SAMSARA PROTOCOL | APPROVED | Existing lethal-hit prevention event; no effect rename inferred. |
+| 22 | SURGE: FAILSAFE | APPROVED | Existing legacy Failsafe event; effect unchanged. |
+
+### Weapons, tagged cards and readiness
+
+| # | Copy / disposition | Decision | Trigger / constraints |
+|---|---|---|---|
+| 16 | {WPN}: OBTAINED | APPROVED | First unlock of a weapon only. |
+| 44 | {CARD NAME}: INTEGRATED | APPROVED; clarified | Explicitly tagged cards only; no rarity-based automatic selection. Tag assignment/editing implementation separate. |
+| 34 | SLC RDY / {key, cost} | OPEN; existing runtime copy | SLC becomes usable. |
+| 35 | SWP RDY / {key, cost} | OPEN; existing runtime copy | SWP becomes usable. |
+| 36 | NAM RDY / {key, cost} | OPEN; existing runtime copy | NAM becomes usable, including capacity. |
+| 37 | DRN RDY / {key, cost} | OPEN; existing runtime copy | DRN becomes usable. |
+| 38 | CLR RDY / {key, cost} | OPEN; existing runtime copy | CLR becomes usable. |
+| 39 | OVR RDY / O · {duration}S | OPEN; existing runtime copy | OVR becomes ready. |
+| 42 | {ABILITY} DISABLED (colon form still to clarify) | APPROVED notice; punctuation OPEN | User confirmed blocked-ability notice; preceding prompt offered both with/without colon, so do not infer punctuation. Existing every-attempt policy retained. |
+
+### Boss arrival, elimination and proposed deadline
+
+| # | Copy / disposition | Decision | Trigger / constraints |
+|---|---|---|---|
+| 10 | ANOMALY: INDIVISIBLE ENEMY / INTELLIGENCE QUOTIENT {percentage} | APPROVED | Final boss appears; existing run-average intelligence source. |
+| 24 | TERMINATED: BREAKER | APPROVED | Breaker dies. |
+| 25 | TERMINATED: CROWN | APPROVED | Crown dies. |
+| 26 | TERMINATED: WEAVER | APPROVED | Weaver dies. |
+| 48 | ANOMALY: INCREASING NVN DENSITY | OPEN; tentative proposal, new reserved ID | Proposed 30 s cadence during boss deadline, until 1 min remains; first emission timing OPEN. |
+| 49 | ANOMALY: CRITICAL NVN DENSITY | OPEN; tentative proposal, new reserved ID | Proposed 1 min remaining. |
+| 50 | ANOMALY: SUPERCRITICAL NVN DENSITY | OPEN; tentative proposal, new reserved ID | Proposed 30 s remaining. |
+
+### Suspended opening guidance
+
+| # | Copy / disposition | Decision | Trigger / constraints |
+|---|---|---|---|
+| 40 | Parameter Update: / Investigate and report. | SUSPENDED | Await cutscene integration; preserve authored text for later review. |
+| 41 | Parameter Update. / NVN detected. / Recover NVN. | SUSPENDED | Await cutscene integration; preserve authored text for later review. |
+
+### Retired messages (IDs reserved)
+
+| # | Copy / disposition | Decision | Trigger / constraints |
+|---|---|---|---|
+| 1 | KINETIC INSERTION / BRACE | RETIRED | Message removed. |
+| 11 | SELF-DESTRUCTION / MISSION FAILED | RETIRED | Message removed; no underlying deadline change approved by this retirement. |
+| 14 | ADAPTIVE SHIELD / {amount} ABSORB | RETIRED | Message removed; shield retained. |
+| 27 | THE WATCHER IS SILENT · KEEP ACCUMULATING | RETIRED | Legacy death message removed. |
+| 28 | INDIVISIBLE / BREAK THE SHIELD | RETIRED | Duplicate final-boss instruction removed. |
+| 33 | ARENA DISCHARGE / UNAVOIDABLE DAMAGE | RETIRED for now | Remove message only. Underlying unavoidable damage replacement is tentative, not approved. |
+
+### Proposed final-boss deadline — OPEN, not approved
+Tyler said he "might" remove unavoidable damage and "probably" use three minutes starting when Indivisible is fully spawned. Preserve as a tentative package: replace unavoidable damage with a timed auto-loss; escalating density notices (#48–50); at zero a cataclysm, Indivisible explodes in an overwhelming white blast, screen blacks out with a disconnection effect, then the normal defeat screen says `SIGNAL: LOST`. This is a defeat-screen label, not a new transient alert ID. Final approval, exact duration/clock, applicability by intelligence, first/repeat warning details and handling a boss kill at expiry remain OPEN. Existing §11 low-intelligence no-deadline rule and higher-intelligence deadline/damage remain authoritative until explicitly superseded. #33 message retirement does not itself remove damage.
+
+### Latest unanswered alert questions
+- #34–39 readiness copy was omitted from Tyler's latest answer; remains OPEN.
+- #42 notice confirmed ("correct"), but preceding question offered existing and colon variants; clarify exact punctuation without reopening the effect.
+- Swarm duplicate/repeat policy, mixed-unit name formatting, alert priority and major-escalation threshold remain OPEN.
+- #40–41 suspended, not cancelled; tagged cards only resolved #44's selection policy.
+- Pending engineering tests unchanged: current-branch smoke NOT run, artillery build matrix and interceptor FPS profiling NOT run.
+
+## Historical runtime inventory and prior decision checkpoints
+The material below retains the original source snapshot and decision trail. Consult the current grouped review above for final wording/status; do not revive superseded questions.
 
 ## Runtime: top-centre
 
