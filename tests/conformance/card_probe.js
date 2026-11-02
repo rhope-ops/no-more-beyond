@@ -92,7 +92,7 @@ async function auditCards(cards) {
   const def=RING_CARDS.find(u=>u.id===key);const tierIndices=c.kind==='ordinary'?[0,1,2,3,4,5]:[null];
   if(!def){for(let rank=1;rank<=c.maxRank;rank++)results.push({id:c.id,rank,tier:null,missing:true,active:c.active,goal:c.goal});continue;}
   for(const ti of tierIndices){
-   fresh();if(!def.unlock)equip();p.inv=1e9;runClock=CONVERGENCE.legendAt+1;
+   fresh();if(!def.unlock)equip();p.inv=1e9;runClock=GAME.progression.firstLegendary+1;
    for(const w of RING_WEAPONS)for(const f of GAME.paths.order)p.pathRanks[w][f]=def.family===f&&w===def.weapon?0:10;
    p.masteredFamily=true;
    const take=id=>takeOffer({...RING_CARDS.find(u=>u.id===id),tier:RARITIES[4]});

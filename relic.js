@@ -228,40 +228,12 @@ function drawRelicPilot(){
 }
 
 
-function drawRelicSpires(front){
- if(!relicArt.spire){drawNaturalSpires(front);return;}
- const depth=p?p.x+p.y:0;
- for(const r of rocks){
-  const h=hives.get(hiveKey(r)),z=spireHeight(r);if(isSpentSpire(r)||h?.destroyed||(r.x+r.y>depth)!==front||!visible(r.x,r.y-z*.7,z+150))continue;
-  const style=spireStyle(r).shape,age=h?.broken?time-h.brokenAt:-1,rise=h?Math.min(1,h.rise/(h.opening?2.4:GAME.spires.riseTime)):0,sx=r.r/80,sy=r.h/576;
-  let stage=h?.broken?Math.min(3,1+age*3):Math.max(0,(rise-.58)/.42),a=Math.floor(stage),b=Math.min(3,a+1),mix=stage-a;
-  ctx.save();if(z>22){ctx.globalAlpha=.38;ctx.drawImage(spireShadow,r.x-r.r*1.4,r.y-r.r*1.4,r.r*2.8,r.r*2.8);ctx.globalAlpha=1;}
-  ctx.translate(r.x,r.y);ctx.transform(.57735,-.57735,1,1,0,0);
-  ctx.beginPath();ctx.rect(-r.r*2.5,-r.h-90,r.r*5,r.h+98);ctx.clip();const yy=-614*sy+r.h-z;
-  ctx.drawImage(spireArt[style][a],-160*sx,yy,320*sx,640*sy);
-  if(mix>.01){ctx.globalAlpha=mix;ctx.drawImage(spireArt[style][b],-160*sx,yy,320*sx,640*sy);ctx.globalAlpha=1;}
-  // Plates detach from the upper fissure, fall under gravity, and settle at the base.
-  if(age>=.1&&age<1.5)for(let k=0;k<6&&relicDebrisLeft>0;k++,relicDebrisLeft--){
-   const t=Math.max(0,age-.1-k*.045),side=k%2?1:-1,fall=Math.min(r.h*.65,t*t*r.h*1.05),xx=side*(r.r*.12+t*r.r*(.5+k*.12)),yy=-r.h*.65+fall;
-   ctx.save();ctx.translate(xx,yy);ctx.rotate(side*t*(.6+k*.08));ctx.globalAlpha=Math.min(1,(1.5-age)*3);const d=(11+k%3*5)*sx;ctx.drawImage(rockChip,-d/2,-d/2,d,d*1.65);ctx.restore();
-  }
-  ctx.restore();
-  if(h&&(!h.broken||age<1.3)&&visible(r.x,r.y,150)){
-   ctx.save();ctx.strokeStyle='#373f3c88';ctx.lineWidth=1;ctx.beginPath();for(let k=0;k<6;k++){const a=k*2.399,dx=Math.cos(a)*r.r,dy=Math.sin(a)*r.r;ctx.moveTo(r.x+dx*.7,r.y+dy*.7);ctx.lineTo(r.x+dx*(1.1+rise*.5),r.y+dy*(1.1+rise*.5));}ctx.stroke();
-   if(dustSprite&&!signalQuiet)for(let k=0;k<3;k++){const t=(elapsed*.6+k/3)%1,a=k*2.399;ctx.globalAlpha=(1-t)*.16;const d=40+t*50;ctx.drawImage(dustSprite,r.x+Math.cos(a)*r.r-d/2,r.y+Math.sin(a)*r.r-d/2,d,d);}ctx.restore();
-  }
- }
-}
+
 const relicCrawlPoint={x:0,y:0,alpha:1};
 function relicCrawlPose(e){
- const r=e.hive.r,t=Math.max(0,Math.min(1,1-e.emerge)),side=e.crawlSide||0,sideX=side*r.r*.27,sideY=-side*r.r*.27;
- // Counter-isometric screen height maps equally into world x/y. The body follows the tower face.
- let lift,offset;
- if(t<.2){lift=r.h*(.5-.04*t/.2);offset=t/.2*.14;}
- else if(t<.76){const f=(t-.2)/.56;lift=r.h*(.46*(1-f)+.09*f);offset=.14+.46*f;}
- else{const f=smooth((t-.76)/.24);lift=r.h*.09*(1-f);offset=.6+.4*f;}
- const baseX=r.x+(e.x-r.x)*offset+sideX*(1-t),baseY=r.y+(e.y-r.y)*offset+sideY*(1-t);
- relicCrawlPoint.x=baseX-lift;relicCrawlPoint.y=baseY-lift;relicCrawlPoint.alpha=Math.min(1,t/.065);return relicCrawlPoint;
+ const r=e.hive.r,t=smooth(Math.max(0,Math.min(1,1-e.emerge))),side=e.crawlSide||0,s=r.r*(r.spawnRole==='boss'?GAME.art.spireWidth.boss:GAME.art.spireWidth.normal),lane=side*s*.2;
+ const x=r.x+s*.35+lane,y=r.y+s*.35-lane;
+ relicCrawlPoint.x=x+(e.x-x)*t;relicCrawlPoint.y=y+(e.y-y)*t;relicCrawlPoint.alpha=Math.min(1,t/.12);return relicCrawlPoint;
 }
 
 

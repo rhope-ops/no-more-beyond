@@ -97,6 +97,8 @@ function drawSpire(g,s,H,opts){
   // angular arch in the front face; violet glow inside while it spawns
   const aw=s*.62,ah=Math.min(s*1.75,Hb*.75),ab=s*.35,arch=()=>{g.beginPath();g.moveTo(-aw,ab);g.lineTo(-aw,ab-ah*.5);g.lineTo(-aw*.55,ab-ah*.8);g.lineTo(0,ab-ah);g.lineTo(aw*.55,ab-ah*.8);g.lineTo(aw,ab-ah*.5);g.lineTo(aw,ab);g.closePath()};
   arch();g.fillStyle='#030405';g.fill();if(opts.open>0){g.save();arch();g.clip();const gr=g.createLinearGradient(0,ab,0,ab-ah);gr.addColorStop(0,'rgba(169,139,255,'+(.5*opts.open)+')');gr.addColorStop(1,'rgba(169,139,255,0)');g.fillStyle=gr;g.fillRect(-aw,ab-ah,aw*2,ah);g.restore()}
+  // Door panels retract under the angular arch only after the seam and hold stages.
+  if(opts.doorTiming){const D=opts.doorTiming,age=Math.max(0,opts.doorAge),slide=Math.max(0,Math.min(1,(age-D.split-D.hold)/D.retract));g.save();arch();g.clip();g.fillStyle=c.obsidianHi;g.fillRect(-aw-aw*slide,ab-ah,aw,ah);g.fillStyle=c.obsidianLit;g.fillRect(aw*slide,ab-ah,aw,ah);if(slide===0&&opts.doorAge>=0){g.strokeStyle=opts.mega?c.omni:c.danger;g.lineWidth=lw*.8;g.beginPath();g.moveTo(0,ab-ah);g.lineTo(0,ab-ah+ah*Math.min(1,age/D.split));g.stroke();}g.restore();}
   arch();g.strokeStyle=c.violet;g.lineWidth=lw;g.stroke();
   // roster markers on the needle's front face (roles of the families it spawns), sensor near the tip
   if(opts.roster)opts.roster.forEach((col,i)=>{const yy=-Hb-s*(1.1+i*.62),hw=s*.12*(1-i*.15);if(-yy>H*.9)return;g.fillStyle=col;g.beginPath();g.moveTo(0,yy-hw*1.6);g.lineTo(hw,yy);g.lineTo(0,yy+hw*1.6);g.lineTo(-hw,yy);g.closePath();g.fill()});

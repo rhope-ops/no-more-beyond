@@ -1,0 +1,13 @@
+{
+  "beforeReference": "c6cc5ee",
+  "before": {
+    "pass": false,
+    "error": "Error: walking escape crosses solid middle obstacle"
+  },
+  "after": {
+    "pass": true,
+    "value": true
+  },
+  "afterPassCount": 53,
+  "afterErrors": []
+}

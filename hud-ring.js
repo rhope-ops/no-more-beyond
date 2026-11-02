@@ -145,6 +145,8 @@ function drawNotices(dt,sx,sy){
 function drawTop(dt){
   const P=C(),cx=cw/2,t=roundElapsed(),m=Math.floor(t/60),sec=Math.floor(t%60),ph=phaseInfo(),clockTxt=String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
   tag(cx,22*UI,clockTxt,TXT.hi,22,'c');tag(cx,44*UI,'PHASE '+ROMAN[ph.index]+' · '+ph.name,TXT.mute,8.5,'c');
+  const ap=responseProgress();tag(16,61*UI,responseLabel(),C().danger,8);g.fillStyle='#364149';g.fillRect(16,70*UI,110*UI,2*UI);g.fillStyle=C().danger;g.fillRect(16,70*UI,110*UI*ap,2*UI);
+  if(RESPONSE.frozen&&RESPONSE.average>=GAME.response.boss.highIntelligence)tag(cx,60*UI,'SELF-DESTRUCT '+Math.max(0,Math.ceil(GAME.response.boss.deadline-RESPONSE.bossAge))+' S',C().danger,9,'c');
   const killTxt=kills.toLocaleString('en-US');tag(16,22*UI,killTxt,TXT.hi,14);tag(16,40*UI,'KILLS',TXT.mute,8);
   // same smoothing and tier rule as before: smoothed value, tier word from the run's record DPS
   const val=formatDps(displayDps),tier=dpsTier(peakDps).name;

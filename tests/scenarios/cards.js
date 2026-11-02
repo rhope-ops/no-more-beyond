@@ -5,7 +5,7 @@ for(const card of advanced){
   fresh();equip();p.inv=1e9;targetRing();
   // Establish legitimate prerequisite ranks; the card itself goes through takeOffer.
   for(const w of RING_WEAPONS)for(const family of GAME.paths.order)p.pathRanks[w][family]=10;
-  runClock=CONVERGENCE.legendAt+1;p.familyRanks.accumulation=5;
+  runClock=GAME.progression.firstLegendary+1;p.familyRanks.accumulation=5;
   const take=id=>takeOffer({...RING_CARDS.find(u=>u.id===id),tier:RARITIES[4]});
   if(card.mythic&&card.weapon)for(const [w,id,name,maxRank] of LEGEND_DEFS.filter(d=>d[0]===card.weapon))
     for(let rank=0;rank<maxRank;rank++)check(take(id),'prerequisite '+id);

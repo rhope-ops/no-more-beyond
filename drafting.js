@@ -2,6 +2,12 @@
    Owns: the card list, eligibility, offers, taking a card, stat gains, path ranks and milestones.
    Numbers live in GAME.paths (catalog.js). Installed from installDesignV33 via installDrafting(). */
 
+// Earned-level curve belongs to progression, not a late installer assignment.
+function levelCost(level){
+ const curve=GAME.progression.levelCurve,lastLevel=curve.level-1;
+ return Math.max(curve.minimum,Math.round(curve.finalXp*(Math.pow(level/lastLevel,curve.exponent)-Math.pow(Math.max(0,level-1)/lastLevel,curve.exponent))));
+}
+
 const PATH_NAMES={force:'Force',generation:'Generation',recurrence:'Recurrence'};
 
 // ---- Path ranks and milestones ---------------------------------------------------------------
@@ -55,7 +61,7 @@ function compoundTo(s,u,t){
 function legendaryUnlocked(u){
  const gate=GAME.paths.legendaryUnlock[u.id];
  if(gate&&pathOffered(gate[0],gate[1]))return pathRank(gate[0],gate[1])>=GAME.paths.ranks;
- return roundElapsed()>=CONVERGENCE.legendAt; // no path names it, or its path is not offered yet
+ return roundElapsed()>=GAME.progression.firstLegendary; // no path names it, or its path is not offered yet
 }
 function draftAllowed(u){
  if(!p||!u||runBans.has(u.key)||u.once&&runTaken.has(u.key))return false;
@@ -105,7 +111,7 @@ function takeOffer(u){
   if(u.weapon){const r=pathRank(u.weapon,u.family)+1;p.pathRanks[u.weapon][u.family]=r;
    const pierce=milestoneTable(u.weapon,u.family,'pierce');if(pierce&&r%3===0&&r<10)p.pierce+=pierce[r/3-1];
    if(r>=GAME.paths.ranks)p.masteredFamily=true;}
-  GAME.swarmTuning.clrCharge=clrChargeTime();
+
  }
  p.rosterEpoch=(p.rosterEpoch||0)+1;if(u.once)runTaken.add(u.key);runMutations.push({upgrade:u.name,rarity:(u.tier||RARITIES[0]).name});updateBank();return true;
 }
@@ -129,6 +135,8 @@ function buildDraftCards(){
 function installDrafting(){
  buildDraftCards();
  // Card faces (rows and text) are owned by astral.js, which installs later.
- siegeRankLimit=u=>{const c=GAME.families.rankCaps;return u.weapon?GAME.paths.ranks:({precision:c.precision,fortune:c.fortune,accumulation:c.accumulation}[u.family]??Infinity);}; // NOTE: unlike draftAllowed, no cap for vitality/plating/mobility/assimilation
+  // NOTE: unlike draftAllowed, no cap for vitality/plating/mobility/assimilation
 }
 function ringRank(id){return ({draft1:'utilityPossibility',draft2:'utilityRevision',draft3:'utilityErasure'})[id]?designNode(({draft1:'utilityPossibility',draft2:'utilityRevision',draft3:'utilityErasure'})[id]):0;}
+
+function siegeRankLimit(u){const c=GAME.families.rankCaps;return u.weapon?GAME.paths.ranks:({precision:c.precision,fortune:c.fortune,accumulation:c.accumulation}[u.family]??Infinity);}

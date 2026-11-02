@@ -44,7 +44,7 @@ def main():
     url = f"http://127.0.0.1:{srv.server_address[1]}/index.html#bench" + (f"={scenario}" if scenario else "")
     errors = []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+        browser = pw.chromium.launch(args=["--mute-audio", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
                                            "--autoplay-policy=no-user-gesture-required"])
         page = browser.new_page(viewport={"width": 1280, "height": 720})
         page.on("pageerror", lambda e: errors.append(str(e)))

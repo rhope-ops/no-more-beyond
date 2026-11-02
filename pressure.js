@@ -29,11 +29,11 @@ function initPressureUI(){
  initPressureUIAfterAstral();
 }
 
-const ledgerNames=['BLK','SWP','SLC','NAM','DRN','CLR','DISCHARGE'],weaponTotals=new Float64Array(7),shieldEnemies=[];
+const ledgerNames=['BLK','SWP','SLC','NAM','DRN','CLR','DISCHARGE','OVR'],weaponTotals=new Float64Array(8),shieldEnemies=[];
 let damageSource='block',pendingUpgrades=0,ledgerVisible=false,ledgerClock=0,pressureCamera=1,pressureStage=0;
 const LEVEL_CURVE=[[0,1,2],[60,6,12],[180,13,35],[360,22,70],[540,31,100],[720,40,160],[900,50,200]];
 const RANGE_CAPS={nabRange:420,nabRadius:180,sweepRange:700,sweepWidth:42,dashRange:480,dashWidth:18,blastRadius:135,pathRange:620,drnRange:350};
-const DAMAGE_INDEX={block:0,sweep:1,slice:2,nab:3,drn:4,clr:5,path:5,fire:1,cataclysm:6};
+const DAMAGE_INDEX={block:0,sweep:1,slice:2,nab:3,drn:4,clr:5,path:5,fire:1,cataclysm:6,ovr:7};
 function weaponIndex(k){return DAMAGE_INDEX[k]??0;}
 
 

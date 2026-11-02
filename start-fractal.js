@@ -32,5 +32,5 @@
     window.NMBStartFractal={setEnabled(value){enabled=!!value;host.hidden=!enabled;sync();},setPaused(value){paused=!!value;sync();},destroy(){destroyed=true;observer.disconnect();layout.disconnect();document.fonts?.removeEventListener('loadingdone',position);animation.destroy();host.remove();}};
     window.addEventListener('pagehide',()=>animation.activate(false));window.addEventListener('pageshow',sync);sync();
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+  if(document.getElementById('menu'))install();else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();

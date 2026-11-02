@@ -6,11 +6,11 @@ const GAME = {
   // The OVR bubble radius = bubbleRatio x the ring's on-screen radius, centred on the ring (art-style §9a: 66 vs 44).
   hud:{ring:{R:44,w:2.6,zoom:1.6,levelTextGap:12,V:[-100,0],N:[90,190],O:[25,65],L:[-160,-112],S:[-26,-4]},bubbleRatio:1.5,notices:{life:3,step:13,rightStart:23,leftStart:37},critical:{life:3.6,hold:1.5},damageArc:{life:1.1,gap:11,span:16,width:2.4},
     phases:[[0,'CONTACT'],[240,'ENCIRCLEMENT'],[480,'REVELATION'],[720,'DISCHARGE']]},
-  enclosure:{nick:'The Enclosing Machine',radius:1280,wall:1380,revealAt:720},
+  enclosure:{nick:'The Enclosing Machine',radius:1280,wall:1380,revealAt:720,auraLimit:8,auraCell:256,shadowBudget:28,numberBudget:64},
   compoundDraft:{families:['Force','Multiplicity','Precision','Vitality','Plating','Mobility','Assimilation','Precognition'],weaponVariants:16,sharedVariants:5,hybrids:4,mythics:6,legendaries:12,affinityPerCard:.2,affinityMaximum:3},
-  commandAuras:{bossOnly:['Interdict'],nick:'Command Fields',maximumSources:8,hybridAt:480,kinds:['Anchor','Frenzy','Sanctum','Null'],sanctumBreakSeconds:5},
-  camera:{nick:'Beyond View',dpsWindow:1.2,minZoom:.42,damageScale:500,zoomStrength:.6,peakDps:10000000000,peakTime:720},
-  swarmTuning:{speedMultiplier:1.3,separationGap:5,maximumCasts:8,clrCharge:1.1,clrAngle:40,clrMaxAngle:170},
+  commandAuras:{bossOnly:['Interdict'],nick:'Command Fields',ordinaryGap:[75,95],ordinaryNearbyLimit:2,hybridAt:480,kinds:['Anchor','Frenzy','Sanctum','Null'],sanctumBreakSeconds:5},
+  camera:{nick:'Beyond View',dpsWindow:1.2,minZoom:.42,damageScale:500,zoomStrength:.6,peakDps:100000000,peakTime:720},
+  swarmTuning:{speedMultiplier:1.3,separationGap:5,maximumCasts:8,clrAngle:40,clrMaxAngle:170},
   weaponThresholds:[10000,100000,1000000,100000000,10000000000,1000000000000],
   round:{duration:900,watcherAt:600,finaleSeconds:11},
   powerCurve:[[0,250],[180,1000],[360,6000],[540,30000],[720,200000],[900,1000000]],
@@ -31,7 +31,7 @@ const GAME = {
    // Level curve (user, 2026-10-30): about LVL 60 at 15:00 (raised from 50), fast early, slowing past the halfway mark.
    // Total EXP to reach level L = finalXp * ((L-1)/(level-1))^exponent; fitted to simulated EXP income (x1.5).
    levelCurve:{level:60,finalXp:626000,exponent:3.88,minimum:2}, // minimum 2 EXP: LVL 2 after about 11 kills
-   nick:'Echoes',startingCurrency:3,initialXp:2,killsPerEcho:25,secondsPerEcho:60,victoryBonus:10,historyLimit:50,skillRanks:1,skillNodes:54,skillClusters:9,treeSchema:30},
+   nick:'Echoes',startingCurrency:3,targetLevel:100,bankHotkey:'C',firstLegendary:240,firstMythic:480,initialXp:12,killsPerEcho:25,secondsPerEcho:60,victoryBonus:10,historyLimit:50,mutationHistoryLimit:100,legacyEchoBonus:{memory:.1,salvage:.2},skillRanks:1,skillNodes:96,skillClusters:7,treeSchema:33},
   rarityNicks:['Common','Uncommon','Rare','Epic','Legendary','Mythic'],
   abilities: {
     drone:{name:'DRN',nick:'DRN',range:190,width:5,damage:42,cooldown:14,duration:5,
@@ -76,9 +76,11 @@ const GAME = {
      repeat:{age:1.45,radiusCap:1.5}, // re-formed vortex: starts at this age, radius capped at x nabRadius
      thermalJets:{count:3,width:22,duration:4,damage:40}}
   },
-  shared: {chrono:{nick:'Chrono',scale:.001},xp:{nick:'Fragments',pickupRadius:180,normal:1,heavy:3,boss:30},overcharge:{nick:'Over',duration:12,multiplier:2},limits:{enemies:60000,particles:180,fxPerFrame:40,powerups:4,crawlersPerHive:100,birthsPerFrame:120,loot:768,lootCell:16,deathCleanupPerFrame:768}},
+  shared: {chrono:{nick:'Chrono',scale:.001},xp:{nick:'Fragments',pickupRadius:120,normal:1,heavy:3,boss:30},overcharge:{nick:'Over',duration:12,multiplier:2},limits:{primeLimit:16,formationLimit:28,artilleryLimit:32,sweepLimit:48,echoLimit:128,bossLimit:4,coreLimit:32,shotLimit:1600,breachBatch:32,critOverflow:.1,enemies:60000,particles:180,fxPerFrame:40,powerups:4,crawlersPerHive:100,birthsPerFrame:120,loot:768,lootCell:16,deathCleanupPerFrame:768}},
   powerupPacing:{firstDropAfter:15,earlyFactor:.4,rampSeconds:120,earlyGap:18,lateGap:10,jitter:8},
-  powerups: [],
+  powerups:[{id:'mending',nick:'MENDING',color:'#a8d8bd',duration:8},{id:'overcharge',nick:'OVERCHARGE',color:'#ead4a1',duration:10},{id:'magnet',nick:'MAGNET',color:'#8bcedd',duration:0},{id:'surge',nick:'REACTOR SURGE',color:'#b1badd',duration:6}],
+  ranks:['Standard','Numeral','Innumeral','Prime','Indivisible'],
+  automation:{damage:.25,NAM:{radius:.55,reach:.5},SWP:{geometry:.6},DRN:{reach:.7},CLR:{reach:.65,arc:.7}},
   probes: [
     {id:0,nick:'Shard',name:'Worker probe',weight:.44,unlock:0,radius:8,hp:20,speed:100,color:'#253335',role:'Relentless baseline pursuit'},
     {id:1,nick:'Skitter',name:'Scout probe',weight:.34,unlock:0,radius:6,hp:14,speed:128,color:'#303735',role:'Small, faster pursuer'},
@@ -88,11 +90,10 @@ const GAME = {
     {id:5,nick:'Dart',name:'Interceptor probe',weight:.16,unlock:20,radius:7,hp:22,speed:160,color:'#3c2b32',role:'Intermittent bursts of speed'}
   ],
   bosses:[{id:0,nick:'Breaker',hp:2200,speed:105,radius:38,role:'Locked crimson lane charge',windup:.95},{id:1,nick:'Crown',hp:2900,speed:48,radius:44,role:'Annular siege blast and radial emitters',windup:1.2},{id:2,nick:'Weaver',hp:2500,speed:67,radius:42,role:'Probe replication and converging red faultlines',windup:1.45}],
-  upgradeCaps:{force:6,multi:6,precision:6,BLK_multi:3,vitality:6,plating:5,mobility:4,assimilation:3,fortune:4,BLK_count:8,BLK_pierce:3},
   probeHealth:{min:.75,max:1.3},
-  elites:{nick:'Elite',unlockKills:20,chance:.09,stepKills:120,chanceStep:.02,maxChance:.25,health:4,scale:1.35},
+  elites:{nick:'Numeral',unlockKills:null,chance:.025,stepKills:120,chanceStep:.004,maxChance:.07,health:4,scale:1.35,threshold:5000,hold:10,smoothing:3,chancePerDoubling:.01},
   spireTypes:[{nick:'Basalt Hive',type:-1,color:'#eb7842',shape:0},{nick:'Shard Foundry',type:0,color:'#8de5ce',shape:1},{nick:'Skitter Needle',type:1,color:'#dcdf7d',shape:2},{nick:'Prism Forge',type:2,color:'#e5a977',shape:3},{nick:'Dart Crucible',type:5,color:'#ed8172',shape:4}],
-  spires:{maxLive:24,liveEvery:45,healthSeconds:240,minimumSustain:18,rubbleSeconds:6,nick:'Hive',firstKillThreshold:25,baseThresholdStep:35,stepPerHive:15,riseTime:3,hatchInterval:.08,hatchBatch:10},
+  spires:{maxLive:24,liveEvery:45,healthSeconds:240,minimumSustain:18,rubbleSeconds:6,nick:'Hive',firstKillThreshold:25,baseThresholdStep:35,stepPerHive:15,riseTime:3,hatchInterval:.08,hatchBatch:40},
   upgradeNicks:{'Longer sweep':'SWP Reach','Broad sweep':'SWP Width','Orbital relay':'SWP Tempo','Longer slice':'SLC Reach','Wider incision':'SLC Width','Rapid convergence':'SLC Tempo','Heavy thought':'BMR Power','Nervous system':'BMR Tempo','Split intention':'BMR Split','Hollow point':'BMR Pierce','Longer stride':'Stride','Borrowed body':'Vitality','Gravity of grief':'Magnet','Quiet repair':'Regen','Bone lattice':'Armor','Cruel precision':'Crit','Long arc':'NAM Reach','Event horizon':'NAM Horizon','Fast reactor':'NAM Tempo','Critical mass':'NAM Power'}
 };
 
@@ -135,6 +136,7 @@ GAME.families={
 };
 // Offer pacing and one-off card effects.
 GAME.drafting={specialEvery:3, // a Legendary/Mythic/Automation card is forced into the offer every 3 drafts when eligible
+ rarity:{earlyLevel:12,midLevel:25,earlyCap:2,midCap:3,lateCap:4,ordinaryCap:3},
  offerWeight:{max:3,perRank:.2,guidedPerRank:.35,shared:1.15}, // weapon cards weigh more as the weapon is invested in
  automationFirstDelay:.1,accumulationLegendRank:5,accumulationLegendMagnet:2,arenaCollectionRadius:3}; // radius in arena radii
 // Mythic card effects per weapon.
@@ -176,9 +178,34 @@ GAME.paths={
   CLR:{recurrence:{chargeTime:[1.17,.84,.5]}}
  },
  // Rank 10 on these paths unlocks the Legendary. Legendaries not listed, or whose path is not
- // offered yet, fall back to the time gate (CONVERGENCE.legendAt).
+ // offered yet, fall back to the time gate (GAME.progression.firstLegendary).
  legendaryUnlock:{longGoodbye:['SLC','generation'],refraction:['SWP','generation'],eventHorizon:['NAM','force'],tidalLock:['NAM','generation'],diffraction:['DRN','generation'],deltaP:['CLR','force']},
  baseChargeTime:1.5,
  postcognitionDelay:.33, // Card Editor: Postcognition repeats shots after 0.33 s
  slcEcho:{damage:.5,delay:.15} // PLACEHOLDER (O-07): each echo repeats the arrival blast at 50%
 };
+
+// PROVISIONAL O-37/O-38 playtest values. These are base-system tuning, not Card Editor values.
+GAME.response={
+ names:['VERY LOW','LOW','MEDIUM','HIGH','VERY HIGH','EXTREME','CRITICAL'],thresholds:[0,.5,1,1.5,2.2,3.2,4.5],
+ rise:4,fall:1.2,killWindow:3,velocityWindow:.25,expectedKills:6,killGrowthSeconds:120,scoreHeadroom:1.3,
+ extraSpawns:18,spawnGrowthSeconds:120,spawnGrowthExponent:1.5,birthsPerFrame:8,maintenance:128,rangedLimit:128,screenDistance:70,armorCap:.8,armor:[0,.35,0,0,.45,.35,0,.65],counters:[null,'DRN','CLR',null,'SWP','DRN','NAM','SWP'],rewardBonus:.18,eventInterval:32,eventFrequency:2,eventSize:12,eventSizeGain:2,eventTypes:[1,4,6,7],flank:.55,scatter:.4,interceptLead:.7,
+ nvn:{internal:1,eliteInternal:5,bossInternal:25,conclave:30,eliteExternal:12,primeExternal:35,bossExternal:80,link:6,internalRate:.08,externalRate:24,regen:5,regenDelay:4,siphonHold:.12},
+ nam:{pullSpeed:160,smallRadius:6,slow:.75,eliteResistance:.65,primeResistance:.97,bossResistance:.99,damagePerNVN:6,radiusPerNVN:.012,maxExplosionScale:2.5},
+ conclave:{initial:6,initialWindow:1,ageSeconds:12,linksPerSecond:2,brainGrowth:1.1,growthExponent:1.6,capacityLimit:96,brainLimit:60000,depth:8,range:400,scan:16,cellScans:32,thinkInterval:.2,recovery:4,health:1.12,damage:1.25,orbit:70,fluidity:2,drawLinks:96},
+ shield:{vulnerabilities:{2:'CLR'},normalDegrees:120,eliteDegrees:210,primeDegrees:280,turn:1.4,intelligenceTurn:8,regenDelay:3,regenFraction:.35,broken:3},
+ elite:{limit:24,fireRate:1.25,damageMultiplier:1.3,armorBonus:.1,speedMultiplier:1.12,range:650,interval:7,prediction:.3,warning:1.2,speed:1.5,radius:42,slamRadius:85,damage:24,invulnerable:.5,fade:.3},
+ artillery:{escapeWarning:1.2,reactionTime:.3,probeDelay:.35,prediction:.65,fastWarning:.45,highIntelligence:2/3,learningRate:.15,damageScale:3},
+ boss:{highIntelligence:.5,healthIntelligence:1.5,deadline:180,contraction:.65,grace:30,pulseInterval:8,damageFraction:.04},
+ ovr:{damage:140,innerRatio:.88,outerRatio:1.12}
+};
+
+// Normal door timing approved; boss/Mega holds and retraction are provisional ominous variants (O-36).
+GAME.spires.doors={normal:{split:.2,hold:0,retract:.5},boss:{split:.45,hold:.4,retract:.9},mega:{split:.8,hold:.6,retract:1.4},exitDuration:.65};
+
+// Boss attack geometry is shared by damage and warnings. Existing defaults, not balance changes.
+GAME.bossCombat={initialDelay:2,spawnX:80,spawnY:65,emergeSeconds:2.4,noticeSeconds:2.5,crownShield:2.2,shield:1.5,initialShieldLastHit:-20,
+ chargeHitRadius:.65,annulusInner:95,annulusOuter:245,faultCount:3,faultRange:350,faultHalfWidth:17,chargeDamage:34,fieldDamage:28,attackInvulnerable:.7,hitShake:8,
+ crownStandOff:300,standOff:160,collisionRadius:.6,attackRange:650,chargeRange:520,chargeStrikeSeconds:.4,strikeSeconds:.28,chargeRecovery:1.9,recovery:2.2,huntDelay:1.6,
+ radialShots:12,radialOrigin:60,radialSpeed:190,radialLife:5,replicationCount:28,replicationAngle:2.399,replicationRadius:80,contactDamage:24,contactInvulnerable:.65,
+ escortLimit:48,escortBase:16,escortGrowthSeconds:90,escortGrowth:4,escortTypes:[0,1,2,4,6,7],primeEscorts:3,primeEscortSeconds:240,escortRadius:100,escortSpacing:20};

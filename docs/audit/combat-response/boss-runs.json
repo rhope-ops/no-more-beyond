@@ -1,0 +1,148 @@
+{
+  "note": "Staged boss diagnostic: forced encounter at 900s with declared average .1/.5/.9; all weapons granted, initial path ranks 0/3/9, earned drafts first offer, 0.1s steps. Net NVN samples undercount simultaneous income/spend. Natural deaths terminate runs. CPU not real-device FPS.",
+  "runs": [
+    {
+      "state": "play",
+      "clock": 1109.99999999995,
+      "hp": 76,
+      "level": 1,
+      "kills": 0,
+      "peak": 1,
+      "peakTier": 0,
+      "incomeNetSamples": 0,
+      "expenditureNetSamples": 75,
+      "damage": 24,
+      "samples": [
+        {
+          "clock": 900.1,
+          "hp": 76,
+          "level": 1,
+          "kills": 0,
+          "enemies": 1,
+          "nvn": 25,
+          "tier": 0,
+          "average": 0.1
+        },
+        {
+          "clock": 960.1000000000137,
+          "hp": 76,
+          "level": 1,
+          "kills": 0,
+          "enemies": 1,
+          "nvn": 25,
+          "tier": 0,
+          "average": 0.1
+        },
+        {
+          "clock": 1020.1000000000273,
+          "hp": 76,
+          "level": 1,
+          "kills": 0,
+          "enemies": 1,
+          "nvn": 25,
+          "tier": 0,
+          "average": 0.1
+        },
+        {
+          "clock": 1080.0999999999772,
+          "hp": 76,
+          "level": 1,
+          "kills": 0,
+          "enemies": 1,
+          "nvn": 25,
+          "tier": 0,
+          "average": 0.1
+        }
+      ],
+      "boss": {
+        "hp": 40249999.99999998,
+        "average": 0.1
+      },
+      "p95SimMs": 0.3999999761581421,
+      "p95DrawMs": 27.80000001192093,
+      "build": "weak"
+    },
+    {
+      "state": "end",
+      "clock": 1063.3999999999924,
+      "hp": 8,
+      "level": 1,
+      "kills": 1,
+      "peak": 1,
+      "peakTier": 0,
+      "incomeNetSamples": 0,
+      "expenditureNetSamples": 75,
+      "damage": 92,
+      "samples": [
+        {
+          "clock": 900.1,
+          "hp": 76,
+          "level": 1,
+          "kills": 0,
+          "enemies": 1,
+          "nvn": 25,
+          "tier": 0,
+          "average": 0.5
+        },
+        {
+          "clock": 960.1000000000137,
+          "hp": 60,
+          "level": 1,
+          "kills": 0,
+          "enemies": 1,
+          "nvn": 25,
+          "tier": 0,
+          "average": 0.5
+        },
+        {
+          "clock": 1020.1000000000273,
+          "hp": 28,
+          "level": 1,
+          "kills": 0,
+          "enemies": 1,
+          "nvn": 25,
+          "tier": 0,
+          "average": 0.5
+        }
+      ],
+      "boss": {
+        "hp": 0,
+        "average": 0.5
+      },
+      "p95SimMs": 0.40000003576278687,
+      "p95DrawMs": 547.9000000357628,
+      "build": "typical"
+    },
+    {
+      "state": "end",
+      "clock": 902.1000000000005,
+      "hp": 76,
+      "level": 1,
+      "kills": 1,
+      "peak": 1,
+      "peakTier": 0,
+      "incomeNetSamples": 0,
+      "expenditureNetSamples": 75,
+      "damage": 24,
+      "samples": [
+        {
+          "clock": 900.1,
+          "hp": 76,
+          "level": 1,
+          "kills": 0,
+          "enemies": 1,
+          "nvn": 25,
+          "tier": 0,
+          "average": 0.9
+        }
+      ],
+      "boss": {
+        "hp": 0,
+        "average": 0.9
+      },
+      "p95SimMs": 13.5,
+      "p95DrawMs": 856.5,
+      "build": "strong"
+    }
+  ]
+}

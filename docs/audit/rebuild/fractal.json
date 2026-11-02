@@ -1,0 +1,50 @@
+{
+  "events": [
+    {
+      "name": "loadeddata",
+      "at": 1533.3999999761581
+    },
+    {
+      "name": "playing",
+      "at": 1533.5
+    },
+    {
+      "name": "motion",
+      "value": "full",
+      "at": 2483.099999964237
+    },
+    {
+      "name": "longtask",
+      "at": 1980.8999999761581,
+      "duration": 504
+    },
+    {
+      "name": "DOMContentLoaded",
+      "at": 3618.899999976158
+    },
+    {
+      "name": "longtask",
+      "at": 2494.300000011921,
+      "duration": 1107
+    },
+    {
+      "name": "playing",
+      "at": 4190.300000011921
+    },
+    {
+      "name": "longtask",
+      "at": 3625.800000011921,
+      "duration": 385
+    }
+  ],
+  "video": [
+    {
+      "start": 595.8000000119209,
+      "end": 1250.5999999642372,
+      "size": 576492
+    }
+  ],
+  "time": 2.0213,
+  "errors": [],
+  "lifecycle": "pause, resume, reduced motion and hidden menu PASS"
+}

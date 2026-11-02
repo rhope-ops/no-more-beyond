@@ -8,7 +8,7 @@ function assignAura(e,mask=0){
 
 
 
-const RING={radius:1280,wall:1380,auraLimit:24,auraCell:256,shadowBudget:28,numberBudget:64};
+const RING=GAME.enclosure;
 const RING_WEAPONS=['BLK','SLC','SWP','NAM','DRN','CLR'];
 const AURA={ANCHOR:1,FRENZY:2,SANCTUM:4,INTERDICT:8,NULL:16};
 const AURA_STYLES=[['ANCHOR','#c4a2df',1],['FRENZY','#e2ae79',2],['SANCTUM','#b7c99b',4],['INTERDICT','#e09297',8],['NULL','#89b9d3',16]];
@@ -25,7 +25,6 @@ const ringReach={BLK:'blkReach',SLC:'dashRange',SWP:'sweepRange',NAM:'nabRange',
 const ringCount={BLK:'count',SLC:'slcShadows',SWP:'swpCasts',NAM:'namCasts',DRN:'drnCount',CLR:'clrAftershocks'};
 const ringTempo={BLK:'rate',SLC:'dashCooldown',SWP:'sweepCooldown',NAM:'nabCooldown',DRN:'drnCooldown',CLR:'pathCooldown'};
 const ringMinimum={BLK:.018,SLC:.7,SWP:1.2,NAM:3,DRN:3,CLR:1.2};
-const ringLimits={blkWidth:20,blkReach:2.2,dashWidth:30,dashRange:560,blastRadius:180,sweepWidth:75,sweepRange:920,nabRange:520,nabRadius:280,drnWidth:28,drnRange:420,pathWidth:276.25,pathRange:850};
 
 function ringClampPoint(q,r=0){const d2=q.x*q.x+q.y*q.y,limit=RING.radius-r;if(d2>limit*limit){const scale=limit/Math.sqrt(d2);q.x*=scale;q.y*=scale;}return q;}
 function ringList(x,y,r){return ringListInto([],x,y,r);}
@@ -38,7 +37,7 @@ function drawRingGround(){const phase=ringReveal(),a=Math.floor(phase);ctx.save(
 function assignAuraBase(e,mask=0){if(auraSources.length>=RING.auraLimit||e.hp<=0)return false;if(!mask){const kinds=roundElapsed()<180?[1,2,4]:[1,2,4,16];mask=kinds[Math.floor(Math.random()*kinds.length)];if(roundElapsed()>=480&&Math.random()<.4){let other=kinds[Math.floor(Math.random()*kinds.length)];if(other===mask)other=kinds[(kinds.indexOf(other)+1)%kinds.length];mask|=other;}}e.auraMask=mask;e.auraRadius=210+Math.min(155,roundElapsed()*.16)+(mask&(mask-1)?55:0);e.elite=true;e.hp*=mask&(mask-1)?2.4:1.6;e.maxHp=e.hp;e.r=Math.max(e.r,13);const owned=RING_WEAPONS.filter(k=>hasWeapon(k));e.nullWeapon=owned[Math.floor(Math.random()*owned.length)]||'BLK';if((mask&AURA.NULL)&&owned.length<3){e.auraMask=(mask&~AURA.NULL)|AURA.FRENZY;}e.fieldMax=Math.max(100,e.maxHp*.22);e.fieldHP=e.fieldMax;e.fieldBrokenUntil=-1;e.fieldLastHit=-10;auraSources.push(e);auraClock=0;return true;}
 function rebuildAuras(){auraGrid.clear();for(let i=auraSources.length-1;i>=0;i--){const e=auraSources[i];if(e.hp<=0||!e.auraMask){auraSources.splice(i,1);continue;}const r=e.auraRadius;for(let x=Math.floor((e.x-r)/256);x<=Math.floor((e.x+r)/256);x++)for(let y=Math.floor((e.y-r)/256);y<=Math.floor((e.y+r)/256);y++){const key=x*65536+y;let b=auraGrid.get(key);if(!b)auraGrid.set(key,b=[]);b.push(e);}}auraEpoch++;}
 function auraAt(e){if(e.auraEpoch===auraEpoch)return;e.auraEpoch=auraEpoch;e.ringAuraMask=0;e.ringImmune='';e.ringSanctumSource=e.ringNullSource=null;let nearest=Infinity;const b=auraGrid.get(Math.floor(e.x/256)*65536+Math.floor(e.y/256));if(!b)return;for(const a of b){if(a.hp<=0)continue;const dx=e.x-a.x,dy=e.y-a.y,d=dx*dx+dy*dy;if(d>a.auraRadius*a.auraRadius)continue;const mask=time<(a.fieldBrokenUntil??-1)||a.fieldHP<=0?a.auraMask&~(AURA.SANCTUM|AURA.NULL):a.auraMask;e.ringAuraMask|=mask;if(a.auraMask&AURA.SANCTUM)e.ringSanctumSource=a;if((a.auraMask&AURA.NULL)&&d<nearest)e.ringNullSource=a;if((mask&AURA.NULL)&&d<nearest){nearest=d;e.ringImmune=a.nullWeapon;e.ringNullSource=a;}}}
-function ringSource(source){return source==='block'?'BLK':source==='slice'?'SLC':source==='sweep'||source==='fire'?'SWP':source==='nab'?'NAM':source==='drn'?'DRN':source==='clr'||source==='path'?'CLR':'';}
+function ringSource(source){return source==='block'?'BLK':source==='slice'?'SLC':source==='sweep'||source==='fire'?'SWP':source==='nab'?'NAM':source==='drn'?'DRN':source==='clr'||source==='path'?'CLR':source==='ovr'?'OVR':'';}
 
 function ringStop(ax,ay,bx,by,radius=4){let t=1,owner=null;const dx=bx-ax,dy=by-ay,len2=dx*dx+dy*dy;for(const e of auraSources){if(e.hp<=0||!(e.bossKind>=0)||!(e.auraMask&AURA.INTERDICT))continue;const r=e.auraRadius+radius,x=ax-e.x,y=ay-e.y,c=x*x+y*y-r*r;let v;if(c<=0)v=0;else if(len2>.001){const b=x*dx+y*dy,disc=b*b-len2*c;if(disc<0)continue;v=(-b-Math.sqrt(disc))/len2;}else continue;if(v>=0&&v<=t){t=v;owner=e;}}if(owner&&t>0)t=Math.max(0,t-.5/Math.max(1,Math.sqrt(len2)));const q=ringClampPoint({x:ax+dx*t,y:ay+dy*t},radius);return{x:q.x,y:q.y,t,blocked:!!owner,owner,intendedX:bx,intendedY:by};}
 
@@ -90,7 +89,7 @@ function ringOffer(u){return{...u,tier:u.unlock?RARITIES[0]:u.mythic?RARITIES[5]
 
 
 
-function renderRingOffers(){const serial=++offerSerial;currentOfferButtons=[];const root=$('cards');root.replaceChildren();currentOffers.forEach((u,i)=>{const slot=document.createElement('article'),b=document.createElement('button');slot.className='upgrade-slot';b.className='card';b.style.setProperty('--rarity',u.tier.color);b.setAttribute('data-family',u.weapon||'SYSTEM');b.setAttribute('aria-description',(typeof cardCopyText==='function'?cardCopyText(u):ringCardDescription(u))+'\n'+(typeof astralMetricRows==='function'?astralMetricRows(u,u.tier).map(r=>r.label+': '+r.before+' → '+r.after).join('\n'):''));b.setAttribute('data-mythic',u.mythic?'true':'false');b.setAttribute('aria-label',(i+1)+'. '+u.name+'. '+ringCardDescription(u));const rows=u.family?compoundRows(u,u.tier):convergenceCardRows(u);b.innerHTML='<span class="card-top"><span class="rarity-label">'+(u.unlock?'ACQUISITION':u.tier.name.toUpperCase()+(u.hybrid?' / HYBRID':''))+'</span><span class="card-action"><b>INTEGRATE</b><span class="card-key">'+(i+1)+'</span></span></span><span class="card-instrument"><i></i><b>'+cardGlyph(u.weapon)+'</b></span><span class="card-family">'+(u.weapon||u.weapons?.join(' + ')||'SYSTEM')+' / '+(u.unlock?'BLUEPRINT':u.mythic?'TRANSFORMATION':u.hybrid?'CONVERGENCE':'ADAPTATION')+(u.weapon&&u.family?' · '+cardCopyRank(u)+' → '+(cardCopyRank(u)+1)+'/10':u.weaponLegend?' · '+cardCopyRank(u)+' → '+(cardCopyRank(u)+1)+'/'+u.maxRanks:'')+'</span><h3>'+u.name+'</h3><div class="card-values" data-count="'+rows.length+'">'+rows.map(r=>'<div><span>'+r.label+'</span><b>'+r.before+'</b><em>→ '+r.after+'</em></div>').join('')+'</div><p>'+ringCardDescription(u)+'</p><span class="card-bottom"><span class="card-affinity">'+(u.weapon?'<strong>'+weaponInvestment(u.weapon)+'</strong> AFFINITY<span>'+ringOfferWeight(u).toFixed(2)+'× OFFER WEIGHT</span>':'<strong>'+(p.familyRanks[u.key]||0)+'</strong> INTEGRATIONS<span>SHARED SYSTEM</span>')+'</span><b>↗</b></span>';b.onclick=()=>{if(state!=='upgrade'||serial!==offerSerial)return;offerSerial++;takeOffer(u);playWeaponSound('pickup');pickupNotice=u.name.toUpperCase()+' / INTEGRATED';pickupNoticeUntil=elapsed+2;$('up').classList.add('hidden');state='play';mouse.down=false;sceneDirty=true;if((levelQueueActive||!meta.settings.deferUpgrades)&&(pendingUpgrades>0||xp>=need))openBank();else levelQueueActive=false;};slot.append(b);const ban=document.createElement('button');ban.className='banish-card';ban.textContent='BANISH / '+p.banishes;ban.disabled=p.banishes<=0||u.unlock&&!p.loadoutChosen;ban.onclick=()=>{if(serial!==offerSerial||state!=='upgrade'||p.banishes<=0||u.unlock&&!p.loadoutChosen)return;p.banishes--;runBans.add(u.key);const replacement=convergenceDraw(new Set(currentOffers.map(q=>q.key)));if(replacement)currentOffers[i]=replacement;else currentOffers.splice(i,1);renderOffers();};slot.append(ban);root.append(slot);currentOfferButtons.push(b);});$('draft-title').textContent=p.loadoutChosen?'Integrate an adaptation.':'Expand your arsenal.';$('draft-copy').textContent=p.loadoutChosen?'Shape the instrument. The field is held.':'BMR and SLC are equipped. Choose another weapon.';$('draft-info').textContent=p.cardChoices+' CHOICES / '+p.banishes+' BANISHES / '+runBans.size+' EXCLUDED';$('reroll-cards').textContent='REROLL / '+p.rerolls;$('reroll-cards').disabled=p.rerolls<=0;$('reroll-cards').onclick=()=>{if(p.rerolls<=0||state!=='upgrade')return;p.rerolls--;buildOffers();};}
+
 
 /* 54 permanent nodes: nine paths, each with six deliberate mechanics. */
 const RING_PATHS=[
@@ -106,9 +105,8 @@ const RING_PATHS=[
 ];
 function makeRingSkills(){const out=[];for(const [branch,path,lane,nodes] of RING_PATHS)nodes.forEach(([name,description],i)=>out.push({id:'r_'+path+(i+1),name,description,branch,ring:i,lane,requires:i?'r_'+path+i:null,max:path==='phase'&&i===0?5:path==='draft'&&(i===1||i===2)?10:1,cost:i===0?3:5+i*3}));return out;}
 function initRingPlayer(){Object.assign(p,{blkWidth:4,blkReach:1,slcShadows:0,clrAftershocks:0,baseMoveSpeed:p.speed,mobilityRadius:115,mobilitySlow:0,armorPercent:0,xpBonus:1,luck:1,drnSpread:0,familyRanks:{},mythicCount:0,eliteKills:0,massExponent:.5,pain:0,shellHP:0,resonance:0,stillSince:time,slipUntil:0,balletUntil:0,heatUntil:0,auraEpoch:-1});for(const k of RING_WEAPONS){p[k+'Crit']=.05;p[k+'CritDamage']=2;}p.unlocked={BLK:true,SLC:true};p.loadoutChosen=false;p.cardChoices=3+(ringRank('draft1')?1:0);p.rerolls=ringRank('draft2');p.banishes=ringRank('draft3');p.slcShadows=0;p.sweepFire=0;p.massExponent=ringRank('reson4')?.65:.5;p.clrAftershocks=ringRank('reson5')?2:0;p.inv=0;p.failsafeUntil=-1;p.failsafeReadyAt=-1;p.drnAutoLinks+=ringRank('command2');p.drnDuration=5+(ringRank('command4')?2*.75:0);p.hp=p.max;need=levelCost(1);ringLastX=p.x;ringLastY=p.y;ringLastPlayerHit=-100;ringLastHealth=p.hp;}
-function ringMigrateMeta(oldSkills,load){let previous=null;try{previous=JSON.parse(localStorage.getItem('nmb-progression-v1')||'null');}catch{}load();if(previous&&previous.treeSchema!==26&&previous.treeSchema!==30&&previous.treeSchema!==33){let refund=0;for(const n of oldSkills){const ranks=Math.min(n.max,Math.max(0,previous.skills?.[n.id]||0));for(let i=0;i<ranks;i++)refund+=(n.cost??3+n.ring*3)+i*2;}meta.echoes+=refund;meta.skills={};meta.treeSchema=26;meta.version=28;meta.refundNotice=refund;saveMeta();}else{meta.treeSchema=26;meta.version=28;}meta.settings.musicVolume=previous?.settings?.musicVolume??.65;meta.settings.effectsVolume=previous?.settings?.effectsVolume??.8;meta.settings.shadows=previous?.settings?.shadows!==false;}
 
-function captureRingProbe(e,n){e.nabOriginX=e.x;e.nabOriginY=e.y;const dx=e.x-n.b.x,dy=e.y-n.b.y,dist=Math.sqrt(dx*dx+dy*dy);e.nabDirX=dist>1?dx/dist:Math.cos(e.id);e.nabDirY=dist>1?dy/dist:Math.sin(e.id);if(n.captured<128||n.captured%128===0)snapshotNabIntake(e,n);if(e.emerge>0&&e.hive)e.hive.crawlers=Math.max(0,e.hive.crawlers-1);e.emerge=0;unlinkGrid(e);e.captured=true;e.nabOwner=n.id;n.linkedCapture=true;e.nabNext=n.firstUnit||null;n.firstUnit=e;e.x=n.b.x;e.y=n.b.y;n.captured++;pullMetrics.captured++;return true;}
+
 
 
 
@@ -139,36 +137,36 @@ function initRingUI(){cardGlyph=ringIcon;const shield=document.createElement('sp
 
 function installRing(){
  buildRingArt();ringLegacySkills=[...SKILLS];SKILLS.splice(0,SKILLS.length,...makeRingSkills());
- GAME.shared.limits.crawlersPerHive=100;GAME.spires.hatchBatch=40;GAME.elites.chance=.025;GAME.elites.maxChance=.07;GAME.elites.chanceStep=.004;GAME.camera.peakDps=1e8;
+
  
  $('start').onclick=start;$('again').onclick=start;
+
  
+
  
+
  
+
  
+
  
+
  
+
  
+
  
+
  
+
  
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
- 
+
  const gem=addNabGem;ringBaseGem=gem;
+
  
+
  
- 
- 
- 
+
  
 }
 

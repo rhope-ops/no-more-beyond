@@ -1,10 +1,10 @@
 /* Revision 34: event-driven constellation navigation, truthful card deltas, sustained-DPS Numerals. */
-const ASTRAL_ELITES={threshold:5000,hold:10,initialChance:.025,maximumChance:.07};
+const ASTRAL_ELITES=GAME.elites;
 let astralEliteHold=0,astralEliteUnlocked=false,astralView={x:0,y:0,z:1,initialized:false},astralViewport=null,astralStage=null;
 const astralPoints=new Map();
-function astralEliteChance(){if(!astralEliteUnlocked)return 0;const sustained=p?.numeralDps||0;return Math.min(.07,.025+.01*Math.max(0,Math.log2(Math.max(5000,sustained)/5000)));}
+function astralEliteChance(){if(!astralEliteUnlocked)return 0;const sustained=p?.numeralDps||0;return Math.min(ASTRAL_ELITES.maxChance,ASTRAL_ELITES.chance+ASTRAL_ELITES.chancePerDoubling*Math.max(0,Math.log2(Math.max(ASTRAL_ELITES.threshold,sustained)/ASTRAL_ELITES.threshold)));}
 function astralRollElite(){return Math.random()<astralEliteChance();}
-function astralUpdateElite(dt){if(!p)return;p.numeralDps=(p.numeralDps||0)+(dps-(p.numeralDps||0))*(1-Math.exp(-dt/3));if(!astralEliteUnlocked){astralEliteHold=dps>=5000?astralEliteHold+dt:0;if(astralEliteHold>=10)astralEliteUnlocked=true;}}
+function astralUpdateElite(dt){if(!p)return;p.numeralDps=(p.numeralDps||0)+(dps-(p.numeralDps||0))*(1-Math.exp(-dt/ASTRAL_ELITES.smoothing));if(!astralEliteUnlocked){astralEliteHold=dps>=ASTRAL_ELITES.threshold?astralEliteHold+dt:0;if(astralEliteHold>=ASTRAL_ELITES.hold)astralEliteUnlocked=true;}}
 function astralNumber(v){if(!Number.isFinite(v))return '—';if(Math.abs(v)>=10000)return formatDps(v);return Number(v.toFixed(Math.abs(v)<10?2:1)).toLocaleString();}
 function astralMetricRows(u,t=u.tier||RARITIES[0]){
  const rows=[],q={...p,familyRanks:{...p.familyRanks},pathRanks:Object.fromEntries(Object.entries(p.pathRanks).map(([k,v])=>[k,{...v}]))},add=(label,a,b,fmt=astralNumber)=>rows.push({label,before:fmt(a),after:fmt(b)}),pct=v=>Number((v*100).toFixed(2))+'%',seconds=v=>Number(v.toFixed(3))+'s',times=v=>astralNumber(v)+'×',rank=cardCopyRank(u),k=u.weapon,scale=combatScale()*(p.over>0?2:1);
@@ -64,7 +64,7 @@ function astralRenderSkills(selected){
  if(!astralView.initialized)astralFit();else astralApplyView();designShowSkill(selected||designNodeSelection||SKILLS[0].id);memoryStatus();updateMetaStatus();
 }
 function installAstral(){
- GAME.design.elites=ASTRAL_ELITES;GAME.design.constellation={sectors:7,zoom:[.16,1.8]};GAME.elites.chance=.025;GAME.elites.maxChance=.07;GAME.elites.unlockKills=null;
+ GAME.design.elites=ASTRAL_ELITES;GAME.design.constellation={sectors:7,zoom:[.16,1.8]};
  $('start').onclick=start;$('again').onclick=start;
  
  

@@ -91,3 +91,8 @@ Opening-view comparison at DPR 2: [before](hud-clearance/before.png), [after](hu
 5. Claude performs Card Editor migrations/sync; no card data has been edited here.
 
 Exact combat values await balance work. O-37 through O-39 track new tuning and exploratory questions. Instant regeneration begins only after NAM stops siphoning; no artificial per-cast extraction cap was approved.
+
+
+## Implementation follow-through
+
+The approved systems described above are now implemented on `gpt/combat-systems`, stacked on the art fix. Historical findings above describe the pre-implementation source. Current mechanics, provisional settings, validation and remaining Card Editor work are recorded in `docs/tasks/combat-response.md`. No old-reference equivalence is claimed for intentional gameplay changes.

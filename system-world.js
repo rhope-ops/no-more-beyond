@@ -1,10 +1,10 @@
 /* WORLD system: live behavior consolidated from layered legacy files.
    Functions named X__Module are former wrapper layers, called in their original nesting order by X. */
-function spireHeight(r){return r.ringRidge?r.h:spireHeight__base(r);}
-function updateHives__Ring(dt){const S=GAME.spires,cap=Math.min(S.maxLive,1+Math.floor(roundElapsed()/S.liveEvery)),live=[...hives.values()].filter(h=>!h.destroyed).length,threshold=nextKillEruption;if(live>=cap)nextKillEruption=Infinity;updateHives__base(dt);if(live>=cap)nextKillEruption=threshold;}
-function updateHives(dt){if(!designFinalBoss)return updateHives__Ring(dt);}
-function wallRadius__base(){const w=GAME.abilities.drone.wall;return Math.min(w.max,p.drnRange*w.range)*Math.min(1,droneAge/w.grow);}
-function wallRadius(){return wallRadius__base()*(p?.designOrbitRadius||1);}
+function spireHeight(r){if(r.ringRidge)return r.h;let h=hives.get(hiveKey(r));return h?12+(r.h-12)*smooth(Math.min(1,h.rise/(h.opening?2.4:GAME.spires.riseTime))):8+r.seed*10}
+
+function updateHives(dt){if(designFinalBoss)return;const S=GAME.spires,cap=Math.min(S.maxLive,1+Math.floor(roundElapsed()/S.liveEvery)),live=[...hives.values()].filter(h=>!h.destroyed).length,threshold=nextKillEruption;if(live>=cap)nextKillEruption=Infinity;swarmBirthScale=1+4*Math.min(1,Math.max(0,(time-10)/110));if(kills>=nextKillEruption){let choices=rocks.filter(r=>!hives.has(hiveKey(r))&&!isSpentSpire(r)&&Math.hypot(r.x-p.x,r.y-p.y)<1500/cameraZoom);if(choices.length){choices.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));awakenSpire(choices[Math.floor(Math.random()*Math.min(3,choices.length))]);nextKillEruption+=GAME.spires.baseThresholdStep+hives.size*GAME.spires.stepPerHive}}activeHiveCount=0;for(const h of hives.values()){if(h.destroyed)continue;h.rise+=dt;if(!h.broken&&h.rise>=(h.opening?2.4:GAME.spires.riseTime)){h.broken=true;h.brokenAt=time;if(visible(h.r.x,h.r.y,h.r.h+100)){shake=Math.max(shake,14);tone(42,.6,.12);burst(h.r.x-h.r.h*.65,h.r.y-h.r.h*.65,'#b1b49d',12)}}if(!h.broken||time-h.brokenAt<spireDoorDelay(h.r)||Math.hypot(h.r.x-p.x,h.r.y-p.y)>1900/cameraZoom)continue;activeHiveCount++;h.pulse-=dt;if(h.pulse<=0){h.pulse=Math.max(.3,1.1-time*.007);let density=1+4*Math.min(1,Math.max(0,(time-10)/110)),n=h.burst||Math.floor(Math.min(24,3+Math.floor(time*.12))*density);h.burst=0;h.pending=Math.min(500,h.pending+n);if(visible(h.r.x,h.r.y,h.r.h+100))burst(h.r.x-h.r.h*.65,h.r.y-h.r.h*.65,'#839ba0',1)}h.hatchTimer-=dt;let allowed=h.hatchTimer<=0?Math.min(Math.min(GAME.spires.hatchBatch,2+Math.floor(8*Math.min(1,Math.max(0,(time-10)/110))*(1+3*Math.min(1,Math.max(0,(time-240)/480))))),h.pending,spawnBudget,Math.max(0,GAME.shared.limits.crawlersPerHive-h.crawlers),SWARM_LIMIT-enemies.length):0;if(allowed)h.hatchTimer=GAME.spires.hatchInterval;for(let i=0;i<allowed;i++)makeEnemy(false,h.r);h.pending-=allowed;spawnBudget-=allowed;};if(live>=cap)nextKillEruption=threshold;}
+
+function wallRadius(){const w=GAME.abilities.drone.wall;return (Math.min(w.max,p.drnRange*w.range)*Math.min(1,droneAge/w.grow))*(p?.designOrbitRadius||1);}
 function closestRelicLoot__base(x,y){
  const cx=Math.floor(x/64),cy=Math.floor(y/64);let best=null,bestD=Infinity;
  for(let xx=cx-1;xx<=cx+1;xx++)for(let yy=cy-1;yy<=cy+1;yy++){
@@ -18,31 +18,30 @@ function closestRelicLoot__base(x,y){
 }
 function closestRelicLoot(x,y){const cx=Math.floor(x/64),cy=Math.floor(y/64),slot=(cx&63)*64+(cy&63),key=cx*65536+cy,old=siegeLootNear[slot];if(siegeLootNearKeys[slot]===key&&old?.siegeGemAlive)return old;const q=closestRelicLoot__base(x,y);siegeLootNearKeys[slot]=key;siegeLootNear[slot]=q;return q;}
 function addGem(...args){const n=gems.length;addRelicGem(...args);if(gems.length>n)gems.at(-1).siegeGemAlive=true;}
-function relicRadius__base(s,r,label){
+
+function relicRadius(s,r,label){ctx.save();
  const z=1/cameraZoom;ctx.fillStyle='#0c58721a';ctx.strokeStyle='#a5e4e9';ctx.lineWidth=2*z;ctx.beginPath();ctx.ellipse(s.x,s.y,r*1.225,r*.707,0,0,Math.PI*2);ctx.fill();ctx.stroke();
  ctx.strokeStyle='#a8e8e9';ctx.lineWidth=1.2*z;ctx.beginPath();for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.moveTo(s.x+Math.cos(a)*r*1.225,s.y+Math.sin(a)*r*.707);ctx.lineTo(s.x+Math.cos(a)*(r*1.225+5*z),s.y+Math.sin(a)*(r*.707+5*z));}ctx.stroke();
- if(label){ctx.fillStyle='#d5f3ef';ctx.font='500 '+11*z+'px NMB';ctx.textAlign='center';ctx.fillText(label,s.x,s.y+r*.707+19*z);}
-}
-function relicRadius(s,r,label){ctx.save();relicRadius__base(s,r,'');ctx.restore();}
+ctx.restore();}
 function buildProjected(){if(!projectedAtlas.length&&!buildRelicProbes())buildProjected__base();}
-function buildMachineArt__base(){buildPilotFrames()}
-function buildMachineArt(){if(!machineFrames.length&&!buildRelicPilot())buildMachineArt__base();}
+
+function buildMachineArt(){if(!machineFrames.length&&!buildRelicPilot())buildPilotFrames();}
 // Probe sprites: procedural Tactical Neon families (neon-art.js), baked once into the atlas contract the swarm renderers read.
 function buildRelicProbes(){return NEON.buildProbeAtlas(projectedAtlas,giantAtlas);}
-function terrain__base(){return makeRingTerrain();}
-function terrain__SiegeArt(){return terrain__base().filter(r=>!r.ringRidge);}
-function terrain(...args){const base=terrain__SiegeArt(...args),keys=new Set(base.map(hiveKey));for(const h of hives.values())if(!h.r.designTransformed&&!keys.has(hiveKey(h.r))){base.push(h.r);keys.add(hiveKey(h.r));}return base;}
-function spireStyle__base(r){if(r.style&&r.styleSeed===r.seed)return r.style;let v=Math.floor(hash(r.seed*31,17)*5);r.styleSeed=r.seed;return r.style=GAME.spireTypes[v]}
-function spireStyle(r){const style=spireStyle__base(r);if(r.mega)return {...style,color:'#ffffff'};const roster=r.roster;if(roster)return {...style,color:GAME.probes[roster[1]]?.color||style.color};return style;}
-function awakenSpire__Ring(r,...args){if(r.ringRidge)return;return awakenSpire__base(r,...args);}
-function awakenSpire__Siege(r,...args){const out=awakenSpire__Ring(r,...args),h=hives.get(hiveKey(r));if(h&&r.spawnRole==='boss'&&!h.siegeHull){h.hp=h.maxHp*=2;h.siegeHull=true;}return out;}
+
+
+function terrain(){const base=makeRingTerrain().filter(r=>!r.ringRidge),keys=new Set(base.map(hiveKey));for(const h of hives.values())if(!h.r.designTransformed&&!keys.has(hiveKey(h.r))){base.push(h.r);keys.add(hiveKey(h.r));}return base;}
+
+function spireStyle(r){let style=r.style;if(!style||r.styleSeed!==r.seed){let v=Math.floor(hash(r.seed*31,17)*5);r.styleSeed=r.seed;style=r.style=GAME.spireTypes[v];}if(r.mega)return {...style,color:'#ffffff'};const roster=r.roster;if(roster)return {...style,color:GAME.probes[roster[1]]?.color||style.color};return style;}
+
+
 // Screen direction from the player to a world point, as the HUD names it (NORTH = up on screen).
 function screenHeading(x,y){const dx=x-p.x,dy=y-p.y,sx=.866*(dx-dy),sy=.5*(dx+dy),a=(Math.atan2(-sy,sx)*180/Math.PI+360)%360;return ['EAST','NORTH-EAST','NORTH','NORTH-WEST','WEST','SOUTH-WEST','SOUTH','SOUTH-EAST'][Math.round(a/45)%8];}
-function awakenSpire(r,...args){if(designFinalBoss)return;const fresh=r&&!hives.has(hiveKey(r))&&!isSpentSpire(r);if(!r.mega&&!r.finalSpire&&!r.designSized){r.designSized=true;r.r*=.78;r.h*=.86;}const out=awakenSpire__Siege(r,...args);
+function awakenSpire(r,...args){if(designFinalBoss)return;const fresh=r&&!hives.has(hiveKey(r))&&!isSpentSpire(r);if(!r.mega&&!r.finalSpire&&!r.designSized){r.designSized=true;r.r*=.78;r.h*=.86;}if(!r.ringRidge&&!hives.has(hiveKey(r))&&!isSpentSpire(r)){const opening=args[0]===undefined?false:args[0];let h={r,opened:time,rise:0,broken:false,brokenAt:0,pulse:0,burst:opening?12:Math.min(80,28+Math.floor(kills*.08)),opening,crawlers:0,pending:0,hatchTimer:0};initSpireHull(h);hives.set(hiveKey(r),h);if(visible(r.x,r.y,r.h+100)){shake=Math.max(shake,opening?18:5);tone(65,.4,.07)}}const h=hives.get(hiveKey(r));if(h&&r.spawnRole==='boss'&&!h.siegeHull){h.hp=h.maxHp*=2;h.siegeHull=true;}
  // critical alerts (art-style §5a): a boss Spire releases its boss when it breaks open; a Mega Spire waking outside the ring
  if(fresh&&hives.has(hiveKey(r))){if(r.spawnRole==='boss'){const b=GAME.bosses[r.bossKind||0];NMBHUD.critical('BOSS SPAWN IMMINENT',(b?b.nick.toUpperCase():'BOSS')+' · '+screenHeading(r.x,r.y)+' · '+GAME.spires.riseTime.toFixed(0)+' S',true);}
   else if(r.mega)NMBHUD.critical('MEGA SPIRE AWAKENED',screenHeading(r.x,r.y)+(r.x*r.x+r.y*r.y>RING.radius*RING.radius?' · OUTSIDE THE RING':''),false,GAME.palette.omni);}
- return out;}
+ return;}
 
 function drawCrawlers(){
  let budget=signalQuiet?32:RELIC.crawlerBudget;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -78,7 +77,7 @@ function drawRocks(front){
   ctx.save();if(z>25){ctx.globalAlpha=Math.min(.3,z/r.h*.3);ctx.fillStyle='#1d2a2a';ctx.beginPath();ctx.ellipse(r.x,r.y,r.r*1.5,r.r,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;}ctx.translate(r.x,r.y);ctx.transform(.57735,-.57735,1,1,0,0);if(r.finalSpire){const age=time-r.designBorn;ctx.translate(0,-Math.max(0,age-1)*45);ctx.globalAlpha=Math.max(0,Math.min(1,3.4-age));}
   // Complete isometric base and sides stay fixed; crown panels physically separate.
   ctx.save();ctx.beginPath();ctx.rect(-r.r*3,-r.h-60,r.r*6,r.h+68);ctx.clip();
-  {const roster=h?(r.mega?[0,0,0]:designRoster(r)).map(id=>NEON.familyOf(id).rim):null;ctx.save();ctx.translate(0,r.h-z);NEON.drawSpire(ctx,r.r*(role===2?GAME.art.spireWidth.boss:GAME.art.spireWidth.normal),r.h,{mega:!!r.mega,open:h?.broken?Math.max(.35,opened):h?rise*.35:0,roster});ctx.restore();}
+  {const roster=h?(r.mega?[0,0,0]:designRoster(r)).map(id=>NEON.familyOf(id).rim):null;ctx.save();ctx.translate(0,r.h-z);NEON.drawSpire(ctx,r.r*(role===2?GAME.art.spireWidth.boss:GAME.art.spireWidth.normal),r.h,{mega:!!r.mega,open:h?.broken?Math.max(.35,opened):0,doorAge:age,doorTiming:spireDoorSettings(r),roster});ctx.restore();}
   if(h&&!h.broken&&rise>.45){ctx.strokeStyle=role===2?GAME.palette.danger:GAME.palette.bone;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-r.r*.16,-z*.85);ctx.lineTo(r.r*.12,-z*.63);ctx.lineTo(-r.r*.1,-z*.47);ctx.stroke();}
   if(age>=0&&age<1.2){for(let j=0;j<6&&relicDebrisLeft>0;j++,relicDebrisLeft--){const t=Math.max(0,age-j*.04),side=j%2?1:-1;ctx.save();ctx.translate(side*r.r*(.2+t*.8),-r.h*.68+t*t*r.h*.75);ctx.rotate(side*t);ctx.globalAlpha=Math.min(1,(1.2-age)*3);ctx.drawImage(rockChip,-7,-12,14,24);ctx.restore();}}
   ctx.restore();ctx.restore();
@@ -99,10 +98,11 @@ function drawLandingSky(){
  ctx.restore();
 }
 function updateConvergenceWorld(dt){
+ updateResponse(dt);
  const C=GAME.enemyCombat;if(!designFinalBoss&&time>=nextCommanderAt){const M=C.commanders;if(auraSources.filter(e=>e.hp>0&&e.bossKind<0).length<M.max){const candidate=enemies.find(e=>e.hp>0&&e.elite&&e.emerge<=0&&e.bossKind<0&&!e.auraMask);if(candidate){allowCommander=true;assignAura(candidate);allowCommander=false;}}nextCommanderAt=time+(time<M.lateAt?M.earlyInterval:M.lateInterval)+Math.random()*M.jitter;}
 
  shieldFieldClock-=dt;if(shieldFieldClock<=0){shieldFieldClock=C.shields.rebuildEvery;rebuildShieldFields();}
- for(const e of shieldEnemies){if(e.hp<=0||e.indivisible)continue;if(e.shieldHP<e.shieldMax&&time>=e.shieldBrokenUntil&&time-e.shieldLastHit>C.shields.regenDelay)e.shieldHP=Math.min(e.shieldMax,e.shieldHP+e.shieldMax*C.shields.regenRate*dt);}
+ for(const e of shieldEnemies){if(e.hp<=0||e.indivisible)continue;if(e.shieldHP<e.shieldMax&&time>=e.shieldBrokenUntil&&(e.elite||e.prime||time-e.shieldLastHit>GAME.response.shield.regenDelay))e.shieldHP=Math.min(e.shieldMax,e.shieldHP+e.shieldMax*GAME.response.shield.regenFraction*dt);}
  primeClock+=dt;if(primeClock>=C.primeTick){const d=primeClock;primeClock=0;for(let i=primeUnits.length-1;i>=0;i--){const e=primeUnits[i];if(e.hp<=0)primeUnits.splice(i,1);else reactPrime(e,d);}}
  updateArtillery(dt);
 }
@@ -123,6 +123,7 @@ function updateSiegeSwarm(dt){
   const dx=px-e.x,dy=py-e.y,d2=dx*dx+dy*dy,stride=huge?(d2>1000000?32:d2>250000?16:d2>30000?8:4):dense?(d2>1000000?16:d2>250000?8:4):d2>1000000?8:d2>250000?4:list.length>1000?2:1;
   if((e.id&(stride-1))!==(tick&(stride-1)))continue;const step=dt*stride*(bubbleOn&&liveBubbleContains(-dx,-dy)?bubbleBoost:1);
   if(e.emerge>0){e.emerge=e.hive?.destroyed?0:Math.max(0,e.emerge-step/e.crawlDuration);if(e.emerge===0){mark(e);if(e.hive)e.hive.crawlers=Math.max(0,e.hive.crawlers-1);}continue;}
+  if(RESPONSE.intelligence||e.response.intelligence||e.response.link||e.type===6||e.reflector||e.elite||e.prime)responseSteer(e,step);
   if(e.knockTime>0){e.knockTime=Math.max(0,e.knockTime-step);e.x+=e.knockX*step;e.y+=e.knockY*step;const drag=Math.exp(-step*knockDrag);e.knockX*=drag;e.knockY*=drag;}
   else{
    const d=sqrt(d2)||1;let ux=dx/d,uy=dy/d,stutter=.85+Math.max(0,sine[((now*5+e.phase)*325.949)&2047])*.3;
@@ -132,8 +133,8 @@ function updateSiegeSwarm(dt){
    if(e.type===1){const z=sine[((now*7+e.phase)*325.949)&2047]*.8,ox=ux;ux-=uy*z;uy+=ox*z;}if(e.type===1||e.type===5)stutter*=1.2;
    const speed=e.speed*(now<e.stasisUntil?e.stasisFactor:1);e.x+=ux*speed*stutter*step;e.y+=uy*speed*stutter*step;e.fire-=step;
    if(d<fireRange&&e.fire<=0){
-    if(e.type===4&&shots.length<hostileLimit){shots.push({x:e.x,y:e.y,vx:dx/d*SN.speed,vy:dy/d*SN.speed,life:SN.life,age:0,kind:'sniper',sourceId:e.id});e.fire=SN.interval+(e.id%5)*SN.jitter;}
-    else if(e.type===6){fireConclave(e);e.fire=e.formation?Math.max(CO.minInterval,CO.formationInterval-(time-e.formation.born)%CO.formationInterval):CO.interval;}
+    if(e.type===4&&shots.length<hostileLimit){shots.push({x:e.x,y:e.y,vx:(dx+RESPONSE.vx*e.response.intelligence*.5)/Math.max(1,Math.hypot(dx+RESPONSE.vx*e.response.intelligence*.5,dy+RESPONSE.vy*e.response.intelligence*.5))*SN.speed,vy:(dy+RESPONSE.vy*e.response.intelligence*.5)/Math.max(1,Math.hypot(dx+RESPONSE.vx*e.response.intelligence*.5,dy+RESPONSE.vy*e.response.intelligence*.5))*SN.speed,life:SN.life,age:0,kind:'sniper',sourceId:e.id,responseDamage:responseDamageFactor(e)});e.fire=(SN.interval+(e.id%5)*SN.jitter)/(e.elite||e.prime?GAME.response.elite.fireRate:1);}
+    else if(e.type===6){fireConclave(e);e.fire=(e.formation?Math.max(CO.minInterval,CO.formationInterval-(time-e.formation.born)%CO.formationInterval):CO.interval)/(e.elite||e.prime?GAME.response.elite.fireRate:1);}
     else if(e.type===7)e.fire=AR.interval; // Batteries fire only on the shared volley beat (updateArtillery)
    }
   }
@@ -143,7 +144,7 @@ function updateSiegeSwarm(dt){
   const b=e.gridBucket;if(b&&b.length>1){for(let k=0;k<2;k++){const q=b[(e.id+k*7)%b.length];if(q===e||q.hp<=0||q.captured)continue;const x=e.x-q.x,y=e.y-q.y,d=x*x+y*y,min=e.r+q.r+gap;if(d>0&&d<min*min){const len=sqrt(d),force=(min-len)*step*push/len;e.x+=x*force;e.y+=y*force;}}}
   if(!e.gridBucket||e.x<e.cellX||e.x>=e.cellX+32||e.y<e.cellY||e.y>=e.cellY+32)mark(e);
   if(e.hit>0)e.hit=Math.max(0,e.hit-step);
-  if(d2<(e.r+player.radius)**2&&player.inv<=0){receivePlayerDamage(e.giant?CD.giant:e.prime?CD.prime:e.elite?CD.elite:CD.normal,false,e.x,e.y);player.inv=C.contactInvulnerable+(ringRank('phase5')?.25:0);shake=C.contactShake;if(player.hp<=0){finish(false);return false;}}
+  if(d2<(e.r+player.radius)**2&&player.inv<=0){receivePlayerDamage((e.giant?CD.giant:e.prime?CD.prime:e.elite?CD.elite:CD.normal)*responseDamageFactor(e),false,e.x,e.y);player.inv=C.contactInvulnerable+(ringRank('phase5')?.25:0);shake=C.contactShake;if(player.hp<=0){finish(false);return false;}}
  }
  return true;
 }
@@ -175,47 +176,71 @@ const HEXDIR=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]],artilleryVolleys=[],artil
 let artilleryClock=0,artilleryVolleyId=0,artilleryLastAlert=0;
 function hexDist(q,r){return (Math.abs(q)+Math.abs(r)+Math.abs(q+r))/2}
 function artilleryReach(A){const step=A.hex*Math.sqrt(3);return{walk:Math.max(1,Math.floor(A.walkReach*p.speed*A.telegraph/step)),dash:Math.max(2,Math.floor((p.dashRange||GAME.abilities.slice.range)/step))}}
+const artilleryCellPool=[],artilleryVolleyPool=[];
+function resetResponseArtillery(){while(artilleryShells.length)artilleryCellPool.push(artilleryShells.pop());while(artilleryVolleys.length){const v=artilleryVolleys.pop();v.bats.length=v.batIds.length=0;artilleryVolleyPool.push(v);}artilleryClock=GAME.enemyCombat.artillery.interval;}
+function artilleryCell(v,x,y,duration){if(artilleryShells.length>=GAME.enemyCombat.artillery.cellLimit)return false;const s=artilleryCellPool.pop()||{};Object.assign(s,{x,y,radius:GAME.enemyCombat.artillery.hex,age:0,duration,hit:false,volley:v.id});artilleryShells.push(s);return true;}
 function fireArtilleryVolley(){
- const A=GAME.enemyCombat.artillery,range2=GAME.enemyCombat.fireRange**2,bats=[];
- for(const e of enemies)if(e.type===7&&e.hp>0&&e.emerge<=0&&!e.captured&&(e.x-p.x)**2+(e.y-p.y)**2<range2)bats.push(e);
- const B=bats.length;if(!B)return;
- const K=Math.min(A.ringsCap,A.ringsBase+Math.ceil(B/2)),dens=Math.min(A.densityCap,A.densityBase+A.densityPerBattery*B),reach=artilleryReach(A),
-  walk=Math.min(reach.walk,A.walkBase+Math.floor(B/A.walkEvery)),dash=Math.min(reach.dash,Math.max(walk+2,A.pocketBase+Math.floor(B/A.pocketEvery))),
-  D=artilleryDanger,key=(q,r)=>q*1024+r;D.clear();
- for(let q=-K;q<=K;q++)for(let r=-K;r<=K;r++)if(hexDist(q,r)<=K)D.set(key(q,r),q===0&&r===0||Math.random()<dens);
- // walking escape: only the end of a meandering route is guaranteed safe (a two-cell pocket), so the distance walked grows with B
- const d0=(Math.random()*6)|0;let q=0,r=0;for(let i=0;i<walk;i++){const d=HEXDIR[(d0+(Math.random()<.5?0:Math.random()<.5?1:5))%6];q+=d[0];r+=d[1];}
- const pk=HEXDIR[(d0+1)%6];D.set(key(q,r),false);D.set(key(q+pk[0],r+pk[1]),false);
- // SLC escape: a three-cell pocket on the far side, every cell on the way dangerous (two wide), out of walking reach
- const d1=HEXDIR[(d0+3)%6],sd=HEXDIR[(d0+4)%6],s2=HEXDIR[(d0+2)%6];for(let i=1;i<dash;i++){D.set(key(d1[0]*i,d1[1]*i),true);D.set(key(d1[0]*i+sd[0],d1[1]*i+sd[1]),true);}
- const tq=d1[0]*dash,tr=d1[1]*dash;for(const [a,c] of [[0,0],sd,s2])D.set(key(tq+a,tr+c),false);
- const id=++artilleryVolleyId,cx=p.x,cy=p.y,S=A.hex;
- for(const [k,v] of D){if(!v||artilleryShells.length>=A.cellLimit)continue;const qq=Math.round(k/1024),rr=k-qq*1024;
-  artilleryShells.push({x:cx+S*1.5*qq,y:cy+S*Math.sqrt(3)*(rr+qq/2),radius:S,age:0,duration:A.telegraph,hit:false,volley:id});}
- artilleryVolleys.push({id,cx,cy,bats,age:0,struck:false});if(artilleryVolleys.length>4)artilleryVolleys.shift();
- if(B>=A.alertAt&&B!==artilleryLastAlert){artilleryLastAlert=B;NMBHUD.critical('ARTILLERY BARRAGE',B+' BATTERIES SYNCHRONIZED',true);}
+ if(artilleryShells.length||artilleryVolleys.length)return;const A=GAME.enemyCombat.artillery,C=GAME.response.artillery,I=RESPONSE.intelligence;
+ const v=artilleryVolleyPool.pop()||{bats:[],batIds:[]};v.bats.length=v.batIds.length=0;let count=0,elites=0;
+ for(const e of enemies)if(e.type===7&&e.hp>0&&e.emerge<=0&&!e.captured){count++;if(e.elite||e.prime)elites++;if(v.bats.length<24){v.bats.push(e);v.batIds.push(e.id);}}
+ if(!count){artilleryVolleyPool.push(v);return;}
+ const warning=Math.max(I>=C.highIntelligence?C.escapeWarning:C.fastWarning,A.telegraph*(1-I*.55)*(1-Math.min(.35,elites/count*.35))),probe=I>.15&&Math.random()<I*(1-RESPONSE.learning*.5);
+ Object.assign(v,{id:++artilleryVolleyId,cx:p.x,cy:p.y,age:0,struck:false,count,intelligence:I,damageFactor:1+(GAME.response.elite.damageMultiplier-1)*elites/count,warning,probe,followed:!probe,followAt:Math.min(C.probeDelay,warning*.4),life:warning+A.impact});artilleryVolleys.push(v);
+ if(probe)artilleryCell(v,p.x,p.y,warning);else fireArtilleryField(v);
+ if(count>=A.alertAt)NMBHUD.notice('ARTILLERY BARRAGE',count+' BATTERIES SYNCHRONIZED','danger');
+}
+// Validate the same Interdict stop and solid terrain used by SLC arrival.
+function artilleryEscapeReachable(x,y,warning){
+ const distance=Math.hypot(x-p.x,y-p.y);let dash=(p.sliceCharges>0)&&nvnCan('SLC')&&distance<=p.dashRange;
+ if(dash){const end=ringStop(p.x,p.y,x,y,p.radius);dash=!end.blocked&&Math.hypot(end.x-x,end.y-y)<=1;}
+ if(!dash&&distance>p.speed*.82*Math.max(0,warning-GAME.response.artillery.reactionTime))return false;
+ for(const r of nearbyRocks(x,y))if(!isSpentSpire(r)&&Math.hypot(x-r.x,y-r.y)<solidRadius(r)+p.radius)return false;
+ // A walk can cross a rock in a middle grid cell even when both endpoints are clear.
+ if(!dash)for(const r of rocks)if(!isSpentSpire(r)&&segmentDistSq(r.x,r.y,p.x,p.y,x,y)<(solidRadius(r)+p.radius)**2)return false;
+ for(const q of responseTelegraphs)if(!q.hit&&(q.line?segmentDistSq(x,y,q.fromX,q.fromY,q.x,q.y)<(q.radius+p.radius)**2:Math.hypot(x-q.x,y-q.y)<q.radius+p.radius))return false;
+ return true;
+}
+function fireArtilleryField(v){
+ const A=GAME.enemyCombat.artillery,C=GAME.response.artillery,I=v.intelligence,S=A.hex,step=S*Math.sqrt(3),high=I>=C.highIntelligence;
+ const duration=Math.max(high?C.escapeWarning:0,v.probe?(Math.random()<I?Math.max(.18,v.warning-v.age):v.warning):v.warning),lead=I*C.prediction*(.5+.5*RESPONSE.learning),cx=p.x+RESPONSE.vx*lead,cy=p.y+RESPONSE.vy*lead;
+ const walk=Math.max(1,Math.floor(p.speed*.82*duration/step)),liveDash=Math.min(Math.max(2,Math.floor(p.dashRange/step)),A.pocketBase+Math.floor(v.count/A.pocketEvery)),K=Math.min(13,Math.max(A.ringsBase+Math.ceil(v.count/2),high?Math.min(13,liveDash+2):0)),dash=Math.min(Math.max(2,K-2),liveDash);
+ const D=artilleryDanger,key=(q,r)=>q*1024+r;D.clear();const density=high?1:Math.min(A.densityCap,A.densityBase+A.densityPerBattery*v.count+I*.25);
+ for(let q=-K;q<=K;q++)for(let r=-K;r<=K;r++)if(hexDist(q,r)<=K)D.set(key(q,r),high||q===0&&r===0||Math.random()<density);
+ const heading=Math.atan2(RESPONSE.vy,RESPONSE.vx),preferred=(Math.round(heading/(Math.PI/3))+6)%6;let tq=0,tr=0;
+ const arena=Math.max(1,responseArenaRadius()-p.radius),anchorX=high?p.x:cx,anchorY=high?p.y:cy;
+ searchPocket:for(let distance=dash;distance>=1;distance--)for(let j=0;j<6;j++){const dir=HEXDIR[(preferred+j)%6],q=dir[0]*distance,r=dir[1]*distance,x=anchorX+S*1.5*q,y=anchorY+S*Math.sqrt(3)*(r+q/2);if(x*x+y*y<=arena*arena&&artilleryEscapeReachable(x,y,duration)){tq=q;tr=r;break searchPocket;}}
+ if(high&&tq===0&&tr===0&&!artilleryEscapeReachable(p.x,p.y,duration)){v.followed=true;return;}
+ // High intelligence leaves exactly one hole inside the impact field; its centre is
+ // selected relative to the player's actual position so it remains in live SLC reach.
+ const px=p.x+S*1.5*tq,py=p.y+S*Math.sqrt(3)*(tr+tq/2),offsetX=px-(cx+S*1.5*tq),offsetY=py-(cy+S*Math.sqrt(3)*(tr+tq/2));
+ const originX=high?cx+offsetX:cx,originY=high?cy+offsetY:cy;D.set(key(tq,tr),false);
+ if(!high){D.set(key(0,Math.min(walk,K)),false);D.set(key(1,Math.min(walk,K)),false);D.set(key(tq+1,tr),false);}
+ let needed=0;for(const danger of D.values())if(danger)needed++;if(artilleryShells.length+needed>A.cellLimit){v.followed=false;v.followAt=v.age+.05;v.life=Math.max(v.life,v.followAt+duration+A.impact);return;}
+ for(const [k,danger] of D){if(!danger)continue;const q=Math.round(k/1024),r=k-q*1024;artilleryCell(v,originX+S*1.5*q,originY+S*Math.sqrt(3)*(r+q/2),duration);}
+ for(let i=artilleryShells.length-1;i>=0;i--){const cell=artilleryShells[i];if(cell.volley===v.id&&designInsideHex(px-cell.x,py-cell.y,cell.radius)){artilleryShells.splice(i,1);artilleryCellPool.push(cell);}}
+ v.cx=originX;v.cy=originY;v.safeX=originX+S*1.5*tq;v.safeY=originY+S*Math.sqrt(3)*(tr+tq/2);v.life=Math.max(v.life,v.age+duration+A.impact);v.followed=true;
 }
 function updateArtillery(dt){
- const A=GAME.enemyCombat.artillery;artilleryClock-=dt;if(artilleryClock<=0){artilleryClock+=A.interval;if(artilleryClock<0)artilleryClock=A.interval;fireArtilleryVolley();}
+ const A=GAME.enemyCombat.artillery;artilleryClock-=dt;if(artilleryClock<=0){artilleryClock=A.interval/(1+RESPONSE.intelligence);fireArtilleryVolley();}
+ for(const v of artilleryVolleys){v.age+=dt;if(!v.followed&&v.age>=v.followAt)fireArtilleryField(v);}
  for(let i=artilleryShells.length-1;i>=0;i--){const s=artilleryShells[i],step=liveOVR.active?liveBubbleBoost(s.x-p.x,s.y-p.y)*dt:dt;s.age+=step;
-  if(!s.hit&&s.age>=s.duration){s.hit=true;const v=artilleryVolleys.find(v=>v.id===s.volley);
-   if(v&&!v.struck&&p.inv<=0&&designInsideHex(p.x-s.x,p.y-s.y,s.radius)){v.struck=true;let src=null,bd=Infinity;for(const b of v.bats){if(b.hp<=0)continue;const d=(b.x-p.x)**2+(b.y-p.y)**2;if(d<bd){bd=d;src=b;}}receivePlayerDamage(A.damage,true,src?.x??null,src?.y??null);p.inv=A.invulnerable;if(p.hp<=0)finish(false);}}
-  if(s.age>=s.duration+A.impact)artilleryShells.splice(i,1);}
- for(let i=artilleryVolleys.length-1;i>=0;i--){const v=artilleryVolleys[i];v.age+=dt;if(v.age>A.telegraph+A.impact)artilleryVolleys.splice(i,1);}
+  if(!s.hit&&s.age>=s.duration){s.hit=true;const v=artilleryVolleys.find(v=>v.id===s.volley);if(v&&!v.struck&&p.inv<=0&&designInsideHex(p.x-s.x,p.y-s.y,s.radius)){v.struck=true;receivePlayerDamage(A.damage*(1+v.intelligence*GAME.response.artillery.damageScale)*v.damageFactor,true,v.cx,v.cy);p.inv=A.invulnerable;if(p.hp<=0)finish(false);}}
+  if(s.age>=s.duration+A.impact){artilleryShells.splice(i,1);artilleryCellPool.push(s);}}
+ for(let i=artilleryVolleys.length-1;i>=0;i--){const v=artilleryVolleys[i];if(v.followed&&v.age>v.life&&!artilleryShells.some(s=>s.volley===v.id)){RESPONSE.learning+=(Number(v.struck)-RESPONSE.learning)*GAME.response.artillery.learningRate;artilleryVolleys.splice(i,1);v.bats.length=v.batIds.length=0;artilleryVolleyPool.push(v);}}
 }
 const artilleryHex=(path,x,y,R)=>{for(let i=0;i<6;i++){const a=i*Math.PI/3,qx=x+Math.cos(a)*R,qy=y+Math.sin(a)*R;if(i)path.lineTo(qx,qy);else path.moveTo(qx,qy);}path.closePath();};
 // Telegraph: faint fill, a progress fill that grows to the rim, a pulsing vermilion rim and a white-hot centre triangle; threat lines from each Battery.
 // Impact: the rim pulses twice with a white-hot run round the edge, then fades in place (never expands or fragments). Batched into a few paths per frame.
 function drawConvergenceArtillery(){if(!artilleryShells.length)return;const A=GAME.enemyCombat.artillery,P=GAME.palette,z=cameraZoom,TAU=Math.PI*2,t=performance.now()/1000;
- const base=new Path2D(),grow=new Path2D(),rim=new Path2D(),tri=new Path2D(),hit=new Path2D();let tele=0,hitQ=-1,meanP=0;
+ const base=new Path2D(),grow=new Path2D(),tri=new Path2D(),hit=new Path2D();let tele=0,hitQ=-1,meanP=0;
  for(const s of artilleryShells){if(!visible(s.x,s.y,s.radius+10))continue;const dur=s.duration||1,age=s.age||0;
-  if(!s.hit&&age<dur){const pr=Math.min(1,age/dur);artilleryHex(base,s.x,s.y,s.radius);artilleryHex(rim,s.x,s.y,s.radius);if(pr>.02)artilleryHex(grow,s.x,s.y,s.radius*pr);
+  if(!s.hit&&age<dur){const pr=Math.min(1,age/dur);artilleryHex(base,s.x,s.y,s.radius);if(pr>.02)artilleryHex(grow,s.x,s.y,s.radius*pr);
    tri.moveTo(s.x,s.y-4);tri.lineTo(s.x+3.5,s.y+2.5);tri.lineTo(s.x-3.5,s.y+2.5);tri.closePath();tele++;meanP+=pr;}
   else{artilleryHex(hit,s.x,s.y,s.radius*.97);hitQ=Math.max(hitQ,Math.min(1,(age-dur)/(A.impact||.35)));}}
  ctx.save();
  if(tele){meanP/=tele;const pulse=.7+.3*Math.sin(t*TAU*2);
   ctx.fillStyle='rgba(255,77,31,'+(.08+.10*meanP).toFixed(3)+')';ctx.fill(base);ctx.fillStyle='rgba(255,77,31,'+(.22*pulse).toFixed(3)+')';ctx.fill(grow);
-  ctx.globalAlpha=pulse;ctx.strokeStyle=P.danger;ctx.lineWidth=1.6/z;ctx.stroke(rim);ctx.globalAlpha=1;ctx.fillStyle=P.dangerCore;ctx.fill(tri);
+  ctx.globalAlpha=pulse;ctx.strokeStyle=P.danger;ctx.lineWidth=1.6/z;ctx.stroke(base);ctx.globalAlpha=1;ctx.fillStyle=P.dangerCore;ctx.fill(tri);
   ctx.strokeStyle='rgba(255,77,31,.4)';ctx.lineWidth=1/z;ctx.setLineDash([6/z,5/z]);ctx.lineDashOffset=-t*30/z;ctx.beginPath();
   for(const v of artilleryVolleys){if(v.age>A.telegraph)continue;for(const b of v.bats){if(b.hp<=0)continue;ctx.moveTo(b.x,b.y);ctx.lineTo(v.cx,v.cy);}}ctx.stroke();ctx.setLineDash([]);}
  if(hitQ>=0){const q=hitQ,pz=.5+.5*Math.cos(q*TAU*2),fade=(1-q)*(1-q),R=A.hex;
@@ -225,3 +250,6 @@ function drawConvergenceArtillery(){if(!artilleryShells.length)return;const A=GA
 function drawShields(){drawConvergenceShields();drawConvergencePrimeMarkers();}
 function shieldBlocks(e,source,x=p.x,y=p.y){return source!=='cataclysm'&&!!findBlockingShield(e,x,y);}
 function timeScale(){return liveOVR.ticking?liveOVR.speed:liveWorldSpeed();}
+
+function spireDoorSettings(r){return r.mega?GAME.spires.doors.mega:r.spawnRole==='boss'?GAME.spires.doors.boss:GAME.spires.doors.normal;}
+function spireDoorDelay(r){const D=spireDoorSettings(r);return D.split+D.hold+D.retract;}

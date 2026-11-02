@@ -12,7 +12,7 @@ function sweeperTarget(x,y){
 function convergenceSweepVolley(manual=false){
  const SW=GAME.abilities.sweep;if(!hasWeapon('SWP')||manual&&laserEnergy<SW.energy)return 0;let fired=0;
  if(manual){const a={...drag},b=sweeperTarget(mouse.x,mouse.y);if(Math.hypot(b.x-a.x,b.y-a.y)<SW.minDrag)return 0;fired=designSWPPaths(a,b,false);if(fired){laserEnergy=Math.max(0,laserEnergy-SW.energy);ringManualCast('SWP');}}
- else{const targets=randomSweepTargets;targets.length=0;const count=Math.min(SW.autoCastLimit,p.swpCasts||1);let seen=0;for(const e of enemies){if(e.hp<=0||e.captured||e.emerge>0||!autoVisible(e))continue;seen++;if(targets.length<count)targets.push(e);else{const slot=Math.floor(Math.random()*seen);if(slot<count)targets[slot]=e;}}for(const e of targets){const a=Math.random()*Math.PI*2,r=p.sweepRange*CONVERGENCE.swpGeometry/2;fired+=designSWPPaths({x:e.x-Math.cos(a)*r,y:e.y-Math.sin(a)*r},{x:e.x+Math.cos(a)*r,y:e.y+Math.sin(a)*r},true);}}
+ else{const targets=randomSweepTargets;targets.length=0;const count=Math.min(SW.autoCastLimit,p.swpCasts||1);let seen=0;for(const e of enemies){if(e.hp<=0||e.captured||e.emerge>0||!autoVisible(e))continue;seen++;if(targets.length<count)targets.push(e);else{const slot=Math.floor(Math.random()*seen);if(slot<count)targets[slot]=e;}}for(const e of targets){const a=Math.random()*Math.PI*2,r=p.sweepRange*GAME.automation.SWP.geometry/2;fired+=designSWPPaths({x:e.x-Math.cos(a)*r,y:e.y-Math.sin(a)*r},{x:e.x+Math.cos(a)*r,y:e.y+Math.sin(a)*r},true);}}
  if(fired)playWeaponSound('sweep');return fired;
 }
 function designSWPPaths(a,b,auto=false,power=1,recast=true){
@@ -24,7 +24,7 @@ function designSWPPaths(a,b,auto=false,power=1,recast=true){
 function updateConvergenceSweeps(dt){
  for(let i=sweepEchoes.length-1;i>=0;i--){const s=sweepEchoes[i];s.last=s.t;s.t+=dt/GAME.abilities.sweep.travel;
   if(s.last===0){hitSegment(s.a.x,s.a.y,s.b.x,s.b.y,s.width,s.damage??sweepDamage(), 'sweep');if(s.fire>0)withCast({auto:s.auto},()=>addFire(s.a,s.b,s.width,p.fireDuration,s.fire));
-   if(s.refract&&legendRank('refraction')){let picked=0;for(const e of shieldEnemies){if(e.shieldMax<=0||segmentDistSq(e.x,e.y,s.a.x,s.a.y,s.b.x,s.b.y)>(s.width+e.r)**2)continue;const R=GAME.legends.refraction;for(const target of selectConvergenceTargets('hp',R.targets+1,p.sweepRange*(s.auto?CONVERGENCE.swpGeometry:1),e.x,e.y).filter(t=>t!==e).slice(0,R.targets))scheduleCast({type:'sweep',a:{x:e.x,y:e.y},b:{x:target.x,y:target.y},auto:s.auto,delay:R.delay+R.stagger*picked++,power:R.power});break;}}
+   if(s.refract&&legendRank('refraction')){let picked=0;for(const e of shieldEnemies){if(e.shieldMax<=0||segmentDistSq(e.x,e.y,s.a.x,s.a.y,s.b.x,s.b.y)>(s.width+e.r)**2)continue;const R=GAME.legends.refraction;for(const target of selectConvergenceTargets('hp',R.targets+1,p.sweepRange*(s.auto?GAME.automation.SWP.geometry:1),e.x,e.y).filter(t=>t!==e).slice(0,R.targets))scheduleCast({type:'sweep',a:{x:e.x,y:e.y},b:{x:target.x,y:target.y},auto:s.auto,delay:R.delay+R.stagger*picked++,power:R.power});break;}}
    if(p.orbitalCage&&droneLife>0&&segmentDistSq(p.x,p.y,s.a.x,s.a.y,s.b.x,s.b.y)<wallRadius()**2){const C=GAME.hybrids.orbitalCage;for(let j=0;j<C.rings;j++)scheduleCast({type:'circle',x:p.x,y:p.y,radius:wallRadius()*(C.radius+j*C.radiusStep)*(s.auto?C.autoScale:1),damage:p.drnDamage*combatScale()*C.damage*castFactor(s.auto),source:'drn',delay:C.delay+j*C.delayStep});}
    if(p.tidalShear&&!s.auto)for(const n of namCores)if(n.stage==='vortex'&&segmentDistSq(n.b.x,n.b.y,s.a.x,s.a.y,s.b.x,s.b.y)<n.radius*n.radius){const old=nab;nab=n;const mass=n.damage+Math.pow(n.captured,p.massExponent)*GAME.abilities.nab.massDamage*n.perUnit;hitSegment(s.a.x,s.a.y,s.b.x,s.b.y,s.width*GAME.hybrids.tidalShear.width,mass,'nab');detonateNab();nab=namCores.includes(old)?old:namCores[0]||null;break;}
   }
@@ -61,13 +61,13 @@ function swpCharges(){return milestoneValue('SWP','recurrence','charges',1);}
 function swpRecasts(){return milestoneValue('SWP','generation','recasts',0);}
 function queueSweepEcho(a,b,auto=false,power=1,refract=true){
  if(auto&&sweepEchoes.filter(s=>s.auto).length>=GAME.abilities.sweep.autoEchoLimit)return false;if(sweepEchoes.length>=CONVERGENCE.sweepLimit){const victim=auto?-1:sweepEchoes.findIndex(s=>s.auto);if(victim<0)return false;sweepEchoes.splice(victim,1);}
- const aa=ringClampPoint({x:a.x,y:a.y},GAME.abilities.sweep.wallInset),bb=ringExitPoint(aa.x,aa.y,b.x,b.y),s={a:aa,b:bb,t:0,last:0,width:p.sweepWidth*(auto?CONVERGENCE.swpGeometry:1),damage:sweepDamage()*castFactor(auto)*power,auto,fire:p.sweepFire*castFactor(auto),refract};sweepEchoes.push(s);return true;
+ const aa=ringClampPoint({x:a.x,y:a.y},GAME.abilities.sweep.wallInset),bb=ringExitPoint(aa.x,aa.y,b.x,b.y),s={a:aa,b:bb,t:0,last:0,width:p.sweepWidth*(auto?GAME.automation.SWP.geometry:1),damage:sweepDamage()*castFactor(auto)*power,auto,fire:p.sweepFire*castFactor(auto),refract};sweepEchoes.push(s);return true;
 }
 function queueConvergenceSweep(a,b,auto=false,power=1){
  // Damage lands at once along the clamped path; the queued echo is drawn without a second hit.
- const damage=sweepDamage()*castFactor(auto)*power,aa=ringClampPoint({...a},GAME.abilities.sweep.wallInset),bb=ringExitPoint(aa.x,aa.y,b.x,b.y);hitSegment(aa.x,aa.y,bb.x,bb.y,p.sweepWidth*(auto?CONVERGENCE.swpGeometry:1),damage,'sweep');
+ const damage=sweepDamage()*castFactor(auto)*power,aa=ringClampPoint({...a},GAME.abilities.sweep.wallInset),bb=ringExitPoint(aa.x,aa.y,b.x,b.y);hitSegment(aa.x,aa.y,bb.x,bb.y,p.sweepWidth*(auto?GAME.automation.SWP.geometry:1),damage,'sweep');
  const n=sweepEchoes.length;queueSweepEcho(aa,bb,auto,power,false);if(sweepEchoes.length>n)sweepEchoes.at(-1).t=.001;return true;
 }
 
 
-function updateOrbital(dt){swpAutoFx=Math.max(0,swpAutoFx-dt);drnAutoFx=Math.max(0,drnAutoFx-dt);if(clrBeam){clrBeam.life-=dt;if(clrBeam.life<=0)clrBeam=null;}if(clrHolding)clrWindup=Math.min(GAME.swarmTuning.clrCharge,clrWindup+dt/timeScale());if(clrHolding&&ringRank('thermal1')&&time<p.thermalCouplerUntil)clrWindup=Math.min(GAME.swarmTuning.clrCharge,clrWindup+dt/timeScale()*.35);}
+function updateOrbital(dt){swpAutoFx=Math.max(0,swpAutoFx-dt);drnAutoFx=Math.max(0,drnAutoFx-dt);if(clrBeam){clrBeam.life-=dt;if(clrBeam.life<=0)clrBeam=null;}if(clrHolding)clrWindup=Math.min(clrChargeTime(),clrWindup+dt/timeScale());if(clrHolding&&ringRank('thermal1')&&time<p.thermalCouplerUntil)clrWindup=Math.min(clrChargeTime(),clrWindup+dt/timeScale()*.35);}

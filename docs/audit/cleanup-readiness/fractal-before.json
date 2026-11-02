@@ -1,0 +1,40 @@
+{
+  "events": [
+    {
+      "name": "longtask",
+      "at": 1592,
+      "duration": 165
+    },
+    {
+      "name": "DOMContentLoaded",
+      "at": 2006
+    },
+    {
+      "name": "longtask",
+      "at": 1766.5999999642372,
+      "duration": 227
+    },
+    {
+      "name": "longtask",
+      "at": 2010.300000011921,
+      "duration": 261
+    },
+    {
+      "name": "loadeddata",
+      "at": 2396.099999964237
+    },
+    {
+      "name": "playing",
+      "at": 8792.899999976158
+    }
+  ],
+  "video": [
+    {
+      "start": 2361.199999988079,
+      "end": 2365.399999976158,
+      "size": 576492
+    }
+  ],
+  "time": 0.0061,
+  "errors": []
+}

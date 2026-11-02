@@ -7,9 +7,11 @@ function nvnCosts(){const out={};for(const k in NVN.costs)out[k]=nvnCost(k);retu
 function nvnCan(key){return !!p&&(p.nvn||0)+1e-8>=nvnCost(key);}
 function nvnPay(key){if(!nvnCan(key)){nvnFailure=.6;return false;}p.nvn=Math.max(0,p.nvn-nvnCost(key));return true;}
 function nvnDrop(e){
- const value=(e.indivisible||e.bossKind>=0?25:e.elite||e.prime?5:1)*(.75+Math.random()*.5),key=Math.floor(e.x/48)*65536+Math.floor(e.y/48);let g=nvnCells.get(key);
+ responseInitEnemy(e);const value=e.response.internalNVN*responseReward();nvnDeposit(e.x,e.y,value);e.response.internalNVN=0;
+}
+function nvnDeposit(x,y,value){if(value<=0)return;const key=Math.floor(x/48)*65536+Math.floor(y/48);let g=nvnCells.get(key);
  if(!g&&nvnLoot.length>=NVN.limit)g=nvnLoot[(Math.abs(key)|0)%nvnLoot.length];
- if(g){g.value+=value;return;}g=nvnPool.pop()||{};Object.assign(g,{x:e.x,y:e.y,value,key,attract:false});nvnLoot.push(g);nvnCells.set(key,g);
+ if(g){g.value+=value;return;}g=nvnPool.pop()||{};Object.assign(g,{x,y,value,key,attract:false});nvnLoot.push(g);nvnCells.set(key,g);
 }
 function nvnCooldown(key){return key==='SWP'?Math.max(0,100-laserEnergy)/100*p.sweepCooldown:key==='SLC'?((p.sliceCharges||0)>0?0:p.sliceRecharge||p.dash):key==='NAM'?p.nabCd:key==='DRN'?p.drnCd:p.pathCd;}
 function nvnUsable(key){return hasWeapon(key)&&nvnCooldown(key)<=.00001&&nvnCan(key)&&(key!=='NAM'||namCores.length<SIEGE.coreLimit);}

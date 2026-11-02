@@ -1,0 +1,70 @@
+{
+  "reference": "a8393b7",
+  "responsePass": 48,
+  "responseErrors": [],
+  "basicEquivalence": {
+    "working": "57434db69b158a82",
+    "reference": "57434db69b158a82",
+    "result": "EQUIVALENT"
+  },
+  "scenarios": {
+    "saves": {
+      "stable": true,
+      "digest": "7cf0b14a5929b80e",
+      "referenceDigest": "7cf0b14a5929b80e",
+      "equal": true
+    },
+    "skills": {
+      "stable": true,
+      "digest": "848f38f64642c94e",
+      "referenceDigest": "848f38f64642c94e",
+      "equal": true
+    },
+    "bosses": {
+      "stable": true,
+      "digest": "d21fbe4eb113704c",
+      "referenceDigest": "d21fbe4eb113704c",
+      "equal": true
+    },
+    "finale": {
+      "stable": true,
+      "digest": "46fa6b8e6e6ed8c4",
+      "referenceDigest": "46fa6b8e6e6ed8c4",
+      "equal": true
+    },
+    "cards": {
+      "stable": true,
+      "digest": "02d1517e7306fe4e",
+      "referenceDigest": "02d1517e7306fe4e",
+      "equal": true
+    },
+    "ovr": {
+      "stable": true,
+      "digest": "ead7874285bdbb26",
+      "referenceDigest": "ead7874285bdbb26",
+      "equal": true
+    },
+    "draw": {
+      "stable": true,
+      "digest": "bb74dd8dd2903f87",
+      "referenceDigest": "bb74dd8dd2903f87",
+      "equal": true
+    }
+  },
+  "conformance": {
+    "pass": 76,
+    "manual": [
+      "force-limits-SLC",
+      "force-limits-SWP",
+      "force-limits-NAM",
+      "force-limits-CLR"
+    ],
+    "fail": []
+  },
+  "smoke": "SMOKE PASS",
+  "legacyNamedHelpers": {
+    "before": 26,
+    "after": 20,
+    "scope": "Function declarations with __ in the name, inside system-*.js and weapon-*.js only"
+  }
+}

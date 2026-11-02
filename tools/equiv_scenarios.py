@@ -51,8 +51,9 @@ class Server:
         class Quiet(http.server.SimpleHTTPRequestHandler):
             def log_message(self, *args): pass
         class QuietServer(http.server.ThreadingHTTPServer):
+            request_queue_size = 64
             def handle_error(self, request, client_address):
-                if not isinstance(sys.exception(), (BrokenPipeError, ConnectionResetError)):
+                if not isinstance(sys.exception(), (ConnectionError,)):
                     super().handle_error(request, client_address)
         self.server = QuietServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root)))
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
@@ -65,7 +66,7 @@ class Server:
         self.thread.join()
 
 
-BROWSER_ARGS = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+BROWSER_ARGS = ["--mute-audio", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
 
 
 async def evaluate(browser, url, script, *, init=None, viewport=None):

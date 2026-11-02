@@ -19,14 +19,14 @@ function drawCLR(){
  ctx.strokeStyle='#b2e6e79a';ctx.lineWidth=1.3*z;ctx.beginPath();for(let i=0;i<3;i++){const q=a+(i-1)*b.half*.58,c=Math.cos(q),s=Math.sin(q);ctx.moveTo(b.a.x+c*r*.83,b.a.y+s*r*.83);ctx.lineTo(b.a.x+c*r,b.a.y+s*r);}ctx.stroke();if(t<.17){const size=32*(1-t/.17);ctx.drawImage(relicGlow,b.a.x-size,b.a.y-size,size*2,size*2);}ctx.restore();
 }
 function drawCLRPreview(){
- if(!clrHolding||!p)return;const d=clrDirection(),a=Math.atan2(d.y,d.x),r=p.pathRange,half=clrHalfAngle(),t=Math.min(1,clrWindup/GAME.swarmTuning.clrCharge),z=1/cameraZoom;
+ if(!clrHolding||!p)return;const d=clrDirection(),a=Math.atan2(d.y,d.x),r=p.pathRange,half=clrHalfAngle(),t=Math.min(1,clrWindup/clrChargeTime()),z=1/cameraZoom;
  ctx.save();relicConePath(p.x,p.y,r,a,half);ctx.fillStyle='#0b526a0e';ctx.fill();vectorStroke(()=>relicConePath(p.x,p.y,r,a,half),1.5,'#80b7c0');
  if(t>0){relicConePath(p.x,p.y,r*t,a,half);ctx.fillStyle=OPTICS.fill;ctx.fill();vectorStroke(()=>relicConePath(p.x,p.y,r*t,a,half),2.3,OPTICS.hot);}
  vectorTicks(p.x,p.y,r,a,half,6);
  // Sparse square cut endpoints keep the sector readable without radial clutter.
  for(const side of [-1,1]){const q=a+side*half,x=p.x+Math.cos(q)*r,y=p.y+Math.sin(q)*r;ctx.strokeStyle=OPTICS.edge;ctx.lineWidth=z;ctx.strokeRect(x-3*z,y-3*z,6*z,6*z);}ctx.restore();
 }
-function drawCLRWindup(){if(!clrHolding)return;const s=screenPoint(p.x,p.y),z=1/cameraZoom,t=Math.min(1,clrWindup/GAME.swarmTuning.clrCharge),steps=Math.floor(t*12),width=132*z,left=s.x-width/2,y=s.y+30*z;ctx.save();ctx.fillStyle='#081923d9';ctx.fillRect(left-8*z,y-7*z,width+16*z,41*z);for(let i=0;i<12;i++){ctx.fillStyle=i<steps?'#c5e8dc':i===steps?'#77b4c1':'#263a43';ctx.fillRect(left+i*11*z,y,8*z,5*z);}ctx.font='600 '+11*z+'px NMB';ctx.fillStyle='#cfe4de';ctx.textAlign='left';ctx.fillText('CLR / '+String(steps).padStart(2,'0')+' : 12',left,y+22*z);ctx.textAlign='right';ctx.fillText(Math.round(p.pathRange*t)+' M',left+width,y+22*z);ctx.restore();}
+function drawCLRWindup(){if(!clrHolding)return;const s=screenPoint(p.x,p.y),z=1/cameraZoom,t=Math.min(1,clrWindup/clrChargeTime()),steps=Math.floor(t*12),width=132*z,left=s.x-width/2,y=s.y+30*z;ctx.save();ctx.fillStyle='#081923d9';ctx.fillRect(left-8*z,y-7*z,width+16*z,41*z);for(let i=0;i<12;i++){ctx.fillStyle=i<steps?'#c5e8dc':i===steps?'#77b4c1':'#263a43';ctx.fillRect(left+i*11*z,y,8*z,5*z);}ctx.font='600 '+11*z+'px NMB';ctx.fillStyle='#cfe4de';ctx.textAlign='left';ctx.fillText('CLR / '+String(steps).padStart(2,'0')+' : 12',left,y+22*z);ctx.textAlign='right';ctx.fillText(Math.round(p.pathRange*t)+' M',left+width,y+22*z);ctx.restore();}
 
 function drawPathAim(){if(!pathAim)return;let a=screenPoint(p.x,p.y),q=pathTarget(),b=screenPoint(q.x,q.y);ctx.save();let dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy)||1,nx=-dy/len*p.pathWidth*overScale(),ny=dx/len*p.pathWidth*overScale(),a1=screenPoint(p.x+nx,p.y+ny),b1=screenPoint(q.x+nx,q.y+ny),a2=screenPoint(p.x-nx,p.y-ny),b2=screenPoint(q.x-nx,q.y-ny);polygon([[a1.x,a1.y],[b1.x,b1.y],[b2.x,b2.y],[a2.x,a2.y]],'#70e4d318','#a6ebd7');line(a.x,a.y,b.x,b.y,'#b8ecdc',1);ctx.fillStyle='#caf5e4';ctx.font='11px NMB';ctx.textAlign='center';ctx.fillText('RELEASE Q · CLR',b.x,b.y+24);ctx.restore()}
 
@@ -37,7 +37,7 @@ function hitCone(ax,ay,ux,uy,range,half,damage,kind){const c=Math.cos(half),c2=c
 function inCone(x,y,ax,ay,ux,uy,range,cos2){const dx=x-ax,dy=y-ay,d2=dx*dx+dy*dy,dot=dx*ux+dy*uy;return d2<=range*range&&dot>=0&&dot*dot+1e-8>=d2*cos2;}
 function inPath(x,y){if(!pathField)return false;let f=pathField,x0=x-f.a.x,y0=y-f.a.y,along=x0*f.dx+y0*f.dy;return along>=0&&along<=f.len&&Math.abs(-x0*f.dy+y0*f.dx)<=f.width}
 function pathTarget(){let q=mouseWorld(mouse.x,mouse.y),dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy),r=p.pathRange*overScale();if(d>r){q.x=p.x+dx/d*r;q.y=p.y+dy/d*r}return q}
-function releaseCLR(){if(!clrHolding)return;const strength=Math.min(1,clrWindup/GAME.swarmTuning.clrCharge);clrHolding=false;clrWindup=0;if(strength>=GAME.abilities.path.minStrength&&state==='play')fireCLR(strength);}
+function releaseCLR(){if(!clrHolding)return;const strength=Math.min(1,clrWindup/clrChargeTime());clrHolding=false;clrWindup=0;if(strength>=GAME.abilities.path.minStrength&&state==='play')fireCLR(strength);}
 function relicConePath(x,y,range,angle,half){ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,Math.max(.01,range),angle-half,angle+half);ctx.closePath();}
 function cancelCLR(){autoCLRMode=false;clrWindup=0;clrHolding=false;lastClrClick=-10;}
 // Cone direction: toward the mouse (or the current aim if the mouse is on the pilot); automation supplies its own.

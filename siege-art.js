@@ -96,11 +96,11 @@ function drawSiegeBosses(){
   if(e.bossState==='warn'){ctx.globalAlpha=.6+.3*Math.sin(elapsed*20);ctx.strokeStyle=GAME.palette.danger;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-18,-30);ctx.lineTo(0,-47);ctx.lineTo(18,-30);ctx.stroke();}ctx.restore();}
 }
 function bossLanePath(ax,ay,bx,by,width){const dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy)||1,nx=-dy/d*width,ny=dx/d*width;ctx.beginPath();ctx.moveTo(ax+nx,ay+ny);ctx.lineTo(bx+nx,by+ny);ctx.lineTo(bx-nx,by-ny);ctx.lineTo(ax-nx,ay-ny);ctx.closePath();}
-function drawBossWarnings(){
+function drawBossWarnings(){const C=GAME.bossCombat;
  for(const e of siegeBosses){if(e.hp<=0||e.captured||!['warn','strike'].includes(e.bossState))continue;ctx.save();const firing=e.bossState==='strike';ctx.fillStyle=firing?'#e334344f':'#7d142a66';ctx.strokeStyle=firing?'#ffd7cd':'#f04d5e';ctx.lineWidth=(firing?3:2)/cameraZoom;
-  if(e.bossKind===0){bossLanePath(e.bossAX,e.bossAY,e.bossBX,e.bossBY,e.r*.65);ctx.fill();ctx.stroke();const dx=e.bossBX-e.bossAX,dy=e.bossBY-e.bossAY,d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d;ctx.beginPath();for(let j=1;j<7;j++){const t=j/7,x=e.bossAX+dx*t,y=e.bossAY+dy*t;ctx.moveTo(x+nx*9-dx/d*7,y+ny*9-dy/d*7);ctx.lineTo(x,y);ctx.lineTo(x-nx*9-dx/d*7,y-ny*9-dy/d*7);}ctx.stroke();}
-  else if(e.bossKind===1){ctx.beginPath();ctx.arc(e.x,e.y,245,0,Math.PI*2);ctx.arc(e.x,e.y,95,0,Math.PI*2,true);ctx.fill();ctx.stroke();}
-  else for(let j=0;j<3;j++){const a=e.bossAngle+j*Math.PI*2/3;bossLanePath(e.x,e.y,e.x+Math.cos(a)*350,e.y+Math.sin(a)*350,17);ctx.fill();ctx.stroke();}
+  if(e.bossKind===0){bossLanePath(e.bossAX,e.bossAY,e.bossBX,e.bossBY,e.r*C.chargeHitRadius);ctx.fill();ctx.stroke();const dx=e.bossBX-e.bossAX,dy=e.bossBY-e.bossAY,d=Math.hypot(dx,dy)||1,nx=-dy/d,ny=dx/d;ctx.beginPath();for(let j=1;j<7;j++){const t=j/7,x=e.bossAX+dx*t,y=e.bossAY+dy*t;ctx.moveTo(x+nx*9-dx/d*7,y+ny*9-dy/d*7);ctx.lineTo(x,y);ctx.lineTo(x-nx*9-dx/d*7,y-ny*9-dy/d*7);}ctx.stroke();}
+  else if(e.bossKind===1){ctx.beginPath();ctx.arc(e.x,e.y,C.annulusOuter,0,Math.PI*2);ctx.arc(e.x,e.y,C.annulusInner,0,Math.PI*2,true);ctx.fill();ctx.stroke();}
+  else for(let j=0;j<C.faultCount;j++){const a=e.bossAngle+j*Math.PI*2/C.faultCount;bossLanePath(e.x,e.y,e.x+Math.cos(a)*C.faultRange,e.y+Math.sin(a)*C.faultRange,C.faultHalfWidth);ctx.fill();ctx.stroke();}
   ctx.restore();
  }
 }

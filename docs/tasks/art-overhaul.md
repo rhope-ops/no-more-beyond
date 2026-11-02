@@ -155,7 +155,7 @@ Branch `art/tactical-neon` (merged with main at v47). Preview artifact: https://
 ### Next for the GPT session (added 2026-10-31 by Tyler)
 - [x] Review `docs/design.md` source/check pass (see `docs/audit/design-review-2026-10-31.md`; manual acceptance remains separate).
 - [x] HUD at the opening zoom: moved LVL outside the far arc with reserved clearance (`GAME.hud.ring.levelTextGap`) and baked the player at projected canvas resolution with a bounded cache. Captured zoom 2.35/1 at DPR 1/1.5/2 in healthy, low-VIT and shielded states. Real-device acceptance remains O-22.
-- [ ] Spire arch spawning (design §10): probes leave through the base arch; when the Spire has fully erupted the arch slices open, doors retract, probes pour out. Owners: `neon-art.js` `drawSpire` (arch and doors, already has an arch), spawn position in `makeEnemyBase` (index.html, the `if(source)` block) and the crawl path `crawlPose` (index.html). Timing values are O-36: use clearly marked provisional values in `GAME.spires` and raise O-36.
+- [x] Spire arch spawning (design §10; implemented in combat-response branch, provisional boss/Mega stages): probes leave through the base arch; when the Spire has fully erupted the arch slices open, doors retract, probes pour out. Owners: `neon-art.js` `drawSpire` (arch and doors, already has an arch), spawn position in `makeEnemyBase` (index.html, the `if(source)` block) and the crawl path `crawlPose` (index.html). Timing values are O-36: use clearly marked provisional values in `GAME.spires` and raise O-36.
 - [ ] O-35: more critical alerts; list candidates for Tyler, do not invent mechanics.
 
 ### Later (not in this pass)

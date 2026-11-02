@@ -3,8 +3,8 @@
 // Memory node Pressure Mark: a BLK hit marks the enemy for 2 s; the next non-BLK hit deals +25% and consumes the mark.
 function damageWithPressureMark(e,amount,source=damageSource,x=p.x,y=p.y){if(!p.memoryPressureMark)return convergenceDamage(e,amount,source,x,y);const key=ringSource(source),marked=key&&key!=='BLK'&&!ringDamageFire&&time<(e.memoryMarkedUntil??-1),result=convergenceDamage(e,amount*(marked?1.25:1),source,x,y);if(result>0){if(key==='BLK')e.memoryMarkedUntil=time+2;else if(marked)e.memoryMarkedUntil=-1;}return result;}
 function damageEnemy(e,amount,source=damageSource,x=p.x,y=p.y){
-  if(e.indivisible&&source!=='cataclysm'){if(e.emerge>0)return 0;const key=ringSource(source),res=e.designResistance[key]??.35;if(e.shieldHP>0){e.shieldHP=Math.max(0,e.shieldHP-amount*(1-res)*(key==='CLR'?8*(p.designShieldPressure||1):1));e.shieldLastHit=time;if(!e.shieldHP){e.designVulnerableUntil=time+8;e.shieldBrokenUntil=Infinity;}return 0;}amount*=3;if(time>=e.designVulnerableUntil){e.shieldHP=e.shieldMax;e.designVulnerableUntil=Infinity;return 0;}const taken=Math.min(e.hp,amount*criticalFactor(key));e.hp-=taken;damagePending+=taken;weaponTotals[weaponIndex(source)]+=taken;if(e.hp<=0)designFinalDefeated=true;return taken;}
-  const before=e.hp,result=damageWithPressureMark(e,amount*(ringSource(source)==='CLR'&&findBlockingShield(e,x,y)?(p.designShieldPressure||1):1),source,x,y);if(before>0&&e.hp<=0&&(e.prime||e.bossKind>=0)&&designDeaths.length<24)designDeaths.push({x:e.x,y:e.y,life:.8,radius:40+e.r});return result;
+  if(e.indivisible&&source!=='cataclysm'){if(e.emerge>0)return 0;const key=ringSource(source);if(e.shieldHP>0){e.shieldHP=Math.max(0,e.shieldHP-amount);e.shieldLastHit=time;if(!e.shieldHP){e.designVulnerableUntil=time+8;e.shieldBrokenUntil=Infinity;}return 0;}amount*=3;if(time>=e.designVulnerableUntil){e.shieldHP=e.shieldMax;e.designVulnerableUntil=Infinity;return 0;}const taken=Math.min(e.hp,amount*criticalFactor(key));e.hp-=taken;damagePending+=taken;weaponTotals[weaponIndex(source)]+=taken;if(e.hp<=0)designFinalDefeated=true;return taken;}
+  const before=e.hp,result=damageWithPressureMark(e,amount,source,x,y);if(before>0&&e.hp<=0){responseUnlink(e);while(e.response.head)responseUnlink(e.response.head);}if(before>0&&e.hp<=0&&(e.prime||e.bossKind>=0)&&designDeaths.length<24)designDeaths.push({x:e.x,y:e.y,life:.8,radius:40+e.r});return result;
  }
 function ringManualCast(){}
 function updateMoonCasts(dt){updateConvergenceSweeps(dt);updateConvergenceAutos(dt);}
@@ -14,7 +14,7 @@ function update(dt){
   const o=liveOVR;o.speed=liveWorldSpeed();const real=dt/Math.max(.001,o.speed);o.ticking=true;o.x=p.x;o.y=p.y;
   try{update__base(dt);nvnUpdate(dt);}finally{o.ticking=false;}
   o.clock+=real;o.breakAge+=real;
-  const ratio=GAME.abilities.overdrive.rechargeRatio;if(o.active){o.elapsed=Math.min(o.capacity,o.elapsed+real*(chronoActive()?GAME.shared.chrono.scale:1));if(o.elapsed>=o.capacity-1e-8){o.active=false;o.recharge=0;o.breakAge=0;}}
+  const ratio=GAME.abilities.overdrive.rechargeRatio;if(o.active){o.elapsed=Math.min(o.capacity,o.elapsed+real*(chronoActive()?GAME.shared.chrono.scale:1));if(o.elapsed>=o.capacity-1e-8){o.active=false;o.recharge=0;o.breakAge=0;responseOVRExplosion();}}
   else if(!o.ready){o.recharge=Math.min(o.capacity*ratio,o.recharge+real);if(o.recharge>=o.capacity*ratio-1e-8)o.ready=true;}
   if(o.lastAim&&!chronoActive()&&!o.active)o.breakAge=0;o.lastAim=chronoActive();
  }
@@ -35,7 +35,7 @@ function receivePlayerDamage(raw,projectile=false,fromX=null,fromY=null){if(time
 function updateArsenal(dt){
  automaticBurstUsed=false;if(nab&&!namCores.includes(nab))namCores.push(nab);for(let i=namBursts.length-1;i>=0;i--){namBursts[i].life-=dt;if(namBursts[i].life<=0)namBursts.splice(i,1);}nabFx=null;nab=null;
  updateNabIntake(dt);updateExpansion(dt);updateDrone(dt);updateOrbital(dt);p.nabCd=Math.max(0,p.nabCd-liveCooldownDt(dt));p.over=Math.max(0,p.over-dt);p.vacuum=Math.max(0,p.vacuum-dt);for(let i=powerups.length-1;i>=0;i--){const q=powerups[i];q.life-=dt;const dx=p.x-q.x,dy=p.y-q.y,d2=dx*dx+dy*dy;if(d2<75*75){q.x+=dx*dt*5;q.y+=dy*dt*5}if(d2<25*25){collectPowerup(q.type);recycle(powerups,i,powerupPool)}else if(q.life<=0)recycle(powerups,i,powerupPool)}
- for(let i=namCores.length-1;i>=0;i--){const n=namCores[i];nab=n;n.t+=dt;if(n.stage==='flight'&&n.t>=GAME.abilities.nab.flight){n.stage='vortex';n.t=0;captureNab();playWeaponSound('nabLand');}else if(n.stage==='vortex'){const tick=GAME.abilities.nab.captureTick;n.captureTick=(n.captureTick||0)+dt;if(n.captureTick>=tick){n.captureTick%=tick;captureNab();}if(n.t>=GAME.abilities.nab.pullDuration){detonateNab();}}}nab=namCores[0]||null;nabFx=namBursts[0]||null;liveVortices=0;for(const core of namCores)if(core.stage==='vortex')liveVortices++;updateMoonCasts(dt);updateAbilityDock(dt);
+ for(let i=namCores.length-1;i>=0;i--){const n=namCores[i];nab=n;n.t+=dt;if(n.stage==='flight'&&n.t>=GAME.abilities.nab.flight){n.stage='vortex';n.t=0;captureNab();playWeaponSound('nabLand');}else if(n.stage==='vortex'){const tick=GAME.abilities.nab.captureTick;n.captureTick=(n.captureTick||0)+dt;if(n.captureTick>=tick){n.captureTick%=tick;captureNab();}if(n.t>=namPullDuration()){detonateNab();}}}nab=namCores[0]||null;nabFx=namBursts[0]||null;liveVortices=0;for(const core of namCores)if(core.stage==='vortex')liveVortices++;updateMoonCasts(dt);updateAbilityDock(dt);
  for(const q of aftermath)if(q.life>0)q.life=Math.max(0,q.life-dt);for(const s of sweepEchoes)if(!s.weighted){s.weighted=true;addAftermath('line',s.a.x,s.a.y,s.b.x,s.b.y,s.width,'#ff6b19',1);}if(strike&&!strike.weighted){strike.weighted=true;addAftermath('line',strike.a.x,strike.a.y,strike.b.x,strike.b.y,strike.width||p.sweepWidth,'#ff6b19',1);}
  rebuildRingCores();
 }
@@ -50,22 +50,31 @@ function acquireWeapon(key){
  p.castSweep=p.castNam=p.autoSweep=p.autoDrone=false;if(p.automation){p.autoTimers[key]=0;}openingDraftPending=false;return true;
 }
 function drawWeaponAftermath(){drawConvergenceAftermath();ctx.save();ctx.lineWidth=1/cameraZoom;let budget=48;for(const t of designTraces){if(!budget--)break;ctx.globalAlpha=t.life*.35;ctx.strokeStyle='#abd8ed';ctx.beginPath();ctx.moveTo(t.a.x,t.a.y);ctx.lineTo(t.b.x,t.b.y);ctx.stroke();}ctx.restore();}
-function collectConvergencePowerup__base(type){
- const def=GAME.powerups[type];if(!def)return;
- if(def.id==='mending')p.mendingUntil=convergenceClock+8;
- if(def.id==='overcharge')p.overUntil=convergenceClock+10;
+function collectConvergencePowerup(type){
+ const def=GAME.powerups[type];
+ if(def){
+ if(def.id==='mending')p.mendingUntil=convergenceClock+def.duration;
+ if(def.id==='overcharge')p.overUntil=convergenceClock+def.duration;
  if(def.id==='magnet'){for(const g of gems){g.attract=true;g.flySpeed=Math.max(620,p.speed*1.8+200);unlinkRelicLoot(g);}p.vacuum=1;}
- if(def.id==='surge')p.surgeUntil=convergenceClock+6;
+ if(def.id==='surge')p.surgeUntil=convergenceClock+def.duration;
  pickupNotice=def.nick+' / '+({mending:'3% VIT PER SECOND',overcharge:'DAMAGE ×2',magnet:'ALL FRAGMENTS CONVERGE',surge:'MANUAL RECHARGE ×2'})[def.id];pickupNoticeUntil=elapsed+2.5;playWeaponSound('pickup');
+
+ }
+ if(type===2)for(const g of nvnLoot)g.attract=true;
 }
-function collectConvergencePowerup(type){const result=collectConvergencePowerup__base(type);if(type===2)for(const g of nvnLoot)g.attract=true;return result;}
-function playWeaponSound__base(name){if(!audioCtx||!sound)return false;if(!audioMaster)warmSounds();const buffer=soundBank.get(name);if(!buffer)return false;const now=audioCtx.currentTime,gap=name==='drnBeam'?.09:name==='block'?.035:name==='spire'||name==='impact'?.18:name==='pickup'?.08:.025;if(now-(audioLast.get(name)??-Infinity)<gap)return false;for(let i=audioVoices.length-1;i>=0;i--)if(audioVoices[i].end<=now)releaseAudioVoice(audioVoices[i]);const priority=name==='block'||name==='drnBeam'?0:name==='spire'||name==='pickup'?1:2;if(name==='block'){let count=0;for(const v of audioVoices)if(v.name===name)count++;if(count>=GAME.presentation.blockVoices)return false}if(audioVoices.length>=GAME.presentation.audioVoices){let victim=null;for(const v of audioVoices)if(v.priority<priority&&(!victim||v.priority<victim.priority))victim=v;if(!victim)return false;releaseAudioVoice(victim,true)}const src=audioCtx.createBufferSource();src.buffer=buffer;if(name==='block'&&src.playbackRate)src.playbackRate.value=.99+Math.random()*.02;src.connect(audioMaster);const v={src,name,priority,end:now+buffer.duration,done:false};audioVoices.push(v);src.onended=()=>releaseAudioVoice(v);audioLast.set(name,now);src.start();return true}
+
+
 const blockSoundCache=new Map(); // BLK volley sounds, one buffer per round count
-function playWeaponSound(name){if(name==='block'&&audioCtx?.createBuffer){if(!audioMaster)warmSounds();const count=Math.min(8,p?.count||1);if(!blockSoundCache.has(count)){const buffer=synthesizeSound('block'),data=buffer.getChannelData(0);if(count>1)for(let i=0;i<data.length;i++){const t=i/audioCtx.sampleRate,envelope=(1-Math.exp(-t*500))*Math.exp(-t*45);let harmonics=0;for(let h=2;h<=count;h++)harmonics+=Math.sin(t*2*Math.PI*110*h)/h;data[i]=Math.max(-.95,Math.min(.95,data[i]+harmonics*envelope*.018));}blockSoundCache.set(count,buffer);}soundBank.set('block',blockSoundCache.get(count));}return playWeaponSound__base(name);}
+function playWeaponSound(name){if(name==='block'&&audioCtx?.createBuffer){if(!audioMaster)warmSounds();const count=Math.min(8,p?.count||1);if(!blockSoundCache.has(count)){const buffer=synthesizeSound('block'),data=buffer.getChannelData(0);if(count>1)for(let i=0;i<data.length;i++){const t=i/audioCtx.sampleRate,envelope=(1-Math.exp(-t*500))*Math.exp(-t*45);let harmonics=0;for(let h=2;h<=count;h++)harmonics+=Math.sin(t*2*Math.PI*110*h)/h;data[i]=Math.max(-.95,Math.min(.95,data[i]+harmonics*envelope*.018));}blockSoundCache.set(count,buffer);}soundBank.set('block',blockSoundCache.get(count));}
+ if(!audioCtx||!sound)return false;if(!audioMaster)warmSounds();const buffer=soundBank.get(name);if(!buffer)return false;const now=audioCtx.currentTime,gap=name==='drnBeam'?.09:name==='block'?.035:name==='spire'||name==='impact'?.18:name==='pickup'?.08:.025;if(now-(audioLast.get(name)??-Infinity)<gap)return false;for(let i=audioVoices.length-1;i>=0;i--)if(audioVoices[i].end<=now)releaseAudioVoice(audioVoices[i]);const priority=name==='block'||name==='drnBeam'?0:name==='spire'||name==='pickup'?1:2;if(name==='block'){let count=0;for(const v of audioVoices)if(v.name===name)count++;if(count>=GAME.presentation.blockVoices)return false}if(audioVoices.length>=GAME.presentation.audioVoices){let victim=null;for(const v of audioVoices)if(v.priority<priority&&(!victim||v.priority<victim.priority))victim=v;if(!victim)return false;releaseAudioVoice(victim,true)}const src=audioCtx.createBufferSource();src.buffer=buffer;if(name==='block'&&src.playbackRate)src.playbackRate.value=.99+Math.random()*.02;src.connect(audioMaster);const v={src,name,priority,end:now+buffer.duration,done:false};audioVoices.push(v);src.onended=()=>releaseAudioVoice(v);audioLast.set(name,now);src.start();return true}
+
 function energyStrength(){return storedExperience<=0?0:Math.min(1,.008+.9*Math.pow(storedExperience/(storedExperience+6000),.8)+.1*Math.min(1,peakDps/Math.max(1,expectedDps())/20));}
 function overScale(){return 1;}
 function ringReveal(){return Math.max(0,Math.min(3,(RELIC.startZoom-cameraZoom)/(RELIC.startZoom-.42)*3));}
 
 function updateConvergenceAutos(dt){for(const k of ['SWP','NAM'])if(autoEnabled(k)){p.autoTimers[k]-=dt;if(p.autoTimers[k]<=0){const ok=k==='SWP'?convergenceSweepVolley(false):castConvergenceNAM(false);p.autoTimers[k]=ok?p[ringTempo[k]]:.25;}}}
 function weaponReach(){return 1;}
+function normalizeSiegeBuild(s){s.count=Math.max(1,s.count||1);s.pierce=Math.max(1,Math.floor(s.pierce||1));}
 function boundArsenal(){return normalizeSiegeBuild(p);}
+
+function criticalFactor(){return Math.random()<Math.min(1,p.sharedCrit||.05)?(p.sharedCritDamage||2):1;}
