@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: SWP return delay and OVR contact explosion
+[APPROVED provisional tuning] (Tyler, Nov 2): active return/strike delay ~1.5–2 s so targeted units cannot move far. [APPROVED] descending simulation-speed missiles explode on contact whether OVR expansion reaches them or they reach a fully expanded bubble. Initial ascent's fast clearance remains distinct. Exact timing clock/endpoints, contact geometry, explosion damage/interior effects and scheduled ground-impact accounting OPEN; no new card values or damage behavior inferred. Docs only; smoke/artillery matrix/interceptor FPS profiling not run.
+
 ## November 2, 2026: DRN correction, average intelligence and simulation-speed notices
 [APPROVED] (Tyler, Nov 2): passive DRN resumes automatically after OVR; only active needs manual input, superseding manual passive restart. Boss uses run-average intelligence at spawn. Alerts are outside bubble and occur/animate at simulation speed. Mixed-unit coordination is swarm behavior with alerts TBD, no per-unit/combined format selected. SWP return question clarified as descent to selected ground area after ascent, not only self-targeting; exact delay/bubble response still OPEN. Docs only; smoke/artillery matrix/interceptor FPS tests not run.
 

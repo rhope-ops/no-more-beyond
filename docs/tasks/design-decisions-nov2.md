@@ -145,3 +145,10 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 - [QUESTION, not decision] SWP return: Tyler asked when it returns/if targeting self. Explain return is active missile descent toward chosen ground area after initial ascent/offscreen travel; return delay unchosen. Near-player target or bubble moving into target area exposes OPEN descending-path interaction; no hold/boundary detonation/destruction/passage approved.
 - Next: answer SWP clarification and resolve intended descent/bubble rule only if needed, then remaining O-34–O-38 tuning. Keep mixed-unit alert design TBD and opening #40–41 suspended. Existing matrix/interceptor profiling needs separate engineering task, not performed here.
 - Checks: stable grouped #1–50, added-line whitespace/docs-only scope/main ancestry; current-branch smoke NOT run; artillery matrix/interceptor FPS profiling PENDING.
+
+### Latest checkpoint: SWP return/strike delay and bubble-contact explosion
+- [APPROVED provisional tuning] Tyler, Nov 2: return/strike delay about 1.5–2 s to prevent targeted units moving far; exact timing endpoints/clock OPEN, return-speed upgrades retained without invented ranks.
+- [APPROVED] descending missiles slow at simulation speed outside OVR; if expanding bubble reaches one, it explodes on contact; if it reaches fully expanded bubble, same explosion on contact. Initial ascent still too fast for formation overlap. User's "too slow" phrasing does not negate either explicitly approved contact case.
+- [OPEN] contact blast damage/radius/interior effect, exact contact geometry and whether scheduled ground-impact accounting transfers/cancels. No player damage/duplicate blast/ground cancellation inferred.
+- Prior return-question-only checkpoint superseded. Next related batch can settle return timing clock/endpoints, contact-explosion effects/accounting, then remaining O-34–O-38. No repeat of ascent/DRN/intelligence/alert-clock decisions.
+- Docs only; stable #1–50, whitespace/scope/main ancestry checks. Current-branch smoke NOT run; artillery matrix and interceptor processing/FPS profiling PENDING.
