@@ -79,6 +79,10 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 ## Current task
 <!-- Overwrite this section at every handoff. -->
 
+**GPT merge preparation, November 1, 2026. Branch `gpt/design-review-merge-prep`, source `gpt/design-review-nov1` at `62393fc`.**
+Documentation reconciliation complete against the user-supplied initial/Segments 1–12 summary and recovered Segments 13–16. Source summary archived under `docs/audit/design-review-conversation-summary-2026-11-01.txt`; preparation evidence/scope: `docs/tasks/design-review-merge-prep.md`. Fetched and merged origin/main (already ancestor). This turn edits documentation only; cumulative PR to main inherits earlier engineering and must be reviewed accordingly. Nine enemy names/roles, CLR obstruction and moving charge, provisional OVR 2s / 10-to-5s post-end simulation cooldown, cross-system restrictions, separate limited SWP counter-missile pool, artillery/aggression/Bulwarks and permanent Hierarch enslavement/fusion recorded. Preserve internal IDs; no card values invented. O-48 = six unanswered Segment 17 questions; O-49 = NAM/Hierarch migration conflicts; O-50 = CLR/aim/OVR/interception/artillery/aggression inconsistencies. Existing approvals retained; implementation/card migration/human acceptance remain future work. Baseline smoke PASS and source equivalence digest 57434db69b158a82 EQUIVALENT; final smoke PASS, documentation scope/decision coverage PASS, git diff --check PASS. Next: Claude reviews PR, resolves explicit decisions with Tyler, implements and migrates editor separately. No main push/merge, publication, Card Editor sync or version change. Historical engineering handoffs follow.
+
+### Previous: PR #9 isolated hardening (historical)
 **GPT isolated hardening completed, November 1, 2026. Branch `gpt/isolated-hardening`, PR #9 targeting `gpt/combat-systems`.**
 
 - Isolated worktree `.venv/isolated-hardening`; parent checkout/PR #8 unchanged. Baseline `371cba8`, DRN-only refactor checkpoint `f2f52e0`. Scope complete: `docs/tasks/isolated-hardening.md`; durable evidence `docs/audit/isolated-hardening/README.md`.

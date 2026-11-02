@@ -31,6 +31,53 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 
 ## Plan and progress
 
+- [x] November 1 merge preparation: source 62393fc retained; available Hierarch/enemy decisions and provisional OVR timing reconciled; user-supplied Segments 1–12 and recovered Segments 13–16 reconciled; Segment 17/O-49/O-50 conflicts explicitly tracked in `docs/tasks/design-review-merge-prep.md`. All supplied segments reconciled; unresolved decisions remain explicit.
+
+- [x] November 1 DRN elite-first targeting regardless of family, immune-target behavior, conventional base/NVN enhancement, perfect following and no missile interception recorded online. Health/distance ordering remains O-44. Next: CLR.
+
+- [x] November 1 NAM base grenade/NVN magnetism, detonation fuel/conservation, collision, automatic detonation and Mythic-only extra cores recorded; SWP rapid feedback/provisional stages and shorter later barrage impact times recorded. Next: DRN; implementation/editor migration pending.
+
+- [x] November 1 SWP/DRN targeting attribution corrected; boundary waste/two overlays, reactive red→amber/yellow→green interception and conventional free pre-NVN active recorded online. Next: NAM. No gameplay/card changes.
+
+- [x] November 1 final SWP passive/flat activation/elite targeting/ground-boundary decisions recorded online; smart-versus-dumb boundary handling and awareness scope remain explicit handoff questions.
+
+- [x] November 1 SLC base charge/sequential recovery, paid Interdict truncation, valid-destination shimmer and no DSH fallback recorded. Reported hit-based NVN refund remains unverified migration work.
+
+- [x] November 1 duplicate draft-card catalog removed from design; shared contracts/limits and deprecated Automation concept retained. GEN broadened to generative functionality. Node appendix awaits §9 review.
+
+- [x] November 1 shared PWR-damage/GEN-activation-speed/AUX-enhancement rules and BMR refinements recorded; armor status and card-doc ownership boundary flagged.
+
+- [x] November 1 editor-minimum/offset ceiling, universal and post-cap one-stat repeatables, fixed transformative power and display-name mapping recorded online; values remain O-07/O-47.
+
+- [x] November 1 exclusive Mythics/specific recipes/drafted acquisition and ordinary minimum-tier direction recorded online; O-46 recipes and O-47 tier/offset details remain open.
+
+- [x] November 1 PWR/GEN/AUX labels, removal of orphan time gates, two paired Mythics per weapon and cross-weapon Omniversal prerequisites recorded online; implementation/editor migration pending.
+
+- [x] November 1 SWP prototype geometry/interception feedback and slight DRN motion/no per-interception fuel decisions recorded online; visual pass still pending.
+
+- [x] November 1 SWP fixed payload/cost, random footprint-only targeting, optional interception upgrade and DRN projectile-destroying perimeter recorded online; side progression remains O-45.
+
+- [x] November 1 NVN economy/DRN barrier/SWP missile redesign and Automation deprecation recorded online; implementation and card migration pending O-44/O-45.
+
+- [x] November 1 mouse bindings/99% provisional slowdown/difficulty-only scaling recorded online; CLR confirmation and controller mappings remain O-43. No gameplay change or local check this checkpoint.
+
+- [x] November 1 aiming/dash-safety/discovery-reward decisions recorded; O-43 bindings/slowdown and O-44 DRN proposal remain unresolved.
+
+- [x] November 1 DSH/tutorial continuity, first-mission SLC affordability and space-only skip recorded; exact conditions remain in O-41/O-42.
+
+- [x] November 1 opening/Needle/NVN-activation redesign recorded; implementation remains pending O-41/O-42 and the design-review backlog.
+
+- [x] November 1 opening mission-record continuity decisions recorded; implementation remains on the design-review backlog.
+
+- [x] November 1 extracted NVN definition recorded: total collected, excluding starting fuel.
+
+- [x] November 1 mission dating: start date, local day/month, fictional year after 2200 recorded; exact year remains open.
+
+- [x] November 1 opening diagnostic review: previous mission date plus duration approved; prototype/integration distinction recorded in design-review backlog.
+
+- [x] November 1 design review §2 combat-clock start recorded; opening implementation remains pending.
+- [x] November 1 design review §1 decisions recorded; further discussion tracked in `docs/tasks/design-review-2026-11-01.md`. This is documentation review, not another cleanup block.
+
 Each item is committed separately. A session that stops mid-way resumes from the first unchecked item.
 
 **1. Quick wins**
