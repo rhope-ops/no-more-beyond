@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: OVR aim countdown, expansion and rapid interception
+[APPROVED] (Tyler, Nov 2): Monolith exposed core extremely fragile. Omniversal-unlocked OVR aiming uses 0.5% simulation speed and countdown advances at that speed; duration value unchanged, real-time expiry prolonged. Bubble expands from zero at player centre; new SWP projectiles do not fire and must not overlap it. NAM outruns expansion, described as propelled outward with extra speed if needed; other boundary cases remain open. SWP interception cancels a strike on offscreen interceptor arrival with ~0.2 s maximum travel, then amber→green feedback; exact clock/stages remain open. Documentation only.
+
 ## November 2, 2026: berserk pursuit, shield semantics and OVR gating
 [APPROVED] (Tyler, Nov 2): berserk survivors move faster and path directly at the player regardless of unit type. CLR deals 100% damage to shield health unless an explicit shield percentage reduction applies; reduction grows with elites/aggression. Rampart is physical screening; NVN shields spawn by type/aggression. OVR aimed abilities require Omniversal unlock; the unlocked aim-speed wording and OVR-specific clock need clarification, without actual timer extension. Two seconds becomes upgradeable base duration. Preserve a reachable SLC artillery pocket, with near-perfect execution at extreme intelligence/higher difficulty. Global aggression affects spawn-time enemies only; Hierarch aura upgrades existing units. Monolith core answer "yes" is ambiguous and remains open. No game/card changes.
 
