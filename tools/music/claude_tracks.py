@@ -26,6 +26,7 @@ class Song:
         self.loop_n = int(round(bars * 4 * self.beat * SR))
         assert abs(self.loop_n / SR - bars * 4 * self.beat) < 1e-9, 'tempo must give integer-sample bars'
         self.tail_n = int(tail * SR)
+        self.loop_from = None  # section index the loop returns to (boss approach is played once, then held)
         self.layers = []  # dicts: id,label,role,channels,pan,gainDb,rules,versions:[(take_id,minSeconds,weight,render_fn)]
 
     def s(self, beats):
@@ -115,7 +116,15 @@ def render_notes(song, events, voice, ch=2, **kw):
 
 
 def finish(song, b, ch, fx=None):
-    b = S.wrap(b, song.loop_n)
+    if song.loop_from:  # the loop restarts at loop_from, so the overhang belongs there, not on the intro
+        start = song.loop_from * (song.loop_n // (song.bars // song.section_bars))
+        out = b[..., :song.loop_n].copy()
+        tail = b[..., song.loop_n:]
+        m = min(tail.shape[-1], song.loop_n - start)
+        out[..., start:start + m] += tail[..., :m]
+        b = out
+    else:
+        b = S.wrap(b, song.loop_n)
     if fx:
         b = fx(b)
         if b.ndim == 2 and ch == 1:
@@ -533,10 +542,18 @@ def build(song, masters, encode=True, bitrate='96k'):
                     layers=layers, sections=sections,
                     transition=dict(fadeInSeconds=1.5, fadeOutSeconds=2.5, smoothingSeconds=.8, quantizeBeats=1, deadband=.05, holdSeconds=1.2),
                     author='Claude', note='Draft. Original composition; see docs/music/claude-tracks.md.')
+    if song.loop_from:
+        manifest['loopFrom'] = song.loop_from
     return manifest
 
 
+def all_songs():
+    import claude_song
+    return {**SONGS, **claude_song.SONGS}
+
+
 def main():
+    SONGS.update(all_songs())
     a = argparse.ArgumentParser()
     a.add_argument('song', choices=sorted(SONGS))
     a.add_argument('--masters', default=str(ROOT / '.venv/claude-music-masters'))
@@ -560,3 +577,8 @@ if __name__ == '__main__':
 ORIGINALITY_LINES = {'perihelion': lambda: {
     'hook': hook_events('base'), 'hook-vary': hook_events('vary'), 'hook-soar': [e for e in hook_events('soar') if e[3] > .6],
     'answer': answer_events('base'), 'answer-rise': answer_events('rise')}}
+
+
+def originality_lines():
+    import claude_song
+    return {**ORIGINALITY_LINES, **claude_song.ORIGINALITY}

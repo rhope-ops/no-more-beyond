@@ -6,7 +6,7 @@
 (function(){
 const CATS={weapon:{max:10,perFrame:3},explosion:{max:4,perFrame:1},ui:{max:3,perFrame:2}};
 const MIN_GAP={bmr:.028,nam:.12,hover:.035};
-let ctx=null,bus=null,noise=null,samples={},stats={triggers:0,dropped:0,stolen:0,nodes:0};
+let ctx=null,bus=null,bmrBus=null,bmrHP=null,bmrRate=0,bmrLast=0,noise=null,samples={},stats={triggers:0,dropped:0,stolen:0,nodes:0};
 const voices={weapon:[],explosion:[],ui:[]},frameCount={weapon:0,explosion:0,ui:0},last={};
 let frameStamp=-1;
 
@@ -15,6 +15,8 @@ function init(context,destination){
  bus=ctx.createGain();bus.gain.value=.8;const lim=ctx.createDynamicsCompressor();
  lim.threshold.value=-12;lim.knee.value=12;lim.ratio.value=10;lim.attack.value=.002;lim.release.value=.12;
  bus.connect(lim);lim.connect(destination||ctx.destination);
+ // BMR v2 bus: a high-pass that rises with fire rate keeps dense fire out of the kick/sub range of the music.
+ bmrHP=ctx.createBiquadFilter();bmrHP.type='highpass';bmrHP.frequency.value=60;bmrHP.Q.value=.6;bmrBus=ctx.createGain();bmrBus.connect(bmrHP);bmrHP.connect(bus);
  noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=noise.getChannelData(0);let s=7;for(let i=0;i<d.length;i++){s=(s*1664525+1013904223)>>>0;d[i]=s/2147483648-1;}
 }
 async function loadSamples(base){
@@ -31,7 +33,7 @@ function admit(cat,name){
  if(list.length>=CATS[cat].max){const v=list.shift();v.out.gain.cancelScheduledValues(now);v.out.gain.setTargetAtTime(0,now,.008);stats.stolen++;}
  stats.triggers++;return true;
 }
-function voice(cat,dur,level=1){const out=ctx.createGain();out.gain.value=level;out.connect(bus);const v={out,end:ctx.currentTime+dur};voices[cat].push(v);return out;}
+function voice(cat,dur,level=1,dest=bus){const out=ctx.createGain();out.gain.value=level;out.connect(dest);const v={out,end:ctx.currentTime+dur};voices[cat].push(v);return out;}
 function env(param,t,peak,attack,decay,floor=.0001){param.setValueAtTime(floor,t);param.linearRampToValueAtTime(peak,t+attack);param.exponentialRampToValueAtTime(floor,t+attack+decay);}
 function noiseSrc(t,dur,rate=1){const s=ctx.createBufferSource();s.buffer=noise;s.playbackRate.value=rate;s.start(t,Math.random()*1.5,dur);return s;}
 const jit=a=>1+(Math.random()*2-1)*a;
@@ -68,6 +70,12 @@ const hybrid={
   return 4;},
  hover(o={}){if(!samples['ui-hover']||!admit('ui','hover'))return 0;const t=ctx.currentTime,out=voice('ui',.1,.5*(o.level??1));play(samples['ui-hover'],t,jit(.03),out);return 2;}
 };
+// BMR v2 (Tyler: hybrid wins; the thud must harmonize with itself under dense fire and not swamp the music).
+// Unpitched sample, no pitch jitter (filter variation instead), per-shot level and bus high-pass follow the fire rate.
+function bmrDensity(){const now=ctx.currentTime,dt=Math.max(0,now-bmrLast);bmrLast=now;bmrRate=bmrRate*Math.exp(-dt/.5)+2;return bmrRate;} // ~shots per second
+const hybridV2={bmr(o={}){if(!samples['bmr-shot-v2']||!admit('weapon','bmr'))return 0;const t=ctx.currentTime,rate=bmrDensity(),level=(o.level??1)/Math.sqrt(1+rate/10);
+  bmrHP.frequency.setTargetAtTime(60+Math.min(320,rate*9),t,.08);const out=voice('weapon',.2,.95*level,bmrBus);
+  const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=5200*jit(.18);f.Q.value=.5;const s=ctx.createBufferSource();s.buffer=samples['bmr-shot-v2'];s.connect(f).connect(out);s.start(t);return 3;}};
 function voiceCounts(){const now=ctx?.currentTime??0,o={};for(const k in voices){voices[k]=voices[k].filter(v=>v.end>now);o[k]=voices[k].length+'/'+CATS[k].max;}return o;}
-window.NMBSfxAB={init,loadSamples,live,hybrid,stats,voiceCounts,CATS,MIN_GAP};
+window.NMBSfxAB={init,loadSamples,live,hybrid,hybridV2,bmrRate:()=>bmrRate,stats,voiceCounts,CATS,MIN_GAP};
 })();

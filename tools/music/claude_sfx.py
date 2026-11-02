@@ -80,7 +80,21 @@ def hover_tick():
     return peak(trim(x), 0.7)
 
 
-SAMPLES = {'bmr-shot': bmr_shot, 'nam-detonation': nam_detonation, 'ui-hover': hover_tick}
+def bmr_shot_v2():
+    """Unpitched BMR: band-limited noise thump (no sine body, no ringing partials), crack and a tiny room.
+    Many overlapping shots stay a texture instead of stacking into a pitched drone under the music."""
+    n = int(0.16 * SR)
+    t = np.arange(n) / SR
+    rng = np.random.default_rng(61)
+    thump = S.bp(rng.standard_normal(n).astype(np.float32), 150 * np.exp(-t / 0.03) + 70, 0.9) * S.expdec(n, 0.03) * 2.2
+    crack = S.bp(rng.standard_normal(n).astype(np.float32), 3600 * np.exp(-t / 0.015) + 1100, 1.2) * S.expdec(n, 0.01)
+    grit = S.hp(rng.standard_normal(n).astype(np.float32), 5500) * S.expdec(n, 0.004) * 0.5
+    x = S.sat(thump + crack * 1.2 + grit, 1.6)
+    x = S.reverb(x, 0.1, 0.25, 6000, seed=62)
+    return peak(trim(x))
+
+
+SAMPLES = {'bmr-shot-v2': bmr_shot_v2, 'bmr-shot': bmr_shot, 'nam-detonation': nam_detonation, 'ui-hover': hover_tick}
 
 
 def main():

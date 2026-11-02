@@ -370,3 +370,59 @@ def wrap(buf, loop_n):
         out[..., :m] += tail[..., k:k + m]
         k += m
     return out
+
+
+# ---------- added for the boss score and later tracks ----------
+FORMANTS = {'ah': [(730, 1.0), (1090, .5), (2440, .25)], 'oh': [(570, 1.0), (840, .45), (2410, .2)], 'eh': [(530, 1.0), (1840, .4), (2480, .2)]}
+
+
+def choir(midi_notes, dur, vowel='ah', seed=0, attack=0.4, release=0.8):
+    """Wordless choir-like pad: detuned saw stacks through vowel formant band-passes. Returns (2, n)."""
+    n = int((dur + release) * SR)
+    src = np.zeros((2, n), np.float32)
+    for k, m in enumerate(midi_notes):
+        src += supersaw(m, n / SR, voices=5, detune=0.12, seed=seed + k, vib=0.006)
+    out = np.zeros_like(src)
+    for f, a in FORMANTS[vowel]:
+        out += np.stack([bp(src[c], f, 4.0) for c in range(2)]) * a
+    env = adsr(n, attack, 0.5, 0.9, release, gate=dur)
+    return out * env / max(1, len(midi_notes)) * 2.2
+
+
+def brass(midi, dur, seed=0, bright=1.0, swell=0.08):
+    """Low synth brass: unison saws, filter swell, slight pitch scoop."""
+    n = int((dur + 0.25) * SR)
+    t = np.arange(n) / SR
+    f = hz(midi) * (1 - 0.012 * np.exp(-t / 0.05))
+    rng = RNG(seed)
+    o = sum(saw_osc(f * 2 ** (d / 1200), rng.random()) for d in (-9, 0, 7)) / 3
+    env = adsr(n, swell, 0.3, 0.85, 0.2, gate=dur)
+    cut = 250 + (900 + 2200 * bright) * (1 - np.exp(-t / 0.12)) * (0.7 + 0.3 * np.exp(-t / 0.6))
+    return sat(lp(o * env, cut, 1.2), 1.8)
+
+
+def taiko(length=0.9, tone=58.0, seed=12):
+    n = int(length * SR)
+    t = np.arange(n) / SR
+    body = sine_osc(tone * (1 + 0.8 * np.exp(-t / 0.02)), 0) * expdec(n, 0.28)
+    rng = RNG(seed)
+    skin = lp(rng.standard_normal(n).astype(np.float32), 1200 * np.exp(-t / 0.05) + 150) * expdec(n, 0.08)
+    return sat(body * 1.2 + skin * 0.7, 1.6)
+
+
+def siren(length, low=880.0, high=1320.0, period=0.8, seed=13):
+    n = int(length * SR)
+    t = np.arange(n) / SR
+    f = low + (high - low) * (0.5 - 0.5 * np.cos(2 * np.pi * t / period))
+    x = sine_osc(f, 0) * 0.6 + pulse_osc(f * 0.5, 0.3, 0) * 0.15
+    return lp(x, 3000)
+
+
+def heartbeat(length=0.7, seed=14):
+    n = int(length * SR)
+    t = np.arange(n) / SR
+    one = sine_osc(42 + 30 * np.exp(-t / 0.03), 0) * expdec(n, 0.09)
+    two = np.zeros(n, np.float32)
+    k = int(0.2 * SR)
+    two[k:] = one[: n - k] * 0.7
+    return sat(one + two, 1.4)

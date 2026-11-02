@@ -19,5 +19,12 @@
     "sha256": "c747b0f3a9b2793b64741ec1cd0a43b6ca28ae1f6dfdfefdbfb2c939d3ee10e5",
     "seconds": 0.09,
     "channels": 2
+  },
+  "bmr-shot-v2": {
+    "file": "bmr-shot-v2-caa079c61c.opus",
+    "bytes": 2531,
+    "sha256": "caa079c61cd4b6168c1f9e3ef5694d409fbeec7f9df4c3260f998721cc036d73",
+    "seconds": 0.16,
+    "channels": 2
   }
 }

@@ -23,6 +23,15 @@ STATES = {
 }
 
 
+BOSS_STATES = {
+    'approach (needle rising)': dict(mode='emergence', aggression=.6, seconds=900, mods={'boss-approach': .6}, sections=[0]),
+    'fight start': dict(mode='running', aggression=.6, seconds=905, mods={'boss-time': .05}, sections='fight'),
+    'third warning, half damage': dict(mode='running', aggression=.6, seconds=990, mods={'boss-time': .55, 'boss-health': .5}, sections='fight'),
+    'SUPERCRITICAL, shield down': dict(mode='running', aggression=.6, seconds=1040, mods={'boss-time': .9, 'boss-health': .8, 'boss-vulnerable': 1}, sections='fight'),
+    'victory': dict(mode='running', aggression=.6, seconds=1050, mods={'boss-time': .9, 'boss-health': 1, 'boss-defeat': 1}, sections='fight'),
+}
+
+
 def curve(c, x):
     if x <= c[0][0]:
         return c[0][1]
@@ -68,14 +77,19 @@ def main():
     a.add_argument('manifest')
     a.add_argument('--ref')
     a.add_argument('--wav')
+    a.add_argument('--boss', action='store_true')
     a = a.parse_args()
     t = json.load(open(a.manifest))
     base = (Path(a.manifest).parent / t['assetBase']).resolve()
     cache = {}
     rows = []
-    for name, st in STATES.items():
+    states = BOSS_STATES if a.boss else STATES
+    for name, st in states.items():
         mix = None
-        for s in t['sections']:
+        secs = st.get('sections')
+        for i, s in enumerate(t['sections']):
+            if secs == 'fight' and i < t.get('loopFrom', 0) or isinstance(secs, list) and i not in secs:
+                continue
             sec = None
             for l in t['layers']:
                 g = target(l, st)

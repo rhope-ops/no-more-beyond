@@ -14,18 +14,14 @@ ROOT = Path(__file__).resolve().parents[2]
 DESK = ROOT / 'previews/claude-audio'
 
 CATALOG = {'tracks': [
-    {'id': 'perihelion', 'title': 'Perihelion', 'group': 'Claude · drafts', 'role': 'run', 'author': 'Claude',
+    {'id': 'perihelion', 'title': 'Perihelion', 'group': 'Run tracks', 'role': 'run', 'author': 'Claude',
      'sectionNames': ['Groove', 'Hook', 'Lift', 'Lift II', 'Tension', 'Climax'],
-     'versions': [{'label': 'r1', 'revision': 'claude-r1', 'status': 'draft', 'manifest': 'data/music/perihelion.claude-r1.json',
-                   'note': 'First draft. 150 BPM, A minor with a raised fourth; 16 layers; takes unlock at 2:00 to 8:00.'}]},
-    {'id': 'core-collapse', 'title': 'Core Collapse', 'group': 'GPT · in game', 'role': 'run', 'author': 'GPT',
-     'versions': [{'label': 'In game', 'revision': 'r6-collapse-surge-draft', 'status': 'in game', 'manifest': 'data/music/core-collapse.published.json', 'note': 'Collapse surge revision; in the run rotation.'}]},
-    {'id': 'kaleidoscope', 'title': 'Kaleidoscope', 'group': 'GPT · in game', 'role': 'run', 'author': 'GPT',
-     'versions': [{'label': 'In game', 'revision': 'r3-simple-motif-draft', 'status': 'in game', 'manifest': 'data/music/kaleidoscope.published.json', 'note': 'In the run rotation.'}]},
-    {'id': 'tidal-dominion', 'title': 'Tidal Dominion', 'group': 'GPT · in game', 'role': 'run', 'author': 'GPT',
-     'versions': [{'label': 'In game', 'revision': 'r1-audition', 'status': 'in game', 'manifest': 'data/music/tidal-dominion.published.json', 'note': 'Approved by Tyler; in the run rotation.'}]},
-    {'id': 'indivisible', 'title': 'Indivisible: Siege Mind', 'group': 'GPT · in game', 'role': 'boss', 'author': 'GPT',
-     'versions': [{'label': 'In game', 'revision': 'siege-mind-proposal-r1', 'status': 'in game', 'manifest': 'data/music/indivisible.published.json', 'note': 'Boss score; starts when Indivisible finishes emerging.'}]},
+     'versions': [{'label': 'r1', 'revision': 'claude-r1', 'status': 'in game', 'manifest': 'data/music/perihelion.published.json',
+                   'note': 'Approved Nov 2. 150 BPM, A minor with a raised fourth; 16 layers; takes unlock at 2:00 to 8:00.'}]},
+    {'id': 'indivisible', 'title': 'Indivisible', 'group': 'Boss', 'role': 'boss', 'author': 'Claude',
+     'sectionNames': ['Approach (held)', 'Colossus', 'Defiance', 'Onslaught', 'Breach', 'Last Stand'],
+     'versions': [{'label': 'r1', 'revision': 'claude-r1', 'status': 'draft', 'manifest': 'data/music/indivisible.claude-r1.json',
+                   'note': '175 BPM, D minor. Approach holds until full emergence; each deadline warning (sixth of T) adds layers; Indivisible\'s motif drops out when it falls.'}]},
 ]}
 
 

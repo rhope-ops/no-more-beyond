@@ -9,6 +9,15 @@
       "listeningStatus": "approved",
       "approvedForGameRelease": true,
       "published": "perihelion.published.json"
+    },
+    {
+      "id": "indivisible",
+      "title": "Indivisible",
+      "author": "Claude",
+      "role": "boss",
+      "draft": "indivisible.claude-r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
     }
   ],
   "inRunRotation": [

@@ -90,7 +90,7 @@ def main():
     a = a.parse_args()
     ref = [tuple(e) for e in json.load(open(a.ref))['events']]
     import claude_tracks as T
-    lines = T.ORIGINALITY_LINES[a.song]()
+    lines = T.originality_lines()[a.song]()
     fail = False
     for name in (a.lines.split(',') if a.lines else lines):
         ev = [(int(round(b * 4)), int(m)) for b, m, *_ in lines[name]]

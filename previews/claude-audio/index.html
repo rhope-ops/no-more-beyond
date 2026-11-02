@@ -126,7 +126,8 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;font-variant-numeric:tabular-nums}
     <div id="boss" class="sim" hidden>
      <h2>Indivisible</h2>
      <div class="slider"><span>Damage dealt</span><output id="o-bhp"></output><input id="bhp" type="range" min="0" max="1" step="0.01"></div>
-     <div class="slider"><span>Arena pressure</span><output id="o-bpr"></output><input id="bpr" type="range" min="0" max="1" step="0.01"></div>
+     <div class="row"><button id="emerge" class="primary">Indivisible fully emerged</button><button id="reapproach" class="sm">Restart at 14:55 approach</button></div>
+     <div class="slider"><span>Deadline elapsed</span><output id="o-bpr"></output><input id="bpr" type="range" min="0" max="1" step="0.01"></div>
      <div class="toggles"><button id="t-vuln" aria-pressed="false">Shield broken</button><button id="t-defeat" aria-pressed="false">Defeated</button></div>
     </div>
     <p class="note">Changes land the way they do in game: aggression waits out a 1.2 s hold, then every change lands on the next beat. Run time unlocks the later takes.</p>
@@ -166,7 +167,7 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;font-variant-numeric:tabular-nums}
 (function(){
 const CATS={weapon:{max:10,perFrame:3},explosion:{max:4,perFrame:1},ui:{max:3,perFrame:2}};
 const MIN_GAP={bmr:.028,nam:.12,hover:.035};
-let ctx=null,bus=null,noise=null,samples={},stats={triggers:0,dropped:0,stolen:0,nodes:0};
+let ctx=null,bus=null,bmrBus=null,bmrHP=null,bmrRate=0,bmrLast=0,noise=null,samples={},stats={triggers:0,dropped:0,stolen:0,nodes:0};
 const voices={weapon:[],explosion:[],ui:[]},frameCount={weapon:0,explosion:0,ui:0},last={};
 let frameStamp=-1;
 
@@ -175,6 +176,8 @@ function init(context,destination){
  bus=ctx.createGain();bus.gain.value=.8;const lim=ctx.createDynamicsCompressor();
  lim.threshold.value=-12;lim.knee.value=12;lim.ratio.value=10;lim.attack.value=.002;lim.release.value=.12;
  bus.connect(lim);lim.connect(destination||ctx.destination);
+ // BMR v2 bus: a high-pass that rises with fire rate keeps dense fire out of the kick/sub range of the music.
+ bmrHP=ctx.createBiquadFilter();bmrHP.type='highpass';bmrHP.frequency.value=60;bmrHP.Q.value=.6;bmrBus=ctx.createGain();bmrBus.connect(bmrHP);bmrHP.connect(bus);
  noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=noise.getChannelData(0);let s=7;for(let i=0;i<d.length;i++){s=(s*1664525+1013904223)>>>0;d[i]=s/2147483648-1;}
 }
 async function loadSamples(base){
@@ -191,7 +194,7 @@ function admit(cat,name){
  if(list.length>=CATS[cat].max){const v=list.shift();v.out.gain.cancelScheduledValues(now);v.out.gain.setTargetAtTime(0,now,.008);stats.stolen++;}
  stats.triggers++;return true;
 }
-function voice(cat,dur,level=1){const out=ctx.createGain();out.gain.value=level;out.connect(bus);const v={out,end:ctx.currentTime+dur};voices[cat].push(v);return out;}
+function voice(cat,dur,level=1,dest=bus){const out=ctx.createGain();out.gain.value=level;out.connect(dest);const v={out,end:ctx.currentTime+dur};voices[cat].push(v);return out;}
 function env(param,t,peak,attack,decay,floor=.0001){param.setValueAtTime(floor,t);param.linearRampToValueAtTime(peak,t+attack);param.exponentialRampToValueAtTime(floor,t+attack+decay);}
 function noiseSrc(t,dur,rate=1){const s=ctx.createBufferSource();s.buffer=noise;s.playbackRate.value=rate;s.start(t,Math.random()*1.5,dur);return s;}
 const jit=a=>1+(Math.random()*2-1)*a;
@@ -228,8 +231,14 @@ const hybrid={
   return 4;},
  hover(o={}){if(!samples['ui-hover']||!admit('ui','hover'))return 0;const t=ctx.currentTime,out=voice('ui',.1,.5*(o.level??1));play(samples['ui-hover'],t,jit(.03),out);return 2;}
 };
+// BMR v2 (Tyler: hybrid wins; the thud must harmonize with itself under dense fire and not swamp the music).
+// Unpitched sample, no pitch jitter (filter variation instead), per-shot level and bus high-pass follow the fire rate.
+function bmrDensity(){const now=ctx.currentTime,dt=Math.max(0,now-bmrLast);bmrLast=now;bmrRate=bmrRate*Math.exp(-dt/.5)+2;return bmrRate;} // ~shots per second
+const hybridV2={bmr(o={}){if(!samples['bmr-shot-v2']||!admit('weapon','bmr'))return 0;const t=ctx.currentTime,rate=bmrDensity(),level=(o.level??1)/Math.sqrt(1+rate/10);
+  bmrHP.frequency.setTargetAtTime(60+Math.min(320,rate*9),t,.08);const out=voice('weapon',.2,.95*level,bmrBus);
+  const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=5200*jit(.18);f.Q.value=.5;const s=ctx.createBufferSource();s.buffer=samples['bmr-shot-v2'];s.connect(f).connect(out);s.start(t);return 3;}};
 function voiceCounts(){const now=ctx?.currentTime??0,o={};for(const k in voices){voices[k]=voices[k].filter(v=>v.end>now);o[k]=voices[k].length+'/'+CATS[k].max;}return o;}
-window.NMBSfxAB={init,loadSamples,live,hybrid,stats,voiceCounts,CATS,MIN_GAP};
+window.NMBSfxAB={init,loadSamples,live,hybrid,hybridV2,bmrRate:()=>bmrRate,stats,voiceCounts,CATS,MIN_GAP};
 })();
 </script>
 <script type="module">
@@ -273,6 +282,7 @@ function validateTrack(t,{publishedOnly=false}={}){
  }
  let end=0;for(const s of t.sections){if(s.startFrame!==end||!Number.isInteger(s.endFrame)||s.endFrame<=end||Object.keys(s.assets||{}).length!==ids.size)throw Error('Section gap/overlap');end=s.endFrame;for(const id of ids){const entry=s.assets[id];if(!entry)throw Error('Invalid section asset');const takes=entry.variants??[entry];if(!Array.isArray(takes)||takes.length<1||takes.length>6)throw Error('Invalid layer variants');for(const a of takes){if(!/^[-a-zA-Z0-9_.]+\.(flac|opus)$/.test(a.file||'')||a.frames!==s.endFrame-s.startFrame||!Number.isInteger(a.bytes)||a.bytes<128||!/^([a-f0-9]{64})$/.test(a.sha256))throw Error('Invalid section asset');if(a.minSeconds!==undefined)number(a.minSeconds,0,3600,'variant unlock');if(a.weight!==undefined&&(!(a.weight>0)||a.weight>10))throw Error('Invalid variant weight');}if(entry.variants&&!takes.some(a=>!a.minSeconds))throw Error('Variants need one take unlocked from the start');}}
  if(end!==t.frames)throw Error('Incomplete loop');
+ if(t.loopFrom!==undefined&&(!Number.isInteger(t.loopFrom)||t.loopFrom<0||t.loopFrom>=t.sections.length))throw Error('Invalid loop start');
  if(!t.transition)throw Error('Missing transitions');for(const [k,a,b] of [['fadeInSeconds',.02,20],['fadeOutSeconds',.02,20],['smoothingSeconds',.05,10],['quantizeBeats',0,16],['deadband',0,.5],['holdSeconds',0,20]])number(t.transition[k],a,b,k);
  return t;
 }
@@ -297,14 +307,17 @@ function chooseTake(entry,{seed=0,count=0,section=0,layer='',seconds=0,previous=
 // A bounded section cache and one audio clock for every independently mixed stem.
 class MusicEngine{
  constructor({context=null,contextFactory=()=>new AudioContext({sampleRate:44100}),ownsContext=null,fetcher=(...args)=>globalThis.fetch(...args),onStatus=()=>{},verifyHashes=true,decodeConcurrency=1,seed=(Math.random()*4294967296)>>>0,setTimer=(...args)=>globalThis.setInterval(...args),clearTimer=(...args)=>globalThis.clearInterval(...args)}={}){
-  Object.assign(this,{context,contextFactory,fetcher,onStatus,verifyHashes,setTimer,clearTimer,decodeConcurrency:Math.max(1,decodeConcurrency|0),seed});this.variantContext={seconds:0};this.forceTakes={};this.loadCount=0;this.lastTake=new Map();this.takes=new Map();this.fetcher=(...args)=>fetcher(...args);this.ownsContext=ownsContext??!context;this.cache=new Map();this.pending=new Map();this.groups=[];this.nodes={};this.targets={};this.needed=new Set();this.epoch=0;this.offset=0;this.startedAt=0;this.playing=false;this.wantPlaying=false;this.masterLevel=.75;this.loop=true;this.track=null;this.work=[];this.inflight=0;this.retryAfter=new Map();
+  Object.assign(this,{context,contextFactory,fetcher,onStatus,verifyHashes,setTimer,clearTimer,decodeConcurrency:Math.max(1,decodeConcurrency|0),seed});this.variantContext={seconds:0};this.forceTakes={};this.holdIndex=null;this.loadCount=0;this.lastTake=new Map();this.takes=new Map();this.fetcher=(...args)=>fetcher(...args);this.ownsContext=ownsContext??!context;this.cache=new Map();this.pending=new Map();this.groups=[];this.nodes={};this.targets={};this.needed=new Set();this.epoch=0;this.offset=0;this.startedAt=0;this.playing=false;this.wantPlaying=false;this.masterLevel=.75;this.loop=true;this.track=null;this.work=[];this.inflight=0;this.retryAfter=new Map();
  }
  configure(track,manifestURL,{publishedOnly=true}={}){
   validateTrack(track,{publishedOnly});this.stop();this.abort?.abort();this.abort=new AbortController();this.cache.clear();this.pending.clear();this.needed.clear();this.retryAfter.clear();this.lastTake.clear();this.takes.clear();this.loadCount=0;this.track=structuredClone(track);this.assetBase=new URL(track.assetBase,new URL(manifestURL,globalThis.location?.href||'http://localhost/'));return this;
  }
  unlock(){if(!this.context)this.context=this.contextFactory();if(!this.context)throw Error('Audio context unavailable; unlock from New Game first');if(!this.master){this.master=this.context.createGain();this.master.gain.value=this.masterLevel;this.master.connect(this.context.destination)}return this.context.resume()}
  get duration(){return this.track?this.track.frames/this.track.sampleRate:0}
- get position(){if(!this.playing)return this.offset;const p=this.offset+Math.max(0,this.context.currentTime-this.startedAt);return this.loop?p%this.duration:Math.min(p,this.duration)}
+ // Position follows the section actually playing (holds and jumps make the timeline non-linear).
+ get position(){if(!this.playing)return this.offset;const now=this.context.currentTime,g=this.groups.find(g=>g.start<=now&&g.end>now);if(g)return this.track.sections[g.index].startFrame/this.track.sampleRate+(g.offset||0)+(now-g.start);const p=this.offset+Math.max(0,now-this.startedAt);return this.loop?p%this.duration:Math.min(p,this.duration)}
+ // Next section after i: a held section repeats; after the last section the loop restarts at loopFrom (default 0).
+ _after(i){if(this.holdIndex===i)return i;return i+1<this.track.sections.length?i+1:(this.track.loopFrom??0)}
  get diagnostics(){return{playing:this.playing,position:this.position,cache:[...this.cache.keys()],decodedBytes:[...this.cache.values()].reduce((n,b)=>n+Object.values(b).reduce((n,b)=>n+(b?b.length*b.numberOfChannels*4:0),0),0),sourceGroups:this.groups.length,inflight:this.inflight,takes:Object.fromEntries(this.takes)}}
  _limited(fn){return new Promise((resolve,reject)=>{this.work.push({fn,resolve,reject});this._drain()})}
  // Opus decoding runs off the main thread but is CPU-bound (~1.9 s CPU per 7-stem, 25 s section on a 2-core host).
@@ -333,7 +346,7 @@ class MusicEngine{
  _schedule(index,when,offset=0){
   const s=this.track.sections[index],duration=(s.endFrame-s.startFrame)/this.track.sampleRate,b=this.cache.get(index);if(!b)throw Error('Section not loaded');const sources=[];
   for(const l of this.track.layers){if(!b[l.id])continue;const src=this.context.createBufferSource();src.buffer=b[l.id];src.connect(this.nodes[l.id]);src.start(when,offset,duration-offset);sources.push(src)}
-  this.groups.push({index,start:when,end:when+duration-offset,sources});this.next={index:(index+1)%this.track.sections.length,when:when+duration-offset,last:index===this.track.sections.length-1};
+  this.groups.push({index,start:when,end:when+duration-offset,offset,sources});this.next={index:this._after(index),when:when+duration-offset,last:index===this.track.sections.length-1};
  }
  async play(){
   if(!this.track)throw Error('No track configured');if(this.playing)return true;this.wantPlaying=true;const epoch=++this.epoch;await this.unlock();if(this.offset>=this.duration)this.offset=0;
@@ -345,10 +358,11 @@ class MusicEngine{
  tick(){
   if(!this.playing)return;const now=this.context.currentTime;
   for(const g of this.groups)if(g.end<=now)this._disposeGroup(g);this.groups=this.groups.filter(g=>g.end>now);
-  const current=sectionAt(this.track,this.position);this.needed=new Set([current,this.next.index,...this.groups.map(g=>g.index)]);
+  const current=sectionAt(this.track,this.position),released=this.holdIndex!==null?this._afterRelease(this.holdIndex):null;this.needed=new Set([current,this.next.index,...this.groups.map(g=>g.index),...(released!==null?[released]:[])]);
   for(const i of this.cache.keys())if(!this.needed.has(i))this.cache.delete(i);
   // Do not decode a third section while the previous boundary is still queued.
   if(this.groups.length<=1&&this.cache.size<2)this._preload(this.next.index);
+  if(released!==null&&this.groups.length<=1&&!this.cache.has(released))this._preload(released); // ready for releaseHold()
   if(!this.loop&&this.next.last&&now>=this.next.when){this.pause();this.offset=this.duration;this.onStatus({type:'ended'});return;}
   if(now<this.next.when-.18||(!this.loop&&this.next.last))return;
   if(this.cache.has(this.next.index)){
@@ -360,6 +374,16 @@ class MusicEngine{
   }
  }
  _stopSources(){for(const g of this.groups)this._disposeGroup(g,true);this.groups=[];if(this.interval){this.clearTimer(this.interval);this.interval=null}}
+ _afterRelease(i){return i+1<this.track.sections.length?i+1:(this.track.loopFrom??0)}
+ // Stop repeating the held section and move on at the next bar line (or the section end, if sooner).
+ releaseHold(){
+  const h=this.holdIndex;this.holdIndex=null;if(h===null||!this.playing)return false;const target=this._afterRelease(h),now=this.context.currentTime,bar=240/this.track.bpm;
+  const g=this.groups.find(g=>g.index===h&&g.start<=now+.001&&g.end>now);
+  if(!g||!this.cache.has(target)){if(this.next.index===h)this.next.index=target;return false;}
+  const when=Math.min(g.end,g.start+Math.ceil((now+.06-g.start)/bar)*bar);
+  for(const x of this.groups)if(x!==g&&x.start>=when-.001)this._disposeGroup(x,true);this.groups=this.groups.filter(x=>x===g||x.start<when-.001);
+  for(const s of g.sources)try{s.stop(when)}catch{}g.end=when;this._schedule(target,when);return true;
+ }
  pause(){this.offset=this.position;this.playing=false;this.wantPlaying=false;this.epoch++;this._stopSources();this.onStatus({type:'paused'})}
  async seek(seconds){if(!Number.isFinite(seconds))throw Error('Invalid seek');const resume=this.wantPlaying;this.pause();this.offset=Math.max(0,Math.min(this.duration,seconds));const i=sectionAt(this.track,this.offset);this.needed=new Set([i,(i+1)%this.track.sections.length]);for(const k of this.cache.keys())if(!this.needed.has(k))this.cache.delete(k);return resume?this.play():true}
  stop(){this.pause();this.offset=0;for(const g of Object.values(this.nodes)){g.disconnect();g.panNode?.disconnect()}this.nodes={};this.targets={}}
@@ -397,18 +421,19 @@ class MusicSession{
  end(){this.handedOff=true;this.resumeWanted=false;if(this.engine.release)this.engine.release();else this.engine.stop()}
 }
 
-const CATALOG={"tracks": [{"id": "perihelion", "title": "Perihelion", "group": "Claude \u00b7 drafts", "role": "run", "author": "Claude", "sectionNames": ["Groove", "Hook", "Lift", "Lift II", "Tension", "Climax"], "versions": [{"label": "r1", "revision": "claude-r1", "status": "draft", "manifest": "data/music/perihelion.claude-r1.json", "note": "First draft. 150 BPM, A minor with a raised fourth; 16 layers; takes unlock at 2:00 to 8:00."}]}, {"id": "core-collapse", "title": "Core Collapse", "group": "GPT \u00b7 in game", "role": "run", "author": "GPT", "versions": [{"label": "In game", "revision": "r6-collapse-surge-draft", "status": "in game", "manifest": "data/music/core-collapse.published.json", "note": "Collapse surge revision; in the run rotation."}]}, {"id": "kaleidoscope", "title": "Kaleidoscope", "group": "GPT \u00b7 in game", "role": "run", "author": "GPT", "versions": [{"label": "In game", "revision": "r3-simple-motif-draft", "status": "in game", "manifest": "data/music/kaleidoscope.published.json", "note": "In the run rotation."}]}, {"id": "tidal-dominion", "title": "Tidal Dominion", "group": "GPT \u00b7 in game", "role": "run", "author": "GPT", "versions": [{"label": "In game", "revision": "r1-audition", "status": "in game", "manifest": "data/music/tidal-dominion.published.json", "note": "Approved by Tyler; in the run rotation."}]}, {"id": "indivisible", "title": "Indivisible: Siege Mind", "group": "GPT \u00b7 in game", "role": "boss", "author": "GPT", "versions": [{"label": "In game", "revision": "siege-mind-proposal-r1", "status": "in game", "manifest": "data/music/indivisible.published.json", "note": "Boss score; starts when Indivisible finishes emerging."}]}]};
+const CATALOG={"tracks": [{"id": "perihelion", "title": "Perihelion", "group": "Run tracks", "role": "run", "author": "Claude", "sectionNames": ["Groove", "Hook", "Lift", "Lift II", "Tension", "Climax"], "versions": [{"label": "r1", "revision": "claude-r1", "status": "in game", "manifest": "data/music/perihelion.published.json", "note": "Approved Nov 2. 150 BPM, A minor with a raised fourth; 16 layers; takes unlock at 2:00 to 8:00."}]}, {"id": "indivisible", "title": "Indivisible", "group": "Boss", "role": "boss", "author": "Claude", "sectionNames": ["Approach (held)", "Colossus", "Defiance", "Onslaught", "Breach", "Last Stand"], "versions": [{"label": "r1", "revision": "claude-r1", "status": "draft", "manifest": "data/music/indivisible.claude-r1.json", "note": "175 BPM, D minor. Approach holds until full emergence; each deadline warning (sixth of T) adds layers; Indivisible's motif drops out when it falls."}]}]};
 const $=id=>document.getElementById(id);
-const S={aggr:.35,minute:3,hp:1,elites:0,chrono:false,ovr:false,pause:false,cards:false,kills:0,spawn:0,bhp:0,bpr:0,vuln:false,defeat:false};
+const S={emerged:true,aggr:.35,minute:3,hp:1,elites:0,chrono:false,ovr:false,pause:false,cards:false,kills:0,spawn:0,bhp:0,bpr:0,vuln:false,defeat:false};
 let ctx=null,engine=null,session=null,track=null,version=null,manifest=null,manifestURL='',solo=null,muted=new Set(),pinned={},playing=false;
 let db=null,user=null,downloads=null,feedback=new Map(),sfxPicks=new Map();
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 const say=(t,err)=>{$('msg').textContent=t;$('msg').className='status'+(err?' err':'')};
 
 function ensureCtx(){if(!ctx){ctx=new AudioContext({sampleRate:44100});NMBSfxAB.init(ctx);NMBSfxAB.loadSamples('audio/sfx/').catch(e=>say('SFX samples failed to load: '+e.message,true));}return ctx.resume();}
-function mode(){return S.cards?'cards':S.pause?'pause':(S.chrono||S.ovr)?'chrono':'running'}
+function mode(){return S.cards?'cards':S.pause?'pause':track?.role==='boss'&&!S.emerged?'emergence':(S.chrono||S.ovr)?'chrono':'running'}
 function modifiers(){return{health:S.hp,elites:Math.min(1,S.elites/4),'elite-spawn':S.spawn,chrono:S.chrono?1:0,ovr:S.ovr?1:0,kills:Math.min(1,S.kills),
- 'boss-health':S.bhp,'boss-vulnerable':S.vuln?1:0,'boss-pressure':S.bpr,'boss-defeat':S.defeat?1:0}}
+ 'boss-approach':.6,'boss-time':S.emerged?S.bpr:0,'boss-health':S.bhp,'boss-vulnerable':S.vuln?1:0,'boss-pressure':0,'boss-defeat':S.defeat?1:0}}
+const WARN=['before the first warning','INCREASING NVN DENSITY (1/3)','INCREASING (2/3)','INCREASING (3/3)','CRITICAL NVN DENSITY','SUPERCRITICAL NVN DENSITY'];
 
 // ---------- catalog / selection ----------
 function fillSongs(){
@@ -428,7 +453,7 @@ async function selectTrack(keepRatio=null){
   session=new MusicSession(engine);solo=null;muted=new Set();
  }catch(e){say('Could not load '+t.title+': '+e.message,true);return;}
  $('status-pill').textContent=v.status;$('status-pill').className='pill '+(v.status==='in game'?'live':v.status==='draft'?'draft':'');
- $('boss').hidden=t.role!=='boss';
+ $('boss').hidden=t.role!=='boss';if(t.role==='boss'){S.emerged=false;engine.holdIndex=(manifest.loopFrom||0)>0?0:null;}else S.emerged=true;
  renderSections();renderLayers();renderHistory();renderTrackFb();
  say(`${t.title} · ${manifest.bpm} BPM · ${manifest.layers.length} layers · ${fmt(manifest.frames/manifest.sampleRate)} loop${t.author?' · '+t.author:''}`);
  if(was||keepRatio!==null){await ensureCtx();await startPlay(keepRatio);}
@@ -525,11 +550,13 @@ $('dl-mix').onclick=async()=>{say('Rendering the mix at the current game state�
 // ---------- controls ----------
 const PRESETS={'Calm start':{aggr:.05,minute:.33,hp:1,elites:0},'Mid run':{aggr:.5,minute:4,hp:.8,elites:0},'Peak':{aggr:1,minute:10,hp:.9,elites:1},'Low health':{aggr:.6,minute:6,hp:.15,elites:0},'Elite wave':{aggr:.7,minute:8,hp:.6,elites:4},'Endgame':{aggr:1,minute:14.5,hp:.5,elites:2}};
 function syncInputs(){for(const [k,id] of [['aggr','aggr'],['minute','minute'],['hp','hp'],['elites','elites'],['bhp','bhp'],['bpr','bpr']])$(id).value=S[k];
- $('o-aggr').textContent=S.aggr.toFixed(2);$('o-min').textContent=fmt(S.minute*60);$('o-hp').textContent=Math.round(S.hp*100)+'%';$('o-el').textContent=S.elites;$('o-bhp').textContent=Math.round(S.bhp*100)+'%';$('o-bpr').textContent=Math.round(S.bpr*100)+'%';
+ $('o-aggr').textContent=S.aggr.toFixed(2);$('o-min').textContent=fmt(S.minute*60);$('o-hp').textContent=Math.round(S.hp*100)+'%';$('o-el').textContent=S.elites;$('o-bhp').textContent=Math.round(S.bhp*100)+'%';$('o-bpr').textContent=Math.round(S.bpr*100)+'% · '+WARN[Math.min(5,Math.floor(S.bpr*6))];
  for(const k of ['chrono','ovr','pause','cards','vuln','defeat'])$('t-'+k).setAttribute('aria-pressed',String(S[k]));}
 for(const [k,id] of [['aggr','aggr'],['minute','minute'],['hp','hp'],['elites','elites'],['bhp','bhp'],['bpr','bpr']])$(id).oninput=e=>{S[k]=+e.target.value;if(k==='elites'&&S[k]>0)S.spawn=1;syncInputs();};
 for(const k of ['chrono','ovr','pause','cards','vuln','defeat'])$('t-'+k).onclick=()=>{S[k]=!S[k];syncInputs();if(playing)push(true);};
-$('burst').onclick=()=>{S.kills=1;};$('spawn').onclick=()=>{S.spawn=1;S.elites=Math.min(6,S.elites+1);syncInputs();};
+$('burst').onclick=()=>{S.kills=1;};
+$('emerge').onclick=()=>{if(!engine)return;S.emerged=true;engine.releaseHold();push(true);say('Indivisible is out: the fight starts on the next bar.');};
+$('reapproach').onclick=async()=>{if(!engine)return;S.emerged=false;engine.holdIndex=(manifest.loopFrom||0)>0?0:null;stopPlay();await startPlay();say('Approach section holds until you press Indivisible fully emerged.');};$('spawn').onclick=()=>{S.spawn=1;S.elites=Math.min(6,S.elites+1);syncInputs();};
 for(const [n,p] of Object.entries(PRESETS)){const b=document.createElement('button');b.className='sm';b.textContent=n;b.onclick=()=>{Object.assign(S,p,{chrono:false,ovr:false,pause:false,cards:false});syncInputs();if(playing)push(true);};$('presets').append(b);}
 $('play').onclick=async()=>{if(playing)stopPlay();else{try{await startPlay();}catch(e){say('Playback failed: '+e.message,true);}}};
 $('vol').oninput=e=>{if(engine)engine.setMaster(+e.target.value)};
@@ -545,17 +572,17 @@ addEventListener('hashchange',route);route();
 
 // ---------- SFX tab ----------
 const SFX=[
- {id:'bmr',title:'BMR shot',what:'Fires several times a second, so it must stay sharp without tiring the ear.',extra:'<button class="sm" data-rapid>Rapid fire 2 s (12/s)</button>'},
+ {id:'bmr',title:'BMR shot',what:'Fires several times a second, so it must stay sharp without tiring the ear. C is the revised hybrid: no pitched thud, and it thins out as fire gets denser. Start a song on the Music tab first to judge it against the music.',v2:true,extra:'<div class="row"><button class="sm" data-rapid="12">Rapid fire 2 s (12/s)</button><button class="sm" data-rapid="33">Swarm fire 2 s (33/s)</button></div>'},
  {id:'nam',title:'NAM detonation',what:'The payoff after the siphon. Size follows the NVN siphoned.',extra:'<label class="f">Size<input type="range" min="0" max="1" step="0.05" value="0.5" data-size style="accent-color:var(--accent)"></label>'},
  {id:'hover',title:'Menu hover',what:'Plays on every hovered button. Sweep the grid to judge repeats.',extra:'<div class="hovergrid">'+Array.from({length:8},(_,i)=>`<button data-hov>${['DRAFT','FORGE','VAULT','ECHO','SKILL','RUN','CODEX','EXIT'][i]}</button>`).join('')+'</div>'}];
 function renderSfx(){$('sfx-cards').innerHTML=SFX.map(s=>{const p=sfxPicks.get(s.id)||{};return `<div class="panel" data-sfx="${s.id}"><h2>${s.title}</h2><p class="note">${s.what}</p>
- <div class="ab"><div><b>A · Live</b><button data-m="live">Play</button><span class="mono muted" data-n="live"></span></div><div><b>B · Hybrid</b><button data-m="hybrid">Play</button><span class="mono muted" data-n="hybrid"></span></div></div>
- ${s.extra}<div class="row"><label class="f">Method for hovers/rapid fire<select data-method><option value="live">Live</option><option value="hybrid">Hybrid</option></select></label></div>
+ <div class="ab"${s.v2?' style="grid-template-columns:repeat(3,1fr)"':''}><div><b>A · Live</b><button data-m="live">Play</button><span class="mono muted" data-n="live"></span></div><div><b>B · Hybrid</b><button data-m="hybrid">Play</button><span class="mono muted" data-n="hybrid"></span></div>${s.v2?'<div><b>C · Hybrid v2</b><button data-m="hybridV2">Play</button><span class="mono muted" data-n="hybridV2"></span></div>':''}</div>
+ ${s.extra}<div class="row"><label class="f">Method for hovers/rapid fire<select data-method><option value="live">Live</option><option value="hybrid">Hybrid</option>${s.v2?'<option value="hybridV2" selected>Hybrid v2</option>':''}</select></label></div>
  ${db?`<div class="fb"><span class="mono muted" style="font-size:11px">PICK</span><button class="sm" data-pick="live" aria-pressed="${p.pick==='live'}">Live</button><button class="sm" data-pick="hybrid" aria-pressed="${p.pick==='hybrid'}">Hybrid</button><input type="text" placeholder="What would make it better" value="${(p.note||'').replace(/"/g,'&quot;')}"><span class="saved"></span></div>`:''}</div>`}).join('');
  for(const card of document.querySelectorAll('[data-sfx]')){const id=card.dataset.sfx,size=()=>+(card.querySelector('[data-size]')?.value??.5),method=()=>card.querySelector('[data-method]').value;
   const fire=async m=>{await ensureCtx();const nodes=NMBSfxAB[m][id]({size:size()});if(nodes)card.querySelector(`[data-n=${m}]`).textContent=`${nodes} nodes per trigger`;};
   card.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>fire(b.dataset.m));
-  card.querySelector('[data-rapid]')?.addEventListener('click',async()=>{await ensureCtx();let k=0;const m=method(),iv=setInterval(()=>{NMBSfxAB[m].bmr();if(++k>=24)clearInterval(iv);},83);});
+  card.querySelectorAll('[data-rapid]').forEach(btn=>btn.addEventListener('click',async()=>{await ensureCtx();let k=0;const per=+btn.dataset.rapid,m=method(),iv=setInterval(()=>{NMBSfxAB[m].bmr();if(++k>=per*2)clearInterval(iv);},1000/per);}));
   card.querySelectorAll('[data-hov]').forEach(b=>b.addEventListener('pointerenter',async()=>{if(!ctx)return;NMBSfxAB[method()].hover();}));
   if(db){const key=id,box=card.querySelector('.fb'),inp=box.querySelector('input');const put=async patch=>{const prev=sfxPicks.get(key)||{};try{await db.collection('sfx').doc(key).set({...prev,...patch,effect:key,at:new Date().toISOString()});box.querySelector('.saved').textContent='Saved';}catch(e){box.querySelector('.saved').textContent='Not saved';}};
    box.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{box.querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));put({pick:b.dataset.pick});});let tm;inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>put({note:inp.value.slice(0,1000)}),900);};}
