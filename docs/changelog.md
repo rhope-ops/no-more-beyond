@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: swarm event distinction and 14-minute delegation
+[APPROVED] (Tyler, Nov 2): #7 DELEGATION: NULL at 14:00, replacing old boss-emergence trigger. #22 SURGE: FAILSAFE; #23 HORIZON: INCREASED. #30–32 ALERT: {UNIT NAME} SWARM when units spawn; append #46 ANOMALY: {UNIT NAME} SWARM when coordinated behavior begins. Use approved unit names, not generic unit types. Event eligibility, mixed-group formatting, repetition and priority remain OPEN; #7/#9 simultaneous presentation unresolved. Docs only; no smoke, artillery build matrix or interceptor FPS profiling run.
+
 ## November 2, 2026: numbered alert replacements and Acquisition terminology
 [APPROVED] (Tyler, Nov 2): record explicit alert replacements/retirements against stable IDs; preserve runtime snapshot separately. VIT critical <=20%, rearm at >=80% nominal; weapon-obtained only on first unlock; tagged-card integration separate. Append #44 tagged-card integration and #45 recovery nominal without renumbering. Rename collection category Accumulation to Acquisition; remove its power-up after arena-wide upgrade. #22 effect explained and #23 identified as camera stage; their final copy/disposition and #30–32 swarm warning design remain OPEN. No gameplay/card/editor changes. Current-branch smoke, artillery matrix and interceptor profiling NOT run.
 

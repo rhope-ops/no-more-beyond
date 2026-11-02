@@ -2,7 +2,7 @@
 
 Source snapshot: main `4738cbe6b02c52889bfdc550cece6c84458a9b90`; design decisions from `gpt/design-decisions-nov2`. This is a static source/approved-design inventory, not runtime or visual validation. Text alerts/readiness/pickup notices are included; menu/result screens, persistent meters and geometric telegraphs are separate. No new alert is approved by this inventory.
 
-Stable review numbers **1–45** identify individual message variants. Preserve these numbers when replacing wording, changing triggers or retiring an alert; append future entries with new numbers. They are review references, not new runtime IDs. Number 43 is the approved replacement policy for current alert 29.
+Stable review numbers **1–46** identify individual message variants. Preserve these numbers when replacing wording, changing triggers or retiring an alert; append future entries with new numbers. They are review references, not new runtime IDs. Number 43 is the approved replacement policy for current alert 29.
 
 ## Runtime: top-centre
 
@@ -130,6 +130,24 @@ Tyler requested a movement/SLC/SWP upgrade matrix to propose artillery warning-f
 - **#30–32:** priority review requested. Current code reports units successfully spawned, after spawning, not advance warning of an attack. #30 = type-7 artillery/Torrent; #31 = legacy SEER/type-4 ranged; #32 = other selected families (types 1 and 6). Event interval is about 32–10.7 simulation seconds across current intelligence, not an approved new cadence. Copy, advance-versus-spawn timing, routing, priority, repetition/deduplication and relation to #29 remain OPEN.
 - **Conflict to review:** #7's new DELEGATION: NULL is attached to boss-Needle emergence, whose current schedule differs from phase transitions #3–5. Do not silently change its trigger or move it onto the phase clock.
 - #6 was omitted, not retired. #33–43 still need Tyler's review. Other design questions remain paused.
+
+## Alert review follow-up — Tyler, Nov 2
+
+**[APPROVED; pending implementation]** These later explicit decisions supersede the prior checkpoint's OPEN notes for #7, #22, #23 and swarm copy/timing.
+
+| # | Approved copy | Trigger / meaning |
+|---|---|---|
+| 7 | DELEGATION: NULL | At 14:00 of the round. Replaces the old boss-Needle trigger; no new boss-emergence text approved. #9's existing 14:00 event remains separately recorded; simultaneous presentation/priority OPEN. |
+| 22 | SURGE: FAILSAFE | Retain existing Failsafe effect/trigger; copy replacement only, no duration/rank/cooldown change. |
+| 23 | HORIZON: INCREASED | Camera stage increases; distinct from coordinated swarm behavior. |
+| 30 | ALERT: {UNIT NAME} SWARM | Artillery-family swarm spawns; use approved unit name (Torrent), not artillery/type number/legacy Battery. |
+| 31 | ALERT: {UNIT NAME} SWARM | Ranged-family swarm spawns; use approved unit name (Lancer), not ranged/type number/legacy Seer. |
+| 32 | ALERT: {UNIT NAME} SWARM | Other swarm spawns; resolve actual spawned unit's approved name, not generic type/family. |
+| 46 | ANOMALY: {UNIT NAME} SWARM | NEW stable ID: coordinated behavior begins. Separate from spawn alert. Use unit name, not unit type. Behavior-event eligibility, multi-name mixed-group formatting, repetition and priority OPEN. |
+
+Tyler's literal template uses {TYPE}; its explicit meaning is the unit's name, represented above as {UNIT NAME}. No generic ARTILLERY/RANGED substitutions. No coordination mechanic, threshold or timing window has been invented. Approved independent behavior for Shiver/Scythe/Vector/Stalker is not replaced with mandatory coordination by this alert rule.
+
+Next: finish #6, #33–42 and tagged-card eligibility #44; #43 already shares #29's copy/cadence, escalation threshold OPEN. #7/#9 simultaneous scheduling needs presentation decision. Current-branch smoke NOT run; artillery matrix and interceptor FPS profiling pending.
 
 ## Sources
 

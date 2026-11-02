@@ -88,3 +88,10 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 - [OPEN] #22 legacy phase1 immunity explanation provided (existing 30 s cooldown, rank-based duration); no removal approved. #23 is camera stage, distinct from actual #30–32 spawn notices; user requests split. Their replacement wording/timing remains open.
 - Immediate next response: explain #22/#23 concisely, show current #30–32 and options for swarm warning copy/timing; flag #7 trigger mismatch. Finish alert review before other design questions. Existing #33–43/#6 await review.
 - Checks: remote main still 4738cbe; PR #12 open/draft, head fd1a96e at start. Docs-only scope, stable IDs and added-line whitespace checked; current-branch smoke NOT run. Artillery build matrix/interceptor FPS profiling pending.
+
+### Latest checkpoint: swarm wording/timing and corrected #7
+- [APPROVED] Tyler, Nov 2: #7 DELEGATION: NULL fires at 14:00; supersedes old boss-Needle trigger. #22 SURGE: FAILSAFE (effect unchanged); #23 HORIZON: INCREASED (camera stage).
+- [APPROVED] Tyler, Nov 2: spawn notices #30–32 ALERT: {UNIT NAME} SWARM; new #46 ANOMALY: {UNIT NAME} SWARM on coordinated behavior beginning. Use canonical unit names, not unit types; existing IDs preserved. No new mandatory coordination imposed.
+- [OPEN] Eligible behavior events, mixed-unit group wording, repetition/priority; #7 and #9 both at 14:00 require presentation decision.
+- User requests next questions: continue remaining alert review (#6, #33–42, #44 eligibility), then remaining O-35 policy as needed. #43 shares #29's approved copy/cadence; thresholds still OPEN. No re-asking #22/#23 disposition.
+- Current-branch smoke NOT run; requested artillery matrix and interceptor processing/FPS profiling remain pending. Docs-only/whitespace/ID/scope/ancestry checks only.
