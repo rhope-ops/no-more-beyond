@@ -4,7 +4,7 @@
   "title": "Indivisible",
   "revision": "siege-mind-proposal-r1",
   "parentRevision": null,
-  "status": "draft",
+  "status": "published",
   "bpm": 176,
   "bars": 24,
   "sampleRate": 44100,
@@ -507,5 +507,9 @@
     "deadband": 0.05,
     "holdSeconds": 1.5
   },
-  "notes": "Compact 24-bar direction audition, not the complete encounter score. More experimental: 176 BPM, displaced 3+3+2 accents and a fixed E-flat motif answered by a delayed lower-register cell. Interlocking parts suggest a machine coordinating around the player. All original synthesis, no horns or recording samples; circular effect tails."
+  "notes": "Compact 24-bar direction audition, not the complete encounter score. More experimental: 176 BPM, displaced 3+3+2 accents and a fixed E-flat motif answered by a delayed lower-register cell. Interlocking parts suggest a machine coordinating around the player. All original synthesis, no horns or recording samples; circular effect tails.",
+  "publication": {
+    "previousRevision": null,
+    "note": "Tyler, Nov 2: Siege Mind chosen as the Indivisible boss score."
+  }
 }

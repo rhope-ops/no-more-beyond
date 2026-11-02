@@ -1,28 +1,28 @@
 {
   "schemaVersion": 1,
-  "defaultTrack": "tidal-dominion",
+  "defaultTrack": "core-collapse",
   "reviewCatalog": "workshop.json",
   "tracks": [
     {
       "id": "core-collapse",
       "title": "Core Collapse",
-      "draft": "core-collapse.surge-reworked.json",
       "listeningStatus": "positively-received",
-      "approvedForGameRelease": false
+      "approvedForGameRelease": true,
+      "published": "core-collapse.published.json"
     },
     {
       "id": "kaleidoscope",
       "title": "Kaleidoscope",
-      "draft": "kaleidoscope.r3.json",
       "listeningStatus": "audition",
-      "approvedForGameRelease": false
+      "approvedForGameRelease": true,
+      "published": "kaleidoscope.published.json"
     },
     {
       "id": "tidal-dominion",
       "title": "Tidal Dominion",
-      "draft": "tidal-dominion.r1.json",
       "listeningStatus": "approved",
-      "approvedForGameRelease": false
+      "approvedForGameRelease": true,
+      "published": "tidal-dominion.published.json"
     },
     {
       "id": "jovian-mass",
@@ -48,14 +48,16 @@
     {
       "id": "indivisible",
       "title": "Indivisible",
-      "draft": "indivisible.sovereign.json",
       "listeningStatus": "audition",
-      "approvedForGameRelease": false
+      "approvedForGameRelease": true,
+      "published": "indivisible.published.json"
     }
   ],
-  "historicalCoreFixtures": [
-    "core-collapse.published.json",
-    "core-collapse.draft.json"
+  "note": "Tidal Dominion has listening approval. No game hook or release publication is activated by this registry. Historical Core fixtures are not current listening recommendations.",
+  "inRunRotation": [
+    "core-collapse",
+    "kaleidoscope",
+    "tidal-dominion"
   ],
-  "note": "Tidal Dominion has listening approval. No game hook or release publication is activated by this registry. Historical Core fixtures are not current listening recommendations."
+  "bossScore": "indivisible"
 }

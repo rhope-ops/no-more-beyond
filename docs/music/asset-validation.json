@@ -1,19 +1,16 @@
 {
   "result": "PASS",
-  "verifiedAssets": 264,
+  "verifiedAssets": 252,
   "manifests": [
     "celestial-ascendant.r1.json",
-    "core-collapse.draft.json",
     "core-collapse.published.json",
-    "core-collapse.surge-original.json",
-    "core-collapse.surge-reworked.json",
     "great-red-silence.r2.json",
     "indivisible.fracture-unison.json",
-    "indivisible.siege-mind.json",
+    "indivisible.published.json",
     "indivisible.sovereign.json",
     "jovian-mass.r1.json",
-    "kaleidoscope.r3.json",
-    "tidal-dominion.r1.json"
+    "kaleidoscope.published.json",
+    "tidal-dominion.published.json"
   ],
   "method": "SHA-256, exact byte count, complete decode; exact frames for FLAC, within 3 ms (engine tolerance) for Opus",
   "assets": {
@@ -203,17 +200,17 @@
       "channels": 2,
       "bytes": 370064
     },
-    "core-collapse/theme-0-bce2fafc2cf1.opus": {
-      "sha256": "ce148ef8e5a3cb98851503375101c0b25387136db4ed612f53a9597fa304bdbe",
+    "core-collapse/collapse-surge-0-ed83bfbc6b66.opus": {
+      "sha256": "8fac33f4d5f407eb9877c83ccc0bc762c6edff4595761c30e2f1f9c775fa3412",
       "frames": 1085538,
       "channels": 2,
-      "bytes": 111491
+      "bytes": 162509
     },
-    "core-collapse/aggression-v2-0-220651c3e7a8.opus": {
-      "sha256": "8baeb238a21facf4e89ea4a21341156c5b998f0cd89fa0f4ea4a7b2fbdb3e2b1",
+    "core-collapse/r4-bass-locked-draft-aggression-0-056899319f19.opus": {
+      "sha256": "c2072373cc8833f5cbf4457842cf5545e49f11812ebaa87807137aee5339fa1d",
       "frames": 1085538,
-      "channels": 1,
-      "bytes": 201406
+      "channels": 2,
+      "bytes": 203256
     },
     "core-collapse/drive-0-9e001cc660ba.opus": {
       "sha256": "e6e3df0377ba31892f3757904646ffdb5f774987df708fe029eaf8f89599ed3f",
@@ -245,17 +242,17 @@
       "channels": 2,
       "bytes": 372386
     },
-    "core-collapse/theme-1-543aab23925f.opus": {
-      "sha256": "8c1e497393955aa53d6ec7d20aeb02b187f22f3e0e637a526eb7e92581a55384",
+    "core-collapse/collapse-surge-1-fc861ec6d823.opus": {
+      "sha256": "83c711f422fc5cf767e215c3d7bca638adba77e4b81fe37aa730a0d15299b2f3",
       "frames": 1085539,
       "channels": 2,
-      "bytes": 138094
+      "bytes": 165409
     },
-    "core-collapse/aggression-v2-1-0fec8f9b2f89.opus": {
-      "sha256": "65329b7a15e6066a5d18d940a3308e64af7e8b202522c2d4988167ad6421637b",
+    "core-collapse/r4-bass-locked-draft-aggression-1-a6f473b8624b.opus": {
+      "sha256": "71149383f3b9a765134f5293813fa2ed3ca464e9c3d3adc590afa6f9518ae26f",
       "frames": 1085539,
-      "channels": 1,
-      "bytes": 209636
+      "channels": 2,
+      "bytes": 235694
     },
     "core-collapse/drive-1-e33c4d6a8c93.opus": {
       "sha256": "b80cd00a1eb838089de0f179d705dfd79ae1e69573e9cfafc763c2d307ef71bc",
@@ -287,17 +284,17 @@
       "channels": 2,
       "bytes": 360519
     },
-    "core-collapse/theme-2-e93034549900.opus": {
-      "sha256": "d5dab115206fc72a07fbd42478ee6d6818ea13654dba43168619c4331e8d764d",
+    "core-collapse/collapse-surge-2-cd605f6a7625.opus": {
+      "sha256": "10f7f7ce66afb24b8786f86fee77d9f9ee65102231f5485f94b1d5c0a491c78f",
       "frames": 1085539,
       "channels": 2,
-      "bytes": 111443
+      "bytes": 153268
     },
-    "core-collapse/aggression-v2-2-3a4a0d91bd93.opus": {
-      "sha256": "8f263193af44f5c898d0ab13cf25392c9a8296f4ed7895fadc8b9dc229a71977",
+    "core-collapse/r4-bass-locked-draft-aggression-2-780bffca86da.opus": {
+      "sha256": "111972ef8c18a902cae883a5e4fd2a7d1f16f37a74ef8ecac9674e90b7a25d38",
       "frames": 1085539,
-      "channels": 1,
-      "bytes": 209711
+      "channels": 2,
+      "bytes": 197339
     },
     "core-collapse/drive-2-313a3945d130.opus": {
       "sha256": "d88f1e67b161ad0c12e0c857828dc611316600f73e2923337f6e39034278f6e3",
@@ -329,17 +326,17 @@
       "channels": 2,
       "bytes": 365728
     },
-    "core-collapse/theme-3-620240a74e23.opus": {
-      "sha256": "a7f11af47341355b58247642523d98ee84576c7c7712eb9f0abf3060f9f3d733",
+    "core-collapse/collapse-surge-3-9fad99ae407c.opus": {
+      "sha256": "d29a5388da034c35673f19452a6bdcbe7eece30da87d1cb77f9a016a9c8cf3a1",
       "frames": 1085538,
       "channels": 2,
-      "bytes": 143398
+      "bytes": 162391
     },
-    "core-collapse/aggression-v2-3-e6886def2d05.opus": {
-      "sha256": "700bb1d85c88683819c5e51c44716927d7c20fc4d643599972e3da6ff2cb123e",
+    "core-collapse/r4-bass-locked-draft-aggression-3-61a76a779bfe.opus": {
+      "sha256": "fa973eb77848fa426521a316f74bd939527cd9a21bcf371ff10ce09ebe2f4b2b",
       "frames": 1085538,
-      "channels": 1,
-      "bytes": 207880
+      "channels": 2,
+      "bytes": 222234
     },
     "core-collapse/drive-3-fe9659a44156.opus": {
       "sha256": "08daed6c7e201577c783b1694c8bf98d79593ee11142f3d266dd5f0bdf46eeec",
@@ -352,78 +349,6 @@
       "frames": 1085538,
       "channels": 2,
       "bytes": 294533
-    },
-    "core-collapse/aggression-0-f7b8ca1984cf.opus": {
-      "sha256": "e0a497a37df0dd315a0b9f5abcd9f73d9d761119cdcfb4c310f0fe57b5ba93d5",
-      "frames": 1085538,
-      "channels": 1,
-      "bytes": 224854
-    },
-    "core-collapse/aggression-1-74cad26c0077.opus": {
-      "sha256": "e715f7330206a9ad775261c3efa374c3293084cf97e56b0a2ae73135791a4be9",
-      "frames": 1085539,
-      "channels": 1,
-      "bytes": 226530
-    },
-    "core-collapse/aggression-2-f6dcdcbd4d84.opus": {
-      "sha256": "f7e69788b7e8449294564daafa2a28b35c8daed6da4eb340a140cd5647b5e2ee",
-      "frames": 1085539,
-      "channels": 1,
-      "bytes": 225931
-    },
-    "core-collapse/aggression-3-04daa0194880.opus": {
-      "sha256": "a2544aef52126216cda29806c0a827f2647e0413d2741d63f809102b052a4031",
-      "frames": 1085538,
-      "channels": 1,
-      "bytes": 226750
-    },
-    "core-collapse/collapse-surge-0-ed83bfbc6b66.opus": {
-      "sha256": "8fac33f4d5f407eb9877c83ccc0bc762c6edff4595761c30e2f1f9c775fa3412",
-      "frames": 1085538,
-      "channels": 2,
-      "bytes": 162509
-    },
-    "core-collapse/collapse-surge-1-fc861ec6d823.opus": {
-      "sha256": "83c711f422fc5cf767e215c3d7bca638adba77e4b81fe37aa730a0d15299b2f3",
-      "frames": 1085539,
-      "channels": 2,
-      "bytes": 165409
-    },
-    "core-collapse/collapse-surge-2-cd605f6a7625.opus": {
-      "sha256": "10f7f7ce66afb24b8786f86fee77d9f9ee65102231f5485f94b1d5c0a491c78f",
-      "frames": 1085539,
-      "channels": 2,
-      "bytes": 153268
-    },
-    "core-collapse/collapse-surge-3-9fad99ae407c.opus": {
-      "sha256": "d29a5388da034c35673f19452a6bdcbe7eece30da87d1cb77f9a016a9c8cf3a1",
-      "frames": 1085538,
-      "channels": 2,
-      "bytes": 162391
-    },
-    "core-collapse/r4-bass-locked-draft-aggression-0-056899319f19.opus": {
-      "sha256": "c2072373cc8833f5cbf4457842cf5545e49f11812ebaa87807137aee5339fa1d",
-      "frames": 1085538,
-      "channels": 2,
-      "bytes": 203256
-    },
-    "core-collapse/r4-bass-locked-draft-aggression-1-a6f473b8624b.opus": {
-      "sha256": "71149383f3b9a765134f5293813fa2ed3ca464e9c3d3adc590afa6f9518ae26f",
-      "frames": 1085539,
-      "channels": 2,
-      "bytes": 235694
-    },
-    "core-collapse/r4-bass-locked-draft-aggression-2-780bffca86da.opus": {
-      "sha256": "111972ef8c18a902cae883a5e4fd2a7d1f16f37a74ef8ecac9674e90b7a25d38",
-      "frames": 1085539,
-      "channels": 2,
-      "bytes": 197339
-    },
-    "core-collapse/r4-bass-locked-draft-aggression-3-61a76a779bfe.opus": {
-      "sha256": "fa973eb77848fa426521a316f74bd939527cd9a21bcf371ff10ce09ebe2f4b2b",
-      "frames": 1085538,
-      "channels": 2,
-      "bytes": 222234
     },
     "great-red-silence/drums-0-e13adc138f1c.opus": {
       "sha256": "4e4b21999216496d685be1e8452e8066e2b2495e1ed0cbc3f9b653e4aa280697",

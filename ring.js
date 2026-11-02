@@ -18,7 +18,7 @@ const numberPool=Array.from({length:64},()=>({life:0,id:0}));
 let ringTerrain=null,ringArt=[],ringStage=-1,auraClock=0,auraEpoch=0,auraCursor=0,ringFxClock=0,ringLastX=0,ringLastY=0;
 let ringAuraSpeedActive=false;
 let ringPhase=0,ringHatchClock=0,ringDamageFire=false,ringNumberCursor=0,ringCastSerial=0,ringLastHUD=0,ringLastHealth=100;
-let ringLastPlayerHit=-100,ringMusic=null,ringFinalArt=null,ringShadowArt=null;
+let ringLastPlayerHit=-100,ringFinalArt=null,ringShadowArt=null;
 const ringPower={BLK:'damage',SLC:'slicePower',SWP:'swpAutoPower',NAM:'nabDamage',DRN:'drnDamage',CLR:'pathDamage'};
 const ringWidth={BLK:'blkWidth',SLC:'dashWidth',SWP:'sweepWidth',NAM:'nabRadius',DRN:'drnWidth',CLR:'pathWidth'};
 const ringReach={BLK:'blkReach',SLC:'dashRange',SWP:'sweepRange',NAM:'nabRange',DRN:'drnRange',CLR:'pathRange'};
@@ -125,12 +125,6 @@ function drawRingGroundFX(){drawRingShadows();drawRingAuras();for(let i=0,step=M
 function buildRingFinale(){if(ringFinalArt)return;ringFinalArt=document.createElement('canvas');ringFinalArt.width=ringFinalArt.height=1024;const g=ringFinalArt.getContext('2d');g.translate(512,512);g.scale(.31,.31);g.save();g.beginPath();g.arc(0,0,RING.radius,0,Math.PI*2);g.clip();g.fillStyle=g.createPattern(buildRegolith(),'repeat');g.fillRect(-RING.radius,-RING.radius,RING.radius*2,RING.radius*2);g.restore();g.drawImage(ringArt[3],-1500,-1500,3000,3000);g.strokeStyle='#81bdb6';g.lineWidth=8;g.beginPath();g.arc(0,0,1240,0,Math.PI*2);g.stroke();}
 
 
-class RingMusic{
- constructor(){this.tracks=[];this.phase=-1;this.started=false;this.clock=0;this.sources=[];if(typeof Audio==='undefined')return;for(const file of ['01_descent','02_foundry','03_revelation','04_annihilation','05_overdrive_stem','06_escape']){const a=new Audio('audio/'+file+'.ogg');a.preload='metadata';a.loop=file!=='06_escape';a.volume=0;this.tracks.push(a);}if(audioCtx?.createMediaElementSource){try{this.filter=audioCtx.createBiquadFilter();this.filter.type='lowpass';this.filter.frequency.value=18000;this.filter.connect(audioCtx.destination);for(const a of this.tracks){const source=audioCtx.createMediaElementSource(a);source.connect(this.filter);this.sources.push(source);}}catch{}}}
- reset(){for(const a of this.tracks){a.pause();a.volume=0;try{a.currentTime=0;}catch{}}this.phase=-1;this.started=true;this.sync(.1);}
- play(index,offset){const a=this.tracks[index];if(!a)return;try{a.currentTime=offset;}catch{}const r=a.play();if(r?.catch)r.catch(()=>{});}
- sync(dt){if(!this.started||!this.tracks.length)return;this.clock+=dt;if(this.clock<.1)return;this.clock=0;const playing=(state==='play'||state==='finale')&&!developerPaused,t=roundElapsed(),phase=state==='finale'?5:Math.min(3,Math.floor(t/240));if(!playing){for(const a of this.tracks)a.pause();return;}if(this.phase!==phase){this.phase=phase;this.play(phase,phase===5?finaleTime:t%64);if(phase===3)this.play(4,t%64);}else if(this.tracks[phase].paused)this.play(phase,phase===5?finaleTime:t%64);if(phase===3&&this.tracks[4].paused)this.play(4,t%64);const volume=Math.max(0,Math.min(1,meta.settings.musicVolume??.65)),duck=dashAim||nabAim||clrHolding?.75:1;for(let i=0;i<this.tracks.length;i++){const target=(i===phase?.28:i===4&&phase===3?.17*Math.max(0,Math.min(1,(t-720)/180)):0)*volume*duck,a=this.tracks[i];a.volume+=Math.max(-.014,Math.min(.014,target-a.volume));if(target===0&&a.volume<.001){a.volume=0;a.pause();}}if(this.filter)this.filter.frequency.setTargetAtTime(dashAim||nabAim?1600:18000,audioCtx.currentTime,.12);}
-}
 function ringIcon(key){const paths={BLK:'M4 8h16v8H4z M8 5v3 M12 5v3 M16 5v3',SLC:'M5 18L19 4 M9 4h10v10 M4 20l4-1-3-3z',SWP:'M3 4h18 M12 4v5 M6 20l6-11 6 11 M3 20h18',NAM:'M12 3v4 M12 17v4 M3 12h4 M17 12h4 M8 8l8 8 M16 8l-8 8',DRN:'M12 3l8 9-8 9-8-9z M7 12h10 M12 7v10',CLR:'M4 12l16-8 M4 12l16 8 M8 10v4 M13 7v10 M18 5v14'};return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(paths[key]||'M5 5h14v14H5z M9 9h6v6H9z')+'"/></svg>';}
 function initRingUI(){cardGlyph=ringIcon;const shield=document.createElement('span');shield.id='shield-readout';shield.className='hidden';$('player-vitals').append(shield);for(let i=0;i<dockRefs.length;i++){const r=dockRefs[i],b=r.root.children[0];if(b)b.innerHTML=ringIcon(dockNames[i]);}const blk=document.createElement('div');blk.className='ability rifle-cell';blk.innerHTML='<b>'+ringIcon('BLK')+'</b><span>BMR</span><i><em style="width:100%"></em></i><small>MANUAL</small><label>LMB</label>';$('ability-dock').prepend?.(blk);for(const [id,key] of [['setting-music-volume','musicVolume'],['setting-effects-volume','effectsVolume']]){const el=$(id);el.value=meta.settings[key];el.oninput=e=>{meta.settings[key]=Number(e.target.value);if(key==='effectsVolume'&&audioMaster?.gain)audioMaster.gain.value=meta.settings[key];};el.onchange=()=>saveMeta();}$('setting-shadows').checked=meta.settings.shadows;$('setting-shadows').onchange=e=>{meta.settings.shadows=e.target.checked;saveMeta();};$('tree-refund').textContent=meta.refundNotice?'TREE REBUILT / '+meta.refundNotice+' ECHOES RETURNED':'54 NODES / NINE PATHS';if(document.fonts?.load)Promise.all([document.fonts.load('500 14px NMB'),document.fonts.load('600 18px NMB')]).then(()=>{floorDirty=true;sceneDirty=true;});}
 
@@ -171,7 +165,7 @@ function installRing(){
 }
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
-function startAfterRing(){initRingPlayer();auraSources.length=ringShadows.length=ringAftershocks.length=ringPulses.length=ringHunterRays.length=0;auraGrid.clear();ringNabLoot.clear();ringCoreGrid.clear();ringCoreCount=ringCoreFirst=ringCoreLive=-1;ringEliteCasters.length=ringShadowElites.length=0;ringShadowRefresh=-1;ringAuraSpeedActive=false;auraClock=auraCursor=ringHatchClock=0;ringStage=-1;for(const q of numberPool)q.life=0;rebuildAuras();if(!ringMusic)ringMusic=new RingMusic();ringMusic.reset();if(audioMaster?.gain)audioMaster.gain.value=meta.settings.effectsVolume??.8;updateAbilityDock(.1);sceneDirty=true;}
+function startAfterRing(){initRingPlayer();auraSources.length=ringShadows.length=ringAftershocks.length=ringPulses.length=ringHunterRays.length=0;auraGrid.clear();ringNabLoot.clear();ringCoreGrid.clear();ringCoreCount=ringCoreFirst=ringCoreLive=-1;ringEliteCasters.length=ringShadowElites.length=0;ringShadowRefresh=-1;ringAuraSpeedActive=false;auraClock=auraCursor=ringHatchClock=0;ringStage=-1;for(const q of numberPool)q.life=0;rebuildAuras();musicRunStart();if(audioMaster?.gain)audioMaster.gain.value=meta.settings.effectsVolume??.8;updateAbilityDock(.1);sceneDirty=true;}
 
 /* initPressureUI() steps from this module (formerly a wrapper layer); called in order by initPressureUI(). */
 function initPressureUIAfterRing(){initRingUI();}
@@ -193,7 +187,7 @@ function resolveRocksAfterRing(o,r){ringClampPoint(o,r);}
 function absorbExperienceAfterRing(v){if(ringRank('assim5')){p.xpConversion=(p.xpConversion||0)+v;const cuts=Math.floor(p.xpConversion/100)*.5;p.xpConversion%=100;if(cuts){const fields=['dash','nabCd','drnCd','pathCd'].sort((a,b)=>p[b]-p[a]),sweepRemaining=hasWeapon('SWP')?p.sweepCooldown*Math.max(0,100-laserEnergy)/100:0;if(sweepRemaining>p[fields[0]])laserEnergy=Math.min(swpCapacity(),laserEnergy+cuts*100/p.sweepCooldown);else p[fields[0]]=Math.max(0,p[fields[0]]-cuts);}}if(ringRank('assim6'))p.accretionCharge=Math.min(1,(p.accretionCharge||0)+v/1500);}
 
 /* toggleDeveloperPause() steps from this module (formerly a wrapper layer); called in order by toggleDeveloperPause(). */
-function toggleDeveloperPauseAfterRing(){if(ringMusic)ringMusic.sync(.2);}
+function toggleDeveloperPauseAfterRing(){musicDeveloperPaused(developerPaused);}
 
 /* addFire() steps from this module (formerly a wrapper layer); called in order by addFire(). */
 function addFireAfterRing(args){const z=fireZones.at(-1);if(z)z.source=damageSource==='block'?'sweep':damageSource;}
@@ -203,7 +197,7 @@ function updateExpansionBeforeRing(dt){ringDamageFire=true;}
 function updateExpansionAfterRing(dt){ringDamageFire=false;}
 
 /* updateFlourishes() steps from this module (formerly a wrapper layer); called in order by updateFlourishes(). */
-function updateFlourishesAfterRing(dt,raw){if(ringMusic)ringMusic.sync(dt);}
+function updateFlourishesAfterRing(dt,raw){musicUpdate(dt);}
 
 /* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */
 function makeEnemyAfterRing(e,boss,source){if(e.reflector&&roundElapsed()<180){e.reflector=false;e.hp/=3;e.maxHp=e.hp;e.speed/=.7;}e.auraMask=0;e.ringAuraMask=0;e.ringImmune='';e.auraEpoch=-1;e.burnUntil=0;e.baseSpeed=e.speed;if(e.elite&&!e.ringTracked){ringEliteCasters.push(e);e.ringTracked=true;}ringClampPoint(e,e.r);if(e.elite&&!boss&&roundElapsed()>=90&&auraSources.length<RING.auraLimit&&Math.random()<.24)assignAura(e);}

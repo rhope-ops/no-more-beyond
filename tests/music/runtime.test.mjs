@@ -12,7 +12,8 @@ import {createHash} from 'node:crypto';
 import {createGameMusic} from '../../music/game-adapter.mjs';
 globalThis.crypto??=webcrypto;
 const root=new URL('../../',import.meta.url),manifest=JSON.parse(await readFile(new URL('data/music/core-collapse.published.json',root),'utf8'));
-const draft=JSON.parse(await readFile(new URL('data/music/core-collapse.draft.json',root),'utf8'));
+const MIB=112; // Two decoded sections. Shipped Core Collapse (one mono layer, six stereo) is 107.7 MiB; old r1 fixture had two mono layers (<100).
+const draft=draftFrom(manifest,{revision:'test-draft'}),R=manifest.revision; // Old r2 draft file removed Nov 2; derive a draft from the shipped revision.
 class Param{value=0;events=[];cancelScheduledValues(at){this.events.push(['cancel',at])}setTargetAtTime(v,at,tau){this.value=v;this.events.push([v,at,tau])}}
 class Node{gain=new Param();pan=new Param();connect(){}disconnect(){this.disconnected=true}start(...args){this.args=args}stop(){this.stopped=true}}
 class Context{currentTime=0;sampleRate=44100;destination={};sources=[];resume(){return Promise.resolve()}close(){this.closed=true;return Promise.resolve()}createGain(){return new Node()}createStereoPanner(){return new Node()}createBufferSource(){const s=new Node();this.sources.push(s);return s}async decodeAudioData(bytes){const u=new Uint8Array(bytes);if(u[0]===0x4f){const ch=u[37],pre=u[38]|u[39]<<8;let o=u.length-27;while(o>0&&!(u[o]===0x4f&&u[o+1]===0x67&&u[o+2]===0x67&&u[o+3]===0x53))o--;const g=Number(new DataView(bytes).getBigInt64(o+6,true))-pre,duration=g/48000;return{duration,length:Math.round(duration*this.sampleRate),numberOfChannels:ch}}const v=new DataView(bytes),bits=v.getBigUint64(18),sampleRate=Number(bits>>44n),numberOfChannels=Number((bits>>41n)&7n)+1,length=Number(bits&0xfffffffffn);return{duration:length/sampleRate,length,numberOfChannels}}}
@@ -26,16 +27,16 @@ test('schema: reject drafts in game, invalid assets, duplicate layers and sectio
 test('portable integrity checks match Node SHA-256 for known and multiblock inputs',()=>{
  for(const value of ['', 'abc', 'a'.repeat(2000), 'abcdefgh'.repeat(8192)]){const bytes=new TextEncoder().encode(value);assert.equal(portableSHA256(bytes.buffer),createHash('sha256').update(bytes).digest('hex'));}
 });
-test('published/draft share the other six layers and correctly bounded section memory',()=>{
- for(const l of manifest.layers)if(l.id!=='aggression')for(let i=0;i<4;i++)assert.deepEqual(manifest.sections[i].assets[l.id],draft.sections[i].assets[l.id]);
- assert.equal(sectionAt(manifest,0),0);assert.equal(sectionAt(manifest,manifest.frames/manifest.sampleRate),0);assert.ok(decodedBytes(manifest,[0,1])/1048576<100);
+test('published/draft share layers and correctly bounded section memory',()=>{
+ for(const l of manifest.layers)for(let i=0;i<4;i++)assert.deepEqual(manifest.sections[i].assets[l.id],draft.sections[i].assets[l.id]);
+ assert.equal(sectionAt(manifest,0),0);assert.equal(sectionAt(manifest,manifest.frames/manifest.sampleRate),0);assert.ok(decodedBytes(manifest,[0,1])/1048576<MIB);
 });
 test('one audio clock schedules every layer identically through eight loop cycles',async()=>{
  const {engine:e,context:c}=make();await e.play();const first=c.sources.slice(0,7);assert.equal(first.length,7);assert.ok(first.every(s=>JSON.stringify(s.args)===JSON.stringify(first[0].args)));
  const start=e.startedAt;
  for(let n=0;n<32;n++){
   const index=e.next.index,boundary=e.next.when;await e.loadSection(index);c.currentTime=boundary-.10;e.tick();assert.equal(e.groups.length,2);assert.ok(e.groups[1].sources.every(s=>s.args[0]===boundary));
-  c.currentTime=boundary+.001;e.tick();await e.loadSection(e.next.index);assert.ok(e.cache.size<=2);assert.ok(e.diagnostics.decodedBytes/1048576<100);
+  c.currentTime=boundary+.001;e.tick();await e.loadSection(e.next.index);assert.ok(e.cache.size<=2);assert.ok(e.diagnostics.decodedBytes/1048576<MIB);
  }
  assert.ok(Math.abs(c.currentTime-start-8*e.duration)<.002);await e.dispose();
 });
@@ -74,7 +75,7 @@ test('named future modifiers use neutral defaults and explicit normalized inputs
  assert.equal(targetsFor(t).drums,1);assert.equal(targetsFor(t,{modifiers:{threat:1}}).drums,.4);assert.throws(()=>targetsFor(t,{modifiers:{threat:2}}));
 });
 test('draft/publish/restore preserve history and reject stale publication',()=>{
- const d=draftFrom(manifest,{revision:'r2-test'});d.layers[0].gainDb=-3;const published=publishDraft(d,manifest,{expectedRevision:'r1',note:'Reviewed mix'});assert.equal(published.status,'published');assert.equal(manifest.layers[0].gainDb,0);assert.throws(()=>publishDraft(d,manifest,{expectedRevision:'old',note:'wrong'}));assert.throws(()=>publishDraft(d,manifest,{expectedRevision:'r1'}));assert.equal(draftFrom(d).parentRevision,'r1');assert.equal(restoreAsDraft(manifest,published).parentRevision,'r2-test');
+ const d=draftFrom(manifest,{revision:'r2-test'});d.layers[0].gainDb=-3;const published=publishDraft(d,manifest,{expectedRevision:R,note:'Reviewed mix'});assert.equal(published.status,'published');assert.equal(manifest.layers[0].gainDb,0);assert.throws(()=>publishDraft(d,manifest,{expectedRevision:'old',note:'wrong'}));assert.throws(()=>publishDraft(d,manifest,{expectedRevision:R}));assert.equal(draftFrom(d).parentRevision,R);assert.equal(restoreAsDraft(manifest,published).parentRevision,'r2-test');
 });
 test('local asset selection supports the artifact without private site access',async()=>{
  const file={name:'test.flac',type:'audio/flac',arrayBuffer:async()=>new ArrayBuffer(16)};const f=localAssetFetcher([file]);assert.equal((await(await f('https://ignored.invalid/test.flac')).arrayBuffer()).byteLength,16);await assert.rejects(f('https://ignored.invalid/missing.flac'),/Select/);assert.throws(()=>localAssetFetcher([file,file]),/Duplicate/);

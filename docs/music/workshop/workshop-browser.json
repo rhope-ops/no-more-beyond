@@ -2,7 +2,7 @@
   "result": "PASS",
   "songs": 7,
   "layersPerSong": 7,
-  "musicVersions": 10,
+  "musicVersions": 9,
   "pageErrors": [],
   "checked": [
     "Kaleidoscope theme hear-alone",
@@ -12,7 +12,7 @@
     "paused seeking",
     "synchronized seven-source start times",
     "48-second wrap",
-    "Core Collapse original and revised aggression playback",
+    "Core Collapse shipped (reworked) playback",
     "track switching stops old playback",
     "section jumps",
     "desktop/mobile layout",
@@ -22,7 +22,7 @@
     "with/without replacement layer comparison",
     "Tidal Dominion solo playback and loop wrap",
     "all three new songs: seven-layer playback, solos and loop wraps",
-    "original Jovian reference downloads",
+    "old study references removed",
     "all three boss proposals: summaries, version switching, motif solos and loop wraps"
   ],
   "limitation": "Muted browser checks verify decoding and controls, not subjective listening."

@@ -1,5 +1,11 @@
 # Design document changelog
 
+## November 2, 2026: new soundtrack in game
+Tyler: runs play Core Collapse (newest), Kaleidoscope or Tidal Dominion; Indivisible plays Siege Mind. Old soundtrack files, the boss stinger and superseded song versions deleted. §14 Soundtrack and O-23 updated.
+
+## November 2, 2026: Hierarch tactical control and opening-artillery playtest
+[APPROVED] (Tyler, Nov 2): baseline Hierarch intelligence comes only from enslaved units, activates immediately at 100%, and uses strongest-only overlapping command influence; high intelligence approaches near-certain sophisticated tactics. Fusion combines remaining health without added durability; approach is interruptible before a protected final commitment stage. Both Hierarchs must sustain 100% for some time, then one evaluates fusion versus keeping separate groups; no automatic eligibility-triggered merger. Future higher-difficulty variants may add age growth, stacking, durability and faster fusion; exact values/stage details remain open. Tyler died to the first artillery barrage and reported excessive telegraph count and extremely short impact timing. Approved easier early artillery; exact opening density/time/ramp remain O-34. Documentation only, no runtime tuning or difficulty modes implemented.
+
 ## November 2, 2026: general path categories and card migration decisions
 [APPROVED] (Tyler, Nov 2): PWR/GEN/AUX are general categories with weapon-specific assignments, not rigid restrictions. Corrected SLC to PWR damage/explosion radius, GEN travel range and AUX cooldown/NVN consumption, superseding the earlier entry below. SWP PWR carries damage and explosion radius per missile, not telegraph footprint; NAM/CLR PWR are damage-only, with geometry reassignment still open. Ordinary cooldown/cycle reductions generally belong to GEN, with weapon-specific variation and SLC's explicit AUX assignment. Approved confirmed NAM siphon wording migration while holding replacement effects/values; one ordinary core and Mythic-only extras remain. Delta P improves shield-penetration energy efficiency; coefficients remain open. No new rank values, game/card edits or publication.
 

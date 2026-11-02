@@ -45,9 +45,6 @@ with sync_playwright() as p:
  page.get_by_role('button',name='With new layer',exact=True).click();assert page.locator('#count').inner_text()=='7 / 7 layers'
  page.screenshot(path=str(ROOT/'docs/music/workshop/workshop-desktop.png'),full_page=True)
  page.locator('#songs [data-song=core-collapse]').click();page.wait_for_function("document.querySelector('#title').textContent==='Core Collapse'&& !document.querySelector('#play').disabled")
- page.locator('#revision').select_option('original');page.wait_for_function("new URL(location.href).searchParams.get('version')==='original' && !document.querySelector('#play').disabled")
- page.get_by_role('button',name='Play',exact=True).click();page.wait_for_function("document.querySelector('#status').textContent.startsWith('Playing.')")
- page.get_by_role('button',name='Pause',exact=True).click()
  page.locator('#revision').select_option('reworked');page.wait_for_function("!document.querySelector('#play').disabled && document.querySelector('#revision').value==='reworked'")
  page.get_by_role('button',name='Hear Collapse surge alone',exact=True).click();page.wait_for_function("document.querySelector('#status').textContent.startsWith('Playing.')")
  assert page.locator('#count').inner_text()=='1 / 7 layers'
@@ -80,9 +77,7 @@ with sync_playwright() as p:
   page.locator('#seek').evaluate("e=>{e.value=Number(e.max)-1;e.dispatchEvent(new Event('change',{bubbles:true}))}")
   page.get_by_role('button',name='Play',exact=True).click();page.wait_for_timeout(2400);assert float(page.locator('#seek').input_value())<5
   page.get_by_role('button',name='Pause',exact=True).click()
-  if song_id!='celestial-ascendant':
-   assert page.locator('#reference').is_visible();assert page.request.get(urljoin(url+'/',page.locator('#reference').get_attribute('href'))).ok
-  else:assert not page.locator('#reference').is_visible()
+  assert not page.locator('#reference').is_visible()  # original study references removed Nov 2
  page.screenshot(path=str(ROOT/'docs/music/workshop/workshop-heavens.png'),full_page=True)
  page.locator('#songs [data-song=indivisible]').click()
  page.wait_for_function("document.querySelector('#title').textContent==='Indivisible' && !document.querySelector('#play').disabled")
@@ -112,7 +107,7 @@ with sync_playwright() as p:
  assert page.request.get(url+'/catalog.json').status==404
  assert page.request.get(url+'/study-02.html').status==404
  assert not errors,errors
- result={'result':'PASS','songs':7,'layersPerSong':7,'musicVersions':10,'pageErrors':errors,'checked':['Kaleidoscope theme hear-alone','solo/mute/level/reset','all four presets','pause/cards/Chrono preview','paused seeking','synchronized seven-source start times','48-second wrap','Core Collapse original and revised aggression playback','track switching stops old playback','section jumps','desktop/mobile layout','all full-mix and layer downloads','obsolete catalog/study URLs removed','renamed Isolation URL opens Kaleidoscope','with/without replacement layer comparison','Tidal Dominion solo playback and loop wrap','all three new songs: seven-layer playback, solos and loop wraps','original Jovian reference downloads','all three boss proposals: summaries, version switching, motif solos and loop wraps'],'limitation':'Muted browser checks verify decoding and controls, not subjective listening.'}
+ result={'result':'PASS','songs':7,'layersPerSong':7,'musicVersions':9,'pageErrors':errors,'checked':['Kaleidoscope theme hear-alone','solo/mute/level/reset','all four presets','pause/cards/Chrono preview','paused seeking','synchronized seven-source start times','48-second wrap','Core Collapse shipped (reworked) playback','track switching stops old playback','section jumps','desktop/mobile layout','all full-mix and layer downloads','obsolete catalog/study URLs removed','renamed Isolation URL opens Kaleidoscope','with/without replacement layer comparison','Tidal Dominion solo playback and loop wrap','all three new songs: seven-layer playback, solos and loop wraps','old study references removed','all three boss proposals: summaries, version switching, motif solos and loop wraps'],'limitation':'Muted browser checks verify decoding and controls, not subjective listening.'}
  (ROOT/'docs/music/workshop/workshop-browser.json').write_text(json.dumps(result,indent=2)+'\n');print('WORKSHOP BROWSER PASS',json.dumps(result))
  browser.close()
 server.shutdown()
