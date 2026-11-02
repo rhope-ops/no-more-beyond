@@ -1,0 +1,372 @@
+"""Claude's offline synthesis toolkit for No More Beyond stems (numpy + numba).
+
+Original sound design only: band-limited oscillators, a TPT state-variable filter with per-sample cutoff,
+synthesized drums, ducking, delay and convolution reverb. Everything renders at 44.1 kHz float32.
+Stems are rendered as complete loops with their tails wrapped back to the start, then cut into sections,
+so sample-exact section playback is seamless.
+"""
+import numpy as np
+from numba import njit
+from scipy.signal import fftconvolve, butter, sosfilt
+
+SR = 44100
+RNG = np.random.default_rng
+
+
+def hz(m):
+    return 440.0 * 2.0 ** ((np.asarray(m, dtype=np.float64) - 69.0) / 12.0)
+
+
+# ---------- oscillators ----------
+@njit(cache=True)
+def _blep(t, dt):
+    if t < dt:
+        t /= dt
+        return t + t - t * t - 1.0
+    if t > 1.0 - dt:
+        t = (t - 1.0) / dt
+        return t * t + t + t + 1.0
+    return 0.0
+
+
+@njit(cache=True)
+def saw_osc(freq, phase0):
+    """Band-limited (polyBLEP) saw; freq is a per-sample array in Hz."""
+    n = freq.shape[0]
+    out = np.empty(n, np.float32)
+    ph = phase0
+    for i in range(n):
+        dt = freq[i] / 44100.0
+        out[i] = 2.0 * ph - 1.0 - _blep(ph, dt)
+        ph += dt
+        if ph >= 1.0:
+            ph -= 1.0
+    return out
+
+
+@njit(cache=True)
+def pulse_osc(freq, width, phase0):
+    n = freq.shape[0]
+    out = np.empty(n, np.float32)
+    ph = phase0
+    for i in range(n):
+        dt = freq[i] / 44100.0
+        v = 1.0 if ph < width else -1.0
+        v += _blep(ph, dt)
+        p2 = ph - width
+        if p2 < 0.0:
+            p2 += 1.0
+        v -= _blep(p2, dt)
+        out[i] = v
+        ph += dt
+        if ph >= 1.0:
+            ph -= 1.0
+    return out
+
+
+@njit(cache=True)
+def sine_osc(freq, phase0):
+    n = freq.shape[0]
+    out = np.empty(n, np.float32)
+    ph = phase0
+    for i in range(n):
+        out[i] = np.sin(2.0 * np.pi * ph)
+        ph += freq[i] / 44100.0
+        if ph >= 1.0:
+            ph -= 1.0
+    return out
+
+
+# ---------- filters ----------
+@njit(cache=True)
+def svf(x, cutoff, q, mode):
+    """Zavalishin TPT state-variable filter. mode 0 low, 1 band, 2 high. cutoff per sample (Hz)."""
+    n = x.shape[0]
+    out = np.empty(n, np.float32)
+    ic1 = 0.0
+    ic2 = 0.0
+    k = 1.0 / q
+    for i in range(n):
+        c = cutoff[i]
+        if c > 18000.0:
+            c = 18000.0
+        if c < 20.0:
+            c = 20.0
+        g = np.tan(np.pi * c / 44100.0)
+        a1 = 1.0 / (1.0 + g * (g + k))
+        a2 = g * a1
+        a3 = g * a2
+        v3 = x[i] - ic2
+        v1 = a1 * ic1 + a2 * v3
+        v2 = ic2 + a2 * ic1 + a3 * v3
+        ic1 = 2.0 * v1 - ic1
+        ic2 = 2.0 * v2 - ic2
+        if mode == 0:
+            out[i] = v2
+        elif mode == 1:
+            out[i] = v1
+        else:
+            out[i] = x[i] - k * v1 - v2
+    return out
+
+
+def lp(x, cutoff, q=0.707):
+    return svf(np.ascontiguousarray(x, np.float32), _arr(cutoff, len(x)), q, 0)
+
+
+def bp(x, cutoff, q=1.0):
+    return svf(np.ascontiguousarray(x, np.float32), _arr(cutoff, len(x)), q, 1)
+
+
+def hp(x, cutoff, q=0.707):
+    return svf(np.ascontiguousarray(x, np.float32), _arr(cutoff, len(x)), q, 2)
+
+
+def _arr(v, n):
+    if np.isscalar(v):
+        return np.full(n, float(v), np.float64)
+    return np.ascontiguousarray(v, np.float64)
+
+
+def hp_static(x, f, order=2):
+    sos = butter(order, f, 'highpass', fs=SR, output='sos')
+    return sosfilt(sos, x, axis=-1).astype(np.float32)
+
+
+def lp_static(x, f, order=2):
+    sos = butter(order, f, 'lowpass', fs=SR, output='sos')
+    return sosfilt(sos, x, axis=-1).astype(np.float32)
+
+
+# ---------- envelopes ----------
+def adsr(n, a=0.005, d=0.1, s=0.7, r=0.1, gate=None):
+    """n samples total; gate = held seconds (defaults to n - release)."""
+    t = np.arange(n) / SR
+    gate = (n / SR - r) if gate is None else gate
+    env = np.where(t < a, t / max(a, 1e-5), s + (1 - s) * np.exp(-(t - a) / max(d, 1e-5)))
+    rel = t > gate
+    if rel.any():
+        g = env[np.argmax(rel)] if rel.argmax() > 0 else env[0]
+        env = np.where(rel, g * np.exp(-(t - gate) / max(r / 4, 1e-5)), env)
+    return env.astype(np.float32)
+
+
+def expdec(n, tau):
+    return np.exp(-np.arange(n) / SR / tau).astype(np.float32)
+
+
+# ---------- voices ----------
+def supersaw(midi, dur, voices=7, detune=0.16, seed=0, glide_from=None, glide=0.0, vib=0.0):
+    """Stereo detuned saw stack. Returns (2, n)."""
+    n = int(dur * SR)
+    rng = RNG(seed)
+    f = np.full(n, hz(midi))
+    if glide_from is not None and glide > 0:
+        g = int(min(glide, dur) * SR)
+        f[:g] = hz(glide_from) * (hz(midi) / hz(glide_from)) ** (np.arange(g) / g)
+    if vib:
+        t = np.arange(n) / SR
+        f = f * (1 + vib * np.sin(2 * np.pi * 5.2 * t) * np.clip((t - 0.25) / 0.3, 0, 1))
+    out = np.zeros((2, n), np.float32)
+    offs = np.linspace(-1, 1, voices)
+    for j, o in enumerate(offs):
+        cents = o * detune * 100 * (1 + 0.15 * rng.standard_normal())
+        s = saw_osc(f * 2 ** (cents / 1200), rng.random())
+        pan = 0.5 + 0.45 * o
+        amp = 1.0 if j == voices // 2 else 0.75
+        out[0] += s * amp * np.sqrt(1 - pan)
+        out[1] += s * amp * np.sqrt(pan)
+    return out / voices * 1.6
+
+
+def mono_saw(midi, dur, seed=0, sub=0.0, glide_from=None, glide=0.0, unison=2, detune=0.08):
+    n = int(dur * SR)
+    rng = RNG(seed)
+    f = np.full(n, hz(midi))
+    if glide_from is not None and glide > 0:
+        g = int(min(glide, dur) * SR)
+        f[:g] = hz(glide_from) * (hz(midi) / hz(glide_from)) ** (np.arange(g) / g)
+    out = np.zeros(n, np.float32)
+    for o in np.linspace(-1, 1, unison) if unison > 1 else [0.0]:
+        out += saw_osc(f * 2 ** (o * detune * 100 / 1200), rng.random())
+    out /= max(1, unison)
+    if sub:
+        out += sub * sine_osc(f / 2, 0.0)
+    return out
+
+
+def sat(x, drive=2.0):
+    return (np.tanh(x * drive) / np.tanh(drive)).astype(np.float32)
+
+
+def fold(x, amount=1.5):
+    return np.sin(np.clip(x, -4, 4) * amount * np.pi / 2).astype(np.float32)
+
+
+# ---------- drums ----------
+def kick(punch=1.0, length=0.42, tone=46.0, click=0.6, drive=1.8, seed=1):
+    n = int(length * SR)
+    t = np.arange(n) / SR
+    f = tone + (tone * 5.2) * np.exp(-t / 0.032) + 60 * np.exp(-t / 0.006)
+    body = sine_osc(f, 0.0) * expdec(n, 0.19 * punch)
+    rng = RNG(seed)
+    cl = hp(rng.standard_normal(n).astype(np.float32), 3500) * expdec(n, 0.004) * click
+    out = sat(body * 1.2 + cl, drive)
+    return out * np.clip(1 - (t - (length - 0.03)) / 0.03, 0, 1)
+
+
+def snare(length=0.32, tone=190.0, noise=1.0, seed=2, bright=6500):
+    n = int(length * SR)
+    t = np.arange(n) / SR
+    rng = RNG(seed)
+    body = sine_osc(np.full(n, tone) * (1 + 0.5 * np.exp(-t / 0.01)), 0.1) * expdec(n, 0.06)
+    nz = bp(rng.standard_normal(n).astype(np.float32), bright, 0.8) * expdec(n, 0.11) * noise
+    return sat(body * 0.8 + nz * 1.1, 1.4)
+
+
+def clap(length=0.45, seed=3):
+    n = int(length * SR)
+    rng = RNG(seed)
+    src = bp(rng.standard_normal(n).astype(np.float32), 1600, 1.2)
+    env = np.zeros(n, np.float32)
+    for k, d in enumerate([0.0, 0.009, 0.018, 0.027]):
+        i = int(d * SR)
+        env[i:] += expdec(n - i, 0.008 if k < 3 else 0.09) * (0.8 if k < 3 else 1.0)
+    return sat(src * env * 1.4, 1.3)
+
+
+def hat(length=0.06, seed=4, bright=9000, metal=0.4):
+    n = int(length * SR)
+    rng = RNG(seed)
+    nz = rng.standard_normal(n).astype(np.float32)
+    m = np.zeros(n, np.float32)
+    for f in (317, 423, 552, 711, 863, 1051):
+        m += pulse_osc(np.full(n, f * 2.3), 0.5, rng.random())
+    x = hp(nz * (1 - metal) + m / 6 * metal, bright, 0.9)
+    return x * expdec(n, length / 3.5)
+
+
+def tom(midi=50, length=0.35, seed=5):
+    n = int(length * SR)
+    t = np.arange(n) / SR
+    f = hz(midi) * (1 + 0.6 * np.exp(-t / 0.03))
+    rng = RNG(seed)
+    return sat(sine_osc(f, 0) * expdec(n, 0.14) + 0.2 * bp(rng.standard_normal(n).astype(np.float32), 900, 1) * expdec(n, 0.03), 1.5)
+
+
+def crash(length=2.6, seed=6):
+    n = int(length * SR)
+    rng = RNG(seed)
+    x = hp(rng.standard_normal((2, n)).astype(np.float32).reshape(-1), 5000).reshape(2, n)
+    return x * expdec(n, 0.7) * 0.5
+
+
+def riser(length, seed=7, start=300, end=9000):
+    n = int(length * SR)
+    rng = RNG(seed)
+    f = start * (end / start) ** (np.arange(n) / n) ** 2
+    x = np.stack([bp(rng.standard_normal(n).astype(np.float32), f, 2.5) for _ in range(2)])
+    return x * (np.arange(n) / n) ** 1.6
+
+
+def downlifter(length=1.6, seed=8):
+    n = int(length * SR)
+    x = riser(length, seed, 9000, 200)[:, ::-1].copy()
+    return x * expdec(n, length / 3)
+
+
+def impact(length=2.2, seed=9):
+    n = int(length * SR)
+    t = np.arange(n) / SR
+    boom = sine_osc(32 + 70 * np.exp(-t / 0.08), 0) * expdec(n, 0.6)
+    rng = RNG(seed)
+    nz = lp(rng.standard_normal(n).astype(np.float32), 900 * np.exp(-t / 0.4) + 80) * expdec(n, 0.5)
+    m = sat(boom + nz * 0.6, 1.6)
+    return np.stack([m, m])
+
+
+# ---------- effects ----------
+def stereo(x, pan=0.0):
+    if x.ndim == 2:
+        return x
+    a = (pan + 1) / 2
+    return np.stack([x * np.sqrt(1 - a), x * np.sqrt(a)]).astype(np.float32)
+
+
+def reverb_ir(seconds=2.4, damp=5000, seed=11, predelay=0.012):
+    n = int(seconds * SR)
+    rng = RNG(seed)
+    ir = rng.standard_normal((2, n)).astype(np.float32) * expdec(n, seconds / 6.9)
+    ir = np.stack([lp(ir[c], damp * np.exp(-np.arange(n) / n * 1.6) + 400) for c in range(2)])
+    pd = int(predelay * SR)
+    ir = np.pad(ir, ((0, 0), (pd, 0)))
+    return ir / np.sqrt((ir ** 2).sum(axis=1, keepdims=True))
+
+
+def reverb(x, mix=0.25, seconds=2.4, damp=5000, seed=11):
+    x = stereo(x)
+    ir = reverb_ir(seconds, damp, seed)
+    wet = np.stack([fftconvolve(x[c], ir[c])[: x.shape[1]] for c in range(2)]).astype(np.float32)
+    wet = hp_static(wet, 180)
+    return x * (1 - mix * 0.5) + wet * mix
+
+
+def delay(x, beat_s, time_beats=0.75, fb=0.38, mix=0.28, pingpong=True, damp=4500):
+    x = stereo(x)
+    d = int(beat_s * time_beats * SR)
+    wet = np.zeros_like(x)
+    tap = x.copy()
+    g = 1.0
+    for k in range(1, 7):
+        g *= fb
+        tap = np.stack([lp_static(tap[c], damp, 1) for c in range(2)])
+        sh = np.zeros_like(x)
+        sh[:, d * k:] = tap[:, : x.shape[1] - d * k]
+        if pingpong and k % 2:
+            sh = sh[::-1]
+        wet += sh * g
+    return x + wet * mix
+
+
+def duck(n, kick_samples, depth=0.6, attack=0.004, release=0.17):
+    """Sidechain gain curve: dips by depth at each kick, recovers over release."""
+    env = np.ones(n, np.float32)
+    seg = int(release * 4 * SR)
+    t = np.arange(seg) / SR
+    shape = 1 - depth * np.where(t < attack, t / attack, np.exp(-(t - attack) / release))
+    for k in kick_samples:
+        k = int(k)
+        if k >= n:
+            continue
+        m = min(seg, n - k)
+        env[k:k + m] = np.minimum(env[k:k + m], shape[:m])
+    return env
+
+
+def place(buf, sig, start):
+    """Add sig into buf at sample start; buf (2,n) or (n,). Clips at buffer end (caller wraps tails)."""
+    start = int(start)
+    if start >= buf.shape[-1]:
+        return
+    if buf.ndim == 2 and sig.ndim == 1:
+        sig = np.stack([sig, sig]) * 0.7071
+    if buf.ndim == 1 and sig.ndim == 2:
+        sig = sig.mean(axis=0)
+    m = min(sig.shape[-1], buf.shape[-1] - start)
+    if start < 0:
+        sig = sig[..., -start:]
+        m = min(sig.shape[-1], buf.shape[-1])
+        start = 0
+    buf[..., start:start + m] += sig[..., :m]
+
+
+def wrap(buf, loop_n):
+    """Fold the tail past loop_n back onto the start (loop is periodic)."""
+    out = buf[..., :loop_n].copy()
+    tail = buf[..., loop_n:]
+    k = 0
+    while k < tail.shape[-1]:
+        m = min(loop_n, tail.shape[-1] - k)
+        out[..., :m] += tail[..., k:k + m]
+        k += m
+    return out

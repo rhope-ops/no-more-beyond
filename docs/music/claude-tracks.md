@@ -1,0 +1,67 @@
+# Claude's soundtrack drafts
+
+Status: **drafts**. None is in `inRunRotation` or `bossRotation`; Tyler approves each one before it joins (then its manifest is promoted to `status: "published"`). Builder: `tools/music/claude_tracks.py`; toolkit: `tools/music/claude_synth.py`; checks: `tools/music/originality.py`, `tools/music/mixcheck.py`. Techniques come from `reference-analysis.md`; no reference melody, progression or rhythm is used.
+
+## Engine features these tracks use (Nov 2)
+- **Variant takes**: a section's layer can list up to 6 takes. One is chosen and decoded per section load, never the same take twice in a row, and `minSeconds` unlocks takes by run time. Memory stays at one take per layer.
+- **Named signals** (`system-music.js`, 0..1): `health`, `elites`, `elite-spawn`, `chrono`, `ovr` (separate from Chrono), `kills` (burst envelope), `boss-health`, `boss-vulnerable`, `boss-pressure`, `boss-defeat`. Layers map them through their own curves; curves multiply.
+- Per-layer smoothing (fast for kill bursts, slow for tension); 1-beat quantize.
+
+## 1. Perihelion (claude-r1)
+150 BPM, 48 bars = 76.8 s loop, six 8-bar sections (12.8 s). A minor with a raised-4th colour. 16 layers, 26 MB, 150 Opus files; 107.7 MiB decoded for two sections (same as Core Collapse).
+
+| Section | Bars | Harmony | Role |
+|---|---|---|---|
+| s0 | 1–8 | Am F G E | Groove; answer motif leads, no hook |
+| s1 | 9–16 | Am F G E | Hook enters (call), answer replies |
+| s2 | 17–24 | Cm A♭ B♭ G (minor third up) | Lift: hook transposed, heavy doubling, crash |
+| s3 | 25–32 | Cm A♭ B♭ G | Lift held; soaring harmony take from 7:00 |
+| s4 | 33–40 | E pedal | Tension: half-time kick, downlifter, snare-roll build, riser |
+| s5 | 41–48 | Am F G E | Climax: impact, hook + heavy hook; G→Am closes the loop |
+
+**Identity:** D♯→E (sharp four rising into the fifth). It appears in the answer motif, the tension layer and the hook cadence. The reference's identity resolves *down* onto the root (F–G♭); ours resolves *up* into the fifth.
+
+**Hook:** four 2-bar cells over the four chords. Root/fifth anchors, colour notes (C, G♯, D♯) at cell ends, 40–50% of note starts on off-16ths. Cells A and C leave the last 9 sixteenths open for the answer (call and response). Cell C repeats A's shape a step lower (sequence), and cell D cadences through G♯ and D♯ back to E.
+
+| Layer | Reacts to | Takes (unlock) |
+|---|---|---|
+| kick | always; quiet bed off | 1 |
+| clap | aggression ≥ .1, from 0:30 | 1 |
+| hats | aggression | base, shuffle (4:00) |
+| break | aggression ≥ .45, from 2:30; kill bursts | base, alt (4:00), fills (6:40) |
+| sub | always; quiet bed .7 | 1 |
+| drive | aggression ≥ .15, from 0:25 | roll, DnB step (3:00), reese (8:00) |
+| pad | thins as aggression rises; quiet bed | 1 |
+| arp | from 1:20; aggression; dips while aiming | up, 3-against-4 (5:00) |
+| hook | aggression ≥ .18, from 0:40; muffled < 35% health | base, anticipation (2:00), soar + harmony (7:00) |
+| answer | aggression; kill bursts | base, rising (3:20) |
+| heavy | aggression ≥ .55, from 5:00; kill bursts; high health | 1 |
+| tension | health < 50% | 1 |
+| alarm | elites alive | 1 |
+| chrono | Chrono aiming | 1 |
+| ovr | OVR active | 1 |
+| fx | aggression; section changes | 1 |
+
+**Originality check** (`originality.py` against a pitch-salience melody line extracted from the reference; the extraction stays outside the repo). Random-line baseline is 300 random diatonic lines at the same density.
+
+| Line | Longest shared interval run | Random lines (median / 95th) | Best rhythm match | Random (median / 95th) | Result |
+|---|---|---|---|---|---|
+| hook | 3 | 2 / 3 | 0.45 | 0.42 / 0.55 | PASS |
+| hook (anticipation) | 3 | 2 / 3 | 0.44 | 0.42 / 0.55 | PASS |
+| hook (soar) | 3 | 2 / 3 | 0.45 | 0.42 / 0.55 | PASS |
+| answer | 2 | 2 / 3 | 0.45 | 0.40 / 0.57 | PASS |
+| answer (rising) | 3 | 2 / 3 | 0.43 | 0.38 / 0.50 | PASS |
+
+Limits: the reference line is a non-ML extraction of a dense mix (Demucs weights are unreachable from this workspace), so this is a strong pattern check, not a transcription comparison.
+
+**Mix check** (`mixcheck.py`, engine master .75; bands relative to 1–4 kHz):
+
+| State | RMS dB | Peak | Sub | Bass | Low-mid | High |
+|---|---|---|---|---|---|---|
+| start 0:20 | −23.8 | 0.28 | +35.7 | +27.6 | +14.6 | −5.3 |
+| mid 4:00, aggr .5 | −20.7 | 0.73 | +22.8 | +15.4 | +5.3 | −7.0 |
+| peak 10:00, aggr 1 | −19.9 | 0.75 | +21.1 | +15.1 | +6.5 | −6.2 |
+| reference 0:40–1:06 | −9.6 (mastered) | 1.11 | +20.8 | +17.2 | +9.6 | −4.7 |
+| GPT Core Collapse, any state | −20.6 | 0.55 | +37 | +34 | +19 | −3.5 |
+
+Perihelion grows 3.9 dB from start to peak; the shipped tracks stay within 0.1 dB across those states.
