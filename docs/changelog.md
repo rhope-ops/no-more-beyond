@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: berserk pursuit, shield semantics and OVR gating
+[APPROVED] (Tyler, Nov 2): berserk survivors move faster and path directly at the player regardless of unit type. CLR deals 100% damage to shield health unless an explicit shield percentage reduction applies; reduction grows with elites/aggression. Rampart is physical screening; NVN shields spawn by type/aggression. OVR aimed abilities require Omniversal unlock; the unlocked aim-speed wording and OVR-specific clock need clarification, without actual timer extension. Two seconds becomes upgradeable base duration. Preserve a reachable SLC artillery pocket, with near-perfect execution at extreme intelligence/higher difficulty. Global aggression affects spawn-time enemies only; Hierarch aura upgrades existing units. Monolith core answer "yes" is ambiguous and remains open. No game/card changes.
+
 ## November 2, 2026: permanent severance, Hierarch protection and aim switching
 [APPROVED] (Tyler, Nov 2): siphoning severs a link at external-NVN depletion. Released berserk survivors are permanently damaged and cannot be enslaved again; other damage/regeneration consequences remain open. Retain linked protection at 30/60/90% for 1/2/3+ links, 0% with none. Baseline Hierarch starts alone; higher difficulty/intelligence adds already-enslaved units, with counts/scaling open. CLR permits movement throughout charging; requesting another ability cancels current aim/charge and enters that ability. Existing RMB cancel-only gesture retained. Documentation only; no game/card edits.
 
