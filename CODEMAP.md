@@ -18,9 +18,9 @@ Read this before opening source files. It tells you which 2–3 files a task tou
 |---|---|---|
 | `BLK`, `block` | BMR | Starting rifle |
 | `SLC`, `slice`, `dash` | SLC | Dash-cut with arrival blast |
-| `SWP`, `sweep`, `laser`, `strike` | SWP / Orbital Sweep | RMB directional path strike |
-| `NAM`, `nab` | NAM | Thrown gravitic capture core |
-| `DRN`, `drone` | DRN | Sniper + deployable laser orbits |
+| `SWP`, `sweep`, `laser`, `strike` | SWP / backpack micro-missile artillery | Approved active ground-area missiles plus separate limited passive counter-missile pool; runtime still uses legacy directional sweep |
+| `NAM`, `nab` | NAM | Approved grenade/NVN siphon core; legacy internal names retained |
+| `DRN`, `drone` | DRN | Approved sniper + linked perimeter; runtime still uses laser orbits |
 | `CLR`, `path` | CLR | Double-click charged fan |
 | `OVR`, `overdrive` | OVR | Time-dilation ability |
 | `NVN`, `nevenite`, `nvn*` | NVN | Ability resource |

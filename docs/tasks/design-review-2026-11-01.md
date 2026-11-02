@@ -111,3 +111,14 @@ Next: §6 CLR, then OVR and remaining document order. DRN answers recorded: high
 NAM and SWP decisions remain in design and backlog. NAM one core until an explicit Mythic, grenade before NVN, magnetic after, detonation-only pickups, conserved later death NVN, EXP unchanged/collision respected/no manual detonation. SWP rapid reactive artillery interception, provisional ~0.2 s amber/~0.2 s green stages, shortening barrage times; no passive enemy attacks, boundary waste/two overlays, free conventional active.
 
 Tyler asked whether discussion can continue in regular chat and then be saved through Work. Yes: preserve latest commit/branch, accepted decisions and unresolved items in a compact handoff; Work must fetch current remote and reconcile before committing. Do not assume a regular chat has repository write access. Online-only repository edits persist; no local commands/tests here. PR #7/#8/#9 last checked open/stacked, main 5d6156f; no merges. Keep engineering completion separate from new implementation/human acceptance. Card catalog stays editor-owned; node appendix awaits §9.
+
+
+## Merge preparation from 62393fc
+- [x] Branch `gpt/design-review-merge-prep` created from exact remote checkpoint; fetched and merged origin/main (already ancestor, no merge commit required).
+- [x] Preserved checkpoint NAM/DRN/SWP, resources, path, card-boundary and onboarding approvals; corrected GEN's stale speed-only sentence.
+- [x] Recorded available Segments 13–16: mobile/ranged roles, nine names, permanent exclusive Hierarch enslavement, command probability, physical fusion and berserk survivors.
+- [x] Recorded requested provisional OVR cooldown and separate limited SWP counter-missile pool; corrected code-map description without renaming internal IDs.
+- [x] User supplied the complete Segments 1–12 summary plus initial NAM/DRN review. Reconciled CLR, OVR, cross-system, artillery, aggression, melee and Monolith/Rampart rules; preserved source snapshot at `docs/audit/design-review-conversation-summary-2026-11-01.txt`. Conflicts remain O-50, not missing history.
+- [ ] Obtain answers to all six Segment 17 questions (O-48); resolve migration inconsistencies O-49 and existing open items before implementing affected systems.
+
+This section supersedes the historical Next-chat handoff above. The six Segment 17 questions were recovered at the larger message limit; their answers remain absent. Scope/evidence/remaining conflicts: `docs/tasks/design-review-merge-prep.md`. This turn changes documentation only. The full PR to main inherits substantial prior engineering from the source branch; those files are not new edits by this merge-preparation turn.

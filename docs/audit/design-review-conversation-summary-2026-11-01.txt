@@ -1,0 +1,154 @@
+No More Beyond — Complete Design Review Summary
+Branch: gpt/design-review-nov1 · Starting checkpoint: 62393fc · Segments 1–16, plus the initial NAM/DRN review
+
+This consolidates the decisions from our design-review conversation, including subsequent corrections that supersede earlier answers.
+
+Status: Decisions handed off to Work for reconciliation. The repository changes and pull request have not yet been confirmed. Segment 17 remains unanswered.
+Initial review — NAM and DRN
+These decisions preceded the numbered segments and were recorded at the original checkpoint.
+NAM — Nevenium Arc Bomb
+- Before NVN enhancement, NAM behaves as a conventional grenade: thrown, then detonates with tremendous force.
+- NVN provides NAM's magnetic properties.
+- Extracted resources drop when detonation occurs.
+- NAM has one core; additional cores are reserved for its Mythic upgrade.
+- NAM remains manually activated, never automated.
+- NAM can disrupt Hierarch enslavement links, causing affected units to become berserk.
+DRN — Drone
+- Targeting prioritizes the highest-health elite furthest from the player, followed by ranged targets.
+- DRN follows the player precisely.
+- DRN cannot intercept artillery missiles.
+- DRN does not intelligently avoid immune targets; it can waste attacks on enemies it cannot damage.
+- Existing approved DRN mechanics and upgrade values remain governed by the design document.
+The full initial NAM/DRN question set is not reproduced here; Work must preserve the decisions already recorded at checkpoint 62393fc.
+
+Segment 1 — CLR charging and discharge
+Mechanic	Decision
+Early release	Fires at current sector width with reduced damage.
+Penetration	Damage diminishes through successive enemies; upgrades improve penetration.
+Shields	CLR can break shields and damage enemies through them.
+Movement	Player can move while charging, with a movement penalty modified by upgrades.
+Discharge	Instantaneous, massive burst across the active sector.
+Aim	Locks at release; no post-release steering.
+
+Existing charge durations and sector-width upgrades are preserved from the design.
+Segment 2 — CLR penetration and interactions
+- Penetration follows actual enemy obstruction, not simply distance from the player.
+- An enemy counts as behind another when at least 50% of it is obscured from the firing direction.
+- A large percentage of damage carries through each target, decreasing with successive penetrations.
+- Shields consume damage; excess energy can carry into underlying enemies and subsequent targets.
+- Energy dissipates when no further valid targets exist.
+- Upgrades increase penetration, potentially allowing damage through more or all units and shields.
+- Needles physically block CLR, and aiming telegraphs must show this obstruction.
+- Early-release damage uses nonlinear charge scaling that rewards full charge.
+- Activating another ability cancels CLR charging.
+Performance: Use spatial filtering and efficient target ordering. Test before weakening the intended 50% obstruction rule.
+Segment 3 — OVR activation, movement, and projectiles
+- OVR has a separate time-dilation curve from aiming.
+- Aiming's 0.1% time scale takes priority when combined with OVR.
+- OVR drain adjusts to the aiming slowdown to prevent exploiting the interaction.
+- Player movement receives a speed advantage corresponding to OVR slowdown, diminishing as the simulation returns toward normal speed.
+- BMR projectiles crossing the bubble boundary become empowered.
+- NAM, SWP, and DRN cannot cross the bubble boundary because OVR disrupts their electronics.
+- Attempts to use prohibited abilities produce an all-caps XXX DISABLED alert.
+- Empowered BMR projectiles slow with the simulation and deal greatly increased damage.
+- The bubble displaces all ordinary and elite enemies.
+- The Indivisible is immune to bubble displacement and collapse damage.
+- OVR can be cancelled manually.
+Segment 4 — OVR boundary and collapse
+- The bubble expands almost instantly from near the player's center of mass.
+- Enemies are pushed outward and around needles rather than through them.
+- BMR projectile accumulation is unlimited unless performance testing requires restrictions.
+- Early cancellation produces a smaller explosion based on elapsed activation time.
+- Empowered projectiles deal increased damage on collisions during OVR and after OVR ends.
+- The Indivisible remains immune to the collapse explosion.
+Segment 5 — OVR resource economy
+- NVN is consumed once on activation, not continuously.
+- Subsequent NVN depletion does not shorten OVR.
+- NVN from defeated enemies drops onto the ground and must be collected.
+- OVR cannot reactivate until fully recharged.
+- Recharge progresses according to simulation time, so aiming slowdown also slows recharge.
+- Short activations incur longer cooldowns than sustained activations.
+Provisional playtest parameters
+Parameter	Value
+Maximum duration	2 seconds
+Base cooldown	10 seconds
+Cooldown reduction	2.5 seconds per second active
+Maximum reduction	5 seconds (50%)
+Minimum cooldown	5 seconds
+
+\[
+C(t)=10-2.5t,\qquad 0\leq t\leq2
+\]
+
+Cooldown begins when OVR ends. These are initial playtest values, not final balance.
+Segment 6 — OVR collapse and termination
+- Explosion damage scales continuously with active duration.
+- Explosion radius extends modestly beyond the bubble.
+- Full-duration activation slightly increases the radius.
+- Pressing the activation key again terminates OVR.
+- Empowered BMR projectiles receive an enormous speed multiplier when OVR ends.
+- Needles are invulnerable to OVR's explosion.
+Segment 7 — Cross-system combat interactions
+- SLC is disabled during OVR unless the Omniversal upgrade is active.
+- Enemies normally cannot remain inside the OVR bubble, so ordinary BMR impacts within it are not a standard case.
+- CLR is disabled during OVR.
+- SWP no longer uses a sweep path.
+- Active SWP launches its own missiles.
+- Passive SWP artillery interception uses a separate pool of counter-missiles.
+- NAM's throw completes quickly enough to clear the expanding OVR bubble.
+- Attempting to trigger another weapon cancels the weapon currently being aimed.
+Segment 8 — Combat readability and artillery interception
+- Passive SWP instantly launches an upgrade-dependent number of counter-missiles when an enemy artillery barrage fires.
+- Interception occurs offscreen.
+- Incoming artillery always exceeds available counter-missiles.
+- Counter-missile targets are partially random, creating scattered safe locations and disrupting artillery's movement prediction.
+- Artillery impact indicators are individual, adjacent hexagons.
+- The central triangle is replaced by a red dot that expands smoothly outward to fill each hexagon as impact approaches.
+- OVR visually subdues telegraphs along with the rest of the simulation.
+- Disabled ability alerts flash on every attempted activation, including repeated attempts.
+- Secondary visual effects automatically simplify under heavy load, preserving combat-critical information.
+The earlier amber-to-green interception timing requires reconciliation with instantaneous interception.
+Segment 9 — Artillery prediction and coordination
+- Artillery predicts future player position using current velocity.
+- Higher intelligence makes prediction increasingly accurate and responsive.
+- Normal artillery synchronizes barrages globally.
+- More surviving artillery units allow attacks across more potential escape routes.
+- Elite artillery fires a delayed second barrage, attempting to exploit exhausted player movement abilities.
+- Aggression increases intelligence, projectile speed, and predictive accuracy while reducing dodge time.
+- SWP randomly intercepts artillery rounds rather than guaranteeing safety along the player's predicted path.
+- Hexagonal impact indicators are adjacent and do not overlap.
+- Extreme artillery populations may saturate the entire arena.
+Segment 10 — Global aggression
+- Aggression is a global value affecting newly spawned enemies.
+- The controlling sentience assumes more direct control at high aggression and delegates more at low aggression.
+- Aggression is driven by DPS and kill rate, following the existing design formulas.
+- Rapid mass kills produce substantial aggression spikes.
+- Aggression decreases only when DPS and kill rate decline.
+- Increasing aggression improves movement, intelligence, tactical sophistication, and unpredictability.
+- Tactical improvements should be implemented and profiled before adjusting the enemy sprite budget.
+- Elites should generally remain relatively uncommon, with their population increasing alongside aggression.
+Later correction: Elites are empowered ordinary units, not commanders. Hierarchs provide command intelligence; elite auras remain separate.
+Segment 11 — Melee intelligence
+- Basic melee units pursue and physically intercept the player.
+- Flanking units become faster and more effective as aggression rises.
+- Enemies may encircle the player before converging or form dense pursuing masses.
+- Weak enemies can screen vulnerable ranged enemies.
+- Specialized predictive enemies anticipate movement and use long-range repositioning dashes.
+- Feigned retreats are not required.
+- Protective enemies actively position themselves around high-value ranged units.
+- Intelligence-enhancing auras require a visible or measurable link to charge fully.
+- Aura benefits disappear when units leave the influence area.
+- This temporary linking differs from Hierarch enslavement.
+Segment 12 — Bulwark variants
+The original Bulwark family was separated into two types, subsequently renamed.
+Mechanic	Monolith (former Colossus)	Rampart (former Lesser Bulwark)
+Size	Massive	Smaller
+Movement	Slow, relentless	Mobile
+Protection	Directional projected shield	Highly durable physical body
+Allies	Protects units behind its shield	Screens ranged units and elites
+Formation	Advances toward player	Encircles or protects
+BMR	Absorbs projectiles	Absorbs projectiles
+CLR	Counters projected shield	Deals bonus damage
+Death	Shield and obstruction disappear	Body obstruction disappears
+
+Monoliths can shelter other enemies, including Ramparts, while they advance into advantageous positions.
