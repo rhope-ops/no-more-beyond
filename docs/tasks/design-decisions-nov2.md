@@ -55,3 +55,10 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 - Follow-up main 8d25723 changes only tools/smoke.py to wait up to 20 s for NAM damage instead of fixed 4 s; diagnosis attributes prior failure to slow-host simulation timing. Preserve this test fix; current-branch smoke still not run here.
 
 - Synced main through `4738cbe` in this checkpoint; main changed none of this session's three docs. Branch-current smoke remains unrun; only added-line whitespace, ancestry and docs scope verified.
+
+### Latest checkpoint: OVR boundary follow-up
+- [OPEN; tentative preference] Tyler, Nov 2: airborne SWP missiles may disable/destroy on bubble contact ("maybe B"). Not approved.
+- [APPROVED] Tyler, Nov 2: cancel unlaunched SWP salvo remainder; passive SWP counter-missiles disabled during OVR.
+- [APPROVED] Tyler, Nov 2: existing NAM core outside; clip pull/siphon field overlapping bubble. Bubble continues pushing NAM away if it catches the core.
+- [APPROVED] Tyler, Nov 2: drones collapse onto player as OVR begins; drain/protection/redeployment not inferred.
+- [OPEN] Next batch: confirm tentative airborne SWP handling, cancelled-salvo economics, DRN collapse/resume/drain, and OVR clock outside aiming/interception timing clock. Remaining O-34–O-38 tuning and music queue still pending.

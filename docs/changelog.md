@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: OVR boundary follow-up
+[APPROVED] (Tyler, Nov 2): OVR cancels unlaunched SWP salvo missiles and disables passive interception; existing NAM remains outside with overlapping pull/siphon field clipped, and continued bubble contact pushes NAM away. Drones collapse onto the player on OVR entry. Airborne SWP disable-on-contact remains [OPEN], only a tentative "maybe B". Refunds, already-airborne counter-missiles and DRN drain/protection/redeployment remain open. Documentation only.
+
 ## November 2, 2026: OVR aim countdown, expansion and rapid interception
 [APPROVED] (Tyler, Nov 2): Monolith exposed core extremely fragile. Omniversal-unlocked OVR aiming uses 0.5% simulation speed and countdown advances at that speed; duration value unchanged, real-time expiry prolonged. Bubble expands from zero at player centre; new SWP projectiles do not fire and must not overlap it. NAM outruns expansion, described as propelled outward with extra speed if needed; other boundary cases remain open. SWP interception cancels a strike on offscreen interceptor arrival with ~0.2 s maximum travel, then amber→green feedback; exact clock/stages remain open. Documentation only.
 
