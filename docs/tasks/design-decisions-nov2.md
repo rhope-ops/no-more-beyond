@@ -17,4 +17,8 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 `git fetch origin` and confirm `git merge-base --is-ancestor origin/main HEAD`; `git diff --check`; smoke (`.venv/run_smoke.py`) must still pass. Docs only, so equiv/bench are not needed. Never force-push.
 
 ## Running summary
-(empty)
+- [APPROVED] Tyler, Nov 2: SLC Force/PWR policy B — retain damage, travel-range and explosion-radius gains through 10 ranks, with no restored retired geometry caps. Exact gains remain editor-owned; engine safety budgets unchanged.
+- Session preference: batch several related questions per response; record only explicit answers.
+- [OPEN] Next batch: SWP/NAM/CLR Force policies, NAM migration wording/hold, Delta P role and GEN/AUX cycle ownership. All later queue items remain open.
+- Remote branch created from main at `0fa989ca93fab7ac6807c515b7c64b47507773a7`. Local fetch failed (`.git/FETCH_HEAD`: permission denied); use GitHub APIs and verify main ancestry before branch writes. No local game/card files edited.
+- Validation limitation: local checkout is older than the remote branch. A local smoke run cannot validate current main; Claude must run branch-current smoke before merge. No equivalence or performance claim.
