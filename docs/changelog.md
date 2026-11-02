@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: SWP timing endpoints and normal boundary blast
+[APPROVED] (Tyler, Nov 2): SWP launch instantaneous, ascent extremely fast; provisional 1.5–2 s delay measured from disappearing offscreen to impact in simulation time. Supersedes instant-versus-short-burst OPEN choice. At OVR contact, normal damaging missile explosion occurs there and replaces intended ground impact; no duplicate ground blast. Interior blast reach/exact geometry remain OPEN. Docs only; smoke/artillery matrix/interceptor FPS tests not run.
+
 ## November 2, 2026: SWP return delay and OVR contact explosion
 [APPROVED provisional tuning] (Tyler, Nov 2): active return/strike delay ~1.5–2 s so targeted units cannot move far. [APPROVED] descending simulation-speed missiles explode on contact whether OVR expansion reaches them or they reach a fully expanded bubble. Initial ascent's fast clearance remains distinct. Exact timing clock/endpoints, contact geometry, explosion damage/interior effects and scheduled ground-impact accounting OPEN; no new card values or damage behavior inferred. Docs only; smoke/artillery matrix/interceptor FPS profiling not run.
 

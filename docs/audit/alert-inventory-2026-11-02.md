@@ -110,12 +110,12 @@ This is the current consolidated decision view. IDs are stable references, **not
 - Boss/Mega emergence spans all four seconds while warnings flash, not a separate warning stage followed by emergence.
 - Active SWP launches/ascent clear bubble formation too quickly for overlap; after going out of sight, missiles take time to return, with upgradeable return speed. Counter-missiles likewise clear formation; OVR still slows their simulation outside the bubble and they continue interception. No new SWP launches during OVR. Earlier tentative destroy-on-contact is superseded.
 - **[APPROVED correction — Tyler, Nov 2]** Passive DRN resumes automatically at OVR end; active DRN requires manual input. Supersedes manual passive restart; no passive restart control/fee added.
-- Latest return delay/contact rule is recorded below; phase speeds, contact-explosion effects/accounting and visual warning/door choreography remain OPEN. No gameplay or numeric card changes.
+- Latest return delay/contact rule is recorded below; phase/upgrade values, interior blast reach/exact contact geometry and visual warning/door choreography remain OPEN. No gameplay or numeric card changes.
 
 ### SWP return timing and OVR contact — Tyler, Nov 2
-- **[APPROVED provisional tuning]** Return/strike delay approximately 1.5–2 s, to prevent targeted units moving far. Exact timing endpoints and clock remain OPEN; no per-rank values selected.
+- **[APPROVED provisional tuning]** Return/strike delay approximately 1.5–2 simulation seconds from disappearing offscreen to impact, to prevent targeted units moving far. Launch instantaneous, ascent extremely fast; no extra 0.2 s burst selected. No per-rank values authored.
 - **[APPROVED]** Descending missiles move slowly at simulation speed outside OVR. If expanding bubble reaches a descending missile, it explodes on contact. If descending missile reaches fully expanded bubble, it also explodes on contact. Initial rapid ascent still clears bubble formation; it does not confer return-leg immunity.
-- Explosion damage/radius/interior effects, remaining scheduled ground-impact accounting and exact contact geometry remain OPEN. Do not invent a second blast, player damage, or automatic ground-impact cancellation.
+- **[APPROVED — Tyler, Nov 2]** Normal damaging missile explosion at OVR contact replaces the intended ground impact; normal damage/radius rules, no second ground explosion. Interior blast reach and exact contact geometry OPEN; no new player-damage rule inferred.
 - This resolves the earlier question-only checkpoint: return is descent toward selected SWP ground area, with contact response now explicitly chosen.
 
 ### Latest unanswered alert questions

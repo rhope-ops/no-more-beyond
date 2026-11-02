@@ -152,3 +152,10 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 - [OPEN] contact blast damage/radius/interior effect, exact contact geometry and whether scheduled ground-impact accounting transfers/cancels. No player damage/duplicate blast/ground cancellation inferred.
 - Prior return-question-only checkpoint superseded. Next related batch can settle return timing clock/endpoints, contact-explosion effects/accounting, then remaining O-34–O-38. No repeat of ascent/DRN/intelligence/alert-clock decisions.
 - Docs only; stable #1–50, whitespace/scope/main ancestry checks. Current-branch smoke NOT run; artillery matrix and interceptor processing/FPS profiling PENDING.
+
+### Latest checkpoint: instant launch / offscreen-to-impact clock / normal contact blast
+- [APPROVED] Tyler, Nov 2: instantaneous SWP launch, extremely fast ascent out of sight. Provisional 1.5–2 s is offscreen-to-impact in simulation time, not input-to-impact. Prior ~0.2 s/instant cadence choice resolved in favor of instant.
+- [APPROVED] missile produces normal damaging explosion at OVR contact, replacing intended ground impact. No second ground blast. Interior blast reach/contact geometry and numeric phase/upgrade values remain OPEN; no special player damage inferred.
+- User requests bulk questions and estimated percentage left across design doc. Register has 42 broad entries; includes partially answered decisions, tests/editor work, suspended opening and concurrent audio lane. Any percentage is a rough discussion-work estimate, not item-completion or implementation coverage. Do not treat all 42 as untouched or resolved entry rows as automatically closed.
+- Next bulk batch: NAM O-37 fuel-to-blast scaling, size/extraction resistance, fuse relationship, elite regeneration delay anchor and Mythic overlap/detonation scheduling. Read relevant NAM sheet; record only answers, no rank values. Artillery endpoint tuning still awaits requested build matrix; music remains Claude audio lane.
+- Docs-only stable #1–50, whitespace/scope/main ancestry checks; current-branch smoke NOT run; artillery matrix and interceptor FPS profiling PENDING.
