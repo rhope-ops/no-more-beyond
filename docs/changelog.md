@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: new soundtrack in game
+Tyler: runs play Core Collapse (newest), Kaleidoscope or Tidal Dominion; Indivisible plays Siege Mind. Old soundtrack files, the boss stinger and superseded song versions deleted. §14 Soundtrack and O-23 updated.
+
 ## November 2, 2026: aiming speed 0.5%
 Tyler: try 0.5% for the aiming slowdown. `GAME.shared.chrono.scale` = 0.005 (v50).
 

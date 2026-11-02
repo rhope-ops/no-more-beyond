@@ -4,7 +4,7 @@
   "title": "Kaleidoscope",
   "revision": "r3-simple-motif-draft",
   "parentRevision": "r2-harmonic-draft",
-  "status": "draft",
+  "status": "published",
   "bpm": 160,
   "bars": 32,
   "sampleRate": 44100,
@@ -507,5 +507,9 @@
     "deadband": 0.05,
     "holdSeconds": 1.5
   },
-  "notes": "Final requested layer retry. Only theme changed. Supporting assets remain byte-identical. Not approved until Tyler listens."
+  "notes": "Final requested layer retry. Only theme changed. Supporting assets remain byte-identical. Not approved until Tyler listens.",
+  "publication": {
+    "previousRevision": null,
+    "note": "Tyler, Nov 2: in-run rotation."
+  }
 }

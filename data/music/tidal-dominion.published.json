@@ -4,7 +4,7 @@
   "title": "Tidal Dominion",
   "revision": "r1-audition",
   "parentRevision": null,
-  "status": "draft",
+  "status": "published",
   "bpm": 168,
   "bars": 48,
   "sampleRate": 44100,
@@ -507,5 +507,9 @@
     "deadband": 0.05,
     "holdSeconds": 1.5
   },
-  "notes": "Original 48-bar layered audition: tides, gas-giant clouds, gravity and ancient alien awe. No horns or samples. Not a game-published revision."
+  "notes": "Original 48-bar layered audition: tides, gas-giant clouds, gravity and ancient alien awe. No horns or samples. Not a game-published revision.",
+  "publication": {
+    "previousRevision": null,
+    "note": "Tyler, Nov 2: in-run rotation."
+  }
 }

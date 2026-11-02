@@ -1,6 +1,6 @@
 /* Shared tactical optics: hard teal vectors, quiet translucent interiors, local bloom. */
 const OPTICS={edge:'#bce7e4',inner:'#54b8ce',back:'#142d38',fill:'#167a9c18',hot:'#effff7',hostile:'#e9624b',artillery:'#ff384f'};
-let convergenceProbeArt=null,convergenceProbeReady=typeof Image==='undefined',bossMusicStinger=null,bossStingerActive=false;
+let convergenceProbeArt=null,convergenceProbeReady=typeof Image==='undefined';
 function vectorStroke(path,width=2,color=OPTICS.edge){const z=1/cameraZoom;path();ctx.strokeStyle=OPTICS.back;ctx.lineWidth=(width+2.8)*z;ctx.stroke();ctx.strokeStyle=color;ctx.lineWidth=width*z;ctx.stroke();}
 function vectorTicks(x,y,r,a=0,half=Math.PI,count=8){const z=1/cameraZoom;ctx.beginPath();for(let i=0;i<=count;i++){const q=a-half+half*2*i/count,c=Math.cos(q),s=Math.sin(q);ctx.moveTo(x+c*(r-4*z),y+s*(r-4*z));ctx.lineTo(x+c*(r+4*z),y+s*(r+4*z));}ctx.strokeStyle=OPTICS.edge;ctx.lineWidth=.9*z;ctx.stroke();}
 
@@ -48,9 +48,6 @@ function installConvergenceArt(){
   // v29 Overcharge doubles damage only, never geometry or count.
  const node=SKILLS.find(q=>q.id==='r_vector1');if(node)node.description='SLC arrival power increases by 20%. Shadows remain exclusive to Legion.';
  $('start').onclick=start;$('again').onclick=start;
- // All manual aiming filters the soundtrack without altering its pitch.
- const music=RingMusic.prototype.sync;RingMusic.prototype.sync=function(dt){music.call(this,dt);if(bossMusicStinger&&bossStingerActive){bossMusicStinger.volume=.28*(meta.settings.musicVolume??.8);if((state==='play'||state==='finale')&&!developerPaused){if(bossMusicStinger.paused)bossMusicStinger.play()?.catch(()=>{});}else bossMusicStinger.pause();}if(this.filter&&audioCtx)this.filter.frequency.setTargetAtTime(chronoActive()?3400:18000,audioCtx.currentTime,.12);};
- if(typeof Audio!=='undefined'){bossMusicStinger=new Audio('audio/07_boss_stinger.ogg');bossMusicStinger.preload='metadata';bossMusicStinger.onended=()=>bossStingerActive=false;}
  
 }
 
@@ -59,7 +56,7 @@ function drawConvergencePrimeMarkers(){
 }
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
-function startAfterConvergenceArt(){bossStingerActive=false;bossMusicStinger?.pause();if(state==='play'&&ringRank('vector1'))p.slicePower*=1.2;}
+function startAfterConvergenceArt(){if(state==='play'&&ringRank('vector1'))p.slicePower*=1.2;}
 
 /* recycle() steps from this module (formerly a wrapper layer); called in order by recycle(). */
 function recycleBeforeConvergenceArt(list,i,pool){if(list===enemies&&list[i].hp<=0)maybeConvergencePowerup(list[i]);}

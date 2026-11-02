@@ -619,7 +619,8 @@ A cohesive technological identity with weight that does not become tiring. BMR k
 > * A new intensity tier joins with each boss appearance (§2), peaking at the 15:00 final boss. Use stems, transitions and event-driven layering so the player never hears a short loop.
 > * During pause and card selection, a muted compatible loop continues.
 > * The prototype "The Last Circuit" (128 BPM) is not approved and does not constrain the direction.
-> * Tiered playback with placeholder tracks and a boss stinger is in the game; the original score replaces the placeholders.
+> * **[BUILT, Tyler Nov 2]** In-run music is GPT's layered score (`system-music.js` + `music/`). Each run plays one random track: Core Collapse (newest revision, Collapse surge), Kaleidoscope or Tidal Dominion. Layers follow aggression, Chrono, pause and cards. When Indivisible finishes emerging, the run track fades and **Indivisible: Siege Mind** takes over. The old placeholder tracks, the boss stinger and the superseded song versions are deleted. Music volume 0 loads nothing.
+> * Still open (O-23): full-length development (current loops are 33–98 s), roles for Jovian Mass, Great Red Silence and Celestial Ascendant, and a boss-emergence passage.
 
 ### Skill-tree audio [OPEN O-24]
 A sharp metallic tick on hover, fuller confirmation on purchase and a stronger keystone variant.
@@ -691,7 +692,7 @@ The only place an open question is written. Inline tags point here by ID.
 | O-19 | Indivisible tuning | Intelligence thresholds, arena-contraction curve, unavoidable-damage timing/grace period, attack roster, shield rules and auras require experimentation against §11. |
 | O-20 | Reactor Surge | Whether it stays. |
 | O-22 | HUD review | Compare the Tactical Neon HUD against the approved preview (variant A) on a real device; LVL/EXP meaning is resolved in §13; real-device visual review remains. |
-| O-23 | Score | The original score is not delivered. |
+| O-23 | Score | Rotation and boss score chosen (§14, Nov 2). Open: full-length development, roles for the other three songs, emergence passage, per-boss intensity tiers. |
 | O-24 | Skill-tree audio | Not built. |
 | O-25 | Fallback order | The code trims cosmetics, then cuts the population limit directly; internal resolution is not in that loop. Revisit after the real-device benchmark (plan step 3). |
 | O-26 | Card count | The visual review has 61 designs (44 active, 17 catalog-only); revision 34 checks cover 45 definitions; the Card Editor has 61 cards (44 active). Reconcile. |

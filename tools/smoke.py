@@ -35,7 +35,7 @@ def serve():
 
 # Keep the player alive, NVN full, cooldowns short and a ring of tough probes nearby.
 SETUP = """() => {
-  sound = false;
+  sound = false; meta.settings.musicVolume = 0;  // music has its own check (tests/music); keeps decode off the weapon timing
   start(); drop = 0;
   if (typeof openingDraftPending !== 'undefined') openingDraftPending = false;
   need = Infinity;
