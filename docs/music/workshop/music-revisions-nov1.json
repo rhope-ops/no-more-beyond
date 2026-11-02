@@ -1,0 +1,8627 @@
+{
+  "result": "PASS",
+  "baselineCommit": "5057d6555899512eab3e0a604b104ee5908e5a39",
+  "changedLayers": {
+    "core-collapse": "aggression only",
+    "kaleidoscope": "theme only; renamed from Isolation"
+  },
+  "preservedSections": [
+    {
+      "song": "core-collapse",
+      "layer": "drums",
+      "file": "drums-0-d3a30ec1367a.flac",
+      "sha256": "d3a30ec1367aa6d168be56d9fe2930fc04b966801313e7f2f5c683fc85828cb5"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "bass",
+      "file": "bass-0-26d711030721.flac",
+      "sha256": "26d7110307219c279141bd4b1d8ea2b4829cf83cde0c048f379e3a8093ec6084"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "harmony",
+      "file": "harmony-0-efd16369657b.flac",
+      "sha256": "efd16369657b605ceaf9132d3ffeaa5445518474206b16463683d02b9d415998"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "theme",
+      "file": "theme-0-bce2fafc2cf1.flac",
+      "sha256": "bce2fafc2cf181b01d70cdd9bc29c87e1bd084a4bcff93f797ed66bb7aa818c6"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "drive",
+      "file": "drive-0-9e001cc660ba.flac",
+      "sha256": "9e001cc660ba9df491dc51a92f57676e185da2e3855b353e181a8bd9c1d6c1cc"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "space",
+      "file": "space-0-4ef238603dcb.flac",
+      "sha256": "4ef238603dcb6647458f3dba3c951eef5823e50e7c80faab810070fac09ad906"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "drums",
+      "file": "drums-1-4279d0c4a0fa.flac",
+      "sha256": "4279d0c4a0fa7552049ca1f08717f827290233d96538893947d2df9e95d04485"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "bass",
+      "file": "bass-1-02015e7397f4.flac",
+      "sha256": "02015e7397f4f692b607f6b5d0ebf9b9e372de306ed75c119046529e863d1ceb"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "harmony",
+      "file": "harmony-1-bfabd33a7a6f.flac",
+      "sha256": "bfabd33a7a6f56e220fc3ee5198e6031d18e025ecfa2c83a81263b922a01513c"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "theme",
+      "file": "theme-1-543aab23925f.flac",
+      "sha256": "543aab23925f4ac99a7e1cbe1c4643c154227fd3254140f15f1a9c73919711af"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "drive",
+      "file": "drive-1-e33c4d6a8c93.flac",
+      "sha256": "e33c4d6a8c93083a544834796a162d17594dd5497821ec69182487b114d6ae96"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "space",
+      "file": "space-1-22bffc90fa59.flac",
+      "sha256": "22bffc90fa5936c7b00d38bc1a8dac7be9425d65e1c5b0a9ed8f98fa5fa62258"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "drums",
+      "file": "drums-2-3eaab2e9a894.flac",
+      "sha256": "3eaab2e9a894a22637503a7bad2d4b8659e817406273acfd3e3a440a31c15609"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "bass",
+      "file": "bass-2-dfc0ce9bf9fd.flac",
+      "sha256": "dfc0ce9bf9fd053d9abdaf794b42d930e5095b3559bddad7396d28792865c9e0"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "harmony",
+      "file": "harmony-2-fb697324556f.flac",
+      "sha256": "fb697324556fe5b82032c1cdb67fb9086f59cf22a76b4acbc51b17b4db4936d9"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "theme",
+      "file": "theme-2-e93034549900.flac",
+      "sha256": "e930345499003b3139ab56dbbaa04e3cbadfb3e9d231c350b7cb053ff75d9fdd"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "drive",
+      "file": "drive-2-313a3945d130.flac",
+      "sha256": "313a3945d13002ab9fbda39f731c20009990f9737880b66e9e7a5429bef9bec3"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "space",
+      "file": "space-2-338c7c341d68.flac",
+      "sha256": "338c7c341d68b9fed22106eb9140f39c22d822a5d3ec2789caf59f18e6c9c397"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "drums",
+      "file": "drums-3-d3d51301d06f.flac",
+      "sha256": "d3d51301d06f1b6c2a860f9e12df64ee4e6c46fbe8d1c6e99759ec9fdabe5f5b"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "bass",
+      "file": "bass-3-bb27033cbc8c.flac",
+      "sha256": "bb27033cbc8c50d17d479d68f3fd713c94e450a131c8b37784b3019b45e138c0"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "harmony",
+      "file": "harmony-3-26a4b3512a73.flac",
+      "sha256": "26a4b3512a732af9a1e935dcdb5235e14e26b886056d1450d1e1eb80434b980d"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "theme",
+      "file": "theme-3-620240a74e23.flac",
+      "sha256": "620240a74e235f600c7a4eaeeb446dff418f8565d29666d8f888479607afa1dc"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "drive",
+      "file": "drive-3-fe9659a44156.flac",
+      "sha256": "fe9659a44156a962a80f53a184b7b12e4feb04bf8acc3bdb335d2a3cdf973102"
+    },
+    {
+      "song": "core-collapse",
+      "layer": "space",
+      "file": "space-3-ed504a6f7df6.flac",
+      "sha256": "ed504a6f7df64b753b5af114b671018bfe1b48dcf19c195e4ae02726e6f5306b"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "drums",
+      "file": "drums-0-edcd30fd656a.flac",
+      "sha256": "edcd30fd656a060fac6b6efc0eb149b066e7dda704afb5941dc0618d5b5f2359"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "bass",
+      "file": "bass-0-571149fd77f2.flac",
+      "sha256": "571149fd77f231f07814be4fdf514784e108b54adfff4e90a6bb617602a5c8ea"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "harmony",
+      "file": "harmony-0-927e8c7b4824.flac",
+      "sha256": "927e8c7b482486bbaab97f3c805d7fdc45a0169dc16037a9214a798c7aea16f9"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "aggression",
+      "file": "aggression-0-0bf6f9a8e20b.flac",
+      "sha256": "0bf6f9a8e20b7c64a6f68ee5f7e75903875b12925cb2b720d9bd1e9cbec1a160"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "drive",
+      "file": "drive-0-e2957053d523.flac",
+      "sha256": "e2957053d5233093228afa5aff4c69cb45141a685be7ca9b782694cfb8e97582"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "space",
+      "file": "space-0-439b1a4389a7.flac",
+      "sha256": "439b1a4389a763d956d6d2b96b136980b2835baf96e336261b5400f8b65b387c"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "drums",
+      "file": "drums-1-fb34380bfeb8.flac",
+      "sha256": "fb34380bfeb862f95d410594987977f849b75ce235449a95f316f0878ea34231"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "bass",
+      "file": "bass-1-18f7cff46cd7.flac",
+      "sha256": "18f7cff46cd7b775a257771ba36f621edeba346436b642650fc343e654f1ec8f"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "harmony",
+      "file": "harmony-1-bfb2c9a9eabf.flac",
+      "sha256": "bfb2c9a9eabf859d5a7197b9e57e2f3f19dd236a6cc362ac428bb7a18aad3313"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "aggression",
+      "file": "aggression-1-72deee81e5d3.flac",
+      "sha256": "72deee81e5d365641cdc34e9862b57678e5dfd41828e3b9d54bb2922fe3f2c56"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "drive",
+      "file": "drive-1-3e089d0cdc2b.flac",
+      "sha256": "3e089d0cdc2b18e5ae95a6a2978587a2c898714d23e43fbe9b4683110385ba3b"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "space",
+      "file": "space-1-9a865c1d683c.flac",
+      "sha256": "9a865c1d683c05d0840a9a006a9f9142b0ae3e895d3468db83f017ed45db11ab"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "drums",
+      "file": "drums-2-c7e9d75d6313.flac",
+      "sha256": "c7e9d75d63134278fb13df6366e05e9f5f8ec0147465c976f0db5c52af7c66f7"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "bass",
+      "file": "bass-2-571149fd77f2.flac",
+      "sha256": "571149fd77f231f07814be4fdf514784e108b54adfff4e90a6bb617602a5c8ea"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "harmony",
+      "file": "harmony-2-927e8c7b4824.flac",
+      "sha256": "927e8c7b482486bbaab97f3c805d7fdc45a0169dc16037a9214a798c7aea16f9"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "aggression",
+      "file": "aggression-2-f3d81adf46b9.flac",
+      "sha256": "f3d81adf46b9973e85726d88800d079f574bd2bf7b5343fc1321c970e83687d8"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "drive",
+      "file": "drive-2-91d2e519998b.flac",
+      "sha256": "91d2e519998ba26513ace24ea6f02b85dcf18732ffcb3b8dd9acb2ff98b13b9c"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "space",
+      "file": "space-2-8c979241da83.flac",
+      "sha256": "8c979241da830b27d10b332bbcb11f66948d6453716cba300a1fe6536c11afa8"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "drums",
+      "file": "drums-3-55d7fd742e3f.flac",
+      "sha256": "55d7fd742e3f0293fa267c340246797379db527397a42dce12665afc8e3d88ee"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "bass",
+      "file": "bass-3-18f7cff46cd7.flac",
+      "sha256": "18f7cff46cd7b775a257771ba36f621edeba346436b642650fc343e654f1ec8f"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "harmony",
+      "file": "harmony-3-bfb2c9a9eabf.flac",
+      "sha256": "bfb2c9a9eabf859d5a7197b9e57e2f3f19dd236a6cc362ac428bb7a18aad3313"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "aggression",
+      "file": "aggression-3-0ea42d7e077e.flac",
+      "sha256": "0ea42d7e077e5ac135c7eff50f1ae2d55d418b1b1e9e4175d5be0b39c6b3e42a"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "drive",
+      "file": "drive-3-7b6ec5bf4626.flac",
+      "sha256": "7b6ec5bf4626085d88a62aada9c38c7a6a95e11617a715630742d0cc37a5e749"
+    },
+    {
+      "song": "kaleidoscope",
+      "layer": "space",
+      "file": "space-3-9a10189f727a.flac",
+      "sha256": "9a10189f727a349456b63f8baff639eca21f85b2cc2358c5ba707cc286ede266"
+    }
+  ],
+  "encodedFilesVerified": [
+    {
+      "file": "audio/music/core-collapse/r3-phrase-draft-aggression-0-1e78738abaa5.flac",
+      "sha256": "1e78738abaa529be83a4a9d63fa206214a584a68b4eda944ed9acffaf5985cd4",
+      "frames": 1085538,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/core-collapse/r3-phrase-draft-aggression-1-a66f35d1513c.flac",
+      "sha256": "a66f35d1513c54ea4135dc68fb15af97dddebe5bd5ad2ce26f5792fb16ddb4f4",
+      "frames": 1085539,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/core-collapse/r3-phrase-draft-aggression-2-7ff57cead96b.flac",
+      "sha256": "7ff57cead96b890b810be83850fcfca8fe6c7ce03c1e6dca1a70200bf088a5fc",
+      "frames": 1085539,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/core-collapse/r3-phrase-draft-aggression-3-2407cd819c29.flac",
+      "sha256": "2407cd819c29087c4f6eb0cb9d857f7fe27aa2d5cadbdc39fa60e11e3778be9a",
+      "frames": 1085538,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/kaleidoscope/r2-harmonic-draft-theme-0-2beb002d0f22.flac",
+      "sha256": "2beb002d0f2235dbbd30732abbda850872bbc20920cf36ac93780303a12fe5af",
+      "frames": 529200,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/kaleidoscope/r2-harmonic-draft-theme-1-ae7e03e01282.flac",
+      "sha256": "ae7e03e012823f3d4836879caa2ca0ac9fa781caaadb9bb17642eda4bc96921b",
+      "frames": 529200,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/kaleidoscope/r2-harmonic-draft-theme-2-2beb002d0f22.flac",
+      "sha256": "2beb002d0f2235dbbd30732abbda850872bbc20920cf36ac93780303a12fe5af",
+      "frames": 529200,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/kaleidoscope/r2-harmonic-draft-theme-3-ae7e03e01282.flac",
+      "sha256": "ae7e03e012823f3d4836879caa2ca0ac9fa781caaadb9bb17642eda4bc96921b",
+      "frames": 529200,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/drums-0-7bd2e753dbde.flac",
+      "sha256": "7bd2e753dbde48edced60d14796917aa0ba4c261f4db7b6c52f0702bbf907e33",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/drums-1-7d1f29af891e.flac",
+      "sha256": "7d1f29af891e52a32990e5bbfac2d194316982eb208c6bb7661964972e48bd57",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/drums-2-f0147ac50f66.flac",
+      "sha256": "f0147ac50f66775d8c57f86dad64fbd72dc65b18c4287eb53156def8b0ac7e23",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/drums-3-f59fcda4b7e5.flac",
+      "sha256": "f59fcda4b7e53823e83bd5ce542c96e5db39cfe46c19020ccb33966dc17d14f0",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/bass-0-f5495721fd5b.flac",
+      "sha256": "f5495721fd5bdaa480eeb37fc67a67b47582aee399e914fb7aff76b01c8e1e60",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/bass-1-5a5258dc3586.flac",
+      "sha256": "5a5258dc3586ef88b218b058d00815737651bde35d0d33045e3e7c1ff281010c",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/bass-2-1f2411bf7355.flac",
+      "sha256": "1f2411bf735525ffd20a7276d2bbc253f243cfb7318e5bfa02c4f88c28dc94c9",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/bass-3-13ac1728fb07.flac",
+      "sha256": "13ac1728fb074700c279062abd0f2fa67ab3a85cf89be1a47058af93e497b09b",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/harmony-0-10ea9f167074.flac",
+      "sha256": "10ea9f167074e4346a52329165355c995858ef966c7ba8e7b648117d8a5cd9de",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/harmony-1-654c12c3da92.flac",
+      "sha256": "654c12c3da92d2978225ba69b59ed767f159617c710a5729499437814ed1468a",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/harmony-2-654c12c3da92.flac",
+      "sha256": "654c12c3da92d2978225ba69b59ed767f159617c710a5729499437814ed1468a",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/harmony-3-654c12c3da92.flac",
+      "sha256": "654c12c3da92d2978225ba69b59ed767f159617c710a5729499437814ed1468a",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/theme-0-405468a2eca0.flac",
+      "sha256": "405468a2eca02326e6431750a9015fac811d7e895cfbe41f3ac7ea2c9e6d16e7",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/theme-1-9c5d54f23fe0.flac",
+      "sha256": "9c5d54f23fe05784a655241e07626257237b887b88281bdebe506694baadf385",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/theme-2-ba9bc1365b19.flac",
+      "sha256": "ba9bc1365b19677a4fbb1443a1751344683911974c434a0f4cfd7ac96529ec45",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/theme-3-2a32a4622604.flac",
+      "sha256": "2a32a4622604b35c50762709df1b00fe9c642d09f633ae4039439e2315b45411",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/aggression-0-95b125ef7b34.flac",
+      "sha256": "95b125ef7b34b5727b65732121863cd5bf0293aa0dbef4f6fe71c65bcad5b1f3",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/aggression-1-cfd9049ca462.flac",
+      "sha256": "cfd9049ca46224a1371b91b06413b626bbb94c9fc9fd8966b407f206d6c860b3",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/aggression-2-e628f0776ae0.flac",
+      "sha256": "e628f0776ae0daafe5347d0e3e40c3f64facc84ac79834acde4cc82de66e87bb",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/aggression-3-20d66cff99bd.flac",
+      "sha256": "20d66cff99bdd77dca0e75f52b64043bad6b4df01a8df81a6d2ea25627906cab",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/drive-0-0ca20ff58e92.flac",
+      "sha256": "0ca20ff58e92abcd79115669d467f8fb19665b417a4a21f79b8f85d81e27ab49",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/drive-1-5952655ad48b.flac",
+      "sha256": "5952655ad48b0e285d160891eb323bbb2f3f57f03ccad4c4ca950770ae025eb7",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/drive-2-78610ad0095d.flac",
+      "sha256": "78610ad0095db8af961fd4c2c88f2d0e9afbc4b52907ea1a1eafa9d9ce56d630",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/drive-3-59a9d3d43800.flac",
+      "sha256": "59a9d3d4380000cb8567cd2818647e4202c6401cadc520e30952f9aca1fb9315",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/space-0-864bf25f7af0.flac",
+      "sha256": "864bf25f7af08f384132a2acb1f3a2fdec22653e4a76c31e0eda31817cdb4d25",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/space-1-d8d954c09d4e.flac",
+      "sha256": "d8d954c09d4e5ef3468901dec25edd91b4f791b0dbad6f070c8c37baeaa9a560",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/space-2-2bf6698ef7df.flac",
+      "sha256": "2bf6698ef7df7a0b5bfa9e422a53ac3175bee000a5a74b07855105d86aa3db90",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/tidal-dominion/space-3-922342dede6e.flac",
+      "sha256": "922342dede6e9293283b6c3851b4d2a77cdfd0486e8768a76f189ffc172c94b0",
+      "frames": 756000,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\core-collapse-reworked-drums.flac",
+      "sha256": "858b355620ecfc9bb9b18a546fae76a1507faaaf15b2d4d33ad30b304758eec3",
+      "frames": 4342154,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\core-collapse-reworked-bass.flac",
+      "sha256": "f068258dd78ff26970d262ec0373931ab99881aff77279c45b9ebfad9b5e7c40",
+      "frames": 4342154,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\core-collapse-reworked-harmony.flac",
+      "sha256": "b8c9f6d95deb49440d45f573bfbc5340739f45d5dabd85e0ef7133f8ea5bfa6d",
+      "frames": 4342154,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\core-collapse-reworked-theme.flac",
+      "sha256": "a8dd44c1ebc87a84032ec475d2c66df9747620804f7f332d0bc71ee614223bcc",
+      "frames": 4342154,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\core-collapse-reworked-aggression.flac",
+      "sha256": "3c78e4cdb86393c74c3c8a5ed964c66d1168176f9d33370d6a3ae153bb97d6db",
+      "frames": 4342154,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\core-collapse-reworked-drive.flac",
+      "sha256": "d257347bbda9baf0f6cb0dc81f8b4c4c0bfcaf82282cb2e25c892cd917336b51",
+      "frames": 4342154,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\core-collapse-reworked-space.flac",
+      "sha256": "e60e82346ca03cd8ce1a11d9db36e81a47e96797edcd223aef9c1e806d6869a4",
+      "frames": 4342154,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\kaleidoscope-harmonic-drums.flac",
+      "sha256": "27aee0bbe78997be1e75c2ae56abacb6db243a3b0f49ecf5eda1474dd2ff04d5",
+      "frames": 2116800,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\kaleidoscope-harmonic-bass.flac",
+      "sha256": "5ede2dc20d06378bcbe659cb3db2128d508ad7585b85c33992ea3599ef4ed6cd",
+      "frames": 2116800,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\kaleidoscope-harmonic-harmony.flac",
+      "sha256": "988b6833c2af7a1a025e288434a823650d9271586b1444de9664d312023382d2",
+      "frames": 2116800,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\kaleidoscope-harmonic-theme.flac",
+      "sha256": "e6c3570fc546a4af00e6aafaf1cd1a4ec1aa9ff9be72dfdd89fdc91d26ddbe25",
+      "frames": 2116800,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\kaleidoscope-harmonic-aggression.flac",
+      "sha256": "6e816e1dda251d5a36e85998b2e311008854ccb182c161d8906d0988cc29d7a0",
+      "frames": 2116800,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\kaleidoscope-harmonic-drive.flac",
+      "sha256": "91217db0214677bd97ccb6d486832a9564af82173123cd5c083bd031af391faa",
+      "frames": 2116800,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\kaleidoscope-harmonic-space.flac",
+      "sha256": "20acedca4ccb98320ba4b1414c080920e617f1f7bb8efb3aa4c4310934ebf46e",
+      "frames": 2116800,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\tidal-dominion-audition-drums.flac",
+      "sha256": "4e26bacf68b3fa4f0fd51873becfec132d56ad76a03dc721d8212cb62e181fe1",
+      "frames": 3024000,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\tidal-dominion-audition-bass.flac",
+      "sha256": "c51a384e93ef1e1aad0681600bd1f5930e23b466f64a1da883be684beea82dfe",
+      "frames": 3024000,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\tidal-dominion-audition-harmony.flac",
+      "sha256": "839fc249aa333b1b6f503bdb72dbdb701c26503c6c5414b009c647d5b9015069",
+      "frames": 3024000,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\tidal-dominion-audition-theme.flac",
+      "sha256": "3496aa495b3c72689676469393e46c8b9467a0df30c3a3506ad14ce7115699fe",
+      "frames": 3024000,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\tidal-dominion-audition-aggression.flac",
+      "sha256": "c1dcc4c6db0d91520a7efd25bf76b32ba98292fca7f8c3779342c25548b49fa4",
+      "frames": 3024000,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\tidal-dominion-audition-drive.flac",
+      "sha256": "6cf9f400c21da9a9de2ee5b0b532e0e2af11efc90428b5c812ce1b1c570fcc6b",
+      "frames": 3024000,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\tidal-dominion-audition-space.flac",
+      "sha256": "34bc3b8fe596085af8cc16c45c0aff1a27d414c71b1c741498494f8317a7f4d9",
+      "frames": 3024000,
+      "channels": 2
+    }
+  ],
+  "mixes": {
+    "core-collapse": {
+      "peak": 0.8040815376336934,
+      "rmsDbfs": -17.710318914422718
+    },
+    "kaleidoscope": {
+      "peak": 0.83367919921875,
+      "rmsDbfs": -18.069955825805664
+    },
+    "tidal-dominion": {
+      "peak": 0.819976806640625,
+      "rmsDbfs": -16.590553283691406
+    }
+  },
+  "events": [
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 0.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 0.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 67,
+      "beat": 1.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 1.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 3,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 3,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 67,
+      "beat": 4.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 4.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 6,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 6,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 7.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 7.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 8.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 8.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 67,
+      "beat": 9.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 9.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 11,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 11,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 67,
+      "beat": 12.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 12.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 14,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 14,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 15.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 15.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 16.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 44,
+      "beat": 16.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 17.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 17.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 19,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 19,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 20.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 20.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 22,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 22,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 23.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 44,
+      "beat": 23.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 24.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 44,
+      "beat": 24.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 25.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 25.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 27,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 27,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 28.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 28.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 30,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 30,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 31.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 44,
+      "beat": 31.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 35.25,
+      "beats": 0.4,
+      "voice": "string",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 35.25,
+      "beats": 0.4,
+      "voice": "rounded",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 53,
+      "beat": 38.75,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 41,
+      "beat": 38.75,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 43.25,
+      "beats": 0.4,
+      "voice": "string",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 43.25,
+      "beats": 0.4,
+      "voice": "rounded",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 53,
+      "beat": 46.75,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 41,
+      "beat": 46.75,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 58,
+      "beat": 48.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 46,
+      "beat": 48.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 65,
+      "beat": 49.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 53,
+      "beat": 49.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 62,
+      "beat": 51,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 50,
+      "beat": 51,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 65,
+      "beat": 52.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 53,
+      "beat": 52.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 62,
+      "beat": 54,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 50,
+      "beat": 54,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 58,
+      "beat": 55.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 46,
+      "beat": 55.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 56.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 43,
+      "beat": 56.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 62,
+      "beat": 57.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 50,
+      "beat": 57.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 59,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 47,
+      "beat": 59,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 62,
+      "beat": 60.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 50,
+      "beat": 60.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 62,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 47,
+      "beat": 62,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 63.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 43,
+      "beat": 63.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 64.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 64.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 67,
+      "beat": 65.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 65.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 67,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 67,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 67,
+      "beat": 68.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 68.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 70,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 70,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 71.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 71.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 72.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 72.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 70,
+      "beat": 73.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 58,
+      "beat": 73.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 67,
+      "beat": 75,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 75,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 70,
+      "beat": 76.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 58,
+      "beat": 76.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 67,
+      "beat": 78,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 78,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 79.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 79.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 80.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 44,
+      "beat": 80.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 81.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 81.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 83,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 83,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 84.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 84.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 86,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 86,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 87.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 44,
+      "beat": 87.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 53,
+      "beat": 88.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 41,
+      "beat": 88.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 89.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 89.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 91,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 44,
+      "beat": 91,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 92.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 92.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 94,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 44,
+      "beat": 94,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 53,
+      "beat": 95.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 41,
+      "beat": 95.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 68,
+      "beat": 99.25,
+      "beats": 0.4,
+      "voice": "string",
+      "allowedChord": [
+        49,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 99.25,
+      "beats": 0.4,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 102.75,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        49,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 49,
+      "beat": 102.75,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 107.25,
+      "beats": 0.4,
+      "voice": "string",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 107.25,
+      "beats": 0.4,
+      "voice": "rounded",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 53,
+      "beat": 110.75,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 41,
+      "beat": 110.75,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 62,
+      "beat": 112.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 50,
+      "beat": 112.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 68,
+      "beat": 113.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 113.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 65,
+      "beat": 115,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 53,
+      "beat": 115,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 68,
+      "beat": 116.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 116.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 65,
+      "beat": 118,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 53,
+      "beat": 118,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 62,
+      "beat": 119.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 50,
+      "beat": 119.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 120.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 43,
+      "beat": 120.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 62,
+      "beat": 121.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 50,
+      "beat": 121.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 123,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 47,
+      "beat": 123,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 62,
+      "beat": 124.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 50,
+      "beat": 124.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 126,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 47,
+      "beat": 126,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 127.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 43,
+      "beat": 127.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 128.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 128.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 67,
+      "beat": 129.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 129.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 131,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 131,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 67,
+      "beat": 132.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 132.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 134,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 134,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 135.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 135.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 136.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 44,
+      "beat": 136.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 137.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 137.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 139,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 139,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 140.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 140.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 142,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 142,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 143.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 44,
+      "beat": 143.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 144.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 144.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 70,
+      "beat": 145.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 58,
+      "beat": 145.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 67,
+      "beat": 147,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 147,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 70,
+      "beat": 148.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 58,
+      "beat": 148.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 67,
+      "beat": 150,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 150,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 151.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 151.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 58,
+      "beat": 152.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 46,
+      "beat": 152.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 65,
+      "beat": 153.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 53,
+      "beat": 153.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 62,
+      "beat": 155,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 50,
+      "beat": 155,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 65,
+      "beat": 156.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 53,
+      "beat": 156.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 62,
+      "beat": 158,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 50,
+      "beat": 158,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 58,
+      "beat": 159.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 46,
+      "beat": 159.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        46,
+        50,
+        53
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 163.25,
+      "beats": 0.4,
+      "voice": "string",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 163.25,
+      "beats": 0.4,
+      "voice": "rounded",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 53,
+      "beat": 166.75,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 41,
+      "beat": 166.75,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 171.25,
+      "beats": 0.4,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 171.25,
+      "beats": 0.4,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 174.75,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 44,
+      "beat": 174.75,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 62,
+      "beat": 176.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 50,
+      "beat": 176.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 68,
+      "beat": 177.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 177.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 65,
+      "beat": 179,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 53,
+      "beat": 179,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 68,
+      "beat": 180.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 180.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 65,
+      "beat": 182,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 53,
+      "beat": 182,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 62,
+      "beat": 183.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 50,
+      "beat": 183.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        50,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 184.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 43,
+      "beat": 184.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 62,
+      "beat": 185.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 50,
+      "beat": 185.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 187,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 47,
+      "beat": 187,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 62,
+      "beat": 188.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 50,
+      "beat": 188.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 190,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 47,
+      "beat": 190,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 191.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 43,
+      "beat": 191.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 192.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 192.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 67,
+      "beat": 193.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 193.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 195,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 195,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 67,
+      "beat": 196.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 196.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 198,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 198,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 199.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 199.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 200.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 200.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 67,
+      "beat": 201.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 201.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 203,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 203,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 67,
+      "beat": 204.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 204.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 206,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 206,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 207.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 207.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        48,
+        51,
+        55
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 208.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 44,
+      "beat": 208.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 209.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 209.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 211,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 211,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 212.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 212.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 214,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 214,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 215.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 44,
+      "beat": 215.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        44,
+        48,
+        51
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 216.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 216.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 70,
+      "beat": 217.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 58,
+      "beat": 217.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 67,
+      "beat": 219,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 219,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 70,
+      "beat": 220.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 58,
+      "beat": 220.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 67,
+      "beat": 222,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 222,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 63,
+      "beat": 223.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 51,
+      "beat": 223.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        51,
+        55,
+        58
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 60,
+      "beat": 227.25,
+      "beats": 0.4,
+      "voice": "string",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 48,
+      "beat": 227.25,
+      "beats": 0.4,
+      "voice": "rounded",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 53,
+      "beat": 230.75,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 41,
+      "beat": 230.75,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        41,
+        44,
+        48
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 68,
+      "beat": 235.25,
+      "beats": 0.4,
+      "voice": "string",
+      "allowedChord": [
+        49,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 235.25,
+      "beats": 0.4,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 238.75,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        49,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 49,
+      "beat": 238.75,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        53,
+        56
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 240.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 43,
+      "beat": 240.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 62,
+      "beat": 241.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 50,
+      "beat": 241.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 243,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 47,
+      "beat": 243,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 62,
+      "beat": 244.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 50,
+      "beat": 244.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 246,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 47,
+      "beat": 246,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 247.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 43,
+      "beat": 247.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 248.75,
+      "beats": 0.45,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 43,
+      "beat": 248.75,
+      "beats": 0.45,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 62,
+      "beat": 249.75,
+      "beats": 0.38,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 50,
+      "beat": 249.75,
+      "beats": 0.38,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 251,
+      "beats": 0.72,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 47,
+      "beat": 251,
+      "beats": 0.72,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 62,
+      "beat": 252.5,
+      "beats": 0.55,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 50,
+      "beat": 252.5,
+      "beats": 0.55,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 254,
+      "beats": 0.5,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 47,
+      "beat": 254,
+      "beats": 0.5,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 55,
+      "beat": 255.25,
+      "beats": 0.6,
+      "voice": "string",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 43,
+      "beat": 255.25,
+      "beats": 0.6,
+      "voice": "rounded",
+      "allowedChord": [
+        43,
+        47,
+        50
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 1.5,
+      "beats": 2.6,
+      "voice": "dark",
+      "allowedChord": [
+        50,
+        57,
+        63
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 62,
+      "beat": 5,
+      "beats": 2.2,
+      "voice": "dark",
+      "allowedChord": [
+        50,
+        57,
+        63
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 62,
+      "beat": 8.75,
+      "beats": 2.5,
+      "voice": "dark",
+      "allowedChord": [
+        50,
+        57,
+        63
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 12.5,
+      "beats": 2.6,
+      "voice": "dark",
+      "allowedChord": [
+        50,
+        57,
+        63
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 18,
+      "beats": 3.5,
+      "voice": "dark",
+      "allowedChord": [
+        50,
+        57,
+        63
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 58,
+      "beat": 24.75,
+      "beats": 1.5,
+      "voice": "dark",
+      "allowedChord": [
+        45,
+        50,
+        58
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 26.75,
+      "beats": 1.2,
+      "voice": "dark",
+      "allowedChord": [
+        45,
+        50,
+        58
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 50,
+      "beat": 28.5,
+      "beats": 2.6,
+      "voice": "dark",
+      "allowedChord": [
+        45,
+        50,
+        58
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 58,
+      "beat": 33.5,
+      "beats": 2.6,
+      "voice": "dark",
+      "allowedChord": [
+        51,
+        58,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 63,
+      "beat": 37,
+      "beats": 2.2,
+      "voice": "dark",
+      "allowedChord": [
+        51,
+        58,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 63,
+      "beat": 40.75,
+      "beats": 2.5,
+      "voice": "dark",
+      "allowedChord": [
+        51,
+        58,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 58,
+      "beat": 44.5,
+      "beats": 2.6,
+      "voice": "dark",
+      "allowedChord": [
+        51,
+        58,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 50,
+      "beats": 3.5,
+      "voice": "dark",
+      "allowedChord": [
+        50,
+        57,
+        63
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 58,
+      "beat": 56.75,
+      "beats": 1.5,
+      "voice": "dark",
+      "allowedChord": [
+        45,
+        50,
+        58
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 58.75,
+      "beats": 1.2,
+      "voice": "dark",
+      "allowedChord": [
+        45,
+        50,
+        58
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 50,
+      "beat": 60.5,
+      "beats": 2.6,
+      "voice": "dark",
+      "allowedChord": [
+        45,
+        50,
+        58
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 65.5,
+      "beats": 2.6,
+      "voice": "dark",
+      "allowedChord": [
+        50,
+        57,
+        63
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 62,
+      "beat": 69,
+      "beats": 2.2,
+      "voice": "dark",
+      "allowedChord": [
+        50,
+        57,
+        63
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 62,
+      "beat": 72.75,
+      "beats": 2.5,
+      "voice": "dark",
+      "allowedChord": [
+        50,
+        57,
+        63
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 76.5,
+      "beats": 2.6,
+      "voice": "dark",
+      "allowedChord": [
+        50,
+        57,
+        63
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 82,
+      "beats": 3.5,
+      "voice": "dark",
+      "allowedChord": [
+        50,
+        57,
+        63
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 58,
+      "beat": 88.75,
+      "beats": 1.5,
+      "voice": "dark",
+      "allowedChord": [
+        45,
+        50,
+        58
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 90.75,
+      "beats": 1.2,
+      "voice": "dark",
+      "allowedChord": [
+        45,
+        50,
+        58
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 50,
+      "beat": 92.5,
+      "beats": 2.6,
+      "voice": "dark",
+      "allowedChord": [
+        45,
+        50,
+        58
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 58,
+      "beat": 97.5,
+      "beats": 2.6,
+      "voice": "dark",
+      "allowedChord": [
+        51,
+        58,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 63,
+      "beat": 101,
+      "beats": 2.2,
+      "voice": "dark",
+      "allowedChord": [
+        51,
+        58,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 63,
+      "beat": 104.75,
+      "beats": 2.5,
+      "voice": "dark",
+      "allowedChord": [
+        51,
+        58,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 58,
+      "beat": 108.5,
+      "beats": 2.6,
+      "voice": "dark",
+      "allowedChord": [
+        51,
+        58,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 114,
+      "beats": 3.5,
+      "voice": "dark",
+      "allowedChord": [
+        50,
+        57,
+        63
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 58,
+      "beat": 120.75,
+      "beats": 1.5,
+      "voice": "dark",
+      "allowedChord": [
+        45,
+        50,
+        58
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 122.75,
+      "beats": 1.2,
+      "voice": "dark",
+      "allowedChord": [
+        45,
+        50,
+        58
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 50,
+      "beat": 124.5,
+      "beats": 2.6,
+      "voice": "dark",
+      "allowedChord": [
+        45,
+        50,
+        58
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 54,
+      "beat": 0,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 57,
+      "beat": 0,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 61,
+      "beat": 0,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 68,
+      "beat": 0,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 54,
+      "beat": 0.5,
+      "beats": 1.4,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 2.25,
+      "beats": 1.1,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 61,
+      "beat": 4,
+      "beats": 2.3,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 6.5,
+      "beats": 1.0,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 0.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 2.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 3.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 4.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 6.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 7.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 54,
+      "beat": 8,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 57,
+      "beat": 8,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 61,
+      "beat": 8,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 64,
+      "beat": 8,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 8.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 10.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 11.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 12.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 14.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 15.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 54,
+      "beat": 16,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 57,
+      "beat": 16,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 61,
+      "beat": 16,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 64,
+      "beat": 16,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 54,
+      "beat": 16.5,
+      "beats": 1.4,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 18.25,
+      "beats": 1.1,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 61,
+      "beat": 20,
+      "beats": 2.3,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 22.5,
+      "beats": 1.0,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 16.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 18.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 19.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 20.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 22.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 23.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 52,
+      "beat": 24,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 57,
+      "beat": 24,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 59,
+      "beat": 24,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 66,
+      "beat": 24,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 52,
+      "beat": 24.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 26.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 27.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 52,
+      "beat": 28.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 30.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 31.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 52,
+      "beat": 32,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 56,
+      "beat": 32,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 59,
+      "beat": 32,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 61,
+      "beat": 32,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 52,
+      "beat": 32.5,
+      "beats": 1.4,
+      "voice": "string",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 56,
+      "beat": 34.25,
+      "beats": 1.1,
+      "voice": "string",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 59,
+      "beat": 36,
+      "beats": 2.3,
+      "voice": "string",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 56,
+      "beat": 38.5,
+      "beats": 1.0,
+      "voice": "string",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 52,
+      "beat": 32.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 34.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 35.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 52,
+      "beat": 36.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 38.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 39.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 49,
+      "beat": 40,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 54,
+      "beat": 40,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 56,
+      "beat": 40,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 59,
+      "beat": 40,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 49,
+      "beat": 40.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 42.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 43.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 49,
+      "beat": 44.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 46.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 47.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 54,
+      "beat": 48,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 57,
+      "beat": 48,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 61,
+      "beat": 48,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 68,
+      "beat": 48,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 54,
+      "beat": 48.5,
+      "beats": 1.4,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 50.25,
+      "beats": 1.1,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 61,
+      "beat": 52,
+      "beats": 2.3,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 54.5,
+      "beats": 1.0,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 48.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 50.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 51.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 52.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 54.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 55.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 54,
+      "beat": 56,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 57,
+      "beat": 56,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 61,
+      "beat": 56,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 64,
+      "beat": 56,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 56.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 58.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 59.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 60.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 62.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 63.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 54,
+      "beat": 64,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 57,
+      "beat": 64,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 61,
+      "beat": 64,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 64,
+      "beat": 64,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 54,
+      "beat": 64.5,
+      "beats": 1.4,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 66.25,
+      "beats": 1.1,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 61,
+      "beat": 68,
+      "beats": 2.3,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 70.5,
+      "beats": 1.0,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 64.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 66.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 67.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 68.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 70.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 71.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 52,
+      "beat": 72,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 57,
+      "beat": 72,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 59,
+      "beat": 72,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 66,
+      "beat": 72,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 52,
+      "beat": 72.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 74.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 75.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 52,
+      "beat": 76.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 78.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 79.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 52,
+      "beat": 80,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 56,
+      "beat": 80,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 59,
+      "beat": 80,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 61,
+      "beat": 80,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 52,
+      "beat": 80.5,
+      "beats": 1.4,
+      "voice": "string",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 56,
+      "beat": 82.25,
+      "beats": 1.1,
+      "voice": "string",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 59,
+      "beat": 84,
+      "beats": 2.3,
+      "voice": "string",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 56,
+      "beat": 86.5,
+      "beats": 1.0,
+      "voice": "string",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 52,
+      "beat": 80.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 82.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 83.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 52,
+      "beat": 84.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 86.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 87.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 49,
+      "beat": 88,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 54,
+      "beat": 88,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 56,
+      "beat": 88,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 59,
+      "beat": 88,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 49,
+      "beat": 88.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 90.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 91.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 49,
+      "beat": 92.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 94.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 95.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 54,
+      "beat": 96,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 57,
+      "beat": 96,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 61,
+      "beat": 96,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 68,
+      "beat": 96,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 54,
+      "beat": 96.5,
+      "beats": 1.4,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 98.25,
+      "beats": 1.1,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 61,
+      "beat": 100,
+      "beats": 2.3,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 102.5,
+      "beats": 1.0,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 96.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 98.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 99.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 100.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 102.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 103.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 54,
+      "beat": 104,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 57,
+      "beat": 104,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 61,
+      "beat": 104,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 64,
+      "beat": 104,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 104.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 106.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 107.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 108.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 110.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 111.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 54,
+      "beat": 112,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 57,
+      "beat": 112,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 61,
+      "beat": 112,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 64,
+      "beat": 112,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 54,
+      "beat": 112.5,
+      "beats": 1.4,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 114.25,
+      "beats": 1.1,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 61,
+      "beat": 116,
+      "beats": 2.3,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 118.5,
+      "beats": 1.0,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 112.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 114.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 115.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 116.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 118.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 119.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 52,
+      "beat": 120,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 57,
+      "beat": 120,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 59,
+      "beat": 120,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 66,
+      "beat": 120,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 52,
+      "beat": 120.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 122.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 123.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 52,
+      "beat": 124.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 126.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 127.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 52,
+      "beat": 128,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 56,
+      "beat": 128,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 59,
+      "beat": 128,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 61,
+      "beat": 128,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 52,
+      "beat": 128.5,
+      "beats": 1.4,
+      "voice": "string",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 56,
+      "beat": 130.25,
+      "beats": 1.1,
+      "voice": "string",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 59,
+      "beat": 132,
+      "beats": 2.3,
+      "voice": "string",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 56,
+      "beat": 134.5,
+      "beats": 1.0,
+      "voice": "string",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 52,
+      "beat": 128.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 130.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 131.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 52,
+      "beat": 132.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 134.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 135.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 49,
+      "beat": 136,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 54,
+      "beat": 136,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 56,
+      "beat": 136,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 59,
+      "beat": 136,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 49,
+      "beat": 136.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 138.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 139.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 49,
+      "beat": 140.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 142.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 143.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 54,
+      "beat": 144,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 57,
+      "beat": 144,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 61,
+      "beat": 144,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 68,
+      "beat": 144,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 54,
+      "beat": 144.5,
+      "beats": 1.4,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 146.25,
+      "beats": 1.1,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 61,
+      "beat": 148,
+      "beats": 2.3,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 54,
+      "beat": 150.5,
+      "beats": 1.0,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 144.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 146.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 147.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 148.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 150.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 151.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        68
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 54,
+      "beat": 152,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 57,
+      "beat": 152,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 61,
+      "beat": 152,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 64,
+      "beat": 152,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 152.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 154.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 155.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 156.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 158.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 159.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 54,
+      "beat": 160,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 57,
+      "beat": 160,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 61,
+      "beat": 160,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 64,
+      "beat": 160,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 54,
+      "beat": 160.5,
+      "beats": 1.4,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 57,
+      "beat": 162.25,
+      "beats": 1.1,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 61,
+      "beat": 164,
+      "beats": 2.3,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 54,
+      "beat": 166.5,
+      "beats": 1.0,
+      "voice": "string",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 160.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 162.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 163.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 164.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 61,
+      "beat": 166.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 167.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        54,
+        57,
+        61,
+        64
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 52,
+      "beat": 168,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 57,
+      "beat": 168,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 59,
+      "beat": 168,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 66,
+      "beat": 168,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 52,
+      "beat": 168.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 170.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 171.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 52,
+      "beat": 172.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 174.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 57,
+      "beat": 175.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        57,
+        59,
+        66
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 52,
+      "beat": 176,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 56,
+      "beat": 176,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 59,
+      "beat": 176,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 61,
+      "beat": 176,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 52,
+      "beat": 176.5,
+      "beats": 1.4,
+      "voice": "string",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 56,
+      "beat": 178.25,
+      "beats": 1.1,
+      "voice": "string",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 59,
+      "beat": 180,
+      "beats": 2.3,
+      "voice": "string",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "theme",
+      "note": 52,
+      "beat": 182.5,
+      "beats": 1.0,
+      "voice": "string",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 52,
+      "beat": 176.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 178.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 179.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 52,
+      "beat": 180.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 59,
+      "beat": 182.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 183.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        52,
+        56,
+        59,
+        61
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 49,
+      "beat": 184,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 54,
+      "beat": 184,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 56,
+      "beat": 184,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "harmony",
+      "note": 59,
+      "beat": 184,
+      "beats": 7.75,
+      "voice": "dark",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 49,
+      "beat": 184.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 186.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 187.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 49,
+      "beat": 188.75,
+      "beats": 0.65,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 56,
+      "beat": 190.5,
+      "beats": 0.8,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    },
+    {
+      "layer": "aggression",
+      "note": 54,
+      "beat": 191.5,
+      "beats": 0.35,
+      "voice": "rounded",
+      "allowedChord": [
+        49,
+        54,
+        56,
+        59
+      ]
+    }
+  ],
+  "acceptance": "Draft auditions. Hash/PCM/pitch checks do not establish subjective listening acceptance."
+}

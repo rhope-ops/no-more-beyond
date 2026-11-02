@@ -1,0 +1,21 @@
+{
+  "result": "PASS",
+  "musicTests": 20,
+  "decodedSectionAssets": 264,
+  "currentSectionAssets": 256,
+  "fullMixAndLayerDownloads": 80,
+  "originalStudyDownloads": 2,
+  "exactRebuiltPCMMatchedParts": 58,
+  "songs": 7,
+  "reviewVersions": 10,
+  "existingSixSongsUnchanged": true,
+  "gameSmokeBefore": "SMOKE PASS",
+  "gameSmokeAfter": "SMOKE PASS",
+  "gameHooksModified": false,
+  "gamePublished": false,
+  "bossScoreSelected": false,
+  "proposalScope": "24-bar direction auditions; full encounter development and event transitions pending selection",
+  "siteVersion": 19,
+  "siteSourceCommit": "daf7d292a9063fa89113d3bce84a3257c0f0788b",
+  "siteURL": "https://nmb-music-review.perkyhorse15.chatgpt.site/?song=indivisible"
+}

@@ -1,0 +1,3826 @@
+{
+  "result": "PASS",
+  "existingSongsUnchanged": 6,
+  "protectedFiles": 245,
+  "proposals": {
+    "sovereign": {
+      "seconds": 33.48836734693877,
+      "bpm": 172,
+      "mix": {
+        "peak": 0.8199462890625,
+        "rmsDbfs": -14.627429962158203
+      },
+      "events": [
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 0,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 1,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 33,
+          "beat": 1.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 2.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 3.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "harmony",
+          "midi": 50,
+          "beat": -0.1,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 53,
+          "beat": -0.1,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 57,
+          "beat": -0.1,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 4,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 5,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 33,
+          "beat": 5.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 6.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 7.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 8,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 9,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 29,
+          "beat": 9.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 10.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 11.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "harmony",
+          "midi": 46,
+          "beat": 7.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 50,
+          "beat": 7.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 53,
+          "beat": 7.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 12,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 13,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 29,
+          "beat": 13.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 14.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 15.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 16,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 17,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 17.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 18.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 19.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "harmony",
+          "midi": 43,
+          "beat": 15.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 50,
+          "beat": 15.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 55,
+          "beat": 15.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 20,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 21,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 21.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 22.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 23.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 24,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 25,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 28,
+          "beat": 25.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 26.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 27.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "harmony",
+          "midi": 45,
+          "beat": 23.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 52,
+          "beat": 23.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 57,
+          "beat": 23.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 28,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 29,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 28,
+          "beat": 29.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 30.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 31.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 32,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 33,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 33,
+          "beat": 33.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 34.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 35.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "harmony",
+          "midi": 50,
+          "beat": 31.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 53,
+          "beat": 31.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 57,
+          "beat": 31.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 36,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 37,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 33,
+          "beat": 37.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 38.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 39.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 40,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 41,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 29,
+          "beat": 41.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 42.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 43.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "harmony",
+          "midi": 46,
+          "beat": 39.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 50,
+          "beat": 39.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 53,
+          "beat": 39.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 44,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 45,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 29,
+          "beat": 45.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 46.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 47.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 48,
+          "beats": 0.7
+        },
+        {
+          "layer": "harmony",
+          "midi": 43,
+          "beat": 47.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 50,
+          "beat": 47.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 55,
+          "beat": 47.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 52,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 56,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 57,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 28,
+          "beat": 57.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 58.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 59.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "harmony",
+          "midi": 45,
+          "beat": 55.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 52,
+          "beat": 55.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 57,
+          "beat": 55.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 60,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 61,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 28,
+          "beat": 61.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 62.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 63.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 64,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 65,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 33,
+          "beat": 65.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 66.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 67.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "harmony",
+          "midi": 50,
+          "beat": 63.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 53,
+          "beat": 63.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 57,
+          "beat": 63.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 68,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 69,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 33,
+          "beat": 69.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 70.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 71.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 72,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 73,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 29,
+          "beat": 73.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 74.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 75.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "harmony",
+          "midi": 46,
+          "beat": 71.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 50,
+          "beat": 71.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 53,
+          "beat": 71.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 76,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 77,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 29,
+          "beat": 77.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 78.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 79.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 80,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 81,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 81.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 82.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 83.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "harmony",
+          "midi": 43,
+          "beat": 79.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 50,
+          "beat": 79.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 55,
+          "beat": 79.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 84,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 85,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 85.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 86.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 87.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 88,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 89,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 28,
+          "beat": 89.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 90.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 91.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "harmony",
+          "midi": 45,
+          "beat": 87.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 52,
+          "beat": 87.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 57,
+          "beat": 87.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 92,
+          "beats": 0.7
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 93,
+          "beats": 0.32
+        },
+        {
+          "layer": "bass",
+          "midi": 28,
+          "beat": 93.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 94.5,
+          "beats": 0.6
+        },
+        {
+          "layer": "bass",
+          "midi": 21,
+          "beat": 95.5,
+          "beats": 0.25
+        },
+        {
+          "layer": "theme",
+          "midi": 62,
+          "beat": 2,
+          "beats": 1.5
+        },
+        {
+          "layer": "theme",
+          "midi": 69,
+          "beat": 4,
+          "beats": 2.5
+        },
+        {
+          "layer": "theme",
+          "midi": 65,
+          "beat": 8,
+          "beats": 2.5
+        },
+        {
+          "layer": "theme",
+          "midi": 64,
+          "beat": 12,
+          "beats": 1.5
+        },
+        {
+          "layer": "theme",
+          "midi": 62,
+          "beat": 14,
+          "beats": 3.5
+        },
+        {
+          "layer": "theme",
+          "midi": 62,
+          "beat": 34,
+          "beats": 1.5
+        },
+        {
+          "layer": "theme",
+          "midi": 69,
+          "beat": 36,
+          "beats": 2.5
+        },
+        {
+          "layer": "theme",
+          "midi": 65,
+          "beat": 40,
+          "beats": 2.5
+        },
+        {
+          "layer": "theme",
+          "midi": 64,
+          "beat": 44,
+          "beats": 1.5
+        },
+        {
+          "layer": "theme",
+          "midi": 62,
+          "beat": 46,
+          "beats": 3.5
+        },
+        {
+          "layer": "theme",
+          "midi": 62,
+          "beat": 66,
+          "beats": 1.5
+        },
+        {
+          "layer": "theme",
+          "midi": 69,
+          "beat": 68,
+          "beats": 2.5
+        },
+        {
+          "layer": "theme",
+          "midi": 65,
+          "beat": 72,
+          "beats": 2.5
+        },
+        {
+          "layer": "theme",
+          "midi": 64,
+          "beat": 76,
+          "beats": 1.5
+        },
+        {
+          "layer": "theme",
+          "midi": 62,
+          "beat": 78,
+          "beats": 3.5
+        },
+        {
+          "layer": "aggression",
+          "midi": 57,
+          "beat": 24,
+          "beats": 1.5
+        },
+        {
+          "layer": "aggression",
+          "midi": 60,
+          "beat": 26,
+          "beats": 1.5
+        },
+        {
+          "layer": "aggression",
+          "midi": 62,
+          "beat": 28,
+          "beats": 3
+        },
+        {
+          "layer": "aggression",
+          "midi": 57,
+          "beat": 56,
+          "beats": 1.5
+        },
+        {
+          "layer": "aggression",
+          "midi": 60,
+          "beat": 58,
+          "beats": 1.5
+        },
+        {
+          "layer": "aggression",
+          "midi": 62,
+          "beat": 60,
+          "beats": 3
+        },
+        {
+          "layer": "aggression",
+          "midi": 57,
+          "beat": 80,
+          "beats": 1.5
+        },
+        {
+          "layer": "aggression",
+          "midi": 60,
+          "beat": 82,
+          "beats": 1.5
+        },
+        {
+          "layer": "aggression",
+          "midi": 62,
+          "beat": 84,
+          "beats": 3
+        }
+      ]
+    },
+    "siege-mind": {
+      "seconds": 32.727278911564625,
+      "bpm": 176,
+      "mix": {
+        "peak": 0.8199462890625,
+        "rmsDbfs": -15.020893096923828
+      },
+      "events": [
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 0,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 0.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 34,
+          "beat": 1.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 2.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 3.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "harmony",
+          "midi": 51,
+          "beat": -0.1,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 54,
+          "beat": -0.1,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 58,
+          "beat": -0.1,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 4,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 4.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 34,
+          "beat": 5.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 6.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 7.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 8,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 8.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 30,
+          "beat": 9.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 10.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 11.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "harmony",
+          "midi": 47,
+          "beat": 7.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 51,
+          "beat": 7.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 54,
+          "beat": 7.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 12,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 12.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 30,
+          "beat": 13.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 14.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 15.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 16,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 16.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 17.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 18.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 19.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "harmony",
+          "midi": 44,
+          "beat": 15.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 51,
+          "beat": 15.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 56,
+          "beat": 15.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 20,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 20.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 21.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 22.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 23.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 24,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 24.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 29,
+          "beat": 25.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 26.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 27.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "harmony",
+          "midi": 46,
+          "beat": 23.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 53,
+          "beat": 23.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 58,
+          "beat": 23.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 28,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 28.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 29,
+          "beat": 29.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 30.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 31.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 32,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 32.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 34,
+          "beat": 33.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 34.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 35.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "harmony",
+          "midi": 51,
+          "beat": 31.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 54,
+          "beat": 31.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 58,
+          "beat": 31.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 36,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 36.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 34,
+          "beat": 37.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 38.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 39.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 40,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 40.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 30,
+          "beat": 41.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 42.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 43.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "harmony",
+          "midi": 47,
+          "beat": 39.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 51,
+          "beat": 39.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 54,
+          "beat": 39.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 44,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 44.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 30,
+          "beat": 45.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 46.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 47.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 48,
+          "beats": 0.4
+        },
+        {
+          "layer": "harmony",
+          "midi": 44,
+          "beat": 47.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 51,
+          "beat": 47.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 56,
+          "beat": 47.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 52,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 56,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 56.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 29,
+          "beat": 57.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 58.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 59.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "harmony",
+          "midi": 46,
+          "beat": 55.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 53,
+          "beat": 55.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 58,
+          "beat": 55.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 60,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 60.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 29,
+          "beat": 61.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 62.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 63.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 64,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 64.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 34,
+          "beat": 65.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 66.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 67.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "harmony",
+          "midi": 51,
+          "beat": 63.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 54,
+          "beat": 63.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 58,
+          "beat": 63.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 68,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 68.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 34,
+          "beat": 69.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 70.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 71.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 72,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 72.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 30,
+          "beat": 73.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 74.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 75.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "harmony",
+          "midi": 47,
+          "beat": 71.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 51,
+          "beat": 71.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 54,
+          "beat": 71.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 76,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 76.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 30,
+          "beat": 77.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 78.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 23,
+          "beat": 79.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 80,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 80.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 81.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 82.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 83.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "harmony",
+          "midi": 44,
+          "beat": 79.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 51,
+          "beat": 79.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 56,
+          "beat": 79.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 84,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 84.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 85.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 86.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 87.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 88,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 88.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 29,
+          "beat": 89.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 90.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 91.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "harmony",
+          "midi": 46,
+          "beat": 87.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 53,
+          "beat": 87.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 58,
+          "beat": 87.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 92,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 92.75,
+          "beats": 0.42
+        },
+        {
+          "layer": "bass",
+          "midi": 29,
+          "beat": 93.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 94.5,
+          "beats": 0.4
+        },
+        {
+          "layer": "bass",
+          "midi": 22,
+          "beat": 95.25,
+          "beats": 0.4
+        },
+        {
+          "layer": "theme",
+          "midi": 63,
+          "beat": 0,
+          "beats": 0.9
+        },
+        {
+          "layer": "theme",
+          "midi": 66,
+          "beat": 1.5,
+          "beats": 0.9
+        },
+        {
+          "layer": "theme",
+          "midi": 65,
+          "beat": 3,
+          "beats": 0.9
+        },
+        {
+          "layer": "theme",
+          "midi": 63,
+          "beat": 5,
+          "beats": 1.8
+        },
+        {
+          "layer": "theme",
+          "midi": 58,
+          "beat": 8,
+          "beats": 2.8
+        },
+        {
+          "layer": "theme",
+          "midi": 63,
+          "beat": 16,
+          "beats": 0.9
+        },
+        {
+          "layer": "theme",
+          "midi": 66,
+          "beat": 17.5,
+          "beats": 0.9
+        },
+        {
+          "layer": "theme",
+          "midi": 65,
+          "beat": 19,
+          "beats": 0.9
+        },
+        {
+          "layer": "theme",
+          "midi": 63,
+          "beat": 21,
+          "beats": 1.8
+        },
+        {
+          "layer": "theme",
+          "midi": 58,
+          "beat": 24,
+          "beats": 2.8
+        },
+        {
+          "layer": "aggression",
+          "midi": 51,
+          "beat": 25,
+          "beats": 1
+        },
+        {
+          "layer": "aggression",
+          "midi": 54,
+          "beat": 26.5,
+          "beats": 1
+        },
+        {
+          "layer": "aggression",
+          "midi": 53,
+          "beat": 28,
+          "beats": 1
+        },
+        {
+          "layer": "aggression",
+          "midi": 51,
+          "beat": 30,
+          "beats": 2
+        },
+        {
+          "layer": "theme",
+          "midi": 63,
+          "beat": 32,
+          "beats": 0.9
+        },
+        {
+          "layer": "theme",
+          "midi": 66,
+          "beat": 33.5,
+          "beats": 0.9
+        },
+        {
+          "layer": "theme",
+          "midi": 65,
+          "beat": 35,
+          "beats": 0.9
+        },
+        {
+          "layer": "theme",
+          "midi": 63,
+          "beat": 37,
+          "beats": 1.8
+        },
+        {
+          "layer": "theme",
+          "midi": 58,
+          "beat": 40,
+          "beats": 2.8
+        },
+        {
+          "layer": "aggression",
+          "midi": 51,
+          "beat": 41,
+          "beats": 1
+        },
+        {
+          "layer": "aggression",
+          "midi": 54,
+          "beat": 42.5,
+          "beats": 1
+        },
+        {
+          "layer": "aggression",
+          "midi": 53,
+          "beat": 44,
+          "beats": 1
+        },
+        {
+          "layer": "aggression",
+          "midi": 51,
+          "beat": 46,
+          "beats": 2
+        },
+        {
+          "layer": "theme",
+          "midi": 63,
+          "beat": 48,
+          "beats": 0.9
+        },
+        {
+          "layer": "theme",
+          "midi": 66,
+          "beat": 49.5,
+          "beats": 0.9
+        },
+        {
+          "layer": "theme",
+          "midi": 65,
+          "beat": 51,
+          "beats": 0.9
+        },
+        {
+          "layer": "theme",
+          "midi": 63,
+          "beat": 53,
+          "beats": 1.8
+        },
+        {
+          "layer": "theme",
+          "midi": 58,
+          "beat": 56,
+          "beats": 2.8
+        },
+        {
+          "layer": "aggression",
+          "midi": 51,
+          "beat": 57,
+          "beats": 1
+        },
+        {
+          "layer": "aggression",
+          "midi": 54,
+          "beat": 58.5,
+          "beats": 1
+        },
+        {
+          "layer": "aggression",
+          "midi": 53,
+          "beat": 60,
+          "beats": 1
+        },
+        {
+          "layer": "aggression",
+          "midi": 51,
+          "beat": 62,
+          "beats": 2
+        },
+        {
+          "layer": "theme",
+          "midi": 63,
+          "beat": 64,
+          "beats": 0.9
+        },
+        {
+          "layer": "theme",
+          "midi": 66,
+          "beat": 65.5,
+          "beats": 0.9
+        },
+        {
+          "layer": "theme",
+          "midi": 65,
+          "beat": 67,
+          "beats": 0.9
+        },
+        {
+          "layer": "theme",
+          "midi": 63,
+          "beat": 69,
+          "beats": 1.8
+        },
+        {
+          "layer": "theme",
+          "midi": 58,
+          "beat": 72,
+          "beats": 2.8
+        },
+        {
+          "layer": "aggression",
+          "midi": 51,
+          "beat": 73,
+          "beats": 1
+        },
+        {
+          "layer": "aggression",
+          "midi": 54,
+          "beat": 74.5,
+          "beats": 1
+        },
+        {
+          "layer": "aggression",
+          "midi": 53,
+          "beat": 76,
+          "beats": 1
+        },
+        {
+          "layer": "aggression",
+          "midi": 51,
+          "beat": 78,
+          "beats": 2
+        },
+        {
+          "layer": "theme",
+          "midi": 63,
+          "beat": 80,
+          "beats": 0.9
+        },
+        {
+          "layer": "theme",
+          "midi": 66,
+          "beat": 81.5,
+          "beats": 0.9
+        },
+        {
+          "layer": "theme",
+          "midi": 65,
+          "beat": 83,
+          "beats": 0.9
+        },
+        {
+          "layer": "theme",
+          "midi": 63,
+          "beat": 85,
+          "beats": 1.8
+        },
+        {
+          "layer": "theme",
+          "midi": 58,
+          "beat": 88,
+          "beats": 2.8
+        },
+        {
+          "layer": "aggression",
+          "midi": 51,
+          "beat": 89,
+          "beats": 1
+        },
+        {
+          "layer": "aggression",
+          "midi": 54,
+          "beat": 90.5,
+          "beats": 1
+        },
+        {
+          "layer": "aggression",
+          "midi": 53,
+          "beat": 92,
+          "beats": 1
+        },
+        {
+          "layer": "aggression",
+          "midi": 51,
+          "beat": 94,
+          "beats": 2
+        }
+      ]
+    },
+    "fracture-unison": {
+      "seconds": 32.0,
+      "bpm": 180,
+      "mix": {
+        "peak": 0.819976806640625,
+        "rmsDbfs": -17.25479507446289
+      },
+      "events": [
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 0,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 1.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 31,
+          "beat": 3,
+          "beats": 0.65
+        },
+        {
+          "layer": "harmony",
+          "midi": 48,
+          "beat": -0.1,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 51,
+          "beat": -0.1,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 55,
+          "beat": -0.1,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 4,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 5.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 31,
+          "beat": 7,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 8,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 9.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 31,
+          "beat": 11,
+          "beats": 0.65
+        },
+        {
+          "layer": "harmony",
+          "midi": 48,
+          "beat": 7.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 53,
+          "beat": 7.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 55,
+          "beat": 7.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 12,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 13.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 31,
+          "beat": 15,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 16,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 17.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 19,
+          "beats": 0.65
+        },
+        {
+          "layer": "harmony",
+          "midi": 44,
+          "beat": 15.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 48,
+          "beat": 15.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 55,
+          "beat": 15.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 20,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 21.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 23,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 24,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 25.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 27,
+          "beats": 0.65
+        },
+        {
+          "layer": "harmony",
+          "midi": 43,
+          "beat": 23.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 50,
+          "beat": 23.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 55,
+          "beat": 23.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 28,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 29.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 31,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 32,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 33.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 31,
+          "beat": 35,
+          "beats": 0.65
+        },
+        {
+          "layer": "harmony",
+          "midi": 48,
+          "beat": 31.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 51,
+          "beat": 31.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 55,
+          "beat": 31.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 36,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 37.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 31,
+          "beat": 39,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 40,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 41.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 31,
+          "beat": 43,
+          "beats": 0.65
+        },
+        {
+          "layer": "harmony",
+          "midi": 48,
+          "beat": 39.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 53,
+          "beat": 39.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 55,
+          "beat": 39.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 44,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 45.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 31,
+          "beat": 47,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 48,
+          "beats": 1.15
+        },
+        {
+          "layer": "harmony",
+          "midi": 44,
+          "beat": 47.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 48,
+          "beat": 47.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 55,
+          "beat": 47.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 52,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 56,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 57.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 59,
+          "beats": 0.65
+        },
+        {
+          "layer": "harmony",
+          "midi": 43,
+          "beat": 55.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 50,
+          "beat": 55.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 55,
+          "beat": 55.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 60,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 61.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 63,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 64,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 65.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 31,
+          "beat": 67,
+          "beats": 0.65
+        },
+        {
+          "layer": "harmony",
+          "midi": 48,
+          "beat": 63.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 51,
+          "beat": 63.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 55,
+          "beat": 63.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 68,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 69.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 31,
+          "beat": 71,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 72,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 73.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 31,
+          "beat": 75,
+          "beats": 0.65
+        },
+        {
+          "layer": "harmony",
+          "midi": 48,
+          "beat": 71.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 53,
+          "beat": 71.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 55,
+          "beat": 71.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 76,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 24,
+          "beat": 77.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 31,
+          "beat": 79,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 80,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 81.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 83,
+          "beats": 0.65
+        },
+        {
+          "layer": "harmony",
+          "midi": 44,
+          "beat": 79.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 48,
+          "beat": 79.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 55,
+          "beat": 79.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 84,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 20,
+          "beat": 85.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 27,
+          "beat": 87,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 88,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 89.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 91,
+          "beats": 0.65
+        },
+        {
+          "layer": "harmony",
+          "midi": 43,
+          "beat": 87.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 50,
+          "beat": 87.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "harmony",
+          "midi": 55,
+          "beat": 87.9,
+          "beats": 7.8
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 92,
+          "beats": 1.15
+        },
+        {
+          "layer": "bass",
+          "midi": 19,
+          "beat": 93.5,
+          "beats": 0.65
+        },
+        {
+          "layer": "bass",
+          "midi": 26,
+          "beat": 95,
+          "beats": 0.65
+        },
+        {
+          "layer": "theme",
+          "midi": 60,
+          "beat": 0,
+          "beats": 0.8
+        },
+        {
+          "layer": "theme",
+          "midi": 67,
+          "beat": 1,
+          "beats": 0.8
+        },
+        {
+          "layer": "theme",
+          "midi": 63,
+          "beat": 2,
+          "beats": 1.5
+        },
+        {
+          "layer": "theme",
+          "midi": 60,
+          "beat": 6,
+          "beats": 2.4
+        },
+        {
+          "layer": "theme",
+          "midi": 60,
+          "beat": 12,
+          "beats": 0.8
+        },
+        {
+          "layer": "theme",
+          "midi": 67,
+          "beat": 13,
+          "beats": 0.8
+        },
+        {
+          "layer": "theme",
+          "midi": 63,
+          "beat": 14,
+          "beats": 1.5
+        },
+        {
+          "layer": "theme",
+          "midi": 60,
+          "beat": 18,
+          "beats": 2.4
+        },
+        {
+          "layer": "aggression",
+          "midi": 48,
+          "beat": 15,
+          "beats": 1.8
+        },
+        {
+          "layer": "aggression",
+          "midi": 55,
+          "beat": 17.5,
+          "beats": 1.8
+        },
+        {
+          "layer": "aggression",
+          "midi": 51,
+          "beat": 20,
+          "beats": 1.8
+        },
+        {
+          "layer": "theme",
+          "midi": 60,
+          "beat": 24,
+          "beats": 0.8
+        },
+        {
+          "layer": "theme",
+          "midi": 67,
+          "beat": 25,
+          "beats": 0.8
+        },
+        {
+          "layer": "theme",
+          "midi": 63,
+          "beat": 26,
+          "beats": 1.5
+        },
+        {
+          "layer": "theme",
+          "midi": 60,
+          "beat": 30,
+          "beats": 2.4
+        },
+        {
+          "layer": "aggression",
+          "midi": 48,
+          "beat": 27,
+          "beats": 1.8
+        },
+        {
+          "layer": "aggression",
+          "midi": 55,
+          "beat": 29.5,
+          "beats": 1.8
+        },
+        {
+          "layer": "aggression",
+          "midi": 51,
+          "beat": 32,
+          "beats": 1.8
+        },
+        {
+          "layer": "theme",
+          "midi": 60,
+          "beat": 36,
+          "beats": 0.8
+        },
+        {
+          "layer": "theme",
+          "midi": 67,
+          "beat": 37,
+          "beats": 0.8
+        },
+        {
+          "layer": "theme",
+          "midi": 63,
+          "beat": 38,
+          "beats": 1.5
+        },
+        {
+          "layer": "theme",
+          "midi": 60,
+          "beat": 42,
+          "beats": 2.4
+        },
+        {
+          "layer": "aggression",
+          "midi": 48,
+          "beat": 39,
+          "beats": 1.8
+        },
+        {
+          "layer": "aggression",
+          "midi": 55,
+          "beat": 41.5,
+          "beats": 1.8
+        },
+        {
+          "layer": "aggression",
+          "midi": 51,
+          "beat": 44,
+          "beats": 1.8
+        },
+        {
+          "layer": "theme",
+          "midi": 60,
+          "beat": 48,
+          "beats": 0.8
+        },
+        {
+          "layer": "theme",
+          "midi": 67,
+          "beat": 49,
+          "beats": 0.8
+        },
+        {
+          "layer": "theme",
+          "midi": 63,
+          "beat": 50,
+          "beats": 1.5
+        },
+        {
+          "layer": "theme",
+          "midi": 60,
+          "beat": 54,
+          "beats": 2.4
+        },
+        {
+          "layer": "theme",
+          "midi": 60,
+          "beat": 60,
+          "beats": 0.8
+        },
+        {
+          "layer": "theme",
+          "midi": 67,
+          "beat": 61,
+          "beats": 0.8
+        },
+        {
+          "layer": "theme",
+          "midi": 63,
+          "beat": 62,
+          "beats": 1.5
+        },
+        {
+          "layer": "theme",
+          "midi": 60,
+          "beat": 66,
+          "beats": 2.4
+        },
+        {
+          "layer": "aggression",
+          "midi": 48,
+          "beat": 63,
+          "beats": 1.8
+        },
+        {
+          "layer": "aggression",
+          "midi": 55,
+          "beat": 65.5,
+          "beats": 1.8
+        },
+        {
+          "layer": "aggression",
+          "midi": 51,
+          "beat": 68,
+          "beats": 1.8
+        },
+        {
+          "layer": "theme",
+          "midi": 60,
+          "beat": 72,
+          "beats": 2.6
+        },
+        {
+          "layer": "aggression",
+          "midi": 48,
+          "beat": 72,
+          "beats": 2.6
+        },
+        {
+          "layer": "theme",
+          "midi": 67,
+          "beat": 75,
+          "beats": 2.6
+        },
+        {
+          "layer": "aggression",
+          "midi": 55,
+          "beat": 75,
+          "beats": 2.6
+        },
+        {
+          "layer": "theme",
+          "midi": 63,
+          "beat": 78,
+          "beats": 2.6
+        },
+        {
+          "layer": "aggression",
+          "midi": 51,
+          "beat": 78,
+          "beats": 2.6
+        },
+        {
+          "layer": "theme",
+          "midi": 60,
+          "beat": 81,
+          "beats": 2.5
+        },
+        {
+          "layer": "aggression",
+          "midi": 48,
+          "beat": 81,
+          "beats": 2.5
+        },
+        {
+          "layer": "theme",
+          "midi": 60,
+          "beat": 84,
+          "beats": 2.6
+        },
+        {
+          "layer": "aggression",
+          "midi": 48,
+          "beat": 84,
+          "beats": 2.6
+        },
+        {
+          "layer": "theme",
+          "midi": 67,
+          "beat": 87,
+          "beats": 2.6
+        },
+        {
+          "layer": "aggression",
+          "midi": 55,
+          "beat": 87,
+          "beats": 2.6
+        },
+        {
+          "layer": "theme",
+          "midi": 63,
+          "beat": 90,
+          "beats": 2.6
+        },
+        {
+          "layer": "aggression",
+          "midi": 51,
+          "beat": 90,
+          "beats": 2.6
+        },
+        {
+          "layer": "theme",
+          "midi": 60,
+          "beat": 93,
+          "beats": 2.5
+        },
+        {
+          "layer": "aggression",
+          "midi": 48,
+          "beat": 93,
+          "beats": 2.5
+        }
+      ]
+    }
+  },
+  "fullyDecodedExports": [
+    {
+      "file": "audio/music/indivisible/sovereign-drums-0-b9c41d14734a.flac",
+      "sha256": "b9c41d14734a1985900f05e5e98281443b19a7a10dee40d28c7d118bd68d5812",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-drums-1-59b71618acb4.flac",
+      "sha256": "59b71618acb46ef3be76298b68d7a99391815adc07308c75477e9953c6b61a92",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-drums-2-ea5812b7383c.flac",
+      "sha256": "ea5812b7383c2dfc09543dc107d1fe71d4ca23c52f4965849d15b02ae371d064",
+      "frames": 369210,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-drums-3-20e0fa7d00ea.flac",
+      "sha256": "20e0fa7d00eacc79e8d7f19327ad008ae5810472a70245d77190b7135ff50fc2",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-bass-0-cd0aede7400f.flac",
+      "sha256": "cd0aede7400faedd3002322f154cc86237ed77bb3933633ad622805688fa2a23",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-bass-1-03ca18df71c0.flac",
+      "sha256": "03ca18df71c0561da4aeaeb827035513fa086547b9f9800dc9faec5ad32e028e",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-bass-2-b14e9ae21e36.flac",
+      "sha256": "b14e9ae21e367a67c5c3bba9e91ebf442c3c5ce5a3d80dcb6dc5a2f5aa6b5c73",
+      "frames": 369210,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-bass-3-877609dbeee6.flac",
+      "sha256": "877609dbeee6a58c8ea466c3f4dee39504855219c248a1223e38d4ba8395be46",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-harmony-0-2bf9bfb84ef8.flac",
+      "sha256": "2bf9bfb84ef8a1a2dc46e845778cd5a6a942b4e25f434da75d079c3b48919aef",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-harmony-1-f7f31e279a39.flac",
+      "sha256": "f7f31e279a3978c22248e1e6b9dd57aed662bccaf4c82d0d7050ae44f9fe1dc0",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-harmony-2-aa56d5466a75.flac",
+      "sha256": "aa56d5466a7582b268225fa1b40507cd42d1b1408770fe29e5a3f78ae1dcd4a3",
+      "frames": 369210,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-harmony-3-3058a9e796b2.flac",
+      "sha256": "3058a9e796b281db8f52b9c5fabd61086020884ef0875b4a6bba10ca7ddfa4a7",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-theme-0-f998f8a9b2d9.flac",
+      "sha256": "f998f8a9b2d99aa75f854421f19fac688f696179adc4efdbbb1755e61af0a2b9",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-theme-1-5787153ea6a4.flac",
+      "sha256": "5787153ea6a496b86973d067a72408974090c03e5f4eb7e58d00b7362df57681",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-theme-2-380db22ded1a.flac",
+      "sha256": "380db22ded1acebc1903df676cbb708d633ef1cf6f4657da61eaef38cb17489b",
+      "frames": 369210,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-theme-3-f03cb7bb123c.flac",
+      "sha256": "f03cb7bb123cfe8e8bba6174bb712fffaff03a81fc566dd5e229f6a29d76eaf2",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-aggression-0-226c297df368.flac",
+      "sha256": "226c297df368bf0eef77818fc4866be8e14b2b219a2ca75ecb7d11ed842823bc",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-aggression-1-ac5c4348838b.flac",
+      "sha256": "ac5c4348838bdfce1ba40439110d9d37329e8aff8b1a76667eac2e8154a92b90",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-aggression-2-cbe87ae90631.flac",
+      "sha256": "cbe87ae9063154084e6858005a31f5541ad0bd1b17602af2be87eff0e6e3e9af",
+      "frames": 369210,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-aggression-3-3d6f8e34ea3b.flac",
+      "sha256": "3d6f8e34ea3b88968e28e990bcc8b5143e8321a9aacf884e41f4a0884020b091",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-drive-0-990759b8fc10.flac",
+      "sha256": "990759b8fc10e4f32dd1fae922f70bd45a8913f6a91773be5cfc2e2f00f74397",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-drive-1-f34946743ca8.flac",
+      "sha256": "f34946743ca8ddc4fb82e259858f6f8b9ea5363bf43b57ba2bf83f3fe822be21",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-drive-2-71a05c4a30bd.flac",
+      "sha256": "71a05c4a30bd45479681f9a11be7e21731c4bffb89dfecd05de5d2c40859fde8",
+      "frames": 369210,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-drive-3-9cc15ff5dad1.flac",
+      "sha256": "9cc15ff5dad1dbccc6fda2e24b1aa0fa309349e5d696ff759c7d223e9105e52d",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-space-0-e648f934b05d.flac",
+      "sha256": "e648f934b05d784f94cc25ac14b8752de88b0308f1c3072d3b7056e57f5650ca",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-space-1-372661a78e42.flac",
+      "sha256": "372661a78e428177b15e44d31bca23e162099d169572c1e6a45a5331b65eb785",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-space-2-93158be01041.flac",
+      "sha256": "93158be010414344c287ce99fe4d368f6b43fe04b42effc465cf6ac0c8ac0461",
+      "frames": 369210,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/sovereign-space-3-5f1787528093.flac",
+      "sha256": "5f1787528093a983ffd7d3cda84dae5407a660b77bc49e34a7cf663e26ba62f8",
+      "frames": 369209,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-sovereign-drums.flac",
+      "sha256": "9d7d0bc6708a0a164c2050e0493f38292b79b2369d2b847d5a7611778be7d0d4",
+      "frames": 1476837,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-sovereign-bass.flac",
+      "sha256": "8b3ce1321a184ae5f103e26b3b58a150eb137b74e735a9ecbbf02d88b6c9b533",
+      "frames": 1476837,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-sovereign-harmony.flac",
+      "sha256": "b2009de975f8570e3da0ca0a91cce40e1df31c4aa92fd162ae47d20a66da00e4",
+      "frames": 1476837,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-sovereign-theme.flac",
+      "sha256": "33add80d6ae875a755a8c9894639a4f4ed4ff593723609afc3687eda99000479",
+      "frames": 1476837,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-sovereign-aggression.flac",
+      "sha256": "2d24cb4bd591f15f6c8f2f9e4f8faed181a777d972b452eddc2d20199b8fde16",
+      "frames": 1476837,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-sovereign-drive.flac",
+      "sha256": "3718003deb44402a30ccb2d6f52ad7639a2f8194985d03de4b2bebbd4698355b",
+      "frames": 1476837,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-sovereign-space.flac",
+      "sha256": "166fc40b63739a433ee3e6a5aee2d207adf7fd56e716f699d598ec2eb18ff474",
+      "frames": 1476837,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-drums-0-f8bc7b722d44.flac",
+      "sha256": "f8bc7b722d4423c90472cb7255a9c21b524cb33d587f316598e8296d3954869d",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-drums-1-b3e5091b43a5.flac",
+      "sha256": "b3e5091b43a5bbf4bc77b30b7ab8f4e1f0e8db9257d650cd6f3cf058238cf576",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-drums-2-f85b7c4f1581.flac",
+      "sha256": "f85b7c4f15815faf444840d61734ff61c61cc03240fbebe37454e3694f3e07f1",
+      "frames": 360819,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-drums-3-c53b3d2ca286.flac",
+      "sha256": "c53b3d2ca2860cac269e8dd7d7f2f1bc017afcf46bd011b51255088765ff1ee2",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-bass-0-382cd9d18ed3.flac",
+      "sha256": "382cd9d18ed3b085980f62a4e33f7595a578e0c595efc8048154ae5f5007aaff",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-bass-1-142b28dd51ad.flac",
+      "sha256": "142b28dd51ad49c2ab9a4199c84904b7491e7e9f9963492a1f75caf5f70a9475",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-bass-2-8b5bdb045c33.flac",
+      "sha256": "8b5bdb045c332c0fa28474d3593a9826c9cbe27041524436266b7f9397d80494",
+      "frames": 360819,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-bass-3-9dd96f9d3a88.flac",
+      "sha256": "9dd96f9d3a88ca2e9829b26bf1382baae428c16355e4c08ee2ed0a258026f7fb",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-harmony-0-fc190990b5fd.flac",
+      "sha256": "fc190990b5fdbd4ddca50f5c74b67c793fa794825fe81fe602362d58459e6f34",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-harmony-1-52c2b39b0285.flac",
+      "sha256": "52c2b39b02859c573e00c0587db969d0fcc20af22f89d6f2f8c8a39ab5abbe96",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-harmony-2-0fb8e8e906f9.flac",
+      "sha256": "0fb8e8e906f9d4a44de5a3a7dc66ebff27727132566b78a08c3a620b7f921cbe",
+      "frames": 360819,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-harmony-3-5fbc418e40fe.flac",
+      "sha256": "5fbc418e40fe38cfbbbf6942f5ed5a54c619db29243352491c085543763a5e19",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-theme-0-77b5f1b07d4c.flac",
+      "sha256": "77b5f1b07d4cb02c7c3999dcd6e2a2636aa4eff64beb7e65327969a6cf4ee0a1",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-theme-1-9c05b4c36b71.flac",
+      "sha256": "9c05b4c36b711a19efe546dd69e6fd244f6cf0fb8bece35c9eaeb160f22c9f8d",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-theme-2-1586f7827a21.flac",
+      "sha256": "1586f7827a213c013e1b57e67ecc327029eec90644402afdfecb407c1c3c9187",
+      "frames": 360819,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-theme-3-b18b4036535a.flac",
+      "sha256": "b18b4036535a40c286793806a162df905a909bda024c97d8ccf471577127e3c2",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-aggression-0-6ae27da99afb.flac",
+      "sha256": "6ae27da99afb0e1ae84085bb9153bf33801e329f6165d0b12f387b4535799359",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-aggression-1-0f38ce361bc0.flac",
+      "sha256": "0f38ce361bc03c7d9f17124863804a3dfba79c5b672de615676720e2523dbba8",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-aggression-2-b20ffd968c6c.flac",
+      "sha256": "b20ffd968c6c9d0a6d87f485681f718ff67502d22a59643e4c0abce3a9bdeaba",
+      "frames": 360819,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-aggression-3-899a8b5ad1aa.flac",
+      "sha256": "899a8b5ad1aad7fcbd8086a283c8fd23ab13aa0616ed5b3ee3a83b88380143b1",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-drive-0-d05f5be49d43.flac",
+      "sha256": "d05f5be49d4375138656f80786bbefad012b2909a618e89c516e67b7af68ebc1",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-drive-1-b5b69b96b518.flac",
+      "sha256": "b5b69b96b5180832b0fae496c1a1e12e8a85314b85d5777a7415edaa9f984ae4",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-drive-2-c8bf26ede751.flac",
+      "sha256": "c8bf26ede7512daac7d7146b63dfcd3f3f72986ba199250fc70eb7671a6aff0c",
+      "frames": 360819,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-drive-3-ea13efa0430f.flac",
+      "sha256": "ea13efa0430f2c38bb4952ddcb61abc99908d7cffbfffc648413ca441d23390a",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-space-0-33ba75c0182b.flac",
+      "sha256": "33ba75c0182b47872baee8f90120ff4eeded965a8967166382321d67e90236e7",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-space-1-ffc5440420cb.flac",
+      "sha256": "ffc5440420cbedd8cdbd56eb38053247450e83a40d04362fe76751ce8a7a0f24",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-space-2-284b202214a3.flac",
+      "sha256": "284b202214a396f6dfef24914f602e9284d85948e6954252c348c37e7d1567c2",
+      "frames": 360819,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/siege-mind-space-3-740feb4f9dbf.flac",
+      "sha256": "740feb4f9dbf0c7397c1aa981941f21e0ff748d3204e293423f4ea8d1fbb4f0b",
+      "frames": 360818,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-siege-mind-drums.flac",
+      "sha256": "a3e310d2d7263b6a1130752593d5502554962b3abc50424fb0a23e5c5e44c73e",
+      "frames": 1443273,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-siege-mind-bass.flac",
+      "sha256": "48199b948c098202f449a69eae04e6c96e19a5131b90b57e7a7a0596cb60f451",
+      "frames": 1443273,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-siege-mind-harmony.flac",
+      "sha256": "98598b9d77ee99bf95f8f791367816c4239be81b5eff172ff142a3ac79a86bbd",
+      "frames": 1443273,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-siege-mind-theme.flac",
+      "sha256": "e8c4ce9dbb794b15cfec564ec0b5c32d1c2ca16ac32111fbf1b5e7c2c828b572",
+      "frames": 1443273,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-siege-mind-aggression.flac",
+      "sha256": "b399682a2bdeb75efd13f617690a26a6997795abac1f5e5d8a85a0c9d1ad18b0",
+      "frames": 1443273,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-siege-mind-drive.flac",
+      "sha256": "71b38b72ff1c2a5cc96605d85301fb6bbef68667df4655d047e09b732c487540",
+      "frames": 1443273,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-siege-mind-space.flac",
+      "sha256": "128d5be31db988128585708ebb1700a1f31e5e806cf5e871a3a809fe88ec8792",
+      "frames": 1443273,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-drums-0-2067efd5c0fb.flac",
+      "sha256": "2067efd5c0fb45a9aa2edf006420adde5c1466b5de12a080283f09daef1735a5",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-drums-1-47ba901c417f.flac",
+      "sha256": "47ba901c417ff826a636b8b7a37ff9ccea345faac52350560f3cec0acaafea47",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-drums-2-3bff70f69afd.flac",
+      "sha256": "3bff70f69afd2bd9f844cb7878d351a109c7dad41613c59f4e949a04e4afaf36",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-drums-3-b1caaa562d81.flac",
+      "sha256": "b1caaa562d8141d872f7481dae48dc0397d93f89651539fc959cdd2dca7f26e6",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-bass-0-329b84a39e90.flac",
+      "sha256": "329b84a39e907c786ecd408bd3d3dbefd4b52931f3d4332576e2545c0ddc1d87",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-bass-1-805be4043a8a.flac",
+      "sha256": "805be4043a8ad41f16d1d7404ed25e9f29ce41bd14bba9311825176259b907c8",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-bass-2-6810f19eaced.flac",
+      "sha256": "6810f19eaced934b036891f48947e4f56e2c092e85b07170a8a4fbde0fa8c044",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-bass-3-563d4ff6f1d7.flac",
+      "sha256": "563d4ff6f1d71c36fe3953e5e47c498810d7ffaf1736838b656f6ef327cc7762",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-harmony-0-f4f39496d082.flac",
+      "sha256": "f4f39496d0829f0e3df0e881c509229a7ca9fe8fb026efe7278b4dc340bc93a1",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-harmony-1-32b093eff847.flac",
+      "sha256": "32b093eff8476e65e943b6feef80fd235a29546ade94fc7064739e5b31800c3d",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-harmony-2-75a2ecb56127.flac",
+      "sha256": "75a2ecb5612717e7a467b803cac0dd99ae04c92cf6c8119896e0956037d20797",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-harmony-3-378d603a0a32.flac",
+      "sha256": "378d603a0a320f4db0decc90497df36bc3ec987967041f170184e7a29af00c57",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-theme-0-f1ae1bd5fbf1.flac",
+      "sha256": "f1ae1bd5fbf166f361aa8dd7ea486bf8eedb3eb30cec5314a0a8e4ecf9745d9f",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-theme-1-35c47fac155e.flac",
+      "sha256": "35c47fac155e2ca796404b1034de6967028e21c148bee63372af0e07843b7098",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-theme-2-35c47fac155e.flac",
+      "sha256": "35c47fac155e2ca796404b1034de6967028e21c148bee63372af0e07843b7098",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-theme-3-4d0e455b7cf2.flac",
+      "sha256": "4d0e455b7cf273745a9e36f8c284967acc45d93b83ddf4f7d30f870fe36163e1",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-aggression-0-035259ff50b6.flac",
+      "sha256": "035259ff50b6ba457f0d8af258c66fa2f44e3e6c8b5aad995005747a13189118",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-aggression-1-f4aced074caa.flac",
+      "sha256": "f4aced074caa2d7b8751a74898ed458a3d77729d19478cb86ebfd80399ae6897",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-aggression-2-62766571fa07.flac",
+      "sha256": "62766571fa07dbeeb3f48f60f3992fa43a080e34f201499f259c9505abbd9fdf",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-aggression-3-96ca9c64d3d5.flac",
+      "sha256": "96ca9c64d3d5f5d76bdaebcc485301f6e0bc9af89180abed348a652d8c7b8c7f",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-drive-0-afbb420cb0da.flac",
+      "sha256": "afbb420cb0da94c8ac5e875e13431307ad44feefcbccac4d1293a4c3d14c8973",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-drive-1-c3ef9d750676.flac",
+      "sha256": "c3ef9d7506768133926a34caa7f1e1f6e1f44f6f62319acd21fe15948ddec9db",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-drive-2-ca7b021e00b7.flac",
+      "sha256": "ca7b021e00b70db0c5c7c8f89cc2aa16b43d384b1f365fba80a21c9cd94213a6",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-drive-3-a605bb770db5.flac",
+      "sha256": "a605bb770db52a7fb889a59a4d43454f2446ca8cb89107be00042b3ab37016fe",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-space-0-aded1bb82cbb.flac",
+      "sha256": "aded1bb82cbbe0c3892af1ec22162dd189ff8621ef64374e81792a506c356b4b",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-space-1-9dc2fc722fdb.flac",
+      "sha256": "9dc2fc722fdb3beef2c63bfa2c35cb57b5f4470b3f24caaa28122ebfb3ef6670",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-space-2-f1a7f1c85d38.flac",
+      "sha256": "f1a7f1c85d38147364d66566033eef1673954f20538b90ea3d6e0368f1dbcf39",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "audio/music/indivisible/fracture-unison-space-3-a70e8f494294.flac",
+      "sha256": "a70e8f4942945c692cf60935b8bc35ca65237917baf7f0c38894255b6b0c245f",
+      "frames": 352800,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-fracture-unison-drums.flac",
+      "sha256": "06e89d9cde2ec7b8aa445773f8c6821047b8126d6bbde54e6677839e1eb2d0a5",
+      "frames": 1411200,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-fracture-unison-bass.flac",
+      "sha256": "4236d75ab439720bc57972bd10bce49206c43155e15303e70436571eabf2b932",
+      "frames": 1411200,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-fracture-unison-harmony.flac",
+      "sha256": "8acf2fdbd5e07acebd766a2d1a303d976de3c3972642af1853197730a85d109e",
+      "frames": 1411200,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-fracture-unison-theme.flac",
+      "sha256": "4fe9c7f8cd53fac581216b9d4b55bd8d8dcb46a9701a636ac26c54308e1beaeb",
+      "frames": 1411200,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-fracture-unison-aggression.flac",
+      "sha256": "edf24cccbd38c245896cc5b939aeec237539f1ebf96a1dccce84fbf26b360087",
+      "frames": 1411200,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-fracture-unison-drive.flac",
+      "sha256": "88c5dcbede8949accb65a262c383b89de1337c4e97a4670f061ce6551945ea91",
+      "frames": 1411200,
+      "channels": 2
+    },
+    {
+      "file": "downloads\\indivisible-fracture-unison-space.flac",
+      "sha256": "eceea19c855db1cb384e6f1614bb77f0280ac704da92209ea93a31e030728b81",
+      "frames": 1411200,
+      "channels": 2
+    }
+  ],
+  "approval": "All three are direction auditions; no chosen final boss score or game hookup."
+}
