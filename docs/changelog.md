@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: external-reserve weakening and shield generation
+[APPROVED] (Tyler, Nov 2): external NVN depletion immediately weakens enhancements; internal death NVN scales with size/type. Lowest-aggression ordinary units have no external NVN. Shields are a non-consuming byproduct of external NVN, so NAM weakens shield units as well as Hierarchs; CLR destroys external reserve proportional to damage, coefficient/basis OPEN. Hierarch creates link, funding not inferred; out-of-range intelligence returns to baseline over 2 simulation seconds. Exact stat/health adjustment, shield curves and aura interpolation OPEN. Docs only; smoke/artillery matrix/interceptor FPS tests not run.
+
 ## November 2, 2026: aggression external-NVN enhancement and temporary Hierarch influence
 [APPROVED] (Tyler, Nov 2): aggression tiers grant greater external NVN at spawn, strengthening units and increasing surviving NVN death loot; elites enhanced by default and gain substantially more with aggression. Shield units generate through external NVN. Remaining external NVN drops on death unless destroyed by CLR. Hierarch aura adds no external reserve; temporarily empowers, intelligence rapidly decays out of range. Permanent ownership persists until link severed/depleted; NAM or CLR severance immediately causes same berserk outcome. NAM GEN owns pull radius; blast remains uncapped, adjust through tuning. Baseline reserve, shield cost, CLR rate, link-reserve source/stat loss and aura decay coefficients OPEN. Docs only; smoke/matrix/FPS tests not run.
 

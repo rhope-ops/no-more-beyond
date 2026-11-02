@@ -177,3 +177,12 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 - [APPROVED] NAM pull-radius upgrades GEN. Blast growth remains uncapped and adjusts through testing; exact curve/coefficients held, do not re-ask cap/curve choices.
 - Next bulk batch: losing external NVN vs retained spawn stats, shield generation spending vs scaling, CLR destruction rate, link-reserve source without adding unit NVN, rapid aura-decay tuning, ordinary baseline reserve. These are unanswered consequences, not changes to approved spawn-only aggression.
 - Docs-only whitespace/scope/main ancestry checks; current-branch smoke NOT run, artillery matrix/interceptor FPS profiling PENDING.
+
+### Latest checkpoint: immediate weakening / non-consuming shields / 2-second aura recovery
+- [APPROVED] Tyler, Nov 2: external NVN depletion immediately weakens its granted enhancements. Internal death reserve scales with unit size/type. Lowest-aggression ordinary units have no external NVN; elite default enhancement retained.
+- [APPROVED] shields generated as byproduct of external NVN without reserve drain. NAM siphons that reserve to weaken shield units, not only Hierarchs. CLR destruction proportional to damage; exact coefficient/damage basis OPEN.
+- [APPROVED] Hierarch creates link. Link creation funding/accounting remains OPEN; do not infer transfer cost or subordinate donation from creator identity.
+- [APPROVED contextual answer] leaving Hierarch range returns unit to baseline intelligence over 2 simulation seconds (user says "rapidly recovers" in answer to baseline-return options). No linear interpolation/re-entry rule chosen.
+- [OPEN] maximum-health/current-health adjustments when external stats drop, shield function, CLR coefficient, funding and exact interpolation. Don't re-ask drain/creator/lowest-aggression/2 s choices.
+- Next bulk batch: remaining Hierarch fusion eligibility/commitment protection/defensive-stat combination and berserk speed, with values provisional/held where appropriate; avoid micro-question loops on settled NVN rules.
+- Docs-only whitespace/scope/main ancestry checks; current-branch smoke NOT run; artillery matrix/interceptor FPS profiling PENDING.
