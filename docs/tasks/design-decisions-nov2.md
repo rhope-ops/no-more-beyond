@@ -128,3 +128,12 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 - Alert copy/cadence review substantially answered; #40–41 remain suspended. Remaining visual/series backlog/mixed-name/escalation details OPEN. Proceed to remaining design queue rather than repeatedly reopening resolved alerts.
 - Next related batch may resolve OVR airborne SWP (tentative destruction), airborne interceptors, passive DRN restart, boss kill/expiry ordering and boss/Mega 4 s emergence staging. Duration-upgrade OVR cooldown formula stays held unless Tyler chooses to revisit.
 - Docs-only stable IDs/whitespace/scope/ancestry checks; current-branch smoke NOT run; artillery build matrix and interceptor processing/FPS profiling PENDING.
+
+### Latest checkpoint: SWP ascent/return / DRN manual / exact expiry / concurrent emergence
+- [APPROVED] Tyler, Nov 2: active SWP initial launch/ascent fast enough OVR formation never overlaps; once out of sight, return takes time and return speed can increase through upgrades. Supersedes tentative destruction on bubble contact, not instant impacts. Exact speeds/travel/return and returning-path bubble geometry OPEN.
+- [APPROVED] counter-missile launch likewise clears bubble formation; already-airborne missiles continue interception and slow with simulation outside bubble when OVR starts. No new active/passive SWP launches during OVR, unlaunched cancellation/no refund unchanged.
+- [APPROVED] passive DRN manually reactivated after OVR too; no automatic mode restart. Control/fee handling OPEN, no invented passive activation charge.
+- [APPROVED] boss death with time >0 wins; alive at 0.00 loses; increments as fine as 0.01 s. No grace or zero-time win; retain simulation clock.
+- [APPROVED] boss/Mega emerge throughout four seconds while warnings flash; no 2+2 or 3+1 staging. Detailed curve/door/release choreography OPEN.
+- Next: remaining concrete interaction gaps (SWP descending return/bubble, DRN restart control, intelligence-at-spawn input), then O-34–O-38 tuning; do not re-ask these five resolved decisions. Artillery matrix/interceptor profiling require separate authorized engineering/harness; not done in docs-only lane. OVR duration-upgrade cooldown formula held.
+- Checks: stable #1–50, added-line whitespace, docs-only scope/main ancestry; current-branch smoke NOT run, artillery matrix/FPS profiling PENDING.

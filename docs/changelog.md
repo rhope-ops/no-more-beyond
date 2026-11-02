@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: fast SWP ascent, manual DRN restart and concurrent emergence
+[APPROVED] (Tyler, Nov 2): SWP initial ascent is too fast for OVR formation overlap; offscreen return takes time, with upgradeable return speed. Counter-missiles likewise clear formation, then continue interception with simulation slowdown outside bubble during OVR. Supersedes tentative SWP destroy-on-contact; return/bubble geometry remains OPEN. Passive and active DRN both need manual post-OVR reactivation; control/economics OPEN. Boss kill with >0 time wins; alive at 0.00 loses, increments as fine as 0.01 s, no grace. Boss/Mega emerge throughout four seconds while warnings flash concurrently. No new speeds/card values/visual stage timings selected. Docs only; smoke/build-matrix/FPS tests remain unrun.
+
 ## November 2, 2026: conservative deadline coefficients and warning reconciliation
 [APPROVED provisional tuning] (Tyler, Nov 2): start with 10 s removed per difficulty level and 10 s per intelligence tier, separately/additively, retaining 60 s minimum. Prior 5/10/15 values were candidates, not a progression. Exact tier/reference mappings remain OPEN. [APPROVED] notices at 10/20/30/40/50 s for a 60 s encounter accepted; supersedes earlier provisional 15 s first-delay target. First warning must not occur instantly. Stable alert IDs unchanged. Docs only; no branch-current smoke, artillery matrix or interceptor FPS profiling run.
 

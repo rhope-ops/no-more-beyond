@@ -18,7 +18,7 @@ This is the current consolidated decision view. IDs are stable references, **not
 | 5 | DELEGATION: LOW | APPROVED | Existing 12:00 phase transition. |
 | 9 | ANOMALY: SEISMIC ACTIVITY DETECTED | APPROVED | 14:00. |
 | 7 | DELEGATION: NULL | APPROVED; corrected | 14:55; supersedes earlier 14:00/boss-Needle mapping. |
-| 8 | ANOMALY: STRUCTURAL ACTIVITY DETECTED | APPROVED | Mega Needle awakening; direction removed. |
+| 8 | ANOMALY: STRUCTURAL ACTIVITY DETECTED | APPROVED | Mega Needle awakening; direction removed. Emergence spans the full 4 s while warnings flash. |
 | 23 | HORIZON: INCREASED | APPROVED | Camera stage increases; not swarm coordination. |
 
 ### Aggression, swarm spawning and coordinated behavior
@@ -101,10 +101,16 @@ This is the current consolidated decision view. IDs are stable references, **not
 - **[APPROVED]** countdown uses simulation time, including simulation slowdown during aim/OVR. Warning schedule uses the same clock.
 - **[APPROVED]** proportional six-boundary schedule: #48 at T/6, 2T/6, 3T/6; #49 at 4T/6; #50 at 5T/6; terminal defeat at T. There are five notices and then expiry, not six notices plus expiry. Baseline T=180: notices at 30/60/90/120/150 s, expiry 180 s. First warning is not immediate.
 - **[APPROVED clarification — Tyler, Nov 2]** T=60 gives notices at 10/20/30/40/50 s and expiry at 60 s. This is accepted and supersedes the earlier provisional 15 s first-warning lower target; the requirement is that the first notice does not fire instantly.
-- Simultaneous boss-kill/expiry ordering and terminal visual stage timing remain OPEN.
+- **[APPROVED — Tyler, Nov 2]** Timer/combat increments can be as small as 0.01 s. Boss killed with >0 remaining is victory; boss alive at 0.00 means defeat/cataclysm, no zero-time win or grace. Terminal visual stage timing remains OPEN.
 
 ### Presentation — APPROVED, Tyler, Nov 2
 Competing alerts flash in series instead of overlapping. Every swarm spawn/coordination event is announced. If that becomes too visually dense, smart combination is a conditional follow-up, not an approved immediate aggregation algorithm. Tyler reaffirmed sequential presentation; do not infer critical preemption/reordering. **[OPEN visual suggestion]** critical notices might use more vibrant neon red, larger text or different flashing; no treatment or value selected. Serial flash/hold duration, ordering across channels and bounded backlog/overflow handling remain OPEN. Logical grouping above is not a chosen priority ordering.
+
+### Latest related interaction checkpoint — APPROVED, Tyler, Nov 2
+- Boss/Mega emergence spans all four seconds while warnings flash, not a separate warning stage followed by emergence.
+- Active SWP launches/ascent clear bubble formation too quickly for overlap; after going out of sight, missiles take time to return, with upgradeable return speed. Counter-missiles likewise clear formation; OVR still slows their simulation outside the bubble and they continue interception. No new SWP launches during OVR. Earlier tentative destroy-on-contact is superseded.
+- Passive DRN, like active DRN, requires manual reactivation after OVR. Reactivation controls/economics remain OPEN.
+- Exact phase speeds, return geometry/bubble interaction and visual warning/door choreography remain OPEN. No gameplay or numeric card changes.
 
 ### Latest unanswered alert questions
 - Core alert copy/cadence review answered. Provisional coefficients now 10 s per difficulty level and 10 s per intelligence tier; T=60 first-warning 10 s explicitly accepted. No re-asking the old coefficient or first-warning questions. Exact tier/reference mappings remain OPEN for implementation/tuning.
