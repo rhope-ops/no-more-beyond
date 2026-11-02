@@ -9,7 +9,7 @@
   "bars": 48,
   "sampleRate": 44100,
   "frames": 3175200,
-  "assetBase": "../../audio/music/jovian-mass/",
+  "assetBase": "../audio/jovian-mass/",
   "layers": [
     {
       "id": "drums",

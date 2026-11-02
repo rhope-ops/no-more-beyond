@@ -1,71 +1,21 @@
 {
   "schemaVersion": 1,
-  "defaultTrack": "core-collapse",
-  "reviewCatalog": "workshop.json",
+  "defaultTrack": "perihelion",
   "tracks": [
-    {
-      "id": "core-collapse",
-      "title": "Core Collapse",
-      "listeningStatus": "positively-received",
-      "approvedForGameRelease": true,
-      "published": "core-collapse.published.json"
-    },
-    {
-      "id": "kaleidoscope",
-      "title": "Kaleidoscope",
-      "listeningStatus": "audition",
-      "approvedForGameRelease": true,
-      "published": "kaleidoscope.published.json"
-    },
-    {
-      "id": "tidal-dominion",
-      "title": "Tidal Dominion",
-      "listeningStatus": "approved",
-      "approvedForGameRelease": true,
-      "published": "tidal-dominion.published.json"
-    },
     {
       "id": "perihelion",
       "title": "Perihelion",
       "author": "Claude",
-      "draft": "perihelion.claude-r1.json",
-      "listeningStatus": "audition",
-      "approvedForGameRelease": false
-    },
-    {
-      "id": "jovian-mass",
-      "title": "Jovian Mass",
-      "draft": "jovian-mass.r1.json",
-      "listeningStatus": "audition",
-      "approvedForGameRelease": false
-    },
-    {
-      "id": "great-red-silence",
-      "title": "Great Red Silence",
-      "draft": "great-red-silence.r2.json",
-      "listeningStatus": "audition",
-      "approvedForGameRelease": false
-    },
-    {
-      "id": "celestial-ascendant",
-      "title": "Celestial Ascendant",
-      "draft": "celestial-ascendant.r1.json",
-      "listeningStatus": "audition",
-      "approvedForGameRelease": false
-    },
-    {
-      "id": "indivisible",
-      "title": "Indivisible",
-      "listeningStatus": "audition",
+      "listeningStatus": "approved",
       "approvedForGameRelease": true,
-      "published": "indivisible.published.json"
+      "published": "perihelion.published.json"
     }
   ],
-  "note": "Tidal Dominion has listening approval. No game hook or release publication is activated by this registry. Historical Core fixtures are not current listening recommendations.",
   "inRunRotation": [
-    "core-collapse",
-    "kaleidoscope",
-    "tidal-dominion"
+    "perihelion"
   ],
-  "bossScore": "indivisible"
+  "bossRotation": [],
+  "bossScore": null,
+  "menuTrack": null,
+  "note": "Claude score (Tyler, Nov 2). GPT's tracks are archived in archive/music/ and are not loaded by the game. Drafts are listed with draft:<file> and stay out of the rotations until approved."
 }

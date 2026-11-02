@@ -9,7 +9,7 @@
   "bars": 48,
   "sampleRate": 44100,
   "frames": 3024000,
-  "assetBase": "../../audio/music/tidal-dominion/",
+  "assetBase": "../audio/tidal-dominion/",
   "layers": [
     {
       "id": "drums",

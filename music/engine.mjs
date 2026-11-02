@@ -4,14 +4,17 @@ import {sha256} from './digest.mjs';
 // A bounded section cache and one audio clock for every independently mixed stem.
 export class MusicEngine{
  constructor({context=null,contextFactory=()=>new AudioContext({sampleRate:44100}),ownsContext=null,fetcher=(...args)=>globalThis.fetch(...args),onStatus=()=>{},verifyHashes=true,decodeConcurrency=1,seed=(Math.random()*4294967296)>>>0,setTimer=(...args)=>globalThis.setInterval(...args),clearTimer=(...args)=>globalThis.clearInterval(...args)}={}){
-  Object.assign(this,{context,contextFactory,fetcher,onStatus,verifyHashes,setTimer,clearTimer,decodeConcurrency:Math.max(1,decodeConcurrency|0),seed});this.variantContext={seconds:0};this.forceTakes={};this.loadCount=0;this.lastTake=new Map();this.takes=new Map();this.fetcher=(...args)=>fetcher(...args);this.ownsContext=ownsContext??!context;this.cache=new Map();this.pending=new Map();this.groups=[];this.nodes={};this.targets={};this.needed=new Set();this.epoch=0;this.offset=0;this.startedAt=0;this.playing=false;this.wantPlaying=false;this.masterLevel=.75;this.loop=true;this.track=null;this.work=[];this.inflight=0;this.retryAfter=new Map();
+  Object.assign(this,{context,contextFactory,fetcher,onStatus,verifyHashes,setTimer,clearTimer,decodeConcurrency:Math.max(1,decodeConcurrency|0),seed});this.variantContext={seconds:0};this.forceTakes={};this.holdIndex=null;this.loadCount=0;this.lastTake=new Map();this.takes=new Map();this.fetcher=(...args)=>fetcher(...args);this.ownsContext=ownsContext??!context;this.cache=new Map();this.pending=new Map();this.groups=[];this.nodes={};this.targets={};this.needed=new Set();this.epoch=0;this.offset=0;this.startedAt=0;this.playing=false;this.wantPlaying=false;this.masterLevel=.75;this.loop=true;this.track=null;this.work=[];this.inflight=0;this.retryAfter=new Map();
  }
  configure(track,manifestURL,{publishedOnly=true}={}){
   validateTrack(track,{publishedOnly});this.stop();this.abort?.abort();this.abort=new AbortController();this.cache.clear();this.pending.clear();this.needed.clear();this.retryAfter.clear();this.lastTake.clear();this.takes.clear();this.loadCount=0;this.track=structuredClone(track);this.assetBase=new URL(track.assetBase,new URL(manifestURL,globalThis.location?.href||'http://localhost/'));return this;
  }
  unlock(){if(!this.context)this.context=this.contextFactory();if(!this.context)throw Error('Audio context unavailable; unlock from New Game first');if(!this.master){this.master=this.context.createGain();this.master.gain.value=this.masterLevel;this.master.connect(this.context.destination)}return this.context.resume()}
  get duration(){return this.track?this.track.frames/this.track.sampleRate:0}
- get position(){if(!this.playing)return this.offset;const p=this.offset+Math.max(0,this.context.currentTime-this.startedAt);return this.loop?p%this.duration:Math.min(p,this.duration)}
+ // Position follows the section actually playing (holds and jumps make the timeline non-linear).
+ get position(){if(!this.playing)return this.offset;const now=this.context.currentTime,g=this.groups.find(g=>g.start<=now&&g.end>now);if(g)return this.track.sections[g.index].startFrame/this.track.sampleRate+(g.offset||0)+(now-g.start);const p=this.offset+Math.max(0,now-this.startedAt);return this.loop?p%this.duration:Math.min(p,this.duration)}
+ // Next section after i: a held section repeats; after the last section the loop restarts at loopFrom (default 0).
+ _after(i){if(this.holdIndex===i)return i;return i+1<this.track.sections.length?i+1:(this.track.loopFrom??0)}
  get diagnostics(){return{playing:this.playing,position:this.position,cache:[...this.cache.keys()],decodedBytes:[...this.cache.values()].reduce((n,b)=>n+Object.values(b).reduce((n,b)=>n+(b?b.length*b.numberOfChannels*4:0),0),0),sourceGroups:this.groups.length,inflight:this.inflight,takes:Object.fromEntries(this.takes)}}
  _limited(fn){return new Promise((resolve,reject)=>{this.work.push({fn,resolve,reject});this._drain()})}
  // Opus decoding runs off the main thread but is CPU-bound (~1.9 s CPU per 7-stem, 25 s section on a 2-core host).
@@ -40,7 +43,7 @@ export class MusicEngine{
  _schedule(index,when,offset=0){
   const s=this.track.sections[index],duration=(s.endFrame-s.startFrame)/this.track.sampleRate,b=this.cache.get(index);if(!b)throw Error('Section not loaded');const sources=[];
   for(const l of this.track.layers){if(!b[l.id])continue;const src=this.context.createBufferSource();src.buffer=b[l.id];src.connect(this.nodes[l.id]);src.start(when,offset,duration-offset);sources.push(src)}
-  this.groups.push({index,start:when,end:when+duration-offset,sources});this.next={index:(index+1)%this.track.sections.length,when:when+duration-offset,last:index===this.track.sections.length-1};
+  this.groups.push({index,start:when,end:when+duration-offset,offset,sources});this.next={index:this._after(index),when:when+duration-offset,last:index===this.track.sections.length-1};
  }
  async play(){
   if(!this.track)throw Error('No track configured');if(this.playing)return true;this.wantPlaying=true;const epoch=++this.epoch;await this.unlock();if(this.offset>=this.duration)this.offset=0;
@@ -52,10 +55,11 @@ export class MusicEngine{
  tick(){
   if(!this.playing)return;const now=this.context.currentTime;
   for(const g of this.groups)if(g.end<=now)this._disposeGroup(g);this.groups=this.groups.filter(g=>g.end>now);
-  const current=sectionAt(this.track,this.position);this.needed=new Set([current,this.next.index,...this.groups.map(g=>g.index)]);
+  const current=sectionAt(this.track,this.position),released=this.holdIndex!==null?this._afterRelease(this.holdIndex):null;this.needed=new Set([current,this.next.index,...this.groups.map(g=>g.index),...(released!==null?[released]:[])]);
   for(const i of this.cache.keys())if(!this.needed.has(i))this.cache.delete(i);
   // Do not decode a third section while the previous boundary is still queued.
   if(this.groups.length<=1&&this.cache.size<2)this._preload(this.next.index);
+  if(released!==null&&this.groups.length<=1&&!this.cache.has(released))this._preload(released); // ready for releaseHold()
   if(!this.loop&&this.next.last&&now>=this.next.when){this.pause();this.offset=this.duration;this.onStatus({type:'ended'});return;}
   if(now<this.next.when-.18||(!this.loop&&this.next.last))return;
   if(this.cache.has(this.next.index)){
@@ -67,6 +71,16 @@ export class MusicEngine{
   }
  }
  _stopSources(){for(const g of this.groups)this._disposeGroup(g,true);this.groups=[];if(this.interval){this.clearTimer(this.interval);this.interval=null}}
+ _afterRelease(i){return i+1<this.track.sections.length?i+1:(this.track.loopFrom??0)}
+ // Stop repeating the held section and move on at the next bar line (or the section end, if sooner).
+ releaseHold(){
+  const h=this.holdIndex;this.holdIndex=null;if(h===null||!this.playing)return false;const target=this._afterRelease(h),now=this.context.currentTime,bar=240/this.track.bpm;
+  const g=this.groups.find(g=>g.index===h&&g.start<=now+.001&&g.end>now);
+  if(!g||!this.cache.has(target)){if(this.next.index===h)this.next.index=target;return false;}
+  const when=Math.min(g.end,g.start+Math.ceil((now+.06-g.start)/bar)*bar);
+  for(const x of this.groups)if(x!==g&&x.start>=when-.001)this._disposeGroup(x,true);this.groups=this.groups.filter(x=>x===g||x.start<when-.001);
+  for(const s of g.sources)try{s.stop(when)}catch{}g.end=when;this._schedule(target,when);return true;
+ }
  pause(){this.offset=this.position;this.playing=false;this.wantPlaying=false;this.epoch++;this._stopSources();this.onStatus({type:'paused'})}
  async seek(seconds){if(!Number.isFinite(seconds))throw Error('Invalid seek');const resume=this.wantPlaying;this.pause();this.offset=Math.max(0,Math.min(this.duration,seconds));const i=sectionAt(this.track,this.offset);this.needed=new Set([i,(i+1)%this.track.sections.length]);for(const k of this.cache.keys())if(!this.needed.has(k))this.cache.delete(k);return resume?this.play():true}
  stop(){this.pause();this.offset=0;for(const g of Object.values(this.nodes)){g.disconnect();g.panNode?.disconnect()}this.nodes={};this.targets={}}

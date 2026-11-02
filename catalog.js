@@ -16,7 +16,9 @@ const GAME = {
   // Music signals (system-music.js -> named modifier curves in each manifest). Inputs are normalized 0..1.
   music:{decodeConcurrency:1, // decodes at a time; 1 keeps a core free for the game (2-core: load spikes 467-733 -> 117-217 ms)
    killBurstFull:30,killBurstDecay:1.6, // kills/s that reads as a full burst; seconds for the burst to fall to 37%
-   elitesFull:4,eliteSpawnHold:5}, // elites alive for a full 'elites' signal; seconds an elite spawn holds 'elite-spawn' high
+   elitesFull:4,eliteSpawnHold:5, // elites alive for a full 'elites' signal; seconds an elite spawn holds 'elite-spawn' high
+   bossApproachAt:895, // run seconds when the boss score fades in: the DELEGATION: NULL alert (14:55 per alert inventory #7; Tyler said 14:50, open)
+   menuFadeSeconds:1.5},
   powerCurve:[[0,250],[180,1000],[360,6000],[540,30000],[720,200000],[900,1000000]],
   giants:{limit:48,monolithScale:8,colossusScale:16,monolithHp:80,colossusHp:350},
   dpsTiers:[{name:'BASE',at:0},{name:'KILO',at:1000},{name:'MEGA',at:1000000},{name:'GIGA',at:1000000000},{name:'TERA',at:1000000000000},{name:'PETA',at:1000000000000000},{name:'EXA',at:1000000000000000000}],

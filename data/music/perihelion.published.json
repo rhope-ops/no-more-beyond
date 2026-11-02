@@ -4,7 +4,7 @@
   "title": "Perihelion",
   "revision": "claude-r1",
   "parentRevision": null,
-  "status": "draft",
+  "status": "published",
   "bpm": 150,
   "bars": 48,
   "sampleRate": 44100,
@@ -2091,5 +2091,5 @@
     "holdSeconds": 1.2
   },
   "author": "Claude",
-  "note": "Draft. Original composition; see docs/music/claude-tracks.md."
+  "note": "Approved by Tyler, Nov 2 2026. Original composition; see docs/music/claude-tracks.md."
 }

@@ -18,6 +18,7 @@ export function validateTrack(t,{publishedOnly=false}={}){
  }
  let end=0;for(const s of t.sections){if(s.startFrame!==end||!Number.isInteger(s.endFrame)||s.endFrame<=end||Object.keys(s.assets||{}).length!==ids.size)throw Error('Section gap/overlap');end=s.endFrame;for(const id of ids){const entry=s.assets[id];if(!entry)throw Error('Invalid section asset');const takes=entry.variants??[entry];if(!Array.isArray(takes)||takes.length<1||takes.length>6)throw Error('Invalid layer variants');for(const a of takes){if(!/^[-a-zA-Z0-9_.]+\.(flac|opus)$/.test(a.file||'')||a.frames!==s.endFrame-s.startFrame||!Number.isInteger(a.bytes)||a.bytes<128||!/^([a-f0-9]{64})$/.test(a.sha256))throw Error('Invalid section asset');if(a.minSeconds!==undefined)number(a.minSeconds,0,3600,'variant unlock');if(a.weight!==undefined&&(!(a.weight>0)||a.weight>10))throw Error('Invalid variant weight');}if(entry.variants&&!takes.some(a=>!a.minSeconds))throw Error('Variants need one take unlocked from the start');}}
  if(end!==t.frames)throw Error('Incomplete loop');
+ if(t.loopFrom!==undefined&&(!Number.isInteger(t.loopFrom)||t.loopFrom<0||t.loopFrom>=t.sections.length))throw Error('Invalid loop start');
  if(!t.transition)throw Error('Missing transitions');for(const [k,a,b] of [['fadeInSeconds',.02,20],['fadeOutSeconds',.02,20],['smoothingSeconds',.05,10],['quantizeBeats',0,16],['deadband',0,.5],['holdSeconds',0,20]])number(t.transition[k],a,b,k);
  return t;
 }

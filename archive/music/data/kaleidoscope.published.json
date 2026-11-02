@@ -9,7 +9,7 @@
   "bars": 32,
   "sampleRate": 44100,
   "frames": 2116800,
-  "assetBase": "../../audio/music/kaleidoscope/",
+  "assetBase": "../audio/kaleidoscope/",
   "layers": [
     {
       "id": "drums",

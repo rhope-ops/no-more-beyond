@@ -9,7 +9,7 @@
   "bars": 24,
   "sampleRate": 44100,
   "frames": 1443273,
-  "assetBase": "../../audio/music/indivisible/",
+  "assetBase": "../audio/indivisible/",
   "layers": [
     {
       "id": "drums",

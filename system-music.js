@@ -1,9 +1,12 @@
 /* Game music owner (replaces RingMusic and the 07 boss stinger, Nov 2 2026).
-   Score list: data/music/index.json. inRunRotation = one random published track per run; boss score = random pick from bossRotation (fallback bossScore) when Indivisible finishes emerging.
-   Engine, mix policy and loading: music/*.mjs (GPT, PR #10). This file only reads game state and calls the adapter.
+   Score list: data/music/index.json. inRunRotation = one random published track per run. bossRotation = one random boss
+   score: it fades in at GAME.music.bossApproachAt (the DELEGATION: NULL alert) on its held approach section while the run
+   track fades out, then moves into the fight on the next bar after Indivisible is fully emerged. With no boss score the
+   run track simply keeps playing. menuTrack plays on the start screen after the first click or key press.
+   Engine, mix policy and loading: music/*.mjs. This file only reads game state and calls the adapter.
    Music never blocks gameplay: any load/decode failure logs one warning and the run continues silently. */
 const MUSIC={index:'data/music/index.json',tick:.1};
-let musicKills=0,musicBurst=0,musicIndexReady=null,musicApis=new Map(),musicRunId=0,musicRun=null,musicBoss=null,musicWaiting=null,musicBossDone=false,musicClock=0,musicWarned=false;
+let musicKills=0,musicBurst=0,musicIndexReady=null,musicApis=new Map(),musicRunId=0,musicRun=null,musicBoss=null,musicWaiting=null,musicBossDone=false,musicBossLive=false,musicClock=0,musicWarned=false,musicMenu=null;
 
 function musicWarn(message){if(musicWarned)return;musicWarned=true;console.warn('[music] '+message);}
 function musicStatus(e){if(e?.type==='error')musicWarn(e.message||'error');}
@@ -17,25 +20,32 @@ function musicApi(id){
  return musicApis.get(id);
 }
 function musicStop(){musicRun?.api.runEnded();musicBoss?.api.runEnded();musicRun=musicBoss=musicWaiting=null;}
-// Called once per new run (startAfterRing). The track starts when the combat clock starts (landing complete).
 // Music volume 0 = nothing is fetched or decoded (no hidden CPU cost).
 function musicMuted(){return !((meta.settings.musicVolume??.8)>0);}
-// The first section is decoded during the landing drop, so the decode does not land on the first seconds of combat.
-function musicRunStart(){musicStop();musicRunId++;musicBossDone=false;musicKills=kills;musicBurst=0;if(musicMuted())return;const id=musicRunId;musicIndex().then(index=>{const pool=index.inRunRotation||[];if(!pool.length||id!==musicRunId)return;const pick=pool[Math.floor(Math.random()*pool.length)];musicWaiting={id:pick,runId:id};return musicApi(pick).then(api=>{if(api&&id===musicRunId)return api.engine.unlock().then(()=>api.engine.loadSection(0));});}).catch(e=>musicWarn(e.message));}
-function musicStartBoss(runId){if(runId!==musicRunId||musicBoss||musicMuted())return;const id=musicRunId;musicIndex().then(index=>{const pool=index.bossRotation?.length?index.bossRotation:[index.bossScore];return musicApi(pool[Math.floor(Math.random()*pool.length)]);}).then(api=>{if(!api||id!==musicRunId)return;musicBoss={api};api.combatClockStarted(id)?.catch?.(e=>musicWarn(e.message));}).catch(e=>musicWarn(e.message));}
+function musicVolume(){return Math.max(0,Math.min(1,meta.settings.musicVolume??.8));}
+// Called once per new run (startAfterRing). The track starts when the combat clock starts (landing complete);
+// the first section is decoded during the landing drop, so the decode does not land on the first seconds of combat.
+function musicRunStart(){musicStop();musicRunId++;musicBossDone=musicBossLive=false;musicKills=kills;musicBurst=0;if(musicMuted())return;const id=musicRunId;musicIndex().then(index=>{const pool=index.inRunRotation||[];if(!pool.length||id!==musicRunId)return;const pick=pool[Math.floor(Math.random()*pool.length)];musicWaiting={id:pick,runId:id};return musicApi(pick).then(api=>{if(api&&id===musicRunId)return api.engine.unlock().then(()=>api.engine.loadSection(0));});}).catch(e=>musicWarn(e.message));}
+function musicBossPool(index){return index.bossRotation?.length?index.bossRotation:index.bossScore?[index.bossScore]:[];}
+// Boss score: holds its approach section (section 0 when the manifest sets loopFrom > 0) until Indivisible is fully emerged.
+function musicStartBoss(runId){if(runId!==musicRunId||musicBoss||musicMuted())return;const id=musicRunId;musicIndex().then(index=>{const pool=musicBossPool(index);if(!pool.length)return null;return musicApi(pool[Math.floor(Math.random()*pool.length)]);}).then(api=>{if(!api||id!==musicRunId||musicBoss)return;
+ api.engine.holdIndex=!musicBossLive&&(api.engine.track.loopFrom||0)>0?0:null;musicBoss={api};api.combatClockStarted(id)?.catch?.(e=>musicWarn(e.message));}).catch(e=>musicWarn(e.message));}
+function musicBossDeadline(){return RESPONSE.bossDeadline||GAME.response.boss.deadline;} // encounter length T (fixed 180 s until the per-run T formula lands)
 // Named modifier inputs (0..1). Each manifest layer maps any of these through its own curve; layers without a curve ignore them.
-// Reads owner state only: RESPONSE (aggression, elite count), p, kills, liveOVR, designFinalBoss. Chrono and OVR stay separate.
+// Reads owner state only: RESPONSE (aggression, elite count, boss age), p, kills, liveOVR, designFinalBoss. Chrono and OVR stay separate.
 function musicModifiers(){
  const M=GAME.music,R=RESPONSE,b=designFinalBoss,C=GAME.response.boss,clamp=v=>Math.max(0,Math.min(1,v||0)),live=R.eliteRun===p;
  return {health:clamp(p.hp/p.max),elites:live?clamp(R.elites/M.elitesFull):0,'elite-spawn':live?clamp(1-(time-R.eliteAt)/M.eliteSpawnHold):0,
   chrono:chronoActive()?1:0,ovr:liveOVR?.active?1:0,kills:clamp(musicBurst),
+  'boss-approach':clamp((roundElapsed()-M.bossApproachAt)/Math.max(1,GAME.round.duration-M.bossApproachAt)),
+  'boss-time':b&&musicBossLive?clamp(R.bossAge/musicBossDeadline()):0,
   'boss-health':b?clamp(1-b.hp/b.maxHp):0,'boss-vulnerable':b&&time<(b.designVulnerableUntil||0)?1:0,
   'boss-pressure':b&&R.average>=C.highIntelligence?clamp(R.bossAge/C.deadline):0,'boss-defeat':designFinalDefeated||state==='finale'?1:0};
 }
 function musicSnapshot(){
  const R=GAME.response,top=R?.thresholds?.at(-1)||1,score=typeof RESPONSE==='object'?RESPONSE.score:0;
  return {simulationSeconds:Math.max(0,roundElapsed()),aggression:Math.max(0,Math.min(1,(score||0)/top)),chrono:chronoActive()||!!liveOVR?.active,modifiers:musicModifiers(),
-  paused:state==='pause',cards:state==='upgrade',emerging:!!(designFinalBoss&&designFinalBoss.emerge>0),volume:Math.max(0,Math.min(1,meta.settings.musicVolume??.8))};
+  paused:state==='pause',cards:state==='upgrade',emerging:!!(designFinalBoss&&designFinalBoss.emerge>0),volume:musicVolume()};
 }
 // Per frame from the flourish update; policy work is throttled here and inside the adapter.
 function musicUpdate(dt){
@@ -45,10 +55,25 @@ function musicUpdate(dt){
  if(state==='menu'||state==='end'||!p){if(musicRun||musicBoss)musicStop();return;}
  if(musicMuted()){if(musicRun||musicBoss)musicStop();return;}
  if(musicWaiting&&state==='play'&&drop<=0){const w=musicWaiting;musicWaiting=null;musicApi(w.id).then(api=>{if(!api||w.runId!==musicRunId)return;musicRun={api,id:w.id};api.combatClockStarted(w.runId)?.catch?.(e=>musicWarn(e.message));});}
+ // Approach (DELEGATION: NULL): the run track fades out and the boss score fades in on its held approach section.
+ if(!musicBossDone&&roundElapsed()>=GAME.music.bossApproachAt){musicBossDone=true;const id=musicRunId;musicIndex().then(index=>{if(id!==musicRunId||!musicBossPool(index).length)return; // no boss score: keep the run track
+  if(musicRun)musicRun.api.bossSpawnComplete();else musicStartBoss(id);}).catch(e=>musicWarn(e.message));}
+ if(!musicBossLive&&designFinalBoss&&designFinalBoss.emerge<=0){musicBossLive=true;musicBoss?.api.engine.releaseHold();}
  const s=musicSnapshot(),now=performance.now()/1000;
- if(musicRun){try{musicRun.api.update(s,now);}catch(e){musicWarn(e.message);}if(!musicBossDone&&designFinalBoss&&designFinalBoss.emerge<=0){musicBossDone=true;musicRun.api.bossSpawnComplete();}}
- else if(!musicBossDone&&designFinalBoss&&designFinalBoss.emerge<=0){musicBossDone=true;musicStartBoss(musicRunId);} // no run track loaded: still start the boss score
- if(musicBoss){try{musicBoss.api.update({...s,emerging:false},now);}catch(e){musicWarn(e.message);}}
+ if(musicRun){try{musicRun.api.update(s,now);}catch(e){musicWarn(e.message);}}
+ if(musicBoss){try{musicBoss.api.update({...s,emerging:!musicBossLive},now);}catch(e){musicWarn(e.message);}}
 }
 function musicDeveloperPaused(active){for(const m of [musicRun,musicBoss])m?.api.developerPaused(active);}
-if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{for(const m of [musicRun,musicBoss])m?.api.visibilityChanged(document.hidden);});
+// Start screen theme. Browsers only allow sound after a click or key press, so the first one on the menu creates the audio
+// context (the same one New Game uses). Leaving the menu fades the theme out.
+function musicMenuTick(){
+ if(state==='menu'&&audioCtx&&!musicMuted()){
+  if(!musicMenu){musicMenu={api:null};musicIndex().then(index=>index.menuTrack?musicApi(index.menuTrack):null).then(api=>{if(!api||musicMenu?.api!==null||state!=='menu'){if(!api)musicMenu=null;return;}musicMenu.api=api;api.combatClockStarted('menu')?.catch?.(e=>musicWarn(e.message));}).catch(e=>{musicMenu=null;musicWarn(e.message);});}
+  else if(musicMenu.api)try{musicMenu.api.update({simulationSeconds:0,aggression:0,volume:musicVolume()},performance.now()/1000);}catch(e){musicWarn(e.message);}
+ }else if(musicMenu){const api=musicMenu.api;musicMenu=null;if(api){api.session.handedOff=true;api.engine.fadeOut(GAME.music.menuFadeSeconds).then(()=>api.engine.release()).catch(()=>api.engine.release());}}
+}
+if(typeof document!=='undefined'){
+ document.addEventListener('visibilitychange',()=>{for(const m of [musicRun,musicBoss,musicMenu])m?.api?.visibilityChanged(document.hidden);});
+ const wake=()=>{if(state==='menu'&&!audioCtx&&!musicMuted()){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();}catch{}}};
+ addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true);setInterval(musicMenuTick,250);
+}
