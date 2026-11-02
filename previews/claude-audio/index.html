@@ -1,0 +1,573 @@
+<title>NMB Music Desk</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oxanium:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a signal desk. Transport strip on top, game-state simulator beside the layer console, history below. */
+:root{
+ --bg:#0a0e13;--panel:#111821;--panel2:#16202b;--line:#233140;--fg:#d9e4ec;--muted:#8094a6;--accent:#41e6ff;--accent-ink:#04252c;--warn:#ffb547;--danger:#ff5a2a;--good:#5be3a1;
+ --display:'Oxanium','Segoe UI',system-ui,sans-serif;--body:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,Consolas,monospace;
+ color-scheme:dark;
+}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eaf0f4;--panel:#ffffff;--panel2:#f3f7fa;--line:#cbd7e0;--fg:#0f1b24;--muted:#56697a;--accent:#007d96;--accent-ink:#ffffff;--warn:#a86400;--danger:#c4360c;--good:#0f8a55;color-scheme:light}}
+:root[data-theme="light"]{--bg:#eaf0f4;--panel:#ffffff;--panel2:#f3f7fa;--line:#cbd7e0;--fg:#0f1b24;--muted:#56697a;--accent:#007d96;--accent-ink:#ffffff;--warn:#a86400;--danger:#c4360c;--good:#0f8a55;color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:18px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+h1{font:700 26px/1.1 var(--display);letter-spacing:.06em;text-transform:uppercase;margin:0;text-wrap:balance}
+h1 small{display:block;font:500 12px/1.4 var(--mono);letter-spacing:.12em;color:var(--muted);margin-top:6px}
+h2{font:700 14px/1.2 var(--display);letter-spacing:.14em;text-transform:uppercase;margin:0;color:var(--muted)}
+.tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px}
+.tabs a{font:600 13px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:8px 14px;border-radius:5px}
+.tabs a[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:14px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+label.f{display:grid;gap:4px;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+select,input[type=text]{font:500 14px var(--body);color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0}
+button{font:600 13px var(--body);color:var(--fg);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);min-width:92px}
+button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.sm{padding:4px 8px;font-size:12px}
+.pill{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.draft{color:var(--warn);border-color:var(--warn)}.pill.live{color:var(--good);border-color:var(--good)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.transport{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.sections{display:flex;gap:3px;min-width:0}
+.sections button{flex:1;min-width:0;padding:8px 4px;font:500 11px var(--mono);letter-spacing:.04em;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative}
+.sections button.on{border-color:var(--accent);color:var(--accent)}
+.sections button .prog{position:absolute;left:0;bottom:0;height:3px;background:var(--accent)}
+.main{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:860px){.main{grid-template-columns:1fr}.transport{grid-template-columns:1fr}}
+.sim{display:grid;gap:14px}
+.slider{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.slider span{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.slider output{font:500 13px var(--mono);font-variant-numeric:tabular-nums}
+.slider input{grid-column:1/-1;width:100%;accent-color:var(--accent)}
+.toggles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.layers{display:grid;gap:6px}
+.layer{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;gap:6px 12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+.layer.silent{opacity:.55}
+.layer .name{font:600 14px var(--body)}
+.layer .role{font-size:12.5px;color:var(--muted);line-height:1.35}
+.meter{height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.layer .ctl{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.takes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.takes button{font:500 11px var(--mono);padding:2px 7px;border-radius:99px}
+.takes button.heard{border-color:var(--accent);color:var(--accent)}
+.fb{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.fb input{flex:1;min-width:140px;font-size:13px;padding:4px 8px}
+.fb .saved{font:500 11px var(--mono);color:var(--good)}
+@media (max-width:560px){.layer{grid-template-columns:1fr}.layer .ctl{justify-content:flex-start}}
+.hist{display:grid;gap:8px}
+.hist .v{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
+.note{font-size:13px;color:var(--muted);max-width:68ch}
+.status{font:500 12px var(--mono);color:var(--muted)}
+.status.err{color:var(--danger)}
+.sfx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:900px){.sfx{grid-template-columns:1fr}}
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ab div{display:grid;gap:6px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+.ab b{font:700 12px var(--display);letter-spacing:.12em;text-transform:uppercase}
+.hovergrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.hovergrid button{padding:12px 0;font:500 11px var(--mono)}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font:500 12px var(--mono)}
+dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+
+<div class="wrap">
+ <header>
+  <h1>No More Beyond · Music Desk<small>CLAUDE TRACK DRAFTS VS. THE TRACKS IN GAME · SAME ENGINE AS THE GAME</small></h1>
+  <nav class="tabs" aria-label="Views"><a href="#music" id="tab-music" aria-current="page">Music</a><a href="#sfx" id="tab-sfx">SFX A/B</a></nav>
+ </header>
+
+ <section id="view-music" class="wrap">
+  <div class="panel">
+   <div class="row">
+    <label class="f">Song<select id="song"></select></label>
+    <label class="f">Version<select id="version"></select></label>
+    <span id="status-pill" class="pill">—</span>
+    <label class="f">Compare with<select id="compare"></select></label>
+    <button id="swap" title="Switch to the comparison song at the same game state">Switch A ⇄ B</button>
+   </div>
+   <div class="transport">
+    <div class="row">
+     <button id="play" class="primary">Play</button>
+     <span class="mono" id="clock">0:00 / 0:00</span>
+     <label class="f" style="min-width:120px">Volume<input id="vol" type="range" min="0" max="1" step="0.01" value="0.8" style="accent-color:var(--accent)"></label>
+    </div>
+    <div class="sections" id="sections"></div>
+   </div>
+   <div id="msg" class="status">Pick a song and press Play. Audio starts after your first click.</div>
+  </div>
+
+  <div class="main">
+   <aside class="panel sim" aria-label="Game state simulator">
+    <h2>Game state</h2>
+    <div class="presets" id="presets"></div>
+    <div class="slider"><span>Aggression</span><output id="o-aggr"></output><input id="aggr" type="range" min="0" max="1" step="0.01"></div>
+    <div class="slider"><span>Run time</span><output id="o-min"></output><input id="minute" type="range" min="0" max="15" step="0.25"></div>
+    <div class="slider"><span>Health</span><output id="o-hp"></output><input id="hp" type="range" min="0" max="1" step="0.01"></div>
+    <div class="slider"><span>Elites alive</span><output id="o-el"></output><input id="elites" type="range" min="0" max="6" step="1"></div>
+    <div class="toggles">
+     <button id="t-chrono" aria-pressed="false">Chrono aim</button>
+     <button id="t-ovr" aria-pressed="false">OVR</button>
+     <button id="t-pause" aria-pressed="false">Pause</button>
+     <button id="t-cards" aria-pressed="false">Card screen</button>
+    </div>
+    <div class="row"><button id="burst">Kill burst</button><button id="spawn">Elite spawns</button><span class="mono muted" id="o-kills"></span></div>
+    <div id="boss" class="sim" hidden>
+     <h2>Indivisible</h2>
+     <div class="slider"><span>Damage dealt</span><output id="o-bhp"></output><input id="bhp" type="range" min="0" max="1" step="0.01"></div>
+     <div class="slider"><span>Arena pressure</span><output id="o-bpr"></output><input id="bpr" type="range" min="0" max="1" step="0.01"></div>
+     <div class="toggles"><button id="t-vuln" aria-pressed="false">Shield broken</button><button id="t-defeat" aria-pressed="false">Defeated</button></div>
+    </div>
+    <p class="note">Changes land the way they do in game: aggression waits out a 1.2 s hold, then every change lands on the next beat. Run time unlocks the later takes.</p>
+    <dl class="kv" id="signals"></dl>
+   </aside>
+
+   <div class="panel">
+    <div class="row" style="justify-content:space-between"><h2 id="layers-title">Layers</h2>
+     <div class="row"><button id="unsolo" class="sm">Clear solo and mutes</button><button id="dl-mix" class="sm">Download mix as heard (WAV)</button></div></div>
+    <div class="layers" id="layers"></div>
+    <div class="fb" id="track-fb"></div>
+   </div>
+  </div>
+
+  <div class="panel hist">
+   <h2>Version history</h2>
+   <div id="history"></div>
+  </div>
+ </section>
+
+ <section id="view-sfx" class="wrap" hidden>
+  <div class="panel">
+   <h2>Pick a method</h2>
+   <p class="note">Each effect is built two ways. <b>Live</b> synthesizes the whole sound when it plays. <b>Hybrid</b> plays a pre-rendered sample (room, debris, metal ring) and adds a small live layer so repeats vary. Hybrid creates fewer audio nodes per trigger. Both versions share the same voice caps and trigger budgets the game will use.</p>
+   <p class="note">Press any Play button once to switch sound on; after that, hovering the grid plays the hover sound.</p>
+   <dl class="kv" id="sfx-stats"></dl>
+  </div>
+  <div class="sfx" id="sfx-cards"></div>
+ </section>
+</div>
+
+<script>/* SFX A/B (Claude, Nov 2): three effects, each made two ways.
+   (a) live: Web Audio synthesis per trigger (oscillators, shared noise buffer, filters, envelopes).
+   (b) hybrid: a rendered sample (audio/sfx/samples.json) plus a small live layer for variation.
+   Voice manager: per-category voice caps (oldest voice is faded and stolen), per-frame trigger budgets and a
+   minimum retrigger gap. This is the policy the full catalog will use in game; Tyler picks the method. */
+(function(){
+const CATS={weapon:{max:10,perFrame:3},explosion:{max:4,perFrame:1},ui:{max:3,perFrame:2}};
+const MIN_GAP={bmr:.028,nam:.12,hover:.035};
+let ctx=null,bus=null,noise=null,samples={},stats={triggers:0,dropped:0,stolen:0,nodes:0};
+const voices={weapon:[],explosion:[],ui:[]},frameCount={weapon:0,explosion:0,ui:0},last={};
+let frameStamp=-1;
+
+function init(context,destination){
+ ctx=context;if(bus)return;
+ bus=ctx.createGain();bus.gain.value=.8;const lim=ctx.createDynamicsCompressor();
+ lim.threshold.value=-12;lim.knee.value=12;lim.ratio.value=10;lim.attack.value=.002;lim.release.value=.12;
+ bus.connect(lim);lim.connect(destination||ctx.destination);
+ noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);const d=noise.getChannelData(0);let s=7;for(let i=0;i<d.length;i++){s=(s*1664525+1013904223)>>>0;d[i]=s/2147483648-1;}
+}
+async function loadSamples(base){
+ const man=await (await fetch(base+'samples.json')).json();
+ await Promise.all(Object.entries(man).map(async([k,a])=>{const b=await (await fetch(base+a.file)).arrayBuffer();samples[k]=await ctx.decodeAudioData(b);}));
+ return Object.keys(samples);
+}
+// Budget gate: false = dropped (over this frame's budget or retriggered too fast). Steals the oldest voice at the cap.
+function admit(cat,name){
+ const now=ctx.currentTime,f=Math.floor(performance.now()/16.7);if(f!==frameStamp){frameStamp=f;for(const k in frameCount)frameCount[k]=0;}
+ if(now-(last[name]??-1)<MIN_GAP[name]||frameCount[cat]>=CATS[cat].perFrame){stats.dropped++;return false;}
+ last[name]=now;frameCount[cat]++;const list=voices[cat];
+ for(let i=list.length-1;i>=0;i--)if(list[i].end<=now)list.splice(i,1);
+ if(list.length>=CATS[cat].max){const v=list.shift();v.out.gain.cancelScheduledValues(now);v.out.gain.setTargetAtTime(0,now,.008);stats.stolen++;}
+ stats.triggers++;return true;
+}
+function voice(cat,dur,level=1){const out=ctx.createGain();out.gain.value=level;out.connect(bus);const v={out,end:ctx.currentTime+dur};voices[cat].push(v);return out;}
+function env(param,t,peak,attack,decay,floor=.0001){param.setValueAtTime(floor,t);param.linearRampToValueAtTime(peak,t+attack);param.exponentialRampToValueAtTime(floor,t+attack+decay);}
+function noiseSrc(t,dur,rate=1){const s=ctx.createBufferSource();s.buffer=noise;s.playbackRate.value=rate;s.start(t,Math.random()*1.5,dur);return s;}
+const jit=a=>1+(Math.random()*2-1)*a;
+
+// ---------- (a) live synthesis ----------
+const live={
+ bmr(o={}){if(!admit('weapon','bmr'))return 0;const t=ctx.currentTime,p=jit(.04),out=voice('weapon',.2,.9*(o.level??1));
+  const body=ctx.createOscillator(),bg=ctx.createGain();body.frequency.setValueAtTime(210*p,t);body.frequency.exponentialRampToValueAtTime(52*p,t+.055);env(bg.gain,t,.9,.002,.07);body.connect(bg).connect(out);body.start(t);body.stop(t+.12);
+  const n=noiseSrc(t,.09),bp=ctx.createBiquadFilter(),ng=ctx.createGain();bp.type='bandpass';bp.Q.value=1.3;bp.frequency.setValueAtTime(4200*p,t);bp.frequency.exponentialRampToValueAtTime(1100,t+.03);env(ng.gain,t,.8,.001,.028);n.connect(bp).connect(ng).connect(out);
+  const ring=ctx.createOscillator(),rg=ctx.createGain();ring.type='triangle';ring.frequency.value=2470*p;env(rg.gain,t,.07,.001,.03);ring.connect(rg).connect(out);ring.start(t);ring.stop(t+.06);
+  return 9;},
+ nam(o={}){if(!admit('explosion','nam'))return 0;const size=o.size??.5,t=ctx.currentTime,len=1.2+size*1.4,out=voice('explosion',len+.2,.95);
+  const boom=ctx.createOscillator(),bg=ctx.createGain();boom.frequency.setValueAtTime(90-size*25,t);boom.frequency.exponentialRampToValueAtTime(24,t+.5+size*.5);env(bg.gain,t,1,.004,len*.55);boom.connect(bg).connect(out);boom.start(t);boom.stop(t+len);
+  const n=noiseSrc(t,len,.8),lp=ctx.createBiquadFilter(),ng=ctx.createGain();lp.type='lowpass';lp.Q.value=.7;lp.frequency.setValueAtTime(6500,t);lp.frequency.exponentialRampToValueAtTime(120,t+len*.8);env(ng.gain,t,.9,.003,len*.6);
+  const sh=ctx.createWaveShaper();sh.curve=SHAPE;n.connect(lp).connect(sh).connect(ng).connect(out);
+  const c=noiseSrc(t,.03,1.4),hp=ctx.createBiquadFilter(),cg=ctx.createGain();hp.type='highpass';hp.frequency.value=2600;env(cg.gain,t,.9,.0005,.012);c.connect(hp).connect(cg).connect(out);
+  const pan=ctx.createStereoPanner(),d=ctx.createDelay(.1),dg=ctx.createGain();d.delayTime.value=.017;dg.gain.value=.5;pan.pan.value=.6;ng.connect(d).connect(dg).connect(pan).connect(out);
+  return 16;},
+ hover(o={}){if(!admit('ui','hover'))return 0;const t=ctx.currentTime,p=jit(.02),out=voice('ui',.1,.45*(o.level??1));
+  for(const [f,a] of [[2793,.6],[4410,.3]]){const s=ctx.createOscillator(),g=ctx.createGain();s.frequency.value=f*p;env(g.gain,t,a,.001,.022);s.connect(g).connect(out);s.start(t);s.stop(t+.06);}
+  const c=noiseSrc(t,.004),hp=ctx.createBiquadFilter(),cg=ctx.createGain();hp.type='highpass';hp.frequency.value=5000;cg.gain.value=.25;c.connect(hp).connect(cg).connect(out);
+  return 9;}
+};
+const SHAPE=(()=>{const c=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;c[i]=Math.tanh(2.2*x)/Math.tanh(2.2);}return c;})();
+
+// ---------- (b) hybrid: sample + live layer ----------
+function play(buf,t,rate,out){const s=ctx.createBufferSource();s.buffer=buf;s.playbackRate.value=rate;s.connect(out);s.start(t);return s;}
+const hybrid={
+ bmr(o={}){if(!samples['bmr-shot']||!admit('weapon','bmr'))return 0;const t=ctx.currentTime,p=jit(.05),out=voice('weapon',.24,.9*(o.level??1));play(samples['bmr-shot'],t,p,out);
+  const body=ctx.createOscillator(),bg=ctx.createGain();body.frequency.setValueAtTime(140*p,t);body.frequency.exponentialRampToValueAtTime(48,t+.04);env(bg.gain,t,.35,.002,.04);body.connect(bg).connect(out);body.start(t);body.stop(t+.08);
+  return 4;},
+ nam(o={}){if(!samples['nam-detonation']||!admit('explosion','nam'))return 0;const size=o.size??.5,t=ctx.currentTime,out=voice('explosion',3.4,.95);play(samples['nam-detonation'],t,1.08-size*.16,out);
+  const boom=ctx.createOscillator(),bg=ctx.createGain(),len=.8+size*1.2;boom.frequency.setValueAtTime(70-size*20,t);boom.frequency.exponentialRampToValueAtTime(22,t+len*.7);env(bg.gain,t,.4+size*.6,.004,len*.6);boom.connect(bg).connect(out);boom.start(t);boom.stop(t+len);
+  return 4;},
+ hover(o={}){if(!samples['ui-hover']||!admit('ui','hover'))return 0;const t=ctx.currentTime,out=voice('ui',.1,.5*(o.level??1));play(samples['ui-hover'],t,jit(.03),out);return 2;}
+};
+function voiceCounts(){const now=ctx?.currentTime??0,o={};for(const k in voices){voices[k]=voices[k].filter(v=>v.end>now);o[k]=voices[k].length+'/'+CATS[k].max;}return o;}
+window.NMBSfxAB={init,loadSamples,live,hybrid,stats,voiceCounts,CATS,MIN_GAP};
+})();
+</script>
+<script type="module">
+// SHA-256 for file integrity. Prefer Web Crypto; the portable path also lets a
+// local HTTP preview verify files without disabling checks. No secret-key use.
+const primes=[];for(let n=2;primes.length<64;n++){if(primes.every(p=>n%p))primes.push(n)}
+const K=primes.map(p=>Math.floor((Math.cbrt(p)%1)*2**32)>>>0);
+const INITIAL=primes.slice(0,8).map(p=>Math.floor((Math.sqrt(p)%1)*2**32)>>>0);
+const rotr=(x,n)=>(x>>>n)|(x<<(32-n));
+function portableSHA256(buffer){
+ const input=new Uint8Array(buffer),length=Math.ceil((input.length+9)/64)*64,padded=new Uint8Array(length);padded.set(input);padded[input.length]=0x80;
+ const view=new DataView(padded.buffer);view.setBigUint64(length-8,BigInt(input.length)*8n);const hash=INITIAL.slice(),w=new Uint32Array(64);
+ for(let offset=0;offset<length;offset+=64){
+  for(let i=0;i<16;i++)w[i]=view.getUint32(offset+i*4);
+  for(let i=16;i<64;i++){const a=w[i-15],b=w[i-2],s0=rotr(a,7)^rotr(a,18)^(a>>>3),s1=rotr(b,17)^rotr(b,19)^(b>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;}
+  let [a,b,c,d,e,f,g,h]=hash;
+  for(let i=0;i<64;i++){const s1=rotr(e,6)^rotr(e,11)^rotr(e,25),ch=(e&f)^(~e&g),t1=(h+s1+ch+K[i]+w[i])>>>0,s0=rotr(a,2)^rotr(a,13)^rotr(a,22),maj=(a&b)^(a&c)^(b&c),t2=(s0+maj)>>>0;h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;}
+  for(const [i,v] of [a,b,c,d,e,f,g,h].entries())hash[i]=(hash[i]+v)>>>0;
+ }
+ return hash.map(v=>v.toString(16).padStart(8,'0')).join('');
+}
+async function sha256(buffer){if(globalThis.crypto?.subtle){const d=await crypto.subtle.digest('SHA-256',buffer);return [...new Uint8Array(d)].map(v=>v.toString(16).padStart(2,'0')).join('')}return portableSHA256(buffer)}
+
+// Shared contract: the game and Music Editor consume these same data and rules.
+const MODES=['running','pause','cards','chrono','emergence'];
+const dbToGain=db=>10**(db/20);
+function number(v,min,max,name){if(!Number.isFinite(v)||v<min||v>max)throw Error(`Invalid ${name}`)}
+function validateTrack(t,{publishedOnly=false}={}){
+ if(t?.schemaVersion!==1||!/^[a-z0-9-]+$/.test(t.id||'')||!t.title||typeof t.revision!=='string')throw Error('Invalid music identity/schema');
+ if(!['draft','published'].includes(t.status)||(publishedOnly&&t.status!=='published'))throw Error('Music revision is not published');
+ number(t.bpm,40,240,'tempo');number(t.sampleRate,8000,96000,'sample rate');
+ if(!Number.isInteger(t.frames)||!Number.isInteger(t.bars)||t.frames<=0||t.bars<=0||Math.abs(t.frames/t.sampleRate-t.bars*240/t.bpm)>.002)throw Error('Invalid loop length');
+ if(typeof t.assetBase!=='string'||/^(javascript|data|file|blob):/i.test(t.assetBase))throw Error('Invalid asset base');
+ if(!Array.isArray(t.layers)||t.layers.length<1||t.layers.length>16||!Array.isArray(t.sections)||t.sections.length<1||t.sections.length>32)throw Error('Invalid music structure');
+ const ids=new Set();for(const l of t.layers){
+  if(!/^[a-z][a-z0-9-]*$/.test(l.id)||ids.has(l.id)||!l.label||!l.role||typeof l.enabled!=='boolean')throw Error('Invalid/duplicate layer');ids.add(l.id);
+  number(l.gainDb,-60,3,'layer level');number(l.pan,-1,1,'pan');number(l.peak,0,1,'asset peak');
+  if(![1,2].includes(l.channels)||(l.channels===2&&l.pan!==0))throw Error('Invalid layer channel layout');if(l.smoothingSeconds!==undefined)number(l.smoothingSeconds,.02,10,'layer smoothing');if(l.load!==undefined&&!['always','gated'].includes(l.load))throw Error('Invalid layer load policy');
+  if(Object.keys(l.rules?.modifiers||{}).length>8)throw Error('Too many modifiers');for(const [name,m] of Object.entries(l.rules?.modifiers||{})){if(!/^[a-z][a-z0-9-]*$/.test(name))throw Error('Invalid modifier name');number(m.defaultInput,0,1,'modifier default');if(!Array.isArray(m.curve)||m.curve.length<2||m.curve.length>32)throw Error('Invalid modifier curve');let previous=-1;for(const point of m.curve){number(point[0],0,1,'modifier input');number(point[1],0,1,'modifier gain');if(point[0]<=previous)throw Error('Unordered modifier curve');previous=point[0];}}if(!l.rules?.modes)throw Error('Missing layer rules');for(const mode of MODES)number(l.rules.modes[mode],0,1,'mode gain');
+  for(const [name,max] of [['aggression',1],['progress',3600]]){const c=l.rules[name];if(!Array.isArray(c)||c.length<2||c.length>32)throw Error('Invalid curve');let last=-1;for(const p of c){if(!Array.isArray(p)||p.length!==2)throw Error('Invalid curve point');number(p[0],0,max,'curve input');number(p[1],0,1,'curve gain');if(p[0]<=last)throw Error('Unordered curve');last=p[0];}}
+ }
+ let end=0;for(const s of t.sections){if(s.startFrame!==end||!Number.isInteger(s.endFrame)||s.endFrame<=end||Object.keys(s.assets||{}).length!==ids.size)throw Error('Section gap/overlap');end=s.endFrame;for(const id of ids){const entry=s.assets[id];if(!entry)throw Error('Invalid section asset');const takes=entry.variants??[entry];if(!Array.isArray(takes)||takes.length<1||takes.length>6)throw Error('Invalid layer variants');for(const a of takes){if(!/^[-a-zA-Z0-9_.]+\.(flac|opus)$/.test(a.file||'')||a.frames!==s.endFrame-s.startFrame||!Number.isInteger(a.bytes)||a.bytes<128||!/^([a-f0-9]{64})$/.test(a.sha256))throw Error('Invalid section asset');if(a.minSeconds!==undefined)number(a.minSeconds,0,3600,'variant unlock');if(a.weight!==undefined&&(!(a.weight>0)||a.weight>10))throw Error('Invalid variant weight');}if(entry.variants&&!takes.some(a=>!a.minSeconds))throw Error('Variants need one take unlocked from the start');}}
+ if(end!==t.frames)throw Error('Incomplete loop');
+ if(!t.transition)throw Error('Missing transitions');for(const [k,a,b] of [['fadeInSeconds',.02,20],['fadeOutSeconds',.02,20],['smoothingSeconds',.05,10],['quantizeBeats',0,16],['deadband',0,.5],['holdSeconds',0,20]])number(t.transition[k],a,b,k);
+ return t;
+}
+function curveAt(c,x){if(x<=c[0][0])return c[0][1];for(let i=1;i<c.length;i++)if(x<=c[i][0]){const [a,b]=[c[i-1],c[i]];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);}return c.at(-1)[1]}
+function targetsFor(track,{mode='running',aggression=0,simulationSeconds=0,modifiers={}}={},overrides={}){
+ if(!MODES.includes(mode))throw Error('Invalid music mode');
+ return Object.fromEntries(track.layers.map(l=>{const o=overrides[l.id]||{};let modifierGain=1;for(const [name,rule] of Object.entries(l.rules.modifiers||{})){const value=modifiers[name]??rule.defaultInput;number(value,0,1,'modifier input');modifierGain*=curveAt(rule.curve,value);}return[l.id,(o.enabled??l.enabled)?modifierGain*dbToGain(o.gainDb??l.gainDb)*l.rules.modes[mode]*curveAt(l.rules.aggression,Math.max(0,Math.min(1,aggression??0)))*curveAt(l.rules.progress,Math.max(0,simulationSeconds)):0]}));
+}
+function sectionAt(t,seconds){const duration=t.frames/t.sampleRate,frame=Math.floor(((seconds%duration+duration)%duration)*t.sampleRate);return Math.max(0,t.sections.findIndex(s=>frame>=s.startFrame&&frame<s.endFrame))}
+// Worst case: every layer decoded (gated layers audible). Variants do not add memory: one take per layer is decoded.
+function decodedBytes(t,indices){return [...new Set(indices)].reduce((n,i)=>n+(t.sections[i].endFrame-t.sections[i].startFrame)*t.layers.reduce((n,l)=>n+l.channels,0)*4,0)}
+// Picks one take of a layer for one section load. Deterministic for (seed, load count, section, layer); never repeats the
+// previous take of the same slot when another eligible take exists; takes unlock by run time (minSeconds).
+function chooseTake(entry,{seed=0,count=0,section=0,layer='',seconds=0,previous=null}={}){
+ if(!entry?.variants)return entry;let pool=entry.variants.filter(a=>!(a.minSeconds>seconds));if(pool.length>1&&previous)pool=pool.filter(a=>a.file!==previous);
+ let h=(seed^Math.imul(count+1,2654435761)^Math.imul(section+1,40503))>>>0;for(const c of layer)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;h^=h>>>15;h=Math.imul(h,2246822507)>>>0;h=(h^h>>>13)>>>0;
+ const total=pool.reduce((n,a)=>n+(a.weight??1),0);let x=h/4294967296*total;for(const a of pool){x-=a.weight??1;if(x<0)return a}return pool.at(-1);
+}
+
+
+
+// A bounded section cache and one audio clock for every independently mixed stem.
+class MusicEngine{
+ constructor({context=null,contextFactory=()=>new AudioContext({sampleRate:44100}),ownsContext=null,fetcher=(...args)=>globalThis.fetch(...args),onStatus=()=>{},verifyHashes=true,decodeConcurrency=1,seed=(Math.random()*4294967296)>>>0,setTimer=(...args)=>globalThis.setInterval(...args),clearTimer=(...args)=>globalThis.clearInterval(...args)}={}){
+  Object.assign(this,{context,contextFactory,fetcher,onStatus,verifyHashes,setTimer,clearTimer,decodeConcurrency:Math.max(1,decodeConcurrency|0),seed});this.variantContext={seconds:0};this.forceTakes={};this.loadCount=0;this.lastTake=new Map();this.takes=new Map();this.fetcher=(...args)=>fetcher(...args);this.ownsContext=ownsContext??!context;this.cache=new Map();this.pending=new Map();this.groups=[];this.nodes={};this.targets={};this.needed=new Set();this.epoch=0;this.offset=0;this.startedAt=0;this.playing=false;this.wantPlaying=false;this.masterLevel=.75;this.loop=true;this.track=null;this.work=[];this.inflight=0;this.retryAfter=new Map();
+ }
+ configure(track,manifestURL,{publishedOnly=true}={}){
+  validateTrack(track,{publishedOnly});this.stop();this.abort?.abort();this.abort=new AbortController();this.cache.clear();this.pending.clear();this.needed.clear();this.retryAfter.clear();this.lastTake.clear();this.takes.clear();this.loadCount=0;this.track=structuredClone(track);this.assetBase=new URL(track.assetBase,new URL(manifestURL,globalThis.location?.href||'http://localhost/'));return this;
+ }
+ unlock(){if(!this.context)this.context=this.contextFactory();if(!this.context)throw Error('Audio context unavailable; unlock from New Game first');if(!this.master){this.master=this.context.createGain();this.master.gain.value=this.masterLevel;this.master.connect(this.context.destination)}return this.context.resume()}
+ get duration(){return this.track?this.track.frames/this.track.sampleRate:0}
+ get position(){if(!this.playing)return this.offset;const p=this.offset+Math.max(0,this.context.currentTime-this.startedAt);return this.loop?p%this.duration:Math.min(p,this.duration)}
+ get diagnostics(){return{playing:this.playing,position:this.position,cache:[...this.cache.keys()],decodedBytes:[...this.cache.values()].reduce((n,b)=>n+Object.values(b).reduce((n,b)=>n+(b?b.length*b.numberOfChannels*4:0),0),0),sourceGroups:this.groups.length,inflight:this.inflight,takes:Object.fromEntries(this.takes)}}
+ _limited(fn){return new Promise((resolve,reject)=>{this.work.push({fn,resolve,reject});this._drain()})}
+ // Opus decoding runs off the main thread but is CPU-bound (~1.9 s CPU per 7-stem, 25 s section on a 2-core host).
+ // One decode at a time leaves a core for the game: worst load-frame 467-733 ms (3 parallel) -> 117-217 ms (serial).
+ _drain(){while(this.inflight<this.decodeConcurrency&&this.work.length){const j=this.work.shift();this.inflight++;Promise.resolve().then(j.fn).then(j.resolve,j.reject).finally(()=>{this.inflight--;this._drain()})}}
+ async _asset(a,channels,signal,track){
+  if(signal.aborted)throw new DOMException('Cancelled','AbortError');
+  const r=await this.fetcher(new URL(a.file,this.assetBase).href,{credentials:'same-origin',signal});if(!r.ok||r.headers?.get('content-type')?.includes('text/html'))throw Error('Music file unavailable: '+a.file);
+  const bytes=await r.arrayBuffer();if(signal.aborted)throw new DOMException('Cancelled','AbortError');if(bytes.byteLength!==a.bytes)throw Error('Music file size mismatch');
+  if(this.verifyHashes&&await sha256(bytes)!==a.sha256)throw Error('Music checksum mismatch');
+  if(signal.aborted)throw new DOMException('Cancelled','AbortError');const context=this.context;if(!context)throw new DOMException('Cancelled','AbortError');const b=await context.decodeAudioData(bytes);if(signal.aborted)throw new DOMException('Cancelled','AbortError');if(b.numberOfChannels!==channels||Math.abs(b.duration-a.frames/track.sampleRate)>.003)throw Error('Music channel/duration mismatch');return b;
+ }
+ loadSection(i){
+  if(this.cache.has(i))return Promise.resolve(this.cache.get(i));if(this.pending.has(i))return this.pending.get(i);if(!this.context)return Promise.reject(Error('Unlock music first'));
+  const track=this.track,signal=this.abort.signal;
+  // One take per layer is chosen here (variants rotate between loads; run time unlocks more). Gated layers that are
+  // silent now are skipped: they cost no decode and can enter at the next section boundary.
+  const takes={},count=this.loadCount++;for(const l of track.layers){if(l.load==='gated'&&!(this.targets[l.id]>.001)){takes[l.id]=null;continue}const key=i+':'+l.id,entry=track.sections[i].assets[l.id],forced=this.forceTakes[l.id]&&entry.variants?.find(v=>v.id===this.forceTakes[l.id]),a=forced||chooseTake(track.sections[i].assets[l.id],{seed:this.seed,count,section:i,layer:l.id,seconds:this.variantContext.seconds,previous:this.lastTake.get(key)});this.lastTake.set(key,a.file);takes[l.id]=a}
+  const promise=Promise.all(track.layers.map(l=>takes[l.id]?this._limited(async()=>[l.id,await this._asset(takes[l.id],l.channels,signal,track)]):[l.id,null])).then(pairs=>{this.takes.set(i,Object.fromEntries(Object.entries(takes).map(([k,a])=>[k,a?.id??a?.file??null])));if(track!==this.track||signal.aborted)throw new DOMException('Cancelled','AbortError');const buffers=Object.fromEntries(pairs);if(this.needed.has(i))this.cache.set(i,buffers);return buffers}).finally(()=>{if(this.pending.get(i)===promise)this.pending.delete(i)});
+  this.pending.set(i,promise);return promise;
+ }
+ _preload(i){if(!this.context||this.cache.has(i)||this.pending.has(i)||this.context.currentTime<(this.retryAfter.get(i)||0))return;const token=this.abort;this.loadSection(i).catch(e=>{if(this.context&&this.abort===token&&!token.signal.aborted&&e.name!=='AbortError'){this.retryAfter.set(i,this.context.currentTime+3);this.onStatus({type:'load-error',message:e.message})}})}
+ _makeNodes(){for(const l of this.track.layers){if(this.nodes[l.id])continue;const g=this.context.createGain();g.gain.value=0;if(l.channels===1){const p=this.context.createStereoPanner();p.pan.value=l.pan;g.connect(p);p.connect(this.master);g.panNode=p}else g.connect(this.master);this.nodes[l.id]=g;}}
+ setMaster(v){if(!Number.isFinite(v))throw Error('Invalid music volume');v=Math.max(0,Math.min(1,v));if(Math.abs(v-this.masterLevel)<.0001)return;this.masterLevel=v;if(this.master)this.master.gain.setTargetAtTime(this.masterLevel,this.context.currentTime,.04)}
+ setTargets(values,{seconds}={}){for(const l of this.track?.layers||[]){const tau=seconds??l.smoothingSeconds??this.track.transition.smoothingSeconds??.5;const v=values[l.id]??0;if(!Number.isFinite(v)||v<0||v>1.413)throw Error('Invalid layer gain');this.targets[l.id]=v;const p=this.nodes[l.id]?.gain;if(p){p.cancelScheduledValues(this.context.currentTime);p.setTargetAtTime(v,this.context.currentTime,Math.max(.01,tau/3));}}}
+ _schedule(index,when,offset=0){
+  const s=this.track.sections[index],duration=(s.endFrame-s.startFrame)/this.track.sampleRate,b=this.cache.get(index);if(!b)throw Error('Section not loaded');const sources=[];
+  for(const l of this.track.layers){if(!b[l.id])continue;const src=this.context.createBufferSource();src.buffer=b[l.id];src.connect(this.nodes[l.id]);src.start(when,offset,duration-offset);sources.push(src)}
+  this.groups.push({index,start:when,end:when+duration-offset,sources});this.next={index:(index+1)%this.track.sections.length,when:when+duration-offset,last:index===this.track.sections.length-1};
+ }
+ async play(){
+  if(!this.track)throw Error('No track configured');if(this.playing)return true;this.wantPlaying=true;const epoch=++this.epoch;await this.unlock();if(this.offset>=this.duration)this.offset=0;
+  const index=sectionAt(this.track,this.offset);this.needed=new Set([index,(index+1)%this.track.sections.length]);this.onStatus({type:'loading'});
+  try{await this.loadSection(index);if(epoch!==this.epoch||!this.wantPlaying)return false;this._stopSources();this._makeNodes();const when=this.context.currentTime+.045;this.startedAt=when;this.playing=true;this._schedule(index,when,this.offset-this.track.sections[index].startFrame/this.track.sampleRate);this.setTargets(this.targets,{seconds:this.track.transition.fadeInSeconds});this.interval=this.setTimer(()=>this.tick(),50);this._preload(this.next.index);this.onStatus({type:'playing'});return true;
+  }catch(e){if(epoch!==this.epoch||e.name==='AbortError')return false;this.wantPlaying=false;this.playing=false;this.onStatus({type:'error',message:e.message});throw e;}
+ }
+ _disposeGroup(g,stop=false){for(const s of g.sources){s.onended=null;if(stop)try{s.stop()}catch{}s.disconnect()}}
+ tick(){
+  if(!this.playing)return;const now=this.context.currentTime;
+  for(const g of this.groups)if(g.end<=now)this._disposeGroup(g);this.groups=this.groups.filter(g=>g.end>now);
+  const current=sectionAt(this.track,this.position);this.needed=new Set([current,this.next.index,...this.groups.map(g=>g.index)]);
+  for(const i of this.cache.keys())if(!this.needed.has(i))this.cache.delete(i);
+  // Do not decode a third section while the previous boundary is still queued.
+  if(this.groups.length<=1&&this.cache.size<2)this._preload(this.next.index);
+  if(!this.loop&&this.next.last&&now>=this.next.when){this.pause();this.offset=this.duration;this.onStatus({type:'ended'});return;}
+  if(now<this.next.when-.18||(!this.loop&&this.next.last))return;
+  if(this.cache.has(this.next.index)){
+   if(now>this.next.when+.025){const p=this.position;this.pause();this.offset=p;this.play().catch(()=>{});this.onStatus({type:'resync'});return;}
+   this._schedule(this.next.index,this.next.when);
+  }else if(now>=this.next.when){
+   const i=this.next.index;this.pause();this.offset=this.track.sections[i].startFrame/this.track.sampleRate;this.wantPlaying=true;const epoch=this.epoch;this.onStatus({type:'buffering'});
+   this.loadSection(i).then(()=>{if(this.epoch===epoch&&this.wantPlaying)this.play().catch(()=>{})}).catch(e=>{if(this.epoch===epoch){this.wantPlaying=false;this.onStatus({type:'error',message:e.message})}});
+  }
+ }
+ _stopSources(){for(const g of this.groups)this._disposeGroup(g,true);this.groups=[];if(this.interval){this.clearTimer(this.interval);this.interval=null}}
+ pause(){this.offset=this.position;this.playing=false;this.wantPlaying=false;this.epoch++;this._stopSources();this.onStatus({type:'paused'})}
+ async seek(seconds){if(!Number.isFinite(seconds))throw Error('Invalid seek');const resume=this.wantPlaying;this.pause();this.offset=Math.max(0,Math.min(this.duration,seconds));const i=sectionAt(this.track,this.offset);this.needed=new Set([i,(i+1)%this.track.sections.length]);for(const k of this.cache.keys())if(!this.needed.has(k))this.cache.delete(k);return resume?this.play():true}
+ stop(){this.pause();this.offset=0;for(const g of Object.values(this.nodes)){g.disconnect();g.panNode?.disconnect()}this.nodes={};this.targets={}}
+ release(){this.stop();this.abort?.abort();this.abort=new AbortController();this.cache.clear();this.pending.clear();this.needed.clear();this.retryAfter.clear()}
+ async fadeOut(seconds=this.track?.transition.fadeOutSeconds??.2){const token=this.epoch;this.setTargets(Object.fromEntries((this.track?.layers||[]).map(l=>[l.id,0])),{seconds});await new Promise(r=>setTimeout(r,seconds*1000));if(token===this.epoch)this.stop()}
+ async dispose(){this.stop();this.abort?.abort();this.cache.clear();this.pending.clear();this.master?.disconnect();if(this.ownsContext&&this.context)await this.context.close();this.context=null;this.master=null;this.track=null}
+}
+
+
+// Music policy consumes explicit game state; it never implements enemy aggression.
+class MusicSession{
+ constructor(engine,{onHandoff=()=>{}}={}){this.engine=engine;this.onHandoff=onHandoff;this.input={mode:'running',aggression:0,simulationSeconds:0};this.accepted=0;this.candidate=0;this.since=0;this.overrides={};this.last='';this.pending=null;this.handedOff=false;this.suspensions=new Set();this.resumeWanted=false;this.solo=null;}
+ async start(runId){this.engine.stop();this.runId=runId;this.handedOff=false;this.accepted=0;this.candidate=0;this.since=0;this.last='';this.pending=null;this.input={mode:'running',aggression:0,simulationSeconds:0};this.apply(true);const result=await this.engine.play();if(this.suspensions.size){this.resumeWanted=true;this.engine.pause()}return result}
+ update(input,wallSeconds){
+  if(this.handedOff)return;if(!Number.isFinite(wallSeconds))throw Error('Monotonic music timestamp required');
+  if(input.aggression!==undefined&&input.aggression!==null&&(!Number.isFinite(input.aggression)||input.aggression<0||input.aggression>1))throw Error('Aggression must be normalized 0..1, or null');
+  if(input.simulationSeconds!==undefined&&(!Number.isFinite(input.simulationSeconds)||input.simulationSeconds<0))throw Error('Invalid run time');
+  const oldMode=this.input.mode;this.input={...this.input,...input};if(this.engine.variantContext)this.engine.variantContext.seconds=this.input.simulationSeconds||0;const t=this.engine.track.transition,value=this.input.aggression??0;
+  if(Math.abs(value-this.accepted)<=t.deadband){this.candidate=value;this.since=wallSeconds}
+  else{if(Math.abs(value-this.candidate)>t.deadband){this.candidate=value;this.since=wallSeconds}if(wallSeconds-this.since>=t.holdSeconds)this.accepted=value;}
+  this.apply(oldMode!==this.input.mode);
+ }
+ apply(immediate=false){
+  if(!this.engine.track||this.handedOff)return;const targets=targetsFor(this.engine.track,{...this.input,aggression:this.accepted},this.overrides);if(this.solo)for(const id of Object.keys(targets))if(id!==this.solo)targets[id]=0;const key=JSON.stringify(targets);if(key===this.last){this.pending=null;return;}
+  const q=this.engine.track.transition.quantizeBeats*60/this.engine.track.bpm;
+  if(immediate||!this.engine.playing||q===0){this.engine.setTargets(targets);this.last=key;this.pending=null;return;}
+  const now=this.engine.context.currentTime;this.pending??={when:now+q-(this.engine.position%q),targets,key};this.pending.targets=targets;this.pending.key=key;
+  if(now>=this.pending.when){this.engine.setTargets(this.pending.targets);this.last=this.pending.key;this.pending=null;}
+ }
+ setOverride(id,change){if(!this.engine.track.layers.some(l=>l.id===id))throw Error('Unknown layer');if(change.gainDb!==undefined&&(!Number.isFinite(change.gainDb)||change.gainDb<-60||change.gainDb>3))throw Error('Layer level must be -60..3 dB');if(change.enabled!==undefined&&typeof change.enabled!=='boolean')throw Error('Invalid enabled state');this.overrides[id]={...this.overrides[id],...change};this.apply(true)}
+ setSolo(id){if(id!==null&&!this.engine.track.layers.some(l=>l.id===id))throw Error('Unknown layer');this.solo=id;this.apply(true)}
+ clearOverrides(){this.overrides={};this.apply(true)}
+ suspend(reason,active){const before=this.suspensions.size;if(active)this.suspensions.add(reason);else this.suspensions.delete(reason);if(!before&&this.suspensions.size){this.resumeWanted=this.engine.wantPlaying;this.engine.pause()}else if(before&&!this.suspensions.size&&this.resumeWanted&&!this.handedOff)return this.engine.play()}
+ spawnComplete(){if(this.handedOff)return;this.handedOff=true;const track=this.engine.track,runId=this.runId;this.engine.fadeOut().then(()=>{if(this.handedOff&&this.runId===runId&&this.engine.track===track)this.engine.release?.()}).catch(()=>{if(this.engine.track===track)this.engine.stop()});this.onHandoff({type:'boss-score-requested',trackId:track.id,runId})}
+ end(){this.handedOff=true;this.resumeWanted=false;if(this.engine.release)this.engine.release();else this.engine.stop()}
+}
+
+const CATALOG={"tracks": [{"id": "perihelion", "title": "Perihelion", "group": "Claude \u00b7 drafts", "role": "run", "author": "Claude", "sectionNames": ["Groove", "Hook", "Lift", "Lift II", "Tension", "Climax"], "versions": [{"label": "r1", "revision": "claude-r1", "status": "draft", "manifest": "data/music/perihelion.claude-r1.json", "note": "First draft. 150 BPM, A minor with a raised fourth; 16 layers; takes unlock at 2:00 to 8:00."}]}, {"id": "core-collapse", "title": "Core Collapse", "group": "GPT \u00b7 in game", "role": "run", "author": "GPT", "versions": [{"label": "In game", "revision": "r6-collapse-surge-draft", "status": "in game", "manifest": "data/music/core-collapse.published.json", "note": "Collapse surge revision; in the run rotation."}]}, {"id": "kaleidoscope", "title": "Kaleidoscope", "group": "GPT \u00b7 in game", "role": "run", "author": "GPT", "versions": [{"label": "In game", "revision": "r3-simple-motif-draft", "status": "in game", "manifest": "data/music/kaleidoscope.published.json", "note": "In the run rotation."}]}, {"id": "tidal-dominion", "title": "Tidal Dominion", "group": "GPT \u00b7 in game", "role": "run", "author": "GPT", "versions": [{"label": "In game", "revision": "r1-audition", "status": "in game", "manifest": "data/music/tidal-dominion.published.json", "note": "Approved by Tyler; in the run rotation."}]}, {"id": "indivisible", "title": "Indivisible: Siege Mind", "group": "GPT \u00b7 in game", "role": "boss", "author": "GPT", "versions": [{"label": "In game", "revision": "siege-mind-proposal-r1", "status": "in game", "manifest": "data/music/indivisible.published.json", "note": "Boss score; starts when Indivisible finishes emerging."}]}]};
+const $=id=>document.getElementById(id);
+const S={aggr:.35,minute:3,hp:1,elites:0,chrono:false,ovr:false,pause:false,cards:false,kills:0,spawn:0,bhp:0,bpr:0,vuln:false,defeat:false};
+let ctx=null,engine=null,session=null,track=null,version=null,manifest=null,manifestURL='',solo=null,muted=new Set(),pinned={},playing=false;
+let db=null,user=null,downloads=null,feedback=new Map(),sfxPicks=new Map();
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+const say=(t,err)=>{$('msg').textContent=t;$('msg').className='status'+(err?' err':'')};
+
+function ensureCtx(){if(!ctx){ctx=new AudioContext({sampleRate:44100});NMBSfxAB.init(ctx);NMBSfxAB.loadSamples('audio/sfx/').catch(e=>say('SFX samples failed to load: '+e.message,true));}return ctx.resume();}
+function mode(){return S.cards?'cards':S.pause?'pause':(S.chrono||S.ovr)?'chrono':'running'}
+function modifiers(){return{health:S.hp,elites:Math.min(1,S.elites/4),'elite-spawn':S.spawn,chrono:S.chrono?1:0,ovr:S.ovr?1:0,kills:Math.min(1,S.kills),
+ 'boss-health':S.bhp,'boss-vulnerable':S.vuln?1:0,'boss-pressure':S.bpr,'boss-defeat':S.defeat?1:0}}
+
+// ---------- catalog / selection ----------
+function fillSongs(){
+ const groups={};for(const t of CATALOG.tracks)(groups[t.group]??=[]).push(t);
+ for(const sel of [$('song'),$('compare')]){sel.innerHTML='';if(sel.id==='compare')sel.append(new Option('—',''));
+  for(const [g,list] of Object.entries(groups)){const og=document.createElement('optgroup');og.label=g;for(const t of list)og.append(new Option(t.title,t.id));sel.append(og);}}
+}
+function fillVersions(){const t=CATALOG.tracks.find(x=>x.id===$('song').value);$('version').innerHTML='';t.versions.forEach((v,i)=>$('version').append(new Option(v.label.toLowerCase()===v.status?v.label:`${v.label} · ${v.status}`,i)));$('version').value=String(t.versions.length-1);}
+async function selectTrack(keepRatio=null){
+ const t=CATALOG.tracks.find(x=>x.id===$('song').value),v=t.versions[+$('version').value];track=t;version=v;
+ const was=playing;if(engine){engine.release();playing=false;}
+ say('Loading '+t.title+'…');
+ try{
+  manifestURL=new URL(v.manifest,location.href).href;manifest=await (await fetch(manifestURL)).json();
+  engine=new MusicEngine({contextFactory:()=>ctx??new AudioContext({sampleRate:44100}),ownsContext:false,decodeConcurrency:1});
+  engine.configure(manifest,manifestURL,{publishedOnly:false});engine.forceTakes=pinned[t.id]??{};
+  session=new MusicSession(engine);solo=null;muted=new Set();
+ }catch(e){say('Could not load '+t.title+': '+e.message,true);return;}
+ $('status-pill').textContent=v.status;$('status-pill').className='pill '+(v.status==='in game'?'live':v.status==='draft'?'draft':'');
+ $('boss').hidden=t.role!=='boss';
+ renderSections();renderLayers();renderHistory();renderTrackFb();
+ say(`${t.title} · ${manifest.bpm} BPM · ${manifest.layers.length} layers · ${fmt(manifest.frames/manifest.sampleRate)} loop${t.author?' · '+t.author:''}`);
+ if(was||keepRatio!==null){await ensureCtx();await startPlay(keepRatio);}
+}
+async function startPlay(ratio=null){
+ await ensureCtx();engine.setMaster(+$('vol').value);
+ const p=session.start('desk');push(true);playing=true;$('play').textContent='Stop';
+ if(ratio!==null){await p;await engine.seek(ratio*engine.duration);}
+}
+function stopPlay(){if(engine){engine.stop();}playing=false;$('play').textContent='Play';}
+
+// ---------- simulator → session ----------
+function push(immediate=false){
+ if(!session||!engine?.track)return;
+ const input={simulationSeconds:S.minute*60,aggression:S.aggr,modifiers:modifiers(),mode:mode()};
+ if(immediate){session.input={...session.input,...input};session.accepted=S.aggr;session.candidate=S.aggr;if(engine.variantContext)engine.variantContext.seconds=input.simulationSeconds;session.apply(true);}
+ else session.update(input,ctx?ctx.currentTime:performance.now()/1000);
+}
+setInterval(()=>{
+ S.kills*=Math.exp(-.1/1.6);S.spawn=Math.max(0,S.spawn-.1/5);$('o-kills').textContent=S.kills>.02?`burst ${S.kills.toFixed(2)}`:'';
+ if(playing)push();renderLive();
+},100);
+function renderSignals(){const m=modifiers();$('signals').innerHTML=Object.entries({mode:mode(),aggression:S.aggr.toFixed(2),...Object.fromEntries(Object.entries(m).map(([k,v])=>[k,(+v).toFixed(2)]))}).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');}
+function renderLive(){
+ renderSignals();if(!engine?.track)return;const pos=engine.position,dur=engine.duration,idx=sectionAt(engine.track,pos);
+ $('clock').textContent=`${fmt(pos)} / ${fmt(dur)}`;
+ [...$('sections').children].forEach((b,i)=>{const s=engine.track.sections[i],a=s.startFrame/engine.track.sampleRate,e=s.endFrame/engine.track.sampleRate;b.classList.toggle('on',i===idx&&playing);b.querySelector('.prog').style.width=(i===idx&&playing?Math.min(100,(pos-a)/(e-a)*100):0)+'%';});
+ const heard=engine.takes.get(idx)||{};
+ for(const l of engine.track.layers){const row=$('L-'+l.id);if(!row)continue;const g=engine.targets[l.id]??0;row.querySelector('.meter i').style.width=Math.min(100,g*100/1.0)+'%';row.classList.toggle('silent',g<.01);
+  row.querySelectorAll('.takes button').forEach(b=>b.classList.toggle('heard',b.dataset.take===(heard[l.id]??'')||(b.dataset.file&&b.dataset.file===heard[l.id])));}
+}
+
+// ---------- sections / layers ----------
+function renderSections(){const box=$('sections');box.innerHTML='';const names=track.sectionNames||[];
+ manifest.sections.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=`${names[i]||'Part '+(i+1)}<span class="prog"></span>`;b.title=`Jump to ${fmt(s.startFrame/manifest.sampleRate)}`;b.onclick=async()=>{if(!playing)await startPlay();await engine.seek(s.startFrame/manifest.sampleRate);};box.append(b);});}
+function takesOf(id){const out=new Map();for(const s of manifest.sections){const e=s.assets[id];for(const a of e.variants??[e])if(e.variants)out.set(a.id,a.minSeconds||0);}return [...out];}
+function renderLayers(){
+ const box=$('layers');box.innerHTML='';$('layers-title').textContent=`Layers · ${manifest.layers.length}`;
+ for(const l of manifest.layers){
+  const row=document.createElement('div');row.className='layer';row.id='L-'+l.id;
+  const tk=takesOf(l.id);
+  row.innerHTML=`<div><div class="name">${l.label}</div><div class="role">${l.role}</div></div><div class="meter" title="Current level from the game state"><i></i></div>
+  <div class="ctl"><button class="sm" data-a="solo" aria-pressed="false">Solo</button><button class="sm" data-a="mute" aria-pressed="false">Mute</button><button class="sm" data-a="dl" title="Download this layer (current takes) as WAV">WAV</button></div>
+  ${tk.length?`<div class="takes"><span class="mono muted" style="font-size:11px">TAKES</span>${tk.map(([id,m])=>`<button data-take="${id}" aria-pressed="${(pinned[track.id]?.[l.id])===id}" title="${m?'Unlocks at '+fmt(m)+' of a run. ':''}Click to hear only this take">${id}${m?' · '+fmt(m):''}</button>`).join('')}</div>`:''}
+  <div class="fb">${fbControls(l.id)}</div>`;
+  row.querySelector('[data-a=solo]').onclick=e=>{solo=solo===l.id?null:l.id;session.setSolo(solo);document.querySelectorAll('[data-a=solo]').forEach(b=>b.setAttribute('aria-pressed',String(b.closest('.layer').id==='L-'+solo)));};
+  row.querySelector('[data-a=mute]').onclick=e=>{const on=!muted.has(l.id);on?muted.add(l.id):muted.delete(l.id);session.setOverride(l.id,{enabled:!on});e.currentTarget.setAttribute('aria-pressed',String(on));};
+  row.querySelector('[data-a=dl]').onclick=()=>downloadLayer(l);
+  row.querySelectorAll('.takes button').forEach(b=>b.onclick=()=>pinTake(l.id,b.dataset.take));
+  wireFb(row.querySelector('.fb'),l.id);box.append(row);
+ }
+}
+async function pinTake(layer,take){
+ const p=(pinned[track.id]??={});p[layer]=p[layer]===take?undefined:take;if(!p[layer])delete p[layer];engine.forceTakes=p;
+ document.querySelectorAll(`#L-${layer} .takes button`).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.take===p[layer])));
+ if(playing){const pos=engine.position;engine.cache.clear();await engine.seek(pos);}
+ say(p[layer]?`${layer}: holding take "${take}" until you click it again.`:`${layer}: takes rotate again.`);
+}
+
+// ---------- feedback (db) ----------
+const FB=['Keep','Change','Cut'];
+function fbKey(layer){return `${track.id}__${version.revision}__${layer||'track'}`.replace(/[^a-z0-9_-]/gi,'-');}
+function fbControls(layer){if(!db)return `<span class="muted" style="font-size:12px">Feedback saves when the page is opened signed in.</span>`;const f=feedback.get(fbKey(layer))||{};
+ return FB.map(v=>`<button class="sm" data-v="${v}" aria-pressed="${f.verdict===v}">${v}</button>`).join('')+`<input type="text" id="fb-${layer||'track'}" placeholder="${layer?'What to change in this layer':'Notes on the whole song'}" value="${(f.note||'').replace(/"/g,'&quot;')}"><span class="saved"></span>`;}
+function wireFb(box,layer){if(!db)return;const key=()=>fbKey(layer);
+ const save=async(patch)=>{const prev=feedback.get(key())||{};const doc={track:track.id,title:track.title,revision:version.revision,layer:layer||'',verdict:prev.verdict||'',note:prev.note||'',...patch,at:new Date().toISOString()};
+  try{await db.collection('feedback').doc(key()).set(doc);box.querySelector('.saved').textContent='Saved';}catch(e){box.querySelector('.saved').textContent='Not saved: '+(e.message||e.code);}};
+ box.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{box.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));save({verdict:b.dataset.v});});
+ const inp=box.querySelector('input');let tm;inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>save({note:inp.value.slice(0,1000)}),900);};
+}
+function renderTrackFb(){$('track-fb').innerHTML=`<span class="mono muted" style="font-size:11px">WHOLE SONG</span>`+fbControls('');wireFb($('track-fb'),'');}
+function renderHistory(){
+ $('history').innerHTML=track.versions.map(v=>{const n=[...feedback.values()].filter(f=>f.track===track.id&&f.revision===v.revision);
+  return `<div class="v"><span class="pill ${v.status==='draft'?'draft':v.status==='in game'?'live':''}">${v.status}</span><div><b>${v.label}</b> <span class="mono muted">${v.revision}</span><div class="note">${v.note||''}</div></div><span class="mono muted">${n.length?n.length+' notes':''}</span></div>`}).join('');
+}
+
+// ---------- downloads (WAV) ----------
+function wav(chs,rate){const n=chs[0].length,c=chs.length,buf=new ArrayBuffer(44+n*c*2),v=new DataView(buf);const w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*c*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,c,true);v.setUint32(24,rate,true);v.setUint32(28,rate*c*2,true);v.setUint16(32,c*2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*c*2,true);
+ let o=44;for(let i=0;i<n;i++)for(let k=0;k<c;k++){const x=Math.max(-1,Math.min(1,chs[k][i]));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2;}return new Blob([buf],{type:'audio/wav'});}
+function takeFor(entry,layer){if(!entry.variants)return entry;const want=pinned[track.id]?.[layer];return entry.variants.find(a=>a.id===want)||chooseTake(entry,{seed:1,count:0,section:0,layer,seconds:S.minute*60});}
+async function renderOffline(layers){
+ const sr=manifest.sampleRate,frames=manifest.frames,off=new OfflineAudioContext(2,frames,sr);const base=new URL(manifest.assetBase,manifestURL);
+ for(const [l,gain] of layers){const g=off.createGain();g.gain.value=gain;if(l.channels===1){const p=off.createStereoPanner();p.pan.value=l.pan;g.connect(p).connect(off.destination);}else g.connect(off.destination);
+  for(const s of manifest.sections){const a=takeFor(s.assets[l.id],l.id);const b=await off.decodeAudioData(await (await fetch(new URL(a.file,base))).arrayBuffer());const src=off.createBufferSource();src.buffer=b;src.connect(g);src.start(s.startFrame/sr);}}
+ const out=await off.startRendering();return wav([out.getChannelData(0),out.getChannelData(1)],sr);
+}
+async function save(name,blob){if(!downloads){say('Downloads are not available in this view.',true);return;}
+ try{await downloads.save({filename:name,data:blob});say('Saved '+name);}catch(e){say(e.code==='declined'?'Download cancelled.':'Download failed: '+(e.message||e.code),true);}}
+async function downloadLayer(l){say(`Rendering ${l.label}…`);try{await save(`${track.id}-${version.revision}-${l.id}.wav`,await renderOffline([[l,1]]));}catch(e){say('Render failed: '+e.message,true);}}
+$('dl-mix').onclick=async()=>{say('Rendering the mix at the current game state…');try{const t=targetsFor(manifest,{mode:mode(),aggression:S.aggr,simulationSeconds:S.minute*60,modifiers:modifiers()},Object.fromEntries([...muted].map(id=>[id,{enabled:false}])));
+ const ls=manifest.layers.filter(l=>(solo?l.id===solo:true)&&t[l.id]>.001).map(l=>[l,t[l.id]]);await save(`${track.id}-${version.revision}-mix.wav`,await renderOffline(ls));}catch(e){say('Render failed: '+e.message,true);}};
+
+// ---------- controls ----------
+const PRESETS={'Calm start':{aggr:.05,minute:.33,hp:1,elites:0},'Mid run':{aggr:.5,minute:4,hp:.8,elites:0},'Peak':{aggr:1,minute:10,hp:.9,elites:1},'Low health':{aggr:.6,minute:6,hp:.15,elites:0},'Elite wave':{aggr:.7,minute:8,hp:.6,elites:4},'Endgame':{aggr:1,minute:14.5,hp:.5,elites:2}};
+function syncInputs(){for(const [k,id] of [['aggr','aggr'],['minute','minute'],['hp','hp'],['elites','elites'],['bhp','bhp'],['bpr','bpr']])$(id).value=S[k];
+ $('o-aggr').textContent=S.aggr.toFixed(2);$('o-min').textContent=fmt(S.minute*60);$('o-hp').textContent=Math.round(S.hp*100)+'%';$('o-el').textContent=S.elites;$('o-bhp').textContent=Math.round(S.bhp*100)+'%';$('o-bpr').textContent=Math.round(S.bpr*100)+'%';
+ for(const k of ['chrono','ovr','pause','cards','vuln','defeat'])$('t-'+k).setAttribute('aria-pressed',String(S[k]));}
+for(const [k,id] of [['aggr','aggr'],['minute','minute'],['hp','hp'],['elites','elites'],['bhp','bhp'],['bpr','bpr']])$(id).oninput=e=>{S[k]=+e.target.value;if(k==='elites'&&S[k]>0)S.spawn=1;syncInputs();};
+for(const k of ['chrono','ovr','pause','cards','vuln','defeat'])$('t-'+k).onclick=()=>{S[k]=!S[k];syncInputs();if(playing)push(true);};
+$('burst').onclick=()=>{S.kills=1;};$('spawn').onclick=()=>{S.spawn=1;S.elites=Math.min(6,S.elites+1);syncInputs();};
+for(const [n,p] of Object.entries(PRESETS)){const b=document.createElement('button');b.className='sm';b.textContent=n;b.onclick=()=>{Object.assign(S,p,{chrono:false,ovr:false,pause:false,cards:false});syncInputs();if(playing)push(true);};$('presets').append(b);}
+$('play').onclick=async()=>{if(playing)stopPlay();else{try{await startPlay();}catch(e){say('Playback failed: '+e.message,true);}}};
+$('vol').oninput=e=>{if(engine)engine.setMaster(+e.target.value)};
+$('song').onchange=()=>{fillVersions();selectTrack();};$('version').onchange=()=>selectTrack();
+$('unsolo').onclick=()=>{solo=null;muted.clear();session?.setSolo(null);session?.clearOverrides();renderLayers();};
+let compareFrom=null;
+$('swap').onclick=async()=>{const b=$('compare').value;if(!b){say('Pick a song to compare with first.',true);return;}
+ const a=$('song').value,ratio=engine&&playing?engine.position/engine.duration:null;$('song').value=b;$('compare').value=a;fillVersions();await selectTrack(ratio);push(true);};
+
+// ---------- tabs ----------
+function route(){const sfx=location.hash==='#sfx';$('view-music').hidden=sfx;$('view-sfx').hidden=!sfx;$('tab-music').setAttribute('aria-current',sfx?'false':'page');$('tab-sfx').setAttribute('aria-current',sfx?'page':'false');}
+addEventListener('hashchange',route);route();
+
+// ---------- SFX tab ----------
+const SFX=[
+ {id:'bmr',title:'BMR shot',what:'Fires several times a second, so it must stay sharp without tiring the ear.',extra:'<button class="sm" data-rapid>Rapid fire 2 s (12/s)</button>'},
+ {id:'nam',title:'NAM detonation',what:'The payoff after the siphon. Size follows the NVN siphoned.',extra:'<label class="f">Size<input type="range" min="0" max="1" step="0.05" value="0.5" data-size style="accent-color:var(--accent)"></label>'},
+ {id:'hover',title:'Menu hover',what:'Plays on every hovered button. Sweep the grid to judge repeats.',extra:'<div class="hovergrid">'+Array.from({length:8},(_,i)=>`<button data-hov>${['DRAFT','FORGE','VAULT','ECHO','SKILL','RUN','CODEX','EXIT'][i]}</button>`).join('')+'</div>'}];
+function renderSfx(){$('sfx-cards').innerHTML=SFX.map(s=>{const p=sfxPicks.get(s.id)||{};return `<div class="panel" data-sfx="${s.id}"><h2>${s.title}</h2><p class="note">${s.what}</p>
+ <div class="ab"><div><b>A · Live</b><button data-m="live">Play</button><span class="mono muted" data-n="live"></span></div><div><b>B · Hybrid</b><button data-m="hybrid">Play</button><span class="mono muted" data-n="hybrid"></span></div></div>
+ ${s.extra}<div class="row"><label class="f">Method for hovers/rapid fire<select data-method><option value="live">Live</option><option value="hybrid">Hybrid</option></select></label></div>
+ ${db?`<div class="fb"><span class="mono muted" style="font-size:11px">PICK</span><button class="sm" data-pick="live" aria-pressed="${p.pick==='live'}">Live</button><button class="sm" data-pick="hybrid" aria-pressed="${p.pick==='hybrid'}">Hybrid</button><input type="text" placeholder="What would make it better" value="${(p.note||'').replace(/"/g,'&quot;')}"><span class="saved"></span></div>`:''}</div>`}).join('');
+ for(const card of document.querySelectorAll('[data-sfx]')){const id=card.dataset.sfx,size=()=>+(card.querySelector('[data-size]')?.value??.5),method=()=>card.querySelector('[data-method]').value;
+  const fire=async m=>{await ensureCtx();const nodes=NMBSfxAB[m][id]({size:size()});if(nodes)card.querySelector(`[data-n=${m}]`).textContent=`${nodes} nodes per trigger`;};
+  card.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>fire(b.dataset.m));
+  card.querySelector('[data-rapid]')?.addEventListener('click',async()=>{await ensureCtx();let k=0;const m=method(),iv=setInterval(()=>{NMBSfxAB[m].bmr();if(++k>=24)clearInterval(iv);},83);});
+  card.querySelectorAll('[data-hov]').forEach(b=>b.addEventListener('pointerenter',async()=>{if(!ctx)return;NMBSfxAB[method()].hover();}));
+  if(db){const key=id,box=card.querySelector('.fb'),inp=box.querySelector('input');const put=async patch=>{const prev=sfxPicks.get(key)||{};try{await db.collection('sfx').doc(key).set({...prev,...patch,effect:key,at:new Date().toISOString()});box.querySelector('.saved').textContent='Saved';}catch(e){box.querySelector('.saved').textContent='Not saved';}};
+   box.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{box.querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));put({pick:b.dataset.pick});});let tm;inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>put({note:inp.value.slice(0,1000)}),900);};}
+ }}
+setInterval(()=>{if(location.hash!=='#sfx'||!ctx)return;const v=NMBSfxAB.voiceCounts(),st=NMBSfxAB.stats;$('sfx-stats').innerHTML=Object.entries({...Object.fromEntries(Object.entries(v).map(([k,x])=>['voices · '+k,x])),triggers:st.triggers,'dropped by budget':st.dropped,'voices stolen':st.stolen}).map(([k,x])=>`<dt>${k}</dt><dd>${x}</dd>`).join('');},250);
+
+// ---------- boot ----------
+fillSongs();$('song').value=CATALOG.tracks[0].id;fillVersions();syncInputs();renderSfx();selectTrack();
+(async()=>{try{db=await window.claude?.use?.('db');downloads=await window.claude?.use?.('downloads');}catch{}
+ if(db){let timer=setTimeout(()=>{},10000);
+  let first=true;db.collection('feedback').onSnapshot(s=>{clearTimeout(timer);feedback=new Map(s.docs.map(d=>[d.id,d.data()]));if(track){if(first){renderLayers();renderTrackFb();}renderHistory();}first=false;},()=>{});
+  let firstSfx=true;db.collection('sfx').onSnapshot(s=>{sfxPicks=new Map(s.docs.map(d=>[d.id,d.data()]));if(firstSfx)renderSfx();firstSfx=false;},()=>{});
+  if(track){renderLayers();renderTrackFb();}renderSfx();}
+})();
+</script>

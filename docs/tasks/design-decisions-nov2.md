@@ -31,6 +31,10 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 - [APPROVED] Tyler, Nov 2: exclusive ownership and physical fusion replace remote takeovers/nested brains. Elite Hierarchs can enslave elites; ordinary Hierarchs cannot.
 - [OPEN] Next: remaining O-49 severance threshold, recovery/reacquisition and defender protection; then O-50. Artillery exact ramp/endpoints await further tuning decisions.
 - Main update dc9bc93 reports Claude's baseline smoke failure at b76ba17 (NAM dealt no damage, 3/3); undiagnosed, not attributable to this docs branch. Preserve that handoff and require current-branch smoke before merge.
+- [APPROVED] Tyler, Nov 2: siphon severance at external-NVN depletion; released berserk survivors permanently damaged and cannot be enslaved again. Other combat/NVN consequences of damage remain [OPEN], not inferred.
+- [APPROVED] Tyler, Nov 2: retain 1/2/3+ link brain reduction 30/60/90% (0 links = 0%) plus existing physical screening. Baseline Hierarch starts alone; higher intelligence/difficulty grants additional enslaved starting units; exact counts/scaling open.
+- [APPROVED] Tyler, Nov 2: CLR movement throughout charge; another ability request cancels current aim/charge and enters the new ability. Existing RMB cancel-only gesture retained.
+- [OPEN] Next batch: clarify permanent-damage scope, then remaining O-50 shield model/OVR clocks/boundaries/interception/artillery/global aggression. No numeric card values inferred.
 - Session preference: batch several related questions per response; record only explicit answers.
 - [OPEN] Remaining card replacements/values are held for explicit decisions/editor work; the policy/wording batch is answered. O-48's six policy questions answered; its remaining tuning stays open. Early-artillery initial targets and first O-49 policy batch now answered; continue remaining O-49 details. Later O-50/tuning/music items remain open.
 - Remote branch created from main at `0fa989ca93fab7ac6807c515b7c64b47507773a7`. Local fetch failed (`.git/FETCH_HEAD`: permission denied); use GitHub APIs and verify main ancestry before branch writes. No local game/card files edited.
@@ -39,3 +43,5 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 - Integrated main's Nov 2 v51 music handoff at `b76ba17`: rotation/boss score already decided; remaining music questions narrowed accordingly. Main merge preserves all gameplay/music files unchanged relative to that main snapshot.
 
 - Follow-up main 8d25723 changes only tools/smoke.py to wait up to 20 s for NAM damage instead of fixed 4 s; diagnosis attributes prior failure to slow-host simulation timing. Preserve this test fix; current-branch smoke still not run here.
+
+- Synced main through `4738cbe` in this checkpoint; main changed none of this session's three docs. Branch-current smoke remains unrun; only added-line whitespace, ancestry and docs scope verified.

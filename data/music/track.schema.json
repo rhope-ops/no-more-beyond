@@ -71,7 +71,7 @@
     "layers": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 12,
+      "maxItems": 16,
       "items": {
         "$ref": "#/$defs/layer"
       }
@@ -103,7 +103,14 @@
           "assets": {
             "type": "object",
             "additionalProperties": {
-              "$ref": "#/$defs/asset"
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/asset"
+                },
+                {
+                  "$ref": "#/$defs/variants"
+                }
+              ]
             }
           }
         }
@@ -326,6 +333,59 @@
                 }
               }
             }
+          }
+        },
+        "smoothingSeconds": {
+          "type": "number",
+          "minimum": 0.02,
+          "maximum": 10,
+          "description": "Per-layer gain smoothing; overrides transition.smoothingSeconds (fast attack for kill bursts)."
+        },
+        "load": {
+          "enum": [
+            "always",
+            "gated"
+          ],
+          "description": "gated: decoded only when the layer is audible when its section is prepared (run-time unlocks, boss-only layers). Saves decode CPU and memory; a gated layer can only enter at a section boundary."
+        }
+      }
+    },
+    "variants": {
+      "type": "object",
+      "required": [
+        "variants"
+      ],
+      "description": "Alternate takes of one layer for one section. One is chosen (and decoded) each time the section loads; minSeconds gates a take until that much run time has elapsed. A take is never chosen twice in a row when another is eligible.",
+      "properties": {
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/$defs/asset"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9-]+$"
+                  },
+                  "minSeconds": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 3600
+                  },
+                  "weight": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 10
+                  }
+                }
+              }
+            ]
           }
         }
       }

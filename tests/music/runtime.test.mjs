@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {webcrypto} from 'node:crypto';
 import {MusicEngine} from '../../music/engine.mjs';
 import {MusicSession} from '../../music/session.mjs';
-import {validateTrack,targetsFor,sectionAt,decodedBytes} from '../../music/config.mjs';
+import {validateTrack,targetsFor,sectionAt,decodedBytes,chooseTake} from '../../music/config.mjs';
 import {draftFrom,publishDraft,restoreAsDraft} from '../../music/revisions.mjs';
 import {localAssetFetcher} from '../../music/local-assets.mjs';
 import {portableSHA256} from '../../music/digest.mjs';
@@ -94,4 +94,31 @@ test('a previous fade cannot stop a new run',async()=>{
 });
 test('run end releases decoded buffers and cancels old loads while allowing a new run',async()=>{
  const {engine:e}=make();const s=new MusicSession(e);await s.start('one');await e.loadSection(1);assert.equal(e.cache.size,2);s.end();assert.equal(e.cache.size,0);assert.equal(e.wantPlaying,false);await s.start('two');assert.equal(e.playing,true);await e.dispose();
+});
+// Claude, Nov 2: per-section layer variants, run-time unlocks, gated layers, serial decoding, per-layer smoothing.
+function variantTrack(){const t=structuredClone(manifest),a=t.sections[0].assets.drums,b=t.sections[3].assets.drums;
+ t.sections[0].assets.drums={variants:[{...a,id:'base'},{...b,id:'fill'},{...b,id:'late',minSeconds:600}]};return t;}
+test('variants validate: frames must match, one take open from the start, at most six',()=>{
+ assert.equal(validateTrack(variantTrack()).id,manifest.id);
+ for(const edit of [t=>t.sections[0].assets.drums.variants[1].frames++,t=>t.sections[0].assets.drums.variants.forEach(v=>v.minSeconds=5),t=>{const v=t.sections[0].assets.drums.variants;while(v.length<7)v.push({...v[0]})},t=>t.layers[0].load='sometimes',t=>{while(t.layers.length<17)t.layers.push({...t.layers[0],id:'x'+t.layers.length})}]){const t=variantTrack();edit(t);assert.throws(()=>validateTrack(t))}
+});
+test('takes rotate without immediate repeats and unlock by run time',()=>{
+ const entry=variantTrack().sections[0].assets.drums;let prev=null;const early=new Set(),late=new Set();
+ for(let i=0;i<40;i++){const a=chooseTake(entry,{seed:7,count:i,section:0,layer:'drums',seconds:30,previous:prev});assert.ok(a.file!==prev);prev=a.file;early.add(a.id)}
+ assert.ok(!early.has('late'));
+ for(let i=0;i<60;i++)late.add(chooseTake(entry,{seed:7,count:i,section:0,layer:'drums',seconds:700}).id);assert.ok(late.has('late'));
+});
+test('engine decodes one take per layer, rotates on reload, skips silent gated layers and decodes serially',async()=>{
+ const t=variantTrack();t.layers.find(l=>l.id==='space').load='gated';let peak=0,live=0;
+ const slow=async url=>{live++;peak=Math.max(peak,live);await new Promise(r=>setTimeout(r,1));const r=await fetcher(url);live--;return r};
+ const context=new Context(),e=new MusicEngine({context,fetcher:slow,setTimer:()=>1,clearTimer:()=>{},seed:3});e.configure(t,'http://music.test/data/music/core-collapse.published.json');
+ const targets=targetsFor(t);targets.space=0;e.setTargets(targets);e.needed=new Set([0]);
+ const first=await e.loadSection(0);assert.equal(first.space,null);assert.equal(peak,1);
+ const files=new Set();for(let i=0;i<6;i++){e.cache.clear();await e.loadSection(0);files.add(e.takes.get(0).drums)}assert.ok(files.size>=2);
+ e.setTargets({...targets,space:.5});e.cache.clear();const opened=await e.loadSection(0);assert.ok(opened.space);
+});
+test('per-layer smoothing overrides track smoothing; explicit fades override both',()=>{
+ const t=structuredClone(manifest);t.layers[0].smoothingSeconds=.06;const context=new Context(),e=new MusicEngine({context,fetcher,setTimer:()=>1,clearTimer:()=>{}});e.configure(t,'http://music.test/data/music/core-collapse.published.json');e.unlock();e._makeNodes();
+ e.setTargets(targetsFor(t));assert.equal(e.nodes.drums.gain.events.at(-1)[2],.02);assert.equal(e.nodes.bass.gain.events.at(-1)[2],t.transition.smoothingSeconds/3);
+ e.setTargets(targetsFor(t),{seconds:3});assert.equal(e.nodes.drums.gain.events.at(-1)[2],1);
 });

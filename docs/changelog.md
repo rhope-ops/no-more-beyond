@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: permanent severance, Hierarch protection and aim switching
+[APPROVED] (Tyler, Nov 2): siphoning severs a link at external-NVN depletion. Released berserk survivors are permanently damaged and cannot be enslaved again; other damage/regeneration consequences remain open. Retain linked protection at 30/60/90% for 1/2/3+ links, 0% with none. Baseline Hierarch starts alone; higher difficulty/intelligence adds already-enslaved units, with counts/scaling open. CLR permits movement throughout charging; requesting another ability cancels current aim/charge and enters that ability. Existing RMB cancel-only gesture retained. Documentation only; no game/card edits.
+
 ## November 2, 2026: opening artillery targets and Hierarch migration
 [APPROVED provisional tuning] (Tyler, Nov 2): first barrage approximately 9–12 impact cells total, 3-second warning at normal world speed, gradual time-based escalation over the first two minutes; exact ramp/endpoints remain open. [APPROVED] (Tyler, Nov 2): NAM progressively severs links during siphoning and clears eligible remaining links at detonation; either endpoint inside the blast qualifies, crossing segment alone does not. Exclusive ownership and physical fusion replace takeovers/nested brains; elite Hierarchs may enslave elites, ordinary Hierarchs may not. Siphon efficiency unchanged; defensive/recovery/reacquisition rules still open. Docs only; no gameplay tuning applied.
 

@@ -25,6 +25,14 @@
       "published": "tidal-dominion.published.json"
     },
     {
+      "id": "perihelion",
+      "title": "Perihelion",
+      "author": "Claude",
+      "draft": "perihelion.claude-r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
       "id": "jovian-mass",
       "title": "Jovian Mass",
       "draft": "jovian-mass.r1.json",

@@ -8,7 +8,7 @@ export class MusicSession{
   if(this.handedOff)return;if(!Number.isFinite(wallSeconds))throw Error('Monotonic music timestamp required');
   if(input.aggression!==undefined&&input.aggression!==null&&(!Number.isFinite(input.aggression)||input.aggression<0||input.aggression>1))throw Error('Aggression must be normalized 0..1, or null');
   if(input.simulationSeconds!==undefined&&(!Number.isFinite(input.simulationSeconds)||input.simulationSeconds<0))throw Error('Invalid run time');
-  const oldMode=this.input.mode;this.input={...this.input,...input};const t=this.engine.track.transition,value=this.input.aggression??0;
+  const oldMode=this.input.mode;this.input={...this.input,...input};if(this.engine.variantContext)this.engine.variantContext.seconds=this.input.simulationSeconds||0;const t=this.engine.track.transition,value=this.input.aggression??0;
   if(Math.abs(value-this.accepted)<=t.deadband){this.candidate=value;this.since=wallSeconds}
   else{if(Math.abs(value-this.candidate)>t.deadband){this.candidate=value;this.since=wallSeconds}if(wallSeconds-this.since>=t.holdSeconds)this.accepted=value;}
   this.apply(oldMode!==this.input.mode);
