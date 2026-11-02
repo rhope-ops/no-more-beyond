@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: conservative deadline coefficients and warning reconciliation
+[APPROVED provisional tuning] (Tyler, Nov 2): start with 10 s removed per difficulty level and 10 s per intelligence tier, separately/additively, retaining 60 s minimum. Prior 5/10/15 values were candidates, not a progression. Exact tier/reference mappings remain OPEN. [APPROVED] notices at 10/20/30/40/50 s for a 60 s encounter accepted; supersedes earlier provisional 15 s first-delay target. First warning must not occur instantly. Stable alert IDs unchanged. Docs only; no branch-current smoke, artillery matrix or interceptor FPS profiling run.
+
 ## November 2, 2026: additive deadline reductions and proportional simulation warnings
 [APPROVED] (Tyler, Nov 2): difficulty and intelligence reductions separate/additive, not multiplicative; replaces universal combined 15 s/level interpretation. [APPROVED provisional tuning] difficulty 5/10/15 s per level (meaning OPEN), minimum 60 s; intelligence reduction mapping OPEN. Countdown simulation-time. Approves notices at sixths of encounter: increasing at 1/6–3/6, critical 4/6, supercritical 5/6, expiry 6/6. At 60 s this gives 10 s first notice, conflicting with prior provisional 15 s target; flagged for reconciliation. Sequential alerts reaffirmed; brighter neon red/larger/different flashing only tentative styling. Docs only; no smoke/build-matrix/FPS tests run.
 

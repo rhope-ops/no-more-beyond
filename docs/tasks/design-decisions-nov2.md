@@ -121,3 +121,10 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 - [APPROVED] sequential presentation reaffirmed. [OPEN tentative styling] critical alerts perhaps brighter neon red/larger/different flashing. No critical queue jump, flash duration, size or color selected.
 - Next concise batch: difficulty coefficient interpretation, intelligence reduction scale/value, first-warning numeric reconciliation; then resume unresolved design queue without re-asking resolved alert copy/clock/floor/terminal sequence. Critical styling/backlog can remain OPEN pending preview/performance validation.
 - Current-branch smoke NOT run; artillery build matrix and interceptor processing/FPS profiling remain pending. Docs-only whitespace/ID/scope/ancestry checks only.
+
+### Latest checkpoint: conservative coefficients / alert timing reconciled
+- [APPROVED provisional tuning] Tyler, Nov 2: use 10 s removed per difficulty level and 10 s per intelligence tier, separate/additive; retain provisional 60 s minimum. Previous 5/10/15 were alternatives, not progressively larger steps. Provisional T=max(60,180-10D-10I); tier/reference definitions still OPEN, no player-LVL mapping.
+- [APPROVED] first warning at 10 s for T=60 and proportional 10/20/30/40/50 s schedule accepted; older provisional 15 s lower target superseded. Intent: first notice not instant. Do not reopen this reconciliation.
+- Alert copy/cadence review substantially answered; #40–41 remain suspended. Remaining visual/series backlog/mixed-name/escalation details OPEN. Proceed to remaining design queue rather than repeatedly reopening resolved alerts.
+- Next related batch may resolve OVR airborne SWP (tentative destruction), airborne interceptors, passive DRN restart, boss kill/expiry ordering and boss/Mega 4 s emergence staging. Duration-upgrade OVR cooldown formula stays held unless Tyler chooses to revisit.
+- Docs-only stable IDs/whitespace/scope/ancestry checks; current-branch smoke NOT run; artillery build matrix and interceptor processing/FPS profiling PENDING.
