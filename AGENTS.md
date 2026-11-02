@@ -51,6 +51,7 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 | Art overhaul "Tactical Neon" | Claude | merged to `main` 2026-10-31 | `docs/tasks/art-overhaul.md` is the checklist; style rules in `docs/art-style.md`; visual reference `previews/art-style.html` |
 | Design-doc review + art follow-ups (2026-10-31) | GPT (Codex) | `gpt/art-followups` → pull request | Review `docs/design.md`, then the "Next for the GPT session" list in `docs/tasks/art-overhaul.md`. May edit `hud-ring.js`, `neon-art.js`, `GAME.hud`/`GAME.art`/`GAME.spires` in `catalog.js`, and the spawn/crawl code named in that list. |
 | Opening preview (Claude's visual take) | Claude | `main` | `previews/opening-claude.html` (new file only; no game code, no design doc) |
+| Pending design decisions with Tyler (Nov 2) | GPT (Codex) | `gpt/design-decisions-nov2` → pull request | `docs/tasks/design-decisions-nov2.md`; docs/design.md small edits + changelog only |
 
 - If your work needs a change in another lane's files, don't make it: write the need in your task
   brief or PR description.
