@@ -203,15 +203,15 @@ Each weapon has three independent upgrade paths, each ranked 1 to 10. Before its
 
 **[APPROVED post-cap repeatables; not implemented]** Once a path reaches rank 10, its cards recur as ordinary Common–Legendary-quality repeatables, each improving **one stat only**. This repeatable phase does not raise the path's rank cap or create new numbered milestones. It does not inherit a permanently elevated ordinary-path floor: the full ordinary spectrum is available again. Exact eligible stats, values, selection/offer weights and interactions with minimum-tier fields remain O-07/O-47 and Card Editor work.
 
-| Path | Shared role across every weapon |
+| Path | General category; weapon-specific assignments allowed [APPROVED — Tyler, Nov 2] |
 | :---- | :---- |
-| PWR | Increases direct damage |
-| GEN | Generative functionality: increases output/projectile count and/or activation frequency |
-| AUX | Provides special enhancements |
+| PWR | Damage and weapon-appropriate damaging geometry |
+| GEN | Generative functionality: output/projectile count, activation frequency and weapon-appropriate travel/deployment gains |
+| AUX | Auxiliary enhancements; cooldown and NVN-consumption gains may be assigned here by weapon |
 
-**[APPROVED — Tyler, Nov 2] SLC PWR exception:** SLC's PWR path retains direct-damage, travel-range and explosion-radius gains through its 10 ranks. Do not restore retired geometry caps. Exact gains remain Card Editor-owned; this decision neither invents rank values nor changes engine safety budgets. The SWP, NAM and CLR Force/PWR geometry policies remain [OPEN].
+**[APPROVED — Tyler, Nov 2] Path migration assignments:** SLC PWR improves damage and explosion radius; GEN carries travel range; AUX carries cooldown and NVN consumption. This supersedes the earlier Nov 2 placement of SLC travel range on PWR. SWP PWR improves damage and explosion radius per missile, not the overall telegraph footprint. NAM and CLR PWR are damage-only; move their legacy non-damage geometry gains elsewhere, with exact destination assignments still [OPEN O-07]. Do not restore retired geometry caps or infer new rank values; engine safety budgets are unchanged.
 
-**[APPROVED revision; not implemented]** These shared roles supersede the earlier per-weapon definitions. GEN covers both increased output and shorter intervals between activations, rather than being restricted to only one. Do not separately redefine PWR/GEN/AUX on each weapon sheet. Specific gains, milestones and card exceptions remain Card Editor-owned; prior approval that individual cards may cross themes does not authorize inventing new effects or numbers.
+**[APPROVED — Tyler, Nov 2; migration not implemented]** These are general categories, not rigid branch restrictions. GEN generally owns ordinary cooldown/cycle reductions, but assignments may vary by weapon; SLC explicitly assigns cooldown and NVN consumption to AUX. Migrate duplicated AUX cycle rows toward special enhancements where the general assignment applies; replacement effects/values remain [OPEN O-07]. Specific card gains, milestones and assignments remain Card Editor-owned; no new numbers are implied.
 
 > * Rarity scales every gain. Rank 10 is a capstone.
 > * **Milestones:** path ranks 3, 6 and 9 grant an extra effect on top of that rank's normal gain. Each sheet lists its milestones.
@@ -332,7 +332,7 @@ Against Hierarch, hitting the brain siphons its network; hitting a subordinate s
 
 **[APPROVED core-count/Mythic rule; not implemented]** NAM has one core per cast until a Mythic explicitly grants additional cores; ordinary paths and non-Mythic upgrades cannot add cores. In the described two-core Mythic behavior, throw the first core, then the second slightly later. The second arcs randomly off the first into a nearby location, without travelling too far away; exact delay, separation bounds and trajectory remain O-37 and editor-owned effects/values. Normal casts are not intended to create overlapping cores. Mythic overlap can still occur and must conserve finite enemy reserves without double credit; exact overlapping extraction policy remains O-37. This is a shared count restriction and approved behavior direction, not a new named-card definition or recipe.
 
-**Values and upgrades:** base damage, siphon rates, resistance curves, duration, explosion growth and limits require balance work (O-37). Capture/mass-based cards and permanent-node effects need migration against this model. Do not invent replacement card values or silently retain capture-based mechanics. Card values remain owned by the Card Editor. NAM is never automated.
+**Values and upgrades:** base damage, siphon rates, resistance curves, duration, explosion growth and limits require balance work (O-37). **[APPROVED — Tyler, Nov 2]** Claude may migrate confirmed capture/mass wording now to siphoned NVN and fuel-enhanced explosion damage/radius, distinguishing the fixed pull radius and preserving one ordinary core with additional cores only through an explicit Mythic. Hold individual effects/rows requiring replacement designs or new values, including ordinary extra-core gains, repeated-collapse effects and projectile-conversion values; these are not approved by this wording migration. Capture/mass-based cards and permanent-node effects need migration against this model. Do not invent replacement card values or silently retain capture-based mechanics. Card values remain owned by the Card Editor. NAM is never automated.
 
 ### DRN, Drone Array [APPROVED redesign; not implemented]
 **Shared path roles:** see §5; the earlier weapon-specific PWR/GEN/AUX proposal is superseded. Barrier/network/efficiency details are editor-owned enhancements, not separate path definitions. Existing orbit/count/cadence effects require redesign rather than automatic numeric reuse.
@@ -354,7 +354,7 @@ Early release fires at the current sector width with reduced damage. Nonlinear c
 
 Damage diminishes through successive obstructing enemies, rather than merely with distance. A target counts as behind another when at least 50% is obscured from the firing direction. A large percentage carries through each target; upgrades improve penetration, potentially through more or all units and shields. Shields consume energy; excess can damage their underlying enemy and subsequent targets. Remaining energy dissipates without valid further targets. Needles physically block CLR and its preview must show the obstruction. Use spatial filtering and efficient target ordering; profile before weakening the intended 50% obstruction rule.
 
-This supersedes the unconditional shield-bypass description, but the precise migration of existing CLR/shield-breaking interactions remains O-50. Monolith projected shields are countered by CLR; Ramparts take bonus CLR damage (§11). No shield energy/penetration coefficients are approved.
+This supersedes the unconditional shield-bypass description, but the precise migration of existing CLR/shield-breaking interactions remains O-50. Monolith projected shields are countered by CLR; Ramparts take bonus CLR damage (§11). **[APPROVED — Tyler, Nov 2]** Delta P improves CLR's energy efficiency through shields, preserving more energy for the underlying and subsequent targets; it is not assigned a shield-break payoff by this decision. No shield energy/penetration coefficients are approved.
 
 | Retained base, pre-balance | Value |
 | :---- | :---- |
