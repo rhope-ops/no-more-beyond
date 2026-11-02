@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: NAM enhancement, NVN partition and uncapped blast growth
+[APPROVED] (Tyler, Nov 2): call it NAM enhancement; same base/enhanced throw-delay-explosion and fuse. Internal NVN drops on death; external NVN siphoned by NAM/destroyed by CLR, superseding internal-siphon/death-deduction model. Damage and explosion radius rise with attracted NVN using same uncapped model; exact function/coefficients OPEN. Pull radius upgradeable, does not grow from fuel. Large enemies resist slow; siphon resistance only tentative. Elite regeneration delay begins at last siphoning contact. Two overlapping Mythic cores double rate with finite-reserve conservation; consecutive throws cause slightly staggered detonations. External eligibility/shield-link/CLR accounting and upgrade mapping OPEN. No card values/game changes; smoke/matrix/FPS tests not run.
+
 ## November 2, 2026: SWP timing endpoints and normal boundary blast
 [APPROVED] (Tyler, Nov 2): SWP launch instantaneous, ascent extremely fast; provisional 1.5–2 s delay measured from disappearing offscreen to impact in simulation time. Supersedes instant-versus-short-burst OPEN choice. At OVR contact, normal damaging missile explosion occurs there and replaces intended ground impact; no duplicate ground blast. Interior blast reach/exact geometry remain OPEN. Docs only; smoke/artillery matrix/interceptor FPS tests not run.
 
