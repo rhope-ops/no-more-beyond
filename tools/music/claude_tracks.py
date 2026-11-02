@@ -451,8 +451,7 @@ def perihelion():
     song.layer('tension', 'Tension', 'Dominant pedal throb and the sharp-four rub; rises as health falls', 1,
                R(modes=dict(pause=0, cards=0), mods={'health': (1, ((0, 1), (.3, .85), (.5, 0), (1, 0)))}),
                [('base', 0, 1, v_tension)], gainDb=-8, smoothing=1.0)
-    song.layer('alarm', 'Elite alarm', 'Tritone stabs while elites are alive', 1,
-               R(modes=quiet, mods={'elites': (0, ((0, 0), (.24, .75), (.75, 1)))}), [('base', 0, 1, v_alarm)], gainDb=-11, smoothing=.4)
+    # Elite alarm layer cut (Tyler, Desk feedback Nov 2: run tracks don't need an elite alarm).
     song.layer('chrono', 'Chrono', 'Glass swells while aiming in slowed time', 2,
                R(modes=dict(pause=0, cards=0), mods={'chrono': (0, ((0, 0), (1, 1)))}), [('base', 0, 1, v_chrono)], gainDb=-10, smoothing=.25)
     song.layer('ovr', 'Overdrive', 'Low drone and clock ticks during OVR', 2,

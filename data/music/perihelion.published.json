@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "perihelion",
   "title": "Perihelion",
-  "revision": "claude-r1",
-  "parentRevision": null,
+  "revision": "claude-r1b",
+  "parentRevision": "claude-r1",
   "status": "published",
   "bpm": 150,
   "bars": 48,
@@ -642,65 +642,6 @@
       "smoothingSeconds": 1.0
     },
     {
-      "id": "alarm",
-      "label": "Elite alarm",
-      "role": "Tritone stabs while elites are alive",
-      "channels": 1,
-      "pan": 0.0,
-      "gainDb": -12.5,
-      "rules": {
-        "aggression": [
-          [
-            0,
-            1
-          ],
-          [
-            1,
-            1
-          ]
-        ],
-        "progress": [
-          [
-            0,
-            1
-          ],
-          [
-            3600,
-            1
-          ]
-        ],
-        "modes": {
-          "running": 1,
-          "pause": 0,
-          "cards": 0,
-          "chrono": 1,
-          "emergence": 1
-        },
-        "modifiers": {
-          "elites": {
-            "defaultInput": 0,
-            "curve": [
-              [
-                0,
-                0
-              ],
-              [
-                0.24,
-                0.75
-              ],
-              [
-                0.75,
-                1
-              ]
-            ]
-          }
-        }
-      },
-      "enabled": true,
-      "peak": 0.6179,
-      "smoothingSeconds": 0.4
-    },
-    {
       "id": "chrono",
       "label": "Chrono",
       "role": "Glass swells while aiming in slowed time",
@@ -1030,12 +971,6 @@
           "bytes": 192637,
           "sha256": "c740b294acf28c660fbff486f16d21f5a008c936da6b8b93cf9faeeef1264bfb"
         },
-        "alarm": {
-          "file": "alarm-0-base-9b567b33ac96.opus",
-          "frames": 564480,
-          "bytes": 160175,
-          "sha256": "9b567b33ac9652dc58e81cbcae9cfc27af437f37463c1e97a9f3451d5cca7776"
-        },
         "chrono": {
           "file": "chrono-0-base-62b2ee199920.opus",
           "frames": 564480,
@@ -1234,12 +1169,6 @@
           "frames": 564480,
           "bytes": 192444,
           "sha256": "40ff2d915f9f5bcd393ebe64d9fc76afa195bee5dc7e5adbd203afb846ca85e4"
-        },
-        "alarm": {
-          "file": "alarm-1-base-794c9a6e2a47.opus",
-          "frames": 564480,
-          "bytes": 165541,
-          "sha256": "794c9a6e2a477c8aadc0b8935e2dc1a270a9ab13b183edce7f4d5636055601b4"
         },
         "chrono": {
           "file": "chrono-1-base-e29f4c5b3a89.opus",
@@ -1440,12 +1369,6 @@
           "bytes": 196882,
           "sha256": "da89e1a5aa61407780a308a984419bae05cfc6fa30ac1dd821ad289212c79fa0"
         },
-        "alarm": {
-          "file": "alarm-2-base-54aae09efeff.opus",
-          "frames": 564480,
-          "bytes": 169986,
-          "sha256": "54aae09efeff0d3235f8beaa4254e532dbf1b09188a83a0676764bf9206a64e8"
-        },
         "chrono": {
           "file": "chrono-2-base-785d8758ca73.opus",
           "frames": 564480,
@@ -1644,12 +1567,6 @@
           "frames": 564480,
           "bytes": 197454,
           "sha256": "9ef87e2b8aac45f6407083bce1de220a50c029cb87b627ecc088fd4795eb40fe"
-        },
-        "alarm": {
-          "file": "alarm-3-base-11c96c231174.opus",
-          "frames": 564480,
-          "bytes": 170265,
-          "sha256": "11c96c2311747cac94afa1ba7df63419dcab1a10a8c99ed6343869fccc00cece"
         },
         "chrono": {
           "file": "chrono-3-base-161b2c2eb7a6.opus",
@@ -1850,12 +1767,6 @@
           "bytes": 192112,
           "sha256": "cef0d3d1772b434ee50a00ece2d2698cf1dd5e9c14c570ca5fcc6d640b79250c"
         },
-        "alarm": {
-          "file": "alarm-4-base-580061f5f428.opus",
-          "frames": 564480,
-          "bytes": 167420,
-          "sha256": "580061f5f4281cd4128cc5110d88a4b432b032015b0133272e9a4e77309eaf98"
-        },
         "chrono": {
           "file": "chrono-4-base-8bd831e38e77.opus",
           "frames": 564480,
@@ -2055,12 +1966,6 @@
           "bytes": 192444,
           "sha256": "199e66356f4de5d119ac4ec8c33fa1dba1af67e13b8b5b7b83987add07b55453"
         },
-        "alarm": {
-          "file": "alarm-5-base-b2cd4c8571bf.opus",
-          "frames": 564480,
-          "bytes": 165364,
-          "sha256": "b2cd4c8571bf9e68ba3bfd6f32f24edc16a715a2e805603b9b597bed0b82392b"
-        },
         "chrono": {
           "file": "chrono-5-base-e2148fd52ff6.opus",
           "frames": 564480,
@@ -2091,5 +1996,5 @@
     "holdSeconds": 1.2
   },
   "author": "Claude",
-  "note": "Approved by Tyler, Nov 2 2026. Original composition; see docs/music/claude-tracks.md."
+  "note": "Approved by Tyler, Nov 2 2026. Original composition; see docs/music/claude-tracks.md. r1b: elite alarm layer removed (Tyler, Desk feedback Nov 2)."
 }

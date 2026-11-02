@@ -16,8 +16,8 @@ DESK = ROOT / 'previews/claude-audio'
 CATALOG = {'tracks': [
     {'id': 'perihelion', 'title': 'Perihelion', 'group': 'Run tracks', 'role': 'run', 'author': 'Claude',
      'sectionNames': ['Groove', 'Hook', 'Lift', 'Lift II', 'Tension', 'Climax'],
-     'versions': [{'label': 'r1', 'revision': 'claude-r1', 'status': 'in game', 'manifest': 'data/music/perihelion.published.json',
-                   'note': 'Approved Nov 2. 150 BPM, A minor with a raised fourth; 16 layers; takes unlock at 2:00 to 8:00.'}]},
+     'versions': [{'label': 'r1b', 'revision': 'claude-r1b', 'status': 'in game', 'manifest': 'data/music/perihelion.published.json',
+                   'note': 'Approved Nov 2. 150 BPM, A minor with a raised fourth; 15 layers (elite alarm cut per your note); takes unlock at 2:00 to 8:00.'}]},
     {'id': 'indivisible', 'title': 'Indivisible', 'group': 'Boss', 'role': 'boss', 'author': 'Claude',
      'sectionNames': ['Approach (held)', 'Colossus', 'Defiance', 'Onslaught', 'Breach', 'Last Stand'],
      'versions': [{'label': 'r1', 'revision': 'claude-r1', 'status': 'draft', 'manifest': 'data/music/indivisible.claude-r1.json',
