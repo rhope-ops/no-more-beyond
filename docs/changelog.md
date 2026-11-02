@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: general path categories and card migration decisions
+[APPROVED] (Tyler, Nov 2): PWR/GEN/AUX are general categories with weapon-specific assignments, not rigid restrictions. Corrected SLC to PWR damage/explosion radius, GEN travel range and AUX cooldown/NVN consumption, superseding the earlier entry below. SWP PWR carries damage and explosion radius per missile, not telegraph footprint; NAM/CLR PWR are damage-only, with geometry reassignment still open. Ordinary cooldown/cycle reductions generally belong to GEN, with weapon-specific variation and SLC's explicit AUX assignment. Approved confirmed NAM siphon wording migration while holding replacement effects/values; one ordinary core and Mythic-only extras remain. Delta P improves shield-penetration energy efficiency; coefficients remain open. No new rank values, game/card edits or publication.
+
 ## November 2, 2026: SLC PWR geometry exception
 [APPROVED] (Tyler, Nov 2): SLC PWR retains damage, travel-range and explosion-radius gains across its 10 ranks, without restoring retired geometry caps. Exact gains remain editor-owned; no new card values, engine-budget changes or game implementation. Other Force policies remain open.
 
