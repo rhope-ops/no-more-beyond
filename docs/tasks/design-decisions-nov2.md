@@ -62,3 +62,11 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 - [APPROVED] Tyler, Nov 2: existing NAM core outside; clip pull/siphon field overlapping bubble. Bubble continues pushing NAM away if it catches the core.
 - [APPROVED] Tyler, Nov 2: drones collapse onto player as OVR begins; drain/protection/redeployment not inferred.
 - [OPEN] Next batch: confirm tentative airborne SWP handling, cancelled-salvo economics, DRN collapse/resume/drain, and OVR clock outside aiming/interception timing clock. Remaining O-34–O-38 tuning and music queue still pending.
+
+### Latest checkpoint: OVR economics/clock and feedback
+- [APPROVED] Tyler, Nov 2: cancelled SWP launches receive no refund; whole salvo launch window about 0.2 s or less, possibly instantaneous. Exact instant/short-burst cadence open; do not infer payment/damage changes.
+- [APPROVED] Tyler, Nov 2: DRN sniper and active perimeter stop during OVR. Active shuts off with no drain, requires manual reactivation afterward. Passive restart timing open.
+- [APPROVED] Tyler, Nov 2: OVR countdown runs in real time outside aiming; Omniversal aim still advances countdown at 0.5% simulation pace.
+- [APPROVED] Tyler, Nov 2: bright-green cancelled-cell flash then faint green through scheduled impact.
+- [OPEN] Interceptor clock unanswered: user asked whether this is the Stalker. Clarified SWP counter-missile belongs to player; Stalker is an enemy. No timing-clock decision inferred.
+- [OPEN] Next batch: interceptor clock, upgraded-duration cooldown normalization; then remaining artillery/alerts/emergence/NAM/aggression tuning. Tentative airborne SWP destruction remains open.

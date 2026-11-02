@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: OVR shutdown economics and clock baseline
+[APPROVED] (Tyler, Nov 2): no refund for cancelled SWP missiles; whole salvo should launch within ~0.2 s or less, with instant launch versus short burst still open. DRN sniper and perimeter stop during OVR; active deactivates, stops drain and requires manual reactivation. Outside aiming, OVR countdown advances in real time; unlocked aiming still advances it at 0.5% simulation speed. Cancelled-cell feedback flashes bright green then stays faint green until originally scheduled impact. Interceptor timing-clock question remains open: player SWP counter-missiles are distinct from the enemy Stalker. Docs only.
+
 ## November 2, 2026: OVR boundary follow-up
 [APPROVED] (Tyler, Nov 2): OVR cancels unlaunched SWP salvo missiles and disables passive interception; existing NAM remains outside with overlapping pull/siphon field clipped, and continued bubble contact pushes NAM away. Drones collapse onto the player on OVR entry. Airborne SWP disable-on-contact remains [OPEN], only a tentative "maybe B". Refunds, already-airborne counter-missiles and DRN drain/protection/redeployment remain open. Documentation only.
 
