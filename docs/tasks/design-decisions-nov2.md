@@ -77,3 +77,7 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 - [APPROVED testing direction] Tyler, Nov 2: choose artillery warning floor over the round through tests; elites/intelligence/aggression lower it further. Run movement/SLC/SWP upgrade build matrix and propose tuning afterward. No numeric floor/modifiers chosen; tests pending.
 - [APPROVED] Tyler, Nov 2: later barrage density follows surviving Torrent count; first-barrage plus major-escalation alert policy; boss AND Mega emergence 4 s total, stage breakdown open.
 - Current priority: show all alerts and triggers before ANY further doc-decision questions. Inventory `docs/audit/alert-inventory-2026-11-02.md` distinguishes source-confirmed runtime, approved pending implementation and legacy hidden outputs. Source inspection only, not visual/runtime validation.
+
+### New-chat handoff
+- Numbered alert inventory now has stable review IDs #1–43, separate phase/boss/readiness variants. Preserve IDs on replacement/retirement; append future IDs. #43 is approved replacement cadence for current runtime #29.
+- Continuation prompt: `docs/tasks/design-decisions-nov2-next-chat.md`. Tyler's immediate priority remains alert replacement review before any other document decisions. No new gameplay decision in this indexing checkpoint.
