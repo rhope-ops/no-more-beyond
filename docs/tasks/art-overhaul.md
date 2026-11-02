@@ -153,8 +153,8 @@ Branch `art/tactical-neon` (merged with main at v47). Preview artifact: https://
 - [ ] After the user's playtest and real-device Shift+P / Shift+B: merge to main and republish the live artifact.
 
 ### Next for the GPT session (added 2026-10-31 by Tyler)
-- [ ] Review `docs/design.md` (start here; see AGENTS.md Current task).
-- [ ] HUD at the opening zoom: the player model overlaps the ring's `LVL` text and looks pixelated/blurry. Fix in `hud-ring.js` (ring radius or LVL arc position vs. model height, `GAME.hud.ring`) and `neon-art.js` `bakePlayer`/`drawPlayer` (bake at the on-screen size x devicePixelRatio; it is currently baked small and scaled up). Check at the starting zoom (2.35) and at zoom 1.
+- [x] Review `docs/design.md` source/check pass (see `docs/audit/design-review-2026-10-31.md`; manual acceptance remains separate).
+- [x] HUD at the opening zoom: moved LVL outside the far arc with reserved clearance (`GAME.hud.ring.levelTextGap`) and baked the player at projected canvas resolution with a bounded cache. Captured zoom 2.35/1 at DPR 1/1.5/2 in healthy, low-VIT and shielded states. Real-device acceptance remains O-22.
 - [ ] Spire arch spawning (design §10): probes leave through the base arch; when the Spire has fully erupted the arch slices open, doors retract, probes pour out. Owners: `neon-art.js` `drawSpire` (arch and doors, already has an arch), spawn position in `makeEnemyBase` (index.html, the `if(source)` block) and the crawl path `crawlPose` (index.html). Timing values are O-36: use clearly marked provisional values in `GAME.spires` and raise O-36.
 - [ ] O-35: more critical alerts; list candidates for Tyler, do not invent mechanics.
 

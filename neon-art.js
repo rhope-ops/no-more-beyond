@@ -73,16 +73,17 @@ function buildProbeAtlas(projected,giant){
 }
 
 /* ---------- player: Innate diamond placeholder (pastel spectrum) ---------- */
-const playerBake={};
-function bakePlayer(s){if(playerBake[s])return playerBake[s];const S=Math.ceil(s*3.2),c=mk(S,S),g=c.getContext('2d'),x=S/2,y=S*.82,col=P().innate;
+const playerBake=new Map();
+function bakePlayer(s,scale){const key=s+'|'+scale;if(playerBake.has(key))return playerBake.get(key);const S=Math.ceil(s*3.2),pixels=Math.ceil(S*scale),c=mk(pixels,pixels),g=c.getContext('2d'),x=S/2,y=S*.82,col=P().innate;g.scale(pixels/S,pixels/S);
   const T=[x,y-s*2.4],L=[x-s*.78,y-s*1.15],B=[x,y-s*.1],R=[x+s*.78,y-s*1.15],M=[x,y-s*1.15];
   let fill;try{fill=g.createConicGradient(-Math.PI/2,M[0],M[1]);col.forEach((k,i)=>fill.addColorStop(i/(col.length-1),k))}catch(e){fill=g.createLinearGradient(L[0],0,R[0],0);col.forEach((k,i)=>fill.addColorStop(i/(col.length-1),k))}
   for(const [pts,sh] of [[[T,L,M],'rgba(255,255,255,.18)'],[[T,M,R],'rgba(0,0,0,.10)'],[[L,B,M],'rgba(0,0,0,.22)'],[[M,B,R],'rgba(0,0,0,.38)']]){poly(g,pts);g.fillStyle=fill;g.fill();g.fillStyle=sh;g.fill()}
   g.lineJoin='miter';g.strokeStyle='#f7f9ff';g.lineWidth=Math.max(1,s*.06);poly(g,[T,L,B,R]);g.stroke();
   g.globalAlpha=.55;g.lineWidth=Math.max(.6,s*.03);g.beginPath();g.moveTo(L[0],L[1]);g.lineTo(R[0],R[1]);g.moveTo(T[0],T[1]);g.lineTo(B[0],B[1]);g.stroke();g.globalAlpha=1;
-  return playerBake[s]={c,S,ox:x,oy:y}}
+  if(playerBake.size>=24)playerBake.delete(playerBake.keys().next().value);
+  const bake={c,S,ox:x,oy:y};playerBake.set(key,bake);return bake}
 // Draws in upright screen units (caller has undone the iso transform). s ≈ 1/2.4 of the diamond's height.
-function drawPlayer(g,s,clock){const b=bakePlayer(Math.max(6,Math.round(s)));g.fillStyle='rgba(0,0,0,.42)';g.beginPath();g.ellipse(0,0,s*.55,s*.2,0,0,TAU);g.fill();
+function drawPlayer(g,s,clock){let resolution;if(typeof cameraZoom==='number'&&typeof dpr==='number')resolution=cameraZoom*dpr;else{const t=g.getTransform();resolution=Math.max(Math.hypot(t.a,t.b),Math.hypot(t.c,t.d));}const scale=Math.max(.5,Math.ceil(resolution*2)/2),b=bakePlayer(Math.max(6,Math.round(s)),scale);g.fillStyle='rgba(0,0,0,.42)';g.beginPath();g.ellipse(0,0,s*.55,s*.2,0,0,TAU);g.fill();
   g.drawImage(b.c,-b.ox,-b.oy-s*.25+Math.sin(clock/.6)*s*.08,b.S,b.S)}
 
 /* ---------- Spire: stepped pyramid base, angular arch, needle ---------- */
