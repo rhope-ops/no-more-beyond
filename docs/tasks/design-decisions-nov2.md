@@ -37,3 +37,5 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 - Validation limitation: local checkout is older than the remote branch. A local smoke run cannot validate current main; Claude must run branch-current smoke before merge. No equivalence or performance claim.
 
 - Integrated main's Nov 2 v51 music handoff at `b76ba17`: rotation/boss score already decided; remaining music questions narrowed accordingly. Main merge preserves all gameplay/music files unchanged relative to that main snapshot.
+
+- Follow-up main 8d25723 changes only tools/smoke.py to wait up to 20 s for NAM damage instead of fixed 4 s; diagnosis attributes prior failure to slow-host simulation timing. Preserve this test fix; current-branch smoke still not run here.

@@ -141,7 +141,12 @@ def main():
         mouse.move(CX - 40, CY); mouse.down(button="right"); time.sleep(0.3); mouse.move(CX + 100, CY + 10, steps=5)
         time.sleep(0.5); mouse.up(button="right"); time.sleep(2.0); snap("swp")
         # NAM: hold Q, release
-        mouse.move(CX + 50, CY - 20); kb.down("q"); time.sleep(0.6); kb.up("q"); time.sleep(4.0); snap("nam")
+        # NAM damages only on detonation (after its pull). Slow headless hosts run the sim at ~25% of
+        # wall speed, so wait for the detonation (bounded) instead of a fixed sleep.
+        mouse.move(CX + 50, CY - 20); kb.down("q"); time.sleep(0.6); kb.up("q")
+        nam0 = before.get("NAM", 0); t_nam = time.time()
+        while time.time() - t_nam < 20 and totals().get("NAM", 0) <= nam0: time.sleep(0.5)
+        time.sleep(0.5); snap("nam")
         # DRN: press R
         kb.down("r"); time.sleep(0.2); kb.up("r"); time.sleep(4.0); snap("drn")
         # CLR: double-click LMB, hold the second click, release
