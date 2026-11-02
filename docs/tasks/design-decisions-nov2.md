@@ -168,3 +168,12 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 - [APPROVED] overlapping two Mythic cores double total extraction rate, not split; conserve finite external reserve. Consecutive throws/shared per-core fuse produce slightly offset detonations. Exact offset/exhaustion allocation OPEN.
 - Next bulk batch: external reserve eligibility and shield/link relation, CLR destroyed-NVN accounting, whether external reserve left on enemy drops on death, growth function held/testing versus selection, and pull-radius category destination. Do not re-ask answered enhancement/fuse/rate/detonation policies; no per-rank numbers.
 - Docs-only whitespace/scope/main ancestry checks; current-branch smoke NOT run, artillery matrix/interceptor FPS profiling PENDING.
+
+### Latest checkpoint: aggression reserves / temporary aura / GEN radius
+- [APPROVED] Tyler, Nov 2: more external NVN at spawn from aggression tiers makes units stronger in every way, rewards more NVN death loot. Elites enhanced with external NVN by default, substantially more via aggression. Ordinary lowest-aggression baseline amount remains OPEN; no coefficient invented.
+- [APPROVED] shield units generate through external NVN; consumption/scaling relationship OPEN. Remaining external NVN drops alongside internal at death unless destroyed by CLR; NAM-siphoned reserve cannot be double-dropped.
+- [APPROVED] Hierarchs do not grant external NVN; temporary aura buff, intelligence rapidly falls out of range. Keep prior permanent ownership distinct from aura influence; range departure is not itself severance/berserk. Link reserve source and decay/stat-buff details OPEN.
+- [APPROVED] any link severed/depleted causes immediate same berserk state, including CLR; prior permanent damage/no re-enslavement retained.
+- [APPROVED] NAM pull-radius upgrades GEN. Blast growth remains uncapped and adjusts through testing; exact curve/coefficients held, do not re-ask cap/curve choices.
+- Next bulk batch: losing external NVN vs retained spawn stats, shield generation spending vs scaling, CLR destruction rate, link-reserve source without adding unit NVN, rapid aura-decay tuning, ordinary baseline reserve. These are unanswered consequences, not changes to approved spawn-only aggression.
+- Docs-only whitespace/scope/main ancestry checks; current-branch smoke NOT run, artillery matrix/interceptor FPS profiling PENDING.

@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: aggression external-NVN enhancement and temporary Hierarch influence
+[APPROVED] (Tyler, Nov 2): aggression tiers grant greater external NVN at spawn, strengthening units and increasing surviving NVN death loot; elites enhanced by default and gain substantially more with aggression. Shield units generate through external NVN. Remaining external NVN drops on death unless destroyed by CLR. Hierarch aura adds no external reserve; temporarily empowers, intelligence rapidly decays out of range. Permanent ownership persists until link severed/depleted; NAM or CLR severance immediately causes same berserk outcome. NAM GEN owns pull radius; blast remains uncapped, adjust through tuning. Baseline reserve, shield cost, CLR rate, link-reserve source/stat loss and aura decay coefficients OPEN. Docs only; smoke/matrix/FPS tests not run.
+
 ## November 2, 2026: NAM enhancement, NVN partition and uncapped blast growth
 [APPROVED] (Tyler, Nov 2): call it NAM enhancement; same base/enhanced throw-delay-explosion and fuse. Internal NVN drops on death; external NVN siphoned by NAM/destroyed by CLR, superseding internal-siphon/death-deduction model. Damage and explosion radius rise with attracted NVN using same uncapped model; exact function/coefficients OPEN. Pull radius upgradeable, does not grow from fuel. Large enemies resist slow; siphon resistance only tentative. Elite regeneration delay begins at last siphoning contact. Two overlapping Mythic cores double rate with finite-reserve conservation; consecutive throws cause slightly staggered detonations. External eligibility/shield-link/CLR accounting and upgrade mapping OPEN. No card values/game changes; smoke/matrix/FPS tests not run.
 
