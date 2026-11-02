@@ -137,3 +137,11 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 - [APPROVED] boss/Mega emerge throughout four seconds while warnings flash; no 2+2 or 3+1 staging. Detailed curve/door/release choreography OPEN.
 - Next: remaining concrete interaction gaps (SWP descending return/bubble, DRN restart control, intelligence-at-spawn input), then O-34–O-38 tuning; do not re-ask these five resolved decisions. Artillery matrix/interceptor profiling require separate authorized engineering/harness; not done in docs-only lane. OVR duration-upgrade cooldown formula held.
 - Checks: stable #1–50, added-line whitespace, docs-only scope/main ancestry; current-branch smoke NOT run, artillery matrix/FPS profiling PENDING.
+
+### Latest checkpoint: corrected DRN restart / average intelligence / simulation alerts
+- [APPROVED correction] Tyler, Nov 2: passive DRN automatically resumes at OVR end; active requires manual input. Supersedes preceding both-modes-manual answer. No passive restart key/fee inferred.
+- [APPROVED] run-average intelligence snapshotted at boss spawn determines skills/damage/decision making. Do not re-ask current-vs-average; exact average-to-deadline-tier mapping OPEN.
+- [APPROVED] alerts outside bubble and occur/animate at simulation speed; aim/OVR slows playback. [APPROVED classification] mixed-unit coordination is swarm behavior, alerts TBD. Do not choose separate/combined unit names yet.
+- [QUESTION, not decision] SWP return: Tyler asked when it returns/if targeting self. Explain return is active missile descent toward chosen ground area after initial ascent/offscreen travel; return delay unchosen. Near-player target or bubble moving into target area exposes OPEN descending-path interaction; no hold/boundary detonation/destruction/passage approved.
+- Next: answer SWP clarification and resolve intended descent/bubble rule only if needed, then remaining O-34–O-38 tuning. Keep mixed-unit alert design TBD and opening #40–41 suspended. Existing matrix/interceptor profiling needs separate engineering task, not performed here.
+- Checks: stable grouped #1–50, added-line whitespace/docs-only scope/main ancestry; current-branch smoke NOT run; artillery matrix/interceptor FPS profiling PENDING.

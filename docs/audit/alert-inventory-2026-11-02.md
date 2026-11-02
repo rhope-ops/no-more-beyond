@@ -30,7 +30,7 @@ This is the current consolidated decision view. IDs are stable references, **not
 | 30 | ALERT: {UNIT NAME} SWARM | APPROVED | Announce every Torrent swarm spawn. |
 | 31 | ALERT: {UNIT NAME} SWARM | APPROVED | Announce every Lancer swarm spawn. |
 | 32 | ALERT: {UNIT NAME} SWARM | APPROVED | Announce every other swarm spawn; use actual unit name. |
-| 46 | ANOMALY: {UNIT NAME} SWARM | APPROVED | Announce every coordinated-behavior event when it begins; eligibility/mixed names OPEN. |
+| 46 | ANOMALY: {UNIT NAME} SWARM | APPROVED | Announce every coordinated-behavior event when it begins; eligible behavior definitions OPEN; mixed-unit coordination is swarm behavior with alerts TBD. |
 | 29 | ALERT: BARRAGE | APPROVED | First barrage and major escalation. |
 | 43 | Policy reference for #29; no separate concurrent message | APPROVED | First-barrage/major-escalation cadence; escalation thresholds OPEN. |
 
@@ -67,7 +67,7 @@ This is the current consolidated decision view. IDs are stable references, **not
 
 | # | Copy / disposition | Decision | Trigger / constraints |
 |---|---|---|---|
-| 10 | ANOMALY: INDIVISIBLE ENEMY / INTELLIGENCE QUOTIENT {percentage} | APPROVED | Final boss appears; intelligence at spawn determines skills, damage and decision making. Intelligence input calculation remains OPEN. |
+| 10 | ANOMALY: INDIVISIBLE ENEMY / INTELLIGENCE QUOTIENT {percentage} | APPROVED | Final boss appears; snapshot run-average intelligence at spawn for skills, damage and decision making. |
 | 24 | TERMINATED: BREAKER | APPROVED | Breaker dies. |
 | 25 | TERMINATED: CROWN | APPROVED | Crown dies. |
 | 26 | TERMINATED: WEAVER | APPROVED | Weaver dies. |
@@ -96,7 +96,7 @@ This is the current consolidated decision view. IDs are stable references, **not
 ### Final-boss deadline and outcome — APPROVED, Tyler, Nov 2
 - Every Indivisible encounter has a deadline from **fully spawned**, baseline 180 seconds. Difficulty and intelligence reduce it **separately and additively, not multiplicatively**. **[APPROVED provisional tuning — Tyler, Nov 2, latest]** begin conservatively with **10 seconds per difficulty level** and **10 seconds per intelligence tier**. Prior 5/10/15 alternatives were candidate coefficients, not a progression. Difficulty/intelligence tier boundaries and zero/reference-level mapping still require definition; no mapping to player LVL is approved.
 - **[APPROVED provisional tuning]** minimum encounter duration 60 seconds. Provisional rule: T = max(60, 180 − 10D − 10I) seconds, where D and I count difficulty levels and intelligence tiers above their baseline references. Exact reference/tier mappings remain OPEN; no additional multiplier inferred.
-- Boss intelligence at spawn determines skills, damage and decision making. Input calculation remains OPEN; no dynamic mid-fight rescale approved.
+- **[APPROVED — Tyler, Nov 2]** Boss skills, damage and decision making use run-average intelligence snapshotted at spawn; not instantaneous intelligence. No dynamic mid-fight rescale approved.
 - Replace unavoidable damage with timed auto-loss. At expiry a cataclysm causes Indivisible to explode in an overwhelming white blast; black out the screen with a disconnection effect, then show `SIGNAL: LOST` on the normal defeat screen.
 - **[APPROVED]** countdown uses simulation time, including simulation slowdown during aim/OVR. Warning schedule uses the same clock.
 - **[APPROVED]** proportional six-boundary schedule: #48 at T/6, 2T/6, 3T/6; #49 at 4T/6; #50 at 5T/6; terminal defeat at T. There are five notices and then expiry, not six notices plus expiry. Baseline T=180: notices at 30/60/90/120/150 s, expiry 180 s. First warning is not immediate.
@@ -104,18 +104,21 @@ This is the current consolidated decision view. IDs are stable references, **not
 - **[APPROVED — Tyler, Nov 2]** Timer/combat increments can be as small as 0.01 s. Boss killed with >0 remaining is victory; boss alive at 0.00 means defeat/cataclysm, no zero-time win or grace. Terminal visual stage timing remains OPEN.
 
 ### Presentation — APPROVED, Tyler, Nov 2
-Competing alerts flash in series instead of overlapping. Every swarm spawn/coordination event is announced. If that becomes too visually dense, smart combination is a conditional follow-up, not an approved immediate aggregation algorithm. Tyler reaffirmed sequential presentation; do not infer critical preemption/reordering. **[OPEN visual suggestion]** critical notices might use more vibrant neon red, larger text or different flashing; no treatment or value selected. Serial flash/hold duration, ordering across channels and bounded backlog/overflow handling remain OPEN. Logical grouping above is not a chosen priority ordering.
+**[APPROVED — Tyler, Nov 2]** Alerts are outside the bubble and occur/animate at simulation speed, including aim/OVR slowdown. Competing alerts flash in series instead of overlapping. Every swarm spawn/coordination event is announced. If that becomes too visually dense, smart combination is a conditional follow-up, not an approved immediate aggregation algorithm. Tyler reaffirmed sequential presentation; do not infer critical preemption/reordering. **[OPEN visual suggestion]** critical notices might use more vibrant neon red, larger text or different flashing; no treatment or value selected. Serial flash/hold duration, ordering across channels and bounded backlog/overflow handling remain OPEN. Logical grouping above is not a chosen priority ordering.
 
 ### Latest related interaction checkpoint — APPROVED, Tyler, Nov 2
 - Boss/Mega emergence spans all four seconds while warnings flash, not a separate warning stage followed by emergence.
 - Active SWP launches/ascent clear bubble formation too quickly for overlap; after going out of sight, missiles take time to return, with upgradeable return speed. Counter-missiles likewise clear formation; OVR still slows their simulation outside the bubble and they continue interception. No new SWP launches during OVR. Earlier tentative destroy-on-contact is superseded.
-- Passive DRN, like active DRN, requires manual reactivation after OVR. Reactivation controls/economics remain OPEN.
+- **[APPROVED correction — Tyler, Nov 2]** Passive DRN resumes automatically at OVR end; active DRN requires manual input. Supersedes manual passive restart; no passive restart control/fee added.
 - Exact phase speeds, return geometry/bubble interaction and visual warning/door choreography remain OPEN. No gameplay or numeric card changes.
+
+### SWP return clarification — no collision decision inferred
+Tyler asked when missiles return and whether this means targeting oneself. Return/descent is the active salvo's flight toward its selected ground area after ascent/offscreen travel; it is not conditional on targeting the player. The delay is still unchosen. Targeting near the player or moving an active bubble into the selected area can create the unresolved descending-path/bubble case. No hold, destruction, boundary detonation or passage has been approved by the question.
 
 ### Latest unanswered alert questions
 - Core alert copy/cadence review answered. Provisional coefficients now 10 s per difficulty level and 10 s per intelligence tier; T=60 first-warning 10 s explicitly accepted. No re-asking the old coefficient or first-warning questions. Exact tier/reference mappings remain OPEN for implementation/tuning.
 - Resolve serial presentation timing and bounded backlog without silently dropping the approved every-event notices.
-- Mixed-unit name formatting, eligible coordination events and barrage major-escalation threshold remain OPEN.
+- Mixed-unit coordination is swarm behavior; alerts TBD (copy/trigger/format not selected). Eligible behavior definitions and barrage major-escalation threshold remain OPEN.
 - #40–41 remain suspended for cutscene integration.
 - Pending engineering tests unchanged: current-branch smoke NOT run, artillery build matrix and interceptor FPS profiling NOT run.
 

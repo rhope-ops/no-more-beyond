@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: DRN correction, average intelligence and simulation-speed notices
+[APPROVED] (Tyler, Nov 2): passive DRN resumes automatically after OVR; only active needs manual input, superseding manual passive restart. Boss uses run-average intelligence at spawn. Alerts are outside bubble and occur/animate at simulation speed. Mixed-unit coordination is swarm behavior with alerts TBD, no per-unit/combined format selected. SWP return question clarified as descent to selected ground area after ascent, not only self-targeting; exact delay/bubble response still OPEN. Docs only; smoke/artillery matrix/interceptor FPS tests not run.
+
 ## November 2, 2026: fast SWP ascent, manual DRN restart and concurrent emergence
 [APPROVED] (Tyler, Nov 2): SWP initial ascent is too fast for OVR formation overlap; offscreen return takes time, with upgradeable return speed. Counter-missiles likewise clear formation, then continue interception with simulation slowdown outside bubble during OVR. Supersedes tentative SWP destroy-on-contact; return/bubble geometry remains OPEN. Passive and active DRN both need manual post-OVR reactivation; control/economics OPEN. Boss kill with >0 time wins; alive at 0.00 loses, increments as fine as 0.01 s, no grace. Boss/Mega emerge throughout four seconds while warnings flash concurrently. No new speeds/card values/visual stage timings selected. Docs only; smoke/build-matrix/FPS tests remain unrun.
 
