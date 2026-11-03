@@ -92,13 +92,13 @@ function addRelicGem(x,y,value){
  g.lootKey=cell;g.lootSlot=bucket.length;g.lootBucket=bucket;bucket.push(g);gemCells.set(key,g);gems.push(g);
 }
 function updateRelicLoot(dt){
- const radius=p.magnet*(time<p.collectUntil?2:1),reach2=radius*radius;
+ const radius=p.magnet*(time<p.collectUntil?2:1),reach2=radius*radius,C=GAME.permanentNodes.utility.collection;
  for(let i=gems.length-1;i>=0;i--){
   const g=gems[i],dx=p.x-g.x,dy=p.y-g.y,d2=dx*dx+dy*dy;
   if(!g.attract&&(d2<reach2||p.vacuum>0)){g.attract=true;g.flySpeed=Math.max(620,p.speed*1.8+200);unlinkRelicLoot(g);}
   if(!g.attract)continue;
   const d=Math.sqrt(d2);g.flySpeed=Math.min(Math.max(2500,p.speed*2.2),g.flySpeed+dt*2200);
-  const transit=1+(typeof designNode==='function'?.20*designNode('utilityCrystalTransit')+.10*(p.arenaCollection?designNode('utilityCollectionReach'):0):0),step=Math.min(d,g.flySpeed*dt*transit);
+  const transit=1+(typeof designNode==='function'?C.transitPerRank*designNode('utilityCrystalTransit')+C.arenaTransitPerRank*(p.arenaCollection?designNode('utilityCollectionReach'):0):0),step=Math.min(d,g.flySpeed*dt*transit);
   if(d<=step+12){
    xp+=g.value;absorbExperience(g.value);relicAbsorb=Math.min(.3,relicAbsorb+.08);
    unlinkRelicLoot(g);recycle(gems,i,gemPool);

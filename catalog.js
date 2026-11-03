@@ -63,6 +63,7 @@ const GAME = {
     blkImpact:.15, // blkImpact
     blkSpeed:.15, // blkSpeed
     blkVelocity:.10, // blkVelocity
+    blkPierce:1, // blkPierce
     blkRange:.15, // blkRange
     blkExtendedRange:.20, // blkExtendedRange
     blkWidth:.10, // blkWidth
@@ -105,12 +106,22 @@ const GAME = {
     clrRange:.15, // clrRange, clrReach
     clrArc:.10, // clrArc, clrFront
     clrCooldown:.05, // clrCooldown
+    utilityPossibility:1, // utilityPossibility
+    utilityRevision:1, // utilityRevision
+    utilityErasure:1, // utilityErasure
+    utilityPlatedFrame:1, // utilityPlatedFrame
     utilityVitalFrame:.10, // utilityVitalFrame, utilityReinforcedFrame
     utilityRecoveryCycle:.25, // utilityRecoveryCycle
     utilityAssimilationReserve:.05, // utilityAssimilationReserve, utilityExperienceReserve
     utilityCollectionReach:.10, // utilityCollectionReach
     utilityLightFrame:.05, // utilityLightFrame
     utilityForesight:.10, // utilityForesight
+  },utility:{
+    glancingImpactFactor:.9, // utilityGlancingImpact
+    failsafeShell:{duration:1,rankDuration:.25,cooldown:30}, // utilityFailsafeShell
+    collection:{pulsePeriod:30,xpPulseSpeed:1500,xpArenaSpeed:620,xpArenaReach:1.1,
+      transitMultiplier:1.2,transitPerRank:.20,arenaTransitPerRank:.10,
+      nvnBaseSpeed:620,nvnArenaBonus:400} // utilityCollectionPulse, utilityCrystalTransit, utilityCollectionReach
   }},
   rarityNicks:['Common','Uncommon','Rare','Epic','Legendary','Mythic'],
   abilities: {

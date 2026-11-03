@@ -32,7 +32,7 @@ Read this before opening source files. It tells you which 2–3 files a task tou
 | System | Owning file | Notes |
 |---|---|---|
 | Game loop, input, base update/draw | `index.html` inline core | `frame()`, `update()`, `draw()` |
-| Tuning registry | `catalog.js` | All `GAME.*` constants: `abilities.*` (per weapon), `permanentNodes.gains` (existing skill-node coefficients), `paths` (three-path ranks/milestones), `legends`, `mythics`, `hybrids`, `families`, `drafting`, `player`, `enemyCombat`, `shared.chrono` |
+| Tuning registry | `catalog.js` | All `GAME.*` constants: `abilities.*` (per weapon), `permanentNodes` (existing node coefficients and utility effects), `paths` (three-path ranks/milestones), `legends`, `mythics`, `hybrids`, `families`, `drafting`, `player`, `enemyCombat`, `shared.chrono` |
 | Live tuning panel | `tuning.js` | Shift+T; edits `GAME.*`, saves overrides in localStorage `nmb-tuning-v1`, re-applied after installs by `tuningApplyLate()` in the core |
 | Drafting, offers, path ranks, milestones | `drafting.js` | Cards, eligibility, `takeOffer`, stat gains; rarity names in `progression.js` |
 | BLK / SLC / SWP / NAM / DRN / CLR | `weapon-blk.js` ... `weapon-clr.js` | Each weapon's live behavior and its milestone helpers |
@@ -90,7 +90,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 4 | `card-art.js` | 261 | 1 | 1 |
 | 5 | `recursive-fractal.js` | 3 | 3 | 0 |
 | 6 | `start-fractal.js` | 3 | 3 | 0 |
-| 7 | `catalog.js` | 28 | 0 | 0 |
+| 7 | `catalog.js` | 29 | 0 | 0 |
 | 8 | `neon-art.js` | 23 | 22 | 0 |
 | 9 | `terrain.js` | 28 | 34 | 1 |
 | 10 | `tuning.js` | 9 | 16 | 0 |

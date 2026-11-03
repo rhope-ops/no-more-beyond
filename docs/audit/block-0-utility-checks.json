@@ -1,0 +1,33 @@
+{
+  "beforeReference": "61753db",
+  "before": {
+    "total": 58,
+    "pass": 56,
+    "errors": [],
+    "focused": {
+      "permanent-utility-damage-and-failsafe-use-registry": {
+        "pass": false,
+        "error": "Error: utility registry missing"
+      },
+      "permanent-collection-defaults-and-pulse-use-registry": {
+        "pass": false,
+        "error": "Error: collection registry missing"
+      }
+    }
+  },
+  "after": {
+    "total": 58,
+    "pass": 58,
+    "errors": [],
+    "focused": {
+      "permanent-utility-damage-and-failsafe-use-registry": {
+        "pass": true,
+        "value": true
+      },
+      "permanent-collection-defaults-and-pulse-use-registry": {
+        "pass": true,
+        "value": true
+      }
+    }
+  }
+}

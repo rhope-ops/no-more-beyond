@@ -77,9 +77,9 @@ Finished lanes are listed in `docs/handoff-history.md`.
   Claude session can do this.
 
 ## Current task
-Block 0; branch `gpt/0-cleanup`; PR #13; main `71b79f0` (v52) merged without rewriting history.
-Done: 0.1–0.4 plus v52 0.3a bakes; 40 unused canvases removed; named live/preview image consumers retained.
-Evidence: seven draw phases EQUIVALENT to `0bb52b1`, repeated stable; native screenshots byte-identical; four scanner regressions pass.
-Next: finish utility/unit-gain ownership follow-up (two tests fail before), run final response/scenarios and three alternating benchmark pairs.
-Keep simulation reference `b02e42c`; approved runtime UI reference `0bb52b1`; preserve v52 art/audio/version, no deploy.
-No new questions/provisionals; generated-copy handoff is Claude-owned. GitHub API Forbidden; native Git fetch works.
+Block 0 IN PROGRESS; `gpt/0-cleanup`; PR #13; main `71b79f0` (v52) merged; preserve its art/audio/version.
+Implemented 0.1–0.4 and 0.3a: 97 dead node calls retired, 62 gains + utility tuning centralized, 40 unused canvases removed; copy handoff stays Claude-owned.
+Latest checks: SMOKE PASS; `b02e42c` EQUIVALENT `1db105cf94086246`; 58 response checks + 4 scanner regressions PASS; zero dead engineering declarations/layers.
+Next: read `docs/audit/block-0-resume.md`; run seven repeated scenarios with `--jobs 1`, then 3 alternating bmr-4000 benchmark pairs before declaring Block 0 done.
+Incomplete acceptance: final bench not run; saves attempt with jobs=2 hit navigation timeouts in both trees (successful repeats match); no gameplay mismatch demonstrated.
+Refs: simulation `b02e42c`, approved UI `0bb52b1`; no new questions/provisionals. Git push works; GitHub API metadata editing Forbidden. Stop requested for session limit.

@@ -8,8 +8,8 @@ Those entries cannot be deleted as obsolete skill ids.
 The 57 fractional coefficients in `designApplyNodes()` now live in
 `GAME.permanentNodes.gains`. Each shared coefficient identifies the nodes it
 serves in a catalog comment. Values, sum groupings, multiplication order and
-run-state ownership are unchanged. The remaining unit gains (pierce, armor,
-choices, rerolls and banishes) remain explicit rank additions. No card values,
+run-state ownership are unchanged. The unit gains and downstream utility effects are completed in the follow-up
+audit below. No card values,
 copy or save keys changed.
 
 Thirteen current nodes are handled outside this function: blkPenetrator,
@@ -89,8 +89,9 @@ retained for compatibility with existing run metadata.
 - One smoke attempt timed out during concurrent browser startup; the subsequent
   run passed after the competing gameplay-equivalence run completed. No runner
   assertions or timeouts were changed.
-- No performance claim: this moves event-driven startup coefficients; no
-  per-frame code or objects changed.
+- Initial coefficient relocation alone changes event-driven startup work.
+  The later dead-branch/utility cleanup touches per-frame paths and is measured
+  by the final three-pair Block 0 benchmark.
 
 The legacy-call deletion also passes direct smoke, the `b02e42c` gameplay digest, and the expanded 112-phase skill scenario against `c64de69` (two stable runs per tree, digest `6b52a06c9fe2d129`, no page errors). Performance pairs are recorded separately in `block-0-1-bench.json`.
 
@@ -107,3 +108,41 @@ numbers are not an acceptance or speedup claim.
 Cloud startup robustness: smoke/equivalence navigation now uses the same
 120-second allowance as their existing readiness waits. Gameplay assertions,
 simulation duration and benchmark measurement windows are unchanged.
+
+## Completion audit: unit gains and utility effects
+
+The first pass left five unit-sized gains implicit. `blkPierce`,
+`utilityPossibility`, `utilityRevision`, `utilityErasure` and `utilityPlatedFrame`
+now have their unchanged coefficient of 1 in `GAME.permanentNodes.gains`
+(62 coefficients total). The base offer count of 3 is unchanged.
+
+The existing Glancing Impact reduction, Failsafe Shell duration/rank extension/
+cooldown, Collection Pulse interval and pickup-speed contributions now live in
+`GAME.permanentNodes.utility`. XP and NVN keep their distinct existing formulas:
+this cleanup does not reconcile their different transit multipliers. Numeric
+configuration is read outside the NVN/arena pickup loops; no objects are added
+per frame. Rank/boolean gates and pulse-clock advancement are preserved.
+
+The seven weapon-special nodes already read `GAME.abilities.*` (Penetrator,
+Ricochet Lattice, Return Vector, Ion Trace, Tidal Wake, Convergent Orbit,
+Pressure Lance). Guided Thought already reads `GAME.drafting.offerWeight`;
+Consideration is a boolean redraw entitlement. Collection Reach also contributes
+to the existing collection paths above. None is dead.
+
+Two focused checks were added to the actual response suite before the port:
+56 existing checks passed and both new checks failed because their registry was
+missing. They cover projectile reduction, ranked immunity and cooldown rearming,
+actual XP/NVN pickup movement, pulse clocks and live configuration overrides.
+Default values are copied from their owning functions, never inferred from card
+text or newly chosen. The original 96-node comparison remains intact.
+
+After relocation: all 58 actual response checks PASS, including both focused
+cases and saved DRN override migration; zero page errors.
+See `block-0-utility-checks.json` for the before/after ownership evidence.
+
+Session-limit handoff: final utility relocation also passes direct SMOKE PASS
+and `b02e42c` EQUIVALENT (`1db105cf94086246`). Final three-pair performance
+acceptance and seven repeated scenario checks are still pending; Block 0 is not
+declared done. The jobs=2 saves attempt timed out during startup in both trees;
+its successful repeats matched, but that is not an accepted stability result.
+See `block-0-resume.md` for the exact next commands and serialized retry plan.
