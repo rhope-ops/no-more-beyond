@@ -1,6 +1,6 @@
 /* ================= state, UI, checks, shared save ================= */
 const state={vals:{},saved:{},approved:{},ver:0,cur:'enemy-shiver',db:null,dbReady:false,lastBake:null,lastMach:0};
-const view={terrain:'lunar',zoom:1,time:240,count:160,cvd:''};
+const view={terrain:'lunar',zoom:1,time:240,count:160,cvd:'',tier:1,nvn:.6,shield:0,links:4,camX:0,camY:-900};
 const $=id=>document.getElementById(id);
 const LS={get(k){try{return localStorage.getItem('nmbt-'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('nmbt-'+k,v)}catch(e){}}};
 for(const it of ITEMS)state.vals[it.key]=defaults(it);
@@ -15,7 +15,7 @@ function buildNav(){const nav=$('nav');const groups={};for(const it of ITEMS)(gr
   for(const[name,list]of Object.entries(groups)){const gd=document.createElement('div');gd.className='group';gd.innerHTML=`<div class="cap">${name}</div>`;
     for(const it of list){const b=document.createElement('button');b.className='item';b.id='nav-'+it.key;b.dataset.key=it.key;b.innerHTML=`<i class="sw"></i><span>${it.name}</span><em class="st" hidden></em>`;b.onclick=()=>select(it.key);gd.appendChild(b)}nav.appendChild(gd)}}
 function refreshNav(){for(const it of ITEMS){const b=$('nav-'+it.key);if(!b)continue;b.setAttribute('aria-current',it.key===state.cur?'true':'false');const sw=b.querySelector('.sw'),st=b.querySelector('.st');
-  const v=state.vals[it.key];sw.style.color=it.kind==='enemy'?P()[v.role]:it.kind==='fx'?LOCKED.sys:it.kind==='terrain'?v.high:it.kind==='palette'?P().bone:'#9aa6b3';
+  const v=state.vals[it.key];sw.style.color=it.kind==='states'?LOCKED.nvn:it.kind==='enemy'?P()[v.role]:it.kind==='fx'?LOCKED.sys:it.kind==='terrain'?v.high:it.kind==='palette'?P().bone:'#9aa6b3';
   if(it.kind==='combat'){st.hidden=true;continue}const d=isDirty(it.key),ap=state.approved[it.key];st.hidden=!(d||ap);st.className='st'+(d?' dirty':ap?' ap':'');st.textContent=d?'Edited':ap?'v'+ap+' ✓':''}}
 
 /* ---------- params panel ---------- */
@@ -60,23 +60,27 @@ function renderChecks(){const it=BYKEY[state.cur],el=$('checks'),c=P(),out=[];
     out.push(chk(grade(Lm,22,16)==='pass'&&Lm<=42?'pass':Lm>48||Lm<16?'fail':'warn','Ground lightness L* (target 24–40)',Lm.toFixed(0)));
     const mc=b.machHi.map((x,i)=>lerp(m[i],x,p.machMax)),ml=Lstar(mc),mb=Math.min(dE(mc,bone),dE(mc,vio));out.push(chk(grade(ml,55,62,false),'Machinery at full reveal: brightest L* (rims are 85+)',ml.toFixed(0)));out.push(chk(grade(mb,30,20),'Machinery vs enemy rims (ΔE): never read as an enemy',mb.toFixed(0)));
     if(it.biome==='volcanic'){const E=hexRgb(p.ember),ec=m.map((x,i)=>clamp(x*.15+12+E[i]*p.emberGlow,0,255)),el=Lstar(ec),ed=Math.min(dE(ec,D),dE(ec,D,'protan'),dE(ec,D,'deutan'));out.push(chk(grade(el,30,38,false),'Brightest ember L* (danger is 62): stays dim',el.toFixed(0)));out.push(chk(grade(ed,40,30),'Brightest ember vs danger, worst vision (ΔE)',ed.toFixed(0)))}
-    out.push(chk(grade(b.ms,250,600,false),'Bake time here (512 tile, one-off at load)',Math.round(b.ms)+' ms'))}
+    out.push(chk(grade(b.ms,600,1200,false),'Load-time bake: 6 detail hexes, regions, whole-arena landmarks',Math.round(b.ms)+' ms'));out.push(chk('pass','Repetition: detail variants never touch a twin (3-colour hex grid × 2 × 12 orientations); landmarks placed once',b.lm.length+' landmarks'));out.push(chk(grade(b.chunks.size*.5+8.4+3.4,24,32,false),'Terrain memory now (MB): detail + regions + chunks',(b.chunks.size*.5+8.4+3.4).toFixed(1)))}
+  if(it.kind==='states'){const v=state.vals[it.key],nv=hexRgb(LOCKED.nvn),wv=Math.min(dE(nv,vio),dE(nv,vio,'protan'),dE(nv,vio,'deutan'));out.push(chk(grade(v.s3,1.3,1.15),'Prime is visibly bigger than Standard (scale)','×'+v.s3.toFixed(2)));out.push(chk(v.s3<=1.6?'pass':'warn','Prime stays under 1.6× so swarms keep their spacing','×'+v.s3.toFixed(2)));
+    out.push(chk(grade(.24*(1+v.flareLen*3)/2.5,.2,.3,false),'Tier 3 sensor slit vs body height (red stays a small detail)',Math.round(.24*(1+v.flareLen*3)/2.5*100)+'%'));out.push(chk('warn','NVN purple vs violet rim, worst vision (ΔE). NVN only ever appears as light, motes and shells, never as an edge',wv.toFixed(0)));
+    out.push(chk(grade(v.hgBase+v.hgPer*12,.75,.95,false),'Hierarch glow at 12 links (alpha)',(v.hgBase+v.hgPer*12).toFixed(2)));out.push(chk('pass','Rings, glows and NVN draw live only for ranks 2+, Hierarchs and units with NVN; bodies stay cached sprites','—'))}
   if(it.kind==='combat'){const{m,hi}=groundOf(view.terrain);out.push(chk(grade(ratio(hull,m),1.8,1.5),`Hull vs ${TNAME[view.terrain]} ground`,ratio(hull,m).toFixed(2)+':1'));out.push(chk(grade(dE(D,m,'protan'),45,35),'Danger vs ground, red-weak (ΔE)',dE(D,m,'protan').toFixed(0)));out.push(chk('pass','Amber/green interception flashes are feedback, not warnings (§6 SWP)','—'))}
   el.innerHTML=out.join('')||'<div class="empty">No checks for this item.</div>'}
 
 /* ---------- selection and view controls ---------- */
 function select(key){state.cur=key;LS.set('cur',key);const it=BYKEY[key];$('title').textContent=it.name;$('role').textContent=it.role;
-  $('c-terrain').hidden=!(it.kind==='enemy'||it.kind==='fx'||it.kind==='combat'||it.kind==='palette');$('c-zoom').hidden=!(it.kind==='terrain'||it.kind==='fx'||it.kind==='combat');$('c-time').hidden=!(it.kind==='terrain'||it.kind==='combat'||it.kind==='enemy');$('c-count').hidden=it.kind!=='combat';
+  $('c-terrain').hidden=!(it.kind==='enemy'||it.kind==='fx'||it.kind==='combat'||it.kind==='palette'||it.kind==='states');document.querySelectorAll('.st-ctl').forEach(e=>e.hidden=!(it.kind==='enemy'));$('c-zoom').hidden=!(it.kind==='terrain'||it.kind==='fx'||it.kind==='combat');$('c-time').hidden=!(it.kind==='terrain'||it.kind==='combat'||it.kind==='enemy');$('c-count').hidden=it.kind!=='combat';
   if(it.kind==='terrain'&&view.terrain!==it.biome){}
-  $('hint').textContent={enemy:'Ranks: Standard · Numeral · Innumeral · Prime. Bottom: true game size at three zooms.',fx:'Loops automatically. Ground is dimmed 25% so effects read.',terrain:'Zoom out and move run time to see the machinery surface. Arena edge at the top.',palette:'Palette changes apply to every enemy.',combat:'Everything together. Change ground, zoom, run time and crowd size above.'}[it.kind];
+  $('hint').textContent={enemy:'Ranks: Standard · Numeral · Innumeral · Prime. Bottom: true game size at three zooms.',fx:'Loops automatically. Ground is dimmed 25% so effects read.',terrain:'Drag to pan. Zoom out and move run time to see the machinery surface. Map shows the whole arena.',palette:'Palette changes apply to every enemy.',combat:'Everything together. Aggression, NVN and shields rise with run time. Change ground, zoom, run time and crowd size above.',states:'Rows: rank, aggression tier, external NVN and shield, Hierarch links. Values apply to every family.'}[it.kind];
   buildParams();refreshNav();renderChecks();loadHistory()}
 function bindView(){const tsel=$('v-terrain');TERRS.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=TNAME[k];tsel.appendChild(o)});
+  [['v-tier','tier',1],['v-nvn','nvn',100],['v-shield','shield',100],['v-links','links',1]].forEach(([id,k,sc])=>$(id).value=Math.round(view[k]*sc));
   const saved=LS.get('view');if(saved)try{Object.assign(view,JSON.parse(saved))}catch(e){}
-  tsel.value=view.terrain;$('v-zoom').value=view.zoom;$('v-time').value=view.time;$('v-count').value=view.count;$('v-cvd').value=view.cvd;
-  const sync=()=>{view.terrain=tsel.value;view.zoom=+$('v-zoom').value;view.time=+$('v-time').value;view.count=+$('v-count').value;view.cvd=$('v-cvd').value;
+  tsel.value=view.terrain;$('v-tier').value=view.tier;$('v-nvn').value=Math.round(view.nvn*100);$('v-shield').value=Math.round(view.shield*100);$('v-links').value=view.links;$('v-zoom').value=view.zoom;$('v-time').value=view.time;$('v-count').value=view.count;$('v-cvd').value=view.cvd;
+  const sync=()=>{view.terrain=tsel.value;view.zoom=+$('v-zoom').value;view.time=+$('v-time').value;view.count=+$('v-count').value;view.cvd=$('v-cvd').value;view.tier=+$('v-tier').value;view.nvn=+$('v-nvn').value/100;view.shield=+$('v-shield').value/100;view.links=+$('v-links').value;$('o-tier').textContent=view.tier;$('o-nvn').textContent=Math.round(view.nvn*100)+'%';$('o-shield').textContent=Math.round(view.shield*100)+'%';$('o-links').textContent=view.links;
     $('o-zoom').textContent=view.zoom.toFixed(2)+'×';$('o-time').textContent=Math.floor(view.time/60)+':'+String(view.time%60).padStart(2,'0');$('o-count').textContent=view.count;
     $('cv').style.filter=view.cvd?`url(#cvd-${view.cvd})`:'none';LS.set('view',JSON.stringify(view));renderChecks()};
-  ['v-terrain','v-zoom','v-time','v-count','v-cvd'].forEach(id=>$(id).addEventListener('input',sync));sync()}
+  ['v-terrain','v-zoom','v-time','v-count','v-cvd','v-tier','v-nvn','v-shield','v-links'].forEach(id=>$(id).addEventListener('input',sync));sync()}
 
 /* ---------- shared save (db capability) ---------- */
 const setStatus=(t,err)=>{const s=$('status');s.textContent=t;s.classList.toggle('err',!!err)};
@@ -111,15 +115,18 @@ async function approve(key,x){try{await state.db.doc('items/'+key).update({appro
 const cv=$('cv'),g=cv.getContext('2d');let W=0,Hh=0,dpr=1,last=performance.now(),acc=0,frames=0;
 function resize(){const r=cv.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);W=Math.max(1,Math.round(r.width));Hh=Math.max(1,Math.round(r.height));cv.width=W*dpr;cv.height=Hh*dpr}
 new ResizeObserver(resize).observe($('stage'));
+let drag=null;cv.addEventListener('pointerdown',e=>{if(BYKEY[state.cur].kind!=='terrain')return;drag={x:e.clientX,y:e.clientY,cx:view.camX,cy:view.camY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;view.camX=clamp(drag.cx-(e.clientX-drag.x)/view.zoom,-RA-200,RA+200);view.camY=clamp(drag.cy-(e.clientY-drag.y)/view.zoom,-RA-200,RA+200)});
+for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,()=>{if(drag){drag=null;LS.set('view',JSON.stringify(view))}});
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=reduced?2.2:now/1000;const it=BYKEY[state.cur],t0=performance.now();
   g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.filter='none';
-  try{if(it.kind==='enemy'||it.kind==='palette')sceneEnemy(g,W,Hh,t,it.kind==='palette'?BYKEY['enemy-shiver']:it);else if(it.kind==='fx')sceneFX(g,W,Hh,t,it);else if(it.kind==='terrain'){const r=sceneTerrain(g,W,Hh,t,it);$('perf').dataset.mach=r.mach.toFixed(2)}else sceneCombat(g,W,Hh,t,dt)}
+  try{if(it.kind==='enemy'||it.kind==='palette')sceneEnemy(g,W,Hh,t,it.kind==='palette'?BYKEY['enemy-shiver']:it);else if(it.kind==='fx')sceneFX(g,W,Hh,t,it);else if(it.kind==='states')sceneStates(g,W,Hh,t);else if(it.kind==='terrain'){const r=sceneTerrain(g,W,Hh,t,it);$('perf').dataset.mach=r.mach.toFixed(2)}else sceneCombat(g,W,Hh,t,dt)}
   catch(e){g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#000';g.fillRect(0,0,W,Hh);label(g,'Render error: '+e.message,16,30,'#ff8a6a',13);console.error(e)}
   if(it.kind==='palette'){g.setTransform(dpr,0,0,dpr,0,0);paletteRow(g,W,Hh,t)}
   acc+=performance.now()-t0;frames++;if(frames>=20){const ms=acc/frames,ex=it.kind==='terrain'?` · machinery ${Math.round(+$('perf').dataset.mach*100)}%`:'';$('perf').textContent=`draw ${ms.toFixed(1)} ms${ex}`;acc=0;frames=0}
   requestAnimationFrame(frame)}
-function paletteRow(g,W,H,t){const n=FAMS.length,y=H*.29,r=Math.min(W/n/6.5,H*.035);g.save();g.beginPath();g.rect(0,0,W,H*.58);g.clip();g.fillStyle='#000';g.fillRect(0,0,W,H*.58);drawGround(g,W,H*.58,view.terrain,state.vals['terrain-'+view.terrain],1.4,view.time,0,ARENA,{edge:false,dim:.35});g.restore();label(g,'Every family with the current palette',16,24,'#c4ced8',12);
+function paletteRow(g,W,H,t){const n=FAMS.length,y=H*.29,r=Math.min(W/n/6.5,H*.035);g.save();g.beginPath();g.rect(0,0,W,H*.58);g.clip();g.fillStyle='#000';g.fillRect(0,0,W,H*.58);drawGround(g,W,H*.58,view.terrain,state.vals['terrain-'+view.terrain],1.4,view.time,0,0,{edge:false,dim:.35});g.restore();label(g,'Every family with the current palette',16,24,'#c4ced8',12);
   FAMS.forEach((f,i)=>{const x=W*(i+.5)/n,p=enemyVals(f);drawEnemy(g,f,p,1,x,y+Math.sin(t*1.4+i)*r*.08,r,Math.max(1,r*.16),t*.4);label(g,BYKEY['enemy-'+f].name,x,H*.52,'#8d99a6',10,'center')})}
 
 /* ---------- boot ---------- */

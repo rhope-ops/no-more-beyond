@@ -30,16 +30,19 @@ function hullCols(p){const c=P();return[mixHex(c.obsidian,c.obsidianLit,clamp(p.
 function diamond(g,x,y,r,h,w,rim,lw,rank,p){
   const[lit,dk]=hullCols(p),T=[x,y-r*h],L=[x-r*w,y-r*.1],B=[x,y+r*.9],R=[x+r*w,y-r*.1];
   facet(g,[T,L,B],lit);facet(g,[T,R,B],dk);g.lineJoin='miter';g.miterLimit=10;
-  if(rank>=2)g.setLineDash([r*.9,r*.22]);facet(g,[T,L,B,R],null,rim,lw);g.setLineDash([]);
+  facet(g,[T,L,B,R],null,rim,lw);
+  if(rank>=2){const s=ST(),k=1+s.outerGap;facet(g,[[x,y-r*.1-(r*h-r*.1)*k],[x-r*w*k,y-r*.1],[x,y-r*.1+r*1.0*k],[x+r*w*k,y-r*.1]],null,rgba(rim,s.outerAlpha),lw*.6)}
   g.globalAlpha=.5;g.beginPath();g.moveTo(T[0],T[1]);g.lineTo(B[0],B[1]);g.strokeStyle=rim;g.lineWidth=lw*.55;g.stroke();g.globalAlpha=1;
   if(rank>=1){const k=.6;facet(g,[[x,y-r*h*k],[x-r*w*k,y-r*.1],[x,y+r*.9*k],[x+r*w*k,y-r*.1]],null,rgba(rim,.6),lw*.55)}
 }
-function eyes(g,x,y,r,n,sc){const c=P(),sp=r*.3*sc;for(let i=0;i<n;i++){const ex=x+(i-(n-1)/2)*sp,ey=y+Math.abs(i-(n-1)/2)*r*.06,hh=r*.24*sc,ww=Math.max(.8,r*.07*sc);
+let EYE_TIER=0;const ST=()=>state.vals['enemy-states'];
+function eyes(g,x,y,r,n,sc){const c=P(),s=ST(),ft=EYE_TIER,sp=r*.3*sc;if(ft>0&&s.flareGlow>0){const q=g.createRadialGradient(x,y,0,x,y,r*(.45+.12*ft));q.addColorStop(0,rgba(c.danger,s.flareGlow*ft));q.addColorStop(1,rgba(c.danger,0));g.fillStyle=q;g.beginPath();g.arc(x,y,r*(.45+.12*ft),0,TAU);g.fill()}
+  for(let i=0;i<n;i++){const ex=x+(i-(n-1)/2)*sp,ey=y+Math.abs(i-(n-1)/2)*r*.06,hh=r*.24*sc*(1+s.flareLen*ft),ww=Math.max(.8,r*.07*sc);
   g.fillStyle=c.danger;g.beginPath();g.moveTo(ex,ey-hh);g.lineTo(ex+ww,ey);g.lineTo(ex,ey+hh);g.lineTo(ex-ww,ey);g.closePath();g.fill();
   g.fillStyle=c.dangerCore;g.beginPath();g.moveTo(ex,ey-hh*.5);g.lineTo(ex+ww*.35,ey);g.lineTo(ex,ey+hh*.5);g.lineTo(ex-ww*.35,ey);g.closePath();g.fill()}}
 function blade(g,a,b,tip,rim,lw,lit,p){const[L,D]=hullCols(p);facet(g,[a,tip,b],lit?L:D);g.strokeStyle=rim;g.lineWidth=lw;g.lineJoin='miter';g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(tip[0],tip[1]);g.lineTo(b[0],b[1]);g.stroke()}
-function orbitHalf(g,x,cy,rx,ry,rim,lw,back,spin){g.strokeStyle=rim;g.lineWidth=lw;g.beginPath();g.ellipse(x,cy,rx,ry,0,back?Math.PI:0,back?TAU:Math.PI);g.stroke();
-  g.beginPath();for(let i=0;i<24;i++){const a=i/24*TAU+(spin||0),sn=Math.sin(a);if(back?sn>0:sn<=0)continue;const co=Math.cos(a),l=i%6===0?.12:.05;g.moveTo(x+co*rx,cy+sn*ry);g.lineTo(x+co*rx*(1+l),cy+sn*ry*(1+l*.9))}g.stroke()}
+function orbitHalf(g,x,cy,rx,ry,rim,lw,back,spin,n){n=n||24;g.strokeStyle=rim;g.lineWidth=lw;g.beginPath();g.ellipse(x,cy,rx,ry,0,back?Math.PI:0,back?TAU:Math.PI);g.stroke();
+  g.beginPath();for(let i=0;i<n;i++){const a=i/n*TAU+(spin||0),sn=Math.sin(a);if(back?sn>0:sn<=0)continue;const co=Math.cos(a),l=i%(n/4)===0?.12:.05;g.moveTo(x+co*rx,cy+sn*ry);g.lineTo(x+co*rx*(1+l),cy+sn*ry*(1+l*.9))}g.stroke()}
 const pt=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 
 const FAMILY={
@@ -49,7 +52,7 @@ const FAMILY={
       tip=[a[0]+Math.cos(ang)*len,a[1]+Math.sin(ang)*len],mid=[(a[0]+tip[0])/2+sd*r*p.curve,(a[1]+tip[1])/2];
       g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo(mid[0],mid[1],tip[0],tip[1]);g.quadraticCurveTo(mid[0]+sd*r*.35,mid[1]+r*.35,b[0],b[1]);g.closePath();
       g.fillStyle=sd<0?Lc:Dc;g.fill();g.strokeStyle=rim;g.lineWidth=lw*.85;g.lineJoin='miter';g.stroke()}
-    facet(g,[T,L,N],Lc);facet(g,[T,N,R],Dc);g.lineJoin='miter';if(rank>=2)g.setLineDash([r*.9,r*.22]);facet(g,[T,L,N,R],null,rim,lw);g.setLineDash([]);
+    facet(g,[T,L,N],Lc);facet(g,[T,N,R],Dc);g.lineJoin='miter';facet(g,[T,L,N,R],null,rim,lw);if(rank>=2){const k=1+ST().outerGap;facet(g,[[x,y-r*p.height*k],[x-r*w*k,y+r*.6*k],[x,y+r*.05+r*.2*k],[x+r*w*k,y+r*.6*k]],null,rgba(rim,ST().outerAlpha),lw*.6)}
     g.globalAlpha=.5;g.strokeStyle=rim;g.lineWidth=lw*.55;g.beginPath();g.moveTo(T[0],T[1]);g.lineTo(N[0],N[1]);g.stroke();g.globalAlpha=1;
     if(rank>=1)facet(g,[[x,y-r*p.height*.6],[x-r*w*.6,y+r*.38],[x,y+r*.05],[x+r*w*.6,y+r*.38]],null,rgba(rim,.55),lw*.55);eyes(g,x,y-r*.4,r*.85,1+rank,p.eye)},
   vector(g,x,y,r,lw,rim,rank,p){const f=p.fin,s=p.sweep;
@@ -82,7 +85,7 @@ const FAMILY={
     for(const sd of[-1,1])blade(g,[x+sd*r*w*.35,y+r*.45],[x+sd*r*w*.6,y+r*.2],[x+sd*r*w*.95,y+r*(.6+p.dist*.6)],rim,lw*.8,sd<0,p);
     const T=[x,y-r*h],L=[x-r*w,y],B=[x,y+r*.95],Rt=[x+r*w,y],sh=[x,y-r*h*.45];
     facet(g,[T,L,B],Lc);facet(g,[T,Rt,B],Dc);g.lineJoin='miter';
-    if(rank>=2)g.setLineDash([r*.9,r*.22]);facet(g,[T,L,B,Rt],null,rim,lw*1.2);g.setLineDash([]);
+    facet(g,[T,L,B,Rt],null,rim,lw*1.2);if(rank>=2){const k=1+ST().outerGap;facet(g,[[x,y-r*h*k],[x-r*w*k,y],[x,y+r*.95*k],[x+r*w*k,y]],null,rgba(rim,ST().outerAlpha),lw*.6)}
     g.strokeStyle=rgba(rim,.5);g.lineWidth=lw*.6;g.beginPath();g.moveTo(L[0],L[1]);g.lineTo(sh[0],sh[1]);g.lineTo(Rt[0],Rt[1]);g.moveTo(T[0],T[1]);g.lineTo(sh[0],sh[1]);g.moveTo(sh[0],sh[1]);g.lineTo(B[0],B[1]);g.stroke();
     if(rank>=1)facet(g,[[x,y-r*h*.6],[x-r*w*.6,y],[x,y+r*.55],[x+r*w*.6,y]],null,rgba(rim,.55),lw*.55);
     eyes(g,x,y-r*h*.2,r*1.1,1+rank,p.eye)},
@@ -96,10 +99,24 @@ const FAMILY={
       blade(g,[x+sd*r*o,y-r*.35],[x+sd*r*(o-.42),y-r*.95],[x+sd*r*(o-.22+p.tilt),y-r*(1.2+p.rail)],rim,lw*.85,sd<0,p)}
     diamond(g,x,y,r*1.35,p.height,p.width,rim,lw,rank,p);eyes(g,x,y-r*.35,r,1+rank,p.eye)}
 };
-function drawEnemy(g,fam,p,rank,x,y,r,lw,spin){const rim=P()[p.role]||P().bone;
-  if(rank>=3)orbitHalf(g,x,y+r*.3,r*2.1*p.size,r*p.size,rim,lw*.7,true,spin);FAMILY[fam](g,x,y,r*p.size,lw*p.rim,rim,rank,p);if(rank>=3)orbitHalf(g,x,y+r*.3,r*2.1*p.size,r*p.size,rim,lw*.7,false,spin)}
-// sprite cache for crowds: bake each family/rank at a pixel radius once
+/* ---------- live overlays: rank ring (Innumeral, Prime), Hierarch link glow, external NVN, NVN shield ---------- */
+const rankScale=rank=>{const s=ST();return[1,s.s1,s.s2,s.s3][rank]||1};
+function enemyBack(g,fam,p,rank,x,y,rs,lw,t,st){const s=ST(),rim=P()[p.role]||P().bone;
+  if(fam==='hierarch'){const L=st.links||0,rate=.6+s.hgRate*L,pul=1+s.hgPulse*Math.sin(t*rate*TAU)*.5,a=Math.min(.95,(s.hgBase+s.hgPer*L)*pul);glow(g,x,y-rs*p.height*.35,rs*(2+s.hgSize*L)*pul,P().nvn,a);return}
+  if(rank>=2&&rs>=3)orbitHalf(g,x,y+rs*.3,rs*2*Math.max(1,p.width*.8),rs*.95,rgba(rim,s.ringAlpha),lw*.7,true,t*(rank>=3?s.ringSpeed3:s.ringSpeed2),rank>=3?s.ringTicks3:s.ringTicks2)}
+function enemyFront(g,fam,p,rank,x,y,rs,lw,t,st){const s=ST(),c=P(),rim=c[p.role]||c.bone,nv=st.nvn||0,sh=st.shield||0,cy=y-rs*.3;
+  if(fam!=='hierarch'&&rank>=2&&rs>=3)orbitHalf(g,x,y+rs*.3,rs*2*Math.max(1,p.width*.8),rs*.95,rgba(rim,s.ringAlpha),lw*.7,false,t*(rank>=3?s.ringSpeed3:s.ringSpeed2),rank>=3?s.ringTicks3:s.ringTicks2);
+  if(nv>.02){if(rs<s.dotZoom){g.fillStyle=c.nvn;g.globalAlpha=Math.min(1,.4+nv);g.fillRect(x-1,cy-1,2,2);g.globalAlpha=1}
+    else{const a=nv*s.core;glow(g,x,cy,rs*1.3,c.nvn,a*.55);g.strokeStyle=rgba(mixHex(c.nvn,'#ffffff',.35),Math.min(1,a));g.lineWidth=Math.max(.8,lw*.8);g.beginPath();g.moveTo(x,y-rs*p.height*.75);g.lineTo(x,y+rs*.6);g.stroke();
+      const n=Math.round(nv*s.motes);for(let i=0;i<n;i++){const ph=((t*s.moteSpeed+i/n+(x*.013))%1+1)%1,mx=x+Math.sin(i*2.4+t*1.3)*rs*.9,my=cy-ph*rs*2.6,ms=Math.max(.9,rs*.09);g.fillStyle=rgba(c.nvn,(1-ph)*.9);g.beginPath();g.moveTo(mx,my-ms);g.lineTo(mx+ms*.7,my);g.lineTo(mx,my+ms);g.lineTo(mx-ms*.7,my);g.closePath();g.fill()}}}
+  if(sh>.02&&rs>=3){const rx=rs*s.shellSize*.8,ry=rs*s.shellSize,a=sh*s.shell;g.fillStyle=rgba(c.nvn,a*.1);g.strokeStyle=rgba(c.nvn,a);g.lineWidth=Math.max(.8,lw*.7);g.beginPath();g.ellipse(x,cy-rs*.2,rx,ry,0,0,TAU);g.fill();g.stroke();
+    g.strokeStyle=rgba('#ffffff',a*.6);g.beginPath();g.ellipse(x,cy-rs*.2,rx*.86,ry*.9,0,Math.PI*1.1,Math.PI*1.45);g.stroke()}}
+function drawEnemy(g,fam,p,rank,x,y,r,lw,t,st){st=st||{};const rs=r*p.size*rankScale(rank),L=lw*p.rim,rim=P()[p.role]||P().bone;EYE_TIER=st.tier||0;
+  enemyBack(g,fam,p,rank,x,y,rs,L,t||0,st);FAMILY[fam](g,x,y,rs,L,rim,rank,p);enemyFront(g,fam,p,rank,x,y,rs,L,t||0,st);EYE_TIER=0}
+// sprite cache for crowds: the body (with sensor flare) bakes once per family/rank/tier/size; rings, glows, NVN and shields draw live
 const spriteCache=new Map();
-function enemySprite(fam,p,rank,r,ver){const key=fam+'|'+rank+'|'+Math.round(r*4)/4+'|'+ver;let s=spriteCache.get(key);if(s)return s;
-  const S=Math.ceil(r*p.size*7+8),c=mk(S,S),g=c.getContext('2d');drawEnemy(g,fam,p,rank,S/2,S*.56,r,Math.max(.9,r*.16),0);s={c,ax:S/2,ay:S*.56};
-  if(spriteCache.size>900)spriteCache.clear();spriteCache.set(key,s);return s}
+function enemySprite(fam,p,rank,r,ver,tier){tier=tier||0;const key=fam+'|'+rank+'|'+tier+'|'+Math.round(r*4)/4+'|'+ver;let s=spriteCache.get(key);if(s)return s;
+  const rs=r*p.size*rankScale(rank),S=Math.ceil(rs*7+8),c=mk(S,S),g=c.getContext('2d');EYE_TIER=tier;FAMILY[fam](g,S/2,S*.56,rs,Math.max(.9,r*.16)*p.rim,P()[p.role]||P().bone,rank,p);EYE_TIER=0;s={c,ax:S/2,ay:S*.56,rs};
+  if(spriteCache.size>1200)spriteCache.clear();spriteCache.set(key,s);return s}
+function drawCrowd(g,fam,rank,x,y,r,t,st){const p=state.vals['enemy-'+fam],s=enemySprite(fam,p,rank,r,state.ver,st&&st.tier),lw=Math.max(.9,r*.16)*p.rim;
+  if(fam==='hierarch'||rank>=2)enemyBack(g,fam,p,rank,x,y,s.rs,lw,t,st||{});g.drawImage(s.c,x-s.ax,y-s.ay);enemyFront(g,fam,p,rank,x,y,s.rs,lw,t,st||{})}

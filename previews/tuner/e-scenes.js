@@ -14,32 +14,37 @@ const FAMS=['shiver','scythe','vector','stalker','lancer','hierarch','monolith',
 function worldBegin(g,W,H,z,cx,cy){g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-cx,-cy)}
 
 /* ---------- enemy scene: four ranks large, then three zoom tiles with a crowd ---------- */
-function sceneEnemy(g,W,H,t,it){const p=state.vals[it.key],tk=view.terrain,tp=state.vals['terrain-'+tk];
-  drawGround(g,W,H,tk,tp,1.4,view.time,0,ARENA,{edge:false,dim:.35});
-  const topH=H*.58,r=Math.min(W/4/ (5.5*p.size),topH/(5.2*Math.max(1,p.size)*Math.max(1,p.height*.5)))*.9;
-  for(let k=0;k<4;k++){const x=W*(k+.5)/4,y=topH*.62+Math.sin(t*1.6+k)*r*.08;
-    g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(x,topH*.62+r*1.4*p.size,r*1.2*p.size,r*.32*p.size,0,0,TAU);g.fill();
-    if(it.fam==='hierarch')hierLinks(g,x,y-r*p.height*.62*p.size,r*p.size,p,t);
-    drawEnemy(g,it.fam,p,k,x,y,r,Math.max(1,r*.16),t*.4);label(g,RANKS[k],x,topH-12,'#8d99a6',11,'center')}
-  // zoom tiles
+const vst=()=>({tier:view.tier,nvn:view.nvn,shield:view.shield,links:view.links});
+function sceneEnemy(g,W,H,t,it){const p=state.vals[it.key],tk=view.terrain,tp=state.vals['terrain-'+tk],st=Object.assign(vst(),{t});
+  drawGround(g,W,H,tk,tp,1.4,view.time,0,0,{edge:false,dim:.35});
+  const topH=H*.58,s3=state.vals['enemy-states'].s3,r=Math.min(W/4/(5.8*p.size*s3),topH/(5.4*p.size*s3*Math.max(1,p.height*.45)))*.9;
+  for(let k=0;k<4;k++){const x=W*(k+.5)/4,y=topH*.6+Math.sin(t*1.6+k)*r*.08,rs=r*p.size*rankScale(k);
+    g.fillStyle='rgba(0,0,0,.45)';g.beginPath();g.ellipse(x,topH*.6+rs*1.4,rs*1.2,rs*.32,0,0,TAU);g.fill();
+    if(it.fam==='hierarch')hierLinks(g,x,y-rs*p.height*.62,rs,p,t,view.links);
+    drawEnemy(g,it.fam,p,k,x,y,r,Math.max(1,r*.16),t,st);label(g,RANKS[k]+(k?' · ×'+rankScale(k).toFixed(2):''),x,topH-12,'#8d99a6',11,'center')}
   const tiles=[['Close',2.2,9],['Mid',1.2,5.5],['Wide',.5,3]],tw=W/3,th=H-topH-8;
   tiles.forEach(([name,z,pr],i)=>{const x0=i*tw,y0=topH+8;g.save();g.beginPath();g.rect(x0+4,y0,tw-8,th-4);g.clip();g.translate(x0+4,y0);
-    drawGround(g,tw-8,th-4,tk,tp,z,view.time,i*300,ARENA+i*170,{edge:false});
-    const n=Math.round(10+i*14);for(let k=0;k<n;k++){const fam=k%3===0?'shiver':it.fam,pp=state.vals['enemy-'+fam],rank=hash(k+i*31)<.75?0:hash(k*7)<.6?1:2,
-      sx=(hash(k*3.1+i)*.84+.08)*(tw-8),sy=(hash(k*5.7+i*2)*.7+.2)*(th-4)+Math.sin(t*2+k)*pr*.3,s=enemySprite(fam,pp,rank,pr,state.ver);g.drawImage(s.c,sx-s.ax,sy-s.ay)}
-    g.restore();label(g,name+' · '+z.toFixed(1)+'×',x0+12,y0+18,'#c4ced8',11)});}
-function hierLinks(g,x,y,r,p,t){const n=p.links;if(!n)return;const nv=P().nvn;for(let i=0;i<n;i++){const a=Math.PI*.15+i/(Math.max(1,n-1))*Math.PI*.7,d=r*(3.2+hash(i)*1.2),tx=x+Math.cos(a+Math.PI)*d*(i%2?1:-1)*.9,ty=y+Math.abs(Math.sin(a))*d*.55+r*1.5;
-  g.strokeStyle=rgba(nv,p.linkAlpha*.5);g.lineWidth=Math.max(.8,r*.05);g.setLineDash([r*.18,r*.12]);g.lineDashOffset=-t*r*.8;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+tx)/2,Math.min(y,ty)-r*.6,tx,ty);g.stroke();g.setLineDash([]);
-  g.fillStyle=rgba(nv,p.linkAlpha);g.beginPath();g.arc(tx,ty,Math.max(1.2,r*.07),0,TAU);g.fill()}}
-
+    drawGround(g,tw-8,th-4,tk,tp,z,view.time,i*300-300,i*170-200,{edge:false});
+    const n=Math.round(10+i*14);for(let k=0;k<n;k++){const fam=k%3===0?'shiver':it.fam,rank=hash(k+i*31)<.7?0:hash(k*7)<.5?1:hash(k*3)<.6?2:3,
+      sx=(hash(k*3.1+i)*.84+.08)*(tw-8),sy=(hash(k*5.7+i*2)*.7+.2)*(th-4)+Math.sin(t*2+k)*pr*.3;drawCrowd(g,fam,rank,sx,sy,pr,t,st)}
+    g.restore();label(g,name+' · '+z.toFixed(1)+'×',x0+12,y0+18,'#c4ced8',11)})}
+function hierLinks(g,x,y,r,p,t,n){if(!n)return;const nv=P().nvn;for(let i=0;i<n;i++){const a=i/n*TAU+.4,d=r*(3+hash(i)*1.6),tx=x+Math.cos(a)*d,ty=y+r*1.2+Math.sin(a)*d*.5;
+  g.strokeStyle=rgba(nv,p.linkAlpha*.55);g.lineWidth=Math.max(.8,r*.05);g.setLineDash([r*.18,r*.12]);g.lineDashOffset=-t*r*.8;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+tx)/2,Math.min(y,ty)-r*.6,tx,ty);g.stroke();g.setLineDash([]);
+  g.fillStyle=rgba(nv,p.linkAlpha);g.beginPath();g.arc(tx,ty,Math.max(1.2,r*.08),0,TAU);g.fill()}}
+/* ---------- ranks & states scene: rank row, aggression row, NVN/shield row, Hierarch link row ---------- */
+function sceneStates(g,W,H,t){drawGround(g,W,H,view.terrain,state.vals['terrain-'+view.terrain],1.4,view.time,0,0,{edge:false,dim:.4});
+  const rows=[['Rank (Shiver)',k=>['shiver',k,{tier:0}],k=>RANKS[k]],['Aggression tier (Lancer)',k=>['lancer',0,{tier:k}],k=>'Tier '+k],['External NVN (Torrent)',k=>['torrent',1,{nvn:[0,.33,.66,1][k],shield:k===3?view.shield||.8:0}],k=>['None','33%','66%','100% + shield'][k]],['Hierarch links',k=>['hierarch',1,{links:[0,3,6,12][k]}],k=>[0,3,6,12][k]+' links']];
+  const rh=H/4,r=Math.min(W/4/11,rh/9.5);
+  rows.forEach(([name,f,lab],j)=>{const y0=j*rh;label(g,name,14,y0+18,'#c4ced8',11);for(let k=0;k<4;k++){const[fam,rank,st]=f(k),p=state.vals['enemy-'+fam],x=W*(k+.5)/4,y=y0+rh*.64;
+    if(fam==='hierarch')hierLinks(g,x,y-r*p.size*p.height*.62,r*p.size*rankScale(rank),p,t,st.links);drawEnemy(g,fam,p,rank,x,y,r,Math.max(1,r*.16),t,Object.assign({t},st));label(g,String(lab(k)),x,y0+rh-8,'#8d99a6',10,'center')}})}
 /* ---------- FX scene ---------- */
 const fxTargets=[[210,-60],[250,20],[300,-20],[340,55],[280,80],[230,-110],[360,-70],[320,120]];
-function sceneFX(g,W,H,t,it){const p=state.vals[it.key],z=view.zoom*1.25,cx=150,cy=ARENA;
+function sceneFX(g,W,H,t,it){const p=state.vals[it.key],z=view.zoom*1.25,cx=150,cy=0;
   const buf=it.fx==='ovr'?offscreen(W,H):null,G=buf?buf.getContext('2d'):g;if(buf){G.setTransform(1,0,0,1,0,0);G.clearRect(0,0,W,H)}
   drawGround(G,W,H,view.terrain,state.vals['terrain-'+view.terrain],z,view.time,cx,cy,{edge:false,dim:.25});
-  worldBegin(G,W,H,z,cx,cy);G.translate(0,ARENA);
+  worldBegin(G,W,H,z,cx,cy);
   const FX=FXDRAW[it.fx];const mods=FX.targets?FX.targets(t,p):null;const sp=enemyVals('shiver');
-  fxTargets.forEach((q,i)=>{const m=mods&&mods[i];if(m&&m.hide)return;const x=m?m.x:q[0],y=m?m.y:q[1];const s=enemySprite('shiver',sp,0,5.5*z,state.ver);G.save();G.translate(x,y);G.scale(1/z,1/z);G.drawImage(s.c,-s.ax,-s.ay);G.restore()});
+  fxTargets.forEach((q,i)=>{const m=mods&&mods[i];if(m&&m.hide)return;const x=m?m.x:q[0],y=m?m.y:q[1];G.save();G.translate(x,y);G.scale(1/z,1/z);drawCrowd(G,'shiver',0,0,0,5.5*z,t,{});G.restore()});
   const pl=FX.player?FX.player(t,p):[0,0];if(!FX.noPlayer)drawPlayer(G,pl[0],pl[1],9);
   if(!buf)FX.draw(G,t,p,z);G.restore();
   if(buf){ovrComposite(g,buf,W,H,t,p,z,cx,cy)}}
@@ -121,18 +126,19 @@ function ovrComposite(g,buf,W,H,t,p,z,cx,cy){const c=P(),T=3.6,u=cyc(t,T);let s=
   g.strokeStyle=rgba(c.ovr,p.edge*s);g.lineWidth=1.5;g.beginPath();g.arc(px,py,R0,0,TAU);g.stroke();glow(g,px,py,R0*1.15,c.ovr,p.edge*.18*s);
   if(u>2.25&&u<3.1){const k=(u-2.25)/.85;g.strokeStyle=rgba('#ffffff',.5*(1-k));g.lineWidth=1.2;g.beginPath();g.arc(px,py,R0*(1-k*.6),0,TAU);g.stroke()}}
 
-/* ---------- terrain scene ---------- */
-function sceneTerrain(g,W,H,t,it){const p=state.vals[it.key];const r=drawGround(g,W,H,it.biome,p,view.zoom,view.time,Math.sin(t*.05)*40,260);
-  // scale reference: one Shiver and the player at true size
-  worldBegin(g,W,H,view.zoom,Math.sin(t*.05)*40,260);const s=enemySprite('shiver',enemyVals('shiver'),0,5.5*view.zoom,state.ver);g.save();g.translate(60,300);g.scale(1/view.zoom,1/view.zoom);g.drawImage(s.c,-s.ax,-s.ay);g.restore();drawPlayer(g,0,300,9);g.restore();
-  state.lastBake=r.bake;state.lastMach=r.mach;return r}
-
+/* ---------- terrain scene (drag to pan) ---------- */
+function sceneTerrain(g,W,H,t,it){const p=state.vals[it.key];const r=drawGround(g,W,H,it.biome,p,view.zoom,view.time,view.camX,view.camY);
+  worldBegin(g,W,H,view.zoom,view.camX,view.camY);g.save();g.translate(view.camX+40,view.camY);g.scale(1/view.zoom,1/view.zoom);drawCrowd(g,'shiver',0,0,0,5.5*view.zoom,t,{});g.restore();drawPlayer(g,view.camX,view.camY,9);g.restore();
+  miniMap(g,W,H,r.bake);state.lastBake=r.bake;state.lastMach=r.mach;return r}
+function miniMap(g,W,H,w){const s=Math.min(130,W*.18),x0=W-s-12,y0=12,k=s/(RA*2);g.save();g.globalAlpha=.9;g.fillStyle='#05070a';g.fillRect(x0-4,y0-4,s+8,s+8);g.beginPath();g.arc(x0+s/2,y0+s/2,s/2,0,TAU);g.clip();
+  for(const c of w.lod1)g.drawImage(c.b,x0+s/2+c.x0*k,y0+s/2+c.y0*k,c.span*k,c.span*k);g.restore();const vw=W/view.zoom*k,vh=H/view.zoom*k;g.strokeStyle=LOCKED.sys;g.lineWidth=1;g.strokeRect(x0+s/2+view.camX*k-vw/2,y0+s/2+view.camY*k-vh/2,vw,vh);
+  g.strokeStyle='#ffffff55';g.beginPath();g.arc(x0+s/2,y0+s/2,s/2,0,TAU);g.stroke()}
 /* ---------- combat check ---------- */
 const sim={ents:[],shots:[],n:0,t:0};
 function simReset(n){sim.ents=[];sim.shots=[];sim.n=n;const wts=[['shiver',30],['scythe',14],['vector',12],['stalker',8],['lancer',10],['hierarch',2],['monolith',2],['rampart',6],['torrent',6]],tot=wts.reduce((a,b)=>a+b[1],0);
-  for(let i=0;i<n;i++){let r=hash(i*1.37)*tot,fam='shiver';for(const[f,w]of wts){if(r<w){fam=f;break}r-=w}const rk=hash(i*7.1);sim.ents.push({fam,rank:rk<.7?0:rk<.9?1:rk<.98?2:3,a:hash(i*3.3)*TAU,d:90+hash(i*5.9)*420,sp:.4+hash(i)*.8,cd:hash(i*2)*3})}}
-function sceneCombat(g,W,H,t,dt){const z=view.zoom,tk=view.terrain,tp=state.vals['terrain-'+tk];if(sim.n!==view.count)simReset(view.count);
-  const r=drawGround(g,W,H,tk,tp,z,view.time,0,ARENA,{edge:false});state.lastBake=r.bake;state.lastMach=r.mach;worldBegin(g,W,H,z,0,ARENA);g.translate(0,ARENA);const c=P();
+  for(let i=0;i<n;i++){let r=hash(i*1.37)*tot,fam='shiver';for(const[f,w]of wts){if(r<w){fam=f;break}r-=w}const rk=hash(i*7.1),rank=rk<.7?0:rk<.9?1:rk<.98?2:3,ag=view.time/900*3,tier=Math.floor(clamp(ag+(hash(i*4.4)-.5)*1.6,0,3)),nvn=Math.max(tier/3*(.5+hash(i*8.8)*.5),rank>=1?.5:0),shield=['lancer','torrent','stalker','hierarch'].includes(fam)&&tier>=2&&hash(i*9.9)<.5?nvn:0;sim.ents.push({fam,rank,st:{tier,nvn,shield,links:0},a:hash(i*3.3)*TAU,d:90+hash(i*5.9)*420,sp:.4+hash(i)*.8,cd:hash(i*2)*3})}}
+function sceneCombat(g,W,H,t,dt){const z=view.zoom,tk=view.terrain,tp=state.vals['terrain-'+tk];if(sim.n!==view.count||sim.time!==view.time){simReset(view.count);sim.time=view.time}
+  const r=drawGround(g,W,H,tk,tp,z,view.time,0,0,{edge:false});state.lastBake=r.bake;state.lastMach=r.mach;worldBegin(g,W,H,z,0,0);const c=P();
   // artillery volley: telegraph 1.5 s, impact .35 s; ~25% of cells intercepted by SWP (amber .2 s, bright green .2 s, faint green until impact)
   const AT=4.2,au=cyc(t,AT),vol=Math.floor(t/AT),hr=19,cells=[];for(let q=-3;q<=3;q++)for(let rr=-3;rr<=3;rr++){if(Math.abs(q+rr)>3)continue;if(hash(q*13+rr*7+vol*3)<.45)continue;cells.push([hr*1.5*q+40,hr*Math.sqrt(3)*(rr+q/2)+10,hash(q*5+rr*11+vol)<.25])}
   if(au<1.85){for(const[x,y,ic]of cells){const k=clamp(au/1.5,0,1);if(ic&&au>.35){const s=au-.35;const col=s<.2?c.amber:c.safe,al=s<.4?.9:.25;hexPath(g,x,y,hr-.6);g.strokeStyle=rgba(col,al);g.lineWidth=1.4/z;g.stroke();g.fillStyle=rgba(col,al*.18);g.fill();continue}
@@ -141,7 +147,8 @@ function sceneCombat(g,W,H,t,dt){const z=view.zoom,tk=view.terrain,tp=state.vals
   // enemies (sprites), sorted by depth
   const list=[];for(const e of sim.ents){e.a+=dt*.05*e.sp;e.d-=dt*14*e.sp;if(e.d<36)e.d=380+hash(e.a)*160;const x=Math.cos(e.a)*e.d,y=Math.sin(e.a)*e.d*.7;e.x=x;e.y=y;list.push(e);
     e.cd-=dt;const pv=enemyVals(e.fam);if(pv.role==='violet'&&e.cd<0&&e.d<330){e.cd=2.2+hash(e.d)*2;sim.shots.push({x,y,vx:-x/e.d*170,vy:-y/e.d*170,l:e.d/170})}}
-  list.sort((a,b)=>a.y-b.y);const pr=5*z;for(const e of list){const pv=enemyVals(e.fam),s=enemySprite(e.fam,pv,e.rank,pr,state.ver);g.save();g.translate(e.x,e.y);g.scale(1/z,1/z);g.drawImage(s.c,-s.ax,-s.ay);g.restore()}
+  list.sort((a,b)=>a.y-b.y);const pr=5*z,hp=enemyVals('hierarch');for(const h of list){if(h.fam!=='hierarch')continue;const subs=list.filter(e=>e!==h&&e.fam!=='hierarch'&&Math.hypot(e.x-h.x,e.y-h.y)<240).slice(0,3+(h.a*10|0)%8);h.st.links=subs.length;g.strokeStyle=rgba(c.nvn,hp.linkAlpha*.5);g.lineWidth=1.1/z;g.setLineDash([4/z,3/z]);g.lineDashOffset=-t*8;g.beginPath();for(const e of subs){g.moveTo(h.x,h.y-8);g.lineTo(e.x,e.y-3)}g.stroke();g.setLineDash([])}
+  for(const e of list){g.save();g.translate(e.x,e.y);g.scale(1/z,1/z);e.st.t=t;drawCrowd(g,e.fam,e.rank,0,0,pr,t,e.st);g.restore()}
   drawPlayer(g,0,0,9);
   // player BMR fire at the nearest few
   const bp=state.vals['fx-bmr'],near=list.slice().sort((a,b)=>a.d-b.d).slice(0,4);near.forEach((e,i)=>{const k=cyc(t*bp.rate/4+i*.25,1),x=e.x*k,y=-10+(e.y+10)*k,ang=Math.atan2(e.y+10,e.x);g.save();g.translate(x,y);g.rotate(ang);g.fillStyle=c.sys;g.fillRect(-bp.len,-bp.width/2,bp.len,bp.width);g.restore();glow(g,x,y,bp.len,c.sys,bp.glow)});

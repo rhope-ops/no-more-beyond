@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 3, 2026: non-repeating terrain and enemy rank/state visuals
+[APPROVED] (Tyler, Nov 3): hybrid terrain (unique per-run landmarks over hex-stitched detail that never repeats next to itself); rank = size + eyes + rotating ring from Innumeral up, broken outline retired; Hierarch link-scaled pulsing NVN glow instead of a ring; aggression tier = sensor flare. [PROPOSED] external NVN = seam light + motes + shield shell, pending review. §10 and §11 updated.
+
 ## November 2, 2026: sound effects and boss music start
 Tyler: hybrid SFX method; full catalog built (§14 Weapon sound); new threat alert for elite/boss telegraphs; boss music starts at 14:50.
 
