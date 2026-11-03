@@ -76,10 +76,14 @@ Finished lanes are listed in `docs/handoff-history.md`.
 - Deploy = republish the Claude artifact listed in the project instructions; only a
   Claude session can do this.
 
+## v52 deploy note (main)
+
+**Update 2026-11-03 ~10:30 CT (Claude, v52):** Tuner v1 defaults ported to the game and published as v52: new family bodies for all probe ids (`GAME.art.enemies`, `neon-art.js`), live overlays (`drawEnemyStates` in system-world: Prime ring, Hierarch eye-halo by links, external NVN glow), CLR flash + charge ladder (`weapon-clr.js`), NAM field/burst (`weapon-nam.js`), Chrono look (`live-interface.js`, CSS filter on floor/swarm), volcanic terrain (`terrain.js`, chunk LOD, warm-up at load), minimal load bar (`NMBLoad`, top of index.html), new SFX + Perihelion. Checks: smoke PASS, equiv vs c201066 EQUIVALENT (1db105cf94086246), deploy file set loads with 0 errors/404s. Headless bench 2 pairs: sim swarm-1500 +9% / bmr-4000 +1%; draw +0.55 ms (+33%) / +0.78 ms (+35%). **Needs Tyler's Shift+B on the real device.** Not in game: sensor flare, rank size steps, NVN shield outline, Stalker/Monolith ids (GPT Block 4). Unused old bakes flagged for GPT 0.3a. **Deployed** to the game artifact as versions 16–18 (code+SFX, Perihelion audio, removed 112 unused old-track files + 4 manifests; 410→294 files). Next: Tyler playtests + Shift+B.
+
 ## Current task
 Block 0 IN PROGRESS; `gpt/0-cleanup`; PR #13; main `71b79f0` (v52) merged; preserve its art/audio/version.
 Implemented 0.1–0.4 and 0.3a: 97 dead node calls retired, 62 gains + utility tuning centralized, 40 unused canvases removed; copy handoff stays Claude-owned.
 Latest checks: SMOKE PASS; `b02e42c` EQUIVALENT `1db105cf94086246`; 58 response checks + 4 scanner regressions PASS; zero dead engineering declarations/layers.
-Next: read `docs/audit/block-0-resume.md`; run seven repeated scenarios with `--jobs 1`, then 3 alternating bmr-4000 benchmark pairs before declaring Block 0 done.
+Next: run seven repeated scenarios with `--jobs 1`, then 3 alternating bmr-4000 benchmark pairs before declaring Block 0 done.
 Incomplete acceptance: final bench not run; saves attempt with jobs=2 hit navigation timeouts in both trees (successful repeats match); no gameplay mismatch demonstrated.
-Refs: simulation `b02e42c`, approved UI `0bb52b1`; no new questions/provisionals. Git push works; GitHub API metadata editing Forbidden. Stop requested for session limit.
+Refs: simulation `b02e42c`, approved UI `0bb52b1`; no new questions/provisionals. Git push works; GitHub API metadata editing Forbidden. Resumed acceptance after merging origin/main.
