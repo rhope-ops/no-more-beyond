@@ -92,3 +92,35 @@ Normal-start scripted diagnostic (landing animation skipped, first earned offer 
 4. Publication: Claude only, after review and acceptance. No release/version bump, Card Editor sync or live publication performed.
 
 Remaining structural and performance items each have an explicit disposition above; none is silently counted as implemented. The rejected maximum-upgrade capacity results remain withdrawn. Continue from Claude review/migration and human balance acceptance, not from an unsupported cleanup percentage.
+
+## Block 0.2 re-review (2026-11-03)
+
+Four safe post-cleanup folds are complete: the now-single-step experience
+absorption wrapper, the two straight-line orbital startup steps, the legacy
+invulnerability guard into the current damage receiver (guard order preserved),
+and the Pressure Mark helper into its existing damage owner. Pressure Mark's
+only current run-state writer sets it false; its old Ring node always returned
+zero, so the unreachable bonus body was retired. Serialized diagnostic defaults
+remain unchanged.
+
+Every previously retained boundary was re-reviewed; these are intentional
+contracts rather than duplicate live implementations:
+
+| Retained item | Current reason to keep it |
+|---|---|
+| `update__base` / OVR `update` | Separate early-return simulation paths from NVN maintenance and exception-safe `liveOVR.ticking` cleanup. |
+| `closestRelicLoot__base` | Keep the pure bounded search distinct from keyed/alive-entry cache admission and fallback. |
+| `buildProjected__base` / `buildPilotFrames` | Both remain reachable on procedural-builder failure; deleting them would change fallback behavior. |
+| `ringCardDescription` / `compoundRows` / `convergenceCardRows` | Live generated-card and Xenoform consumers still need these providers; copy migration belongs to Claude. |
+| Memory aliases / schema snapshots | Startup bindings select the current tree UI; separate historical snapshots preserve refund order and costs. |
+| Render/HUD aliases and captured fallbacks | Runtime renderer selection and explicitly captured fallback references are live; the five unsafe globals are not dead layers. |
+| Remaining installer aliases | These bind authoritative named owners without adding nested bodies; removing aliases would remove API names, not duplicate execution. |
+| Coherent Ring/Relic/pressure/memory/design modules | Live subsystem boundaries remain; renaming files alone does not remove competing ownership. |
+
+`levelCost` was already a declaration in `drafting.js` at this branch base; the
+older cleanup note describing it as a future installer move is superseded.
+Legacy numeric-node gains were reviewed and retired/centralized in Block 0.1,
+not deferred to a future tree migration. No art fallback, card-copy provider,
+clock behavior or refund schema was changed by this structural pass.
+
+Block 0.2 validation: direct SMOKE PASS; `tools/equiv.py --ref b02e42c` EQUIVALENT (`1db105cf94086246` in both trees); CODEMAP regenerated and diff check clean. Final block performance pairs remain a separate gate.

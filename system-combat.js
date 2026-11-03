@@ -1,10 +1,9 @@
 /* COMBAT system: live behavior consolidated from layered legacy files.
    Functions named X__Module are former wrapper layers, called in their original nesting order by X. */
-// Memory node Pressure Mark: a BLK hit marks the enemy for 2 s; the next non-BLK hit deals +25% and consumes the mark.
-function damageWithPressureMark(e,amount,source=damageSource,x=p.x,y=p.y){if(!p.memoryPressureMark)return convergenceDamage(e,amount,source,x,y);const key=ringSource(source),marked=key&&key!=='BLK'&&!ringDamageFire&&time<(e.memoryMarkedUntil??-1),result=convergenceDamage(e,amount*(marked?1.25:1),source,x,y);if(result>0){if(key==='BLK')e.memoryMarkedUntil=time+2;else if(marked)e.memoryMarkedUntil=-1;}return result;}
+
 function damageEnemy(e,amount,source=damageSource,x=p.x,y=p.y){
   if(e.indivisible&&source!=='cataclysm'){if(e.emerge>0)return 0;const key=ringSource(source);if(e.shieldHP>0){e.shieldHP=Math.max(0,e.shieldHP-amount);e.shieldLastHit=time;if(!e.shieldHP){e.designVulnerableUntil=time+8;e.shieldBrokenUntil=Infinity;sfx('bulwarkBreak');}else sfx('bulwarkHit');return 0;}amount*=3;if(time>=e.designVulnerableUntil){e.shieldHP=e.shieldMax;e.designVulnerableUntil=Infinity;return 0;}const taken=Math.min(e.hp,amount*criticalFactor(key));e.hp-=taken;damagePending+=taken;weaponTotals[weaponIndex(source)]+=taken;if(e.hp<=0)designFinalDefeated=true;return taken;}
-  const before=e.hp,result=damageWithPressureMark(e,amount,source,x,y);if(source==='block'&&result>0)sfx('bmrHit');if(before>0&&e.hp<=0){responseUnlink(e);while(e.response.head)responseUnlink(e.response.head);}if(before>0&&e.hp<=0&&(e.prime||e.bossKind>=0)&&designDeaths.length<24)designDeaths.push({x:e.x,y:e.y,life:.8,radius:40+e.r});return result;
+  const before=e.hp,result=convergenceDamage(e,amount,source,x,y);if(source==='block'&&result>0)sfx('bmrHit');if(before>0&&e.hp<=0){responseUnlink(e);while(e.response.head)responseUnlink(e.response.head);}if(before>0&&e.hp<=0&&(e.prime||e.bossKind>=0)&&designDeaths.length<24)designDeaths.push({x:e.x,y:e.y,life:.8,radius:40+e.r});return result;
  }
 function ringManualCast(){}
 function updateMoonCasts(dt){updateConvergenceSweeps(dt);updateConvergenceAutos(dt);}
@@ -20,9 +19,8 @@ function update(dt){
  }
 // Armor, reductions and the minimum-damage floor (GAME.player).
 function playerDamageModel(raw,projectile=false){let reduction=Math.min(GAME.families.plating.percentCap,p.armorPercent||0);let dealt=Math.max(raw*GAME.player.minDamage,(raw-(p.armor||0))*(1-Math.min(GAME.player.reductionCap,reduction)));if(p.phaseShield&&time<p.phaseShieldUntil){dealt*=.6;p.phaseShield=false;}if(p.shellHP>0){const n=Math.min(p.shellHP,dealt);p.shellHP-=n;dealt-=n;}p.hp-=dealt;ringLastPlayerHit=time;p.pain=Math.min(p.max*.3,(p.pain||0)+dealt);return dealt;}
-// Retain the existing invulnerability guard; the live failsafe node is utilityFailsafeShell.
-function playerDamageWithFailsafe(raw,projectile=false){if(time<(p.failsafeUntil??-1))return 0;return playerDamageModel(raw,projectile);}
-function receivePlayerDamage(raw,projectile=false,fromX=null,fromY=null){if(time<(p.designImmuneUntil||-1))return 0;if(fromX!=null){p.hitFromX=fromX;p.hitFromY=fromY;p.hitAt=elapsed;}const r=designNode('utilityFailsafeShell'),hp=p.hp;if(projectile&&designNode('utilityGlancingImpact'))raw*=.9;const result=playerDamageWithFailsafe(raw,projectile);if(r&&hp>p.hp&&time>=(p.designFailsafeReady||-1)){p.designImmuneUntil=time+1+(r-1)*.25;p.designFailsafeReady=time+30;}return result;}
+
+function receivePlayerDamage(raw,projectile=false,fromX=null,fromY=null){if(time<(p.designImmuneUntil||-1))return 0;if(fromX!=null){p.hitFromX=fromX;p.hitFromY=fromY;p.hitAt=elapsed;}const r=designNode('utilityFailsafeShell'),hp=p.hp;if(projectile&&designNode('utilityGlancingImpact'))raw*=.9;const result=time<(p.failsafeUntil??-1)?0:playerDamageModel(raw,projectile);if(r&&hp>p.hp&&time>=(p.designFailsafeReady||-1)){p.designImmuneUntil=time+1+(r-1)*.25;p.designFailsafeReady=time+30;}return result;}
 // Per-tick weapon state: NAM cores (flight -> vortex -> detonation), cooldowns, pickups, aftermath marks.
 function updateArsenal(dt){
  automaticBurstUsed=false;if(nab&&!namCores.includes(nab))namCores.push(nab);for(let i=namBursts.length-1;i>=0;i--){namBursts[i].life-=dt;if(namBursts[i].life<=0)namBursts.splice(i,1);}nabFx=null;nab=null;

@@ -34,13 +34,9 @@ function updateConvergenceSweeps(dt){
 
 function sweepDamage(){const S=GAME.abilities.sweep;return S.autoDamage*combatScale()*p.swpAutoPower*(1+S.widthDamageBonus*(p.sweepWidth/S.width-1))*(time<p.heatUntil?S.heatDamage:1);}
 function orbitalOrigin(){return{x:W/2+(W*.52-W/2)/cameraZoom,y:H/2+(18-H/2)/cameraZoom}}
-function resetOrbital(){
- // Steps run in the order the former wrapper layers ran.
- resetOrbitalBase();
- resetOrbitalAfterMoon();
-}
-function resetOrbitalBase(){clrWindup=0;clrBeam=null;clrClickAt=-10;swpAutoFx=drnAutoFx=swpAutoCount=drnAutoCount=0;autoTargets.length=0;p.autoSweep=false;p.autoDrone=false;const SA=GAME.abilities.sweep.auto;p.swpAutoCooldown=SA.cooldown;p.swpAutoPower=1;p.swpAutoLinks=SA.links;p.drnAutoCooldown=3;p.drnAutoPower=1;p.drnAutoLinks=1;swpAutoTimer=p.autoSweep?SA.firstDelay:0;drnAutoTimer=p.autoDrone?.2:0}
-function resetOrbitalAfterMoon(){p.drnCount=1;}
+
+function resetOrbital(){clrWindup=0;clrBeam=null;clrClickAt=-10;swpAutoFx=drnAutoFx=swpAutoCount=drnAutoCount=0;autoTargets.length=0;p.autoSweep=false;p.autoDrone=false;const SA=GAME.abilities.sweep.auto;p.swpAutoCooldown=SA.cooldown;p.swpAutoPower=1;p.swpAutoLinks=SA.links;p.drnAutoCooldown=3;p.drnAutoPower=1;p.drnAutoLinks=1;swpAutoTimer=p.autoSweep?SA.firstDelay:0;drnAutoTimer=p.autoDrone?.2:0;p.drnCount=1;}
+
 function drawOrbitalSweep(){
  if(!sweepEchoes.length&&!swpAutoFx)return;const o=orbitalOrigin(),z=1/cameraZoom;ctx.save();
  const budget=signalQuiet?8:18,step=Math.max(1,Math.ceil(sweepEchoes.length/budget));

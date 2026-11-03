@@ -95,7 +95,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 12 | `progression.js` | 5 | 7 | 0 |
 | 13 | `expansion.js` | 7 | 8 | 0 |
 | 14 | `camera.js` | 0 | 3 | 0 |
-| 15 | `cataclysm.js` | 4 | 11 | 0 |
+| 15 | `cataclysm.js` | 4 | 10 | 0 |
 | 16 | `power.js` | 2 | 6 | 0 |
 | 17 | `flourish.js` | 3 | 7 | 0 |
 | 18 | `drone.js` | 2 | 1 | 0 |
@@ -127,13 +127,13 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 44 | `hud-ring.js` | 20 | 28 | 0 |
 | 45 | `weapon-blk.js` | 5 | 11 | 0 |
 | 46 | `weapon-slc.js` | 6 | 11 | 0 |
-| 47 | `weapon-swp.js` | 9 | 20 | 0 |
+| 47 | `weapon-swp.js` | 9 | 18 | 0 |
 | 48 | `weapon-nam.js` | 11 | 25 | 0 |
 | 49 | `weapon-drn.js` | 8 | 18 | 0 |
 | 50 | `weapon-clr.js` | 7 | 18 | 0 |
 | 51 | `system-response.js` | 19 | 29 | 0 |
 | 52 | `system-world.js` | 31 | 47 | 0 |
-| 53 | `system-combat.js` | 7 | 21 | 0 |
+| 53 | `system-combat.js` | 7 | 19 | 0 |
 | 54 | `system-bosses.js` | 14 | 8 | 0 |
 | 55 | `system-saves.js` | 5 | 8 | 0 |
 | 56 | `system-ui.js` | 9 | 11 | 0 |
