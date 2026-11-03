@@ -55,7 +55,7 @@ function updateRing(dt){if(!p)return;processRingEffects(dt);auraClock-=dt;if(aur
 
 /* Eight ordinary families. Geometry and cadence have soft overflow conversion;
    activation/projectile counts have no build cap. */
-const COMPOUND_FAMILIES={force:['Force','Damage / width / reach'],multi:['Multiplicity','Activations / cadence'],precision:['Precision','Critical chance / critical damage']};
+const COMPOUND_FAMILIES={force:['PWR','Damage / width / reach'],multi:['Multiplicity','Activations / cadence'],precision:['Precision','Critical chance / critical damage']};
 const RING_CARDS=[];
 for(const weapon of RING_WEAPONS)for(const family of Object.keys(COMPOUND_FAMILIES))RING_CARDS.push({key:weapon+'_'+family,id:weapon+'_'+family,name:weapon+' '+COMPOUND_FAMILIES[family][0],nick:weapon+' '+COMPOUND_FAMILIES[family][0],weapon,family});
 for(const [id,name,description] of [['vitality','Vitality','Maximum health and regeneration.'],['plating','Plating','Percentage armor and flat damage reduction.'],['mobility','Mobility','Movement speed and a wider, stronger enemy-slowing field.'],['assimilation','Assimilation','Experience gained and collection reach.'],['fortune','Precognition','Better odds of valuable upgrade tiers.']])RING_CARDS.push({key:id,id,name,nick:name,family:id,description});

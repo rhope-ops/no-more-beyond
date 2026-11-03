@@ -40,7 +40,7 @@ function screenHeading(x,y){const dx=x-p.x,dy=y-p.y,sx=.866*(dx-dy),sy=.5*(dx+dy
 function awakenSpire(r,...args){if(designFinalBoss)return;const fresh=r&&!hives.has(hiveKey(r))&&!isSpentSpire(r);if(!r.mega&&!r.finalSpire&&!r.designSized){r.designSized=true;r.r*=.78;r.h*=.86;}if(!r.ringRidge&&!hives.has(hiveKey(r))&&!isSpentSpire(r)){const opening=args[0]===undefined?false:args[0];let h={r,opened:time,rise:0,broken:false,brokenAt:0,pulse:0,burst:opening?12:Math.min(80,28+Math.floor(kills*.08)),opening,crawlers:0,pending:0,hatchTimer:0};initSpireHull(h);hives.set(hiveKey(r),h);if(visible(r.x,r.y,r.h+100)){shake=Math.max(shake,opening?18:5);sfx('spireSpawn')}}const h=hives.get(hiveKey(r));if(h&&r.spawnRole==='boss'&&!h.siegeHull){h.hp=h.maxHp*=2;h.siegeHull=true;}
  // critical alerts (art-style §5a): a boss Spire releases its boss when it breaks open; a Mega Spire waking outside the ring
  if(fresh&&hives.has(hiveKey(r))){if(r.spawnRole==='boss'){const b=GAME.bosses[r.bossKind||0];NMBHUD.critical('BOSS SPAWN IMMINENT',(b?b.nick.toUpperCase():'BOSS')+' · '+screenHeading(r.x,r.y)+' · '+GAME.spires.riseTime.toFixed(0)+' S',true);}
-  else if(r.mega)NMBHUD.critical('MEGA SPIRE AWAKENED',screenHeading(r.x,r.y)+(r.x*r.x+r.y*r.y>RING.radius*RING.radius?' · OUTSIDE THE RING':''),false,GAME.palette.omni);}
+  else if(r.mega)NMBHUD.critical('MEGA NEEDLE AWAKENED',screenHeading(r.x,r.y)+(r.x*r.x+r.y*r.y>RING.radius*RING.radius?' · OUTSIDE THE RING':''),false,GAME.palette.omni);}
  return;}
 
 function drawCrawlers(){

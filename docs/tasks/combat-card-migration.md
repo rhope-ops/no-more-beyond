@@ -23,3 +23,24 @@ The exact card list above remains pending Claude review; no source/generated car
 ## Block 0.1 permanent-node ownership pass
 
 Existing schema-33 coefficients are now in `GAME.permanentNodes.gains`; no values or editor copy changed. Shared NAM mass/capture-named coefficients still implement the existing potency formula and remain subject to the NAM permanent-node review above. CLR shield-pressure coefficients also retain their current values; relocation does not approve new fracture behavior. See [node-gain audit](../audit/block-0-node-gains.md) for scope and remaining legacy review.
+
+## Block 0.4 label handoff (Claude only)
+
+The runtime registry, code-owned card fallbacks, Needle notice and existing
+family labels are migrated. Generated providers still supply the following
+player-visible old copy; coordinate the editor/face migration without changing
+ids, save keys or per-rank values:
+
+| Source / ids | Existing text to migrate |
+|---|---|
+| `data/cards.json`, `editor-copy.js`, `card-art.js`: `BLK`, `SLC`, `SWP`, `NAM`, `DRN`, `CLR` × `_force`, `_generation`, `_recurrence` (18 titles) | `<weapon> Force`, `<weapon> Generation`, `<weapon> Recurrence` → `<weapon> PWR`, `<weapon> GEN`, `<weapon> AUX`; BLK's displayed weapon name remains BMR. Preserve the existing internal suffixes. |
+| Same providers: `accumulation`, `accumulationLegend`, `arenaCollection` | `Accumulation`, `Distant Accumulation`, `Arena Accumulation` → `Acquisition`, `Distant Acquisition`, `Arena Acquisition`. |
+| `card-copy.js` collection entries | `Requires 5 Accumulation upgrades. Double the current experience collection radius. One acquisition.`; `Requires Distant Accumulation. Attract experience crystals across the entire arena until collected. One acquisition.`; `After 5 Accumulation upgrades, double collection radius.` Replace the family terminology only, preserving approved effects/values. |
+| `editor-copy.js` collection short/long text | `After 5 Accumulation upgrades, double EXP and NVN collection radius.` Replace the family terminology; retain the existing editor-authored numbers. |
+| `pyramid-data.js`: `utilityCollectionReach` | Existing description: `+10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.` Replace the old family name in the authored node data. |
+
+Legacy refund-only roster descriptions in `progression.js`, `ring.js` and
+`memory.js` are not displayed by the current schema-33 tree. Proper current
+node names Arrival Force, Terminal Force and Collapse Force match Appendix A
+and are not weapon-path names to replace. Current art lookup strings such as
+`shard`, `skitter` and `bulwark` remain compatibility-sensitive asset ids.

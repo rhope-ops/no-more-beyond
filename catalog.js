@@ -7,7 +7,7 @@ const GAME = {
   hud:{ring:{R:44,w:2.6,zoom:1.6,levelTextGap:12,V:[-100,0],N:[90,190],O:[25,65],L:[-160,-112],S:[-26,-4]},bubbleRatio:1.5,notices:{life:3,step:13,rightStart:23,leftStart:37},critical:{life:3.6,hold:1.5},damageArc:{life:1.1,gap:11,span:16,width:2.4},
     phases:[[0,'CONTACT'],[240,'ENCIRCLEMENT'],[480,'REVELATION'],[720,'DISCHARGE']]},
   enclosure:{nick:'The Enclosing Machine',radius:1280,wall:1380,revealAt:720,auraLimit:8,auraCell:256,shadowBudget:28,numberBudget:64},
-  compoundDraft:{families:['Force','Multiplicity','Precision','Vitality','Plating','Mobility','Assimilation','Precognition'],weaponVariants:16,sharedVariants:5,hybrids:4,mythics:6,legendaries:12,affinityPerCard:.2,affinityMaximum:3},
+  compoundDraft:{families:['PWR','Multiplicity','Precision','Vitality','Plating','Mobility','Assimilation','Precognition'],weaponVariants:16,sharedVariants:5,hybrids:4,mythics:6,legendaries:12,affinityPerCard:.2,affinityMaximum:3},
   commandAuras:{bossOnly:['Interdict'],nick:'Command Fields',ordinaryGap:[75,95],ordinaryNearbyLimit:2,hybridAt:480,kinds:['Anchor','Frenzy','Sanctum','Null'],sanctumBreakSeconds:5},
   camera:{nick:'Beyond View',dpsWindow:1.2,minZoom:.42,damageScale:500,zoomStrength:.6,peakDps:100000000,peakTime:720},
   swarmTuning:{speedMultiplier:1.3,separationGap:5,maximumCasts:8,clrAngle:40,clrMaxAngle:170},
@@ -153,18 +153,18 @@ const GAME = {
   ranks:['Standard','Numeral','Innumeral','Prime','Indivisible'],
   automation:{damage:.25,NAM:{radius:.55,reach:.5},SWP:{geometry:.6},DRN:{reach:.7},CLR:{reach:.65,arc:.7}},
   probes: [
-    {id:0,nick:'Shard',name:'Worker probe',weight:.44,unlock:0,radius:8,hp:20,speed:100,color:'#253335',role:'Relentless baseline pursuit'},
-    {id:1,nick:'Skitter',name:'Scout probe',weight:.34,unlock:0,radius:6,hp:14,speed:128,color:'#303735',role:'Small, faster pursuer'},
-    {id:2,nick:'Prism',name:'Armored probe',weight:.18,unlock:0,radius:11,hp:55,speed:74,color:'#3b3335',role:'Slow, durable body'},
-    {id:3,nick:'Watcher',name:'Command probe',weight:0,unlock:600,radius:40,hp:2100,speed:109,color:'#46343f',role:'Ten-minute command threat; does not end the run'},
-    {id:4,nick:'Seer',name:'Emitter probe',weight:.045,unlock:12,radius:9,hp:30,speed:90,color:'#322c42',role:'Ranged probe; circles and fires'},
-    {id:5,nick:'Dart',name:'Interceptor probe',weight:.16,unlock:20,radius:7,hp:22,speed:160,color:'#3c2b32',role:'Intermittent bursts of speed'}
+    {id:0,nick:'Shiver',name:'Worker probe',weight:.44,unlock:0,radius:8,hp:20,speed:100,color:'#253335',role:'Relentless baseline pursuit'},
+    {id:1,nick:'Scythe',name:'Scout probe',weight:.34,unlock:0,radius:6,hp:14,speed:128,color:'#303735',role:'Small, faster pursuer'},
+    {id:2,nick:'Monolith',name:'Armored probe',weight:.18,unlock:0,radius:11,hp:55,speed:74,color:'#3b3335',role:'Slow, durable body'},
+    {id:3,nick:'The Watcher',name:'Command probe',weight:0,unlock:600,radius:40,hp:2100,speed:109,color:'#46343f',role:'Ten-minute command threat; does not end the run'},
+    {id:4,nick:'Lancer',name:'Emitter probe',weight:.045,unlock:12,radius:9,hp:30,speed:90,color:'#322c42',role:'Ranged probe; circles and fires'},
+    {id:5,nick:'Vector',name:'Interceptor probe',weight:.16,unlock:20,radius:7,hp:22,speed:160,color:'#3c2b32',role:'Intermittent bursts of speed'}
   ],
   bosses:[{id:0,nick:'Breaker',hp:2200,speed:105,radius:38,role:'Locked crimson lane charge',windup:.95},{id:1,nick:'Crown',hp:2900,speed:48,radius:44,role:'Annular siege blast and radial emitters',windup:1.2},{id:2,nick:'Weaver',hp:2500,speed:67,radius:42,role:'Probe replication and converging red faultlines',windup:1.45}],
   probeHealth:{min:.75,max:1.3},
   elites:{nick:'Numeral',unlockKills:null,chance:.025,stepKills:120,chanceStep:.004,maxChance:.07,health:4,scale:1.35,threshold:5000,hold:10,smoothing:3,chancePerDoubling:.01},
-  spireTypes:[{nick:'Basalt Hive',type:-1,color:'#eb7842',shape:0},{nick:'Shard Foundry',type:0,color:'#8de5ce',shape:1},{nick:'Skitter Needle',type:1,color:'#dcdf7d',shape:2},{nick:'Prism Forge',type:2,color:'#e5a977',shape:3},{nick:'Dart Crucible',type:5,color:'#ed8172',shape:4}],
-  spires:{maxLive:24,liveEvery:45,healthSeconds:240,minimumSustain:18,rubbleSeconds:6,nick:'Hive',firstKillThreshold:25,baseThresholdStep:35,stepPerHive:15,riseTime:3,hatchInterval:.08,hatchBatch:40},
+  spireTypes:[{nick:'Basalt Hive',type:-1,color:'#eb7842',shape:0},{nick:'Shiver Foundry',type:0,color:'#8de5ce',shape:1},{nick:'Scythe Needle',type:1,color:'#dcdf7d',shape:2},{nick:'Prism Forge',type:2,color:'#e5a977',shape:3},{nick:'Vector Crucible',type:5,color:'#ed8172',shape:4}],
+  spires:{maxLive:24,liveEvery:45,healthSeconds:240,minimumSustain:18,rubbleSeconds:6,nick:'Needle',firstKillThreshold:25,baseThresholdStep:35,stepPerHive:15,riseTime:3,hatchInterval:.08,hatchBatch:40},
   upgradeNicks:{'Longer sweep':'SWP Reach','Broad sweep':'SWP Width','Orbital relay':'SWP Tempo','Longer slice':'SLC Reach','Wider incision':'SLC Width','Rapid convergence':'SLC Tempo','Heavy thought':'BMR Power','Nervous system':'BMR Tempo','Split intention':'BMR Split','Hollow point':'BMR Pierce','Longer stride':'Stride','Borrowed body':'Vitality','Gravity of grief':'Magnet','Quiet repair':'Regen','Bone lattice':'Armor','Cruel precision':'Crit','Long arc':'NAM Reach','Event horizon':'NAM Horizon','Fast reactor':'NAM Tempo','Critical mass':'NAM Power'}
 };
 

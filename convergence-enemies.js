@@ -68,8 +68,8 @@ function reactPrime(e,dt){
 
 
 function installConvergenceEnemies(){
- Object.assign(GAME.probes[0],{weight:.52,hp:25});Object.assign(GAME.probes[1],{weight:.20,role:'Fast encirclement; DRN counter'});Object.assign(GAME.probes[2],{nick:'Bulwark',name:'Shield probe',weight:.10,unlock:45,hp:75,role:'Directional shield protects units behind; CLR rapidly fractures the shield'});GAME.probes[3].weight=0;GAME.probes[4].weight=.025;GAME.probes[5].weight=.08;
- GAME.probes.push({id:6,nick:'Conclave',name:'Barrage probe',weight:.025,unlock:35,radius:10,hp:44,speed:94,color:'#382e32',role:'Clumped synchronized angular barrages; NAM counter'},{id:7,nick:'Battery',name:'Artillery probe',weight:.008,unlock:65,radius:13,hp:100,speed:66,color:'#dc354b',role:'Scattered locked red artillery positions; SWP counter'});
+ Object.assign(GAME.probes[0],{weight:.52,hp:25});Object.assign(GAME.probes[1],{weight:.20,role:'Fast encirclement; DRN counter'});Object.assign(GAME.probes[2],{nick:'Monolith',name:'Shield probe',weight:.10,unlock:45,hp:75,role:'Directional shield protects units behind; CLR rapidly fractures the shield'});GAME.probes[3].weight=0;GAME.probes[4].weight=.025;GAME.probes[5].weight=.08;
+ GAME.probes.push({id:6,nick:'Hierarch',name:'Barrage probe',weight:.025,unlock:35,radius:10,hp:44,speed:94,color:'#382e32',role:'Clumped synchronized angular barrages; NAM counter'},{id:7,nick:'Torrent',name:'Artillery probe',weight:.008,unlock:65,radius:13,hp:100,speed:66,color:'#dc354b',role:'Scattered locked red artillery positions; SWP counter'});
 
  
 

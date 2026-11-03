@@ -77,9 +77,9 @@ Finished lanes are listed in `docs/handoff-history.md`.
   Claude session can do this.
 
 ## Current task
-Block 0; branch `gpt/0-cleanup`; PR #13; origin/main `c201066` merged without history rewrite.
-Done: 0.1 gains; 0.2 safe folds/retained-boundary audit; 0.3 18 dead declarations and four orphan modules removed, CODEMAP current.
-Checks: smoke after each item; `b02e42c` EQUIVALENT; 56 combat checks; repeated giant collision equivalent; all 12 save fixtures equivalent.
-Next: 0.4 runtime labels, broad regression checks and final three alternating benchmark pairs against the branch base.
-Dead-code rescan/layers: zero removable results; five dynamic aliases retained. GitHub API via gh is Forbidden; Git fetch works.
-Equivalence reference remains `b02e42c`; gameplay values, generated card copy and release version unchanged.
+Block 0; branch `gpt/0-cleanup`; PR #13; code sub-items 0.1–0.4 complete, final block validation/performance pending.
+Done: 57 gains centralized, 97 dead calls retired, safe folds, 18 dead declarations/four orphan modules removed, runtime labels migrated.
+Checks: smoke/equiv per item; `b02e42c` EQUIVALENT; 56 combat checks; repeated collision and 12 save fixtures equivalent; labels fail-before/pass-after.
+Next: broad scenarios, final three alternating benchmark pairs, review brief, fetch/ancestry check and non-force push of this branch.
+Generated card/face copy is Claude's handoff in docs/tasks/combat-card-migration.md; no new design questions or provisional values. GitHub API via gh is Forbidden.
+Simulation equivalence reference remains `b02e42c`; current label commit is the UI reference; release version and gameplay values unchanged.
