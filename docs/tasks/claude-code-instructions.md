@@ -3,11 +3,11 @@
 Kept here so Tyler and the claude.ai session can version it. Created 2026-11-03.
 
 ## Why this lane exists
-The claude.ai session (Cowork) owns design, art, audio, cards, PR merges and deploys, and is the only one with the
-artifact tools (Card Editor, Visual Tuner, Music Desk, game page, Project docs). Long check runs there cost a full
-clone plus many tool calls per session. A Claude Code cloud session starts with the repo checked out, the test stack
-cached by the environment's setup script, and runs scripts end to end. So the claude.ai session writes a brief and
-hands it over; Claude Code runs it and reports in a PR.
+The claude.ai session (Cowork) is where Tyler talks design, reviews visuals, decides [OPEN] items and keeps the
+claude.ai Project (NMB Context). Execution-heavy work runs better here: the repo is checked out, the test stack is
+cached by the setup script, and each job is one focused session. Probe on 2026-11-03 confirmed this environment has
+`Artifact` (read/publish), `ArtifactData` (artifact databases) and `ArtifactComments`; it does **not** see the
+claude.ai Project or its docs. So the claude.ai session writes a brief; Claude Code executes it and reports in a PR.
 
 ## Environment
 - claude.ai/code, environment **NMB validation**: setup script = `tools/cloud-setup.sh` (paste the file). Network
@@ -22,15 +22,28 @@ hands it over; Claude Code runs it and reports in a PR.
 1. **Validation runs** on a branch, a PR or main: `tools/smoke.py`, `tools/equiv.py --ref <ref>`,
    `tools/equiv_scenarios.py`, `tools/bench.py` alternating pairs, `tools/drawprof.py`, `tools/screens.py`,
    `tools/music/mixlive.py`. Report in the PR (or a new `cc/<topic>` PR for main) with before/after numbers.
-2. **Delegated code changes** the claude.ai session specifies in a brief: refactors, tool work, perf fixes with a
-   measurable target, test coverage.
+2. **Delegated code changes** from a brief: refactors, tool work, perf fixes with a measurable target, tests.
 3. **GPT PR pre-review**: run the PR's checks and post the results as a PR comment so the claude.ai session can merge
    from the report instead of re-running everything.
+4. **Card sync** ("sync cards" in a brief): follow CLAUDE.md "Card sync" exactly, including the "Before sync" / "Sync:"
+   version documents. Code changes go to the `cc/` PR. Anything ambiguous, contradicting design.md or needing an
+   [OPEN] decision is listed in the PR, not decided.
+5. **Visual sync** ("sync visuals" in a brief): port `approvedParams` only, per CLAUDE.md; profile with
+   `tools/drawprof.py` before/after; never write to the tuner's database except to record what was ported.
+6. **Deploy**, only when the brief says Tyler asked for it, and only from `main` after the PR is merged: bump
+   `GAME.version` once in `catalog.js` (commit on a `cc/deploy-vNN` PR first if main doesn't have it), read the game
+   artifact first, publish every file `index.html` loads to the same URL, then load the published page and confirm
+   zero console errors and zero 404s. If a publish is refused because the artifact changed, merge onto the newer
+   version; **never force-publish**.
 
 ## What it does not do
-- No design decisions, card numbers, art/audio taste calls, or [OPEN] items: list candidates in the PR.
-- No artifact work (it has no access) and no deploys, version bumps or merges to `main`.
-- No edits in GPT's open branches. Lanes and git safety in `AGENTS.md` apply in full (never force-push).
+- No design decisions, card numbers it wasn't given, art/audio taste calls, or [OPEN] items: list candidates.
+- No artifact writes outside items 4 to 6 (Card Editor, Visual Tuner record-of-port, game deploy). No new artifacts
+  except preview pages a brief asks for.
+- No merges to `main` (the claude.ai session or Tyler merges), no edits in GPT's open branches. Lanes and git safety
+  in `AGENTS.md` apply in full (never force-push).
+- It can't read the claude.ai Project. Durable working rules it needs must be in the repo (CLAUDE.md, AGENTS.md,
+  this file).
 
 ## Branches and PRs
 - Branch `cc/<topic>` from current `main`; one PR per brief. Title starts with `CC:`.
