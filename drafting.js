@@ -138,5 +138,3 @@ function installDrafting(){
   // NOTE: unlike draftAllowed, no cap for vitality/plating/mobility/assimilation
 }
 function ringRank(id){return ({draft1:'utilityPossibility',draft2:'utilityRevision',draft3:'utilityErasure'})[id]?designNode(({draft1:'utilityPossibility',draft2:'utilityRevision',draft3:'utilityErasure'})[id]):0;}
-
-function siegeRankLimit(u){const c=GAME.families.rankCaps;return u.weapon?GAME.paths.ranks:({precision:c.precision,fortune:c.fortune,accumulation:c.accumulation}[u.family]??Infinity);}

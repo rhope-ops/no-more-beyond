@@ -5,7 +5,7 @@ function damageEnemy(e,amount,source=damageSource,x=p.x,y=p.y){
   if(e.indivisible&&source!=='cataclysm'){if(e.emerge>0)return 0;const key=ringSource(source);if(e.shieldHP>0){e.shieldHP=Math.max(0,e.shieldHP-amount);e.shieldLastHit=time;if(!e.shieldHP){e.designVulnerableUntil=time+8;e.shieldBrokenUntil=Infinity;sfx('bulwarkBreak');}else sfx('bulwarkHit');return 0;}amount*=3;if(time>=e.designVulnerableUntil){e.shieldHP=e.shieldMax;e.designVulnerableUntil=Infinity;return 0;}const taken=Math.min(e.hp,amount*criticalFactor(key));e.hp-=taken;damagePending+=taken;weaponTotals[weaponIndex(source)]+=taken;if(e.hp<=0)designFinalDefeated=true;return taken;}
   const before=e.hp,result=convergenceDamage(e,amount,source,x,y);if(source==='block'&&result>0)sfx('bmrHit');if(before>0&&e.hp<=0){responseUnlink(e);while(e.response.head)responseUnlink(e.response.head);}if(before>0&&e.hp<=0&&(e.prime||e.bossKind>=0)&&designDeaths.length<24)designDeaths.push({x:e.x,y:e.y,life:.8,radius:40+e.r});return result;
  }
-function ringManualCast(){}
+
 function updateMoonCasts(dt){updateConvergenceSweeps(dt);updateConvergenceAutos(dt);}
 function updateDps(dt){const before=displayDps;updateRelicDps(dt);displayDps=before+(dps-before)*(1-Math.exp(-dt/(dps>before?GAME.player.dpsRise:GAME.player.dpsFall)));}
 function update(dt){

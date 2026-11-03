@@ -84,12 +84,12 @@ function drawRocks(front){
   if(h&&(!h.broken||age<1.2)){ctx.strokeStyle='#4c56504a';ctx.lineWidth=2;ctx.beginPath();for(let j=0;j<5;j++){const a=j*2.399,rr=r.r*(1+rise*.3);ctx.moveTo(r.x+Math.cos(a)*rr,r.y+Math.sin(a)*rr);ctx.lineTo(r.x+Math.cos(a+.1)*rr*1.6,r.y+Math.sin(a+.1)*rr*1.6);}ctx.stroke();}
  }
 }
-function drawSpireWear(){}
+
 function hurtSpire(){return 0;}
 function initSpireHull(h){h.maxHp=h.hp=Infinity;h.pressure=0;h.lastDamage=-10;h.destroyed=false;indexSpireBody(h);}
 function updateCollisionRadii(){for(const r of rocks)r.collisionRadius=isSpentSpire(r)?0:spireHeight(r)<30?r.r*.28:r.r;}
-function updateDistantHives(){}
-function updateSpireHulls(){}
+
+
 function landingAltitude(){return drop>0?(H+180)*Math.pow(Math.max(0,drop/1.05),.82):0;}
 function drawLandingSky(){
  if(drop<=0&&impact<=0)return;const s=screenPoint(p.x,p.y);ctx.save();
@@ -148,7 +148,7 @@ function updateSiegeSwarm(dt){
  }
  return true;
 }
-function spawnConvergenceFormation(){return null;}
+
 // Enemy shots: one pass sorts visible shots into three paths (sniper streaks, pulse dots, other streaks), then each path
 // gets a soft halo stroke and a bright core stroke. Above GAME.presentation.hostileGlowLimit shots the halo is skipped:
 // it is a 2.6x-wide stroke, the main pixel cost at 4K with ~1,800 shots (FPS first; the red core stays).
@@ -175,7 +175,7 @@ function drawConvergenceHostiles(){
 const HEXDIR=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]],artilleryVolleys=[],artilleryDanger=new Map();
 let artilleryClock=0,artilleryVolleyId=0,artilleryLastAlert=0;
 function hexDist(q,r){return (Math.abs(q)+Math.abs(r)+Math.abs(q+r))/2}
-function artilleryReach(A){const step=A.hex*Math.sqrt(3);return{walk:Math.max(1,Math.floor(A.walkReach*p.speed*A.telegraph/step)),dash:Math.max(2,Math.floor((p.dashRange||GAME.abilities.slice.range)/step))}}
+
 const artilleryCellPool=[],artilleryVolleyPool=[];
 function resetResponseArtillery(){while(artilleryShells.length)artilleryCellPool.push(artilleryShells.pop());while(artilleryVolleys.length){const v=artilleryVolleys.pop();v.bats.length=v.batIds.length=0;artilleryVolleyPool.push(v);}artilleryClock=GAME.enemyCombat.artillery.interval;}
 function artilleryCell(v,x,y,duration){if(artilleryShells.length>=GAME.enemyCombat.artillery.cellLimit)return false;const s=artilleryCellPool.pop()||{};Object.assign(s,{x,y,radius:GAME.enemyCombat.artillery.hex,age:0,duration,hit:false,volley:v.id});artilleryShells.push(s);return true;}

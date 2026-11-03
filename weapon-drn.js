@@ -24,9 +24,9 @@ function updateDrone(dt){
  if(autoEnabled('DRN')){p.microTick=(p.microTick||0)+dt;if(p.microTick>=GAME.abilities.drone.micro.tick){designDroneDamage(p.microTick,true);p.microTick=0;}}
  designIntercept();
 }
-function drawAutoDrone(){}
 
-function drawConvergenceDronePreview(){}
+
+
 
 function drawDrone(){
  if(!p)return;const D=GAME.abilities.drone,modes=[];if(hasWeapon('DRN')&&droneLife<=0)modes.push([D.sniper.orbit,time*D.sniper.spin,1,.8,false]);if(droneLife>0)modes.push([wallRadius(),droneAngle,p.drnMythic?D.mythicRings:1,1]);if(p.designClosingLife>0)modes.push([wallRadius()*p.designClosingLife/D.convergentOrbit.life,droneAngle,1,1]);if(autoEnabled('DRN'))modes.push([wallRadius()*D.micro.radius/(p.designOrbitRadius||1),-time*D.micro.spin,1,D.micro.drawScale]);const z=1/cameraZoom;

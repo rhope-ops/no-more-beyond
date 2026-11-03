@@ -9,7 +9,7 @@ function designCLR(strength=1,auto=false,direction=null){
  const C=GAME.abilities.path,d=direction||clrDirection(),s=Math.max(C.minStrength,Math.min(1,strength)),range=p.pathRange*s,half=clrHalfAngle(),amount=p.pathDamage*combatScale()*(C.baseDamage+(1-C.baseDamage)*s)*castFactor(false),x=p.x,y=p.y;
  hitCone(x,y,d.x,d.y,range,half,amount,'clr');clrBeam={a:{x,y},b:{x:x+d.x*range,y:y+d.y*range},ux:d.x,uy:d.y,range,half,width:p.pathWidth,life:C.beamLife,duration:C.beamLife};p.pathCd=p.pathCooldown;
  const A=C.aftershock,repeats=p.clrMythic?C.mythicRepeats:0;for(let i=0;i<Math.min(A.limit,p.clrAftershocks||0)+repeats;i++)scheduleCast({type:'cone',x,y,ux:d.x,uy:d.y,range,half,damage:amount*(i<repeats?1:A.damage),auto:false,delay:A.delay*(i+1)});
- const L=C.pressureLance;if(s>=L.fullCharge&&designNode('clrPressureLance'))hitSegment(x,y,x+d.x*range*L.length,y+d.y*range*L.length,L.width,amount*L.damage,'clr');ringManualCast('CLR');sfx('clrRelease');return true;
+ const L=C.pressureLance;if(s>=L.fullCharge&&designNode('clrPressureLance'))hitSegment(x,y,x+d.x*range*L.length,y+d.y*range*L.length,L.width,amount*L.damage,'clr');sfx('clrRelease');return true;
 }
 function drawCLR(){
  if(!clrBeam)return;const b=clrBeam,t=1-b.life/b.duration,a=Math.atan2(b.uy,b.ux),r=b.range*Math.min(1,.08+t*6),z=1/cameraZoom;

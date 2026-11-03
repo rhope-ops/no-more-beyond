@@ -77,9 +77,9 @@ Finished lanes are listed in `docs/handoff-history.md`.
   Claude session can do this.
 
 ## Current task
-Block 0; branch `gpt/0-cleanup`; PR #13; origin/main `c201066` merged without rewriting history.
-Done: 0.1 gains reviewed/centralized/retired; 0.2 four safe helper folds and explicit reasons for every retained boundary.
-Checks: SMOKE PASS after each item; `b02e42c` EQUIVALENT (`1db105cf94086246`); 56 combat checks PASS; 96-node comparison stable/equivalent.
-Next: 0.3 dead functions/files sweep, 0.4 runtime labels, then final three alternating benchmark pairs against `c64de69`.
-Preliminary performance rewrite was replaced with minimal edits; final benchmark still required. GitHub API via gh is Forbidden; Git fetch works.
-Equivalence reference remains `b02e42c`; no gameplay tuning values, generated card copy or release version changed.
+Block 0; branch `gpt/0-cleanup`; PR #13; origin/main `c201066` merged without history rewrite.
+Done: 0.1 gains; 0.2 safe folds/retained-boundary audit; 0.3 18 dead declarations and four orphan modules removed, CODEMAP current.
+Checks: smoke after each item; `b02e42c` EQUIVALENT; 56 combat checks; repeated giant collision equivalent; all 12 save fixtures equivalent.
+Next: 0.4 runtime labels, broad regression checks and final three alternating benchmark pairs against the branch base.
+Dead-code rescan/layers: zero removable results; five dynamic aliases retained. GitHub API via gh is Forbidden; Git fetch works.
+Equivalence reference remains `b02e42c`; gameplay values, generated card copy and release version unchanged.

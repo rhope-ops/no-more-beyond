@@ -74,7 +74,7 @@ def statement_end(t, i):
 
 def js_files():
     files = [p for p in ROOT.glob('*.js')] + list(ROOT.glob('*.mjs'))
-    return [p for p in files if p.name not in ('card-art.js', 'bench.js')]
+    return files  # Include benchmark/art consumers so their callbacks are not false positives.
 
 
 def all_source(exclude=None):

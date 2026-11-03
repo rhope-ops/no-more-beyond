@@ -122,7 +122,7 @@ function drawRingGroundFX(){drawRingShadows();drawRingAuras();for(let i=0,step=M
 
 
 
-function buildRingFinale(){if(ringFinalArt)return;ringFinalArt=document.createElement('canvas');ringFinalArt.width=ringFinalArt.height=1024;const g=ringFinalArt.getContext('2d');g.translate(512,512);g.scale(.31,.31);g.save();g.beginPath();g.arc(0,0,RING.radius,0,Math.PI*2);g.clip();g.fillStyle=g.createPattern(buildRegolith(),'repeat');g.fillRect(-RING.radius,-RING.radius,RING.radius*2,RING.radius*2);g.restore();g.drawImage(ringArt[3],-1500,-1500,3000,3000);g.strokeStyle='#81bdb6';g.lineWidth=8;g.beginPath();g.arc(0,0,1240,0,Math.PI*2);g.stroke();}
+
 
 
 function ringIcon(key){const paths={BLK:'M4 8h16v8H4z M8 5v3 M12 5v3 M16 5v3',SLC:'M5 18L19 4 M9 4h10v10 M4 20l4-1-3-3z',SWP:'M3 4h18 M12 4v5 M6 20l6-11 6 11 M3 20h18',NAM:'M12 3v4 M12 17v4 M3 12h4 M17 12h4 M8 8l8 8 M16 8l-8 8',DRN:'M12 3l8 9-8 9-8-9z M7 12h10 M12 7v10',CLR:'M4 12l16-8 M4 12l16 8 M8 10v4 M13 7v10 M18 5v14'};return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(paths[key]||'M5 5h14v14H5z M9 9h6v6H9z')+'"/></svg>';}

@@ -73,7 +73,7 @@ function castConvergenceNAM(manual=false){
   const angle=i*M.angle,r=i?Math.min(p.nabRadius*M.maxRadius,Math.sqrt(i)*p.nabRadius*M.step):0,q={x:base.x+Math.cos(angle)*r,y:base.y+Math.sin(angle)*r};
   const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d>range){q.x=p.x+dx/d*range;q.y=p.y+dy/d*range;}if(spawnNam(q,false))fired++;
  }
- if(fired){p.nabCd=p.nabCooldown;p.accretionCharge=0;ringManualCast('NAM');sfx('namThrow');nvnPay('NAM');}
+ if(fired){p.nabCd=p.nabCooldown;p.accretionCharge=0;sfx('namThrow');nvnPay('NAM');}
  return fired;
 }
 function detonateNab(){const n=nab;if(!n)return;const final=!p.namMythic||n.cycle>=GAME.abilities.nab.mythic.cycles,radius=namExplosionRadius(n),damage=namExplosionDamage(n);detonateConvergenceNAM();if(final&&designNode('namTidalWake')){const T=GAME.abilities.nab.tidalWake;hitCircle(n.b.x,n.b.y,radius*T.radius,damage*T.damage,'nab');}}

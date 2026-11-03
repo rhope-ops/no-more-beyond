@@ -95,17 +95,7 @@ function selectConvergenceTargets(kind,count,range,x=p.x,y=p.y){
 
 
 
-function updateConvergenceAutos(dt){
- let used=automaticBurstUsed;for(const k of convergenceAutos){if(!autoEnabled(k))continue;p.autoTimers[k]-=dt;if(p.autoTimers[k]>0||used)continue;let ok=false;
-  if(k==='NAM')ok=castConvergenceNAM(false)>0;
-  if(k==='SWP')ok=convergenceSweepVolley(false)>0;
-  if(k==='DRN')ok=convergenceHunter();
-  if(k==='CLR'){const target=selectConvergenceTargets('hp',1,p.pathRange*.65)[0];if(target){const dx=target.x-p.x,dy=target.y-p.y,d=Math.hypot(dx,dy)||1;ok=fireCLR(1,true,{x:dx/d,y:dy/d});}}
-  p.autoTimers[k]=ok?(k==='DRN'?Math.max(.65,p.drnCooldown*.18):p[ringTempo[k]]):.25;if(ok)used=true;
- }
- if(autoEnabled('SWP')&&p.swpPriority){p.priorityTimer-=dt;if(p.priorityTimer<=0&&!used){const ok=triggerAutoSweep();p.priorityTimer=ok?p.sweepCooldown*1.6:.3;if(ok)used=true;}}
- automaticBurstUsed=used;
-}
+
 
 
 
