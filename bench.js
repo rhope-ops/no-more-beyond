@@ -9,9 +9,9 @@
   const hash = typeof location !== 'undefined' ? location.hash : '';
   // Keyboard entry (works where the page address can't be edited, e.g. inside claude.ai):
   // Shift+B runs every scenario; Shift+1..4 runs one. The page reloads into the benchmark.
-  const BENCH_KEYS = { B: '#bench', '!': '#bench=swarm-1500', '@': '#bench=swarm-4000', '#': '#bench=bmr-4000', '$': '#bench=arsenal-4000' };
+  const BENCH_KEYS = { B: '#bench', '!': '#bench=swarm-1500', '@': '#bench=swarm-4000', '#': '#bench=bmr-4000', '$': '#bench=arsenal-4000', '%': '#bench=mixed-4000' };
   addEventListener('keydown', e => {
-    const target = e.shiftKey && (BENCH_KEYS[e.key] || BENCH_KEYS[{ Digit1: '!', Digit2: '@', Digit3: '#', Digit4: '$' }[e.code]]);
+    const target = e.shiftKey && (BENCH_KEYS[e.key] || BENCH_KEYS[{ Digit1: '!', Digit2: '@', Digit3: '#', Digit4: '$', Digit5: '%' }[e.code]]);
     if (!target) return;
     e.preventDefault(); location.hash = target; location.reload();
   }, true);
@@ -32,6 +32,8 @@
     { id: 'swarm-4000', enemies: 4000, fire: false, arsenal: false, label: '4,000 probes, idle' },
     { id: 'bmr-4000', enemies: 4000, fire: true, arsenal: false, label: '4,000 probes, BMR firing' },
     { id: 'arsenal-4000', enemies: 4000, fire: true, arsenal: true, label: '4,000 probes, BMR firing, all weapons owned' },
+    // Every runtime family (no bosses), ~3% elites and ~0.5% primes, so Hierarch links, external NVN and overlays are in the frame.
+    { id: 'mixed-4000', enemies: 4000, fire: true, arsenal: true, mixed: true, label: '4,000 mixed families + elites, all weapons owned' },
   ];
   const WARMUP = 3, MEASURE = 15; // seconds
   const pick = hash.split('=')[1];
@@ -65,7 +67,12 @@
     for (let i = 0; i < s.enemies; i++) {
       makeEnemy();
       const e = enemies.at(-1), a = i * 2.399, r = 260 + Math.sqrt(i / s.enemies) * 900;
-      Object.assign(e, { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r, emerge: 0, hp: 1e9, maxHp: 1e9 });
+      Object.assign(e, { x: p.x + Math.cos(a) * r, y: p.y + Math.sin(a) * r, emerge: 0 });
+      if (s.mixed && typeof configureProbe === 'function') {
+        const ids = GAME.probes.filter(d => d.id !== 3).map(d => d.id), q = Math.random();
+        configureProbe(e, ids[i % ids.length], q < 0.03, q > 0.995);
+      }
+      Object.assign(e, { hp: 1e9, maxHp: 1e9 });
     }
     if (typeof rebuildEnemyGrid === 'function') rebuildEnemyGrid();
     mouse.down = s.fire;
@@ -125,5 +132,6 @@
     show(`NMB BENCH  v${meta.version}  ${meta.viewport} @${meta.dpr}x\n${rows.join('\n')}\n\nCompare only against runs on this device and browser.`);
   }
 
-  addEventListener('load', () => setTimeout(next, 500));
+  // Start only after probes and terrain warm-up finish; otherwise chunk bakes land inside the measurement (v52/Block 0 finding).
+  addEventListener('load', () => { const go = () => setTimeout(next, 500); if (window.NMBLoad && NMBLoad.after) NMBLoad.after(['probes', 'terrain', 'terrain-detail']).then(go); else go(); });
 })();

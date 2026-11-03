@@ -12,7 +12,8 @@ const clamp=(v,a,b)=>v<a?a:v>b?b:v,BOSSP={facet:1};
 function hexRgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const v=parseInt(h,16);return[v>>16&255,v>>8&255,v&255]}
 function rgbHex(r,g,b){return'#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('')}
 function mixHex(a,b,t){const A=hexRgb(a),B=hexRgb(b);return rgbHex(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,A[2]+(B[2]-A[2])*t)}
-function rgba(h,a){const c=hexRgb(h);return`rgba(${c[0]},${c[1]},${c[2]},${a})`}
+const RGB_CACHE=new Map(),RGBA_CACHE=new Map();
+function rgba(h,a){const q=a<=0?0:a>=1?256:Math.round(a*256),k=h+'|'+q;let v=RGBA_CACHE.get(k);if(v)return v;let c=RGB_CACHE.get(h);if(!c){c=hexRgb(h);RGB_CACHE.set(h,c)}v=`rgba(${c[0]},${c[1]},${c[2]},${(q/256).toFixed(4)})`;if(RGBA_CACHE.size>4096)RGBA_CACHE.clear();RGBA_CACHE.set(k,v);return v}
 /* ---------- enemy shape kit (ported from the Visual Tuner, previews/tuner/b-core.js): symmetric, acute, every part attached ---------- */
 function poly(g,pts){g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath()}
 function facet(g,pts,fill,stroke,lw){poly(g,pts);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}}
@@ -108,18 +109,36 @@ const glowStamps=new Map();
 function glow(g,x,y,r,col,a){if(a<=0||r<=0)return;let c=glowStamps.get(col);if(!c){c=mk(64,64);const q=c.getContext('2d'),gr=q.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,rgba(col,.9));gr.addColorStop(.35,rgba(col,.35));gr.addColorStop(1,rgba(col,0));q.fillStyle=gr;q.fillRect(0,0,64,64);glowStamps.set(col,c)}
   const o=g.globalCompositeOperation,al=g.globalAlpha;g.globalCompositeOperation='lighter';g.globalAlpha=al*Math.min(1,a);g.drawImage(c,x-r,y-r,r*2,r*2);g.globalCompositeOperation=o;g.globalAlpha=al}
 function haloEye(g,x,y,rs,lw,t,L){const s=ST(),c=P();if(rs<3){g.fillStyle=c.nvn;g.fillRect(x-1,y-1,2,2);return}
-  const pul=1+s.hgPulse*Math.sin(t*(.3+s.hgRate*L)*TAU),a=Math.min(1,(s.hgBase+s.hgPer*L)*pul),w=rs*s.haloSize*(1+s.hgSize*L)*.95,h=w*.42,lwd=Math.max(.9,lw*.85);
+  haloEyeAt(g,x,y,rs,lw,L,haloAlpha(t,L))}
+function haloAlpha(t,L){const s=ST(),pul=1+s.hgPulse*Math.sin(t*(.3+s.hgRate*L)*TAU);return Math.min(1,(s.hgBase+s.hgPer*L)*pul)}
+function haloEyeAt(g,x,y,rs,lw,L,a){const s=ST(),c=P(),w=rs*s.haloSize*(1+s.hgSize*L)*.95,h=w*.42,lwd=Math.max(.9,lw*.85);
   glow(g,x,y,rs*(1.2+s.hgSize*L*3),c.nvn,Math.min(.9,a*s.haloGlow));const E=[[x-w,y],[x-w*.38,y-h],[x+w*.38,y-h],[x+w,y],[x+w*.38,y+h],[x-w*.38,y+h]];
   g.save();g.lineJoin='miter';g.miterLimit=12;poly(g,E);g.fillStyle=rgba(c.nvn,a*.14);g.fill();g.strokeStyle=rgba(c.nvn,a);g.lineWidth=lwd;g.stroke();
   g.beginPath();for(const k of[-1,-.45,0,.45,1]){const bx=x+k*w*.42,by=y-h*(1-Math.abs(k)*.15);g.moveTo(bx,by-h*.2);g.lineTo(bx+k*w*.12,by-h*(.75+.25*(1-Math.abs(k))))}g.strokeStyle=rgba(c.nvn,a*.8);g.lineWidth=lwd*.8;g.stroke();
   const ir=h*.8;poly(g,[[x,y-ir],[x+ir*.8,y],[x,y+ir],[x-ir*.8,y]]);g.fillStyle=rgba(c.nvnText,a*.9);g.fill();g.fillStyle=rgba(c.danger,Math.min(1,a+.2));poly(g,[[x,y-ir*.8],[x+ir*.16,y],[x,y+ir*.8],[x-ir*.16,y]]);g.fill();glow(g,x,y,w*1.1,c.nvn,a*.35);g.restore()}
+
+/* Overlay stamps (v53, FPS): the Hierarch eye-halo and the external-NVN glow+seam were ~0.25 ms each per frame as live paths/glows
+   (mixed-4000: 12.4 ms for 48 overlays at 1.5x). Each is baked once per (size step, links/fill step) at alpha 1 and drawn as one image
+   with globalAlpha = the live pulse/fill alpha. Size steps are 2^(1/4) apart (<= 9% rescale); the cache is bounded. */
+const STAMPS=new Map();
+function stampKey(kind,rs,step){const b=Math.round(Math.log2(Math.max(2,rs))*4);return[kind+b+'|'+step,Math.pow(2,b/4)]}
+function stamp(kind,rs,step,bake){const[k,ref]=stampKey(kind,rs,step);let o=STAMPS.get(k);if(!o){if(STAMPS.size>192)STAMPS.clear();const d=(typeof dpr!=='undefined'&&dpr)||1;o=bake(ref*d);o.ref=ref*d;o.d=d;STAMPS.set(k,o)}return o}
+function drawStamp(g,o,x,y,rs,alpha){if(alpha<=0)return;const k=rs/(o.ref/o.d)/o.d,al=g.globalAlpha;g.globalAlpha=al*Math.min(1,alpha);g.drawImage(o.c,x-o.ax*k,y-o.ay*k,o.c.width*k,o.c.height*k);g.globalAlpha=al}
+const LINK_STEPS=[0,1,2,3,4,6,8,12,16,24,32,48,64,96];
+function linkStep(L){let i=0;while(i<LINK_STEPS.length-1&&LINK_STEPS[i+1]<=L)i++;return i}
+function bakeHalo(R,L){const s=ST(),lw=Math.max(.9,R*.16),ext=R*(1.2+s.hgSize*L*3)+4,wv=R*s.haloSize*(1+s.hgSize*L)*.95*1.1+4,half=Math.ceil(Math.max(ext,wv)),c=mk(half*2,half*2),g=c.getContext('2d');
+  haloEyeAt(g,half,half,R,lw,L,1);return{c,ax:half,ay:half}}
+function bakeNvn(R,f){const s=ST(),c0=P(),half=Math.ceil(R*2.6+4),hgt=Math.ceil(R*2.6+4),c=mk(half*2,hgt*2),g=c.getContext('2d'),lw=Math.max(.9,R*.16),a=f*s.core,x=half,cy=hgt;
+  glow(g,x,cy,R*2.4,c0.nvn,a*.45);glow(g,x,cy,R*1.1,c0.nvnText,a*.35);g.strokeStyle=rgba(c0.nvnText,Math.min(1,a));g.lineWidth=Math.max(.8,lw*.8);g.beginPath();g.moveTo(x,cy-R*1.1);g.lineTo(x,cy+R*.9);g.stroke();
+  return{c,ax:half,ay:hgt}}
+let MOTE=null;function mote(){if(!MOTE){MOTE=mk(16,16);const g=MOTE.getContext('2d');g.fillStyle=P().nvnText;g.beginPath();g.moveTo(8,0);g.lineTo(13.6,8);g.lineTo(8,16);g.lineTo(2.4,8);g.closePath();g.fill()}return MOTE}
 // one enemy's overlays. x,y = ground point (sprite anchor) in px; rs = body radius in px; st = {rank, links, nvn (0-1), shield (0-1), hierarch, height}
 function enemyOverlay(g,x,y,rs,t,st){const s=ST(),c=P(),cy=y-rs*1.5,lw=Math.max(.9,rs*.16);
-  if(st.nvn>.02){const a=st.nvn*s.core;glow(g,x,cy,rs*2.4,c.nvn,a*.45);glow(g,x,cy,rs*1.1,c.nvnText,a*.35);g.strokeStyle=rgba(c.nvnText,Math.min(1,a));g.lineWidth=Math.max(.8,lw*.8);g.beginPath();g.moveTo(x,cy-rs*1.1);g.lineTo(x,cy+rs*.9);g.stroke();
-    const n=Math.round(st.nvn*s.motes);for(let i=0;i<n;i++){const ph=((t*s.moteSpeed+i/n+x*.013)%1+1)%1,mx=x+Math.sin(i*2.4+t*1.3)*rs*.9,my=cy-ph*rs*2.6,ms=Math.max(1,rs*.1);g.fillStyle=rgba(c.nvnText,1-ph);g.beginPath();g.moveTo(mx,my-ms);g.lineTo(mx+ms*.7,my);g.lineTo(mx,my+ms);g.lineTo(mx-ms*.7,my);g.closePath();g.fill()}}
+  if(st.nvn>.02){const f=Math.min(8,Math.max(1,Math.round(st.nvn*8)));drawStamp(g,stamp('n',rs,f,R=>bakeNvn(R,f/8)),x,cy,rs,1);
+    const n=Math.round(st.nvn*s.motes),M=mote(),ms=Math.max(1,rs*.1),al=g.globalAlpha;for(let i=0;i<n;i++){const ph=((t*s.moteSpeed+i/n+x*.013)%1+1)%1,mx=x+Math.sin(i*2.4+t*1.3)*rs*.9,my=cy-ph*rs*2.6;g.globalAlpha=al*(1-ph);g.drawImage(M,mx-ms*.7,my-ms,ms*1.4,ms*2)}g.globalAlpha=al}
   if(st.shield>.02){const a=st.shield*s.shell,gl=Math.pow(Math.max(0,Math.sin(t*1.6+x*.02+y*.013)),8),rx=rs*1.25,ry=rs*1.9;g.save();g.strokeStyle=rgba(s.shieldCol,Math.min(1,a));g.lineWidth=Math.max(1,lw*.9);g.beginPath();g.ellipse(x,cy-rs*.2,rx,ry,0,0,TAU);g.stroke();g.globalCompositeOperation='lighter';g.strokeStyle=rgba('#ffffff',a*(.2+gl*.8));g.beginPath();g.ellipse(x,cy-rs*.2,rx,ry,0,Math.PI*1.1,Math.PI*1.5);g.stroke();g.restore();glow(g,x,cy,rs*1.7,s.shieldCol,a*.18)}
   if(st.rank>=2&&!st.hierarch){const rim=st.rim||c.bone,sp=t*(st.rank>=3?s.ringSpeed3:s.ringSpeed2),nT=st.rank>=3?s.ringTicks3:s.ringTicks2;orbitHalf(g,x,y-rs*.6,rs*2.1,rs*.95,rgba(rim,s.ringAlpha*.6),lw*.7,true,sp,nT);orbitHalf(g,x,y-rs*.6,rs*2.1,rs*.95,rgba(rim,s.ringAlpha),lw*.7,false,sp,nT)}
-  if(st.hierarch)haloEye(g,x,y-rs*(st.height||2.4)*(1+s.haloLift)-rs*.6,rs,lw,t,st.links||0)}
+  if(st.hierarch){const hy=y-rs*(st.height||2.4)*(1+s.haloLift)-rs*.6,L=st.links||0;if(rs<3)haloEye(g,x,hy,rs,lw,t,L);else{const i=linkStep(L);drawStamp(g,stamp('h',rs,i,R=>bakeHalo(R,LINK_STEPS[i])),x,hy,rs,haloAlpha(t,L))}}}
 
 /* Probe atlas in the game's contract: atlas[type][dir*4+frame] canvases with anchor and render metrics.
    Probes are symmetric, so all twelve directions share one bake per frame. */
@@ -193,5 +212,5 @@ function drawBoss(g,kind,r,clock){
 
 /* ---------- Terrain: Ashen relic (chosen) — rocky basalt with buried machinery; baked once, tileable ---------- */
 
-return{glow,enemyOverlay,buildProbeAtlas,drawProbe,drawPlayer,drawSpire,drawBoss,familyOf,eyes,orbitHalf,rgba,mixHex,hexRgb};
+return{glow,enemyOverlay,haloEye,stamp,drawStamp,bakeHalo,bakeNvn,linkStep,LINK_STEPS,haloAlpha,buildProbeAtlas,drawProbe,drawPlayer,drawSpire,drawBoss,familyOf,eyes,orbitHalf,rgba,mixHex,hexRgb};
 })();

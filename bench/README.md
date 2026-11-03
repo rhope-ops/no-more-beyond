@@ -8,6 +8,7 @@
 | `swarm-4000` | 4,000 probes, player idle |
 | `bmr-4000` | 4,000 probes, BLK firing continuously (targets the known FPS regression) |
 | `arsenal-4000` | 4,000 probes, BLK firing, all weapons owned |
+| `mixed-4000` | 4,000 probes of every non-boss family (~3% elite, ~0.5% prime), BLK firing, all weapons owned (Shift+5) |
 
 Each scenario: 3 s warm-up, 15 s measured. Probes are invulnerable and the population is held constant, so runs differ only by code. Adaptive resolution and cosmetic shedding are frozen during measurement.
 

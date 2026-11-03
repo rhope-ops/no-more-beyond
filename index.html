@@ -1,13 +1,15 @@
 <!doctype html><html><head><link rel="icon" href="data:,"><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body><style>#nmb-load{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:7px;font:600 10px NMB,Arial,sans-serif;letter-spacing:3px;color:#9fb7bd;pointer-events:none;transition:opacity .45s}#nmb-load i{display:block;width:180px;height:2px;background:#16242a}#nmb-load b{display:block;height:100%;width:0;background:#41e6ff;box-shadow:0 0 6px #41e6ff88;transition:width .25s}#nmb-load.done{opacity:0}</style>
 <div id="nmb-load" role="status" aria-live="polite"><span id="nmb-load-text">LOADING</span><i><b id="nmb-load-fill"></b></i></div>
 <script>/* Minimal load bar: shows what is loading right now. NMBLoad.begin/end/track/step; hidden when nothing is pending. */
-window.NMBLoad=(()=>{const tasks=new Map();let total=0,done=0;
+window.NMBLoad=(()=>{const tasks=new Map(),ended=new Set(),waiters=[];let total=0,done=0;
 function render(){const e=document.getElementById('nmb-load');if(!e)return;if(!tasks.size){e.classList.add('done');return}e.classList.remove('done');document.getElementById('nmb-load-text').textContent=[...tasks.values()].pop();document.getElementById('nmb-load-fill').style.width=(total?Math.round(done/total*100):0)+'%'}
 function begin(id,label){if(!tasks.has(id)){tasks.set(id,label);total++}render()}
-function end(id){if(tasks.delete(id)){done++;if(!tasks.size)setTimeout(()=>{if(!tasks.size){total=done=0}},500)}render()}
+function end(id){ended.add(id);for(let i=waiters.length-1;i>=0;i--)if(waiters[i].ids.every(k=>ended.has(k))){waiters[i].r();waiters.splice(i,1)}if(tasks.delete(id)){done++;if(!tasks.size)setTimeout(()=>{if(!tasks.size){total=done=0}},500)}render()}
 function track(id,label,promise){if(!promise)return promise;begin(id,label);Promise.resolve(promise).finally(()=>end(id));return promise}
 function step(id,label,fn){begin(id,label);return new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0))).then(()=>{try{fn()}finally{end(id)}})}
-return{begin,end,track,step}})();
+// resolves once every listed step has finished (bench waits for terrain warm-up so bakes never land in a measurement)
+function after(ids){return new Promise(r=>{if(ids.every(k=>ended.has(k)))r();else waiters.push({ids,r})})}
+return{begin,end,track,step,after}})();
 NMBLoad.begin('scripts','LOADING SYSTEMS');
 addEventListener('load',async()=>{NMBLoad.end('scripts');
  await NMBLoad.step('probes','BUILDING PROBES',()=>{if(typeof buildRelicProbes==='function'&&typeof projectedAtlas!=='undefined'&&!projectedAtlas.length)buildRelicProbes()});

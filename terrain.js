@@ -175,12 +175,27 @@ function cfg(){const T=GAME.terrain;return{key:T.biome,p:T[T.biome]}}
 function prepare(){const{key,p}=cfg();if(!LANDMARKS[key]||!p)return null;RA=(typeof RING!=='undefined'&&RING.radius)||RA;return getWorld(key,p)}
 function machAlpha(p,zoom,time){const T=GAME.terrain,zn=clamp((T.zoomNear-zoom)/(T.zoomNear-T.zoomFar),0,1),tn=clamp(time/900,0,1);return clamp(p.machBase+p.machZoom*Math.pow(zn,1.5)+p.machRun*tn,0,p.machMax)}
 /* world-space draw: caller has the floor's iso transform set; (x0,y0)-(x1,y1) is the visible world box */
-function draw(g,x0,y0,x1,y1,zoom,time){const w=prepare();if(!w)return false;const p=w.p,a=machAlpha(p,zoom,time),T=GAME.terrain;
-  const budget={n:T.bakesPerFrame};let list=[],miss=false;
-  if(zoom>=.55){for(let y=Math.floor(y0/CH);y<=Math.floor(y1/CH);y++)for(let x=Math.floor(x0/CH);x<=Math.floor(x1/CH);x++){if(Math.hypot(Math.max(Math.abs(x*CH+CH/2)-CH/2,0),Math.max(Math.abs(y*CH+CH/2)-CH/2,0))>RA+300)continue;const c=chunk0(w,x,y,budget);if(c)list.push(c);else miss=true}}
-  if(zoom<.55||miss)list=w.lod1;for(const c of list)g.drawImage(c.b,c.x0,c.y0,c.span,c.span);
-  if(a>.02){const al=g.globalAlpha;g.globalAlpha=al*a;for(const c of list)g.drawImage(c.m,c.x0,c.y0,c.span,c.span);g.globalAlpha=al}
+// Lowest layer first: the mean ground colour (seams never show the black page), then each visible near chunk, or the matching
+// sub-rectangle of the LOD1 bake while that chunk is still missing, so a pending bake changes one tile, never the whole floor.
+// Chunks overlap by `seam` world units to hide anti-aliased edges. Spare bake budget pre-bakes one ring ahead of the view.
+function lod1Tile(w,x0,y0,span,layer){const L=w.lod1,sp=1024,i=(Math.floor(y0/sp)+2)*4+Math.floor(x0/sp)+2,c=L[i];if(!c||x0<-2048||y0<-2048||x0>=2048||y0>=2048)return null;
+  const k=CH/sp;return[c[layer],(x0-c.x0)*k,(y0-c.y0)*k,span*k,span*k]}
+function draw(g,x0,y0,x1,y1,zoom,time){const w=prepare();if(!w)return false;const p=w.p,a=machAlpha(p,zoom,time),T=GAME.terrain,o=T.seam||0;
+  g.fillStyle=w.meanHex||(w.meanHex=rgbHex(...w.mean));g.fillRect(x0,y0,x1-x0,y1-y0);
+  const cx0=Math.floor(x0/CH),cx1=Math.floor(x1/CH),cy0=Math.floor(y0/CH),cy1=Math.floor(y1/CH),near=zoom>=T.nearZoom,keys=[];
+  if(near)for(let y=cy0;y<=cy1;y++)for(let x=cx0;x<=cx1;x++)if(inArena(x,y))keys.push(x,y);
+  if(!near||keys.length/2>T.chunkLimit*.8){for(const c of w.lod1)g.drawImage(c.b,c.x0,c.y0,c.span,c.span);
+    if(a>.02){const al=g.globalAlpha;g.globalAlpha=al*a;for(const c of w.lod1)g.drawImage(c.m,c.x0,c.y0,c.span,c.span);g.globalAlpha=al}return true}
+  const budget={n:T.bakesPerFrame},list=[];
+  for(let i=0;i<keys.length;i+=2){const x=keys[i],y=keys[i+1],c=chunk0(w,x,y,budget);list.push(c||{miss:true,x0:x*CH,y0:y*CH})}
+  for(const c of list){if(c.miss){const t=lod1Tile(w,c.x0,c.y0,CH,'b');if(t)g.drawImage(t[0],t[1],t[2],t[3],t[4],c.x0-o,c.y0-o,CH+2*o,CH+2*o)}else g.drawImage(c.b,c.x0-o,c.y0-o,c.span+2*o,c.span+2*o)}
+  if(a>.02){const al=g.globalAlpha;g.globalAlpha=al*a;for(const c of list){if(c.miss){const t=lod1Tile(w,c.x0,c.y0,CH,'m');if(t)g.drawImage(t[0],t[1],t[2],t[3],t[4],c.x0,c.y0,CH,CH)}else g.drawImage(c.m,c.x0,c.y0,c.span,c.span)}g.globalAlpha=al}
+  // look-ahead: one ring outside the view, nearest the travel direction first
+  if(budget.n>0){const mx=(x0+x1)/2,my=(y0+y1)/2,vx=mx-(w.lastX??mx),vy=my-(w.lastY??my);w.lastX=mx;w.lastY=my;let best=null,bs=-1e18;
+    for(let y=cy0-1;y<=cy1+1;y++)for(let x=cx0-1;x<=cx1+1;x++){if(x>=cx0&&x<=cx1&&y>=cy0&&y<=cy1)continue;if(!inArena(x,y)||w.chunks.has(x+','+y))continue;const s=((x+.5)*CH-mx)*vx+((y+.5)*CH-my)*vy;if(s>bs){bs=s;best=[x,y]}}
+    if(best)chunk0(w,best[0],best[1],budget)}
   return true}
+function inArena(x,y){return Math.hypot(Math.max(Math.abs(x*CH+CH/2)-CH/2,0),Math.max(Math.abs(y*CH+CH/2)-CH/2,0))<=RA+300}
 // Load-time warm-up: bake the close-zoom chunks around the arena centre (where runs start) so the first seconds never wait on a bake.
 function warm(radius){const w=prepare();if(!w)return;const n=Math.ceil(radius/CH);for(let y=-n;y<n;y++)for(let x=-n;x<n;x++)chunk0(w,x,y,{n:1})}
 function stats(){const w=prepare();return w?{ms:w.ms,chunks:w.chunks.size,bakes:w.bakes,landmarks:w.lm.length}:null}

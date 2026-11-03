@@ -56,13 +56,15 @@ function chronoActive(){return !!(dashAim||nabAim||laser||clrHolding||pathAim);}
 
 // Chrono presentation (design §3 Chrono, GAME.fx.chrono): while aiming, the world layers (floor + swarm canvases) cool and desaturate via a CSS
 // filter, a soft vignette closes in and a slowed clock ring ticks around the player at world speed. HUD and effects on the main canvas stay crisp.
-let chronoLook=0,chronoLookAt=0,chronoFilterSet='';
+let chronoLook=0,chronoLookAt=0,chronoFilterSet='',chronoVig=null;
+// The vignette is baked once per screen size at quarter resolution (a soft gradient upscales cleanly) instead of a new full-screen gradient per frame.
+function chronoVignette(F){const w=Math.max(1,Math.ceil(W/4)),h=Math.max(1,Math.ceil(H/4)),k=w+'x'+h+'|'+F.vignette;if(chronoVig&&chronoVig.k===k)return chronoVig.c;const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),q=g.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.75);q.addColorStop(0,'rgba(2,10,14,0)');q.addColorStop(1,NEON.rgba('#02141c',F.vignette));g.fillStyle=q;g.fillRect(0,0,w,h);chronoVig={k,c};return c}
 function drawChronoOverlay(){const F=GAME.fx.chrono,now=performance.now()/1000,dt=Math.min(.1,now-(chronoLookAt||now));chronoLookAt=now;const on=!!p&&state==='play'&&chronoActive();
  chronoLook=on?Math.min(1,chronoLook+dt/F.ease):Math.max(0,chronoLook-dt/F.ease);const s=chronoLook;
  const filter=s>0?`saturate(${(1-F.desat*s).toFixed(3)}) brightness(${(1-F.cool*.5*s).toFixed(3)}) hue-rotate(${(-8*F.cool*s).toFixed(1)}deg)`:'';
  if(filter!==chronoFilterSet){chronoFilterSet=filter;floorCanvas.style.filter=filter;swarmCanvas.style.filter=filter;}
  if(s<=0)return;const P=GAME.palette,z=cameraZoom,cx=W/2+viewShakeX,cy=H/2+viewShakeY;ctx.save();
- const q=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);q.addColorStop(0,'rgba(2,10,14,0)');q.addColorStop(1,NEON.rgba('#02141c',F.vignette*s));ctx.fillStyle=q;ctx.fillRect(0,0,W,H);
+ const vg=chronoVignette(F);if(vg){const al=ctx.globalAlpha;ctx.globalAlpha=al*s;ctx.drawImage(vg,0,0,W,H);ctx.globalAlpha=al}
  const R=F.ringR*z,al=F.ringAlpha*s;ctx.translate(cx,cy);ctx.scale(1.225,.707);ctx.strokeStyle=NEON.rgba(P.sys,al*.5);ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.stroke();
  ctx.strokeStyle=NEON.rgba(P.sys,al);ctx.beginPath();const n=F.ringTicks;for(let i=0;i<n;i++){const a=i/n*Math.PI*2-Math.PI/2,l=i%Math.max(1,Math.round(n/12))===0?6:2.5;ctx.moveTo(Math.cos(a)*R,Math.sin(a)*R);ctx.lineTo(Math.cos(a)*(R-l),Math.sin(a)*(R-l));}ctx.stroke();
  const ha=time*1.5-Math.PI/2;ctx.strokeStyle=NEON.rgba('#ffffff',al);ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(ha)*(R-4),Math.sin(ha)*(R-4));ctx.stroke();ctx.restore();}
