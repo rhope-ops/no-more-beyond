@@ -1,0 +1,278 @@
+{
+  "base": "f98368b",
+  "target": "block-0-final",
+  "sourceFingerprint": "dc655e32d197a8964337181cc5a36d9ad75c373d5d0786fdd7159fd6741c45b3",
+  "startupOverrides": {
+    "requestQueue": 64,
+    "navigationTimeoutMs": 120000
+  },
+  "runs": [
+    {
+      "pair": 1,
+      "tree": "base",
+      "simMs": 14.6,
+      "drawMs": 5.85,
+      "meta": {
+        "version": 52,
+        "ui": 41,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+        "viewport": "1280x720",
+        "dpr": 1,
+        "date": "2026-11-03T18:53:08.841Z",
+        "harness": "headless Chromium + SwiftShader (relative comparisons only)",
+        "pageErrors": []
+      },
+      "result": {
+        "id": "bmr-4000",
+        "scenario": "4,000 probes, BMR firing",
+        "avgFps": 4.3,
+        "p50Ms": 216.6,
+        "p95Ms": 383.4,
+        "p99Ms": 549.9,
+        "worstMs": 549.9,
+        "slowFramePct": 100,
+        "simMs": 14.6,
+        "drawMs": 5.85,
+        "probes": 4000,
+        "projectiles": 1,
+        "renderer": "WebGL2",
+        "quality": 100
+      }
+    },
+    {
+      "pair": 1,
+      "tree": "current",
+      "simMs": 10.52,
+      "drawMs": 6.4,
+      "meta": {
+        "version": 52,
+        "ui": 41,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+        "viewport": "1280x720",
+        "dpr": 1,
+        "date": "2026-11-03T18:53:52.759Z",
+        "harness": "headless Chromium + SwiftShader (relative comparisons only)",
+        "pageErrors": []
+      },
+      "result": {
+        "id": "bmr-4000",
+        "scenario": "4,000 probes, BMR firing",
+        "avgFps": 4.7,
+        "p50Ms": 216.6,
+        "p95Ms": 283.4,
+        "p99Ms": 400.1,
+        "worstMs": 400.1,
+        "slowFramePct": 98.6,
+        "simMs": 10.52,
+        "drawMs": 6.4,
+        "probes": 4000,
+        "projectiles": 0,
+        "renderer": "WebGL2",
+        "quality": 100
+      }
+    },
+    {
+      "pair": 2,
+      "tree": "base",
+      "simMs": 12.74,
+      "drawMs": 5.16,
+      "meta": {
+        "version": 52,
+        "ui": 41,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+        "viewport": "1280x720",
+        "dpr": 1,
+        "date": "2026-11-03T18:54:39.688Z",
+        "harness": "headless Chromium + SwiftShader (relative comparisons only)",
+        "pageErrors": []
+      },
+      "result": {
+        "id": "bmr-4000",
+        "scenario": "4,000 probes, BMR firing",
+        "avgFps": 4.3,
+        "p50Ms": 216.6,
+        "p95Ms": 366.7,
+        "p99Ms": 499.9,
+        "worstMs": 499.9,
+        "slowFramePct": 98.5,
+        "simMs": 12.74,
+        "drawMs": 5.16,
+        "probes": 4000,
+        "projectiles": 1,
+        "renderer": "WebGL2",
+        "quality": 100
+      }
+    },
+    {
+      "pair": 2,
+      "tree": "current",
+      "simMs": 12.47,
+      "drawMs": 6.09,
+      "meta": {
+        "version": 52,
+        "ui": 41,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+        "viewport": "1280x720",
+        "dpr": 1,
+        "date": "2026-11-03T18:55:28.375Z",
+        "harness": "headless Chromium + SwiftShader (relative comparisons only)",
+        "pageErrors": []
+      },
+      "result": {
+        "id": "bmr-4000",
+        "scenario": "4,000 probes, BMR firing",
+        "avgFps": 4.3,
+        "p50Ms": 233.3,
+        "p95Ms": 316.7,
+        "p99Ms": 366.6,
+        "worstMs": 366.6,
+        "slowFramePct": 98.5,
+        "simMs": 12.47,
+        "drawMs": 6.09,
+        "probes": 4000,
+        "projectiles": 1,
+        "renderer": "WebGL2",
+        "quality": 100
+      }
+    },
+    {
+      "pair": 3,
+      "tree": "base",
+      "simMs": 13.17,
+      "drawMs": 4.47,
+      "meta": {
+        "version": 52,
+        "ui": 41,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+        "viewport": "1280x720",
+        "dpr": 1,
+        "date": "2026-11-03T18:56:14.965Z",
+        "harness": "headless Chromium + SwiftShader (relative comparisons only)",
+        "pageErrors": []
+      },
+      "result": {
+        "id": "bmr-4000",
+        "scenario": "4,000 probes, BMR firing",
+        "avgFps": 4.5,
+        "p50Ms": 216.6,
+        "p95Ms": 350.1,
+        "p99Ms": 483.4,
+        "worstMs": 483.4,
+        "slowFramePct": 100,
+        "simMs": 13.17,
+        "drawMs": 4.47,
+        "probes": 4000,
+        "projectiles": 0,
+        "renderer": "WebGL2",
+        "quality": 100
+      }
+    },
+    {
+      "pair": 3,
+      "tree": "current",
+      "simMs": 10.36,
+      "drawMs": 6.24,
+      "meta": {
+        "version": 52,
+        "ui": 41,
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+        "viewport": "1280x720",
+        "dpr": 1,
+        "date": "2026-11-03T18:56:58.938Z",
+        "harness": "headless Chromium + SwiftShader (relative comparisons only)",
+        "pageErrors": []
+      },
+      "result": {
+        "id": "bmr-4000",
+        "scenario": "4,000 probes, BMR firing",
+        "avgFps": 4.5,
+        "p50Ms": 216.6,
+        "p95Ms": 333.3,
+        "p99Ms": 416.7,
+        "worstMs": 416.7,
+        "slowFramePct": 100,
+        "simMs": 10.36,
+        "drawMs": 6.24,
+        "probes": 4000,
+        "projectiles": 1,
+        "renderer": "WebGL2",
+        "quality": 100
+      }
+    }
+  ],
+  "means": {
+    "base": {
+      "simMs": 13.503333333333334,
+      "drawMs": 5.16
+    },
+    "current": {
+      "simMs": 11.116666666666667,
+      "drawMs": 6.243333333333333
+    },
+    "simMsChangePercent": -17.674648235003698,
+    "drawMsChangePercent": 20.99483204134367
+  },
+  "ranges": {
+    "base": {
+      "simMs": [
+        12.74,
+        14.6
+      ],
+      "drawMs": [
+        4.47,
+        5.85
+      ]
+    },
+    "current": {
+      "simMs": [
+        10.36,
+        12.47
+      ],
+      "drawMs": [
+        6.09,
+        6.4
+      ]
+    }
+  },
+  "pairs": [
+    {
+      "pair": 1,
+      "simMs": {
+        "before": 14.6,
+        "after": 10.52,
+        "changePercent": -27.94520547945205
+      },
+      "drawMs": {
+        "before": 5.85,
+        "after": 6.4,
+        "changePercent": 9.401709401709413
+      }
+    },
+    {
+      "pair": 2,
+      "simMs": {
+        "before": 12.74,
+        "after": 12.47,
+        "changePercent": -2.1193092621664023
+      },
+      "drawMs": {
+        "before": 5.16,
+        "after": 6.09,
+        "changePercent": 18.023255813953476
+      }
+    },
+    {
+      "pair": 3,
+      "simMs": {
+        "before": 13.17,
+        "after": 10.36,
+        "changePercent": -21.33637053910403
+      },
+      "drawMs": {
+        "before": 4.47,
+        "after": 6.24,
+        "changePercent": 39.59731543624163
+      }
+    }
+  ]
+}

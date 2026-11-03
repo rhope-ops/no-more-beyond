@@ -1,0 +1,641 @@
+{
+  "requestedReference": "0bb52b1",
+  "mergedMain": "f98368b",
+  "sourceParent": "4520777",
+  "sourceFingerprint": "dc655e32d197a8964337181cc5a36d9ad75c373d5d0786fdd7159fd6741c45b3",
+  "environment": {
+    "python": "3.12.14",
+    "playwright": "1.62.0",
+    "chromium": "154.0.8037.57",
+    "headless": true,
+    "jobs": 1,
+    "fullGitHistory": true
+  },
+  "assertionsOrTimeoutsChanged": false,
+  "initial": {
+    "saves": {
+      "ok": true,
+      "jobs": 1,
+      "fast": false,
+      "seconds": 88.354,
+      "rawSha256": "6016fc3fae58751aefa115632b2746ccd466829a96551a303bc2f4b340e88d82",
+      "working": {
+        "digest": "7cf0b14a5929b80e",
+        "repeatDigest": "7cf0b14a5929b80e",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 6
+      },
+      "reference": {
+        "digest": "7cf0b14a5929b80e",
+        "repeatDigest": "7cf0b14a5929b80e",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 6
+      },
+      "differences": []
+    },
+    "skills": {
+      "ok": false,
+      "jobs": 1,
+      "fast": false,
+      "seconds": 92.893,
+      "rawSha256": "6756eb5b7fd79f6bbb291f6060203f72c1190d28b7898bf4a06a41e44301222e",
+      "working": {
+        "digest": "e5bcf97fe052993d",
+        "repeatDigest": "e5bcf97fe052993d",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 112
+      },
+      "reference": {
+        "digest": "6b52a06c9fe2d129",
+        "repeatDigest": "6b52a06c9fe2d129",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 112
+      },
+      "differences": [
+        {
+          "path": "phases[0].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/open"
+        },
+        {
+          "path": "phases[1].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/selected/blkDamage"
+        },
+        {
+          "path": "phases[2].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/bought/blkDamage"
+        },
+        {
+          "path": "phases[3].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/selected/blkSpeed"
+        },
+        {
+          "path": "phases[4].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/bought/blkSpeed"
+        },
+        {
+          "path": "phases[5].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/selected/blkImpact"
+        },
+        {
+          "path": "phases[6].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/bought/blkImpact"
+        },
+        {
+          "path": "phases[7].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/selected/blkPierce"
+        },
+        {
+          "path": "phases[8].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/bought/blkPierce"
+        },
+        {
+          "path": "phases[9].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/selected/blkVelocity"
+        },
+        {
+          "path": "phases[10].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/bought/blkVelocity"
+        },
+        {
+          "path": "phases[11].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/selected/blkPenetrator"
+        },
+        {
+          "path": "phases[12].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/bought/blkPenetrator"
+        },
+        {
+          "path": "phases[13].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/selected/blkRicochetLattice"
+        },
+        {
+          "path": "phases[14].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/bought/blkRicochetLattice"
+        }
+      ]
+    },
+    "bosses": {
+      "ok": true,
+      "jobs": 1,
+      "fast": false,
+      "seconds": 88.536,
+      "rawSha256": "3f55fe4be44eeacba5ee1f6bc1cb0aba95f9d83187478693bfac25a0aa3004c7",
+      "working": {
+        "digest": "d21fbe4eb113704c",
+        "repeatDigest": "d21fbe4eb113704c",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 16
+      },
+      "reference": {
+        "digest": "d21fbe4eb113704c",
+        "repeatDigest": "d21fbe4eb113704c",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 16
+      },
+      "differences": []
+    },
+    "finale": {
+      "ok": true,
+      "jobs": 1,
+      "fast": false,
+      "seconds": 78.852,
+      "rawSha256": "0960083604b3ad28365d9b1b2328774dee8c4e9b8ba1b289fa99993e371abf57",
+      "working": {
+        "digest": "46fa6b8e6e6ed8c4",
+        "repeatDigest": "46fa6b8e6e6ed8c4",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 8
+      },
+      "reference": {
+        "digest": "46fa6b8e6e6ed8c4",
+        "repeatDigest": "46fa6b8e6e6ed8c4",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 8
+      },
+      "differences": []
+    },
+    "cards": {
+      "ok": false,
+      "jobs": 1,
+      "fast": false,
+      "seconds": 81.922,
+      "rawSha256": "a8aaaa5f7f9f2c9fe6328a5147f3d679c806eec6c0024e502191e3721a691ead",
+      "working": {
+        "digest": null,
+        "repeatDigest": null,
+        "stable": false,
+        "ok": false,
+        "errors": [
+          "Page.evaluate: ReferenceError: ifp is not defined\n    at processRingEffects (http://127.0.0.1:37055/ring.js?v=music1:53:585)\n    at updateRing (http://127.0.0.1:37055/ring.js?v=music1:54:38)\n    at updatePressureAfterRing (http://127.0.0.1:37055/ring.js?v=music1:174:65)\n    at updatePressure (http://127.0.0.1:37055/pressure.js?v=35:12:2)\n    at update__base (http://127.0.0.1:37055/index.html:105:27)\n    at update (http://127.0.0.1:37055/system-combat.js?v=rebuild2:14:7)\n    at step (eval at evaluate (:311:30), <anonymous>:29:28)\n    at eval (eval at evaluate (:311:30), <anonymous>:102:3)\n    at UtilityScript.evaluate (<anonymous>:318:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)",
+          "Page.evaluate: ReferenceError: ifp is not defined\n    at processRingEffects (http://127.0.0.1:37055/ring.js?v=music1:53:585)\n    at updateRing (http://127.0.0.1:37055/ring.js?v=music1:54:38)\n    at updatePressureAfterRing (http://127.0.0.1:37055/ring.js?v=music1:174:65)\n    at updatePressure (http://127.0.0.1:37055/pressure.js?v=35:12:2)\n    at update__base (http://127.0.0.1:37055/index.html:105:27)\n    at update (http://127.0.0.1:37055/system-combat.js?v=rebuild2:14:7)\n    at step (eval at evaluate (:311:30), <anonymous>:29:28)\n    at eval (eval at evaluate (:311:30), <anonymous>:102:3)\n    at UtilityScript.evaluate (<anonymous>:318:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+        ],
+        "phaseCount": 0
+      },
+      "reference": {
+        "digest": null,
+        "repeatDigest": null,
+        "stable": false,
+        "ok": false,
+        "errors": [
+          "Page.evaluate: ReferenceError: ifp is not defined\n    at processRingEffects (http://127.0.0.1:40987/ring.js?v=music1:53:585)\n    at updateRing (http://127.0.0.1:40987/ring.js?v=music1:54:38)\n    at updatePressureAfterRing (http://127.0.0.1:40987/ring.js?v=music1:174:65)\n    at updatePressure (http://127.0.0.1:40987/pressure.js?v=35:12:2)\n    at update__base (http://127.0.0.1:40987/index.html:105:27)\n    at update (http://127.0.0.1:40987/system-combat.js?v=rebuild2:14:7)\n    at step (eval at evaluate (:311:30), <anonymous>:29:28)\n    at eval (eval at evaluate (:311:30), <anonymous>:102:3)\n    at UtilityScript.evaluate (<anonymous>:318:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)",
+          "Page.evaluate: ReferenceError: ifp is not defined\n    at processRingEffects (http://127.0.0.1:40987/ring.js?v=music1:53:585)\n    at updateRing (http://127.0.0.1:40987/ring.js?v=music1:54:38)\n    at updatePressureAfterRing (http://127.0.0.1:40987/ring.js?v=music1:174:65)\n    at updatePressure (http://127.0.0.1:40987/pressure.js?v=35:12:2)\n    at update__base (http://127.0.0.1:40987/index.html:105:27)\n    at update (http://127.0.0.1:40987/system-combat.js?v=rebuild2:14:7)\n    at step (eval at evaluate (:311:30), <anonymous>:29:28)\n    at eval (eval at evaluate (:311:30), <anonymous>:102:3)\n    at UtilityScript.evaluate (<anonymous>:318:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+        ],
+        "phaseCount": 0
+      },
+      "differences": []
+    },
+    "ovr": {
+      "ok": true,
+      "jobs": 1,
+      "fast": false,
+      "seconds": 87.69,
+      "rawSha256": "4df1433df8f7c3aec257315e8e289ce13f80b66411d3be28f95980c3298b771e",
+      "working": {
+        "digest": "ead7874285bdbb26",
+        "repeatDigest": "ead7874285bdbb26",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 4
+      },
+      "reference": {
+        "digest": "ead7874285bdbb26",
+        "repeatDigest": "ead7874285bdbb26",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 4
+      },
+      "differences": []
+    },
+    "draw": {
+      "ok": true,
+      "jobs": 1,
+      "fast": false,
+      "seconds": 85.998,
+      "rawSha256": "942a8a77ecece44400d4ad3301f7f6b610137503568fdafc61de878ea93c90ba",
+      "working": {
+        "digest": "aaa1ed4c1d7e20e9",
+        "repeatDigest": "aaa1ed4c1d7e20e9",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 7
+      },
+      "reference": {
+        "digest": "aaa1ed4c1d7e20e9",
+        "repeatDigest": "aaa1ed4c1d7e20e9",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 7
+      },
+      "differences": []
+    }
+  },
+  "final": {
+    "saves": {
+      "ok": true,
+      "jobs": 1,
+      "fast": false,
+      "seconds": 82.726,
+      "rawSha256": "6b587c5f005fc91f54fae5d83040082c174fa8ef02d3ae922f66f1b5d6de4e47",
+      "working": {
+        "digest": "7cf0b14a5929b80e",
+        "repeatDigest": "7cf0b14a5929b80e",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 6
+      },
+      "reference": {
+        "digest": "7cf0b14a5929b80e",
+        "repeatDigest": "7cf0b14a5929b80e",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 6
+      },
+      "differences": []
+    },
+    "skills": {
+      "ok": false,
+      "jobs": 1,
+      "fast": false,
+      "seconds": 90.466,
+      "rawSha256": "a032aa1ffa140779fa174e119ad11cce60aa80c9b4df32e482850dc41bc43af7",
+      "working": {
+        "digest": "e5bcf97fe052993d",
+        "repeatDigest": "e5bcf97fe052993d",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 112
+      },
+      "reference": {
+        "digest": "6b52a06c9fe2d129",
+        "repeatDigest": "6b52a06c9fe2d129",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 112
+      },
+      "differences": [
+        {
+          "path": "phases[0].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/open"
+        },
+        {
+          "path": "phases[1].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/selected/blkDamage"
+        },
+        {
+          "path": "phases[2].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/bought/blkDamage"
+        },
+        {
+          "path": "phases[3].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/selected/blkSpeed"
+        },
+        {
+          "path": "phases[4].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/bought/blkSpeed"
+        },
+        {
+          "path": "phases[5].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/selected/blkImpact"
+        },
+        {
+          "path": "phases[6].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/bought/blkImpact"
+        },
+        {
+          "path": "phases[7].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/selected/blkPierce"
+        },
+        {
+          "path": "phases[8].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/bought/blkPierce"
+        },
+        {
+          "path": "phases[9].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/selected/blkVelocity"
+        },
+        {
+          "path": "phases[10].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/bought/blkVelocity"
+        },
+        {
+          "path": "phases[11].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/selected/blkPenetrator"
+        },
+        {
+          "path": "phases[12].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/bought/blkPenetrator"
+        },
+        {
+          "path": "phases[13].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/selected/blkRicochetLattice"
+        },
+        {
+          "path": "phases[14].ui.nodes[91].label",
+          "before": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage.",
+          "after": "UTILITY Collection Reach. 0 of 1. +10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage.",
+          "phase": "skills/bought/blkRicochetLattice"
+        }
+      ]
+    },
+    "bosses": {
+      "ok": true,
+      "jobs": 1,
+      "fast": false,
+      "seconds": 88.206,
+      "rawSha256": "9b6ed46028c986556203d21f774f1865eaf6b5e6a88a5448d09064485ced6a15",
+      "working": {
+        "digest": "d21fbe4eb113704c",
+        "repeatDigest": "d21fbe4eb113704c",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 16
+      },
+      "reference": {
+        "digest": "d21fbe4eb113704c",
+        "repeatDigest": "d21fbe4eb113704c",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 16
+      },
+      "differences": []
+    },
+    "finale": {
+      "ok": true,
+      "jobs": 1,
+      "fast": false,
+      "seconds": 79.319,
+      "rawSha256": "338f5540a4e52782a6c767f84298d5c0a651093b15724c9ce4010b53fbab4fc9",
+      "working": {
+        "digest": "46fa6b8e6e6ed8c4",
+        "repeatDigest": "46fa6b8e6e6ed8c4",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 8
+      },
+      "reference": {
+        "digest": "46fa6b8e6e6ed8c4",
+        "repeatDigest": "46fa6b8e6e6ed8c4",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 8
+      },
+      "differences": []
+    },
+    "cards": {
+      "ok": false,
+      "jobs": 1,
+      "fast": false,
+      "seconds": 88.224,
+      "rawSha256": "e7a91b96d1c35fc3ef5bac7d5357b76d6250d64f88c2bc05817a8c6e9f19f37c",
+      "working": {
+        "digest": "ba376d12bfd1c933",
+        "repeatDigest": "ba376d12bfd1c933",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 40
+      },
+      "reference": {
+        "digest": null,
+        "repeatDigest": null,
+        "stable": false,
+        "ok": false,
+        "errors": [
+          "Page.evaluate: ReferenceError: ifp is not defined\n    at processRingEffects (http://127.0.0.1:33809/ring.js?v=music1:53:585)\n    at updateRing (http://127.0.0.1:33809/ring.js?v=music1:54:38)\n    at updatePressureAfterRing (http://127.0.0.1:33809/ring.js?v=music1:174:65)\n    at updatePressure (http://127.0.0.1:33809/pressure.js?v=35:12:2)\n    at update__base (http://127.0.0.1:33809/index.html:105:27)\n    at update (http://127.0.0.1:33809/system-combat.js?v=rebuild2:14:7)\n    at step (eval at evaluate (:311:30), <anonymous>:29:28)\n    at eval (eval at evaluate (:311:30), <anonymous>:102:3)\n    at UtilityScript.evaluate (<anonymous>:318:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)",
+          "Page.evaluate: ReferenceError: ifp is not defined\n    at processRingEffects (http://127.0.0.1:33809/ring.js?v=music1:53:585)\n    at updateRing (http://127.0.0.1:33809/ring.js?v=music1:54:38)\n    at updatePressureAfterRing (http://127.0.0.1:33809/ring.js?v=music1:174:65)\n    at updatePressure (http://127.0.0.1:33809/pressure.js?v=35:12:2)\n    at update__base (http://127.0.0.1:33809/index.html:105:27)\n    at update (http://127.0.0.1:33809/system-combat.js?v=rebuild2:14:7)\n    at step (eval at evaluate (:311:30), <anonymous>:29:28)\n    at eval (eval at evaluate (:311:30), <anonymous>:102:3)\n    at UtilityScript.evaluate (<anonymous>:318:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+        ],
+        "phaseCount": 0
+      },
+      "differences": [
+        {
+          "path": "phases",
+          "beforeCount": 0,
+          "afterCount": 40
+        }
+      ]
+    },
+    "ovr": {
+      "ok": true,
+      "jobs": 1,
+      "fast": false,
+      "seconds": 83.838,
+      "rawSha256": "4031528673c4024559d190b2622eb2fcfece6c4bb35afddccfc171594e90b1db",
+      "working": {
+        "digest": "ead7874285bdbb26",
+        "repeatDigest": "ead7874285bdbb26",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 4
+      },
+      "reference": {
+        "digest": "ead7874285bdbb26",
+        "repeatDigest": "ead7874285bdbb26",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 4
+      },
+      "differences": []
+    },
+    "draw": {
+      "ok": true,
+      "jobs": 1,
+      "fast": false,
+      "seconds": 83.783,
+      "rawSha256": "ce505f7cb633c975d5c553774c33b964f06afb7cea3547dbff695fcdca4ceb1f",
+      "working": {
+        "digest": "aaa1ed4c1d7e20e9",
+        "repeatDigest": "aaa1ed4c1d7e20e9",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 7
+      },
+      "reference": {
+        "digest": "aaa1ed4c1d7e20e9",
+        "repeatDigest": "aaa1ed4c1d7e20e9",
+        "stable": true,
+        "ok": true,
+        "errors": [],
+        "phaseCount": 7
+      },
+      "differences": []
+    }
+  },
+  "runtimeLabels": {
+    "ok": true,
+    "digest": "49d1f7f5441a5809",
+    "errors": []
+  },
+  "simulation": {
+    "reference": "b02e42c",
+    "workingDigest": "1db105cf94086246",
+    "referenceDigest": "1db105cf94086246",
+    "ok": true
+  },
+  "repair": {
+    "file": "ring.js",
+    "introducedBy": "d831e9f",
+    "before": "ifp.vectorBalletemitRingBullets(...) throws ReferenceError on shadow completion",
+    "after": "if(p.vectorBallet)emitRingBullets(...)",
+    "regression": "node tests/cleanup/shadow_effects.cjs",
+    "beforeResult": "ReferenceError: ifp is not defined",
+    "afterResult": "PASS (ordinary + Vector Ballet; damage and single completion)",
+    "commit": "01e7e41"
+  },
+  "investigation": {
+    "skills": "All 15 phase differences are node 91 label text: arena-wide Accumulation -> arena-wide Acquisition. Imported unchanged from main f98368b pyramid-data.js; no other fields differ.",
+    "cards": "Requested reference 0bb52b1 includes d831e9f malformed shadow statement and throws in both observations. Final working tree repaired; reference unchanged.",
+    "acceptance": "Not all seven comparisons pass against the requested reference. Block 1 remains gated."
+  },
+  "sourceCommit": "01e7e41",
+  "supplementalCardsVsMain": {
+    "reference": {
+      "digest": "02d1517e7306fe4e",
+      "repeatDigest": "02d1517e7306fe4e",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "phaseCount": 40
+    },
+    "ok": false,
+    "jobs": 1,
+    "fast": false,
+    "working": {
+      "digest": "ba376d12bfd1c933",
+      "repeatDigest": "ba376d12bfd1c933",
+      "stable": true,
+      "ok": true,
+      "errors": [],
+      "phaseCount": 40
+    },
+    "differences": [
+      {
+        "path": "phases[36].mutations[0].upgrade",
+        "before": "Distant Accumulation",
+        "after": "Distant Acquisition"
+      },
+      {
+        "path": "phases[37].mutations[0].upgrade",
+        "before": "Distant Accumulation",
+        "after": "Distant Acquisition"
+      },
+      {
+        "path": "phases[38].mutations[0].upgrade",
+        "before": "Distant Accumulation",
+        "after": "Distant Acquisition"
+      },
+      {
+        "path": "phases[38].mutations[1].upgrade",
+        "before": "Arena Accumulation",
+        "after": "Arena Acquisition"
+      },
+      {
+        "path": "phases[39].mutations[0].upgrade",
+        "before": "Distant Accumulation",
+        "after": "Distant Acquisition"
+      },
+      {
+        "path": "phases[39].mutations[1].upgrade",
+        "before": "Arena Accumulation",
+        "after": "Arena Acquisition"
+      }
+    ],
+    "interpretation": "Both trees stable and error-free. Only six Distant/Arena Acquisition mutation-label strings differ; no other fields differ. This is a supplemental comparison, not a replacement for requested 0bb52b1 acceptance."
+  },
+  "smoke": {
+    "ok": true,
+    "afterRepair": true
+  },
+  "scannerRegressions": {
+    "passed": 4
+  },
+  "codemapIdempotent": true
+}

@@ -37,6 +37,8 @@ Goal: a clean base for the feature work. All refactors here must stay EQUIVALENT
 - [x] **0.4 Player-facing renames** (§5 path names, §10 Needle, §11 families, §13 Acquisition): change runtime UI strings only. Old Spire → Needle; Force/Generation/Recurrence → PWR/GEN/AUX; Accumulation → Acquisition; family names Shard/Skitter/Dart/Bulwark/Seer/Conclave/Battery/Watcher → the approved names in §11. Internal ids and save keys stay unchanged. Card text is Claude's (generated copy); list any strings that live there.
 Done when: no dead code reported, CODEMAP current, every player-visible string matches §5/§10/§11/§13, EQUIVALENT.
 
+**Final acceptance hold (Nov 3):** implementation boxes above remain complete, but five of seven requested reference comparisons pass. Authorized main label drift and a broken cards reference are documented in `docs/audit/block-0-review.md`; the cards crash is repaired in `01e7e41`. Three canonical benchmark pairs show drawMs +21.0%, still unresolved. Block 1 has not started; the all-pass gate is unmet.
+
 ## Block 1 · Controls and Chrono (≈1 day) — design §3
 - Per-ability bindings (§3 table): SWP right-click sets the centre, drag sets the radius, left-click confirms (right-click during aim cancels); NAM Q enters aim, left-click confirms, right-click cancels, releasing Q does nothing; DRN R toggles the active; SLC hold/release Space (the exception); BMR fires only while the left button is held and resumes after aim if it is still held.
 - CLR allows movement while charging. Requesting another ability cancels the current aim or charge and enters the new one without firing the cancelled cast.

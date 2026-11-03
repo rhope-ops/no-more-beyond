@@ -31,6 +31,8 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 
 ## Plan and progress
 
+- [ ] Block 0 final acceptance (Nov 3): main merged; SLC shadow regression repaired with a failing-before/passing-after test. All seven working scenarios stable/error-free, five of seven comparisons to requested `0bb52b1` pass; label drift and broken cards reference investigated. Three alternating benchmark pairs: simMs -17.7%, drawMs +21.0% (cause unresolved). Block 1 held; see `docs/audit/block-0-review.md`.
+
 - [x] November 2 Claude merge review: PRs #7, #8, #9 and #11 merged; #5 closed (already on main; rows re-measured, 5/44 cards changed); #10 music held (+238 MB binaries). Headless bmr-4000 after #8/#9: sim +6.4%, draw +21% vs 5d6156f. Needs real-device Shift+B. Card Editor write-back held pending Force policies, O-37 NAM migration and O-07.
 
 - [x] November 1 merge preparation: source 62393fc retained; available Hierarch/enemy decisions and provisional OVR timing reconciled; user-supplied Segments 1–12 and recovered Segments 13–16 reconciled; Segment 17/O-49/O-50 conflicts explicitly tracked in `docs/tasks/design-review-merge-prep.md`. All supplied segments reconciled; unresolved decisions remain explicit.
