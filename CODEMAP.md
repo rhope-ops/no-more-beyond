@@ -32,7 +32,7 @@ Read this before opening source files. It tells you which 2–3 files a task tou
 | System | Owning file | Notes |
 |---|---|---|
 | Game loop, input, base update/draw | `index.html` inline core | `frame()`, `update()`, `draw()` |
-| Tuning registry | `catalog.js` | All `GAME.*` constants: `abilities.*` (per weapon), `paths` (three-path ranks/milestones), `legends`, `mythics`, `hybrids`, `families`, `drafting`, `player`, `enemyCombat`, `shared.chrono` |
+| Tuning registry | `catalog.js` | All `GAME.*` constants: `abilities.*` (per weapon), `permanentNodes.gains` (existing skill-node coefficients), `paths` (three-path ranks/milestones), `legends`, `mythics`, `hybrids`, `families`, `drafting`, `player`, `enemyCombat`, `shared.chrono` |
 | Live tuning panel | `tuning.js` | Shift+T; edits `GAME.*`, saves overrides in localStorage `nmb-tuning-v1`, re-applied after installs by `tuningApplyLate()` in the core |
 | Drafting, offers, path ranks, milestones | `drafting.js` | Cards, eligibility, `takeOffer`, stat gains; rarity names in `progression.js` |
 | BLK / SLC / SWP / NAM / DRN / CLR | `weapon-blk.js` ... `weapon-clr.js` | Each weapon's live behavior and its milestone helpers |
@@ -87,13 +87,13 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 4 | `card-art.js` | 261 | 1 | 1 |
 | 5 | `recursive-fractal.js` | 3 | 3 | 0 |
 | 6 | `start-fractal.js` | 3 | 3 | 0 |
-| 7 | `catalog.js` | 22 | 0 | 0 |
+| 7 | `catalog.js` | 25 | 0 | 0 |
 | 8 | `neon-art.js` | 21 | 16 | 0 |
 | 9 | `tuning.js` | 9 | 16 | 0 |
-| 10 | `arsenal.js` | 4 | 8 | 0 |
+| 10 | `arsenal.js` | 1 | 4 | 0 |
 | 11 | `performance.js` | 7 | 13 | 0 |
-| 12 | `progression.js` | 6 | 7 | 0 |
-| 13 | `expansion.js` | 8 | 8 | 0 |
+| 12 | `progression.js` | 5 | 7 | 0 |
+| 13 | `expansion.js` | 7 | 8 | 0 |
 | 14 | `camera.js` | 0 | 3 | 0 |
 | 15 | `cataclysm.js` | 4 | 11 | 0 |
 | 16 | `power.js` | 2 | 6 | 0 |
@@ -105,16 +105,16 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 22 | `refinement.js` | 4 | 6 | 0 |
 | 23 | `sculpt.js` | 7 | 7 | 0 |
 | 24 | `pressure.js` | 5 | 14 | 0 |
-| 25 | `ring.js` | 34 | 40 | 0 |
+| 25 | `ring.js` | 30 | 39 | 0 |
 | 26 | `relic.js` | 19 | 29 | 0 |
 | 27 | `siege.js` | 8 | 21 | 0 |
-| 28 | `siege-art.js` | 15 | 18 | 0 |
+| 28 | `siege-art.js` | 14 | 18 | 0 |
 | 29 | `convergence.js` | 11 | 17 | 0 |
 | 30 | `convergence-enemies.js` | 10 | 11 | 0 |
-| 31 | `convergence-art.js` | 6 | 11 | 1 |
-| 32 | `memory.js` | 17 | 20 | 0 |
+| 31 | `convergence-art.js` | 5 | 10 | 1 |
+| 32 | `memory.js` | 17 | 19 | 0 |
 | 33 | `pyramid-data.js` | 18 | 0 | 0 |
-| 34 | `design.js` | 13 | 18 | 0 |
+| 34 | `design.js` | 14 | 18 | 0 |
 | 35 | `drafting.js` | 13 | 22 | 0 |
 | 36 | `card-copy.js` | 12 | 4 | 1 |
 | 37 | `astral.js` | 18 | 19 | 0 |
@@ -127,17 +127,19 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 44 | `hud-ring.js` | 20 | 28 | 0 |
 | 45 | `weapon-blk.js` | 5 | 11 | 0 |
 | 46 | `weapon-slc.js` | 6 | 11 | 0 |
-| 47 | `weapon-swp.js` | 10 | 20 | 0 |
+| 47 | `weapon-swp.js` | 9 | 20 | 0 |
 | 48 | `weapon-nam.js` | 11 | 25 | 0 |
 | 49 | `weapon-drn.js` | 8 | 18 | 0 |
 | 50 | `weapon-clr.js` | 7 | 18 | 0 |
-| 51 | `system-response.js` | 19 | 28 | 0 |
+| 51 | `system-response.js` | 19 | 29 | 0 |
 | 52 | `system-world.js` | 31 | 47 | 0 |
-| 53 | `system-combat.js` | 10 | 22 | 0 |
+| 53 | `system-combat.js` | 7 | 21 | 0 |
 | 54 | `system-bosses.js` | 14 | 8 | 0 |
 | 55 | `system-saves.js` | 5 | 8 | 0 |
 | 56 | `system-ui.js` | 9 | 11 | 0 |
-| 57 | `index.html (inline core)` | 37 | 55 | 0 |
+| 57 | `system-music.js` | 8 | 16 | 0 |
+| 58 | `system-sfx.js` | 9 | 7 | 0 |
+| 59 | `index.html (inline core)` | 37 | 53 | 0 |
 
 Imported ES modules (via `live-hud.mjs`): `hud-model.mjs`, `hud-visuals.mjs`, `dilation-model.mjs`
 

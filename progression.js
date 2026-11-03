@@ -28,7 +28,7 @@ function rank(id){return meta.skills[id]||0}
 function skillCost(n){return (n.cost??(3+n.ring*3))+rank(n.id)*2}
 
 
-function applyPermanent(){runRecorded=false;runSkillRanks={...meta.skills};runMutations=[];p.damage*=1+.05*rank('force');let mass=1+.05*rank('reactor');p.nabDamage*=mass;p.nabPerUnit*=mass;p.slicePower=1+.08*rank('incision');p.crit+=.02*rank('precision');p.count+=rank('barrage');let tempo=1-.04*rank('convergence');p.dashCooldown*=tempo;p.sweepCooldown*=tempo;p.nabCooldown*=tempo;p.max+=10*rank('vessel')+15*rank('plating');p.hp=p.max;p.armor+=rank('shell')+2*rank('bulwark');p.regen+=.2*rank('mending')+.4*rank('renewal');p.speed*=1+.03*rank('stride');p.magnet+=20*rank('collector');let reach=1+.04*rank('horizon');for(const k of ['dashRange','sweepRange','nabRange','nabRadius'])p[k]*=reach;p.blastRadius=GAME.abilities.slice.blastRadius*reach;p.learning=1-.03*rank('learning');need=Math.max(2,Math.floor(need*p.learning));sound=meta.settings.sound;resetExpansion();}
+function applyPermanent(){runRecorded=false;runSkillRanks={...meta.skills};runMutations=[];p.slicePower=1;p.hp=p.max;p.blastRadius=GAME.abilities.slice.blastRadius;p.learning=1;need=Math.max(2,Math.floor(need*p.learning));sound=meta.settings.sound;resetExpansion();}
 
 function openScreen(id){for(const key of ['menu','skills-screen','history-screen','settings-screen'])$(key).classList.add('hidden');$(id).classList.remove('hidden');sceneDirty=true;updateMetaStatus()}
 function goHome(){if(state==='play'||state==='pause'||state==='upgrade')return;state='menu';$('weapon-ledger').classList.add('hidden');$('upgrade-bank').classList.add('hidden');ledgerVisible=false;for(const id of ['end','up','paused','pause'])$(id).classList.add('hidden');openScreen('menu')}

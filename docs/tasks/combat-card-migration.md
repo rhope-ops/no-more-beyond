@@ -19,3 +19,7 @@ Claude's release sequence: review each affected editor card; record new editor v
 ## Engineering handoff after rebuild checks
 
 The exact card list above remains pending Claude review; no source/generated cards or per-rank values were changed by the rebuild. The live NAM ledger now has focused coverage for once-per-cast payment, rejected admission, finite reserve debit, detonation pickup, repeat non-duplication and collection. CLR/Delta P and Tidal Lock still need the design/editor decisions listed above. Four Force-limit policies remain explicitly manual; do not restore retired caps to satisfy historical limits. Final test references and structural/performance dispositions: [rebuild-readiness audit](../audit/rebuild-readiness-2026-10-31.md).
+
+## Block 0.1 permanent-node ownership pass
+
+Existing schema-33 coefficients are now in `GAME.permanentNodes.gains`; no values or editor copy changed. Shared NAM mass/capture-named coefficients still implement the existing potency formula and remain subject to the NAM permanent-node review above. CLR shield-pressure coefficients also retain their current values; relocation does not approve new fracture behavior. See [node-gain audit](../audit/block-0-node-gains.md) for scope and remaining legacy review.

@@ -86,7 +86,7 @@ def run(root):
         pg = b.new_page(viewport={"width": 640, "height": 360})
         pg.add_init_script(INIT)
         pg.on("pageerror", lambda e: errors.append(str(e)))
-        pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html")
+        pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html", timeout=120_000)
         pg.wait_for_function("typeof start==='function' && document.readyState==='complete'", timeout=120_000)
         pg.wait_for_function("(typeof relicReady === 'undefined' || relicReady) && (typeof siegeArtReady === 'undefined' || siegeArtReady)", timeout=120_000)
         pg.wait_for_timeout(500)

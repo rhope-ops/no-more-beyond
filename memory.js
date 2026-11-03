@@ -122,13 +122,13 @@ function installMemoryCircle(){
 }
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
-function startAfterMemory(){if(state!=='play')return;p.memoryMovingTime=0;p.thermalCouplerUntil=-1;p.memoryPressureMark=!!ringRank('vector3');}
+function startAfterMemory(){if(state!=='play')return;p.memoryMovingTime=0;p.thermalCouplerUntil=-1;p.memoryPressureMark=false;}
 
 /* initPressureUI() steps from this module (formerly a wrapper layer); called in order by initPressureUI(). */
 function initPressureUIAfterMemory(){$('reset-skills').onclick=resetMemorySkills;memoryStatus();}
 
 /* updatePressure() steps from this module (formerly a wrapper layer); called in order by updatePressure(). */
-function updatePressureAfterMemory(dt){if(state!=='play'||drop>0)return;if(ringRank('bastion6'))p.memoryMovingTime=p.ringMoving?(p.memoryMovingTime||0)+dt:0;}
+
 
 /* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */
 function makeEnemyAfterMemory(e,boss,source){e.memoryMarkedUntil=-1;}

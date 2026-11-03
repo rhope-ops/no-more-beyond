@@ -56,7 +56,7 @@ function drawConvergencePrimeMarkers(){
 }
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
-function startAfterConvergenceArt(){if(state==='play'&&ringRank('vector1'))p.slicePower*=1.2;}
+
 
 /* recycle() steps from this module (formerly a wrapper layer); called in order by recycle(). */
 function recycleBeforeConvergenceArt(list,i,pool){if(list===enemies&&list[i].hp<=0)maybeConvergencePowerup(list[i]);}

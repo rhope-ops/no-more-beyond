@@ -38,7 +38,7 @@ function drawDrone(){
 
 function drnOrbits(){return milestoneValue('DRN','recurrence','orbits',2);}
 
-function resetDrone(){entryHeard=false;const d=GAME.abilities.drone,N=d.nodes;droneLife=droneAge=droneAngle=droneTick=droneFireTick=0;p.drnDamage=d.damage*(1+N.core*rank('drnCore'))*(rank('overclock')?N.overclock:1);p.drnRange=d.range*(1+N.optics*rank('drnOptics'))*(1+N.horizon*rank('horizon'))*(rank('autonomy')?N.autonomy:1);p.drnWidth=d.width;p.drnCooldown=d.cooldown*(1-N.cycle*rank('drnCycle'))*(1-N.convergence*rank('convergence'));p.drnCd=0;p.drnDuration=d.duration;p.drnFire=rank('drnPyre')?N.pyre:0;p.drnFireDuration=N.fireDuration;buildDroneArt()}
+function resetDrone(){entryHeard=false;const d=GAME.abilities.drone;droneLife=droneAge=droneAngle=droneTick=droneFireTick=0;p.drnDamage=d.damage;p.drnRange=d.range;p.drnWidth=d.width;p.drnCooldown=d.cooldown;p.drnCd=0;p.drnDuration=d.duration;p.drnFire=0;p.drnFireDuration=d.fireDuration;buildDroneArt();}
 
 
 

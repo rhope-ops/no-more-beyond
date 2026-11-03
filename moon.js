@@ -66,7 +66,7 @@ function installMoon(){
 }
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
-function startAfterMoon(){p.swpCasts=p.namCasts=1;p.castSweep=p.castNam=false;p.drnCount=1+rank('drnAutoLinks');$('ability-dock').classList.remove('hidden');}
+function startAfterMoon(){p.swpCasts=p.namCasts=1;p.castSweep=p.castNam=false;p.drnCount=1;$('ability-dock').classList.remove('hidden');}
 
 /* resetOrbital() steps from this module (formerly a wrapper layer); called in order by resetOrbital(). */
 

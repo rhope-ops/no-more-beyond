@@ -10,3 +10,13 @@ for(const id of route){
   snapshot('skills/bought/'+id,{ui:skillDOM(),stored:metaStorage()});
 }
 check(rank(apex.id)===1,'apex owned');fresh();snapshot('skills/apex-start');
+// Exercise every current node independently, including utility ranks above one.
+// The same fixture is injected into the reference tree by equiv_scenarios.py.
+beginMenu();fresh();
+const nodeBaseline=structuredClone(p);
+for(const node of SKILLS){
+  meta.skills={[node.id]:node.max};
+  p=structuredClone(nodeBaseline);
+  designApplyNodes();
+  snapshot('skills/node-gain/'+node.id);
+}

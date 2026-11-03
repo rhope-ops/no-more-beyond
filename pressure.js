@@ -13,7 +13,6 @@ function updatePressure(dt){
  updatePressureAfterRelic(dt);
  updatePressureAfterSiege(dt);
  updatePressureAfterConvergence(dt);
- updatePressureAfterMemory(dt);
 }
 
 function initPressureUI(){

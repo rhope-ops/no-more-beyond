@@ -39,8 +39,8 @@ function resetOrbital(){
  resetOrbitalBase();
  resetOrbitalAfterMoon();
 }
-function resetOrbitalBase(){clrWindup=0;clrBeam=null;clrClickAt=-10;swpAutoFx=drnAutoFx=swpAutoCount=drnAutoCount=0;autoTargets.length=0;p.autoSweep=!!rank('swpControl');p.autoDrone=!!rank('drnControl');const SA=GAME.abilities.sweep.auto;p.swpAutoCooldown=SA.cooldown*(1-SA.cycleCut*rank('swpCycle'));p.swpAutoPower=1+SA.coreBonus*rank('swpCore');p.swpAutoLinks=SA.links+rank('swpLinks');p.drnAutoCooldown=3*(1-.1*rank('drnAutoCycle'));p.drnAutoPower=1+.25*rank('drnAutoCore');p.drnAutoLinks=1+rank('drnAutoLinks');swpAutoTimer=p.autoSweep?SA.firstDelay:0;drnAutoTimer=p.autoDrone?.2:0}
-function resetOrbitalAfterMoon(){p.drnCount=1+rank('drnAutoLinks');}
+function resetOrbitalBase(){clrWindup=0;clrBeam=null;clrClickAt=-10;swpAutoFx=drnAutoFx=swpAutoCount=drnAutoCount=0;autoTargets.length=0;p.autoSweep=false;p.autoDrone=false;const SA=GAME.abilities.sweep.auto;p.swpAutoCooldown=SA.cooldown;p.swpAutoPower=1;p.swpAutoLinks=SA.links;p.drnAutoCooldown=3;p.drnAutoPower=1;p.drnAutoLinks=1;swpAutoTimer=p.autoSweep?SA.firstDelay:0;drnAutoTimer=p.autoDrone?.2:0}
+function resetOrbitalAfterMoon(){p.drnCount=1;}
 function drawOrbitalSweep(){
  if(!sweepEchoes.length&&!swpAutoFx)return;const o=orbitalOrigin(),z=1/cameraZoom;ctx.save();
  const budget=signalQuiet?8:18,step=Math.max(1,Math.ceil(sweepEchoes.length/budget));
@@ -70,4 +70,4 @@ function queueConvergenceSweep(a,b,auto=false,power=1){
 }
 
 
-function updateOrbital(dt){swpAutoFx=Math.max(0,swpAutoFx-dt);drnAutoFx=Math.max(0,drnAutoFx-dt);if(clrBeam){clrBeam.life-=dt;if(clrBeam.life<=0)clrBeam=null;}if(clrHolding)clrWindup=Math.min(clrChargeTime(),clrWindup+dt/timeScale());if(clrHolding&&ringRank('thermal1')&&time<p.thermalCouplerUntil)clrWindup=Math.min(clrChargeTime(),clrWindup+dt/timeScale()*.35);}
+function updateOrbital(dt){swpAutoFx=Math.max(0,swpAutoFx-dt);drnAutoFx=Math.max(0,drnAutoFx-dt);if(clrBeam){clrBeam.life-=dt;if(clrBeam.life<=0)clrBeam=null;}if(clrHolding)clrWindup=Math.min(clrChargeTime(),clrWindup+dt/timeScale());}

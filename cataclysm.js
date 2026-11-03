@@ -2,7 +2,6 @@
 function absorbExperience(value){
  // Steps run in the order the former wrapper layers ran.
  absorbExperienceBase(value);
- absorbExperienceAfterRing(value);
 }
 
 let runClock=0,storedExperience=0,watcherDefeated=false,finaleTime=0,finaleKills=0,finaleXP=0,finaleStage=0,finaleComplete=false,energyHalo=null,planetArt=null,swarmPlanetArt=null,starArt=null;const radiantFrames=[];

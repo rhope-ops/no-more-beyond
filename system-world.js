@@ -144,7 +144,7 @@ function updateSiegeSwarm(dt){
   const b=e.gridBucket;if(b&&b.length>1){for(let k=0;k<2;k++){const q=b[(e.id+k*7)%b.length];if(q===e||q.hp<=0||q.captured)continue;const x=e.x-q.x,y=e.y-q.y,d=x*x+y*y,min=e.r+q.r+gap;if(d>0&&d<min*min){const len=sqrt(d),force=(min-len)*step*push/len;e.x+=x*force;e.y+=y*force;}}}
   if(!e.gridBucket||e.x<e.cellX||e.x>=e.cellX+32||e.y<e.cellY||e.y>=e.cellY+32)mark(e);
   if(e.hit>0)e.hit=Math.max(0,e.hit-step);
-  if(d2<(e.r+player.radius)**2&&player.inv<=0){receivePlayerDamage((e.giant?CD.giant:e.prime?CD.prime:e.elite?CD.elite:CD.normal)*responseDamageFactor(e),false,e.x,e.y);player.inv=C.contactInvulnerable+(ringRank('phase5')?.25:0);shake=C.contactShake;if(player.hp<=0){finish(false);return false;}}
+  if(d2<(e.r+player.radius)**2&&player.inv<=0){receivePlayerDamage((e.giant?CD.giant:e.prime?CD.prime:e.elite?CD.elite:CD.normal)*responseDamageFactor(e),false,e.x,e.y);player.inv=C.contactInvulnerable+(0);shake=C.contactShake;if(player.hp<=0){finish(false);return false;}}
  }
  return true;
 }

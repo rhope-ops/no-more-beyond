@@ -85,7 +85,7 @@ const sweepAim={screenX:0,screenY:0,ux:1,uy:0,ready:false};
 function selectConvergenceTargets(kind,count,range,x=p.x,y=p.y){
  convergenceTargets.length=0;let ranged=false;const r2=range*range;
  if(kind==='ranged')for(const e of enemies)if(e.hp>0&&!e.captured&&e.emerge<=0&&(e.type===4||e.type>=6)&&(e.x-x)**2+(e.y-y)**2<=r2){ranged=true;break;}
- for(const e of enemies){if(e.hp<=0||e.captured||e.emerge>0||ranged&&e.type!==4&&e.type<6)continue;const d2=(e.x-x)**2+(e.y-y)**2;if(d2>r2||kind==='hp'&&!autoVisible(e))continue;const score=kind==='hp'?e.hp:(kind==='ranged'&&!ranged&&ringRank('reson3')&&e.auraMask?1e12:0)-d2;let at=0;while(at<convergenceTargets.length){const q=convergenceTargets[at],other=kind==='hp'?q.hp:(kind==='ranged'&&!ranged&&ringRank('reson3')&&q.auraMask?1e12:0)-((q.x-x)**2+(q.y-y)**2);if(score>other)break;at++;}if(at>=count)continue;convergenceTargets.splice(at,0,e);if(convergenceTargets.length>count)convergenceTargets.pop();}
+ for(const e of enemies){if(e.hp<=0||e.captured||e.emerge>0||ranged&&e.type!==4&&e.type<6)continue;const d2=(e.x-x)**2+(e.y-y)**2;if(d2>r2||kind==='hp'&&!autoVisible(e))continue;const score=kind==='hp'?e.hp:(0)-d2;let at=0;while(at<convergenceTargets.length){const q=convergenceTargets[at],other=kind==='hp'?q.hp:(0)-((q.x-x)**2+(q.y-y)**2);if(score>other)break;at++;}if(at>=count)continue;convergenceTargets.splice(at,0,e);if(convergenceTargets.length>count)convergenceTargets.pop();}
  return convergenceTargets;
 }
 

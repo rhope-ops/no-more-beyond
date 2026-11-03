@@ -108,7 +108,7 @@ def main():
         page = browser.new_page(viewport={"width": W, "height": H})
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("console", lambda m: errors.append("console.error: " + m.text) if m.type == "error" else None)
-        page.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html")
+        page.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html", timeout=120_000)
         page.wait_for_function("typeof start==='function' && typeof RING_WEAPONS!=='undefined' && document.readyState==='complete'", timeout=120_000)
         time.sleep(1)
         page.evaluate(SETUP)

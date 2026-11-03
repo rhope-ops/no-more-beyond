@@ -18,18 +18,10 @@ function update(dt){
   else if(!o.ready){o.recharge=Math.min(o.capacity*ratio,o.recharge+real);if(o.recharge>=o.capacity*ratio-1e-8)o.ready=true;}
   if(o.lastAim&&!chronoActive()&&!o.active)o.breakAge=0;o.lastAim=chronoActive();
  }
-// Armor, reductions and the minimum-damage floor (GAME.player), then legacy skill-node reactions.
-function playerDamageModel(raw,projectile=false){let reduction=Math.min(GAME.families.plating.percentCap,p.armorPercent||0);if(clrHolding&&ringRank('bastion3'))reduction+=.3;if(projectile&&ringRank('bastion2')&&p.ringMoving)reduction+=.15;let dealt=Math.max(raw*GAME.player.minDamage,(raw-(p.armor||0))*(1-Math.min(GAME.player.reductionCap,reduction)));if(p.phaseShield&&time<p.phaseShieldUntil){dealt*=.6;p.phaseShield=false;}if(p.shellHP>0){const n=Math.min(p.shellHP,dealt);p.shellHP-=n;dealt-=n;}p.hp-=dealt;ringLastPlayerHit=time;p.pain=Math.min(p.max*.3,(p.pain||0)+dealt);if(ringRank('reprisal1'))emitRingBullets(p.x,p.y,8,Math.random()*Math.PI*2,Math.PI*2,.6);if(projectile&&ringRank('reprisal3'))p.pathCd=Math.max(0,p.pathCd-1);if(ringRank('reprisal5'))for(const e of ringList(p.x,p.y,150)){const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy)||1;e.knockX=dx/d*330;e.knockY=dy/d*330;e.knockTime=.35;}if(p.hp<=0&&ringRank('phase6')&&!p.secondDescent){p.secondDescent=true;p.hp=p.max*.35;p.dash=0;p.inv=2;hitCircle(p.x,p.y,210,600*combatScale(),'slice');pickupNotice='SECOND DESCENT / SIGNAL RESTORED';pickupNoticeUntil=elapsed+3;}return dealt;}
-// Failsafe node (phase1): brief invulnerability after a hit, once every 30 s.
-function playerDamageWithFailsafe(raw,projectile=false){
-  if(time<(p.failsafeUntil??-1))return 0;
-  const dealt=playerDamageModel(raw,projectile),r=ringRank('phase1');
-  if(r&&dealt>0&&p.hp>0&&time>=(p.failsafeReadyAt??-1)){
-   const duration=1+.25*(r-1);p.failsafeUntil=time+duration;p.failsafeReadyAt=time+30;p.inv=Math.max(p.inv,duration);
-   pickupNotice='FAILSAFE / '+duration.toFixed(2)+'s';pickupNoticeUntil=elapsed+1.2;
-  }
-  return dealt;
- }
+// Armor, reductions and the minimum-damage floor (GAME.player).
+function playerDamageModel(raw,projectile=false){let reduction=Math.min(GAME.families.plating.percentCap,p.armorPercent||0);let dealt=Math.max(raw*GAME.player.minDamage,(raw-(p.armor||0))*(1-Math.min(GAME.player.reductionCap,reduction)));if(p.phaseShield&&time<p.phaseShieldUntil){dealt*=.6;p.phaseShield=false;}if(p.shellHP>0){const n=Math.min(p.shellHP,dealt);p.shellHP-=n;dealt-=n;}p.hp-=dealt;ringLastPlayerHit=time;p.pain=Math.min(p.max*.3,(p.pain||0)+dealt);return dealt;}
+// Retain the existing invulnerability guard; the live failsafe node is utilityFailsafeShell.
+function playerDamageWithFailsafe(raw,projectile=false){if(time<(p.failsafeUntil??-1))return 0;return playerDamageModel(raw,projectile);}
 function receivePlayerDamage(raw,projectile=false,fromX=null,fromY=null){if(time<(p.designImmuneUntil||-1))return 0;if(fromX!=null){p.hitFromX=fromX;p.hitFromY=fromY;p.hitAt=elapsed;}const r=designNode('utilityFailsafeShell'),hp=p.hp;if(projectile&&designNode('utilityGlancingImpact'))raw*=.9;const result=playerDamageWithFailsafe(raw,projectile);if(r&&hp>p.hp&&time>=(p.designFailsafeReady||-1)){p.designImmuneUntil=time+1+(r-1)*.25;p.designFailsafeReady=time+30;}return result;}
 // Per-tick weapon state: NAM cores (flight -> vortex -> detonation), cooldowns, pickups, aftermath marks.
 function updateArsenal(dt){
@@ -43,10 +35,10 @@ function updateArsenal(dt){
 function acquireWeapon(key){
  if(!p||!WEAPON_KEYS.includes(key)||hasWeapon(key))return false;
  p.unlocked[key]=true;p.loadoutChosen=true;
- if(key==='DRN'&&rank('drnControl'))p.drnAutoPower*=1.35;
- if(ringRank('command1')&&!p.firstBlueprint){p.firstBlueprint=true;const card=RING_CARDS.find(u=>u.id===key+'_force');compoundTo(p,card,RARITIES[0]);p.familyRanks[card.key]=(p.familyRanks[card.key]||0)+1;}
+
+
  if(key==='SWP')castSweepTimer=.5;if(key==='NAM')castNamTimer=.6;
- if(ringRank('command4'))p.drnDuration=5+RING_WEAPONS.filter(hasWeapon).length*.75;
+
  p.castSweep=p.castNam=p.autoSweep=p.autoDrone=false;if(p.automation){p.autoTimers[key]=0;}openingDraftPending=false;return true;
 }
 function drawWeaponAftermath(){drawConvergenceAftermath();ctx.save();ctx.lineWidth=1/cameraZoom;let budget=48;for(const t of designTraces){if(!budget--)break;ctx.globalAlpha=t.life*.35;ctx.strokeStyle='#abd8ed';ctx.beginPath();ctx.moveTo(t.a.x,t.a.y);ctx.lineTo(t.b.x,t.b.y);ctx.stroke();}ctx.restore();}

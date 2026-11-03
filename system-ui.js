@@ -8,7 +8,7 @@ function renderOffers(){
  nvnApplyCopy();applyXenoOfferCards();
 }
 
-function bankLevels(){const before=level;let n=0;while(xp>=need&&Number.isFinite(need)&&n++<100){xp-=need;level++;pendingUpgrades++;need=levelCost(level)*(p.learning||1);}updateBank();if(level>before&&ringRank('assim3'))p.hp=Math.min(p.max,p.hp+p.max*.05*(level-before));}
+function bankLevels(){const before=level;let n=0;while(xp>=need&&Number.isFinite(need)&&n++<100){xp-=need;level++;pendingUpgrades++;need=levelCost(level)*(p.learning||1);}updateBank();}
 function togglePause(){if(state==='settings'){closeRunSettings();return;}if(!developerPaused){if(state==='play'){state='pause';$('paused').classList.remove('hidden')}else if(state==='pause'){state='play';$('paused').classList.add('hidden')}}}
 
 

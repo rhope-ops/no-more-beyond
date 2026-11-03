@@ -77,9 +77,9 @@ Finished lanes are listed in `docs/handoff-history.md`.
   Claude session can do this.
 
 ## Current task
-Block 0; branch `gpt/0-cleanup`; draft PR #13; main merged from `c201066` on 2026-11-03.
-Done: full backlog/rules read; 0/4 sub-items implemented; no game-code changes.
-Resume retry: this chat still has no checkout; git ls-remote fails HTTPS authentication.
-Managed-environment status/remote-execution controls unavailable here; network-policy snapshot absent; deployed environment attachment unverified.
-Next: run in the published environment with authenticated checkout; fetch origin, baseline smoke, resume 0.1.
-Checks NOT RUN; equivalence reference `b02e42c`; Claude context retained in main `c201066`.
+Block 0; branch `gpt/0-cleanup`; PR #13; origin/main `c201066` merged without history rewrite.
+Done 0.1: 57 live gain coefficients centralized unchanged, 97 dead legacy calls retired; saved DRN tuning migrated.
+Checks: SMOKE PASS; `b02e42c` EQUIVALENT; 56 combat checks PASS; 96-node comparison stable/equivalent.
+Next: 0.2 safe folds/retained-boundary audit, then 0.3 sweep and 0.4 labels; final block benchmarks still required.
+Preliminary benchmark variance prompted smaller hot-loop edits; see docs/audit/block-0-node-gains.md. GitHub API via gh is Forbidden; Git access works.
+Equivalence reference remains `b02e42c`; no gameplay tuning values, generated card copy or release version changed.
