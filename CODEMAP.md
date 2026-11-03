@@ -36,7 +36,10 @@ Read this before opening source files. It tells you which 2–3 files a task tou
 | Live tuning panel | `tuning.js` | Shift+T; edits `GAME.*`, saves overrides in localStorage `nmb-tuning-v1`, re-applied after installs by `tuningApplyLate()` in the core |
 | Drafting, offers, path ranks, milestones | `drafting.js` | Cards, eligibility, `takeOffer`, stat gains; rarity names in `progression.js` |
 | BLK / SLC / SWP / NAM / DRN / CLR | `weapon-blk.js` ... `weapon-clr.js` | Each weapon's live behavior and its milestone helpers |
-| World: terrain, spires, spawning, camera | `system-world.js` | |
+| World: spires, spawning, camera, enemy state overlays (`drawEnemyStates`) | `system-world.js` | |
+| Level terrain (biomes, landmarks, chunk LOD, machinery reveal) | `terrain.js` | `TERRAIN.prepare/warm/draw`; tunables `GAME.terrain`; source of truth for looks: Visual Tuner `previews/tuner/` |
+| Enemy art (family drawers, overlays, glow) | `neon-art.js` | Params `GAME.art.enemies` / `GAME.art.states`; weapon looks `GAME.fx` (CLR in `weapon-clr.js`, NAM in `weapon-nam.js`, Chrono in `live-interface.js`) |
+| Load bar | `index.html` (top of body) | `NMBLoad.begin/end/track/step` |
 | Combat: damage, enemies, projectiles | `system-combat.js` | `damageEnemy`, `makeEnemy` |
 | Bosses and finale | `system-bosses.js` | Spawn/escorts, live boss attack state machine and damage; warning geometry shares `GAME.bossCombat` |
 | Music (run rotation, boss score) | `system-music.js` | Reads game state (incl. named signals: health, elites, chrono, ovr, kills, boss-*) and drives `music/game-adapter.mjs` (engine/session/config in `music/`; variant takes, serial decode); track list `data/music/index.json`; workshop `previews/sound-workshop/`; Claude tracks `tools/music/claude_tracks.py` (Perihelion), `claude_song.py` (builders, Indivisible), `claude_runs.py` (run tracks, menu) + Music Desk `previews/claude-audio/` (built by `tools/music/build_desk.py`) |
@@ -87,63 +90,66 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 4 | `card-art.js` | 261 | 1 | 1 |
 | 5 | `recursive-fractal.js` | 3 | 3 | 0 |
 | 6 | `start-fractal.js` | 3 | 3 | 0 |
-| 7 | `catalog.js` | 22 | 0 | 0 |
-| 8 | `neon-art.js` | 21 | 16 | 0 |
-| 9 | `tuning.js` | 9 | 16 | 0 |
-| 10 | `arsenal.js` | 4 | 8 | 0 |
-| 11 | `performance.js` | 7 | 13 | 0 |
-| 12 | `progression.js` | 6 | 7 | 0 |
-| 13 | `expansion.js` | 8 | 8 | 0 |
-| 14 | `camera.js` | 0 | 3 | 0 |
-| 15 | `cataclysm.js` | 4 | 11 | 0 |
-| 16 | `power.js` | 2 | 6 | 0 |
-| 17 | `flourish.js` | 3 | 7 | 0 |
-| 18 | `drone.js` | 2 | 1 | 0 |
-| 19 | `orbital.js` | 3 | 2 | 0 |
-| 20 | `density.js` | 10 | 20 | 0 |
-| 21 | `moon.js` | 7 | 9 | 0 |
-| 22 | `refinement.js` | 4 | 6 | 0 |
-| 23 | `sculpt.js` | 7 | 7 | 0 |
-| 24 | `pressure.js` | 5 | 14 | 0 |
-| 25 | `ring.js` | 34 | 40 | 0 |
-| 26 | `relic.js` | 19 | 29 | 0 |
-| 27 | `siege.js` | 8 | 21 | 0 |
-| 28 | `siege-art.js` | 15 | 18 | 0 |
-| 29 | `convergence.js` | 11 | 17 | 0 |
-| 30 | `convergence-enemies.js` | 10 | 11 | 0 |
-| 31 | `convergence-art.js` | 6 | 11 | 1 |
-| 32 | `memory.js` | 17 | 20 | 0 |
-| 33 | `pyramid-data.js` | 18 | 0 | 0 |
-| 34 | `design.js` | 13 | 18 | 0 |
-| 35 | `drafting.js` | 13 | 22 | 0 |
-| 36 | `card-copy.js` | 12 | 4 | 1 |
-| 37 | `astral.js` | 18 | 19 | 0 |
-| 38 | `adaptive-swarm.js` | 6 | 16 | 0 |
-| 39 | `editor-copy.js` | 46 | 0 | 0 |
-| 40 | `nevenite.js` | 10 | 20 | 1 |
-| 41 | `fidelity.js` | 8 | 9 | 0 |
-| 42 | `live-optics.mjs` | 5 | 1 | 0 |
-| 43 | `live-interface.js` | 5 | 15 | 0 |
-| 44 | `hud-ring.js` | 20 | 28 | 0 |
-| 45 | `weapon-blk.js` | 5 | 11 | 0 |
-| 46 | `weapon-slc.js` | 6 | 11 | 0 |
-| 47 | `weapon-swp.js` | 10 | 20 | 0 |
-| 48 | `weapon-nam.js` | 11 | 25 | 0 |
-| 49 | `weapon-drn.js` | 8 | 18 | 0 |
-| 50 | `weapon-clr.js` | 7 | 18 | 0 |
-| 51 | `system-response.js` | 19 | 28 | 0 |
-| 52 | `system-world.js` | 31 | 47 | 0 |
-| 53 | `system-combat.js` | 10 | 22 | 0 |
-| 54 | `system-bosses.js` | 14 | 8 | 0 |
-| 55 | `system-saves.js` | 5 | 8 | 0 |
-| 56 | `system-ui.js` | 9 | 11 | 0 |
-| 57 | `index.html (inline core)` | 37 | 55 | 0 |
+| 7 | `catalog.js` | 25 | 0 | 0 |
+| 8 | `neon-art.js` | 23 | 22 | 0 |
+| 9 | `terrain.js` | 28 | 34 | 0 |
+| 10 | `tuning.js` | 9 | 16 | 0 |
+| 11 | `arsenal.js` | 1 | 4 | 0 |
+| 12 | `performance.js` | 7 | 13 | 0 |
+| 13 | `progression.js` | 6 | 7 | 0 |
+| 14 | `expansion.js` | 8 | 8 | 0 |
+| 15 | `camera.js` | 0 | 3 | 0 |
+| 16 | `cataclysm.js` | 4 | 11 | 0 |
+| 17 | `power.js` | 2 | 6 | 0 |
+| 18 | `flourish.js` | 3 | 7 | 0 |
+| 19 | `drone.js` | 2 | 1 | 0 |
+| 20 | `orbital.js` | 3 | 2 | 0 |
+| 21 | `density.js` | 10 | 20 | 0 |
+| 22 | `moon.js` | 7 | 9 | 0 |
+| 23 | `refinement.js` | 4 | 6 | 0 |
+| 24 | `sculpt.js` | 7 | 7 | 0 |
+| 25 | `pressure.js` | 5 | 14 | 0 |
+| 26 | `ring.js` | 32 | 40 | 0 |
+| 27 | `relic.js` | 19 | 29 | 0 |
+| 28 | `siege.js` | 8 | 21 | 0 |
+| 29 | `siege-art.js` | 14 | 18 | 0 |
+| 30 | `convergence.js` | 11 | 17 | 0 |
+| 31 | `convergence-enemies.js` | 10 | 11 | 0 |
+| 32 | `convergence-art.js` | 5 | 10 | 1 |
+| 33 | `memory.js` | 17 | 20 | 0 |
+| 34 | `pyramid-data.js` | 18 | 0 | 0 |
+| 35 | `design.js` | 13 | 18 | 0 |
+| 36 | `drafting.js` | 13 | 22 | 0 |
+| 37 | `card-copy.js` | 12 | 4 | 1 |
+| 38 | `astral.js` | 18 | 19 | 1 |
+| 39 | `adaptive-swarm.js` | 6 | 16 | 0 |
+| 40 | `editor-copy.js` | 46 | 0 | 0 |
+| 41 | `nevenite.js` | 10 | 20 | 1 |
+| 42 | `fidelity.js` | 8 | 9 | 0 |
+| 43 | `live-optics.mjs` | 5 | 1 | 0 |
+| 44 | `live-interface.js` | 7 | 16 | 0 |
+| 45 | `hud-ring.js` | 20 | 28 | 0 |
+| 46 | `weapon-blk.js` | 5 | 11 | 0 |
+| 47 | `weapon-slc.js` | 6 | 11 | 0 |
+| 48 | `weapon-swp.js` | 10 | 20 | 0 |
+| 49 | `weapon-nam.js` | 14 | 28 | 0 |
+| 50 | `weapon-drn.js` | 8 | 18 | 0 |
+| 51 | `weapon-clr.js` | 9 | 20 | 0 |
+| 52 | `system-response.js` | 19 | 29 | 0 |
+| 53 | `system-world.js` | 32 | 48 | 0 |
+| 54 | `system-combat.js` | 9 | 21 | 0 |
+| 55 | `system-bosses.js` | 14 | 8 | 0 |
+| 56 | `system-saves.js` | 5 | 8 | 0 |
+| 57 | `system-ui.js` | 9 | 11 | 0 |
+| 58 | `system-music.js` | 8 | 16 | 0 |
+| 59 | `system-sfx.js` | 9 | 7 | 0 |
+| 60 | `index.html (inline core)` | 1 | 5 | 0 |
 
 Imported ES modules (via `live-hud.mjs`): `hud-model.mjs`, `hud-visuals.mjs`, `dilation-model.mjs`
 
 ## Install sequence
 
-`installMoon()` → `installRefinement()` → `installSculpt()` → `installPressure()` → `installRing()` → `installRelic()` → `installSiege()` → `installConvergence()` → `installMemoryCircle()` → `installAdaptiveSwarm()` → `installDesignV33()` → `installAstral()` → `installNevenite()` → `installFidelity()` → `installXenoRelic()` → `installLiveInterface()`
+
 
 ## Override chains
 

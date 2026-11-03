@@ -7,24 +7,32 @@ function clrHalfAngle(){const T=GAME.swarmTuning;return Math.min(T.clrMaxAngle,T
 function designCLR(strength=1,auto=false,direction=null){
  if(auto||!hasWeapon('CLR')||state!=='play'||drop>0||p.pathCd>0)return false;
  const C=GAME.abilities.path,d=direction||clrDirection(),s=Math.max(C.minStrength,Math.min(1,strength)),range=p.pathRange*s,half=clrHalfAngle(),amount=p.pathDamage*combatScale()*(C.baseDamage+(1-C.baseDamage)*s)*castFactor(false),x=p.x,y=p.y;
- hitCone(x,y,d.x,d.y,range,half,amount,'clr');clrBeam={a:{x,y},b:{x:x+d.x*range,y:y+d.y*range},ux:d.x,uy:d.y,range,half,width:p.pathWidth,life:C.beamLife,duration:C.beamLife};p.pathCd=p.pathCooldown;
+ const hits=clrSnapshot(x,y,Math.atan2(d.y,d.x),range,half);hitCone(x,y,d.x,d.y,range,half,amount,'clr');clrBeam={hits,a:{x,y},b:{x:x+d.x*range,y:y+d.y*range},ux:d.x,uy:d.y,range,half,width:p.pathWidth,life:C.beamLife,duration:C.beamLife};p.pathCd=p.pathCooldown;
  const A=C.aftershock,repeats=p.clrMythic?C.mythicRepeats:0;for(let i=0;i<Math.min(A.limit,p.clrAftershocks||0)+repeats;i++)scheduleCast({type:'cone',x,y,ux:d.x,uy:d.y,range,half,damage:amount*(i<repeats?1:A.damage),auto:false,delay:A.delay*(i+1)});
  const L=C.pressureLance;if(s>=L.fullCharge&&designNode('clrPressureLance'))hitSegment(x,y,x+d.x*range*L.length,y+d.y*range*L.length,L.width,amount*L.damage,'clr');ringManualCast('CLR');sfx('clrRelease');return true;
 }
+// CLR presentation (design §6 CLR, GAME.fx.clr): one instant flash fills the whole sector; energy shading steps down at each obstructing enemy; NVN vapour off every target.
+function clrCone(x,y,a,r0,r1,half){ctx.beginPath();ctx.arc(x,y,r1,a-half,a+half);ctx.arc(x,y,r0,a+half,a-half,true);ctx.closePath();}
+// Targets inside the sector at release (before damage), nearest first, capped for drawing.
+function clrSnapshot(x,y,a,Rg,half){const out=[];for(const e of ringList(x,y,Rg)){if(e.hp<=0||e.emerge>0)continue;const dx=e.x-x,dy=e.y-y,d=Math.hypot(dx,dy);if(d>Rg)continue;let da=Math.atan2(dy,dx)-a;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<=half)out.push({x:e.x,y:e.y,d});}out.sort((p,q)=>p.d-q.d);if(out.length>48)out.length=48;return out;}
 function drawCLR(){
- if(!clrBeam)return;const b=clrBeam,t=1-b.life/b.duration,a=Math.atan2(b.uy,b.ux),r=b.range*Math.min(1,.08+t*6),z=1/cameraZoom;
- ctx.save();ctx.globalAlpha=Math.min(1,b.life*5);relicConePath(b.a.x,b.a.y,r,a,b.half);ctx.fillStyle='#127a9e22';ctx.fill();vectorStroke(()=>relicConePath(b.a.x,b.a.y,r,a,b.half),3.2,OPTICS.edge);
- ctx.beginPath();ctx.arc(b.a.x,b.a.y,r*.975,a-b.half,a+b.half);ctx.strokeStyle=OPTICS.hot;ctx.lineWidth=1.1*z;ctx.stroke();vectorTicks(b.a.x,b.a.y,r,a,b.half,6);
- // The advancing pressure front carries the energy; only three fracture traces.
- ctx.strokeStyle='#b2e6e79a';ctx.lineWidth=1.3*z;ctx.beginPath();for(let i=0;i<3;i++){const q=a+(i-1)*b.half*.58,c=Math.cos(q),s=Math.sin(q);ctx.moveTo(b.a.x+c*r*.83,b.a.y+s*r*.83);ctx.lineTo(b.a.x+c*r,b.a.y+s*r);}ctx.stroke();if(t<.17){const size=32*(1-t/.17);ctx.drawImage(relicGlow,b.a.x-size,b.a.y-size,size*2,size*2);}ctx.restore();
+ if(!clrBeam)return;const b=clrBeam,F=GAME.fx.clr,P=GAME.palette,Z=cameraZoom,a=Math.atan2(b.uy,b.ux),Rg=b.range,half=b.half,x=b.a.x,y=b.a.y,u=1-b.life/b.duration,hold=u<.18?1:Math.pow(1-(u-.18)/.82,1.4);
+ ctx.save();let I=1,d0=0;const segs=[];for(const h of b.hits.slice(0,8)){segs.push([d0,h.d,I]);I*=F.carry;d0=h.d;}segs.push([d0,Rg,I]);const fl=hold*F.flash,hot=NEON.mixHex(P.sys,'#ffffff',.6);
+ for(const[r0,r1,ii]of segs){clrCone(x,y,a,r0,r1,half);ctx.fillStyle=NEON.rgba(hot,fl*(.5+.45*ii));ctx.fill();}
+ if(u<.12){clrCone(x,y,a,0,Rg,half);ctx.fillStyle=NEON.rgba('#ffffff',(1-u/.12)*F.flash);ctx.fill();}
+ ctx.strokeStyle=NEON.rgba('#ffffff',.95*hold);ctx.lineWidth=3.2/Z;ctx.beginPath();ctx.arc(x,y,Rg,a-half,a+half);ctx.stroke();for(let i=0;i<=8;i++){const an=a-half+2*half*i/8;NEON.glow(ctx,x+Math.cos(an)*Rg,y+Math.sin(an)*Rg,22,P.sys,.7*hold);}
+ for(const h of b.hits){NEON.glow(ctx,h.x,h.y,22,'#ffffff',F.glow*hold);for(let j=0;j<F.vapor;j+=2){const an=((h.x*7.7+j*2.39)%6.283),sp=(14+((j*37+h.y)%28))*Math.pow(u,.6),px=h.x+Math.cos(an)*sp,py=h.y+Math.sin(an)*sp,ps=Math.max(.8,2.4*(1-u));ctx.fillStyle=NEON.rgba(j%3?P.nvn:P.nvnText,(1-u)*.95);ctx.fillRect(px-ps/2,py-ps/2,ps,ps);}}
+ for(const s of[-1,1]){const an=a+s*half;ctx.strokeStyle=NEON.rgba(P.sys,.95*hold);ctx.lineWidth=1.8/Z;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(an)*Rg,y+Math.sin(an)*Rg);ctx.stroke();}NEON.glow(ctx,x,y,34,'#ffffff',F.glow*hold);ctx.restore();
 }
+// CLR aim: sector telegraph plus a charge line climbing one edge past minor ticks and HUD-style milestone flags at 1/2, 3/4 and MAX.
 function drawCLRPreview(){
- if(!clrHolding||!p)return;const d=clrDirection(),a=Math.atan2(d.y,d.x),r=p.pathRange,half=clrHalfAngle(),t=Math.min(1,clrWindup/clrChargeTime()),z=1/cameraZoom;
- ctx.save();relicConePath(p.x,p.y,r,a,half);ctx.fillStyle='#0b526a0e';ctx.fill();vectorStroke(()=>relicConePath(p.x,p.y,r,a,half),1.5,'#80b7c0');
- if(t>0){relicConePath(p.x,p.y,r*t,a,half);ctx.fillStyle=OPTICS.fill;ctx.fill();vectorStroke(()=>relicConePath(p.x,p.y,r*t,a,half),2.3,OPTICS.hot);}
- vectorTicks(p.x,p.y,r,a,half,6);
- // Sparse square cut endpoints keep the sector readable without radial clutter.
- for(const side of [-1,1]){const q=a+side*half,x=p.x+Math.cos(q)*r,y=p.y+Math.sin(q)*r;ctx.strokeStyle=OPTICS.edge;ctx.lineWidth=z;ctx.strokeRect(x-3*z,y-3*z,6*z,6*z);}ctx.restore();
+ if(!clrHolding||!p)return;const F=GAME.fx.clr,P=GAME.palette,Z=cameraZoom,d=clrDirection(),a=Math.atan2(d.y,d.x),Rg=p.pathRange,half=clrHalfAngle(),k=Math.min(1,clrWindup/clrChargeTime()),x=p.x,y=p.y;
+ ctx.save();clrCone(x,y,a,0,Rg,half);ctx.fillStyle=NEON.rgba(P.sys,.04+.06*k);ctx.fill();for(const s of[-1,1]){const an=a+s*half;ctx.strokeStyle=NEON.rgba(P.sys,.45);ctx.lineWidth=1.2/Z;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(an)*Rg,y+Math.sin(an)*Rg);ctx.stroke();}
+ const L=a-half,dir=[Math.cos(L),Math.sin(L)],nrm=[Math.cos(L-Math.PI/2),Math.sin(L-Math.PI/2)],at=f=>[x+dir[0]*Rg*f,y+dir[1]*Rg*f],tip=at(k);
+ ctx.strokeStyle='#ffffffe6';ctx.lineWidth=F.ladder*1.3/Z;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(tip[0],tip[1]);ctx.stroke();NEON.glow(ctx,tip[0],tip[1],10,P.sys,.7);
+ ctx.strokeStyle=NEON.rgba(P.sys,.45);ctx.lineWidth=1/Z;ctx.beginPath();for(let i=1;i<F.minor;i++){const f=i/F.minor;if(Math.abs(f-.5)<1e-6||Math.abs(f-.75)<1e-6)continue;const m=at(f),l=F.markLen*.28*(k>=f?1.3:1);ctx.moveTo(m[0],m[1]);ctx.lineTo(m[0]+nrm[0]*l,m[1]+nrm[1]*l);}ctx.stroke();
+ for(const f of[.5,.75,1]){const m=at(f),hit=k>=f,fh=F.markLen*(f===1?1.15:1),back=fh*.85,fwd=fh*.12;ctx.beginPath();ctx.moveTo(m[0]-dir[0]*back,m[1]-dir[1]*back);ctx.quadraticCurveTo(m[0]-dir[0]*back*.25+nrm[0]*fh*.35,m[1]-dir[1]*back*.25+nrm[1]*fh*.35,m[0]+nrm[0]*fh,m[1]+nrm[1]*fh);ctx.lineTo(m[0],m[1]);ctx.lineTo(m[0]+dir[0]*fwd,m[1]+dir[1]*fwd);ctx.closePath();ctx.fillStyle=hit?'#ffffff':NEON.rgba(P.sys,.35);ctx.fill();if(!hit){ctx.strokeStyle=NEON.rgba(P.sys,.8);ctx.lineWidth=1/Z;ctx.stroke();}else if(k-f<.06)NEON.glow(ctx,m[0]+nrm[0]*fh,m[1]+nrm[1]*fh,16,P.sys,.9);}
+ NEON.glow(ctx,x,y,8+k*18,P.sys,F.glow*k);ctx.restore();
 }
 function drawCLRWindup(){if(!clrHolding)return;const s=screenPoint(p.x,p.y),z=1/cameraZoom,t=Math.min(1,clrWindup/clrChargeTime()),steps=Math.floor(t*12),width=132*z,left=s.x-width/2,y=s.y+30*z;ctx.save();ctx.fillStyle='#081923d9';ctx.fillRect(left-8*z,y-7*z,width+16*z,41*z);for(let i=0;i<12;i++){ctx.fillStyle=i<steps?'#c5e8dc':i===steps?'#77b4c1':'#263a43';ctx.fillRect(left+i*11*z,y,8*z,5*z);}ctx.font='600 '+11*z+'px NMB';ctx.fillStyle='#cfe4de';ctx.textAlign='left';ctx.fillText('CLR / '+String(steps).padStart(2,'0')+' : 12',left,y+22*z);ctx.textAlign='right';ctx.fillText(Math.round(p.pathRange*t)+' M',left+width,y+22*z);ctx.restore();}
 

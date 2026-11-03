@@ -68,16 +68,23 @@ const FXDRAW={
      // charge ladder on the left edge: a line climbs outward; the ½ and ¾ marks light up as it passes them
      const L=-half,dir=[Math.cos(L),Math.sin(L)],nrm=[Math.cos(L-Math.PI/2),Math.sin(L-Math.PI/2)],at=f=>[o[0]+dir[0]*Rg*f,o[1]+dir[1]*Rg*f];
      const tip=at(k);g.lineCap='butt';g.strokeStyle=rgba('#ffffff',.9);g.lineWidth=p.ladder/z*1.3;g.beginPath();g.moveTo(o[0],o[1]);g.lineTo(tip[0],tip[1]);g.stroke();glow(g,tip[0],tip[1],10,c.sys,.7);
-     for(const[f,lab]of[[.5,'½'],[.75,'¾'],[1,'MAX']]){const m=at(f),hit=k>=f,ml=p.markLen*(f===1?1.2:1);g.strokeStyle=hit?'#ffffff':rgba(c.sys,.55);g.lineWidth=(hit?2.2:1.3)/z;g.beginPath();g.moveTo(m[0],m[1]);g.lineTo(m[0]+nrm[0]*ml,m[1]+nrm[1]*ml);g.stroke();
-       if(hit&&k-f<.06)glow(g,m[0],m[1],18,c.sys,.9);g.save();g.translate(m[0]+nrm[0]*(ml+7),m[1]+nrm[1]*(ml+7));g.scale(1/z,1/z);label(g,lab,0,4,hit?'#ffffff':'#7fb9c4',11,'center');g.restore()}
+     g.strokeStyle=rgba(c.sys,.45);g.lineWidth=1/z;g.beginPath();for(let i=1;i<p.minor;i++){const f=i/p.minor;if([.5,.75].some(m=>Math.abs(f-m)<1e-6))continue;const m=at(f),l=p.markLen*.28*(k>=f?1.3:1);g.moveTo(m[0],m[1]);g.lineTo(m[0]+nrm[0]*l,m[1]+nrm[1]*l)}g.stroke();
+     // milestone flags shaped like the HUD's cost flags: base on the edge, upright side at the mark, curved back toward the apex
+     for(const[f,lab]of[[.5,'½'],[.75,'¾'],[1,'MAX']]){const m=at(f),hit=k>=f,fh=p.markLen*(f===1?1.15:1),back=fh*.85,fwd=fh*.12,B=[m[0]-dir[0]*back,m[1]-dir[1]*back],Fw=[m[0]+dir[0]*fwd,m[1]+dir[1]*fwd],Tp=[m[0]+nrm[0]*fh,m[1]+nrm[1]*fh],Cq=[m[0]-dir[0]*back*.25+nrm[0]*fh*.35,m[1]-dir[1]*back*.25+nrm[1]*fh*.35];
+       g.beginPath();g.moveTo(B[0],B[1]);g.quadraticCurveTo(Cq[0],Cq[1],Tp[0],Tp[1]);g.lineTo(m[0],m[1]);g.lineTo(Fw[0],Fw[1]);g.closePath();g.fillStyle=hit?'#ffffff':rgba(c.sys,.35);g.fill();if(!hit){g.strokeStyle=rgba(c.sys,.8);g.lineWidth=1/z;g.stroke()}
+       if(hit&&k-f<.06)glow(g,Tp[0],Tp[1],16,c.sys,.9);g.save();g.translate(m[0]+nrm[0]*(fh+8),m[1]+nrm[1]*(fh+8));g.scale(1/z,1/z);label(g,lab,0,4,hit?'#ffffff':'#7fb9c4',10,'center');g.restore()}
      glow(g,o[0],o[1],8+k*18,c.sys,p.glow*k)}
    else{const a=clamp((u-p.charge-.5)/p.life,0,1),f=1-a;if(f<=0)return;const hits=fxTargets.map(q=>({q,d:Math.hypot(q[0]-o[0],q[1]-o[1]),ang:Math.atan2(q[1]-o[1],q[0]-o[0])})).filter(h=>Math.abs(h.ang)<=half&&h.d<Rg).sort((a,b)=>a.d-b.d);
      // one instant flash fills the whole telegraph; shading steps down after each obstructing enemy
-     let I=1,d0=0;const segs=[];for(const h of hits){segs.push([d0,h.d,I]);I*=p.carry;d0=h.d}segs.push([d0,Rg,I]);const fl=Math.pow(f,1.6)*p.flash;
-     for(const[a0,a1,ii]of segs){wedge(a0,a1);g.fillStyle=rgba(mixHex(c.sys,'#ffffff',.65*ii),fl*(.35+.6*ii));g.fill()}
-     if(a<.12){wedge(0,Rg);g.fillStyle=rgba('#ffffff',.85*(1-a/.12)*p.flash);g.fill()}
-     for(const h of hits){glow(g,h.q[0],h.q[1],20,'#ffffff',p.glow*f);glow(g,h.q[0],h.q[1],30,c.sys,p.glow*f*.7)}
-     edge(-half,.9*f,1.6);edge(half,.9*f,1.6);g.strokeStyle=rgba('#ffffff',.8*f);g.lineWidth=2/z;g.beginPath();g.arc(o[0],o[1],Rg,-half,half);g.stroke();glow(g,o[0],o[1],34,'#ffffff',p.glow*f)}}},
+     let I=1,d0=0;const segs=[];for(const h of hits){segs.push([d0,h.d,I]);I*=p.carry;d0=h.d}segs.push([d0,Rg,I]);const hold=a<.18?1:Math.pow(1-(a-.18)/.82,1.4),fl=hold*p.flash;
+     for(const[a0,a1,ii]of segs){const q=g.createRadialGradient(o[0],o[1],a0,o[0],o[1],a1);q.addColorStop(0,rgba(mixHex(c.sys,'#ffffff',.7),fl*(.55+.45*ii)));q.addColorStop(1,rgba(mixHex(c.sys,'#ffffff',.5),fl*(.45+.45*ii)));wedge(a0,a1);g.fillStyle=q;g.fill()}
+     if(a<.12){wedge(0,Rg);g.fillStyle=rgba('#ffffff',(1-a/.12)*p.flash);g.fill()}
+     // far edge burns brightest: the flash reaches the full length
+     g.strokeStyle=rgba('#ffffff',.95*hold);g.lineWidth=3.2/z;g.beginPath();g.arc(o[0],o[1],Rg,-half,half);g.stroke();for(let i=0;i<=8;i++){const an=-half+2*half*i/8;glow(g,o[0]+Math.cos(an)*Rg,o[1]+Math.sin(an)*Rg,22,c.sys,.7*hold)}
+     // vaporised NVN: every target in the sector throws off NVN vapour and a white-hot core flash
+     for(const h of hits){const[x,y]=h.q;glow(g,x,y-4,24,'#ffffff',p.glow*hold*1.2);for(let j=0;j<p.vapor;j++){const an=hash(j*7.7+x)*TAU,sp=(18+hash(j*3.1+y)*34)*Math.pow(a,.6),px=x+Math.cos(an)*sp,py=y-4+Math.sin(an)*sp*.7-a*22*hash(j);g.fillStyle=rgba(j%3?c.nvn:c.nvnText,(1-a)*.95);const ps=Math.max(.8,2.4*(1-a));g.beginPath();g.moveTo(px,py-ps);g.lineTo(px+ps*.7,py);g.lineTo(px,py+ps);g.lineTo(px-ps*.7,py);g.closePath();g.fill()}
+       g.strokeStyle=rgba(c.nvn,(1-a)*.8);g.lineWidth=1.4/z;g.beginPath();g.ellipse(x,y-4,8+a*26,(8+a*26)*.6,0,0,TAU);g.stroke()}
+     edge(-half,.95*hold,1.8);edge(half,.95*hold,1.8);glow(g,o[0],o[1],34,'#ffffff',p.glow*hold)}}},
  swp:{draw(g,t,p,z){const c=P(),T=3.6,u=cyc(t,T),cyc0=Math.floor(t/T),C0=[270,10],launch=[-3,-18];
    const footAl=u<.9?p.overlay:u<.9+p.flight+.4?p.overlay*.6:0;if(footAl>0){g.setLineDash([6/z,5/z]);g.strokeStyle=rgba(c.sys,footAl);g.lineWidth=1.3/z;g.beginPath();g.arc(C0[0],C0[1],p.foot,0,TAU);g.stroke();g.setLineDash([]);
      g.fillStyle=rgba(c.sys,footAl*.12);g.fill();g.strokeStyle=rgba(c.sys,footAl*.5);g.beginPath();g.arc(C0[0],C0[1],40,0,TAU);g.stroke();g.beginPath();g.moveTo(C0[0]-5,C0[1]);g.lineTo(C0[0]+5,C0[1]);g.moveTo(C0[0],C0[1]-5);g.lineTo(C0[0],C0[1]+5);g.stroke()}
@@ -103,7 +110,7 @@ const FXDRAW={
    const jagRing=(R,rot,al,lw)=>{g.beginPath();const n=Math.round(p.teeth);for(let i=0;i<=n*2;i++){const a=i/(n*2)*TAU+rot,r=R*(i%2?1-p.jag*.18:1+p.jag*.06*(hash(i+Math.floor(t*10))));i?g.lineTo(C0[0]+Math.cos(a)*r,C0[1]+Math.sin(a)*r*.8):g.moveTo(C0[0]+Math.cos(a)*r,C0[1]+Math.sin(a)*r*.8)}g.closePath();g.strokeStyle=rgba(nv,al);g.lineWidth=lw/z;g.stroke()};
    if(u<.35){const k=u/.35,x=lerp(0,C0[0],k),y=lerp(-12,C0[1],k)-Math.sin(k*Math.PI)*70;g.fillStyle='#fff';g.beginPath();g.arc(x,y,2.6,0,TAU);g.fill();glow(g,x,y,12,nv,.9);return}
    if(u<2.7){const k=(u-.35)/2.35,fl=.75+.25*Math.sin(t*37);g.fillStyle=rgba(nv,.06+.08*k);g.beginPath();g.ellipse(C0[0],C0[1],p.radius,p.radius*.8,0,0,TAU);g.fill();
-     jagRing(p.radius,t*p.swirl*.6,.75*fl,1.6);jagRing(p.radius*.82,-t*p.swirl*.9,.35*fl,1);
+     namEdge(g,C0,p,t,z,k);
      for(let i=0;i<p.motes;i++){const life=.7,ph=cyc(t+hash(i)*life,life)/life,a=hash(i*9)*TAU+ph*p.swirl*4,r=p.radius*(1-ph*ph)*(.55+hash(i*4)*.45),x=C0[0]+Math.cos(a)*r,y=C0[1]+Math.sin(a)*r*.8,tx=C0[0]+Math.cos(a-.35)*r*1.15,ty=C0[1]+Math.sin(a-.35)*r*.92;g.strokeStyle=rgba(nv,.25+.65*ph);g.lineWidth=1.3/z;g.beginPath();g.moveTo(tx,ty);g.lineTo(x,y);g.stroke()}
      if(p.arcs>0)fxTargets.forEach((q,i)=>{const d=Math.hypot(q[0]-C0[0],q[1]-C0[1]);if(d>p.radius||hash(i+Math.floor(t*14))>.35+p.arcs*.6)return;const m=FXDRAW.nam.targets(t,p)[i];bolt(m.x,m.y-6,C0[0],C0[1],7,14,.85*p.arcs,1.4);glow(g,m.x,m.y-6,8,nv,.6)});
      const cr=3+Math.sin(t*30)*.8;g.fillStyle='#fff';g.beginPath();for(let i=0;i<8;i++){const a=i/8*TAU+t*6,r=i%2?cr*.5:cr*1.8;i?g.lineTo(C0[0]+Math.cos(a)*r,C0[1]+Math.sin(a)*r):g.moveTo(C0[0]+Math.cos(a)*r,C0[1]+Math.sin(a)*r)}g.closePath();g.fill();glow(g,C0[0],C0[1],16+k*20,nv,(.6+k*.4)*p.glow*1.6);return}
@@ -143,6 +150,12 @@ function chronoAmt(u,p){const a0=1.2,a1=3.2,e=p.ease;if(u<a0||u>a1+e)return 0;if
 function chronoWorld(u,p){const a0=1.2,a1=3.2,sc=.005;if(u<=a0)return u;if(u<=a1)return a0+(u-a0)*sc;return a0+(a1-a0)*sc+(u-a1)}
 function chronoComposite(g,W,H,t,p){const s=chronoAmt(cyc(t,4.2),p);if(s<=0)return;g.save();g.globalAlpha=p.desat*s;g.globalCompositeOperation='saturation';g.fillStyle='#808080';g.fillRect(0,0,W,H);
   g.globalCompositeOperation='source-over';g.globalAlpha=p.cool*s;g.fillStyle='#0b2a3a';g.fillRect(0,0,W,H);g.globalAlpha=1;const q=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);q.addColorStop(0,'rgba(2,10,14,0)');q.addColorStop(1,rgba('#02141c',p.vignette*s));g.fillStyle=q;g.fillRect(0,0,W,H);g.restore()}
+function namEdge(g,C0,p,t,z,k){const c=P(),R=p.radius,ry=.8;g.save();g.translate(C0[0],C0[1]);g.scale(1,ry);
+  const band=g.createRadialGradient(0,0,R*(1-p.edgeW),0,0,R*(1+p.edgeW*.35));band.addColorStop(0,rgba(c.nvn,0));band.addColorStop(.72,rgba(c.nvn,.42*p.edgeGlow));band.addColorStop(.86,rgba(c.nvnText,.75*p.edgeGlow));band.addColorStop(1,rgba(c.nvn,0));g.fillStyle=band;g.beginPath();g.arc(0,0,R*(1+p.edgeW*.35),0,TAU);g.fill();
+  g.strokeStyle=rgba(c.nvnText,.85*p.edgeGlow);g.lineWidth=1.6/z;g.beginPath();g.arc(0,0,R,0,TAU);g.stroke();
+  // suction ripples: thin rings sliding inward from the border and fading
+  for(let i=0;i<p.ripples;i++){const ph=cyc(t*p.rippleSpeed+i/p.ripples,1),r=R*(1-ph*.42);g.strokeStyle=rgba(c.nvn,(1-ph)*.55*p.edgeGlow);g.lineWidth=(1.4-ph)/z;g.beginPath();g.arc(0,0,r,0,TAU);g.stroke()}
+  g.restore()}
 const ovrTmp={c:null};
 function ovrComposite(g,buf,W,H,t,p,z,cx,cy){const c=P(),T=3.6,u=cyc(t,T);let s=0;if(u<.25)s=u/.25;else if(u<2.25)s=1;else if(u<3.1){const k=(u-2.25)/.85;s=1-k*k*(3-2*k)}
   g.drawImage(buf,0,0);if(s<=0)return;const px=W/2+(0-cx)*z,py=H/2+(-6)*z,R0=p.radius*z*(u<.25?.6+.4*s:1);

@@ -1,6 +1,6 @@
 /* Gameplay registry: stable IDs/nicknames and tunable counts for rapid iteration. */
 const GAME = {
-  version: 51,
+  version: 52,
   weaponLabels:{BLK:'BMR'}, // player-facing names where an internal key differs (BMR = Block Materiel Rifle; internal id stays BLK until a save migration)
   // Tactical Neon HUD (hud-ring.js; docs/art-style.md §5a/§5b). Ring angles are ground degrees; R/w in ground units at ring.zoom (fixed on screen at every camera zoom).
   // The OVR bubble radius = bubbleRatio x the ring's on-screen radius, centred on the ring (art-style §9a: 66 vs 44).
@@ -36,8 +36,17 @@ const GAME = {
   // probeSize: on-screen size of a probe = factor x hitbox radius (sqrt of visible w*h at zoom 1), so size reads threat as on main; giants run smaller relative to their hitbox, as on main.
   // spireWidth: NEON.drawSpire unit s as a fraction of the spire's collision radius (base matches main's footprint, ~3r wide).
   art:{nick:'Ashen Relic / Obsidian Array',pilotFacings:8,probeTypes:8,spireStages:4,blackHoleFrames:16,crawlerDraw:128,plateDebrisDraw:36,openingZoom:2.35,
-    groundTile:1024,groundSeed:7,playerSize:9,probeSize:{normal:3.5,giant:2.5},spireWidth:{normal:.69,boss:.66},
-    families:{0:{art:'shard',role:'bone'},1:{art:'skitter',role:'bone'},2:{art:'bulwark',role:'bone'},3:{art:'watcher',role:'bone'},4:{art:'seer',role:'violet'},5:{art:'dart',role:'bone'},6:{art:'conclave',role:'violet'},7:{art:'battery',role:'violet'},default:{art:'shard',role:'bone'}}},
+    playerSize:9,probeSize:{normal:3.5,giant:2.5},spireWidth:{normal:.69,boss:.66},
+    // Enemy art (Visual Tuner v1 defaults, approved by Tyler Nov 3). Probe id -> family drawer in neon-art.js; role colour comes from GAME.art.enemies[family].role.
+    // Mapping until GPT's roster work adds dedicated ids: Shard->Shiver, Skitter->Scythe, Prism->Rampart, Watcher->Hierarch, Seer->Lancer, Dart->Vector, Conclave->Hierarch, Battery->Torrent.
+    families:{0:{art:'shiver'},1:{art:'scythe'},2:{art:'rampart'},3:{art:'hierarch'},4:{art:'lancer'},5:{art:'vector'},6:{art:'hierarch'},7:{art:'torrent'},default:{art:'shiver'}},
+    enemies:{shiver:{role:'bone',size:1,height:2.5,width:1,rim:1,facet:1,eye:1},scythe:{role:'bone',size:1,height:1.25,width:1.5,rim:1,facet:1,eye:1,flair:0.45},vector:{role:'bone',size:1,height:5.4,width:1,rim:1,facet:1,eye:1,fin:1,sweep:0.9},stalker:{role:'violet',size:1,height:2.2,width:1.05,rim:1,facet:1,eye:1,notch:0.3,claw:0.5},lancer:{role:'violet',size:1.05,height:2.3,width:1,rim:1,facet:1,eye:1,lance:1.2,visor:0.8},hierarch:{role:'violet',size:1.15,height:2.4,width:1,rim:1,facet:1,eye:1,tiers:2,crown:1.05,spread:0.55,node:1,linkAlpha:0.55},monolith:{role:'bone',size:1.8,height:2,width:1.5,rim:1,facet:1,eye:1,arc:2.9,reach:1.8,dist:1.1,field:0.55},rampart:{role:'bone',size:1.3,height:1.9,width:1,rim:1,facet:1,eye:1,plateW:1.35,plateT:0.5,dip:0.7,plateY:0.15},torrent:{role:'violet',size:1,height:2.2,width:0.85,rim:1,facet:1,eye:1,prong:0.9,gap:0.35}},
+    // Live enemy overlays: rank ring (Prime), Hierarch eye-halo by links, external NVN glow, NVN shield outline. Budgets bound the per-frame cost.
+    states:Object.assign({s1:1.12,s2:1.25,s3:1.4,outerGap:0.2,outerAlpha:0.6,ringAlpha:0.8,ringTicks2:12,ringSpeed2:0.35,ringTicks3:24,ringSpeed3:0.7,flareLen:0.4,flareGlow:0.2,core:1,motes:7,moteSpeed:0.6,dotZoom:4,shieldCol:'#2f7bff',shell:0.85,shellGap:0.14,haloSize:1.05,haloLift:0.32,hgBase:0.35,hgPer:0.055,hgSize:0.025,hgPulse:0.4,hgRate:0.02,haloGlow:0.45},{overlayBudget:96,dotBudget:600})},
+  // Weapon presentation (Visual Tuner v1 defaults). Drawing only; gameplay values stay in GAME.abilities.
+  fx:{clr:{angle:32,charge:1,ticks:1,ladder:2.4,minor:20,markLen:11,flash:0.9,carry:0.8,vapor:14,glow:0.65,life:0.45},nam:{radius:95,swirl:2.2,motes:90,edgeGlow:0.75,edgeW:0.16,ripples:3,rippleSpeed:0.9,teeth:26,arcs:0.75,blast:120,shards:18,flash:0.8,glow:0.55},chrono:{desat:0.45,cool:0.22,vignette:0.45,ringR:46,ringTicks:60,ringAlpha:0.55,trail:0.5,ease:0.12}},
+  // Level terrain (design §10, O-51): hybrid no-repeat construction, one biome for now (Tyler: Claude's pick). zoomNear/zoomFar map camera zoom to the machinery reveal.
+  terrain:{biome:'volcanic',zoomNear:1.2,zoomFar:.42,chunkLimit:64,bakesPerFrame:1,warmRadius:520,volcanic:{low:'#312e2b',high:'#5e5953',variation:0.75,grit:0.5,ash:'#9a9690',crustCover:0.55,crack:2.6,sulfur:8,sulfurCol:'#b9ae6a',ember:'#b2522c',emberGlow:0.32,emberCover:0.35,macroA:'#141210',macroB:'#8d8780',macro:0.34,flows:5,cones:6,coneSize:1,pits:4,fissures:6,mach:'#4f4b48',hexSeam:0.35,machBase:0.05,machZoom:0.5,machRun:0.28,machMax:0.72,edge:'#4a4440',edgeOrganic:0.75,edgeGlow:0.18,haze:0.05,hazeCol:'#6b5f58',seed:11}},
   progression:{xpModel:'kill-earned',killReward:{base:.18,atEnd:.32},
    // Level curve (user, 2026-10-30): about LVL 60 at 15:00 (raised from 50), fast early, slowing past the halfway mark.
    // Total EXP to reach level L = finalXp * ((L-1)/(level-1))^exponent; fitted to simulated EXP income (x1.5).

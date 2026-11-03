@@ -51,9 +51,6 @@ function installConvergenceArt(){
  
 }
 
-function drawConvergencePrimeMarkers(){
- if(!p||!primeUnits.length)return;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.strokeStyle='#e2c29b';ctx.lineWidth=1.1;for(const e of primeUnits){if(e.hp<=0||e.captured||e.emerge>0)continue;const q=ringProject(e.x,e.y),y=q.y-e.r*1.8*cameraZoom-9;if(q.x<-12||q.x>W+12||y<-12||y>H+12)continue;ctx.save();ctx.translate(q.x,y);ctx.rotate(Math.PI/4);ctx.fillStyle='#192a30d9';ctx.fillRect(-4,-4,8,8);ctx.strokeRect(-4,-4,8,8);ctx.strokeRect(-1.5,-1.5,3,3);ctx.restore();}ctx.restore();
-}
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
 function startAfterConvergenceArt(){if(state==='play'&&ringRank('vector1'))p.slicePower*=1.2;}

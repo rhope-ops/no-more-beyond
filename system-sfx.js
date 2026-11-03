@@ -43,7 +43,7 @@ function sfxInit(){
  if(!audioMaster){audioMaster=audioCtx.createGain();audioMaster.gain.value=meta.settings.effectsVolume??.8;const lim=audioCtx.createDynamicsCompressor();
   lim.threshold.value=-15;lim.knee.value=18;lim.ratio.value=8;lim.attack.value=.002;lim.release.value=.14;audioMaster.connect(lim);lim.connect(audioCtx.destination);
   sfxDensityHP=audioCtx.createBiquadFilter();sfxDensityHP.type='highpass';sfxDensityHP.frequency.value=60;sfxDensityHP.Q.value=.6;sfxDensityBus=audioCtx.createGain();sfxDensityBus.connect(sfxDensityHP);sfxDensityHP.connect(audioMaster);}
- sfxLoading??=fetch(GAME.sfx.base+'samples.json').then(r=>r.json()).then(async man=>{for(const [k,a] of Object.entries(man)){try{const b=await (await fetch(GAME.sfx.base+a.file)).arrayBuffer();sfxBuffers.set(k,await audioCtx.decodeAudioData(b));}catch{}}}).catch(()=>{});
+ if(!sfxLoading)NMBLoad.track('sfx','LOADING SOUND',sfxLoading=fetch(GAME.sfx.base+'samples.json').then(r=>r.json()).then(async man=>{for(const [k,a] of Object.entries(man)){try{const b=await (await fetch(GAME.sfx.base+a.file)).arrayBuffer();sfxBuffers.set(k,await audioCtx.decodeAudioData(b));}catch{}}}).catch(()=>{}));
  return true;
 }
 function sfxReset(){sfxChronoOn=false;sfxChronoIn=sfxChronoHold=null;for(const c in sfxVoices)for(const v of sfxVoices[c])sfxRelease(v,true);sfxLast.clear();for(const k in sfxRate)sfxRate[k]=0;sfxInit();}
