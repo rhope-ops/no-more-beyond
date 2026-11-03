@@ -30,6 +30,12 @@ The Visual Tuner artifact (https://claude.ai/artifact/W4qK4BGnFxVDbQLPajvQaj; so
 - NAM requires NVN and is never automated.
 - Approved visual designs (e.g. the Xenoform Relic card) are references to match, not reinterpret.
 
+## Tools first (scripts over repeated agent steps)
+- Before writing a script, check the Tools table in `AGENTS.md` and `tools/` (`tools/music/` for audio). Extend an existing tool with a flag rather than writing a near-copy.
+- Promote a script into `tools/` when it measures, checks, syncs or converts something you would do the same way again (a second use, or a check another agent should be able to repeat). Keep one-off investigations in the scratchpad.
+- A promoted tool has: a docstring with usage lines and what its numbers do and don't mean, argparse flags instead of edited constants, a free port, and `BROWSER_ARGS` from `tools/equiv_scenarios.py` for any browser launch (without those flags canvas falls back to CPU raster and costs read about 10x too high).
+- Add every new tool to the Tools table in `AGENTS.md` in the same commit.
+
 ## Code conventions
 - Static site, no build step. `index.html` defines load order.
 - **Don't add wrapper layers.** Change the file that owns the system (see `CODEMAP.md`) and delete what it replaces. Legacy files still wrap each other; consolidation is in progress (`docs/code-review.md`).
