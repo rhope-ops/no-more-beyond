@@ -314,21 +314,25 @@ addEventListener('hashchange',route);route();
 
 // ---------- SFX tab: the game's catalog (system-sfx.js, inlined) ----------
 const SFX_GROUPS=[
- ['Weapons',[['bmr','BMR fire'],['bmrHit','BMR hit'],['slcAim','SLC aim'],['slcRelease','SLC release'],['slcBlast','SLC blast'],['swpFire','SWP missiles'],['swpIntercept','SWP interception'],
-  ['namThrow','NAM throw'],['namPull','NAM pull'],['namSiphon','NAM siphon'],['namDetonation','NAM detonation'],['drnDeploy','DRN deploy'],['drnLaser','DRN laser'],['drnSniper','DRN sniper'],
-  ['clrCharge','CLR charge'],['clrRelease','CLR release'],['ovrOn','OVR activate'],['ovrBubble','OVR bubble'],['ovrCollapse','OVR collapse'],['dsh','DSH']]],
+ ['Weapons',[['bmr','BMR fire (energy)'],['bmrHit','BMR hit'],['@chrono','CHRONO aim: in, hold 3 s, out'],['chronoIn','CHRONO in'],['chronoOut','CHRONO out'],
+  ['slcRelease','SLC release (heavier)'],['slcBlast','SLC blast'],['swpFire','SWP missiles (jet scream)'],['swpCounter','SWP counter-missile (weaker)'],
+  ['namThrow','NAM throw (fire in the hole)'],['namPull','NAM pull'],['@siphon','NAM siphon (drain, 2 s)'],['namDetonation','NAM detonation'],['drnDeploy','DRN deploy (rotors + wind)'],['drnLaser','DRN laser'],['drnSniper','DRN sniper'],
+  ['clrCharge','CLR charge'],['clrRelease','CLR release'],['ovrOn','OVR activate (bubble forms)'],['ovrCollapse','OVR collapse'],['dsh','DSH']]],
  ['Enemies',[['telegraph','Threat alert (elite / boss telegraph)'],['artilleryWarn','Artillery warning'],['artilleryImpact','Artillery impact'],['spireDoor','Needle doors open'],['spireSpawn','Needle wakes'],
-  ['eliteSpawn','Elite spawn'],['bulwarkHit','Shield hit'],['bulwarkBreak','Shield break'],['conclaveLink','Conclave link'],['indivisibleEmerge','Indivisible emergence'],
-  ['death0','Death: shard (type 0)'],['death1','Death: skitter (type 1)'],['death2','Death: bulwark (type 2)'],['death3','Death: watcher (type 3)'],['death4','Death: seer (type 4)'],['death5','Death: dart (type 5)'],['death6','Death: conclave (type 6)'],['death7','Death: battery (type 7)'],['deathGiant','Death: giant']]],
- ['Interface',[['uiHover','Hover'],['uiTick','Scroll tick'],['uiClick','Click'],['cardReveal','Card reveal'],['purchase','Purchase'],['keystone','Keystone'],['levelUp','Level up'],['disabled','"DISABLED" alert'],['alert','Danger alert'],['pickup','Power-up'],['hurt','Player hit'],['landing','Landing']]]];
+  ['eliteSpawn','Elite spawn (rumble)'],['bulwarkHit','Shield hit'],['bulwarkBreak','Shield break'],['conclaveLink','Conclave link'],['indivisibleEmerge','Indivisible emergence'],
+  ['death','Death: every ordinary enemy (shatter)'],['deathElite','Death: elite / Hierarch'],['deathBoss','Death: boss']]],
+ ['Interface',[['hoverGlass','Hover A: glass'],['hoverSheen','Hover B: sheen'],['hoverCrystal','Hover C: crystal'],['hoverGlint','Hover D: glint'],['cardHover','Card hover'],
+  ['uiTick','Scroll tick'],['uiClick','Click'],['purchase','Purchase'],['keystone','Keystone'],['ready','Weapon ready (one note)'],['disabled','"DISABLED" alert'],['alert','Danger alert'],['pickup','Power-up'],['hurt','Player hit'],['landing','Landing']]]];
+async function sfxDemo(id){if(id==='@chrono'){const a=sfx('chronoIn'),h=sfx('chronoHold',{loop:true,delay:.9,fadeIn:1.2});setTimeout(()=>{sfxStop(a,.06);sfxStop(h,.08);sfx('chronoOut');},3000);return;}
+ if(id==='@siphon'){let k=0;const iv=setInterval(()=>{sfx('namSiphon');if(++k>=6)clearInterval(iv);},350);return;}sfx(id,{size:+$('sfx-size').value});}
 function renderSfx(){
  $('sfx-cards').innerHTML=SFX_GROUPS.map(([g,list])=>`<div class="panel"><h2>${g}</h2><div class="hovergrid" style="grid-template-columns:repeat(2,1fr)">${list.map(([id,label])=>`<button data-fx="${id}" title="${id}">${label}</button>`).join('')}</div>
   ${db?`<div class="fb" data-group="${g}"><span class="mono muted" style="font-size:11px">NOTES</span><input type="text" placeholder="Which sounds to change, and how" value="${((sfxPicks.get('catalog-'+g)||{}).note||'').replace(/"/g,'&quot;')}"><span class="saved"></span></div>`:''}</div>`).join('');
- document.querySelectorAll('[data-fx]').forEach(b=>b.addEventListener('click',async e=>{e.stopPropagation();await ensureCtx();await sfxLoading;sfx(b.dataset.fx,{size:+$('sfx-size').value});}));
+ document.querySelectorAll('[data-fx]').forEach(b=>b.addEventListener('click',async e=>{e.stopPropagation();await ensureCtx();await sfxLoading;sfxDemo(b.dataset.fx);}));
  if(db)document.querySelectorAll('.fb[data-group]').forEach(box=>{const inp=box.querySelector('input'),key='catalog-'+box.dataset.group;let tm;inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(async()=>{try{await db.collection('sfx').doc(key).set({group:box.dataset.group,note:inp.value.slice(0,1000),at:new Date().toISOString()});box.querySelector('.saved').textContent='Saved';}catch{box.querySelector('.saved').textContent='Not saved';}},900);};});
 }
 document.querySelectorAll('[data-rapid]').forEach(btn=>btn.addEventListener('click',async()=>{await ensureCtx();await sfxLoading;let k=0;const per=+btn.dataset.rapid,iv=setInterval(()=>{sfx('bmr');if(k%2)sfx('bmrHit');if(++k>=per*2)clearInterval(iv);},1000/per);}));
-$('sfx-deaths').onclick=async()=>{await ensureCtx();await sfxLoading;let k=0;const iv=setInterval(()=>{for(let j=0;j<4;j++)sfx('death'+((k+j)%8));if(++k>=15)clearInterval(iv);},66);};
+$('sfx-deaths').onclick=async()=>{await ensureCtx();await sfxLoading;let k=0;const iv=setInterval(()=>{for(let j=0;j<4;j++)sfx('death');if(++k>=15)clearInterval(iv);},66);};
 setInterval(()=>{if(location.hash!=='#sfx'||!ctx)return;$('sfx-stats').innerHTML=Object.entries(GAME.sfx.categories).map(([k,c])=>`<dt>voices · ${k}</dt><dd>${(sfxVoices[k]||[]).filter(v=>!v.done).length}/${c.voices}</dd>`).join('')+`<dt>samples loaded</dt><dd>${sfxBuffers.size}</dd>`;},250);
 
 // ---------- boot ----------

@@ -63,7 +63,7 @@ function ringExitPoint(ax,ay,bx,by){const dx=bx-ax,dy=by-ay,a=dx*dx+dy*dy,r=RING
 // extreme mass kills, preserving every crystal and settling all statistics at run end.
 function settleSiegeDeaths(budget){
  const list=enemies,pool=enemyPool,gem=addGem,award=enemyXP,release=recycle;
- for(let i=list.length-1;i>=0&&budget>0;i--){const e=list[i];if(e.hp>0)continue;budget--;kills++;sfx(e.giant?'deathGiant':'death'+(e.type&7));if(typeof nvnDrop==='function')nvnDrop(e);
+ for(let i=list.length-1;i>=0&&budget>0;i--){const e=list[i];if(e.hp>0)continue;budget--;kills++;sfx(e.bossKind>=0?'deathBoss':e.elite||e.brain?'deathElite':'death');if(typeof nvnDrop==='function')nvnDrop(e);
   if(e.giant)giantCount=Math.max(0,giantCount-1);if(e.emerge>0&&e.hive)e.hive.crawlers=Math.max(0,e.hive.crawlers-1);
   if(fxBudget>0)burst(e.x,e.y,e.type===2?'#cc9e79':'#93ac95',2);
   gem(e.lastHit==='nab'?(e.nabOriginX??e.x):e.x,e.lastHit==='nab'?(e.nabOriginY??e.y):e.y,award(e));

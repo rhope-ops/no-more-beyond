@@ -398,17 +398,252 @@ DEATHS = {f'death-{k}': (lambda k=k, a=a: death(160 + k, *a)) for k, a in enumer
     (1.4, 1.3, .2, .25), (1.2, 1.1, .3, .3), (1.0, 1.2, .5, .3), (1.1, 0.8, .2, .35),
     (0.9, 1.0, .6, .35), (0.8, 0.9, .4, .45), (0.6, 0.7, .3, .55), (0.85, 1.4, .7, .4)])}
 
-SAMPLES = {'bmr-shot-v2': bmr_shot_v2, 'bmr-shot': bmr_shot, 'nam-detonation': nam_detonation, 'ui-hover': hover_tick,
-           'bmr-hit': s_bmr_hit, 'slc-aim': s_slc_aim, 'slc-release': s_slc_release, 'slc-blast': s_slc_blast, 'swp-fire': s_swp_fire,
-           'swp-intercept': s_swp_intercept, 'nam-throw': s_nam_throw, 'nam-pull': s_nam_pull, 'nam-siphon': s_nam_siphon,
-           'drn-deploy': s_drn_deploy, 'drn-laser': s_drn_laser, 'drn-sniper': s_drn_sniper, 'clr-charge': s_clr_charge,
-           'clr-release': s_clr_release, 'ovr-on': s_ovr_on, 'ovr-bubble': s_ovr_bubble, 'ovr-collapse': s_ovr_collapse, 'dsh': s_dsh,
-           'spire-door': s_spire_door, 'spire-spawn': s_spire_spawn, 'death-giant': s_death_giant, 'elite-spawn': s_elite_spawn,
-           'telegraph': s_telegraph, 'artillery-warn': s_artillery_warn, 'artillery-impact': s_artillery_impact,
-           'bulwark-hit': s_bulwark_hit, 'bulwark-break': s_bulwark_break, 'conclave-link': s_conclave_link,
-           'indivisible-emerge': s_indivisible_emerge, 'ui-tick': s_ui_tick, 'ui-click': s_ui_click, 'card-reveal': s_card_reveal,
-           'purchase': s_purchase, 'keystone': s_keystone, 'level-up': s_level_up, 'disabled': s_disabled, 'alert': s_alert,
-           'pickup': s_pickup, 'hurt': s_hurt, 'landing': s_landing, **DEATHS}
+
+# ---------------------------------------------------------------- Nov 2 rework (Tyler's notes)
+def fm(dur, carrier, ratio, index, tau, idx_tau, f_drop=1.0):
+    """Inharmonic FM burst: no stable pitch, so many overlapping copies never form a chord or drone."""
+    n = _n(dur)
+    t = np.arange(n) / SR
+    fc = carrier * (f_drop + (1 - f_drop) * np.exp(-t / 0.04))
+    mod = S.sine_osc(fc * ratio, 0.0) * (index * np.exp(-t / idx_tau))
+    ph = np.cumsum(fc / SR) + np.cumsum(mod * fc * ratio / SR) / max(1.0, ratio)
+    return (np.sin(2 * np.pi * ph) * np.exp(-t / tau)).astype(np.float32)
+
+
+def s_bmr_v3():
+    """Energy and light made solid: an inharmonic zap that drops in brightness, a dense mid body, sub punch, ion sizzle."""
+    zap = fm(0.18, 1500, 1.414, 6.0, 0.045, 0.02, 0.45)
+    body = S.bp(noise(0.18, 301), 650, 1.2) * env_exp(0.18, 0.025) * 0.9
+    sub = thump(0.18, 120, 55, 0.035) * 0.8
+    sizzle = S.hp(noise(0.18, 302), 7000) * env_exp(0.18, 0.05, 0.004) * 0.25
+    x = S.sat(zap * 0.8 + body + sub + sizzle, 1.5)
+    return fin(room(x, 0.08, 0.3, 9000), 0.85)
+
+
+def s_bmr_hit_v2():
+    """Solid-light impact: a short crystalline spark with real body (no thin click)."""
+    spark = sum(S.sine_osc(np.full(_n(0.1), f), k * .3) * a for k, (f, a) in enumerate([(1130, .5), (1710, .35), (2630, .2)])) * env_exp(0.1, 0.018)
+    thud = S.bp(noise(0.1, 303), 700, 1.0) * env_exp(0.1, 0.012) * 1.1 + thump(0.1, 200, 90, 0.015) * 0.6
+    return fin(S.sat(spark * 0.6 + thud, 1.4), 0.7)
+
+
+def s_slc_release_v2():
+    x = hiss(0.6, 7000, 500, 0.15, 304, 1.3) * 1.1 + S.sat(thump(0.6, 140, 32, 0.18), 2.0) * 1.3 + S.lp(noise(0.6, 305), 700) * env_exp(0.6, 0.12) * 0.8
+    return fin(room(x, 0.25, 1.1, 4000))
+
+
+def jet(dur, seed, lo=700, hi=5200, roar=1.0):
+    """Jet scream roaring up and away: low roar, a resonant scream sweeping up, then a fade with the top end closing."""
+    n = _n(dur)
+    u = np.arange(n) / n
+    f = lo * (hi / lo) ** (np.minimum(1, u / 0.35) ** 0.7)
+    scream = S.bp(noise(dur, seed), f, 6.0) * 2.2 + S.bp(noise(dur, seed + 1), f * 1.5, 8.0)
+    rumble = S.lp(noise(dur, seed + 2), 300) * roar
+    away = np.minimum(1, u / 0.04) * np.exp(-np.maximum(0, u - 0.3) * 5)
+    x = (scream + rumble) * away
+    return S.lp(x, 9000 - 6500 * u)
+
+
+def s_swp_fire_v2():
+    x = np.zeros(_n(1.6), np.float32)
+    for k, at in enumerate([0.0, 0.07, 0.15]):
+        j = jet(1.4, 310 + 3 * k)
+        i = _n(at)
+        x[i:i + len(j)] += j[: len(x) - i] * (1 - 0.15 * k)
+    x[: _n(0.3)] += S.sat(thump(0.3, 180, 60, 0.06), 1.6) * 0.8
+    return fin(room(S.sat(x, 1.4), 0.25, 1.4, 6000))
+
+
+def s_swp_counter():
+    return fin(room(jet(0.8, 320, 1400, 7000, 0.3), 0.2, 0.9, 7000), 0.55)
+
+
+def s_nam_throw_v2():
+    """'Fire in the hole': mortar tube thoomp, breech clank and a heavy projectile rushing off."""
+    tube = S.sat(thump(0.7, 110, 45, 0.12) * 1.4 + S.lp(noise(0.7, 330), 600) * env_exp(0.7, 0.06) * 0.8, 2.0)
+    clank = sum(S.bp(noise(0.25, 331 + k), f, 18) * env_exp(0.25, 0.05) for k, f in enumerate([1250, 1890, 2710])) * 0.8
+    rush = hiss(0.7, 1200, 300, 0.35, 334, 1.2) * np.linspace(0.6, 1, _n(0.7)) * 0.5
+    x = tube + rush
+    x[: len(clank)] += clank
+    return fin(room(x, 0.2, 1.0, 5000))
+
+
+def s_nam_siphon_v2():
+    """Drain: a soft rising inward pull, played at most every 0.35 s while NVN flows."""
+    x = hiss(0.45, 300, 2400, 0.4, 335, 2.0)[::-1].copy() * 0.8 + tone(0.45, [(880, .15), (1320, .1)], 0.3, 0.2)
+    return fin(room(x, 0.3, 1.0, 6000), 0.5)
+
+
+def s_drn_deploy_v2():
+    """Rotors spinning up and a howling wind as the drones swarm out."""
+    n = _n(1.6)
+    t = np.arange(n) / SR
+    rate = 6 + 22 * (t / t[-1]) ** 0.8
+    chop = 0.5 + 0.5 * np.sign(np.sin(2 * np.pi * np.cumsum(rate) / SR))
+    chop = S.lp(chop.astype(np.float32), 90)
+    blades = S.lp(noise(1.6, 340), 1200) * chop * 1.2
+    howl = S.bp(noise(1.6, 341), 400 + 900 * (t / t[-1]) + 120 * np.sin(2 * np.pi * t * 0.9), 7.0) * 1.8
+    x = (blades + howl) * np.minimum(1, t / 0.25) * np.minimum(1, (t[-1] - t) / 0.4)
+    return fin(room(np.stack([x, np.roll(x, 400)]), 0.3, 1.4, 5000))
+
+
+def s_drn_laser_v2():
+    n = _n(0.2)
+    beam = S.lp(S.saw_osc(np.full(n, 110.0), 0) + S.saw_osc(np.full(n, 111.7), .3) + 0.6 * S.saw_osc(np.full(n, 220.4), .6), 2600) * env_exp(0.2, 0.08, 0.004)
+    crackle = S.bp(noise(0.2, 342), 3500, 1.5) * (R(343).random(n) > 0.93) * 2.0
+    return fin(S.sat(beam * 0.9 + crackle.astype(np.float32) * env_exp(0.2, 0.1), 1.8), 0.7)
+
+
+def s_drn_sniper_v2():
+    """Railgun: a 30 ms charge, a huge crack, bass punch and a metallic tail."""
+    charge = sweep_sine(0.03, 900, 3200, 1.0) * 0.3
+    crack = S.hp(noise(0.5, 344), 1500) * env_exp(0.5, 0.01) * 1.6 + thump(0.5, 160, 45, 0.08) * 1.2
+    tail = sum(S.bp(noise(0.5, 345 + k), f, 25) for k, f in enumerate([2100, 3300, 4700])) * env_exp(0.5, 0.18) * 0.7
+    x = np.concatenate([charge, S.sat(crack + tail, 1.6)])
+    return fin(room(x, 0.25, 1.2, 7000), 0.85)
+
+
+def s_chrono_in():
+    """Time slows toward infinity: a shimmering chord tape-stops toward silence, a reversed rush is sucked inward,
+    and two heartbeats stretch apart."""
+    n = _n(1.8)
+    t = np.arange(n) / SR
+    slow = np.exp(-t / 0.45)  # playback speed falling toward zero
+    chord = sum(S.saw_osc(f * (0.08 + 0.92 * slow), k * .2) for k, f in enumerate([392.0, 587.3, 784.0, 1174.7])) / 4
+    chord = S.lp(chord, 300 + 7000 * slow) * np.minimum(1, t / 0.01) * (0.3 + 0.7 * slow)
+    rush = hiss(1.8, 200, 6000, 1.8, 350, 2.0)[::-1].copy() * np.exp(-t / 0.3) * 0.8
+    hb = np.zeros(n, np.float32)
+    for at, g in [(0.05, 1.0), (0.55, 0.8), (1.35, 0.55)]:
+        b = thump(0.4, 70, 38, 0.1) * g
+        i = _n(at)
+        hb[i:i + len(b)] += b[: n - i]
+    x = chord * 0.8 + rush + hb * 0.9
+    return fin(room(np.stack([x, np.roll(x, 300)]), 0.4, 3.0, 4000))
+
+
+def s_chrono_hold():
+    """Seamless 4 s loop while aiming: a near-still low drone with very slow beating and a stretched distant tick."""
+    dur = 4.0
+    n = _n(dur)
+    t = np.arange(n) / SR
+    drone = sum(S.sine_osc(np.full(n, f), k * .1) * a for k, (f, a) in enumerate([(55.0, .5), (55.25, .5), (82.5, .25), (110.5, .15)]))  # whole cycles in 4 s
+    air = S.bp(noise(dur, 351), 1800, 3) * 0.06
+    tick = np.zeros(n, np.float32)
+    for at in (0.0, 2.0):
+        k = S.bp(noise(0.6, 352), 2400, 12) * env_exp(0.6, 0.18) * 0.35
+        i = _n(at)
+        tick[i:i + len(k)] += k
+    x = drone * 0.6 + air + tick
+    fade = _n(0.05)
+    x[:fade] *= np.linspace(0, 1, fade) ** 0.5 * 0 + 1  # content is periodic; ends already meet
+    return peak(np.stack([x, np.roll(x, 600)]).astype(np.float32), 0.6)
+
+
+def s_chrono_out():
+    n = _n(0.45)
+    t = np.arange(n) / SR
+    u = t / t[-1]
+    chord = sum(S.saw_osc(f * (0.1 + 0.9 * u ** 0.5), k * .2) for k, f in enumerate([392.0, 587.3, 784.0])) / 3
+    x = S.lp(chord, 300 + 6000 * u) * np.exp(-np.maximum(0, t - 0.3) / 0.05) * 0.7 + hiss(0.45, 800, 7000, 0.3, 353, 2) * 0.4
+    return fin(room(x, 0.2, 0.8, 7000), 0.7)
+
+
+def s_ovr_on_v2():
+    """Time bubble forming around the player: an inward whomp, a glass surface ringing into place, the world pitch-sagging."""
+    n = _n(1.4)
+    t = np.arange(n) / SR
+    whomp = S.sat(thump(1.4, 90, 30, 0.3) * 1.2, 1.6)
+    inward = hiss(0.6, 300, 7000, 0.6, 360, 1.5)[::-1].copy()
+    ring = sum(S.sine_osc(np.full(n, f) * (1 - 0.25 * (1 - np.exp(-t / 0.5))), k * .3) * a for k, (f, a) in enumerate([(1046.5, .3), (1567.9, .25), (2637.0, .15)])) * env_exp(1.4, 0.6, 0.02)
+    x = whomp + ring
+    x[: len(inward)] += inward * 0.7
+    return fin(room(np.stack([x, np.roll(x, 500)]), 0.45, 2.5, 6000))
+
+
+def s_elite_spawn_v2():
+    """A rumble from below: low earth rumble and a distant structural groan."""
+    n = _n(1.6)
+    t = np.arange(n) / SR
+    rumble = S.lp(noise(1.6, 370), 90) * 3.0 + S.sine_osc(np.full(n, 31.0) + 3 * np.sin(2 * np.pi * t * 0.7), 0) * 0.6
+    groan = S.bp(noise(1.6, 371), 160 + 40 * np.sin(2 * np.pi * t * 0.5), 10) * 1.2
+    x = (rumble + groan) * np.minimum(1, t / 0.3) * np.minimum(1, (t[-1] - t) / 0.5)
+    return fin(room(S.sat(x, 1.5), 0.25, 1.5, 2000), 0.85)
+
+
+def shatter(dur, seed, grains, spread, low=0.6):
+    """Glass breaking: a hard crack transient, then many short bright resonant shards scattering."""
+    n = _n(dur)
+    rng = R(seed)
+    x = np.zeros(n, np.float32)
+    crack = S.hp(noise(0.03, seed + 1), 2000) * env_exp(0.03, 0.004) * 2.0
+    x[: len(crack)] += crack
+    for k in range(grains):
+        i = _n(rng.exponential(spread))
+        if i >= n - 200:
+            continue
+        g = S.bp(noise(0.08, seed + 10 + k), rng.uniform(2500, 9500), rng.uniform(15, 40)) * env_exp(0.08, rng.uniform(0.008, 0.03))
+        x[i:i + len(g)] += g[: n - i] * rng.uniform(0.4, 1.2)
+    x[: _n(0.12)] += thump(0.12, 300, 120, 0.02) * low
+    return x
+
+
+def s_death():
+    return fin(room(S.sat(shatter(0.32, 380, 18, 0.03), 1.3), 0.12, 0.5, 9000), 0.7)
+
+
+def s_death_elite():
+    x = shatter(0.9, 400, 45, 0.08, 1.2)
+    x[: _n(0.6)] += S.sat(thump(0.6, 160, 40, 0.15), 1.6) * 0.9
+    return fin(room(x, 0.25, 1.2, 7000), 0.85)
+
+
+def s_death_boss():
+    x = S.sat(thump(2.6, 80, 20, 0.7) * 1.4 + S.lp(noise(2.6, 410), 1500) * env_exp(2.6, 0.6) + S.bp(noise(2.6, 411), 500, 2) * env_exp(2.6, 0.9) * 0.6, 1.7)
+    x[: _n(1.2)] += shatter(1.2, 412, 60, 0.15, 0) * 0.5
+    return fin(room(np.stack([x, np.roll(x, 700)]), 0.35, 3.0, 2500))
+
+
+def s_ready():
+    """One distinct note: a clean high tone with a quick shimmer."""
+    return fin(room(tone(0.35, [(1661.2, .5), (3322.4, .08), (4983.6, .03)], 0.09, 0.003), 0.2, 0.6, 9000), 0.55)
+
+
+def s_card_hover():
+    x = hiss(0.12, 1200, 4500, 0.05, 420, 2.5) * 0.6 + tone(0.12, [(784.0, .25), (1175.0, .15)], 0.04, 0.006)
+    return fin(room(x, 0.2, 0.5, 8000), 0.5)
+
+
+# Hover proposals ("gleam", less tinny): each keeps a warm partial under 1 kHz.
+def s_hover_glass():
+    x = tone(0.16, [(1046.5, .35), (2093.0, .3), (2100.0, .2), (3136.0, .12)], 0.05, 0.006)
+    return fin(room(x, 0.25, 0.6, 9000), 0.5)
+
+
+def s_hover_sheen():
+    x = hiss(0.14, 2200, 7000, 0.05, 421, 4.0) * 0.8 + tone(0.14, [(880.0, .2)], 0.03, 0.004)
+    return fin(room(x, 0.2, 0.5, 9000), 0.5)
+
+
+def s_hover_crystal():
+    x = fm(0.3, 1318.5, 3.5, 1.4, 0.07, 0.03) * 0.6 + tone(0.3, [(659.3, .2)], 0.05, 0.004)
+    return fin(room(x, 0.35, 1.0, 9000), 0.5)
+
+
+def s_hover_glint():
+    x = sweep_sine(0.09, 1200, 2600, 0.5) * env_exp(0.09, 0.03, 0.004) * 0.5 + tone(0.09, [(760.0, .2)], 0.025, 0.004) + S.hp(noise(0.09, 422), 7000) * env_exp(0.09, 0.01) * 0.15
+    return fin(room(x, 0.25, 0.6, 9000), 0.5)
+
+SAMPLES = {'bmr': s_bmr_v3, 'bmr-hit': s_bmr_hit_v2, 'slc-release': s_slc_release_v2, 'slc-blast': s_slc_blast, 'swp-fire': s_swp_fire_v2,
+           'swp-counter': s_swp_counter, 'nam-throw': s_nam_throw_v2, 'nam-pull': s_nam_pull, 'nam-siphon': s_nam_siphon_v2,
+           'nam-detonation': nam_detonation, 'drn-deploy': s_drn_deploy_v2, 'drn-laser': s_drn_laser_v2, 'drn-sniper': s_drn_sniper_v2,
+           'clr-charge': s_clr_charge, 'clr-release': s_clr_release, 'chrono-in': s_chrono_in, 'chrono-hold': s_chrono_hold, 'chrono-out': s_chrono_out,
+           'ovr-on': s_ovr_on_v2, 'ovr-collapse': s_ovr_collapse, 'dsh': s_dsh, 'spire-door': s_spire_door, 'spire-spawn': s_spire_spawn,
+           'elite-spawn': s_elite_spawn_v2, 'telegraph': s_telegraph, 'artillery-warn': s_artillery_warn, 'artillery-impact': s_artillery_impact,
+           'bulwark-hit': s_bulwark_hit, 'bulwark-break': s_bulwark_break, 'conclave-link': s_conclave_link, 'indivisible-emerge': s_indivisible_emerge,
+           'death': s_death, 'death-elite': s_death_elite, 'death-boss': s_death_boss,
+           'hover-glass': s_hover_glass, 'hover-sheen': s_hover_sheen, 'hover-crystal': s_hover_crystal, 'hover-glint': s_hover_glint,
+           'card-hover': s_card_hover, 'ui-tick': s_ui_tick, 'ui-click': s_ui_click, 'purchase': s_purchase, 'keystone': s_keystone,
+           'disabled': s_disabled, 'alert': s_alert, 'pickup': s_pickup, 'ready': s_ready, 'hurt': s_hurt, 'landing': s_landing}
 
 
 def main():
@@ -422,7 +657,7 @@ def main():
     tmpdir = ROOT / '.venv/claude-sfx-masters'
     tmpdir.mkdir(parents=True, exist_ok=True)
     man_path = out / 'samples.json'
-    manifest = json.loads(man_path.read_text()) if man_path.exists() else {}
+    manifest = json.loads(man_path.read_text()) if man_path.exists() and a.only else {}
     for name, fn in SAMPLES.items():
         if a.only and name not in a.only.split(','):
             continue

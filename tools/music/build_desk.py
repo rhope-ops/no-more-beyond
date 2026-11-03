@@ -143,7 +143,7 @@ def main():
     engine = '\n'.join(module(p) for p in ['music/digest.mjs', 'music/config.mjs', 'music/engine.mjs', 'music/session.mjs'])
     page = (DESK / 'desk.template.html').read_text(encoding='utf-8')
     sfxblock = re.search(r"  sfx:\{base:'audio/sfx/',.*?namFullSize:\d+\},", (ROOT / 'catalog.js').read_text(encoding='utf-8'), re.S).group(0)
-    shim = ("var audioCtx=null,sound=true,state='menu',meta={settings:{effectsVolume:.8}};var GAME={" + sfxblock.replace("base:'audio/sfx/'", "base:'s/'") + "};\n")
+    shim = ("var audioCtx=null,sound=true,state='menu',meta={settings:{effectsVolume:.8}};var GAME={" + sfxblock.replace("base:'audio/sfx/'", "base:'s/'").replace("ui:true", "ui:false") + "};\n")
     page = page.replace('/*SFX_GAME*/', shim + (ROOT / 'system-sfx.js').read_text(encoding='utf-8'))
     page = page.replace('/*ENGINE*/', engine).replace('/*CATALOG*/', json.dumps(cat))
     (DESK / 'index.html').write_text(page, encoding='utf-8')

@@ -64,7 +64,7 @@ function phaseInfo(){const t=roundElapsed(),names=GAME.hud.phases;let i=0;while(
 const ROMAN=['I','II','III','IV','V','VI'];
 
 /* ---------- events ---------- */
-function notice(text,sub,kind){events.unshift({text,sub,kind,t:0,slot:null});if(events.length>6)events.length=6}
+function notice(text,sub,kind){if(kind==='ready')sfx('ready');events.unshift({text,sub,kind,t:0,slot:null});if(events.length>6)events.length=6}
 // one slot; a fresh danger alert is not replaced by a game-state alert until GAME.hud.critical.hold seconds have passed
 function critical(text,sub,danger,col){if(crit&&crit.danger&&!danger&&crit.t<H_().critical.hold)return;sfx(/DISABLED/.test(text)?'disabled':danger?'alert':'uiTick');crit={text,sub,danger,col,t:0}}
 function detect(st){
