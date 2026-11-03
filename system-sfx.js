@@ -22,7 +22,7 @@ const SFX_DEF={
  spireDoor:{s:'spire-door',c:'enemy',g:.7,gap:.25},spireSpawn:{s:'spire-spawn',c:'enemy',g:.35,gap:.12,f:.2},
  // Deaths: one shared shatter for every ordinary enemy; elites and Hierarch brains; bosses.
  death:{s:'death',c:'death',g:.45,gap:.03,p:.08,f:.2},deathElite:{s:'death-elite',c:'blast',g:.8,gap:.12,p:.04},deathBoss:{s:'death-boss',c:'blast',g:1,gap:2},
- eliteSpawn:{s:'elite-spawn',c:'enemy',g:.75,gap:.5},telegraph:{s:'telegraph',c:'alert',g:.85,gap:.35},
+ telegraph:{s:'telegraph',c:'alert',g:.85,gap:.35},
  artilleryWarn:{s:'artillery-warn',c:'alert',g:.8,gap:.8},artilleryImpact:{s:'artillery-impact',c:'blast',g:.9,gap:.3},
  bulwarkHit:{s:'bulwark-hit',c:'hit',g:.35,gap:.06,p:.05},bulwarkBreak:{s:'bulwark-break',c:'enemy',g:.8,gap:.1},
  conclaveLink:{s:'conclave-link',c:'enemy',g:.4,gap:.2,p:.04},indivisibleEmerge:{s:'indivisible-emerge',c:'blast',g:1,gap:5},

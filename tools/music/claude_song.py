@@ -63,7 +63,7 @@ def pad_layer(song, chs, cutoff=1800, kind='saw', vowel='ah', skip=(), octave=0)
     return T.finish(song, b, 2, lambda x: S.reverb(x, 0.4, 3.4, 4500))
 
 
-def arp_layer(song, chs, pattern, per_beat=4, octave=12, skip=(), width=0.25, vel=(0.85, 0.6)):
+def arp_layer(song, chs, pattern, per_beat=4, octave=12, skip=(), width=0.25, vel=(0.85, 0.6), pluck=None):
     b = song.buf(2)
     for ch in chs:
         if ch['kind'] in skip:
@@ -73,7 +73,7 @@ def arp_layer(song, chs, pattern, per_beat=4, octave=12, skip=(), width=0.25, ve
         for st in range(steps):
             m = tones[pattern[st % len(pattern)] % len(tones)] + (12 if pattern[st % len(pattern)] >= len(tones) else 0)
             v = vel[0] if st % per_beat == 0 else vel[1]
-            S.place(b, S.stereo(T.pluck(song, m, 0.8 / per_beat * 4 / 4, v, st, width), 0.3 * np.sin(st * 1.7)), song.s(ch['beat'] + st / per_beat))
+            S.place(b, S.stereo((pluck or T.pluck)(song, m, 0.8 / per_beat * 4 / 4, v, st, width), 0.3 * np.sin(st * 1.7)), song.s(ch['beat'] + st / per_beat))
     return b
 
 
@@ -86,250 +86,151 @@ def third_below(m, pcs):
     return below[-1] if below else m - 3
 
 
-# ============================================================ Indivisible (boss score)
-# 175 BPM, D minor. s0 approach (held until Indivisible is fully emerged), then a 40-bar fight loop (54.9 s):
-# Colossus -> Defiance -> Onslaught -> Breach -> Last Stand (+2) -> back to Colossus. Indivisible's motif is fixed in
-# pitch (D, E-flat, D, G-sharp: half step and tritone) and never follows the chords; the hero line climbs in fourths and
-# trades phrases with it. Layers enter at each deadline warning (each sixth of T), so a 60 s fight still hears everything.
+# ============================================================ Indivisible (boss score, r3: rebuilt from the ground up)
+# Tyler: "too much going on, clashing sounds; a war-like call to power; no counter-motifs". One theme only: a brass call
+# built on the fifth (D-A-D), answered by nothing. Palette is small and shares one key: war drums, martial snare, a
+# galloping low-string ostinato, a brass section, a male chant, sub. 140 BPM, D minor with a Phrygian E-flat for menace.
+# s0 Approach (held while the Needle emerges; kept from r1/r2), then a 40-bar fight loop (68.6 s):
+# Call -> March -> Charge -> Siege -> Call (climax) -> back to Call. Layers step in at each deadline warning.
 D2 = 38
-B_PLAN = ['approach', 'colossus', 'defiance', 'onslaught', 'breach', 'laststand']
+B_PLAN = ['approach', 'call', 'march', 'charge', 'siege', 'climax']
 B_HARM = {
     'approach': [(D2, [50, 57, 62])] * 4,
-    'colossus': [(D2, [62, 65, 69]), (D2 - 4, [58, 62, 65]), (D2 + 5, [55, 58, 62]), (D2 + 7, [57, 61, 64])],
-    'defiance': [(D2, [62, 65, 69]), (D2 - 4, [58, 62, 65]), (D2 + 3, [57, 60, 65]), (D2 - 2, [55, 60, 64])],
-    'onslaught': [(D2 + 5, [55, 58, 62]), (D2 + 1, [55, 58, 63]), (D2 - 4, [58, 62, 65]), (D2 + 7, [57, 61, 64])],
-    'breach': [(D2 + 7, [57, 62, 65]), (D2 + 7, [58, 62, 65]), (D2 + 7, [55, 58, 62]), (D2 + 7, [57, 61, 64])],
-    'laststand': [(D2 + 2, [64, 67, 71]), (D2 - 2, [60, 64, 67]), (D2 + 5, [59, 62, 67]), (D2, [62, 66, 69])],
+    'call': [(D2, [62, 65, 69]), (D2, [62, 65, 69]), (D2 - 4, [58, 62, 65]), (D2 - 2, [60, 64, 67])],
+    'march': [(D2, [62, 65, 69]), (D2 - 4, [58, 62, 65]), (D2 + 5, [55, 58, 62]), (D2 + 7, [57, 61, 64])],
+    'charge': [(D2, [62, 65, 69]), (D2 + 1, [58, 63, 67]), (D2, [62, 65, 69]), (D2 - 2, [60, 64, 67])],
+    'siege': [(D2 - 4, [58, 62, 65]), (D2 - 2, [60, 64, 67]), (D2, [62, 65, 69]), (D2, [62, 65, 69])],
+    'climax': [(D2, [62, 65, 69]), (D2, [62, 65, 69]), (D2 - 4, [58, 62, 65]), (D2 - 2, [60, 64, 67])],
 }
-# Hero cells (16th step, midi, length in 16ths) over Dm Bb F C. A and C leave steps 22..31 for Indivisible's answer.
-HERO = [
-    [(0, 69, 2), (2, 74, 3), (5, 79, 5), (10, 77, 2), (12, 74, 2), (14, 76, 2), (16, 74, 6)],
-    [(0, 74, 2), (2, 77, 3), (5, 82, 3), (8, 81, 2), (10, 77, 3), (13, 79, 3), (16, 81, 2), (18, 82, 4), (22, 84, 3), (25, 81, 2), (27, 77, 5)],
-    [(0, 72, 2), (2, 77, 3), (5, 82, 5), (10, 81, 2), (12, 77, 2), (14, 79, 2), (16, 77, 6)],
-    [(0, 76, 2), (2, 79, 3), (5, 84, 3), (8, 83, 2), (10, 79, 3), (13, 84, 3), (16, 88, 6), (22, 86, 2), (24, 84, 3), (27, 81, 5)],
-]
-FOE_ANSWER = [(22, 50, 2), (24, 51, 2), (26, 50, 2), (28, 44, 4)]       # D3 Eb3 D3 G#2: fixed, immovable
-FOE_PHRASE = [(0, 50, 2), (2, 51, 2), (4, 50, 4), (8, 44, 8), (16, 50, 2), (18, 51, 2), (20, 56, 4), (24, 44, 8)]
-D_MINOR = [2, 4, 5, 7, 9, 10, 0]
-# Chant (r2, Tyler: "a chorus of voices like Halo CE's main theme" - the style, not its notes): male voices in unison
-# octaves with a fifth on long notes, slow and stepwise. (beat in section, midi, beats).
+# The call: (beat in section, midi, beats). Over Dm Dm Bb C.
+CALL = [(0, 62, 1.5), (1.5, 62, 0.5), (2, 69, 2), (4, 74, 3), (7, 72, 1), (8, 70, 1.5), (9.5, 69, 0.5), (10, 67, 2), (12, 69, 4),
+        (16, 62, 1.5), (17.5, 62, 0.5), (18, 65, 2), (20, 74, 2), (22, 77, 2), (24, 76, 1.5), (25.5, 74, 0.5), (26, 72, 2), (28, 74, 4)]
+# Chant: long notes under the call (never a second tune); Halo-style unison octaves.
 CHANT = {
-    'colossus': [(0, 50, 4), (4, 53, 2), (6, 52, 2), (8, 50, 4), (12, 53, 4), (16, 55, 4), (20, 58, 2), (22, 57, 2), (24, 57, 8)],
-    'defiance': [(0, 57, 8), (8, 58, 8), (16, 57, 8), (24, 55, 8)],
-    'onslaught': [(0, 55, 4), (4, 58, 4), (8, 58, 2), (10, 57, 2), (12, 55, 4), (16, 53, 4), (20, 55, 2), (22, 53, 2), (24, 52, 8)],
-    'breach': [(0, 57, 8), (8, 58, 8), (16, 60, 8), (24, 61, 8)],
-    'laststand': [(0, 52, 4), (4, 55, 2), (6, 54, 2), (8, 52, 4), (12, 55, 4), (16, 55, 4), (20, 59, 2), (22, 57, 2), (24, 57, 8)],
+    'call': [(0, 50, 8), (8, 57, 8), (16, 53, 8), (24, 52, 8)],
+    'march': [(0, 50, 8), (8, 53, 8), (16, 55, 8), (24, 57, 8)],
+    'charge': [(0, 50, 8), (8, 51, 8), (16, 50, 8), (24, 48, 8)],
+    'siege': [(0, 53, 8), (8, 55, 8), (16, 57, 8), (24, 57, 8)],
+    'climax': [(0, 50, 8), (8, 57, 8), (16, 53, 8), (24, 52, 8)],
 }
+
+
+def call_events():
+    return [(sec * 32 + bt, m, d, 1.0) for sec, kind in enumerate(B_PLAN) if kind in ('call', 'climax') for bt, m, d in CALL]
 
 
 def chant_events():
     return [(sec * 32 + bt, m, d, 1.0) for sec, kind in enumerate(B_PLAN) for bt, m, d in CHANT.get(kind, [])]
 
 
-def hero_events(version):
-    ev = []
-    for sec, kind in enumerate(B_PLAN):
-        shift = {'defiance': 0, 'laststand': 2}.get(kind)
-        if shift is not None:
-            for c, cell in enumerate(HERO):
-                cells = cell
-                if version == 'vary' and c in (1, 3):
-                    cells = [(s - 1 if s else s, m, l) for s, m, l in cell]
-                ev += cells_to_events(cells, sec * 32 + c * 8, shift)
-                if version == 'harmony' or kind == 'laststand':
-                    pcs = [(p + shift) % 12 for p in D_MINOR] + ([(11 + shift) % 12] if c == 3 else [])
-                    ev += [(t, third_below(m, pcs), d, v * 0.5) for t, m, d, v in cells_to_events(cells, sec * 32 + c * 8, shift)]
-        elif kind == 'breach':  # stacked fourths climbing a semitone every bar
-            for bar in range(8):
-                base = 69 + bar
-                for s, m in [(0, base), (3, base + 5), (6, base + 10)]:
-                    ev.append((sec * 32 + bar * 4 + s / 4, m, 0.75 if s < 6 else 1.5, 0.8 + 0.025 * bar))
-    return ev
-
-
-def foe_events():
-    ev = []
-    for sec, kind in enumerate(B_PLAN):
-        for c in range(4):
-            base = sec * 32 + c * 8
-            if kind in ('colossus', 'onslaught'):
-                if c % 2 == 0:
-                    ev += cells_to_events(FOE_PHRASE, base, vel=1.0)
-            elif kind in ('defiance', 'laststand') and c in (0, 2):
-                ev += cells_to_events(FOE_ANSWER, base)
-            elif kind == 'breach':
-                ev += cells_to_events([(0, 50, 2), (2, 51, 2), (4, 44, 4)], base) + cells_to_events([(0, 50, 2), (2, 51, 2), (4, 44, 4)], base + 4)
-    return ev
-
-
 def indivisible():
-    song = T.Song('indivisible', 'Indivisible', 175, 48)
+    song = T.Song('indivisible', 'Indivisible', 140, 48)
     song.loop_from = 1
     B = song.beat
     chs = chords(B_PLAN, B_HARM)
     fight = lambda kind: kind != 'approach'
-    kick_beats, snare_beats = [], []
+    WAR = [(0, 1.0), (0.75, .55), (1.5, .8), (2, .9), (3, .8), (3.5, .5), (3.75, .45)]
+    kick_beats = []
     for sec, kind in enumerate(B_PLAN):
+        if not fight(kind):
+            continue
         for bar in range(8):
             b0 = sec * 32 + bar * 4
-            if kind == 'approach':
-                continue
-            if kind == 'breach':
-                kick_beats += [b0]
-                snare_beats += [b0 + 2] if bar < 6 else []
-            else:
-                kick_beats += [b0, b0 + 2.5] + ([b0 + 1.75] if kind in ('onslaught', 'laststand') and bar % 2 else [])
-                snare_beats += [b0 + 1, b0 + 3]
+            kick_beats += [b0, b0 + 1.5, b0 + 3] if kind != 'siege' or bar < 6 else [b0 + k * 0.5 for k in range(8)]
     ks = [song.s(b) for b in kick_beats]
-    duck = S.duck(song.loop_n + song.tail_n, ks, 0.6, release=0.15)
-    duck_soft = S.duck(song.loop_n + song.tail_n, ks, 0.35, release=0.15)
+    duck = S.duck(song.loop_n + song.tail_n, ks, 0.45, release=0.18)
 
     def v_kick(_):
-        return hits(song, S.kick(1.1, 0.38, 44, 0.8, 2.4), kick_beats, ch=1)
+        return hits(song, S.kick(1.2, 0.55, 40, 0.5, 2.6), kick_beats, ch=1)
 
-    def v_snare(_):
-        b = song.buf(1)
-        sn = S.snare(0.3, 185, 1.1, 2, 5000)
-        for bt in snare_beats:
-            S.place(b, sn, song.s(bt))
-        for k in range(32):  # breach build: 16th roll over its last two bars
-            S.place(b, sn * (0.2 + 0.8 * k / 31) * 0.8, song.s(4 * 32 + 24 + k / 4))
-        return T.finish(song, b, 1, lambda x: S.reverb(x, 0.25, 1.6, 6000).mean(axis=0))
-
-    def v_toms(_):
+    def v_war(_):  # taiko ensemble: one big pattern, every bar of the fight
         b = song.buf(2)
-        tk = S.taiko(0.9, 56)
-        hi = S.taiko(0.6, 92, 15)
-        for sec, kind in enumerate(B_PLAN):
-            for bar in range(8):
-                b0 = sec * 32 + bar * 4
-                if kind in ('colossus', 'laststand'):
-                    for bt, smp, p in [(0, tk, -.3), (0.75, tk, .3), (1.5, hi, -.2), (2, tk, .2), (3, hi, -.3), (3.5, hi, .3)]:
-                        S.place(b, S.stereo(smp, p), song.s(b0 + bt))
-                elif kind == 'defiance' and bar % 2 == 0:
-                    S.place(b, S.stereo(tk, 0), song.s(b0))
-                elif kind == 'breach':
-                    for k in range(bar // 2 + 1):  # thickening as the climb rises
-                        S.place(b, S.stereo(tk * (0.6 + 0.1 * k), (-1) ** k * .3), song.s(b0 + k * 0.5))
-        return T.finish(song, b, 2, lambda x: S.reverb(x, 0.3, 2.4, 3500))
-
-    def v_break(version):
-        b = song.buf(2)
-        gh = S.snare(0.1, 240, 0.8, 22, 7000)
-        ride = S.hat(0.25, 23, 6500, 0.8)
-        hat = S.hat(0.05, 24, 9500, 0.3)
-        pat = [(1.75, .35), (2.25, .3), (3.5, .45), (3.75, .25)] if version == 'base' else [(0.75, .3), (1.5, .3), (2.75, .4), (3.25, .3), (3.75, .3)]
-        for sec, kind in enumerate(B_PLAN):
-            if not fight(kind) or kind == 'breach':
-                continue
-            for bar in range(8):
-                b0 = sec * 32 + bar * 4
-                for bt, v in pat:
-                    S.place(b, S.stereo(gh * v, -0.2), song.s(b0 + bt))
-                for k in range(8):
-                    S.place(b, S.stereo(ride * (0.4 if k % 2 == 0 else 0.25), 0.35), song.s(b0 + k / 2))
-                for k in range(16):
-                    if k % 4 != 0:
-                        S.place(b, S.stereo(hat * 0.25, -0.35), song.s(b0 + k / 4))
-        return T.finish(song, b, 2, lambda x: S.reverb(x, 0.15, 1.0, 8000))
-
-    def v_sub(_):
-        return sub_layer(song, chs, pattern=[k / 2 for k in range(16)], length=0.45, skip=('approach',)) * duck[: song.loop_n]
-
-    def v_drive(version):
-        b = song.buf(1)
-        for ch in chs:
-            if not fight(ch['kind']):
-                continue
-            n = song.s(ch['len'])
-            if version == 'roll' and ch['kind'] != 'breach':  # driven cello section in 16ths (r2: was a synth bass roll)
-                for st in range(int(ch['len'] * 4)):
-                    m = ch['root'] + 12 + (12 if st % 8 == 6 else 0)
-                    S.place(b, S.sat(S.cello(m, 0.2 * B, st, 0.9, 0.008) * (1.5 if st % 4 == 0 else 1.1), 2.2), song.s(ch['beat'] + st / 4))
-                continue
-            r = ch['root']
-            if version == 'reese' or ch['kind'] == 'breach':
-                o = S.mono_saw(r, n / SR, seed=ch['c'], unison=4, detune=0.35)
-                t = np.arange(n) / SR
-                cut = 300 + 700 * (0.5 + 0.5 * np.sin(2 * np.pi * t / (2 * B)))
-                S.place(b, S.sat(S.lp(o, cut, 2.2) * S.adsr(n, 0.01, 0.3, 0.9, 0.05), 2.8), song.s(ch['beat']))
-            else:  # rolling 16ths with octave kicks on the off-beats
-                for st in range(int(ch['len'] * 4)):
-                    if st % 4 == 0:
-                        continue
-                    m = r + (12 if st % 4 == 2 else 0)
-                    S.place(b, T.bass_note(song, m, 0.2, 0.95 if st % 2 else 0.8, st, 600, 3000, 3.0), song.s(ch['beat'] + st / 4))
-        return T.finish(song, b, 1) * duck[: song.loop_n]
-
-    def v_choir(_):  # the chant
-        b = song.buf(2)
-        vowels = ['ah', 'oh', 'oo', 'ah', 'eh', 'oh']
-        for i, (bt, m, d, v) in enumerate(chant_events()):
-            dur, vw = d * B, vowels[i % len(vowels)]
-            x = S.male_choir(m, dur, vw, 500 + i, 6, 0.25, 0.7) + S.male_choir(m - 12, dur, vw, 600 + i, 6, 0.25, 0.7) * 0.8
-            if d >= 4:
-                x = x[:, :] + np.pad(S.male_choir(m + 7, dur, vw, 700 + i, 4, 0.5, 0.7), ((0, 0), (0, 0)))[:, : x.shape[1]] * 0.35
-            S.place(b, x, song.s(bt))
-        return T.finish(song, b, 2, lambda x: S.reverb(x, 0.5, 5.5, 4500)) * duck_soft[: song.loop_n] ** 0.5
-
-    def v_strings(version):
-        pat = [0, 1, 2, 1, 0, 1, 2, 3] if version == 'base' else [0, 2, 1, 3, 2, 4, 3, 1]
-        b = arp_layer(song, chs, pat, per_beat=4, octave=12, skip=('approach', 'breach'), width=0.45, vel=(0.8, 0.55))
-        for ch in chs:  # breach: rising 8ths on the pedal
-            if ch['kind'] == 'breach':
-                for k in range(int(ch['len'] * 2)):
-                    m = ch['notes'][k % 3] + 12 + (12 if k >= ch['len'] else 0)
-                    S.place(b, S.stereo(T.pluck(song, m, 0.4, 0.5 + 0.03 * k, k, 0.45), 0.2 * (-1) ** k), song.s(ch['beat'] + k / 2))
-        return T.finish(song, b, 2, lambda x: S.reverb(S.delay(x, B, 0.75, 0.3, 0.18), 0.2, 1.8, 6000)) * duck_soft[: song.loop_n]
-
-    def v_hero(version):
-        return line(song, hero_events(version), lambda s, m, d, v, seed: np.stack([S.brass(m, d * s.beat, seed, 1.3) * 0.75 + S.brass(m - 12, d * s.beat, seed + 50, 0.8) * 0.4,
-                                                                                   S.brass(m, d * s.beat, seed + 99, 1.3) * 0.75 + S.brass(m - 12, d * s.beat, seed + 150, 0.8) * 0.4]) * 1.3 * v,
-                    fx=lambda x: S.reverb(S.delay(x, B, 0.75, 0.3, 0.2), 0.3, 2.8, 7000), duck=duck_soft)
-
-    def v_foe(_):
-        return line(song, foe_events(), lambda s, m, d, v, seed: S.brass(m, d * s.beat, seed, 0.8), ch=1,
-                    fx=lambda x: S.reverb(x, 0.25, 2.6, 2500).mean(axis=0))
-
-    def v_heavy(_):
-        ev = [(t, m - 12, d, v) for t, m, d, v in hero_events('base') if B_PLAN[int(t // 32)] in ('defiance', 'laststand') and v > .6]
-        return line(song, ev, lambda s, m, d, v, seed: S.stereo(S.sat(S.brass(m, d * s.beat, seed, 1.0) * 1.5 + S.brass(m - 12, d * s.beat, seed + 7, 0.7), 2.6) * v),
-                    fx=lambda x: S.reverb(x, 0.2, 1.8, 7000), duck=duck)
-
-    def v_alarm(_):
-        b = song.buf(2)
+        big, mid = S.taiko(1.1, 48, 71), S.taiko(0.8, 66, 72)
         for sec, kind in enumerate(B_PLAN):
             if not fight(kind):
                 continue
-            for k in range(0, 32, 8):
-                S.place(b, S.stereo(S.siren(2 * B * 4 * 0.5, 740, 1110, 4 * B) * 0.5, 0.4 * (-1) ** (k // 8)), song.s(sec * 32 + k))
-        return T.finish(song, b, 2, lambda x: S.reverb(x, 0.3, 2.0, 5000))
+            for bar in range(8):
+                b0 = sec * 32 + bar * 4
+                for bt, v in WAR:
+                    S.place(b, S.stereo((big if v > .75 else mid) * v, 0.35 * np.sin(bt * 3)), song.s(b0 + bt))
+        return T.finish(song, b, 2, lambda x: S.reverb(x, 0.35, 3.0, 3000))
 
-    def v_window(_):  # shield broken: impact + brass chord stab on every bar
+    def v_snare(_):  # martial snare: flams and 16th drags on the march, a roll into the climax
         b = song.buf(2)
-        imp = S.impact(1.2, 16) * 0.6
+        sn, gh = S.snare(0.25, 210, 1.2, 73, 6500), S.snare(0.1, 240, 0.9, 74, 7000) * 0.35
+        for sec, kind in enumerate(B_PLAN):
+            if not fight(kind):
+                continue
+            for bar in range(8):
+                b0 = sec * 32 + bar * 4
+                if kind == 'siege' and bar >= 6:  # two-bar roll into the climax
+                    if bar == 6:
+                        for k in range(32):
+                            S.place(b, S.stereo(sn * (0.25 + 0.75 * k / 31)), song.s(b0 + k / 4))
+                    continue
+                for bt in (1, 3):
+                    S.place(b, S.stereo(gh, -0.1), song.s(b0 + bt) - int(0.025 * SR))
+                    S.place(b, S.stereo(sn, 0.05), song.s(b0 + bt))
+                if kind in ('march', 'climax'):
+                    for bt in (0.5, 0.75, 2.5, 2.75, 3.75):
+                        S.place(b, S.stereo(gh * 1.4, -0.2), song.s(b0 + bt))
+        return T.finish(song, b, 2, lambda x: S.reverb(x, 0.25, 1.8, 6000))
+
+    def v_sub(_):
+        return sub_layer(song, chs, pattern=[0, 1.5, 3, 4, 5.5, 7], length=1.2, skip=('approach',)) * duck[: song.loop_n]
+
+    def v_ostinato(version):  # galloping low strings: eighth + two sixteenths, on the root
+        b = song.buf(1)
         for ch in chs:
             if not fight(ch['kind']):
                 continue
-            for k in range(0, int(ch['len']), 4):
-                S.place(b, imp, song.s(ch['beat'] + k))
-                for m in ch['notes']:
-                    S.place(b, S.stereo(S.brass(m, 0.3, k, 1.0) * 0.35, 0), song.s(ch['beat'] + k))
-        return T.finish(song, b, 2, lambda x: S.reverb(x, 0.25, 1.8, 6000))
+            r = ch['root'] + 12
+            for beat in range(int(ch['len'])):
+                up = 12 if version == 'octave' and beat % 2 else 0
+                for k, (off, d, a) in enumerate([(0, 0.45, 1.4), (0.5, 0.22, 1.0), (0.75, 0.22, 1.1)]):
+                    S.place(b, S.sat(S.cello(r + up, d * B, beat * 3 + k, 0.8, 0.006) * a, 2.2), song.s(ch['beat'] + beat + off))
+        return T.finish(song, b, 1) * duck[: song.loop_n] ** 0.7
 
-    def v_hope(_):  # bright counter-line that grows with the damage dealt, and carries the victory
+    def v_brass(_):  # the call, and sustained power fifths elsewhere (no second melody)
         b = song.buf(2)
+        for i, (bt, m, d, v) in enumerate(call_events()):
+            S.place(b, S.mix(S.brass_section(m - 12, d * B, 10 + i, 4, 1.1), S.brass_section(m - 24, d * B, 300 + i, 3, 0.7) * 0.6) * v, song.s(bt))
         for ch in chs:
-            if ch['kind'] not in ('onslaught', 'laststand', 'defiance'):
-                continue
-            tones = sorted(ch['notes'])
-            seq = [tones[2] + 12, tones[1] + 12, tones[0] + 12, tones[1] + 12]
-            for k in range(int(ch['len'] / 0.75)):
-                m = seq[k % 4] + 12
-                S.place(b, S.stereo(T.pluck(song, m, 0.5, 0.55, k, 0.12), 0.35 * (-1) ** k), song.s(ch['beat'] + k * 0.75))
-        return T.finish(song, b, 2, lambda x: S.reverb(S.delay(x, B, 0.75, 0.4, 0.3), 0.35, 3.0, 9000))
+            if ch['kind'] in ('march', 'charge', 'siege'):
+                r = ch['root'] + 12
+                for k in range(0, int(ch['len']), 4 if ch['kind'] != 'charge' else 2):
+                    dur = 3.5 if ch['kind'] != 'charge' else 0.5
+                    S.place(b, S.mix(S.brass_section(r, dur * B, 600 + k, 3, 0.9), S.brass_section(r + 7, dur * B, 700 + k, 3, 0.9)) * 0.55, song.s(ch['beat'] + k))
+        return T.finish(song, b, 2, lambda x: S.reverb(x, 0.3, 2.8, 4500)) * duck[: song.loop_n] ** 0.4
 
-    def v_approach(_):
+    def v_lift(_):  # the call an octave up for the climax and the last warnings
+        b = song.buf(2)
+        for i, (bt, m, d, v) in enumerate(call_events()):
+            S.place(b, S.brass_section(m, d * B, 900 + i, 4, 1.4) * 0.8, song.s(bt))
+        return T.finish(song, b, 2, lambda x: S.reverb(x, 0.3, 2.8, 6000)) * duck[: song.loop_n] ** 0.4
+
+    def v_chant(_):
+        b = song.buf(2)
+        vowels = ['ah', 'oh', 'ah', 'oo']
+        for i, (bt, m, d, v) in enumerate(chant_events()):
+            dur, vw = d * B, vowels[i % 4]
+            x = S.mix(S.male_choir(m, dur, vw, 500 + i, 6, 0.3, 0.8), S.male_choir(m - 12, dur, vw, 600 + i, 6, 0.3, 0.8) * 0.8,
+                      S.male_choir(m + 7, dur, vw, 700 + i, 4, 0.5, 0.8) * 0.3)
+            S.place(b, x, song.s(bt))
+        return T.finish(song, b, 2, lambda x: S.reverb(x, 0.45, 5.0, 4500)) * duck[: song.loop_n] ** 0.4
+
+    def v_window(_):  # shield broken: impacts and brass stabs on every half bar
+        b = song.buf(2)
+        imp = S.impact(1.0, 16) * 0.5
+        for ch in chs:
+            if not fight(ch['kind']):
+                continue
+            for k in range(0, int(ch['len']), 2):
+                S.place(b, imp, song.s(ch['beat'] + k))
+                S.place(b, S.brass_section(ch['root'] + 12, 0.35 * B, 800 + k, 3, 1.3) * 0.6, song.s(ch['beat'] + k))
+        return T.finish(song, b, 2, lambda x: S.reverb(x, 0.25, 1.8, 5000))
+
+    def v_approach(_):  # kept from r1/r2 (Tyler: "Approach is amazing")
         b = song.buf(2)
         n = song.s(32)
         t = np.arange(n) / SR
@@ -347,41 +248,131 @@ def indivisible():
 
     def v_fx(_):
         b = song.buf(2)
-        cr = S.crash()
         for sec, kind in enumerate(B_PLAN):
             if fight(kind):
-                S.place(b, cr, song.s(sec * 32))
-        S.place(b, S.impact(), song.s(32))            # the fight starts
-        S.place(b, S.riser(8 * B, 76), song.s(32 + 24))
-        S.place(b, S.downlifter(), song.s(4 * 32))
-        S.place(b, S.riser(8 * B, 77, 200, 12000), song.s(4 * 32 + 24))
-        S.place(b, S.impact(2.6, 18), song.s(5 * 32))
+                S.place(b, S.crash(3.0, 81), song.s(sec * 32))
+        S.place(b, S.impact(), song.s(32))
+        S.place(b, S.riser(8 * B, 82, 200, 10000), song.s(5 * 32 - 8))
+        S.place(b, S.impact(2.6, 83), song.s(5 * 32))
         return T.finish(song, b, 2, lambda x: S.reverb(x, 0.3, 2.6, 6000))
 
     R = T.rules
     E0 = dict(pause=0, cards=0, emergence=0)
-    defeat_out = ((0, 1), (1, 0))
-    song.layer('kick', 'Kick', 'Two-step kick; half-time in the Breach', 1, R(modes=E0, mods={'boss-defeat': (0, ((0, 1), (1, .6)))}), [('base', 0, 1, v_kick)], gainDb=1)
-    song.layer('snare', 'Snare', 'Backbeat; snare-roll build into the Last Stand', 1, R(modes=E0, mods={'boss-defeat': (0, ((0, 1), (1, .6)))}), [('base', 0, 1, v_snare)], gainDb=-5)
-    song.layer('toms', 'War drums', 'Taiko-style toms; full from the CRITICAL warning', 2, R(modes=E0, mods={'boss-time': (0, step(4 / 6, .45))}), [('base', 0, 1, v_toms)], gainDb=-6)
-    song.layer('break', 'Break', 'Drum-and-bass ghost snares and ride; enters at the first warning', 2, R(modes=E0, mods={'boss-time': (0, step(1 / 6, 0))}), [('base', 0, 1, v_break), ('alt', 0, 1, v_break)], gainDb=-8, smoothing=.3)
-    song.layer('sub', 'Sub', 'Sub pulse on the chord roots', 1, R(modes=dict(pause=.6, cards=.6, emergence=0)), [('base', 0, 1, v_sub)], gainDb=-1)
-    song.layer('drive', 'Drive bass', 'Driven cellos in 16ths, or reese; full from the first warning', 1, R(modes=E0, mods={'boss-time': (0, step(1 / 6, .6))}), [('roll', 0, 1, v_drive), ('reese', 0, 1, v_drive)], gainDb=-6)
-    song.layer('choir', 'Chant', 'Male voices chanting in octaves (Halo-style); there from the first bar of the fight', 2, R(modes=dict(pause=.8, cards=.8, emergence=0)), [('base', 0, 1, v_choir)], gainDb=-6)
-    song.layer('strings', 'Ostinato', 'Driving 16th ostinato; full from the third warning', 2, R(modes=E0, mods={'boss-time': (0, step(3 / 6, .2))}), [('base', 0, 1, v_strings), ('turn', 0, 1, v_strings)], gainDb=-13)
-    song.layer('hero', 'Hero', 'The defiant theme in brass, climbing in fourths; full from the first warning', 2, R(modes=E0, mods={'boss-time': (0, step(1 / 6, .55))}),
-               [('base', 0, 1, v_hero), ('vary', 0, 1, v_hero), ('harmony', 0, 1, v_hero)], gainDb=-7)
-    song.layer('foe', 'Indivisible', "Indivisible's fixed motif (D, E♭, D, G♯); silenced when it falls", 1, R(modes=E0, mods={'boss-defeat': (0, defeat_out)}), [('base', 0, 1, v_foe)], gainDb=-6, smoothing=1.2)
-    song.layer('heavy', 'Heavy hero', 'Driven low brass doubling the hero; enters at SUPERCRITICAL', 2, R(modes=E0, mods={'boss-time': (0, step(5 / 6, 0))}), [('base', 0, 1, v_heavy)], gainDb=-9)
-    song.layer('alarm', 'Alarm', 'Siren sweeps from CRITICAL; silenced on victory', 2, R(modes=E0, mods={'boss-time': (0, step(4 / 6, 0)), 'boss-defeat': (0, defeat_out)}), [('base', 0, 1, v_alarm)], gainDb=-15)
-    song.layer('window', 'Shield broken', 'Impacts and brass stabs while the shield is down (3× damage window)', 2, R(modes=E0, mods={'boss-vulnerable': (0, ((0, 0), (1, 1)))}), [('base', 0, 1, v_window)], gainDb=-9, smoothing=.12)
-    song.layer('hope', 'Hope', 'Bright counter-line that grows with damage dealt and carries the victory', 2,
-               R(modes=E0, mods={'boss-health': (0, ((0, 0), (.3, 0), (.7, 1)))}), [('base', 0, 1, v_hope)], gainDb=-13, smoothing=1.0)
+    win = {'boss-defeat': (0, ((0, 1), (1, .5)))}
+    song.layer('kick', 'Kick', 'Deep kick under the war drums', 1, R(modes=E0, mods=win), [('base', 0, 1, v_kick)], gainDb=0)
+    song.layer('war', 'War drums', 'Taiko ensemble on every bar; full from the CRITICAL warning', 2, R(modes=E0, mods={'boss-time': (0, step(4 / 6, .7)), **win}), [('base', 0, 1, v_war)], gainDb=-4)
+    song.layer('snare', 'Snare', 'Martial snare with flams and drags; enters at the first warning', 2, R(modes=E0, mods={'boss-time': (0, step(1 / 6, 0)), **win}), [('base', 0, 1, v_snare)], gainDb=-8)
+    song.layer('sub', 'Sub', 'Sub on the chord roots', 1, R(modes=dict(pause=.6, cards=.6, emergence=0)), [('base', 0, 1, v_sub)], gainDb=-1)
+    song.layer('ostinato', 'Strings', 'Galloping low strings; octave take for variety', 1, R(modes=E0), [('base', 0, 1, v_ostinato), ('octave', 0, 1, v_ostinato)], gainDb=-6)
+    song.layer('brass', 'Brass', 'The call (D, A, D) and power fifths; the only theme', 2, R(modes=E0), [('base', 0, 1, v_brass)], gainDb=-5)
+    song.layer('chant', 'Chant', 'Male voices in octaves holding long notes under the call', 2, R(modes=dict(pause=.8, cards=.8, emergence=0)), [('base', 0, 1, v_chant)], gainDb=-6)
+    song.layer('lift', 'High brass', 'The call an octave up; from the second warning, full at SUPERCRITICAL', 2, R(modes=E0, mods={'boss-time': (0, ((0, 0), (2 / 6 - .012, 0), (2 / 6 + .012, .5), (5 / 6 - .012, .5), (5 / 6 + .012, 1), (1, 1)))}),
+               [('base', 0, 1, v_lift)], gainDb=-9)
+    song.layer('window', 'Shield broken', 'Impacts and brass stabs while the shield is down (3x damage window)', 2, R(modes=E0, mods={'boss-vulnerable': (0, ((0, 0), (1, 1)))}), [('base', 0, 1, v_window)], gainDb=-9, smoothing=.12)
     song.layer('approach', 'Approach', 'Drone, heartbeat and the NULL ping while the Needle emerges; swells as it rises', 2,
                R(modes=dict(running=0, pause=0, cards=0, chrono=0, emergence=1), mods={'boss-approach': (0, ((0, .35), (1, 1)))}), [('base', 0, 1, v_approach)], gainDb=-4, smoothing=1.5)
-    song.layer('fx', 'FX', 'Crashes, impacts and risers at section changes', 2, R(modes=E0), [('base', 0, 1, v_fx)], gainDb=-10)
+    song.layer('fx', 'FX', 'Crashes, the fight-start impact and the climax riser', 2, R(modes=E0), [('base', 0, 1, v_fx)], gainDb=-10)
     return song
 
+
+# ============================================================ palettes (r2: each run track gets its own instruments)
+def lead_metal(song, m, d, v, seed):
+    """Core Collapse: FM lead folded for grit; inharmonic edge, no supersaw."""
+    dur = d * song.beat
+    n = int((dur + 0.3) * SR)
+    t = np.arange(n) / SR
+    f = S.hz(m)
+    mod = S.sine_osc(np.full(n, f * 2.01), 0) * (2.2 * np.exp(-t / 0.25) + 0.6)
+    car = np.sin(2 * np.pi * np.cumsum(np.full(n, f)) / SR + mod)
+    x = S.fold(car * 1.2 * S.adsr(n, 0.004, 0.15, 0.7, 0.18, gate=dur), 1.6)
+    x = S.lp(x, 2400 + 2500 * np.exp(-t / 0.12), 1.0)
+    return np.stack([x, np.roll(x, 220)]) * v * 0.9
+
+
+def lead_doppler(song, m, d, v, seed):
+    """Redshift: a vowel-filtered saw whose pitch drops at the end of every note, like a source speeding away."""
+    dur = d * song.beat
+    n = int((dur + 0.25) * SR)
+    t = np.arange(n) / SR
+    drop = np.clip((t - dur * 0.55) / max(0.05, dur * 0.5), 0, 1) ** 1.5 * 2.0
+    f = S.hz(m) * 2 ** (-drop / 12)
+    o = S.saw_osc(f, 0) + S.saw_osc(f * 1.006, 0.4)
+    x = S.bp(o, 900, 2.5) + S.bp(o, 1600, 3) * 0.6 + S.lp(o, 2800) * 0.3
+    x = x * S.adsr(n, 0.003, 0.1, 0.8, 0.12, gate=dur) * v * 0.8
+    return np.stack([x, np.roll(x, 300)])
+
+
+def lead_bell(song, m, d, v, seed):
+    """Heliopause: FM bell attack over a short gated saw body: crystalline, not a supersaw anthem."""
+    dur = d * song.beat
+    n = int((dur + 0.8) * SR)
+    t = np.arange(n) / SR
+    f = S.hz(m)
+    bell = np.sin(2 * np.pi * f * t + 2.4 * np.exp(-t / 0.4) * np.sin(2 * np.pi * f * 3.5 * t)) * np.exp(-t / 0.7)
+    body = S.lp(S.saw_osc(np.full(n, f), 0.1) * S.adsr(n, 0.01, 0.2, 0.4, 0.15, gate=dur), 2200)
+    x = (bell * 0.7 + body * 0.35) * v
+    return np.stack([x, np.roll(x, 400)]).astype(np.float32)
+
+
+def lead_square(song, m, d, v, seed):
+    """Null Grid: a darker square lead with a sub octave (no bright chip edge)."""
+    x = S.pulse_lead(m, d * song.beat, seed, 0.42, 0.45)
+    sub = S.sine_osc(np.full(x.shape[1], S.hz(m - 12)), 0) * S.adsr(x.shape[1], 0.003, 0.1, 0.6, 0.12, gate=d * song.beat) * 0.25
+    return (x + sub) * v
+
+
+def pad_drone(song, notes, length, seed, cutoff):
+    """Core Collapse: no chord bed, a grinding low fifth drone."""
+    dur = length * song.beat
+    n = int((dur + 0.6) * SR)
+    r = min(notes) - 12
+    x = S.mono_saw(r, n / SR, seed, unison=3, detune=0.3) + 0.7 * S.mono_saw(r + 7, n / SR, seed + 1, unison=3, detune=0.3)
+    x = S.sat(S.lp(x, min(cutoff, 900), 1.6), 1.8) * S.adsr(n, 0.3, 0.3, 0.9, 0.5, gate=dur) * 0.7
+    return S.stereo(x)
+
+
+def pad_gate(song, notes, length, seed, cutoff):
+    """Heliopause: trance-gated chord (16th chop with a long tail)."""
+    x = T.pad_chord(song, notes, length, seed, max(cutoff, 2400))
+    n = x.shape[1]
+    t = np.arange(n) / SR
+    ph = (t / (song.beat / 4)) % 1
+    gate = np.where(ph < 0.55, 1.0, 0.15) * (1 if True else 0)
+    gate = S.lp(gate.astype(np.float32), 120)
+    return x * gate
+
+
+def pad_vowel(song, notes, length, seed, cutoff):
+    return S.choir(notes, length * song.beat, 'eh', seed=seed, attack=0.3) * 0.7
+
+
+def pad_square(song, notes, length, seed, cutoff):
+    dur = length * song.beat
+    n = int((dur + 0.5) * SR)
+    acc = sum(S.pulse_osc(np.full(n, S.hz(m)), 0.5, 0.1 * k) for k, m in enumerate(notes)) / len(notes)
+    return S.stereo(S.lp(acc, min(cutoff, 1100), 0.8) * S.adsr(n, 0.2, 0.3, 0.8, 0.4, gate=dur) * 0.8)
+
+
+def pluck_metal(song, m, dur_b, vel=1.0, seed=0, width=0.3):
+    n = int((dur_b * song.beat + 0.3) * SR)
+    t = np.arange(n) / SR
+    f = S.hz(m)
+    x = np.sin(2 * np.pi * f * t + 3 * np.exp(-t / 0.05) * np.sin(2 * np.pi * f * 1.41 * t)) * np.exp(-t / 0.09)
+    return (x * vel * 0.8).astype(np.float32)
+
+
+def pluck_square(song, m, dur_b, vel=1.0, seed=0, width=0.3):
+    n = int((dur_b * song.beat + 0.2) * SR)
+    o = S.pulse_osc(np.full(n, S.hz(m)), 0.5, 0.0)
+    return S.lp(o * S.adsr(n, 0.002, 0.08, 0.2, 0.08, gate=dur_b * song.beat), 1800, 1.0) * vel * 0.6
+
+
+PALETTES = {
+    'metal': dict(lead=lead_metal, pad=pad_drone, pluck=pluck_metal),
+    'doppler': dict(lead=lead_doppler, pad=pad_vowel),
+    'bell': dict(lead=lead_bell, pad=pad_gate),
+    'square': dict(lead=lead_square, pad=pad_square, pluck=pluck_square),
+}
 
 
 # ============================================================ generic run track (Perihelion's structure, no elite alarm)
@@ -413,9 +404,13 @@ def run_track(spec):
     def v_kick(_):
         return hits(song, S.kick(**spec.get('kick', dict(punch=1.0, length=0.42, tone=47, click=0.7, drive=2.0))), kick_beats, ch=1)
 
+    pal = PALETTES.get(spec.get('palette'), {})
+
     def v_clap(_):
         b = song.buf(1)
         c = S.clap() if spec['drums'] == 'four' else S.snare(0.28, 190, 1.1, 2, 5200)
+        if spec.get('palette') == 'metal':  # industrial clank: snare body plus a struck-metal ring
+            c = S.snare(0.35, 170, 1.2, 2, 4000) + S.bp(S.snare(0.35, 400, 1.0, 3, 9000), 1800, 10) * 1.2
         for sec, kind in enumerate(plan):
             for bar in range(8):
                 if kind in tense and bar < 4:
@@ -432,6 +427,10 @@ def run_track(spec):
     def v_hats(version):
         b = song.buf(2)
         oh, chh = S.hat(0.22, 4, 7500, 0.5), S.hat(0.05, 5, 9500, 0.3)
+        if spec.get('palette') == 'metal':
+            oh, chh = S.bp(S.hat(0.12, 4, 6000, 0.9), 3200, 3) * 1.5, S.bp(S.hat(0.04, 5, 7000, 0.9), 5200, 4) * 1.3
+        elif spec.get('palette') == 'doppler':  # shaker instead of hats
+            oh, chh = S.hp(S.hat(0.09, 4, 9000, 0.0), 5000) * 0.8, S.hp(S.hat(0.05, 5, 11000, 0.0), 6000) * 0.8
         for st in range(48 * 16):
             beat, sub = st // 4, st % 4
             kind = plan[beat // 32]
@@ -500,16 +499,21 @@ def run_track(spec):
         b = song.buf(2)
         for i, ch in enumerate(chs):
             cut = spec.get('pad_cutoff', {}).get(ch['kind'], 1600)
-            x = S.choir(ch['notes'], ch['len'] * B, 'oh', seed=i) if spec.get('pad') == 'choir' else T.pad_chord(song, ch['notes'], ch['len'], seed=i, cutoff=cut)
+            if 'pad' in pal:
+                x = pal['pad'](song, ch['notes'], ch['len'], i, cut)
+            else:
+                x = S.choir(ch['notes'], ch['len'] * B, 'oh', seed=i) if spec.get('pad') == 'choir' else T.pad_chord(song, ch['notes'], ch['len'], seed=i, cutoff=cut)
             S.place(b, x, song.s(ch['beat']))
         return T.finish(song, b, 2, lambda x: S.reverb(x, 0.35, 3.2, 4500)) * duck[: song.loop_n]
 
     def v_arp(version):
         pat, per = next((p, pb) for n, p, pb, _ in spec['arps'] if n == version)
-        b = arp_layer(song, chs, pat, per_beat=per, octave=12, width=0.22)
+        b = arp_layer(song, chs, pat, per_beat=per, octave=12, width=0.22, pluck=pal.get('pluck'))
         return T.finish(song, b, 2, lambda x: S.reverb(S.delay(x, B, 0.75, 0.42, 0.3), 0.2, 2.0, 6000)) * duck[: song.loop_n]
 
     def voice(s, m, d, v, seed):
+        if 'lead' in pal:
+            return pal['lead'](s, m, d, v, seed)
         if spec.get('lead') == 'pulse':
             return S.pulse_lead(m, d * s.beat, seed, 0.25, 1.0)
         return T.lead_note(s, m, d, v, seed, spec.get('bright', 1.0))
@@ -541,7 +545,7 @@ def run_track(spec):
         return line(song, hook_ev(version), voice, fx=lambda x: S.reverb(S.delay(x, B, 0.75, 0.33, 0.22), 0.28, 2.6, 6500)) * duck[: song.loop_n] ** 0.5
 
     def v_answer(version):
-        return line(song, answer_ev(version), lambda s, m, d, v, seed: T.pluck(s, m, d, v, seed, 0.45), ch=1,
+        return line(song, answer_ev(version), lambda s, m, d, v, seed: pal.get('pluck', T.pluck)(s, m, d, v, seed, 0.45), ch=1,
                     fx=lambda x: S.delay(x, B, 0.5, 0.35, 0.25).mean(axis=0))
 
     def v_heavy(_):
@@ -627,4 +631,4 @@ def run_track(spec):
 
 
 SONGS = {'indivisible': indivisible}
-ORIGINALITY = {'indivisible': lambda: {'chant': chant_events(), 'hero': [e for e in hero_events('base') if e[3] > .6], 'hero-vary': [e for e in hero_events('vary') if e[3] > .6], 'foe': foe_events()}}
+ORIGINALITY = {'indivisible': lambda: {'call': call_events(), 'chant': chant_events()}}

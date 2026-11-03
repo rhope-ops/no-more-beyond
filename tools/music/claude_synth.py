@@ -557,3 +557,19 @@ def mix(*xs):
     for x in xs:
         out[:, : x.shape[-1]] += x
     return out
+
+
+def brass_section(midi, dur, seed=0, players=4, bright=1.0, swell=0.06, growl=1.0):
+    """A section of low brass on one pitch: players a few cents and milliseconds apart, spread in stereo, with
+    a shared driven edge. Fuller and steadier than one brass() voice. Returns (2, n)."""
+    rng = RNG(seed)
+    n = int((dur + 0.3) * SR)
+    out = np.zeros((2, n), np.float32)
+    for k in range(players):
+        x = brass(midi + rng.uniform(-0.07, 0.07), dur, seed * 7 + k, bright, swell + rng.uniform(0, 0.03))
+        off = int(rng.uniform(0, 0.012) * SR)
+        x = x[: n - off]
+        pan = 0.5 + 0.6 * (k / max(1, players - 1) - 0.5)
+        out[0, off:off + len(x)] += x * np.sqrt(1 - pan)
+        out[1, off:off + len(x)] += x * np.sqrt(pan)
+    return sat(out / players * 1.6 * growl, 1.5)

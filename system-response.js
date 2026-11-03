@@ -32,7 +32,7 @@ function responseRefreshNVN(e){responseInitEnemy(e);if(responseOwner(e)===null&&
 }
 // Live elite/prime count and last spawn time for music (system-music.js reads them; no enemy-array polling).
 // Keyed to the run's player object so pooled enemies from an earlier run never skew the count.
-function responseEliteCount(e,on){const R=RESPONSE;if(R.eliteRun!==p){R.eliteRun=p;R.elites=0;R.eliteAt=-1e9;}const was=e.eliteCounted===p;if(on===was)return;e.eliteCounted=on?p:null;R.elites=Math.max(0,R.elites+(on?1:-1));if(on){R.eliteAt=time;sfx('eliteSpawn');}}
+function responseEliteCount(e,on){const R=RESPONSE;if(R.eliteRun!==p){R.eliteRun=p;R.elites=0;R.eliteAt=-1e9;}const was=e.eliteCounted===p;if(on===was)return;e.eliteCounted=on?p:null;R.elites=Math.max(0,R.elites+(on?1:-1));if(on){R.eliteAt=time;}}
 function responseRecycle(e){responseEliteCount(e,false);if(!e.response)return;responseUnlink(e);while(e.response.head)responseUnlink(e.response.head);const i=responseBrains.indexOf(e);if(i>=0)responseBrains.splice(i,1);const j=responseRanged.indexOf(e);if(j>=0)responseRanged.splice(j,1);e.response.id=-1;}
 function responseSiphon(e,n,dt,network=false,depth=0){
  if(e.hp<=0||e.emerge>0||depth>GAME.response.conclave.depth)return;responseInitEnemy(e);const C=GAME.response.nvn;

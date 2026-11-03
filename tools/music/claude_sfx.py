@@ -633,13 +633,81 @@ def s_hover_glint():
     x = sweep_sine(0.09, 1200, 2600, 0.5) * env_exp(0.09, 0.03, 0.004) * 0.5 + tone(0.09, [(760.0, .2)], 0.025, 0.004) + S.hp(noise(0.09, 422), 7000) * env_exp(0.09, 0.01) * 0.15
     return fin(room(x, 0.25, 0.6, 9000), 0.5)
 
-SAMPLES = {'bmr': s_bmr_v3, 'bmr-hit': s_bmr_hit_v2, 'slc-release': s_slc_release_v2, 'slc-blast': s_slc_blast, 'swp-fire': s_swp_fire_v2,
+
+# ---------------------------------------------------------------- Nov 2 late (Tyler's Desk notes)
+def s_slc_blast_v2():
+    """Displaced mass ejecting outward: a deep shove, then debris and air rushing away and widening."""
+    n = _n(1.3)
+    t = np.arange(n) / SR
+    shove = S.sat(thump(1.3, 110, 28, 0.22) * 1.6, 2.2)
+    rush = S.lp(noise(1.3, 501), 6000 * np.exp(-t / 0.35) + 300) * np.minimum(1, t / 0.01) * np.exp(-t / 0.4) * 1.3
+    rng = R(502)
+    grit = np.zeros(n, np.float32)
+    for k in range(70):
+        j = _n(rng.exponential(0.12))
+        if j >= n - 2000:
+            continue
+        g = S.bp(noise(0.04, 510 + k), rng.uniform(800, 4000), 6) * env_exp(0.04, 0.008) * rng.uniform(.3, 1)
+        grit[j:j + len(g)] += g
+    L = shove + rush + grit * 0.8
+    Rr = shove + np.roll(rush, 300) + np.roll(grit, 500) * 0.8
+    return fin(room(np.stack([L, Rr]), 0.3, 1.6, 5000))
+
+
+def s_drn_deploy_v3():
+    """Inspired by rotors and wind, not literal: a rising synthetic whine that pulses and swirls outward."""
+    n = _n(1.4)
+    t = np.arange(n) / SR
+    u = t / t[-1]
+    f = 180 * 2 ** (2.2 * u ** 0.7)
+    whine = (S.saw_osc(f, 0) + S.saw_osc(f * 1.5, 0.3) * 0.5)
+    whine = S.bp(whine, 600 + 2400 * u, 3) * (0.6 + 0.4 * np.sin(2 * np.pi * np.cumsum(8 + 30 * u) / SR) ** 2)
+    air = S.bp(noise(1.4, 520), 900 + 3000 * u, 2) * 0.5
+    x = (whine + air) * np.minimum(1, t / 0.15) * np.minimum(1, (t[-1] - t) / 0.35)
+    pan = 0.5 + 0.45 * np.sin(2 * np.pi * t * (1 + 2 * u))
+    return fin(room(np.stack([x * np.sqrt(1 - pan), x * np.sqrt(pan)]), 0.3, 1.3, 6000), 0.8)
+
+
+def s_swp_fire_v3():
+    """Shorter and muffled, modelled on the counter-missile: two launches roaring off."""
+    x = np.zeros(_n(0.95), np.float32)
+    for k, at in enumerate([0.0, 0.06]):
+        j = S.lp(jet(0.85, 530 + 3 * k, 900, 4200, 0.8), 2600)
+        i = _n(at)
+        x[i:i + len(j)] += j[: len(x) - i] * (1 - 0.2 * k)
+    x[: _n(0.25)] += S.sat(thump(0.25, 160, 55, 0.05), 1.6) * 0.7
+    return fin(room(x, 0.2, 0.9, 4500), 0.8)
+
+
+def s_spire_spawn_v2():
+    """The Needle wakes: a vast low horn tone with presence, sub weight and a long hall."""
+    n = _n(3.0)
+    t = np.arange(n) / SR
+    f = 36.7 * (1 + 0.02 * np.exp(-t / 0.3))
+    horn = S.lp(S.saw_osc(f, 0) + S.saw_osc(f * 1.5, 0.2) * 0.6 + S.saw_osc(f * 2.004, 0.5) * 0.4, 200 + 900 * np.minimum(1, t / 0.6) * np.exp(-t / 1.6))
+    sub = S.sine_osc(f, 0) * 0.8
+    x = S.sat((horn + sub) * np.minimum(1, t / 0.15) * np.exp(-t / 1.4), 1.6)
+    return fin(room(np.stack([x, np.roll(x, 600)]), 0.45, 4.0, 2500))
+
+
+def s_conclave_link_v2():
+    """Gathering power: detuned tones converge onto one pitch as a charge swells, then lock with a click."""
+    n = _n(0.9)
+    t = np.arange(n) / SR
+    u = t / t[-1]
+    x = sum(S.saw_osc(np.full(n, 220.0) * 2 ** ((1 - u) ** 2 * d / 12), 0.2 * k) for k, d in enumerate([-3, -1.5, 1.5, 3])) / 4
+    x = S.lp(x, 400 + 4000 * u ** 2, 1.5) * u ** 1.5
+    lock = S.bp(noise(0.06, 540), 3000, 4) * env_exp(0.06, 0.01)
+    x[-len(lock):] += lock
+    return fin(room(x, 0.25, 1.0, 6000), 0.65)
+
+SAMPLES = {'bmr': s_bmr_v3, 'bmr-hit': s_bmr_hit_v2, 'slc-release': s_slc_release_v2, 'slc-blast': s_slc_blast_v2, 'swp-fire': s_swp_fire_v3,
            'swp-counter': s_swp_counter, 'nam-throw': s_nam_throw_v2, 'nam-pull': s_nam_pull, 'nam-siphon': s_nam_siphon_v2,
-           'nam-detonation': nam_detonation, 'drn-deploy': s_drn_deploy_v2, 'drn-laser': s_drn_laser_v2, 'drn-sniper': s_drn_sniper_v2,
+           'nam-detonation': nam_detonation, 'drn-deploy': s_drn_deploy_v3, 'drn-laser': s_drn_laser_v2, 'drn-sniper': s_drn_sniper_v2,
            'clr-charge': s_clr_charge, 'clr-release': s_clr_release, 'chrono-in': s_chrono_in, 'chrono-hold': s_chrono_hold, 'chrono-out': s_chrono_out,
-           'ovr-on': s_ovr_on_v2, 'ovr-collapse': s_ovr_collapse, 'dsh': s_dsh, 'spire-door': s_spire_door, 'spire-spawn': s_spire_spawn,
-           'elite-spawn': s_elite_spawn_v2, 'telegraph': s_telegraph, 'artillery-warn': s_artillery_warn, 'artillery-impact': s_artillery_impact,
-           'bulwark-hit': s_bulwark_hit, 'bulwark-break': s_bulwark_break, 'conclave-link': s_conclave_link, 'indivisible-emerge': s_indivisible_emerge,
+           'ovr-on': s_ovr_on_v2, 'ovr-collapse': s_ovr_collapse, 'dsh': s_dsh, 'spire-door': s_spire_door, 'spire-spawn': s_spire_spawn_v2,
+           'telegraph': s_telegraph, 'artillery-warn': s_artillery_warn, 'artillery-impact': s_artillery_impact,
+           'bulwark-hit': s_bulwark_hit, 'bulwark-break': s_bulwark_break, 'conclave-link': s_conclave_link_v2, 'indivisible-emerge': s_indivisible_emerge,
            'death': s_death, 'death-elite': s_death_elite, 'death-boss': s_death_boss,
            'hover-glass': s_hover_glass, 'hover-sheen': s_hover_sheen, 'hover-crystal': s_hover_crystal, 'hover-glint': s_hover_glint,
            'card-hover': s_card_hover, 'ui-tick': s_ui_tick, 'ui-click': s_ui_click, 'purchase': s_purchase, 'keystone': s_keystone,

@@ -104,6 +104,7 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;font-variant-numeric:tabular-nums}
      <label class="f" style="min-width:120px">Volume<input id="vol" type="range" min="0" max="1" step="0.01" value="0.8" style="accent-color:var(--accent)"></label>
     </div>
     <div class="sections" id="sections"></div>
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Song position: drag to skip anywhere" style="grid-column:1/-1;width:100%;accent-color:var(--accent)">
    </div>
    <div id="msg" class="status">Pick a song and press Play. Audio starts after your first click.</div>
   </div>
@@ -221,16 +222,22 @@ setInterval(()=>{
 function renderSignals(){const m=modifiers();$('signals').innerHTML=Object.entries({mode:mode(),aggression:S.aggr.toFixed(2),...Object.fromEntries(Object.entries(m).map(([k,v])=>[k,(+v).toFixed(2)]))}).map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('');}
 function renderLive(){
  renderSignals();if(!engine?.track)return;const pos=engine.position,dur=engine.duration,idx=sectionAt(engine.track,pos);
- $('clock').textContent=`${fmt(pos)} / ${fmt(dur)}`;
- [...$('sections').children].forEach((b,i)=>{const s=engine.track.sections[i],a=s.startFrame/engine.track.sampleRate,e=s.endFrame/engine.track.sampleRate;b.classList.toggle('on',i===idx&&playing);b.querySelector('.prog').style.width=(i===idx&&playing?Math.min(100,(pos-a)/(e-a)*100):0)+'%';});
+ if(!scrubbing){$('clock').textContent=`${fmt(pos)} / ${fmt(dur)}`;$('scrub').value=dur?Math.round(pos/dur*1000):0;}
+ const pl=partLen(),pi=Math.min(partCount()-1,Math.floor(pos/pl));
+ [...$('sections').children].forEach((b,i)=>{b.classList.toggle('on',i===pi&&playing);b.querySelector('.prog').style.width=(i===pi&&playing?Math.min(100,(pos-i*pl)/pl*100):0)+'%';});
  const heard=engine.takes.get(idx)||{};
  for(const l of engine.track.layers){const row=$('L-'+l.id);if(!row)continue;const g=engine.targets[l.id]??0;row.querySelector('.meter i').style.width=Math.min(100,g*100/1.0)+'%';row.classList.toggle('silent',g<.01);
   row.querySelectorAll('.takes button').forEach(b=>b.classList.toggle('heard',b.dataset.take===(heard[l.id]??'')||(b.dataset.file&&b.dataset.file===heard[l.id])));}
 }
 
 // ---------- sections / layers ----------
-function renderSections(){const box=$('sections');box.innerHTML='';const names=track.sectionNames||[];
- manifest.sections.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=`${names[i]||'Part '+(i+1)}<span class="prog"></span>`;b.title=`Jump to ${fmt(s.startFrame/manifest.sampleRate)}`;b.onclick=async()=>{if(!playing)await startPlay();await engine.seek(s.startFrame/manifest.sampleRate);};box.append(b);});}
+// Parts: one button per 8 bars (the composition's own sections), plus a scrub bar to skip anywhere.
+const partLen=()=>8*4*60/manifest.bpm,partCount=()=>Math.max(1,Math.round(manifest.bars/8));
+function renderSections(){const box=$('sections');box.innerHTML='';const names=track.parts||track.sectionNames||[];
+ for(let i=0;i<partCount();i++){const at=i*partLen(),b=document.createElement('button');b.innerHTML=`${names[i]||'Part '+(i+1)}<span class="prog"></span>`;b.title=`Jump to ${fmt(at)}`;b.onclick=async()=>{if(!playing)await startPlay();await engine.seek(at);};box.append(b);}}
+let scrubbing=false;
+$('scrub').addEventListener('input',()=>{scrubbing=true;if(engine?.duration)$('clock').textContent=`${fmt($('scrub').value/1000*engine.duration)} / ${fmt(engine.duration)}`;});
+$('scrub').addEventListener('change',async()=>{const v=+$('scrub').value/1000;scrubbing=false;if(!manifest)return;if(!playing)await startPlay();await engine.seek(Math.min(engine.duration-.05,v*engine.duration));});
 function takesOf(id){const out=new Map();for(const s of manifest.sections){const e=s.assets[id];for(const a of e.variants??[e])if(e.variants)out.set(a.id,a.minSeconds||0);}return [...out];}
 function renderLayers(){
  const box=$('layers');box.innerHTML='';$('layers-title').textContent=`Layers · ${manifest.layers.length}`;
@@ -315,11 +322,11 @@ addEventListener('hashchange',route);route();
 // ---------- SFX tab: the game's catalog (system-sfx.js, inlined) ----------
 const SFX_GROUPS=[
  ['Weapons',[['bmr','BMR fire (energy)'],['bmrHit','BMR hit'],['@chrono','CHRONO aim: in, hold 3 s, out'],['chronoIn','CHRONO in'],['chronoOut','CHRONO out'],
-  ['slcRelease','SLC release (heavier)'],['slcBlast','SLC blast'],['swpFire','SWP missiles (jet scream)'],['swpCounter','SWP counter-missile (weaker)'],
-  ['namThrow','NAM throw (fire in the hole)'],['namPull','NAM pull'],['@siphon','NAM siphon (drain, 2 s)'],['namDetonation','NAM detonation'],['drnDeploy','DRN deploy (rotors + wind)'],['drnLaser','DRN laser'],['drnSniper','DRN sniper'],
+  ['slcRelease','SLC release (heavier)'],['slcBlast','SLC blast (mass ejected)'],['swpFire','SWP missiles (shorter, muffled)'],['swpCounter','SWP counter-missile (weaker)'],
+  ['namThrow','NAM throw (fire in the hole)'],['namPull','NAM pull'],['@siphon','NAM siphon (drain, 2 s)'],['namDetonation','NAM detonation'],['drnDeploy','DRN deploy (whine, swirl)'],['drnLaser','DRN laser'],['drnSniper','DRN sniper'],
   ['clrCharge','CLR charge'],['clrRelease','CLR release'],['ovrOn','OVR activate (bubble forms)'],['ovrCollapse','OVR collapse'],['dsh','DSH']]],
- ['Enemies',[['telegraph','Threat alert (elite / boss telegraph)'],['artilleryWarn','Artillery warning'],['artilleryImpact','Artillery impact'],['spireDoor','Needle doors open'],['spireSpawn','Needle wakes'],
-  ['eliteSpawn','Elite spawn (rumble)'],['bulwarkHit','Shield hit'],['bulwarkBreak','Shield break'],['conclaveLink','Conclave link'],['indivisibleEmerge','Indivisible emergence'],
+ ['Enemies',[['telegraph','Threat alert (elite / boss telegraph)'],['artilleryWarn','Artillery warning'],['artilleryImpact','Artillery impact'],['spireDoor','Needle doors open'],['spireSpawn','Needle wakes (presence)'],
+  ['bulwarkHit','Shield hit'],['bulwarkBreak','Shield break'],['conclaveLink','Conclave link (gathering power)'],['indivisibleEmerge','Indivisible emergence'],
   ['death','Death: every ordinary enemy (shatter)'],['deathElite','Death: elite / Hierarch'],['deathBoss','Death: boss']]],
  ['Interface',[['hoverGlass','Hover A: glass'],['hoverSheen','Hover B: sheen'],['hoverCrystal','Hover C: crystal'],['hoverGlint','Hover D: glint'],['cardHover','Card hover'],
   ['uiTick','Scroll tick'],['uiClick','Click'],['purchase','Purchase'],['keystone','Keystone'],['ready','Weapon ready (one note)'],['disabled','"DISABLED" alert'],['alert','Danger alert'],['pickup','Power-up'],['hurt','Player hit'],['landing','Landing']]]];
