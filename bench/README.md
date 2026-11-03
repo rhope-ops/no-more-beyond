@@ -10,7 +10,13 @@
 | `arsenal-4000` | 4,000 probes, BLK firing, all weapons owned |
 | `mixed-4000` | 4,000 probes of every non-boss family (~3% elite, ~0.5% prime), BLK firing, all weapons owned (Shift+5) |
 
-Each scenario: 3 s warm-up, 15 s measured. Probes are invulnerable and the population is held constant, so runs differ only by code. Adaptive resolution and cosmetic shedding are frozen during measurement.
+**Camera (v54+):** each scenario holds the zoom the game itself reaches at that population (`relic.js` zoom ladder, time gate ignored): 1,500 probes -> 1.75, 4,000 -> 1.25. Before v54 the bench stayed at the start zoom 2.35, which showed ~3.5x less area than a player sees at 4,000 probes, so **v54+ results are not comparable with earlier runs** (headless mixed-4000 draw: 4.09 ms at 2.35 -> 7.08 ms at 1.25, sim unchanged). Override for a test with `#bench=mixed-4000&zoom=0.42` (the game's widest stage). Each result records `zoom`.
+
+**Warm-up (v54+):** at least 3 s, then measuring waits until terrain has gone 1 s without a chunk bake (cap 15 s), because a zoomed-out view needs more chunks than the load-time warm-up bakes. Results record `warmupS` and `bakesInWindow` (should be 0; the panel flags it otherwise).
+
+**Copy:** the results panel has a COPY RESULTS button (Clipboard API, falls back to a selected textarea).
+
+Each scenario: 3 s+ warm-up, 15 s measured. Probes are invulnerable and the population is held constant, so runs differ only by code. Adaptive resolution and cosmetic shedding are frozen during measurement.
 
 ## Two ways to run it
 
