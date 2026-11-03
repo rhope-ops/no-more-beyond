@@ -1,6 +1,6 @@
 # No More Beyond — working rules
 
-Before resuming or handing off work, read `AGENTS.md`.
+Before resuming or handing off work, read `AGENTS.md`. Claude sessions (claude.ai and Claude Code) also read `docs/claude-context.md`: how Tyler works, decisions that were gotten wrong before, and who does what.
 
 ## Sources of truth
 - Read `CODEMAP.md` first; open only the files a task needs. Never read `card-art.js` in full.

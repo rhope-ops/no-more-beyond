@@ -55,6 +55,6 @@ One file per job in `docs/tasks/cc-<topic>.md`: goal, branch, allowed files, don
 decisions; list candidates". The claude.ai session ends each brief with a paste-ready prompt for Tyler.
 
 ## Session start (every time)
-`git pull`, read `AGENTS.md` (Current task) -> `CLAUDE.md` -> `CODEMAP.md` -> the brief. Check the Tools table before
+`git pull`, read `AGENTS.md` (Current task) -> `CLAUDE.md` -> `docs/claude-context.md` -> `CODEMAP.md` -> the brief. Check the Tools table before
 writing any script; promote reusable scripts per CLAUDE.md "Tools first". Run `python3 tools/smoke.py` before changing
 anything.
