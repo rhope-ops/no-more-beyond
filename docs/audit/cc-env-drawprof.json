@@ -1,0 +1,95 @@
+{
+ "bmr-4000": {
+  "frames": 48,
+  "simMs": 6.07,
+  "drawMs": 2.49,
+  "enemies": 4000,
+  "types": {
+   "0": 3647,
+   "1": 353
+  },
+  "elites": 0,
+  "links": 0,
+  "externalNVN": 0,
+  "terrainBefore": {
+   "ms": 535.4000000000233,
+   "chunks": 36,
+   "bakes": 52,
+   "landmarks": 21
+  },
+  "terrainAfter": {
+   "ms": 535.4000000000233,
+   "chunks": 36,
+   "bakes": 52,
+   "landmarks": 21
+  },
+  "draw": {
+   "drawBase": 3.48,
+   "drawGround": 1.44,
+   "drawSwarm": 0.63,
+   "drawSwarmGPU": 0.61,
+   "drawShields": 0.61,
+   "drawEnemyStates": 0.6,
+   "drawMachine": 0.2,
+   "drawCompactPilot": 0.2,
+   "drawRocks": 0.17,
+   "drawRingGround": 0.1,
+   "drawPilotLocator": 0.1,
+   "drawSiegeSlugs": 0.04,
+   "drawAfterRing": 0.04,
+   "drawWeaponAftermath": 0.03,
+   "drawArsenal": 0.02,
+   "drawResponseOverlay": 0.02
+  },
+  "errors": []
+ },
+ "mixed-4000": {
+  "frames": 48,
+  "simMs": 8.29,
+  "drawMs": 3.75,
+  "enemies": 4000,
+  "types": {
+   "0": 952,
+   "1": 572,
+   "2": 192,
+   "4": 571,
+   "5": 571,
+   "6": 571,
+   "7": 571
+  },
+  "elites": 102,
+  "links": 3647,
+  "externalNVN": 672,
+  "terrainBefore": {
+   "ms": 550.4000000001397,
+   "chunks": 36,
+   "bakes": 52,
+   "landmarks": 21
+  },
+  "terrainAfter": {
+   "ms": 550.4000000001397,
+   "chunks": 36,
+   "bakes": 52,
+   "landmarks": 21
+  },
+  "draw": {
+   "drawBase": 4.87,
+   "drawShields": 1.63,
+   "drawEnemyStates": 1.51,
+   "drawSwarm": 1.08,
+   "drawSwarmGPU": 1.07,
+   "drawGround": 0.91,
+   "drawArsenal": 0.46,
+   "drawResponseOverlay": 0.46,
+   "drawResponse": 0.45,
+   "drawRocks": 0.33,
+   "drawRingGround": 0.19,
+   "drawConvergenceShields": 0.11,
+   "drawAfterNevenite": 0.1,
+   "drawSiegeSlugs": 0.09,
+   "drawMachine": 0.07,
+   "drawCompactPilot": 0.07
+  },
+  "errors": []
+ }
+}
