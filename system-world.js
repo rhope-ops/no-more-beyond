@@ -53,12 +53,11 @@ function drawCrawlers(){
  }ctx.restore();
 }
 // Floor (owner): Ashen relic tile inside the ring, the existing exterior cliffs graded down to the dark lunar palette, then the ring reveal art.
-let neonGroundPattern=null;
 function drawNeonGround(){
- if(!neonGroundPattern)neonGroundPattern=ctx.createPattern(NEON.ground(),'repeat');
  const extent=(W+H)/cameraZoom,x=p?.x||0,y=p?.y||0;ctx.fillStyle='#24262a';ctx.fillRect(x-extent,y-extent,extent*2,extent*2);
  if(siegeExterior){ctx.drawImage(siegeExterior,-5000,-5000,10000,10000);ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle='#5b5f66';ctx.fillRect(x-extent,y-extent,extent*2,extent*2);ctx.restore();}
- ctx.save();ctx.beginPath();ctx.arc(0,0,RING.radius+12,0,Math.PI*2);ctx.clip();ctx.fillStyle=neonGroundPattern;ctx.fillRect(-RING.radius-20,-RING.radius-20,RING.radius*2+40,RING.radius*2+40);ctx.restore();
+ // Level terrain (terrain.js) inside the ring, culled to the visible world box of the iso floor view.
+ ctx.save();ctx.beginPath();ctx.arc(0,0,RING.radius+12,0,Math.PI*2);ctx.clip();{const z=cameraZoom,ax=W/2/(.866*z),ay=H/2/(.5*z),hx=(ax+ay)/2+40;TERRAIN.draw(ctx,x-hx,y-hx,x+hx,y+hx,z,time);}ctx.restore();
  drawRingGround();
 }
 // Player: Innate diamond placeholder until the 3D model arrives (docs/art-style.md §3). Muzzle sits at the diamond's centre.
@@ -247,7 +246,17 @@ function drawConvergenceArtillery(){if(!artilleryShells.length)return;const A=GA
   ctx.fillStyle='rgba(255,77,31,'+(.22*fade*pz).toFixed(3)+')';ctx.fill(hit);ctx.strokeStyle='rgba(255,77,31,'+fade.toFixed(3)+')';ctx.lineWidth=(1.6+2.2*pz)/z;ctx.stroke(hit);
   ctx.strokeStyle='rgba(255,241,232,'+(fade*pz).toFixed(3)+')';ctx.lineWidth=(.8+pz)/z;ctx.setLineDash([R*1.2,R*4.8]);ctx.lineDashOffset=-q*R*6;ctx.stroke(hit);ctx.setLineDash([]);}
  ctx.restore();}
-function drawShields(){drawConvergenceShields();drawConvergencePrimeMarkers();}
+function drawShields(){drawConvergenceShields();drawEnemyStates();}
+// Enemy state overlays (owner of enemy drawing; art in NEON.enemyOverlay): Prime rank ring, Hierarch eye-halo by link count, external NVN glow.
+// Screen space over the GPU swarm; budgeted by GAME.art.states.overlayBudget (full overlays) and dotBudget (wide-zoom NVN dots).
+const enemyStateScratch={rank:0,links:0,nvn:0,shield:0,hierarch:false,height:2.4,rim:''};
+function drawEnemyStates(){if(!p)return;const S=GAME.art.states,K=GAME.art.probeSize,z=cameraZoom,st=enemyStateScratch,t=elapsed;let full=signalQuiet?S.overlayBudget>>1:S.overlayBudget,dots=S.dotBudget;
+ ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);
+ for(const e of enemies){if(e.hp<=0||e.emerge>0||e.captured||e.bossKind>=0)continue;const R=e.response,nv=R&&R.externalMax>0?Math.max(0,R.externalNVN)/R.externalMax:0,hier=e.type===6||e.type===3;if(!(nv>.02||e.prime||hier))continue;
+  const q=ringProject(e.x,e.y);if(q.x<-80||q.x>W+80||q.y<-120||q.y>H+60)continue;const rs=K.normal*e.r*z*(e.elite?GAME.elites.scale:1)*(e.bodyScale||1)/(e.giant?3:1)/2.6;
+  if(rs<S.dotZoom){if(nv>.02&&dots-->0){ctx.fillStyle=GAME.palette.nvn;ctx.fillRect(q.x-1,q.y-rs*1.6-1,2,2)}continue}if(full--<=0)continue;
+  const f=NEON.familyOf(e.type);st.rank=e.prime?3:e.elite?1:0;st.links=R?R.links||0:0;st.nvn=nv;st.shield=0;st.hierarch=hier;st.height=f.p.height;st.rim=f.rim;NEON.enemyOverlay(ctx,q.x+viewShakeX,q.y+viewShakeY,rs,t,st)}
+ ctx.restore();}
 function shieldBlocks(e,source,x=p.x,y=p.y){return source!=='cataclysm'&&!!findBlockingShield(e,x,y);}
 function timeScale(){return liveOVR.ticking?liveOVR.speed:liveWorldSpeed();}
 

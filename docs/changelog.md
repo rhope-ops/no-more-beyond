@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 3, 2026: v52 visuals in game
+Tyler: port tuner defaults as v1 approved; Claude's terrain pick = volcanic; Chrono approved as previewed; ship new SFX and music. Status tags updated in §3 Chrono, §6 CLR, §10 terrain and §11 enemy art (partly built; gaps listed inline). New minimal load bar shows the current loading step.
+
 ## November 3, 2026: CLR flash, Hierarch halo, Chrono preview
 [APPROVED] (Tyler, Nov 3): CLR presentation is an instant sector-wide flash with a charge line passing ½/¾ marks; Hierarch eye-halo; Scythe sickles removed (small flair); thicker physical Rampart plate; angrier NAM. [PROPOSED] Chrono aiming presentation. §6 CLR and §11 updated.
 

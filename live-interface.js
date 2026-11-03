@@ -53,3 +53,16 @@ function installLiveInterface(){
 function startAfterLiveInterface(){resetResponse();Object.assign(liveOVR,{capacity:2,elapsed:0,recharge:0,active:false,ready:true,breakAge:10,clock:0,speed:1,ticking:false});}
 
 function chronoActive(){return !!(dashAim||nabAim||laser||clrHolding||pathAim);}
+
+// Chrono presentation (design §3 Chrono, GAME.fx.chrono): while aiming, the world layers (floor + swarm canvases) cool and desaturate via a CSS
+// filter, a soft vignette closes in and a slowed clock ring ticks around the player at world speed. HUD and effects on the main canvas stay crisp.
+let chronoLook=0,chronoLookAt=0,chronoFilterSet='';
+function drawChronoOverlay(){const F=GAME.fx.chrono,now=performance.now()/1000,dt=Math.min(.1,now-(chronoLookAt||now));chronoLookAt=now;const on=!!p&&state==='play'&&chronoActive();
+ chronoLook=on?Math.min(1,chronoLook+dt/F.ease):Math.max(0,chronoLook-dt/F.ease);const s=chronoLook;
+ const filter=s>0?`saturate(${(1-F.desat*s).toFixed(3)}) brightness(${(1-F.cool*.5*s).toFixed(3)}) hue-rotate(${(-8*F.cool*s).toFixed(1)}deg)`:'';
+ if(filter!==chronoFilterSet){chronoFilterSet=filter;floorCanvas.style.filter=filter;swarmCanvas.style.filter=filter;}
+ if(s<=0)return;const P=GAME.palette,z=cameraZoom,cx=W/2+viewShakeX,cy=H/2+viewShakeY;ctx.save();
+ const q=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);q.addColorStop(0,'rgba(2,10,14,0)');q.addColorStop(1,NEON.rgba('#02141c',F.vignette*s));ctx.fillStyle=q;ctx.fillRect(0,0,W,H);
+ const R=F.ringR*z,al=F.ringAlpha*s;ctx.translate(cx,cy);ctx.scale(1.225,.707);ctx.strokeStyle=NEON.rgba(P.sys,al*.5);ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,R,0,Math.PI*2);ctx.stroke();
+ ctx.strokeStyle=NEON.rgba(P.sys,al);ctx.beginPath();const n=F.ringTicks;for(let i=0;i<n;i++){const a=i/n*Math.PI*2-Math.PI/2,l=i%Math.max(1,Math.round(n/12))===0?6:2.5;ctx.moveTo(Math.cos(a)*R,Math.sin(a)*R);ctx.lineTo(Math.cos(a)*(R-l),Math.sin(a)*(R-l));}ctx.stroke();
+ const ha=time*1.5-Math.PI/2;ctx.strokeStyle=NEON.rgba('#ffffff',al);ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(ha)*(R-4),Math.sin(ha)*(R-4));ctx.stroke();ctx.restore();}

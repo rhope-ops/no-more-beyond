@@ -57,7 +57,7 @@ async def main(args):
                       for key, label in expected_paths.items()}
     assert data['cards'] == expected_cards, data['cards']
     expected_probes = {str(i): name for i, name in enumerate(
-        ['Shiver', 'Scythe', 'Monolith', 'The Watcher', 'Lancer', 'Vector', 'Hierarch', 'Torrent'])}
+        ['Shiver', 'Scythe', 'Rampart', 'The Watcher', 'Lancer', 'Vector', 'Hierarch', 'Torrent'])}
     assert data['probes'] == expected_probes, data['probes']
     assert data['acquisition'] == {'id': 'accumulation', 'family': 'accumulation', 'name': 'Acquisition'}, data['acquisition']
     assert all(label in data['families'] for label in ('PWR', 'GEN', 'AUX', 'Acquisition')), data['families']

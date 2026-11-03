@@ -77,9 +77,9 @@ Finished lanes are listed in `docs/handoff-history.md`.
   Claude session can do this.
 
 ## Current task
-Block 0; branch `gpt/0-cleanup`; PR #13; code sub-items 0.1–0.4 complete, final block validation/performance pending.
-Done: 57 gains centralized, 97 dead calls retired, safe folds, 18 dead declarations/four orphan modules removed, runtime labels migrated.
-Checks: smoke/equiv per item; `b02e42c` EQUIVALENT; 56 combat checks; repeated collision and 12 save fixtures equivalent; labels fail-before/pass-after.
-Next: broad scenarios, final three alternating benchmark pairs, review brief, fetch/ancestry check and non-force push of this branch.
-Generated card/face copy is Claude's handoff in docs/tasks/combat-card-migration.md; no new design questions or provisional values. GitHub API via gh is Forbidden.
-Simulation equivalence reference remains `b02e42c`; current label commit is the UI reference; release version and gameplay values unchanged.
+Block 0; branch `gpt/0-cleanup`; PR #13; merged main `71b79f0` (Claude's v52 art/terrain/audio port) without history rewrite.
+Done: 0.1–0.4 cleanup/labels; preserved new main implementation; current shield-unit label follows v52's Rampart mapping.
+Checks before merge: smoke/equiv per item; `b02e42c` EQUIVALENT; 56 combat checks; repeated collision/12 saves; labels fail-before/pass-after.
+Next: complete newly added 0.3a unused-bake audit/deletion with screenshot, broad scenarios and final benchmarks against `71b79f0`.
+Card-copy handoff remains Claude-owned; no new provisional values or questions. GitHub API via gh is Forbidden; Git reads work.
+Simulation equivalence reference remains `b02e42c`; preserve main's v52 version and authored visuals; no cleanup version bump/deploy.

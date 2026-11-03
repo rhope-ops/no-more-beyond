@@ -13,10 +13,10 @@ function musicStatus(e){if(e?.type==='error')musicWarn(e.message||'error');}
 function musicIndex(){return musicIndexReady??=fetch(MUSIC.index,{credentials:'same-origin'}).then(r=>{if(!r.ok)throw Error('music index unavailable');return r.json();});}
 // One adapter per track, created on first use and reused across runs (sections are released when a run ends).
 function musicApi(id){
- if(!musicApis.has(id))musicApis.set(id,Promise.all([musicIndex(),import('./music/game-adapter.mjs')]).then(([index,m])=>{
+ if(!musicApis.has(id))musicApis.set(id,NMBLoad.track('music-'+id,'LOADING MUSIC',Promise.all([musicIndex(),import('./music/game-adapter.mjs')]).then(([index,m])=>{
   const t=index.tracks.find(x=>x.id===id&&x.published);if(!t)throw Error('no published track '+id);
   return m.createGameMusic({manifestURL:new URL('data/music/'+t.published,location.href).href,contextFactory:()=>audioCtx,ownsContext:false,onStatus:musicStatus,onBossScoreRequested:e=>musicStartBoss(e?.runId),engineOptions:{decodeConcurrency:GAME.music.decodeConcurrency}});
- }).catch(e=>{musicWarn(e.message);return null;}));
+ }).catch(e=>{musicWarn(e.message);return null;})));
  return musicApis.get(id);
 }
 function musicStop(){musicRun?.api.runEnded();musicBoss?.api.runEnded();musicRun=musicBoss=musicWaiting=null;}

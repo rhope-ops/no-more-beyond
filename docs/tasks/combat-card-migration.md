@@ -33,7 +33,7 @@ ids, save keys or per-rank values:
 
 | Source / ids | Existing text to migrate |
 |---|---|
-| `data/cards.json`, `editor-copy.js`, `card-art.js`: `BLK`, `SLC`, `SWP`, `NAM`, `DRN`, `CLR` × `_force`, `_generation`, `_recurrence` (18 titles) | `<weapon> Force`, `<weapon> Generation`, `<weapon> Recurrence` → `<weapon> PWR`, `<weapon> GEN`, `<weapon> AUX`; BLK's displayed weapon name remains BMR. Preserve the existing internal suffixes. |
+| `data/cards.json`, `editor-copy.js`, `card-art.js`: runtime `BLK` (Card Editor `BMR`), `SLC`, `SWP`, `NAM`, `DRN`, `CLR` × `_force`, `_generation`, `_recurrence` (18 titles) | `<weapon> Force`, `<weapon> Generation`, `<weapon> Recurrence` → `<weapon> PWR`, `<weapon> GEN`, `<weapon> AUX`; BLK's displayed weapon name remains BMR. Preserve the existing internal suffixes. |
 | Same providers: `accumulation`, `accumulationLegend`, `arenaCollection` | `Accumulation`, `Distant Accumulation`, `Arena Accumulation` → `Acquisition`, `Distant Acquisition`, `Arena Acquisition`. |
 | `card-copy.js` collection entries | `Requires 5 Accumulation upgrades. Double the current experience collection radius. One acquisition.`; `Requires Distant Accumulation. Attract experience crystals across the entire arena until collected. One acquisition.`; `After 5 Accumulation upgrades, double collection radius.` Replace the family terminology only, preserving approved effects/values. |
 | `editor-copy.js` collection short/long text | `After 5 Accumulation upgrades, double EXP and NVN collection radius.` Replace the family terminology; retain the existing editor-authored numbers. |

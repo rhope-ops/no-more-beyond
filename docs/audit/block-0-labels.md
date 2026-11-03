@@ -10,7 +10,7 @@ ids, save keys, card-rank values, spawn behavior and art lookup ids are unchange
 | Structure registry / Mega notice | Hive / MEGA SPIRE AWAKENED | Needle / MEGA NEEDLE AWAKENED |
 | Type 0 | Shard | Shiver |
 | Type 1 | Skitter | Scythe |
-| Type 2 (existing projected-shield unit) | Prism / Bulwark | Monolith |
+| Type 2 (existing shield-unit id) | Prism / Bulwark | Rampart |
 | Type 3 (named ten-minute boss) | Watcher | The Watcher |
 | Type 4 / swarm notice | Seer / SEER SWARM | Lancer / LANCER SWARM |
 | Type 5 | Dart | Vector |
@@ -20,8 +20,8 @@ ids, save keys, card-rank values, spawn behavior and art lookup ids are unchange
 Needle roster style labels also replace Shard/Skitter/Dart with
 Shiver/Scythe/Vector. Their type, shape and color fields are unchanged.
 The named Watcher boss remains per design §11's separate built boss table;
-it is not relabeled as an ordinary Hierarch. Adding the separate Stalker and
-Rampart roster entries and implementing new family behaviors remain Block 4.1.
+it is not relabeled as an ordinary Hierarch. The v52 art port explicitly maps type 2 to Rampart; the separate Stalker and
+Monolith ids and new family behaviors remain Block 4.1.
 Proper permanent-node names such as Arrival Force and Terminal Force remain
 as authored in Appendix A; these are not weapon-path labels.
 
@@ -43,3 +43,5 @@ generated Card Editor copy.
 Direct SMOKE PASS and `tools/equiv.py --ref b02e42c` EQUIVALENT, with digest
 `1db105cf94086246` in both trees. The simulation equivalence reference is
 unchanged; this commit is the new reference for the approved runtime labels.
+
+The v52 main merge preserves its explicit type-2 Rampart art mapping, so the code-owned label/test now use Rampart. `main` still has no separate Stalker/Monolith ids. Merged smoke, `b02e42c` equivalence and runtime labels all pass; main's v52 version and authored art/audio changes are preserved.
