@@ -17,6 +17,7 @@ reported as "unsafe" and never touched.
 import re
 import sys
 from pathlib import Path
+from htmlscripts import game_core_match
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from deadcode import match, statement_end, skip_string  # noqa: E402
@@ -28,7 +29,7 @@ ASSIGN = re.compile(r'(?<![\w.$])([A-Za-z_$][\w$]*)\s*=(?![=>])')
 def load():
     html = (ROOT / 'index.html').read_text()
     order = re.findall(r'<script[^>]*src="([^"?]+)', html)
-    core = re.search(r'<script>(.*?)</script>', html, re.S).group(1)
+    core = game_core_match(html).group(1)
     src = {f: (ROOT / f).read_text() for f in order if f.endswith('.js') and f != 'bench.js'}
     return order, core, src
 

@@ -1,0 +1,23 @@
+{
+  "scene": {
+    "version": 52,
+    "types": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "cores": 1,
+    "bursts": 1,
+    "lensFrames": 0,
+    "holeFrames": 0
+  },
+  "errors": [],
+  "pngSha256": "874af3de545aada8691a99615855f2ec737ca2c3b8f1d1d9fd7d06be3b99f300",
+  "runtimeSourceFingerprint": "9ac71cd9da6537306029a136971cff526be1222e050bf0b3a9ea878f18b5901c",
+  "head": "0bb52b1534817cc84ad19b59b80e5011ad4b5075"
+}

@@ -17,9 +17,10 @@ function nvnCooldown(key){return key==='SWP'?Math.max(0,100-laserEnergy)/100*p.s
 function nvnUsable(key){return hasWeapon(key)&&nvnCooldown(key)<=.00001&&nvnCan(key)&&(key!=='NAM'||namCores.length<SIEGE.coreLimit);}
 function nvnUpdate(dt){
  if(!p||state!=='play'||drop>0)return;const ui=dt/Math.max(.001,timeScale());nvnFailure=Math.max(0,nvnFailure-ui);
- nvnPulse+=dt;const pulse=designNode('utilityCollectionPulse')&&nvnPulse>=30;if(pulse)nvnPulse%=30;
+ const C=GAME.permanentNodes.utility.collection,speed=(C.nvnBaseSpeed+(p.arenaCollection?C.nvnArenaBonus:0))*(designNode('utilityCrystalTransit')?C.transitMultiplier:1);
+ nvnPulse+=dt;const pulse=designNode('utilityCollectionPulse')&&nvnPulse>=C.pulsePeriod;if(pulse)nvnPulse%=C.pulsePeriod;
  for(let i=nvnLoot.length-1;i>=0;i--){const g=nvnLoot[i],dx=p.x-g.x,dy=p.y-g.y,d=Math.hypot(dx,dy);if(pulse||p.arenaCollection||p.vacuum>0||d<p.magnet)g.attract=true;
-  if(g.attract&&p.nvn<NVN.capacity){const speed=(620+(p.arenaCollection?400:0))*(designNode('utilityCrystalTransit')?1.2:1),step=Math.min(d,speed*dt);if(d){g.x+=dx/d*step;g.y+=dy/d*step;}
+  if(g.attract&&p.nvn<NVN.capacity){const step=Math.min(d,speed*dt);if(d){g.x+=dx/d*step;g.y+=dy/d*step;}
    if(d-step<16){const gained=Math.min(g.value,NVN.capacity-p.nvn);p.nvn+=gained;g.value-=gained;if(g.value<1e-8){nvnCells.delete(g.key);nvnLoot[i]=nvnLoot[nvnLoot.length-1];nvnLoot.pop();nvnPool.push(g);}}
   }
  }

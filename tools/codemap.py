@@ -10,10 +10,11 @@ Hand-written sections outside the markers are left untouched.
 """
 import re
 from pathlib import Path
+from htmlscripts import game_core_match
 
 ROOT = Path(__file__).resolve().parent.parent
 BEGIN, END = "<!-- GENERATED:BEGIN -->", "<!-- GENERATED:END -->"
-MODULES = ["hud-model.mjs", "hud-visuals.mjs", "dilation-model.mjs"]  # imported by live-hud.mjs
+IMPORT = re.compile(r"(?:from\s*|import\s*(?:\(\s*)?)[\"\']([^\"\']+\.mjs(?:\?[^\"\']*)?)[\"\']")
 
 FN_DEF = re.compile(r"(?<![\w.$])function\s+([A-Za-z_$][\w$]*)\s*\(")
 REASSIGN = re.compile(r"(?<![\w.$])([A-Za-z_$][\w$]*)\s*=\s*(?:function\b|\([^()]*\)\s*=>|[A-Za-z_$][\w$]*\s*=>)")
@@ -23,9 +24,20 @@ INSTALL_CALL = re.compile(r"(?<![\w.])(install\w+)\s*\(\s*\)")
 def load():
     html = (ROOT / "index.html").read_text()
     order = re.findall(r'<script[^>]*src="([^"?]+)', html)
-    inline = re.search(r"<script>(.*?)</script>", html, re.S).group(1)
-    src = {f: (ROOT / f).read_text() for f in order + MODULES}
+    inline = game_core_match(html).group(1)
+    src = {f: (ROOT / f).read_text() for f in order}
     src["index.html (inline core)"] = inline
+    pending = list(src)
+    while pending:
+        owner = pending.pop(0)
+        for ref in IMPORT.findall(src[owner]):
+            if not ref.startswith('.'):
+                continue
+            path = (ROOT / owner).parent / ref.split('?')[0]
+            name = path.resolve().relative_to(ROOT).as_posix()
+            if name not in src:
+                src[name] = path.read_text()
+                pending.append(name)
     return order, inline, src
 
 
@@ -75,7 +87,8 @@ def build():
         t = src[f]
         n_wraps = sum(1 for n, fs in wraps.items() if f in fs and n in defs)
         out.append(f"| {i} | `{f}` | {len(t)//1024} | {len(FN_DEF.findall(t))} | {n_wraps} |")
-    out += ["", "Imported ES modules (via `live-hud.mjs`): " + ", ".join(f"`{m}`" for m in MODULES), "",
+    modules = [f for f in src if f not in order and f != core]
+    out += ["", "Imported ES modules: " + ", ".join(f"`{m}`" for m in modules), "",
             "## Install sequence", "",
             " → ".join(f"`{c}()`" for c in calls), "",
             "## Override chains", "",

@@ -15,6 +15,7 @@ TARGET.js must already be in index.html. Run smoke.py and equiv.py afterwards.
 import re
 import sys
 from pathlib import Path
+from htmlscripts import game_core_match
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import layers  # noqa: E402
@@ -163,7 +164,7 @@ def main():
         print('move', n, 'from', f)
     # A dead core declaration of a moved install-time function would override it (core runs last).
     html = (ROOT / 'index.html').read_text()
-    core = re.search(r'<script>(.*?)</script>', html, re.S).group(1)
+    core = game_core_match(html).group(1)
     new_core = core
     for n, kind, f, span, text, why, alias_src in rows:
         if not why and kind == 'install':

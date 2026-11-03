@@ -10,6 +10,7 @@ any dead declarations of the NAMEs (including in the core script). Run smoke + e
 import re
 import sys
 from pathlib import Path
+from htmlscripts import game_core_match
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from extract import decl_span  # noqa: E402
@@ -30,7 +31,7 @@ def main():
         if n:
             print(f'{path.name}: removed {n} alias statement(s)')
         if path.name == 'index.html':
-            m = re.search(r'<script>(.*?)</script>', t, re.S)
+            m = game_core_match(t)
             core = m.group(1)
             c2 = core
             for nm in names:

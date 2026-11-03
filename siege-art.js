@@ -1,13 +1,13 @@
 /* v28 rendering: cached relief and optical sprites; one articulated pilot; four bosses. */
-const siegeArt={},siegeHoleFrames=[],siegeLegArt=[],siegeSpireFrames=[];
+const siegeArt={},siegeLegArt=[],siegeSpireFrames=[];
 const siegeFinalChunks=[];
 let siegeBeamStamp=null,siegeDroneBody=null;
 let siegeArtReady=typeof Image==='undefined',siegeExterior=null,siegeSurface=null,siegeFinalSurface=null,siegeArtApplied=false;
 const siegePilotPose={dir:0,bob:0,lean:0},siegePilotMuzzle={x:0,y:0,sx:0,sy:0,dir:0};
 function preloadSiegeArt(){
- if(typeof Image==='undefined')return;let left=4;
- const complete=()=>{if(--left!==0)return;siegeArtReady=true;siegeSurface=siegeExterior=null;siegeHoleFrames.length=0;buildSiegeArt();if(relicReady){$('start').disabled=false;$('start').innerHTML='01 / NEW GAME<small>Fall into the field</small>';}};
- for(const [key,file] of [['spires','spires-v28.webp'],['bosses','bosses-v28.webp'],['ground','ground-v28.webp'],['nam','nam-v28.webp']]){const img=new Image();img.onload=()=>{siegeArt[key]=img;complete();};img.onerror=complete;img.src='art/'+file;}
+ if(typeof Image==='undefined')return;const sources=[['spires','spires-v28.webp'],['bosses','bosses-v28.webp'],['ground','ground-v28.webp']];let left=sources.length;
+ const complete=()=>{if(--left!==0)return;siegeArtReady=true;siegeSurface=siegeExterior=null;buildSiegeArt();if(relicReady){$('start').disabled=false;$('start').innerHTML='01 / NEW GAME<small>Fall into the field</small>';}};
+ for(const [key,file] of sources){const img=new Image();img.onload=()=>{siegeArt[key]=img;complete();};img.onerror=complete;img.src='art/'+file;}
 }
 function siegePolygon(g,pts,fill,stroke){g.beginPath();for(const q of pts)g.lineTo(q[0],q[1]);g.closePath();if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.stroke();}}
 function buildSiegeTerrain(){
@@ -32,26 +32,7 @@ function drawSiegeGround(){
  const extent=(W+H)/cameraZoom;ctx.fillStyle='#7b8078';ctx.fillRect((p?.x||0)-extent,(p?.y||0)-extent,extent*2,extent*2);
  ctx.drawImage(siegeExterior,-5000,-5000,10000,10000);ctx.drawImage(siegeSurface,-1400,-1400,2800,2800);drawRingGround();
 }
-function buildSiegeHoleFrames(){
- if(siegeHoleFrames.length)return;
- for(let f=0;f<24;f++){
-  const c=relicCanvas(256,256),g=c.getContext('2d'),phase=f*Math.PI/12;g.translate(128,128);
-  if(siegeArt.nam){
-   // Film-quality source is warped once at load; each live core draws one cached stamp.
-   g.save();g.rotate(Math.sin(phase)*.009);g.transform(1,0,Math.sin(phase)*.014,1,0,0);g.drawImage(siegeArt.nam,-128,-128,256,256);g.restore();
-   g.lineWidth=.65;for(let j=0;j<8;j++){const a=phase*(j%2?1:-1)+j*2.399;g.strokeStyle=j%3?'#a7dce867':'#e2fff6b0';g.beginPath();g.ellipse(0,1,65+j*3.5,14+j*1.1,-.17,a,a+.14);g.stroke();}
-   siegeHoleFrames.push(c);continue;
-  }g.rotate(-.18);
-  const halo=g.createRadialGradient(0,0,28,0,0,118);halo.addColorStop(0,'#01080b00');halo.addColorStop(.35,'#5babb522');halo.addColorStop(.6,'#2c839c11');halo.addColorStop(1,'#276b8600');g.fillStyle=halo;g.fillRect(-128,-128,256,256);
-  // The upper lensed disk bends over the horizon; the front disk crosses its base.
-  for(let j=0;j<21;j++){g.beginPath();const rad=65+j*1.65,tilt=Math.sin(phase+j*.7)*.012;g.ellipse(0,0,rad,19+j*.35,tilt,Math.PI,Math.PI*2);g.strokeStyle=j%5===0?'#c7e8e299':j%3?'#64a6af66':'#88cdd3a0';g.lineWidth=j%4===0?2:1;g.stroke();}
-  g.fillStyle='#01070b';g.beginPath();g.ellipse(0,-2,43,40,0,0,Math.PI*2);g.fill();
-  for(let j=0;j<7;j++){g.strokeStyle=['#d5f3ecb0','#76c3d6aa','#49869e88'][j%3];g.lineWidth=j===0?2.4:1;g.beginPath();g.ellipse(0,-2,44+j*.65,41+j*.6,0,0,Math.PI*2);g.stroke();}
-  for(let j=0;j<17;j++){const a=phase*(j%2?1:-1)+j*2.399,r=57+(j%5)*8;g.strokeStyle=j%4===0?'#edfff2d9':'#83c7cc80';g.lineWidth=j%4===0?2.4:1.2;g.beginPath();g.ellipse(0,4,r,r*.23,-.015,a,a+.2+(j%3)*.14);g.stroke();}
-  // Einstein bow and the fine bright shear at the front edge.
-  g.strokeStyle='#a2d6d8b0';g.lineWidth=1.5;g.beginPath();g.ellipse(0,-2,64,58,0,Math.PI*1.03,Math.PI*1.97);g.stroke();g.strokeStyle='#d0efe6c9';g.lineWidth=2;g.beginPath();g.ellipse(0,7,91,20,0,.04,Math.PI-.04);g.stroke();siegeHoleFrames.push(c);
- }
-}
+
 function buildSiegeLegArt(){
  if(siegeLegArt.length||!relicArt.pilot)return;
  // Armor textures stay on articulated thigh/shin segments. Feet plant on the ground.
@@ -88,7 +69,7 @@ function buildSiegeOptics(){
 }
 function siegeBeam(ax,ay,bx,by,width,alpha=1){const dx=bx-ax,dy=by-ay,d=Math.hypot(dx,dy);if(d<.1)return;ctx.save();ctx.globalAlpha*=alpha;ctx.translate(ax,ay);ctx.rotate(Math.atan2(dy,dx));ctx.drawImage(siegeBeamStamp,0,-width*3.5,d,width*7);ctx.strokeStyle='#9ad7d6a8';ctx.lineWidth=.65/cameraZoom;ctx.beginPath();ctx.moveTo(0,-width*.55);ctx.lineTo(d,-width*.55);ctx.moveTo(0,width*.55);ctx.lineTo(d,width*.55);ctx.stroke();ctx.restore();}
 
-function buildSiegeArt(){buildSiegeTerrain();buildSiegeHoleFrames();buildSiegeLegArt();buildSiegeOptics();siegeArtApplied=true;floorDirty=sceneDirty=true;}
+function buildSiegeArt(){buildSiegeTerrain();buildSiegeLegArt();buildSiegeOptics();siegeArtApplied=true;floorDirty=sceneDirty=true;}
 
 function drawSiegeBosses(){
  if(!p)return;for(const e of siegeBosses){if(e.hp<=0||e.captured||!visible(e.x,e.y,200))continue;const pose=e.emerge>0?relicCrawlPose(e):e;ctx.save();ctx.translate(pose.x,pose.y);ctx.fillStyle='#0d1b2377';ctx.beginPath();ctx.ellipse(0,0,e.r*1.25,e.r*.9,0,0,Math.PI*2);ctx.fill();ctx.transform(.57735,-.57735,1,1,0,0);if(e.indivisible)ctx.scale(2.3,2.3);const w=e.bossKind===2?154:138,h=168;

@@ -7,7 +7,7 @@ const GAME = {
   hud:{ring:{R:44,w:2.6,zoom:1.6,levelTextGap:12,V:[-100,0],N:[90,190],O:[25,65],L:[-160,-112],S:[-26,-4]},bubbleRatio:1.5,notices:{life:3,step:13,rightStart:23,leftStart:37},critical:{life:3.6,hold:1.5},damageArc:{life:1.1,gap:11,span:16,width:2.4},
     phases:[[0,'CONTACT'],[240,'ENCIRCLEMENT'],[480,'REVELATION'],[720,'DISCHARGE']]},
   enclosure:{nick:'The Enclosing Machine',radius:1280,wall:1380,revealAt:720,auraLimit:8,auraCell:256,shadowBudget:28,numberBudget:64},
-  compoundDraft:{families:['Force','Multiplicity','Precision','Vitality','Plating','Mobility','Assimilation','Precognition'],weaponVariants:16,sharedVariants:5,hybrids:4,mythics:6,legendaries:12,affinityPerCard:.2,affinityMaximum:3},
+  compoundDraft:{families:['PWR','Multiplicity','Precision','Vitality','Plating','Mobility','Assimilation','Precognition'],weaponVariants:16,sharedVariants:5,hybrids:4,mythics:6,legendaries:12,affinityPerCard:.2,affinityMaximum:3},
   commandAuras:{bossOnly:['Interdict'],nick:'Command Fields',ordinaryGap:[75,95],ordinaryNearbyLimit:2,hybridAt:480,kinds:['Anchor','Frenzy','Sanctum','Null'],sanctumBreakSeconds:5},
   camera:{nick:'Beyond View',dpsWindow:1.2,minZoom:.42,damageScale:500,zoomStrength:.6,peakDps:100000000,peakTime:720},
   swarmTuning:{speedMultiplier:1.3,separationGap:5,maximumCasts:8,clrAngle:40,clrMaxAngle:170},
@@ -52,6 +52,77 @@ const GAME = {
    // Total EXP to reach level L = finalXp * ((L-1)/(level-1))^exponent; fitted to simulated EXP income (x1.5).
    levelCurve:{level:60,finalXp:626000,exponent:3.88,minimum:2}, // minimum 2 EXP: LVL 2 after about 11 kills
    nick:'Echoes',startingCurrency:3,targetLevel:100,bankHotkey:'C',firstLegendary:240,firstMythic:480,initialXp:12,killsPerEcho:25,secondsPerEcho:60,victoryBonus:10,historyLimit:50,mutationHistoryLimit:100,legacyEchoBonus:{memory:.1,salvage:.2},skillRanks:1,skillNodes:96,skillClusters:7,treeSchema:33},
+  // Existing permanent-node gains; shared entries list every node using that coefficient.
+  permanentNodes:{gains:{
+    slcRouteDamage:.15, // slcRouteDamage
+    slcTraversal:.20, // slcTraversal
+    slcBlastDamage:.15, // slcBlastDamage
+    slcImpact:.15, // slcImpact
+    slcTerminalForce:.20, // slcTerminalForce
+    blkDamage:.15, // blkDamage
+    blkImpact:.15, // blkImpact
+    blkSpeed:.15, // blkSpeed
+    blkVelocity:.10, // blkVelocity
+    blkPierce:1, // blkPierce
+    blkRange:.15, // blkRange
+    blkExtendedRange:.20, // blkExtendedRange
+    blkWidth:.10, // blkWidth
+    blkCoverage:.15, // blkCoverage
+    blkCycle:.05, // blkCycle, blkRapidCycle
+    slcRange:.10, // slcRange
+    slcReach:.15, // slcReach
+    slcWidth:.10, // slcWidth
+    slcBlastRadius:.10, // slcBlastRadius, slcRadius
+    slcCooldown:.05, // slcCooldown, slcRecovery
+    swpDamage:.15, // swpDamage
+    swpPower:.15, // swpPower
+    swpIntensity:.20, // swpIntensity
+    swpYield:.10, // swpYield, swpAutoCooldown
+    swpOutput:.20, // swpOutput
+    swpRange:.10, // swpRange
+    swpReach:.15, // swpReach, swpExtendedRange
+    swpCooldown:.05, // swpCooldown, swpRecovery, swpAutoDamage
+    namMassDamage:.10, // namMassDamage, namMassEfficiency
+    namCaptureMastery:.15, // namCaptureMastery
+    namDamage:.15, // namDamage, namPressure
+    namTerminalCollapse:.20, // namTerminalCollapse
+    namRadius:.10, // namRadius, namCaptureRadius
+    namRange:.15, // namRange
+    namCooldown:.05, // namCooldown, namAutoCooldown
+    namDuration:.15, // namDuration
+    drnSniperDamage:.15, // drnSniperDamage, drnSniperPower
+    drnSniperMastery:.20, // drnSniperMastery
+    drnSniperCycle:.05, // drnSniperCycle, drnSniperRecovery
+    drnSniperRange:.15, // drnSniperRange
+    drnOrbitDamage:.15, // drnOrbitDamage, drnWallDamage, drnMicroDamage
+    drnOrbitMastery:.20, // drnOrbitMastery
+    drnMicroDamage:.15, // drnMicroDamage
+    drnOrbitRadius:.10, // drnOrbitRadius
+    drnCooldown:.05, // drnCooldown
+    clrDamage:.15, // clrDamage, clrPressureGain
+    clrPeakPressure:.20, // clrPeakPressure, clrProjection
+    clrReleaseDamage:.10, // clrReleaseDamage
+    clrShieldPressure:.15, // clrShieldPressure, clrFractureGain
+    clrRange:.15, // clrRange, clrReach
+    clrArc:.10, // clrArc, clrFront
+    clrCooldown:.05, // clrCooldown
+    utilityPossibility:1, // utilityPossibility
+    utilityRevision:1, // utilityRevision
+    utilityErasure:1, // utilityErasure
+    utilityPlatedFrame:1, // utilityPlatedFrame
+    utilityVitalFrame:.10, // utilityVitalFrame, utilityReinforcedFrame
+    utilityRecoveryCycle:.25, // utilityRecoveryCycle
+    utilityAssimilationReserve:.05, // utilityAssimilationReserve, utilityExperienceReserve
+    utilityCollectionReach:.10, // utilityCollectionReach
+    utilityLightFrame:.05, // utilityLightFrame
+    utilityForesight:.10, // utilityForesight
+  },utility:{
+    glancingImpactFactor:.9, // utilityGlancingImpact
+    failsafeShell:{duration:1,rankDuration:.25,cooldown:30}, // utilityFailsafeShell
+    collection:{pulsePeriod:30,xpPulseSpeed:1500,xpArenaSpeed:620,xpArenaReach:1.1,
+      transitMultiplier:1.2,transitPerRank:.20,arenaTransitPerRank:.10,
+      nvnBaseSpeed:620,nvnArenaBonus:400} // utilityCollectionPulse, utilityCrystalTransit, utilityCollectionReach
+  }},
   rarityNicks:['Common','Uncommon','Rare','Epic','Legendary','Mythic'],
   abilities: {
     drone:{name:'DRN',nick:'DRN',range:190,width:5,damage:42,cooldown:14,duration:5,
@@ -62,7 +133,7 @@ const GAME = {
      sniper:{range:1.7,speed:1000,maxLife:1.5,lifePad:50,damage:5,orbit:28,spin:.5}, // hunter shots from the idle drones
      intercept:{pad:6,mythicRadius:1.64,nullTime:.25,reflect:{speed:460,life:1.5,autoDamage:.5,limit:1800}}, // shield rank 2 reflects
      convergentOrbit:{damage:.35,life:.3}, // Convergent Orbit node: closing ring when the orbit ends
-     nodes:{core:.2,overclock:1.5,optics:.12,horizon:.04,autonomy:1.5,cycle:.08,convergence:.04,pyre:16,fireDuration:3}}, // legacy skill-tree node gains
+     fireDuration:3},
     block: {name:'BLK',nick:'BLK',damage:32,interval:.085,projectiles:1,
      speed:720,life:.65,maxVolley:16,widthScale:.45,maxWidth:2.5,spreadPerRound:.055,maxSpread:.5, // volley shape
      railDamage:2.5,railPierce:2,muzzleFlash:.045,penetratorDamage:1.2, // Vector Rail charge, Penetrator node
@@ -73,7 +144,7 @@ const GAME = {
      energy:100,aimDeadzone:4,wallInset:4,minDrag:18,fanSpread:.038,recastDelay:.15, // energy per charge/cast; pixels; radians between fan paths; seconds
      travel:.12,linger:.45,widthDamageBonus:.3,heatDamage:1.75,fireWidth:.6, // sweep travel/fade seconds; +30% damage per +100% width
      autoCastLimit:12,autoLinkLimit:12,autoEchoLimit:16,autoFx:.28,
-     auto:{cooldown:18,cycleCut:.1,coreBonus:.25,links:4,firstDelay:.35}, // legacy skill nodes swpControl/swpCycle/swpCore/swpLinks
+     auto:{cooldown:18,links:4,firstDelay:.35},
      ionTrace:{power:.15,limit:576}}, // Ion Trace node: lingering path damage
     slice: {name:'SLC',nick:'SLC',range:300,width:5,cooldown:5,damage:470,blastRadius:85,blastDamage:280,
      minRecharge:.10,maxRefund:.9,invulnerable:.8,effectLife:.4, // recharge floor and refund cap (Recurrence milestones), i-frames after a cast
@@ -102,18 +173,18 @@ const GAME = {
   ranks:['Standard','Numeral','Innumeral','Prime','Indivisible'],
   automation:{damage:.25,NAM:{radius:.55,reach:.5},SWP:{geometry:.6},DRN:{reach:.7},CLR:{reach:.65,arc:.7}},
   probes: [
-    {id:0,nick:'Shard',name:'Worker probe',weight:.44,unlock:0,radius:8,hp:20,speed:100,color:'#253335',role:'Relentless baseline pursuit'},
-    {id:1,nick:'Skitter',name:'Scout probe',weight:.34,unlock:0,radius:6,hp:14,speed:128,color:'#303735',role:'Small, faster pursuer'},
-    {id:2,nick:'Prism',name:'Armored probe',weight:.18,unlock:0,radius:11,hp:55,speed:74,color:'#3b3335',role:'Slow, durable body'},
-    {id:3,nick:'Watcher',name:'Command probe',weight:0,unlock:600,radius:40,hp:2100,speed:109,color:'#46343f',role:'Ten-minute command threat; does not end the run'},
-    {id:4,nick:'Seer',name:'Emitter probe',weight:.045,unlock:12,radius:9,hp:30,speed:90,color:'#322c42',role:'Ranged probe; circles and fires'},
-    {id:5,nick:'Dart',name:'Interceptor probe',weight:.16,unlock:20,radius:7,hp:22,speed:160,color:'#3c2b32',role:'Intermittent bursts of speed'}
+    {id:0,nick:'Shiver',name:'Worker probe',weight:.44,unlock:0,radius:8,hp:20,speed:100,color:'#253335',role:'Relentless baseline pursuit'},
+    {id:1,nick:'Scythe',name:'Scout probe',weight:.34,unlock:0,radius:6,hp:14,speed:128,color:'#303735',role:'Small, faster pursuer'},
+    {id:2,nick:'Rampart',name:'Armored probe',weight:.18,unlock:0,radius:11,hp:55,speed:74,color:'#3b3335',role:'Slow, durable body'},
+    {id:3,nick:'The Watcher',name:'Command probe',weight:0,unlock:600,radius:40,hp:2100,speed:109,color:'#46343f',role:'Ten-minute command threat; does not end the run'},
+    {id:4,nick:'Lancer',name:'Emitter probe',weight:.045,unlock:12,radius:9,hp:30,speed:90,color:'#322c42',role:'Ranged probe; circles and fires'},
+    {id:5,nick:'Vector',name:'Interceptor probe',weight:.16,unlock:20,radius:7,hp:22,speed:160,color:'#3c2b32',role:'Intermittent bursts of speed'}
   ],
   bosses:[{id:0,nick:'Breaker',hp:2200,speed:105,radius:38,role:'Locked crimson lane charge',windup:.95},{id:1,nick:'Crown',hp:2900,speed:48,radius:44,role:'Annular siege blast and radial emitters',windup:1.2},{id:2,nick:'Weaver',hp:2500,speed:67,radius:42,role:'Probe replication and converging red faultlines',windup:1.45}],
   probeHealth:{min:.75,max:1.3},
   elites:{nick:'Numeral',unlockKills:null,chance:.025,stepKills:120,chanceStep:.004,maxChance:.07,health:4,scale:1.35,threshold:5000,hold:10,smoothing:3,chancePerDoubling:.01},
-  spireTypes:[{nick:'Basalt Hive',type:-1,color:'#eb7842',shape:0},{nick:'Shard Foundry',type:0,color:'#8de5ce',shape:1},{nick:'Skitter Needle',type:1,color:'#dcdf7d',shape:2},{nick:'Prism Forge',type:2,color:'#e5a977',shape:3},{nick:'Dart Crucible',type:5,color:'#ed8172',shape:4}],
-  spires:{maxLive:24,liveEvery:45,healthSeconds:240,minimumSustain:18,rubbleSeconds:6,nick:'Hive',firstKillThreshold:25,baseThresholdStep:35,stepPerHive:15,riseTime:3,hatchInterval:.08,hatchBatch:40},
+  spireTypes:[{nick:'Basalt Hive',type:-1,color:'#eb7842',shape:0},{nick:'Shiver Foundry',type:0,color:'#8de5ce',shape:1},{nick:'Scythe Needle',type:1,color:'#dcdf7d',shape:2},{nick:'Prism Forge',type:2,color:'#e5a977',shape:3},{nick:'Vector Crucible',type:5,color:'#ed8172',shape:4}],
+  spires:{maxLive:24,liveEvery:45,healthSeconds:240,minimumSustain:18,rubbleSeconds:6,nick:'Needle',firstKillThreshold:25,baseThresholdStep:35,stepPerHive:15,riseTime:3,hatchInterval:.08,hatchBatch:40},
   upgradeNicks:{'Longer sweep':'SWP Reach','Broad sweep':'SWP Width','Orbital relay':'SWP Tempo','Longer slice':'SLC Reach','Wider incision':'SLC Width','Rapid convergence':'SLC Tempo','Heavy thought':'BMR Power','Nervous system':'BMR Tempo','Split intention':'BMR Split','Hollow point':'BMR Pierce','Longer stride':'Stride','Borrowed body':'Vitality','Gravity of grief':'Magnet','Quiet repair':'Regen','Bone lattice':'Armor','Cruel precision':'Crit','Long arc':'NAM Reach','Event horizon':'NAM Horizon','Fast reactor':'NAM Tempo','Critical mass':'NAM Power'}
 };
 

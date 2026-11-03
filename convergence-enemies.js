@@ -65,19 +65,11 @@ function reactPrime(e,dt){
  if(e.primeThreat!==threat){e.primeThreat=threat;e.primeReactAt=time+.3;return;}
  if(time<e.primeReactAt)return;const d=Math.hypot(tx,ty)||1;e.evadeX=tx/d;e.evadeY=ty/d;e.primeState='evade';e.primeUntil=.65;e.primeThreat=0;
 }
-function updateConvergenceWorld(dt){
- shieldFieldClock-=dt;if(shieldFieldClock<=0){shieldFieldClock=.25;rebuildShieldFields();}
- for(const e of shieldEnemies){if(e.hp<=0)continue;if(e.shieldHP<e.shieldMax&&time>=e.shieldBrokenUntil&&time-e.shieldLastHit>3)e.shieldHP=Math.min(e.shieldMax,(e.shieldHP||0)+e.shieldMax*.12*dt);}
- primeClock+=dt;if(primeClock>=.1){const step=primeClock;primeClock=0;for(let i=primeUnits.length-1;i>=0;i--){const e=primeUnits[i];if(e.hp<=0||!e.prime)primeUnits.splice(i,1);else reactPrime(e,step);}}
- for(let i=artilleryShells.length-1;i>=0;i--){const s=artilleryShells[i];s.life-=dt;if(s.life<=0&&!s.hit){s.hit=true;s.blast=.3;if((s.x-p.x)**2+(s.y-p.y)**2<(s.radius+p.radius)**2&&p.inv<=0){receivePlayerDamage(27,true);p.inv=.6;if(p.hp<=0)finish(false);}shake=Math.max(shake,5);}if(s.hit){s.blast-=dt;if(s.blast<=0)artilleryShells.splice(i,1);}}
- for(let i=formations.length-1;i>=0;i--){const g=formations[i];g.life-=dt;let live=0;for(let j=g.units.length-1;j>=0;j--){const e=g.units[j];if(e.hp<=0||e.formation!==g){g.units.splice(j,1);continue;}live++;}if(!live||g.life<=0){for(const e of g.units)e.formation=null;formations.splice(i,1);continue;}const dx=p.x-g.x,dy=p.y-g.y,d=Math.hypot(dx,dy)||1,target=g.type===7?560:g.type===6?340:0;if(d>target){const speed=g.type===7?30:g.type===6?46:85;g.x+=dx/d*dt*speed;g.y+=dy/d*dt*speed;}}
- formationClock+=dt;const interval=roundElapsed()<180?15:roundElapsed()<540?10:7;if(roundElapsed()>35&&formationClock>=interval){formationClock=0;const turn=Math.floor(roundElapsed()/interval)%3;if(turn===2){const groups=2+Math.min(4,Math.floor(roundElapsed()/180)),base=Math.random()*Math.PI*2;for(let j=0;j<groups;j++)spawnConvergenceFormation(7,{angle:base+j*.35,range:550+j%2*80});}else spawnConvergenceFormation(turn===0?6:1);}
- if(time>=nextCommanderAt){const live=auraSources.filter(e=>e.hp>0&&e.bossKind<0).length;if(live<2){const n=enemies.length;makeEnemy();if(enemies.length>n){const e=enemies.at(-1);configureProbe(e,Math.random()<.5?2:6,true);const a=Math.random()*Math.PI*2;e.x=p.x+Math.cos(a)*490;e.y=p.y+Math.sin(a)*490;e.emerge=0;allowCommander=true;assignAura(e);allowCommander=false;markGridDirty(e);}}nextCommanderAt=time+(time<240?75:55)+Math.random()*20;}
-}
+
 
 function installConvergenceEnemies(){
- Object.assign(GAME.probes[0],{weight:.52,hp:25});Object.assign(GAME.probes[1],{weight:.20,role:'Fast encirclement; DRN counter'});Object.assign(GAME.probes[2],{nick:'Bulwark',name:'Shield probe',weight:.10,unlock:45,hp:75,role:'Directional shield protects units behind; CLR rapidly fractures the shield'});GAME.probes[3].weight=0;GAME.probes[4].weight=.025;GAME.probes[5].weight=.08;
- GAME.probes.push({id:6,nick:'Conclave',name:'Barrage probe',weight:.025,unlock:35,radius:10,hp:44,speed:94,color:'#382e32',role:'Clumped synchronized angular barrages; NAM counter'},{id:7,nick:'Battery',name:'Artillery probe',weight:.008,unlock:65,radius:13,hp:100,speed:66,color:'#dc354b',role:'Scattered locked red artillery positions; SWP counter'});
+ Object.assign(GAME.probes[0],{weight:.52,hp:25});Object.assign(GAME.probes[1],{weight:.20,role:'Fast encirclement; DRN counter'});Object.assign(GAME.probes[2],{nick:'Rampart',name:'Shield probe',weight:.10,unlock:45,hp:75,role:'Directional shield protects units behind; CLR rapidly fractures the shield'});GAME.probes[3].weight=0;GAME.probes[4].weight=.025;GAME.probes[5].weight=.08;
+ GAME.probes.push({id:6,nick:'Hierarch',name:'Barrage probe',weight:.025,unlock:35,radius:10,hp:44,speed:94,color:'#382e32',role:'Clumped synchronized angular barrages; NAM counter'},{id:7,nick:'Torrent',name:'Artillery probe',weight:.008,unlock:65,radius:13,hp:100,speed:66,color:'#dc354b',role:'Scattered locked red artillery positions; SWP counter'});
 
  
 

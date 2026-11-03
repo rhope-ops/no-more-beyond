@@ -15,6 +15,7 @@ Both print what they removed. Always run tools/smoke.py afterwards.
 import re
 import sys
 from pathlib import Path
+from htmlscripts import inline_source
 
 ROOT = Path(__file__).resolve().parent.parent
 OPEN, CLOSE = '([{', ')]}'
@@ -74,15 +75,13 @@ def statement_end(t, i):
 
 def js_files():
     files = [p for p in ROOT.glob('*.js')] + list(ROOT.glob('*.mjs'))
-    return [p for p in files if p.name not in ('card-art.js', 'bench.js')]
+    return files  # Include benchmark/art consumers so their callbacks are not false positives.
 
 
 def all_source(exclude=None):
     parts = [p.read_text() for p in js_files()]
     html = (ROOT / 'index.html').read_text()
-    m = re.search(r'<script>(.*?)</script>', html, re.S)
-    if m:
-        parts.append(m.group(1))
+    parts.append(inline_source(html))
     return '\n'.join(parts)
 
 

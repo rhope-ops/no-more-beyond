@@ -40,7 +40,7 @@ function screenHeading(x,y){const dx=x-p.x,dy=y-p.y,sx=.866*(dx-dy),sy=.5*(dx+dy
 function awakenSpire(r,...args){if(designFinalBoss)return;const fresh=r&&!hives.has(hiveKey(r))&&!isSpentSpire(r);if(!r.mega&&!r.finalSpire&&!r.designSized){r.designSized=true;r.r*=.78;r.h*=.86;}if(!r.ringRidge&&!hives.has(hiveKey(r))&&!isSpentSpire(r)){const opening=args[0]===undefined?false:args[0];let h={r,opened:time,rise:0,broken:false,brokenAt:0,pulse:0,burst:opening?12:Math.min(80,28+Math.floor(kills*.08)),opening,crawlers:0,pending:0,hatchTimer:0};initSpireHull(h);hives.set(hiveKey(r),h);if(visible(r.x,r.y,r.h+100)){shake=Math.max(shake,opening?18:5);sfx('spireSpawn')}}const h=hives.get(hiveKey(r));if(h&&r.spawnRole==='boss'&&!h.siegeHull){h.hp=h.maxHp*=2;h.siegeHull=true;}
  // critical alerts (art-style §5a): a boss Spire releases its boss when it breaks open; a Mega Spire waking outside the ring
  if(fresh&&hives.has(hiveKey(r))){if(r.spawnRole==='boss'){const b=GAME.bosses[r.bossKind||0];NMBHUD.critical('BOSS SPAWN IMMINENT',(b?b.nick.toUpperCase():'BOSS')+' · '+screenHeading(r.x,r.y)+' · '+GAME.spires.riseTime.toFixed(0)+' S',true);}
-  else if(r.mega)NMBHUD.critical('MEGA SPIRE AWAKENED',screenHeading(r.x,r.y)+(r.x*r.x+r.y*r.y>RING.radius*RING.radius?' · OUTSIDE THE RING':''),false,GAME.palette.omni);}
+  else if(r.mega)NMBHUD.critical('MEGA NEEDLE AWAKENED',screenHeading(r.x,r.y)+(r.x*r.x+r.y*r.y>RING.radius*RING.radius?' · OUTSIDE THE RING':''),false,GAME.palette.omni);}
  return;}
 
 function drawCrawlers(){
@@ -83,12 +83,12 @@ function drawRocks(front){
   if(h&&(!h.broken||age<1.2)){ctx.strokeStyle='#4c56504a';ctx.lineWidth=2;ctx.beginPath();for(let j=0;j<5;j++){const a=j*2.399,rr=r.r*(1+rise*.3);ctx.moveTo(r.x+Math.cos(a)*rr,r.y+Math.sin(a)*rr);ctx.lineTo(r.x+Math.cos(a+.1)*rr*1.6,r.y+Math.sin(a+.1)*rr*1.6);}ctx.stroke();}
  }
 }
-function drawSpireWear(){}
+
 function hurtSpire(){return 0;}
 function initSpireHull(h){h.maxHp=h.hp=Infinity;h.pressure=0;h.lastDamage=-10;h.destroyed=false;indexSpireBody(h);}
 function updateCollisionRadii(){for(const r of rocks)r.collisionRadius=isSpentSpire(r)?0:spireHeight(r)<30?r.r*.28:r.r;}
-function updateDistantHives(){}
-function updateSpireHulls(){}
+
+
 function landingAltitude(){return drop>0?(H+180)*Math.pow(Math.max(0,drop/1.05),.82):0;}
 function drawLandingSky(){
  if(drop<=0&&impact<=0)return;const s=screenPoint(p.x,p.y);ctx.save();
@@ -143,11 +143,11 @@ function updateSiegeSwarm(dt){
   const b=e.gridBucket;if(b&&b.length>1){for(let k=0;k<2;k++){const q=b[(e.id+k*7)%b.length];if(q===e||q.hp<=0||q.captured)continue;const x=e.x-q.x,y=e.y-q.y,d=x*x+y*y,min=e.r+q.r+gap;if(d>0&&d<min*min){const len=sqrt(d),force=(min-len)*step*push/len;e.x+=x*force;e.y+=y*force;}}}
   if(!e.gridBucket||e.x<e.cellX||e.x>=e.cellX+32||e.y<e.cellY||e.y>=e.cellY+32)mark(e);
   if(e.hit>0)e.hit=Math.max(0,e.hit-step);
-  if(d2<(e.r+player.radius)**2&&player.inv<=0){receivePlayerDamage((e.giant?CD.giant:e.prime?CD.prime:e.elite?CD.elite:CD.normal)*responseDamageFactor(e),false,e.x,e.y);player.inv=C.contactInvulnerable+(ringRank('phase5')?.25:0);shake=C.contactShake;if(player.hp<=0){finish(false);return false;}}
+  if(d2<(e.r+player.radius)**2&&player.inv<=0){receivePlayerDamage((e.giant?CD.giant:e.prime?CD.prime:e.elite?CD.elite:CD.normal)*responseDamageFactor(e),false,e.x,e.y);player.inv=C.contactInvulnerable+(0);shake=C.contactShake;if(player.hp<=0){finish(false);return false;}}
  }
  return true;
 }
-function spawnConvergenceFormation(){return null;}
+
 // Enemy shots: one pass sorts visible shots into three paths (sniper streaks, pulse dots, other streaks), then each path
 // gets a soft halo stroke and a bright core stroke. Above GAME.presentation.hostileGlowLimit shots the halo is skipped:
 // it is a 2.6x-wide stroke, the main pixel cost at 4K with ~1,800 shots (FPS first; the red core stays).
@@ -174,7 +174,7 @@ function drawConvergenceHostiles(){
 const HEXDIR=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]],artilleryVolleys=[],artilleryDanger=new Map();
 let artilleryClock=0,artilleryVolleyId=0,artilleryLastAlert=0;
 function hexDist(q,r){return (Math.abs(q)+Math.abs(r)+Math.abs(q+r))/2}
-function artilleryReach(A){const step=A.hex*Math.sqrt(3);return{walk:Math.max(1,Math.floor(A.walkReach*p.speed*A.telegraph/step)),dash:Math.max(2,Math.floor((p.dashRange||GAME.abilities.slice.range)/step))}}
+
 const artilleryCellPool=[],artilleryVolleyPool=[];
 function resetResponseArtillery(){while(artilleryShells.length)artilleryCellPool.push(artilleryShells.pop());while(artilleryVolleys.length){const v=artilleryVolleys.pop();v.bats.length=v.batIds.length=0;artilleryVolleyPool.push(v);}artilleryClock=GAME.enemyCombat.artillery.interval;}
 function artilleryCell(v,x,y,duration){if(artilleryShells.length>=GAME.enemyCombat.artillery.cellLimit)return false;const s=artilleryCellPool.pop()||{};Object.assign(s,{x,y,radius:GAME.enemyCombat.artillery.hex,age:0,duration,hit:false,volley:v.id});artilleryShells.push(s);return true;}

@@ -59,4 +59,29 @@ test('nam-manual-payment-once-and-failed-admission-free',()=>{p.nvn=1000;p.nabCd
 test('artillery-walking-path-checks-middle-obstacles',()=>{const terrainFn=terrain;try{p.x=-3;p.y=0;p.sliceCharges=0;p.speed=245;const obstacle={x:117,y:0,r:10,h:80,seed:.711,collisionRadius:10};terrain=()=>[obstacle];terrainChunk='';refreshTerrain();expect(!nearbyRocks(p.x,p.y).includes(obstacle),'fixture obstacle is in start bucket');expect(Math.hypot(237-p.x,0)<=p.speed*.82*(1.5-GAME.response.artillery.reactionTime),'fixture walk not reachable in time');expect(!artilleryEscapeReachable(237,0,1.5),'walking escape crosses solid middle obstacle');}finally{terrain=terrainFn;terrainChunk='';refreshTerrain();}return true;});
 test('nam-detonation-and-repeat-preserve-extraction-ledger',()=>{const e=unit(0),initial=e.response.internalNVN,n=core();time+=.1;captureNab();const fuel=n.siphoned;expect(fuel>0,'no fuel extracted');near(initial-e.response.internalNVN,fuel,'reserve debit differs from core fuel');const loot=()=>nvnLoot.reduce((sum,g)=>sum+g.value,0),before=loot();detonateNab();near(loot()-before,fuel,'detonation pickup differs from fuel');repeatConvergenceNAM({x:n.b.x,y:n.b.y,radius:n.baseRadius,auto:false,damage:n.damage,perUnit:n.perUnit,cycle:1});const repeat=namCores.at(-1);near(repeat.siphoned,0,'same-tick repeat duplicated extraction');nab=repeat;detonateNab();near(loot()-before,fuel,'repeat paid original fuel twice');p.nvn=0;p.x=n.b.x;p.y=n.b.y;nvnUpdate(.1);near(p.nvn,fuel,'collectible fuel was not credited');return fuel;});
 test('artillery-withholds-field-under-overlapping-committed-threat',()=>{unit(7);RESPONSE.intelligence=1;const random=Math.random;Math.random=()=>0;try{fireArtilleryVolley();const probe=artilleryShells[0];responseTelegraphs.push({line:false,x:p.x,y:p.y,radius:1e6,hit:false});updateArtillery(.36);expect(artilleryVolleys[0].followed,'withheld field kept retrying');expect(artilleryShells.length===1&&artilleryShells[0]===probe,'withholding erased or replaced committed probe');return true;}finally{Math.random=random;}});
+test('drone-fire-duration-override-migrates',()=>{const raw=localStorage.getItem(TUNING_KEY),saved=tuningOverrides,duration=GAME.abilities.drone.fireDuration;try{localStorage.setItem(TUNING_KEY,JSON.stringify({values:{'abilities.drone.nodes.fireDuration':7.5}}));tuningLoad();tuningApply();near(GAME.abilities.drone.fireDuration,7.5,'DRN override lost');expect(!('abilities.drone.nodes.fireDuration' in tuningOverrides),'retired DRN path retained');localStorage.setItem(TUNING_KEY,JSON.stringify({values:{'abilities.drone.nodes.fireDuration':7.5,'abilities.drone.fireDuration':4.5}}));tuningLoad();tuningApply();near(GAME.abilities.drone.fireDuration,4.5,'canonical DRN override overwritten');}finally{GAME.abilities.drone.fireDuration=duration;tuningOverrides=saved;if(raw===null)localStorage.removeItem(TUNING_KEY);else localStorage.setItem(TUNING_KEY,raw);}return true;});
+test('permanent-utility-damage-and-failsafe-use-registry',()=>{
+ const U=GAME.permanentNodes.utility;expect(U&&U.failsafeShell,'utility registry missing');
+ const skills=meta.skills,factor=U.glancingImpactFactor;
+ try{
+  meta.skills={utilityGlancingImpact:1,utilityFailsafeShell:3};
+  Object.assign(p,{max:1000,hp:1000,armor:0,armorPercent:0,shellHP:0,phaseShield:false,inv:0,designImmuneUntil:-1,designFailsafeReady:-1,failsafeUntil:-1});time=0;
+  near(receivePlayerDamage(100,true),90,'projectile reduction');near(p.hp,910,'damage applied');near(p.designImmuneUntil,1.5,'ranked immunity');near(p.designFailsafeReady,30,'failsafe cooldown');
+  time=.5;near(receivePlayerDamage(100,true),0,'immunity missing');time=2;near(receivePlayerDamage(100,true),90,'immunity never ends');near(p.designFailsafeReady,30,'cooldown rearmed early');
+  time=30;near(receivePlayerDamage(100,true),90,'second damage');near(p.designImmuneUntil,31.5,'second immunity');near(p.designFailsafeReady,60,'second cooldown');
+  U.glancingImpactFactor=.5;time=62;near(receivePlayerDamage(100,true),50,'registry override ignored');return true;
+ }finally{meta.skills=skills;U.glancingImpactFactor=factor;}
+});
+test('permanent-collection-defaults-and-pulse-use-registry',()=>{
+ const C=GAME.permanentNodes.utility?.collection;expect(C,'collection registry missing');
+ const skills=meta.skills,period=C.pulsePeriod,collect=collectConvergencePowerup,pulse=nvnPulse;
+ try{
+  meta.skills={utilityCrystalTransit:1,utilityCollectionReach:1};p.x=p.y=0;p.arenaCollection=true;p.nvn=0;p.vacuum=0;
+  addGem(400,0,1);const xpGem=gems.at(-1);xpGem.attract=true;xpGem.flySpeed=620;updateRelicLoot(.1);near(xpGem.x,290.8,'XP transit changed');
+  nvnDeposit(400,0,10);const nvnGem=nvnLoot.at(-1);nvnUpdate(.1);near(nvnGem.x,277.6,'NVN transit changed');
+  meta.skills={utilityCollectionPulse:1};p.arenaCollection=false;nvnGem.x=400;nvnGem.attract=false;nvnPulse=p.collectionTimer=29.9;let calls=0;collectConvergencePowerup=kind=>{expect(kind===2,'wrong pulse kind');calls++;};
+  nvnUpdate(.2);updatePressureBeforeDesign(.2);expect(nvnGem.attract,'NVN pulse missing');near(nvnPulse,.1,'NVN pulse clock');near(p.collectionTimer,.1,'XP pulse clock');near(calls,1,'XP pulse missing');
+  C.pulsePeriod=.5;nvnGem.x=400;nvnGem.attract=false;nvnPulse=p.collectionTimer=.4;nvnUpdate(.2);updatePressureBeforeDesign(.2);expect(nvnGem.attract,'NVN pulse ignored override');near(nvnPulse,.1,'NVN override clock');near(p.collectionTimer,.1,'XP override clock');near(calls,2,'XP pulse ignored override');return true;
+ }finally{meta.skills=skills;C.pulsePeriod=period;collectConvergencePowerup=collect;nvnPulse=pulse;}
+});
 return results;

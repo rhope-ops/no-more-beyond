@@ -75,7 +75,7 @@ function memoryPath(n){
 function memoryPoint(n){const c=MEMORY_CLUSTERS.find(q=>q.id===n.cluster),i=n.slot,offset=i<3?[-13,0,13][i]:i<5?[-8,8][i-3]:0,a=(c.angle+offset)*Math.PI/180,r=i<3?280:i<5?350:425;return{x:500+Math.cos(a)*r,y:500+Math.sin(a)*r};}
 function memoryRequirement(n){if(n.requiresAll.length)return 'Requires both specializations in '+MEMORY_CLUSTERS.find(c=>c.id===n.cluster).name+'.';if(n.requiresAny.length)return 'Requires any one foundation in this cluster.';return 'Independent entry / no prerequisite.';}
 function memoryRemaining(n){return memoryPath(n).reduce((s,q)=>s+skillCost(q),0);}
-function memoryStatus(){const owned=SKILLS.filter(n=>rank(n.id)>0).length,total=memoryInvested(SKILLS,meta.skills);$('tree-refund').textContent=(meta.memoryNotice?meta.memoryNotice+' / ':'')+owned+' / 54 INTEGRATED · '+total.toLocaleString()+' ECHOES INVESTED';}
+
 function renderMemorySkills(selected){
  memorySelected=memoryNode(selected)?selected:memoryNode(memorySelected)?memorySelected:'r_phase1';
  const root=$('skill-wheel');root.replaceChildren();memoryButtons.clear();memoryEdges.length=0;
@@ -122,13 +122,13 @@ function installMemoryCircle(){
 }
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
-function startAfterMemory(){if(state!=='play')return;p.memoryMovingTime=0;p.thermalCouplerUntil=-1;p.memoryPressureMark=!!ringRank('vector3');}
+function startAfterMemory(){if(state!=='play')return;p.memoryMovingTime=0;p.thermalCouplerUntil=-1;p.memoryPressureMark=false;}
 
 /* initPressureUI() steps from this module (formerly a wrapper layer); called in order by initPressureUI(). */
 function initPressureUIAfterMemory(){$('reset-skills').onclick=resetMemorySkills;memoryStatus();}
 
 /* updatePressure() steps from this module (formerly a wrapper layer); called in order by updatePressure(). */
-function updatePressureAfterMemory(dt){if(state!=='play'||drop>0)return;if(ringRank('bastion6'))p.memoryMovingTime=p.ringMoving?(p.memoryMovingTime||0)+dt:0;}
+
 
 /* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */
 function makeEnemyAfterMemory(e,boss,source){e.memoryMarkedUntil=-1;}

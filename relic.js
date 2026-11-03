@@ -7,7 +7,7 @@ function resetRelicLoot(){
 }
 
 const RELIC={startZoom:2.35,lootLimit:768,lootCell:16,mergeCell:64,crawlerBudget:128,spireDebrisBudget:36};
-const relicArt={},relicLootGrid=new Map(),relicCrawlers=[],relicLensFrames=[];
+const relicArt={},relicLootGrid=new Map(),relicCrawlers=[];
 const relicMuzzles=[[243.85,105.54],[238.58,115.82],[146.81,128.64],[90.24,141.32],[12.45,83.92],[43.23,58],[42.05,65.71],[223.47,41.89]];
 const relicZoomCounts=[0,1000,3500,8500,17000,26000,30000],relicZoomLevels=[2.35,1.75,1.25,.92,.67,.49,.42],relicZoomTimes=[0,75,165,300,450,630,720];
 const relicLootColors=['#b0d9c5','#73d9e7','#75a9e4','#bd9de1','#e8c68c','#edf4d8'];
@@ -92,13 +92,13 @@ function addRelicGem(x,y,value){
  g.lootKey=cell;g.lootSlot=bucket.length;g.lootBucket=bucket;bucket.push(g);gemCells.set(key,g);gems.push(g);
 }
 function updateRelicLoot(dt){
- const radius=p.magnet*(time<p.collectUntil?2:1),reach2=radius*radius;
+ const radius=p.magnet*(time<p.collectUntil?2:1),reach2=radius*radius,C=GAME.permanentNodes.utility.collection;
  for(let i=gems.length-1;i>=0;i--){
   const g=gems[i],dx=p.x-g.x,dy=p.y-g.y,d2=dx*dx+dy*dy;
   if(!g.attract&&(d2<reach2||p.vacuum>0)){g.attract=true;g.flySpeed=Math.max(620,p.speed*1.8+200);unlinkRelicLoot(g);}
   if(!g.attract)continue;
   const d=Math.sqrt(d2);g.flySpeed=Math.min(Math.max(2500,p.speed*2.2),g.flySpeed+dt*2200);
-  const transit=1+(typeof designNode==='function'?.20*designNode('utilityCrystalTransit')+.10*(p.arenaCollection?designNode('utilityCollectionReach'):0):0),step=Math.min(d,g.flySpeed*dt*transit);
+  const transit=1+(typeof designNode==='function'?C.transitPerRank*designNode('utilityCrystalTransit')+C.arenaTransitPerRank*(p.arenaCollection?designNode('utilityCollectionReach'):0):0),step=Math.min(d,g.flySpeed*dt*transit);
   if(d<=step+12){
    xp+=g.value;absorbExperience(g.value);relicAbsorb=Math.min(.3,relicAbsorb+.08);
    unlinkRelicLoot(g);recycle(gems,i,gemPool);
@@ -202,16 +202,7 @@ function buildRelicFX(){
  v.addColorStop(0,'#efffff');v.addColorStop(.07,'#ccfaff');v.addColorStop(.18,'#68d7e9b0');v.addColorStop(.42,'#319ebc32');v.addColorStop(1,'#185b7900');g.fillStyle=v;g.fillRect(0,0,128,128);
  relicHole=relicCanvas(192,192);g=relicHole.getContext('2d');v=g.createRadialGradient(96,96,28,96,96,92);
  v.addColorStop(0,'#02080d');v.addColorStop(.17,'#02080d');v.addColorStop(.25,'#a7e7ed');v.addColorStop(.285,'#5bb9ceba');v.addColorStop(.4,'#155a7955');v.addColorStop(.7,'#14374b18');v.addColorStop(1,'#15374b00');g.fillStyle=v;g.fillRect(0,0,192,192);
- const source=regolithArt.getContext('2d').getImageData(0,0,1024,1024).data;
- for(let k=0;k<16;k++){
-  const c=relicCanvas(128,128),cg=c.getContext('2d'),image=cg.createImageData(128,128);
-  for(let y=0;y<128;y++)for(let x=0;x<128;x++){
-   const dx=x-64,dy=y-64,r=Math.hypot(dx,dy),a=Math.atan2(dy,dx)+(.5+k/90)*Math.exp(-r/27),rr=r+18*Math.exp(-r/32),sx=(Math.floor(512+Math.cos(a)*rr*7)+1024)%1024,sy=(Math.floor(512+Math.sin(a)*rr*7)+1024)%1024,o=(y*128+x)*4,q=(sy*1024+sx)*4;
-   image.data[o]=source[q]*.84;image.data[o+1]=source[q+1]*.88;image.data[o+2]=source[q+2]*.94;image.data[o+3]=r<60?Math.min(215,(60-r)*20):0;
-  }
-  cg.putImageData(image,0,0);cg.translate(64,64);cg.strokeStyle='#c0d0c44a';cg.lineWidth=.6;
-  for(let i=0;i<5;i++){cg.beginPath();for(let j=0;j<20;j++){const t=j/19,a=i*1.256+t*.7+k*.012,r=20+t*40;cg.lineTo(Math.cos(a)*r,Math.sin(a)*r);}cg.stroke();}relicLensFrames.push(c);
- }
+
  // Rectangular structural chips replace the former volcanic pebble debris.
  rockChip=relicCanvas(28,28);g=rockChip.getContext('2d');g.fillStyle='#253137';g.strokeStyle='#b2aa8b';g.lineWidth=1;g.beginPath();g.moveTo(3,7);g.lineTo(21,3);g.lineTo(25,20);g.lineTo(8,25);g.closePath();g.fill();g.stroke();g.strokeStyle='#576666';g.beginPath();g.moveTo(8,8);g.lineTo(19,7);g.lineTo(21,17);g.stroke();
  rubbleArt=relicCanvas(128,128);g=rubbleArt.getContext('2d');for(let i=0;i<18;i++){g.save();g.translate(64+(hash(i,4)-.5)*100,64+(hash(i,12)-.5)*75);g.rotate(hash(i,29)*6);const d=8+hash(i,43)*16;g.drawImage(rockChip,-d/2,-d/2,d,d);g.restore();}

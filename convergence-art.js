@@ -1,8 +1,7 @@
 /* Shared tactical optics: hard teal vectors, quiet translucent interiors, local bloom. */
 const OPTICS={edge:'#bce7e4',inner:'#54b8ce',back:'#142d38',fill:'#167a9c18',hot:'#effff7',hostile:'#e9624b',artillery:'#ff384f'};
-let convergenceProbeArt=null,convergenceProbeReady=typeof Image==='undefined';
 function vectorStroke(path,width=2,color=OPTICS.edge){const z=1/cameraZoom;path();ctx.strokeStyle=OPTICS.back;ctx.lineWidth=(width+2.8)*z;ctx.stroke();ctx.strokeStyle=color;ctx.lineWidth=width*z;ctx.stroke();}
-function vectorTicks(x,y,r,a=0,half=Math.PI,count=8){const z=1/cameraZoom;ctx.beginPath();for(let i=0;i<=count;i++){const q=a-half+half*2*i/count,c=Math.cos(q),s=Math.sin(q);ctx.moveTo(x+c*(r-4*z),y+s*(r-4*z));ctx.lineTo(x+c*(r+4*z),y+s*(r+4*z));}ctx.strokeStyle=OPTICS.edge;ctx.lineWidth=.9*z;ctx.stroke();}
+
 
 
 
@@ -21,29 +20,20 @@ function drawConvergenceShields(){
 }
 
 function drawConvergencePickups(){if(!p||!powerups.length)return;const z=1/cameraZoom;ctx.save();for(const q of powerups){if(!visible(q.x,q.y,80))continue;const s=screenPoint(q.x,q.y),size=26*z;ctx.globalAlpha=q.life<5?.6+.3*Math.sin(elapsed*7):1;ctx.fillStyle='#0b202bdc';ctx.strokeStyle=GAME.powerups[q.type].color;ctx.lineWidth=1.5*z;ctx.strokeRect(s.x-size/2,s.y-size/2,size,size);ctx.fillRect(s.x-size/2,s.y-size/2,size,size);ctx.strokeRect(s.x-size/2,s.y-size/2,size,size);ctx.save();ctx.translate(s.x,s.y);ctx.scale(z,z);ctx.lineWidth=2;ctx.beginPath();if(q.type===0){ctx.moveTo(-7,0);ctx.lineTo(7,0);ctx.moveTo(0,-7);ctx.lineTo(0,7);}else if(q.type===1){ctx.moveTo(0,-8);ctx.lineTo(6,0);ctx.lineTo(0,8);ctx.lineTo(-6,0);ctx.closePath();}else if(q.type===2){ctx.moveTo(-6,-6);ctx.lineTo(-6,4);ctx.quadraticCurveTo(0,12,6,4);ctx.lineTo(6,-6);}else{ctx.moveTo(2,-8);ctx.lineTo(-4,1);ctx.lineTo(2,1);ctx.lineTo(-2,9);}ctx.stroke();ctx.restore();}ctx.restore();}
-function buildConvergenceProbeAtlas(){
- if(!convergenceProbeArt)return;for(const type of [6,7]){
-  projectedAtlas[type]=[];giantAtlas[type]=[];
-  for(const giant of [false,true])for(let mirror=0;mirror<2;mirror++)for(let frame=0;frame<4;frame++){
-   const h=giant?128:type===7?124:116,w=h,c=relicCanvas(w,h),g=c.getContext('2d'),scale=(h-6)/512,dx=(w-512*scale)/2,dy=2+(frame===1?-.6:frame===3?.6:0);
-   g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.save();if(mirror){g.translate(w,0);g.scale(-1,1);}g.drawImage(convergenceProbeArt,(type-6)*512,0,512,512,dx,dy,512*scale,512*scale);g.restore();
-   if(type===7){g.globalCompositeOperation='source-atop';g.fillStyle='#a20b294c';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';}
-   c.anchorX=w/2;c.anchorY=dy+440*scale;c.fullW=giant?128:88;c.fullH=giant?128:56;c.renderScale=giant?.7:.42;
-   for(let dir=mirror*6;dir<(mirror+1)*6;dir++)(giant?giantAtlas:projectedAtlas)[type][dir*4+frame]=c;
-  }
- }
-}
+
 function initConvergenceUI(){
  
  const render=renderOffers;renderOffers=function(){render();for(let i=0;i<currentOffers.length;i++){const u=currentOffers[i],b=currentOfferButtons[i];b.setAttribute('data-kind',u.automation?'automation':u.weaponLegend?'legendary':u.mythic?'mythic':u.hybrid?'hybrid':'ordinary');}$('draft-copy').textContent=p.loadoutChosen?'Shape the instrument. A path at rank 10 unlocks its Legendary.':'BMR and SLC are equipped. Choose another weapon.';};
  
 }
 function installConvergenceArt(){
+ // Preserve probe/GPU warm-up without waiting on an unused image.
+ if(typeof addEventListener==='function')addEventListener('load',()=>{buildRelicProbes();initSwarmGPU();sceneDirty=true;},{once:true});
  
  
  
  
- if(typeof Image!=='undefined'){const img=new Image();img.onload=()=>{convergenceProbeArt=img;convergenceProbeReady=true;buildRelicProbes();initSwarmGPU();sceneDirty=true;};img.onerror=()=>{convergenceProbeReady=true;};img.src='art/probes-v29.webp';}
+
  maybeDropPowerup=maybeConvergencePowerup;collectPowerup=collectConvergencePowerup;
   // v29 Overcharge doubles damage only, never geometry or count.
  const node=SKILLS.find(q=>q.id==='r_vector1');if(node)node.description='SLC arrival power increases by 20%. Shadows remain exclusive to Legion.';
@@ -53,7 +43,7 @@ function installConvergenceArt(){
 
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
-function startAfterConvergenceArt(){if(state==='play'&&ringRank('vector1'))p.slicePower*=1.2;}
+
 
 /* recycle() steps from this module (formerly a wrapper layer); called in order by recycle(). */
 function recycleBeforeConvergenceArt(list,i,pool){if(list===enemies&&list[i].hp<=0)maybeConvergencePowerup(list[i]);}

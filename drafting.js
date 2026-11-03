@@ -8,7 +8,7 @@ function levelCost(level){
  return Math.max(curve.minimum,Math.round(curve.finalXp*(Math.pow(level/lastLevel,curve.exponent)-Math.pow(Math.max(0,level-1)/lastLevel,curve.exponent))));
 }
 
-const PATH_NAMES={force:'Force',generation:'Generation',recurrence:'Recurrence'};
+const PATH_NAMES={force:'PWR',generation:'GEN',recurrence:'AUX'};
 
 // ---- Path ranks and milestones ---------------------------------------------------------------
 function newPathRanks(){return Object.fromEntries(RING_WEAPONS.map(k=>[k,{force:0,generation:0,recurrence:0}]));}
@@ -124,12 +124,12 @@ function buildDraftCards(){
  HYBRID_DEFS.length=0;convergenceAutos.splice(0,convergenceAutos.length,'SWP','DRN'); // NAM is never automated
  const acquireCards=RING_CARDS.filter(u=>u.unlock);RING_CARDS.length=0;RING_CARDS.push(...acquireCards);
  for(const k of RING_WEAPONS)for(const family of GAME.paths.order)RING_CARDS.push({id:k+'_'+family,key:k+'_'+family,weapon:k,family,name:k+' '+PATH_NAMES[family],description:'Improve '+k+' '+PATH_NAMES[family]+'. Ten ranks; milestones at 3/6/9 and ×3 capstone potency at 10.'});
- for(const [family,id,name] of [['precision','precision','Precision'],['vitality','vitality','Vitality'],['plating','plating','Plating'],['mobility','mobility','Mobility'],['assimilation','assimilation','Assimilation'],['accumulation','accumulation','Accumulation'],['fortune','precognition','Precognition'],['overflow','convergence','Convergence']])RING_CARDS.push({id,key:id,family,name,description:({precision:'Shared critical chance and damage for every weapon.',assimilation:'XP gain only.',accumulation:'Increase collection reach. Five upgrades unlock the range Legendary.',fortune:'Improve rarity weights. Ten ranks.',overflow:'Increase all weapon damage after mastering a weapon path.'})[family]||name+' compound adaptation.'});
+ for(const [family,id,name] of [['precision','precision','Precision'],['vitality','vitality','Vitality'],['plating','plating','Plating'],['mobility','mobility','Mobility'],['assimilation','assimilation','Assimilation'],['accumulation','accumulation','Acquisition'],['fortune','precognition','Precognition'],['overflow','convergence','Convergence']])RING_CARDS.push({id,key:id,family,name,description:({precision:'Shared critical chance and damage for every weapon.',assimilation:'XP gain only.',accumulation:'Increase collection reach. Five upgrades unlock the range Legendary.',fortune:'Improve rarity weights. Ten ranks.',overflow:'Increase all weapon damage after mastering a weapon path.'})[family]||name+' compound adaptation.'});
  for(const [weapon,id,name,maxRanks,description] of LEGEND_DEFS)RING_CARDS.push({id,key:id,weapon,name,description,maxRanks,legendary:true,weaponLegend:true});
  for(const [weapon,id,name,description] of MYTHIC_DEFS)RING_CARDS.push({id,key:id,weapon,name,description,mythic:true,once:true});
  for(const k of convergenceAutos){const id=({SWP:'swpAutomation',DRN:'drnAutomation'})[k];RING_CARDS.push({id,key:id,weapon:k,name:k+' Automation',description:'One-rank Legendary after any '+k+' path reaches rank 10. '+(k==='DRN'?'Persistent micro-drone ring at 50% damage.':'Automatic enemy-position sweeps at 25% source damage.'),automation:true,legendary:true,once:true});}
- for(const [id,name,mythic,description] of [['dysonSwarm','Dyson Swarm',false,'Add one level-up choice.'],['dysonSphere','Dyson Sphere',true,'Requires Dyson Swarm. Add one further level-up choice.'],['accumulationLegend','Distant Accumulation',false,'Requires five Accumulation upgrades. Double pickup reach.'],['arenaCollection','Arena Accumulation',false,'Requires Distant Accumulation. Collect across the entire arena.']])RING_CARDS.push({id,key:id,name,mythic,legendary:!mythic,once:true,description});
- GAME.compoundDraft.families=['Force','Generation','Recurrence','Precision','Vitality','Plating','Mobility','Assimilation','Accumulation','Precognition','Convergence','Automation'];GAME.compoundDraft.weaponVariants=18;GAME.compoundDraft.sharedVariants=8;GAME.compoundDraft.hybrids=0;GAME.compoundDraft.mythics=7;GAME.compoundDraft.legendaries=RING_CARDS.filter(u=>u.legendary).length;
+ for(const [id,name,mythic,description] of [['dysonSwarm','Dyson Swarm',false,'Add one level-up choice.'],['dysonSphere','Dyson Sphere',true,'Requires Dyson Swarm. Add one further level-up choice.'],['accumulationLegend','Distant Acquisition',false,'Requires five Acquisition upgrades. Double pickup reach.'],['arenaCollection','Arena Acquisition',false,'Requires Distant Acquisition. Collect across the entire arena.']])RING_CARDS.push({id,key:id,name,mythic,legendary:!mythic,once:true,description});
+ GAME.compoundDraft.families=['PWR','GEN','AUX','Precision','Vitality','Plating','Mobility','Assimilation','Acquisition','Precognition','Convergence','Automation'];GAME.compoundDraft.weaponVariants=18;GAME.compoundDraft.sharedVariants=8;GAME.compoundDraft.hybrids=0;GAME.compoundDraft.mythics=7;GAME.compoundDraft.legendaries=RING_CARDS.filter(u=>u.legendary).length;
 }
 
 function installDrafting(){
@@ -138,5 +138,3 @@ function installDrafting(){
   // NOTE: unlike draftAllowed, no cap for vitality/plating/mobility/assimilation
 }
 function ringRank(id){return ({draft1:'utilityPossibility',draft2:'utilityRevision',draft3:'utilityErasure'})[id]?designNode(({draft1:'utilityPossibility',draft2:'utilityRevision',draft3:'utilityErasure'})[id]):0;}
-
-function siegeRankLimit(u){const c=GAME.families.rankCaps;return u.weapon?GAME.paths.ranks:({precision:c.precision,fortune:c.fortune,accumulation:c.accumulation}[u.family]??Infinity);}

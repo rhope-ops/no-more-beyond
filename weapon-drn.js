@@ -24,9 +24,9 @@ function updateDrone(dt){
  if(autoEnabled('DRN')){p.microTick=(p.microTick||0)+dt;if(p.microTick>=GAME.abilities.drone.micro.tick){designDroneDamage(p.microTick,true);p.microTick=0;}}
  designIntercept();
 }
-function drawAutoDrone(){}
 
-function drawConvergenceDronePreview(){}
+
+
 
 function drawDrone(){
  if(!p)return;const D=GAME.abilities.drone,modes=[];if(hasWeapon('DRN')&&droneLife<=0)modes.push([D.sniper.orbit,time*D.sniper.spin,1,.8,false]);if(droneLife>0)modes.push([wallRadius(),droneAngle,p.drnMythic?D.mythicRings:1,1]);if(p.designClosingLife>0)modes.push([wallRadius()*p.designClosingLife/D.convergentOrbit.life,droneAngle,1,1]);if(autoEnabled('DRN'))modes.push([wallRadius()*D.micro.radius/(p.designOrbitRadius||1),-time*D.micro.spin,1,D.micro.drawScale]);const z=1/cameraZoom;
@@ -38,7 +38,7 @@ function drawDrone(){
 
 function drnOrbits(){return milestoneValue('DRN','recurrence','orbits',2);}
 
-function resetDrone(){entryHeard=false;const d=GAME.abilities.drone,N=d.nodes;droneLife=droneAge=droneAngle=droneTick=droneFireTick=0;p.drnDamage=d.damage*(1+N.core*rank('drnCore'))*(rank('overclock')?N.overclock:1);p.drnRange=d.range*(1+N.optics*rank('drnOptics'))*(1+N.horizon*rank('horizon'))*(rank('autonomy')?N.autonomy:1);p.drnWidth=d.width;p.drnCooldown=d.cooldown*(1-N.cycle*rank('drnCycle'))*(1-N.convergence*rank('convergence'));p.drnCd=0;p.drnDuration=d.duration;p.drnFire=rank('drnPyre')?N.pyre:0;p.drnFireDuration=N.fireDuration;buildDroneArt()}
+function resetDrone(){entryHeard=false;const d=GAME.abilities.drone;droneLife=droneAge=droneAngle=droneTick=droneFireTick=0;p.drnDamage=d.damage;p.drnRange=d.range;p.drnWidth=d.width;p.drnCooldown=d.cooldown;p.drnCd=0;p.drnDuration=d.duration;p.drnFire=0;p.drnFireDuration=d.fireDuration;buildDroneArt();}
 
 
 
