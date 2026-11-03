@@ -2,11 +2,11 @@
 # Setup script for the "NMB validation" Claude Code cloud environment (claude.ai/code -> environment selector ->
 # New environment -> Setup script). Kept in the repo so changes are versioned; paste the whole file into the field.
 # Runs as root on Ubuntu 24.04 before Claude Code starts; must exit 0 and finish in about 5 minutes so the
-# environment snapshot is cached (later sessions skip it). Network access: Custom = Trusted defaults plus
-#   cdn.playwright.dev
-#   playwright.download.prss.microsoft.com
-#   playwright.azureedge.net
-# (Playwright's Chromium download hosts; PyPI and Ubuntu archives are already in the Trusted list.)
+# environment snapshot is cached (later sessions skip it).
+# Network (environment dialog, Nov 3 UI): Limited + "Allow package managers" (PyPI for pip, Ubuntu archives for apt).
+# Chromium comes from Playwright's own download hosts, not a package manager. If the dialog lets you add domains, add
+#   cdn.playwright.dev   playwright.download.prss.microsoft.com   playwright.azureedge.net
+# otherwise use Full. A blocked download shows as "chromium install failed" in the setup log; the session still starts.
 set -u
 export DEBIAN_FRONTEND=noninteractive PIP_BREAK_SYSTEM_PACKAGES=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 

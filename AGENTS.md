@@ -42,7 +42,7 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 | Lane | Owner | Branch | Files |
 |---|---|---|---|
 | Design, art, audio, cards, deploy | Claude | `main` | `docs/design.md`, `docs/art-style.md`, `previews/**`, `neon-art.js`, `siege-art.js`, `card-art.js`, `hud-ring.js` art, terrain bakes, `GAME.art`/`GAME.palette`/`GAME.music`/`GAME.sfx` in `catalog.js`, `system-music.js`, `system-sfx.js`, `audio/**`, `data/music/**`, `tools/music/**`, `data/cards.json`, `editor-copy.js`, `card-copy.js`, `tools/sync_cards.py`, `GAME.version` |
-| Validation runs + delegated code (briefs `docs/tasks/cc-*.md`) | Claude Code (cloud, env "NMB validation") | one `cc/<topic>` branch per brief → pull request | Only the files its brief allows; see `docs/tasks/claude-code-instructions.md`. Never `main`, never GPT branches. |
+| Validation runs, delegated code, card/visual sync and deploys when briefed (`docs/tasks/cc-*.md`) | Claude Code (cloud, env "NMB validation") | one `cc/<topic>` branch per brief → pull request | Only the files its brief allows; see `docs/tasks/claude-code-instructions.md`. Never `main`, never GPT branches. |
 | Engineering backlog (code + cleanup) | GPT (Codex) | one `gpt/<block>` branch per block → pull request | Everything else, per `docs/tasks/gpt-engineering-backlog.md`. Touch Claude-lane files only as the brief allows (e.g. registering a new family id in `GAME.art.families` with an existing drawer). |
 
 Finished lanes are listed in `docs/handoff-history.md`.
@@ -57,10 +57,10 @@ Finished lanes are listed in `docs/handoff-history.md`.
 - Bundled Python: `C:/Users/Duxalian/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/python.exe`. Set `PYTHONUTF8=1`, `PYTHONPATH=.venv/testdeps`, `PLAYWRIGHT_BROWSERS_PATH=.venv/browsers`.
 - Smoke: `.venv/run_smoke.py` (Windows serves `.mjs` as text/plain; it registers text/javascript, then runs `tools/smoke.py` unchanged). Other tools that load `.mjs`: `.venv/run_tool.py <tool> <args>`.
 - All browser launches headless and muted. Browser/process tests may need elevated execution access.
-- No claude.ai access: GPT cannot read or write the Card Editor, Visual Tuner, Music Desk or game artifacts, and cannot publish. Ask Claude (via Tyler) for anything there.
+- No claude.ai access: GPT cannot read or write the Card Editor, Visual Tuner, Music Desk or game artifacts, and cannot publish. Ask Claude (via Tyler) for anything there; the Claude Code lane can do it from a brief.
 
 ## Claude Code (cloud) environment
-- claude.ai/code environment "NMB validation": setup script `tools/cloud-setup.sh` (Playwright 1.63 + Chromium, ffmpeg, numpy/scipy/soundfile/numba), network Custom = Trusted + Playwright download hosts. Role, rules and report format: `docs/tasks/claude-code-instructions.md`.
+- claude.ai/code environment "NMB validation": setup script `tools/cloud-setup.sh` (Playwright 1.63 + Chromium, ffmpeg, numpy/scipy/soundfile/numba), network Limited + Allow package managers (+ Playwright download hosts if the dialog takes domains, else Full). Role, rules and report format: `docs/tasks/claude-code-instructions.md`.
 - The claude.ai session writes `docs/tasks/cc-<topic>.md` briefs and merges the resulting PRs; Claude Code never pushes to `main`.
 
 ## Tools (tools/)
