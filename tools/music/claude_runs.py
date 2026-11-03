@@ -468,7 +468,7 @@ def tidal_lock():
 
     def v_hook(version):  # organ principal with a horn underneath
         b = song.buf(2)
-        place_events(song, b, tl_hook(version), lambda m, d, v, i: S.organ([m], d, 'principal', i, 0.08, 0.5) * 1.6 * v + S.stereo(S.brass(m - 12, d, i, 0.6) * 0.35 * v))
+        place_events(song, b, tl_hook(version), lambda m, d, v, i: S.mix(S.organ([m], d, 'principal', i, 0.08, 0.5) * 1.6 * v, S.brass(m - 12, d, i, 0.6) * 0.35 * v))
         return T.finish(song, b, 2, lambda x: S.reverb(x, 0.45, 5.0, 6000)) * duck[: song.loop_n] ** 0.4
 
     def v_horn(version):
@@ -480,7 +480,7 @@ def tidal_lock():
     def v_heavy(_):  # full organ and low brass doubling the hook
         b = song.buf(2)
         ev = [(t, m, d, v) for t, m, d, v in tl_hook('base') if TL_PLAN[int(t // 32)] == 'surge' or int(t // 32) == 5]
-        place_events(song, b, ev, lambda m, d, v, i: S.organ([m - 12, m], d, 'full', 400 + i, 0.05, 0.4) * 1.4 * v + S.stereo(S.sat(S.brass(m - 24, d, i, 1.0), 2.2) * 0.5 * v))
+        place_events(song, b, ev, lambda m, d, v, i: S.mix(S.organ([m - 12, m], d, 'full', 400 + i, 0.05, 0.4) * 1.4 * v, S.sat(S.brass(m - 24, d, i, 1.0), 2.2) * 0.5 * v))
         return T.finish(song, b, 2, lambda x: S.reverb(x, 0.35, 4.0, 5000)) * duck[: song.loop_n] ** 0.6
 
     def v_chrono(_):

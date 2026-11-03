@@ -15,7 +15,7 @@
       "title": "Indivisible",
       "author": "Claude",
       "role": "boss",
-      "draft": "indivisible.claude-r1.json",
+      "draft": "indivisible.claude-r2.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -42,7 +42,7 @@
       "title": "Tidal Lock",
       "author": "Claude",
       "role": "run",
-      "draft": "tidal-lock.claude-r1.json",
+      "draft": "tidal-lock.claude-r2.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },

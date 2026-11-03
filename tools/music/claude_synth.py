@@ -547,3 +547,13 @@ def swell(length, seed=0, peak_at=0.85, low=200, high=9000):
     wash = np.stack([lp(rng.standard_normal(n).astype(np.float32), cut, 0.9) for _ in range(2)])
     rumble = lp(rng.standard_normal(n).astype(np.float32), 120) * 3
     return ((wash + rumble) * shape * 0.5).astype(np.float32)
+
+
+def mix(*xs):
+    """Sum signals of different lengths (mono or stereo; mono is centred), padding to the longest."""
+    xs = [stereo(x) if x.ndim == 1 else x for x in xs]
+    n = max(x.shape[-1] for x in xs)
+    out = np.zeros((2, n), np.float32)
+    for x in xs:
+        out[:, : x.shape[-1]] += x
+    return out

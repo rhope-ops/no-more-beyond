@@ -1,16 +1,16 @@
 {
   "result": "PASS",
-  "verifiedAssets": 1136,
+  "verifiedAssets": 1087,
   "manifests": [
     "core-collapse.claude-r1.json",
     "heliopause.claude-r1.json",
-    "indivisible.claude-r1.json",
-    "kaleidoscope.claude-r1.json",
+    "indivisible.claude-r2.json",
+    "kaleidoscope.claude-r2.json",
     "no-more-beyond.claude-r1.json",
     "null-grid.claude-r1.json",
     "perihelion.published.json",
     "redshift.claude-r1.json",
-    "tidal-lock.claude-r1.json"
+    "tidal-lock.claude-r2.json"
   ],
   "method": "SHA-256, exact byte count, complete decode; exact frames for FLAC, within 3 ms (engine tolerance) for Opus",
   "assets": {
@@ -1742,1595 +1742,1445 @@
       "channels": 2,
       "bytes": 48694
     },
-    "indivisible/kick-0-base-6c5752a75021.opus": {
-      "sha256": "6c5752a750212548e8cdd142b465e8e83e4d21c54e66ab6c907647fc638852e0",
+    "indivisible/kick-0-base-1137fb50c4a2.opus": {
+      "sha256": "1137fb50c4a252b591d8ee814bb93081fc823df88d9b4f27a9d47cfdd8111550",
       "frames": 483840,
       "channels": 1,
       "bytes": 2630
     },
-    "indivisible/snare-0-base-e252701b2dd4.opus": {
-      "sha256": "e252701b2dd40a5fd96f3939963d1b55eb9db79031d957f8234af2d67b75aa6d",
+    "indivisible/snare-0-base-86b18086470c.opus": {
+      "sha256": "86b18086470c98aa4982f003d8b267147268628657e51fa6561181930d1e3d85",
       "frames": 483840,
       "channels": 1,
       "bytes": 2630
     },
-    "indivisible/toms-0-base-ef2639c5975f.opus": {
-      "sha256": "ef2639c5975ffb5ecc1526a5490075bda1f27669084d15bd55d7a5189234d298",
+    "indivisible/toms-0-base-ddaad90c110c.opus": {
+      "sha256": "ddaad90c110cd30b2ffe8f58aafb0d428805473683857899af3aef164cd257b8",
       "frames": 483840,
       "channels": 2,
       "bytes": 6465
     },
-    "indivisible/break-0-base-e8e7eede2499.opus": {
-      "sha256": "e8e7eede2499d91cc952f55573656643da436a4ccf51c1245691ece1437a9f7e",
+    "indivisible/break-0-base-ee2ce6d9c815.opus": {
+      "sha256": "ee2ce6d9c815c5dc76542d1698e3d9c94f3e6f7f8614822697615b86989b6de2",
       "frames": 483840,
       "channels": 2,
       "bytes": 2630
     },
-    "indivisible/sub-0-base-fac617e09a02.opus": {
-      "sha256": "fac617e09a0268571be2b431558d20904e5245bd244703dbbe8c0350e94f694d",
+    "indivisible/sub-0-base-9baac94cbfc8.opus": {
+      "sha256": "9baac94cbfc8be74ecf18de4d96d50ee3760ebef0c661f114af1d28c25a4eed5",
       "frames": 483840,
       "channels": 1,
       "bytes": 2630
     },
-    "indivisible/drive-0-roll-b178c69af352.opus": {
-      "sha256": "b178c69af3522e7820af8ce8cebab3798f4ea56ffc1ec1a2068ece18f5e63d17",
+    "indivisible/drive-0-roll-914ff19424e1.opus": {
+      "sha256": "914ff19424e15fd67dc7f4ef5af0aede3128b5fa505a2f0efe2593a599cc7b8a",
       "frames": 483840,
       "channels": 1,
       "bytes": 2630
     },
-    "indivisible/choir-0-base-d1d00ec004ee.opus": {
-      "sha256": "d1d00ec004eedc6fbd11beede4944d9e69c14f66bc3f3ffcbffe4e9898dc2786",
+    "indivisible/choir-0-base-377399325c36.opus": {
+      "sha256": "377399325c36db0a88f24db39a16d3929ee5d49393b87ba1589088f8e698064c",
       "frames": 483840,
       "channels": 2,
-      "bytes": 25406
+      "bytes": 64916
     },
-    "indivisible/strings-0-base-abdeadf86dca.opus": {
-      "sha256": "abdeadf86dca1e5036fa161bd245f64da8695336cf489be8a483fd737374f0a1",
+    "indivisible/strings-0-base-279027fa9447.opus": {
+      "sha256": "279027fa94478f5a7238cb40e78624c42b58d632ac55903d085340f921c71878",
       "frames": 483840,
       "channels": 2,
       "bytes": 2630
     },
-    "indivisible/hero-0-base-712f70e93478.opus": {
-      "sha256": "712f70e9347810ec48875fde50979739b893b7d4e8ad2d9d11092edf03d84eaa",
+    "indivisible/hero-0-base-3270fae20e79.opus": {
+      "sha256": "3270fae20e79363ee631e07a33808ce38f9fab40980f5e970ec4b9da53f94900",
       "frames": 483840,
       "channels": 2,
-      "bytes": 4980
+      "bytes": 6226
     },
-    "indivisible/foe-0-base-48486f4f3ae9.opus": {
-      "sha256": "48486f4f3ae9fcfe308d11ee934bbb20332a65b41cc7dc545f535f603a7c6e7f",
+    "indivisible/foe-0-base-213974ed92cb.opus": {
+      "sha256": "213974ed92cbba2e04b23abf608da823ff8f9346ba1183481178b3121ab3955b",
       "frames": 483840,
       "channels": 1,
       "bytes": 2630
     },
-    "indivisible/heavy-0-base-9168ef99ee15.opus": {
-      "sha256": "9168ef99ee158226654926802f175acf198c17b58ab566a17d264863c4819809",
+    "indivisible/heavy-0-base-462c9de61b26.opus": {
+      "sha256": "462c9de61b26d92401eb532ff8b6f60ad25d0f2c35dd95d5d932b9bc51857554",
       "frames": 483840,
       "channels": 2,
       "bytes": 2630
     },
-    "indivisible/alarm-0-base-db42fd19daec.opus": {
-      "sha256": "db42fd19daec6f743a9eb525e51cd2e2991703236ea65c2a28a9425a3ab076b5",
+    "indivisible/alarm-0-base-8583c813c06b.opus": {
+      "sha256": "8583c813c06b2690e429b6980a6294effb506b02be179bca6928940bbc0d0015",
       "frames": 483840,
       "channels": 2,
       "bytes": 5113
     },
-    "indivisible/window-0-base-a95d87e8eadc.opus": {
-      "sha256": "a95d87e8eadce03e29fea6d0f8c005df1064f01bfd25de6848648e549005d54d",
+    "indivisible/window-0-base-9b46f67fd1ef.opus": {
+      "sha256": "9b46f67fd1ef6b7d4d7bed4f899442a11c792f24f18a6e6ac69d081198b0cefd",
       "frames": 483840,
       "channels": 2,
       "bytes": 2630
     },
-    "indivisible/hope-0-base-34763c2fe094.opus": {
-      "sha256": "34763c2fe094011689c0d3fd53ad9764e5edf2b23d4ed533b1e51330def796eb",
+    "indivisible/hope-0-base-7c1d1680994b.opus": {
+      "sha256": "7c1d1680994bbcc570a2387e0ac2cc73a79085e0e9f63b1effaa93a2198f48ce",
       "frames": 483840,
       "channels": 2,
       "bytes": 5601
     },
-    "indivisible/approach-0-base-eb2ba1a5daa2.opus": {
-      "sha256": "eb2ba1a5daa242fa776c7c9adc0f7ec2ca602dc70b1fb88559684015b293cc95",
+    "indivisible/approach-0-base-6f9ca334d16f.opus": {
+      "sha256": "6f9ca334d16f9310a83f7b42074aa4144ce3db20f06baac3b5d622e79c10d17d",
       "frames": 483840,
       "channels": 2,
       "bytes": 140915
     },
-    "indivisible/fx-0-base-7ae1c4a78802.opus": {
-      "sha256": "7ae1c4a78802bab5c0553f7e69a9b855ca971b7e49fab0a7f1a066374d06bfd4",
+    "indivisible/fx-0-base-6fd015111aec.opus": {
+      "sha256": "6fd015111aec04ae011ffdd55bf9019fc00bf44b9525f6eee1f0487cf71a8cc2",
       "frames": 483840,
       "channels": 2,
       "bytes": 2630
     },
-    "indivisible/kick-1-base-6eae924432dd.opus": {
-      "sha256": "6eae924432ddeb018209466af345c160b3af12e75c95e8f3b2953aba7cb9e05a",
+    "indivisible/kick-1-base-d842e0b8a0db.opus": {
+      "sha256": "d842e0b8a0db265ae5b70cdfdfbaddc461ea14fa255de6a936f47df46e734c8f",
       "frames": 483840,
       "channels": 1,
       "bytes": 236844
     },
-    "indivisible/snare-1-base-ecea355cc2ee.opus": {
-      "sha256": "ecea355cc2eea45a413c944de02c2a1ce25ebea4cc8cb3a12627752c82d6b0d6",
+    "indivisible/snare-1-base-d7fb6b00244f.opus": {
+      "sha256": "d7fb6b00244f0511107ca2eb06b2d54392723621f8b932fe54fedae5e33398e0",
       "frames": 483840,
       "channels": 1,
       "bytes": 114817
     },
-    "indivisible/toms-1-base-83cfa3008198.opus": {
-      "sha256": "83cfa30081985f7a0a80facadc995de232ad69a1da9523ac52e7c0d315ac4bee",
+    "indivisible/toms-1-base-38d43ef378da.opus": {
+      "sha256": "38d43ef378dae688e3dbe62d3915e22b9cdf8bf675976299501def4dab3cda9d",
       "frames": 483840,
       "channels": 2,
       "bytes": 142743
     },
-    "indivisible/break-1-base-f581489f7f86.opus": {
-      "sha256": "f581489f7f86c9a0d8cc2a2c327545ce3a8bf6be79be05bf5f6147a5fd802bc5",
+    "indivisible/break-1-base-d96b7ab451cd.opus": {
+      "sha256": "d96b7ab451cd04ed41ea6c42c73ea9e62420439c56683adbc217ebe13bbf1f09",
       "frames": 483840,
       "channels": 2,
       "bytes": 144779
     },
-    "indivisible/break-1-alt-051a98345377.opus": {
-      "sha256": "051a983453777f3258952f695bef996c1fc1cc0de31dc8c4b69a1ed01f595b07",
+    "indivisible/break-1-alt-2564016377fd.opus": {
+      "sha256": "2564016377fd6b78b2d958acc610f8f2e65d71104160efa85ba99f3cea567ce9",
       "frames": 483840,
       "channels": 2,
       "bytes": 136440
     },
-    "indivisible/sub-1-base-69f9c03008cd.opus": {
-      "sha256": "69f9c03008cd46107b10cd5fc15230451d25e88db45534498391a53de3d7071c",
+    "indivisible/sub-1-base-dea895ba27ff.opus": {
+      "sha256": "dea895ba27ffa858a49108d2e0c3129ac93db5a10c2e7f3a48d042af16fc3ed3",
       "frames": 483840,
       "channels": 1,
       "bytes": 259236
     },
-    "indivisible/drive-1-roll-93b86aa89776.opus": {
-      "sha256": "93b86aa897762f93c85bdf7641ed42cd4dd2fffd3820c8de7e42792b707c7f38",
+    "indivisible/drive-1-roll-45c1bb18a18a.opus": {
+      "sha256": "45c1bb18a18a21aa12ca7b216a915d97dac67d1b9d216cbf85605880fe0fa9e4",
       "frames": 483840,
       "channels": 1,
-      "bytes": 243101
+      "bytes": 217245
     },
-    "indivisible/drive-1-reese-c6c642c845f6.opus": {
-      "sha256": "c6c642c845f694171b89e1eeb522f41403763549e3f2bd1ded5cf8b0826d1d46",
+    "indivisible/drive-1-reese-bdc89d2197d8.opus": {
+      "sha256": "bdc89d2197d8de2c4ab1187ad55baf542622bfc3ccc8704da613585e5faf7301",
       "frames": 483840,
       "channels": 1,
-      "bytes": 214211
+      "bytes": 214110
     },
-    "indivisible/choir-1-base-294d03308652.opus": {
-      "sha256": "294d033086529a72acc7a1c29b4c5f61ff37ee98f4f00c981f4740cd40d87ab8",
+    "indivisible/choir-1-base-fe1112d5378d.opus": {
+      "sha256": "fe1112d5378d8808edc049aa49d5d62cc8f369f22327a32f1667ee72b362fd82",
       "frames": 483840,
       "channels": 2,
-      "bytes": 151899
+      "bytes": 144843
     },
-    "indivisible/strings-1-base-1e00f4935dc3.opus": {
-      "sha256": "1e00f4935dc370fcc83e1ce3d9bdc72544e4bddf086507889d7cb5189c366a82",
+    "indivisible/strings-1-base-5295c9a28315.opus": {
+      "sha256": "5295c9a28315188f7043d0f81cd393f2f4486d654533ca5d7d0b36f28cd127b9",
       "frames": 483840,
       "channels": 2,
       "bytes": 197894
     },
-    "indivisible/strings-1-turn-4467a4cc435b.opus": {
-      "sha256": "4467a4cc435ba013a51a35c7b2207aec01cdca590d249eb3ab709998f680cc19",
+    "indivisible/strings-1-turn-d6f18bcf0f3c.opus": {
+      "sha256": "d6f18bcf0f3ca9558c8f06996a485fdd8cf7096fc3fd57679e2b21d173bff02b",
       "frames": 483840,
       "channels": 2,
       "bytes": 201487
     },
-    "indivisible/hero-1-base-4b64dc3db849.opus": {
-      "sha256": "4b64dc3db84963a3d15a121cc954a7b48dcbddda6c94861cb837e2e4a15161e4",
+    "indivisible/hero-1-base-b9d15e66b42c.opus": {
+      "sha256": "b9d15e66b42ccddb8e864f1e22fdbd5be14be079f680ff248965c390f1b1bd3c",
       "frames": 483840,
       "channels": 2,
-      "bytes": 54668
+      "bytes": 59008
     },
-    "indivisible/hero-1-vary-962e0abac3dc.opus": {
-      "sha256": "962e0abac3dc11555218faea5855dd9bffcbb7c74f92b510f429961975965d5e",
+    "indivisible/hero-1-vary-83e386325608.opus": {
+      "sha256": "83e386325608292fbdb85cbf1d4cb398cf27cec696214f31e139a7068ef9701a",
       "frames": 483840,
       "channels": 2,
-      "bytes": 50391
+      "bytes": 53038
     },
-    "indivisible/hero-1-harmony-de148950167d.opus": {
-      "sha256": "de148950167d3963329a6892f03e65d2c885c7e7849a3304a521fa38a49fa484",
+    "indivisible/hero-1-harmony-4451fa4746a6.opus": {
+      "sha256": "4451fa4746a6627d41b0b64824d748ef09e3ae7973fe293036c5df9636028bc5",
       "frames": 483840,
       "channels": 2,
-      "bytes": 55537
+      "bytes": 61046
     },
-    "indivisible/foe-1-base-523176c856e1.opus": {
-      "sha256": "523176c856e1db337489858494d1400d1e20c0494b2b282e1f5af596873cdc83",
+    "indivisible/foe-1-base-cb3b1d47f11f.opus": {
+      "sha256": "cb3b1d47f11fc7aa4e9337aa3fd4e5f1ed7063a245e8990fb30f6efb936323a6",
       "frames": 483840,
       "channels": 1,
       "bytes": 172755
     },
-    "indivisible/heavy-1-base-88ad45e63038.opus": {
-      "sha256": "88ad45e630386da5e9b385c441eb67b2ca4d15b5d898b402f4d8968245bb996c",
+    "indivisible/heavy-1-base-0154842c02a8.opus": {
+      "sha256": "0154842c02a88a027880becd7d02b9249a4b8ee74fc3000d9ef409452a7565b4",
       "frames": 483840,
       "channels": 2,
-      "bytes": 30410
+      "bytes": 32677
     },
-    "indivisible/alarm-1-base-df85a516fe97.opus": {
-      "sha256": "df85a516fe97e9e4294a7f9804f41f1a9862e9cf4cf3996096d69a0ef7c5d47c",
+    "indivisible/alarm-1-base-a7aeddd32ec6.opus": {
+      "sha256": "a7aeddd32ec66ed64266f968834a63680b71a3a55485744f6f220b7d7319e21f",
       "frames": 483840,
       "channels": 2,
       "bytes": 141239
     },
-    "indivisible/window-1-base-2fae5f974aa9.opus": {
-      "sha256": "2fae5f974aa9e56ac83c1e47e59800613147b9c764cecf1ad3d994e81d84e650",
+    "indivisible/window-1-base-2f4f2ad3f3a3.opus": {
+      "sha256": "2f4f2ad3f3a38cbbdbedcc87fe7b9fe6203f858459841d1ea2738dcd241744dc",
       "frames": 483840,
       "channels": 2,
       "bytes": 138672
     },
-    "indivisible/hope-1-base-3a105320443b.opus": {
-      "sha256": "3a105320443b42ca161dda05f2547b77090d12ee702792268bd177902f39030c",
+    "indivisible/hope-1-base-db8ff232999e.opus": {
+      "sha256": "db8ff232999e6fe469cf868c18561bd1f28550b7c135afd646fbfb59081cfe2b",
       "frames": 483840,
       "channels": 2,
       "bytes": 19866
     },
-    "indivisible/approach-1-base-58cddd987b68.opus": {
-      "sha256": "58cddd987b686144e7ee77d705936d993226e7d38312411ff8acd00423364319",
+    "indivisible/approach-1-base-89840929ddd7.opus": {
+      "sha256": "89840929ddd722ccff3653a11b5fd8a0819d1148c39e8d4bccf20cc5f01ceb97",
       "frames": 483840,
       "channels": 2,
       "bytes": 37896
     },
-    "indivisible/fx-1-base-9b8ee68047de.opus": {
-      "sha256": "9b8ee68047dea52c9df9c8ea8e22307b506e3f131e35809db97b5d537cff8a12",
+    "indivisible/fx-1-base-2b62edc7488e.opus": {
+      "sha256": "2b62edc7488ea5dfa1f3022d6825e9521254ab1401dc1678d7363476882578da",
       "frames": 483840,
       "channels": 2,
       "bytes": 78839
     },
-    "indivisible/kick-2-base-e058b1a15e52.opus": {
-      "sha256": "e058b1a15e52ebb94ad3e7f29a923af9e61a46309c2102d62ff229a5f127b9fb",
+    "indivisible/kick-2-base-17977f13e891.opus": {
+      "sha256": "17977f13e8910d09945cbc8831b7fe9ff79718ac37163a0cf8a52e023dec55d5",
       "frames": 483840,
       "channels": 1,
       "bytes": 236844
     },
-    "indivisible/snare-2-base-7e59136dd215.opus": {
-      "sha256": "7e59136dd215d9fdfc242484019551b17fa22eb8e4be3ec42e2733e8d1f6d6ce",
+    "indivisible/snare-2-base-f4b8ba37d3cd.opus": {
+      "sha256": "f4b8ba37d3cd0a0d9fa9d49a0ff594ba2788293a300d465830b71eef9f4eaa53",
       "frames": 483840,
       "channels": 1,
       "bytes": 118480
     },
-    "indivisible/toms-2-base-3b241d30b6fc.opus": {
-      "sha256": "3b241d30b6fc1ccac0b03bc695b3d0eb649a1d6b26222268dc53e1296e212766",
+    "indivisible/toms-2-base-569e21ebf19b.opus": {
+      "sha256": "569e21ebf19b563e1d9b88075f505d51352e4a9c7c1c3ca9e1b4e199eda35527",
       "frames": 483840,
       "channels": 2,
       "bytes": 109445
     },
-    "indivisible/break-2-base-ea6614a00b91.opus": {
-      "sha256": "ea6614a00b91ad66c82ed4b817259875e2b7c82ce711479970aba5667386a6c9",
+    "indivisible/break-2-base-61979a060aa7.opus": {
+      "sha256": "61979a060aa7ad5a33c8c96e3709c18e24026721428edeca559a6abc25bcf089",
       "frames": 483840,
       "channels": 2,
       "bytes": 144510
     },
-    "indivisible/break-2-alt-742015dcbc40.opus": {
-      "sha256": "742015dcbc40278345bdb74bd219bdaeaedac471db2e90637d5646b2f25d12c9",
+    "indivisible/break-2-alt-f8937f5ba247.opus": {
+      "sha256": "f8937f5ba2478225a2e29fc563b7c055adeb4c7dd01507296e4f5a813fbde0a9",
       "frames": 483840,
       "channels": 2,
       "bytes": 136269
     },
-    "indivisible/sub-2-base-a0b931fa69c3.opus": {
-      "sha256": "a0b931fa69c3021e11134398fa3225849ebd38fa666dfcae6a372dafa4a150a3",
+    "indivisible/sub-2-base-93965f0dbed4.opus": {
+      "sha256": "93965f0dbed4b796663ea036c2f8e2e707626e0ff8b4cd33d25c12c69e192f48",
       "frames": 483840,
       "channels": 1,
       "bytes": 261939
     },
-    "indivisible/drive-2-roll-6e110584f9c5.opus": {
-      "sha256": "6e110584f9c5cc49bffa00ac2fa9d8ddb57acd9f90041d5d7d144e2c3c912c59",
+    "indivisible/drive-2-roll-0ffb2a2448a5.opus": {
+      "sha256": "0ffb2a2448a50f6a72b0a689ceb3547fd27a6621c892df29928d93fabbccf01c",
       "frames": 483840,
       "channels": 1,
-      "bytes": 243700
+      "bytes": 228644
     },
-    "indivisible/drive-2-reese-fff54076dc7c.opus": {
-      "sha256": "fff54076dc7cb4a4ef83f4d9d900f840f0f8a3558909a351f1fd839b0033f280",
+    "indivisible/drive-2-reese-1a5c9c8fb5da.opus": {
+      "sha256": "1a5c9c8fb5dadb83847173bdd499571401d2faa51cce76d0ac82cda3957f3ba2",
       "frames": 483840,
       "channels": 1,
-      "bytes": 219687
+      "bytes": 219529
     },
-    "indivisible/choir-2-base-c68ead0569a2.opus": {
-      "sha256": "c68ead0569a24ecfb172bdd81f2bacb9ecc2f1b909abde64821f9be485cd39c9",
+    "indivisible/choir-2-base-6e17ae1bf9ba.opus": {
+      "sha256": "6e17ae1bf9ba434476a814f82def6fed723f0f6f6ae89e2ae91b9300ed629754",
       "frames": 483840,
       "channels": 2,
-      "bytes": 150655
+      "bytes": 155421
     },
-    "indivisible/strings-2-base-11eafcad0822.opus": {
-      "sha256": "11eafcad0822bd37b85f386afe65e2e9f48bfb2cdff9111e24aa8205504fa93b",
+    "indivisible/strings-2-base-37d82d72ebdb.opus": {
+      "sha256": "37d82d72ebdbdde153fc3f1c4948bc76342347e95981e2baeedc273417a74a34",
       "frames": 483840,
       "channels": 2,
       "bytes": 197833
     },
-    "indivisible/strings-2-turn-e19894cf5a0a.opus": {
-      "sha256": "e19894cf5a0ae0df7f109ab29b562ce8c0ed994f54466bc64c74e10bcea5cee1",
+    "indivisible/strings-2-turn-098b64287166.opus": {
+      "sha256": "098b642871665ec257827d90429158a5db95fb365f95ec444f3c6d9fb8781d2d",
       "frames": 483840,
       "channels": 2,
       "bytes": 202046
     },
-    "indivisible/hero-2-base-aabd42f42584.opus": {
-      "sha256": "aabd42f4258474e0068c95d88fbd18755cc8c4b0dcdadf93b41f9a66097e2a4b",
+    "indivisible/hero-2-base-828ac408d9c5.opus": {
+      "sha256": "828ac408d9c5b12ce63ae14e788a679d8763febe98f575ee3bf60cbec4dcf70b",
       "frames": 483840,
       "channels": 2,
-      "bytes": 172891
+      "bytes": 171331
     },
-    "indivisible/hero-2-vary-4ff5d1446b2c.opus": {
-      "sha256": "4ff5d1446b2c2b982befca2dd2c4fef9408e85383dad7b5b6377efb0cb0c1453",
+    "indivisible/hero-2-vary-447f5e67c07e.opus": {
+      "sha256": "447f5e67c07ebc55538845e6e29ee60f9374c6bc011b2668dc73e70474a84693",
       "frames": 483840,
       "channels": 2,
-      "bytes": 172620
+      "bytes": 171067
     },
-    "indivisible/hero-2-harmony-47173fe49cdd.opus": {
-      "sha256": "47173fe49cddee054bdd9837fff293a3a4f3c9919d8b29cf6a07864fefa0335f",
+    "indivisible/hero-2-harmony-85c56a4cc3e7.opus": {
+      "sha256": "85c56a4cc3e7412fdc8b6b523f2629f5fdc3ee1b3145ce05cb094256042cbddb",
       "frames": 483840,
       "channels": 2,
-      "bytes": 166925
+      "bytes": 164521
     },
-    "indivisible/foe-2-base-39f0f6d338d9.opus": {
-      "sha256": "39f0f6d338d974f90635931d10b05f3688166d2a71f8c2497a19938441fe3607",
+    "indivisible/foe-2-base-39976987b7c3.opus": {
+      "sha256": "39976987b7c3d8be2e47e26519dda24a14fafa364af4d385fff418409c30c6be",
       "frames": 483840,
       "channels": 1,
       "bytes": 106293
     },
-    "indivisible/heavy-2-base-830d9a5b421f.opus": {
-      "sha256": "830d9a5b421f1b3b7864675b60d238494f4ff752e48a48590f7b837aa122d441",
+    "indivisible/heavy-2-base-ac8245e58891.opus": {
+      "sha256": "ac8245e5889142e37a76dd8709fe513c998a6f5365da07fe97164f90bc24b6a7",
       "frames": 483840,
       "channels": 2,
-      "bytes": 162824
+      "bytes": 158060
     },
-    "indivisible/alarm-2-base-6ccf171f13ff.opus": {
-      "sha256": "6ccf171f13ffd3e719f61c9b13b92a8d296f59d9eed5ee3bdfd73ff921de9385",
+    "indivisible/alarm-2-base-aa1bf34ecc7d.opus": {
+      "sha256": "aa1bf34ecc7d59854c62a0e37abfcef34e10a958c18a396022ce64a2ce99af2f",
       "frames": 483840,
       "channels": 2,
       "bytes": 141236
     },
-    "indivisible/window-2-base-4f107fb11b75.opus": {
-      "sha256": "4f107fb11b75e20a58f5c74a1ead599645d3ec32461dedb63903fef95574688e",
+    "indivisible/window-2-base-aaf6d86613cd.opus": {
+      "sha256": "aaf6d86613cd9979d87fcfddc70c697f14cea335f371bca39d7064f35210d6b8",
       "frames": 483840,
       "channels": 2,
       "bytes": 138237
     },
-    "indivisible/hope-2-base-1372b6161c0d.opus": {
-      "sha256": "1372b6161c0d282a4979b2304e60fec7cce51478b362c05827d6a65364af60c6",
+    "indivisible/hope-2-base-381ac8a73d74.opus": {
+      "sha256": "381ac8a73d74ee9a898afbdc69a20c790893bf1fcd7c2774dc229af0d2a1e7e4",
       "frames": 483840,
       "channels": 2,
       "bytes": 200148
     },
-    "indivisible/approach-2-base-adf94bd56de2.opus": {
-      "sha256": "adf94bd56de2736c6be6ba50e0f5e42017966d5978e42d3324f77c979c9ed552",
+    "indivisible/approach-2-base-1a4e7888976a.opus": {
+      "sha256": "1a4e7888976ab1fda30644d14ddea08b027bbd7b99ba8dd4006080fdf3515ff8",
       "frames": 483840,
       "channels": 2,
       "bytes": 2630
     },
-    "indivisible/fx-2-base-a79e133c25e7.opus": {
-      "sha256": "a79e133c25e796811e977fd6c6f9a70c2b53c679bf10c82c42ba40ad657e8987",
+    "indivisible/fx-2-base-69cc11ad567a.opus": {
+      "sha256": "69cc11ad567a94c7def01bf71658f610aef1c6d324bde1ca36e3943071890563",
       "frames": 483840,
       "channels": 2,
       "bytes": 49655
     },
-    "indivisible/kick-3-base-ff3290d67776.opus": {
-      "sha256": "ff3290d677765a1b0177ec853d65bff42bb485061670eb1daa7ba6a950a8d9b4",
+    "indivisible/kick-3-base-c03648fbfbab.opus": {
+      "sha256": "c03648fbfbabaf599c8fac7aece340b7fcb7df73ef4c09222a5090ba66880df7",
       "frames": 483840,
       "channels": 1,
       "bytes": 247648
     },
-    "indivisible/snare-3-base-45c1c9a6b820.opus": {
-      "sha256": "45c1c9a6b820e2f58c84867947d37b60220cc1099038556786b27f414ae3e74a",
+    "indivisible/snare-3-base-b2ebb209611b.opus": {
+      "sha256": "b2ebb209611b22582444d6805882594f0c45a1fe8c0e8aba1b2a4cac722b1c47",
       "frames": 483840,
       "channels": 1,
       "bytes": 118480
     },
-    "indivisible/toms-3-base-fb47765ec2c1.opus": {
-      "sha256": "fb47765ec2c1157eca9ef9f8d1f8ba5e29d43b422ff7adf5227dc56427f0a9e1",
+    "indivisible/toms-3-base-a2a3b9429f53.opus": {
+      "sha256": "a2a3b9429f53f8c60a1ef2428fd4b701dca8add7eb2e661fd94b90b872d15b8d",
       "frames": 483840,
       "channels": 2,
       "bytes": 11734
     },
-    "indivisible/break-3-base-2e27363584cb.opus": {
-      "sha256": "2e27363584cbe2cd4fe847f03ed03a24d6ad28b20aa2d9d002732ea1842fc561",
+    "indivisible/break-3-base-37a108dd6838.opus": {
+      "sha256": "37a108dd683835899b611a2157f6e59b31a0da60bbc77ad333de0857fb1e55a5",
       "frames": 483840,
       "channels": 2,
       "bytes": 144510
     },
-    "indivisible/break-3-alt-305379b6df20.opus": {
-      "sha256": "305379b6df20715e0b75ba894d3ca8740001ff2ff20eb725be264fb2f35e47aa",
+    "indivisible/break-3-alt-c5a7e1f8c86d.opus": {
+      "sha256": "c5a7e1f8c86d99b32efda0de83b63bf7c2b62105f383fe19fcdd9db65004ecb7",
       "frames": 483840,
       "channels": 2,
       "bytes": 136269
     },
-    "indivisible/sub-3-base-2693be9f994d.opus": {
-      "sha256": "2693be9f994d35460bf4c12f6ab29b948e1143de7825b57081356f17cafcfb5c",
+    "indivisible/sub-3-base-320335fba8e0.opus": {
+      "sha256": "320335fba8e0ccb658772300b357c88b6f6a435a84dc22454b96c7ad13e15d0d",
       "frames": 483840,
       "channels": 1,
       "bytes": 259024
     },
-    "indivisible/drive-3-roll-ba88699cccb5.opus": {
-      "sha256": "ba88699cccb57aaec5fec8d38f994015d096da45a0d97f040cf94b78a054153f",
+    "indivisible/drive-3-roll-ec2470996eb3.opus": {
+      "sha256": "ec2470996eb3dbbbd02b994961cea3cb6b37aa2925adef5d1467df5aa8ce1b15",
       "frames": 483840,
       "channels": 1,
-      "bytes": 243292
+      "bytes": 215812
     },
-    "indivisible/drive-3-reese-2aaf6ed7c0ff.opus": {
-      "sha256": "2aaf6ed7c0ff456e8c55b1cac9b067c4c4adafcfabedbbae8e06f88d5982a435",
+    "indivisible/drive-3-reese-c482e3636ad7.opus": {
+      "sha256": "c482e3636ad75a54d28f846a0fd02c152d5c3fb4bf985e692811f33cbd1e286e",
       "frames": 483840,
       "channels": 1,
-      "bytes": 213806
+      "bytes": 213716
     },
-    "indivisible/choir-3-base-95eda30a88fc.opus": {
-      "sha256": "95eda30a88fc1fcf5b8923c3692e597c3ff6a18a723ee228941fcaceacb701ea",
+    "indivisible/choir-3-base-456f37992d4d.opus": {
+      "sha256": "456f37992d4dd6cd6621aaf3b5c97e470510203eb274393dd3d00c33b98f7269",
       "frames": 483840,
       "channels": 2,
-      "bytes": 145924
+      "bytes": 147735
     },
-    "indivisible/strings-3-base-81832f68bc8c.opus": {
-      "sha256": "81832f68bc8c6065eb69235305a53d61c6c33b7609dde5da05f009cbf4b50793",
+    "indivisible/strings-3-base-e8050ef99bff.opus": {
+      "sha256": "e8050ef99bff192a492978c1533e2bc6cfe2766ec5da9abb1568d13a7ffcd1a6",
       "frames": 483840,
       "channels": 2,
       "bytes": 195879
     },
-    "indivisible/strings-3-turn-97622a5ce661.opus": {
-      "sha256": "97622a5ce661ed19cea45567f737cdb89a72a85c2231231ec057baed47b6090e",
+    "indivisible/strings-3-turn-8584545dd850.opus": {
+      "sha256": "8584545dd850935433070f351b1a675b40fb70b381a3c3642933507a2ba49ce0",
       "frames": 483840,
       "channels": 2,
       "bytes": 199609
     },
-    "indivisible/hero-3-base-25c0235f3805.opus": {
-      "sha256": "25c0235f38057b39e693e20d65ab3e5fcfdbd1d0c3df4b87188de9d1a9cac7ee",
+    "indivisible/hero-3-base-4ea16e4dd47d.opus": {
+      "sha256": "4ea16e4dd47d1c2244a3506a331f8e102419786768423240948a788704e9badd",
       "frames": 483840,
       "channels": 2,
-      "bytes": 62540
+      "bytes": 64263
     },
-    "indivisible/hero-3-vary-154d45f7bc2e.opus": {
-      "sha256": "154d45f7bc2ecaf19eae0a2b6f7245a6fa6568c767b3b9d4edb9fb31f4eadd38",
+    "indivisible/hero-3-vary-652b1d4fae12.opus": {
+      "sha256": "652b1d4fae12f95267972a286a2aa6194f6fe7f77fb64bc4a4eb67436d4f646e",
       "frames": 483840,
       "channels": 2,
-      "bytes": 60969
+      "bytes": 63550
     },
-    "indivisible/hero-3-harmony-29a0105eca88.opus": {
-      "sha256": "29a0105eca882ca808bce1976764c2c04c50adc333e44914a069ace19c182327",
+    "indivisible/hero-3-harmony-44a370ea5998.opus": {
+      "sha256": "44a370ea59984d8cf105affe2349aa2dca08da3065fe5e285f449bdaa36d0420",
       "frames": 483840,
       "channels": 2,
-      "bytes": 61463
+      "bytes": 65352
     },
-    "indivisible/foe-3-base-a4f2a409e097.opus": {
-      "sha256": "a4f2a409e0972d687ee5d3c3bbb44c971bb436ac5571cffad38bcf0646c21c83",
+    "indivisible/foe-3-base-596382300305.opus": {
+      "sha256": "5963823003053b6000ac8d9bae3f6a218435cb82f853deb89fe53b6055145298",
       "frames": 483840,
       "channels": 1,
       "bytes": 177452
     },
-    "indivisible/heavy-3-base-11f77a8d5de2.opus": {
-      "sha256": "11f77a8d5de214ab86f706a3aefd94f30a2f093750b086b9cee0910e9db660b9",
+    "indivisible/heavy-3-base-73fa9cf218a8.opus": {
+      "sha256": "73fa9cf218a8f7122a869473d225fa8bb7d51ee9c947d41d6fbdf2dda2989deb",
       "frames": 483840,
       "channels": 2,
-      "bytes": 34090
+      "bytes": 32429
     },
-    "indivisible/alarm-3-base-2066361b720a.opus": {
-      "sha256": "2066361b720af58e7037d7cee983e7089dd4914b20b9cbb6c44c7ff200020af5",
+    "indivisible/alarm-3-base-8f5faec3abca.opus": {
+      "sha256": "8f5faec3abcaced1a0d7ba5883162ab6c0eb4b75242dc818ee9dd11d7c5c0fdd",
       "frames": 483840,
       "channels": 2,
       "bytes": 141239
     },
-    "indivisible/window-3-base-9cf55bb4cb08.opus": {
-      "sha256": "9cf55bb4cb08d088f0620860933693ee0f4083b8ea0f3a19a7f78439328c62d8",
+    "indivisible/window-3-base-997ded6c514c.opus": {
+      "sha256": "997ded6c514c5a4b377d33ef92265a5284a908d9ed2c3a67068fb91561379470",
       "frames": 483840,
       "channels": 2,
       "bytes": 136011
     },
-    "indivisible/hope-3-base-effe3b2dcfe1.opus": {
-      "sha256": "effe3b2dcfe108ab33ad98f8b0ffbf56a7131cfd527966a11a38a9f9bf4d53a1",
+    "indivisible/hope-3-base-1643595c721a.opus": {
+      "sha256": "1643595c721aba6f3eaf458171a07e567e77d3e5637f130ba9b554113c75887f",
       "frames": 483840,
       "channels": 2,
       "bytes": 198911
     },
-    "indivisible/approach-3-base-1ddff6cca7dd.opus": {
-      "sha256": "1ddff6cca7dde77d20c3d5896caaee5351d8ea13718c9fadf0a864551727b81a",
+    "indivisible/approach-3-base-2e322e3e48d2.opus": {
+      "sha256": "2e322e3e48d260183554b657bb7b68f8e4311d6ffb57fbe865edc16c35ee378e",
       "frames": 483840,
       "channels": 2,
       "bytes": 2630
     },
-    "indivisible/fx-3-base-e852173fb388.opus": {
-      "sha256": "e852173fb3889b38e028c5950c3f494a2418b884ab2e4c04798239d02cfe608f",
+    "indivisible/fx-3-base-6c88c1ba78cf.opus": {
+      "sha256": "6c88c1ba78cfdbc9bf9a236330abfac87b2ff695e0afb48510ff4fc067dfc7aa",
       "frames": 483840,
       "channels": 2,
       "bytes": 50905
     },
-    "indivisible/kick-4-base-bbfd69defbbc.opus": {
-      "sha256": "bbfd69defbbcd42547cd87e5cffe4f8fffca99d0ad6af3f11b4a7f83ecf2098c",
+    "indivisible/kick-4-base-f5ea21711ad5.opus": {
+      "sha256": "f5ea21711ad548345a44145cf9d27739b1bc9941bfff9e33fb4b5076bba874d1",
       "frames": 483840,
       "channels": 1,
       "bytes": 141181
     },
-    "indivisible/snare-4-base-d1103e60e8d1.opus": {
-      "sha256": "d1103e60e8d1d0e6b1d6fc09d30f937ff164fb990365a52aa857a6cd3656f058",
+    "indivisible/snare-4-base-262619e7307f.opus": {
+      "sha256": "262619e7307fe6be01a41327d78a2f21f85bf5a550afa750bf57bae3b7632503",
       "frames": 483840,
       "channels": 1,
       "bytes": 116733
     },
-    "indivisible/toms-4-base-453f21161547.opus": {
-      "sha256": "453f2116154777fc14ff438094b2c4a6b73cf54e9e47fca4263dfc33d841354d",
+    "indivisible/toms-4-base-00cd42e5ef81.opus": {
+      "sha256": "00cd42e5ef81a490618ed32667e47a3b6459a6469d285a99ef4a0fb04853fe3f",
       "frames": 483840,
       "channels": 2,
       "bytes": 127565
     },
-    "indivisible/break-4-base-acb1f5700e07.opus": {
-      "sha256": "acb1f5700e079a4a6d0d1883007381726ce7f59b4dcfb571068cc148be9e6a09",
+    "indivisible/break-4-base-c8215b5fbca4.opus": {
+      "sha256": "c8215b5fbca4ddcb5cfef3962d862fa6834452fc197c0a5d0505d94c74cabe4c",
       "frames": 483840,
       "channels": 2,
       "bytes": 13113
     },
-    "indivisible/break-4-alt-c5b82ce220f5.opus": {
-      "sha256": "c5b82ce220f5525dc763ce7a994854e4101bb739e61e5c9d7d17782bf17c8e6d",
+    "indivisible/break-4-alt-de2721d0fb2f.opus": {
+      "sha256": "de2721d0fb2f26ba4f9a5a88a91c733d6d429334885cef784a94c27468fee40c",
       "frames": 483840,
       "channels": 2,
       "bytes": 13146
     },
-    "indivisible/sub-4-base-7083b8ac5669.opus": {
-      "sha256": "7083b8ac5669d1979e3b9a4b247f94e237c91b946c721ab7036b4ffefc4c376c",
+    "indivisible/sub-4-base-c38447f104c8.opus": {
+      "sha256": "c38447f104c8644c6114604c229431e0c915936b974308f2df00e8d6f649c4b2",
       "frames": 483840,
       "channels": 1,
       "bytes": 255954
     },
-    "indivisible/drive-4-roll-988c56dbcd9d.opus": {
-      "sha256": "988c56dbcd9dcb74bfdeaa4f5fe4b001340a9d360d3cdc81f2c2ccc274bc547f",
+    "indivisible/drive-4-roll-f5b1320f312b.opus": {
+      "sha256": "f5b1320f312b4dc28ede14846a086eb8a2746888bb36f9eddfa864c05586ad56",
       "frames": 483840,
       "channels": 1,
-      "bytes": 205786
+      "bytes": 204315
     },
-    "indivisible/drive-4-reese-b7950f01d3d7.opus": {
-      "sha256": "b7950f01d3d7a72b442033475661fd09cf0b35468dddc28b50d41ce8c4b10b25",
+    "indivisible/drive-4-reese-e8171e4bbd78.opus": {
+      "sha256": "e8171e4bbd78108d8ef6bb4e908a333306bbfc254128d1b35244694a499b044c",
       "frames": 483840,
       "channels": 1,
-      "bytes": 205809
+      "bytes": 205771
     },
-    "indivisible/choir-4-base-97f2950176a5.opus": {
-      "sha256": "97f2950176a519389cd3b40242551d92c76c80c1385eb313357bb4e263860d35",
+    "indivisible/choir-4-base-1e50d9e1603f.opus": {
+      "sha256": "1e50d9e1603f3e0450a4ad4e9793afff9d1523266a62974ca3c9a7219413c9a7",
       "frames": 483840,
       "channels": 2,
-      "bytes": 147405
+      "bytes": 153253
     },
-    "indivisible/strings-4-base-7faf8261a9fe.opus": {
-      "sha256": "7faf8261a9fe844ad3e453d8f237cc8b249e45c27212c573cf53bf0117f2e845",
+    "indivisible/strings-4-base-8583f1d2a788.opus": {
+      "sha256": "8583f1d2a788395a377c2ef16cbb53e9e648821a42762eacdffe53ff128c85bc",
       "frames": 483840,
       "channels": 2,
       "bytes": 191849
     },
-    "indivisible/strings-4-turn-348cb7ff1e78.opus": {
-      "sha256": "348cb7ff1e7843d446703a4def48d478529c624e950ac2c40f0e65ec7937e19c",
+    "indivisible/strings-4-turn-0324df1a4aff.opus": {
+      "sha256": "0324df1a4aff7c8bad5561fe90797d9dc90d20d0b1e18673083e3651bd420672",
       "frames": 483840,
       "channels": 2,
       "bytes": 191704
     },
-    "indivisible/hero-4-base-c28cc6f3e13a.opus": {
-      "sha256": "c28cc6f3e13aebb2b76ba56eb41f00de03287c3f554f18ad7a408c1ba0b46f0e",
+    "indivisible/hero-4-base-c26fadf30b23.opus": {
+      "sha256": "c26fadf30b2321d88376acbc944db87765ced5ef69323c320e70a1d451cde65b",
       "frames": 483840,
       "channels": 2,
-      "bytes": 177596
+      "bytes": 173435
     },
-    "indivisible/hero-4-vary-d6b2f189ce4c.opus": {
-      "sha256": "d6b2f189ce4cd874a963121a2e5d8418f2ee66b092fb4bd8106c35c16c663a12",
+    "indivisible/hero-4-vary-6d479df26219.opus": {
+      "sha256": "6d479df26219b2276f983f57e0e2ae3ec2017e90b42aba40d0b6a7271a9a7997",
       "frames": 483840,
       "channels": 2,
-      "bytes": 177596
+      "bytes": 173436
     },
-    "indivisible/hero-4-harmony-fa76a022c6fa.opus": {
-      "sha256": "fa76a022c6fad522b96aa5bddb1cf9c83aabb8055a25d59c1000fad7244f3ca4",
+    "indivisible/hero-4-harmony-6eac6956605e.opus": {
+      "sha256": "6eac6956605ea1c7ccefce584a1b66ae3927894d5c6e89f43bed3ea0125319c2",
       "frames": 483840,
       "channels": 2,
-      "bytes": 177513
+      "bytes": 174829
     },
-    "indivisible/foe-4-base-9afd2e88e85a.opus": {
-      "sha256": "9afd2e88e85a2c38b351f0d7f77d01ba3600b36974897a23877edc3a4a85e662",
+    "indivisible/foe-4-base-9846d78f5293.opus": {
+      "sha256": "9846d78f52938d000085328d43b9b37bc6f2c516005c552f42cab7196ae2c073",
       "frames": 483840,
       "channels": 1,
       "bytes": 167279
     },
-    "indivisible/heavy-4-base-543ff2c2040f.opus": {
-      "sha256": "543ff2c2040f504bd667b8b00135f56aa0ef0ead58627c92600513807387ac98",
+    "indivisible/heavy-4-base-636dab784ff5.opus": {
+      "sha256": "636dab784ff5367ebe0ce1a1b4803e00395af23152cc3c9cfae9e33c8f236402",
       "frames": 483840,
       "channels": 2,
       "bytes": 2630
     },
-    "indivisible/alarm-4-base-e83d69c734ae.opus": {
-      "sha256": "e83d69c734ae6440cf90f7a412b11f3b03293d89b519c09f7e18a3284d4a0ff9",
+    "indivisible/alarm-4-base-a9b9796db520.opus": {
+      "sha256": "a9b9796db520d6e7402047245f1b436e88f7e40b1494e86b7062b780335dbac8",
       "frames": 483840,
       "channels": 2,
       "bytes": 141235
     },
-    "indivisible/window-4-base-8b86cb9b5614.opus": {
-      "sha256": "8b86cb9b5614c65d261c88b9d167da12df3631c5987d145dc4ec0a19cf1bac45",
+    "indivisible/window-4-base-b7e0633089c4.opus": {
+      "sha256": "b7e0633089c4fbfc69231914d4ffb7963e60eae4c5e35ab9b8bb932f51f22ccc",
       "frames": 483840,
       "channels": 2,
       "bytes": 135693
     },
-    "indivisible/hope-4-base-034712e174ad.opus": {
-      "sha256": "034712e174add8e496629d56f68d5788a140642cda77e3614c89756d49d2db36",
+    "indivisible/hope-4-base-848cba81bff5.opus": {
+      "sha256": "848cba81bff5079f97bd200b50271772e25ef33ff4584b553341fabb572311a9",
       "frames": 483840,
       "channels": 2,
       "bytes": 72046
     },
-    "indivisible/approach-4-base-99ede7b88df4.opus": {
-      "sha256": "99ede7b88df44be92b7537d2c03c2d2ed4c3a98a2078a21769f5f18c9a72b74a",
+    "indivisible/approach-4-base-2c907d66f772.opus": {
+      "sha256": "2c907d66f77294e76e4af63c1a63db94cb4cabb2cde858f27092b70c5e3d86a8",
       "frames": 483840,
       "channels": 2,
       "bytes": 2630
     },
-    "indivisible/fx-4-base-662d862447db.opus": {
-      "sha256": "662d862447dbc0aed555f47c8ed62fbeee0f28b7d3683ed7c3fca8182531111e",
+    "indivisible/fx-4-base-c34e62ce1e92.opus": {
+      "sha256": "c34e62ce1e92a84415f1eb15bd4d841a59a47d722d990c472a5c104ab9f6483e",
       "frames": 483840,
       "channels": 2,
       "bytes": 79202
     },
-    "indivisible/kick-5-base-10ab34edc682.opus": {
-      "sha256": "10ab34edc6823d1e92601643b7be151759f61ab5188b08e8ffe18cc7bc7cc3f2",
+    "indivisible/kick-5-base-aae994a91048.opus": {
+      "sha256": "aae994a9104812abd9e896c9d5fea238d5d75ec450fbdd8b04b0fa689f4a0ef7",
       "frames": 483840,
       "channels": 1,
       "bytes": 247648
     },
-    "indivisible/snare-5-base-0a6bc35fd0ae.opus": {
-      "sha256": "0a6bc35fd0ae8e2132c2966aa203a5253a8aaff4769e3eb32c0ec7fcec25a990",
+    "indivisible/snare-5-base-0df99cc36e86.opus": {
+      "sha256": "0df99cc36e864816a4d6c9bd68e42e36fa579a8808dbe032cd93047bb70bce6d",
       "frames": 483840,
       "channels": 1,
       "bytes": 118193
     },
-    "indivisible/toms-5-base-d894a6031dce.opus": {
-      "sha256": "d894a6031dce33f0466aca9a9847c7419754a940e5129776740e2f7b53c41f77",
+    "indivisible/toms-5-base-417790c64a86.opus": {
+      "sha256": "417790c64a8648edfb03dc2607eb77d77c74097c4a33302fb7ddcb82c971e8b7",
       "frames": 483840,
       "channels": 2,
       "bytes": 143234
     },
-    "indivisible/break-5-base-3447a46857f4.opus": {
-      "sha256": "3447a46857f40316cc2ae4939b7fa8fe042648fd7acdbbf5066d5a029c2c7986",
+    "indivisible/break-5-base-5b238a7b1fd5.opus": {
+      "sha256": "5b238a7b1fd581377b347644eb9ab301c35845e064aa2f88b3aea1dc3c14c73f",
       "frames": 483840,
       "channels": 2,
       "bytes": 145145
     },
-    "indivisible/break-5-alt-bc5fad122cef.opus": {
-      "sha256": "bc5fad122cef357623ab2d9e93d3ea837cc22b46b1df972df5ab877c6324da16",
+    "indivisible/break-5-alt-074586109594.opus": {
+      "sha256": "074586109594a862e84d757440c2aa97b6253f750814aea82750fae12b8fc944",
       "frames": 483840,
       "channels": 2,
       "bytes": 137004
     },
-    "indivisible/sub-5-base-be42ff6b24f6.opus": {
-      "sha256": "be42ff6b24f6975d760087dfb68e7e9a5cdcf26670cf14c891882439ec4eeb0c",
+    "indivisible/sub-5-base-b8283bf3f9d8.opus": {
+      "sha256": "b8283bf3f9d8259ef92eb12da241a3a9f02251af15e455f0238fcc7e30bc8f39",
       "frames": 483840,
       "channels": 1,
       "bytes": 258717
     },
-    "indivisible/drive-5-roll-5fcc65af9e16.opus": {
-      "sha256": "5fcc65af9e160617d3c033e9eb3f6c820eb149f3cf3356a776e7c5b694b6c59d",
+    "indivisible/drive-5-roll-2850aa0eef69.opus": {
+      "sha256": "2850aa0eef69d7a2c653d85af7764286595fe483a4a10a34fc88504cfb4a781d",
       "frames": 483840,
       "channels": 1,
-      "bytes": 242345
+      "bytes": 221152
     },
-    "indivisible/drive-5-reese-8e1a9a4949f5.opus": {
-      "sha256": "8e1a9a4949f51f36baac247f8ce5ea4857c287f235f01a16273ba3015a02605f",
+    "indivisible/drive-5-reese-7db79072d413.opus": {
+      "sha256": "7db79072d4133004c497222e8c7a02f169e3696276f6815a8ea4b8b162df5131",
       "frames": 483840,
       "channels": 1,
-      "bytes": 216085
+      "bytes": 215966
     },
-    "indivisible/choir-5-base-959e326d39f8.opus": {
-      "sha256": "959e326d39f8567dd6623ff3b1c6403e845f00b6aaf7d0a498ef6b64e16753a3",
+    "indivisible/choir-5-base-7067f9362bd7.opus": {
+      "sha256": "7067f9362bd755f433521bea931fd63406b9121db9c25cfee329e64f2f2809c6",
       "frames": 483840,
       "channels": 2,
-      "bytes": 158588
+      "bytes": 149318
     },
-    "indivisible/strings-5-base-909ac9730505.opus": {
-      "sha256": "909ac973050546d27b2642e9c1a598f1b71089194afcc544ab3a3adbff109391",
+    "indivisible/strings-5-base-11b4b6c971b0.opus": {
+      "sha256": "11b4b6c971b0f26991813d24e814df2ab103f3fd3e701505b41224061142b2c7",
       "frames": 483840,
       "channels": 2,
       "bytes": 203552
     },
-    "indivisible/strings-5-turn-a89f7120227d.opus": {
-      "sha256": "a89f7120227dd50e506ac65b67731f371e2e27b78170d451f6f9200d0d29d36f",
+    "indivisible/strings-5-turn-e888f75a8548.opus": {
+      "sha256": "e888f75a854834d1def480614048ce96fcd23560e2e1d1263c639ac58ce0fc1d",
       "frames": 483840,
       "channels": 2,
       "bytes": 207394
     },
-    "indivisible/hero-5-base-0c7c4d6c91e0.opus": {
-      "sha256": "0c7c4d6c91e07a1f1b741a13a035f7e8ab1c8ca521ef3e28dc99d7a880559893",
+    "indivisible/hero-5-base-66827057c6dd.opus": {
+      "sha256": "66827057c6dd364ceaf0ebd84af4dda6da2b2be4bb8303855799a7df19732e04",
       "frames": 483840,
       "channels": 2,
-      "bytes": 171653
+      "bytes": 165851
     },
-    "indivisible/hero-5-vary-dc31a256f2c8.opus": {
-      "sha256": "dc31a256f2c8d8c62bed65c104d466ee1616b84fc1d964a85ed8d4667aaaa326",
+    "indivisible/hero-5-vary-0ed369f1e480.opus": {
+      "sha256": "0ed369f1e480fc1093a2ac822f8e12efb40bf57f1bfb20ded77b2e63a731fab2",
       "frames": 483840,
       "channels": 2,
-      "bytes": 170658
+      "bytes": 166566
     },
-    "indivisible/hero-5-harmony-9193dc638fa2.opus": {
-      "sha256": "9193dc638fa2e01c613b4b47088dc0c726f3cc46b13850ce1eff474671e2f14a",
+    "indivisible/hero-5-harmony-92050cc16145.opus": {
+      "sha256": "92050cc1614560453d55a422063fdd4a9418fa68d8b4b099254ee88fa8b81167",
       "frames": 483840,
       "channels": 2,
-      "bytes": 170639
+      "bytes": 165581
     },
-    "indivisible/foe-5-base-cef3182e0170.opus": {
-      "sha256": "cef3182e01703057636198d1e46b8dc1ceee1efaf63517f514c2b2381efb0d71",
+    "indivisible/foe-5-base-999e701aaa65.opus": {
+      "sha256": "999e701aaa65e3279e79cf2f5a42922d866a9ec398123e123cd89238465a763c",
       "frames": 483840,
       "channels": 1,
       "bytes": 122990
     },
-    "indivisible/heavy-5-base-4030a16d848d.opus": {
-      "sha256": "4030a16d848da07bcf2fc4d444c60893e221fa15eb658ce0f56031628ad997d2",
+    "indivisible/heavy-5-base-3ff9f018b753.opus": {
+      "sha256": "3ff9f018b753d8795696799f6268243c9696521b3fd07880dc111ae02b4e7752",
       "frames": 483840,
       "channels": 2,
-      "bytes": 164448
+      "bytes": 158200
     },
-    "indivisible/alarm-5-base-ad74807d396e.opus": {
-      "sha256": "ad74807d396e798d3034ddb8863e8f2d8688582c1ac06bc985e0b03100dcc344",
+    "indivisible/alarm-5-base-6d27fcecb9ff.opus": {
+      "sha256": "6d27fcecb9ff0840d846d1c24eec59998cb8bd6b6b27741e970194034f3afde2",
       "frames": 483840,
       "channels": 2,
       "bytes": 141236
     },
-    "indivisible/window-5-base-3e472fbc8411.opus": {
-      "sha256": "3e472fbc84110bacf11d80b8dcb7188b6def2314a1cfe1c0fa6e0e34afa6e604",
+    "indivisible/window-5-base-45122e2657fd.opus": {
+      "sha256": "45122e2657fd21644dd88f2ec87b16ea2ac16103ef4783196810b7223076a9fd",
       "frames": 483840,
       "channels": 2,
       "bytes": 142068
     },
-    "indivisible/hope-5-base-eff9b449a8b4.opus": {
-      "sha256": "eff9b449a8b40f6f1e9a024ab0f7c5a726e61622be016cbcdfb626ef69859d18",
+    "indivisible/hope-5-base-918479e72826.opus": {
+      "sha256": "918479e728268523a018372348e04b6cd924f496a3d657bf85a2dba996a9fd58",
       "frames": 483840,
       "channels": 2,
       "bytes": 206006
     },
-    "indivisible/approach-5-base-d4cde322a2a7.opus": {
-      "sha256": "d4cde322a2a77e21d9313a7e0fc698111a62de5f7ad8841e80a06fdda1cef950",
+    "indivisible/approach-5-base-77a89083b9c3.opus": {
+      "sha256": "77a89083b9c3930846f14c2f587e35908a3d68bf1b4aa060f45267973e73247f",
       "frames": 483840,
       "channels": 2,
       "bytes": 2630
     },
-    "indivisible/fx-5-base-15702466ed35.opus": {
-      "sha256": "15702466ed35160362ae58eaeac2c767d3c29c0f16581855912e6bea1b0d6a5a",
+    "indivisible/fx-5-base-6d3c742cfe6d.opus": {
+      "sha256": "6d3c742cfe6dd1d9857051270b1b30aa8a50ab3e00b81fac7ae56419901888b7",
       "frames": 483840,
       "channels": 2,
       "bytes": 48666
     },
-    "kaleidoscope/kick-0-base-3a16064c8b55.opus": {
-      "sha256": "3a16064c8b557506aabb994ade46fe6eaf1d33a5e1cc9fbb77e7a68df74306c9",
-      "frames": 588000,
+    "kaleidoscope/kick-0-base-6d2746363cff.opus": {
+      "sha256": "6d2746363cffa073c62dd6f31d9f46eaf13e1a9b404194b8bd2e23cec7a0ed3c",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 319477
+      "bytes": 159500
     },
-    "kaleidoscope/clap-0-base-2c3b3e1c3254.opus": {
-      "sha256": "2c3b3e1c3254f69f46323d471bb99b69f0ac81d28e8b62d4aafbd6e8aed53588",
-      "frames": 588000,
+    "kaleidoscope/snare-0-base-877a27ad5b60.opus": {
+      "sha256": "877a27ad5b60d9aac85facebb30ec33931a059804a17458ab91944b6b6e858f6",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 82405
+    },
+    "kaleidoscope/clicks-0-base-a3d4341d136c.opus": {
+      "sha256": "a3d4341d136c8450672a676630b6b8615b951956c56d022eecd9d6e0c303da5b",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 151084
+    },
+    "kaleidoscope/clicks-0-scatter-49eabe2d7644.opus": {
+      "sha256": "49eabe2d764451cfa5dd97dd5aa5be405dc7971e150d1c75d2c4e65f43839443",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 149155
+    },
+    "kaleidoscope/debris-0-base-3ae2c58e7b31.opus": {
+      "sha256": "3ae2c58e7b318ed1c1871456c5ce69725644c50cc76c6317d49aec3ea5da75b3",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 30475
+    },
+    "kaleidoscope/sub-0-base-f9c584455d8a.opus": {
+      "sha256": "f9c584455d8a8c6d1448dcdc8244e3eb706ec6447c27b4a06ca9fd56751f2e65",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 138834
+      "bytes": 339232
     },
-    "kaleidoscope/hats-0-base-7af0ca3bd24b.opus": {
-      "sha256": "7af0ca3bd24bee447f7502acd3f698bff775e0015be1053577f8beca9b5ad9e8",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 170362
-    },
-    "kaleidoscope/hats-0-shuffle-12ebc5d7a706.opus": {
-      "sha256": "12ebc5d7a7063b7d548449e8e75f458d1795ebcf6abbeb3aa47179bb37b2c824",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 171087
-    },
-    "kaleidoscope/break-0-base-9ed772921657.opus": {
-      "sha256": "9ed7729216574004604913f18773e54f1075df6c95fcdd0c735da2942c05d1cd",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 151218
-    },
-    "kaleidoscope/break-0-alt-fc589ca2d538.opus": {
-      "sha256": "fc589ca2d53896feecfa057fe8009892c44a1739574eb6b5af0f279275b7cc42",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 151349
-    },
-    "kaleidoscope/break-0-fills-a9c1c15831ac.opus": {
-      "sha256": "a9c1c15831ac7254d251218c30ff8b0be7a6f614551be53b838e28b6fa105b00",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 150532
-    },
-    "kaleidoscope/sub-0-base-f4ebc1e7c3c1.opus": {
-      "sha256": "f4ebc1e7c3c15365e8a29f99bf5b4b81145a91ccd40eb0db16aea6663947b088",
-      "frames": 588000,
+    "kaleidoscope/drive-0-base-321bec6f35bb.opus": {
+      "sha256": "321bec6f35bb7bb76327dab845cabeb69523a5af8aebf10f06e89fa1073e8359",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 321198
+      "bytes": 294248
     },
-    "kaleidoscope/drive-0-roll-8436da5bc2c1.opus": {
-      "sha256": "8436da5bc2c1b0975734bad1ec15c862b4bb1a609983ab941e42dc1cd318780e",
-      "frames": 588000,
+    "kaleidoscope/drive-0-busy-0f10ccb23cf3.opus": {
+      "sha256": "0f10ccb23cf34808dc7989e0781c2669ccaac4a4da117dd7c5586428a7b5b52a",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 299102
+      "bytes": 296330
     },
-    "kaleidoscope/drive-0-step-9e0b0789c9dc.opus": {
-      "sha256": "9e0b0789c9dcf166171a0aa3773b3d8730d90a18f52b6b35bae893746ac65200",
-      "frames": 588000,
+    "kaleidoscope/drone-0-base-9c16e8bc0a8a.opus": {
+      "sha256": "9c16e8bc0a8ae2e43f6b59cc87ba245727b79841df88f8aaa13b7dbd3af6b964",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 183281
+    },
+    "kaleidoscope/sonar-0-base-4f20942d8539.opus": {
+      "sha256": "4f20942d85395547231284f850e7ec4c05074f2cd1280cfdd9624408813cb0b0",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 245538
+    },
+    "kaleidoscope/sonar-0-fast-028c556aaf6b.opus": {
+      "sha256": "028c556aaf6b915a63579f352e2d2b25f19235bfe9345b939714f90c6f2f504c",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 252678
+    },
+    "kaleidoscope/hook-0-base-c838e0763753.opus": {
+      "sha256": "c838e07637532c8f023c3b677d523773d3a66c455a688191248eaad0002b3780",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 66435
+    },
+    "kaleidoscope/hook-0-vary-380ba58237fd.opus": {
+      "sha256": "380ba58237fde2ee6979243c180a64b775741ff401e5b1eb84a19ab1218538a7",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 61373
+    },
+    "kaleidoscope/voices-0-base-042445fe4009.opus": {
+      "sha256": "042445fe400983c51a30e52d6ac28b9a5259c91e0ae06ad224fe7acb88053e48",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 35036
+    },
+    "kaleidoscope/voices-0-rise-36999d675f3e.opus": {
+      "sha256": "36999d675f3e8e5378aba2098db63aa85433df1c78a4fa941aee42368700d402",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 4067
+    },
+    "kaleidoscope/heavy-0-base-7d24aecde05f.opus": {
+      "sha256": "7d24aecde05f63e31f63a715f0a72f81652f71589bfbc2dc0439b47c9ed1fe9b",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 38814
+    },
+    "kaleidoscope/tension-0-base-264ca60e87a1.opus": {
+      "sha256": "264ca60e87a167ace63aad49f1f3f43719b277d50e96af6729a84a78f2807ad9",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 289736
+      "bytes": 215078
     },
-    "kaleidoscope/drive-0-reese-40d361094aa5.opus": {
-      "sha256": "40d361094aa561a97ff6dc7b72bc664226d0b084386d5c2c56f947007e8a0286",
-      "frames": 588000,
+    "kaleidoscope/chrono-0-base-6f21b77e1c4b.opus": {
+      "sha256": "6f21b77e1c4bc60461c9d57edf97e9dada1670fb52831f998c5025c575e6918f",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 216064
+    },
+    "kaleidoscope/ovr-0-base-0c5b5b81fa67.opus": {
+      "sha256": "0c5b5b81fa67f246a7cf4b26f9c7ca8e50941052be0a7b040cb473bb59d8ccd0",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 186627
+    },
+    "kaleidoscope/fx-0-base-3d08c3d9de6b.opus": {
+      "sha256": "3d08c3d9de6bb37716ef1addc110163c831ffcf71fcec913c249953ad0b32367",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 3573
+    },
+    "kaleidoscope/kick-1-base-efe09ca385e5.opus": {
+      "sha256": "efe09ca385e59846f3d07bd951112b6199a0a84cbe445f26c20dfdf5aebd617a",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 265038
+      "bytes": 165735
     },
-    "kaleidoscope/pad-0-base-c8a92c3de4ee.opus": {
-      "sha256": "c8a92c3de4ee687ff8e5548d9ee984f0d3388f0961fe30736517e12579c25a63",
-      "frames": 588000,
+    "kaleidoscope/snare-1-base-85f2a56e3630.opus": {
+      "sha256": "85f2a56e363036b6a2f08c1e383608f5aadc542c929379abe361e50256c9049d",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 167247
+      "bytes": 157775
     },
-    "kaleidoscope/arp-0-three-d40cfa40bda4.opus": {
-      "sha256": "d40cfa40bda4ed4eb8c929e42a561b7ec4875037b0f5114d5e8f6e0d5eb9dab7",
-      "frames": 588000,
+    "kaleidoscope/clicks-1-base-2126aebdd2b4.opus": {
+      "sha256": "2126aebdd2b472362b3224fe71de449be89fc3f95c58da4779c66d899be4d518",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 233624
+      "bytes": 194211
     },
-    "kaleidoscope/arp-0-wide-7eb99dcace43.opus": {
-      "sha256": "7eb99dcace438f711b57d75af58a33b65e5e3e0a0fc196e70e1425b1abac2b9a",
-      "frames": 588000,
+    "kaleidoscope/clicks-1-scatter-8c86b6ef7072.opus": {
+      "sha256": "8c86b6ef707224ef9e89150f403126f5fad33f1de886553e641d105b5cce021e",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 237263
+      "bytes": 190826
     },
-    "kaleidoscope/hook-0-base-c7a98cf53837.opus": {
-      "sha256": "c7a98cf53837baea296e647157dd40fd378d5308210483e119ce05c840c251a0",
-      "frames": 588000,
+    "kaleidoscope/debris-1-base-66498bc198a4.opus": {
+      "sha256": "66498bc198a443e8e45818c4ee76795e520396a38db623df7b958c5ce1240f3e",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 52173
+      "bytes": 160473
     },
-    "kaleidoscope/hook-0-vary-c58386bbc05e.opus": {
-      "sha256": "c58386bbc05e9ae7b1523f34145ab25346e061e7dd48a7679db9b5bd03118722",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 50332
-    },
-    "kaleidoscope/hook-0-soar-82c62764f464.opus": {
-      "sha256": "82c62764f464e4aa0b275566f5ed5dffe4a36f3465dcf446ecfd3f7924f052d6",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 53707
-    },
-    "kaleidoscope/answer-0-base-e55c89a0ad40.opus": {
-      "sha256": "e55c89a0ad40a414495371e5f63c96413a0e1b507e2e76636f302701e6862561",
-      "frames": 588000,
+    "kaleidoscope/sub-1-base-33f52782504d.opus": {
+      "sha256": "33f52782504d8661eea98faa1ccabbbe29421a9c48e2c0fcf33e2922f1a312bf",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 122173
+      "bytes": 352825
     },
-    "kaleidoscope/answer-0-rise-98c63867ce58.opus": {
-      "sha256": "98c63867ce58b6bf075250dce7d179eaede266e22a755206258c8807e3a41e9d",
-      "frames": 588000,
+    "kaleidoscope/drive-1-base-e8654e89fc6c.opus": {
+      "sha256": "e8654e89fc6c43f0401d76e0af843a321cfd19c992da515d7d9749751d0db80b",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 123249
+      "bytes": 312348
     },
-    "kaleidoscope/heavy-0-base-1a58ed55530a.opus": {
-      "sha256": "1a58ed55530a304bbad3255aeb324c71797ff79bceb891eb1b7451771e2e4ccd",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 31040
-    },
-    "kaleidoscope/tension-0-base-82bf6db6a90c.opus": {
-      "sha256": "82bf6db6a90cea8c2eb18c2b616a0fe8bdb0aa044c86a767a457b651b819b0f1",
-      "frames": 588000,
+    "kaleidoscope/drive-1-busy-e2e861c7f446.opus": {
+      "sha256": "e2e861c7f446af5de2a0257333e5a9ea20a0b5b406c6edd5bc2eaa9552bbed98",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 198230
+      "bytes": 313405
     },
-    "kaleidoscope/chrono-0-base-06d6749eebf1.opus": {
-      "sha256": "06d6749eebf108cc0123d93b1e084acaef8793613191b3b985867503ecee87e7",
-      "frames": 588000,
+    "kaleidoscope/drone-1-base-4d3e6913b4c0.opus": {
+      "sha256": "4d3e6913b4c0acaec07b8f128ca453f79ff7da183d5dc712b24e761b34b12cf1",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 258214
+      "bytes": 183733
     },
-    "kaleidoscope/ovr-0-base-c5affe3babf1.opus": {
-      "sha256": "c5affe3babf12933d24f2cbe716ff75077f334fc801496dc9912fe559b25edc7",
-      "frames": 588000,
+    "kaleidoscope/sonar-1-base-6f640b0f55e8.opus": {
+      "sha256": "6f640b0f55e8ecaf2e84c33e83fe8daa5952a08703aaacd5332e5003977523e0",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 166722
+      "bytes": 244599
     },
-    "kaleidoscope/fx-0-base-67d76a371037.opus": {
-      "sha256": "67d76a371037e08b896ee8bd500a490d2d282416b3a30975d47959142eb38ddb",
-      "frames": 588000,
+    "kaleidoscope/sonar-1-fast-a31a8e4f4a04.opus": {
+      "sha256": "a31a8e4f4a04c4f3144e80215c413fcdff0fe2c72bd8407ba22ec2c223c5c32f",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 51476
+      "bytes": 250467
     },
-    "kaleidoscope/kick-1-base-86beabc51cc9.opus": {
-      "sha256": "86beabc51cc924c7c3387f29c7d5d85ad26a4968b17c04ddd4b7fcd40a30c021",
-      "frames": 588000,
+    "kaleidoscope/hook-1-base-0f491e4da7a9.opus": {
+      "sha256": "0f491e4da7a97f24260d52989267ec66ed8e7cef4b52259deb07d068d3858a76",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 232497
+    },
+    "kaleidoscope/hook-1-vary-87be5b4a7b30.opus": {
+      "sha256": "87be5b4a7b3006280ebc6224a4849d05f29900b2e191bb1e9c450cda7cba1b21",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 231593
+    },
+    "kaleidoscope/voices-1-base-2a2e5c09710f.opus": {
+      "sha256": "2a2e5c09710f91e814245cecd64e75b5ac852a3400f97a2d6dbe9383770aa86c",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 194750
+    },
+    "kaleidoscope/voices-1-rise-f67a3ef6ae5c.opus": {
+      "sha256": "f67a3ef6ae5ccdeec147025596348cb77f4219c8bfd3b9aca846baaebaaafd26",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 197295
+    },
+    "kaleidoscope/heavy-1-base-6321ec610452.opus": {
+      "sha256": "6321ec610452b07f94690d2a7fcbb7b3cd2b6ed16fab0ee34048504800d739c8",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 300627
+    },
+    "kaleidoscope/tension-1-base-9b1f1282655b.opus": {
+      "sha256": "9b1f1282655b6f127e932929a26fa82c0627aab47031463e42f2fa87d97344ff",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 319477
+      "bytes": 214581
     },
-    "kaleidoscope/clap-1-base-95ca87cccc1a.opus": {
-      "sha256": "95ca87cccc1a140fb495aa3e765410df7d74f2f8434f51f35eba0097ca19e402",
-      "frames": 588000,
+    "kaleidoscope/chrono-1-base-5b4df8031abd.opus": {
+      "sha256": "5b4df8031abd9fec0890172d7b317a6b4a670b0a902a363c3256bd3904754814",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 221209
+    },
+    "kaleidoscope/ovr-1-base-0ed22641bbdd.opus": {
+      "sha256": "0ed22641bbdda68d036e7ca1a77fbfbed469008fb9e28c9a112bdbc4e25a3138",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 186270
+    },
+    "kaleidoscope/fx-1-base-89d10dc04af5.opus": {
+      "sha256": "89d10dc04af51b49babdee51da902bda9ddf7ca436ade56176522a605cf83894",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 69233
+    },
+    "kaleidoscope/kick-2-base-e59eeab230eb.opus": {
+      "sha256": "e59eeab230ebf87b0fe3f02eed8ab75898f351193ee0213627dc887deb1fd746",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 146023
+      "bytes": 165712
     },
-    "kaleidoscope/hats-1-base-231856e97aeb.opus": {
-      "sha256": "231856e97aeb450370907608b4c863ff980b316e5792e04b939428dc4dbfeec7",
-      "frames": 588000,
+    "kaleidoscope/snare-2-base-b7e9abbba1eb.opus": {
+      "sha256": "b7e9abbba1eba09b7f2d8804abadf8c2b29f83f0e922bc5627f9f7ad72fe9949",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 170397
+      "bytes": 157775
     },
-    "kaleidoscope/hats-1-shuffle-8e606105eab4.opus": {
-      "sha256": "8e606105eab464228e6983e5f1eb0b18761c2b11686e5a13244cc6248ef39308",
-      "frames": 588000,
+    "kaleidoscope/clicks-2-base-446e81e17c91.opus": {
+      "sha256": "446e81e17c918ed27d015387b702e52d9deef9f1fa69f354c7b3ad64e6975d2e",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 171221
+      "bytes": 194348
     },
-    "kaleidoscope/break-1-base-ee37f11f35cd.opus": {
-      "sha256": "ee37f11f35cd676a0a50b15d9e1b826abc4a42a69eab46e3f834f38475fb234c",
-      "frames": 588000,
+    "kaleidoscope/clicks-2-scatter-da591a7bda20.opus": {
+      "sha256": "da591a7bda20d114ab49de9592bb6674c4c4ac7a10ab87d413c484e95afb31f1",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 150473
+      "bytes": 195945
     },
-    "kaleidoscope/break-1-alt-1c5874789a7f.opus": {
-      "sha256": "1c5874789a7fb123021c55d9459b72f08d1abf64fd93937fadfb1567414d9349",
-      "frames": 588000,
+    "kaleidoscope/debris-2-base-f84a6064e099.opus": {
+      "sha256": "f84a6064e099eb2736bb28ad82172cf327c3377c6e9e91e6884994675f2fd5b4",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 150279
+      "bytes": 166700
     },
-    "kaleidoscope/break-1-fills-999184e5d4bc.opus": {
-      "sha256": "999184e5d4bc80b8b85d91fedc160374b28bfe1d5ab6165f0713b2baa4d9766d",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 149995
-    },
-    "kaleidoscope/sub-1-base-e95a05fe52c3.opus": {
-      "sha256": "e95a05fe52c33a6dcb342cbb279dc113353a269c3857664aaf48eabea9be5eef",
-      "frames": 588000,
+    "kaleidoscope/sub-2-base-e496548336e8.opus": {
+      "sha256": "e496548336e8e07e708dd8c5d697a546f7cb8e9085957ffebe7c0a78951acf3c",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 321198
+      "bytes": 352825
     },
-    "kaleidoscope/drive-1-roll-0579b5cffc9a.opus": {
-      "sha256": "0579b5cffc9aced269657463535fbcafa401f3387f42cea55aa5bde581966c09",
-      "frames": 588000,
+    "kaleidoscope/drive-2-base-741ad6d84279.opus": {
+      "sha256": "741ad6d84279f7c41eed9711d9fa2269d78edd0cc1bad99a8ac511ea5c0944b4",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 299102
+      "bytes": 312489
     },
-    "kaleidoscope/drive-1-step-82701bce1ec2.opus": {
-      "sha256": "82701bce1ec2653bdef15b8e3b454d5279afc52856ebeb681a255b4844b461e6",
-      "frames": 588000,
+    "kaleidoscope/drive-2-busy-9aa1d620145a.opus": {
+      "sha256": "9aa1d620145a4f9f45297cda376dda12879ead7bc40be3a351645fc611d7be94",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 289636
+      "bytes": 313731
     },
-    "kaleidoscope/drive-1-reese-2cc1d8375799.opus": {
-      "sha256": "2cc1d8375799cd29901839d9a903a328fcaa3832478d8b252206b43d00d0137b",
-      "frames": 588000,
+    "kaleidoscope/drone-2-base-06d0c7e0110b.opus": {
+      "sha256": "06d0c7e0110b58b4269efa7f81a70f78c1e5612c2a7358de98d4f33d6b2d24e7",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 183990
+    },
+    "kaleidoscope/sonar-2-base-a8e6b58e7504.opus": {
+      "sha256": "a8e6b58e7504fd55dc4c279d843ccf6bd78c79f5abdc321866c3312b66719b75",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 246054
+    },
+    "kaleidoscope/sonar-2-fast-89be4e905d7a.opus": {
+      "sha256": "89be4e905d7ae2b43b2cc846190935c4a82eb6ffef468f732e071e2beb033de0",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 250742
+    },
+    "kaleidoscope/hook-2-base-05eed1d1077e.opus": {
+      "sha256": "05eed1d1077eea1780224e1e007cfd8d2ee57df7c72eddf0712f1339a0b29294",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 232521
+    },
+    "kaleidoscope/hook-2-vary-b5cdfcaba9bc.opus": {
+      "sha256": "b5cdfcaba9bc6843d47a51806c79c7a8f3d5b4c2ccdba32f13693756e28c13a3",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 232178
+    },
+    "kaleidoscope/voices-2-base-8030ad5595e7.opus": {
+      "sha256": "8030ad5595e71ad09e5a9c67dd47d26e5f4f0ed3ba4854c479e82b6afe388eac",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 218469
+    },
+    "kaleidoscope/voices-2-rise-c8c796666f13.opus": {
+      "sha256": "c8c796666f13a0c135736b485ea8218271d24c1b9082f40b39dd58e271d835a1",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 222286
+    },
+    "kaleidoscope/heavy-2-base-4c9683b82884.opus": {
+      "sha256": "4c9683b828845b7552f72756360351db54120581186ad1dad78e1a25a03733f3",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 295258
+    },
+    "kaleidoscope/tension-2-base-aee4caed588a.opus": {
+      "sha256": "aee4caed588ac745c6a24538cb9f009bcef4fd9557c03fe0ed53379213eb0c01",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 265038
+      "bytes": 214584
     },
-    "kaleidoscope/pad-1-base-809c63fe2c36.opus": {
-      "sha256": "809c63fe2c3680ccd5a643f77d6cc6fa28e7a99239b79457a219575e71e18ec4",
-      "frames": 588000,
+    "kaleidoscope/chrono-2-base-8a3e54995893.opus": {
+      "sha256": "8a3e54995893c9cb294a027095e7fcd18f19a252a8fc358fca3751b6d7e412c8",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 168430
+      "bytes": 221242
     },
-    "kaleidoscope/arp-1-three-656483c216bc.opus": {
-      "sha256": "656483c216bc56d6811c6c7c9c1ae15f174ddf1b9a28161b3392e05f7b715e43",
-      "frames": 588000,
+    "kaleidoscope/ovr-2-base-d6f61e9d12ce.opus": {
+      "sha256": "d6f61e9d12ceedf1c1f21125aa982c021601daa90d76668a2894872624f3635c",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 233484
+      "bytes": 186525
     },
-    "kaleidoscope/arp-1-wide-5cf64ecbfed2.opus": {
-      "sha256": "5cf64ecbfed2b0826c85d62af638eeb34c914475cdf43e53fa5ba9c0e3b54469",
-      "frames": 588000,
+    "kaleidoscope/fx-2-base-735262d8c675.opus": {
+      "sha256": "735262d8c675b46b9ae6992ff940daccc732a4da94c50de22c0818ffa902dab2",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 237536
+      "bytes": 3573
     },
-    "kaleidoscope/hook-1-base-d22d23182798.opus": {
-      "sha256": "d22d23182798bb0a293907f0ea001641b23ed58d7e5e022034b3b912bf982a33",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 205279
-    },
-    "kaleidoscope/hook-1-vary-691ca4dea6d8.opus": {
-      "sha256": "691ca4dea6d8c1ff83f2e3f1a2768e08ace881817b286edfad7454154395e67a",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 206096
-    },
-    "kaleidoscope/hook-1-soar-36701786575c.opus": {
-      "sha256": "36701786575c2ea0021427d8d12b6078e919b68da96bad10eee6bb5f600aa154",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 205278
-    },
-    "kaleidoscope/answer-1-base-32dc815b40a0.opus": {
-      "sha256": "32dc815b40a0077073e744fd6984766325bee2ea5874df49e210538fda10e325",
-      "frames": 588000,
+    "kaleidoscope/kick-3-base-b2cb4316c7c8.opus": {
+      "sha256": "b2cb4316c7c8d9993aa7691f3301e37eacc347758a6a31981d6ff7fc32de5616",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 100669
+      "bytes": 165710
     },
-    "kaleidoscope/answer-1-rise-c7825eec3686.opus": {
-      "sha256": "c7825eec3686ed570b487ab1a0a940644c368b2a6387d401a296432fcf13a4fc",
-      "frames": 588000,
+    "kaleidoscope/snare-3-base-71ab1294e48e.opus": {
+      "sha256": "71ab1294e48ed4062a26c864cba2f4c6fa76936166539e3fe1997d3d25aa174f",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 116336
+    },
+    "kaleidoscope/clicks-3-base-37cb09487824.opus": {
+      "sha256": "37cb09487824e609b3a75595ef94aee9b45a7affdedf5f2ff1c363fd71b841ce",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 180414
+    },
+    "kaleidoscope/clicks-3-scatter-7d2bb4a7acbe.opus": {
+      "sha256": "7d2bb4a7acbe6b41621ec895ecf8d7745f627d5e321ec898714b07b5dad20437",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 159509
+    },
+    "kaleidoscope/debris-3-base-ffa9422989f3.opus": {
+      "sha256": "ffa9422989f3f66af1bfbeaeb60b2c086c8f764d3be40ae167cc4757dd94455a",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 167262
+    },
+    "kaleidoscope/sub-3-base-65fb62c1a185.opus": {
+      "sha256": "65fb62c1a185b79683585ef7ba09cfd0a0612a2ce24e06b7df08893a29428e2d",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 104117
+      "bytes": 354866
     },
-    "kaleidoscope/heavy-1-base-843f12feec67.opus": {
-      "sha256": "843f12feec67e916e80cd760a70091e05db7841f86d5d1afafbb567e59b00cfb",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 3183
-    },
-    "kaleidoscope/tension-1-base-da71faba6148.opus": {
-      "sha256": "da71faba61484e34d0850c2df503598b1b217d8bceb67323a84e1601b286cc4b",
-      "frames": 588000,
+    "kaleidoscope/drive-3-base-fe9f71a3f1e1.opus": {
+      "sha256": "fe9f71a3f1e1ad08e04449fef90df36a6de7a3f911c146158a57269864bc196a",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 197819
+      "bytes": 317765
     },
-    "kaleidoscope/chrono-1-base-683ad47d0b9b.opus": {
-      "sha256": "683ad47d0b9b99dd2c6e94603cf5c789f8732a70a72fba51584e83bd94195d4b",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 251723
-    },
-    "kaleidoscope/ovr-1-base-32c98a5bb579.opus": {
-      "sha256": "32c98a5bb5793033ef1d20e6ce50805d8aadb213089906790a93c8856972f884",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 165687
-    },
-    "kaleidoscope/fx-1-base-0695133b3f6d.opus": {
-      "sha256": "0695133b3f6df1d43aa3f8a2dbc3aa562865c51f2d1a658a1edef43cc89f5b5f",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 39577
-    },
-    "kaleidoscope/kick-2-base-e2c4f71c75d7.opus": {
-      "sha256": "e2c4f71c75d70a73273bcd9f1c25936d5d3c3491b7cee9c9bc120eb43782676e",
-      "frames": 588000,
+    "kaleidoscope/drive-3-busy-326d8f11c91a.opus": {
+      "sha256": "326d8f11c91abfedbb7da341e4109d50d79302c50c982c9d28665756587ec836",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 319477
+      "bytes": 318566
     },
-    "kaleidoscope/clap-2-base-c0c4de4eb26c.opus": {
-      "sha256": "c0c4de4eb26cc625338855ca2a4a874044e105eb3658e7675def24d339ea4251",
-      "frames": 588000,
+    "kaleidoscope/drone-3-base-749096f2b243.opus": {
+      "sha256": "749096f2b243b935bc9ab3aac52cea63b74426a8a3665ddec5557d2061106a3d",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 183430
+    },
+    "kaleidoscope/sonar-3-base-665170e40e24.opus": {
+      "sha256": "665170e40e24677ce70f9a223ce737368d096c46fdc3bd0a4f8f9c0da9c5e4e4",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 246063
+    },
+    "kaleidoscope/sonar-3-fast-7ffe8807999f.opus": {
+      "sha256": "7ffe8807999fcb8fb0381113d0b43c9ab14cd34fd7ef206fcb0fe915343b3844",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 253702
+    },
+    "kaleidoscope/hook-3-base-f237b7dbafd7.opus": {
+      "sha256": "f237b7dbafd761c3a7c443cfab0a928865a569ac0ce06697ce83863b01dfe3d2",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 226190
+    },
+    "kaleidoscope/hook-3-vary-e8e6189f26c4.opus": {
+      "sha256": "e8e6189f26c48d5df8765470cffe98682737959114132d678af758fc341ce027",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 225950
+    },
+    "kaleidoscope/voices-3-base-bdee6a99b5fa.opus": {
+      "sha256": "bdee6a99b5fa8332d6a65aa7f7cc8b123a500f8b9a73cc33600e54a816dc2c8f",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 208527
+    },
+    "kaleidoscope/voices-3-rise-706421fe96fb.opus": {
+      "sha256": "706421fe96fb5e91c5feb7ab1306692b5be0ae89a0b2e7ec505a42b396ca3e00",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 157501
+    },
+    "kaleidoscope/heavy-3-base-a1e344bc5703.opus": {
+      "sha256": "a1e344bc5703554176487b5af9652abb5a249b9825f44688559c0a35f8063881",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 38875
+    },
+    "kaleidoscope/tension-3-base-b9416c6a9d1b.opus": {
+      "sha256": "b9416c6a9d1b3445fce7ff27ef8db3f2c86132588ce23db0c93e900da31cc5fe",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 146029
+      "bytes": 214583
     },
-    "kaleidoscope/hats-2-base-3df05326af2b.opus": {
-      "sha256": "3df05326af2be1c27a5fce7a8692713f76f52d72eb33cc0232dba97cfa432f73",
-      "frames": 588000,
+    "kaleidoscope/chrono-3-base-cdb90a173665.opus": {
+      "sha256": "cdb90a173665afef3579c934d4569b4b583d53f6f55457be6e728f3251bb71a2",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 170418
+      "bytes": 217593
     },
-    "kaleidoscope/hats-2-shuffle-03c808f5390d.opus": {
-      "sha256": "03c808f5390d0a4586ddfe3c0613948330985335a1b75f6afcdcd3b3a5eaa84b",
-      "frames": 588000,
+    "kaleidoscope/ovr-3-base-0d5a009fbe5d.opus": {
+      "sha256": "0d5a009fbe5dc23bb81a726bfedcb6a798b598ed43f6caf286cd3b88fd07bf3d",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 171289
+      "bytes": 186198
     },
-    "kaleidoscope/break-2-base-6d2be6869759.opus": {
-      "sha256": "6d2be68697596f17671b1acd20bba3c89d17f9fc5047eb084d44a21d4e22c7db",
-      "frames": 588000,
+    "kaleidoscope/fx-3-base-492398e52c03.opus": {
+      "sha256": "492398e52c03ee940d065638f644aeae906c4b9c9e734a62660fa8570ad86ebb",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 150490
+      "bytes": 100667
     },
-    "kaleidoscope/break-2-alt-59e6a95b76c4.opus": {
-      "sha256": "59e6a95b76c47818a4d724e4f803be846a994521f23ef9f9276128436ac01ec7",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 150268
-    },
-    "kaleidoscope/break-2-fills-bab5794b9aba.opus": {
-      "sha256": "bab5794b9aba4e85d95ea69f5da603d638bb9b35d9e209c86238fbe78c0395ef",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 150020
-    },
-    "kaleidoscope/sub-2-base-4eb722a45553.opus": {
-      "sha256": "4eb722a45553c8fa4a6886e7bc4df30c4c6ee9a57329f112ce5c6b9a6b4ab2b9",
-      "frames": 588000,
+    "kaleidoscope/kick-4-base-194394fdaeb7.opus": {
+      "sha256": "194394fdaeb7293a67ffbf5c6bd4ffa24d100a87e39dadebd208770ff3b439b0",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 309183
+      "bytes": 171790
     },
-    "kaleidoscope/drive-2-roll-2c6d6a3e58b0.opus": {
-      "sha256": "2c6d6a3e58b0008302c8c9fe45ef92fc5e11df2cfcbd1292475c114b2333dc5e",
-      "frames": 588000,
+    "kaleidoscope/snare-4-base-2d17ca0a5507.opus": {
+      "sha256": "2d17ca0a5507cbe255b13944a158884ef65b2e4a06f06c504cf494f149d03416",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 152386
+    },
+    "kaleidoscope/clicks-4-base-493acf9a55c4.opus": {
+      "sha256": "493acf9a55c436a8b60de5ce36a445d099138ec0278e5955473543545ee3f133",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 205441
+    },
+    "kaleidoscope/clicks-4-scatter-ee910911fd2e.opus": {
+      "sha256": "ee910911fd2e41c3b8621b50fdf37e043b6c2181171b230a187fd8c6128e48ca",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 203887
+    },
+    "kaleidoscope/debris-4-base-ad54af726cac.opus": {
+      "sha256": "ad54af726cac996927e0df750b2b3a5fc1df447de14a39a38078c2acb72e5379",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 166218
+    },
+    "kaleidoscope/sub-4-base-6a023fc8d260.opus": {
+      "sha256": "6a023fc8d260f78c9d55769bbfb9c8e6fb5fcaaf254c55c85f9aed64a471f602",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 294909
+      "bytes": 358405
     },
-    "kaleidoscope/drive-2-step-ab8534b9cbe9.opus": {
-      "sha256": "ab8534b9cbe943e332b92a35ff8d129874fe226126748cfb50034a2c2dc099c0",
-      "frames": 588000,
+    "kaleidoscope/drive-4-base-41a84450da65.opus": {
+      "sha256": "41a84450da654515815bfa7ca1de09c93be1e6cff59aeba3685a7413f7399ccb",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 284939
+      "bytes": 330498
     },
-    "kaleidoscope/drive-2-reese-4f405ce12119.opus": {
-      "sha256": "4f405ce12119505543fe5ee5786e8de6706efca2c56e0de96fafcc1156e02ff0",
-      "frames": 588000,
+    "kaleidoscope/drive-4-busy-492671ee0f49.opus": {
+      "sha256": "492671ee0f493c05c032dd9d3ee717c97e0312f84353c68ae0b5e94c837f6259",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 252534
+      "bytes": 335722
     },
-    "kaleidoscope/pad-2-base-ccf1be1f753e.opus": {
-      "sha256": "ccf1be1f753edebb7c5f72c63842871f5d41cc4a0875e0540470d99aea272706",
-      "frames": 588000,
+    "kaleidoscope/drone-4-base-4d82d4f8a145.opus": {
+      "sha256": "4d82d4f8a1455d815444804bbece66cba5110f2c4b7a1c68477aaa2689b2aa23",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 170300
+      "bytes": 180407
     },
-    "kaleidoscope/arp-2-three-bdabe2e53423.opus": {
-      "sha256": "bdabe2e534232c088ccef63ab8e0a286f2e66b55998c7f368e8afc8fa9b7937b",
-      "frames": 588000,
+    "kaleidoscope/sonar-4-base-ec3af37b7170.opus": {
+      "sha256": "ec3af37b7170f596f50b4f8b0c376b62cfbf3b0a086f365b61905dec14bf57e2",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 238930
+      "bytes": 237159
     },
-    "kaleidoscope/arp-2-wide-864a155df88b.opus": {
-      "sha256": "864a155df88bc03ff2e28cc5e5713646425771691db42750b1675bd385e0d00d",
-      "frames": 588000,
+    "kaleidoscope/sonar-4-fast-cfb4a941df26.opus": {
+      "sha256": "cfb4a941df26c8c772755243fc79724f2f176cfbe54db49af80abdd27526e5e0",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 244728
+      "bytes": 246462
     },
-    "kaleidoscope/hook-2-base-9a13ef7bdf71.opus": {
-      "sha256": "9a13ef7bdf71aaede1234c482afc2b3dc9fbb0b0307b44bbffa1638946d3242e",
-      "frames": 588000,
+    "kaleidoscope/hook-4-base-0df7de21b3cb.opus": {
+      "sha256": "0df7de21b3cb3eca919791a2f9de003676732037a3af77882e519bcae9a02846",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 207165
+      "bytes": 70521
     },
-    "kaleidoscope/hook-2-vary-0f9203be4193.opus": {
-      "sha256": "0f9203be4193396e9f5559509853b05b758caf1f8006586263404c76a42b9662",
-      "frames": 588000,
+    "kaleidoscope/hook-4-vary-2136378c445a.opus": {
+      "sha256": "2136378c445aa375df2ece7e431815ca1d991484cdd48ce609f1a2aa4c108572",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 207604
+      "bytes": 69158
     },
-    "kaleidoscope/hook-2-soar-8760bfeb7c6e.opus": {
-      "sha256": "8760bfeb7c6e6d5732d005fb5f3cf4214e2af8061ef19fa45d9ab34b4058c35b",
-      "frames": 588000,
+    "kaleidoscope/voices-4-base-1eab0cfaf740.opus": {
+      "sha256": "1eab0cfaf740769275c194162255060b514a6c462cbaf31ed23c496375f31161",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 207165
+      "bytes": 5933
     },
-    "kaleidoscope/answer-2-base-9a6c224ab4f5.opus": {
-      "sha256": "9a6c224ab4f550a8102e40198a178b03e5c2ac8cb4b65b2335f9a87b7dd220b9",
-      "frames": 588000,
+    "kaleidoscope/heavy-4-base-0f3093e84d79.opus": {
+      "sha256": "0f3093e84d7909d383a2b3f8d17f83b189a30923b5e3a315b9b35912f9344dc5",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 162023
+    },
+    "kaleidoscope/tension-4-base-c454080bb15f.opus": {
+      "sha256": "c454080bb15fbb7961281e963235e4cff31b1f4ab437c6fffa928fb1989818b0",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 79386
+      "bytes": 214579
     },
-    "kaleidoscope/answer-2-rise-904e6401f460.opus": {
-      "sha256": "904e6401f4601d47f9669515eeca1e054fea4545b9656073cb82abccc3566e1c",
-      "frames": 588000,
+    "kaleidoscope/chrono-4-base-94ab83a7bf5b.opus": {
+      "sha256": "94ab83a7bf5beec9029da81dcf3e72f0a390ad99fe911793dbf50845b3f704a8",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 208562
+    },
+    "kaleidoscope/ovr-4-base-fc4cc35495d0.opus": {
+      "sha256": "fc4cc35495d07c5f2aac5ffdb9e5a9654f38c5c9d1f5f7fbcd32e6db1d80e7ba",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 185798
+    },
+    "kaleidoscope/fx-4-base-3679f443e9b7.opus": {
+      "sha256": "3679f443e9b72cf4c0d7e7a9a609078cc508efcc85895944c6bb3bfc24d74b8a",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 40688
+    },
+    "kaleidoscope/kick-5-base-ef1790cb3ca0.opus": {
+      "sha256": "ef1790cb3ca04e62627c8342dc94ef6823c51889cd28890dd07112a4007d5ee7",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 82411
+      "bytes": 165728
     },
-    "kaleidoscope/heavy-2-base-0298d3880154.opus": {
-      "sha256": "0298d38801549f7b30c47c06eb365ba97c7f99857a31d5ae04c8213a21c3c103",
-      "frames": 588000,
+    "kaleidoscope/snare-5-base-0ca00b59cc19.opus": {
+      "sha256": "0ca00b59cc1972d5813ada1533033a5f6b08945ae156068c512e8e90a505316c",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 192632
+      "bytes": 157245
     },
-    "kaleidoscope/tension-2-base-4bdb5ac20cb0.opus": {
-      "sha256": "4bdb5ac20cb0ea1ea76b9607db0cf05e3eddd19a830be561c43a94fc21af034b",
-      "frames": 588000,
+    "kaleidoscope/clicks-5-base-e28068b3a58d.opus": {
+      "sha256": "e28068b3a58d043a3c0ee346376a132eca14bf1de555fa0bfbc1431ecf018562",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 189569
+    },
+    "kaleidoscope/clicks-5-scatter-70b75607e3b2.opus": {
+      "sha256": "70b75607e3b272d5cd3177047b7bf748e455280f8edcdc4a85460ec6c057b60e",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 191709
+    },
+    "kaleidoscope/debris-5-base-6fed9af0a15e.opus": {
+      "sha256": "6fed9af0a15eb4431d974693f18fb225d4204581513d8b3890fa0420ce315a31",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 167632
+    },
+    "kaleidoscope/sub-5-base-9268f4ea41c2.opus": {
+      "sha256": "9268f4ea41c20fee18365bc566ec394ae9bf9156a537f34731b9843a43bebdd7",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 197738
+      "bytes": 354097
     },
-    "kaleidoscope/chrono-2-base-d66656116212.opus": {
-      "sha256": "d666561162121e6c14cd29338188638fe4e9c75ce7015ece923fa12adfc797ef",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 245856
-    },
-    "kaleidoscope/ovr-2-base-bba779bf065d.opus": {
-      "sha256": "bba779bf065de3f7c591b4a612e8ea4613ddfa9e6a41ec040326b771837f2fdb",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 165835
-    },
-    "kaleidoscope/fx-2-base-a83f89d24220.opus": {
-      "sha256": "a83f89d2422021a67e40d2e6b4882585a4a95b94099782614c699617b9c4c354",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 49890
-    },
-    "kaleidoscope/kick-3-base-267cc51c280f.opus": {
-      "sha256": "267cc51c280fec8efbe16f712fda4b0b60188e7ade52dd8101bee03740fd17f9",
-      "frames": 588000,
+    "kaleidoscope/drive-5-base-05cb2fc21670.opus": {
+      "sha256": "05cb2fc21670f1169f4fdcac294844aa53ed1bc3595ca8511bb0bb87f3b61e59",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 319477
+      "bytes": 312227
     },
-    "kaleidoscope/clap-3-base-b619852a8c91.opus": {
-      "sha256": "b619852a8c91815e6aed986628e56ff7be9ab9b4b4ac8457b21c6b438c131ae7",
-      "frames": 588000,
+    "kaleidoscope/drive-5-busy-ec54947b8166.opus": {
+      "sha256": "ec54947b81665d2d8fec37a4beb471d09502489452645184333ce130ef55b587",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 146029
+      "bytes": 313894
     },
-    "kaleidoscope/hats-3-base-c882b011918c.opus": {
-      "sha256": "c882b011918cf13dc87cb80a924591aa4c5ae032f0e519c8994098fc19c311f0",
-      "frames": 588000,
+    "kaleidoscope/drone-5-base-8cd826b27812.opus": {
+      "sha256": "8cd826b2781225af1bb67ff688d568d161affbe360c385daf800a1360d604d6d",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 170318
+      "bytes": 184066
     },
-    "kaleidoscope/hats-3-shuffle-2cf8fa56ac98.opus": {
-      "sha256": "2cf8fa56ac988089d74257618dd377806df1e1398d7c52b5afd24787eb4959a7",
-      "frames": 588000,
+    "kaleidoscope/sonar-5-base-300e5a892915.opus": {
+      "sha256": "300e5a892915d7ff82b2ec7904b800e425433819fef0c990bf13646ce6db0073",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 171046
+      "bytes": 248963
     },
-    "kaleidoscope/break-3-base-2df7874543cb.opus": {
-      "sha256": "2df7874543cbe6a12e8abe3d6e3329efcf8a176789ab280946650cbb75a2b341",
-      "frames": 588000,
+    "kaleidoscope/sonar-5-fast-2a6c3e85f6ad.opus": {
+      "sha256": "2a6c3e85f6ad2cb54bc80ed188f78288981dd6c1788f827d2855bc8c988b1d89",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 150498
+      "bytes": 251257
     },
-    "kaleidoscope/break-3-alt-78acec80385d.opus": {
-      "sha256": "78acec80385dcc515b5702e3043f9564f565bd8fcb96ee4a37dbce691bcbe8e8",
-      "frames": 588000,
+    "kaleidoscope/hook-5-base-a84aae9493fa.opus": {
+      "sha256": "a84aae9493fa858611a63aaecf24c348add6324cb5b8b10ad77a419ff4bf1852",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 150283
+      "bytes": 238194
     },
-    "kaleidoscope/break-3-fills-9e8b82f4a6db.opus": {
-      "sha256": "9e8b82f4a6dba27c6e2d595b08d2dff4d12b145b45fbb447304ff1d9ddef44df",
-      "frames": 588000,
+    "kaleidoscope/hook-5-vary-4319bf40b188.opus": {
+      "sha256": "4319bf40b1881e42e6d9637d75cf95a2f172745dfee0497e762ace1205d15a2a",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 150002
+      "bytes": 238535
     },
-    "kaleidoscope/sub-3-base-476c93c279c9.opus": {
-      "sha256": "476c93c279c93f2856318645204065333e10c0b3409df9212435c1032b3db42e",
-      "frames": 588000,
+    "kaleidoscope/voices-5-base-c88a0d567e42.opus": {
+      "sha256": "c88a0d567e4242827521cbb6d63f9e642e45711d6001d192cac8b6431e6622ff",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 184956
+    },
+    "kaleidoscope/voices-5-rise-2d1a4b51b186.opus": {
+      "sha256": "2d1a4b51b186a96c3d5db89ee292c14aa205b9dd9acee213bfde08e007f9e746",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 186532
+    },
+    "kaleidoscope/heavy-5-base-4c199435499b.opus": {
+      "sha256": "4c199435499b497b3d04707a28e156256292c0c4319eeba6e19e64d664a077e0",
+      "frames": 661500,
+      "channels": 2,
+      "bytes": 227767
+    },
+    "kaleidoscope/tension-5-base-3124ded8e3a5.opus": {
+      "sha256": "3124ded8e3a51dbc0a3722284248ef9f31d966928b1c9164d8a040627e46a155",
+      "frames": 661500,
       "channels": 1,
-      "bytes": 318417
+      "bytes": 214578
     },
-    "kaleidoscope/drive-3-roll-57b73ca64088.opus": {
-      "sha256": "57b73ca64088bbbc7193b6d798bb0a1d2d9ba31ceb171e8cb1c2c770a28df836",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 300109
-    },
-    "kaleidoscope/drive-3-step-cf57e627b035.opus": {
-      "sha256": "cf57e627b035c9768f7f6c2ac2cf69f6397e30cb9d49f07a7100bf3998a8fc28",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 288384
-    },
-    "kaleidoscope/drive-3-reese-77bcc0ca6e96.opus": {
-      "sha256": "77bcc0ca6e960415c42f2548b39b6a930d1747e6fccffc3663b7fdac9c6f4442",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 262383
-    },
-    "kaleidoscope/pad-3-base-d49ab45f3017.opus": {
-      "sha256": "d49ab45f3017f894efd25ffa85a93f4b782c31b076a8d7370eaa1e3595398cbc",
-      "frames": 588000,
+    "kaleidoscope/chrono-5-base-04447cb82358.opus": {
+      "sha256": "04447cb82358cd29e58348373d47d249a9bb88ad882c7d3fba24eb296102e4c9",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 164299
+      "bytes": 219373
     },
-    "kaleidoscope/arp-3-three-daab684f83da.opus": {
-      "sha256": "daab684f83dace8b62165eb62cf420f471e00398fd87a52a1c06438abb025b48",
-      "frames": 588000,
+    "kaleidoscope/ovr-5-base-4980b5812b8e.opus": {
+      "sha256": "4980b5812b8e5641984a69e81a33784baba05bfe226e530cf2fb086f90df447b",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 231395
+      "bytes": 187161
     },
-    "kaleidoscope/arp-3-wide-098f09ee7a3e.opus": {
-      "sha256": "098f09ee7a3ed9511e37f11fcb5fa9c382a2b9fce28b278c36501c6d16bbd526",
-      "frames": 588000,
+    "kaleidoscope/fx-5-base-39d74f7de9e7.opus": {
+      "sha256": "39d74f7de9e714e2e5c30e77bd802dc0251645a3a7223ca22fe8a3da4a8596da",
+      "frames": 661500,
       "channels": 2,
-      "bytes": 232907
-    },
-    "kaleidoscope/hook-3-base-2a7803f73d68.opus": {
-      "sha256": "2a7803f73d6872f910724ace490d86ad05e9be502b8b16bf4d4f9b166e10d1f6",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 204768
-    },
-    "kaleidoscope/hook-3-vary-51c36af0655c.opus": {
-      "sha256": "51c36af0655cd7a5ffe91522bb996d911b5d6e0c26bbdc2b630c9adad1224bd1",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 205059
-    },
-    "kaleidoscope/hook-3-soar-a568f2708a23.opus": {
-      "sha256": "a568f2708a236d0c8f0a9f97ab72696d898d82c7ae2072d06cf476f709de11e1",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 199539
-    },
-    "kaleidoscope/answer-3-base-45e8126219ed.opus": {
-      "sha256": "45e8126219ed9a2b15a3d3dbb7422182b6b37fe89b28d2bbca85ea9c535183cc",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 77857
-    },
-    "kaleidoscope/answer-3-rise-b2956b6f4c8d.opus": {
-      "sha256": "b2956b6f4c8db5c01d520690536042b2af5768dafbd39602f24463a6b8ed2dce",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 80177
-    },
-    "kaleidoscope/heavy-3-base-143062d08cc7.opus": {
-      "sha256": "143062d08cc7ef2dbfcfaf44544bb6ef5473fcfb38f3272d72a2aec72d2fd982",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 33394
-    },
-    "kaleidoscope/tension-3-base-813ed255078c.opus": {
-      "sha256": "813ed255078c33b5ee667ab10bbbdb016bb7b67a11370f0383c479536bd40d7a",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 197748
-    },
-    "kaleidoscope/chrono-3-base-c3dd8cfa5836.opus": {
-      "sha256": "c3dd8cfa5836122ce877750fc1e19a0ba722c22c8e89a31bb92ee6e6acf36dfd",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 242117
-    },
-    "kaleidoscope/ovr-3-base-7b107404b4fe.opus": {
-      "sha256": "7b107404b4fe5ae234fb0a009b85ab2b85cadadfd68ad6e331ddeed59b969488",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 166202
-    },
-    "kaleidoscope/fx-3-base-6d2d7defa522.opus": {
-      "sha256": "6d2d7defa522188b3375ecbe0377861628c03513673c7da6e9ffa35c27e2f7c2",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 3183
-    },
-    "kaleidoscope/kick-4-base-9585ad5ad9ce.opus": {
-      "sha256": "9585ad5ad9cef01cae45c1c5c5e49298adac7f387860ff020d2d3f20e3a1dbea",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 311487
-    },
-    "kaleidoscope/clap-4-base-2e5c4614a085.opus": {
-      "sha256": "2e5c4614a085c242a7ec48aa5ce445aed9007a2d664405782a48bd11ad55e8e6",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 77756
-    },
-    "kaleidoscope/hats-4-base-7d9764253d8d.opus": {
-      "sha256": "7d9764253d8d0f37f680a720bb39c95a36ccdaf368ca7e2afba8e08becea75e2",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 165845
-    },
-    "kaleidoscope/hats-4-shuffle-79a348167a4e.opus": {
-      "sha256": "79a348167a4ee8b8d8e75b1b42a973e5af3a1b29c15b535e0768c75a36e0643f",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 166236
-    },
-    "kaleidoscope/break-4-base-aa5430d3bffb.opus": {
-      "sha256": "aa5430d3bffb65e23a4f9eac02e6a95de776b318e5d3a030129211a637b451a7",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 15082
-    },
-    "kaleidoscope/break-4-alt-b3d664e3875f.opus": {
-      "sha256": "b3d664e3875f24c3c5453adde4251b42cee9d44e720e785b7d3e296d3fec2d1d",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 14949
-    },
-    "kaleidoscope/break-4-fills-78a185524d5b.opus": {
-      "sha256": "78a185524d5be52b8e1ffdde09e5788e7122eb902c381aaca977cc864824a351",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 15176
-    },
-    "kaleidoscope/sub-4-base-c33760d74ae3.opus": {
-      "sha256": "c33760d74ae388356d793de940d2bd585761b266e1336de153932533c4945cd0",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 313562
-    },
-    "kaleidoscope/drive-4-roll-5aa682509606.opus": {
-      "sha256": "5aa682509606a0f0e6a35f035f4f198ad180cc29f03fcebbdabdd7554cb6fa92",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 295835
-    },
-    "kaleidoscope/drive-4-step-e99c53c40349.opus": {
-      "sha256": "e99c53c403494c5bf2b16036ca02a1d546b5c581e54f237edc27ace771f3af90",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 290699
-    },
-    "kaleidoscope/drive-4-reese-8ab4b730b04d.opus": {
-      "sha256": "8ab4b730b04da224fd3064a45b733ab161a792526f2dc6bef3bcf06e23ad6054",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 269506
-    },
-    "kaleidoscope/pad-4-base-3ac64e649d1c.opus": {
-      "sha256": "3ac64e649d1ca38e68cd0c417bd2d8a586463a38a66ad4652b402f5022796d34",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 163755
-    },
-    "kaleidoscope/arp-4-three-20d7491a7798.opus": {
-      "sha256": "20d7491a779859193602e75358ab54db6b023728bf2c746b8db4a394f1dd9f0f",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 234569
-    },
-    "kaleidoscope/arp-4-wide-9c382a6177c1.opus": {
-      "sha256": "9c382a6177c19f145b917ed539208609a33a97e4df9b9a5e69e66bc723e8b1a9",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 234766
-    },
-    "kaleidoscope/hook-4-base-47a7843d25fa.opus": {
-      "sha256": "47a7843d25fa1a51756f32798e4bec237ea8a192a30ba83ff8e50e1e9e63cfab",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 63947
-    },
-    "kaleidoscope/hook-4-vary-e82b5e0d13a7.opus": {
-      "sha256": "e82b5e0d13a7ea15699c1c375b7a8513914de491209b2a74d83adb505a7efb73",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 62752
-    },
-    "kaleidoscope/hook-4-soar-ed2963e37dba.opus": {
-      "sha256": "ed2963e37dba7a5cbcc4f8d6daec800d81552ee7910cbc47a7a4b9b3b4b8bb41",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 65432
-    },
-    "kaleidoscope/answer-4-base-4f8a61d17835.opus": {
-      "sha256": "4f8a61d178350332ca010dde4ab448c823de0b56972614f0face4a1847c92507",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 122288
-    },
-    "kaleidoscope/answer-4-rise-e08e5eb91d83.opus": {
-      "sha256": "e08e5eb91d83e27f71e2c06061cd9b909f90a3f74370763ad510fd1b4225c12c",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 122453
-    },
-    "kaleidoscope/heavy-4-base-b96a1976ece7.opus": {
-      "sha256": "b96a1976ece7d9899bebbe388814a985ce5f14dc70648145cead2119a7d3d82f",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 3183
-    },
-    "kaleidoscope/tension-4-base-8fa43b3d710e.opus": {
-      "sha256": "8fa43b3d710e93eb573603f1e15842ab6baf387e1f664a6e45484b8463036414",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 197755
-    },
-    "kaleidoscope/chrono-4-base-feb8fc8d26a0.opus": {
-      "sha256": "feb8fc8d26a0f787c122c13bc28d6c855af3dbcccfba5e1a10d4401815259ccb",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 245567
-    },
-    "kaleidoscope/ovr-4-base-8ac45e5ddd39.opus": {
-      "sha256": "8ac45e5ddd398e97bb82f4c3ad67658a12af71f7e17e0c342ced1c94e3f42d5b",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 165779
-    },
-    "kaleidoscope/fx-4-base-bee3f637ac8b.opus": {
-      "sha256": "bee3f637ac8b464ba0dad6d29bc44d1167c3d9277843bfde0bfdc1b7f693d8b9",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 75813
-    },
-    "kaleidoscope/kick-5-base-a2fa4969ab23.opus": {
-      "sha256": "a2fa4969ab238ac32f67b6cea01d1cabc8cf51eb57edd699463be8163f55582c",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 319477
-    },
-    "kaleidoscope/clap-5-base-7c51b25f54ce.opus": {
-      "sha256": "7c51b25f54ce524aba44553bf885f1a80f4c1407dd7943a780cd1e3fae5541b5",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 143190
-    },
-    "kaleidoscope/hats-5-base-10bd60396206.opus": {
-      "sha256": "10bd603962066379c761e46814421db2c5c1e236f82d988313ca87f12257b307",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 170300
-    },
-    "kaleidoscope/hats-5-shuffle-d51ac36d7347.opus": {
-      "sha256": "d51ac36d7347e81553234da8a4e067f75a5cd92813b4adbcdd2b904291223ecf",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 171029
-    },
-    "kaleidoscope/break-5-base-9dad3c906ad2.opus": {
-      "sha256": "9dad3c906ad2fd30bd39e2f0fb84539ab53a1a6ba98864948d158cd6855fbb66",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 151905
-    },
-    "kaleidoscope/break-5-alt-e19f67418df7.opus": {
-      "sha256": "e19f67418df7c9416e29503aa17343137259bbbd3600e2acf8170d4c0a280127",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 151393
-    },
-    "kaleidoscope/break-5-fills-b2008f96fb21.opus": {
-      "sha256": "b2008f96fb21117e5fe87978f2ca3792d72a91ca4a019dca6679e42f08c706a7",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 151569
-    },
-    "kaleidoscope/sub-5-base-08eabdc0974f.opus": {
-      "sha256": "08eabdc0974f6c4ffac6dbb3837cb4c5ee49cb1d1c948781a0918458b28b9e72",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 321162
-    },
-    "kaleidoscope/drive-5-roll-7139f3fb6aaf.opus": {
-      "sha256": "7139f3fb6aafdb212094600a722401b86a4e97705abfe7a38f70cad4f525677a",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 299066
-    },
-    "kaleidoscope/drive-5-step-0a5d9a488fe1.opus": {
-      "sha256": "0a5d9a488fe1ca331090d96972f6371340cf46f988a859be3f4059fddfafbb12",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 289676
-    },
-    "kaleidoscope/drive-5-reese-d2e58a499ac1.opus": {
-      "sha256": "d2e58a499ac18d119de949ab98821ae849498e05587db10df266edcd7361daf9",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 265038
-    },
-    "kaleidoscope/pad-5-base-65ef1a3a6c52.opus": {
-      "sha256": "65ef1a3a6c527023ea3c71dad5e71bc801a97938c9a70ef5c89bedb6d69c9b61",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 167079
-    },
-    "kaleidoscope/arp-5-three-a3b9d4f40d72.opus": {
-      "sha256": "a3b9d4f40d72b5c53d7daab508e76b47b1913be0f9b9e7200e0567d9ea777dd4",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 233470
-    },
-    "kaleidoscope/arp-5-wide-e78c1e874fed.opus": {
-      "sha256": "e78c1e874fed15454752bb7a2d73dfe0a47c4c97faada773a91bb6f8644fef59",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 237235
-    },
-    "kaleidoscope/hook-5-base-6bdf5be261d1.opus": {
-      "sha256": "6bdf5be261d1efd8657afb5ad125465cc29a176fee5f3c32317f278044e837fb",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 208452
-    },
-    "kaleidoscope/hook-5-vary-cf62d8fb64a5.opus": {
-      "sha256": "cf62d8fb64a524b1a521907ed253c3881b4c25317d186442413590d9881635f8",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 208713
-    },
-    "kaleidoscope/hook-5-soar-ace8769aeb4f.opus": {
-      "sha256": "ace8769aeb4fa695122e770f722842cd8040f6c48607ca9ff1c6d39067e6bb51",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 209297
-    },
-    "kaleidoscope/answer-5-base-c7b460696914.opus": {
-      "sha256": "c7b460696914f5062adfa23f78c431f059b5332dd1aafb33beb2251aaed5fc0d",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 100682
-    },
-    "kaleidoscope/answer-5-rise-0b62ce2df183.opus": {
-      "sha256": "0b62ce2df183d283772643e07df3c0403e83f9b9733d6258de064f459bb55478",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 103942
-    },
-    "kaleidoscope/heavy-5-base-bd41b17a2e51.opus": {
-      "sha256": "bd41b17a2e5112d39eac771f9a8b42c078b43dec04befe59fa29504d820a1295",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 191266
-    },
-    "kaleidoscope/tension-5-base-c2ad2c3d67b2.opus": {
-      "sha256": "c2ad2c3d67b2105c124ffea5b127caa2fce1c4243bad2575743a862caaadee3f",
-      "frames": 588000,
-      "channels": 1,
-      "bytes": 197647
-    },
-    "kaleidoscope/chrono-5-base-b11db4f8d6ac.opus": {
-      "sha256": "b11db4f8d6ac76f26ae760047131fd1b336b116dfbdb69832050f352d9dd0437",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 251545
-    },
-    "kaleidoscope/ovr-5-base-ada4ac72c7b8.opus": {
-      "sha256": "ada4ac72c7b848e5485c8b28982d3ad28970faa192822921790541a73dd46dea",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 166056
-    },
-    "kaleidoscope/fx-5-base-a39bf15ad2ea.opus": {
-      "sha256": "a39bf15ad2eaea5f13c54e68c09b2e7c5af1b8795828f0a0be220f0aeed1d04d",
-      "frames": 588000,
-      "channels": 2,
-      "bytes": 48770
+      "bytes": 92342
     },
     "no-more-beyond/bed-0-base-30af8f39091d.opus": {
       "sha256": "30af8f39091d320870b01e8db6abdb4de5449c422af2b3412e3d10de69f8aecd",
@@ -5966,869 +5816,725 @@
       "channels": 2,
       "bytes": 48488
     },
-    "tidal-lock/kick-0-base-b50001fef18b.opus": {
-      "sha256": "b50001fef18bca765e844ab0d8a77ee5abb20a7d88f367c723b251956aed04e3",
-      "frames": 604800,
+    "tidal-lock/kick-0-base-f729adb7f0c6.opus": {
+      "sha256": "f729adb7f0c64b3760de70c329549f736f2df6f066055de0a86b0bc8a03b0e8e",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 326659
+      "bytes": 97930
     },
-    "tidal-lock/clap-0-base-004b015ea3bb.opus": {
-      "sha256": "004b015ea3bb61ab2265cd1508c70f4570a1567bcd99c2fae718fb52142f955c",
-      "frames": 604800,
+    "tidal-lock/snare-0-base-a2e8fa634b26.opus": {
+      "sha256": "a2e8fa634b26ed7111dd6d5a56ad124c27b5582dd08523cbeb6af7f10416162a",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 89630
+    },
+    "tidal-lock/tick-0-base-093ca7ab1f55.opus": {
+      "sha256": "093ca7ab1f5501239e6431adc15e755348547adfe2eaf26eef9bc518b65f954c",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 180110
+    },
+    "tidal-lock/tick-0-steady-99b028af8957.opus": {
+      "sha256": "99b028af89575b6d975af310f5c249a0098778df22f7819ae5b4a4a420c418a7",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 180110
+    },
+    "tidal-lock/toms-0-base-f110e984a76b.opus": {
+      "sha256": "f110e984a76b67d0c6d8dc4470bd2e86b2b2d6bfbd9a82d515ae7eda96225099",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 121450
+    },
+    "tidal-lock/pedal-0-base-2c82e3421e15.opus": {
+      "sha256": "2c82e3421e15ff89c5e0ef2bff008ff28b8f8c47638782df030d1bb685967c58",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 143176
+      "bytes": 355282
     },
-    "tidal-lock/hats-0-base-6efc77b6fce8.opus": {
-      "sha256": "6efc77b6fce8ea7cd5dac25f974aff6f9b313907e9b1cd748e84b3d592d7ddbf",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 174055
-    },
-    "tidal-lock/hats-0-shuffle-736c67053c42.opus": {
-      "sha256": "736c67053c42c0d5a69a9266cf14ed1cc5549933b8d22d25decda9d6c661aedd",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 175404
-    },
-    "tidal-lock/break-0-base-07b7a6ff3f61.opus": {
-      "sha256": "07b7a6ff3f6133d637649426327960012e3c6694155e66369685375fb7220baf",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 156579
-    },
-    "tidal-lock/break-0-alt-a46cc467f02c.opus": {
-      "sha256": "a46cc467f02c342531613a932629561fd6120e2badeb225cad23b2104ada9326",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 156072
-    },
-    "tidal-lock/break-0-fills-5924f7d473e6.opus": {
-      "sha256": "5924f7d473e69dc44eec284a366fc0fcc4d5d5f62600d17562b6947957ee574a",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 155957
-    },
-    "tidal-lock/sub-0-base-c71fc68aff10.opus": {
-      "sha256": "c71fc68aff107e77ec8364c8be054b0a6f20424012af9eb2c712190faa61f654",
-      "frames": 604800,
+    "tidal-lock/drive-0-base-81dc0a7e2f5e.opus": {
+      "sha256": "81dc0a7e2f5e3bf831a76b41db8978211872f01d3f9e0c0056e1bdfddfa36280",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 318321
+      "bytes": 15320
     },
-    "tidal-lock/drive-0-tide-ece4daa79bc0.opus": {
-      "sha256": "ece4daa79bc0fd4d39622171d2cb76d135651bd96891fd6fbe23674b67b8474f",
-      "frames": 604800,
+    "tidal-lock/drive-0-lift-10d4dffa242f.opus": {
+      "sha256": "10d4dffa242f4662fa65786863a6402b4d26aebdf7c0eb1ddb250372cee48f82",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 283607
+      "bytes": 15090
     },
-    "tidal-lock/drive-0-roll-49d2782e248e.opus": {
-      "sha256": "49d2782e248e07c8ae65c4e4161a2257fd688c25ccd5738c645a785d36288275",
-      "frames": 604800,
+    "tidal-lock/organ-0-base-1cc2a33d678a.opus": {
+      "sha256": "1cc2a33d678aec28dee0d98be539a823070eb4e03dd7363ae26359fd5ff2c6d9",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 254319
+    },
+    "tidal-lock/ostinato-0-base-6dee96dea3c9.opus": {
+      "sha256": "6dee96dea3c9fb83e71792c60c5b8f8c113c8d0343d1bbf265e67a0f3fee4704",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 247032
+    },
+    "tidal-lock/ostinato-0-climb-7ab75e9c3b8a.opus": {
+      "sha256": "7ab75e9c3b8aa63235fc262b8319416e9da664ebed9f766259ad2804e8394549",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 260502
+    },
+    "tidal-lock/hook-0-base-a57a0d774b2c.opus": {
+      "sha256": "a57a0d774b2cd1f44273d09548a323af5514086a7f874d86a0c227326c82acfa",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 123231
+    },
+    "tidal-lock/hook-0-vary-7bb037b371e5.opus": {
+      "sha256": "7bb037b371e58800e349149379af88ebf65e3f8313f12c48e9eeb44ed5f208ed",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 118741
+    },
+    "tidal-lock/horn-0-base-30905ff366ce.opus": {
+      "sha256": "30905ff366cef2adac7f1800498cb804e4889d663af4407a2a18a571e49f6a29",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 303893
+      "bytes": 213801
     },
-    "tidal-lock/drive-0-reese-66838fe08fa7.opus": {
-      "sha256": "66838fe08fa768539adaf1077d70c05be9256d1144298464ed9436a818e17cd4",
-      "frames": 604800,
+    "tidal-lock/horn-0-fall-693fe4c5e0b7.opus": {
+      "sha256": "693fe4c5e0b739a9f2dc8d1c804ccd2a558af04e8aae04327874007bd606bd26",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 263688
+      "bytes": 209958
     },
-    "tidal-lock/pad-0-base-c8630ddf4400.opus": {
-      "sha256": "c8630ddf4400f602ac5d14c1d8304eddd6ab669bd1f6f629d0e7a22c37a8933c",
-      "frames": 604800,
+    "tidal-lock/heavy-0-base-682bb7b81cc6.opus": {
+      "sha256": "682bb7b81cc6ff72b480737d3d1cfeceeb8453688aa9d457ecbcb98ce174fc30",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 186444
+      "bytes": 94284
     },
-    "tidal-lock/arp-0-up-56de321087b6.opus": {
-      "sha256": "56de321087b6d7a24fc18efcbc4ced30cb8877178afca67536460cc91edfe2e1",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 246350
-    },
-    "tidal-lock/arp-0-three-50b784871817.opus": {
-      "sha256": "50b784871817bbce24665245da5eade913983d1a1e34f21cab5a5ddbd2a238f2",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 244442
-    },
-    "tidal-lock/hook-0-base-ce8c2b43977e.opus": {
-      "sha256": "ce8c2b43977ef1760e75ce6f634f65b380d4499405b2e757ce90ab4130608995",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 53279
-    },
-    "tidal-lock/hook-0-vary-95610e866434.opus": {
-      "sha256": "95610e8664344abb8dc4b36109546812ee1697a8d55e030b2c2b32160849c661",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 47721
-    },
-    "tidal-lock/hook-0-soar-0be57f473adb.opus": {
-      "sha256": "0be57f473adb94d460db653b6b797a61c3250783cf92326cf2c8ccfaf783f3ce",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 53599
-    },
-    "tidal-lock/answer-0-base-efdef4f12790.opus": {
-      "sha256": "efdef4f127909bf43a9be7dc36e47dad3f20a739cc50a25543e31e0d7d627516",
-      "frames": 604800,
+    "tidal-lock/tension-0-base-eb65b181ad79.opus": {
+      "sha256": "eb65b181ad79b9e4f52235fba30c7ca1e98d1367e4ee2c14699c1828c466fcab",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 120047
+      "bytes": 228630
     },
-    "tidal-lock/answer-0-rise-786fe0d7f648.opus": {
-      "sha256": "786fe0d7f6483c7906a6d52dea13a0efe28ce6f35212fe04a7a51271fd410e4c",
-      "frames": 604800,
+    "tidal-lock/chrono-0-base-d714ee6f0407.opus": {
+      "sha256": "d714ee6f0407cbaee297aa9e9aa0dc691f29186412d80def247cfb52e3b30432",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 340893
+    },
+    "tidal-lock/ovr-0-base-43d158ea9c6a.opus": {
+      "sha256": "43d158ea9c6a5115da559c1337176d054652ca6103966c331801435a586a9c51",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 187552
+    },
+    "tidal-lock/waves-0-base-a06a8a86035a.opus": {
+      "sha256": "a06a8a86035a70d620071132365cc71f79b961496f4e701b26b5b0dae4471aa4",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 159496
+    },
+    "tidal-lock/kick-1-base-6006dceaa569.opus": {
+      "sha256": "6006dceaa569cbd14d84eaf6ed728410e50eeccd40070317323a83759c7fb784",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 119887
+      "bytes": 170032
     },
-    "tidal-lock/heavy-0-base-5077f70b262a.opus": {
-      "sha256": "5077f70b262a48ba3cc9a3bcfcd05aff73c25c51fd23acf4ca647c55f2520340",
-      "frames": 604800,
+    "tidal-lock/snare-1-base-6db152da7495.opus": {
+      "sha256": "6db152da74953c478d9b9f0f9278d3e345f2083e245dd8a90ec4b0e31dae4c5d",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 31639
+      "bytes": 149651
     },
-    "tidal-lock/tension-0-base-50b303b37b0b.opus": {
-      "sha256": "50b303b37b0b23812e702f26301a01924673843e3778047fd8c03ef946f3ce1e",
-      "frames": 604800,
+    "tidal-lock/tick-1-base-83d28f9a2218.opus": {
+      "sha256": "83d28f9a2218080fa7728db12d37a3a3a47d07aad309fdc932106f6a918b1ae1",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 186326
+    },
+    "tidal-lock/tick-1-steady-1dbed1684378.opus": {
+      "sha256": "1dbed1684378fb39910e0f9142ffa9b9419fd63f3e034386a41d944658496b9a",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 186326
+    },
+    "tidal-lock/toms-1-base-c651e8fe7a21.opus": {
+      "sha256": "c651e8fe7a213f3ce7e02c419e3a6e9ffac3275e32d28add90cb9778f952c8e0",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 121208
+    },
+    "tidal-lock/pedal-1-base-9f7f7a20d793.opus": {
+      "sha256": "9f7f7a20d793152f4fe597768c8e0b8cce82888a7c0d07556b0a084165c88699",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 210134
+      "bytes": 350313
     },
-    "tidal-lock/chrono-0-base-c8cc42c82536.opus": {
-      "sha256": "c8cc42c82536c9da698b74c183560ff1916dc88a614cf5e102331847057d22ac",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 260808
-    },
-    "tidal-lock/ovr-0-base-b2c8ff5d027f.opus": {
-      "sha256": "b2c8ff5d027f2947c23041b0c5135a748ed678200b836adced5d459773266df8",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 172732
-    },
-    "tidal-lock/fx-0-base-a7a38cdb9530.opus": {
-      "sha256": "a7a38cdb9530115b6099f610021495179497a79d92cd6796380ae220d0e50bb2",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 51537
-    },
-    "tidal-lock/kick-1-base-0e1036906cba.opus": {
-      "sha256": "0e1036906cbaf17ad27242698d398a3ca2a425837189415b3fd22d7c14c4138a",
-      "frames": 604800,
+    "tidal-lock/drive-1-base-ad0302dd4872.opus": {
+      "sha256": "ad0302dd487278326298e3b610f84aaa859049c8756459028617831fadedb2d9",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 326659
+      "bytes": 331799
     },
-    "tidal-lock/clap-1-base-b83399daddae.opus": {
-      "sha256": "b83399daddae1ff4be2247e0d6219bb6cb59e477a12a33818b8f27f9995205df",
-      "frames": 604800,
+    "tidal-lock/drive-1-lift-1fed6f75e1b5.opus": {
+      "sha256": "1fed6f75e1b5df3e230a3e7da7300ee4dc9240ac02c1c3d430c5a4aa8b454bb1",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 150382
+      "bytes": 327200
     },
-    "tidal-lock/hats-1-base-9ce43a7f359c.opus": {
-      "sha256": "9ce43a7f359c850ab4236e3670151d91eb77f10d326c1e51601bf7721a301c07",
-      "frames": 604800,
+    "tidal-lock/organ-1-base-7360d401f9e4.opus": {
+      "sha256": "7360d401f9e45f66a5dbb4ecb3c270684b48d0e48ed5eca0ba7fd3e98b77ed58",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 174033
+      "bytes": 261581
     },
-    "tidal-lock/hats-1-shuffle-a97b2e388545.opus": {
-      "sha256": "a97b2e38854568e434be1d26b5754e276b2ead4520ee6bfaaa2e5c99c60bd6d0",
-      "frames": 604800,
+    "tidal-lock/ostinato-1-base-91c642b0dffa.opus": {
+      "sha256": "91c642b0dffa60ba416c602178b63bca9a61e0c54cabcb5d9dc580e752472663",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 175366
+      "bytes": 248088
     },
-    "tidal-lock/break-1-base-d9a7f12a7ac1.opus": {
-      "sha256": "d9a7f12a7ac1be0a1c903415abef0c6ad8ceba0db7fe147c2c59b6c986abb05d",
-      "frames": 604800,
+    "tidal-lock/ostinato-1-climb-d0ca9f3258db.opus": {
+      "sha256": "d0ca9f3258db2971ecf1f695c41cbf00cdb9d35499f809a4a9ba5b77d0dbc3d8",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 155692
+      "bytes": 261964
     },
-    "tidal-lock/break-1-alt-796e89483c52.opus": {
-      "sha256": "796e89483c52b2b291193985dd27071b81a2583c6b5d69505cafb7e15c69e868",
-      "frames": 604800,
+    "tidal-lock/hook-1-base-3a4c21bd36e3.opus": {
+      "sha256": "3a4c21bd36e3d359b59992de43d741d0d043eee60f286ea53a7bb0c0470c0a54",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 154888
+      "bytes": 246952
     },
-    "tidal-lock/break-1-fills-c47bf02bb57a.opus": {
-      "sha256": "c47bf02bb57a0e8cceb0b6d3443affd3652b8541da36b72a6a191227f203d02f",
-      "frames": 604800,
+    "tidal-lock/hook-1-vary-d7586f0ff531.opus": {
+      "sha256": "d7586f0ff531298217bf02e17479dd84f0b29ae7d2e2e0fb32ad71fd33a9de20",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 155240
+      "bytes": 248730
     },
-    "tidal-lock/sub-1-base-eef342ccede7.opus": {
-      "sha256": "eef342ccede7854cd22419fc3045626fb3f3c05bcf074e81b270a69512d0fb4f",
-      "frames": 604800,
+    "tidal-lock/horn-1-base-4595cd58626a.opus": {
+      "sha256": "4595cd58626a08280a443034ec494536d6c51beab19385e270a496fb86733ecb",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 318321
+      "bytes": 165996
     },
-    "tidal-lock/drive-1-tide-a6e1699fbb96.opus": {
-      "sha256": "a6e1699fbb966ee269608eaf4483461a7c1f906e955dbaa28a46873797cd16bc",
-      "frames": 604800,
+    "tidal-lock/horn-1-fall-f336ff1be073.opus": {
+      "sha256": "f336ff1be0733f05132fc220e8741d3a8ae1bac1f97b2fef6dd361344e15e5da",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 283607
+      "bytes": 161689
     },
-    "tidal-lock/drive-1-roll-47d591944c94.opus": {
-      "sha256": "47d591944c942360c421872ef85529f8729ed87d2f31fdfa948d58891bc0327b",
-      "frames": 604800,
+    "tidal-lock/heavy-1-base-017bbe76cbd8.opus": {
+      "sha256": "017bbe76cbd8d273fc024feab0a8a2db3d699257df20dd1b066e94f257ce1472",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 22419
+    },
+    "tidal-lock/tension-1-base-96737e2f8590.opus": {
+      "sha256": "96737e2f8590138ec5e2cd21df56373ef8bfc035994c5a803bd1183ecf81faef",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 303893
+      "bytes": 228395
     },
-    "tidal-lock/drive-1-reese-bcd49a841a56.opus": {
-      "sha256": "bcd49a841a564561abbb7b4098de489894b0ecd4ed7db58c936040a382aca931",
-      "frames": 604800,
+    "tidal-lock/chrono-1-base-bfe8094beef8.opus": {
+      "sha256": "bfe8094beef8b75c6057073e33b5ab6dd870eff5a9ea1cef8693a274b4b5007c",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 337190
+    },
+    "tidal-lock/ovr-1-base-93cfdf66fad5.opus": {
+      "sha256": "93cfdf66fad5218ef5d40e98d44a4648a3b9fa301926105ff1bf5fcadddb0eed",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 186774
+    },
+    "tidal-lock/waves-1-base-ae65e49242fe.opus": {
+      "sha256": "ae65e49242fe6e08e17e03c494830050753b3bc171f7ca0ec1333fbb1ba121ac",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 154215
+    },
+    "tidal-lock/kick-2-base-27bb3a1e94d5.opus": {
+      "sha256": "27bb3a1e94d5fe59e9c0cf3334e08103af26e4d3227f42b934b0aecbde991309",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 263688
+      "bytes": 170028
     },
-    "tidal-lock/pad-1-base-95d14f05d678.opus": {
-      "sha256": "95d14f05d678625f0743cabe2abca1e835231f9493eca660f2c545ac29aca75f",
-      "frames": 604800,
+    "tidal-lock/snare-2-base-874a3f1b7baf.opus": {
+      "sha256": "874a3f1b7baf4ac6c274743150e188953e705499b35fd6fa76a0635fbbfc8625",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 186649
+      "bytes": 157250
     },
-    "tidal-lock/arp-1-up-f364545a6b1b.opus": {
-      "sha256": "f364545a6b1b558586b08b090db37b2447511990cafc3dc891aa7e75b7d7603d",
-      "frames": 604800,
+    "tidal-lock/tick-2-base-9ff0eb9ce501.opus": {
+      "sha256": "9ff0eb9ce50190dd2cd7bb9f8df79433973f7bf3e63357ac5301b1b59966ea25",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 246064
+      "bytes": 186298
     },
-    "tidal-lock/arp-1-three-68ef6fa49ea0.opus": {
-      "sha256": "68ef6fa49ea0ab987f7365eb93d4145211a529bea409c6cac938e269c8b9b52a",
-      "frames": 604800,
+    "tidal-lock/tick-2-steady-68208bf3a9cd.opus": {
+      "sha256": "68208bf3a9cd7756ba8deb43af9cc570ad7adf0c53b2d036a1ca4b46c82e002d",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 244331
+      "bytes": 186298
     },
-    "tidal-lock/hook-1-base-c114165b7838.opus": {
-      "sha256": "c114165b783807e9008cb83c92da2c6c4d5ebed20009d970ec96dc00727ef296",
-      "frames": 604800,
+    "tidal-lock/toms-2-base-7f1263f68004.opus": {
+      "sha256": "7f1263f680040d3227685523996040cbe8dbd03018b167897bd36cfb13346c61",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 212514
+      "bytes": 126353
     },
-    "tidal-lock/hook-1-vary-87b9b46248ff.opus": {
-      "sha256": "87b9b46248ff319ebdbb111dabcf9e8642e8d707117d0167ec8b3b7bcc1135e5",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 212445
-    },
-    "tidal-lock/hook-1-soar-0b9de461381d.opus": {
-      "sha256": "0b9de461381d143f80c4c886d05a7d2674067aaa156f52aaba7f23aead10b8aa",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 212513
-    },
-    "tidal-lock/answer-1-base-0f8dd9ff39f9.opus": {
-      "sha256": "0f8dd9ff39f90e11a5788a675358394539946c69fa2730cf996a43c08718d9be",
-      "frames": 604800,
+    "tidal-lock/pedal-2-base-36dc387ed8b6.opus": {
+      "sha256": "36dc387ed8b6fecdcea98d91fc7b292bf1148fcb62047e7658d0c003b1d05cc2",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 95769
+      "bytes": 349524
     },
-    "tidal-lock/answer-1-rise-28a574f71063.opus": {
-      "sha256": "28a574f7106337040d62d6a539eeef2ceec5a60b8d8b988248aa2877e8ee7cf9",
-      "frames": 604800,
+    "tidal-lock/drive-2-base-c8449e4a1c1c.opus": {
+      "sha256": "c8449e4a1c1c8cd2fb11bd9532a756658c475b2f6dcc9177d21886196acb26a9",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 95684
+      "bytes": 332770
     },
-    "tidal-lock/heavy-1-base-06b289392b57.opus": {
-      "sha256": "06b289392b57cf94ed9ac4995fb8cecf580cdc4e164491a51788ca2f07027117",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 3263
-    },
-    "tidal-lock/tension-1-base-7fb7d9fb693f.opus": {
-      "sha256": "7fb7d9fb693f09f48943d68887ebaad5b61f2b0364002e69aa29ece8ccb2337f",
-      "frames": 604800,
+    "tidal-lock/drive-2-lift-1c88489093df.opus": {
+      "sha256": "1c88489093df3756827027b6564f1d4b6f6050c63b446113741b0f53d1acd887",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 210002
+      "bytes": 329498
     },
-    "tidal-lock/chrono-1-base-73e70b24ab98.opus": {
-      "sha256": "73e70b24ab98a44ea6c0ff595627573428691fb124db8a4bf6a0641310c39faf",
-      "frames": 604800,
+    "tidal-lock/organ-2-base-672317f0fff4.opus": {
+      "sha256": "672317f0fff46b7d52372e25bdd05e7bb64cf4bd3ba0bf4d79d24efd114d6939",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 254642
+      "bytes": 261706
     },
-    "tidal-lock/ovr-1-base-c018502d128a.opus": {
-      "sha256": "c018502d128a984261b52a62c2db33c5af82c1444656d083383ed87425f2af3b",
-      "frames": 604800,
+    "tidal-lock/ostinato-2-base-768b35789319.opus": {
+      "sha256": "768b35789319fbfa4e5a9b60fdef4351f0206a9a384941ce0c7235fc48244922",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 171623
+      "bytes": 248147
     },
-    "tidal-lock/fx-1-base-2f8eeca5ee0d.opus": {
-      "sha256": "2f8eeca5ee0da95657f72b16f5b4006df2a2446d9afc305625150c487f7c1ad3",
-      "frames": 604800,
+    "tidal-lock/ostinato-2-climb-6e4d1887d238.opus": {
+      "sha256": "6e4d1887d238eff4e93b853ba4147f7d515419512fb777f824a540864829c401",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 41145
+      "bytes": 263625
     },
-    "tidal-lock/kick-2-base-a1eefb5d2b34.opus": {
-      "sha256": "a1eefb5d2b34f8f4e86cd94feb828a84727bc880611e95056d65bc2a41bfc61b",
-      "frames": 604800,
+    "tidal-lock/hook-2-base-c95ff834d11f.opus": {
+      "sha256": "c95ff834d11f3228b5415bf5cd5a89e0f15336d8021c4ac9813a15a1469e121b",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 246048
+    },
+    "tidal-lock/hook-2-vary-2372e8783b92.opus": {
+      "sha256": "2372e8783b92502ed7907d37f70718d3a7b44f775e4ab7b9148541f980374f72",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 245154
+    },
+    "tidal-lock/horn-2-base-91fe6c6f8dff.opus": {
+      "sha256": "91fe6c6f8dff05f8b8ce607d38ab88701eb1fdcd72707054e1ec9918c6bd420c",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 326659
+      "bytes": 162295
     },
-    "tidal-lock/clap-2-base-3ff57b2fcc11.opus": {
-      "sha256": "3ff57b2fcc11dc584a602b7ac61dfd0c2e6a3b839e714f63d6b629c3cc09c31b",
-      "frames": 604800,
+    "tidal-lock/horn-2-fall-24d58c722a6f.opus": {
+      "sha256": "24d58c722a6f5fdd73e6137cc5d33881505963a61fe6ee3ed9b32675a401a10d",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 150383
+      "bytes": 158739
     },
-    "tidal-lock/hats-2-base-9ace158c49ae.opus": {
-      "sha256": "9ace158c49aea39a60fa4468bf81fa2b2a3bd2bc2c6b5c73b3f24d06a9ceb608",
-      "frames": 604800,
+    "tidal-lock/heavy-2-base-077b2cb85d4a.opus": {
+      "sha256": "077b2cb85d4afdde9d15540091276c1a2892e3087d1025adb69b3d6661429941",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 174030
+      "bytes": 23263
     },
-    "tidal-lock/hats-2-shuffle-b4af37763dba.opus": {
-      "sha256": "b4af37763dba91b5411a701f4dae0af0cf34d68c8834ed16e4c4c433e816fc5d",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 175388
-    },
-    "tidal-lock/break-2-base-c9b9d67b1a69.opus": {
-      "sha256": "c9b9d67b1a69e26fbfb5286195ef13c8bc714ea40d48924e93a1ed57a9e48fc9",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 155692
-    },
-    "tidal-lock/break-2-alt-9b2aa5dfa58d.opus": {
-      "sha256": "9b2aa5dfa58d81cdf41e399f279e48143c8f1c56cee01de531e79a7b78f180c6",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 154888
-    },
-    "tidal-lock/break-2-fills-075d95ad7f79.opus": {
-      "sha256": "075d95ad7f797d859a25717450016f2d9fd1876f78d74860e96c1a8a9bde3bfe",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 155241
-    },
-    "tidal-lock/sub-2-base-06de6f889443.opus": {
-      "sha256": "06de6f88944369aae5a75d3b2aeb19be594fa97d91b8f699b7fa1c15d43fd2f1",
-      "frames": 604800,
+    "tidal-lock/tension-2-base-6e49b4610d91.opus": {
+      "sha256": "6e49b4610d91119e2433fb807f9dccc435b1dc50580c5df14d5b47fb56ffde58",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 326332
+      "bytes": 228405
     },
-    "tidal-lock/drive-2-tide-e00063413027.opus": {
-      "sha256": "e00063413027c17513d6b51fbb46a67d3611cdc7a1b09a730062a0cb0a4f7d27",
-      "frames": 604800,
+    "tidal-lock/chrono-2-base-f58b0158d26b.opus": {
+      "sha256": "f58b0158d26bcc702dd62fea46cb08451e18a0d73d779e44e3186bfc835a5d7f",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 332624
+    },
+    "tidal-lock/ovr-2-base-38fbbe79b2aa.opus": {
+      "sha256": "38fbbe79b2aa41b429b2b21581aceb4accfe9480fb74b5f6c0338956af6fa8d2",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 186914
+    },
+    "tidal-lock/waves-2-base-947e3f3d85ad.opus": {
+      "sha256": "947e3f3d85adb0996cdf2a657e590e97cf773270b1adbc84d53d83c6bef8e55b",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 155386
+    },
+    "tidal-lock/kick-3-base-280fc84a7ead.opus": {
+      "sha256": "280fc84a7ead87996919cf46b7a4bbe1df1c4a342c19f5dc0fcb0e5c43496208",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 288938
+      "bytes": 170030
     },
-    "tidal-lock/drive-2-roll-0bf5dbd668fd.opus": {
-      "sha256": "0bf5dbd668fdcc8c9ef7618a722ba4e29ed80973476c5d961c2a3c7376300bd0",
-      "frames": 604800,
+    "tidal-lock/snare-3-base-58c807099f66.opus": {
+      "sha256": "58c807099f665bbfd9a2d6fb8e99f6b1526e1b6897710f1cfb57455943914591",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 157250
+    },
+    "tidal-lock/tick-3-base-e408edfa8d35.opus": {
+      "sha256": "e408edfa8d35d581e0cce4a1e8733b41866a6f7675dc2ab5465dcddb535ee13f",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 186298
+    },
+    "tidal-lock/tick-3-steady-34bb5f8f2352.opus": {
+      "sha256": "34bb5f8f2352526727bd1cbbd16636b9ecde16eda45ff1de76e036f033398cc7",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 186299
+    },
+    "tidal-lock/toms-3-base-ff829ac59141.opus": {
+      "sha256": "ff829ac59141d4deef8f1ea551b577a4b1376aa24d9e64d368234d021f612933",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 130827
+    },
+    "tidal-lock/pedal-3-base-ef0091b4bb9a.opus": {
+      "sha256": "ef0091b4bb9ac93a96723f416a0563b069c177aab29b085fd6b06a1b5637eac9",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 306278
+      "bytes": 349848
     },
-    "tidal-lock/drive-2-reese-abc42c3bb1c6.opus": {
-      "sha256": "abc42c3bb1c683f5ab848bb3b123dc199425339f24a4666eb442d3e734aa2ed2",
-      "frames": 604800,
+    "tidal-lock/drive-3-base-de146b59436c.opus": {
+      "sha256": "de146b59436ca9b8e3944cc341dd4191a0f98f493d9547a452a35b54ac4a4562",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 271237
+      "bytes": 331000
     },
-    "tidal-lock/pad-2-base-1aaf580132fd.opus": {
-      "sha256": "1aaf580132fd66bcf9af02d188935bce6546bb85ec9afb23cc3317e6001e307c",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 198706
-    },
-    "tidal-lock/arp-2-up-5fd1a42bab89.opus": {
-      "sha256": "5fd1a42bab8911dfedac039a62e894004e6445bf519ab86634587aa35675927d",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 252435
-    },
-    "tidal-lock/arp-2-three-0d27caf8c879.opus": {
-      "sha256": "0d27caf8c8793bd5ec01443b683ac81750e425fe2a8d57fcbc671746a7c77fad",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 253367
-    },
-    "tidal-lock/hook-2-base-5fe1225ccf0b.opus": {
-      "sha256": "5fe1225ccf0b8b6be3889b7c6351d126d12933da7d94c68fb941c6ae00a359b6",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 203076
-    },
-    "tidal-lock/hook-2-vary-9da2a0e246af.opus": {
-      "sha256": "9da2a0e246af07ef7c87c50c5ff688176243b58d1cd90a6ba6f6e3b6f8f99f60",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 203015
-    },
-    "tidal-lock/hook-2-soar-0471727f4784.opus": {
-      "sha256": "0471727f478487e7c50cc09bcffcf1fc4a4a319d946cf06befb87ba20a167e61",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 203076
-    },
-    "tidal-lock/answer-2-base-b33e4e7b3386.opus": {
-      "sha256": "b33e4e7b3386d9f76c60fe4d059a883909cee1dceff586a23528e443c53573f0",
-      "frames": 604800,
+    "tidal-lock/drive-3-lift-281ad5edd2a8.opus": {
+      "sha256": "281ad5edd2a8c78efc0c11059dd3f9e7a53ad4a46b9192a377eb3a73ede7de3e",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 73359
+      "bytes": 325485
     },
-    "tidal-lock/answer-2-rise-35f9d7e86bf5.opus": {
-      "sha256": "35f9d7e86bf5f7fb91a058b7a020f75b2296ddfbf5526b481aec47af4c046538",
-      "frames": 604800,
+    "tidal-lock/organ-3-base-6ba0fb970ec1.opus": {
+      "sha256": "6ba0fb970ec1cb323d8f130f53be4ae78ad35d07965defb371f8847ee52d0c10",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 266757
+    },
+    "tidal-lock/ostinato-3-base-114b0cee2123.opus": {
+      "sha256": "114b0cee2123994639ae558eca277b6cea29dd316e7756abb83825f01768c248",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 252456
+    },
+    "tidal-lock/ostinato-3-climb-0dc313b41598.opus": {
+      "sha256": "0dc313b41598e82d8b3ad3265bfa92c54e16452521f6d239945467091566acf1",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 271255
+    },
+    "tidal-lock/hook-3-base-5ed4212c5552.opus": {
+      "sha256": "5ed4212c55528ec7775b3ed8052f961bf7ada5b788b048706f23cd16d32e5bfe",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 265328
+    },
+    "tidal-lock/hook-3-vary-d06aff4e10af.opus": {
+      "sha256": "d06aff4e10af65b54d04266af4e9e26518611f7f1c95a577e8c52a741b224b18",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 267406
+    },
+    "tidal-lock/horn-3-base-84fda793d555.opus": {
+      "sha256": "84fda793d5558a8d81ccd07081458561bee4cf0b20860d3c191c8070ed8591e7",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 72725
+      "bytes": 160895
     },
-    "tidal-lock/heavy-2-base-03dca7c0023c.opus": {
-      "sha256": "03dca7c0023c4a5fd81fb923eaaeefafd90a10b97218cdc91a826222315433c1",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 3263
-    },
-    "tidal-lock/tension-2-base-3c80569bee0b.opus": {
-      "sha256": "3c80569bee0bec1e85f468902190a9fc729e403e6b8e70ffc930242f6a2b9c23",
-      "frames": 604800,
+    "tidal-lock/horn-3-fall-00ee6af609da.opus": {
+      "sha256": "00ee6af609da6783c3e4c10956bf03a782128b50e372bc7d443ce1aab25f254b",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 199571
+      "bytes": 158513
     },
-    "tidal-lock/chrono-2-base-d2eb0c5f0d43.opus": {
-      "sha256": "d2eb0c5f0d43a321a1e0560647ee12c687b42a6ea580952e066e9fd9dd8057d7",
-      "frames": 604800,
+    "tidal-lock/heavy-3-base-5d778c160e26.opus": {
+      "sha256": "5d778c160e26314784b80720bf7dba390c1eef678ea1cd26fbfd9159a6adcb59",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 265428
+      "bytes": 240280
     },
-    "tidal-lock/ovr-2-base-9bb764294f9e.opus": {
-      "sha256": "9bb764294f9e08e59d479531364a24535b68233e1d0850acb7f1491b97e55cfe",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 171585
-    },
-    "tidal-lock/fx-2-base-1cb9daecb9bb.opus": {
-      "sha256": "1cb9daecb9bbc66cb89134744400f9d3d3ccc9141dcdd22bd8a4e619e091ee40",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 49798
-    },
-    "tidal-lock/kick-3-base-931f6ff7c949.opus": {
-      "sha256": "931f6ff7c94995cb74bd6f3022a2a4bb855dba74aabf1ce423408871c12ef2a1",
-      "frames": 604800,
+    "tidal-lock/tension-3-base-ad4448b362a3.opus": {
+      "sha256": "ad4448b362a37636e021a082ad254cd22bf7a38ea2d82f47a5ed9937d9eda5cd",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 326659
+      "bytes": 228394
     },
-    "tidal-lock/clap-3-base-14a110914c26.opus": {
-      "sha256": "14a110914c2634f96ca48cc9faeccd71261e868fbfb554c55da294710ea0c63d",
-      "frames": 604800,
+    "tidal-lock/chrono-3-base-99da5bfff503.opus": {
+      "sha256": "99da5bfff5035317c2bdee832299dd4319d22fed68a7fba3efdf0128c24a41ad",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 349965
+    },
+    "tidal-lock/ovr-3-base-d4e9c746ac93.opus": {
+      "sha256": "d4e9c746ac9374af0c2a99762e38bba792927cbb7c8f10c622cf645b35037e3c",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 187017
+    },
+    "tidal-lock/waves-3-base-d85a2caf5a59.opus": {
+      "sha256": "d85a2caf5a59a038550ff53fcd5b9084a25712bf9d419f8ee1aa0094889c06a1",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 154599
+    },
+    "tidal-lock/kick-4-base-1b8ba914e5a4.opus": {
+      "sha256": "1b8ba914e5a40dd6867cfeb5fd0ef9d280f5f009b0b89ec907d3efc343ab19a5",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 150381
+      "bytes": 170443
     },
-    "tidal-lock/hats-3-base-293549f091c3.opus": {
-      "sha256": "293549f091c37219ac8e54289f057d347f7bc0d85ff5d1e00d7e341506bc7666",
-      "frames": 604800,
+    "tidal-lock/snare-4-base-8d64af16f0f8.opus": {
+      "sha256": "8d64af16f0f88c5ad035985d9d6de98cefc3a8d82c0dbaa7f5b558460e0b2dfb",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 174036
+      "bytes": 161358
     },
-    "tidal-lock/hats-3-shuffle-0cb54116f883.opus": {
-      "sha256": "0cb54116f883d28bf7bdd9cf9f8945c62dca8567b4c89e313b4bdccfa02efe93",
-      "frames": 604800,
+    "tidal-lock/tick-4-base-bfa42bc6e9ee.opus": {
+      "sha256": "bfa42bc6e9ee1143d17aff105af730576e842cc624b902a0cd138ad9c224801a",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 175353
+      "bytes": 201917
     },
-    "tidal-lock/break-3-base-687e458ee3c9.opus": {
-      "sha256": "687e458ee3c96f7ad6ded6274d730b6389d08a6f32c208763939f38f4e716105",
-      "frames": 604800,
+    "tidal-lock/tick-4-steady-c9ccb2d95807.opus": {
+      "sha256": "c9ccb2d958073838cad6321cf8aa70b251a3b4039b28f17bbd6e499252106c87",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 155692
+      "bytes": 186300
     },
-    "tidal-lock/break-3-alt-20abab697bf7.opus": {
-      "sha256": "20abab697bf700dc8f49586f423590c99f61ff0fc58e512fd74e8b5abfb155af",
-      "frames": 604800,
+    "tidal-lock/toms-4-base-3779278dde48.opus": {
+      "sha256": "3779278dde481bc365060efbd155802688faa922ff7c9f16f311b5eaa436d3ac",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 154888
+      "bytes": 178827
     },
-    "tidal-lock/break-3-fills-e969f2e68b1c.opus": {
-      "sha256": "e969f2e68b1c3987af1a8a2c2c063cf2d987001d7d6306d05ef1763741de2153",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 155241
-    },
-    "tidal-lock/sub-3-base-29520005bf6d.opus": {
-      "sha256": "29520005bf6d81c462b2f61b8d87533d67c4193d0f182dae3e6418169f4aa748",
-      "frames": 604800,
+    "tidal-lock/pedal-4-base-f09e294edbf3.opus": {
+      "sha256": "f09e294edbf39d1fe3fa731b743f065529489f698e21f8cff7ef37cd1f37c5ac",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 326375
+      "bytes": 349079
     },
-    "tidal-lock/drive-3-tide-514699da04a1.opus": {
-      "sha256": "514699da04a1a81c58a3a169808c47431ae192a8926096e83af0787c03034827",
-      "frames": 604800,
+    "tidal-lock/drive-4-base-68455bd1db8b.opus": {
+      "sha256": "68455bd1db8b65f30786cf58385fe2a6d31c833e1ca319bbe11d186cee1d88e1",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 289115
+      "bytes": 332222
     },
-    "tidal-lock/drive-3-roll-eb18c6333011.opus": {
-      "sha256": "eb18c6333011fb34192b4fa2f221818c66fd899d6fe4baadc4ac88950b9303c5",
-      "frames": 604800,
+    "tidal-lock/drive-4-lift-a250814bd445.opus": {
+      "sha256": "a250814bd445a6ea672b0eaeaed57a6d89d4f748b48d92a2fd09b05fda098341",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 306204
+      "bytes": 328476
     },
-    "tidal-lock/drive-3-reese-10d2442fcfd5.opus": {
-      "sha256": "10d2442fcfd5441f582332d382094de5db444ccb69a5984c2a013ff08fe96760",
-      "frames": 604800,
+    "tidal-lock/organ-4-base-cf80664842d3.opus": {
+      "sha256": "cf80664842d3c415b66a0f2b31d4dbfdcb2702750e1545c853ea7c17b91d2ef6",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 277957
+    },
+    "tidal-lock/ostinato-4-base-7b42fbb50ad9.opus": {
+      "sha256": "7b42fbb50ad9a066172f7644075be90443bdb10290a6453544866e89db1d2fd4",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 248037
+    },
+    "tidal-lock/ostinato-4-climb-9886c446097e.opus": {
+      "sha256": "9886c446097e6544967b1da18c187caf759fc58821ff4c90d38e150d244f16db",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 262168
+    },
+    "tidal-lock/hook-4-base-ac9e98ea4d57.opus": {
+      "sha256": "ac9e98ea4d5758a37b7fb956a40c51424d7ae3c39a18d38b16f600075a61342b",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 126872
+    },
+    "tidal-lock/hook-4-vary-c32087e78350.opus": {
+      "sha256": "c32087e78350c0131cf2475925a71b219f4b8a17dc2eb94d6d7ada13fcd48d5e",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 118833
+    },
+    "tidal-lock/horn-4-base-03f731c36614.opus": {
+      "sha256": "03f731c3661418b5137bdc0d3f35aded19d5b7b93a153b0b311eda183276251e",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 271237
+      "bytes": 214475
     },
-    "tidal-lock/pad-3-base-94c0e25f0355.opus": {
-      "sha256": "94c0e25f035505fb276cfbc222b4a2e77e29830ff7a833c11deaf1adf1ee8386",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 200601
-    },
-    "tidal-lock/arp-3-up-c38778aff35a.opus": {
-      "sha256": "c38778aff35a01b023a9c33b806916ee60aa82b58903615b353ca4e58e794c46",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 252442
-    },
-    "tidal-lock/arp-3-three-b713c2f82ce4.opus": {
-      "sha256": "b713c2f82ce4ba52566ebeaa47ac33f473597d6c7dbf1b5cf8bdb461b7e4d782",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 253442
-    },
-    "tidal-lock/hook-3-base-e1b39dab8c45.opus": {
-      "sha256": "e1b39dab8c458b068aedc17b61a16c3b18090b94a141a72f5e861332493e92d7",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 203596
-    },
-    "tidal-lock/hook-3-vary-9fb3dea12f83.opus": {
-      "sha256": "9fb3dea12f8349bb309ff35dbdd802a41014c107db2e3cb21f84eeaabfe195e5",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 203964
-    },
-    "tidal-lock/hook-3-soar-84cabb9f40b4.opus": {
-      "sha256": "84cabb9f40b4f14884eafd8d352a3569e571539ffe0666d3c6e9c1788351402b",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 195125
-    },
-    "tidal-lock/answer-3-base-374278e35c1e.opus": {
-      "sha256": "374278e35c1e884b9d4b819ffcd40a154eddacdeff33f752c254fd6a98dba193",
-      "frames": 604800,
+    "tidal-lock/horn-4-fall-115787c53540.opus": {
+      "sha256": "115787c53540f80ceee812bd408c65d53c347eb5ae7595c55b0fe34c8cf4b874",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 73359
+      "bytes": 213107
     },
-    "tidal-lock/answer-3-rise-f464d1e38877.opus": {
-      "sha256": "f464d1e38877bd525d165869c510eaa5da052a9c59729deb1123e1785dbf4bbb",
-      "frames": 604800,
+    "tidal-lock/heavy-4-base-e86f71f0e722.opus": {
+      "sha256": "e86f71f0e7220d463b67c7d0eabe43f36be942fafbb04b27238051fec81137f7",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 93094
+    },
+    "tidal-lock/tension-4-base-99d466e4634a.opus": {
+      "sha256": "99d466e4634afe8f0c7dc3812e576bd77da8a9af4b389c6239278d3c54460eb3",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 72725
+      "bytes": 228399
     },
-    "tidal-lock/heavy-3-base-ef385c8ba37f.opus": {
-      "sha256": "ef385c8ba37ff98312304094a2ca24613658007f0255d8a16f50c20f97e94496",
-      "frames": 604800,
+    "tidal-lock/chrono-4-base-5580408f1aec.opus": {
+      "sha256": "5580408f1aec3dbd36fec982835b3dc0f670f56eb0b2906879511d5ec4de891c",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 198819
+      "bytes": 343925
     },
-    "tidal-lock/tension-3-base-8c3be770eb06.opus": {
-      "sha256": "8c3be770eb06111b9883eb2f376bad79a8602e8604ab592ecc549808c57b06b5",
-      "frames": 604800,
+    "tidal-lock/ovr-4-base-db385ea47b3c.opus": {
+      "sha256": "db385ea47b3c6ada76b0db99d63f61cc00741c763b3f4fa695bb4a7c1d6ec92b",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 187409
+    },
+    "tidal-lock/waves-4-base-13b34ebafdf1.opus": {
+      "sha256": "13b34ebafdf1f3936a32d90f836647c31ca21aa0b16c3b82b9bd0d3dc4d53530",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 153751
+    },
+    "tidal-lock/kick-5-base-63758020f8fb.opus": {
+      "sha256": "63758020f8fb984d23727345b793c2c0ba97cb4aec8900e9194ee91815338e46",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 199595
+      "bytes": 170066
     },
-    "tidal-lock/chrono-3-base-13be9fd3610d.opus": {
-      "sha256": "13be9fd3610d9effccca55f2125a9196f31616e9b8fd25653e2649332a1f03ac",
-      "frames": 604800,
+    "tidal-lock/snare-5-base-b7d4f33ab2f4.opus": {
+      "sha256": "b7d4f33ab2f457eeb689e1c9167e1065dc398cf10abef87aeabc2aeb92b619fb",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 264987
+      "bytes": 157378
     },
-    "tidal-lock/ovr-3-base-d5c9cb3971b4.opus": {
-      "sha256": "d5c9cb3971b49608267d3ced9a89817c4f622dac1fc270fec57e394a9718ea72",
-      "frames": 604800,
+    "tidal-lock/tick-5-base-184d6befe744.opus": {
+      "sha256": "184d6befe7443be2827447d05bc1ee1e05e0211ae1a4384b6e92bb5478caa9b8",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 172044
+      "bytes": 186149
     },
-    "tidal-lock/fx-3-base-92e5be586262.opus": {
-      "sha256": "92e5be58626276f38e61297eda7c3a92bf22b54772a896d13ffaaddcb13094af",
-      "frames": 604800,
+    "tidal-lock/tick-5-steady-0665c452a348.opus": {
+      "sha256": "0665c452a34814e93b9317950ee210eac35bb7b02f3700aa27abff8648aa0b5b",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 3263
+      "bytes": 186298
     },
-    "tidal-lock/kick-4-base-c341bffd3782.opus": {
-      "sha256": "c341bffd37823209a9c9f1711918a9a5490d6889fa3b5cccb692e8b0339af74c",
-      "frames": 604800,
+    "tidal-lock/toms-5-base-a1e87993a37a.opus": {
+      "sha256": "a1e87993a37a302549c6c8fbe5731926aff38d0747195bbfff427fc97936a8c0",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 120348
+    },
+    "tidal-lock/pedal-5-base-e72463346d6c.opus": {
+      "sha256": "e72463346d6c614c7e51d2edfbdab317dc57c4a8ea14a360f44d347936e8ab39",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 313926
+      "bytes": 350131
     },
-    "tidal-lock/clap-4-base-3ef87048d4c5.opus": {
-      "sha256": "3ef87048d4c5e0dd4cbcda178735675be60e54285c1b5c78b4cb0521a1dd49ec",
-      "frames": 604800,
+    "tidal-lock/drive-5-base-b5c62a7047f4.opus": {
+      "sha256": "b5c62a7047f4de93176c556fc3ca918c6451a162f6ee710780c8e1005ad7bb31",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 79705
+      "bytes": 331737
     },
-    "tidal-lock/hats-4-base-5098d7dd91fe.opus": {
-      "sha256": "5098d7dd91feec344fe6b6148eaabe5384c9e40c48d81bf6d1985eef8e59509b",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 169536
-    },
-    "tidal-lock/hats-4-shuffle-380524a56fd0.opus": {
-      "sha256": "380524a56fd017916ebefff1b8a2fa5559504f057ee8b5370eb854203b1e098a",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 170191
-    },
-    "tidal-lock/break-4-base-529c6aa8a290.opus": {
-      "sha256": "529c6aa8a290c794e44a001269d0faca72c3823493cd22b770571d02df681d60",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 15100
-    },
-    "tidal-lock/break-4-alt-6bcdf480c029.opus": {
-      "sha256": "6bcdf480c02925562538b204e9ed38316fe3b2d079c385a2036a15ede88917f3",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 15076
-    },
-    "tidal-lock/break-4-fills-68d8d7c4ccab.opus": {
-      "sha256": "68d8d7c4ccab5f0d4e8d2ea789a28b2a0be9fcd331cbcd4dc1b4e7a700bbc88c",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 15210
-    },
-    "tidal-lock/sub-4-base-ce238251d180.opus": {
-      "sha256": "ce238251d180389906a091d15e725ea7167f0f496a0954701d5123e958ca4f31",
-      "frames": 604800,
+    "tidal-lock/drive-5-lift-bb15e3c2d956.opus": {
+      "sha256": "bb15e3c2d9562649a2c2b91124b5ffc7206ee10502aa48c1099d958b94078aa6",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 331500
+      "bytes": 327165
     },
-    "tidal-lock/drive-4-tide-77a196582492.opus": {
-      "sha256": "77a196582492759ced61922e748fdd797e8db0b3dfbfef86528ac742eced87d7",
-      "frames": 604800,
+    "tidal-lock/organ-5-base-fbd428ef8438.opus": {
+      "sha256": "fbd428ef8438f16d26cd426bc22b315d4edf41ca3e7225d7b72b4c053d0929ae",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 264150
+    },
+    "tidal-lock/ostinato-5-base-f65d4b73161c.opus": {
+      "sha256": "f65d4b73161c9f55c03fa56e5d42816e3f11534ac0b2f05f1b102b4acb210064",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 246708
+    },
+    "tidal-lock/ostinato-5-climb-e74b72bc1b7c.opus": {
+      "sha256": "e74b72bc1b7c874390fe961fa16f81aa4a119d5429282e135671921996a91a52",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 262774
+    },
+    "tidal-lock/hook-5-base-9f82849625cc.opus": {
+      "sha256": "9f82849625cc3150a67dfa3aeb0963832f1b1590667fd112337604e675e9eb43",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 248347
+    },
+    "tidal-lock/hook-5-vary-c67adbdacd85.opus": {
+      "sha256": "c67adbdacd850778f0ccafbd9d3666c60b4f0b4ed54bf12f00c773bfbd3ec20b",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 247214
+    },
+    "tidal-lock/horn-5-base-1313116190b5.opus": {
+      "sha256": "1313116190b5cf37f2decd05ad7a193e3a61f2f3c61159725ed5626de3951619",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 291175
+      "bytes": 163016
     },
-    "tidal-lock/drive-4-roll-7de313920f10.opus": {
-      "sha256": "7de313920f10ae61cc059b621601d0b3823f704574859fe504b1f5d0ff7aaf1c",
-      "frames": 604800,
+    "tidal-lock/horn-5-fall-2c11883e6c1a.opus": {
+      "sha256": "2c11883e6c1a6ac6b1f98ad10911c67170a366ab489f4f7d1406bbb60a3540c9",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 309073
+      "bytes": 160251
     },
-    "tidal-lock/drive-4-reese-65ee12784dac.opus": {
-      "sha256": "65ee12784dac7261852da7e250f6da6fdabf090b287c1773ae84122cfba15deb",
-      "frames": 604800,
+    "tidal-lock/heavy-5-base-87b01b22806d.opus": {
+      "sha256": "87b01b22806dcbf68e6f550548a9dd7c60f008c6823b0fd6bb90ff1bf861456d",
+      "frames": 672000,
+      "channels": 2,
+      "bytes": 234156
+    },
+    "tidal-lock/tension-5-base-6893c22b876b.opus": {
+      "sha256": "6893c22b876bb8a885fbc7129e9cd1bd22520ce406083ea3fc59cbd6a9b9144a",
+      "frames": 672000,
       "channels": 1,
-      "bytes": 273382
+      "bytes": 228392
     },
-    "tidal-lock/pad-4-base-27ca1ad5421e.opus": {
-      "sha256": "27ca1ad5421ec0c5a5bdf128f28752c7b71767496761c79c5371042f585f6a7b",
-      "frames": 604800,
+    "tidal-lock/chrono-5-base-2b48ea33e2e1.opus": {
+      "sha256": "2b48ea33e2e1d67b14b7b2ea0eddd849c03751cce48b8c74074e943122720798",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 183735
+      "bytes": 337569
     },
-    "tidal-lock/arp-4-up-bd802e6ee61b.opus": {
-      "sha256": "bd802e6ee61b21979de5b0d49506c80c13157e99d46e3711270104a870fdb7c9",
-      "frames": 604800,
+    "tidal-lock/ovr-5-base-f7c2b902ec6f.opus": {
+      "sha256": "f7c2b902ec6fd4f2da773df257ba657ed5247a4a411b1e1f01ca88caa1071e30",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 239487
+      "bytes": 186975
     },
-    "tidal-lock/arp-4-three-17963e436387.opus": {
-      "sha256": "17963e436387016baf9f13d76cbff1f64e933f1d4bee4c4fdff220f41e3ce038",
-      "frames": 604800,
+    "tidal-lock/waves-5-base-30c618327ede.opus": {
+      "sha256": "30c618327ede528b0cf09b78abf111a5a1a33b18a290ed6694e5e16a1b985d6d",
+      "frames": 672000,
       "channels": 2,
-      "bytes": 240072
-    },
-    "tidal-lock/hook-4-base-00b6f3291ece.opus": {
-      "sha256": "00b6f3291ecef568ed90c845a65e83af8182955a39b22cc9f66b455c279037fc",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 63536
-    },
-    "tidal-lock/hook-4-vary-2c4281dca1f8.opus": {
-      "sha256": "2c4281dca1f89936184f0d65f18a201b75f73578716907b203452cef6165e230",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 62220
-    },
-    "tidal-lock/hook-4-soar-b9c046fc0328.opus": {
-      "sha256": "b9c046fc032869f906c4515879106fcd79bc923872bee4b589079cb812715828",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 64757
-    },
-    "tidal-lock/answer-4-base-92587afec7ad.opus": {
-      "sha256": "92587afec7ad3ee37825612eba326b97a5f60f68dd06da93c1743c29c5057f65",
-      "frames": 604800,
-      "channels": 1,
-      "bytes": 120164
-    },
-    "tidal-lock/answer-4-rise-17072d9e59cb.opus": {
-      "sha256": "17072d9e59cb68dc9c6db0dd28facb266ab38e076532531306c79a891324ecd0",
-      "frames": 604800,
-      "channels": 1,
-      "bytes": 120358
-    },
-    "tidal-lock/heavy-4-base-3c9a04dd5e78.opus": {
-      "sha256": "3c9a04dd5e7811be3f82d469307c700f8fb9ec662bc6ae354dfc1f2855f90a28",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 32928
-    },
-    "tidal-lock/tension-4-base-ee60f38bdba3.opus": {
-      "sha256": "ee60f38bdba3bf2dfb0d313fce7e661a35af1bf7af9c52b9de8bf2ed41f196e1",
-      "frames": 604800,
-      "channels": 1,
-      "bytes": 209543
-    },
-    "tidal-lock/chrono-4-base-b24550f2c71a.opus": {
-      "sha256": "b24550f2c71a9ad7fd48b007bea39906823be76c7e46efa5cd4e5add754c9a13",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 246914
-    },
-    "tidal-lock/ovr-4-base-a8c913fb72c3.opus": {
-      "sha256": "a8c913fb72c3146f2ed7322307e88ca0a535fa31862e05051ac2eaeec14c21d1",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 172551
-    },
-    "tidal-lock/fx-4-base-92092f185cf5.opus": {
-      "sha256": "92092f185cf5f58ffe56224d12ca003910d2a6770294503b956798bc99721839",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 77323
-    },
-    "tidal-lock/kick-5-base-0cf296cbfbff.opus": {
-      "sha256": "0cf296cbfbff365322238e1fdb1d18643c372c8170dff58a8b9700dafe20de9d",
-      "frames": 604800,
-      "channels": 1,
-      "bytes": 326659
-    },
-    "tidal-lock/clap-5-base-14629fa3764b.opus": {
-      "sha256": "14629fa3764b885a1644fd9d2e137759078514c08d1a5ebaa29a5489b79288f1",
-      "frames": 604800,
-      "channels": 1,
-      "bytes": 147628
-    },
-    "tidal-lock/hats-5-base-32c612e671dd.opus": {
-      "sha256": "32c612e671dd634e96f33b6e87c9962c3bba54426617607f29fc8d4fa9a74e24",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 174034
-    },
-    "tidal-lock/hats-5-shuffle-9bbed100cf5d.opus": {
-      "sha256": "9bbed100cf5dab5e2309174b12f0fdc2060bcda69e3226781139f3ea4bd5c154",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 175261
-    },
-    "tidal-lock/break-5-base-47a293f360df.opus": {
-      "sha256": "47a293f360df9013fe3a582832844e35c6f2b272a7c813952094a7a5f4c672b0",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 157120
-    },
-    "tidal-lock/break-5-alt-e5d81a5118ae.opus": {
-      "sha256": "e5d81a5118ae6428806f2cac6d21a76145ea22e197ef8c67e9faeb6fece78c38",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 156121
-    },
-    "tidal-lock/break-5-fills-a550138420ee.opus": {
-      "sha256": "a550138420ee19ed5b67de888edb7f1a43efa9198d829bc737ed2b460c6c2c77",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 156834
-    },
-    "tidal-lock/sub-5-base-0c1f7f7e450d.opus": {
-      "sha256": "0c1f7f7e450d434466e7c9400e643a35c3363268caa308bd6058e16f04561828",
-      "frames": 604800,
-      "channels": 1,
-      "bytes": 318217
-    },
-    "tidal-lock/drive-5-tide-91bd66a8bfba.opus": {
-      "sha256": "91bd66a8bfba1bf892a796134f71019d5e0a4abe7bb8ab257cb48f78b664acc9",
-      "frames": 604800,
-      "channels": 1,
-      "bytes": 283245
-    },
-    "tidal-lock/drive-5-roll-5fcef138245c.opus": {
-      "sha256": "5fcef138245c989153c86878c635f863cbd9a6f1007e3dcd19494fb7095b93e6",
-      "frames": 604800,
-      "channels": 1,
-      "bytes": 303863
-    },
-    "tidal-lock/drive-5-reese-f1e5905c6c37.opus": {
-      "sha256": "f1e5905c6c370977f7c1f3e2cf4d44a5eb3e56c1c2ab117e18404b81e3fb5014",
-      "frames": 604800,
-      "channels": 1,
-      "bytes": 263688
-    },
-    "tidal-lock/pad-5-base-96e5385493f0.opus": {
-      "sha256": "96e5385493f0d363441124574e61483e2437febcad05d3e7cc2436f6effd7639",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 186983
-    },
-    "tidal-lock/arp-5-up-225f03a998c8.opus": {
-      "sha256": "225f03a998c801936547291cf118c30c7bf618510c36b88fecdb3f6f4cbd2b77",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 245773
-    },
-    "tidal-lock/arp-5-three-b541f576df29.opus": {
-      "sha256": "b541f576df2937f4287a4e898fee6d2eda540e1bcde47ae41c331abef57d08c2",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 243882
-    },
-    "tidal-lock/hook-5-base-d5008a8f277b.opus": {
-      "sha256": "d5008a8f277b4d1d0e1150433bf9358fe7d80b87270596418a294f4c200cd8fe",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 213992
-    },
-    "tidal-lock/hook-5-vary-f75c392f4f07.opus": {
-      "sha256": "f75c392f4f07418ecafff87e66b54929e429c9f3e031004e7c5c2656ab0b1652",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 213833
-    },
-    "tidal-lock/hook-5-soar-8680de775560.opus": {
-      "sha256": "8680de77556093df804394fdc6d79aa04612da1592447b890b165bc1f4e77760",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 218087
-    },
-    "tidal-lock/answer-5-base-3e472b941c64.opus": {
-      "sha256": "3e472b941c64df4e5d865810ef871eac060f15bb285bfb8a79453135790c886d",
-      "frames": 604800,
-      "channels": 1,
-      "bytes": 95939
-    },
-    "tidal-lock/answer-5-rise-1ffa30754133.opus": {
-      "sha256": "1ffa307541335c50ad41f8c8deac883f364d6f9eaf13a96ee3719db0a9f9a9d3",
-      "frames": 604800,
-      "channels": 1,
-      "bytes": 95760
-    },
-    "tidal-lock/heavy-5-base-9fc9d9af7ada.opus": {
-      "sha256": "9fc9d9af7adad0c900625f4ff46a1eeaa6b34a7ab3382ae7f5d78ca897b2650b",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 199125
-    },
-    "tidal-lock/tension-5-base-c022a098a689.opus": {
-      "sha256": "c022a098a689d9a28597573ac3f7c948136cb682bb5da0df6c196da3dc3d8cd2",
-      "frames": 604800,
-      "channels": 1,
-      "bytes": 210002
-    },
-    "tidal-lock/chrono-5-base-7d947788f989.opus": {
-      "sha256": "7d947788f9897772a619150adde521f8fb8f98eb49f7faea73f4e4cbe676a4c4",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 255578
-    },
-    "tidal-lock/ovr-5-base-6a2e476868f8.opus": {
-      "sha256": "6a2e476868f84c7fafbebff171d13b306fcebfc55b6865e04b2e317a6f480460",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 172451
-    },
-    "tidal-lock/fx-5-base-5490bfee1946.opus": {
-      "sha256": "5490bfee1946780aee5b2422ca0d73274e18ba5225d998c5f039c264114f788d",
-      "frames": 604800,
-      "channels": 2,
-      "bytes": 48856
+      "bytes": 146196
     }
   }
 }
