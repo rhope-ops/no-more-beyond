@@ -35,6 +35,7 @@
     // Every runtime family (no bosses), ~3% elites and ~0.5% primes, so Hierarch links, external NVN and overlays are in the frame.
     { id: 'mixed-4000', enemies: 4000, fire: true, arsenal: true, mixed: true, label: '4,000 mixed families + elites, all weapons owned' },
   ];
+  for(const code of ['BLK','SLC','SWP','NAM','DRN','CLR'])SCENARIOS.push({id:'arsenal-no-'+code.toLowerCase(),enemies:4000,fire:true,arsenal:true,excluded:code,label:'4,000 probes, all weapons minus '+(code==='BLK'?'BMR':code)});
   const WARMUP = 3, MEASURE = 15; // seconds
   const pick = hash.split('=')[1];
   const wanted = pick ? decodeURIComponent(pick).trim() : '';
@@ -57,13 +58,14 @@
 
   function setup(s) {
     sound = false;
+    swarmGpuTimer.enabled=true;resetSwarmGpuSamples();
     if (typeof developerPaused !== 'undefined' && developerPaused) toggleDeveloperPause();
     start();
     drop = 0;
     if (typeof openingDraftPending !== 'undefined') openingDraftPending = false;
     need = Infinity;                       // no level-up drafts mid-measurement
     p.inv = 1e9; p.hp = p.max;             // player cannot die
-    if (s.arsenal && typeof RING_WEAPONS !== 'undefined') { for (const k of RING_WEAPONS) acquireWeapon(k); p.loadoutChosen = true; }
+    if (s.arsenal && typeof RING_WEAPONS !== 'undefined') { for (const k of RING_WEAPONS) if(k!==s.excluded)acquireWeapon(k); if(s.excluded)p.unlocked[s.excluded]=false; p.loadoutChosen = true; }
     for (let i = 0; i < s.enemies; i++) {
       makeEnemy();
       const e = enemies.at(-1), a = i * 2.399, r = 260 + Math.sqrt(i / s.enemies) * 900;
@@ -75,7 +77,7 @@
       Object.assign(e, { hp: 1e9, maxHp: 1e9 });
     }
     if (typeof rebuildEnemyGrid === 'function') rebuildEnemyGrid();
-    mouse.down = s.fire;
+    mouse.down = s.fire && s.excluded!=='BLK';
   }
 
   function hold(s) {
@@ -88,7 +90,7 @@
     if (state !== 'play') state = 'play';
     const t = performance.now() / 1000;    // sweep aim in a slow circle so shots hit varied targets
     mouse.x = W / 2 + Math.cos(t * 0.8) * 220; mouse.y = H / 2 + Math.sin(t * 0.8) * 160;
-    mouse.down = s.fire;
+    mouse.down = s.fire && s.excluded!=='BLK';
   }
 
   function run(s, done) {
@@ -99,7 +101,7 @@
     function tick(now) {
       const elapsedS = (now - begun) / 1000, dt = now - last; last = now;
       hold(s);
-      if (elapsedS > WARMUP && !measuring) { resetFrameSpikes(); measuring=true; }
+      if (elapsedS > WARMUP && !measuring) { resetFrameSpikes();resetSwarmGpuSamples(); measuring=true; }
       if (elapsedS > WARMUP) { frames.push(dt); sim.push(perf.simMs); draw.push(perf.drawMs); pop.push(enemies.length); }
       show(`NMB BENCH  ${s.label}\n${elapsedS < WARMUP ? 'warming up' : 'measuring'} ${Math.min(elapsedS, WARMUP + MEASURE).toFixed(1)} / ${WARMUP + MEASURE}s`);
       if (elapsedS < WARMUP + MEASURE) return requestAnimationFrame(tick);
@@ -111,6 +113,9 @@
         slowFramePct: +(100 * frames.filter(f => f > 25).length / frames.length).toFixed(1),
         simMs: +avg(sim).toFixed(2), drawMs: +avg(draw).toFixed(2),
         spikes: frameSpikeSnapshot(),
+        gpuMs: swarmGpuSnapshot().ms, gpuTimer: swarmGpuSnapshot(),
+        hudMs: typeof NMBHUD!=='undefined'&&NMBHUD.model?NMBHUD.model().ms:null,
+        weapons: RING_WEAPONS.filter(k=>hasWeapon(k)), excluded: s.excluded||null,
         probes: Math.round(avg(pop)), projectiles: bullets.length + hostile.length,
         renderer: typeof gpuSwarm !== 'undefined' && gpuSwarm && !gpuSwarm.isContextLost() ? 'WebGL2' : 'Canvas',
         quality: Math.round(qualityScale * 100),
@@ -126,12 +131,12 @@
   }
 
   function finish() {
-    mouse.down = false;
+    mouse.down = false;swarmGpuTimer.enabled=false;
     if (state === 'play') togglePause?.();
     const meta = { version: GAME.version, ui: GAME.uiVersion, userAgent: navigator.userAgent, viewport: innerWidth + 'x' + innerHeight, dpr: devicePixelRatio, date: new Date().toISOString() };
     window.NMB_BENCH = { meta, results };
     console.table(results);
-    const rows = results.map(r => `${r.id.padEnd(13)} ${String(r.avgFps).padStart(6)} fps  p95 ${String(r.p95Ms).padStart(6)} ms  p99 ${String(r.p99Ms).padStart(6)} ms  sim ${r.simMs} / draw ${r.drawMs} ms  ${r.probes} probes  ${r.renderer} ${r.quality}%  spikes ${r.spikes.total} (sim ${r.spikes.counts.sim}, draw ${r.spikes.counts.draw}, none ${r.spikes.counts.none})`);
+    const rows = results.map(r => `${r.id.padEnd(13)} ${String(r.avgFps).padStart(6)} fps  p95 ${String(r.p95Ms).padStart(6)} ms  p99 ${String(r.p99Ms).padStart(6)} ms  sim ${r.simMs} / draw ${r.drawMs} ms  ${r.probes} probes  ${r.renderer} ${r.quality}%  GPU ${r.gpuMs==null?'n/a':r.gpuMs.toFixed(2)+' ms'}  HUD ${r.hudMs==null?'n/a':r.hudMs.toFixed(2)+' ms'}  spikes ${r.spikes.total} (sim ${r.spikes.counts.sim}, draw ${r.spikes.counts.draw}, none ${r.spikes.counts.none})`);
     show(`NMB BENCH  v${meta.version}  ${meta.viewport} @${meta.dpr}x\n${rows.join('\n')}\n\nCompare only against runs on this device and browser.`);
   }
 

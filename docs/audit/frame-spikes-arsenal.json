@@ -1,0 +1,71 @@
+{
+  "results": [
+    {
+      "id": "arsenal-no-blk",
+      "owned": [
+        "SLC",
+        "SWP",
+        "NAM",
+        "DRN",
+        "CLR"
+      ],
+      "bmrHeld": false
+    },
+    {
+      "id": "arsenal-no-slc",
+      "owned": [
+        "BLK",
+        "SWP",
+        "NAM",
+        "DRN",
+        "CLR"
+      ],
+      "bmrHeld": true
+    },
+    {
+      "id": "arsenal-no-swp",
+      "owned": [
+        "BLK",
+        "SLC",
+        "NAM",
+        "DRN",
+        "CLR"
+      ],
+      "bmrHeld": true
+    },
+    {
+      "id": "arsenal-no-nam",
+      "owned": [
+        "BLK",
+        "SLC",
+        "SWP",
+        "DRN",
+        "CLR"
+      ],
+      "bmrHeld": true
+    },
+    {
+      "id": "arsenal-no-drn",
+      "owned": [
+        "BLK",
+        "SLC",
+        "SWP",
+        "NAM",
+        "CLR"
+      ],
+      "bmrHeld": true
+    },
+    {
+      "id": "arsenal-no-clr",
+      "owned": [
+        "BLK",
+        "SLC",
+        "SWP",
+        "NAM",
+        "DRN"
+      ],
+      "bmrHeld": true
+    }
+  ],
+  "errors": []
+}

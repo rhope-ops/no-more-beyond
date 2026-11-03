@@ -45,6 +45,29 @@ function frameSpikeSnapshot(limit=32){
 }
 function frameSpikeText(){const s=frameSpikeSnapshot(8),top=Object.entries(s.phasesMs).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>k+' '+v.toFixed(2)).join(', ');return 'SPIKES >20 MS: '+s.total+' (SIM '+s.counts.sim+', DRAW '+s.counts.draw+', NONE '+s.counts.none+'); retained '+s.retained+'/'+s.capacity+'\nDRAW PHASE MS: '+top+'\n'+s.records.map(r=>r.frameMs.toFixed(2)+' ms: '+r.phase+' '+r.phaseMs.toFixed(2)+' ms; unmeasured '+r.unexplainedMs.toFixed(2)+' ms').join('\n')+'\nNONE: GC / COMPOSITOR / GPU / UNMEASURED WORK (NOT PROVEN)';}
 
+/* Opt-in timer queries for the swarm GPU pass. Four reusable query objects; never wait for a result. */
+const swarmGpuTimer={enabled:false,gl:null,ext:null,status:'disabled',queries:[null,null,null,null],pending:new Uint8Array(4),epochs:new Float64Array(4),epoch:0,active:-1,count:0,sumMs:0,disjoint:0,wasDisjoint:false};
+function resetSwarmGpuSamples(){const t=swarmGpuTimer;t.epoch++;t.count=0;t.sumMs=0;t.disjoint=0;}
+function forgetSwarmGpuTimer(){const t=swarmGpuTimer;t.gl=t.ext=null;t.queries.fill(null);t.pending.fill(0);t.active=-1;t.status='context lost';t.wasDisjoint=false;resetSwarmGpuSamples();}
+function beginSwarmGpuTimer(){
+ const t=swarmGpuTimer;if(!t.enabled)return false;const gl=gpuSwarm;
+ if(!gl||gl.isContextLost()){if(t.gl)forgetSwarmGpuTimer();return false;}
+ if(t.gl!==gl){t.gl=gl;t.ext=gl.getExtension('EXT_disjoint_timer_query_webgl2');t.status=t.ext?'available':'unsupported';t.active=-1;t.pending.fill(0);resetSwarmGpuSamples();if(t.ext){for(let i=0;i<4;i++)t.queries[i]=gl.createQuery();if(t.queries.some(q=>!q)){for(const q of t.queries)if(q)gl.deleteQuery(q);t.queries.fill(null);t.ext=null;t.status='query allocation unavailable';}}}
+ if(!t.ext||t.active>=0)return false;
+ const disjoint=gl.getParameter(t.ext.GPU_DISJOINT_EXT);
+ if(disjoint){if(!t.wasDisjoint){t.epoch++;t.count=0;t.sumMs=0;t.disjoint++;}t.wasDisjoint=true;t.status='disjoint';return false;}
+ t.wasDisjoint=false;t.status='available';
+ for(let i=0;i<4;i++)if(t.pending[i]&&gl.getQueryParameter(t.queries[i],gl.QUERY_RESULT_AVAILABLE)){
+  const ns=gl.getQueryParameter(t.queries[i],gl.QUERY_RESULT);t.pending[i]=0;
+  if(t.epochs[i]===t.epoch&&Number.isFinite(ns)&&ns>=0){t.count++;t.sumMs+=ns/1e6;}
+ }
+ // A busy driver can leave all four results pending. Skip timing; never stall rendering.
+ for(let i=0;i<4;i++)if(!t.pending[i]){t.active=i;t.epochs[i]=t.epoch;gl.beginQuery(t.ext.TIME_ELAPSED_EXT,t.queries[i]);return true;}
+ return false;
+}
+function endSwarmGpuTimer(started){const t=swarmGpuTimer;if(!started||t.active<0)return;if(t.gl.isContextLost()){forgetSwarmGpuTimer();return;}t.gl.endQuery(t.ext.TIME_ELAPSED_EXT);t.pending[t.active]=1;t.active=-1;}
+function swarmGpuSnapshot(){const t=swarmGpuTimer;let pending=0;for(let i=0;i<4;i++)pending+=t.pending[i];return {status:t.status,supported:t.ext!==null,samples:t.count,ms:t.count?t.sumMs/t.count:null,disjointEvents:t.disjoint,pending,queryLimit:4,note:'Swarm pass only; asynchronous, valid non-disjoint results. No GPU timer support does not mean zero GPU cost.'};}
+
 function prepareRenderTiles(){renderTileSize=Math.max(2,Math.round(8*cameraZoom));let w=Math.ceil(W/renderTileSize)+2,h=Math.ceil(H/renderTileSize)+2;if(w!==renderTileW||h!==renderTileH){renderTileW=w;renderTileH=h;renderTiles=new Uint8Array(w*h)}else renderTiles.fill(0);perf.drawn=0;perf.culled=0}
 function admitSprite(x,y,type){if(type===3||type===4)return true;let tx=(x/renderTileSize|0)+1,ty=(y/renderTileSize|0)+1;if(tx<0||tx>=renderTileW||ty<0||ty>=renderTileH)return true;let i=ty*renderTileW+tx;if(renderTiles[i]>=3){perf.culled++;return false}renderTiles[i]++;return true}
 function redrawFloor(){let x=p?.x||0,y=p?.y||0,moving=floorDirty||Math.abs(x-floorPose.x)>.05||Math.abs(y-floorPose.y)>.05||(meta.settings.shake&&shake>.3)||floorPose.hives!==hives.size;if(!moving){for(const h of hives.values())if(!h.broken||time-h.brokenAt<2){moving=true;break}}if(moving){floorDirty=false;floorPose.x=x;floorPose.y=y;floorPose.hives=hives.size}return moving}
@@ -71,11 +94,12 @@ function perfSnapshotText(){
   'last '+frames.length+' frames: '+(1000*frames.length/total).toFixed(1)+' fps  p50 '+q(.5)+' ms  p95 '+q(.95)+' ms  p99 '+q(.99)+' ms  worst '+q(1)+' ms  slow(>25ms) '+(100*frames.filter(f=>f>25).length/Math.max(1,frames.length)).toFixed(1)+'%',
   'sim '+perf.simMs.toFixed(2)+' ms  draw '+perf.drawMs.toFixed(2)+' ms  enemies '+enemies.length+'  shots '+bullets.length+'  hostile '+hostile.length+'  particles '+particles.length,
   frameSpikeText(),
+  'SWARM GPU '+JSON.stringify(swarmGpuSnapshot())+'; HUD CPU (separate RAF) '+(typeof NMBHUD!=='undefined'&&NMBHUD.model?NMBHUD.model().ms.toFixed(2):'?')+' MS',
   'paths '+JSON.stringify(p&&p.pathRanks||{})+'  legends '+JSON.stringify(p&&p.legendRanks||{})].join('\n');
 }
 // Sample the existing bounded recorder; no temporary draw wrappers or per-call closures.
 let perfProfile=null;
-function startPerfProfile(){if(perfProfile)return;perfProfile=setTimeout(()=>{perfProfile=null;showPerfSnapshot();},2000);hudText('notice','PROFILING 2 S · KEEP PLAYING');}
+function startPerfProfile(){if(perfProfile)return;swarmGpuTimer.enabled=true;resetSwarmGpuSamples();perfProfile=setTimeout(()=>{perfProfile=null;swarmGpuTimer.enabled=false;showPerfSnapshot();},2000);hudText('notice','PROFILING 2 S · KEEP PLAYING');}
 
 function showPerfSnapshot(extra=''){
  if(state==='play')togglePause();

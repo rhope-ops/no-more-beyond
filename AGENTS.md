@@ -88,9 +88,9 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
-Block 7 draw-lag follow-up; `gpt/7-frame-spikes`; bench base `0a9946c`, main `7e0d1b5` merged (PR #13 merged); task 1 checked.
-Done: bounded preceding-frame spike attribution and 38 direct draw phases, Shift+P + bench output, readback/collected-allocation audit.
-Checks: smoke PASS; `b02e42c` EQUIVALENT `1db105cf94086246`; draw vs main stable/EQUIVALENT; recorder tests PASS; 3 alternating BMR pairs (jobs 1).
-Numbers: BMR simMs 13.603→12.850 (-5.5%); drawMs 5.573→5.383 (-3.4%); no causal speedup claim. Evidence: `docs/audit/frame-spikes.md`.
-Next: task 2 minus-one arsenal scenarios + optional nonblocking GPU timers, then task 3 mixed simulation optimization; checked commit per task, PR, then Block 1.
-Restrictions: no terrain.js/neon-art.js/live-interface.js or GAME.art/terrain/sfx edits; renderer/HUD needs recorded in audit. No blockers.
+Block 7 draw-lag follow-up; `gpt/7-frame-spikes`; main `7e0d1b5` merged normally; tasks 1–2 checked.
+Done: bounded preceding-frame spikes; six arsenal-minus-one scenes; four reusable nonblocking GPU queries; Shift+P/bench/HUD metadata; no look changes.
+Checks: smoke PASS; `b02e42c` EQUIVALENT `1db105cf94086246`; repeated draw EQUIVALENT; six ownership cases + GPU lifecycle cases PASS; actual GPU timing export checked.
+Bench task 2: 3 alternating mixed pairs/jobs 1, simMs 22.653→23.200 (+2.4%), drawMs 10.030→11.033 (+10.0%); not a speedup. Evidence: `docs/audit/frame-spikes.md`.
+Next: task 3 optimize profiled responseSteer/recruit hot paths with exact behavior; final BMR + mixed 3-pair checks, open PR through available GitHub connector, then Block 1.
+Restrictions: no terrain.js/neon-art.js/live-interface.js or GAME.art/terrain/sfx edits. Readback/HUD/audio needs go in PR; mixed pre-change CPU/allocation profile saved. No blockers.

@@ -20,7 +20,15 @@ Restricted-file needs for Claude: review whether the atlas/visible-size readback
 
 ## Task 2
 
-Pending: minus-one arsenal ownership scenarios and nonblocking optional swarm GPU timer queries.
+Implemented six scenarios: `arsenal-no-blk` (BMR), `arsenal-no-slc`, `arsenal-no-swp`, `arsenal-no-nam`, `arsenal-no-drn`, `arsenal-no-clr`. Shift+B includes them after the existing five scenarios. Each owns exactly the other five weapons, including removal of initially equipped BLK/SLC; excluding BMR also releases its held-fire input. This changes benchmark setup only, not weapon looks or live bindings.
+
+Optional `EXT_disjoint_timer_query_webgl2` timing wraps the existing swarm pass. It is enabled only during a bench or Shift+P diagnostic, with four reused query objects, availability polling before reading, skipped samples when full, generation tags to reject late warm-up results, and invalidation on disjoint/loss. No `finish`, result wait, readPixels or per-frame query allocation. Unsupported/unavailable timing is null/n/a. Rows expose `gpuMs`, status/sample/disjoint metadata, actual owned/excluded weapons and HUD CPU cost from its separate RAF callback. Swarm GPU time does not measure weapon Canvas2D raster, terrain, HUD or compositor GPU time.
+
+Checks: six real benchmark setup cases PASS (`frame-spikes-arsenal.json`), including no damage from excluded BMR; mock GPU lifecycle tests PASS; smoke PASS; `b02e42c` EQUIVALENT; repeated draw vs `7e0d1b5` EQUIVALENT, seven stable phases, no errors. An actual `arsenal-no-drn` export reports five expected owned weapons, WebGL2, 4,000 probes, quality 100%, GPU timing supported with 65 valid samples and zero disjoint events. Evidence: `bench/results/frame-spikes-arsenal-no-drn-v52.json`.
+
+Three alternating mixed pairs vs `7e0d1b5`, jobs 1: simMs 22.653 → 23.200 (+2.4%), drawMs 10.030 → 11.033 (+10.0%). This diagnostic feature is not a speedup; retain the draw increase and noisy samples. Full observations: `frame-spikes-task2-bench.json`. Final task-3 verification will repeat both required scenarios on fixed final sources.
+
+Real-device candidates (not conclusions): DRN passive orbit drawing, the independently animated HUD ability bar as ownership grows, and active CLR/NAM raster effects when those are actually triggered. No visual change was made. Tyler should compare the same Shift+B session's six minus-one rows with arsenal-4000, using phase, HUD and swarm-GPU data. New setups do not turn all manual abilities on, and removing BMR removes its workload; this is ownership attribution, not an earned-build or maximum-active-effects test.
 
 ## Task 3
 
