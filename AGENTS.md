@@ -42,6 +42,7 @@ Two agents work at once. Stay in your lane so pushes don't collide.
 | Lane | Owner | Branch | Files |
 |---|---|---|---|
 | Design, art, audio, cards, deploy | Claude | `main` | `docs/design.md`, `docs/art-style.md`, `previews/**`, `neon-art.js`, `siege-art.js`, `card-art.js`, `hud-ring.js` art, terrain bakes, `GAME.art`/`GAME.palette`/`GAME.music`/`GAME.sfx` in `catalog.js`, `system-music.js`, `system-sfx.js`, `audio/**`, `data/music/**`, `tools/music/**`, `data/cards.json`, `editor-copy.js`, `card-copy.js`, `tools/sync_cards.py`, `GAME.version` |
+| Validation runs + delegated code (briefs `docs/tasks/cc-*.md`) | Claude Code (cloud, env "NMB validation") | one `cc/<topic>` branch per brief → pull request | Only the files its brief allows; see `docs/tasks/claude-code-instructions.md`. Never `main`, never GPT branches. |
 | Engineering backlog (code + cleanup) | GPT (Codex) | one `gpt/<block>` branch per block → pull request | Everything else, per `docs/tasks/gpt-engineering-backlog.md`. Touch Claude-lane files only as the brief allows (e.g. registering a new family id in `GAME.art.families` with an existing drawer). |
 
 Finished lanes are listed in `docs/handoff-history.md`.
@@ -58,6 +59,10 @@ Finished lanes are listed in `docs/handoff-history.md`.
 - All browser launches headless and muted. Browser/process tests may need elevated execution access.
 - No claude.ai access: GPT cannot read or write the Card Editor, Visual Tuner, Music Desk or game artifacts, and cannot publish. Ask Claude (via Tyler) for anything there.
 
+## Claude Code (cloud) environment
+- claude.ai/code environment "NMB validation": setup script `tools/cloud-setup.sh` (Playwright 1.63 + Chromium, ffmpeg, numpy/scipy/soundfile/numba), network Custom = Trusted + Playwright download hosts. Role, rules and report format: `docs/tasks/claude-code-instructions.md`.
+- The claude.ai session writes `docs/tasks/cc-<topic>.md` briefs and merges the resulting PRs; Claude Code never pushes to `main`.
+
 ## Tools (tools/)
 | Tool | Use |
 |---|---|
@@ -70,6 +75,7 @@ Finished lanes are listed in `docs/handoff-history.md`.
 | deadcode.py | Remove unreferenced functions |
 | codemap.py | Regenerate CODEMAP.md tables after moving code |
 | sync_cards.py | Card Editor sync (see CLAUDE.md "Card sync") |
+| cloud-setup.sh | Setup script for the Claude Code cloud environment (paste into claude.ai/code) |
 | equiv_scenarios.py | Seeded scenario comparison (saves, bosses, finale, cards, OVR, draw) against another commit |
 | drawprof.py | Per-draw-function cost, sim/draw, population mix and terrain bakes for any bench scenario; `--view WxH@dpr`, `--root` for another checkout, `--cpu` for a sampling profile |
 | screens.py | Screenshots of the start screen and every sub-screen (or a `previews/*.html` page with `--preview`) |
