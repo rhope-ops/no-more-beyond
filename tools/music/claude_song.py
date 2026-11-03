@@ -111,6 +111,19 @@ HERO = [
 FOE_ANSWER = [(22, 50, 2), (24, 51, 2), (26, 50, 2), (28, 44, 4)]       # D3 Eb3 D3 G#2: fixed, immovable
 FOE_PHRASE = [(0, 50, 2), (2, 51, 2), (4, 50, 4), (8, 44, 8), (16, 50, 2), (18, 51, 2), (20, 56, 4), (24, 44, 8)]
 D_MINOR = [2, 4, 5, 7, 9, 10, 0]
+# Chant (r2, Tyler: "a chorus of voices like Halo CE's main theme" - the style, not its notes): male voices in unison
+# octaves with a fifth on long notes, slow and stepwise. (beat in section, midi, beats).
+CHANT = {
+    'colossus': [(0, 50, 4), (4, 53, 2), (6, 52, 2), (8, 50, 4), (12, 53, 4), (16, 55, 4), (20, 58, 2), (22, 57, 2), (24, 57, 8)],
+    'defiance': [(0, 57, 8), (8, 58, 8), (16, 57, 8), (24, 55, 8)],
+    'onslaught': [(0, 55, 4), (4, 58, 4), (8, 58, 2), (10, 57, 2), (12, 55, 4), (16, 53, 4), (20, 55, 2), (22, 53, 2), (24, 52, 8)],
+    'breach': [(0, 57, 8), (8, 58, 8), (16, 60, 8), (24, 61, 8)],
+    'laststand': [(0, 52, 4), (4, 55, 2), (6, 54, 2), (8, 52, 4), (12, 55, 4), (16, 55, 4), (20, 59, 2), (22, 57, 2), (24, 57, 8)],
+}
+
+
+def chant_events():
+    return [(sec * 32 + bt, m, d, 1.0) for sec, kind in enumerate(B_PLAN) for bt, m, d in CHANT.get(kind, [])]
 
 
 def hero_events(version):
@@ -229,6 +242,11 @@ def indivisible():
             if not fight(ch['kind']):
                 continue
             n = song.s(ch['len'])
+            if version == 'roll' and ch['kind'] != 'breach':  # driven cello section in 16ths (r2: was a synth bass roll)
+                for st in range(int(ch['len'] * 4)):
+                    m = ch['root'] + 12 + (12 if st % 8 == 6 else 0)
+                    S.place(b, S.sat(S.cello(m, 0.2 * B, st, 0.9, 0.008) * (1.5 if st % 4 == 0 else 1.1), 2.2), song.s(ch['beat'] + st / 4))
+                continue
             r = ch['root']
             if version == 'reese' or ch['kind'] == 'breach':
                 o = S.mono_saw(r, n / SR, seed=ch['c'], unison=4, detune=0.35)
@@ -243,8 +261,16 @@ def indivisible():
                     S.place(b, T.bass_note(song, m, 0.2, 0.95 if st % 2 else 0.8, st, 600, 3000, 3.0), song.s(ch['beat'] + st / 4))
         return T.finish(song, b, 1) * duck[: song.loop_n]
 
-    def v_choir(_):
-        return pad_layer(song, chs, kind='choir', vowel='ah', skip=('approach',)) * duck_soft[: song.loop_n]
+    def v_choir(_):  # the chant
+        b = song.buf(2)
+        vowels = ['ah', 'oh', 'oo', 'ah', 'eh', 'oh']
+        for i, (bt, m, d, v) in enumerate(chant_events()):
+            dur, vw = d * B, vowels[i % len(vowels)]
+            x = S.male_choir(m, dur, vw, 500 + i, 6, 0.25, 0.7) + S.male_choir(m - 12, dur, vw, 600 + i, 6, 0.25, 0.7) * 0.8
+            if d >= 4:
+                x = x[:, :] + np.pad(S.male_choir(m + 7, dur, vw, 700 + i, 4, 0.5, 0.7), ((0, 0), (0, 0)))[:, : x.shape[1]] * 0.35
+            S.place(b, x, song.s(bt))
+        return T.finish(song, b, 2, lambda x: S.reverb(x, 0.5, 5.5, 4500)) * duck_soft[: song.loop_n] ** 0.5
 
     def v_strings(version):
         pat = [0, 1, 2, 1, 0, 1, 2, 3] if version == 'base' else [0, 2, 1, 3, 2, 4, 3, 1]
@@ -257,7 +283,8 @@ def indivisible():
         return T.finish(song, b, 2, lambda x: S.reverb(S.delay(x, B, 0.75, 0.3, 0.18), 0.2, 1.8, 6000)) * duck_soft[: song.loop_n]
 
     def v_hero(version):
-        return line(song, hero_events(version), lambda s, m, d, v, seed: T.lead_note(s, m, d, v, seed, 1.1),
+        return line(song, hero_events(version), lambda s, m, d, v, seed: np.stack([S.brass(m, d * s.beat, seed, 1.3) * 0.75 + S.brass(m - 12, d * s.beat, seed + 50, 0.8) * 0.4,
+                                                                                   S.brass(m, d * s.beat, seed + 99, 1.3) * 0.75 + S.brass(m - 12, d * s.beat, seed + 150, 0.8) * 0.4]) * 1.3 * v,
                     fx=lambda x: S.reverb(S.delay(x, B, 0.75, 0.3, 0.2), 0.3, 2.8, 7000), duck=duck_soft)
 
     def v_foe(_):
@@ -266,7 +293,7 @@ def indivisible():
 
     def v_heavy(_):
         ev = [(t, m - 12, d, v) for t, m, d, v in hero_events('base') if B_PLAN[int(t // 32)] in ('defiance', 'laststand') and v > .6]
-        return line(song, ev, lambda s, m, d, v, seed: S.sat(T.lead_note(s, m, d, v, seed, 0.6), 3.0),
+        return line(song, ev, lambda s, m, d, v, seed: S.stereo(S.sat(S.brass(m, d * s.beat, seed, 1.0) * 1.5 + S.brass(m - 12, d * s.beat, seed + 7, 0.7), 2.6) * v),
                     fx=lambda x: S.reverb(x, 0.2, 1.8, 7000), duck=duck)
 
     def v_alarm(_):
@@ -339,13 +366,13 @@ def indivisible():
     song.layer('toms', 'War drums', 'Taiko-style toms; full from the CRITICAL warning', 2, R(modes=E0, mods={'boss-time': (0, step(4 / 6, .45))}), [('base', 0, 1, v_toms)], gainDb=-6)
     song.layer('break', 'Break', 'Drum-and-bass ghost snares and ride; enters at the first warning', 2, R(modes=E0, mods={'boss-time': (0, step(1 / 6, 0))}), [('base', 0, 1, v_break), ('alt', 0, 1, v_break)], gainDb=-8, smoothing=.3)
     song.layer('sub', 'Sub', 'Sub pulse on the chord roots', 1, R(modes=dict(pause=.6, cards=.6, emergence=0)), [('base', 0, 1, v_sub)], gainDb=-1)
-    song.layer('drive', 'Drive bass', 'Rolling distorted bass or reese; full from the first warning', 1, R(modes=E0, mods={'boss-time': (0, step(1 / 6, .6))}), [('roll', 0, 1, v_drive), ('reese', 0, 1, v_drive)], gainDb=-6)
-    song.layer('choir', 'Choir', 'Wordless choir; full from the second warning', 2, R(modes=dict(pause=.8, cards=.8, emergence=0), mods={'boss-time': (0, step(2 / 6, .3))}), [('base', 0, 1, v_choir)], gainDb=-9)
+    song.layer('drive', 'Drive bass', 'Driven cellos in 16ths, or reese; full from the first warning', 1, R(modes=E0, mods={'boss-time': (0, step(1 / 6, .6))}), [('roll', 0, 1, v_drive), ('reese', 0, 1, v_drive)], gainDb=-6)
+    song.layer('choir', 'Chant', 'Male voices chanting in octaves (Halo-style); there from the first bar of the fight', 2, R(modes=dict(pause=.8, cards=.8, emergence=0)), [('base', 0, 1, v_choir)], gainDb=-6)
     song.layer('strings', 'Ostinato', 'Driving 16th ostinato; full from the third warning', 2, R(modes=E0, mods={'boss-time': (0, step(3 / 6, .2))}), [('base', 0, 1, v_strings), ('turn', 0, 1, v_strings)], gainDb=-13)
-    song.layer('hero', 'Hero', 'The defiant theme climbing in fourths; full from the first warning', 2, R(modes=E0, mods={'boss-time': (0, step(1 / 6, .55))}),
+    song.layer('hero', 'Hero', 'The defiant theme in brass, climbing in fourths; full from the first warning', 2, R(modes=E0, mods={'boss-time': (0, step(1 / 6, .55))}),
                [('base', 0, 1, v_hero), ('vary', 0, 1, v_hero), ('harmony', 0, 1, v_hero)], gainDb=-7)
     song.layer('foe', 'Indivisible', "Indivisible's fixed motif (D, E♭, D, G♯); silenced when it falls", 1, R(modes=E0, mods={'boss-defeat': (0, defeat_out)}), [('base', 0, 1, v_foe)], gainDb=-6, smoothing=1.2)
-    song.layer('heavy', 'Heavy hero', 'Distorted octave doubling of the hero; enters at SUPERCRITICAL', 2, R(modes=E0, mods={'boss-time': (0, step(5 / 6, 0))}), [('base', 0, 1, v_heavy)], gainDb=-9)
+    song.layer('heavy', 'Heavy hero', 'Driven low brass doubling the hero; enters at SUPERCRITICAL', 2, R(modes=E0, mods={'boss-time': (0, step(5 / 6, 0))}), [('base', 0, 1, v_heavy)], gainDb=-9)
     song.layer('alarm', 'Alarm', 'Siren sweeps from CRITICAL; silenced on victory', 2, R(modes=E0, mods={'boss-time': (0, step(4 / 6, 0)), 'boss-defeat': (0, defeat_out)}), [('base', 0, 1, v_alarm)], gainDb=-15)
     song.layer('window', 'Shield broken', 'Impacts and brass stabs while the shield is down (3× damage window)', 2, R(modes=E0, mods={'boss-vulnerable': (0, ((0, 0), (1, 1)))}), [('base', 0, 1, v_window)], gainDb=-9, smoothing=.12)
     song.layer('hope', 'Hope', 'Bright counter-line that grows with damage dealt and carries the victory', 2,
@@ -600,4 +627,4 @@ def run_track(spec):
 
 
 SONGS = {'indivisible': indivisible}
-ORIGINALITY = {'indivisible': lambda: {'hero': [e for e in hero_events('base') if e[3] > .6], 'hero-vary': [e for e in hero_events('vary') if e[3] > .6], 'foe': foe_events()}}
+ORIGINALITY = {'indivisible': lambda: {'chant': chant_events(), 'hero': [e for e in hero_events('base') if e[3] > .6], 'hero-vary': [e for e in hero_events('vary') if e[3] > .6], 'foe': foe_events()}}

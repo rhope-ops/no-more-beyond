@@ -441,3 +441,109 @@ def pulse_lead(midi, dur, seed=0, width=0.25, bright=1.0, glide_from=None):
     env = adsr(n, 0.002, 0.12, 0.6, 0.12, gate=dur)
     cut = 900 + 5000 * bright * np.exp(-np.arange(n) / SR / 0.09)
     return np.stack([lp(a * env, cut, 1.2), lp(b * env, cut, 1.2)]) * 0.7
+
+
+# ---------- Nov 2 (session 4): instruments for Kaleidoscope, Tidal Lock and the Indivisible chant ----------
+MALE = {'ah': [(700, 1.0, 7), (1150, .45, 8), (2600, .2, 10), (3300, .12, 12)], 'oh': [(480, 1.0, 7), (800, .5, 8), (2550, .15, 10), (3300, .1, 12)],
+        'oo': [(320, 1.0, 6), (780, .35, 7), (2300, .1, 10), (3300, .06, 12)], 'eh': [(520, 1.0, 7), (1700, .4, 9), (2500, .2, 10), (3300, .1, 12)]}
+
+
+def male_choir(midi, dur, vowel='ah', seed=0, singers=6, attack=0.18, release=0.5, scoop=0.6):
+    """Low male voices singing one pitch together: each singer is a glottal-ish saw with his own vibrato, drift and onset
+    scoop; formants are male (lower than choir()), with a little breath. Returns (2, n)."""
+    n = int((dur + release) * SR)
+    t = np.arange(n) / SR
+    rng = RNG(seed)
+    src = np.zeros((2, n), np.float32)
+    for k in range(singers):
+        rate, depth = rng.uniform(4.6, 5.8), rng.uniform(0.004, 0.009)
+        drift = rng.uniform(-8, 8) / 1200
+        f = hz(midi) * 2 ** (drift - scoop * 0.03 * np.exp(-t / 0.07)) * (1 + depth * np.sin(2 * np.pi * rate * t + rng.uniform(0, 6.3)) * np.clip((t - 0.3) / 0.4, 0, 1))
+        s = saw_osc(f, rng.random()) * (0.85 + 0.15 * sine_osc(np.full(n, rng.uniform(0.2, 0.6)), rng.random()))
+        pan = 0.5 + 0.4 * (k / max(1, singers - 1) - 0.5)
+        src[0] += s * np.sqrt(1 - pan)
+        src[1] += s * np.sqrt(pan)
+    src /= singers
+    src += np.stack([hp(rng.standard_normal(n).astype(np.float32), 1500) for _ in range(2)]) * 0.04
+    out = np.zeros_like(src)
+    for f0, a, q in MALE[vowel]:
+        out += np.stack([bp(src[c], f0, q) for c in range(2)]) * a
+    return (out * adsr(n, attack, 0.4, 0.92, release, gate=dur) * 2.4).astype(np.float32)
+
+
+ORGAN_STOPS = {'full': [(0.5, .5), (1, 1), (2, .8), (3, .45), (4, .5), (6, .3), (8, .3), (16, .12)],
+               'flute': [(1, 1), (2, .35), (4, .15)], 'principal': [(0.5, .35), (1, 1), (2, .6), (4, .3), (8, .12)]}
+
+
+def organ(notes, dur, stops='principal', seed=0, attack=0.06, release=0.35):
+    """Pipe organ: additive ranks per note, a short chiff at the onset, slow chorus between the left and right ranks."""
+    n = int((dur + release) * SR)
+    t = np.arange(n) / SR
+    rng = RNG(seed)
+    out = np.zeros((2, n), np.float32)
+    for m in notes:
+        for ratio, a in ORGAN_STOPS[stops]:
+            f = hz(m) * ratio
+            if f > 12000:
+                continue
+            for c, cents in enumerate((-2.5, 2.5)):
+                out[c] += sine_osc(np.full(n, f * 2 ** (cents / 1200) * (1 + 0.0007 * np.sin(2 * np.pi * 0.4 * t))), rng.random()) * a
+        chiff = bp(rng.standard_normal(n).astype(np.float32), hz(m) * 4, 3) * expdec(n, 0.03) * 0.25
+        out += chiff
+    env = adsr(n, attack, 0.2, 1.0, release, gate=dur)
+    return (out * env / (len(notes) * 2.5)).astype(np.float32)
+
+
+def cello(midi, dur, seed=0, bright=1.0, attack=0.25):
+    """Bowed low string: saw with delayed vibrato, bow noise and a body resonance. Returns mono."""
+    n = int((dur + 0.4) * SR)
+    t = np.arange(n) / SR
+    rng = RNG(seed)
+    f = hz(midi) * (1 + 0.006 * np.sin(2 * np.pi * 5.1 * t + rng.uniform(0, 6)) * np.clip((t - 0.35) / 0.5, 0, 1))
+    o = saw_osc(f, rng.random()) * 0.7 + saw_osc(f * 1.003, rng.random()) * 0.3
+    bow = bp(rng.standard_normal(n).astype(np.float32), hz(midi) * 3, 2) * 0.12
+    x = o + bow
+    x = bp(x, 280, 1.2) * 0.8 + bp(x, 1100 * bright, 1.5) * 0.6 + lp(x, 2600 * bright) * 0.4
+    return (x * adsr(n, attack, 0.3, 0.9, 0.35, gate=dur)).astype(np.float32)
+
+
+def radio(x, seed=0, low=420, high=2900, hiss=0.05):
+    """Through a helmet radio: band-limited, driven, with static under it. Works on mono or stereo."""
+    rng = RNG(seed)
+    def one(y):
+        y = sat(lp(hp(y, low, 0.9), high, 1.2) * 1.8, 2.2)
+        st = bp(rng.standard_normal(len(y)).astype(np.float32), 3200, 0.8) * hiss * (0.6 + 0.4 * rng.random(len(y)).astype(np.float32))
+        return (y + st * (np.abs(y) > 0.002)).astype(np.float32)
+    return np.stack([one(c) for c in x]) if x.ndim == 2 else one(x)
+
+
+def squelch(length=0.18, seed=0):
+    """Radio key-up / key-down: a burst of filtered static with a pitched chirp."""
+    n = int(length * SR)
+    t = np.arange(n) / SR
+    rng = RNG(seed)
+    noise = bp(rng.standard_normal(n).astype(np.float32), 2600, 1.2) * expdec(n, 0.06)
+    chirp = sine_osc(1400 + 900 * np.exp(-t / 0.02), 0) * expdec(n, 0.03) * 0.4
+    return sat(noise + chirp, 1.5)
+
+
+def tick(length=0.08, tone=2400.0, seed=0):
+    """Dry mechanical clock tick: a woody click with a short metallic ring."""
+    n = int(length * SR)
+    rng = RNG(seed)
+    click = hp(rng.standard_normal(n).astype(np.float32), 1800) * expdec(n, 0.0015) * 1.5
+    ring = bp(rng.standard_normal(n).astype(np.float32), tone, 25) * expdec(n, 0.012) * 2.0
+    wood = sine_osc(np.full(n, tone / 3.1), 0) * expdec(n, 0.006) * 0.6
+    return (click + ring + wood).astype(np.float32)
+
+
+def swell(length, seed=0, peak_at=0.85, low=200, high=9000):
+    """A wave building: filtered noise wash and rumble rising to a peak, then falling away fast."""
+    n = int(length * SR)
+    u = np.arange(n) / n
+    rng = RNG(seed)
+    shape = np.where(u < peak_at, (u / peak_at) ** 2.2, np.exp(-(u - peak_at) / 0.05))
+    cut = low + (high - low) * shape
+    wash = np.stack([lp(rng.standard_normal(n).astype(np.float32), cut, 0.9) for _ in range(2)])
+    rumble = lp(rng.standard_normal(n).astype(np.float32), 120) * 3
+    return ((wash + rumble) * shape * 0.5).astype(np.float32)
