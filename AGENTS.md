@@ -77,10 +77,9 @@ Finished lanes are listed in `docs/handoff-history.md`.
   Claude session can do this.
 
 ## Current task
-<!-- Overwrite this section at every handoff. -->
-Block 0; branch `gpt/0-cleanup`; base main `591f1ce` (2026-11-03).
-Read engineering backlog in full, AGENTS.md, CLAUDE.md, CODEMAP.md and project instructions; 0/4 sub-items implemented.
-BLOCKED: cloud workspace has no checkout; HTTPS clone fails "could not read Username"; GitHub connector file access works.
-System and bundled-runtime Python lack Playwright; smoke/equiv/bench have NOT run; no game-code changes.
-Next: provide an authenticated cloud checkout with browser-test dependencies; fetch origin, run baseline smoke, then resume 0.1.
-Equivalence reference remains `b02e42c`; no new behaviour reference; Claude lane untouched.
+Block 0; branch `gpt/0-cleanup`; draft PR #13; main merged from `c201066` on 2026-11-03.
+Done: full backlog/rules read; 0/4 sub-items implemented; no game-code changes.
+Resume retry: this chat still has no checkout; git ls-remote fails HTTPS authentication.
+Managed-environment status/remote-execution controls unavailable here; network-policy snapshot absent; deployed environment attachment unverified.
+Next: run in the published environment with authenticated checkout; fetch origin, baseline smoke, resume 0.1.
+Checks NOT RUN; equivalence reference `b02e42c`; Claude context retained in main `c201066`.
