@@ -31,6 +31,8 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 
 ## Plan and progress
 
+- [x] Draw-lag follow-up task 1: bounded preceding-frame spike attribution, direct draw-call timings, Shift+P/bench output; smoke, simulation/draw equivalence, focused recorder tests and three alternating BMR pairs pass. Readback/allocation evidence and restricted-file needs: `docs/audit/frame-spikes.md`.
+
 - [ ] Block 0 final acceptance (Nov 3): main merged; SLC shadow regression repaired with a failing-before/passing-after test. All seven working scenarios stable/error-free, five of seven comparisons to requested `0bb52b1` pass; label drift and broken cards reference investigated. Three alternating benchmark pairs: simMs -17.7%, drawMs +21.0% (cause unresolved). Block 1 held; see `docs/audit/block-0-review.md`.
 
 - [x] November 2 Claude merge review: PRs #7, #8, #9 and #11 merged; #5 closed (already on main; rows re-measured, 5/44 cards changed); #10 music held (+238 MB binaries). Headless bmr-4000 after #8/#9: sim +6.4%, draw +21% vs 5d6156f. Needs real-device Shift+B. Card Editor write-back held pending Force policies, O-37 NAM migration and O-07.

@@ -94,10 +94,12 @@
   function run(s, done) {
     setup(s);
     const frames = [], sim = [], draw = [], pop = [];
+    let measuring=false;
     let last = performance.now(), begun = last;
     function tick(now) {
       const elapsedS = (now - begun) / 1000, dt = now - last; last = now;
       hold(s);
+      if (elapsedS > WARMUP && !measuring) { resetFrameSpikes(); measuring=true; }
       if (elapsedS > WARMUP) { frames.push(dt); sim.push(perf.simMs); draw.push(perf.drawMs); pop.push(enemies.length); }
       show(`NMB BENCH  ${s.label}\n${elapsedS < WARMUP ? 'warming up' : 'measuring'} ${Math.min(elapsedS, WARMUP + MEASURE).toFixed(1)} / ${WARMUP + MEASURE}s`);
       if (elapsedS < WARMUP + MEASURE) return requestAnimationFrame(tick);
@@ -108,6 +110,7 @@
         p50Ms: +percentile(sorted, .5).toFixed(2), p95Ms: +percentile(sorted, .95).toFixed(2), p99Ms: +percentile(sorted, .99).toFixed(2), worstMs: +sorted.at(-1).toFixed(2),
         slowFramePct: +(100 * frames.filter(f => f > 25).length / frames.length).toFixed(1),
         simMs: +avg(sim).toFixed(2), drawMs: +avg(draw).toFixed(2),
+        spikes: frameSpikeSnapshot(),
         probes: Math.round(avg(pop)), projectiles: bullets.length + hostile.length,
         renderer: typeof gpuSwarm !== 'undefined' && gpuSwarm && !gpuSwarm.isContextLost() ? 'WebGL2' : 'Canvas',
         quality: Math.round(qualityScale * 100),
@@ -128,7 +131,7 @@
     const meta = { version: GAME.version, ui: GAME.uiVersion, userAgent: navigator.userAgent, viewport: innerWidth + 'x' + innerHeight, dpr: devicePixelRatio, date: new Date().toISOString() };
     window.NMB_BENCH = { meta, results };
     console.table(results);
-    const rows = results.map(r => `${r.id.padEnd(13)} ${String(r.avgFps).padStart(6)} fps  p95 ${String(r.p95Ms).padStart(6)} ms  p99 ${String(r.p99Ms).padStart(6)} ms  sim ${r.simMs} / draw ${r.drawMs} ms  ${r.probes} probes  ${r.renderer} ${r.quality}%`);
+    const rows = results.map(r => `${r.id.padEnd(13)} ${String(r.avgFps).padStart(6)} fps  p95 ${String(r.p95Ms).padStart(6)} ms  p99 ${String(r.p99Ms).padStart(6)} ms  sim ${r.simMs} / draw ${r.drawMs} ms  ${r.probes} probes  ${r.renderer} ${r.quality}%  spikes ${r.spikes.total} (sim ${r.spikes.counts.sim}, draw ${r.spikes.counts.draw}, none ${r.spikes.counts.none})`);
     show(`NMB BENCH  v${meta.version}  ${meta.viewport} @${meta.dpr}x\n${rows.join('\n')}\n\nCompare only against runs on this device and browser.`);
   }
 

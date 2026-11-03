@@ -1,12 +1,50 @@
 /* Bounded frame scheduling, resolution and on-device diagnostics. */
 function recordFrame(sim,draw,rawDt){
  // Steps run in the order the former wrapper layers ran.
+ perfFrameEnd(sim,draw);
  recordFrameBase(sim,draw,rawDt);
  recordFrameAfterAdaptiveSwarm(sim,draw,rawDt);
 }
 
 let sceneDirty=true,drawState='',lastPerfPanelAt=-1,qualityScale=1,frameAccumulator=0,lastQualityChange=0,floorDirty=true,renderTileW=0,renderTileH=0,renderTileSize=8,renderTiles=new Uint8Array(0),gpuStatus='Canvas fallback: WebGL2 not initialized',showPerf=false;
 const perf={simMs:0,drawMs:0,drawn:0,culled:0,frames:0,logicTicks:0,fillPixels:0,slowFrames:0};const floorPose={x:NaN,y:NaN,hives:-1};
+/* Spike intervals describe the PRECEDING frame. Preallocated storage only on the frame path.
+   "none" means unexplained by measured CPU work, not proof of GC or a GPU stall. */
+const perfDrawNames=["drawCataclysm", "drawGround", "drawRocks", "drawExpansionGround", "drawWeaponAftermath", "drawRubbleField", "drawCLR", "drawLandingGround", "drawSignalPulse", "drawRelicLoot", "drawSwarm", "drawSiegeBosses", "drawBossWarnings", "drawConvergenceArtillery", "drawConvergenceSweepPreview", "drawSiegeSlugs", "drawConvergenceHostiles", "drawMachine", "drawShields", "drawCrawlers", "drawCLRPreview", "drawDashVision", "drawPathAim", "drawOrbitalSweep", "drawArsenal", "drawNabIntake", "drawPilotAboveNAM", "drawCLRWindup", "drawDrone", "drawLandingSky", "drawPilotLocator", "drawConvergenceClone", "drawChronoOverlay", "drawReadyNotices", "drawBeforeSiegeArt", "drawBeforeRelic", "drawAfterRing", "drawAfterNevenite"];
+const perfSpikeCapacity=128,perfSpikeThreshold=20;
+const perfPhaseMs=new Float64Array(perfDrawNames.length),perfPhaseMean=new Float64Array(perfDrawNames.length);
+const perfSpikeRaw=new Float64Array(perfSpikeCapacity),perfSpikeSim=new Float64Array(perfSpikeCapacity),perfSpikeDraw=new Float64Array(perfSpikeCapacity),perfSpikeTopMs=new Float64Array(perfSpikeCapacity),perfSpikeTop=new Int16Array(perfSpikeCapacity),perfSpikeKind=new Uint8Array(perfSpikeCapacity);
+const perfSpikes={at:0,count:0,total:0,sim:0,draw:0,none:0,ready:false,active:false,frames:0,previousSim:0,previousDraw:0,previousTop:-1,previousTopMs:0,phase:-1,started:0};
+function resetFrameSpikes(){const s=perfSpikes;s.at=s.count=s.total=s.sim=s.draw=s.none=s.frames=0;s.ready=s.active=false;s.phase=-1;perfPhaseMs.fill(0);perfPhaseMean.fill(0);}
+function perfFrameBegin(rawDt,enabled=true){
+ const s=perfSpikes;if(!enabled){s.ready=s.active=false;return;}
+ const ms=rawDt*1000;
+ if(s.ready&&Number.isFinite(ms)&&ms>perfSpikeThreshold){
+  const i=s.at,sim=s.previousSim,draw=s.previousDraw;
+  // Several sub-budget phases can jointly overrun; name the dominant measured phase.
+  const kind=sim>=perfSpikeThreshold?1:draw>=perfSpikeThreshold?2:sim+draw>=perfSpikeThreshold?(sim>=draw?1:2):0;
+  perfSpikeRaw[i]=ms;perfSpikeSim[i]=sim;perfSpikeDraw[i]=draw;perfSpikeTop[i]=s.previousTop;perfSpikeTopMs[i]=s.previousTopMs;perfSpikeKind[i]=kind;
+  if(kind===1)s.sim++;else if(kind===2)s.draw++;else s.none++;
+  s.at=(i+1)%perfSpikeCapacity;s.count=Math.min(perfSpikeCapacity,s.count+1);s.total++;
+ }
+ s.active=true;s.phase=-1;perfPhaseMs.fill(0);
+}
+function perfDrawEnter(phase){if(!perfSpikes.active)return;perfSpikes.phase=phase;perfSpikes.started=performance.now();}
+function perfDrawLeave(){const s=perfSpikes;if(!s.active||s.phase<0)return;perfPhaseMs[s.phase]+=performance.now()-s.started;s.phase=-1;}
+function perfFrameEnd(sim,draw){
+ const s=perfSpikes;if(!s.active)return;let top=-1,ms=0,total=0;
+ for(let i=0;i<perfPhaseMs.length;i++){const v=perfPhaseMs[i];total+=v;perfPhaseMean[i]=s.frames?perfPhaseMean[i]*.92+v*.08:v;if(v>ms){top=i;ms=v;}}
+ const other=Math.max(0,draw-total);if(other>ms){top=-1;ms=other;}
+ s.previousSim=sim;s.previousDraw=draw;s.previousTop=top;s.previousTopMs=ms;s.ready=true;s.active=false;s.frames++;
+}
+function frameSpikeSnapshot(limit=32){
+ const s=perfSpikes,records=[],n=Math.max(0,Math.min(s.count,limit));
+ for(let j=s.count-n;j<s.count;j++){const i=(s.at-s.count+j+perfSpikeCapacity)%perfSpikeCapacity,kind=perfSpikeKind[i],top=perfSpikeTop[i];records.push({frameMs:perfSpikeRaw[i],simMs:perfSpikeSim[i],drawMs:perfSpikeDraw[i],unexplainedMs:Math.max(0,perfSpikeRaw[i]-perfSpikeSim[i]-perfSpikeDraw[i]),phase:kind===1?'sim':kind===2?(top<0?'draw':perfDrawNames[top]):'none',phaseMs:kind===1?perfSpikeSim[i]:kind===2?perfSpikeTopMs[i]:0});}
+ const phases={};for(let i=0;i<perfDrawNames.length;i++)if(perfPhaseMean[i]>0)phases[perfDrawNames[i]]=perfPhaseMean[i];
+ return {thresholdMs:perfSpikeThreshold,capacity:perfSpikeCapacity,total:s.total,retained:s.count,overwritten:s.total-s.count,counts:{sim:s.sim,draw:s.draw,none:s.none},phasesMs:phases,records,note:'Intervals paired with preceding CPU work; draw phase is the dominant timed call. None = unmeasured work / GC / compositor / GPU / scheduling; cause unproven.'};
+}
+function frameSpikeText(){const s=frameSpikeSnapshot(8),top=Object.entries(s.phasesMs).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>k+' '+v.toFixed(2)).join(', ');return 'SPIKES >20 MS: '+s.total+' (SIM '+s.counts.sim+', DRAW '+s.counts.draw+', NONE '+s.counts.none+'); retained '+s.retained+'/'+s.capacity+'\nDRAW PHASE MS: '+top+'\n'+s.records.map(r=>r.frameMs.toFixed(2)+' ms: '+r.phase+' '+r.phaseMs.toFixed(2)+' ms; unmeasured '+r.unexplainedMs.toFixed(2)+' ms').join('\n')+'\nNONE: GC / COMPOSITOR / GPU / UNMEASURED WORK (NOT PROVEN)';}
+
 function prepareRenderTiles(){renderTileSize=Math.max(2,Math.round(8*cameraZoom));let w=Math.ceil(W/renderTileSize)+2,h=Math.ceil(H/renderTileSize)+2;if(w!==renderTileW||h!==renderTileH){renderTileW=w;renderTileH=h;renderTiles=new Uint8Array(w*h)}else renderTiles.fill(0);perf.drawn=0;perf.culled=0}
 function admitSprite(x,y,type){if(type===3||type===4)return true;let tx=(x/renderTileSize|0)+1,ty=(y/renderTileSize|0)+1;if(tx<0||tx>=renderTileW||ty<0||ty>=renderTileH)return true;let i=ty*renderTileW+tx;if(renderTiles[i]>=3){perf.culled++;return false}renderTiles[i]++;return true}
 function redrawFloor(){let x=p?.x||0,y=p?.y||0,moving=floorDirty||Math.abs(x-floorPose.x)>.05||Math.abs(y-floorPose.y)>.05||(meta.settings.shake&&shake>.3)||floorPose.hives!==hives.size;if(!moving){for(const h of hives.values())if(!h.broken||time-h.brokenAt<2){moving=true;break}}if(moving){floorDirty=false;floorPose.x=x;floorPose.y=y;floorPose.hives=hives.size}return moving}
@@ -32,18 +70,13 @@ function perfSnapshotText(){
   'run '+(typeof roundElapsed==='function'?format(roundElapsed()):'-')+'  level '+(typeof level!=='undefined'?level:'-')+'  weapons '+owned,
   'last '+frames.length+' frames: '+(1000*frames.length/total).toFixed(1)+' fps  p50 '+q(.5)+' ms  p95 '+q(.95)+' ms  p99 '+q(.99)+' ms  worst '+q(1)+' ms  slow(>25ms) '+(100*frames.filter(f=>f>25).length/Math.max(1,frames.length)).toFixed(1)+'%',
   'sim '+perf.simMs.toFixed(2)+' ms  draw '+perf.drawMs.toFixed(2)+' ms  enemies '+enemies.length+'  shots '+bullets.length+'  hostile '+hostile.length+'  particles '+particles.length,
+  frameSpikeText(),
   'paths '+JSON.stringify(p&&p.pathRanks||{})+'  legends '+JSON.stringify(p&&p.legendRanks||{})].join('\n');
 }
-// Diagnostic only: for 2 s, time every global draw* function the frame calls, then restore them.
+// Sample the existing bounded recorder; no temporary draw wrappers or per-call closures.
 let perfProfile=null;
-function startPerfProfile(){
- if(perfProfile)return;const names=Object.getOwnPropertyNames(window).filter(n=>/^draw[A-Z]/.test(n)&&typeof window[n]==='function'&&n!=='drawBase'),orig={},t={};
- for(const n of names){const f=window[n];orig[n]=f;t[n]=0;window[n]=function(){const s=performance.now();try{return f.apply(this,arguments);}finally{t[n]+=performance.now()-s;}};}
- perfProfile={orig,t,frames:perf.frames};hudText('notice','PROFILING 2 S · KEEP PLAYING');
- setTimeout(()=>{const {orig,t,frames}=perfProfile,n=Math.max(1,perf.frames-frames);for(const k in orig)window[k]=orig[k];perfProfile=null;
-  const top=Object.entries(t).filter(([k])=>!/^draw(Before|After)/.test(k)).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>k+' '+(v/n).toFixed(2));
-  showPerfSnapshot('draw ms/frame over '+n+' frames (nested calls overlap): '+top.join(', '));},2000);
-}
+function startPerfProfile(){if(perfProfile)return;perfProfile=setTimeout(()=>{perfProfile=null;showPerfSnapshot();},2000);hudText('notice','PROFILING 2 S · KEEP PLAYING');}
+
 function showPerfSnapshot(extra=''){
  if(state==='play')togglePause();
  const text=perfSnapshotText()+(extra?'\n'+extra:'');let box=document.getElementById('perf-snapshot');
