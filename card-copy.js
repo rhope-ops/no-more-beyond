@@ -35,8 +35,8 @@ const CARD_COPY={
   culmination:{extends:['mythic'],body:'CLR executes 2 additional same-strength ruptures after the initial activation. Ordinary follow-up ruptures remain separate.'},
   dysonSwarm:{extends:['universal'],body:'Add 1 card choice at each level-up. Stacks with Possibility and Dyson Sphere. One acquisition.'},
   dysonSphere:{extends:['universal'],body:'Requires Dyson Swarm. Add 1 further card choice at each level-up. Stacks with Possibility and Dyson Swarm. One acquisition.'},
-  accumulationLegend:{extends:['universal'],body:'Requires 5 Accumulation upgrades. Double the current experience collection radius. One acquisition.'},
-  arenaCollection:{extends:['universal'],body:'Requires Distant Accumulation. Attract experience crystals across the entire arena until collected. One acquisition.'},
+  accumulationLegend:{extends:['universal'],body:'Requires 5 Acquisition upgrades. Double the current experience collection radius. One acquisition.'},
+  arenaCollection:{extends:['universal'],body:'Requires Distant Acquisition. Attract experience crystals across the entire arena until collected. One acquisition.'},
   acquire_SWP:{body:'Equip Orbital Sweep. Hold RMB, point a direction and release to strike the full available path.'},
   acquire_NAM:{body:'Equip NAM. Hold Q to aim and release to throw a core that captures enemies before a mass-powered collapse.'},
   acquire_DRN:{body:'Equip Drone Array. Passive sniper shots target the highest-health nearby enemy. Press R to deploy two ground-laser orbits and nullify projectiles for 0.25 seconds.'},
@@ -58,7 +58,7 @@ const CARD_FACE_NAMED={
  longGoodbye:'Double SLC range and gain a second charge.',terminalBloom:'+5% arrival-blast damage per enemy inside the blast radius.',tidalLock:'Captured projectiles each add 1% NAM radius and damage.',deltaP:'Broken shields relay 45% CLR pressure to nearby shields and units.',
  swpAutomation:'Automatically sweep enemy positions at 25% source damage.',drnAutomation:'Permanent micro-drones deal 50% damage. No activation protection window.',
  postcognition:'A second rifle repeats your shots after 0.33s. Both deal 150% damage.',legion:'Manual SLC releases 12 random shadows with your arrival-blast power.',sunshard:'12 full-strength paths. Double SWP range and damage.',singularity:'Double damage. Each core collapses 3 times in place, retaining mass.',lightcrown:'3 manual formations; triple drone count and double damage.',culmination:'Repeat CLR 2 more times at the original release strength.',
- dysonSwarm:'+1 card choice at every level-up. Stacks with Possibility and Dyson Sphere.',dysonSphere:'Requires Dyson Swarm. Add 1 further card choice at every level-up.',accumulationLegend:'After 5 Accumulation upgrades, double collection radius.',arenaCollection:'Attract experience across the entire arena until collected.',
+ dysonSwarm:'+1 card choice at every level-up. Stacks with Possibility and Dyson Sphere.',dysonSphere:'Requires Dyson Swarm. Add 1 further card choice at every level-up.',accumulationLegend:'After 5 Acquisition upgrades, double collection radius.',arenaCollection:'Attract experience across the entire arena until collected.',
  acquire_SWP:'Hold RMB, point and release to sweep the full available path.',acquire_NAM:'Hold Q, aim and release a mass-capturing gravitational core.',acquire_DRN:'Passive sniper shots. Press R for laser orbits and 0.25s projectile protection.',acquire_CLR:'Double LMB, hold and release a shield-breaking fan. Full charge: 1.50s.'
 };
 const expandedFaceText=cardFaceText;

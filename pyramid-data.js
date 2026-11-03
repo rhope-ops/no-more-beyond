@@ -693,7 +693,7 @@ const PYRAMID_DATA = {
       "Foundation",
       "Collection Reach",
       "collectionReach",
-      "+10% XP collection radius. At arena-wide Accumulation, improve pickup travel speed instead of exceeding arena coverage."
+      "+10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage."
     ],
     [
       "C3",

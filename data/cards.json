@@ -8,7 +8,7 @@
   "id": "BMR_force",
   "kind": "ordinary",
   "maxRank": 10,
-  "name": "BMR Force",
+  "name": "BMR PWR",
   "notes": "",
   "order": 0,
   "ranks": [
@@ -1402,7 +1402,7 @@
   "id": "BMR_generation",
   "kind": "ordinary",
   "maxRank": 10,
-  "name": "BMR Generation",
+  "name": "BMR GEN",
   "notes": "",
   "order": 1,
   "ranks": [
@@ -1991,7 +1991,7 @@
   "id": "BMR_recurrence",
   "kind": "ordinary",
   "maxRank": 10,
-  "name": "BMR Recurrence",
+  "name": "BMR AUX",
   "notes": "",
   "order": 2,
   "ranks": [
@@ -2266,7 +2266,7 @@
   "id": "CLR_force",
   "kind": "ordinary",
   "maxRank": 10,
-  "name": "CLR Force",
+  "name": "CLR PWR",
   "notes": "",
   "order": 35,
   "ranks": [
@@ -3555,7 +3555,7 @@
   "id": "CLR_generation",
   "kind": "ordinary",
   "maxRank": 10,
-  "name": "CLR Generation",
+  "name": "CLR GEN",
   "notes": "",
   "order": 36,
   "ranks": [
@@ -4144,7 +4144,7 @@
   "id": "CLR_recurrence",
   "kind": "ordinary",
   "maxRank": 10,
-  "name": "CLR Recurrence",
+  "name": "CLR AUX",
   "notes": "",
   "order": 37,
   "ranks": [
@@ -4400,7 +4400,7 @@
   "id": "DRN_force",
   "kind": "ordinary",
   "maxRank": 10,
-  "name": "DRN Force",
+  "name": "DRN PWR",
   "notes": "",
   "order": 28,
   "ranks": [
@@ -6039,7 +6039,7 @@
   "id": "DRN_generation",
   "kind": "ordinary",
   "maxRank": 10,
-  "name": "DRN Generation",
+  "name": "DRN GEN",
   "notes": "",
   "order": 29,
   "ranks": [
@@ -6628,7 +6628,7 @@
   "id": "DRN_recurrence",
   "kind": "ordinary",
   "maxRank": 10,
-  "name": "DRN Recurrence",
+  "name": "DRN AUX",
   "notes": "",
   "order": 30,
   "ranks": [
@@ -6925,7 +6925,7 @@
   "id": "NAM_force",
   "kind": "ordinary",
   "maxRank": 10,
-  "name": "NAM Force",
+  "name": "NAM PWR",
   "notes": "",
   "order": 21,
   "ranks": [
@@ -8564,7 +8564,7 @@
   "id": "NAM_generation",
   "kind": "ordinary",
   "maxRank": 10,
-  "name": "NAM Generation",
+  "name": "NAM GEN",
   "notes": "",
   "order": 22,
   "ranks": [
@@ -9153,7 +9153,7 @@
   "id": "NAM_recurrence",
   "kind": "ordinary",
   "maxRank": 10,
-  "name": "NAM Recurrence",
+  "name": "NAM AUX",
   "notes": "",
   "order": 23,
   "ranks": [
@@ -9414,7 +9414,7 @@
   "id": "SLC_force",
   "kind": "ordinary",
   "maxRank": 10,
-  "name": "SLC Force",
+  "name": "SLC PWR",
   "notes": "",
   "order": 7,
   "ranks": [
@@ -11508,7 +11508,7 @@
   "id": "SLC_generation",
   "kind": "ordinary",
   "maxRank": 10,
-  "name": "SLC Generation",
+  "name": "SLC GEN",
   "notes": "",
   "order": 8,
   "ranks": [
@@ -12097,7 +12097,7 @@
   "id": "SLC_recurrence",
   "kind": "ordinary",
   "maxRank": 10,
-  "name": "SLC Recurrence",
+  "name": "SLC AUX",
   "notes": "",
   "order": 9,
   "ranks": [
@@ -12313,7 +12313,7 @@
   "id": "SWP_force",
   "kind": "ordinary",
   "maxRank": 10,
-  "name": "SWP Force",
+  "name": "SWP PWR",
   "notes": "",
   "order": 14,
   "ranks": [
@@ -13252,7 +13252,7 @@
   "id": "SWP_generation",
   "kind": "ordinary",
   "maxRank": 10,
-  "name": "SWP Generation",
+  "name": "SWP GEN",
   "notes": "",
   "order": 15,
   "ranks": [
@@ -13841,7 +13841,7 @@
   "id": "SWP_recurrence",
   "kind": "ordinary",
   "maxRank": 10,
-  "name": "SWP Recurrence",
+  "name": "SWP AUX",
   "notes": "",
   "order": 16,
   "ranks": [
@@ -14686,7 +14686,7 @@
   "id": "accumulation",
   "kind": "ordinary",
   "maxRank": 5,
-  "name": "Accumulation",
+  "name": "Acquisition",
   "notes": "",
   "order": 51,
   "ranks": [
@@ -15715,11 +15715,11 @@
   "artCaption": "",
   "defaultRank": 1,
   "gameId": "accumulationLegend",
-  "goal": "After 5 Accumulation upgrades, double EXP and NVN collection radius.",
+  "goal": "After 5 Acquisition upgrades, double EXP and NVN collection radius.",
   "id": "accumulationLegend",
   "kind": "legendary",
   "maxRank": 1,
-  "name": "Distant Accumulation",
+  "name": "Distant Acquisition",
   "notes": "",
   "order": 58,
   "ranks": [
@@ -15733,7 +15733,7 @@
       "label": "COLLECTION RADIUS"
      }
     ],
-    "text": "After 5 Accumulation upgrades, double EXP and NVN collection radius.",
+    "text": "After 5 Acquisition upgrades, double EXP and NVN collection radius.",
     "tier": 4
    }
   ],
@@ -15751,7 +15751,7 @@
   "id": "arenaCollection",
   "kind": "legendary",
   "maxRank": 1,
-  "name": "Arena Accumulation",
+  "name": "Arena Acquisition",
   "notes": "",
   "order": 59,
   "ranks": [
