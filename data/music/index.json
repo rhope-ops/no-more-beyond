@@ -33,7 +33,7 @@
       "title": "Kaleidoscope",
       "author": "Claude",
       "role": "run",
-      "draft": "kaleidoscope.claude-r1.json",
+      "draft": "kaleidoscope.claude-r2.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
