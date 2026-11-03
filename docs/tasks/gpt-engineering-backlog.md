@@ -85,6 +85,7 @@ One sub-block per PR is fine. For each weapon, implement the mechanism with prov
 - Tests: first run, a retry after early death (repeats the intro), and a returning run (skips the probe).
 
 ## Block 7 · Performance (ongoing, ≈1–2 days)
+- **7.0 (pulled forward Nov 3):** `docs/tasks/draw-lag-followup.md`: frame-spike recorder, arsenal draw attribution per weapon, mixed-4000 simulation +36%. Do before Block 1.
 - Plan 5.1–5.3 leftovers: swarm draw cost, pooling of new systems (interceptors, links, barrier segments), and zero-allocation hot paths.
 - Adaptive resolution (plan item 3) needs Tyler's real-device Shift+B/Shift+P numbers. Prepare the change behind a flag and log a question instead of tuning blind.
 - Report a before/after table per change. Headless FPS is not device FPS; never claim device FPS.

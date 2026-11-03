@@ -79,8 +79,9 @@
       "author": "Claude",
       "role": "menu",
       "draft": "no-more-beyond.claude-r2.json",
-      "listeningStatus": "audition",
-      "approvedForGameRelease": false
+      "listeningStatus": "approved",
+      "approvedForGameRelease": true,
+      "published": "no-more-beyond.published.json"
     }
   ],
   "inRunRotation": [
@@ -88,6 +89,6 @@
   ],
   "bossRotation": [],
   "bossScore": null,
-  "menuTrack": null,
+  "menuTrack": "no-more-beyond",
   "note": "Claude score (Tyler, Nov 2). GPT's tracks are archived in archive/music/ and are not loaded by the game. Drafts are listed with draft:<file> and stay out of the rotations until approved."
 }

@@ -27,7 +27,7 @@ const SFX_DEF={
  bulwarkHit:{s:'bulwark-hit',c:'hit',g:.35,gap:.06,p:.05},bulwarkBreak:{s:'bulwark-break',c:'enemy',g:.8,gap:.1},
  conclaveLink:{s:'conclave-link',c:'enemy',g:.4,gap:.2,p:.04},indivisibleEmerge:{s:'indivisible-emerge',c:'blast',g:1,gap:5},
  // Hover proposals (Tyler picks one on the Desk; uiHover plays GAME.sfx.hover).
- hoverGlass:{s:'hover-glass',c:'ui',g:.4,gap:.035,p:.02},hoverSheen:{s:'hover-sheen',c:'ui',g:.4,gap:.035,p:.02},
+ hoverGlass:{s:'hover-glass',c:'ui',g:.27,gap:.035,p:.02},hoverSheen:{s:'hover-sheen',c:'ui',g:.4,gap:.035,p:.02},
  hoverCrystal:{s:'hover-crystal',c:'ui',g:.4,gap:.035,p:.02},hoverGlint:{s:'hover-glint',c:'ui',g:.4,gap:.035,p:.02},
  cardHover:{s:'card-hover',c:'ui',g:.5,gap:.06},uiTick:{s:'ui-tick',c:'ui',g:.35,gap:.04},uiClick:{s:'ui-click',c:'ui',g:.55,gap:.05},
  purchase:{s:'purchase',c:'ui',g:.75,gap:.1},keystone:{s:'keystone',c:'ui',g:.9,gap:.3},
@@ -40,7 +40,7 @@ const sfxBuffers=new Map(),sfxLast=new Map(),sfxVoices={},sfxFrameCount={},sfxRa
 // Bus and sample loading. Called whenever audioCtx exists (New Game, or the menu's first click); idempotent.
 function sfxInit(){
  if(!audioCtx)return false;
- if(!audioMaster){audioMaster=audioCtx.createGain();audioMaster.gain.value=meta.settings.effectsVolume??.8;const lim=audioCtx.createDynamicsCompressor();
+ if(!audioMaster){audioMaster=audioCtx.createGain();audioMaster.gain.value=(meta.settings.effectsVolume??.8)*(GAME.sfx.trim??1);const lim=audioCtx.createDynamicsCompressor();
   lim.threshold.value=-15;lim.knee.value=18;lim.ratio.value=8;lim.attack.value=.002;lim.release.value=.14;audioMaster.connect(lim);lim.connect(audioCtx.destination);
   sfxDensityHP=audioCtx.createBiquadFilter();sfxDensityHP.type='highpass';sfxDensityHP.frequency.value=60;sfxDensityHP.Q.value=.6;sfxDensityBus=audioCtx.createGain();sfxDensityBus.connect(sfxDensityHP);sfxDensityHP.connect(audioMaster);}
  if(!sfxLoading)NMBLoad.track('sfx','LOADING SOUND',sfxLoading=fetch(GAME.sfx.base+'samples.json').then(r=>r.json()).then(async man=>{for(const [k,a] of Object.entries(man)){try{const b=await (await fetch(GAME.sfx.base+a.file)).arrayBuffer();sfxBuffers.set(k,await audioCtx.decodeAudioData(b));}catch{}}}).catch(()=>{}));
@@ -73,7 +73,7 @@ let sfxChronoOn=false,sfxChronoIn=null,sfxChronoHold=null;
 function sfxTick(){const on=state==='play'&&chronoActive();if(on===sfxChronoOn)return;sfxChronoOn=on;
  if(on){sfxChronoIn=sfx('chronoIn');sfxChronoHold=sfx('chronoHold',{loop:true,delay:.9,fadeIn:1.2});}
  else{sfxStop(sfxChronoIn,.06);sfxStop(sfxChronoHold,.08);sfxChronoIn=sfxChronoHold=null;sfx('chronoOut');}}
-function sfxEffectsVolume(v){if(audioMaster)audioMaster.gain.setTargetAtTime(v,audioCtx.currentTime,.03);}
+function sfxEffectsVolume(v){if(audioMaster)audioMaster.gain.setTargetAtTime(v*(GAME.sfx.trim??1),audioCtx.currentTime,.03);}
 // UI: hover, click and scroll ticks for every button and scroll area, from one delegated listener each.
 if(typeof document!=='undefined'&&GAME.sfx.ui!==false){ // the Music Desk turns these off
  let lastHover=null;

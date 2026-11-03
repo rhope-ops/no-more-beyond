@@ -615,8 +615,12 @@ def s_card_hover():
 
 # Hover proposals ("gleam", less tinny): each keeps a warm partial under 1 kHz.
 def s_hover_glass():
-    x = tone(0.16, [(1046.5, .35), (2093.0, .3), (2100.0, .2), (3136.0, .12)], 0.05, 0.006)
-    return fin(room(x, 0.25, 0.6, 9000), 0.5)
+    """Picked Nov 3, revised to be heard hundreds of times: the old 2093/2100 Hz pair beat at 7 Hz (rough) and the 3.1 kHz
+    partial with a 6 ms attack read tinny and sharp. Now pure harmonic ratios (no beating), a 14 ms rounded attack, a gentle
+    low-pass at 3.2 kHz and a darker room tail."""
+    x = tone(0.22, [(880.0, .5), (1760.0, .12), (2640.0, .035)], 0.065, 0.014)
+    x = S.lp(x, 3200)
+    return fin(room(x, 0.3, 0.7, 4500), 0.45)
 
 
 def s_hover_sheen():

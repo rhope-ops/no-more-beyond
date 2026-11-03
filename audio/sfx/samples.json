@@ -231,10 +231,10 @@
     "channels": 2
   },
   "hover-glass": {
-    "file": "hover-glass-8b9eaf363d.opus",
-    "bytes": 3553,
-    "sha256": "8b9eaf363dfe854cf5b9a590204aa422386cf37c7f0f0aeb8079c3f27ebff7bf",
-    "seconds": 0.16,
+    "file": "hover-glass-1b5f12c24e.opus",
+    "bytes": 4774,
+    "sha256": "1b5f12c24ec7db5342d1f34e4141cb5ccbcba340d6076c55bd93f87583524845",
+    "seconds": 0.22,
     "channels": 2
   },
   "hover-sheen": {

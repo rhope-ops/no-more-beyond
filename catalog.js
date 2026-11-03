@@ -16,7 +16,8 @@ const GAME = {
   // Sound effects (system-sfx.js): voices = concurrent cap per category (oldest stolen), perFrame = triggers per ~16.7 ms frame.
   sfx:{base:'audio/sfx/',categories:{weapon:{voices:10,perFrame:3},hit:{voices:6,perFrame:2},blast:{voices:4,perFrame:1},enemy:{voices:6,perFrame:2},
    death:{voices:6,perFrame:2},alert:{voices:2,perFrame:1},time:{voices:3,perFrame:2},ui:{voices:3,perFrame:2}},
-   hover:'hoverGlass',ui:true,densityPerShot:10,densityHighPass:320, // BMR/hit density: level / sqrt(1 + rate/10); bus high-pass 60 Hz -> 380 Hz as fire rate climbs
+   hover:'hoverGlass',ui:true,trim:.35, // SFX bus trim on top of the player's slider: -9 dB. Tyler, Nov 3: effects sat 6.1 dB over the music while BMR fires (-17.4 vs -23.5 dB RMS); now music sits ~2 dB over
+   densityPerShot:10,densityHighPass:320, // BMR/hit density: level / sqrt(1 + rate/10); bus high-pass 60 Hz -> 380 Hz as fire rate climbs
    namFullSize:40}, // NVN siphoned for the largest NAM detonation sound
   // Music signals (system-music.js -> named modifier curves in each manifest). Inputs are normalized 0..1.
   music:{decodeConcurrency:1, // decodes at a time; 1 keeps a core free for the game (2-core: load spikes 467-733 -> 117-217 ms)
