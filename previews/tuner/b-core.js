@@ -1,0 +1,105 @@
+'use strict';
+/* ================= colour math ================= */
+const TAU=Math.PI*2, clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+function hexRgb(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');const n=parseInt(h,16);return[n>>16&255,n>>8&255,n&255]}
+function rgbHex(r,g,b){return'#'+[r,g,b].map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,'0')).join('')}
+function mixHex(a,b,t){const A=hexRgb(a),B=hexRgb(b);return rgbHex(lerp(A[0],B[0],t),lerp(A[1],B[1],t),lerp(A[2],B[2],t))}
+function rgba(h,a){const c=hexRgb(h);return`rgba(${c[0]},${c[1]},${c[2]},${a})`}
+const toLin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};
+const fromLin=v=>255*(v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055);
+const CVD={protan:[.152286,1.052583,-.204868,.114503,.786281,.099216,-.003882,-.048116,1.051998],deutan:[.367322,.860646,-.227968,.280085,.672501,.047413,-.01182,.04294,.968881]};
+function simulate(rgb,kind){if(!kind)return rgb;const m=CVD[kind],l=rgb.map(toLin);return[0,1,2].map(i=>fromLin(clamp(m[i*3]*l[0]+m[i*3+1]*l[1]+m[i*3+2]*l[2],0,1)))}
+function lab(rgb){const[r,g,b]=rgb.map(toLin);let x=(r*.4124+g*.3576+b*.1805)/.95047,y=r*.2126+g*.7152+b*.0722,z=(r*.0193+g*.1192+b*.9505)/1.08883;
+  const f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;x=f(x);y=f(y);z=f(z);return[116*y-16,500*(x-y),200*(y-z)]}
+const dE=(a,b,kind)=>{const A=lab(simulate(a,kind)),B=lab(simulate(b,kind));return Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])};
+const lum=rgb=>{const[r,g,b]=rgb.map(toLin);return .2126*r+.7152*g+.0722*b};
+const ratio=(a,b)=>{const A=lum(a),B=lum(b);return(Math.max(A,B)+.05)/(Math.min(A,B)+.05)};
+const Lstar=rgb=>lab(rgb)[0];
+function rng(seed){let s=(Math.floor(seed)%2147483646)+1;return()=>(s=(s*16807)%2147483647)/2147483647}
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
+
+/* ================= locked rule colours (art-style.md §1) ================= */
+const LOCKED={sys:'#41e6ff',sysDeep:'#0e5f6b',danger:'#ff4d1f',dangerCore:'#fff1e8',nvn:'#c8a6ff',ovr:'#8fb7ff',vit:'#5cf2b0',omni:'#f6fbff',amber:'#ffb43a',safe:'#5cf2b0'};
+let PAL={}; // live palette = LOCKED + tunable palette item
+function P(){return PAL}
+
+/* ================= enemy shape kit (ported from neon-art.js, parameterised) ================= */
+function poly(g,pts){g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath()}
+function facet(g,pts,fill,stroke,lw){poly(g,pts);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}}
+function hullCols(p){const c=P();return[mixHex(c.obsidian,c.obsidianLit,clamp(p.facet,0,1.5)),c.obsidian]}
+function diamond(g,x,y,r,h,w,rim,lw,rank,p){
+  const[lit,dk]=hullCols(p),T=[x,y-r*h],L=[x-r*w,y-r*.1],B=[x,y+r*.9],R=[x+r*w,y-r*.1];
+  facet(g,[T,L,B],lit);facet(g,[T,R,B],dk);g.lineJoin='miter';g.miterLimit=10;
+  if(rank>=2)g.setLineDash([r*.9,r*.22]);facet(g,[T,L,B,R],null,rim,lw);g.setLineDash([]);
+  g.globalAlpha=.5;g.beginPath();g.moveTo(T[0],T[1]);g.lineTo(B[0],B[1]);g.strokeStyle=rim;g.lineWidth=lw*.55;g.stroke();g.globalAlpha=1;
+  if(rank>=1){const k=.6;facet(g,[[x,y-r*h*k],[x-r*w*k,y-r*.1],[x,y+r*.9*k],[x+r*w*k,y-r*.1]],null,rgba(rim,.6),lw*.55)}
+}
+function eyes(g,x,y,r,n,sc){const c=P(),sp=r*.3*sc;for(let i=0;i<n;i++){const ex=x+(i-(n-1)/2)*sp,ey=y+Math.abs(i-(n-1)/2)*r*.06,hh=r*.24*sc,ww=Math.max(.8,r*.07*sc);
+  g.fillStyle=c.danger;g.beginPath();g.moveTo(ex,ey-hh);g.lineTo(ex+ww,ey);g.lineTo(ex,ey+hh);g.lineTo(ex-ww,ey);g.closePath();g.fill();
+  g.fillStyle=c.dangerCore;g.beginPath();g.moveTo(ex,ey-hh*.5);g.lineTo(ex+ww*.35,ey);g.lineTo(ex,ey+hh*.5);g.lineTo(ex-ww*.35,ey);g.closePath();g.fill()}}
+function blade(g,a,b,tip,rim,lw,lit,p){const[L,D]=hullCols(p);facet(g,[a,tip,b],lit?L:D);g.strokeStyle=rim;g.lineWidth=lw;g.lineJoin='miter';g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(tip[0],tip[1]);g.lineTo(b[0],b[1]);g.stroke()}
+function orbitHalf(g,x,cy,rx,ry,rim,lw,back,spin){g.strokeStyle=rim;g.lineWidth=lw;g.beginPath();g.ellipse(x,cy,rx,ry,0,back?Math.PI:0,back?TAU:Math.PI);g.stroke();
+  g.beginPath();for(let i=0;i<24;i++){const a=i/24*TAU+(spin||0),sn=Math.sin(a);if(back?sn>0:sn<=0)continue;const co=Math.cos(a),l=i%6===0?.12:.05;g.moveTo(x+co*rx,cy+sn*ry);g.lineTo(x+co*rx*(1+l),cy+sn*ry*(1+l*.9))}g.stroke()}
+const pt=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+
+const FAMILY={
+  shiver(g,x,y,r,lw,rim,rank,p){diamond(g,x,y,r,p.height,p.width,rim,lw,rank,p);eyes(g,x,y-r*.5,r,1+rank,p.eye)},
+  scythe(g,x,y,r,lw,rim,rank,p){const[Lc,Dc]=hullCols(p),w=p.width,T=[x,y-r*p.height],L=[x-r*w,y+r*.6],N=[x,y+r*.05],R=[x+r*w,y+r*.6];
+    for(const sd of[-1,1]){const a=[x+sd*r*w*.55,y+r*.38],b=[x+sd*r*w*.85,y+r*.52],len=r*p.blade,ang=-Math.PI/2+sd*p.sweep,
+      tip=[a[0]+Math.cos(ang)*len,a[1]+Math.sin(ang)*len],mid=[(a[0]+tip[0])/2+sd*r*p.curve,(a[1]+tip[1])/2];
+      g.beginPath();g.moveTo(a[0],a[1]);g.quadraticCurveTo(mid[0],mid[1],tip[0],tip[1]);g.quadraticCurveTo(mid[0]+sd*r*.35,mid[1]+r*.35,b[0],b[1]);g.closePath();
+      g.fillStyle=sd<0?Lc:Dc;g.fill();g.strokeStyle=rim;g.lineWidth=lw*.85;g.lineJoin='miter';g.stroke()}
+    facet(g,[T,L,N],Lc);facet(g,[T,N,R],Dc);g.lineJoin='miter';if(rank>=2)g.setLineDash([r*.9,r*.22]);facet(g,[T,L,N,R],null,rim,lw);g.setLineDash([]);
+    g.globalAlpha=.5;g.strokeStyle=rim;g.lineWidth=lw*.55;g.beginPath();g.moveTo(T[0],T[1]);g.lineTo(N[0],N[1]);g.stroke();g.globalAlpha=1;
+    if(rank>=1)facet(g,[[x,y-r*p.height*.6],[x-r*w*.6,y+r*.38],[x,y+r*.05],[x+r*w*.6,y+r*.38]],null,rgba(rim,.55),lw*.55);eyes(g,x,y-r*.4,r*.85,1+rank,p.eye)},
+  vector(g,x,y,r,lw,rim,rank,p){const f=p.fin,s=p.sweep;
+    blade(g,[x-r*.35,y-r*.2],[x-r*.2,y+r*.5],[x-r*(.5+f*.85),y+r*(.3+f*s)],rim,lw*.85,true,p);blade(g,[x+r*.35,y-r*.2],[x+r*.2,y+r*.5],[x+r*(.5+f*.85),y+r*(.3+f*s)],rim,lw*.85,false,p);
+    diamond(g,x,y,r*.48,p.height,p.width,rim,lw,rank,p);eyes(g,x,y-r*.9,r*.75,1+rank,p.eye)},
+  stalker(g,x,y,r,lw,rim,rank,p){const h=p.height,w=p.width;
+    // twin forward prongs (the gun) attached to the upper flanks; short rear thruster fins at the base
+    for(const sd of[-1,1]){const T=[x,y-r*h],E=[x+sd*r*w,y-r*.1],a=pt(T,E,.35),b=pt(T,E,.6);
+      blade(g,a,b,[x+sd*r*p.gap,y-r*(h+p.prong)],rim,lw*.8,sd<0,p);
+      blade(g,[x+sd*r*w*.3,y+r*.6],[x+sd*r*w*.55,y+r*.4],[x+sd*r*w*1.05,y+r*1.05],rim,lw*.75,sd<0,p)}
+    diamond(g,x,y,r,h,w,rim,lw,rank,p);eyes(g,x,y-r*.35,r*.9,1+rank,p.eye)},
+  lancer(g,x,y,r,lw,rim,rank,p){const h=p.height;
+    blade(g,[x-r*.13,y-r*h*.82],[x+r*.13,y-r*h*.82],[x,y-r*(h+p.lance)],rim,lw*.8,true,p);
+    diamond(g,x,y,r,h,p.width,rim,lw,rank,p);g.strokeStyle=rim;g.lineWidth=lw*.9;g.lineJoin='miter';
+    const va=p.visor;g.beginPath();g.moveTo(x-r*.62*p.width,y-r*.15);g.lineTo(x,y-r*(.15+va));g.lineTo(x+r*.62*p.width,y-r*.15);g.stroke();eyes(g,x,y-r*.42,r*1.1,1+rank,p.eye)},
+  hierarch(g,x,y,r,lw,rim,rank,p){const h=p.height,T=[x,y-r*h],L=[x-r*p.width,y-r*.1],R=[x+r*p.width,y-r*.1];
+    for(let i=0;i<p.tiers;i++)for(const sd of[-1,1]){const E=sd<0?L:R,k1=.18+i*.26,k2=k1+.2,a=pt(T,E,k1),b=pt(T,E,k2),ang=-Math.PI/2+sd*(p.spread+i*.42),len=r*p.crown*(1-i*.22),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      blade(g,a,b,[m[0]+Math.cos(ang)*len,m[1]+Math.sin(ang)*len],rim,lw*.85,sd<0,p)}
+    diamond(g,x,y,r,h,p.width,rim,lw,Math.max(1,rank),p);
+    // command node: an NVN diamond at the crown, the origin point of every enslavement link
+    const nv=P().nvn,ny=y-r*h*.62,ns=r*.2*p.node;g.fillStyle=nv;g.globalAlpha=.9;g.beginPath();g.moveTo(x,ny-ns);g.lineTo(x+ns*.7,ny);g.lineTo(x,ny+ns);g.lineTo(x-ns*.7,ny);g.closePath();g.fill();g.globalAlpha=1;
+    eyes(g,x,y-r*.25,r,Math.min(3,1+rank),p.eye)},
+  monolith(g,x,y,r,lw,rim,rank,p){const h=p.height,w=p.width,[Lc,Dc]=hullCols(p);
+    // projected shield: a faceted energy arc held in front by two emitter prongs (emitters attached, field is light)
+    // projected shield: a curved wall of light standing in front (toward the camera), held by two emitter prongs
+    const sy=y+r*p.dist,span=p.arc,R0=r*w*1.3,hS=r*1.1,seg=8,pts=[];for(let i=0;i<=seg;i++){const a=Math.PI/2-span/2+span*i/seg;pts.push([x+Math.cos(a)*R0,sy-r*.3+Math.sin(a)*R0*.42])}
+    g.save();g.globalAlpha=p.field*.32;g.fillStyle=rim;g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));for(let i=seg;i>=0;i--)g.lineTo(pts[i][0],pts[i][1]-hS);g.closePath();g.fill();
+    g.globalAlpha=p.field;g.strokeStyle=rim;g.lineWidth=lw*.8;g.lineJoin='miter';g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]-hS):g.moveTo(q[0],q[1]-hS));g.stroke();
+    g.globalAlpha=p.field*.6;g.lineWidth=lw*.55;g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));for(let i=0;i<=seg;i+=2){g.moveTo(pts[i][0],pts[i][1]);g.lineTo(pts[i][0],pts[i][1]-hS)}g.stroke();g.restore();
+    for(const sd of[-1,1])blade(g,[x+sd*r*w*.35,y+r*.45],[x+sd*r*w*.6,y+r*.2],[x+sd*r*w*.95,y+r*(.6+p.dist*.6)],rim,lw*.8,sd<0,p);
+    const T=[x,y-r*h],L=[x-r*w,y],B=[x,y+r*.95],Rt=[x+r*w,y],sh=[x,y-r*h*.45];
+    facet(g,[T,L,B],Lc);facet(g,[T,Rt,B],Dc);g.lineJoin='miter';
+    if(rank>=2)g.setLineDash([r*.9,r*.22]);facet(g,[T,L,B,Rt],null,rim,lw*1.2);g.setLineDash([]);
+    g.strokeStyle=rgba(rim,.5);g.lineWidth=lw*.6;g.beginPath();g.moveTo(L[0],L[1]);g.lineTo(sh[0],sh[1]);g.lineTo(Rt[0],Rt[1]);g.moveTo(T[0],T[1]);g.lineTo(sh[0],sh[1]);g.moveTo(sh[0],sh[1]);g.lineTo(B[0],B[1]);g.stroke();
+    if(rank>=1)facet(g,[[x,y-r*h*.6],[x-r*w*.6,y],[x,y+r*.55],[x+r*w*.6,y]],null,rgba(rim,.55),lw*.55);
+    eyes(g,x,y-r*h*.2,r*1.1,1+rank,p.eye)},
+  rampart(g,x,y,r,lw,rim,rank,p){const[Lc,Dc]=hullCols(p);
+    // symmetric slab pauldrons: physical cover plates attached to both flanks
+    for(const sd of[-1,1]){const ox=x+sd*r*(p.width*.78),S=[[ox,y-r*p.slabH],[ox+sd*r*p.slabW,y-r*p.slabH*.45],[ox+sd*r*p.slabW*.8,y+r*.95],[ox,y+r*.75]];
+      facet(g,[S[0],S[1],S[2]],sd<0?Lc:Dc);facet(g,[S[0],S[2],S[3]],sd<0?Dc:Lc);g.lineJoin='miter';facet(g,S,null,rim,lw);
+      g.globalAlpha=.5;g.strokeStyle=rim;g.lineWidth=lw*.55;g.beginPath();g.moveTo(S[0][0],S[0][1]);g.lineTo(S[2][0],S[2][1]);g.stroke();g.globalAlpha=1}
+    diamond(g,x,y,r,p.height,p.width,rim,lw,rank,p);eyes(g,x,y-r*.5,r,1+rank,p.eye)},
+  torrent(g,x,y,r,lw,rim,rank,p){const n=p.rails;for(let i=0;i<n;i++){const k=n===1?0:(i/(n-1)-.5)*2,sd=k<0?-1:1,o=Math.abs(k)*p.spread+.3;
+      blade(g,[x+sd*r*o,y-r*.35],[x+sd*r*(o-.42),y-r*.95],[x+sd*r*(o-.22+p.tilt),y-r*(1.2+p.rail)],rim,lw*.85,sd<0,p)}
+    diamond(g,x,y,r*1.35,p.height,p.width,rim,lw,rank,p);eyes(g,x,y-r*.35,r,1+rank,p.eye)}
+};
+function drawEnemy(g,fam,p,rank,x,y,r,lw,spin){const rim=P()[p.role]||P().bone;
+  if(rank>=3)orbitHalf(g,x,y+r*.3,r*2.1*p.size,r*p.size,rim,lw*.7,true,spin);FAMILY[fam](g,x,y,r*p.size,lw*p.rim,rim,rank,p);if(rank>=3)orbitHalf(g,x,y+r*.3,r*2.1*p.size,r*p.size,rim,lw*.7,false,spin)}
+// sprite cache for crowds: bake each family/rank at a pixel radius once
+const spriteCache=new Map();
+function enemySprite(fam,p,rank,r,ver){const key=fam+'|'+rank+'|'+Math.round(r*4)/4+'|'+ver;let s=spriteCache.get(key);if(s)return s;
+  const S=Math.ceil(r*p.size*7+8),c=mk(S,S),g=c.getContext('2d');drawEnemy(g,fam,p,rank,S/2,S*.56,r,Math.max(.9,r*.16),0);s={c,ax:S/2,ay:S*.56};
+  if(spriteCache.size>900)spriteCache.clear();spriteCache.set(key,s);return s}

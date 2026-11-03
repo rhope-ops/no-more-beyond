@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: level types and the Visual Tuner
+[APPROVED direction] (Tyler, Nov 2): four level types (volcanic, lunar, earth-like, venusian), each an inert-looking world with subtle machinery beneath; no separate main arena (ring realized organically per level); machinery revealed by zoom-out and run progression, never disruptive or enemy-like; volcanic magma cooled and dim. §10 updated; new O-51. Visual Tuner artifact added for enemies (nine families), weapon effects and terrains, with shared-save presets Claude ports on "sync visuals".
+
 ## November 2, 2026: final NULL timing and review preparation
 [APPROVED] (Tyler, Nov 2): DELEGATION: NULL at 14:50 (890 s), superseding 14:55. Music §14 and current grouped inventory reconciled; main runtime bossApproachAt remains 895 pending separate implementation. User requested all checks and review preparation. Static documentation checks performed on exact remote snapshots; branch-current smoke blocked by absent Python Playwright/browser and shell GitHub credentials. Automatic review rejected dependency installation pending permission; no bypass. PR remains draft until smoke can pass. See docs/audit/design-decisions-nov2-review-checks.md.
 
