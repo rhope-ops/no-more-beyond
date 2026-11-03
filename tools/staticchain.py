@@ -15,6 +15,7 @@ Refuses when a wrapper body uses installer locals other than its capture.
 import re
 import sys
 from pathlib import Path
+from htmlscripts import game_core_match
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import layers  # noqa: E402
@@ -132,7 +133,7 @@ def convert(target, name):
         take_decls(name)  # dead (or moved) declarations
     else:
         h = (ROOT / 'index.html').read_text()
-        c = re.search(r'<script>(.*?)</script>', h, re.S).group(1)
+        c = game_core_match(h).group(1)
         c2 = re.sub(r'(?<![\w.$])function\s+' + re.escape(name) + r'\s*\(', f'function {base_name}(', c, count=1)
         (ROOT / 'index.html').write_text(h.replace(c, c2, 1))
     code = ([base_text] if base_text else []) + out

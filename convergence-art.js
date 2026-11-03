@@ -1,8 +1,7 @@
 /* Shared tactical optics: hard teal vectors, quiet translucent interiors, local bloom. */
 const OPTICS={edge:'#bce7e4',inner:'#54b8ce',back:'#142d38',fill:'#167a9c18',hot:'#effff7',hostile:'#e9624b',artillery:'#ff384f'};
-let convergenceProbeArt=null,convergenceProbeReady=typeof Image==='undefined';
 function vectorStroke(path,width=2,color=OPTICS.edge){const z=1/cameraZoom;path();ctx.strokeStyle=OPTICS.back;ctx.lineWidth=(width+2.8)*z;ctx.stroke();ctx.strokeStyle=color;ctx.lineWidth=width*z;ctx.stroke();}
-function vectorTicks(x,y,r,a=0,half=Math.PI,count=8){const z=1/cameraZoom;ctx.beginPath();for(let i=0;i<=count;i++){const q=a-half+half*2*i/count,c=Math.cos(q),s=Math.sin(q);ctx.moveTo(x+c*(r-4*z),y+s*(r-4*z));ctx.lineTo(x+c*(r+4*z),y+s*(r+4*z));}ctx.strokeStyle=OPTICS.edge;ctx.lineWidth=.9*z;ctx.stroke();}
+
 
 
 
@@ -28,11 +27,13 @@ function initConvergenceUI(){
  
 }
 function installConvergenceArt(){
+ // Preserve probe/GPU warm-up without waiting on an unused image.
+ if(typeof addEventListener==='function')addEventListener('load',()=>{buildRelicProbes();initSwarmGPU();sceneDirty=true;},{once:true});
  
  
  
  
- if(typeof Image!=='undefined'){const img=new Image();img.onload=()=>{convergenceProbeArt=img;convergenceProbeReady=true;buildRelicProbes();initSwarmGPU();sceneDirty=true;};img.onerror=()=>{convergenceProbeReady=true;};img.src='art/probes-v29.webp';}
+
  maybeDropPowerup=maybeConvergencePowerup;collectPowerup=collectConvergencePowerup;
   // v29 Overcharge doubles damage only, never geometry or count.
  const node=SKILLS.find(q=>q.id==='r_vector1');if(node)node.description='SLC arrival power increases by 20%. Shadows remain exclusive to Legion.';

@@ -2,6 +2,7 @@
 import re
 import sys
 from pathlib import Path
+from htmlscripts import game_core_match
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import layers  # noqa: E402
@@ -40,7 +41,7 @@ def take_decls(name):
             out.append((path.name, t[sp[0]:sp[1]]))
             path.write_text(t[:sp[0]] + t[sp[1]:])
     h = (ROOT / 'index.html').read_text()
-    core = re.search(r'<script>(.*?)</script>', h, re.S).group(1)
+    core = game_core_match(h).group(1)
     sp = decl_span(core, name)
     if sp:
         out.append(('core', core[sp[0]:sp[1]]))

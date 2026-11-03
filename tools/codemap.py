@@ -10,6 +10,7 @@ Hand-written sections outside the markers are left untouched.
 """
 import re
 from pathlib import Path
+from htmlscripts import game_core_match
 
 ROOT = Path(__file__).resolve().parent.parent
 BEGIN, END = "<!-- GENERATED:BEGIN -->", "<!-- GENERATED:END -->"
@@ -23,7 +24,7 @@ INSTALL_CALL = re.compile(r"(?<![\w.])(install\w+)\s*\(\s*\)")
 def load():
     html = (ROOT / "index.html").read_text()
     order = re.findall(r'<script[^>]*src="([^"?]+)', html)
-    inline = re.search(r"<script>(.*?)</script>", html, re.S).group(1)
+    inline = game_core_match(html).group(1)
     src = {f: (ROOT / f).read_text() for f in order}
     src["index.html (inline core)"] = inline
     pending = list(src)

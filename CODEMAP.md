@@ -92,7 +92,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 6 | `start-fractal.js` | 3 | 3 | 0 |
 | 7 | `catalog.js` | 28 | 0 | 0 |
 | 8 | `neon-art.js` | 23 | 22 | 0 |
-| 9 | `terrain.js` | 28 | 34 | 0 |
+| 9 | `terrain.js` | 28 | 34 | 1 |
 | 10 | `tuning.js` | 9 | 16 | 0 |
 | 11 | `arsenal.js` | 1 | 4 | 0 |
 | 12 | `performance.js` | 7 | 13 | 0 |
@@ -110,18 +110,18 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 24 | `sculpt.js` | 6 | 6 | 0 |
 | 25 | `pressure.js` | 5 | 14 | 0 |
 | 26 | `ring.js` | 29 | 38 | 0 |
-| 27 | `relic.js` | 19 | 29 | 0 |
+| 27 | `relic.js` | 18 | 29 | 0 |
 | 28 | `siege.js` | 8 | 21 | 0 |
-| 29 | `siege-art.js` | 14 | 18 | 0 |
+| 29 | `siege-art.js` | 12 | 17 | 0 |
 | 30 | `convergence.js` | 10 | 16 | 0 |
 | 31 | `convergence-enemies.js` | 8 | 10 | 0 |
-| 32 | `convergence-art.js` | 4 | 8 | 1 |
+| 32 | `convergence-art.js` | 3 | 7 | 1 |
 | 33 | `memory.js` | 17 | 18 | 0 |
 | 34 | `pyramid-data.js` | 18 | 0 | 0 |
 | 35 | `design.js` | 14 | 18 | 0 |
 | 36 | `drafting.js` | 13 | 21 | 0 |
 | 37 | `card-copy.js` | 12 | 4 | 1 |
-| 38 | `astral.js` | 18 | 19 | 1 |
+| 38 | `astral.js` | 18 | 19 | 0 |
 | 39 | `adaptive-swarm.js` | 6 | 16 | 0 |
 | 40 | `editor-copy.js` | 46 | 0 | 0 |
 | 41 | `nevenite.js` | 10 | 20 | 1 |
@@ -134,7 +134,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 48 | `weapon-swp.js` | 8 | 17 | 0 |
 | 49 | `weapon-nam.js` | 14 | 28 | 0 |
 | 50 | `weapon-drn.js` | 8 | 16 | 0 |
-| 51 | `weapon-clr.js` | 9 | 20 | 0 |
+| 51 | `weapon-clr.js` | 9 | 19 | 0 |
 | 52 | `system-response.js` | 19 | 29 | 0 |
 | 53 | `system-world.js` | 32 | 43 | 0 |
 | 54 | `system-combat.js` | 7 | 18 | 0 |
@@ -143,13 +143,13 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 57 | `system-ui.js` | 9 | 11 | 0 |
 | 58 | `system-music.js` | 8 | 16 | 0 |
 | 59 | `system-sfx.js` | 9 | 7 | 0 |
-| 60 | `index.html (inline core)` | 1 | 5 | 0 |
+| 60 | `index.html (inline core)` | 37 | 53 | 0 |
 
 Imported ES modules: `music/game-adapter.mjs`, `music/engine.mjs`, `music/session.mjs`, `music/config.mjs`, `music/digest.mjs`
 
 ## Install sequence
 
-
+`installMoon()` → `installRefinement()` → `installSculpt()` → `installPressure()` → `installRing()` → `installRelic()` → `installSiege()` → `installConvergence()` → `installMemoryCircle()` → `installAdaptiveSwarm()` → `installDesignV33()` → `installAstral()` → `installNevenite()` → `installFidelity()` → `installXenoRelic()` → `installLiveInterface()`
 
 ## Override chains
 

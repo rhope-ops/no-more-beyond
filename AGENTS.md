@@ -77,9 +77,9 @@ Finished lanes are listed in `docs/handoff-history.md`.
   Claude session can do this.
 
 ## Current task
-Block 0; branch `gpt/0-cleanup`; PR #13; merged main `71b79f0` (Claude's v52 art/terrain/audio port) without history rewrite.
-Done: 0.1–0.4 cleanup/labels; preserved new main implementation; current shield-unit label follows v52's Rampart mapping.
-Checks before merge: smoke/equiv per item; `b02e42c` EQUIVALENT; 56 combat checks; repeated collision/12 saves; labels fail-before/pass-after.
-Next: complete newly added 0.3a unused-bake audit/deletion with screenshot, broad scenarios and final benchmarks against `71b79f0`.
-Card-copy handoff remains Claude-owned; no new provisional values or questions. GitHub API via gh is Forbidden; Git reads work.
-Simulation equivalence reference remains `b02e42c`; preserve main's v52 version and authored visuals; no cleanup version bump/deploy.
+Block 0; branch `gpt/0-cleanup`; PR #13; main `71b79f0` (v52) merged without rewriting history.
+Done: 0.1–0.4 plus v52 0.3a bakes; 40 unused canvases removed; named live/preview image consumers retained.
+Evidence: seven draw phases EQUIVALENT to `0bb52b1`, repeated stable; native screenshots byte-identical; four scanner regressions pass.
+Next: finish utility/unit-gain ownership follow-up (two tests fail before), run final response/scenarios and three alternating benchmark pairs.
+Keep simulation reference `b02e42c`; approved runtime UI reference `0bb52b1`; preserve v52 art/audio/version, no deploy.
+No new questions/provisionals; generated-copy handoff is Claude-owned. GitHub API Forbidden; native Git fetch works.

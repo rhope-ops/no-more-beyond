@@ -46,7 +46,7 @@ function inCone(x,y,ax,ay,ux,uy,range,cos2){const dx=x-ax,dy=y-ay,d2=dx*dx+dy*dy
 function inPath(x,y){if(!pathField)return false;let f=pathField,x0=x-f.a.x,y0=y-f.a.y,along=x0*f.dx+y0*f.dy;return along>=0&&along<=f.len&&Math.abs(-x0*f.dy+y0*f.dx)<=f.width}
 function pathTarget(){let q=mouseWorld(mouse.x,mouse.y),dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy),r=p.pathRange*overScale();if(d>r){q.x=p.x+dx/d*r;q.y=p.y+dy/d*r}return q}
 function releaseCLR(){if(!clrHolding)return;const strength=Math.min(1,clrWindup/clrChargeTime());clrHolding=false;clrWindup=0;if(strength>=GAME.abilities.path.minStrength&&state==='play')fireCLR(strength);}
-function relicConePath(x,y,range,angle,half){ctx.beginPath();ctx.moveTo(x,y);ctx.arc(x,y,Math.max(.01,range),angle-half,angle+half);ctx.closePath();}
+
 function cancelCLR(){autoCLRMode=false;clrWindup=0;clrHolding=false;lastClrClick=-10;}
 // Cone direction: toward the mouse (or the current aim if the mouse is on the pilot); automation supplies its own.
 function clrDirection(){if(autoCLRMode)return autoCLRDirection;const q=mouseWorld(mouse.x,mouse.y),dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);return d>.01?{x:dx/d,y:dy/d}:{x:Math.cos(aim),y:Math.sin(aim)};}
