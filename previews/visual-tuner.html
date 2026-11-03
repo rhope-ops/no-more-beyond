@@ -161,7 +161,7 @@ function rng(seed){let s=(Math.floor(seed)%2147483646)+1;return()=>(s=(s*16807)%
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
 
 /* ================= locked rule colours (art-style.md §1) ================= */
-const LOCKED={sys:'#41e6ff',sysDeep:'#0e5f6b',danger:'#ff4d1f',dangerCore:'#fff1e8',nvn:'#c8a6ff',ovr:'#8fb7ff',vit:'#5cf2b0',omni:'#f6fbff',amber:'#ffb43a',safe:'#5cf2b0'};
+const LOCKED={sys:'#41e6ff',sysDeep:'#0e5f6b',danger:'#ff4d1f',dangerCore:'#fff1e8',nvn:'#c8a6ff',nvnText:'#ead8ff',ovr:'#8fb7ff',vit:'#5cf2b0',omni:'#f6fbff',amber:'#ffb43a',safe:'#5cf2b0'};
 let PAL={}; // live palette = LOCKED + tunable palette item
 function P(){return PAL}
 
@@ -200,12 +200,15 @@ const FAMILY={
   vector(g,x,y,r,lw,rim,rank,p){const f=p.fin,s=p.sweep;
     blade(g,[x-r*.35,y-r*.2],[x-r*.2,y+r*.5],[x-r*(.5+f*.85),y+r*(.3+f*s)],rim,lw*.85,true,p);blade(g,[x+r*.35,y-r*.2],[x+r*.2,y+r*.5],[x+r*(.5+f*.85),y+r*(.3+f*s)],rim,lw*.85,false,p);
     diamond(g,x,y,r*.48,p.height,p.width,rim,lw,rank,p);eyes(g,x,y-r*.9,r*.75,1+rank,p.eye)},
-  stalker(g,x,y,r,lw,rim,rank,p){const h=p.height,w=p.width;
-    // twin forward prongs (the gun) attached to the upper flanks; short rear thruster fins at the base
-    for(const sd of[-1,1]){const T=[x,y-r*h],E=[x+sd*r*w,y-r*.1],a=pt(T,E,.35),b=pt(T,E,.6);
-      blade(g,a,b,[x+sd*r*p.gap,y-r*(h+p.prong)],rim,lw*.8,sd<0,p);
-      blade(g,[x+sd*r*w*.3,y+r*.6],[x+sd*r*w*.55,y+r*.4],[x+sd*r*w*1.05,y+r*1.05],rim,lw*.75,sd<0,p)}
-    diamond(g,x,y,r,h,w,rim,lw,rank,p);eyes(g,x,y-r*.35,r*.9,1+rank,p.eye)},
+  stalker(g,x,y,r,lw,rim,rank,p){const[Lc,Dc]=hullCols(p),w=p.width,h=p.height,TL=[x-r*w,y-r*h*.55],TR=[x+r*w,y-r*h*.55],B=[x,y+r*h*.5],N=[x,y-r*h*.55+r*h*p.notch];
+    // V body: an inverted triangle notched at the top; short claws hang from both wing tips
+    if(p.claw>0)for(const sd of[-1,1]){const T=sd<0?TL:TR;blade(g,T,pt(T,B,.22),[T[0]-sd*r*w*.05,T[1]+r*p.claw*h*.5],rim,lw*.75,sd<0,p)}
+    facet(g,[TL,N,B],Lc);facet(g,[N,TR,B],Dc);g.lineJoin='miter';g.miterLimit=10;facet(g,[TL,N,TR,B],null,rim,lw);
+    g.globalAlpha=.5;g.strokeStyle=rim;g.lineWidth=lw*.55;g.beginPath();g.moveTo(N[0],N[1]);g.lineTo(B[0],B[1]);g.stroke();g.globalAlpha=1;
+    const ctr=[x,(TL[1]+B[1])/2],sc=(q,k)=>[ctr[0]+(q[0]-ctr[0])*k,ctr[1]+(q[1]-ctr[1])*k];
+    if(rank>=1)facet(g,[sc(TL,.6),sc(N,.6),sc(TR,.6),sc(B,.6)],null,rgba(rim,.6),lw*.55);
+    if(rank>=2){const k=1+ST().outerGap;facet(g,[sc(TL,k),sc(N,k),sc(TR,k),sc(B,k)],null,rgba(rim,ST().outerAlpha),lw*.6)}
+    eyes(g,x,(N[1]+B[1])/2-r*.15,r*.85,1+rank,p.eye)},
   lancer(g,x,y,r,lw,rim,rank,p){const h=p.height;
     blade(g,[x-r*.13,y-r*h*.82],[x+r*.13,y-r*h*.82],[x,y-r*(h+p.lance)],rim,lw*.8,true,p);
     diamond(g,x,y,r,h,p.width,rim,lw,rank,p);g.strokeStyle=rim;g.lineWidth=lw*.9;g.lineJoin='miter';
@@ -220,7 +223,7 @@ const FAMILY={
   monolith(g,x,y,r,lw,rim,rank,p){const h=p.height,w=p.width,[Lc,Dc]=hullCols(p);
     // projected shield: a faceted energy arc held in front by two emitter prongs (emitters attached, field is light)
     // projected shield: a curved wall of light standing in front (toward the camera), held by two emitter prongs
-    const sy=y+r*p.dist,span=p.arc,R0=r*w*1.3,hS=r*1.1,seg=8,pts=[];for(let i=0;i<=seg;i++){const a=Math.PI/2-span/2+span*i/seg;pts.push([x+Math.cos(a)*R0,sy-r*.3+Math.sin(a)*R0*.42])}
+    const sy=y+r*p.dist,span=p.arc,R0=r*w*p.reach,hS=r*1.1,seg=8,pts=[];for(let i=0;i<=seg;i++){const a=Math.PI/2-span/2+span*i/seg;pts.push([x+Math.cos(a)*R0,sy-r*.3+Math.sin(a)*R0*.42])}
     g.save();g.globalAlpha=p.field*.32;g.fillStyle=rim;g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));for(let i=seg;i>=0;i--)g.lineTo(pts[i][0],pts[i][1]-hS);g.closePath();g.fill();
     g.globalAlpha=p.field;g.strokeStyle=rim;g.lineWidth=lw*.8;g.lineJoin='miter';g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]-hS):g.moveTo(q[0],q[1]-hS));g.stroke();
     g.globalAlpha=p.field*.6;g.lineWidth=lw*.55;g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));for(let i=0;i<=seg;i+=2){g.moveTo(pts[i][0],pts[i][1]);g.lineTo(pts[i][0],pts[i][1]-hS)}g.stroke();g.restore();
@@ -232,36 +235,48 @@ const FAMILY={
     if(rank>=1)facet(g,[[x,y-r*h*.6],[x-r*w*.6,y],[x,y+r*.55],[x+r*w*.6,y]],null,rgba(rim,.55),lw*.55);
     eyes(g,x,y-r*h*.2,r*1.1,1+rank,p.eye)},
   rampart(g,x,y,r,lw,rim,rank,p){const[Lc,Dc]=hullCols(p);
-    // symmetric slab pauldrons: physical cover plates attached to both flanks
-    for(const sd of[-1,1]){const ox=x+sd*r*(p.width*.78),S=[[ox,y-r*p.slabH],[ox+sd*r*p.slabW,y-r*p.slabH*.45],[ox+sd*r*p.slabW*.8,y+r*.95],[ox,y+r*.75]];
-      facet(g,[S[0],S[1],S[2]],sd<0?Lc:Dc);facet(g,[S[0],S[2],S[3]],sd<0?Dc:Lc);g.lineJoin='miter';facet(g,S,null,rim,lw);
-      g.globalAlpha=.5;g.strokeStyle=rim;g.lineWidth=lw*.55;g.beginPath();g.moveTo(S[0][0],S[0][1]);g.lineTo(S[2][0],S[2][1]);g.stroke();g.globalAlpha=1}
-    diamond(g,x,y,r,p.height,p.width,rim,lw,rank,p);eyes(g,x,y-r*.5,r,1+rank,p.eye)},
-  torrent(g,x,y,r,lw,rim,rank,p){const n=p.rails;for(let i=0;i<n;i++){const k=n===1?0:(i/(n-1)-.5)*2,sd=k<0?-1:1,o=Math.abs(k)*p.spread+.3;
-      blade(g,[x+sd*r*o,y-r*.35],[x+sd*r*(o-.42),y-r*.95],[x+sd*r*(o-.22+p.tilt),y-r*(1.2+p.rail)],rim,lw*.85,sd<0,p)}
-    diamond(g,x,y,r*1.35,p.height,p.width,rim,lw,rank,p);eyes(g,x,y-r*.35,r,1+rank,p.eye)}
+    diamond(g,x,y,r,p.height,p.width,rim,lw,rank,p);eyes(g,x,y-r*.5,r,1+rank,p.eye);
+    // W-shaped physical shield plate carried in front of the lower body, below the sensors
+    const pw=p.plateW,th=r*p.plateT,y0=y+r*p.plateY,dp=r*p.dip,top=[[x-r*pw,y0],[x-r*pw*.5,y0+dp],[x,y0+dp*.3],[x+r*pw*.5,y0+dp],[x+r*pw,y0]],bot=top.map(q=>[q[0],q[1]+th]);
+    facet(g,[top[0],top[1],top[2],bot[2],bot[1],bot[0]],Lc);facet(g,[top[2],top[3],top[4],bot[4],bot[3],bot[2]],Dc);
+    g.lineJoin='miter';g.miterLimit=10;poly(g,[...top,...bot.slice().reverse()]);g.strokeStyle=rim;g.lineWidth=lw;g.stroke();
+    g.globalAlpha=.5;g.lineWidth=lw*.55;g.beginPath();for(const i of[1,2,3]){g.moveTo(top[i][0],top[i][1]);g.lineTo(bot[i][0],bot[i][1])}g.stroke();g.globalAlpha=1},
+  torrent(g,x,y,r,lw,rim,rank,p){const h=p.height,w=p.width;
+    // twin launch prongs attached to the upper flanks; short rear thruster fins at the base
+    for(const sd of[-1,1]){const T=[x,y-r*h],E=[x+sd*r*w,y-r*.1],a=pt(T,E,.35),b=pt(T,E,.6);
+      blade(g,a,b,[x+sd*r*p.gap,y-r*(h+p.prong)],rim,lw*.8,sd<0,p);
+      blade(g,[x+sd*r*w*.3,y+r*.6],[x+sd*r*w*.55,y+r*.4],[x+sd*r*w*1.05,y+r*1.05],rim,lw*.75,sd<0,p)}
+    diamond(g,x,y,r,h,w,rim,lw,rank,p);eyes(g,x,y-r*.35,r*.9,1+rank,p.eye)}
 };
 /* ---------- live overlays: rank ring (Innumeral, Prime), Hierarch link glow, external NVN, NVN shield ---------- */
 const rankScale=rank=>{const s=ST();return[1,s.s1,s.s2,s.s3][rank]||1};
-function enemyBack(g,fam,p,rank,x,y,rs,lw,t,st){const s=ST(),rim=P()[p.role]||P().bone;
-  if(fam==='hierarch'){const L=st.links||0,rate=.6+s.hgRate*L,pul=1+s.hgPulse*Math.sin(t*rate*TAU)*.5,a=Math.min(.95,(s.hgBase+s.hgPer*L)*pul);glow(g,x,y-rs*p.height*.35,rs*(2+s.hgSize*L)*pul,P().nvn,a);return}
+function enemyBack(g,fam,p,rank,x,y,rs,lw,t,st){const s=ST(),rim=P()[p.role]||P().bone;if((st.nvn||0)>.02&&rs>=s.dotZoom)glow(g,x,y-rs*.3,rs*2.4,P().nvn,st.nvn*s.core*.4);
+  if(fam==='hierarch'){const L=st.links||0,rate=.25+s.hgRate*L,pul=1+s.hgPulse*Math.sin(t*rate*TAU)*.5,a=Math.min(.95,(s.hgBase+s.hgPer*L)*pul);glow(g,x,y-rs*p.height*.35,rs*(2+s.hgSize*L)*pul,P().nvn,a);return}
   if(rank>=2&&rs>=3)orbitHalf(g,x,y+rs*.3,rs*2*Math.max(1,p.width*.8),rs*.95,rgba(rim,s.ringAlpha),lw*.7,true,t*(rank>=3?s.ringSpeed3:s.ringSpeed2),rank>=3?s.ringTicks3:s.ringTicks2)}
-function enemyFront(g,fam,p,rank,x,y,rs,lw,t,st){const s=ST(),c=P(),rim=c[p.role]||c.bone,nv=st.nvn||0,sh=st.shield||0,cy=y-rs*.3;
+function enemyFront(g,fam,p,rank,x,y,rs,lw,t,st,spr){const s=ST(),c=P(),rim=c[p.role]||c.bone,nv=st.nvn||0,sh=st.shield||0,cy=y-rs*.3;
   if(fam!=='hierarch'&&rank>=2&&rs>=3)orbitHalf(g,x,y+rs*.3,rs*2*Math.max(1,p.width*.8),rs*.95,rgba(rim,s.ringAlpha),lw*.7,false,t*(rank>=3?s.ringSpeed3:s.ringSpeed2),rank>=3?s.ringTicks3:s.ringTicks2);
-  if(nv>.02){if(rs<s.dotZoom){g.fillStyle=c.nvn;g.globalAlpha=Math.min(1,.4+nv);g.fillRect(x-1,cy-1,2,2);g.globalAlpha=1}
-    else{const a=nv*s.core;glow(g,x,cy,rs*1.3,c.nvn,a*.55);g.strokeStyle=rgba(mixHex(c.nvn,'#ffffff',.35),Math.min(1,a));g.lineWidth=Math.max(.8,lw*.8);g.beginPath();g.moveTo(x,y-rs*p.height*.75);g.lineTo(x,y+rs*.6);g.stroke();
-      const n=Math.round(nv*s.motes);for(let i=0;i<n;i++){const ph=((t*s.moteSpeed+i/n+(x*.013))%1+1)%1,mx=x+Math.sin(i*2.4+t*1.3)*rs*.9,my=cy-ph*rs*2.6,ms=Math.max(.9,rs*.09);g.fillStyle=rgba(c.nvn,(1-ph)*.9);g.beginPath();g.moveTo(mx,my-ms);g.lineTo(mx+ms*.7,my);g.lineTo(mx,my+ms);g.lineTo(mx-ms*.7,my);g.closePath();g.fill()}}}
-  if(sh>.02&&rs>=3){const rx=rs*s.shellSize*.8,ry=rs*s.shellSize,a=sh*s.shell;g.fillStyle=rgba(c.nvn,a*.1);g.strokeStyle=rgba(c.nvn,a);g.lineWidth=Math.max(.8,lw*.7);g.beginPath();g.ellipse(x,cy-rs*.2,rx,ry,0,0,TAU);g.fill();g.stroke();
-    g.strokeStyle=rgba('#ffffff',a*.6);g.beginPath();g.ellipse(x,cy-rs*.2,rx*.86,ry*.9,0,Math.PI*1.1,Math.PI*1.45);g.stroke()}}
+  if(nv>.02){if(rs<s.dotZoom){g.fillStyle=c.nvn;g.globalAlpha=Math.min(1,.5+nv);g.fillRect(x-1,cy-1,2,2);g.globalAlpha=1}
+    else{const a=nv*s.core;if(spr){const inner=spriteInner(spr);g.save();g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,a*.85);g.drawImage(inner,x-spr.ax,y-spr.ay);g.restore()}
+      g.strokeStyle=rgba(c.nvnText,Math.min(1,a));g.lineWidth=Math.max(.8,lw*.8);g.beginPath();g.moveTo(x,y-rs*p.height*.6);g.lineTo(x,y+rs*.5);g.stroke();
+      const n=Math.round(nv*s.motes);for(let i=0;i<n;i++){const ph=((t*s.moteSpeed+i/n+(x*.013))%1+1)%1,mx=x+Math.sin(i*2.4+t*1.3)*rs*.9,my=cy-ph*rs*2.6,ms=Math.max(1,rs*.1);glow(g,mx,my,ms*3,c.nvn,(1-ph)*.5);g.fillStyle=rgba(c.nvnText,(1-ph));g.beginPath();g.moveTo(mx,my-ms);g.lineTo(mx+ms*.7,my);g.lineTo(mx,my+ms);g.lineTo(mx-ms*.7,my);g.closePath();g.fill()}}}
+  if(sh>.02&&spr&&rs>=2.5){const shell=spriteShell(spr),a=sh*s.shell,gl=Math.pow(Math.max(0,Math.sin(t*1.6+x*.02+y*.013)),8);g.save();g.globalAlpha=Math.min(1,a);g.drawImage(shell,x-spr.ax,y-spr.ay);
+    g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,a*(.25+gl*.9));g.drawImage(shell,x-spr.ax,y-spr.ay);g.restore();glow(g,x,cy,rs*1.6,s.shieldCol,a*.18)}}
 function drawEnemy(g,fam,p,rank,x,y,r,lw,t,st){st=st||{};const rs=r*p.size*rankScale(rank),L=lw*p.rim,rim=P()[p.role]||P().bone;EYE_TIER=st.tier||0;
-  enemyBack(g,fam,p,rank,x,y,rs,L,t||0,st);FAMILY[fam](g,x,y,rs,L,rim,rank,p);enemyFront(g,fam,p,rank,x,y,rs,L,t||0,st);EYE_TIER=0}
+  const spr=(st.nvn>.02||st.shield>.02)?enemySprite(fam,p,rank,r,state.ver,st.tier):null;EYE_TIER=st.tier||0;
+  enemyBack(g,fam,p,rank,x,y,rs,L,t||0,st);FAMILY[fam](g,x,y,rs,L,rim,rank,p);enemyFront(g,fam,p,rank,x,y,rs,L,t||0,st,spr);EYE_TIER=0}
 // sprite cache for crowds: the body (with sensor flare) bakes once per family/rank/tier/size; rings, glows, NVN and shields draw live
 const spriteCache=new Map();
 function enemySprite(fam,p,rank,r,ver,tier){tier=tier||0;const key=fam+'|'+rank+'|'+tier+'|'+Math.round(r*4)/4+'|'+ver;let s=spriteCache.get(key);if(s)return s;
   const rs=r*p.size*rankScale(rank),S=Math.ceil(rs*7+8),c=mk(S,S),g=c.getContext('2d');EYE_TIER=tier;FAMILY[fam](g,S/2,S*.56,rs,Math.max(.9,r*.16)*p.rim,P()[p.role]||P().bone,rank,p);EYE_TIER=0;s={c,ax:S/2,ay:S*.56,rs};
   if(spriteCache.size>1200)spriteCache.clear();spriteCache.set(key,s);return s}
 function drawCrowd(g,fam,rank,x,y,r,t,st){const p=state.vals['enemy-'+fam],s=enemySprite(fam,p,rank,r,state.ver,st&&st.tier),lw=Math.max(.9,r*.16)*p.rim;
-  if(fam==='hierarch'||rank>=2)enemyBack(g,fam,p,rank,x,y,s.rs,lw,t,st||{});g.drawImage(s.c,x-s.ax,y-s.ay);enemyFront(g,fam,p,rank,x,y,s.rs,lw,t,st||{})}
+  if(fam==='hierarch'||rank>=2||(st&&st.nvn>.02))enemyBack(g,fam,p,rank,x,y,s.rs,lw,t,st||{});g.drawImage(s.c,x-s.ax,y-s.ay);enemyFront(g,fam,p,rank,x,y,s.rs,lw,t,st||{},s)}
+
+/* masks derived from a baked body sprite (made on first use, cached with it) */
+function spriteShell(spr){if(spr.shell)return spr.shell;const s=ST(),S=spr.c.width,c=mk(S,S),g=c.getContext('2d'),k=1+s.shellGap,k2=1+s.shellGap*.3,sc=(kk)=>{g.setTransform(kk,0,0,kk,spr.ax*(1-kk),spr.ay*(1-kk))};
+  sc(k);g.drawImage(spr.c,0,0);g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-in';const q=g.createLinearGradient(0,0,S,S);q.addColorStop(0,mixHex(s.shieldCol,'#ffffff',.55));q.addColorStop(.5,s.shieldCol);q.addColorStop(1,mixHex(s.shieldCol,'#000000',.2));g.fillStyle=q;g.fillRect(0,0,S,S);
+  g.globalCompositeOperation='destination-out';sc(k2);g.drawImage(spr.c,0,0);spr.shell=c;return c}
+function spriteInner(spr){if(spr.inner)return spr.inner;const S=spr.c.width,c=mk(S,S),g=c.getContext('2d');g.drawImage(spr.c,0,0);g.globalCompositeOperation='source-in';const q=g.createRadialGradient(spr.ax,spr.ay-spr.rs*.4,0,spr.ax,spr.ay-spr.rs*.4,spr.rs*1.6);q.addColorStop(0,P().nvn);q.addColorStop(.6,rgba(P().nvn,.55));q.addColorStop(1,rgba(P().nvn,0));g.fillStyle=q;g.fillRect(0,0,S,S);spr.inner=c;return c}
 /* ================= terrain: hybrid, no visible repetition =================
    World origin = arena centre; arena radius RA (GAME.enclosure.radius). Layers, back to front:
    1. DETAIL  six hex-masked detail tiles per biome on a hex grid (radius HEX). Variant = colour class (q-r mod 3) + 3·hash,
@@ -465,17 +480,17 @@ const ITEMS=[
   params:[H('Rank size'),R('s1','Numeral scale',1,1.4,.01,1.12),R('s2','Innumeral scale',1,1.6,.01,1.25),R('s3','Prime scale',1,1.8,.01,1.4),H('Rank marks'),R('outerGap','Outer rim gap',.08,.4,.01,.2),R('outerAlpha','Outer rim strength',.2,1,.02,.6),R('ringAlpha','Ring strength',.2,1,.02,.8),R('ringTicks2','Innumeral ticks',8,36,4,12),R('ringSpeed2','Innumeral spin',0,2,.02,.35),R('ringTicks3','Prime ticks',12,72,4,24),R('ringSpeed3','Prime spin',0,2,.02,.7),
    H('Aggression: sensor flare'),R('flareLen','Slit length per tier',0,.6,.01,.4),R('flareGlow','Red glow per tier',0,.4,.01,.2),
    H('External NVN'),R('core','Core light',0,1.5,.02,1),R('motes','Motes when full',0,12,1,7),R('moteSpeed','Mote drift',.1,2,.05,.6),R('dotZoom','Dot below radius px',2,8,.5,4),
-   H('NVN shield'),R('shell','Shell strength',.1,1,.02,.55),R('shellSize','Shell size',1.4,3,.05,2.1),
-   H('Hierarch link glow'),R('hgBase','Glow at 0 links',0,.5,.01,.08),R('hgPer','Glow per link',0,.2,.005,.05),R('hgSize','Size per link',0,.3,.01,.12),R('hgPulse','Pulse depth',0,1,.02,.35),R('hgRate','Pulse rate per link',0,.5,.01,.12)]},
+   H('NVN shield'),C('shieldCol','Shield colour','#2f7bff'),R('shell','Shell strength',.1,1,.02,.85),R('shellGap','Offset from body',.04,.4,.01,.14),
+   H('Hierarch link glow'),R('hgBase','Glow at 0 links',0,.5,.01,.08),R('hgPer','Glow per link',0,.2,.005,.05),R('hgSize','Size per link',0,.3,.01,.12),R('hgPulse','Pulse depth',0,1,.02,.22),R('hgRate','Pulse rate per link',0,.2,.005,.02)]},
  {key:'enemy-shiver',group:'Enemies',name:'Shiver',kind:'enemy',fam:'shiver',role:'Basic. Independently tries to physically intercept you. Counter: BMR and movement.',params:[...ENEMY_COMMON('bone',1,2.5,1)]},
  {key:'enemy-scythe',group:'Enemies',name:'Scythe',kind:'enemy',fam:'scythe',role:'Mobile melee. Rapid forward slicing movements toward you. Counter: DRN perimeter.',params:[...ENEMY_COMMON('bone',1,1.25,1.5),H('Sickles'),R('blade','Blade length',.6,2.6,.05,1.6),R('sweep','Forward sweep',0,1.2,.02,.5),R('curve','Curve',-.6,1.2,.02,.5)]},
  {key:'enemy-vector',group:'Enemies',name:'Vector',kind:'enemy',fam:'vector',role:'Evasive. Circles you and dodges BMR rounds. Counter: DRN perimeter.',params:[...ENEMY_COMMON('bone',1,5.4,1),H('Fins'),R('fin','Fin length',.3,1.8,.02,1),R('sweep','Fin sweep',.2,1.6,.02,.9)]},
- {key:'enemy-stalker',group:'Enemies',name:'Stalker',kind:'enemy',fam:'stalker',role:'Close ranged. Dashes behind or beside you, then fires up close; tries to dash along with DSH/SLC. No art yet: new design.',params:[...ENEMY_COMMON('violet',1,2.2,.85),H('Prongs and thrusters'),R('prong','Prong length',.2,1.8,.02,.9),R('gap','Prong spread',.1,.8,.01,.35)]},
+ {key:'enemy-stalker',group:'Enemies',name:'Stalker',kind:'enemy',fam:'stalker',role:'Close ranged. Dashes behind or beside you, then fires up close; tries to dash along with DSH/SLC. V-shaped body (inverted triangle).',params:[...ENEMY_COMMON('violet',1,2.2,1.05),H('V body'),R('notch','Top notch',0,.6,.01,.3),R('claw','Wing-tip claws',0,1.2,.02,.5)]},
  {key:'enemy-lancer',group:'Enemies',name:'Lancer',kind:'enemy',fam:'lancer',role:'Ranged. Laser-like bursts; hides in small packs in the swarm. Elite fires a massive sustained beam. Counter: SWP, DRN passive.',params:[...ENEMY_COMMON('violet',1.05,2.3,1),H('Lance and visor'),R('lance','Lance length',0,2.4,.02,1.2),R('visor','Visor peak',.3,1.3,.02,.8)]},
  {key:'enemy-hierarch',group:'Enemies',name:'Hierarch',kind:'enemy',fam:'hierarch',role:'Command. Permanent NVN enslavement through visible links; boosts nearby intelligence. Counter: NAM aimed at the brain or links.',params:[...ENEMY_COMMON('violet',1.15,2.4,1),H('Crown and links'),R('tiers','Crown tiers',1,3,1,2),R('crown','Blade length',.5,1.8,.02,1.05),R('spread','Crown spread',.2,1.1,.02,.55),R('node','Command node',.5,2,.05,1),R('linkAlpha','Link strength',.1,1,.02,.55)]},
- {key:'enemy-monolith',group:'Enemies',name:'Monolith',kind:'enemy',fam:'monolith',role:'Massive, slow, relentless. Directional projected shield shelters units behind it. Counter: CLR on the shield; flank the core. No art yet.',params:[...ENEMY_COMMON('bone',1.8,2,1.5),H('Projected shield'),R('arc','Shield arc',1,3,.02,2.2),R('dist','Shield offset',.4,2,.02,1.1),R('field','Field strength',.15,1,.02,.55)]},
- {key:'enemy-rampart',group:'Enemies',name:'Rampart',kind:'enemy',fam:'rampart',role:'Smaller mobile screen. Highly durable physical body that shields ranged units and elites. Counter: CLR bonus damage. No art yet.',params:[...ENEMY_COMMON('bone',1.3,1.9,1),H('Slabs'),R('slabW','Slab width',.3,1.4,.02,.75),R('slabH','Slab height',.8,2.6,.02,1.6)]},
- {key:'enemy-torrent',group:'Enemies',name:'Torrent',kind:'enemy',fam:'torrent',role:'Artillery. Fragile; keeps its distance inside the swarm and fires synchronized predictive barrages. Counter: SWP missiles and interception.',params:[...ENEMY_COMMON('violet',1,1.45,1),H('Launch rails'),R('rails','Rails',2,4,2,2),R('rail','Rail length',.6,2.6,.02,1.4),R('spread','Rail spread',.2,1,.02,.45),R('tilt','Rail tilt',-.4,.6,.02,.25)]},
+ {key:'enemy-monolith',group:'Enemies',name:'Monolith',kind:'enemy',fam:'monolith',role:'Massive, slow, relentless. Directional projected shield shelters units behind it. Counter: CLR on the shield; flank the core. No art yet.',params:[...ENEMY_COMMON('bone',1.8,2,1.5),H('Projected shield'),R('arc','Shield arc',1,3.6,.02,2.9),R('reach','Shield width',1,2.6,.02,1.8),R('dist','Shield offset',.4,2,.02,1.1),R('field','Field strength',.15,1,.02,.55)]},
+ {key:'enemy-rampart',group:'Enemies',name:'Rampart',kind:'enemy',fam:'rampart',role:'Smaller mobile screen. Carries a W-shaped physical shield plate in front of its body to screen ranged units and elites. Counter: CLR bonus damage.',params:[...ENEMY_COMMON('bone',1.3,1.9,1),H('W shield plate'),R('plateW','Plate width',.8,2,.02,1.3),R('plateT','Plate thickness',.12,.6,.01,.28),R('dip','W depth',.2,1.4,.02,.7),R('plateY','Plate height',-.3,.6,.01,.15)]},
+ {key:'enemy-torrent',group:'Enemies',name:'Torrent',kind:'enemy',fam:'torrent',role:'Artillery. Fragile; keeps its distance inside the swarm and fires synchronized predictive barrages. Counter: SWP missiles and interception.',params:[...ENEMY_COMMON('violet',1,2.2,.85),H('Launch prongs and thrusters'),R('prong','Prong length',.2,1.8,.02,.9),R('gap','Prong spread',.1,.8,.01,.35)]},
  {key:'fx-bmr',group:'Weapon effects',name:'BMR',kind:'fx',fx:'bmr',role:'Block Materiel Rifle. Rapid block rounds; the all-purpose weapon.',params:[H('Round'),R('len','Round length',3,22,.5,9),R('width','Round width',.8,4,.1,2),R('core','White core',0,1,.02,.6),R('trail','Trail length',0,80,1,26),H('Fire'),R('rate','Rounds per second',4,20,.5,11.8),R('spread','Spread °',0,12,.5,3),R('glow','Glow',0,1,.02,.35),R('flash','Muzzle flash',0,1,.02,.6)]},
  {key:'fx-clr',group:'Weapon effects',name:'CLR',kind:'fx',fx:'clr',role:'Charged cone. Damage carries through obstructing enemies, losing part at each one. Needles block it.',params:[H('Charge'),R('angle','Cone angle °',10,80,1,32),R('charge','Charge time s',.4,1.6,.05,1),R('ticks','Edge ticks',0,1,1,1),H('Release'),R('beam','Beam core width',1,14,.5,5),R('carry','Carry per target',.3,1,.02,.72),R('glow','Glow',0,1,.02,.5),R('life','Fade s',.2,1.2,.05,.6)]},
  {key:'fx-swp',group:'Weapon effects',name:'SWP',kind:'fx',fx:'swp',role:'Backpack micro-missile artillery into a chosen ground area. Landing sites are random and never previewed.',params:[H('Targeting'),R('foot','Footprint radius',40,160,1,90),R('overlay','Overlay strength',.1,1,.02,.45),H('Missiles'),R('missiles','Missiles',4,40,1,16),R('arc','Arc height',40,260,5,140),R('flight','Flight time s',.3,1.4,.05,.7),R('trail','Trail length',0,1,.02,.5),R('blast','Blast radius',4,30,.5,12),R('glow','Glow',0,1,.02,.45)]},
@@ -534,7 +549,7 @@ function hierLinks(g,x,y,r,p,t,n){if(!n)return;const nv=P().nvn;for(let i=0;i<n;
   g.fillStyle=rgba(nv,p.linkAlpha);g.beginPath();g.arc(tx,ty,Math.max(1.2,r*.08),0,TAU);g.fill()}}
 /* ---------- ranks & states scene: rank row, aggression row, NVN/shield row, Hierarch link row ---------- */
 function sceneStates(g,W,H,t){drawGround(g,W,H,view.terrain,state.vals['terrain-'+view.terrain],1.4,view.time,0,0,{edge:false,dim:.4});
-  const rows=[['Rank (Shiver)',k=>['shiver',k,{tier:0}],k=>RANKS[k]],['Aggression tier (Lancer)',k=>['lancer',0,{tier:k}],k=>'Tier '+k],['External NVN (Torrent)',k=>['torrent',1,{nvn:[0,.33,.66,1][k],shield:k===3?view.shield||.8:0}],k=>['None','33%','66%','100% + shield'][k]],['Hierarch links',k=>['hierarch',1,{links:[0,3,6,12][k]}],k=>[0,3,6,12][k]+' links']];
+  const rows=[['Rank (Shiver)',k=>['shiver',k,{tier:0}],k=>RANKS[k]],['Aggression tier (Lancer)',k=>['lancer',0,{tier:k}],k=>'Tier '+k],['External NVN and shield (Torrent)',k=>['torrent',1,{nvn:[0,.5,1,0][k],shield:k===3?1:0}],k=>['None','50% NVN','100% NVN','NVN shield only'][k]],['Hierarch links',k=>['hierarch',1,{links:[0,3,6,12][k]}],k=>[0,3,6,12][k]+' links']];
   const rh=H/4,r=Math.min(W/4/11,rh/9.5);
   rows.forEach(([name,f,lab],j)=>{const y0=j*rh;label(g,name,14,y0+18,'#c4ced8',11);for(let k=0;k<4;k++){const[fam,rank,st]=f(k),p=state.vals['enemy-'+fam],x=W*(k+.5)/4,y=y0+rh*.64;
     if(fam==='hierarch')hierLinks(g,x,y-r*p.size*p.height*.62,r*p.size*rankScale(rank),p,t,st.links);drawEnemy(g,fam,p,rank,x,y,r,Math.max(1,r*.16),t,Object.assign({t},st));label(g,String(lab(k)),x,y0+rh-8,'#8d99a6',10,'center')}})}
@@ -658,7 +673,7 @@ function sceneCombat(g,W,H,t,dt){const z=view.zoom,tk=view.terrain,tp=state.vals
   g.restore();return r}
 /* ================= state, UI, checks, shared save ================= */
 const state={vals:{},saved:{},approved:{},ver:0,cur:'enemy-shiver',db:null,dbReady:false,lastBake:null,lastMach:0};
-const view={terrain:'lunar',zoom:1,time:240,count:160,cvd:'',tier:1,nvn:.6,shield:0,links:4,camX:0,camY:-900};
+const view={terrain:'lunar',zoom:1,time:240,count:160,cvd:'',tier:1,nvn:0,shield:0,links:4,camX:0,camY:-900};
 const $=id=>document.getElementById(id);
 const LS={get(k){try{return localStorage.getItem('nmbt-'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('nmbt-'+k,v)}catch(e){}}};
 for(const it of ITEMS)state.vals[it.key]=defaults(it);
@@ -691,7 +706,7 @@ function buildParams(){const it=BYKEY[state.cur],box=$('params');box.innerHTML='
     box.appendChild(row)}}
 const fmt=(v,s)=>s>=1?String(Math.round(v)):s>=.1?v.toFixed(1):v.toFixed(2);
 let checkTimer=0;
-function changed(it){if(it.kind==='palette')applyPalette();if(it.kind==='enemy'||it.kind==='palette')state.ver++;refreshNav();clearTimeout(checkTimer);checkTimer=setTimeout(renderChecks,180)}
+function changed(it){if(it.kind==='palette')applyPalette();if(it.kind==='enemy'||it.kind==='palette'||it.kind==='states')state.ver++;refreshNav();clearTimeout(checkTimer);checkTimer=setTimeout(renderChecks,180)}
 
 /* ---------- style checks ---------- */
 const chk=(lvl,text,val)=>`<div class="chk"><b class="${lvl}">${lvl==='pass'?'PASS':lvl==='warn'?'WATCH':'FAIL'}</b><span>${text}</span><em>${val}</em></div>`;
@@ -721,6 +736,7 @@ function renderChecks(){const it=BYKEY[state.cur],el=$('checks'),c=P(),out=[];
     out.push(chk(grade(b.ms,600,1200,false),'Load-time bake: 6 detail hexes, regions, whole-arena landmarks',Math.round(b.ms)+' ms'));out.push(chk('pass','Repetition: detail variants never touch a twin (3-colour hex grid × 2 × 12 orientations); landmarks placed once',b.lm.length+' landmarks'));out.push(chk(grade(b.chunks.size*.5+8.4+3.4,24,32,false),'Terrain memory now (MB): detail + regions + chunks',(b.chunks.size*.5+8.4+3.4).toFixed(1)))}
   if(it.kind==='states'){const v=state.vals[it.key],nv=hexRgb(LOCKED.nvn),wv=Math.min(dE(nv,vio),dE(nv,vio,'protan'),dE(nv,vio,'deutan'));out.push(chk(grade(v.s3,1.3,1.15),'Prime is visibly bigger than Standard (scale)','×'+v.s3.toFixed(2)));out.push(chk(v.s3<=1.6?'pass':'warn','Prime stays under 1.6× so swarms keep their spacing','×'+v.s3.toFixed(2)));
     out.push(chk(grade(.24*(1+v.flareLen*3)/2.5,.2,.3,false),'Tier 3 sensor slit vs body height (red stays a small detail)',Math.round(.24*(1+v.flareLen*3)/2.5*100)+'%'));out.push(chk('warn','NVN purple vs violet rim, worst vision (ΔE). NVN only ever appears as light, motes and shells, never as an edge',wv.toFixed(0)));
+    const sc=hexRgb(v.shieldCol),sy2=hexRgb(LOCKED.sys),ws=Math.min(dE(sc,sy2),dE(sc,sy2,'protan'),dE(sc,sy2,'deutan')),wvv=Math.min(dE(sc,vio),dE(sc,vio,'protan'),dE(sc,vio,'deutan')),wd=Math.min(dE(sc,D),dE(sc,D,'protan'),dE(sc,D,'deutan'));out.push(chk(grade(ws,30,20),'Shield blue vs player cyan, worst vision (ΔE)',ws.toFixed(0)));out.push(chk(grade(wvv,25,15),'Shield blue vs violet rim, worst vision (ΔE)',wvv.toFixed(0)));out.push(chk(grade(wd,45,35),'Shield blue vs danger (ΔE)',wd.toFixed(0)));
     out.push(chk(grade(v.hgBase+v.hgPer*12,.75,.95,false),'Hierarch glow at 12 links (alpha)',(v.hgBase+v.hgPer*12).toFixed(2)));out.push(chk('pass','Rings, glows and NVN draw live only for ranks 2+, Hierarchs and units with NVN; bodies stay cached sprites','—'))}
   if(it.kind==='combat'){const{m,hi}=groundOf(view.terrain);out.push(chk(grade(ratio(hull,m),1.8,1.5),`Hull vs ${TNAME[view.terrain]} ground`,ratio(hull,m).toFixed(2)+':1'));out.push(chk(grade(dE(D,m,'protan'),45,35),'Danger vs ground, red-weak (ΔE)',dE(D,m,'protan').toFixed(0)));out.push(chk('pass','Amber/green interception flashes are feedback, not warnings (§6 SWP)','—'))}
   el.innerHTML=out.join('')||'<div class="empty">No checks for this item.</div>'}

@@ -1,6 +1,6 @@
 /* ================= state, UI, checks, shared save ================= */
 const state={vals:{},saved:{},approved:{},ver:0,cur:'enemy-shiver',db:null,dbReady:false,lastBake:null,lastMach:0};
-const view={terrain:'lunar',zoom:1,time:240,count:160,cvd:'',tier:1,nvn:.6,shield:0,links:4,camX:0,camY:-900};
+const view={terrain:'lunar',zoom:1,time:240,count:160,cvd:'',tier:1,nvn:0,shield:0,links:4,camX:0,camY:-900};
 const $=id=>document.getElementById(id);
 const LS={get(k){try{return localStorage.getItem('nmbt-'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('nmbt-'+k,v)}catch(e){}}};
 for(const it of ITEMS)state.vals[it.key]=defaults(it);
@@ -33,7 +33,7 @@ function buildParams(){const it=BYKEY[state.cur],box=$('params');box.innerHTML='
     box.appendChild(row)}}
 const fmt=(v,s)=>s>=1?String(Math.round(v)):s>=.1?v.toFixed(1):v.toFixed(2);
 let checkTimer=0;
-function changed(it){if(it.kind==='palette')applyPalette();if(it.kind==='enemy'||it.kind==='palette')state.ver++;refreshNav();clearTimeout(checkTimer);checkTimer=setTimeout(renderChecks,180)}
+function changed(it){if(it.kind==='palette')applyPalette();if(it.kind==='enemy'||it.kind==='palette'||it.kind==='states')state.ver++;refreshNav();clearTimeout(checkTimer);checkTimer=setTimeout(renderChecks,180)}
 
 /* ---------- style checks ---------- */
 const chk=(lvl,text,val)=>`<div class="chk"><b class="${lvl}">${lvl==='pass'?'PASS':lvl==='warn'?'WATCH':'FAIL'}</b><span>${text}</span><em>${val}</em></div>`;
@@ -63,6 +63,7 @@ function renderChecks(){const it=BYKEY[state.cur],el=$('checks'),c=P(),out=[];
     out.push(chk(grade(b.ms,600,1200,false),'Load-time bake: 6 detail hexes, regions, whole-arena landmarks',Math.round(b.ms)+' ms'));out.push(chk('pass','Repetition: detail variants never touch a twin (3-colour hex grid × 2 × 12 orientations); landmarks placed once',b.lm.length+' landmarks'));out.push(chk(grade(b.chunks.size*.5+8.4+3.4,24,32,false),'Terrain memory now (MB): detail + regions + chunks',(b.chunks.size*.5+8.4+3.4).toFixed(1)))}
   if(it.kind==='states'){const v=state.vals[it.key],nv=hexRgb(LOCKED.nvn),wv=Math.min(dE(nv,vio),dE(nv,vio,'protan'),dE(nv,vio,'deutan'));out.push(chk(grade(v.s3,1.3,1.15),'Prime is visibly bigger than Standard (scale)','×'+v.s3.toFixed(2)));out.push(chk(v.s3<=1.6?'pass':'warn','Prime stays under 1.6× so swarms keep their spacing','×'+v.s3.toFixed(2)));
     out.push(chk(grade(.24*(1+v.flareLen*3)/2.5,.2,.3,false),'Tier 3 sensor slit vs body height (red stays a small detail)',Math.round(.24*(1+v.flareLen*3)/2.5*100)+'%'));out.push(chk('warn','NVN purple vs violet rim, worst vision (ΔE). NVN only ever appears as light, motes and shells, never as an edge',wv.toFixed(0)));
+    const sc=hexRgb(v.shieldCol),sy2=hexRgb(LOCKED.sys),ws=Math.min(dE(sc,sy2),dE(sc,sy2,'protan'),dE(sc,sy2,'deutan')),wvv=Math.min(dE(sc,vio),dE(sc,vio,'protan'),dE(sc,vio,'deutan')),wd=Math.min(dE(sc,D),dE(sc,D,'protan'),dE(sc,D,'deutan'));out.push(chk(grade(ws,30,20),'Shield blue vs player cyan, worst vision (ΔE)',ws.toFixed(0)));out.push(chk(grade(wvv,25,15),'Shield blue vs violet rim, worst vision (ΔE)',wvv.toFixed(0)));out.push(chk(grade(wd,45,35),'Shield blue vs danger (ΔE)',wd.toFixed(0)));
     out.push(chk(grade(v.hgBase+v.hgPer*12,.75,.95,false),'Hierarch glow at 12 links (alpha)',(v.hgBase+v.hgPer*12).toFixed(2)));out.push(chk('pass','Rings, glows and NVN draw live only for ranks 2+, Hierarchs and units with NVN; bodies stay cached sprites','—'))}
   if(it.kind==='combat'){const{m,hi}=groundOf(view.terrain);out.push(chk(grade(ratio(hull,m),1.8,1.5),`Hull vs ${TNAME[view.terrain]} ground`,ratio(hull,m).toFixed(2)+':1'));out.push(chk(grade(dE(D,m,'protan'),45,35),'Danger vs ground, red-weak (ΔE)',dE(D,m,'protan').toFixed(0)));out.push(chk('pass','Amber/green interception flashes are feedback, not warnings (§6 SWP)','—'))}
   el.innerHTML=out.join('')||'<div class="empty">No checks for this item.</div>'}

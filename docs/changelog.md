@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 3, 2026: enemy art revisions
+[APPROVED direction] (Tyler, Nov 3): external NVN in NVN colour as a powered-up glow; NVN shield as a barely offset neon-blue outline; slower Hierarch pulse; Stalker V body; Torrent takes the old Stalker body; wider Monolith shield; Rampart W plate in front. §11 updated.
+
 ## November 3, 2026: non-repeating terrain and enemy rank/state visuals
 [APPROVED] (Tyler, Nov 3): hybrid terrain (unique per-run landmarks over hex-stitched detail that never repeats next to itself); rank = size + eyes + rotating ring from Innumeral up, broken outline retired; Hierarch link-scaled pulsing NVN glow instead of a ring; aggression tier = sensor flare. [PROPOSED] external NVN = seam light + motes + shield shell, pending review. §10 and §11 updated.
 

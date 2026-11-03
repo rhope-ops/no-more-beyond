@@ -33,7 +33,7 @@ function hierLinks(g,x,y,r,p,t,n){if(!n)return;const nv=P().nvn;for(let i=0;i<n;
   g.fillStyle=rgba(nv,p.linkAlpha);g.beginPath();g.arc(tx,ty,Math.max(1.2,r*.08),0,TAU);g.fill()}}
 /* ---------- ranks & states scene: rank row, aggression row, NVN/shield row, Hierarch link row ---------- */
 function sceneStates(g,W,H,t){drawGround(g,W,H,view.terrain,state.vals['terrain-'+view.terrain],1.4,view.time,0,0,{edge:false,dim:.4});
-  const rows=[['Rank (Shiver)',k=>['shiver',k,{tier:0}],k=>RANKS[k]],['Aggression tier (Lancer)',k=>['lancer',0,{tier:k}],k=>'Tier '+k],['External NVN (Torrent)',k=>['torrent',1,{nvn:[0,.33,.66,1][k],shield:k===3?view.shield||.8:0}],k=>['None','33%','66%','100% + shield'][k]],['Hierarch links',k=>['hierarch',1,{links:[0,3,6,12][k]}],k=>[0,3,6,12][k]+' links']];
+  const rows=[['Rank (Shiver)',k=>['shiver',k,{tier:0}],k=>RANKS[k]],['Aggression tier (Lancer)',k=>['lancer',0,{tier:k}],k=>'Tier '+k],['External NVN and shield (Torrent)',k=>['torrent',1,{nvn:[0,.5,1,0][k],shield:k===3?1:0}],k=>['None','50% NVN','100% NVN','NVN shield only'][k]],['Hierarch links',k=>['hierarch',1,{links:[0,3,6,12][k]}],k=>[0,3,6,12][k]+' links']];
   const rh=H/4,r=Math.min(W/4/11,rh/9.5);
   rows.forEach(([name,f,lab],j)=>{const y0=j*rh;label(g,name,14,y0+18,'#c4ced8',11);for(let k=0;k<4;k++){const[fam,rank,st]=f(k),p=state.vals['enemy-'+fam],x=W*(k+.5)/4,y=y0+rh*.64;
     if(fam==='hierarch')hierLinks(g,x,y-r*p.size*p.height*.62,r*p.size*rankScale(rank),p,t,st.links);drawEnemy(g,fam,p,rank,x,y,r,Math.max(1,r*.16),t,Object.assign({t},st));label(g,String(lab(k)),x,y0+rh-8,'#8d99a6',10,'center')}})}
