@@ -18,8 +18,11 @@ Branch: `gpt/7-frame-spikes` → PR. Allowed files: everything in the GPT lane p
 ## Tasks (in order; one checked commit each)
 1. [x] **Frame-spike attribution.** p95 = 41.66 ms = exactly 6 refreshes at 144 Hz in every scenario, even idle, so about 1 frame in 20 hitches. Add a bounded spike recorder (ring buffer, no per-frame allocation) that, for frames over 20 ms, records which phase overran: sim, draw (per top-level `draw*`), or neither (GC/compositor/GPU). Show it in the Shift+P snapshot and the bench results (`spikes` field). Leads: headless console shows `GPU stall due to ReadPixels` (find any runtime `getImageData`/`readPixels`/`toDataURL` on a GPU canvas after load); allocation per frame (closures, arrays, template strings) causing GC.
 2. [x] **Arsenal draw attribution.** `arsenal-4000` draws 3.7× `bmr-4000` on the device but not headless (GPU/raster-side). Add bench scenarios that own all weapons minus one (`arsenal-no-<code>`, six ids, keyboard not required) so Tyler can find which weapon's drawing costs the ~19 ms. If WebGL2 `EXT_disjoint_timer_query_webgl2` is available, add GPU ms for the swarm pass to the bench row. Don't change any weapon look; list candidates.
-3. **mixed-4000 simulation +36%.** Profile `system-response.js` / Conclave / Hierarch links (≈3,400 links across 571 Hierarchs in this scenario) and spatial queries. Keep behaviour identical (`tools/equiv.py --ref b02e42c` must stay EQUIVALENT); bound or cache the hot path.
+3. [x] **mixed-4000 simulation +36%.** Profile `system-response.js` / Conclave / Hierarch links (≈3,400 links across 571 Hierarchs in this scenario) and spatial queries. Keep behaviour identical (`tools/equiv.py --ref b02e42c` must stay EQUIVALENT); bound or cache the hot path.
 4. Then resume Block 1.
 
 ## Checks
 `python3 tools/smoke.py`; `python3 tools/equiv.py --ref b02e42c`; `python3 tools/bench.py bmr-4000` and `mixed-4000`, 3 alternating pairs vs `main`, `--jobs 1`. Headless numbers are code-change comparisons only; Tyler's Shift+B is the real check.
+
+
+Implementation/check disposition (GPT): tasks 1–3 have checked commits; task 3 preserves behavior and reduces isolated state-identical simulation by 21.2%. **Canonical mixed sim mean is +8.6%, so the end-to-end premium is not demonstrated reduced and remains open for review/device profiling.** Full pairs and all unfavorable/prototype samples: `docs/audit/frame-spikes-performance.md`. No claim of a whole-frame/device speedup. The PR remains a review candidate; Block 1 proceeds on its own dependent branch.

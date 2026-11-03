@@ -122,7 +122,13 @@ function updateSiegeSwarm(dt){
   const dx=px-e.x,dy=py-e.y,d2=dx*dx+dy*dy,stride=huge?(d2>1000000?32:d2>250000?16:d2>30000?8:4):dense?(d2>1000000?16:d2>250000?8:4):d2>1000000?8:d2>250000?4:list.length>1000?2:1;
   if((e.id&(stride-1))!==(tick&(stride-1)))continue;const step=dt*stride*(bubbleOn&&liveBubbleContains(-dx,-dy)?bubbleBoost:1);
   if(e.emerge>0){e.emerge=e.hive?.destroyed?0:Math.max(0,e.emerge-step/e.crawlDuration);if(e.emerge===0){mark(e);if(e.hive)e.hive.crawlers=Math.max(0,e.hive.crawlers-1);}continue;}
-  if(RESPONSE.intelligence||e.response.intelligence||e.response.link||e.type===6||e.reflector||e.elite||e.prime)responseSteer(e,step);
+  let moveX=e.x,moveY=e.y;
+  if(RESPONSE.intelligence||e.response.intelligence||e.response.link||e.type===6||e.reflector||e.elite||e.prime){
+   // Ordinary linked I=0 units have no intervening attack/recruit callbacks. Fuse the two
+   // position writes with movement; preserve the original floating-point operation order.
+   if(responseDeferMove(e,step)){moveX=responseMove.x;moveY=responseMove.y;}
+   else{responseSteer(e,step);moveX=e.x;moveY=e.y;}
+  }
   if(e.knockTime>0){e.knockTime=Math.max(0,e.knockTime-step);e.x+=e.knockX*step;e.y+=e.knockY*step;const drag=Math.exp(-step*knockDrag);e.knockX*=drag;e.knockY*=drag;}
   else{
    const d=sqrt(d2)||1;let ux=dx/d,uy=dy/d,stutter=.85+Math.max(0,sine[((now*5+e.phase)*325.949)&2047])*.3;
@@ -130,7 +136,7 @@ function updateSiegeSwarm(dt){
    else if(e.formation){const g=e.formation,fx=g.x+e.formationOffsetX-e.x,fy=g.y+e.formationOffsetY-e.y,fd=sqrt(fx*fx+fy*fy)||1;if(g.type===1){ux=dx/d+fx/fd*.35;uy=dy/d+fy/fd*.35;}else{ux=fx/fd;uy=fy/fd;stutter*=Math.min(1,fd/18);}}
    else if(e.type===4&&d<OR[4]||e.type===6&&d<OR[6]||e.type===7&&d<OR[7]){const sign=e.id%2?1:-1,tx=ux;ux=-uy*.85*sign-tx*.25;uy=tx*.85*sign-uy*.25;}
    if(e.type===1){const z=sine[((now*7+e.phase)*325.949)&2047]*.8,ox=ux;ux-=uy*z;uy+=ox*z;}if(e.type===1||e.type===5)stutter*=1.2;
-   const speed=e.speed*(now<e.stasisUntil?e.stasisFactor:1);e.x+=ux*speed*stutter*step;e.y+=uy*speed*stutter*step;e.fire-=step;
+   const speed=e.speed*(now<e.stasisUntil?e.stasisFactor:1);e.x=moveX+ux*speed*stutter*step;e.y=moveY+uy*speed*stutter*step;e.fire-=step;
    if(d<fireRange&&e.fire<=0){
     if(e.type===4&&shots.length<hostileLimit){shots.push({x:e.x,y:e.y,vx:(dx+RESPONSE.vx*e.response.intelligence*.5)/Math.max(1,Math.hypot(dx+RESPONSE.vx*e.response.intelligence*.5,dy+RESPONSE.vy*e.response.intelligence*.5))*SN.speed,vy:(dy+RESPONSE.vy*e.response.intelligence*.5)/Math.max(1,Math.hypot(dx+RESPONSE.vx*e.response.intelligence*.5,dy+RESPONSE.vy*e.response.intelligence*.5))*SN.speed,life:SN.life,age:0,kind:'sniper',sourceId:e.id,responseDamage:responseDamageFactor(e)});e.fire=(SN.interval+(e.id%5)*SN.jitter)/(e.elite||e.prime?GAME.response.elite.fireRate:1);}
     else if(e.type===6){fireConclave(e);e.fire=(e.formation?Math.max(CO.minInterval,CO.formationInterval-(time-e.formation.born)%CO.formationInterval):CO.interval)/(e.elite||e.prime?GAME.response.elite.fireRate:1);}

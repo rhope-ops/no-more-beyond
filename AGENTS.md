@@ -69,6 +69,8 @@ Finished lanes are listed in `docs/handoff-history.md`.
 | smoke.py | Load, start a run, fire every weapon, check drafting rules |
 | equiv.py | Seeded deterministic run; compares behavior against another commit |
 | bench.py | Headless performance benchmark |
+| bench_pairs.py | Three serial alternating canonical reference/current pairs; all samples and source fingerprint retained |
+| simprof.py | Fixed-step mixed simulation CPU comparison with strict actor/resource/link state equality; separate from RAF/GPU |
 | layers.py | Find and delete dead wrapper layers |
 | flatten.py | Turn a simple wrapper chain into named steps (refuses unsafe shapes) |
 | chains.py / live_fn.py | Inspect wrapper chains and the live version of a function |
@@ -77,7 +79,7 @@ Finished lanes are listed in `docs/handoff-history.md`.
 | sync_cards.py | Card Editor sync (see CLAUDE.md "Card sync") |
 | cloud-setup.sh | Setup script for the Claude Code cloud environment (paste into claude.ai/code) |
 | equiv_scenarios.py | Seeded scenario comparison (saves, bosses, finale, cards, OVR, draw) against another commit |
-| drawprof.py | Per-draw-function cost, sim/draw, population mix and terrain bakes for any bench scenario; `--view WxH@dpr`, `--root` for another checkout, `--cpu` for a sampling profile |
+| drawprof.py | Per-draw-function cost, sim/draw, population mix and terrain bakes; `--canonical --allocations --readbacks` samples the whole bench measurement without draw wrappers; `--view WxH@dpr`, `--root` for another checkout, `--cpu` for a sampling profile |
 | screens.py | Screenshots of the start screen and every sub-screen (or a `previews/*.html` page with `--preview`) |
 | music/mixlive.py | In-game music vs SFX loudness (dB RMS), idle and while BMR fires; target music about +2 dB over effects |
 | music/mixcheck.py | Offline music-manifest loudness and spectrum per game state |
@@ -99,9 +101,9 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
-Block 7 draw-lag follow-up; `gpt/7-frame-spikes`; main `7e0d1b5` merged normally; tasks 1–2 checked.
-Done: bounded preceding-frame spikes; six arsenal-minus-one scenes; four reusable nonblocking GPU queries; Shift+P/bench/HUD metadata; no look changes.
-Checks: smoke PASS; `b02e42c` EQUIVALENT `1db105cf94086246`; repeated draw EQUIVALENT; six ownership cases + GPU lifecycle cases PASS; actual GPU timing export checked.
-Bench task 2: 3 alternating mixed pairs/jobs 1, simMs 22.653→23.200 (+2.4%), drawMs 10.030→11.033 (+10.0%); not a speedup. Evidence: `docs/audit/frame-spikes.md`.
-Next: task 3 optimize profiled responseSteer/recruit hot paths with exact behavior; final BMR + mixed 3-pair checks, open PR through available GitHub connector, then Block 1.
-Restrictions: no terrain.js/neon-art.js/live-interface.js or GAME.art/terrain/sfx edits. Readback/HUD/audio needs go in PR; mixed pre-change CPU/allocation profile saved. No blockers.
+Block 7 follow-up implemented/checked; `gpt/7-frame-spikes`; main `b32459e` merged normally; review candidate, no deploy/version bump.
+Done: bounded preceding-frame spikes; six minus-one arsenal scenes + optional GPU queries; cache/shared SFX options/deferred linked movement; restricted files untouched.
+Checks: smoke PASS; `b02e42c` EQUIVALENT `1db105cf94086246`; 58 response contracts, strict graph/cache oracle, spike/GPU tests PASS; twelve final canonical observations/jobs 1 valid.
+Numbers: isolated identical-state mixed CPU -21.2%; canonical mixed sim +8.6% (unresolved), draw -26.6%; BMR sim -16.9%, draw +7.6%. No full-frame/device speedup claimed.
+Evidence/review: `docs/audit/frame-spikes.md`, `frame-spikes-performance.md`, `frame-spikes-final-bench.json`; every unfavorable/prototype sample retained. Open review PR, then resume Block 1 on dependent branch.
+Renderer/HUD/readback/audio-trigger needs recorded in audit. Reusable tools promoted/registered; no terrain.js/neon-art.js/live-interface.js or GAME.art/terrain/sfx edits.

@@ -1,0 +1,5 @@
+{
+  "stage": "post-options-refinement canonical matrix",
+  "cause": "Environment restart disconnected command session; batch terminated before final matrix export. No completed matrix is claimed. Earlier completed prototype observations remain in frame-spikes-prototype-bench.json.",
+  "mitigation": "Future runs redirect stdout/stderr to a persistent log and checkpoint each accepted pair observation with complete:false until the full matrix passes."
+}

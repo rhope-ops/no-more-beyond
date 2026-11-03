@@ -136,7 +136,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 49 | `weapon-nam.js` | 14 | 28 | 0 |
 | 50 | `weapon-drn.js` | 8 | 16 | 0 |
 | 51 | `weapon-clr.js` | 9 | 19 | 0 |
-| 52 | `system-response.js` | 19 | 29 | 0 |
+| 52 | `system-response.js` | 21 | 33 | 0 |
 | 53 | `system-world.js` | 32 | 43 | 0 |
 | 54 | `system-combat.js` | 7 | 18 | 0 |
 | 55 | `system-bosses.js` | 14 | 8 | 0 |
