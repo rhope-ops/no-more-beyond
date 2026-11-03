@@ -9,7 +9,7 @@ function designCLR(strength=1,auto=false,direction=null){
  const C=GAME.abilities.path,d=direction||clrDirection(),s=Math.max(C.minStrength,Math.min(1,strength)),range=p.pathRange*s,half=clrHalfAngle(),amount=p.pathDamage*combatScale()*(C.baseDamage+(1-C.baseDamage)*s)*castFactor(false),x=p.x,y=p.y;
  hitCone(x,y,d.x,d.y,range,half,amount,'clr');clrBeam={a:{x,y},b:{x:x+d.x*range,y:y+d.y*range},ux:d.x,uy:d.y,range,half,width:p.pathWidth,life:C.beamLife,duration:C.beamLife};p.pathCd=p.pathCooldown;
  const A=C.aftershock,repeats=p.clrMythic?C.mythicRepeats:0;for(let i=0;i<Math.min(A.limit,p.clrAftershocks||0)+repeats;i++)scheduleCast({type:'cone',x,y,ux:d.x,uy:d.y,range,half,damage:amount*(i<repeats?1:A.damage),auto:false,delay:A.delay*(i+1)});
- const L=C.pressureLance;if(s>=L.fullCharge&&designNode('clrPressureLance'))hitSegment(x,y,x+d.x*range*L.length,y+d.y*range*L.length,L.width,amount*L.damage,'clr');ringManualCast('CLR');playWeaponSound('path');return true;
+ const L=C.pressureLance;if(s>=L.fullCharge&&designNode('clrPressureLance'))hitSegment(x,y,x+d.x*range*L.length,y+d.y*range*L.length,L.width,amount*L.damage,'clr');ringManualCast('CLR');sfx('clrRelease');return true;
 }
 function drawCLR(){
  if(!clrBeam)return;const b=clrBeam,t=1-b.life/b.duration,a=Math.atan2(b.uy,b.ux),r=b.range*Math.min(1,.08+t*6),z=1/cameraZoom;
@@ -43,5 +43,5 @@ function cancelCLR(){autoCLRMode=false;clrWindup=0;clrHolding=false;lastClrClick
 // Cone direction: toward the mouse (or the current aim if the mouse is on the pilot); automation supplies its own.
 function clrDirection(){if(autoCLRMode)return autoCLRDirection;const q=mouseWorld(mouse.x,mouse.y),dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);return d>.01?{x:dx/d,y:dy/d}:{x:Math.cos(aim),y:Math.sin(aim)};}
 // LMB: a second click within the double-click window and distance starts charging CLR; otherwise it records the click.
-function leftWeaponDown(e){autoCLRMode=false;if(developerPaused||state!=='play'||drop>0)return;mouse.down=true;mouse.x=e.clientX;mouse.y=e.clientY;const now=Number.isFinite(e.timeStamp)?e.timeStamp/1000:elapsed,dx=e.clientX-lastClrX,dy=e.clientY-lastClrY;if(hasWeapon('CLR')&&p.pathCd<=0&&now-lastClrClick>=0&&now-lastClrClick<=GAME.abilities.path.doubleClick.window&&dx*dx+dy*dy<GAME.abilities.path.doubleClick.distance**2){clrHolding=true;clrWindup=0;lastClrClick=-10;playWeaponSound('nabThrow');}else{lastClrClick=now;lastClrX=e.clientX;lastClrY=e.clientY;}}
+function leftWeaponDown(e){autoCLRMode=false;if(developerPaused||state!=='play'||drop>0)return;mouse.down=true;mouse.x=e.clientX;mouse.y=e.clientY;const now=Number.isFinite(e.timeStamp)?e.timeStamp/1000:elapsed,dx=e.clientX-lastClrX,dy=e.clientY-lastClrY;if(hasWeapon('CLR')&&p.pathCd<=0&&now-lastClrClick>=0&&now-lastClrClick<=GAME.abilities.path.doubleClick.window&&dx*dx+dy*dy<GAME.abilities.path.doubleClick.distance**2){clrHolding=true;clrWindup=0;lastClrClick=-10;sfx('clrCharge');}else{lastClrClick=now;lastClrX=e.clientX;lastClrY=e.clientY;}}
 function fireCLR(...args){if(!p||!nvnCan('CLR')){nvnFailure=.6;return false;}const ok=designCLR(...args);if(ok)nvnPay('CLR');return ok;}

@@ -4,7 +4,7 @@ const liveOVR={capacity:GAME.abilities.overdrive.capacity,elapsed:0,recharge:0,a
 function liveWorldSpeed(){if(chronoActive())return GAME.shared.chrono.scale;if(!liveOVR.active)return 1;const O=GAME.abilities.overdrive,x=Math.min(1,liveOVR.elapsed/liveOVR.capacity)**O.rampExponent;return O.minWorldSpeed+(1-O.minWorldSpeed)*(1-(1-x)**2);}
 function livePlayerDt(dt){return liveOVR.active&&!chronoActive()?dt/Math.max(.001,liveOVR.speed):dt;}
 function liveCooldownDt(dt){return liveOVR.active?dt/Math.max(.001,liveOVR.speed):dt;}
-function liveActivateOVR(){if(!p||state!=='play'||drop>0||developerPaused||!liveOVR.ready||!nvnCan('OVR'))return false;if(!nvnPay('OVR'))return false;liveOVR.active=true;liveOVR.ready=false;liveOVR.elapsed=liveOVR.recharge=0;sceneDirty=true;return true;}
+function liveActivateOVR(){if(!p||state!=='play'||drop>0||developerPaused||!liveOVR.ready||!nvnCan('OVR'))return false;if(!nvnPay('OVR'))return false;sfx('ovrOn');sfx('ovrBubble');liveOVR.active=true;liveOVR.ready=false;liveOVR.elapsed=liveOVR.recharge=0;sceneDirty=true;return true;}
 const liveBulletTravel={dt:0,x:0,y:0};
 
 // The OVR bubble: one radius drives the visual and the slowing. Everything outside it runs on the dilated world clock;

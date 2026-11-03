@@ -13,7 +13,7 @@ function convergenceSweepVolley(manual=false){
  const SW=GAME.abilities.sweep;if(!hasWeapon('SWP')||manual&&laserEnergy<SW.energy)return 0;let fired=0;
  if(manual){const a={...drag},b=sweeperTarget(mouse.x,mouse.y);if(Math.hypot(b.x-a.x,b.y-a.y)<SW.minDrag)return 0;fired=designSWPPaths(a,b,false);if(fired){laserEnergy=Math.max(0,laserEnergy-SW.energy);ringManualCast('SWP');}}
  else{const targets=randomSweepTargets;targets.length=0;const count=Math.min(SW.autoCastLimit,p.swpCasts||1);let seen=0;for(const e of enemies){if(e.hp<=0||e.captured||e.emerge>0||!autoVisible(e))continue;seen++;if(targets.length<count)targets.push(e);else{const slot=Math.floor(Math.random()*seen);if(slot<count)targets[slot]=e;}}for(const e of targets){const a=Math.random()*Math.PI*2,r=p.sweepRange*GAME.automation.SWP.geometry/2;fired+=designSWPPaths({x:e.x-Math.cos(a)*r,y:e.y-Math.sin(a)*r},{x:e.x+Math.cos(a)*r,y:e.y+Math.sin(a)*r},true);}}
- if(fired)playWeaponSound('sweep');return fired;
+ if(fired)sfx('swpFire');return fired;
 }
 function designSWPPaths(a,b,auto=false,power=1,recast=true){
  const R=GAME.legends.refraction,rank=legendRank('refraction'),n=p.swpMythic?R.mythicPaths:R.paths[rank],dx=b.x-a.x,dy=b.y-a.y,range=Math.hypot(dx,dy),angle=Math.atan2(dy,dx),secondary=p.swpMythic?1:R.secondary[rank];let fired=0;

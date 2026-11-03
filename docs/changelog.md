@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 2, 2026: sound effects and boss music start
+Tyler: hybrid SFX method; full catalog built (§14 Weapon sound); new threat alert for elite/boss telegraphs; boss music starts at 14:50.
+
 ## November 2, 2026: level types and the Visual Tuner
 [APPROVED direction] (Tyler, Nov 2): four level types (volcanic, lunar, earth-like, venusian), each an inert-looking world with subtle machinery beneath; no separate main arena (ring realized organically per level); machinery revealed by zoom-out and run progression, never disruptive or enemy-like; volcanic magma cooled and dim. §10 updated; new O-51. Visual Tuner artifact added for enemies (nine families), weapon effects and terrains, with shared-save presets Claude ports on "sync visuals".
 

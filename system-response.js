@@ -16,7 +16,7 @@ function responseUnlink(e){if(!e.response)return;const b=e.response.link&&e.resp
  if(b&&e.type===6)b.response.brains=Math.max(1,b.response.brains-e.response.brains);e.response.link=null;e.response.linkId=-1;e.response.next=null;e.response.linkNVN=0;if(e.response.healthBonus>1){e.maxHp/=e.response.healthBonus;e.hp=Math.min(e.hp,e.maxHp);e.response.healthBonus=1;}}
 function responseCapacity(b){const C=GAME.response.conclave;return Math.min(C.capacityLimit,Math.floor((C.initial+Math.max(0,time-b.response.born)/C.ageSeconds)*Math.pow(1+C.brainGrowth*(b.response.brains-1),C.growthExponent)));}
 function responseLink(b,e){
- const C=GAME.response.conclave;responseInitEnemy(b);responseInitEnemy(e);
+ sfx('conclaveLink');const C=GAME.response.conclave;responseInitEnemy(b);responseInitEnemy(e);
  if(b===e||b.hp<=0||e.hp<=0||time<e.response.recoverAt||e.elite||e.prime||e.bossKind>=0||e.indivisible||e.type===3||e.emerge>0||responseOwner(b)||b.response.links>=responseCapacity(b))return false;
  for(let q=b,i=0;q&&i<C.depth;i++,q=responseOwner(q))if(q===e)return false;
  if(e.type===6&&(b.response.links<=e.response.links||e.response.depth+1>C.depth))return false;
@@ -32,7 +32,7 @@ function responseRefreshNVN(e){responseInitEnemy(e);if(responseOwner(e)===null&&
 }
 // Live elite/prime count and last spawn time for music (system-music.js reads them; no enemy-array polling).
 // Keyed to the run's player object so pooled enemies from an earlier run never skew the count.
-function responseEliteCount(e,on){const R=RESPONSE;if(R.eliteRun!==p){R.eliteRun=p;R.elites=0;R.eliteAt=-1e9;}const was=e.eliteCounted===p;if(on===was)return;e.eliteCounted=on?p:null;R.elites=Math.max(0,R.elites+(on?1:-1));if(on)R.eliteAt=time;}
+function responseEliteCount(e,on){const R=RESPONSE;if(R.eliteRun!==p){R.eliteRun=p;R.elites=0;R.eliteAt=-1e9;}const was=e.eliteCounted===p;if(on===was)return;e.eliteCounted=on?p:null;R.elites=Math.max(0,R.elites+(on?1:-1));if(on){R.eliteAt=time;sfx('eliteSpawn');}}
 function responseRecycle(e){responseEliteCount(e,false);if(!e.response)return;responseUnlink(e);while(e.response.head)responseUnlink(e.response.head);const i=responseBrains.indexOf(e);if(i>=0)responseBrains.splice(i,1);const j=responseRanged.indexOf(e);if(j>=0)responseRanged.splice(j,1);e.response.id=-1;}
 function responseSiphon(e,n,dt,network=false,depth=0){
  if(e.hp<=0||e.emerge>0||depth>GAME.response.conclave.depth)return;responseInitEnemy(e);const C=GAME.response.nvn;
@@ -101,7 +101,7 @@ function responseSteer(e,dt){
  if(e.elite||e.prime)responseEliteAttack(e);return I;
 }
 function responseEliteAttack(e){const C=GAME.response.elite;if(e.response.committed||time<e.response.attackAt||responseTelegraphs.length>=C.limit||(e.x-p.x)**2+(e.y-p.y)**2>C.range*C.range)return;
- const q=responseTelegraphPool.pop()||{};Object.assign(q,{owner:e,id:e.id,x:p.x+RESPONSE.vx*C.prediction,y:p.y+RESPONSE.vy*C.prediction,fromX:e.x,fromY:e.y,age:0,life:C.warning/(1+e.response.intelligence*C.speed),radius:e.type===2?C.slamRadius:C.radius,line:e.type===4,hit:false});responseTelegraphs.push(q);e.response.committed=true;e.response.attackAt=time+C.interval;
+ const q=responseTelegraphPool.pop()||{};Object.assign(q,{owner:e,id:e.id,x:p.x+RESPONSE.vx*C.prediction,y:p.y+RESPONSE.vy*C.prediction,fromX:e.x,fromY:e.y,age:0,life:C.warning/(1+e.response.intelligence*C.speed),radius:e.type===2?C.slamRadius:C.radius,line:e.type===4,hit:false});responseTelegraphs.push(q);sfx('telegraph');e.response.committed=true;e.response.attackAt=time+C.interval;
 }
 function updateResponseTelegraphs(dt){const C=GAME.response.elite;for(let i=responseTelegraphs.length-1;i>=0;i--){const q=responseTelegraphs[i];q.age+=dt;if(!q.hit&&q.age>=q.life){q.hit=true;const e=q.owner;if(e.id===q.id)e.response.committed=false;if(e.hp>0&&e.id===q.id){const hit=q.line?segmentDistSq(p.x,p.y,q.fromX,q.fromY,q.x,q.y)<=q.radius*q.radius:(p.x-q.x)**2+(p.y-q.y)**2<=q.radius*q.radius;if(hit&&p.inv<=0){receivePlayerDamage(C.damage*responseDamageFactor(e),true,q.fromX,q.fromY);p.inv=C.invulnerable;if(p.hp<=0)finish(false);}}}if(q.age>q.life+C.fade){responseTelegraphs.splice(i,1);responseTelegraphPool.push(q);}}}
 function drawResponse(){const C=GAME.response.elite;ctx.save();ctx.strokeStyle=GAME.palette.danger;ctx.lineWidth=2/cameraZoom;let budget=GAME.response.conclave.drawLinks;

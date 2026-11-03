@@ -75,7 +75,7 @@ button.sm{padding:4px 8px;font-size:12px}
 .ab{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ab div{display:grid;gap:6px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
 .ab b{font:700 12px var(--display);letter-spacing:.12em;text-transform:uppercase}
-.hovergrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.hovergrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;align-content:start}
 .hovergrid button{padding:12px 0;font:500 11px var(--mono)}
 dl.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font:500 12px var(--mono)}
 dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;font-variant-numeric:tabular-nums}
@@ -150,16 +150,17 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;font-variant-numeric:tabular-nums}
 
  <section id="view-sfx" class="wrap" hidden>
   <div class="panel">
-   <h2>Pick a method</h2>
-   <p class="note">Each effect is built two ways. <b>Live</b> synthesizes the whole sound when it plays. <b>Hybrid</b> plays a pre-rendered sample (room, debris, metal ring) and adds a small live layer so repeats vary. Hybrid creates fewer audio nodes per trigger. Both versions share the same voice caps and trigger budgets the game will use.</p>
-   <p class="note">Press any Play button once to switch sound on; after that, hovering the grid plays the hover sound.</p>
+   <h2>Sound effects · in-game catalog</h2>
+   <p class="note">Every effect the game plays, using the game's own sound code: a rendered sample plus a small live variation layer, with the same voice caps and per-frame budgets. Buttons and scrolling on this page also make the game's hover, click and scroll sounds. Start a song on the Music tab to judge effects against the music.</p>
+   <div class="row"><label class="f" style="min-width:180px">Explosion size (NAM, SLC)<input id="sfx-size" type="range" min="0" max="1" step="0.05" value="0.5" style="accent-color:var(--accent)"></label>
+    <button class="sm" data-rapid="12">BMR rapid fire 2 s (12/s)</button><button class="sm" data-rapid="33">BMR swarm fire 2 s (33/s)</button><button class="sm" id="sfx-deaths">Mass kill (60 deaths in 1 s)</button></div>
    <dl class="kv" id="sfx-stats"></dl>
   </div>
   <div class="sfx" id="sfx-cards"></div>
  </section>
 </div>
 
-<script>/*SFX_AB*/</script>
+<script>/*SFX_GAME*/</script>
 <script type="module">
 /*ENGINE*/
 const CATALOG=/*CATALOG*/;
@@ -170,7 +171,7 @@ let db=null,user=null,downloads=null,feedback=new Map(),sfxPicks=new Map();
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 const say=(t,err)=>{$('msg').textContent=t;$('msg').className='status'+(err?' err':'')};
 
-function ensureCtx(){if(!ctx){ctx=new AudioContext({sampleRate:44100});NMBSfxAB.init(ctx);NMBSfxAB.loadSamples('s/').catch(e=>say('SFX samples failed to load: '+e.message,true));}return ctx.resume();}
+function ensureCtx(){if(!ctx){ctx=new AudioContext({sampleRate:44100});audioCtx=ctx;sfxInit();}return ctx.resume();}
 function mode(){return S.cards?'cards':S.pause?'pause':track?.role==='boss'&&!S.emerged?'emergence':(S.chrono||S.ovr)?'chrono':'running'}
 function modifiers(){return{health:S.hp,elites:Math.min(1,S.elites/4),'elite-spawn':S.spawn,chrono:S.chrono?1:0,ovr:S.ovr?1:0,kills:Math.min(1,S.kills),
  'boss-approach':.6,'boss-time':S.emerged?S.bpr:0,'boss-health':S.bhp,'boss-vulnerable':S.vuln?1:0,'boss-pressure':0,'boss-defeat':S.defeat?1:0}}
@@ -311,24 +312,24 @@ $('swap').onclick=async()=>{const b=$('compare').value;if(!b){say('Pick a song t
 function route(){const sfx=location.hash==='#sfx';$('view-music').hidden=sfx;$('view-sfx').hidden=!sfx;$('tab-music').setAttribute('aria-current',sfx?'false':'page');$('tab-sfx').setAttribute('aria-current',sfx?'page':'false');}
 addEventListener('hashchange',route);route();
 
-// ---------- SFX tab ----------
-const SFX=[
- {id:'bmr',title:'BMR shot',what:'Fires several times a second, so it must stay sharp without tiring the ear. C is the revised hybrid: no pitched thud, and it thins out as fire gets denser. Start a song on the Music tab first to judge it against the music.',v2:true,extra:'<div class="row"><button class="sm" data-rapid="12">Rapid fire 2 s (12/s)</button><button class="sm" data-rapid="33">Swarm fire 2 s (33/s)</button></div>'},
- {id:'nam',title:'NAM detonation',what:'The payoff after the siphon. Size follows the NVN siphoned.',extra:'<label class="f">Size<input type="range" min="0" max="1" step="0.05" value="0.5" data-size style="accent-color:var(--accent)"></label>'},
- {id:'hover',title:'Menu hover',what:'Plays on every hovered button. Sweep the grid to judge repeats.',extra:'<div class="hovergrid">'+Array.from({length:8},(_,i)=>`<button data-hov>${['DRAFT','FORGE','VAULT','ECHO','SKILL','RUN','CODEX','EXIT'][i]}</button>`).join('')+'</div>'}];
-function renderSfx(){$('sfx-cards').innerHTML=SFX.map(s=>{const p=sfxPicks.get(s.id)||{};return `<div class="panel" data-sfx="${s.id}"><h2>${s.title}</h2><p class="note">${s.what}</p>
- <div class="ab"${s.v2?' style="grid-template-columns:repeat(3,1fr)"':''}><div><b>A · Live</b><button data-m="live">Play</button><span class="mono muted" data-n="live"></span></div><div><b>B · Hybrid</b><button data-m="hybrid">Play</button><span class="mono muted" data-n="hybrid"></span></div>${s.v2?'<div><b>C · Hybrid v2</b><button data-m="hybridV2">Play</button><span class="mono muted" data-n="hybridV2"></span></div>':''}</div>
- ${s.extra}<div class="row"><label class="f">Method for hovers/rapid fire<select data-method><option value="live">Live</option><option value="hybrid">Hybrid</option>${s.v2?'<option value="hybridV2" selected>Hybrid v2</option>':''}</select></label></div>
- ${db?`<div class="fb"><span class="mono muted" style="font-size:11px">PICK</span><button class="sm" data-pick="live" aria-pressed="${p.pick==='live'}">Live</button><button class="sm" data-pick="hybrid" aria-pressed="${p.pick==='hybrid'}">Hybrid</button><input type="text" placeholder="What would make it better" value="${(p.note||'').replace(/"/g,'&quot;')}"><span class="saved"></span></div>`:''}</div>`}).join('');
- for(const card of document.querySelectorAll('[data-sfx]')){const id=card.dataset.sfx,size=()=>+(card.querySelector('[data-size]')?.value??.5),method=()=>card.querySelector('[data-method]').value;
-  const fire=async m=>{await ensureCtx();const nodes=NMBSfxAB[m][id]({size:size()});if(nodes)card.querySelector(`[data-n=${m}]`).textContent=`${nodes} nodes per trigger`;};
-  card.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>fire(b.dataset.m));
-  card.querySelectorAll('[data-rapid]').forEach(btn=>btn.addEventListener('click',async()=>{await ensureCtx();let k=0;const per=+btn.dataset.rapid,m=method(),iv=setInterval(()=>{NMBSfxAB[m].bmr();if(++k>=per*2)clearInterval(iv);},1000/per);}));
-  card.querySelectorAll('[data-hov]').forEach(b=>b.addEventListener('pointerenter',async()=>{if(!ctx)return;NMBSfxAB[method()].hover();}));
-  if(db){const key=id,box=card.querySelector('.fb'),inp=box.querySelector('input');const put=async patch=>{const prev=sfxPicks.get(key)||{};try{await db.collection('sfx').doc(key).set({...prev,...patch,effect:key,at:new Date().toISOString()});box.querySelector('.saved').textContent='Saved';}catch(e){box.querySelector('.saved').textContent='Not saved';}};
-   box.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{box.querySelectorAll('[data-pick]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));put({pick:b.dataset.pick});});let tm;inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>put({note:inp.value.slice(0,1000)}),900);};}
- }}
-setInterval(()=>{if(location.hash!=='#sfx'||!ctx)return;const v=NMBSfxAB.voiceCounts(),st=NMBSfxAB.stats;$('sfx-stats').innerHTML=Object.entries({...Object.fromEntries(Object.entries(v).map(([k,x])=>['voices · '+k,x])),triggers:st.triggers,'dropped by budget':st.dropped,'voices stolen':st.stolen}).map(([k,x])=>`<dt>${k}</dt><dd>${x}</dd>`).join('');},250);
+// ---------- SFX tab: the game's catalog (system-sfx.js, inlined) ----------
+const SFX_GROUPS=[
+ ['Weapons',[['bmr','BMR fire'],['bmrHit','BMR hit'],['slcAim','SLC aim'],['slcRelease','SLC release'],['slcBlast','SLC blast'],['swpFire','SWP missiles'],['swpIntercept','SWP interception'],
+  ['namThrow','NAM throw'],['namPull','NAM pull'],['namSiphon','NAM siphon'],['namDetonation','NAM detonation'],['drnDeploy','DRN deploy'],['drnLaser','DRN laser'],['drnSniper','DRN sniper'],
+  ['clrCharge','CLR charge'],['clrRelease','CLR release'],['ovrOn','OVR activate'],['ovrBubble','OVR bubble'],['ovrCollapse','OVR collapse'],['dsh','DSH']]],
+ ['Enemies',[['telegraph','Threat alert (elite / boss telegraph)'],['artilleryWarn','Artillery warning'],['artilleryImpact','Artillery impact'],['spireDoor','Needle doors open'],['spireSpawn','Needle wakes'],
+  ['eliteSpawn','Elite spawn'],['bulwarkHit','Shield hit'],['bulwarkBreak','Shield break'],['conclaveLink','Conclave link'],['indivisibleEmerge','Indivisible emergence'],
+  ['death0','Death: shard (type 0)'],['death1','Death: skitter (type 1)'],['death2','Death: bulwark (type 2)'],['death3','Death: watcher (type 3)'],['death4','Death: seer (type 4)'],['death5','Death: dart (type 5)'],['death6','Death: conclave (type 6)'],['death7','Death: battery (type 7)'],['deathGiant','Death: giant']]],
+ ['Interface',[['uiHover','Hover'],['uiTick','Scroll tick'],['uiClick','Click'],['cardReveal','Card reveal'],['purchase','Purchase'],['keystone','Keystone'],['levelUp','Level up'],['disabled','"DISABLED" alert'],['alert','Danger alert'],['pickup','Power-up'],['hurt','Player hit'],['landing','Landing']]]];
+function renderSfx(){
+ $('sfx-cards').innerHTML=SFX_GROUPS.map(([g,list])=>`<div class="panel"><h2>${g}</h2><div class="hovergrid" style="grid-template-columns:repeat(2,1fr)">${list.map(([id,label])=>`<button data-fx="${id}" title="${id}">${label}</button>`).join('')}</div>
+  ${db?`<div class="fb" data-group="${g}"><span class="mono muted" style="font-size:11px">NOTES</span><input type="text" placeholder="Which sounds to change, and how" value="${((sfxPicks.get('catalog-'+g)||{}).note||'').replace(/"/g,'&quot;')}"><span class="saved"></span></div>`:''}</div>`).join('');
+ document.querySelectorAll('[data-fx]').forEach(b=>b.addEventListener('click',async e=>{e.stopPropagation();await ensureCtx();await sfxLoading;sfx(b.dataset.fx,{size:+$('sfx-size').value});}));
+ if(db)document.querySelectorAll('.fb[data-group]').forEach(box=>{const inp=box.querySelector('input'),key='catalog-'+box.dataset.group;let tm;inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(async()=>{try{await db.collection('sfx').doc(key).set({group:box.dataset.group,note:inp.value.slice(0,1000),at:new Date().toISOString()});box.querySelector('.saved').textContent='Saved';}catch{box.querySelector('.saved').textContent='Not saved';}},900);};});
+}
+document.querySelectorAll('[data-rapid]').forEach(btn=>btn.addEventListener('click',async()=>{await ensureCtx();await sfxLoading;let k=0;const per=+btn.dataset.rapid,iv=setInterval(()=>{sfx('bmr');if(k%2)sfx('bmrHit');if(++k>=per*2)clearInterval(iv);},1000/per);}));
+$('sfx-deaths').onclick=async()=>{await ensureCtx();await sfxLoading;let k=0;const iv=setInterval(()=>{for(let j=0;j<4;j++)sfx('death'+((k+j)%8));if(++k>=15)clearInterval(iv);},66);};
+setInterval(()=>{if(location.hash!=='#sfx'||!ctx)return;$('sfx-stats').innerHTML=Object.entries(GAME.sfx.categories).map(([k,c])=>`<dt>voices · ${k}</dt><dd>${(sfxVoices[k]||[]).filter(v=>!v.done).length}/${c.voices}</dd>`).join('')+`<dt>samples loaded</dt><dd>${sfxBuffers.size}</dd>`;},250);
 
 // ---------- boot ----------
 fillSongs();$('song').value=CATALOG.tracks[0].id;fillVersions();syncInputs();renderSfx();selectTrack();

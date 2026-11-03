@@ -13,16 +13,21 @@ const GAME = {
   swarmTuning:{speedMultiplier:1.3,separationGap:5,maximumCasts:8,clrAngle:40,clrMaxAngle:170},
   weaponThresholds:[10000,100000,1000000,100000000,10000000000,1000000000000],
   round:{duration:900,watcherAt:600,finaleSeconds:11},
+  // Sound effects (system-sfx.js): voices = concurrent cap per category (oldest stolen), perFrame = triggers per ~16.7 ms frame.
+  sfx:{base:'audio/sfx/',categories:{weapon:{voices:10,perFrame:3},hit:{voices:6,perFrame:2},blast:{voices:4,perFrame:1},enemy:{voices:6,perFrame:2},
+   death:{voices:6,perFrame:2},alert:{voices:2,perFrame:1},ui:{voices:3,perFrame:2}},
+   densityPerShot:10,densityHighPass:320, // BMR/hit density: level / sqrt(1 + rate/10); bus high-pass 60 Hz -> 380 Hz as fire rate climbs
+   namFullSize:40}, // NVN siphoned for the largest NAM detonation sound
   // Music signals (system-music.js -> named modifier curves in each manifest). Inputs are normalized 0..1.
   music:{decodeConcurrency:1, // decodes at a time; 1 keeps a core free for the game (2-core: load spikes 467-733 -> 117-217 ms)
    killBurstFull:30,killBurstDecay:1.6, // kills/s that reads as a full burst; seconds for the burst to fall to 37%
    elitesFull:4,eliteSpawnHold:5, // elites alive for a full 'elites' signal; seconds an elite spawn holds 'elite-spawn' high
-   bossApproachAt:895, // run seconds when the boss score fades in: the DELEGATION: NULL alert (14:55 per alert inventory #7; Tyler said 14:50, open)
+   bossApproachAt:890, // run seconds when the boss score fades in: 14:50, the DELEGATION: NULL alert (Tyler, Nov 2)
    menuFadeSeconds:1.5},
   powerCurve:[[0,250],[180,1000],[360,6000],[540,30000],[720,200000],[900,1000000]],
   giants:{limit:48,monolithScale:8,colossusScale:16,monolithHp:80,colossusHp:350},
   dpsTiers:[{name:'BASE',at:0},{name:'KILO',at:1000},{name:'MEGA',at:1000000},{name:'GIGA',at:1000000000},{name:'TERA',at:1000000000000},{name:'PETA',at:1000000000000000},{name:'EXA',at:1000000000000000000}],
-  presentation:{nick:'Signal',hostileGlowLimit:600,hostileCore:.3,pilotScale:.22,flourishSwarm:1500,audioVoices:12,blockVoices:3,distantSpirePixels:55,palette:{thermal:'#53d5e3',phase:'#73dce9',channel:'#53cddd',hostile:'#e29b90'}},
+  presentation:{nick:'Signal',hostileGlowLimit:600,hostileCore:.3,pilotScale:.22,flourishSwarm:1500,distantSpirePixels:55,palette:{thermal:'#53d5e3',phase:'#73dce9',channel:'#53cddd',hostile:'#e29b90'}},
   // Tactical Neon palette (docs/art-style.md): every colour has one owner.
   palette:{sys:'#41e6ff',sysDeep:'#0e5f6b',danger:'#ff4d1f',dangerCore:'#fff1e8',bone:'#e8dcc8',violet:'#a98bff',obsidian:'#0b0d12',obsidianLit:'#171b24',obsidianHi:'#1f2530',
     ground:'#44464a',vit:'#5cf2b0',ovr:'#8fb7ff',nvn:'#c8a6ff',nvnText:'#ead8ff',lvl:'#dfe6ff',omni:'#f6fbff',innate:['#f6a2ac','#f4d48c','#ace4ba','#9cdce6','#c3b0ed','#f6a2ac']},

@@ -104,3 +104,15 @@ Engine/game for these: `loopFrom` + `holdIndex`/`releaseHold()` (boss approach),
 Music Desk moved to a new artifact (the old one held too many files): https://claude.ai/artifact/EaZyg5t7sNsiAr4jSeeWBV. It plays desk copies with two long sections per track (built by `tools/music/build_desk.py` into `.venv/desk`, not committed); the game uses the 8-bar files.
 
 Desk feedback so far: Perihelion elite alarm cut (done, r1b); SFX: hybrid for BMR and NAM; Chrono aim layer liked.
+
+## Sound effects catalog (Nov 2 evening)
+Method: hybrid (Tyler). `system-sfx.js` replaced `synthesizeSound`/`warmSounds`/`soundBank` (arsenal.js) and `playWeaponSound`/`blockSoundCache` (system-combat.js); every call site now calls `sfx()` directly. 51 sounds, 52 samples, 544 KB in `audio/sfx/`.
+
+| Group | Sounds (trigger owner) |
+|---|---|
+| Weapons | BMR fire (index.html) and hit (damageEnemy); SLC aim (Space hold), release + blast sized by enemies hit (weapon-slc); SWP missiles (weapon-swp); NAM throw, pull (vortex start), siphon (while NVN flows), detonation sized by NVN siphoned (weapon-nam); DRN deploy, laser tick, sniper shot (weapon-drn); CLR charge, release (weapon-clr); OVR activate + bubble (live-interface), collapse (system-combat); DSH (landing whoosh; tap-Space DSH itself is not built yet) |
+| Enemies | Threat alert on elite telegraphs (system-response) and boss warn states (system-bosses); artillery warning + impact (system-world); Needle doors + wake (system-world); elite spawn; shield hit/break (convergence-enemies, Indivisible); Conclave link; Indivisible emergence (design.js); deaths per family type 0-7 and giants (siege.js) |
+| Interface | Hover, click, scroll tick (delegated listeners); card reveal; level up (bankLevels); purchase / keystone (memory.js); DISABLED and danger alerts (hud-ring critical); power-up; landing |
+
+Limits (`GAME.sfx`): voices weapon 10, hit 6, blast 4, enemy 6, death 6, alert 2, UI 3; triggers per frame 3/2/1/2/2/1/2; per-sound retrigger gaps. BMR and BMR hits: level / sqrt(1 + rate/10) and a bus high-pass 60 -> 380 Hz with fire rate. Variation uses its own RNG, so gameplay random numbers are unchanged with sound on (equiv EQUIVALENT).
+Not hooked yet: SWP interception (no interception event in code), the "XXX DISABLED" copy (pending the alert revision; the sound fires for any critical containing DISABLED), tap-Space DSH (not built).

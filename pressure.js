@@ -44,7 +44,7 @@ function weaponIndex(k){return DAMAGE_INDEX[k]??0;}
 
 
 function updateBank(){const b=$('upgrade-bank');b.textContent=upgradeKeyLabel()+' · '+pendingUpgrades+' UPGRADE'+(pendingUpgrades===1?'':'S')+' READY';b.classList[pendingUpgrades>0&&state==='play'?'remove':'add']('hidden');}
-function openBankBase(){if(state!=='play'||developerPaused||drop>0)return;bankLevels();if(!pendingUpgrades)return;levelQueueActive=true;pendingUpgrades--;state='upgrade';cancelAim();mouse.down=false;currentOffers=[];buildOffers();$('up').classList.remove('hidden');updateBank();tone(650,.35,.07);}
+function openBankBase(){if(state!=='play'||developerPaused||drop>0)return;bankLevels();if(!pendingUpgrades)return;levelQueueActive=true;pendingUpgrades--;state='upgrade';cancelAim();mouse.down=false;currentOffers=[];buildOffers();$('up').classList.remove('hidden');updateBank();;}
 function toggleLedger(){if(!p||state==='menu')return;ledgerVisible=!ledgerVisible;$('weapon-ledger').classList[ledgerVisible?'remove':'add']('hidden');renderLedger();}
 function renderLedger(){const seconds=Math.max(1,roundElapsed()),order=[0,1,2,3,4,5,6].sort((a,b)=>weaponTotals[b]-weaponTotals[a]);$('weapon-ledger-rows').innerHTML=order.filter(i=>i<6||weaponTotals[i]>0).map((i,n)=>'<div class="weapon-row"><b>'+String(n+1).padStart(2,'0')+' '+(GAME.weaponLabels[ledgerNames[i]]||ledgerNames[i])+'</b><span>'+formatDps(weaponTotals[i]/seconds)+'<small>AVG DPS</small></span><span>'+formatDps(weaponTotals[i])+'<small>TOTAL DAMAGE</small></span></div>').join('');}
 function initPressureUIBase(){$('setting-defer').checked=!!meta.settings.deferUpgrades;$('setting-defer').onchange=e=>{meta.settings.deferUpgrades=e.target.checked;saveMeta();};$('upgrade-bank').onclick=openBank;}

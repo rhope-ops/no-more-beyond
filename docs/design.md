@@ -626,6 +626,7 @@ Manual effects are weighty, distinct and geometrically identical to their previe
 ## 14. Audio
 ### Weapon sound [BUILT]
 A cohesive technological identity with weight that does not become tiring. BMR keeps its sharp attack, impact noise and low-frequency body; harmonics stay quiet supporting layers. SWP should feel devastating. SLC, NAM, DRN and CLR get distinct charge, release and impact cues. Keep caching, loudness control and voice budgets.
+> * **[BUILT, Tyler Nov 2]** Hybrid sound effects (Tyler picked hybrid over live synthesis): a rendered sample per sound plus a small live variation layer, owned by `system-sfx.js` (51 sounds, 0.54 MB, `audio/sfx/`). BMR's thud is unpitched and thins out as fire gets denser so it never stacks into a drone or swamps the music. A distinct **threat alert** plays when an elite or boss telegraphs an important attack (Tyler). Per-category voice caps and per-frame budgets apply.
 
 ### Soundtrack [BUILT playback] [OPEN O-23]
 > * An original, long, evolving electronic score: dark synthwave intensity, driving trance momentum and drum-and-bass energy, with a hesitant opening and strong melodic and rhythmic variation.

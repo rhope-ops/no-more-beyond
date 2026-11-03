@@ -17,7 +17,7 @@ function sliceCast(){
  for(let i=0;i<slcEchoes();i++)scheduleCast({type:'circle',x:b.x,y:b.y,radius,damage:GAME.abilities.slice.blastDamage*p.slicePower*combatScale()*p.designSliceBlast*GAME.paths.slcEcho.damage,source:'slice',delay:GAME.paths.slcEcho.delay*(i+1)});
  const S=GAME.abilities.slice;p.sliceCharges=charges-1;if(!p.sliceRecharge)p.sliceRecharge=p.dashCooldown;p.sliceRecharge=Math.max(S.minRecharge,p.sliceRecharge*(1-Math.min(S.maxRefund,count*slcRefundPerEnemy())));p.dash=p.sliceCharges>0?0:p.sliceRecharge;p.inv=S.invulnerable;sliceEffect={a,b,life:S.effectLife,scale:1,blastRadius:radius};
  for(let i=0;i<(p.slcShadows||0)&&ringShadows.length<S.shadows.limit;i++)addRingShadow(b.x,b.y);
- if(designNode('slcReturnVector'))designReturn={a,until:time+S.returnVector.window};refreshTerrain();ringManualCast('SLC');playWeaponSound('slice');return true;
+ if(designNode('slcReturnVector'))designReturn={a,until:time+S.returnVector.window};refreshTerrain();ringManualCast('SLC');sfx('slcRelease');sfx('slcBlast',{size:Math.min(1,count/20)});return true;
 }
 function dashTarget(){const q=mouseWorld(mouse.x,mouse.y),dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1,r=Math.min(d,p.dashRange);return ringStop(p.x,p.y,p.x+dx/d*r,p.y+dy/d*r,p.radius);}
 function addRingShadow(x,y,damage=1){

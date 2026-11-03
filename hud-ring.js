@@ -66,7 +66,7 @@ const ROMAN=['I','II','III','IV','V','VI'];
 /* ---------- events ---------- */
 function notice(text,sub,kind){events.unshift({text,sub,kind,t:0,slot:null});if(events.length>6)events.length=6}
 // one slot; a fresh danger alert is not replaced by a game-state alert until GAME.hud.critical.hold seconds have passed
-function critical(text,sub,danger,col){if(crit&&crit.danger&&!danger&&crit.t<H_().critical.hold)return;crit={text,sub,danger,col,t:0}}
+function critical(text,sub,danger,col){if(crit&&crit.danger&&!danger&&crit.t<H_().critical.hold)return;sfx(/DISABLED/.test(text)?'disabled':danger?'alert':'uiTick');crit={text,sub,danger,col,t:0}}
 function detect(st){
   if(prev.run!==runId()){prev.run=runId();events.length=0;crit=null;prev.usable={};prev.ovrReady=true;prev.ovrActive=false;prev.low=false;prev.shield=0;prev.level=level;prev.notice='';prev.phase=phaseInfo().name;prev.discharge=false;prev.drop=false;prev.landed=false;return}
   for(const k of CAST){if(!hasWeapon(k))continue;const u=nvnUsable(k);if(prev.usable[k]===false&&u){const c=nvnCost(k);notice(k+' RDY',SKILLS.find(s=>s[0]===k)[2]+(c?' · '+c+' NVN':''),'ready')}prev.usable[k]=u}

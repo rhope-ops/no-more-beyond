@@ -11,7 +11,7 @@ function designDroneDamage(dt,micro=false){
 }
 function convergenceHunter(){
  const S=GAME.abilities.drone.sniper,target=selectConvergenceTargets('hp',1,p.drnRange*S.range)[0];if(!target)return false;const a=time*S.spin+((p.hunterIndex=(p.hunterIndex||0)+1)%Math.max(1,p.drnCount))*Math.PI*2/Math.max(1,p.drnCount),x=p.x+Math.cos(a)*S.orbit,y=p.y+Math.sin(a)*S.orbit,d=Math.hypot(target.x-x,target.y-y)||1;
- designSnipers.push(takeDroneProjectile(x,y,(target.x-x)/d*S.speed,(target.y-y)/d*S.speed,Math.min(S.maxLife,(d+S.lifePad)/S.speed),p.drnDamage*S.damage*combatScale()*p.designSniperPower));return true;
+ sfx('drnSniper');designSnipers.push(takeDroneProjectile(x,y,(target.x-x)/d*S.speed,(target.y-y)/d*S.speed,Math.min(S.maxLife,(d+S.lifePad)/S.speed),p.drnDamage*S.damage*combatScale()*p.designSniperPower));return true;
 }
 function designIntercept(){
  if(!p)return;const manual=droneLife>0,micro=autoEnabled('DRN'),rank=designShieldRank(),I=GAME.abilities.drone.intercept,radius=manual?wallRadius()*(p.drnMythic?I.mythicRadius:1):wallRadius()*GAME.abilities.drone.micro.radius/(p.designOrbitRadius||1),enabled=manual&&time<(p.projectileNullUntil||0)||rank&&(manual||micro);
@@ -20,7 +20,7 @@ function designIntercept(){
  }
 }
 function updateDrone(dt){
- p.drnCd=Math.max(0,p.drnCd-liveCooldownDt(dt));if(droneLife>0){const was=droneLife,active=Math.min(dt,was);droneLife=Math.max(0,was-dt);droneAge+=active;const D=GAME.abilities.drone;droneAngle+=active*Math.PI*2/D.orbitPeriod;droneTick+=active;if(droneTick>=D.tick){designDroneDamage(droneTick);droneTick=0;}if(!droneLife&&designNode('drnConvergentOrbit')){hitCircle(p.x,p.y,wallRadius(),p.drnDamage*combatScale()*D.convergentOrbit.damage,'drn');p.designClosingLife=D.convergentOrbit.life;}}
+ p.drnCd=Math.max(0,p.drnCd-liveCooldownDt(dt));if(droneLife>0){const was=droneLife,active=Math.min(dt,was);droneLife=Math.max(0,was-dt);droneAge+=active;const D=GAME.abilities.drone;droneAngle+=active*Math.PI*2/D.orbitPeriod;droneTick+=active;if(droneTick>=D.tick){designDroneDamage(droneTick);droneTick=0;sfx('drnLaser');}if(!droneLife&&designNode('drnConvergentOrbit')){hitCircle(p.x,p.y,wallRadius(),p.drnDamage*combatScale()*D.convergentOrbit.damage,'drn');p.designClosingLife=D.convergentOrbit.life;}}
  if(autoEnabled('DRN')){p.microTick=(p.microTick||0)+dt;if(p.microTick>=GAME.abilities.drone.micro.tick){designDroneDamage(p.microTick,true);p.microTick=0;}}
  designIntercept();
 }
@@ -42,7 +42,7 @@ function resetDrone(){entryHeard=false;const d=GAME.abilities.drone,N=d.nodes;dr
 
 
 
-function deployDrone(){if(!hasWeapon('DRN')||state!=='play'||drop>0||p.drnCd>0)return false;drnAim=false;droneLife=drnOrbits()*GAME.abilities.drone.orbitPeriod;droneAge=droneAngle=droneTick=0;p.drnCd=p.drnCooldown;p.projectileNullUntil=time+GAME.abilities.drone.intercept.nullTime;designIntercept();playWeaponSound('drnLaunch');return true;}
+function deployDrone(){if(!hasWeapon('DRN')||state!=='play'||drop>0||p.drnCd>0)return false;drnAim=false;droneLife=drnOrbits()*GAME.abilities.drone.orbitPeriod;droneAge=droneAngle=droneTick=0;p.drnCd=p.drnCooldown;p.projectileNullUntil=time+GAME.abilities.drone.intercept.nullTime;designIntercept();sfx('drnDeploy');return true;}
 // Reused candidate buffer for orbit damage (it ran every tick over the whole orbit area and allocated a new array each time).
 const drnScratch=[];
 

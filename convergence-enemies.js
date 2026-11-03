@@ -30,7 +30,8 @@ function convergenceDamage(e,amount,source=damageSource,x=p.x,y=p.y){
  const bonus=(e.type===6&&key==='NAM'||(e.type===1||e.type===5)&&key==='DRN'||e.type===7&&key==='SWP')?(e.elite?1.2:1.65):1;amount*=bonus;
  amount=responseArmorDamage(e,amount,key);amount=responseProtectedDamage(e,amount,key,source);const blocking=source==='cataclysm'?null:findBlockingShield(e,x,y),guard=blocking&&key!==(blocking.response?.shieldVulnerability??GAME.response.shield.vulnerabilities[blocking.type])?blocking:null;
  if(guard){guard.shieldLastHit=time;guard.shieldFlash=.15;const pressure=amount*(key==='CLR'?8*(p.designShieldPressure||1):1);guard.shieldHP=Math.max(0,guard.shieldHP-pressure);
-  if(guard.shieldHP>0){lastShieldBlocked=true;return 0;}
+  if(guard.shieldHP>0){lastShieldBlocked=true;sfx('bulwarkHit');return 0;}
+  sfx('bulwarkBreak');
   guard.shieldBrokenUntil=time+(GAME.response.shield.broken);guard.shieldHP=0;
   addAftermath('blast',guard.x,guard.y,0,0,guard.r+28,'#9ed9dd',.4);
   if(legendRank('deltaP')&&key==='CLR'){

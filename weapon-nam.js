@@ -17,8 +17,9 @@ function drawNabIntake(){
 }
 function autoEnabled(k){return !!p?.automation?.[k];}
 function captureRingNAM(){const n=nab;if(!n||n.stage!=='vortex')return;const dt=Math.min(.1,Math.max(0,time-(n.siphonAt??time-.05)));n.siphonAt=time;if(!dt)return;
- const r=n.radius,a=Math.floor((n.b.x-r)/32),b=Math.floor((n.b.x+r)/32),c=Math.floor((n.b.y-r)/32),d=Math.floor((n.b.y+r)/32);if(!gridReady)rebuildEnemyGrid();
+ const was=n.siphoned||0,r=n.radius,a=Math.floor((n.b.x-r)/32),b=Math.floor((n.b.x+r)/32),c=Math.floor((n.b.y-r)/32),d=Math.floor((n.b.y+r)/32);if(!gridReady)rebuildEnemyGrid();
  for(let xx=a;xx<=b;xx++)for(let yy=c;yy<=d;yy++){const bucket=enemyGrid.get(xx*65536+yy);if(!bucket)continue;for(const e of bucket)if(e.hp>0&&e.emerge<=0&&(e.x-n.b.x)**2+(e.y-n.b.y)**2<=r*r)responseSiphon(e,n,dt,e.type===6);}
+ if((n.siphoned||0)>was)sfx('namSiphon');
 }
 function namExplosionRadius(n){const C=GAME.response.nam;return n.baseRadius*Math.min(C.maxExplosionScale,1+(n.siphoned||0)*C.radiusPerNVN);}
 function namExplosionDamage(n){return n.damage+(n.siphoned||0)*GAME.response.nam.damagePerNVN*n.perUnit;}
@@ -28,7 +29,7 @@ function detonateConvergenceNAM(){const n=nab;if(!n)return;captureNab();const N=
  const i=namCores.indexOf(n);if(i>=0)namCores.splice(i,1);nab=namCores[0]||null;liveVortices=namCores.filter(q=>q.stage==='vortex').length;ringCoreCount=-1;
  // Repeats start empty: previously siphoned fuel cannot be collected or credited twice.
  if(p.namMythic&&(n.cycle||0)<N.mythic.cycles)scheduleCast({type:'namRepeat',x:n.b.x,y:n.b.y,radius:n.baseRadius,auto:false,damage:n.damage,perUnit:n.perUnit,mass:0,cycle:(n.cycle||0)+1,delay:N.mythic.delay});
- shake=Math.max(shake,N.shake.manual);playWeaponSound('nabBoom');
+ shake=Math.max(shake,N.shake.manual);sfx('namDetonation',{size:Math.min(1,(n.siphoned||0)/GAME.sfx.namFullSize)});
 }
 
 function drawPilotAboveNAM(){if(!p||!liveVortices)return;let overlap=false;for(const n of namCores)if(n.stage==='vortex'&&(p.x-n.b.x)**2+(p.y-n.b.y)**2<n.radius*n.radius){overlap=true;break;}if(!overlap)return;ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.translate(W/2+viewShakeX,H/2+viewShakeY);ctx.scale(cameraZoom,cameraZoom);ctx.transform(.866,.5,-.866,.5,0,0);ctx.translate(-p.x,-p.y);drawMachine();ctx.restore();}
@@ -72,7 +73,7 @@ function castConvergenceNAM(manual=false){
   const angle=i*M.angle,r=i?Math.min(p.nabRadius*M.maxRadius,Math.sqrt(i)*p.nabRadius*M.step):0,q={x:base.x+Math.cos(angle)*r,y:base.y+Math.sin(angle)*r};
   const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d>range){q.x=p.x+dx/d*range;q.y=p.y+dy/d*range;}if(spawnNam(q,false))fired++;
  }
- if(fired){p.nabCd=p.nabCooldown;p.accretionCharge=0;ringManualCast('NAM');playWeaponSound('nabThrow');nvnPay('NAM');}
+ if(fired){p.nabCd=p.nabCooldown;p.accretionCharge=0;ringManualCast('NAM');sfx('namThrow');nvnPay('NAM');}
  return fired;
 }
 function detonateNab(){const n=nab;if(!n)return;const final=!p.namMythic||n.cycle>=GAME.abilities.nab.mythic.cycles,radius=namExplosionRadius(n),damage=namExplosionDamage(n);detonateConvergenceNAM();if(final&&designNode('namTidalWake')){const T=GAME.abilities.nab.tidalWake;hitCircle(n.b.x,n.b.y,radius*T.radius,damage*T.damage,'nab');}}

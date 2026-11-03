@@ -27,7 +27,7 @@ function designSource(){let source=null,d=Infinity;for(const h of hives.values()
 function designSpawnFinal(){
  const r={x:0,y:0,r:150,h:560,seed:.999,finalSpire:true,mega:true,designBorn:time};rocks.push(r);awakenSpire(r);designSpawningFinal=true;
  const e=spawnSiegeBoss(1,r);designSpawningFinal=false;if(!e)return false;
- designFinalBoss=e;Object.assign(e,{indivisible:true,rankName:'INDIVISIBLE',r:80,bodyScale:2.3,x:0,y:0,emerge:1,crawlDuration:3,speed:34,baseSpeed:34,designBorn:time});
+ designFinalBoss=e;sfx('indivisibleEmerge');Object.assign(e,{indivisible:true,rankName:'INDIVISIBLE',r:80,bodyScale:2.3,x:0,y:0,emerge:1,crawlDuration:3,speed:34,baseSpeed:34,designBorn:time});
  responseFreezeBoss(e);const expected=expectedDps()*(1+RESPONSE.average*GAME.response.boss.healthIntelligence);e.hp=e.maxHp=Math.max(100000,expected*35);e.shieldHP=e.shieldMax=e.maxHp*.55;e.shieldBrokenUntil=-1;e.auraRadius=240;
  const extra=[AURA.ANCHOR,AURA.FRENZY,AURA.SANCTUM,AURA.NULL];for(let i=extra.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[extra[i],extra[j]]=[extra[j],extra[i]];}let mask=AURA.INTERDICT;for(let i=0,n=Math.floor(Math.random()*4);i<n;i++)mask|=extra[i];e.auraMask=mask;e.auraKey=RING_WEAPONS[Math.floor(Math.random()*6)];rebuildAuras();floorDirty=true;pickupNotice='INDIVISIBLE / BREAK THE SHIELD';pickupNoticeUntil=elapsed+4;return true;
 }
