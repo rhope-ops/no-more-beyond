@@ -10,8 +10,10 @@ cached by the environment's setup script, and runs scripts end to end. So the cl
 hands it over; Claude Code runs it and reports in a PR.
 
 ## Environment
-- claude.ai/code, environment **NMB validation**: setup script = `tools/cloud-setup.sh` (paste the file), network
-  **Custom** = Trusted defaults + `cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `playwright.azureedge.net`.
+- claude.ai/code, environment **NMB validation**: setup script = `tools/cloud-setup.sh` (paste the file). Network
+  **Limited** with **Allow package managers**, plus the three Playwright download hosts if the dialog takes extra
+  domains (`cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `playwright.azureedge.net`); if it doesn't,
+  **Full**. "Add artifact domains" is not needed for this lane.
 - Ubuntu 24.04, repo cloned per session. One browser job at a time (`--jobs 1` where a tool has it); headless and muted.
 - Headless is software rendering: use numbers for code-change comparisons only. Tyler's Shift+B / Shift+P are the
   real-device check.

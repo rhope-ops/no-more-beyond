@@ -60,7 +60,7 @@ Finished lanes are listed in `docs/handoff-history.md`.
 - No claude.ai access: GPT cannot read or write the Card Editor, Visual Tuner, Music Desk or game artifacts, and cannot publish. Ask Claude (via Tyler) for anything there.
 
 ## Claude Code (cloud) environment
-- claude.ai/code environment "NMB validation": setup script `tools/cloud-setup.sh` (Playwright 1.63 + Chromium, ffmpeg, numpy/scipy/soundfile/numba), network Custom = Trusted + Playwright download hosts. Role, rules and report format: `docs/tasks/claude-code-instructions.md`.
+- claude.ai/code environment "NMB validation": setup script `tools/cloud-setup.sh` (Playwright 1.63 + Chromium, ffmpeg, numpy/scipy/soundfile/numba), network Limited + Allow package managers (+ Playwright download hosts if the dialog takes domains, else Full). Role, rules and report format: `docs/tasks/claude-code-instructions.md`.
 - The claude.ai session writes `docs/tasks/cc-<topic>.md` briefs and merges the resulting PRs; Claude Code never pushes to `main`.
 
 ## Tools (tools/)
