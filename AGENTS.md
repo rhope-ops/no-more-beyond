@@ -79,6 +79,8 @@ Finished lanes are listed in `docs/handoff-history.md`.
 ## Current task
 <!-- Overwrite this section at every handoff. -->
 
+**Update 2026-11-03 ~08:15 CT (Claude, visuals session 4):** Visual Tuner v4: Hierarch eye-halo (strength/size/pulse by links), Scythe flair (no sickles), thick W slab Rampart, CLR instant sector flash + ½/¾ charge ladder, angrier NAM, new Chrono effect item (proposal). Design §6/§11 updated.
+
 **Update 2026-11-03 ~07:55 CT (Claude):** GPT engineering backlog written (`docs/tasks/gpt-engineering-backlog.md`, Blocks 0–7) with project instructions (`docs/tasks/gpt-project-instructions.md`) and a question log (`docs/tasks/gpt-questions.md`). AGENTS.md trimmed 237 → about 90 lines; older handoffs are in `docs/handoff-history.md`. **GPT next:** Block 0.1.
 
 **Update 2026-11-03 ~07:40 CT (Claude, visuals session 3):** Visual Tuner v3 (same URL): slower Hierarch pulse; external NVN = NVN halo + hull fill + seam + motes; NVN shield = neon-blue silhouette outline (`shieldCol` #2f7bff); Stalker V body, Torrent uses old Stalker body, wider Monolith shield, Rampart W plate. Finding: shield blue vs violet rim is ΔE 15 under colour-blind simulation (FAIL), fine vs cyan (57). Tuner DB still empty. Next unchanged: Tyler tunes/approves -> 'sync visuals'.

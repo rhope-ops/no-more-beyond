@@ -1,5 +1,8 @@
 # Design document changelog
 
+## November 3, 2026: CLR flash, Hierarch halo, Chrono preview
+[APPROVED] (Tyler, Nov 3): CLR presentation is an instant sector-wide flash with a charge line passing ½/¾ marks; Hierarch eye-halo; Scythe sickles removed (small flair); thicker physical Rampart plate; angrier NAM. [PROPOSED] Chrono aiming presentation. §6 CLR and §11 updated.
+
 ## November 3, 2026: enemy art revisions
 [APPROVED direction] (Tyler, Nov 3): external NVN in NVN colour as a powered-up glow; NVN shield as a barely offset neon-blue outline; slower Hierarch pulse; Stalker V body; Torrent takes the old Stalker body; wider Monolith shield; Rampart W plate in front. §11 updated.
 
