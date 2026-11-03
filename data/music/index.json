@@ -15,7 +15,7 @@
       "title": "Indivisible",
       "author": "Claude",
       "role": "boss",
-      "draft": "indivisible.claude-r2.json",
+      "draft": "indivisible.claude-r3.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -24,7 +24,7 @@
       "title": "Core Collapse",
       "author": "Claude",
       "role": "run",
-      "draft": "core-collapse.claude-r1.json",
+      "draft": "core-collapse.claude-r2.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -33,7 +33,7 @@
       "title": "Kaleidoscope",
       "author": "Claude",
       "role": "run",
-      "draft": "kaleidoscope.claude-r2.json",
+      "draft": "kaleidoscope.claude-r3.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -51,7 +51,7 @@
       "title": "Redshift",
       "author": "Claude",
       "role": "run",
-      "draft": "redshift.claude-r1.json",
+      "draft": "redshift.claude-r2.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -60,7 +60,7 @@
       "title": "Heliopause",
       "author": "Claude",
       "role": "run",
-      "draft": "heliopause.claude-r1.json",
+      "draft": "heliopause.claude-r2.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -69,7 +69,7 @@
       "title": "Null Grid",
       "author": "Claude",
       "role": "run",
-      "draft": "null-grid.claude-r1.json",
+      "draft": "null-grid.claude-r2.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -78,7 +78,7 @@
       "title": "No More Beyond",
       "author": "Claude",
       "role": "menu",
-      "draft": "no-more-beyond.claude-r1.json",
+      "draft": "no-more-beyond.claude-r2.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     }

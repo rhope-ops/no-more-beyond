@@ -259,15 +259,15 @@ def indivisible():
     R = T.rules
     E0 = dict(pause=0, cards=0, emergence=0)
     win = {'boss-defeat': (0, ((0, 1), (1, .5)))}
-    song.layer('kick', 'Kick', 'Deep kick under the war drums', 1, R(modes=E0, mods=win), [('base', 0, 1, v_kick)], gainDb=0)
-    song.layer('war', 'War drums', 'Taiko ensemble on every bar; full from the CRITICAL warning', 2, R(modes=E0, mods={'boss-time': (0, step(4 / 6, .7)), **win}), [('base', 0, 1, v_war)], gainDb=-4)
+    song.layer('kick', 'Kick', 'Deep kick under the war drums', 1, R(modes=E0, mods=win), [('base', 0, 1, v_kick)], gainDb=-2)
+    song.layer('war', 'War drums', 'Taiko ensemble on every bar; full from the CRITICAL warning', 2, R(modes=E0, mods={'boss-time': (0, step(4 / 6, .7)), **win}), [('base', 0, 1, v_war)], gainDb=-6)
     song.layer('snare', 'Snare', 'Martial snare with flams and drags; enters at the first warning', 2, R(modes=E0, mods={'boss-time': (0, step(1 / 6, 0)), **win}), [('base', 0, 1, v_snare)], gainDb=-8)
-    song.layer('sub', 'Sub', 'Sub on the chord roots', 1, R(modes=dict(pause=.6, cards=.6, emergence=0)), [('base', 0, 1, v_sub)], gainDb=-1)
+    song.layer('sub', 'Sub', 'Sub on the chord roots', 1, R(modes=dict(pause=.6, cards=.6, emergence=0)), [('base', 0, 1, v_sub)], gainDb=-4)
     song.layer('ostinato', 'Strings', 'Galloping low strings; octave take for variety', 1, R(modes=E0), [('base', 0, 1, v_ostinato), ('octave', 0, 1, v_ostinato)], gainDb=-6)
-    song.layer('brass', 'Brass', 'The call (D, A, D) and power fifths; the only theme', 2, R(modes=E0), [('base', 0, 1, v_brass)], gainDb=-5)
-    song.layer('chant', 'Chant', 'Male voices in octaves holding long notes under the call', 2, R(modes=dict(pause=.8, cards=.8, emergence=0)), [('base', 0, 1, v_chant)], gainDb=-6)
+    song.layer('brass', 'Brass', 'The call (D, A, D) and power fifths; the only theme', 2, R(modes=E0), [('base', 0, 1, v_brass)], gainDb=-3.5)
+    song.layer('chant', 'Chant', 'Male voices in octaves holding long notes under the call', 2, R(modes=dict(pause=.8, cards=.8, emergence=0)), [('base', 0, 1, v_chant)], gainDb=-4.5)
     song.layer('lift', 'High brass', 'The call an octave up; from the second warning, full at SUPERCRITICAL', 2, R(modes=E0, mods={'boss-time': (0, ((0, 0), (2 / 6 - .012, 0), (2 / 6 + .012, .5), (5 / 6 - .012, .5), (5 / 6 + .012, 1), (1, 1)))}),
-               [('base', 0, 1, v_lift)], gainDb=-9)
+               [('base', 0, 1, v_lift)], gainDb=-7.5)
     song.layer('window', 'Shield broken', 'Impacts and brass stabs while the shield is down (3x damage window)', 2, R(modes=E0, mods={'boss-vulnerable': (0, ((0, 0), (1, 1)))}), [('base', 0, 1, v_window)], gainDb=-9, smoothing=.12)
     song.layer('approach', 'Approach', 'Drone, heartbeat and the NULL ping while the Needle emerges; swells as it rises', 2,
                R(modes=dict(running=0, pause=0, cards=0, chrono=0, emergence=1), mods={'boss-approach': (0, ((0, .35), (1, 1)))}), [('base', 0, 1, v_approach)], gainDb=-4, smoothing=1.5)

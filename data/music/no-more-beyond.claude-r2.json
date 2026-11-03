@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "id": "no-more-beyond",
+  "title": "No More Beyond",
+  "revision": "claude-r2",
+  "parentRevision": null,
+  "status": "draft",
+  "bpm": 84,
+  "bars": 24,
+  "sampleRate": 44100,
+  "frames": 3024000,
+  "assetBase": "../../audio/music/no-more-beyond/",
+  "layers": [
+    {
+      "id": "bed",
+      "label": "Bed",
+      "role": "Choir and dark pad over a deep drone",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -5.5,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            3600,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 1,
+          "cards": 1,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.537
+    },
+    {
+      "id": "motif",
+      "label": "Motif",
+      "role": "The \"beyond\" motif: reaches up a fifth and a seventh, echoes below, never resolves",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -9.5,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            3600,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 1,
+          "cards": 1,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.7949
+    },
+    {
+      "id": "stars",
+      "label": "Stars",
+      "role": "Sparse, softened plucks and a distant beacon",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -16.62,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            3600,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 1,
+          "cards": 1,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.97
+    }
+  ],
+  "sections": [
+    {
+      "id": "s0",
+      "startFrame": 0,
+      "endFrame": 1008000,
+      "assets": {
+        "bed": {
+          "file": "bed-0-base-6c2d95556561.opus",
+          "frames": 1008000,
+          "bytes": 286769,
+          "sha256": "6c2d955565617f2a7f75395d4df7b1146cfa2c19f922d781ae0354d57a55e9d1"
+        },
+        "motif": {
+          "file": "motif-0-base-0c0c9070e933.opus",
+          "frames": 1008000,
+          "bytes": 366950,
+          "sha256": "0c0c9070e933311aa51485fb15cb68818147a9cb020d77a14df76452c163c88d"
+        },
+        "stars": {
+          "file": "stars-0-base-b8624ba351b8.opus",
+          "frames": 1008000,
+          "bytes": 339972,
+          "sha256": "b8624ba351b8c74e3810c7dddf15fa95095a9a9ad4ed82c867df348ed49dee2d"
+        }
+      }
+    },
+    {
+      "id": "s1",
+      "startFrame": 1008000,
+      "endFrame": 2016000,
+      "assets": {
+        "bed": {
+          "file": "bed-1-base-790fea616c80.opus",
+          "frames": 1008000,
+          "bytes": 287289,
+          "sha256": "790fea616c8017ccc4bc29a8696ccbf849cac3c0675c282186b4a7fb72f69c46"
+        },
+        "motif": {
+          "file": "motif-1-base-ce09fc799493.opus",
+          "frames": 1008000,
+          "bytes": 356396,
+          "sha256": "ce09fc79949327c56656957792d92f39debd459079b28fc26bb79b46289b3809"
+        },
+        "stars": {
+          "file": "stars-1-base-355a4bf786aa.opus",
+          "frames": 1008000,
+          "bytes": 350219,
+          "sha256": "355a4bf786aa3201b9b2ce166e35e4befc11f7b10888efe3a16aa0c0ae1920b7"
+        }
+      }
+    },
+    {
+      "id": "s2",
+      "startFrame": 2016000,
+      "endFrame": 3024000,
+      "assets": {
+        "bed": {
+          "file": "bed-2-base-0f178442a660.opus",
+          "frames": 1008000,
+          "bytes": 286439,
+          "sha256": "0f178442a660ffe592b2718339cd8ca45a4594553cdacbcd5096e4d17f932fd5"
+        },
+        "motif": {
+          "file": "motif-2-base-e6015b431132.opus",
+          "frames": 1008000,
+          "bytes": 363290,
+          "sha256": "e6015b431132a448e03e363e810c5c225fd52186a38b22ad5062ba639545ce95"
+        },
+        "stars": {
+          "file": "stars-2-base-2a6c2304b12c.opus",
+          "frames": 1008000,
+          "bytes": 334907,
+          "sha256": "2a6c2304b12c3d83d4765a4558c4edf4fea5b8ad6b5f29243a018ff77fba9975"
+        }
+      }
+    }
+  ],
+  "transition": {
+    "fadeInSeconds": 1.5,
+    "fadeOutSeconds": 2.5,
+    "smoothingSeconds": 0.8,
+    "quantizeBeats": 1,
+    "deadband": 0.05,
+    "holdSeconds": 1.2
+  },
+  "author": "Claude",
+  "note": "Draft. Original composition; see docs/music/claude-tracks.md."
+}

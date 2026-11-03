@@ -131,3 +131,17 @@ Not hooked yet: SWP interception (no interception event in code), the "XXX DISAB
 | Tidal Lock r2 | Remade with techniques studied from Zimmer's "Mountains" (no notes taken): a clock tick that never stops (quarters, 8ths, 16ths in the wave), pipe organ (additive ranks with chiff), a rocking organ-flute ostinato, swells that break every 4 bars, timpani on the crests. 126 BPM, C-sharp minor; C# is held under the whole song (the locked face) and only the chords move. |
 | Indivisible r2 | Approach and intro unchanged. New male chant (unison octaves plus a fifth on long notes; own melody per section, recalled a step up in the Last Stand) replaces the choir pad and is present from the first fight bar; hero moved from supersaw to brass, heavy hero to driven low brass, rolling bass to driven cellos, so it shares no synth voices with Perihelion. Siren alarm kept for Tyler's listen. |
 Originality: all three new lines PASS against both reference melodies (longest shared interval run at or under the random 95th percentile; no pitch+rhythm match above chance).
+
+## Nov 2 late night: Tyler's second listen (rest of the music changes)
+| Track | Revision | Change |
+|---|---|---|
+| Kaleidoscope | r3 | r2 "sounds like end-credit music": now 150 BPM with full-time drums (half-time only for 4 bars of Apart), driven 16th cellos, a stabbing syncopated theme; radio voices, Apart, Burn, Star kept. |
+| Indivisible | r3 | Rebuilt from scratch: a war-like call to power. One theme (brass call on D-A-D), no counter-motifs (hero, heavy hero, foe motif, hope line and siren removed). 11 layers (was 16): kick, war drums (taiko ensemble), martial snare, sub, galloping strings, brass section, male chant (long notes only), high brass, shield-broken stabs, Approach (kept), FX. 140 BPM, D minor with a Phrygian E-flat. Escalation: snare at warning 1, high brass at 2 (half) and SUPERCRITICAL (full), war drums full at CRITICAL. |
+| Core Collapse | r2 | Own palette: industrial. Folded FM lead, grinding fifth drone instead of a chord pad, metal clank backbeat and hats, metallic arp. |
+| Redshift | r2 | Own palette: lead notes drop in pitch as they end (a source speeding away), vowel-filtered lead and pad, shakers. |
+| Heliopause | r2 | Own palette: FM bell lead, trance-gated chords. |
+| Null Grid | r2 | 180 -> 140 BPM (-22%); darker square lead with a sub octave, square pad and plucks, heavier kick. |
+| No More Beyond | r2 | Darker: E minor with a flat-five shadow, unresolved minor-major seventh ending, a low swell every 8 bars; stars sparser (35% -> 20%), an octave lower, filtered and 4 dB quieter. |
+Palettes live in `claude_song.PALETTES` (lead, pad, pluck per track; drums switch on `palette`). New synth voice: `brass_section` (4 detuned, time-offset players).
+SFX from the Desk notes: SLC blast = displaced mass ejected outward; SWP missiles shorter and muffled (modelled on the counter-missile); DRN deploy abstract (rising whine that pulses and swirls); Needle wakes = vast low horn with presence; Conclave link = detuned tones converging as a charge swells; elite spawn removed (hook, definition and sample).
+Desk: one button per 8-bar part plus a scrub bar to skip anywhere (engine.seek).

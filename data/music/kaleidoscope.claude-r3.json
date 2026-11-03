@@ -1,0 +1,1765 @@
+{
+  "schemaVersion": 1,
+  "id": "kaleidoscope",
+  "title": "Kaleidoscope",
+  "revision": "claude-r3",
+  "parentRevision": null,
+  "status": "draft",
+  "bpm": 150,
+  "bars": 48,
+  "sampleRate": 44100,
+  "frames": 3386880,
+  "assetBase": "../../audio/music/kaleidoscope/",
+  "layers": [
+    {
+      "id": "kick",
+      "label": "Kick",
+      "role": "Driving kick; half-time while the crew scatter, four-on-the-floor during re-entry",
+      "channels": 1,
+      "pan": 0.0,
+      "gainDb": -0.5,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            0.8
+          ],
+          [
+            0.3,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            0.7
+          ],
+          [
+            20,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.2917
+    },
+    {
+      "id": "snare",
+      "label": "Snare",
+      "role": "Backbeat snare with a metal tail",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -7.5,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.1,
+            0
+          ],
+          [
+            0.25,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            0
+          ],
+          [
+            30,
+            0
+          ],
+          [
+            45,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.6286
+    },
+    {
+      "id": "clicks",
+      "label": "Radio clicks",
+      "role": "Dry radio data ticks instead of hats; second pattern after 4:00",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -5.24,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            0.6
+          ],
+          [
+            0.4,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            3600,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0.5,
+          "cards": 0.5,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.97
+    },
+    {
+      "id": "debris",
+      "label": "Debris",
+      "role": "Struck hull fragments tumbling through the stereo field; kill bursts lift it",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -6.0,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.45,
+            0
+          ],
+          [
+            0.7,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            0
+          ],
+          [
+            150,
+            0
+          ],
+          [
+            210,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        },
+        "modifiers": {
+          "kills": {
+            "defaultInput": 0,
+            "curve": [
+              [
+                0,
+                0.75
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          }
+        }
+      },
+      "enabled": true,
+      "peak": 0.97
+    },
+    {
+      "id": "sub",
+      "label": "Sub",
+      "role": "Sine sub on the chord roots",
+      "channels": 1,
+      "pan": 0.0,
+      "gainDb": -2.5,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            3600,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0.7,
+          "cards": 0.7,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.202
+    },
+    {
+      "id": "drive",
+      "label": "Cello ostinato",
+      "role": "Driven cellos in 16ths; octave-leap take after 3:20",
+      "channels": 1,
+      "pan": 0.0,
+      "gainDb": -7.5,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.15,
+            0.45
+          ],
+          [
+            0.5,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            0
+          ],
+          [
+            25,
+            0
+          ],
+          [
+            55,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.4043
+    },
+    {
+      "id": "drone",
+      "label": "Strings",
+      "role": "Close string sustains; the bass falls chromatically as the crew drift apart",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -10.5,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0.7
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            3600,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 1,
+          "cards": 1,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.5865
+    },
+    {
+      "id": "sonar",
+      "label": "Sonar",
+      "role": "Pings every three eighths against the beat: the turning glass; doubles speed after 2:00",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -13.5,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            0.5
+          ],
+          [
+            0.5,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            0
+          ],
+          [
+            80,
+            0
+          ],
+          [
+            120,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0.45,
+          "cards": 0.45,
+          "chrono": 1,
+          "emergence": 1
+        },
+        "modifiers": {
+          "chrono": {
+            "defaultInput": 0,
+            "curve": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0.5
+              ]
+            ]
+          }
+        }
+      },
+      "enabled": true,
+      "peak": 0.7358
+    },
+    {
+      "id": "hook",
+      "label": "Hollis",
+      "role": "Solo cello: Hollis's theme, stabbing and climbing; phrases break off as the voices fade, then rise an octave as he burns",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -7.5,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.18,
+            0
+          ],
+          [
+            0.35,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            0
+          ],
+          [
+            40,
+            0
+          ],
+          [
+            70,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        },
+        "modifiers": {
+          "health": {
+            "defaultInput": 1,
+            "curve": [
+              [
+                0,
+                0.55
+              ],
+              [
+                0.35,
+                1
+              ]
+            ]
+          }
+        }
+      },
+      "enabled": true,
+      "peak": 0.6072
+    },
+    {
+      "id": "voices",
+      "label": "Radio voices",
+      "role": "Wordless voices answering by radio from four directions; they drop out one by one",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -9.74,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            0.4
+          ],
+          [
+            0.4,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            0.6
+          ],
+          [
+            30,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        },
+        "modifiers": {
+          "kills": {
+            "defaultInput": 0,
+            "curve": [
+              [
+                0,
+                0.7
+              ],
+              [
+                0.5,
+                1
+              ]
+            ]
+          }
+        }
+      },
+      "enabled": true,
+      "peak": 0.97,
+      "smoothingSeconds": 0.2
+    },
+    {
+      "id": "heavy",
+      "label": "Re-entry",
+      "role": "Burning octave doubling of the theme and the re-entry roar",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -11.5,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.55,
+            0
+          ],
+          [
+            0.85,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            0
+          ],
+          [
+            300,
+            0
+          ],
+          [
+            360,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        },
+        "modifiers": {
+          "kills": {
+            "defaultInput": 0,
+            "curve": [
+              [
+                0,
+                0.45
+              ],
+              [
+                0.6,
+                1
+              ]
+            ]
+          },
+          "health": {
+            "defaultInput": 1,
+            "curve": [
+              [
+                0,
+                0.3
+              ],
+              [
+                0.6,
+                0.8
+              ],
+              [
+                0.9,
+                1
+              ]
+            ]
+          }
+        }
+      },
+      "enabled": true,
+      "peak": 0.6325,
+      "smoothingSeconds": 0.18
+    },
+    {
+      "id": "tension",
+      "label": "Tension",
+      "role": "B-flat pedal and a C-flat rub; rises as health falls",
+      "channels": 1,
+      "pan": 0.0,
+      "gainDb": -10.5,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            3600,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        },
+        "modifiers": {
+          "health": {
+            "defaultInput": 1,
+            "curve": [
+              [
+                0,
+                1
+              ],
+              [
+                0.3,
+                0.85
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          }
+        }
+      },
+      "enabled": true,
+      "peak": 0.3071,
+      "smoothingSeconds": 1.0
+    },
+    {
+      "id": "chrono",
+      "label": "Chrono",
+      "role": "Distant held voices while aiming in slowed time",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -11.5,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            3600,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        },
+        "modifiers": {
+          "chrono": {
+            "defaultInput": 0,
+            "curve": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          }
+        }
+      },
+      "enabled": true,
+      "peak": 0.4925,
+      "smoothingSeconds": 0.25
+    },
+    {
+      "id": "ovr",
+      "label": "Overdrive",
+      "role": "Low drone and clock ticks during OVR",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -10.5,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            3600,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        },
+        "modifiers": {
+          "ovr": {
+            "defaultInput": 0,
+            "curve": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          }
+        }
+      },
+      "enabled": true,
+      "peak": 0.4727,
+      "smoothingSeconds": 0.25
+    },
+    {
+      "id": "fx",
+      "label": "FX",
+      "role": "Crashes, the drift-apart downlifter, re-entry riser and the falling star",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": 1.52,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            0.4
+          ],
+          [
+            0.6,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            0.5
+          ],
+          [
+            60,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.97
+    }
+  ],
+  "sections": [
+    {
+      "id": "s0",
+      "startFrame": 0,
+      "endFrame": 564480,
+      "assets": {
+        "kick": {
+          "file": "kick-0-base-60a7e04e15ab.opus",
+          "frames": 564480,
+          "bytes": 147593,
+          "sha256": "60a7e04e15ab1f8ec3ed7fd5d09a0c6b95953b336699d7b121ddd4fe0658977d"
+        },
+        "snare": {
+          "file": "snare-0-base-1d1132ead054.opus",
+          "frames": 564480,
+          "bytes": 135544,
+          "sha256": "1d1132ead054e2a02613ea28732603ec416db58c59cdedcd5a4444d256fb8fb3"
+        },
+        "clicks": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "clicks-0-base-b19db34c5d0c.opus",
+              "frames": 564480,
+              "bytes": 135640,
+              "sha256": "b19db34c5d0c98f8de009ef4a42831d33234e37187e536c1cb9e7fcbf4b42ac5"
+            },
+            {
+              "id": "scatter",
+              "file": "clicks-0-scatter-ddea53142baa.opus",
+              "frames": 564480,
+              "bytes": 132892,
+              "sha256": "ddea53142baa86a64f58db477955031b32ce3e9103f4b99595af5413ce8ff38e",
+              "minSeconds": 240
+            }
+          ]
+        },
+        "debris": {
+          "file": "debris-0-base-37267a49edfb.opus",
+          "frames": 564480,
+          "bytes": 29846,
+          "sha256": "37267a49edfb20a789e21913f233b9f859a678f7d61be09b88444654bea89b9e"
+        },
+        "sub": {
+          "file": "sub-0-base-5b85a983b338.opus",
+          "frames": 564480,
+          "bytes": 293670,
+          "sha256": "5b85a983b338e7f4a2bc6940b83063404e16aee5f73be1bacc0b8340e17f3e45"
+        },
+        "drive": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "drive-0-base-31f6934bb8d9.opus",
+              "frames": 564480,
+              "bytes": 262267,
+              "sha256": "31f6934bb8d95adf7412d6288228ebd310a1216f6a5a135d17dac312ae8d5dd9"
+            },
+            {
+              "id": "busy",
+              "file": "drive-0-busy-534a91915a5d.opus",
+              "frames": 564480,
+              "bytes": 255046,
+              "sha256": "534a91915a5dc2dc7188c97f2651aa2d3ef2caf8dd9eb6226b5e7d2e4a7bc43b",
+              "minSeconds": 200
+            }
+          ]
+        },
+        "drone": {
+          "file": "drone-0-base-0949b973cfb6.opus",
+          "frames": 564480,
+          "bytes": 156346,
+          "sha256": "0949b973cfb69d47266295528189c9d57198de06a688034bca3cb5eb1bc6a5fd"
+        },
+        "sonar": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "sonar-0-base-c78b42b22472.opus",
+              "frames": 564480,
+              "bytes": 204301,
+              "sha256": "c78b42b22472caf576f6350b7d590c7cf3e65945eb26b83aa059d3587f80212e"
+            },
+            {
+              "id": "fast",
+              "file": "sonar-0-fast-f964e087bc1a.opus",
+              "frames": 564480,
+              "bytes": 215809,
+              "sha256": "f964e087bc1a3a60eacf7a365fe677d3a2935d95e17ec43be73b24f041cf3827",
+              "minSeconds": 120
+            }
+          ]
+        },
+        "hook": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "hook-0-base-682418d71c2e.opus",
+              "frames": 564480,
+              "bytes": 48790,
+              "sha256": "682418d71c2e7eb64a071bf6279ef02b5bec227b316ab449ad65421abb95c7b6"
+            },
+            {
+              "id": "vary",
+              "file": "hook-0-vary-71a4c46c8674.opus",
+              "frames": 564480,
+              "bytes": 43620,
+              "sha256": "71a4c46c8674233f203c9be7bfbe5d68ef5e2dc7c47350f4c0364bc0de99d89b",
+              "minSeconds": 120
+            }
+          ]
+        },
+        "voices": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "voices-0-base-00a9f2270c1a.opus",
+              "frames": 564480,
+              "bytes": 35657,
+              "sha256": "00a9f2270c1a66232060190b59612e91ae223b3fdf40c99ebee3cf23dcc2b732"
+            },
+            {
+              "id": "rise",
+              "file": "voices-0-rise-5ad80cb0e74c.opus",
+              "frames": 564480,
+              "bytes": 3175,
+              "sha256": "5ad80cb0e74cb2d057a60f6467562663e7fa96953f1aa1da31aeaf311fb0d035",
+              "minSeconds": 200
+            }
+          ]
+        },
+        "heavy": {
+          "file": "heavy-0-base-6ec2829e09fe.opus",
+          "frames": 564480,
+          "bytes": 41412,
+          "sha256": "6ec2829e09fe3507fa065c5d70cff6ae35221395bcc8fac238f40836d7d8ec22"
+        },
+        "tension": {
+          "file": "tension-0-base-95230b6e030e.opus",
+          "frames": 564480,
+          "bytes": 187140,
+          "sha256": "95230b6e030e24bb7334c931decd9b00e5ba4a53c3ebbc66e38c5a34969b175a"
+        },
+        "chrono": {
+          "file": "chrono-0-base-08f3172cc7da.opus",
+          "frames": 564480,
+          "bytes": 184580,
+          "sha256": "08f3172cc7da96e8ec2482ce2cf1d9b1864ffa3579e97ead40fe4a3755ab4b8f"
+        },
+        "ovr": {
+          "file": "ovr-0-base-50b762dbe18c.opus",
+          "frames": 564480,
+          "bytes": 162385,
+          "sha256": "50b762dbe18ccdb0dc52e484647f9b88116dfa9d054e4e2161d7e0cf2756cef9"
+        },
+        "fx": {
+          "file": "fx-0-base-94b56264dd36.opus",
+          "frames": 564480,
+          "bytes": 3052,
+          "sha256": "94b56264dd365c1d72427e68105848fd9b9209c841d41aa021cc87b3b7fc304b"
+        }
+      }
+    },
+    {
+      "id": "s1",
+      "startFrame": 564480,
+      "endFrame": 1128960,
+      "assets": {
+        "kick": {
+          "file": "kick-1-base-c42f58fba179.opus",
+          "frames": 564480,
+          "bytes": 149696,
+          "sha256": "c42f58fba17919938cd21c29be46bf5a33f06d13caa03fe3375ae09953062683"
+        },
+        "snare": {
+          "file": "snare-1-base-2f3717e3ac8c.opus",
+          "frames": 564480,
+          "bytes": 135408,
+          "sha256": "2f3717e3ac8cda06c52ed630ddcb2648392701fddabb10ef99638d10ad6c3290"
+        },
+        "clicks": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "clicks-1-base-a49481af453d.opus",
+              "frames": 564480,
+              "bytes": 169531,
+              "sha256": "a49481af453d6e3b7f0f9beceb81003e0d10c1bf41630a47eb51b2fd3f09a07f"
+            },
+            {
+              "id": "scatter",
+              "file": "clicks-1-scatter-0f17f95f306b.opus",
+              "frames": 564480,
+              "bytes": 165127,
+              "sha256": "0f17f95f306bdc2ba4f5e540786b5e4cdf9decb33f1b7ae7defd7e2bccf83d93",
+              "minSeconds": 240
+            }
+          ]
+        },
+        "debris": {
+          "file": "debris-1-base-e0762d3819f8.opus",
+          "frames": 564480,
+          "bytes": 141148,
+          "sha256": "e0762d3819f87b9f5be6d0b9211c597b7328b7c74a3961a17a8126d47e8b7e20"
+        },
+        "sub": {
+          "file": "sub-1-base-35b4033d9eb2.opus",
+          "frames": 564480,
+          "bytes": 301055,
+          "sha256": "35b4033d9eb2102966d84f33af709dde92eebf8c4ce443786b063c73c6b078bf"
+        },
+        "drive": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "drive-1-base-943ffb7db0dd.opus",
+              "frames": 564480,
+              "bytes": 274351,
+              "sha256": "943ffb7db0dd315a7a254b9c2c7b86b43fb1073a03b10b63f53371cf5a6165c0"
+            },
+            {
+              "id": "busy",
+              "file": "drive-1-busy-753f9a99434e.opus",
+              "frames": 564480,
+              "bytes": 267366,
+              "sha256": "753f9a99434e770f9ca3713aa3b12f36a5f3419544d53339edf3e4e7c5e7c3ed",
+              "minSeconds": 200
+            }
+          ]
+        },
+        "drone": {
+          "file": "drone-1-base-82763b92b4d7.opus",
+          "frames": 564480,
+          "bytes": 156124,
+          "sha256": "82763b92b4d797eecd2348dc1ce9f6aa9dcf3ad1dd82a4403d547adbd0c1a10a"
+        },
+        "sonar": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "sonar-1-base-91102c98efec.opus",
+              "frames": 564480,
+              "bytes": 211824,
+              "sha256": "91102c98efec5785149b429fe445f54e9bf156f439c51c9307b6ff6869d942ad"
+            },
+            {
+              "id": "fast",
+              "file": "sonar-1-fast-c7e71a5b10b6.opus",
+              "frames": 564480,
+              "bytes": 212183,
+              "sha256": "c7e71a5b10b67584a87d681fa84f35477f4940cddb5b0c6dd912c651e3befc66",
+              "minSeconds": 120
+            }
+          ]
+        },
+        "hook": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "hook-1-base-726674cb03bb.opus",
+              "frames": 564480,
+              "bytes": 193793,
+              "sha256": "726674cb03bb7011a2e49bcb77222a6920dfb339f61b08c785842270d05100ca"
+            },
+            {
+              "id": "vary",
+              "file": "hook-1-vary-c26cc1b06ffb.opus",
+              "frames": 564480,
+              "bytes": 193369,
+              "sha256": "c26cc1b06ffb275de7b85780de2352732df12e2a013790207f64951a04a74b81",
+              "minSeconds": 120
+            }
+          ]
+        },
+        "voices": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "voices-1-base-f7ecc440cb52.opus",
+              "frames": 564480,
+              "bytes": 165901,
+              "sha256": "f7ecc440cb52c416ec30643611701750a026a58bc3bc7f83373139d04a6ae3b2"
+            },
+            {
+              "id": "rise",
+              "file": "voices-1-rise-b808f5ff0e77.opus",
+              "frames": 564480,
+              "bytes": 168008,
+              "sha256": "b808f5ff0e7732a9ea2839cbb284d4a429553768477e9f25f1043a50998fe4da",
+              "minSeconds": 200
+            }
+          ]
+        },
+        "heavy": {
+          "file": "heavy-1-base-0daa836b9055.opus",
+          "frames": 564480,
+          "bytes": 250343,
+          "sha256": "0daa836b9055020734792f4212a4ea74629023acf1ccc583484bc61ab2149753"
+        },
+        "tension": {
+          "file": "tension-1-base-e5f005851317.opus",
+          "frames": 564480,
+          "bytes": 186587,
+          "sha256": "e5f0058513178d0790599b52ede3ea64e23df43724f43fd81605fbef97ffd613"
+        },
+        "chrono": {
+          "file": "chrono-1-base-eb79f0d4c0e3.opus",
+          "frames": 564480,
+          "bytes": 188560,
+          "sha256": "eb79f0d4c0e3884f6a805f25df44e9de0af60fe02a0f223984fab68dd0fd83f5"
+        },
+        "ovr": {
+          "file": "ovr-1-base-45bc16e88256.opus",
+          "frames": 564480,
+          "bytes": 161201,
+          "sha256": "45bc16e88256eca5769324635b7e63a68c98b29fd3ddbe89ab82e3b87c91e56f"
+        },
+        "fx": {
+          "file": "fx-1-base-bf166e8bcff6.opus",
+          "frames": 564480,
+          "bytes": 68748,
+          "sha256": "bf166e8bcff67afb94fada2c6e748a2eeccac9858c3a4257f628751569d276bb"
+        }
+      }
+    },
+    {
+      "id": "s2",
+      "startFrame": 1128960,
+      "endFrame": 1693440,
+      "assets": {
+        "kick": {
+          "file": "kick-2-base-718ec08356c6.opus",
+          "frames": 564480,
+          "bytes": 149694,
+          "sha256": "718ec08356c6da0c9b3df7c2632d36bff5efecb016eea76f86b40b5033996d1f"
+        },
+        "snare": {
+          "file": "snare-2-base-97abd6dd93fc.opus",
+          "frames": 564480,
+          "bytes": 135408,
+          "sha256": "97abd6dd93fccc9bf622f46b0e5bae9ce3a6749e6daa697ec9ebfff613203580"
+        },
+        "clicks": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "clicks-2-base-527f3d9bd00e.opus",
+              "frames": 564480,
+              "bytes": 169403,
+              "sha256": "527f3d9bd00eabbdff4bdbf9422bedb522276bfc6f4e0b047f84369b7fe2112a"
+            },
+            {
+              "id": "scatter",
+              "file": "clicks-2-scatter-92a1a30e9e21.opus",
+              "frames": 564480,
+              "bytes": 170105,
+              "sha256": "92a1a30e9e21483d9480d7414b4799737ceb33bf309cca3469c4ef7e793327f9",
+              "minSeconds": 240
+            }
+          ]
+        },
+        "debris": {
+          "file": "debris-2-base-f8f34eb51cbe.opus",
+          "frames": 564480,
+          "bytes": 141871,
+          "sha256": "f8f34eb51cbe87a1dcd81bc9d2b5aa8ff7d3bb9a8db98ecb839288c7ed6a67ca"
+        },
+        "sub": {
+          "file": "sub-2-base-175f10e9bb8b.opus",
+          "frames": 564480,
+          "bytes": 301055,
+          "sha256": "175f10e9bb8bc98ea8f5e22100612e8a77f4592e313ce69fb18b0188436b1e87"
+        },
+        "drive": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "drive-2-base-a0a0f4dab152.opus",
+              "frames": 564480,
+              "bytes": 274212,
+              "sha256": "a0a0f4dab152b87db3c567945fb0395b317b500c832665f10bbc20bf3d60188e"
+            },
+            {
+              "id": "busy",
+              "file": "drive-2-busy-fa06f1d0fbc8.opus",
+              "frames": 564480,
+              "bytes": 267297,
+              "sha256": "fa06f1d0fbc83a0be3ca3416a22f1a6eb42525887d8f302654af4d34c8adc31f",
+              "minSeconds": 200
+            }
+          ]
+        },
+        "drone": {
+          "file": "drone-2-base-75af19a56968.opus",
+          "frames": 564480,
+          "bytes": 157105,
+          "sha256": "75af19a569681a4b030028443dc42a56f40c025ac6e5eef170b0068f056c2d6b"
+        },
+        "sonar": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "sonar-2-base-940cad7e524c.opus",
+              "frames": 564480,
+              "bytes": 210864,
+              "sha256": "940cad7e524cff5a0ba6a0f12bafeec9f2baf95311aa48c4c79301949b6fa186"
+            },
+            {
+              "id": "fast",
+              "file": "sonar-2-fast-590cb313f4e9.opus",
+              "frames": 564480,
+              "bytes": 211563,
+              "sha256": "590cb313f4e9a6911958e3a2eb30fe1ed5a04e46cd6c5ac5e711ecfcd6cf8634",
+              "minSeconds": 120
+            }
+          ]
+        },
+        "hook": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "hook-2-base-a45045bf50cb.opus",
+              "frames": 564480,
+              "bytes": 196721,
+              "sha256": "a45045bf50cbecbe47f1c4a75197d342abf249ad8bd7e91d27a01a73aab2998f"
+            },
+            {
+              "id": "vary",
+              "file": "hook-2-vary-bc0a93cfb68f.opus",
+              "frames": 564480,
+              "bytes": 197066,
+              "sha256": "bc0a93cfb68f87f6c396abffa94d51d6fa4c3348ee4f1a01d5573315dd0aead5",
+              "minSeconds": 120
+            }
+          ]
+        },
+        "voices": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "voices-2-base-93720b680e50.opus",
+              "frames": 564480,
+              "bytes": 186791,
+              "sha256": "93720b680e50f9714040cf5d7de8f12bad9a1ee3076584a0bec6731b30fcded0"
+            },
+            {
+              "id": "rise",
+              "file": "voices-2-rise-6ac4853bf02d.opus",
+              "frames": 564480,
+              "bytes": 189738,
+              "sha256": "6ac4853bf02d82dd97dc128f9b0f931c58df1ffaf932d1d08fcf70282b110108",
+              "minSeconds": 200
+            }
+          ]
+        },
+        "heavy": {
+          "file": "heavy-2-base-e49d3c7fe086.opus",
+          "frames": 564480,
+          "bytes": 244156,
+          "sha256": "e49d3c7fe086abc183a0c548ba7b000824fe04822bb50b0f0c9d8fc475d05446"
+        },
+        "tension": {
+          "file": "tension-2-base-c013a597e07a.opus",
+          "frames": 564480,
+          "bytes": 186585,
+          "sha256": "c013a597e07acd08910d785058d73176e8430968eedb85a0d0f948eb9e643e15"
+        },
+        "chrono": {
+          "file": "chrono-2-base-839819504312.opus",
+          "frames": 564480,
+          "bytes": 189160,
+          "sha256": "839819504312c4adf852c9266f3ecbff564e9d99aada595d072a273f2ec3e0ac"
+        },
+        "ovr": {
+          "file": "ovr-2-base-33d061ff9e4a.opus",
+          "frames": 564480,
+          "bytes": 161305,
+          "sha256": "33d061ff9e4a69405186d737bbc410fcb37b8a687fae380c64af06f56106478a"
+        },
+        "fx": {
+          "file": "fx-2-base-e2daff748b4f.opus",
+          "frames": 564480,
+          "bytes": 3052,
+          "sha256": "e2daff748b4f328b5dcdfc05f6bd4d93790c28dfe445f0d65c1386b2f1ddfe7a"
+        }
+      }
+    },
+    {
+      "id": "s3",
+      "startFrame": 1693440,
+      "endFrame": 2257920,
+      "assets": {
+        "kick": {
+          "file": "kick-3-base-962626d8d33b.opus",
+          "frames": 564480,
+          "bytes": 145287,
+          "sha256": "962626d8d33bc5fe8d721f68bfd5880e2fb7ad75873b5f03dd1cc694d9ae22c6"
+        },
+        "snare": {
+          "file": "snare-3-base-958afa48b20f.opus",
+          "frames": 564480,
+          "bytes": 136714,
+          "sha256": "958afa48b20fba0acc99459b352f769fdb22fc4dccb62a0a75274c3c7614993f"
+        },
+        "clicks": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "clicks-3-base-75e90ac123ba.opus",
+              "frames": 564480,
+              "bytes": 158005,
+              "sha256": "75e90ac123baf2b08ea840cee0d90f039ef978d9db2a76c59d0b0f71d0a6a583"
+            },
+            {
+              "id": "scatter",
+              "file": "clicks-3-scatter-a7222b315ff3.opus",
+              "frames": 564480,
+              "bytes": 144369,
+              "sha256": "a7222b315ff30a70d5ceca1e337611bfaa1273de6e922d1f23c26130fd402cbb",
+              "minSeconds": 240
+            }
+          ]
+        },
+        "debris": {
+          "file": "debris-3-base-c4dd86b1fa00.opus",
+          "frames": 564480,
+          "bytes": 142662,
+          "sha256": "c4dd86b1fa009c46503dc20dcc7a951fee4d49a2f270f51bab340046119c8472"
+        },
+        "sub": {
+          "file": "sub-3-base-ff6dc70b1441.opus",
+          "frames": 564480,
+          "bytes": 300537,
+          "sha256": "ff6dc70b14416780fb55647ccc62723937ef9bf8fbc1a2dc88805be508194783"
+        },
+        "drive": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "drive-3-base-7d5cb8807882.opus",
+              "frames": 564480,
+              "bytes": 275641,
+              "sha256": "7d5cb880788227f31b8a096129561359b1ef804e1c88c957971c5a18c4ab5d4b"
+            },
+            {
+              "id": "busy",
+              "file": "drive-3-busy-6dd42cbc0803.opus",
+              "frames": 564480,
+              "bytes": 268403,
+              "sha256": "6dd42cbc080328b3085773683b8ce376ba99c2f6d2a3688709f660bfd8fc684b",
+              "minSeconds": 200
+            }
+          ]
+        },
+        "drone": {
+          "file": "drone-3-base-c5dbc84a9b3e.opus",
+          "frames": 564480,
+          "bytes": 156768,
+          "sha256": "c5dbc84a9b3ed350935b474b0a56279eb90640bf15f05c070d7bc6ccbff1d389"
+        },
+        "sonar": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "sonar-3-base-effe6128aa7c.opus",
+              "frames": 564480,
+              "bytes": 209278,
+              "sha256": "effe6128aa7cb1c985d7dcdc460de8181c3684a5cc398986242554b38d48244c"
+            },
+            {
+              "id": "fast",
+              "file": "sonar-3-fast-67c008a322da.opus",
+              "frames": 564480,
+              "bytes": 216174,
+              "sha256": "67c008a322daba56428ac2696ac05c62748dfcab811455cb17bbcc5f586cc65f",
+              "minSeconds": 120
+            }
+          ]
+        },
+        "hook": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "hook-3-base-65a65fcbea16.opus",
+              "frames": 564480,
+              "bytes": 195750,
+              "sha256": "65a65fcbea1684560b4a744fc81400561db140f5f90f6cfaa99418bf573c416f"
+            },
+            {
+              "id": "vary",
+              "file": "hook-3-vary-43646db09fb7.opus",
+              "frames": 564480,
+              "bytes": 194897,
+              "sha256": "43646db09fb78bbdb7abdda9cf15ffb2ff95b29867f9c4ca297575675da20599",
+              "minSeconds": 120
+            }
+          ]
+        },
+        "voices": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "voices-3-base-304fabde7b9b.opus",
+              "frames": 564480,
+              "bytes": 184513,
+              "sha256": "304fabde7b9b0272fe45d7a60dfa2780d6e7c056e7c0b194ab0a6f8d5067c135"
+            },
+            {
+              "id": "rise",
+              "file": "voices-3-rise-98d9af43c2e2.opus",
+              "frames": 564480,
+              "bytes": 140574,
+              "sha256": "98d9af43c2e21317bda70eb460a8b2b72491f3b0c1ee930f6b94aca81acedc81",
+              "minSeconds": 200
+            }
+          ]
+        },
+        "heavy": {
+          "file": "heavy-3-base-98ad8b484cbd.opus",
+          "frames": 564480,
+          "bytes": 40286,
+          "sha256": "98ad8b484cbdf7c154c5dbc8449021f7cc671f65d8ebe0af25a52479dad590fd"
+        },
+        "tension": {
+          "file": "tension-3-base-89e4c7314b85.opus",
+          "frames": 564480,
+          "bytes": 186586,
+          "sha256": "89e4c7314b85a4f4437bf8d7a356bebfcd363f42de58caaafdf8c572234168e3"
+        },
+        "chrono": {
+          "file": "chrono-3-base-d09d15da7595.opus",
+          "frames": 564480,
+          "bytes": 186131,
+          "sha256": "d09d15da75952e3f48167e6398c3698b07b8deadd310804bc554bce21f2fd9aa"
+        },
+        "ovr": {
+          "file": "ovr-3-base-cb8e08731428.opus",
+          "frames": 564480,
+          "bytes": 161548,
+          "sha256": "cb8e08731428e19f8f5753cf39ca3ecf20b928f18c212dc7ab5e2df8a32bb64b"
+        },
+        "fx": {
+          "file": "fx-3-base-92ca87cd3e65.opus",
+          "frames": 564480,
+          "bytes": 93878,
+          "sha256": "92ca87cd3e6508a88e0d27a6e4ec764b0c53d4f0517a8d8eb35e9d7d1385626a"
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "startFrame": 2257920,
+      "endFrame": 2822400,
+      "assets": {
+        "kick": {
+          "file": "kick-4-base-ce084b9e4e71.opus",
+          "frames": 564480,
+          "bytes": 147903,
+          "sha256": "ce084b9e4e71f4cb3473413ab0a8b161a2148c9d23bd85acc0c13a26e3db5057"
+        },
+        "snare": {
+          "file": "snare-4-base-1009b1639200.opus",
+          "frames": 564480,
+          "bytes": 136714,
+          "sha256": "1009b1639200c10b88be26d9f19d53db61fb6dc5acba5213b60a1eb441639c2f"
+        },
+        "clicks": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "clicks-4-base-486f0c459122.opus",
+              "frames": 564480,
+              "bytes": 179898,
+              "sha256": "486f0c459122bb58714d9aa428abd97beff53b61e47c0d129c8688ffee3a4b0c"
+            },
+            {
+              "id": "scatter",
+              "file": "clicks-4-scatter-2b0a496af14f.opus",
+              "frames": 564480,
+              "bytes": 178663,
+              "sha256": "2b0a496af14f4072c679827e155bb1b06034bf63ee7e0ba2455b726c2efd6864",
+              "minSeconds": 240
+            }
+          ]
+        },
+        "debris": {
+          "file": "debris-4-base-3eac798e26a8.opus",
+          "frames": 564480,
+          "bytes": 142352,
+          "sha256": "3eac798e26a87435dad2f02dd41ab5d1783ebddf24d89894c684c9a3cd809240"
+        },
+        "sub": {
+          "file": "sub-4-base-fd3f64a177a5.opus",
+          "frames": 564480,
+          "bytes": 304775,
+          "sha256": "fd3f64a177a557ffc5bd80deb15f6528fb6eaa534c8cfa2a70607b9bc46d5c3c"
+        },
+        "drive": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "drive-4-base-5b9920603603.opus",
+              "frames": 564480,
+              "bytes": 285436,
+              "sha256": "5b9920603603abb1dcecb55936a6829aa21703492bde6d4542ceb359a8ef52fb"
+            },
+            {
+              "id": "busy",
+              "file": "drive-4-busy-4fb99b520f79.opus",
+              "frames": 564480,
+              "bytes": 280741,
+              "sha256": "4fb99b520f795c194c4291dc889ba35129c79cf499348eb6ce1c8867606bb9e3",
+              "minSeconds": 200
+            }
+          ]
+        },
+        "drone": {
+          "file": "drone-4-base-eb3786b08ee1.opus",
+          "frames": 564480,
+          "bytes": 153973,
+          "sha256": "eb3786b08ee1208115ad2cdf142c4e8032ca7ec2c37d49663563fb6ea83da4f7"
+        },
+        "sonar": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "sonar-4-base-eb82ac08a492.opus",
+              "frames": 564480,
+              "bytes": 206034,
+              "sha256": "eb82ac08a49248487e30ca9b92cd9df5c4c8acbf9c2a01eb736abf1849ed1e03"
+            },
+            {
+              "id": "fast",
+              "file": "sonar-4-fast-e8f7b8e98c39.opus",
+              "frames": 564480,
+              "bytes": 210527,
+              "sha256": "e8f7b8e98c394c519b8ad5907bd26c8899681e3c1e0b457fbedbe585a8423a27",
+              "minSeconds": 120
+            }
+          ]
+        },
+        "hook": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "hook-4-base-ea53ff39691d.opus",
+              "frames": 564480,
+              "bytes": 27224,
+              "sha256": "ea53ff39691dcd66cd3f3fa5cfef014eddf38d0d244b542de13b46951e2eb6cf"
+            },
+            {
+              "id": "vary",
+              "file": "hook-4-vary-a365b20284cc.opus",
+              "frames": 564480,
+              "bytes": 25833,
+              "sha256": "a365b20284cc368e9f2557ac840d46ccf9e61db2d19d301e44d77b352edd5a74",
+              "minSeconds": 120
+            }
+          ]
+        },
+        "voices": {
+          "file": "voices-4-base-b48c3f6094ba.opus",
+          "frames": 564480,
+          "bytes": 4294,
+          "sha256": "b48c3f6094ba007a33054e9a69d9662dcfe420b76259e55882858d4951da03ec"
+        },
+        "heavy": {
+          "file": "heavy-4-base-89f1a34b80a7.opus",
+          "frames": 564480,
+          "bytes": 138296,
+          "sha256": "89f1a34b80a77bd95eedfaecdda2ed7633b0efd0fea24e2b1c2d4a819a342d37"
+        },
+        "tension": {
+          "file": "tension-4-base-c0afa5e583f8.opus",
+          "frames": 564480,
+          "bytes": 186580,
+          "sha256": "c0afa5e583f813b888cffef6874df34f5b78ef7791b1e24edfa7a8bcdaeead31"
+        },
+        "chrono": {
+          "file": "chrono-4-base-adc981185b7b.opus",
+          "frames": 564480,
+          "bytes": 177086,
+          "sha256": "adc981185b7b46ddffe441ec063535ca0490586b4dca05139e54a0e5269bc8d6"
+        },
+        "ovr": {
+          "file": "ovr-4-base-92869bc623d0.opus",
+          "frames": 564480,
+          "bytes": 161590,
+          "sha256": "92869bc623d0bb0ac0019dba25aea8671f7f0b189d1fee7b25e5e220f75ee777"
+        },
+        "fx": {
+          "file": "fx-4-base-9409cf6d0362.opus",
+          "frames": 564480,
+          "bytes": 40299,
+          "sha256": "9409cf6d03625333401beef612d4bc918349848a302fb334879a081b88a8ae0e"
+        }
+      }
+    },
+    {
+      "id": "s5",
+      "startFrame": 2822400,
+      "endFrame": 3386880,
+      "assets": {
+        "kick": {
+          "file": "kick-5-base-e45d8c3cda60.opus",
+          "frames": 564480,
+          "bytes": 149757,
+          "sha256": "e45d8c3cda60e9c589d7338e1a4b8e29730d777af743813bd02ba4e5687e82f1"
+        },
+        "snare": {
+          "file": "snare-5-base-b087065e205a.opus",
+          "frames": 564480,
+          "bytes": 135409,
+          "sha256": "b087065e205ad1ddae965ad9e9e9afe667ebe08938100d69bb12e5e3a6cd165d"
+        },
+        "clicks": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "clicks-5-base-5ea811f49c4f.opus",
+              "frames": 564480,
+              "bytes": 164938,
+              "sha256": "5ea811f49c4f5349d39d359d766749267e8cdb87a56425deff14b151a390bc66"
+            },
+            {
+              "id": "scatter",
+              "file": "clicks-5-scatter-40647faad3e2.opus",
+              "frames": 564480,
+              "bytes": 166627,
+              "sha256": "40647faad3e2ac07e8044589bf028cc164c40ff9372471af6b558a01d889d82a",
+              "minSeconds": 240
+            }
+          ]
+        },
+        "debris": {
+          "file": "debris-5-base-e2b325d92c38.opus",
+          "frames": 564480,
+          "bytes": 142534,
+          "sha256": "e2b325d92c38f953ae9afda0f53f5409c4cc678ae475732a200fef81407b466a"
+        },
+        "sub": {
+          "file": "sub-5-base-33bcb73f4125.opus",
+          "frames": 564480,
+          "bytes": 300966,
+          "sha256": "33bcb73f4125d28ca402cec3115fc596c64ff7066c02ce96c26c21799188f52d"
+        },
+        "drive": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "drive-5-base-37b26d3287f5.opus",
+              "frames": 564480,
+              "bytes": 274054,
+              "sha256": "37b26d3287f503271a9d3d923957b785eb509df7196a428f954e2f8de91f482d"
+            },
+            {
+              "id": "busy",
+              "file": "drive-5-busy-03d97f8756cb.opus",
+              "frames": 564480,
+              "bytes": 267048,
+              "sha256": "03d97f8756cbbdce12710fb1324e08d78a647da577eed349665f84016ca41bdf",
+              "minSeconds": 200
+            }
+          ]
+        },
+        "drone": {
+          "file": "drone-5-base-770f719cbf83.opus",
+          "frames": 564480,
+          "bytes": 156642,
+          "sha256": "770f719cbf8356900b35f72fd75956168a1ae51aca974ca6cc220f91f854c556"
+        },
+        "sonar": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "sonar-5-base-4cdf7f1048bd.opus",
+              "frames": 564480,
+              "bytes": 212047,
+              "sha256": "4cdf7f1048bdd7cff94cf2a621d7afc3b276d43e034eb870d18d1c6c131d1972"
+            },
+            {
+              "id": "fast",
+              "file": "sonar-5-fast-9a14ba40deda.opus",
+              "frames": 564480,
+              "bytes": 215951,
+              "sha256": "9a14ba40dedac624ea41041e86d5f5c90b9839b45f718957e1d072312fa7b8ab",
+              "minSeconds": 120
+            }
+          ]
+        },
+        "hook": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "hook-5-base-faa718978df8.opus",
+              "frames": 564480,
+              "bytes": 200968,
+              "sha256": "faa718978df80bfb80100fd2b1eda501eb7214b6d5175fe5b472d4295c077032"
+            },
+            {
+              "id": "vary",
+              "file": "hook-5-vary-bbb6811a5288.opus",
+              "frames": 564480,
+              "bytes": 200193,
+              "sha256": "bbb6811a5288cc413a47a2e4b4a9132574c2cb2c621df445dc53c10ba34f8eb2",
+              "minSeconds": 120
+            }
+          ]
+        },
+        "voices": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "voices-5-base-8a6da27005c8.opus",
+              "frames": 564480,
+              "bytes": 157112,
+              "sha256": "8a6da27005c80f914017074e02e299bd24a783e26eae96f658dd52741d87399f"
+            },
+            {
+              "id": "rise",
+              "file": "voices-5-rise-93311a39e157.opus",
+              "frames": 564480,
+              "bytes": 159351,
+              "sha256": "93311a39e15761db2110844f48cc7aab25c128e27bddfea325b991501e2d9f3b",
+              "minSeconds": 200
+            }
+          ]
+        },
+        "heavy": {
+          "file": "heavy-5-base-d84b1b2f988e.opus",
+          "frames": 564480,
+          "bytes": 193459,
+          "sha256": "d84b1b2f988e8246deccad18816ab3c24a10ab5e64ffd65627b8e495a1b3448b"
+        },
+        "tension": {
+          "file": "tension-5-base-786f5d06017e.opus",
+          "frames": 564480,
+          "bytes": 186588,
+          "sha256": "786f5d06017e82a60abb3adfd6f166ef34bcd5817826a11e04d0e2648e4f39df"
+        },
+        "chrono": {
+          "file": "chrono-5-base-18c82e0d20fe.opus",
+          "frames": 564480,
+          "bytes": 188889,
+          "sha256": "18c82e0d20fed39e9e348e0421307a62f78b97010299036cf4fbe869a982cfe1"
+        },
+        "ovr": {
+          "file": "ovr-5-base-f186f45c9232.opus",
+          "frames": 564480,
+          "bytes": 160382,
+          "sha256": "f186f45c923201ec7b2b996105f57fd990c04f887e91cc38ddf3bd49a09a6750"
+        },
+        "fx": {
+          "file": "fx-5-base-9e82d3b79bb7.opus",
+          "frames": 564480,
+          "bytes": 91803,
+          "sha256": "9e82d3b79bb701a73034cac5efb03088331880d4b53dd845db8dd9db371faf1d"
+        }
+      }
+    }
+  ],
+  "transition": {
+    "fadeInSeconds": 1.5,
+    "fadeOutSeconds": 2.5,
+    "smoothingSeconds": 0.8,
+    "quantizeBeats": 1,
+    "deadband": 0.05,
+    "holdSeconds": 1.2
+  },
+  "author": "Claude",
+  "note": "Draft. Original composition; see docs/music/claude-tracks.md."
+}
