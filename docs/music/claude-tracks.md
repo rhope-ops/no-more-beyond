@@ -116,3 +116,18 @@ Method: hybrid (Tyler). `system-sfx.js` replaced `synthesizeSound`/`warmSounds`/
 
 Limits (`GAME.sfx`): voices weapon 10, hit 6, blast 4, enemy 6, death 6, alert 2, UI 3; triggers per frame 3/2/1/2/2/1/2; per-sound retrigger gaps. BMR and BMR hits: level / sqrt(1 + rate/10) and a bus high-pass 60 -> 380 Hz with fire rate. Variation uses its own RNG, so gameplay random numbers are unchanged with sound on (equiv EQUIVALENT).
 Not hooked yet: SWP interception (no interception event in code), the "XXX DISABLED" copy (pending the alert revision; the sound fires for any critical containing DISABLED), tap-Space DSH (not built).
+
+## Nov 2 night: Tyler's 23 notes (session 4)
+**SFX rework** (all in `system-sfx.js`, recipes in `tools/music/claude_sfx.py`; 50 samples, 648 KB):
+- CHRONO: one shared aim sound for every aiming skill: in (a chord tape-stops while two heartbeats stretch apart), a looping near-still hold, out. `sfxTick()` (main frame) plays it on `chronoActive()` changes. Replaces SLC aim.
+- Remade: BMR (inharmonic energy zap that never forms a chord when dense) and hit, SLC release (heavier), SWP (three jet screams roaring away; `swpCounter` weaker version, unhooked), NAM throw (mortar tube, clank, rush), NAM siphon (soft drain at most every 0.35 s, was ticks up to ~14/s), DRN deploy (rotors and a howling wind), DRN laser/sniper (thick beam, railgun crack), OVR activate (the bubble forming), elite spawn (rumble).
+- Deaths: one shared glass shatter for every ordinary enemy; `deathElite` for elites and Hierarch brains (`e.brain`); `deathBoss` built from the old giant explosion. Per-type and giant deaths removed.
+- Removed: OVR bubble, level up, card reveal, SWP interception. Added: card hover, one-note weapon READY (hud-ring `notice(...,'ready')`), four hover proposals (`GAME.sfx.hover`, default hoverGlass). `GAME.sfx.ui:false` turns off the game's UI listeners (the Music Desk does).
+
+**Music r2 (first batch, Tyler chose these three first):**
+| Track | Change |
+|---|---|
+| Kaleidoscope r2 | Remade for Bradbury's story, bespoke builder (not `run_track`). 128 BPM half-time, E-flat minor. Solo cello = Hollis; wordless radio voices (male formant voice through a helmet-radio filter, squelch on key-up) answer from four directions and drop out one per chord in Apart while the bass falls chromatically; Burn = re-entry over a B-flat pedal (four-on-the-floor, roar); Star = G-flat major, theme an octave up, a falling-star streak. Radio clicks replace hats; tumbling hull debris replaces the break. |
+| Tidal Lock r2 | Remade with techniques studied from Zimmer's "Mountains" (no notes taken): a clock tick that never stops (quarters, 8ths, 16ths in the wave), pipe organ (additive ranks with chiff), a rocking organ-flute ostinato, swells that break every 4 bars, timpani on the crests. 126 BPM, C-sharp minor; C# is held under the whole song (the locked face) and only the chords move. |
+| Indivisible r2 | Approach and intro unchanged. New male chant (unison octaves plus a fifth on long notes; own melody per section, recalled a step up in the Last Stand) replaces the choir pad and is present from the first fight bar; hero moved from supersaw to brass, heavy hero to driven low brass, rolling bass to driven cellos, so it shares no synth voices with Perihelion. Siren alarm kept for Tyler's listen. |
+Originality: all three new lines PASS against both reference melodies (longest shared interval run at or under the random 95th percentile; no pitch+rhythm match above chance).
