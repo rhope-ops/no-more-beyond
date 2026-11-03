@@ -1,0 +1,87 @@
+/* Menus (start screen, Skills chrome, History, Settings, Pause, Results, Card texts): Tactical Neon pass, Nov 3 (Claude).
+   Owner of the menu look from v53 on. Loaded after the legacy sheets (ring/flourish/progression/moon/memory/...), whose
+   menu rules it overrides; fold those into this file when they are consolidated. Rules: design.md §13 Title screen
+   (all caps, NMB), docs/art-style.md (cyan = what you act on, Omniversal white = Echoes, vermilion = destructive only,
+   edges over fills, 45-degree clipped corners). No gameplay-frame work: menus only. */
+:root{--mn-sys:#41e6ff;--mn-glow:rgba(65,230,255,.14);--mn-text:#dfe5e8;--mn-dim:#8f989e;--mn-faint:#5d666c;
+  --mn-line:rgba(223,229,232,.16);--mn-line-hi:rgba(223,229,232,.34);--mn-echo:#f6fbff;--mn-danger:#ff4d1f;--mn-plate:rgba(10,13,16,.78)}
+
+/* 1. All caps everywhere in menus (design §13; the opening cinematic is the only exception) */
+#menu,#skills-screen,#history-screen,#settings-screen,#paused,#end,#card-text-catalog,#menu small,#menu .menu-nav button small{text-transform:uppercase!important}
+#menu .menu-copy,#skills-screen p,#history-screen p,#settings-screen p,#end p{letter-spacing:.08em}
+
+/* 2. Buttons: transparent plates with a 1 px edge and a clipped corner; cyan marks the primary action */
+#menu .menu-nav button,#skills-screen button:not(.astral-node),#history-screen button,#settings-screen button.secondary,#paused button,#end button,#card-text-catalog button{
+  --mn-edge:var(--mn-line-hi);--mn-bg:transparent;
+  background:linear-gradient(225deg,transparent 5.8px,var(--mn-edge) 5.8px 7px,transparent 7px) top right/13px 13px no-repeat,var(--mn-bg)!important;border:1px solid var(--mn-line-hi)!important;color:var(--mn-text)!important;box-shadow:none!important;text-shadow:none!important;
+  clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%);transition:border-color .12s,background-color .12s,color .12s}
+#menu .menu-nav button:hover,#menu .menu-nav button:focus-visible,#skills-screen button:not(.astral-node):hover,#skills-screen button:not(.astral-node):focus-visible,#history-screen button:hover,#history-screen button:focus-visible,
+#settings-screen button.secondary:hover,#settings-screen button.secondary:focus-visible,#paused button:hover,#paused button:focus-visible,#end button:hover,#end button:focus-visible,#card-text-catalog button:hover{
+  --mn-edge:var(--mn-sys);--mn-bg:var(--mn-glow);border-color:var(--mn-sys)!important;color:#fff!important}
+#menu .menu-nav button.primary,#paused button.primary,#end button.primary,#skills-screen #buy-skill{--mn-edge:var(--mn-sys);border-color:var(--mn-sys)!important;color:var(--mn-sys)!important}
+#menu .menu-nav button.primary small{color:rgba(65,230,255,.75)!important}
+#menu .menu-nav button small{color:var(--mn-dim)!important;letter-spacing:.12em}
+#menu .menu-nav button.primary:hover,#paused button.primary:hover,#end button.primary:hover,#skills-screen #buy-skill:hover{--mn-bg:rgba(65,230,255,.2);color:#fff!important}
+#skills-screen #buy-skill:disabled{opacity:.4;--mn-edge:var(--mn-line);--mn-bg:transparent;border-color:var(--mn-line)!important;color:var(--mn-dim)!important}
+#skills-screen #reset-skills:hover,#paused #retire:hover{--mn-edge:var(--mn-danger);--mn-bg:rgba(255,77,31,.12);border-color:var(--mn-danger)!important}
+#menu button:focus-visible,#skills-screen button:not(.astral-node):focus-visible,#history-screen button:focus-visible,#settings-screen :focus-visible,#paused button:focus-visible,#end button:focus-visible{outline:1.5px solid var(--mn-sys);outline-offset:3px}
+#menu .menu-nav button::before{display:none}
+/* the injected fifth entry (card texts) matches the four above it */
+#menu .menu-nav button:not([id]){min-height:70px;color:var(--mn-dim)!important}
+
+/* 3. Start screen */
+#menu h1,#menu h1 span{color:#eef3f5!important;text-shadow:none!important}
+#menu .menu-copy{color:var(--mn-dim)!important;border-left-color:var(--mn-line-hi)!important;font-size:14px;line-height:1.8}
+#menu .panel>.eyebrow::before{background:var(--mn-sys);box-shadow:0 0 8px rgba(65,230,255,.45)}
+#menu .eyebrow{color:var(--mn-dim)!important}
+#menu .menu-meta{border-top-color:var(--mn-line)!important}
+#menu #echo-balance{color:var(--mn-echo)!important;font-size:18px!important;font-weight:600;letter-spacing:.14em}
+#menu #save-state{color:var(--mn-faint)!important}
+#menu .menu-legend{display:grid;grid-template-columns:repeat(4,max-content);gap:9px 26px;margin-top:18px;font:500 12px/1 NMB;letter-spacing:.12em;color:var(--mn-dim)}
+#menu .menu-legend span{display:flex;align-items:center;gap:8px}
+#menu .menu-legend kbd{font:600 11px/1 NMB;border:1px solid var(--mn-line-hi);padding:3px 5px;color:var(--mn-text);min-width:20px;text-align:center}
+#menu .menu-rules{margin:16px 0 0;font:500 12px/1.8 NMB;color:var(--mn-faint);letter-spacing:.1em;max-width:62ch}
+
+/* 4. Sub-screen headers */
+#skills-screen h2,#history-screen h2,#settings-screen h2{letter-spacing:.1em!important;font-weight:600}
+#history-screen .panel,#settings-screen .panel{background:var(--mn-plate)!important}
+
+/* 5. History: visible active tab, readable rows, an empty state that leads somewhere */
+#history-screen .panel{align-self:start;margin-top:8vh}
+#history-screen .history-tabs{display:inline-flex;gap:0;border:1px solid var(--mn-line)}
+#history-screen .history-tabs button{clip-path:none!important;border:0!important;--mn-edge:transparent}
+#history-screen .history-tabs button.active{--mn-bg:var(--mn-glow);color:var(--mn-sys)!important}
+#history-screen #history-empty{color:var(--mn-dim)!important;border:1px dashed var(--mn-line);padding:22px 20px;letter-spacing:.12em}
+#history-screen .history-row{font-variant-numeric:tabular-nums;border-bottom:1px solid rgba(223,229,232,.07);letter-spacing:.1em}
+#history-screen .history-row:hover{background:rgba(65,230,255,.05)}
+
+/* 6. Settings: switches instead of browser checkboxes, tick-ruler sliders, a dark select */
+#settings-screen .settings-row{border-bottom-color:rgba(223,229,232,.08)!important;letter-spacing:.08em}
+#settings-screen input[type=checkbox]{-webkit-appearance:none;appearance:none;width:64px;height:24px;margin:0;border:1px solid var(--mn-line-hi);background:
+  linear-gradient(90deg,transparent 50%,rgba(255,255,255,.06) 50%);cursor:pointer;position:relative;flex:none}
+#settings-screen input[type=checkbox]::after{content:'OFF';position:absolute;inset:0 0 0 50%;display:grid;place-items:center;font:600 10px/1 NMB;letter-spacing:.14em;color:var(--mn-text)}
+#settings-screen input[type=checkbox]::before{content:'ON';position:absolute;inset:0 50% 0 0;display:grid;place-items:center;font:600 10px/1 NMB;letter-spacing:.14em;color:var(--mn-faint)}
+#settings-screen input[type=checkbox]:checked{background:linear-gradient(90deg,var(--mn-glow) 50%,transparent 50%);border-color:rgba(65,230,255,.6)}
+#settings-screen input[type=checkbox]:checked::before{color:var(--mn-sys)}
+#settings-screen input[type=checkbox]:checked::after{color:var(--mn-faint)}
+#settings-screen input[type=range]{-webkit-appearance:none;appearance:none;width:200px;height:20px;background:
+  repeating-linear-gradient(90deg,rgba(223,229,232,.35) 0 1px,transparent 1px 10%) 0 100%/100% 5px no-repeat,
+  linear-gradient(rgba(223,229,232,.2),rgba(223,229,232,.2)) 0 50%/100% 1px no-repeat;cursor:pointer;accent-color:var(--mn-sys)}
+#settings-screen input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:20px;border:0;background:var(--mn-sys);clip-path:polygon(50% 100%,0 55%,0 0,100% 0,100% 55%)}
+#settings-screen input[type=range]::-moz-range-thumb{width:10px;height:20px;border:0;border-radius:0;background:var(--mn-sys)}
+#settings-screen select{background:#0d1114!important;color:var(--mn-text)!important;border:1px solid var(--mn-line-hi)!important;text-transform:uppercase;letter-spacing:.1em;border-radius:0}
+#settings-screen .swarm-setting{border-color:var(--mn-line)!important;border-top-color:var(--mn-sys)!important;background:transparent!important}
+#settings-screen #setting-upgrade-key{border-color:var(--mn-sys)!important;color:var(--mn-sys)!important}
+
+/* 7. Skill tree chrome: the apex keeps Omniversal white (gold-on-purple read as red-brown next to danger) */
+#skills-screen .astral-node.apex{border-color:var(--mn-echo)!important;background:#11161a!important;box-shadow:0 0 18px rgba(246,251,255,.12)!important}
+#skills-screen .astral-node.apex.owned,#skills-screen .astral-node.apex.bought{background:var(--mn-echo)!important}
+
+/* 8. Pause and results */
+#paused .panel,#end .panel{background:var(--mn-plate)!important;border-color:var(--mn-line)!important}
+#paused .eyebrow,#end .eyebrow{color:var(--mn-sys)!important;letter-spacing:.24em}
+#end .result-echoes strong{color:var(--mn-echo)!important}
+#end .result-echoes span,#end .result-wallet{color:var(--mn-echo)!important;letter-spacing:.18em}
+#end .result-stats dd,#end .result-ledger{font-variant-numeric:tabular-nums}
+
+@media (prefers-reduced-motion:reduce){#menu *,#paused *,#end *{transition:none!important}}
