@@ -70,6 +70,11 @@ Finished lanes are listed in `docs/handoff-history.md`.
 | deadcode.py | Remove unreferenced functions |
 | codemap.py | Regenerate CODEMAP.md tables after moving code |
 | sync_cards.py | Card Editor sync (see CLAUDE.md "Card sync") |
+| equiv_scenarios.py | Seeded scenario comparison (saves, bosses, finale, cards, OVR, draw) against another commit |
+| drawprof.py | Per-draw-function cost, sim/draw, population mix and terrain bakes for any bench scenario; `--view WxH@dpr`, `--root` for another checkout, `--cpu` for a sampling profile |
+| screens.py | Screenshots of the start screen and every sub-screen (or a `previews/*.html` page with `--preview`) |
+| music/mixlive.py | In-game music vs SFX loudness (dB RMS), idle and while BMR fires; target music about +2 dB over effects |
+| music/mixcheck.py | Offline music-manifest loudness and spectrum per game state |
 
 ## Limits of this environment
 - Pushing tags and editing GitHub releases is blocked; the user does those.
