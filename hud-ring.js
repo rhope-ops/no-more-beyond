@@ -58,7 +58,7 @@ function readState(){
    o=liveOVR,O=GAME.abilities.overdrive,
    charge=o.active?Math.max(0,1-o.elapsed/o.capacity):o.ready?1:Math.min(1,o.recharge/(o.capacity*O.rechargeRatio)),speed=liveWorldSpeed();
   const slcMax=Math.max(1,p.sliceMaxCharges||1),slc=Math.min(slcMax,p.sliceCharges||0),slcPart=slc<slcMax?Math.max(0,Math.min(1,1-(p.sliceRecharge||0)/Math.max(.01,p.dashCooldown||1))):0;
-  return{vit:Math.max(0,p.hp),vMax,shield,shieldMax,nvn:p.nvn||0,nvnMax:NVN.capacity,level,xp:Math.min(1,xp/Math.max(1,need)),slc,slcMax,slcPart,
+  return{vit:Math.max(0,p.hp),vMax,shield,shieldMax,nvn:p.nvn||0,nvnMax:NVN.capacity,level,xp:Math.min(1,xp/Math.max(1,need)),slc,slcMax,slcPart,slcLeft:Math.max(0,p.sliceRecharge||p.dashCooldown||0),slcSec:Math.max(0,p.dashCooldown||0),
    ovr:{active:o.active,ready:o.ready,charge,speed,cap:o.capacity,left:o.active?o.capacity-o.elapsed:0}}}
 function phaseInfo(){const t=roundElapsed(),names=GAME.hud.phases;let i=0;while(i<names.length-1&&t>=names[i+1][0])i++;return{index:i,name:names[i][1]}}
 const ROMAN=['I','II','III','IV','V','VI'];
@@ -86,6 +86,13 @@ function detect(st){
 let runCounter=0,lastP=null;function runId(){if(p!==lastP){lastP=p;runCounter++}return runCounter}
 
 /* ---------- ring ---------- */
+// SLC label (restores the v37-v53 SVG HUD readout): one slot per charge, nearest charge first.
+// A stored charge reads SLC (first slot) or RDY; a recharging one reads its seconds to ready, X.XX.
+// Charges recover in series, so a queued charge adds one full recharge per charge ahead of it.
+// 1 charge: SLC 1.84 -> SLC RDY. 2 charges: 1.84 3.84 -> SLC 1.84 -> SLC RDY.
+function slcLabel(st){if(st.slc>=st.slcMax)return'SLC RDY';const out=[];
+  for(let i=0;i<st.slcMax;i++)out.push(i<st.slc?(i?'RDY':'SLC'):(st.slcLeft+(i-st.slc)*st.slcSec).toFixed(2));
+  if(st.slcMax===1)out.unshift('SLC');return out.join(' ')}
 function drawRing(st,sx,sy){
   const Z=ringScale(),{R,w,V,N,O,L,S,slcGap,slcTextGap}=H_().ring,P=C(),th=1/Z,vf=st.vit/st.vMax,vc=vitColor(vf),pulse=vf<=.25?.65+.35*Math.sin(clock*TAU*2):1;
   groundAt(sx,sy,Z);
@@ -111,7 +118,7 @@ function drawRing(st,sx,sy){
   const T1=R+9;
   arcText(pad3(st.vit)+' VIT',-58,R-7.5,9.5,vc,1,Z);
   if(st.shield>0)arcText(pad3(st.shield)+' SHD',-58,R+7.5,9.5,P.sys,1,Z);
-  arcText(st.slc>=st.slcMax?'SLC RDY':'SLC '+st.slc+'/'+st.slcMax,-15,R+slcTextGap,8,P.sys,1,Z);
+  arcText(slcLabel(st),-15,R+slcTextGap,8,P.sys,1,Z);
   arcText(pad3(st.nvn)+' NVN',152,R-7.5,9.5,P.nvnText,1,Z);
   for(const q of costs)radialText(q.k+' '+q.c,q.a,R+w/2+5.2,7,P.nvnText,q.ok?.95:.3,Z);
   const ovrTxt=st.ovr.active?'−'+String(Math.round((1-st.ovr.speed)*100)).padStart(2,'0')+'%  '+st.ovr.left.toFixed(2)+'S':st.ovr.ready?'OVR RDY':'OVR '+String(Math.round(st.ovr.charge*100)).padStart(2,'0')+'%';
@@ -122,7 +129,7 @@ function drawRing(st,sx,sy){
     levelR=Math.max(R+9,(playerTop+H_().ring.levelTextGap*UI)/(Z*.5*Math.SQRT2));
   arcText('LVL '+pad3(level),-136,levelR,9.5,P.lvl,1,Z);
   g.setTransform(DPR,0,0,DPR,0,0);
-  model.ring={vit:pad3(st.vit),nvn:pad3(st.nvn),level:pad3(level),slc:st.slc+'/'+st.slcMax,ovr:ovrTxt,radiusPx:+ringRadiusPx().toFixed(1)};
+  model.ring={vit:pad3(st.vit),nvn:pad3(st.nvn),level:pad3(level),slc:st.slc+'/'+st.slcMax,slcText:slcLabel(st),ovr:ovrTxt,radiusPx:+ringRadiusPx().toFixed(1)};
 }
 
 /* ---------- radial notices ---------- */
