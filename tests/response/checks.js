@@ -78,7 +78,7 @@ test('permanent-collection-defaults-and-pulse-use-registry',()=>{
  try{
   meta.skills={utilityCrystalTransit:1,utilityCollectionReach:1};p.x=p.y=0;p.arenaCollection=true;p.nvn=0;p.vacuum=0;
   addGem(400,0,1);const xpGem=gems.at(-1);xpGem.attract=true;xpGem.flySpeed=620;updateRelicLoot(.1);near(xpGem.x,290.8,'XP transit changed');
-  nvnDeposit(400,0,10);const nvnGem=nvnLoot.at(-1);nvnUpdate(.1);near(nvnGem.x,277.6,'NVN transit changed');
+  nvnDeposit(400,0,10);const nvnGem=nvnLoot.at(-1);nvnUpdate(.1);near(nvnGem.x,255.6,'NVN base/transit/acceleration registry changed');
   meta.skills={utilityCollectionPulse:1};p.arenaCollection=false;nvnGem.x=400;nvnGem.attract=false;nvnPulse=p.collectionTimer=29.9;let calls=0;collectConvergencePowerup=kind=>{expect(kind===2,'wrong pulse kind');calls++;};
   nvnUpdate(.2);updatePressureBeforeDesign(.2);expect(nvnGem.attract,'NVN pulse missing');near(nvnPulse,.1,'NVN pulse clock');near(p.collectionTimer,.1,'XP pulse clock');near(calls,1,'XP pulse missing');
   C.pulsePeriod=.5;nvnGem.x=400;nvnGem.attract=false;nvnPulse=p.collectionTimer=.4;nvnUpdate(.2);updatePressureBeforeDesign(.2);expect(nvnGem.attract,'NVN pulse ignored override');near(nvnPulse,.1,'NVN override clock');near(p.collectionTimer,.1,'XP override clock');near(calls,2,'XP pulse ignored override');return true;

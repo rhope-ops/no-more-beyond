@@ -124,7 +124,7 @@ const GAME = {
     failsafeShell:{duration:1,rankDuration:.25,cooldown:30}, // utilityFailsafeShell
     collection:{pulsePeriod:30,xpPulseSpeed:1500,xpArenaSpeed:620,xpArenaReach:1.1,
       transitMultiplier:1.2,transitPerRank:.20,arenaTransitPerRank:.10,
-      nvnBaseSpeed:620,nvnArenaBonus:400} // utilityCollectionPulse, utilityCrystalTransit, utilityCollectionReach
+      nvnBaseSpeed:620,nvnArenaBonus:400,playerSpeedFactor:1.5,acceleration:2200} // utilityCollectionPulse, utilityCrystalTransit, utilityCollectionReach
   }},
   rarityNicks:['Common','Uncommon','Rare','Epic','Legendary','Mythic'],
   abilities: {

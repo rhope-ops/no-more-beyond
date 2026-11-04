@@ -103,6 +103,8 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
+**T09 (GPT):** `gpt/t09-pickup-fly-in`, from main `d56daa6`. Pickup flight uses elapsed time through Chrono/OVR; shared acceleration and speed floor, surplus NVN at its drop site. Baseline/final smoke and 58 response contracts PASS; 23 pickup contracts repeat-stable. Evidence: `docs/audit/T09-pickup-flight.md`. Queue reconciles existing T03a #27, T04 #26, T05 #30, T07 #32 review PRs; T07 native GPU gate remains open. No design/economy/card/art/version changes.
+
 **Update 2026-11-04 (Claude Code, plan):** Tyler's Nov 4 request set is queued in `docs/tasks/master-plan.md` (T01–T23, lanes GPT / CC / DESIGN / TYLER). **Every agent: pick your next task there** using its queue rules, and end each task with the next paste-ready prompts. v54 device bench analysis: `docs/audit/bench-v54-device.md` (CPU is not the limit; ~9.9 ms/frame unmeasured compositor/GPU work, 72/144 Hz bimodal; two rows invalid; spike counter inconsistent). Branch cleanup list: `docs/audit/branch-cleanup-2026-11-04.md` (Tyler runs the delete).
 
 **Update 2026-11-04 (Claude Code, v54):** Merged #18 (artillery hex cells on WebGL2 canvas `#artillery`; ring cap removed per Tyler; cell budget 640->4096; canvas warmed at run start), #17 (GPT Block 7, reviewed: smoke PASS, equiv EQUIVALENT 044828a6 vs main, response/hardening PASS; GPT's canonical mixed sim +8.6% unresolved), #14, #15. Cache-busters bumped for bench/performance/system-response. v54 deployed to the game artifact. **Tyler next:** Shift+B and Shift+P during a barrage. Open: early Torrent spawn-rate tuning for a safe first barrage (design.md O-34 superseded); one-off 2-8 ms CPU per full-size volley if spikes remain. Block 7 notes below are history.
