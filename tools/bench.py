@@ -3,6 +3,7 @@
 
   python3 tools/bench.py [scenario] [--off FLAG] [--label NAME]
   python3 tools/bench.py layers --label layers
+  python3 tools/bench.py swp-4000 --nodes all --label t25b-nodes   (every permanent node owned)
 
 Serves the repo locally, opens index.html#bench in headless Chromium
 (Playwright, software WebGL via SwiftShader), waits for window.NMB_BENCH and
@@ -43,11 +44,14 @@ def main():
     parser.add_argument('--label')
     parser.add_argument('--off', choices=['hudfx','hud','floor','c','chrono','artillery'], help='Hide one presentation layer; use scenario layers for the full pass')
     parser.add_argument('--jobs',type=int,choices=[1],default=1,help='Browser jobs; deliberately serial')
+    parser.add_argument('--nodes',choices=['all'],help='Own every permanent node for the run (capstones and node effects active); diagnostic, compare only with another --nodes all run')
     options=parser.parse_args();scenario=options.scenario;label=options.label
     srv = serve()
     url = f"http://127.0.0.1:{srv.server_address[1]}/index.html#bench" + (f"={scenario}" if scenario else "")
     if options.off:
         url += '&off=' + options.off
+    if options.nodes:
+        url += '&nodes=' + options.nodes
     errors = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch(args=[*BROWSER_ARGS, "--autoplay-policy=no-user-gesture-required"])

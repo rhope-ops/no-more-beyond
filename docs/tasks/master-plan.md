@@ -185,6 +185,26 @@ Open (T25a, Nov 4; built with the first option, each a small edit to change):
 - **D21 OVR card placeholder (O-14).** Built: base rarity, offered in the special slot (like Legendaries) once the Overdrive root is bought, text from `GAME` values, no art. Alternatives: (b) Legendary rarity; (c) guaranteed in the first draft after LVL 2. Card Editor entry needed either way (T22).
 - **D22 Controls legend.** Built: `O OVR · DRAFT CARD` appears on the start screen only after the Overdrive root is bought. Alternative: never list OVR on the start screen.
 - **D23 Utility links.** Built per design.md: D4 needs D1+D2, D5 needs D2+D3, D6 needs D4+D5 (same for S/C). The T24 preview drew "any one foundation" for D4/D5. Confirm design.md.
+Open (T25b, Nov 4): NVN roots (O-41), not built. Every root still costs 6 Echoes and does nothing.
+- **D24a When a bought root's NVN form is used (all six).** (a) Always: every cast is the enhanced form and pays; without enough NVN it fails (§4 "without enough NVN the cast does not happen"). SWP and DRN, free today, would then lock when dry. (b) Fallback: enhanced when the NVN is there, otherwise the base form fires free. Buying a root is never a downgrade, but spending is automatic. (c) The player chooses with a modifier key: most control, one more input.
+- **D24b SLC root / DSH.** DSH values are approved (90 distance, 1.5 s cooldown, 0.15 s invulnerability, free). Conflict: CLAUDE.md hard constraint "Runs start at LVL 1 with BLK + SLC" vs design.md §2/§6 "a new player has DSH, not SLC". Also the discovery-Echo guarantee is HELD (Q45/Q48): a new save has 3 Echoes and the root costs 6, so at least the first run is DSH-only. (a) Build per design.md (DSH until the root; CLAUDE.md updated). (b) Keep SLC ungated until Q45/Q48 are decided.
+- **D24c SWP root.** Values approved (25 NVN, ×2 damage, blast 18; Blast Shaping and Support Yield apply on top). Buildable as soon as D24a is answered.
+- **D24d NAM root.** Base form approved (throw → delay → explosion, no pull or siphon). Missing: the base form's cost. (a) Base free, enhanced 75. (b) Both 75. (c) Base cheaper than 75 (Tyler gives the number).
+- **D24e DRN root.** Enhanced values approved (O-44: 20 NVN + 4 NVN/s, 1 s shutdown, 280 DPS + 25% slow; conventional 5 s / 10 s, 140 DPS, 3 drones, radius 150), but the DRN redesign itself (sniper + linked triangle perimeter) is not built; today's DRN is the legacy laser orbit. Proposal: a separate DRN rebuild task; the root and Low Drain land with it.
+- **D24f BMR root.** §6: NVN adds damage and percent armor penetration (Q103); no values. Needs two numbers (damage %, armor penetration %).
+- **D24g CLR root.** §6: NVN-enabled CLR destroys external NVN; the destruction coefficient is OPEN (O-37) and CLR costs 50 today in every form. Needs: base CLR cost (free or 50) and the coefficient.
+
+Open (T25b, Nov 4; built with the first option, each a small edit to change):
+- **D25a Materiel Breach vs Ricochet Lattice** (the capstone needs GEN4, so both are always owned). Built: (a) breach first; when the breached round's range ends it can still ricochet once (35% of its halved damage). (b) Ricochet first; breach only when no enemy is within 250 (the capstone then rarely fires inside a swarm). (c) The original breaches and the ricochet is a new round (one more pooled round per exhausted shot).
+- **D25b Phase Arrival is almost redundant.** SLC already gives 0.8 s contact i-frames on every cast (`GAME.abilities.slice.invulnerable`), which bullets, contact, artillery and response pulses honour. Built: 0.4 s full immunity on each arrival, so it only adds cover against boss attacks and the arena discharge. (b) Make it +0.4 s on the existing i-frames (0.8 → 1.2 s). (c) Revisit once DSH/SLC i-frames are set (DSH is 0.15 s).
+- **D25c Vector Seam.** Built: enemies on the route when it is cut are marked (no instant second hit); a Return Vector recast also leaves a seam; seams are cyan. Alternative: seams only from full casts.
+- **D25d Scorch Trace "refresh, not stack".** Built: one damage tick per enemy per 0.25 s however many zones overlap it; a new cast removes the previous cast's zones; bomblets don't scorch; zones are cyan (red is reserved). Alternative: overlapping zones from one salvo stack.
+- **D25e Cluster Warheads.** Built: bomblets land 0.12 s after their missile (timing not in the roster), no flight drawn; wasted outside the arena like missiles.
+- **D25f Event Horizon "50% strength".** Built: half pull speed and half slow, and small units are not snapped to the core; it holds a NAM core slot for 2 s (cap 32).
+- **D25g Projection Mastery "shielded".** Built: a CLR hit on an enemy whose own shield is up or that a blocking shield covers; it raises shield pressure too.
+- **D25h Overpressure.** Shields already stay broken 3 s (`GAME.response.shield.broken`), so the capstone adds only the +30% damage window (it would also hold the shield down if that value is ever lowered).
+- **D25i Second Wind** also saves you from the unavoidable arena discharge (all lethal damage). Alternative: avoidable damage only.
+
 - **D5** T17 Needle door timing: option (a), seam .45 / hold .2 / retract .5 s (1.15 s, was 0.70 s); tuner fx-needle defaults approved and ported.
 
 ## Log

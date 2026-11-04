@@ -64,6 +64,9 @@
   const params = new URLSearchParams(hash.slice(1));
   const wanted = (params.get('bench') || '').trim();
   const zoomOverride = +params.get('zoom') || 0;
+  // nodes=all (explicit URL/CLI only, T25b): every permanent node owned for the run, so capstone and node effects are
+  // measured. Diagnostic; it replaces meta.skills in memory for the page's lifetime (the bench never ends a run or saves).
+  const allNodes = params.get('nodes') === 'all';
   // CSS only: leave simulation, drawing, GPU submission and HUD updates running.
   // Important overrides also cover nodes created later and inline Chrono filter writes.
   const LAYER_CSS = {
@@ -174,6 +177,7 @@
     sound = false;s.swpCasts=0;s.swpPeak=0;
     swarmGpuTimer.enabled=true;resetSwarmGpuSamples();
     if (typeof developerPaused !== 'undefined' && developerPaused) toggleDeveloperPause();
+    if (allNodes) meta.skills = Object.fromEntries(SKILLS.map(n => [n.id, n.max]));
     start();
     drop = 0;
     if (typeof openingDraftPending !== 'undefined') openingDraftPending = false;

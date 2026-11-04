@@ -1,6 +1,7 @@
 """Canonical benchmarks, alternating reference/current, exactly one browser job.
 
 python3 tools/bench_pairs.py --ref main --jobs 1 --json docs/audit/pairs.json
+python3 tools/bench_pairs.py --ref REF --nodes all --scenarios bmr-4000 swp-4000 --json out.json   (REF's bench must accept --nodes)
 Headless sim/draw CPU comparisons only; not device FPS. Every sample is retained.
 """
 import argparse,hashlib,json,pathlib,statistics,subprocess,sys,tarfile,tempfile
@@ -19,7 +20,7 @@ if len(sys.argv)>1 and sys.argv[1]=='--once':
     runpy.run_path('tools/bench.py',run_name='__main__')
     sys.exit(0)
 p=argparse.ArgumentParser(description=__doc__)
-p.add_argument('--ref',required=True);p.add_argument('--scenarios',nargs='+',default=['bmr-4000','mixed-4000']);p.add_argument('--jobs',type=int,choices=[1],default=1);p.add_argument('--json',required=True)
+p.add_argument('--ref',required=True);p.add_argument('--scenarios',nargs='+',default=['bmr-4000','mixed-4000']);p.add_argument('--jobs',type=int,choices=[1],default=1);p.add_argument('--json',required=True);p.add_argument('--nodes',choices=['all'],help='Pass --nodes to both trees (every permanent node owned)')
 a=p.parse_args()
 def fingerprint():
     return hashlib.sha256(b''.join(f.name.encode()+f.read_bytes() for f in sorted([*ROOT.glob('*.js'),*ROOT.glob('*.mjs'),ROOT/'index.html']))).hexdigest()
@@ -32,7 +33,7 @@ with tempfile.TemporaryDirectory(prefix='nmb-perf-pairs-') as tmp:
         for pair in range(1,4):
             for label,tree in [('base',base),('current',ROOT)]:
                 tag=f'perf-{pathlib.Path(tmp).name}-{scenario}-{pair}-{label}'
-                subprocess.run([sys.executable,str(pathlib.Path(__file__).resolve()),'--once',scenario,'--label',tag],cwd=tree,check=True)
+                subprocess.run([sys.executable,str(pathlib.Path(__file__).resolve()),'--once',scenario,'--label',tag,*(['--nodes',a.nodes] if a.nodes else [])],cwd=tree,check=True)
                 files=list((tree/'bench/results').glob(tag+'-v*.json'));assert len(files)==1,files
                 data=json.loads(files[0].read_text());assert not data['meta']['pageErrors'],data
                 assert len(data['results'])==1 and data['results'][0]['id']==scenario,data
@@ -45,5 +46,5 @@ summary={}
 for scenario in a.scenarios:
     summary[scenario]={tree:{k:statistics.mean(r['result'][k] for r in runs if r['scenario']==scenario and r['tree']==tree) for k in ('simMs','drawMs')} for tree in ('base','current')}
     for k in ('simMs','drawMs'):summary[scenario][k+'ChangePercent']=(summary[scenario]['current'][k]/summary[scenario]['base'][k]-1)*100
-out={'complete':True,'reference':a.ref,'sourceFingerprint':fixed,'jobs':a.jobs,'startupAdapter':{'queue':64,'navigationTimeoutMs':120000},'runs':runs,'means':summary}
+out={'complete':True,'reference':a.ref,'nodes':a.nodes,'sourceFingerprint':fixed,'jobs':a.jobs,'startupAdapter':{'queue':64,'navigationTimeoutMs':120000},'runs':runs,'means':summary}
 pathlib.Path(a.json).write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(summary),flush=True)

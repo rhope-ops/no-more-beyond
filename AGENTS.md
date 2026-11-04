@@ -69,7 +69,7 @@ Finished lanes are listed in `docs/handoff-history.md`.
 | smoke.py | Load, start a run, fire every weapon, check drafting rules |
 | equiv.py | Seeded deterministic run; compares behavior against another commit |
 | bench.py | Headless performance benchmark; `layers` pass or `--off` presentation exclusion |
-| bench.py | Headless performance benchmark, including explicit SWP readiness/stress diagnostics (bench/README.md) |
+| bench.py | Headless performance benchmark, including explicit SWP readiness/stress diagnostics (bench/README.md); `--nodes all` owns every permanent node (capstone/node-effect cost) |
 | bench_pairs.py | Three serial alternating canonical reference/current pairs; all samples and source fingerprint retained |
 | balance_sim.py | Seeded early-curve/earned-run report via existing rebuild driver; 30 s family, HP/EXP and NVN ledgers; healing runs are diagnostic |
 | simprof.py | Fixed-step mixed simulation CPU comparison with strict actor/resource/link state equality; separate from RAF/GPU |
