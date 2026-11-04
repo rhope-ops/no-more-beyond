@@ -85,14 +85,16 @@ damage outside the OVR interior. No separate radius/height is introduced.
 ## Implementation / owner handoffs
 
 `weapon-swp.js` replaces the live beam/path owner directly. It uses a bounded,
-reused missile/explosion pool under the existing 1,600 friendly-shot budget;
+reused missile/explosion pool whose 1,600-object ceiling reuses the existing
+friendly-shot limit constant;
 whole salvos are admitted before readiness is consumed. Each missile samples a
 uniform-area point inside the selected regular polygon once. Outside samples
 are wasted, not rerolled. The centre is fixed; only actual pointer movement
 resizes it. The normal control is RMB click → drag → LMB; RMB cancels another
 weapon without falling through to SWP. Settings persists an optional hold/release
-mode. Pausing/blur cancels targeting. Flight and recharge use world simulation
-time; the approved offscreen return is 1 second. No passive enemy attack remains.
+mode. Pausing/blur cancels targeting. Flight uses world simulation time; the approved offscreen return is 1 second.
+Recharge preserves the existing cooldown clock: simulation time normally, real
+time inside OVR (the global approved baseline is not changed by flight timing). No passive enemy attack remains.
 
 Dome collision reuses the existing bubble boundary and its approved matching
 hemisphere; contact occurs at positive height, replaces ground damage, and clips
@@ -126,7 +128,7 @@ Claude follow-up (no cross-lane files edited):
 
 - Baseline and final `python3 tools/smoke.py`: SMOKE PASS, all six weapons damage.
 - `python3 tests/hardening/run.py --scenario swp_contracts.js --repeat --json docs/audit/t27-swp-contracts.json`:
-  26 contracts pass twice, digest `abdf3d27d5161172`.
+  27 contracts pass twice, digest `d0c09d1d62d5a834`.
 - `python3 tests/response/run.py --json docs/audit/t27-response.json`: 58 pass.
 - `python3 tests/hardening/run.py --scenario swp_unaffected.js --ref 16d74be --repeat --json docs/audit/t27-unaffected.json`:
   reference and working stable twice, identical `f944cf7152496fe7`. Tests real
@@ -137,3 +139,58 @@ Claude follow-up (no cross-lane files edited):
   and `t27-after-v54.json`: 7.64→9.75 ms sim, 7.30→8.96 ms draw, zero terrain
   bakes/errors. Alternating matrix and actual SWP profile pending; no speedup or
   player-device FPS claim from these single observations.
+
+Final clock follow-up restores the pre-existing `liveCooldownDt` recharge in
+index.html; only missile flight uses world time during OVR. Its explicit 27th
+contract verifies one real second recovers100/9 readiness while flight advances
+only `liveWorldSpeed()` simulation seconds. Smoke passed again afterward.
+
+Three serial alternating BMR pairs (all six retained in
+`docs/audit/t27-bmr-pairs.json`) average8.643→9.107 ms sim (**+5.36%**) and
+8.353→8.570 ms draw (**+2.59%**). Sim is just above the documented5% noise band;
+this remains an **unresolved canonical simulation delta**, not a claimed pass or
+speedup. Reference sim itself spans7.73–9.27 ms; every sample is retained.
+Matrix source fingerprint is before the final cooldown-clock restoration; BMR
+never spends SWP readiness and has OVR off, so that correction does not change
+its workload. Active SWP profiling uses the final clock code. Headless GPU/FPS
+is not player-device evidence; Tyler's later Shift+B remains the device check.
+
+Actual SWP stress/allocation profile:
+`python3 tools/drawprof.py swp-stress-4000 --canonical --allocations --cpu --json docs/audit/t27-swp-stress-profile.json`.
+Cooldown is deliberately bypassed; 4,000 probes,44 salvos,624 peak pooled
+missiles/explosions. Measured simulation11.71 ms, whole draw7.20 ms, SWP drawer
+1.075 ms/frame (recorded phase average); zero page errors and zero terrain bakes.
+Sampling adds overhead, so these are diagnostic CPU numbers, not canonical
+acceptance/FPS. Heap sampling attributes approximately3.41 MB to the SWP drawer,
+229 KB to launch,197 KB to update and164 KB to sampling over the measurement;
+these are cumulative sampled allocated/collected bytes, **not retained heap**.
+No allocation-free renderer claim is made. Object reuse/admission/reset bounds
+are verified separately by the 27 contracts. Cached glow avoids per-missile
+Canvas gradient creation and is capped at120 draws/frame.
+
+The stress scenario is explicit-only, excluded from the ordinary benchmark
+queue. `swp-4000` similarly offers a diagnostic at legal readiness. Both reuse
+existing bench/drawprof tools; commands/limitations are in bench/README.md.
+
+Visual inspection: seeded1280×720 draw fixtures in `docs/audit/t27-swp/` show
+fixed-centre polygon/min/max outlines, cyan/white descending cores/trails and
+separate expanding impacts. These are paused test-driven rendering snapshots,
+not a device/playtest or full-load HUD acceptance check (the load bar remains
+in the frozen-RAF fixture). No browser errors in the three captures.
+
+`tools/equiv.py` now uses the actual RMB→LMB control for missile builds, retaining
+the old directional release only when testing an older reference API. Otherwise
+future refactor checks would silently skip SWP after the control replacement.
+
+Legacy full-run comparison was also executed:
+`python3 tools/equiv.py --ref 16d74be` → expected DIFFERENT (exit1), no page errors.
+Raw output: `docs/audit/t27-legacy-equiv.txt`. Landing and BMR phases match;
+the first difference is the explicitly held SWP Recurrence offer (old rank3,
+new rank0), before later intended missile behavior differences. This is not
+reported as EQUIVALENT. Unaffected behavior has the separate exact oracle above.
+
+Runtime hashes for the final active SWP profile /27-contract check:
+- `weapon-swp.js`: `0b5cc2b50527ff70d27096e2b13c95fa3198066304919b2481521c74471ecde6`
+- `index.html`: `535ebcfc28aab7a881f95503c5412f78fd2614aae5e661531afc89c41427aae2`
+- `catalog.js`: `b73fe850ee527f9b2273c04be45bc2f402b3608fb5d9ddc97e738c6f6da7aafa`
+- `bench.js`: `27281a515ac0c0cdb9ce5a4d336eb9d06e83197733c334c61aa2f936c8bacc88`

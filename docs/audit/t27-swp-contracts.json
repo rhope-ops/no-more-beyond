@@ -119,6 +119,13 @@
         "pass": true,
         "evidence": true
       },
+      "ovr-keeps-existing-real-time-recharge-but-simulation-flight": {
+        "pass": true,
+        "evidence": {
+          "energy": 11.111111,
+          "flight": 0.01
+        }
+      },
       "no-new-swp-during-ovr-even-if-aim-was-already-open": {
         "pass": true,
         "evidence": true
@@ -136,6 +143,6 @@
       }
     },
     "errors": [],
-    "digest": "abdf3d27d5161172"
+    "digest": "d0c09d1d62d5a834"
   }
 }

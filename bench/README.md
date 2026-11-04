@@ -13,8 +13,8 @@
 SWP diagnostics (explicit URL/CLI only; excluded from Shift+B): `swp-4000`
 casts the approved conventional salvo whenever ready; `swp-stress-4000` bypasses
 cooldown and attempts a whole 16-missile payload each frame against 4,000 probes.
-The latter intentionally exceeds legal gameplay cadence, exercises the shared
-1,600-object admission budget, and reports `swpCasts`/`swpPeak`. It is a rendering
+The latter intentionally exceeds legal gameplay cadence, exercises SWP's
+1,600-object admission ceiling, and reports `swpCasts`/`swpPeak`. It is a rendering
 and pool diagnostic, not a balance or player-FPS scenario. Use the same existing
 `tools/bench.py` / `tools/drawprof.py` commands for both.
 

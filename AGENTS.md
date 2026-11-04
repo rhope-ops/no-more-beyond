@@ -68,7 +68,7 @@ Finished lanes are listed in `docs/handoff-history.md`.
 |---|---|
 | smoke.py | Load, start a run, fire every weapon, check drafting rules |
 | equiv.py | Seeded deterministic run; compares behavior against another commit |
-| bench.py | Headless performance benchmark |
+| bench.py | Headless performance benchmark, including explicit SWP readiness/stress diagnostics (bench/README.md) |
 | bench_pairs.py | Three serial alternating canonical reference/current pairs; all samples and source fingerprint retained |
 | simprof.py | Fixed-step mixed simulation CPU comparison with strict actor/resource/link state equality; separate from RAF/GPU |
 | layers.py | Find and delete dead wrapper layers |
@@ -103,7 +103,7 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
-**T27 (GPT):** ACTIVE `gpt/t27-swp-missiles`, based on main16d74be. Conventional free missile artillery implemented; enhanced activation pending T24, incompatible orbital offers held, saved IDs preserved. Approved O-41–45 choices and Q72 hemisphere geometry in `docs/tasks/t27-swp-missiles.md`. Checks: smoke PASS; 26 SWP contracts stable twice; 58 response contracts PASS; unaffected weapons/save-node oracle exactly matches16d74be (`f944cf7152496fe7`, stable twice each). Initial single BMR run slower (+27.6% sim/+22.7% draw), retained; alternating benchmark matrix + SWP stress/draw profile pending, then PR and REVIEW. No deploy/version bump.
+**T27 (GPT):** REVIEW https://github.com/Duxalian/no-more-beyond/pull/37 on `gpt/t27-swp-missiles`, based on main16d74be. Conventional free missile artillery implemented; enhanced activation pending T24, incompatible orbital offers held, saved IDs preserved. O-41–45 approvals and Q72 matching hemisphere in `docs/tasks/t27-swp-missiles.md`. Checks: smoke PASS; 27 SWP contracts stable twice (`d0c09d1d62d5a834`); 58 response PASS; unaffected weapons/save-node oracle matches16d74be exactly (`f944cf7152496fe7`, twice each). Three BMR pairs: sim+5.36% unresolved, draw+2.59%; all samples retained. Forced SWP stress:44 salvos/624 peak, drawer1.075 ms/frame, no errors/bakes; diagnostic only. OVR cooldown keeps existing real-time recovery while flight follows simulation. No deploy/version bump. Next GPT/Design blocked on T08/T03; CC T16 needs T27 DONE; review #27 into #20 first to unblock T03.
 
 **Update 2026-11-04 (Claude Code, plan):** Tyler's Nov 4 request set is queued in `docs/tasks/master-plan.md` (T01–T23, lanes GPT / CC / DESIGN / TYLER). **Every agent: pick your next task there** using its queue rules, and end each task with the next paste-ready prompts. v54 device bench analysis: `docs/audit/bench-v54-device.md` (CPU is not the limit; ~9.9 ms/frame unmeasured compositor/GPU work, 72/144 Hz bimodal; two rows invalid; spike counter inconsistent). Branch cleanup list: `docs/audit/branch-cleanup-2026-11-04.md` (Tyler runs the delete).
 
