@@ -103,7 +103,7 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
-**T05 (GPT):** ACTIVE `gpt/T05-layer-ab`, from main `9951349`, with T04 PR #26 merged as a dependency. Layer CSS flags + Shift+B chooser/pass; no gameplay, art defaults or design values changed. Equivalence reference: `9951349`. Checks in progress.
+**T05 (GPT):** REVIEW [PR #30](https://github.com/Duxalian/no-more-beyond/pull/30), `gpt/T05-layer-ab`, from main `9951349`, updated through `412285d`; T04 PR #26 merged as a dependency (merge #26 first). Six bench-only CSS flags + baseline layers pass, Shift+B chooser, CLI --off. Seven VALID browser rows; final smoke and basic/draw equivalence PASS vs `412285d`. Serial BMR sim 7.76→7.89 ms, draw 7.18→7.90 ms; no device speed claim. No design values chosen; candidates/limits and raw evidence in `docs/audit/T05-layer-flags.md`. Next ready GPT T07; queue in `docs/tasks/master-plan.md`.
 
 **T04 (GPT):** REVIEW [PR #26](https://github.com/Duxalian/no-more-beyond/pull/26). Benchmark validity implemented on `gpt/T04-bench-validity` from `eca6a6f`; evidence and commands in `docs/audit/T04-bench-validity.md`. Benchmark spikes now use browser rAF intervals (normal Shift+P keeps accepted game frames); invalid attempts retry once and remain in results evidence. No gameplay/design/art changes or version bump. Queue status and next task: `docs/tasks/master-plan.md`.
 
