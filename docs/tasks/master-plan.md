@@ -37,6 +37,7 @@ Claude (claude.ai, design):
 | CC | Claude Code (cloud) | Work that needs artifact or editor access (Visual Tuner, Card Editor, game deploy), Claude-lane files (art, HUD art, music, `GAME.art/palette/music/sfx`), PR review/merge. |
 | DESIGN | Claude (claude.ai or Claude Code) + Tyler | Values, curves, specs, previews for approval. Writes `docs/design.md`. |
 | TYLER | Tyler | Approvals, device benchmarks, GitHub settings. |
+| CLAUDE-ONLY | Claude (claude.ai or Claude Code), never GPT | Design, art **and** implementation. GPT does not take these rows even for the build step. |
 
 ## Queue
 
@@ -65,6 +66,9 @@ Claude (claude.ai, design):
 | T21 | Initial values + curves for every [APPROVED] mechanic that lacks numbers (from PR #20 and design.md); split into GPT engineering blocks in `docs/tasks/gpt-engineering-backlog.md` | DESIGN | T03 T08 | TODO |
 | T22 | Card review against design.md; create missing Legendary / Mythic / Omniversal cards in the Card Editor with values; sync | CC | T21 T20 | TODO |
 | T23+ | GPT engineering blocks from T21, one per PR | GPT | T21 | – |
+| T24 | Node tree overhaul, design: every weapon is a pyramid of 3 branches meeting at an Omniversal-tier final node; separate utility tree that unlocks OVR in game. Spec in design.md §9 + Appendix A, preview for Tyler's approval | CLAUDE-ONLY | T03 | TODO |
+| T25 | Node tree overhaul, build: tree data, Skills screen, saves migration, OVR gated by the utility tree | CLAUDE-ONLY | T24 + Tyler approval | TODO |
+| T26 | Echo economy: cut Echo income hard so unlocks take several runs; values sized to T24's costs | CLAUDE-ONLY | T24 | TODO |
 
 ## Task specs
 
@@ -136,6 +140,22 @@ After PR #20 merges: table of every [APPROVED; not implemented] mechanic, its ow
 ### T22 Cards (CC, last)
 Card sync first. Then review every card against design.md (paths, Legendaries per path at rank 10, two Mythics per weapon each needing a specific Legendary pair, Omniversals needing Mythics from ≥ 2 weapons, Automation cards deprecated). Create missing Legendary/Mythic/Omniversal cards with values in Tyler's style (transformative Mythics that "break" the weapon; fixed authored ranks). Write each to the editor with a "Sync:" version so Tyler can roll back. Include DAB's cards if T18 is approved.
 
+### T24 Node tree overhaul, design (CLAUDE-ONLY)
+Tyler, Nov 4: every weapon gets something like an Omniversal-tier final upgrade at the top of a pyramid formed by **3 branches**; a **separate utility tree** unlocks **OVR** for use in game.
+Today (§9, [BUILT], O-15): 96 nodes, 7 sectors (6 weapons + utility), each weapon 2 routes (A/B) of 3 foundations → 2 specializations → 1 mastery → shared apex; costs 3/8/15/30, one route + apex 70 Echoes, both 110. Appendix A lists the roster.
+Deliver:
+- New structure in design.md §9 + Appendix A: per weapon, 3 branches and how they join into the capstone (does it need all 3 branches, or 2 of 3?), node counts per tier, what the capstone does (a run-defining permanent effect, distinct from in-run Omniversal cards), costs per tier.
+- Utility tree: its own sector/screen; OVR's unlock node and what else lives there (collection, drafting, survival, NVN start/recovery nodes now in Utility).
+- Every existing node mapped: kept / moved / merged / removed. Saves: how existing Echo investment refunds.
+- Independent preview under `previews/` (Tyler compares takes; don't copy other previews). Must stay within the approved Tactical Neon look.
+Conflicts to resolve with Tyler, not silently: §9's A/B two-route rule and its [APPROVED] "first node unlocks the weapon's NVN upgrade" revision; PR #20 lists "permanent progression/activation architecture" as HELD (this request answers part of it; confirm which part); §2/§7 currently give OVR at run start (check after PR #20); Appendix A's 96-node roster (O-15).
+
+### T25 Node tree overhaul, build (CLAUDE-ONLY)
+After Tyler approves T24's preview: tree data in `GAME.permanentNodes` (`catalog.js`), Skills screen (`memory.js`, `pyramid-data.js`, `system-saves.js`), saves migration with refund, OVR unavailable in run until its utility node is bought (HUD, dock, hotkey O and the controls legend all agree). Checks: smoke, equiv_scenarios (saves), screenshots of the new screen.
+
+### T26 Echo economy (CLAUDE-ONLY)
+Tyler, Nov 4: Echo drop rate must go down hugely so upgrades take time. Today (`GAME.progression`, catalog.js:55): 1 Echo per 25 kills, 1 per 60 s survived, +10 on victory, 3 to start. Deliver: a target (proposal: first weapon capstone after ~8–12 normal runs, full trees after ~50+), the income rates that produce it against T24's costs, measured with auto-play runs (Echoes per run at minute 3/8/15), and design.md §4 "Echoes" updated. Ship in the same deploy as T25; an interim cut on the current tree is possible earlier if Tyler wants it.
+
 ## Decisions for Tyler
 
 Decided 2026-11-04 (carry into `docs/design.md` in T08 / T18):
@@ -147,5 +167,6 @@ Decided 2026-11-04 (carry into `docs/design.md` in T08 / T18):
 Open: none.
 
 ## Log
+- 2026-11-04 Added T24–T26 (node tree overhaul, Echo economy), CLAUDE-ONLY per Tyler.
 - 2026-11-04 Tyler decided D1–D4 (above). T02 moved to CC.
 - 2026-11-04 Plan written (Claude Code). Bench v54 analysis: `docs/audit/bench-v54-device.md`. Branch cleanup list prepared (push --delete blocked from cloud sessions).
