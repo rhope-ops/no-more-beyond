@@ -35,3 +35,9 @@ No device FPS or speedup claim. T04 validates samples; it does not identify the 
 Final smoke: **SMOKE PASS**. Focused validity, recorder and GPU-timer suites: **PASS**. Serial canonical BMR (`--jobs 1`): attempt 1 **INVALID** (516.6 ms rAF worst / 571.5 ms callback gap), automatically retried once; attempt 2 **VALID**, sim **7.82 ms**, draw **3.03 ms**, zero page errors. Both raw attempts are retained in `bench/results/T04-validity-v54.json`. These are single-host SwiftShader observations, not a before/after performance comparison or device FPS result.
 
 Final equivalence vs `eca6a6f`: **EQUIVALENT**, both digests `044828a6cb938da1`. Final BMR rAF/spike counts: **57/57** invalid attempt, **63/63** valid retry; zero terrain bakes in both windows. `git diff --check` and Python compilation also pass.
+
+## Concurrent main update
+
+The required pre-push fetch found main advanced to `c2867b4`. Merged it normally as `d5778ba`, preserving upstream's completed T02 and new T03a/T03 blocker while keeping T04 ACTIVE. No production JavaScript changed upstream; its changes are music archive removal/test fixtures and documentation. All benchmark code/evidence above is unchanged. The next ready GPT row is now T03a, CC is T10, TYLER is T01; DESIGN/CLAUDE-ONLY remain blocked on T03.
+
+Post-merge smoke on `d5778ba`: **SMOKE PASS**.
