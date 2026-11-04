@@ -93,7 +93,7 @@ const FXDRAW={
      if(k<1){const P0=B(k);if(p.trail>0){g.strokeStyle=rgba(c.sys,.45);g.lineWidth=1/z*1.3;g.beginPath();for(let j=0;j<=6;j++){const s=Math.max(0,k-p.trail*.25*j/6),q=B(s);j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke()}
        g.fillStyle='#ffffff';g.beginPath();g.arc(P0[0],P0[1],1.6,0,TAU);g.fill();glow(g,P0[0],P0[1],6,c.sys,p.glow)}
      else{const b=(a-p.flight)/.28;if(b<1){g.strokeStyle=rgba(c.sys,.9*(1-b));g.lineWidth=(2-b)/z*1.5;g.beginPath();g.arc(tx,ty,p.blast*(.4+b*.6),0,TAU);g.stroke();if(b<.35){g.fillStyle=rgba('#ffffff',.8*(1-b/.35));g.beginPath();g.arc(tx,ty,p.blast*.45,0,TAU);g.fill()}glow(g,tx,ty,p.blast*1.4,c.sys,p.glow*(1-b))}}}}},
- swpm:{draw(g,t,p,z){swpMissileScene(g,t,p,z)}},
+ swpm:{player(t){return swpmPlayer(t)},draw(g,t,p,z){swpMissileScene(g,t,p,z)}},
  drn:{draw(g,t,p,z){const c=P(),n=p.drones,R0=p.radius,lc=mixHex(c.sys,c.nvn,p.linkHue),pts=[];for(let i=0;i<n;i++){const a=i/n*TAU+t*p.spin;pts.push([Math.cos(a)*R0,Math.sin(a)*R0*.62-6])}
    // enemy round crossing the perimeter: destroyed at the link
    const rc=cyc(t,1.3),ang=.35+Math.floor(t/1.3)*1.7,sx=Math.cos(ang)*260,sy=Math.sin(ang)*170,ex=Math.cos(ang)*R0,ey=Math.sin(ang)*R0*.62-6,k=clamp(rc/.8,0,1);
@@ -282,24 +282,30 @@ function swpmDraw(g,M,p,x,y,flick,up,rot){const fl=1+(flick-.5)*p.flicker*.6,th=
   // body top-left so that the nose tip lands on (0,0)
   const by=-M.nose;if(p.trail+p.flame>0){const o=g.globalCompositeOperation;g.globalCompositeOperation='lighter';g.drawImage(M.trail,-M.tw/2,by+M.tail-th+p.flame*.35,M.tw,th);g.globalCompositeOperation=o}
   g.drawImage(M.body,-M.bw/2,by,M.bw,M.bh);g.restore()}
-function swpMissileScene(g,t,p,z){const c=P(),sw=state.vals['fx-swp'],M=swpmStamps(p),T=3.4,u=cyc(t,T),cyc0=Math.floor(t/T),C0=[270,10],pack=[-3,-18],L0=.7,ret=1,drop=260,n=sw.missiles;
+// the character stands somewhere new around the footprint each cycle, so the approach angle visibly follows them
+const SWPM_T=3.4,SWPM_POS=[[0,0],[150,175],[450,130],[220,-175]];
+function swpmPlayer(t){return SWPM_POS[Math.floor(t/SWPM_T)%SWPM_POS.length]}
+// ballistic arc from L (backpack) to T: ground position lerps (constant horizontal speed), height is a parabola
+function swpmArc(L,T,H,s,o){o[0]=L[0]+(T[0]-L[0])*s;o[1]=L[1]+(T[1]-L[1])*s-4*H*s*(1-s);return o}
+function swpMissileScene(g,t,p,z){const c=P(),sw=state.vals['fx-swp'],M=swpmStamps(p),T=SWPM_T,u=cyc(t,T),cyc0=Math.floor(t/T),C0=[270,10],pl=swpmPlayer(t),pack=[pl[0]-3,pl[1]-18],L0=.7,ret=1,n=sw.missiles;
   // footprint while aiming, then faint until impact (as in the game)
   const footAl=u<L0?sw.overlay:u<L0+ret+.3?sw.overlay*.5:0;if(footAl>0){g.strokeStyle=rgba(c.sys,footAl);g.lineWidth=1.3/z;g.setLineDash([6/z,5/z]);g.beginPath();g.ellipse(C0[0],C0[1],sw.foot*1.225,sw.foot*.707,0,0,TAU);g.stroke();g.setLineDash([])}
   const a=u-L0;if(a<0){swpmInset(g,t,p,z,M);return}
-  // launch: flash and puff at the backpack, cosmetic bodies climbing out of sight
+  // launch: flash and puff at the backpack
   if(p.flash>0&&a<.12)glow(g,pack[0],pack[1],14,'#ffffff',p.flash*(1-a/.12));
-  for(let i=0;i<p.puffs;i++){const life=p.puffLife*(.7+.6*hash(i*5.3+cyc0)),k=a/life;if(k>=1)continue;const an=hash(i*2.1+cyc0*3)*TAU,d=p.puffSize*(.6+k*1.4),x=pack[0]+Math.cos(an)*d*.9,y=pack[1]+4+Math.sin(an)*d*.45+k*3,r=p.puffSize*(.5+k*.9);g.globalAlpha=(1-k)*.9;g.drawImage(M.puff||swpmCache.puff,x-r,y-r,r*2,r*2)}g.globalAlpha=1;
-  for(let i=0;i<n;i++){const k=(a-i*.006)/p.ascent;if(k<0||k>=1)continue;const x=pack[0]+(hash(i*9.1+cyc0)-.5)*10*k,y=pack[1]-k*k*drop;swpmDraw(g,M,p,x,y,hash(i+t*30),true)}
-  // return: the salvo re-enters as a tight cone above the footprint centre (entry E), each missile reaching its
-  // cone point S at `split` of the fall, then curves onto its random site T (quadratic, tangent-continuous at S).
-  // All land together after `ret`; impact sites and timing are the game's, only the path is cosmetic.
-  const k=a/ret,sp=p.split,E=[C0[0],C0[1]-drop];let glows=0;
+  for(let i=0;i<p.puffs;i++){const life=p.puffLife*(.7+.6*hash(i*5.3+cyc0)),k=a/life;if(k>=1)continue;const an=hash(i*2.1+cyc0*3)*TAU,d=p.puffSize*(.6+k*1.4),x=pack[0]+Math.cos(an)*d*.9,y=pack[1]+4+Math.sin(an)*d*.45+k*3,r=p.puffSize*(.5+k*.9);g.globalAlpha=(1-k)*.9;g.drawImage(swpmCache.puff,x-r,y-r,r*2,r*2)}g.globalAlpha=1;
+  const H=p.apex,A=[0,0],B=[0,0],sIn=p.enter,sOut=1-sIn,sepEnd=sIn+(1-sIn)*p.sep;
+  // ascent: the bundle leaves pitched toward the footprint along the shared arc, s 0 → sOut in `ascent` seconds
+  for(let i=0;i<n;i++){const k=(a-i*.004)/p.ascent;if(k<0||k>=1)continue;const s=sOut*k,j=(hash(i*9.1+cyc0)-.5)*p.cone;swpmArc(pack,C0,H,s,A);swpmArc(pack,C0,H,s+.002,B);
+    const dx=B[0]-A[0],dy=B[1]-A[1],dl=Math.hypot(dx,dy)||1;swpmDraw(g,M,p,A[0]-dy/dl*j,A[1]+dx/dl*j,hash(i+t*30),false,Math.atan2(dy,dx)-Math.PI/2)}
+  // return: re-enter on the far side of the same arc (origin = where the character stands as it re-enters) as a tight
+  // bundle, then each missile blends onto its own arc to its random site within `sep` of the fall. All land together.
+  const k=a/ret;let glows=0;const pos=(i,tx,ty,s,o)=>{const w=s<=sIn?0:s>=sepEnd?1:sm((s-sIn)/(sepEnd-sIn));swpmArc(pack,C0,H,s,A);swpmArc(pack,[tx,ty],H,s,B);
+    const nx=-(C0[1]-pack[1]),ny=C0[0]-pack[0],nl=Math.hypot(nx,ny)||1,j=(hash(i*9.1+cyc0)-.5)*p.cone*(1-w);o[0]=A[0]+(B[0]-A[0])*w+nx/nl*j;o[1]=A[1]+(B[1]-A[1])*w+ny/nl*j*.5;return o};
+  const P0=[0,0],P1=[0,0];
   for(let i=0;i<n;i++){const rr=Math.sqrt(hash(i+cyc0*61))*sw.foot,th=hash(i*3+cyc0*17)*TAU,tx=C0[0]+Math.cos(th)*rr*1.225,ty=C0[1]+Math.sin(th)*rr*.707;
-    if(k<1){// cone offset keeps each missile on its target's side, so paths fan out without crossing
-      const o=clamp((tx-C0[0])/(sw.foot*1.225),-1,1),S=[E[0]+o*p.cone,E[1]+drop*sp+(hash(i*5+cyc0)-.5)*p.cone*.5],v=[S[0]-E[0],S[1]-E[1]],vl=Math.hypot(v[0],v[1])||1,L=.5*Math.hypot(tx-S[0],ty-S[1]),Q=[S[0]+v[0]/vl*L,S[1]+v[1]/vl*L];
-      let x,y,dx,dy;if(k<sp){const q=k/sp;x=E[0]+v[0]*q;y=E[1]+v[1]*q;dx=v[0];dy=v[1]}
-      else{const q=(k-sp)/(1-sp),r=1-q;x=r*r*S[0]+2*r*q*Q[0]+q*q*tx;y=r*r*S[1]+2*r*q*Q[1]+q*q*ty;dx=2*r*(Q[0]-S[0])+2*q*(tx-Q[0]);dy=2*r*(Q[1]-S[1])+2*q*(ty-Q[1])}
-      const rot=Math.atan2(dy,dx)-Math.PI/2;swpmDraw(g,M,p,x,y,hash(i*1.7+Math.floor(t*24)),false,rot);if(p.glow>0&&glows<120){const dl=Math.hypot(dx,dy)||1;glow(g,x-dx/dl*(M.nose-1),y-dy/dl*(M.nose-1),5,c.sys,p.glow);glows++}
+    if(k<1){const s=sIn+(1-sIn)*k;pos(i,tx,ty,s,P0);pos(i,tx,ty,Math.min(1,s+.002),P1);const dx=P1[0]-P0[0],dy=P1[1]-P0[1],dl=Math.hypot(dx,dy)||1;
+      swpmDraw(g,M,p,P0[0],P0[1],hash(i*1.7+Math.floor(t*24)),false,Math.atan2(dy,dx)-Math.PI/2);if(p.glow>0&&glows<120){glow(g,P0[0]-dx/dl*(M.nose-1),P0[1]-dy/dl*(M.nose-1),5,c.sys,p.glow);glows++}
       g.fillStyle=rgba('#000000',.25*k);g.beginPath();g.ellipse(tx,ty,2+k*1.5,1+k*.7,0,0,TAU);g.fill()}
     else{const b=(a-ret)/.28;if(b<1){g.strokeStyle=rgba(c.sys,.9*(1-b));g.lineWidth=(2-b)/z*1.5;g.beginPath();g.ellipse(tx,ty,sw.blast*(.4+b*.6)*1.225,sw.blast*(.4+b*.6)*.707,0,0,TAU);g.stroke();if(b<.35){g.fillStyle=rgba('#ffffff',.8*(1-b/.35));g.beginPath();g.ellipse(tx,ty,sw.blast*.55,sw.blast*.32,0,0,TAU);g.fill()}glow(g,tx,ty,sw.blast*1.4,c.sys,sw.glow*(1-b))}}}
   swpmInset(g,t,p,z,M)}
