@@ -124,7 +124,7 @@ const GAME = {
     failsafeShell:{duration:1,rankDuration:.25,cooldown:30}, // utilityFailsafeShell
     collection:{pulsePeriod:30,xpPulseSpeed:1500,xpArenaSpeed:620,xpArenaReach:1.1,
       transitMultiplier:1.2,transitPerRank:.20,arenaTransitPerRank:.10,
-      nvnBaseSpeed:620,nvnArenaBonus:400} // utilityCollectionPulse, utilityCrystalTransit, utilityCollectionReach
+      nvnBaseSpeed:620,nvnArenaBonus:400,playerSpeedFactor:1.5,acceleration:2200} // utilityCollectionPulse, utilityCrystalTransit, utilityCollectionReach
   }},
   rarityNicks:['Common','Uncommon','Rare','Epic','Legendary','Mythic'],
   abilities: {
@@ -294,8 +294,10 @@ GAME.response={
  ovr:{damage:140,innerRatio:.88,outerRatio:1.12}
 };
 
-// Normal door timing approved; boss/Mega holds and retraction are provisional ominous variants (O-36).
-GAME.spires.doors={normal:{split:.2,hold:0,retract:.5},boss:{split:.45,hold:.4,retract:.9},mega:{split:.8,hold:.6,retract:1.4},exitDuration:.65};
+// Normal door timing: Tuner T17 (Tyler, Nov 4, option a): seam slices .45 s, holds .2 s, doors retract .5 s. Boss/Mega are provisional ominous variants (O-36).
+GAME.spires.doors={normal:{split:.45,hold:.2,retract:.5},boss:{split:.45,hold:.4,retract:.9},mega:{split:.8,hold:.6,retract:1.4},exitDuration:.65};
+// Needle emergence look (Visual Tuner fx-needle, T17): smoke puffs and debris chips at the base while rising only; seam glow on the arch; shake while rising. budget = smoke+chip draws per frame across all Needles.
+GAME.art.needle={smoke:30,smokeSize:1.8,smokeLife:1.3,smokeAlpha:.7,debris:12,debrisKick:1,seamGlow:.6,shake:.35,budget:160};
 
 // Boss attack geometry is shared by damage and warnings. Existing defaults, not balance changes.
 GAME.bossCombat={initialDelay:2,spawnX:80,spawnY:65,emergeSeconds:2.4,noticeSeconds:2.5,crownShield:2.2,shield:1.5,initialShieldLastHit:-20,

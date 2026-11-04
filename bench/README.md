@@ -4,6 +4,7 @@
 
 | Scenario | Setup |
 |---|---|
+| `layers` | swarm-1500 baseline + six presentation exclusions (see T05 below) |
 | `swarm-1500` | 1,500 probes, player idle |
 | `swarm-4000` | 4,000 probes, player idle |
 | `bmr-4000` | 4,000 probes, BLK firing continuously (targets the known FPS regression) |
@@ -12,15 +13,21 @@
 
 **Camera (v54+):** each scenario holds the zoom the game itself reaches at that population (`relic.js` zoom ladder, time gate ignored): 1,500 probes -> 1.75, 4,000 -> 1.25. Before v54 the bench stayed at the start zoom 2.35, which showed ~3.5x less area than a player sees at 4,000 probes, so **v54+ results are not comparable with earlier runs** (headless mixed-4000 draw: 4.09 ms at 2.35 -> 7.08 ms at 1.25, sim unchanged). Override for a test with `#bench=mixed-4000&zoom=0.42` (the game's widest stage). Each result records `zoom`.
 
-**Warm-up (v54+):** at least 3 s, then measuring waits until terrain has gone 1 s without a chunk bake (cap 15 s), because a zoomed-out view needs more chunks than the load-time warm-up bakes. Results record `warmupS` and `bakesInWindow` (should be 0; the panel flags it otherwise).
+**Warm-up (v54+):** at least 3 s, then measuring waits until terrain has gone 1 s without a chunk bake (cap 15 s), because a zoomed-out view needs more chunks than the load-time warm-up bakes. Results record `warmupS` and `bakesInWindow`; any bake in the measured window invalidates that attempt.
 
 **Copy:** the results panel has a COPY RESULTS button (Clipboard API, falls back to a selected textarea).
+
+**Validity (T04):** each row prints `VALID` or `INVALID (reasons)`. An attempt is invalid if mean frame time exceeds 1.5 × p95, any rAF interval or callback wall-clock gap reaches ≥500 ms, quality changes during measurement, the document is hidden or a window blur occurs, or terrain bakes inside the window. A hidden document at window start also invalidates it. Quality is compared against its exact value at measurement start. Focus/visibility events are latched, so returning to the tab does not erase contamination.
+
+An invalid scenario is rerun **once**, with a fresh setup, warm-up and window. JSON `results` holds the final attempt per scenario (which can still be invalid); `attempts` and the copy panel retain **both** attempts and reasons. Never treat an invalid final attempt as a usable comparison. The callback gap uses `performance.now()` at each bench callback because queued rAF timestamps can split a synchronous stall across intervals. `worstCallbackMs` retains that wall-clock evidence separately; spike counts and frame percentiles still use rAF timestamps. The 500 ms guard also rejects isolated stalls on very slow headless runs where p95 itself can be high.
+
+Each row includes `worstMs`, `meanMs`, `frameCount`, `rafOver20`, `refreshMs`/`refreshHz`, and `refreshIntervalPct` (one, two, threePlus). Refresh is estimated from the median rAF interval; each interval is rounded to its nearest multiple of that median, with a minimum of one. This is an estimate of observed cadence, **not hardware refresh detection**: if most callbacks miss vsync, the median can be two or more display refreshes. Percentages sum to 100 before display rounding.
 
 Each scenario: 3 s+ warm-up, 15 s measured. Probes are invulnerable and the population is held constant, so runs differ only by code. Adaptive resolution and cosmetic shedding are frozen during measurement.
 
 ## Two ways to run it
 
-**On your own machine (real FPS).** In the game, press **Shift+B** to run every scenario (about 75 seconds), or **Shift+1 / 2 / 3 / 4** for swarm-1500 / swarm-4000 / bmr-4000 / arsenal-4000 alone (about 20 seconds). The page reloads into the benchmark; keep the tab in front and read the panel. Adding `#bench` or `#bench=bmr-4000` to the address and reloading does the same where the address is editable. This is the only valid source of player-facing FPS.
+**On your own machine (real FPS).** In the game, press **Shift+B**, then **ALL SCENARIOS**, to run every scenario (about 3½ minutes, longer if attempts are invalid), or **Shift+1 / 2 / 3 / 4** for swarm-1500 / swarm-4000 / bmr-4000 / arsenal-4000 alone (about 20 seconds). The page reloads into the benchmark; keep the tab in front and read the panel. Adding `#bench` or `#bench=bmr-4000` to the address and reloading does the same where the address is editable. This is the only valid source of player-facing FPS.
 
 **Headless, by Claude (code-change comparison).** `python3 tools/bench.py [scenario] --label NAME` saves `bench/results/NAME-vNN.json`. It uses software rendering, so displayed FPS is meaningless (about 4 FPS, dominated by software compositing). **Compare `simMs` and `drawMs` only**, which measure the game's own CPU work per frame.
 
@@ -89,8 +96,44 @@ Current-art profiling and the exact built-in rifle comparison are recorded in [t
 
 Shift+B now runs the existing five scenes plus six all-weapons-minus-one scenes: `arsenal-no-blk` (BMR), `arsenal-no-slc`, `arsenal-no-swp`, `arsenal-no-nam`, `arsenal-no-drn`, `arsenal-no-clr`. A hash such as `#bench=arsenal-no-drn` selects one. The actual owned/excluded ids are saved with each row. Removing BMR also releases held fire. These scenes test ownership/passive drawing; they do not activate every manual weapon or represent a maximum-upgrade build. Compare the rows in one session on Tyler's device before attributing its arsenal draw cost.
 
-Results include bounded `spikes` (accepted game-frame intervals >20 ms, paired with preceding CPU work), recent records, sim/draw/none counts and phase means. The main loop's frame cap means game-frame spike counts need not equal the bench RAF sample count. `none` means unmeasured work/GC/compositor/GPU/scheduling are candidates, not a diagnosis. The HUD runs in another RAF callback; `hudMs` is its separate smoothed CPU cost. Shift+P/F4 shows this information too.
+Results include bounded `spikes` (browser rAF intervals >20 ms during the benchmark), recent records, sim/draw/none counts and phase means. T04 fixes the mismatch with percentiles: the main loop skips callbacks under its 90 Hz cap, so its accepted-frame `rawDt` can span two rAF intervals. Neither clock was clamped or double-counted; they measured different intervals. Bench now feeds the same intervals to both its frame list and spike recorder, and suppresses counting again from the accepted-frame clock. Spike totals cannot exceed `rafOver20`. CPU attribution uses the most recent completed game frame; skipped callbacks have no new game CPU sample. Outside benchmarks Shift+P retains accepted-game-frame intervals, explicitly labelled by `spikes.clock`. `none` means unmeasured work/GC/compositor/GPU/scheduling are candidates, not a diagnosis. The HUD runs in another RAF callback; `hudMs` is its separate smoothed CPU cost. Shift+P/F4 shows this information too.
 
 `gpuMs` is the mean of available, valid `EXT_disjoint_timer_query_webgl2` results for the **swarm pass only**. Four queries are reused asynchronously; a full queue skips timing, disjoint/lost-context results are invalidated, and unsupported/missing data is null/n/a. No blocking result read or GPU finish is used. This does not measure Canvas2D weapons, HUD, terrain raster or compositor cost. Query timing is opt-in during benchmarks/Shift+P and can itself add diagnostic overhead.
 
 Run one browser job: `python3 tools/bench.py mixed-4000 --jobs 1`. For three alternating canonical pairs of both required scenes: `python3 tools/bench_pairs.py --ref <main-sha> --jobs 1 --json docs/audit/<name>.json`. The shared startup adapter uses HTTP queue 64/navigation 120 seconds in both trees; measured warm-up and window stay 3 + 15 seconds. All samples and source fingerprints are retained/asserted.
+
+T04 regression checks: `node tests/perf/bench_validity.cjs` tests cadence and every validity reason; `python3 tests/perf/bench_validity.py` forces one real 500 ms main-thread stall through the production headless benchmark and verifies INVALID, one retry, retained attempts and the rAF spike bound.
+
+### Compositor layer A/B pass (T05)
+
+Press **Shift+B**, then **LAYERS**, or open `#bench=layers`. This runs
+`swarm-1500` with a baseline and one row for each of `hudfx`, `hud`, `floor`,
+`c`, `chrono`, and `artillery`. Each row resets the scene seed, warms up,
+measures for 15 seconds, and uses the T04 validity/retry rules. COPY RESULTS
+and JSON retain every attempt and its `off` flag. **ALL SCENARIOS** in the
+Shift+B chooser keeps the normal benchmark suite; Shift+1–5 still run directly.
+
+For an individual comparison use `#bench=swarm-1500&off=hudfx` (substitute
+any flag above), or `python3 tools/bench.py swarm-1500 --off hudfx --label NAME`.
+`python3 tools/bench.py layers --label NAME` runs the whole pass headlessly.
+
+- `hudfx`: override filters on the native SVG HUD and its descendants, including
+  attributes created after setup.
+- `hud`: hide `#native-hud` and `#hud`.
+- `floor`, `c`, `artillery`: hide that canvas with CSS visibility.
+- `chrono`: override CSS filters on `#floor` and `#swarm`, including inline
+  writes while aiming. It leaves Chrono timing and the canvas vignette/ring intact.
+
+These are presentation-only exclusions. Simulation, HUD updates, canvas draw
+calls and GPU submissions continue; a hidden canvas does not measure its drawing
+cost removed. The flags apply only in benchmark mode, never ordinary play.
+The idle swarm scene may have no active Chrono filter or artillery pixels, so
+a null result for those flags does not clear them. During T06, also capture
+aiming/barrage states in a Chrome trace and keep viewport, zoom and browser
+constant. A frame-time change identifies a candidate layer; a trace is needed
+to separate SVG filtering, raster work and compositing. No visual defaults change.
+
+Functional check: `python3 tests/perf/bench_layers.py` runs the full production
+pass and checks independent URL flags, late SVG nodes, inline Chrono writes,
+ordinary-play isolation and the keyboard chooser. It saves raw observations to
+`docs/audit/T05-layers.json`; SwiftShader numbers do not diagnose the device GPU.

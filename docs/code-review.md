@@ -31,6 +31,9 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 
 ## Plan and progress
 
+- [x] T03a: mapped all 41 PR #20 review removals to superseding decisions or retained/restored clauses, restored unsuperseded Hierarch/DRN/NAM details, and integrated current main. Evidence and validation: `docs/audit/pr20-removal-map.md`.
+- [x] T04 benchmark validity: rAF-aligned spike counts, worst/refresh-interval reporting, explicit invalidity reasons and one retained retry; regression commands and raw evidence in `docs/audit/T04-bench-validity.md`.
+- [x] T09: EXP/NVN pickup flight clock, nondecreasing acceleration/speed floor, full-pool field retention and pooled-state reset; validation/evidence in `docs/audit/T09-pickup-flight.md`.
 - [x] T08e authorized evidence preparation: corrected 30 s final-family/HP/EXP/NVN report, source/ledger/repeat checks,46 grouped missing-value items and17 conflicts. Candidate values remain unselected; T08 DESIGN/T03 dependency is unchanged. See `docs/audit/T08-evidence.md`.
 
 - [x] Draw-lag task 3 implementation/checks: private pooled math cache, shared empty sound options and deferred ordinary linked-unit position writes preserve exact state. Smoke, b02e42c equivalence, 58 contracts, strict graph/cache traces and both required 3-pair matrices pass their assertions. Isolated mixed CPU -21.2%; canonical mixed sim +8.6% remains unresolved, with no whole-game speedup claim. Evidence: `docs/audit/frame-spikes-performance.md`.
@@ -192,3 +195,5 @@ A full rewrite is not recommended: the game works, and incremental consolidation
 - [x] Additional isolated DRN hardening: measured object/Set reuse, first-hit candidate query, exact repeated traces, eight lifecycle contracts, 6,000-query oracle, 12,000 grid operations, smoke/basic/broad equivalence and required rifle benchmark. Evidence in `docs/audit/isolated-hardening/README.md`. Confirmed recycled-owner/role-registry and WebGL restoration defects fixed; lifecycle evidence complete in the same audit.
 
 - [x] Isolated lifecycle checkpoint: repeated response recycling, unique Prime/shield registry, Battery owner IDs, native context restoration, sixty active restarts, large-target collision. Final smoke/55 checks, broad repeated equivalence, saves/pixels/conformance pass. Basic late-run digest intentionally differs; test-only legacy Prime variant proves cause. PR #9 awaits Claude review.
+
+- [x] T05 compositor layer exclusions: bench-only CSS flags, baseline + six swarm rows, Shift+B chooser, copied flag IDs and CLI --off. Browser checks PASS; candidate causes and limits in `docs/audit/T05-layer-flags.md`.
