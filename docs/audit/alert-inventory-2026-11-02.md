@@ -1,6 +1,6 @@
 # Alert inventory — current review November 3, 2026
 
-Current approvals: Tyler's Nov 2 review plus Nov 3 Q1–101 responses/corrections (Q97/Q101 unresolved) and ID-specific corrections, stored in docs/tasks/design-decisions-nov3.md.
+Current approvals: Tyler's Nov 2 review plus Nov 3 Q1–101 responses/corrections, including latest Q97/Q98/Q101 clarifications and ID-specific corrections, stored in docs/tasks/design-decisions-nov3.md.
 Source main snapshot for this checkpoint: ecfeecf79519992355b68fa101f00e060296fc72. This is approved design, not runtime validation.
 Stable IDs retained: 1–54. New IDs 51 SWP wholly outside rejection (BLOCKED: SWP), 52 mixed swarm, 53 ORDER, 54 INTELLIGENCE.
 Question numbers in chat are NOT alert IDs. Retired IDs absent from active view. #43 is cadence policy for #29, not a separate message.
@@ -18,8 +18,8 @@ Q91–94 approve previously proposed density/VIT critical routing, aggression-de
 | Repeated-event count | Identical pending events combined; suffix format OPEN |
 
 ## Presentation
-- Ordinary left/right notices retain arrival order, provisional 1 simulation second each. Combine identical pending notices with a count. Q98: if the ordinary queue fills, combine queued events into counted summaries preserving event types/counts, rather than discarding oldest unseen notices. Queue capacity, summary copy/order and precise suffix remain OPEN; no priority reordering inferred.
-- Center has its own queue, max TWO visible simultaneously; a third replaces oldest. Exact lifetimes/timed-pair expiry and critical flash selection remain OPEN. Q95 supplied a copy correction and Q97 requests an explanation, so paired expiry remains unselected; do not infer a choice.
+- Ordinary left/right notices display consecutively in occurrence order, provisional 1 simulation second each. Q98 latest: close swarm events stay separate, not counted/merged by temporal proximity or identical family. Simultaneous multiple swarms use the existing ABBERANT alert (ID52); exact simultaneous-event qualification OPEN. Retain identical-pending/count-preserving overflow summaries for non-swarm ordinary events where applicable; queue capacity/summary copy/order/suffix OPEN. Revisit additional clutter handling only after playtesting, no priority reordering.
+- Center has its own queue, max TWO visible simultaneously; a third replaces oldest. Q97 A: authored pairs expire together, shared lifetime starts when second line appears. Exact lifetime and critical flash selection remain OPEN; third-row replacement remains unchanged.
 - Alerts outside OVR bubble animate on simulation time. Paired messages #2/#53 and #10/#54 separate by 1 simulation second.
 - Q96 latest correction: readiness requires BOTH sufficient NVN and completed cooldown/recharge. Emit RDY on transition to usable readiness, whichever condition completes last; off cooldown with insufficient NVN is not ready. This supersedes the earlier affordability-change-only trigger; preserve existing ownership/eligibility, no repeated per-frame notice.
 - #44 uses Legendary+ (Supercluster/Cosmic/Omniversal), excludes weapon/skill acquisition and final PWR/GEN/AUX capstones. Supersedes explicitly-tagged-only gate.
@@ -60,9 +60,9 @@ Q91–94 approve previously proposed density/VIT critical routing, aggression-de
 | 6 | AGGRESSION INCREASED: {TIER} | Center | Tier increases. |
 | 47 | AGGRESSION DECREASED: {TIER} | Center | Tier decreases. |
 | 29 | ALERT: BARRAGE | Left | First barrage, plus advance warning of elite barrages (Q99) to convey extremely short inter-barrage cooldown. Not every ordinary barrage. Exact lead time/elite-sequence notice cadence/explanatory copy OPEN; no shorter impact-warning value selected. |
-| 32 | ALERT: {UNIT NAME} SWARM | Left | Any single-unit-type mass spawn; covers Torrent/Lancer too. |
+| 32 | ALERT: {UNIT NAME} SWARM | Left | Single-unit-type mass spawn, including Torrent/Lancer; close separate swarm events remain separate/consecutive. Simultaneous multiple swarms follow existing ABBERANT ID52 per latest Q98. |
 | 46 | ANOMALY: {UNIT NAME} SWARM | Left | Single-family coordinated behavior begins. |
-| 52 | ANOMALY: ABBERANT SWARM | Left | Mixed-unit coordination; spelling supplied by Tyler. |
+| 52 | ANOMALY: ABBERANT SWARM | Left | Mixed-unit coordination; latest Q98 also identifies simultaneous multiple swarms as ABBERANT, covered here. Exact eligibility/simultaneity window OPEN; do not relabel merely close separate events. Preserve Tyler's spelling. |
 
 ## Player and temporary surges
 

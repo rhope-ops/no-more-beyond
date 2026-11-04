@@ -1,5 +1,9 @@
 # Design document changelog
 
+## November 3, 2026: Q97/Q98/Q101 clarifications — shared expiry, consecutive swarm alerts, additive EXP
+
+[APPROVED — Tyler; docs only] Q97 paired lines expire together, shared lifetime starts with second line. Q98 nearby separate swarm events display separately/consecutively in occurrence order; simultaneous multiple swarms use existing ABBERANT alert, no new counted-swarm summary. Keep non-swarm counted overflow handling where applicable and revisit further clutter changes only after playtesting. Q101 explicitly additive: base100/+50% upgrade/+100% pickup gives250, not300. Prior contradictory/unanswered notes superseded; durations/qualification thresholds remain OPEN. Holds preserved; no gameplay/card/art/audio/version changes; smoke NOT RUN, draft PR.
+
 ## November 3, 2026: design review Q97–101 responses — summaries and elite-barrage notice
 
 [APPROVED — Tyler; docs only] Q98 ordinary-queue overflow uses counted summaries preserving event types/counts; hypothetical examples recorded, no queue capacity chosen. Q99 warns ahead of elite barrages to convey extremely short inter-barrage cooldown, retaining first-barrage notice; no impact-warning duration chosen. Q100 fused Hierarchs stay close/move in tandem; no extra inheritance distance limit while partner link intact. Q97 requests explanation of paired center messages; expiry unselected. Q101 literal "B, multiplicative" conflicts with additive B/multiplicative A examples; neither arithmetic approved pending clarification. Holds preserved; no gameplay/card/art/audio/version changes; smoke NOT RUN, PR draft.

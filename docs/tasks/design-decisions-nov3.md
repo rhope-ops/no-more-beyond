@@ -1,7 +1,7 @@
 # Design decisions — November 3, 2026
 
 Owner: Tyler. Branch: gpt/design-decisions-nov3. Docs-only checkpoint; no game/card/editor/art/audio/deploy/version changes.
-Source: this session's numbered responses 1–101. Q95 was a wording correction; Q97 requests explanation rather than selecting paired expiry, and Q101 math requires clarification. Explicit later clarifications supersede earlier selections and assistant interpretations.
+Source: this session's numbered responses 1–101 and latest clarifications. Q97 expiry and Q101 additive arithmetic are now resolved; the latest Q98 swarm clarification supersedes earlier swarm-summary examples. Explicit later clarifications supersede earlier selections and assistant interpretations.
 Status: APPROVED design, not a claim of implementation. Numeric card values remain Card Editor-owned.
 
 ## Latest decisions by system
@@ -124,11 +124,18 @@ Status: APPROVED design, not a claim of implementation. Numeric card values rema
 - Q99 write-in: "when elite barrages will occur so the player knows the cooldown will be extremely short." Use advance elite-barrage notification as the escalation trigger, retaining first-barrage notice. The short cooldown is between barrages, not a selected shorter warning-to-impact duration. Exact advance timing, repeat-notice cadence within rapid elite sequences and explanatory copy remain OPEN; no count/aggression threshold selected.
 - Q100 A with clarification: fused Hierarchs stay close and move in tandem; no additional inheritance distance limit while partner connection is intact. Preserve no inheritance after severance (Q80); exact separation/motion values unchosen.
 - Q101 literal response: "B, multiplicative". Offered A was multiplicative (base 100 +50% upgrade =>150, then doubled =>300), offered B additive (+50% +100% =>250). Selection and descriptor conflict. Preserve both literally; do NOT approve either 300 or 250 until Tyler clarifies. EXP buff duration/editor numbers remain OPEN.
-- Only explicit approvals saved; Q97 paired expiry and Q101 EXP stacking require clarification. No game/card/editor/art/audio/deploy/version changes.
+- Historical checkpoint: Q97 expiry/Q101 arithmetic were unresolved here and are resolved by the latest-clarification section below. No game/card/editor/art/audio/deploy/version changes.
+
+### Latest clarifications — Q97, Q98 and Q101 (supersede earlier unresolved notes)
+- Q97 A: authored insertion/order and boss/intelligence pairs expire together; the second line starts their shared display lifetime. Exact lifetime remains tuning; keep the two-center-row/third-replaces-oldest policy.
+- Q98 latest: separate swarm events close together produce separate alerts consecutively in occurrence order. No automatic merging based on proximity/identical swarm type. Simultaneous multiple swarms are ABBERANT swarming, already covered by ANOMALY: ABBERANT SWARM (ID 52); exact eligibility/simultaneity window OPEN. This supersedes the illustrative six-Shiver/four-Lancer swarm-summary example, not the underlying separate spawn/coordination roles.
+- Q98 "that's fine" retains counted overflow handling for other ordinary types when the actual bounded queue fills; the repeated VIT/NVN pickup example remains illustrative, not chosen copy/capacity. Default is consecutive occurrence order. Do not introduce more clutter-driven aggregation now; revisit if in-game playtesting proves distracting. No priority reordering.
+- Q101 explicit "additive" resolves earlier "B, multiplicative": +100% EXP pickup adds to other EXP percentage bonuses; base100 with +50% upgrade and pickup =>250, not300. Collection-time application to preexisting crystals retained; no permanent upgrade-wide bonus.
+- Earlier question-only/contradictory notes above are historical evidence superseded by this section. Q97/Q101 no longer need clarification. No new numeric duration, card rank value or implementation approval inferred.
 
 ## Remaining work / next batch
-- Continue unresolved design questions in batches of 5–7 with 2–3 solutions + write-in/defer; clarify Q97 paired expiry and Q101 EXP arithmetic before new Q102+; do not repeat settled approvals. Q95 supplied copy correction; Q97 requested explanation.
-- OVR collapse/front/dome numeric tuning remains OPEN; existing-held duration/cooldown normalization (do not reopen unless Tyler chooses), NVN cost/recovery balance, exact positive minimum/rounding and temporary EXP-pickup duration/bonus stacking/copy; ordinary rarity offsets/repeatables; permanent progression architecture explicitly held; specific separately approved biome hazards/modifiers and Random availability/weights; remaining learning/defense tuning and alert presentation. Q98 overflow policy, Q99 elite-barrage escalation and Q100 inheritance range resolved below.
+- Continue unresolved design questions in batches of 5–7 with 2–3 solutions + write-in/defer; continue Q102+ only on genuinely unresolved design choices; Q97/Q101 now resolved and Q98 corrected. Do not re-ask settled questions, explicit holds, editor-owned values or testing-only work.
+- OVR collapse/front/dome numeric tuning remains OPEN; existing-held duration/cooldown normalization (do not reopen unless Tyler chooses), NVN cost/recovery balance, exact positive minimum/rounding and temporary EXP-pickup duration/copy (Q101 additive stacking settled); ordinary rarity offsets/repeatables; permanent progression architecture explicitly held; specific separately approved biome hazards/modifiers and Random availability/weights; remaining learning/defense tuning and alert presentation. Q98 overflow policy, Q99 elite-barrage escalation and Q100 inheritance range resolved below.
 - Honor newer main artillery decisions (O-34 superseded): never restore old 9–12 hard cap or removed ring cap. Refresh current main before any next edits.
 - Opening alerts 40/41 suspended; music/art/Card Editor remain Claude's lane. No game/card/editor/deploy changes authorized by this docs session.
 - Inspect O-40 reconciliation, O-17, O-25 real-device work, editor-only O-07/O-08/O-46/O-47 separately; do not treat tests/editor work as unanswered design percentages.
