@@ -52,6 +52,7 @@ Claude (claude.ai, design):
 | T06 | Tyler runs T05 flags (Shift+B per flag) + one Chrome trace; Claude names the cause and writes the fix brief | TYLER | T05 | TODO |
 | T07 | Zoom aliasing: mipmapped enemy atlas | GPT | – | TODO |
 | T08 | Design pass: "Normal" difficulty values sheet (early curve, Torrents, barrage cooldown, NVN economy, pickups) + vagueness review of design.md | DESIGN | T03 | TODO |
+| T08e | T08 evidence only: current curve/economy measurements and candidate/vagueness inventory; no selected values or design.md edits (Tyler authorized) | GPT | – | ACTIVE gpt/t08-evidence |
 | T09 | Pickup fly-in: fast homing once in range (EXP + NVN) | GPT | – | TODO |
 | T10 | Music: start at run start; find intensity drops | CC | – | DONE |
 | T11 | HUD: restore SLC charge bar to the Tactical Neon reference; more gap from VIT | CC | – | DONE |
@@ -168,6 +169,7 @@ Decided 2026-11-04 (carry into `docs/design.md` in T08 / T18):
 Open: none.
 
 ## Log
+- 2026-11-03 CT T08e claimed: Tyler authorized preparing T08 evidence and candidates ahead of T03 completion. T08 remains DESIGN/T03-dependent; no balance selections or design.md edits.
 - 2026-11-04 T15 BLOCKED (Claude Code): the Visual Tuner database (`items`, artifact W4qK4BGnFxVDbQLPajvQaj, `db` capability declared) has no documents: nothing was ever saved or approved, so there are no `approvedParams` to port (CLAUDE.md "Visual sync"). Unblock: in the tuner, for each fx item (BMR, CLR, SWP, DRN, NAM, OVR, SLC, DSH, Chrono) press Save version, then Approve in History; or Tyler says "port the tuner defaults" in chat. Next CC task: T17 (tuner proposal half).
 - 2026-11-04 T11 follow-up (Claude Code): Tyler's actual SLC issue was the lost cooldown readout. The v37–v53 SVG HUD (`live-hud.mjs` `slcReadouts`, removed in e0f8c80) showed seconds to ready; the canvas ring showed `SLC n/m`. Restored in `hud-ring.js` `slcLabel`: 1 charge `SLC 2.78` → `SLC RDY`; 2 charges `2.70 7.70` → `SLC 2.72` → `SLC RDY` (queued charge adds one full recharge, charges recover in series); generalises to 3+. Screenshot: `docs/audit/hud-slc/timer-states.png`. LVL stays above the bar (Tyler).
 - 2026-11-04 T11 DONE (Claude Code). Finding: the SLC drawing code in `hud-ring.js` has not changed since the HUD rewrite (19e9ff1) and is identical to `previews/art-style.html`; GPT's a0c5a2b moved only the LVL label (outside the EXP arc, to clear the opening-zoom player). The visible difference was the 1-charge state (one 22° bar, which the reference never shows) and the track touching VIT's tick tips (inner edge R+3.3 = tick tips R+3.3). Change: SLC track R+4.2 → R+6.6 and label R+9 → R+12.5 (`GAME.hud.ring.slcGap` / `slcTextGap`), +2.4 ground units of clear space. LVL placement left as GPT's fix. Side-by-side reference vs game: `docs/audit/hud-slc/` (before/after 3 charges, after 1 charge). Smoke PASS. Open for Tyler: if "the artifact look" meant 3 segments at the start or LVL back inside the ring, say which.
