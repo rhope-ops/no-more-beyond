@@ -56,9 +56,9 @@ Claude (claude.ai, design):
 | T08e | T08 evidence only: current curve/economy measurements and candidate/vagueness inventory; no selected values or design.md edits (Tyler authorized) | GPT | – | DONE `f05947c` (PR #36; evidence used by T08) |
 | T10 | Music: start at run start; find intensity drops | CC | – | DONE |
 | T11 | HUD: restore SLC charge bar to the Tactical Neon reference; more gap from VIT | CC | – | DONE |
-| T12 | NVN economy: ordinary value 1 → 0.5 (D1), drop probability 0.25, 10 s decay with accelerating shimmer | GPT | T08 | TODO |
-| T13 | Early-game spawn curve (schedule clock *s(t)*) + Torrent arrival gate (values: design.md §2 "Normal difficulty") | GPT | T08 | TODO |
-| T14 | Torrent kiting AI + artillery range 880 with volley admission + barrage interval 10 − 2·I s (values: design.md §2 "Normal difficulty") | GPT | T08 | TODO |
+| T12 | NVN economy: ordinary value 1 → 0.5 (D1), drop probability 0.25, 10 s decay with accelerating shimmer | GPT | T08 | REVIEW https://github.com/Duxalian/no-more-beyond/pull/40 (draft; performance gate open) |
+| T13 | Early-game spawn curve (schedule clock *s(t)*) + Torrent arrival gate (values: design.md §2 "Normal difficulty") | GPT | T08 | REVIEW https://github.com/Duxalian/no-more-beyond/pull/46 (draft; acceptance targets open) |
+| T14 | Torrent kiting AI + artillery range 880 with volley admission + barrage interval 10 − 2·I s (values: design.md §2 "Normal difficulty") | GPT | T08 | ACTIVE `gpt/t14-torrent-kiting` |
 | T15 | Visual sync: port every approved tuner weapon effect (SWP first) into the game | CC | – | DONE (tuner defaults, per Tyler; SWP → T27, DSH not built) |
 | T16 | SWP missiles: missile-shaped projectiles in the tuner (proposal) → Tyler approves → port | CC | T15, T27 | DONE `50c4e57` (PR #44; proposal #43 `1cd18fc`) |
 | T17 | Needle rework in the tuner: no shedding rocks, base smoke/debris while emerging, arch seam door that slices open before spawns → approve → port | CC | – | DONE `c993b68` (PR #35) |
