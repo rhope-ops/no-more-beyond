@@ -65,6 +65,7 @@ function legendaryUnlocked(u){
 }
 function draftAllowed(u){
  if(!p||!u||runBans.has(u.key)||u.once&&runTaken.has(u.key))return false;
+ if(u.ovr)return designNode('utilityOverdrive')>0&&!p.ovrOwned; // D14/D15: the Overdrive utility root makes the OVR card eligible
  if(u.unlock)return !hasWeapon(u.weapon);
  // Retain definitions/IDs for saves and editor sync; hold obsolete beam offers.
  if(u.weapon==='SWP'||u.weapons?.includes('SWP'))return false;
@@ -87,7 +88,7 @@ function ringOfferWeight(u){const W=GAME.drafting.offerWeight;return u.weapon?Ma
 function buildOffers(){
  const available=eligibleUpgrades(),list=[],seen=new Set();const add=u=>{if(u&&!seen.has(u.key)){list.push(ringOffer(u));seen.add(u.key);}};
  if(!p.loadoutChosen){const pool=available.filter(u=>u.unlock);while(pool.length&&list.length<p.cardChoices)add(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);}
- else{const special=available.filter(u=>u.mythic||u.weaponLegend||u.automation||u.legendary);
+ else{const special=available.filter(u=>u.mythic||u.weaponLegend||u.automation||u.legendary||u.ovr);
   const prior=p.draftEligibleKeys,newlyUnlocked=prior?special.filter(u=>!prior.includes(u.key)):[];
   const draftIndex=level-pendingUpgrades; // banked levels are already counted in level; pace by selections consumed
   if(newlyUnlocked.length){add(weightedRingChoice(newlyUnlocked));p.lastSpecialDraft=draftIndex;}
@@ -107,6 +108,7 @@ function takeOffer(u){
  else if(u.id==='arenaCollection'){p.arenaCollection=true;p.magnet=RING.radius*GAME.drafting.arenaCollectionRadius;}
  else if(u.automation){p.automation[u.weapon]=true;p.autoTimers[u.weapon]=GAME.drafting.automationFirstDelay;}
  else if(u.mythic){p.mythics[u.weapon]=true;p.mythicCount++;const M=GAME.mythics;if(u.weapon==='BLK'){p.blkMythic=true;p.damage*=M.BLK.damage;}if(u.weapon==='SLC'){p.slcShadows=M.SLC.shadows;}if(u.weapon==='SWP'){p.swpMythic=true;p.swpAutoPower*=M.SWP.autoPower;p.sweepRange*=M.SWP.range;}if(u.weapon==='NAM'){p.namMythic=true;p.nabDamage*=M.NAM.damage;p.nabPerUnit*=M.NAM.perUnit;}if(u.weapon==='DRN'){p.drnMythic=true;p.drnCount=Math.min(M.DRN.countCap,p.drnCount*M.DRN.count);p.drnDamage*=M.DRN.damage;}if(u.weapon==='CLR')p.clrMythic=true;}
+ else if(u.ovr){p.ovrOwned=true;liveOVR.ready=true;}
  else if(u.unlock){acquireWeapon(u.weapon);p.firstWeapon||=u.weapon;p.loadoutChosen=true;}
  else if(u.family){
   compoundTo(p,u,u.tier||RARITIES[0]);p.familyRanks[u.key]=(p.familyRanks[u.key]||0)+1;
@@ -131,6 +133,8 @@ function buildDraftCards(){
  for(const [weapon,id,name,description] of MYTHIC_DEFS)RING_CARDS.push({id,key:id,weapon,name,description,mythic:true,once:true});
  for(const k of convergenceAutos){const id=({SWP:'swpAutomation',DRN:'drnAutomation'})[k];RING_CARDS.push({id,key:id,weapon:k,name:k+' Automation',description:'One-rank Legendary after any '+k+' path reaches rank 10. '+(k==='DRN'?'Persistent micro-drone ring at 50% damage.':'Automatic enemy-position sweeps at 25% source damage.'),automation:true,legendary:true,once:true});}
  for(const [id,name,mythic,description] of [['dysonSwarm','Dyson Swarm',false,'Add one level-up choice.'],['dysonSphere','Dyson Sphere',true,'Requires Dyson Swarm. Add one further level-up choice.'],['accumulationLegend','Distant Acquisition',false,'Requires five Acquisition upgrades. Double pickup reach.'],['arenaCollection','Arena Acquisition',false,'Requires Distant Acquisition. Collect across the entire arena.']])RING_CARDS.push({id,key:id,name,mythic,legendary:!mythic,once:true,description});
+ // OVR card (design.md §7, D14/D15). Placeholder text and base rarity until the Card Editor owns it (O-14); values are GAME.abilities.overdrive.
+ RING_CARDS.push({id:'overdrive',key:'overdrive',name:'Overdrive',ovr:true,once:true,description:'Unlock OVR (O): time dilation for '+GAME.abilities.overdrive.capacity+' s. Costs '+GAME.nevenite.costs.OVR+' NVN.'});
  GAME.compoundDraft.families=['PWR','GEN','AUX','Precision','Vitality','Plating','Mobility','Assimilation','Acquisition','Precognition','Convergence','Automation'];GAME.compoundDraft.weaponVariants=18;GAME.compoundDraft.sharedVariants=8;GAME.compoundDraft.hybrids=0;GAME.compoundDraft.mythics=7;GAME.compoundDraft.legendaries=RING_CARDS.filter(u=>u.legendary).length;
 }
 

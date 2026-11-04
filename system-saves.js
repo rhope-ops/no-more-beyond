@@ -12,7 +12,7 @@ function loadMeta(){
  // The innermost load alone marks read/parse failures as unavailable.
  try{let v=JSON.parse(localStorage.getItem('nmb-progression-v1')||'null');if(v&&typeof v==='object'){meta.echoes=Math.max(0,Math.min(1e9,Math.floor(Number(v.echoes)||0)));for(const n of SKILLS)meta.skills[n.id]=Math.max(0,Math.min(n.max,Math.floor(Number(v.skills?.[n.id])||0)));meta.runs=Array.isArray(v.runs)?v.runs.filter(r=>r&&Number.isFinite(r.kills)&&Number.isFinite(r.seconds)&&Number.isFinite(r.level)).slice(-GAME.progression.historyLimit):[];meta.settings.deferUpgrades=v.settings?.deferUpgrades===true;meta.settings.sound=v.settings?.sound!==false;meta.settings.shake=v.settings?.shake!==false;meta.settings.flourishes=v.settings?.flourishes!==false}}catch{saveAvailable=false}
  // Legacy pre-Ring refund precedes audio and Memory migration.
- if(previous&&previous.treeSchema!==26&&previous.treeSchema!==30&&previous.treeSchema!==33){let refund=0;for(const n of ringLegacySkills){const ranks=Math.min(n.max,Math.max(0,previous.skills?.[n.id]||0));for(let i=0;i<ranks;i++)refund+=(n.cost??3+n.ring*3)+i*2;}meta.echoes+=refund;meta.skills={};meta.treeSchema=26;meta.version=28;meta.refundNotice=refund;saveMeta();}else{meta.treeSchema=26;meta.version=28;}meta.settings.musicVolume=previous?.settings?.musicVolume??.65;meta.settings.effectsVolume=previous?.settings?.effectsVolume??.8;meta.settings.shadows=previous?.settings?.shadows!==false;
+ if(previous&&previous.treeSchema!==26&&previous.treeSchema!==30&&previous.treeSchema!==33&&previous.treeSchema!==34){let refund=0;for(const n of ringLegacySkills){const ranks=Math.min(n.max,Math.max(0,previous.skills?.[n.id]||0));for(let i=0;i<ranks;i++)refund+=(n.cost??3+n.ring*3)+i*2;}meta.echoes+=refund;meta.skills={};meta.treeSchema=26;meta.version=28;meta.refundNotice=refund;saveMeta();}else{meta.treeSchema=26;meta.version=28;}meta.settings.musicVolume=previous?.settings?.musicVolume??.65;meta.settings.effectsVolume=previous?.settings?.effectsVolume??.8;meta.settings.shadows=previous?.settings?.shadows!==false;
  meta.settings.swpHoldRelease=audioSnapshot?.settings?.swpHoldRelease===true;
  meta.settings.upgradeKey=audioSnapshot?.settings?.upgradeKey||'KeyC';
  if(!audioSnapshot?.settings?.v28Audio){if(audioSnapshot?.settings?.musicVolume===undefined||audioSnapshot.settings.musicVolume===.65)meta.settings.musicVolume=.8;if(audioSnapshot?.settings?.effectsVolume===undefined||audioSnapshot.settings.effectsVolume===.8)meta.settings.effectsVolume=.55;meta.settings.v28Audio=true;}
@@ -20,10 +20,13 @@ function loadMeta(){
  if(memorySnapshot?.treeSchema===26){const refund=memoryInvested(memory_previous,memorySnapshot.skills);meta.echoes+=refund;meta.skills={};meta.memoryNotice='MEMORY RESTRUCTURED / '+refund.toLocaleString()+' ECHOES RETURNED';}else meta.memoryNotice=memorySnapshot?.memoryNotice||'';
  meta.treeSchema=30;meta.version=30;saveMeta();
  meta.settings.swarmDensity=['auto','standard','extended'].includes(swarmSnapshot?.settings?.swarmDensity)?swarmSnapshot.settings.swarmDensity:'auto';meta.version=31;saveMeta();
- if(designSnapshot?.designSchema!==33){if(designSnapshot?.treeSchema!==26)meta.echoes+=memoryInvested(design_originalNodes,designSnapshot?.skills||{});meta.skills={};meta.memoryNotice=designSnapshot?'PYRAMIDS REBUILT / OLD NODE INVESTMENT REFUNDED':'';}
- meta.designSchema=33;meta.treeSchema=33;meta.version=33;saveMeta();
+ if(designSnapshot?.designSchema!==33&&designSnapshot?.designSchema!==34){if(designSnapshot?.treeSchema!==26)meta.echoes+=memoryInvested(design_originalNodes,designSnapshot?.skills||{});meta.skills={};meta.memoryNotice=designSnapshot?'PYRAMIDS REBUILT / OLD NODE INVESTMENT REFUNDED':'';}
+ meta.designSchema=33;meta.treeSchema=33;meta.version=33;
+ // T25 (design.md §9 T24, D19): every v33 node, weapon and utility, is refunded in full and the tree starts empty.
+ if(designSnapshot?.designSchema===33){const refund=memoryInvested(PYRAMID_V33.map(([id,cost,max])=>({id,cost,max})),designSnapshot.skills||{});meta.echoes+=refund;meta.skills={};meta.memoryNotice='TREES REBUILT / '+refund.toLocaleString()+' ECHOES RETURNED';}
+ meta.designSchema=34;meta.treeSchema=34;meta.version=34;saveMeta();
 }
-function memoryStatus(){$('tree-refund').textContent=(meta.memoryNotice?meta.memoryNotice+' / ':'')+SKILLS.filter(n=>rank(n.id)>0).length+' / 96 INTEGRATED · '+memoryInvested(SKILLS,meta.skills)+' ECHOES INVESTED';}
+function memoryStatus(){$('tree-refund').textContent=(meta.memoryNotice?meta.memoryNotice+' / ':'')+SKILLS.filter(n=>rank(n.id)>0).length+' / '+SKILLS.length+' INTEGRATED · '+memoryInvested(SKILLS,meta.skills)+' ECHOES INVESTED';}
 
 function levelUp(){bankLevels();if(!meta.settings.deferUpgrades)openBank();}
 function finish(win){
@@ -35,4 +38,5 @@ function finish(win){
 
 function saveMeta(){try{localStorage.setItem('nmb-progression-v1',JSON.stringify(meta));saveAvailable=true}catch{saveAvailable=false}updateMetaStatus()}
 
-function updateMetaStatus(){if(typeof $!=='function')return;$('echo-balance').textContent=meta.echoes+' ECHOES';$('save-state').textContent=saveAvailable?'Progress saved in this browser':'Saving unavailable · progress lasts for this session';}
+function updateMetaStatus(){if(typeof $!=='function')return;$('echo-balance').textContent=meta.echoes+' ECHOES';const ovr=$('legend-ovr');if(ovr)ovr.style.display=rank('utilityOverdrive')?'':'none'; // OVR is listed only once its card can be drafted (D14/D15)
+ $('save-state').textContent=saveAvailable?'Progress saved in this browser':'Saving unavailable · progress lasts for this session';}

@@ -452,7 +452,7 @@ Roll only among ordinary qualities at or above the authored minimum, retaining t
 
 Full node roster: Appendix A. Values are initial and subject to the balance pass (O-12).
 
-### T24 tree overhaul [APPROVED — Tyler, Nov 4 (D13–D20); not implemented, build = T25]
+### T24 tree overhaul [APPROVED — Tyler, Nov 4 (D13–D20); T25a BUILT: data, Skills screen, full-refund migration, OVR card gate; T25b pending: roots, capstones, Reserve, Second Wind and new/remapped node effects]
 Every weapon's tree is a pyramid of three branches meeting at an Omniversal-tier capstone; a separate utility tree holds OVR's node. Preview: `previews/node-tree-t24.html`. T25 replaces the [BUILT] two-route tree above and Appendix A's legacy roster with this; until it ships, the [BUILT] tree describes the game.
 > * **Weapon pyramid (per weapon, 14 nodes):** root = the weapon's NVN activation (keeps the [APPROVED] first-node rule; SLC's root turns DSH into SLC). Three branches rise from the root: **PWR / GEN / AUX** (answers O-15: routes follow PWR / GEN / AUX, with the weapon-specific assignments of §5). Each branch is a chain of four nodes; tier 1 needs the root, each later tier needs the one below; tier 4 is the branch mastery. **The capstone needs all three masteries (D13).** One rank per node.
 > * **Capstone:** a permanent, run-defining effect on that weapon, active from the start of every run once bought. Distinct from in-run Mythic and Omniversal cards, which stay drafted per run with their card prerequisites (§5). **[PROVISIONAL — D16]** The six capstones in Appendix A are built as written; Tyler reviews them after playtesting.
@@ -971,7 +971,7 @@ Replaces the legacy tables above when T25 ships (§9 "T24 tree overhaul"). Slots
 ### SLC
 | Slot | Node | Effect | From |
 | :---- | :---- | :---- | :---- |
-| Root | NVN Activation | DSH becomes SLC (§6 SLC/DSH, O-41). Existing saves own it free. | new |
+| Root | NVN Activation | DSH becomes SLC (§6 SLC/DSH, O-41). No free ownership (D19). | new |
 | PWR1 | Arrival Force | +15% explosion damage | A1 |
 | PWR2 | Blast Envelope | +20% explosion radius | A2+A5 merged |
 | PWR3 | Cutting Edge | +35% route damage | A3+B6 merged |

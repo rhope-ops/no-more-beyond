@@ -59,7 +59,7 @@ function readState(){
    charge=o.active?Math.max(0,1-o.elapsed/o.capacity):o.ready?1:Math.min(1,o.recharge/(o.capacity*O.rechargeRatio)),speed=liveWorldSpeed();
   const slcMax=Math.max(1,p.sliceMaxCharges||1),slc=Math.min(slcMax,p.sliceCharges||0),slcPart=slc<slcMax?Math.max(0,Math.min(1,1-(p.sliceRecharge||0)/Math.max(.01,p.dashCooldown||1))):0;
   return{vit:Math.max(0,p.hp),vMax,shield,shieldMax,nvn:p.nvn||0,nvnMax:NVN.capacity,level,xp:Math.min(1,xp/Math.max(1,need)),slc,slcMax,slcPart,slcLeft:Math.max(0,p.sliceRecharge||p.dashCooldown||0),slcSec:Math.max(0,p.dashCooldown||0),
-   ovr:{active:o.active,ready:o.ready,charge,speed,cap:o.capacity,left:o.active?o.capacity-o.elapsed:0}}}
+   ovr:{owned:!!p.ovrOwned,active:o.active,ready:o.ready,charge,speed,cap:o.capacity,left:o.active?o.capacity-o.elapsed:0}}}
 function phaseInfo(){const t=roundElapsed(),names=GAME.hud.phases;let i=0;while(i<names.length-1&&t>=names[i+1][0])i++;return{index:i,name:names[i][1]}}
 const ROMAN=['I','II','III','IV','V','VI'];
 
@@ -70,8 +70,8 @@ function critical(text,sub,danger,col){if(crit&&crit.danger&&!danger&&crit.t<H_(
 function detect(st){
   if(prev.run!==runId()){prev.run=runId();events.length=0;crit=null;prev.usable={};prev.ovrReady=true;prev.ovrActive=false;prev.low=false;prev.shield=0;prev.level=level;prev.notice='';prev.phase=phaseInfo().name;prev.discharge=false;prev.drop=false;prev.landed=false;return}
   for(const k of CAST){if(!hasWeapon(k))continue;const u=nvnUsable(k);if(prev.usable[k]===false&&u){const c=nvnCost(k);notice(k+' RDY',SKILLS.find(s=>s[0]===k)[2]+(c?' · '+c+' NVN':''),'ready')}prev.usable[k]=u}
-  if(!prev.ovrReady&&st.ovr.ready)notice('OVR RDY','O · '+st.ovr.cap.toFixed(2)+'S','ready');prev.ovrReady=st.ovr.ready;
-  if(!prev.ovrActive&&st.ovr.active)notice('OVR ENGAGED','TIME DILATION · '+st.ovr.cap.toFixed(2)+'S','ovr');prev.ovrActive=st.ovr.active;
+  if(st.ovr.owned&&!prev.ovrReady&&st.ovr.ready)notice('OVR RDY','O · '+st.ovr.cap.toFixed(2)+'S','ready');prev.ovrReady=st.ovr.ready;
+  if(st.ovr.owned&&!prev.ovrActive&&st.ovr.active)notice('OVR ENGAGED','TIME DILATION · '+st.ovr.cap.toFixed(2)+'S','ovr');prev.ovrActive=st.ovr.active;
   const low=st.vit/st.vMax<=.25&&st.vit>0;if(low&&!prev.low)notice('VIT CRITICAL',pad3(st.vit),'danger');prev.low=low;
   if(st.shield>0&&prev.shield<=0)notice('ADAPTIVE SHIELD',pad3(st.shield)+' ABSORB','shield');prev.shield=st.shield;
   if(level>prev.level)notice('LVL '+pad3(level),'LEVEL UP','level');prev.level=level;
@@ -106,7 +106,7 @@ function drawRing(st,sx,sy){
   const costs=[];for(const k of CAST){if(!hasWeapon(k))continue;const c=nvnCost(k);if(c>0)costs.push({k,c,a:N[0]+(N[1]-N[0])*Math.min(1,c/st.nvnMax),ok:st.nvn+1e-8>=c})}
   for(const c of costs){const a=c.a*DEG,rb=R+w/2-.4,fh=3.4,back=2.8/rb,fwd=.5/rb;g.fillStyle=P.nvn;g.globalAlpha=c.ok?1:.3;g.beginPath();g.moveTo(Math.cos(a-back)*rb,Math.sin(a-back)*rb);g.quadraticCurveTo(Math.cos(a-back*.25)*(rb+fh*.35),Math.sin(a-back*.25)*(rb+fh*.35),Math.cos(a)*(rb+fh),Math.sin(a)*(rb+fh));g.lineTo(Math.cos(a)*rb,Math.sin(a)*rb);g.lineTo(Math.cos(a+fwd)*rb,Math.sin(a+fwd)*rb);g.closePath();g.fill();g.globalAlpha=1}
   // OVR south arc: drains from both ends while active, refills symmetrically; a tick every 0.25 s of capacity
-  const oc=(O[0]+O[1])/2,ow=(O[1]-O[0])/2;gArc(R,O[0],O[1],P.ovr,w,.15);gTicks(R+w/2+.6,O[0],O[1],Math.max(1,Math.round(st.ovr.cap/.25)),1.2,P.ovr,.55,th);gArc(R,oc-ow*st.ovr.charge,oc+ow*st.ovr.charge,st.ovr.active?P.ovr:'#7d8fa3',w,st.ovr.active?1:.8);
+  if(st.ovr.owned){const oc=(O[0]+O[1])/2,ow=(O[1]-O[0])/2;gArc(R,O[0],O[1],P.ovr,w,.15);gTicks(R+w/2+.6,O[0],O[1],Math.max(1,Math.round(st.ovr.cap/.25)),1.2,P.ovr,.55,th);gArc(R,oc-ow*st.ovr.charge,oc+ow*st.ovr.charge,st.ovr.active?P.ovr:'#7d8fa3',w,st.ovr.active?1:.8);} // absent until the OVR card is drafted (D14/D15)
   // LVL / EXP far arc
   gArc(R,L[0],L[1],P.lvl,1.6,.2);gArc(R,L[0],L[0]+(L[1]-L[0])*st.xp,P.lvl,1.6,.9);
   // damage direction: vermilion arc outside the ring pointing at the last hit's source, fading out
@@ -121,8 +121,8 @@ function drawRing(st,sx,sy){
   arcText(slcLabel(st),-15,R+slcTextGap,8,P.sys,1,Z);
   arcText(pad3(st.nvn)+' NVN',152,R-7.5,9.5,P.nvnText,1,Z);
   for(const q of costs)radialText(q.k+' '+q.c,q.a,R+w/2+5.2,7,P.nvnText,q.ok?.95:.3,Z);
-  const ovrTxt=st.ovr.active?'−'+String(Math.round((1-st.ovr.speed)*100)).padStart(2,'0')+'%  '+st.ovr.left.toFixed(2)+'S':st.ovr.ready?'OVR RDY':'OVR '+String(Math.round(st.ovr.charge*100)).padStart(2,'0')+'%';
-  arcText(ovrTxt,45,T1,8,st.ovr.active?P.ovr:'#9fb0c4',1,Z);
+  const ovrTxt=!st.ovr.owned?'':st.ovr.active?'−'+String(Math.round((1-st.ovr.speed)*100)).padStart(2,'0')+'%  '+st.ovr.left.toFixed(2)+'S':st.ovr.ready?'OVR RDY':'OVR '+String(Math.round(st.ovr.charge*100)).padStart(2,'0')+'%';
+  if(st.ovr.owned)arcText(ovrTxt,45,T1,8,st.ovr.active?P.ovr:'#9fb0c4',1,Z); // absent until the OVR card is drafted
   // Reserve clearance for the tallest opening-zoom player even as the camera pulls back.
   // Using the opening zoom keeps this label fixed on screen like the rest of the ring.
   const playerTop=GAME.art.playerSize*(2.4+.25+.08)*GAME.art.openingZoom,

@@ -57,71 +57,24 @@ const GAME = {
    // Level curve (user, 2026-10-30): about LVL 60 at 15:00 (raised from 50), fast early, slowing past the halfway mark.
    // Total EXP to reach level L = finalXp * ((L-1)/(level-1))^exponent; fitted to simulated EXP income (x1.5).
    levelCurve:{level:60,finalXp:626000,exponent:3.88,minimum:2}, // minimum 2 EXP: LVL 2 after about 11 kills
-   nick:'Echoes',startingCurrency:3,targetLevel:100,bankHotkey:'C',firstLegendary:240,firstMythic:480,initialXp:12,killsPerEcho:25,secondsPerEcho:60,victoryBonus:10,historyLimit:50,mutationHistoryLimit:100,legacyEchoBonus:{memory:.1,salvage:.2},skillRanks:1,skillNodes:96,skillClusters:7,treeSchema:33},
-  // Existing permanent-node gains; shared entries list every node using that coefficient.
+   nick:'Echoes',startingCurrency:3,targetLevel:100,bankHotkey:'C',firstLegendary:240,firstMythic:480,initialXp:12,killsPerEcho:25,secondsPerEcho:60,victoryBonus:10,historyLimit:50,mutationHistoryLimit:100,legacyEchoBonus:{memory:.1,salvage:.2},skillRanks:1,skillNodes:107,skillClusters:7,treeSchema:34},
+  // Permanent-node gains, one per node id (T25; design.md Appendix A "T24 roster"). Merged nodes hold the summed legacy value.
+  // Entries marked pending have no effect code yet (T25b); capstone values live with their effect when built.
   permanentNodes:{gains:{
-    slcRouteDamage:.15, // slcRouteDamage
-    slcTraversal:.20, // slcTraversal
-    slcBlastDamage:.15, // slcBlastDamage
-    slcImpact:.15, // slcImpact
-    slcTerminalForce:.20, // slcTerminalForce
-    blkDamage:.15, // blkDamage
-    blkImpact:.15, // blkImpact
-    blkSpeed:.15, // blkSpeed
-    blkVelocity:.10, // blkVelocity
-    blkPierce:1, // blkPierce
-    blkRange:.15, // blkRange
-    blkExtendedRange:.20, // blkExtendedRange
-    blkWidth:.10, // blkWidth
-    blkCoverage:.15, // blkCoverage
-    blkCycle:.05, // blkCycle, blkRapidCycle
-    slcRange:.10, // slcRange
-    slcReach:.15, // slcReach
-    slcWidth:.10, // slcWidth
-    slcBlastRadius:.10, // slcBlastRadius, slcRadius
-    slcCooldown:.05, // slcCooldown, slcRecovery
-    swpDamage:.15, // swpDamage
-    swpPower:.15, // swpPower
-    swpIntensity:.20, // swpIntensity
-    swpYield:.10, // swpYield, swpAutoCooldown
-    swpOutput:.20, // swpOutput
-    swpRange:.10, // swpRange
-    swpReach:.15, // swpReach, swpExtendedRange
-    swpCooldown:.05, // swpCooldown, swpRecovery, swpAutoDamage
-    namMassDamage:.10, // namMassDamage, namMassEfficiency
-    namCaptureMastery:.15, // namCaptureMastery
-    namDamage:.15, // namDamage, namPressure
-    namTerminalCollapse:.20, // namTerminalCollapse
-    namRadius:.10, // namRadius, namCaptureRadius
-    namRange:.15, // namRange
-    namCooldown:.05, // namCooldown, namAutoCooldown
-    namDuration:.15, // namDuration
-    drnSniperDamage:.15, // drnSniperDamage, drnSniperPower
-    drnSniperMastery:.20, // drnSniperMastery
-    drnSniperCycle:.05, // drnSniperCycle, drnSniperRecovery
-    drnSniperRange:.15, // drnSniperRange
-    drnOrbitDamage:.15, // drnOrbitDamage, drnWallDamage, drnMicroDamage
-    drnOrbitMastery:.20, // drnOrbitMastery
-    drnMicroDamage:.15, // drnMicroDamage
-    drnOrbitRadius:.10, // drnOrbitRadius
-    drnCooldown:.05, // drnCooldown
-    clrDamage:.15, // clrDamage, clrPressureGain
-    clrPeakPressure:.20, // clrPeakPressure, clrProjection
-    clrReleaseDamage:.10, // clrReleaseDamage
-    clrShieldPressure:.15, // clrShieldPressure, clrFractureGain
-    clrRange:.15, // clrRange, clrReach
-    clrArc:.10, // clrArc, clrFront
-    clrCooldown:.05, // clrCooldown
-    utilityPossibility:1, // utilityPossibility
-    utilityRevision:1, // utilityRevision
-    utilityErasure:1, // utilityErasure
-    utilityPlatedFrame:1, // utilityPlatedFrame
-    utilityVitalFrame:.10, // utilityVitalFrame, utilityReinforcedFrame
-    utilityRecoveryCycle:.25, // utilityRecoveryCycle
-    utilityAssimilationReserve:.05, // utilityAssimilationReserve, utilityExperienceReserve
-    utilityCollectionReach:.10, // utilityCollectionReach
-    utilityLightFrame:.05, // utilityLightFrame
-    utilityForesight:.10, // utilityForesight
+    blkDenseRounds:.15,blkBroadRounds:.25,blkImpactMass:.15,blkCycleRate:.05,blkPiercingThought:1,blkRapidCycling:.05,blkLongBarrel:.15,blkMuzzleEnergy:.15,blkThroughput:.10,blkExtendedBallistics:.20,
+    slcArrivalForce:.15,slcBlastEnvelope:.20,slcCuttingEdge:.35,slcTerminalForce:.35,slcLongVector:.10,slcWiderCut:.10,slcFarReach:.15,slcQuickRecovery:.05,slcRecoveryRate:.05,
+    slcLeanVector:.10,slcPhaseArrival:.4, // pending
+    swpWarhead:.15,swpFocusedWarhead:.35,swpFastAlignment:.05,swpRapidRetargeting:.05,
+    swpBlastShaping:.10,swpLongMeridian:.25,swpSecondRack:4,swpFastReturn:.10,swpFarIncision:.15,swpSupportYield:.10,swpWideBracket:.20, // pending
+    namCollapseForce:.15,namCorePressure:.35,namPullField:.10,namPersistentPull:.15,namExpandedHorizon:.10,namQuickDeployment:.05,namLongThrow:.15,namSupportRecovery:.05,
+    namDenseCore:.20,namDeepSiphon:.15,namCleanBurn:.10, // pending
+    drnSniperEnergy:.15,drnWallEnergy:.15,drnHeavyPayload:.15,drnLongshotArray:.20,drnQuickShot:.05,drnOrbitRadius:.10,drnRapidAcquisition:.05,drnLongSight:.15,drnDeployAgain:.05,
+    drnLowDrain:.10,drnPersistentArray:.15, // pending
+    clrRuptureEnergy:.15,clrReleaseEnergy:.10,clrPressureGain:.35,clrLongRupture:.15,clrWideRupture:.10,clrFarRupture:.15,clrBroadFront:.10,clrReadyRupture:.05,clrShieldPressure:.15,clrFractureGain:.15,
+    clrProjectionMastery:.20, // pending
+    utilityPossibility:1,utilityRevision:1,utilityErasure:1,utilityPlatedFrame:1,utilityVitalFrame:.10,utilityReinforcedFrame:.10,utilityRecoveryCycle:.25,
+    utilityAssimilationReserve:.05,utilityExperienceReserve:.05,utilityCollectionReach:.10,utilityLightFrame:.05,utilityForesight:.10,
+    utilityStartingReserve:.10,utilityPassiveRecovery:.1,utilityActiveRecovery:.05, // pending (D18, provisional)
   },utility:{
     glancingImpactFactor:.9, // utilityGlancingImpact
     failsafeShell:{duration:1,rankDuration:.25,cooldown:30}, // utilityFailsafeShell

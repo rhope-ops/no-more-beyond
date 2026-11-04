@@ -11,11 +11,11 @@
 #menu .menu-copy,#skills-screen p,#history-screen p,#settings-screen p,#end p{letter-spacing:.08em}
 
 /* 2. Buttons: transparent plates with a 1 px edge and a clipped corner; cyan marks the primary action */
-#menu .menu-nav button,#skills-screen button:not(.astral-node),#history-screen button,#settings-screen button.secondary,#paused button,#end button,#card-text-catalog button{
+#menu .menu-nav button,#skills-screen button:not(.tree-node),#history-screen button,#settings-screen button.secondary,#paused button,#end button,#card-text-catalog button{
   --mn-edge:var(--mn-line-hi);--mn-bg:transparent;
   background:linear-gradient(225deg,transparent 5.8px,var(--mn-edge) 5.8px 7px,transparent 7px) top right/13px 13px no-repeat,var(--mn-bg)!important;border:1px solid var(--mn-line-hi)!important;color:var(--mn-text)!important;box-shadow:none!important;text-shadow:none!important;
   clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,0 100%);transition:border-color .12s,background-color .12s,color .12s}
-#menu .menu-nav button:hover,#menu .menu-nav button:focus-visible,#skills-screen button:not(.astral-node):hover,#skills-screen button:not(.astral-node):focus-visible,#history-screen button:hover,#history-screen button:focus-visible,
+#menu .menu-nav button:hover,#menu .menu-nav button:focus-visible,#skills-screen button:not(.tree-node):hover,#skills-screen button:not(.tree-node):focus-visible,#history-screen button:hover,#history-screen button:focus-visible,
 #settings-screen button.secondary:hover,#settings-screen button.secondary:focus-visible,#paused button:hover,#paused button:focus-visible,#end button:hover,#end button:focus-visible,#card-text-catalog button:hover{
   --mn-edge:var(--mn-sys);--mn-bg:var(--mn-glow);border-color:var(--mn-sys)!important;color:#fff!important}
 #menu .menu-nav button.primary,#paused button.primary,#end button.primary,#skills-screen #buy-skill{--mn-edge:var(--mn-sys);border-color:var(--mn-sys)!important;color:var(--mn-sys)!important}
@@ -24,7 +24,7 @@
 #menu .menu-nav button.primary:hover,#paused button.primary:hover,#end button.primary:hover,#skills-screen #buy-skill:hover{--mn-bg:rgba(65,230,255,.2);color:#fff!important}
 #skills-screen #buy-skill:disabled{opacity:.4;--mn-edge:var(--mn-line);--mn-bg:transparent;border-color:var(--mn-line)!important;color:var(--mn-dim)!important}
 #skills-screen #reset-skills:hover,#paused #retire:hover{--mn-edge:var(--mn-danger);--mn-bg:rgba(255,77,31,.12);border-color:var(--mn-danger)!important}
-#menu button:focus-visible,#skills-screen button:not(.astral-node):focus-visible,#history-screen button:focus-visible,#settings-screen :focus-visible,#paused button:focus-visible,#end button:focus-visible{outline:1.5px solid var(--mn-sys);outline-offset:3px}
+#menu button:focus-visible,#skills-screen button:not(.tree-node):focus-visible,#history-screen button:focus-visible,#settings-screen :focus-visible,#paused button:focus-visible,#end button:focus-visible{outline:1.5px solid var(--mn-sys);outline-offset:3px}
 #menu .menu-nav button::before{display:none}
 /* the injected fifth entry (card texts) matches the four above it */
 #menu .menu-nav button:not([id]){min-height:70px;color:var(--mn-dim)!important}
@@ -73,9 +73,56 @@
 #settings-screen .swarm-setting{border-color:var(--mn-line)!important;border-top-color:var(--mn-sys)!important;background:transparent!important}
 #settings-screen #setting-upgrade-key{border-color:var(--mn-sys)!important;color:var(--mn-sys)!important}
 
-/* 7. Skill tree chrome: the apex keeps Omniversal white (gold-on-purple read as red-brown next to danger) */
-#skills-screen .astral-node.apex{border-color:var(--mn-echo)!important;background:#11161a!important;box-shadow:0 0 18px rgba(246,251,255,.12)!important}
-#skills-screen .astral-node.apex.owned,#skills-screen .astral-node.apex.bought{background:var(--mn-echo)!important}
+/* 7. Skill trees (T25; matches previews/node-tree-t24.html): tabs, a 600x520 pyramid board, the fixed inspector.
+   Weapon accent = system cyan, utility = OVR blue, NVN roots/Reserve = NVN violet, capstones = Omniversal white. */
+#skills-screen{background:#0a0e12fa!important}
+#skills-screen #skill-wheel.tree-board{width:100%;max-width:none;min-width:0;height:auto;aspect-ratio:auto;margin:0;display:grid;gap:12px;border:0;background:none;overflow:visible}
+#skills-screen .tree-tabs{display:flex;flex-wrap:wrap;gap:6px}
+#skills-screen .tree-tabs button{min-width:68px;padding:8px 12px;font:600 13px/1 NMB;letter-spacing:.14em}
+#skills-screen .tree-tabs button[aria-pressed=true]{--mn-bg:var(--mn-sys);border-color:var(--mn-sys)!important;color:#0a0e12!important}
+#skills-screen .tree-tabs button.utility[aria-pressed=true]{--mn-bg:#8fb7ff;border-color:#8fb7ff!important}
+#skills-screen .tree-stage{--acc:var(--mn-sys);position:relative;width:min(100%,calc((100vh - 340px)*600/520));min-width:min(100%,460px);aspect-ratio:600/520;margin:0;border:1px solid #22303a;background:radial-gradient(ellipse at 50% 85%,rgba(14,95,107,.22),transparent 65%),#0a0e12}
+#skills-screen .tree-stage.utility{--acc:#8fb7ff}
+#skills-screen .tree-stage>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#skills-screen .tree-watermark{font:700 170px NMB;letter-spacing:10px;fill:var(--acc);opacity:.05}
+#skills-screen .tree-stage.utility .tree-watermark{font-size:120px}
+#skills-screen .tree-frame{fill:none;stroke:#22303a;stroke-dasharray:2 6}
+#skills-screen .tree-link{stroke:#1c2830;stroke-width:1.2}
+#skills-screen .tree-link.open{stroke:#3c5866}
+#skills-screen .tree-link.planned{stroke:#f4d48c;stroke-width:1.6}
+#skills-screen .tree-link.owned{stroke:var(--acc);stroke-width:2}
+#skills-screen .tree-branch{font:600 14px NMB;letter-spacing:3px;fill:var(--mn-dim)}
+#skills-screen .tree-node{--col:var(--acc);--size:4.67%;position:absolute;width:var(--size);aspect-ratio:1;transform:translate(-50%,-50%);padding:0;margin:0;border:0;background:none;cursor:pointer;color:var(--col);font:700 11px/1 NMB}
+#skills-screen .tree-node.mastery{--size:5.67%}
+#skills-screen .tree-node.root,#skills-screen .tree-node.ovr{--size:6.67%}
+#skills-screen .tree-node.cap{--size:8%;--col:var(--mn-echo)}
+#skills-screen .tree-node.root,#skills-screen .tree-node.nvn{--col:#c8a6ff}
+#skills-screen .tree-node.ovr{--col:#8fb7ff}
+#skills-screen .tree-node>i,#skills-screen .tree-node>i::after{position:absolute;inset:0;clip-path:polygon(17.5% 0,100% 0,100% 82.5%,82.5% 100%,0 100%,0 17.5%)}
+#skills-screen .tree-node>i{background:var(--col)}
+#skills-screen .tree-node>i::after{content:'';inset:1.5px;background:#0b1116}
+#skills-screen .tree-node.root>i,#skills-screen .tree-node.root>i::after,#skills-screen .tree-node.ovr>i,#skills-screen .tree-node.ovr>i::after{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+#skills-screen .tree-node.cap>i,#skills-screen .tree-node.cap>i::after{clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+#skills-screen .tree-node.cap::before{content:'';position:absolute;inset:-60%;border-radius:50%;background:radial-gradient(#f6fbffcc,#f4d48c33 50%,transparent 72%);opacity:.5;animation:tree-halo 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes tree-halo{0%,100%{opacity:.3}50%{opacity:.7}}
+#skills-screen .tree-node.owned>i::after,#skills-screen .tree-node.ranked>i::after{background:var(--col)}
+#skills-screen .tree-node.ranked>i::after{opacity:.55}
+#skills-screen .tree-node.ready>i::after{inset:2px}
+#skills-screen .tree-node.locked{opacity:.55;--col:#2a3a44}
+#skills-screen .tree-node>b{position:relative;display:grid;place-items:center;height:100%;font:inherit;letter-spacing:0}
+#skills-screen .tree-node.owned>b{color:#0a0e12}
+#skills-screen .tree-node.ranked>b{color:#fff}
+#skills-screen .tree-node.locked>b,#skills-screen .tree-node.locked .tree-label{color:#5d6d78}
+#skills-screen .tree-label{position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);white-space:nowrap;font:600 10.5px/1 NMB;letter-spacing:.08em;color:var(--mn-text);pointer-events:none;background:#0a0e12d9;padding:1px 3px}
+#skills-screen .tree-label.left{left:auto;right:calc(100% + 7px);top:50%;transform:translateY(-50%)}
+#skills-screen .tree-label.right{left:calc(100% + 7px);top:50%;transform:translateY(-50%)}
+#skills-screen .tree-node.cap .tree-label{top:auto;bottom:calc(100% + 9px);font-size:12.5px;color:var(--mn-echo)}
+#skills-screen .tree-node.selected::after{content:'';position:absolute;inset:-7px;border:1.2px dashed #f4d48c;border-radius:50%;pointer-events:none}
+#skills-screen .tree-node.on-path>i{background:#f4d48c}
+#skills-screen .tree-node:focus-visible{outline:none}#skills-screen .tree-node:focus-visible>i{background:#f4d48c}
+#skills-screen .tree-help{margin:0;text-align:center;font:500 11px/1.5 NMB;letter-spacing:.12em;color:var(--mn-faint)}
+#skills-screen #skill-condition[data-conditional=true]{color:#c8a6ff}
+@media (prefers-reduced-motion:reduce){#skills-screen .tree-node.cap::before{animation:none}}
 
 /* 8. Pause and results */
 #paused .panel,#end .panel{background:var(--mn-plate)!important;border-color:var(--mn-line)!important}
