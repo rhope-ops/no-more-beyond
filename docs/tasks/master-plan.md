@@ -56,8 +56,8 @@ Claude (claude.ai, design):
 | T08e | T08 evidence only: current curve/economy measurements and candidate/vagueness inventory; no selected values or design.md edits (Tyler authorized) | GPT | – | DONE (PR #36; evidence used by T08) |
 | T10 | Music: start at run start; find intensity drops | CC | – | DONE |
 | T11 | HUD: restore SLC charge bar to the Tactical Neon reference; more gap from VIT | CC | – | DONE |
-| T12 | NVN economy: ordinary value 1 → 0.5 (D1), drop probability 0.25, 10 s decay with accelerating shimmer | GPT | T08 | TODO |
-| T13 | Early-game spawn curve (schedule clock *s(t)*) + Torrent arrival gate (values: design.md §2 "Normal difficulty") | GPT | T08 | TODO |
+| T12 | NVN economy: ordinary value 1 → 0.5 (D1), drop probability 0.25, 10 s decay with accelerating shimmer | GPT | T08 | REVIEW https://github.com/Duxalian/no-more-beyond/pull/40 (draft; performance gate open) |
+| T13 | Early-game spawn curve (schedule clock *s(t)*) + Torrent arrival gate (values: design.md §2 "Normal difficulty") | GPT | T08 | ACTIVE gpt/t13-spawn-curve |
 | T14 | Torrent kiting AI + artillery range 880 with volley admission + barrage interval 10 − 2·I s (values: design.md §2 "Normal difficulty") | GPT | T08 | TODO |
 | T15 | Visual sync: port every approved tuner weapon effect (SWP first) into the game | CC | – | DONE (tuner defaults, per Tyler; SWP → T27, DSH not built) |
 | T16 | SWP missiles: missile-shaped projectiles in the tuner (proposal) → Tyler approves → port | CC | T15, T27 | TODO |
@@ -175,6 +175,7 @@ Open (T08, Nov 4). Each has a provisional default already in design.md §2 "Norm
 - **D10 Retreat speed reference.** Default 0.9 × movement-speed stat (193.5 at base: catchable while running, not while firing). Alternative: 0.9 × running speed (280.6: catchable only with SLC or speed upgrades).
 
 Decided 2026-11-04 (later):
+- **D12** Early Torrent births are capped at 27 before 3:00, with every group still 3–6 (Tyler, Nov 4, T13).
 - **D5** T17 Needle door timing: option (a), seam .45 / hold .2 / retract .5 s (1.15 s, was 0.70 s); tuner fx-needle defaults approved and ported.
 
 ## Log
