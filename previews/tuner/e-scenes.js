@@ -93,6 +93,7 @@ const FXDRAW={
      if(k<1){const P0=B(k);if(p.trail>0){g.strokeStyle=rgba(c.sys,.45);g.lineWidth=1/z*1.3;g.beginPath();for(let j=0;j<=6;j++){const s=Math.max(0,k-p.trail*.25*j/6),q=B(s);j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke()}
        g.fillStyle='#ffffff';g.beginPath();g.arc(P0[0],P0[1],1.6,0,TAU);g.fill();glow(g,P0[0],P0[1],6,c.sys,p.glow)}
      else{const b=(a-p.flight)/.28;if(b<1){g.strokeStyle=rgba(c.sys,.9*(1-b));g.lineWidth=(2-b)/z*1.5;g.beginPath();g.arc(tx,ty,p.blast*(.4+b*.6),0,TAU);g.stroke();if(b<.35){g.fillStyle=rgba('#ffffff',.8*(1-b/.35));g.beginPath();g.arc(tx,ty,p.blast*.45,0,TAU);g.fill()}glow(g,tx,ty,p.blast*1.4,c.sys,p.glow*(1-b))}}}}},
+ swpm:{draw(g,t,p,z){swpMissileScene(g,t,p,z)}},
  drn:{draw(g,t,p,z){const c=P(),n=p.drones,R0=p.radius,lc=mixHex(c.sys,c.nvn,p.linkHue),pts=[];for(let i=0;i<n;i++){const a=i/n*TAU+t*p.spin;pts.push([Math.cos(a)*R0,Math.sin(a)*R0*.62-6])}
    // enemy round crossing the perimeter: destroyed at the link
    const rc=cyc(t,1.3),ang=.35+Math.floor(t/1.3)*1.7,sx=Math.cos(ang)*260,sy=Math.sin(ang)*170,ex=Math.cos(ang)*R0,ey=Math.sin(ang)*R0*.62-6,k=clamp(rc/.8,0,1);
@@ -255,3 +256,52 @@ function sceneCombat(g,W,H,t,dt){const z=view.zoom,tk=view.terrain,tp=state.vals
   // enemy rounds
   for(let i=sim.shots.length-1;i>=0;i--){const s=sim.shots[i];s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=dt;if(s.l<=0){sim.shots.splice(i,1);continue}const v=Math.hypot(s.vx,s.vy);needle(g,s.x,s.y,s.vx/v,s.vy/v,8,1.3/z)}
   g.restore();return r}
+
+/* ---------- T16 SWP missiles: pre-baked body and trail stamps ---------- */
+const swpmCache={key:'',body:null,trail:null,puff:null,S:4};
+function swpmStamps(p){const c=P(),S=swpmCache.S,key=[p.len,p.width,p.nose,p.fins,p.band,p.outline,p.trail,p.trailW,p.flame,c.sys].join();if(swpmCache.key===key)return swpmCache;
+  // body: nose DOWN (descending). Ascent draws it flipped. Fins at the tail (top), cyan band behind the nose.
+  const span=p.width*(1+p.fins),bw=(span+2)*S,bh=(p.len+2)*S,b=mk(bw,bh),g=b.getContext('2d'),cx=bw/2,top=S,L=p.len*S,w=p.width*S/2,nl=L*p.nose,fin=L*.32,fs=span*S/2;
+  const hull=()=>{g.beginPath();g.moveTo(cx-w,top);g.lineTo(cx+w,top);g.lineTo(cx+w,top+L-nl);g.lineTo(cx,top+L);g.lineTo(cx-w,top+L-nl);g.closePath()};
+  const finsP=()=>{g.beginPath();g.moveTo(cx-w,top+fin);g.lineTo(cx-fs,top-S*.2);g.lineTo(cx-w,top);g.closePath();g.moveTo(cx+w,top+fin);g.lineTo(cx+fs,top-S*.2);g.lineTo(cx+w,top);g.closePath()};
+  if(p.outline>0){g.lineJoin='round';g.strokeStyle=rgba('#05070a',p.outline);g.lineWidth=S*.9;hull();g.stroke();if(p.fins>0){finsP();g.stroke()}}
+  if(p.fins>0){finsP();g.fillStyle=mixHex('#9fb3bf',c.sys,.25);g.fill()}
+  hull();const q=g.createLinearGradient(cx-w,0,cx+w,0);q.addColorStop(0,'#c9d6de');q.addColorStop(.45,'#ffffff');q.addColorStop(1,'#8ea3b0');g.fillStyle=q;g.fill();
+  if(p.band>0){g.save();hull();g.clip();g.fillStyle=rgba(c.sys,p.band);g.fillRect(cx-w,top+L-nl-L*.16,w*2,L*.11);g.restore()}
+  g.beginPath();g.moveTo(cx-w,top+L-nl);g.lineTo(cx,top+L);g.lineTo(cx+w,top+L-nl);g.closePath();g.fillStyle=mixHex(c.sys,'#ffffff',.35);g.fill();
+  g.fillStyle='#ffffff';g.beginPath();g.arc(cx,top+L-S*.5,S*.45,0,TAU);g.fill();
+  // trail: flame at the bottom (meets the tail), exhaust fading upward. One stamp, height stretched by flicker.
+  const tw=Math.max(2,p.trailW*3)*S,th=Math.max(1,p.trail+p.flame)*S,tr=mk(tw,th),h=tr.getContext('2d'),fy=th-p.flame*S;
+  if(p.trail>0){const e=h.createLinearGradient(0,0,0,fy);e.addColorStop(0,rgba(c.sys,0));e.addColorStop(1,rgba(mixHex(c.sys,'#ffffff',.3),.6));h.fillStyle=e;h.beginPath();h.moveTo(tw/2-p.trailW*S*.15,0);h.lineTo(tw/2+p.trailW*S*.15,0);h.lineTo(tw/2+p.trailW*S/2,fy);h.lineTo(tw/2-p.trailW*S/2,fy);h.closePath();h.fill()}
+  if(p.flame>0){const f=h.createLinearGradient(0,fy,0,th);f.addColorStop(0,rgba('#ffffff',.95));f.addColorStop(.5,rgba(mixHex('#ffffff',c.sys,.4),.9));f.addColorStop(1,rgba(c.sys,.2));h.fillStyle=f;h.beginPath();h.moveTo(tw/2-p.width*S*.42,th);h.quadraticCurveTo(tw/2,th-p.flame*S*.15,tw/2+p.width*S*.42,th);h.lineTo(tw/2,fy-S*.2);h.closePath();h.fill()}
+  // puff: soft smoke disc (source-over, not additive)
+  if(!swpmCache.puff){const u=mk(64,64),k=u.getContext('2d'),r=k.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(214,224,230,.85)');r.addColorStop(.6,'rgba(170,184,194,.4)');r.addColorStop(1,'rgba(150,164,174,0)');k.fillStyle=r;k.fillRect(0,0,64,64);swpmCache.puff=u}
+  Object.assign(swpmCache,{key,body:b,trail:tr,bw:bw/S,bh:bh/S,tw:tw/S,th:th/S,tail:1,nose:1+p.len});return swpmCache}
+// draw one descending missile with its nose at (x,y); up=true draws the climb (nose up, flame below)
+function swpmDraw(g,M,p,x,y,flick,up){const fl=1+(flick-.5)*p.flicker*.6,th=M.th*fl;g.save();g.translate(x,y);if(up)g.scale(1,-1);
+  // body top-left so that the nose tip lands on (0,0)
+  const by=-M.nose;if(p.trail+p.flame>0){const o=g.globalCompositeOperation;g.globalCompositeOperation='lighter';g.drawImage(M.trail,-M.tw/2,by+M.tail-th+p.flame*.35,M.tw,th);g.globalCompositeOperation=o}
+  g.drawImage(M.body,-M.bw/2,by,M.bw,M.bh);g.restore()}
+function swpMissileScene(g,t,p,z){const c=P(),sw=state.vals['fx-swp'],M=swpmStamps(p),T=3.4,u=cyc(t,T),cyc0=Math.floor(t/T),C0=[270,10],pack=[-3,-18],L0=.7,ret=1,drop=260,n=sw.missiles;
+  // footprint while aiming, then faint until impact (as in the game)
+  const footAl=u<L0?sw.overlay:u<L0+ret+.3?sw.overlay*.5:0;if(footAl>0){g.strokeStyle=rgba(c.sys,footAl);g.lineWidth=1.3/z;g.setLineDash([6/z,5/z]);g.beginPath();g.ellipse(C0[0],C0[1],sw.foot*1.225,sw.foot*.707,0,0,TAU);g.stroke();g.setLineDash([])}
+  const a=u-L0;if(a<0){swpmInset(g,t,p,z,M);return}
+  // launch: flash and puff at the backpack, cosmetic bodies climbing out of sight
+  if(p.flash>0&&a<.12)glow(g,pack[0],pack[1],14,'#ffffff',p.flash*(1-a/.12));
+  for(let i=0;i<p.puffs;i++){const life=p.puffLife*(.7+.6*hash(i*5.3+cyc0)),k=a/life;if(k>=1)continue;const an=hash(i*2.1+cyc0*3)*TAU,d=p.puffSize*(.6+k*1.4),x=pack[0]+Math.cos(an)*d*.9,y=pack[1]+4+Math.sin(an)*d*.45+k*3,r=p.puffSize*(.5+k*.9);g.globalAlpha=(1-k)*.9;g.drawImage(M.puff||swpmCache.puff,x-r,y-r,r*2,r*2)}g.globalAlpha=1;
+  for(let i=0;i<n;i++){const k=(a-i*.006)/p.ascent;if(k<0||k>=1)continue;const x=pack[0]+(hash(i*9.1+cyc0)-.5)*10*k,y=pack[1]-k*k*drop;swpmDraw(g,M,p,x,y,hash(i+t*30),true)}
+  // return: straight down onto random sites, all landing together after `ret`
+  const k=a/ret;let glows=0;
+  for(let i=0;i<n;i++){const rr=Math.sqrt(hash(i+cyc0*61))*sw.foot,th=hash(i*3+cyc0*17)*TAU,tx=C0[0]+Math.cos(th)*rr*1.225,ty=C0[1]+Math.sin(th)*rr*.707,hgt=drop*(1+.25*hash(i*7+cyc0))*(1-k);
+    if(k<1){swpmDraw(g,M,p,tx,ty-hgt,hash(i*1.7+Math.floor(t*24)),false);if(p.glow>0&&glows<120){glow(g,tx,ty-hgt-M.nose+1,5,c.sys,p.glow);glows++}
+      g.fillStyle=rgba('#000000',.25*k);g.beginPath();g.ellipse(tx,ty,2+k*1.5,1+k*.7,0,0,TAU);g.fill()}
+    else{const b=(a-ret)/.28;if(b<1){g.strokeStyle=rgba(c.sys,.9*(1-b));g.lineWidth=(2-b)/z*1.5;g.beginPath();g.ellipse(tx,ty,sw.blast*(.4+b*.6)*1.225,sw.blast*(.4+b*.6)*.707,0,0,TAU);g.stroke();if(b<.35){g.fillStyle=rgba('#ffffff',.8*(1-b/.35));g.beginPath();g.ellipse(tx,ty,sw.blast*.55,sw.blast*.32,0,0,TAU);g.fill()}glow(g,tx,ty,sw.blast*1.4,c.sys,sw.glow*(1-b))}}}
+  swpmInset(g,t,p,z,M)}
+// close-up: the live look (pricks of light) against the proposal, at 5x, in screen pixels
+function swpmInset(g,t,p,z,M){const c=P(),m=g.getTransform(),dpr=m.a/z,s=5,w=210,h=150,x0=12,y0=40;g.save();g.setTransform(dpr,0,0,dpr,0,0);
+  g.fillStyle='rgba(6,8,12,.82)';g.strokeStyle='rgba(160,180,195,.35)';g.lineWidth=1;g.beginPath();g.rect(x0,y0,w,h);g.fill();g.stroke();
+  label(g,'Close · 5×',x0+8,y0+16,'#c4ced8',10);label(g,'Now',x0+w*.27,y0+h-8,'#8d99a6',10,'center');label(g,'T16',x0+w*.73,y0+h-8,'#8d99a6',10,'center');
+  const bob=Math.sin(t*3)*3,yA=y0+h*.62+bob;g.save();g.beginPath();g.rect(x0,y0+20,w,h-36);g.clip();
+  // NOW: 12 px cyan trail line + 1.6 px white core + glow (GAME.fx.swp)
+  const xa=x0+w*.27,sw=state.vals['fx-swp'];g.strokeStyle=c.sys;g.lineWidth=sw.trail*2*s/2;g.beginPath();g.moveTo(xa,yA-12*s);g.lineTo(xa,yA);g.stroke();glow(g,xa,yA,6*s,c.sys,sw.glow);g.fillStyle='#fff';g.beginPath();g.arc(xa,yA,1.6*s/2,0,TAU);g.fill();
+  const xb=x0+w*.73;g.translate(xb,yA);g.scale(s/2,s/2);swpmDraw(g,M,p,0,0,hash(Math.floor(t*24)),false);g.restore();g.restore()}

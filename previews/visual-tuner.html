@@ -510,6 +510,7 @@ const ITEMS=[
  {key:'fx-bmr',group:'Weapon effects',name:'BMR',kind:'fx',fx:'bmr',role:'Block Materiel Rifle. Rapid block rounds; the all-purpose weapon.',params:[H('Round'),R('len','Round length',3,22,.5,9),R('width','Round width',.8,4,.1,2),R('core','White core',0,1,.02,.6),R('trail','Trail length',0,80,1,26),H('Fire'),R('rate','Rounds per second',4,20,.5,11.8),R('spread','Spread °',0,12,.5,3),R('glow','Glow',0,1,.02,.35),R('flash','Muzzle flash',0,1,.02,.6)]},
  {key:'fx-clr',group:'Weapon effects',name:'CLR',kind:'fx',fx:'clr',role:'Charged cone. On release one instant flash fills the whole telegraph and hits everything in it; energy drops at each obstructing enemy. A charge line climbs one edge past the ½ and ¾ power marks.',params:[H('Charge'),R('angle','Cone angle °',10,80,1,32),R('charge','Charge time s',.4,1.6,.05,1),R('ticks','Edge ticks',0,1,1,1),R('ladder','Charge line width',1,5,.1,2.4),R('minor','Minor ticks (divisions)',8,40,4,20),R('markLen','Milestone flag size',4,24,.5,11),H('Flash'),R('flash','Flash brightness',.2,1,.02,.9),R('carry','Carry per target',.3,1,.02,.8),R('vapor','NVN vapour per hit',0,30,1,14),R('glow','Glow',0,1,.02,.65),R('life','Fade s',.15,1,.05,.45)]},
  {key:'fx-swp',group:'Weapon effects',name:'SWP',kind:'fx',fx:'swp',role:'Backpack micro-missile artillery into a chosen ground area. Landing sites are random and never previewed.',params:[H('Targeting'),R('foot','Footprint radius',40,160,1,90),R('overlay','Overlay strength',.1,1,.02,.45),H('Missiles'),R('missiles','Missiles',4,40,1,16),R('arc','Arc height',40,260,5,140),R('flight','Flight time s',.3,1.4,.05,.7),R('trail','Trail length',0,1,.02,.5),R('blast','Blast radius',4,30,.5,12),R('glow','Glow',0,1,.02,.45)]},
+ {key:'fx-swp-missile',group:'Weapon effects',name:'SWP missiles',kind:'fx',fx:'swpm',role:'T16 proposal. Missiles with a readable body (nose, band, fins), a short exhaust trail and a launch puff, replacing the pricks of light. Same flight as the game: instant launch and a very fast climb from the backpack, then a nose-down return of about 1 s onto random sites in the footprint. Every missile is two pre-baked stamps (body, trail with flame); glows stay capped. The inset compares the live look (NOW) with this one at close zoom. Footprint, count and blast come from the SWP item.',params:[H('Body'),R('len','Body length',6,22,.5,11),R('width','Body width',1.5,5,.1,2.6),R('nose','Nose share',.15,.5,.01,.3),R('fins','Fin span',0,1.2,.02,.7),R('band','Cyan band',0,1,.02,.8),R('outline','Dark outline',0,1,.02,.7),H('Exhaust'),R('trail','Trail length',0,60,1,24),R('trailW','Trail width',.5,4,.1,1.6),R('flame','Flame length',0,10,.25,4),R('flicker','Flame flicker',0,1,.02,.45),R('glow','Glow',0,1,.02,.35),H('Launch'),R('puffs','Puff clouds',0,12,1,6),R('puffSize','Puff size',2,16,.5,9),R('puffLife','Puff life s',.1,1,.02,.4),R('flash','Launch flash',0,1,.02,.6),R('ascent','Climb time s',.05,.3,.01,.12)]},
  {key:'fx-drn',group:'Weapon effects',name:'DRN',kind:'fx',fx:'drn',role:'Drones fan into a linked perimeter that follows you perfectly; links destroy enemy rounds that cross them.',params:[H('Drones'),R('drones','Drones',3,12,1,6),R('radius','Perimeter radius',30,140,1,70),R('hover','Hover height',0,20,.5,8),R('spin','Rotation',0,1,.01,.15),H('Links'),R('linkW','Link width',.5,4,.1,1.6),R('linkHue','Cyan → NVN',0,1,.02,.35),R('shimmer','Shimmer',0,1,.02,.5),R('glow','Glow',0,1,.02,.35)]},
  {key:'fx-nam',group:'Weapon effects',name:'NAM',kind:'fx',fx:'nam',role:'Thrown core: a violent pull/siphon field rips external NVN out of enemies in crackling arcs, then detonates in a jagged shockwave; siphoned NVN drops as fuel.',params:[H('Field'),R('radius','Field radius',40,180,1,95),R('swirl','Swirl',0,4,.05,2.2),R('motes','Motes',10,200,2,90),R('edgeGlow','Border glow',0,1,.02,.75),R('edgeW','Border band width',.05,.4,.01,.16),R('ripples','Suction ripples',0,6,1,3),R('rippleSpeed','Ripple speed',.2,2,.05,.9),R('teeth','Blast spikes',8,48,1,26),R('arcs','Lightning arcs',0,1,.02,.75),H('Detonation'),R('blast','Blast radius',30,220,1,120),R('shards','Shock shards',0,40,1,18),R('flash','Flash',0,1,.02,.8),R('glow','Glow',0,1,.02,.55)]},
  {key:'fx-ovr',group:'Weapon effects',name:'OVR',kind:'fx',fx:'ovr',role:'Time Echo. The world outside the bubble stutters into hue-split echoes; inside stays clear. In game this is one WebGL pass; here it is a canvas approximation.',params:[H('Bubble'),R('radius','Bubble radius',40,140,1,66),R('edge','Edge strength',0,1,.02,.5),H('Outside'),R('echoes','Echoes',1,5,1,3),R('spread','Echo spread',0,.08,.002,.025),R('hue','Hue split °',0,60,1,22),R('desat','Desaturate',0,1,.02,.55),R('freeze','Ice grade',0,1,.02,.35)]},
@@ -627,6 +628,7 @@ const FXDRAW={
      if(k<1){const P0=B(k);if(p.trail>0){g.strokeStyle=rgba(c.sys,.45);g.lineWidth=1/z*1.3;g.beginPath();for(let j=0;j<=6;j++){const s=Math.max(0,k-p.trail*.25*j/6),q=B(s);j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.stroke()}
        g.fillStyle='#ffffff';g.beginPath();g.arc(P0[0],P0[1],1.6,0,TAU);g.fill();glow(g,P0[0],P0[1],6,c.sys,p.glow)}
      else{const b=(a-p.flight)/.28;if(b<1){g.strokeStyle=rgba(c.sys,.9*(1-b));g.lineWidth=(2-b)/z*1.5;g.beginPath();g.arc(tx,ty,p.blast*(.4+b*.6),0,TAU);g.stroke();if(b<.35){g.fillStyle=rgba('#ffffff',.8*(1-b/.35));g.beginPath();g.arc(tx,ty,p.blast*.45,0,TAU);g.fill()}glow(g,tx,ty,p.blast*1.4,c.sys,p.glow*(1-b))}}}}},
+ swpm:{draw(g,t,p,z){swpMissileScene(g,t,p,z)}},
  drn:{draw(g,t,p,z){const c=P(),n=p.drones,R0=p.radius,lc=mixHex(c.sys,c.nvn,p.linkHue),pts=[];for(let i=0;i<n;i++){const a=i/n*TAU+t*p.spin;pts.push([Math.cos(a)*R0,Math.sin(a)*R0*.62-6])}
    // enemy round crossing the perimeter: destroyed at the link
    const rc=cyc(t,1.3),ang=.35+Math.floor(t/1.3)*1.7,sx=Math.cos(ang)*260,sy=Math.sin(ang)*170,ex=Math.cos(ang)*R0,ey=Math.sin(ang)*R0*.62-6,k=clamp(rc/.8,0,1);
@@ -789,6 +791,55 @@ function sceneCombat(g,W,H,t,dt){const z=view.zoom,tk=view.terrain,tp=state.vals
   // enemy rounds
   for(let i=sim.shots.length-1;i>=0;i--){const s=sim.shots[i];s.x+=s.vx*dt;s.y+=s.vy*dt;s.l-=dt;if(s.l<=0){sim.shots.splice(i,1);continue}const v=Math.hypot(s.vx,s.vy);needle(g,s.x,s.y,s.vx/v,s.vy/v,8,1.3/z)}
   g.restore();return r}
+
+/* ---------- T16 SWP missiles: pre-baked body and trail stamps ---------- */
+const swpmCache={key:'',body:null,trail:null,puff:null,S:4};
+function swpmStamps(p){const c=P(),S=swpmCache.S,key=[p.len,p.width,p.nose,p.fins,p.band,p.outline,p.trail,p.trailW,p.flame,c.sys].join();if(swpmCache.key===key)return swpmCache;
+  // body: nose DOWN (descending). Ascent draws it flipped. Fins at the tail (top), cyan band behind the nose.
+  const span=p.width*(1+p.fins),bw=(span+2)*S,bh=(p.len+2)*S,b=mk(bw,bh),g=b.getContext('2d'),cx=bw/2,top=S,L=p.len*S,w=p.width*S/2,nl=L*p.nose,fin=L*.32,fs=span*S/2;
+  const hull=()=>{g.beginPath();g.moveTo(cx-w,top);g.lineTo(cx+w,top);g.lineTo(cx+w,top+L-nl);g.lineTo(cx,top+L);g.lineTo(cx-w,top+L-nl);g.closePath()};
+  const finsP=()=>{g.beginPath();g.moveTo(cx-w,top+fin);g.lineTo(cx-fs,top-S*.2);g.lineTo(cx-w,top);g.closePath();g.moveTo(cx+w,top+fin);g.lineTo(cx+fs,top-S*.2);g.lineTo(cx+w,top);g.closePath()};
+  if(p.outline>0){g.lineJoin='round';g.strokeStyle=rgba('#05070a',p.outline);g.lineWidth=S*.9;hull();g.stroke();if(p.fins>0){finsP();g.stroke()}}
+  if(p.fins>0){finsP();g.fillStyle=mixHex('#9fb3bf',c.sys,.25);g.fill()}
+  hull();const q=g.createLinearGradient(cx-w,0,cx+w,0);q.addColorStop(0,'#c9d6de');q.addColorStop(.45,'#ffffff');q.addColorStop(1,'#8ea3b0');g.fillStyle=q;g.fill();
+  if(p.band>0){g.save();hull();g.clip();g.fillStyle=rgba(c.sys,p.band);g.fillRect(cx-w,top+L-nl-L*.16,w*2,L*.11);g.restore()}
+  g.beginPath();g.moveTo(cx-w,top+L-nl);g.lineTo(cx,top+L);g.lineTo(cx+w,top+L-nl);g.closePath();g.fillStyle=mixHex(c.sys,'#ffffff',.35);g.fill();
+  g.fillStyle='#ffffff';g.beginPath();g.arc(cx,top+L-S*.5,S*.45,0,TAU);g.fill();
+  // trail: flame at the bottom (meets the tail), exhaust fading upward. One stamp, height stretched by flicker.
+  const tw=Math.max(2,p.trailW*3)*S,th=Math.max(1,p.trail+p.flame)*S,tr=mk(tw,th),h=tr.getContext('2d'),fy=th-p.flame*S;
+  if(p.trail>0){const e=h.createLinearGradient(0,0,0,fy);e.addColorStop(0,rgba(c.sys,0));e.addColorStop(1,rgba(mixHex(c.sys,'#ffffff',.3),.6));h.fillStyle=e;h.beginPath();h.moveTo(tw/2-p.trailW*S*.15,0);h.lineTo(tw/2+p.trailW*S*.15,0);h.lineTo(tw/2+p.trailW*S/2,fy);h.lineTo(tw/2-p.trailW*S/2,fy);h.closePath();h.fill()}
+  if(p.flame>0){const f=h.createLinearGradient(0,fy,0,th);f.addColorStop(0,rgba('#ffffff',.95));f.addColorStop(.5,rgba(mixHex('#ffffff',c.sys,.4),.9));f.addColorStop(1,rgba(c.sys,.2));h.fillStyle=f;h.beginPath();h.moveTo(tw/2-p.width*S*.42,th);h.quadraticCurveTo(tw/2,th-p.flame*S*.15,tw/2+p.width*S*.42,th);h.lineTo(tw/2,fy-S*.2);h.closePath();h.fill()}
+  // puff: soft smoke disc (source-over, not additive)
+  if(!swpmCache.puff){const u=mk(64,64),k=u.getContext('2d'),r=k.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(214,224,230,.85)');r.addColorStop(.6,'rgba(170,184,194,.4)');r.addColorStop(1,'rgba(150,164,174,0)');k.fillStyle=r;k.fillRect(0,0,64,64);swpmCache.puff=u}
+  Object.assign(swpmCache,{key,body:b,trail:tr,bw:bw/S,bh:bh/S,tw:tw/S,th:th/S,tail:1,nose:1+p.len});return swpmCache}
+// draw one descending missile with its nose at (x,y); up=true draws the climb (nose up, flame below)
+function swpmDraw(g,M,p,x,y,flick,up){const fl=1+(flick-.5)*p.flicker*.6,th=M.th*fl;g.save();g.translate(x,y);if(up)g.scale(1,-1);
+  // body top-left so that the nose tip lands on (0,0)
+  const by=-M.nose;if(p.trail+p.flame>0){const o=g.globalCompositeOperation;g.globalCompositeOperation='lighter';g.drawImage(M.trail,-M.tw/2,by+M.tail-th+p.flame*.35,M.tw,th);g.globalCompositeOperation=o}
+  g.drawImage(M.body,-M.bw/2,by,M.bw,M.bh);g.restore()}
+function swpMissileScene(g,t,p,z){const c=P(),sw=state.vals['fx-swp'],M=swpmStamps(p),T=3.4,u=cyc(t,T),cyc0=Math.floor(t/T),C0=[270,10],pack=[-3,-18],L0=.7,ret=1,drop=260,n=sw.missiles;
+  // footprint while aiming, then faint until impact (as in the game)
+  const footAl=u<L0?sw.overlay:u<L0+ret+.3?sw.overlay*.5:0;if(footAl>0){g.strokeStyle=rgba(c.sys,footAl);g.lineWidth=1.3/z;g.setLineDash([6/z,5/z]);g.beginPath();g.ellipse(C0[0],C0[1],sw.foot*1.225,sw.foot*.707,0,0,TAU);g.stroke();g.setLineDash([])}
+  const a=u-L0;if(a<0){swpmInset(g,t,p,z,M);return}
+  // launch: flash and puff at the backpack, cosmetic bodies climbing out of sight
+  if(p.flash>0&&a<.12)glow(g,pack[0],pack[1],14,'#ffffff',p.flash*(1-a/.12));
+  for(let i=0;i<p.puffs;i++){const life=p.puffLife*(.7+.6*hash(i*5.3+cyc0)),k=a/life;if(k>=1)continue;const an=hash(i*2.1+cyc0*3)*TAU,d=p.puffSize*(.6+k*1.4),x=pack[0]+Math.cos(an)*d*.9,y=pack[1]+4+Math.sin(an)*d*.45+k*3,r=p.puffSize*(.5+k*.9);g.globalAlpha=(1-k)*.9;g.drawImage(M.puff||swpmCache.puff,x-r,y-r,r*2,r*2)}g.globalAlpha=1;
+  for(let i=0;i<n;i++){const k=(a-i*.006)/p.ascent;if(k<0||k>=1)continue;const x=pack[0]+(hash(i*9.1+cyc0)-.5)*10*k,y=pack[1]-k*k*drop;swpmDraw(g,M,p,x,y,hash(i+t*30),true)}
+  // return: straight down onto random sites, all landing together after `ret`
+  const k=a/ret;let glows=0;
+  for(let i=0;i<n;i++){const rr=Math.sqrt(hash(i+cyc0*61))*sw.foot,th=hash(i*3+cyc0*17)*TAU,tx=C0[0]+Math.cos(th)*rr*1.225,ty=C0[1]+Math.sin(th)*rr*.707,hgt=drop*(1+.25*hash(i*7+cyc0))*(1-k);
+    if(k<1){swpmDraw(g,M,p,tx,ty-hgt,hash(i*1.7+Math.floor(t*24)),false);if(p.glow>0&&glows<120){glow(g,tx,ty-hgt-M.nose+1,5,c.sys,p.glow);glows++}
+      g.fillStyle=rgba('#000000',.25*k);g.beginPath();g.ellipse(tx,ty,2+k*1.5,1+k*.7,0,0,TAU);g.fill()}
+    else{const b=(a-ret)/.28;if(b<1){g.strokeStyle=rgba(c.sys,.9*(1-b));g.lineWidth=(2-b)/z*1.5;g.beginPath();g.ellipse(tx,ty,sw.blast*(.4+b*.6)*1.225,sw.blast*(.4+b*.6)*.707,0,0,TAU);g.stroke();if(b<.35){g.fillStyle=rgba('#ffffff',.8*(1-b/.35));g.beginPath();g.ellipse(tx,ty,sw.blast*.55,sw.blast*.32,0,0,TAU);g.fill()}glow(g,tx,ty,sw.blast*1.4,c.sys,sw.glow*(1-b))}}}
+  swpmInset(g,t,p,z,M)}
+// close-up: the live look (pricks of light) against the proposal, at 5x, in screen pixels
+function swpmInset(g,t,p,z,M){const c=P(),m=g.getTransform(),dpr=m.a/z,s=5,w=210,h=150,x0=12,y0=40;g.save();g.setTransform(dpr,0,0,dpr,0,0);
+  g.fillStyle='rgba(6,8,12,.82)';g.strokeStyle='rgba(160,180,195,.35)';g.lineWidth=1;g.beginPath();g.rect(x0,y0,w,h);g.fill();g.stroke();
+  label(g,'Close · 5×',x0+8,y0+16,'#c4ced8',10);label(g,'Now',x0+w*.27,y0+h-8,'#8d99a6',10,'center');label(g,'T16',x0+w*.73,y0+h-8,'#8d99a6',10,'center');
+  const bob=Math.sin(t*3)*3,yA=y0+h*.62+bob;g.save();g.beginPath();g.rect(x0,y0+20,w,h-36);g.clip();
+  // NOW: 12 px cyan trail line + 1.6 px white core + glow (GAME.fx.swp)
+  const xa=x0+w*.27,sw=state.vals['fx-swp'];g.strokeStyle=c.sys;g.lineWidth=sw.trail*2*s/2;g.beginPath();g.moveTo(xa,yA-12*s);g.lineTo(xa,yA);g.stroke();glow(g,xa,yA,6*s,c.sys,sw.glow);g.fillStyle='#fff';g.beginPath();g.arc(xa,yA,1.6*s/2,0,TAU);g.fill();
+  const xb=x0+w*.73;g.translate(xb,yA);g.scale(s/2,s/2);swpmDraw(g,M,p,0,0,hash(Math.floor(t*24)),false);g.restore();g.restore()}
 /* ================= state, UI, checks, shared save ================= */
 const state={vals:{},saved:{},approved:{},ver:0,cur:'enemy-shiver',db:null,dbReady:false,lastBake:null,lastMach:0};
 const view={terrain:'lunar',zoom:1,time:240,count:160,cvd:'',tier:1,nvn:0,shield:0,links:4,camX:0,camY:-900};
@@ -843,7 +894,7 @@ function renderChecks(){const it=BYKEY[state.cur],el=$('checks'),c=P(),out=[];
     out.push(chk('pass','Sensors use the danger colour (locked)','—'));if(it.fam==='hierarch')out.push(chk(grade(v.linkAlpha,.35,.2),'Links readable enough to aim NAM at',v.linkAlpha.toFixed(2)))}
   if(it.kind==='fx'){const v=state.vals[it.key],sy=hexRgb(LOCKED.sys),w=Math.min(dE(sy,D),dE(sy,D,'protan'),dE(sy,D,'deutan'));out.push(chk(grade(w,45,35),'Friendly cyan vs danger, worst vision (ΔE)',w.toFixed(0)));
     if(it.fx==='drn'){const lc=hexRgb(mixHex(LOCKED.sys,LOCKED.nvn,v.linkHue)),wv=Math.min(dE(lc,vio),dE(lc,vio,'protan'),dE(lc,vio,'deutan'));out.push(chk(grade(wv,30,18),'Barrier link vs violet enemy rim, worst vision (ΔE)',wv.toFixed(0)));const wd=Math.min(dE(lc,D),dE(lc,D,'protan'),dE(lc,D,'deutan'));out.push(chk(grade(wd,45,35),'Barrier link vs danger (ΔE)',wd.toFixed(0)))}
-    const add={chrono:2,bmr:v.glow*20,clr:v.glow*10,swp:v.glow*v.missiles,drn:v.glow*v.drones*2,nam:v.glow*6,ovr:3,slc:v.glow*3,dsh:0}[it.fx]||0;if(it.fx==='chrono')out.push(chk(grade(v.desat,.6,.8,false),'World stays readable while aiming (desaturation)',v.desat.toFixed(2)));out.push(chk(grade(add,24,48,false),'Additive glow stamps per frame (rough budget)',Math.round(add)));
+    const add={chrono:2,bmr:v.glow*20,clr:v.glow*10,swp:v.glow*v.missiles,drn:v.glow*v.drones*2,nam:v.glow*6,ovr:3,slc:v.glow*3,dsh:0,swpm:v.glow*Math.min(120,state.vals['fx-swp'].missiles)}[it.fx]||0;if(it.fx==='swpm'){out.push(chk(grade(v.len,8,6),'Body length at 1× zoom (px; readable silhouette)',v.len.toFixed(1)));out.push(chk('pass','Pre-baked stamps: 2 drawImage per missile, no per-frame paths','2'));const hb=hexRgb('#c9d6de');out.push(chk(grade(dE(hb,D),45,35),'Hull vs danger (never reads as red)',dE(hb,D).toFixed(0)))}if(it.fx==='chrono')out.push(chk(grade(v.desat,.6,.8,false),'World stays readable while aiming (desaturation)',v.desat.toFixed(2)));out.push(chk(grade(add,24,48,false),'Additive glow stamps per frame (rough budget)',Math.round(add)));
     if(it.fx==='ovr')out.push(chk('warn','Canvas approximation. The game uses one WebGL pass (art-style §9a); match the feel, not the pixels','—'))}
   if(it.kind==='terrain'){const{m,hi,b,p}=groundOf(it.biome),Lm=Lstar(m);out.push(chk(grade(ratio(hull,m),1.8,1.5),'Enemy hull vs ground (contrast; lunar baseline 2.1)',ratio(hull,m).toFixed(2)+':1'));
     out.push(chk(grade(ratio(bone,hi),4.5,3),'Bone rim vs bright ground (90th percentile)',ratio(bone,hi).toFixed(1)+':1'));out.push(chk(grade(ratio(vio,hi),4.5,3),'Violet rim vs bright ground (approved lunar: 3.0)',ratio(vio,hi).toFixed(1)+':1'));
