@@ -464,6 +464,29 @@ Every weapon's tree is a pyramid of three branches meeting at an Omniversal-tier
 > * **DAB (D20):** gets its own pyramid in the same shape once T18 is approved; built with T25 if T18 is approved by then.
 > * **Still HELD:** the discovery Echo guarantee (Q45/Q48; it interacts with SLC's root cost and Starting Reserve), exact node values (balance pass, O-12), Echo income (T26).
 
+### T29 node field [PROPOSED — Claude, Nov 4; Tyler's layout request; open D26b–f]
+Replaces the T24 tabbed pyramids once approved (build: T30). Preview: Node Previewer artifact (`previews/node-previewer.html`).
+> * **Screen:** one circular field, zoomed out so every tree is visible and the trees form a clean circle. The player idles at the centre with the live HUD ring; VIT, NVN and a readout follow what the owned nodes grant. Scattered enemies arrive from random directions and attack; the player answers with a random arsenal weapon, scaled by the owned nodes. A square-within-square rotates slowly between the player and the nodes. Backdrop: the arena as space made solid (a dark glass disc that shows the sky through it) over a sprawling galaxy with dust, stars and nebulae, and Westerlund 1 with its luminous blue variable Wd1-243, where the game takes place. All-caps text.
+> * **Layout:** north, BMR's root splits into three trees: CLR (left), the rest of BMR (middle), DAB (right). South, the three utility roots (Drafting, Survival, Collection). West: SLC, SWP, NAM. East: DRN, a placeholder for the undecided final weapon ("?" first node, the rest in silhouette), OVR (Tyler: one side 3, the other 2 until the final weapon is chosen).
+> * **Weapon trees (BMR, CLR, DAB, SLC, SWP, NAM, DRN, OVR):** root (the NVN activation; OVR's root is Overdrive), two branches of three nodes, one merge node needing both branches, then two capstones. Only one capstone per tree is active at a time; the player can switch between them in game (D26b, D26c). Capstones change how the weapon is used.
+> * **Utility:** each root fans into three branches of four, which merge into one node; the three merge nodes merge into the final node (Second Wind). Reserve (N1–N3) folds into Survival as its third branch.
+> * **Buying:** double-click any node to integrate it with every missing prerequisite when the Echoes cover the whole path (the inspector shows the path cost). Refund returns a node and every owned node that depends on it, at full value; Refund all empties the field. Granted nodes (SLC's root, D24b) cannot be refunded.
+> * **Costs [PROPOSED, D26f]:** weapon root 6, tiers 4 / 8 / 14, merge 30, capstone 50 (root to first capstone 138; both 188). Utility root 6, tiers 3 / 5 / 8 / 12, merge 24, final 60. Whole field ≈ 1,900 Echoes at first ranks (T24 tree: 2,020). Echo income: §4 Echoes (T26).
+
+| Tree | Capstone A | Capstone B |
+| :---- | :---- | :---- |
+| BMR | Rail Conversion: no stream; holding fire charges one rail every 0.5 s, infinite pierce to full range, damage = 0.5 s of stream DPS ×1.3 | Saturation Fan: fan opens to 120°, 3× rounds at 45% damage, range −40% |
+| CLR | Held Limit: hold to channel the sector up to 3 s at 40% of full-charge damage per second; enhanced drains 15 NVN/s instead of 50 per cast | Cascade Failure: each CLR kill ruptures for 30% of the hit in radius 70; a rupture kill chains once more |
+| DAB | Shield Rupture: DAB breaks every NVN shield it crosses and shielded enemies take 50% (reverses D3's pass-through) | Sweeping Annihilation: the blast is held 1.5 s and follows the cursor across up to 90°, 60% damage per enemy per pass |
+| SLC | Chain Vector: a killing arrival slices on to the nearest enemy within 300, up to 4 hops at 70%, no extra NVN | Phase Decoy: each cast leaves a decoy at the start that draws enemy fire 3 s, then detonates for 100% arrival damage |
+| SWP | Cluster Warheads (built T25b) | Creeping Barrage: the footprint becomes a line along the drag; missiles land in order along it over 1.2 s |
+| NAM | Singularity: no fuse detonation; the core holds 6 s pulling and siphoning, then collapses with all fuel ×1.5 | Fission: the explosion throws 3 child cores 220 out; each pulls 1 s and detonates at 40% (no siphon) |
+| DRN | Cage: while the perimeter is up no enemy crosses it, and enemies inside take +25% from every weapon (Kill Box extended) | Hunter Swarm: no perimeter; each drone hunts the highest-HP enemy within 600 with double sniper damage |
+| OVR | Time Theft: each kill during OVR adds 0.1 s, up to +2 s per activation | Stasis Release: damage dealt during OVR is held per enemy and lands at once, +30%, when OVR ends |
+| Utility | Second Wind (final merge, no pair) | — |
+
+Filler nodes (branches and merges) reuse the T24 roster where it fits; the full list is in the preview's node table. DAB's nodes follow T18 (D3): long-range, wide, massive damage, passes through NVN shields.
+
 ## 10. World and Needles [BUILT]
 ### The Enclosing Machine
 The arena is a very large enclosed circle. At first it looks natural: barren, dark, decaying lunar ground (the Ashen relic tile: cratered basalt grey with rimmed craters and scattered boulders). As the camera pulls back, repeating plates, channels and immense ring geometry reveal an alien construction. Art direction fuses the Ashen Relic and Obsidian Array looks.
