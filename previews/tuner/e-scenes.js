@@ -278,7 +278,7 @@ function swpmStamps(p){const c=P(),S=swpmCache.S,key=[p.len,p.width,p.nose,p.fin
   if(!swpmCache.puff){const u=mk(64,64),k=u.getContext('2d'),r=k.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(214,224,230,.85)');r.addColorStop(.6,'rgba(170,184,194,.4)');r.addColorStop(1,'rgba(150,164,174,0)');k.fillStyle=r;k.fillRect(0,0,64,64);swpmCache.puff=u}
   Object.assign(swpmCache,{key,body:b,trail:tr,bw:bw/S,bh:bh/S,tw:tw/S,th:th/S,tail:1,nose:1+p.len});return swpmCache}
 // draw one descending missile with its nose at (x,y); up=true draws the climb (nose up, flame below)
-function swpmDraw(g,M,p,x,y,flick,up){const fl=1+(flick-.5)*p.flicker*.6,th=M.th*fl;g.save();g.translate(x,y);if(up)g.scale(1,-1);
+function swpmDraw(g,M,p,x,y,flick,up,rot){const fl=1+(flick-.5)*p.flicker*.6,th=M.th*fl;g.save();g.translate(x,y);if(rot)g.rotate(rot);if(up)g.scale(1,-1);
   // body top-left so that the nose tip lands on (0,0)
   const by=-M.nose;if(p.trail+p.flame>0){const o=g.globalCompositeOperation;g.globalCompositeOperation='lighter';g.drawImage(M.trail,-M.tw/2,by+M.tail-th+p.flame*.35,M.tw,th);g.globalCompositeOperation=o}
   g.drawImage(M.body,-M.bw/2,by,M.bw,M.bh);g.restore()}
@@ -290,10 +290,16 @@ function swpMissileScene(g,t,p,z){const c=P(),sw=state.vals['fx-swp'],M=swpmStam
   if(p.flash>0&&a<.12)glow(g,pack[0],pack[1],14,'#ffffff',p.flash*(1-a/.12));
   for(let i=0;i<p.puffs;i++){const life=p.puffLife*(.7+.6*hash(i*5.3+cyc0)),k=a/life;if(k>=1)continue;const an=hash(i*2.1+cyc0*3)*TAU,d=p.puffSize*(.6+k*1.4),x=pack[0]+Math.cos(an)*d*.9,y=pack[1]+4+Math.sin(an)*d*.45+k*3,r=p.puffSize*(.5+k*.9);g.globalAlpha=(1-k)*.9;g.drawImage(M.puff||swpmCache.puff,x-r,y-r,r*2,r*2)}g.globalAlpha=1;
   for(let i=0;i<n;i++){const k=(a-i*.006)/p.ascent;if(k<0||k>=1)continue;const x=pack[0]+(hash(i*9.1+cyc0)-.5)*10*k,y=pack[1]-k*k*drop;swpmDraw(g,M,p,x,y,hash(i+t*30),true)}
-  // return: straight down onto random sites, all landing together after `ret`
-  const k=a/ret;let glows=0;
-  for(let i=0;i<n;i++){const rr=Math.sqrt(hash(i+cyc0*61))*sw.foot,th=hash(i*3+cyc0*17)*TAU,tx=C0[0]+Math.cos(th)*rr*1.225,ty=C0[1]+Math.sin(th)*rr*.707,hgt=drop*(1+.25*hash(i*7+cyc0))*(1-k);
-    if(k<1){swpmDraw(g,M,p,tx,ty-hgt,hash(i*1.7+Math.floor(t*24)),false);if(p.glow>0&&glows<120){glow(g,tx,ty-hgt-M.nose+1,5,c.sys,p.glow);glows++}
+  // return: the salvo re-enters as a tight cone above the footprint centre (entry E), each missile reaching its
+  // cone point S at `split` of the fall, then curves onto its random site T (quadratic, tangent-continuous at S).
+  // All land together after `ret`; impact sites and timing are the game's, only the path is cosmetic.
+  const k=a/ret,sp=p.split,E=[C0[0],C0[1]-drop];let glows=0;
+  for(let i=0;i<n;i++){const rr=Math.sqrt(hash(i+cyc0*61))*sw.foot,th=hash(i*3+cyc0*17)*TAU,tx=C0[0]+Math.cos(th)*rr*1.225,ty=C0[1]+Math.sin(th)*rr*.707;
+    if(k<1){// cone offset keeps each missile on its target's side, so paths fan out without crossing
+      const o=clamp((tx-C0[0])/(sw.foot*1.225),-1,1),S=[E[0]+o*p.cone,E[1]+drop*sp+(hash(i*5+cyc0)-.5)*p.cone*.5],v=[S[0]-E[0],S[1]-E[1]],vl=Math.hypot(v[0],v[1])||1,L=.5*Math.hypot(tx-S[0],ty-S[1]),Q=[S[0]+v[0]/vl*L,S[1]+v[1]/vl*L];
+      let x,y,dx,dy;if(k<sp){const q=k/sp;x=E[0]+v[0]*q;y=E[1]+v[1]*q;dx=v[0];dy=v[1]}
+      else{const q=(k-sp)/(1-sp),r=1-q;x=r*r*S[0]+2*r*q*Q[0]+q*q*tx;y=r*r*S[1]+2*r*q*Q[1]+q*q*ty;dx=2*r*(Q[0]-S[0])+2*q*(tx-Q[0]);dy=2*r*(Q[1]-S[1])+2*q*(ty-Q[1])}
+      const rot=Math.atan2(dy,dx)-Math.PI/2;swpmDraw(g,M,p,x,y,hash(i*1.7+Math.floor(t*24)),false,rot);if(p.glow>0&&glows<120){const dl=Math.hypot(dx,dy)||1;glow(g,x-dx/dl*(M.nose-1),y-dy/dl*(M.nose-1),5,c.sys,p.glow);glows++}
       g.fillStyle=rgba('#000000',.25*k);g.beginPath();g.ellipse(tx,ty,2+k*1.5,1+k*.7,0,0,TAU);g.fill()}
     else{const b=(a-ret)/.28;if(b<1){g.strokeStyle=rgba(c.sys,.9*(1-b));g.lineWidth=(2-b)/z*1.5;g.beginPath();g.ellipse(tx,ty,sw.blast*(.4+b*.6)*1.225,sw.blast*(.4+b*.6)*.707,0,0,TAU);g.stroke();if(b<.35){g.fillStyle=rgba('#ffffff',.8*(1-b/.35));g.beginPath();g.ellipse(tx,ty,sw.blast*.55,sw.blast*.32,0,0,TAU);g.fill()}glow(g,tx,ty,sw.blast*1.4,c.sys,sw.glow*(1-b))}}}
   swpmInset(g,t,p,z,M)}
