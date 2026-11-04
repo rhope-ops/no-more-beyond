@@ -59,9 +59,13 @@ def main():
     out = ROOT / "bench" / "results" / f"{label or datetime.now().strftime('%Y%m%d-%H%M')}-v{data['meta']['version']}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, indent=1) + "\n")
-    for r in data["results"]:
-        print(f"{r['id']:<13} {r['avgFps']:>6} fps  p95 {r['p95Ms']:>7} ms  p99 {r['p99Ms']:>7} ms  "
-              f"sim {r['simMs']:>6} ms  draw {r['drawMs']:>6} ms  {r['probes']} probes  {r['renderer']} {r['quality']}%  GPU {r.get('gpuMs')} ms")
+    for r in data.get("attempts", data["results"]):
+        print(f"{r['id']:<13} attempt {r.get('attempt', 1)} {r.get('status', 'UNASSESSED')} {r['avgFps']:>6} fps  p95 {r['p95Ms']:>7} ms  p99 {r['p99Ms']:>7} ms  "
+              f"worst {r['worstMs']:>7} ms (callback {r.get('worstCallbackMs', 0):.2f} ms)  sim {r['simMs']:>6} ms  draw {r['drawMs']:>6} ms  {r['probes']} probes  {r['renderer']} {r['quality']}%  GPU {r.get('gpuMs')} ms")
+        cadence = r.get("refreshIntervalPct")
+        if cadence:
+            print(f"  refresh ~{r['refreshHz']:.1f} Hz; 1/2/3+ intervals "
+                  f"{cadence['one']:.1f}/{cadence['two']:.1f}/{cadence['threePlus']:.1f}%")
     if errors:
         print(f"{len(errors)} page error(s); first: {errors[0][:200]}")
     print("saved", out.relative_to(ROOT))
