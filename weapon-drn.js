@@ -29,8 +29,16 @@ function updateDrone(dt){
 
 
 function drawDrone(){
- if(!p)return;const D=GAME.abilities.drone,modes=[];if(hasWeapon('DRN')&&droneLife<=0)modes.push([D.sniper.orbit,time*D.sniper.spin,1,.8,false]);if(droneLife>0)modes.push([wallRadius(),droneAngle,p.drnMythic?D.mythicRings:1,1]);if(p.designClosingLife>0)modes.push([wallRadius()*p.designClosingLife/D.convergentOrbit.life,droneAngle,1,1]);if(autoEnabled('DRN'))modes.push([wallRadius()*D.micro.radius/(p.designOrbitRadius||1),-time*D.micro.spin,1,D.micro.drawScale]);const z=1/cameraZoom;
- ctx.save();for(const [r,angle,rings,scale,laser=true] of modes){const count=Math.max(1,Math.min(D.drawLimit,p.drnCount||1));for(let j=0;j<rings;j++)for(let i=0;i<count;i++){const a=angle+i*Math.PI*2/count,rr=r*(1+j*D.ringStep),q=screenPoint(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr),size=19*z*scale;ctx.fillStyle='#e2faff';ctx.beginPath();ctx.ellipse(q.x,q.y,8*z*scale,4*z*scale,0,0,Math.PI*2);ctx.fill();if(laser)siegeBeam(q.x,q.y-22*z*scale,q.x,q.y,2*z*scale);ctx.drawImage(siegeDroneBody,q.x-size/2,q.y-size/2-22*z*scale,size,size);}}ctx.restore();
+ if(!p)return;const D=GAME.abilities.drone,modes=[];if(hasWeapon('DRN')&&droneLife<=0)modes.push([D.sniper.orbit,time*D.sniper.spin,1,.8,false]);if(droneLife>0)modes.push([wallRadius(),droneAngle,p.drnMythic?D.mythicRings:1,1,true]);if(p.designClosingLife>0)modes.push([wallRadius()*p.designClosingLife/D.convergentOrbit.life,droneAngle,1,1,true]);if(autoEnabled('DRN'))modes.push([wallRadius()*D.micro.radius/(p.designOrbitRadius||1),-time*D.micro.spin,1,D.micro.drawScale,false]);
+ // Visual Tuner fx-drn defaults (GAME.fx.drn): a deployed ring is a linked perimeter (outer glow + shimmering dashed core); drones are faceted diamonds with a white eye hovering over a ground shadow.
+ const F=GAME.fx.drn,P=GAME.palette,lc=NEON.mixHex(P.sys,P.nvn,F.linkHue),z=1/cameraZoom,shadow=new Path2D(),hull=new Path2D(),eye=new Path2D(),pts=[];ctx.save();
+ for(const [r,angle,rings,scale,linked] of modes){const count=Math.max(1,Math.min(D.drawLimit,p.drnCount||1)),h=F.hover*scale;for(let j=0;j<rings;j++){pts.length=0;
+  for(let i=0;i<count;i++){const a=angle+i*Math.PI*2/count,rr=r*(1+j*D.ringStep),q=screenPoint(p.x+Math.cos(a)*rr,p.y+Math.sin(a)*rr),x=q.x,y=q.y-h,s=scale;pts.push(x,y);
+   shadow.moveTo(q.x+4*s,q.y);shadow.ellipse(q.x,q.y,4*s,1.6*s,0,0,Math.PI*2);hull.moveTo(x,y-6*s);hull.lineTo(x-3.5*s,y);hull.lineTo(x,y+4*s);hull.lineTo(x+3.5*s,y);hull.closePath();eye.rect(x-.8*s,y-1.6*s,1.6*s,1.6*s)}
+  if(linked&&count>1){const link=new Path2D();for(let i=0;i<count;i++){const k=(i+1)%count;link.moveTo(pts[i*2],pts[i*2+1]);link.lineTo(pts[k*2],pts[k*2+1])}ctx.lineCap='round';ctx.strokeStyle=lc;ctx.globalAlpha=.5;ctx.lineWidth=F.linkW*1.8;ctx.stroke(link);
+   ctx.strokeStyle=NEON.mixHex(lc,'#ffffff',.5);ctx.globalAlpha=.9;ctx.lineWidth=F.linkW*.6;if(F.shimmer>0){ctx.setLineDash([6,4+8*(1-F.shimmer)]);ctx.lineDashOffset=-elapsed*30}ctx.stroke(link);ctx.setLineDash([]);ctx.globalAlpha=1}
+  if(F.glow>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=F.glow;for(let i=0;i<count;i++)ctx.drawImage(relicGlow,pts[i*2]-8*scale,pts[i*2+1]-8*scale,16*scale,16*scale);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}}}
+ ctx.fillStyle='rgba(0,0,0,.35)';ctx.fill(shadow);ctx.fillStyle='#0b1418';ctx.fill(hull);ctx.strokeStyle=P.sys;ctx.lineWidth=1.2*z;ctx.lineJoin='miter';ctx.stroke(hull);ctx.fillStyle='#ffffff';ctx.fill(eye);ctx.restore();
 }
 
 

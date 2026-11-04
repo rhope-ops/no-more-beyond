@@ -57,8 +57,14 @@ function drawSiegePilot(){
  ctx.restore();if(p.rifleFlash>0&&drop<=0){const m=siegeMuzzle();ctx.save();ctx.translate(m.x,m.y);ctx.transform(.57735,-.57735,1,1,0,0);ctx.globalAlpha=p.rifleFlash/.045;ctx.drawImage(relicGlow,-5,-4,10,8);ctx.restore();}
 }
 function drawSiegeSlugs(){
- const z=1/cameraZoom;ctx.save();ctx.lineCap='butt';ctx.beginPath();for(const b of bullets){if(!visible(b.x,b.y,16))continue;const length=Math.min(4.2,Math.max(0,(b.age||0)*720)),d=Math.hypot(b.vx,b.vy)||1;ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-b.vx/d*length,b.y-b.vy/d*length);}
- ctx.strokeStyle='#4bb2cb66';ctx.lineWidth=3*z;ctx.stroke();ctx.strokeStyle='#bde7e5';ctx.lineWidth=1.45*z;ctx.stroke();ctx.strokeStyle='#f0fff7';ctx.lineWidth=.65*z;ctx.stroke();ctx.restore();
+ // BMR rounds (Visual Tuner fx-bmr defaults, GAME.fx.bmr): fading trail, cyan body, white core, glow. Batched strokes; glows capped per frame.
+ const F=GAME.fx.bmr,C=GAME.palette.sys,z=1/cameraZoom;ctx.save();ctx.lineCap='butt';
+ const tr=new Path2D(),body=new Path2D(),core=new Path2D();let glows=0;ctx.globalCompositeOperation='lighter';
+ for(const b of bullets){if(!visible(b.x,b.y,F.trail+16))continue;const d=Math.hypot(b.vx,b.vy)||1,ux=b.vx/d,uy=b.vy/d,flown=Math.max(0,(b.age||0)*d),L=Math.min(F.len,flown),T=Math.min(F.trail,flown);
+  if(T>L){tr.moveTo(b.x-ux*L,b.y-uy*L);tr.lineTo(b.x-ux*T,b.y-uy*T)}body.moveTo(b.x,b.y);body.lineTo(b.x-ux*L,b.y-uy*L);core.moveTo(b.x-ux*L*.05,b.y-uy*L*.05);core.lineTo(b.x-ux*L*.8,b.y-uy*L*.8);
+  if(F.glow>0&&glows<F.glowLimit){glows++;const r=F.len*1.2;ctx.globalAlpha=F.glow;ctx.drawImage(relicGlow,b.x-r,b.y-r,r*2,r*2)}}
+ ctx.globalCompositeOperation='source-over';ctx.strokeStyle=C;ctx.globalAlpha=.22;ctx.lineWidth=F.width*.7;ctx.stroke(tr);ctx.globalAlpha=1;ctx.lineWidth=Math.max(F.width,1.2*z);ctx.stroke(body);
+ if(F.core>0){ctx.strokeStyle='#ffffff';ctx.globalAlpha=F.core;ctx.lineWidth=Math.max(F.width*.36,.6*z);ctx.stroke(core)}ctx.restore();
 }
 
 
