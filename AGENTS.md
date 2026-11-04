@@ -68,7 +68,7 @@ Finished lanes are listed in `docs/handoff-history.md`.
 |---|---|
 | smoke.py | Load, start a run, fire every weapon, check drafting rules |
 | equiv.py | Seeded deterministic run; compares behavior against another commit |
-| bench.py | Headless performance benchmark |
+| bench.py | Headless performance benchmark; `layers` pass or `--off` presentation exclusion |
 | bench_pairs.py | Three serial alternating canonical reference/current pairs; all samples and source fingerprint retained |
 | simprof.py | Fixed-step mixed simulation CPU comparison with strict actor/resource/link state equality; separate from RAF/GPU |
 | layers.py | Find and delete dead wrapper layers |
@@ -103,6 +103,8 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
+**T05 (GPT):** ACTIVE `gpt/T05-layer-ab`, from main `9951349`, with T04 PR #26 merged as a dependency. Layer CSS flags + Shift+B chooser/pass; no gameplay, art defaults or design values changed. Equivalence reference: `9951349`. Checks in progress.
+
 **T04 (GPT):** REVIEW [PR #26](https://github.com/Duxalian/no-more-beyond/pull/26). Benchmark validity implemented on `gpt/T04-bench-validity` from `eca6a6f`; evidence and commands in `docs/audit/T04-bench-validity.md`. Benchmark spikes now use browser rAF intervals (normal Shift+P keeps accepted game frames); invalid attempts retry once and remain in results evidence. No gameplay/design/art changes or version bump. Queue status and next task: `docs/tasks/master-plan.md`.
 
 **Update 2026-11-04 (Claude Code, plan):** Tyler's Nov 4 request set is queued in `docs/tasks/master-plan.md` (T01–T23, lanes GPT / CC / DESIGN / TYLER). **Every agent: pick your next task there** using its queue rules, and end each task with the next paste-ready prompts. v54 device bench analysis: `docs/audit/bench-v54-device.md` (CPU is not the limit; ~9.9 ms/frame unmeasured compositor/GPU work, 72/144 Hz bimodal; two rows invalid; spike counter inconsistent). Branch cleanup list: `docs/audit/branch-cleanup-2026-11-04.md` (Tyler runs the delete).

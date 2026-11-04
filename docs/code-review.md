@@ -192,3 +192,5 @@ A full rewrite is not recommended: the game works, and incremental consolidation
 - [x] Additional isolated DRN hardening: measured object/Set reuse, first-hit candidate query, exact repeated traces, eight lifecycle contracts, 6,000-query oracle, 12,000 grid operations, smoke/basic/broad equivalence and required rifle benchmark. Evidence in `docs/audit/isolated-hardening/README.md`. Confirmed recycled-owner/role-registry and WebGL restoration defects fixed; lifecycle evidence complete in the same audit.
 
 - [x] Isolated lifecycle checkpoint: repeated response recycling, unique Prime/shield registry, Battery owner IDs, native context restoration, sixty active restarts, large-target collision. Final smoke/55 checks, broad repeated equivalence, saves/pixels/conformance pass. Basic late-run digest intentionally differs; test-only legacy Prime variant proves cause. PR #9 awaits Claude review.
+
+- [x] T05 compositor layer exclusions: bench-only CSS flags, baseline + six swarm rows, Shift+B chooser, copied flag IDs and CLI --off. Browser checks PASS; candidate causes and limits in `docs/audit/T05-layer-flags.md`.

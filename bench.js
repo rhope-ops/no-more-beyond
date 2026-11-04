@@ -1,20 +1,37 @@
 /* Repeatable performance benchmark. Inert unless the URL hash starts with #bench.
    #bench            run every scenario
    #bench=bmr-4000   run one scenario (ids below)
+   #bench=layers     baseline + six compositor layer A/B rows
+   &off=hudfx        disable one presentation layer (bench only)
    &zoom=0.42        optional camera zoom override (default: the game's own zoom ladder for the scenario's population)
-   Shift+B / Shift+1..4  same, from the keyboard (for hosts where the address can't be edited)
+   Shift+B opens ALL SCENARIOS / LAYERS; Shift+1..5 runs one scenario directly.
    Results: on-screen panel (COPY RESULTS button), console table, and window.NMB_BENCH (JSON).
    Seeded randomness keeps runs comparable. Absolute FPS depends on the device;
    compare runs on the same machine and browser only. */
 (function () {
   const hash = typeof location !== 'undefined' ? location.hash : '';
   // Keyboard entry (works where the page address can't be edited, e.g. inside claude.ai):
-  // Shift+B runs every scenario; Shift+1..4 runs one. The page reloads into the benchmark.
+  // Shift+B chooses all scenarios or layers; Shift+1..5 runs one directly.
   const BENCH_KEYS = { B: '#bench', '!': '#bench=swarm-1500', '@': '#bench=swarm-4000', '#': '#bench=bmr-4000', '$': '#bench=arsenal-4000', '%': '#bench=mixed-4000' };
   addEventListener('keydown', e => {
     const target = e.shiftKey && (BENCH_KEYS[e.key] || BENCH_KEYS[{ Digit1: '!', Digit2: '@', Digit3: '#', Digit4: '$', Digit5: '%' }[e.code]]);
     if (!target) return;
-    e.preventDefault(); location.hash = target; location.reload();
+    e.preventDefault();
+    if (target === '#bench') {
+      if (document.getElementById('bench-chooser')) return;
+      const chooser = document.createElement('div');
+      chooser.id = 'bench-chooser';
+      chooser.style.cssText = 'position:fixed;inset:30% 20%;z-index:10000;background:#06131a;color:#bfe9df;padding:24px;border:1px solid #41e6ff';
+      for (const [label, hash] of [['ALL SCENARIOS', '#bench'], ['LAYERS', '#bench=layers']]) {
+        const button = document.createElement('button'); button.textContent = label;
+        button.onclick = () => { location.hash = hash; location.reload(); };
+        chooser.append(button);
+      }
+      const cancel = document.createElement('button'); cancel.textContent = 'CANCEL';
+      cancel.onclick = () => chooser.remove(); chooser.append(cancel); document.body.append(chooser);
+      return;
+    }
+    location.hash = target; location.reload();
   }, true);
   addEventListener('hashchange', () => { if (location.hash.startsWith('#bench')) location.reload(); });
   if (!hash.startsWith('#bench')) return;
@@ -45,6 +62,26 @@
   const params = new URLSearchParams(hash.slice(1));
   const wanted = (params.get('bench') || '').trim();
   const zoomOverride = +params.get('zoom') || 0;
+  // CSS only: leave simulation, drawing, GPU submission and HUD updates running.
+  // Important overrides also cover nodes created later and inline Chrono filter writes.
+  const LAYER_CSS = {
+    hudfx: '#native-hud, #native-hud * { filter: none !important; }',
+    hud: '#native-hud, #hud { display: none !important; }',
+    floor: '#floor { visibility: hidden !important; }',
+    c: '#c { visibility: hidden !important; }',
+    chrono: '#floor, #swarm { filter: none !important; }',
+    artillery: '#artillery { visibility: hidden !important; }',
+  };
+  const off = (params.get('off') || '').trim();
+  if (off && !Object.hasOwn(LAYER_CSS, off)) throw new Error('Unknown bench off flag: ' + off);
+  let layerStyle;
+  function applyLayer(flag) {
+    if (!layerStyle) {
+      layerStyle = document.createElement('style'); layerStyle.id = 'bench-layer-style';
+      document.head.append(layerStyle);
+    }
+    layerStyle.textContent = flag ? LAYER_CSS[flag] : '';
+  }
   // Camera: the zoom the game itself reaches at this population (relic.js ladder, time gate ignored), so the bench
   // draws what a player sees with that many probes. Before v54 the bench stayed at the start zoom (2.35).
   function zoomFor(s) {
@@ -59,8 +96,10 @@
     cameraZoom = cameraTarget = z;
     if (typeof pressureCamera !== 'undefined') pressureCamera = z;
   }
-  const queue = wanted ? SCENARIOS.filter(s => s.id === wanted) : SCENARIOS.slice();
-  if (!queue.length) queue.push(...SCENARIOS); // unknown id: run them all rather than nothing
+  const queue = wanted === 'layers'
+    ? ['', ...Object.keys(LAYER_CSS)].map(flag => ({ ...SCENARIOS[0], id: 'layers-' + (flag || 'baseline'), off: flag, label: '1,500 probes, off=' + (flag || 'none') }))
+    : (wanted ? SCENARIOS.filter(s => s.id === wanted) : SCENARIOS.slice()).map(s => ({ ...s, off }));
+  if (!queue.length) queue.push(...SCENARIOS.map(s => ({ ...s, off }))); // unknown id: run them all rather than nothing
   const results = [];
   const attempts = [];
   let measuring = false, lostFocus = false;
@@ -127,6 +166,8 @@
   }
 
   function setup(s) {
+    seed = 0x4e4d42; // identical scene randomness for every layer and retry
+    applyLayer(s.off);
     sound = false;
     swarmGpuTimer.enabled=true;resetSwarmGpuSamples();
     if (typeof developerPaused !== 'undefined' && developerPaused) toggleDeveloperPause();
@@ -205,7 +246,7 @@
       measuring = false;
       done({
         ...frameStats(frames, qualityChanged, lostFocus, bakes() - bakesAtStart, worstCallbackMs),
-        id: s.id, scenario: s.label,
+        id: s.id, scenario: s.label, off: s.off || null,
         avgFps: +(1000 * frames.length / total).toFixed(1),
         p50Ms: +percentile(sorted, .5).toFixed(2), p95Ms: +percentile(sorted, .95).toFixed(2), p99Ms: +percentile(sorted, .99).toFixed(2), worstMs: +sorted.at(-1).toFixed(2),
         slowFramePct: +(100 * frames.filter(f => f > 25).length / frames.length).toFixed(1),
@@ -242,7 +283,7 @@
     const meta = { version: GAME.version, ui: GAME.uiVersion, userAgent: navigator.userAgent, viewport: innerWidth + 'x' + innerHeight, dpr: devicePixelRatio, date: new Date().toISOString() };
     window.NMB_BENCH = { meta, results, attempts };
     console.table(results);
-    const rows = attempts.map(r => `${r.id.padEnd(13)} attempt ${r.attempt} ${r.status} ${String(r.avgFps).padStart(6)} fps  p95 ${String(r.p95Ms).padStart(6)} ms  p99 ${String(r.p99Ms).padStart(6)} ms  worst ${r.worstMs} ms (callback ${r.worstCallbackMs.toFixed(2)} ms)  refresh ~${r.refreshHz.toFixed(1)} Hz  1/2/3+ intervals ${r.refreshIntervalPct.one.toFixed(1)}/${r.refreshIntervalPct.two.toFixed(1)}/${r.refreshIntervalPct.threePlus.toFixed(1)}%  sim ${r.simMs} / draw ${r.drawMs} ms  ${r.probes} probes  ${r.renderer} ${r.quality}%  GPU ${r.gpuMs==null?'n/a':r.gpuMs.toFixed(2)+' ms'}  HUD ${r.hudMs==null?'n/a':r.hudMs.toFixed(2)+' ms'}  zoom ${r.zoom}${r.bakesInWindow ? `  ${r.bakesInWindow} TERRAIN BAKES IN WINDOW` : ''}  spikes ${r.spikes.total} (sim ${r.spikes.counts.sim}, draw ${r.spikes.counts.draw}, none ${r.spikes.counts.none})`);
+    const rows = attempts.map(r => `${r.id.padEnd(13)} off=${r.off || 'none'} attempt ${r.attempt} ${r.status} ${String(r.avgFps).padStart(6)} fps  p95 ${String(r.p95Ms).padStart(6)} ms  p99 ${String(r.p99Ms).padStart(6)} ms  worst ${r.worstMs} ms (callback ${r.worstCallbackMs.toFixed(2)} ms)  refresh ~${r.refreshHz.toFixed(1)} Hz  1/2/3+ intervals ${r.refreshIntervalPct.one.toFixed(1)}/${r.refreshIntervalPct.two.toFixed(1)}/${r.refreshIntervalPct.threePlus.toFixed(1)}%  sim ${r.simMs} / draw ${r.drawMs} ms  ${r.probes} probes  ${r.renderer} ${r.quality}%  GPU ${r.gpuMs==null?'n/a':r.gpuMs.toFixed(2)+' ms'}  HUD ${r.hudMs==null?'n/a':r.hudMs.toFixed(2)+' ms'}  zoom ${r.zoom}${r.bakesInWindow ? `  ${r.bakesInWindow} TERRAIN BAKES IN WINDOW` : ''}  spikes ${r.spikes.total} (sim ${r.spikes.counts.sim}, draw ${r.spikes.counts.draw}, none ${r.spikes.counts.none})`);
     const text = `NMB BENCH  v${meta.version}  ${meta.viewport} @${meta.dpr}x\n${rows.join('\n')}\n\nCompare only against runs on this device and browser.`;
     show(text); addCopyButton(text);
   }
