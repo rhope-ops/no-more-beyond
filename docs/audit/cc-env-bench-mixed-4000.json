@@ -1,0 +1,30 @@
+{
+ "meta": {
+  "version": 53,
+  "ui": 41,
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/153.0.8010.12 Safari/537.36",
+  "viewport": "1280x720",
+  "dpr": 1,
+  "date": "2026-11-03T22:56:33.699Z",
+  "harness": "headless Chromium + SwiftShader (relative comparisons only)",
+  "pageErrors": []
+ },
+ "results": [
+  {
+   "id": "mixed-4000",
+   "scenario": "4,000 mixed families + elites, all weapons owned",
+   "avgFps": 5.7,
+   "p50Ms": 149.9,
+   "p95Ms": 400,
+   "p99Ms": 450,
+   "worstMs": 450,
+   "slowFramePct": 98.9,
+   "simMs": 8.93,
+   "drawMs": 4.09,
+   "probes": 4000,
+   "projectiles": 1800,
+   "renderer": "WebGL2",
+   "quality": 100
+  }
+ ]
+}
