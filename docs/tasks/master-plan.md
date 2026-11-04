@@ -45,15 +45,15 @@ Claude (claude.ai, design):
 |---|---|---|---|---|
 | T01 | Branch cleanup: delete 22 merged branches + `gpt/core-collapse-music` (list + command in `docs/audit/branch-cleanup-2026-11-04.md`); turn on "Automatically delete head branches" | TYLER | – | TODO |
 | T02 | Delete all GPT-made music (D4): `archive/music/` on main (89 MB) and branch `gpt/core-collapse-music` (in T01's command). `tests/music/runtime.test.mjs` reads GPT's Core Collapse manifest and audio as its engine fixture, so first rebuild the fixture from a Claude track (Perihelion or Claude's Core Collapse r2) and keep all 24 tests passing; then delete the folder and its references (`data/music/index.json` note) | CC | – | DONE (PR below) |
-| T03 | Review PR #20 (GPT's Q1–119 design decisions): run branch smoke, merge into main | CC | T03a | BLOCKED: removes approved Hierarch rules without a ledger entry; see `docs/audit/pr20-review.md` |
-| T03a | PR #20 removal map: for each of the 41 removed design.md lines in `docs/audit/pr20-review.md`, cite the superseding ledger entry or restore the rule; merge main into the branch; table in the PR description | GPT | – | TODO |
-| T04 | Bench validity fixes | GPT | – | TODO |
-| T05 | Layer A/B flags for the compositor regression | GPT | ~T04 | TODO |
+| T03 | Review PR #20 (GPT's Q1–119 design decisions): run branch smoke, merge into main | CC | T03a | BLOCKED until correction PR #27 is merged into #20 and T03a is DONE; see `docs/audit/pr20-review.md` |
+| T03a | PR #20 removal map: for each of the 41 removed design.md lines in `docs/audit/pr20-review.md`, cite the superseding ledger entry or restore the rule; merge main into the branch; table in the PR description | GPT | – | REVIEW https://github.com/Duxalian/no-more-beyond/pull/27 |
+| T04 | Bench validity fixes | GPT | – | REVIEW https://github.com/Duxalian/no-more-beyond/pull/26 |
+| T05 | Layer A/B flags for the compositor regression | GPT | ~T04 | REVIEW https://github.com/Duxalian/no-more-beyond/pull/30 |
 | T06 | Tyler runs T05 flags (Shift+B per flag) + one Chrome trace; Claude names the cause and writes the fix brief | TYLER | T05 | TODO |
-| T07 | Zoom aliasing: mipmapped enemy atlas | GPT | – | TODO |
+| T07 | Zoom aliasing: mipmapped enemy atlas | GPT | – | REVIEW https://github.com/Duxalian/no-more-beyond/pull/32 (draft; native GPU gate open) |
 | T08 | Design pass: "Normal" difficulty values sheet (early curve, Torrents, barrage cooldown, NVN economy, pickups) + vagueness review of design.md | DESIGN | T03 | TODO |
 | T08e | T08 evidence only: current curve/economy measurements and candidate/vagueness inventory; no selected values or design.md edits (Tyler authorized) | GPT | – | ACTIVE gpt/t08-evidence |
-| T09 | Pickup fly-in: fast homing once in range (EXP + NVN) | GPT | – | TODO |
+| T09 | Pickup fly-in: fast homing once in range (EXP + NVN) | GPT | – | REVIEW https://github.com/Duxalian/no-more-beyond/pull/33 |
 | T10 | Music: start at run start; find intensity drops | CC | – | DONE |
 | T11 | HUD: restore SLC charge bar to the Tactical Neon reference; more gap from VIT | CC | – | DONE |
 | T12 | NVN economy: value 1 → 0.1, lower drop rate, 10 s decay with accelerating shimmer | GPT | T08 | TODO |
@@ -166,7 +166,7 @@ Decided 2026-11-04 (carry into `docs/design.md` in T08 / T18):
 - **D3** DAB **passes through** NVN shields; shielded enemies take **no damage**; upgrades add damage to shields.
 - **D4** All GPT-made music is **deleted, not archived** (T02).
 
-Open: none.
+D1–D4 need no further clarification. T08 Normal values are still unselected; evidence/candidates: `docs/audit/T08-evidence.md` and `T08-vagueness.md`. This preparatory work does not mark T08 DONE.
 
 ## Log
 - 2026-11-03 CT T08e claimed: Tyler authorized preparing T08 evidence and candidates ahead of T03 completion. T08 remains DESIGN/T03-dependent; no balance selections or design.md edits.

@@ -1,0 +1,1374 @@
+{
+  "source": {
+    "ref": "d7f50b61178b016686c06ef5806d30da562f8486",
+    "path": "docs/design.md",
+    "sha256": "e3cec5746c018e7e2c80596cf0605ab2ca63f298f15b647b9a4a69dafb17aa32"
+  },
+  "method": "All nonempty paragraph/list/table blocks with an explicit APPROVED tag or inherited nearest status-bearing APPROVED heading. Keywords are review aids, not automatic verdicts; binary policies and art directions may need no numeric constant. Historical superseded clauses remain in quoted blocks; consult latest ledger before choosing values. T08e is preparatory, not final post-merge acceptance.",
+  "blocks": [
+    {
+      "id": "A001",
+      "line": 19,
+      "endLine": 21,
+      "section": "No More Beyond: Game Design Document / 0. How this document works",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "> * **[BUILT]** In the game.\n> * **[APPROVED]** Decided, not yet in the game.\n> * **[OPEN O-nn]** Undecided. The question itself lives only in the register (\u00a716) under that ID. IDs are permanent: a resolved item is deleted from the register and recorded in the changelog, and its number is never reused."
+    },
+    {
+      "id": "A002",
+      "line": 26,
+      "endLine": 26,
+      "section": "No More Beyond: Game Design Document / 1. Vision [BUILT]",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "**[APPROVED]** The player is a lithe human encased in a comprehensive, minimalist armored suit: sleek, technologically advanced and visibly powerful. See the opening sequence (\u00a72). The enemies are angular, diamond-like von Neumann probes with no legs, visually foreign to the barren world they emerge from. Movement pressure takes its cue from the original Geometry Wars: the player reads trajectories, preserves escape routes and chooses when to cut through danger. Each weapon is a different way of controlling space and breaking formations, and automatic support never replaces the value of a deliberate manual cast."
+    },
+    {
+      "id": "A003",
+      "line": 28,
+      "endLine": 28,
+      "section": "No More Beyond: Game Design Document / 1. Vision [BUILT]",
+      "signals": [
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "**[APPROVED] Survival loop:** clear space, move into it, deal damage and repeat. Following the Geometry Wars inspiration, survival depends on continually creating and choosing escape routes; damage supports that movement loop."
+    },
+    {
+      "id": "A004",
+      "line": 63,
+      "endLine": 63,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Opening sequence [APPROVED]",
+      "signals": [],
+      "text": "Target approximately **20 seconds** from the initial fade to free exploration; 30 seconds is more than enough. Player-led exploration is outside that cinematic target."
+    },
+    {
+      "id": "A005",
+      "line": 65,
+      "endLine": 65,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Opening sequence [APPROVED]",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "This is the authoritative specification for the beginning, from the initial fade through the first hostile spawn. It describes intended behavior, not completed implementation. Transitions follow the events below; undecided timing and encounter values are [OPEN O-30]."
+    },
+    {
+      "id": "A006",
+      "line": 67,
+      "endLine": 73,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Opening sequence [APPROVED]",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude"
+      ],
+      "text": "| Stage | Scene, action and transition |\n| :---- | :---- |\n| **1. Orbit** | Fade from pitch black into scattered points of light, revealing a massive sea of stars against cosmic dust, with the galactic core visible. Linger briefly, then pan down to reveal a complex, human-like starship: long, skinny and utilitarian. After another brief pause, a small bullet-like cylinder detaches from its belly with a hiss of gas and rockets away. Follow the cylinder downward, revealing a moon. It travels at tremendous speed and disappears into the thin atmosphere. |\n| **2. Arrival** | Hard cut. The cylinder enters at the top of the screen and flies toward the ground. Last-moment counter-thrusters hugely reduce its velocity, but impact still creates a small crater. Displaced soil, smoke and debris expose something strangely machine-like beneath the surface. The cylinder's main door retracts, revealing a humanoid suspended in gel. With finesse, the occupant moves forward out of the gel and onto the ground: a lithe human in the suit described in \u00a71. Arrival, including exit, occurs within a few seconds. |\n| **3. Sensor** | As the player moves a little to explore, a nearby ping or series of curious beeps sounds. A gleaming metal needle swiftly rises from the soil a short distance from the crater, in a random direction. Once tall enough, a side door irises open and a small probe-like machine smoothly emerges. It quickly moves to the crater's perimeter and investigates the damage with inscrutable mechanical appendages and sensors. It continues investigating indefinitely until the player shoots it. On probe spawn, issue the left-side alert specified under Opening guidance below. The sensor needle subsequently submerges; exact timing remains O-30. |\n| **4. Alert** | The first projectile to hit the investigating probe destroys it, without EXP or NVN reward. A pronounced triangulation effect converges on the dead probe: triangle edges or dots align, then a triangle appears and the alert begins. A second set of dots swiftly triangulates on the player, followed by an alarm and emergence of the first regular needle. Exact timing and visual treatment remain O-30; physical collision/damage from this effect is not defined. |\n| **5. Emergence** | An additional needle, larger than the sensor needle, erupts at a random direction/position around the crater. It opens and a swarm of enemies streams out. The introductory authored first wave contains Shivers only, streaming through the opening. After that wave the larger regular needle begins normal spawning. Count, release rate and transition timing remain [OPEN O-30]; initial composition does not come from the general family roster. |"
+    },
+    {
+      "id": "A007",
+      "line": 75,
+      "endLine": 75,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Opening sequence [APPROVED]",
+      "signals": [],
+      "text": "**Control and combat transition.** Movement and BMR control begin once the character exits the capsule. A short player movement triggers the sensor sequence, with no automatic timeout forcing it. Rifle activation follows \u00a73. The investigating probe's destruction gates Alert and then Emergence in the unskipped sequence. Cinematic overlays are described below; gameplay HUD visibility is owned by \u00a713."
+    },
+    {
+      "id": "A008",
+      "line": 78,
+      "endLine": 78,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Opening sequence [APPROVED] / Returning deployments and tutorial retry [APPROVED; not implemented]",
+      "signals": [],
+      "text": "After the introductory discovery is completed, subsequent runs omit the investigating probe and one-off Shiver-only swarm. The player impacts and a regular needle immediately begins emerging. If the player dies during the introductory swarm before discovering NVN, repeat the introductory ground sequence on the next deployment; discovery completion, not deployment number alone, controls this gate. Discovery completes when the player actually collects the first NVN; death before collection repeats the introductory ground sequence. Durable checkpoint implementation remains O-42."
+    },
+    {
+      "id": "A009",
+      "line": 81,
+      "endLine": 83,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Opening sequence [APPROVED] / Opening guidance and NVN discovery [APPROVED; not implemented]",
+      "signals": [
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "On sensor-probe spawn, the left-side HUD alert displays the following authored text, with a flash and new line between its parts:\n> Parameter Update:\\\n> Investigate and report."
+    },
+    {
+      "id": "A010",
+      "line": 85,
+      "endLine": 85,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Opening sequence [APPROVED] / Opening guidance and NVN discovery [APPROVED; not implemented]",
+      "signals": [],
+      "text": "After 3\u20135 seconds without player movement, a compass arrow outside the HUD, styled similarly to the blue firing-direction indicator, points toward the probe. Exact inactivity-timer start remains O-30. Tutorial alert text preserves the authored case above and below as an exception to the general all-caps rule."
+    },
+    {
+      "id": "A011",
+      "line": 87,
+      "endLine": 90,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Opening sequence [APPROVED] / Opening guidance and NVN discovery [APPROVED; not implemented]",
+      "signals": [
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "Before discovery, the player starts with zero NVN and the NVN bar hidden. No earlier member of the introductory swarm drops NVN. The last enemy killed in that swarm drops NVN and triggers this left-side alert, with a flash and new line between parts:\n> Parameter Update.\\\n> NVN detected.\\\n> Recover NVN."
+    },
+    {
+      "id": "A012",
+      "line": 92,
+      "endLine": 92,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Opening sequence [APPROVED] / Opening guidance and NVN discovery [APPROVED; not implemented]",
+      "signals": [
+        "qualitative-magnitude"
+      ],
+      "text": "Pause the combat clock, enemies and needle spawning throughout this alert and until the NVN bar has faded in on the left. Hold the discovery pickup out of collection until that reveal completes. On the recovery instruction, the camera makes a small zoom/pan onto the NVN, then returns to the player. Resume normal simulation and collection after the reveal; the dropped NVN remains on the ground for the player to collect and begin filling the bar. The introductory needle begins normal spawning only after that first NVN is collected. Exact camera/reveal synchronization remains O-42. The alert animation and HUD reveal continue while simulation is paused. Alert placement must retain its normal anchor when the NVN bar is hidden. Discovery completion, early-death/retry persistence, camera timing, subsequent starting reserves and remaining automatic-collection edge cases remain O-42. Overall NVN drop policy is owned by \u00a74."
+    },
+    {
+      "id": "A013",
+      "line": 95,
+      "endLine": 95,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Opening sequence [APPROVED] / Orbit location title [APPROVED]",
+      "signals": [
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "During the initial fade onto the stars, place a horizontally centered three-line title in the lower third-to-fifth of the screen. Preserve the supplied wording and case, including the lowercase planetary suffix; the third line is italicized:"
+    },
+    {
+      "id": "A014",
+      "line": 97,
+      "endLine": 99,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Opening sequence [APPROVED] / Orbit location title [APPROVED]",
+      "signals": [],
+      "text": "> Westerlund 1  \n> W243 e // Superjovian Satellite Complex  \n> *Neven*"
+    },
+    {
+      "id": "A015",
+      "line": 101,
+      "endLine": 101,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Opening sequence [APPROVED] / Orbit location title [APPROVED]",
+      "signals": [
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "Use the Omniversal rarity text treatment: luminous, gleaming white. A luminous-white placeholder is allowed until the exact style values are available. Fade the title out as the downward camera pan begins."
+    },
+    {
+      "id": "A016",
+      "line": 104,
+      "endLine": 104,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Opening sequence [APPROVED] / Diagnostic feed [APPROVED]",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude"
+      ],
+      "text": "As the downward pan begins, diagnostic text starts at the bottom left, a little above the bottom edge, and scrolls upward. Use a small, gunmetal-colored type treatment, just large enough for an interested player to read. Each line lives for approximately 3\u20135 seconds before fading. The rate varies with context, moving faster or slower with the process being shown. This is cinematic text, independent of the gameplay HUD. **[APPROVED]** The all-caps rule does not apply to opening text (title, diagnostics, skip bar); the diagnostic feed is expected to be all lowercase."
+    },
+    {
+      "id": "A017",
+      "line": 106,
+      "endLine": 106,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Opening sequence [APPROVED] / Diagnostic feed [APPROVED]",
+      "signals": [
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "Before the first system-coming-online text, show these mission records in this order:"
+    },
+    {
+      "id": "A018",
+      "line": 108,
+      "endLine": 111,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Opening sequence [APPROVED] / Diagnostic feed [APPROVED]",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "1. Previous mission start date and run duration. The date uses the user\u2019s local day and month at mission start, with a fictional year after 2200. Any clock time displayed uses Earth 24-hour notation. Display the start stamp as `YYYY-MM-DD HH:MM:SS` and run duration separately as `HH:MM:SS`. The fictional year advances when the user\u2019s local calendar year advances; its initial value remains [OPEN O-31].\n2. NVN extracted in the previous mission: total NVN collected during the run, including NAM-siphoned NVN once collected, whether subsequently spent or retained. Starting fuel does not count.\n3. NVN accumulated in total: lifetime sum of collected NVN across missions, including victory, death, retirement and interrupted runs. Spending never reduces this historical total.\n4. Current life iteration, starting at **0**: a deployment identifier that advances once for each new run, regardless of the previous outcome. Creating a new run creates the deployment; watching, skipping or leaving the cinematic does not independently change that identifier."
+    },
+    {
+      "id": "A019",
+      "line": 113,
+      "endLine": 113,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Opening sequence [APPROVED] / Diagnostic feed [APPROVED]",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "**[APPROVED] Mission-record persistence and first deployment.** Save the deployment start record when a new run is created. Periodically preserve collected NVN and run duration during play; finalize immediately on death, victory or retirement. Closing the game leaves an interrupted mission record rather than erasing the attempt; preserve its collected NVN in lifetime history. On the first deployment, show `previous mission: none`, previous extracted NVN `0`, lifetime NVN `0` and iteration `0`. These are historical records only: they neither create a spendable NVN balance nor change Echoes or in-run fuel. Do not substitute Echoes or the current in-run NVN pool for these records. Exact diagnostic copy, checkpoint cadence and remaining definitions are [OPEN O-31]."
+    },
+    {
+      "id": "A020",
+      "line": 115,
+      "endLine": 115,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Opening sequence [APPROVED] / Diagnostic feed [APPROVED]",
+      "signals": [
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "The feed follows the depicted process in order:"
+    },
+    {
+      "id": "A021",
+      "line": 117,
+      "endLine": 124,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Opening sequence [APPROVED] / Diagnostic feed [APPROVED]",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "1. A system comes online and performs its self-diagnostic.\n2. Launch preparation initiates; readiness coincides with the cylinder's actual detachment.\n3. Exterior sensors describe conditions during spaceflight and atmospheric entry.\n4. Status checks begin for the hibernating humanoid. Interior, exterior and humanoid readings are checked against baselines and scanned for anomalies.\n5. The humanoid is prepared for consciousness.\n6. The cylinder prepares to land.\n7. After impact, the cylinder checks its integrity, then reports surface environmental conditions and anomaly detection.\n8. The humanoid undergoes an integrity check. A passing result permits the cylinder to open and the humanoid to activate."
+    },
+    {
+      "id": "A022",
+      "line": 126,
+      "endLine": 126,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Opening sequence [APPROVED] / Diagnostic feed [APPROVED]",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "Exact diagnostic copy and any numeric readings are [OPEN O-31]; the process above is approved, not a set of invented sensor values."
+    },
+    {
+      "id": "A023",
+      "line": 129,
+      "endLine": 129,
+      "section": "No More Beyond: Game Design Document / 2. Run structure / Opening sequence [APPROVED] / Skipping the opening [APPROVED]",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "Use the hold input in \u00a73: hold Space for about 2 seconds. Only the opening scene in space is skippable; the ground scene is required. A visible bar drains to empty while held; early release refills and dismisses it. Cut to capsule impact and continue the applicable ground sequence: introductory sensor/swarm/discovery while still needed, or returning-deployment needle emergence as specified above. This supersedes the former skip directly to immediate hostile emergence on every run. Space is skip-only during the skippable space scene; after capsule exit it operates DSH or SLC according to progression. Require Space release before accepting a new mobility activation so holding skip cannot cause an automatic dash on landing. Precise space-to-ground cut point remains O-30."
+    },
+    {
+      "id": "A024",
+      "line": 137,
+      "endLine": 152,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "| Action | Input | Notes |\n| :---- | :---- | :---- |\n| Move | WASD or arrows | Running without firing is faster. |\n| BMR | Hold LMB | Fires while held and slows movement. Double-click and hold the second click to charge CLR instead. |\n| Skip space scene | Hold Space (about 2 s) | **[APPROVED]** The ground scene cannot be skipped (\u00a72). Release Space before any DSH/SLC activation after landing. |\n| DSH / SLC | DSH: tap Space; SLC: hold Space, release | **[APPROVED]** DSH triggers instantly and cannot be cancelled; movement direction/facing fallback and no Chrono. SLC specifically uses Space to aim and Space release to fire, never left-click; right-click cancels it. Unlock/replacement rules are in \u00a76/\u00a79. |\n| SWP | Click RMB to trigger; drag adjusts radius; LMB confirms; RMB cancels | **[APPROVED latest \u2014 Q109\u2013110; not implemented]** Default is click, not hold, and starts only when no other weapon is being triggered. Any subsequent RMB cancels rather than starting another cast. Optional Controls toggle: hold RMB, drag, release to cast. Rejected wholly outside targeting stays open without payment. \u00a76 owns range clamping; immediate LMB casts the minimum-radius strike area at the selected center (Q109 clarified). |\n| NAM | Q to enter aim; LMB confirms, RMB cancels | **[APPROVED revision; not implemented]** Releasing Q does neither. Preview placement and current upgrade-adjusted pull/siphon radius (fixed within cast), then throw. |\n| DRN | R toggles active | **[APPROVED redesign; not implemented]** Toggle the NVN-draining barrier; no aim preview. Passive sniper behavior is owned by \u00a76. |\n| CLR | Double-click LMB to begin charging | **[APPROVED]** Retain the double-click binding unless playtesting calls for another key. BMR is interrupted while charging; full charge remains cancellable. Exact subsequent confirmation/charge-hold sequence remains O-43. |\n| OVR | O | \u00a77. |\n| Upgrade bank | C (rebindable) | Open and drain all banked selections. |\n| Damage ledger | Tab | Sorted per-weapon damage and average DPS. |\n| Pause / settings | Escape | Change settings without ending the run. |\n| Developer pause | Backquote | Freeze the exact field without the pause screen. |\n| Diagnostics | F3 | Live performance stats. |"
+    },
+    {
+      "id": "A025",
+      "line": 154,
+      "endLine": 154,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT]",
+      "signals": [],
+      "text": "**[APPROVED \u2014 Tyler, Nov 3]** CLR double-click: hold second click to charge, release fires weaker/full cast as charged; RMB cancels even full charge. Pause preserves aim/charge but fresh confirmation is required after resume; menu releases cannot commit. Keep SLC's Space press/release exception."
+    },
+    {
+      "id": "A026",
+      "line": 157,
+      "endLine": 157,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT] / Chrono",
+      "signals": [],
+      "text": "**[APPROVED \u2014 Tyler, Nov 2; not implemented]** CLR permits movement throughout charging. Requesting another ability cancels the current aim/charge and enters the newly selected ability; do not silently fire the cancelled cast. The existing RMB cancellation gesture still cancels without starting SWP in the same click."
+    },
+    {
+      "id": "A027",
+      "line": 161,
+      "endLine": 161,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT] / Chrono",
+      "signals": [],
+      "text": "**[APPROVED revision; not implemented]** Aiming is a decision under slow but visibly continuing simulation, never a full pause. The player cannot move while aiming except during CLR charging, which permits movement throughout [APPROVED \u2014 Tyler, Nov 2]. Allow only one aimed/charged ability at a time and suspend BMR during it. Requesting another ability cancels the current aim/charge and enters the newly selected ability [APPROVED \u2014 Tyler, Nov 2]; never silently fire the cancelled cast. Previews show actual targeting geometry. SWP intentionally previews only the selected footprint, not its random impact locations (\u00a76)."
+    },
+    {
+      "id": "A028",
+      "line": 163,
+      "endLine": 163,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT] / Chrono",
+      "signals": [],
+      "text": "**[APPROVED mouse-control revision; not implemented]** Use the per-ability bindings above. SLC is explicitly the hold-Space/release-Space exception to left-click confirmation; RMB can cancel while aiming it. DSH is immediate and cannot be cancelled. RMB cancels any active aim without NVN/charge/cooldown expenditure and cannot start SWP in that same click. CLR remains on double-click LMB and permits cancellation at full charge. Escape remains for pause/settings; controller mapping and CLR's exact confirmation sequence remain O-43."
+    },
+    {
+      "id": "A029",
+      "line": 165,
+      "endLine": 165,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT] / Chrono",
+      "signals": [
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "**[APPROVED BMR held-input rule; not implemented as this revised aim flow]** BMR fires only while LMB is held. After aiming ends/cancels, it can resume if LMB remains held; otherwise a new press is required. Do not add an unconditional release/repress requirement. During active aiming, BMR stays suspended."
+    },
+    {
+      "id": "A030",
+      "line": 167,
+      "endLine": 167,
+      "section": "No More Beyond: Game Design Document / 3. Controls and Chrono [BUILT] / Chrono",
+      "signals": [],
+      "text": "**[APPROVED, Tyler Nov 2] [BUILT]** Baseline aiming speed is **0.5%** (Tyler's playtest choice; 1% was the prior step). The old 0.1% was a true 0.1%, but at that speed a 100 unit/s enemy moves about 1 pixel per 10 s, so it looked fully stopped. It must remain visibly moving. Reduced slowdown is an approved difficulty option, with exact settings/values remaining O-43. Aggression does not modify aiming slowdown."
+    },
+    {
+      "id": "A031",
+      "line": 173,
+      "endLine": 178,
+      "section": "No More Beyond: Game Design Document / 4. Resources / Nevenite (NVN) [BUILT]",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude",
+        "editor-owner"
+      ],
+      "text": "> * **[APPROVED activation-cost revision; not implemented]** Activated weapon/ability skills other than BMR pay a flat activation cost, including SWP and DRN. DRN retains its toggled duration and previously approved ongoing drain in addition to the activation fee, preventing costless rapid on/off projectile-defense abuse. Passive attacks do not cost NVN. Previously approved free human DSH is distinct from the NVN-enabled skill forms; this statement does not silently revoke that rule.\n> * **Amounts remain provisional [OPEN O-04]:** SLC 30, CLR 50, NAM 75 and OVR's 100-ready threshold are historical baselines, not acceptance of the revised economy. SWP/DRN activation amounts, DRN running drain and OVR activation/drain relationship require definition. Starting capacity/cost-reduction card values remain editor-owned.\n> * **When it is spent:** once, when a manual activation commits. Cancelled aiming costs nothing. Without enough NVN the cast does not happen and no cooldown or charge is used. A committed SLC shortened at the Interdict boundary still pays (\u00a76).\n> * **One activation payment covers everything that cast generates**, including follow-ups, echoes, shadows and repeat collapses. Explicit sustained drain, such as DRN's ongoing active operation, is separate; do not add per-projectile interception payments.\n> * **Refunds:** a cooldown refund does not implicitly refund NVN. An explicitly editor-authored effect may refund both as a defined exception. The reported existing SLC explosion-hit refund needs implementation/editor verification in the migration backlog; do not treat its NVN component as verified here. Upgrades increasing potency or geometry never raise cost by themselves.\n> * **Collection:** collection radius, pickup speed, Magnet and arena-wide collection apply to both EXP and NVN. EXP-gain bonuses apply to EXP only. A full NVN pool leaves pickups on the field rather than destroying them."
+    },
+    {
+      "id": "A032",
+      "line": 180,
+      "endLine": 180,
+      "section": "No More Beyond: Game Design Document / 4. Resources / Nevenite (NVN) [BUILT]",
+      "signals": [],
+      "text": "**[APPROVED] Drop-rate revision:** reduce the overall NVN drop rate. The first-run discovery drop is specified in \u00a72. Exact ordinary drop probability, yield and first-wave exceptions remain O-04/O-42; this approval does not choose new values."
+    },
+    {
+      "id": "A033",
+      "line": 182,
+      "endLine": 182,
+      "section": "No More Beyond: Game Design Document / 4. Resources / Nevenite (NVN) [BUILT]",
+      "signals": [],
+      "text": "**[APPROVED economy direction; not implemented]** Start with zero NVN without permanent starting-reserve upgrades. Permanent upgrades are expected to raise starting reserves, potentially to 100% capacity; that full-start endpoint remains provisional, with no node values approved. The first-discovery sequence in \u00a72 remains authoritative for a new player. The economy should support regular, constant but judicious skill use rather than unrestricted casting or rare-only emergency use."
+    },
+    {
+      "id": "A034",
+      "line": 185,
+      "endLine": 187,
+      "section": "No More Beyond: Game Design Document / 4. Resources / Nevenite recovery [APPROVED]",
+      "signals": [
+        "qualitative-magnitude"
+      ],
+      "text": "Two kinds, each available both as a draft card (\u00a78) and as a permanent node (\u00a79):\n> * **Passive recovery:** a small/modest gain over time is unlocked through permanent nodes; there is no innate passive recovery before those nodes. Recovery cards remain approved as upgrades, with values and unlock interactions unresolved.\n> * **Active recovery:** more NVN from pickups, through a higher drop rate, more NVN per drop, or both."
+    },
+    {
+      "id": "A035",
+      "line": 189,
+      "endLine": 189,
+      "section": "No More Beyond: Game Design Document / 4. Resources / Nevenite recovery [APPROVED]",
+      "signals": [
+        "explicit-unresolved",
+        "editor-owner"
+      ],
+      "text": "Values: Card Editor. **[OPEN O-05]**"
+    },
+    {
+      "id": "A036",
+      "line": 201,
+      "endLine": 201,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / NVN activation [APPROVED; not implemented]",
+      "signals": [
+        "editor-owner"
+      ],
+      "text": "All six weapons continue to exist before their NVN upgrade. Each weapon gains its NVN effects through the first node of its permanent tree (\u00a79); without it, each base weapon still counters its intended enemy, but less effectively. NVN activation generally adds damage and a significant edge against that counter. Drafted paths improve the currently available base form and support enhanced mechanics after activation; first-run drafts must not invest solely in unavailable effects. Base forms, activated effects and exact counter interactions remain O-41; no new per-rank numbers are implied."
+    },
+    {
+      "id": "A037",
+      "line": 208,
+      "endLine": 208,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Upgrade paths [BUILT structure; APPROVED naming revision not implemented]",
+      "signals": [
+        "editor-owner"
+      ],
+      "text": "**[APPROVED post-cap repeatables; not implemented]** Once a path reaches rank 10, its cards recur as ordinary Common\u2013Legendary-quality repeatables, each improving **one stat only**. This repeatable phase does not raise the path's rank cap or create new numbered milestones. It does not inherit a permanently elevated ordinary-path floor: the full ordinary spectrum is available again. Exact eligible stats, values, selection/offer weights and interactions with minimum-tier fields remain O-07/O-47 and Card Editor work."
+    },
+    {
+      "id": "A038",
+      "line": 210,
+      "endLine": 214,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Upgrade paths [BUILT structure; APPROVED naming revision not implemented]",
+      "signals": [],
+      "text": "| Path | General category; weapon-specific assignments allowed [APPROVED \u2014 Tyler, Nov 2] |\n| :---- | :---- |\n| PWR | Damage and weapon-appropriate damaging geometry |\n| GEN | Generative functionality: output/projectile count, activation frequency and weapon-appropriate travel/deployment gains |\n| AUX | Auxiliary enhancements; cooldown and NVN-consumption gains may be assigned here by weapon |"
+    },
+    {
+      "id": "A039",
+      "line": 216,
+      "endLine": 216,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Upgrade paths [BUILT structure; APPROVED naming revision not implemented]",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "**[APPROVED \u2014 Tyler, Nov 2] Path migration assignments:** SLC PWR improves damage and explosion radius; GEN carries travel range; AUX carries cooldown and NVN consumption. This supersedes the earlier Nov 2 placement of SLC travel range on PWR. SWP PWR improves damage and explosion radius per missile, not the overall telegraph footprint. NAM and CLR PWR are damage-only. **[APPROVED \u2014 Tyler, Nov 2]** NAM pull-radius upgrades belong to GEN; other legacy non-damage geometry destinations remain [OPEN O-07]. Do not restore retired geometry caps or infer new rank values; engine safety budgets are unchanged."
+    },
+    {
+      "id": "A040",
+      "line": 218,
+      "endLine": 218,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Upgrade paths [BUILT structure; APPROVED naming revision not implemented]",
+      "signals": [
+        "explicit-unresolved",
+        "editor-owner"
+      ],
+      "text": "**[APPROVED \u2014 Tyler, Nov 2; migration not implemented]** These are general categories, not rigid branch restrictions. GEN generally owns ordinary cooldown/cycle reductions, but assignments may vary by weapon; SLC explicitly assigns cooldown and NVN consumption to AUX. Migrate duplicated AUX cycle rows toward special enhancements where the general assignment applies; replacement effects/values remain [OPEN O-07]. Specific card gains, milestones and assignments remain Card Editor-owned; no new numbers are implied."
+    },
+    {
+      "id": "A041",
+      "line": 229,
+      "endLine": 229,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Mythics [APPROVED redesign; not implemented]",
+      "signals": [
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "Each weapon has **two alternative Mythics**, each requiring its own **specific pair of that weapon's Legendaries**. Only one of the two can be acquired per weapon per run; choosing it excludes the other. Each Mythic should fundamentally \u201cbreak\u201d the weapon in power, making a transformative alternative rather than something intended to stack with its sibling."
+    },
+    {
+      "id": "A042",
+      "line": 231,
+      "endLine": 231,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Mythics [APPROVED redesign; not implemented]",
+      "signals": [
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "Named Legendaries, Mythics and Omniversal cards have fixed, authored ranks and power rather than ordinary random-quality multipliers; this does not imply every such card has only one authored rank."
+    },
+    {
+      "id": "A043",
+      "line": 233,
+      "endLine": 233,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Mythics [APPROVED redesign; not implemented]",
+      "signals": [
+        "editor-owner",
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "A Mythic enhances/transforms the weapon while retaining prerequisite Legendaries and their investment; it does not consume them or discard their paid upgrades. Maxing prerequisite Legendaries is a likely balance expectation, **not a universal hard prerequisite**. Exact rank requirements may vary by card and must be explicitly authored in the Card Editor; do not enforce a blanket max-rank requirement from this discussion."
+    },
+    {
+      "id": "A044",
+      "line": 235,
+      "endLine": 235,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Mythics [APPROVED redesign; not implemented]",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "Meeting prerequisites makes the Mythic eligible; it **must still be drafted**, never granted automatically. No time gate applies. This supersedes the all-three-Legendaries gate and old BMR-specific exception. Exact pair assignments and transformation effects remain **[OPEN O-46]**, to be authored with Claude in the editor; they are not duplicated on weapon sheets."
+    },
+    {
+      "id": "A045",
+      "line": 237,
+      "endLine": 237,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Mythics [APPROVED redesign; not implemented]",
+      "signals": [
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "Deprecated Automation never counts toward a Mythic; inherent passive modes are weapon behavior, not separate Automation cards."
+    },
+    {
+      "id": "A046",
+      "line": 240,
+      "endLine": 240,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Omniversal prerequisites [APPROVED; not implemented]",
+      "signals": [
+        "explicit-unresolved",
+        "editor-owner"
+      ],
+      "text": "Omniversal is a **distinct card tier/type above Mythic**, not a random rarity roll available to ordinary upgrades. Each card names **specific Mythics from at least two distinct weapons**. Only the chosen Mythic from each participating weapon is available under the mutually exclusive rule above; both siblings are not a general prerequisite. Qualifying makes an Omniversal eligible to be **drafted**, never automatically granted. Exact recipes, rank requirements, offer weight and effects remain **[OPEN O-29 / O-46]**. Presentation is owned by \u00a78. No new per-card values or recipes are chosen here."
+    },
+    {
+      "id": "A047",
+      "line": 243,
+      "endLine": 243,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Automation [APPROVED deprecation; runtime removal pending]",
+      "signals": [
+        "editor-owner",
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "Separate SWP and DRN Automation cards/behaviors are deprecated: the redesigned weapons' inherent passive modes fill their automatic role. Retain the generic historical behavior below as reference only, not as an active design requirement or card definition. Remove separate offers and old Automation behavior in the implementation/Card Editor migration; do not remove the inherent passive modes. NAM remains manual only."
+    },
+    {
+      "id": "A048",
+      "line": 245,
+      "endLine": 245,
+      "section": "No More Beyond: Game Design Document / 5. Weapon rules / Automation [APPROVED deprecation; runtime removal pending]",
+      "signals": [
+        "qualitative-magnitude",
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "**Historical Automation reference \u2014 deprecated:** SWP automatically struck random enemy positions/formations with reduced geometry and damage, using applicable extra-path/recast effects. DRN provided a smaller persistent micro-drone ring with reduced damage and without manual activation's brief projectile nullification. Both were separately drafted upgrades with automatic readiness separate from manual readiness. Retain these concepts in case a future form returns; do not offer their separate cards or preserve their retired implementation as a requirement. Historical card ranks/values remain in editor/Git history. Any return requires a new design decision."
+    },
+    {
+      "id": "A049",
+      "line": 266,
+      "endLine": 266,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / BMR, Block Materiel Rifle [BUILT firing; APPROVED NVN/fan refinements not implemented]",
+      "signals": [
+        "qualitative-magnitude",
+        "editor-owner"
+      ],
+      "text": "The unenhanced weapon remains a conventional fast-firing projectile rifle, useful against basic probes and its usual counters but less efficient against elite defenses. Permanent NVN enhancement adds damage and small enemy-armor penetration. **[APPROVED Q103]** Penetration ignores a PERCENT of the target's armor, not percentage points of reduction; no card value selected. For illustration only, 20% armor penetration against 50% armor leaves 40% armor reduction, not 30%. It never consumes in-run NVN. Armor's implementation/status distinction is recorded in \u00a711 and the review backlog."
+    },
+    {
+      "id": "A050",
+      "line": 281,
+      "endLine": 281,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SLC, Slice [BUILT]",
+      "signals": [
+        "qualitative-magnitude"
+      ],
+      "text": "**[APPROVED starting mobility revision; not implemented]** On the very first run, SLC is unavailable. The player instead has DSH: a much shorter, human-like dodge that boosts a modest distance. DSH is a shorter dash with no damage or explosion, costs no NVN and provides brief invulnerability when triggered. It can pass through ordinary enemy bodies but not solid terrain or the arena boundary, and Interdict does not block it. Ending inside enemies leaves the player vulnerable to damage as the dash ends. Its HUD bar reads `DSH` rather than `SLC`. The first permanent node in this weapon\u2019s tree unlocks the NVN-enabled SLC, which replaces DSH. Exact distance, cooldown, invulnerability duration and migration remain O-41. This supersedes unconditional starting SLC."
+    },
+    {
+      "id": "A051",
+      "line": 283,
+      "endLine": 283,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SLC, Slice [BUILT]",
+      "signals": [],
+      "text": "**[APPROVED arrival-safety revision; not implemented]** SLC explodes and displaces movable enemies on arrival so the dash itself never causes player damage. Invalid destinations occupied by immovable terrain or immune enemies are blocked by the destination-validation rule below rather than assuming those objects can be displaced. Afterward the player can move and be damaged normally. Exact clearance, displacement, transition protection and routing edge cases remain O-41; the prior suggestion of solving immovable overlaps solely through an immunity window is not an approved replacement for valid destinations."
+    },
+    {
+      "id": "A052",
+      "line": 287,
+      "endLine": 287,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SLC, Slice [BUILT]",
+      "signals": [
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "**[APPROVED routing/preview revision; not implemented]** SLC can translate across rocks and needle structures if its destination is valid. Neither SLC nor DSH may cross the arena boundary. SLC's destination telegraph has a distinctive shimmer and visible blocking treatment when terrain or an immovable/immune enemy occupies the intended destination. Only valid destinations may be committed. DSH remains collision-limited rather than translating through terrain."
+    },
+    {
+      "id": "A053",
+      "line": 293,
+      "endLine": 293,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SLC, Slice [BUILT]",
+      "signals": [],
+      "text": "**Interdict:** a committed SLC toward/through an interdiction area travels up to its first intersection with the Interdict radius and stops there. It still spends the charge/cooldown and NVN. The preview must show this shortened route/stop, with distinct blocking feedback rather than imply passage through the field. Generated follow-up translations obey the same obstruction. **[APPROVED \u2014 Tyler, Nov 3]** Inside Interdict, refuse SLC without payment and show BLOCKED: SLC. If the shortened endpoint is blocked, retreat along the route to the closest valid location to intended destination and preview it; charge normally. Clearance is the player's collision footprint. No valid location at all remains O-41."
+    },
+    {
+      "id": "A054",
+      "line": 302,
+      "endLine": 302,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, backpack micro-missile artillery [APPROVED redesign; not implemented]",
+      "signals": [],
+      "text": "The orbital sweep is superseded by a backpack module generating micro-missiles empowered with NVN payloads. SWP has **no passive attack against enemies**. Its card-unlocked passive role is counter-missile interception of hostile artillery barrages, absent on initial unlock. The base active fires conventional explosive missiles without an NVN cost; the first permanent NVN node adds paid NVN payloads with increased damage and counter effectiveness (\u00a75). Exact active cost, base/enhanced values and interception-upgrade details remain O-41/O-45."
+    },
+    {
+      "id": "A055",
+      "line": 304,
+      "endLine": 304,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, backpack micro-missile artillery [APPROVED redesign; not implemented]",
+      "signals": [
+        "editor-owner"
+      ],
+      "text": "**Shared path roles:** see \u00a75; the earlier weapon-specific PWR/GEN/AUX proposal is superseded. Missile count and other specific enhancements are editor-owned. Cast-centre range and minimum/maximum footprint sizes are expected to remain fixed rather than scale through ordinary ranks; a possible Legendary may modify them, but no such card is approved yet."
+    },
+    {
+      "id": "A056",
+      "line": 306,
+      "endLine": 306,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, backpack micro-missile artillery [APPROVED redesign; not implemented]",
+      "signals": [
+        "qualitative-magnitude"
+      ],
+      "text": "**Card-unlocked passive interception:** a separate, limited pool of free counter-missiles responds after a hostile artillery barrage has begun and its red impact telegraphs have appeared. After a very brief delay, some randomly selected sites are cancelled by interception: those red hexes flash yellow/amber, then turn green to show safety. This transient amber treatment is interception feedback, not another hostile warning. SWP waits for the attack rather than pre-emptively targeting enemies or cancelling an unannounced barrage. Intercepted sites remain cancelled for that barrage; surviving markers retain their original positions/timing and no replacement site is generated. Player interceptor missiles visibly launch upward; interception occurs offscreen with no explosion or other interception animation. No per-interception NVN payment. **Rapid decision feedback:** interception must resolve extremely quickly so the player can choose a safe route during the barrage. Tyler proposed approximately 0.2 s for amber and 0.2 s for green; these are provisional visual-stage timings, not an approved extra reaction delay or a settled total response duration. Do not let the feedback consume the useful escape window. Exact stage durations, total delay, cancellation amount and upgrade values remain O-45; Nov 2 safe-marker persistence is specified below. Enemy targeting belongs to DRN, not SWP; DRN's current immunity-awareness rule is specified on its sheet."
+    },
+    {
+      "id": "A057",
+      "line": 308,
+      "endLine": 308,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, backpack micro-missile artillery [APPROVED redesign; not implemented]",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude"
+      ],
+      "text": "**[APPROVED later interception refinement; not implemented]** Passive SWP instantly launches an upgrade-dependent number of counter-missiles when a hostile barrage fires. Incoming artillery always exceeds available counter-missiles. Targets are partially random, producing scattered safe locations and disrupting prediction rather than guaranteeing a safe predicted path. Interception remains offscreen. **[APPROVED provisional interception timing \u2014 Tyler, Nov 2]** Cancel a targeted ground strike when its interceptor arrives at the offscreen interception point; bound travel to approximately 0.2 seconds, then flash amber and turn green. Launch remains immediate. **[APPROVED \u2014 Tyler, Nov 2]** Cancelled cells briefly flash bright green, then remain faint green until their originally scheduled impact time. **[APPROVED \u2014 Tyler, Nov 2]** Passive interception is automatic; interceptor flight follows simulation time, so player aiming also delays missiles. The approximately 0.2-second bound is simulation-time travel, not real-time responsiveness during aim. Profile pooled interceptor update/target-cancellation processing before implementation acceptance and explicitly report any FPS burden [OPEN O-45]. Exact amber/bright-green durations remain O-45/O-50; the travel bound is not an extra delay before launch. Player SWP counter-missiles are distinct from the enemy Stalker; the Nov 2 follow-up resolves their travel clock as simulation time."
+    },
+    {
+      "id": "A058",
+      "line": 310,
+      "endLine": 310,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, backpack micro-missile artillery [APPROVED redesign; not implemented]",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude"
+      ],
+      "text": "**Active targeting [APPROVED latest \u2014 Tyler, Q109\u2013110; not implemented]:** default is click RMB, not hold, to trigger SWP only when no other weapon is being triggered. Centre stays fixed while resizing; drag increases the radius and LMB confirms. Subsequent RMB at any time cancels, not a second activation. **[APPROVED Q109 clarification]** Immediate LMB after triggering SWP casts the smallest strike-area footprint, at its minimum radius, around the already-selected center. It does not move the center to a minimum distance from the player. Dragging increases footprint radius before LMB confirmation. Optional Controls toggle: hold RMB, drag and release RMB to cast; the initial release commits only in that alternate mode. For a cursor target beyond maximum cast range but inside the arena, cast at the nearest legal in-range point to the cursor and show the true clamped preview. This does not authorize outside-arena redistribution: existing partial-footprint waste and wholly outside rejection remain. On wholly outside rejection show BLOCKED: SWP, spend nothing and KEEP targeting open for adjustment (Q110). Faint minimum/maximum radius overlays remain; ordinary ranks do not silently change cast-range/footprint bounds. Ground-plane projection and numerical footprint limits remain O-45; immediate-click minimum-radius behavior is settled."
+    },
+    {
+      "id": "A059",
+      "line": 312,
+      "endLine": 312,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, backpack micro-missile artillery [APPROVED redesign; not implemented]",
+      "signals": [
+        "qualitative-magnitude"
+      ],
+      "text": "**Payload and footprint:** missile count is constant while resizing a given cast; upgrades change missile count. Resizing also preserves that cast's NVN cost. The largest allowable footprint is always an octagon, even at extremely high upgraded missile counts. Dragging outward decreases the number of sides; the smallest footprint has higher complexity and upgrades can increase that complexity. The number of sides is the density/concentration cue: do not add density dots, shading or an impact-position preview. The footprint is the targeting preview; exact impacts are not. Faint minimum/maximum overlays remain. **Approved for the visual prototype:** use side stages `8 \u2192 12 \u2192 16 \u2192 24 \u2192 32 \u2192 48\u2026` when concentrating inward, reversed when expanding. Upgrades may add higher-complexity small-radius stages; the maximum-radius octagon remains fixed. Exact transition thresholds remain provisional (O-45)."
+    },
+    {
+      "id": "A060",
+      "line": 314,
+      "endLine": 314,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, backpack micro-missile artillery [APPROVED redesign; not implemented]",
+      "signals": [
+        "qualitative-magnitude",
+        "editor-owner"
+      ],
+      "text": "**Execution:** the micro-missile swarm launches from the backpack, arcs upward like artillery and attacks the selected ground area, not particular enemies. The barrage remains committed to that area rather than following moving targets. Impact centres are randomly chosen throughout the displayed polygon, not around its perimeter, and never outside that selected skill boundary. Individual missile blast radii may extend beyond the footprint when impact centres land near its edge; the footprint bounds landing positions rather than clipping explosions. Exact landing sites are intentionally random and are not previewed. Each missile has a small damage radius. Overlapping damage applies at 100% effectiveness, making concentrated small-area casts capable of enormous damage. No missile counts, radii, cooldowns or per-rank values are chosen here. Rework individual cards and permanent nodes through the Card Editor/migration workflow."
+    },
+    {
+      "id": "A061",
+      "line": 316,
+      "endLine": 316,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, backpack micro-missile artillery [APPROVED redesign; not implemented]",
+      "signals": [],
+      "text": "**Arena-edge targeting [APPROVED; not implemented]:** missiles assigned outside the arena boundary are wasted. Do not redistribute them into valid ground, concentrate the retained payload or refund part of the activation cost. During SWP targeting, show two distinct overlay treatments: the portion outside the arena visibly marked `OUT-OF-BOUNDS`, and the incoming-strike footprint. Preserve random, unpreviewed exact impact sites and the selected footprint's geometry. This resolves baseline loss versus redistribution; the earlier smart-targeting-node suggestion is not an approved upgrade. Any future node that changes this behavior needs a separate decision. **[APPROVED \u2014 Tyler, Nov 3]** Reject wholly outside selection without payment/cooldown; display BLOCKED: SWP (Q95 correction; wholly outside targeting only, no payment/cooldown). Centre fixed while resizing, cancel/restart to reposition. Counter pool recovers together on shared cooldown, reserves nothing for follow-ups and can be exhausted per barrage; incoming missiles still exceed counters. Exact times/amounts/art remain O-45."
+    },
+    {
+      "id": "A062",
+      "line": 318,
+      "endLine": 318,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, backpack micro-missile artillery [APPROVED redesign; not implemented]",
+      "signals": [
+        "qualitative-magnitude",
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "**[APPROVED first-visual-pass direction; not visually accepted]** The footprint should feel complete rather than a plain telegraph. Explore a minimal missile-sprite icon or small formation inside the shape, and/or descending lines carrying a silhouetted missile toward the area. Keep the treatment creative but restrained, with no implied exact landing sites and no density dots/shading. Motif choice and motion need a reviewable first visual pass; this approval does not accept a finished design. Player-owned targeting remains distinct from red hostile danger."
+    },
+    {
+      "id": "A063",
+      "line": 320,
+      "endLine": 320,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / SWP, backpack micro-missile artillery [APPROVED redesign; not implemented]",
+      "signals": [
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "**Implementation status:** the game still uses the superseded orbital-sweep behavior until the approved missile redesign is implemented. Historical values and card definitions are not current design requirements."
+    },
+    {
+      "id": "A064",
+      "line": 323,
+      "endLine": 323,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / NAM, Nevenium Arc Bomb [BUILT siphon on unmerged combat branch; APPROVED base/Mythic revisions not implemented]",
+      "signals": [
+        "explicit-unresolved",
+        "editor-owner"
+      ],
+      "text": "**Role:** a thrown grenade with an NVN **enhancement**. **[APPROVED \u2014 Tyler, Nov 2]** Basic and enhanced NAM share throw \u2192 delay \u2192 explosion behavior and the same detonation delay. Enhancement adds attraction/siphoning; it does not replace the base sequence. Manual cast only, automatic detonation, no early manual detonation. The first permanent NVN activation grants the magnetic enhancement and paid enhanced use (\u00a74/\u00a75). Exact fuse, cost and damage values remain OPEN/editor-owned."
+    },
+    {
+      "id": "A065",
+      "line": 327,
+      "endLine": 327,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / NAM, Nevenium Arc Bomb [BUILT siphon on unmerged combat branch; APPROVED base/Mythic revisions not implemented]",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude",
+        "editor-owner"
+      ],
+      "text": "After NVN enhancement, the player throws NAM into a pack. Its pull/siphon field slows enemies and pulls them toward its centre. **[APPROVED \u2014 Tyler, Nov 2]** Large enemies resist the slow more strongly. Existing size/displacement resistance remains: smallest enemies may reach the centre immediately; top-tier elites/bosses are almost immune to displacement. **[APPROVED \u2014 Tyler, Nov 3, Q84]** No additional size-based resistance to NVN extraction. Larger reserves can take longer to drain; existing size-based slow/displacement resistance remains separate. Reaching the centre never captures, consumes or automatically kills enemies. Pulling respects solid terrain/Needles. **[APPROVED]** Upgrades can increase pull radius; it remains fixed during a cast rather than growing from siphoned fuel. **[APPROVED \u2014 Tyler, Nov 2]** Pull-radius upgrades belong to GEN; values and any cast-time radius modifiers remain OPEN/editor-owned."
+    },
+    {
+      "id": "A066",
+      "line": 329,
+      "endLine": 329,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / NAM, Nevenium Arc Bomb [BUILT siphon on unmerged combat branch; APPROVED base/Mythic revisions not implemented]",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "**[APPROVED correction \u2014 Tyler, Nov 2]** Internal NVN is dropped on death and scales with unit size/type; external NVN is siphoned/\"attracted\" by NAM and destroyed by CLR. This supersedes the earlier NAM internal-extraction/deduction-from-kill-drop model: internal death reward is not a NAM siphon source under this revised partition. **[APPROVED \u2014 Tyler, Nov 2]** Aggression tiers grant greater external NVN at spawn, strengthening units in every way; elites are enhanced with external NVN by default and receive substantially more through aggression. Surviving external NVN drops on death alongside internal NVN, except external NVN already destroyed by CLR. **[APPROVED \u2014 Tyler, Nov 2]** Shield generation is a byproduct of external NVN and does not consume/drain the reserve. NAM weakens shield units by siphoning that external NVN, providing a use beyond Hierarch disruption. CLR destroys external NVN in proportion to damage dealt; exact coefficient and which damage basis applies remain OPEN. Hierarch aura empowerment does not grant more external NVN; it is a temporary buff. **[APPROVED]** Depleting external NVN immediately weakens the enhancements it provides. Lowest-aggression ordinary units have no external NVN; elites retain default external enhancement. **[APPROVED \u2014 Tyler, Nov 3]** Enhancements weaken smoothly; reduce max health and clamp current health (60/100 -> 50/50). Shield max/current decrease proportionally. CLR NVN destruction uses actual shield/hull damage; coefficients remain O-37/O-38/O-50. EXP remains unaffected. **[APPROVED]** More external NVN siphoned means more explosion damage and radius, using the same uncapped growth model for both; no maximum. **[APPROVED continued direction \u2014 Tyler, Nov 2]** Keep growth uncapped and adjust through tuning as needed; exact function/coefficients stay OPEN without further maximum-selection questions (no invented linearity or rank values). Siphoned fuel drops at detonation, not continuously. Pull radius does not grow from fuel; upgrades may increase it. Explosion power does not depend on absorbed enemy count/mass. Finite external reserves must still be conserved; uncapped blast growth does not create infinite fuel or authorize unbounded rendering objects."
+    },
+    {
+      "id": "A067",
+      "line": 331,
+      "endLine": 331,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / NAM, Nevenium Arc Bomb [BUILT siphon on unmerged combat branch; APPROVED base/Mythic revisions not implemented]",
+      "signals": [],
+      "text": "Ordinary enemies' depleted siphonable reserves do not regenerate. Aggression can give ordinary units greater external NVN at spawn; lowest-aggression ordinary units have no external NVN. **[APPROVED \u2014 Tyler, Nov 2]** Ordinary elite external-NVN regeneration delay starts from its last siphoning contact, not NAM detonation. Top-tier elites and bosses retain immediate regeneration once siphoning ends. No affected enemy regenerates NVN while actively siphoned. **[APPROVED \u2014 Tyler, Nov 3, Q78]** Regenerating elites/bosses may recreate siphoned external NVN up to their original spawn reserve, recording regeneration as generated fuel. External NVN destroyed by CLR cannot regenerate: CLR destruction permanently reduces the recoverable reserve ceiling for that unit. Retain existing regeneration eligibility/delays and active-siphon suppression; this does not grant ordinary enemies regeneration."
+    },
+    {
+      "id": "A068",
+      "line": 333,
+      "endLine": 333,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / NAM, Nevenium Arc Bomb [BUILT siphon on unmerged combat branch; APPROVED base/Mythic revisions not implemented]",
+      "signals": [
+        "qualitative-magnitude"
+      ],
+      "text": "Against Hierarch, hitting the brain siphons its network; hitting a subordinate siphons that individual's link and is much less effective. Links visibly pull away from enslaved units into NAM, freeing them. Hierarch formation, funding and recovery are owned by \u00a711. **[APPROVED correction \u2014 Tyler, Nov 3]** Rapid per-second siphoning applies to any overlapping link, including segment overlap. Sever only on NVN exhaustion. Explosion is ordinary unit damage, with no specific NVN destruction or instant severance; endpoint-only/detonation-clearance rules superseded."
+    },
+    {
+      "id": "A069",
+      "line": 335,
+      "endLine": 335,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / NAM, Nevenium Arc Bomb [BUILT siphon on unmerged combat branch; APPROVED base/Mythic revisions not implemented]",
+      "signals": [
+        "qualitative-magnitude",
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "**[APPROVED recovery balance target; not implemented as accepted tuning]** Base NAM begins relatively ineffective at recouping its cost; permanent nodes improve recovery. A well-placed developed NAM should ideally recoup most of its cost. Perfect use against a rich Hierarch network may recover its full cost and a small surplus. This is a tuning target, not a guaranteed refund or a new extraction cap; depleted-target conservation still applies."
+    },
+    {
+      "id": "A070",
+      "line": 337,
+      "endLine": 337,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / NAM, Nevenium Arc Bomb [BUILT siphon on unmerged combat branch; APPROVED base/Mythic revisions not implemented]",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude",
+        "editor-owner"
+      ],
+      "text": "**[APPROVED core-count/Mythic rule; not implemented]** NAM has one core per cast until a Mythic explicitly grants additional cores; ordinary paths and non-Mythic upgrades cannot add cores. In the described two-core Mythic behavior, throw the first core, then the second slightly later. The second arcs randomly off the first into a nearby location, without travelling too far away; exact delay, separation bounds and trajectory remain O-37 and editor-owned effects/values. Normal casts are not intended to create overlapping cores. **[APPROVED \u2014 Tyler, Nov 2]** Two overlapping Mythic cores double total extraction rate rather than splitting one core's rate; conserve finite external reserves without double credit. Each follows the same fuse after its own consecutive throw, so the second detonates slightly later, not simultaneously with the first. **[APPROVED \u2014 Tyler, Nov 3, Q77]** When a shared reserve runs out, divide its remaining fuel proportionally to each core's extraction rate, with no duplicate credit. Throw offset and numeric extraction rates remain OPEN O-37. This is a shared count restriction and approved behavior direction, not a new named-card definition or recipe."
+    },
+    {
+      "id": "A071",
+      "line": 339,
+      "endLine": 339,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / NAM, Nevenium Arc Bomb [BUILT siphon on unmerged combat branch; APPROVED base/Mythic revisions not implemented]",
+      "signals": [
+        "editor-owner"
+      ],
+      "text": "**Values and upgrades:** base damage, siphon rates, resistance curves, shared fuse duration and uncapped explosion-growth coefficients require balance work (O-37). **[APPROVED \u2014 Tyler, Nov 2]** Claude may migrate confirmed capture/mass wording now to siphoned NVN and fuel-enhanced explosion damage/radius, distinguishing pull radius (upgradeable, fixed within a cast) from uncapped fuel-driven explosion radius and preserving one ordinary core with additional cores only through an explicit Mythic. Hold individual effects/rows requiring replacement designs or new values, including ordinary extra-core gains, repeated-collapse effects and projectile-conversion values; these are not approved by this wording migration. Capture/mass-based cards and permanent-node effects need migration against this model. Do not invent replacement card values or silently retain capture-based mechanics. Card values remain owned by the Card Editor. NAM is never automated."
+    },
+    {
+      "id": "A072",
+      "line": 342,
+      "endLine": 349,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / DRN, Drone Array [APPROVED redesign; not implemented]",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude",
+        "editor-owner"
+      ],
+      "text": "- Passive target order: elite with highest current health (furthest breaks ties); then ranged; then nearest ordinary enemy. Can target immune enemies; no automatic immunity detection.\n- Drones sit around a circle and form a closed polygon of straight links, dynamically configured by total drone count. Perfect player following/no lag retained. Base count/minimum geometry and radius remain OPEN/editor-owned.\n- Conventional pre-NVN perimeter: free timed deployment and cooldown, damage only. Enhanced perimeter: activation fee + ongoing NVN drain, toggled; cooldown begins at shutdown and is BRIEF, strictly <2 s (not a chosen exact value).\n- Damage repeats while touching, with per-enemy interval preventing duplicate corner hits. Slow applies only during contact.\n- Enhanced perimeter destroys ordinary rounds, not artillery/ground zones. Sustained beams cross by default; upgrades may stop beams, with effects/values editor-owned. Inside-origin non-crossing attacks remain unblocked.\n- CLR: double-click, hold second click to charge, release fires; early release weaker; RMB cancels even fully charged. Mobile charge and ability-switch cancellation retained.\n- Pause preserves aim/charge but requires fresh confirmation after resume. Releasing in menu cannot commit; retain SLC's Space press/release exception, never substitute LMB.\n- DRN OVR rules retained: passive auto-resumes, active stops/drain stops and needs manual reactivation."
+    },
+    {
+      "id": "A073",
+      "line": 351,
+      "endLine": 351,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / DRN, Drone Array [APPROVED redesign; not implemented]",
+      "signals": [],
+      "text": "Passive sniper remains free. Enhanced active pays a flat activation fee and ongoing drain, has empty-fuel off latch and no per-interception fee; separate Automation deprecated. Links damage/slow crossing enemies and destroy ordinary rounds; no artillery missile/ground-zone interception or non-crossing inside-origin protection. Shared path roles \u00a75; orbit cards/nodes require editor migration, no new values inferred."
+    },
+    {
+      "id": "A074",
+      "line": 354,
+      "endLine": 354,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / DRN, Drone Array [APPROVED redesign; not implemented]",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "**Base form and NVN activation:** before permanent NVN activation, DRN provides the free sniper and a conventional damaging laser perimeter. The first permanent node adds the NVN-linked enhanced barrier, projectile destruction and stronger damage/slowing. This follows the shared base/enhanced structure (\u00a75), with paid enhanced activation/drain under \u00a74. Base active cadence/duration are not yet specified; no new fuel cost or node values are invented here."
+    },
+    {
+      "id": "A075",
+      "line": 356,
+      "endLine": 356,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / DRN, Drone Array [APPROVED redesign; not implemented]",
+      "signals": [
+        "qualitative-magnitude"
+      ],
+      "text": "**Retained DRN presentation \u2014 Tyler, Nov 1\u20132:** Drones fan out into a complete perimeter around the player and interlock via NVN links, visually akin to Hierarch links. Slight rotation/adjustment is allowed without creating tracking gaps. Drones hover above the ground so enemies/projectiles visibly pass beneath the bodies; effective barriers lie in the links. Upgrades increase potency; no values are chosen here. Passive sniper and active barrier coexist."
+    },
+    {
+      "id": "A076",
+      "line": 358,
+      "endLine": 358,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / DRN, Drone Array [APPROVED redesign; not implemented]",
+      "signals": [
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "The rotating ground-laser presentation is superseded. Rework individual cards and permanent nodes for the barrier; do not silently reinterpret orbit-based values."
+    },
+    {
+      "id": "A077",
+      "line": 361,
+      "endLine": 361,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / CLR, Concurrent Limit Removal [APPROVED revision; not implemented]",
+      "signals": [
+        "editor-owner"
+      ],
+      "text": "**Role:** instantaneous massive burst across a charged sector. **[APPROVED presentation \u2014 Tyler, Nov 3; BUILT v52]** CLR is not a narrow beam: on release one powerful flash travels instantly through the whole telegraphed sector and affects everything in it (energy still drops at each obstructing enemy). While charging, a line climbs one edge of the sector past tick marks; the \u00bd and \u00be power marks are distinct. **NVN:** \u00a74. Existing base charge duration (1.50 s), minimum full-charge duration (0.50 s), reach/sector upgrades and documented geometry limits remain pending balance/editor migration; no new per-rank values are chosen."
+    },
+    {
+      "id": "A078",
+      "line": 363,
+      "endLine": 363,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / CLR, Concurrent Limit Removal [APPROVED revision; not implemented]",
+      "signals": [],
+      "text": "Early release fires at the current sector width with reduced damage. Nonlinear charge scaling rewards full charge. Aim locks at release; no post-release steering. Full charge remains cancellable. The player may move while charging with an upgrade-modified movement penalty. **[APPROVED \u2014 Tyler, Nov 2]** Movement remains allowed throughout CLR charging; requesting another ability cancels CLR and enters that ability, superseding stationary charging and trigger suppression."
+    },
+    {
+      "id": "A079",
+      "line": 365,
+      "endLine": 365,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / CLR, Concurrent Limit Removal [APPROVED revision; not implemented]",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude"
+      ],
+      "text": "Damage diminishes through successive obstructing enemies, rather than merely with distance. A target counts as behind another when at least 50% is obscured from the firing direction. A large percentage carries through each target; upgrades improve penetration, potentially through more or all units and shields. Shields consume energy; excess can damage their underlying enemy and subsequent targets. **[APPROVED \u2014 Tyler, Nov 2]** CLR deals 100% damage against shields unless that shield has an explicit percentage damage-reduction effect; shield reduction increases with elite status and aggression, with coefficients still open. Full damage to shield health is not unconditional shield bypass. Remaining energy dissipates without valid further targets. Needles physically block CLR and its preview must show the obstruction. Use spatial filtering and efficient target ordering; profile before weakening the intended 50% obstruction rule."
+    },
+    {
+      "id": "A080",
+      "line": 367,
+      "endLine": 367,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / CLR, Concurrent Limit Removal [APPROVED revision; not implemented]",
+      "signals": [],
+      "text": "This supersedes the unconditional shield-bypass description, but the precise migration of existing CLR/shield-breaking interactions remains O-50. Monolith projected shields are countered by CLR; Ramparts take bonus CLR damage (\u00a711). **[APPROVED \u2014 Tyler, Nov 2]** Delta P improves CLR's energy efficiency through shields, preserving more energy for the underlying and subsequent targets; it is not assigned a shield-break payoff by this decision. No shield energy/penetration coefficients are approved."
+    },
+    {
+      "id": "A081",
+      "line": 369,
+      "endLine": 373,
+      "section": "No More Beyond: Game Design Document / 6. Weapons / CLR, Concurrent Limit Removal [APPROVED revision; not implemented]",
+      "signals": [],
+      "text": "| Retained base, pre-balance | Value |\n| :---- | :---- |\n| Damage | 640 at full charge |\n| Geometry | 360 reach, 40\u00b0 arc; limits 1200 reach / 170\u00b0 fan |\n| Cycle | 9 s |"
+    },
+    {
+      "id": "A082",
+      "line": 376,
+      "endLine": 376,
+      "section": "No More Beyond: Game Design Document / 7. OVR, Overdrive Time Dilation [APPROVED redesign; not implemented]",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude",
+        "editor-owner"
+      ],
+      "text": "Acquired through an in-run card; its HUD remains hidden until acquisition. Eligibility, rarity and all card values remain O-14. OVR uses a separate dilation curve from aiming, starting near 99% slowdown and returning toward normal. Player movement gains a corresponding relative speed advantage that diminishes as simulation speed returns. **[APPROVED \u2014 Tyler, Nov 2]** Aimed abilities cannot be used during OVR until an Omniversal upgrade unlocks that interaction. **[APPROVED \u2014 Tyler, Nov 2]** Once unlocked, aiming uses the normal 0.5% simulation speed. The OVR countdown proceeds at simulation speed during aiming, so it advances at 0.5% of normal pace; the duration value is not increased, though expiry takes longer in real time. **[APPROVED \u2014 Tyler, Nov 2]** Outside aiming, the OVR countdown advances in real time: one countdown second per real second, independent of its world slowdown. Duration-upgrade/cooldown normalization remains [OPEN O-50]."
+    },
+    {
+      "id": "A083",
+      "line": 378,
+      "endLine": 378,
+      "section": "No More Beyond: Game Design Document / 7. OVR, Overdrive Time Dilation [APPROVED redesign; not implemented]",
+      "signals": [
+        "explicit-unresolved",
+        "editor-owner"
+      ],
+      "text": "**Resource and cooldown:** pay NVN once on activation, never continuously; later empty fuel does not shorten OVR. Enemy NVN drops on the ground for collection. OVR cannot reactivate until fully recharged. Pressing its activation key again ends it early. **[APPROVED \u2014 Tyler, Nov 2]** The provisional 2-second duration is a base, not a fixed maximum; duration/capacity upgrades may extend it. Exact editor-owned gains remain open. Retained provisional cooldown baseline: cooldown starts on ending and follows simulation time, `C(t) = 10 - 2.5t` seconds for `0 \u2264 t \u2264 2`. Reduction caps at 5 seconds; full use gives a 5-second cooldown. Aiming therefore slows recharge. These replace three-times-duration recharge. Extension of active duration is approved, but cooldown normalization beyond the old 2-second baseline and the exact active-duration clock remain O-14/O-50; do not extrapolate new cooldown/card values."
+    },
+    {
+      "id": "A084",
+      "line": 380,
+      "endLine": 380,
+      "section": "No More Beyond: Game Design Document / 7. OVR, Overdrive Time Dilation [APPROVED redesign; not implemented]",
+      "signals": [],
+      "text": "**Bubble:** expands almost instantly from near the player's centre of mass. It displaces ordinary and elite enemies outward, around Needles rather than through them. Indivisible is immune to displacement and collapse damage; Needles are invulnerable. Existing shared visual/slow radius and Time Echo art remain baseline pending the expansion/geometry integration review: screen circle centred on the HUD ring at 1.5\u00d7 its on-screen radius, one radius for visual and slowing. The Time Echo treatment (art-style \u00a79a) uses hue-split echoes outside and a clear interior, full strength until ending then easing over the existing 0.85 s collapse. Existing outer world/enemy/artillery clocks dilate while inner player/projectile/cooldown clocks keep real time; reconcile those clocks with the new explicit post-end simulation cooldown under O-50 rather than silently changing other cooldowns. OVR visually subdues artillery telegraphs with the rest of the simulation; combat readability remains required."
+    },
+    {
+      "id": "A085",
+      "line": 382,
+      "endLine": 382,
+      "section": "No More Beyond: Game Design Document / 7. OVR, Overdrive Time Dilation [APPROVED redesign; not implemented]",
+      "signals": [],
+      "text": "**BMR:** projectiles crossing the bubble boundary become empowered, slow with simulation and deal greatly increased collision damage both during OVR and afterward. Ending OVR gives empowered projectiles an enormous speed multiplier. Ordinary enemies normally cannot remain inside, so ordinary interior BMR impacts are not a standard case. Projectile accumulation has no new gameplay cap unless profiling demonstrates a need; existing finite engine budgets require explicit review rather than silent damage loss (\u00a715/O-50). No damage/speed multiplier is selected."
+    },
+    {
+      "id": "A086",
+      "line": 384,
+      "endLine": 384,
+      "section": "No More Beyond: Game Design Document / 7. OVR, Overdrive Time Dilation [APPROVED redesign; not implemented]",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude",
+        "editor-owner"
+      ],
+      "text": "**Ability restrictions [APPROVED \u2014 Tyler, Nov 2]:** aimed abilities are disabled during OVR until an Omniversal upgrade unlocks their use, including SLC and CLR. Exact upgrade recipe and effect values remain editor-owned/open. NAM, SWP and DRN cannot cross the bubble boundary because OVR disrupts their electronics. **[APPROVED \u2014 Tyler, Nov 2]** The bubble expands from zero radius at a point centred on the player; no new SWP projectiles fire during OVR, and SWP projectiles should not overlap the bubble. NAM's fast throw outruns the expanding bubble: describe expansion as propelling NAM outward and, if needed, increasing its projectile speed to keep it ahead. This is not permission to cross an established boundary. **[APPROVED \u2014 Tyler, Nov 2]** Starting OVR cancels the unlaunched remainder of an already-committed SWP salvo; passive SWP counter-missiles are also disabled during OVR. An existing NAM core remains outside, while any part of its pull/siphon field that overlaps the bubble is clipped. If the moving/expanding bubble later catches NAM, it continues pushing the core away to keep it outside. Drones collapse onto the player as OVR begins. **[APPROVED \u2014 Tyler, Nov 2]** Both DRN sniper and active perimeter stop during OVR. The active deactivates and stops draining NVN, then requires manual reactivation after OVR; do not automatically resume it. **[APPROVED correction \u2014 Tyler, Nov 2]** Passive sniper resumes automatically when OVR ends; only the active perimeter requires manual reactivation. This supersedes the preceding manual-passive restart decision. No separate passive restart input or fee is approved. **[APPROVED \u2014 Tyler, Nov 2; supersedes tentative destruction]** Initial SWP ascent/launch is so fast that OVR bubble formation cannot catch or overlap already-launched missiles. Once offscreen in the air, active missiles take time to return/descend; upgrades can increase that return speed. Initial ascent and later return are separate phases, not an instant impact. **[APPROVED provisional tuning \u2014 Tyler, Nov 2]** Active return/strike delay is approximately 1.5\u20132 simulation seconds, measured from when the missile rockets out of sight to impact, so targeted units cannot move far. **[APPROVED clarification \u2014 Tyler, Nov 2]** Launch is instantaneous and ascent extremely fast; this delay is not measured from pressing SWP or starting a salvo. Exact phase velocities and editor-owned return-speed upgrade values remain OPEN. This initial-ascent protection is distinct from the descending contact rule below. **[APPROVED \u2014 Tyler, Nov 2]** Cancelled SWP launches receive no refund. **[APPROVED latest clarification \u2014 Tyler, Nov 2]** The salvo launches instantly and rockets extremely fast out of sight, superseding the earlier ~0.2 s-or-instant choice. Cancellation/no-refund applies to any committed launches not yet emitted when OVR starts; do not invent an intentional burst window. **[APPROVED \u2014 Tyler, Nov 2]** Already-airborne SWP counter-missiles likewise launch quickly enough to clear bubble formation. Starting OVR slows simulation and those missiles while they are outside the bubble; they continue their existing interception rather than cancelling or becoming exempt from simulation slowdown. No new launches during OVR. **[APPROVED \u2014 Tyler, Nov 2]** Descending active SWP missiles are slow at simulation speed while outside OVR; do not give the return leg initial ascent's guaranteed bubble-clearance behavior. If bubble expansion reaches a descending missile, it explodes on contact. If a descending missile reaches the fully expanded bubble, it likewise explodes on contact, rather than crossing or waiting. Tyler described contact as unlikely because of slow descent, not impossible: both cases are expressly covered. **[APPROVED \u2014 Tyler, Nov 2]** Use the missile's normal damaging explosion at the contact point, replacing its intended ground impact. Apply its existing normal damage/radius rules; no second ground explosion. **[APPROVED \u2014 Tyler, Nov 3, Q71\u201372]** Descending missiles collide with the surface of a three-dimensional OVR dome, potentially before ground impact, rather than using projected ground-position contact alone. Their normal contact explosion is clipped at the OVR boundary and cannot damage inside. Outside damage/radius remain normal and replace the intended ground impact with no duplicate blast. Exact dome dimensions/collision geometry remain OPEN; no new friendly-fire rule or special damage modifier is inferred. Omniversal aim permission does not silently override the explicit SWP restriction. Every attempted disabled activation, including repeated attempts, flashes an all-caps `BLOCKED: {ABILITY}` alert, substituting the ability label. No Omniversal recipe/effect values are authored here."
+    },
+    {
+      "id": "A087",
+      "line": 386,
+      "endLine": 386,
+      "section": "No More Beyond: Game Design Document / 7. OVR, Overdrive Time Dilation [APPROVED redesign; not implemented]",
+      "signals": [
+        "qualitative-magnitude",
+        "hold"
+      ],
+      "text": "**Collapse [APPROVED \u2014 Tyler, Nov 3, Q67\u201370]:** damages the entire disk, extending modestly beyond the bubble and increasing slightly at full duration. Damage is uniform throughout the affected area, with no radial falloff. Damage grows continuously but is back-loaded with elapsed channel time: the final portion contributes disproportionately more; early cancellation gives a smaller explosion. When OVR ends, an instant shockwave originates at the player and an expanding damage front hits each enemy once as it reaches them, rather than applying area-wide damage instantly. Do not infer a separate second damage hit from the instant shockwave. Exact growth curve, damage coefficients, front speed/clock, radius and presentation remain O-37; the existing collapse art is not a selected damage-front timing. Indivisible remains immune. Baseline no-knockback collapse remains; expansion displacement is separate. Duration/cooldown normalization remains HELD."
+    },
+    {
+      "id": "A088",
+      "line": 390,
+      "endLine": 396,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Drafts [BUILT]",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "> * Each level-up offers three cards by default. Editor-authored card effects and permanent upgrades may increase choices, up to six; individual bonus values and prerequisites are not duplicated here.\n> * Offers are reshuffled on each new draft, but positions and number-key mapping stay fixed while one draft is open.\n> * Weapon affinity: a weapon's offer weight grows 20% per invested upgrade, capped at 3\u00d7. Cards show affinity without making offers deterministic.\n> * **Displayed quality names:** Planetary, Stellar, Cluster, Intergalactic, Supercluster, Cosmic are the approved names corresponding to the internal discussion shorthand Common, Uncommon, Rare, Epic, Legendary, Mythic respectively. Internal shorthand is not a request to rename the presentation back. Ordinary repeatable quality is Common\u2013Legendary (Planetary\u2013Supercluster), not Mythic/Cosmic or Omniversal. Transformative card kinds have fixed authored ranks/power; Omniversal is not an ordinary random-quality roll.\n> * **[APPROVED] Omniversal** is the distinct tier/type defined in \u00a75, beyond Mythic power; this supersedes the former description as a seventh ordinary rarity. It uses a \"transcendent light\" palette (white with warm gold and faint lilac and aqua tints) and a slowly pulsing halo of light that spills outside the card edge; the frame itself stays clean. Their cross-weapon Mythic prerequisite is defined in \u00a75. Exact recipes, offer weight and power budget remain **[OPEN O-29 / O-46]**.\n> * **[APPROVED] Innate** cards (shown at their own rank's rarity rather than scaled by the offered rarity) use a spectrum treatment: multicolor diamond and label, spectrum top edge.\n> * Rerolls, banishes and free redraws come from permanent utility nodes (\u00a79)."
+    },
+    {
+      "id": "A089",
+      "line": 399,
+      "endLine": 399,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Minimum offer tiers [APPROVED direction; implementation audit pending]",
+      "signals": [
+        "editor-owner",
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "The Card Editor currently defines each card's minimum tier. That data is authoritative; do not infer or hard-code a minimum from a generic path-rank formula. The third-path-upgrade Uncommon example illustrates the floor concept rather than overriding current editor data."
+    },
+    {
+      "id": "A090",
+      "line": 401,
+      "endLine": 401,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Minimum offer tiers [APPROVED direction; implementation audit pending]",
+      "signals": [
+        "explicit-unresolved",
+        "editor-owner"
+      ],
+      "text": "Roll only among ordinary qualities at or above the authored minimum, retaining their relative weights; do not roll below the floor and clamp failed rolls upward. An additional **offset beyond the minimum** is approved in direction, but final ordinary quality must **never exceed Legendary** (Supercluster). Exact offset values/application and eligible quality weights remain **[OPEN O-47]**. Do not invent a full rank-by-rank floor/offset table or overwrite editor-owned minimum-tier fields."
+    },
+    {
+      "id": "A091",
+      "line": 403,
+      "endLine": 403,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Minimum offer tiers [APPROVED direction; implementation audit pending]",
+      "signals": [],
+      "text": "**Repeatable categories:** universal stat families are repeatables, separate from the three ranked weapon paths. After a weapon path reaches rank 10, it enters the one-stat repeatable phase specified in \u00a75 and returns to the ordinary Common\u2013Legendary spectrum."
+    },
+    {
+      "id": "A092",
+      "line": 406,
+      "endLine": 416,
+      "section": "No More Beyond: Game Design Document / 8. Drafts and universal cards / Universal families [BUILT]",
+      "signals": [
+        "editor-owner"
+      ],
+      "text": "| Family | Effect |\n| :---- | :---- |\n| Precision | Critical chance and critical damage for all weapons. Base crit chance 5% (provisional). |\n| Acquisition | EXP and NVN collection radius only; collection upgrades may extend to arena-wide collection under \u00a74. |\n| Assimilation | EXP gain only. |\n| Vitality | Maximum health and regeneration. |\n| Plating | Percentage mitigation and flat damage reduction. |\n| Mobility | Player speed only. |\n| Precognition | Better rarity weights; individual ranks/values are editor-owned. |\n| Convergence | All-weapon percentage damage, available after an ordinary family is mastered. |\n| Nevenite recovery | Passive and active recovery (\u00a74). **[APPROVED]** |"
+    },
+    {
+      "id": "A093",
+      "line": 421,
+      "endLine": 426,
+      "section": "No More Beyond: Game Design Document / 9. Permanent progression [BUILT] [OPEN O-15]",
+      "signals": [
+        "hold"
+      ],
+      "text": "> * **[APPROVED revision; not implemented]** The very first node of each weapon tree unlocks that weapon\u2019s NVN upgrade (\u00a75), including DSH becoming SLC (\u00a76). These effects derive from NVN found on this Jovian moon. This supersedes the blanket rule that nodes never unlock weapons/effects. Base weapons still exist without activation. No cross-weapon dependencies; nodes do not unlock Automation, Legendaries or Mythics. Activation nodes still cost Echoes. **[HOLD \u2014 Tyler, Nov 3]** The discovery Echo/SLC affordability guarantee must change because the future node/card may not exist. Do not implement the former SLC-price guarantee. Existing saves retain SLC access; granting a particular node is provisional pending architecture review. Exact payout/top-up accounting, node costs, tree prerequisites, existing-save migration and reset behavior remain O-41/O-15.\n> * Each weapon has two routes (A and B). Each route is three foundations, two specializations and one mastery, converging on one shared apex. Either route unlocks the apex.\n> * Links: A4 needs A1 and A2; A5 needs A2 and A3; A6 needs A4 and A5. Route B mirrors this. The apex needs A6 or B6.\n> * Costs: foundation 3, specialization 8, mastery 15, apex 30 Echoes. One route plus apex costs 70; the second route adds 40. Additional ranks cost 2 more than the previous rank.\n> * Same-kind percentages add within a stat bucket. Reset refunds actual investment.\n> * Selecting an apex highlights the cheapest valid route."
+    },
+    {
+      "id": "A094",
+      "line": 434,
+      "endLine": 435,
+      "section": "No More Beyond: Game Design Document / 10. World and Needles [BUILT] / The Enclosing Machine",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude"
+      ],
+      "text": "**[APPROVED direction \u2014 Tyler, Nov 2; not implemented]** Multiple level types: **volcanic, lunar, earth-like and venusian**, each with its own visual identity. Every level is an apparently inert world with machinery lurking subtly beneath its surface. There is no separate main arena: the enclosing ring is realized semi-organically within each level (e.g. caldera wall, crater rim, ridge, corona). Machinery reveals itself both as the camera zooms out and as the run progresses toward 15:00; it must never be visually disruptive or confusable with enemy visual language. Volcanic uses cooled crust and ash with only dim, desaturated ember deep in cracks, keeping red reserved for danger. Ground stays dark enough that obsidian enemy hulls separate from it. **[APPROVED \u2014 Tyler, Nov 3, Q87\u201388]** **[APPROVED latest \u2014 Q116\u2013117]** Biome selection is RANDOM ONLY for now, superseding the earlier player selector/Random-option plan. Use independent equal chances among the available biome pool; consecutive repeats are allowed. Exact supported pool/unlock availability was not selected. Biomes have distinct gameplay through terrain hazards or combat modifiers; each specific hazard/modifier requires a separate approved design. Q118 assigns Claude to propose each biome's specific mechanics for separate approval. Available pool/unlock rules and exact biome mechanics remain OPEN O-51; no hazard or value is selected here. Final visuals remain [OPEN O-51]; visuals are tuned in the Visual Tuner artifact (`previews/visual-tuner.html`).\n**[APPROVED \u2014 Tyler, Nov 3; BUILT v52 for volcanic only (`terrain.js`, `GAME.terrain`); other biome implementations and Random-only selection integration remain pending under O-51]** Terrain must not visibly repeat. Hybrid construction: large landmarks unique to each biome (e.g. lava flows, cinder cones, crater fields, river systems, coronae) are placed once per run from a seed, over a fine detail layer stitched from hex-shaped variants that never sit next to an identical variant, with blended, invisible seams. Machinery lives inside the landmarks (cones are vents, coronae are ring machines) plus faint hex plate seams revealed with the machinery."
+    },
+    {
+      "id": "A095",
+      "line": 443,
+      "endLine": 443,
+      "section": "No More Beyond: Game Design Document / 10. World and Needles [BUILT] / Needles",
+      "signals": [
+        "qualitative-magnitude"
+      ],
+      "text": "**[APPROVED naming/art revision; not implemented]** Rename all player-facing Spire terminology to Needle, including Mega/boss variants. Make the base slightly narrower; retain the approved base-arch/door emergence concept. Exact proportions and visual/collision/spawn alignment require review (O-36). Internal identifiers and historical reports need not be renamed."
+    },
+    {
+      "id": "A096",
+      "line": 445,
+      "endLine": 445,
+      "section": "No More Beyond: Game Design Document / 10. World and Needles [BUILT] / Needles",
+      "signals": [],
+      "text": "**[APPROVED \u2014 Tyler, Nov 3]** Periodically reevaluate normal Needle counter rosters using a blend of weapon investment and recent actual damage. Announce changes before new compositions spawn; refresh interval, weights and tie-breaks remain O-16."
+    },
+    {
+      "id": "A097",
+      "line": 456,
+      "endLine": 456,
+      "section": "No More Beyond: Game Design Document / 11. Enemies",
+      "signals": [],
+      "text": "Players should recognize an enemy's role and its counter without reading numbers. Counters are efficient answers, never a requirement to deal damage. **[APPROVED]** The appropriate source generally removes or bypasses 90% of relevant defense, with weapon-specific exceptions below (CLR shield-energy interaction is specified on its sheet). BMR remains all-purpose; SLC is repositioning, not a dedicated enemy counter. No enemy damage numbers are ever shown."
+    },
+    {
+      "id": "A098",
+      "line": 459,
+      "endLine": 459,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Families [APPROVED naming/role revisions; integration pending]",
+      "signals": [
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "This table owns weapon counters."
+    },
+    {
+      "id": "A099",
+      "line": 461,
+      "endLine": 471,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Families [APPROVED naming/role revisions; integration pending]",
+      "signals": [
+        "qualitative-magnitude",
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "| Family | Behavior | Best answer |\n| :---- | :---- | :---- |\n| Shiver (basic) | Independently attempts to physically intercept the player. | BMR and movement |\n| Scythe (mobile melee) | Rapid forward slicing movements toward the player. | DRN perimeter |\n| Vector (evasive) | Circles the player and dodges incoming BMR projectiles. | DRN perimeter |\n| Stalker (close ranged) | Dashes behind/beside the player, then fires up close; predicts current velocity and tries to dash along with DSH/SLC. | No new dedicated counter approved |\n| Lancer (ranged) | Laser-like projectile bursts; hides in small packs within the swarm. Elite variant fires a massive sustained beam. Aggression improves prediction, projectile speed and attack patterns. | SWP missile bombardment; DRN passive within its targeting reach |\n| Hierarch (command) | Permanent NVN enslavement and intelligence influence; see below. | NAM aimed at the brain/network links |\n| Monolith (formerly Bulwark A / Colossus) | Massive, slow, relentless advance; directional projected shield shelters units behind, including Ramparts. Shield absorbs BMR; death removes shield/obstruction. | CLR counters projected shield; flank exposed core |\n| Rampart (formerly Bulwark B / Lesser Bulwark) | Smaller mobile, highly durable physical body screens ranged units/elites, encircles or protects; absorbs BMR; body obstruction ends on death. | CLR bonus damage |\n| Torrent (artillery; formerly Battery/Barrage) | Relatively fragile; maximizes distance from player and other Torrents while staying within the swarm; synchronized predictive barrages. | SWP missiles/interception; SLC or OVR escape at high intelligence |"
+    },
+    {
+      "id": "A100",
+      "line": 473,
+      "endLine": 473,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Families [APPROVED naming/role revisions; integration pending]",
+      "signals": [
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "Shiver, Scythe, Vector and Stalker act independently; complex patterns emerge from their combined behavior rather than mandatory group coordination. These player-facing names do not authorize renaming compatibility-sensitive internal IDs or saves. Monolith and Rampart separate projected shielding from physical screening; their approved subtype rules supersede treating both as one shield family."
+    },
+    {
+      "id": "A101",
+      "line": 475,
+      "endLine": 477,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Families [APPROVED naming/role revisions; integration pending]",
+      "signals": [
+        "qualitative-magnitude"
+      ],
+      "text": "**Enemy projectiles [BUILT]:** every enemy projectile is a neon red that takes visual priority over everything else, so the player can always read it for positioning. Artillery fires missiles; other ranged units fire laser-like rounds.\n**Artillery telegraphs [APPROVED]:** hostile impact zones are distinctly red hexagonal cells with a smooth progress fill and a red central dot expanding smoothly outward to fill the cell. Neighboring incoming impacts tessellate into larger movement-denial shapes. Damage tests match the hostile hexagons exactly. **[APPROVED exception; not implemented]** A site cancelled by upgraded SWP interception flashes yellow/amber then changes to the green safe treatment defined in \u00a76 SWP; it no longer represents incoming damage.\n**Adaptive synchronized artillery [BUILT, provisional tuning]:** Torrents spawn in groups scattered across the arena and coordinate their attacks. Usually they share a barrage; alternatively one marker appears beneath the player first, observes the initial movement direction, then the remaining Torrents place predictive markers. Placed telegraphs never chase or relocate. Both common-impact volleys and individually timed strikes are supported."
+    },
+    {
+      "id": "A102",
+      "line": 479,
+      "endLine": 479,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Families [APPROVED naming/role revisions; integration pending]",
+      "signals": [
+        "qualitative-magnitude"
+      ],
+      "text": "**[APPROVED pacing direction]** Barrage time-to-impact decreases over the run, giving the player less time to evade and increasing the importance of strategic positioning. This does not choose new timing values or override readable, rapid interception feedback (\u00a76 SWP)."
+    },
+    {
+      "id": "A103",
+      "line": 481,
+      "endLine": 481,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Families [APPROVED naming/role revisions; integration pending]",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude"
+      ],
+      "text": "**[SUPERSEDED \u2014 Tyler, Nov 4]** Barrage size has no ring cap and no barrage-specific ramp: it follows the live Torrent count (`ringsBase + ceil(count/2)` rings, bounded only by the cell budget in \u00a715). A safe early barrage comes from tuning early Torrent spawn rates, not from a scripted escalation. Previously:  the first barrage has approximately 9\u201312 impact cells total and a 3-second warning-to-impact interval at normal world speed. Gradually increase density/speed with elapsed run time over the first two minutes, rather than counting survived barrages. **[APPROVED testing direction \u2014 Tyler, Nov 2]** Later density follows surviving Torrent count rather than a fixed total; choose the warning curve through testing, approaching a floor over the round, with elites, intelligence and aggression lowering that floor further. Run a matrix of builds with differing movement, SLC and SWP upgrades before proposing numeric floor/curve values; record escape/readability and performance results. Tyler's preceding playtest died at the first barrage, with excessive telegraph count and extremely fast impacts. Exact ramp, density coefficient, floor/modifiers and clock anchor remain [OPEN O-34]; no 2.5/2/1.5-second endpoint was selected."
+    },
+    {
+      "id": "A104",
+      "line": 483,
+      "endLine": 483,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Families [APPROVED naming/role revisions; integration pending]",
+      "signals": [
+        "qualitative-magnitude"
+      ],
+      "text": "Attack success affects their choice between simultaneous saturation and continued prediction; learning sophistication follows intelligence. Higher intelligence improves prediction and field coverage. Elite rank and intelligence can make impacts much faster. Very high intelligence may leave only one specific SLC-reachable safe pocket in the entire barrage: walking is no longer guaranteed to escape. OVR may provide a different escape opportunity. Telegraphs remain readable and committed. Timing, learning, geometry and difficulty curves remain O-34."
+    },
+    {
+      "id": "A105",
+      "line": 485,
+      "endLine": 485,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Families [APPROVED naming/role revisions; integration pending]",
+      "signals": [],
+      "text": "**[APPROVED artillery refinement; integration pending]** Predict future player position from current velocity; intelligence improves accuracy/responsiveness. Normal Torrents synchronize barrages globally; more survivors cover more potential escape routes. Elite Torrents fire a delayed second barrage to exploit exhausted movement abilities. Adjacent individual hexagons never overlap. **[APPROVED \u2014 Tyler, Nov 2]** Even extreme artillery saturation must preserve a reachable SLC escape pocket when SLC is available; at extreme intelligence and higher difficulty, successful execution may require almost perfect timing. Aggression improves projectile speed/prediction and reduces dodge time. This supersedes total coverage with no guaranteed SLC route; exact geometry, resource assumptions and timing margins remain O-34/O-50."
+    },
+    {
+      "id": "A106",
+      "line": 487,
+      "endLine": 488,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Families [APPROVED naming/role revisions; integration pending]",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude",
+        "editor-owner"
+      ],
+      "text": "**Enemy art [APPROVED]:** replace placeholder sprites with original geometric probe designs, three candidates per type from least to most corrupted. Rising angular complexity signals rank. Silhouettes stay readable at swarm scale. **[OPEN O-17]**\n**[APPROVED \u2014 Tyler, Nov 3; partly BUILT v52: new family bodies for all current probe ids, Prime tick ring, Hierarch eye-halo, external NVN glow. Not yet in game: sensor flare and tuner rank-size steps (need per-rank/tier sprite bakes in the GPU atlas; the existing elite \u00d71.35 scale is kept), NVN shield outline (no NVN shields in game yet), Stalker and Monolith (no game ids yet)]** Rank reads through size (each rank slightly bigger), eye count and, from the third rank (Innumeral) up, a rotating tick ring; the dashed/broken outline is retired. Hierarchs have no ring: an NVN glow pulses and grows steadily with the number of links they hold. An enemy's spawn-time aggression tier is shown by sensor flare (longer, brighter eye slits). **[APPROVED direction \u2014 Tyler, Nov 3]** External NVN reads as a powered-up state in NVN colour, not body colour: an NVN halo, NVN light filling the hull, a bright seam and drifting motes that fade as the reserve drains, with a 1-pixel NVN dot at wide zoom. NVN shields are a gleaming neon blue outline offset just barely from the body silhouette; strength follows shield health. Hierarchs carry a sharp, angular NVN eye-halo over the crown (replacing the body pulse); its strength, size and slow pulse grow with links. Scythe keeps its body with only a small crest and wing-tip barbs (no sickles). Rampart's W plate is a thick physical slab (lit top face, bolts), clearly unlike Monolith's energy shield. NAM's field and detonation read as violent (jagged rotating field, crackling siphon arcs, spiked shockwave). **[APPROVED \u2014 Tyler, Nov 3; BUILT v52]** Chrono (aiming) presentation: the world cools and desaturates with a soft vignette, a slowed clock ring ticks around the player and moving enemies leave short trails; the HUD stays crisp. Body revisions: Stalker is a V (inverted triangle); Torrent takes the former Stalker body (twin launch prongs, rear thrusters); Monolith's projected shield is wider; Rampart carries a W-shaped physical plate in front of its lower body, clear of its sensors. NVN never appears as an edge, because NVN purple and the violet rim are close (\u0394E 16\u201318). Exact scales and intensities are tuned in the Visual Tuner."
+    },
+    {
+      "id": "A107",
+      "line": 491,
+      "endLine": 491,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Rampart movement blocking [APPROVED correction \u2014 Tyler, Nov 3; implementation not verified]",
+      "signals": [],
+      "text": "The separate Wall enemy is removed from intended design; use Rampart's existing physical-screening family. SLC crosses Rampart if destination valid. Preserve Rampart art/physical screen; elongated-body geometry or new formation behavior is not approved. **[APPROVED Q104]** Rampart's living body physically blocks walking/DSH; SLC can cross if its destination is valid. Exact collision/escape geometry remains O-40. A source-only check of current main finds ordinary-enemy contact damage without hard player/enemy body blocking or player-driven push-aside; enemy separation is enemy-to-enemy only. See [contact audit](audit/normal-enemy-contact-2026-11-03.md). This is not runtime/visual acceptance or permission to change ordinary enemies; intended Rampart blocking remains future implementation."
+    },
+    {
+      "id": "A108",
+      "line": 494,
+      "endLine": 494,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Defense and linked formations [BUILT, provisional tuning]",
+      "signals": [
+        "explicit-unresolved",
+        "editor-owner"
+      ],
+      "text": "**Armor [APPROVED \u2014 Q102\u2013103; implementation acceptance pending]:** enemy armor uses percentage damage reduction. BMR penetration ignores a percent of that armor, not percentage points; coefficients remain balance/editor-owned. The unmerged combat-response branch already has provisional family/elite percentage damage reduction with source-counter bypass; this does not establish completion or acceptance of the intended armor system. Do not silently add a second armor layer or treat that provisional implementation as human-accepted. **[APPROVED \u2014 Tyler, Nov 2]** Units spawn with NVN shields according to type and aggression. Rampart's shielding is physical damage screening, not an NVN shield. CLR's 100%-damage rule and explicit shield percentage reductions are defined on its weapon sheet; do not conflate physical screening and NVN shielding. Shield eligibility, health and reduction curves remain open. The player's shield instead absorbs damage before health."
+    },
+    {
+      "id": "A109",
+      "line": 496,
+      "endLine": 496,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Defense and linked formations [BUILT, provisional tuning]",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "**Retained Hierarch baseline [APPROVED \u2014 Tyler, Nov 2; not implemented]:** the dedicated command unit. Enslavement takes time and uses visible external NVN links so the player can aim NAM. Enslavement persists when units leave the influence radius; each unit belongs to exactly one Hierarch. Capacity is finite, but its exact unit count is unchosen. Units contribute differing base intelligence; command activates at accumulated intelligence of at least 100% and continues scaling above it. Approximately 200% is a provisional ordinary-capacity direction, potentially higher with aggression; elite Hierarch capacity is substantially higher, with no approved final cap. The Hierarch creates the link; funding is resolved by the Nov 3 rules below, not left OPEN."
+    },
+    {
+      "id": "A110",
+      "line": 498,
+      "endLine": 498,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Defense and linked formations [BUILT, provisional tuning]",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude"
+      ],
+      "text": "A regular Hierarch boosts intelligence of nearby enemies across a very large radius, independently of global aggression and compounding with it. It requests physical defensive screens such as Shivers and Ramparts. This command influence is distinct from the permanence of enslavement and from temporary elite auras. **[APPROVED clarification \u2014 Tyler, Nov 2]** Hierarchs temporarily empower through their aura without adding external NVN to affected units. **[APPROVED \u2014 Tyler, Nov 2]** Units moving out of range return to their baseline intelligence over 2 simulation seconds; interpolation/re-entry details remain OPEN, no linear curve assumed. Leaving range does not itself sever ownership or cause berserk under the retained permanent-link rule; severance/depletion does. Exact stat-buff coefficients remain OPEN; link funding/accounting follows the Nov 3 finite-reserve rules below."
+    },
+    {
+      "id": "A111",
+      "line": 500,
+      "endLine": 500,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Defense and linked formations [BUILT, provisional tuning]",
+      "signals": [
+        "qualitative-magnitude"
+      ],
+      "text": "**[APPROVED \u2014 Tyler, Nov 2; not implemented] Hierarch command:** on the baseline difficulty, accumulated command intelligence comes entirely from enslaved units' differing base intelligence, with no growth from time enslaved. Command influence activates immediately at 100%; overlapping ordinary Hierarch command bonuses use the strongest influence only. Sophisticated tactical choices approach near certainty at high intelligence rather than retaining a mandatory meaningful mistake rate. This does not add behavior unlock thresholds."
+    },
+    {
+      "id": "A112",
+      "line": 502,
+      "endLine": 502,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Defense and linked formations [BUILT, provisional tuning]",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "**[APPROVED future higher-difficulty direction \u2014 Tyler, Nov 2; difficulty modes not implemented]:** allow intelligence growth over enslavement time, stacking ordinary Hierarch command bonuses and added fusion durability; the linked-merger process can be faster at higher difficulties (the new baseline remains vulnerable throughout). These are future difficulty variants, not baseline behavior. Rates, stacking/health multipliers and fusion times remain [OPEN O-48]."
+    },
+    {
+      "id": "A113",
+      "line": 504,
+      "endLine": 504,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Defense and linked formations [BUILT, provisional tuning]",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "**Retained migration [APPROVED \u2014 Tyler, Nov 2; not implemented]:** exclusive ownership and close-range linked pairing replace remote takeovers and nested-brain chains. Ordinary Hierarchs cannot enslave elites; elite Hierarchs can. This recruitment rule is distinct from the approved Nov 3 inheritance exception below. A baseline Hierarch starts alone; higher difficulty or higher intelligence gives it additional already-enslaved units at spawn. Escort counts and the intelligence-to-starting-population rule remain OPEN O-49. Permanently damaged berserk units are not eligible for reacquisition."
+    },
+    {
+      "id": "A114",
+      "line": 510,
+      "endLine": 525,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Defense and linked formations [BUILT, provisional tuning]",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude"
+      ],
+      "text": "**Hierarch [APPROVED \u2014 Tyler, Nov 3; not implemented]:**\n- Independent health and independent shields on the two bodies. Redistribute subordinate ownership when pairing, retaining exactly one owner per subordinate.\n- On one paired body's death, the survivor inherits all intact subordinate links, including elite units even if the survivor is ordinary. Keep inherited links over capacity; block further recruitment until below capacity. **[APPROVED Q80]** Inheritance requires an intact partner connection at death; a former partner does not inherit after that connection has been severed.\n- Two link types: subordinate links and the one partner connection have separate capacity limits. Initial subordinate capacity derives from elite/aggression status at spawn. External-NVN loss can lower currently supportable capacity.\n- First-time fusion requires both Hierarchs independently at >=100% intelligence before attempting it; retain prior tactical approach/commitment policies. Once experienced, a Hierarch may initiate fusion with a new partner below 100%; the newcomer also need not reach 100% (Q16C/Q26A). Do not restore the threshold for reconnection.\n- Breaking the partner connection temporarily separates the commanders and removes combined command/whole-field benefits, but NEVER cascades to intact subordinate links. Each retains its own units. Each loses pairing shield enhancement, retaining ordinary reserve-supported shielding.\n- After last disruption, a recovery delay precedes visible connection rebuilding; further disruption interrupts rebuilding. No delay/rate chosen. Fresh recruits are NOT required before experienced partners can reconnect. **[APPROVED Q81\u201382]** After reconnection completes, the pairing shield enhancement rebuilds gradually and continued pressure can interrupt its recovery; combined intelligence returns immediately at completed reconnection. Exact shield rebuild/interruption values remain OPEN.\n- Subordinate severance alone makes the affected surviving unit berserk: permanent damage, never re-enslaved, +100% movement speed, direct pursuit. No added health/damage bonus.\n- Links are funded from the Hierarch's finite external NVN; allocation return/extraction must conserve fuel. Elite/aggression status supports more total subordinate links.\n- NAM rapidly drains NVN per second from ANY overlapping link, including segment overlap. Sever only when that link's NVN reaches zero. Extracted allocation comes from the Hierarch's finite reserve and reduces capacity.\n- NAM explosion deals ordinary unit damage; it has NO special NVN-destruction or instant-link-severance effect. This explicitly supersedes old endpoint-only qualification and detonation clearance rules.\n- CLR directly intersecting a reachable link instantly severs it. Remaining allocated NVN returns to its Hierarch (Q17B); it can recruit new eligible units/rebuild while reserve remains. Berserk survivors cannot be reclaimed.\n- Intervening enslaved units and Ramparts absorb/diminish CLR; killing screens without reaching the Hierarch does not destroy its external NVN. If CLR reaches/damages the Hierarch, destroy random link allocations proportional to actual shield/hull damage; exhausted allocations sever. Coefficients/random sampling remain OPEN.\n- Capacity loss below active subordinate count immediately breaks excess links. This is NOT a consequence of partner-link breakage; do not invent a cascade. **[APPROVED Q83]** Forced excess-link severance removes the lowest remaining NVN allocations first. This capacity-loss selection is distinct from random allocation destruction caused by actual CLR damage to the Hierarch; tie-breaks remain OPEN.\n- External-NVN stat enhancements weaken smoothly as reserve falls. Reduce maximum health and clamp current health (60/100 -> 50/50); do not preserve health percentage. Shield maximum/current fall proportionally.\n- **[APPROVED Q100]** Paired Hierarchs stay close and move in tandem after fusion; death inheritance has no additional distance limit while their partner connection is intact. Exact pair geometry, shield-rebuild timing/interruption details, remaining finite replenishment details and numeric tuning remain OPEN. Q80\u201383 above settle broken-pair inheritance, restoration behavior and capacity-loss priority. Earlier 1.5x combined intelligence/whole-field influence, vulnerable approach and no mandatory eligibility wait retained."
+    },
+    {
+      "id": "A115",
+      "line": 527,
+      "endLine": 527,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Defense and linked formations [BUILT, provisional tuning]",
+      "signals": [],
+      "text": "**[APPROVED \u2014 Tyler, Nov 2]** Retain linked defenders' physical interception and the following provisional brain damage-reduction table:"
+    },
+    {
+      "id": "A116",
+      "line": 536,
+      "endLine": 536,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Defense and linked formations [BUILT, provisional tuning]",
+      "signals": [
+        "qualitative-magnitude"
+      ],
+      "text": "Linked units respond more fluidly, coordinate better, deal more damage and gain a modest amount of health. The previous implementation's independent release and slow reassertion after NAM are superseded [APPROVED \u2014 Tyler, Nov 2]: survivors become berserk and permanently damaged, with no re-enslavement. The damage-reduction table above is retained [APPROVED \u2014 Tyler, Nov 2] for linked protection; it does not replace the linked pair's newly approved NVN shield. Zero enslaved links means 0% linked-unit reduction, not removal of that shield. Siphoning is owned by \u00a76."
+    },
+    {
+      "id": "A117",
+      "line": 538,
+      "endLine": 538,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Defense and linked formations [BUILT, provisional tuning]",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude"
+      ],
+      "text": "**Retained projected-shield baseline (Monolith; integration pending):** normal shield coverage starts around 120\u00b0, growing toward 270\u00b0 or more with elite tier, leaving progressively less exposed area. CLR counters this shield under its revised energy/penetration rule (\u00a76); unconditional bypass is superseded. **[APPROVED \u2014 Tyler, Nov 2]** The exposed core is extremely fragile: a brief follow-up after the shield breaks should usually kill the Monolith. Exact core health/damage values remain open. Sustained BMR can eventually break the shield; flanking reaches exposed areas. Ordinary regeneration pauses under fire and resumes after a delay; elites regenerate even under fire. A broken shield creates a vulnerability window before rebuilding. Exact curves and timing remain O-38."
+    },
+    {
+      "id": "A118",
+      "line": 541,
+      "endLine": 541,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Aggression and intelligence [BUILT, provisional tuning]",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude"
+      ],
+      "text": "**[APPROVED refinements; integration pending]** Aggression is global and affects newly spawned enemies. The controlling sentience assumes more direct control at high aggression and delegates more at low aggression. DPS and kill rate use the existing design formulas; rapid mass kills produce substantial spikes. Aggression decreases only when DPS and kill rate decline. Higher aggression improves movement, intelligence, tactical sophistication and unpredictability. Elites remain relatively uncommon, increasing with aggression. Implement/profile tactics before adjusting the sprite budget. **[APPROVED \u2014 Tyler, Nov 2]** Global aggression applies only as enemies spawn and does not upgrade existing enemies. **[APPROVED \u2014 Tyler, Nov 2]** Higher aggression tiers grant more external NVN at spawn, making units stronger in every way and yielding more death NVN if the reserve survives. Elites have external NVN enhancement by default and gain substantially more with aggression. Hierarch influence temporarily buffs already-existing enemies through its aura, without granting additional external NVN. **[APPROVED \u2014 Tyler, Nov 2]** Reserve depletion immediately weakens external-NVN enhancements; internal death reserve scales with unit size/type. Lowest-aggression ordinary units have no external NVN. Exact reserve/stat/reward coefficients remain OPEN."
+    },
+    {
+      "id": "A119",
+      "line": 547,
+      "endLine": 547,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Aggression and intelligence [BUILT, provisional tuning]",
+      "signals": [
+        "qualitative-magnitude"
+      ],
+      "text": "**[APPROVED probability model; not implemented]** All tactical behaviors can occur at any intelligence level. Higher intelligence makes complex choices more probable rather than unlocking new behaviors at thresholds; Hierarchs raise these probabilities. Defining family behaviors exist at baseline. Flankers become faster/more effective with aggression. Independent units may encircle then converge or form dense pursuing masses; weak/protective units screen valuable ranged enemies. Predictive specialists use long-range repositioning dashes; feigned retreats are not required. Intelligence improves flanking, interception, predictive targeting, range management, volleys and cooperation between families. Bulwarks turn faster, making a successful rear SLC demanding; Lancers scatter and predict movement; Torrents use adaptive barrages. Bulwarks can screen ranged units while fast units steer the player toward artillery danger. **[APPROVED \u2014 Tyler, Nov 2]** Existing enemies can gain and lose Hierarch-aura influence; global aggression does not upgrade them after spawn. Finish committed attacks before switching tactics, with readable transitions."
+    },
+    {
+      "id": "A120",
+      "line": 561,
+      "endLine": 561,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Temporary elite auras",
+      "signals": [
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "**[APPROVED revision; not implemented]** Intelligence-enhancing auras require a visible/measurable link to charge fully. Benefits disappear outside influence range. This is temporary linking, separate from permanent Hierarch enslavement."
+    },
+    {
+      "id": "A121",
+      "line": 571,
+      "endLine": 572,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Temporary elite auras",
+      "signals": [],
+      "text": "> * **[BUILT]** Auras are sparse problems, not a blanket. Same-type fields do not stack endlessly. Bosses may combine several.\n> * **[APPROVED \u2014 Tyler, Nov 3]** Baseline Numeral/Innumeral/Prime have fixed 1/2/3 auras. Difficulty/aggression raise counts; preserve spawn-only aggression, not baseline age growth. **[APPROVED \u2014 Tyler, Nov 3, Q89\u201390]** The local source cap counts sources whose aura reaches the player, rather than all sources within a fixed distance. If too many qualify, strongest effects remain effective and excess effects are suppressed without deleting enemies. **[APPROVED Q105]** Compare competing effects by elite rank first, then effect potency. Exact source count, cross-type potency comparison within equal rank, ties and reevaluation stability remain O-18; do not invent a fixed aura-type priority. Interdict is boss-only at baseline, extending to more elite tiers on higher difficulties. Values/tier maps remain O-18."
+    },
+    {
+      "id": "A122",
+      "line": 581,
+      "endLine": 581,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Bosses [BUILT]",
+      "signals": [],
+      "text": "[APPROVED \u2014 Tyler, Nov 3] Up to four ordinary bosses, plus a separate reserved Indivisible slot at 15:00. Ordinary appearances at 3/6/9/12 minutes randomly select Breaker/Crown/Weaver without consecutive repeats and occur even if earlier bosses survive. Watcher removed."
+    },
+    {
+      "id": "A123",
+      "line": 584,
+      "endLine": 584,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Indivisible, the final boss [BUILT, provisional tuning]",
+      "signals": [],
+      "text": "At 15:00 stop new enemy spawning, but leave existing enemies fighting and permit Hierarch recruitment of existing units. Surviving enemies retain their intelligence at transition. Stop adapting aggression/intelligence during the encounter. The boss is determined by the simulated-time-weighted average intelligence across the run, preventing last-minute manipulation. **[APPROVED Q107]** Measure the full run, sampling every 1\u20133 simulation seconds and favoring the most accurate value. Do not substitute final instantaneous intelligence. Current main already integrates intelligence * dt every simulation update and freezes integral/time at spawn, a finer-grained time-weighted estimate; do not discard that accuracy just to downsample. Whether the deadline uses a shared versus boss-specific tier table was not selected by this response; exact reference/tier mapping remains balance work."
+    },
+    {
+      "id": "A124",
+      "line": 588,
+      "endLine": 588,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Indivisible, the final boss [BUILT, provisional tuning]",
+      "signals": [],
+      "text": "The existing shield-break vulnerability window (3\u00d7 damage) and Interdict plus additional auras remain the baseline; this review did not remove them. **[APPROVED Q106]** Arena contraction follows elapsed fraction of the encounter deadline, with intelligence determining severity, not remaining boss health; exact curve remains tuning. **[APPROVED Q108]** Claude must propose a redesigned Indivisible attack roster for Tyler's approval BEFORE encounter implementation; keeping the existing attack roster is not the chosen design path. Shield/auras and contraction constraints remain requirements for that proposal; no new attacks or values are invented here. Their values and encounter interactions remain O-19."
+    },
+    {
+      "id": "A125",
+      "line": 590,
+      "endLine": 590,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Indivisible, the final boss [BUILT, provisional tuning]",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude"
+      ],
+      "text": "**[APPROVED \u2014 Tyler, Nov 2; pending implementation]** Every Indivisible encounter has a deadline, including low intelligence. Baseline is three minutes from fully spawned; difficulty and intelligence reduce it separately and additively, not multiplicatively. **[APPROVED provisional tuning \u2014 Tyler, Nov 2]** begin conservatively at 10 seconds removed per difficulty level and 10 seconds per intelligence tier; minimum duration 60 s. Provisional duration T = max(60, 180 \u2212 10D \u2212 10I) seconds. D/I count levels/tiers above their baseline references; exact reference and tier boundaries remain OPEN, not inferred. This supersedes a universal combined 15 s/level rule; do not assume player LVL. **[APPROVED \u2014 Tyler, Nov 2]** Snapshot the run's average intelligence at boss spawn to determine its skills, damage and decision making, rather than the instantaneous intelligence tier. Exact tier mapping for the deadline remains OPEN; no mid-fight intelligence rescale inferred. Replace unavoidable damage with timed auto-loss: at expiry, a cataclysm/overwhelming white Indivisible blast blacks out the screen with a disconnection effect, then shows `SIGNAL: LOST` on the normal defeat screen. Arena-contraction rules are not changed by this decision. **[APPROVED \u2014 Tyler, Nov 2]** countdown uses simulation time, including aim/OVR slowdown. **[APPROVED \u2014 Tyler, Nov 2]** Resolve timer/combat with increments as fine as 0.01 s: killing the boss while remaining time is >0 is victory; if it is alive at 0.00, defeat/cataclysm. No grace period or victory at zero is approved; do not use a rounded display as a positive-time substitute."
+    },
+    {
+      "id": "A126",
+      "line": 592,
+      "endLine": 592,
+      "section": "No More Beyond: Game Design Document / 11. Enemies / Indivisible, the final boss [BUILT, provisional tuning]",
+      "signals": [],
+      "text": "**[APPROVED \u2014 Tyler, Nov 2]** Density-warning copy (#48\u201350) escalates through `ANOMALY: INCREASING NVN DENSITY`, `ANOMALY: CRITICAL NVN DENSITY`, and `ANOMALY: SUPERCRITICAL NVN DENSITY`. For encounter duration T, #48 fires at T/6, 2T/6, 3T/6; #49 at 4T/6; #50 at 5T/6; expiry at T, all simulation-time. Baseline: 30/60/90/120/150 s notices, defeat at 180 s. First notice is delayed. **[APPROVED clarification \u2014 Tyler, Nov 2]** At the provisional T=60 s floor, notices at 10/20/30/40/50 s and expiry at 60 s are accepted. This supersedes the earlier provisional 15 s first-delay lower target; first notice must simply not fire instantly."
+    },
+    {
+      "id": "A127",
+      "line": 595,
+      "endLine": 600,
+      "section": "No More Beyond: Game Design Document / 12. Powerups [BUILT]",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "| Pickup | Effect | Duration |\n| :---- | :---- | :---- |\n| Mending | Regenerate 3% max vitality per second | 8 s |\n| Overcharge | Double damage | 10 s |\n| Magnet | Attract all EXP and NVN until collected before arena-wide Acquisition unlocks. [APPROVED \u2014 Tyler, Nov 3, Q76/Q79] After that unlock, replace Magnet with a temporary +100% EXP pickup rather than removing it or granting the upgrade a permanent EXP bonus. **[APPROVED Q85\u201386]** Convert already-dropped Magnets into the temporary EXP pickup at unlock. The buff adds +100% of base EXP collected while active, including crystals already on the ground; it does not permanently increase crystals generated during the buff for later collection. **[APPROVED latest \u2014 Q101 clarification]** Stack additively with other EXP bonuses: base 100 with +50% upgrades and the +100% pickup yields 250, not 300. This resolves the earlier contradictory \"B, multiplicative\" response. **[APPROVED Q113]** Replacement pickup alert is SURGE: EXP. Duration remains OPEN. | Instant collection before unlock; EXP buff duration OPEN |\n| Reactor Surge | [APPROVED \u2014 Tyler, Nov 3, Q73\u201375] Skill NVN activation costs AND ongoing DRN drain -50%, including an already-active perimeter; multiply remaining cost after other reductions by 0.5, retaining a positive minimum for paid skills. Replaces recharge-speed effect. Minimum value/rounding remain OPEN. | 6 s |"
+    },
+    {
+      "id": "A128",
+      "line": 608,
+      "endLine": 611,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / Art direction [BUILT]",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "> * Enemy size follows the hitbox: on-screen size is a fixed multiple of each probe's radius (`GAME.art.probeSize`), so size reads threat.\n> * Edges are the art: fills transparent or near black, 1-1.5 px edges at every zoom.\n> * The player is a placeholder Innate diamond (the Innate rarity's pastel spectrum, white edges, gentle hover) until a CC0 rigged 3D character replaces it. **[APPROVED]** The real character must have correct proportions, a real walk cycle in the move direction, and torso and rifle turning together toward the cursor.\n> * Weapon effects, menus, cards and the opening still use the previous art; converting them is tracked in `docs/tasks/art-overhaul.md`."
+    },
+    {
+      "id": "A129",
+      "line": 619,
+      "endLine": 633,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / HUD [BUILT]",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude"
+      ],
+      "text": "> * The ring and its text lie in the ground plane around the player and keep a fixed on-screen size at every camera zoom. Text curves along the ring and always reads left to right; digits are fixed width so text never shifts.\n> * VIT right (fills from the near end; mint, amber below 50%, vermilion with a pulse at 25% or less) with `XXX VIT` inside; the shield is a cyan overlay on the VIT bar in the same units, with `XXX SHD` outside while it is up. SLC segments just outside VIT's near end (`SLC RDY` or `SLC n/m`).\n> * NVN left (fills upward) with `XXX NVN` inside. Each owned weapon's cost is a half-triangle flag on the NVN bar's outer edge (solid when affordable, faint otherwise) with a radial label (`SWP 25`).\n> * OVR south arc in ice blue: drains from both ends while active, refills symmetrically, a tick every 0.25 s of capacity; text `\u221297%  1.32S` (slowdown and remaining time), `OVR RDY`, or `OVR nn%`. No layout jump.\n> * LVL/EXP on the far arc with `LVL XXX` in pale periwinkle; the arc shows progress toward the next level. An aim chevron sits inside the ring.\n> * One-off notices run radially from the player: ready messages on the right, alerts on the left. Intermittent artillery/swarm events use the left channel. The newest appears level with the player; older ones swing up 13\u00b0 and fade after 3 s; arrival pulses.\n> * Critical alerts sit centred between the phase line and the top of the ring inside corner brackets for 3.6 s: vermilion for major danger (aggression increases, discharge imminent), periwinkle for game state (phase changes, insertion, landing).\n> * Top centre: run clock with the phase name under it. Top left: kills. Top right: actual-damage DPS with the tier word (powers of 1,000), smoothed with a fast rise and slow fall. FPS small at the bottom right.\n> * Bottom skill bar: clipped-corner cells with icon, tick-ring cooldown with seconds, NVN cost, key label, `AUTO` chip and a ready flash.\n> * **[APPROVED revision; not implemented]** Reveal the combat HUD with the first hostile spawn on either route, but permit the sensor-stage left-side guidance channel and compass arrow beforehand (\u00a72). This is an explicit exception to the former blanket HUD-hidden rule. On the first run, the NVN bar remains hidden until its discovery sequence; OVR stays hidden until its in-run card is acquired (\u00a77). Alert anchors remain valid when bars are hidden. Before the first hostile, show guidance/compass without the combat ring.\n> * A vermilion damage-direction arc outside the ring points at the source of the last hit and fades over about 1 s.\n> * Critical alerts in use: boss spawn imminent (a boss Needle wakes; names the boss and its screen direction), Mega Needle awakened (Omniversal white, direction, outside the ring), aggression increases, phase changes, discharge imminent, insertion and landing. A new danger alert cannot be replaced by a game-state alert for 1.5 s.\n> * **[BUILT]** Aggression and swarm-event notifications use the three channels below. Wording, priorities and playtest tuning remain **[OPEN O-35]**.\n> * Review three states: healthy, low VIT and shielded.\n> * **[BUILT] Opening-zoom clearance and sharpness:** the LVL label sits outside the far arc with clearance reserved for the opening-view player. Its position stays fixed as the camera pulls back. The player is baked for its projected canvas resolution rather than enlarged from a small bitmap. Browser renders cover close/normal zoom and DPR 1/1.5/2; real-device acceptance remains O-22."
+    },
+    {
+      "id": "A130",
+      "line": 636,
+      "endLine": 636,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / HUD [BUILT] / Notification channels [BUILT, provisional tuning]",
+      "signals": [],
+      "text": "Top-centre alerts announce major, infrequent events such as aggression thresholds and boss events; exact current routing is owned by the active alert inventory. **[APPROVED latest \u2014 Q114\u2013115]** Remove ALL barrage-specific text alerts, including first-barrage, escalation and elite-barrage warnings. The player learns barrage behavior from visual language; existing swarm-behavior/spawn alerts when elite Torrents swarm provide sufficient warning. Do not emit a new swarm alert merely for an ordinary barrage or every artillery shot. Retire alert ID29 and its ID43 cadence policy without reusing IDs; all previous barrage-text/elite-sequence notice plans are superseded. Keep impact telegraphs, SWP cancellation colors and gameplay timing. Always display current aggression tier with a narrow bar and percentage toward the next threshold."
+    },
+    {
+      "id": "A131",
+      "line": 638,
+      "endLine": 638,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / HUD [BUILT] / Notification channels [BUILT, provisional tuning]",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "**[APPROVED correction \u2014 Tyler, Nov 3; implementation pending] Alert revision:** exact text, stable IDs, locations and triggers are owned by [active alert inventory](audit/alert-inventory-2026-11-02.md). Latest decisions are in [session record](tasks/design-decisions-nov3.md#alerts-and-reactor-surge-q4956-and-latest-id-specific-review). Retired IDs absent from active view. Arrival-order ordinary notices use provisional 1 simulation second each. **[APPROVED latest \u2014 Q98 clarification]** Display swarm events separately and consecutively in occurrence order, even when close together; do not combine them merely because they are close or identical. Simultaneous multiple swarms constitute ABBERANT swarming and use the existing ANOMALY: ABBERANT SWARM alert (ID 52), not a new summary alert; exact simultaneous-event qualification remains OPEN. Retain identical-pending coalescing/approved counted overflow summaries for other ordinary event types only when applicable; this is not permission to summarize nearby swarm events. Revisit additional clutter/grouping changes only if playtesting shows distraction. Queue bounds/overflow implementation and summary copy remain OPEN; no priority reordering. Center has own queue, max two simultaneously visible, third replaces oldest. BLOCKED wording supersedes DISABLED. **[APPROVED latest \u2014 Q96]** RDY requires BOTH sufficient NVN and completed cooldown/recharge. Announce the transition into usable readiness whichever requirement completes last; being off cooldown while NVN is insufficient is not ready. This supersedes the earlier affordability-change-only rule. Insertion/boss paired lines 1 simulation second apart. **[APPROVED Q97 A]** Each authored pair expires together, with its shared display lifetime starting when the second line appears; retain the two-visible-row/third-replaces-oldest rule. #44 Legendary+ upgrades only, excluding acquisition/capstones. **[APPROVED Q91\u201394]** Boss NVN-density warnings and VIT: CRITICAL are center critical; aggression decrease is center; BLOCKED and wholly outside SWP-target rejection are left. Exact critical styling, queue bounds/allowed non-swarm summary format, shared lifetime duration and simultaneous-swarm qualification remain O-35. Q97 settles expiry behavior; Q98 latest clarification preserves separate consecutive swarm announcements and the existing ABBERANT alert for simultaneous swarms. Opening alerts 40/41 stay suspended; simulation clock retained."
+    },
+    {
+      "id": "A132",
+      "line": 641,
+      "endLine": 649,
+      "section": "No More Beyond: Game Design Document / 13. Presentation / Cards [BUILT]",
+      "signals": [
+        "qualitative-magnitude",
+        "editor-owner",
+        "no-digits-does-not-imply-missing-number"
+      ],
+      "text": "> * The approved Xenoform Relic card treatment is the design reference.\n> * Each card has detailed minimalist vector art showing its specific mechanic.\n> * Card backgrounds use the Recursive Fractal Animation: a static recursive triangular fractal whose complexity scales with rarity.\n> * Fixed positions for heading, rarity, metrics, affinity and footer regardless of text length. INTEGRATE and its number key top right.\n> * Three before-and-after stats, plus a fourth row when a milestone is earned. The exact rank transition appears in the family line. Never replace concrete numbers with vague summaries.\n> * Hover shows a perceptible glass sheen lightly tinted by rarity, plus a restrained techno-grid bloom.\n> * Complete descriptions never clip.\n> * **[APPROVED] Card subtitle.** One short line per card (the same on every rank) sits directly under the card name with a very small gap. Card text stays below the stat rows' divider, above the flavor. The subtitle line is always reserved (one line), so the stat divider sits at the same height whether or not a card has a subtitle. Edited in the Card Editor as \"Card subtitle\".\n> * **[APPROVED] Stat area.** The stat block always reserves room for three rows with equal space above the first row and below the last; a fourth or fifth row tightens the spacing instead of moving the divider down."
+    },
+    {
+      "id": "A133",
+      "line": 663,
+      "endLine": 670,
+      "section": "No More Beyond: Game Design Document / 14. Audio / Soundtrack [BUILT playback] [OPEN O-23]",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude"
+      ],
+      "text": "> * An original, long, evolving electronic score: dark synthwave intensity, driving trance momentum and drum-and-bass energy, with a hesitant opening and strong melodic and rhythmic variation.\n> * Reference listening: Carpenter Brut, Sean Tyas, Matrix & Futurebound and Ilan Bluestone. Never copy existing compositions.\n> * A new intensity tier joins with each boss appearance (\u00a72), peaking at the 15:00 final boss. Use stems, transitions and event-driven layering so the player never hears a short loop.\n> * During pause and card selection, a muted compatible loop continues.\n> * The prototype \"The Last Circuit\" (128 BPM) is not approved and does not constrain the direction.\n> * **[BUILT, Tyler Nov 2, later]** In-run music is Claude's layered score. Perihelion is approved and is the only run track for now; Claude's further tracks join the rotation one by one after Tyler approves them. GPT's tracks (Core Collapse, Kaleidoscope, Tidal Dominion, Siege Mind and the drafts) are removed from the game (archived Nov 2; deleted from the repository Nov 4 by Tyler's decision). Claude re-imagines Core Collapse, Kaleidoscope and Tidal Dominion (renamed **Tidal Lock**) with new melodies.\n> * **[APPROVED, Tyler Nov 2]** Boss score: fades in with the DELEGATION: NULL alert and really starts when the Needle is fully emerged; it escalates with the encounter deadline and must develop fully even in a 60\u201390 s fight. A start-screen theme (60\u201390 s loop, no dynamic layering) defines the game: the unknown waiting in the stars. **[APPROVED correction \u2014 Tyler, Nov 2]** DELEGATION: NULL fires at 14:50 (890 s). The former 14:55 conflict is resolved. Runtime `GAME.music.bossApproachAt` = 895 still requires a separate Claude implementation update; no game-code edit in this docs-only PR.\n> * Still open (O-23): full-length development (current loops are 33\u201398 s), roles for Jovian Mass, Great Red Silence and Celestial Ascendant, and a boss-emergence passage."
+    },
+    {
+      "id": "A134",
+      "line": 677,
+      "endLine": 678,
+      "section": "No More Beyond: Game Design Document / 15. Performance and tuning / Policy [BUILT]",
+      "signals": [
+        "explicit-unresolved"
+      ],
+      "text": "**[APPROVED]** Secondary effects simplify automatically under heavy load while preserving combat-critical information.\n**[APPROVED]** FPS target: never below 60 FPS on capable hardware; above that, use any headroom up to the display's refresh rate (for example 144 Hz). Quality is cut only to protect the 60 FPS floor, never to chase a higher refresh rate. Optimize every new feature before it ships. When frames drop: reduce decorative load first, then internal resolution, then the new-spawn budget. Never despawn existing enemies. No invisible artificial swarm is ever injected. **[OPEN O-25]**"
+    },
+    {
+      "id": "A135",
+      "line": 734,
+      "endLine": 753,
+      "section": "No More Beyond: Game Design Document / 16. Open items register",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude",
+        "editor-owner"
+      ],
+      "text": "| O-14 | OVR | Once-per-activation cost, acquisition eligibility/rarity/values and duration upgrade gains remain open. [APPROVED] (Tyler, Nov 2): 2 seconds is upgradeable base duration, not a maximum. Define OVR-specific active clock and reconcile cooldown beyond the old 2-second/10-to-5-second provisional baseline, without inventing card values. |\n| O-15 | Permanent tree rework | The node tree needs serious reworking, including whether routes follow PWR / GEN / AUX. |\n| O-16 | Needle roster tuning | APPROVED Nov 3: periodic refresh, advance notice; blend investment/recent damage. Cadence/weights/tie-breaks OPEN. |\n| O-17 | Enemy size | The player was specified as smaller than ordinary enemies; newer art direction says the smallest probes are about half the player's size. |\n| O-18 | Aura tuning | APPROVED: baseline 1/2/3, difficulty/aggression raises count; local cap counts sources whose aura reaches player, strongest effects retained. Q105 comparison: elite rank first, effect potency second. Equal-rank cross-type potency/ties/stability/count OPEN; Interdict bosses baseline/more elite tiers higher difficulty. Values/tier maps OPEN. |\n| O-19 | Indivisible tuning | 180 s baseline from full spawn; separate additive difficulty/intelligence reductions. Provisional 10 s per difficulty level and 10 s per intelligence tier, 60 s floor; reference/tier boundaries OPEN. Simulation clock and sixths-based warning positions approved; 10 s first notice at 60 s floor explicitly accepted. Victory requires boss death at time >0; boss alive at 0.00 is defeat (0.01 s resolution). Q106 contraction follows encounter-deadline elapsed fraction, intelligence controls severity. Q107 confirms full-run average, measured every 1\u20133s prioritizing accuracy (current per-update integral is finer); tier table remains undecided. Q108 redesigned attack roster required from Claude before encounter implementation; exact contraction curve, shield rules and auras need review against \u00a711. Unavoidable damage replaced by deadline/cataclysm. |\n| O-20 | Reactor Surge tuning | APPROVED Nov 3 Q73\u201375: activation costs and DRN ongoing drain -50%, including active perimeter; multiply cost after other reductions by 0.5, positive minimum for paid skills. Existing duration retained; exact positive minimum and rounding OPEN. Q76/Q79 replace post-arena-wide-Acquisition Magnet with a temporary +100% EXP pickup; Q85 converts existing Magnets at unlock; Q86 applies the +100% EXP pickup at collection, including preexisting crystals; Q101 latest clarifies ADDITIVE bonus stacking (base100/+50%/+100%=250). Q113 alert SURGE: EXP. Duration OPEN. No upgrade-wide permanent EXP bonus. |\n| O-22 | HUD review | Compare the Tactical Neon HUD against the approved preview (variant A) on a real device; LVL/EXP meaning is resolved in \u00a713; real-device visual review remains. |\n| O-23 | Score | Rotation and boss score chosen (\u00a714, Nov 2). Open: full-length development, roles for the other three songs, emergence passage, per-boss intensity tiers. |\n| O-24 | Skill-tree audio | Not built. |\n| O-25 | Fallback order | The code trims cosmetics, then cuts the population limit directly; internal resolution is not in that loop. Revisit after the real-device benchmark (plan step 3). |\n| O-26 | Card count | The visual review has 61 designs (44 active, 17 catalog-only); revision 34 checks cover 45 definitions; the Card Editor has 61 cards (44 active). Reconcile. |\n| O-27 | Card art generator | Card art claims to be generated by a script that was never exported. Card art can only be edited by hand until it is recovered or rebuilt. |\n| O-29 | Omniversal | Distinct transformative card tier/type above Mythic, with specific cross-weapon Mythic prerequisites and drafted acquisition defined in \u00a75. Define exact recipes, offer weight, rank requirements and effects; no offers should be enabled without defined recipes. |\n| O-30 | Opening timing and first encounter | Set shot durations within the approved ~20-second cinematic target, short-movement threshold, guidance inactivity-timer start, needle placement bounds, triangulation timing/behavior, sensor-needle submergence timing, Shiver-wave count/release rate and transition to normal spawning. Define whether triangulation has physical effects. Set the precise space-to-ground cut and capsule exit/player-ready timing; release-to-rearm is already approved in \u00a72. |\n| O-31 | Opening diagnostics and mission records | Write the diagnostic lines and establish sensor baselines/anomalies. Choose the initial fictional year after 2200. Define periodic-save cadence and any remaining interruption/recovery edge cases. These new records do not yet define changes to Echoes or in-run NVN. |\n| O-33 | Balance targets | Competent average builds should usually reach 15:00 but struggle to beat the boss; weak builds fail to keep up with swarm/intelligence pressure. Critical aggression is sustainable with lucky cards. LVL 60 at 15:00 remains the progression target. Derive damage, health, armor, rewards and time-normalized performance expectations through per-minute reports and experimentation. |\n| O-34 | Adaptive artillery tuning | [SUPERSEDED in part \u2014 Tyler, Nov 4: no ring cap and no scripted early ramp; early difficulty comes from Torrent spawn-rate tuning. Remaining items stay OPEN.] Previously [APPROVED provisional tuning] (Tyler, Nov 2): first barrage approximately 9\u201312 impact cells total, 3-second warning at normal world speed, gradual time-based density/speed escalation over the first two minutes. [OPEN]: exact ramp/clock anchor and later endpoints, intelligence/elite curves, shared versus individual impact timing, probing/strategy selection, arena-wide coordination and SLC-pocket placement. Prior v48 constants are baselines, not constraints. |\n| O-35 | Alert implementation | Q91\u201394 routing approved: density/VIT-critical center critical, aggression-decrease center, BLOCKED/invalid-SWP left. Q95 renames wholly outside SWP rejection BLOCKED: SWP, stable ID 51 retained. Q96 readiness requires sufficient NVN AND completed cooldown/recharge, transition notice whichever completes last; supersedes affordability-only trigger. Q98 latest: ordinary alerts occur consecutively in occurrence order; close swarm events stay separate, simultaneous multiple swarms use existing ABBERANT ID52. Retain counted overflow summaries for non-swarm events where applicable; revisit clutter after playtesting, no new proximity-driven grouping. Q114\u2013115 SUPERSEDE Q99: retire ALL barrage text alerts, ID29 and policy43; existing elite-Torrent swarm alerts and visual barrage language retained. No new barrage-warning copy/cadence needed. Q97 pairs expire together, shared lifetime starts with second line. Shared duration, queue bounds/allowed summary order, simultaneous-swarm qualification, exact style and suffix OPEN. Preserve two visible center rows/third replaces oldest and simulation time. |\n| O-36 | Needle emergence | [APPROVED] (Tyler, Nov 2): boss and Mega emergence progresses throughout all 4 seconds while warnings flash concurrently; no separate warning-only prelude plus emergence split. Normal timing unchanged. [OPEN]: visual curve/seam/door choreography within that interval, release rate and density. |"
+    },
+    {
+      "id": "A136",
+      "line": 755,
+      "endLine": 756,
+      "section": "No More Beyond: Game Design Document / 16. Open items register",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude",
+        "hold",
+        "editor-owner"
+      ],
+      "text": "| O-37 | NAM and OVR tuning | [APPROVED] NAM enhancement shares base throw/delay/explosion and fuse; internal NVN death drops, external NAM-siphon/CLR-destroyed (supersedes internal extraction/death deduction). Uncapped fuel-driven damage/radius, same model, adjust in testing; GEN upgrades pull radius, no fuel-driven growth. Aggression provides spawn external NVN (elites enhanced by default), surviving external drops on death unless CLR destroys it; shields generated as non-consuming byproduct of external NVN; depletion immediately weakens enhancements, internal death reserve scales size/type, lowest-aggression ordinary units have no external NVN. CLR external destruction proportional to damage (coefficient OPEN). Hierarch aura adds no external reserve; out-of-range intelligence returns to baseline over 2 simulation seconds. Larger units resist slow/displacement; Q84 rejects additional size-based siphon resistance. Elite regeneration delay from last siphon contact; two overlapping Mythic cores double extraction, staggered throws/fuses mean staggered detonations. Nov 3 depletion/health/shield/link corrections in \u00a76/\u00a711 supersede older unresolved summaries. [OPEN]: base/shared fuse values, reserve/stat and shield curves, proportional CLR coefficient/damage basis, link-allocation coefficients (funding source approved Nov 3), growth coefficients and remaining upgrade mapping, recovery duration, Mythic arc/delay/separation. Q77 approves proportional final-reserve allocation among draining cores; Q78 permits eligible elite/boss regeneration of siphoned NVN to original spawn reserve minus permanent CLR destruction, with generation explicitly accounted. One core until explicit Mythic; finite external reserves conserved; EXP unchanged, fuel drops on detonation. No manual detonation. Card migration editor-owned. OVR whole-disk uniform damage, back-loaded channel-time growth and player-origin shockwave/expanding once-per-enemy damage front approved Nov 3 (Q67\u201370); exact coefficients/radii/front speed/clock remain OPEN. Duration/cooldown normalization HELD. |\n| O-38 | Aggression, defenses and formations | Time-normalized performance curves, smoothing and decay; reward gains; learning and event cadence; elite telegraphs; Bulwark coverage/regeneration; Hierarch capacity scaling and bounded networks; reconcile older formation assumptions under O-49. |"
+    },
+    {
+      "id": "A137",
+      "line": 766,
+      "endLine": 766,
+      "section": "No More Beyond: Game Design Document / 16. Open items register",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude",
+        "editor-owner"
+      ],
+      "text": "| O-45 | SWP missile artillery | [APPROVED provisional tuning] (Tyler, Nov 2): active delay ~1.5\u20132 simulation seconds from disappearing offscreen to impact; initial salvo launches instantly. Descending missile's normal damaging explosion occurs on OVR contact, replacing ground impact; blast clipped outside OVR and 3D-dome contact approved Nov 3 (Q71\u201372); exact dome/collision dimensions OPEN (O-50). Define card-unlocked barrage-interception amount, extremely rapid response, safe-marker persistence and interceptor timing and separate limited counter-missile pool capacity/recovery; red\u2192yellow/amber flash\u2192green is approved. Interpret the provisional ~0.2 s amber/~0.2 s green stages and total response timing without consuming the movement decision window. SWP has no passive enemy attack. Set active payment/cooldown/missile-count budgets, Q109 default click-trigger/drag-radius/LMB-confirm/RMB-cancel and optional hold/drag/release mode approved; keep rejected targeting open (Q110). Q109 clarified: immediate LMB uses minimum footprint radius at selected center, not minimum distance from player. Remaining ground-plane projection, side-stage thresholds/higher upgrade complexity, random-area sampling and missile-impact radii. Baseline outside-arena missiles are wasted with no redistribution/refund; define exact two-overlay art and wholly invalid-selection handling. Any future smart boundary node requires a new decision. Review the minimal interior missile/descending-path visual motif; edge blasts may extend beyond the footprint. Count/payment stay constant while resizing; immediate no-drag LMB casts the smallest strike-area/minimum footprint radius at the selected center; exact impacts are not previewed. Conventional pre-NVN active is free; paid NVN enhancement adds potency. Redesign editor-owned cards/nodes without inventing rank values. |"
+    },
+    {
+      "id": "A138",
+      "line": 775,
+      "endLine": 776,
+      "section": "No More Beyond: Game Design Document / 16. Open items register",
+      "signals": [
+        "explicit-unresolved",
+        "qualitative-magnitude",
+        "editor-owner"
+      ],
+      "text": "| O-50 | Remaining interaction details after Nov 2 decisions | [APPROVED] (Tyler, Nov 2): mobile CLR charge and cancel/switch aim; CLR 100% damage to shields unless explicit shield reduction (increasing with elites/aggression), physical Rampart screening distinct from type/aggression-based NVN shields; OVR aimed abilities gated by Omniversal, upgradeable 2-second base with no actual timer extension from unlocked aiming; guaranteed SLC artillery pocket, near-perfect timing at extreme intelligence/higher difficulty; global aggression affects spawns only, Hierarch aura can upgrade existing units. [APPROVED] (Tyler, Nov 2): Monolith exposed core extremely fragile; Omniversal-unlocked aim uses 0.5% simulation speed and OVR countdown advances at that speed without increasing its duration value. Bubble starts at zero radius centred on player; new SWP projectiles do not fire or overlap bubble. Expanding bubble propels NAM outward, speeding it if needed to outrun expansion. Interception cancels strikes on offscreen arrival, travel approximately 0.2 s maximum, then amber\u2192green. [APPROVED] (Tyler, Nov 2): OVR cancels remaining unlaunched SWP salvo missiles and disables passive SWP interception; NAM stays outside with overlapping field clipped and is continually pushed away when the bubble catches it; drones collapse onto player on OVR entry. [APPROVED latest] (Tyler, Nov 2): active SWP initial ascent and counter-missile launch clear bubble formation too fast for overlap; active return takes time and can speed up with upgrades. Airborne outside counter-missiles follow OVR simulation slowdown and continue interception. Passive DRN resumes automatically at OVR end; active perimeter requires manual input (latest correction). [APPROVED latest] descending SWP explodes on contact with expanding or fully formed bubble; provisional return/strike delay 1.5\u20132 s. [APPROVED latest] launch instant, delay measured offscreen-to-impact in simulation time; normal damaging contact explosion replaces ground impact. [APPROVED \u2014 Tyler, Nov 3, Q71\u201372]: SWP contact blast clipped outside OVR; descending contact on a 3D dome. [OPEN]: exact dome/collision dimensions and phase/upgrade values; shield coefficients/energy ordering, OVR duration-upgrade cooldown scaling/projectile budgets, interception stage durations and pocket details; interceptor travel clock is approved simulation time, profiling demand remains open. [APPROVED] (Tyler, Nov 2): no SWP cancellation refund; whole salvo launches instantly (supersedes earlier short-burst option); DRN sniper/perimeter stop, active deactivates without drain and requires manual reactivation; OVR countdown real-time outside aim; bright-green cancellation flash then faint green until scheduled impact. No numeric card values inferred. |\n| O-51 | Level types | Q116\u2013117 latest: Random-only for now, independent equal chances among available biomes, repeats allowed; supersedes player selection. Supported pool/unlock availability OPEN. Q118 Claude proposes each biome's hazards/modifiers for separate approval, no mechanics invented here. Visual approval and real-device terrain budget profiling remain required. |"
+    }
+  ]
+}
