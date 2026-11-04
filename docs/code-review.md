@@ -31,7 +31,7 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 
 ## Plan and progress
 
-- [ ] T12 NVN economy: apply Normal values, drop-time-only merging, 10-second decay and bounded shimmer; oldest-pickup replacement per Tyler. Evidence: `docs/audit/T12-nvn-economy.md`.
+- [x] T12 NVN economy: apply Normal values, drop-time-only merging, 10-second decay and bounded shimmer; oldest-pickup replacement per Tyler. Smoke, 9 economy contracts, 23 flight contracts, 58 response checks and standard equivalence PASS; default-size benchmark INVALID, performance gate recorded for review. Evidence: `docs/audit/T12-nvn-economy.md`.
 
 - [x] T03a: mapped all 41 PR #20 review removals to superseding decisions or retained/restored clauses, restored unsuperseded Hierarch/DRN/NAM details, and integrated current main. Evidence and validation: `docs/audit/pr20-removal-map.md`.
 - [x] T04 benchmark validity: rAF-aligned spike counts, worst/refresh-interval reporting, explicit invalidity reasons and one retained retry; regression commands and raw evidence in `docs/audit/T04-bench-validity.md`.

@@ -1,6 +1,7 @@
 # T12 — NVN economy, lifetime and drop-time merging
 
-Branch `gpt/t12-nvn-economy`, started from current main `ec60972`.
+Branch `gpt/t12-nvn-economy`, started from current main `ec60972`;
+merged main `f05947c` (T08 evidence) normally, without rewriting history.
 Authority: design.md §2 “Normal difficulty”, T12, D1/D2, and Tyler's Nov 4 answer:
 “Replace the oldest pickup with the new drop” at the 384-pickup cap (D11).
 
@@ -41,11 +42,15 @@ at most 384 pickups for oldest admission, never the enemy population.
 
 ## Validation
 
-- Starting-main and candidate `python3 tools/smoke.py`: SMOKE PASS.
+- Starting-main, candidate and post-main-merge `python3 tools/smoke.py`: SMOKE PASS (final output in `T12/integration-smoke.txt`).
 - `python3 tests/hardening/run.py --scenario nvn_economy.js --repeat --json docs/audit/T12/economy.json`: 9 economy contracts PASS, repeat-stable digest `141259f57ddd956d`; 983/4,000 ordinary drops (24.575%), retained rolled-value sum 490.9463703702062. Covers protected reserves, debit-once, shared versus separate timers, pause/world-clock expiry, partial credit, recycling, oldest replacement and ≤8 fill calls.
 - Existing `pickup_flight.js` with `--repeat`: PASS, unchanged digest `6ac5981494bf2af6` (23 contracts; flight collection 0.233–0.333 elapsed seconds).
 - `python3 tests/response/run.py --json docs/audit/T12/response.json`: 58/58 PASS.
-- Benchmark/equivalence results follow before publication. Standalone bench startup timed out at 30 s; use the existing `tools/bench_pairs.py --once` startup adapter (queue 64, navigation 120 s), preserving the production measurement window.
+- `python3 tools/equiv.py --ref ec60972`: EQUIVALENT, `345df92156a212f6`, no page errors. This standard scenario does not exercise all economy changes; the focused contracts above do.
+- Default 1280×720 `bmr-4000` using the existing `tools/bench_pairs.py --once` adapter, run serially: baseline attempts INVALID (worst rAF 683.4/683.3 ms), candidate attempts INVALID (849.9/700 ms); all four retained in `T12/bench-before.json` and `bench-after.json`. No page errors, WebGL2, quality 100%, 4,000 probes. CPU sim/draw observations before: 13.17/20.52 then 9.99/6.94 ms; after: 10.76/14.72 then 7.38/8.29 ms. INVALID rows do not establish unchanged performance or a speedup. Several initial standalone startup attempts hit the 30 s navigation timeout and produced no timing rows; the existing adapter raises startup timeout to 120 s without changing the measurement window.
+- Serial reduced-viewport follow-up: `python3 tools/drawprof.py bmr-4000 --canonical --view 640x360@1 --root /tmp/nmb-t12-before --json docs/audit/T12/bench-small-before.json`, then the same command against this checkout without `--root`. Both VALID, no page errors, no draw wrappers/CPU sampling/allocation/readback hooks requested. Before → after: sim 12.94 → 9.38 ms, draw 8.43 → 5.60 ms, swarm GPU 28.12 → 28.32 ms (+0.7%, within noise). One serial pair under SwiftShader; favorable CPU changes are not attributed to this patch. The default-window invalidity is retained, not replaced by this smaller-viewport result.
+- Canonical BMR enemies are invulnerable and do not produce a sustained pickup load. The focused economy contract verifies the 384-pickup bound and ≤8 visible fill batches, but does not establish device pickup-render cost. Default-size valid timings and pickup-load/device performance remain an explicit draft-PR review gate.
+- `python3 tools/codemap.py`, JS syntax and `git diff --check`: PASS. Existing conformance pickup fixtures now arrange guaranteed elite drops rather than assuming a 100% ordinary drop probability; the full historical conformance audit was not rerun (its unrelated outstanding design mismatches are not acceptance gates for this task).
 
 ## Limits and handoff
 
@@ -54,3 +59,8 @@ fuel-derived blast. Whole-run simulation equivalence is not an acceptance claim.
 T13/T14 still own the spawn/AI changes needed for the v55 economy target; this
 patch alone does not establish 180 collected NVN by 3:00 or device FPS.
 No Card Editor, visual tuner, deploy, version or design-doc edits.
+
+
+T12 is a review candidate with the performance limitations above. Next ready rows:
+GPT T13; DESIGN T18; CLAUDE-ONLY T24; TYLER T01 (T06 also ready after T01).
+CC has no ready TODO row: T16 requires T27 DONE; T20 requires T12/T13/T14 DONE.
