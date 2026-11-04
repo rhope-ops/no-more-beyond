@@ -104,7 +104,7 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
-**T12 (GPT):** ACTIVE `gpt/t12-nvn-economy`, from main `ec60972`. NVN amounts/probability, 10-second world-clock decay, death-batch-only merging and bounded shimmer; Tyler selected oldest-pickup replacement at saturation (D11). Checks/evidence: `docs/audit/T12-nvn-economy.md`; queue: `docs/tasks/master-plan.md`.
+**T12 (GPT):** REVIEW [PR #40](https://github.com/Duxalian/no-more-beyond/pull/40), `gpt/t12-nvn-economy`; draft pending valid full-size/pickup-load performance evidence. NVN 0.5 × 25%, halved protected reserves, remaining external/link drops debited once, 10 s world-clock decay, same-tick death merging only, oldest-drop replacement (Tyler, D11). Smoke, 9 economy/23 flight/58 response checks PASS; ec60972 EQUIVALENT `345df92156a212f6`. Default benchmark INVALID both trees; reduced viewport VALID pair, swarm GPU +0.7%; no device performance claim. Main f05947c merged normally. Evidence: `docs/audit/T12-nvn-economy.md`; next GPT T13, other lanes per queue.
 
 **Update 2026-11-04 (Claude Code, merges):** Merged #35 (T17), #27 → #20 (T03a/T03, design decisions Q1–119 now on main), #26 (T04), #30 (T05), #33 (T09); smoke PASS, equiv EQUIVALENT `345df92156a212f6` on each code PR. Response contracts updated for D5 door timing (58/58 PASS). Open: #32 (T07 draft), #36 (T08 evidence), #37 (T27). Next per `docs/tasks/master-plan.md`.
 
