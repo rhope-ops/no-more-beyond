@@ -8,11 +8,11 @@ function releaseSlice(){
 }
 function sliceCast(){
  dashAim=false;if(state!=='play'||!p||drop>0)return false;
- if(designReturn&&time<designReturn.until&&designNode('slcReturnVector')){const q=ringStop(p.x,p.y,designReturn.a.x,designReturn.a.y,p.radius),a={x:p.x,y:p.y};p.x=q.x;p.y=q.y;hitSegment(a.x,a.y,p.x,p.y,p.dashWidth,GAME.abilities.slice.damage*p.slicePower*combatScale()*GAME.abilities.slice.returnVector.damage,'slice');designReturn=null;return true;}
+ if(designReturn&&time<designReturn.until&&designNode('slcReturnVector')){const q=ringStop(p.x,p.y,designReturn.a.x,designReturn.a.y,p.radius),a={x:p.x,y:p.y};p.x=q.x;p.y=q.y;const route=GAME.abilities.slice.damage*p.slicePower*combatScale();hitSegment(a.x,a.y,p.x,p.y,p.dashWidth,route*GAME.abilities.slice.returnVector.damage,'slice');designReturn=null;slcArrive(a.x,a.y,p.x,p.y,route*p.designSliceRoute);return true;}
  const charges=p.sliceCharges??1;if(charges<=0)return false;const a={x:p.x,y:p.y},q=dashTarget(),radius=p.blastRadius;let count=0;
  for(const e of ringList(q.x,q.y,radius+50))if(e.hp>0&&!e.captured&&e.emerge<=0&&(e.x-q.x)**2+(e.y-q.y)**2<radius**2)count++;
  p.x=q.x;p.y=q.y;resolveRocks(p,p.radius);const b={x:p.x,y:p.y};
- hitSegment(a.x,a.y,b.x,b.y,p.dashWidth,GAME.abilities.slice.damage*p.slicePower*combatScale()*p.designSliceRoute,'slice');
+ hitSegment(a.x,a.y,b.x,b.y,p.dashWidth,GAME.abilities.slice.damage*p.slicePower*combatScale()*p.designSliceRoute,'slice');slcArrive(a.x,a.y,b.x,b.y,GAME.abilities.slice.damage*p.slicePower*combatScale()*p.designSliceRoute);
  hitCircle(b.x,b.y,radius,GAME.abilities.slice.blastDamage*p.slicePower*combatScale()*p.designSliceBlast*(1+(legendRank('terminalBloom')?count*GAME.legends.terminalBloom.blastPerEnemy:0)),'slice');
  for(let i=0;i<slcEchoes();i++)scheduleCast({type:'circle',x:b.x,y:b.y,radius,damage:GAME.abilities.slice.blastDamage*p.slicePower*combatScale()*p.designSliceBlast*GAME.paths.slcEcho.damage,source:'slice',delay:GAME.paths.slcEcho.delay*(i+1)});
  const S=GAME.abilities.slice;p.sliceCharges=charges-1;if(!p.sliceRecharge)p.sliceRecharge=p.dashCooldown;p.sliceRecharge=Math.max(S.minRecharge,p.sliceRecharge*(1-Math.min(S.maxRefund,count*slcRefundPerEnemy())));p.dash=p.sliceCharges>0?0:p.sliceRecharge;p.inv=S.invulnerable;sliceEffect={a,b,life:S.effectLife,scale:1,blastRadius:radius};
@@ -20,6 +20,32 @@ function sliceCast(){
  if(designNode('slcReturnVector'))designReturn={a,until:time+S.returnVector.window};refreshTerrain();sfx('slcRelease');sfx('slcBlast',{size:Math.min(1,count/20)});return true;
 }
 
+// T25b arrival nodes. Phase Arrival: damage immunity after each arrival (the cast and a Return Vector recast).
+// Vector Seam capstone: the route stays as a seam; an enemy that later touches it takes a share of route damage once.
+// Enemies inside the route when it is cut already took route damage, so they are marked as hit, not damaged again.
+const slcSeams=[],slcSeamPool=[],slcSeamScratch=[];
+function slcArrive(ax,ay,bx,by,route){
+ const phase=designGain('slcPhaseArrival');if(phase)p.designImmuneUntil=Math.max(p.designImmuneUntil||-1,time+phase);
+ if(!designNode('slcVectorSeam'))return;const V=GAME.permanentNodes.effects.slcVectorSeam;
+ if(slcSeams.length>=V.limit)slcSeamPool.push(slcSeams.shift());
+ const q=slcSeamPool.pop()||{hit:new Set()};q.hit.clear();Object.assign(q,{ax,ay,bx,by,width:p.dashWidth,damage:route*V.damage,life:V.life});
+ slcSeamEnemies(q,e=>q.hit.add(e.id));slcSeams.push(q);
+}
+function slcSeamEnemies(q,fn){
+ const x=(q.ax+q.bx)/2,y=(q.ay+q.by)/2,r=Math.hypot(q.bx-q.ax,q.by-q.ay)/2+q.width+64;ringListInto(slcSeamScratch,x,y,r);
+ for(const e of slcSeamScratch)if(e.emerge<=0&&!q.hit.has(e.id)&&segmentDistSq(e.x,e.y,q.ax,q.ay,q.bx,q.by)<(e.r+q.width)**2)fn(e);slcSeamScratch.length=0;
+}
+function updateSlcSeams(dt){
+ for(let i=slcSeams.length-1;i>=0;i--){const q=slcSeams[i];q.life-=dt;if(q.life<=0){slcSeamPool.push(q);slcSeams.splice(i,1);continue;}
+  slcSeamEnemies(q,e=>{q.hit.add(e.id);damageEnemy(e,q.damage,'slice',e.x,e.y);e.lastHit='slice';e.hit=.08;});}
+}
+function drawSlcSeams(){
+ if(!slcSeams.length)return;const L=GAME.permanentNodes.effects.slcVectorSeam.life,z=1/cameraZoom;ctx.save();ctx.lineCap='round';
+ for(const q of slcSeams){const a=screenPoint(q.ax,q.ay),b=screenPoint(q.bx,q.by),k=Math.min(1,q.life/L);
+  ctx.globalAlpha=.35*k;ctx.strokeStyle=GAME.palette.sys;ctx.lineWidth=q.width*1.4*z;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+  ctx.globalAlpha=.8*k;ctx.strokeStyle='#ffffff';ctx.lineWidth=1.2*z;ctx.setLineDash([6*z,5*z]);ctx.lineDashOffset=-elapsed*20*z;ctx.stroke();ctx.setLineDash([]);}
+ ctx.restore();
+}
 function addRingShadow(x,y,damage=1){
  // Steps run in the order the former wrapper layers ran.
  if(addRingShadowBeforeSiege(x,y,damage)===false)return;
@@ -36,7 +62,7 @@ function slcCostFactor(){return 1-milestoneSum('SLC','force','nvnCostCut');}
 function slcEchoes(){return milestoneValue('SLC','generation','echoes',0);}
 function slcRefundPerEnemy(){return milestoneValue('SLC','recurrence','refundPerEnemy',0);}
 function drawDashVision(){
- if(!p)return;ctx.save();const z=1/cameraZoom;
+ if(!p)return;drawSlcSeams();ctx.save();const z=1/cameraZoom;
  if(dashAim){const b=dashTarget(),s=screenPoint(p.x,p.y),e=screenPoint(b.x,b.y),goal=screenPoint(b.intendedX,b.intendedY);line(s.x,s.y,e.x,e.y,'#164f6860',5*z);line(s.x,s.y,e.x,e.y,'#a7edf1',1.8*z);
   if(b.blocked){line(e.x,e.y,goal.x,goal.y,'#c75a6744',2*z);line(e.x-8*z,e.y-8*z,e.x+8*z,e.y+8*z,'#f0a09e',2.4*z);line(e.x+8*z,e.y-8*z,e.x-8*z,e.y+8*z,'#f0a09e',2.4*z);}
   ctx.strokeStyle=b.blocked?'#dd939a':'#a4e8ec';ctx.lineWidth=1.8*z;ctx.globalAlpha=b.blocked?1:.45;ctx.beginPath();ctx.ellipse(e.x,e.y,p.blastRadius*1.225,p.blastRadius*.707,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;

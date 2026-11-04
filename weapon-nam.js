@@ -2,10 +2,11 @@
    Path ranks and milestones come from drafting.js / GAME.paths. */
 function throwNab(){nabAim=false;if(state==='play'&&!developerPaused)return castConvergenceNAM(true);}
 function applyNabPull(e,dt=1/60){if(!liveVortices||e.hp<=0||e.emerge>0)return false;const bucket=ringCoreGrid.get(Math.floor(e.x/128)*65536+Math.floor(e.y/128));if(!bucket)return false;const C=GAME.response.nam;
- for(const n of bucket){const dx=n.b.x-e.x,dy=n.b.y-e.y,d=Math.hypot(dx,dy);if(d>n.radius)continue;const resistance=e.bossKind>=0||e.indivisible||e.type===3?C.bossResistance:e.prime?C.primeResistance:e.elite?C.eliteResistance:Math.max(0,1-C.smallRadius/Math.max(C.smallRadius,e.r));
+ for(const n of bucket){const dx=n.b.x-e.x,dy=n.b.y-e.y,d=Math.hypot(dx,dy);if(d>n.radius)continue;const k=n.stage==='horizon'?n.strength:1;const resistance=e.bossKind>=0||e.indivisible||e.type===3?C.bossResistance:e.prime?C.primeResistance:e.elite?C.eliteResistance:Math.max(0,1-C.smallRadius/Math.max(C.smallRadius,e.r));
   // The swarm already moved this step. Undo the slowed fraction, then attract without capture.
-  const slow=C.slow*(1-resistance);e.x-=(p.x-e.x)/(Math.hypot(p.x-e.x,p.y-e.y)||1)*e.speed*dt*slow;e.y-=(p.y-e.y)/(Math.hypot(p.x-e.x,p.y-e.y)||1)*e.speed*dt*slow;
-  const travel=e.r<=C.smallRadius?d:Math.min(d,C.pullSpeed*(1-resistance)*dt);if(d){e.x+=dx/d*travel;e.y+=dy/d*travel;}markGridDirty(e);break;
+  const slow=C.slow*(1-resistance)*k;e.x-=(p.x-e.x)/(Math.hypot(p.x-e.x,p.y-e.y)||1)*e.speed*dt*slow;e.y-=(p.y-e.y)/(Math.hypot(p.x-e.x,p.y-e.y)||1)*e.speed*dt*slow;
+  // Event Horizon's after-pull never snaps small units to the core: it moves everything at its share of pull speed.
+  const travel=k===1&&e.r<=C.smallRadius?d:Math.min(d,C.pullSpeed*(1-resistance)*k*dt);if(d){e.x+=dx/d*travel;e.y+=dy/d*travel;}markGridDirty(e);break;
  }return false;
 }
 function drawNabIntake(){
@@ -22,7 +23,7 @@ function captureRingNAM(){const n=nab;if(!n||n.stage!=='vortex')return;const dt=
  if((n.siphoned||0)>was)sfx('namSiphon');
 }
 function namExplosionRadius(n){const C=GAME.response.nam;return n.baseRadius*Math.min(C.maxExplosionScale,1+(n.siphoned||0)*C.radiusPerNVN);}
-function namExplosionDamage(n){return n.damage+(n.siphoned||0)*GAME.response.nam.damagePerNVN*n.perUnit;}
+function namExplosionDamage(n){return n.damage+(n.siphoned||0)*GAME.response.nam.damagePerNVN*n.perUnit*(1+designGain('namDenseCore'));} // Dense Core: fuel-to-damage scaling
 function detonateConvergenceNAM(){const n=nab;if(!n)return;captureNab();const N=GAME.abilities.nab,radius=namExplosionRadius(n),damage=namExplosionDamage(n);
  hitCircle(n.b.x,n.b.y,radius,damage,'nab');nvnDeposit(n.b.x,n.b.y,n.siphoned||0);
  const fx={x:n.b.x,y:n.b.y,radius,life:N.burst.life};if(namBursts.length>=N.burst.limit)namBursts.shift();namBursts.push(fx);nabFx=fx;
@@ -66,7 +67,7 @@ function drawNamBurst(b,s,t,i){const F=GAME.fx.nam,P=GAME.palette,Z=cameraZoom,R
  ctx.restore();NEON.glow(ctx,s.x,s.y,R1*1.1,P.nvn,F.glow*f);}
 function nabTarget(){let q=mouseWorld(mouse.x,mouse.y),dx=q.x-p.x,dy=q.y-p.y,len=Math.hypot(dx,dy),range=p.nabRange*overScale()*weaponReach();if(len>range){q.x=p.x+dx/len*range;q.y=p.y+dy/len*range}return q}
 function namPullDuration(){return GAME.abilities.nab.pullDuration+milestoneSum('NAM','recurrence','pull')+(p?.designNamDuration||0);}
-function rebuildRingCores(){const first=namCores[0]?.id??-1;if(ringCoreCount===namCores.length&&ringCoreFirst===first&&ringCoreLive===liveVortices)return;ringCoreCount=namCores.length;ringCoreFirst=first;ringCoreLive=liveVortices;ringCoreGrid.clear();for(const n of namCores){if(n.stage!=='vortex')continue;for(let x=Math.floor((n.b.x-n.radius)/128);x<=Math.floor((n.b.x+n.radius)/128);x++)for(let y=Math.floor((n.b.y-n.radius)/128);y<=Math.floor((n.b.y+n.radius)/128);y++){const key=x*65536+y;let bucket=ringCoreGrid.get(key);if(!bucket)ringCoreGrid.set(key,bucket=[]);bucket.push(n);}}}
+function rebuildRingCores(){const first=namCores[0]?.id??-1;if(ringCoreCount===namCores.length&&ringCoreFirst===first&&ringCoreLive===liveVortices)return;ringCoreCount=namCores.length;ringCoreFirst=first;ringCoreLive=liveVortices;ringCoreGrid.clear();for(const n of namCores){if(n.stage!=='vortex'&&n.stage!=='horizon')continue;for(let x=Math.floor((n.b.x-n.radius)/128);x<=Math.floor((n.b.x+n.radius)/128);x++)for(let y=Math.floor((n.b.y-n.radius)/128);y<=Math.floor((n.b.y+n.radius)/128);y++){const key=x*65536+y;let bucket=ringCoreGrid.get(key);if(!bucket)ringCoreGrid.set(key,bucket=[]);bucket.push(n);}}}
 function ringNabBlast(a){let xpValue=0,units=0;for(const e of ringList(a.x,a.y,a.radius)){if(e.emerge>0||ringNabImmune(e)||(e.x-a.x)**2+(e.y-a.y)**2>a.radius*a.radius)continue;damageEnemy(e,a.damage,'nab',a.x,a.y);e.lastHit='nab';e.nabOriginX=e.x;e.nabOriginY=e.y;if(e.hp<=0){units++;}}addAftermath('blast',a.x,a.y,0,0,a.radius,'#71bfff',.6);}
 function ringNabImmune(e){auraAt(e);return e.bossKind>=0||e.type===2&&e.shieldHP>0||e.ringImmune==='NAM';}
 function snapshotNabIntake(e,n){
@@ -95,7 +96,10 @@ function castConvergenceNAM(manual=false){
  if(fired){p.nabCd=p.nabCooldown;p.accretionCharge=0;sfx('namThrow');nvnPay('NAM');}
  return fired;
 }
-function detonateNab(){const n=nab;if(!n)return;const final=!p.namMythic||n.cycle>=GAME.abilities.nab.mythic.cycles,radius=namExplosionRadius(n),damage=namExplosionDamage(n);detonateConvergenceNAM();if(final&&designNode('namTidalWake')){const T=GAME.abilities.nab.tidalWake;hitCircle(n.b.x,n.b.y,radius*T.radius,damage*T.damage,'nab');}}
+function detonateNab(){const n=nab;if(!n)return;const final=!p.namMythic||n.cycle>=GAME.abilities.nab.mythic.cycles,radius=namExplosionRadius(n),damage=namExplosionDamage(n);detonateConvergenceNAM();if(final&&designNode('namTidalWake')){const T=GAME.abilities.nab.tidalWake;hitCircle(n.b.x,n.b.y,radius*T.radius,damage*T.damage,'nab');}if(final)namEventHorizon(n);}
+// Event Horizon capstone (T25b): after the final explosion the core keeps pulling at reduced strength, with no damage or siphon.
+// It is a core in stage 'horizon': the pull grid and field drawing include it; capture, siphon and detonation skip it.
+function namEventHorizon(n){if(!designNode('namEventHorizon')||namCores.length>=SIEGE.coreLimit)return;const E=GAME.permanentNodes.effects.namEventHorizon;namCores.push({stage:'horizon',a:n.b,b:{x:n.b.x,y:n.b.y},t:0,life:E.life,strength:E.strength,radius:n.radius,baseRadius:n.baseRadius,auto:n.auto,damage:0,perUnit:0,captured:0,siphoned:0,cycle:n.cycle,firstUnit:null,linkedCapture:false,id:++nabCastId});ringCoreCount=-1;}
 // NAM mythic: the vortex re-forms at the same spot; after one capture pass its age restarts at 0.
 function repeatConvergenceNAM(j){const N=GAME.abilities.nab;if(namCores.length>=SIEGE.coreLimit||namCores.filter(n=>!!n.auto===j.auto).length>=N.coresPerSide)return;const n={stage:'vortex',a:{x:j.x,y:j.y},b:{x:j.x,y:j.y},t:N.repeat.age,radius:Math.min(j.radius,p.nabRadius*(j.auto?GAME.automation.NAM.radius:1)*N.repeat.radiusCap),baseRadius:j.radius,auto:j.auto,damage:j.damage,perUnit:j.perUnit,captured:0,siphoned:0,cycle:j.cycle,firstUnit:null,linkedCapture:false,id:++nabCastId};namCores.push(n);const old=nab;nab=n;captureNab();nab=old||n;ringCoreCount=-1;n.b.x=j.x;n.b.y=j.y;n.t=0;}
 function drawArsenal(){drawSiegeNAM();drawConvergencePickups();drawResponseOverlay();}

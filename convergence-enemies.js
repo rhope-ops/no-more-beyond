@@ -28,11 +28,12 @@ function findBlockingShield(e,x,y){
 function convergenceDamage(e,amount,source=damageSource,x=p.x,y=p.y){
  lastShieldBlocked=false;if(e.hp<=0||amount<=0)return 0;const key=ringSource(source);
  const bonus=(e.type===6&&key==='NAM'||(e.type===1||e.type===5)&&key==='DRN'||e.type===7&&key==='SWP')?(e.elite?1.2:1.65):1;amount*=bonus;
- amount=responseArmorDamage(e,amount,key);amount=responseProtectedDamage(e,amount,key,source);const blocking=source==='cataclysm'?null:findBlockingShield(e,x,y),guard=blocking&&key!==(blocking.response?.shieldVulnerability??GAME.response.shield.vulnerabilities[blocking.type])?blocking:null;
+ amount=responseArmorDamage(e,amount,key);amount=responseProtectedDamage(e,amount,key,source);const blocking=source==='cataclysm'?null:findBlockingShield(e,x,y);amount*=designDamageTaken(e,key,blocking);const guard=blocking&&key!==(blocking.response?.shieldVulnerability??GAME.response.shield.vulnerabilities[blocking.type])?blocking:null;
  if(guard){guard.shieldLastHit=time;guard.shieldFlash=.15;const pressure=amount*(key==='CLR'?8*(p.designShieldPressure||1):1);guard.shieldHP=Math.max(0,guard.shieldHP-pressure);
   if(guard.shieldHP>0){lastShieldBlocked=true;sfx('bulwarkHit');return 0;}
   sfx('bulwarkBreak');
   guard.shieldBrokenUntil=time+(GAME.response.shield.broken);guard.shieldHP=0;
+  if(key==='CLR'&&designNode('clrOverpressure')){const O=GAME.permanentNodes.effects.clrOverpressure;guard.overpressureUntil=time+O.life;guard.shieldBrokenUntil=Math.max(guard.shieldBrokenUntil,time+O.life);}
   addAftermath('blast',guard.x,guard.y,0,0,guard.r+28,'#9ed9dd',.4);
   if(legendRank('deltaP')&&key==='CLR'){
    // One-hop pressure only; never recursively propagates a fracture cascade.
@@ -46,6 +47,14 @@ function convergenceDamage(e,amount,source=damageSource,x=p.x,y=p.y){
  ignoreConvergenceShield=true;let result;try{result=ringDamage(e,amount,source,x,y);}finally{ignoreConvergenceShield=false;}
  if(key==='BLK'&&legendRank('stasisRounds')&&result>0){e.stasisStacks=Math.min(5,(time<e.stasisUntil?e.stasisStacks:0)+1);e.stasisUntil=time+1.8;e.stasisFactor=1-Math.min(.65,e.stasisStacks*.07*legendRank('stasisRounds'))*(e.bossKind>=0?.2:e.elite?.55:1);}
  return result;
+}
+// T25b damage-taken nodes: CLR Projection Mastery (CLR vs a shielded target: own shield up or covered by one),
+// CLR Overpressure (a shield CLR broke: its bearer takes more from every weapon), DRN Kill Box (inside the active perimeter).
+function designDamageTaken(e,key,blocking){
+ let k=1;if(key==='CLR'&&(blocking||e.shieldHP>0))k+=designGain('clrProjectionMastery');
+ if(time<(e.overpressureUntil||-1))k*=1+GAME.permanentNodes.effects.clrOverpressure.damage;
+ if(droneLife>0&&designNode('drnKillBox')){const r=wallRadius();if((e.x-p.x)**2+(e.y-p.y)**2<r*r)k*=1+GAME.permanentNodes.effects.drnKillBox.damage;}
+ return k;
 }
 function fireConclave(e){
  const d=Math.hypot(p.x-e.x,p.y-e.y)||1,angle=Math.atan2(p.y-e.y,p.x-e.x),count=e.elite?7:5;

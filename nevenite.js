@@ -2,7 +2,9 @@
 const NVN={capacity:GAME.nevenite.capacity,start:GAME.nevenite.starting,costs:GAME.nevenite.costs,limit:GAME.nevenite.lootLimit,duration:2.25};
 const nvnLoot=[],nvnCells=new Map(),nvnPool=[],nvnReady=new Uint8Array(5),nvnNotices=[];
 let nvnPulse=0,nvnFailure=0,nvnCatalog=null;
-function nvnCost(key){const c=NVN.costs[key]||0;return key==='SLC'&&p?.pathRanks?c*slcCostFactor():c;}
+// Permanent cost cuts (T25b): SLC Lean Vector, NAM Clean Burn, SWP Support Yield (SWP has no cost until its NVN root, O-41).
+const NVN_NODE_CUTS={SLC:'slcLeanVector',NAM:'namCleanBurn',SWP:'swpSupportYield'};
+function nvnCost(key){let c=NVN.costs[key]||0;if(key==='SLC'&&p?.pathRanks)c*=slcCostFactor();const cut=NVN_NODE_CUTS[key];return cut&&c?c*(1-designGain(cut)):c;}
 function nvnCosts(){const out={};for(const k in NVN.costs)out[k]=nvnCost(k);return out;}
 function nvnCan(key){return !!p&&(p.nvn||0)+1e-8>=nvnCost(key);}
 function nvnPay(key){if(!nvnCan(key)){nvnFailure=.6;return false;}p.nvn=Math.max(0,p.nvn-nvnCost(key));return true;}
@@ -17,7 +19,9 @@ function nvnCooldown(key){return key==='SWP'?Math.max(0,100-laserEnergy)/100*p.s
 function nvnUsable(key){return hasWeapon(key)&&nvnCooldown(key)<=.00001&&nvnCan(key)&&(key!=='SWP'||!liveOVR.active)&&(key!=='NAM'||namCores.length<SIEGE.coreLimit);}
 function nvnUpdate(dt){
  if(!p||state!=='play'||drop>0)return;const ui=dt/Math.max(.001,timeScale());nvnFailure=Math.max(0,nvnFailure-ui);
- const C=GAME.permanentNodes.utility.collection,speed=(C.nvnBaseSpeed+(p.arenaCollection?C.nvnArenaBonus:0))*(designNode('utilityCrystalTransit')?C.transitMultiplier:1);
+ // Passive Recovery (N2): NVN per simulation second, never past capacity.
+ const passive=designGain('utilityPassiveRecovery');if(passive)p.nvn=Math.min(NVN.capacity,(p.nvn||0)+passive*dt);
+ const C=GAME.permanentNodes.utility.collection,active=1+designGain('utilityActiveRecovery'),speed=(C.nvnBaseSpeed+(p.arenaCollection?C.nvnArenaBonus:0))*(designNode('utilityCrystalTransit')?C.transitMultiplier:1);
  nvnPulse+=dt;const pulse=designNode('utilityCollectionPulse')&&nvnPulse>=C.pulsePeriod;if(pulse)nvnPulse%=C.pulsePeriod;
  for(let i=nvnLoot.length-1;i>=0;i--){const g=nvnLoot[i];
   // Do not start a flight into a full pool. Return any surplus to its drop site.
@@ -25,7 +29,7 @@ function nvnUpdate(dt){
   const dx=p.x-g.x,dy=p.y-g.y,d=Math.hypot(dx,dy);if(pulse||p.arenaCollection||p.vacuum>0||d<p.magnet)g.attract=true;
   if(g.attract){g.flySpeed=Math.max(g.flySpeed||0,speed,p.speed*C.playerSpeedFactor)+C.acceleration*ui;
    const step=Math.min(d,g.flySpeed*ui);if(d){g.x+=dx/d*step;g.y+=dy/d*step;}
-   if(d-step<16){const gained=Math.min(g.value,NVN.capacity-p.nvn);p.nvn+=gained;g.value-=gained;if(g.value<1e-8){nvnCells.delete(g.key);nvnLoot[i]=nvnLoot[nvnLoot.length-1];nvnLoot.pop();nvnPool.push(g);}
+   if(d-step<16){const gained=Math.min(g.value,(NVN.capacity-p.nvn)/active);p.nvn=Math.min(NVN.capacity,p.nvn+gained*active);g.value-=gained;if(g.value<1e-8){nvnCells.delete(g.key);nvnLoot[i]=nvnLoot[nvnLoot.length-1];nvnLoot.pop();nvnPool.push(g);}
     else {g.x=g.dropX;g.y=g.dropY;g.attract=false;g.flySpeed=0;}
    }
   }
@@ -76,7 +80,7 @@ function installNevenite(){
 }
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
-function startAfterNevenite(){if(!p)return;p.nvn=NVN.start;p.automation.NAM=false;p.castNam=false;p.autoArsenal=false;nvnLoot.length=0;nvnCells.clear();nvnNotices.length=0;nvnPulse=nvnFailure=0;for(let i=0;i<5;i++)nvnReady[i]=nvnUsable(dockNames[i])?1:0;}
+function startAfterNevenite(){if(!p)return;p.nvn=Math.min(NVN.capacity,NVN.start+designGain('utilityStartingReserve')*NVN.capacity);p.automation.NAM=false;p.castNam=false;p.autoArsenal=false;nvnLoot.length=0;nvnCells.clear();nvnNotices.length=0;nvnPulse=nvnFailure=0;for(let i=0;i<5;i++)nvnReady[i]=nvnUsable(dockNames[i])?1:0;}
 
 /* draw() steps from this module (formerly a wrapper layer); called in order by draw(). */
 function drawAfterNevenite(){nvnDraw();}

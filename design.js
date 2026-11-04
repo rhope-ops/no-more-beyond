@@ -50,11 +50,14 @@ function designPyramidNodes(){
  for(const [a,label,nodes] of U.branches){const ids=Object.fromEntries(nodes.map(q=>[q[0],uid(q[1])]));for(const q of nodes){const i=+q[0].slice(1),pre=i===4?[a+'1',a+'2']:i===5?[a+'2',a+'3']:i===6?[a+'4',a+'5']:[];
   out.push({id:ids[q[0]],name:q[1],description:q[2],live:true,group:'UTILITY',code:q[0],route:label.toUpperCase(),kind:i===6?'mastery':'node',tierName:i<=3?'FOUNDATION':i<=5?'SPECIALIZATION':'CAP',branch:'utility',ring:i<=3?0:i<=5?1:2,max:q[4],cost:q[3],from:q[0],status:'KEPT',requiresAll:pre.length?pre.map(c=>ids[c]):[root],requiresAny:[],px:i<=3?X[a]+(i-2)*44:i<=5?X[a]+(i-4.5)*44:X[a],py:i<=3?398:i<=5?318:238});}}
  const [n1,n2,n3]=U.reserve.map(q=>uid(q[1]));
- U.reserve.forEach((q,i)=>out.push({id:uid(q[1]),name:q[1],description:q[2],live:false,group:'UTILITY',code:q[0],route:'RESERVE',kind:'nvn',tierName:i<2?'FOUNDATION':'SPECIALIZATION',branch:'utility',ring:i<2?0:1,max:q[4],cost:q[3],from:'',status:'NEW',requiresAll:i<2?[root]:[],requiresAny:i<2?[]:[n1,n2],px:i<2?488+i*56:516,py:i<2?398:318}));
- out.push({id:uid(U.cap[0]),name:U.cap[0],description:U.cap[1],live:false,group:'UTILITY',code:'CAP',kind:'cap',branch:'utility',ring:3,max:1,cost:U.cap[2],from:'',status:'NEW',requiresAll:['D6','S6','C6'].map(c=>out.find(n=>n.group==='UTILITY'&&n.code===c).id),requiresAny:[],px:222,py:96});
+ U.reserve.forEach((q,i)=>out.push({id:uid(q[1]),name:q[1],description:q[2],live:true,group:'UTILITY',code:q[0],route:'RESERVE',kind:'nvn',tierName:i<2?'FOUNDATION':'SPECIALIZATION',branch:'utility',ring:i<2?0:1,max:q[4],cost:q[3],from:'',status:'NEW',requiresAll:i<2?[root]:[],requiresAny:i<2?[]:[n1,n2],px:i<2?488+i*56:516,py:i<2?398:318}));
+ out.push({id:uid(U.cap[0]),name:U.cap[0],description:U.cap[1],live:true,group:'UTILITY',code:'CAP',kind:'cap',branch:'utility',ring:3,max:1,cost:U.cap[2],from:'',status:'NEW',requiresAll:['D6','S6','C6'].map(c=>out.find(n=>n.group==='UTILITY'&&n.code===c).id),requiresAny:[],px:222,py:96});
  return out;
 }
 let designTreeTab='BLK';
+// Built nodes whose effect has nothing to act on yet in this build (T25b). Shown in the inspector instead of PERMANENT.
+const DESIGN_NODE_WAITS={swpSupportYield:'BUILT / ACTS ONCE SWP COSTS NVN (NVN ROOT, O-41)',utilityStartingReserve:'BUILT / ACTS ONCE RUNS START BELOW FULL NVN (ZERO START, O-42)'};
+function designGain(id){return (GAME.permanentNodes.gains[id]||0)*designNode(id);}
 function designNodeState(n){if(rank(n.id)>=n.max)return 'owned';if(rank(n.id))return 'ranked';const open=n.requiresAll.every(id=>rank(id))&&(!n.requiresAny.length||n.requiresAny.some(id=>rank(id)));return open?(meta.echoes>=skillCost(n)?'ready':'poor'):'locked';}
 function designRenderSkills(selected){
  const pick=memoryNode(selected||designNodeSelection);if(pick){designTreeTab=pick.group;designNodeSelection=pick.id;}
@@ -81,7 +84,7 @@ function designShowSkill(id){
  for(const b of $('skill-wheel').querySelectorAll?.('[data-node]')||[]){const on=b.getAttribute('data-node')===n.id;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on));}
  const slot=n.kind==='root'?'ROOT / NVN ACTIVATION':n.kind==='ovr'?'ROOT / OVERDRIVE':n.kind==='cap'?'CAPSTONE':(n.route||'')+' '+(n.code.match(/\d/)?.[0]||'')+' / '+(n.tierName||'');
  $('skill-branch').textContent=label+' / '+slot.replace(/\s+/g,' ').trim();$('skill-name').textContent=n.name.toUpperCase();$('skill-desc').textContent=n.description.toUpperCase();
- $('skill-condition').textContent=!n.live?'EFFECT PENDING / NOT ACTIVE IN THIS BUILD':n.kind==='ovr'?'UNLOCKS THE OVR CARD IN DRAFTS / DOES NOT GRANT OVR':n.group==='UTILITY'?'PLAYER SYSTEM / NEEDS OVERDRIVE':'ONLY '+label+' / PERMANENT';$('skill-condition').setAttribute('data-conditional',String(!n.live));
+ $('skill-condition').textContent=!n.live?'EFFECT PENDING / NOT ACTIVE IN THIS BUILD':DESIGN_NODE_WAITS[n.id]?DESIGN_NODE_WAITS[n.id]:n.kind==='ovr'?'UNLOCKS THE OVR CARD IN DRAFTS / DOES NOT GRANT OVR':n.group==='UTILITY'?'PLAYER SYSTEM / NEEDS OVERDRIVE':'ONLY '+label+' / PERMANENT';$('skill-condition').setAttribute('data-conditional',String(!n.live||!!DESIGN_NODE_WAITS[n.id]));
  $('skill-rank').textContent='RANK '+rank(n.id)+' / '+n.max;$('skill-cost').textContent=maxed?'FULLY INTEGRATED':cost+' ECHOES';
  $('skill-prereq').textContent=n.requiresAll.length||n.requiresAny.length?'NEEDS '+[n.requiresAll.map(id=>memoryNode(id).name).join(' + '),n.requiresAny.length?'ANY OF '+n.requiresAny.map(id=>memoryNode(id).name).join(' OR '):''].filter(Boolean).join(' + ').toUpperCase():'TREE ROOT / NO PREREQUISITE';
  $('skill-path').textContent=path.length>5?'PATH: '+path.length+' NODES / '+cost+' ECHOES':path.length>1?'PATH: '+path.map(q=>q.name.toUpperCase()+' ('+skillCost(q)+')').join(' → '):'';
@@ -97,6 +100,7 @@ function designApplyNodes(){
  const both=s('drnHeavyPayload','drnLongshotArray');p.designSniperPower=1+g('drnSniperEnergy')+both;p.designSniperCycle=1-s('drnQuickShot','drnRapidAcquisition');p.drnRange*=1+g('drnLongSight');p.designOrbitPower=1+g('drnWallEnergy')+both;p.designMicroPower=1;p.designOrbitRadius=1+g('drnOrbitRadius');p.drnCooldown*=1-g('drnDeployAgain');
  p.pathDamage*=1+s('clrRuptureEnergy','clrReleaseEnergy','clrPressureGain');p.designShieldPressure=1+s('clrShieldPressure','clrFractureGain');p.pathRange*=1+s('clrLongRupture','clrFarRupture','clrBroadFront');p.pathWidth*=1+s('clrWideRupture','clrBroadFront');p.pathCooldown*=1-g('clrReadyRupture');
  p.cardChoices=3+g('utilityPossibility');p.rerolls=g('utilityRevision');p.banishes=g('utilityErasure');p.max*=1+s('utilityVitalFrame','utilityReinforcedFrame');p.regen+=g('utilityRecoveryCycle');p.armor+=g('utilityPlatedFrame');p.xpBonus*=1+s('utilityAssimilationReserve','utilityExperienceReserve');p.magnet*=1+g('utilityCollectionReach');p.collectionBase=p.magnet;p.baseMoveSpeed*=1+g('utilityLightFrame');p.luck*=1+g('utilityForesight');p.hp=p.max;
+ p.secondWindUsed=false;slcSeams.length=0;swpScorch.length=0; // T25b once-per-run and per-run effect state
 }
 
 
