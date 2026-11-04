@@ -103,9 +103,9 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
-Block: docs-only design review Q1–72 (Tyler, Nov 3).
+Block: docs-only design review Q1–78 (Tyler, Nov 3).
 Branch: gpt/design-decisions-nov3; main base ecfeecf.
-Done: Q67–72 OVR collapse/front and SWP dome-contact approvals saved; no gameplay/card/art changes.
-Next: continue Q73–78 on Surge/NVN resource rules; preserve all holds and newer main artillery decisions.
-Checks: static docs scope/content/ancestry only; branch-current smoke NOT RUN; PR #20 stays draft.
-Blockers: local git metadata writes denied; GitHub connector used; executable validation remains separate.
+Done: Surge/drain/minimum, NAM allocation and CLR-excluded regeneration saved; Q76 literal EXP direction retained.
+Next: Q79 clarify +100% EXP scope/duration; then remaining Hierarch details; preserve all holds.
+Checks: static Markdown/content/ancestry only; branch-current smoke NOT RUN; PR #20 remains draft.
+Blockers: Q76 scope not selected; executable validation separate; local git metadata writes denied.

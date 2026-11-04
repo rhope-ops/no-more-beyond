@@ -1,7 +1,7 @@
 # Design decisions — November 3, 2026
 
 Owner: Tyler. Branch: gpt/design-decisions-nov3. Docs-only checkpoint; no game/card/editor/art/audio/deploy/version changes.
-Source: this session's numbered questions 1–72. Explicit later clarifications supersede earlier selections and assistant interpretations.
+Source: this session's numbered questions 1–78. Explicit later clarifications supersede earlier selections and assistant interpretations.
 Status: APPROVED design, not a claim of implementation. Numeric card values remain Card Editor-owned.
 
 ## Latest decisions by system
@@ -53,7 +53,7 @@ Status: APPROVED design, not a claim of implementation. Numeric card values rema
 - Existing simulation-clock rule retained. Critical location/style review remains partial; do not promote proposed locations to approvals.
 - Readiness text only on restored NVN affordability making ability usable, not cooldown-only recovery. Precise delayed-ready edge case OPEN.
 - Mixed coordination exact copy ANOMALY: ABBERANT SWARM (preserve Tyler's spelling).
-- Reactor Surge remains, now reduces skill NVN costs by 50% instead of doubling manual recharge. Existing duration retained; stacking/order/DRN drain coverage OPEN.
+- Reactor Surge remains, now reduces skill NVN costs by 50% instead of doubling manual recharge. Existing duration retained; Q73–75 below resolve stacking/order/DRN drain coverage; exact positive minimum/rounding OPEN.
 - Alert #2 INSERTION: SUCCESSFUL; new line ORDER: INVESTIGATE 1 simulation second later.
 - Alert #10 ANOMALY: INDIVISIBLE-CLASS; new line INTELLIGENCE: {percentage} 1 simulation second later.
 - #11 SIGNAL: LOST; restored reference, defeat-screen location retained unless separately changed.
@@ -81,9 +81,18 @@ Status: APPROVED design, not a claim of implementation. Numeric card values rema
 - Q72 B: descending SWP missiles collide with the surface of a three-dimensional OVR dome, potentially before reaching the ground. Do not use only projected ground-position/footprint contact. Exact dome dimensions and missile collision geometry remain OPEN.
 - Preserve Indivisible immunity, baseline no-knockback collapse, duration/cooldown normalization HOLD and all earlier launch/return restrictions. These are design approvals only.
 
+### Reactor Surge, collection upgrade and NVN accounting (Q73–78)
+- Q73 A: Reactor Surge's 50% discount includes DRN ongoing drain, including an already-active perimeter, as well as activation fees.
+- Q74 A: multiply the remaining cost after other reductions by 0.5. An existing 20% reduction plus Surge gives 60% total reduction, not 70%.
+- Q75 A: paid skills retain a positive minimum cost; exact minimum and rounding remain OPEN. No minimum is imposed on expressly free base/passive actions by this decision.
+- Q76 write-in, verbatim: "increase experience gained by 100% once that upgrade is unlocked". Context: Magnet disposition after arena-wide Acquisition. This supersedes simply removing Magnet without a replacement benefit. Whether the +100% EXP is a replacement pickup buff or a benefit of the upgrade itself, duration, affected EXP and existing-pickup handling remain OPEN; no permanent bonus or timed value inferred. Clarify at Q79.
+- Q77 A: if two NAM cores exhaust a shared reserve, distribute final fuel proportionally to their extraction rates; no duplicate credit.
+- Q78 conditional yes: regenerating elites/bosses can recreate siphoned external NVN up to their original spawn reserve, recording it as generated fuel; CLR-destroyed NVN does NOT regenerate and reduces the recoverable ceiling. Retain existing eligibility/delays and no regeneration while siphoned; ordinary non-regenerating units gain no new regeneration.
+- These are documentation approvals, not implementation; duration/cooldown and progression holds remain.
+
 ## Remaining work / next batch
-- Continue unresolved design questions in batches of 5–7 with 2–3 solutions + write-in/defer; resume at Q73; do not repeat settled Q1–72.
-- OVR collapse/front/dome numeric tuning remains OPEN; existing-held duration/cooldown normalization (do not reopen unless Tyler chooses), NVN cost/recovery balance and Surge cost-order/drain scope; ordinary rarity offsets/repeatables; permanent progression architecture explicitly held; biome selection/gameplay; remaining learning/defense tuning.
+- Continue unresolved design questions in batches of 5–7 with 2–3 solutions + write-in/defer; resume at Q79 (Q76 scope clarification); do not repeat settled Q1–78 choices.
+- OVR collapse/front/dome numeric tuning remains OPEN; existing-held duration/cooldown normalization (do not reopen unless Tyler chooses), NVN cost/recovery balance, exact positive minimum/rounding and Q76 EXP-benefit scope; ordinary rarity offsets/repeatables; permanent progression architecture explicitly held; biome selection/gameplay; remaining learning/defense tuning.
 - Honor newer main artillery decisions (O-34 superseded): never restore old 9–12 hard cap or removed ring cap. Refresh current main before any next edits.
 - Opening alerts 40/41 suspended; music/art/Card Editor remain Claude's lane. No game/card/editor/deploy changes authorized by this docs session.
 - Inspect O-40 reconciliation, O-17, O-25 real-device work, editor-only O-07/O-08/O-46/O-47 separately; do not treat tests/editor work as unanswered design percentages.

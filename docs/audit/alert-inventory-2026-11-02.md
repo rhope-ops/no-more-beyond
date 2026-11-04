@@ -1,6 +1,6 @@
 # Alert inventory — current review November 3, 2026
 
-Current approvals: Tyler's Nov 2 review plus Nov 3 Q1–66 and ID-specific corrections, stored in docs/tasks/design-decisions-nov3.md.
+Current approvals: Tyler's Nov 2 review plus Nov 3 Q1–78 and ID-specific corrections, stored in docs/tasks/design-decisions-nov3.md.
 Source main snapshot for this checkpoint: ecfeecf79519992355b68fa101f00e060296fc72. This is approved design, not runtime validation.
 Stable IDs retained: 1–54. New IDs 51 SWP failure, 52 mixed swarm, 53 ORDER, 54 INTELLIGENCE.
 Question numbers in chat are NOT alert IDs. Retired IDs absent from active view. #43 is cadence policy for #29, not a separate message.
@@ -76,8 +76,8 @@ Rows explicitly marked PROPOSED retain unresolved location/classification; no au
 | 22 | SURGE: FAILSAFE | Left | Existing failsafe event. |
 | 17 | SURGE: VIT | Left | Mending pickup. |
 | 18 | SURGE: DMG | Left | Overcharge pickup. |
-| 19 | SURGE: ACQ | Left | Collection pickup; remove after arena-wide Acquisition. |
-| 20 | SURGE: NVN | Left | Reactor Surge: skill NVN costs -50%, replaces recharge effect. |
+| 19 | SURGE: ACQ | Left | Collection pickup; Q76 supersedes simple retirement after arena-wide Acquisition with +100% EXP direction. Pickup-buff versus upgrade-wide scope, duration and revised copy OPEN; clarify Q79. |
+| 20 | SURGE: NVN | Left | Reactor Surge: activation costs and DRN ongoing drain -50%, including active perimeter; multiply remaining cost by 0.5, positive minimum (value OPEN). Replaces recharge effect. |
 
 ## Acquisition, readiness and blocked input
 

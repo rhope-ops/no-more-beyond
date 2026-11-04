@@ -1,5 +1,9 @@
 # Design document changelog
 
+## November 3, 2026: design review Q73–78 — Surge and NVN accounting
+
+[APPROVED — Tyler; docs only] Surge halves remaining activation costs and ongoing DRN drain, including active perimeter; retain positive minimum for paid skills, exact value/rounding OPEN. Shared NAM depletion divides final fuel proportionally to extraction rates. Eligible elites/bosses regenerate siphoned external NVN, never CLR-destroyed fuel; record replenishment as generated fuel. Q76 write-in requests +100% EXP after arena-wide Acquisition instead of simple Magnet retirement; pickup-versus-upgrade scope/duration remain explicitly unresolved for Q79. All holds preserved. No gameplay/card/art/audio/version changes; smoke NOT RUN, PR draft.
+
 ## November 3, 2026: design review Q67–72 — OVR collapse and SWP dome contact
 
 [APPROVED — Tyler; docs only] Collapse affects the full disk with uniform damage, back-loaded channel-time growth, an instant player-origin shockwave and an expanding front hitting each enemy once. Descending SWP missiles contact a three-dimensional OVR dome; their normal contact blast is clipped outside and replaces ground impact. No second instant collapse hit inferred. Exact curves/front timing/dome geometry remain OPEN; duration/cooldown and progression holds preserved. Decision ledger and continuation handoff advance to Q73. No gameplay/card/art/audio/version changes; runtime smoke NOT RUN, PR remains draft.
