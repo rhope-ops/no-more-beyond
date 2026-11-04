@@ -105,6 +105,8 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
+**Update 2026-11-04 (Claude Code, merge 3):** Merged #44 (T16 SWP missile port, `50c4e57`): smoke PASS, SWP contracts 27/27. Falling SWP missiles are now exempt from the OVR bubble (D12). Next per `docs/tasks/master-plan.md`: GPT T12, DESIGN T18 (also T21, T28), CLAUDE-ONLY T24, TYLER T01/T06; no CC task ready (T20 waits on T12–T14).
+
 **Update 2026-11-04 (Claude Code, merges 2):** Merged #36 (T08e evidence) and #37 (T27 SWP missile artillery, with review fixes: neutral overlays, smoke SWP retry). Open for Tyler: D11 in `docs/tasks/master-plan.md` (confirm GPT-recorded T27/O-41–44 approvals); then T28 updates design.md and the stale CLAUDE.md SWP hard constraint.
 
 **Update 2026-11-04 (Claude Code, merges):** Merged #35 (T17), #27 → #20 (T03a/T03, design decisions Q1–119 now on main), #26 (T04), #30 (T05), #33 (T09); smoke PASS, equiv EQUIVALENT `345df92156a212f6` on each code PR. Response contracts updated for D5 door timing (58/58 PASS). Open: #32 (T07 draft), #36 (T08 evidence), #37 (T27). Next per `docs/tasks/master-plan.md`.
