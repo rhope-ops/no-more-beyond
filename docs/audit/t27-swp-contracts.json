@@ -1,0 +1,141 @@
+{
+  "working": {
+    "phases": {
+      "approved-conventional-baseline": {
+        "pass": true,
+        "evidence": true
+      },
+      "default-click-not-release-and-immediate-minimum-confirm": {
+        "pass": true,
+        "evidence": {
+          "nvn": 0,
+          "energy": 0
+        }
+      },
+      "rmb-cancel-is-not-a-new-swp": {
+        "pass": true,
+        "evidence": true
+      },
+      "other-weapon-cancel-is-not-a-swp": {
+        "pass": true,
+        "evidence": true
+      },
+      "primary-trigger-prevents-rmb-start": {
+        "pass": true,
+        "evidence": true
+      },
+      "range-clamp-shows-legal-centre": {
+        "pass": true,
+        "evidence": 600
+      },
+      "resize-fixed-centre-fixed-count-free-cost": {
+        "pass": true,
+        "evidence": true
+      },
+      "camera-motion-alone-cannot-resize": {
+        "pass": true,
+        "evidence": true
+      },
+      "polygon-side-density-order": {
+        "pass": true,
+        "evidence": [
+          8,
+          12,
+          16,
+          24,
+          32,
+          48
+        ]
+      },
+      "uniform-polygon-area-not-circle-or-edge": {
+        "pass": true,
+        "evidence": {
+          "counts": [
+            7387,
+            7557,
+            7574,
+            7474,
+            7427,
+            7560,
+            7512,
+            7509
+          ],
+          "radial": 0.450443
+        }
+      },
+      "polygon-arena-intersection-exact": {
+        "pass": true,
+        "evidence": true
+      },
+      "wholly-outside-reject-retains-aim-and-payment": {
+        "pass": true,
+        "evidence": true
+      },
+      "partial-arena-samples-not-redistributed-or-refunded": {
+        "pass": true,
+        "evidence": {
+          "waste": 8
+        }
+      },
+      "one-simulation-second-delay-full-overlap-no-second-hit": {
+        "pass": true,
+        "evidence": {
+          "damage": 960
+        }
+      },
+      "real-world-update-recovers-cooldown-after-nine-simulation-seconds": {
+        "pass": true,
+        "evidence": 100
+      },
+      "aim-slowdown-applies-to-airborne-missiles": {
+        "pass": true,
+        "evidence": 0.005
+      },
+      "no-auto-enemy-attack-even-with-legacy-automation": {
+        "pass": true,
+        "evidence": true
+      },
+      "legacy-offers-held-but-acquisition-available": {
+        "pass": true,
+        "evidence": true
+      },
+      "rank-growth-does-not-change-footprint-count-or-capacity": {
+        "pass": true,
+        "evidence": true
+      },
+      "hold-release-is-optional-and-persistent": {
+        "pass": true,
+        "evidence": true
+      },
+      "pause-and-blur-cancellation-needs-fresh-aim": {
+        "pass": true,
+        "evidence": true
+      },
+      "pool-admission-all-or-nothing": {
+        "pass": true,
+        "evidence": true
+      },
+      "restart-recycles-and-clears-missile-state": {
+        "pass": true,
+        "evidence": true
+      },
+      "no-new-swp-during-ovr-even-if-aim-was-already-open": {
+        "pass": true,
+        "evidence": true
+      },
+      "descending-missile-contacts-3d-dome-before-ground-and-clips-interior": {
+        "pass": true,
+        "evidence": {
+          "contactAt": 0.927,
+          "height": 11.140833
+        }
+      },
+      "ground-blast-outside-dome-cannot-spill-into-interior": {
+        "pass": true,
+        "evidence": true
+      }
+    },
+    "errors": [],
+    "digest": "abdf3d27d5161172"
+  }
+}

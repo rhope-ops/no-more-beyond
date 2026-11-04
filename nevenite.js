@@ -14,7 +14,7 @@ function nvnDeposit(x,y,value){if(value<=0)return;const key=Math.floor(x/48)*655
  if(g){g.value+=value;return;}g=nvnPool.pop()||{};Object.assign(g,{x,y,value,key,attract:false});nvnLoot.push(g);nvnCells.set(key,g);
 }
 function nvnCooldown(key){return key==='SWP'?Math.max(0,100-laserEnergy)/100*p.sweepCooldown:key==='SLC'?((p.sliceCharges||0)>0?0:p.sliceRecharge||p.dash):key==='NAM'?p.nabCd:key==='DRN'?p.drnCd:p.pathCd;}
-function nvnUsable(key){return hasWeapon(key)&&nvnCooldown(key)<=.00001&&nvnCan(key)&&(key!=='NAM'||namCores.length<SIEGE.coreLimit);}
+function nvnUsable(key){return hasWeapon(key)&&nvnCooldown(key)<=.00001&&nvnCan(key)&&(key!=='SWP'||!liveOVR.active)&&(key!=='NAM'||namCores.length<SIEGE.coreLimit);}
 function nvnUpdate(dt){
  if(!p||state!=='play'||drop>0)return;const ui=dt/Math.max(.001,timeScale());nvnFailure=Math.max(0,nvnFailure-ui);
  const C=GAME.permanentNodes.utility.collection,speed=(C.nvnBaseSpeed+(p.arenaCollection?C.nvnArenaBonus:0))*(designNode('utilityCrystalTransit')?C.transitMultiplier:1);

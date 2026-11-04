@@ -31,6 +31,8 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 
 ## Plan and progress
 
+- [x] T27 conventional SWP implementation: 26 stable missile/input/pool/OVR contracts; 58 response contracts; smoke; unaffected weapons and saved SWP IDs exactly match main16d74be (`f944cf7152496fe7`). Performance/review evidence follows in `docs/tasks/t27-swp-missiles.md`; no full legacy-SWP equivalence claim.
+
 - [x] Draw-lag task 3 implementation/checks: private pooled math cache, shared empty sound options and deferred ordinary linked-unit position writes preserve exact state. Smoke, b02e42c equivalence, 58 contracts, strict graph/cache traces and both required 3-pair matrices pass their assertions. Isolated mixed CPU -21.2%; canonical mixed sim +8.6% remains unresolved, with no whole-game speedup claim. Evidence: `docs/audit/frame-spikes-performance.md`.
 
 - [x] Draw-lag task 2: six minus-one arsenal scenes, real owned-weapon metadata, bounded asynchronous optional swarm GPU queries and separate HUD CPU reporting. Ownership/lifecycle tests, smoke/equivalence/draw and three mixed benchmark pairs checked; no weapon look changed. Evidence: `docs/audit/frame-spikes.md`.

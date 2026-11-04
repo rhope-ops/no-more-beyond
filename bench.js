@@ -37,6 +37,8 @@
     { id: 'mixed-4000', enemies: 4000, fire: true, arsenal: true, mixed: true, label: '4,000 mixed families + elites, all weapons owned' },
   ];
   for(const code of ['BLK','SLC','SWP','NAM','DRN','CLR'])SCENARIOS.push({id:'arsenal-no-'+code.toLowerCase(),enemies:4000,fire:true,arsenal:true,excluded:code,label:'4,000 probes, all weapons minus '+(code==='BLK'?'BMR':code)});
+  SCENARIOS.push({id:'swp-4000',enemies:4000,fire:false,arsenal:true,swp:true,diagnostic:true,label:'4,000 probes, conventional SWP on readiness'},
+    {id:'swp-stress-4000',enemies:4000,fire:false,arsenal:true,swp:true,swpStress:true,diagnostic:true,label:'Diagnostic: 4,000 probes, SWP payload every frame, cooldown bypassed'});
   const WARMUP = 3, MEASURE = 15; // seconds
   // Measuring starts after WARMUP and once terrain has gone SETTLE seconds without a chunk bake (a zoomed-out view needs
   // more chunks than the load-time warm-up bakes; bakes inside the window inflate draw). Gives up waiting after SETTLE_MAX.
@@ -59,8 +61,8 @@
     cameraZoom = cameraTarget = z;
     if (typeof pressureCamera !== 'undefined') pressureCamera = z;
   }
-  const queue = wanted ? SCENARIOS.filter(s => s.id === wanted) : SCENARIOS.slice();
-  if (!queue.length) queue.push(...SCENARIOS); // unknown id: run them all rather than nothing
+  const queue = wanted ? SCENARIOS.filter(s => s.id === wanted) : SCENARIOS.filter(s=>!s.diagnostic);
+  if (!queue.length) queue.push(...SCENARIOS.filter(s=>!s.diagnostic)); // unknown id: run them all rather than nothing
   const results = [];
   let panel, panelText;
 
@@ -102,7 +104,7 @@
   function percentile(sorted, q) { return sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))]; }
 
   function setup(s) {
-    sound = false;
+    sound = false;s.swpCasts=0;s.swpPeak=0;
     swarmGpuTimer.enabled=true;resetSwarmGpuSamples();
     if (typeof developerPaused !== 'undefined' && developerPaused) toggleDeveloperPause();
     start();
@@ -138,6 +140,7 @@
     const t = performance.now() / 1000;    // sweep aim in a slow circle so shots hit varied targets
     mouse.x = W / 2 + Math.cos(t * 0.8) * 220; mouse.y = H / 2 + Math.sin(t * 0.8) * 160;
     mouse.down = s.fire && s.excluded!=='BLK';
+    if(s.swp){if(s.swpStress)laserEnergy=swpCapacity();if(laserEnergy>=swpCapacity()){const e={clientX:mouse.x,clientY:mouse.y};rightDown(e);if(laser){swpAim.radius=GAME.abilities.sweep.footMax;if(convergenceSweepVolley(true))s.swpCasts++;}}s.swpPeak=Math.max(s.swpPeak,swpMissiles.length);}
   }
 
   function run(s, done) {
@@ -167,6 +170,7 @@
         spikes: frameSpikeSnapshot(),
         gpuMs: swarmGpuSnapshot().ms, gpuTimer: swarmGpuSnapshot(),
         hudMs: typeof NMBHUD!=='undefined'&&NMBHUD.model?NMBHUD.model().ms:null,
+        swpCasts:s.swpCasts,swpPeak:s.swpPeak,swpStress:!!s.swpStress,
         weapons: RING_WEAPONS.filter(k=>hasWeapon(k)), excluded: s.excluded||null,
         probes: Math.round(avg(pop)), projectiles: bullets.length + hostile.length,
         renderer: typeof gpuSwarm !== 'undefined' && gpuSwarm && !gpuSwarm.isContextLost() ? 'WebGL2' : 'Canvas',

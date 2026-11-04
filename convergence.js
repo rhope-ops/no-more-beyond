@@ -1,7 +1,6 @@
 /* v29 / Convergence. Explicit cast provenance, finite drafts and formation counters. */
 function updateCastJobs(dt){
  // Steps run in the order the former wrapper layers ran.
- updateCastJobsBeforeDesign(dt);
  updateCastJobsBase(dt);
 }
 
@@ -52,8 +51,8 @@ function convergenceCards(){
  for(const [weapon,id,name,description] of MYTHIC_DEFS)RING_CARDS.push({id,key:id,weapon,name,nick:name,mythic:true,once:true,description});
  for(const [id,name,weapons,description] of HYBRID_DEFS)RING_CARDS.push({id,key:id,name,nick:name,weapons,hybrid:true,once:true,description});
  RING_CARDS.push({id:'swpPriority',key:'swpPriority',weapon:'SWP',name:'Priority Adjudication',nick:'SWP / PRIORITY',once:true,priority:true,description:'Add a separate automatic strike budget divided equally among the highest-health visible targets. Does not multiply with sweep count. Requires SWP Automation.'});
- for(const k of ['SWP','NAM','DRN','CLR'])WEAPON_INFO[k][2]=({SWP:'Hold RMB and point with a short drag; release a full-length orbital incision. The overlay shows its maximum path and width. Counters artillery formations.',NAM:'Hold Q to place a gravitational core. Release to capture a nearby clump and detonate its mass.',DRN:'Hold R to inspect your perimeter; release to deploy all drones as a moving laser wall. Counters encirclement.',CLR:'Double-click LMB and hold the second click to charge. Release a shield-breaking fan; BMR stops during charge.'})[k];
- WEAPON_INFO.SWP[1]='Hold RMB / point / release';
+ for(const k of ['SWP','NAM','DRN','CLR'])WEAPON_INFO[k][2]=({SWP:'Right-click to select a centre. Drag to resize; left-click launches 16 missiles. Right-click cancels. Larger footprints spread the same payload.',NAM:'Hold Q to place a gravitational core. Release to capture a nearby clump and detonate its mass.',DRN:'Hold R to inspect your perimeter; release to deploy all drones as a moving laser wall. Counters encirclement.',CLR:'Double-click LMB and hold the second click to charge. Release a shield-breaking fan; BMR stops during charge.'})[k];
+ WEAPON_INFO.SWP[1]='RMB AIM / DRAG / LMB FIRE';
  for(const u of RING_CARDS)if(u.unlock)u.description=WEAPON_INFO[u.weapon][2];
 }
 
@@ -70,7 +69,6 @@ function updateCastJobsBase(dt){
  for(let i=castJobs.length-1;i>=0;i--){const j=castJobs[i];j.delay-=dt;if(j.delay>0)continue;castJobs.splice(i,1);
   if(j.type==='circle')hitCircle(j.x,j.y,j.radius,j.damage,j.source);
   else if(j.type==='cone')hitCone(j.x,j.y,j.ux,j.uy,j.range,j.half,j.damage,'clr');
-  else if(j.type==='sweep')queueConvergenceSweep(j.a,j.b,j.auto,j.power||1,false);
   else if(j.type==='namRepeat')repeatConvergenceNAM(j);
   if(j.type==='cone'){if(ringPulses.length>=32)ringPulses.shift();ringPulses.push({...j,life:.38,duration:.38});}
   if(j.type==='circle')addAftermath('blast',j.x,j.y,0,0,j.radius,'#8dd4dc',.55);

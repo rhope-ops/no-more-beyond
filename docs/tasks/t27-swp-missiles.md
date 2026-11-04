@@ -78,6 +78,62 @@ node IDs remain intact. The old directional-preview hard constraint in CLAUDE.md
 and old orbital descriptions on main are superseded for T27 by these explicit
 instructions and the corrected PR27 ledger; Claude must update canonical copy.
 
-Q72 still leaves exact 3D OVR dome geometry open. Asked Tyler whether to reuse the
-existing visible bubble boundary with a matching hemisphere, or hold that piece.
-Do not select an unapproved radius/height while implementing independent work.
+Q72 resolved by Tyler: use the existing visible bubble boundary and matching
+hemispherical height. Descending contact replaces the ground impact and clips
+damage outside the OVR interior. No separate radius/height is introduced.
+
+## Implementation / owner handoffs
+
+`weapon-swp.js` replaces the live beam/path owner directly. It uses a bounded,
+reused missile/explosion pool under the existing 1,600 friendly-shot budget;
+whole salvos are admitted before readiness is consumed. Each missile samples a
+uniform-area point inside the selected regular polygon once. Outside samples
+are wasted, not rerolled. The centre is fixed; only actual pointer movement
+resizes it. The normal control is RMB click → drag → LMB; RMB cancels another
+weapon without falling through to SWP. Settings persists an optional hold/release
+mode. Pausing/blur cancels targeting. Flight and recharge use world simulation
+time; the approved offscreen return is 1 second. No passive enemy attack remains.
+
+Dome collision reuses the existing bubble boundary and its approved matching
+hemisphere; contact occurs at positive height, replaces ground damage, and clips
+interior recipients. Ground blasts outside the dome also cannot spill inside.
+The same missile object owns its terminal explosion, preventing a second hit.
+
+Tuner defaults provide cyan/white cores, trails, cached glow and expanding flash
+rings. The approved polygon/radius overlay replaces the tuner's circle and does
+not reveal individual impact samples. Visual foot90/flight.7/blast12 are recorded
+as presentation reference; actual footprint45–180, blast12 and return1 s come
+from Tyler's gameplay approval. T16 still owns missile-body art proposals.
+
+Claude follow-up (no cross-lane files edited):
+- Update canonical design.md/CLAUDE.md and Card Editor acquisition copy to the
+  approved controls, fixed payload and numeric baseline. Main's old directional
+  hard constraint and orbital card claims are superseded by Tyler's instructions.
+- T24/T25 provide the enhanced activation unlock; cost25, damage×2 and blast18
+  remain approved but inactive here. No guessed node grant or save migration.
+- Author compatible missile upgrades, blast-growth values and replacements for
+  orbital paths/recasts/Automation/transformation/hybrid offers. All SWP upgrade
+  offers are held; acquisition remains available with accurate runtime help.
+  Definitions and permanent node ownership are retained. Existing plain damage
+  and recovery bonuses still apply; obsolete path/range/trace behavior does not.
+- Passive counter-missiles stay pending their unlock/card allowance/recovery
+  values; none were invented from the visual tuner. This rollout is the approved
+  conventional active salvo, not a claim that the future card system is built.
+- O-41–44 DSH/SLC/tutorial/DRN answers above are recorded for their respective
+  owners; T27 does not implement those separate systems.
+
+## Validation
+
+- Baseline and final `python3 tools/smoke.py`: SMOKE PASS, all six weapons damage.
+- `python3 tests/hardening/run.py --scenario swp_contracts.js --repeat --json docs/audit/t27-swp-contracts.json`:
+  26 contracts pass twice, digest `abdf3d27d5161172`.
+- `python3 tests/response/run.py --json docs/audit/t27-response.json`: 58 pass.
+- `python3 tests/hardening/run.py --scenario swp_unaffected.js --ref 16d74be --repeat --json docs/audit/t27-unaffected.json`:
+  reference and working stable twice, identical `f944cf7152496fe7`. Tests real
+  BLK/SLC/NAM/DRN/CLR casts and saved SWP node IDs/investment. This is intentionally
+  scoped equivalence; the legacy SWP card/directional-cast oracle cannot remain
+  equivalent to a new missile weapon. Its obsolete fixture calls were updated.
+- Initial canonical BMR samples retained at `bench/results/t27-before-v54.json`
+  and `t27-after-v54.json`: 7.64→9.75 ms sim, 7.30→8.96 ms draw, zero terrain
+  bakes/errors. Alternating matrix and actual SWP profile pending; no speedup or
+  player-device FPS claim from these single observations.
