@@ -1,0 +1,81 @@
+{
+  "reference": "10fb74d",
+  "jobs": 1,
+  "viewport": "1280x720",
+  "startupAdapter": "existing tools/bench_pairs.py --once: queue 64, navigation timeout 120 s",
+  "sourceFingerprint": "f9620532a248be578a62021e97266d799b72b375585dc19a5100c39ded58f128",
+  "runs": [
+    {
+      "scenario": "bmr-4000",
+      "pair": 1,
+      "tree": "reference",
+      "exitCode": 0,
+      "files": [
+        "t14-bmr-4000-1-reference-v54.json"
+      ]
+    },
+    {
+      "scenario": "bmr-4000",
+      "pair": 1,
+      "tree": "working",
+      "exitCode": 0,
+      "files": [
+        "t14-bmr-4000-1-working-v54.json"
+      ]
+    },
+    {
+      "scenario": "bmr-4000",
+      "pair": 2,
+      "tree": "reference",
+      "exitCode": 0,
+      "files": [
+        "t14-bmr-4000-2-reference-v54.json"
+      ]
+    },
+    {
+      "scenario": "bmr-4000",
+      "pair": 2,
+      "tree": "working",
+      "exitCode": 0,
+      "files": [
+        "t14-bmr-4000-2-working-v54.json"
+      ]
+    },
+    {
+      "scenario": "bmr-4000",
+      "pair": 3,
+      "tree": "reference",
+      "exitCode": 0,
+      "files": [
+        "t14-bmr-4000-3-reference-v54.json"
+      ]
+    },
+    {
+      "scenario": "bmr-4000",
+      "pair": 3,
+      "tree": "working",
+      "exitCode": 0,
+      "files": [
+        "t14-bmr-4000-3-working-v54.json"
+      ]
+    },
+    {
+      "scenario": "mixed-4000",
+      "pair": 1,
+      "tree": "reference",
+      "exitCode": 0,
+      "files": [
+        "t14-mixed-4000-1-reference-v54.json"
+      ]
+    },
+    {
+      "scenario": "mixed-4000",
+      "pair": 1,
+      "tree": "working",
+      "exitCode": 0,
+      "files": [
+        "t14-mixed-4000-1-working-v54.json"
+      ]
+    }
+  ]
+}
