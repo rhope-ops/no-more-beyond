@@ -202,7 +202,7 @@ function drawOrbitalSweep(){
  ctx.setTransform(swpView.a,swpView.b,swpView.c,swpView.d,swpView.e,swpView.f);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=F.exhaust.glow;
  for(const m of swpMissiles){if(m.spent||m.bomblet||!m.seen||glows>=F.glowLimit)continue;const l=Math.hypot(m.sdx,m.sdy)||1,k=swpStamp.nose-1;ctx.drawImage(swpGlow,m.sx-m.sdx/l*k-5,m.sy-m.sdy/l*k-5,10,10);glows++;}
  ctx.globalCompositeOperation='source-over';
- for(const m of swpMissiles){if(!m.spent||m.wasted)continue;const x=ox+m.tx,y=oy+m.ty,t=m.age/F.blastLife,r=m.radius*(.4+.6*t);ctx.globalAlpha=(1-t)*F.glow;if(glows<F.glowLimit){ctx.drawImage(swpGlow,x-r*1.4,y-r*.8,r*2.8,r*1.6);glows++;}ctx.globalAlpha=(1-t)*F.overlay;ctx.strokeStyle=GAME.palette.sys;ctx.lineWidth=2/cameraZoom;ctx.beginPath();ctx.ellipse(x,y,r*1.225,r*.707,0,0,Math.PI*2);ctx.stroke();if(t<.35){ctx.globalAlpha=(1-t/.35)*F.glow;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(x,y,r*1.225,r*.707,0,0,Math.PI*2);ctx.fill();}}
+ let rings=0;for(const m of swpMissiles){if(!m.spent||m.wasted||m.bomblet&&rings++>=F.glowLimit)continue;const x=ox+m.tx,y=oy+m.ty,t=m.age/F.blastLife,r=m.radius*(.4+.6*t);ctx.globalAlpha=(1-t)*F.glow;if(glows<F.glowLimit){ctx.drawImage(swpGlow,x-r*1.4,y-r*.8,r*2.8,r*1.6);glows++;}ctx.globalAlpha=(1-t)*F.overlay;ctx.strokeStyle=GAME.palette.sys;ctx.lineWidth=2/cameraZoom;ctx.beginPath();ctx.ellipse(x,y,r*1.225,r*.707,0,0,Math.PI*2);ctx.stroke();if(t<.35){ctx.globalAlpha=(1-t/.35)*F.glow;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(x,y,r*1.225,r*.707,0,0,Math.PI*2);ctx.fill();}}
  ctx.restore();
 }
 // Aim preview (Tyler, Nov 4): ghost missiles loop in real time along the arc onto random spots in the footprint,
