@@ -46,7 +46,7 @@ Claude (claude.ai, design):
 | T01 | Branch cleanup: delete 22 merged branches + `gpt/core-collapse-music` (list + command in `docs/audit/branch-cleanup-2026-11-04.md`); turn on "Automatically delete head branches" | TYLER | – | TODO |
 | T02 | Delete all GPT-made music (D4): `archive/music/` on main (89 MB) and branch `gpt/core-collapse-music` (in T01's command). `tests/music/runtime.test.mjs` reads GPT's Core Collapse manifest and audio as its engine fixture, so first rebuild the fixture from a Claude track (Perihelion or Claude's Core Collapse r2) and keep all 24 tests passing; then delete the folder and its references (`data/music/index.json` note) | CC | – | DONE (PR below) |
 | T03 | Review PR #20 (GPT's Q1–119 design decisions): run branch smoke, merge into main | CC | T03a | BLOCKED: removes approved Hierarch rules without a ledger entry; see `docs/audit/pr20-review.md` |
-| T03a | PR #20 removal map: for each of the 41 removed design.md lines in `docs/audit/pr20-review.md`, cite the superseding ledger entry or restore the rule; merge main into the branch; table in the PR description | GPT | – | ACTIVE gpt/T03a-removal-map |
+| T03a | PR #20 removal map: for each of the 41 removed design.md lines in `docs/audit/pr20-review.md`, cite the superseding ledger entry or restore the rule; merge main into the branch; table in the PR description | GPT | – | REVIEW https://github.com/Duxalian/no-more-beyond/pull/27 |
 | T04 | Bench validity fixes | GPT | – | REVIEW https://github.com/Duxalian/no-more-beyond/pull/26 |
 | T05 | Layer A/B flags for the compositor regression | GPT | ~T04 | TODO |
 | T06 | Tyler runs T05 flags (Shift+B per flag) + one Chrome trace; Claude names the cause and writes the fix brief | TYLER | T05 | TODO |
@@ -168,6 +168,7 @@ Decided 2026-11-04 (carry into `docs/design.md` in T08 / T18):
 Open: none.
 
 ## Log
+- 2026-11-03 CT T03a REVIEW [PR #27](https://github.com/Duxalian/no-more-beyond/pull/27), targeting PR #20's branch: all 41 removals mapped; unsuperseded Hierarch/DRN/NAM rules restored, later decisions retained; smoke + static checks PASS. Merge #27 into #20 before T03 review; no design values chosen. T04 carried REVIEW #26 (already open). Next GPT T05, CC T10, TYLER T01; DESIGN waits on T03.
 - 2026-11-04 T03 BLOCKED (Claude Code): PR #20 drops Nov 2 [APPROVED] Hierarch rules (damage-reduction table, intelligence radius boost, baseline command rule, higher-difficulty direction, berserk on Hierarch death) with no ledger entry; 41 removed lines lack an exact match. Not merged. Added T03a for GPT. T08, T21 and T24 wait on T03.
 - 2026-11-04 T02 DONE (Claude Code): deleted `archive/music/` (89 MB, 349 files: GPT tracks, auditions, workshop, music lab, builders). The engine test now uses a silent 7-layer x 4-section fixture built by `tests/music/build_fixture.py` (662 KiB, same layer mix config and section lengths; no music). `tests/music/runtime.test.mjs` 24/24 pass before and after; smoke PASS. References updated in `data/music/index.json`, design.md §14, `docs/music/claude-tracks.md`. Branch `gpt/core-collapse-music` is in T01's delete command (Tyler). Next CC task: T03.
 - 2026-11-04 Added T24–T26 (node tree overhaul, Echo economy), CLAUDE-ONLY per Tyler.
