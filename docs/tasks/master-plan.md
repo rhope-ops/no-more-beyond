@@ -42,8 +42,8 @@ Claude (claude.ai, design):
 
 | ID | Task | Lane | Needs | Status |
 |---|---|---|---|---|
-| T01 | Branch cleanup: delete 22 merged branches (list + command in `docs/audit/branch-cleanup-2026-11-04.md`); turn on "Automatically delete head branches" | TYLER | – | TODO |
-| T02 | Decide `gpt/core-collapse-music` (11 unmerged commits, 416 files: modular music engine + Core Collapse/Jovian/Indivisible auditions): merge, cherry-pick audio only, or archive and delete | TYLER | – | WAIT-TYLER |
+| T01 | Branch cleanup: delete 22 merged branches + `gpt/core-collapse-music` (list + command in `docs/audit/branch-cleanup-2026-11-04.md`); turn on "Automatically delete head branches" | TYLER | – | TODO |
+| T02 | Delete all GPT-made music (D4): `archive/music/` on main (89 MB) and branch `gpt/core-collapse-music` (in T01's command). `tests/music/runtime.test.mjs` reads GPT's Core Collapse manifest and audio as its engine fixture, so first rebuild the fixture from a Claude track (Perihelion or Claude's Core Collapse r2) and keep all 24 tests passing; then delete the folder and its references (`data/music/index.json` note) | CC | – | TODO |
 | T03 | Review PR #20 (GPT's Q1–119 design decisions): run branch smoke, merge into main | CC | – | TODO |
 | T04 | Bench validity fixes | GPT | – | TODO |
 | T05 | Layer A/B flags for the compositor regression | GPT | ~T04 | TODO |
@@ -89,7 +89,7 @@ Define "Normal" in design.md (no difficulty modes exist yet; Normal = the baseli
 - Spawn curve first 3 minutes: enemies/s and Torrent share by minute. Target from §2: competent play reaches LVL 2–4 in the first minute. Start from the current curve, measured by auto-play, and cut the early Torrent rate; first Torrent group not before ~1:30 (proposal).
 - Torrents: desired distance band from the player (proposal: 0.8–1.0 × artillery range), artillery range increase (proposal: ×1.6), retreat speed vs player speed (proposal: 0.9× so they can be caught), keep "within the swarm" rule from §11.
 - Barrage cooldown: 10 s at intelligence 0 → 8 s at intelligence 1 on Normal (`GAME.world.artillery.interval` is 4.6 s today); higher difficulties later lower the floor.
-- NVN: per-kill value ×0.1 (Tyler); see Decision D1 below on costs.
+- NVN: per-kill value 1 → 0.5 (D1); costs unchanged; set the lower drop rate so a typical first 3 minutes affords a regular but judicious number of casts (state the count).
 - Pickups: homing speed curve (T09).
 - Vagueness review: list every [APPROVED] rule without a number or with conflicting text (after PR #20), batch the questions for Tyler.
 
@@ -104,9 +104,9 @@ Files: `nevenite.js` (`nvnUpdate`), `relic.js` (`updateRelicLoot`, EXP), `GAME.p
 
 ### T12 NVN economy (GPT; values from T08 and Decision D1)
 `nevenite.js`, `GAME.response.nvn` (`internal:1` etc.), `GAME.nevenite`.
-- Ordinary per-kill NVN 1 → 0.1; elite/boss/external values per D1.
+- Ordinary per-kill NVN 1 → 0.5 (D1); elite/boss/external values ×0.5 unless T08 says otherwise; costs unchanged.
 - Lower drop rate per T08.
-- Each pickup decays 10 s after it drops (`GAME.nevenite.lifetime`). Merged pickups keep the older timer (proposal; see D2). Visual: pulse/shimmer whose rate rises from ~1 Hz to ~6 Hz over the last 60% of life, then fades. EXP does not decay.
+- Each pickup decays 10 s after it drops (`GAME.nevenite.lifetime`). Merging (D2): today `nvnDeposit` merges every new drop into any pickup in the same 48 px cell, so pickups keep merging over time. Change it so merging happens only once, at drop time, when several kills land in a small area in the same moment (a multikill); the merged pickup has one timer. A drop never merges into an existing pickup later. Visual: pulse/shimmer whose rate rises from ~1 Hz to ~6 Hz over the last 60% of life, then fades. EXP does not decay.
 Done: tests for decay, merge timer, collection still conserving value; bench unchanged (pickups are bounded by `lootLimit`).
 
 ### T13 Early curve + Torrent spawn (GPT; values from T08)
@@ -125,7 +125,7 @@ Add a tuner proposal: small missiles with a readable body (nose, fins), a short 
 Tuner proposal, then port: (1) remove the falling rocks during emergence (left over from top-spawning); (2) smoke/debris at the base while emerging, stopping when fully emerged (pooled particles, capped); (3) a visible seam down the arch that slices open like a door before enemies start to spawn; spawn begins at the base. Approve, port, profile.
 
 ### T18 DAB spec (DESIGN)
-Directed Antimatter Blast: costs 90 NVN; wide, long-range energy blast; tremendous damage; **does not penetrate NVN shields** (blocked by them). Write §6 entry with: activation (proposal: manual, aim with Chrono like SLC/SWP, release fires), width/range/damage/cooldown initial values relative to CLR and SWP, interaction with Rampart, Interdict, Hierarch links, bosses, and how "doesn't penetrate" works (blast stops at the first NVN shield hit, or passes but deals 0 to shielded targets — D3). Tuner item with a proposed visual (antimatter: inverted/dark core with bright rim, not red, which is reserved for enemies) and initial settings. Draft-pool placement: new weapon acquisition card, paths, Legendaries later in T22.
+Directed Antimatter Blast: costs 90 NVN; wide, long-range energy blast; tremendous damage; **does not penetrate NVN shields** (blocked by them). Write §6 entry with: activation (proposal: manual, aim with Chrono like SLC/SWP, release fires), width/range/damage/cooldown initial values relative to CLR and SWP, interaction with Rampart, Interdict, Hierarch links, bosses, and NVN shields (D3): the blast passes through; shielded enemies take no damage; upgrades (T22 cards) add damage to shields. Tuner item with a proposed visual (antimatter: inverted/dark core with bright rim, not red, which is reserved for enemies) and initial settings. Draft-pool placement: new weapon acquisition card, paths, Legendaries later in T22.
 
 ### T20 Deploy v55 (CC)
 Bump `GAME.version`, cache-busters, publish per AGENTS.md, load the published set, 0 console errors. Tyler playtests + Shift+B.
@@ -138,10 +138,14 @@ Card sync first. Then review every card against design.md (paths, Legendaries pe
 
 ## Decisions for Tyler
 
-- **D1 NVN costs vs the ×0.1 value.** Costs are SLC 30, CLR 50, NAM 75, OVR 100, DAB 90, and the approved economy starts at 0 NVN. At 0.1 per ordinary kill, one SLC needs 300 ordinary kills and DAB 900, before the lower drop rate. Options: (a) keep costs, scarcity is the goal (skills become rare); (b) scale costs and capacity ×0.1 too (SLC 3, DAB 9, capacity 10), same feel as now but fewer pickups on screen; (c) keep costs, keep elite/boss/external NVN at today's values so NVN comes mainly from elites and siphoning. Needed by T08.
-- **D2 Merged NVN pickups and decay:** merged pickup keeps the older timer (simple, can't be refreshed by farming), the newer timer, or a value-weighted mix?
-- **D3 DAB vs NVN shields:** the blast stops at the first shield it meets, or passes through and shielded enemies take 0?
-- **D4 T02** core-collapse-music branch: merge, cherry-pick, or archive.
+Decided 2026-11-04 (carry into `docs/design.md` in T08 / T18):
+- **D1** NVN per ordinary kill 1 → **0.5** (not 0.1). Costs stay SLC 30, CLR 50, NAM 75, OVR 100, DAB 90. At 0.5, one SLC = 60 ordinary kills, DAB = 180, before the lower drop rate.
+- **D2** NVN pickups merge **only once, when a multikill happens in a small area**; the merged pickup has one timer. No later merging.
+- **D3** DAB **passes through** NVN shields; shielded enemies take **no damage**; upgrades add damage to shields.
+- **D4** All GPT-made music is **deleted, not archived** (T02).
+
+Open: none.
 
 ## Log
+- 2026-11-04 Tyler decided D1–D4 (above). T02 moved to CC.
 - 2026-11-04 Plan written (Claude Code). Bench v54 analysis: `docs/audit/bench-v54-device.md`. Branch cleanup list prepared (push --delete blocked from cloud sessions).
