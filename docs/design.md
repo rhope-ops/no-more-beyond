@@ -398,7 +398,7 @@ This supersedes the unconditional shield-bypass description, but the precise mig
 | Cycle | 9 s |
 
 ## 7. OVR, Overdrive Time Dilation [APPROVED redesign; not implemented]
-Acquired through an in-run card; its HUD remains hidden until acquisition. Eligibility, rarity and all card values remain O-14. OVR uses a separate dilation curve from aiming, starting near 99% slowdown and returning toward normal. Player movement gains a corresponding relative speed advantage that diminishes as simulation speed returns. **[APPROVED — Tyler, Nov 2]** Aimed abilities cannot be used during OVR until an Omniversal upgrade unlocks that interaction. **[APPROVED — Tyler, Nov 2]** Once unlocked, aiming uses the normal 0.5% simulation speed. The OVR countdown proceeds at simulation speed during aiming, so it advances at 0.5% of normal pace; the duration value is not increased, though expiry takes longer in real time. **[APPROVED — Tyler, Nov 2]** Outside aiming, the OVR countdown advances in real time: one countdown second per real second, independent of its world slowdown. Duration-upgrade/cooldown normalization remains [OPEN O-50].
+Acquired through an in-run card; its HUD remains hidden until acquisition. **[APPROVED — Tyler, Nov 4, T24 D14/D15]** The card is eligible in drafts only after the utility root node Overdrive (§9) is bought; the node does not grant OVR by itself. Eligibility, rarity and all card values remain O-14. OVR uses a separate dilation curve from aiming, starting near 99% slowdown and returning toward normal. Player movement gains a corresponding relative speed advantage that diminishes as simulation speed returns. **[APPROVED — Tyler, Nov 2]** Aimed abilities cannot be used during OVR until an Omniversal upgrade unlocks that interaction. **[APPROVED — Tyler, Nov 2]** Once unlocked, aiming uses the normal 0.5% simulation speed. The OVR countdown proceeds at simulation speed during aiming, so it advances at 0.5% of normal pace; the duration value is not increased, though expiry takes longer in real time. **[APPROVED — Tyler, Nov 2]** Outside aiming, the OVR countdown advances in real time: one countdown second per real second, independent of its world slowdown. Duration-upgrade/cooldown normalization remains [OPEN O-50].
 
 **Resource and cooldown:** pay NVN once on activation, never continuously; later empty fuel does not shorten OVR. Enemy NVN drops on the ground for collection. OVR cannot reactivate until fully recharged. Pressing its activation key again ends it early. **[APPROVED — Tyler, Nov 2]** The provisional 2-second duration is a base, not a fixed maximum; duration/capacity upgrades may extend it. Exact editor-owned gains remain open. Retained provisional cooldown baseline: cooldown starts on ending and follows simulation time, `C(t) = 10 - 2.5t` seconds for `0 ≤ t ≤ 2`. Reduction caps at 5 seconds; full use gives a 5-second cooldown. Aiming therefore slows recharge. These replace three-times-duration recharge. Extension of active duration is approved, but cooldown normalization beyond the old 2-second baseline and the exact active-duration clock remain O-14/O-50; do not extrapolate new cooldown/card values.
 
@@ -451,6 +451,18 @@ Roll only among ordinary qualities at or above the authored minimum, retaining t
 > * Selecting an apex highlights the cheapest valid route.
 
 Full node roster: Appendix A. Values are initial and subject to the balance pass (O-12).
+
+### T24 tree overhaul [APPROVED — Tyler, Nov 4 (D13–D20); not implemented, build = T25]
+Every weapon's tree is a pyramid of three branches meeting at an Omniversal-tier capstone; a separate utility tree holds OVR's node. Preview: `previews/node-tree-t24.html`. T25 replaces the [BUILT] two-route tree above and Appendix A's legacy roster with this; until it ships, the [BUILT] tree describes the game.
+> * **Weapon pyramid (per weapon, 14 nodes):** root = the weapon's NVN activation (keeps the [APPROVED] first-node rule; SLC's root turns DSH into SLC). Three branches rise from the root: **PWR / GEN / AUX** (answers O-15: routes follow PWR / GEN / AUX, with the weapon-specific assignments of §5). Each branch is a chain of four nodes; tier 1 needs the root, each later tier needs the one below; tier 4 is the branch mastery. **The capstone needs all three masteries (D13).** One rank per node.
+> * **Capstone:** a permanent, run-defining effect on that weapon, active from the start of every run once bought. Distinct from in-run Mythic and Omniversal cards, which stay drafted per run with their card prerequisites (§5). **[PROVISIONAL — D16]** The six capstones in Appendix A are built as written; Tyler reviews them after playtesting.
+> * **Costs [APPROVED provisional — D17; income sized by T26]:** root 6, tiers 4 / 8 / 14 / 24, capstone 60. One branch 50; a full weapon 216; six weapons 1,296. Today: 110 per weapon, 660 for six (+96%).
+> * **Utility tree:** its own tab beside the weapons. **Root = Overdrive (10 Echoes, D14/D15):** buying it makes the OVR card eligible in drafts; it does not grant OVR, and OVR stays an in-run card per §7. Every utility node needs the root. Drafting (D1–D6), Survival (S1–S6) and Collection (C1–C6) keep their effects, costs, ranks and internal links. **Reserve (D18, new):** N1 Starting Reserve, N2 Passive Recovery, N3 Active Recovery (§4 permanent starting-reserve and recovery nodes; values provisional, Appendix A). **Utility capstone:** Second Wind (60; needs D6, S6, C6).
+> * **New nodes (D17 approved):** 6 NVN roots, 8 weapon nodes without a legacy source (SLC Lean Vector, Phase Arrival; SWP Second Rack, Fast Return, Wide Bracket; NAM Clean Burn; DRN Low Drain, Persistent Array), 6 capstones, Overdrive, Reserve N1–N3, Second Wind.
+> * **Mapping:** of 78 legacy weapon nodes, 75 keep their effect or are merged/remapped into a slot; 3 are removed as deprecated-Automation effects (SWP B3, SWP B6, DRN B5). Old apex effects become branch masteries (BMR Ricochet Lattice, SLC Return Vector, DRN Convergent Orbit → GEN 4; SWP Ion Trace → PWR 4 Scorch Trace; NAM Tidal Wake, CLR Pressure Lance → PWR 4). Merges sum the old values. SWP, NAM and DRN entries are remapped to the redesigned weapons (§6). Per-weapon tables: Appendix A and the preview.
+> * **Saves (D19):** on migration every permanent node, weapon and utility, is refunded in full (actual Echoes spent, including extra ranks) and the tree starts empty. No free nodes: SLC's root and the Overdrive root are bought again from the refund. This supersedes Q47 "existing saves retain SLC access" (Tyler: full refund).
+> * **DAB (D20):** gets its own pyramid in the same shape once T18 is approved; built with T25 if T18 is approved by then.
+> * **Still HELD:** the discovery Echo guarantee (Q45/Q48; it interacts with SLC's root cost and Starting Reserve), exact node values (balance pass, O-12), Echo income (T26).
 
 ## 10. World and Needles [BUILT]
 ### The Enclosing Machine
@@ -757,7 +769,7 @@ The only place an open question is written. Inline tags point here by ID.
 | O-12 | Weapon balance | Base values are pre-balance; DRN sniper damage is unset. One pass after all weapons and paths are implemented. |
 
 | O-14 | OVR | Once-per-activation cost, acquisition eligibility/rarity/values and duration upgrade gains remain open. [APPROVED] (Tyler, Nov 2): 2 seconds is upgradeable base duration, not a maximum. Define OVR-specific active clock and reconcile cooldown beyond the old 2-second/10-to-5-second provisional baseline, without inventing card values. |
-| O-15 | Permanent tree rework | The node tree needs serious reworking, including whether routes follow PWR / GEN / AUX. |
+| O-15 | Permanent tree rework | Structure resolved by T24 (Tyler, Nov 4: §9 "T24 tree overhaul", PWR / GEN / AUX branches). Open: capstone review after playtest (D16), node values (O-12), build (T25). |
 | O-16 | Needle roster tuning | APPROVED Nov 3: periodic refresh, advance notice; blend investment/recent damage. Cadence/weights/tie-breaks OPEN. |
 | O-17 | Enemy size | The player was specified as smaller than ordinary enemies; newer art direction says the smallest probes are about half the player's size. |
 | O-18 | Aura tuning | APPROVED: baseline 1/2/3, difficulty/aggression raises count; local cap counts sources whose aura reaches player, strongest effects retained. Q105 comparison: elite rank first, effect potency second. Equal-rank cross-type potency/ties/stability/count OPEN; Interdict bosses baseline/more elite tiers higher difficulty. Values/tier maps OPEN. |
@@ -935,3 +947,128 @@ Each weapon: two routes (A and B) and one shared apex (P). A1 to A3 and B1 to B3
 | C5 | Crystal Transit | +20% pickup travel speed |
 | C6 | Collection Pulse | Every 30 s, attract all EXP and NVN on the field |
 
+### T24 roster [APPROVED — Tyler, Nov 4; capstones provisional (D16); build = T25]
+Replaces the legacy tables above when T25 ships (§9 "T24 tree overhaul"). Slots: Root, PWR1–4, GEN1–4, AUX1–4 (4 = mastery), Capstone. "From" cites the legacy code; merged values are the sums of the old nodes; "new" nodes have no legacy source (approved, D17).
+
+### BMR
+| Slot | Node | Effect | From |
+| :---- | :---- | :---- | :---- |
+| Root | NVN Activation | Unlocks BMR's NVN-enabled form (§6 BMR NVN/fan refinements, O-41). | new |
+| PWR1 | Dense Rounds | +15% BMR damage | A1 |
+| PWR2 | Broad Rounds | +25% projectile width | B2+B4 merged |
+| PWR3 | Impact Mass | +15% BMR damage | A4 |
+| PWR4 | Penetrator | +20% damage on hits after the first pierce | A6 |
+| GEN1 | Cycle Rate | -5% firing interval | B3 |
+| GEN2 | Piercing Thought | +1 pierce (stacks with milestones) | A3 |
+| GEN3 | Rapid Cycling | -5% firing interval | B5 |
+| GEN4 | Ricochet Lattice | After exhausting pierce, an original round ricochets once to a nearby enemy for 35% damage. Short Division children cannot ricochet. | P |
+| AUX1 | Long Barrel | +15% travel range | B1 |
+| AUX2 | Muzzle Energy | +15% projectile speed | A2 |
+| AUX3 | Throughput | +10% projectile speed | A5 |
+| AUX4 | Extended Ballistics | +20% travel range | B6 |
+| Capstone | Materiel Breach | A round that has exhausted its pierce keeps flying to its full range at 50% damage, hitting each enemy at most once. Short Division children and ricochets are excluded. | new |
+
+### SLC
+| Slot | Node | Effect | From |
+| :---- | :---- | :---- | :---- |
+| Root | NVN Activation | DSH becomes SLC (§6 SLC/DSH, O-41). Existing saves own it free. | new |
+| PWR1 | Arrival Force | +15% explosion damage | A1 |
+| PWR2 | Blast Envelope | +20% explosion radius | A2+A5 merged |
+| PWR3 | Cutting Edge | +35% route damage | A3+B6 merged |
+| PWR4 | Terminal Force | +35% explosion damage | A4+A6 merged |
+| GEN1 | Long Vector | +10% travel range | B1 |
+| GEN2 | Wider Cut | +10% route width | B3 |
+| GEN3 | Far Reach | +15% travel range | B4 |
+| GEN4 | Return Vector | After arriving, briefly offers a free return along the same route for 25% route damage. No explosion, refunds or Legion. Obeys ring and Interdict. | P |
+| AUX1 | Quick Recovery | -5% charge cooldown | B2 |
+| AUX2 | Lean Vector | -10% SLC NVN cost | new |
+| AUX3 | Recovery Rate | -5% charge cooldown | B5 |
+| AUX4 | Phase Arrival | 0.4 s damage immunity after each arrival | new |
+| Capstone | Vector Seam | Each arrival leaves its route as a seam for 2 s. An enemy crossing a seam takes 50% route damage, once per seam. At most 3 seams exist; the oldest is replaced. | new |
+
+### SWP
+| Slot | Node | Effect | From |
+| :---- | :---- | :---- | :---- |
+| Root | NVN Activation | Unlocks enhanced SWP (D11/T27: 25 NVN, ×2 explosions; held until T24). | new |
+| PWR1 | Warhead | +15% missile damage | A1 Beam Energy remapped |
+| PWR2 | Blast Shaping | +10% missile blast radius | B2 Orbital Yield remapped |
+| PWR3 | Focused Warhead | +35% missile damage | A4+A6 merged |
+| PWR4 | Scorch Trace | Each impact leaves burning ground for 1 s totaling 15% damage. Recasts refresh rather than stack. | P Ion Trace remapped |
+| GEN1 | Fast Alignment | -5% cooldown | A2 |
+| GEN2 | Long Meridian | +25% cast range | A3+B1 merged |
+| GEN3 | Rapid Retargeting | -5% cooldown | A5 |
+| GEN4 | Second Rack | +4 missiles per salvo | new |
+| AUX1 | Fast Return | -10% missile return time | new |
+| AUX2 | Far Incision | +15% maximum footprint radius | B4 remapped |
+| AUX3 | Support Yield | -10% SWP NVN cost | B5 remapped |
+| AUX4 | Wide Bracket | +20% maximum footprint radius | new |
+| Capstone | Cluster Warheads | Each missile impact scatters 3 bomblets inside its blast radius, each 25% damage with blast 6. Bomblets share the missile pool and shot limit. | new |
+
+Removed (refunded): B3 Aligned Support (tied to deprecated Automation); B6 Sustained Output (manual + automatic damage; Automation deprecated).
+
+### NAM
+| Slot | Node | Effect | From |
+| :---- | :---- | :---- | :---- |
+| Root | NVN Activation | Unlocks NAM's NVN-enhanced form: siphon and fuel-scaled explosion (§6 NAM, O-37). | new |
+| PWR1 | Collapse Force | +15% explosion damage | A1 |
+| PWR2 | Core Pressure | +35% explosion damage | A4+A6 merged |
+| PWR3 | Dense Core | +20% fuel-to-damage scaling | A2+A5 remapped |
+| PWR4 | Tidal Wake | The explosion emits a shockwave reaching 25% past the pull radius for 20% explosion damage. | P remapped |
+| GEN1 | Pull Field | +10% pull radius | B1 Capture Field remapped |
+| GEN2 | Persistent Pull | +0.15 s pull duration | B3 |
+| GEN3 | Expanded Horizon | +10% pull radius | B4 remapped |
+| GEN4 | Deep Siphon | +15% siphon rate | B6 Deep Capture remapped |
+| AUX1 | Quick Deployment | -5% cooldown | A3 |
+| AUX2 | Long Throw | +15% throw range | B2 |
+| AUX3 | Support Recovery | -5% cooldown | B5 remapped |
+| AUX4 | Clean Burn | -10% NAM NVN cost | new |
+| Capstone | Event Horizon | After the explosion, the core keeps pulling for 2 s at 50% strength (no damage, no siphon). Outside OVR rules unchanged. | new |
+
+### DRN
+| Slot | Node | Effect | From |
+| :---- | :---- | :---- | :---- |
+| Root | NVN Activation | Unlocks DRN's NVN-enabled active perimeter (§6 DRN, O-41). | new |
+| PWR1 | Sniper Energy | +15% sniper damage | A1 |
+| PWR2 | Wall Energy | +15% perimeter laser damage | B1 |
+| PWR3 | Heavy Payload | +15% sniper and laser damage | A4+B4 merged |
+| PWR4 | Longshot Array | +20% sniper and laser damage | A6+B6 merged |
+| GEN1 | Quick Shot | -5% sniper interval | A3 |
+| GEN2 | Orbit Radius | +10% perimeter radius | B2 |
+| GEN3 | Rapid Acquisition | -5% sniper interval | A5 |
+| GEN4 | Convergent Orbit | When the perimeter ends, drones sweep inward for one closing pulse at 35% damage. Once per activation. | P |
+| AUX1 | Long Sight | +15% sniper search range | A2 |
+| AUX2 | Deploy Again | -5% perimeter cooldown | B3 |
+| AUX3 | Low Drain | -10% perimeter NVN drain | new |
+| AUX4 | Persistent Array | +15% perimeter duration | new |
+| Capstone | Kill Box | While the active perimeter is up, enemies inside it take +25% damage from every weapon. | new |
+
+Removed (refunded): B5 Micro Energy (micro-drone ring is deprecated Automation).
+
+### CLR
+| Slot | Node | Effect | From |
+| :---- | :---- | :---- | :---- |
+| Root | NVN Activation | Unlocks CLR's NVN-enabled form (destroys external NVN, §6 CLR, O-41). | new |
+| PWR1 | Rupture Energy | +15% damage | A1 |
+| PWR2 | Release Energy | +10% damage | B3 |
+| PWR3 | Pressure Gain | +35% damage | A4+A6 merged |
+| PWR4 | Pressure Lance | A full-charge cast also fires a narrow lance 25% past the fan reach for 25% damage. | P |
+| GEN1 | Long Rupture | +15% reach | B1 |
+| GEN2 | Wide Rupture | +10% fan angle | B2 |
+| GEN3 | Far Rupture | +15% reach | B4 |
+| GEN4 | Broad Front | +10% fan angle and +10% reach | B5 remapped |
+| AUX1 | Ready Rupture | -5% cooldown (not charge time) | A3 |
+| AUX2 | Shield Pressure | +15% shield-fracture pressure | A2 |
+| AUX3 | Fracture Gain | +15% shield-fracture pressure | A5 |
+| AUX4 | Projection Mastery | +20% damage to shielded enemies | B6 remapped |
+| Capstone | Overpressure | A shield broken by CLR stays broken for 3 s, and its enemy takes +30% damage from every weapon for those 3 s. | new |
+
+### Utility additions
+| Code | Node | Effect | Cost |
+| :---- | :---- | :---- | :---- |
+| Root | Overdrive | Utility root: makes the OVR card eligible in drafts; it does not grant OVR. Every utility node needs it. | 10 |
+| N1 | Starting Reserve | Start each run with +10% of NVN capacity per rank (10 ranks, up to 100%) | 3 (+2 per extra rank) |
+| N2 | Passive Recovery | +0.1 NVN per second per rank (5 ranks) | 3 (+2 per extra rank) |
+| N3 | Active Recovery | +5% NVN per pickup per rank (5 ranks); needs N1 or N2 | 8 (+2 per extra rank) |
+| Capstone | Second Wind | Once per run, lethal damage leaves 1 VIT and 2 s of immunity. Needs D6, S6 and C6. | 60 |
+
+Drafting, Survival and Collection (D1–D6, S1–S6, C1–C6) keep the effects, costs, ranks and links in the Utility table above; their foundations now also need the root.
