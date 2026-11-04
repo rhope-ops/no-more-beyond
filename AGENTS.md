@@ -80,7 +80,7 @@ Finished lanes are listed in `docs/handoff-history.md`.
 | cloud-setup.sh | Setup script for the Claude Code cloud environment (paste into claude.ai/code) |
 | equiv_scenarios.py | Seeded scenario comparison (saves, bosses, finale, cards, OVR, draw) against another commit |
 | drawprof.py | Per-draw-function cost, sim/draw, population mix and terrain bakes; `--canonical --allocations --readbacks` samples the whole bench measurement without draw wrappers; `--view WxH@dpr`, `--root` for another checkout, `--cpu` for a sampling profile |
-| screens.py | Screenshots of the start screen and every sub-screen (or a `previews/*.html` page with `--preview`) |
+| screens.py | Screenshots of menus/previews, or frozen live atlas contact sheets with `--atlas-zooms`; `--root` compares checkouts |
 | music/mixlive.py | In-game music vs SFX loudness (dB RMS), idle and while BMR fires; target music about +2 dB over effects |
 | music/mixcheck.py | Offline music-manifest loudness and spectrum per game state |
 
@@ -103,6 +103,8 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
+**T07 (GPT):** ACTIVE `gpt/T07-atlas-mipmaps`, from main `412285d` (equivalence reference). Padded mipmapped swarm atlas through level 3; preserve source payload resolution, high-quality Canvas fallback smoothing. Before/after screenshots, bleed/rebuild checks and serial GPU/CPU observations in progress.
+
 **Update 2026-11-04 (Claude Code, plan):** Tyler's Nov 4 request set is queued in `docs/tasks/master-plan.md` (T01–T23, lanes GPT / CC / DESIGN / TYLER). **Every agent: pick your next task there** using its queue rules, and end each task with the next paste-ready prompts. v54 device bench analysis: `docs/audit/bench-v54-device.md` (CPU is not the limit; ~9.9 ms/frame unmeasured compositor/GPU work, 72/144 Hz bimodal; two rows invalid; spike counter inconsistent). Branch cleanup list: `docs/audit/branch-cleanup-2026-11-04.md` (Tyler runs the delete).
 
 **Update 2026-11-04 (Claude Code, v54):** Merged #18 (artillery hex cells on WebGL2 canvas `#artillery`; ring cap removed per Tyler; cell budget 640->4096; canvas warmed at run start), #17 (GPT Block 7, reviewed: smoke PASS, equiv EQUIVALENT 044828a6 vs main, response/hardening PASS; GPT's canonical mixed sim +8.6% unresolved), #14, #15. Cache-busters bumped for bench/performance/system-response. v54 deployed to the game artifact. **Tyler next:** Shift+B and Shift+P during a barrage. Open: early Torrent spawn-rate tuning for a safe first barrage (design.md O-34 superseded); one-off 2-8 ms CPU per full-size volley if spikes remain. Block 7 notes below are history.

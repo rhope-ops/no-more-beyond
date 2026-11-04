@@ -1,0 +1,42 @@
+[
+  {
+    "zoom": 2.35,
+    "renderer": "WebGL2",
+    "drawn": 32,
+    "atlas": [
+      1152,
+      1152
+    ],
+    "mipLevel": 1000
+  },
+  {
+    "zoom": 1.75,
+    "renderer": "WebGL2",
+    "drawn": 32,
+    "atlas": [
+      1152,
+      1152
+    ],
+    "mipLevel": 1000
+  },
+  {
+    "zoom": 1.25,
+    "renderer": "WebGL2",
+    "drawn": 32,
+    "atlas": [
+      1152,
+      1152
+    ],
+    "mipLevel": 1000
+  },
+  {
+    "zoom": 0.42,
+    "renderer": "WebGL2",
+    "drawn": 32,
+    "atlas": [
+      1152,
+      1152
+    ],
+    "mipLevel": 1000
+  }
+]

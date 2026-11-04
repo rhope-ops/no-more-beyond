@@ -1,6 +1,6 @@
 /* v37: cached player instruments, retained ability dock, detailed source atlases.
    Only the local #qa surface exposes the A/B renderer benchmark. */
-const FIDELITY={version:37,hudWidth:720,hudHeight:470,hudHz:15,atlasCell:128,atlasColumns:24};
+const FIDELITY={version:37,hudWidth:720,hudHeight:470,hudHz:15,atlasCell:176,atlasColumns:24,atlasContent:140,atlasGutter:16,atlasMipLevel:3};
 const fidelityHud={canvas:null,key:'',builtAt:-Infinity,builds:0,draws:0};
 let fidelityLegacyHud=null;
 function fidelityHudMetrics(){const scale=Math.min(1,Math.max(.64,W/1400),Math.max(.64,(H-155)/720));return{scale,r:172,outer:192,extent:.78,gap:.14};}
@@ -45,11 +45,16 @@ function uploadSwarmAtlas(gl,program){
  const unique=[],seen=new Map();for(const bank of [projectedAtlas,giantAtlas])for(const family of bank)for(const c of family||[])if(c&&!seen.has(c)){seen.set(c,unique.length);unique.push(c);}
  if(!unique.length)return;
  const queried=gl.getParameter(gl.MAX_TEXTURE_SIZE),limit=Number.isFinite(queried)?Math.min(4096,queried):4096;
- const cell=Math.min(144,Math.floor(limit/Math.ceil(Math.sqrt(unique.length)))),columns=Math.min(Math.ceil(Math.sqrt(unique.length)),Math.floor(limit/cell)),rows=Math.ceil(unique.length/columns),atlas=relicCanvas(columns*cell,rows*cell),g=atlas.getContext('2d'),rects=[];
+ // Align cells to the coarsest mip: generated texels never straddle cell boundaries.
+ // Sixteen clear pixels leave two texels of padding at level 3; stop the chain there.
+ const mipLevel=FIDELITY.atlasMipLevel,alignment=2**mipLevel,gutter=FIDELITY.atlasGutter;
+ const cell=Math.floor(Math.min(FIDELITY.atlasCell,limit/Math.ceil(Math.sqrt(unique.length)))/alignment)*alignment,content=Math.min(FIDELITY.atlasContent,cell-2*gutter);
+ if(content<1)throw new Error('Swarm atlas exceeds padded texture capacity');
+ const columns=Math.min(Math.ceil(Math.sqrt(unique.length)),Math.floor(limit/cell)),rows=Math.ceil(unique.length/columns),atlas=relicCanvas(columns*cell,rows*cell),g=atlas.getContext('2d'),rects=[];
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
- for(let i=0;i<unique.length;i++){const c=unique[i],scale=Math.min(1,(cell-4)/Math.max(c.width,c.height)),w=Math.max(1,Math.ceil(c.width*scale)),h=Math.max(1,Math.ceil(c.height*scale)),x=i%columns*cell+2,y=Math.floor(i/columns)*cell+2;g.drawImage(c,x,y,w,h);rects.push([x/atlas.width,y/atlas.height,w/atlas.width,h/atlas.height]);}
+ for(let i=0;i<unique.length;i++){const c=unique[i],scale=Math.min(1,content/Math.max(c.width,c.height)),w=Math.max(1,Math.ceil(c.width*scale)),h=Math.max(1,Math.ceil(c.height*scale)),x=i%columns*cell+gutter,y=Math.floor(i/columns)*cell+gutter;g.drawImage(c,x,y,w,h);rects.push([x/atlas.width,y/atlas.height,w/atlas.width,h/atlas.height]);}
  for(let type=0;type<GAME.probes.length*2;type++){const family=(type<GAME.probes.length?projectedAtlas:giantAtlas)[type%GAME.probes.length];atlasUV[type]=family.map(c=>rects[seen.get(c)]);}
- if(gpuAtlasTexture&&gpuAtlasContext===gl)gl.deleteTexture(gpuAtlasTexture);gpuAtlasTexture=gl.createTexture();gpuAtlasContext=gl;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,gpuAtlasTexture);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gpuAtlasUploads++;GAME.art.atlasUnique=unique.length;GAME.art.atlasWidth=atlas.width;GAME.art.atlasHeight=atlas.height;
+ if(gpuAtlasTexture&&gpuAtlasContext===gl)gl.deleteTexture(gpuAtlasTexture);gpuAtlasTexture=gl.createTexture();gpuAtlasContext=gl;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,gpuAtlasTexture);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,mipLevel);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gpuAtlasUploads++;GAME.art.atlasUnique=unique.length;GAME.art.atlasWidth=atlas.width;GAME.art.atlasHeight=atlas.height;GAME.art.atlasMipLevel=mipLevel;GAME.art.atlasGutter=gutter;
 }
 function installFidelity(){
  GAME.presentation.hud='Reference curved instruments + bottom ability dock';fidelityLegacyHud=nvnDraw;nvnDraw=fidelityDrawHud;
