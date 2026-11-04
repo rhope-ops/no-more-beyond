@@ -60,7 +60,7 @@ Claude (claude.ai, design):
 | T13 | Early-game spawn curve (schedule clock *s(t)*) + Torrent arrival gate (values: design.md §2 "Normal difficulty") | GPT | T08 | TODO |
 | T14 | Torrent kiting AI + artillery range 880 with volley admission + barrage interval 10 − 2·I s (values: design.md §2 "Normal difficulty") | GPT | T08 | TODO |
 | T15 | Visual sync: port every approved tuner weapon effect (SWP first) into the game | CC | – | DONE (tuner defaults, per Tyler; SWP → T27, DSH not built) |
-| T16 | SWP missiles: missile-shaped projectiles in the tuner (proposal) → Tyler approves → port | CC | T15, T27 | REVIEW (port PR pending; proposal #43 merged `1cd18fc`) |
+| T16 | SWP missiles: missile-shaped projectiles in the tuner (proposal) → Tyler approves → port | CC | T15, T27 | REVIEW https://github.com/Duxalian/no-more-beyond/pull/44 (proposal #43 merged `1cd18fc`) |
 | T17 | Needle rework in the tuner: no shedding rocks, base smoke/debris while emerging, arch seam door that slices open before spawns → approve → port | CC | – | DONE `c993b68` (PR #35) |
 | T18 | DAB spec in design.md + tuner item (proposed visual, initial settings) | DESIGN | T08 | TODO |
 | T19 | DAB gameplay implementation (`weapon-dab.js`), pooled + profiled | GPT | T18 + Tyler approval | TODO |
