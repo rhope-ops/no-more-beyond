@@ -2,7 +2,35 @@
    Functions named X__Module are former wrapper layers, called in their original nesting order by X. */
 function spireHeight(r){if(r.ringRidge)return r.h;let h=hives.get(hiveKey(r));return h?12+(r.h-12)*smooth(Math.min(1,h.rise/(h.opening?2.4:GAME.spires.riseTime))):8+r.seed*10}
 
-function updateHives(dt){if(designFinalBoss)return;const S=GAME.spires,cap=Math.min(S.maxLive,1+Math.floor(roundElapsed()/S.liveEvery)),live=[...hives.values()].filter(h=>!h.destroyed).length,threshold=nextKillEruption;if(live>=cap)nextKillEruption=Infinity;swarmBirthScale=1+4*Math.min(1,Math.max(0,(time-10)/110));if(kills>=nextKillEruption){let choices=rocks.filter(r=>!hives.has(hiveKey(r))&&!isSpentSpire(r)&&Math.hypot(r.x-p.x,r.y-p.y)<1500/cameraZoom);if(choices.length){choices.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));awakenSpire(choices[Math.floor(Math.random()*Math.min(3,choices.length))]);nextKillEruption+=GAME.spires.baseThresholdStep+hives.size*GAME.spires.stepPerHive}}activeHiveCount=0;for(const h of hives.values()){if(h.destroyed)continue;h.rise+=dt;if(!h.broken&&h.rise>=(h.opening?2.4:GAME.spires.riseTime)){h.broken=true;h.brokenAt=time;if(visible(h.r.x,h.r.y,h.r.h+100)){shake=Math.max(shake,14);sfx('spireDoor')}}if(!h.broken||time-h.brokenAt<spireDoorDelay(h.r)||Math.hypot(h.r.x-p.x,h.r.y-p.y)>1900/cameraZoom)continue;activeHiveCount++;h.pulse-=dt;if(h.pulse<=0){h.pulse=Math.max(.3,1.1-time*.007);let density=1+4*Math.min(1,Math.max(0,(time-10)/110)),n=h.burst||Math.floor(Math.min(24,3+Math.floor(time*.12))*density);h.burst=0;h.pending=Math.min(500,h.pending+n);if(visible(h.r.x,h.r.y,h.r.h+100))burst(h.r.x+h.r.r*.25,h.r.y+h.r.r*.25,'#839ba0',1)}h.hatchTimer-=dt;let allowed=h.hatchTimer<=0?Math.min(Math.min(GAME.spires.hatchBatch,2+Math.floor(8*Math.min(1,Math.max(0,(time-10)/110))*(1+3*Math.min(1,Math.max(0,(time-240)/480))))),h.pending,spawnBudget,Math.max(0,GAME.shared.limits.crawlersPerHive-h.crawlers),SWARM_LIMIT-enemies.length):0;if(allowed)h.hatchTimer=GAME.spires.hatchInterval;for(let i=0;i<allowed;i++)makeEnemy(false,h.r);h.pending-=allowed;spawnBudget-=allowed;};if(live>=cap)nextKillEruption=threshold;}
+function spawnDensity(t){const C=GAME.spires.spawn;return 1+C.densityGain*Math.min(1,Math.max(0,(t-C.densityStart)/C.densitySeconds));}
+function updateHives(dt){
+ if(designFinalBoss)return;
+ const S=GAME.spires,C=S.spawn,cap=Math.min(S.maxLive,1+Math.floor(roundElapsed()/S.liveEvery)),live=[...hives.values()].filter(h=>!h.destroyed).length,threshold=nextKillEruption;
+ if(live>=cap)nextKillEruption=Infinity;
+ swarmBirthScale=spawnDensity(time);
+ if(kills>=nextKillEruption){
+  let choices=rocks.filter(r=>!hives.has(hiveKey(r))&&!isSpentSpire(r)&&Math.hypot(r.x-p.x,r.y-p.y)<1500/cameraZoom);
+  if(choices.length){choices.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));awakenSpire(choices[Math.floor(Math.random()*Math.min(3,choices.length))]);nextKillEruption+=S.baseThresholdStep+hives.size*S.stepPerHive;}
+ }
+ activeHiveCount=0;
+ for(const h of hives.values()){
+  if(h.destroyed)continue;h.rise+=dt;
+  if(!h.broken&&h.rise>=(h.opening?2.4:S.riseTime)){h.broken=true;h.brokenAt=time;if(visible(h.r.x,h.r.y,h.r.h+100)){shake=Math.max(shake,14);sfx('spireDoor');}}
+  if(!h.broken||time-h.brokenAt<spireDoorDelay(h.r)||Math.hypot(h.r.x-p.x,h.r.y-p.y)>1900/cameraZoom)continue;
+  activeHiveCount++;h.pulse-=dt;
+  if(h.pulse<=0){
+   h.pulse=Math.max(C.pulseMin,C.pulseBase-time*C.pulseDecay);
+   const n=h.burst||Math.floor(Math.min(C.pulseMax,C.pulseBaseSize+Math.floor(time*C.pulseGrowth))*spawnDensity(time));h.burst=0;h.pending=Math.min(C.pendingLimit,h.pending+n);
+   if(visible(h.r.x,h.r.y,h.r.h+100))burst(h.r.x+h.r.r*.25,h.r.y+h.r.r*.25,'#839ba0',1);
+  }
+  h.hatchTimer-=dt;
+  const allowed=h.hatchTimer<=0?Math.min(Math.min(S.hatchBatch,C.hatchBase+Math.floor(C.hatchGain*Math.min(1,Math.max(0,(time-C.densityStart)/C.densitySeconds))*(1+C.hatchLateGain*Math.min(1,Math.max(0,(time-C.hatchLateStart)/C.hatchLateSeconds))))),h.pending,spawnBudget,Math.max(0,GAME.shared.limits.crawlersPerHive-h.crawlers),SWARM_LIMIT-enemies.length):0;
+  if(allowed)h.hatchTimer=S.hatchInterval;
+  for(let i=0;i<allowed;i++)makeEnemy(false,h.r);
+  h.pending-=allowed;spawnBudget-=allowed;
+ }
+ if(live>=cap)nextKillEruption=threshold;
+}
 
 function wallRadius(){const w=GAME.abilities.drone.wall;return (Math.min(w.max,p.drnRange*w.range)*Math.min(1,droneAge/w.grow))*(p?.designOrbitRadius||1);}
 function closestRelicLoot__base(x,y){

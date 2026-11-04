@@ -31,6 +31,8 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 
 ## Plan and progress
 
+- [ ] T13 Normal spawn clock and early Torrent admission; constant extraction smoke/equivalence PASS vs f05947c. See `docs/audit/T13-spawn-curve.md`.
+
 - [x] T03a: mapped all 41 PR #20 review removals to superseding decisions or retained/restored clauses, restored unsuperseded Hierarch/DRN/NAM details, and integrated current main. Evidence and validation: `docs/audit/pr20-removal-map.md`.
 - [x] T04 benchmark validity: rAF-aligned spike counts, worst/refresh-interval reporting, explicit invalidity reasons and one retained retry; regression commands and raw evidence in `docs/audit/T04-bench-validity.md`.
 - [x] T09: EXP/NVN pickup flight clock, nondecreasing acceleration/speed floor, full-pool field retention and pooled-state reset; validation/evidence in `docs/audit/T09-pickup-flight.md`.
