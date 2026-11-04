@@ -26,7 +26,7 @@ The Visual Tuner artifact (https://claude.ai/artifact/W4qK4BGnFxVDbQLPajvQaj; so
 - Interdict is boss-only.
 - Artillery warnings are distinctly red.
 - Runs start at LVL 1 with BLK + SLC; the first weapon draft happens only after an earned level-up.
-- SWP shows a directional, full-range preview.
+- SWP aiming shows the min and max radius outlines and a footprint whose circumference follows the cursor between them (centre fixed).
 - NAM requires NVN and is never automated.
 - Approved visual designs (e.g. the Xenoform Relic card) are references to match, not reinterpret.
 
