@@ -1,0 +1,17 @@
+{
+  "preliminaryRunsRetained": 15,
+  "correctedThreeMinuteRuns": 4,
+  "correctedRepeatRuns": 1,
+  "pageErrors": 0,
+  "checks": [
+    "Independent per-family born-minus-dead equals enumerated live population at each sample (fixture assertions).",
+    "NVN wallet/field conservation <1e-6 and total birth/death/live counts.",
+    "New observer preserves every non-birth-classification gameplay outcome vs corresponding old runs.",
+    "Exact 90-second seeded repeat excluding withdrawn factory classification fields.",
+    "Old observer regression: seed29 loot has a volley with firstTorrent=null; final observer records 65.60s before 67.42s volley."
+  ],
+  "legacyCompatibility": "PASS: exact legacy JS retained; all observed game fields match, excluding CPU timing fields",
+  "runtimeReference": "d56daa65009f7eecf24f88696f7e2c9c1a875fd3",
+  "integrationMain": "16d74be",
+  "sourceFingerprint": "056846ce4754f58fc4a88dbf60ef103992873e53ac7481ed0770fe1c7c80a0db"
+}
