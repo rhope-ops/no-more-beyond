@@ -80,7 +80,7 @@ normal-player barrage size or authorize a ring cap; births and accumulated
 survivors must be distinguished.
 
 Healed loops reach three minutes, but that must not turn their thousands of
-later kills into a “typical 3-minute” estimate. Corrected final-family 30-second tables are retained in [the curve tables](T08-curves.md). The original15 runs remain in `T08/preliminary/`: their progression, ledgers, natural deaths and independent volley observations remain useful, but their factory-stage family counts, first-Torrent times and spawned HP must not be used. The final observer defers birth classification until the caller has finished configuring event units, finalizes before any death recycling, and independently reconciles live counts per family. A volley cannot precede its first observed Torrent birth. The EXP-seeking natural bots all reached LVL3 but died in10.23–12.52 s, confirming the collection/survival tradeoff in these simplistic controllers. Healed loot-seeking seeds can produce radically different counter rosters and tens of thousands of kills; those cannot be used as a typical-player income fit. Keep the bot/seed variability visible.
+later kills into a “typical 3-minute” estimate. Corrected final-family 30-second tables are retained in [the curve tables](T08-curves.md). The original 15 runs remain in `T08/preliminary/`: their progression, ledgers, natural deaths and independent volley observations remain useful, but their factory-stage family counts, first-Torrent times and spawned HP must not be used. The final observer defers birth classification until the caller has finished configuring event units, finalizes before any death recycling, and independently reconciles live counts per family. A volley cannot precede its first observed Torrent birth. The EXP-seeking natural bots all reached LVL3 but died in 10.23–12.52 s, confirming the collection/survival tradeoff in these simplistic controllers. Healed loot-seeking seeds can produce radically different counter rosters and tens of thousands of kills; those cannot be used as a typical-player income fit. Keep the bot/seed variability visible.
 
 ## Candidate sheet — nothing selected
 
@@ -95,10 +95,10 @@ Candidate ranges are experimental comparison points, not authored Normal rules.
 | Torrent first group/share | Compare **90 s + 0.75×**, **90 s + 0.50×**, or **120 s + 0.50×** current final-family share after admission | Every option reduces/delays early Torrents; 90 s reflects the existing queue proposal, 120 s is a slower comparison | First birth, first emerged group and first successful volley; Torrent fraction and per-volley count by 30 s; preserve truthful announced three-type Needle rosters and no ring cap |
 | Torrent range reference | If ×1.6 means current orbit550: new range **880**, proposed 0.8–1.0 band **704–880**. If it means generic780: range **1248**, band **998.4–1248**. Alternatively author an independent range | Neither reference is currently an attack admission range; larger distance is not automatically better inside a finite swarm | Specify volley eligibility; median/10th/90th distance, player catch time, within-swarm fraction, obstacle/ring behavior, artillery participation. Define “within swarm” and spacing metric before a pass/fail assertion |
 | Torrent retreat | Existing queue candidate **0.9×** a specified player-speed reference; compare base-speed-stat reference with actual running-speed reference | “Catchable” differs while firing versus running and after upgrades. 0.9×215=193.5 vs 0.9×311.75=280.575 at base | Continuous chase with no/with movement upgrades; distance band/spacing under both movement states; no hidden difficulty multipliers |
-| Barrage interval | Queue direction **10 s at I0 → 8 s at I1**; candidate linear `10−2I` versus a separately authored nonlinear interpolation | Longer beat from current4.6→2.3; interpolation shape not yet selected. Warning time is separate | Log attempts and successful volleys at fixed I0/.5/1, normal/elite groups, occupied-field behavior and resource recovery; no second intelligence divisor |
+| Barrage interval | Queue direction **10 s at I0 → 8 s at I1**; candidate linear `10−2I` versus a separately authored nonlinear interpolation | Longer beat from current 4.6→2.3; interpolation shape not yet selected. Warning time is separate | Log attempts and successful volleys at fixed I0/.5/1, normal/elite groups, occupied-field behavior and resource recovery; no second intelligence divisor |
 | NVN 3-minute budget | Compare **6 / 9 / 12 SLC-equivalent casts**, i.e. **180 / 270 / 360 collected NVN**, with zero start. Alternatively author a named mixed-loadout budget using the unchanged costs | Those represent one SLC-equivalent activation per30/20/15 s; they are candidate interpretations of “regular but judicious,” not an approval or predicted result | Track actual named casts, waste/expiration, time to first cast and idle/full-pool time; ensure higher-cost CLR/NAM/OVR uses fit the chosen mixture |
 | NVN income | Apply D1 0.5 and unchanged costs. Compare lower drop probabilities **0.25 / 0.50 / 0.75** only as a sensitivity table; choose an explicit 3-minute cast budget from gathered human/competent-controller income | Rates must follow actual kills, collection, full pools and planned10 s decay. Starting100 must not be counted as earned income | Gross and collected fuel, full-pool idle time, expiration loss, named cast mix and time-to-first affordable SLC under future zero start; elite/external/NAM partition measured separately |
-| Pickup curve | PR #33 implements specified floor max(base,1.5×speed stat) and existing acceleration2200 on elapsed flight time; no new curve selected here | Reuse completed T09 rather than re-tune around its absence on main | Its repeated chase tests collected in0.233–0.333 s; remeasure actual collection share after merge under the same seed/controller. No claim that the T08 data already includes T09 |
+| Pickup curve | PR #33 implements specified floor max(base,1.5×speed stat) and existing acceleration2200 on elapsed flight time; no new curve selected here | Reuse completed T09 rather than re-tune around its absence on main | Its repeated chase tests collected in 0.233–0.333 s; remeasure actual collection share after merge under the same seed/controller. No claim that the T08 data already includes T09 |
 | Decay/merge/shimmer | Keep T12's10 s lifetime and D2 same-moment multikill-only merge direction; terminal shimmer ~1→6 Hz is its visual proposal | Prevent older merged drops resetting timers; do not let an economic candidate revive continuous merging | Deposit-time conservation/timers, expired/collected fractions; CC checks the visual frequency/readability |
 
 For probability p and **ordinary unenhanced** kills K, prospective gross fuel
@@ -107,14 +107,16 @@ reward or elite/external/NAM differences. With zero start, SLC-equivalent gross
 casts are `floor(0.5*p*K/30)`. A chosen target of N such casts needs at least
 `60*N/p` ordinary kills even at 100% recovery. Real recovery can only lower that
 budget. At candidate p=0.25/0.50/0.75, six SLC-equivalent casts need at least
-1440/720/480 ordinary kills; nine need2160/1080/720; twelve need2880/1440/960.
+1440/720/480 ordinary kills; nine need 2160/1080/720; twelve need 2880/1440/960.
 These are loss-free arithmetic thresholds, not first-three-minute kill targets. This arithmetic is not a simulation of the future economy.
 
 ## Validation / handoff
 
-Starting-main smoke PASS. Existing legacy diagnostic compatibility, seeded
-repeat, complete conservation/source checks and final smoke are recorded below
-after execution. Runtime source diff must remain empty; no game benchmark is
+Starting-main smoke PASS; pre-integration basic equivalence vs d56daa6 EQUIVALENT `044828a6cb938da1`. The original15 runs are retained with affected factory-stage fields withdrawn; four corrected three-minute runs and one corrected 90-second repeat include final caller configuration and per-family live reconciliation. All NVN wallet/field errors stay below 1e-6; total settled deaths equal kills; birth-minus-death equals live. Every non-birth-classification gameplay outcome matches the corresponding preliminary run exactly. The seed 29 loot regression changes missed firstTorrent=null into a 65.60 s birth preceding the 67.42 s volley; it does not change gameplay.
+
+The original legacy JS is byte-identical, and all observed legacy gameplay fields match before/after driver extension, excluding CPU timing fields. Its natural run ends 84.90 s/LVL 3/164 kills in both drivers. Python compilation and CLI help pass. Raw assertions/results: `T08/validation.json`. Loop raw data predates the optional looter CLI addition; final repeat checks preserve those outcomes.
+
+One concurrent post-main smoke attempt reported NAM damage 0 at game clock 2.58 s (sim 1.75 ms/draw 5.15 ms). No acceptance is claimed from it; serial post-merge smoke/equivalence results are retained in `T08/integration-smoke.txt` and `integration-equiv.txt`. Concurrency is a possible explanation, not a proven causal result. Authored runtime source diff against integration main must remain empty; no game benchmark is
 needed for test-driver/documentation changes and no device speedup is claimed.
 
 T08e can be REVIEW as an evidence PR; T08 itself stays TODO/DESIGN and T03-dependent.
@@ -126,3 +128,17 @@ their original design/Claude-only dependencies. Main `16d74be` added the indepen
 ## Main update during preparation
 
 Main advanced to `16d74be` via PR #34 (T15 visual defaults). The frozen measurements remain explicitly against `d56daa6`; do not relabel them as new-main playtests. Integration preserves the new art/defaults, T15 DONE, T16→T27 dependency and T27 GPT row. No art/default changes are authored by this evidence PR. Recheck T15-related implementation status in the preliminary d7f50b6 design inventory against the merged main; newer authorization to port the defaults is real, not a reason to re-request approval for that same action.
+
+## Reproduce
+
+```sh
+python3 tools/balance_sim.py OUT.json --root /path/to/d56daa6 --curve --seconds 180 --seeds 11 29 47 --slc --immortal
+python3 tools/balance_sim.py LOOT.json --root /path/to/d56daa6 --curve --seconds 180 --seeds 29 --slc --immortal --movement loot
+python3 tools/balance_sim.py NATURAL.json --root /path/to/d56daa6 --curve --seconds 180 --seeds 11 29 47 --slc
+python3 tools/balance_sim.py FOCUSED.json --root /path/to/d56daa6 --curve --seconds 180 --seeds 11 29 47 --slc --immortal --policy focused
+python3 tests/rebuild/earned.py LEGACY.json --root /path/to/d56daa6
+```
+
+The final two three-minute commands reproduce controllers from the preliminary cohort with the **corrected** observer; their old family tables remain withdrawn rather than silently rewritten. `--dt` defaults 1/60; curve mode supports up to 300 s so T13 can reuse it for five-minute before/after reports. It does not implement the full 15-minute/five-policy O-33 brief. For a native human-playability result, use an actual playtest with the agreed save/kit and report collection behavior; none is claimed here.
+
+**Post-integration serial result:** SMOKE PASS (NAM5744 damage, game clock9.02 s); equivalence vs main16d74be EQUIVALENT `044828a6cb938da1`. No authored runtime source or design.md diff versus integration main. The earlier failed concurrent attempt remains disclosed above; no causal timing/performance claim is inferred from the retry.
