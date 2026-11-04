@@ -61,3 +61,7 @@ Baseline smoke PASS on current main before reconciliation. Final branch smoke an
 Final branch validation: **SMOKE PASS** (`python3 tools/smoke.py`); **STATIC PASS** for all 41 exact review excerpts in source order, exact retained command/future-difficulty/base-DRN/migration sentences and complete brain-reduction table, preserved newer NAM/pairing rules and holds, and Markdown-only authored changes relative to current main. `git diff --check` PASS. No runtime refactor, per-frame renderer change or performance claim; equivalence/bench not applicable.
 
 Queue accuracy: T04's existing open PR #26 is recorded REVIEW here too (main still had TODO). Once T03a is REVIEW, next ready GPT is T05, CC is T10, TYLER is T01. T03 stays BLOCKED until this correction is merged/DONE; DESIGN and CLAUDE-ONLY stay blocked on T03. No choice is made among the numeric/design candidates above.
+
+## Current-main refresh (2026-11-03 CT)
+
+Main `d56daa6` merged normally into the existing correction branch/PR #27; only the queue log conflicted, resolved by retaining both histories. Main's music start/intensity work, SLC readouts and T15 blocker are preserved. Revalidated all 41 review excerpts in order and retained Hierarch/DRN clauses against the source, with smoke PASS on this combined checkout. Current next ready tasks: GPT T05 (T04 REVIEW #26), CC T17 proposal, TYLER T01; T03 requires #27 merged into #20 first, and DESIGN/CLAUDE-ONLY require T03 DONE. Earlier next-task lists above are historical.

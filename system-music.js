@@ -6,7 +6,7 @@
    Engine, mix policy and loading: music/*.mjs. This file only reads game state and calls the adapter.
    Music never blocks gameplay: any load/decode failure logs one warning and the run continues silently. */
 const MUSIC={index:'data/music/index.json',tick:.1};
-let musicKills=0,musicBurst=0,musicIndexReady=null,musicApis=new Map(),musicRunId=0,musicRun=null,musicBoss=null,musicWaiting=null,musicBossDone=false,musicBossLive=false,musicClock=0,musicWarned=false,musicMenu=null;
+let musicKills=0,musicBurst=0,musicIndexReady=null,musicApis=new Map(),musicRunId=0,musicRun=null,musicBoss=null,musicWaiting=null,musicBossDone=false,musicBossLive=false,musicClock=0,musicWarned=false,musicMenu=null,musicNext=null,musicAggression=0;
 
 function musicWarn(message){if(musicWarned)return;musicWarned=true;console.warn('[music] '+message);}
 function musicStatus(e){if(e?.type==='error')musicWarn(e.message||'error');}
@@ -25,7 +25,11 @@ function musicMuted(){return !((meta.settings.musicVolume??.8)>0);}
 function musicVolume(){return Math.max(0,Math.min(1,meta.settings.musicVolume??.8));}
 // Called once per new run (startAfterRing). The track starts when the combat clock starts (landing complete);
 // the first section is decoded during the landing drop, so the decode does not land on the first seconds of combat.
-function musicRunStart(){musicStop();musicRunId++;musicBossDone=musicBossLive=false;musicKills=kills;musicBurst=0;if(musicMuted())return;const id=musicRunId;musicIndex().then(index=>{const pool=index.inRunRotation||[];if(!pool.length||id!==musicRunId)return;const pick=pool[Math.floor(Math.random()*pool.length)];musicWaiting={id:pick,runId:id};return musicApi(pick).then(api=>{if(api&&id===musicRunId)return api.engine.unlock().then(()=>api.engine.loadSection(0));});}).catch(e=>musicWarn(e.message));}
+// The run track is picked and its first section decoded while the menu is up (musicPrefetch), so NEW GAME starts it at once.
+function musicPick(index){const pool=index.inRunRotation||[];return pool.length?pool[Math.floor(Math.random()*pool.length)]:null;}
+function musicPrefetch(){if(musicNext)return;if(musicRun||musicBoss)musicStop(); // release the last run first: it can share this engine and would clear the prefetched section
+ musicNext={id:null};musicIndex().then(index=>{const pick=musicPick(index);if(!pick||!musicNext){musicNext=null;return;}musicNext.id=pick;return musicApi(pick).then(api=>api&&api.engine.unlock().then(()=>api.engine.prefetch(0)));}).catch(e=>{if(musicNext)musicNext.id=null;musicWarn(e.message);});} // failure: no retry; musicRunStart loads as before
+function musicRunStart(){const next=musicNext?.id;musicNext=null;musicStop();musicRunId++;musicBossDone=musicBossLive=false;musicKills=kills;musicBurst=0;musicAggression=0;if(musicMuted())return;const id=musicRunId;musicIndex().then(index=>{const pick=next||musicPick(index);if(!pick||id!==musicRunId)return;musicWaiting={id:pick,runId:id};return musicApi(pick).then(api=>{if(api&&id===musicRunId)return api.engine.unlock().then(()=>api.engine.prefetch(0));});}).catch(e=>musicWarn(e.message));}
 function musicBossPool(index){return index.bossRotation?.length?index.bossRotation:index.bossScore?[index.bossScore]:[];}
 // Boss score: holds its approach section (section 0 when the manifest sets loopFrom > 0) until Indivisible is fully emerged.
 function musicStartBoss(runId){if(runId!==musicRunId||musicBoss||musicMuted())return;const id=musicRunId;musicIndex().then(index=>{const pool=musicBossPool(index);if(!pool.length)return null;return musicApi(pool[Math.floor(Math.random()*pool.length)]);}).then(api=>{if(!api||id!==musicRunId||musicBoss)return;
@@ -54,12 +58,15 @@ function musicUpdate(dt){
  musicBurst=Math.max(musicBurst*Math.exp(-span/GAME.music.killBurstDecay),Math.max(0,kills-musicKills)/span/GAME.music.killBurstFull);musicKills=kills;
  if(state==='menu'||state==='end'||!p){if(musicRun||musicBoss)musicStop();return;}
  if(musicMuted()){if(musicRun||musicBoss)musicStop();return;}
- if(musicWaiting&&state==='play'&&drop<=0){const w=musicWaiting;musicWaiting=null;musicApi(w.id).then(api=>{if(!api||w.runId!==musicRunId)return;musicRun={api,id:w.id};api.combatClockStarted(w.runId)?.catch?.(e=>musicWarn(e.message));});}
+ if(musicWaiting&&state==='play'){ // from the first frame of the run (Tyler, Nov 4); not after the landing
+ const w=musicWaiting;musicWaiting=null;musicApi(w.id).then(api=>{if(!api||w.runId!==musicRunId)return;musicRun={api,id:w.id};api.combatClockStarted(w.runId)?.catch?.(e=>musicWarn(e.message));});}
  // Approach (DELEGATION: NULL): the run track fades out and the boss score fades in on its held approach section.
  if(!musicBossDone&&roundElapsed()>=GAME.music.bossApproachAt){musicBossDone=true;const id=musicRunId;musicIndex().then(index=>{if(id!==musicRunId||!musicBossPool(index).length)return; // no boss score: keep the run track
   if(musicRun)musicRun.api.bossSpawnComplete();else musicStartBoss(id);}).catch(e=>musicWarn(e.message));}
  if(!musicBossLive&&designFinalBoss&&designFinalBoss.emerge<=0){musicBossLive=true;musicBoss?.api.engine.releaseHold();}
- const s=musicSnapshot(),now=performance.now()/1000;
+ // Intensity: gameplay aggression falls with a 1.2 s time constant whenever kills pause (GAME.response.fall), which made the
+ // score drop a level after ~3 s without kills. Music follows rises at once and releases slowly (GAME.music.aggressionRelease).
+ const s=musicSnapshot(),now=performance.now()/1000;musicAggression=Math.max(s.aggression,musicAggression-span/GAME.music.aggressionRelease);s.aggression=musicAggression;
  if(musicRun){try{musicRun.api.update(s,now);}catch(e){musicWarn(e.message);}}
  if(musicBoss){try{musicBoss.api.update({...s,emerging:!musicBossLive},now);}catch(e){musicWarn(e.message);}}
 }
@@ -68,6 +75,7 @@ function musicDeveloperPaused(active){for(const m of [musicRun,musicBoss])m?.api
 // context (the same one New Game uses). Leaving the menu fades the theme out.
 function musicMenuTick(){
  if(state==='menu'&&audioCtx&&!musicMuted()){
+  musicPrefetch();
   if(!musicMenu){musicMenu={api:null};musicIndex().then(index=>index.menuTrack?musicApi(index.menuTrack):null).then(api=>{if(!api||musicMenu?.api!==null||state!=='menu'){if(!api)musicMenu=null;return;}musicMenu.api=api;api.combatClockStarted('menu')?.catch?.(e=>musicWarn(e.message));}).catch(e=>{musicMenu=null;musicWarn(e.message);});}
   else if(musicMenu.api)try{musicMenu.api.update({simulationSeconds:0,aggression:0,volume:musicVolume()},performance.now()/1000);}catch(e){musicWarn(e.message);}
  }else if(musicMenu){const api=musicMenu.api;musicMenu=null;if(api){api.session.handedOff=true;api.engine.fadeOut(GAME.music.menuFadeSeconds).then(()=>api.engine.release()).catch(()=>api.engine.release());}}
