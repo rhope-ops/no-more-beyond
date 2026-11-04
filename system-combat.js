@@ -6,7 +6,7 @@ function damageEnemy(e,amount,source=damageSource,x=p.x,y=p.y){
   const before=e.hp,result=convergenceDamage(e,amount,source,x,y);if(source==='block'&&result>0)sfx('bmrHit');if(before>0&&e.hp<=0){responseUnlink(e);while(e.response.head)responseUnlink(e.response.head);}if(before>0&&e.hp<=0&&(e.prime||e.bossKind>=0)&&designDeaths.length<24)designDeaths.push({x:e.x,y:e.y,life:.8,radius:40+e.r});return result;
  }
 
-function updateMoonCasts(dt){updateConvergenceSweeps(dt);updateConvergenceAutos(dt);}
+function updateMoonCasts(dt){updateConvergenceSweeps(dt);}
 function updateDps(dt){const before=displayDps;updateRelicDps(dt);displayDps=before+(dps-before)*(1-Math.exp(-dt/(dps>before?GAME.player.dpsRise:GAME.player.dpsFall)));}
 function update(dt){
   if(!p||state!=='play'||drop>0){update__base(dt);nvnUpdate(dt);return;}
@@ -59,7 +59,6 @@ function energyStrength(){return storedExperience<=0?0:Math.min(1,.008+.9*Math.p
 function overScale(){return 1;}
 function ringReveal(){return Math.max(0,Math.min(3,(RELIC.startZoom-cameraZoom)/(RELIC.startZoom-.42)*3));}
 
-function updateConvergenceAutos(dt){for(const k of ['SWP','NAM'])if(autoEnabled(k)){p.autoTimers[k]-=dt;if(p.autoTimers[k]<=0){const ok=k==='SWP'?convergenceSweepVolley(false):castConvergenceNAM(false);p.autoTimers[k]=ok?p[ringTempo[k]]:.25;}}}
 function weaponReach(){return 1;}
 function normalizeSiegeBuild(s){s.count=Math.max(1,s.count||1);s.pierce=Math.max(1,Math.floor(s.pierce||1));}
 function boundArsenal(){return normalizeSiegeBuild(p);}

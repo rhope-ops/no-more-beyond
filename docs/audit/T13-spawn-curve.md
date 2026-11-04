@@ -4,7 +4,7 @@ Branch `gpt/t13-spawn-curve`, from main `f05947c`. T12 is separately in draft
 PR #40; its runtime changes are not a dependency of this task.
 
 Authority: design.md §2 “Normal difficulty”, T13 and Tyler's Nov 4 answer:
-“Cap early Torrent births at 27, keeping every group at 3–6” (D12).
+“Cap early Torrent births at 27, keeping every group at 3–6” (T13 cap clarification).
 
 ## Behavior-preserving extraction
 
@@ -42,7 +42,7 @@ Before 3:00, random Torrent slots use the existing Shiver unlock fallback.
 Only a Needle already listing Torrents in its roster may allocate a group from
 its existing pending hatch batch. Group size 3–6 consumes normal pending,
 per-frame, crawler and population admission; no extra population is injected.
-One run-wide next-group time enforces ≥20 s between groups. D12 limits the early
+One run-wide next-group time enforces ≥20 s between groups. The T13 cap clarification limits the early
 birth total to27; fewer than3 remaining slots never produce a partial group.
 Events skip Torrent before180 s; normal roster selection resumes at180 s.
 

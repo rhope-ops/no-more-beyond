@@ -66,7 +66,7 @@ function cast(weapon){
   mouse.x=W/2+160;mouse.y=H/2+80;
   if(weapon==='BLK'){fireRingRifle();}
   else if(weapon==='SLC'){dashAim=true;releaseSlice();}
-  else if(weapon==='SWP'){drag=mouseWorld(W/2,H/2);laser=true;rightUp({clientX:W/2+160,clientY:H/2+80});}
+  else if(weapon==='SWP'){rightDown({clientX:W/2+160,clientY:H/2+80});leftWeaponDown({clientX:W/2+160,clientY:H/2+80});}
   else if(weapon==='NAM'){nabAim=true;throwNab();}
   else if(weapon==='DRN'){deployDrone(true);}
   else if(weapon==='CLR'){clrHolding=true;clrWindup=10;releaseCLR();}

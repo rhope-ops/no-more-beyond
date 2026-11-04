@@ -66,6 +66,8 @@ function legendaryUnlocked(u){
 function draftAllowed(u){
  if(!p||!u||runBans.has(u.key)||u.once&&runTaken.has(u.key))return false;
  if(u.unlock)return !hasWeapon(u.weapon);
+ // Retain definitions/IDs for saves and editor sync; hold obsolete beam offers.
+ if(u.weapon==='SWP'||u.weapons?.includes('SWP'))return false;
  if(u.weapon&&!hasWeapon(u.weapon))return false;
  if(u.automation)return highestPathRank(u.weapon)>=GAME.paths.ranks&&!autoEnabled(u.weapon);
  if(u.weaponLegend)return legendaryUnlocked(u)&&legendRank(u.id)<u.maxRanks;

@@ -1,0 +1,3 @@
+working tree: digest e94f0581bb64770e
+16d74be: digest 044828a6cb938da1
+  first difference at phase 'cards': 16d74be -> working tree: {'paths': ('{"BLK":{"force":3,"generation":3,"recurrence":3},"SLC":{"force":3,"generation":0,"recurrence":0},"SWP":{"force":0,"generation":0,"recurrence":3},"NAM":{"force":0,"generation":0,"recurrence":3},"DRN":{"force":0,"generation":3,"recurrence":0},"CLR":{"force":3,"generation":0,"recurrence":0}}', '{"BLK":{"force":3,"generation":3,"recurrence":3},"SLC":{"force":3,"generation":0,"recurrence":0},"SWP":{"force":0,"generation":0,"recurrence":0},"NAM":{"force":0,"generation":0,"recurrence":3},"DRN":{"force":0,"generation":3,"recurrence":0},"CLR":{"force":3,"generation":0,"recurrence":0}}')}
