@@ -36,7 +36,7 @@ Read this before opening source files. It tells you which 2–3 files a task tou
 | Live tuning panel | `tuning.js` | Shift+T; edits `GAME.*`, saves overrides in localStorage `nmb-tuning-v1`, re-applied after installs by `tuningApplyLate()` in the core |
 | Drafting, offers, path ranks, milestones | `drafting.js` | Cards, eligibility, `takeOffer`, stat gains; rarity names in `progression.js` |
 | BLK / SLC / SWP / NAM / DRN / CLR | `weapon-blk.js` ... `weapon-clr.js` | Each weapon's live behavior and its milestone helpers |
-| World: spires, spawning, camera, enemy state overlays (`drawEnemyStates`) | `system-world.js` | |
+| World: spires, spawning, camera, enemy state overlays (`drawEnemyStates`), synchronized artillery | `system-world.js` | Artillery hex cells render as GPU instances on their own WebGL2 canvas `#artillery` (`drawArtilleryGPU`; above `#swarm`, below `#c`, outside the Chrono filter); Canvas 2D paths are the fallback; threat lines stay on `ctx` |
 | Level terrain (biomes, landmarks, chunk LOD, machinery reveal) | `terrain.js` | `TERRAIN.prepare/warm/draw`; tunables `GAME.terrain`; source of truth for looks: Visual Tuner `previews/tuner/` |
 | Enemy art (family drawers, overlays, glow) | `neon-art.js` | Params `GAME.art.enemies` / `GAME.art.states`; weapon looks `GAME.fx` (CLR in `weapon-clr.js`, NAM in `weapon-nam.js`, Chrono in `live-interface.js`) |
 | Load bar | `index.html` (top of body) | `NMBLoad.begin/end/track/step` |
