@@ -103,6 +103,8 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
+**T03a (GPT):** REVIEW [PR #27](https://github.com/Duxalian/no-more-beyond/pull/27), targeting PR #20's branch; merge this correction there before T03 review. PR #20 removal reconciliation on `gpt/T03a-removal-map`; current main `d56daa6` merged normally and revalidated (smoke/static PASS), all 41 review rows mapped in `docs/audit/pr20-removal-map.md`. Restores unsuperseded Nov 2 rules; Q1–119 remain in `docs/tasks/design-decisions-nov3.md`. No runtime changes.
+
 **Update 2026-11-04 (Claude Code, plan):** Tyler's Nov 4 request set is queued in `docs/tasks/master-plan.md` (T01–T23, lanes GPT / CC / DESIGN / TYLER). **Every agent: pick your next task there** using its queue rules, and end each task with the next paste-ready prompts. v54 device bench analysis: `docs/audit/bench-v54-device.md` (CPU is not the limit; ~9.9 ms/frame unmeasured compositor/GPU work, 72/144 Hz bimodal; two rows invalid; spike counter inconsistent). Branch cleanup list: `docs/audit/branch-cleanup-2026-11-04.md` (Tyler runs the delete).
 
 **Update 2026-11-04 (Claude Code, v54):** Merged #18 (artillery hex cells on WebGL2 canvas `#artillery`; ring cap removed per Tyler; cell budget 640->4096; canvas warmed at run start), #17 (GPT Block 7, reviewed: smoke PASS, equiv EQUIVALENT 044828a6 vs main, response/hardening PASS; GPT's canonical mixed sim +8.6% unresolved), #14, #15. Cache-busters bumped for bench/performance/system-response. v54 deployed to the game artifact. **Tyler next:** Shift+B and Shift+P during a barrage. Open: early Torrent spawn-rate tuning for a safe first barrage (design.md O-34 superseded); one-off 2-8 ms CPU per full-size volley if spikes remain. Block 7 notes below are history.
