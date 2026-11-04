@@ -67,3 +67,30 @@ that slowing the schedule guarantees survival under aggression/kill/roster
 feedback. No additional values were selected to force these bots to survive.
 These are preliminary because main subsequently merged T27; preserve this cohort
 and revalidate after integration rather than relabel it as current-main data.
+
+
+## Integration
+
+Main b225c44 (T27) and10fb74d (T16) merged normally. Only Current task text
+conflicted; retained both agents' entries. Current-main smoke PASS,11 spawn
+contracts repeat-stable with the same digest,58 response checks PASS; output
+prefixes `T13/integration-*` (b225c44) and `T13/current-*` (10fb74d).
+The usage-limit auto-review rejection during the pause executed no command;
+resuming through normal approval review succeeded.
+
+The curve observer now additionally bins final-family births by15 seconds,
+reconciles bin totals with total births, and can stream progress. Those bins
+allow each30-second candidate window to be compared with the corresponding
+15/30-second interval on the original schedule. `--report-only` prints saved
+family windows without rerunning a browser. No gameplay RNG/time is changed.
+Current-main matched-cohort results follow before publication is finalized.
+
+### Candidates only — no further balance values selected
+
+- Complete the already-approved T14 range/kiting/barrage-interval changes, then
+  remeasure the bundle before changing T13's clock.
+- If design revises the clock, compare the queue's D6(b) flat0.5× post-minute-one
+  arrival alternative; its late-run behavior still needs an authored decision.
+- Compare D7(b), first group at120 s, against90 s while preserving group/cap rules.
+
+These are candidates, not permission to change the current authored defaults.

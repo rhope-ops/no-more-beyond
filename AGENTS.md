@@ -71,7 +71,7 @@ Finished lanes are listed in `docs/handoff-history.md`.
 | bench.py | Headless performance benchmark; `layers` pass or `--off` presentation exclusion |
 | bench.py | Headless performance benchmark, including explicit SWP readiness/stress diagnostics (bench/README.md) |
 | bench_pairs.py | Three serial alternating canonical reference/current pairs; all samples and source fingerprint retained |
-| balance_sim.py | Seeded early-curve/earned-run report via existing rebuild driver; 30 s family, HP/EXP and NVN ledgers; healing runs are diagnostic |
+| balance_sim.py | Seeded early-curve/earned-run report; 30 s family windows, 15 s birth bins and HP/EXP/NVN ledgers; --progress streams windows, --report-only prints saved reports; healing is diagnostic |
 | simprof.py | Fixed-step mixed simulation CPU comparison with strict actor/resource/link state equality; separate from RAF/GPU |
 | layers.py | Find and delete dead wrapper layers |
 | flatten.py | Turn a simple wrapper chain into named steps (refuses unsafe shapes) |
@@ -105,7 +105,7 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
-**T13 (GPT):** ACTIVE `gpt/t13-spawn-curve`, started from main `f05947c`; pure constant extraction EQUIVALENT `345df92156a212f6`. Normal clock and pending-hatch Torrent groups implemented; 11 contracts repeat-stable (`5e44f0a712151dae`), smoke and 58 response checks PASS. Tyler selected early cap 27 (T13 cap clarification). Preliminary natural median death 103.95 →142.25 s misses the 180 s target; no retuning selected. Frozen five-minute report completed (23 early Torrents); main b225c44/T27 merged normally, integration validation in progress before publication. T12 is separately REVIEW #40. Evidence: `docs/audit/T13-spawn-curve.md`.
+**T13 (GPT):** ACTIVE `gpt/t13-spawn-curve`, started from main `f05947c`; main b225c44/T27 and 10fb74d/T16 merged normally. Latest smoke, 11 repeat-stable spawn contracts (`5e44f0a712151dae`) and 58 response checks PASS. Pure constant extraction EQUIVALENT `345df92156a212f6` vs f05947c. Tyler selected early cap 27 (T13 cap clarification; upstream D12 remains the SWP decision). Frozen f05947c natural median 103.95 →142.25 s misses target180; no retuning selected. Current-main matched-cohort measurements next; frozen five-minute pair retained. T12 remains separately REVIEW #40. Evidence: `docs/audit/T13-spawn-curve.md`.
 
 **Update 2026-11-04 (Claude Code, merge 3):** Merged #44 (T16 SWP missile port, `50c4e57`): smoke PASS, SWP contracts 27/27. Falling SWP missiles are now exempt from the OVR bubble (D12). Next per `docs/tasks/master-plan.md`: GPT T12, DESIGN T18 (also T21, T28), CLAUDE-ONLY T24, TYLER T01/T06; no CC task ready (T20 waits on T12–T14).
 

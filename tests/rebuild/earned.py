@@ -52,6 +52,7 @@ def main():
     parser.add_argument('--root',type=Path,default=ROOT)
     parser.add_argument('--report-only',action='store_true',help='Print the 30-second family windows from an existing curve JSON without running a browser')
     parser.add_argument('--curve',action='store_true')
+    parser.add_argument('--progress',action='store_true',help='Stream curve clock/population progress every 30 simulation seconds')
     parser.add_argument('--seeds',type=int,nargs='+',default=[11,29,47])
     parser.add_argument('--seconds',type=float,default=180)
     parser.add_argument('--dt',type=float,default=1/60)
@@ -77,11 +78,12 @@ def main():
             for seed in (args.seeds if args.curve else [None]):
                 page=browser.new_page(viewport={'width':1280,'height':720});errors=[]
                 page.on('pageerror',lambda e,errors=errors:errors.append(str(e)))
+                if args.progress:page.on('console',lambda m:print(m.text,flush=True) if m.text.startswith('NMB_CURVE_PROGRESS ') else None)
                 page.add_init_script('window.__cpuNow=performance.now.bind(performance);'+INIT)
                 page.goto(url+'/index.html',timeout=120000)
                 page.wait_for_function("typeof start==='function' && document.readyState==='complete'",timeout=120000)
                 page.wait_for_function("(typeof relicReady==='undefined'||relicReady)&&(typeof siegeArtReady==='undefined'||siegeArtReady)",timeout=120000)
-                options={'seed':seed,'seconds':args.seconds,'dt':args.dt,'immortal':args.immortal,'slc':args.slc,'policy':args.policy,'movement':args.movement}
+                options={'progress':args.progress,'seed':seed,'seconds':args.seconds,'dt':args.dt,'immortal':args.immortal,'slc':args.slc,'policy':args.policy,'movement':args.movement}
                 result=page.evaluate(script,options if args.curve else 0)
                 assert not errors,errors
                 if not args.curve:
