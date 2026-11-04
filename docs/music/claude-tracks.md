@@ -1,6 +1,6 @@
 # Claude's soundtrack drafts
 
-Status (Nov 2, evening): **Perihelion approved and the only run track in game**; everything else is a draft. GPT's tracks are archived in `archive/music/`. Tyler approves each one before it joins (then its manifest is promoted to `status: "published"`). Builder: `tools/music/claude_tracks.py`; toolkit: `tools/music/claude_synth.py`; checks: `tools/music/originality.py`, `tools/music/mixcheck.py`. Techniques come from `reference-analysis.md`; no reference melody, progression or rhythm is used.
+Status (Nov 2, evening): **Perihelion approved and the only run track in game**; everything else is a draft. GPT's tracks were deleted from the repository (Tyler, Nov 4). Tyler approves each one before it joins (then its manifest is promoted to `status: "published"`). Builder: `tools/music/claude_tracks.py`; toolkit: `tools/music/claude_synth.py`; checks: `tools/music/originality.py`, `tools/music/mixcheck.py`. Techniques come from `reference-analysis.md`; no reference melody, progression or rhythm is used.
 
 ## Engine features these tracks use (Nov 2)
 - **Variant takes**: a section's layer can list up to 6 takes. One is chosen and decoded per section load, never the same take twice in a row, and `minSeconds` unlocks takes by run time. Memory stays at one take per layer.
