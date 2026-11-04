@@ -228,18 +228,97 @@ function updateArtillery(dt){
  for(let i=artilleryVolleys.length-1;i>=0;i--){const v=artilleryVolleys[i];if(v.followed&&v.age>v.life&&!artilleryShells.some(s=>s.volley===v.id)){RESPONSE.learning+=(Number(v.struck)-RESPONSE.learning)*GAME.response.artillery.learningRate;artilleryVolleys.splice(i,1);v.bats.length=v.batIds.length=0;artilleryVolleyPool.push(v);}}
 }
 const artilleryHex=(path,x,y,R)=>{for(let i=0;i<6;i++){const a=i*Math.PI/3,qx=x+Math.cos(a)*R,qy=y+Math.sin(a)*R;if(i)path.lineTo(qx,qy);else path.moveTo(qx,qy);}path.closePath();};
-// Telegraph: faint fill, a progress fill that grows to the rim, a pulsing vermilion rim and a white-hot centre triangle; threat lines from each Battery.
-// Impact: the rim pulses twice with a white-hot run round the edge, then fades in place (never expands or fragments). Batched into a few paths per frame.
-function drawConvergenceArtillery(){if(!artilleryShells.length)return;const A=GAME.enemyCombat.artillery,P=GAME.palette,z=cameraZoom,TAU=Math.PI*2,t=performance.now()/1000;
- const base=new Path2D(),grow=new Path2D(),tri=new Path2D(),hit=new Path2D();let tele=0,hitQ=-1,meanP=0;
+/* GPU hex cells. A barrage is up to cellLimit hexes; as Canvas 2D paths (4-5 fills/strokes over hundreds of contours at
+   full resolution) their raster cost lands in the GPU process, outside perf.drawMs. Here each cell is one instanced
+   hexagon on its own WebGL2 canvas (#artillery, above #swarm, below #c, outside the Chrono CSS filter so the red stays
+   red), and fill, progress fill, rim, centre dot and impact run are computed per fragment: one draw call per frame,
+   cost flat in cell count. Hidden when no cell is live. Falls back to the 2D paths if WebGL2 is unavailable or lost. */
+const ARTY_GPU={canvas:null,gl:null,program:null,vao:null,buffer:null,u:null,data:null,shown:false,failed:false};
+function artilleryGPU(){
+ const G=ARTY_GPU;if(G.failed)return null;if(G.gl&&!G.gl.isContextLost())return G;if(G.gl)return null; // lost: 2D until restored
+ try{
+  const c=document.createElement('canvas');c.id='artillery';c.setAttribute('aria-hidden','true');
+  c.style.cssText='position:absolute;inset:0;display:block;width:100vw;height:100vh;z-index:1;pointer-events:none;visibility:hidden';
+  swarmCanvas.after(c);
+  const gl=c.getContext('webgl2',{alpha:true,antialias:false,depth:false,stencil:false,premultipliedAlpha:true,preserveDrawingBuffer:false});
+  if(!gl){c.remove();G.failed=true;return null;}
+  const vs=`#version 300 es
+layout(location=0) in vec2 corner;layout(location=1) in vec4 cell;layout(location=2) in float q;
+uniform vec2 resolution,centre;uniform float zoom;
+out vec2 local;out float vpr;out float vq;
+void main(){float r=cell.z+4./zoom;vec2 w=cell.xy+corner*r;vec2 s=centre+vec2(.8660254*(w.x-w.y),.5*(w.x+w.y))*zoom;
+gl_Position=vec4(s/resolution*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);local=corner*r/cell.z;vpr=cell.w;vq=q;}`;
+  const fs=`#version 300 es
+precision highp float;
+in vec2 local;in float vpr;in float vq;
+uniform float pulse,px,tri;uniform vec3 danger,core;out vec4 color;
+float hexd(vec2 p){p=abs(p);return max(p.x*.8660254+p.y*.5,p.y)/.8660254;}
+vec4 over(vec4 top,vec4 c){return top+c*(1.-top.a);}
+float edgeFn(vec2 p,vec2 u,vec2 v){vec2 d=v-u;return (d.x*(p.y-u.y)-d.y*(p.x-u.x))/length(d);}
+void main(){float h=hexd(local),fw=max(fwidth(h),1e-5),edge=abs(h-1.)/fw;vec4 c=vec4(0.);
+ if(vq<0.){
+  float inside=1.-smoothstep(1.-.5*fw,1.+.5*fw,h);
+  float a=(.08+.10*vpr)*inside;c=vec4(danger*a,a);
+  a=vpr>.02?(1.-smoothstep(vpr-.5*fw,vpr+.5*fw,h))*.22*pulse*inside:0.;c=over(vec4(danger*a,a),c);
+  a=(1.-smoothstep(.8*px-.5,.8*px+.5,edge))*pulse;c=over(vec4(danger*a,a),c);
+  vec2 ta=vec2(0.,-4.)*tri,tb=vec2(3.5,2.5)*tri,tc=vec2(-3.5,2.5)*tri; // same centre mark as the 2D path (world units / hex)
+  float m=min(min(edgeFn(local,ta,tb),edgeFn(local,tb,tc)),edgeFn(local,tc,ta)),mw=max(fwidth(m),1e-5);a=smoothstep(-.5*mw,.5*mw,m);c=over(vec4(core*a,a),c);
+ }else{
+  float pz=.5+.5*cos(vq*12.566371),fade=(1.-vq)*(1.-vq);h/=.97;fw/=.97;edge=abs(h-1.)/fw;
+  float inside=1.-smoothstep(1.-.5*fw,1.+.5*fw,h);
+  float a=.22*fade*pz*inside;c=vec4(danger*a,a);
+  float half1=(.8+1.1*pz)*px;a=(1.-smoothstep(half1-.5,half1+.5,edge))*fade;c=over(vec4(danger*a,a),c);
+  float half2=(.4+.5*pz)*px,run=fract(atan(local.y,local.x)/6.2831853+vq);
+  a=(1.-smoothstep(half2-.5,half2+.5,edge))*step(run,.2)*fade*pz;c=over(vec4(core*a,a),c);
+ }
+ if(c.a<.003)discard;color=c;}`;
+  const sh=(type,s)=>{const o=gl.createShader(type);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o;};
+  const prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
+  const fan=[];for(let i=0;i<6;i++){const a=i*Math.PI/3,b=(i+1)*Math.PI/3;fan.push(0,0,Math.cos(a),Math.sin(a),Math.cos(b),Math.sin(b));}
+  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(fan),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  const limit=GAME.enemyCombat.artillery.cellLimit,buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,limit*5*4,gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,20,0);gl.vertexAttribDivisor(1,1);
+  gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,1,gl.FLOAT,false,20,16);gl.vertexAttribDivisor(2,1);
+  gl.useProgram(prog);const u={};for(const k of ['resolution','centre','zoom','pulse','px','tri','danger','core'])u[k]=gl.getUniformLocation(prog,k);
+  const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);gl.uniform3fv(u.danger,rgb(GAME.palette.danger));gl.uniform3fv(u.core,rgb(GAME.palette.dangerCore));
+  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  c.addEventListener('webglcontextlost',e=>{e.preventDefault();c.style.visibility='hidden';G.shown=false;});
+  c.addEventListener('webglcontextrestored',()=>{c.remove();Object.assign(G,{canvas:null,gl:null,program:null});});
+  Object.assign(G,{canvas:c,gl,program:prog,vao,buffer,u,data:new Float32Array(limit*5)});return G;
+ }catch(e){G.failed=true;G.canvas?.remove();console.warn('artillery GPU off:',e.message||e);return null;}
+}
+function hideArtilleryGPU(){const G=ARTY_GPU;if(!G.shown)return;G.shown=false;G.canvas.style.visibility='hidden';}
+// Returns false when the caller must draw the cells with Canvas 2D instead.
+function drawArtilleryGPU(){
+ const G=artilleryGPU();if(!G)return false;const gl=G.gl,c=G.canvas,A=GAME.enemyCombat.artillery,imp=A.impact||.35,data=G.data,px0=p.x,py0=p.y;let n=0;
+ for(const s of artilleryShells){if(!visible(s.x,s.y,s.radius+10))continue;const dur=s.duration||1,age=s.age||0,o=n*5;
+  data[o]=s.x-px0;data[o+1]=s.y-py0;data[o+2]=s.radius;
+  if(!s.hit&&age<dur){data[o+3]=Math.min(1,age/dur);data[o+4]=-1;}else{data[o+3]=1;data[o+4]=Math.min(1,(age-dur)/imp);}n++;}
+ if(!n){hideArtilleryGPU();return true;}
+ const w=Math.round(W*dpr),h=Math.round(H*dpr);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+ gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(G.program);gl.bindVertexArray(G.vao);
+ const u=G.u;gl.uniform2f(u.resolution,W,H);gl.uniform2f(u.centre,W/2+viewShakeX,H/2+viewShakeY);gl.uniform1f(u.zoom,cameraZoom);
+ gl.uniform1f(u.pulse,.7+.3*Math.sin(performance.now()/1000*Math.PI*4));gl.uniform1f(u.px,dpr);gl.uniform1f(u.tri,1/A.hex);
+ gl.bindBuffer(gl.ARRAY_BUFFER,G.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,data,0,n*5);gl.drawArraysInstanced(gl.TRIANGLES,0,18,n);
+ if(!G.shown){G.shown=true;c.style.visibility='visible';}
+ return true;
+}
+// Telegraph: faint fill, a progress fill that grows to the rim, a pulsing vermilion rim and a white-hot centre mark; threat lines from each Battery.
+// Impact: the rim pulses twice with a white-hot run round the edge, then fades in place (never expands or fragments).
+// Cells render on the GPU (drawArtilleryGPU); the batched Path2D code below is the fallback. Threat lines stay on Canvas 2D (at most 24).
+function drawConvergenceArtillery(){if(!artilleryShells.length){hideArtilleryGPU();return;}const A=GAME.enemyCombat.artillery,P=GAME.palette,z=cameraZoom,TAU=Math.PI*2,t=performance.now()/1000;
+ const gpu=drawArtilleryGPU();
+ const base=gpu?null:new Path2D(),grow=gpu?null:new Path2D(),tri=gpu?null:new Path2D(),hit=gpu?null:new Path2D();let tele=0,hitQ=-1,meanP=0;
  for(const s of artilleryShells){if(!visible(s.x,s.y,s.radius+10))continue;const dur=s.duration||1,age=s.age||0;
-  if(!s.hit&&age<dur){const pr=Math.min(1,age/dur);artilleryHex(base,s.x,s.y,s.radius);if(pr>.02)artilleryHex(grow,s.x,s.y,s.radius*pr);
-   tri.moveTo(s.x,s.y-4);tri.lineTo(s.x+3.5,s.y+2.5);tri.lineTo(s.x-3.5,s.y+2.5);tri.closePath();tele++;meanP+=pr;}
-  else{artilleryHex(hit,s.x,s.y,s.radius*.97);hitQ=Math.max(hitQ,Math.min(1,(age-dur)/(A.impact||.35)));}}
+  if(!s.hit&&age<dur){tele++;if(gpu)continue;const pr=Math.min(1,age/dur);artilleryHex(base,s.x,s.y,s.radius);if(pr>.02)artilleryHex(grow,s.x,s.y,s.radius*pr);
+   tri.moveTo(s.x,s.y-4);tri.lineTo(s.x+3.5,s.y+2.5);tri.lineTo(s.x-3.5,s.y+2.5);tri.closePath();meanP+=pr;}
+  else if(!gpu){artilleryHex(hit,s.x,s.y,s.radius*.97);hitQ=Math.max(hitQ,Math.min(1,(age-dur)/(A.impact||.35)));}}
  ctx.save();
- if(tele){meanP/=tele;const pulse=.7+.3*Math.sin(t*TAU*2);
-  ctx.fillStyle='rgba(255,77,31,'+(.08+.10*meanP).toFixed(3)+')';ctx.fill(base);ctx.fillStyle='rgba(255,77,31,'+(.22*pulse).toFixed(3)+')';ctx.fill(grow);
-  ctx.globalAlpha=pulse;ctx.strokeStyle=P.danger;ctx.lineWidth=1.6/z;ctx.stroke(base);ctx.globalAlpha=1;ctx.fillStyle=P.dangerCore;ctx.fill(tri);
+ if(tele){if(!gpu){meanP/=tele;const pulse=.7+.3*Math.sin(t*TAU*2);
+   ctx.fillStyle='rgba(255,77,31,'+(.08+.10*meanP).toFixed(3)+')';ctx.fill(base);ctx.fillStyle='rgba(255,77,31,'+(.22*pulse).toFixed(3)+')';ctx.fill(grow);
+   ctx.globalAlpha=pulse;ctx.strokeStyle=P.danger;ctx.lineWidth=1.6/z;ctx.stroke(base);ctx.globalAlpha=1;ctx.fillStyle=P.dangerCore;ctx.fill(tri);}
   ctx.strokeStyle='rgba(255,77,31,.4)';ctx.lineWidth=1/z;ctx.setLineDash([6/z,5/z]);ctx.lineDashOffset=-t*30/z;ctx.beginPath();
   for(const v of artilleryVolleys){if(v.age>A.telegraph)continue;for(let i=0;i<v.bats.length;i++){const b=v.bats[i];if(b.hp<=0||b.id!==v.batIds[i])continue;ctx.moveTo(b.x,b.y);ctx.lineTo(v.cx,v.cy);}}ctx.stroke();ctx.setLineDash([]);}
  if(hitQ>=0){const q=hitQ,pz=.5+.5*Math.cos(q*TAU*2),fade=(1-q)*(1-q),R=A.hex;
