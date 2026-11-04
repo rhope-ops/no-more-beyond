@@ -46,13 +46,13 @@ Claude (claude.ai, design):
 | T01 | Branch cleanup: delete 22 merged branches + `gpt/core-collapse-music` (list + command in `docs/audit/branch-cleanup-2026-11-04.md`); turn on "Automatically delete head branches" | TYLER | – | TODO |
 | T02 | Delete all GPT-made music (D4): `archive/music/` on main (89 MB) and branch `gpt/core-collapse-music` (in T01's command). `tests/music/runtime.test.mjs` reads GPT's Core Collapse manifest and audio as its engine fixture, so first rebuild the fixture from a Claude track (Perihelion or Claude's Core Collapse r2) and keep all 24 tests passing; then delete the folder and its references (`data/music/index.json` note) | CC | – | DONE (PR below) |
 | T03 | Review PR #20 (GPT's Q1–119 design decisions): run branch smoke, merge into main | CC | T03a | BLOCKED: removes approved Hierarch rules without a ledger entry; see `docs/audit/pr20-review.md` |
-| T03a | PR #20 removal map: for each of the 41 removed design.md lines in `docs/audit/pr20-review.md`, cite the superseding ledger entry or restore the rule; merge main into the branch; table in the PR description | GPT | – | TODO |
-| T04 | Bench validity fixes | GPT | – | TODO |
-| T05 | Layer A/B flags for the compositor regression | GPT | ~T04 | TODO |
+| T03a | PR #20 removal map: for each of the 41 removed design.md lines in `docs/audit/pr20-review.md`, cite the superseding ledger entry or restore the rule; merge main into the branch; table in the PR description | GPT | – | REVIEW https://github.com/Duxalian/no-more-beyond/pull/27 |
+| T04 | Bench validity fixes | GPT | – | REVIEW https://github.com/Duxalian/no-more-beyond/pull/26 |
+| T05 | Layer A/B flags for the compositor regression | GPT | ~T04 | REVIEW https://github.com/Duxalian/no-more-beyond/pull/30 |
 | T06 | Tyler runs T05 flags (Shift+B per flag) + one Chrome trace; Claude names the cause and writes the fix brief | TYLER | T05 | TODO |
-| T07 | Zoom aliasing: mipmapped enemy atlas | GPT | – | TODO |
+| T07 | Zoom aliasing: mipmapped enemy atlas | GPT | – | REVIEW https://github.com/Duxalian/no-more-beyond/pull/32 (draft; native GPU gate open) |
 | T08 | Design pass: "Normal" difficulty values sheet (early curve, Torrents, barrage cooldown, NVN economy, pickups) + vagueness review of design.md | DESIGN | T03 | TODO |
-| T09 | Pickup fly-in: fast homing once in range (EXP + NVN) | GPT | – | TODO |
+| T09 | Pickup fly-in: fast homing once in range (EXP + NVN) | GPT | – | ACTIVE gpt/t09-pickup-fly-in |
 | T10 | Music: start at run start; find intensity drops | CC | – | DONE |
 | T11 | HUD: restore SLC charge bar to the Tactical Neon reference; more gap from VIT | CC | – | DONE |
 | T12 | NVN economy: value 1 → 0.1, lower drop rate, 10 s decay with accelerating shimmer | GPT | T08 | TODO |
@@ -168,6 +168,7 @@ Decided 2026-11-04 (carry into `docs/design.md` in T08 / T18):
 Open: none.
 
 ## Log
+- 2026-11-03 CT T09 claimed on current main d56daa6. Checked branch Markdown audits and GitHub: T03a #27, T04 #26, T05 #30 and T07 #32 are already REVIEW (T07 draft; native GPU gate unresolved); reconciled stale TODO rows rather than repeating their work.
 - 2026-11-04 T15 BLOCKED (Claude Code): the Visual Tuner database (`items`, artifact W4qK4BGnFxVDbQLPajvQaj, `db` capability declared) has no documents: nothing was ever saved or approved, so there are no `approvedParams` to port (CLAUDE.md "Visual sync"). Unblock: in the tuner, for each fx item (BMR, CLR, SWP, DRN, NAM, OVR, SLC, DSH, Chrono) press Save version, then Approve in History; or Tyler says "port the tuner defaults" in chat. Next CC task: T17 (tuner proposal half).
 - 2026-11-04 T11 follow-up (Claude Code): Tyler's actual SLC issue was the lost cooldown readout. The v37–v53 SVG HUD (`live-hud.mjs` `slcReadouts`, removed in e0f8c80) showed seconds to ready; the canvas ring showed `SLC n/m`. Restored in `hud-ring.js` `slcLabel`: 1 charge `SLC 2.78` → `SLC RDY`; 2 charges `2.70 7.70` → `SLC 2.72` → `SLC RDY` (queued charge adds one full recharge, charges recover in series); generalises to 3+. Screenshot: `docs/audit/hud-slc/timer-states.png`. LVL stays above the bar (Tyler).
 - 2026-11-04 T11 DONE (Claude Code). Finding: the SLC drawing code in `hud-ring.js` has not changed since the HUD rewrite (19e9ff1) and is identical to `previews/art-style.html`; GPT's a0c5a2b moved only the LVL label (outside the EXP arc, to clear the opening-zoom player). The visible difference was the 1-charge state (one 22° bar, which the reference never shows) and the track touching VIT's tick tips (inner edge R+3.3 = tick tips R+3.3). Change: SLC track R+4.2 → R+6.6 and label R+9 → R+12.5 (`GAME.hud.ring.slcGap` / `slcTextGap`), +2.4 ground units of clear space. LVL placement left as GPT's fix. Side-by-side reference vs game: `docs/audit/hud-slc/` (before/after 3 charges, after 1 charge). Smoke PASS. Open for Tyler: if "the artifact look" meant 3 segments at the start or LVL back inside the ring, say which.
