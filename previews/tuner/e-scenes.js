@@ -311,14 +311,16 @@ function swpMissileScene(g,t,p,z){const c=P(),sw=state.vals['fx-swp'],M=swpmStam
       g.fillStyle=rgba('#000000',.25*k);g.beginPath();g.ellipse(tx,ty,2+k*1.5,1+k*.7,0,0,TAU);g.fill()}
     else{const b=(a-ret)/.28;if(b<1){g.strokeStyle=rgba(c.sys,.9*(1-b));g.lineWidth=(2-b)/z*1.5;g.beginPath();g.ellipse(tx,ty,sw.blast*(.4+b*.6)*1.225,sw.blast*(.4+b*.6)*.707,0,0,TAU);g.stroke();if(b<.35){g.fillStyle=rgba('#ffffff',.8*(1-b/.35));g.beginPath();g.ellipse(tx,ty,sw.blast*.55,sw.blast*.32,0,0,TAU);g.fill()}glow(g,tx,ty,sw.blast*1.4,c.sys,sw.glow*(1-b))}}}
   swpmInset(g,t,p,z,M)}
-// aim preview: one ghost missile loops along the arc into the telegraph centre, then a hollow mock blast.
+// aim preview: ghost missiles loop along the arc onto random spots in the telegraph, each ending in a hollow mock blast.
 // Real time in the game (the world is under Chrono while aiming). Shows the trajectory only, never impact sites.
 function swpmPreview(g,u,p,z,M,pack,C0,sw){if(p.pvAlpha<=0)return;const c=P(),H=p.apex,L=p.pvLoop,fl=L*.78,ph=cyc(u,L),A=[0,0],B=[0,0];
   if(p.pvArc>0){g.strokeStyle=rgba(c.sys,p.pvArc*p.pvAlpha);g.lineWidth=1/z;g.setLineDash([3/z,5/z]);g.lineDashOffset=-u*30/z;g.beginPath();for(let i=0;i<=40;i++){swpmArc(pack,C0,H,i/40,A);i?g.lineTo(A[0],A[1]):g.moveTo(A[0],A[1])}g.stroke();g.setLineDash([]);g.lineDashOffset=0}
-  g.save();g.globalAlpha=p.pvAlpha;
-  if(ph<fl){const s=ph/fl;swpmArc(pack,C0,H,s,A);swpmArc(pack,C0,H,Math.min(1,s+.002),B);swpmDraw(g,M,p,A[0],A[1],.5,false,Math.atan2(B[1]-A[1],B[0]-A[0])-Math.PI/2)}
-  else{const b=(ph-fl)/(L-fl),r=sw.blast*(.4+b*.8);g.strokeStyle=rgba(c.sys,1-b);g.lineWidth=1.4/z;g.setLineDash([4/z,3/z]);g.beginPath();g.ellipse(C0[0],C0[1],r*1.225,r*.707,0,0,TAU);g.stroke();g.setLineDash([]);
-    g.strokeStyle=rgba('#ffffff',.8*(1-b));g.beginPath();for(let i=0;i<6;i++){const an=i/6*TAU;g.moveTo(C0[0]+Math.cos(an)*r*.3,C0[1]+Math.sin(an)*r*.18);g.lineTo(C0[0]+Math.cos(an)*r*.8,C0[1]+Math.sin(an)*r*.48)}g.stroke()}
+  // ghosts: each flies its own arc to a random spot in the footprint (re-rolled every loop, not the real sites)
+  const lp=Math.floor(u/L);g.save();g.globalAlpha=p.pvAlpha;
+  for(let i=0;i<p.pvCount;i++){const rr=Math.sqrt(hash(i*13+lp*7.3))*sw.foot,th=hash(i*5+lp*3.1)*TAU,T=[C0[0]+Math.cos(th)*rr*1.225,C0[1]+Math.sin(th)*rr*.707],st=i*.03,f=fl-.03*(p.pvCount-1),q=ph-st;
+    if(q<0)continue;if(q<f){const s=q/f;swpmArc(pack,T,H,s,A);swpmArc(pack,T,H,Math.min(1,s+.002),B);swpmDraw(g,M,p,A[0],A[1],.5,false,Math.atan2(B[1]-A[1],B[0]-A[0])-Math.PI/2)}
+    else{const b=Math.min(1,(q-f)/(L-fl)),r=sw.blast*(.4+b*.8);if(b>=1)continue;g.strokeStyle=rgba(c.sys,1-b);g.lineWidth=1.4/z;g.setLineDash([4/z,3/z]);g.beginPath();g.ellipse(T[0],T[1],r*1.225,r*.707,0,0,TAU);g.stroke();g.setLineDash([]);
+      g.strokeStyle=rgba('#ffffff',.8*(1-b));g.beginPath();for(let k=0;k<6;k++){const an=k/6*TAU;g.moveTo(T[0]+Math.cos(an)*r*.3,T[1]+Math.sin(an)*r*.18);g.lineTo(T[0]+Math.cos(an)*r*.8,T[1]+Math.sin(an)*r*.48)}g.stroke()}}
   g.restore()}
 // close-up: the live look (pricks of light) against the proposal, at 5x, in screen pixels
 function swpmInset(g,t,p,z,M){const c=P(),m=g.getTransform(),dpr=m.a/z,s=5,w=210,h=150,x0=12,y0=40;g.save();g.setTransform(dpr,0,0,dpr,0,0);
