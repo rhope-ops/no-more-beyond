@@ -52,7 +52,7 @@ def main():
     parser.add_argument('--movement',choices=['loop','loot'],default='loop')
     parser.add_argument('--policy',choices=['first','focused'],default='first')
     args=parser.parse_args()
-    if not 0<args.seconds<=300 or not 0<args.dt<=.1:parser.error('seconds must be (0,300], dt (0,0.1]')
+    if not 0<args.seconds<=900 or not 0<args.dt<=.1:parser.error('seconds must be (0,900], dt (0,0.1]')  # 900 = full 15-minute run (T26 Echo income)
     if not args.curve and (args.immortal or args.slc or args.policy!='first' or args.movement!='loop'):parser.error('diagnostic options require --curve')
     root=args.root.resolve();fixed=fingerprint(root)
     revision=subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()
