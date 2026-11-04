@@ -143,8 +143,66 @@ const FXDRAW={
   draw(g,t,p,z){const c=P(),u=cyc(t,1.8),k=clamp((u-.5)/.12,0,1);if(u<.5)return;const age=u-.5;
    for(let i=0;i<p.after;i++){const s=(i+1)/(p.after+1),ta=s*.12,al=clamp(1-(age-ta)/p.fade,0,1);if(age<ta||al<=0)continue;drawPlayer(g,p.dist*s,0,9,.3*al)}
    if(p.dust>0){for(let i=0;i<9;i++){const a=Math.PI+(hash(i)-.5)*1.4,d=age*40*(.5+hash(i*3)),al=clamp(1-age/.6,0,1)*p.dust;g.fillStyle=`rgba(150,150,145,${al*.5})`;g.beginPath();g.arc(Math.cos(a)*d,2+Math.sin(a)*d*.4,1.4+hash(i)*1.5,0,TAU);g.fill()}}
-   if(k<1){g.strokeStyle=rgba(c.sys,.6*(1-k));g.lineWidth=2;g.beginPath();g.moveTo(0,-8);g.lineTo(p.dist*k,-8);g.stroke()}}}
+   if(k<1){g.strokeStyle=rgba(c.sys,.6*(1-k));g.lineWidth=2;g.beginPath();g.moveTo(0,-8);g.lineTo(p.dist*k,-8);g.stroke()}}},
+ needle:{targets(){return fxTargets.map(()=>({hide:true}))},player(){return[-20,20]},draw(g,t,p,z){needleScene(g,t,p,z)}}
 };
+/* ---------- Needle emergence (T17 proposal) ----------
+   Everything is a pure function of the Needle's age (no per-frame allocation, no particle state):
+   smoke puffs and debris chips are fixed slots drawn from two baked stamps, emitted only while rising,
+   so the port can run per Needle with a hard cap (smoke ≤ 40, chips ≤ 24 draws). */
+const NDL={smoke:null,chip:null,key:''};
+function needleStamps(){const c=P(),k=c.bone+c.obsidian+c.obsidianLit;if(NDL.key===k)return NDL;NDL.key=k;
+  let s=mk(64,64),g=s.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32),col=mixHex('#6f6b63',c.bone,.18);q.addColorStop(0,rgba(col,.8));q.addColorStop(.5,rgba(col,.38));q.addColorStop(1,rgba(col,0));g.fillStyle=q;g.fillRect(0,0,64,64);NDL.smoke=s;
+  s=mk(16,16);g=s.getContext('2d');facet(g,[[3,9],[8,2],[13,7],[10,14]],c.obsidianLit);facet(g,[[3,9],[8,2],[13,7]],mixHex(c.obsidianLit,c.bone,.35));g.strokeStyle=rgba(c.bone,.55);g.lineWidth=1;g.beginPath();g.moveTo(3,9);g.lineTo(8,2);g.lineTo(13,7);g.stroke();NDL.chip=s;return NDL}
+function needleTimes(p){const settle=.15,open=p.rise+settle,spawn=open+p.seam+p.hold+p.retract;return{lead:.6,settle,open,spawn,T:.6+spawn+3.2}}
+// Same geometry as neon-art.js drawSpire; o.seam 0..1 = slice progress, o.slide 0..1 = door retract.
+function needleTower(g,s,H,o){const c=P(),HI=c.obsidianHi||mixHex(c.obsidianLit,'#ffffff',.06),rim=c.bone,lw=Math.max(1,s*.075),Hb=Math.min(H*.32,s*2.6);
+  const BL=[-s*2.15,-s*.45],FL=[-s*1.55,s*.35],FR=[s*1.55,s*.35],BR=[s*2.15,-s*.45],BL2=[-s*.62,-Hb-s*.12],FL2=[-s*.44,-Hb+s*.14],FR2=[s*.44,-Hb+s*.14],BR2=[s*.62,-Hb-s*.12],T=[0,-H];
+  facet(g,[BL,FL,FL2,BL2],HI);facet(g,[FL,FR,FR2,FL2],c.obsidianLit);facet(g,[FR,BR,BR2,FR2],c.obsidian);
+  g.lineJoin='miter';g.miterLimit=20;g.strokeStyle=rim;g.lineWidth=lw;g.beginPath();g.moveTo(BL[0],BL[1]);g.lineTo(FL[0],FL[1]);g.lineTo(FR[0],FR[1]);g.lineTo(BR[0],BR[1]);g.lineTo(BR2[0],BR2[1]);g.moveTo(BL[0],BL[1]);g.lineTo(BL2[0],BL2[1]);g.moveTo(FL[0],FL[1]);g.lineTo(FL2[0],FL2[1]);g.moveTo(FR[0],FR[1]);g.lineTo(FR2[0],FR2[1]);g.stroke();
+  facet(g,[BL2,FL2,T],HI);facet(g,[FL2,FR2,T],c.obsidianLit);facet(g,[FR2,BR2,T],c.obsidian);
+  g.beginPath();g.moveTo(BL2[0],BL2[1]);g.lineTo(T[0],T[1]);g.lineTo(BR2[0],BR2[1]);g.moveTo(FL2[0],FL2[1]);g.lineTo(T[0],T[1]);g.lineTo(FR2[0],FR2[1]);g.moveTo(FL2[0],FL2[1]);g.lineTo(FR2[0],FR2[1]);g.stroke();
+  const aw=s*.62,ah=Math.min(s*1.75,Hb*.75),ab=s*.35,arch=()=>{g.beginPath();g.moveTo(-aw,ab);g.lineTo(-aw,ab-ah*.5);g.lineTo(-aw*.55,ab-ah*.8);g.lineTo(0,ab-ah);g.lineTo(aw*.55,ab-ah*.8);g.lineTo(aw,ab-ah*.5);g.lineTo(aw,ab);g.closePath()};
+  arch();g.fillStyle='#030405';g.fill();
+  g.save();arch();g.clip();
+  if(o.slide>0){const gr=g.createLinearGradient(0,ab,0,ab-ah);gr.addColorStop(0,rgba(c.violet,.5*Math.max(.35,o.slide)));gr.addColorStop(1,rgba(c.violet,0));g.fillStyle=gr;g.fillRect(-aw,ab-ah,aw*2,ah)}
+  const sl=o.slide;g.fillStyle=HI;g.fillRect(-aw-aw*sl,ab-ah,aw,ah);g.fillStyle=c.obsidianLit;g.fillRect(aw*sl,ab-ah,aw,ah);
+  if(sl>0&&sl<1){g.strokeStyle=rgba(rim,.75);g.lineWidth=lw*.6;g.beginPath();g.moveTo(-aw*sl,ab-ah);g.lineTo(-aw*sl,ab);g.moveTo(aw*sl,ab-ah);g.lineTo(aw*sl,ab);g.stroke()}
+  if(o.seam>0&&sl<1){const y0=ab-ah,y1=y0+ah*o.seam,fade=1-sl,pulse=o.seam<1?1:.75+.25*Math.sin(o.t*18);
+    g.strokeStyle=rgba(c.danger,fade*pulse);g.lineWidth=lw*.9;g.beginPath();g.moveTo(0,y0);g.lineTo(0,y1);g.stroke();
+    g.strokeStyle=rgba(c.dangerCore,fade*pulse*.9);g.lineWidth=lw*.32;g.beginPath();g.moveTo(0,y0);g.lineTo(0,y1);g.stroke()}
+  g.restore();
+  if(o.seam>0&&o.slide<1){const y0=ab-ah,y1=y0+ah*o.seam;if(o.seam<1)glow(g,0,y1,s*.55,c.danger,o.glow);glow(g,0,(y0+y1)/2,ah*.5*o.seam,c.danger,o.glow*.45*(1-o.slide))}
+  arch();g.strokeStyle=c.violet;g.lineWidth=lw;g.stroke();
+  (o.roster||[]).forEach((col,i)=>{const yy=-Hb-s*(1.1+i*.62),hw=s*.12*(1-i*.15);g.fillStyle=col;g.beginPath();g.moveTo(0,yy-hw*1.6);g.lineTo(hw,yy);g.lineTo(0,yy+hw*1.6);g.lineTo(-hw,yy);g.closePath();g.fill()});
+  eyes(g,0,-H*.84,s*.5,1,1)}
+function needleScene(g,t,p,z){const c=P(),S=needleStamps(),N=needleTimes(p),u=cyc(t,N.T),a=u-N.lead,s=22,Hn=150,bx=230,by=10;
+  const k=clamp(a/p.rise,0,1),e=k*k*(3-2*k),zH=Hn*e,rising=a>0&&a<p.rise,d=a-N.open,seam=clamp(d/p.seam,0,1),slide=clamp((d-p.seam-p.hold)/p.retract,0,1);
+  // the scene restarts with the Needle sunk again: fade the last 0.4 s
+  const fadeOut=clamp((N.T-u)/.4,0,1);g.save();g.globalAlpha=fadeOut;g.translate(bx,by);
+  // ground breach: dark mouth and radial cracks while rising, fading 1 s after
+  if(a>0){const m=clamp(a/.3,0,1);g.fillStyle=`rgba(0,0,0,${.38*m})`;g.beginPath();g.ellipse(0,-s*.05,s*2.4*(.55+.45*e),s*.85*(.55+.45*e),0,0,TAU);g.fill();
+    const ca=clamp(1-(a-p.rise)/1,0,1)*m;if(ca>0){g.strokeStyle=rgba(c.bone,.32*ca);g.lineWidth=1.2/z;g.beginPath();for(let j=0;j<7;j++){const an=j*2.399+.4,r0=s*2.1*(.6+.4*e),r1=r0*(1.35+hash(j)*.5);g.moveTo(Math.cos(an)*r0,Math.sin(an)*r0*.38);g.lineTo(Math.cos(an+.12)*r1,Math.sin(an+.12)*r1*.38)}g.stroke()}}
+  // smoke slots: births spread evenly over the rise, so emission stops when the Needle is fully up
+  const L=p.smokeLife,n=Math.round(p.smoke),puff=back=>{for(let i=0;i<n;i++){const an=hash(i*7.31+1)*TAU,sn=Math.sin(an);if((sn<0)!==back)continue;const b=(i+hash(i)*.8)/n*p.rise,pa=a-b;if(pa<0||pa>L)continue;const q=pa/L,
+      x=Math.cos(an)*s*(1.8+1.1*q),y=-s*.05+sn*s*(.62+.35*q)-s*1.1*Math.sqrt(q)*(.5+hash(i*3.3)*.6),r=s*.55*p.smokeSize*(.6+.9*q),al=p.smokeAlpha*(q<.1?q/.1:Math.pow(1-(q-.1)/.9,1.5));
+      g.globalAlpha=fadeOut*al;g.drawImage(S.smoke,x-r,y-r,r*2,r*2)}g.globalAlpha=fadeOut};
+  if(a>0)puff(true);
+  // tower, clipped at the ground line and shaken while it rises
+  if(zH>2){g.save();const sh=rising?Math.sin(t*63)*s*.05*p.shake:0;g.beginPath();g.rect(-s*3.2,-Hn-70,s*6.4,Hn+70+s*.35+1);g.clip();g.translate(sh,Hn-zH);needleTower(g,s,Hn,{seam,slide,glow:p.seamGlow,t,roster:[c.bone,c.violet,c.violet]});g.restore()}
+  if(a>0)puff(false);
+  // debris chips kicked out of the base: ballistic, land, fade; launched only while rising
+  const gr=s*22;for(let j=0;j<Math.round(p.debris);j++){const b=hash(j*3.71+5)*p.rise*.85,pa=a-b;if(pa<0)continue;const an=hash(j*1.93)*TAU,x0=Math.cos(an)*s*1.7,y0=-s*.05+Math.sin(an)*s*.6,vx=Math.cos(an)*s*(1.2+hash(j*5.1)*1.8),vy=-s*(3.2+hash(j*2.7)*2.6)*p.debrisKick,tf=-2*vy/gr,
+      fl=Math.min(pa,tf),x=x0+vx*fl,y=y0+vy*fl+.5*gr*fl*fl,al=pa<tf?1:clamp(1-(pa-tf)/.7,0,1);if(al<=0)continue;const sz=s*(.22+hash(j*9.7)*.22);
+    g.save();g.globalAlpha=fadeOut*al;g.translate(x,y);g.rotate(fl*9*(hash(j)-.5));g.drawImage(S.chip,-sz/2,-sz/2,sz,sz);g.restore()}
+  g.globalAlpha=fadeOut;
+  // spawns: start only once the doors are fully retracted; walk out of the arch at the base, then toward the player
+  const sa=a-N.spawn;if(sa>=0){const cap=16;for(let i=0;i<cap;i++){const eb=i/p.rate,ea=sa-eb;if(ea<0)break;const fan=(hash(i*4.3)-.5)*1.3,ox=0,oy=s*.3,ex=-s*.9+Math.sin(fan)*s*1.6,ey=s*1.9+Math.cos(fan)*s*.4;let x,y;
+      if(ea<p.exit){const q=ea/p.exit;x=lerp(ox,ex,q);y=lerp(oy,ey,q)}else{const w=ea-p.exit,dx=-20-bx-ex,dy=20-by-ey,dd=Math.hypot(dx,dy),go=Math.min(dd-30-hash(i)*40,w*55);x=ex+dx/dd*go+Math.sin(w*3+i)*4;y=ey+dy/dd*go}
+      g.save();g.globalAlpha=fadeOut*clamp(ea/.18,0,1);g.translate(x,y);g.scale(1/z,1/z);drawCrowd(g,'shiver',0,0,0,5.5*z,t,{});g.restore()}}
+  g.restore();
+  const ph=a<0?'Buried':a<p.rise?'Rising · base smoke + debris':d<p.seam?'Seam slices the arch':d<p.seam+p.hold?'Hold':d<p.seam+p.hold+p.retract?'Doors retract':'Spawning from the base';
+  label(g,ph,bx-90,by+90,'#c4ced8',11/z);label(g,'t '+Math.max(0,a).toFixed(2)+' s · first spawn '+N.spawn.toFixed(2)+' s',bx-90,by+90+15/z,'#8d99a6',10/z)}
 /* OVR composite: clear inside, echoes + grade outside */
 function chronoAmt(u,p){const a0=1.2,a1=3.2,e=p.ease;if(u<a0||u>a1+e)return 0;if(u<a0+e)return(u-a0)/e;if(u>a1)return 1-(u-a1)/e;return 1}
 function chronoWorld(u,p){const a0=1.2,a1=3.2,sc=.005;if(u<=a0)return u;if(u<=a1)return a0+(u-a0)*sc;return a0+(a1-a0)*sc+(u-a1)}

@@ -47,7 +47,7 @@ const GAME = {
     // Live enemy overlays: rank ring (Prime), Hierarch eye-halo by links, external NVN glow, NVN shield outline. Budgets bound the per-frame cost.
     states:Object.assign({s1:1.12,s2:1.25,s3:1.4,outerGap:0.2,outerAlpha:0.6,ringAlpha:0.8,ringTicks2:12,ringSpeed2:0.35,ringTicks3:24,ringSpeed3:0.7,flareLen:0.4,flareGlow:0.2,core:1,motes:7,moteSpeed:0.6,dotZoom:4,shieldCol:'#2f7bff',shell:0.85,shellGap:0.14,haloSize:1.05,haloLift:0.32,hgBase:0.35,hgPer:0.055,hgSize:0.025,hgPulse:0.4,hgRate:0.02,haloGlow:0.45},{overlayBudget:96,dotBudget:600})},
   // Weapon presentation (Visual Tuner v1 defaults). Drawing only; gameplay values stay in GAME.abilities.
-  fx:{clr:{angle:32,charge:1,ticks:1,ladder:2.4,minor:20,markLen:11,flash:0.9,carry:0.8,vapor:14,glow:0.65,life:0.45},nam:{radius:95,swirl:2.2,motes:90,edgeGlow:0.75,edgeW:0.16,ripples:3,rippleSpeed:0.9,teeth:26,arcs:0.75,blast:120,shards:18,flash:0.8,glow:0.55},chrono:{desat:0.45,cool:0.22,vignette:0.45,ringR:46,ringTicks:60,ringAlpha:0.55,trail:0.5,ease:0.12}},
+  fx:{ovr:{echoes:3,spread:0.025,desat:0.55,freeze:0.35},slc:{shimmer:0.6,width:5,after:5,glow:0.5},drn:{hover:8,linkW:1.6,linkHue:0.35,shimmer:0.5,glow:0.35},bmr:{len:9,width:2,core:0.6,trail:26,glow:0.35,glowLimit:120},clr:{angle:32,charge:1,ticks:1,ladder:2.4,minor:20,markLen:11,flash:0.9,carry:0.8,vapor:14,glow:0.65,life:0.45},nam:{radius:95,swirl:2.2,motes:90,edgeGlow:0.75,edgeW:0.16,ripples:3,rippleSpeed:0.9,teeth:26,arcs:0.75,blast:120,shards:18,flash:0.8,glow:0.55},chrono:{desat:0.45,cool:0.22,vignette:0.45,ringR:46,ringTicks:60,ringAlpha:0.55,trail:0.5,ease:0.12}},
   // Level terrain (design §10, O-51): hybrid no-repeat construction, one biome for now (Tyler: Claude's pick). zoomNear/zoomFar map camera zoom to the machinery reveal.
   terrain:{biome:'volcanic',zoomNear:1.2,zoomFar:.42,chunkLimit:64,bakesPerFrame:1,warmRadius:520,nearZoom:.55,seam:.6,volcanic:{low:'#312e2b',high:'#5e5953',variation:0.75,grit:0.5,ash:'#9a9690',crustCover:0.55,crack:2.6,sulfur:8,sulfurCol:'#b9ae6a',ember:'#b2522c',emberGlow:0.32,emberCover:0.35,macroA:'#141210',macroB:'#8d8780',macro:0.34,flows:5,cones:6,coneSize:1,pits:4,fissures:6,mach:'#4f4b48',hexSeam:0.35,machBase:0.05,machZoom:0.5,machRun:0.28,machMax:0.72,edge:'#4a4440',edgeOrganic:0.75,edgeGlow:0.18,haze:0.05,hazeCol:'#6b5f58',seed:11}},
   progression:{xpModel:'kill-earned',killReward:{base:.18,atEnd:.32},
@@ -294,8 +294,10 @@ GAME.response={
  ovr:{damage:140,innerRatio:.88,outerRatio:1.12}
 };
 
-// Normal door timing approved; boss/Mega holds and retraction are provisional ominous variants (O-36).
-GAME.spires.doors={normal:{split:.2,hold:0,retract:.5},boss:{split:.45,hold:.4,retract:.9},mega:{split:.8,hold:.6,retract:1.4},exitDuration:.65};
+// Normal door timing: Tuner T17 (Tyler, Nov 4, option a): seam slices .45 s, holds .2 s, doors retract .5 s. Boss/Mega are provisional ominous variants (O-36).
+GAME.spires.doors={normal:{split:.45,hold:.2,retract:.5},boss:{split:.45,hold:.4,retract:.9},mega:{split:.8,hold:.6,retract:1.4},exitDuration:.65};
+// Needle emergence look (Visual Tuner fx-needle, T17): smoke puffs and debris chips at the base while rising only; seam glow on the arch; shake while rising. budget = smoke+chip draws per frame across all Needles.
+GAME.art.needle={smoke:30,smokeSize:1.8,smokeLife:1.3,smokeAlpha:.7,debris:12,debrisKick:1,seamGlow:.6,shake:.35,budget:160};
 
 // Boss attack geometry is shared by damage and warnings. Existing defaults, not balance changes.
 GAME.bossCombat={initialDelay:2,spawnX:80,spawnY:65,emergeSeconds:2.4,noticeSeconds:2.5,crownShield:2.2,shield:1.5,initialShieldLastHit:-20,

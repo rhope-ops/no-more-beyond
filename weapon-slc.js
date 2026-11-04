@@ -39,9 +39,17 @@ function drawDashVision(){
  if(!p)return;ctx.save();const z=1/cameraZoom;
  if(dashAim){const b=dashTarget(),s=screenPoint(p.x,p.y),e=screenPoint(b.x,b.y),goal=screenPoint(b.intendedX,b.intendedY);line(s.x,s.y,e.x,e.y,'#164f6860',5*z);line(s.x,s.y,e.x,e.y,'#a7edf1',1.8*z);
   if(b.blocked){line(e.x,e.y,goal.x,goal.y,'#c75a6744',2*z);line(e.x-8*z,e.y-8*z,e.x+8*z,e.y+8*z,'#f0a09e',2.4*z);line(e.x+8*z,e.y-8*z,e.x-8*z,e.y+8*z,'#f0a09e',2.4*z);}
-  ctx.strokeStyle=b.blocked?'#dd939a':'#a4e8ec';ctx.lineWidth=1.8*z;ctx.beginPath();ctx.ellipse(e.x,e.y,p.blastRadius*1.225,p.blastRadius*.707,0,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle=b.blocked?'#dd939a':'#a4e8ec';ctx.lineWidth=1.8*z;ctx.globalAlpha=b.blocked?1:.45;ctx.beginPath();ctx.ellipse(e.x,e.y,p.blastRadius*1.225,p.blastRadius*.707,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+  // Visual Tuner fx-slc: shimmering destination telegraph, three counter-dashed diamonds (only on a valid destination)
+  if(!b.blocked){const F=GAME.fx.slc,sh=F.shimmer,ph=elapsed*3;ctx.save();ctx.translate(e.x,e.y);ctx.lineWidth=1.2*z;ctx.setLineDash([4*z,3*z]);for(let k=0;k<3;k++){const r=12+k*5+Math.sin(ph+k)*2*sh;ctx.strokeStyle=GAME.palette.sys;ctx.globalAlpha=(.7-k*.2)*(.6+.4*Math.sin(ph*2+k*2)*sh);ctx.lineDashOffset=ph*8*(k%2?1:-1);ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r*1.4,0);ctx.lineTo(0,r);ctx.lineTo(-r*1.4,0);ctx.closePath();ctx.stroke()}ctx.setLineDash([]);ctx.restore();ctx.globalAlpha=1}
   if(!b.blocked){const dir=(Math.round(Math.atan2(e.y-s.y,e.x-s.x)/(Math.PI/8))+16)%16;for(let i=0;i<4;i++){const t=(elapsed*.65+i/4)%1,c=phantomAtlas[dir*4+Math.floor(elapsed*15)%4];ctx.globalAlpha=.1+Math.sin(t*Math.PI)*.6;if(c)ctx.drawImage(c,s.x+(e.x-s.x)*t-5*z,s.y+(e.y-s.y)*t-17*z,10*z,18*z);}ctx.globalAlpha=1;}
   ctx.drawImage(relicGlow,s.x-14*z,s.y-22*z,28*z,28*z);ctx.font='600 '+11*z+'px NMB';ctx.fillStyle=b.blocked?'#f0a09e':'#c9efed';ctx.textAlign='center';ctx.fillText(b.blocked?'SLC / INTERDICTED':'SLC / RELEASE TO TRANSLATE',s.x,s.y+37*z);
  }
- if(sliceEffect){const q=sliceEffect,a=screenPoint(q.a.x,q.a.y),b=screenPoint(q.b.x,q.b.y),t=1-q.life/GAME.abilities.slice.effectLife;relicBeam(a.x,a.y,b.x,b.y,4*z,1-t);ctx.globalAlpha=1-t;ctx.strokeStyle='#d0fcf4';ctx.lineWidth=4*(1-t)*z;ctx.beginPath();ctx.ellipse(b.x,b.y,q.blastRadius*1.225*Math.sqrt(t),q.blastRadius*.707*Math.sqrt(t),0,0,Math.PI*2);ctx.stroke();}ctx.restore();
+ if(sliceEffect){const q=sliceEffect,a=screenPoint(q.a.x,q.a.y),b=screenPoint(q.b.x,q.b.y),t=1-q.life/GAME.abilities.slice.effectLife,F=GAME.fx.slc,C=GAME.palette.sys,k=1-t;
+  // Visual Tuner fx-slc: afterimages along the route, a streak fading in toward the arrival with a white core, then the arrival ring, flash and glow
+  const dir=(Math.round(Math.atan2(b.y-a.y,b.x-a.x)/(Math.PI/8))+16)%16,im=phantomAtlas[dir*4];if(im)for(let i=0;i<F.after;i++){const s=(i+1)/(F.after+1);ctx.globalAlpha=.35*k*(.4+s*.6);ctx.drawImage(im,a.x+(b.x-a.x)*s-5*z,a.y+(b.y-a.y)*s-17*z,10*z,18*z)}
+  const g=ctx.createLinearGradient(a.x,a.y,b.x,b.y);g.addColorStop(0,C+'00');g.addColorStop(1,C);ctx.globalAlpha=.85*k;ctx.strokeStyle=g;ctx.lineCap='round';ctx.lineWidth=F.width*z;line(a.x,a.y-8*z,b.x,b.y-8*z,g,F.width*z);ctx.globalAlpha=.9*k;line(a.x+(b.x-a.x)*.3,a.y+(b.y-a.y)*.3-8*z,b.x,b.y-8*z,'#ffffff',F.width*.3*z);
+  const r=Math.sqrt(.3+.7*t);ctx.globalAlpha=k;ctx.strokeStyle=C;ctx.lineWidth=(3-t*2)*1.4*z;ctx.beginPath();ctx.ellipse(b.x,b.y,q.blastRadius*1.225*r,q.blastRadius*.707*r,0,0,Math.PI*2);ctx.stroke();
+  if(t<.3){ctx.globalAlpha=.7*(1-t/.3);ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(b.x,b.y,q.blastRadius*.49,q.blastRadius*.28,0,0,Math.PI*2);ctx.fill()}
+  if(F.glow>0){const R=q.blastRadius*1.2;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=F.glow*k;ctx.drawImage(relicGlow,b.x-R,b.y-R*.6,R*2,R*1.2);ctx.globalCompositeOperation='source-over'}ctx.globalAlpha=1}ctx.restore();
 }
