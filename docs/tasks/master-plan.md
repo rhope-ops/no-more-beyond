@@ -167,7 +167,7 @@ Decided 2026-11-04 (carry into `docs/design.md` in T08 / T18):
 Open: none.
 
 ## Log
-- 2026-11-04 T02 DONE (Claude Code): deleted `archive/music/` (89 MB, 215 files: GPT tracks, auditions, workshop, music lab, builders). The engine test now uses a silent 7-layer x 4-section fixture built by `tests/music/build_fixture.py` (662 KiB, same layer mix config and section lengths; no music). `tests/music/runtime.test.mjs` 24/24 pass before and after; smoke PASS. References updated in `data/music/index.json`, design.md §14, `docs/music/claude-tracks.md`. Branch `gpt/core-collapse-music` is in T01's delete command (Tyler). Next CC task: T03.
+- 2026-11-04 T02 DONE (Claude Code): deleted `archive/music/` (89 MB, 349 files: GPT tracks, auditions, workshop, music lab, builders). The engine test now uses a silent 7-layer x 4-section fixture built by `tests/music/build_fixture.py` (662 KiB, same layer mix config and section lengths; no music). `tests/music/runtime.test.mjs` 24/24 pass before and after; smoke PASS. References updated in `data/music/index.json`, design.md §14, `docs/music/claude-tracks.md`. Branch `gpt/core-collapse-music` is in T01's delete command (Tyler). Next CC task: T03.
 - 2026-11-04 Added T24–T26 (node tree overhaul, Echo economy), CLAUDE-ONLY per Tyler.
 - 2026-11-04 Tyler decided D1–D4 (above). T02 moved to CC.
 - 2026-11-04 Plan written (Claude Code). Bench v54 analysis: `docs/audit/bench-v54-device.md`. Branch cleanup list prepared (push --delete blocked from cloud sessions).
