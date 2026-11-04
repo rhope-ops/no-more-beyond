@@ -8,7 +8,7 @@ attribute vec2 a_point;
 void main(){gl_Position=vec4(a_point.x*2.0-1.0,1.0-a_point.y*2.0,0,1);}`;
 const POST_FRAGMENT=`
 precision highp float;
-uniform sampler2D u_scene;uniform vec2 u_res,u_c;uniform float u_R,u_s,u_t,u_wave,u_col;
+uniform sampler2D u_scene;uniform vec2 u_res,u_c;uniform float u_R,u_s,u_t,u_wave,u_col,u_n,u_spread,u_desat,u_ice;
 vec3 S(vec2 p){p=clamp(p,vec2(1.),u_res-1.);return texture2D(u_scene,vec2(p.x/u_res.x,1.-p.y/u_res.y)).rgb;}
 float luma(vec3 c){return dot(c,vec3(.299,.587,.114));}
 void main(){
@@ -19,9 +19,9 @@ void main(){
   float cr=1.+max(0.,u_col-.35)/.65*2.6,cw=u_col>=.35?exp(-pow((x-cr)*5.,2.))*(1.-u_col):0.;
   vec2 pw=p+dir*(wave*13.-cw*19.)-dir*implode*shell*u_R*.25;
   vec3 acc=S(pw);float wsum=1.;
-  for(int i=1;i<7;i++){float f=float(i);vec2 q=u_c+(pw-u_c)*(1.-f*.045*s*shell)+vec2(sin(u_t*2.+f),cos(u_t*1.7+f))*f*.4*s*shell;
+  for(int i=1;i<6;i++){float f=float(i);if(f>u_n)break;vec2 q=u_c+(pw-u_c)*(1.-f*u_spread*s*shell)+vec2(sin(u_t*2.+f),cos(u_t*1.7+f))*f*.4*s*shell;
     vec3 tint=mod(f,2.)<1.?vec3(.5,.95,1.15):vec3(1.,.55,1.1);float w=.7/f;acc+=S(q)*mix(vec3(1.),tint,.75*shell)*w;wsum+=w;}
-  vec3 col=acc/wsum;float L=luma(col);col=mix(col,mix(vec3(L),vec3(L)*vec3(.6,.78,1.18),.65),.55*shell*s);
+  vec3 col=acc/wsum;float L=luma(col);col=mix(col,mix(vec3(L),vec3(L)*vec3(.6,.78,1.18),u_ice),u_desat*shell*s);
   float pr=pow(.5+.5*sin((x-1.)*8.5-u_t*5.),8.)*exp(-(x-1.)*.35);col*=1.+.4*pr*shell*s;col*=1.-shell*s*.15*clamp(x-1.,0.,1.5);
   col+=vec3(.55,.8,1.)*exp(-pow((x-1.)*20.,2.))*s*.55+vec3(.9,.6,1.)*exp(-pow((x-1.04)*14.,2.))*s*.3;
   col+=vec3(.75,.88,1.)*(wave*.25+cw*.3)*(.4+L);
@@ -40,7 +40,7 @@ function create(){
  const p=gl.createProgram();gl.attachShader(p,compile(gl.VERTEX_SHADER,POST_VERTEX));gl.attachShader(p,compile(gl.FRAGMENT_SHADER,POST_FRAGMENT));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
  const vertices=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vertices);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([0,0,1,0,0,1,0,1,1,0,1,1]),gl.STATIC_DRAW);
  const point=gl.getAttribLocation(p,'a_point');gl.enableVertexAttribArray(point);gl.vertexAttribPointer(point,2,gl.FLOAT,false,0,0);gl.useProgram(p);
- const uniforms=Object.fromEntries(['scene','res','c','R','s','t','wave','col'].map(k=>[k,gl.getUniformLocation(p,'u_'+k)]));
+ const uniforms=Object.fromEntries(['scene','res','c','R','s','t','wave','col','n','spread','desat','ice'].map(k=>[k,gl.getUniformLocation(p,'u_'+k)]));
  const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,gl.LINEAR);
  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.uniform1i(uniforms.scene,0);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
  const source=document.createElement('canvas'),g=source.getContext('2d',{alpha:false});
@@ -62,5 +62,5 @@ globalThis.NMBOpticsDraw=function(f,layers){
  const ease=q=>1-q*q*(3-2*q),fade=breaking?ease(Math.min(1,f.breakAge/.85)):1;
  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
  gl.uniform2f(u.res,w,h);gl.uniform2f(u.c,f.x*half,f.y*half);gl.uniform1f(u.R,f.radius*half);gl.uniform1f(u.s,breaking&&f.strength<.001?fade:(f.strength>.001?1:0));
- gl.uniform1f(u.t,f.clock);gl.uniform1f(u.wave,engaging?f.engage/.5:-1);gl.uniform1f(u.col,breaking?f.breakAge/.85:-1);gl.drawArrays(gl.TRIANGLES,0,6);return true;
+ const O=GAME.fx.ovr;gl.uniform1f(u.n,O.echoes);gl.uniform1f(u.spread,O.spread*3);gl.uniform1f(u.desat,O.desat);gl.uniform1f(u.ice,O.freeze);gl.uniform1f(u.t,f.clock);gl.uniform1f(u.wave,engaging?f.engage/.5:-1);gl.uniform1f(u.col,breaking?f.breakAge/.85:-1);gl.drawArrays(gl.TRIANGLES,0,6);return true;
 };

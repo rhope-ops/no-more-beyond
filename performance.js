@@ -14,20 +14,24 @@ const perfDrawNames=["drawCataclysm", "drawGround", "drawRocks", "drawExpansionG
 const perfSpikeCapacity=128,perfSpikeThreshold=20;
 const perfPhaseMs=new Float64Array(perfDrawNames.length),perfPhaseMean=new Float64Array(perfDrawNames.length);
 const perfSpikeRaw=new Float64Array(perfSpikeCapacity),perfSpikeSim=new Float64Array(perfSpikeCapacity),perfSpikeDraw=new Float64Array(perfSpikeCapacity),perfSpikeTopMs=new Float64Array(perfSpikeCapacity),perfSpikeTop=new Int16Array(perfSpikeCapacity),perfSpikeKind=new Uint8Array(perfSpikeCapacity);
-const perfSpikes={at:0,count:0,total:0,sim:0,draw:0,none:0,ready:false,active:false,frames:0,previousSim:0,previousDraw:0,previousTop:-1,previousTopMs:0,phase:-1,started:0};
+const perfSpikes={at:0,count:0,total:0,sim:0,draw:0,none:0,ready:false,active:false,frames:0,previousSim:0,previousDraw:0,previousTop:-1,previousTopMs:0,phase:-1,started:0,externalClock:false};
 function resetFrameSpikes(){const s=perfSpikes;s.at=s.count=s.total=s.sim=s.draw=s.none=s.frames=0;s.ready=s.active=false;s.phase=-1;perfPhaseMs.fill(0);perfPhaseMean.fill(0);}
 function perfFrameBegin(rawDt,enabled=true){
  const s=perfSpikes;if(!enabled){s.ready=s.active=false;return;}
- const ms=rawDt*1000;
- if(s.ready&&Number.isFinite(ms)&&ms>perfSpikeThreshold){
-  const i=s.at,sim=s.previousSim,draw=s.previousDraw;
+ if(!s.externalClock)perfSpikeInterval(rawDt*1000);
+ s.active=true;s.phase=-1;perfPhaseMs.fill(0);
+}
+// Bench supplies every rAF interval, including callbacks skipped by the game's 90 Hz cap.
+function perfSpikeInterval(ms,work=perfSpikes){
+ const s=perfSpikes;
+ if(work.ready&&Number.isFinite(ms)&&ms>perfSpikeThreshold){
+  const i=s.at,sim=work.previousSim,draw=work.previousDraw;
   // Several sub-budget phases can jointly overrun; name the dominant measured phase.
   const kind=sim>=perfSpikeThreshold?1:draw>=perfSpikeThreshold?2:sim+draw>=perfSpikeThreshold?(sim>=draw?1:2):0;
-  perfSpikeRaw[i]=ms;perfSpikeSim[i]=sim;perfSpikeDraw[i]=draw;perfSpikeTop[i]=s.previousTop;perfSpikeTopMs[i]=s.previousTopMs;perfSpikeKind[i]=kind;
+  perfSpikeRaw[i]=ms;perfSpikeSim[i]=sim;perfSpikeDraw[i]=draw;perfSpikeTop[i]=work.previousTop;perfSpikeTopMs[i]=work.previousTopMs;perfSpikeKind[i]=kind;
   if(kind===1)s.sim++;else if(kind===2)s.draw++;else s.none++;
   s.at=(i+1)%perfSpikeCapacity;s.count=Math.min(perfSpikeCapacity,s.count+1);s.total++;
  }
- s.active=true;s.phase=-1;perfPhaseMs.fill(0);
 }
 function perfDrawEnter(phase){if(!perfSpikes.active)return;perfSpikes.phase=phase;perfSpikes.started=performance.now();}
 function perfDrawLeave(){const s=perfSpikes;if(!s.active||s.phase<0)return;perfPhaseMs[s.phase]+=performance.now()-s.started;s.phase=-1;}
@@ -41,7 +45,7 @@ function frameSpikeSnapshot(limit=32){
  const s=perfSpikes,records=[],n=Math.max(0,Math.min(s.count,limit));
  for(let j=s.count-n;j<s.count;j++){const i=(s.at-s.count+j+perfSpikeCapacity)%perfSpikeCapacity,kind=perfSpikeKind[i],top=perfSpikeTop[i];records.push({frameMs:perfSpikeRaw[i],simMs:perfSpikeSim[i],drawMs:perfSpikeDraw[i],unexplainedMs:Math.max(0,perfSpikeRaw[i]-perfSpikeSim[i]-perfSpikeDraw[i]),phase:kind===1?'sim':kind===2?(top<0?'draw':perfDrawNames[top]):'none',phaseMs:kind===1?perfSpikeSim[i]:kind===2?perfSpikeTopMs[i]:0});}
  const phases={};for(let i=0;i<perfDrawNames.length;i++)if(perfPhaseMean[i]>0)phases[perfDrawNames[i]]=perfPhaseMean[i];
- return {thresholdMs:perfSpikeThreshold,capacity:perfSpikeCapacity,total:s.total,retained:s.count,overwritten:s.total-s.count,counts:{sim:s.sim,draw:s.draw,none:s.none},phasesMs:phases,records,note:'Intervals paired with preceding CPU work; draw phase is the dominant timed call. None = unmeasured work / GC / compositor / GPU / scheduling; cause unproven.'};
+ return {clock:s.externalClock?'browser-rAF':'accepted-game-frame',thresholdMs:perfSpikeThreshold,capacity:perfSpikeCapacity,total:s.total,retained:s.count,overwritten:s.total-s.count,counts:{sim:s.sim,draw:s.draw,none:s.none},phasesMs:phases,records,note:'Intervals paired with preceding CPU work; draw phase is the dominant timed call. None = unmeasured work / GC / compositor / GPU / scheduling; cause unproven.'};
 }
 function frameSpikeText(){const s=frameSpikeSnapshot(8),top=Object.entries(s.phasesMs).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([k,v])=>k+' '+v.toFixed(2)).join(', ');return 'SPIKES >20 MS: '+s.total+' (SIM '+s.counts.sim+', DRAW '+s.counts.draw+', NONE '+s.counts.none+'); retained '+s.retained+'/'+s.capacity+'\nDRAW PHASE MS: '+top+'\n'+s.records.map(r=>r.frameMs.toFixed(2)+' ms: '+r.phase+' '+r.phaseMs.toFixed(2)+' ms; unmeasured '+r.unexplainedMs.toFixed(2)+' ms').join('\n')+'\nNONE: GC / COMPOSITOR / GPU / UNMEASURED WORK (NOT PROVEN)';}
 
