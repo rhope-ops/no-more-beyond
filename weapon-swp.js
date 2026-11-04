@@ -2,7 +2,7 @@
    incompatible orbital cards are held by drafting until their editor replacements exist. */
 const swpMissiles=[],swpMissilePool=[],swpTargets=[];
 let swpGlow=null;
-const swpAim={x:0,y:0,radius:0,screenX:0,screenY:0,hold:false};
+const swpAim={x:0,y:0,radius:0,screenX:0,screenY:0,hold:false,tracking:false};
 const swpSample={x:0,y:0};
 
 function swpBlocked(){pickupNotice='BLOCKED: SWP';pickupNoticeUntil=elapsed+2;}
@@ -16,14 +16,17 @@ function rightDown(e){
  // Only an in-arena cursor is pulled back into range. Outside selections keep
  // their real geometry, including rejection and partial-boundary waste.
  if(q.x*q.x+q.y*q.y<=RING.radius**2&&d>S.range){q.x=p.x+dx*S.range/d;q.y=p.y+dy*S.range/d;}
- Object.assign(swpAim,{x:q.x,y:q.y,radius:S.footMin,screenX:e.clientX,screenY:e.clientY,hold:!!meta.settings.swpHoldRelease});
+ Object.assign(swpAim,{x:q.x,y:q.y,radius:S.footMin,screenX:e.clientX,screenY:e.clientY,hold:!!meta.settings.swpHoldRelease,tracking:false});
  laser=true;mouse.down=false;lastClrClick=-10;
 }
-function swpPointerMove(e){
- if(!laser)return;
- // The centre and size stay fixed when only the camera/player moves.
- const dx=(e.clientX-swpAim.screenX)/cameraZoom,dy=(e.clientY-swpAim.screenY)/cameraZoom;
- swpAim.radius=Math.max(GAME.abilities.sweep.footMin,Math.min(GAME.abilities.sweep.footMax,Math.hypot(dy+dx/1.732,dy-dx/1.732)));
+function swpPointerMove(e){if(!laser||e.clientX===swpAim.screenX&&e.clientY===swpAim.screenY)return;swpAim.tracking=true;swpTrackCursor(e.clientX,e.clientY);}
+// Tyler, Nov 4: the footprint outline always passes through the cursor, clamped between
+// the faint min/max outlines. The centre stays fixed; the radius follows the cursor's
+// ground point every frame, so it stays true while the player or camera moves.
+// Until the cursor first moves, the minimum stays (Q109: immediate LMB = minimum footprint).
+function swpTrackCursor(x=mouse.x,y=mouse.y){
+ const S=GAME.abilities.sweep,q=mouseWorld(x,y);
+ swpAim.radius=Math.max(S.footMin,Math.min(S.footMax,Math.hypot(q.x-swpAim.x,q.y-swpAim.y)));
 }
 function rightUp(e){mouse.x=e.clientX;mouse.y=e.clientY;if(laser&&swpAim.hold&&state==='play'&&!developerPaused)convergenceSweepVolley(true);}
 function swpSides(radius){
@@ -84,6 +87,7 @@ function swpDomeHeight(x,y){
 }
 function updateConvergenceSweeps(dt){
  const S=GAME.abilities.sweep;
+ if(laser&&swpAim.tracking)swpTrackCursor();
  for(let i=swpMissiles.length-1;i>=0;i--){const m=swpMissiles[i];m.age+=dt;
   if(!m.spent){const height=m.height*Math.max(0,1-m.age/S.returnTime),dome=liveOVR.active?swpDomeHeight(m.x,m.y):0;
    if(dome>0&&height<=dome)swpExplosion(m,dome);
