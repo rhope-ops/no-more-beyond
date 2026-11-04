@@ -1,5 +1,8 @@
 # GPT engineering backlog (multi-day)
 
+**Design checkpoint — Tyler, Nov 3:** Read docs/tasks/design-decisions-nov3.md and latest docs/design.md before implementing affected blocks. That checkpoint supersedes older rows below: NAM has no explosion-triggered link severance; partner-link breaks do not cascade; DRN/SWP/SLC controls and defenses updated; separate Wall is Rampart; no Watcher; 3/6/9/12 random nonrepeating bosses and separate final slot. Progression/Echo guarantee HELD. Preserve newer main artillery decisions, not historical SLC-pocket/cap assumptions.
+
+
 Owner: GPT (Codex). Written by Claude, 2026-11-03, for Tyler. Claude works on design, art, audio, cards and deploys in parallel. This file is the whole job: work the blocks in order, one branch and one pull request per block.
 
 ## Ground rules (read once per session)
@@ -59,7 +62,7 @@ One sub-block per PR is fine. For each weapon, implement the mechanism with prov
 - **3.3 DRN linked barrier:** the passive sniper keeps elite-first targeting (§6). The active toggles a perimeter of drones joined by NVN links that follows the player exactly; links destroy ordinary rounds crossing them and damage/slow crossing enemies; links never intercept artillery or ground zones; the barrier drains NVN and shuts off at zero. Delete the orbiting ground-laser presentation once the barrier works.
 - **3.4 NAM revision:** one core per cast (more only from a Mythic). Pull/siphon acts on external NVN only; internal NVN drops on death (§6 NAM, Nov 2 correction); siphoned fuel grows blast damage and radius with no cap, using a provisional curve; fuel drops at detonation; progressive Hierarch link severance per §11 / O-49. Conserve finite reserves; no double credit.
 - **3.5 CLR revision:** damage carries through obstructing enemies (50% obscured counts as behind), shields take 100% unless they have an explicit percentage reduction, Needles block CLR and its preview shows the obstruction, and CLR destroys external NVN in proportion to damage (provisional coefficient, O-37). Use spatial filtering; profile before weakening the 50% rule.
-- **3.6 OVR redesign (§7):** the provisional 2 s maximum; cooldown starts on ending and runs on simulation time, `C(t) = 10 − 2.5t`, floor 5 s; pressing again ends it early; bubble displacement around Needles; Indivisible immune. Leave the visual pass to Claude; keep the existing Time Echo pass running.
+- **3.6 OVR redesign (§7):** the provisional upgradeable 2 s base duration (not a maximum); cooldown starts on ending and runs on simulation time, `C(t) = 10 − 2.5t`, floor 5 s; pressing again ends it early; bubble displacement around Needles; Indivisible immune. Leave the visual pass to Claude; keep the existing Time Echo pass running.
 - **3.7 BMR refinements:** the NVN/fan items marked APPROVED in the BMR sheet.
 - Tests: one focused behaviour test per weapon, plus the existing 55 response checks.
 
@@ -72,7 +75,7 @@ One sub-block per PR is fine. For each weapon, implement the mechanism with prov
 - **4.5 Artillery:** the early provisional tuning (first barrage about 9–12 cells and about 3 s warning, ramping over the first 2 minutes by elapsed time); later density follows the surviving Torrent count; velocity prediction; delayed second barrage from elite Torrents; adjacent hexes never overlap. The guaranteed-SLC-pocket rule conflicts with the newer rule (O-50): keep it behind a `GAME` flag and log the question. Then run the build matrix the design asks for (movement / SLC / SWP upgrade variants) and record escape and readability results plus performance in `docs/audit/artillery-matrix.md`. Don't choose final curve values.
 - **4.6 Intelligence probability model:** behaviours exist at every intelligence level, and higher intelligence makes complex choices more likely; finish committed attacks before switching. Auras need a visible link to charge.
 - **4.7 Indivisible deadline (§11):** a deadline at every intelligence level, with the baseline from full spawn as written; self-destruct is defeat.
-- **Wall (O-40) is not approved: skip it.**
+- **Separate Wall removed (Tyler, Nov 3):** existing Rampart owns the role; SLC crosses with valid endpoint. Movement collision/geometry remains O-40; do not add a separate family.
 - Tests: a deterministic scenario per family, reserve conservation, the Hierarch link lifecycle, and the artillery first-barrage timing.
 
 ## Block 5 · Presentation and alerts (≈1 day) — §13, `docs/audit/alert-inventory-2026-11-02.md`
