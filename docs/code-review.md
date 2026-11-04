@@ -31,6 +31,12 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 
 ## Plan and progress
 
+- [x] Draw-lag task 3 implementation/checks: private pooled math cache, shared empty sound options and deferred ordinary linked-unit position writes preserve exact state. Smoke, b02e42c equivalence, 58 contracts, strict graph/cache traces and both required 3-pair matrices pass their assertions. Isolated mixed CPU -21.2%; canonical mixed sim +8.6% remains unresolved, with no whole-game speedup claim. Evidence: `docs/audit/frame-spikes-performance.md`.
+
+- [x] Draw-lag task 2: six minus-one arsenal scenes, real owned-weapon metadata, bounded asynchronous optional swarm GPU queries and separate HUD CPU reporting. Ownership/lifecycle tests, smoke/equivalence/draw and three mixed benchmark pairs checked; no weapon look changed. Evidence: `docs/audit/frame-spikes.md`.
+
+- [x] Draw-lag follow-up task 1: bounded preceding-frame spike attribution, direct draw-call timings, Shift+P/bench output; smoke, simulation/draw equivalence, focused recorder tests and three alternating BMR pairs pass. Readback/allocation evidence and restricted-file needs: `docs/audit/frame-spikes.md`.
+
 - [ ] Block 0 final acceptance (Nov 3): main merged; SLC shadow regression repaired with a failing-before/passing-after test. All seven working scenarios stable/error-free, five of seven comparisons to requested `0bb52b1` pass; label drift and broken cards reference investigated. Three alternating benchmark pairs: simMs -17.7%, drawMs +21.0% (cause unresolved). Block 1 held; see `docs/audit/block-0-review.md`.
 
 - [x] November 2 Claude merge review: PRs #7, #8, #9 and #11 merged; #5 closed (already on main; rows re-measured, 5/44 cards changed); #10 music held (+238 MB binaries). Headless bmr-4000 after #8/#9: sim +6.4%, draw +21% vs 5d6156f. Needs real-device Shift+B. Card Editor write-back held pending Force policies, O-37 NAM migration and O-07.

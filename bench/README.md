@@ -83,3 +83,14 @@ The older arsenal scenario does not exercise every weapon. Use [the dedicated ca
 ## Rebuild-readiness comparison (2026-10-31)
 
 Current-art profiling and the exact built-in rifle comparison are recorded in [the rebuild audit](../docs/audit/rebuild-readiness-2026-10-31.md) and [raw paired rifle evidence](../docs/audit/rebuild/rifle-paired.json). An alternating reference/current/current/reference run measured reference simulation 4.03/4.81 ms and drawing .65/.80; current simulation 3.92/3.93 and drawing .65/.67. Earlier serial samples were much noisier and remain under `results/rebuild-*-v48.json`. No regression is demonstrated by the contemporary pair; no causal simulation speedup is claimed. The historical v37 baseline is a different session/environment and cannot support a percentage improvement. Mixed/stress drawing and allocation results, including explicit deferrals, are separate from real-device FPS and withdrawn capacity conclusions.
+
+
+## Frame-spike and arsenal attribution (Block 7)
+
+Shift+B now runs the existing five scenes plus six all-weapons-minus-one scenes: `arsenal-no-blk` (BMR), `arsenal-no-slc`, `arsenal-no-swp`, `arsenal-no-nam`, `arsenal-no-drn`, `arsenal-no-clr`. A hash such as `#bench=arsenal-no-drn` selects one. The actual owned/excluded ids are saved with each row. Removing BMR also releases held fire. These scenes test ownership/passive drawing; they do not activate every manual weapon or represent a maximum-upgrade build. Compare the rows in one session on Tyler's device before attributing its arsenal draw cost.
+
+Results include bounded `spikes` (accepted game-frame intervals >20 ms, paired with preceding CPU work), recent records, sim/draw/none counts and phase means. The main loop's frame cap means game-frame spike counts need not equal the bench RAF sample count. `none` means unmeasured work/GC/compositor/GPU/scheduling are candidates, not a diagnosis. The HUD runs in another RAF callback; `hudMs` is its separate smoothed CPU cost. Shift+P/F4 shows this information too.
+
+`gpuMs` is the mean of available, valid `EXT_disjoint_timer_query_webgl2` results for the **swarm pass only**. Four queries are reused asynchronously; a full queue skips timing, disjoint/lost-context results are invalidated, and unsupported/missing data is null/n/a. No blocking result read or GPU finish is used. This does not measure Canvas2D weapons, HUD, terrain raster or compositor cost. Query timing is opt-in during benchmarks/Shift+P and can itself add diagnostic overhead.
+
+Run one browser job: `python3 tools/bench.py mixed-4000 --jobs 1`. For three alternating canonical pairs of both required scenes: `python3 tools/bench_pairs.py --ref <main-sha> --jobs 1 --json docs/audit/<name>.json`. The shared startup adapter uses HTTP queue 64/navigation 120 seconds in both trees; measured warm-up and window stay 3 + 15 seconds. All samples and source fingerprints are retained/asserted.

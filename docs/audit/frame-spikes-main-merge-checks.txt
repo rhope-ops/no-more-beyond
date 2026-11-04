@@ -1,0 +1,11 @@
+damage dealt: {'BLK': 643, 'SWP': 5563, 'SLC': 6478, 'NAM': 5464, 'DRN': 2620, 'CLR': 16211, 'OVR': 0}
+state: {'version': 53, 'enemies': 300, 'time': 8.44, 'simMs': 1.08, 'drawMs': 0.88, 'dpsText': '5.43k', 'dock': 'BMR MANUAL LMB | SLC RDY SPACE | SWP RDY RMB | NAM RDY Q | DRN 9.8 R | CLR RDY 2× LMB', 'ring': {'vit': '100', 'nvn': '1000000', 'level': '001', 'slc': '1/1', 'ovr': '−98%  0.92S', 'radiusPx': 50.2}}
+drafting: ok
+SMOKE PASS
+
+SPIKES PASS; GPU TIMER PASS (bounded lifecycle mock checks).
+
+bmr-4000         3.4 fps  p95   416.7 ms  p99     550 ms  sim  12.63 ms  draw   11.1 ms  4000 probes  WebGL2 100%  GPU 92.37841258333334 ms
+saved bench/results/frame-main-zoom-merge-v53.json
+
+Confirmed 4000 probes, WebGL2 100%, zero page errors, zero measurement terrain bakes, zoom/spikes/GPU/HUD fields. Single harness validation; not a performance comparison.

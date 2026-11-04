@@ -1,0 +1,27 @@
+{
+  "reference": "/tmp/response-reference.js",
+  "referenceCommit": "7e0d1b5",
+  "referenceSourceSha256": "d5ea7e21da3ddc936438bef0f7330bd6a13d05910af17af9adcbe790472354ae",
+  "workingSourceSha256": "f49a24ce950e1369e7421a9dde716aefbdcf4aa13605720f43506c7f0c90d29f",
+  "fixture": "320 units, 48 brains, 240 response-steering ticks; final graph strict match; I=0 performance variant; timings include final serialization and VM execution, exclude initialization; not canonical game timing",
+  "pairs": [
+    {
+      "pair": 1,
+      "beforeMs": 156.965585,
+      "afterMs": 141.105043,
+      "changePercent": -10.104470989612157
+    },
+    {
+      "pair": 2,
+      "beforeMs": 167.95746,
+      "afterMs": 201.572968,
+      "changePercent": 20.01429885877055
+    },
+    {
+      "pair": 3,
+      "beforeMs": 184.299433,
+      "afterMs": 137.557883,
+      "changePercent": -25.361743787893253
+    }
+  ]
+}

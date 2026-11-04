@@ -1,0 +1,24 @@
+{
+  "reference": "/tmp/response-reference.js",
+  "fixture": "320 units, 48 brains, 240 response-steering ticks; final graph strict match; I=0 performance variant; timings include final serialization and VM execution, exclude initialization; not canonical game timing",
+  "pairs": [
+    {
+      "pair": 1,
+      "beforeMs": 173.886304,
+      "afterMs": 144.599508,
+      "changePercent": -16.8424972676399
+    },
+    {
+      "pair": 2,
+      "beforeMs": 189.529814,
+      "afterMs": 146.303753,
+      "changePercent": -22.806998058891136
+    },
+    {
+      "pair": 3,
+      "beforeMs": 184.338116,
+      "afterMs": 152.351672,
+      "changePercent": -17.352051053836316
+    }
+  ]
+}

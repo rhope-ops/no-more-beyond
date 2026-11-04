@@ -69,6 +69,8 @@ Finished lanes are listed in `docs/handoff-history.md`.
 | smoke.py | Load, start a run, fire every weapon, check drafting rules |
 | equiv.py | Seeded deterministic run; compares behavior against another commit |
 | bench.py | Headless performance benchmark |
+| bench_pairs.py | Three serial alternating canonical reference/current pairs; all samples and source fingerprint retained |
+| simprof.py | Fixed-step mixed simulation CPU comparison with strict actor/resource/link state equality; separate from RAF/GPU |
 | layers.py | Find and delete dead wrapper layers |
 | flatten.py | Turn a simple wrapper chain into named steps (refuses unsafe shapes) |
 | chains.py / live_fn.py | Inspect wrapper chains and the live version of a function |
@@ -77,7 +79,7 @@ Finished lanes are listed in `docs/handoff-history.md`.
 | sync_cards.py | Card Editor sync (see CLAUDE.md "Card sync") |
 | cloud-setup.sh | Setup script for the Claude Code cloud environment (paste into claude.ai/code) |
 | equiv_scenarios.py | Seeded scenario comparison (saves, bosses, finale, cards, OVR, draw) against another commit |
-| drawprof.py | Per-draw-function cost, sim/draw, population mix and terrain bakes for any bench scenario; `--view WxH@dpr`, `--root` for another checkout, `--cpu` for a sampling profile |
+| drawprof.py | Per-draw-function cost, sim/draw, population mix and terrain bakes; `--canonical --allocations --readbacks` samples the whole bench measurement without draw wrappers; `--view WxH@dpr`, `--root` for another checkout, `--cpu` for a sampling profile |
 | screens.py | Screenshots of the start screen and every sub-screen (or a `previews/*.html` page with `--preview`) |
 | music/mixlive.py | In-game music vs SFX loudness (dB RMS), idle and while BMR fires; target music about +2 dB over effects |
 | music/mixcheck.py | Offline music-manifest loudness and spectrum per game state |
@@ -91,11 +93,19 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 **Update 2026-11-03 ~10:30 CT (Claude, v52):** Tuner v1 defaults ported to the game and published as v52: new family bodies for all probe ids (`GAME.art.enemies`, `neon-art.js`), live overlays (`drawEnemyStates` in system-world: Prime ring, Hierarch eye-halo by links, external NVN glow), CLR flash + charge ladder (`weapon-clr.js`), NAM field/burst (`weapon-nam.js`), Chrono look (`live-interface.js`, CSS filter on floor/swarm), volcanic terrain (`terrain.js`, chunk LOD, warm-up at load), minimal load bar (`NMBLoad`, top of index.html), new SFX + Perihelion. Checks: smoke PASS, equiv vs c201066 EQUIVALENT (1db105cf94086246), deploy file set loads with 0 errors/404s. Headless bench 2 pairs: sim swarm-1500 +9% / bmr-4000 +1%; draw +0.55 ms (+33%) / +0.78 ms (+35%). **Needs Tyler's Shift+B on the real device.** Not in game: sensor flare, rank size steps, NVN shield outline, Stalker/Monolith ids (GPT Block 4). Unused old bakes flagged for GPT 0.3a. **Deployed** to the game artifact as versions 16–18 (code+SFX, Perihelion audio, removed 112 unused old-track files + 4 manifests; 410→294 files). Next: Tyler playtests + Shift+B.
 
-## Current task
-<!-- Overwrite this section at every handoff. -->
+## Main handoff notes (Nov 3)
 
 **Update 2026-11-03 ~17:30 CT (Claude Code, v53 deployed):** Env check PR #14 (smoke PASS, equiv vs b02e42c EQUIVALENT, baselines in `docs/audit/cc-env-check.md`). **v53 published** to the game artifact: version `1793725580-6424` → `1793747120-a0e7` (artifact v19), 294 → 299 files (+12: `menus.css`, start-screen theme manifest + 9 audio, new hover-glass; −7 unreferenced: 4 deleted `.mjs`, `music/local-assets.mjs`, `music/revisions.mjs`, old hover-glass). Mirror of the published set: 0 console errors, 0 404s, run starts, menu theme loads. Live claude.ai page can't be loaded headless from the cloud env (403 + frame domain blocked): **Tyler's first load = live check** (DevTools console should be empty). Report: `docs/audit/deploy-v53.md`. Open flags: mixlive +3.0 dB vs +2.0 ref; `bench.py` overwrites same-label results. **Tyler next:** playtest, Shift+B (5 scenarios), Shift+P during lag.
 
 **Update 2026-11-03 ~15:40 CT (Claude, menus):** In-game menu pass in new `menus.css` (loaded last; all caps, cyan outline actions, clipped corners, ON/OFF switches, tick sliders, history active tab, white apex nodes, keycap controls legend replacing the stale automation text). Claude's independent redesign: `previews/menu-claude.html`, published as artifact https://claude.ai/artifact/38VVvxdsCx5UzDCKZLhmq5 (drop-site ring menu, restyled 96-node tree from Appendix A, records chart, grouped settings, held-clock pause, results per §2). Tyler compares; nothing from the preview is in the game yet. v53 not deployed.
 
 **Update 2026-11-03 ~14:30 CT (Claude, v53 not deployed):** PR #13 (Block 0) **merged** (`cac3ac7`, smoke PASS, `b02e42c` EQUIVALENT). Its blockers were explained: skills diff = main's Acquisition label; cards crash = the reference contained the `ifp` bug; "+21% draw" = terrain warm-up racing the bench start (3/39 chunks baked; equal 1.32 vs 1.33 ms after warm-up). `d234560`: terrain floor keeps detailed chunks and fills only missing tiles from LOD1 (fixes Tyler's black flicker), seam overlap, look-ahead bake (`GAME.terrain.nearZoom/seam`); Hierarch halo + external NVN overlays baked to stamps (`neon-art.js`), cached `rgba()`; Chrono vignette cached; bench waits for warm-up (`NMBLoad.after`) and adds `mixed-4000` (Shift+5). Audio: start-screen theme published (`menuTrack: no-more-beyond`), hover-glass remade smooth (no 7 Hz beating, 14 ms attack, LP 3.2 kHz), SFX bus trim `GAME.sfx.trim=.35` (-9 dB): BMR fire -25.6 vs music -23.5 dB RMS. **GPT next:** `docs/tasks/draw-lag-followup.md` (frame spikes, arsenal draw attribution, mixed-4000 sim +36%), then Block 1. **Tyler next:** playtest, Shift+B (now 5 scenarios) and Shift+P during Hierarch/arsenal lag. Bump `GAME.version` to 53 at deploy.
+
+
+## Current task
+Block 7 follow-up implemented/checked; `gpt/7-frame-spikes`; main `6dd608c` merged normally; review candidate, no deploy/version bump.
+Done: bounded preceding-frame spikes; six minus-one arsenal scenes + optional GPU queries; cache/shared SFX options/deferred linked movement; restricted files untouched.
+Checks: smoke PASS; `b02e42c` EQUIVALENT `1db105cf94086246`; 58 response contracts, strict graph/cache oracle, spike/GPU tests PASS; twelve final canonical observations/jobs 1 valid.
+Numbers: isolated identical-state mixed CPU -21.2%; canonical mixed sim +8.6% (unresolved), draw -26.6%; BMR sim -16.9%, draw +7.6%. No full-frame/device speedup claimed.
+Evidence/review: `docs/audit/frame-spikes.md`, `frame-spikes-performance.md`, `frame-spikes-final-bench.json`; every unfavorable/prototype sample retained. Review PR publication next; Block 1 is active on dependent gpt/1-controls.
+Main zoom/settling/COPY preserved; post-merge smoke and single BMR harness check PASS. Old matrix predates upstream zoom change. Renderer/HUD/readback needs in audit. Reusable tools promoted/registered; no terrain.js/neon-art.js/live-interface.js or GAME.art/terrain/sfx edits.

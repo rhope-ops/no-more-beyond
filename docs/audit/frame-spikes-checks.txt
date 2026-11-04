@@ -1,0 +1,108 @@
+damage dealt: {'BLK': 643, 'SWP': 6516, 'SLC': 6394, 'NAM': 5539, 'DRN': 2773, 'CLR': 18567, 'OVR': 0}
+state: {'version': 52, 'enemies': 300, 'time': 8.44, 'simMs': 2.93, 'drawMs': 0.97, 'dpsText': '5.82k', 'dock': 'BMR MANUAL LMB | SLC RDY SPACE | SWP RDY RMB | NAM RDY Q | DRN 9.8 R | CLR RDY 2× LMB', 'ring': {'vit': '100', 'nvn': '1000000', 'level': '001', 'slc': '1/1', 'ovr': '−97%  0.87S', 'radiusPx': 50.2}}
+drafting: ok
+SMOKE PASS
+working tree: digest 1db105cf94086246
+b02e42c: digest 1db105cf94086246
+EQUIVALENT
+PASS nam-does-not-capture-or-kill
+PASS nam-size-resistance
+PASS external-nvn-is-stronger
+PASS finite-fuel-and-depletion
+PASS boss-regeneration-waits-for-nam
+PASS elite-regeneration-delay
+PASS conclave-defense-gradient
+PASS conclave-takeover-and-eligibility
+PASS brain-target-siphons-network
+PASS subordinate-target-is-local
+PASS dead-brain-and-recycle-release
+PASS clr-bypasses-physical-shield
+PASS bulwark-flanking-and-elite-coverage
+PASS elite-shield-regenerates-under-fire
+PASS counter-removes-ninety-percent-armor
+PASS aggression-rises-and-decays
+PASS intelligence-finishes-committed-attacks
+PASS elite-telegraphs-bounded-and-committed
+PASS arena-wide-probe-and-safe-pocket
+PASS boss-uses-time-average-not-final-tier
+PASS boss-resistance-removed
+PASS high-intelligence-self-destruct-is-defeat
+PASS low-intelligence-has-no-deadline
+PASS ovr-collapse-hits-only-near-boundary
+PASS normal-doors-gate-emergence
+PASS boss-and-mega-emergence-distinct
+PASS slow-frames-cannot-regenerate-active-nam-fuel
+PASS relinking-cannot-create-new-siphon-fuel
+PASS live-nam-delays-damage-until-detonation
+PASS artillery-pocket-stays-inside-contracting-arena
+PASS swarm-events-use-open-spires-and-spawn-budget
+PASS shield-vulnerability-can-vary-by-source
+PASS overlapping-fields-share-finite-reserves
+PASS dynamic-spawns-respect-global-and-hive-budgets
+PASS longer-overlapping-nam-keeps-regeneration-suppressed
+PASS siphoning-observes-delayed-elite-regeneration
+PASS committed-barrage-retains-launch-intelligence
+PASS other-brains-respect-stripped-unit-recovery
+PASS artillery-rejects-unavailable-dash-and-interdict
+PASS derived-weapon-times-do-not-mutate-defaults
+PASS build-normalization-does-not-clamp-card-counts
+PASS engine-budgets-share-the-tuning-registry
+PASS loading-stalls-do-not-trigger-menu-motion-recovery
+PASS arena-and-automation-use-live-registry-values
+PASS elite-threshold-and-hold-are-tunable
+PASS renamed-tuning-overrides-migrate
+PASS record-run-remains-idempotent-with-swarm-metadata
+PASS finale-entry-guards-preserve-paused-run
+PASS offers-postprocessing-survives-redraw-guard
+PASS performance-panel-throttle-and-force
+PASS spire-reawakening-preserves-hull-and-alert-count
+PASS nam-manual-payment-once-and-failed-admission-free
+PASS artillery-walking-path-checks-middle-obstacles
+PASS nam-detonation-and-repeat-preserve-extraction-ledger
+PASS artillery-withholds-field-under-overlapping-committed-threat
+PASS drone-fire-duration-override-migrates
+PASS permanent-utility-damage-and-failsafe-use-registry
+PASS permanent-collection-defaults-and-pulse-use-registry
+RESPONSE PASS
+RESPONSE ORACLE PASS 2c6d934cd02ab294 320 units / 48 brains / 240 ticks; takeover, unlink, siphon, recycle, live tuning
+{"reference":"/tmp/response-reference.js","referenceCommit":"7e0d1b5","referenceSourceSha256":"d5ea7e21da3ddc936438bef0f7330bd6a13d05910af17af9adcbe790472354ae","workingSourceSha256":"f49a24ce950e1369e7421a9dde716aefbdcf4aa13605720f43506c7f0c90d29f","fixture":"320 units, 48 brains, 240 response-steering ticks; final graph strict match; I=0 performance variant; timings include final serialization and VM execution, exclude initialization; not canonical game timing","pairs":[{"pair":1,"beforeMs":156.965585,"afterMs":141.105043,"changePercent":-10.104470989612157},{"pair":2,"beforeMs":167.95746,"afterMs":201.572968,"changePercent":20.01429885877055},{"pair":3,"beforeMs":184.299433,"afterMs":137.557883,"changePercent":-25.361743787893253}]}
+SPIKES PASS: preceding-frame attribution, sim/draw/none, wrap, stable storage, reset/pause
+GPU TIMER PASS: nonblocking, bounded, epoch/disjoint invalidation, loss/restoration, unsupported
+bmr-4000         4.8 fps  p95   283.4 ms  p99     450 ms  sim  13.57 ms  draw   4.61 ms  4000 probes  WebGL2 100%
+saved bench/results/perf-nmb-perf-pairs-dqubly6m-bmr-4000-1-base-v52.json
+bmr-4000 1 base 13.57 4.61
+bmr-4000         4.8 fps  p95   266.7 ms  p99     300 ms  sim  10.23 ms  draw   5.26 ms  4000 probes  WebGL2 100%  GPU 29.360121956521738 ms
+saved bench/results/perf-nmb-perf-pairs-dqubly6m-bmr-4000-1-current-v52.json
+bmr-4000 1 current 10.23 5.26
+bmr-4000         4.7 fps  p95   283.4 ms  p99   433.4 ms  sim  12.79 ms  draw   5.95 ms  4000 probes  WebGL2 100%
+saved bench/results/perf-nmb-perf-pairs-dqubly6m-bmr-4000-2-base-v52.json
+bmr-4000 2 base 12.79 5.95
+bmr-4000         4.9 fps  p95   316.6 ms  p99   383.3 ms  sim   9.89 ms  draw   3.81 ms  4000 probes  WebGL2 100%  GPU 31.80515821126761 ms
+saved bench/results/perf-nmb-perf-pairs-dqubly6m-bmr-4000-2-current-v52.json
+bmr-4000 2 current 9.89 3.81
+bmr-4000         4.7 fps  p95   333.3 ms  p99     500 ms  sim  11.27 ms  draw   3.58 ms  4000 probes  WebGL2 100%
+saved bench/results/perf-nmb-perf-pairs-dqubly6m-bmr-4000-3-base-v52.json
+bmr-4000 3 base 11.27 3.58
+bmr-4000         4.9 fps  p95   333.4 ms  p99   433.3 ms  sim  11.14 ms  draw   6.15 ms  4000 probes  WebGL2 100%  GPU 30.353270197183104 ms
+saved bench/results/perf-nmb-perf-pairs-dqubly6m-bmr-4000-3-current-v52.json
+bmr-4000 3 current 11.14 6.15
+mixed-4000         4 fps  p95   333.3 ms  p99   416.6 ms  sim  20.62 ms  draw  13.56 ms  4000 probes  WebGL2 100%
+saved bench/results/perf-nmb-perf-pairs-dqubly6m-mixed-4000-1-base-v52.json
+mixed-4000 1 base 20.62 13.56
+mixed-4000       4.1 fps  p95   333.4 ms  p99   366.7 ms  sim  22.38 ms  draw   7.49 ms  4000 probes  WebGL2 100%  GPU 32.03336755172414 ms
+saved bench/results/perf-nmb-perf-pairs-dqubly6m-mixed-4000-1-current-v52.json
+mixed-4000 1 current 22.38 7.49
+mixed-4000         4 fps  p95   333.3 ms  p99   583.3 ms  sim  21.05 ms  draw  10.21 ms  4000 probes  WebGL2 100%
+saved bench/results/perf-nmb-perf-pairs-dqubly6m-mixed-4000-2-base-v52.json
+mixed-4000 2 base 21.05 10.21
+mixed-4000         4 fps  p95     350 ms  p99   583.2 ms  sim  21.49 ms  draw   7.44 ms  4000 probes  WebGL2 100%  GPU 28.510042655172416 ms
+saved bench/results/perf-nmb-perf-pairs-dqubly6m-mixed-4000-2-current-v52.json
+mixed-4000 2 current 21.49 7.44
+mixed-4000         4 fps  p95     350 ms  p99   383.4 ms  sim  16.73 ms  draw   7.14 ms  4000 probes  WebGL2 100%
+saved bench/results/perf-nmb-perf-pairs-dqubly6m-mixed-4000-3-base-v52.json
+mixed-4000 3 base 16.73 7.14
+mixed-4000       4.1 fps  p95   333.3 ms  p99   383.3 ms  sim  19.53 ms  draw   7.75 ms  4000 probes  WebGL2 100%  GPU 31.9663354237288 ms
+saved bench/results/perf-nmb-perf-pairs-dqubly6m-mixed-4000-3-current-v52.json
+mixed-4000 3 current 19.53 7.75
+{"bmr-4000": {"base": {"simMs": 12.543333333333333, "drawMs": 4.713333333333334}, "current": {"simMs": 10.42, "drawMs": 5.073333333333333}, "simMsChangePercent": -16.927982992293376, "drawMsChangePercent": 7.637906647807635}, "mixed-4000": {"base": {"simMs": 19.46666666666667, "drawMs": 10.303333333333335}, "current": {"simMs": 21.133333333333333, "drawMs": 7.5600000000000005}, "simMsChangePercent": 8.561643835616417, "drawMsChangePercent": -26.625687479780012}}
+mixed-4000 canonical diagnostics {"simMs": 21.24, "drawMs": 13.51, "gpuMs": 29.01504643103449} readbacks {'load/getImageData': 26, 'warm/getImageData': 26} errors []

@@ -2,9 +2,17 @@
    provisional in GAME.response. No install-time wrappers; owner systems call these steps. */
 const RESPONSE={eliteRun:null,elites:0,eliteAt:-1e9,run:null,score:0,tier:0,intelligence:0,integral:0,seconds:0,kills:0,killRate:0,vx:0,vy:0,x:0,y:0,spawn:0,event:0,think:0,cursor:0,brainCursor:0,frozen:false,average:0,bossAge:0,bossPulse:0,learning:0};
 const responseBrains=[],responseRanged=[],responseTelegraphs=[],responseTelegraphPool=[],responseSiphonFX=[],responseSiphonPool=[];
+// One private math cache per existing pooled enemy; it lives and is reused with that object.
+// Cache records are initialized at spawn/recycle, not allocated per link or steering tick.
+const responseMathKey=Symbol('response math');
+// sfx's default {} otherwise allocates for every failed as well as successful link attempt.
+const responseSfxOptions=Object.freeze({});
+function responseMathFor(e){let m=e[responseMathKey];if(!m){m={id:-1,cos:0,sin:0,brains:NaN,growth:NaN,exponent:NaN,factor:0};e[responseMathKey]=m;}if(m.id!==e.id){m.id=e.id;m.cos=Math.cos(e.id*2.399);m.sin=Math.sin(e.id*2.399);m.brains=NaN;}return m;}
+function responseGrowth(b){const C=GAME.response.conclave,m=b[responseMathKey]||responseMathFor(b),brains=b.response.brains;if(m.brains!==brains||m.growth!==C.brainGrowth||m.exponent!==C.growthExponent){m.brains=brains;m.growth=C.brainGrowth;m.exponent=C.growthExponent;m.factor=Math.pow(1+C.brainGrowth*(brains-1),C.growthExponent);}return m.factor;}
 function resetResponse(){Object.assign(RESPONSE,{run:p,score:0,tier:0,intelligence:0,integral:0,seconds:0,kills,killRate:0,vx:0,vy:0,x:p.x,y:p.y,spawn:0,event:0,think:0,cursor:0,brainCursor:0,frozen:false,average:0,bossAge:0,bossPulse:0,learning:0});responseBrains.length=responseRanged.length=0;while(responseSiphonFX.length)responseSiphonPool.push(responseSiphonFX.pop());while(responseTelegraphs.length)responseTelegraphPool.push(responseTelegraphs.pop());}
 function responseInitEnemy(e){
  if(e.response&&e.response.id===e.id)return;e.response||={};const C=GAME.response,N=C.nvn;
+ responseMathFor(e);
  e.response.id=e.id;e.response.born=time;e.response.intelligence=RESPONSE.intelligence;e.response.link=null;e.response.linkId=-1;e.response.next=null;e.response.head=null;e.response.links=0;e.response.brains=1;e.response.recruit=0;e.response.recruitCursor=-1;e.response.recruitMember=0;e.response.depth=1;e.response.recruitAt=time;e.response.recoverAt=0;e.response.healthBonus=1;e.response.shieldVulnerability=undefined;
  e.response.internalNVN=(e.bossKind>=0||e.indivisible||e.type===3?N.bossInternal:e.elite||e.prime?N.eliteInternal:N.internal)*(.75+hash(Number.isFinite(e.id)?e.id:0,913)*.5);e.response.linkReserve=N.link;
  e.response.externalMax=e.type===6?N.conclave:e.bossKind>=0||e.indivisible||e.type===3?N.bossExternal:e.prime?N.primeExternal:e.elite?N.eliteExternal:0;e.response.externalNVN=e.response.externalMax;e.response.linkNVN=0;e.response.blockedUntil=-1;e.response.updated=time;e.response.siphonStamp=-1;e.response.visualAt=-1;e.response.attackAt=time+C.elite.interval;e.response.committed=false;e.response.turn=e.shieldAngle||0;
@@ -14,15 +22,17 @@ function responseInitEnemy(e){
 function responseOwner(e){if(!e.response)return null;const b=e.response.link;return b&&b.id===e.response.linkId&&b.hp>0?b:null;}
 function responseUnlink(e){if(!e.response)return;const b=e.response.link&&e.response.link.id===e.response.linkId?e.response.link:null;if(b){let prev=null,q=b.response.head;for(let i=0;q&&i<GAME.response.conclave.capacityLimit;i++){if(q===e){if(prev)prev.response.next=q.response.next;else b.response.head=q.response.next;b.response.links=Math.max(0,b.response.links-1);break;}prev=q;q=q.response.next;}}
  if(b&&e.type===6)b.response.brains=Math.max(1,b.response.brains-e.response.brains);e.response.link=null;e.response.linkId=-1;e.response.next=null;e.response.linkNVN=0;if(e.response.healthBonus>1){e.maxHp/=e.response.healthBonus;e.hp=Math.min(e.hp,e.maxHp);e.response.healthBonus=1;}}
-function responseCapacity(b){const C=GAME.response.conclave;return Math.min(C.capacityLimit,Math.floor((C.initial+Math.max(0,time-b.response.born)/C.ageSeconds)*Math.pow(1+C.brainGrowth*(b.response.brains-1),C.growthExponent)));}
+function responseCapacity(b){const C=GAME.response.conclave;return Math.min(C.capacityLimit,Math.floor((C.initial+Math.max(0,time-b.response.born)/C.ageSeconds)*responseGrowth(b)));}
 function responseLink(b,e){
- sfx('conclaveLink');const C=GAME.response.conclave;responseInitEnemy(b);responseInitEnemy(e);
- if(b===e||b.hp<=0||e.hp<=0||time<e.response.recoverAt||e.elite||e.prime||e.bossKind>=0||e.indivisible||e.type===3||e.emerge>0||responseOwner(b)||b.response.links>=responseCapacity(b))return false;
- for(let q=b,i=0;q&&i<C.depth;i++,q=responseOwner(q))if(q===e)return false;
- if(e.type===6&&(b.response.links<=e.response.links||e.response.depth+1>C.depth))return false;
- const old=responseOwner(e);if(old===b||old&&old.response.links>=b.response.links)return false;
- responseUnlink(e);e.response.link=b;e.response.linkId=b.id;e.response.next=b.response.head;b.response.head=e;b.response.links++;e.response.linkNVN=e.response.linkReserve;e.response.healthBonus=C.health;e.maxHp*=C.health;e.hp*=C.health;
- if(e.type===6){b.response.brains=Math.min(C.brainLimit,b.response.brains+e.response.brains);b.response.depth=Math.max(b.response.depth,e.response.depth+1);}
+ sfx('conclaveLink',responseSfxOptions);const C=GAME.response.conclave;responseInitEnemy(b);responseInitEnemy(e);const B=b.response,E=e.response;
+ if(b===e||b.hp<=0||e.hp<=0||time<E.recoverAt||e.elite||e.prime||e.bossKind>=0||e.indivisible||e.type===3||e.emerge>0||responseOwner(b))return false;
+ // Reject already-owned targets before recomputing capacity, preserving admission order.
+ const old=responseOwner(e);if(old===b||old&&old.response.links>=B.links)return false;
+ if(B.links>=responseCapacity(b))return false;
+ // b has no owner (guard above), so its owner chain cannot contain e.
+ if(e.type===6&&(B.links<=E.links||E.depth+1>C.depth))return false;
+ responseUnlink(e);E.link=b;E.linkId=b.id;E.next=B.head;B.head=e;B.links++;E.linkNVN=E.linkReserve;E.healthBonus=C.health;e.maxHp*=C.health;e.hp*=C.health;
+ if(e.type===6){B.brains=Math.min(C.brainLimit,B.brains+E.brains);B.depth=Math.max(B.depth,E.depth+1);}
  return true;
 }
 function responseRefreshNVN(e){responseInitEnemy(e);if(responseOwner(e)===null&&e.response.link)responseUnlink(e);
@@ -43,13 +53,13 @@ function responseSiphon(e,n,dt,network=false,depth=0){
  if(network&&e.type===6){let q=e.response.head;for(let i=0;q&&i<GAME.response.conclave.capacityLimit;i++){const next=q.response.next;responseSiphon(q,n,dt,true,depth+1);q=next;}}
 }
 function responseRecruit(b,dt){
- if(b.hp<=0){while(b.response.head)responseUnlink(b.response.head);return;}responseRefreshNVN(b);if(time<b.response.recoverAt||responseOwner(b))return;
- const C=GAME.response.conclave,capacity=responseCapacity(b),speed=Math.pow(1+C.brainGrowth*(b.response.brains-1),C.growthExponent);b.response.recruit=Math.min(capacity,b.response.recruit+dt*C.linksPerSecond*speed);
+ if(b.hp<=0){while(b.response.head)responseUnlink(b.response.head);return;}responseRefreshNVN(b);const R=b.response;if(time<R.recoverAt||responseOwner(b))return;
+ const C=GAME.response.conclave,capacity=responseCapacity(b),speed=responseGrowth(b);R.recruit=Math.min(capacity,R.recruit+dt*C.linksPerSecond*speed);
  // Initial recruitment fills a formation quickly, but never scans the full swarm per brain.
- if(time-b.response.born<C.initialWindow)b.response.recruit=Math.max(b.response.recruit,C.initial);
- const cells=Math.ceil(C.range/32),side=cells*2+1,total=side*side,cx=Math.floor(b.x/32),cy=Math.floor(b.y/32);if(b.response.recruitCursor<0)b.response.recruitCursor=Math.floor(total/2);let checked=0;
- for(let i=0;i<C.cellScans&&checked<C.scan&&b.response.recruit>=1&&b.response.links<capacity;i++){const slot=(b.response.recruitCursor++)%total,x=cx+slot%side-cells,y=cy+Math.floor(slot/side)-cells,bucket=enemyGrid.get(x*65536+y);if(!bucket)continue;
-  for(let j=0;j<bucket.length&&checked<C.scan&&b.response.recruit>=1&&b.response.links<capacity;j++){checked++;const e=bucket[(b.response.recruitMember++)%bucket.length];if((e.x-b.x)**2+(e.y-b.y)**2<=C.range*C.range&&responseLink(b,e))b.response.recruit--;}}
+ if(time-R.born<C.initialWindow)R.recruit=Math.max(R.recruit,C.initial);
+ const cells=Math.ceil(C.range/32),side=cells*2+1,total=side*side,cx=Math.floor(b.x/32),cy=Math.floor(b.y/32);if(R.recruitCursor<0)R.recruitCursor=Math.floor(total/2);let checked=0;
+ for(let i=0;i<C.cellScans&&checked<C.scan&&R.recruit>=1&&R.links<capacity;i++){const slot=(R.recruitCursor++)%total,x=cx+slot%side-cells,y=cy+Math.floor(slot/side)-cells,bucket=enemyGrid.get(x*65536+y);if(!bucket)continue;
+  for(let j=0;j<bucket.length&&checked<C.scan&&R.recruit>=1&&R.links<capacity;j++){checked++;const e=bucket[(R.recruitMember++)%bucket.length];if((e.x-b.x)**2+(e.y-b.y)**2<=C.range*C.range&&responseLink(b,e))R.recruit--;}}
 
 }
 function updateResponse(dt){
@@ -87,21 +97,29 @@ function responseProtectedDamage(e,amount,key,source){
  let q=e.response.head;while(q&&q.hp<=0){responseUnlink(q);q=e.response.head;}if(q)damageEnemy(q,absorbed,source,e.x,e.y);
  return amount*(1-reduction);
 }
+// Scratch is consumed immediately by the swarm update, before any callback can move another unit.
+const responseMove={x:0,y:0};
+function responseFormation(e,brain,dt){const m=e[responseMathKey]||responseMathFor(e),C=GAME.response.conclave,f=Math.min(1,dt*C.fluidity);responseMove.x=e.x+(brain.x+m.cos*C.orbit-e.x)*f;responseMove.y=e.y+(brain.y+m.sin*C.orbit-e.y)*f;}
+function responseDeferMove(e,dt){
+ const R=e.response;if(RESPONSE.intelligence!==0||!R||R.id!==e.id||R.committed&&R.intelligence!==0||e.type===6||e.reflector||e.elite||e.prime||e.knockTime>0||e.formation)return false;
+ const brain=responseOwner(e);if(!brain)return false;
+ if(!R.committed)R.intelligence=RESPONSE.intelligence;responseFormation(e,brain,dt);return true;
+}
 function responseSteer(e,dt){
- responseInitEnemy(e);if(!e.response.committed)e.response.intelligence=RESPONSE.intelligence;const I=e.response.intelligence,C=GAME.response;
- if(e.type===6&&time>=e.response.recruitAt){const elapsed=Math.min(2,time-e.response.recruitAt+C.conclave.thinkInterval);e.response.recruitAt=time+C.conclave.thinkInterval;responseRecruit(e,elapsed);}
+ responseInitEnemy(e);const R=e.response;if(!R.committed)R.intelligence=RESPONSE.intelligence;const I=R.intelligence,C=GAME.response;
+ if(e.type===6&&time>=R.recruitAt){const elapsed=Math.min(2,time-R.recruitAt+C.conclave.thinkInterval);R.recruitAt=time+C.conclave.thinkInterval;responseRecruit(e,elapsed);}
  if(e.reflector){const angle=Math.atan2(p.y-e.y,p.x-e.x),turn=Math.atan2(Math.sin(angle-e.shieldAngle),Math.cos(angle-e.shieldAngle));e.shieldAngle+=Math.max(-C.shield.turn*(1+I*C.shield.intelligenceTurn)*dt,Math.min(C.shield.turn*(1+I*C.shield.intelligenceTurn)*dt,turn));}
- const brain=responseOwner(e);if(brain){const a=e.id*2.399,r=C.conclave.orbit;e.x+=(brain.x+Math.cos(a)*r-e.x)*Math.min(1,dt*C.conclave.fluidity);e.y+=(brain.y+Math.sin(a)*r-e.y)*Math.min(1,dt*C.conclave.fluidity);}
+ const brain=responseOwner(e);if(brain){responseFormation(e,brain,dt);e.x=responseMove.x;e.y=responseMove.y;}
  if(I>0&&e.bossKind<0){const d=Math.hypot(p.x-e.x,p.y-e.y)||1,sign=e.id%2?1:-1;
   if(e.type===0||e.type===1||e.type===5){e.x+=-(p.y-e.y)/d*e.speed*I*C.flank*sign*dt;e.y+=(p.x-e.x)/d*e.speed*I*C.flank*sign*dt;}
   if(e.type===1||e.type===5){const x=p.x+RESPONSE.vx*C.interceptLead*I-e.x,y=p.y+RESPONSE.vy*C.interceptLead*I-e.y,n=Math.hypot(x,y)||1;e.x+=(x/n-(p.x-e.x)/d)*e.speed*I*dt;e.y+=(y/n-(p.y-e.y)/d)*e.speed*I*dt;}
-  if(e.type===4){e.x+=Math.cos(e.id*2.399)*e.speed*I*C.scatter*dt;e.y+=Math.sin(e.id*2.399)*e.speed*I*C.scatter*dt;}
+  if(e.type===4){const m=e[responseMathKey]||responseMathFor(e);e.x+=m.cos*e.speed*I*C.scatter*dt;e.y+=m.sin*e.speed*I*C.scatter*dt;}
   if(e.type===2&&I>.5){let ally=null,best=C.conclave.range*C.conclave.range;for(let i=0;i<Math.min(16,responseRanged.length);i++){const q=responseRanged[(e.id+i)%responseRanged.length],dd=(e.x-q.x)**2+(e.y-q.y)**2;if(q.hp>0&&dd<best){ally=q;best=dd;}}if(ally){const dx=p.x-ally.x,dy=p.y-ally.y,n=Math.hypot(dx,dy)||1,tx=ally.x+dx/n*C.screenDistance-e.x,ty=ally.y+dy/n*C.screenDistance-e.y,len=Math.hypot(tx,ty)||1;e.x+=tx/len*Math.min(len,e.speed*I*dt);e.y+=ty/len*Math.min(len,e.speed*I*dt);}}
  }
  if(e.elite||e.prime)responseEliteAttack(e);return I;
 }
 function responseEliteAttack(e){const C=GAME.response.elite;if(e.response.committed||time<e.response.attackAt||responseTelegraphs.length>=C.limit||(e.x-p.x)**2+(e.y-p.y)**2>C.range*C.range)return;
- const q=responseTelegraphPool.pop()||{};Object.assign(q,{owner:e,id:e.id,x:p.x+RESPONSE.vx*C.prediction,y:p.y+RESPONSE.vy*C.prediction,fromX:e.x,fromY:e.y,age:0,life:C.warning/(1+e.response.intelligence*C.speed),radius:e.type===2?C.slamRadius:C.radius,line:e.type===4,hit:false});responseTelegraphs.push(q);sfx('telegraph');e.response.committed=true;e.response.attackAt=time+C.interval;
+ const q=responseTelegraphPool.pop()||{};Object.assign(q,{owner:e,id:e.id,x:p.x+RESPONSE.vx*C.prediction,y:p.y+RESPONSE.vy*C.prediction,fromX:e.x,fromY:e.y,age:0,life:C.warning/(1+e.response.intelligence*C.speed),radius:e.type===2?C.slamRadius:C.radius,line:e.type===4,hit:false});responseTelegraphs.push(q);sfx('telegraph',responseSfxOptions);e.response.committed=true;e.response.attackAt=time+C.interval;
 }
 function updateResponseTelegraphs(dt){const C=GAME.response.elite;for(let i=responseTelegraphs.length-1;i>=0;i--){const q=responseTelegraphs[i];q.age+=dt;if(!q.hit&&q.age>=q.life){q.hit=true;const e=q.owner;if(e.id===q.id)e.response.committed=false;if(e.hp>0&&e.id===q.id){const hit=q.line?segmentDistSq(p.x,p.y,q.fromX,q.fromY,q.x,q.y)<=q.radius*q.radius:(p.x-q.x)**2+(p.y-q.y)**2<=q.radius*q.radius;if(hit&&p.inv<=0){receivePlayerDamage(C.damage*responseDamageFactor(e),true,q.fromX,q.fromY);p.inv=C.invulnerable;if(p.hp<=0)finish(false);}}}if(q.age>q.life+C.fade){responseTelegraphs.splice(i,1);responseTelegraphPool.push(q);}}}
 function drawResponse(){const C=GAME.response.elite;ctx.save();ctx.strokeStyle=GAME.palette.danger;ctx.lineWidth=2/cameraZoom;let budget=GAME.response.conclave.drawLinks;

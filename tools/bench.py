@@ -11,6 +11,7 @@ Headless software rendering is far slower than a real GPU. Use these numbers
 to compare code changes against each other on the same machine, never as
 player-device FPS. For real-device numbers, open index.html#bench in Chrome.
 """
+import argparse
 import functools
 import http.server
 import json
@@ -35,11 +36,11 @@ def serve():
 
 
 def main():
-    args = sys.argv[1:]
-    label = None
-    if "--label" in args:
-        i = args.index("--label"); label = args[i + 1]; del args[i:i + 2]
-    scenario = args[0] if args else ""
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('scenario',nargs='?',default='')
+    parser.add_argument('--label')
+    parser.add_argument('--jobs',type=int,choices=[1],default=1,help='Browser jobs; deliberately serial')
+    options=parser.parse_args();scenario=options.scenario;label=options.label
     srv = serve()
     url = f"http://127.0.0.1:{srv.server_address[1]}/index.html#bench" + (f"={scenario}" if scenario else "")
     errors = []
@@ -60,7 +61,7 @@ def main():
     out.write_text(json.dumps(data, indent=1) + "\n")
     for r in data["results"]:
         print(f"{r['id']:<13} {r['avgFps']:>6} fps  p95 {r['p95Ms']:>7} ms  p99 {r['p99Ms']:>7} ms  "
-              f"sim {r['simMs']:>6} ms  draw {r['drawMs']:>6} ms  {r['probes']} probes  {r['renderer']} {r['quality']}%")
+              f"sim {r['simMs']:>6} ms  draw {r['drawMs']:>6} ms  {r['probes']} probes  {r['renderer']} {r['quality']}%  GPU {r.get('gpuMs')} ms")
     if errors:
         print(f"{len(errors)} page error(s); first: {errors[0][:200]}")
     print("saved", out.relative_to(ROOT))
