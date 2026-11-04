@@ -1,0 +1,29 @@
+{
+  "method": "Node VM executing actual function bodies; only DOM classList calls stubbed",
+  "functions": [
+    "togglePause",
+    "cancelAim",
+    "cancelAimBase",
+    "cancelAimAfterConvergence",
+    "cancelCLR"
+  ],
+  "initial": {
+    "state": "play",
+    "clrHolding": true,
+    "clrWindup": 1.2,
+    "laser": false
+  },
+  "main": {
+    "runtimeRef": "c993b68",
+    "state": "pause",
+    "clrHolding": true,
+    "clrWindup": 1.2
+  },
+  "pr37": {
+    "runtimeRef": "60844281364c00bee36471b5ce0a334cfd9e8aa9",
+    "state": "pause",
+    "clrHolding": false,
+    "clrWindup": 0
+  },
+  "result": "REGRESSION; approved pause policy preserves aim/charge"
+}
