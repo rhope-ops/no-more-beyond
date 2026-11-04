@@ -84,8 +84,9 @@ benchmark attempt and failed to land NAM/CLR damage; it is retained here as an
 invalid verification attempt, not attributed to T27 or hidden as a pass.
 
 T27 stays REVIEW with changes required; T16 waits for T27 DONE. T08 and T24 are
-now ready in their owning lanes. Open #26/#30/#32/#33/#36 are existing work,
-not new TODO tasks. T17's #35 is already merged. No deployment/version bump.
+now ready in their owning lanes. Open #30/#32/#33/#36 are existing work,
+not new TODO tasks. During this review Claude also merged T04/#26 (`a77b96a`);
+its row is DONE. T17's #35 is already merged. No deployment/version bump.
 
 ## Paste-ready queue prompts
 
@@ -93,7 +94,7 @@ GPT:
 > No More Beyond: read AGENTS.md, CLAUDE.md, then docs/tasks/master-plan.md. Address the T27 pause/charge finding on PR #37 using docs/audit/t27-merge-review.md and docs/tasks/t27-swp-missiles.md. Preserve O-41–45/Q72 approvals, saved IDs, T24 and card holds. Add focused pause/resume coverage and reassess the BMR gate before requesting merge. End with queue prompts. Other GPT TODO work waits on T08.
 
 CC:
-> No More Beyond: read AGENTS.md, CLAUDE.md, docs/claude-context.md, then docs/tasks/master-plan.md. Review existing T04 PR #26 and dependent T05 PR #30, then T09 PR #33; preserve current main and queue history. T03a/#27 and T03/#20 are already merged. Hold T27/#37 for its review findings and keep T16 blocked until T27 DONE. Update rows and end with queue prompts.
+> No More Beyond: read AGENTS.md, CLAUDE.md, docs/claude-context.md, then docs/tasks/master-plan.md. Review existing T05 PR #30, then T09 PR #33; T04 PR #26 is already merged; preserve current main and queue history. T03a/#27 and T03/#20 are already merged. Hold T27/#37 for its review findings and keep T16 blocked until T27 DONE. Update rows and end with queue prompts.
 
 DESIGN:
 > No More Beyond: read docs/claude-context.md and docs/tasks/master-plan.md. Take T08 now that T03 is DONE; use T08e PR #36 as evidence/candidates. Preserve D1–D5, the later O-41–45/Q72 approvals in T27's brief, T24 ownership and card/editor holds. Propose unresolved values to Tyler; update rows and end with queue prompts.
