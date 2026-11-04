@@ -87,13 +87,13 @@ let runCounter=0,lastP=null;function runId(){if(p!==lastP){lastP=p;runCounter++}
 
 /* ---------- ring ---------- */
 function drawRing(st,sx,sy){
-  const Z=ringScale(),{R,w,V,N,O,L,S}=H_().ring,P=C(),th=1/Z,vf=st.vit/st.vMax,vc=vitColor(vf),pulse=vf<=.25?.65+.35*Math.sin(clock*TAU*2):1;
+  const Z=ringScale(),{R,w,V,N,O,L,S,slcGap,slcTextGap}=H_().ring,P=C(),th=1/Z,vf=st.vit/st.vMax,vc=vitColor(vf),pulse=vf<=.25?.65+.35*Math.sin(clock*TAU*2):1;
   groundAt(sx,sy,Z);
   // VIT fills from the near end (0°) back toward the far end; shield is a cyan overlay on the same bar
   gArc(R,V[0],V[1],vc,w,.16);gTicks(R+w/2+.6,V[0],V[1],20,1.4,vc,.45,th);gArc(R,V[1]-(V[1]-V[0])*vf,V[1],vc,w,pulse);
   if(st.shield>0){const sf=Math.min(1,st.shield/st.shieldMax),se=V[1]-(V[1]-V[0])*sf;gArc(R,se,V[1],P.sys,w*.55,.9);gArc(R,se,V[1],'#e9fbff',w*.18,.9)}
-  // SLC segments outside VIT's near end
-  const n=st.slcMax,segW=(S[1]-S[0]-2*(n-1))/n;for(let i=0;i<n;i++){const a=S[1]-i*(segW+2),full=i<st.slc,part=i===st.slc?st.slcPart:0;gArc(R+4.2,a-segW,a,P.sys,1.8,.2);if(full||part>0)gArc(R+4.2,a-segW*(full?1:part),a,P.sys,1.8,full?1:.55)}
+  // SLC segments outside VIT's near end, clear of VIT's ticks (which reach R+w/2+2)
+  const n=st.slcMax,segW=(S[1]-S[0]-2*(n-1))/n,sr=R+slcGap;for(let i=0;i<n;i++){const a=S[1]-i*(segW+2),full=i<st.slc,part=i===st.slc?st.slcPart:0;gArc(sr,a-segW,a,P.sys,1.8,.2);if(full||part>0)gArc(sr,a-segW*(full?1:part),a,P.sys,1.8,full?1:.55)}
   // NVN fills from the near end (90°) toward the far end; half-triangle flags mark each owned weapon's cost
   const nf=Math.min(1,st.nvn/st.nvnMax);gArc(R,N[0],N[1],P.nvn,w,.16);gTicks(R+w/2+.6,N[0],N[1],20,1.4,P.nvn,.4,th);gArc(R,N[0],N[0]+(N[1]-N[0])*nf,P.nvn,w,1);
   const costs=[];for(const k of CAST){if(!hasWeapon(k))continue;const c=nvnCost(k);if(c>0)costs.push({k,c,a:N[0]+(N[1]-N[0])*Math.min(1,c/st.nvnMax),ok:st.nvn+1e-8>=c})}
@@ -111,7 +111,7 @@ function drawRing(st,sx,sy){
   const T1=R+9;
   arcText(pad3(st.vit)+' VIT',-58,R-7.5,9.5,vc,1,Z);
   if(st.shield>0)arcText(pad3(st.shield)+' SHD',-58,R+7.5,9.5,P.sys,1,Z);
-  arcText(st.slc>=st.slcMax?'SLC RDY':'SLC '+st.slc+'/'+st.slcMax,-15,T1,8,P.sys,1,Z);
+  arcText(st.slc>=st.slcMax?'SLC RDY':'SLC '+st.slc+'/'+st.slcMax,-15,R+slcTextGap,8,P.sys,1,Z);
   arcText(pad3(st.nvn)+' NVN',152,R-7.5,9.5,P.nvnText,1,Z);
   for(const q of costs)radialText(q.k+' '+q.c,q.a,R+w/2+5.2,7,P.nvnText,q.ok?.95:.3,Z);
   const ovrTxt=st.ovr.active?'−'+String(Math.round((1-st.ovr.speed)*100)).padStart(2,'0')+'%  '+st.ovr.left.toFixed(2)+'S':st.ovr.ready?'OVR RDY':'OVR '+String(Math.round(st.ovr.charge*100)).padStart(2,'0')+'%';
