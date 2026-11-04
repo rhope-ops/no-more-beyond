@@ -18,7 +18,7 @@ Read this before opening source files. It tells you which 2–3 files a task tou
 |---|---|---|
 | `BLK`, `block` | BMR | Starting rifle |
 | `SLC`, `slice`, `dash` | SLC | Dash-cut with arrival blast |
-| `SWP`, `sweep`, `laser`, `strike` | SWP / backpack micro-missile artillery | Approved active ground-area missiles plus separate limited passive counter-missile pool; runtime still uses legacy directional sweep |
+| `SWP`, `sweep`, `laser`, `strike` | SWP / backpack micro-missile artillery | Approved active ground-area missiles plus separate limited passive counter-missile pool; runtime uses conventional active missiles; enhanced activation/tree and passive counter-missile card remain pending |
 | `NAM`, `nab` | NAM | Approved grenade/NVN siphon core; legacy internal names retained |
 | `DRN`, `drone` | DRN | Approved sniper + linked perimeter; runtime still uses laser orbits |
 | `CLR`, `path` | CLR | Double-click charged fan |
@@ -85,7 +85,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 
 | # | File | KB | Functions | Wraps |
 |---|---|---|---|---|
-| 1 | `bench.js` | 8 | 8 | 0 |
+| 1 | `bench.js` | 12 | 12 | 0 |
 | 2 | `xeno-relic.js` | 5 | 6 | 0 |
 | 3 | `xeno-game.js` | 2 | 4 | 0 |
 | 4 | `card-art.js` | 261 | 1 | 1 |
@@ -119,7 +119,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 32 | `convergence-art.js` | 3 | 7 | 1 |
 | 33 | `memory.js` | 17 | 18 | 0 |
 | 34 | `pyramid-data.js` | 18 | 0 | 0 |
-| 35 | `design.js` | 14 | 18 | 0 |
+| 35 | `design.js` | 13 | 17 | 0 |
 | 36 | `drafting.js` | 13 | 21 | 0 |
 | 37 | `card-copy.js` | 12 | 4 | 1 |
 | 38 | `astral.js` | 18 | 19 | 0 |
@@ -127,22 +127,22 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 40 | `editor-copy.js` | 46 | 0 | 0 |
 | 41 | `nevenite.js` | 10 | 20 | 1 |
 | 42 | `fidelity.js` | 8 | 9 | 0 |
-| 43 | `live-optics.mjs` | 5 | 1 | 0 |
+| 43 | `live-optics.mjs` | 6 | 1 | 0 |
 | 44 | `live-interface.js` | 7 | 17 | 0 |
-| 45 | `hud-ring.js` | 20 | 28 | 0 |
+| 45 | `hud-ring.js` | 21 | 29 | 0 |
 | 46 | `weapon-blk.js` | 5 | 11 | 0 |
-| 47 | `weapon-slc.js` | 6 | 10 | 0 |
-| 48 | `weapon-swp.js` | 8 | 17 | 0 |
+| 47 | `weapon-slc.js` | 8 | 10 | 0 |
+| 48 | `weapon-swp.js` | 9 | 19 | 0 |
 | 49 | `weapon-nam.js` | 14 | 28 | 0 |
-| 50 | `weapon-drn.js` | 8 | 16 | 0 |
+| 50 | `weapon-drn.js` | 9 | 16 | 0 |
 | 51 | `weapon-clr.js` | 9 | 19 | 0 |
 | 52 | `system-response.js` | 21 | 33 | 0 |
-| 53 | `system-world.js` | 32 | 43 | 0 |
-| 54 | `system-combat.js` | 7 | 18 | 0 |
+| 53 | `system-world.js` | 40 | 49 | 0 |
+| 54 | `system-combat.js` | 7 | 17 | 0 |
 | 55 | `system-bosses.js` | 14 | 8 | 0 |
-| 56 | `system-saves.js` | 5 | 8 | 0 |
+| 56 | `system-saves.js` | 6 | 8 | 0 |
 | 57 | `system-ui.js` | 9 | 11 | 0 |
-| 58 | `system-music.js` | 8 | 16 | 0 |
+| 58 | `system-music.js` | 9 | 18 | 0 |
 | 59 | `system-sfx.js` | 9 | 7 | 0 |
 | 60 | `index.html (inline core)` | 38 | 53 | 0 |
 

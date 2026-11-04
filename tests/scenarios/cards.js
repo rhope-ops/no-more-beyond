@@ -1,5 +1,5 @@
 __equivReset();
-const advanced=RING_CARDS.filter(u=>u.legendary||u.mythic||u.automation);
+const advanced=RING_CARDS.filter(u=>(u.legendary||u.mythic||u.automation)&&u.weapon!=='SWP'&&!u.weapons?.includes('SWP'));
 check(advanced.length>0,'advanced roster');
 for(const card of advanced){
   fresh();equip();p.inv=1e9;targetRing();

@@ -119,17 +119,13 @@ function initPressureUIAfterDesign(){const legend=document.querySelector?.('.mem
 /* updatePressure() steps from this module (formerly a wrapper layer); called in order by updatePressure(). */
 function updatePressureBeforeDesign(dt){if(state==='play'&&drop<=0){p.designClosingLife=Math.max(0,(p.designClosingLife||0)-dt);designIntercept();if(p.sliceCharges<p.sliceMaxCharges){p.sliceRecharge=Math.max(0,(p.sliceRecharge||p.dashCooldown)-liveCooldownDt(dt));if(!p.sliceRecharge){p.sliceCharges++;p.sliceRecharge=p.sliceCharges<p.sliceMaxCharges?p.dashCooldown:0;}}p.dash=p.sliceCharges>0?0:p.sliceRecharge;p.hunterTimer-=dt;if(hasWeapon('DRN')&&p.hunterTimer<=0){convergenceHunter();p.hunterTimer=Math.max(.35,p.drnCooldown*.18*p.designSniperCycle);}designFlushFragments();designProjectileStep(designSnipers,dt);designProjectileStep(designReflections,dt);
   for(let i=designDeaths.length-1;i>=0;i--)if((designDeaths[i].life-=dt)<=0)designDeaths.splice(i,1);
-  for(let i=designTraces.length-1;i>=0;i--){const z=designTraces[i];z.life-=dt;z.tick+=dt;if(z.tick>=.1){hitSegment(z.a.x,z.a.y,z.b.x,z.b.y,p.sweepWidth,sweepDamage()*castFactor(z.auto)*z.power*z.tick,'sweep');z.tick=0;}if(z.life<=0)designTraces.splice(i,1);}
+
   const C=GAME.permanentNodes.utility.collection;
   if(designNode('utilityCollectionPulse')&&(p.collectionTimer+=dt)>=C.pulsePeriod){p.collectionTimer%=C.pulsePeriod;collectConvergencePowerup(2);if(p.arenaCollection)for(const g of gems)g.flySpeed=Math.max(g.flySpeed||0,C.xpPulseSpeed);}if(p.arenaCollection){const speed=C.xpArenaSpeed*(designNode('utilityCrystalTransit')?C.transitMultiplier:1)*(designNode('utilityCollectionReach')?C.xpArenaReach:1);for(const g of gems){g.attract=true;g.flySpeed=Math.max(g.flySpeed||0,speed);}}
  }}
 
 /* resolveRocks() steps from this module (formerly a wrapper layer); called in order by resolveRocks(). */
 function resolveRocksBeforeDesign(o,r){if(o!==p&&o.breach&&o.x*o.x+o.y*o.y>RING.radius**2)return false;return true;}
-
-/* updateCastJobs() steps from this module (formerly a wrapper layer); called in order by updateCastJobs(). */
-function updateCastJobsBeforeDesign(dt){for(let i=castJobs.length-1;i>=0;i--){const j=castJobs[i];if(j.type!=='designSweep')continue;j.delay-=dt;if(j.delay<=0){castJobs.splice(i,1);designSWPPaths(j.a,j.b,j.auto,j.power,false);}else j.delay+=dt;}}
-
 
 /* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */
 function makeEnemyAfterDesign(e,boss,source){if(boss||e.bossKind>=0){e.rankName='PRIME';return;}const roster=designRoster(source);let type=roundElapsed()<60&&Math.random()<.75?0:roster[Math.floor(Math.random()*roster.length)];if(roundElapsed()<GAME.probes[type].unlock)type=0;configureProbe(e,type,e.elite||source.mega&&Math.random()<.2,e.prime);if(type===6)e.fire=3.4-time%3.4;e.rankName=e.prime?'INNUMERAL':e.elite?'NUMERAL':'STANDARD';if(source.mega)e.breach=true;return;}

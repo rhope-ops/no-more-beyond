@@ -10,7 +10,7 @@ async function auditCards(cards) {
    'MANUAL LASER / S':p.drnDamage*5*combatScale()*p.designOrbitPower,'SOURCE RANGE':p.drnRange,'MANUAL ORBITS':drnOrbits(),
    'FULL FAN DAMAGE':p.pathDamage*combatScale(),'FAN ANGLE':clrHalfAngle()*360/Math.PI,'FAN REACH':p.pathRange,
    'PROJECTILES':p.count,'CORES':p.namCasts,'DRONES':p.drnCount,'FOLLOW-UP RUPTURES':p.clrAftershocks,
-   'MILESTONE / PIERCE':p.pierce,'REFUND / ENEMY':slcRefundPerEnemy()*100,'SAME-PATH RECASTS':swpRecasts(),
+   'MILESTONE / PIERCE':p.pierce,'REFUND / ENEMY':slcRefundPerEnemy()*100,'SAME-PATH RECASTS':null,
    'ROUTE WIDTH':p.dashWidth,'BLAST RADIUS':p.blastRadius,'THROW RANGE':p.nabRange,'LASER WIDTH':p.drnWidth,
    'ARRIVAL ECHOES':slcEchoes(),'NVN COST REDUCTION':(1-slcCostFactor())*100,
    'CRIT CHANCE':p.sharedCrit*100,'CRIT DAMAGE':p.sharedCritDamage,'MAX VITALITY':p.max,'REGEN / S':p.regen,
@@ -30,10 +30,6 @@ async function auditCards(cards) {
    const j=designFragments[0];extra['CHILD PROJECTILES']=j?.count||0;extra['PARENT DAMAGE']=j?.damage||0;
    let depth=0;for(let g=1;g<=4;g++){designFragments.length=0;designQueueFracture({id:-1,x:0,y:0},{...b,hits:new Set(),fractured:false,generation:g});if(designFragments.length)depth=g;}
    extra['EXTRA GENERATIONS']=depth;
-  }
-  if(id==='refraction'||id==='sunshard'){
-   sweepEchoes.length=0;designSWPPaths({x:p.x,y:p.y},{x:p.x+100,y:p.y},false,1,false);
-   extra['TOTAL PATHS']=extra['PATHS']=sweepEchoes.length;extra['SECONDARY DAMAGE']=sweepEchoes[1]?sweepEchoes[1].damage/sweepEchoes[0].damage*100:0;
   }
   if(id==='postcognition'){
    bullets.length=rifleEchoes.length=0;fireRingRifle();const original=bullets.length;extra['REPLAY DELAY']=rifleEchoes[0]?rifleEchoes[0].due-convergenceClock:0;updateRifleEchoes(.34);extra['RIFLES']=original?bullets.length/original:0;extra['DAMAGE / RIFLE']=p.damage;
@@ -63,10 +59,6 @@ async function auditCards(cards) {
   }
   if(card.automation){
    extra['SOURCE DAMAGE']=0;
-   if(autoEnabled(k)&&k==='SWP'){
-    sweepEchoes.length=0;designSWPPaths({x:p.x,y:p.y},{x:p.x+100,y:p.y},false,1,false);const manual=sweepEchoes[0]?.damage;
-    sweepEchoes.length=0;designSWPPaths({x:p.x,y:p.y},{x:p.x+100,y:p.y},true,1,false);extra['SOURCE DAMAGE']=manual?sweepEchoes[0].damage/manual*100:null;
-   }
    if(autoEnabled(k)&&k==='DRN'){
     enemies.length=0;targetRing(1);droneAge=1;droneAngle=0;const e=enemies[0],radius=wallRadius();
     Object.assign(e,{x:p.x+radius,y:p.y});markGridDirty(e);rebuildEnemyGrid();
@@ -91,6 +83,12 @@ async function auditCards(cards) {
   const key=c.gameId?.replace(/_multi$/,'_generation')||(c.id.endsWith('_recurrence')?c.id.replace(/^BMR/,'BLK'):null);
   const def=RING_CARDS.find(u=>u.id===key);const tierIndices=c.kind==='ordinary'?[0,1,2,3,4,5]:[null];
   if(!def){for(let rank=1;rank<=c.maxRank;rank++)results.push({id:c.id,rank,tier:null,missing:true,active:c.active,goal:c.goal});continue;}
+  if(!def.unlock&&(def.weapon==='SWP'||def.weapons?.includes('SWP'))){
+   // Deliberately unreachable pending Claude's missile cards, not a fabricated
+   // numeric replacement or a successful card conformance result.
+   results.push({id:c.id,gameId:def.id,rank:1,tier:null,active:c.active,allowed:false,taken:false,
+    held:'T27: incompatible orbital offer held pending Claude',rows:[],before:{},after:{}});continue;
+  }
   for(const ti of tierIndices){
    fresh();if(!def.unlock)equip();p.inv=1e9;runClock=GAME.progression.firstLegendary+1;
    for(const w of RING_WEAPONS)for(const f of GAME.paths.order)p.pathRanks[w][f]=def.family===f&&w===def.weapon?0:10;
