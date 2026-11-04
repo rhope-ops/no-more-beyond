@@ -1,7 +1,7 @@
 # Design decisions — November 3, 2026
 
 Owner: Tyler. Branch: gpt/design-decisions-nov3. Docs-only checkpoint; no game/card/editor/art/audio/deploy/version changes.
-Source: this session's numbered responses 1–101 and latest clarifications. Q97 expiry and Q101 additive arithmetic are now resolved; the latest Q98 swarm clarification supersedes earlier swarm-summary examples. Explicit later clarifications supersede earlier selections and assistant interpretations.
+Source: this session's numbered responses 1–119 and latest clarifications. Q97 expiry and Q101 additive arithmetic are now resolved; the latest Q98 swarm clarification supersedes earlier swarm-summary examples. Explicit later clarifications supersede earlier selections and assistant interpretations.
 Status: APPROVED design, not a claim of implementation. Numeric card values remain Card Editor-owned.
 
 ## Latest decisions by system
@@ -133,9 +133,30 @@ Status: APPROVED design, not a claim of implementation. Numeric card values rema
 - Q101 explicit "additive" resolves earlier "B, multiplicative": +100% EXP pickup adds to other EXP percentage bonuses; base100 with +50% upgrade and pickup =>250, not300. Collection-time application to preexisting crystals retained; no permanent upgrade-wide bonus.
 - Earlier question-only/contradictory notes above are historical evidence superseded by this section. Q97/Q101 no longer need clarification. No new numeric duration, card rank value or implementation approval inferred.
 
+### Final policy batch (Q102–119)
+- Q102 A: enemy armor is percentage damage reduction.
+- Q103 A with wording correction: BMR penetration ignores a PERCENT of the enemy's armor, not percentage points. Example only, not a card value: 20% penetration against 50% armor leaves 40% reduction. Preserve user's word "percent"; no new penetration coefficient.
+- Q104 A: Rampart living body blocks walking/DSH; SLC crosses with valid destination. Tyler requested checking ordinary-enemy movement: source-only audit of main ecfeecf finds ordinary contact damage without hard player/enemy blocking or player-driven push-aside; separation is enemy-to-enemy. See docs/audit/normal-enemy-contact-2026-11-03.md. No runtime test or ordinary-enemy redesign claimed.
+- Q105 A: local aura-cap strength comparison uses elite rank first, effect potency second; exact equal-rank cross-type comparison/ties remain tuning.
+- Q106 A: Indivisible arena contraction follows elapsed fraction of its deadline, intelligence determines severity; not remaining health.
+- Q107 write-in: full-run average intelligence, measured every 1–3 seconds, prioritizing accuracy. Retain simulated-time weighting and spawn snapshot. Current main already integrates intelligence * dt each simulation update and freezes integral/time at boss spawn; this is finer-grained and must not be discarded merely to downsample. No shared-versus-boss-only deadline tier table chosen; exact mapping remains balance work.
+- Q108 B: redesigned Indivisible attack roster must be proposed/approved before encounter implementation. Claude owns the proposal; no new attacks invented.
+- Q109 write-in: default SWP starts with right-click only when no other weapon is being triggered, not hold. LMB immediately fires at "minimum distance" (literal wording retained); drag increases radius and LMB confirms; subsequent RMB always cancels. Optional Controls toggle uses hold RMB/drag/release to cast. If cursor is beyond max range but inside arena, clamp cast to nearest legal point to cursor; accurate preview required. Preserve outside-arena rules. Clarify before implementation whether "minimum distance" means distance from player or smallest footprint radius; do not silently pick.
+- Q110 A: after wholly outside rejection, show BLOCKED: SWP, stay in targeting for adjustment, no payment/cooldown.
+- Q111 A: controller mapping is a separate pass after keyboard/mouse controls stabilize.
+- Q112 A: fixed difficulty presets for reduced aim slowdown; values through testing. Existing baseline 0.5% and aggression independence retained.
+- Q113 A: replacement EXP pickup alert SURGE: EXP, duration unchosen; Q101 additive accounting retained.
+- Q114 latest: REMOVE ALL barrage text alerts. Visual language teaches barrages; existing swarm alerts when elite Torrents swarm are sufficient. This supersedes first-barrage, escalation and Q99 elite-barrage warnings. Retire stable ID29 and policy43 without reusing IDs; do not remove telegraphs or fabricate a swarm event per shot.
+- Q115: see Q114; no separate barrage-alert cadence/wording decision remains.
+- Q116 correction: RANDOM ONLY biome selection for now, superseding earlier player-selection/Random option. Availability/unlock pool not selected.
+- Q117 B: independent equal chances among available biomes; consecutive repeats allowed.
+- Q118 A: Claude proposes each biome's mechanics for separate approval; no hazards/modifiers selected here.
+- Q119 A: shelve aggression-exclusive resource idea, retain approved NVN economy. Former O-39 removed from active open register and recorded among excluded/deferred ideas.
+- All explicit holds, card/editor ownership and separate implementation/runtime acceptance preserved. This ends the broad policy questionnaire; only Q109's wording needs a focused clarification before SWP implementation. Next work is documentation reconciliation/review, branch smoke, Claude design proposals and separate engineering/migration/balance.
+
 ## Remaining work / next batch
-- Continue unresolved design questions in batches of 5–7 with 2–3 solutions + write-in/defer; continue Q102+ only on genuinely unresolved design choices; Q97/Q101 now resolved and Q98 corrected. Do not re-ask settled questions, explicit holds, editor-owned values or testing-only work.
-- OVR collapse/front/dome numeric tuning remains OPEN; existing-held duration/cooldown normalization (do not reopen unless Tyler chooses), NVN cost/recovery balance, exact positive minimum/rounding and temporary EXP-pickup duration/copy (Q101 additive stacking settled); ordinary rarity offsets/repeatables; permanent progression architecture explicitly held; specific separately approved biome hazards/modifiers and Random availability/weights; remaining learning/defense tuning and alert presentation. Q98 overflow policy, Q99 elite-barrage escalation and Q100 inheritance range resolved below.
+- Broad policy questions Q1–119 recorded. Do not generate more batches from numeric tuning/editor/test work. Clarify only Q109 literal minimum-distance vs minimum-footprint instruction before SWP implementation; deadline tier table remains explicit balance work, not a selected A/B mapping.
+- OVR collapse/front/dome numeric tuning remains OPEN; existing-held duration/cooldown normalization (do not reopen unless Tyler chooses), NVN cost/recovery balance, exact positive minimum/rounding and temporary EXP-pickup duration (Q101 additive stacking and Q113 SURGE: EXP copy settled); ordinary rarity offsets/repeatables; permanent progression architecture explicitly held; Claude-proposed biome hazards/modifiers and Random availability (independent equal weights/repeats chosen Q117); remaining learning/defense tuning and alert presentation. Q98 overflow and Q100 inheritance range resolved; Q114–115 supersede Q99 and remove all barrage text alerts.
 - Honor newer main artillery decisions (O-34 superseded): never restore old 9–12 hard cap or removed ring cap. Refresh current main before any next edits.
 - Opening alerts 40/41 suspended; music/art/Card Editor remain Claude's lane. No game/card/editor/deploy changes authorized by this docs session.
 - Inspect O-40 reconciliation, O-17, O-25 real-device work, editor-only O-07/O-08/O-46/O-47 separately; do not treat tests/editor work as unanswered design percentages.

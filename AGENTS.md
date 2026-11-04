@@ -103,9 +103,9 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
-Block: docs-only design review Q1–101 and latest Q97/Q98/Q101 clarifications (Tyler, Nov 3).
+Block: docs-only policy review Q1–119 and ordinary-contact source check (Tyler, Nov 3).
 Branch: gpt/design-decisions-nov3; main base ecfeecf.
-Done: shared paired expiry; separate consecutive swarm alerts/simultaneous ABBERANT; additive EXP stacking (100+50%+100%=250).
-Next: Q102+ only on substantive unresolved design; do not repeat these clarifications, holds, editor values or testing-only work.
-Checks: static Markdown/content/ancestry only; branch-current smoke NOT RUN; PR #20 remains draft.
-Blockers: exact tuning/queue bounds/simultaneity qualification OPEN; executable validation separate; local git metadata writes denied.
+Done: final approvals/corrections saved; barrage alerts retired, Random-only biomes, contact audit and owner handoff prepared.
+Next: clarify Q109 minimum distance vs footprint radius; follow docs/tasks/design-review-policy-handoff-2026-11-03.md.
+Checks: static Markdown/content/ancestry/source inspection only; branch-current smoke NOT RUN; PR #20 draft.
+Blockers: Q109 wording, Claude boss/biome proposals, editor values/holds, runtime validation; no engineering resumed.

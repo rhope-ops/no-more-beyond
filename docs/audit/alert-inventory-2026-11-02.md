@@ -1,9 +1,9 @@
 # Alert inventory — current review November 3, 2026
 
-Current approvals: Tyler's Nov 2 review plus Nov 3 Q1–101 responses/corrections, including latest Q97/Q98/Q101 clarifications and ID-specific corrections, stored in docs/tasks/design-decisions-nov3.md.
+Current approvals: Tyler's Nov 2 review plus Nov 3 Q1–119 responses/corrections, including latest barrage-alert retirement and ID-specific corrections, stored in docs/tasks/design-decisions-nov3.md.
 Source main snapshot for this checkpoint: ecfeecf79519992355b68fa101f00e060296fc72. This is approved design, not runtime validation.
 Stable IDs retained: 1–54. New IDs 51 SWP wholly outside rejection (BLOCKED: SWP), 52 mixed swarm, 53 ORDER, 54 INTELLIGENCE.
-Question numbers in chat are NOT alert IDs. Retired IDs absent from active view. #43 is cadence policy for #29, not a separate message.
+Question numbers in chat are NOT alert IDs. Retired IDs absent from active view. #29 and its #43 cadence policy are now RETIRED (Q114–115); neither is an active barrage text alert.
 Q91–94 approve previously proposed density/VIT critical routing, aggression-decrease center and blocked-input left. Exact critical styling remains OPEN.
 
 ## Placeholder values
@@ -23,6 +23,7 @@ Q91–94 approve previously proposed density/VIT critical routing, aggression-de
 - Alerts outside OVR bubble animate on simulation time. Paired messages #2/#53 and #10/#54 separate by 1 simulation second.
 - Q96 latest correction: readiness requires BOTH sufficient NVN and completed cooldown/recharge. Emit RDY on transition to usable readiness, whichever condition completes last; off cooldown with insufficient NVN is not ready. This supersedes the earlier affordability-change-only trigger; preserve existing ownership/eligibility, no repeated per-frame notice.
 - #44 uses Legendary+ (Supercluster/Cosmic/Omniversal), excludes weapon/skill acquisition and final PWR/GEN/AUX capstones. Supersedes explicitly-tagged-only gate.
+- Q114–115: no first-barrage/escalation/elite-barrage text alerts. Visual barrage language and existing eligible elite-Torrent swarm alerts provide warning; do not remove impact telegraphs or convert every shot into a swarm event.
 - Boss density deadlines remain max(60,180-10D-10I) provisional, simulation clock, five warnings at sixths; positive-time kill wins, alive at 0.00 loses. D/I mapping OPEN.
 
 ## Mission and environment
@@ -59,7 +60,6 @@ Q91–94 approve previously proposed density/VIT critical routing, aggression-de
 |---:|---|---|---|
 | 6 | AGGRESSION INCREASED: {TIER} | Center | Tier increases. |
 | 47 | AGGRESSION DECREASED: {TIER} | Center | Tier decreases. |
-| 29 | ALERT: BARRAGE | Left | First barrage, plus advance warning of elite barrages (Q99) to convey extremely short inter-barrage cooldown. Not every ordinary barrage. Exact lead time/elite-sequence notice cadence/explanatory copy OPEN; no shorter impact-warning value selected. |
 | 32 | ALERT: {UNIT NAME} SWARM | Left | Single-unit-type mass spawn, including Torrent/Lancer; close separate swarm events remain separate/consecutive. Simultaneous multiple swarms follow existing ABBERANT ID52 per latest Q98. |
 | 46 | ANOMALY: {UNIT NAME} SWARM | Left | Single-family coordinated behavior begins. |
 | 52 | ANOMALY: ABBERANT SWARM | Left | Mixed-unit coordination; latest Q98 also identifies simultaneous multiple swarms as ABBERANT, covered here. Exact eligibility/simultaneity window OPEN; do not relabel merely close separate events. Preserve Tyler's spelling. |
@@ -76,7 +76,7 @@ Q91–94 approve previously proposed density/VIT critical routing, aggression-de
 | 22 | SURGE: FAILSAFE | Left | Existing failsafe event. |
 | 17 | SURGE: VIT | Left | Mending pickup. |
 | 18 | SURGE: DMG | Left | Overcharge pickup. |
-| 19 | SURGE: ACQ | Left | Collection pickup before arena-wide Acquisition; Q76/Q79 replace it afterward with a temporary +100% EXP pickup. Q85 converts existing Magnets on unlock; Q86 doubles EXP collected during buff, including preexisting crystals. Duration/bonus stacking/revised copy OPEN; no permanent upgrade-wide EXP bonus. |
+| 19 | SURGE: ACQ → SURGE: EXP after unlock | Left | Collection pickup before arena-wide Acquisition; afterward temporary +100% base EXP pickup (Q113 SURGE: EXP), additive with other bonuses (Q101). Existing Magnets convert; applies at collection including preexisting crystals. Duration OPEN, no permanent upgrade-wide bonus. |
 | 20 | SURGE: NVN | Left | Reactor Surge: activation costs and DRN ongoing drain -50%, including active perimeter; multiply remaining cost by 0.5, positive minimum (value OPEN). Replaces recharge effect. |
 
 ## Acquisition, readiness and blocked input
@@ -102,7 +102,7 @@ Q91–94 approve previously proposed density/VIT critical routing, aggression-de
 | 41 | Parameter Update. / NVN detected. / Recover NVN. | Left (SUSPENDED) | Discovery sequence; await opening integration. |
 
 ## Historical evidence (superseded)
-Retired IDs: 1, 14, 27, 28, 30, 31, 33. #11 is restored as SIGNAL: LOST. #43 remains policy only. Historical tables below intentionally retain old copy/IDs for provenance; do not use them as current design.
+Retired IDs: 1, 14, 27, 28, 29, 30, 31, 33. #43's barrage-warning policy is retired too; no ID reuse. #11 is restored as SIGNAL: LOST. Q114–115 remove ALL barrage-specific text warnings; retain visual telegraphs/SWP safe colors and eligible elite-Torrent swarm alerts, not a new swarm event for each volley. Historical tables below intentionally retain old copy/IDs for provenance; do not use them as current design.
 
 # Alert inventory — November 2, 2026
 

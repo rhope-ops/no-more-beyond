@@ -1,5 +1,9 @@
 # Design document changelog
 
+## November 3, 2026: final policy batch Q102–119 and ordinary-contact source check
+
+[APPROVED — Tyler; docs only] Percentage armor/percent-of-armor BMR penetration; solid Rampart walking/DSH blocking (valid SLC crosses); aura rank-then-potency priority; encounter-time contraction/intelligence severity; full-run intelligence average with 1–3s requested measurement and accuracy priority. Redesigned boss roster required from Claude before implementation. SWP click/drag/LMB-confirm/RMB-cancel, optional hold/drag/release, clamp in-arena beyond-range targets, retain aim after rejection; literal immediate-click "minimum distance" needs clarification. Controller later, fixed aim difficulty presets, SURGE: EXP. REMOVE all barrage text alerts/policy29/43; swarm alerts and visual telegraphs remain. Random-only biomes, independent equal chances/repeats allowed; Claude proposes biome mechanics; aggression-only resource shelved (O39). Source audit: ordinary enemies damage on overlap but do not hard-block/push aside during walking; no runtime test. Ledger/continuation/review handoff updated. No gameplay/card/art/audio/version changes; smoke NOT RUN, PR draft.
+
 ## November 3, 2026: Q97/Q98/Q101 clarifications — shared expiry, consecutive swarm alerts, additive EXP
 
 [APPROVED — Tyler; docs only] Q97 paired lines expire together, shared lifetime starts with second line. Q98 nearby separate swarm events display separately/consecutively in occurrence order; simultaneous multiple swarms use existing ABBERANT alert, no new counted-swarm summary. Keep non-swarm counted overflow handling where applicable and revisit further clutter changes only after playtesting. Q101 explicitly additive: base100/+50% upgrade/+100% pickup gives250, not300. Prior contradictory/unanswered notes superseded; durations/qualification thresholds remain OPEN. Holds preserved; no gameplay/card/art/audio/version changes; smoke NOT RUN, draft PR.
