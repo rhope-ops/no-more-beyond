@@ -1,6 +1,6 @@
 /* Gameplay registry: stable IDs/nicknames and tunable counts for rapid iteration. */
 const GAME = {
-  version: 53,
+  version: 54,
   weaponLabels:{BLK:'BMR'}, // player-facing names where an internal key differs (BMR = Block Materiel Rifle; internal id stays BLK until a save migration)
   // Tactical Neon HUD (hud-ring.js; docs/art-style.md §5a/§5b). Ring angles are ground degrees; R/w in ground units at ring.zoom (fixed on screen at every camera zoom).
   // The OVR bubble radius = bubbleRatio x the ring's on-screen radius, centred on the ring (art-style §9a: 66 vs 44).
@@ -204,8 +204,8 @@ GAME.enemyCombat={
  // type 7, synchronized volleys (design §11, O-34 provisional). B = live Batteries in fire range. One shared beat; one hex field centred on the player.
  // walk: safe pocket at walkBase + floor(B/walkEvery) cells along a meandering route, capped at walkReach x the distance walked during the telegraph.
  // pocket: SLC-only pocket at pocketBase + floor(B/pocketEvery) cells, every cell before it dangerous, capped at the player's SLC range. Warnings stay red.
- artillery:{interval:4.6,telegraph:1.5,impact:.35,hex:19,ringsBase:2,ringsCap:8,densityBase:.3,densityPerBattery:.06,densityCap:.97,
-   walkBase:3,walkEvery:3,walkReach:.7,pocketBase:7,pocketEvery:4,damage:27,invulnerable:.6,alertAt:6,cellLimit:640},
+ artillery:{interval:4.6,telegraph:1.5,impact:.35,hex:19,ringsBase:2,densityBase:.3,densityPerBattery:.06,densityCap:.97,
+   walkBase:3,walkEvery:3,walkReach:.7,pocketBase:7,pocketEvery:4,damage:27,invulnerable:.6,alertAt:6,cellLimit:4096},
  orbitRange:{4:390,6:330,7:550}, // ranged types circle the player inside this distance
  separationForce:4,knockDrag:3,
  commanders:{max:2,earlyInterval:75,lateInterval:55,lateAt:240,jitter:20}, // command-field elites

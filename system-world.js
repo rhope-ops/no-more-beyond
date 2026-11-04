@@ -176,7 +176,7 @@ let artilleryClock=0,artilleryVolleyId=0,artilleryLastAlert=0;
 function hexDist(q,r){return (Math.abs(q)+Math.abs(r)+Math.abs(q+r))/2}
 
 const artilleryCellPool=[],artilleryVolleyPool=[];
-function resetResponseArtillery(){while(artilleryShells.length)artilleryCellPool.push(artilleryShells.pop());while(artilleryVolleys.length){const v=artilleryVolleys.pop();v.bats.length=v.batIds.length=0;artilleryVolleyPool.push(v);}artilleryClock=GAME.enemyCombat.artillery.interval;}
+function resetResponseArtillery(){if(typeof document!=='undefined')warmArtilleryGPU();while(artilleryShells.length)artilleryCellPool.push(artilleryShells.pop());while(artilleryVolleys.length){const v=artilleryVolleys.pop();v.bats.length=v.batIds.length=0;artilleryVolleyPool.push(v);}artilleryClock=GAME.enemyCombat.artillery.interval;}
 function artilleryCell(v,x,y,duration){if(artilleryShells.length>=GAME.enemyCombat.artillery.cellLimit)return false;const s=artilleryCellPool.pop()||{};Object.assign(s,{x,y,radius:GAME.enemyCombat.artillery.hex,age:0,duration,hit:false,volley:v.id});artilleryShells.push(s);return true;}
 function fireArtilleryVolley(){
  if(artilleryShells.length||artilleryVolleys.length)return;const A=GAME.enemyCombat.artillery,C=GAME.response.artillery,I=RESPONSE.intelligence;
@@ -199,10 +199,13 @@ function artilleryEscapeReachable(x,y,warning){
  for(const q of responseTelegraphs)if(!q.hit&&(q.line?segmentDistSq(x,y,q.fromX,q.fromY,q.x,q.y)<(q.radius+p.radius)**2:Math.hypot(x-q.x,y-q.y)<q.radius+p.radius))return false;
  return true;
 }
+// No design cap on rings: the field grows with the Battery count. Only the pooled cell budget bounds it, as the largest
+// full hex field (3K²+3K+1 cells) that fits in the cells still free, so a volley always fires and never over-allocates.
+function artilleryBudgetRings(){const free=GAME.enemyCombat.artillery.cellLimit-artilleryShells.length;return Math.max(1,Math.floor((Math.sqrt(Math.max(0,12*free-3))-3)/6));}
 function fireArtilleryField(v){
  const A=GAME.enemyCombat.artillery,C=GAME.response.artillery,I=v.intelligence,S=A.hex,step=S*Math.sqrt(3),high=I>=C.highIntelligence;
  const duration=Math.max(high?C.escapeWarning:0,v.probe?(Math.random()<I?Math.max(.18,v.warning-v.age):v.warning):v.warning),lead=I*C.prediction*(.5+.5*RESPONSE.learning),cx=p.x+RESPONSE.vx*lead,cy=p.y+RESPONSE.vy*lead;
- const walk=Math.max(1,Math.floor(p.speed*.82*duration/step)),liveDash=Math.min(Math.max(2,Math.floor(p.dashRange/step)),A.pocketBase+Math.floor(v.count/A.pocketEvery)),K=Math.min(13,Math.max(A.ringsBase+Math.ceil(v.count/2),high?Math.min(13,liveDash+2):0)),dash=Math.min(Math.max(2,K-2),liveDash);
+ const walk=Math.max(1,Math.floor(p.speed*.82*duration/step)),liveDash=Math.min(Math.max(2,Math.floor(p.dashRange/step)),A.pocketBase+Math.floor(v.count/A.pocketEvery)),K=Math.min(artilleryBudgetRings(),Math.max(A.ringsBase+Math.ceil(v.count/2),high?liveDash+2:0)),dash=Math.min(Math.max(2,K-2),liveDash);
  const D=artilleryDanger,key=(q,r)=>q*1024+r;D.clear();const density=high?1:Math.min(A.densityCap,A.densityBase+A.densityPerBattery*v.count+I*.25);
  for(let q=-K;q<=K;q++)for(let r=-K;r<=K;r++)if(hexDist(q,r)<=K)D.set(key(q,r),high||q===0&&r===0||Math.random()<density);
  const heading=Math.atan2(RESPONSE.vy,RESPONSE.vx),preferred=(Math.round(heading/(Math.PI/3))+6)%6;let tq=0,tr=0;
@@ -289,7 +292,14 @@ void main(){float h=hexd(local),fw=max(fwidth(h),1e-5),edge=abs(h-1.)/fw;vec4 c=
   Object.assign(G,{canvas:c,gl,program:prog,vao,buffer,u,data:new Float32Array(limit*5)});return G;
  }catch(e){G.failed=true;G.canvas?.remove();console.warn('artillery GPU off:',e.message||e);return null;}
 }
-function hideArtilleryGPU(){const G=ARTY_GPU;if(!G.shown)return;G.shown=false;G.canvas.style.visibility='hidden';}
+// Size the drawing buffer to the main canvas. Allocation is the expensive step (~700 ms headless at 1280x720 the first
+// time), so it runs at run start and while hidden, alongside the other canvases' resize, never inside a barrage.
+function sizeArtilleryGPU(G){const c=G.canvas,w=Math.round(W*dpr),h=Math.round(H*dpr);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}return [w,h];}
+// Compile, size and run the hex program once, invisibly, at run start: the first barrage would otherwise pay canvas
+// creation, buffer allocation, shader compile and pipeline setup in its first frame.
+function warmArtilleryGPU(){const G=artilleryGPU();if(!G)return;const gl=G.gl;sizeArtilleryGPU(G);gl.useProgram(G.program);gl.bindVertexArray(G.vao);G.data.fill(0,0,5);G.data[2]=1;
+ gl.bindBuffer(gl.ARRAY_BUFFER,G.buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,G.data,0,5);gl.viewport(0,0,1,1);gl.drawArraysInstanced(gl.TRIANGLES,0,18,1);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}
+function hideArtilleryGPU(){const G=ARTY_GPU;if(G.gl&&!G.gl.isContextLost())sizeArtilleryGPU(G);if(!G.shown)return;G.shown=false;G.canvas.style.visibility='hidden';}
 // Returns false when the caller must draw the cells with Canvas 2D instead.
 function drawArtilleryGPU(){
  const G=artilleryGPU();if(!G)return false;const gl=G.gl,c=G.canvas,A=GAME.enemyCombat.artillery,imp=A.impact||.35,data=G.data,px0=p.x,py0=p.y;let n=0;
@@ -297,7 +307,7 @@ function drawArtilleryGPU(){
   data[o]=s.x-px0;data[o+1]=s.y-py0;data[o+2]=s.radius;
   if(!s.hit&&age<dur){data[o+3]=Math.min(1,age/dur);data[o+4]=-1;}else{data[o+3]=1;data[o+4]=Math.min(1,(age-dur)/imp);}n++;}
  if(!n){hideArtilleryGPU();return true;}
- const w=Math.round(W*dpr),h=Math.round(H*dpr);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+ const [w,h]=sizeArtilleryGPU(G);
  gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(G.program);gl.bindVertexArray(G.vao);
  const u=G.u;gl.uniform2f(u.resolution,W,H);gl.uniform2f(u.centre,W/2+viewShakeX,H/2+viewShakeY);gl.uniform1f(u.zoom,cameraZoom);
  gl.uniform1f(u.pulse,.7+.3*Math.sin(performance.now()/1000*Math.PI*4));gl.uniform1f(u.px,dpr);gl.uniform1f(u.tri,1/A.hex);
