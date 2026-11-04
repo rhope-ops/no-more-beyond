@@ -1,6 +1,6 @@
 # T14 Torrent behavior
 
-Branch: `gpt/t14-torrent-kiting`, from current main `10fb74d`.
+REVIEW [draft PR #48](https://github.com/Duxalian/no-more-beyond/pull/48). Branch: `gpt/t14-torrent-kiting`, from current main `10fb74d`.
 Scope: master-plan T14 and design.md §2 Normal / §11. T12 #40 and T13 #46 remain separate draft REVIEW PRs; their work is not copied or merged here.
 
 ## Implementation
@@ -74,3 +74,17 @@ There is **no fully valid matched final pair**. Invalid timings above are retain
 ## Next queue
 
 After T14 is REVIEW, no GPT TODO is ready: T19 needs T18 and Tyler approval; T23+ needs T21. CC T20 needs T12/T13/T14 DONE. First ready DESIGN is T18 (then T21 and T28); CLAUDE-ONLY T24; TYLER T01 (T06 also ready).
+
+
+Paste-ready prompts for ready lanes:
+
+**DESIGN**
+> No More Beyond: read docs/claude-context.md and docs/tasks/master-plan.md. Take the first ready DESIGN task, expected T18. Record the DAB spec and proposal for Tyler per the task brief, mark the row, and end with the next prompts per the queue rules.
+
+**CLAUDE-ONLY**
+> No More Beyond: read AGENTS.md, CLAUDE.md, docs/claude-context.md and docs/tasks/master-plan.md. Take the first ready CLAUDE-ONLY task, expected T24: node-tree design and preview for Tyler's approval. Preserve held conflicts, mark the row, and end with the next prompts. Never delegate this lane to GPT.
+
+**TYLER**
+> No More Beyond: take T01 in docs/tasks/master-plan.md. Review and run the branch-cleanup commands in docs/audit/branch-cleanup-2026-11-04.md and enable GitHub's Automatically delete head branches setting. Mark T01 DONE and refresh the next prompts. T06's device captures are also ready.
+
+No ready GPT or CC implementation prompt: T19 waits for T18 plus approval, T23+ for T21, and T20 for T12/T13/T14 DONE. Review PRs #40/#46/#48 keep their documented gates; REVIEW is not DONE.

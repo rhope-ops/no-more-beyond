@@ -31,7 +31,7 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 
 ## Plan and progress
 
-- [x] T14 implementation: supported Torrent band/spacing/retreat, range-based volley admission and a single intelligence-interpolated beat. Final 20 Torrent contracts, 58 response contracts, unaffected weapons/saves and smoke PASS. Draft performance gate remains open (prototype mixed sim +113%; final matched pairs invalid). Evidence: `docs/audit/T14-torrent-behavior.md`.
+- [x] T14 implementation ([draft PR #48](https://github.com/Duxalian/no-more-beyond/pull/48)): supported Torrent band/spacing/retreat, range-based volley admission and a single intelligence-interpolated beat. Final 20 Torrent contracts, 58 response contracts, unaffected weapons/saves and smoke PASS. Draft performance gate remains open (prototype mixed sim +113%; final matched pairs invalid). Evidence: `docs/audit/T14-torrent-behavior.md`.
 
 - [x] T03a: mapped all 41 PR #20 review removals to superseding decisions or retained/restored clauses, restored unsuperseded Hierarch/DRN/NAM details, and integrated current main. Evidence and validation: `docs/audit/pr20-removal-map.md`.
 - [x] T04 benchmark validity: rAF-aligned spike counts, worst/refresh-interval reporting, explicit invalidity reasons and one retained retry; regression commands and raw evidence in `docs/audit/T04-bench-validity.md`.
