@@ -53,7 +53,7 @@ Claude (claude.ai, design):
 | T07 | Zoom aliasing: mipmapped enemy atlas | GPT | – | TODO |
 | T08 | Design pass: "Normal" difficulty values sheet (early curve, Torrents, barrage cooldown, NVN economy, pickups) + vagueness review of design.md | DESIGN | T03 | TODO |
 | T09 | Pickup fly-in: fast homing once in range (EXP + NVN) | GPT | – | TODO |
-| T10 | Music: start at run start; find intensity drops | CC | – | TODO |
+| T10 | Music: start at run start; find intensity drops | CC | – | DONE |
 | T11 | HUD: restore SLC charge bar to the Tactical Neon reference; more gap from VIT | CC | – | TODO |
 | T12 | NVN economy: value 1 → 0.1, lower drop rate, 10 s decay with accelerating shimmer | GPT | T08 | TODO |
 | T13 | Early-game spawn curve + Torrent spawn rate (values from T08) | GPT | T08 | TODO |
@@ -168,6 +168,7 @@ Decided 2026-11-04 (carry into `docs/design.md` in T08 / T18):
 Open: none.
 
 ## Log
+- 2026-11-04 T10 DONE (Claude Code). **Start:** the run track's first section was decoded only after NEW GAME, and play waited for the landing (`drop<=0`). The engine also dropped preloaded sections not yet marked needed (`music/engine.mjs` caches only `needed` sections), so section 0 was decoded twice. Now `musicPrefetch` picks the run track and decodes section 0 on the menu (new `engine.prefetch(i)` keeps it), and play starts on the first `play` frame. Headless, run start → music playing: 3.35 s → 0.21 s (−94%). Costs one decoded section (~60 MB) held while the menu is up. **Intensity drops:** music followed the raw aggression score, which falls with a 1.2 s time constant (`GAME.response.fall`) from a 3 s kill window, so ~3 s without kills dropped a level (cause found by reading the code; not measured in play). Music now rises at once and releases over `GAME.music.aggressionRelease` = 40 s for the full 0..1 range (≈10 s per quarter); gameplay aggression unchanged. Provisional: Tyler to judge in playtest. Checks: smoke PASS, music tests 24/24. Cache-busters for `system-music.js`, `catalog.js`, `music/engine.mjs` bump at deploy (T20).
 - 2026-11-04 T03 BLOCKED (Claude Code): PR #20 drops Nov 2 [APPROVED] Hierarch rules (damage-reduction table, intelligence radius boost, baseline command rule, higher-difficulty direction, berserk on Hierarch death) with no ledger entry; 41 removed lines lack an exact match. Not merged. Added T03a for GPT. T08, T21 and T24 wait on T03.
 - 2026-11-04 T02 DONE (Claude Code): deleted `archive/music/` (89 MB, 349 files: GPT tracks, auditions, workshop, music lab, builders). The engine test now uses a silent 7-layer x 4-section fixture built by `tests/music/build_fixture.py` (662 KiB, same layer mix config and section lengths; no music). `tests/music/runtime.test.mjs` 24/24 pass before and after; smoke PASS. References updated in `data/music/index.json`, design.md §14, `docs/music/claude-tracks.md`. Branch `gpt/core-collapse-music` is in T01's delete command (Tyler). Next CC task: T03.
 - 2026-11-04 Added T24–T26 (node tree overhaul, Echo economy), CLAUDE-ONLY per Tyler.
