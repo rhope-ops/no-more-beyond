@@ -1,5 +1,9 @@
 # Design document changelog
 
+## November 3, 2026: Q109 SWP minimum-radius clarification
+
+[APPROVED — Tyler; docs only] Immediate LMB after SWP trigger casts the smallest strike-area footprint/minimum radius at the selected center, not minimum distance from player. Updates owner/control/register wording, decision ledger and handoffs; no remaining focused clarification from Q1–119. Numeric bounds remain unchosen. No gameplay/card/art/audio/version changes; smoke NOT RUN, PR draft.
+
 ## November 3, 2026: final policy batch Q102–119 and ordinary-contact source check
 
 [APPROVED — Tyler; docs only] Percentage armor/percent-of-armor BMR penetration; solid Rampart walking/DSH blocking (valid SLC crosses); aura rank-then-potency priority; encounter-time contraction/intelligence severity; full-run intelligence average with 1–3s requested measurement and accuracy priority. Redesigned boss roster required from Claude before implementation. SWP click/drag/LMB-confirm/RMB-cancel, optional hold/drag/release, clamp in-arena beyond-range targets, retain aim after rejection; literal immediate-click "minimum distance" needs clarification. Controller later, fixed aim difficulty presets, SURGE: EXP. REMOVE all barrage text alerts/policy29/43; swarm alerts and visual telegraphs remain. Random-only biomes, independent equal chances/repeats allowed; Claude proposes biome mechanics; aggression-only resource shelved (O39). Source audit: ordinary enemies damage on overlap but do not hard-block/push aside during walking; no runtime test. Ledger/continuation/review handoff updated. No gameplay/card/art/audio/version changes; smoke NOT RUN, PR draft.

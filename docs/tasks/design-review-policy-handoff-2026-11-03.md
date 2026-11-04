@@ -14,9 +14,9 @@ Scope: documentation approvals and read-only source inspection, not gameplay imp
 - Controller mapping deferred until keyboard/mouse stable; fixed difficulty aim-speed presets chosen, values require tests.
 - SURGE: EXP copy, collection-time +100% base EXP additive stacking. Random-only biomes for now, independent equal chances/repeats allowed. Aggression-exclusive resource idea shelved.
 
-## One focused clarification
+## Resolved SWP clarification
 
-Q109 literal: "left-click immediately fires it at the minimum distance". Does minimum distance mean distance from player or the smallest strike-footprint radius at the already-chosen center? Preserve wording and do not silently infer either. This does not block saving/reviewing the other approvals.
+Q109 explicit answer: "smallest strike-area; minimum radius." Immediate LMB casts the minimum-radius footprint at the selected center. It does not place the cast at minimum distance from player. The wording ambiguity is resolved; do not re-ask.
 
 ## Next work and owners
 
@@ -33,7 +33,7 @@ Q109 literal: "left-click immediately fires it at the minimum distance". Does mi
 - OVR duration-upgrade/cooldown normalization remains HELD.
 - Q107 answers full-run averaging/cadence, not a choice of shared versus boss-only deadline tier table.
 - Biome available-pool/unlock membership was not selected by "random at this time"; do not infer a progression-unlock system.
-- Q109 minimum-distance wording above; exact values/geometry/clock details recorded as OPEN in the ledger.
+- Q109 minimum-radius behavior is settled; exact numeric footprint bounds and other geometry/clock details remain OPEN in the ledger.
 - No new broad questionnaire is required to re-ask held, editor-owned, numerical or testing-only work.
 
 ## Validation

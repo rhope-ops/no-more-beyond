@@ -103,9 +103,9 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
-Block: docs-only policy review Q1–119 and ordinary-contact source check (Tyler, Nov 3).
+Block: docs-only policy review Q1–119, final Q109 clarification resolved (Tyler, Nov 3).
 Branch: gpt/design-decisions-nov3; main base ecfeecf.
-Done: final approvals/corrections saved; barrage alerts retired, Random-only biomes, contact audit and owner handoff prepared.
-Next: clarify Q109 minimum distance vs footprint radius; follow docs/tasks/design-review-policy-handoff-2026-11-03.md.
-Checks: static Markdown/content/ancestry/source inspection only; branch-current smoke NOT RUN; PR #20 draft.
-Blockers: Q109 wording, Claude boss/biome proposals, editor values/holds, runtime validation; no engineering resumed.
+Done: immediate SWP LMB casts minimum-radius strike area at selected center; all questionnaire clarifications recorded.
+Next: follow docs/tasks/design-review-policy-handoff-2026-11-03.md; Claude review/smoke and boss/biome proposals.
+Checks: static Markdown/content/ancestry only; branch-current smoke NOT RUN; PR #20 draft.
+Blockers: Claude design proposals, editor values/holds and runtime validation; no engineering resumed.
