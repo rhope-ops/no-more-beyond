@@ -60,7 +60,7 @@ Claude (claude.ai, design):
 | T14 | Torrent kiting AI + longer artillery range + barrage cooldown 8–10 s scaled by intelligence | GPT | T08 | TODO |
 | T15 | Visual sync: port every approved tuner weapon effect (SWP first) into the game | CC | – | DONE (tuner defaults, per Tyler; SWP → T27, DSH not built) |
 | T16 | SWP missiles: missile-shaped projectiles in the tuner (proposal) → Tyler approves → port | CC | T15, T27 | TODO |
-| T17 | Needle rework in the tuner: no shedding rocks, base smoke/debris while emerging, arch seam door that slices open before spawns → approve → port | CC | – | WAIT-TYLER (approve in tuner, see Decisions) |
+| T17 | Needle rework in the tuner: no shedding rocks, base smoke/debris while emerging, arch seam door that slices open before spawns → approve → port | CC | – | WAIT-TYLER (approve in tuner, see Decisions; PR https://github.com/Duxalian/no-more-beyond/pull/35) |
 | T18 | DAB spec in design.md + tuner item (proposed visual, initial settings) | DESIGN | T08 | TODO |
 | T19 | DAB gameplay implementation (`weapon-dab.js`), pooled + profiled | GPT | T18 + Tyler approval | TODO |
 | T20 | Deploy checkpoint v55 for playtest (T04–T17 that are DONE) | CC | T09 T10 T11 T12 T13 T14 | TODO |
