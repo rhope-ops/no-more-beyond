@@ -1,5 +1,9 @@
 # Design document changelog
 
+## November 3, 2026: design review Q91–96 — alert routing and readiness correction
+
+[APPROVED — Tyler; docs only] NVN-density warnings and VIT: CRITICAL center critical; aggression decrease center; blocked-input feedback left. Q95 renames wholly outside SWP rejection BLOCKED: SWP (stable ID 51, no payment/cooldown), leaving paired expiry unanswered. Q96 supersedes affordability-change-only readiness: sufficient NVN AND completed cooldown/recharge, transition notice whichever finishes last; cooldown alone with insufficient NVN never ready. Holds and historical alert evidence preserved. No gameplay/card/art/audio/version changes; smoke NOT RUN, draft PR. Continue Q97.
+
 ## November 3, 2026: design review Q85–90 — collection, biomes and aura cap
 
 [APPROVED — Tyler; docs only] Convert existing Magnets on arena-wide Acquisition unlock; replacement buff doubles EXP collected while active, including preexisting crystals. Player selects biome with Random option. Biomes have distinct hazards/modifiers, each requiring separate approval; none invented. Local aura cap counts sources whose aura reaches player; strongest effects remain effective, excess suppressed without deleting enemies. Counts/ranking/ties/stability and numeric tuning remain OPEN. Holds preserved; no gameplay/card/art/audio/version changes, smoke NOT RUN, PR draft. Continue Q91.

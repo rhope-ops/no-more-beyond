@@ -1,7 +1,7 @@
 # Design decisions — November 3, 2026
 
 Owner: Tyler. Branch: gpt/design-decisions-nov3. Docs-only checkpoint; no game/card/editor/art/audio/deploy/version changes.
-Source: this session's numbered questions 1–90. Explicit later clarifications supersede earlier selections and assistant interpretations.
+Source: this session's numbered questions 1–96. Q95 was a wording correction, not a paired-expiry selection. Explicit later clarifications supersede earlier selections and assistant interpretations.
 Status: APPROVED design, not a claim of implementation. Numeric card values remain Card Editor-owned.
 
 ## Latest decisions by system
@@ -35,7 +35,7 @@ Status: APPROVED design, not a claim of implementation. Numeric card values rema
 
 ### SWP (Q37–41)
 - Centre fixed during radius selection; cancel/restart to reposition.
-- Wholly outside selection rejects confirmation without payment/cooldown and alerts SWP: TARGETING FAILURE. Partially outside casts still waste outside missiles, no redistribution/refund.
+- Wholly outside selection rejects confirmation without payment/cooldown and alerts BLOCKED: SWP (Q95 latest correction; formerly SWP: TARGETING FAILURE). Partially outside casts still waste outside missiles, no redistribution/refund.
 - Limited passive counter-missile pool recovers spent ammunition TOGETHER after a shared cooldown. No reserve for elite follow-ups; a barrage may exhaust the pool, subject to editor-defined allowance. Incoming artillery always exceeds counters.
 - Instant launch, ~0.2 s simulation travel bound, amber -> bright green -> faint green until original impact retained. Active ascent instant; 1.5–2 simulation s offscreen-to-impact retained. Counts/payment/timing values not invented.
 
@@ -51,7 +51,7 @@ Status: APPROVED design, not a claim of implementation. Numeric card values rema
 - Left/right notices in arrival order, provisional 1 simulation second per ordinary notice. Combine identical pending notices with count; suffix/queue cap/overflow OPEN.
 - Center has its own queue, max two simultaneously visible; a third replaces oldest. No invented critical priority/preemption of ordinary queue.
 - Existing simulation-clock rule retained. Critical location/style review remains partial; do not promote proposed locations to approvals.
-- Readiness text only on restored NVN affordability making ability usable, not cooldown-only recovery. Precise delayed-ready edge case OPEN.
+- Earlier affordability-change-only readiness rule SUPERSEDED by Q96 below: both sufficient NVN and completed cooldown/recharge are required, with readiness transition whichever completes last. Off cooldown alone is insufficient.
 - Mixed coordination exact copy ANOMALY: ABBERANT SWARM (preserve Tyler's spelling).
 - Reactor Surge remains, now reduces skill NVN costs by 50% instead of doubling manual recharge. Existing duration retained; Q73–75 below resolve stacking/order/DRN drain coverage; exact positive minimum/rounding OPEN.
 - Alert #2 INSERTION: SUCCESSFUL; new line ORDER: INVESTIGATE 1 simulation second later.
@@ -60,7 +60,7 @@ Status: APPROVED design, not a claim of implementation. Numeric card values rema
 - Retire #30/#31; #32 covers ALL single-unit-type mass spawns. #46 single-type coordination retained; mixed is separate.
 - #42 BLOCKED: {ABILITY}, superseding DISABLED wording, including OVR and Interdict.
 - #44 only Legendary+ upgrades (Supercluster/Cosmic/Omniversal), NOT weapon/skill acquisitions or final PWR/GEN/AUX capstones. Supersedes tagged-only gate; do not extend to all card selections.
-- Stable IDs retained; additions 51 SWP failure, 52 mixed swarm, 53 ORDER, 54 INTELLIGENCE. These IDs differ from discussion question numbers. #43 is cadence policy, not extra message.
+- Stable IDs retained; additions 51 wholly outside SWP rejection (BLOCKED: SWP), 52 mixed swarm, 53 ORDER, 54 INTELLIGENCE. These IDs differ from discussion question numbers. #43 is cadence policy, not extra message.
 - Remove retired entries from active view; retain historical source evidence separately. #40/#41 remain suspended opening copy.
 
 ### Needles, auras, bosses and Rampart (Q57–66)
@@ -108,8 +108,17 @@ Status: APPROVED design, not a claim of implementation. Numeric card values rema
 - Q90 A: strongest effects remain effective when too many sources qualify; suppress excess effects without deleting enemies. Source count, cross-type strength comparison, ties and stable reevaluation remain OPEN; no ranking formula selected.
 - Documentation approvals only; preserve all earlier holds, pending implementation and device-validation requirements.
 
+### Alert routing, blocked SWP and readiness correction (Q91–96)
+- Q91 A: all three boss NVN-density warning variants (IDs 48–50) appear center, classified critical.
+- Q92 A: VIT: CRITICAL (ID 13) appears center critical; preserve <=20% trigger and >=80% rearm.
+- Q93 A: AGGRESSION DECREASED: {TIER} (ID 47) appears center, matching aggression increases.
+- Q94 A: BLOCKED: {ABILITY} and wholly outside SWP-target rejection appear left; right remains readiness.
+- Q95 explicit correction: rename SWP: TARGETING FAILURE to BLOCKED: SWP specifically for wholly outside targeting rejection. Preserve no payment/cooldown and stable ID 51; do not merge/retire its distinct trigger. This response did NOT select paired-center expiry behavior; that remains OPEN.
+- Q96 latest correction: "weapons should say RDY when they have both the NVN and off cooldown, not just being off cooldown". Ready requires sufficient NVN AND completed cooldown/recharge; announce the transition when both are satisfied, whichever becomes satisfied last. Cooldown-only completion with insufficient NVN is not ready. This supersedes the older affordability-change-only trigger, including its suppression of a notice when NVN became sufficient before cooldown completed. Preserve existing ownership/ability eligibility; no repeated per-frame notices.
+- These are documentation approvals/corrections only; preserve simulation clocks, two visible center rows/third replaces oldest, all holds and pending runtime validation.
+
 ## Remaining work / next batch
-- Continue unresolved design questions in batches of 5–7 with 2–3 solutions + write-in/defer; resume at Q91; do not repeat settled Q1–90 choices.
+- Continue unresolved design questions in batches of 5–7 with 2–3 solutions + write-in/defer; resume at Q97; do not repeat settled Q1–96 choices/corrections. Paired expiry remains unanswered because Q95 supplied a copy correction.
 - OVR collapse/front/dome numeric tuning remains OPEN; existing-held duration/cooldown normalization (do not reopen unless Tyler chooses), NVN cost/recovery balance, exact positive minimum/rounding and temporary EXP-pickup duration/bonus stacking/copy; ordinary rarity offsets/repeatables; permanent progression architecture explicitly held; specific separately approved biome hazards/modifiers and Random availability/weights; remaining learning/defense tuning and alert presentation.
 - Honor newer main artillery decisions (O-34 superseded): never restore old 9–12 hard cap or removed ring cap. Refresh current main before any next edits.
 - Opening alerts 40/41 suspended; music/art/Card Editor remain Claude's lane. No game/card/editor/deploy changes authorized by this docs session.

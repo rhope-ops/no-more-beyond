@@ -1,10 +1,10 @@
 # Alert inventory — current review November 3, 2026
 
-Current approvals: Tyler's Nov 2 review plus Nov 3 Q1–90 and ID-specific corrections, stored in docs/tasks/design-decisions-nov3.md.
+Current approvals: Tyler's Nov 2 review plus Nov 3 Q1–96 responses/corrections and ID-specific corrections, stored in docs/tasks/design-decisions-nov3.md.
 Source main snapshot for this checkpoint: ecfeecf79519992355b68fa101f00e060296fc72. This is approved design, not runtime validation.
-Stable IDs retained: 1–54. New IDs 51 SWP failure, 52 mixed swarm, 53 ORDER, 54 INTELLIGENCE.
+Stable IDs retained: 1–54. New IDs 51 SWP wholly outside rejection (BLOCKED: SWP), 52 mixed swarm, 53 ORDER, 54 INTELLIGENCE.
 Question numbers in chat are NOT alert IDs. Retired IDs absent from active view. #43 is cadence policy for #29, not a separate message.
-Rows explicitly marked PROPOSED retain unresolved location/classification; no automatic critical reassignment inferred.
+Q91–94 approve previously proposed density/VIT critical routing, aggression-decrease center and blocked-input left. Exact critical styling remains OPEN.
 
 ## Placeholder values
 | Placeholder | Values |
@@ -19,9 +19,9 @@ Rows explicitly marked PROPOSED retain unresolved location/classification; no au
 
 ## Presentation
 - Ordinary left/right notices retain arrival order, provisional 1 simulation second each. Combine identical pending notices with a count. Queue capacity/overflow and precise suffix remain OPEN.
-- Center has its own queue, max TWO visible simultaneously; a third replaces oldest. Exact lifetimes/timed-pair expiry and critical flash selection remain OPEN.
+- Center has its own queue, max TWO visible simultaneously; a third replaces oldest. Exact lifetimes/timed-pair expiry and critical flash selection remain OPEN. Q95 supplied a copy correction instead of choosing paired expiry; do not infer a choice.
 - Alerts outside OVR bubble animate on simulation time. Paired messages #2/#53 and #10/#54 separate by 1 simulation second.
-- Readiness text only for restored NVN affordability making ability usable, never ordinary cooldown-only completion. Delayed cooldown/affordability edge case remains OPEN.
+- Q96 latest correction: readiness requires BOTH sufficient NVN and completed cooldown/recharge. Emit RDY on transition to usable readiness, whichever condition completes last; off cooldown with insufficient NVN is not ready. This supersedes the earlier affordability-change-only trigger; preserve existing ownership/eligibility, no repeated per-frame notice.
 - #44 uses Legendary+ (Supercluster/Cosmic/Omniversal), excludes weapon/skill acquisition and final PWR/GEN/AUX capstones. Supersedes explicitly-tagged-only gate.
 - Boss density deadlines remain max(60,180-10D-10I) provisional, simulation clock, five warnings at sixths; positive-time kill wins, alive at 0.00 loses. D/I mapping OPEN.
 
@@ -45,9 +45,9 @@ Rows explicitly marked PROPOSED retain unresolved location/classification; no au
 |---:|---|---|---|
 | 10 | ANOMALY: INDIVISIBLE-CLASS | Center | Final boss appears. |
 | 54 | INTELLIGENCE: {percentage} | Center | 1 simulation second after #10; run-average snapshot. |
-| 48 | ANOMALY: INCREASING NVN DENSITY | Center critical (PROPOSED) | T/6, 2T/6, 3T/6. |
-| 49 | ANOMALY: CRITICAL NVN DENSITY | Center critical (PROPOSED) | 4T/6. |
-| 50 | ANOMALY: SUPERCRITICAL NVN DENSITY | Center critical (PROPOSED) | 5T/6. |
+| 48 | ANOMALY: INCREASING NVN DENSITY | Center critical | T/6, 2T/6, 3T/6. |
+| 49 | ANOMALY: CRITICAL NVN DENSITY | Center critical | 4T/6. |
+| 50 | ANOMALY: SUPERCRITICAL NVN DENSITY | Center critical | 5T/6. |
 | 11 | SIGNAL: LOST | Defeat screen | Restored stable reference; not a new transient center flash. |
 | 24 | TERMINATED: BREAKER | Left | Breaker death. |
 | 25 | TERMINATED: CROWN | Left | Crown death. |
@@ -58,7 +58,7 @@ Rows explicitly marked PROPOSED retain unresolved location/classification; no au
 | ID | Text | Location | Trigger / constraints |
 |---:|---|---|---|
 | 6 | AGGRESSION INCREASED: {TIER} | Center | Tier increases. |
-| 47 | AGGRESSION DECREASED: {TIER} | Center (PROPOSED) | Tier decreases. |
+| 47 | AGGRESSION DECREASED: {TIER} | Center | Tier decreases. |
 | 29 | ALERT: BARRAGE | Left | First barrage and major escalation, not every barrage. |
 | 32 | ALERT: {UNIT NAME} SWARM | Left | Any single-unit-type mass spawn; covers Torrent/Lancer too. |
 | 46 | ANOMALY: {UNIT NAME} SWARM | Left | Single-family coordinated behavior begins. |
@@ -68,7 +68,7 @@ Rows explicitly marked PROPOSED retain unresolved location/classification; no au
 
 | ID | Text | Location | Trigger / constraints |
 |---:|---|---|---|
-| 13 | VIT: CRITICAL | Left; center critical not decided | <=20%; repeats suppressed until >=80%. |
+| 13 | VIT: CRITICAL | Center critical | <=20%; repeats suppressed until >=80%. |
 | 45 | VIT: NOMINAL | Left | >=80% recovery, rearm #13. |
 | 12 | OVR: ENGAGED | Left | OVR starts. |
 | 15 | LVL: INCREASED | Left | Level increases. |
@@ -85,14 +85,14 @@ Rows explicitly marked PROPOSED retain unresolved location/classification; no au
 |---:|---|---|---|
 | 16 | {WPN}: OBTAINED | Left | First weapon acquisition only. |
 | 44 | {CARD NAME}: INTEGRATED | Left | Legendary+ upgrade only; no weapon/skill acquisition or final PWR/GEN/AUX capstones. |
-| 34 | RDY: SLC | Right | Restored NVN affordability makes ability usable; no cooldown-only notice. |
-| 35 | RDY: SWP | Right | Restored NVN affordability makes ability usable; no cooldown-only notice. |
-| 36 | RDY: NAM | Right | Restored NVN affordability makes ability usable; no cooldown-only notice. |
-| 37 | RDY: DRN | Right | Restored NVN affordability makes ability usable; no cooldown-only notice. |
-| 38 | RDY: CLR | Right | Restored NVN affordability makes ability usable; no cooldown-only notice. |
-| 39 | RDY: OVR | Right | Restored NVN affordability makes ability usable; no cooldown-only notice. |
-| 42 | BLOCKED: {ABILITY} | Left (PROPOSED) | OVR-disabled attempts or SLC inside Interdict; replaces DISABLED. |
-| 51 | SWP: TARGETING FAILURE | Left (PROPOSED) | Wholly outside selection; no cost/cooldown. |
+| 34 | RDY: SLC | Right | Sufficient NVN AND completed cooldown/recharge; notice on transition whichever completes last, not cooldown alone with insufficient fuel. |
+| 35 | RDY: SWP | Right | Sufficient NVN AND completed cooldown/recharge; notice on transition whichever completes last, not cooldown alone with insufficient fuel. |
+| 36 | RDY: NAM | Right | Sufficient NVN AND completed cooldown/recharge; notice on transition whichever completes last, not cooldown alone with insufficient fuel. |
+| 37 | RDY: DRN | Right | Sufficient NVN AND completed cooldown/recharge; notice on transition whichever completes last, not cooldown alone with insufficient fuel. |
+| 38 | RDY: CLR | Right | Sufficient NVN AND completed cooldown/recharge; notice on transition whichever completes last, not cooldown alone with insufficient fuel. |
+| 39 | RDY: OVR | Right | Sufficient NVN AND completed cooldown/recharge; notice on transition whichever completes last, not cooldown alone with insufficient fuel. |
+| 42 | BLOCKED: {ABILITY} | Left | OVR-disabled attempts or SLC inside Interdict; replaces DISABLED. |
+| 51 | BLOCKED: SWP | Left | Wholly outside selection specifically; no cost/cooldown. Stable trigger retained separately from ID 42. |
 
 ## Opening guidance (suspended, not retired)
 
