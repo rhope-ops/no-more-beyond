@@ -3,6 +3,7 @@
 
   python3 tools/bench.py [scenario] [--off FLAG] [--label NAME]
   python3 tools/bench.py layers --label layers
+  python3 tools/bench.py bmr-4000 --pickups 384 --label nvn-load
 
 Serves the repo locally, opens index.html#bench in headless Chromium
 (Playwright, software WebGL via SwiftShader), waits for window.NMB_BENCH and
@@ -41,6 +42,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('scenario',nargs='?',default='')
     parser.add_argument('--label')
+    parser.add_argument('--pickups',type=int,choices=range(1,385),metavar='1..384',help='Diagnostic sustained NVN field; ages frozen across shimmer stages, fuel full')
     parser.add_argument('--off', choices=['hudfx','hud','floor','c','chrono','artillery'], help='Hide one presentation layer; use scenario layers for the full pass')
     parser.add_argument('--jobs',type=int,choices=[1],default=1,help='Browser jobs; deliberately serial')
     options=parser.parse_args();scenario=options.scenario;label=options.label
@@ -48,6 +50,8 @@ def main():
     url = f"http://127.0.0.1:{srv.server_address[1]}/index.html#bench" + (f"={scenario}" if scenario else "")
     if options.off:
         url += '&off=' + options.off
+    if options.pickups:
+        url += '&pickups=' + str(options.pickups)
     errors = []
     with sync_playwright() as pw:
         browser = pw.chromium.launch(args=[*BROWSER_ARGS, "--autoplay-policy=no-user-gesture-required"])

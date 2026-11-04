@@ -11,6 +11,14 @@
 | `arsenal-4000` | 4,000 probes, BLK firing, all weapons owned |
 | `mixed-4000` | 4,000 probes of every non-boss family (~3% elite, ~0.5% prime), BLK firing, all weapons owned (Shift+5) |
 
+SWP diagnostics (explicit URL/CLI only; excluded from Shift+B): `swp-4000`
+casts the approved conventional salvo whenever ready; `swp-stress-4000` bypasses
+cooldown and attempts a whole 16-missile payload each frame against 4,000 probes.
+The latter intentionally exceeds legal gameplay cadence, exercises SWP's
+1,600-object admission ceiling, and reports `swpCasts`/`swpPeak`. It is a rendering
+and pool diagnostic, not a balance or player-FPS scenario. Use the same existing
+`tools/bench.py` / `tools/drawprof.py` commands for both.
+
 **Camera (v54+):** each scenario holds the zoom the game itself reaches at that population (`relic.js` zoom ladder, time gate ignored): 1,500 probes -> 1.75, 4,000 -> 1.25. Before v54 the bench stayed at the start zoom 2.35, which showed ~3.5x less area than a player sees at 4,000 probes, so **v54+ results are not comparable with earlier runs** (headless mixed-4000 draw: 4.09 ms at 2.35 -> 7.08 ms at 1.25, sim unchanged). Override for a test with `#bench=mixed-4000&zoom=0.42` (the game's widest stage). Each result records `zoom`.
 
 **Warm-up (v54+):** at least 3 s, then measuring waits until terrain has gone 1 s without a chunk bake (cap 15 s), because a zoomed-out view needs more chunks than the load-time warm-up bakes. Results record `warmupS` and `bakesInWindow`; any bake in the measured window invalidates that attempt.
@@ -137,3 +145,13 @@ Functional check: `python3 tests/perf/bench_layers.py` runs the full production
 pass and checks independent URL flags, late SVG nodes, inline Chrono writes,
 ordinary-play isolation and the keyboard chooser. It saves raw observations to
 `docs/audit/T05-layers.json`; SwiftShader numbers do not diagnose the device GPU.
+
+T12 pickup-load diagnostic: `python3 tools/bench.py bmr-4000 --pickups 384 --label t12-pickups` (or `#bench=bmr-4000&pickups=384`). Seeds a fixed field
+near the player, holds fuel full and freezes ages across 4–9.5 s so every
+measured frame exercises the bounded crystal renderer, including shimmer.
+Rows report `pickupLoad` and final `pickups`; require both to equal 384.
+This deliberately holds decay ages; it measures sustained maintenance/drawing,
+not natural drop rates, lifetime correctness, collection or device FPS. Compare
+with an identical benchmark adapter on the reference tree; retain invalid
+attempts under the usual validity rules. Without the parameter, fixtures and
+normal play are unchanged.

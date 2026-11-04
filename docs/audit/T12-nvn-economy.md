@@ -3,7 +3,7 @@
 Branch `gpt/t12-nvn-economy`, started from current main `ec60972`;
 merged main `f05947c` (T08 evidence) normally, without rewriting history.
 Authority: design.md §2 “Normal difficulty”, T12, D1/D2, and Tyler's Nov 4 answer:
-“Replace the oldest pickup with the new drop” at the 384-pickup cap (D11).
+“Replace the oldest pickup with the new drop” at the 384-pickup cap (T12 saturation decision; separate from SWP D11).
 
 ## Behavior
 
@@ -62,5 +62,51 @@ No Card Editor, visual tuner, deploy, version or design-doc edits.
 
 
 T12 REVIEW [draft PR #40](https://github.com/Duxalian/no-more-beyond/pull/40) with the performance limitations above. Next ready rows:
-GPT T13; DESIGN T18; CLAUDE-ONLY T24; TYLER T01 (T06 also ready after T01).
-CC has no ready TODO row: T16 requires T27 DONE; T20 requires T12/T13/T14 DONE.
+GPT T13; DESIGN T18; CLAUDE-ONLY T25 (T24 approval D13–D20 is recorded);
+TYLER T01 (T06 also ready). CC has no ready TODO row: T20 requires
+T12/T13/T14 DONE; T16 is already DONE on current main.
+
+## Resume on current main (Nov 4)
+
+Continued the existing branch and PR #40; merged main `3e2b899` normally.
+Resolved only documentation conflicts, preserving the merged T16 and approved
+T24 work. Regenerated CODEMAP.md. Distinguished the T12 saturation decision
+from main's separately numbered SWP D11; neither approval changed.
+
+Post-merge smoke PASS; economy 9/9 and flight 23/23 repeat-stable with their
+original digests; response 58/58 PASS. Final smoke PASS; standard comparison
+against current main `3e2b899` EQUIVALENT (`d5677cba7952c38e`). This standard
+scenario does not replace the focused economy contracts. Raw results:
+`T12/resume-*.json`, `T12/resume-smoke.txt`, `T12/resume-equivalence.txt`.
+
+Extended the existing benchmark with `--pickups 384` / `&pickups=384`.
+It seeds a saturated field near the player, holds fuel full and resets ages to
+4–9.5 s on each benchmark callback, exercising shimmer throughout the window.
+This is a render/maintenance diagnostic, not an ordinary economy simulation.
+Both main and candidate use exactly the candidate benchmark adapter over their
+own game code. No population/window/validity threshold changes. All attempts
+are retained in `T12/t12-resume-*.json`; final pickup counts must match the
+requested load. Historical invalid observations above remain retained.
+
+Next prompts: GPT T13; DESIGN T18; CLAUDE-ONLY T25 (T24 D13–D20 approved);
+TYLER T01 (T06 also ready). No CC TODO is ready: T20 waits for T12–T14 DONE.
+
+Full-size 1280×720, WebGL2/SwiftShader, 4,000 probes, 100% quality:
+
+| Tree | Pickup load | Attempts | Final status | sim ms | draw ms | swarm GPU ms |
+|---|---:|---:|---|---:|---:|---:|
+| main 3e2b899 | 0 | 2 | INVALID (500–550 ms stalls) | 10.58 | 6.62 | 60.66 |
+| T12 | 0 | 1 | VALID | 11.01 | 10.55 | 90.26 |
+| main 3e2b899 | 384 | 2 | VALID (retry) | 9.83 | 7.78 | 61.85 |
+| T12 | 384 | 2 | VALID (retry) | 7.55 | 6.55 | 60.15 |
+
+Both loaded final rows retain exactly 384 pickups and have no page errors.
+The loaded pair has no observed regression (GPU −2.7%); its favorable CPU
+changes are not attributed to T12. This supplies the previously missing
+sustained-pickup diagnostic, with invalid first attempts retained. The ordinary
+full-size reference is still invalid; it cannot support a clean before/after
+claim. PR #40 remains draft for that performance gate and device validation.
+
+Outstanding measurement candidates, with no design selection: serial canonical
+pairs after the scheduling stalls are resolved; device Shift+B with and without
+`&pickups=384` at the same viewport/zoom. No new gameplay or visual values chosen.

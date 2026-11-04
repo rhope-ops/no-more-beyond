@@ -4,7 +4,7 @@
   python3 tools/smoke.py [--shots DIR]
 
 Drives the game with real keyboard and mouse input in headless Chromium:
-BLK (hold LMB), SLC (Space), SWP (RMB drag), NAM (Q), DRN (R), CLR (double
+BLK (hold LMB), SLC (Space), SWP (RMB aim / drag / LMB), NAM (Q), DRN (R), CLR (double
 LMB + hold) and OVR (O). Fails if any page error occurs, the run never starts,
 or any weapon deals no damage. Exit code 0 = pass.
 """
@@ -66,9 +66,9 @@ DRAFT_CHECK = """() => {
   if (!p.pathRanks) return ['p.pathRanks missing'];
   const ids = RING_CARDS.filter(u => u.weapon && u.family).map(u => u.id);
   for (const k of RING_WEAPONS) for (const f of ['force','generation','recurrence']) if (!ids.includes(k + '_' + f)) out.push('missing card ' + k + '_' + f);
-  for (const k of ['SLC','SWP']) if (!eligibleUpgrades().some(u => u.id === k + '_generation')) out.push(k + ' Generation not offered');
+  for (const k of ['SLC']) if (!eligibleUpgrades().some(u => u.id === k + '_generation')) out.push(k + ' Generation not offered');
   for (let i = 0; i < 3; i++) take('SLC_generation'); if (slcEchoes() !== 1) out.push('SLC echoes ' + slcEchoes());
-  for (let i = 0; i < 3; i++) take('SWP_generation'); if (swpRecasts() !== 1) out.push('SWP recasts ' + swpRecasts());
+  if (eligibleUpgrades().some(u => !u.unlock && (u.weapon === 'SWP' || u.weapons?.includes('SWP')))) out.push('incompatible SWP offer');
   { const jobs = castJobs.length; p.sliceCharges = 1; p.nvn = 1e6; dashAim = true; releaseSlice(); if (castJobs.length !== jobs + 1) out.push('SLC echo not scheduled'); }
   const pierce0 = p.pierce; for (let i = 0; i < 3; i++) take('BLK_force');
   if (pathRank('BLK','force') !== 3) out.push('BLK force rank ' + pathRank('BLK','force'));
@@ -79,8 +79,8 @@ DRAFT_CHECK = """() => {
   for (let i = 0; i < 3; i++) take('NAM_recurrence'); if (Math.abs(namPullDuration() - 2.33 - (p.designNamDuration||0)) > 1e-9) out.push('NAM pull ' + namPullDuration());
   for (let i = 0; i < 3; i++) take('DRN_recurrence'); if (drnOrbits() !== 3) out.push('DRN orbits ' + drnOrbits());
   for (let i = 0; i < 3; i++) take('SLC_force'); if (Math.abs(nvnCost('SLC') - GAME.nevenite.costs.SLC * .95) > 1e-9) out.push('SLC cost ' + nvnCost('SLC'));
-  for (let i = 0; i < 3; i++) take('SWP_recurrence'); if (swpCharges() !== 2) out.push('SWP charges ' + swpCharges());
-  laserEnergy = 0; for (let i = 0; i < 2000; i++) laserEnergy = Math.min(swpCapacity(), laserEnergy + 1); if (laserEnergy !== 200) out.push('SWP energy cap ' + laserEnergy);
+  for (let i = 0; i < 3; i++) if (take('SWP_recurrence')) out.push('held SWP card accepted');
+  laserEnergy = 0; for (let i = 0; i < 2000; i++) laserEnergy = Math.min(swpCapacity(), laserEnergy + 1); if (laserEnergy !== 100) out.push('SWP energy cap ' + laserEnergy);
   for (let i = 0; i < 3; i++) take('BLK_recurrence');
   if (blkExtraRoundEvery() !== 20) out.push('BLK extra round every ' + blkExtraRoundEvery());
   else { const fire = () => { const n0 = bullets.length; fireRingRifle(); return bullets.length - n0; };
@@ -137,9 +137,18 @@ def main():
         mouse.move(CX + 60, CY); mouse.down(); time.sleep(2.5); mouse.up(); snap("blk")
         # SLC: hold Space, aim, release
         mouse.move(CX + 80, CY + 20); kb.down("Space"); time.sleep(0.8); kb.up("Space"); time.sleep(1.2); snap("slc")
-        # SWP: RMB down, drag, release
-        mouse.move(CX - 40, CY); mouse.down(button="right"); time.sleep(0.3); mouse.move(CX + 100, CY + 10, steps=5)
-        time.sleep(0.5); mouse.up(button="right"); time.sleep(2.0); snap("swp")
+        # SWP: RMB click, drag, LMB confirm. Impact points are random inside the footprint, so one
+        # salvo can miss every probe (~50% here); retry with readiness refilled until one deals damage.
+        for attempt in range(8):
+            page.evaluate("() => { laserEnergy = swpCapacity(); }")
+            mouse.move(CX - 40, CY); mouse.down(button="right"); time.sleep(0.3); mouse.up(button="right"); mouse.move(CX + 100, CY + 10, steps=5)
+            time.sleep(0.5); mouse.click(CX + 100, CY + 10)
+            try:
+                page.wait_for_function("weaponTotals[weaponIndex('sweep')] > 0 || (swpMissiles.length && swpMissiles.every(m => m.spent))", timeout=20000)
+            except Exception:
+                pass
+            if page.evaluate("weaponTotals[weaponIndex('sweep')] > 0"): break
+        snap("swp")
         # NAM: hold Q, release
         # NAM damages only on detonation (after its pull). Slow headless hosts run the sim at ~25% of
         # wall speed, so wait for the detonation (bounded) instead of a fixed sleep.

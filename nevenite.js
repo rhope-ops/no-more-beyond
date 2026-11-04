@@ -37,7 +37,7 @@ function nvnDrawLoot(){
  if(!count)return;ctx.fillStyle='#b99cf2';for(let bucket=0;bucket<8;bucket++){let any=false;ctx.beginPath();for(let i=0;i<count;i++)if(nvnDrawBuckets[i]===bucket){any=true;const x=nvnDrawBuffer[i*2],y=nvnDrawBuffer[i*2+1];ctx.moveTo(x,y-3*z);ctx.lineTo(x+2*z,y);ctx.lineTo(x,y+3*z);ctx.lineTo(x-2*z,y);ctx.closePath();}if(any){ctx.globalAlpha=bucket/7;ctx.fill();}}ctx.globalAlpha=1;
 }
 function nvnCooldown(key){return key==='SWP'?Math.max(0,100-laserEnergy)/100*p.sweepCooldown:key==='SLC'?((p.sliceCharges||0)>0?0:p.sliceRecharge||p.dash):key==='NAM'?p.nabCd:key==='DRN'?p.drnCd:p.pathCd;}
-function nvnUsable(key){return hasWeapon(key)&&nvnCooldown(key)<=.00001&&nvnCan(key)&&(key!=='NAM'||namCores.length<SIEGE.coreLimit);}
+function nvnUsable(key){return hasWeapon(key)&&nvnCooldown(key)<=.00001&&nvnCan(key)&&(key!=='SWP'||!liveOVR.active)&&(key!=='NAM'||namCores.length<SIEGE.coreLimit);}
 function nvnUpdate(dt){
  if(!p||state!=='play'||drop>0)return;nvnCells.clear();const ui=dt/Math.max(.001,timeScale());nvnFailure=Math.max(0,nvnFailure-ui);
  const C=GAME.permanentNodes.utility.collection,speed=(C.nvnBaseSpeed+(p.arenaCollection?C.nvnArenaBonus:0))*(designNode('utilityCrystalTransit')?C.transitMultiplier:1);

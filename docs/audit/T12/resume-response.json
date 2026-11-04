@@ -1,0 +1,271 @@
+{
+  "phases": {
+    "nam-does-not-capture-or-kill": {
+      "pass": true,
+      "value": 0.016
+    },
+    "nam-size-resistance": {
+      "pass": true,
+      "value": [
+        54.599999999999994,
+        93.3,
+        94.915
+      ]
+    },
+    "external-nvn-is-stronger": {
+      "pass": true,
+      "value": {
+        "low": 0.008,
+        "high": 2.4080000000000004
+      }
+    },
+    "finite-fuel-and-depletion": {
+      "pass": true,
+      "value": 0.5464415896585706
+    },
+    "boss-regeneration-waits-for-nam": {
+      "pass": true,
+      "value": 40
+    },
+    "elite-regeneration-delay": {
+      "pass": true,
+      "value": 6
+    },
+    "conclave-defense-gradient": {
+      "pass": true,
+      "value": [
+        0.10000000000000009,
+        0.4,
+        0.7,
+        1
+      ]
+    },
+    "conclave-takeover-and-eligibility": {
+      "pass": true,
+      "value": 19
+    },
+    "brain-target-siphons-network": {
+      "pass": true,
+      "value": 18.16
+    },
+    "subordinate-target-is-local": {
+      "pass": true,
+      "value": 1
+    },
+    "dead-brain-and-recycle-release": {
+      "pass": true,
+      "value": true
+    },
+    "clr-bypasses-physical-shield": {
+      "pass": true,
+      "value": 9950
+    },
+    "bulwark-flanking-and-elite-coverage": {
+      "pass": true,
+      "value": [
+        1.0471975511965976,
+        1.8325957145940461,
+        2.443460952792061
+      ]
+    },
+    "elite-shield-regenerates-under-fire": {
+      "pass": true,
+      "value": true
+    },
+    "counter-removes-ninety-percent-armor": {
+      "pass": true,
+      "value": {
+        "wrong": 35,
+        "right": 93.5
+      }
+    },
+    "aggression-rises-and-decays": {
+      "pass": true,
+      "value": {
+        "tier": 6,
+        "peak": 5.709595062169394,
+        "after": 0.03847094891513759
+      }
+    },
+    "intelligence-finishes-committed-attacks": {
+      "pass": true,
+      "value": true
+    },
+    "elite-telegraphs-bounded-and-committed": {
+      "pass": true,
+      "value": 24
+    },
+    "arena-wide-probe-and-safe-pocket": {
+      "pass": true,
+      "value": 271
+    },
+    "boss-uses-time-average-not-final-tier": {
+      "pass": true,
+      "value": 0.3
+    },
+    "boss-resistance-removed": {
+      "pass": true,
+      "value": true
+    },
+    "high-intelligence-self-destruct-is-defeat": {
+      "pass": true,
+      "value": "end"
+    },
+    "low-intelligence-has-no-deadline": {
+      "pass": true,
+      "value": true
+    },
+    "ovr-collapse-hits-only-near-boundary": {
+      "pass": true,
+      "value": true
+    },
+    "normal-doors-gate-emergence": {
+      "pass": true,
+      "value": 1.15
+    },
+    "boss-and-mega-emergence-distinct": {
+      "pass": true,
+      "value": {
+        "normal": 1.15,
+        "boss": 1.75,
+        "mega": 2.8
+      }
+    },
+    "slow-frames-cannot-regenerate-active-nam-fuel": {
+      "pass": true,
+      "value": true
+    },
+    "relinking-cannot-create-new-siphon-fuel": {
+      "pass": true,
+      "value": {
+        "first": 3.4582758642573026,
+        "second": 0
+      }
+    },
+    "live-nam-delays-damage-until-detonation": {
+      "pass": true,
+      "value": true
+    },
+    "artillery-pocket-stays-inside-contracting-arena": {
+      "pass": true,
+      "value": true
+    },
+    "swarm-events-use-open-spires-and-spawn-budget": {
+      "pass": true,
+      "value": {
+        "born": 36,
+        "sources": 4
+      }
+    },
+    "shield-vulnerability-can-vary-by-source": {
+      "pass": true,
+      "value": true
+    },
+    "overlapping-fields-share-finite-reserves": {
+      "pass": true,
+      "value": true
+    },
+    "dynamic-spawns-respect-global-and-hive-budgets": {
+      "pass": true,
+      "value": true
+    },
+    "longer-overlapping-nam-keeps-regeneration-suppressed": {
+      "pass": true,
+      "value": true
+    },
+    "siphoning-observes-delayed-elite-regeneration": {
+      "pass": true,
+      "value": 2.4080000000000004
+    },
+    "committed-barrage-retains-launch-intelligence": {
+      "pass": true,
+      "value": true
+    },
+    "other-brains-respect-stripped-unit-recovery": {
+      "pass": true,
+      "value": true
+    },
+    "artillery-rejects-unavailable-dash-and-interdict": {
+      "pass": true,
+      "value": true
+    },
+    "derived-weapon-times-do-not-mutate-defaults": {
+      "pass": true,
+      "value": true
+    },
+    "build-normalization-does-not-clamp-card-counts": {
+      "pass": true,
+      "value": true
+    },
+    "engine-budgets-share-the-tuning-registry": {
+      "pass": true,
+      "value": true
+    },
+    "loading-stalls-do-not-trigger-menu-motion-recovery": {
+      "pass": true,
+      "value": true
+    },
+    "arena-and-automation-use-live-registry-values": {
+      "pass": true,
+      "value": true
+    },
+    "elite-threshold-and-hold-are-tunable": {
+      "pass": true,
+      "value": true
+    },
+    "renamed-tuning-overrides-migrate": {
+      "pass": true,
+      "value": true
+    },
+    "record-run-remains-idempotent-with-swarm-metadata": {
+      "pass": true,
+      "value": 2
+    },
+    "finale-entry-guards-preserve-paused-run": {
+      "pass": true,
+      "value": true
+    },
+    "offers-postprocessing-survives-redraw-guard": {
+      "pass": true,
+      "value": true
+    },
+    "performance-panel-throttle-and-force": {
+      "pass": true,
+      "value": true
+    },
+    "spire-reawakening-preserves-hull-and-alert-count": {
+      "pass": true,
+      "value": true
+    },
+    "nam-manual-payment-once-and-failed-admission-free": {
+      "pass": true,
+      "value": true
+    },
+    "artillery-walking-path-checks-middle-obstacles": {
+      "pass": true,
+      "value": true
+    },
+    "nam-detonation-and-repeat-preserve-extraction-ledger": {
+      "pass": true,
+      "value": 0.008
+    },
+    "artillery-withholds-field-under-overlapping-committed-threat": {
+      "pass": true,
+      "value": true
+    },
+    "drone-fire-duration-override-migrates": {
+      "pass": true,
+      "value": true
+    },
+    "permanent-utility-damage-and-failsafe-use-registry": {
+      "pass": true,
+      "value": true
+    },
+    "permanent-collection-defaults-and-pulse-use-registry": {
+      "pass": true,
+      "value": true
+    }
+  },
+  "errors": [],
+  "digest": "20c92b133eb582db"
+}

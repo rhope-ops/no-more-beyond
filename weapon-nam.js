@@ -15,7 +15,7 @@ function drawNabIntake(){
   const scale=q.scale*(c.renderScale||1)*(1-t*.85),stretch=1+t*1.6;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(Math.atan2(end.y-s.y,end.x-s.x)+Math.PI/2);ctx.globalAlpha=Math.min(1,q.life*15);ctx.drawImage(c,-c.anchorX*scale/Math.sqrt(stretch),-c.anchorY*scale*stretch,c.width*scale/Math.sqrt(stretch),c.height*scale*stretch);ctx.restore();
  }ctx.restore();
 }
-function autoEnabled(k){return !!p?.automation?.[k];}
+function autoEnabled(k){return k!=='SWP'&&!!p?.automation?.[k];}
 function captureRingNAM(){const n=nab;if(!n||n.stage!=='vortex')return;const dt=Math.min(.1,Math.max(0,time-(n.siphonAt??time-.05)));n.siphonAt=time;if(!dt)return;
  const was=n.siphoned||0,r=n.radius,a=Math.floor((n.b.x-r)/32),b=Math.floor((n.b.x+r)/32),c=Math.floor((n.b.y-r)/32),d=Math.floor((n.b.y+r)/32);if(!gridReady)rebuildEnemyGrid();
  for(let xx=a;xx<=b;xx++)for(let yy=c;yy<=d;yy++){const bucket=enemyGrid.get(xx*65536+yy);if(!bucket)continue;for(const e of bucket)if(e.hp>0&&e.emerge<=0&&(e.x-n.b.x)**2+(e.y-n.b.y)**2<=r*r)responseSiphon(e,n,dt,e.type===6);}

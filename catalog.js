@@ -47,7 +47,10 @@ const GAME = {
     // Live enemy overlays: rank ring (Prime), Hierarch eye-halo by links, external NVN glow, NVN shield outline. Budgets bound the per-frame cost.
     states:Object.assign({s1:1.12,s2:1.25,s3:1.4,outerGap:0.2,outerAlpha:0.6,ringAlpha:0.8,ringTicks2:12,ringSpeed2:0.35,ringTicks3:24,ringSpeed3:0.7,flareLen:0.4,flareGlow:0.2,core:1,motes:7,moteSpeed:0.6,dotZoom:4,shieldCol:'#2f7bff',shell:0.85,shellGap:0.14,haloSize:1.05,haloLift:0.32,hgBase:0.35,hgPer:0.055,hgSize:0.025,hgPulse:0.4,hgRate:0.02,haloGlow:0.45},{overlayBudget:96,dotBudget:600})},
   // Weapon presentation (Visual Tuner v1 defaults). Drawing only; gameplay values stay in GAME.abilities.
-  fx:{ovr:{echoes:3,spread:0.025,desat:0.55,freeze:0.35},slc:{shimmer:0.6,width:5,after:5,glow:0.5},drn:{hover:8,linkW:1.6,linkHue:0.35,shimmer:0.5,glow:0.35},bmr:{len:9,width:2,core:0.6,trail:26,glow:0.35,glowLimit:120},clr:{angle:32,charge:1,ticks:1,ladder:2.4,minor:20,markLen:11,flash:0.9,carry:0.8,vapor:14,glow:0.65,life:0.45},nam:{radius:95,swirl:2.2,motes:90,edgeGlow:0.75,edgeW:0.16,ripples:3,rippleSpeed:0.9,teeth:26,arcs:0.75,blast:120,shards:18,flash:0.8,glow:0.55},chrono:{desat:0.45,cool:0.22,vignette:0.45,ringR:46,ringTicks:60,ringAlpha:0.55,trail:0.5,ease:0.12}},
+  fx:{swp:{overlay:.45,glow:.45,blastLife:.28,glowLimit:120,
+   // T16 (Tyler approved tuner v10 defaults, Nov 4): baked body/trail stamps, ballistic arc, launch puff, aim preview
+   body:{len:11,width:2.6,nose:.3,fins:.7,band:.8,outline:.7},exhaust:{trail:24,trailW:1.6,flame:4,flicker:.45,glow:.35},
+   launch:{puffs:6,puffSize:9,puffLife:.4,flash:.6,ascent:.12,pack:18},path:{apex:380,enter:.72,fan:.4,cone:6,margin:40},preview:{count:6,loop:1,alpha:.55,arc:.35}},ovr:{echoes:3,spread:0.025,desat:0.55,freeze:0.35},slc:{shimmer:0.6,width:5,after:5,glow:0.5},drn:{hover:8,linkW:1.6,linkHue:0.35,shimmer:0.5,glow:0.35},bmr:{len:9,width:2,core:0.6,trail:26,glow:0.35,glowLimit:120},clr:{angle:32,charge:1,ticks:1,ladder:2.4,minor:20,markLen:11,flash:0.9,carry:0.8,vapor:14,glow:0.65,life:0.45},nam:{radius:95,swirl:2.2,motes:90,edgeGlow:0.75,edgeW:0.16,ripples:3,rippleSpeed:0.9,teeth:26,arcs:0.75,blast:120,shards:18,flash:0.8,glow:0.55},chrono:{desat:0.45,cool:0.22,vignette:0.45,ringR:46,ringTicks:60,ringAlpha:0.55,trail:0.5,ease:0.12}},
   // Level terrain (design §10, O-51): hybrid no-repeat construction, one biome for now (Tyler: Claude's pick). zoomNear/zoomFar map camera zoom to the machinery reveal.
   terrain:{biome:'volcanic',zoomNear:1.2,zoomFar:.42,chunkLimit:64,bakesPerFrame:1,warmRadius:520,nearZoom:.55,seam:.6,volcanic:{low:'#312e2b',high:'#5e5953',variation:0.75,grit:0.5,ash:'#9a9690',crustCover:0.55,crack:2.6,sulfur:8,sulfurCol:'#b9ae6a',ember:'#b2522c',emberGlow:0.32,emberCover:0.35,macroA:'#141210',macroB:'#8d8780',macro:0.34,flows:5,cones:6,coneSize:1,pits:4,fissures:6,mach:'#4f4b48',hexSeam:0.35,machBase:0.05,machZoom:0.5,machRun:0.28,machMax:0.72,edge:'#4a4440',edgeOrganic:0.75,edgeGlow:0.18,haze:0.05,hazeCol:'#6b5f58',seed:11}},
   progression:{xpModel:'kill-earned',killReward:{base:.18,atEnd:.32},
@@ -143,12 +146,11 @@ const GAME = {
      echo:{offset:13,flash:.07}, // Postcognition echo rounds fire from beside the pilot
      ricochet:{radius:250,damage:.35,life:.4}, // Ricochet Lattice node
      fragments:{limit:1600,perFrame:120,spread:.32,life:.5}}, // Short Division children (budgeted per frame)
-    sweep: {autoDamage:460,name:'SWP',nick:'SWP',range:420,width:14,cooldown:9,
-     energy:100,aimDeadzone:4,wallInset:4,minDrag:18,fanSpread:.038,recastDelay:.15, // energy per charge/cast; pixels; radians between fan paths; seconds
-     travel:.12,linger:.45,widthDamageBonus:.3,heatDamage:1.75,fireWidth:.6, // sweep travel/fade seconds; +30% damage per +100% width
-     autoCastLimit:12,autoLinkLimit:12,autoEchoLimit:16,autoFx:.28,
-     auto:{cooldown:18,links:4,firstDelay:.35},
-     ionTrace:{power:.15,limit:576}}, // Ion Trace node: lingering path damage
+    sweep: {name:'SWP',nick:'SWP',range:600,width:14,cooldown:9,energy:100,
+     missiles:16,damage:60,blast:12,enhancedBlast:18,enhancedDamage:2,enhancedCost:25,
+     footMin:45,footMax:180,footSides:[8,12,16,24,32,48],returnTime:1,
+     // Compatibility data for saved orbital node IDs; no automatic enemy casts.
+     auto:{cooldown:18,links:4,firstDelay:.35}},
     slice: {name:'SLC',nick:'SLC',range:300,width:5,cooldown:5,damage:470,blastRadius:85,blastDamage:280,
      minRecharge:.10,maxRefund:.9,invulnerable:.8,effectLife:.4, // recharge floor and refund cap (Recurrence milestones), i-frames after a cast
      returnVector:{damage:.25,window:.6}, // Return Vector node: free recast back along the path within the window

@@ -332,9 +332,11 @@ The orbital sweep is superseded by a backpack module generating micro-missiles e
 
 **Active targeting [APPROVED latest — Tyler, Q109–110; not implemented]:** default is click RMB, not hold, to trigger SWP only when no other weapon is being triggered. Centre stays fixed while resizing; drag increases the radius and LMB confirms. Subsequent RMB at any time cancels, not a second activation. **[APPROVED Q109 clarification]** Immediate LMB after triggering SWP casts the smallest strike-area footprint, at its minimum radius, around the already-selected center. It does not move the center to a minimum distance from the player. Dragging increases footprint radius before LMB confirmation. Optional Controls toggle: hold RMB, drag and release RMB to cast; the initial release commits only in that alternate mode. For a cursor target beyond maximum cast range but inside the arena, cast at the nearest legal in-range point to the cursor and show the true clamped preview. This does not authorize outside-arena redistribution: existing partial-footprint waste and wholly outside rejection remain. On wholly outside rejection show BLOCKED: SWP, spend nothing and KEEP targeting open for adjustment (Q110). Faint minimum/maximum radius overlays remain; ordinary ranks do not silently change cast-range/footprint bounds. Ground-plane projection and numerical footprint limits remain O-45; immediate-click minimum-radius behavior is settled.
 
-**Payload and footprint:** missile count is constant while resizing a given cast; upgrades change missile count. Resizing also preserves that cast's NVN cost. The largest allowable footprint is always an octagon, even at extremely high upgraded missile counts. Dragging outward decreases the number of sides; the smallest footprint has higher complexity and upgrades can increase that complexity. The number of sides is the density/concentration cue: do not add density dots, shading or an impact-position preview. The footprint is the targeting preview; exact impacts are not. Faint minimum/maximum overlays remain. **Approved for the visual prototype:** use side stages `8 → 12 → 16 → 24 → 32 → 48…` when concentrating inward, reversed when expanding. Upgrades may add higher-complexity small-radius stages; the maximum-radius octagon remains fixed. Exact transition thresholds remain provisional (O-45).
+**Payload and footprint:** missile count is constant while resizing a given cast; upgrades change missile count. Resizing also preserves that cast's NVN cost. The largest allowable footprint is always an octagon, even at extremely high upgraded missile counts. Dragging outward decreases the number of sides; the smallest footprint has higher complexity and upgrades can increase that complexity. The number of sides is the density/concentration cue: do not add density dots, shading or an impact-position preview. The footprint is the targeting preview; exact impacts are not. Faint minimum/maximum overlays remain. **[APPROVED — Tyler, Nov 4; BUILT]** The preview shows the minimum and maximum radius outlines and a footprint whose circumference passes through the cursor, clamped between those bounds; the centre stays fixed. **Approved for the visual prototype:** use side stages `8 → 12 → 16 → 24 → 32 → 48…` when concentrating inward, reversed when expanding. Upgrades may add higher-complexity small-radius stages; the maximum-radius octagon remains fixed. Exact transition thresholds remain provisional (O-45).
 
 **Execution:** the micro-missile swarm launches from the backpack, arcs upward like artillery and attacks the selected ground area, not particular enemies. The barrage remains committed to that area rather than following moving targets. Impact centres are randomly chosen throughout the displayed polygon, not around its perimeter, and never outside that selected skill boundary. Individual missile blast radii may extend beyond the footprint when impact centres land near its edge; the footprint bounds landing positions rather than clipping explosions. Exact landing sites are intentionally random and are not previewed. Each missile has a small damage radius. Overlapping damage applies at 100% effectiveness, making concentrated small-area casts capable of enormous damage. No missile counts, radii, cooldowns or per-rank values are chosen here. Rework individual cards and permanent nodes through the Card Editor/migration workflow.
+
+**Missile flight and aim preview [APPROVED — Tyler, Nov 4 (T16, tuner v10); BUILT]:** missiles have a readable body (nose, cyan band, fins, dark outline), a short exhaust trail with a flickering flame, and a launch puff and flash at the backpack. The salvo flies one ballistic arc from the character to the footprint centre: it departs pitched along the arc, re-enters on the far side as a tight bundle angled along it, then fans out at once, each missile on its own parabola to its random site. The arc is fixed at launch and does not follow the character. While aiming, the telegraph loops (real time) six ghost missiles along the arc onto random spots in the footprint, each ending in a hollow mock blast; the spots re-roll each loop and are not the real impact sites, so the random-sites rule above still holds. **OVR [APPROVED — Tyler, Nov 4; supersedes the Q71–72 dome contact]:** no SWP fires during OVR; missiles fired just before OVR escape the bubble; falling missiles are exempt from the bubble and land at their sites on time (their blast still cannot damage inside the bubble). NAM likewise escapes; DRN collapses just before the bubble expands.
 
 **Arena-edge targeting [APPROVED; not implemented]:** missiles assigned outside the arena boundary are wasted. Do not redistribute them into valid ground, concentrate the retained payload or refund part of the activation cost. During SWP targeting, show two distinct overlay treatments: the portion outside the arena visibly marked `OUT-OF-BOUNDS`, and the incoming-strike footprint. Preserve random, unpreviewed exact impact sites and the selected footprint's geometry. This resolves baseline loss versus redistribution; the earlier smart-targeting-node suggestion is not an approved upgrade. Any future node that changes this behavior needs a separate decision. **[APPROVED — Tyler, Nov 3]** Reject wholly outside selection without payment/cooldown; display BLOCKED: SWP (Q95 correction; wholly outside targeting only, no payment/cooldown). Centre fixed while resizing, cancel/restart to reposition. Counter pool recovers together on shared cooldown, reserves nothing for follow-ups and can be exhausted per barrage; incoming missiles still exceed counters. Exact times/amounts/art remain O-45.
 
@@ -396,7 +398,7 @@ This supersedes the unconditional shield-bypass description, but the precise mig
 | Cycle | 9 s |
 
 ## 7. OVR, Overdrive Time Dilation [APPROVED redesign; not implemented]
-Acquired through an in-run card; its HUD remains hidden until acquisition. Eligibility, rarity and all card values remain O-14. OVR uses a separate dilation curve from aiming, starting near 99% slowdown and returning toward normal. Player movement gains a corresponding relative speed advantage that diminishes as simulation speed returns. **[APPROVED — Tyler, Nov 2]** Aimed abilities cannot be used during OVR until an Omniversal upgrade unlocks that interaction. **[APPROVED — Tyler, Nov 2]** Once unlocked, aiming uses the normal 0.5% simulation speed. The OVR countdown proceeds at simulation speed during aiming, so it advances at 0.5% of normal pace; the duration value is not increased, though expiry takes longer in real time. **[APPROVED — Tyler, Nov 2]** Outside aiming, the OVR countdown advances in real time: one countdown second per real second, independent of its world slowdown. Duration-upgrade/cooldown normalization remains [OPEN O-50].
+Acquired through an in-run card; its HUD remains hidden until acquisition. **[APPROVED — Tyler, Nov 4, T24 D14/D15]** The card is eligible in drafts only after the utility root node Overdrive (§9) is bought; the node does not grant OVR by itself. Eligibility, rarity and all card values remain O-14. OVR uses a separate dilation curve from aiming, starting near 99% slowdown and returning toward normal. Player movement gains a corresponding relative speed advantage that diminishes as simulation speed returns. **[APPROVED — Tyler, Nov 2]** Aimed abilities cannot be used during OVR until an Omniversal upgrade unlocks that interaction. **[APPROVED — Tyler, Nov 2]** Once unlocked, aiming uses the normal 0.5% simulation speed. The OVR countdown proceeds at simulation speed during aiming, so it advances at 0.5% of normal pace; the duration value is not increased, though expiry takes longer in real time. **[APPROVED — Tyler, Nov 2]** Outside aiming, the OVR countdown advances in real time: one countdown second per real second, independent of its world slowdown. Duration-upgrade/cooldown normalization remains [OPEN O-50].
 
 **Resource and cooldown:** pay NVN once on activation, never continuously; later empty fuel does not shorten OVR. Enemy NVN drops on the ground for collection. OVR cannot reactivate until fully recharged. Pressing its activation key again ends it early. **[APPROVED — Tyler, Nov 2]** The provisional 2-second duration is a base, not a fixed maximum; duration/capacity upgrades may extend it. Exact editor-owned gains remain open. Retained provisional cooldown baseline: cooldown starts on ending and follows simulation time, `C(t) = 10 - 2.5t` seconds for `0 ≤ t ≤ 2`. Reduction caps at 5 seconds; full use gives a 5-second cooldown. Aiming therefore slows recharge. These replace three-times-duration recharge. Extension of active duration is approved, but cooldown normalization beyond the old 2-second baseline and the exact active-duration clock remain O-14/O-50; do not extrapolate new cooldown/card values.
 
@@ -404,7 +406,7 @@ Acquired through an in-run card; its HUD remains hidden until acquisition. Eligi
 
 **BMR:** projectiles crossing the bubble boundary become empowered, slow with simulation and deal greatly increased collision damage both during OVR and afterward. Ending OVR gives empowered projectiles an enormous speed multiplier. Ordinary enemies normally cannot remain inside, so ordinary interior BMR impacts are not a standard case. Projectile accumulation has no new gameplay cap unless profiling demonstrates a need; existing finite engine budgets require explicit review rather than silent damage loss (§15/O-50). No damage/speed multiplier is selected.
 
-**Ability restrictions [APPROVED — Tyler, Nov 2]:** aimed abilities are disabled during OVR until an Omniversal upgrade unlocks their use, including SLC and CLR. Exact upgrade recipe and effect values remain editor-owned/open. NAM, SWP and DRN cannot cross the bubble boundary because OVR disrupts their electronics. **[APPROVED — Tyler, Nov 2]** The bubble expands from zero radius at a point centred on the player; no new SWP projectiles fire during OVR, and SWP projectiles should not overlap the bubble. NAM's fast throw outruns the expanding bubble: describe expansion as propelling NAM outward and, if needed, increasing its projectile speed to keep it ahead. This is not permission to cross an established boundary. **[APPROVED — Tyler, Nov 2]** Starting OVR cancels the unlaunched remainder of an already-committed SWP salvo; passive SWP counter-missiles are also disabled during OVR. An existing NAM core remains outside, while any part of its pull/siphon field that overlaps the bubble is clipped. If the moving/expanding bubble later catches NAM, it continues pushing the core away to keep it outside. Drones collapse onto the player as OVR begins. **[APPROVED — Tyler, Nov 2]** Both DRN sniper and active perimeter stop during OVR. The active deactivates and stops draining NVN, then requires manual reactivation after OVR; do not automatically resume it. **[APPROVED correction — Tyler, Nov 2]** Passive sniper resumes automatically when OVR ends; only the active perimeter requires manual reactivation. This supersedes the preceding manual-passive restart decision. No separate passive restart input or fee is approved. **[APPROVED — Tyler, Nov 2; supersedes tentative destruction]** Initial SWP ascent/launch is so fast that OVR bubble formation cannot catch or overlap already-launched missiles. Once offscreen in the air, active missiles take time to return/descend; upgrades can increase that return speed. Initial ascent and later return are separate phases, not an instant impact. **[APPROVED provisional tuning — Tyler, Nov 2]** Active return/strike delay is approximately 1.5–2 simulation seconds, measured from when the missile rockets out of sight to impact, so targeted units cannot move far. **[APPROVED clarification — Tyler, Nov 2]** Launch is instantaneous and ascent extremely fast; this delay is not measured from pressing SWP or starting a salvo. Exact phase velocities and editor-owned return-speed upgrade values remain OPEN. This initial-ascent protection is distinct from the descending contact rule below. **[APPROVED — Tyler, Nov 2]** Cancelled SWP launches receive no refund. **[APPROVED latest clarification — Tyler, Nov 2]** The salvo launches instantly and rockets extremely fast out of sight, superseding the earlier ~0.2 s-or-instant choice. Cancellation/no-refund applies to any committed launches not yet emitted when OVR starts; do not invent an intentional burst window. **[APPROVED — Tyler, Nov 2]** Already-airborne SWP counter-missiles likewise launch quickly enough to clear bubble formation. Starting OVR slows simulation and those missiles while they are outside the bubble; they continue their existing interception rather than cancelling or becoming exempt from simulation slowdown. No new launches during OVR. **[APPROVED — Tyler, Nov 2]** Descending active SWP missiles are slow at simulation speed while outside OVR; do not give the return leg initial ascent's guaranteed bubble-clearance behavior. If bubble expansion reaches a descending missile, it explodes on contact. If a descending missile reaches the fully expanded bubble, it likewise explodes on contact, rather than crossing or waiting. Tyler described contact as unlikely because of slow descent, not impossible: both cases are expressly covered. **[APPROVED — Tyler, Nov 2]** Use the missile's normal damaging explosion at the contact point, replacing its intended ground impact. Apply its existing normal damage/radius rules; no second ground explosion. **[APPROVED — Tyler, Nov 3, Q71–72]** Descending missiles collide with the surface of a three-dimensional OVR dome, potentially before ground impact, rather than using projected ground-position contact alone. Their normal contact explosion is clipped at the OVR boundary and cannot damage inside. Outside damage/radius remain normal and replace the intended ground impact with no duplicate blast. Exact dome dimensions/collision geometry remain OPEN; no new friendly-fire rule or special damage modifier is inferred. Omniversal aim permission does not silently override the explicit SWP restriction. Every attempted disabled activation, including repeated attempts, flashes an all-caps `BLOCKED: {ABILITY}` alert, substituting the ability label. No Omniversal recipe/effect values are authored here.
+**Ability restrictions [APPROVED — Tyler, Nov 2]:** aimed abilities are disabled during OVR until an Omniversal upgrade unlocks their use, including SLC and CLR. Exact upgrade recipe and effect values remain editor-owned/open. NAM, SWP and DRN cannot cross the bubble boundary because OVR disrupts their electronics. **[APPROVED — Tyler, Nov 2]** The bubble expands from zero radius at a point centred on the player; no new SWP projectiles fire during OVR, and SWP projectiles should not overlap the bubble. NAM's fast throw outruns the expanding bubble: describe expansion as propelling NAM outward and, if needed, increasing its projectile speed to keep it ahead. This is not permission to cross an established boundary. **[APPROVED — Tyler, Nov 2]** Starting OVR cancels the unlaunched remainder of an already-committed SWP salvo; passive SWP counter-missiles are also disabled during OVR. An existing NAM core remains outside, while any part of its pull/siphon field that overlaps the bubble is clipped. If the moving/expanding bubble later catches NAM, it continues pushing the core away to keep it outside. Drones collapse onto the player as OVR begins. **[APPROVED — Tyler, Nov 2]** Both DRN sniper and active perimeter stop during OVR. The active deactivates and stops draining NVN, then requires manual reactivation after OVR; do not automatically resume it. **[APPROVED correction — Tyler, Nov 2]** Passive sniper resumes automatically when OVR ends; only the active perimeter requires manual reactivation. This supersedes the preceding manual-passive restart decision. No separate passive restart input or fee is approved. **[APPROVED — Tyler, Nov 2; supersedes tentative destruction]** Initial SWP ascent/launch is so fast that OVR bubble formation cannot catch or overlap already-launched missiles. Once offscreen in the air, active missiles take time to return/descend; upgrades can increase that return speed. Initial ascent and later return are separate phases, not an instant impact. **[APPROVED provisional tuning — Tyler, Nov 2]** Active return/strike delay is approximately 1.5–2 simulation seconds, measured from when the missile rockets out of sight to impact, so targeted units cannot move far. **[APPROVED clarification — Tyler, Nov 2]** Launch is instantaneous and ascent extremely fast; this delay is not measured from pressing SWP or starting a salvo. Exact phase velocities and editor-owned return-speed upgrade values remain OPEN. This initial-ascent protection is distinct from the descending contact rule below. **[APPROVED — Tyler, Nov 2]** Cancelled SWP launches receive no refund. **[APPROVED latest clarification — Tyler, Nov 2]** The salvo launches instantly and rockets extremely fast out of sight, superseding the earlier ~0.2 s-or-instant choice. Cancellation/no-refund applies to any committed launches not yet emitted when OVR starts; do not invent an intentional burst window. **[APPROVED — Tyler, Nov 2]** Already-airborne SWP counter-missiles likewise launch quickly enough to clear bubble formation. Starting OVR slows simulation and those missiles while they are outside the bubble; they continue their existing interception rather than cancelling or becoming exempt from simulation slowdown. No new launches during OVR. **[SUPERSEDED — Tyler, Nov 4: falling SWP missiles are exempt from the bubble; see §SWP "Missile flight and aim preview". The descending-contact text below is history.]** **[APPROVED — Tyler, Nov 2]** Descending active SWP missiles are slow at simulation speed while outside OVR; do not give the return leg initial ascent's guaranteed bubble-clearance behavior. If bubble expansion reaches a descending missile, it explodes on contact. If a descending missile reaches the fully expanded bubble, it likewise explodes on contact, rather than crossing or waiting. Tyler described contact as unlikely because of slow descent, not impossible: both cases are expressly covered. **[APPROVED — Tyler, Nov 2]** Use the missile's normal damaging explosion at the contact point, replacing its intended ground impact. Apply its existing normal damage/radius rules; no second ground explosion. **[APPROVED — Tyler, Nov 3, Q71–72]** Descending missiles collide with the surface of a three-dimensional OVR dome, potentially before ground impact, rather than using projected ground-position contact alone. Their normal contact explosion is clipped at the OVR boundary and cannot damage inside. Outside damage/radius remain normal and replace the intended ground impact with no duplicate blast. Exact dome dimensions/collision geometry remain OPEN; no new friendly-fire rule or special damage modifier is inferred. Omniversal aim permission does not silently override the explicit SWP restriction. Every attempted disabled activation, including repeated attempts, flashes an all-caps `BLOCKED: {ABILITY}` alert, substituting the ability label. No Omniversal recipe/effect values are authored here.
 
 **Collapse [APPROVED — Tyler, Nov 3, Q67–70]:** damages the entire disk, extending modestly beyond the bubble and increasing slightly at full duration. Damage is uniform throughout the affected area, with no radial falloff. Damage grows continuously but is back-loaded with elapsed channel time: the final portion contributes disproportionately more; early cancellation gives a smaller explosion. When OVR ends, an instant shockwave originates at the player and an expanding damage front hits each enemy once as it reaches them, rather than applying area-wide damage instantly. Do not infer a separate second damage hit from the instant shockwave. Exact growth curve, damage coefficients, front speed/clock, radius and presentation remain O-37; the existing collapse art is not a selected damage-front timing. Indivisible remains immune. Baseline no-knockback collapse remains; expansion displacement is separate. Duration/cooldown normalization remains HELD.
 
@@ -449,6 +451,18 @@ Roll only among ordinary qualities at or above the authored minimum, retaining t
 > * Selecting an apex highlights the cheapest valid route.
 
 Full node roster: Appendix A. Values are initial and subject to the balance pass (O-12).
+
+### T24 tree overhaul [APPROVED — Tyler, Nov 4 (D13–D20); not implemented, build = T25]
+Every weapon's tree is a pyramid of three branches meeting at an Omniversal-tier capstone; a separate utility tree holds OVR's node. Preview: `previews/node-tree-t24.html`. T25 replaces the [BUILT] two-route tree above and Appendix A's legacy roster with this; until it ships, the [BUILT] tree describes the game.
+> * **Weapon pyramid (per weapon, 14 nodes):** root = the weapon's NVN activation (keeps the [APPROVED] first-node rule; SLC's root turns DSH into SLC). Three branches rise from the root: **PWR / GEN / AUX** (answers O-15: routes follow PWR / GEN / AUX, with the weapon-specific assignments of §5). Each branch is a chain of four nodes; tier 1 needs the root, each later tier needs the one below; tier 4 is the branch mastery. **The capstone needs all three masteries (D13).** One rank per node.
+> * **Capstone:** a permanent, run-defining effect on that weapon, active from the start of every run once bought. Distinct from in-run Mythic and Omniversal cards, which stay drafted per run with their card prerequisites (§5). **[PROVISIONAL — D16]** The six capstones in Appendix A are built as written; Tyler reviews them after playtesting.
+> * **Costs [APPROVED provisional — D17; income sized by T26]:** root 6, tiers 4 / 8 / 14 / 24, capstone 60. One branch 50; a full weapon 216; six weapons 1,296. Today: 110 per weapon, 660 for six (+96%).
+> * **Utility tree:** its own tab beside the weapons. **Root = Overdrive (10 Echoes, D14/D15):** buying it makes the OVR card eligible in drafts; it does not grant OVR, and OVR stays an in-run card per §7. Every utility node needs the root. Drafting (D1–D6), Survival (S1–S6) and Collection (C1–C6) keep their effects, costs, ranks and internal links. **Reserve (D18, new):** N1 Starting Reserve, N2 Passive Recovery, N3 Active Recovery (§4 permanent starting-reserve and recovery nodes; values provisional, Appendix A). **Utility capstone:** Second Wind (60; needs D6, S6, C6).
+> * **New nodes (D17 approved):** 6 NVN roots, 8 weapon nodes without a legacy source (SLC Lean Vector, Phase Arrival; SWP Second Rack, Fast Return, Wide Bracket; NAM Clean Burn; DRN Low Drain, Persistent Array), 6 capstones, Overdrive, Reserve N1–N3, Second Wind.
+> * **Mapping:** of 78 legacy weapon nodes, 75 keep their effect or are merged/remapped into a slot; 3 are removed as deprecated-Automation effects (SWP B3, SWP B6, DRN B5). Old apex effects become branch masteries (BMR Ricochet Lattice, SLC Return Vector, DRN Convergent Orbit → GEN 4; SWP Ion Trace → PWR 4 Scorch Trace; NAM Tidal Wake, CLR Pressure Lance → PWR 4). Merges sum the old values. SWP, NAM and DRN entries are remapped to the redesigned weapons (§6). Per-weapon tables: Appendix A and the preview.
+> * **Saves (D19):** on migration every permanent node, weapon and utility, is refunded in full (actual Echoes spent, including extra ranks) and the tree starts empty. No free nodes: SLC's root and the Overdrive root are bought again from the refund. This supersedes Q47 "existing saves retain SLC access" (Tyler: full refund).
+> * **DAB (D20):** gets its own pyramid in the same shape once T18 is approved; built with T25 if T18 is approved by then.
+> * **Still HELD:** the discovery Echo guarantee (Q45/Q48; it interacts with SLC's root cost and Starting Reserve), exact node values (balance pass, O-12), Echo income (T26).
 
 ## 10. World and Needles [BUILT]
 ### The Enclosing Machine
@@ -755,7 +769,7 @@ The only place an open question is written. Inline tags point here by ID.
 | O-12 | Weapon balance | Base values are pre-balance; DRN sniper damage is unset. One pass after all weapons and paths are implemented. |
 
 | O-14 | OVR | Once-per-activation cost, acquisition eligibility/rarity/values and duration upgrade gains remain open. [APPROVED] (Tyler, Nov 2): 2 seconds is upgradeable base duration, not a maximum. Define OVR-specific active clock and reconcile cooldown beyond the old 2-second/10-to-5-second provisional baseline, without inventing card values. |
-| O-15 | Permanent tree rework | The node tree needs serious reworking, including whether routes follow PWR / GEN / AUX. |
+| O-15 | Permanent tree rework | Structure resolved by T24 (Tyler, Nov 4: §9 "T24 tree overhaul", PWR / GEN / AUX branches). Open: capstone review after playtest (D16), node values (O-12), build (T25). |
 | O-16 | Needle roster tuning | APPROVED Nov 3: periodic refresh, advance notice; blend investment/recent damage. Cadence/weights/tie-breaks OPEN. |
 | O-17 | Enemy size | The player was specified as smaller than ordinary enemies; newer art direction says the smallest probes are about half the player's size. |
 | O-18 | Aura tuning | APPROVED: baseline 1/2/3, difficulty/aggression raises count; local cap counts sources whose aura reaches player, strongest effects retained. Q105 comparison: elite rank first, effect potency second. Equal-rank cross-type potency/ties/stability/count OPEN; Interdict bosses baseline/more elite tiers higher difficulty. Values/tier maps OPEN. |
@@ -933,3 +947,128 @@ Each weapon: two routes (A and B) and one shared apex (P). A1 to A3 and B1 to B3
 | C5 | Crystal Transit | +20% pickup travel speed |
 | C6 | Collection Pulse | Every 30 s, attract all EXP and NVN on the field |
 
+### T24 roster [APPROVED — Tyler, Nov 4; capstones provisional (D16); build = T25]
+Replaces the legacy tables above when T25 ships (§9 "T24 tree overhaul"). Slots: Root, PWR1–4, GEN1–4, AUX1–4 (4 = mastery), Capstone. "From" cites the legacy code; merged values are the sums of the old nodes; "new" nodes have no legacy source (approved, D17).
+
+### BMR
+| Slot | Node | Effect | From |
+| :---- | :---- | :---- | :---- |
+| Root | NVN Activation | Unlocks BMR's NVN-enabled form (§6 BMR NVN/fan refinements, O-41). | new |
+| PWR1 | Dense Rounds | +15% BMR damage | A1 |
+| PWR2 | Broad Rounds | +25% projectile width | B2+B4 merged |
+| PWR3 | Impact Mass | +15% BMR damage | A4 |
+| PWR4 | Penetrator | +20% damage on hits after the first pierce | A6 |
+| GEN1 | Cycle Rate | -5% firing interval | B3 |
+| GEN2 | Piercing Thought | +1 pierce (stacks with milestones) | A3 |
+| GEN3 | Rapid Cycling | -5% firing interval | B5 |
+| GEN4 | Ricochet Lattice | After exhausting pierce, an original round ricochets once to a nearby enemy for 35% damage. Short Division children cannot ricochet. | P |
+| AUX1 | Long Barrel | +15% travel range | B1 |
+| AUX2 | Muzzle Energy | +15% projectile speed | A2 |
+| AUX3 | Throughput | +10% projectile speed | A5 |
+| AUX4 | Extended Ballistics | +20% travel range | B6 |
+| Capstone | Materiel Breach | A round that has exhausted its pierce keeps flying to its full range at 50% damage, hitting each enemy at most once. Short Division children and ricochets are excluded. | new |
+
+### SLC
+| Slot | Node | Effect | From |
+| :---- | :---- | :---- | :---- |
+| Root | NVN Activation | DSH becomes SLC (§6 SLC/DSH, O-41). Existing saves own it free. | new |
+| PWR1 | Arrival Force | +15% explosion damage | A1 |
+| PWR2 | Blast Envelope | +20% explosion radius | A2+A5 merged |
+| PWR3 | Cutting Edge | +35% route damage | A3+B6 merged |
+| PWR4 | Terminal Force | +35% explosion damage | A4+A6 merged |
+| GEN1 | Long Vector | +10% travel range | B1 |
+| GEN2 | Wider Cut | +10% route width | B3 |
+| GEN3 | Far Reach | +15% travel range | B4 |
+| GEN4 | Return Vector | After arriving, briefly offers a free return along the same route for 25% route damage. No explosion, refunds or Legion. Obeys ring and Interdict. | P |
+| AUX1 | Quick Recovery | -5% charge cooldown | B2 |
+| AUX2 | Lean Vector | -10% SLC NVN cost | new |
+| AUX3 | Recovery Rate | -5% charge cooldown | B5 |
+| AUX4 | Phase Arrival | 0.4 s damage immunity after each arrival | new |
+| Capstone | Vector Seam | Each arrival leaves its route as a seam for 2 s. An enemy crossing a seam takes 50% route damage, once per seam. At most 3 seams exist; the oldest is replaced. | new |
+
+### SWP
+| Slot | Node | Effect | From |
+| :---- | :---- | :---- | :---- |
+| Root | NVN Activation | Unlocks enhanced SWP (D11/T27: 25 NVN, ×2 explosions; held until T24). | new |
+| PWR1 | Warhead | +15% missile damage | A1 Beam Energy remapped |
+| PWR2 | Blast Shaping | +10% missile blast radius | B2 Orbital Yield remapped |
+| PWR3 | Focused Warhead | +35% missile damage | A4+A6 merged |
+| PWR4 | Scorch Trace | Each impact leaves burning ground for 1 s totaling 15% damage. Recasts refresh rather than stack. | P Ion Trace remapped |
+| GEN1 | Fast Alignment | -5% cooldown | A2 |
+| GEN2 | Long Meridian | +25% cast range | A3+B1 merged |
+| GEN3 | Rapid Retargeting | -5% cooldown | A5 |
+| GEN4 | Second Rack | +4 missiles per salvo | new |
+| AUX1 | Fast Return | -10% missile return time | new |
+| AUX2 | Far Incision | +15% maximum footprint radius | B4 remapped |
+| AUX3 | Support Yield | -10% SWP NVN cost | B5 remapped |
+| AUX4 | Wide Bracket | +20% maximum footprint radius | new |
+| Capstone | Cluster Warheads | Each missile impact scatters 3 bomblets inside its blast radius, each 25% damage with blast 6. Bomblets share the missile pool and shot limit. | new |
+
+Removed (refunded): B3 Aligned Support (tied to deprecated Automation); B6 Sustained Output (manual + automatic damage; Automation deprecated).
+
+### NAM
+| Slot | Node | Effect | From |
+| :---- | :---- | :---- | :---- |
+| Root | NVN Activation | Unlocks NAM's NVN-enhanced form: siphon and fuel-scaled explosion (§6 NAM, O-37). | new |
+| PWR1 | Collapse Force | +15% explosion damage | A1 |
+| PWR2 | Core Pressure | +35% explosion damage | A4+A6 merged |
+| PWR3 | Dense Core | +20% fuel-to-damage scaling | A2+A5 remapped |
+| PWR4 | Tidal Wake | The explosion emits a shockwave reaching 25% past the pull radius for 20% explosion damage. | P remapped |
+| GEN1 | Pull Field | +10% pull radius | B1 Capture Field remapped |
+| GEN2 | Persistent Pull | +0.15 s pull duration | B3 |
+| GEN3 | Expanded Horizon | +10% pull radius | B4 remapped |
+| GEN4 | Deep Siphon | +15% siphon rate | B6 Deep Capture remapped |
+| AUX1 | Quick Deployment | -5% cooldown | A3 |
+| AUX2 | Long Throw | +15% throw range | B2 |
+| AUX3 | Support Recovery | -5% cooldown | B5 remapped |
+| AUX4 | Clean Burn | -10% NAM NVN cost | new |
+| Capstone | Event Horizon | After the explosion, the core keeps pulling for 2 s at 50% strength (no damage, no siphon). Outside OVR rules unchanged. | new |
+
+### DRN
+| Slot | Node | Effect | From |
+| :---- | :---- | :---- | :---- |
+| Root | NVN Activation | Unlocks DRN's NVN-enabled active perimeter (§6 DRN, O-41). | new |
+| PWR1 | Sniper Energy | +15% sniper damage | A1 |
+| PWR2 | Wall Energy | +15% perimeter laser damage | B1 |
+| PWR3 | Heavy Payload | +15% sniper and laser damage | A4+B4 merged |
+| PWR4 | Longshot Array | +20% sniper and laser damage | A6+B6 merged |
+| GEN1 | Quick Shot | -5% sniper interval | A3 |
+| GEN2 | Orbit Radius | +10% perimeter radius | B2 |
+| GEN3 | Rapid Acquisition | -5% sniper interval | A5 |
+| GEN4 | Convergent Orbit | When the perimeter ends, drones sweep inward for one closing pulse at 35% damage. Once per activation. | P |
+| AUX1 | Long Sight | +15% sniper search range | A2 |
+| AUX2 | Deploy Again | -5% perimeter cooldown | B3 |
+| AUX3 | Low Drain | -10% perimeter NVN drain | new |
+| AUX4 | Persistent Array | +15% perimeter duration | new |
+| Capstone | Kill Box | While the active perimeter is up, enemies inside it take +25% damage from every weapon. | new |
+
+Removed (refunded): B5 Micro Energy (micro-drone ring is deprecated Automation).
+
+### CLR
+| Slot | Node | Effect | From |
+| :---- | :---- | :---- | :---- |
+| Root | NVN Activation | Unlocks CLR's NVN-enabled form (destroys external NVN, §6 CLR, O-41). | new |
+| PWR1 | Rupture Energy | +15% damage | A1 |
+| PWR2 | Release Energy | +10% damage | B3 |
+| PWR3 | Pressure Gain | +35% damage | A4+A6 merged |
+| PWR4 | Pressure Lance | A full-charge cast also fires a narrow lance 25% past the fan reach for 25% damage. | P |
+| GEN1 | Long Rupture | +15% reach | B1 |
+| GEN2 | Wide Rupture | +10% fan angle | B2 |
+| GEN3 | Far Rupture | +15% reach | B4 |
+| GEN4 | Broad Front | +10% fan angle and +10% reach | B5 remapped |
+| AUX1 | Ready Rupture | -5% cooldown (not charge time) | A3 |
+| AUX2 | Shield Pressure | +15% shield-fracture pressure | A2 |
+| AUX3 | Fracture Gain | +15% shield-fracture pressure | A5 |
+| AUX4 | Projection Mastery | +20% damage to shielded enemies | B6 remapped |
+| Capstone | Overpressure | A shield broken by CLR stays broken for 3 s, and its enemy takes +30% damage from every weapon for those 3 s. | new |
+
+### Utility additions
+| Code | Node | Effect | Cost |
+| :---- | :---- | :---- | :---- |
+| Root | Overdrive | Utility root: makes the OVR card eligible in drafts; it does not grant OVR. Every utility node needs it. | 10 |
+| N1 | Starting Reserve | Start each run with +10% of NVN capacity per rank (10 ranks, up to 100%) | 3 (+2 per extra rank) |
+| N2 | Passive Recovery | +0.1 NVN per second per rank (5 ranks) | 3 (+2 per extra rank) |
+| N3 | Active Recovery | +5% NVN per pickup per rank (5 ranks); needs N1 or N2 | 8 (+2 per extra rank) |
+| Capstone | Second Wind | Once per run, lethal damage leaves 1 VIT and 2 s of immunity. Needs D6, S6 and C6. | 60 |
+
+Drafting, Survival and Collection (D1–D6, S1–S6, C1–C6) keep the effects, costs, ranks and links in the Utility table above; their foundations now also need the root.

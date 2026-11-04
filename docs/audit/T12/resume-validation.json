@@ -1,0 +1,58 @@
+{
+  "reference": "3e2b899",
+  "branch": "gpt/t12-nvn-economy",
+  "runtimeSHA256": {
+    "catalog.js": "e1236b5b74fcbba3482886e5d74410fbdde115f1c2d7b8c95e070640e791281b",
+    "nevenite.js": "2ef805c4a6881987691c3f1e859f31ab3ccf062da04c2e758995a6f18e94b9d6",
+    "fidelity.js": "39b350dcfec328b08ac2472359a2709bfb6db76f324eedcea5e4d2c86e96f70b",
+    "live-interface.js": "14a49cd5f5cc0e18c02c3035657c7aa10fa4cd7eb3b486337df8ea42ff8faf1c",
+    "bench.js": "97f7e6bf59a6d17e3ff74969ac4b4a77b90acd13b107f1f726b04b43262d2bc4"
+  },
+  "baselineBenchmarkAdapter": "same candidate bench.js and tools/bench.py over git archive origin/main; no other baseline runtime edits",
+  "checks": {
+    "smoke": "PASS",
+    "economy": "9 PASS, repeat-stable 141259f57ddd956d",
+    "flight": "23 PASS, repeat-stable 6ac5981494bf2af6",
+    "response": "58 PASS",
+    "equivalence": "EQUIVALENT vs origin/main 3e2b899, d5677cba7952c38e"
+  },
+  "benchmark": {
+    "t12-resume-main-pickups-0": {
+      "attempts": 2,
+      "status": "INVALID (frame stall >= 500 ms)",
+      "simMs": 10.58,
+      "drawMs": 6.62,
+      "gpuMs": 60.66312673584907,
+      "pickupLoad": 0,
+      "pickups": 0
+    },
+    "t12-resume-main-pickups-384": {
+      "attempts": 2,
+      "status": "VALID",
+      "simMs": 9.83,
+      "drawMs": 7.78,
+      "gpuMs": 61.845539454545445,
+      "pickupLoad": 384,
+      "pickups": 384
+    },
+    "t12-resume-t12-pickups-0": {
+      "attempts": 1,
+      "status": "VALID",
+      "simMs": 11.01,
+      "drawMs": 10.55,
+      "gpuMs": 90.2642836,
+      "pickupLoad": 0,
+      "pickups": 0
+    },
+    "t12-resume-t12-pickups-384": {
+      "attempts": 2,
+      "status": "VALID",
+      "simMs": 7.55,
+      "drawMs": 6.55,
+      "gpuMs": 60.146257090909074,
+      "pickupLoad": 384,
+      "pickups": 384
+    }
+  },
+  "performanceGate": "Open: ordinary full-size main reference invalid on both attempts; single valid loaded pair is diagnostic only, not device evidence"
+}

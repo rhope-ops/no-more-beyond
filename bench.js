@@ -54,6 +54,8 @@
     { id: 'mixed-4000', enemies: 4000, fire: true, arsenal: true, mixed: true, label: '4,000 mixed families + elites, all weapons owned' },
   ];
   for(const code of ['BLK','SLC','SWP','NAM','DRN','CLR'])SCENARIOS.push({id:'arsenal-no-'+code.toLowerCase(),enemies:4000,fire:true,arsenal:true,excluded:code,label:'4,000 probes, all weapons minus '+(code==='BLK'?'BMR':code)});
+  SCENARIOS.push({id:'swp-4000',enemies:4000,fire:false,arsenal:true,swp:true,diagnostic:true,label:'4,000 probes, conventional SWP on readiness'},
+    {id:'swp-stress-4000',enemies:4000,fire:false,arsenal:true,swp:true,swpStress:true,diagnostic:true,label:'Diagnostic: 4,000 probes, SWP payload every frame, cooldown bypassed'});
   const WARMUP = 3, MEASURE = 15; // seconds
   // Measuring starts after WARMUP and once terrain has gone SETTLE seconds without a chunk bake (a zoomed-out view needs
   // more chunks than the load-time warm-up bakes; bakes inside the window inflate draw). Gives up waiting after SETTLE_MAX.
@@ -62,6 +64,8 @@
   const params = new URLSearchParams(hash.slice(1));
   const wanted = (params.get('bench') || '').trim();
   const zoomOverride = +params.get('zoom') || 0;
+  // Diagnostic saturated field: freeze representative shimmer ages, never normal play.
+  const pickupLoad = Math.min(384, Math.max(0, Math.floor(+params.get('pickups') || 0)));
   // CSS only: leave simulation, drawing, GPU submission and HUD updates running.
   // Important overrides also cover nodes created later and inline Chrono filter writes.
   const LAYER_CSS = {
@@ -96,10 +100,11 @@
     cameraZoom = cameraTarget = z;
     if (typeof pressureCamera !== 'undefined') pressureCamera = z;
   }
+  const regular = SCENARIOS.filter(s=>!s.diagnostic);
   const queue = wanted === 'layers'
     ? ['', ...Object.keys(LAYER_CSS)].map(flag => ({ ...SCENARIOS[0], id: 'layers-' + (flag || 'baseline'), off: flag, label: '1,500 probes, off=' + (flag || 'none') }))
-    : (wanted ? SCENARIOS.filter(s => s.id === wanted) : SCENARIOS.slice()).map(s => ({ ...s, off }));
-  if (!queue.length) queue.push(...SCENARIOS.map(s => ({ ...s, off }))); // unknown id: run them all rather than nothing
+    : (wanted ? SCENARIOS.filter(s => s.id === wanted) : regular).map(s => ({ ...s, off }));
+  if (!queue.length) queue.push(...regular.map(s => ({ ...s, off }))); // unknown id: run them all rather than nothing
   const results = [];
   const attempts = [];
   let measuring = false, lostFocus = false;
@@ -168,7 +173,7 @@
   function setup(s) {
     seed = 0x4e4d42; // identical scene randomness for every layer and retry
     applyLayer(s.off);
-    sound = false;
+    sound = false;s.swpCasts=0;s.swpPeak=0;
     swarmGpuTimer.enabled=true;resetSwarmGpuSamples();
     if (typeof developerPaused !== 'undefined' && developerPaused) toggleDeveloperPause();
     start();
@@ -189,6 +194,13 @@
     }
     if (typeof rebuildEnemyGrid === 'function') rebuildEnemyGrid();
     s.zoom = zoomFor(s); holdZoom(s.zoom);
+    if(pickupLoad){
+      nvnLoot.length=0;nvnCells.clear();
+      for(let i=0;i<Math.min(pickupLoad,NVN.limit);i++){
+        const x=p.x+((i%24)-11.5)*8,y=p.y+(Math.floor(i/24)-7.5)*8;
+        nvnLoot.push({x,y,dropX:x,dropY:y,value:1,key:i,age:4+5.5*i/pickupLoad,serial:i+1,attract:false,flySpeed:0});
+      }
+    }
     mouse.down = s.fire && s.excluded!=='BLK';
   }
 
@@ -201,9 +213,11 @@
     if (typeof swarmGovernor !== 'undefined') swarmGovernor.cosmeticsTried = true; // and cosmetic shedding
     if (state !== 'play') state = 'play';
     holdZoom(s.zoom);                      // camera fixed at the scenario zoom
+    if(pickupLoad){p.nvn=NVN.capacity;for(let i=0;i<nvnLoot.length;i++)nvnLoot[i].age=4+5.5*i/pickupLoad;}
     const t = performance.now() / 1000;    // sweep aim in a slow circle so shots hit varied targets
     mouse.x = W / 2 + Math.cos(t * 0.8) * 220; mouse.y = H / 2 + Math.sin(t * 0.8) * 160;
     mouse.down = s.fire && s.excluded!=='BLK';
+    if(s.swp){if(s.swpStress)laserEnergy=swpCapacity();if(laserEnergy>=swpCapacity()){const e={clientX:mouse.x,clientY:mouse.y};rightDown(e);if(laser){swpAim.radius=GAME.abilities.sweep.footMax;if(convergenceSweepVolley(true))s.swpCasts++;}}s.swpPeak=Math.max(s.swpPeak,swpMissiles.length);}
   }
 
   function run(s, done) {
@@ -254,6 +268,8 @@
         spikes: frameSpikeSnapshot(),
         gpuMs: swarmGpuSnapshot().ms, gpuTimer: swarmGpuSnapshot(),
         hudMs: typeof NMBHUD!=='undefined'&&NMBHUD.model?NMBHUD.model().ms:null,
+        swpCasts:s.swpCasts,swpPeak:s.swpPeak,swpStress:!!s.swpStress,
+        pickupLoad, pickups:nvnLoot.length,
         weapons: RING_WEAPONS.filter(k=>hasWeapon(k)), excluded: s.excluded||null,
         probes: Math.round(avg(pop)), projectiles: bullets.length + hostile.length,
         renderer: typeof gpuSwarm !== 'undefined' && gpuSwarm && !gpuSwarm.isContextLost() ? 'WebGL2' : 'Canvas',
