@@ -24,7 +24,8 @@ let meta={version:1,echoes:3,skills:{},runs:[],settings:{sound:true,shake:true,f
 
 
 
-function rank(id){return meta.skills[id]||0}
+// D24b: granted roots count as owned without being stored, so a reset never refunds Echoes that were not spent.
+function rank(id){return meta.skills[id]||(GAME.permanentNodes.roots[id]?.granted?1:0)}
 function skillCost(n){return (n.cost??(3+n.ring*3))+rank(n.id)*2}
 
 
