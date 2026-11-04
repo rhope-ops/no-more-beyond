@@ -1,5 +1,10 @@
 # Design document changelog
 
+## November 3, 2026: design review Q1–66 checkpoint
+
+[APPROVED — Tyler, Nov 3; docs only] Complete decisions and corrections saved in docs/tasks/design-decisions-nov3.md. Hierarch independent bodies/ownership/inheritance and non-cascading partner severance; reserve-funded links, NAM segment siphoning/no detonation severance, CLR direct cuts versus brain-damage reserve destruction, smooth weakening/health clamp; DRN targeting/polygon/toggle/contact rules; SWP targeting/counter-pool recovery; SLC Interdict endpoint safety and progression guarantee HOLD. Alert active view revised through ID 54, paired insertion/boss lines, BLOCKED wording, Legendary+ integration exclusions, retired duplicate swarm alerts; Reactor Surge costs -50%. Needle periodic counter refresh, local aura cap/baseline 1/2/3 with difficulty/aggression scaling; random no-repeat bosses at 3/6/9/12, overlap and separate final slot, Watcher removed. User resolves separate Wall into existing Rampart; source still had stale Wall text, implementation not verified. Later main artillery changes preserved. No gameplay/card/editor/deploy/version changes. Branch-current smoke NOT RUN; draft PR pending executable validation.
+
+
 ## November 3, 2026: v52 visuals in game
 Tyler: port tuner defaults as v1 approved; Claude's terrain pick = volcanic; Chrono approved as previewed; ship new SFX and music. Status tags updated in §3 Chrono, §6 CLR, §10 terrain and §11 enemy art (partly built; gaps listed inline). New minimal load bar shows the current loading step.
 

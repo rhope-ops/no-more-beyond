@@ -1,0 +1,15 @@
+Continue Tyler's No More Beyond design-review session in Duxalian/no-more-beyond, branch gpt/design-decisions-nov3 (refresh its PR/status and main first). Docs-only; do not resume the engineering backlog.
+
+Read AGENTS.md, CLAUDE.md, CODEMAP.md, docs/tasks/design-decisions-nov3.md IN FULL, docs/tasks/design-decisions-nov3-next-chat.md, current docs/design.md, active alert inventory and recent changelog. Ask batches of 5–7 related questions with 2–3 proposed solutions plus write-in/defer. Later explicit corrections beat earlier option selections. Q1–66 answered; continue at Q67, not by repeating settled questions.
+
+Latest: random Breaker/Crown/Weaver at 3/6/9/12 minutes without consecutive repeats; overlap allowed; separate Indivisible slot at 15:00; Watcher removed. Separate Wall removed in favor of Rampart; SLC crosses with valid destination. Existing source had stale Wall text; do not claim verified gameplay implementation. Preserve newer main artillery cap/removal/tuning decisions.
+
+The full decision record owns subtleties: no Hierarch partner-break cascade, experienced fusion exception even for newcomer, NAM overlapping-link per-second depletion/no explosion NVN effect, CLR instant reachable-link cuts/returned allocation vs random reserve loss on brain damage, smooth stat loss/health clamp, DRN polygon/targeting/toggle rules, SWP pool/targeting, SLC Interdict safety, and progression/Echo guarantee HOLD.
+
+Active alert inventory includes 51–54 additions; stable IDs are not question numbers. BLOCKED wording, ABBERANT spelling, two center rows/third replaces oldest, paired insertion/boss lines 1 sim second later, duplicate coalescing, affordability-only readiness and Legendary+-only integration excluding acquisitions/capstones are decided. Proposed locations remain OPEN; opening 40/41 suspended.
+
+Next suggested batch: remaining OVR collapse geometry/damage and projectile/bubble interactions, or Surge cost stacking/drain scope and remaining NVN resource rules. OVR duration-upgrade/cooldown normalization was held; do not reopen unless Tyler chooses. Permanent node/card architecture and Echo guarantee held. Card recipes/rank values are Claude/editor-owned, not invented here. Biome selection/gameplay and remaining numerical tests may follow. Keep previews/music/art/Card Editor out of scope.
+
+All saved changes are documentation approvals, NOT implementation/acceptance. Current-branch smoke was NOT RUN: chat workspace lacks executable checkout/browser; no inherited PASS claim. Keep PR draft for branch-current smoke by Claude/credentialed runner. Static docs scope/content/ancestry checks only; artillery matrix/interceptor FPS/device work remains separate.
+
+Use a gpt branch, preserve Claude changes, never push main/force/rebase pushed history. Before pushing refresh main and require ancestry (merge normally if needed). Update task/changelog and PR with explicit answers; do not promote proposals or inferred assumptions. Save checkpoints rather than leaving decisions only in chat.

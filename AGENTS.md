@@ -103,11 +103,9 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
-**Update 2026-11-04 (Claude Code, v54):** Merged #18 (artillery hex cells on WebGL2 canvas `#artillery`; ring cap removed per Tyler; cell budget 640->4096; canvas warmed at run start), #17 (GPT Block 7, reviewed: smoke PASS, equiv EQUIVALENT 044828a6 vs main, response/hardening PASS; GPT's canonical mixed sim +8.6% unresolved), #14, #15. Cache-busters bumped for bench/performance/system-response. v54 deployed to the game artifact. **Tyler next:** Shift+B and Shift+P during a barrage. Open: early Torrent spawn-rate tuning for a safe first barrage (design.md O-34 superseded); one-off 2-8 ms CPU per full-size volley if spikes remain. Block 7 notes below are history.
-
-Block 7 follow-up implemented/checked; `gpt/7-frame-spikes`; main `6dd608c` merged normally; review candidate, no deploy/version bump.
-Done: bounded preceding-frame spikes; six minus-one arsenal scenes + optional GPU queries; cache/shared SFX options/deferred linked movement; restricted files untouched.
-Checks: smoke PASS; `b02e42c` EQUIVALENT `1db105cf94086246`; 58 response contracts, strict graph/cache oracle, spike/GPU tests PASS; twelve final canonical observations/jobs 1 valid.
-Numbers: isolated identical-state mixed CPU -21.2%; canonical mixed sim +8.6% (unresolved), draw -26.6%; BMR sim -16.9%, draw +7.6%. No full-frame/device speedup claimed.
-Evidence/review: `docs/audit/frame-spikes.md`, `frame-spikes-performance.md`, `frame-spikes-final-bench.json`; every unfavorable/prototype sample retained. Review PR publication next; Block 1 is active on dependent gpt/1-controls.
-Main zoom/settling/COPY preserved; post-merge smoke and single BMR harness check PASS. Old matrix predates upstream zoom change. Renderer/HUD/readback needs in audit. Reusable tools promoted/registered; no terrain.js/neon-art.js/live-interface.js or GAME.art/terrain/sfx edits.
+Block: docs-only design review Q1–66 (Tyler, Nov 3).
+Branch: gpt/design-decisions-nov3; main base ecfeecf.
+Done: decision ledger, design checkpoint/major conflicts, active alerts, changelog, continuation prompt; no game/card/editor changes.
+Next: read docs/tasks/design-decisions-nov3-next-chat.md; continue Q67+ in bulk, preserving holds and main artillery changes.
+Checks: static docs scope/content/ancestry only; branch-current smoke NOT RUN; keep PR draft.
+Blockers: executable checkout/browser unavailable in this chat; runtime validation/implementation remains separate.

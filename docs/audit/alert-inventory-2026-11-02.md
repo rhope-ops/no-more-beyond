@@ -1,3 +1,109 @@
+# Alert inventory — current review November 3, 2026
+
+Current approvals: Tyler's Nov 2 review plus Nov 3 Q1–66 and ID-specific corrections, stored in docs/tasks/design-decisions-nov3.md.
+Source main snapshot for this checkpoint: ecfeecf79519992355b68fa101f00e060296fc72. This is approved design, not runtime validation.
+Stable IDs retained: 1–54. New IDs 51 SWP failure, 52 mixed swarm, 53 ORDER, 54 INTELLIGENCE.
+Question numbers in chat are NOT alert IDs. Retired IDs absent from active view. #43 is cadence policy for #29, not a separate message.
+Rows explicitly marked PROPOSED retain unresolved location/classification; no automatic critical reassignment inferred.
+
+## Placeholder values
+| Placeholder | Values |
+|---|---|
+| {UNIT NAME} | SHIVER, SCYTHE, VECTOR, STALKER, LANCER, HIERARCH, MONOLITH, RAMPART, TORRENT; actual eligible event unit |
+| {TIER} | VERY LOW, LOW, MEDIUM, HIGH, VERY HIGH, EXTREME, CRITICAL |
+| {WPN} | BMR, SLC, SWP, NAM, DRN, CLR |
+| {ABILITY} | SLC, SWP, NAM, DRN, CLR, OVR as applicable |
+| {CARD NAME} | Authored qualifying Legendary+ upgrade name, not acquisition or PWR/GEN/AUX capstone |
+| {percentage} | Run-average intelligence at boss spawn; bounds/rounding OPEN |
+| Repeated-event count | Identical pending events combined; suffix format OPEN |
+
+## Presentation
+- Ordinary left/right notices retain arrival order, provisional 1 simulation second each. Combine identical pending notices with a count. Queue capacity/overflow and precise suffix remain OPEN.
+- Center has its own queue, max TWO visible simultaneously; a third replaces oldest. Exact lifetimes/timed-pair expiry and critical flash selection remain OPEN.
+- Alerts outside OVR bubble animate on simulation time. Paired messages #2/#53 and #10/#54 separate by 1 simulation second.
+- Readiness text only for restored NVN affordability making ability usable, never ordinary cooldown-only completion. Delayed cooldown/affordability edge case remains OPEN.
+- #44 uses Legendary+ (Supercluster/Cosmic/Omniversal), excludes weapon/skill acquisition and final PWR/GEN/AUX capstones. Supersedes explicitly-tagged-only gate.
+- Boss density deadlines remain max(60,180-10D-10I) provisional, simulation clock, five warnings at sixths; positive-time kill wins, alive at 0.00 loses. D/I mapping OPEN.
+
+## Mission and environment
+
+| ID | Text | Location | Trigger / constraints |
+|---:|---|---|---|
+| 2 | INSERTION: SUCCESSFUL | Center | Insertion completes. |
+| 53 | ORDER: INVESTIGATE | Center | 1 simulation second after #2. |
+| 3 | DELEGATION: HIGH | Center | 4:00. |
+| 4 | DELEGATION: MEDIUM | Center | 8:00. |
+| 5 | DELEGATION: LOW | Center | 12:00. |
+| 7 | DELEGATION: NULL | Center | 14:50. |
+| 8 | ANOMALY: STRUCTURAL ACTIVITY DETECTED | Center | Mega Needle emergence. |
+| 9 | ANOMALY: SEISMIC ACTIVITY DETECTED | Center | 14:00. |
+| 23 | HORIZON: INCREASED | Left | Camera stage increases. |
+
+## Bosses and outcome
+
+| ID | Text | Location | Trigger / constraints |
+|---:|---|---|---|
+| 10 | ANOMALY: INDIVISIBLE-CLASS | Center | Final boss appears. |
+| 54 | INTELLIGENCE: {percentage} | Center | 1 simulation second after #10; run-average snapshot. |
+| 48 | ANOMALY: INCREASING NVN DENSITY | Center critical (PROPOSED) | T/6, 2T/6, 3T/6. |
+| 49 | ANOMALY: CRITICAL NVN DENSITY | Center critical (PROPOSED) | 4T/6. |
+| 50 | ANOMALY: SUPERCRITICAL NVN DENSITY | Center critical (PROPOSED) | 5T/6. |
+| 11 | SIGNAL: LOST | Defeat screen | Restored stable reference; not a new transient center flash. |
+| 24 | TERMINATED: BREAKER | Left | Breaker death. |
+| 25 | TERMINATED: CROWN | Left | Crown death. |
+| 26 | TERMINATED: WEAVER | Left | Weaver death. |
+
+## Aggression and swarms
+
+| ID | Text | Location | Trigger / constraints |
+|---:|---|---|---|
+| 6 | AGGRESSION INCREASED: {TIER} | Center | Tier increases. |
+| 47 | AGGRESSION DECREASED: {TIER} | Center (PROPOSED) | Tier decreases. |
+| 29 | ALERT: BARRAGE | Left | First barrage and major escalation, not every barrage. |
+| 32 | ALERT: {UNIT NAME} SWARM | Left | Any single-unit-type mass spawn; covers Torrent/Lancer too. |
+| 46 | ANOMALY: {UNIT NAME} SWARM | Left | Single-family coordinated behavior begins. |
+| 52 | ANOMALY: ABBERANT SWARM | Left | Mixed-unit coordination; spelling supplied by Tyler. |
+
+## Player and temporary surges
+
+| ID | Text | Location | Trigger / constraints |
+|---:|---|---|---|
+| 13 | VIT: CRITICAL | Left; center critical not decided | <=20%; repeats suppressed until >=80%. |
+| 45 | VIT: NOMINAL | Left | >=80% recovery, rearm #13. |
+| 12 | OVR: ENGAGED | Left | OVR starts. |
+| 15 | LVL: INCREASED | Left | Level increases. |
+| 21 | ACTIVE: SAMSARA PROTOCOL | Left | Existing lethal-hit prevention. |
+| 22 | SURGE: FAILSAFE | Left | Existing failsafe event. |
+| 17 | SURGE: VIT | Left | Mending pickup. |
+| 18 | SURGE: DMG | Left | Overcharge pickup. |
+| 19 | SURGE: ACQ | Left | Collection pickup; remove after arena-wide Acquisition. |
+| 20 | SURGE: NVN | Left | Reactor Surge: skill NVN costs -50%, replaces recharge effect. |
+
+## Acquisition, readiness and blocked input
+
+| ID | Text | Location | Trigger / constraints |
+|---:|---|---|---|
+| 16 | {WPN}: OBTAINED | Left | First weapon acquisition only. |
+| 44 | {CARD NAME}: INTEGRATED | Left | Legendary+ upgrade only; no weapon/skill acquisition or final PWR/GEN/AUX capstones. |
+| 34 | RDY: SLC | Right | Restored NVN affordability makes ability usable; no cooldown-only notice. |
+| 35 | RDY: SWP | Right | Restored NVN affordability makes ability usable; no cooldown-only notice. |
+| 36 | RDY: NAM | Right | Restored NVN affordability makes ability usable; no cooldown-only notice. |
+| 37 | RDY: DRN | Right | Restored NVN affordability makes ability usable; no cooldown-only notice. |
+| 38 | RDY: CLR | Right | Restored NVN affordability makes ability usable; no cooldown-only notice. |
+| 39 | RDY: OVR | Right | Restored NVN affordability makes ability usable; no cooldown-only notice. |
+| 42 | BLOCKED: {ABILITY} | Left (PROPOSED) | OVR-disabled attempts or SLC inside Interdict; replaces DISABLED. |
+| 51 | SWP: TARGETING FAILURE | Left (PROPOSED) | Wholly outside selection; no cost/cooldown. |
+
+## Opening guidance (suspended, not retired)
+
+| ID | Text | Location | Trigger / constraints |
+|---:|---|---|---|
+| 40 | Parameter Update: / Investigate and report. | Left (SUSPENDED) | Sensor probe spawns; await opening integration. |
+| 41 | Parameter Update. / NVN detected. / Recover NVN. | Left (SUSPENDED) | Discovery sequence; await opening integration. |
+
+## Historical evidence (superseded)
+Retired IDs: 1, 14, 27, 28, 30, 31, 33. #11 is restored as SIGNAL: LOST. #43 remains policy only. Historical tables below intentionally retain old copy/IDs for provenance; do not use them as current design.
+
 # Alert inventory — November 2, 2026
 
 Source snapshot: main `4738cbe6b02c52889bfdc550cece6c84458a9b90`; design decisions from `gpt/design-decisions-nov2`. This is a static source/approved-design inventory, not runtime or visual validation. Text alerts/readiness/pickup notices are included; menu/result screens, persistent meters and geometric telegraphs are separate. No new alert is approved by this inventory.

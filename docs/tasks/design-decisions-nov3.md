@@ -1,0 +1,85 @@
+# Design decisions — November 3, 2026
+
+Owner: Tyler. Branch: gpt/design-decisions-nov3. Docs-only checkpoint; no game/card/editor/art/audio/deploy/version changes.
+Source: this session's numbered questions 1–66. Explicit later clarifications supersede earlier selections and assistant interpretations.
+Status: APPROVED design, not a claim of implementation. Numeric card values remain Card Editor-owned.
+
+## Latest decisions by system
+
+### Hierarch ownership, fusion and resource accounting (Q1–26)
+- Independent health and independent shields on the two bodies. Redistribute subordinate ownership when pairing, retaining exactly one owner per subordinate.
+- On one paired body's death, the survivor inherits all intact subordinate links, including elite units even if the survivor is ordinary. Keep inherited links over capacity; block further recruitment until below capacity. Whether inheritance survives an already-broken pair connection is not explicitly decided.
+- Two link types: subordinate links and the one partner connection have separate capacity limits. Initial subordinate capacity derives from elite/aggression status at spawn. External-NVN loss can lower currently supportable capacity.
+- First-time fusion requires both Hierarchs independently at >=100% intelligence before attempting it; retain prior tactical approach/commitment policies. Once experienced, a Hierarch may initiate fusion with a new partner below 100%; the newcomer also need not reach 100% (Q16C/Q26A). Do not restore the threshold for reconnection.
+- Breaking the partner connection temporarily separates the commanders and removes combined command/whole-field benefits, but NEVER cascades to intact subordinate links. Each retains its own units. Each loses pairing shield enhancement, retaining ordinary reserve-supported shielding.
+- After last disruption, a recovery delay precedes visible connection rebuilding; further disruption interrupts rebuilding. No delay/rate chosen. Fresh recruits are NOT required before experienced partners can reconnect.
+- Subordinate severance alone makes the affected surviving unit berserk: permanent damage, never re-enslaved, +100% movement speed, direct pursuit. No added health/damage bonus.
+- Links are funded from the Hierarch's finite external NVN; allocation return/extraction must conserve fuel. Elite/aggression status supports more total subordinate links.
+- NAM rapidly drains NVN per second from ANY overlapping link, including segment overlap. Sever only when that link's NVN reaches zero. Extracted allocation comes from the Hierarch's finite reserve and reduces capacity.
+- NAM explosion deals ordinary unit damage; it has NO special NVN-destruction or instant-link-severance effect. This explicitly supersedes old endpoint-only qualification and detonation clearance rules.
+- CLR directly intersecting a reachable link instantly severs it. Remaining allocated NVN returns to its Hierarch (Q17B); it can recruit new eligible units/rebuild while reserve remains. Berserk survivors cannot be reclaimed.
+- Intervening enslaved units and Ramparts absorb/diminish CLR; killing screens without reaching the Hierarch does not destroy its external NVN. If CLR reaches/damages the Hierarch, destroy random link allocations proportional to actual shield/hull damage; exhausted allocations sever. Coefficients/random sampling remain OPEN.
+- Capacity loss below active subordinate count immediately breaks excess links. This is NOT a consequence of partner-link breakage; do not invent a cascade. Selection specifics beyond random damaged allocations remain OPEN.
+- External-NVN stat enhancements weaken smoothly as reserve falls. Reduce maximum health and clamp current health (60/100 -> 50/50); do not preserve health percentage. Shield maximum/current fall proportionally.
+- Remaining pair geometry, intelligence/shield restoration after reconnect, inheritance range/broken-pair case, finite replenishment rules, and numeric tuning remain OPEN. Earlier 1.5x combined intelligence/whole-field influence, vulnerable approach and no mandatory eligibility wait retained.
+
+### DRN and CLR controls (Q27–36)
+- Passive target order: elite with highest current health (furthest breaks ties); then ranged; then nearest ordinary enemy. Can target immune enemies; no automatic immunity detection.
+- Drones sit around a circle and form a closed polygon of straight links, dynamically configured by total drone count. Perfect player following/no lag retained. Base count/minimum geometry and radius remain OPEN/editor-owned.
+- Conventional pre-NVN perimeter: free timed deployment and cooldown, damage only. Enhanced perimeter: activation fee + ongoing NVN drain, toggled; cooldown begins at shutdown and is BRIEF, strictly <2 s (not a chosen exact value).
+- Damage repeats while touching, with per-enemy interval preventing duplicate corner hits. Slow applies only during contact.
+- Enhanced perimeter destroys ordinary rounds, not artillery/ground zones. Sustained beams cross by default; upgrades may stop beams, with effects/values editor-owned. Inside-origin non-crossing attacks remain unblocked.
+- CLR: double-click, hold second click to charge, release fires; early release weaker; RMB cancels even fully charged. Mobile charge and ability-switch cancellation retained.
+- Pause preserves aim/charge but requires fresh confirmation after resume. Releasing in menu cannot commit; retain SLC's Space press/release exception, never substitute LMB.
+- DRN OVR rules retained: passive auto-resumes, active stops/drain stops and needs manual reactivation.
+
+### SWP (Q37–41)
+- Centre fixed during radius selection; cancel/restart to reposition.
+- Wholly outside selection rejects confirmation without payment/cooldown and alerts SWP: TARGETING FAILURE. Partially outside casts still waste outside missiles, no redistribution/refund.
+- Limited passive counter-missile pool recovers spent ammunition TOGETHER after a shared cooldown. No reserve for elite follow-ups; a barrage may exhaust the pool, subject to editor-defined allowance. Incoming artillery always exceeds counters.
+- Instant launch, ~0.2 s simulation travel bound, amber -> bright green -> faint green until original impact retained. Active ascent instant; 1.5–2 simulation s offscreen-to-impact retained. Counts/payment/timing values not invented.
+
+### SLC, Interdict and progression hold (Q42–48, Q66)
+- Already inside Interdict: reject SLC with no payment and BLOCKED: SLC (latest alert wording).
+- If Interdict-shortened endpoint is obstructed, retreat along the route to the closest valid location to the intended destination, preview it, charge normally. Q47 reiterates nearest-valid behavior; do not replace it with stationary paid cast. No-valid-location-at-all remains OPEN.
+- Destination clearance is the player's collision footprint. Translate across terrain/Needles/Rampart if endpoint valid; no arena exit. Arrival displacement/safety retained.
+- Interdict boss-only at baseline; progressively more elite tiers receive it at higher difficulty. Tier/mode mapping OPEN.
+- Existing saves retain SLC access. Granting a specific activation node is provisional pending progression redesign.
+- HOLD Q45 discovery Echo guarantee: it must change because future node/card may not exist. Do not implement an SLC-price top-up or treat activation-node architecture as finalized. Future replacement guarantee/unlock structure OPEN.
+
+### Alerts and Reactor Surge (Q49–56 and latest ID-specific review)
+- Left/right notices in arrival order, provisional 1 simulation second per ordinary notice. Combine identical pending notices with count; suffix/queue cap/overflow OPEN.
+- Center has its own queue, max two simultaneously visible; a third replaces oldest. No invented critical priority/preemption of ordinary queue.
+- Existing simulation-clock rule retained. Critical location/style review remains partial; do not promote proposed locations to approvals.
+- Readiness text only on restored NVN affordability making ability usable, not cooldown-only recovery. Precise delayed-ready edge case OPEN.
+- Mixed coordination exact copy ANOMALY: ABBERANT SWARM (preserve Tyler's spelling).
+- Reactor Surge remains, now reduces skill NVN costs by 50% instead of doubling manual recharge. Existing duration retained; stacking/order/DRN drain coverage OPEN.
+- Alert #2 INSERTION: SUCCESSFUL; new line ORDER: INVESTIGATE 1 simulation second later.
+- Alert #10 ANOMALY: INDIVISIBLE-CLASS; new line INTELLIGENCE: {percentage} 1 simulation second later.
+- #11 SIGNAL: LOST; restored reference, defeat-screen location retained unless separately changed.
+- Retire #30/#31; #32 covers ALL single-unit-type mass spawns. #46 single-type coordination retained; mixed is separate.
+- #42 BLOCKED: {ABILITY}, superseding DISABLED wording, including OVR and Interdict.
+- #44 only Legendary+ upgrades (Supercluster/Cosmic/Omniversal), NOT weapon/skill acquisitions or final PWR/GEN/AUX capstones. Supersedes tagged-only gate; do not extend to all card selections.
+- Stable IDs retained; additions 51 SWP failure, 52 mixed swarm, 53 ORDER, 54 INTELLIGENCE. These IDs differ from discussion question numbers. #43 is cadence policy, not extra message.
+- Remove retired entries from active view; retain historical source evidence separately. #40/#41 remain suspended opening copy.
+
+### Needles, auras, bosses and Rampart (Q57–66)
+- Periodically reevaluate Needle's two counter-family choices, visibly announce roster change before new composition spawns. Blend investment and recent damage. Refresh cadence, weights/ties OPEN.
+- Baseline elite aura counts fixed Numeral 1/Innumeral 2/Prime 3; difficulty/aggression increase counts, no baseline +1–3 age growth. Preserve spawn-only global aggression policy. Caps/scaling/tier maps OPEN.
+- Limit simultaneous aura sources in player's vicinity, not one global cap. Vicinity geometry/count OPEN.
+- Bosses at 3/6/9/12 minutes, random Breaker/Crown/Weaver without consecutive repeats. Spawn on schedule even if prior boss survives, bounded ordinary capacity.
+- Indivisible has a SEPARATE reserved slot at 15:00; surviving ordinary bosses remain. Remove Watcher from intended roster/timeline, no 10-minute Watcher.
+- Q65 correction: no separate Wall enemy; use Rampart. Current source still contained separate Wall paragraph/O-40 alongside Rampart physical screening, so this is a stale-doc reconciliation, NOT proof of implemented movement collision. Preserve Rampart art/physical screen, do not invent elongated-body/new formation geometry.
+- Q66 SLC crosses Rampart when endpoint valid; no separate Wall/SLC mechanic.
+
+## Remaining work / next batch
+- Continue unresolved design questions in batches of 5–7 with 2–3 solutions + write-in/defer; do not repeat settled Q1–66.
+- OVR collapse geometry/damage, existing-held duration/cooldown normalization (do not reopen unless Tyler chooses), NVN cost/recovery balance and Surge cost-order/drain scope; ordinary rarity offsets/repeatables; permanent progression architecture explicitly held; biome selection/gameplay; remaining learning/defense tuning.
+- Honor newer main artillery decisions (O-34 superseded): never restore old 9–12 hard cap or removed ring cap. Refresh current main before any next edits.
+- Opening alerts 40/41 suspended; music/art/Card Editor remain Claude's lane. No game/card/editor/deploy changes authorized by this docs session.
+- Inspect O-40 reconciliation, O-17, O-25 real-device work, editor-only O-07/O-08/O-46/O-47 separately; do not treat tests/editor work as unanswered design percentages.
+
+## Validation and handoff
+- Exact remote main snapshot: ecfeecf79519992355b68fa101f00e060296fc72. Latest main art/audio/performance/controls work preserved.
+- Static Markdown scope/content checks only; no executable repository/browser is present in this chat workspace, so current-branch smoke NOT RUN. Do not reuse earlier agents' SMOKE PASS.
+- No equivalence/benchmark/device FPS or human acceptance claimed. Draft PR until Claude/credentialed runner completes required branch-current smoke.
