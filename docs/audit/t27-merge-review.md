@@ -36,7 +36,21 @@ obvious explanation. Keep the unfavorable evidence and the unresolved gate.
 
 An independent comparison of the exact reviewed head against `16d74be` uses
 `tools/bench_pairs.py --ref 16d74be --scenarios bmr-4000 --jobs 1`.
-Final results are recorded below after completion. Software WebGL measures
+All six independent samples are retained in `docs/audit/t27-review-bmr-pairs.json`.
+Simulation 11.923 → 8.793 ms (**−26.25%**); drawing 15.170 → 16.880 ms
+(**+11.27%**). No page errors or terrain bakes; 4,000 probes, WebGL2 and 100%
+quality throughout. Reference simulation rose 11.02 → 11.93 → 12.82 ms;
+current simulation was 8.06 / 9.20 / 9.12 ms. Thus the original simulation
+slowdown does **not reproduce**. Drawing was 13.27 / 15.63 / 16.61 ms on the
+reference versus 20.36 / 14.76 / 15.52 ms on #37: the unfavorable first current
+sample drives the positive aggregate. There is no consistent per-pair drawing
+regression, but +11.27% is outside the documented 5% band and has no demonstrated
+cause. Do not relabel it a pass or discard that first sample. This exact-head
+comparison predates integration with newly merged T04 benchmark validity fixes;
+resolve the variable drawing result on the corrected integration candidate before
+merging T27. No device-FPS or whole-game speedup claim follows.
+
+Software WebGL measures
 relative host CPU/submission cost; it does not establish device FPS.
 An initial attempted run overlapped smoke and was terminated before retaining
 any pair. It is excluded from the clean matrix, not treated as passing evidence.
@@ -94,7 +108,7 @@ GPT:
 > No More Beyond: read AGENTS.md, CLAUDE.md, then docs/tasks/master-plan.md. Address the T27 pause/charge finding on PR #37 using docs/audit/t27-merge-review.md and docs/tasks/t27-swp-missiles.md. Preserve O-41–45/Q72 approvals, saved IDs, T24 and card holds. Add focused pause/resume coverage and reassess the BMR gate before requesting merge. End with queue prompts. Other GPT TODO work waits on T08.
 
 CC:
-> No More Beyond: read AGENTS.md, CLAUDE.md, docs/claude-context.md, then docs/tasks/master-plan.md. Review existing T05 PR #30, then T09 PR #33; T04 PR #26 is already merged; preserve current main and queue history. T03a/#27 and T03/#20 are already merged. Hold T27/#37 for its review findings and keep T16 blocked until T27 DONE. Update rows and end with queue prompts.
+> No More Beyond: read AGENTS.md, CLAUDE.md, docs/claude-context.md, then docs/tasks/master-plan.md. Review and merge the docs/queue PR #38, then existing T05 PR #30 and T09 PR #33; T04 PR #26 is already merged; preserve current main and queue history. T03a/#27 and T03/#20 are already merged. Hold T27/#37 for its review findings and keep T16 blocked until T27 DONE. Update rows and end with queue prompts.
 
 DESIGN:
 > No More Beyond: read docs/claude-context.md and docs/tasks/master-plan.md. Take T08 now that T03 is DONE; use T08e PR #36 as evidence/candidates. Preserve D1–D5, the later O-41–45/Q72 approvals in T27's brief, T24 ownership and card/editor holds. Propose unresolved values to Tyler; update rows and end with queue prompts.
