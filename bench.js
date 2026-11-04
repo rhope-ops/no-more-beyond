@@ -62,6 +62,10 @@
   const queue = wanted ? SCENARIOS.filter(s => s.id === wanted) : SCENARIOS.slice();
   if (!queue.length) queue.push(...SCENARIOS); // unknown id: run them all rather than nothing
   const results = [];
+  const attempts = [];
+  let measuring = false, lostFocus = false;
+  addEventListener('blur', () => { if(measuring) lostFocus = true; });
+  document.addEventListener('visibilitychange', () => { if(measuring && document.hidden) lostFocus = true; });
   let panel, panelText;
 
   function show(text) {
@@ -100,6 +104,27 @@
   }
 
   function percentile(sorted, q) { return sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))]; }
+
+  // Refresh estimate is the median rAF interval, not the capped game-frame clock.
+  // A predominantly missed-vsync sample can therefore underestimate the display Hz.
+  function frameStats(frames, qualityChanged, lostFocus, bakesInWindow, worstCallbackMs=0) {
+    const sorted = frames.slice().sort((a,b) => a-b);
+    const mean = frames.reduce((a,b) => a+b,0)/frames.length;
+    const median = percentile(sorted,.5), p95 = percentile(sorted,.95);
+    const bins = [0,0,0];
+    for(const ms of frames) bins[Math.min(2,Math.max(0,Math.round(ms/median)-1))]++;
+    const reasons = [];
+    if(mean > 1.5*p95) reasons.push('mean frame > 1.5 × p95');
+    // A single scheduling stall is material even when it also raises p95 in a short sample.
+    if(Math.max(sorted.at(-1),worstCallbackMs) >= 500) reasons.push('frame stall >= 500 ms');
+    if(qualityChanged) reasons.push('quality changed');
+    if(lostFocus) reasons.push('hidden or blur');
+    if(bakesInWindow > 0) reasons.push('terrain bakes in window');
+    return {meanMs:mean, worstCallbackMs, frameCount:frames.length, rafOver20:frames.filter(ms=>ms>20).length,
+      refreshMs:median, refreshHz:1000/median,
+      refreshIntervalPct:{one:100*bins[0]/frames.length,two:100*bins[1]/frames.length,threePlus:100*bins[2]/frames.length},
+      valid:!reasons.length, invalidReasons:reasons, status:reasons.length?'INVALID ('+reasons.join('; ')+')':'VALID'};
+  }
 
   function setup(s) {
     sound = false;
@@ -142,23 +167,44 @@
 
   function run(s, done) {
     setup(s);
+    perfSpikes.externalClock = true;
+    measuring = lostFocus = false;
     const frames = [], sim = [], draw = [], pop = [];
-    let last = performance.now(), begun = last, measureAt = 0, lastBakes = bakes(), lastBakeAt = last, bakesAtStart = 0;
+    // This callback follows the game's callback. Keep the CPU sample from the
+    // preceding bench callback, before the current game callback replaces it.
+    const spikeWork = {};
+    function captureWork() {
+      spikeWork.ready = perfSpikes.ready;
+      spikeWork.previousSim = perfSpikes.previousSim;
+      spikeWork.previousDraw = perfSpikes.previousDraw;
+      spikeWork.previousTop = perfSpikes.previousTop;
+      spikeWork.previousTopMs = perfSpikes.previousTopMs;
+    }
+    let last = performance.now(), begun = last, measureAt = 0, lastBakes = bakes(), lastBakeAt = last, bakesAtStart = 0, qualityAtStart = qualityScale, qualityChanged = false;
+    let lastCallback = performance.now(), worstCallbackMs = 0;
     function tick(now) {
+      const callbackNow = performance.now(), callbackGap = callbackNow - lastCallback; lastCallback = callbackNow;
       const elapsedS = (now - begun) / 1000, dt = now - last; last = now;
       hold(s);
       if (!measureAt) {
         const b = bakes(); if (b !== lastBakes) { lastBakes = b; lastBakeAt = now; }
-        if (elapsedS >= WARMUP && ((now - lastBakeAt) / 1000 >= SETTLE || elapsedS >= WARMUP + SETTLE_MAX)) { resetFrameSpikes(); resetSwarmGpuSamples(); measureAt = now; bakesAtStart = b; }
+        if (elapsedS >= WARMUP && ((now - lastBakeAt) / 1000 >= SETTLE || elapsedS >= WARMUP + SETTLE_MAX)) { captureWork(); resetFrameSpikes(); resetSwarmGpuSamples(); measureAt = now; bakesAtStart = b; qualityAtStart = qualityScale; qualityChanged = false; lostFocus = document.hidden; measuring = true; }
         show(`NMB BENCH  ${s.label}\nwarming up ${elapsedS.toFixed(1)}s (terrain bakes ${b})`);
         return requestAnimationFrame(tick);
       }
       const measuredS = (now - measureAt) / 1000;
+      worstCallbackMs = Math.max(worstCallbackMs,callbackGap);
+      qualityChanged ||= qualityScale !== qualityAtStart;
+      lostFocus ||= document.hidden;
+      perfSpikeInterval(dt, spikeWork);
+      captureWork();
       frames.push(dt); sim.push(perf.simMs); draw.push(perf.drawMs); pop.push(enemies.length);
       show(`NMB BENCH  ${s.label}\nmeasuring ${Math.min(measuredS, MEASURE).toFixed(1)} / ${MEASURE}s`);
       if (measuredS < MEASURE) return requestAnimationFrame(tick);
       const sorted = frames.slice().sort((a, b) => a - b), total = frames.reduce((a, b) => a + b, 0), avg = arr => arr.reduce((a, b) => a + b, 0) / arr.length;
+      measuring = false;
       done({
+        ...frameStats(frames, qualityChanged, lostFocus, bakes() - bakesAtStart, worstCallbackMs),
         id: s.id, scenario: s.label,
         avgFps: +(1000 * frames.length / total).toFixed(1),
         p50Ms: +percentile(sorted, .5).toFixed(2), p95Ms: +percentile(sorted, .95).toFixed(2), p99Ms: +percentile(sorted, .99).toFixed(2), worstMs: +sorted.at(-1).toFixed(2),
@@ -180,16 +226,23 @@
   function next() {
     const s = queue.shift();
     if (!s) return finish();
-    run(s, r => { results.push(r); next(); });
+    function attempt(number) {
+      run(s, r => {
+        r.attempt = number; attempts.push(r);
+        if(!r.valid && number === 1) return attempt(2);
+        results.push(r); next();
+      });
+    }
+    attempt(1);
   }
 
   function finish() {
-    mouse.down = false;swarmGpuTimer.enabled=false;
+    mouse.down = false;swarmGpuTimer.enabled=false;perfSpikes.externalClock=false;
     if (state === 'play') togglePause?.();
     const meta = { version: GAME.version, ui: GAME.uiVersion, userAgent: navigator.userAgent, viewport: innerWidth + 'x' + innerHeight, dpr: devicePixelRatio, date: new Date().toISOString() };
-    window.NMB_BENCH = { meta, results };
+    window.NMB_BENCH = { meta, results, attempts };
     console.table(results);
-    const rows = results.map(r => `${r.id.padEnd(13)} ${String(r.avgFps).padStart(6)} fps  p95 ${String(r.p95Ms).padStart(6)} ms  p99 ${String(r.p99Ms).padStart(6)} ms  sim ${r.simMs} / draw ${r.drawMs} ms  ${r.probes} probes  ${r.renderer} ${r.quality}%  GPU ${r.gpuMs==null?'n/a':r.gpuMs.toFixed(2)+' ms'}  HUD ${r.hudMs==null?'n/a':r.hudMs.toFixed(2)+' ms'}  zoom ${r.zoom}${r.bakesInWindow ? `  ${r.bakesInWindow} TERRAIN BAKES IN WINDOW` : ''}  spikes ${r.spikes.total} (sim ${r.spikes.counts.sim}, draw ${r.spikes.counts.draw}, none ${r.spikes.counts.none})`);
+    const rows = attempts.map(r => `${r.id.padEnd(13)} attempt ${r.attempt} ${r.status} ${String(r.avgFps).padStart(6)} fps  p95 ${String(r.p95Ms).padStart(6)} ms  p99 ${String(r.p99Ms).padStart(6)} ms  worst ${r.worstMs} ms (callback ${r.worstCallbackMs.toFixed(2)} ms)  refresh ~${r.refreshHz.toFixed(1)} Hz  1/2/3+ intervals ${r.refreshIntervalPct.one.toFixed(1)}/${r.refreshIntervalPct.two.toFixed(1)}/${r.refreshIntervalPct.threePlus.toFixed(1)}%  sim ${r.simMs} / draw ${r.drawMs} ms  ${r.probes} probes  ${r.renderer} ${r.quality}%  GPU ${r.gpuMs==null?'n/a':r.gpuMs.toFixed(2)+' ms'}  HUD ${r.hudMs==null?'n/a':r.hudMs.toFixed(2)+' ms'}  zoom ${r.zoom}${r.bakesInWindow ? `  ${r.bakesInWindow} TERRAIN BAKES IN WINDOW` : ''}  spikes ${r.spikes.total} (sim ${r.spikes.counts.sim}, draw ${r.spikes.counts.draw}, none ${r.spikes.counts.none})`);
     const text = `NMB BENCH  v${meta.version}  ${meta.viewport} @${meta.dpr}x\n${rows.join('\n')}\n\nCompare only against runs on this device and browser.`;
     show(text); addCopyButton(text);
   }
