@@ -1,0 +1,40 @@
+NMB_CURVE_PROGRESS {"seed":11,"clock":0,"alive":0,"level":1,"kills":0}
+NMB_CURVE_PROGRESS {"seed":11,"clock":29.999999999999577,"alive":0,"level":1,"kills":18}
+NMB_CURVE_PROGRESS {"seed":11,"clock":59.999999999997875,"alive":135,"level":1,"kills":36}
+NMB_CURVE_PROGRESS {"seed":11,"clock":89.99999999999618,"alive":514,"level":5,"kills":173}
+NMB_CURVE_PROGRESS {"seed":11,"clock":114.81666666666143,"alive":2003,"level":5,"kills":335}
+{"seed": 11, "policy": "first", "immortal": false, "state": "end", "clock": 114.81666666666143, "level": 5, "kills": 335, "firstTorrent": 90.06666666666284, "deposited": 342.3481443283968, "collected": 161.87341087895962, "spent": 240, "budgetTicks": 0, "ledgerError": -2.4868995751603507e-14, "dropLedgerError": 2.842170943040401e-14, "nvnLedgerError": null}
+seed 11 | window seconds | births/s | Shiver | Scythe | Rampart | The Watcher | Lancer | Vector | Hierarch | Torrent
+11 | 0.00–30.00 | 0.600 | 17 | 1 | 0 | 0 | 0 | 0 | 0 | 0
+11 | 30.00–60.00 | 5.100 | 130 | 18 | 5 | 0 | 0 | 0 | 0 | 0
+11 | 60.00–90.00 | 17.200 | 310 | 12 | 126 | 0 | 68 | 0 | 0 | 0
+11 | 90.00–114.82 | 66.528 | 1217 | 20 | 61 | 0 | 341 | 0 | 0 | 12
+NMB_CURVE_PROGRESS {"seed":29,"clock":0,"alive":0,"level":1,"kills":0}
+NMB_CURVE_PROGRESS {"seed":29,"clock":29.999999999999577,"alive":0,"level":1,"kills":18}
+NMB_CURVE_PROGRESS {"seed":29,"clock":59.999999999997875,"alive":84,"level":1,"kills":38}
+NMB_CURVE_PROGRESS {"seed":29,"clock":89.99999999999618,"alive":721,"level":2,"kills":70}
+NMB_CURVE_PROGRESS {"seed":29,"clock":119.99999999999447,"alive":1151,"level":2,"kills":134}
+NMB_CURVE_PROGRESS {"seed":29,"clock":150.0000000000115,"alive":6434,"level":6,"kills":392}
+NMB_CURVE_PROGRESS {"seed":29,"clock":151.5833333333461,"alive":6923,"level":6,"kills":396}
+{"seed": 29, "policy": "first", "immortal": false, "state": "end", "clock": 151.5833333333461, "level": 6, "kills": 396, "firstTorrent": 90.06666666666284, "deposited": 406.52703592606315, "collected": 150, "spent": 150, "budgetTicks": 355, "ledgerError": 0, "dropLedgerError": 3.410605131648481e-13, "nvnLedgerError": null}
+seed 29 | window seconds | births/s | Shiver | Scythe | Rampart | The Watcher | Lancer | Vector | Hierarch | Torrent
+29 | 0.00–30.00 | 0.600 | 17 | 1 | 0 | 0 | 0 | 0 | 0 | 0
+29 | 30.00–60.00 | 3.467 | 84 | 20 | 0 | 0 | 0 | 0 | 0 | 0
+29 | 60.00–90.00 | 22.300 | 264 | 55 | 0 | 0 | 196 | 0 | 154 | 0
+29 | 90.00–120.00 | 16.467 | 203 | 128 | 0 | 0 | 36 | 0 | 122 | 5
+29 | 120.00–150.00 | 184.700 | 2596 | 1246 | 0 | 0 | 593 | 0 | 1095 | 11
+29 | 150.00–151.58 | 311.368 | 220 | 101 | 0 | 0 | 50 | 0 | 122 | 0
+NMB_CURVE_PROGRESS {"seed":47,"clock":0,"alive":0,"level":1,"kills":0}
+NMB_CURVE_PROGRESS {"seed":47,"clock":29.999999999999577,"alive":0,"level":1,"kills":18}
+NMB_CURVE_PROGRESS {"seed":47,"clock":59.999999999997875,"alive":92,"level":1,"kills":30}
+NMB_CURVE_PROGRESS {"seed":47,"clock":89.99999999999618,"alive":550,"level":1,"kills":75}
+NMB_CURVE_PROGRESS {"seed":47,"clock":119.99999999999447,"alive":924,"level":1,"kills":184}
+NMB_CURVE_PROGRESS {"seed":47,"clock":142.25000000000534,"alive":3022,"level":6,"kills":503}
+{"seed": 47, "policy": "first", "immortal": false, "state": "end", "clock": 142.25000000000534, "level": 6, "kills": 503, "firstTorrent": 90.01666666666284, "deposited": 505.1301960432051, "collected": 180, "spent": 180, "budgetTicks": 0, "ledgerError": 0, "dropLedgerError": -1.1368683772161603e-13, "nvnLedgerError": null}
+seed 47 | window seconds | births/s | Shiver | Scythe | Rampart | The Watcher | Lancer | Vector | Hierarch | Torrent
+47 | 0.00–30.00 | 0.600 | 18 | 0 | 0 | 0 | 0 | 0 | 0 | 0
+47 | 30.00–60.00 | 3.467 | 87 | 5 | 0 | 0 | 12 | 0 | 0 | 0
+47 | 60.00–90.00 | 16.767 | 320 | 68 | 115 | 0 | 0 | 0 | 0 | 0
+47 | 90.00–120.00 | 16.100 | 295 | 74 | 77 | 0 | 27 | 0 | 0 | 10
+47 | 120.00–142.25 | 108.629 | 1962 | 409 | 0 | 0 | 43 | 0 | 0 | 3
+saved docs/audit/T13/current-after-natural.json

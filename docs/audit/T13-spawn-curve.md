@@ -24,7 +24,7 @@ time performance; pausing it does not change its seeded simulation clock.
 
 ## Policy and validation
 
-Implementation and final measurements follow before publication. Curve reports
+Implementation and measurements are recorded below; the final matched-current-main acceptance tables are in [T13-current-curves.md](T13-current-curves.md). Curve reports
 use actual update(), empty permanent skills and earned offers. Natural runs
 are censored at death; healing runs expose a full five-minute curve and must
 not be treated as competent-player or survival evidence.
@@ -36,15 +36,15 @@ not be treated as competent-player or survival evidence.
 Needle cap, density, pulse interval/size, hatch ramp, family unlocks, Mega Needle
 arrival and response birth growth read that clock. Rise/door/hatch timers still
 advance by world dt; boss schedule, combat/stat clocks, kill thresholds and EXP
-values retain run time. The late schedule returns to identity after 10:00.
+values retain run time. Existing rank/elite/giant eligibility and boss escort rules are unchanged; this task changes the named arrival-rate stages and ordinary family unlocks. The late schedule returns to identity after 10:00.
 
 Before 3:00, random Torrent slots use the existing Shiver unlock fallback.
 Only a Needle already listing Torrents in its roster may allocate a group from
 its existing pending hatch batch. Group size 3–6 consumes normal pending,
 per-frame, crawler and population admission; no extra population is injected.
 One run-wide next-group time enforces ≥20 s between groups. The T13 cap clarification limits the early
-birth total to27; fewer than3 remaining slots never produce a partial group.
-Events skip Torrent before180 s; normal roster selection resumes at180 s.
+birth total to 27; fewer than3 remaining slots never produce a partial group.
+Events skip Torrent before 180 s; normal roster selection resumes at 180 s.
 
 11 production contracts repeat-stable (`5e44f0a712151dae`), policy smoke PASS,
 response58/58 PASS. The contract scenario initially checked a cooldown beyond
@@ -55,12 +55,12 @@ fixture to assert the cooldown only in the early phase (no policy change).
 
 Natural loop/first-offer/SLC seeds11/29/47:
 - Before death clocks:103.95 /104.80 /102.23 s; median103.95.
-- After death clocks:114.82 /151.58 /142.25 s; median142.25 (**FAIL** target≥180).
+- After death clocks:114.82 /151.58 /142.25 s; median142.25 (**FAIL** target≥ 180).
 - First Torrent births:90.067 /90.067 /90.017 s.
 - First volley counts:6 /5 /4 (**PASS**3–6).
 - All three first-minute window objects match before exactly (**PASS**).
 - Every observed early group is3–6, comes from one Needle, is≥20 s after the
-  preceding group, and total births per run are≤27 (**PASS**).
+  preceding group, and total births per run are≤ 27 (**PASS**).
 
 The authored schedule does not by itself meet its survival target. Do not infer
 that slowing the schedule guarantees survival under aggression/kill/roster
@@ -72,18 +72,24 @@ and revalidate after integration rather than relabel it as current-main data.
 ## Integration
 
 Main b225c44 (T27) and10fb74d (T16) merged normally. Only Current task text
-conflicted; retained both agents' entries. Current-main smoke PASS,11 spawn
-contracts repeat-stable with the same digest,58 response checks PASS; output
+conflicted; retained both agents' entries. Current-main smoke PASS, 11 spawn
+contracts repeat-stable with the same digest, 58 response checks PASS; output
 prefixes `T13/integration-*` (b225c44) and `T13/current-*` (10fb74d).
 The usage-limit auto-review rejection during the pause executed no command;
 resuming through normal approval review succeeded.
 
-The curve observer now additionally bins final-family births by15 seconds,
+The curve observer now additionally bins final-family births by 15 seconds,
 reconciles bin totals with total births, and can stream progress. Those bins
-allow each30-second candidate window to be compared with the corresponding
+allow each 30-second candidate window to be compared with the corresponding
 15/30-second interval on the original schedule. `--report-only` prints saved
 family windows without rerunning a browser. No gameplay RNG/time is changed.
-Current-main matched-cohort results follow before publication is finalized.
+Final matched-current-main results: [T13-current-curves.md](T13-current-curves.md).
+Natural median 104.05→142.25 s fails≥ 180;7/10 mapped-rate windows fail±25%.
+First-minute windows match exactly, natural first volleys 6/5/4, early group rules
+PASS in all tested runs; healed full-five-minute early total 23. Both full runs
+reach45000 actors; no FPS inference. Raw `current-*.json` and validation summaries
+retain identical fixture fingerprints, exact source fingerprints and all windows.
+PR #46 stays draft for acceptance review; no additional values selected.
 
 ### Candidates only — no further balance values selected
 
