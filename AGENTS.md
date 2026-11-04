@@ -103,9 +103,9 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
-Block: docs-only design review Q1–96 responses/corrections (Tyler, Nov 3).
+Block: docs-only design review Q1–101 responses (Tyler, Nov 3); Q97/Q101 unresolved.
 Branch: gpt/design-decisions-nov3; main base ecfeecf.
-Done: alert routing, wholly outside BLOCKED: SWP, RDY requiring NVN AND cooldown (supersedes affordability-only trigger).
-Next: Q97+ paired expiry (Q95 supplied copy correction), queue overflow, barrage escalation, inheritance range, EXP stacking.
+Done: Q98 counted overflow summaries/examples, Q99 elite-barrage advance warning, Q100 close/tandem pairing and inheritance range.
+Next: explain Q97 paired center expiry; clarify Q101 "B, multiplicative" (300 vs 250); then Q102+.
 Checks: static Markdown/content/ancestry only; branch-current smoke NOT RUN; PR #20 remains draft.
-Blockers: paired expiry unanswered, other tuning OPEN; executable validation separate; local git metadata writes denied.
+Blockers: Q97 unselected/Q101 contradictory arithmetic; other tuning OPEN; executable validation separate; local git metadata writes denied.

@@ -1,5 +1,9 @@
 # Design document changelog
 
+## November 3, 2026: design review Q97–101 responses — summaries and elite-barrage notice
+
+[APPROVED — Tyler; docs only] Q98 ordinary-queue overflow uses counted summaries preserving event types/counts; hypothetical examples recorded, no queue capacity chosen. Q99 warns ahead of elite barrages to convey extremely short inter-barrage cooldown, retaining first-barrage notice; no impact-warning duration chosen. Q100 fused Hierarchs stay close/move in tandem; no extra inheritance distance limit while partner link intact. Q97 requests explanation of paired center messages; expiry unselected. Q101 literal "B, multiplicative" conflicts with additive B/multiplicative A examples; neither arithmetic approved pending clarification. Holds preserved; no gameplay/card/art/audio/version changes; smoke NOT RUN, PR draft.
+
 ## November 3, 2026: design review Q91–96 — alert routing and readiness correction
 
 [APPROVED — Tyler; docs only] NVN-density warnings and VIT: CRITICAL center critical; aggression decrease center; blocked-input feedback left. Q95 renames wholly outside SWP rejection BLOCKED: SWP (stable ID 51, no payment/cooldown), leaving paired expiry unanswered. Q96 supersedes affordability-change-only readiness: sufficient NVN AND completed cooldown/recharge, transition notice whichever finishes last; cooldown alone with insufficient NVN never ready. Holds and historical alert evidence preserved. No gameplay/card/art/audio/version changes; smoke NOT RUN, draft PR. Continue Q97.
