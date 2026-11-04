@@ -1,0 +1,510 @@
+{
+ "schemaVersion": 1,
+ "id": "engine-fixture",
+ "title": "ENGINE FIXTURE",
+ "revision": "r1",
+ "status": "published",
+ "bpm": 156,
+ "bars": 64,
+ "sampleRate": 44100,
+ "frames": 4342154,
+ "assetBase": "audio/",
+ "transition": {
+  "fadeInSeconds": 0.35,
+  "fadeOutSeconds": 0.2,
+  "smoothingSeconds": 1.25,
+  "quantizeBeats": 4,
+  "deadband": 0.05,
+  "holdSeconds": 1.5
+ },
+ "notes": "Silent structure-only fixture for tests/music/runtime.test.mjs; built by tests/music/build_fixture.py. Not music.",
+ "layers": [
+  {
+   "id": "drums",
+   "label": "LAYER 1",
+   "role": "foundation",
+   "enabled": true,
+   "gainDb": 0,
+   "channels": 2,
+   "pan": 0,
+   "peak": 0.54608154296875,
+   "rules": {
+    "modes": {
+     "running": 1,
+     "pause": 0,
+     "cards": 0,
+     "chrono": 0.6,
+     "emergence": 1
+    },
+    "aggression": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "progress": [
+     [
+      0,
+      1
+     ],
+     [
+      900,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "bass",
+   "label": "LAYER 2",
+   "role": "foundation",
+   "enabled": true,
+   "gainDb": 0,
+   "channels": 1,
+   "pan": 0,
+   "peak": 0.4402585616994611,
+   "rules": {
+    "modes": {
+     "running": 1,
+     "pause": 0.2,
+     "cards": 0.2,
+     "chrono": 0.85,
+     "emergence": 1
+    },
+    "aggression": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "progress": [
+     [
+      0,
+      1
+     ],
+     [
+      900,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "harmony",
+   "label": "LAYER 3",
+   "role": "foundation",
+   "enabled": true,
+   "gainDb": 0,
+   "channels": 2,
+   "pan": 0,
+   "peak": 0.09747314453125,
+   "rules": {
+    "modes": {
+     "running": 1,
+     "pause": 0.2,
+     "cards": 0.2,
+     "chrono": 0.85,
+     "emergence": 1
+    },
+    "aggression": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "progress": [
+     [
+      0,
+      1
+     ],
+     [
+      900,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "theme",
+   "label": "LAYER 4",
+   "role": "theme",
+   "enabled": true,
+   "gainDb": 0,
+   "channels": 2,
+   "pan": 0,
+   "peak": 0.24587468802928925,
+   "rules": {
+    "modes": {
+     "running": 1,
+     "pause": 0,
+     "cards": 0,
+     "chrono": 0.85,
+     "emergence": 1
+    },
+    "aggression": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "progress": [
+     [
+      0,
+      1
+     ],
+     [
+      900,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "aggression",
+   "label": "LAYER 5",
+   "role": "aggression",
+   "enabled": true,
+   "gainDb": 0,
+   "channels": 2,
+   "pan": 0,
+   "peak": 0.3102779686450958,
+   "rules": {
+    "modes": {
+     "running": 1,
+     "pause": 0,
+     "cards": 0,
+     "chrono": 0.85,
+     "emergence": 1
+    },
+    "aggression": [
+     [
+      0,
+      0
+     ],
+     [
+      0.25,
+      0.25
+     ],
+     [
+      0.5,
+      0.65
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "progress": [
+     [
+      0,
+      1
+     ],
+     [
+      900,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "drive",
+   "label": "LAYER 6",
+   "role": "pressure",
+   "enabled": true,
+   "gainDb": 0,
+   "channels": 2,
+   "pan": 0,
+   "peak": 0.12890625,
+   "rules": {
+    "modes": {
+     "running": 1,
+     "pause": 0,
+     "cards": 0,
+     "chrono": 0.6,
+     "emergence": 1
+    },
+    "aggression": [
+     [
+      0,
+      0
+     ],
+     [
+      0.5,
+      0
+     ],
+     [
+      0.75,
+      0.55
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "progress": [
+     [
+      0,
+      1
+     ],
+     [
+      900,
+      1
+     ]
+    ]
+   }
+  },
+  {
+   "id": "space",
+   "label": "LAYER 7",
+   "role": "atmosphere",
+   "enabled": true,
+   "gainDb": 0,
+   "channels": 2,
+   "pan": 0,
+   "peak": 0.02630615234375,
+   "rules": {
+    "modes": {
+     "running": 1,
+     "pause": 0.2,
+     "cards": 0.2,
+     "chrono": 0.85,
+     "emergence": 1
+    },
+    "aggression": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      1
+     ]
+    ],
+    "progress": [
+     [
+      0,
+      1
+     ],
+     [
+      900,
+      1
+     ]
+    ]
+   }
+  }
+ ],
+ "sections": [
+  {
+   "id": "section-0",
+   "startFrame": 0,
+   "endFrame": 1085538,
+   "assets": {
+    "drums": {
+     "file": "drums-0-a6c6914106c7.opus",
+     "frames": 1085538,
+     "bytes": 24200,
+     "sha256": "a6c6914106c7e0c1513a0ffafd77fe7fdab43b853b2a78302c4ad6f13b136faf"
+    },
+    "bass": {
+     "file": "bass-0-dff30cfbb295.opus",
+     "frames": 1085538,
+     "bytes": 24200,
+     "sha256": "dff30cfbb295415e1e3546b1d1b8b0c178949c382aebefe9f4b35d5e312f382c"
+    },
+    "harmony": {
+     "file": "harmony-0-a6c6914106c7.opus",
+     "frames": 1085538,
+     "bytes": 24200,
+     "sha256": "a6c6914106c7e0c1513a0ffafd77fe7fdab43b853b2a78302c4ad6f13b136faf"
+    },
+    "theme": {
+     "file": "theme-0-a6c6914106c7.opus",
+     "frames": 1085538,
+     "bytes": 24200,
+     "sha256": "a6c6914106c7e0c1513a0ffafd77fe7fdab43b853b2a78302c4ad6f13b136faf"
+    },
+    "aggression": {
+     "file": "aggression-0-a6c6914106c7.opus",
+     "frames": 1085538,
+     "bytes": 24200,
+     "sha256": "a6c6914106c7e0c1513a0ffafd77fe7fdab43b853b2a78302c4ad6f13b136faf"
+    },
+    "drive": {
+     "file": "drive-0-a6c6914106c7.opus",
+     "frames": 1085538,
+     "bytes": 24200,
+     "sha256": "a6c6914106c7e0c1513a0ffafd77fe7fdab43b853b2a78302c4ad6f13b136faf"
+    },
+    "space": {
+     "file": "space-0-a6c6914106c7.opus",
+     "frames": 1085538,
+     "bytes": 24200,
+     "sha256": "a6c6914106c7e0c1513a0ffafd77fe7fdab43b853b2a78302c4ad6f13b136faf"
+    }
+   }
+  },
+  {
+   "id": "section-1",
+   "startFrame": 1085538,
+   "endFrame": 2171077,
+   "assets": {
+    "drums": {
+     "file": "drums-1-0812f8ce088b.opus",
+     "frames": 1085539,
+     "bytes": 24200,
+     "sha256": "0812f8ce088b65ba74cde98ba5c40730642d10eed5fc6213c8dd766876836916"
+    },
+    "bass": {
+     "file": "bass-1-9a4903a7ea88.opus",
+     "frames": 1085539,
+     "bytes": 24200,
+     "sha256": "9a4903a7ea8870fc30167bd7b31936f28d06079b7424673f964fe34cbb5a169e"
+    },
+    "harmony": {
+     "file": "harmony-1-0812f8ce088b.opus",
+     "frames": 1085539,
+     "bytes": 24200,
+     "sha256": "0812f8ce088b65ba74cde98ba5c40730642d10eed5fc6213c8dd766876836916"
+    },
+    "theme": {
+     "file": "theme-1-0812f8ce088b.opus",
+     "frames": 1085539,
+     "bytes": 24200,
+     "sha256": "0812f8ce088b65ba74cde98ba5c40730642d10eed5fc6213c8dd766876836916"
+    },
+    "aggression": {
+     "file": "aggression-1-0812f8ce088b.opus",
+     "frames": 1085539,
+     "bytes": 24200,
+     "sha256": "0812f8ce088b65ba74cde98ba5c40730642d10eed5fc6213c8dd766876836916"
+    },
+    "drive": {
+     "file": "drive-1-0812f8ce088b.opus",
+     "frames": 1085539,
+     "bytes": 24200,
+     "sha256": "0812f8ce088b65ba74cde98ba5c40730642d10eed5fc6213c8dd766876836916"
+    },
+    "space": {
+     "file": "space-1-0812f8ce088b.opus",
+     "frames": 1085539,
+     "bytes": 24200,
+     "sha256": "0812f8ce088b65ba74cde98ba5c40730642d10eed5fc6213c8dd766876836916"
+    }
+   }
+  },
+  {
+   "id": "section-2",
+   "startFrame": 2171077,
+   "endFrame": 3256616,
+   "assets": {
+    "drums": {
+     "file": "drums-2-0812f8ce088b.opus",
+     "frames": 1085539,
+     "bytes": 24200,
+     "sha256": "0812f8ce088b65ba74cde98ba5c40730642d10eed5fc6213c8dd766876836916"
+    },
+    "bass": {
+     "file": "bass-2-9a4903a7ea88.opus",
+     "frames": 1085539,
+     "bytes": 24200,
+     "sha256": "9a4903a7ea8870fc30167bd7b31936f28d06079b7424673f964fe34cbb5a169e"
+    },
+    "harmony": {
+     "file": "harmony-2-0812f8ce088b.opus",
+     "frames": 1085539,
+     "bytes": 24200,
+     "sha256": "0812f8ce088b65ba74cde98ba5c40730642d10eed5fc6213c8dd766876836916"
+    },
+    "theme": {
+     "file": "theme-2-0812f8ce088b.opus",
+     "frames": 1085539,
+     "bytes": 24200,
+     "sha256": "0812f8ce088b65ba74cde98ba5c40730642d10eed5fc6213c8dd766876836916"
+    },
+    "aggression": {
+     "file": "aggression-2-0812f8ce088b.opus",
+     "frames": 1085539,
+     "bytes": 24200,
+     "sha256": "0812f8ce088b65ba74cde98ba5c40730642d10eed5fc6213c8dd766876836916"
+    },
+    "drive": {
+     "file": "drive-2-0812f8ce088b.opus",
+     "frames": 1085539,
+     "bytes": 24200,
+     "sha256": "0812f8ce088b65ba74cde98ba5c40730642d10eed5fc6213c8dd766876836916"
+    },
+    "space": {
+     "file": "space-2-0812f8ce088b.opus",
+     "frames": 1085539,
+     "bytes": 24200,
+     "sha256": "0812f8ce088b65ba74cde98ba5c40730642d10eed5fc6213c8dd766876836916"
+    }
+   }
+  },
+  {
+   "id": "section-3",
+   "startFrame": 3256616,
+   "endFrame": 4342154,
+   "assets": {
+    "drums": {
+     "file": "drums-3-a6c6914106c7.opus",
+     "frames": 1085538,
+     "bytes": 24200,
+     "sha256": "a6c6914106c7e0c1513a0ffafd77fe7fdab43b853b2a78302c4ad6f13b136faf"
+    },
+    "bass": {
+     "file": "bass-3-dff30cfbb295.opus",
+     "frames": 1085538,
+     "bytes": 24200,
+     "sha256": "dff30cfbb295415e1e3546b1d1b8b0c178949c382aebefe9f4b35d5e312f382c"
+    },
+    "harmony": {
+     "file": "harmony-3-a6c6914106c7.opus",
+     "frames": 1085538,
+     "bytes": 24200,
+     "sha256": "a6c6914106c7e0c1513a0ffafd77fe7fdab43b853b2a78302c4ad6f13b136faf"
+    },
+    "theme": {
+     "file": "theme-3-a6c6914106c7.opus",
+     "frames": 1085538,
+     "bytes": 24200,
+     "sha256": "a6c6914106c7e0c1513a0ffafd77fe7fdab43b853b2a78302c4ad6f13b136faf"
+    },
+    "aggression": {
+     "file": "aggression-3-a6c6914106c7.opus",
+     "frames": 1085538,
+     "bytes": 24200,
+     "sha256": "a6c6914106c7e0c1513a0ffafd77fe7fdab43b853b2a78302c4ad6f13b136faf"
+    },
+    "drive": {
+     "file": "drive-3-a6c6914106c7.opus",
+     "frames": 1085538,
+     "bytes": 24200,
+     "sha256": "a6c6914106c7e0c1513a0ffafd77fe7fdab43b853b2a78302c4ad6f13b136faf"
+    },
+    "space": {
+     "file": "space-3-a6c6914106c7.opus",
+     "frames": 1085538,
+     "bytes": 24200,
+     "sha256": "a6c6914106c7e0c1513a0ffafd77fe7fdab43b853b2a78302c4ad6f13b136faf"
+    }
+   }
+  }
+ ]
+}
