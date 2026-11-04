@@ -1,0 +1,210 @@
+<title>NMB Skill Pyramids</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: game-screen frame (tabs, pyramid canvas + fixed inspector), then designer notes outside the frame.
+   Tokens match previews/art-style.html (Tactical Neon). Single dark look on purpose: it previews an in-game screen. */
+:root{
+  --bg:#0a0e12; --panel:#10161c; --line:#22303a; --fg:#d7e1e8; --mute:#8495a1;
+  --sys:#41e6ff; --sysDeep:#0e5f6b; --bone:#e8dcc8; --nvn:#c8a6ff; --ovr:#8fb7ff; --omni:#f6fbff; --gold:#f4d48c;
+  --display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--bg);color:var(--fg)}
+[hidden]{display:none!important}
+body{font-family:var(--body);font-size:15px;line-height:1.45;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;gap:18px}
+.frame{border:1px solid var(--line);background:linear-gradient(180deg,#0c1218,#0a0e12);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);padding:16px;display:grid;gap:14px}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+h1{font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:.08em;margin:0;text-transform:uppercase}
+h1 small{display:block;font-size:12px;letter-spacing:.18em;color:var(--mute);font-weight:600}
+.echo{font-family:var(--display);text-transform:uppercase;letter-spacing:.12em;display:flex;gap:10px;align-items:center;font-size:14px}
+.echo b{font-size:24px;color:var(--bone);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.echo input{width:76px;background:var(--panel);border:1px solid var(--line);color:var(--fg);font:inherit;padding:4px 6px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+button{font-family:var(--display);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:13px;color:var(--fg);background:transparent;border:1px solid var(--line);padding:7px 12px;cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+button:hover{border-color:var(--sys);color:var(--sys)}
+button:focus-visible{outline:2px solid var(--sys);outline-offset:2px}
+button[aria-pressed="true"]{border-color:var(--sys);color:var(--bg);background:var(--sys)}
+button:disabled{opacity:.4;cursor:default;border-color:var(--line);color:var(--mute)}
+.tabs .util[aria-pressed="true"]{background:var(--ovr);border-color:var(--ovr)}
+.opts{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-family:var(--display);text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--mute)}
+.opts .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px}
+@media (max-width:820px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;min-width:0;border:1px solid var(--line);background:radial-gradient(ellipse at 50% 85%,rgba(14,95,107,.22),transparent 65%),var(--bg)}
+svg{display:block;width:100%;height:auto}
+.insp{border:1px solid var(--line);background:var(--panel);padding:14px;display:grid;gap:10px;align-content:start;min-width:0;text-transform:uppercase}
+.insp .slot{font-family:var(--display);letter-spacing:.18em;font-size:12px;color:var(--mute)}
+.insp h2{font-family:var(--display);font-size:24px;letter-spacing:.06em;margin:0;line-height:1.05;text-wrap:balance}
+.insp .eff{font-size:14px;letter-spacing:.03em;color:var(--fg)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-family:var(--display);letter-spacing:.1em;font-size:13px}
+.kv dt{color:var(--mute)} .kv dd{margin:0;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-family:var(--display);font-size:11px;letter-spacing:.14em;padding:1px 7px;border:1px solid currentColor}
+.KEPT{color:var(--sys)} .MERGED{color:var(--bone)} .REMAPPED{color:var(--gold)} .NEW{color:var(--nvn)} .REMOVED{color:var(--mute)}
+.sum{display:flex;flex-wrap:wrap;gap:8px 22px;font-family:var(--display);text-transform:uppercase;letter-spacing:.12em;font-size:13px;color:var(--mute)}
+.sum b{color:var(--fg);font-variant-numeric:tabular-nums}
+.notes{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.note{border-top:1px solid var(--line);padding-top:10px;min-width:0}
+.note h3{font-family:var(--display);text-transform:uppercase;letter-spacing:.14em;font-size:14px;margin:0 0 6px;color:var(--sys)}
+.note p,.note li{color:var(--mute);margin:0 0 6px;max-width:65ch}
+.note ul{margin:0;padding-left:18px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display);text-transform:uppercase;letter-spacing:.12em;color:var(--mute);font-weight:600}
+td{font-variant-numeric:tabular-nums}
+.n{cursor:pointer}
+.n:focus{outline:none}
+.n:focus-visible .shape{stroke:var(--gold);stroke-width:2.5}
+.halo{animation:pulse 3.2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:.8}}
+@media (prefers-reduced-motion:reduce){.halo{animation:none;opacity:.55}}
+</style>
+
+<div class="wrap">
+<section class="frame" aria-label="Skills screen preview">
+  <div class="top">
+    <h1><small>Permanent nodes · T24 proposal</small>Skill pyramids</h1>
+    <div class="echo"><span>Echoes</span><b id="echo">0</b><label for="budget" style="font-size:11px;color:var(--mute)">Start</label><input id="budget" type="number" min="0" step="10" value="140"><button id="reset" type="button">Reset</button></div>
+  </div>
+  <div class="tabs" id="tabs" role="toolbar" aria-label="Trees"></div>
+  <div class="opts">
+    <div class="grp" id="gateGrp">Capstone needs <button type="button" data-gate="3">All 3 masteries</button><button type="button" data-gate="2">Any 2 of 3</button></div>
+    <div class="grp" id="ovrGrp" hidden>OVR node <button type="button" data-ovr="a">A · root</button><button type="button" data-ovr="b">B · capstone</button><button type="button" data-ovr="c">C · hub</button></div>
+  </div>
+  <div class="main">
+    <div class="stage"><svg id="svg" viewBox="0 0 600 520" role="img" aria-label="Node pyramid"></svg></div>
+    <aside class="insp" id="insp" aria-live="polite"></aside>
+  </div>
+  <div class="sum" id="sum"></div>
+</section>
+
+<section class="notes">
+  <div class="note"><h3>How a weapon pyramid works</h3>
+    <p>The root is the weapon's NVN activation (the approved "first node unlocks the NVN upgrade" rule; for SLC it turns DSH into SLC). Three branches rise from it: PWR on the left, GEN in the centre, AUX on the right. Each branch is a chain of four nodes; its fourth node is the mastery. The capstone sits at the apex and needs the masteries (all three, or two of three: toggle above).</p>
+    <p>Costs, provisional and sized later by T26: root 6, tiers 4 / 8 / 14 / 24, capstone 60. One branch is 50 Echoes; a full weapon is 216 (166 with the 2-of-3 gate). Today a full weapon costs 110.</p></div>
+  <div class="note"><h3>What the capstone is</h3>
+    <p>A permanent, run-defining change to the weapon, active from the first second of every run once bought. In-run Mythic and Omniversal cards stay separate: they are drafted per run and still need their card prerequisites. Each capstone here is a candidate for Tyler to keep or replace.</p></div>
+  <div class="note"><h3>Utility tree</h3>
+    <p>Its own tab. The three existing branches (Drafting, Survival, Collection) are already 3-2-1 mini pyramids and stay as they are, so utility saves need no migration. Only OVR's place is open: as the root (early, gates all utility), as the capstone (late, needs D6, S6 and C6) or as a free-standing hub node. Toggle on the Utility tab.</p></div>
+  <div class="note"><h3>Old node mapping</h3>
+    <p>The table below lists every legacy node of the selected weapon. Chip colours: <span class="chip KEPT">kept</span> same effect in a new slot, <span class="chip MERGED">merged</span> two old nodes summed, <span class="chip REMAPPED">remapped</span> effect retargeted to the redesigned weapon, <span class="chip NEW">new</span> no legacy node, <span class="chip REMOVED">removed</span> refunded.</p></div>
+</section>
+
+<section class="note"><h3 id="mapTitle">Mapping</h3><div class="tbl"><table id="map"></table></div></section>
+</div>
+
+<script>
+const D={"weapons": {"BMR": {"root": ["NVN Activation", "Unlocks BMR's NVN-enabled form (§6 BMR NVN/fan refinements, O-41).", "NEW"], "PWR": [["Dense Rounds", "+15% BMR damage", "A1", "KEPT"], ["Broad Rounds", "+25% projectile width", "B2+B4", "MERGED"], ["Impact Mass", "+15% BMR damage", "A4", "KEPT"], ["Penetrator", "+20% damage on hits after the first pierce", "A6", "KEPT"]], "GEN": [["Cycle Rate", "-5% firing interval", "B3", "KEPT"], ["Piercing Thought", "+1 pierce (stacks with milestones)", "A3", "KEPT"], ["Rapid Cycling", "-5% firing interval", "B5", "KEPT"], ["Ricochet Lattice", "After exhausting pierce, an original round ricochets once to a nearby enemy for 35% damage. Short Division children cannot ricochet.", "P", "KEPT"]], "AUX": [["Long Barrel", "+15% travel range", "B1", "KEPT"], ["Muzzle Energy", "+15% projectile speed", "A2", "KEPT"], ["Throughput", "+10% projectile speed", "A5", "KEPT"], ["Extended Ballistics", "+20% travel range", "B6", "KEPT"]], "cap": ["Materiel Breach", "A round that has exhausted its pierce keeps flying to its full range at 50% damage, hitting each enemy at most once. Short Division children and ricochets are excluded."]}, "SLC": {"root": ["NVN Activation", "DSH becomes SLC (§6 SLC/DSH, O-41). Existing saves own it free.", "NEW"], "PWR": [["Arrival Force", "+15% explosion damage", "A1", "KEPT"], ["Blast Envelope", "+20% explosion radius", "A2+A5", "MERGED"], ["Cutting Edge", "+35% route damage", "A3+B6", "MERGED"], ["Terminal Force", "+35% explosion damage", "A4+A6", "MERGED"]], "GEN": [["Long Vector", "+10% travel range", "B1", "KEPT"], ["Wider Cut", "+10% route width", "B3", "KEPT"], ["Far Reach", "+15% travel range", "B4", "KEPT"], ["Return Vector", "After arriving, briefly offers a free return along the same route for 25% route damage. No explosion, refunds or Legion. Obeys ring and Interdict.", "P", "KEPT"]], "AUX": [["Quick Recovery", "-5% charge cooldown", "B2", "KEPT"], ["Lean Vector", "-10% SLC NVN cost", "—", "NEW"], ["Recovery Rate", "-5% charge cooldown", "B5", "KEPT"], ["Phase Arrival", "0.4 s damage immunity after each arrival", "—", "NEW"]], "cap": ["Vector Seam", "Each arrival leaves its route as a seam for 2 s. An enemy crossing a seam takes 50% route damage, once per seam. At most 3 seams exist; the oldest is replaced."]}, "SWP": {"root": ["NVN Activation", "Unlocks enhanced SWP (D11/T27: 25 NVN, ×2 explosions; held until T24).", "NEW"], "PWR": [["Warhead", "+15% missile damage", "A1 Beam Energy", "REMAPPED"], ["Blast Shaping", "+10% missile blast radius", "B2 Orbital Yield", "REMAPPED"], ["Focused Warhead", "+35% missile damage", "A4+A6", "MERGED"], ["Scorch Trace", "Each impact leaves burning ground for 1 s totaling 15% damage. Recasts refresh rather than stack.", "P Ion Trace", "REMAPPED"]], "GEN": [["Fast Alignment", "-5% cooldown", "A2", "KEPT"], ["Long Meridian", "+25% cast range", "A3+B1", "MERGED"], ["Rapid Retargeting", "-5% cooldown", "A5", "KEPT"], ["Second Rack", "+4 missiles per salvo", "—", "NEW"]], "AUX": [["Fast Return", "-10% missile return time", "—", "NEW"], ["Far Incision", "+15% maximum footprint radius", "B4", "REMAPPED"], ["Support Yield", "-10% SWP NVN cost", "B5", "REMAPPED"], ["Wide Bracket", "+20% maximum footprint radius", "—", "NEW"]], "cap": ["Cluster Warheads", "Each missile impact scatters 3 bomblets inside its blast radius, each 25% damage with blast 6. Bomblets share the missile pool and shot limit."]}, "NAM": {"root": ["NVN Activation", "Unlocks NAM's NVN-enhanced form: siphon and fuel-scaled explosion (§6 NAM, O-37).", "NEW"], "PWR": [["Collapse Force", "+15% explosion damage", "A1", "KEPT"], ["Core Pressure", "+35% explosion damage", "A4+A6", "MERGED"], ["Dense Core", "+20% fuel-to-damage scaling", "A2+A5", "REMAPPED"], ["Tidal Wake", "The explosion emits a shockwave reaching 25% past the pull radius for 20% explosion damage.", "P", "REMAPPED"]], "GEN": [["Pull Field", "+10% pull radius", "B1 Capture Field", "REMAPPED"], ["Persistent Pull", "+0.15 s pull duration", "B3", "KEPT"], ["Expanded Horizon", "+10% pull radius", "B4", "REMAPPED"], ["Deep Siphon", "+15% siphon rate", "B6 Deep Capture", "REMAPPED"]], "AUX": [["Quick Deployment", "-5% cooldown", "A3", "KEPT"], ["Long Throw", "+15% throw range", "B2", "KEPT"], ["Support Recovery", "-5% cooldown", "B5", "REMAPPED"], ["Clean Burn", "-10% NAM NVN cost", "—", "NEW"]], "cap": ["Event Horizon", "After the explosion, the core keeps pulling for 2 s at 50% strength (no damage, no siphon). Outside OVR rules unchanged."]}, "DRN": {"root": ["NVN Activation", "Unlocks DRN's NVN-enabled active perimeter (§6 DRN, O-41).", "NEW"], "PWR": [["Sniper Energy", "+15% sniper damage", "A1", "KEPT"], ["Wall Energy", "+15% perimeter laser damage", "B1", "KEPT"], ["Heavy Payload", "+15% sniper and laser damage", "A4+B4", "MERGED"], ["Longshot Array", "+20% sniper and laser damage", "A6+B6", "MERGED"]], "GEN": [["Quick Shot", "-5% sniper interval", "A3", "KEPT"], ["Orbit Radius", "+10% perimeter radius", "B2", "KEPT"], ["Rapid Acquisition", "-5% sniper interval", "A5", "KEPT"], ["Convergent Orbit", "When the perimeter ends, drones sweep inward for one closing pulse at 35% damage. Once per activation.", "P", "KEPT"]], "AUX": [["Long Sight", "+15% sniper search range", "A2", "KEPT"], ["Deploy Again", "-5% perimeter cooldown", "B3", "KEPT"], ["Low Drain", "-10% perimeter NVN drain", "—", "NEW"], ["Persistent Array", "+15% perimeter duration", "—", "NEW"]], "cap": ["Kill Box", "While the active perimeter is up, enemies inside it take +25% damage from every weapon."]}, "CLR": {"root": ["NVN Activation", "Unlocks CLR's NVN-enabled form (destroys external NVN, §6 CLR, O-41).", "NEW"], "PWR": [["Rupture Energy", "+15% damage", "A1", "KEPT"], ["Release Energy", "+10% damage", "B3", "KEPT"], ["Pressure Gain", "+35% damage", "A4+A6", "MERGED"], ["Pressure Lance", "A full-charge cast also fires a narrow lance 25% past the fan reach for 25% damage.", "P", "KEPT"]], "GEN": [["Long Rupture", "+15% reach", "B1", "KEPT"], ["Wide Rupture", "+10% fan angle", "B2", "KEPT"], ["Far Rupture", "+15% reach", "B4", "KEPT"], ["Broad Front", "+10% fan angle and +10% reach", "B5", "REMAPPED"]], "AUX": [["Ready Rupture", "-5% cooldown (not charge time)", "A3", "KEPT"], ["Shield Pressure", "+15% shield-fracture pressure", "A2", "KEPT"], ["Fracture Gain", "+15% shield-fracture pressure", "A5", "KEPT"], ["Projection Mastery", "+20% damage to shielded enemies", "B6", "REMAPPED"]], "cap": ["Overpressure", "A shield broken by CLR stays broken for 3 s, and its enemy takes +30% damage from every weapon for those 3 s."]}}, "removed": {"SWP": [["B3", "Aligned Support", "tied to deprecated Automation"], ["B6", "Sustained Output", "manual + automatic damage; Automation deprecated"]], "DRN": [["B5", "Micro Energy", "micro-drone ring is deprecated Automation"]]}, "cost": {"root": 6, "1": 4, "2": 8, "3": 14, "4": 24, "cap": 60}, "util": {"Drafting": [["D1", "Possibility", "+1 card choice (one purchase, 8 Echoes)", 1], ["D2", "Revision", "+1 reroll per run per rank (10 ranks)", 1], ["D3", "Erasure", "+1 banish per run per rank (10 ranks)", 1], ["D4", "Guided Thought", "Weapon affinity grows 35% per upgrade instead of 20%, capped at 3×", 2], ["D5", "Foresight", "+10% relative weight toward higher ordinary rarities", 2], ["D6", "Consideration", "One free redraw of one unselected card per draft", 3]], "Survival": [["S1", "Vital Frame", "+10% max vitality", 1], ["S2", "Recovery Cycle", "+0.25 vitality per second", 1], ["S3", "Plated Frame", "+1 flat damage guard", 1], ["S4", "Reinforced Frame", "+10% max vitality", 2], ["S5", "Glancing Impact", "-10% hostile projectile damage", 2], ["S6", "Failsafe Shell", "1 s immunity after damage, 30 s cooldown. Five ranks, +0.25 s each up to 2 s", 3]], "Collection": [["C1", "Assimilation Reserve", "+5% EXP gain", 1], ["C2", "Collection Reach", "+10% EXP and NVN collection radius", 1], ["C3", "Light Frame", "+5% movement speed", 1], ["C4", "Experience Reserve", "+5% EXP gain", 2], ["C5", "Crystal Transit", "+20% pickup travel speed", 2], ["C6", "Collection Pulse", "Every 30 s, attract all EXP and NVN on the field", 3]]}, "ovr": {"a": ["Root", 10, "First utility purchase; every utility branch needs it."], "b": ["Capstone", 60, "Needs the three branch caps D6, S6 and C6."], "c": ["Hub node", 25, "No prerequisite; branches are independent of it."]}, "utilCap": ["Second Wind", "Once per run, lethal damage leaves 1 VIT and 2 s of immunity.", 60]};
+const OLD={"BMR": {"A1": "Dense Rounds", "A2": "Muzzle Energy", "A3": "Piercing Thought", "A4": "Impact Mass", "A5": "Throughput", "A6": "Penetrator", "B1": "Long Barrel", "B2": "Broad Rounds", "B3": "Cycle Rate", "B4": "Field of Fire", "B5": "Rapid Cycling", "B6": "Extended Ballistics", "P": "Ricochet Lattice"}, "SLC": {"A1": "Arrival Force", "A2": "Blast Envelope", "A3": "Cutting Edge", "A4": "Impact Focus", "A5": "Expanding Arrival", "A6": "Terminal Force", "B1": "Long Vector", "B2": "Quick Recovery", "B3": "Wider Cut", "B4": "Far Reach", "B5": "Recovery Rate", "B6": "Traversal Mastery", "P": "Return Vector"}, "SWP": {"A1": "Beam Energy", "A2": "Fast Alignment", "A3": "Long Meridian", "A4": "Focused Energy", "A5": "Rapid Retargeting", "A6": "Orbital Intensity", "B1": "Extended Path", "B2": "Orbital Yield", "B3": "Aligned Support", "B4": "Far Incision", "B5": "Support Yield", "B6": "Sustained Output", "P": "Ion Trace"}, "NAM": {"A1": "Collapse Force", "A2": "Dense Core", "A3": "Quick Deployment", "A4": "Core Pressure", "A5": "Mass Efficiency", "A6": "Terminal Collapse", "B1": "Capture Field", "B2": "Long Throw", "B3": "Persistent Pull", "B4": "Expanded Horizon", "B5": "Support Recovery", "B6": "Deep Capture", "P": "Tidal Wake"}, "DRN": {"A1": "Sniper Energy", "A2": "Long Sight", "A3": "Quick Shot", "A4": "Heavy Sniper", "A5": "Rapid Acquisition", "A6": "Longshot Array", "B1": "Wall Energy", "B2": "Orbit Radius", "B3": "Deploy Again", "B4": "Dense Wall", "B5": "Micro Energy", "B6": "Orbital Yield", "P": "Convergent Orbit"}, "CLR": {"A1": "Rupture Energy", "A2": "Shield Pressure", "A3": "Ready Rupture", "A4": "Pressure Gain", "A5": "Fracture Gain", "A6": "Peak Pressure", "B1": "Long Rupture", "B2": "Wide Rupture", "B3": "Release Energy", "B4": "Far Rupture", "B5": "Broad Front", "B6": "Projection Mastery", "P": "Pressure Lance"}};
+const WEAP=Object.keys(D.weapons),BR=['PWR','GEN','AUX'];
+const st={tab:'BMR',gate:3,ovr:'b',owned:new Set(),sel:null,budget:140};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function weaponNodes(w){
+  const d=D.weapons[w],C=D.cost,list=[];
+  list.push({id:w+'.root',slot:'Root',name:d.root[0],eff:d.root[1],from:'—',status:'NEW',cost:C.root,x:300,y:478,kind:'root',req:[]});
+  const dx=[236,186,138,92],ys=[398,318,238,158];
+  BR.forEach((b,bi)=>d[b].forEach((n,i)=>{const sgn=bi-1;list.push({id:`${w}.${b}${i+1}`,slot:`${b} ${i+1}`+(i===3?' · mastery':''),name:n[0],eff:n[1],from:n[2],status:n[3],cost:C[String(i+1)],x:300+sgn*dx[i],y:ys[i],kind:i===3?'mastery':'node',req:[i?`${w}.${b}${i}`:w+'.root'],branch:b});}));
+  list.push({id:w+'.cap',slot:'Capstone',name:d.cap[0],eff:d.cap[1],from:'—',status:'NEW',cost:C.cap,x:300,y:66,kind:'cap',req:BR.map(b=>`${w}.${b}4`),need:st.gate});
+  return list;
+}
+function utilNodes(){
+  const list=[],cx={Drafting:110,Survival:300,Collection:490},o=D.ovr[st.ovr];
+  const rootId='u.ovr';
+  if(st.ovr==='a')list.push({id:rootId,slot:'Root · OVR',name:'Overdrive',eff:'Unlocks OVR for use in runs. '+o[2],from:'—',status:'NEW',cost:o[1],x:300,y:478,kind:'ovr',req:[]});
+  if(st.ovr==='c')list.push({id:rootId,slot:'Hub · OVR',name:'Overdrive',eff:'Unlocks OVR for use in runs. '+o[2],from:'—',status:'NEW',cost:o[1],x:300,y:478,kind:'ovr',req:[]});
+  for(const [b,nodes] of Object.entries(D.util)){
+    const f=nodes.filter(n=>n[3]===1),s=nodes.filter(n=>n[3]===2),c=nodes.filter(n=>n[3]===3),X=cx[b];
+    f.forEach((n,i)=>list.push({id:'u.'+n[0],slot:b+' · foundation',name:n[1],eff:n[2],from:n[0],status:'KEPT',cost:n[0]==='D1'?8:3,x:X+(i-1)*58,y:398,kind:'node',req:st.ovr==='a'?[rootId]:[]}));
+    s.forEach((n,i)=>list.push({id:'u.'+n[0],slot:b+' · specialization',name:n[1],eff:n[2],from:n[0],status:'KEPT',cost:8,x:X+(i-.5)*58,y:318,kind:'node',req:f.map(q=>'u.'+q[0]),need:1}));
+    c.forEach(n=>list.push({id:'u.'+n[0],slot:b+' · cap',name:n[1],eff:n[2],from:n[0],status:'KEPT',cost:15,x:X,y:238,kind:'mastery',req:s.map(q=>'u.'+q[0])}));
+  }
+  const caps=['u.D6','u.S6','u.C6'];
+  if(st.ovr==='b')list.push({id:rootId,slot:'Capstone · OVR',name:'Overdrive',eff:'Unlocks OVR for use in runs. '+o[2],from:'—',status:'NEW',cost:o[1],x:300,y:66,kind:'cap ovr',req:caps});
+  else list.push({id:'u.cap',slot:'Capstone',name:D.utilCap[0],eff:D.utilCap[1],from:'—',status:'NEW',cost:D.utilCap[2],x:300,y:66,kind:'cap',req:caps});
+  return list;
+}
+const nodes=()=>st.tab==='UTILITY'?utilNodes():weaponNodes(st.tab);
+const spent=()=>{let s=0;for(const w of [...WEAP,'UTILITY']){const L=w==='UTILITY'?utilNodes():weaponNodes(w);for(const n of L)if(st.owned.has(n.id))s+=n.cost;}return s;};
+const echoes=()=>st.budget-spent();
+function reqMet(n){if(!n.req.length)return true;const k=n.req.filter(r=>st.owned.has(r)).length;return k>=(n.need||n.req.length);}
+function state(n){return st.owned.has(n.id)?'owned':reqMet(n)?(echoes()>=n.cost?'ready':'poor'):'locked';}
+
+function shape(n){
+  const r=n.kind.startsWith('cap')?24:n.kind==='root'||n.kind==='ovr'?20:n.kind==='mastery'?17:14;
+  if(n.kind.startsWith('cap')){const p=[];for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;p.push((n.x+Math.cos(a)*r).toFixed(1)+','+(n.y+Math.sin(a)*r).toFixed(1));}return {r,el:`<polygon class="shape" points="${p.join(' ')}"/>`};}
+  if(n.kind==='root'||n.kind==='ovr')return {r,el:`<polygon class="shape" points="${n.x},${n.y-r} ${n.x+r},${n.y} ${n.x},${n.y+r} ${n.x-r},${n.y}"/>`};
+  const c=r*.35;return {r,el:`<polygon class="shape" points="${n.x-r+c},${n.y-r} ${n.x+r},${n.y-r} ${n.x+r},${n.y+r-c} ${n.x+r-c},${n.y+r} ${n.x-r},${n.y+r} ${n.x-r},${n.y-r+c}"/>`};
+}
+function render(){
+  const L=nodes(),by=Object.fromEntries(L.map(n=>[n.id,n]));
+  if(!st.sel||!by[st.sel])st.sel=L[L.length-1].id;
+  const util=st.tab==='UTILITY',accent=util?'var(--ovr)':'var(--sys)';
+  let s=`<defs><radialGradient id="g"><stop offset="0" stop-color="#f6fbff" stop-opacity=".9"/><stop offset=".5" stop-color="#f4d48c" stop-opacity=".25"/><stop offset="1" stop-color="#c3b0ed" stop-opacity="0"/></radialGradient></defs>`;
+  s+=`<text x="300" y="330" text-anchor="middle" font-family="Barlow Semi Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="${util?120:170}" fill="${accent}" opacity=".05" letter-spacing="10">${util?'UTILITY':st.tab}</text>`;
+  if(!util)s+=`<polygon points="300,40 40,430 560,430" fill="none" stroke="var(--line)" stroke-dasharray="2 6"/>`;
+  for(const n of L)for(const r of n.req){const a=by[r];if(!a)continue;const on=st.owned.has(r)&&st.owned.has(n.id),live=st.owned.has(r);s+=`<line x1="${a.x}" y1="${a.y}" x2="${n.x}" y2="${n.y}" stroke="${on?accent:live?'#3c5866':'#1c2830'}" stroke-width="${on?2:1.2}"/>`;}
+  if(!util)BR.forEach((b,i)=>{s+=`<text x="${300+(i-1)*252}" y="450" text-anchor="middle" font-family="Barlow Semi Condensed,Arial Narrow,sans-serif" font-weight="600" font-size="14" letter-spacing="3" fill="var(--mute)">${b}</text>`;});
+  else for(const [b,X] of [['DRAFTING',110],['SURVIVAL',300],['COLLECTION',490]])s+=`<text x="${X}" y="440" text-anchor="middle" font-family="Barlow Semi Condensed,Arial Narrow,sans-serif" font-weight="600" font-size="13" letter-spacing="3" fill="var(--mute)">${b}</text>`;
+  for(const n of L){
+    const S=state(n),{r,el}=shape(n),isCap=n.kind.startsWith('cap'),isNvn=n.kind==='root',isOvr=n.kind.includes('ovr');
+    const col=isOvr?'var(--ovr)':isCap?'var(--omni)':isNvn?'var(--nvn)':accent;
+    const fill=S==='owned'?col:'#0b1116',stroke=S==='locked'?'#2a3a44':col,op=S==='locked'?.55:1;
+    s+=`<g class="n" tabindex="0" role="button" data-id="${n.id}" aria-label="${esc(n.name)}, ${S}" opacity="${op}">`;
+    if(isCap)s+=`<circle class="halo" cx="${n.x}" cy="${n.y}" r="${r*2.3}" fill="url(#g)"/>`;
+    if(n.id===st.sel)s+=`<circle cx="${n.x}" cy="${n.y}" r="${r+7}" fill="none" stroke="var(--gold)" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+    s+=el.replace('class="shape"',`class="shape" fill="${fill}" stroke="${stroke}" stroke-width="${S==='ready'?2:1.4}"`);
+    const lab=(util&&!isCap&&!isOvr?n.from:n.name).toUpperCase();
+    let lx=n.x,ly=n.y+r+13,an='middle';
+    if(isCap)ly=n.y-r-12;
+    else if(!util&&n.branch==='PWR'&&n.slot[4]>2){lx=n.x-r-7;ly=n.y+4;an='end';}
+    else if(!util&&n.branch==='AUX'&&n.slot[4]>2){lx=n.x+r+7;ly=n.y+4;an='start';}
+    s+=`<text x="${lx}" y="${ly}" text-anchor="${an}" font-family="Barlow Semi Condensed,Arial Narrow,sans-serif" font-weight="600" font-size="${isCap?12.5:10.5}" letter-spacing="1" fill="${S==='locked'?'#5d6d78':'var(--fg)'}">${esc(lab)}</text>`;
+    s+=`<text x="${n.x}" y="${n.y+4}" text-anchor="middle" font-family="Barlow Semi Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="11" fill="${S==='owned'?'#0a0e12':S==='locked'?'#5d6d78':col}">${n.cost}</text></g>`;
+  }
+  $('svg').innerHTML=s;
+  const n=by[st.sel],S=state(n);
+  const reqTxt=n.req.length?(n.need&&n.need<n.req.length?`ANY ${n.need} OF `:'')+n.req.map(r=>(by[r]?by[r].name:r).toUpperCase()).join(', '):'NONE';
+  const btn=S==='owned'?'Refund':S==='ready'?'Integrate':S==='poor'?`Need ${n.cost-echoes()} more`:'Locked';
+  $('insp').innerHTML=`<div class="slot">${esc(n.slot)}</div><h2>${esc(n.name)}</h2><div class="eff">${esc(n.eff)}</div>
+   <dl class="kv"><dt>Cost</dt><dd>${n.cost} echoes</dd><dt>Needs</dt><dd>${esc(reqTxt)}</dd><dt>From</dt><dd>${esc(n.from)} <span class="chip ${n.status}">${n.status}</span></dd></dl>
+   <button type="button" id="act" ${S==='ready'||S==='owned'?'':'disabled'}>${btn}</button>`;
+  $('act').onclick=()=>{if(st.owned.has(n.id)){refund(n.id);}else st.owned.add(n.id);render();};
+  $('echo').textContent=echoes();
+  // summary
+  if(!util){const W=D.weapons[st.tab],C=D.cost,branch=C['1']+C['2']+C['3']+C['4'],full=C.root+branch*st.gate+C.cap;
+    $('sum').innerHTML=`<span>Branch <b>${branch}</b></span><span>Root + 1 branch <b>${C.root+branch}</b></span><span>To capstone <b>${full}</b></span><span>Whole weapon <b>${C.root+branch*3+C.cap}</b></span><span>Six weapons <b>${(C.root+branch*3+C.cap)*6}</b></span><span>Today, full weapon <b>110</b></span>`;}
+  else{const U=utilNodes();const tot=U.reduce((a,q)=>a+q.cost,0);$('sum').innerHTML=`<span>OVR node <b>${D.ovr[st.ovr][1]}</b> (${D.ovr[st.ovr][0]})</span><span>Utility first ranks <b>${tot}</b></span><span>Extra ranks cost +2 each (D2, D3, S6)</span>`;}
+  // mapping
+  const mt=$('map');
+  if(util){$('mapTitle').textContent='Mapping · Utility';mt.innerHTML='<tr><th>Old</th><th>Node</th><th>New place</th><th>Status</th></tr>'+Object.values(D.util).flat().map(q=>`<tr><td>${q[0]}</td><td>${esc(q[1])}</td><td>Same code and branch</td><td><span class="chip KEPT">kept</span></td></tr>`).join('');}
+  else{$('mapTitle').textContent='Mapping · '+st.tab;const rows=[],O=OLD[st.tab];
+    for(const [code,name] of Object.entries(O)){let where='',status='REMOVED';
+      for(const b of BR)D.weapons[st.tab][b].forEach((q,i)=>{const codes=q[2].split(' ')[0].split('+');if(codes.includes(code)){where=`${b} ${i+1} · ${q[0]}`;status=q[3];}});
+      const rm=(D.removed[st.tab]||[]).find(r=>r[0]===code);if(rm)where='Refunded: '+rm[2];
+      rows.push(`<tr><td>${code}</td><td>${esc(name)}</td><td>${esc(where)}</td><td><span class="chip ${status}">${status.toLowerCase()}</span></td></tr>`);}
+    for(const b of BR)D.weapons[st.tab][b].forEach((q,i)=>{if(q[3]==='NEW')rows.push(`<tr><td>—</td><td>—</td><td>${b} ${i+1} · ${esc(q[0])}</td><td><span class="chip NEW">new</span></td></tr>`);});
+    rows.push(`<tr><td>—</td><td>—</td><td>Root · NVN activation; Capstone · ${esc(D.weapons[st.tab].cap[0])}</td><td><span class="chip NEW">new</span></td></tr>`);
+    mt.innerHTML='<tr><th>Old</th><th>Node</th><th>New place</th><th>Status</th></tr>'+rows.join('');}
+  for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-pressed',b.dataset.tab===st.tab);
+  for(const b of document.querySelectorAll('[data-gate]'))b.setAttribute('aria-pressed',+b.dataset.gate===st.gate);
+  for(const b of document.querySelectorAll('[data-ovr]'))b.setAttribute('aria-pressed',b.dataset.ovr===st.ovr);
+  $('gateGrp').hidden=util;$('ovrGrp').hidden=!util;
+}
+function refund(id){st.owned.delete(id);let changed=true;while(changed){changed=false;for(const w of [...WEAP,'UTILITY'])for(const n of (w==='UTILITY'?utilNodes():weaponNodes(w)))if(st.owned.has(n.id)&&!reqMet(n)){st.owned.delete(n.id);changed=true;}}}
+$('tabs').innerHTML=WEAP.map(w=>`<button type="button" data-tab="${w}">${w}</button>`).join('')+`<button type="button" class="util" data-tab="UTILITY">Utility</button>`;
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.tab=b.dataset.tab;st.sel=null;render();};
+document.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.gate){st.gate=+b.dataset.gate;refund('__none');}if(b.dataset.ovr){st.ovr=b.dataset.ovr;for(const id of [...st.owned])if(id.startsWith('u.'))st.owned.delete(id);}render();};
+$('svg').addEventListener('click',e=>{const g=e.target.closest('.n');if(!g)return;st.sel=g.dataset.id;render();});
+$('svg').addEventListener('keydown',e=>{const g=e.target.closest('.n');if(!g||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();const id=g.dataset.id;if(st.sel===id){const n=nodes().find(q=>q.id===id),S=state(n);if(S==='ready')st.owned.add(id);else if(S==='owned')refund(id);}st.sel=id;render();const again=document.querySelector(`.n[data-id="${CSS.escape(id)}"]`);again&&again.focus();});
+$('budget').oninput=e=>{st.budget=Math.max(0,+e.target.value||0);render();};
+$('reset').onclick=()=>{st.owned.clear();render();};
+// example state: BMR root + PWR branch owned, so the first view shows a path in progress
+['BMR.root','BMR.PWR1','BMR.PWR2','BMR.PWR3'].forEach(id=>st.owned.add(id));
+render();
+</script>

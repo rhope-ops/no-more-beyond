@@ -452,6 +452,16 @@ Roll only among ordinary qualities at or above the authored minimum, retaining t
 
 Full node roster: Appendix A. Values are initial and subject to the balance pass (O-12).
 
+### T24 tree overhaul [PROPOSED — awaiting Tyler; decisions D13–D19 in `docs/tasks/master-plan.md`]
+Tyler, Nov 4: every weapon's tree is a pyramid of three branches meeting at an Omniversal-tier capstone; a separate utility tree unlocks OVR. Preview: `previews/node-tree-t24.html`. On approval this replaces the two-route rules above and Appendix A's legacy roster; until then the [BUILT] tree above stays authoritative.
+> * **Weapon pyramid (per weapon, 14 nodes):** root = the weapon's NVN activation (keeps the [APPROVED] first-node rule; SLC's root turns DSH into SLC). Three branches rise from the root: **PWR / GEN / AUX** (answers O-15's "do routes follow PWR / GEN / AUX": yes, with the same weapon-specific assignments as §5). Each branch is a chain of four nodes; tier 1 needs the root, each later tier needs the one below; tier 4 is the branch mastery. The capstone needs the three masteries (D13: or any two). One rank per node.
+> * **Capstone:** a permanent, run-defining effect on that weapon, active from the start of every run once bought. Distinct from in-run Mythic and Omniversal cards, which stay drafted per run with their card prerequisites (§5). Six candidates in Appendix A (D16).
+> * **Costs [PROVISIONAL; income sized by T26]:** root 6, tiers 4 / 8 / 14 / 24, capstone 60. One branch 50; root + all branches + capstone 216 per weapon (166 with the 2-of-3 gate), 1,296 for six weapons. Today: 110 per weapon (both routes + apex), 660 for six.
+> * **Utility tree:** its own tab beside the weapons. Drafting (D1–D6), Survival (S1–S6) and Collection (C1–C6) keep their codes, effects, costs, ranks and links (each is already a 3-foundation → 2-specialization → cap pyramid). OVR's unlock node sits in this tree (D14 placement, D15 node vs §7 in-run card). When OVR is not the capstone, the utility capstone is **Second Wind** (once per run, lethal damage leaves 1 VIT and 2 s of immunity; 60, needs D6, S6, C6). NVN start/recovery nodes are candidates only (D18), not in the proposed tree.
+> * **Mapping:** of 78 legacy weapon nodes, 75 keep their effect or are merged/remapped into a slot; 3 are removed as deprecated-Automation effects (SWP B3, SWP B6, DRN B5); the old apex effects become branch masteries (BMR Ricochet Lattice, SLC Return Vector, DRN Convergent Orbit → GEN 4; SWP Ion Trace → PWR 4 Scorch Trace; NAM Tidal Wake, CLR Pressure Lance → PWR 4). Merges sum the old values. SWP, NAM and DRN entries are remapped to the redesigned weapons (§6). New nodes (no legacy source) are flagged in Appendix A (D17). Per-weapon mapping table: Appendix A and the preview.
+> * **Saves (D19):** weapon-tree investment is refunded in full (actual Echoes spent, including extra ranks) because nearly every node moves; utility nodes are untouched. Existing saves get SLC's activation root free (keeps Q47: existing saves retain SLC access). Today every run has OVR, so existing saves would also get the OVR node free unless Tyler says otherwise.
+> * **Still HELD:** the discovery Echo guarantee (Q45/Q48), exact node values (balance pass, O-12), Echo income (T26). This proposal answers the tree-shape and OVR-gate part of PR #20's held "permanent progression architecture".
+
 ## 10. World and Needles [BUILT]
 ### The Enclosing Machine
 The arena is a very large enclosed circle. At first it looks natural: barren, dark, decaying lunar ground (the Ashen relic tile: cratered basalt grey with rimmed craters and scattered boulders). As the camera pulls back, repeating plates, channels and immense ring geometry reveal an alien construction. Art direction fuses the Ashen Relic and Obsidian Array looks.
@@ -935,3 +945,117 @@ Each weapon: two routes (A and B) and one shared apex (P). A1 to A3 and B1 to B3
 | C5 | Crystal Transit | +20% pickup travel speed |
 | C6 | Collection Pulse | Every 30 s, attract all EXP and NVN on the field |
 
+### T24 proposed roster [PROPOSED — awaiting Tyler]
+Replaces the legacy tables above on approval (§9 "T24 tree overhaul"). Slots: Root, PWR1–4, GEN1–4, AUX1–4 (4 = mastery), Capstone. "From" cites the legacy code; merged values are the sums of the old nodes; "new" nodes have no legacy source and need Tyler's approval (D17). Utility nodes are unchanged.
+
+### BMR [PROPOSED]
+| Slot | Node | Effect | From |
+| :---- | :---- | :---- | :---- |
+| Root | NVN Activation | Unlocks BMR's NVN-enabled form (§6 BMR NVN/fan refinements, O-41). | new |
+| PWR1 | Dense Rounds | +15% BMR damage | A1 |
+| PWR2 | Broad Rounds | +25% projectile width | B2+B4 merged |
+| PWR3 | Impact Mass | +15% BMR damage | A4 |
+| PWR4 | Penetrator | +20% damage on hits after the first pierce | A6 |
+| GEN1 | Cycle Rate | -5% firing interval | B3 |
+| GEN2 | Piercing Thought | +1 pierce (stacks with milestones) | A3 |
+| GEN3 | Rapid Cycling | -5% firing interval | B5 |
+| GEN4 | Ricochet Lattice | After exhausting pierce, an original round ricochets once to a nearby enemy for 35% damage. Short Division children cannot ricochet. | P |
+| AUX1 | Long Barrel | +15% travel range | B1 |
+| AUX2 | Muzzle Energy | +15% projectile speed | A2 |
+| AUX3 | Throughput | +10% projectile speed | A5 |
+| AUX4 | Extended Ballistics | +20% travel range | B6 |
+| Capstone | Materiel Breach | A round that has exhausted its pierce keeps flying to its full range at 50% damage, hitting each enemy at most once. Short Division children and ricochets are excluded. | new |
+
+### SLC [PROPOSED]
+| Slot | Node | Effect | From |
+| :---- | :---- | :---- | :---- |
+| Root | NVN Activation | DSH becomes SLC (§6 SLC/DSH, O-41). Existing saves own it free. | new |
+| PWR1 | Arrival Force | +15% explosion damage | A1 |
+| PWR2 | Blast Envelope | +20% explosion radius | A2+A5 merged |
+| PWR3 | Cutting Edge | +35% route damage | A3+B6 merged |
+| PWR4 | Terminal Force | +35% explosion damage | A4+A6 merged |
+| GEN1 | Long Vector | +10% travel range | B1 |
+| GEN2 | Wider Cut | +10% route width | B3 |
+| GEN3 | Far Reach | +15% travel range | B4 |
+| GEN4 | Return Vector | After arriving, briefly offers a free return along the same route for 25% route damage. No explosion, refunds or Legion. Obeys ring and Interdict. | P |
+| AUX1 | Quick Recovery | -5% charge cooldown | B2 |
+| AUX2 | Lean Vector | -10% SLC NVN cost | new |
+| AUX3 | Recovery Rate | -5% charge cooldown | B5 |
+| AUX4 | Phase Arrival | 0.4 s damage immunity after each arrival | new |
+| Capstone | Vector Seam | Each arrival leaves its route as a seam for 2 s. An enemy crossing a seam takes 50% route damage, once per seam. At most 3 seams exist; the oldest is replaced. | new |
+
+### SWP [PROPOSED]
+| Slot | Node | Effect | From |
+| :---- | :---- | :---- | :---- |
+| Root | NVN Activation | Unlocks enhanced SWP (D11/T27: 25 NVN, ×2 explosions; held until T24). | new |
+| PWR1 | Warhead | +15% missile damage | A1 Beam Energy remapped |
+| PWR2 | Blast Shaping | +10% missile blast radius | B2 Orbital Yield remapped |
+| PWR3 | Focused Warhead | +35% missile damage | A4+A6 merged |
+| PWR4 | Scorch Trace | Each impact leaves burning ground for 1 s totaling 15% damage. Recasts refresh rather than stack. | P Ion Trace remapped |
+| GEN1 | Fast Alignment | -5% cooldown | A2 |
+| GEN2 | Long Meridian | +25% cast range | A3+B1 merged |
+| GEN3 | Rapid Retargeting | -5% cooldown | A5 |
+| GEN4 | Second Rack | +4 missiles per salvo | new |
+| AUX1 | Fast Return | -10% missile return time | new |
+| AUX2 | Far Incision | +15% maximum footprint radius | B4 remapped |
+| AUX3 | Support Yield | -10% SWP NVN cost | B5 remapped |
+| AUX4 | Wide Bracket | +20% maximum footprint radius | new |
+| Capstone | Cluster Warheads | Each missile impact scatters 3 bomblets inside its blast radius, each 25% damage with blast 6. Bomblets share the missile pool and shot limit. | new |
+
+Removed (refunded): B3 Aligned Support (tied to deprecated Automation); B6 Sustained Output (manual + automatic damage; Automation deprecated).
+
+### NAM [PROPOSED]
+| Slot | Node | Effect | From |
+| :---- | :---- | :---- | :---- |
+| Root | NVN Activation | Unlocks NAM's NVN-enhanced form: siphon and fuel-scaled explosion (§6 NAM, O-37). | new |
+| PWR1 | Collapse Force | +15% explosion damage | A1 |
+| PWR2 | Core Pressure | +35% explosion damage | A4+A6 merged |
+| PWR3 | Dense Core | +20% fuel-to-damage scaling | A2+A5 remapped |
+| PWR4 | Tidal Wake | The explosion emits a shockwave reaching 25% past the pull radius for 20% explosion damage. | P remapped |
+| GEN1 | Pull Field | +10% pull radius | B1 Capture Field remapped |
+| GEN2 | Persistent Pull | +0.15 s pull duration | B3 |
+| GEN3 | Expanded Horizon | +10% pull radius | B4 remapped |
+| GEN4 | Deep Siphon | +15% siphon rate | B6 Deep Capture remapped |
+| AUX1 | Quick Deployment | -5% cooldown | A3 |
+| AUX2 | Long Throw | +15% throw range | B2 |
+| AUX3 | Support Recovery | -5% cooldown | B5 remapped |
+| AUX4 | Clean Burn | -10% NAM NVN cost | new |
+| Capstone | Event Horizon | After the explosion, the core keeps pulling for 2 s at 50% strength (no damage, no siphon). Outside OVR rules unchanged. | new |
+
+### DRN [PROPOSED]
+| Slot | Node | Effect | From |
+| :---- | :---- | :---- | :---- |
+| Root | NVN Activation | Unlocks DRN's NVN-enabled active perimeter (§6 DRN, O-41). | new |
+| PWR1 | Sniper Energy | +15% sniper damage | A1 |
+| PWR2 | Wall Energy | +15% perimeter laser damage | B1 |
+| PWR3 | Heavy Payload | +15% sniper and laser damage | A4+B4 merged |
+| PWR4 | Longshot Array | +20% sniper and laser damage | A6+B6 merged |
+| GEN1 | Quick Shot | -5% sniper interval | A3 |
+| GEN2 | Orbit Radius | +10% perimeter radius | B2 |
+| GEN3 | Rapid Acquisition | -5% sniper interval | A5 |
+| GEN4 | Convergent Orbit | When the perimeter ends, drones sweep inward for one closing pulse at 35% damage. Once per activation. | P |
+| AUX1 | Long Sight | +15% sniper search range | A2 |
+| AUX2 | Deploy Again | -5% perimeter cooldown | B3 |
+| AUX3 | Low Drain | -10% perimeter NVN drain | new |
+| AUX4 | Persistent Array | +15% perimeter duration | new |
+| Capstone | Kill Box | While the active perimeter is up, enemies inside it take +25% damage from every weapon. | new |
+
+Removed (refunded): B5 Micro Energy (micro-drone ring is deprecated Automation).
+
+### CLR [PROPOSED]
+| Slot | Node | Effect | From |
+| :---- | :---- | :---- | :---- |
+| Root | NVN Activation | Unlocks CLR's NVN-enabled form (destroys external NVN, §6 CLR, O-41). | new |
+| PWR1 | Rupture Energy | +15% damage | A1 |
+| PWR2 | Release Energy | +10% damage | B3 |
+| PWR3 | Pressure Gain | +35% damage | A4+A6 merged |
+| PWR4 | Pressure Lance | A full-charge cast also fires a narrow lance 25% past the fan reach for 25% damage. | P |
+| GEN1 | Long Rupture | +15% reach | B1 |
+| GEN2 | Wide Rupture | +10% fan angle | B2 |
+| GEN3 | Far Rupture | +15% reach | B4 |
+| GEN4 | Broad Front | +10% fan angle and +10% reach | B5 remapped |
+| AUX1 | Ready Rupture | -5% cooldown (not charge time) | A3 |
+| AUX2 | Shield Pressure | +15% shield-fracture pressure | A2 |
+| AUX3 | Fracture Gain | +15% shield-fracture pressure | A5 |
+| AUX4 | Projection Mastery | +20% damage to shielded enemies | B6 remapped |
+| Capstone | Overpressure | A shield broken by CLR stays broken for 3 s, and its enemy takes +30% damage from every weapon for those 3 s. | new |
