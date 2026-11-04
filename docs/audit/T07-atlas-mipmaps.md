@@ -1,6 +1,8 @@
 # T07 zoom aliasing: bounded atlas mipmaps
 
-Branch `gpt/T07-atlas-mipmaps`, main/equivalence reference `412285d`.
+Branch `gpt/T07-atlas-mipmaps`, created from main `412285d`; updated through
+`d56daa6` (SLC timer follow-up). Before/after renderer and performance samples
+use `412285d`; the later main change only affects the HUD, hidden in atlas shots.
 
 The old upload in `fidelity.js` minified with LINEAR and a two-pixel transparent
 gutter. It had no mip chain. The new upload uses LINEAR_MIPMAP_LINEAR, generates
@@ -93,3 +95,11 @@ at the same viewport/DPR/zoom with Shift+3 (BMR), keep the tab foreground, retai
 GPU samples/disjoint counts and CPU timings, and inspect the four zoom steps.
 Use T04's validity fixes when available. If the native increase persists, return
 a renderer fix brief before merge/deploy. No game version bump or deploy here.
+
+## Latest-main integration
+
+Merged `d56daa6` normally. Post-merge smoke PASS (SLC RDY readout included).
+Basic equivalence vs `d56daa6`: EQUIVALENT (`044828a6cb938da1`); draw
+equivalence: EQUIVALENT (`0733433d47101758`, one observation per tree). Performance samples remain the
+pre-integration renderer comparison above; no claim that the HUD follow-up
+resolves the software GPU increase.
