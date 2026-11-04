@@ -4,7 +4,8 @@ const GAME = {
   weaponLabels:{BLK:'BMR'}, // player-facing names where an internal key differs (BMR = Block Materiel Rifle; internal id stays BLK until a save migration)
   // Tactical Neon HUD (hud-ring.js; docs/art-style.md §5a/§5b). Ring angles are ground degrees; R/w in ground units at ring.zoom (fixed on screen at every camera zoom).
   // The OVR bubble radius = bubbleRatio x the ring's on-screen radius, centred on the ring (art-style §9a: 66 vs 44).
-  hud:{ring:{R:44,w:2.6,zoom:1.6,levelTextGap:12,V:[-100,0],N:[90,190],O:[25,65],L:[-160,-112],S:[-26,-4]},bubbleRatio:1.5,notices:{life:3,step:13,rightStart:23,leftStart:37},critical:{life:3.6,hold:1.5},damageArc:{life:1.1,gap:11,span:16,width:2.4},
+  hud:{ring:{R:44,w:2.6,zoom:1.6,levelTextGap:12,slcGap:6.6,slcTextGap:12.5, // slcGap/slcTextGap: SLC charge track and its label, ground units outside VIT's centre line (reference art-style.html: 4.2 / 9; T11 widened so the track clears VIT's ticks)
+   V:[-100,0],N:[90,190],O:[25,65],L:[-160,-112],S:[-26,-4]},bubbleRatio:1.5,notices:{life:3,step:13,rightStart:23,leftStart:37},critical:{life:3.6,hold:1.5},damageArc:{life:1.1,gap:11,span:16,width:2.4},
     phases:[[0,'CONTACT'],[240,'ENCIRCLEMENT'],[480,'REVELATION'],[720,'DISCHARGE']]},
   enclosure:{nick:'The Enclosing Machine',radius:1280,wall:1380,revealAt:720,auraLimit:8,auraCell:256,shadowBudget:28,numberBudget:64},
   compoundDraft:{families:['PWR','Multiplicity','Precision','Vitality','Plating','Mobility','Assimilation','Precognition'],weaponVariants:16,sharedVariants:5,hybrids:4,mythics:6,legendaries:12,affinityPerCard:.2,affinityMaximum:3},
@@ -20,7 +21,8 @@ const GAME = {
    densityPerShot:10,densityHighPass:320, // BMR/hit density: level / sqrt(1 + rate/10); bus high-pass 60 Hz -> 380 Hz as fire rate climbs
    namFullSize:40}, // NVN siphoned for the largest NAM detonation sound
   // Music signals (system-music.js -> named modifier curves in each manifest). Inputs are normalized 0..1.
-  music:{decodeConcurrency:1, // decodes at a time; 1 keeps a core free for the game (2-core: load spikes 467-733 -> 117-217 ms)
+  music:{aggressionRelease:40, // s for music intensity to fall the full 0..1 range after gameplay aggression drops; rises follow at once
+    decodeConcurrency:1, // decodes at a time; 1 keeps a core free for the game (2-core: load spikes 467-733 -> 117-217 ms)
    killBurstFull:30,killBurstDecay:1.6, // kills/s that reads as a full burst; seconds for the burst to fall to 37%
    elitesFull:4,eliteSpawnHold:5, // elites alive for a full 'elites' signal; seconds an elite spawn holds 'elite-spawn' high
    bossApproachAt:890, // run seconds when the boss score fades in: 14:50, the DELEGATION: NULL alert (Tyler, Nov 2)
@@ -45,7 +47,7 @@ const GAME = {
     // Live enemy overlays: rank ring (Prime), Hierarch eye-halo by links, external NVN glow, NVN shield outline. Budgets bound the per-frame cost.
     states:Object.assign({s1:1.12,s2:1.25,s3:1.4,outerGap:0.2,outerAlpha:0.6,ringAlpha:0.8,ringTicks2:12,ringSpeed2:0.35,ringTicks3:24,ringSpeed3:0.7,flareLen:0.4,flareGlow:0.2,core:1,motes:7,moteSpeed:0.6,dotZoom:4,shieldCol:'#2f7bff',shell:0.85,shellGap:0.14,haloSize:1.05,haloLift:0.32,hgBase:0.35,hgPer:0.055,hgSize:0.025,hgPulse:0.4,hgRate:0.02,haloGlow:0.45},{overlayBudget:96,dotBudget:600})},
   // Weapon presentation (Visual Tuner v1 defaults). Drawing only; gameplay values stay in GAME.abilities.
-  fx:{clr:{angle:32,charge:1,ticks:1,ladder:2.4,minor:20,markLen:11,flash:0.9,carry:0.8,vapor:14,glow:0.65,life:0.45},nam:{radius:95,swirl:2.2,motes:90,edgeGlow:0.75,edgeW:0.16,ripples:3,rippleSpeed:0.9,teeth:26,arcs:0.75,blast:120,shards:18,flash:0.8,glow:0.55},chrono:{desat:0.45,cool:0.22,vignette:0.45,ringR:46,ringTicks:60,ringAlpha:0.55,trail:0.5,ease:0.12}},
+  fx:{ovr:{echoes:3,spread:0.025,desat:0.55,freeze:0.35},slc:{shimmer:0.6,width:5,after:5,glow:0.5},drn:{hover:8,linkW:1.6,linkHue:0.35,shimmer:0.5,glow:0.35},bmr:{len:9,width:2,core:0.6,trail:26,glow:0.35,glowLimit:120},clr:{angle:32,charge:1,ticks:1,ladder:2.4,minor:20,markLen:11,flash:0.9,carry:0.8,vapor:14,glow:0.65,life:0.45},nam:{radius:95,swirl:2.2,motes:90,edgeGlow:0.75,edgeW:0.16,ripples:3,rippleSpeed:0.9,teeth:26,arcs:0.75,blast:120,shards:18,flash:0.8,glow:0.55},chrono:{desat:0.45,cool:0.22,vignette:0.45,ringR:46,ringTicks:60,ringAlpha:0.55,trail:0.5,ease:0.12}},
   // Level terrain (design §10, O-51): hybrid no-repeat construction, one biome for now (Tyler: Claude's pick). zoomNear/zoomFar map camera zoom to the machinery reveal.
   terrain:{biome:'volcanic',zoomNear:1.2,zoomFar:.42,chunkLimit:64,bakesPerFrame:1,warmRadius:520,nearZoom:.55,seam:.6,volcanic:{low:'#312e2b',high:'#5e5953',variation:0.75,grit:0.5,ash:'#9a9690',crustCover:0.55,crack:2.6,sulfur:8,sulfurCol:'#b9ae6a',ember:'#b2522c',emberGlow:0.32,emberCover:0.35,macroA:'#141210',macroB:'#8d8780',macro:0.34,flows:5,cones:6,coneSize:1,pits:4,fissures:6,mach:'#4f4b48',hexSeam:0.35,machBase:0.05,machZoom:0.5,machRun:0.28,machMax:0.72,edge:'#4a4440',edgeOrganic:0.75,edgeGlow:0.18,haze:0.05,hazeCol:'#6b5f58',seed:11}},
   progression:{xpModel:'kill-earned',killReward:{base:.18,atEnd:.32},
@@ -292,8 +294,10 @@ GAME.response={
  ovr:{damage:140,innerRatio:.88,outerRatio:1.12}
 };
 
-// Normal door timing approved; boss/Mega holds and retraction are provisional ominous variants (O-36).
-GAME.spires.doors={normal:{split:.2,hold:0,retract:.5},boss:{split:.45,hold:.4,retract:.9},mega:{split:.8,hold:.6,retract:1.4},exitDuration:.65};
+// Normal door timing: Tuner T17 (Tyler, Nov 4, option a): seam slices .45 s, holds .2 s, doors retract .5 s. Boss/Mega are provisional ominous variants (O-36).
+GAME.spires.doors={normal:{split:.45,hold:.2,retract:.5},boss:{split:.45,hold:.4,retract:.9},mega:{split:.8,hold:.6,retract:1.4},exitDuration:.65};
+// Needle emergence look (Visual Tuner fx-needle, T17): smoke puffs and debris chips at the base while rising only; seam glow on the arch; shake while rising. budget = smoke+chip draws per frame across all Needles.
+GAME.art.needle={smoke:30,smokeSize:1.8,smokeLife:1.3,smokeAlpha:.7,debris:12,debrisKick:1,seamGlow:.6,shake:.35,budget:160};
 
 // Boss attack geometry is shared by damage and warnings. Existing defaults, not balance changes.
 GAME.bossCombat={initialDelay:2,spawnX:80,spawnY:65,emergeSeconds:2.4,noticeSeconds:2.5,crownShield:2.2,shield:1.5,initialShieldLastHit:-20,

@@ -6,13 +6,13 @@ function resetRelicLoot(){
  resetRelicLootAfterSiege();
 }
 
-const RELIC={startZoom:2.35,lootLimit:768,lootCell:16,mergeCell:64,crawlerBudget:128,spireDebrisBudget:36};
+const RELIC={startZoom:2.35,lootLimit:768,lootCell:16,mergeCell:64,crawlerBudget:128};
 const relicArt={},relicLootGrid=new Map(),relicCrawlers=[];
 const relicMuzzles=[[243.85,105.54],[238.58,115.82],[146.81,128.64],[90.24,141.32],[12.45,83.92],[43.23,58],[42.05,65.71],[223.47,41.89]];
 const relicZoomCounts=[0,1000,3500,8500,17000,26000,30000],relicZoomLevels=[2.35,1.75,1.25,.92,.67,.49,.42],relicZoomTimes=[0,75,165,300,450,630,720];
 const relicLootColors=['#b0d9c5','#73d9e7','#75a9e4','#bd9de1','#e8c68c','#edf4d8'];
 let relicFallbackPilot=null,relicRenderFrame=0;
-let relicReady=false,relicArtApplied=false,relicGlow=null,relicHole=null,relicAbsorb=0,relicMergeSerial=0,relicHUDAt=-1,relicDebrisLeft=36;
+let relicReady=false,relicArtApplied=false,relicGlow=null,relicHole=null,relicAbsorb=0,relicMergeSerial=0,relicHUDAt=-1;
 const relicMuzzlePose={x:0,y:0,sx:0,sy:0,dir:0};
 
 function relicCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
@@ -286,7 +286,7 @@ function updatePressureAfterRelic(dt){relicAbsorb=Math.max(0,relicAbsorb-dt);if(
   for(let i=relicCrawlers.length-1;i>=0;i--){const e=relicCrawlers[i];if(e.hp<=0||e.emerge<=0||!e.hive||e.hive.destroyed){e.relicCrawlTracked=false;relicCrawlers[i]=relicCrawlers.at(-1);relicCrawlers.pop();}}}
 
 /* draw() steps from this module (formerly a wrapper layer); called in order by draw(). */
-function drawBeforeRelic(){relicDebrisLeft=RELIC.spireDebrisBudget;relicRenderFrame++;}
+function drawBeforeRelic(){relicRenderFrame++;}
 
 /* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */
 function makeEnemyAfterRelic(e,boss,source){e.nabOriginX=e.nabOriginY=undefined;if(e.emerge>0&&!e.relicCrawlTracked){e.relicCrawlTracked=true;relicCrawlers.push(e);}}
