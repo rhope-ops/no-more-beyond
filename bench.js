@@ -1,8 +1,9 @@
 /* Repeatable performance benchmark. Inert unless the URL hash starts with #bench.
    #bench            run every scenario
    #bench=bmr-4000   run one scenario (ids below)
+   &zoom=0.42        optional camera zoom override (default: the game's own zoom ladder for the scenario's population)
    Shift+B / Shift+1..4  same, from the keyboard (for hosts where the address can't be edited)
-   Results: on-screen panel, console table, and window.NMB_BENCH (JSON).
+   Results: on-screen panel (COPY RESULTS button), console table, and window.NMB_BENCH (JSON).
    Seeded randomness keeps runs comparable. Absolute FPS depends on the device;
    compare runs on the same machine and browser only. */
 (function () {
@@ -37,21 +38,65 @@
   ];
   for(const code of ['BLK','SLC','SWP','NAM','DRN','CLR'])SCENARIOS.push({id:'arsenal-no-'+code.toLowerCase(),enemies:4000,fire:true,arsenal:true,excluded:code,label:'4,000 probes, all weapons minus '+(code==='BLK'?'BMR':code)});
   const WARMUP = 3, MEASURE = 15; // seconds
-  const pick = hash.split('=')[1];
-  const wanted = pick ? decodeURIComponent(pick).trim() : '';
+  // Measuring starts after WARMUP and once terrain has gone SETTLE seconds without a chunk bake (a zoomed-out view needs
+  // more chunks than the load-time warm-up bakes; bakes inside the window inflate draw). Gives up waiting after SETTLE_MAX.
+  const SETTLE = 1, SETTLE_MAX = 15;
+  const bakes = () => (typeof TERRAIN !== 'undefined' && TERRAIN.stats?.()?.bakes) || 0;
+  const params = new URLSearchParams(hash.slice(1));
+  const wanted = (params.get('bench') || '').trim();
+  const zoomOverride = +params.get('zoom') || 0;
+  // Camera: the zoom the game itself reaches at this population (relic.js ladder, time gate ignored), so the bench
+  // draws what a player sees with that many probes. Before v54 the bench stayed at the start zoom (2.35).
+  function zoomFor(s) {
+    if (zoomOverride > 0) return zoomOverride;
+    if (typeof relicZoomCounts === 'undefined') return 1;
+    let z = relicZoomLevels[0];
+    for (let i = 1; i < relicZoomCounts.length; i++) if (s.enemies >= relicZoomCounts[i]) z = relicZoomLevels[i];
+    return z;
+  }
+  function holdZoom(z) {
+    if (cameraZoom !== z) floorDirty = true;
+    cameraZoom = cameraTarget = z;
+    if (typeof pressureCamera !== 'undefined') pressureCamera = z;
+  }
   const queue = wanted ? SCENARIOS.filter(s => s.id === wanted) : SCENARIOS.slice();
   if (!queue.length) queue.push(...SCENARIOS); // unknown id: run them all rather than nothing
   const results = [];
-  let panel;
+  let panel, panelText;
 
   function show(text) {
     if (!panel) {
-      panel = document.createElement('pre');
+      panel = document.createElement('div');
       panel.id = 'bench-panel';
-      panel.style.cssText = 'position:fixed;left:8px;top:8px;z-index:9999;margin:0;padding:10px 12px;background:#06131acc;color:#bfe9df;font:12px/1.45 monospace;border:1px solid #3c6b66;max-width:92vw;white-space:pre-wrap;pointer-events:none';
+      panel.style.cssText = 'position:fixed;left:8px;top:8px;z-index:9999;padding:10px 12px;background:#06131acc;color:#bfe9df;font:12px/1.45 monospace;border:1px solid #3c6b66;max-width:92vw;pointer-events:none';
+      panelText = document.createElement('pre');
+      panelText.style.cssText = 'margin:0;white-space:pre-wrap;font:inherit';
+      panel.append(panelText);
       document.body.append(panel);
     }
-    panel.textContent = text;
+    panelText.textContent = text;
+  }
+
+  // Copy: Clipboard API first; hosts that block it (e.g. some iframes) fall back to a selected textarea + execCommand.
+  function copyText(text) {
+    const fallback = () => {
+      const t = document.createElement('textarea');
+      t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.append(t); t.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch {}
+      t.remove(); return ok;
+    };
+    if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text).then(() => true, fallback);
+    return Promise.resolve(fallback());
+  }
+
+  function addCopyButton(text) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'COPY RESULTS';
+    b.style.cssText = 'margin-top:8px;padding:5px 10px;background:transparent;color:#41e6ff;border:1px solid #41e6ff;font:600 11px/1 monospace;letter-spacing:.12em;cursor:pointer;pointer-events:auto';
+    b.onclick = e => { e.stopPropagation(); copyText(text).then(ok => { b.textContent = ok ? 'COPIED' : 'COPY FAILED · SELECT THE TEXT'; if (!ok) panelText.style.userSelect = 'text'; setTimeout(() => { b.textContent = 'COPY RESULTS'; }, 1800); }); };
+    panel.style.pointerEvents = 'auto'; panelText.style.userSelect = 'text';
+    panel.append(b);
   }
 
   function percentile(sorted, q) { return sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))]; }
@@ -77,6 +122,7 @@
       Object.assign(e, { hp: 1e9, maxHp: 1e9 });
     }
     if (typeof rebuildEnemyGrid === 'function') rebuildEnemyGrid();
+    s.zoom = zoomFor(s); holdZoom(s.zoom);
     mouse.down = s.fire && s.excluded!=='BLK';
   }
 
@@ -88,6 +134,7 @@
     lastQualityChange = performance.now();                       // freeze adaptive resolution
     if (typeof swarmGovernor !== 'undefined') swarmGovernor.cosmeticsTried = true; // and cosmetic shedding
     if (state !== 'play') state = 'play';
+    holdZoom(s.zoom);                      // camera fixed at the scenario zoom
     const t = performance.now() / 1000;    // sweep aim in a slow circle so shots hit varied targets
     mouse.x = W / 2 + Math.cos(t * 0.8) * 220; mouse.y = H / 2 + Math.sin(t * 0.8) * 160;
     mouse.down = s.fire && s.excluded!=='BLK';
@@ -96,15 +143,20 @@
   function run(s, done) {
     setup(s);
     const frames = [], sim = [], draw = [], pop = [];
-    let measuring=false;
-    let last = performance.now(), begun = last;
+    let last = performance.now(), begun = last, measureAt = 0, lastBakes = bakes(), lastBakeAt = last, bakesAtStart = 0;
     function tick(now) {
       const elapsedS = (now - begun) / 1000, dt = now - last; last = now;
       hold(s);
-      if (elapsedS > WARMUP && !measuring) { resetFrameSpikes();resetSwarmGpuSamples(); measuring=true; }
-      if (elapsedS > WARMUP) { frames.push(dt); sim.push(perf.simMs); draw.push(perf.drawMs); pop.push(enemies.length); }
-      show(`NMB BENCH  ${s.label}\n${elapsedS < WARMUP ? 'warming up' : 'measuring'} ${Math.min(elapsedS, WARMUP + MEASURE).toFixed(1)} / ${WARMUP + MEASURE}s`);
-      if (elapsedS < WARMUP + MEASURE) return requestAnimationFrame(tick);
+      if (!measureAt) {
+        const b = bakes(); if (b !== lastBakes) { lastBakes = b; lastBakeAt = now; }
+        if (elapsedS >= WARMUP && ((now - lastBakeAt) / 1000 >= SETTLE || elapsedS >= WARMUP + SETTLE_MAX)) { resetFrameSpikes(); resetSwarmGpuSamples(); measureAt = now; bakesAtStart = b; }
+        show(`NMB BENCH  ${s.label}\nwarming up ${elapsedS.toFixed(1)}s (terrain bakes ${b})`);
+        return requestAnimationFrame(tick);
+      }
+      const measuredS = (now - measureAt) / 1000;
+      frames.push(dt); sim.push(perf.simMs); draw.push(perf.drawMs); pop.push(enemies.length);
+      show(`NMB BENCH  ${s.label}\nmeasuring ${Math.min(measuredS, MEASURE).toFixed(1)} / ${MEASURE}s`);
+      if (measuredS < MEASURE) return requestAnimationFrame(tick);
       const sorted = frames.slice().sort((a, b) => a - b), total = frames.reduce((a, b) => a + b, 0), avg = arr => arr.reduce((a, b) => a + b, 0) / arr.length;
       done({
         id: s.id, scenario: s.label,
@@ -118,7 +170,8 @@
         weapons: RING_WEAPONS.filter(k=>hasWeapon(k)), excluded: s.excluded||null,
         probes: Math.round(avg(pop)), projectiles: bullets.length + hostile.length,
         renderer: typeof gpuSwarm !== 'undefined' && gpuSwarm && !gpuSwarm.isContextLost() ? 'WebGL2' : 'Canvas',
-        quality: Math.round(qualityScale * 100),
+        quality: Math.round(qualityScale * 100), zoom: s.zoom,
+        warmupS: +((measureAt - begun) / 1000).toFixed(1), bakesInWindow: bakes() - bakesAtStart,
       });
     }
     requestAnimationFrame(tick);
@@ -136,8 +189,9 @@
     const meta = { version: GAME.version, ui: GAME.uiVersion, userAgent: navigator.userAgent, viewport: innerWidth + 'x' + innerHeight, dpr: devicePixelRatio, date: new Date().toISOString() };
     window.NMB_BENCH = { meta, results };
     console.table(results);
-    const rows = results.map(r => `${r.id.padEnd(13)} ${String(r.avgFps).padStart(6)} fps  p95 ${String(r.p95Ms).padStart(6)} ms  p99 ${String(r.p99Ms).padStart(6)} ms  sim ${r.simMs} / draw ${r.drawMs} ms  ${r.probes} probes  ${r.renderer} ${r.quality}%  GPU ${r.gpuMs==null?'n/a':r.gpuMs.toFixed(2)+' ms'}  HUD ${r.hudMs==null?'n/a':r.hudMs.toFixed(2)+' ms'}  spikes ${r.spikes.total} (sim ${r.spikes.counts.sim}, draw ${r.spikes.counts.draw}, none ${r.spikes.counts.none})`);
-    show(`NMB BENCH  v${meta.version}  ${meta.viewport} @${meta.dpr}x\n${rows.join('\n')}\n\nCompare only against runs on this device and browser.`);
+    const rows = results.map(r => `${r.id.padEnd(13)} ${String(r.avgFps).padStart(6)} fps  p95 ${String(r.p95Ms).padStart(6)} ms  p99 ${String(r.p99Ms).padStart(6)} ms  sim ${r.simMs} / draw ${r.drawMs} ms  ${r.probes} probes  ${r.renderer} ${r.quality}%  GPU ${r.gpuMs==null?'n/a':r.gpuMs.toFixed(2)+' ms'}  HUD ${r.hudMs==null?'n/a':r.hudMs.toFixed(2)+' ms'}  zoom ${r.zoom}${r.bakesInWindow ? `  ${r.bakesInWindow} TERRAIN BAKES IN WINDOW` : ''}  spikes ${r.spikes.total} (sim ${r.spikes.counts.sim}, draw ${r.spikes.counts.draw}, none ${r.spikes.counts.none})`);
+    const text = `NMB BENCH  v${meta.version}  ${meta.viewport} @${meta.dpr}x\n${rows.join('\n')}\n\nCompare only against runs on this device and browser.`;
+    show(text); addCopyButton(text);
   }
 
   // Start only after probes and terrain warm-up finish; otherwise chunk bakes land inside the measurement (v52/Block 0 finding).

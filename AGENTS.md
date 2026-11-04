@@ -101,9 +101,9 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
-Block 7 follow-up implemented/checked; `gpt/7-frame-spikes`; main `b32459e` merged normally; review candidate, no deploy/version bump.
+Block 7 follow-up implemented/checked; `gpt/7-frame-spikes`; main `6dd608c` merged normally; review candidate, no deploy/version bump.
 Done: bounded preceding-frame spikes; six minus-one arsenal scenes + optional GPU queries; cache/shared SFX options/deferred linked movement; restricted files untouched.
 Checks: smoke PASS; `b02e42c` EQUIVALENT `1db105cf94086246`; 58 response contracts, strict graph/cache oracle, spike/GPU tests PASS; twelve final canonical observations/jobs 1 valid.
 Numbers: isolated identical-state mixed CPU -21.2%; canonical mixed sim +8.6% (unresolved), draw -26.6%; BMR sim -16.9%, draw +7.6%. No full-frame/device speedup claimed.
-Evidence/review: `docs/audit/frame-spikes.md`, `frame-spikes-performance.md`, `frame-spikes-final-bench.json`; every unfavorable/prototype sample retained. Open review PR, then resume Block 1 on dependent branch.
-Renderer/HUD/readback/audio-trigger needs recorded in audit. Reusable tools promoted/registered; no terrain.js/neon-art.js/live-interface.js or GAME.art/terrain/sfx edits.
+Evidence/review: `docs/audit/frame-spikes.md`, `frame-spikes-performance.md`, `frame-spikes-final-bench.json`; every unfavorable/prototype sample retained. Review PR publication next; Block 1 is active on dependent gpt/1-controls.
+Main zoom/settling/COPY preserved; post-merge smoke and single BMR harness check PASS. Old matrix predates upstream zoom change. Renderer/HUD/readback needs in audit. Reusable tools promoted/registered; no terrain.js/neon-art.js/live-interface.js or GAME.art/terrain/sfx edits.
