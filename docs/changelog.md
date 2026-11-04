@@ -1,5 +1,9 @@
 # Design document changelog
 
+## November 3, 2026: design review Q79–84 — EXP pickup and Hierarch recovery
+
+[APPROVED — Tyler; docs only] Arena-wide Acquisition changes Magnet into a temporary +100% EXP pickup, not a permanent upgrade-wide bonus; duration/accounting/existing pickups/copy OPEN. Partner-death inheritance requires intact partner connection. Reconnection gradually rebuilds pairing shield (interruptible) and immediately restores combined intelligence. Capacity loss breaks lowest-remaining-NVN links first, distinct from random CLR-damage allocation destruction. No additional size-based NAM extraction resistance. Holds preserved; no gameplay/card/art/audio/version changes, smoke NOT RUN, PR draft. Continue Q85.
+
 ## November 3, 2026: design review Q73–78 — Surge and NVN accounting
 
 [APPROVED — Tyler; docs only] Surge halves remaining activation costs and ongoing DRN drain, including active perimeter; retain positive minimum for paid skills, exact value/rounding OPEN. Shared NAM depletion divides final fuel proportionally to extraction rates. Eligible elites/bosses regenerate siphoned external NVN, never CLR-destroyed fuel; record replenishment as generated fuel. Q76 write-in requests +100% EXP after arena-wide Acquisition instead of simple Magnet retirement; pickup-versus-upgrade scope/duration remain explicitly unresolved for Q79. All holds preserved. No gameplay/card/art/audio/version changes; smoke NOT RUN, PR draft.

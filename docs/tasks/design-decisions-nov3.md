@@ -1,27 +1,27 @@
 # Design decisions — November 3, 2026
 
 Owner: Tyler. Branch: gpt/design-decisions-nov3. Docs-only checkpoint; no game/card/editor/art/audio/deploy/version changes.
-Source: this session's numbered questions 1–78. Explicit later clarifications supersede earlier selections and assistant interpretations.
+Source: this session's numbered questions 1–84. Explicit later clarifications supersede earlier selections and assistant interpretations.
 Status: APPROVED design, not a claim of implementation. Numeric card values remain Card Editor-owned.
 
 ## Latest decisions by system
 
 ### Hierarch ownership, fusion and resource accounting (Q1–26)
 - Independent health and independent shields on the two bodies. Redistribute subordinate ownership when pairing, retaining exactly one owner per subordinate.
-- On one paired body's death, the survivor inherits all intact subordinate links, including elite units even if the survivor is ordinary. Keep inherited links over capacity; block further recruitment until below capacity. Whether inheritance survives an already-broken pair connection is not explicitly decided.
+- On one paired body's death, the survivor inherits all intact subordinate links, including elite units even if the survivor is ordinary. Keep inherited links over capacity; block further recruitment until below capacity. **[APPROVED Q80]** Inheritance requires an intact partner connection at death; a former partner does not inherit after that connection has been severed.
 - Two link types: subordinate links and the one partner connection have separate capacity limits. Initial subordinate capacity derives from elite/aggression status at spawn. External-NVN loss can lower currently supportable capacity.
 - First-time fusion requires both Hierarchs independently at >=100% intelligence before attempting it; retain prior tactical approach/commitment policies. Once experienced, a Hierarch may initiate fusion with a new partner below 100%; the newcomer also need not reach 100% (Q16C/Q26A). Do not restore the threshold for reconnection.
 - Breaking the partner connection temporarily separates the commanders and removes combined command/whole-field benefits, but NEVER cascades to intact subordinate links. Each retains its own units. Each loses pairing shield enhancement, retaining ordinary reserve-supported shielding.
-- After last disruption, a recovery delay precedes visible connection rebuilding; further disruption interrupts rebuilding. No delay/rate chosen. Fresh recruits are NOT required before experienced partners can reconnect.
+- After last disruption, a recovery delay precedes visible connection rebuilding; further disruption interrupts rebuilding. No delay/rate chosen. Fresh recruits are NOT required before experienced partners can reconnect. **[APPROVED Q81–82]** After reconnection completes, the pairing shield enhancement rebuilds gradually and continued pressure can interrupt its recovery; combined intelligence returns immediately at completed reconnection. Exact shield rebuild/interruption values remain OPEN.
 - Subordinate severance alone makes the affected surviving unit berserk: permanent damage, never re-enslaved, +100% movement speed, direct pursuit. No added health/damage bonus.
 - Links are funded from the Hierarch's finite external NVN; allocation return/extraction must conserve fuel. Elite/aggression status supports more total subordinate links.
 - NAM rapidly drains NVN per second from ANY overlapping link, including segment overlap. Sever only when that link's NVN reaches zero. Extracted allocation comes from the Hierarch's finite reserve and reduces capacity.
 - NAM explosion deals ordinary unit damage; it has NO special NVN-destruction or instant-link-severance effect. This explicitly supersedes old endpoint-only qualification and detonation clearance rules.
 - CLR directly intersecting a reachable link instantly severs it. Remaining allocated NVN returns to its Hierarch (Q17B); it can recruit new eligible units/rebuild while reserve remains. Berserk survivors cannot be reclaimed.
 - Intervening enslaved units and Ramparts absorb/diminish CLR; killing screens without reaching the Hierarch does not destroy its external NVN. If CLR reaches/damages the Hierarch, destroy random link allocations proportional to actual shield/hull damage; exhausted allocations sever. Coefficients/random sampling remain OPEN.
-- Capacity loss below active subordinate count immediately breaks excess links. This is NOT a consequence of partner-link breakage; do not invent a cascade. Selection specifics beyond random damaged allocations remain OPEN.
+- Capacity loss below active subordinate count immediately breaks excess links. This is NOT a consequence of partner-link breakage; do not invent a cascade. **[APPROVED Q83]** Forced excess-link severance removes the lowest remaining NVN allocations first. This capacity-loss selection is distinct from random allocation destruction caused by actual CLR damage to the Hierarch; tie-breaks remain OPEN.
 - External-NVN stat enhancements weaken smoothly as reserve falls. Reduce maximum health and clamp current health (60/100 -> 50/50); do not preserve health percentage. Shield maximum/current fall proportionally.
-- Remaining pair geometry, intelligence/shield restoration after reconnect, inheritance range/broken-pair case, finite replenishment rules, and numeric tuning remain OPEN. Earlier 1.5x combined intelligence/whole-field influence, vulnerable approach and no mandatory eligibility wait retained.
+- Pair geometry, inheritance range, shield-rebuild timing/interruption details, remaining finite replenishment details and numeric tuning remain OPEN. Q80–83 above settle broken-pair inheritance, restoration behavior and capacity-loss priority. Earlier 1.5x combined intelligence/whole-field influence, vulnerable approach and no mandatory eligibility wait retained.
 
 ### DRN and CLR controls (Q27–36)
 - Passive target order: elite with highest current health (furthest breaks ties); then ranged; then nearest ordinary enemy. Can target immune enemies; no automatic immunity detection.
@@ -85,14 +85,23 @@ Status: APPROVED design, not a claim of implementation. Numeric card values rema
 - Q73 A: Reactor Surge's 50% discount includes DRN ongoing drain, including an already-active perimeter, as well as activation fees.
 - Q74 A: multiply the remaining cost after other reductions by 0.5. An existing 20% reduction plus Surge gives 60% total reduction, not 70%.
 - Q75 A: paid skills retain a positive minimum cost; exact minimum and rounding remain OPEN. No minimum is imposed on expressly free base/passive actions by this decision.
-- Q76 write-in, verbatim: "increase experience gained by 100% once that upgrade is unlocked". Context: Magnet disposition after arena-wide Acquisition. This supersedes simply removing Magnet without a replacement benefit. Whether the +100% EXP is a replacement pickup buff or a benefit of the upgrade itself, duration, affected EXP and existing-pickup handling remain OPEN; no permanent bonus or timed value inferred. Clarify at Q79.
+- Q76 write-in, verbatim: "increase experience gained by 100% once that upgrade is unlocked". Context: Magnet disposition after arena-wide Acquisition. This supersedes simply removing Magnet without a replacement benefit. Q79 below resolves this as a temporary replacement pickup, not an upgrade-wide permanent bonus; duration, affected EXP and existing-pickup handling remain OPEN.
 - Q77 A: if two NAM cores exhaust a shared reserve, distribute final fuel proportionally to their extraction rates; no duplicate credit.
 - Q78 conditional yes: regenerating elites/bosses can recreate siphoned external NVN up to their original spawn reserve, recording it as generated fuel; CLR-destroyed NVN does NOT regenerate and reduces the recoverable ceiling. Retain existing eligibility/delays and no regeneration while siphoned; ordinary non-regenerating units gain no new regeneration.
 - These are documentation approvals, not implementation; duration/cooldown and progression holds remain.
 
+### Collection pickup and Hierarch recovery clarifications (Q79–84)
+- Q79 A: once arena-wide Acquisition unlocks, Magnet becomes a temporary +100% EXP pickup. No permanent EXP bonus is granted by the Acquisition upgrade. Buff duration, which EXP is affected, handling of existing pickups and revised copy remain OPEN.
+- Q80 A: subordinate-link inheritance on partner death requires an intact partner connection at death; a former partner gets no inheritance after severance.
+- Q81 A: pairing shield enhancement rebuilds gradually after reconnection; continued pressure can interrupt recovery. Exact rate/interruption rules remain OPEN.
+- Q82 A: combined intelligence returns immediately when reconnection completes; the already-approved recovery delay and connection rebuilding remain required.
+- Q83 A: forced capacity-loss severance removes links with the lowest remaining NVN allocation first. This does not replace the distinct random allocation destruction caused by CLR damage to the Hierarch. Equal-allocation tie-breaks remain OPEN.
+- Q84 A: NAM has no extra size-based NVN extraction resistance. Larger reserves can take longer to drain; size-based slow/displacement resistance remains.
+- All six options approved; no numeric tuning, editor values, implementation or acceptance inferred.
+
 ## Remaining work / next batch
-- Continue unresolved design questions in batches of 5–7 with 2–3 solutions + write-in/defer; resume at Q79 (Q76 scope clarification); do not repeat settled Q1–78 choices.
-- OVR collapse/front/dome numeric tuning remains OPEN; existing-held duration/cooldown normalization (do not reopen unless Tyler chooses), NVN cost/recovery balance, exact positive minimum/rounding and Q76 EXP-benefit scope; ordinary rarity offsets/repeatables; permanent progression architecture explicitly held; biome selection/gameplay; remaining learning/defense tuning.
+- Continue unresolved design questions in batches of 5–7 with 2–3 solutions + write-in/defer; resume at Q85; do not repeat settled Q1–84 choices.
+- OVR collapse/front/dome numeric tuning remains OPEN; existing-held duration/cooldown normalization (do not reopen unless Tyler chooses), NVN cost/recovery balance, exact positive minimum/rounding and temporary EXP-pickup duration/accounting/conversion; ordinary rarity offsets/repeatables; permanent progression architecture explicitly held; biome selection/gameplay; remaining learning/defense tuning.
 - Honor newer main artillery decisions (O-34 superseded): never restore old 9–12 hard cap or removed ring cap. Refresh current main before any next edits.
 - Opening alerts 40/41 suspended; music/art/Card Editor remain Claude's lane. No game/card/editor/deploy changes authorized by this docs session.
 - Inspect O-40 reconciliation, O-17, O-25 real-device work, editor-only O-07/O-08/O-46/O-47 separately; do not treat tests/editor work as unanswered design percentages.
