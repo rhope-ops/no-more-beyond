@@ -103,9 +103,9 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
-Block: docs-only design review Q1–84 (Tyler, Nov 3).
+Block: docs-only design review Q1–90 (Tyler, Nov 3).
 Branch: gpt/design-decisions-nov3; main base ecfeecf.
-Done: temporary EXP replacement pickup, intact-pair inheritance, shield/intelligence recovery, weakest-link priority, no size extraction resistance.
-Next: Q85+ collection/level-selection/aura policies; preserve all holds and newer main artillery decisions.
+Done: pickup conversion/collection-time EXP, player-selected biome/Random, distinct biome gameplay, aura reach/strongest-effect cap.
+Next: Q91+ alert routing/paired expiry/readiness edge case; specific biome hazards still need separate approval.
 Checks: static Markdown/content/ancestry only; branch-current smoke NOT RUN; PR #20 remains draft.
-Blockers: exact numeric tuning/EXP accounting/copy still OPEN; executable validation separate; local git metadata writes denied.
+Blockers: numeric tuning/aura comparison/biome specifics OPEN; executable validation separate; local git metadata writes denied.

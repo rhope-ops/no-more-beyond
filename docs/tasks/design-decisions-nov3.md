@@ -1,7 +1,7 @@
 # Design decisions — November 3, 2026
 
 Owner: Tyler. Branch: gpt/design-decisions-nov3. Docs-only checkpoint; no game/card/editor/art/audio/deploy/version changes.
-Source: this session's numbered questions 1–84. Explicit later clarifications supersede earlier selections and assistant interpretations.
+Source: this session's numbered questions 1–90. Explicit later clarifications supersede earlier selections and assistant interpretations.
 Status: APPROVED design, not a claim of implementation. Numeric card values remain Card Editor-owned.
 
 ## Latest decisions by system
@@ -66,7 +66,7 @@ Status: APPROVED design, not a claim of implementation. Numeric card values rema
 ### Needles, auras, bosses and Rampart (Q57–66)
 - Periodically reevaluate Needle's two counter-family choices, visibly announce roster change before new composition spawns. Blend investment and recent damage. Refresh cadence, weights/ties OPEN.
 - Baseline elite aura counts fixed Numeral 1/Innumeral 2/Prime 3; difficulty/aggression increase counts, no baseline +1–3 age growth. Preserve spawn-only global aggression policy. Caps/scaling/tier maps OPEN.
-- Limit simultaneous aura sources in player's vicinity, not one global cap. Vicinity geometry/count OPEN.
+- Limit simultaneous aura sources in player's vicinity, not one global cap. Q89–90 below define locality by aura reaching the player and strongest-effect suppression; exact count/comparison/ties/stability remain OPEN.
 - Bosses at 3/6/9/12 minutes, random Breaker/Crown/Weaver without consecutive repeats. Spawn on schedule even if prior boss survives, bounded ordinary capacity.
 - Indivisible has a SEPARATE reserved slot at 15:00; surviving ordinary bosses remain. Remove Watcher from intended roster/timeline, no 10-minute Watcher.
 - Q65 correction: no separate Wall enemy; use Rampart. Current source still contained separate Wall paragraph/O-40 alongside Rampart physical screening, so this is a stale-doc reconciliation, NOT proof of implemented movement collision. Preserve Rampart art/physical screen, do not invent elongated-body/new formation geometry.
@@ -85,13 +85,13 @@ Status: APPROVED design, not a claim of implementation. Numeric card values rema
 - Q73 A: Reactor Surge's 50% discount includes DRN ongoing drain, including an already-active perimeter, as well as activation fees.
 - Q74 A: multiply the remaining cost after other reductions by 0.5. An existing 20% reduction plus Surge gives 60% total reduction, not 70%.
 - Q75 A: paid skills retain a positive minimum cost; exact minimum and rounding remain OPEN. No minimum is imposed on expressly free base/passive actions by this decision.
-- Q76 write-in, verbatim: "increase experience gained by 100% once that upgrade is unlocked". Context: Magnet disposition after arena-wide Acquisition. This supersedes simply removing Magnet without a replacement benefit. Q79 below resolves this as a temporary replacement pickup, not an upgrade-wide permanent bonus; duration, affected EXP and existing-pickup handling remain OPEN.
+- Q76 write-in, verbatim: "increase experience gained by 100% once that upgrade is unlocked". Context: Magnet disposition after arena-wide Acquisition. This supersedes simply removing Magnet without a replacement benefit. Q79 below resolves this as a temporary replacement pickup, not an upgrade-wide permanent bonus; Q85–86 below resolve conversion and collection-time accounting; duration/EXP-bonus stacking/copy remain OPEN.
 - Q77 A: if two NAM cores exhaust a shared reserve, distribute final fuel proportionally to their extraction rates; no duplicate credit.
 - Q78 conditional yes: regenerating elites/bosses can recreate siphoned external NVN up to their original spawn reserve, recording it as generated fuel; CLR-destroyed NVN does NOT regenerate and reduces the recoverable ceiling. Retain existing eligibility/delays and no regeneration while siphoned; ordinary non-regenerating units gain no new regeneration.
 - These are documentation approvals, not implementation; duration/cooldown and progression holds remain.
 
 ### Collection pickup and Hierarch recovery clarifications (Q79–84)
-- Q79 A: once arena-wide Acquisition unlocks, Magnet becomes a temporary +100% EXP pickup. No permanent EXP bonus is granted by the Acquisition upgrade. Buff duration, which EXP is affected, handling of existing pickups and revised copy remain OPEN.
+- Q79 A: once arena-wide Acquisition unlocks, Magnet becomes a temporary +100% EXP pickup. No permanent EXP bonus is granted by the Acquisition upgrade. Q85–86 below resolve affected EXP and existing-pickup conversion; buff duration/EXP-bonus stacking/revised copy remain OPEN.
 - Q80 A: subordinate-link inheritance on partner death requires an intact partner connection at death; a former partner gets no inheritance after severance.
 - Q81 A: pairing shield enhancement rebuilds gradually after reconnection; continued pressure can interrupt recovery. Exact rate/interruption rules remain OPEN.
 - Q82 A: combined intelligence returns immediately when reconnection completes; the already-approved recovery delay and connection rebuilding remain required.
@@ -99,9 +99,18 @@ Status: APPROVED design, not a claim of implementation. Numeric card values rema
 - Q84 A: NAM has no extra size-based NVN extraction resistance. Larger reserves can take longer to drain; size-based slow/displacement resistance remains.
 - All six options approved; no numeric tuning, editor values, implementation or acceptance inferred.
 
+### Collection accounting, biome choice and aura cap (Q85–90)
+- Q85 A: at arena-wide Acquisition unlock, convert already-dropped Magnet pickups into the temporary +100% EXP pickup; future drops use that replacement.
+- Q86 A: double EXP collected while the buff is active, including crystals already on the ground. Do not permanently double crystals generated during the buff for collection afterward. Buff duration, interaction with other EXP bonuses and revised copy remain OPEN.
+- Q87 A: player selects the biome per run, with a Random option. Random pool/weights, availability/unlock rules and selection interface details remain OPEN.
+- Q88 B: biomes change gameplay through distinct terrain hazards or combat modifiers. EACH specific hazard/modifier requires a separate approved design; none is chosen by this answer. Visuals remain Claude-owned and unaccepted biome implementations are not implied.
+- Q89 A: count aura sources whose aura actually reaches the player toward the local source cap, rather than all nearby sources by a fixed distance.
+- Q90 A: strongest effects remain effective when too many sources qualify; suppress excess effects without deleting enemies. Source count, cross-type strength comparison, ties and stable reevaluation remain OPEN; no ranking formula selected.
+- Documentation approvals only; preserve all earlier holds, pending implementation and device-validation requirements.
+
 ## Remaining work / next batch
-- Continue unresolved design questions in batches of 5–7 with 2–3 solutions + write-in/defer; resume at Q85; do not repeat settled Q1–84 choices.
-- OVR collapse/front/dome numeric tuning remains OPEN; existing-held duration/cooldown normalization (do not reopen unless Tyler chooses), NVN cost/recovery balance, exact positive minimum/rounding and temporary EXP-pickup duration/accounting/conversion; ordinary rarity offsets/repeatables; permanent progression architecture explicitly held; biome selection/gameplay; remaining learning/defense tuning.
+- Continue unresolved design questions in batches of 5–7 with 2–3 solutions + write-in/defer; resume at Q91; do not repeat settled Q1–90 choices.
+- OVR collapse/front/dome numeric tuning remains OPEN; existing-held duration/cooldown normalization (do not reopen unless Tyler chooses), NVN cost/recovery balance, exact positive minimum/rounding and temporary EXP-pickup duration/bonus stacking/copy; ordinary rarity offsets/repeatables; permanent progression architecture explicitly held; specific separately approved biome hazards/modifiers and Random availability/weights; remaining learning/defense tuning and alert presentation.
 - Honor newer main artillery decisions (O-34 superseded): never restore old 9–12 hard cap or removed ring cap. Refresh current main before any next edits.
 - Opening alerts 40/41 suspended; music/art/Card Editor remain Claude's lane. No game/card/editor/deploy changes authorized by this docs session.
 - Inspect O-40 reconciliation, O-17, O-25 real-device work, editor-only O-07/O-08/O-46/O-47 separately; do not treat tests/editor work as unanswered design percentages.

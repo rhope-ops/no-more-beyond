@@ -1,5 +1,9 @@
 # Design document changelog
 
+## November 3, 2026: design review Q85–90 — collection, biomes and aura cap
+
+[APPROVED — Tyler; docs only] Convert existing Magnets on arena-wide Acquisition unlock; replacement buff doubles EXP collected while active, including preexisting crystals. Player selects biome with Random option. Biomes have distinct hazards/modifiers, each requiring separate approval; none invented. Local aura cap counts sources whose aura reaches player; strongest effects remain effective, excess suppressed without deleting enemies. Counts/ranking/ties/stability and numeric tuning remain OPEN. Holds preserved; no gameplay/card/art/audio/version changes, smoke NOT RUN, PR draft. Continue Q91.
+
 ## November 3, 2026: design review Q79–84 — EXP pickup and Hierarch recovery
 
 [APPROVED — Tyler; docs only] Arena-wide Acquisition changes Magnet into a temporary +100% EXP pickup, not a permanent upgrade-wide bonus; duration/accounting/existing pickups/copy OPEN. Partner-death inheritance requires intact partner connection. Reconnection gradually rebuilds pairing shield (interruptible) and immediately restores combined intelligence. Capacity loss breaks lowest-remaining-NVN links first, distinct from random CLR-damage allocation destruction. No additional size-based NAM extraction resistance. Holds preserved; no gameplay/card/art/audio/version changes, smoke NOT RUN, PR draft. Continue Q85.
