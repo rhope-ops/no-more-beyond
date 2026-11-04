@@ -50,7 +50,7 @@ function resetDrone(){entryHeard=false;const d=GAME.abilities.drone;droneLife=dr
 
 
 
-function deployDrone(){if(!hasWeapon('DRN')||state!=='play'||drop>0||p.drnCd>0)return false;drnAim=false;droneLife=drnOrbits()*GAME.abilities.drone.orbitPeriod;droneAge=droneAngle=droneTick=0;p.drnCd=p.drnCooldown;p.projectileNullUntil=time+GAME.abilities.drone.intercept.nullTime;designIntercept();sfx('drnDeploy');return true;}
+function deployDrone(){if(!hasWeapon('DRN')||state!=='play'||drop>0||p.drnCd>0)return false;drnAim=false;droneLife=drnOrbits()*GAME.abilities.drone.orbitPeriod*(1+designGain('drnPersistentArray'));droneAge=droneAngle=droneTick=0;p.drnCd=p.drnCooldown;p.projectileNullUntil=time+GAME.abilities.drone.intercept.nullTime;designIntercept();sfx('drnDeploy');return true;}
 // Reused candidate buffer for orbit damage (it ran every tick over the whole orbit area and allocated a new array each time).
 const drnScratch=[];
 

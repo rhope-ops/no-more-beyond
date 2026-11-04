@@ -104,6 +104,41 @@ DRAFT_CHECK = """() => {
     if (!eligibleUpgrades().some(u => u.ovr)) out.push('OVR card not eligible with the Overdrive root');
     else { take('overdrive'); if (!p.ovrOwned) out.push('OVR card did not grant OVR'); if (eligibleUpgrades().some(u => u.ovr)) out.push('OVR card offered twice'); if (!liveActivateOVR()) out.push('OVR did not activate after its card'); }
     meta.skills = saved; }
+  // T25b node effects (design.md Appendix A "T24 roster"): every node bought, each effect checked once.
+  { const saved = meta.skills, G = GAME.permanentNodes.gains, E = GAME.permanentNodes.effects, S = GAME.abilities.sweep, near = (a, b) => Math.abs(a - b) < 1e-6;
+    try {
+    meta.skills = Object.fromEntries(SKILLS.map(n => [n.id, n.max])); start(); drop = 0; p.loadoutChosen = true; for (const k of RING_WEAPONS) acquireWeapon(k);
+    const foe = (x, y, extra) => { const e = makeEnemy(); configureProbe(e, 0, false); Object.assign(e, {x, y, emerge: 0, hp: 1e6, maxHp: 1e6, auraMask: 0, ringAuraMask: 0, ringImmune: '', captured: false, shieldHP: 0}, extra || {}); markGridDirty(e); rebuildEnemyGrid(); return e; };
+    if (!near(nvnCost('SLC'), GAME.nevenite.costs.SLC * (1 - G.slcLeanVector))) out.push('T25b Lean Vector cost ' + nvnCost('SLC'));
+    if (!near(nvnCost('NAM'), GAME.nevenite.costs.NAM * (1 - G.namCleanBurn))) out.push('T25b Clean Burn cost ' + nvnCost('NAM'));
+    if (p.nvn > GAME.nevenite.capacity) out.push('T25b Starting Reserve over capacity ' + p.nvn);
+    p.nvn = 0; nvnUpdate(1); if (!near(p.nvn, G.utilityPassiveRecovery * 5)) out.push('T25b Passive Recovery ' + p.nvn);
+    if (!near(swpRange(), S.range * (1 + G.swpLongMeridian)) || !near(swpFootMax(), S.footMax * (1 + G.swpFarIncision + G.swpWideBracket)) || !near(swpBlast(), S.blast * (1 + G.swpBlastShaping)) || swpMissileCount() !== S.missiles + G.swpSecondRack || !near(swpReturnTime(), S.returnTime * (1 - G.swpFastReturn))) out.push('T25b SWP geometry');
+    Object.assign(swpAim, {x: p.x + 60, y: p.y, radius: S.footMin}); laser = true; laserEnergy = swpCapacity(); const fired = convergenceSweepVolley(true);
+    if (fired !== swpMissileCount()) out.push('T25b Second Rack salvo ' + fired);
+    else { const m = swpMissiles[swpMissiles.length - 1], e = foe(m.x, m.y), n0 = swpMissiles.length; swpExplosion(m);
+      if (swpMissiles.length !== n0 + E.swpClusterWarheads.count || !swpMissiles[n0].bomblet) out.push('T25b Cluster Warheads bomblets ' + (swpMissiles.length - n0));
+      if (swpScorch.length !== 1) out.push('T25b Scorch Trace zones ' + swpScorch.length);
+      const hp = e.hp; updateSwpScorch(E.swpScorchTrace.tick); if (!(e.hp < hp)) out.push('T25b Scorch Trace did not burn'); e.hp = 0; }
+    { const n = {damage: 0, siphoned: 10, perUnit: 1}; if (!near(namExplosionDamage(n), 10 * GAME.response.nam.damagePerNVN * (1 + G.namDenseCore))) out.push('T25b Dense Core ' + namExplosionDamage(n)); }
+    { const n0 = namCores.length; namEventHorizon({b: {x: p.x, y: p.y}, radius: 100, baseRadius: 100, auto: false, cycle: 0}); const h = namCores[namCores.length - 1];
+      if (namCores.length !== n0 + 1 || h.stage !== 'horizon') out.push('T25b Event Horizon core missing');
+      else { rebuildRingCores(); liveVortices = 1; const e = foe(p.x + 80, p.y), d0 = Math.hypot(e.x - p.x, e.y - p.y); applyNabPull(e, .1); if (!(Math.hypot(e.x - p.x, e.y - p.y) < d0)) out.push('T25b Event Horizon did not pull'); e.hp = 0; namCores.splice(namCores.indexOf(h), 1); ringCoreCount = -1; } }
+    droneLife = 0; p.drnCd = 0; deployDrone(); if (!near(droneLife, drnOrbits() * GAME.abilities.drone.orbitPeriod * (1 + G.drnPersistentArray))) out.push('T25b Persistent Array ' + droneLife);
+    { droneAge = 1; const inside = foe(p.x + 10, p.y), outside = foe(p.x + wallRadius() + 200, p.y);
+      if (!near(designDamageTaken(inside, 'BLK', null), 1 + E.drnKillBox.damage) || !near(designDamageTaken(outside, 'BLK', null), 1)) out.push('T25b Kill Box');
+      droneLife = 0; outside.shieldHP = 10; if (!near(designDamageTaken(outside, 'CLR', null), 1 + G.clrProjectionMastery)) out.push('T25b Projection Mastery');
+      outside.shieldHP = 0; outside.overpressureUntil = time + 1; if (!near(designDamageTaken(outside, 'BMR', null), 1 + E.clrOverpressure.damage)) out.push('T25b Overpressure'); inside.hp = outside.hp = 0; }
+    { p.sliceCharges = 1; p.designImmuneUntil = -1; slcSeams.length = 0; const x0 = p.x, y0 = p.y; dashAim = true; sliceCast();
+      if (!((p.designImmuneUntil || -1) >= time + G.slcPhaseArrival - 1e-9)) out.push('T25b Phase Arrival');
+      if (slcSeams.length !== 1) out.push('T25b Vector Seam missing'); else { const q = slcSeams[0], e = foe((q.ax + q.bx) / 2, (q.ay + q.by) / 2), hp = e.hp; updateSlcSeams(.01); const once = e.hp; updateSlcSeams(.01);
+        if (!(once < hp) || e.hp !== once) out.push('T25b Vector Seam hit ' + (hp - once) + ' then ' + (once - e.hp)); e.hp = 0; } }
+    { const b = {generation: 0, ricocheted: false, reflected: false, breach: false, damage: 10, pierce: 1}, c = {generation: 1, ricocheted: true, reflected: false, breach: false, damage: 10, pierce: 0};
+      if (!blkBreach(b) || b.pierce !== Infinity || !near(b.damage, 10 * E.blkMaterielBreach.damage) || blkBreach(c)) out.push('T25b Materiel Breach'); }
+    { p.hp = 5; p.shellHP = 0; playerDamageModel(1e4); if (p.hp !== E.utilitySecondWind.vit || !p.secondWindUsed) out.push('T25b Second Wind did not save ' + p.hp);
+      p.hp = 5; playerDamageModel(1e4); if (p.hp > 0) out.push('T25b Second Wind fired twice'); p.hp = p.max; }
+    } catch (err) { out.push('T25b check threw: ' + err.message); }
+    meta.skills = saved; start(); drop = 0; }
   return out;
 }"""
 

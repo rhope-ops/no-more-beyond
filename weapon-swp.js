@@ -7,6 +7,13 @@ const swpSalvo={age:9,n:0,lx:0,ly:0,cx:0,cy:0,h:0};
 const swpAim={x:0,y:0,radius:0,screenX:0,screenY:0,hold:false,tracking:false};
 const swpSample={x:0,y:0};
 
+// Permanent-node geometry (T25b): Long Meridian (cast range), Far Incision + Wide Bracket (max footprint),
+// Blast Shaping (blast radius), Second Rack (+missiles), Fast Return (flight time). Base values: GAME.abilities.sweep.
+function swpRange(){return GAME.abilities.sweep.range*(1+designGain('swpLongMeridian'));}
+function swpFootMax(){return GAME.abilities.sweep.footMax*(1+designGain('swpFarIncision')+designGain('swpWideBracket'));}
+function swpBlast(){return GAME.abilities.sweep.blast*(1+designGain('swpBlastShaping'));}
+function swpMissileCount(){return GAME.abilities.sweep.missiles+designGain('swpSecondRack');}
+function swpReturnTime(){return GAME.abilities.sweep.returnTime*(1-designGain('swpFastReturn'));}
 function swpBlocked(){pickupNotice='BLOCKED: SWP';pickupNoticeUntil=elapsed+2;}
 function rightDown(e){
  mouse.x=e.clientX;mouse.y=e.clientY;
@@ -17,7 +24,7 @@ function rightDown(e){
  const q=mouseWorld(e.clientX,e.clientY),S=GAME.abilities.sweep,dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
  // Only an in-arena cursor is pulled back into range. Outside selections keep
  // their real geometry, including rejection and partial-boundary waste.
- if(q.x*q.x+q.y*q.y<=RING.radius**2&&d>S.range){q.x=p.x+dx*S.range/d;q.y=p.y+dy*S.range/d;}
+ const range=swpRange();if(q.x*q.x+q.y*q.y<=RING.radius**2&&d>range){q.x=p.x+dx*range/d;q.y=p.y+dy*range/d;}
  Object.assign(swpAim,{x:q.x,y:q.y,radius:S.footMin,screenX:e.clientX,screenY:e.clientY,hold:!!meta.settings.swpHoldRelease,tracking:false});
  laser=true;mouse.down=false;lastClrClick=-10;
 }
@@ -28,11 +35,11 @@ function swpPointerMove(e){if(!laser||e.clientX===swpAim.screenX&&e.clientY===sw
 // Until the cursor first moves, the minimum stays (Q109: immediate LMB = minimum footprint).
 function swpTrackCursor(x=mouse.x,y=mouse.y){
  const S=GAME.abilities.sweep,q=mouseWorld(x,y);
- swpAim.radius=Math.max(S.footMin,Math.min(S.footMax,Math.hypot(q.x-swpAim.x,q.y-swpAim.y)));
+ swpAim.radius=Math.max(S.footMin,Math.min(swpFootMax(),Math.hypot(q.x-swpAim.x,q.y-swpAim.y)));
 }
 function rightUp(e){mouse.x=e.clientX;mouse.y=e.clientY;if(laser&&swpAim.hold&&state==='play'&&!developerPaused)convergenceSweepVolley(true);}
 function swpSides(radius){
- const S=GAME.abilities.sweep,t=(S.footMax-radius)/(S.footMax-S.footMin),steps=S.footSides;
+ const S=GAME.abilities.sweep,max=swpFootMax(),t=(max-radius)/(max-S.footMin),steps=S.footSides;
  return steps[Math.min(steps.length-1,Math.floor(Math.max(0,t)*(steps.length-1)+1e-9))];
 }
 function swpPolygonPath(x,y,r,n){ctx.beginPath();for(let i=0;i<n;i++){const a=i*Math.PI*2/n;ctx.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);}ctx.closePath();}
@@ -48,7 +55,7 @@ function swpFootprintIntersects(x,y,r,n){
  }
  return contains;
 }
-function swpAimValid(){const a=swpAim;return Math.hypot(a.x-p.x,a.y-p.y)<=GAME.abilities.sweep.range+1e-8&&swpFootprintIntersects(a.x,a.y,a.radius,swpSides(a.radius));}
+function swpAimValid(){const a=swpAim;return Math.hypot(a.x-p.x,a.y-p.y)<=swpRange()+1e-8&&swpFootprintIntersects(a.x,a.y,a.radius,swpSides(a.radius));}
 function swpRandomPoint(out,x,y,r,n){
  // Equal-area triangle fan, then uniform barycentric sampling within its triangle.
  const a=Math.floor(Math.random()*n)*Math.PI*2/n,b=a+Math.PI*2/n,u=Math.sqrt(Math.random()),v=Math.random();
@@ -57,25 +64,26 @@ function swpRandomPoint(out,x,y,r,n){
 function convergenceSweepVolley(manual=false){
  const S=GAME.abilities.sweep;
  if(!manual||!laser||!hasWeapon('SWP')||state!=='play'||developerPaused||drop>0)return 0;
- if(liveOVR.active||laserEnergy<swpCapacity()||!swpAimValid()||swpMissiles.length+S.missiles>GAME.shared.limits.shotLimit){swpBlocked();return 0;}
- const a=swpAim,n=swpSides(a.radius),damage=sweepDamage();
+ if(liveOVR.active||laserEnergy<swpCapacity()||!swpAimValid()||swpMissiles.length+swpMissileCount()>GAME.shared.limits.shotLimit){swpBlocked();return 0;}
+ const a=swpAim,n=swpSides(a.radius),damage=sweepDamage(),count=swpMissileCount(),blast=swpBlast(),due=swpReturnTime();swpCastId++;
  // Admit the entire payload before paying. No rerolls, enemy targeting or refunds
  // for samples outside the arena. One object also owns its terminal explosion.
- for(let i=0;i<S.missiles;i++){
+ for(let i=0;i<count;i++){
   swpRandomPoint(swpSample,a.x,a.y,a.radius,n);
   const m=swpMissilePool.pop()||{};
-  Object.assign(m,{x:swpSample.x,y:swpSample.y,age:0,damage,radius:S.blast,spent:false,wasted:swpSample.x**2+swpSample.y**2>RING.radius**2,
+  Object.assign(m,{x:swpSample.x,y:swpSample.y,age:0,due,damage,radius:blast,spent:false,bomblet:false,cast:swpCastId,wasted:swpSample.x**2+swpSample.y**2>RING.radius**2,
   });
   swpMissiles.push(m);
  }
  swpPlanSalvo(a);
- laserEnergy=0;laser=false;mouse.down=false;lastClrClick=-10;sfx('swpFire');return S.missiles;
+ laserEnergy=0;laser=false;mouse.down=false;lastClrClick=-10;sfx('swpFire');return count;
 }
 function sweepDamage(){return GAME.abilities.sweep.damage*combatScale()*(p.swpAutoPower||1);}
 function swpCapacity(){return GAME.abilities.sweep.energy;}
 function swpExplosion(m){
  m.spent=true;m.age=0;
  if(m.wasted)return;
+ if(!m.bomblet){swpScorchAt(m);swpCluster(m);}
  if(!liveOVR.active){hitCircle(m.x,m.y,m.radius,m.damage,'sweep');return;}
  // Falling missiles are exempt from the OVR bubble (Tyler, Nov 4): they land at their site on time.
  // The ordinary blast radius and damage remain, but the bubble's interior receives none of that damage.
@@ -84,19 +92,39 @@ function swpExplosion(m){
  for(const h of hives.values()){if(h.destroyed||liveBubbleContains(h.r.x-p.x,h.r.y-p.y))continue;if((h.r.x-m.x)**2+(h.r.y-m.y)**2<(m.radius+h.r.r)**2)hurtSpire(h,m.damage,'sweep');}
  swpTargets.length=0;
 }
+// Scorch Trace node (T25b): each missile impact burns its blast area for a short time. One damage tick per enemy per
+// tick however many zones overlap it, and a new cast replaces the previous cast's zones (refresh, not stack).
+const swpScorch=[],swpScorchPool=[];let swpCastId=0,swpScorchClock=0,swpScorchTick=0;
+function swpScorchAt(m){
+ if(!designNode('swpScorchTrace'))return;const T=GAME.permanentNodes.effects.swpScorchTrace;
+ for(let i=swpScorch.length-1;i>=0;i--)if(swpScorch[i].cast!==m.cast){swpScorchPool.push(swpScorch[i]);swpScorch[i]=swpScorch[swpScorch.length-1];swpScorch.pop();}
+ if(swpScorch.length>=T.limit)return;const z=swpScorchPool.pop()||{};Object.assign(z,{x:m.x,y:m.y,r:m.radius,life:T.life,cast:m.cast,damage:m.damage*T.damage*T.tick/T.life});swpScorch.push(z);
+}
+function updateSwpScorch(dt){
+ if(!swpScorch.length){swpScorchClock=0;return;}const T=GAME.permanentNodes.effects.swpScorchTrace;swpScorchClock+=dt;const tick=swpScorchClock>=T.tick;if(tick){swpScorchClock-=T.tick;swpScorchTick++;}
+ for(let i=swpScorch.length-1;i>=0;i--){const z=swpScorch[i];
+  if(tick){ringListInto(swpTargets,z.x,z.y,z.r);for(const e of swpTargets){if(e.emerge>0||e.swpScorchTick===swpScorchTick||(e.x-z.x)**2+(e.y-z.y)**2>=z.r*z.r)continue;if(liveOVR.active&&liveBubbleContains(e.x-p.x,e.y-p.y))continue;e.swpScorchTick=swpScorchTick;damageEnemy(e,z.damage,'sweep',z.x,z.y);}swpTargets.length=0;}
+  z.life-=dt;if(z.life<=0){swpScorchPool.push(z);swpScorch[i]=swpScorch[swpScorch.length-1];swpScorch.pop();}}
+}
+// Cluster Warheads capstone (T25b): bomblets scatter inside the missile's blast and explode after a short delay.
+// They are ordinary pooled missile objects, so they share the pool and the shot limit; no flight is drawn for them.
+function swpCluster(m){
+ if(!designNode('swpClusterWarheads'))return;const C=GAME.permanentNodes.effects.swpClusterWarheads,lim=GAME.shared.limits.shotLimit;
+ for(let k=0;k<C.count&&swpMissiles.length<lim;k++){const a=Math.random()*Math.PI*2,r=m.radius*Math.sqrt(Math.random()),x=m.x+Math.cos(a)*r,y=m.y+Math.sin(a)*r,b=swpMissilePool.pop()||{};
+  Object.assign(b,{x,y,age:0,due:C.delay,damage:m.damage*C.damage,radius:C.blast,spent:false,bomblet:true,cast:m.cast,wasted:x*x+y*y>RING.radius**2,tx:.866*(x-y),ty:.5*(x+y)});swpMissiles.push(b);}
+}
 function updateConvergenceSweeps(dt){
- const S=GAME.abilities.sweep;
  if(laser&&swpAim.tracking)swpTrackCursor();
- swpSalvo.age+=dt;
+ swpSalvo.age+=dt;updateSwpScorch(dt);
  for(let i=swpMissiles.length-1;i>=0;i--){const m=swpMissiles[i];m.age+=dt;
-  if(!m.spent){if(m.age>=S.returnTime)swpExplosion(m);}
+  if(!m.spent){if(m.age>=m.due)swpExplosion(m);}
   else if(m.age>=GAME.fx.swp.blastLife){swpMissilePool.push(m);swpMissiles[i]=swpMissiles[swpMissiles.length-1];swpMissiles.pop();}
  }
 }
 function resetOrbital(){
  if(!swpGlow){swpGlow=document.createElement('canvas');swpGlow.width=swpGlow.height=48;const g=swpGlow.getContext('2d'),r=g.createRadialGradient(24,24,0,24,24,24);r.addColorStop(0,'#ffffff');r.addColorStop(.16,GAME.palette.sys);r.addColorStop(1,'#41e6ff00');g.fillStyle=r;g.fillRect(0,0,48,48);}
  if(!swpStamp)swpStamp=swpBakeStamps();swpSalvo.age=9;swpSalvo.n=0;
- while(swpMissiles.length)swpMissilePool.push(swpMissiles.pop());laser=false;swpAim.radius=GAME.abilities.sweep.footMin;
+ while(swpMissiles.length)swpMissilePool.push(swpMissiles.pop());while(swpScorch.length)swpScorchPool.push(swpScorch.pop());laser=false;swpAim.radius=GAME.abilities.sweep.footMin;
  clrWindup=0;clrBeam=null;clrClickAt=-10;swpAutoFx=drnAutoFx=swpAutoCount=drnAutoCount=0;autoTargets.length=0;p.autoSweep=false;p.autoDrone=false;
  const SA=GAME.abilities.sweep.auto;p.swpAutoCooldown=SA.cooldown;p.swpAutoPower=1;p.swpAutoLinks=SA.links;p.drnAutoCooldown=3;p.drnAutoPower=1;p.drnAutoLinks=1;swpAutoTimer=0;drnAutoTimer=0;p.drnCount=1;
 }
@@ -111,8 +139,8 @@ function swpArcHeight(ly,cy,top,P){const sI=P.enter,f=4*sI*(1-sI),need=(ly+(cy-l
 function swpPlanSalvo(a){
  const F=GAME.fx.swp,P=F.path,L=F.launch,S=GAME.abilities.sweep,ox=.866*(p.x-p.y),oy=.5*(p.x+p.y),lx=ox-3,ly=oy-L.pack,cx=.866*(a.x-a.y),cy=.5*(a.x+a.y);
  const h=swpArcHeight(ly,cy,oy-H/2/cameraZoom-P.margin,P),sI=P.enter,d=1-sI,rx=lx+(cx-lx)*sI,ry=ly+(cy-ly)*sI-4*h*sI*d,vx=cx-lx,vy=cy-ly-4*h*(1-2*sI),qcx=rx+vx*d/2,qcy=ry+vy*d/2,vl=Math.hypot(vx,vy)||1;
- Object.assign(swpSalvo,{age:0,n:S.missiles,lx,ly,cx,cy,h});
- for(let i=swpMissiles.length-S.missiles;i<swpMissiles.length;i++){const m=swpMissiles[i],tx=.866*(m.x-m.y),ty=.5*(m.x+m.y),j=(Math.random()-.5)*P.cone;
+ const count=swpMissileCount();Object.assign(swpSalvo,{age:0,n:count,lx,ly,cx,cy,h});
+ for(let i=swpMissiles.length-count;i<swpMissiles.length;i++){const m=swpMissiles[i],tx=.866*(m.x-m.y),ty=.5*(m.x+m.y),j=(Math.random()-.5)*P.cone;
   m.tx=tx;m.ty=ty;m.rx=rx-vy/vl*j;m.ry=ry+vx/vl*j;m.qx=qcx+P.fan*(tx-cx);m.qy=qcy+P.fan*(ty-cy);m.flick=Math.random()*9;}
 }
 function swpBakeStamps(){
@@ -152,9 +180,10 @@ const swpPt={x:0,y:0,dx:0,dy:0};
 function drawOrbitalSweep(){
  const F=GAME.fx.swp,S=GAME.abilities.sweep,V=swpSalvo,L=F.launch;
  const aiming=laser&&p&&swpAimValid(),climbing=V.age<Math.max(L.ascent+.05,L.puffLife*1.3);
- if(!swpMissiles.length&&!aiming&&!climbing)return;
+ if(!swpMissiles.length&&!aiming&&!climbing&&!swpScorch.length)return;
  if(!swpStamp)swpStamp=swpBakeStamps();
  const ox=W/2-.866*(p.x-p.y),oy=H/2-.5*(p.x+p.y),now=performance.now()/1000;ctx.save();
+ if(swpScorch.length){const T=GAME.permanentNodes.effects.swpScorchTrace;ctx.fillStyle=GAME.palette.sys;for(const z of swpScorch){const x=ox+.866*(z.x-z.y),y=oy+.5*(z.x+z.y),k=z.life/T.life;ctx.globalAlpha=.16*k*(.8+.2*Math.sin(now*19+z.x));ctx.beginPath();ctx.ellipse(x,y,z.r*1.225,z.r*.707,0,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
  if(aiming)swpDrawAimPreview(ox,oy,now);
  // launch: puff and flash at the backpack (stateless in salvo age, bounded by launch.puffs)
  if(climbing){const T=swpStamp,bx=ox+V.lx,by=oy+V.ly;ctx.globalAlpha=1;
@@ -168,12 +197,12 @@ function drawOrbitalSweep(){
   ctx.setTransform(swpView.a,swpView.b,swpView.c,swpView.d,swpView.e,swpView.f);}
  // return: one stamp per visible missile, then capped additive glows at the flame
  swpBeginMissiles();let glows=0;
- for(const m of swpMissiles){if(m.spent)continue;const q=Math.min(1,m.age/S.returnTime),w=1-q;m.sx=ox+w*w*m.rx+2*w*q*m.qx+q*q*m.tx;m.sy=oy+w*w*m.ry+2*w*q*m.qy+q*q*m.ty;m.sdx=2*w*(m.qx-m.rx)+2*q*(m.tx-m.qx);m.sdy=2*w*(m.qy-m.ry)+2*q*(m.ty-m.qy);
+ for(const m of swpMissiles){if(m.spent||m.bomblet)continue;const q=Math.min(1,m.age/m.due),w=1-q;m.sx=ox+w*w*m.rx+2*w*q*m.qx+q*q*m.tx;m.sy=oy+w*w*m.ry+2*w*q*m.qy+q*q*m.ty;m.sdx=2*w*(m.qx-m.rx)+2*q*(m.tx-m.qx);m.sdy=2*w*(m.qy-m.ry)+2*q*(m.ty-m.qy);
   m.seen=swpDrawMissile(m.sx,m.sy,m.sdx,m.sdy,swpHash(m.flick+Math.floor(now*24)));}
  ctx.setTransform(swpView.a,swpView.b,swpView.c,swpView.d,swpView.e,swpView.f);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=F.exhaust.glow;
- for(const m of swpMissiles){if(m.spent||!m.seen||glows>=F.glowLimit)continue;const l=Math.hypot(m.sdx,m.sdy)||1,k=swpStamp.nose-1;ctx.drawImage(swpGlow,m.sx-m.sdx/l*k-5,m.sy-m.sdy/l*k-5,10,10);glows++;}
+ for(const m of swpMissiles){if(m.spent||m.bomblet||!m.seen||glows>=F.glowLimit)continue;const l=Math.hypot(m.sdx,m.sdy)||1,k=swpStamp.nose-1;ctx.drawImage(swpGlow,m.sx-m.sdx/l*k-5,m.sy-m.sdy/l*k-5,10,10);glows++;}
  ctx.globalCompositeOperation='source-over';
- for(const m of swpMissiles){if(!m.spent||m.wasted)continue;const x=ox+m.tx,y=oy+m.ty,t=m.age/F.blastLife,r=m.radius*(.4+.6*t);ctx.globalAlpha=(1-t)*F.glow;if(glows<F.glowLimit){ctx.drawImage(swpGlow,x-r*1.4,y-r*.8,r*2.8,r*1.6);glows++;}ctx.globalAlpha=(1-t)*F.overlay;ctx.strokeStyle=GAME.palette.sys;ctx.lineWidth=2/cameraZoom;ctx.beginPath();ctx.ellipse(x,y,r*1.225,r*.707,0,0,Math.PI*2);ctx.stroke();if(t<.35){ctx.globalAlpha=(1-t/.35)*F.glow;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(x,y,r*1.225,r*.707,0,0,Math.PI*2);ctx.fill();}}
+ let rings=0;for(const m of swpMissiles){if(!m.spent||m.wasted||m.bomblet&&rings++>=F.glowLimit)continue;const x=ox+m.tx,y=oy+m.ty,t=m.age/F.blastLife,r=m.radius*(.4+.6*t);ctx.globalAlpha=(1-t)*F.glow;if(glows<F.glowLimit){ctx.drawImage(swpGlow,x-r*1.4,y-r*.8,r*2.8,r*1.6);glows++;}ctx.globalAlpha=(1-t)*F.overlay;ctx.strokeStyle=GAME.palette.sys;ctx.lineWidth=2/cameraZoom;ctx.beginPath();ctx.ellipse(x,y,r*1.225,r*.707,0,0,Math.PI*2);ctx.stroke();if(t<.35){ctx.globalAlpha=(1-t/.35)*F.glow;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(x,y,r*1.225,r*.707,0,0,Math.PI*2);ctx.fill();}}
  ctx.restore();
 }
 // Aim preview (Tyler, Nov 4): ghost missiles loop in real time along the arc onto random spots in the footprint,
@@ -186,7 +215,7 @@ function swpDrawAimPreview(ox,oy,now){
  ctx.globalAlpha=Pv.alpha;const f=fl-.03*(Pv.count-1);
  for(let i=0;i<Pv.count;i++){const q=ph-i*.03;if(q<0)continue;const rr=Math.sqrt(swpHash(i*13+lp*7.3))*a.radius*.92,th=swpHash(i*5+lp*3.1)*Math.PI*2,gx=a.x+Math.cos(th)*rr,gy=a.y+Math.sin(th)*rr,tx=.866*(gx-gy),ty=.5*(gx+gy);
   if(q<f){swpArcPoint(swpPt,lx,ly,tx,ty,h,q/f);swpBeginMissiles();swpDrawMissile(ox+swpPt.x,oy+swpPt.y,swpPt.dx,swpPt.dy,.5);ctx.setTransform(swpView.a,swpView.b,swpView.c,swpView.d,swpView.e,swpView.f);continue;}
-  const b=Math.min(1,(q-f)/(Lp-fl)),r=S.blast*(.4+b*.8),x=ox+tx,y=oy+ty;if(b>=1)continue;
+  const b=Math.min(1,(q-f)/(Lp-fl)),r=swpBlast()*(.4+b*.8),x=ox+tx,y=oy+ty;if(b>=1)continue;
   ctx.globalAlpha=Pv.alpha*(1-b);ctx.strokeStyle=GAME.palette.sys;ctx.lineWidth=1.4/cameraZoom;ctx.setLineDash([4/cameraZoom,3/cameraZoom]);ctx.beginPath();ctx.ellipse(x,y,r*1.225,r*.707,0,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
   ctx.strokeStyle='#ffffff';ctx.globalAlpha=Pv.alpha*.8*(1-b);ctx.beginPath();for(let k=0;k<6;k++){const an=k/6*Math.PI*2;ctx.moveTo(x+Math.cos(an)*r*.3,y+Math.sin(an)*r*.18);ctx.lineTo(x+Math.cos(an)*r*.8,y+Math.sin(an)*r*.48);}ctx.stroke();ctx.globalAlpha=Pv.alpha;}
  ctx.globalAlpha=1;
@@ -195,11 +224,11 @@ function drawConvergenceSweepPreview(){
  if(!laser||!p)return;
  const a=swpAim,S=GAME.abilities.sweep,F=GAME.fx.swp,valid=swpAimValid();ctx.save();ctx.lineWidth=1/cameraZoom;
  ctx.strokeStyle=GAME.palette.sys;ctx.globalAlpha=F.overlay*.35;
- swpPolygonPath(a.x,a.y,S.footMin,swpSides(S.footMin));ctx.stroke();swpPolygonPath(a.x,a.y,S.footMax,swpSides(S.footMax));ctx.stroke();
+ swpPolygonPath(a.x,a.y,S.footMin,swpSides(S.footMin));ctx.stroke();const max=swpFootMax();swpPolygonPath(a.x,a.y,max,swpSides(max));ctx.stroke();
  ctx.globalAlpha=F.overlay;ctx.strokeStyle=valid?GAME.palette.sys:GAME.palette.bone;swpPolygonPath(a.x,a.y,a.radius,swpSides(a.radius));ctx.stroke();
  // Red is reserved for hostile danger (artillery telegraphs), so invalid and out-of-bounds use neutral bone.
  // Arena clipping changes only the preview stroke, never the samples or radius.
- ctx.save();ctx.beginPath();ctx.rect(-RING.radius-S.range,-RING.radius-S.range,(RING.radius+S.range)*2,(RING.radius+S.range)*2);ctx.arc(0,0,RING.radius,0,Math.PI*2,true);ctx.clip('evenodd');ctx.strokeStyle=GAME.palette.bone;ctx.setLineDash([6/cameraZoom,4/cameraZoom]);swpPolygonPath(a.x,a.y,a.radius,swpSides(a.radius));ctx.stroke();ctx.restore();
+ ctx.save();ctx.beginPath();const reach=RING.radius+swpRange();ctx.rect(-reach,-reach,reach*2,reach*2);ctx.arc(0,0,RING.radius,0,Math.PI*2,true);ctx.clip('evenodd');ctx.strokeStyle=GAME.palette.bone;ctx.setLineDash([6/cameraZoom,4/cameraZoom]);swpPolygonPath(a.x,a.y,a.radius,swpSides(a.radius));ctx.stroke();ctx.restore();
  ctx.globalAlpha=1;ctx.strokeStyle='#ffffff';ctx.beginPath();ctx.moveTo(a.x-5,a.y);ctx.lineTo(a.x+5,a.y);ctx.moveTo(a.x,a.y-5);ctx.lineTo(a.x,a.y+5);ctx.stroke();ctx.restore();
 }
 function updateOrbital(dt){swpAutoFx=Math.max(0,swpAutoFx-dt);drnAutoFx=Math.max(0,drnAutoFx-dt);if(clrBeam){clrBeam.life-=dt;if(clrBeam.life<=0)clrBeam=null;}if(clrHolding)clrWindup=Math.min(clrChargeTime(),clrWindup+dt/timeScale());}

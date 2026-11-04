@@ -59,22 +59,33 @@ const GAME = {
    levelCurve:{level:60,finalXp:626000,exponent:3.88,minimum:2}, // minimum 2 EXP: LVL 2 after about 11 kills
    nick:'Echoes',startingCurrency:3,targetLevel:100,bankHotkey:'C',firstLegendary:240,firstMythic:480,initialXp:12,killsPerEcho:25,secondsPerEcho:60,victoryBonus:10,historyLimit:50,mutationHistoryLimit:100,legacyEchoBonus:{memory:.1,salvage:.2},skillRanks:1,skillNodes:107,skillClusters:7,treeSchema:34},
   // Permanent-node gains, one per node id (T25; design.md Appendix A "T24 roster"). Merged nodes hold the summed legacy value.
-  // Entries marked pending have no effect code yet (T25b); capstone values live with their effect when built.
+  // T25b: every branch node is wired. NVN roots wait for O-41 (no gains entry). Capstone, Scorch Trace and Second Wind values are in permanentNodes.effects.
   permanentNodes:{gains:{
     blkDenseRounds:.15,blkBroadRounds:.25,blkImpactMass:.15,blkCycleRate:.05,blkPiercingThought:1,blkRapidCycling:.05,blkLongBarrel:.15,blkMuzzleEnergy:.15,blkThroughput:.10,blkExtendedBallistics:.20,
     slcArrivalForce:.15,slcBlastEnvelope:.20,slcCuttingEdge:.35,slcTerminalForce:.35,slcLongVector:.10,slcWiderCut:.10,slcFarReach:.15,slcQuickRecovery:.05,slcRecoveryRate:.05,
-    slcLeanVector:.10,slcPhaseArrival:.4, // pending
+    slcLeanVector:.10,slcPhaseArrival:.4,
     swpWarhead:.15,swpFocusedWarhead:.35,swpFastAlignment:.05,swpRapidRetargeting:.05,
-    swpBlastShaping:.10,swpLongMeridian:.25,swpSecondRack:4,swpFastReturn:.10,swpFarIncision:.15,swpSupportYield:.10,swpWideBracket:.20, // pending
+    swpBlastShaping:.10,swpLongMeridian:.25,swpSecondRack:4,swpFastReturn:.10,swpFarIncision:.15,swpSupportYield:.10,swpWideBracket:.20, // Support Yield waits for SWP's NVN cost (root, O-41)
     namCollapseForce:.15,namCorePressure:.35,namPullField:.10,namPersistentPull:.15,namExpandedHorizon:.10,namQuickDeployment:.05,namLongThrow:.15,namSupportRecovery:.05,
-    namDenseCore:.20,namDeepSiphon:.15,namCleanBurn:.10, // pending
+    namDenseCore:.20,namDeepSiphon:.15,namCleanBurn:.10,
     drnSniperEnergy:.15,drnWallEnergy:.15,drnHeavyPayload:.15,drnLongshotArray:.20,drnQuickShot:.05,drnOrbitRadius:.10,drnRapidAcquisition:.05,drnLongSight:.15,drnDeployAgain:.05,
-    drnLowDrain:.10,drnPersistentArray:.15, // pending
+    drnLowDrain:.10,drnPersistentArray:.15,
     clrRuptureEnergy:.15,clrReleaseEnergy:.10,clrPressureGain:.35,clrLongRupture:.15,clrWideRupture:.10,clrFarRupture:.15,clrBroadFront:.10,clrReadyRupture:.05,clrShieldPressure:.15,clrFractureGain:.15,
-    clrProjectionMastery:.20, // pending
+    clrProjectionMastery:.20,
     utilityPossibility:1,utilityRevision:1,utilityErasure:1,utilityPlatedFrame:1,utilityVitalFrame:.10,utilityReinforcedFrame:.10,utilityRecoveryCycle:.25,
     utilityAssimilationReserve:.05,utilityExperienceReserve:.05,utilityCollectionReach:.10,utilityLightFrame:.05,utilityForesight:.10,
-    utilityStartingReserve:.10,utilityPassiveRecovery:.1,utilityActiveRecovery:.05, // pending (D18, provisional)
+    utilityStartingReserve:.10,utilityPassiveRecovery:.1,utilityActiveRecovery:.05, // D18, provisional: share of capacity, NVN per simulation second, share per pickup (per rank)
+  },
+  // T25b capstones and timed node effects (design.md Appendix A "T24 roster"; capstones provisional, D16).
+  effects:{
+    blkMaterielBreach:{damage:.5}, // a round past its pierce keeps flying at 50% damage
+    slcVectorSeam:{damage:.5,life:2,limit:3}, // share of route damage, seconds, live seams
+    swpClusterWarheads:{count:3,damage:.25,blast:6,delay:.12}, // bomblets per impact; delay = scatter-to-blast seconds (presentation timing, not in the roster)
+    swpScorchTrace:{damage:.15,life:1,tick:.25,limit:96}, // Scorch Trace node: total share over life, damage tick, live zones
+    namEventHorizon:{life:2,strength:.5}, // post-explosion pull: seconds, share of pull speed and slow
+    drnKillBox:{damage:.25}, // damage taken inside the active perimeter
+    clrOverpressure:{life:3,damage:.30}, // broken-shield hold and damage taken
+    utilitySecondWind:{vit:1,immune:2} // once per run
   },utility:{
     glancingImpactFactor:.9, // utilityGlancingImpact
     failsafeShell:{duration:1,rankDuration:.25,cooldown:30}, // utilityFailsafeShell
