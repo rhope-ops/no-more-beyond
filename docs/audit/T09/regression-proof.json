@@ -1,0 +1,148 @@
+{
+  "reference": {
+    "phases": [],
+    "errors": [
+      "Page.evaluate: Error: Coverage prerequisite: pickup not collected within 0.5 elapsed seconds\n    at check (eval at evaluate (:311:30), <anonymous>:3:47)\n    at eval (eval at evaluate (:311:30), <anonymous>:125:3)\n    at testFlight (eval at evaluate (:311:30), <anonymous>:110:44)\n    at eval (eval at evaluate (:311:30), <anonymous>:112:2)\n    at UtilityScript.evaluate (<anonymous>:318:18)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)"
+    ],
+    "digest": null
+  },
+  "working": {
+    "phases": {
+      "xp-normal-run-220-time": {
+        "pass": true,
+        "seconds": 0.25
+      },
+      "xp-normal-run-220": {
+        "pass": true
+      },
+      "xp-normal-run-1200-time": {
+        "pass": true,
+        "seconds": 0.3333333333333333
+      },
+      "xp-normal-run-1200": {
+        "pass": true
+      },
+      "xp-chrono-run-220-time": {
+        "pass": true,
+        "seconds": 0.25
+      },
+      "xp-chrono-run-220": {
+        "pass": true
+      },
+      "xp-chrono-run-1200-time": {
+        "pass": true,
+        "seconds": 0.3333333333333333
+      },
+      "xp-chrono-run-1200": {
+        "pass": true
+      },
+      "xp-ovr-run-220-time": {
+        "pass": true,
+        "seconds": 0.25
+      },
+      "xp-ovr-run-220": {
+        "pass": true
+      },
+      "xp-ovr-run-1200-time": {
+        "pass": true,
+        "seconds": 0.3333333333333333
+      },
+      "xp-ovr-run-1200": {
+        "pass": true
+      },
+      "xp-chrono-ovr-run-220-time": {
+        "pass": true,
+        "seconds": 0.25
+      },
+      "xp-chrono-ovr-run-220": {
+        "pass": true
+      },
+      "xp-chrono-ovr-run-1200-time": {
+        "pass": true,
+        "seconds": 0.3333333333333333
+      },
+      "xp-chrono-ovr-run-1200": {
+        "pass": true
+      },
+      "nvn-normal-run-220-time": {
+        "pass": true,
+        "seconds": 0.23333333333333334
+      },
+      "nvn-normal-run-220": {
+        "pass": true
+      },
+      "nvn-normal-run-1200-time": {
+        "pass": true,
+        "seconds": 0.31666666666666665
+      },
+      "nvn-normal-run-1200": {
+        "pass": true
+      },
+      "nvn-chrono-run-220-time": {
+        "pass": true,
+        "seconds": 0.23333333333333334
+      },
+      "nvn-chrono-run-220": {
+        "pass": true
+      },
+      "nvn-chrono-run-1200-time": {
+        "pass": true,
+        "seconds": 0.31666666666666665
+      },
+      "nvn-chrono-run-1200": {
+        "pass": true
+      },
+      "nvn-ovr-run-220-time": {
+        "pass": true,
+        "seconds": 0.23333333333333334
+      },
+      "nvn-ovr-run-220": {
+        "pass": true
+      },
+      "nvn-ovr-run-1200-time": {
+        "pass": true,
+        "seconds": 0.31666666666666665
+      },
+      "nvn-ovr-run-1200": {
+        "pass": true
+      },
+      "nvn-chrono-ovr-run-220-time": {
+        "pass": true,
+        "seconds": 0.23333333333333334
+      },
+      "nvn-chrono-ovr-run-220": {
+        "pass": true
+      },
+      "nvn-chrono-ovr-run-1200-time": {
+        "pass": true,
+        "seconds": 0.31666666666666665
+      },
+      "nvn-chrono-ovr-run-1200": {
+        "pass": true
+      },
+      "full-pool-leaves-drops-at-source": {
+        "pass": true
+      },
+      "full-during-flight-returns-surplus-to-source": {
+        "pass": true
+      },
+      "partial-credit-conserves-value-and-drop-position": {
+        "pass": true
+      },
+      "pooled-drop-reinitializes-flight-and-source": {
+        "pass": true
+      },
+      "pickup-speed-never-falls-after-speed-loss-or-magnet": {
+        "pass": true
+      },
+      "attraction-persists-outside-collection-radius": {
+        "pass": true
+      },
+      "locked-tick-clock-survives-mid-tick-aim-cancel": {
+        "pass": true
+      }
+    },
+    "errors": [],
+    "digest": "6ac5981494bf2af6"
+  }
+}
