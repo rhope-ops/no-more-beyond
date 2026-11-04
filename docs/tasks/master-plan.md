@@ -52,7 +52,7 @@ Claude (claude.ai, design):
 | T06 | Tyler runs T05 flags (Shift+B per flag) + one Chrome trace; Claude names the cause and writes the fix brief | TYLER | T05 | TODO |
 | T07 | Zoom aliasing: mipmapped enemy atlas | GPT | – | REVIEW https://github.com/Duxalian/no-more-beyond/pull/32 (draft; native GPU gate open) |
 | T08 | Design pass: "Normal" difficulty values sheet (early curve, Torrents, barrage cooldown, NVN economy, pickups) + vagueness review of design.md | DESIGN | T03 | TODO |
-| T09 | Pickup fly-in: fast homing once in range (EXP + NVN) | GPT | – | ACTIVE gpt/t09-pickup-fly-in |
+| T09 | Pickup fly-in: fast homing once in range (EXP + NVN) | GPT | – | REVIEW https://github.com/Duxalian/no-more-beyond/pull/33 |
 | T10 | Music: start at run start; find intensity drops | CC | – | DONE |
 | T11 | HUD: restore SLC charge bar to the Tactical Neon reference; more gap from VIT | CC | – | DONE |
 | T12 | NVN economy: value 1 → 0.1, lower drop rate, 10 s decay with accelerating shimmer | GPT | T08 | TODO |
@@ -168,7 +168,7 @@ Decided 2026-11-04 (carry into `docs/design.md` in T08 / T18):
 Open: none.
 
 ## Log
-- 2026-11-03 CT T09 implemented: elapsed-time accelerating EXP/NVN flight, no full-pool mid-flight stranding; 23 pickup contracts repeat-stable, main regression reproduced, 58 response checks and smoke PASS, d56daa6 EQUIVALENT 044828a6cb938da1. Serial BMR sim 9.2→7.47 ms, draw 8.18→7.28 ms (one software-rendered pair; no causal speedup claim). Evidence: `docs/audit/T09-pickup-flight.md`. Next GPT none (T08 blocks T12–T14); CC T17 proposal, TYLER T01; DESIGN/CLAUDE-ONLY await T03.
+- 2026-11-03 CT T09 REVIEW https://github.com/Duxalian/no-more-beyond/pull/33: elapsed-time accelerating EXP/NVN flight, no full-pool mid-flight stranding; 23 pickup contracts repeat-stable, main regression reproduced, 58 response checks and smoke PASS, d56daa6 EQUIVALENT 044828a6cb938da1. Serial BMR sim 9.2→7.47 ms, draw 8.18→7.28 ms (one software-rendered pair; no causal speedup claim). Evidence: `docs/audit/T09-pickup-flight.md`. Next GPT none (T08 blocks T12–T14); CC T17 proposal, TYLER T01; DESIGN/CLAUDE-ONLY await T03.
 - 2026-11-03 CT T09 claimed on current main d56daa6. Checked branch Markdown audits and GitHub: T03a #27, T04 #26, T05 #30 and T07 #32 are already REVIEW (T07 draft; native GPU gate unresolved); reconciled stale TODO rows rather than repeating their work.
 - 2026-11-04 T15 BLOCKED (Claude Code): the Visual Tuner database (`items`, artifact W4qK4BGnFxVDbQLPajvQaj, `db` capability declared) has no documents: nothing was ever saved or approved, so there are no `approvedParams` to port (CLAUDE.md "Visual sync"). Unblock: in the tuner, for each fx item (BMR, CLR, SWP, DRN, NAM, OVR, SLC, DSH, Chrono) press Save version, then Approve in History; or Tyler says "port the tuner defaults" in chat. Next CC task: T17 (tuner proposal half).
 - 2026-11-04 T11 follow-up (Claude Code): Tyler's actual SLC issue was the lost cooldown readout. The v37–v53 SVG HUD (`live-hud.mjs` `slcReadouts`, removed in e0f8c80) showed seconds to ready; the canvas ring showed `SLC n/m`. Restored in `hud-ring.js` `slcLabel`: 1 charge `SLC 2.78` → `SLC RDY`; 2 charges `2.70 7.70` → `SLC 2.72` → `SLC RDY` (queued charge adds one full recharge, charges recover in series); generalises to 3+. Screenshot: `docs/audit/hud-slc/timer-states.png`. LVL stays above the bar (Tyler).
