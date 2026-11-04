@@ -1,0 +1,85 @@
+{
+  "note": "Seeded scripted controller; standard starting weapons, no granted cards, earned drafts first offer, up to 180 simulated seconds in 0.1s steps. NVN collection/payment instrumented at live functions. Natural deaths terminate runs. CPU not real-device FPS.",
+  "runs": [
+    {
+      "state": "end",
+      "win": false,
+      "clock": 84.89999999999945,
+      "hp": -12,
+      "level": 3,
+      "kills": 164,
+      "peak": 544,
+      "peakTier": 3,
+      "initialNVN": 100,
+      "finalNVN": 56.859784790537304,
+      "nvnLedgerError": 0,
+      "paths": {
+        "BLK": {
+          "force": 0,
+          "generation": 0,
+          "recurrence": 0
+        },
+        "SLC": {
+          "force": 0,
+          "generation": 0,
+          "recurrence": 0
+        },
+        "SWP": {
+          "force": 0,
+          "generation": 0,
+          "recurrence": 0
+        },
+        "NAM": {
+          "force": 0,
+          "generation": 0,
+          "recurrence": 0
+        },
+        "DRN": {
+          "force": 0,
+          "generation": 0,
+          "recurrence": 0
+        },
+        "CLR": {
+          "force": 0,
+          "generation": 0,
+          "recurrence": 0
+        }
+      },
+      "owned": [
+        "BLK",
+        "SLC",
+        "NAM"
+      ],
+      "collectedNVN": 31.859784790537304,
+      "spentNVN": 75,
+      "damage": 112,
+      "samples": [
+        {
+          "clock": 0.1,
+          "hp": 100,
+          "level": 1,
+          "kills": 0,
+          "enemies": 0,
+          "nvn": 100,
+          "tier": 0,
+          "average": 0
+        },
+        {
+          "clock": 60.100000000000584,
+          "hp": 100,
+          "level": 1,
+          "kills": 53,
+          "enemies": 299,
+          "nvn": 100,
+          "tier": 0,
+          "average": 0
+        }
+      ],
+      "boss": null,
+      "p95SimMs": 2.6999999997206032,
+      "p95DrawMs": 1205.6999999997206,
+      "errors": [],
+      "build": "earned"
+    }
+  ]
+}

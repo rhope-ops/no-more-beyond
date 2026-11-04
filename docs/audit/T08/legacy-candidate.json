@@ -1,0 +1,97 @@
+{
+  "note": "Legacy scripted earned run, first offers, no invulnerability/refills, 0.1s steps, up to 180 seconds. CPU not real-device FPS.",
+  "revision": "d56daa65009f7eecf24f88696f7e2c9c1a875fd3",
+  "sourceFingerprint": "056846ce4754f58fc4a88dbf60ef103992873e53ac7481ed0770fe1c7c80a0db",
+  "fixtureFingerprint": "2f526d137166812ec0344996b33c9646c5edb351ff0b3267e152af730f34a41a",
+  "options": {
+    "curve": false,
+    "seconds": 180,
+    "dt": 0.1,
+    "policy": "first",
+    "movement": "loop",
+    "immortal": false,
+    "slc": false
+  },
+  "runs": [
+    {
+      "state": "end",
+      "win": false,
+      "clock": 84.89999999999945,
+      "hp": -12,
+      "level": 3,
+      "kills": 164,
+      "peak": 544,
+      "peakTier": 3,
+      "initialNVN": 100,
+      "finalNVN": 56.859784790537304,
+      "nvnLedgerError": 0,
+      "paths": {
+        "BLK": {
+          "force": 0,
+          "generation": 0,
+          "recurrence": 0
+        },
+        "SLC": {
+          "force": 0,
+          "generation": 0,
+          "recurrence": 0
+        },
+        "SWP": {
+          "force": 0,
+          "generation": 0,
+          "recurrence": 0
+        },
+        "NAM": {
+          "force": 0,
+          "generation": 0,
+          "recurrence": 0
+        },
+        "DRN": {
+          "force": 0,
+          "generation": 0,
+          "recurrence": 0
+        },
+        "CLR": {
+          "force": 0,
+          "generation": 0,
+          "recurrence": 0
+        }
+      },
+      "owned": [
+        "BLK",
+        "SLC",
+        "NAM"
+      ],
+      "collectedNVN": 31.859784790537304,
+      "spentNVN": 75,
+      "damage": 112,
+      "samples": [
+        {
+          "clock": 0.1,
+          "hp": 100,
+          "level": 1,
+          "kills": 0,
+          "enemies": 0,
+          "nvn": 100,
+          "tier": 0,
+          "average": 0
+        },
+        {
+          "clock": 60.100000000000584,
+          "hp": 100,
+          "level": 1,
+          "kills": 53,
+          "enemies": 299,
+          "nvn": 100,
+          "tier": 0,
+          "average": 0
+        }
+      ],
+      "boss": null,
+      "p95SimMs": 3.2000000001862645,
+      "p95DrawMs": 1301.5,
+      "build": "earned",
+      "errors": []
+    }
+  ]
+}

@@ -1,5 +1,46 @@
 # Design document changelog
 
+## November 3, 2026: Q109 SWP minimum-radius clarification
+
+[APPROVED — Tyler; docs only] Immediate LMB after SWP trigger casts the smallest strike-area footprint/minimum radius at the selected center, not minimum distance from player. Updates owner/control/register wording, decision ledger and handoffs; no remaining focused clarification from Q1–119. Numeric bounds remain unchosen. No gameplay/card/art/audio/version changes; smoke NOT RUN, PR draft.
+
+## November 3, 2026: final policy batch Q102–119 and ordinary-contact source check
+
+[APPROVED — Tyler; docs only] Percentage armor/percent-of-armor BMR penetration; solid Rampart walking/DSH blocking (valid SLC crosses); aura rank-then-potency priority; encounter-time contraction/intelligence severity; full-run intelligence average with 1–3s requested measurement and accuracy priority. Redesigned boss roster required from Claude before implementation. SWP click/drag/LMB-confirm/RMB-cancel, optional hold/drag/release, clamp in-arena beyond-range targets, retain aim after rejection; literal immediate-click "minimum distance" needs clarification. Controller later, fixed aim difficulty presets, SURGE: EXP. REMOVE all barrage text alerts/policy29/43; swarm alerts and visual telegraphs remain. Random-only biomes, independent equal chances/repeats allowed; Claude proposes biome mechanics; aggression-only resource shelved (O39). Source audit: ordinary enemies damage on overlap but do not hard-block/push aside during walking; no runtime test. Ledger/continuation/review handoff updated. No gameplay/card/art/audio/version changes; smoke NOT RUN, PR draft.
+
+## November 3, 2026: Q97/Q98/Q101 clarifications — shared expiry, consecutive swarm alerts, additive EXP
+
+[APPROVED — Tyler; docs only] Q97 paired lines expire together, shared lifetime starts with second line. Q98 nearby separate swarm events display separately/consecutively in occurrence order; simultaneous multiple swarms use existing ABBERANT alert, no new counted-swarm summary. Keep non-swarm counted overflow handling where applicable and revisit further clutter changes only after playtesting. Q101 explicitly additive: base100/+50% upgrade/+100% pickup gives250, not300. Prior contradictory/unanswered notes superseded; durations/qualification thresholds remain OPEN. Holds preserved; no gameplay/card/art/audio/version changes; smoke NOT RUN, draft PR.
+
+## November 3, 2026: design review Q97–101 responses — summaries and elite-barrage notice
+
+[APPROVED — Tyler; docs only] Q98 ordinary-queue overflow uses counted summaries preserving event types/counts; hypothetical examples recorded, no queue capacity chosen. Q99 warns ahead of elite barrages to convey extremely short inter-barrage cooldown, retaining first-barrage notice; no impact-warning duration chosen. Q100 fused Hierarchs stay close/move in tandem; no extra inheritance distance limit while partner link intact. Q97 requests explanation of paired center messages; expiry unselected. Q101 literal "B, multiplicative" conflicts with additive B/multiplicative A examples; neither arithmetic approved pending clarification. Holds preserved; no gameplay/card/art/audio/version changes; smoke NOT RUN, PR draft.
+
+## November 3, 2026: design review Q91–96 — alert routing and readiness correction
+
+[APPROVED — Tyler; docs only] NVN-density warnings and VIT: CRITICAL center critical; aggression decrease center; blocked-input feedback left. Q95 renames wholly outside SWP rejection BLOCKED: SWP (stable ID 51, no payment/cooldown), leaving paired expiry unanswered. Q96 supersedes affordability-change-only readiness: sufficient NVN AND completed cooldown/recharge, transition notice whichever finishes last; cooldown alone with insufficient NVN never ready. Holds and historical alert evidence preserved. No gameplay/card/art/audio/version changes; smoke NOT RUN, draft PR. Continue Q97.
+
+## November 3, 2026: design review Q85–90 — collection, biomes and aura cap
+
+[APPROVED — Tyler; docs only] Convert existing Magnets on arena-wide Acquisition unlock; replacement buff doubles EXP collected while active, including preexisting crystals. Player selects biome with Random option. Biomes have distinct hazards/modifiers, each requiring separate approval; none invented. Local aura cap counts sources whose aura reaches player; strongest effects remain effective, excess suppressed without deleting enemies. Counts/ranking/ties/stability and numeric tuning remain OPEN. Holds preserved; no gameplay/card/art/audio/version changes, smoke NOT RUN, PR draft. Continue Q91.
+
+## November 3, 2026: design review Q79–84 — EXP pickup and Hierarch recovery
+
+[APPROVED — Tyler; docs only] Arena-wide Acquisition changes Magnet into a temporary +100% EXP pickup, not a permanent upgrade-wide bonus; duration/accounting/existing pickups/copy OPEN. Partner-death inheritance requires intact partner connection. Reconnection gradually rebuilds pairing shield (interruptible) and immediately restores combined intelligence. Capacity loss breaks lowest-remaining-NVN links first, distinct from random CLR-damage allocation destruction. No additional size-based NAM extraction resistance. Holds preserved; no gameplay/card/art/audio/version changes, smoke NOT RUN, PR draft. Continue Q85.
+
+## November 3, 2026: design review Q73–78 — Surge and NVN accounting
+
+[APPROVED — Tyler; docs only] Surge halves remaining activation costs and ongoing DRN drain, including active perimeter; retain positive minimum for paid skills, exact value/rounding OPEN. Shared NAM depletion divides final fuel proportionally to extraction rates. Eligible elites/bosses regenerate siphoned external NVN, never CLR-destroyed fuel; record replenishment as generated fuel. Q76 write-in requests +100% EXP after arena-wide Acquisition instead of simple Magnet retirement; pickup-versus-upgrade scope/duration remain explicitly unresolved for Q79. All holds preserved. No gameplay/card/art/audio/version changes; smoke NOT RUN, PR draft.
+
+## November 3, 2026: design review Q67–72 — OVR collapse and SWP dome contact
+
+[APPROVED — Tyler; docs only] Collapse affects the full disk with uniform damage, back-loaded channel-time growth, an instant player-origin shockwave and an expanding front hitting each enemy once. Descending SWP missiles contact a three-dimensional OVR dome; their normal contact blast is clipped outside and replaces ground impact. No second instant collapse hit inferred. Exact curves/front timing/dome geometry remain OPEN; duration/cooldown and progression holds preserved. Decision ledger and continuation handoff advance to Q73. No gameplay/card/art/audio/version changes; runtime smoke NOT RUN, PR remains draft.
+
+## November 3, 2026: design review Q1–66 checkpoint
+
+[APPROVED — Tyler, Nov 3; docs only] Complete decisions and corrections saved in docs/tasks/design-decisions-nov3.md. Hierarch independent bodies/ownership/inheritance and non-cascading partner severance; reserve-funded links, NAM segment siphoning/no detonation severance, CLR direct cuts versus brain-damage reserve destruction, smooth weakening/health clamp; DRN targeting/polygon/toggle/contact rules; SWP targeting/counter-pool recovery; SLC Interdict endpoint safety and progression guarantee HOLD. Alert active view revised through ID 54, paired insertion/boss lines, BLOCKED wording, Legendary+ integration exclusions, retired duplicate swarm alerts; Reactor Surge costs -50%. Needle periodic counter refresh, local aura cap/baseline 1/2/3 with difficulty/aggression scaling; random no-repeat bosses at 3/6/9/12, overlap and separate final slot, Watcher removed. User resolves separate Wall into existing Rampart; source still had stale Wall text, implementation not verified. Later main artillery changes preserved. No gameplay/card/editor/deploy/version changes. Branch-current smoke NOT RUN; draft PR pending executable validation.
+
+
 ## November 3, 2026: v52 visuals in game
 Tyler: port tuner defaults as v1 approved; Claude's terrain pick = volcanic; Chrono approved as previewed; ship new SFX and music. Status tags updated in §3 Chrono, §6 CLR, §10 terrain and §11 enemy art (partly built; gaps listed inline). New minimal load bar shows the current loading step.
 

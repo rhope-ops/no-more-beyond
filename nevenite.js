@@ -11,7 +11,7 @@ function nvnDrop(e){
 }
 function nvnDeposit(x,y,value){if(value<=0)return;const key=Math.floor(x/48)*65536+Math.floor(y/48);let g=nvnCells.get(key);
  if(!g&&nvnLoot.length>=NVN.limit)g=nvnLoot[(Math.abs(key)|0)%nvnLoot.length];
- if(g){g.value+=value;return;}g=nvnPool.pop()||{};Object.assign(g,{x,y,value,key,attract:false});nvnLoot.push(g);nvnCells.set(key,g);
+ if(g){g.value+=value;return;}g=nvnPool.pop()||{};Object.assign(g,{x,y,value,key,attract:false,flySpeed:0,dropX:x,dropY:y});nvnLoot.push(g);nvnCells.set(key,g);
 }
 function nvnCooldown(key){return key==='SWP'?Math.max(0,100-laserEnergy)/100*p.sweepCooldown:key==='SLC'?((p.sliceCharges||0)>0?0:p.sliceRecharge||p.dash):key==='NAM'?p.nabCd:key==='DRN'?p.drnCd:p.pathCd;}
 function nvnUsable(key){return hasWeapon(key)&&nvnCooldown(key)<=.00001&&nvnCan(key)&&(key!=='SWP'||!liveOVR.active)&&(key!=='NAM'||namCores.length<SIEGE.coreLimit);}
@@ -19,9 +19,15 @@ function nvnUpdate(dt){
  if(!p||state!=='play'||drop>0)return;const ui=dt/Math.max(.001,timeScale());nvnFailure=Math.max(0,nvnFailure-ui);
  const C=GAME.permanentNodes.utility.collection,speed=(C.nvnBaseSpeed+(p.arenaCollection?C.nvnArenaBonus:0))*(designNode('utilityCrystalTransit')?C.transitMultiplier:1);
  nvnPulse+=dt;const pulse=designNode('utilityCollectionPulse')&&nvnPulse>=C.pulsePeriod;if(pulse)nvnPulse%=C.pulsePeriod;
- for(let i=nvnLoot.length-1;i>=0;i--){const g=nvnLoot[i],dx=p.x-g.x,dy=p.y-g.y,d=Math.hypot(dx,dy);if(pulse||p.arenaCollection||p.vacuum>0||d<p.magnet)g.attract=true;
-  if(g.attract&&p.nvn<NVN.capacity){const step=Math.min(d,speed*dt);if(d){g.x+=dx/d*step;g.y+=dy/d*step;}
-   if(d-step<16){const gained=Math.min(g.value,NVN.capacity-p.nvn);p.nvn+=gained;g.value-=gained;if(g.value<1e-8){nvnCells.delete(g.key);nvnLoot[i]=nvnLoot[nvnLoot.length-1];nvnLoot.pop();nvnPool.push(g);}}
+ for(let i=nvnLoot.length-1;i>=0;i--){const g=nvnLoot[i];
+  // Do not start a flight into a full pool. Return any surplus to its drop site.
+  if(p.nvn>=NVN.capacity){if(g.attract){g.x=g.dropX;g.y=g.dropY;g.attract=false;g.flySpeed=0;}continue;}
+  const dx=p.x-g.x,dy=p.y-g.y,d=Math.hypot(dx,dy);if(pulse||p.arenaCollection||p.vacuum>0||d<p.magnet)g.attract=true;
+  if(g.attract){g.flySpeed=Math.max(g.flySpeed||0,speed,p.speed*C.playerSpeedFactor)+C.acceleration*ui;
+   const step=Math.min(d,g.flySpeed*ui);if(d){g.x+=dx/d*step;g.y+=dy/d*step;}
+   if(d-step<16){const gained=Math.min(g.value,NVN.capacity-p.nvn);p.nvn+=gained;g.value-=gained;if(g.value<1e-8){nvnCells.delete(g.key);nvnLoot[i]=nvnLoot[nvnLoot.length-1];nvnLoot.pop();nvnPool.push(g);}
+    else {g.x=g.dropX;g.y=g.dropY;g.attract=false;g.flySpeed=0;}
+   }
   }
  }
  for(let i=nvnNotices.length-1;i>=0;i--){const n=nvnNotices[i];n.life-=ui;if(n.life<=0||!nvnUsable(n.key))nvnNotices.splice(i,1);}

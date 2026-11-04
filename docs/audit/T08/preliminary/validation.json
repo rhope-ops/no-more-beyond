@@ -1,0 +1,92 @@
+{
+  "runs": 15,
+  "seeds": [
+    11,
+    29,
+    47
+  ],
+  "sourceFingerprint": "056846ce4754f58fc4a88dbf60ef103992873e53ac7481ed0770fe1c7c80a0db",
+  "pageErrors": 0,
+  "conservation": "PASS: all wallet/field ledgers <1e-6, births minus settled deaths equals alive, settled deaths equals kills",
+  "curveRepeat": "PASS: exact 90-second seed11 repeat; only additive movement label excluded",
+  "legacyCompatibility": "PASS: exact legacy JS retained; all observed game fields match, excluding CPU timing fields",
+  "runtimeDiff": "NONE vs d56daa6",
+  "legacyResult": {
+    "state": "end",
+    "win": false,
+    "clock": 84.89999999999945,
+    "hp": -12,
+    "level": 3,
+    "kills": 164,
+    "peak": 544,
+    "peakTier": 3,
+    "initialNVN": 100,
+    "finalNVN": 56.859784790537304,
+    "nvnLedgerError": 0,
+    "paths": {
+      "BLK": {
+        "force": 0,
+        "generation": 0,
+        "recurrence": 0
+      },
+      "SLC": {
+        "force": 0,
+        "generation": 0,
+        "recurrence": 0
+      },
+      "SWP": {
+        "force": 0,
+        "generation": 0,
+        "recurrence": 0
+      },
+      "NAM": {
+        "force": 0,
+        "generation": 0,
+        "recurrence": 0
+      },
+      "DRN": {
+        "force": 0,
+        "generation": 0,
+        "recurrence": 0
+      },
+      "CLR": {
+        "force": 0,
+        "generation": 0,
+        "recurrence": 0
+      }
+    },
+    "owned": [
+      "BLK",
+      "SLC",
+      "NAM"
+    ],
+    "collectedNVN": 31.859784790537304,
+    "spentNVN": 75,
+    "damage": 112,
+    "samples": [
+      {
+        "clock": 0.1,
+        "hp": 100,
+        "level": 1,
+        "kills": 0,
+        "enemies": 0,
+        "nvn": 100,
+        "tier": 0,
+        "average": 0
+      },
+      {
+        "clock": 60.100000000000584,
+        "hp": 100,
+        "level": 1,
+        "kills": 53,
+        "enemies": 299,
+        "nvn": 100,
+        "tier": 0,
+        "average": 0
+      }
+    ],
+    "boss": null,
+    "errors": [],
+    "build": "earned"
+  }
+}

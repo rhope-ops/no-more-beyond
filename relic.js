@@ -6,13 +6,13 @@ function resetRelicLoot(){
  resetRelicLootAfterSiege();
 }
 
-const RELIC={startZoom:2.35,lootLimit:768,lootCell:16,mergeCell:64,crawlerBudget:128,spireDebrisBudget:36};
+const RELIC={startZoom:2.35,lootLimit:768,lootCell:16,mergeCell:64,crawlerBudget:128};
 const relicArt={},relicLootGrid=new Map(),relicCrawlers=[];
 const relicMuzzles=[[243.85,105.54],[238.58,115.82],[146.81,128.64],[90.24,141.32],[12.45,83.92],[43.23,58],[42.05,65.71],[223.47,41.89]];
 const relicZoomCounts=[0,1000,3500,8500,17000,26000,30000],relicZoomLevels=[2.35,1.75,1.25,.92,.67,.49,.42],relicZoomTimes=[0,75,165,300,450,630,720];
 const relicLootColors=['#b0d9c5','#73d9e7','#75a9e4','#bd9de1','#e8c68c','#edf4d8'];
 let relicFallbackPilot=null,relicRenderFrame=0;
-let relicReady=false,relicArtApplied=false,relicGlow=null,relicHole=null,relicAbsorb=0,relicMergeSerial=0,relicHUDAt=-1,relicDebrisLeft=36;
+let relicReady=false,relicArtApplied=false,relicGlow=null,relicHole=null,relicAbsorb=0,relicMergeSerial=0,relicHUDAt=-1;
 const relicMuzzlePose={x:0,y:0,sx:0,sy:0,dir:0};
 
 function relicCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
@@ -93,12 +93,14 @@ function addRelicGem(x,y,value){
 }
 function updateRelicLoot(dt){
  const radius=p.magnet*(time<p.collectUntil?2:1),reach2=radius*radius,C=GAME.permanentNodes.utility.collection;
+ // Pickup flight follows elapsed player time even while the world is slowed.
+ const flightDt=dt/Math.max(.001,timeScale());
  for(let i=gems.length-1;i>=0;i--){
   const g=gems[i],dx=p.x-g.x,dy=p.y-g.y,d2=dx*dx+dy*dy;
-  if(!g.attract&&(d2<reach2||p.vacuum>0)){g.attract=true;g.flySpeed=Math.max(620,p.speed*1.8+200);unlinkRelicLoot(g);}
+  if(!g.attract&&(d2<reach2||p.vacuum>0)){g.attract=true;g.flySpeed=Math.max(g.flySpeed||0,C.xpArenaSpeed,p.speed*C.playerSpeedFactor);unlinkRelicLoot(g);}
   if(!g.attract)continue;
-  const d=Math.sqrt(d2);g.flySpeed=Math.min(Math.max(2500,p.speed*2.2),g.flySpeed+dt*2200);
-  const transit=1+(typeof designNode==='function'?C.transitPerRank*designNode('utilityCrystalTransit')+C.arenaTransitPerRank*(p.arenaCollection?designNode('utilityCollectionReach'):0):0),step=Math.min(d,g.flySpeed*dt*transit);
+  const d=Math.sqrt(d2);g.flySpeed=Math.max(g.flySpeed||0,C.xpArenaSpeed,p.speed*C.playerSpeedFactor)+flightDt*C.acceleration;
+  const transit=1+(typeof designNode==='function'?C.transitPerRank*designNode('utilityCrystalTransit')+C.arenaTransitPerRank*(p.arenaCollection?designNode('utilityCollectionReach'):0):0),step=Math.min(d,g.flySpeed*flightDt*transit);
   if(d<=step+12){
    xp+=g.value;absorbExperience(g.value);relicAbsorb=Math.min(.3,relicAbsorb+.08);
    unlinkRelicLoot(g);recycle(gems,i,gemPool);
@@ -286,7 +288,7 @@ function updatePressureAfterRelic(dt){relicAbsorb=Math.max(0,relicAbsorb-dt);if(
   for(let i=relicCrawlers.length-1;i>=0;i--){const e=relicCrawlers[i];if(e.hp<=0||e.emerge<=0||!e.hive||e.hive.destroyed){e.relicCrawlTracked=false;relicCrawlers[i]=relicCrawlers.at(-1);relicCrawlers.pop();}}}
 
 /* draw() steps from this module (formerly a wrapper layer); called in order by draw(). */
-function drawBeforeRelic(){relicDebrisLeft=RELIC.spireDebrisBudget;relicRenderFrame++;}
+function drawBeforeRelic(){relicRenderFrame++;}
 
 /* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */
 function makeEnemyAfterRelic(e,boss,source){e.nabOriginX=e.nabOriginY=undefined;if(e.emerge>0&&!e.relicCrawlTracked){e.relicCrawlTracked=true;relicCrawlers.push(e);}}

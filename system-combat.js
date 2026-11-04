@@ -45,7 +45,7 @@ function collectConvergencePowerup(type){
  if(def){
  if(def.id==='mending')p.mendingUntil=convergenceClock+def.duration;
  if(def.id==='overcharge')p.overUntil=convergenceClock+def.duration;
- if(def.id==='magnet'){for(const g of gems){g.attract=true;g.flySpeed=Math.max(620,p.speed*1.8+200);unlinkRelicLoot(g);}p.vacuum=1;}
+ if(def.id==='magnet'){const C=GAME.permanentNodes.utility.collection;for(const g of gems){g.attract=true;g.flySpeed=Math.max(g.flySpeed||0,C.xpArenaSpeed,p.speed*C.playerSpeedFactor);unlinkRelicLoot(g);}p.vacuum=1;}
  if(def.id==='surge')p.surgeUntil=convergenceClock+def.duration;
  pickupNotice=def.nick+' / '+({mending:'3% VIT PER SECOND',overcharge:'DAMAGE ×2',magnet:'ALL FRAGMENTS CONVERGE',surge:'MANUAL RECHARGE ×2'})[def.id];pickupNoticeUntil=elapsed+2.5;sfx('pickup');
 
