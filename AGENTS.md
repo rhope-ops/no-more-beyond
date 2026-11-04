@@ -103,7 +103,7 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
-**T07 (GPT):** ACTIVE `gpt/T07-atlas-mipmaps`, from main `412285d` (equivalence reference). Padded mipmapped swarm atlas through level 3; preserve source payload resolution, high-quality Canvas fallback smoothing. Before/after screenshots, bleed/rebuild checks and serial GPU/CPU observations in progress.
+**T07 (GPT):** REVIEW [draft PR #32](https://github.com/Duxalian/no-more-beyond/pull/32), `gpt/T07-atlas-mipmaps`, from main `412285d`, updated through `d56daa6` (final equivalence reference). Padded mipmapped swarm atlas through level 3; original source payload resolution, Canvas high smoothing. Sixteen before/after zoom PNGs; bleed/rebuild/context restore and final smoke/basic/draw equivalence PASS. **Performance gate OPEN:** three serial BMR pairs show software GPU +35.7%, sim +8.0%; no native GPU exposed, so the GPU-within-noise criterion is unmet. Keep draft pending native GPU/CPU comparison before merge. Evidence/candidates: `docs/audit/T07-atlas-mipmaps.md`. No design values chosen. Next ready GPT T09; queue in `docs/tasks/master-plan.md`.
 
 **Update 2026-11-04 (Claude Code, plan):** Tyler's Nov 4 request set is queued in `docs/tasks/master-plan.md` (T01–T23, lanes GPT / CC / DESIGN / TYLER). **Every agent: pick your next task there** using its queue rules, and end each task with the next paste-ready prompts. v54 device bench analysis: `docs/audit/bench-v54-device.md` (CPU is not the limit; ~9.9 ms/frame unmeasured compositor/GPU work, 72/144 Hz bimodal; two rows invalid; spike counter inconsistent). Branch cleanup list: `docs/audit/branch-cleanup-2026-11-04.md` (Tyler runs the delete).
 

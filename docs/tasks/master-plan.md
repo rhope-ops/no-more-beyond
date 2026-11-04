@@ -50,7 +50,7 @@ Claude (claude.ai, design):
 | T04 | Bench validity fixes | GPT | – | REVIEW https://github.com/Duxalian/no-more-beyond/pull/26 |
 | T05 | Layer A/B flags for the compositor regression | GPT | ~T04 | REVIEW https://github.com/Duxalian/no-more-beyond/pull/30 |
 | T06 | Tyler runs T05 flags (Shift+B per flag) + one Chrome trace; Claude names the cause and writes the fix brief | TYLER | T05 | TODO |
-| T07 | Zoom aliasing: mipmapped enemy atlas | GPT | – | ACTIVE gpt/T07-atlas-mipmaps |
+| T07 | Zoom aliasing: mipmapped enemy atlas | GPT | – | REVIEW https://github.com/Duxalian/no-more-beyond/pull/32 (DRAFT; GPU gate open) |
 | T08 | Design pass: "Normal" difficulty values sheet (early curve, Torrents, barrage cooldown, NVN economy, pickups) + vagueness review of design.md | DESIGN | T03 | TODO |
 | T09 | Pickup fly-in: fast homing once in range (EXP + NVN) | GPT | – | TODO |
 | T10 | Music: start at run start; find intensity drops | CC | – | DONE |
@@ -165,9 +165,12 @@ Decided 2026-11-04 (carry into `docs/design.md` in T08 / T18):
 - **D3** DAB **passes through** NVN shields; shielded enemies take **no damage**; upgrades add damage to shields.
 - **D4** All GPT-made music is **deleted, not archived** (T02).
 
-Open: none.
+Open design decisions: none.
+
+**T07 performance acceptance pending:** draft [PR #32](https://github.com/Duxalian/no-more-beyond/pull/32) needs a native GPU/CPU comparison before merge. SwiftShader GPU query mean +35.7%, sim +8.0%; the GPU-within-noise criterion has not passed. See `docs/audit/T07-atlas-mipmaps.md`. No resolution/filter tradeoff chosen.
 
 ## Log
+- 2026-11-03 CT T07 REVIEW [draft PR #32](https://github.com/Duxalian/no-more-beyond/pull/32): padded mip levels 0–3, Canvas high smoothing; 16 before/after zoom PNGs; bleed/rebuild/context restore, smoke/basic/draw equivalence PASS vs latest main `d56daa6`. Three serial BMR pairs: sim +8.0%, draw +11.4%, software GPU +35.7%; performance acceptance OPEN, native GPU comparison required before merge. Next GPT T09, CC T17, TYLER T01; DESIGN/CLAUDE-ONLY wait on T03.
 - 2026-11-04 T15 BLOCKED (Claude Code): the Visual Tuner database (`items`, artifact W4qK4BGnFxVDbQLPajvQaj, `db` capability declared) has no documents: nothing was ever saved or approved, so there are no `approvedParams` to port (CLAUDE.md "Visual sync"). Unblock: in the tuner, for each fx item (BMR, CLR, SWP, DRN, NAM, OVR, SLC, DSH, Chrono) press Save version, then Approve in History; or Tyler says "port the tuner defaults" in chat. Next CC task: T17 (tuner proposal half).
 - 2026-11-04 T11 follow-up (Claude Code): Tyler's actual SLC issue was the lost cooldown readout. The v37–v53 SVG HUD (`live-hud.mjs` `slcReadouts`, removed in e0f8c80) showed seconds to ready; the canvas ring showed `SLC n/m`. Restored in `hud-ring.js` `slcLabel`: 1 charge `SLC 2.78` → `SLC RDY`; 2 charges `2.70 7.70` → `SLC 2.72` → `SLC RDY` (queued charge adds one full recharge, charges recover in series); generalises to 3+. Screenshot: `docs/audit/hud-slc/timer-states.png`. LVL stays above the bar (Tyler).
 - 2026-11-04 T11 DONE (Claude Code). Finding: the SLC drawing code in `hud-ring.js` has not changed since the HUD rewrite (19e9ff1) and is identical to `previews/art-style.html`; GPT's a0c5a2b moved only the LVL label (outside the EXP arc, to clear the opening-zoom player). The visible difference was the 1-charge state (one 22° bar, which the reference never shows) and the track touching VIT's tick tips (inner edge R+3.3 = tick tips R+3.3). Change: SLC track R+4.2 → R+6.6 and label R+9 → R+12.5 (`GAME.hud.ring.slcGap` / `slcTextGap`), +2.4 ground units of clear space. LVL placement left as GPT's fix. Side-by-side reference vs game: `docs/audit/hud-slc/` (before/after 3 charges, after 1 charge). Smoke PASS. Open for Tyler: if "the artifact look" meant 3 segments at the start or LVL back inside the ring, say which.
