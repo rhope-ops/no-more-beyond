@@ -20,7 +20,8 @@ const GAME = {
    densityPerShot:10,densityHighPass:320, // BMR/hit density: level / sqrt(1 + rate/10); bus high-pass 60 Hz -> 380 Hz as fire rate climbs
    namFullSize:40}, // NVN siphoned for the largest NAM detonation sound
   // Music signals (system-music.js -> named modifier curves in each manifest). Inputs are normalized 0..1.
-  music:{decodeConcurrency:1, // decodes at a time; 1 keeps a core free for the game (2-core: load spikes 467-733 -> 117-217 ms)
+  music:{aggressionRelease:40, // s for music intensity to fall the full 0..1 range after gameplay aggression drops; rises follow at once
+    decodeConcurrency:1, // decodes at a time; 1 keeps a core free for the game (2-core: load spikes 467-733 -> 117-217 ms)
    killBurstFull:30,killBurstDecay:1.6, // kills/s that reads as a full burst; seconds for the burst to fall to 37%
    elitesFull:4,eliteSpawnHold:5, // elites alive for a full 'elites' signal; seconds an elite spawn holds 'elite-spawn' high
    bossApproachAt:890, // run seconds when the boss score fades in: 14:50, the DELEGATION: NULL alert (Tyler, Nov 2)

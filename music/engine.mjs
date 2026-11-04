@@ -27,6 +27,8 @@ export class MusicEngine{
   if(this.verifyHashes&&await sha256(bytes)!==a.sha256)throw Error('Music checksum mismatch');
   if(signal.aborted)throw new DOMException('Cancelled','AbortError');const context=this.context;if(!context)throw new DOMException('Cancelled','AbortError');const b=await context.decodeAudioData(bytes);if(signal.aborted)throw new DOMException('Cancelled','AbortError');if(b.numberOfChannels!==channels||Math.abs(b.duration-a.frames/track.sampleRate)>.003)throw Error('Music channel/duration mismatch');return b;
  }
+ // Decode a section ahead of play and keep it: loadSection alone drops sections play() has not marked as needed.
+ prefetch(i=0){this.needed.add(i);return this.loadSection(i)}
  loadSection(i){
   if(this.cache.has(i))return Promise.resolve(this.cache.get(i));if(this.pending.has(i))return this.pending.get(i);if(!this.context)return Promise.reject(Error('Unlock music first'));
   const track=this.track,signal=this.abort.signal;
