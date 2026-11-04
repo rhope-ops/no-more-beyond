@@ -283,32 +283,43 @@ function swpmDraw(g,M,p,x,y,flick,up,rot){const fl=1+(flick-.5)*p.flicker*.6,th=
   const by=-M.nose;if(p.trail+p.flame>0){const o=g.globalCompositeOperation;g.globalCompositeOperation='lighter';g.drawImage(M.trail,-M.tw/2,by+M.tail-th+p.flame*.35,M.tw,th);g.globalCompositeOperation=o}
   g.drawImage(M.body,-M.bw/2,by,M.bw,M.bh);g.restore()}
 // the character stands somewhere new around the footprint each cycle, so the approach angle visibly follows them
-const SWPM_T=3.4,SWPM_POS=[[0,0],[150,175],[450,130],[220,-175]];
+const SWPM_T=4.6,SWPM_POS=[[0,0],[150,175],[450,130],[220,-175]];
 function swpmPlayer(t){return SWPM_POS[Math.floor(t/SWPM_T)%SWPM_POS.length]}
 // ballistic arc from L (backpack) to T: ground position lerps (constant horizontal speed), height is a parabola
 function swpmArc(L,T,H,s,o){o[0]=L[0]+(T[0]-L[0])*s;o[1]=L[1]+(T[1]-L[1])*s-4*H*s*(1-s);return o}
-function swpMissileScene(g,t,p,z){const c=P(),sw=state.vals['fx-swp'],M=swpmStamps(p),T=SWPM_T,u=cyc(t,T),cyc0=Math.floor(t/T),C0=[270,10],pl=swpmPlayer(t),pack=[pl[0]-3,pl[1]-18],L0=.7,ret=1,n=sw.missiles;
+function swpMissileScene(g,t,p,z){const c=P(),sw=state.vals['fx-swp'],M=swpmStamps(p),T=SWPM_T,u=cyc(t,T),cyc0=Math.floor(t/T),C0=[270,10],pl=swpmPlayer(t),pack=[pl[0]-3,pl[1]-18],L0=1.9,ret=1,n=sw.missiles;
   // footprint while aiming, then faint until impact (as in the game)
   const footAl=u<L0?sw.overlay:u<L0+ret+.3?sw.overlay*.5:0;if(footAl>0){g.strokeStyle=rgba(c.sys,footAl);g.lineWidth=1.3/z;g.setLineDash([6/z,5/z]);g.beginPath();g.ellipse(C0[0],C0[1],sw.foot*1.225,sw.foot*.707,0,0,TAU);g.stroke();g.setLineDash([])}
+  if(u<L0)swpmPreview(g,u,p,z,M,pack,C0,sw);
   const a=u-L0;if(a<0){swpmInset(g,t,p,z,M);return}
   // launch: flash and puff at the backpack
   if(p.flash>0&&a<.12)glow(g,pack[0],pack[1],14,'#ffffff',p.flash*(1-a/.12));
   for(let i=0;i<p.puffs;i++){const life=p.puffLife*(.7+.6*hash(i*5.3+cyc0)),k=a/life;if(k>=1)continue;const an=hash(i*2.1+cyc0*3)*TAU,d=p.puffSize*(.6+k*1.4),x=pack[0]+Math.cos(an)*d*.9,y=pack[1]+4+Math.sin(an)*d*.45+k*3,r=p.puffSize*(.5+k*.9);g.globalAlpha=(1-k)*.9;g.drawImage(swpmCache.puff,x-r,y-r,r*2,r*2)}g.globalAlpha=1;
-  const H=p.apex,A=[0,0],B=[0,0],sIn=p.enter,sOut=1-sIn,sepEnd=sIn+(1-sIn)*p.sep;
+  const H=p.apex,A=[0,0],B=[0,0],sIn=p.enter,sOut=1-sIn;
   // ascent: the bundle leaves pitched toward the footprint along the shared arc, s 0 → sOut in `ascent` seconds
   for(let i=0;i<n;i++){const k=(a-i*.004)/p.ascent;if(k<0||k>=1)continue;const s=sOut*k,j=(hash(i*9.1+cyc0)-.5)*p.cone;swpmArc(pack,C0,H,s,A);swpmArc(pack,C0,H,s+.002,B);
     const dx=B[0]-A[0],dy=B[1]-A[1],dl=Math.hypot(dx,dy)||1;swpmDraw(g,M,p,A[0]-dy/dl*j,A[1]+dx/dl*j,hash(i+t*30),false,Math.atan2(dy,dx)-Math.PI/2)}
-  // return: re-enter on the far side of the same arc (origin = where the character stands as it re-enters) as a tight
-  // bundle, then each missile blends onto its own arc to its random site within `sep` of the fall. All land together.
-  const k=a/ret;let glows=0;const pos=(i,tx,ty,s,o)=>{const w=s<=sIn?0:s>=sepEnd?1:sm((s-sIn)/(sepEnd-sIn));swpmArc(pack,C0,H,s,A);swpmArc(pack,[tx,ty],H,s,B);
-    const nx=-(C0[1]-pack[1]),ny=C0[0]-pack[0],nl=Math.hypot(nx,ny)||1,j=(hash(i*9.1+cyc0)-.5)*p.cone*(1-w);o[0]=A[0]+(B[0]-A[0])*w+nx/nl*j;o[1]=A[1]+(B[1]-A[1])*w+ny/nl*j*.5;return o};
-  const P0=[0,0],P1=[0,0];
+  // return: the remaining arc from the re-entry point R (s = sIn, origin = where the character stands as the salvo
+  // re-enters) to the centre is exactly a quadratic Bezier R→Qc→C0. Each missile flies its own parabola R_i→Q_i→T_i:
+  // R_i is R plus a small across-track offset (tight bundle), Q_i = Qc + fan·(T_i − C0) so headings start almost
+  // together and spread fast. Linear time in q = constant acceleration = ballistic. All land together after `ret`.
+  const k=a/ret;let glows=0;swpmArc(pack,C0,H,sIn,A);const R=[A[0],A[1]],d=1-sIn,vx=(C0[0]-pack[0]),vy=(C0[1]-pack[1])-4*H*(1-2*sIn),Qc=[R[0]+vx*d/2,R[1]+vy*d/2],vl=Math.hypot(vx,vy)||1;
   for(let i=0;i<n;i++){const rr=Math.sqrt(hash(i+cyc0*61))*sw.foot,th=hash(i*3+cyc0*17)*TAU,tx=C0[0]+Math.cos(th)*rr*1.225,ty=C0[1]+Math.sin(th)*rr*.707;
-    if(k<1){const s=sIn+(1-sIn)*k;pos(i,tx,ty,s,P0);pos(i,tx,ty,Math.min(1,s+.002),P1);const dx=P1[0]-P0[0],dy=P1[1]-P0[1],dl=Math.hypot(dx,dy)||1;
-      swpmDraw(g,M,p,P0[0],P0[1],hash(i*1.7+Math.floor(t*24)),false,Math.atan2(dy,dx)-Math.PI/2);if(p.glow>0&&glows<120){glow(g,P0[0]-dx/dl*(M.nose-1),P0[1]-dy/dl*(M.nose-1),5,c.sys,p.glow);glows++}
+    if(k<1){const j=(hash(i*9.1+cyc0)-.5)*p.cone,r0x=R[0]-vy/vl*j,r0y=R[1]+vx/vl*j,qx=Qc[0]+p.fan*(tx-C0[0]),qy=Qc[1]+p.fan*(ty-C0[1]),q=k,w=1-q;
+      const x=w*w*r0x+2*w*q*qx+q*q*tx,y=w*w*r0y+2*w*q*qy+q*q*ty,dx=2*w*(qx-r0x)+2*q*(tx-qx),dy=2*w*(qy-r0y)+2*q*(ty-qy),dl=Math.hypot(dx,dy)||1;
+      swpmDraw(g,M,p,x,y,hash(i*1.7+Math.floor(t*24)),false,Math.atan2(dy,dx)-Math.PI/2);if(p.glow>0&&glows<120){glow(g,x-dx/dl*(M.nose-1),y-dy/dl*(M.nose-1),5,c.sys,p.glow);glows++}
       g.fillStyle=rgba('#000000',.25*k);g.beginPath();g.ellipse(tx,ty,2+k*1.5,1+k*.7,0,0,TAU);g.fill()}
     else{const b=(a-ret)/.28;if(b<1){g.strokeStyle=rgba(c.sys,.9*(1-b));g.lineWidth=(2-b)/z*1.5;g.beginPath();g.ellipse(tx,ty,sw.blast*(.4+b*.6)*1.225,sw.blast*(.4+b*.6)*.707,0,0,TAU);g.stroke();if(b<.35){g.fillStyle=rgba('#ffffff',.8*(1-b/.35));g.beginPath();g.ellipse(tx,ty,sw.blast*.55,sw.blast*.32,0,0,TAU);g.fill()}glow(g,tx,ty,sw.blast*1.4,c.sys,sw.glow*(1-b))}}}
   swpmInset(g,t,p,z,M)}
+// aim preview: one ghost missile loops along the arc into the telegraph centre, then a hollow mock blast.
+// Real time in the game (the world is under Chrono while aiming). Shows the trajectory only, never impact sites.
+function swpmPreview(g,u,p,z,M,pack,C0,sw){if(p.pvAlpha<=0)return;const c=P(),H=p.apex,L=p.pvLoop,fl=L*.78,ph=cyc(u,L),A=[0,0],B=[0,0];
+  if(p.pvArc>0){g.strokeStyle=rgba(c.sys,p.pvArc*p.pvAlpha);g.lineWidth=1/z;g.setLineDash([3/z,5/z]);g.lineDashOffset=-u*30/z;g.beginPath();for(let i=0;i<=40;i++){swpmArc(pack,C0,H,i/40,A);i?g.lineTo(A[0],A[1]):g.moveTo(A[0],A[1])}g.stroke();g.setLineDash([]);g.lineDashOffset=0}
+  g.save();g.globalAlpha=p.pvAlpha;
+  if(ph<fl){const s=ph/fl;swpmArc(pack,C0,H,s,A);swpmArc(pack,C0,H,Math.min(1,s+.002),B);swpmDraw(g,M,p,A[0],A[1],.5,false,Math.atan2(B[1]-A[1],B[0]-A[0])-Math.PI/2)}
+  else{const b=(ph-fl)/(L-fl),r=sw.blast*(.4+b*.8);g.strokeStyle=rgba(c.sys,1-b);g.lineWidth=1.4/z;g.setLineDash([4/z,3/z]);g.beginPath();g.ellipse(C0[0],C0[1],r*1.225,r*.707,0,0,TAU);g.stroke();g.setLineDash([]);
+    g.strokeStyle=rgba('#ffffff',.8*(1-b));g.beginPath();for(let i=0;i<6;i++){const an=i/6*TAU;g.moveTo(C0[0]+Math.cos(an)*r*.3,C0[1]+Math.sin(an)*r*.18);g.lineTo(C0[0]+Math.cos(an)*r*.8,C0[1]+Math.sin(an)*r*.48)}g.stroke()}
+  g.restore()}
 // close-up: the live look (pricks of light) against the proposal, at 5x, in screen pixels
 function swpmInset(g,t,p,z,M){const c=P(),m=g.getTransform(),dpr=m.a/z,s=5,w=210,h=150,x0=12,y0=40;g.save();g.setTransform(dpr,0,0,dpr,0,0);
   g.fillStyle='rgba(6,8,12,.82)';g.strokeStyle='rgba(160,180,195,.35)';g.lineWidth=1;g.beginPath();g.rect(x0,y0,w,h);g.fill();g.stroke();
