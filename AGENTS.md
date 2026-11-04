@@ -105,6 +105,8 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
+**Update 2026-11-04 (Claude Code, T25b REVIEW):** PR #50 (stacked on #49 T25a): node effects for 71/72 weapon branch nodes, 6 capstones, Reserve, Second Wind; NVN roots wait for D24 (O-41), interpretations D25. Smoke PASS, equiv_scenarios vs T25a STABLE (only the new `secondWindUsed` field), bench within noise; audit `docs/audit/t25b.md`. Merge order: #49 then #50. Next: Tyler answers D21–D25; T26 Echo economy (CLAUDE-ONLY).
+
 **Update 2026-11-04 (Claude Code, T25a REVIEW):** Node tree build part 1 on `claude/confident-euler-ojxsy4`: 107-node tree data, tabbed pyramid Skills screen, v33→34 full refund, OVR card gated by the Overdrive root. Pending effects (roots, capstones, Reserve, Second Wind, 16 branch nodes) = T25b. Smoke PASS; equiv_scenarios STABLE, diffs vs main explained in `docs/audit/t25a.md`. Ship T25a+T25b+T26 together.
 
 **Update 2026-11-04 (Claude Code, T24 DONE):** Tyler decided D13–D20; tree recorded in design.md §9 "T24 tree overhaul" + Appendix A, preview `previews/node-tree-t24.html`. Next: T25 (build) and T26 (Echo economy), CLAUDE-ONLY.
