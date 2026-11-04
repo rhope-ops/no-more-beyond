@@ -45,14 +45,15 @@ Claude (claude.ai, design):
 |---|---|---|---|---|
 | T01 | Branch cleanup: delete 22 merged branches + `gpt/core-collapse-music` (list + command in `docs/audit/branch-cleanup-2026-11-04.md`); turn on "Automatically delete head branches" | TYLER | – | TODO |
 | T02 | Delete all GPT-made music (D4): `archive/music/` on main (89 MB) and branch `gpt/core-collapse-music` (in T01's command). `tests/music/runtime.test.mjs` reads GPT's Core Collapse manifest and audio as its engine fixture, so first rebuild the fixture from a Claude track (Perihelion or Claude's Core Collapse r2) and keep all 24 tests passing; then delete the folder and its references (`data/music/index.json` note) | CC | – | DONE (PR below) |
-| T03 | Review PR #20 (GPT's Q1–119 design decisions): run branch smoke, merge into main | CC | T03a | BLOCKED: removes approved Hierarch rules without a ledger entry; see `docs/audit/pr20-review.md` |
-| T03a | PR #20 removal map: for each of the 41 removed design.md lines in `docs/audit/pr20-review.md`, cite the superseding ledger entry or restore the rule; merge main into the branch; table in the PR description | GPT | – | TODO |
-| T04 | Bench validity fixes | GPT | – | TODO |
-| T05 | Layer A/B flags for the compositor regression | GPT | ~T04 | TODO |
+| T03 | Review PR #20 (GPT's Q1–119 design decisions): run branch smoke, merge into main | CC | T03a | BLOCKED until correction PR #27 is merged into #20 and T03a is DONE; see `docs/audit/pr20-review.md` |
+| T03a | PR #20 removal map: for each of the 41 removed design.md lines in `docs/audit/pr20-review.md`, cite the superseding ledger entry or restore the rule; merge main into the branch; table in the PR description | GPT | – | REVIEW https://github.com/Duxalian/no-more-beyond/pull/27 |
+| T04 | Bench validity fixes | GPT | – | REVIEW https://github.com/Duxalian/no-more-beyond/pull/26 |
+| T05 | Layer A/B flags for the compositor regression | GPT | ~T04 | REVIEW https://github.com/Duxalian/no-more-beyond/pull/30 |
 | T06 | Tyler runs T05 flags (Shift+B per flag) + one Chrome trace; Claude names the cause and writes the fix brief | TYLER | T05 | TODO |
-| T07 | Zoom aliasing: mipmapped enemy atlas | GPT | – | TODO |
+| T07 | Zoom aliasing: mipmapped enemy atlas | GPT | – | REVIEW https://github.com/Duxalian/no-more-beyond/pull/32 (draft; native GPU gate open) |
 | T08 | Design pass: "Normal" difficulty values sheet (early curve, Torrents, barrage cooldown, NVN economy, pickups) + vagueness review of design.md | DESIGN | T03 | TODO |
-| T09 | Pickup fly-in: fast homing once in range (EXP + NVN) | GPT | – | TODO |
+| T08e | T08 evidence only: current curve/economy measurements and candidate/vagueness inventory; no selected values or design.md edits (Tyler authorized) | GPT | – | REVIEW https://github.com/Duxalian/no-more-beyond/pull/36 |
+| T09 | Pickup fly-in: fast homing once in range (EXP + NVN) | GPT | – | REVIEW https://github.com/Duxalian/no-more-beyond/pull/33 |
 | T10 | Music: start at run start; find intensity drops | CC | – | DONE |
 | T11 | HUD: restore SLC charge bar to the Tactical Neon reference; more gap from VIT | CC | – | DONE |
 | T12 | NVN economy: value 1 → 0.1, lower drop rate, 10 s decay with accelerating shimmer | GPT | T08 | TODO |
@@ -60,7 +61,7 @@ Claude (claude.ai, design):
 | T14 | Torrent kiting AI + longer artillery range + barrage cooldown 8–10 s scaled by intelligence | GPT | T08 | TODO |
 | T15 | Visual sync: port every approved tuner weapon effect (SWP first) into the game | CC | – | DONE (tuner defaults, per Tyler; SWP → T27, DSH not built) |
 | T16 | SWP missiles: missile-shaped projectiles in the tuner (proposal) → Tyler approves → port | CC | T15, T27 | TODO |
-| T17 | Needle rework in the tuner: no shedding rocks, base smoke/debris while emerging, arch seam door that slices open before spawns → approve → port | CC | – | TODO |
+| T17 | Needle rework in the tuner: no shedding rocks, base smoke/debris while emerging, arch seam door that slices open before spawns → approve → port | CC | – | WAIT-TYLER (approve in tuner, see Decisions; PR https://github.com/Duxalian/no-more-beyond/pull/35) |
 | T18 | DAB spec in design.md + tuner item (proposed visual, initial settings) | DESIGN | T08 | TODO |
 | T19 | DAB gameplay implementation (`weapon-dab.js`), pooled + profiled | GPT | T18 + Tyler approval | TODO |
 | T20 | Deploy checkpoint v55 for playtest (T04–T17 that are DONE) | CC | T09 T10 T11 T12 T13 T14 | TODO |
@@ -70,7 +71,7 @@ Claude (claude.ai, design):
 | T24 | Node tree overhaul, design: every weapon is a pyramid of 3 branches meeting at an Omniversal-tier final node; separate utility tree that unlocks OVR in game. Spec in design.md §9 + Appendix A, preview for Tyler's approval | CLAUDE-ONLY | T03 | TODO |
 | T25 | Node tree overhaul, build: tree data, Skills screen, saves migration, OVR gated by the utility tree | CLAUDE-ONLY | T24 + Tyler approval | TODO |
 | T26 | Echo economy: cut Echo income hard so unlocks take several runs; values sized to T24's costs | CLAUDE-ONLY | T24 | TODO |
-| T27 | SWP missile artillery: build the [APPROVED] redesign (design.md §SWP: cast centre + drag radius, octagon footprint 8→12→16→24 sides, missiles, no passive attack) replacing the orbital sweep; tuner fx-swp visuals (`previews/tuner/e-scenes.js` `swp`, GAME.fx defaults foot 90, overlay .45, missiles 16, arc 140, flight .7, trail .5, blast 12, glow .45) come with it. Raise O-41/O-45 gaps, don't decide them | GPT | – | TODO |
+| T27 | SWP missile artillery: build the [APPROVED] redesign (design.md §SWP: cast centre + drag radius, octagon footprint 8→12→16→24 sides, missiles, no passive attack) replacing the orbital sweep; tuner fx-swp visuals (`previews/tuner/e-scenes.js` `swp`, GAME.fx defaults foot 90, overlay .45, missiles 16, arc 140, flight .7, trail .5, blast 12, glow .45) come with it. Raise O-41/O-45 gaps, don't decide them | GPT | – | ACTIVE gpt/t27-swp-missiles |
 
 ## Task specs
 
@@ -166,9 +167,15 @@ Decided 2026-11-04 (carry into `docs/design.md` in T08 / T18):
 - **D3** DAB **passes through** NVN shields; shielded enemies take **no damage**; upgrades add damage to shields.
 - **D4** All GPT-made music is **deleted, not archived** (T02).
 
-Open: none.
+- **T17 Needle emergence** (tuner item *World → Needle emergence*, https://claude.ai/artifact/W4qK4BGnFxVDbQLPajvQaj). Tune, Save version, then Approve in History (or say "port the Needle defaults"). One gameplay-visible choice inside it: the proposal lengthens the normal door sequence from split .2 / hold 0 / retract .5 (0.70 s) to seam .45 / hold .2 / retract .5 (1.15 s), so every normal Needle's first spawn comes **0.45 s later (+64%)**. Options: (a) accept the longer seam so it reads; (b) keep 0.70 s total and shorten retract to .25 s; (c) keep today's timing and only change the look.
+
+D1–D4 need no further clarification. T08 Normal values are still unselected; evidence/candidates: `docs/audit/T08-evidence.md` and `T08-vagueness.md`. This preparatory work does not mark T08 DONE.
 
 ## Log
+- 2026-11-03 CT T27 claimed from main16d74be; baseline smoke PASS. Tyler reconfirms O-45: fixed payload thins as footprint spreads. O-41–44 bulk discussion precedes implementation; settled decisions and explicit progression/controller holds preserved. Existing review/wait states reconciled from PR #36 instead of repeating completed tasks.
+- 2026-11-03 CT queue recheck: T17 proposal already open in PR #35; copied its WAIT-TYLER row and exact timing choices from the branch Markdown. No duplicate CC proposal or timing choice made. CC implementation rows now blocked; review/merge #27 into #20 is the T03 unblock.
+- 2026-11-03 CT T08e REVIEW https://github.com/Duxalian/no-more-beyond/pull/36:15 preliminary runs retained (factory-stage family/HP fields withdrawn),4 corrected three-minute runs + repeat,46 grouped gaps/17 conflicts and unselected candidate sheet. Per-family/ledger/repeat/legacy checks PASS; serial post-main smoke PASS;16d74be EQUIVALENT044828a6cb938da1. Main T15 DONE/T27 preserved. T03a rechecked: REVIEW #27 at d7f50b6 (no duplicate PR). Next GPT T27, CC implementation none (T17 WAIT-TYLER #35), TYLER T01; DESIGN T08/CLAUDE-ONLY still wait T03.
+- 2026-11-03 CT T08e claimed: Tyler authorized preparing T08 evidence and candidates ahead of T03 completion. T08 remains DESIGN/T03-dependent; no balance selections or design.md edits.
 - 2026-11-04 T15 DONE (Claude Code), tuner defaults per Tyler ("port the tuner defaults for now"; the tuner database is still empty). v52 had already ported CLR, NAM, Chrono. Now: **BMR** rounds (`siege-art.js` `drawSiegeSlugs`): length 4.2 → 9, width 2, white core .6, 26-unit fading trail, glow .35 (capped at 120 glows/frame; strokes stay batched). **DRN** (`weapon-drn.js` `drawDrone`): deployed rings draw the linked perimeter (link glow + shimmering dashed core, cyan→NVN .35), drones are faceted diamonds with a white eye over a ground shadow (replaces the baked body + beam). **SLC** (`weapon-slc.js`): shimmering three-diamond destination telegraph; arrival = afterimages along the route, gradient streak with white core, ring, white flash, glow (blast radius stays gameplay). **OVR** (`live-optics.mjs`): echoes 6 → 3 (texture samples per pixel 7 → 4), per-echo spread .045 → .075, desaturate .55 (unchanged), ice grade .65 → .35, now `GAME.fx.ovr` uniforms; tint pair unchanged (tuner hue-rotate has no shader equivalent). Not ported: tuner rate/spread (gameplay), BMR impact sparks and muzzle wedge (need a pooled particle; existing rifle flash kept). **SWP** not portable: the tuner shows the approved-but-unbuilt missile artillery, a different weapon from the live orbital sweep → new T27. **DSH** not built in game (design §6, not implemented). Smoke PASS. drawprof (headless CPU raster), main → branch: drawSiegeSlugs bmr-4000 0.04 → 0.25 ms (+0.21 ms = 3% of a 6.94 ms frame; glows dominate, cap `GAME.fx.bmr.glowLimit` 120), arsenal-4000 0.09 → 0.11; drawDrone arsenal-4000 0.07 → 0.12. GPU cost needs Tyler's Shift+B after deploy (T20).
 - 2026-11-04 T15 BLOCKED (Claude Code): the Visual Tuner database (`items`, artifact W4qK4BGnFxVDbQLPajvQaj, `db` capability declared) has no documents: nothing was ever saved or approved, so there are no `approvedParams` to port (CLAUDE.md "Visual sync"). Unblock: in the tuner, for each fx item (BMR, CLR, SWP, DRN, NAM, OVR, SLC, DSH, Chrono) press Save version, then Approve in History; or Tyler says "port the tuner defaults" in chat. Next CC task: T17 (tuner proposal half).
 - 2026-11-04 T11 follow-up (Claude Code): Tyler's actual SLC issue was the lost cooldown readout. The v37–v53 SVG HUD (`live-hud.mjs` `slcReadouts`, removed in e0f8c80) showed seconds to ready; the canvas ring showed `SLC n/m`. Restored in `hud-ring.js` `slcLabel`: 1 charge `SLC 2.78` → `SLC RDY`; 2 charges `2.70 7.70` → `SLC 2.72` → `SLC RDY` (queued charge adds one full recharge, charges recover in series); generalises to 3+. Screenshot: `docs/audit/hud-slc/timer-states.png`. LVL stays above the bar (Tyler).
