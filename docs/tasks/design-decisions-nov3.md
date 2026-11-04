@@ -1,7 +1,7 @@
 # Design decisions — November 3, 2026
 
 Owner: Tyler. Branch: gpt/design-decisions-nov3. Docs-only checkpoint; no game/card/editor/art/audio/deploy/version changes.
-Source: this session's numbered questions 1–66. Explicit later clarifications supersede earlier selections and assistant interpretations.
+Source: this session's numbered questions 1–72. Explicit later clarifications supersede earlier selections and assistant interpretations.
 Status: APPROVED design, not a claim of implementation. Numeric card values remain Card Editor-owned.
 
 ## Latest decisions by system
@@ -72,9 +72,18 @@ Status: APPROVED design, not a claim of implementation. Numeric card values rema
 - Q65 correction: no separate Wall enemy; use Rampart. Current source still contained separate Wall paragraph/O-40 alongside Rampart physical screening, so this is a stale-doc reconciliation, NOT proof of implemented movement collision. Preserve Rampart art/physical screen, do not invent elongated-body/new formation geometry.
 - Q66 SLC crosses Rampart when endpoint valid; no separate Wall/SLC mechanic.
 
+### OVR collapse and descending SWP contact (Q67–72)
+- Q67 A: collapse damages the entire disk, extending modestly beyond the bubble; retain the slight full-duration radius increase. It is not boundary-only damage.
+- Q68 A: uniform damage throughout the affected area; no radial falloff.
+- Q69 B: damage growth is back-loaded with channel time; the final portion contributes disproportionately more. No curve, exponent, multiplier or card value chosen.
+- Q70 B with explicit correction: an instant shockwave originates at the player when OVR ends; an expanding damage front hits each enemy once as it reaches them. Do not substitute one instantaneous area-wide damage application. Exact front speed/clock and shockwave presentation remain OPEN; a separate second damage hit is not approved.
+- Q71 B: a descending SWP missile's contact explosion is clipped at the OVR boundary; its blast cannot damage inside. Preserve its normal outside damage/radius and replacement of intended ground impact, with no duplicate ground explosion.
+- Q72 B: descending SWP missiles collide with the surface of a three-dimensional OVR dome, potentially before reaching the ground. Do not use only projected ground-position/footprint contact. Exact dome dimensions and missile collision geometry remain OPEN.
+- Preserve Indivisible immunity, baseline no-knockback collapse, duration/cooldown normalization HOLD and all earlier launch/return restrictions. These are design approvals only.
+
 ## Remaining work / next batch
-- Continue unresolved design questions in batches of 5–7 with 2–3 solutions + write-in/defer; do not repeat settled Q1–66.
-- OVR collapse geometry/damage, existing-held duration/cooldown normalization (do not reopen unless Tyler chooses), NVN cost/recovery balance and Surge cost-order/drain scope; ordinary rarity offsets/repeatables; permanent progression architecture explicitly held; biome selection/gameplay; remaining learning/defense tuning.
+- Continue unresolved design questions in batches of 5–7 with 2–3 solutions + write-in/defer; resume at Q73; do not repeat settled Q1–72.
+- OVR collapse/front/dome numeric tuning remains OPEN; existing-held duration/cooldown normalization (do not reopen unless Tyler chooses), NVN cost/recovery balance and Surge cost-order/drain scope; ordinary rarity offsets/repeatables; permanent progression architecture explicitly held; biome selection/gameplay; remaining learning/defense tuning.
 - Honor newer main artillery decisions (O-34 superseded): never restore old 9–12 hard cap or removed ring cap. Refresh current main before any next edits.
 - Opening alerts 40/41 suspended; music/art/Card Editor remain Claude's lane. No game/card/editor/deploy changes authorized by this docs session.
 - Inspect O-40 reconciliation, O-17, O-25 real-device work, editor-only O-07/O-08/O-46/O-47 separately; do not treat tests/editor work as unanswered design percentages.
