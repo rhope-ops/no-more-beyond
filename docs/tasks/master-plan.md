@@ -55,7 +55,7 @@ Claude (claude.ai, design):
 | T09 | Pickup fly-in: fast homing once in range (EXP + NVN) | GPT | – | DONE `276970b` (PR #33) |
 | T10 | Music: start at run start; find intensity drops | CC | – | DONE |
 | T11 | HUD: restore SLC charge bar to the Tactical Neon reference; more gap from VIT | CC | – | DONE |
-| T12 | NVN economy: ordinary value 1 → 0.5 (D1), drop probability 0.25, 10 s decay with accelerating shimmer | GPT | T08 | TODO |
+| T12 | NVN economy: ordinary value 1 → 0.5 (D1), drop probability 0.25, 10 s decay with accelerating shimmer | GPT | T08 | ACTIVE gpt/t12-nvn-economy |
 | T13 | Early-game spawn curve (schedule clock *s(t)*) + Torrent arrival gate (values: design.md §2 "Normal difficulty") | GPT | T08 | TODO |
 | T14 | Torrent kiting AI + artillery range 880 with volley admission + barrage interval 10 − 2·I s (values: design.md §2 "Normal difficulty") | GPT | T08 | TODO |
 | T15 | Visual sync: port every approved tuner weapon effect (SWP first) into the game | CC | – | DONE (tuner defaults, per Tyler; SWP → T27, DSH not built) |
