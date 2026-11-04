@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Run the in-game benchmark headlessly and save the results.
 
-  python3 tools/bench.py [scenario] [--label NAME]
+  python3 tools/bench.py [scenario] [--off FLAG] [--label NAME]
+  python3 tools/bench.py layers --label layers
 
 Serves the repo locally, opens index.html#bench in headless Chromium
 (Playwright, software WebGL via SwiftShader), waits for window.NMB_BENCH and
@@ -21,6 +22,7 @@ from datetime import datetime
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+from equiv_scenarios import BROWSER_ARGS
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -39,14 +41,16 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('scenario',nargs='?',default='')
     parser.add_argument('--label')
+    parser.add_argument('--off', choices=['hudfx','hud','floor','c','chrono','artillery'], help='Hide one presentation layer; use scenario layers for the full pass')
     parser.add_argument('--jobs',type=int,choices=[1],default=1,help='Browser jobs; deliberately serial')
     options=parser.parse_args();scenario=options.scenario;label=options.label
     srv = serve()
     url = f"http://127.0.0.1:{srv.server_address[1]}/index.html#bench" + (f"={scenario}" if scenario else "")
+    if options.off:
+        url += '&off=' + options.off
     errors = []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(args=["--mute-audio", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
-                                           "--autoplay-policy=no-user-gesture-required"])
+        browser = pw.chromium.launch(args=[*BROWSER_ARGS, "--autoplay-policy=no-user-gesture-required"])
         page = browser.new_page(viewport={"width": 1280, "height": 720})
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.goto(url)

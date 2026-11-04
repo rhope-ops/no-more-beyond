@@ -4,6 +4,7 @@
 
 | Scenario | Setup |
 |---|---|
+| `layers` | swarm-1500 baseline + six presentation exclusions (see T05 below) |
 | `swarm-1500` | 1,500 probes, player idle |
 | `swarm-4000` | 4,000 probes, player idle |
 | `bmr-4000` | 4,000 probes, BLK firing continuously (targets the known FPS regression) |
@@ -26,7 +27,7 @@ Each scenario: 3 s+ warm-up, 15 s measured. Probes are invulnerable and the popu
 
 ## Two ways to run it
 
-**On your own machine (real FPS).** In the game, press **Shift+B** to run every scenario (about 3½ minutes, longer if attempts are invalid), or **Shift+1 / 2 / 3 / 4** for swarm-1500 / swarm-4000 / bmr-4000 / arsenal-4000 alone (about 20 seconds). The page reloads into the benchmark; keep the tab in front and read the panel. Adding `#bench` or `#bench=bmr-4000` to the address and reloading does the same where the address is editable. This is the only valid source of player-facing FPS.
+**On your own machine (real FPS).** In the game, press **Shift+B**, then **ALL SCENARIOS**, to run every scenario (about 3½ minutes, longer if attempts are invalid), or **Shift+1 / 2 / 3 / 4** for swarm-1500 / swarm-4000 / bmr-4000 / arsenal-4000 alone (about 20 seconds). The page reloads into the benchmark; keep the tab in front and read the panel. Adding `#bench` or `#bench=bmr-4000` to the address and reloading does the same where the address is editable. This is the only valid source of player-facing FPS.
 
 **Headless, by Claude (code-change comparison).** `python3 tools/bench.py [scenario] --label NAME` saves `bench/results/NAME-vNN.json`. It uses software rendering, so displayed FPS is meaningless (about 4 FPS, dominated by software compositing). **Compare `simMs` and `drawMs` only**, which measure the game's own CPU work per frame.
 
@@ -102,3 +103,37 @@ Results include bounded `spikes` (browser rAF intervals >20 ms during the benchm
 Run one browser job: `python3 tools/bench.py mixed-4000 --jobs 1`. For three alternating canonical pairs of both required scenes: `python3 tools/bench_pairs.py --ref <main-sha> --jobs 1 --json docs/audit/<name>.json`. The shared startup adapter uses HTTP queue 64/navigation 120 seconds in both trees; measured warm-up and window stay 3 + 15 seconds. All samples and source fingerprints are retained/asserted.
 
 T04 regression checks: `node tests/perf/bench_validity.cjs` tests cadence and every validity reason; `python3 tests/perf/bench_validity.py` forces one real 500 ms main-thread stall through the production headless benchmark and verifies INVALID, one retry, retained attempts and the rAF spike bound.
+
+### Compositor layer A/B pass (T05)
+
+Press **Shift+B**, then **LAYERS**, or open `#bench=layers`. This runs
+`swarm-1500` with a baseline and one row for each of `hudfx`, `hud`, `floor`,
+`c`, `chrono`, and `artillery`. Each row resets the scene seed, warms up,
+measures for 15 seconds, and uses the T04 validity/retry rules. COPY RESULTS
+and JSON retain every attempt and its `off` flag. **ALL SCENARIOS** in the
+Shift+B chooser keeps the normal benchmark suite; Shift+1–5 still run directly.
+
+For an individual comparison use `#bench=swarm-1500&off=hudfx` (substitute
+any flag above), or `python3 tools/bench.py swarm-1500 --off hudfx --label NAME`.
+`python3 tools/bench.py layers --label NAME` runs the whole pass headlessly.
+
+- `hudfx`: override filters on the native SVG HUD and its descendants, including
+  attributes created after setup.
+- `hud`: hide `#native-hud` and `#hud`.
+- `floor`, `c`, `artillery`: hide that canvas with CSS visibility.
+- `chrono`: override CSS filters on `#floor` and `#swarm`, including inline
+  writes while aiming. It leaves Chrono timing and the canvas vignette/ring intact.
+
+These are presentation-only exclusions. Simulation, HUD updates, canvas draw
+calls and GPU submissions continue; a hidden canvas does not measure its drawing
+cost removed. The flags apply only in benchmark mode, never ordinary play.
+The idle swarm scene may have no active Chrono filter or artillery pixels, so
+a null result for those flags does not clear them. During T06, also capture
+aiming/barrage states in a Chrome trace and keep viewport, zoom and browser
+constant. A frame-time change identifies a candidate layer; a trace is needed
+to separate SVG filtering, raster work and compositing. No visual defaults change.
+
+Functional check: `python3 tests/perf/bench_layers.py` runs the full production
+pass and checks independent URL flags, late SVG nodes, inline Chrono writes,
+ordinary-play isolation and the keyboard chooser. It saves raw observations to
+`docs/audit/T05-layers.json`; SwiftShader numbers do not diagnose the device GPU.

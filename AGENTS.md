@@ -68,7 +68,7 @@ Finished lanes are listed in `docs/handoff-history.md`.
 |---|---|
 | smoke.py | Load, start a run, fire every weapon, check drafting rules |
 | equiv.py | Seeded deterministic run; compares behavior against another commit |
-| bench.py | Headless performance benchmark |
+| bench.py | Headless performance benchmark; `layers` pass or `--off` presentation exclusion |
 | bench_pairs.py | Three serial alternating canonical reference/current pairs; all samples and source fingerprint retained |
 | simprof.py | Fixed-step mixed simulation CPU comparison with strict actor/resource/link state equality; separate from RAF/GPU |
 | layers.py | Find and delete dead wrapper layers |
@@ -104,6 +104,8 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 ## Current task
 **T03a (GPT):** REVIEW [PR #27](https://github.com/Duxalian/no-more-beyond/pull/27), targeting PR #20's branch; merge this correction there before T03 review. PR #20 removal reconciliation on `gpt/T03a-removal-map`; current main `d56daa6` merged normally and revalidated (smoke/static PASS), all 41 review rows mapped in `docs/audit/pr20-removal-map.md`. Restores unsuperseded Nov 2 rules; Q1–119 remain in `docs/tasks/design-decisions-nov3.md`. No runtime changes.
+**T05 (GPT):** REVIEW [PR #30](https://github.com/Duxalian/no-more-beyond/pull/30), `gpt/T05-layer-ab`, from main `9951349`, updated through `412285d`; T04 PR #26 merged as a dependency (merge #26 first). Six bench-only CSS flags + baseline layers pass, Shift+B chooser, CLI --off. Seven VALID browser rows; final smoke and basic/draw equivalence PASS vs `412285d`. Serial BMR sim 7.76→7.89 ms, draw 7.18→7.90 ms; no device speed claim. No design values chosen; candidates/limits and raw evidence in `docs/audit/T05-layer-flags.md`. Next ready GPT T07; queue in `docs/tasks/master-plan.md`.
+
 **T04 (GPT):** REVIEW [PR #26](https://github.com/Duxalian/no-more-beyond/pull/26). Benchmark validity implemented on `gpt/T04-bench-validity` from `eca6a6f`; evidence and commands in `docs/audit/T04-bench-validity.md`. Benchmark spikes now use browser rAF intervals (normal Shift+P keeps accepted game frames); invalid attempts retry once and remain in results evidence. No gameplay/design/art changes or version bump. Queue status and next task: `docs/tasks/master-plan.md`.
 
 **Update 2026-11-04 (Claude Code, plan):** Tyler's Nov 4 request set is queued in `docs/tasks/master-plan.md` (T01–T23, lanes GPT / CC / DESIGN / TYLER). **Every agent: pick your next task there** using its queue rules, and end each task with the next paste-ready prompts. v54 device bench analysis: `docs/audit/bench-v54-device.md` (CPU is not the limit; ~9.9 ms/frame unmeasured compositor/GPU work, 72/144 Hz bimodal; two rows invalid; spike counter inconsistent). Branch cleanup list: `docs/audit/branch-cleanup-2026-11-04.md` (Tyler runs the delete).
