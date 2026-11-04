@@ -187,7 +187,9 @@ const GAME = {
   probeHealth:{min:.75,max:1.3},
   elites:{nick:'Numeral',unlockKills:null,chance:.025,stepKills:120,chanceStep:.004,maxChance:.07,health:4,scale:1.35,threshold:5000,hold:10,smoothing:3,chancePerDoubling:.01},
   spireTypes:[{nick:'Basalt Hive',type:-1,color:'#eb7842',shape:0},{nick:'Shiver Foundry',type:0,color:'#8de5ce',shape:1},{nick:'Scythe Needle',type:1,color:'#dcdf7d',shape:2},{nick:'Prism Forge',type:2,color:'#e5a977',shape:3},{nick:'Vector Crucible',type:5,color:'#ed8172',shape:4}],
-  spires:{maxLive:24,liveEvery:45,healthSeconds:240,minimumSustain:18,rubbleSeconds:6,nick:'Needle',firstKillThreshold:25,baseThresholdStep:35,stepPerHive:15,riseTime:3,hatchInterval:.08,hatchBatch:40,
+  spires:{maxLive:24,liveEvery:45,healthSeconds:240,minimumSustain:18,rubbleSeconds:6,nick:'Needle',firstKillThreshold:25,baseThresholdStep:35,stepPerHive:15,riseTime:3,hatchInterval:.08,hatchBatch:40,megaAt:180,
+   schedule:[[0,0],[60,60],[300,180],[600,600]], // Normal: spawn age, not combat/stat/reward age
+   earlyTorrents:{first:90,until:180,interval:20,min:3,max:6,limit:27},
    spawn:{densityStart:10,densitySeconds:110,densityGain:4,
     pulseMin:.3,pulseBase:1.1,pulseDecay:.007,pulseMax:24,pulseBaseSize:3,pulseGrowth:.12,pendingLimit:500,
     hatchBase:2,hatchGain:8,hatchLateGain:3,hatchLateStart:240,hatchLateSeconds:480}},

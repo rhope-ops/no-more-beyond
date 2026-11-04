@@ -39,10 +39,18 @@ def fingerprint(root):
     files=sorted([*root.glob('*.js'),*root.glob('*.mjs'),root/'index.html'])
     return hashlib.sha256(b''.join(f.name.encode()+f.read_bytes() for f in files)).hexdigest()
 
+def print_curve_windows(run):
+    seed=run['seed']
+    print('seed '+str(seed)+' | window seconds | births/s | '+' | '.join(e['nick'] for e in run['configuration']['probes']),flush=True)
+    for row in run['windows']:
+        if row['interval']<=0:continue
+        print(f"{seed} | {row['clock']-row['interval']:.2f}–{row['clock']:.2f} | {row['spawnPerSecond']:.3f} | "+' | '.join(str(n) for n in row['intervalBorn']),flush=True)
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output',type=Path)
     parser.add_argument('--root',type=Path,default=ROOT)
+    parser.add_argument('--report-only',action='store_true',help='Print the 30-second family windows from an existing curve JSON without running a browser')
     parser.add_argument('--curve',action='store_true')
     parser.add_argument('--seeds',type=int,nargs='+',default=[11,29,47])
     parser.add_argument('--seconds',type=float,default=180)
@@ -52,6 +60,11 @@ def main():
     parser.add_argument('--movement',choices=['loop','loot'],default='loop')
     parser.add_argument('--policy',choices=['first','focused'],default='first')
     args=parser.parse_args()
+    if args.report_only:
+        report=json.loads(args.output.read_text())
+        if not report.get('options',{}).get('curve'):parser.error('--report-only needs a curve report')
+        for run in report['runs']:print_curve_windows(run)
+        return
     if not 0<args.seconds<=300 or not 0<args.dt<=.1:parser.error('seconds must be (0,300], dt (0,0.1]')
     if not args.curve and (args.immortal or args.slc or args.policy!='first' or args.movement!='loop'):parser.error('diagnostic options require --curve')
     root=args.root.resolve();fixed=fingerprint(root)
@@ -76,6 +89,7 @@ def main():
                     result['build']='earned'
                 result['errors']=errors;results.append(result)
                 print(json.dumps({k:result.get(k) for k in ['seed','policy','immortal','state','clock','level','kills','firstTorrent','deposited','collected','spent','budgetTicks','ledgerError','dropLedgerError','nvnLedgerError']}),flush=True)
+                if args.curve:print_curve_windows(result)
                 page.close()
         finally:browser.close()
     assert fingerprint(root)==fixed,'Runtime sources changed during observation'

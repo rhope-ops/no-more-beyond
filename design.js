@@ -132,5 +132,12 @@ function updateCastJobsBeforeDesign(dt){for(let i=castJobs.length-1;i>=0;i--){co
 
 
 /* makeEnemy() step from this module: decorate the enemy just created. Called by makeEnemy() in index.html. */
-function makeEnemyAfterDesign(e,boss,source){if(boss||e.bossKind>=0){e.rankName='PRIME';return;}const roster=designRoster(source);let type=roundElapsed()<60&&Math.random()<.75?0:roster[Math.floor(Math.random()*roster.length)];if(roundElapsed()<GAME.probes[type].unlock)type=0;configureProbe(e,type,e.elite||source.mega&&Math.random()<.2,e.prime);if(type===6)e.fire=3.4-time%3.4;e.rankName=e.prime?'INNUMERAL':e.elite?'NUMERAL':'STANDARD';if(source.mega)e.breach=true;return;}
+function makeEnemyAfterDesign(e,boss,source,spawnType=null){
+ if(boss||e.bossKind>=0){e.rankName='PRIME';return;}
+ const roster=designRoster(source),scheduled=spawnScheduleClock();
+ let type=spawnType??(scheduled<60&&Math.random()<.75?0:roster[Math.floor(Math.random()*roster.length)]);
+ if(scheduled<GAME.probes[type].unlock||type===7&&roundElapsed()<GAME.spires.earlyTorrents.until&&spawnType!==7)type=0;
+ configureProbe(e,type,e.elite||source.mega&&Math.random()<.2,e.prime);if(type===6)e.fire=3.4-time%3.4;
+ e.rankName=e.prime?'INNUMERAL':e.elite?'NUMERAL':'STANDARD';if(source.mega)e.breach=true;
+}
 let design_originalNodes=null; // captured by installDesignV33() for save migration

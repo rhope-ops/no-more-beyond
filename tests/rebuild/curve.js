@@ -3,15 +3,18 @@ options=>{
  let seed=options.seed|0;
  Math.random=()=>{seed=(seed+0x6d2b79f5)|0;let t=Math.imul(seed^(seed>>>15),1|seed);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};
  meta.skills={};meta.settings.sound=false;meta.settings.deferUpgrades=false;sound=false;aiTick=0;enemyId=0;
- const windows=[],drafts=[],volleys=[],seen=new Set(),pendingBirths=new Map(),born=Array(8).fill(0),dead=Array(8).fill(0);
+ const windows=[],drafts=[],volleys=[],earlyTorrentGroups=[],seen=new Set(),pendingBirths=new Map(),born=Array(8).fill(0),dead=Array(8).fill(0);
  let deposited=0,collected=0,spent=0,expDropped=0,expCollected=0,spawnHP=0,hpDamage=0,firstSpawn=null,firstTorrent=null;
  let peakAlive=0,peakHostile=0,budgetTicks=0,initialNVN=0,next=30,previous=null;
  const birth=makeEnemy,death=nvnDrop,deposit=nvnDeposit,collect=nvnUpdate,pay=nvnPay,gem=addGem,absorb=absorbExperience,hit=receivePlayerDamage,volley=fireArtilleryVolley;
- function finalizeBirth(e){const record=pendingBirths.get(e.id);if(!record)return;pendingBirths.delete(e.id);born[e.type]++;spawnHP+=e.maxHp;if(firstSpawn===null||record.clock<firstSpawn)firstSpawn=record.clock;if(e.type===7&&(firstTorrent===null||record.clock<firstTorrent))firstTorrent=record.clock;}
+ function finalizeBirth(e){const record=pendingBirths.get(e.id);if(!record)return;pendingBirths.delete(e.id);born[e.type]++;spawnHP+=e.maxHp;if(firstSpawn===null||record.clock<firstSpawn)firstSpawn=record.clock;if(e.type===7){
+   if(firstTorrent===null||record.clock<firstTorrent)firstTorrent=record.clock;
+   if(record.clock<180){const source=e.hive?hiveKey(e.hive.r):null,last=earlyTorrentGroups.at(-1);if(last&&last.clock===record.clock&&last.source===source)last.count++;else earlyTorrentGroups.push({clock:record.clock,source,count:1});}
+  }}
  function flushBirths(){for(const record of pendingBirths.values()){if(record.unit.id!==record.id)throw Error('birth recycled before observation');finalizeBirth(record.unit);}}
  makeEnemy=function(...args){const e=birth(...args);if(e&&!seen.has(e.id)){seen.add(e.id);pendingBirths.set(e.id,{unit:e,id:e.id,clock:runClock});}return e;};
  nvnDrop=function(e){finalizeBirth(e);dead[e.type]++;return death(e);};
- nvnDeposit=function(x,y,value){if(value>0)deposited+=value;return deposit(x,y,value);};
+ nvnDeposit=function(x,y,value,...args){if(value>0)deposited+=value;return deposit(x,y,value,...args);};
  nvnUpdate=function(dt){const n=p.nvn;collect(dt);collected+=Math.max(0,p.nvn-n);};
  nvnPay=function(key){const n=p.nvn,ok=pay(key);spent+=Math.max(0,n-p.nvn);return ok;};
  addGem=function(x,y,value){if(value>0)expDropped+=value;return gem(x,y,value);};
@@ -60,6 +63,6 @@ options=>{
   if(volleys.some(v=>firstTorrent===null||v.clock<firstTorrent))throw Error('volley before first Torrent birth');
   if(born.reduce((s,n)=>s+n,0)!==seen.size)throw Error('birth counts mismatch');
   return {seed:options.seed,policy:options.policy,movement:options.movement||'loop',immortal:options.immortal,slc:options.slc,secondsRequested:options.seconds,clock:runClock,state,level,kills,firstSpawn,firstTorrent,peakAlive,peakHostile,budgetTicks,
-   configuration:{probes:GAME.probes.map(e=>({id:e.id,nick:e.nick,unlock:e.unlock,weight:e.weight,hp:e.hp,speed:e.speed})),artillery:GAME.enemyCombat.artillery,orbitRange:GAME.enemyCombat.orbitRange,nvn:GAME.response.nvn,nevenite:GAME.nevenite,collection:GAME.permanentNodes.utility.collection},initialNVN,finalNVN:p.nvn,fieldNVN,deposited,collected,spent,ledgerError,dropLedgerError,born,dead,spawnHP,expDropped,expCollected,hpDamage,owned:RING_WEAPONS.filter(hasWeapon),paths:p.pathRanks,drafts,volleys,windows};
+   earlyTorrentGroups,earlyTorrentBorn:earlyTorrentGroups.reduce((sum,g)=>sum+g.count,0),configuration:{spires:GAME.spires,probes:GAME.probes.map(e=>({id:e.id,nick:e.nick,unlock:e.unlock,weight:e.weight,hp:e.hp,speed:e.speed})),artillery:GAME.enemyCombat.artillery,orbitRange:GAME.enemyCombat.orbitRange,nvn:GAME.response.nvn,nevenite:GAME.nevenite,collection:GAME.permanentNodes.utility.collection},initialNVN,finalNVN:p.nvn,fieldNVN,deposited,collected,spent,ledgerError,dropLedgerError,born,dead,spawnHP,expDropped,expCollected,hpDamage,owned:RING_WEAPONS.filter(hasWeapon),paths:p.pathRanks,drafts,volleys,windows};
  }finally{makeEnemy=birth;nvnDrop=death;nvnDeposit=deposit;nvnUpdate=collect;nvnPay=pay;addGem=gem;absorbExperience=absorb;receivePlayerDamage=hit;fireArtilleryVolley=volley;}
 }
