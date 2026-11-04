@@ -2,6 +2,10 @@
 
 Reference: `10fb74d`. Candidate runtime: `dae209e`. Both reports use the same fixture fingerprint and 1/60 s update steps.
 
+Resume on main `3e2b899`: the main/candidate runtime hashes and curve fixture
+are byte-identical to those measured below (`T13/resume-provenance.json`).
+These are retained measurements validated against current source, not new runs.
+
 Natural runs use loop movement, first earned offers, optional SLC and no healing. Five-minute curves use the same controller with explicit healing: conditional pressure only, not survival, human competence, economy acceptance or FPS. T12 is not included.
 
 ## Natural survival and early Torrents

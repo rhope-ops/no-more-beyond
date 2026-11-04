@@ -93,10 +93,74 @@ PR #46 stays draft for acceptance review; no additional values selected.
 
 ### Candidates only — no further balance values selected
 
-- Complete the already-approved T14 range/kiting/barrage-interval changes, then
-  remeasure the bundle before changing T13's clock.
+- Review and validate the already-implemented T14 range/kiting/barrage changes
+  (draft PR #48), then remeasure the bundle before changing T13's clock.
 - If design revises the clock, compare the queue's D6(b) flat0.5× post-minute-one
   arrival alternative; its late-run behavior still needs an authored decision.
 - Compare D7(b), first group at120 s, against90 s while preserving group/cap rules.
 
 These are candidates, not permission to change the current authored defaults.
+
+
+## Resume on current main (Nov 4)
+
+Continued existing `gpt/t13-spawn-curve` and draft PR #46, merging main
+`3e2b899` normally. The only merge conflicts were in handoff/queue documentation;
+T24's approvals and preview are preserved. No gameplay values or code changed
+in this refresh. T12 remains a separate draft PR #40.
+
+`T13/resume-provenance.json` verifies the complete root JS/MJS/index runtime
+fingerprints: current main equals measured reference `10fb74d`; merged candidate
+equals measured candidate `dae209e`. All four natural/healed report source
+fingerprints and the exact curve fixture hash match. The retained 300-second
+family reports therefore still describe the current source. Reprinted the
+30-second before/after family tables with the existing `--report-only` option
+into `T13/resume-before-windows.txt` / `resume-after-windows.txt`.
+The survival and mapped-rate failures above remain unchanged and explicit.
+
+Fresh serial smoke, spawn/response contracts and BMR benchmark observations
+are recorded under `T13/resume-*`. Benchmark validity and comparison results
+are documented below; no natural trajectory or balance values were retuned.
+
+Queue reconciliation found T14 already REVIEW in open draft PR #48 on
+`gpt/t14-torrent-kiting` (head `ed7b35d`); copied its status, no runtime merged.
+No GPT TODO is ready: T19 needs T18 + approval; T23+ needs T21.
+Next ready rows: DESIGN T18; CLAUDE-ONLY T25 (T24 D13–D20 approved);
+TYLER T01 (T06 also ready).
+No CC TODO is ready: T20 waits for T12/T13/T14 DONE.
+
+
+Benchmark follow-up: the first serial pair used a VALID retry on main and a
+VALID first attempt on T13: sim 9.05→10.20 ms, draw 6.75→11.05 ms, swarm GPU
+60.79→94.22 ms. The unfavorable observations are retained in
+`T13/resume-bench-before.json` / `resume-bench-after.json`; this single pair
+mixes cold and warmed attempts and is not a causal performance claim.
+An additional three alternating pairs use the existing `tools/bench_pairs.py`.
+That tool now retains each row's `attempts` before deleting its temporary file,
+so automatic INVALID attempts are preserved alongside final rows. The patch
+changes evidence retention only; benchmark setup/windows/thresholds are unchanged.
+
+
+Three alternating BMR pairs completed at 1280×720, WebGL2, 100% quality and
+4,000 probes, with zero page errors. All six final rows and every automatic
+retry are retained in `T13/resume-bench-pairs.json`.
+
+| Pair | Tree | Final status | sim ms | draw ms | Attempts |
+|---|---|---|---:|---:|---:|
+| 1 | base | VALID | 11.66 | 5.63 | 2 |
+| 1 | current | INVALID: ≥500 ms stall | 12.04 | 4.98 | 2 |
+| 2 | base | INVALID: ≥500 ms stall | 14.24 | 6.15 | 2 |
+| 2 | current | VALID | 8.29 | 4.85 | 2 |
+| 3 | base | VALID | 10.06 | 9.31 | 1 |
+| 3 | current | INVALID: ≥500 ms stall | 13.61 | 4.96 | 2 |
+
+3/6 final rows are VALID; 8/11 attempts are INVALID. No pair has two
+VALID final rows. The tool's pooled `means` include invalid rows and must not
+be interpreted as performance acceptance or a speedup. The initial unfavorable
+pair is retained too. **Performance remains unresolved**; no draw/simulation
+speedup or unchanged-cost claim is made. No further benchmark reruns are useful
+on these unstable host observations without a change in measurement conditions.
+
+Measurement candidates only: controlled fixed-work CPU profiling and a stable
+same-device BMR comparison. The design candidates above (approved T14 bundle,
+then authored D6/D7 alternatives only if chosen) remain unselected.
