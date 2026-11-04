@@ -118,9 +118,10 @@ function drawConvergenceSweepPreview(){
  const a=swpAim,S=GAME.abilities.sweep,F=GAME.fx.swp,valid=swpAimValid();ctx.save();ctx.lineWidth=1/cameraZoom;
  ctx.strokeStyle=GAME.palette.sys;ctx.globalAlpha=F.overlay*.35;
  swpPolygonPath(a.x,a.y,S.footMin,swpSides(S.footMin));ctx.stroke();swpPolygonPath(a.x,a.y,S.footMax,swpSides(S.footMax));ctx.stroke();
- ctx.globalAlpha=F.overlay;ctx.strokeStyle=valid?GAME.palette.sys:'#ff534e';swpPolygonPath(a.x,a.y,a.radius,swpSides(a.radius));ctx.stroke();
+ ctx.globalAlpha=F.overlay;ctx.strokeStyle=valid?GAME.palette.sys:GAME.palette.bone;swpPolygonPath(a.x,a.y,a.radius,swpSides(a.radius));ctx.stroke();
+ // Red is reserved for hostile danger (artillery telegraphs), so invalid and out-of-bounds use neutral bone.
  // Arena clipping changes only the preview stroke, never the samples or radius.
- ctx.save();ctx.beginPath();ctx.rect(-RING.radius-S.range,-RING.radius-S.range,(RING.radius+S.range)*2,(RING.radius+S.range)*2);ctx.arc(0,0,RING.radius,0,Math.PI*2,true);ctx.clip('evenodd');ctx.strokeStyle='#ff534e';ctx.setLineDash([6/cameraZoom,4/cameraZoom]);swpPolygonPath(a.x,a.y,a.radius,swpSides(a.radius));ctx.stroke();ctx.restore();
+ ctx.save();ctx.beginPath();ctx.rect(-RING.radius-S.range,-RING.radius-S.range,(RING.radius+S.range)*2,(RING.radius+S.range)*2);ctx.arc(0,0,RING.radius,0,Math.PI*2,true);ctx.clip('evenodd');ctx.strokeStyle=GAME.palette.bone;ctx.setLineDash([6/cameraZoom,4/cameraZoom]);swpPolygonPath(a.x,a.y,a.radius,swpSides(a.radius));ctx.stroke();ctx.restore();
  ctx.globalAlpha=1;ctx.strokeStyle='#ffffff';ctx.beginPath();ctx.moveTo(a.x-5,a.y);ctx.lineTo(a.x+5,a.y);ctx.moveTo(a.x,a.y-5);ctx.lineTo(a.x,a.y+5);ctx.stroke();ctx.restore();
 }
 function updateOrbital(dt){swpAutoFx=Math.max(0,swpAutoFx-dt);drnAutoFx=Math.max(0,drnAutoFx-dt);if(clrBeam){clrBeam.life-=dt;if(clrBeam.life<=0)clrBeam=null;}if(clrHolding)clrWindup=Math.min(clrChargeTime(),clrWindup+dt/timeScale());}

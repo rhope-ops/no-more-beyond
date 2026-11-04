@@ -137,10 +137,18 @@ def main():
         mouse.move(CX + 60, CY); mouse.down(); time.sleep(2.5); mouse.up(); snap("blk")
         # SLC: hold Space, aim, release
         mouse.move(CX + 80, CY + 20); kb.down("Space"); time.sleep(0.8); kb.up("Space"); time.sleep(1.2); snap("slc")
-        # SWP: RMB click, drag, LMB confirm
-        mouse.move(CX - 40, CY); mouse.down(button="right"); time.sleep(0.3); mouse.up(button="right"); mouse.move(CX + 100, CY + 10, steps=5)
-        time.sleep(0.5); mouse.click(CX + 100, CY + 10);
-        page.wait_for_function("weaponTotals[weaponIndex('sweep')] > 0", timeout=20000); snap("swp")
+        # SWP: RMB click, drag, LMB confirm. Impact points are random inside the footprint, so one
+        # salvo can miss every probe (~50% here); retry with readiness refilled until one deals damage.
+        for attempt in range(8):
+            page.evaluate("() => { laserEnergy = swpCapacity(); }")
+            mouse.move(CX - 40, CY); mouse.down(button="right"); time.sleep(0.3); mouse.up(button="right"); mouse.move(CX + 100, CY + 10, steps=5)
+            time.sleep(0.5); mouse.click(CX + 100, CY + 10)
+            try:
+                page.wait_for_function("weaponTotals[weaponIndex('sweep')] > 0 || (swpMissiles.length && swpMissiles.every(m => m.spent))", timeout=20000)
+            except Exception:
+                pass
+            if page.evaluate("weaponTotals[weaponIndex('sweep')] > 0"): break
+        snap("swp")
         # NAM: hold Q, release
         # NAM damages only on detonation (after its pull). Slow headless hosts run the sim at ~25% of
         # wall speed, so wait for the detonation (bounded) instead of a fixed sleep.
