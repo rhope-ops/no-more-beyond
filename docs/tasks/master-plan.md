@@ -165,6 +165,7 @@ Decided 2026-11-04 (carry into `docs/design.md` in T08 / T18):
 - **D2** NVN pickups merge **only once, when a multikill happens in a small area**; the merged pickup has one timer. No later merging.
 - **D3** DAB **passes through** NVN shields; shielded enemies take **no damage**; upgrades add damage to shields.
 - **D4** All GPT-made music is **deleted, not archived** (T02).
+- **D11** At the NVN pickup cap, replace the oldest pickup with the new drop (Tyler, Nov 4, T12); do not merge into older pickups.
 
 Open (T08, Nov 4). Each has a provisional default already in design.md §2 "Normal difficulty", so T12–T14 can build now; changing one is a one-number edit before or after the v55 playtest:
 - **D6 Spawn curve 1:00–5:00.** Default: schedule clock *s(t)* (5:00 plays like today's 3:00; first minute and after 10:00 unchanged). Alternatives: (b) flat 0.5× births after 1:00 (simpler, but also thins the late run unless lifted later); (c) 0.75× (milder; bots likely still die before 3:00).
