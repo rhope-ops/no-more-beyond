@@ -34,43 +34,83 @@ function designSpawnFinal(){
 
 
 
+// ---- T25 permanent tree (design.md §9 "T24 tree overhaul"): six weapon pyramids + a utility tree ----
+// Node positions are in a 600 x 520 board; the screen scales the board to its column.
+function designCamel(name){return name.replace(/[^A-Za-z0-9 ]/g,'').split(' ').map(w=>w[0].toUpperCase()+w.slice(1)).join('');}
 function designPyramidNodes(){
- const out=[];for(const w of PYRAMID_DATA.weapons){const ids=new Map(w.nodes.map(n=>[n[0],w.key+n[3][0].toUpperCase()+n[3].slice(1)]));for(const n of w.nodes){const code=n[0],i=+code.slice(1),pre=i===4?[code[0]+'1',code[0]+'2']:i===5?[code[0]+'2',code[0]+'3']:i===6?[code[0]+'4',code[0]+'5']:[];out.push({id:ids.get(code),name:n[2],description:n[4],group:w.name,code,branch:'offense',ring:code==='P'?3:i<=3?0:i<=5?1:2,max:1,cost:code==='P'?30:i<=3?3:i<=5?8:15,requiresAll:pre.map(c=>ids.get(c)),requiresAny:code==='P'?[ids.get('A6'),ids.get('B6')]:[]});}}
- const ids=new Map(PYRAMID_DATA.utility.map(n=>[n[0],'utility'+n[3][0].toUpperCase()+n[3].slice(1)]));for(const n of PYRAMID_DATA.utility){const i=+n[0].slice(1),a=n[0][0],pre=i===4?[a+'1',a+'2']:i===5?[a+'2',a+'3']:i===6?[a+'4',a+'5']:[];out.push({id:ids.get(n[0]),name:n[2],description:n[4],group:'UTILITY',code:n[0],branch:'utility',ring:i<=3?0:i<=5?1:2,max:n[3]==='revision'||n[3]==='erasure'?10:n[3]==='failsafeShell'?5:1,cost:n[3]==='possibility'?8:i<=3?3:i<=5?8:15,requiresAll:pre.map(c=>ids.get(c)),requiresAny:[]});}return out;
+ const D=PYRAMID_DATA,C=D.cost,out=[],dx=[236,186,138,92],ys=[398,318,238,158],tierName=['FOUNDATION','SPECIALIZATION','SPECIALIZATION','MASTERY'];
+ for(const w of D.weapons){
+  const rootId=w.key+'Activation';out.push({id:rootId,name:'NVN '+w.root[0],description:w.root[1],live:!!w.root[2],group:w.group,code:'ROOT',kind:'root',branch:'offense',ring:0,max:1,cost:C.root,from:'',status:'NEW',requiresAll:[],requiresAny:[],px:300,py:478});
+  ['PWR','GEN','AUX'].forEach((b,bi)=>w[b].forEach((q,i)=>out.push({id:w.key+designCamel(q[0]),name:q[0],description:q[1],from:q[2],status:q[3],live:!!q[4],group:w.group,code:b+(i+1),route:b,kind:i===3?'mastery':'node',tierName:tierName[i],branch:'offense',ring:Math.min(2,i),max:1,cost:C.tiers[i],requiresAll:[i?w.key+designCamel(w[b][i-1][0]):rootId],requiresAny:[],px:300+(bi-1)*dx[i],py:ys[i]})));
+  out.push({id:w.key+designCamel(w.cap[0]),name:w.cap[0],description:w.cap[1],live:!!w.cap[2],group:w.group,code:'CAP',kind:'cap',branch:'offense',ring:3,max:1,cost:C.cap,from:'',status:'NEW',requiresAll:['PWR','GEN','AUX'].map(b=>w.key+designCamel(w[b][3][0])),requiresAny:[],px:300,py:66});
+ }
+ const U=D.utility,uid=name=>'utility'+designCamel(name),root=uid(U.root[0]);
+ out.push({id:root,name:U.root[0],description:U.root[2],live:true,group:'UTILITY',code:'ROOT',kind:'ovr',branch:'utility',ring:0,max:1,cost:U.root[1],from:'',status:'NEW',requiresAll:[],requiresAny:[],px:300,py:478});
+ const X={D:80,S:222,C:364};
+ for(const [a,label,nodes] of U.branches){const ids=Object.fromEntries(nodes.map(q=>[q[0],uid(q[1])]));for(const q of nodes){const i=+q[0].slice(1),pre=i===4?[a+'1',a+'2']:i===5?[a+'2',a+'3']:i===6?[a+'4',a+'5']:[];
+  out.push({id:ids[q[0]],name:q[1],description:q[2],live:true,group:'UTILITY',code:q[0],route:label.toUpperCase(),kind:i===6?'mastery':'node',tierName:i<=3?'FOUNDATION':i<=5?'SPECIALIZATION':'CAP',branch:'utility',ring:i<=3?0:i<=5?1:2,max:q[4],cost:q[3],from:q[0],status:'KEPT',requiresAll:pre.length?pre.map(c=>ids[c]):[root],requiresAny:[],px:i<=3?X[a]+(i-2)*44:i<=5?X[a]+(i-4.5)*44:X[a],py:i<=3?398:i<=5?318:238});}}
+ const [n1,n2,n3]=U.reserve.map(q=>uid(q[1]));
+ U.reserve.forEach((q,i)=>out.push({id:uid(q[1]),name:q[1],description:q[2],live:false,group:'UTILITY',code:q[0],route:'RESERVE',kind:'nvn',tierName:i<2?'FOUNDATION':'SPECIALIZATION',branch:'utility',ring:i<2?0:1,max:q[4],cost:q[3],from:'',status:'NEW',requiresAll:i<2?[root]:[],requiresAny:i<2?[]:[n1,n2],px:i<2?488+i*56:516,py:i<2?398:318}));
+ out.push({id:uid(U.cap[0]),name:U.cap[0],description:U.cap[1],live:false,group:'UTILITY',code:'CAP',kind:'cap',branch:'utility',ring:3,max:1,cost:U.cap[2],from:'',status:'NEW',requiresAll:['D6','S6','C6'].map(c=>out.find(n=>n.group==='UTILITY'&&n.code===c).id),requiresAny:[],px:222,py:96});
+ return out;
 }
+let designTreeTab='BLK';
+function designNodeState(n){if(rank(n.id)>=n.max)return 'owned';if(rank(n.id))return 'ranked';const open=n.requiresAll.every(id=>rank(id))&&(!n.requiresAny.length||n.requiresAny.some(id=>rank(id)));return open?(meta.echoes>=skillCost(n)?'ready':'poor'):'locked';}
 function designRenderSkills(selected){
- const root=$('skill-wheel');root.replaceChildren();root.className='pyramid-overview';
- for(const group of [...RING_WEAPONS,'UTILITY']){const section=document.createElement('section');section.className='pyramid-group';const h=document.createElement('h3');h.textContent=(GAME.weaponLabels[group]||group)+' / '+(group==='UTILITY'?'PLAYER SYSTEMS':'TWO ROUTES · ONE APEX');section.append(h);
- const routes=document.createElement('div');routes.className='pyramid-routes';for(const route of group==='UTILITY'?['D','S','C']:['A','B']){const column=document.createElement('div');column.className='pyramid-route';const label=document.createElement('h4');label.textContent=({D:'DRAFTING',S:'SURVIVAL',C:'COLLECTION'})[route]||'ROUTE '+route;column.append(label);for(const node of SKILLS.filter(n=>n.group===group&&n.code[0]===route)){const b=document.createElement('button');b.className='pyramid-node'+(rank(node.id)?' owned':'');b.setAttribute('data-node',node.id);b.setAttribute('aria-label',node.name+'. '+rank(node.id)+' of '+node.max+'. '+node.description);b.textContent=node.code+'  '+node.name+'  '+rank(node.id)+'/'+node.max;b.onclick=()=>designShowSkill(node.id);column.append(b);}routes.append(column);}section.append(routes);const apex=SKILLS.find(n=>n.group===group&&n.code==='P');if(apex){const b=document.createElement('button');b.className='pyramid-apex'+(rank(apex.id)?' owned':'');b.textContent='SHARED APEX / '+apex.name+' '+rank(apex.id)+'/1';b.onclick=()=>designShowSkill(apex.id);section.append(b);}root.append(section);}
- designShowSkill(selected||designNodeSelection||SKILLS[0].id);memoryStatus();updateMetaStatus();
+ const pick=memoryNode(selected||designNodeSelection);if(pick){designTreeTab=pick.group;designNodeSelection=pick.id;}
+ const root=$('skill-wheel');root.replaceChildren();root.className='tree-board';root.setAttribute('aria-label','Permanent node trees. Choose a tree, then a node.');
+ const tabs=document.createElement('nav');tabs.className='tree-tabs';tabs.setAttribute('aria-label','Trees');
+ for(const g of [...RING_WEAPONS,'UTILITY']){const b=document.createElement('button');b.type='button';b.className='tree-tab'+(g==='UTILITY'?' utility':'');b.textContent=(GAME.weaponLabels[g]||g);const owned=SKILLS.filter(n=>n.group===g&&rank(n.id)).length,total=SKILLS.filter(n=>n.group===g).length;b.setAttribute('data-tab',g);b.setAttribute('aria-pressed',String(g===designTreeTab));b.title=owned+' / '+total;b.onclick=()=>{designTreeTab=g;designRenderSkills(SKILLS.find(n=>n.group===g&&n.code==='ROOT').id);};tabs.append(b);}
+ root.append(tabs);
+ const nodes=SKILLS.filter(n=>n.group===designTreeTab),util=designTreeTab==='UTILITY',sel=memoryNode(designNodeSelection),pathIds=new Set(sel?memoryPath(sel).map(n=>n.id):[]);
+ const board=document.createElement('div');board.className='tree-stage'+(util?' utility':'');
+ let svg='<svg viewBox="0 0 600 520" aria-hidden="true"><text class="tree-watermark" x="300" y="330" text-anchor="middle">'+(util?'UTILITY':(GAME.weaponLabels[designTreeTab]||designTreeTab))+'</text>';
+ if(!util)svg+='<polygon class="tree-frame" points="300,40 40,430 560,430"/>';
+ for(const n of nodes)for(const id of [...n.requiresAll,...n.requiresAny]){const a=memoryNode(id);if(!a)continue;const cls=rank(id)&&rank(n.id)?'owned':pathIds.has(n.id)&&(pathIds.has(id)||rank(id))?'planned':rank(id)?'open':'';svg+='<line class="tree-link '+cls+'"'+(n.requiresAny.length?' stroke-dasharray="5 5"':'')+' x1="'+a.px+'" y1="'+a.py+'" x2="'+n.px+'" y2="'+n.py+'"/>';}
+ for(const [label,x,y] of util?[['DRAFTING',80,446],['SURVIVAL',222,446],['COLLECTION',364,446],['RESERVE',516,446]]:[['PWR',48,452],['GEN',300,452],['AUX',552,452]])svg+='<text class="tree-branch" x="'+x+'" y="'+y+'" text-anchor="middle">'+label+'</text>';
+ svg+='</svg>';board.innerHTML=svg;
+ for(const n of nodes){const s=designNodeState(n),b=document.createElement('button');b.type='button';b.className='tree-node '+n.kind+' '+s+(n.id===designNodeSelection?' selected':'')+(pathIds.has(n.id)&&n.id!==designNodeSelection?' on-path':'')+(n.live?'':' pending');b.style.left=(n.px/6)+'%';b.style.top=(n.py/5.2)+'%';b.setAttribute('data-node',n.id);b.setAttribute('aria-pressed',String(n.id===designNodeSelection));b.setAttribute('aria-label',n.name+'. '+rank(n.id)+' of '+n.max+'. '+s+'. '+n.description);
+  const label=util&&n.kind!=='cap'&&n.kind!=='ovr'?n.code:n.name;/* utility shows codes, as in the approved preview */b.innerHTML='<i></i><b>'+(n.max>1?rank(n.id)+'/'+n.max:n.cost)+'</b><span class="tree-label'+(n.route==='PWR'&&n.code>'PWR2'?' left':n.route==='AUX'&&n.code>'AUX2'?' right':'')+'">'+label.toUpperCase()+'</span>';
+  b.onclick=()=>designRenderSkills(n.id);board.append(b);}
+ root.append(board);
+ const help=document.createElement('p');help.className='tree-help';help.textContent=util?'OVERDRIVE ROOT · DRAFTING, SURVIVAL, COLLECTION, RESERVE · SECOND WIND NEEDS D6, S6, C6':'NVN ROOT · PWR / GEN / AUX · 4 NODES EACH · CAPSTONE NEEDS ALL THREE MASTERIES';root.append(help);
+ designShowSkill(pick?pick.id:nodes[0].id);memoryStatus();updateMetaStatus();
 }
 function designShowSkill(id){
- const n=SKILLS.find(n=>n.id===id)||SKILLS[0];designNodeSelection=n.id;const path=memoryPath(n),cost=path.reduce((s,n)=>s+skillCost(n),0);
- $('skill-branch').textContent=(GAME.weaponLabels[n.group]||n.group)+' / '+(['FOUNDATION','SPECIALIZATION','MASTERY','SHARED APEX'][n.ring]);$('skill-name').textContent=n.name;$('skill-desc').textContent=n.description;$('skill-condition').textContent=n.group==='UTILITY'?'PLAYER SYSTEM / NO WEAPON PAIRING':'ONLY '+(GAME.weaponLabels[n.group]||n.group)+' / PERMANENT';$('skill-rank').textContent='RANK '+rank(n.id)+' / '+n.max;$('skill-cost').textContent=cost+' ECHOES';$('skill-prereq').textContent=n.requiresAny.length?'Complete route A OR route B. The apex is purchased once.':n.requiresAll.length?'Requires '+n.requiresAll.map(id=>memoryNode(id).name).join(' + '):'Independent foundation.';$('skill-path').textContent=path.map(q=>q.name+' ('+skillCost(q)+')').join(' → ');const b=$('buy-skill');b.textContent=rank(n.id)>=n.max?'INTEGRATED':'INTEGRATE '+(path.length>1?'PATH':'NODE')+' / '+cost;b.disabled=state!=='menu'||rank(n.id)>=n.max||meta.echoes<cost;b.onclick=()=>buyMemorySkill(n.id);$('skill-cluster-title').textContent=(GAME.weaponLabels[n.group]||n.group);$('skill-cluster-list').replaceChildren();
+ const n=SKILLS.find(n=>n.id===id)||SKILLS[0];designNodeSelection=n.id;const path=memoryPath(n),cost=path.reduce((s,n)=>s+skillCost(n),0),maxed=rank(n.id)>=n.max,label=GAME.weaponLabels[n.group]||n.group;
+ for(const b of $('skill-wheel').querySelectorAll?.('[data-node]')||[]){const on=b.getAttribute('data-node')===n.id;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on));}
+ const slot=n.kind==='root'?'ROOT / NVN ACTIVATION':n.kind==='ovr'?'ROOT / OVERDRIVE':n.kind==='cap'?'CAPSTONE':(n.route||'')+' '+(n.code.match(/\d/)?.[0]||'')+' / '+(n.tierName||'');
+ $('skill-branch').textContent=label+' / '+slot.replace(/\s+/g,' ').trim();$('skill-name').textContent=n.name.toUpperCase();$('skill-desc').textContent=n.description.toUpperCase();
+ $('skill-condition').textContent=!n.live?'EFFECT PENDING / NOT ACTIVE IN THIS BUILD':n.kind==='ovr'?'UNLOCKS THE OVR CARD IN DRAFTS / DOES NOT GRANT OVR':n.group==='UTILITY'?'PLAYER SYSTEM / NEEDS OVERDRIVE':'ONLY '+label+' / PERMANENT';$('skill-condition').setAttribute('data-conditional',String(!n.live));
+ $('skill-rank').textContent='RANK '+rank(n.id)+' / '+n.max;$('skill-cost').textContent=maxed?'FULLY INTEGRATED':cost+' ECHOES';
+ $('skill-prereq').textContent=n.requiresAll.length||n.requiresAny.length?'NEEDS '+[n.requiresAll.map(id=>memoryNode(id).name).join(' + '),n.requiresAny.length?'ANY OF '+n.requiresAny.map(id=>memoryNode(id).name).join(' OR '):''].filter(Boolean).join(' + ').toUpperCase():'TREE ROOT / NO PREREQUISITE';
+ $('skill-path').textContent=path.length>5?'PATH: '+path.length+' NODES / '+cost+' ECHOES':path.length>1?'PATH: '+path.map(q=>q.name.toUpperCase()+' ('+skillCost(q)+')').join(' → '):'';
+ const b=$('buy-skill');b.textContent=maxed?'INTEGRATED':meta.echoes<cost?'NEED '+(cost-meta.echoes)+' MORE ECHOES':'INTEGRATE '+(path.length>1?'PATH':'NODE')+' / '+cost;b.disabled=state!=='menu'||maxed||!path.length||meta.echoes<cost;b.onclick=()=>buyMemorySkill(n.id);
+ const group=SKILLS.filter(q=>q.group===n.group);$('skill-cluster-title').textContent=label+' / '+group.filter(q=>rank(q.id)).length+' OF '+group.length+' INTEGRATED';$('skill-cluster-list').replaceChildren();
 }
 function designApplyNodes(){
- const G=GAME.permanentNodes.gains,n=designNode,sum=(...ids)=>designSum(ids);p.designSliceRoute=1+G.slcRouteDamage*n('slcRouteDamage')+G.slcTraversal*n('slcTraversal');p.designSliceBlast=1+G.slcBlastDamage*n('slcBlastDamage')+G.slcImpact*n('slcImpact')+G.slcTerminalForce*n('slcTerminalForce');
- p.damage*=1+G.blkDamage*n('blkDamage')+G.blkImpact*n('blkImpact');p.designSlugSpeed=1+G.blkSpeed*n('blkSpeed')+G.blkVelocity*n('blkVelocity');p.pierce+=G.blkPierce*n('blkPierce');p.blkReach*=1+G.blkRange*n('blkRange')+G.blkExtendedRange*n('blkExtendedRange');p.blkWidth*=1+G.blkWidth*n('blkWidth')+G.blkCoverage*n('blkCoverage');p.rate*=1-G.blkCycle*sum('blkCycle','blkRapidCycle');
- p.dashRange*=1+G.slcRange*n('slcRange')+G.slcReach*n('slcReach');p.dashWidth*=1+G.slcWidth*n('slcWidth');p.blastRadius*=1+G.slcBlastRadius*sum('slcBlastRadius','slcRadius');p.dashCooldown*=1-G.slcCooldown*sum('slcCooldown','slcRecovery');
- p.swpAutoPower*=1+G.swpDamage*n('swpDamage')+G.swpPower*n('swpPower')+G.swpIntensity*n('swpIntensity')+G.swpYield*sum('swpYield','swpAutoCooldown')+G.swpOutput*n('swpOutput');p.sweepRange*=1+G.swpRange*n('swpRange')+G.swpReach*sum('swpReach','swpExtendedRange');p.sweepCooldown*=1-G.swpCooldown*sum('swpCooldown','swpRecovery','swpAutoDamage');
- const mass=1+G.namMassDamage*sum('namMassDamage','namMassEfficiency')+G.namCaptureMastery*n('namCaptureMastery'),power=1+G.namDamage*sum('namDamage','namPressure')+G.namTerminalCollapse*n('namTerminalCollapse');p.nabDamage*=power;p.nabPerUnit*=power*mass;p.nabRadius*=1+G.namRadius*sum('namRadius','namCaptureRadius');p.nabRange*=1+G.namRange*n('namRange');p.nabCooldown*=1-G.namCooldown*sum('namCooldown','namAutoCooldown');p.designNamDuration=G.namDuration*n('namDuration');
- p.designSniperPower=1+G.drnSniperDamage*sum('drnSniperDamage','drnSniperPower')+G.drnSniperMastery*n('drnSniperMastery');p.designSniperCycle=1-G.drnSniperCycle*sum('drnSniperCycle','drnSniperRecovery');p.drnRange*=1+G.drnSniperRange*n('drnSniperRange');p.designOrbitPower=1+G.drnOrbitDamage*sum('drnOrbitDamage','drnWallDamage','drnMicroDamage')+G.drnOrbitMastery*n('drnOrbitMastery');p.designMicroPower=1+G.drnMicroDamage*n('drnMicroDamage');p.designOrbitRadius=1+G.drnOrbitRadius*n('drnOrbitRadius');p.drnCooldown*=1-G.drnCooldown*n('drnCooldown');
- p.pathDamage*=1+G.clrDamage*sum('clrDamage','clrPressureGain')+G.clrPeakPressure*sum('clrPeakPressure','clrProjection')+G.clrReleaseDamage*n('clrReleaseDamage');p.designShieldPressure=1+G.clrShieldPressure*sum('clrShieldPressure','clrFractureGain');p.pathRange*=1+G.clrRange*sum('clrRange','clrReach');p.pathWidth*=1+G.clrArc*sum('clrArc','clrFront');p.pathCooldown*=1-G.clrCooldown*n('clrCooldown');
- p.cardChoices=3+G.utilityPossibility*n('utilityPossibility');p.rerolls=G.utilityRevision*n('utilityRevision');p.banishes=G.utilityErasure*n('utilityErasure');p.max*=1+G.utilityVitalFrame*sum('utilityVitalFrame','utilityReinforcedFrame');p.regen+=G.utilityRecoveryCycle*n('utilityRecoveryCycle');p.armor+=G.utilityPlatedFrame*n('utilityPlatedFrame');p.xpBonus*=1+G.utilityAssimilationReserve*sum('utilityAssimilationReserve','utilityExperienceReserve');p.magnet*=1+G.utilityCollectionReach*n('utilityCollectionReach');p.collectionBase=p.magnet;p.baseMoveSpeed*=1+G.utilityLightFrame*n('utilityLightFrame');p.luck*=1+G.utilityForesight*n('utilityForesight');p.hp=p.max;
-
+ const G=GAME.permanentNodes.gains,n=designNode,g=id=>(G[id]||0)*n(id),s=(...ids)=>ids.reduce((a,id)=>a+g(id),0);
+ p.damage*=1+s('blkDenseRounds','blkImpactMass');p.designSlugSpeed=1+s('blkMuzzleEnergy','blkThroughput');p.pierce+=g('blkPiercingThought');p.blkReach*=1+s('blkLongBarrel','blkExtendedBallistics');p.blkWidth*=1+g('blkBroadRounds');p.rate*=1-s('blkCycleRate','blkRapidCycling');
+ p.designSliceRoute=1+g('slcCuttingEdge');p.designSliceBlast=1+s('slcArrivalForce','slcTerminalForce');p.dashRange*=1+s('slcLongVector','slcFarReach');p.dashWidth*=1+g('slcWiderCut');p.blastRadius*=1+g('slcBlastEnvelope');p.dashCooldown*=1-s('slcQuickRecovery','slcRecoveryRate');
+ p.swpAutoPower*=1+s('swpWarhead','swpFocusedWarhead');p.sweepCooldown*=1-s('swpFastAlignment','swpRapidRetargeting');
+ const power=1+s('namCollapseForce','namCorePressure');p.nabDamage*=power;p.nabPerUnit*=power;p.nabRadius*=1+s('namPullField','namExpandedHorizon');p.nabRange*=1+g('namLongThrow');p.nabCooldown*=1-s('namQuickDeployment','namSupportRecovery');p.designNamDuration=g('namPersistentPull');
+ const both=s('drnHeavyPayload','drnLongshotArray');p.designSniperPower=1+g('drnSniperEnergy')+both;p.designSniperCycle=1-s('drnQuickShot','drnRapidAcquisition');p.drnRange*=1+g('drnLongSight');p.designOrbitPower=1+g('drnWallEnergy')+both;p.designMicroPower=1;p.designOrbitRadius=1+g('drnOrbitRadius');p.drnCooldown*=1-g('drnDeployAgain');
+ p.pathDamage*=1+s('clrRuptureEnergy','clrReleaseEnergy','clrPressureGain');p.designShieldPressure=1+s('clrShieldPressure','clrFractureGain');p.pathRange*=1+s('clrLongRupture','clrFarRupture','clrBroadFront');p.pathWidth*=1+s('clrWideRupture','clrBroadFront');p.pathCooldown*=1-g('clrReadyRupture');
+ p.cardChoices=3+g('utilityPossibility');p.rerolls=g('utilityRevision');p.banishes=g('utilityErasure');p.max*=1+s('utilityVitalFrame','utilityReinforcedFrame');p.regen+=g('utilityRecoveryCycle');p.armor+=g('utilityPlatedFrame');p.xpBonus*=1+s('utilityAssimilationReserve','utilityExperienceReserve');p.magnet*=1+g('utilityCollectionReach');p.collectionBase=p.magnet;p.baseMoveSpeed*=1+g('utilityLightFrame');p.luck*=1+g('utilityForesight');p.hp=p.max;
 }
+
 
 
 
 
 function installDesignV33(){
  hudText('dps-tier','BASE');
- design_originalNodes=SKILLS.map(n=>({...n}));SKILLS.splice(0,SKILLS.length,...designPyramidNodes());MEMORY.schema=33;
+ design_originalNodes=SKILLS.map(n=>({...n}));SKILLS.splice(0,SKILLS.length,...designPyramidNodes());MEMORY.schema=34;
  
  
- renderMemorySkills=designRenderSkills;showSkill=showMemorySkill=designShowSkill;memorySelected=SKILLS[0].id;
+ renderSkills=renderMemorySkills=designRenderSkills;showSkill=showMemorySkill=designShowSkill;memorySelected=SKILLS[0].id;
  
- installDrafting();GAME.design={version:33,pyramids:6,weaponNodes:78,utilityNodes:18,shortDivision:{children:[2,3,5],parentDamage:[.25,.5,.75],extraGenerations:[0,1,2]},sunshard:{paths:12,range:2,damage:2},diffraction:{area:'inside orbit',modes:['manual','micro']}};
+ installDrafting();GAME.design={version:34,pyramids:6,weaponNodes:84,utilityNodes:23,shortDivision:{children:[2,3,5],parentDamage:[.25,.5,.75],extraGenerations:[0,1,2]},sunshard:{paths:12,range:2,damage:2},diffraction:{area:'inside orbit',modes:['manual','micro']}};
 
  
  $('start').onclick=start;$('again').onclick=start;
@@ -114,7 +154,7 @@ function installDesignV33(){
 function startAfterDesign(){if(state!=='play')return;Object.assign(p,{pathRanks:newPathRanks(),blkShots:0,sharedCrit:.05,sharedCritDamage:2,baseMoveSpeed:245,collectionBase:120,magnet:120,sliceCharges:1,sliceMaxCharges:1,sliceRecharge:0,designSliceRoute:1,designSliceBlast:1,designOrbitPower:1,designMicroPower:1,designSniperPower:1,designSniperCycle:1,designOrbitRadius:1,rosterEpoch:0,hunterTimer:.15,collectionTimer:0});designApplyNodes();designFinalBoss=null;designFinalDefeated=false;designReturn=null;designWorldClock=0;resetDroneProjectiles();designFragments.length=designTraces.length=designDeaths.length=0;need=levelCost(1);for(const k of RING_WEAPONS){p[k+'Crit']=p.sharedCrit;p[k+'CritDamage']=p.sharedCritDamage;}}
 
 /* initPressureUI() steps from this module (formerly a wrapper layer); called in order by initPressureUI(). */
-function initPressureUIAfterDesign(){const legend=document.querySelector?.('.memory-legend');if(legend)legend.textContent='3 FOUNDATIONS → 2 SPECIALIZATIONS → 1 MASTERY → SHARED APEX';$('reset-skills').onclick=resetMemorySkills;$('upgrade-bank').disabled=false;}
+function initPressureUIAfterDesign(){const legend=document.querySelector?.('.memory-legend');if(legend)legend.textContent='NVN ROOT → PWR / GEN / AUX → CAPSTONE';$('reset-skills').onclick=resetMemorySkills;$('upgrade-bank').disabled=false;}
 
 /* updatePressure() steps from this module (formerly a wrapper layer); called in order by updatePressure(). */
 function updatePressureBeforeDesign(dt){if(state==='play'&&drop<=0){p.designClosingLife=Math.max(0,(p.designClosingLife||0)-dt);designIntercept();if(p.sliceCharges<p.sliceMaxCharges){p.sliceRecharge=Math.max(0,(p.sliceRecharge||p.dashCooldown)-liveCooldownDt(dt));if(!p.sliceRecharge){p.sliceCharges++;p.sliceRecharge=p.sliceCharges<p.sliceMaxCharges?p.dashCooldown:0;}}p.dash=p.sliceCharges>0?0:p.sliceRecharge;p.hunterTimer-=dt;if(hasWeapon('DRN')&&p.hunterTimer<=0){convergenceHunter();p.hunterTimer=Math.max(.35,p.drnCooldown*.18*p.designSniperCycle);}designFlushFragments();designProjectileStep(designSnipers,dt);designProjectileStep(designReflections,dt);

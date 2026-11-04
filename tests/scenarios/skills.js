@@ -1,6 +1,6 @@
 __equivReset();beginMenu();$('open-skills').click();
 snapshot('skills/open',{ui:skillDOM()});
-const apex=SKILLS.find(n=>n.group==='BLK'&&n.code==='P');check(apex,'BLK apex');
+const apex=SKILLS.find(n=>n.group==='BLK'&&(n.code==='P'||n.code==='CAP')); // v33 apex or T25 capstonecheck(apex,'BLK apex');
 const route=memoryPath(apex).map(n=>n.id);check(route.length>1,'prerequisite route');
 for(const id of route){
   const node=document.querySelector('#skill-wheel [data-node="'+id+'"]');check(node,'UI node '+id);node.click();

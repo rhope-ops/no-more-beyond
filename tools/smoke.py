@@ -40,7 +40,7 @@ SETUP = """() => {
   if (typeof openingDraftPending !== 'undefined') openingDraftPending = false;
   need = Infinity;
   for (const k of RING_WEAPONS) acquireWeapon(k);
-  p.loadoutChosen = true;
+  p.loadoutChosen = true; p.ovrOwned = true;  // OVR is a drafted card (D14/D15); the gate itself is checked in DRAFT_CHECK
   for (let i = 0; i < 300; i++) {
     makeEnemy();
     const e = enemies.at(-1), a = i * 2.399, r = 70 + (i % 30) * 9;
@@ -93,6 +93,17 @@ DRAFT_CHECK = """() => {
   if (eligibleUpgrades().some(u => u.id === 'NAM_force')) out.push('NAM force offered past rank 10');
   for (let i = 0; i < 3; i++) { p.loadoutChosen = true; buildOffers(); if (!currentOffers.length) out.push('no offers built'); }
   state = 'play'; document.getElementById('up')?.classList.add('hidden');
+  // T25 tree + OVR gate (design.md §9 T24, D13-D15)
+  { const caps = SKILLS.filter(n => n.code === 'CAP'); if (SKILLS.length !== GAME.progression.skillNodes) out.push('tree nodes ' + SKILLS.length);
+    for (const c of caps) if (c.group !== 'UTILITY' && c.requiresAll.length !== 3) out.push('capstone gate ' + c.id);
+    for (const n of SKILLS) if (n.live && n.kind !== 'cap' && n.kind !== 'ovr' && n.kind !== 'mastery' && !(n.id in GAME.permanentNodes.gains) && !['blkPiercingThought'].includes(n.id) && n.group !== 'UTILITY') out.push('live node without gain ' + n.id);
+    const saved = meta.skills; meta.skills = {}; start(); drop = 0; p.loadoutChosen = true; p.nvn = 1e6;
+    if (eligibleUpgrades().some(u => u.ovr)) out.push('OVR card eligible without the Overdrive root');
+    if (liveActivateOVR()) out.push('OVR activated before its card was drafted');
+    meta.skills = {utilityOverdrive: 1};
+    if (!eligibleUpgrades().some(u => u.ovr)) out.push('OVR card not eligible with the Overdrive root');
+    else { take('overdrive'); if (!p.ovrOwned) out.push('OVR card did not grant OVR'); if (eligibleUpgrades().some(u => u.ovr)) out.push('OVR card offered twice'); if (!liveActivateOVR()) out.push('OVR did not activate after its card'); }
+    meta.skills = saved; }
   return out;
 }"""
 

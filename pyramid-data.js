@@ -1,727 +1,80 @@
-/* v33 permanent progression. Selected draft roster; IDs are saved canonically. */
-const PYRAMID_DATA = {
-  "weapons": [
-    {
-      "key": "blk",
-      "name": "BLK",
-      "a": "Penetration",
-      "b": "Ballistics",
-      "nodes": [
-        [
-          "A1",
-          "Foundation",
-          "Dense Rounds",
-          "damage",
-          "+15% BMR damage."
-        ],
-        [
-          "A2",
-          "Foundation",
-          "Muzzle Energy",
-          "speed",
-          "+15% BMR projectile speed."
-        ],
-        [
-          "A3",
-          "Foundation",
-          "Piercing Thought",
-          "pierce",
-          "+1 BMR pierce, stacking with upgrades 3/6/9. This is the requested permanent pierce node."
-        ],
-        [
-          "A4",
-          "Specialization",
-          "Impact Mass",
-          "impact",
-          "+15% BMR damage."
-        ],
-        [
-          "A5",
-          "Specialization",
-          "Throughput",
-          "velocity",
-          "+10% BMR projectile speed."
-        ],
-        [
-          "A6",
-          "Mastery",
-          "Penetrator",
-          "penetrator",
-          "+20% damage to BMR hits after the projectile has pierced its first enemy."
-        ],
-        [
-          "B1",
-          "Foundation",
-          "Long Barrel",
-          "range",
-          "+15% BMR projectile travel range."
-        ],
-        [
-          "B2",
-          "Foundation",
-          "Broad Rounds",
-          "width",
-          "+10% BMR projectile width."
-        ],
-        [
-          "B3",
-          "Foundation",
-          "Cycle Rate",
-          "cycle",
-          "Reduce BMR firing interval by 5%."
-        ],
-        [
-          "B4",
-          "Specialization",
-          "Field of Fire",
-          "coverage",
-          "+15% BMR projectile width."
-        ],
-        [
-          "B5",
-          "Specialization",
-          "Rapid Cycling",
-          "rapidCycle",
-          "Reduce BMR firing interval by another 5%."
-        ],
-        [
-          "B6",
-          "Mastery",
-          "Extended Ballistics",
-          "extendedRange",
-          "+20% BMR projectile travel range."
-        ],
-        [
-          "P",
-          "Shared apex",
-          "Ricochet Lattice",
-          "ricochetLattice",
-          "After exhausting pierce, an original BMR projectile can ricochet once toward a nearby enemy for 35% source damage. Short Division children cannot ricochet; the ricochet cannot fracture or echo. Postcognition replays may inherit this once without creating another replay."
-        ]
-      ]
-    },
-    {
-      "key": "slc",
-      "name": "SLC",
-      "a": "Arrival",
-      "b": "Traversal",
-      "nodes": [
-        [
-          "A1",
-          "Foundation",
-          "Arrival Force",
-          "blastDamage",
-          "+15% SLC destination explosion damage."
-        ],
-        [
-          "A2",
-          "Foundation",
-          "Blast Envelope",
-          "blastRadius",
-          "+10% SLC destination explosion radius."
-        ],
-        [
-          "A3",
-          "Foundation",
-          "Cutting Edge",
-          "routeDamage",
-          "+15% SLC route damage."
-        ],
-        [
-          "A4",
-          "Specialization",
-          "Impact Focus",
-          "impact",
-          "+15% SLC destination explosion damage."
-        ],
-        [
-          "A5",
-          "Specialization",
-          "Expanding Arrival",
-          "radius",
-          "+10% SLC destination explosion radius."
-        ],
-        [
-          "A6",
-          "Mastery",
-          "Terminal Force",
-          "terminalForce",
-          "+20% SLC destination explosion damage."
-        ],
-        [
-          "B1",
-          "Foundation",
-          "Long Vector",
-          "range",
-          "+10% SLC travel range."
-        ],
-        [
-          "B2",
-          "Foundation",
-          "Quick Recovery",
-          "cooldown",
-          "Reduce SLC charge-recovery cooldown by 5%."
-        ],
-        [
-          "B3",
-          "Foundation",
-          "Wider Cut",
-          "width",
-          "+10% SLC route width."
-        ],
-        [
-          "B4",
-          "Specialization",
-          "Far Reach",
-          "reach",
-          "+15% SLC travel range."
-        ],
-        [
-          "B5",
-          "Specialization",
-          "Recovery Rate",
-          "recovery",
-          "Reduce SLC charge-recovery cooldown by another 5%; destination-hit refunds remain a separate modifier."
-        ],
-        [
-          "B6",
-          "Mastery",
-          "Traversal Mastery",
-          "traversal",
-          "+20% SLC route damage."
-        ],
-        [
-          "P",
-          "Shared apex",
-          "Return Vector",
-          "returnVector",
-          "After a manual SLC arrival, briefly offer an optional return along the original route without consuming another charge. The return deals 25% route damage and has no destination explosion, refunds, healing or Legion trigger. Obey ring collision and Interdict; permit one return per original cast."
-        ]
-      ]
-    },
-    {
-      "key": "swp",
-      "name": "SWP",
-      "a": "Intensity",
-      "b": "Coverage",
-      "nodes": [
-        [
-          "A1",
-          "Foundation",
-          "Beam Energy",
-          "damage",
-          "+15% SWP damage."
-        ],
-        [
-          "A2",
-          "Foundation",
-          "Fast Alignment",
-          "cooldown",
-          "Reduce manual SWP cooldown by 5%."
-        ],
-        [
-          "A3",
-          "Foundation",
-          "Long Meridian",
-          "range",
-          "+10% SWP path range."
-        ],
-        [
-          "A4",
-          "Specialization",
-          "Focused Energy",
-          "power",
-          "+15% SWP damage."
-        ],
-        [
-          "A5",
-          "Specialization",
-          "Rapid Retargeting",
-          "recovery",
-          "Reduce manual SWP cooldown by another 5%."
-        ],
-        [
-          "A6",
-          "Mastery",
-          "Orbital Intensity",
-          "intensity",
-          "+20% SWP damage."
-        ],
-        [
-          "B1",
-          "Foundation",
-          "Extended Path",
-          "reach",
-          "+15% SWP path range."
-        ],
-        [
-          "B2",
-          "Foundation",
-          "Orbital Yield",
-          "yield",
-          "+10% SWP damage."
-        ],
-        [
-          "B3",
-          "Foundation",
-          "Aligned Support",
-          "autoCooldown",
-          "+10% SWP damage."
-        ],
-        [
-          "B4",
-          "Specialization",
-          "Far Incision",
-          "extendedRange",
-          "+15% SWP path range."
-        ],
-        [
-          "B5",
-          "Specialization",
-          "Support Yield",
-          "autoDamage",
-          "Reduce manual and acquired automatic SWP cooldowns by 5%; this never grants Automation."
-        ],
-        [
-          "B6",
-          "Mastery",
-          "Sustained Output",
-          "output",
-          "+20% SWP damage for manual and acquired automatic casts."
-        ],
-        [
-          "P",
-          "Shared apex",
-          "Ion Trace",
-          "ionTrace",
-          "SWP leaves a one-second damaging energy trace along its actual paths, totaling 15% source damage. Same-path recasts refresh the trace rather than stack independent zones. Refraction/Sunshard follow their actual path pattern; automatic traces inherit automatic scaling. Traces cannot recast SWP or apply bonuses to other weapons."
-        ]
-      ]
-    },
-    {
-      "key": "nam",
-      "name": "NAM",
-      "a": "Collapse",
-      "b": "Capture",
-      "nodes": [
-        [
-          "A1",
-          "Foundation",
-          "Collapse Force",
-          "damage",
-          "+15% NAM collapse damage."
-        ],
-        [
-          "A2",
-          "Foundation",
-          "Dense Core",
-          "massDamage",
-          "+10% NAM captured-mass damage contribution."
-        ],
-        [
-          "A3",
-          "Foundation",
-          "Quick Deployment",
-          "cooldown",
-          "Reduce manual NAM cooldown by 5%."
-        ],
-        [
-          "A4",
-          "Specialization",
-          "Core Pressure",
-          "pressure",
-          "+15% NAM collapse damage."
-        ],
-        [
-          "A5",
-          "Specialization",
-          "Mass Efficiency",
-          "massEfficiency",
-          "+10% NAM captured-mass damage contribution."
-        ],
-        [
-          "A6",
-          "Mastery",
-          "Terminal Collapse",
-          "terminalCollapse",
-          "+20% NAM collapse damage."
-        ],
-        [
-          "B1",
-          "Foundation",
-          "Capture Field",
-          "radius",
-          "+10% NAM capture radius before Event Horizon's multiplier."
-        ],
-        [
-          "B2",
-          "Foundation",
-          "Long Throw",
-          "range",
-          "+15% NAM throw range."
-        ],
-        [
-          "B3",
-          "Foundation",
-          "Persistent Pull",
-          "duration",
-          "+0.15 seconds to NAM gravitational-pull duration."
-        ],
-        [
-          "B4",
-          "Specialization",
-          "Expanded Horizon",
-          "captureRadius",
-          "+10% NAM capture radius before Event Horizon's multiplier."
-        ],
-        [
-          "B5",
-          "Specialization",
-          "Support Recovery",
-          "autoCooldown",
-          "Reduce manual and acquired automatic NAM cooldowns by 5%; this never grants Automation."
-        ],
-        [
-          "B6",
-          "Mastery",
-          "Deep Capture",
-          "captureMastery",
-          "+15% NAM captured-mass damage contribution; projectile growth remains separately accounted under Tidal Lock."
-        ],
-        [
-          "P",
-          "Shared apex",
-          "Tidal Wake",
-          "tidalWake",
-          "The final collapse of a NAM core emits one outward shockwave reaching 25% beyond the capture radius and dealing 20% source collapse damage. Singularity produces this only after its final collapse. The wave cannot capture mass, capture projectiles or create another core/wave; automatic waves retain source scaling."
-        ]
-      ]
-    },
-    {
-      "key": "drn",
-      "name": "DRN",
-      "a": "Sniper",
-      "b": "Orbit",
-      "nodes": [
-        [
-          "A1",
-          "Foundation",
-          "Sniper Energy",
-          "sniperDamage",
-          "+15% passive DRN sniper damage."
-        ],
-        [
-          "A2",
-          "Foundation",
-          "Long Sight",
-          "sniperRange",
-          "+15% passive DRN target-search range."
-        ],
-        [
-          "A3",
-          "Foundation",
-          "Quick Shot",
-          "sniperCycle",
-          "Reduce passive DRN sniper firing interval by 5%."
-        ],
-        [
-          "A4",
-          "Specialization",
-          "Heavy Sniper",
-          "sniperPower",
-          "+15% passive DRN sniper damage."
-        ],
-        [
-          "A5",
-          "Specialization",
-          "Rapid Acquisition",
-          "sniperRecovery",
-          "Reduce passive DRN sniper firing interval by another 5%; keep highest-health-nearby targeting."
-        ],
-        [
-          "A6",
-          "Mastery",
-          "Longshot Array",
-          "sniperMastery",
-          "+20% passive DRN sniper damage."
-        ],
-        [
-          "B1",
-          "Foundation",
-          "Wall Energy",
-          "orbitDamage",
-          "+15% manual DRN ground-laser damage."
-        ],
-        [
-          "B2",
-          "Foundation",
-          "Orbit Radius",
-          "orbitRadius",
-          "+10% manual DRN orbit radius."
-        ],
-        [
-          "B3",
-          "Foundation",
-          "Deploy Again",
-          "cooldown",
-          "Reduce manual DRN deployment cooldown by 5%."
-        ],
-        [
-          "B4",
-          "Specialization",
-          "Dense Wall",
-          "wallDamage",
-          "+15% manual DRN ground-laser damage."
-        ],
-        [
-          "B5",
-          "Specialization",
-          "Micro Energy",
-          "microDamage",
-          "+15% manual ground-laser and acquired micro-drone damage. Keep the micro-drone 50% source scaling and do not grant it early."
-        ],
-        [
-          "B6",
-          "Mastery",
-          "Orbital Yield",
-          "orbitMastery",
-          "+20% manual DRN ground-laser damage."
-        ],
-        [
-          "P",
-          "Shared apex",
-          "Convergent Orbit",
-          "convergentOrbit",
-          "At the end of the final manual orbit, deployed drones sweep inward with terrain-directed lasers for one closing pulse at 35% source damage. Trigger once per deployment regardless of extra orbits or Lightcrown formations. It does not add a colored connecting ring, alter passive target priority, trigger micro-drones or reflect projectiles without Diffraction."
-        ]
-      ]
-    },
-    {
-      "key": "clr",
-      "name": "CLR",
-      "a": "Pressure",
-      "b": "Projection",
-      "nodes": [
-        [
-          "A1",
-          "Foundation",
-          "Rupture Energy",
-          "damage",
-          "+15% CLR damage."
-        ],
-        [
-          "A2",
-          "Foundation",
-          "Shield Pressure",
-          "shieldPressure",
-          "+15% CLR shield-fracture pressure; do not change Indivisible's fixed 50% CLR resistance."
-        ],
-        [
-          "A3",
-          "Foundation",
-          "Ready Rupture",
-          "cooldown",
-          "Reduce manual CLR cooldown by 5%; this does not change charge time."
-        ],
-        [
-          "A4",
-          "Specialization",
-          "Pressure Gain",
-          "pressureGain",
-          "+15% CLR damage."
-        ],
-        [
-          "A5",
-          "Specialization",
-          "Fracture Gain",
-          "fractureGain",
-          "+15% CLR shield-fracture pressure."
-        ],
-        [
-          "A6",
-          "Mastery",
-          "Peak Pressure",
-          "peakPressure",
-          "+20% CLR damage."
-        ],
-        [
-          "B1",
-          "Foundation",
-          "Long Rupture",
-          "range",
-          "+15% CLR reach."
-        ],
-        [
-          "B2",
-          "Foundation",
-          "Wide Rupture",
-          "arc",
-          "+10% CLR fan angle, subject to the reviewed arc limit."
-        ],
-        [
-          "B3",
-          "Foundation",
-          "Release Energy",
-          "releaseDamage",
-          "+10% CLR damage."
-        ],
-        [
-          "B4",
-          "Specialization",
-          "Far Rupture",
-          "reach",
-          "+15% CLR reach."
-        ],
-        [
-          "B5",
-          "Specialization",
-          "Broad Front",
-          "front",
-          "+10% CLR fan angle, subject to the reviewed arc limit."
-        ],
-        [
-          "B6",
-          "Mastery",
-          "Projection Mastery",
-          "projection",
-          "+20% CLR damage. No node reduces the selected 0.50-second full-charge endpoint."
-        ],
-        [
-          "P",
-          "Shared apex",
-          "Pressure Lance",
-          "pressureLance",
-          "A fully charged manual CLR activation sends one narrow central lance 25% beyond the fan's reach for 25% source damage. It uses CLR shield rules and cannot create another lance. Culmination's additional executions do not independently spawn extra lances. No Automation is introduced."
-        ]
-      ]
-    }
-  ],
-  "utility": [
-    [
-      "D1",
-      "Foundation",
-      "Possibility",
-      "possibility",
-      "+1 permanent card choice; one purchase. Stacks with Dyson Swarm and Dyson Sphere."
-    ],
-    [
-      "D2",
-      "Foundation",
-      "Revision",
-      "revision",
-      "+1 reroll per run per rank, up to 10 ranks."
-    ],
-    [
-      "D3",
-      "Foundation",
-      "Erasure",
-      "erasure",
-      "+1 banish per run per rank, up to 10 ranks."
-    ],
-    [
-      "D4",
-      "Specialization",
-      "Guided Thought",
-      "guidedThought",
-      "Weapon affinity grows 35% per invested ordinary weapon upgrade, capped at 3× base weight. Never bypass offer eligibility."
-    ],
-    [
-      "D5",
-      "Specialization",
-      "Foresight",
-      "foresight",
-      "+10% relative rarity weight toward higher ordinary card tiers; exact distribution remains deferred. This does not grant Legendaries/Mythics."
-    ],
-    [
-      "D6",
-      "Utility cap",
-      "Consideration",
-      "consideration",
-      "Each normal level-up allows one free redraw of one unselected card, once per draft. Respect duplicates, banishes and eligibility; it does not refresh itself."
-    ],
-    [
-      "S1",
-      "Foundation",
-      "Vital Frame",
-      "vitalFrame",
-      "+10% maximum vitality."
-    ],
-    [
-      "S2",
-      "Foundation",
-      "Recovery Cycle",
-      "recoveryCycle",
-      "+0.25 vitality per second regeneration."
-    ],
-    [
-      "S3",
-      "Foundation",
-      "Plated Frame",
-      "platedFrame",
-      "+1 flat damage guard."
-    ],
-    [
-      "S4",
-      "Specialization",
-      "Reinforced Frame",
-      "reinforcedFrame",
-      "+10% maximum vitality."
-    ],
-    [
-      "S5",
-      "Specialization",
-      "Glancing Impact",
-      "glancingImpact",
-      "Reduce incoming hostile-projectile damage by 10%. Reflected/nullified projectiles do not count as damage taken."
-    ],
-    [
-      "S6",
-      "Utility cap",
-      "Failsafe Shell",
-      "failsafeShell",
-      "After taking damage, gain 1 second of immunity on a 30-second cooldown. Five ranks; subsequent ranks add 0.25 seconds, up to 2 seconds. No weapon activation is required."
-    ],
-    [
-      "C1",
-      "Foundation",
-      "Assimilation Reserve",
-      "assimilationReserve",
-      "+5% XP gain, with value conserved when crystals merge."
-    ],
-    [
-      "C2",
-      "Foundation",
-      "Collection Reach",
-      "collectionReach",
-      "+10% XP collection radius. At arena-wide Acquisition, improve pickup travel speed instead of exceeding arena coverage."
-    ],
-    [
-      "C3",
-      "Foundation",
-      "Light Frame",
-      "lightFrame",
-      "+5% player movement speed."
-    ],
-    [
-      "C4",
-      "Specialization",
-      "Experience Reserve",
-      "experienceReserve",
-      "+5% XP gain."
-    ],
-    [
-      "C5",
-      "Specialization",
-      "Crystal Transit",
-      "crystalTransit",
-      "+20% attracted-crystal travel speed; crystals must reach a moving player without stalling."
-    ],
-    [
-      "C6",
-      "Utility cap",
-      "Collection Pulse",
-      "collectionPulse",
-      "Every 30 simulated seconds, attract all existing experience crystals until collected. Conserve XP and reuse Magnet logic. At arena-wide collection, accelerate current attraction; do not issue duplicate XP."
-    ]
-  ]
-};
+/* Permanent node tree, T25 (design.md §9 "T24 tree overhaul", Appendix A "T24 roster").
+   Node tuples: [name, effect, legacy source, mapping status, live]. live 0 = effect not built yet (T25b), shown as EFFECT PENDING.
+   IDs are derived in designPyramidNodes(): weapon key + CamelCase(name), roots <key>Activation, utility utility + CamelCase(name). IDs are saved. */
+const PYRAMID_DATA={"cost":{"root":6,"tiers":[4,8,14,24],"cap":60},"weapons":[{"key":"blk","group":"BLK","root":["Activation","Unlocks BMR's NVN-enabled form (§6 BMR NVN/fan refinements, O-41).",0],"PWR":[["Dense Rounds","+15% BMR damage.","A1","KEPT",1],
+ ["Broad Rounds","+25% projectile width.","B2+B4","MERGED",1],
+ ["Impact Mass","+15% BMR damage.","A4","KEPT",1],
+ ["Penetrator","+20% damage on hits after the first pierce.","A6","KEPT",1]],"GEN":[["Cycle Rate","-5% firing interval.","B3","KEPT",1],
+ ["Piercing Thought","+1 pierce (stacks with milestones).","A3","KEPT",1],
+ ["Rapid Cycling","-5% firing interval.","B5","KEPT",1],
+ ["Ricochet Lattice","After exhausting pierce, an original round ricochets once to a nearby enemy for 35% damage. Short Division children cannot ricochet.","P","KEPT",1]],"AUX":[["Long Barrel","+15% travel range.","B1","KEPT",1],
+ ["Muzzle Energy","+15% projectile speed.","A2","KEPT",1],
+ ["Throughput","+10% projectile speed.","A5","KEPT",1],
+ ["Extended Ballistics","+20% travel range.","B6","KEPT",1]],"cap":["Materiel Breach","A round that has exhausted its pierce keeps flying to its full range at 50% damage, hitting each enemy at most once. Short Division children and ricochets are excluded.",0]},{"key":"slc","group":"SLC","root":["Activation","DSH becomes SLC (§6 SLC/DSH, O-41).",0],"PWR":[["Arrival Force","+15% explosion damage.","A1","KEPT",1],
+ ["Blast Envelope","+20% explosion radius.","A2+A5","MERGED",1],
+ ["Cutting Edge","+35% route damage.","A3+B6","MERGED",1],
+ ["Terminal Force","+35% explosion damage.","A4+A6","MERGED",1]],"GEN":[["Long Vector","+10% travel range.","B1","KEPT",1],
+ ["Wider Cut","+10% route width.","B3","KEPT",1],
+ ["Far Reach","+15% travel range.","B4","KEPT",1],
+ ["Return Vector","After arriving, briefly offers a free return along the same route for 25% route damage. No explosion, refunds or Legion. Obeys ring and Interdict.","P","KEPT",1]],"AUX":[["Quick Recovery","-5% charge cooldown.","B2","KEPT",1],
+ ["Lean Vector","-10% SLC NVN cost.","","NEW",0],
+ ["Recovery Rate","-5% charge cooldown.","B5","KEPT",1],
+ ["Phase Arrival","0.4 s damage immunity after each arrival.","","NEW",0]],"cap":["Vector Seam","Each arrival leaves its route as a seam for 2 s. An enemy crossing a seam takes 50% route damage, once per seam. At most 3 seams exist; the oldest is replaced.",0]},{"key":"swp","group":"SWP","root":["Activation","Unlocks enhanced SWP (D11/T27: 25 NVN, x2 explosions).",0],"PWR":[["Warhead","+15% missile damage.","A1","REMAPPED",1],
+ ["Blast Shaping","+10% missile blast radius.","B2","REMAPPED",0],
+ ["Focused Warhead","+35% missile damage.","A4+A6","MERGED",1],
+ ["Scorch Trace","Each impact leaves burning ground for 1 s totaling 15% damage. Recasts refresh rather than stack.","P","REMAPPED",0]],"GEN":[["Fast Alignment","-5% cooldown.","A2","KEPT",1],
+ ["Long Meridian","+25% cast range.","A3+B1","MERGED",0],
+ ["Rapid Retargeting","-5% cooldown.","A5","KEPT",1],
+ ["Second Rack","+4 missiles per salvo.","","NEW",0]],"AUX":[["Fast Return","-10% missile return time.","","NEW",0],
+ ["Far Incision","+15% maximum footprint radius.","B4","REMAPPED",0],
+ ["Support Yield","-10% SWP NVN cost.","B5","REMAPPED",0],
+ ["Wide Bracket","+20% maximum footprint radius.","","NEW",0]],"cap":["Cluster Warheads","Each missile impact scatters 3 bomblets inside its blast radius, each 25% damage with blast 6. Bomblets share the missile pool and shot limit.",0]},{"key":"nam","group":"NAM","root":["Activation","Unlocks NAM's NVN-enhanced form: siphon and fuel-scaled explosion (§6 NAM, O-37).",0],"PWR":[["Collapse Force","+15% explosion damage.","A1","KEPT",1],
+ ["Core Pressure","+35% explosion damage.","A4+A6","MERGED",1],
+ ["Dense Core","+20% fuel-to-damage scaling.","A2+A5","REMAPPED",0],
+ ["Tidal Wake","The explosion emits a shockwave reaching 25% past the pull radius for 20% explosion damage.","P","REMAPPED",1]],"GEN":[["Pull Field","+10% pull radius.","B1","REMAPPED",1],
+ ["Persistent Pull","+0.15 s pull duration.","B3","KEPT",1],
+ ["Expanded Horizon","+10% pull radius.","B4","REMAPPED",1],
+ ["Deep Siphon","+15% siphon rate.","B6","REMAPPED",0]],"AUX":[["Quick Deployment","-5% cooldown.","A3","KEPT",1],
+ ["Long Throw","+15% throw range.","B2","KEPT",1],
+ ["Support Recovery","-5% cooldown.","B5","REMAPPED",1],
+ ["Clean Burn","-10% NAM NVN cost.","","NEW",0]],"cap":["Event Horizon","After the explosion, the core keeps pulling for 2 s at 50% strength (no damage, no siphon). Outside OVR rules unchanged.",0]},{"key":"drn","group":"DRN","root":["Activation","Unlocks DRN's NVN-enabled active perimeter (§6 DRN, O-41).",0],"PWR":[["Sniper Energy","+15% sniper damage.","A1","KEPT",1],
+ ["Wall Energy","+15% perimeter laser damage.","B1","KEPT",1],
+ ["Heavy Payload","+15% sniper and laser damage.","A4+B4","MERGED",1],
+ ["Longshot Array","+20% sniper and laser damage.","A6+B6","MERGED",1]],"GEN":[["Quick Shot","-5% sniper interval.","A3","KEPT",1],
+ ["Orbit Radius","+10% perimeter radius.","B2","KEPT",1],
+ ["Rapid Acquisition","-5% sniper interval.","A5","KEPT",1],
+ ["Convergent Orbit","When the perimeter ends, drones sweep inward for one closing pulse at 35% damage. Once per activation.","P","KEPT",1]],"AUX":[["Long Sight","+15% sniper search range.","A2","KEPT",1],
+ ["Deploy Again","-5% perimeter cooldown.","B3","KEPT",1],
+ ["Low Drain","-10% perimeter NVN drain.","","NEW",0],
+ ["Persistent Array","+15% perimeter duration.","","NEW",0]],"cap":["Kill Box","While the active perimeter is up, enemies inside it take +25% damage from every weapon.",0]},{"key":"clr","group":"CLR","root":["Activation","Unlocks CLR's NVN-enabled form (destroys external NVN, §6 CLR, O-41).",0],"PWR":[["Rupture Energy","+15% damage.","A1","KEPT",1],
+ ["Release Energy","+10% damage.","B3","KEPT",1],
+ ["Pressure Gain","+35% damage.","A4+A6","MERGED",1],
+ ["Pressure Lance","A full-charge cast also fires a narrow lance 25% past the fan reach for 25% damage.","P","KEPT",1]],"GEN":[["Long Rupture","+15% reach.","B1","KEPT",1],
+ ["Wide Rupture","+10% fan angle.","B2","KEPT",1],
+ ["Far Rupture","+15% reach.","B4","KEPT",1],
+ ["Broad Front","+10% fan angle and +10% reach.","B5","REMAPPED",1]],"AUX":[["Ready Rupture","-5% cooldown (not charge time).","A3","KEPT",1],
+ ["Shield Pressure","+15% shield-fracture pressure.","A2","KEPT",1],
+ ["Fracture Gain","+15% shield-fracture pressure.","A5","KEPT",1],
+ ["Projection Mastery","+20% damage to shielded enemies.","B6","REMAPPED",0]],"cap":["Overpressure","A shield broken by CLR stays broken for 3 s, and its enemy takes +30% damage from every weapon for those 3 s.",0]}],"utility":{"root":["Overdrive",10,"Makes the OVR card eligible in drafts. It does not grant OVR. Every utility node needs it."],"branches":[["D","Drafting",[["D1","Possibility","+1 card choice. One purchase.",8,1],
+ ["D2","Revision","+1 reroll per run per rank.",3,10],
+ ["D3","Erasure","+1 banish per run per rank.",3,10],
+ ["D4","Guided Thought","Weapon affinity grows 35% per upgrade instead of 20%, capped at 3x.",8,1],
+ ["D5","Foresight","+10% relative weight toward higher ordinary rarities.",8,1],
+ ["D6","Consideration","One free redraw of one unselected card per draft.",15,1]]],
+ ["S","Survival",[["S1","Vital Frame","+10% max vitality.",3,1],
+ ["S2","Recovery Cycle","+0.25 vitality per second.",3,1],
+ ["S3","Plated Frame","+1 flat damage guard.",3,1],
+ ["S4","Reinforced Frame","+10% max vitality.",8,1],
+ ["S5","Glancing Impact","-10% hostile projectile damage.",8,1],
+ ["S6","Failsafe Shell","1 s immunity after damage, 30 s cooldown. Each further rank +0.25 s, up to 2 s.",15,5]]],
+ ["C","Collection",[["C1","Assimilation Reserve","+5% EXP gain.",3,1],
+ ["C2","Collection Reach","+10% EXP and NVN collection radius.",3,1],
+ ["C3","Light Frame","+5% movement speed.",3,1],
+ ["C4","Experience Reserve","+5% EXP gain.",8,1],
+ ["C5","Crystal Transit","+20% pickup travel speed.",8,1],
+ ["C6","Collection Pulse","Every 30 s, attract all EXP and NVN on the field.",15,1]]]],"reserve":[["N1","Starting Reserve","Start each run with +10% of NVN capacity per rank.",3,10],
+ ["N2","Passive Recovery","+0.1 NVN per second per rank.",3,5],
+ ["N3","Active Recovery","+5% NVN per pickup per rank. Needs Starting Reserve or Passive Recovery.",8,5]],"cap":["Second Wind","Once per run, lethal damage leaves 1 VIT and 2 s of immunity. Needs Consideration, Failsafe Shell and Collection Pulse.",60]},"removed":{"SWP":[["B3","Aligned Support","tied to deprecated Automation"],
+ ["B6","Sustained Output","manual + automatic damage; Automation deprecated"]],"DRN":[["B5","Micro Energy","micro-drone ring is deprecated Automation"]]}};
+/* The v33 roster ([id, cost, max ranks]) that saves before tree schema 34 bought; used only to refund it in full (D19). */
+const PYRAMID_V33=[["blkDamage",3,1],["blkSpeed",3,1],["blkPierce",3,1],["blkImpact",8,1],["blkVelocity",8,1],["blkPenetrator",15,1],["blkRange",3,1],["blkWidth",3,1],["blkCycle",3,1],["blkCoverage",8,1],["blkRapidCycle",8,1],["blkExtendedRange",15,1],["blkRicochetLattice",30,1],["slcBlastDamage",3,1],["slcBlastRadius",3,1],["slcRouteDamage",3,1],["slcImpact",8,1],["slcRadius",8,1],["slcTerminalForce",15,1],["slcRange",3,1],["slcCooldown",3,1],["slcWidth",3,1],["slcReach",8,1],["slcRecovery",8,1],["slcTraversal",15,1],["slcReturnVector",30,1],["swpDamage",3,1],["swpCooldown",3,1],["swpRange",3,1],["swpPower",8,1],["swpRecovery",8,1],["swpIntensity",15,1],["swpReach",3,1],["swpYield",3,1],["swpAutoCooldown",3,1],["swpExtendedRange",8,1],["swpAutoDamage",8,1],["swpOutput",15,1],["swpIonTrace",30,1],["namDamage",3,1],["namMassDamage",3,1],["namCooldown",3,1],["namPressure",8,1],["namMassEfficiency",8,1],["namTerminalCollapse",15,1],["namRadius",3,1],["namRange",3,1],["namDuration",3,1],["namCaptureRadius",8,1],["namAutoCooldown",8,1],["namCaptureMastery",15,1],["namTidalWake",30,1],["drnSniperDamage",3,1],["drnSniperRange",3,1],["drnSniperCycle",3,1],["drnSniperPower",8,1],["drnSniperRecovery",8,1],["drnSniperMastery",15,1],["drnOrbitDamage",3,1],["drnOrbitRadius",3,1],["drnCooldown",3,1],["drnWallDamage",8,1],["drnMicroDamage",8,1],["drnOrbitMastery",15,1],["drnConvergentOrbit",30,1],["clrDamage",3,1],["clrShieldPressure",3,1],["clrCooldown",3,1],["clrPressureGain",8,1],["clrFractureGain",8,1],["clrPeakPressure",15,1],["clrRange",3,1],["clrArc",3,1],["clrReleaseDamage",3,1],["clrReach",8,1],["clrFront",8,1],["clrProjection",15,1],["clrPressureLance",30,1],["utilityPossibility",8,1],["utilityRevision",3,10],["utilityErasure",3,10],["utilityGuidedThought",8,1],["utilityForesight",8,1],["utilityConsideration",15,1],["utilityVitalFrame",3,1],["utilityRecoveryCycle",3,1],["utilityPlatedFrame",3,1],["utilityReinforcedFrame",8,1],["utilityGlancingImpact",8,1],["utilityFailsafeShell",15,5],["utilityAssimilationReserve",3,1],["utilityCollectionReach",3,1],["utilityLightFrame",3,1],["utilityExperienceReserve",8,1],["utilityCrystalTransit",8,1],["utilityCollectionPulse",15,1]];

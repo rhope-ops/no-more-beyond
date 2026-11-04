@@ -84,7 +84,7 @@ RING_CARDS.push({id:'dysonSwarm',key:'dysonSwarm',name:'Dyson Swarm',nick:'Dyson
 function weightedRingChoice(pool){let total=0;for(const u of pool)total+=ringOfferWeight(u);let roll=Math.random()*total;for(const u of pool){roll-=ringOfferWeight(u);if(roll<=0)return u;}return pool.at(-1);}
 
 
-function ringOffer(u){return{...u,tier:u.unlock?RARITIES[0]:u.mythic?RARITIES[5]:u.hybrid?RARITIES[4]:u.legendary?RARITIES[4]:ringRarity()};}
+function ringOffer(u){return{...u,tier:u.unlock||u.ovr?RARITIES[0]:u.mythic?RARITIES[5]:u.hybrid?RARITIES[4]:u.legendary?RARITIES[4]:ringRarity()};}
 
 
 
