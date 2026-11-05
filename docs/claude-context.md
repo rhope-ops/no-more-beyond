@@ -33,6 +33,7 @@ Edit with small find-and-replace after a pull, like any doc.
 - 2026-11-03: a profiler launched Chromium without the software-GPU flags and showed ground drawing ~10x too expensive. Rule: every browser launch uses `BROWSER_ARGS` (CLAUDE.md "Tools first").
 
 ## Who does what
+- **Interim (Nov 5 to Monday Nov 9):** Claude is weekly-capped; GPT runs alone on `gpt/interim` with widened rights (master-plan "Interim mode"). First job back: review `gpt/interim` into main (T35), then answer what GPT built provisionally.
 - **claude.ai session (Cowork):** conversation with Tyler, design and [OPEN] decisions, playtest triage, visual review, briefs, merging PRs into main, the claude.ai Project.
 - **Claude Code lane (cloud env "NMB validation"):** checks, delegated code, card sync, visual sync and deploys from briefs; see `docs/tasks/claude-code-instructions.md`. Has the artifact and artifact-database tools (probe, Nov 3); cannot see the claude.ai Project.
 - **GPT (Codex):** engineering backlog on `gpt/*` branches; no claude.ai or artifact access.
