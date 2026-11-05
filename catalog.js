@@ -57,8 +57,8 @@ const GAME = {
    // Level curve (user, 2026-10-30): about LVL 60 at 15:00 (raised from 50), fast early, slowing past the halfway mark.
    // Total EXP to reach level L = finalXp * ((L-1)/(level-1))^exponent; fitted to simulated EXP income (x1.5).
    levelCurve:{level:60,finalXp:626000,exponent:3.88,minimum:2}, // minimum 2 EXP: LVL 2 after about 11 kills
-   // Echo income (T26, Nov 5): time-led. Immortal bots kill ~42k by 3:00, ~190k by 8:00, ~500k by 15:00 (swarm cap 45k alive), so kills
-   // pay 1 per 20,000 and at most echoKillCap per run. A run to 8:00 banks ~21, a 15:00 victory ~41 (tools/echo_income.py).
+   // Echo income (T26, Nov 5): time-led. Immortal bots kill 35k-190k by 8:00 and 70k-543k by 15:00 depending on the seed, so kills
+   // pay 1 per 20,000 and at most echoKillCap per run. A run to 8:00 banks 14-21, a 15:00 victory 36-41 (tools/echo_income.py, docs/audit/t26).
    nick:'Echoes',startingCurrency:3,targetLevel:100,bankHotkey:'C',firstLegendary:240,firstMythic:480,initialXp:12,killsPerEcho:20000,echoKillCap:8,secondsPerEcho:36,victoryBonus:8,historyLimit:50,mutationHistoryLimit:100,legacyEchoBonus:{memory:.1,salvage:.2},skillRanks:1,skillNodes:107,skillClusters:7,treeSchema:34},
   // Permanent-node gains, one per node id (T25; design.md Appendix A "T24 roster"). Merged nodes hold the summed legacy value.
   // T25b: every branch node is wired. NVN roots (D24): permanentNodes.roots; DRN's root waits for the DRN rebuild. Capstone, Scorch Trace and Second Wind values are in permanentNodes.effects.
