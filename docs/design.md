@@ -214,8 +214,12 @@ Values: Card Editor. **[OPEN O-05]**
 ### Experience (EXP) [BUILT]
 Every kill issues positive EXP through crystals that may merge while conserving value. Magnetized crystals always reach a moving player. Enemy EXP value rises with simulated time. There is no catch-up mechanic: fewer kills means less EXP.
 
-### Echoes [BUILT]
+### Echoes [BUILT; T26 income PROVISIONAL — Claude, Nov 5]
 Recovered at the end of a run, including a retired run, and spent on permanent nodes (§9).
+> * **Income (T26):** 1 Echo per 36 s survived, plus 1 per 20,000 kills (at most 8 per run), plus 8 for a victory (`GAME.progression`). New saves start with 3.
+> * **Why time-led:** kills scale with the swarm, not with play quality; immortal auto-play (3 seeds, SLC, loot movement) kills about 42,000 by 3:00 and 190,000 by 8:00, so the old 1 per 25 kills paid about 1,700 and 7,600 Echoes, more than the whole tree in one run. Time survived is the stable signal; kills add a small, capped bonus.
+> * **Per run:** ended at 3:00 ≈ 7 Echoes, at 8:00 ≈ 21, a 15:00 victory ≈ 41 (`tools/echo_income.py`).
+> * **Targets:** a weapon's first capstone (T24 tree: 216 Echoes) after about 10 normal runs (a normal run ends around 8:00); the full tree (≈ 2,020) after about 96 normal runs or 49 victories. Confirm after playtest (D27).
 
 ## 5. Weapon rules
 Rules shared by all six weapons. Each weapon's specifics are on its sheet (§6).
