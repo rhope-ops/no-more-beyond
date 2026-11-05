@@ -37,6 +37,7 @@ Current task what is half-done, what the next command would be, and anything you
 learned that isn't in the code. Uncommitted work is lost.
 
 ## Lanes (parallel work)
+**Interim (Nov 5 to Monday Nov 9):** Claude is capped. GPT works on `gpt/interim`, may push there directly and take GPT-OK rows (including Claude-lane files those rows name); see `docs/tasks/master-plan.md` "Interim mode". Claude reviews `gpt/interim` into main on Monday.
 Two agents work at once. Stay in your lane so pushes don't collide.
 
 | Lane | Owner | Branch | Files |
@@ -106,6 +107,8 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
+**Update 2026-11-05 (Claude Code, interim handoff):** T26 Echo income and T25c NVN roots merged to main and deployed as v55; Node Previewer revised and republished. Claude is capped until Monday: GPT works on `gpt/interim` (from main) per the regenerated `docs/tasks/master-plan.md` (old queue archived as `master-plan-archive-2026-11-05.md`). First GPT rows: integrate T12–T14 (conflicts with T25b in nevenite.js/bench.js/tools/bench.py), then T30 node field build.
+
 **Update 2026-11-04 (Claude Code, T25b REVIEW):** PR #50 (stacked on #49 T25a): node effects for 71/72 weapon branch nodes, 6 capstones, Reserve, Second Wind; NVN roots wait for D24 (O-41), interpretations D25. Smoke PASS, equiv_scenarios vs T25a STABLE (only the new `secondWindUsed` field), bench within noise; audit `docs/audit/t25b.md`. Merge order: #49 then #50. Next: Tyler answers D21–D25; T26 Echo economy (CLAUDE-ONLY).
 
 **Update 2026-11-04 (Claude Code, T25a REVIEW):** Node tree build part 1 on `claude/confident-euler-ojxsy4`: 107-node tree data, tabbed pyramid Skills screen, v33→34 full refund, OVR card gated by the Overdrive root. Pending effects (roots, capstones, Reserve, Second Wind, 16 branch nodes) = T25b. Smoke PASS; equiv_scenarios STABLE, diffs vs main explained in `docs/audit/t25a.md`. Ship T25a+T25b+T26 together.
