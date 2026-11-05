@@ -75,13 +75,16 @@ function musicDeveloperPaused(active){for(const m of [musicRun,musicBoss])m?.api
 // context (the same one New Game uses). Leaving the menu fades the theme out.
 function musicMenuTick(){
  if(state==='menu'&&audioCtx&&!musicMuted()){
-  musicPrefetch();
+  // the theme is fetched and decoded first; the run track's prefetch waits for it, so the two never share decode slots
+  if(musicMenu?.api)musicPrefetch();
   if(!musicMenu){musicMenu={api:null};musicIndex().then(index=>index.menuTrack?musicApi(index.menuTrack):null).then(api=>{if(!api||musicMenu?.api!==null||state!=='menu'){if(!api)musicMenu=null;return;}musicMenu.api=api;api.combatClockStarted('menu')?.catch?.(e=>musicWarn(e.message));}).catch(e=>{musicMenu=null;musicWarn(e.message);});}
   else if(musicMenu.api)try{musicMenu.api.update({simulationSeconds:0,aggression:0,volume:musicVolume()},performance.now()/1000);}catch(e){musicWarn(e.message);}
  }else if(musicMenu){const api=musicMenu.api;musicMenu=null;if(api){api.session.handedOff=true;api.engine.fadeOut(GAME.music.menuFadeSeconds).then(()=>api.engine.release()).catch(()=>api.engine.release());}}
 }
 if(typeof document!=='undefined'){
  document.addEventListener('visibilitychange',()=>{for(const m of [musicRun,musicBoss,musicMenu])m?.api?.visibilityChanged(document.hidden);});
- const wake=()=>{if(state==='menu'&&!audioCtx&&!musicMuted()){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();}catch{}}};
+ const wake=()=>{if(state==='menu'&&!audioCtx&&!musicMuted()){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();}catch{}musicMenuTick();}}; // start now, not on the next 250 ms tick
  addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true);setInterval(musicMenuTick,250);
+ // warm the index and the engine modules before the first click, so the theme only waits on its own audio
+ setTimeout(()=>{if(!musicMuted()){musicIndex().catch(()=>{});import('./music/game-adapter.mjs').catch(()=>{});}},0);
 }

@@ -46,7 +46,7 @@ button.primary:hover{--bgc:rgba(65,230,255,.2);color:#fff}
 button.warn:hover{--edge:var(--danger);--bgc:rgba(255,77,31,.12);border-color:var(--danger)}
 button:disabled{opacity:.4;cursor:default;--edge:var(--line);--bgc:transparent;border-color:var(--line);color:var(--dim)}
 .insp{right:max(28px,env(safe-area-inset-right,0px));top:132px;width:300px;max-height:calc(100% - 210px);overflow:auto;background:var(--plate);
-  border:1px solid var(--line);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:16px 16px 14px;display:grid;gap:10px;align-content:start;
+  border:1px solid var(--line);padding:16px 16px 14px;display:grid;gap:10px;align-content:start;
   clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);scrollbar-width:thin}
 .insp .slot{font-size:10.5px;letter-spacing:.22em;color:var(--dim)}
 .insp h2{margin:0;font-weight:600;font-size:22px;line-height:1.05;letter-spacing:.08em;text-wrap:balance}
@@ -424,10 +424,10 @@ const P={vit:100,vmax:100,nvn:40,nmax:100,phase:0,wind:0,hurt:0,ovrCd:0};
 const atlas=[],giantAtlas=[];let atlasOK=false;
 const WEAPONS=['BMR','CLR','DAB','SLC','SWP','NAM','DRN','OVR'];
 const enhanced=w=>rankOf(w+'.root')>0;
-const ARENA=232,SPAWN=258;      // ground units: visible floor radius, spawn ring
+const ARENA=232,SPAWN=258,ENEMY_HP=13,BMR_CLOSE=70;let cycle=0;      // ground units: visible floor radius, spawn ring
 function rnd(){return Math.random();}
 function spawn(){if(enemies.length>=ENEMY_MAX)return;const a=rnd()*6.283,def=GAME.probes[0];
- enemies.push({id:eid++,x:Math.cos(a)*SPAWN,y:Math.sin(a)*SPAWN,hp:def.hp*(.75+rnd()*.55),sp:def.speed*.72*(.9+rnd()*.2),r:def.radius,hit:0,born:0});}
+ enemies.push({id:eid++,x:Math.cos(a)*SPAWN,y:Math.sin(a)*SPAWN,hp:ENEMY_HP*(.8+rnd()*.5),sp:def.speed*.72*(.9+rnd()*.2),r:def.radius,hit:0,born:0});}
 function nearest(x=0,y=0,max=1e9){let b=null,d=max*max;for(const e of enemies){if(e.hp<=0)continue;const q=(e.x-x)**2+(e.y-y)**2;if(q<d&&Math.hypot(e.x,e.y)<ARENA+8){d=q;b=e;}}return b;}
 function hit(e,d){if(!e||e.hp<=0)return;e.hp-=d;e.hit=.08;if(e.hp<=0){die(e);}}
 function die(e){kills++;P.nvn=Math.min(P.nmax,P.nvn+1.5);hv.xp+=1;if(hv.xp>=hv.need){hv.xp=0;hv.level=hv.level>=99?1:hv.level+1;hv.need=Math.round(8+hv.level*2);}
@@ -436,7 +436,7 @@ function die(e){kills++;P.nvn=Math.min(P.nmax,P.nvn+1.5);hv.xp+=1;if(hv.xp>=hv.n
 function fx(type,x,y,r,col,extra){if(fxs.length>=FX_MAX)fxs.shift();fxs.push({type,x,y,r,col,t:0,life:.45,...extra});}
 function area(x,y,r,d){for(const e of enemies)if(e.hp>0&&(e.x-x)**2+(e.y-y)**2<=r*r)hit(e,d);}
 function cast(fxT){
- const avail=WEAPONS.filter(w=>(w!=='OVR'&&w!=='DAB')||rankOf(w+'.root')>0);const w=avail[Math.floor(rnd()*avail.length)],t=nearest();if(!t&&w!=='DRN'&&w!=='OVR')return;
+ const avail=WEAPONS.filter(w=>(w!=='OVR'&&w!=='DAB')||rankOf(w+'.root')>0);const w=avail[cycle++%avail.length],t=nearest();if(!t&&w!=='DRN'&&w!=='OVR')return;
  const enh=enhanced(w),m=(1+(fxT.dmg[w]||0))*(enh?1.25:1),cost=weaponCost(w);if(enh&&cost){if(P.nvn<cost)return;P.nvn-=cost;}
  const col=enh?'#c8a6ff':'#41e6ff';
  if(w==='BMR'){stream={t:1.3,acc:0,m};}
@@ -454,6 +454,7 @@ function step(dt){
  const active=ovr>0;ovr=Math.max(0,ovr-dt);const wdt=dt*(active?.25:1);
  spawnT-=dt;if(spawnT<=0){spawn();spawnT=.55+rnd()*.55;}
  castT-=dt;if(castT<=0){cast(f);castT=1.2+rnd()*.8;}
+ if(!stream&&nearest(0,0,BMR_CLOSE))stream={t:.6,acc:0,m:1+(f.dmg.BMR||0)};
  if(stream){stream.t-=dt;stream.acc+=dt;while(stream.acc>.06&&rounds.length<ROUND_MAX){stream.acc-=.06;const t=nearest();if(!t)break;const a=Math.atan2(t.y,t.x)+(rnd()-.5)*.1;rounds.push({x:Math.cos(a)*10,y:Math.sin(a)*10,vx:Math.cos(a)*620,vy:Math.sin(a)*620,life:.5,d:9*stream.m});}if(stream.t<=0)stream=null;}
  for(let i=rounds.length-1;i>=0;i--){const b=rounds[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;let done=b.life<=0;if(!done)for(const e of enemies)if(e.hp>0&&(e.x-b.x)**2+(e.y-b.y)**2<(e.r+3)**2){hit(e,b.d);done=true;break;}if(done){rounds[i]=rounds[rounds.length-1];rounds.pop();}}
  for(let i=missiles.length-1;i>=0;i--){const m=missiles[i];m.t+=dt;if(m.t>=m.due){area(m.x,m.y,m.r*1.6,22*m.m);fx('blast',m.x,m.y,m.r*1.6,m.col,{life:.32});missiles[i]=missiles[missiles.length-1];missiles.pop();}}
@@ -494,10 +495,10 @@ const FONT='NMB,"Barlow Semi Condensed","Arial Narrow",sans-serif';
 let hover=null,hoverT=0;
 function drawSky(time){
  if(skyDirty&&W>0){skyDirty=false;buildSky();}
- ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#010204';ctx.fillRect(0,0,W,H);if(!skyBuilt)return;
+ ctx.setTransform(DPR,0,0,DPR,0,0);if(!skyBuilt){ctx.fillStyle='#010204';ctx.fillRect(0,0,W,H);return;} // the baked sky always covers the screen (10% margin, 9% max drift)
  // parallax: the sky sits far away, so it drifts a little with pan and turns slightly with tilt
  const sw=W*1.2,sh=H*1.2,px=-cam.x*S()*.035+(cam.yaw-45)*1.6,py=-cam.y*S()*.035+(cam.el-35.264)*1.4;
- const ox=(W-sw)/2+Math.max(-W*.09,Math.min(W*.09,px)),oy=(H-sh)/2+Math.max(-H*.09,Math.min(H*.09,py));
+ const ox=Math.round((W-sw)/2+Math.max(-W*.09,Math.min(W*.09,px))),oy=Math.round((H-sh)/2+Math.max(-H*.09,Math.min(H*.09,py)));
  ctx.drawImage(sky,ox,oy,sw,sh);
  // Wd1-243 is a variable: its glow breathes over ~7 s
  if(!glintStamp)bakeGlint();const lx=ox+skyLBV.x*sw,ly=oy+skyLBV.y*sh,pulse=reduce?.5:.5+.5*Math.sin(time*.0009);
@@ -505,17 +506,16 @@ function drawSky(time){
  for(const s of glints){const a=reduce?s.m*.6:s.m*(.45+.55*Math.sin(time*.001*s.f*3+s.p))**2,sz=10+s.t*16;ctx.globalAlpha=a;ctx.drawImage(glintStamp,ox+s.x*sw-sz/2,oy+s.y*sh-sz/2,sz,sz);}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
  // vignette for depth
- gr=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+ if(vig.width!==Math.round(W)||vig.height!==Math.round(H)){vig.width=Math.round(W);vig.height=Math.round(H);const v=vig.getContext('2d');gr=v.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');v.fillStyle=gr;v.fillRect(0,0,W,H);}
+ ctx.drawImage(vig,0,0,W,H);
 }
+const vig=document.createElement('canvas');
 function groundSet(){const s=S()*DPR,c=toScreen(0,0);ctx.setTransform(BA[0]*s,BA[1]*s,BA[2]*s,BA[3]*s,c.X*DPR,c.Y*DPR);}
 function drawArena(time){
  groundSet();const s=S();
  // space made solid: a dark glass disc; the sky shows through it, with engraved rings, a turning square-within-square and a lit rim
  const D=ARENA+26;let g=ctx.createRadialGradient(0,0,10,0,0,D);g.addColorStop(0,'rgba(10,22,32,.82)');g.addColorStop(.7,'rgba(6,14,22,.72)');g.addColorStop(1,'rgba(4,10,16,.35)');
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,D,0,6.283);ctx.fill();
- ctx.save();ctx.clip();ctx.globalAlpha=.22;ctx.globalCompositeOperation='lighter';
- g=ctx.createLinearGradient(-D,-D,D,D);g.addColorStop(0,'rgba(120,170,255,.0)');g.addColorStop(.45,'rgba(120,190,255,.10)');g.addColorStop(.55,'rgba(200,230,255,.16)');g.addColorStop(.65,'rgba(120,190,255,.06)');g.addColorStop(1,'rgba(120,170,255,0)');ctx.fillStyle=g;ctx.fillRect(-D,-D,2*D,2*D);
- ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.restore();
  const lw=1/s;ctx.lineWidth=lw;ctx.strokeStyle='rgba(65,230,255,.10)';for(const r of [60,120,180])ctx.beginPath(),ctx.arc(0,0,r,0,6.283),ctx.stroke();
  ctx.strokeStyle='rgba(65,230,255,.045)';ctx.beginPath();for(let k=0;k<24;k++){const a=k/24*6.283;ctx.moveTo(Math.cos(a)*24,Math.sin(a)*24);ctx.lineTo(Math.cos(a)*D,Math.sin(a)*D);}ctx.stroke();
  ctx.save();ctx.rotate(reduce?0:time*.00012);ctx.strokeStyle='rgba(65,230,255,.30)';ctx.lineWidth=1.2/s;ctx.strokeRect(-118,-118,236,236);ctx.rotate(Math.PI/4+(reduce?0:-time*.00024));ctx.strokeStyle='rgba(200,166,255,.24)';ctx.strokeRect(-84,-84,168,168);ctx.restore();
@@ -535,8 +535,7 @@ function drawArena(time){
  // BMR rounds (GAME.fx.bmr look: bone body, white core, fading trail), at muzzle height
  const B=GAME.fx?.bmr||{len:9,width:2,core:.6,trail:26};ctx.lineCap='round';
  for(const b of rounds){const v=Math.hypot(b.vx,b.vy),ux=b.vx/v,uy=b.vy/v;const tx=b.x-ux*(B.len+B.trail),ty=b.y-uy*(B.len+B.trail);
-  const gg=ctx.createLinearGradient(tx,ty,b.x,b.y);gg.addColorStop(0,'rgba(232,220,200,0)');gg.addColorStop(.7,'rgba(232,220,200,.55)');gg.addColorStop(1,'rgba(255,248,236,1)');
-  ctx.strokeStyle=gg;ctx.lineWidth=B.width/s*1.2;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=B.width*B.core/s;ctx.beginPath();ctx.moveTo(b.x-ux*B.len,b.y-uy*B.len);ctx.lineTo(b.x,b.y);ctx.stroke();}
+  ctx.strokeStyle='rgba(240,230,212,.5)';ctx.lineWidth=B.width/s*1.2;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=B.width*B.core/s;ctx.beginPath();ctx.moveTo(b.x-ux*B.len,b.y-uy*B.len);ctx.lineTo(b.x,b.y);ctx.stroke();}
  ctx.lineCap='butt';
  // DRN linked perimeter
  if(drones){const pts=[0,1,2].map(k=>{const a=P.phase*1.6+k*2.094;return[Math.cos(a)*62,Math.sin(a)*62];});ctx.globalCompositeOperation='lighter';ctx.strokeStyle=drones.col;ctx.globalAlpha=.5;ctx.lineWidth=1.6/s;ctx.setLineDash([6/s,5/s]);ctx.lineDashOffset=-P.phase*30/s;ctx.beginPath();ctx.moveTo(...pts[0]);ctx.lineTo(...pts[1]);ctx.lineTo(...pts[2]);ctx.closePath();ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
@@ -572,7 +571,7 @@ function drawPlayer(time){const s=S(),c=toScreen(0,0);
 function drawHud(){
  if(!HUD||!hudFrame)return;const s=S();
  // keep the ring's text crisp when zoomed in: re-render at a stepped resolution
- const want=Math.min(3,Math.max(1,Math.ceil(DPR*s*2)/2));if(want!==hudDPR)hudDPR=want;
+ const want=Math.min(2,Math.max(1,Math.ceil(DPR*s*2)/2));if(want!==hudDPR&&Math.abs(cam.z-cam.tz)<.01)hudDPR=want;
  const f=hudFrame;hudFrame=null;try{f(performance.now());}catch(e){console.warn(e);HUD=null;return;}
  if(!hudCanvas)return;const c=toScreen(0,0);ctx.setTransform(DPR,0,0,DPR,0,0);ctx.drawImage(hudCanvas,c.X-HUD_W/2*s,c.Y-HUD_H/2*s,HUD_W*s,HUD_H*s);
 }
@@ -654,7 +653,7 @@ function endPtr(ev){ptrs.delete(ev.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('pointerleave',()=>{if(!drag){hover=null;}});
 cv.addEventListener('dblclick',ev=>{const q=local(ev),n=pick(q.X,q.Y);if(n){st.sel=n.id;buyPath(n.id);ui();}else{cam.tyaw=45;cam.tel=35.264;}});
-function zoomAt(X,Y,z){z=Math.max(.7,Math.min(5,z));const f=toField(X,Y);cam.tz=z;
+function zoomAt(X,Y,z){z=Math.max(.7,Math.min(3.5,z));const f=toField(X,Y);cam.tz=z;
  // keep the field point under the cursor fixed (solve against the target zoom)
  const s=cam.fit*z;cam.tx=f.x-(X-W/2)/s;cam.ty=f.y-(Y-H/2)/s;clampPan();}
 function clampPan(){const lim=760;cam.tx=Math.max(-lim,Math.min(lim,cam.tx));cam.ty=Math.max(-lim,Math.min(lim,cam.ty));}
