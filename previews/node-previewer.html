@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>NMB Node Previewer</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -64,7 +65,7 @@ kbd{font:600 10px/1 var(--font);letter-spacing:.1em;border:1px solid var(--line-
 .toast{left:50%;top:22px;transform:translateX(-50%);font-size:11px;letter-spacing:.22em;color:var(--dim);white-space:nowrap}
 @media (max-width:980px){
   .screen{height:max(560px,min(92vh,120vw))}
-  .insp{position:static;width:auto;max-height:none;clip-path:none;backdrop-filter:none;-webkit-backdrop-filter:none;background:#080b0f;margin:0 16px}
+  .insp{left:16px;right:16px;top:auto;bottom:70px;width:auto;max-height:38%}
   .legend{grid-template-columns:repeat(2,max-content)}
   .title{max-width:60%} .echo b{font-size:24px}
 }
@@ -85,7 +86,7 @@ kbd{font:600 10px/1 var(--font);letter-spacing:.1em;border:1px solid var(--line-
 .icard .rar i{width:8px;height:8px;transform:rotate(45deg);background:conic-gradient(#f6a2ac,#f4d48c,#ace4ba,#9cdce6,#c3b0ed,#f6a2ac);flex:none}
 .icard .code{font-weight:600;font-size:34px;letter-spacing:.12em;line-height:1}
 .icard .nm{font-size:11px;letter-spacing:.16em;color:var(--dim);line-height:1.3;min-height:2.6em}
-.icard .ln{font-size:11px;letter-spacing:.06em;line-height:1.4;color:#c9d2d8;text-transform:none}
+.icard .ln{font-size:10.5px;letter-spacing:.08em;line-height:1.45;color:#c9d2d8}
 .armory .note{font-size:11px;letter-spacing:.18em;color:var(--faint);text-align:center;max-width:70ch}
 /* designer section below the screen */
 .doc{max-width:1280px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left,0px)) 48px;display:grid;gap:22px}
@@ -296,7 +297,7 @@ let W=0,H=0,DPR=1;
 const cam={x:0,y:0,z:1,tz:1,tx:0,ty:0,fit:1,yaw:45,el:35.264,tyaw:45,tel:35.264};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function fitScale(){return Math.min(W/1600,H/1540);}
-function resize(){const r=screen.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cam.fit=fitScale();skyDirty=true;}
+function resize(){const r=screen.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);if(r.width===W&&r.height===H&&d===DPR)return;DPR=d;W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cam.fit=fitScale();skyDirty=true;}
 const S=()=>cam.fit*cam.z;                       // field unit -> CSS px
 const toScreen=(x,y)=>({X:W/2+(x-cam.x)*S(),Y:H/2+(y-cam.y)*S()});
 const toField=(X,Y)=>({x:(X-W/2)/S()+cam.x,y:(Y-H/2)/S()+cam.y});
@@ -337,33 +338,33 @@ void main(){
  col+=vec3(.04,.30,.36)*mT*mT*1.1+vec3(.25,.75,.8)*pow(mT,4.)*.6;
  col+=vec3(.08,.12,.28)*smoothstep(.35,.9,fbm(uv*.9+w))*.55;
  // spiral galaxy (the cosmic swirl): inclined disc, log-spiral arms, bulge, dust lanes, HII knots, resolved stars
- vec2 gc=vec2(.14*R.x/R.y,.56);vec2 gp=uv-gc;float ga=-.48;gp=mat2(cos(ga),-sin(ga),sin(ga),cos(ga))*gp;gp.y/=.46;
- float gr=length(gp)/(.62*S),gth=atan(gp.y,gp.x);float warp=fbm(gp*4.+2.)*1.5-.75;
- float sph=gth-log(gr+.04)*2.3;float arm=pow(.5+.5*cos(2.*sph+warp),2.6);float arm2=pow(.5+.5*cos(2.*(sph+.42)+warp*1.2),5.);
+ vec2 gc=vec2(.15*R.x/R.y,.30);vec2 gp=uv-gc;float ga=-.42;gp=mat2(cos(ga),-sin(ga),sin(ga),cos(ga))*gp;gp.y/=.5;
+ float gr=length(gp)/(.36*S),gth=atan(gp.y,gp.x);float warp=fbm(gp*9.+2.)*.9-.45;
+ float sph=gth-log(gr+.04)*1.7;float arm=pow(.5+.5*cos(2.*sph+warp),4.);float arm2=pow(.5+.5*cos(2.*(sph+.38)+warp*1.2),7.);
  float disc=exp(-gr*3.4)*smoothstep(1.25,.6,gr);float bulge=exp(-pow(gr/.075,.85));
- float clump=fbm(gp*26.+7.);float lane=smoothstep(.55,.95,arm2)*smoothstep(.1,.35,gr)*(.6+.7*fbm(gp*30.));
+ float clump=fbm(gp*48.+7.);float lane=smoothstep(.55,.95,arm2)*smoothstep(.1,.35,gr)*(.6+.7*fbm(gp*30.));
  vec3 gal=vec3(.42,.58,1.)*arm*disc*(.45+1.1*clump)*1.9+vec3(1.,.86,.62)*disc*.55+vec3(1.,.78,.52)*bulge*3.2+vec3(1.,.9,.75)*exp(-pow(gr/.22,1.2))*.9;
  float knots=pow(max(0.,vn(gp*90.)-.55)*2.2,3.)*arm*disc*smoothstep(.12,.3,gr);gal+=vec3(1.,.32,.55)*knots*3.;
- gal+=stars(px,3.1,.10,1.4,0.,3.,1.)*arm*disc*smoothstep(.1,.3,gr)*2.;
+ gal+=stars(px,2.6,.16,1.6,0.,3.,1.)*arm*disc*smoothstep(.1,.3,gr)*2.;
  gal*=1.-.88*lane*smoothstep(1.2,.2,gr);
  col+=gal;
  // foreground dust filaments across the field: absorption first, then a faint rim where they catch light
  float fil=smoothstep(.52,.78,dust)*smoothstep(.95,.4,abs(q.y+.12*sin(q.x*2.)));col*=1.-.75*fil;col+=vec3(.05,.035,.06)*smoothstep(.5,.55,dust)*(1.-fil)*.6;
  // Westerlund 1: a dense knot of hot blue giants, yellow hypergiants and red supergiants
- vec2 wc=vec2(.72*R.x/R.y,.30);float wd=length(uv-wc);float wk=exp(-wd*wd/.006);
+ vec2 wc=vec2(.80*R.x/R.y,.24);float wd=length(uv-wc);float wk=exp(-wd*wd/.006);
  col+=vec3(.15,.2,.35)*exp(-wd*wd/.03)*.6;
- col+=stars(px,7.,.55,2.2,10.,41.,1.)*wk*1.8;col+=stars(px,24.,.65,9.,28.,57.,1.)*smoothstep(.16,.0,wd);
+ col+=stars(px,7.,.55,2.2,10.,41.,1.)*wk*1.8;col+=stars(px,24.,.65,6.,14.,57.,1.)*smoothstep(.16,.0,wd);
  // Wd1-243, the luminous blue variable: brilliant core, halo, diffraction spikes, ejected shell and a blue reflection glow on the dust
  vec2 lc=wc+vec2(.035,.028);vec2 ld=(uv-lc)*R.y;float lr=length(ld);
  float core=exp(-lr*lr/14.)*14.+exp(-lr/9.)*2.2+60./(1.+lr*lr*.08)*.05;
- float spk=0.;for(int k=0;k<4;k++){float a=float(k)*.7854+.18;vec2 e=vec2(cos(a),sin(a));float al=abs(dot(ld,e)),pe=abs(dot(ld,vec2(-e.y,e.x)));spk+=exp(-pe*pe/.9)*exp(-al/(k==0||k==2?190.:120.))*(k==0||k==2?1.6:.8);}
+ float spk=0.;for(int k=0;k<4;k++){float a=float(k)*.7854+.18;vec2 e=vec2(cos(a),sin(a));float al=abs(dot(ld,e)),pe=abs(dot(ld,vec2(-e.y,e.x)));spk+=exp(-pe*pe/.7)*exp(-al/(k==0||k==2?55.:32.))*(k==0||k==2?.9:.45);}
  float sr=length((uv-lc)*vec2(1.,1.18)*mat2(cos(.5),-sin(.5),sin(.5),cos(.5)))*R.y;float ang=atan(ld.y,ld.x);
  float shell=exp(-pow((sr-46.)/7.,2.))*(.55+.8*fbm4(vec2(ang*3.,sr*.05)))+exp(-pow((sr-62.)/14.,2.))*.35*fbm4(vec2(ang*5.,1.));
- col+=vec3(.75,.88,1.)*core+vec3(.7,.85,1.)*spk*1.4+vec3(.35,.45,1.)*shell*.55+vec3(.75,.45,1.)*shell*shell*.25;
+ col+=vec3(.75,.88,1.)*core+vec3(.7,.85,1.)*spk+vec3(.35,.45,1.)*shell*.55+vec3(.75,.45,1.)*shell*shell*.25;
  col+=vec3(.06,.12,.32)*exp(-lr/220.)*(.6+fbm(uv*6.)*.9);
  // field stars: faint dust of stars, mid, and a few bright ones with spikes
  col+=stars(px,2.2,.12,.32,0.,1.,1.)*(.6+.8*fbm4(uv*2.+w));
- col+=stars(px,6.,.35,.9,0.,7.,1.);col+=stars(px,38.,.22,5.,22.,13.,1.);col+=stars(px,120.,.35,14.,46.,19.,1.);
+ col+=stars(px,6.,.35,.9,0.,7.,1.);col+=stars(px,38.,.22,3.,10.,13.,1.);col+=stars(px,140.,.3,7.,18.,19.,1.);
  // filmic tone map with a little extra contrast, then dither
  col*=1.25;col=col/(1.+col*.82);col=pow(col,vec3(.92));col=smoothstep(0.,1.,col)*.35+col*.65;
  col+=(h(px+.37)-.5)/255.;gl_FragColor=vec4(col,1.);}`;
@@ -380,7 +381,7 @@ function buildSky(){
  // render in strips so no single draw call runs long enough to trip a GPU watchdog
  gl.enable(gl.SCISSOR_TEST);const strips=6;for(let i=0;i<strips;i++){const y0=Math.floor(hh*i/strips),y1=Math.floor(hh*(i+1)/strips);gl.scissor(0,y0,w,y1-y0);gl.viewport(0,0,w,hh);gl.drawArrays(gl.TRIANGLES,0,3);gl.flush();}
  sg.drawImage(gc,0,0);gl.getExtension('WEBGL_lose_context')?.loseContext();
- skyLBV={x:.72+.035*hh/w,y:1-(.30+.028)};skyBuilt=true;
+ skyLBV={x:.80+.035*hh/w,y:1-(.24+.028)};skyBuilt=true;
 }
 // a handful of bright stars that scintillate over the baked sky (cheap: 2 quads each)
 const glints=[];{let s=99;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<34;i++)glints.push({x:r(),y:r(),p:r()*6.3,f:.4+r()*1.2,m:.3+r()*.7,t:r()});}
@@ -588,7 +589,7 @@ function drawField(time){
   else if(path.has(n.id)&&(path.has(a.id)||rankOf(a.id))){ctx.strokeStyle='rgba(244,212,140,.85)';ctx.lineWidth=1.2;ctx.setLineDash([3,4]);ctx.lineDashOffset=-time*.01;}
   else if(own){ctx.strokeStyle=`rgba(${c0},.72)`;ctx.lineWidth=1.3;}
   else if(half){ctx.strokeStyle=`rgba(${c0},.34)`;ctx.lineWidth=1;}
-  else{ctx.strokeStyle='rgba(170,195,215,.13)';ctx.lineWidth=.8;}
+  else{ctx.strokeStyle='rgba(170,195,215,.24)';ctx.lineWidth=.9;}
   ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([]);}
  // stars
  ctx.globalCompositeOperation='lighter';
@@ -597,12 +598,12 @@ function drawField(time){
   if(n.ghost){ctx.globalCompositeOperation='source-over';ctx.strokeStyle='rgba(132,149,161,'+(n.kind==='root'?.55:.16)+')';ctx.lineWidth=1;ctx.setLineDash([2,3]);ctx.beginPath();ctx.arc(n.X,n.Y,5*k,0,6.283);ctx.stroke();ctx.setLineDash([]);
    if(n.kind==='root'){ctx.fillStyle='#8f989e';ctx.font=`600 ${Math.round(12*k)}px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',n.X,n.Y+.5);}ctx.globalCompositeOperation='lighter';continue;}
   const lit=S0==='owned',img=starStamp(rgb,n.kind,lit);
-  let a=lit?1:S0==='ready'?.95:S0==='poor'?.62:.42;if(n.src==='PENDING'&&!lit)a*=.6;
+  let a=lit?1:S0==='ready'?1:S0==='poor'?.8:.62;if(n.src==='PENDING'&&!lit)a*=.6;
   const tw=lit&&!reduce?.9+.1*Math.sin(time*.002+n.x*.05):1,size=(lit?sz*2.5:sz*1.25)*tw;
   ctx.globalAlpha=a;ctx.drawImage(img,n.X-size/2,n.Y-size/2,size,size);
   // reachable and affordable: a slow breathing halo ring
   if(S0==='ready'){const ph=reduce?.5:.5+.5*Math.sin(time*.003+n.y*.02);ctx.globalAlpha=.25+.35*ph;ctx.strokeStyle=`rgb(${rgb})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(n.X,n.Y,(6.5+2*ph)*k,0,6.283);ctx.stroke();}
-  else if(!lit){ctx.globalAlpha=a*.55;ctx.strokeStyle='rgba(190,210,225,.55)';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(n.X,n.Y,5.2*k,0,6.283);ctx.stroke();}
+  else if(!lit){ctx.globalAlpha=a*.7;ctx.strokeStyle='rgba(190,210,225,.6)';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(n.X,n.Y,5.2*k,0,6.283);ctx.stroke();}
   ctx.globalAlpha=1;}
  // integration bloom
  for(let i=BLOOMS.length-1;i>=0;i--){const b=BLOOMS[i];b.t+=1/60;const u=b.t/.9;if(u>=1){BLOOMS.splice(i,1);continue;}const n=b.n,rgb=TREE_RGB(n.tree);ctx.globalAlpha=(1-u)*(1-u);ctx.strokeStyle=`rgb(${rgb})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(n.X,n.Y,(8+40*Math.sqrt(u))*k,0,6.283);ctx.stroke();}
