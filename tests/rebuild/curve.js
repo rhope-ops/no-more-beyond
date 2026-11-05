@@ -30,6 +30,7 @@ options=>{
    intervalBorn:previous?born.map((n,i)=>n-previous.born[i]):born.slice(),intervalDead:previous?dead.map((n,i)=>n-previous.dead[i]):dead.slice(),
    spawnedHpPerSecond:d?(spawnHP-previous.spawnHP)/d:null,dealtDps:d?(damage-previous.damage)/d:null};
   windows.push(row);previous=current;
+  console.log('__progress '+JSON.stringify({seed:options.seed,clock:Math.round(c),level,kills,alive:enemies.length,hp:Math.round(p.hp)}));
  }
  try{
   start();sound=false;initialNVN=p.nvn;sample();let ticks=0;

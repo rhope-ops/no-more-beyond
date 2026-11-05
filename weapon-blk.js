@@ -4,7 +4,7 @@ function emitRingBullets(x,y,count,angle,spread,power=1){
  // One volley: capped by the shot budget, then each round gets rifle, fracture and OVR state.
  const B=GAME.abilities.block,n=bullets.length;count=Math.max(0,Math.floor(Math.min(B.maxVolley,count,Math.max(0,SIEGE.shotLimit-n))));
  for(let i=0;i<count;i++){const a=angle+(i-(count-1)/2)*(count>1?spread/(count-1):0),b=bulletPool.pop()||{hits:new Set()};b.hits.clear();
-  bullets.push(Object.assign(b,{x,y,vx:Math.cos(a)*B.speed*(p.designSlugSpeed||1),vy:Math.sin(a)*B.speed*(p.designSlugSpeed||1),life:B.life*(p.blkReach||1),reflected:false,damage:p.damage*combatScale()*power,pierce:p.pierce,width:Math.min(B.maxWidth,p.blkWidth*B.widthScale),
+  bullets.push(Object.assign(b,{x,y,vx:Math.cos(a)*B.speed*(p.designSlugSpeed||1),vy:Math.sin(a)*B.speed*(p.designSlugSpeed||1),life:B.life*(p.blkReach||1),reflected:false,damage:p.damage*combatScale()*power*(designNode('blkActivation')?1+GAME.permanentNodes.roots.blkActivation.damage:1),pierce:p.pierce,width:Math.min(B.maxWidth,p.blkWidth*B.widthScale),
    age:0,startX:x,startY:y,generation:0,fractured:false,noFracture:false,ricocheted:false,breach:false,liveOvr:liveOVR.active,liveExited:false}));}
 }
 function fireRingRifle(){

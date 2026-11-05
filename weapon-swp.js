@@ -11,7 +11,7 @@ const swpSample={x:0,y:0};
 // Blast Shaping (blast radius), Second Rack (+missiles), Fast Return (flight time). Base values: GAME.abilities.sweep.
 function swpRange(){return GAME.abilities.sweep.range*(1+designGain('swpLongMeridian'));}
 function swpFootMax(){return GAME.abilities.sweep.footMax*(1+designGain('swpFarIncision')+designGain('swpWideBracket'));}
-function swpBlast(){return GAME.abilities.sweep.blast*(1+designGain('swpBlastShaping'));}
+function swpBlast(){return (nvnEnhanced('SWP')?GAME.permanentNodes.roots.swpActivation.blast:GAME.abilities.sweep.blast)*(1+designGain('swpBlastShaping'));} // D24c: enhanced blast 18
 function swpMissileCount(){return GAME.abilities.sweep.missiles+designGain('swpSecondRack');}
 function swpReturnTime(){return GAME.abilities.sweep.returnTime*(1-designGain('swpFastReturn'));}
 function swpBlocked(){pickupNotice='BLOCKED: SWP';pickupNoticeUntil=elapsed+2;}
@@ -65,6 +65,7 @@ function convergenceSweepVolley(manual=false){
  const S=GAME.abilities.sweep;
  if(!manual||!laser||!hasWeapon('SWP')||state!=='play'||developerPaused||drop>0)return 0;
  if(liveOVR.active||laserEnergy<swpCapacity()||!swpAimValid()||swpMissiles.length+swpMissileCount()>GAME.shared.limits.shotLimit){swpBlocked();return 0;}
+ if(!nvnCan('SWP')){nvnFailure=.6;return 0;} // D24a: enhanced SWP pays; without enough NVN it does not fire
  const a=swpAim,n=swpSides(a.radius),damage=sweepDamage(),count=swpMissileCount(),blast=swpBlast(),due=swpReturnTime();swpCastId++;
  // Admit the entire payload before paying. No rerolls, enemy targeting or refunds
  // for samples outside the arena. One object also owns its terminal explosion.
@@ -75,10 +76,10 @@ function convergenceSweepVolley(manual=false){
   });
   swpMissiles.push(m);
  }
- swpPlanSalvo(a);
+ swpPlanSalvo(a);nvnPay('SWP');
  laserEnergy=0;laser=false;mouse.down=false;lastClrClick=-10;sfx('swpFire');return count;
 }
-function sweepDamage(){return GAME.abilities.sweep.damage*combatScale()*(p.swpAutoPower||1);}
+function sweepDamage(){return GAME.abilities.sweep.damage*combatScale()*(p.swpAutoPower||1)*(nvnEnhanced('SWP')?GAME.permanentNodes.roots.swpActivation.damage:1);} // D24c: enhanced x2
 function swpCapacity(){return GAME.abilities.sweep.energy;}
 function swpExplosion(m){
  m.spent=true;m.age=0;

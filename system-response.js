@@ -90,7 +90,7 @@ function responseReward(){return 1+RESPONSE.intelligence*GAME.response.rewardBon
 function responseArenaRadius(){return RESPONSE.frozen&&RESPONSE.average>=GAME.response.boss.highIntelligence?RING.radius*(1-GAME.response.boss.contraction*Math.min(1,RESPONSE.bossAge/GAME.response.boss.deadline)):RING.radius;}
 function responseShieldHalf(e){const C=GAME.response.shield;return (e.prime?C.primeDegrees:e.elite?C.eliteDegrees:C.normalDegrees)*Math.PI/360;}
 function responseDamageFactor(e){return (responseOwner(e)?GAME.response.conclave.damage:1)*(e.prime||e.elite?GAME.response.elite.damageMultiplier:1);}
-function responseArmorDamage(e,amount,key){const C=GAME.response,armor=Math.min(C.armorCap,(C.armor[e.type]||0)+(e.elite||e.prime?C.elite.armorBonus:0)),counter=C.counters[e.type];return amount*(1-armor*(key===counter?.1:1));}
+function responseArmorDamage(e,amount,key){const C=GAME.response,pen=key==='BLK'&&designNode('blkActivation')?1-GAME.permanentNodes.roots.blkActivation.armorPen:1,armor=Math.min(C.armorCap,(C.armor[e.type]||0)+(e.elite||e.prime?C.elite.armorBonus:0))*pen,counter=C.counters[e.type];return amount*(1-armor*(key===counter?.1:1));} // D24f: BMR's root ignores 10% of armor
 function responseProtectedDamage(e,amount,key,source){
  responseInitEnemy(e);if(e.type!==6||e.response.links<=0)return amount;const reduction=Math.min(.9,e.response.links*.3),absorbed=amount*reduction;
  // Interception damages actual linked defenders; it is not an invisible extra health pool.

@@ -214,14 +214,22 @@ Values: Card Editor. **[OPEN O-05]**
 ### Experience (EXP) [BUILT]
 Every kill issues positive EXP through crystals that may merge while conserving value. Magnetized crystals always reach a moving player. Enemy EXP value rises with simulated time. There is no catch-up mechanic: fewer kills means less EXP.
 
-### Echoes [BUILT]
+### Echoes [BUILT; T26 income PROVISIONAL — Claude, Nov 5]
 Recovered at the end of a run, including a retired run, and spent on permanent nodes (§9).
+> * **Income (T26):** 1 Echo per 36 s survived, plus 1 per 20,000 kills (at most 8 per run), plus 8 for a victory (`GAME.progression`). New saves start with 3.
+> * **Why time-led:** kills scale with the swarm, not with play quality; immortal auto-play (seeds 11/29/47, SLC, loot movement) kills 5,600–42,000 by 3:00, 35,000–190,000 by 8:00 and 70,000–543,000 by 15:00 (a 6–8× spread between seeds with the same rules), so the old formula paid 226–1,692, 1,390–7,599 and 2,819–21,756 Echoes: up to ten full trees in one run. Time survived is the stable signal; kills add a small, capped bonus.
+> * **Per run:** ended at 3:00 5–7 Echoes, at 8:00 14–21 (mean 18), a 15:00 victory 36–41 (`tools/echo_income.py`).
+> * **Targets:** a weapon's first capstone (T24 tree: 216 Echoes) after about 12 normal runs (a normal run ends around 8:00); the full tree (≈ 2,020) after about 114 normal runs or 52 victories. Measurement: `docs/audit/t26/`. T13's slower early spawn clock lowers kills before 5:00; the kill term is capped, so income moves by at most a few Echoes per run. Confirm after playtest (D27).
 
 ## 5. Weapon rules
 Rules shared by all six weapons. Each weapon's specifics are on its sheet (§6).
 
-### NVN activation [APPROVED; not implemented]
+### NVN activation [APPROVED; BUILT for BMR, SLC, SWP, NAM, CLR (T25c, D24); DRN with T31]
 All six weapons continue to exist before their NVN upgrade. Each weapon gains its NVN effects through the first node of its permanent tree (§9); without it, each base weapon still counters its intended enemy, but less effectively. NVN activation generally adds damage and a significant edge against that counter. Drafted paths improve the currently available base form and support enhanced mechanics after activation; first-run drafts must not invest solely in unavailable effects. Base forms, activated effects and exact counter interactions remain O-41; no new per-rank numbers are implied.
+> * **D24 (Tyler, Nov 4) [BUILT T25c]:** once a weapon's root is bought, its enhanced form **replaces** the base form: every cast pays its NVN cost, and without enough NVN the cast does not happen. Without the root the base form is free. Values in `GAME.permanentNodes.roots` and `GAME.nevenite.costs`.
+> * **BMR:** +10% damage and 10% armor penetration (the target's armor value ×0.9) over the base rifle; BMR never pays NVN.
+> * **SLC:** the root turns DSH into SLC (30 NVN). Final rule: the very first run is DSH-only and SLC is bought on the post-run upgrade screen. Until the opening cinematic ships (T32), every save has SLC's root granted (not stored, never refunded).
+> * **SWP:** enhanced 25 NVN, ×2 missile damage, blast 18 (base 12). **NAM:** base bomb free (throw, delay, explosion; no pull or siphon); enhanced 75 NVN with pull, siphon and the fuel-scaled explosion. **CLR:** base free; enhanced 50 NVN and destroys external NVN in the sector, nearest first: 100% on the first enemy, 25 points less on each next (75/50/25/0%); regeneration then waits the normal delay. Cards later lower the step to 5%, or 0% with Mythic/Omniversal (T22). **DRN:** with its rebuild (T31).
 
 ### Upgrade paths [BUILT structure; APPROVED naming revision not implemented]
 The path names are **PWR / GEN / AUX** everywhere in current player-facing design, replacing Force / Generation / Recurrence respectively. Runtime labels, editor cards and generated copy require coordinated migration; internal IDs/save compatibility must be preserved or migrated explicitly.
@@ -452,7 +460,7 @@ Roll only among ordinary qualities at or above the authored minimum, retaining t
 
 Full node roster: Appendix A. Values are initial and subject to the balance pass (O-12).
 
-### T24 tree overhaul [APPROVED — Tyler, Nov 4 (D13–D20); T25a BUILT: data, Skills screen, full-refund migration, OVR card gate; T25b BUILT: capstones, Reserve, Second Wind and new/remapped node effects; still pending: the six NVN roots (O-41, D24) and DRN Low Drain]
+### T24 tree overhaul [APPROVED — Tyler, Nov 4 (D13–D20); T25a BUILT: data, Skills screen, full-refund migration, OVR card gate; T25b BUILT: capstones, Reserve, Second Wind and new/remapped node effects; T25c BUILT: five NVN roots (D24); still pending: DRN root and Low Drain (T31)]
 Every weapon's tree is a pyramid of three branches meeting at an Omniversal-tier capstone; a separate utility tree holds OVR's node. Preview: `previews/node-tree-t24.html`. T25 replaces the [BUILT] two-route tree above and Appendix A's legacy roster with this; until it ships, the [BUILT] tree describes the game.
 > * **Weapon pyramid (per weapon, 14 nodes):** root = the weapon's NVN activation (keeps the [APPROVED] first-node rule; SLC's root turns DSH into SLC). Three branches rise from the root: **PWR / GEN / AUX** (answers O-15: routes follow PWR / GEN / AUX, with the weapon-specific assignments of §5). Each branch is a chain of four nodes; tier 1 needs the root, each later tier needs the one below; tier 4 is the branch mastery. **The capstone needs all three masteries (D13).** One rank per node.
 > * **Capstone:** a permanent, run-defining effect on that weapon, active from the start of every run once bought. Distinct from in-run Mythic and Omniversal cards, which stay drafted per run with their card prerequisites (§5). **[PROVISIONAL — D16]** The six capstones in Appendix A are built as written; Tyler reviews them after playtesting.
@@ -463,6 +471,32 @@ Every weapon's tree is a pyramid of three branches meeting at an Omniversal-tier
 > * **Saves (D19):** on migration every permanent node, weapon and utility, is refunded in full (actual Echoes spent, including extra ranks) and the tree starts empty. No free nodes: SLC's root and the Overdrive root are bought again from the refund. This supersedes Q47 "existing saves retain SLC access" (Tyler: full refund).
 > * **DAB (D20):** gets its own pyramid in the same shape once T18 is approved; built with T25 if T18 is approved by then.
 > * **Still HELD:** the discovery Echo guarantee (Q45/Q48; it interacts with SLC's root cost and Starting Reserve), exact node values (balance pass, O-12), Echo income (T26).
+
+### T29 node field [PROPOSED — Claude, Nov 4; Tyler's layout request; open D26b–f]
+Replaces the T24 tabbed pyramids once approved (build: T30). Preview: Node Previewer artifact (`previews/node-previewer.html`).
+> * **Screen revision (Tyler, Nov 5):** the centre draws the player, the enemies (Shivers only) and the HUD ring with the game's own code, 1:1; the backdrop is photorealistic deep space (the galaxy swirl, stars, and Westerlund 1 with the luminous blue variable Wd1-243, which slowly brightens and fades); trees get more room; nodes are small polished stars joined like a constellation (dim points until integrated, then four-pointed and lit), capstones only a little larger than other nodes; only each tree's first node is named; the screen uses the start screen's font and chrome. The player can zoom, pan and (an easter egg) tilt and turn the arena. Hovering a node plays the game's hover sound; integrating plays Purchase (Keystone for capstones).
+> * **Screen:** the centre is the game's own isometric ground plane (same projection and HUD ring as a run), big enough to show enemies coming; the nodes form a flat 2D ring around it, zoomed out so every tree is visible and the trees make a clean circle (Tyler, Nov 4). The player idles at the centre; VIT, NVN and a readout follow what the owned nodes grant. Scattered enemies arrive from random directions and attack; the player answers with a random arsenal weapon, scaled by the owned nodes. A square-within-square turns slowly on the arena floor between the player and the nodes. Backdrop: the arena as space made solid (a dark glass disc that shows the sky through it) over a sprawling galaxy with dust, stars and nebulae, and Westerlund 1 with its luminous blue variable Wd1-243, where the game takes place. All-caps text.
+> * **Layout:** north, BMR's root splits into three trees: CLR (left), the rest of BMR (middle), DAB (right). South, the three utility roots (Drafting, Survival, Collection). West: SLC, SWP, NAM. East: DRN, a placeholder for the undecided final weapon ("?" first node, the rest in silhouette), OVR (Tyler: one side 3, the other 2 until the final weapon is chosen).
+> * **Weapon trees (BMR, CLR, DAB, SLC, SWP, NAM, DRN, OVR):** root (the NVN activation; OVR's root is Overdrive), two branches of three nodes, one merge node needing both branches, then two capstones. Only one capstone per tree is active at a time; the player can switch between them in game (D26b, D26c). Capstones change how the weapon is used.
+> * **Utility:** each root fans into three branches of four, which merge into one node; the three merge nodes merge into the final node (Second Wind). Reserve (N1–N3) folds into Survival as its third branch.
+> * **Drafting capstone, Opening Armory [Tyler, Nov 5; replaces Prescience]:** owning it gives the player a guaranteed weapon at run start. Before the run begins, a special selection offers every weapon the player does not already carry, all at once, with the Innate card face (Card Editor) and shrunk just enough to fit every card on one screen without crowding it; the player takes one and deploys with it. The first earned level-up draft then deals its normal weapon draft, never offering a weapon already owned. Open (D26g): whether OVR (an ability card) and DAB before its root is bought are offered; proposal: weapons only, DAB only once its root is owned.
+> * **Buying:** double-click any node to integrate it with every missing prerequisite when the Echoes cover the whole path (the inspector shows the path cost). Refund returns a node and every owned node that depends on it, at full value; Refund all empties the field. Granted nodes (SLC's root, D24b) cannot be refunded.
+> * **Costs [PROPOSED, D26f]:** weapon root 6, tiers 4 / 8 / 14, merge 30, capstone 50 (root to first capstone 138; both 188). Utility root 6, tiers 3 / 5 / 8 / 12, merge 24, final 60. Whole field ≈ 1,900 Echoes at first ranks (T24 tree: 2,020). Echo income: §4 Echoes (T26).
+
+| Tree | Capstone A | Capstone B |
+| :---- | :---- | :---- |
+| BMR | Rail Conversion: no stream; holding fire charges one rail every 0.5 s, infinite pierce to full range, damage = 0.5 s of stream DPS ×1.3 | Saturation Fan: fan opens to 120°, 3× rounds at 45% damage, range −40% |
+| CLR | Held Limit: hold to channel the sector up to 3 s at 40% of full-charge damage per second; enhanced drains 15 NVN/s instead of 50 per cast | Cascade Failure: each CLR kill ruptures for 30% of the hit in radius 70; a rupture kill chains once more |
+| DAB | Shield Rupture: DAB breaks every NVN shield it crosses and shielded enemies take 50% (reverses D3's pass-through) | Sweeping Annihilation: the blast is held 1.5 s and follows the cursor across up to 90°, 60% damage per enemy per pass |
+| SLC | Chain Vector: a killing arrival slices on to the nearest enemy within 300, up to 4 hops at 70%, no extra NVN | Phase Decoy: each cast leaves a decoy at the start that draws enemy fire 3 s, then detonates for 100% arrival damage |
+| SWP | Cluster Warheads (built T25b) | Creeping Barrage: the footprint becomes a line along the drag; missiles land in order along it over 1.2 s |
+| NAM | Singularity: no fuse detonation; the core holds 6 s pulling and siphoning, then collapses with all fuel ×1.5 | Fission: the explosion throws 3 child cores 220 out; each pulls 1 s and detonates at 40% (no siphon) |
+| DRN | Cage: while the perimeter is up no enemy crosses it, and enemies inside take +25% from every weapon (Kill Box extended) | Hunter Swarm: no perimeter; each drone hunts the highest-HP enemy within 600 with double sniper damage |
+| OVR | Time Theft: each kill during OVR adds 0.1 s, up to +2 s per activation | Stasis Release: damage dealt during OVR is held per enemy and lands at once, +30%, when OVR ends |
+| Utility | Second Wind (final merge, no pair) | — |
+| Drafting | Opening Armory: a run-start selection of every weapon not carried (Innate faces, shrunk to fit one screen); take one | — |
+
+Filler nodes (branches and merges) reuse the T24 roster where it fits; the full list is in the preview's node table. DAB's nodes follow T18 (D3): long-range, wide, massive damage, passes through NVN shields.
 
 ## 10. World and Needles [BUILT]
 ### The Enclosing Machine
