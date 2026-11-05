@@ -34,6 +34,8 @@ def build():
         if s.count(a) != n:
             sys.exit(f'node_field: expected {n}x {a[:50]!r} in {SRC.name}; update EDITS')
         s = s.replace(a, b)
+    if not s.lstrip().lower().startswith('<!doctype'):
+        s = '<!doctype html>\n<meta name="viewport" content="width=device-width,initial-scale=1">\n' + s  # served as its own page: no publish skeleton, so no quirks mode
     return s
 
 
