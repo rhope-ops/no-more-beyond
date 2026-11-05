@@ -4,11 +4,13 @@ python3 tests/rebuild/earned.py OUTPUT.json                   # original 0.1s le
 python3 tools/balance_sim.py OUTPUT.json --curve --seeds 11 29 47 --seconds 180 --slc
 python3 tools/balance_sim.py OUTPUT.json --curve --immortal --policy focused
 
+Curve mode prints one progress line per 30 simulated seconds to stderr
+(seed, sim clock, wall seconds, level, kills, alive), so long --seconds 900 runs can be timed.
 Curve mode drives actual update() at 1/60s by default, draws no frames, uses earned
 real offers, and logs 30-second family/HP/EXP/NVN windows. Optional healing is
 explicitly diagnostic; natural deaths censor later windows. No balance retuning.
 """
-import argparse, hashlib, json, mimetypes, subprocess, sys
+import argparse, hashlib, json, mimetypes, subprocess, sys, time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT/'tools'))
 from equiv import INIT
@@ -64,6 +66,11 @@ def main():
             for seed in (args.seeds if args.curve else [None]):
                 page=browser.new_page(viewport={'width':1280,'height':720});errors=[]
                 page.on('pageerror',lambda e,errors=errors:errors.append(str(e)))
+                began=time.time()
+                def progress(m,began=began):
+                    if m.text.startswith('__progress '):
+                        r=json.loads(m.text[11:]);print(f"progress seed={r['seed']} sim={r['clock']}s wall={time.time()-began:.0f}s level={r['level']} kills={r['kills']} alive={r['alive']} hp={r['hp']}",file=sys.stderr,flush=True)
+                page.on('console',progress)
                 page.add_init_script('window.__cpuNow=performance.now.bind(performance);'+INIT)
                 page.goto(url+'/index.html',timeout=120000)
                 page.wait_for_function("typeof start==='function' && document.readyState==='complete'",timeout=120000)

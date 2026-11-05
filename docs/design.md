@@ -214,8 +214,12 @@ Values: Card Editor. **[OPEN O-05]**
 ### Experience (EXP) [BUILT]
 Every kill issues positive EXP through crystals that may merge while conserving value. Magnetized crystals always reach a moving player. Enemy EXP value rises with simulated time. There is no catch-up mechanic: fewer kills means less EXP.
 
-### Echoes [BUILT]
+### Echoes [BUILT; T26 income PROVISIONAL — Claude, Nov 5]
 Recovered at the end of a run, including a retired run, and spent on permanent nodes (§9).
+> * **Income (T26):** 1 Echo per 36 s survived, plus 1 per 20,000 kills (at most 8 per run), plus 8 for a victory (`GAME.progression`). New saves start with 3.
+> * **Why time-led:** kills scale with the swarm, not with play quality; immortal auto-play (3 seeds, SLC, loot movement) kills about 42,000 by 3:00 and 190,000 by 8:00, so the old 1 per 25 kills paid about 1,700 and 7,600 Echoes, more than the whole tree in one run. Time survived is the stable signal; kills add a small, capped bonus.
+> * **Per run:** ended at 3:00 ≈ 7 Echoes, at 8:00 ≈ 21, a 15:00 victory ≈ 41 (`tools/echo_income.py`).
+> * **Targets:** a weapon's first capstone (T24 tree: 216 Echoes) after about 10 normal runs (a normal run ends around 8:00); the full tree (≈ 2,020) after about 96 normal runs or 49 victories. Confirm after playtest (D27).
 
 ## 5. Weapon rules
 Rules shared by all six weapons. Each weapon's specifics are on its sheet (§6).
@@ -470,10 +474,12 @@ Every weapon's tree is a pyramid of three branches meeting at an Omniversal-tier
 
 ### T29 node field [PROPOSED — Claude, Nov 4; Tyler's layout request; open D26b–f]
 Replaces the T24 tabbed pyramids once approved (build: T30). Preview: Node Previewer artifact (`previews/node-previewer.html`).
-> * **Screen:** one circular field, zoomed out so every tree is visible and the trees form a clean circle. The player idles at the centre with the live HUD ring; VIT, NVN and a readout follow what the owned nodes grant. Scattered enemies arrive from random directions and attack; the player answers with a random arsenal weapon, scaled by the owned nodes. A square-within-square rotates slowly between the player and the nodes. Backdrop: the arena as space made solid (a dark glass disc that shows the sky through it) over a sprawling galaxy with dust, stars and nebulae, and Westerlund 1 with its luminous blue variable Wd1-243, where the game takes place. All-caps text.
+> * **Screen revision (Tyler, Nov 5):** the centre draws the player, the enemies (Shivers only) and the HUD ring with the game's own code, 1:1; the backdrop is photorealistic deep space (the galaxy swirl, stars, and Westerlund 1 with the luminous blue variable Wd1-243, which slowly brightens and fades); trees get more room; nodes are small polished stars joined like a constellation (dim points until integrated, then four-pointed and lit), capstones only a little larger than other nodes; only each tree's first node is named; the screen uses the start screen's font and chrome. The player can zoom, pan and (an easter egg) tilt and turn the arena. Hovering a node plays the game's hover sound; integrating plays Purchase (Keystone for capstones).
+> * **Screen:** the centre is the game's own isometric ground plane (same projection and HUD ring as a run), big enough to show enemies coming; the nodes form a flat 2D ring around it, zoomed out so every tree is visible and the trees make a clean circle (Tyler, Nov 4). The player idles at the centre; VIT, NVN and a readout follow what the owned nodes grant. Scattered enemies arrive from random directions and attack; the player answers with a random arsenal weapon, scaled by the owned nodes. A square-within-square turns slowly on the arena floor between the player and the nodes. Backdrop: the arena as space made solid (a dark glass disc that shows the sky through it) over a sprawling galaxy with dust, stars and nebulae, and Westerlund 1 with its luminous blue variable Wd1-243, where the game takes place. All-caps text.
 > * **Layout:** north, BMR's root splits into three trees: CLR (left), the rest of BMR (middle), DAB (right). South, the three utility roots (Drafting, Survival, Collection). West: SLC, SWP, NAM. East: DRN, a placeholder for the undecided final weapon ("?" first node, the rest in silhouette), OVR (Tyler: one side 3, the other 2 until the final weapon is chosen).
 > * **Weapon trees (BMR, CLR, DAB, SLC, SWP, NAM, DRN, OVR):** root (the NVN activation; OVR's root is Overdrive), two branches of three nodes, one merge node needing both branches, then two capstones. Only one capstone per tree is active at a time; the player can switch between them in game (D26b, D26c). Capstones change how the weapon is used.
 > * **Utility:** each root fans into three branches of four, which merge into one node; the three merge nodes merge into the final node (Second Wind). Reserve (N1–N3) folds into Survival as its third branch.
+> * **Drafting capstone, Opening Armory [Tyler, Nov 5; replaces Prescience]:** owning it gives the player a guaranteed weapon at run start. Before the run begins, a special selection offers every weapon the player does not already carry, all at once, with the Innate card face (Card Editor) and shrunk just enough to fit every card on one screen without crowding it; the player takes one and deploys with it. The first earned level-up draft then deals its normal weapon draft, never offering a weapon already owned. Open (D26g): whether OVR (an ability card) and DAB before its root is bought are offered; proposal: weapons only, DAB only once its root is owned.
 > * **Buying:** double-click any node to integrate it with every missing prerequisite when the Echoes cover the whole path (the inspector shows the path cost). Refund returns a node and every owned node that depends on it, at full value; Refund all empties the field. Granted nodes (SLC's root, D24b) cannot be refunded.
 > * **Costs [PROPOSED, D26f]:** weapon root 6, tiers 4 / 8 / 14, merge 30, capstone 50 (root to first capstone 138; both 188). Utility root 6, tiers 3 / 5 / 8 / 12, merge 24, final 60. Whole field ≈ 1,900 Echoes at first ranks (T24 tree: 2,020). Echo income: §4 Echoes (T26).
 
@@ -488,6 +494,7 @@ Replaces the T24 tabbed pyramids once approved (build: T30). Preview: Node Previ
 | DRN | Cage: while the perimeter is up no enemy crosses it, and enemies inside take +25% from every weapon (Kill Box extended) | Hunter Swarm: no perimeter; each drone hunts the highest-HP enemy within 600 with double sniper damage |
 | OVR | Time Theft: each kill during OVR adds 0.1 s, up to +2 s per activation | Stasis Release: damage dealt during OVR is held per enemy and lands at once, +30%, when OVR ends |
 | Utility | Second Wind (final merge, no pair) | — |
+| Drafting | Opening Armory: a run-start selection of every weapon not carried (Innate faces, shrunk to fit one screen); take one | — |
 
 Filler nodes (branches and merges) reuse the T24 roster where it fits; the full list is in the preview's node table. DAB's nodes follow T18 (D3): long-range, wide, massive damage, passes through NVN shields.
 

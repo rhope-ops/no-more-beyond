@@ -72,6 +72,7 @@ Finished lanes are listed in `docs/handoff-history.md`.
 | bench.py | Headless performance benchmark, including explicit SWP readiness/stress diagnostics (bench/README.md); `--nodes all` owns every permanent node (capstone/node-effect cost) |
 | bench_pairs.py | Three serial alternating canonical reference/current pairs; all samples and source fingerprint retained |
 | balance_sim.py | Seeded early-curve/earned-run report via existing rebuild driver; 30 s family, HP/EXP and NVN ledgers; healing runs are diagnostic |
+| echo_income.py | Echoes a run banks at chosen minutes (kill term, time term, victory) from a balance_sim curve report; candidate rates via flags (T26) |
 | simprof.py | Fixed-step mixed simulation CPU comparison with strict actor/resource/link state equality; separate from RAF/GPU |
 | layers.py | Find and delete dead wrapper layers |
 | flatten.py | Turn a simple wrapper chain into named steps (refuses unsafe shapes) |
