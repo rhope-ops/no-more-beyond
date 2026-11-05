@@ -3,6 +3,7 @@
 
 python3 tools/echo_income.py OUT.json                         # today's GAME.progression, minutes 3 8 15
 python3 tools/echo_income.py OUT.json --minutes 3 5 8 10 15
+python3 tools/echo_income.py run.log                          # balance_sim stderr progress lines also work
 python3 tools/echo_income.py OUT.json --kills-per-echo 4000 --seconds-per-echo 30 --victory 12 --kill-cap 8
 
 Reads the 30-second windows that tools/balance_sim.py --curve writes (clock, kills) and applies the run-end
@@ -31,6 +32,17 @@ def progression():
     return out
 
 
+def load(path):
+    text = path.read_text()
+    if text.lstrip().startswith('{'):
+        return json.loads(text)['runs']
+    runs = {}
+    for m in re.finditer(r'progress seed=(\d+) sim=(\d+)s \S+ level=(\d+) kills=(\d+)', text):
+        seed, clock, level, kills = map(int, m.groups())
+        runs.setdefault(seed, []).append({'clock': clock, 'level': level, 'kills': kills})
+    return [{'seed': k, 'clock': v[-1]['clock'], 'windows': v} for k, v in runs.items()]
+
+
 def at(windows, seconds):
     """Last window at or before `seconds` (the windows are cumulative)."""
     best = None
@@ -57,7 +69,7 @@ def main():
     cap = a.kill_cap if a.kill_cap is not None else g.get('echoKillCap')
     rows = []
     for path in a.report:
-        for run in json.loads(path.read_text())['runs']:
+        for run in load(path):
             for minute in a.minutes:
                 w = at(run['windows'], minute * 60)
                 if not w or w['clock'] < minute * 60 - 1e-6:
@@ -67,7 +79,7 @@ def main():
                 if cap is not None:
                     kt = min(kt, int(cap))
                 tt = int((w['clock'] + 1e-6) // spe)
-                won = vic if w['clock'] >= 900 - 1e-6 else 0
+                won = int(vic) if w['clock'] >= 900 - 1e-6 else 0
                 rows.append({'seed': run['seed'], 'minute': minute, 'clock': w['clock'], 'kills': w['kills'], 'level': w['level'],
                              'killTerm': kt, 'timeTerm': tt, 'victory': won, 'echoes': kt + tt + won})
     if a.json:

@@ -217,9 +217,9 @@ Every kill issues positive EXP through crystals that may merge while conserving 
 ### Echoes [BUILT; T26 income PROVISIONAL — Claude, Nov 5]
 Recovered at the end of a run, including a retired run, and spent on permanent nodes (§9).
 > * **Income (T26):** 1 Echo per 36 s survived, plus 1 per 20,000 kills (at most 8 per run), plus 8 for a victory (`GAME.progression`). New saves start with 3.
-> * **Why time-led:** kills scale with the swarm, not with play quality; immortal auto-play (3 seeds, SLC, loot movement) kills about 42,000 by 3:00 and 190,000 by 8:00, so the old 1 per 25 kills paid about 1,700 and 7,600 Echoes, more than the whole tree in one run. Time survived is the stable signal; kills add a small, capped bonus.
-> * **Per run:** ended at 3:00 ≈ 7 Echoes, at 8:00 ≈ 21, a 15:00 victory ≈ 41 (`tools/echo_income.py`).
-> * **Targets:** a weapon's first capstone (T24 tree: 216 Echoes) after about 10 normal runs (a normal run ends around 8:00); the full tree (≈ 2,020) after about 96 normal runs or 49 victories. Confirm after playtest (D27).
+> * **Why time-led:** kills scale with the swarm, not with play quality; immortal auto-play (seeds 11/29/47, SLC, loot movement) kills 5,600–42,000 by 3:00, 35,000–190,000 by 8:00 and 70,000–543,000 by 15:00 (a 6–8× spread between seeds with the same rules), so the old formula paid 226–1,692, 1,390–7,599 and 2,819–21,756 Echoes: up to ten full trees in one run. Time survived is the stable signal; kills add a small, capped bonus.
+> * **Per run:** ended at 3:00 5–7 Echoes, at 8:00 14–21 (mean 18), a 15:00 victory 36–41 (`tools/echo_income.py`).
+> * **Targets:** a weapon's first capstone (T24 tree: 216 Echoes) after about 12 normal runs (a normal run ends around 8:00); the full tree (≈ 2,020) after about 114 normal runs or 52 victories. Measurement: `docs/audit/t26/`. T13's slower early spawn clock lowers kills before 5:00; the kill term is capped, so income moves by at most a few Echoes per run. Confirm after playtest (D27).
 
 ## 5. Weapon rules
 Rules shared by all six weapons. Each weapon's specifics are on its sheet (§6).
