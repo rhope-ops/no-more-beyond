@@ -2,9 +2,12 @@
 const NVN={capacity:GAME.nevenite.capacity,start:GAME.nevenite.starting,costs:GAME.nevenite.costs,limit:GAME.nevenite.lootLimit,duration:2.25};
 const nvnLoot=[],nvnCells=new Map(),nvnPool=[],nvnReady=new Uint8Array(5),nvnNotices=[];
 let nvnPulse=0,nvnFailure=0,nvnCatalog=null;
-// Permanent cost cuts (T25b): SLC Lean Vector, NAM Clean Burn, SWP Support Yield (SWP has no cost until its NVN root, O-41).
+// Permanent cost cuts (T25b): SLC Lean Vector, NAM Clean Burn, SWP Support Yield.
 const NVN_NODE_CUTS={SLC:'slcLeanVector',NAM:'namCleanBurn',SWP:'swpSupportYield'};
-function nvnCost(key){let c=NVN.costs[key]||0;if(key==='SLC'&&p?.pathRanks)c*=slcCostFactor();const cut=NVN_NODE_CUTS[key];return cut&&c?c*(1-designGain(cut)):c;}
+// D24a: SWP, NAM and CLR cost NVN only in their enhanced form, i.e. once their root is bought; the base form is free.
+const NVN_ROOTS={SWP:'swpActivation',NAM:'namActivation',CLR:'clrActivation'};
+function nvnEnhanced(key){const r=NVN_ROOTS[key];return !r||designNode(r)>0;}
+function nvnCost(key){if(!nvnEnhanced(key))return 0;let c=NVN.costs[key]||0;if(key==='SLC'&&p?.pathRanks)c*=slcCostFactor();const cut=NVN_NODE_CUTS[key];return cut&&c?c*(1-designGain(cut)):c;}
 function nvnCosts(){const out={};for(const k in NVN.costs)out[k]=nvnCost(k);return out;}
 function nvnCan(key){return !!p&&(p.nvn||0)+1e-8>=nvnCost(key);}
 function nvnPay(key){if(!nvnCan(key)){nvnFailure=.6;return false;}p.nvn=Math.max(0,p.nvn-nvnCost(key));return true;}

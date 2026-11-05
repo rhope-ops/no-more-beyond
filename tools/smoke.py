@@ -96,7 +96,7 @@ DRAFT_CHECK = """() => {
   // T25 tree + OVR gate (design.md §9 T24, D13-D15)
   { const caps = SKILLS.filter(n => n.code === 'CAP'); if (SKILLS.length !== GAME.progression.skillNodes) out.push('tree nodes ' + SKILLS.length);
     for (const c of caps) if (c.group !== 'UTILITY' && c.requiresAll.length !== 3) out.push('capstone gate ' + c.id);
-    for (const n of SKILLS) if (n.live && n.kind !== 'cap' && n.kind !== 'ovr' && n.kind !== 'mastery' && !(n.id in GAME.permanentNodes.gains) && !['blkPiercingThought'].includes(n.id) && n.group !== 'UTILITY') out.push('live node without gain ' + n.id);
+    for (const n of SKILLS) if (n.live && n.kind !== 'cap' && n.kind !== 'ovr' && n.kind !== 'mastery' && !(n.id in GAME.permanentNodes.gains) && !(n.id in GAME.permanentNodes.roots) && !['blkPiercingThought'].includes(n.id) && n.group !== 'UTILITY') out.push('live node without gain ' + n.id);
     const saved = meta.skills; meta.skills = {}; start(); drop = 0; p.loadoutChosen = true; p.nvn = 1e6;
     if (eligibleUpgrades().some(u => u.ovr)) out.push('OVR card eligible without the Overdrive root');
     if (liveActivateOVR()) out.push('OVR activated before its card was drafted');
@@ -113,8 +113,8 @@ DRAFT_CHECK = """() => {
     if (!near(nvnCost('NAM'), GAME.nevenite.costs.NAM * (1 - G.namCleanBurn))) out.push('T25b Clean Burn cost ' + nvnCost('NAM'));
     if (p.nvn > GAME.nevenite.capacity) out.push('T25b Starting Reserve over capacity ' + p.nvn);
     p.nvn = 0; nvnUpdate(1); if (!near(p.nvn, G.utilityPassiveRecovery * 5)) out.push('T25b Passive Recovery ' + p.nvn);
-    if (!near(swpRange(), S.range * (1 + G.swpLongMeridian)) || !near(swpFootMax(), S.footMax * (1 + G.swpFarIncision + G.swpWideBracket)) || !near(swpBlast(), S.blast * (1 + G.swpBlastShaping)) || swpMissileCount() !== S.missiles + G.swpSecondRack || !near(swpReturnTime(), S.returnTime * (1 - G.swpFastReturn))) out.push('T25b SWP geometry');
-    Object.assign(swpAim, {x: p.x + 60, y: p.y, radius: S.footMin}); laser = true; laserEnergy = swpCapacity(); const fired = convergenceSweepVolley(true);
+    if (!near(swpRange(), S.range * (1 + G.swpLongMeridian)) || !near(swpFootMax(), S.footMax * (1 + G.swpFarIncision + G.swpWideBracket)) || !near(swpBlast(), GAME.permanentNodes.roots.swpActivation.blast * (1 + G.swpBlastShaping)) || swpMissileCount() !== S.missiles + G.swpSecondRack || !near(swpReturnTime(), S.returnTime * (1 - G.swpFastReturn))) out.push('T25b SWP geometry');
+    Object.assign(swpAim, {x: p.x + 60, y: p.y, radius: S.footMin}); laser = true; laserEnergy = swpCapacity(); p.nvn = 1e6; const fired = convergenceSweepVolley(true);
     if (fired !== swpMissileCount()) out.push('T25b Second Rack salvo ' + fired);
     else { const m = swpMissiles[swpMissiles.length - 1], e = foe(m.x, m.y), n0 = swpMissiles.length; swpExplosion(m);
       if (swpMissiles.length !== n0 + E.swpClusterWarheads.count || !swpMissiles[n0].bomblet) out.push('T25b Cluster Warheads bomblets ' + (swpMissiles.length - n0));
@@ -138,6 +138,32 @@ DRAFT_CHECK = """() => {
     { p.hp = 5; p.shellHP = 0; playerDamageModel(1e4); if (p.hp !== E.utilitySecondWind.vit || !p.secondWindUsed) out.push('T25b Second Wind did not save ' + p.hp);
       p.hp = 5; playerDamageModel(1e4); if (p.hp > 0) out.push('T25b Second Wind fired twice'); p.hp = p.max; }
     } catch (err) { out.push('T25b check threw: ' + err.message); }
+    meta.skills = saved; start(); drop = 0; }
+  const near0 = (a, b) => Math.abs(a - b) < 1e-6;
+  // D24 NVN roots (Tyler, Nov 4): base forms free, enhanced forms replace them once the root is bought and always pay.
+  { const saved = meta.skills, R = GAME.permanentNodes.roots, C = GAME.nevenite.costs, S = GAME.abilities.sweep;
+    const foe = (x, y, extra) => { const e = makeEnemy(); configureProbe(e, 0, false); Object.assign(e, {x, y, emerge: 0, hp: 1e6, maxHp: 1e6, auraMask: 0, ringAuraMask: 0, ringImmune: '', captured: false, shieldHP: 0}, extra || {}); markGridDirty(e); rebuildEnemyGrid(); return e; };
+    try {
+    meta.skills = {}; start(); drop = 0; p.loadoutChosen = true; for (const k of RING_WEAPONS) acquireWeapon(k);
+    if (rank('slcActivation') !== 1 || 'slcActivation' in meta.skills) out.push('D24 SLC root not granted (or stored)');
+    for (const k of ['SWP', 'NAM', 'CLR']) if (nvnCost(k) !== 0) out.push('D24 base ' + k + ' not free');
+    p.nvn = 0; p.nabCd = 0; if (!castConvergenceNAM(true) || !namCores[namCores.length - 1].base) out.push('D24 base NAM did not fire free without pull/siphon');
+    if (!near0(swpBlast(), S.blast)) out.push('D24 base SWP blast ' + swpBlast());
+    const armored = foe(p.x + 30, p.y); armored.type = 1; const plain = responseArmorDamage(armored, 100, 'BLK');
+    meta.skills = {blkActivation: 1, swpActivation: 1, namActivation: 1, clrActivation: 1};
+    if (nvnCost('SWP') !== C.SWP || nvnCost('NAM') !== C.NAM || nvnCost('CLR') !== C.CLR) out.push('D24 enhanced costs ' + JSON.stringify(nvnCosts()));
+    if (!near0(swpBlast(), R.swpActivation.blast)) out.push('D24 enhanced SWP blast ' + swpBlast());
+    const pen = responseArmorDamage(armored, 100, 'BLK'), armor = GAME.response.armor[1]; armored.hp = 0;
+    if (!near0(plain, 100 * (1 - armor)) || !near0(pen, 100 * (1 - armor * (1 - R.blkActivation.armorPen)))) out.push('D24 BMR armor pen ' + plain + ' / ' + pen);
+    Object.assign(swpAim, {x: p.x + 60, y: p.y, radius: S.footMin}); laser = true; laserEnergy = swpCapacity(); p.nvn = 0;
+    if (convergenceSweepVolley(true) !== 0) out.push('D24 enhanced SWP fired without NVN');
+    laser = true; laserEnergy = swpCapacity(); p.nvn = 100; const before = swpMissiles.length;
+    if (!convergenceSweepVolley(true) || !near0(p.nvn, 100 - C.SWP) || !near0(swpMissiles[before].damage, sweepDamage()) || !near0(sweepDamage(), S.damage * combatScale() * (p.swpAutoPower || 1) * R.swpActivation.damage)) out.push('D24 enhanced SWP pay/damage ' + p.nvn);
+    const row = [0, 1, 2, 3, 4].map(i => { const e = foe(p.x + 40 + i * 30, p.y); responseInitEnemy(e); e.response.externalMax = e.response.externalNVN = 10; return e; });
+    clrDestroyNVN(p.x, p.y, 0, 400, .5); const left = row.map(e => +e.response.externalNVN.toFixed(3));
+    if (JSON.stringify(left) !== JSON.stringify([0, 2.5, 5, 7.5, 10])) out.push('D24 CLR external NVN ' + JSON.stringify(left));
+    for (const e of row) e.hp = 0;
+    } catch (err) { out.push('D24 check threw: ' + err.message); }
     meta.skills = saved; start(); drop = 0; }
   return out;
 }"""

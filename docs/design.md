@@ -224,8 +224,12 @@ Recovered at the end of a run, including a retired run, and spent on permanent n
 ## 5. Weapon rules
 Rules shared by all six weapons. Each weapon's specifics are on its sheet (§6).
 
-### NVN activation [APPROVED; not implemented]
+### NVN activation [APPROVED; BUILT for BMR, SLC, SWP, NAM, CLR (T25c, D24); DRN with T31]
 All six weapons continue to exist before their NVN upgrade. Each weapon gains its NVN effects through the first node of its permanent tree (§9); without it, each base weapon still counters its intended enemy, but less effectively. NVN activation generally adds damage and a significant edge against that counter. Drafted paths improve the currently available base form and support enhanced mechanics after activation; first-run drafts must not invest solely in unavailable effects. Base forms, activated effects and exact counter interactions remain O-41; no new per-rank numbers are implied.
+> * **D24 (Tyler, Nov 4) [BUILT T25c]:** once a weapon's root is bought, its enhanced form **replaces** the base form: every cast pays its NVN cost, and without enough NVN the cast does not happen. Without the root the base form is free. Values in `GAME.permanentNodes.roots` and `GAME.nevenite.costs`.
+> * **BMR:** +10% damage and 10% armor penetration (the target's armor value ×0.9) over the base rifle; BMR never pays NVN.
+> * **SLC:** the root turns DSH into SLC (30 NVN). Final rule: the very first run is DSH-only and SLC is bought on the post-run upgrade screen. Until the opening cinematic ships (T32), every save has SLC's root granted (not stored, never refunded).
+> * **SWP:** enhanced 25 NVN, ×2 missile damage, blast 18 (base 12). **NAM:** base bomb free (throw, delay, explosion; no pull or siphon); enhanced 75 NVN with pull, siphon and the fuel-scaled explosion. **CLR:** base free; enhanced 50 NVN and destroys external NVN in the sector, nearest first: 100% on the first enemy, 25 points less on each next (75/50/25/0%); regeneration then waits the normal delay. Cards later lower the step to 5%, or 0% with Mythic/Omniversal (T22). **DRN:** with its rebuild (T31).
 
 ### Upgrade paths [BUILT structure; APPROVED naming revision not implemented]
 The path names are **PWR / GEN / AUX** everywhere in current player-facing design, replacing Force / Generation / Recurrence respectively. Runtime labels, editor cards and generated copy require coordinated migration; internal IDs/save compatibility must be preserved or migrated explicitly.
@@ -456,7 +460,7 @@ Roll only among ordinary qualities at or above the authored minimum, retaining t
 
 Full node roster: Appendix A. Values are initial and subject to the balance pass (O-12).
 
-### T24 tree overhaul [APPROVED — Tyler, Nov 4 (D13–D20); T25a BUILT: data, Skills screen, full-refund migration, OVR card gate; T25b BUILT: capstones, Reserve, Second Wind and new/remapped node effects; still pending: the six NVN roots (O-41, D24) and DRN Low Drain]
+### T24 tree overhaul [APPROVED — Tyler, Nov 4 (D13–D20); T25a BUILT: data, Skills screen, full-refund migration, OVR card gate; T25b BUILT: capstones, Reserve, Second Wind and new/remapped node effects; T25c BUILT: five NVN roots (D24); still pending: DRN root and Low Drain (T31)]
 Every weapon's tree is a pyramid of three branches meeting at an Omniversal-tier capstone; a separate utility tree holds OVR's node. Preview: `previews/node-tree-t24.html`. T25 replaces the [BUILT] two-route tree above and Appendix A's legacy roster with this; until it ships, the [BUILT] tree describes the game.
 > * **Weapon pyramid (per weapon, 14 nodes):** root = the weapon's NVN activation (keeps the [APPROVED] first-node rule; SLC's root turns DSH into SLC). Three branches rise from the root: **PWR / GEN / AUX** (answers O-15: routes follow PWR / GEN / AUX, with the weapon-specific assignments of §5). Each branch is a chain of four nodes; tier 1 needs the root, each later tier needs the one below; tier 4 is the branch mastery. **The capstone needs all three masteries (D13).** One rank per node.
 > * **Capstone:** a permanent, run-defining effect on that weapon, active from the start of every run once bought. Distinct from in-run Mythic and Omniversal cards, which stay drafted per run with their card prerequisites (§5). **[PROVISIONAL — D16]** The six capstones in Appendix A are built as written; Tyler reviews them after playtesting.

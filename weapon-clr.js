@@ -7,10 +7,19 @@ function clrHalfAngle(){const T=GAME.swarmTuning;return Math.min(T.clrMaxAngle,T
 function designCLR(strength=1,auto=false,direction=null){
  if(auto||!hasWeapon('CLR')||state!=='play'||drop>0||p.pathCd>0)return false;
  const C=GAME.abilities.path,d=direction||clrDirection(),s=Math.max(C.minStrength,Math.min(1,strength)),range=p.pathRange*s,half=clrHalfAngle(),amount=p.pathDamage*combatScale()*(C.baseDamage+(1-C.baseDamage)*s)*castFactor(false),x=p.x,y=p.y;
- const hits=clrSnapshot(x,y,Math.atan2(d.y,d.x),range,half);hitCone(x,y,d.x,d.y,range,half,amount,'clr');clrBeam={hits,a:{x,y},b:{x:x+d.x*range,y:y+d.y*range},ux:d.x,uy:d.y,range,half,width:p.pathWidth,life:C.beamLife,duration:C.beamLife};p.pathCd=p.pathCooldown;
+ const hits=clrSnapshot(x,y,Math.atan2(d.y,d.x),range,half);if(nvnEnhanced('CLR'))clrDestroyNVN(x,y,Math.atan2(d.y,d.x),range,half);hitCone(x,y,d.x,d.y,range,half,amount,'clr');clrBeam={hits,a:{x,y},b:{x:x+d.x*range,y:y+d.y*range},ux:d.x,uy:d.y,range,half,width:p.pathWidth,life:C.beamLife,duration:C.beamLife};p.pathCd=p.pathCooldown;
  const A=C.aftershock,repeats=p.clrMythic?C.mythicRepeats:0;for(let i=0;i<Math.min(A.limit,p.clrAftershocks||0)+repeats;i++)scheduleCast({type:'cone',x,y,ux:d.x,uy:d.y,range,half,damage:amount*(i<repeats?1:A.damage),auto:false,delay:A.delay*(i+1)});
  const L=C.pressureLance;if(s>=L.fullCharge&&designNode('clrPressureLance'))hitSegment(x,y,x+d.x*range*L.length,y+d.y*range*L.length,L.width,amount*L.damage,'clr');sfx('clrRelease');return true;
 }
+// D24g: enhanced CLR destroys external NVN before its damage lands. Enemies in the sector are taken nearest first; the n-th
+// (0-based) loses max(0, first - n*step) of its external reserve (100/75/50/25/0%), and regeneration waits regenDelay.
+// Bounded: one reused array, at most roots.clrActivation.limit enemies per cast.
+const clrNvnTargets=[];
+function clrDestroyNVN(x,y,a,Rg,half){const R=GAME.permanentNodes.roots.clrActivation,C=GAME.response.nvn;clrNvnTargets.length=0;
+ for(const e of ringList(x,y,Rg)){if(e.hp<=0||e.emerge>0)continue;const dx=e.x-x,dy=e.y-y,d=dx*dx+dy*dy;if(d>Rg*Rg)continue;let da=Math.atan2(dy,dx)-a;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<=half){e.clrNvnD=d;clrNvnTargets.push(e);}}
+ clrNvnTargets.sort((p,q)=>p.clrNvnD-q.clrNvnD);const n=Math.min(clrNvnTargets.length,R.limit,Math.ceil(R.nvnFirst/Math.max(1e-6,R.nvnStep)));
+ for(let i=0;i<n;i++){const e=clrNvnTargets[i],k=Math.max(0,R.nvnFirst-i*R.nvnStep);responseInitEnemy(e);responseRefreshNVN(e);if(e.response.externalNVN<=0)continue;e.response.externalNVN*=1-k;e.response.blockedUntil=Math.max(e.response.blockedUntil,time+C.regenDelay);}
+ clrNvnTargets.length=0;}
 // CLR presentation (design §6 CLR, GAME.fx.clr): one instant flash fills the whole sector; energy shading steps down at each obstructing enemy; NVN vapour off every target.
 function clrCone(x,y,a,r0,r1,half){ctx.beginPath();ctx.arc(x,y,r1,a-half,a+half);ctx.arc(x,y,r0,a+half,a-half,true);ctx.closePath();}
 // Targets inside the sector at release (before damage), nearest first, capped for drawing.

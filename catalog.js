@@ -61,7 +61,7 @@ const GAME = {
    // pay 1 per 20,000 and at most echoKillCap per run. A run to 8:00 banks 14-21, a 15:00 victory 36-41 (tools/echo_income.py, docs/audit/t26).
    nick:'Echoes',startingCurrency:3,targetLevel:100,bankHotkey:'C',firstLegendary:240,firstMythic:480,initialXp:12,killsPerEcho:20000,echoKillCap:8,secondsPerEcho:36,victoryBonus:8,historyLimit:50,mutationHistoryLimit:100,legacyEchoBonus:{memory:.1,salvage:.2},skillRanks:1,skillNodes:107,skillClusters:7,treeSchema:34},
   // Permanent-node gains, one per node id (T25; design.md Appendix A "T24 roster"). Merged nodes hold the summed legacy value.
-  // T25b: every branch node is wired. NVN roots wait for O-41 (no gains entry). Capstone, Scorch Trace and Second Wind values are in permanentNodes.effects.
+  // T25b: every branch node is wired. NVN roots (D24): permanentNodes.roots; DRN's root waits for the DRN rebuild. Capstone, Scorch Trace and Second Wind values are in permanentNodes.effects.
   permanentNodes:{gains:{
     blkDenseRounds:.15,blkBroadRounds:.25,blkImpactMass:.15,blkCycleRate:.05,blkPiercingThought:1,blkRapidCycling:.05,blkLongBarrel:.15,blkMuzzleEnergy:.15,blkThroughput:.10,blkExtendedBallistics:.20,
     slcArrivalForce:.15,slcBlastEnvelope:.20,slcCuttingEdge:.35,slcTerminalForce:.35,slcLongVector:.10,slcWiderCut:.10,slcFarReach:.15,slcQuickRecovery:.05,slcRecoveryRate:.05,
@@ -88,6 +88,15 @@ const GAME = {
     drnKillBox:{damage:.25}, // damage taken inside the active perimeter
     clrOverpressure:{life:3,damage:.30}, // broken-shield hold and damage taken
     utilitySecondWind:{vit:1,immune:2} // once per run
+  },
+  // NVN roots (D24, Tyler Nov 4). D24a: once a root is bought the enhanced form replaces the base form; it always pays,
+  // and without enough NVN the cast does not happen. Without the root the base form is free. Costs: GAME.nevenite.costs.
+  roots:{
+    blkActivation:{damage:.10,armorPen:.10}, // D24f: +10% damage, ignores 10% of the target's armor (relative); BMR never pays NVN
+    slcActivation:{granted:true,firstRunDash:false}, // D24b: SLC root granted to every save until the opening/first-run DSH ships; flip firstRunDash with it
+    swpActivation:{damage:2,blast:18}, // D24c / T27: x2 missile damage, blast 18 (base 12); Blast Shaping and Support Yield apply on top
+    namActivation:{}, // D24d: base form (throw, delay, explosion; no pull or siphon) is free; enhanced = siphon form at GAME.nevenite.costs.NAM
+    clrActivation:{nvnFirst:1,nvnStep:.25,limit:48} // D24g: destroys external NVN; 100% on the first enemy in the sector, -25 points per successive enemy (cards later lower the step to 5% / 0%)
   },utility:{
     glancingImpactFactor:.9, // utilityGlancingImpact
     failsafeShell:{duration:1,rankDuration:.25,cooldown:30}, // utilityFailsafeShell
@@ -159,7 +168,7 @@ const GAME = {
   upgradeNicks:{'Longer sweep':'SWP Reach','Broad sweep':'SWP Width','Orbital relay':'SWP Tempo','Longer slice':'SLC Reach','Wider incision':'SLC Width','Rapid convergence':'SLC Tempo','Heavy thought':'BMR Power','Nervous system':'BMR Tempo','Split intention':'BMR Split','Hollow point':'BMR Pierce','Longer stride':'Stride','Borrowed body':'Vitality','Gravity of grief':'Magnet','Quiet repair':'Regen','Bone lattice':'Armor','Cruel precision':'Crit','Long arc':'NAM Reach','Event horizon':'NAM Horizon','Fast reactor':'NAM Tempo','Critical mass':'NAM Power'}
 };
 
-GAME.nevenite={capacity:100,starting:100,costs:{SLC:30,CLR:50,NAM:75,OVR:100},lootLimit:384,manualNAM:true}; // costs provisional: design doc: Resources, NVN; open item O-04
+GAME.nevenite={capacity:100,starting:100,costs:{SLC:30,CLR:50,NAM:75,SWP:25,OVR:100},lootLimit:384,manualNAM:true}; // costs provisional: design doc: Resources, NVN; open item O-04
 
 // Approved OVR resource and timing contract.
 GAME.abilities.overdrive={name:"Overdrive",nick:"OVR",key:"O",capacity:2,nvnCost:100,rechargeRatio:3,minWorldSpeed:.01,rampExponent:8}; // aiming speed is GAME.shared.chrono.scale. the OVR bubble (radius GAME.hud.bubbleRatio x the HUD ring) both draws the Time Echo edge and decides what is slowed (live-interface.js liveBubbleContains)
