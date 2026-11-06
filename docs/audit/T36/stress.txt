@@ -1,0 +1,77 @@
+{
+  "enemies": 4000,
+  "medianSimMs": 3.7000000001862645,
+  "p95SimMs": 34.3000000002794,
+  "p95DrawMs": 58.09999999962747,
+  "heapBytes": 30059442,
+  "links": 81,
+  "telegraphs": 24,
+  "artilleryCells": 1027,
+  "cores": 4,
+  "invalid": false,
+  "limits": {
+    "telegraphs": 24,
+    "cells": 4096,
+    "cores": 32
+  },
+  "sampledAllocationBytes": [
+    [
+      "responseInitEnemy",
+      393556
+    ],
+    [
+      "updateSiegeSwarm",
+      262188
+    ],
+    [
+      "drawEnemyStates",
+      163928
+    ],
+    [
+      "update__base",
+      132704
+    ],
+    [
+      "updateSpatialGrid",
+      98420
+    ],
+    [
+      "configure",
+      98388
+    ],
+    [
+      "assign",
+      98328
+    ],
+    [
+      "resolveRocksBase",
+      97116
+    ],
+    [
+      "rebuildTorrentField",
+      68936
+    ],
+    [
+      "updatePressureBase",
+      68516
+    ],
+    [
+      "rgba",
+      65544
+    ],
+    [
+      "perfDrawLeave",
+      57472
+    ]
+  ],
+  "massDeathCleanup": {
+    "before": 4000,
+    "remaining": 0,
+    "pickups": 384,
+    "limit": 384,
+    "afterExpiry": 0,
+    "recycled": 384
+  },
+  "harness": "Allocation sampling excludes initial spawn setup. Deterministic 240-step CPU workload, 4000 enemies, 300 initial rifle casts, high intelligence, elite telegraphs and enhanced NAM fields; not device FPS."
+}
+RESPONSE STRESS PASS

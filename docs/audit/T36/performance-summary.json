@@ -1,0 +1,61 @@
+{
+  "reference": "a4dc716",
+  "sourceFingerprint": "d5d9cc3abd4fe510d907379f7649041ae39c07b1588657f14d447b5755daa5a0",
+  "note": "Only fully valid matched pairs contribute to means. All invalid attempts remain in bench-pairs.json. Browser CPU observations under software WebGL; no causal speedup or device-FPS claim. Mixed-scene positions and volleys intentionally differ.",
+  "scenarios": {
+    "bmr-4000": {
+      "attemptedPairs": 3,
+      "fullyValidPairs": 2,
+      "excludedPairs": [
+        {
+          "pair": 3,
+          "statuses": {
+            "base": "INVALID (frame stall >= 500 ms)",
+            "current": "VALID"
+          }
+        }
+      ],
+      "means": {
+        "base": {
+          "simMs": 10.41,
+          "drawMs": 7.105
+        },
+        "current": {
+          "simMs": 9.135000000000002,
+          "drawMs": 7.4399999999999995
+        }
+      },
+      "changePercent": {
+        "simMs": -12.247838616714679,
+        "drawMs": 4.714989444053463
+      }
+    },
+    "mixed-4000": {
+      "attemptedPairs": 3,
+      "fullyValidPairs": 0,
+      "excludedPairs": [
+        {
+          "pair": 1,
+          "statuses": {
+            "base": "VALID",
+            "current": "INVALID (frame stall >= 500 ms)"
+          }
+        },
+        {
+          "pair": 2,
+          "statuses": {
+            "base": "VALID",
+            "current": "INVALID (frame stall >= 500 ms)"
+          }
+        },
+        {
+          "pair": 3,
+          "statuses": {
+            "base": "INVALID (frame stall >= 500 ms)",
+            "current": "VALID"
+          }
+        }
+      ]
+    }
+  }
+}

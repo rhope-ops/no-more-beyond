@@ -1,0 +1,46 @@
+{
+  "state": "play",
+  "version": 56,
+  "pickups": 32,
+  "nvn": {
+    "capacity": 100,
+    "starting": 100,
+    "costs": {
+      "SLC": 30,
+      "CLR": 50,
+      "NAM": 75,
+      "SWP": 25,
+      "OVR": 100
+    },
+    "lootLimit": 384,
+    "dropProbability": 0.25,
+    "lifetime": 10,
+    "mergeCell": 48,
+    "shimmerStart": 0.4,
+    "shimmerHz": 1,
+    "shimmerEndHz": 6,
+    "manualNAM": true
+  },
+  "spawnSchedule": [
+    [
+      0,
+      0
+    ],
+    [
+      60,
+      60
+    ],
+    [
+      300,
+      180
+    ],
+    [
+      600,
+      600
+    ]
+  ],
+  "artilleryInterval": 10,
+  "renderer": "WebGL2",
+  "pageErrors": [],
+  "httpErrors": []
+}

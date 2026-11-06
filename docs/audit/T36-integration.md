@@ -56,3 +56,23 @@ Run: 480 s, LVL 27, 96,884 kills, peak 45,000 alive, zero page errors. Player fu
 Final response 58/58 PASS; SWP 27/27 repeat-stable (`84c7f9606c4f37d1`); committed artillery owner recycling repeat-stable (`bf39162dcfd2059d`); all six arsenal ownership exclusions PASS; saves including v33 full-refund migration repeat-stable (`020dbf516e985a11`).
 
 Both stress workloads PASS with 300 initial rifle casts and four enhanced NAM fields. 1,500 enemies: 24 telegraphs, 1,026 artillery cells; mass cleanup 1,500 → 0, 258 NVN pickups → 0 on expiry, 258 objects recycled. 4,000 enemies: 24 telegraphs, 1,027 cells; mass cleanup 4,000 → 0, NVN saturates at 384 then expires to 0, all 384 objects recycled. No non-finite/captured actor states; effects remain within registry limits. Allocation profiling excludes setup and the separate mass-cleanup phase. Raster artifacts are artificial scripted stress scenes (RAF disabled), not a device-FPS or final-art acceptance claim.
+
+## Final benchmark interpretation
+
+Three serial alternating reference/current pairs were collected for each scenario at 1280×720, 4,000 probes, quality 100%, WebGL2/SwiftShader. Every attempt and automatic retry is retained. BMR has **2/3 fully valid matched pairs**: sim 10.410 → 9.135 ms (−12.25%), draw 7.105 → 7.440 ms (+4.71%, within the repo’s 5% noise guidance). No causal CPU speedup is claimed. Pair 3's reference is invalid after retry (≥500 ms stall), so the entire pair is excluded from means.
+
+Mixed has **0/3 fully valid matched pairs**: candidate pairs 1/2 are invalid; reference pair 3 is invalid. Diagnostic sim observations are reference 15.16 / 14.13 / 14.18 ms and current 29.80 / 26.68 / 21.44 ms. These are unfavorable but cannot establish a matched regression percentage. T14's performance gate remains open; Tyler's native Shift+B/Shift+P is still needed. No quality, population, balance or validity thresholds were changed to force a result.
+
+The imported benchmark helper still averaged invalid samples. Fixed `tools/bench_pairs.py` to summarize only fully valid matched pairs and emit null timings when none qualify; `--report-only` recomputes completed reports without browsers. `python3 tests/perf/bench_pairs_summary.py` PASS: invalid counterpart excludes the entire pair, no valid pair yields null, all raw observations/attempts and the input remain unchanged. Original unfiltered output is retained as `T36/bench-pairs-unfiltered.json`; corrected `T36/bench-pairs.json` and `T36/performance-summary.json` are authoritative. This changes postprocessing only; no benchmark or gameplay measurement was rerun/altered.
+
+Combined conflict-resolution diagnostic: `tools/bench_pairs.py --once bmr-4000 --nodes all --pickups 384` is VALID, 12.25 ms sim / 11.91 ms draw, exactly 384 pickups, WebGL2 and zero page errors. This unpaired maximum-node/pickup workload verifies both flags coexist; it does not establish a performance change or device FPS.
+
+## Packaged Site QA and handoff
+
+The prepared static package contains the frozen `a210a05` game, generated card copy, the five runtime music modules, both published music manifests and their assets, SFX, art/fonts and Node Field stop-gap. Packaged load/start QA waits for probe/terrain warm-up, confirms T36 constants and game v56, and records **zero page errors and zero HTTP errors**. Representative NVN raster (`T36/packaged-nvn.png`) inspected: visible purple diamonds and fading late-life pickups; no geometry/color redesign.
+
+Site publication pending after engineering push. No native-device FPS acceptance claim; the Echo decrease and original T13 balance limits remain playtest findings.
+
+Next ready prompts:
+- GPT: No More Beyond: read AGENTS.md, CLAUDE.md and docs/tasks/master-plan.md; work on gpt/interim and take T07. Preserve T36 and its open performance/device gates.
+- Tyler: Playtest the T36 NMB Site build, run Shift+B and capture Shift+P during lag; confirm D6–D10/D27 from the master plan. T01 branch cleanup is also ready; use its listed commands.

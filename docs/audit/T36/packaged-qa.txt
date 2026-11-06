@@ -1,0 +1,1 @@
+PACKAGED GAME QA PASS: run starts, T36 values present, zero page errors/HTTP errors; NVN raster saved.

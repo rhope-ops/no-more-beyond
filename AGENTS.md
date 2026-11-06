@@ -71,7 +71,7 @@ Finished lanes are listed in `docs/handoff-history.md`.
 | equiv.py | Seeded deterministic run; compares behavior against another commit |
 | bench.py | Headless performance benchmark; `layers` pass or `--off` presentation exclusion |
 | bench.py | Headless performance benchmark, including explicit SWP readiness/stress diagnostics (bench/README.md); `--nodes all` owns every permanent node (capstone/node-effect cost) |
-| bench_pairs.py | Three serial alternating canonical reference/current pairs; all samples and source fingerprint retained |
+| bench_pairs.py | Three serial alternating canonical reference/current pairs; all samples/fingerprints retained; means use valid matched pairs only; --report-only recomputes without browsers |
 | balance_sim.py | Seeded early-curve/earned-run report via existing rebuild driver; 30 s family, HP/EXP and NVN ledgers; healing runs are diagnostic |
 | echo_income.py | Echoes a run banks at chosen minutes (kill term, time term, victory) from a balance_sim curve report; candidate rates via flags (T26) |
 | node_field.py | Builds `node-field.html` (in-game Node Field preview, opened from the Skills screen) from `previews/node-previewer.html`: root paths, SFX via samples.json, back button; `--check` fails if stale. Run before each deploy |
@@ -108,8 +108,8 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
-T36 ACTIVE — `gpt/interim`; baseline `a4dc716`, new runtime reference `a210a05`.
-Ordered merges: T12 `fdcd878`, T13 `d058155`, T14 `a210a05`; each smoke + owner contracts PASS.
-480 s seed-11 focused/loot immortal curve running (docs/audit/T36/after.txt); runtime frozen.
-Next: finish curve/Echo comparison, response/SWP/battery/saves/arsenal/stress, three BMR/mixed pairs.
-Then push interim and publish existing NMB Site; details docs/audit/T36-integration.md.
+T36 DONE — `gpt/interim`; baseline `a4dc716`, runtime reference `a210a05`.
+T12/T13/T14 integrated in order; smoke, owner/response/SWP/battery/saves/arsenal and 1,500/4,000 stress PASS.
+480 s seed-11 curve: 0 errors, reconciled ledgers; 8-min Echoes 21 → 17 (−19%), no retuning.
+Three BMR/mixed pairs retained; mixed has no fully valid pair (device/performance acceptance open).
+NMB Site publication next; audit docs/audit/T36-integration.md. Next GPT queue: T07.

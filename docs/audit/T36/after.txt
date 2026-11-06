@@ -1,0 +1,36 @@
+progress seed=11 sim=0s wall=34s level=1 kills=0 alive=0 hp=100
+progress seed=11 sim=30s wall=35s level=4 kills=94 alive=144 hp=100
+progress seed=11 sim=60s wall=37s level=5 kills=162 alive=1230 hp=100
+progress seed=11 sim=90s wall=43s level=11 kills=3286 alive=1341 hp=100
+progress seed=11 sim=120s wall=48s level=14 kills=8352 alive=2534 hp=100
+progress seed=11 sim=150s wall=56s level=16 kills=16860 alive=3888 hp=100
+progress seed=11 sim=180s wall=70s level=18 kills=26135 alive=6391 hp=100
+progress seed=11 sim=210s wall=121s level=20 kills=33015 alive=15144 hp=100
+progress seed=11 sim=240s wall=200s level=20 kills=36650 alive=27154 hp=100
+progress seed=11 sim=270s wall=316s level=21 kills=40485 alive=38348 hp=100
+progress seed=11 sim=300s wall=520s level=21 kills=43158 alive=44991 hp=100
+progress seed=11 sim=330s wall=747s level=22 kills=49982 alive=45000 hp=100
+progress seed=11 sim=360s wall=986s level=23 kills=56014 alive=44997 hp=100
+progress seed=11 sim=390s wall=1295s level=24 kills=62651 alive=45000 hp=100
+progress seed=11 sim=420s wall=1773s level=24 kills=67291 alive=45000 hp=100
+progress seed=11 sim=450s wall=2216s level=25 kills=77164 alive=44997 hp=100
+progress seed=11 sim=480s wall=2625s level=27 kills=96884 alive=44995 hp=100
+{"seed": 11, "policy": "focused", "immortal": true, "state": "play", "clock": 479.9999999998921, "level": 27, "kills": 96884, "firstTorrent": 184.76666666670585, "deposited": 139556.08851541305, "collected": 2460, "spent": 2460, "budgetTicks": 6865, "ledgerError": 0, "dropLedgerError": 8.731149137020111e-11, "nvnLedgerError": null}
+seed 11 | window seconds | births/s | Shiver | Scythe | Rampart | The Watcher | Lancer | Vector | Hierarch | Torrent
+11 | 0.00–30.00 | 7.933 | 192 | 31 | 0 | 0 | 0 | 15 | 0 | 0
+11 | 30.00–60.00 | 38.467 | 947 | 69 | 32 | 0 | 16 | 90 | 0 | 0
+11 | 60.00–90.00 | 107.833 | 1555 | 542 | 180 | 0 | 0 | 942 | 16 | 0
+11 | 90.00–120.00 | 208.633 | 4065 | 1131 | 52 | 0 | 32 | 947 | 32 | 0
+11 | 120.00–150.00 | 328.733 | 6476 | 2289 | 16 | 0 | 0 | 1081 | 0 | 0
+11 | 150.00–180.00 | 392.600 | 7878 | 2377 | 12 | 0 | 68 | 1127 | 316 | 0
+11 | 180.00–210.00 | 521.100 | 10404 | 2699 | 1 | 1 | 4 | 1339 | 1182 | 3
+11 | 210.00–240.00 | 521.500 | 10402 | 2698 | 0 | 0 | 91 | 1331 | 1123 | 0
+11 | 240.00–270.00 | 500.967 | 9990 | 2557 | 1 | 0 | 50 | 1233 | 1177 | 21
+11 | 270.00–300.00 | 310.533 | 6163 | 1775 | 0 | 0 | 0 | 703 | 675 | 0
+11 | 300.00–330.00 | 227.767 | 3339 | 1162 | 11 | 0 | 491 | 747 | 613 | 470
+11 | 330.00–360.00 | 200.967 | 2949 | 1042 | 6 | 0 | 416 | 651 | 572 | 393
+11 | 360.00–390.00 | 221.333 | 3105 | 1173 | 19 | 0 | 448 | 683 | 688 | 524
+11 | 390.00–420.00 | 154.667 | 2135 | 782 | 18 | 0 | 348 | 513 | 479 | 365
+11 | 420.00–450.00 | 329.000 | 4332 | 1769 | 53 | 1 | 837 | 1114 | 937 | 827
+11 | 450.00–480.00 | 657.267 | 8714 | 3554 | 65 | 0 | 1570 | 2188 | 2013 | 1614
+saved docs/audit/T36/after.json

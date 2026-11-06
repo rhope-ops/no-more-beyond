@@ -1,0 +1,5 @@
+{
+  "result": "PASS",
+  "decodedPublishedMusicAssets": 153,
+  "note": "Packager separately verifies declared SHA-256 hashes and byte counts; complete FFmpeg decode within engine 3 ms tolerance."
+}
