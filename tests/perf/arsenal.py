@@ -7,6 +7,7 @@ text=(ROOT/'bench.js').read_text();scenarios='const SCENARIOS ='+text.split('  c
 setup='function setup(s) {'+text.split('  function setup(s) {',1)[1].split('  function hold(s) {',1)[0]
 script='''() => {
  SCENARIOS
+ const allNodes=false,pickupLoad=0; // Explicit defaults for optional T25/T12 bench diagnostics.
  SETUP
  const results=[];
  for(const code of ['BLK','SLC','SWP','NAM','DRN','CLR']){

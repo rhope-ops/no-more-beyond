@@ -108,8 +108,8 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
-T36 ACTIVE — branch `gpt/interim`, baseline `a4dc716` (v56).
-T12 `fdcd878`, T13 `d058155` merged; focused checks and each smoke PASS.
-T14 merge resolved; retain interim master plan and all T12/T13/T25 code.
-Next: Torrent contracts + smoke, commit T14; 480 s curve, Echo analysis and performance pairs.
-Publish the validated integration to the existing NMB Site at Tyler's request.
+T36 ACTIVE — `gpt/interim`; baseline `a4dc716`, new runtime reference `a210a05`.
+Ordered merges: T12 `fdcd878`, T13 `d058155`, T14 `a210a05`; each smoke + owner contracts PASS.
+480 s seed-11 focused/loot immortal curve running (docs/audit/T36/after.txt); runtime frozen.
+Next: finish curve/Echo comparison, response/SWP/battery/saves/arsenal/stress, three BMR/mixed pairs.
+Then push interim and publish existing NMB Site; details docs/audit/T36-integration.md.
