@@ -108,8 +108,8 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 
 ## Current task
-T36 DONE — `gpt/interim`; baseline `a4dc716`, runtime reference `a210a05`.
-T12/T13/T14 integrated in order; smoke, owner/response/SWP/battery/saves/arsenal and 1,500/4,000 stress PASS.
-480 s seed-11 curve: 0 errors, reconciled ledgers; 8-min Echoes 21 → 17 (−19%), no retuning.
-Three BMR/mixed pairs retained; mixed has no fully valid pair (device/performance acceptance open).
-NMB Site publication next; audit docs/audit/T36-integration.md. Next GPT queue: T07.
+T36 DONE — `gpt/interim`; baseline `a4dc716`, behavior reference `a210a05`; validation `982bdbe`.
+T12/T13/T14 merged in order; smoke, owner/regression/saves/arsenal and 1,500/4,000 stress PASS.
+480 s curve: 0 errors, reconciled ledgers; Echoes 21 → 17 at 8 min (−19%), no retuning.
+NMB Site v42 published successfully: https://no-more-beyond.saeraneth.chatgpt.site (public audience preserved).
+Mixed benchmark has 0 fully valid pairs; native performance open. Next GPT task: T07; audit docs/audit/T36-integration.md.

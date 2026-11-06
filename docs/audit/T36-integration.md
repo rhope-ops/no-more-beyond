@@ -14,7 +14,7 @@ The optional fresh baseline used the exact requested seed/options against isolat
 
 ## Publishing
 
-Existing public Site: `appgprj_6ad6d0698bd08191a3e97cdd47ddd561`, https://no-more-beyond.perkyhorse15.chatgpt.site. Preserve its audience and hosting identity. Sites source helper is absent in this cloud image and unavailable through the cloud skill resource API; use ordinary credential-scoped Git and a static archive with the existing hosting manifest. Credentials stay in process memory/stdin. Only runtime files and published music/SFX assets are packaged; audition tracks are excluded. The GitHub engineering branch remains separate from the Site's own source repository.
+Existing public Site: `appgprj_6ad6d0698bd08191a3e97cdd47ddd561`, https://no-more-beyond.saeraneth.chatgpt.site. Preserve its audience and hosting identity. Sites source helper is absent in this cloud image and unavailable through the cloud skill resource API; use ordinary credential-scoped Git and a static archive with the existing hosting manifest. Credentials stay in process memory/stdin. Only runtime files and published music/SFX assets are packaged; audition tracks are excluded. The GitHub engineering branch remains separate from the Site's own source repository.
 
 ## T13 resolution
 
@@ -71,7 +71,7 @@ Combined conflict-resolution diagnostic: `tools/bench_pairs.py --once bmr-4000 -
 
 The prepared static package contains the frozen `a210a05` game, generated card copy, the five runtime music modules, both published music manifests and their assets, SFX, art/fonts and Node Field stop-gap. Packaged load/start QA waits for probe/terrain warm-up, confirms T36 constants and game v56, and records **zero page errors and zero HTTP errors**. Representative NVN raster (`T36/packaged-nvn.png`) inspected: visible purple diamonds and fading late-life pickups; no geometry/color redesign.
 
-Site publication pending after engineering push. No native-device FPS acceptance claim; the Echo decrease and original T13 balance limits remain playtest findings.
+Published successfully on 2026-11-06 to the existing Site as **Site version 42**: https://no-more-beyond.saeraneth.chatgpt.site. Public audience preserved. Native deployment `appgdep_6aee585a49008191b1ed500cb2c9281f` returned `succeeded` with this canonical URL; the Codex browser handoff was accepted/queued. Site source commit `4b9bd5686e049329d69f0d8625580e989f6b6d1e` and the archive exactly match the saved version. Game code remains v56 + T36, behavior reference `a210a05`; engineering validation checkpoint `982bdbe` was pushed to `gpt/interim` before publication. The original GitHub main branch was not pushed. Deployment provenance is retained in `T36/deployment.json`. No native-device FPS acceptance claim; the Echo decrease and original T13 balance limits remain playtest findings.
 
 Next ready prompts:
 - GPT: No More Beyond: read AGENTS.md, CLAUDE.md and docs/tasks/master-plan.md; work on gpt/interim and take T07. Preserve T36 and its open performance/device gates.
