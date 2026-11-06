@@ -138,14 +138,14 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 50 | `weapon-drn.js` | 9 | 16 | 0 |
 | 51 | `weapon-clr.js` | 10 | 20 | 0 |
 | 52 | `system-response.js` | 21 | 33 | 0 |
-| 53 | `system-world.js` | 40 | 49 | 0 |
+| 53 | `system-world.js` | 41 | 52 | 0 |
 | 54 | `system-combat.js` | 7 | 17 | 0 |
 | 55 | `system-bosses.js` | 14 | 8 | 0 |
 | 56 | `system-saves.js` | 6 | 8 | 0 |
 | 57 | `system-ui.js` | 9 | 11 | 0 |
 | 58 | `system-music.js` | 10 | 18 | 0 |
 | 59 | `system-sfx.js` | 9 | 7 | 0 |
-| 60 | `index.html (inline core)` | 38 | 53 | 0 |
+| 60 | `index.html (inline core)` | 39 | 53 | 0 |
 
 Imported ES modules: `music/game-adapter.mjs`, `music/engine.mjs`, `music/session.mjs`, `music/config.mjs`, `music/digest.mjs`
 

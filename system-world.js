@@ -2,7 +2,49 @@
    Functions named X__Module are former wrapper layers, called in their original nesting order by X. */
 function spireHeight(r){if(r.ringRidge)return r.h;let h=hives.get(hiveKey(r));return h?12+(r.h-12)*smooth(Math.min(1,h.rise/(h.opening?2.4:GAME.spires.riseTime))):8+r.seed*10}
 
-function updateHives(dt){if(designFinalBoss)return;const S=GAME.spires,cap=Math.min(S.maxLive,1+Math.floor(roundElapsed()/S.liveEvery)),live=[...hives.values()].filter(h=>!h.destroyed).length,threshold=nextKillEruption;if(live>=cap)nextKillEruption=Infinity;swarmBirthScale=1+4*Math.min(1,Math.max(0,(time-10)/110));if(kills>=nextKillEruption){let choices=rocks.filter(r=>!hives.has(hiveKey(r))&&!isSpentSpire(r)&&Math.hypot(r.x-p.x,r.y-p.y)<1500/cameraZoom);if(choices.length){choices.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));awakenSpire(choices[Math.floor(Math.random()*Math.min(3,choices.length))]);nextKillEruption+=GAME.spires.baseThresholdStep+hives.size*GAME.spires.stepPerHive}}activeHiveCount=0;for(const h of hives.values()){if(h.destroyed)continue;h.rise+=dt;if(!h.broken&&h.rise>=(h.opening?2.4:GAME.spires.riseTime)){h.broken=true;h.brokenAt=time;if(visible(h.r.x,h.r.y,h.r.h+100)){shake=Math.max(shake,14);sfx('spireDoor')}}if(!h.broken||time-h.brokenAt<spireDoorDelay(h.r)||Math.hypot(h.r.x-p.x,h.r.y-p.y)>1900/cameraZoom)continue;activeHiveCount++;h.pulse-=dt;if(h.pulse<=0){h.pulse=Math.max(.3,1.1-time*.007);let density=1+4*Math.min(1,Math.max(0,(time-10)/110)),n=h.burst||Math.floor(Math.min(24,3+Math.floor(time*.12))*density);h.burst=0;h.pending=Math.min(500,h.pending+n);if(visible(h.r.x,h.r.y,h.r.h+100))burst(h.r.x+h.r.r*.25,h.r.y+h.r.r*.25,'#839ba0',1)}h.hatchTimer-=dt;let allowed=h.hatchTimer<=0?Math.min(Math.min(GAME.spires.hatchBatch,2+Math.floor(8*Math.min(1,Math.max(0,(time-10)/110))*(1+3*Math.min(1,Math.max(0,(time-240)/480))))),h.pending,spawnBudget,Math.max(0,GAME.shared.limits.crawlersPerHive-h.crawlers),SWARM_LIMIT-enemies.length):0;if(allowed)h.hatchTimer=GAME.spires.hatchInterval;for(let i=0;i<allowed;i++)makeEnemy(false,h.r);h.pending-=allowed;spawnBudget-=allowed;};if(live>=cap)nextKillEruption=threshold;}
+// One authored spawn-age curve; world timers, combat stats and rewards keep their clocks.
+function spawnScheduleClock(t=roundElapsed()){
+ const points=GAME.spires.schedule;t=Math.max(0,t);
+ for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];if(t<=b[0])return a[1]+(t-a[0])*((b[1]-a[1])/(b[0]-a[0]));}
+ const last=points.at(-1);return last[1]+t-last[0];
+}
+// Reserve part of this Needle's existing hatch admission, never add extra births.
+function earlyTorrentGroupSize(h,available){
+ const C=GAME.spires.earlyTorrents,t=roundElapsed(),left=C.limit-(p.earlyTorrentBorn||0);
+ if(t<C.first||t>=C.until||t<(p.earlyTorrentNextAt??C.first)||available<C.min||left<C.min||h.r.spawnRole==='boss'||h.r.finalSpire||!designRoster(h.r).includes(7))return 0;
+ const max=Math.min(C.max,available,left),count=C.min+Math.floor(Math.random()*(max-C.min+1));
+ p.earlyTorrentBorn=(p.earlyTorrentBorn||0)+count;p.earlyTorrentNextAt=t+C.interval;return count;
+}
+function spawnDensity(t){const C=GAME.spires.spawn;return 1+C.densityGain*Math.min(1,Math.max(0,(t-C.densityStart)/C.densitySeconds));}
+function updateHives(dt){
+ if(designFinalBoss)return;
+ const S=GAME.spires,C=S.spawn,scheduled=spawnScheduleClock(),cap=Math.min(S.maxLive,1+Math.floor(scheduled/S.liveEvery)),live=[...hives.values()].filter(h=>!h.destroyed).length,threshold=nextKillEruption;
+ if(live>=cap)nextKillEruption=Infinity;
+ swarmBirthScale=spawnDensity(scheduled);
+ if(kills>=nextKillEruption){
+  let choices=rocks.filter(r=>!hives.has(hiveKey(r))&&!isSpentSpire(r)&&Math.hypot(r.x-p.x,r.y-p.y)<1500/cameraZoom);
+  if(choices.length){choices.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));awakenSpire(choices[Math.floor(Math.random()*Math.min(3,choices.length))]);nextKillEruption+=S.baseThresholdStep+hives.size*S.stepPerHive;}
+ }
+ activeHiveCount=0;
+ for(const h of hives.values()){
+  if(h.destroyed)continue;h.rise+=dt;
+  if(!h.broken&&h.rise>=(h.opening?2.4:S.riseTime)){h.broken=true;h.brokenAt=time;if(visible(h.r.x,h.r.y,h.r.h+100)){shake=Math.max(shake,14);sfx('spireDoor');}}
+  if(!h.broken||time-h.brokenAt<spireDoorDelay(h.r)||Math.hypot(h.r.x-p.x,h.r.y-p.y)>1900/cameraZoom)continue;
+  activeHiveCount++;h.pulse-=dt;
+  if(h.pulse<=0){
+   h.pulse=Math.max(C.pulseMin,C.pulseBase-scheduled*C.pulseDecay);
+   const n=h.burst||Math.floor(Math.min(C.pulseMax,C.pulseBaseSize+Math.floor(scheduled*C.pulseGrowth))*spawnDensity(scheduled));h.burst=0;h.pending=Math.min(C.pendingLimit,h.pending+n);
+   if(visible(h.r.x,h.r.y,h.r.h+100))burst(h.r.x+h.r.r*.25,h.r.y+h.r.r*.25,'#839ba0',1);
+  }
+  h.hatchTimer-=dt;
+  const allowed=h.hatchTimer<=0?Math.min(Math.min(S.hatchBatch,C.hatchBase+Math.floor(C.hatchGain*Math.min(1,Math.max(0,(scheduled-C.densityStart)/C.densitySeconds))*(1+C.hatchLateGain*Math.min(1,Math.max(0,(scheduled-C.hatchLateStart)/C.hatchLateSeconds))))),h.pending,spawnBudget,Math.max(0,GAME.shared.limits.crawlersPerHive-h.crawlers),SWARM_LIMIT-enemies.length):0;
+  if(allowed)h.hatchTimer=S.hatchInterval;
+  const torrents=earlyTorrentGroupSize(h,allowed);
+  for(let i=0;i<allowed;i++)makeEnemy(false,h.r,i<torrents?7:null);
+  h.pending-=allowed;spawnBudget-=allowed;
+ }
+ if(live>=cap)nextKillEruption=threshold;
+}
 
 function wallRadius(){const w=GAME.abilities.drone.wall;return (Math.min(w.max,p.drnRange*w.range)*Math.min(1,droneAge/w.grow))*(p?.designOrbitRadius||1);}
 function closestRelicLoot__base(x,y){
@@ -110,7 +152,7 @@ function updateConvergenceWorld(dt){
 function updateSiegeWorld(dt){
  updateSiegeBosses(dt);if(designFinalBoss){const r=rocks.find(r=>r.finalSpire);if(r){const h=hives.get(hiveKey(r));if(h)h.rise=Math.min(GAME.spires.riseTime,(time-r.designBorn)*GAME.spires.riseTime/1.6);if(time-r.designBorn>3.4&&!r.designTransformed){r.designTransformed=true;r.r=0;r.h=0;if(h)for(const key of h.bodyCells||[]){const bucket=spireBodyGrid.get(key);if(bucket){const i=bucket.indexOf(r);if(i>=0)bucket.splice(i,1);}}floorDirty=true;}}return;}
  const t=roundElapsed(),at=[180,420,660,810];if(siegeBossIndex<at.length&&t>=at[siegeBossIndex]){const a=siegeBossIndex*2.399+1.4,q={x:Math.cos(a)*700,y:Math.sin(a)*700,r:40,h:270,seed:.98-siegeBossIndex*.011,spawnRole:'boss',bossKind:siegeBossIndex%3};rocks.push(q);awakenSpire(q);siegeBossIndex++;}
- if(t>=180&&!p.megaCreated){p.megaCreated=true;for(let i=0;i<6;i++){const a=i*Math.PI/3,q={x:Math.cos(a)*(RING.wall+180),y:Math.sin(a)*(RING.wall+180),r:110,h:460,seed:.81+i*.01,mega:true};rocks.push(q);awakenSpire(q);const h=hives.get(hiveKey(q));if(h){h.rise=4;h.broken=true;h.brokenAt=time-2;}}floorDirty=true;}
+ if(spawnScheduleClock(t)>=GAME.spires.megaAt&&!p.megaCreated){p.megaCreated=true;for(let i=0;i<6;i++){const a=i*Math.PI/3,q={x:Math.cos(a)*(RING.wall+180),y:Math.sin(a)*(RING.wall+180),r:110,h:460,seed:.81+i*.01,mega:true};rocks.push(q);awakenSpire(q);const h=hives.get(hiveKey(q));if(h){h.rise=4;h.broken=true;h.brokenAt=time-2;}}floorDirty=true;}
 }
 function updateSiegeSwarm(dt){
  const list=enemies,player=p,px=p.x,py=p.y,tick=aiTick,sqrt=Math.sqrt,mark=markGridDirty,resolve=resolveRocks,shots=hostile,now=time,sine=swarmSine,live=liveVortices,pull=applyNabPull;

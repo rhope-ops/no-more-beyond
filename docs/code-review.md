@@ -32,6 +32,7 @@ The per-frame engineering is mostly sound; the architecture is not. Hot paths we
 ## Plan and progress
 
 - [x] T12 NVN economy: apply Normal values, drop-time-only merging, 10-second decay and bounded shimmer; oldest-pickup replacement per Tyler. Smoke, 9 economy contracts, 23 flight contracts, 58 response checks and standard equivalence PASS; default-size benchmark INVALID, performance gate recorded for review. Evidence: `docs/audit/T12-nvn-economy.md`.
+- [x] T13 implementation and validation prepared: Normal spawn clock, shared-budget early Torrent groups, full before/after curves; smoke, 11 spawn contracts and 58 response checks PASS, extraction EQUIVALENT vs f05947c. Draft PR #46 REVIEW: survival 142.25 s <180 and 7/10 mapped-rate windows fail; acceptance remains open, no retuning selected. Refreshed on main 3e2b899: source/fixture fingerprints preserve the full curve evidence; fresh smoke/contracts PASS; three BMR pairs have no fully VALID pair (performance unresolved), with every attempt retained under `docs/audit/T13/resume-*`. See `docs/audit/T13-current-curves.md`.
 
 - [x] T03a: mapped all 41 PR #20 review removals to superseding decisions or retained/restored clauses, restored unsuperseded Hierarch/DRN/NAM details, and integrated current main. Evidence and validation: `docs/audit/pr20-removal-map.md`.
 - [x] T04 benchmark validity: rAF-aligned spike counts, worst/refresh-interval reporting, explicit invalidity reasons and one retained retry; regression commands and raw evidence in `docs/audit/T04-bench-validity.md`.

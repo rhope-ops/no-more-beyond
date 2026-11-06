@@ -1,0 +1,4 @@
+damage dealt: {'BLK': 96, 'SWP': 5988, 'SLC': 5969, 'NAM': 0, 'DRN': 542, 'CLR': 0, 'OVR': 0}
+state: {'version': 54, 'enemies': 300, 'time': 1.8, 'simMs': 4.09, 'drawMs': 5.08, 'dpsText': '2.36k', 'dock': 'BMR MANUAL LMB | SLC RDY SPACE | SWP RDY RMB | NAM RDY Q | DRN 13.1 R | CLR RDY 2× LMB', 'ring': {'vit': '100', 'nvn': '1000000', 'level': '001', 'slc': '1/1', 'slcText': 'SLC RDY', 'ovr': '−99%  1.73S', 'radiusPx': 50.2}}
+drafting: ok
+SMOKE FAIL: NAM dealt no damage; CLR dealt no damage

@@ -1,0 +1,82 @@
+{
+  "reference": "3e2b899",
+  "previousReference": "10fb74d",
+  "candidateBeforeResume": "d8530ed",
+  "runtimeFingerprints": {
+    "origin/main": "bbab812245ed4a1b8fc47637bb8efb59d25ea93ca76851e499ae2ed2532c41f4",
+    "10fb74d": "bbab812245ed4a1b8fc47637bb8efb59d25ea93ca76851e499ae2ed2532c41f4",
+    "dae209e": "1799eed58557efe916343e23ff9d40ff7e07500000b8b3e6b922e234c3d1666b",
+    "mergedWorkingTree": "1799eed58557efe916343e23ff9d40ff7e07500000b8b3e6b922e234c3d1666b"
+  },
+  "curveFixtureSHA256": "73c964b78267bff2cfb56cfc577886dd74cb510ce46f359528d724d44fb0db51",
+  "curveEvidence": {
+    "current-before-natural.json": {
+      "sourceFingerprintMatches": true,
+      "fixtureFingerprintMatches": true,
+      "runs": 3
+    },
+    "current-before-healed.json": {
+      "sourceFingerprintMatches": true,
+      "fixtureFingerprintMatches": true,
+      "runs": 1
+    },
+    "current-after-natural.json": {
+      "sourceFingerprintMatches": true,
+      "fixtureFingerprintMatches": true,
+      "runs": 3
+    },
+    "current-after-healed.json": {
+      "sourceFingerprintMatches": true,
+      "fixtureFingerprintMatches": true,
+      "runs": 1
+    }
+  },
+  "interpretation": "Existing natural and full 300-second family reports apply exactly to the unchanged main/candidate runtime and curve fixture. This is provenance validation, not a new simulation or retuning.",
+  "freshChecks": {
+    "smoke": "PASS",
+    "spawnContracts": 11,
+    "spawnDigest": "5e44f0a712151dae",
+    "spawnRepeatStable": true,
+    "responseContracts": 58,
+    "response": "PASS",
+    "syntaxAndWhitespace": "PASS"
+  },
+  "acceptance": {
+    "naturalMedianSeconds": 142.25,
+    "naturalMedianTargetSeconds": 180,
+    "naturalMedianTargetMet": false,
+    "mappedRateWindowsFailed": 7,
+    "mappedRateWindowsTotal": 10,
+    "candidateChosen": false
+  },
+  "benchmarkReview": {
+    "report": "resume-bench-pairs.json",
+    "complete": true,
+    "rows": 6,
+    "finalValidRows": 3,
+    "attempts": 11,
+    "invalidAttempts": 8,
+    "fullyValidPairs": [],
+    "pageErrors": 0,
+    "evidenceRetentionCheck": "PASS",
+    "timingAcceptance": "UNRESOLVED: no fully valid pair; pooled tool means include invalid rows and are not acceptance evidence"
+  },
+  "queueReconciliation": {
+    "T14": {
+      "state": "REVIEW",
+      "pullRequest": "https://github.com/Duxalian/no-more-beyond/pull/48",
+      "branch": "gpt/t14-torrent-kiting",
+      "head": "ed7b35d120174057ca883535182f7461198c2fd5",
+      "runtimeMerged": false
+    },
+    "ready": {
+      "DESIGN": "T18",
+      "CLAUDE-ONLY": "T25",
+      "TYLER": "T01"
+    },
+    "blocked": {
+      "GPT": "T19 needs T18 + approval; T23+ needs T21",
+      "CC": "T20 needs T12/T13/T14 DONE"
+    }
+  }
+}

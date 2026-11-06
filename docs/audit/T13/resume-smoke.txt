@@ -1,0 +1,4 @@
+damage dealt: {'BLK': 546, 'SWP': 61, 'SLC': 6106, 'NAM': 5605, 'DRN': 2686, 'CLR': 16247, 'OVR': 0}
+state: {'version': 54, 'enemies': 300, 'time': 9.18, 'simMs': 1.08, 'drawMs': 0.73, 'dpsText': '3.72k', 'dock': 'BMR MANUAL LMB | SLC RDY SPACE | SWP RDY RMB | NAM RDY Q | DRN 9.8 R | CLR RDY 2× LMB', 'ring': {'vit': '100', 'nvn': '1000000', 'level': '001', 'slc': '1/1', 'slcText': 'SLC RDY', 'ovr': '−96%  0.82S', 'radiusPx': 50.2}}
+drafting: ok
+SMOKE PASS

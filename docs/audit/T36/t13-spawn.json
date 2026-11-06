@@ -1,0 +1,61 @@
+{
+  "working": {
+    "phases": {
+      "clock-breakpoints-interpolation-and-late-identity": {
+        "pass": true,
+        "value": null
+      },
+      "needle-pulse-reads-schedule-not-combat-age": {
+        "pass": true,
+        "value": null
+      },
+      "late-hatch-ramp-and-shared-budget-read-schedule": {
+        "pass": true,
+        "value": null
+      },
+      "response-birth-growth-reads-schedule": {
+        "pass": true,
+        "value": null
+      },
+      "family-unlocks-read-schedule": {
+        "pass": true,
+        "value": null
+      },
+      "kill-awakening-and-scheduled-live-cap": {
+        "pass": true,
+        "value": {
+          "hives": 3,
+          "threshold": 105
+        }
+      },
+      "no-random-torrents-until-normal-roster-resumes": {
+        "pass": true,
+        "value": null
+      },
+      "complete-groups-one-needle-twenty-seconds-and-cap-27": {
+        "pass": true,
+        "value": [
+          6,
+          6,
+          6,
+          6,
+          3
+        ]
+      },
+      "group-waits-for-budget-capacity-roster-and-open-door": {
+        "pass": true,
+        "value": null
+      },
+      "swarm-events-cannot-create-early-torrents": {
+        "pass": true,
+        "value": null
+      },
+      "mega-needle-clock-and-boss-clock-stay-distinct": {
+        "pass": true,
+        "value": null
+      }
+    },
+    "errors": [],
+    "digest": "5e44f0a712151dae"
+  }
+}

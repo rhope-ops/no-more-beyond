@@ -38,7 +38,7 @@ with tempfile.TemporaryDirectory(prefix='nmb-perf-pairs-') as tmp:
                 data=json.loads(files[0].read_text());assert not data['meta']['pageErrors'],data
                 assert len(data['results'])==1 and data['results'][0]['id']==scenario,data
                 r=data['results'][0];assert r['simMs']>0 and r['drawMs']>0 and r['probes']==4000 and r['quality']==100 and r['renderer']=='WebGL2',r
-                runs.append({'scenario':scenario,'pair':pair,'tree':label,'meta':data['meta'],'result':r})
+                runs.append({'scenario':scenario,'pair':pair,'tree':label,'meta':data['meta'],'result':r,'attempts':data.get('attempts',data['results'])})
                 pathlib.Path(a.json).write_text(json.dumps({'complete':False,'reference':a.ref,'sourceFingerprint':fixed,'jobs':a.jobs,'runs':runs},indent=2)+'\n')
                 files[0].unlink();print(scenario,pair,label,r['simMs'],r['drawMs'],flush=True)
                 assert fingerprint()==fixed,'Runtime sources changed during measurements'

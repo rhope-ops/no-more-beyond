@@ -109,7 +109,7 @@ Finished lanes are listed in `docs/handoff-history.md`.
 
 ## Current task
 T36 ACTIVE — branch `gpt/interim`, baseline `a4dc716` (v56).
-Integrating T12 → T13 → T14 with merge commits; retain T25b/c node effects.
-Starting smoke PASS; matched 480 s seed-11 baseline simulation running.
-Next: resolve T12 conflicts, run focused contracts + smoke, commit merge; then T13/T14.
+T12 merged as `fdcd878`; Reserve/root regression, flight, response and smoke PASS.
+T13 merge resolved, preserving 900 s T26 diagnostics and T13 reporting/birth bins.
+Next: spawn contracts + smoke, commit T13; merge T14, then 480 s curve + performance checks.
 Publish the validated integration to the existing NMB Site at Tyler's request.
