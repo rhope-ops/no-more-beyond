@@ -168,7 +168,7 @@ const GAME = {
   upgradeNicks:{'Longer sweep':'SWP Reach','Broad sweep':'SWP Width','Orbital relay':'SWP Tempo','Longer slice':'SLC Reach','Wider incision':'SLC Width','Rapid convergence':'SLC Tempo','Heavy thought':'BMR Power','Nervous system':'BMR Tempo','Split intention':'BMR Split','Hollow point':'BMR Pierce','Longer stride':'Stride','Borrowed body':'Vitality','Gravity of grief':'Magnet','Quiet repair':'Regen','Bone lattice':'Armor','Cruel precision':'Crit','Long arc':'NAM Reach','Event horizon':'NAM Horizon','Fast reactor':'NAM Tempo','Critical mass':'NAM Power'}
 };
 
-GAME.nevenite={capacity:100,starting:100,costs:{SLC:30,CLR:50,NAM:75,SWP:25,OVR:100},lootLimit:384,manualNAM:true}; // costs provisional: design doc: Resources, NVN; open item O-04
+GAME.nevenite={capacity:100,starting:100,costs:{SLC:30,CLR:50,NAM:75,SWP:25,OVR:100},lootLimit:384,dropProbability:.25,lifetime:10,mergeCell:48,shimmerStart:.4,shimmerHz:1,shimmerEndHz:6,manualNAM:true}; // costs provisional: design doc: Resources, NVN; open item O-04
 
 // Approved OVR resource and timing contract.
 GAME.abilities.overdrive={name:"Overdrive",nick:"OVR",key:"O",capacity:2,nvnCost:100,rechargeRatio:3,minWorldSpeed:.01,rampExponent:8}; // aiming speed is GAME.shared.chrono.scale. the OVR bubble (radius GAME.hud.bubbleRatio x the HUD ring) both draws the Time Echo edge and decides what is slowed (live-interface.js liveBubbleContains)
@@ -261,7 +261,7 @@ GAME.response={
  names:['VERY LOW','LOW','MEDIUM','HIGH','VERY HIGH','EXTREME','CRITICAL'],thresholds:[0,.5,1,1.5,2.2,3.2,4.5],
  rise:4,fall:1.2,killWindow:3,velocityWindow:.25,expectedKills:6,killGrowthSeconds:120,scoreHeadroom:1.3,
  extraSpawns:18,spawnGrowthSeconds:120,spawnGrowthExponent:1.5,birthsPerFrame:8,maintenance:128,rangedLimit:128,screenDistance:70,armorCap:.8,armor:[0,.35,0,0,.45,.35,0,.65],counters:[null,'DRN','CLR',null,'SWP','DRN','NAM','SWP'],rewardBonus:.18,eventInterval:32,eventFrequency:2,eventSize:12,eventSizeGain:2,eventTypes:[1,4,6,7],flank:.55,scatter:.4,interceptLead:.7,
- nvn:{internal:1,eliteInternal:5,bossInternal:25,conclave:30,eliteExternal:12,primeExternal:35,bossExternal:80,link:6,internalRate:.08,externalRate:24,regen:5,regenDelay:4,siphonHold:.12},
+ nvn:{internal:.5,eliteInternal:2.5,bossInternal:12.5,conclave:15,eliteExternal:6,primeExternal:17.5,bossExternal:40,link:3,internalRate:.08,externalRate:24,regen:5,regenDelay:4,siphonHold:.12},
  nam:{pullSpeed:160,smallRadius:6,slow:.75,eliteResistance:.65,primeResistance:.97,bossResistance:.99,damagePerNVN:6,radiusPerNVN:.012,maxExplosionScale:2.5},
  conclave:{initial:6,initialWindow:1,ageSeconds:12,linksPerSecond:2,brainGrowth:1.1,growthExponent:1.6,capacityLimit:96,brainLimit:60000,depth:8,range:400,scan:16,cellScans:32,thinkInterval:.2,recovery:4,health:1.12,damage:1.25,orbit:70,fluidity:2,drawLinks:96},
  shield:{vulnerabilities:{2:'CLR'},normalDegrees:120,eliteDegrees:210,primeDegrees:280,turn:1.4,intelligenceTurn:8,regenDelay:3,regenFraction:.35,broken:3},

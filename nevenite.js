@@ -1,7 +1,7 @@
 /* v36: presentation pass; legacy card stat effects remain authoritative. */
 const NVN={capacity:GAME.nevenite.capacity,start:GAME.nevenite.starting,costs:GAME.nevenite.costs,limit:GAME.nevenite.lootLimit,duration:2.25};
 const nvnLoot=[],nvnCells=new Map(),nvnPool=[],nvnReady=new Uint8Array(5),nvnNotices=[];
-let nvnPulse=0,nvnFailure=0,nvnCatalog=null;
+let nvnPulse=0,nvnFailure=0,nvnCatalog=null,nvnBatchStamp=-1,nvnDropSerial=0;
 // Permanent cost cuts (T25b): SLC Lean Vector, NAM Clean Burn, SWP Support Yield.
 const NVN_NODE_CUTS={SLC:'slcLeanVector',NAM:'namCleanBurn',SWP:'swpSupportYield'};
 // D24a: SWP, NAM and CLR cost NVN only in their enhanced form, i.e. once their root is bought; the base form is free.
@@ -12,27 +12,50 @@ function nvnCosts(){const out={};for(const k in NVN.costs)out[k]=nvnCost(k);retu
 function nvnCan(key){return !!p&&(p.nvn||0)+1e-8>=nvnCost(key);}
 function nvnPay(key){if(!nvnCan(key)){nvnFailure=.6;return false;}p.nvn=Math.max(0,p.nvn-nvnCost(key));return true;}
 function nvnDrop(e){
- responseInitEnemy(e);const value=e.response.internalNVN*responseReward();nvnDeposit(e.x,e.y,value);e.response.internalNVN=0;
+ responseInitEnemy(e);const R=e.response,value=(R.internalNVN+R.externalNVN+R.linkNVN)*responseReward();
+ R.internalNVN=R.externalNVN=R.linkNVN=0;
+ // Independent deterministic roll: changing the drop rate must not reroll spawn/combat RNG.
+ const guaranteed=e.elite||e.prime||e.bossKind>=0||e.indivisible||e.type===3||e.type===6||e.response.link||e.response.externalMax>0;
+ if(guaranteed||hash(Number.isFinite(e.id)?e.id:0,917)<GAME.nevenite.dropProbability)nvnDeposit(e.x,e.y,value,true);
 }
-function nvnDeposit(x,y,value){if(value<=0)return;const key=Math.floor(x/48)*65536+Math.floor(y/48);let g=nvnCells.get(key);
- if(!g&&nvnLoot.length>=NVN.limit)g=nvnLoot[(Math.abs(key)|0)%nvnLoot.length];
- if(g){g.value+=value;return;}g=nvnPool.pop()||{};Object.assign(g,{x,y,value,key,attract:false,flySpeed:0,dropX:x,dropY:y});nvnLoot.push(g);nvnCells.set(key,g);
+function nvnRetire(i){const g=nvnLoot[i];if(nvnCells.get(g.key)===g)nvnCells.delete(g.key);nvnLoot[i]=nvnLoot[nvnLoot.length-1];nvnLoot.pop();nvnPool.push(g);}
+function nvnDeposit(x,y,value,multikill=false){
+ if(value<=0)return;
+ // Only death drops created together in this simulation tick can share a pickup.
+ if(nvnBatchStamp!==time){nvnCells.clear();nvnBatchStamp=time;}
+ const cell=GAME.nevenite.mergeCell,key=Math.floor(x/cell)*65536+Math.floor(y/cell);let g=multikill?nvnCells.get(key):null;
+ if(g){g.value+=value;return;}
+ // Tyler, Nov 4: at saturation replace the oldest, never merge into an older timer.
+ if(nvnLoot.length>=NVN.limit){let oldest=0;for(let i=1;i<nvnLoot.length;i++)if(nvnLoot[i].serial<nvnLoot[oldest].serial)oldest=i;nvnRetire(oldest);}
+ g=nvnPool.pop()||{};Object.assign(g,{x,y,value,key,attract:false,flySpeed:0,dropX:x,dropY:y,age:0,serial:++nvnDropSerial});nvnLoot.push(g);if(multikill)nvnCells.set(key,g);
+}
+function nvnLootAlpha(g){
+ const C=GAME.nevenite,span=C.lifetime*(1-C.shimmerStart),t=Math.max(0,g.age-C.lifetime*C.shimmerStart);
+ if(!t)return 1;const progress=Math.min(1,t/span),phase=C.shimmerHz*t+(C.shimmerEndHz-C.shimmerHz)*t*t/(2*span);
+ return (1-progress)*(.5+.5*Math.cos(phase*Math.PI*2));
+}
+// Eight opacity batches retain bounded drawing rather than one fill call per crystal.
+const nvnDrawBuffer=new Float32Array(NVN.limit*2),nvnDrawBuckets=new Uint8Array(NVN.limit);
+function nvnDrawLoot(){
+ let count=0;const z=Math.max(.7,cameraZoom);
+ for(const g of nvnLoot){if(count>=160)break;const q=ringProject(g.x,g.y);if(q.x<-8||q.x>W+8||q.y<-8||q.y>H+8)continue;nvnDrawBuffer[count*2]=q.x;nvnDrawBuffer[count*2+1]=q.y;nvnDrawBuckets[count]=Math.min(7,Math.floor(nvnLootAlpha(g)*8));count++;}
+ if(!count)return;ctx.fillStyle='#b99cf2';for(let bucket=0;bucket<8;bucket++){let any=false;ctx.beginPath();for(let i=0;i<count;i++)if(nvnDrawBuckets[i]===bucket){any=true;const x=nvnDrawBuffer[i*2],y=nvnDrawBuffer[i*2+1];ctx.moveTo(x,y-3*z);ctx.lineTo(x+2*z,y);ctx.lineTo(x,y+3*z);ctx.lineTo(x-2*z,y);ctx.closePath();}if(any){ctx.globalAlpha=bucket/7;ctx.fill();}}ctx.globalAlpha=1;
 }
 function nvnCooldown(key){return key==='SWP'?Math.max(0,100-laserEnergy)/100*p.sweepCooldown:key==='SLC'?((p.sliceCharges||0)>0?0:p.sliceRecharge||p.dash):key==='NAM'?p.nabCd:key==='DRN'?p.drnCd:p.pathCd;}
 function nvnUsable(key){return hasWeapon(key)&&nvnCooldown(key)<=.00001&&nvnCan(key)&&(key!=='SWP'||!liveOVR.active)&&(key!=='NAM'||namCores.length<SIEGE.coreLimit);}
 function nvnUpdate(dt){
- if(!p||state!=='play'||drop>0)return;const ui=dt/Math.max(.001,timeScale());nvnFailure=Math.max(0,nvnFailure-ui);
+ if(!p||state!=='play'||drop>0)return;nvnCells.clear();const ui=dt/Math.max(.001,timeScale());nvnFailure=Math.max(0,nvnFailure-ui);
  // Passive Recovery (N2): NVN per simulation second, never past capacity.
  const passive=designGain('utilityPassiveRecovery');if(passive)p.nvn=Math.min(NVN.capacity,(p.nvn||0)+passive*dt);
  const C=GAME.permanentNodes.utility.collection,active=1+designGain('utilityActiveRecovery'),speed=(C.nvnBaseSpeed+(p.arenaCollection?C.nvnArenaBonus:0))*(designNode('utilityCrystalTransit')?C.transitMultiplier:1);
  nvnPulse+=dt;const pulse=designNode('utilityCollectionPulse')&&nvnPulse>=C.pulsePeriod;if(pulse)nvnPulse%=C.pulsePeriod;
- for(let i=nvnLoot.length-1;i>=0;i--){const g=nvnLoot[i];
+ for(let i=nvnLoot.length-1;i>=0;i--){const g=nvnLoot[i];g.age+=dt;if(g.age>=GAME.nevenite.lifetime){nvnRetire(i);continue;}
   // Do not start a flight into a full pool. Return any surplus to its drop site.
   if(p.nvn>=NVN.capacity){if(g.attract){g.x=g.dropX;g.y=g.dropY;g.attract=false;g.flySpeed=0;}continue;}
   const dx=p.x-g.x,dy=p.y-g.y,d=Math.hypot(dx,dy);if(pulse||p.arenaCollection||p.vacuum>0||d<p.magnet)g.attract=true;
   if(g.attract){g.flySpeed=Math.max(g.flySpeed||0,speed,p.speed*C.playerSpeedFactor)+C.acceleration*ui;
    const step=Math.min(d,g.flySpeed*ui);if(d){g.x+=dx/d*step;g.y+=dy/d*step;}
-   if(d-step<16){const gained=Math.min(g.value,(NVN.capacity-p.nvn)/active);p.nvn=Math.min(NVN.capacity,p.nvn+gained*active);g.value-=gained;if(g.value<1e-8){nvnCells.delete(g.key);nvnLoot[i]=nvnLoot[nvnLoot.length-1];nvnLoot.pop();nvnPool.push(g);}
+   if(d-step<16){const gained=Math.min(g.value,(NVN.capacity-p.nvn)/active);p.nvn=Math.min(NVN.capacity,p.nvn+gained*active);g.value-=gained;if(g.value<1e-8){nvnRetire(i);}
     else {g.x=g.dropX;g.y=g.dropY;g.attract=false;g.flySpeed=0;}
    }
   }
@@ -49,7 +72,7 @@ function nvnCurveText(text,r,mid,reverse,color){
 }
 function nvnDraw(){
  if(!p||!['play','upgrade','paused','pause','finale'].includes(state))return;
- ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#b99cf2';ctx.beginPath();let budget=160;for(const g of nvnLoot){if(!budget)break;const q=ringProject(g.x,g.y);if(q.x<-8||q.x>W+8||q.y<-8||q.y>H+8)continue;budget--;const z=Math.max(.7,cameraZoom);ctx.moveTo(q.x,q.y-3*z);ctx.lineTo(q.x+2*z,q.y);ctx.lineTo(q.x,q.y+3*z);ctx.lineTo(q.x-2*z,q.y);ctx.closePath();}ctx.fill();
+ ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);nvnDrawLoot();
  const size=Math.min(1,Math.max(.72,W/1000),Math.max(.72,H/650)),r=120,extent=.92,outer=140,top=r*Math.sin(extent),o=Math.asin(top/outer),gap=.23,health=Math.max(0,Math.min(1,p.hp/p.max)),reserve=Math.max(0,Math.min(1,p.nvn/NVN.capacity)),opacity=.57+.36*Math.max(0,Math.min(1,(2.35-cameraZoom)/1.93));
  ctx.translate(W/2,H/2-10);ctx.scale(size,size);ctx.lineCap='butt';ctx.shadowColor='#101824';ctx.shadowBlur=3;
  const green=health>.5?'#b5efa4':health>.25?'#e5bc78':'#c63b48',pulse=health<.25?.55+.35*(.5+.5*Math.sin(elapsed*6)):1;
@@ -83,7 +106,7 @@ function installNevenite(){
 }
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
-function startAfterNevenite(){if(!p)return;p.nvn=Math.min(NVN.capacity,NVN.start+designGain('utilityStartingReserve')*NVN.capacity);p.automation.NAM=false;p.castNam=false;p.autoArsenal=false;nvnLoot.length=0;nvnCells.clear();nvnNotices.length=0;nvnPulse=nvnFailure=0;for(let i=0;i<5;i++)nvnReady[i]=nvnUsable(dockNames[i])?1:0;}
+function startAfterNevenite(){if(!p)return;p.nvn=Math.min(NVN.capacity,NVN.start+designGain('utilityStartingReserve')*NVN.capacity);p.automation.NAM=false;p.castNam=false;p.autoArsenal=false;nvnLoot.length=0;nvnCells.clear();nvnBatchStamp=-1;nvnDropSerial=0;nvnNotices.length=0;nvnPulse=nvnFailure=0;for(let i=0;i<5;i++)nvnReady[i]=nvnUsable(dockNames[i])?1:0;}
 
 /* draw() steps from this module (formerly a wrapper layer); called in order by draw(). */
 function drawAfterNevenite(){nvnDraw();}

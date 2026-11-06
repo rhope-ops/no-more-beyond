@@ -1,7 +1,8 @@
 const results={};
 function expect(value,message){if(!value)throw Error(message);}
 function near(a,b,message){expect(Math.abs(a-b)<1e-6,message+': '+a+' / '+b);}
-function test(name,fn){try{fresh();equip();p.inv=1e9;const value=fn();results[name]={pass:true,value};}catch(error){results[name]={pass:false,error:String(error)};}}
+// These siphon/pull contracts exercise enhanced NAM; D24 makes the unowned base form a free blast.
+function test(name,fn){try{meta.skills={namActivation:1};fresh();equip();p.inv=1e9;const value=fn();results[name]={pass:true,value};}catch(error){results[name]={pass:false,error:String(error)};}}
 function unit(type=0,elite=false){const e=makeEnemy();expect(e,'real enemy factory');configureProbe(e,type,elite);Object.assign(e,{x:p.x+45,y:p.y,emerge:0,hp:10000,maxHp:10000,auraMask:0,ringAuraMask:0,ringImmune:'',captured:false});markGridDirty(e);return e;}
 function core(){expect(spawnNam({x:p.x+45,y:p.y},false),'NAM factory');const n=namCores.at(-1);n.stage='vortex';n.t=0;n.siphonAt=time-.1;nab=n;liveVortices=1;rebuildEnemyGrid();rebuildRingCores();return n;}
 test('nam-does-not-capture-or-kill',()=>{const e=unit(0),n=core(),hp=e.hp;captureNab();expect(!e.captured&&e.hp===hp,'pull pass captures/kills');expect(n.siphoned>0&&e.response.internalNVN>0,'low internal siphon');const r=n.radius;time+=.1;captureNab();near(n.radius,r,'pull area grew');expect(namExplosionRadius(n)>r,'explosion does not grow');return n.siphoned;});

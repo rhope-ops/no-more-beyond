@@ -31,8 +31,8 @@ function fidelityBakeHud(){
 }
 function fidelityDrawHud(){
  if(!p||!['play','upgrade','pause','settings'].includes(state)){if(fidelityHud.canvas?.style)fidelityHud.canvas.style.display='none';return;}
- // Loot remains a single bounded batch. Glyphs/glow are baked only when quantized values change.
- ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#b99cf2';ctx.beginPath();let budget=160;for(const g of nvnLoot){if(!budget)break;const q=ringProject(g.x,g.y);if(q.x<-8||q.x>W+8||q.y<-8||q.y>H+8)continue;budget--;const z=Math.max(.7,cameraZoom);ctx.moveTo(q.x,q.y-3*z);ctx.lineTo(q.x+2*z,q.y);ctx.lineTo(q.x,q.y+3*z);ctx.lineTo(q.x-2*z,q.y);ctx.closePath();}ctx.fill();
+ // Loot uses bounded opacity batches. Glyphs/glow are baked only when quantized values change.
+ ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);nvnDrawLoot();
  const key=fidelityHudKey();if(!fidelityHud.canvas||key!==fidelityHud.key&&(state!=='play'||elapsed-fidelityHud.builtAt>=1/FIDELITY.hudHz))fidelityBakeHud();const s=fidelityHudMetrics().scale,opacity=.88+.10*Math.max(0,Math.min(1,(2.35-cameraZoom)/1.93));ctx.restore();
  if(document.body?.append&&fidelityHud.canvas.style){
   const c=fidelityHud.canvas;if(!c.parentNode){c.id='radial-hud';c.setAttribute('aria-hidden','true');c.style.cssText='position:absolute;z-index:3;pointer-events:none;left:50%;top:calc(50% - 12px);right:auto;bottom:auto;width:720px;height:470px;contain:strict;transform-origin:50% 50%;';document.body.append(c);}

@@ -1,0 +1,60 @@
+{
+  "working": {
+    "phases": {
+      "ordinary-probability-and-conserved-rolled-value": {
+        "pass": true,
+        "value": {
+          "count": 983,
+          "total": 490.9463703702062
+        }
+      },
+      "guaranteed-reserves-and-unchanged-costs": {
+        "pass": true,
+        "value": 194.10958058301912
+      },
+      "remaining-external-and-link-fuel-drops-once-after-siphoning": {
+        "pass": true,
+        "value": null
+      },
+      "same-moment-merge-has-one-timer-no-later-merge": {
+        "pass": true,
+        "value": null
+      },
+      "no-cross-cell-or-nam-merging": {
+        "pass": true,
+        "value": null
+      },
+      "expiry-full-pool-pause-and-world-clock": {
+        "pass": true,
+        "value": null
+      },
+      "partial-collection-retains-timer-and-value": {
+        "pass": true,
+        "value": null
+      },
+      "saturation-replaces-oldest-including-after-swap-removal": {
+        "pass": true,
+        "value": null
+      },
+      "shimmer-fades-and-keeps-draw-budget": {
+        "pass": true,
+        "value": {
+          "fills": 8
+        }
+      },
+      "t25-reserve-effects-survive-t12-expiry-and-partial-collection": {
+        "pass": true,
+        "value": {
+          "active": 1.15,
+          "passive": 0.30000000000000004
+        }
+      },
+      "t25c-root-costs-and-t25b-cost-cuts-preserved": {
+        "pass": true,
+        "value": null
+      }
+    },
+    "errors": [],
+    "digest": "a2d9897fd3c95586"
+  }
+}
