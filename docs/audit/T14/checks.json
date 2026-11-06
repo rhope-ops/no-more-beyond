@@ -1,0 +1,49 @@
+{
+  "contracts": {
+    "digest": "d0fdde790c65ca22",
+    "errors": [],
+    "contracts": 20,
+    "repeatStable": true,
+    "stage": "final cached planner"
+  },
+  "response": {
+    "digest": "aedf10d44d7bb177",
+    "errors": [],
+    "contracts": 58,
+    "repeatStable": false,
+    "stage": "final cached planner"
+  },
+  "battery": {
+    "digest": "bf39162dcfd2059d",
+    "errors": [],
+    "contracts": "owner recycling trace",
+    "repeatStable": true,
+    "stage": "before candidate validation cache; runtime reproduced by prototype/runtime.patch"
+  },
+  "swp": {
+    "digest": "84c7f9606c4f37d1",
+    "errors": [],
+    "contracts": 27,
+    "repeatStable": true,
+    "stage": "before candidate validation cache; runtime reproduced by prototype/runtime.patch"
+  },
+  "smoke": {
+    "stage": "final cached planner",
+    "result": "SMOKE PASS",
+    "output": "damage dealt: {'BLK': 675, 'SWP': 40, 'SLC': 5817, 'NAM': 5379, 'DRN': 2992, 'CLR': 14305, 'OVR': 0}\nstate: {'version': 54, 'enemies': 300, 'time': 9.66, 'simMs': 0.99, 'drawMs': 0.76, 'dpsText': '4.03k', 'dock': 'BMR MANUAL LMB | SLC RDY SPACE | SWP RDY RMB | NAM RDY Q | DRN 9.8 R | CLR RDY 2\u00d7 LMB', 'ring': {'vit': '100', 'nvn': '1000000', 'level': '001', 'slc': '1/1', 'slcText': 'SLC RDY', 'ovr': '\u221296%  0.83S', 'radiusPx': 50.2}}\ndrafting: ok\nSMOKE PASS\n"
+  },
+  "equivalence": {
+    "result": "DIFFERENT at finale (intentional Torrent behavior change; no full equivalence claim)",
+    "reference": "10fb74d",
+    "output": "working tree: digest 8a29a3a315d0d43a\n10fb74d: digest d5677cba7952c38e\n  first difference at phase 'finale': 10fb74d -> working tree: {'kills': (122, 121), 'xp': (1.799, 1.48), 'enemies': (894, 895), 'ex': (48504.807, 45785.373), 'ey': (10229.326, 11824.957), 'eh': (8023659370.53, 7937413846.509), 'types': (16506, 16030), 'hostile': (634, 639), 'dmg': (816211.667, 1762829.738)}\n",
+    "stage": "before candidate validation cache; runtime reproduced by prototype/runtime.patch"
+  },
+  "unaffected": {
+    "referenceDigest": "f944cf7152496fe7",
+    "workingDigest": "f944cf7152496fe7",
+    "result": "EXACT MATCH, repeat-stable in each tree",
+    "stage": "final cached planner"
+  },
+  "finalRuntimeHashesVerified": true,
+  "performance": "Gate OPEN: final reference/current pairs lack matched VALID observations."
+}

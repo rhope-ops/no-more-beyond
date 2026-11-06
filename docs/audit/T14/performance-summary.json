@@ -1,0 +1,239 @@
+{
+  "prototype": {
+    "observations": [
+      {
+        "file": "t14-bmr-4000-1-reference-v54.json",
+        "scenario": "bmr-4000",
+        "status": "INVALID (frame stall >= 500 ms)",
+        "simMs": 9.49,
+        "drawMs": 5.77,
+        "attempts": [
+          {
+            "status": "INVALID (frame stall >= 500 ms)",
+            "simMs": 11.74,
+            "drawMs": 13.07
+          },
+          {
+            "status": "INVALID (frame stall >= 500 ms)",
+            "simMs": 9.49,
+            "drawMs": 5.77
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "file": "t14-bmr-4000-1-working-v54.json",
+        "scenario": "bmr-4000",
+        "status": "VALID",
+        "simMs": 12.14,
+        "drawMs": 11.93,
+        "attempts": [
+          {
+            "status": "VALID",
+            "simMs": 12.14,
+            "drawMs": 11.93
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "file": "t14-bmr-4000-2-reference-v54.json",
+        "scenario": "bmr-4000",
+        "status": "VALID",
+        "simMs": 9,
+        "drawMs": 5.16,
+        "attempts": [
+          {
+            "status": "INVALID (frame stall >= 500 ms)",
+            "simMs": 11.75,
+            "drawMs": 10.04
+          },
+          {
+            "status": "VALID",
+            "simMs": 9,
+            "drawMs": 5.16
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "file": "t14-bmr-4000-2-working-v54.json",
+        "scenario": "bmr-4000",
+        "status": "VALID",
+        "simMs": 11.11,
+        "drawMs": 10.52,
+        "attempts": [
+          {
+            "status": "VALID",
+            "simMs": 11.11,
+            "drawMs": 10.52
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "file": "t14-bmr-4000-3-reference-v54.json",
+        "scenario": "bmr-4000",
+        "status": "VALID",
+        "simMs": 11.51,
+        "drawMs": 8.09,
+        "attempts": [
+          {
+            "status": "INVALID (frame stall >= 500 ms)",
+            "simMs": 9.58,
+            "drawMs": 11.35
+          },
+          {
+            "status": "VALID",
+            "simMs": 11.51,
+            "drawMs": 8.09
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "file": "t14-bmr-4000-3-working-v54.json",
+        "scenario": "bmr-4000",
+        "status": "VALID",
+        "simMs": 10.42,
+        "drawMs": 11.94,
+        "attempts": [
+          {
+            "status": "VALID",
+            "simMs": 10.42,
+            "drawMs": 11.94
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "file": "t14-mixed-4000-1-reference-v54.json",
+        "scenario": "mixed-4000",
+        "status": "VALID",
+        "simMs": 16.45,
+        "drawMs": 9.29,
+        "attempts": [
+          {
+            "status": "INVALID (frame stall >= 500 ms)",
+            "simMs": 21.99,
+            "drawMs": 17.28
+          },
+          {
+            "status": "VALID",
+            "simMs": 16.45,
+            "drawMs": 9.29
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "file": "t14-mixed-4000-1-working-v54.json",
+        "scenario": "mixed-4000",
+        "status": "VALID",
+        "simMs": 35.07,
+        "drawMs": 11.12,
+        "attempts": [
+          {
+            "status": "INVALID (frame stall >= 500 ms)",
+            "simMs": 32.16,
+            "drawMs": 17.82
+          },
+          {
+            "status": "VALID",
+            "simMs": 35.07,
+            "drawMs": 11.12
+          }
+        ],
+        "pageErrors": []
+      }
+    ],
+    "valid": 7,
+    "invalid": 1
+  },
+  "final": {
+    "observations": [
+      {
+        "file": "t14-bmr-4000-1-reference-v54.json",
+        "scenario": "bmr-4000",
+        "status": "INVALID (frame stall >= 500 ms)",
+        "simMs": 10.54,
+        "drawMs": 5.3,
+        "attempts": [
+          {
+            "status": "INVALID (frame stall >= 500 ms)",
+            "simMs": 11.77,
+            "drawMs": 10.03
+          },
+          {
+            "status": "INVALID (frame stall >= 500 ms)",
+            "simMs": 10.54,
+            "drawMs": 5.3
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "file": "t14-bmr-4000-1-working-v54.json",
+        "scenario": "bmr-4000",
+        "status": "VALID",
+        "simMs": 11.92,
+        "drawMs": 6.97,
+        "attempts": [
+          {
+            "status": "INVALID (frame stall >= 500 ms)",
+            "simMs": 13.4,
+            "drawMs": 12.3
+          },
+          {
+            "status": "VALID",
+            "simMs": 11.92,
+            "drawMs": 6.97
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "file": "t14-mixed-4000-1-reference-v54.json",
+        "scenario": "mixed-4000",
+        "status": "INVALID (frame stall >= 500 ms)",
+        "simMs": 18,
+        "drawMs": 9.8,
+        "attempts": [
+          {
+            "status": "INVALID (frame stall >= 500 ms)",
+            "simMs": 18.61,
+            "drawMs": 15
+          },
+          {
+            "status": "INVALID (frame stall >= 500 ms)",
+            "simMs": 18,
+            "drawMs": 9.8
+          }
+        ],
+        "pageErrors": []
+      },
+      {
+        "file": "t14-mixed-4000-1-working-v54.json",
+        "scenario": "mixed-4000",
+        "status": "INVALID (frame stall >= 500 ms)",
+        "simMs": 33.37,
+        "drawMs": 12.41,
+        "attempts": [
+          {
+            "status": "INVALID (frame stall >= 500 ms)",
+            "simMs": 42.9,
+            "drawMs": 20.77
+          },
+          {
+            "status": "INVALID (frame stall >= 500 ms)",
+            "simMs": 33.37,
+            "drawMs": 12.41
+          }
+        ],
+        "pageErrors": []
+      }
+    ],
+    "valid": 1,
+    "invalid": 3
+  }
+}

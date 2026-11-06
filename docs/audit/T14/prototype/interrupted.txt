@@ -1,0 +1,8 @@
+Prototype matrix stopped after three alternating BMR pairs and one mixed pair.
+All eight completed observations and their retry attempts are retained here.
+The following mixed pair 2 reference job was interrupted before producing a result;
+no timing from that incomplete job is used. The first completed mixed pair showed
+sim 16.45 -> 35.07 ms (+113.2%). Code inspection found repeated validation of each
+shared group candidate inside every Torrent's steering call. The final version
+validates these candidates once per planning snapshot. runtime.patch against
+10fb74d exactly reproduces the runtime hashes recorded in source.json.

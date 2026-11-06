@@ -1,0 +1,1089 @@
+{
+ "meta": {
+  "version": 54,
+  "ui": 41,
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/154.0.0.0 Safari/537.36",
+  "viewport": "1280x720",
+  "dpr": 1,
+  "date": "2026-11-04T16:41:38.407Z",
+  "harness": "headless Chromium + SwiftShader (relative comparisons only)",
+  "pageErrors": []
+ },
+ "results": [
+  {
+   "meanMs": 260.046551724138,
+   "worstCallbackMs": 477.5,
+   "frameCount": 58,
+   "rafOver20": 58,
+   "refreshMs": 266.59999999999127,
+   "refreshHz": 3.750937734433731,
+   "refreshIntervalPct": {
+    "one": 98.27586206896552,
+    "two": 1.7241379310344827,
+    "threePlus": 0
+   },
+   "valid": true,
+   "invalidReasons": [],
+   "status": "VALID",
+   "id": "bmr-4000",
+   "scenario": "4,000 probes, BMR firing",
+   "off": null,
+   "avgFps": 3.8,
+   "p50Ms": 266.6,
+   "p95Ms": 333.2,
+   "p99Ms": 450,
+   "worstMs": 450,
+   "slowFramePct": 100,
+   "simMs": 11.92,
+   "drawMs": 6.97,
+   "spikes": {
+    "clock": "browser-rAF",
+    "thresholdMs": 20,
+    "capacity": 128,
+    "total": 58,
+    "retained": 58,
+    "overwritten": 0,
+    "counts": {
+     "sim": 9,
+     "draw": 6,
+     "none": 43
+    },
+    "phasesMs": {
+     "drawGround": 2.1270719118638266,
+     "drawRocks": 0.2891900426119524,
+     "drawExpansionGround": 0.03176358139799233,
+     "drawWeaponAftermath": 0.0054632456699980885,
+     "drawRubbleField": 0.006812572267234225,
+     "drawLandingGround": 0.0006557296292294022,
+     "drawRelicLoot": 0.022288480508529683,
+     "drawSwarm": 0.9700578049475344,
+     "drawSiegeBosses": 0.020961459223186575,
+     "drawBossWarnings": 0.006229504005801679,
+     "drawConvergenceArtillery": 0.0013684792262178833,
+     "drawConvergenceSweepPreview": 0.0015095466347082483,
+     "drawSiegeSlugs": 0.06315431280803133,
+     "drawConvergenceHostiles": 0.0009949142953449466,
+     "drawMachine": 0.03929633492013556,
+     "drawShields": 3.8580909317863954,
+     "drawCrawlers": 0.006644947109827574,
+     "drawCLRPreview": 0.006771200006306172,
+     "drawDashVision": 0.0019917847947365447,
+     "drawOrbitalSweep": 0.00622950397679329,
+     "drawArsenal": 0.026293851760360407,
+     "drawCLRWindup": 9.634847270144639e-05,
+     "drawDrone": 0.02075257557333671,
+     "drawPilotLocator": 0.0034181526356780057,
+     "drawChronoOverlay": 0.0073600000068545345,
+     "drawReadyNotices": 0.2465660368271977,
+     "drawAfterRing": 0.2390690929635717,
+     "drawAfterNevenite": 0.014081207077504548
+    },
+    "records": [
+     {
+      "frameMs": 233.40000000000873,
+      "simMs": 8,
+      "drawMs": 6.399999999906868,
+      "unexplainedMs": 219.00000000010186,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 266.59999999999127,
+      "simMs": 37.09999999962747,
+      "drawMs": 6.800000000279397,
+      "unexplainedMs": 222.7000000000844,
+      "phase": "sim",
+      "phaseMs": 37.09999999962747
+     },
+     {
+      "frameMs": 266.6999999999971,
+      "simMs": 9.299999999813735,
+      "drawMs": 6.100000000093132,
+      "unexplainedMs": 251.30000000009022,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 233.3000000000029,
+      "simMs": 13.600000000093132,
+      "drawMs": 4.5,
+      "unexplainedMs": 215.19999999990978,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 266.6999999999971,
+      "simMs": 16.299999999813735,
+      "drawMs": 2.3000000002793968,
+      "unexplainedMs": 248.09999999990396,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 250,
+      "simMs": 16.299999999813735,
+      "drawMs": 1.8000000002793968,
+      "unexplainedMs": 231.89999999990687,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 266.6000000000058,
+      "simMs": 4.600000000093132,
+      "drawMs": 2.1000000000931323,
+      "unexplainedMs": 259.89999999981956,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 233.39999999999418,
+      "simMs": 7.5,
+      "drawMs": 5.5,
+      "unexplainedMs": 220.39999999999418,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 250,
+      "simMs": 12.5,
+      "drawMs": 37.59999999962747,
+      "unexplainedMs": 199.90000000037253,
+      "phase": "drawShields",
+      "phaseMs": 35.10000000009313
+     },
+     {
+      "frameMs": 450,
+      "simMs": 11.600000000093132,
+      "drawMs": 3.3999999999068677,
+      "unexplainedMs": 435,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 249.90000000000873,
+      "simMs": 8.699999999720603,
+      "drawMs": 37.3000000002794,
+      "unexplainedMs": 203.90000000000873,
+      "phase": "drawShields",
+      "phaseMs": 35.200000000186265
+     },
+     {
+      "frameMs": 50,
+      "simMs": 4.599999999627471,
+      "drawMs": 2.1000000000931323,
+      "unexplainedMs": 43.3000000002794,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 266.59999999999127,
+      "simMs": 5.100000000093132,
+      "drawMs": 1.8999999999068677,
+      "unexplainedMs": 259.59999999999127,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 283.40000000000873,
+      "simMs": 5.7999999998137355,
+      "drawMs": 4.600000000093132,
+      "unexplainedMs": 273.00000000010186,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 299.8999999999942,
+      "simMs": 8.600000000093132,
+      "drawMs": 6.5,
+      "unexplainedMs": 284.79999999990105,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 250.10000000000582,
+      "simMs": 4.7999999998137355,
+      "drawMs": 2.2000000001862645,
+      "unexplainedMs": 243.10000000000582,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 316.6999999999971,
+      "simMs": 6.199999999720603,
+      "drawMs": 7,
+      "unexplainedMs": 303.5000000002765,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 266.6000000000058,
+      "simMs": 35.8000000002794,
+      "drawMs": 2.2999999998137355,
+      "unexplainedMs": 228.4999999999127,
+      "phase": "sim",
+      "phaseMs": 35.8000000002794
+     },
+     {
+      "frameMs": 283.29999999998836,
+      "simMs": 7.100000000093132,
+      "drawMs": 7.5,
+      "unexplainedMs": 268.6999999998952,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 283.3000000000029,
+      "simMs": 9.800000000279397,
+      "drawMs": 6.599999999627471,
+      "unexplainedMs": 266.90000000009604,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 266.6000000000058,
+      "simMs": 10,
+      "drawMs": 3,
+      "unexplainedMs": 253.60000000000582,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 266.6999999999971,
+      "simMs": 37.5,
+      "drawMs": 4.5,
+      "unexplainedMs": 224.6999999999971,
+      "phase": "sim",
+      "phaseMs": 37.5
+     },
+     {
+      "frameMs": 283.3999999999942,
+      "simMs": 16.600000000093132,
+      "drawMs": 8,
+      "unexplainedMs": 258.79999999990105,
+      "phase": "sim",
+      "phaseMs": 16.600000000093132
+     },
+     {
+      "frameMs": 283.3000000000029,
+      "simMs": 15.699999999720603,
+      "drawMs": 2,
+      "unexplainedMs": 265.6000000002823,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 250,
+      "simMs": 14.699999999720603,
+      "drawMs": 3.5,
+      "unexplainedMs": 231.8000000002794,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 300,
+      "simMs": 40.40000000037253,
+      "drawMs": 6.7999999998137355,
+      "unexplainedMs": 252.79999999981374,
+      "phase": "sim",
+      "phaseMs": 40.40000000037253
+     },
+     {
+      "frameMs": 250,
+      "simMs": 8.400000000372529,
+      "drawMs": 1.7999999998137355,
+      "unexplainedMs": 239.79999999981374,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 266.6000000000058,
+      "simMs": 15,
+      "drawMs": 2.6000000000931323,
+      "unexplainedMs": 248.9999999999127,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 283.3999999999942,
+      "simMs": 38.1999999997206,
+      "drawMs": 2.6000000000931323,
+      "unexplainedMs": 242.60000000018044,
+      "phase": "sim",
+      "phaseMs": 38.1999999997206
+     },
+     {
+      "frameMs": 283.1999999999971,
+      "simMs": 8.799999999813735,
+      "drawMs": 41.89999999990687,
+      "unexplainedMs": 232.5000000002765,
+      "phase": "drawShields",
+      "phaseMs": 39.200000000186265
+     },
+     {
+      "frameMs": 283.3000000000029,
+      "simMs": 4.600000000093132,
+      "drawMs": 5.100000000093132,
+      "unexplainedMs": 273.59999999981665,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 233.40000000000873,
+      "simMs": 10.099999999627471,
+      "drawMs": 6.800000000279397,
+      "unexplainedMs": 216.50000000010186,
+      "phase": "none",
+      "phaseMs": 0
+     }
+    ],
+    "note": "Intervals paired with preceding CPU work; draw phase is the dominant timed call. None = unmeasured work / GC / compositor / GPU / scheduling; cause unproven."
+   },
+   "gpuMs": 62.148669672727266,
+   "gpuTimer": {
+    "status": "available",
+    "supported": true,
+    "samples": 55,
+    "ms": 62.148669672727266,
+    "disjointEvents": 0,
+    "pending": 3,
+    "queryLimit": 4,
+    "note": "Swarm pass only; asynchronous, valid non-disjoint results. No GPU timer support does not mean zero GPU cost."
+   },
+   "hudMs": 3.008676645900282,
+   "swpCasts": 0,
+   "swpPeak": 0,
+   "swpStress": false,
+   "weapons": [
+    "BLK",
+    "SLC"
+   ],
+   "excluded": null,
+   "probes": 4000,
+   "projectiles": 0,
+   "renderer": "WebGL2",
+   "quality": 100,
+   "zoom": 1.25,
+   "warmupS": 3.3,
+   "bakesInWindow": 0,
+   "attempt": 2
+  }
+ ],
+ "attempts": [
+  {
+   "meanMs": 297.37254901960785,
+   "worstCallbackMs": 551.3999999999069,
+   "frameCount": 51,
+   "rafOver20": 51,
+   "refreshMs": 283.29999999999563,
+   "refreshHz": 3.5298270384751693,
+   "refreshIntervalPct": {
+    "one": 92.15686274509804,
+    "two": 7.8431372549019605,
+    "threePlus": 0
+   },
+   "valid": false,
+   "invalidReasons": [
+    "frame stall >= 500 ms"
+   ],
+   "status": "INVALID (frame stall >= 500 ms)",
+   "id": "bmr-4000",
+   "scenario": "4,000 probes, BMR firing",
+   "off": null,
+   "avgFps": 3.4,
+   "p50Ms": 283.3,
+   "p95Ms": 499.9,
+   "p99Ms": 533.3,
+   "worstMs": 533.3,
+   "slowFramePct": 100,
+   "simMs": 13.4,
+   "drawMs": 12.3,
+   "spikes": {
+    "clock": "browser-rAF",
+    "thresholdMs": 20,
+    "capacity": 128,
+    "total": 51,
+    "retained": 51,
+    "overwritten": 0,
+    "counts": {
+     "sim": 12,
+     "draw": 7,
+     "none": 32
+    },
+    "phasesMs": {
+     "drawGround": 3.510684826301268,
+     "drawRocks": 0.8124854934058053,
+     "drawExpansionGround": 0.010458460195733627,
+     "drawWeaponAftermath": 0.0065998413917332886,
+     "drawLandingGround": 0.005402292994134831,
+     "drawRelicLoot": 0.0057327441908970045,
+     "drawSwarm": 1.5797003890813892,
+     "drawSiegeBosses": 0.06852454400580169,
+     "drawBossWarnings": 0.0025837655814266933,
+     "drawConvergenceArtillery": 0.01981784163921297,
+     "drawConvergenceSweepPreview": 0.0022903792240293133,
+     "drawSiegeSlugs": 0.21099294705041027,
+     "drawConvergenceHostiles": 0.000469760090043354,
+     "drawMachine": 0.0490055652606418,
+     "drawShields": 0.9028365062764853,
+     "drawCrawlers": 0.014227659416971327,
+     "drawDashVision": 0.01245900225638097,
+     "drawPathAim": 0.000555009558179766,
+     "drawOrbitalSweep": 0.00800000000745058,
+     "drawArsenal": 0.006854871901514681,
+     "drawCLRWindup": 0.0006557296292294022,
+     "drawDrone": 0.014200407933019046,
+     "drawPilotLocator": 0.013286196250406206,
+     "drawChronoOverlay": 0.004274634796114969,
+     "drawReadyNotices": 0.002149287368798271,
+     "drawBeforeRelic": 0.0009538393410455306,
+     "drawAfterRing": 0.02526289061336238,
+     "drawAfterNevenite": 0.026075212484089123
+    },
+    "records": [
+     {
+      "frameMs": 266.6999999999971,
+      "simMs": 6.100000000093132,
+      "drawMs": 7.399999999906868,
+      "unexplainedMs": 253.1999999999971,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 216.70000000000437,
+      "simMs": 13.700000000186265,
+      "drawMs": 2.7000000001862645,
+      "unexplainedMs": 200.29999999963184,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 233.29999999999563,
+      "simMs": 10,
+      "drawMs": 2.400000000372529,
+      "unexplainedMs": 220.8999999996231,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 283.40000000000146,
+      "simMs": 41.299999999813735,
+      "drawMs": 2.6000000000931323,
+      "unexplainedMs": 239.5000000000946,
+      "phase": "sim",
+      "phaseMs": 41.299999999813735
+     },
+     {
+      "frameMs": 266.59999999999854,
+      "simMs": 12.799999999813735,
+      "drawMs": 2.6000000000931323,
+      "unexplainedMs": 251.20000000009168,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 250,
+      "simMs": 6.2000000001862645,
+      "drawMs": 2.3999999999068677,
+      "unexplainedMs": 241.39999999990687,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 266.70000000000437,
+      "simMs": 12.699999999720603,
+      "drawMs": 2.2000000001862645,
+      "unexplainedMs": 251.8000000000975,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 283.1999999999971,
+      "simMs": 8.899999999906868,
+      "drawMs": 2.2999999998137355,
+      "unexplainedMs": 272.0000000002765,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 300.09999999999854,
+      "simMs": 19,
+      "drawMs": 4.2999999998137355,
+      "unexplainedMs": 276.8000000001848,
+      "phase": "sim",
+      "phaseMs": 19
+     },
+     {
+      "frameMs": 316.6000000000058,
+      "simMs": 10.300000000279397,
+      "drawMs": 2.8999999999068677,
+      "unexplainedMs": 303.39999999981956,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 283.29999999999563,
+      "simMs": 5.5,
+      "drawMs": 4.399999999906868,
+      "unexplainedMs": 273.40000000008877,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 300,
+      "simMs": 7.899999999906868,
+      "drawMs": 8,
+      "unexplainedMs": 284.10000000009313,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 333.3000000000029,
+      "simMs": 14.800000000279397,
+      "drawMs": 5.399999999906868,
+      "unexplainedMs": 313.09999999981665,
+      "phase": "sim",
+      "phaseMs": 14.800000000279397
+     },
+     {
+      "frameMs": 300,
+      "simMs": 15.899999999906868,
+      "drawMs": 3.5,
+      "unexplainedMs": 280.60000000009313,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 283.29999999999563,
+      "simMs": 9.199999999720603,
+      "drawMs": 3.3000000002793968,
+      "unexplainedMs": 270.79999999999563,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 300.1000000000058,
+      "simMs": 17.899999999906868,
+      "drawMs": 7.800000000279397,
+      "unexplainedMs": 274.39999999981956,
+      "phase": "sim",
+      "phaseMs": 17.899999999906868
+     },
+     {
+      "frameMs": 333.29999999999563,
+      "simMs": 11.199999999720603,
+      "drawMs": 6.400000000372529,
+      "unexplainedMs": 315.6999999999025,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 449.90000000000146,
+      "simMs": 5.600000000093132,
+      "drawMs": 38.89999999990687,
+      "unexplainedMs": 405.40000000000146,
+      "phase": "drawGround",
+      "phaseMs": 36.6999999997206
+     },
+     {
+      "frameMs": 516.6999999999971,
+      "simMs": 10.199999999720603,
+      "drawMs": 12.100000000093132,
+      "unexplainedMs": 494.40000000018335,
+      "phase": "drawGround",
+      "phaseMs": 5.2000000001862645
+     },
+     {
+      "frameMs": 499.90000000000146,
+      "simMs": 14.899999999906868,
+      "drawMs": 2.6999999997206032,
+      "unexplainedMs": 482.300000000374,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 416.70000000000437,
+      "simMs": 15.599999999627471,
+      "drawMs": 2.5,
+      "unexplainedMs": 398.6000000003769,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 533.2999999999956,
+      "simMs": 10.700000000186265,
+      "drawMs": 6.2000000001862645,
+      "unexplainedMs": 516.3999999996231,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 333.3000000000029,
+      "simMs": 38.5,
+      "drawMs": 8.5,
+      "unexplainedMs": 286.3000000000029,
+      "phase": "sim",
+      "phaseMs": 38.5
+     },
+     {
+      "frameMs": 350,
+      "simMs": 21.899999999906868,
+      "drawMs": 7.100000000093132,
+      "unexplainedMs": 321,
+      "phase": "sim",
+      "phaseMs": 21.899999999906868
+     },
+     {
+      "frameMs": 366.59999999999854,
+      "simMs": 10.699999999720603,
+      "drawMs": 35.10000000009313,
+      "unexplainedMs": 320.8000000001848,
+      "phase": "drawGround",
+      "phaseMs": 33
+     },
+     {
+      "frameMs": 333.40000000000146,
+      "simMs": 12.799999999813735,
+      "drawMs": 7.2000000001862645,
+      "unexplainedMs": 313.40000000000146,
+      "phase": "sim",
+      "phaseMs": 12.799999999813735
+     },
+     {
+      "frameMs": 350,
+      "simMs": 46.90000000037253,
+      "drawMs": 2.6999999997206032,
+      "unexplainedMs": 300.39999999990687,
+      "phase": "sim",
+      "phaseMs": 46.90000000037253
+     },
+     {
+      "frameMs": 316.59999999999854,
+      "simMs": 9.100000000093132,
+      "drawMs": 10.899999999906868,
+      "unexplainedMs": 296.59999999999854,
+      "phase": "drawSwarm",
+      "phaseMs": 8.800000000279397
+     },
+     {
+      "frameMs": 316.6999999999971,
+      "simMs": 14.899999999906868,
+      "drawMs": 4.2000000001862645,
+      "unexplainedMs": 297.59999999990396,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 300,
+      "simMs": 10.399999999906868,
+      "drawMs": 8,
+      "unexplainedMs": 281.60000000009313,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 300,
+      "simMs": 16.399999999906868,
+      "drawMs": 2.8999999999068677,
+      "unexplainedMs": 280.70000000018626,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 299.90000000000146,
+      "simMs": 8.300000000279397,
+      "drawMs": 3.599999999627471,
+      "unexplainedMs": 288.0000000000946,
+      "phase": "none",
+      "phaseMs": 0
+     }
+    ],
+    "note": "Intervals paired with preceding CPU work; draw phase is the dominant timed call. None = unmeasured work / GC / compositor / GPU / scheduling; cause unproven."
+   },
+   "gpuMs": 89.48955124999999,
+   "gpuTimer": {
+    "status": "available",
+    "supported": true,
+    "samples": 48,
+    "ms": 89.48955124999999,
+    "disjointEvents": 0,
+    "pending": 3,
+    "queryLimit": 4,
+    "note": "Swarm pass only; asynchronous, valid non-disjoint results. No GPU timer support does not mean zero GPU cost."
+   },
+   "hudMs": 1.5418404762732307,
+   "swpCasts": 0,
+   "swpPeak": 0,
+   "swpStress": false,
+   "weapons": [
+    "BLK",
+    "SLC"
+   ],
+   "excluded": null,
+   "probes": 4000,
+   "projectiles": 0,
+   "renderer": "WebGL2",
+   "quality": 100,
+   "zoom": 1.25,
+   "warmupS": 10,
+   "bakesInWindow": 0,
+   "attempt": 1
+  },
+  {
+   "meanMs": 260.046551724138,
+   "worstCallbackMs": 477.5,
+   "frameCount": 58,
+   "rafOver20": 58,
+   "refreshMs": 266.59999999999127,
+   "refreshHz": 3.750937734433731,
+   "refreshIntervalPct": {
+    "one": 98.27586206896552,
+    "two": 1.7241379310344827,
+    "threePlus": 0
+   },
+   "valid": true,
+   "invalidReasons": [],
+   "status": "VALID",
+   "id": "bmr-4000",
+   "scenario": "4,000 probes, BMR firing",
+   "off": null,
+   "avgFps": 3.8,
+   "p50Ms": 266.6,
+   "p95Ms": 333.2,
+   "p99Ms": 450,
+   "worstMs": 450,
+   "slowFramePct": 100,
+   "simMs": 11.92,
+   "drawMs": 6.97,
+   "spikes": {
+    "clock": "browser-rAF",
+    "thresholdMs": 20,
+    "capacity": 128,
+    "total": 58,
+    "retained": 58,
+    "overwritten": 0,
+    "counts": {
+     "sim": 9,
+     "draw": 6,
+     "none": 43
+    },
+    "phasesMs": {
+     "drawGround": 2.1270719118638266,
+     "drawRocks": 0.2891900426119524,
+     "drawExpansionGround": 0.03176358139799233,
+     "drawWeaponAftermath": 0.0054632456699980885,
+     "drawRubbleField": 0.006812572267234225,
+     "drawLandingGround": 0.0006557296292294022,
+     "drawRelicLoot": 0.022288480508529683,
+     "drawSwarm": 0.9700578049475344,
+     "drawSiegeBosses": 0.020961459223186575,
+     "drawBossWarnings": 0.006229504005801679,
+     "drawConvergenceArtillery": 0.0013684792262178833,
+     "drawConvergenceSweepPreview": 0.0015095466347082483,
+     "drawSiegeSlugs": 0.06315431280803133,
+     "drawConvergenceHostiles": 0.0009949142953449466,
+     "drawMachine": 0.03929633492013556,
+     "drawShields": 3.8580909317863954,
+     "drawCrawlers": 0.006644947109827574,
+     "drawCLRPreview": 0.006771200006306172,
+     "drawDashVision": 0.0019917847947365447,
+     "drawOrbitalSweep": 0.00622950397679329,
+     "drawArsenal": 0.026293851760360407,
+     "drawCLRWindup": 9.634847270144639e-05,
+     "drawDrone": 0.02075257557333671,
+     "drawPilotLocator": 0.0034181526356780057,
+     "drawChronoOverlay": 0.0073600000068545345,
+     "drawReadyNotices": 0.2465660368271977,
+     "drawAfterRing": 0.2390690929635717,
+     "drawAfterNevenite": 0.014081207077504548
+    },
+    "records": [
+     {
+      "frameMs": 233.40000000000873,
+      "simMs": 8,
+      "drawMs": 6.399999999906868,
+      "unexplainedMs": 219.00000000010186,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 266.59999999999127,
+      "simMs": 37.09999999962747,
+      "drawMs": 6.800000000279397,
+      "unexplainedMs": 222.7000000000844,
+      "phase": "sim",
+      "phaseMs": 37.09999999962747
+     },
+     {
+      "frameMs": 266.6999999999971,
+      "simMs": 9.299999999813735,
+      "drawMs": 6.100000000093132,
+      "unexplainedMs": 251.30000000009022,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 233.3000000000029,
+      "simMs": 13.600000000093132,
+      "drawMs": 4.5,
+      "unexplainedMs": 215.19999999990978,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 266.6999999999971,
+      "simMs": 16.299999999813735,
+      "drawMs": 2.3000000002793968,
+      "unexplainedMs": 248.09999999990396,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 250,
+      "simMs": 16.299999999813735,
+      "drawMs": 1.8000000002793968,
+      "unexplainedMs": 231.89999999990687,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 266.6000000000058,
+      "simMs": 4.600000000093132,
+      "drawMs": 2.1000000000931323,
+      "unexplainedMs": 259.89999999981956,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 233.39999999999418,
+      "simMs": 7.5,
+      "drawMs": 5.5,
+      "unexplainedMs": 220.39999999999418,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 250,
+      "simMs": 12.5,
+      "drawMs": 37.59999999962747,
+      "unexplainedMs": 199.90000000037253,
+      "phase": "drawShields",
+      "phaseMs": 35.10000000009313
+     },
+     {
+      "frameMs": 450,
+      "simMs": 11.600000000093132,
+      "drawMs": 3.3999999999068677,
+      "unexplainedMs": 435,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 249.90000000000873,
+      "simMs": 8.699999999720603,
+      "drawMs": 37.3000000002794,
+      "unexplainedMs": 203.90000000000873,
+      "phase": "drawShields",
+      "phaseMs": 35.200000000186265
+     },
+     {
+      "frameMs": 50,
+      "simMs": 4.599999999627471,
+      "drawMs": 2.1000000000931323,
+      "unexplainedMs": 43.3000000002794,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 266.59999999999127,
+      "simMs": 5.100000000093132,
+      "drawMs": 1.8999999999068677,
+      "unexplainedMs": 259.59999999999127,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 283.40000000000873,
+      "simMs": 5.7999999998137355,
+      "drawMs": 4.600000000093132,
+      "unexplainedMs": 273.00000000010186,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 299.8999999999942,
+      "simMs": 8.600000000093132,
+      "drawMs": 6.5,
+      "unexplainedMs": 284.79999999990105,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 250.10000000000582,
+      "simMs": 4.7999999998137355,
+      "drawMs": 2.2000000001862645,
+      "unexplainedMs": 243.10000000000582,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 316.6999999999971,
+      "simMs": 6.199999999720603,
+      "drawMs": 7,
+      "unexplainedMs": 303.5000000002765,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 266.6000000000058,
+      "simMs": 35.8000000002794,
+      "drawMs": 2.2999999998137355,
+      "unexplainedMs": 228.4999999999127,
+      "phase": "sim",
+      "phaseMs": 35.8000000002794
+     },
+     {
+      "frameMs": 283.29999999998836,
+      "simMs": 7.100000000093132,
+      "drawMs": 7.5,
+      "unexplainedMs": 268.6999999998952,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 283.3000000000029,
+      "simMs": 9.800000000279397,
+      "drawMs": 6.599999999627471,
+      "unexplainedMs": 266.90000000009604,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 266.6000000000058,
+      "simMs": 10,
+      "drawMs": 3,
+      "unexplainedMs": 253.60000000000582,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 266.6999999999971,
+      "simMs": 37.5,
+      "drawMs": 4.5,
+      "unexplainedMs": 224.6999999999971,
+      "phase": "sim",
+      "phaseMs": 37.5
+     },
+     {
+      "frameMs": 283.3999999999942,
+      "simMs": 16.600000000093132,
+      "drawMs": 8,
+      "unexplainedMs": 258.79999999990105,
+      "phase": "sim",
+      "phaseMs": 16.600000000093132
+     },
+     {
+      "frameMs": 283.3000000000029,
+      "simMs": 15.699999999720603,
+      "drawMs": 2,
+      "unexplainedMs": 265.6000000002823,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 250,
+      "simMs": 14.699999999720603,
+      "drawMs": 3.5,
+      "unexplainedMs": 231.8000000002794,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 300,
+      "simMs": 40.40000000037253,
+      "drawMs": 6.7999999998137355,
+      "unexplainedMs": 252.79999999981374,
+      "phase": "sim",
+      "phaseMs": 40.40000000037253
+     },
+     {
+      "frameMs": 250,
+      "simMs": 8.400000000372529,
+      "drawMs": 1.7999999998137355,
+      "unexplainedMs": 239.79999999981374,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 266.6000000000058,
+      "simMs": 15,
+      "drawMs": 2.6000000000931323,
+      "unexplainedMs": 248.9999999999127,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 283.3999999999942,
+      "simMs": 38.1999999997206,
+      "drawMs": 2.6000000000931323,
+      "unexplainedMs": 242.60000000018044,
+      "phase": "sim",
+      "phaseMs": 38.1999999997206
+     },
+     {
+      "frameMs": 283.1999999999971,
+      "simMs": 8.799999999813735,
+      "drawMs": 41.89999999990687,
+      "unexplainedMs": 232.5000000002765,
+      "phase": "drawShields",
+      "phaseMs": 39.200000000186265
+     },
+     {
+      "frameMs": 283.3000000000029,
+      "simMs": 4.600000000093132,
+      "drawMs": 5.100000000093132,
+      "unexplainedMs": 273.59999999981665,
+      "phase": "none",
+      "phaseMs": 0
+     },
+     {
+      "frameMs": 233.40000000000873,
+      "simMs": 10.099999999627471,
+      "drawMs": 6.800000000279397,
+      "unexplainedMs": 216.50000000010186,
+      "phase": "none",
+      "phaseMs": 0
+     }
+    ],
+    "note": "Intervals paired with preceding CPU work; draw phase is the dominant timed call. None = unmeasured work / GC / compositor / GPU / scheduling; cause unproven."
+   },
+   "gpuMs": 62.148669672727266,
+   "gpuTimer": {
+    "status": "available",
+    "supported": true,
+    "samples": 55,
+    "ms": 62.148669672727266,
+    "disjointEvents": 0,
+    "pending": 3,
+    "queryLimit": 4,
+    "note": "Swarm pass only; asynchronous, valid non-disjoint results. No GPU timer support does not mean zero GPU cost."
+   },
+   "hudMs": 3.008676645900282,
+   "swpCasts": 0,
+   "swpPeak": 0,
+   "swpStress": false,
+   "weapons": [
+    "BLK",
+    "SLC"
+   ],
+   "excluded": null,
+   "probes": 4000,
+   "projectiles": 0,
+   "renderer": "WebGL2",
+   "quality": 100,
+   "zoom": 1.25,
+   "warmupS": 3.3,
+   "bakesInWindow": 0,
+   "attempt": 2
+  }
+ ]
+}

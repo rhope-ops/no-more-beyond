@@ -19,3 +19,7 @@ Existing public Site: `appgprj_6ad6d0698bd08191a3e97cdd47ddd561`, https://no-mor
 ## T13 resolution
 
 Preserved T26's 900-second range and automatic progress logging while retaining T13 report-only output, optional progress format, final-family birth bins and early-group reporting. Updated the curve's NVN ledger to count uncollected fuel retired by T12 expiry/oldest replacement; the prior ledger incorrectly treated all retired pickups as conserved field fuel. No gameplay retuning.
+
+## T14 resolution
+
+T14 production code merged cleanly with T13; documentation conflicts retain the interim queue and all three task records. Enhanced NAM response-fixture correction retained alongside T14 range-valid fixture positions. Historical T14 prototype patch is retained byte-for-byte, including its pre-existing trailing whitespace; new source changes pass whitespace checks.
