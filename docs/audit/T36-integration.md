@@ -36,4 +36,23 @@ T14 production code merged cleanly with T13; documentation conflicts retain the 
 
 Source behavior intentionally changes, so the new integration reference is `a210a05`; this is not a claim of whole-run equivalence to v56. Runtime stays frozen during the long curve and benchmark observations. Existing T13 natural-survival/mapped-rate targets and device-FPS acceptance remain playtest limitations; no balance multipliers selected to force them.
 
-The combined stress harness now accepts `--enemies 1500|4000`, seeds 300 initial rifle casts, and explicitly owns enhanced NAM's root. The arsenal isolation fixture defines both optional benchmark flags (`allNodes=false`, `pickupLoad=0`) before injecting the real setup function, matching normal diagnostic defaults. These are test compatibility/workload changes, not gameplay changes.
+The combined stress harness now accepts `--enemies 1500|4000`, seeds 300 initial rifle casts, and explicitly owns enhanced NAM's root. A separate post-measurement mass-death phase exercises real damage/cleanup, the bounded NVN field and expiry/recycling at both populations. The arsenal isolation fixture now injects the real benchmark RNG and configuration/helper block along with setup; this supplies the optional node/pickup flags, layer helper and zoom helpers without duplicating their logic. Stress navigation uses the existing tools’ 120-second startup allowance; measurement windows stay unchanged. These are test compatibility/workload changes, not gameplay changes.
+
+## Completed eight-minute curve and Echo change
+
+Command: `python3 tools/balance_sim.py docs/audit/T36/after.json --curve --seconds 480 --seeds 11 --immortal --slc --movement loot --policy focused`, followed by `python3 tools/echo_income.py docs/audit/T36/after.json --minutes 3 8`. No runtime source changed during observation; its fingerprint matches the frozen integration reference.
+
+| Minute | Before kills | After kills | Before Echoes | After Echoes | Echo change |
+|---|---:|---:|---:|---:|---:|
+| 3 | 42,029 (fresh v56) | 26,135 | 7 | 6 | −14.3% |
+| 8 | 189,777 (recorded T26) | 96,884 | 21 | 17 | −19.0% |
+
+The eight-minute change exceeds the handoff's under-10% expectation. The formula stays `floor(seconds/36) + min(8,floor(kills/20000)) + 8 on victory`; no income or cost retuning was selected. At eight minutes the new result is 13 time Echoes + 4 kill Echoes. Historical-versus-fresh comparison limit is stated above and in `T36/echo-comparison.json`. This immortal, earned-offer bot is not a human income/difficulty acceptance result.
+
+Run: 480 s, LVL 27, 96,884 kills, peak 45,000 alive, zero page errors. Player fuel ledger error 0; drop ledger residual `8.73e-11`, including 126,634.92 NVN retired through expiry/replacement; 2,460 collected and spent, final fuel 100. First Torrent 184.77 s (no pre-180 s groups on this trajectory); first volley 194.18 s with 3 sources. Raw report includes every 30-second family window, 15-second birth bins, groups, volleys, options and source/fixture fingerprints.
+
+## Combined regression and stress results
+
+Final response 58/58 PASS; SWP 27/27 repeat-stable (`84c7f9606c4f37d1`); committed artillery owner recycling repeat-stable (`bf39162dcfd2059d`); all six arsenal ownership exclusions PASS; saves including v33 full-refund migration repeat-stable (`020dbf516e985a11`).
+
+Both stress workloads PASS with 300 initial rifle casts and four enhanced NAM fields. 1,500 enemies: 24 telegraphs, 1,026 artillery cells; mass cleanup 1,500 → 0, 258 NVN pickups → 0 on expiry, 258 objects recycled. 4,000 enemies: 24 telegraphs, 1,027 cells; mass cleanup 4,000 → 0, NVN saturates at 384 then expires to 0, all 384 objects recycled. No non-finite/captured actor states; effects remain within registry limits. Allocation profiling excludes setup and the separate mass-cleanup phase. Raster artifacts are artificial scripted stress scenes (RAF disabled), not a device-FPS or final-art acceptance claim.

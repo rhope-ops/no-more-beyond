@@ -15,7 +15,7 @@ try:
  with sync_playwright() as pw:
   b=pw.chromium.launch(args=['--mute-audio','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
   page=b.new_page(viewport={'width':1280,'height':720});page.add_init_script('window.__cpuNow=performance.now.bind(performance);'+INIT)
-  page.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html');page.wait_for_function('typeof start==="function"');page.wait_for_timeout(500)
+  page.goto(f'http://127.0.0.1:{srv.server_address[1]}/index.html',timeout=120000);page.wait_for_function('typeof start==="function"');page.wait_for_timeout(500)
   page.wait_for_function("(typeof relicReady==='undefined'||relicReady)&&(typeof siegeArtReady==='undefined'||siegeArtReady)",timeout=120000)
   cdp=page.context.new_cdp_session(page)
   result=page.evaluate('''count => {sound=false;meta.skills={namActivation:1};start();drop=0;need=Infinity;p.inv=1e9;SWARM_LIMIT=count;for(const k of RING_WEAPONS)acquireWeapon(k);p.loadoutChosen=true;
@@ -31,10 +31,19 @@ try:
   def visit(node):
    name=node['callFrame']['functionName'] or '(anonymous)';totals[name]=totals.get(name,0)+node.get('selfSize',0)
    for child in node.get('children',[]):visit(child)
-  visit(profile['head']);result['sampledAllocationBytes']=sorted(totals.items(),key=lambda pair:-pair[1])[:12];page.screenshot(path=str(ROOT/'docs/audit/combat-response/busy-combat.png'));b.close()
+  visit(profile['head']);result['sampledAllocationBytes']=sorted(totals.items(),key=lambda pair:-pair[1])[:12];page.screenshot(path=str(ROOT/'docs/audit/combat-response/busy-combat.png'))
+  result['massDeathCleanup']=page.evaluate('''() => {
+   const before=enemies.length;p.nvn=NVN.capacity;hives.clear();rocks=[];nextKillEruption=Infinity;
+   for(const e of enemies)damageEnemy(e,1e12,'clr',p.x,p.y);
+   for(let i=0;i<20;i++){__equivAdvance(1000/60);update(1/60);}
+   const remaining=enemies.length,pickups=nvnLoot.length;nvnUpdate(GAME.nevenite.lifetime+1);
+   return {before,remaining,pickups,limit:NVN.limit,afterExpiry:nvnLoot.length,recycled:nvnPool.length};
+  }''')
+  b.close()
  result['harness']=f'Allocation sampling excludes initial spawn setup. Deterministic 240-step CPU workload, {options.enemies} enemies, 300 initial rifle casts, high intelligence, elite telegraphs and enhanced NAM fields; not device FPS.'
  print(json.dumps(result,indent=2))
  if options.json:options.json.write_text(json.dumps(result,indent=2)+'\n',encoding='utf-8')
+ assert result['massDeathCleanup']['remaining']==0 and result['massDeathCleanup']['pickups']<=result['massDeathCleanup']['limit'] and result['massDeathCleanup']['afterExpiry']==0,result
  assert result['links']>0 and result['telegraphs']>0 and result['artilleryCells']>0 and result['cores']>0 and not result['invalid'] and result['enemies']<=options.enemies and result['telegraphs']<=result['limits']['telegraphs'] and result['artilleryCells']<=result['limits']['cells'] and result['cores']<=result['limits']['cores']
  print('RESPONSE STRESS PASS')
 finally:srv.shutdown()
