@@ -55,7 +55,7 @@ button:disabled{opacity:.4;cursor:default;--edge:var(--line);--bgc:transparent;b
 .kv dt{color:var(--faint)} .kv dd{margin:0;font-variant-numeric:tabular-nums}
 .acts{display:flex;flex-wrap:wrap;gap:6px}
 .msg{font-size:11.5px;letter-spacing:.16em;color:var(--gold);min-height:1.2em}
-.chip{display:inline-block;font-size:10.5px;letter-spacing:.16em;padding:1px 7px;border:1px solid currentColor}
+.chip.PLACEHOLDER{color:#e8d38a}.chip{display:inline-block;font-size:10.5px;letter-spacing:.16em;padding:1px 7px;border:1px solid currentColor}
 .KEPT{color:var(--sys)} .MERGED{color:var(--bone)} .REMAPPED{color:var(--gold)} .NEW{color:var(--nvn)} .BUILT{color:var(--sys)} .PENDING{color:var(--dim)}
 .legend{left:max(28px,env(safe-area-inset-left,0px));bottom:22px;display:grid;grid-template-columns:repeat(4,max-content);gap:9px 22px;font-size:11px;letter-spacing:.14em;color:var(--dim)}
 .legend span{display:flex;gap:7px;align-items:center;white-space:nowrap}
@@ -110,7 +110,7 @@ td b{letter-spacing:.08em;text-transform:uppercase;color:var(--text);font-weight
 
 <section class="screen" id="screen" tabindex="0" aria-label="Node field. Arrow keys move the selection, Enter integrates the node with its prerequisites, Backspace refunds it, plus and minus zoom, F fits the view.">
   <canvas id="cv"></canvas>
-  <div class="chrome title"><div class="eyebrow">No More Beyond / Permanent architecture</div><h1>Integration field</h1><div class="sub">T29 proposal · Node previewer</div></div>
+  <div class="chrome title"><div class="eyebrow">No More Beyond / Permanent architecture</div><h1>Integration field</h1><div class="sub">T29 approved · placeholder nodes for review · Node previewer</div></div>
   <div class="chrome echo"><span class="k">Echoes</span><b id="echo">0</b>
     <div class="row"><label for="budget">Start</label><input id="budget" type="number" min="0" step="10" value="400"><button id="refundAll" class="warn" type="button">Refund all</button></div></div>
   <aside class="chrome insp" id="insp" aria-live="polite"></aside>
@@ -158,75 +158,75 @@ const COST={root:6,t:[4,8,14],merge:30,cap:50,uroot:6,ut:[3,5,8,12],umerge:24,fi
 const N=(name,eff,src='NEW',fx={},max=1)=>({name,eff,src,fx,max});
 const TREES=[
  {key:'BMR',label:'BMR',angle:-90,root:N('NVN Rounds','+10% BMR damage, 10% armor penetration. BMR never pays NVN.','BUILT',{dmg:{BMR:.10}}),
-  A:[N('Dense Rounds','+15% BMR damage.','KEPT',{dmg:{BMR:.15}}),N('Impact Mass','+15% BMR damage.','KEPT',{dmg:{BMR:.15}}),N('Penetrator','+20% damage on hits after the first pierce.','KEPT',{dmg:{BMR:.10}})],
-  B:[N('Cycle Rate','-5% firing interval.','KEPT',{dmg:{BMR:.05}}),N('Piercing Thought','+1 pierce.','KEPT'),N('Long Barrel','+35% travel range (Long Barrel + Extended Ballistics).','MERGED')],
-  merge:N('Ricochet Lattice','After exhausting pierce, a round ricochets once to a nearby enemy for 35% damage.','KEPT'),
+  A:[N('Heavy Slug','+20% BMR damage, −5% fire rate.','PLACEHOLDER',{dmg:{BMR:.15}}),N('Shatter Point','A round that kills splits into 2 fragments at 30% damage.','PLACEHOLDER',{dmg:{BMR:.05}}),N('Overpenetration','+2 pierce. Each enemy a round passes through takes +10% from BMR for 1 s, stacking 3 times.','PLACEHOLDER',{dmg:{BMR:.05}})],
+  B:[N('Hot Barrel','Fire rate +1% per 0.5 s of unbroken fire, up to +15%; resets after 1 s without firing.','PLACEHOLDER',{dmg:{BMR:.05}}),N('Steady Aim','While standing still, the fan narrows 30% and range +20%.','PLACEHOLDER'),N('Recoil Harness','BMR slows your movement 50% less while firing.','PLACEHOLDER')],
+  merge:N('Focus Fire','Each BMR hit on the same enemy within 0.5 s adds +5% damage, up to +25%.','PLACEHOLDER',{dmg:{BMR:.05}}),
   caps:[N('Rail Conversion','BMR stops streaming. Holding fire charges one rail every 0.5 s: infinite pierce to full range, damage = 0.5 s of stream DPS ×1.3. A hose becomes a lance that clears lines.','NEW'),
         N('Saturation Fan','The fan opens to 120° and fires 3× the rounds at 45% damage, range −40%. BMR becomes a close-range shredder you wade into the swarm with.','NEW')]},
  {key:'CLR',label:'CLR',parent:'BMR',angle:-117,root:N('Limit Removal','Enhanced CLR: 50 NVN; destroys external NVN, 100% on the nearest enemy, 25 points less on each next.','BUILT'),
-  A:[N('Rupture Energy','+15% damage.','KEPT',{dmg:{CLR:.15}}),N('Pressure Gain','+35% damage.','MERGED',{dmg:{CLR:.35}}),N('Pressure Lance','A full-charge cast also fires a lance 25% past the fan reach for 25% damage.','KEPT')],
-  B:[N('Long Rupture','+30% reach (Long + Far Rupture).','MERGED'),N('Wide Rupture','+10% fan angle.','KEPT'),N('Ready Rupture','-5% cooldown.','KEPT')],
-  merge:N('Fracture Mastery','+30% shield pressure and +20% damage to shielded enemies.','MERGED',{dmg:{CLR:.05}}),
+  A:[N('Deep Fracture','Obstruction falloff −10 points per enemy: more damage carries through a packed sector.','PLACEHOLDER',{dmg:{CLR:.05}}),N('Overcharge','Holding a full charge 0.5 s longer adds +25% damage.','PLACEHOLDER',{dmg:{CLR:.1}}),N('Aftershock','0.4 s after release, a second pulse hits the same sector for 30%.','PLACEHOLDER',{dmg:{CLR:.1}})],
+  B:[N('Quick Charge','−15% charge time.','PLACEHOLDER'),N('Wide Sector','+15° sector angle.','PLACEHOLDER'),N('Mobile Charge','+25% movement speed while charging.','PLACEHOLDER',{speed:.02})],
+  merge:N('Stagger','Enemies hit by a full charge are stunned 0.5 s (elites 0.2 s, bosses immune).','PLACEHOLDER'),
   caps:[N('Held Limit','CLR no longer charges and releases. Hold to channel the sector for up to 3 s at 40% of full-charge damage per second; enhanced CLR drains 15 NVN/s instead of 50 per cast.','NEW'),
         N('Cascade Failure','Every enemy CLR kills ruptures for 30% of the hit in a 70 radius; a rupture kill chains once more. One wide flash can empty a packed corridor.','NEW')]},
  {key:'DAB',label:'DAB',parent:'BMR',angle:-63,root:N('Antimatter Containment','Unlocks DAB: Directed Antimatter Blast, 90 NVN. A long-range, wide blast with massive damage. It passes through NVN shields and does not hurt shielded enemies (D3). Spec: T18.','NEW'),
-  A:[N('Annihilation Yield','+15% DAB damage.','NEW',{dmg:{DAB:.15}}),N('Dense Antimatter','+35% DAB damage.','NEW',{dmg:{DAB:.35}}),N('Shield Bleed','Shielded enemies take 15% of DAB damage (D3: upgrades add damage to shields).','NEW')],
-  B:[N('Long Bore','+20% DAB range.','NEW'),N('Wide Bore','+20% DAB width.','NEW'),N('Quick Containment','-10% DAB cooldown.','NEW')],
-  merge:N('Containment Mastery','-10% DAB NVN cost and +10% width.','NEW'),
+  A:[N('Annihilation Front','+20% DAB damage in the first half of its range.','PLACEHOLDER',{dmg:{DAB:.15}}),N('Antimatter Residue','The blast leaves its lane burning for 2 s at 10% damage per second.','PLACEHOLDER',{dmg:{DAB:.1}}),N('Matter Debt','Each DAB kill returns 1 NVN, up to 15 per cast.','PLACEHOLDER')],
+  B:[N('Long Bore','+25% DAB range.','PLACEHOLDER'),N('Flared Bore','The blast widens 30% toward its far end.','PLACEHOLDER'),N('Fast Containment','−15% DAB cooldown.','PLACEHOLDER')],
+  merge:N('Pair Production','A cast that kills 20 or more enemies fires a free echo blast 0.5 s later at 40% damage.','PLACEHOLDER',{dmg:{DAB:.05}}),
   caps:[N('Shield Rupture','DAB stops ignoring shields: it breaks every NVN shield it crosses and shielded enemies take 50% damage. The anti-swarm cannon becomes the shield breaker.','NEW'),
         N('Sweeping Annihilation','Release holds the blast for 1.5 s while it follows the cursor across up to 90°, 60% damage per enemy per pass. One cast mows a whole flank.','NEW')]},
  // Final weapon, undecided (Tyler, Nov 4): a placeholder with "?" as its first node and the rest in silhouette.
  {key:'UNK',label:'?',angle:0,ghost:true,root:N('?','Final weapon, to be decided.','PENDING'),
   A:[N('','','PENDING'),N('','','PENDING'),N('','','PENDING')],B:[N('','','PENDING'),N('','','PENDING'),N('','','PENDING')],
   merge:N('','','PENDING'),caps:[N('','','PENDING'),N('','','PENDING')]},
- {key:'DRN',label:'DRN',angle:-30,root:N('Active Perimeter','Unlocks the NVN perimeter: 20 NVN + 4 NVN/s, 280 DPS, 25% slow (O-44). Lands with the DRN rebuild (D24e).','PENDING'),
-  A:[N('Sniper Energy','+15% sniper damage.','KEPT',{dmg:{DRN:.15}}),N('Heavy Payload','+15% sniper and laser damage.','MERGED',{dmg:{DRN:.15}}),N('Longshot Array','+20% sniper and laser damage.','MERGED',{dmg:{DRN:.2}})],
-  B:[N('Orbit Radius','+10% perimeter radius.','KEPT'),N('Deploy Again','-5% perimeter cooldown.','KEPT'),N('Low Drain','-10% perimeter NVN drain.','NEW')],
-  merge:N('Convergent Orbit','When the perimeter ends, drones sweep inward for one closing pulse at 35% damage.','KEPT'),
+ {key:'DRN',label:'DRN',angle:-30,root:N('Active Perimeter','Unlocks the NVN perimeter: 20 NVN + 4 NVN/s, 280 DPS, 25% slow (O-44). Built in T31.','BUILT'),
+  A:[N('Hollow Tip','+25% sniper damage.','PLACEHOLDER',{dmg:{DRN:.15}}),N('Marked Target','A sniper hit marks its target: +15% damage from every weapon for 3 s.','PLACEHOLDER',{dmg:{DRN:.05}}),N('Twin Shot','Every 4th sniper shot fires two rounds.','PLACEHOLDER',{dmg:{DRN:.1}})],
+  B:[N('Wide Array','+15% perimeter radius.','PLACEHOLDER'),N('Arc Links','A link that hits an enemy arcs 20% of the damage to one enemy within 60.','PLACEHOLDER',{dmg:{DRN:.05}}),N('Fourth Drone','+1 drone: the perimeter becomes a square.','PLACEHOLDER',{dmg:{DRN:.1}})],
+  merge:N('Overwatch','While the perimeter is up, the sniper fires 30% faster.','PLACEHOLDER',{dmg:{DRN:.1}}),
   caps:[N('Cage','While the perimeter is up no enemy can cross it, in or out, and enemies inside take +25% damage from every weapon (Kill Box, extended).','REMAPPED'),
         N('Hunter Swarm','No perimeter. The drones break formation and each hunts the highest-HP enemy within 600 with double sniper damage. DRN turns from a wall into an assassin.','NEW')]},
  {key:'OVR',label:'OVR',angle:30,root:N('Overdrive','Makes the OVR card eligible in drafts (D14/D15). Moves here from the utility root.','BUILT'),
-  A:[N('Deep Dilation','World speed during OVR −5 points.','NEW'),N('Long Dilation','+0.25 s OVR capacity.','NEW'),N('Lingering Dilation','OVR eases out over 0.5 s instead of snapping back.','NEW')],
-  B:[N('Quick Recharge','-10% OVR recharge.','NEW'),N('Lean Dilation','-10% OVR NVN cost.','NEW'),N('Dilation Reflex','+10% movement speed while OVR is active.','NEW',{speed:.03})],
-  merge:N('Afterimage','Kills during OVR drop +25% EXP.','NEW'),
+  A:[N('Deeper Dilation','World speed during OVR −3 points.','PLACEHOLDER'),N('Wide Bubble','+15% OVR bubble radius.','PLACEHOLDER'),N('Frozen Rounds','Hostile rounds inside the bubble when OVR ends are destroyed.','PLACEHOLDER')],
+  B:[N('Quick Recharge','−10% OVR recharge time.','PLACEHOLDER'),N('Lean Dilation','−15% OVR NVN cost.','PLACEHOLDER'),N('Echo Step','Starting OVR gives 1 s of immunity.','PLACEHOLDER')],
+  merge:N('Temporal Debt','Enemies inside the bubble when OVR ends stay 30% slower for 2 s.','PLACEHOLDER'),
   caps:[N('Time Theft','Each kill during OVR adds 0.1 s to it, up to +2 s per activation. A good OVR feeds itself.','NEW'),
         N('Stasis Release','Damage dealt during OVR is held on each enemy and lands at once, +30%, when OVR ends. OVR becomes a detonator.','NEW')]},
  {key:'NAM',label:'NAM',angle:150,root:N('Siphon Core','Enhanced NAM: 75 NVN; pull, siphon and a fuel-scaled explosion. The base bomb is free.','BUILT'),
-  A:[N('Collapse Force','+15% explosion damage.','KEPT',{dmg:{NAM:.15}}),N('Core Pressure','+35% explosion damage.','MERGED',{dmg:{NAM:.35}}),N('Dense Core','+20% fuel-to-damage scaling.','REMAPPED',{dmg:{NAM:.1}})],
-  B:[N('Pull Field','+20% pull radius (Pull Field + Expanded Horizon).','MERGED'),N('Persistent Pull','+0.15 s pull duration.','KEPT'),N('Deep Siphon','+15% siphon rate.','REMAPPED')],
-  merge:N('Tidal Wake','The explosion emits a shockwave 25% past the pull radius for 20% damage.','REMAPPED'),
+  A:[N('Fuel Efficiency','+20% explosion damage per unit of fuel.','PLACEHOLDER',{dmg:{NAM:.15}}),N('Implosion','The explosion drags survivors 60 toward its centre.','PLACEHOLDER'),N('Afterglow','The blast leaves a 1.5 s field that slows enemies 20%.','PLACEHOLDER')],
+  B:[N('Wide Horizon','+20% pull radius.','PLACEHOLDER'),N('Greedy Siphon','+25% siphon rate.','PLACEHOLDER'),N('Long Fuse','+0.5 s fuse: longer pull and siphon before the explosion.','PLACEHOLDER')],
+  merge:N('Overflow','NVN siphoned past your capacity becomes extra fuel for the explosion.','PLACEHOLDER',{dmg:{NAM:.1}}),
   caps:[N('Singularity','The core does not detonate on its fuse. It holds for 6 s, pulling and siphoning, then collapses with all its fuel at ×1.5. One throw anchors a whole fight.','NEW'),
         N('Fission','The explosion throws 3 child cores 220 out; each pulls for 1 s and detonates at 40% (no siphon). One throw clears a ring.','NEW')]},
  {key:'SWP',label:'SWP',angle:180,root:N('Enhanced Salvo','Enhanced SWP: 25 NVN per salvo, ×2 missile damage, blast 18. The base salvo is free.','BUILT'),
-  A:[N('Warhead','+15% missile damage.','REMAPPED',{dmg:{SWP:.15}}),N('Focused Warhead','+35% missile damage.','MERGED',{dmg:{SWP:.35}}),N('Blast Shaping','+10% blast radius.','REMAPPED')],
-  B:[N('Long Meridian','+25% cast range.','MERGED'),N('Wide Bracket','+35% maximum footprint (Wide Bracket + Far Incision).','MERGED'),N('Second Rack','+4 missiles per salvo.','NEW')],
-  merge:N('Scorch Trace','Impacts leave burning ground for 1 s totalling 15% damage; recasts refresh.','REMAPPED'),
+  A:[N('Heavy Warheads','+20% missile damage.','PLACEHOLDER',{dmg:{SWP:.15}}),N('Overlap Fuse','A site hit by two or more missiles detonates once more at +50%.','PLACEHOLDER',{dmg:{SWP:.1}}),N('Shrapnel','Each impact throws 4 shards out to 40 for 15% damage.','PLACEHOLDER',{dmg:{SWP:.05}})],
+  B:[N('Tight Grouping','Impact sites cluster toward the footprint centre; minimum radius −25%.','PLACEHOLDER'),N('Extra Rack','+3 missiles per salvo.','PLACEHOLDER',{dmg:{SWP:.1}}),N('Fast Reload','−15% salvo cooldown.','PLACEHOLDER')],
+  merge:N('Interceptor Rack','+2 passive counter-missiles per hostile barrage (pool size: O-45).','PLACEHOLDER'),
   caps:[N('Cluster Warheads','Each impact scatters 3 bomblets at 25% damage, blast 6 (built in T25b).','BUILT'),
         N('Creeping Barrage','The footprint becomes a line along the drag. Missiles land in order along it over 1.2 s: a moving wall the swarm must cross.','NEW')]},
  {key:'SLC',label:'SLC',angle:-150,granted:true,root:N('DSH to SLC','DSH becomes SLC (30 NVN per cast). Granted to every save until the opening ships (D24b).','BUILT'),
-  A:[N('Arrival Force','+15% explosion damage.','KEPT',{dmg:{SLC:.15}}),N('Blast Envelope','+20% explosion radius.','MERGED'),N('Terminal Force','+35% explosion damage.','MERGED',{dmg:{SLC:.35}})],
-  B:[N('Quick Recovery','-5% charge cooldown.','KEPT'),N('Lean Vector','-10% SLC NVN cost.','NEW'),N('Long Vector','+25% travel range (Long Vector + Far Reach).','MERGED')],
-  merge:N('Return Vector','After arriving, a free return along the same route for 25% route damage.','KEPT'),
+  A:[N('Shaped Arrival','+25% arrival blast radius; damage falls off toward the edge.','PLACEHOLDER'),N('Wake Cut','Enemies along the route take 20% of arrival damage.','PLACEHOLDER',{dmg:{SLC:.1}}),N('Displacement Shock','Enemies pushed aside at arrival take +30% damage for 2 s.','PLACEHOLDER',{dmg:{SLC:.1}})],
+  B:[N('Quick Vector','−15% SLC recharge time.','PLACEHOLDER'),N('Clean Exit','0.4 s of immunity after arrival.','PLACEHOLDER'),N('Second Charge','+1 SLC charge (2 total).','PLACEHOLDER')],
+  merge:N('Vector Memory','An SLC cast within 3 s of the previous one costs 50% NVN.','PLACEHOLDER'),
   caps:[N('Chain Vector','An arrival that kills slices on to the nearest enemy within 300, up to 4 hops at 70% each, no extra NVN. One cast threads a pack.','NEW'),
         N('Phase Decoy','Each cast leaves a decoy at the start that draws enemy fire for 3 s, then detonates for 100% arrival damage. SLC becomes bait and a trap.','NEW')]},
 ];
 const UTIL=[
  {key:'DRF',label:'DRAFTING',angle:120,root:N('Possibility','+1 card choice.','KEPT'),
-  br:[[N('Revision','+1 reroll per run per rank.','KEPT',{},10),N('Second Look','Each reroll keeps one card of your choice.','NEW'),N('Steady Hand','The first reroll of each draft is free.','NEW'),N('Late Revision','+1 reroll for every 10 levels reached.','NEW')],
-      [N('Erasure','+1 banish per run per rank.','KEPT',{},10),N('Pruning','A banished card also removes its lower tiers.','NEW'),N('Clean Slate','+1 banish per boss kill.','NEW'),N('Lasting Erasure','Banishes last for the next 3 runs.','NEW')],
-      [N('Foresight','+10% weight toward higher rarities.','KEPT'),N('Guided Thought','Weapon affinity grows 35% per upgrade, cap 3×.','KEPT'),N('Consideration','One free redraw of one card per draft.','KEPT'),N('Insight','See the next draft’s first card one level early.','NEW')]],
+  br:[[N('Spare Draft','+1 reroll per run.','PLACEHOLDER',{},10),N('Locked Card','Lock one card so it stays through a reroll.','PLACEHOLDER'),N('Boss Bounty','+1 reroll per boss kill.','PLACEHOLDER'),N('Fresh Eyes','The first reroll of each draft is free.','PLACEHOLDER')],
+      [N('Veto','+1 banish per run.','PLACEHOLDER',{},10),N('Clean Pool','Banishing a card also removes its lower tiers.','PLACEHOLDER'),N('Elite Veto','+1 banish per 25 elite kills.','PLACEHOLDER'),N('Grudge','Banishes carry into the next run.','PLACEHOLDER')],
+      [N('Fortune','+10% weight toward higher rarities.','PLACEHOLDER'),N('Affinity','Cards for weapons you carry are 25% more likely.','PLACEHOLDER'),N('Wild Card','5% chance a draft deals a fourth card one rarity higher.','PLACEHOLDER'),N('Foresight','The draft screen shows the rarities of the next draft.','PLACEHOLDER')]],
   // Tyler, Nov 5: the Drafting capstone guarantees a weapon at run start (opening armory).
   merge:N('Opening Armory','Every run opens with a special selection: every weapon you do not already carry, all on one screen as Innate cards shrunk to fit. Take one and deploy with it. The first earned level-up draft then deals normally and offers no weapon you already own.','NEW')},
  {key:'SRV',label:'SURVIVAL',angle:90,root:N('Vital Frame','+10% max VIT.','KEPT',{vit:.10}),
-  br:[[N('Reinforced Frame','+10% max VIT.','KEPT',{vit:.10}),N('Plated Frame','+1 flat damage guard.','KEPT',{guard:1}),N('Glancing Impact','-10% hostile projectile damage.','KEPT'),N('Hardened Frame','+2 flat damage guard.','NEW',{guard:2})],
-      [N('Recovery Cycle','+0.25 VIT per second.','KEPT',{regen:.25}),N('Field Repair','+2 VIT per elite kill.','NEW'),N('Failsafe Shell','1 s immunity after damage, 30 s cooldown; +0.25 s per rank.','KEPT',{},5),N('Emergency Repair','Below 25% VIT, regeneration ×3.','NEW',{regen:.25})],
-      [N('Starting Reserve','Start with +10% of NVN capacity per rank.','KEPT',{nvnStart:.10},10),N('Passive Recovery','+0.1 NVN per second per rank.','KEPT',{nvnRegen:.1},5),N('Active Recovery','+5% NVN per pickup per rank.','KEPT',{},5),N('Deep Reserve','+10% NVN capacity.','NEW',{nvnCap:.10})]],
-  merge:N('Bulwark','-10% damage taken while above 75% VIT.','NEW')},
+  br:[[N('Thick Plating','+15% max VIT.','PLACEHOLDER',{vit:.15}),N('Ablative Layer','The first hit every 10 s deals 50% less.','PLACEHOLDER',{guard:1}),N('Deflector','−15% damage from hostile rounds.','PLACEHOLDER'),N('Last Stand','Below 30% VIT, −20% damage taken.','PLACEHOLDER',{guard:1})],
+      [N('Nanite Repair','+0.3 VIT per second.','PLACEHOLDER',{regen:.3}),N('Salvage','+1 VIT per 50 kills.','PLACEHOLDER',{regen:.1}),N('Combat Repair','Regeneration ×2 for 3 s after an elite kill.','PLACEHOLDER',{regen:.1}),N('Failsafe','1 s immunity after a hit above 25 damage; 30 s cooldown.','PLACEHOLDER')],
+      [N('Topped Tank','Start each run with +15% NVN.','PLACEHOLDER',{nvnStart:.15}),N('Trickle','+0.15 NVN per second.','PLACEHOLDER',{nvnRegen:.15}),N('Rich Pickups','+10% NVN per pickup.','PLACEHOLDER'),N('Deep Tank','+15% NVN capacity.','PLACEHOLDER',{nvnCap:.15})]],
+  merge:N('Iron Will','Taking damage restores 1 NVN per 10 VIT lost.','PLACEHOLDER')},
  {key:'COL',label:'COLLECTION',angle:60,root:N('Collection Reach','+10% EXP and NVN collection radius.','KEPT',{reach:.10}),
-  br:[[N('Assimilation Reserve','+5% EXP gain.','KEPT',{exp:.05}),N('Experience Reserve','+5% EXP gain.','KEPT',{exp:.05}),N('Condensed Crystals','EXP crystals merge from twice the distance.','NEW'),N('Harvest','Elites drop ×2 EXP.','NEW',{exp:.05})],
-      [N('Crystal Transit','+20% pickup travel speed.','KEPT'),N('Light Frame','+5% movement speed.','KEPT',{speed:.05}),N('Fleet Frame','+5% movement speed.','NEW',{speed:.05}),N('Long Reach','+15% collection radius.','NEW',{reach:.15})],
-      [N('Collection Pulse','Every 30 s, attract all EXP and NVN on the field.','KEPT'),N('Quick Pulse','Pulse interval −5 s.','NEW'),N('Charged Pulse','Each pulse also restores 5 NVN.','NEW'),N('Pulse Shock','Each pulse pushes nearby enemies back 80.','NEW')]],
-  merge:N('Arena Sweep','Once per minute, every pickup in the arena flies to you.','NEW')},
+  br:[[N('Keen Mind','+6% EXP gain.','PLACEHOLDER',{exp:.06}),N('Elite Harvest','Elites drop ×2 EXP.','PLACEHOLDER',{exp:.04}),N('Crystal Merge','EXP crystals merge from twice the distance.','PLACEHOLDER'),N('Momentum','+1% EXP per minute alive, up to +15%.','PLACEHOLDER',{exp:.05})],
+      [N('Light Step','+5% movement speed.','PLACEHOLDER',{speed:.05}),N('Level Sprint','+15% movement speed for 2 s after a level-up.','PLACEHOLDER',{speed:.02}),N('Slipstream','+20% pickup travel speed.','PLACEHOLDER'),N('Wide Reach','+15% collection radius.','PLACEHOLDER',{reach:.15})],
+      [N('Tractor Pulse','Every 30 s, pull every pickup within 600.','PLACEHOLDER'),N('Wide Pulse','The pulse reaches the whole screen.','PLACEHOLDER'),N('Rhythm','Pulse interval −5 s.','PLACEHOLDER'),N('Shock Pulse','The pulse pushes nearby enemies back 80.','PLACEHOLDER')]],
+  merge:N('Windfall','Every 1,000th kill drops a cache: 25 NVN and one level of EXP.','PLACEHOLDER')},
 ];
 const FINAL=N('Second Wind','Once per run, lethal damage leaves 1 VIT and 2 s of immunity. Needs all three utility merges.','BUILT');
 const WEAPON_NAMES={BMR:'Block Materiel Rifle',SLC:'Slice',SWP:'Micro-missile artillery',NAM:'Nevenium Arc Bomb',DRN:'Drone Array',CLR:'Concurrent Limit Removal',DAB:'Directed Antimatter Blast'};

@@ -513,7 +513,7 @@ Replaces the T24 tabbed pyramids once approved (build: T30). Preview: Node Previ
 | Utility | Second Wind (final merge, no pair) | — |
 | Drafting | Opening Armory: a run-start selection of every weapon not carried (Innate faces, shrunk to fit one screen); take one | — |
 
-Filler nodes (branches and merges) reuse the T24 roster where it fits; the full list is in the preview's node table. DAB's nodes follow T18 (D3): long-range, wide, massive damage, passes through NVN shields.
+Filler nodes (branches and merges): **[PLACEHOLDER — Nov 7, D43]** Tyler asked for entirely new designs instead of the T24 roster (the T29 sizes leave no slot for 28 T24 nodes). Node Previewer v7 holds 94 new placeholder nodes (56 weapon branch/merge nodes, 36 utility branch nodes, the Survival and Collection merges), tagged PLACEHOLDER; every name, effect and number waits for Tyler's per-node feedback. Roots, capstones, Opening Armory and Second Wind are unchanged. DAB's nodes follow T18 (D3): long-range, wide, massive damage, passes through NVN shields.
 
 ## 10. World and Needles [BUILT]
 ### The Enclosing Machine
