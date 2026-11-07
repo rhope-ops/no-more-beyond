@@ -18,7 +18,7 @@ Card Editor https://claude.ai/artifact/JkGapn3T6BUoDoqzxrJjzn (db `cards`) · Vi
 - "sync cards" → `.claude/skills/sync-cards/SKILL.md`
 - "sync visuals" → `.claude/skills/sync-visuals/SKILL.md`
 - deploy → `.claude/skills/deploy/SKILL.md`
-- delegating to GPT or the cloud lane → `.claude/skills/write-brief/SKILL.md`
+- delegating to a Sonnet worker, the cloud lane or GPT → `.claude/skills/write-brief/SKILL.md`; rules in `AGENTS.md` "Delegation"; worker definition `.claude/agents/nmb-worker.md`
 - reviewing or merging another agent's branch → `.claude/skills/review-merge/SKILL.md`
 
 ## Constraints

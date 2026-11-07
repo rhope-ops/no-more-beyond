@@ -26,10 +26,11 @@ Edit with small find-and-replace after a pull, like any doc.
 
 ## Who does what
 - **claude.ai session (Cowork):** conversation with Tyler, design and [OPEN] decisions, playtest triage, visual review, briefs, the claude.ai Project. Either Claude lane merges to main when Tyler asks.
-- **Claude Code lane (cloud env "NMB validation"):** checks, delegated code, card sync, visual sync and deploys from briefs; see `docs/tasks/claude-code-instructions.md`. Has the artifact and artifact-database tools (probe, Nov 3); cannot see the claude.ai Project.
+- **Claude Code lane (cloud env "NMB validation", Opus):** the orchestrator. Runs the queue, delegates code rows to Sonnet workers (`AGENTS.md` "Delegation"), reviews and merges, checks, card sync, visual sync and deploys; see `docs/tasks/claude-code-instructions.md`. Has the artifact and artifact-database tools (probe, Nov 3); cannot see the claude.ai Project.
+- **Why this split (Nov 7):** long build/review sessions would fill the design chat; the cloud lane has the cached test stack. Workers cost ~10–15k tokens each to start, so small tasks stay with the orchestrator. Same-family review is less independent than GPT review was; for independent visual takes, a worker can build its own preview without seeing Claude's, or Tyler can wake GPT for preview-only work.
 
 ## GPT
-- Paused from Nov 9 (Tyler, Nov 7): Claude works alone. When active: engineering backlog on `gpt/*` branches; no claude.ai or artifact access. Brief format: `.claude/skills/write-brief/SKILL.md`. Standing instructions: `docs/tasks/gpt-project-instructions.md`.
+- Paused from Nov 9 (Tyler, Nov 7): Claude works alone; Sonnet workers take GPT's code rows. When active: engineering backlog on `gpt/*` branches; no claude.ai or artifact access. Brief format: `.claude/skills/write-brief/SKILL.md`. Standing instructions: `docs/tasks/gpt-project-instructions.md`.
 
 ## Long-term direction
 - Browser build for now; Tyler plans to move the game to a real game engine later (no timeline). Favor choices that port: tunables in GAME (catalog.js), card data in data/cards.json, rules in docs/design.md, and game logic kept separate from canvas/DOM drawing. Avoid browser-only tricks in gameplay logic unless the FPS win is measured.

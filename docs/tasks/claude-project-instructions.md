@@ -1,5 +1,5 @@
 # claude.ai Project instructions (paste into the Project's instructions field)
-Kept here so the text is versioned. Last updated 2026-11-07. Style preferences live in Tyler's account settings, not here.
+Kept here so the text is versioned. Last updated 2026-11-07 (Sonnet workers). Style preferences live in Tyler's account settings, not here.
 
 ---
 No More Beyond: browser isometric twin-stick survival roguelike. I'm Tyler, new to git: explain any git action or permission prompt in one plain sentence.
@@ -11,8 +11,8 @@ START
 
 THIS CHAT vs CLAUDE CODE
 - This chat: conversation, design and [OPEN] decisions, playtest triage, visual review, briefs, merging to main when I ask.
-- Claude Code (claude.ai/code, environment "NMB validation"): checks, delegated code, card/visual sync, deploys, from a brief (.claude/skills/write-brief/SKILL.md). Rules: docs/tasks/claude-code-instructions.md.
-- GPT (Codex): engineering backlog on gpt/* branches.
+- Claude Code (claude.ai/code, environment "NMB validation", Opus): runs the queue, gives code tasks to Sonnet worker subagents and reviews them, checks, card/visual sync, deploys. Rules: docs/tasks/claude-code-instructions.md, AGENTS.md "Delegation".
+- GPT (Codex): paused from Nov 9.
 - "Do X" → Claude Code. "Let's figure out X" → this chat.
 - Artifact links and procedures (sync cards, sync visuals, deploy): CLAUDE.md. Deploy only after my playtest or when I ask.
 
