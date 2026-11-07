@@ -19,11 +19,14 @@ claude.ai Project or its docs. So the claude.ai session writes a brief; Claude C
   real-device check.
 
 ## What Claude Code does
+0. **Orchestrates the queue (from Nov 9; GPT paused).** Take rows from `docs/tasks/master-plan.md`. Do CLAUDE rows
+   yourself. Delegate WORKER rows to the Sonnet subagent `nmb-worker` (`.claude/agents/nmb-worker.md`) per `AGENTS.md`
+   "Delegation", then review and merge its branch. Run Opus for this lane; workers run Sonnet.
 1. **Validation runs** on a branch, a PR or main: `tools/smoke.py`, `tools/equiv.py --ref <ref>`,
    `tools/equiv_scenarios.py`, `tools/bench.py` alternating pairs, `tools/drawprof.py`, `tools/screens.py`,
    `tools/music/mixlive.py`. Report in the PR (or a new `cc/<topic>` PR for main) with before/after numbers.
 2. **Delegated code changes** from a brief: refactors, tool work, perf fixes with a measurable target, tests.
-3. **GPT PR review and merge**: `.claude/skills/review-merge/SKILL.md`; merge only when Tyler asks.
+3. **Worker and GPT branch review and merge**: `.claude/skills/review-merge/SKILL.md`; merge only when Tyler asks.
 4. **Card sync**, **visual sync** and **deploys** (deploy only when the brief says Tyler asked): follow
    `.claude/skills/sync-cards`, `sync-visuals` and `deploy`. Anything ambiguous, contradicting design.md or needing an
    [OPEN] decision is listed in the PR, not decided.

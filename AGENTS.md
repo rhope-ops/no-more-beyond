@@ -10,14 +10,24 @@ On 2026-10-30 a force-push rewrote `main` after a bad merge. GitHub now blocks f
 
 ## Who pushes where
 - **Claude** (claude.ai or Claude Code) merges to `main` when Tyler asks: review, run the checks, merge with a merge commit. Otherwise Claude works on its own branch and opens a PR.
+- **Sonnet workers** push only their own `cc/<topic>` branch; the orchestrator reviews and merges.
 - **GPT (Codex)** never pushes to `main`. It works on `gpt/<topic>` branches; Claude reviews and merges.
 - If you need a change in another lane's files, write the need in your brief or PR instead of making it.
 
 | Lane | Owner | Files |
 |---|---|---|
 | Design, art, audio, cards, deploy | Claude | `docs/design.md`, `docs/art-style.md`, `previews/**`, `neon-art.js`, `siege-art.js`, `card-art.js`, `hud-ring.js` art, terrain bakes, `GAME.art`/`palette`/`music`/`sfx`/`version` in `catalog.js`, `system-music.js`, `system-sfx.js`, `audio/**`, `data/music/**`, `tools/music/**`, `data/cards.json`, `editor-copy.js`, `card-copy.js`, `tools/sync_cards.py` |
-| Validation, delegated code, syncs, deploys from briefs | Claude Code (cloud, env "NMB validation") | What its brief allows; see `docs/tasks/claude-code-instructions.md` |
-| Engineering backlog | GPT (Codex) | Everything else, per `docs/tasks/gpt-engineering-backlog.md`; environment in `docs/tasks/gpt-environment.md` |
+| Orchestrator: queue, review/merge, checks, syncs, deploys | Claude Code (cloud, env "NMB validation", Opus) | Everything not in the design lane; see `docs/tasks/claude-code-instructions.md` |
+| Worker: one delegated code task | Sonnet subagent `.claude/agents/nmb-worker.md`, started by the orchestrator | Only what its brief allows, on its own `cc/<topic>` branch |
+| Engineering backlog (paused from Nov 9) | GPT (Codex) | When active: per `docs/tasks/gpt-engineering-backlog.md`; environment in `docs/tasks/gpt-environment.md` |
+
+### Delegation (Tyler, Nov 7)
+The orchestrator may start `nmb-worker` subagents without asking, for `WORKER` rows in the master plan.
+- Delegate a task only if it takes over ~30 min and has allowed files and measurable done criteria. Do smaller tasks yourself (a worker spends ~10–15k tokens reading rules before it starts).
+- Keep for the orchestrator: merges and conflict choices, design/[OPEN] work, artifacts (Card Editor, Tuner, Music Desk, deploys), `GAME.version`, card data, perf/bench runs.
+- Give the brief in the subagent prompt (write-brief format); a file under `docs/tasks/` only for multi-session tasks. Start each worker with `isolation: "worktree"`.
+- One worker at a time by default. Two may run only when their allowed files do not overlap (`catalog.js` and `index.html` count as overlap). The workspace has 2 cores: browser checks run one at a time, and bench runs only when no worker is active.
+- Review every worker branch with `.claude/skills/review-merge/SKILL.md` before merging; the worker does not grade its own work. Log per delegated task in the master plan: first-attempt check pass, review findings by severity.
 
 Only Claude can touch claude.ai artifacts (Card Editor, Visual Tuner, Music Desk, game deploys). Finished lanes: `docs/handoff-history.md`.
 
@@ -72,5 +82,5 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 - Deploy = republish the game artifact; only Claude can (`.claude/skills/deploy/SKILL.md`).
 
 ## Current task
-**From Nov 9: Claude works alone; GPT is paused** (Tyler, Nov 7). First job: T35, review `gpt/interim` (GPT's T12–T14 integration, T36) into main with `.claude/skills/review-merge/SKILL.md`. Expect doc conflicts in AGENTS.md, CODEMAP.md (load order now lives in `docs/load-order.md`: rerun `tools/codemap.py`) and docs/code-review.md (keep main's version); check its evidence files against the 500 KB limit. Then relabel GPT, GPT-OK and CC rows in `docs/tasks/master-plan.md` as CLAUDE and drop the "Interim mode" section.
+**From Nov 9: Claude works alone; GPT is paused** (Tyler, Nov 7). First job: T35, review `gpt/interim` (GPT's T12–T14 integration, T36) into main with `.claude/skills/review-merge/SKILL.md`. Expect doc conflicts in AGENTS.md, CODEMAP.md (load order now lives in `docs/load-order.md`: rerun `tools/codemap.py`) and docs/code-review.md (keep main's version); check its evidence files against the 500 KB limit. Then in `docs/tasks/master-plan.md`: relabel GPT and GPT-OK code rows as WORKER, CC rows as CLAUDE, update its Lanes table, drop "Interim mode". Then pilot delegation (AGENTS.md "Delegation") on T31 with one `nmb-worker`; log first-attempt check pass and review findings.
 **2026-11-07 (Claude Code):** instruction restructure, check tooling (`tools/check.py`, CI workflow, smoke invariants, `sync_cards.py --writeback`, `decisions.py`), 22 finished briefs → `docs/tasks/archive/`, code-review checklist → history, generated load order → `docs/load-order.md`, artifact links in CLAUDE.md, review-merge skill. T28 done: SWP, DSH, DRN (O-41–44) approved values copied into design.md §6 and the O-42/43/44 register rows; alert #42 notes DISABLED: SLC. Waiting on Tyler: make the CI check required on `main`; install the session hook + permissions (`docs/setup/README.md`; agents are blocked from writing .claude settings).
