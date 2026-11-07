@@ -1,6 +1,6 @@
 /* Gameplay registry: stable IDs/nicknames and tunable counts for rapid iteration. */
 const GAME = {
-  version: 56,
+  version: 57,
   weaponLabels:{BLK:'BMR'}, // player-facing names where an internal key differs (BMR = Block Materiel Rifle; internal id stays BLK until a save migration)
   // Tactical Neon HUD (hud-ring.js; docs/art-style.md §5a/§5b). Ring angles are ground degrees; R/w in ground units at ring.zoom (fixed on screen at every camera zoom).
   // The OVR bubble radius = bubbleRatio x the ring's on-screen radius, centred on the ring (art-style §9a: 66 vs 44).
