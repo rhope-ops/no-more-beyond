@@ -60,11 +60,9 @@ async function auditCards(cards) {
   if(card.automation){
    extra['SOURCE DAMAGE']=0;
    if(autoEnabled(k)&&k==='DRN'){
-    enemies.length=0;targetRing(1);droneAge=1;droneAngle=0;const e=enemies[0],radius=wallRadius();
-    Object.assign(e,{x:p.x+radius,y:p.y});markGridDirty(e);rebuildEnemyGrid();
-    const manual=record('damageEnemy',()=>designDroneDamage(.1,false))[0]?.[1];
-    const a=-time*2.5;Object.assign(e,{x:p.x+Math.cos(a)*radius*.55,y:p.y+Math.sin(a)*radius*.55});markGridDirty(e);rebuildEnemyGrid();
-    const micro=record('damageEnemy',()=>designDroneDamage(.1,true))[0]?.[1];extra['SOURCE DAMAGE']=manual&&micro?micro/manual*100:null;
+    enemies.length=0;targetRing(1);droneLife=4;droneAge=1;const e=enemies[0],n=droneVertices();
+    Object.assign(e,{x:(drnVx[0]+drnVx[1])/2,y:(drnVy[0]+drnVy[1])/2,drnSeenStep:-9});markGridDirty(e);rebuildEnemyGrid();
+    const hit=record('damageEnemy',()=>dronePerimeterDamage(.1))[0]?.[1];extra['PERIMETER HIT']=hit??null;extra['SOURCE DAMAGE']=0; // the micro ring is deprecated Automation; the perimeter path replaces it
    }
   }
   if(card.mythic){extra['DAMAGE']=p[ringPower[k]];if(k==='NAM'){

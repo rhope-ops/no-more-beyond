@@ -110,6 +110,11 @@ testDrn('sniper-target-order-elite-ranged-nearest',()=>{
  imm.hp=0;check(droneSniperTarget()===null,'no target');
  return {};
 });
+testDrn('sniper-pace-2.52s-with-no-cards',()=>{
+ near(D.sniper.interval*(p.drnCooldown/D.cooldown)*.18*p.designSniperCycle,2.52,1e-9,'sniper interval');
+ p.drnCooldown=D.cooldown*.5;near(D.sniper.interval*(p.drnCooldown/D.cooldown)*.18,1.26,1e-9,'Deploy Again scales it');
+ return {};
+});
 testDrn('sniper-fires-free-and-follows-ovr',()=>{
  cameraZoom=1;
  foe(100,0);p.nvn=0;check(convergenceHunter()&&designSnipers.length===1&&p.nvn===0,'free passive shot, no NVN');

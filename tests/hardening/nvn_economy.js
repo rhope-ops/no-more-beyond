@@ -21,7 +21,7 @@ testEconomy('guaranteed-reserves-and-unchanged-costs',()=>{
  let total=0;for(const flags of [{elite:true},{prime:true},{bossKind:0},{indivisible:true},{type:3},{type:6},{linked:true}]){
   const e=dropUnit(123,0,flags);responseInitEnemy(e);if(flags.linked)e.response.link={};const value=e.response.internalNVN+e.response.externalNVN+e.response.linkNVN;total+=value;nvnDrop(e);
  }nearValue(nvnLoot[0].value,total,'guaranteed reserve');
- check(JSON.stringify(NVN.costs)===JSON.stringify({SLC:30,CLR:50,NAM:75,SWP:25,OVR:100}),'cost changed');return total;
+ check(JSON.stringify(NVN.costs)===JSON.stringify({SLC:30,CLR:50,NAM:75,SWP:25,DRN:20,OVR:100}),'cost changed');return total;
 });
 testEconomy('remaining-external-and-link-fuel-drops-once-after-siphoning',()=>{
  const e=dropUnit(123,0,{elite:true});responseInitEnemy(e);e.response.link={};e.response.internalNVN=.2;e.response.externalNVN=1.25;e.response.linkNVN=.75;

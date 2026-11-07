@@ -115,7 +115,7 @@ const GAME = {
      dps:140,enhancedDps:280,hitInterval:.1,slow:.25, // damage per second while a link touches an enemy (before shared scaling); per-enemy hit interval; enhanced slow while touching
      drain:4,searchPad:60,slowStepLimit:4, // enhanced NVN per simulation second (activation = nevenite.costs.DRN); grid search padding; largest step (in speed x dt) the slow may undo
      sniper:{range:1.7,speed:1000,maxLife:1.5,lifePad:50,damage:5,orbit:28,spin:.5, // passive sniper shots from the idle drones
-      }, // sniper pace stays in design.js: max(0.35, 0.18 x p.drnCooldown x Quick Shot/Rapid Acquisition); PROVISIONAL D30a, see the T31 report
+      interval:14}, // sniper pace (design.js): max(0.35, 0.18 x interval x p.drnCooldown/cooldown x Quick Shot/Rapid Acquisition) = 2.52 s with no cards; the old cooldown base keeps the pre-T31 pace
      intercept:{pad:6,reflect:{speed:460,life:1.5,limit:1800}}, // enhanced links destroy ordinary rounds; Diffraction rank 2 reflects them
      convergentOrbit:{damage:.35,life:.3}, // PROVISIONAL D30b: closing pulse = one hit interval of perimeter damage x 35%
      fireDuration:3},
