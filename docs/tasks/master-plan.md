@@ -27,30 +27,35 @@ Prompt (GPT, only if Tyler wakes it): > No More Beyond: read AGENTS.md, CLAUDE.m
 | T06 | Shift+B per T05 layer flag + one Chrome trace on v55; paste results | TYLER | – | TODO |
 | T33 | Playtest [T36 NMB Site](https://no-more-beyond.saeraneth.chatgpt.site) (game v56 + T12 NVN economy, T13 spawn curve, T14 Torrents, T25c NVN roots, T26 Echo income); note anything off | TYLER | – | TODO |
 | T36 | Integrate T12, T13, T14 into `gpt/interim` in that order (merge commits). Resolve conflicts keeping both sides: T25b node effects (Reserve N1–N3 NVN gains, capstones) and T12's 0.5 NVN / p 0.25 / 10 s pickups. Note: T13's spawn clock lowers kills before 5:00, so rerun `tools/balance_sim.py --curve --seconds 480 --seeds 11 --immortal --slc --movement loot --policy focused` and `tools/echo_income.py` and log the Echo change (the T26 income is time-led, so expect under 10%). Checks per task brief + smoke | GPT | – | DONE a210a05 |
-| T07 | Zoom aliasing (mipmapped atlas): merge `gpt/interim` into `gpt/T07-atlas-mipmaps` (91 behind), rerun its checks, merge into `gpt/interim` if smoke PASS; native GPU gate stays for Tyler's Shift+B | WORKER | – | TODO |
+| T07 | Zoom aliasing (mipmapped atlas): merge `gpt/interim` into `gpt/T07-atlas-mipmaps` (91 behind), rerun its checks, merge into `gpt/interim` if smoke PASS; native GPU gate stays for Tyler's Shift+B. Nov 7 (Tyler): orchestrator merges main into it, checks + bench, merges to main if PASS | CLAUDE | – | TODO |
 | T30 | Node field build (phased brief: `docs/tasks/cc-t30-node-field.md`, T30a data/saves → T30b screen → T30c capstone switch → T34) (spec = T29 proposal, design.md §9 "T29 node field", Node Previewer https://claude.ai/artifact/NGzBxqkgAiwQsjdjpx1Cqn): replace the tabbed pyramids (`design.js`, `pyramid-data.js`, `menus.css` §7) and the v56 stop-gap (`node-field.html`, built by `tools/node_field.py`, opened by the Skills button `#skills-field`; delete all three and its AGENTS.md tools row when the real screen ships) with the T29 field exactly as the Node Previewer shows it (`previews/node-previewer.html`; same layout, constellation stars, root-only labels, zoom/pan/tilt, hover/purchase/keystone sounds, idle arena drawn by `NEON`/`NMBHUD`); tree data from the previewer's TREES/UTIL; full-refund migration (D19 rule, schema 34 → 35); capstone switching from the pause menu (D26b proposal); Opening Armory (T34). Pool and bound the arena; profile the screen with `tools/bench.py`-style timing (it is a menu, but must hold 144 Hz). Node effects: keep every T24 effect whose node survives; new nodes without an effect are listed EFFECT PENDING in the inspector | WORKER | – | WAIT-TYLER (D43 per-node feedback; then rebase T30a data on the approved nodes: `cc/t30a-field-data` `56ae6d4`; deploy T30a+T30b together) |
 | T34 | Opening Armory (Drafting capstone, design.md §9 T29): run-start selection of every weapon not carried, Innate face, cards shrunk to fit one screen; first earned level-up draft excludes owned weapons. Default for D26g: weapons only, DAB only once its root is owned | WORKER | T30 | TODO |
 | T28 | SWP canonical copy: write the values Tyler approved in `docs/tasks/t27-swp-missiles.md` into design.md §3/§6 SWP (copy only, no new values); list held SWP card offers for T22 | CLAUDE | – | DONE (Nov 7, Claude Code; see AGENTS.md history) |
 | T31 | DRN rebuild (D24e): sniper + linked triangle perimeter (design.md §6 DRN, O-44 values), replacing the legacy laser orbit; DRN root (20 NVN + 4 NVN/s) and Low Drain land with it | WORKER | – | DONE 9b5f13d (main; v58) |
-| T18 | DAB spec: design.md §6 entry with activation, values relative to CLR/SWP, shield rule (D3) | DESIGN | – | WAIT-TYLER (proposal in design.md §6 "DAB", D30a–g) |
-| T19 | DAB build (`weapon-dab.js`), pooled + profiled | WORKER | T18 | TODO |
-| T21 | Values/curves for [APPROVED] mechanics without numbers; split into WORKER rows | DESIGN | – | WAIT-TYLER (`docs/tasks/t21-values.md`, D32–D41; rows T40–T49 build the defaults as PROVISIONAL) |
+| T18 | DAB spec: design.md §6 entry with activation, values relative to CLR/SWP, shield rule (D3) | DESIGN | – | DONE (Tyler approved D30 Nov 7; design.md §6 DAB) |
+| T19 | DAB build (`weapon-dab.js`), pooled + profiled; after T30 (Tyler, Nov 7) | WORKER | T18, T30 | TODO |
+| T21 | Values/curves for [APPROVED] mechanics without numbers; split into WORKER rows | DESIGN | – | DONE (Tyler answered D32–D41 Nov 7, design.md; values stay open to review after each build) |
 | T22 | Card review + missing Legendary/Mythic/Omniversal cards in the Card Editor; sync | CLAUDE | T21 | TODO |
 | T32 | First run DSH-only (D24b): DSH for the first run, SLC root from the post-run screen; ships with the opening cinematic | CLAUDE | opening cinematic | TODO |
 | T35 | Interim review: `gpt/interim` → main (smoke, equiv_scenarios vs main, bench pairs), merge, deploy v57 | CLAUDE | – | DONE (merge on main, `docs/audit/t35-review.md`) |
-| T37 | NAM fuel economy: after T12, one enhanced NAM (75 NVN) needs ≈ 400–600 collected ordinary kills; Tyler reports NAM "stops pulling after wave 1". Answer D29, then apply | DESIGN | – | WAIT-TYLER |
+| T37 | NAM fuel economy: after T12, one enhanced NAM (75 NVN) needs ≈ 400–600 collected ordinary kills; Tyler reports NAM "stops pulling after wave 1". Nov 7: no fallback; retune NVN income so one NAM ≈ 150–200 kills. Drop-rate table measured (Log); Tyler picks the rate, then apply | DESIGN | – | WAIT-TYLER (drop-rate pick) |
 | T38 | Difficulty follow-up: playtest D28 (enemy HP on the spawn clock); if still too tanky, choose from D28 options | TYLER | T35 | TODO |
 | T39 | design.md build tags match code (Nov 7 audit): §3 header and SWP row, §6 SWP "Active targeting", §6 NAM header | CLAUDE | – | DONE (work/nov7) |
 | T40 | SLC arrival: displace movable enemies, validate the destination (terrain, Needles, immune enemies), Interdict refusal + `DISABLED: SLC` (§6 SLC; D32) | WORKER | – | TODO |
 | T41 | NAM conformity: siphon external NVN only (Nov 2 correction), no explosion-scale cap (`GAME.response.nam.maxExplosionScale` 2.5; D33), one core per cast unless a Mythic grants more; `namCasts` card list for T22. Coordinate with T37 (NAM fuel, D29) | WORKER | T37 | TODO |
 | T42 | CLR revision: falloff per obstructing enemy (50%-obscured rule), Needles block CLR + preview, shield 100% unless reduced (§6 CLR; D34) | WORKER | – | TODO |
 | T43 | BMR tight fan + the fan-widening milestone (§6 BMR; D35) | WORKER | – | TODO |
-| T44 | SWP passive interception (counter pool, amber → green, profile O-45), `OUT-OF-BOUNDS` label, elite delayed second barrage, pocket rule behind a GAME flag (O-50), `docs/audit/artillery-matrix.md` (D36) | WORKER | – | WAIT-TYLER (O-45 pool and card unlock) |
+| T44 | SWP passive interception (counter pool, amber → green, profile O-45), `OUT-OF-BOUNDS` label, elite delayed second barrage, pocket rule behind a GAME flag (O-50), `docs/audit/artillery-matrix.md` (D36: ≥ 3 counters, 6 s recovery, no card: comes with SWP) | WORKER | – | TODO |
 | T45 | Aim controls (§3): NAM Q enters aim / LMB confirms / RMB cancels / releasing Q does nothing; BMR resumes after aim if LMB held; CLR charge moves in real time (D37); no movement in other aims; input-sequence tests | WORKER | – | TODO |
-| T46 | OVR redesign (§7): C(t)=10−2.5t floor 5 s from the end, press again to end early, displacement around Needles (D38), Indivisible immune | WORKER | T45 | TODO |
+| T46 | OVR redesign (§7): C(t)=10−2.5t floor 5 s from the end, press again to end early, Needles not displaced; a Needle inside the bubble stops spawning (D38, Nov 7), Indivisible immune | WORKER | T45 | TODO |
 | T47 | Enemy data layer (§11): external NVN reserve by spawn tier (D39), `e.response.tier`, `nvnShield`/`nvnShieldMax`, atlas per-instance rank scale + tier attribute (bench) | WORKER | T41 (`system-response.js`) | TODO |
 | T48 | New families: Stalker, Monolith, Vector dodge, Lancer bursts/beam (D40); Rampart body-block waits on O-40 | WORKER | T47 | TODO |
 | T49 | Hierarch rebuild (O-48/49, D41), aura links, intelligence probability model; alerts (stable ids, serial queue, `DELEGATION: NULL`, swarm copy); Indivisible deadline at every intelligence level | WORKER | T47 | TODO |
+
+| T50 | DRN OVR gaps (D41 answer Nov 7): sniper stops during OVR, drones collapse onto the player as OVR starts (§6 DRN, §7) | CLAUDE | – | TODO |
+| T51 | Zero starting NVN now (D31 answer Nov 7): `GAME.nevenite.starting` 0, smoke/fixtures updated | CLAUDE | T37 | TODO |
+| T52 | Baseline round tests (Tyler, Nov 7, Q33): scripted runs at several real upgrade states (no nodes, roots, half tree, full tree; card loadouts), report round length, kills, average damage per weapon; basis for node strength, NVN shields (D39b) and difficulty | WORKER | T30 | TODO |
+| T53 | First-run tutorial (Q13, Nov 7): first run ends with exactly the Echoes for the SLC root + BMR root; those two first, then the rest unlocks; SLC root no longer granted (D24b) | CLAUDE | T32, T30 | TODO |
 
 ## Branches (Nov 5)
 
@@ -65,6 +70,7 @@ Prompt (GPT, only if Tyler wakes it): > No More Beyond: read AGENTS.md, CLAUDE.m
 ## Decisions for Tyler
 
 Each has a provisional default already built or listed; changing one is a small edit.
+- **Answered Nov 7 (Tyler, 41 questions):** written into design.md (lines tagged "[APPROVED — Tyler, Nov 7]"). Queue owner: the chat Tyler works in orchestrates and delegates by complexity per the repo docs. Still open from this batch: D29 drop rate (T37, measured table in Log), D43 per-node feedback, D26f vs D27 cost check (×1.0 gives the first capstone in ~6 runs, under the 8–12 target).
 - **D6–D10** (Nov 4, spawn curve / Torrents / artillery range / NVN drop / retreat speed): defaults in design.md §2 "Normal difficulty", now built by T12–T14; confirm after the T33 playtest.
 - **D26b** capstone switching in game: pause menu (default), hotkey + 5 s lock, or between runs only.
 - **D26c** own both capstones of a tree and switch freely (default) vs buying the second refunds the first.
