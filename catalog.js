@@ -62,7 +62,7 @@ const GAME = {
    // pay 1 per 20,000 and at most echoKillCap per run. A run to 8:00 banks 14-21, a 15:00 victory 36-41 (tools/echo_income.py, docs/audit/t26).
    nick:'Echoes',startingCurrency:3,targetLevel:100,bankHotkey:'C',firstLegendary:240,firstMythic:480,initialXp:12,killsPerEcho:20000,echoKillCap:8,secondsPerEcho:36,victoryBonus:8,historyLimit:50,mutationHistoryLimit:100,legacyEchoBonus:{memory:.1,salvage:.2},skillRanks:1,skillNodes:107,skillClusters:7,treeSchema:34},
   // Permanent-node gains, one per node id (T25; design.md Appendix A "T24 roster"). Merged nodes hold the summed legacy value.
-  // T25b: every branch node is wired. NVN roots (D24): permanentNodes.roots; DRN's root waits for the DRN rebuild. Capstone, Scorch Trace and Second Wind values are in permanentNodes.effects.
+  // T25b: every branch node is wired. NVN roots (D24): permanentNodes.roots. Capstone, Scorch Trace and Second Wind values are in permanentNodes.effects.
   permanentNodes:{gains:{
     blkDenseRounds:.15,blkBroadRounds:.25,blkImpactMass:.15,blkCycleRate:.05,blkPiercingThought:1,blkRapidCycling:.05,blkLongBarrel:.15,blkMuzzleEnergy:.15,blkThroughput:.10,blkExtendedBallistics:.20,
     slcArrivalForce:.15,slcBlastEnvelope:.20,slcCuttingEdge:.35,slcTerminalForce:.35,slcLongVector:.10,slcWiderCut:.10,slcFarReach:.15,slcQuickRecovery:.05,slcRecoveryRate:.05,
@@ -97,6 +97,7 @@ const GAME = {
     slcActivation:{granted:true,firstRunDash:false}, // D24b: SLC root granted to every save until the opening/first-run DSH ships; flip firstRunDash with it
     swpActivation:{damage:2,blast:18}, // D24c / T27: x2 missile damage, blast 18 (base 12); Blast Shaping and Support Yield apply on top
     namActivation:{}, // D24d: base form (throw, delay, explosion; no pull or siphon) is free; enhanced = siphon form at GAME.nevenite.costs.NAM
+    drnActivation:{}, // D24e / T31: enhanced perimeter = toggled, GAME.nevenite.costs.DRN activation + GAME.abilities.drone.drain per second, 280 DPS + slow, destroys ordinary rounds
     clrActivation:{nvnFirst:1,nvnStep:.25,limit:48} // D24g: destroys external NVN; 100% on the first enemy in the sector, -25 points per successive enemy (cards later lower the step to 5% / 0%)
   },utility:{
     glancingImpactFactor:.9, // utilityGlancingImpact
@@ -107,14 +108,16 @@ const GAME = {
   }},
   rarityNicks:['Common','Uncommon','Rare','Epic','Legendary','Mythic'],
   abilities: {
-    drone:{name:'DRN',nick:'DRN',range:190,width:5,damage:42,cooldown:14,duration:5,
-     wall:{max:210,range:.62,grow:.4}, // orbit radius = min(max, range x DRN range), grows in over 0.4 s
-     orbitPeriod:2,tick:.05,damageRate:5,ringStep:.32,mythicRings:3,drawLimit:24, // one orbit per period; orbit damage = damage x damageRate per second
-     hit:{pad:8,arc:.15,arcMinRadius:30,searchScale:1.65,searchPad:60}, // laser hit test around each orbit ring
-     micro:{radius:.55,damage:.5,spin:2.5,tick:.08,drawScale:.62}, // automated inner orbit
-     sniper:{range:1.7,speed:1000,maxLife:1.5,lifePad:50,damage:5,orbit:28,spin:.5}, // hunter shots from the idle drones
-     intercept:{pad:6,mythicRadius:1.64,nullTime:.25,reflect:{speed:460,life:1.5,autoDamage:.5,limit:1800}}, // shield rank 2 reflects
-     convergentOrbit:{damage:.35,life:.3}, // Convergent Orbit node: closing ring when the orbit ends
+    // DRN Drone Array (T31; design.md section 6, O-44 values). Perimeter = closed polygon of `drones` drones on a circle of `radius`.
+    drone:{name:'DRN',nick:'DRN',range:190,width:5,damage:42, // range = sniper search base, width = link half-width, damage = card-scaling reference (p.drnDamage / damage)
+     cooldown:10,duration:5,shutdownCooldown:1, // conventional: 5 s up, 10 s recharge from the end. Enhanced: 1 s after shutdown
+     drones:3,radius:150,grow:.4,angle:-Math.PI/2,drawLimit:24, // base drone count and circle radius; grow-in seconds; polygon rotation (fixed, no tracking lag); count cap
+     dps:140,enhancedDps:280,hitInterval:.1,slow:.25, // damage per second while a link touches an enemy (before shared scaling); per-enemy hit interval; enhanced slow while touching
+     drain:4,searchPad:60,slowStepLimit:4, // enhanced NVN per simulation second (activation = nevenite.costs.DRN); grid search padding; largest step (in speed x dt) the slow may undo
+     sniper:{range:1.7,speed:1000,maxLife:1.5,lifePad:50,damage:5,orbit:28,spin:.5, // passive sniper shots from the idle drones
+      interval:14}, // sniper pace (design.js): max(0.35, 0.18 x interval x p.drnCooldown/cooldown x Quick Shot/Rapid Acquisition) = 2.52 s with no cards; the old cooldown base keeps the pre-T31 pace
+     intercept:{pad:6,reflect:{speed:460,life:1.5,limit:1800}}, // enhanced links destroy ordinary rounds; Diffraction rank 2 reflects them
+     convergentOrbit:{damage:.35,life:.3}, // PROVISIONAL D42b: closing pulse = one hit interval of perimeter damage x 35%
      fireDuration:3},
     block: {name:'BLK',nick:'BLK',damage:32,interval:.085,projectiles:1,
      speed:720,life:.65,maxVolley:16,widthScale:.45,maxWidth:2.5,spreadPerRound:.055,maxSpread:.5, // volley shape
@@ -175,7 +178,7 @@ const GAME = {
   upgradeNicks:{'Longer sweep':'SWP Reach','Broad sweep':'SWP Width','Orbital relay':'SWP Tempo','Longer slice':'SLC Reach','Wider incision':'SLC Width','Rapid convergence':'SLC Tempo','Heavy thought':'BMR Power','Nervous system':'BMR Tempo','Split intention':'BMR Split','Hollow point':'BMR Pierce','Longer stride':'Stride','Borrowed body':'Vitality','Gravity of grief':'Magnet','Quiet repair':'Regen','Bone lattice':'Armor','Cruel precision':'Crit','Long arc':'NAM Reach','Event horizon':'NAM Horizon','Fast reactor':'NAM Tempo','Critical mass':'NAM Power'}
 };
 
-GAME.nevenite={capacity:100,starting:100,costs:{SLC:30,CLR:50,NAM:75,SWP:25,OVR:100},lootLimit:384,dropProbability:.25,lifetime:10,mergeCell:48,shimmerStart:.4,shimmerHz:1,shimmerEndHz:6,manualNAM:true}; // costs provisional: design doc: Resources, NVN; open item O-04
+GAME.nevenite={capacity:100,starting:100,costs:{SLC:30,CLR:50,NAM:75,SWP:25,DRN:20,OVR:100},lootLimit:384,dropProbability:.25,lifetime:10,mergeCell:48,shimmerStart:.4,shimmerHz:1,shimmerEndHz:6,manualNAM:true}; // costs provisional: design doc: Resources, NVN; open item O-04
 
 // Approved OVR resource and timing contract.
 GAME.abilities.overdrive={name:"Overdrive",nick:"OVR",key:"O",capacity:2,nvnCost:100,rechargeRatio:3,minWorldSpeed:.01,rampExponent:8}; // aiming speed is GAME.shared.chrono.scale. the OVR bubble (radius GAME.hud.bubbleRatio x the HUD ring) both draws the Time Echo edge and decides what is slowed (live-interface.js liveBubbleContains)

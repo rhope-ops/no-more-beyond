@@ -53,7 +53,7 @@ function convergenceDamage(e,amount,source=damageSource,x=p.x,y=p.y){
 function designDamageTaken(e,key,blocking){
  let k=1;if(key==='CLR'&&(blocking||e.shieldHP>0))k+=designGain('clrProjectionMastery');
  if(time<(e.overpressureUntil||-1))k*=1+GAME.permanentNodes.effects.clrOverpressure.damage;
- if(droneLife>0&&designNode('drnKillBox')){const r=wallRadius();if((e.x-p.x)**2+(e.y-p.y)**2<r*r)k*=1+GAME.permanentNodes.effects.drnKillBox.damage;}
+ if(droneLife>0&&designNode('drnKillBox')){if(droneInside(e.x,e.y))k*=1+GAME.permanentNodes.effects.drnKillBox.damage;}
  return k;
 }
 function fireConclave(e){

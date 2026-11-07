@@ -15,7 +15,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 4 | `card-art.js` | 261 | 1 | 1 |
 | 5 | `recursive-fractal.js` | 3 | 3 | 0 |
 | 6 | `start-fractal.js` | 3 | 3 | 0 |
-| 7 | `catalog.js` | 32 | 0 | 0 |
+| 7 | `catalog.js` | 33 | 0 | 0 |
 | 8 | `neon-art.js` | 28 | 33 | 0 |
 | 9 | `terrain.js` | 30 | 36 | 1 |
 | 10 | `tuning.js` | 9 | 16 | 0 |
@@ -58,7 +58,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 47 | `weapon-slc.js` | 10 | 14 | 0 |
 | 48 | `weapon-swp.js` | 22 | 35 | 0 |
 | 49 | `weapon-nam.js` | 15 | 29 | 0 |
-| 50 | `weapon-drn.js` | 9 | 16 | 0 |
+| 50 | `weapon-drn.js` | 13 | 24 | 0 |
 | 51 | `weapon-clr.js` | 10 | 20 | 0 |
 | 52 | `system-response.js` | 21 | 33 | 0 |
 | 53 | `system-world.js` | 48 | 57 | 0 |

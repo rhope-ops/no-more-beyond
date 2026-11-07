@@ -132,7 +132,7 @@ DRAFT_CHECK = """() => {
     { const n0 = namCores.length; namEventHorizon({b: {x: p.x, y: p.y}, radius: 100, baseRadius: 100, auto: false, cycle: 0}); const h = namCores[namCores.length - 1];
       if (namCores.length !== n0 + 1 || h.stage !== 'horizon') out.push('T25b Event Horizon core missing');
       else { rebuildRingCores(); liveVortices = 1; const e = foe(p.x + 80, p.y), d0 = Math.hypot(e.x - p.x, e.y - p.y); applyNabPull(e, .1); if (!(Math.hypot(e.x - p.x, e.y - p.y) < d0)) out.push('T25b Event Horizon did not pull'); e.hp = 0; namCores.splice(namCores.indexOf(h), 1); ringCoreCount = -1; } }
-    droneLife = 0; p.drnCd = 0; deployDrone(); if (!near(droneLife, drnOrbits() * GAME.abilities.drone.orbitPeriod * (1 + G.drnPersistentArray))) out.push('T25b Persistent Array ' + droneLife);
+    { const root = meta.skills.drnActivation; delete meta.skills.drnActivation; droneLife = 0; p.drnCd = 0; deployDrone(); if (root) meta.skills.drnActivation = root; /* T31: only the conventional perimeter is timed; the enhanced one is toggled */ if (!near(droneLife, GAME.abilities.drone.duration * (1 + G.drnPersistentArray))) out.push('T25b Persistent Array ' + droneLife); }
     { droneAge = 1; const inside = foe(p.x + 10, p.y), outside = foe(p.x + wallRadius() + 200, p.y);
       if (!near(designDamageTaken(inside, 'BLK', null), 1 + E.drnKillBox.damage) || !near(designDamageTaken(outside, 'BLK', null), 1)) out.push('T25b Kill Box');
       droneLife = 0; outside.shieldHP = 10; if (!near(designDamageTaken(outside, 'CLR', null), 1 + G.clrProjectionMastery)) out.push('T25b Projection Mastery');

@@ -46,7 +46,7 @@ function updateHives(dt){
  if(live>=cap)nextKillEruption=threshold;
 }
 
-function wallRadius(){const w=GAME.abilities.drone.wall;return (Math.min(w.max,p.drnRange*w.range)*Math.min(1,droneAge/w.grow))*(p?.designOrbitRadius||1);}
+function wallRadius(){const D=GAME.abilities.drone;return D.radius*Math.min(1,droneAge/D.grow)*(p?.designOrbitRadius||1);}
 function closestRelicLoot__base(x,y){
  const cx=Math.floor(x/64),cy=Math.floor(y/64);let best=null,bestD=Infinity;
  for(let xx=cx-1;xx<=cx+1;xx++)for(let yy=cy-1;yy<=cy+1;yy++){

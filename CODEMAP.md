@@ -20,7 +20,7 @@ The tables here are hand-written: update them when a system moves. Load order an
 | `SLC`, `slice`, `dash` | SLC | Dash-cut with arrival blast |
 | `SWP`, `sweep`, `laser`, `strike` | SWP / backpack micro-missile artillery | Approved active ground-area missiles plus separate limited passive counter-missile pool; runtime uses conventional active missiles; enhanced activation/tree and passive counter-missile card remain pending |
 | `NAM`, `nab` | NAM | Approved grenade/NVN siphon core; legacy internal names retained |
-| `DRN`, `drone` | DRN | Approved sniper + linked perimeter; runtime still uses laser orbits |
+| `DRN`, `drone` | DRN | Sniper + linked polygon perimeter (T31, `weapon-drn.js`); conventional timed or enhanced toggled (DRN root) |
 | `CLR`, `path` | CLR | Double-click charged fan |
 | `OVR`, `overdrive` | OVR | Time-dilation ability |
 | `NVN`, `nevenite`, `nvn*` | NVN | Ability resource |
