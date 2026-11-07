@@ -1,7 +1,7 @@
 # No More Beyond: Game Design Document
 
 ## 0. How this document works
-**Latest approved checkpoint — Tyler, Nov 3:** [Decision record](tasks/design-decisions-nov3.md) contains the Q1–119 responses and explicit later corrections. Latest: no barrage text alerts, Random-only biome selection for now, revised SWP controls/range clamping, armor/penetration and boss/biome design handoff. Q109 is clarified: immediate LMB casts the smallest strike area (minimum footprint radius) at the selected center, not a minimum distance from player. Where older paragraphs or open-register summaries have not yet been fully reconciled, this checkpoint's explicit answers supersede them; unchosen values remain OPEN. This is design approval, not implementation status. The discovery Echo/SLC guarantee and final permanent-node architecture are explicitly HELD. Current main's newer artillery decisions remain preserved.
+**Latest approved checkpoint — Tyler, Nov 3:** [Decision record](tasks/design-decisions-nov3.md) contains the Q1–119 responses and explicit later corrections. Latest: no barrage text alerts, Random-only biome selection for now, revised SWP controls/range clamping, armor/penetration and boss/biome design handoff. Q109 is clarified: immediate LMB casts the smallest strike area (minimum footprint radius) at the selected center, not a minimum distance from player. Q1–119 are reconciled into this document (checked 2026-11-07 with `tools/decisions.py`: remaining low-overlap ledger bullets are reworded, superseded by later answers, or alert copy owned by the alert inventory). The ledger stays as the record of Tyler's verbatim answers; if a ledger decision is ever found missing here, the ledger wins and this document gets fixed. Unchosen values remain OPEN. This is design approval, not implementation status. The discovery Echo/SLC guarantee and final permanent-node architecture are explicitly HELD. Current main's newer artillery decisions remain preserved.
 
 **Ownership.** Each kind of fact has exactly one owner:
 
@@ -640,7 +640,7 @@ Standard, then the elite ranks Numeral, Innumeral and Prime. Indivisible is the 
 | Interdict | Blocks SLC (§6). **[OPEN O-18]** |
 
 > * **[BUILT]** Auras are sparse problems, not a blanket. Same-type fields do not stack endlessly. Bosses may combine several.
-> * **[APPROVED — Tyler, Nov 3]** Baseline Numeral/Innumeral/Prime have fixed 1/2/3 auras. Difficulty/aggression raise counts; preserve spawn-only aggression, not baseline age growth. **[APPROVED — Tyler, Nov 3, Q89–90]** The local source cap counts sources whose aura reaches the player, rather than all sources within a fixed distance. If too many qualify, strongest effects remain effective and excess effects are suppressed without deleting enemies. **[APPROVED Q105]** Compare competing effects by elite rank first, then effect potency. Exact source count, cross-type potency comparison within equal rank, ties and reevaluation stability remain O-18; do not invent a fixed aura-type priority. Interdict is boss-only at baseline, extending to more elite tiers on higher difficulties. Values/tier maps remain O-18.
+> * **[APPROVED — Tyler, Nov 3]** Baseline Numeral/Innumeral/Prime have fixed 1/2/3 auras. Difficulty/aggression raise counts; preserve spawn-only aggression, not baseline age growth. **[APPROVED — Tyler, Nov 3, Q89–90]** The local source cap counts sources whose aura reaches the player, rather than all sources within a fixed distance. If too many qualify, strongest effects remain effective and excess effects are suppressed without deleting enemies. **[APPROVED Q105]** Compare competing effects by elite rank first, then effect potency. Exact source count, cross-type potency comparison within equal rank, ties and reevaluation stability remain O-18; do not invent a fixed aura-type priority. Interdict is boss-only at baseline, extending to more elite tiers on higher difficulties (reconfirmed, Tyler, Nov 7). Values/tier maps remain O-18.
 
 ### Bosses [BUILT]
 | Boss | Attack identity |
@@ -720,7 +720,7 @@ Top-centre alerts announce major, infrequent events such as aggression threshold
 > * **[APPROVED] Stat area.** The stat block always reserves room for three rows with equal space above the first row and below the last; a fourth or fifth row tightens the spacing instead of moving the divider down.
 
 ### Title screen [BUILT]
-Typography is NMB / Barlow Semi Condensed, all caps, and sets the style for every menu. The Recursive Fractal Animation plays subtly behind the period in "NO MORE BEYOND." at common-card rotation speed. A tight gap before the second title line. A continuous rotating square-in-square motif.
+Typography is NMB / Barlow Semi Condensed, all caps, and sets the style for every menu. In-game HUD text is all caps too; numeric unit suffixes (e.g. DPS "1.52k") may stay lowercase **[APPROVED — Tyler, Nov 7]**. The Recursive Fractal Animation plays subtly behind the period in "NO MORE BEYOND." at common-card rotation speed. A tight gap before the second title line. A continuous rotating square-in-square motif.
 
 ### Effects [BUILT]
 Manual effects are weighty, distinct and geometrically identical to their previews and collisions. Use cached stamps, bounded bloom and cheap distant detail. No generic opaque circles, leftover rectangular decals or per-enemy damage text.

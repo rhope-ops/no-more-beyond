@@ -23,6 +23,8 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+from browser import launch
+
 ROOT = Path(__file__).resolve().parent.parent
 
 INIT = """(() => {
@@ -83,7 +85,7 @@ def run(root):
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     errors = []
     with sync_playwright() as pw:
-        b = pw.chromium.launch(args=["--mute-audio", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+        b = launch(pw.chromium)
         pg = b.new_page(viewport={"width": 640, "height": 360})
         pg.add_init_script(INIT)
         pg.on("pageerror", lambda e: errors.append(str(e)))
