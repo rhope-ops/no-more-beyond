@@ -30,7 +30,8 @@ const GAME = {
   powerCurve:[[0,250],[180,1000],[360,6000],[540,30000],[720,200000],[900,1000000]],
   giants:{limit:48,monolithScale:8,colossusScale:16,monolithHp:80,colossusHp:350},
   dpsTiers:[{name:'BASE',at:0},{name:'KILO',at:1000},{name:'MEGA',at:1000000},{name:'GIGA',at:1000000000},{name:'TERA',at:1000000000000},{name:'PETA',at:1000000000000000},{name:'EXA',at:1000000000000000000}],
-  presentation:{nick:'Signal',hostileGlowLimit:600,hostileCore:.3,pilotScale:.22,flourishSwarm:1500,distantSpirePixels:55,palette:{thermal:'#53d5e3',phase:'#73dce9',channel:'#53cddd',hostile:'#e29b90'}},
+  presentation:{nick:'Signal',hostileGlowLimit:600,hostileCore:.3,hostileTail:{min:3,sniper:27,other:9}, // tail length behind each round: min at aggression 0 (a dot), up to sniper/other at full aggression (Tyler, Nov 7)
+  pilotScale:.22,flourishSwarm:1500,distantSpirePixels:55,palette:{thermal:'#53d5e3',phase:'#73dce9',channel:'#53cddd',hostile:'#e29b90'}},
   // Tactical Neon palette (docs/art-style.md): every colour has one owner.
   palette:{sys:'#41e6ff',sysDeep:'#0e5f6b',danger:'#ff4d1f',dangerCore:'#fff1e8',bone:'#e8dcc8',violet:'#a98bff',obsidian:'#0b0d12',obsidianLit:'#171b24',obsidianHi:'#1f2530',
     ground:'#44464a',vit:'#5cf2b0',ovr:'#8fb7ff',nvn:'#c8a6ff',nvnText:'#ead8ff',lvl:'#dfe6ff',omni:'#f6fbff',innate:['#f6a2ac','#f4d48c','#ace4ba','#9cdce6','#c3b0ed','#f6a2ac']},
@@ -161,7 +162,8 @@ const GAME = {
     {id:5,nick:'Vector',name:'Interceptor probe',weight:.16,unlock:20,radius:7,hp:22,speed:160,color:'#3c2b32',role:'Intermittent bursts of speed'}
   ],
   bosses:[{id:0,nick:'Breaker',hp:2200,speed:105,radius:38,role:'Locked crimson lane charge',windup:.95},{id:1,nick:'Crown',hp:2900,speed:48,radius:44,role:'Annular siege blast and radial emitters',windup:1.2},{id:2,nick:'Weaver',hp:2500,speed:67,radius:42,role:'Probe replication and converging red faultlines',windup:1.45}],
-  probeHealth:{min:.75,max:1.3},
+  probeHealth:{min:.75,max:1.3,clock:'schedule'}, // PROVISIONAL D28 (T35): enemy HP growth reads the T13 spawn clock s(t), 'run' = real run time (pre-T35)
+  
   elites:{nick:'Numeral',unlockKills:null,chance:.025,stepKills:120,chanceStep:.004,maxChance:.07,health:4,scale:1.35,threshold:5000,hold:10,smoothing:3,chancePerDoubling:.01},
   spireTypes:[{nick:'Basalt Hive',type:-1,color:'#eb7842',shape:0},{nick:'Shiver Foundry',type:0,color:'#8de5ce',shape:1},{nick:'Scythe Needle',type:1,color:'#dcdf7d',shape:2},{nick:'Prism Forge',type:2,color:'#e5a977',shape:3},{nick:'Vector Crucible',type:5,color:'#ed8172',shape:4}],
   spires:{maxLive:24,liveEvery:45,healthSeconds:240,minimumSustain:18,rubbleSeconds:6,nick:'Needle',firstKillThreshold:25,baseThresholdStep:35,stepPerHive:15,riseTime:3,hatchInterval:.08,hatchBatch:40,megaAt:180,

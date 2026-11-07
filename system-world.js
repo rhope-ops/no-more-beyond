@@ -293,12 +293,13 @@ function drawConvergenceHostiles(){
  const n=hostile.length;if(!n)return;
  const glow=n<=GAME.presentation.hostileGlowLimit,z=cameraZoom,px=p?.x||0,py=p?.y||0,hw=W/2+40,hh=H/2+40;
  const sniper=new Path2D(),pulse=new Path2D(),other=new Path2D();let ns=0,np=0,no=0;
+ const T=GAME.presentation.hostileTail,I=Math.max(0,Math.min(1,RESPONSE.intelligence||0)),ts=T.min+(T.sniper-T.min)*I,to=T.min+(T.other-T.min)*I;
  for(let i=0;i<n;i++){const b=hostile[i],dx=b.x-px,dy=b.y-py;
   if(Math.abs(.866*(dx-dy)*z)>=hw||Math.abs(.5*(dx+dy)*z)>=hh)continue; // same test as visible(x,y,40)
   if(b.kind==='pulse'){pulse.moveTo(b.x+3,b.y);pulse.arc(b.x,b.y,3,0,Math.PI*2);np++;continue;}
   const d=Math.hypot(b.vx,b.vy)||1,ux=b.vx/d,uy=b.vy/d;
-  if(b.kind==='sniper'){sniper.moveTo(b.x-ux*27,b.y-uy*27);sniper.lineTo(b.x+ux*3,b.y+uy*3);ns++;}
-  else{other.moveTo(b.x-ux*9,b.y-uy*9);other.lineTo(b.x+ux*3,b.y+uy*3);no++;}
+  if(b.kind==='sniper'){sniper.moveTo(b.x-ux*ts,b.y-uy*ts);sniper.lineTo(b.x+ux*3,b.y+uy*3);ns++;}
+  else{other.moveTo(b.x-ux*to,b.y-uy*to);other.lineTo(b.x+ux*3,b.y+uy*3);no++;}
  }
  ctx.save();
  const P=GAME.palette,pass=(path,count,width)=>{if(!count)return;const core=width/z;if(glow){ctx.strokeStyle=P.danger+'55';ctx.lineWidth=core*2.6;ctx.stroke(path);}ctx.strokeStyle=P.danger;ctx.lineWidth=core;ctx.stroke(path);ctx.strokeStyle=P.dangerCore;ctx.lineWidth=core*GAME.presentation.hostileCore;ctx.stroke(path);};
