@@ -1,6 +1,6 @@
 /* Gameplay registry: stable IDs/nicknames and tunable counts for rapid iteration. */
 const GAME = {
-  version: 57,
+  version: 58,
   weaponLabels:{BLK:'BMR'}, // player-facing names where an internal key differs (BMR = Block Materiel Rifle; internal id stays BLK until a save migration)
   // Tactical Neon HUD (hud-ring.js; docs/art-style.md §5a/§5b). Ring angles are ground degrees; R/w in ground units at ring.zoom (fixed on screen at every camera zoom).
   // The OVR bubble radius = bubbleRatio x the ring's on-screen radius, centred on the ring (art-style §9a: 66 vs 44).
@@ -117,7 +117,7 @@ const GAME = {
      sniper:{range:1.7,speed:1000,maxLife:1.5,lifePad:50,damage:5,orbit:28,spin:.5, // passive sniper shots from the idle drones
       interval:14}, // sniper pace (design.js): max(0.35, 0.18 x interval x p.drnCooldown/cooldown x Quick Shot/Rapid Acquisition) = 2.52 s with no cards; the old cooldown base keeps the pre-T31 pace
      intercept:{pad:6,reflect:{speed:460,life:1.5,limit:1800}}, // enhanced links destroy ordinary rounds; Diffraction rank 2 reflects them
-     convergentOrbit:{damage:.35,life:.3}, // PROVISIONAL D42b: closing pulse = one hit interval of perimeter damage x 35%
+     convergentOrbit:{damage:.35,life:.3}, // D42b (Tyler, Nov 7): closing pulse = one hit interval of perimeter damage x 35%
      fireDuration:3},
     block: {name:'BLK',nick:'BLK',damage:32,interval:.085,projectiles:1,
      speed:720,life:.65,maxVolley:16,widthScale:.45,maxWidth:2.5,spreadPerRound:.055,maxSpread:.5, // volley shape
@@ -165,7 +165,7 @@ const GAME = {
     {id:5,nick:'Vector',name:'Interceptor probe',weight:.16,unlock:20,radius:7,hp:22,speed:160,color:'#3c2b32',role:'Intermittent bursts of speed'}
   ],
   bosses:[{id:0,nick:'Breaker',hp:2200,speed:105,radius:38,role:'Locked crimson lane charge',windup:.95},{id:1,nick:'Crown',hp:2900,speed:48,radius:44,role:'Annular siege blast and radial emitters',windup:1.2},{id:2,nick:'Weaver',hp:2500,speed:67,radius:42,role:'Probe replication and converging red faultlines',windup:1.45}],
-  probeHealth:{min:.75,max:1.3,clock:'schedule'}, // PROVISIONAL D28 (T35): enemy HP growth reads the T13 spawn clock s(t), 'run' = real run time (pre-T35)
+  probeHealth:{min:.75,max:1.3,clock:'schedule',base:1.76}, // PROVISIONAL D28 (T35; Tyler Nov 7: lower the base): HP growth reads the T13 spawn clock s(t), 'run' = real run time (pre-T35); base = HP multiplier in power.js enemyHealthScale, 1.76 = -20% vs the pre-D28 2.2 (value provisional, T38 playtest)
   
   elites:{nick:'Numeral',unlockKills:null,chance:.025,stepKills:120,chanceStep:.004,maxChance:.07,health:4,scale:1.35,threshold:5000,hold:10,smoothing:3,chancePerDoubling:.01},
   spireTypes:[{nick:'Basalt Hive',type:-1,color:'#eb7842',shape:0},{nick:'Shiver Foundry',type:0,color:'#8de5ce',shape:1},{nick:'Scythe Needle',type:1,color:'#dcdf7d',shape:2},{nick:'Prism Forge',type:2,color:'#e5a977',shape:3},{nick:'Vector Crucible',type:5,color:'#ed8172',shape:4}],
