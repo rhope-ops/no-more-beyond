@@ -640,7 +640,7 @@ Standard, then the elite ranks Numeral, Innumeral and Prime. Indivisible is the 
 | Interdict | Blocks SLC (§6). **[OPEN O-18]** |
 
 > * **[BUILT]** Auras are sparse problems, not a blanket. Same-type fields do not stack endlessly. Bosses may combine several.
-> * **[APPROVED — Tyler, Nov 3]** Baseline Numeral/Innumeral/Prime have fixed 1/2/3 auras. Difficulty/aggression raise counts; preserve spawn-only aggression, not baseline age growth. **[APPROVED — Tyler, Nov 3, Q89–90]** The local source cap counts sources whose aura reaches the player, rather than all sources within a fixed distance. If too many qualify, strongest effects remain effective and excess effects are suppressed without deleting enemies. **[APPROVED Q105]** Compare competing effects by elite rank first, then effect potency. Exact source count, cross-type potency comparison within equal rank, ties and reevaluation stability remain O-18; do not invent a fixed aura-type priority. Interdict is boss-only at baseline, extending to more elite tiers on higher difficulties. Values/tier maps remain O-18.
+> * **[APPROVED — Tyler, Nov 3]** Baseline Numeral/Innumeral/Prime have fixed 1/2/3 auras. Difficulty/aggression raise counts; preserve spawn-only aggression, not baseline age growth. **[APPROVED — Tyler, Nov 3, Q89–90]** The local source cap counts sources whose aura reaches the player, rather than all sources within a fixed distance. If too many qualify, strongest effects remain effective and excess effects are suppressed without deleting enemies. **[APPROVED Q105]** Compare competing effects by elite rank first, then effect potency. Exact source count, cross-type potency comparison within equal rank, ties and reevaluation stability remain O-18; do not invent a fixed aura-type priority. Interdict is boss-only at baseline, extending to more elite tiers on higher difficulties (reconfirmed, Tyler, Nov 7). Values/tier maps remain O-18.
 
 ### Bosses [BUILT]
 | Boss | Attack identity |
@@ -720,7 +720,7 @@ Top-centre alerts announce major, infrequent events such as aggression threshold
 > * **[APPROVED] Stat area.** The stat block always reserves room for three rows with equal space above the first row and below the last; a fourth or fifth row tightens the spacing instead of moving the divider down.
 
 ### Title screen [BUILT]
-Typography is NMB / Barlow Semi Condensed, all caps, and sets the style for every menu. The Recursive Fractal Animation plays subtly behind the period in "NO MORE BEYOND." at common-card rotation speed. A tight gap before the second title line. A continuous rotating square-in-square motif.
+Typography is NMB / Barlow Semi Condensed, all caps, and sets the style for every menu. In-game HUD text is all caps too; numeric unit suffixes (e.g. DPS "1.52k") may stay lowercase **[APPROVED — Tyler, Nov 7]**. The Recursive Fractal Animation plays subtly behind the period in "NO MORE BEYOND." at common-card rotation speed. A tight gap before the second title line. A continuous rotating square-in-square motif.
 
 ### Effects [BUILT]
 Manual effects are weighty, distinct and geometrically identical to their previews and collisions. Use cached stamps, bounded bloom and cheap distant detail. No generic opaque circles, leftover rectangular decals or per-enemy damage text.

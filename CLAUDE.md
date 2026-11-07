@@ -17,8 +17,8 @@ Read `AGENTS.md` (handoff, lanes, checks, tools) before starting or handing off.
 ## Constraints
 - **FPS first.** Every new weapon, effect, enemy or object is pooled, bounded and profiled (in-game Shift+P panel, `tools/drawprof.py`) before it ships. Cut visual fidelity before frame rate.
 - **Git safety** per `AGENTS.md`: never force-push shared branches or rewrite their history.
-- In-game text is all caps, except the opening cinematic text (design.md §2).
-- Tyler-set invariants that code must keep (details in design.md): Interdict is boss-only; artillery warnings are distinctly red, and red is reserved for danger; runs start at LVL 1 with BMR + SLC (DSH replaces SLC only on a player's very first run) and the first weapon draft needs an earned level-up; NAM requires NVN and is never automated; SWP aiming shows min/max radius outlines with a fixed centre (design.md §6 "Active targeting").
+- In-game text is all caps, except the opening cinematic text (design.md §2) and numeric unit suffixes such as the DPS readout's "1.52k".
+- Tyler-set invariants that code must keep (details in design.md): Interdict is boss-only at baseline and extends to elite tiers on higher difficulties; artillery warnings are distinctly red, and red is reserved for danger; runs start at LVL 1 with BMR + SLC (DSH replaces SLC only on a player's very first run) and the first weapon draft needs an earned level-up; NAM requires NVN and is never automated; SWP aiming shows min/max radius outlines with a fixed centre (design.md §6 "Active targeting").
 
 ## Code conventions
 - Static site, no build step; `index.html` defines load order.

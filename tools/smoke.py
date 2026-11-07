@@ -8,9 +8,10 @@ BLK (hold LMB), SLC (Space), SWP (RMB aim / drag / LMB), NAM (Q), DRN (R), CLR (
 LMB + hold) and OVR (O). Fails if any page error occurs, the run never starts,
 or any weapon deals no damage. Also checks the CLAUDE.md invariants that are cheap to read: NAM never
 automated, Interdict boss-only, red artillery warnings (GAME.palette.danger), LVL 1 start with BMR + SLC
-(or DSH) and no draft before an earned level-up; all-caps HUD text is reported as WARN. Exit code 0 = pass.
+(or DSH) and no draft before an earned level-up; all-caps HUD text (numeric suffixes like 1.5k allowed). Exit code 0 = pass.
 """
 import functools
+import re
 import http.server
 import sys
 import threading
@@ -291,9 +292,11 @@ def main():
         failures.append(f"{len(errors)} page error(s)")
     failures += ["draft: " + d for d in draft]
     print("drafting:", "ok" if not draft else draft)
-    lower = sorted({s for s in hud_text if s != s.upper()})
-    # WARN, not FAIL, until Tyler rules on unit suffixes such as the DPS "k" (all-caps rule, design.md §2).
-    print("all-caps HUD:", "ok" if not lower else "WARN lowercase in " + ", ".join(repr(s) for s in lower[:8]))
+    # All caps, except numeric unit suffixes such as the DPS "1.52k" (Tyler, Nov 7; design.md §13 typography).
+    lower = sorted({s for s in hud_text if re.sub(r"\d[\d.,]*[kmb]\b", "", s) != re.sub(r"\d[\d.,]*[kmb]\b", "", s).upper()})
+    print("all-caps HUD:", "ok" if not lower else "lowercase in " + ", ".join(repr(s) for s in lower[:8]))
+    if lower:
+        failures.append("HUD text not all caps: " + ", ".join(repr(s) for s in lower[:8]))
     if failures:
         print("SMOKE FAIL:", "; ".join(failures))
         sys.exit(1)
