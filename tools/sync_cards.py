@@ -15,7 +15,7 @@ This script does not change gameplay code. It prints a change report: every
 card whose content differs from the last sync (with the fields that changed)
 and every card's design notes. The person running the sync must read that
 report and carry value changes and note instructions into the game code
-(see CLAUDE.md, "Card sync").
+(see .claude/skills/sync-cards/SKILL.md).
 """
 import json
 import sys

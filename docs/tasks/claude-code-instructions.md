@@ -25,36 +25,25 @@ claude.ai Project or its docs. So the claude.ai session writes a brief; Claude C
 2. **Delegated code changes** from a brief: refactors, tool work, perf fixes with a measurable target, tests.
 3. **GPT PR pre-review**: run the PR's checks and post the results as a PR comment so the claude.ai session can merge
    from the report instead of re-running everything.
-4. **Card sync** ("sync cards" in a brief): follow CLAUDE.md "Card sync" exactly, including the "Before sync" / "Sync:"
-   version documents. Code changes go to the `cc/` PR. Anything ambiguous, contradicting design.md or needing an
+4. **Card sync**, **visual sync** and **deploys** (deploy only when the brief says Tyler asked): follow
+   `.claude/skills/sync-cards`, `sync-visuals` and `deploy`. Anything ambiguous, contradicting design.md or needing an
    [OPEN] decision is listed in the PR, not decided.
-5. **Visual sync** ("sync visuals" in a brief): port `approvedParams` only, per CLAUDE.md; profile with
-   `tools/drawprof.py` before/after; never write to the tuner's database except to record what was ported.
-6. **Deploy**, only when the brief says Tyler asked for it, and only from `main` after the PR is merged: bump
-   `GAME.version` once in `catalog.js` (commit on a `cc/deploy-vNN` PR first if main doesn't have it), read the game
-   artifact first, publish every file `index.html` loads to the same URL, then load the published page and confirm
-   zero console errors and zero 404s. If a publish is refused because the artifact changed, merge onto the newer
-   version; **never force-publish**.
 
 ## What it does not do
 - No design decisions, card numbers it wasn't given, art/audio taste calls, or [OPEN] items: list candidates.
-- No artifact writes outside items 4 to 6 (Card Editor, Visual Tuner record-of-port, game deploy). No new artifacts
+- No artifact writes outside item 4 (Card Editor, Visual Tuner record-of-port, game deploy). No new artifacts
   except preview pages a brief asks for.
-- No merges to `main` (the claude.ai session or Tyler merges), no edits in GPT's open branches. Lanes and git safety
-  in `AGENTS.md` apply in full (never force-push).
+- Merges to `main` only when Tyler asks; no edits in GPT's open branches. Lanes and git safety in `AGENTS.md` apply.
 - It can't read the claude.ai Project. Durable working rules it needs must be in the repo (CLAUDE.md, AGENTS.md,
   this file).
 
 ## Branches and PRs
 - Branch `cc/<topic>` from current `main`; one PR per brief. Title starts with `CC:`.
 - PR body: what ran, exact commands, results table (before -> after, % change, noise note), anything not done, and
-  the next command to resume. Commit messages and PR bodies keep the session trailer Claude Code adds.
+  the next command to resume.
 
 ## Briefs
-One file per job in `docs/tasks/cc-<topic>.md`: goal, branch, allowed files, done criteria, checks, and "no design
-decisions; list candidates". The claude.ai session ends each brief with a paste-ready prompt for Tyler.
+One file per job in `docs/tasks/cc-<topic>.md`; format in `.claude/skills/write-brief/SKILL.md`.
 
-## Session start (every time)
-`git pull`, read `AGENTS.md` (Current task) -> `CLAUDE.md` -> `docs/claude-context.md` -> `CODEMAP.md` -> the brief. Check the Tools table before
-writing any script; promote reusable scripts per CLAUDE.md "Tools first". Run `python3 tools/smoke.py` before changing
-anything.
+## Session start
+Follow `AGENTS.md` "Resume", then read the brief.
