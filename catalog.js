@@ -117,6 +117,7 @@ const GAME = {
      sniper:{range:1.7,speed:1000,maxLife:1.5,lifePad:50,damage:5,orbit:28,spin:.5, // passive sniper shots from the idle drones
       interval:14}, // sniper pace (design.js): max(0.35, 0.18 x interval x p.drnCooldown/cooldown x Quick Shot/Rapid Acquisition) = 2.52 s with no cards; the old cooldown base keeps the pre-T31 pace
      intercept:{pad:6,reflect:{speed:460,life:1.5,limit:1800}}, // enhanced links destroy ordinary rounds; Diffraction rank 2 reflects them
+     ovrCollapse:.25, // seconds (real time) for the drones to collapse onto the player when OVR starts (design.md section 7)
      convergentOrbit:{damage:.35,life:.3}, // D42b (Tyler, Nov 7): closing pulse = one hit interval of perimeter damage x 35%
      fireDuration:3},
     block: {name:'BLK',nick:'BLK',damage:32,interval:.085,projectiles:1,
