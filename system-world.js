@@ -158,9 +158,9 @@ function updateSiegeWorld(dt){
 // actually thinks. Buckets/anchors are reused to the population high-water mark;
 // no per-Torrent all-enemy scan, persistent owner pointers or new frame objects.
 const torrentCells=new Map(),torrentCellPool=[],torrentAnchors=[];
-let torrentCellUsed=0,torrentAnchorCount=0;
+let torrentCellUsed=0,torrentAnchorCount=0,torrentFieldNext=0,torrentPlans=0;
 const torrentMove={x:0,y:0};
-function resetTorrentField(){torrentCells.clear();torrentCellUsed=torrentAnchorCount=0;for(const b of torrentCellPool){b.units.length=b.torrents.length=0;}}
+function resetTorrentField(){torrentCells.clear();torrentCellUsed=torrentAnchorCount=0;torrentFieldNext=0;for(const b of torrentCellPool){b.units.length=b.torrents.length=0;}}
 function rebuildTorrentField(){
  torrentCells.clear();torrentCellUsed=0;torrentAnchorCount=0;
  const size=GAME.enemyCombat.artillery.swarmRadius;
@@ -193,9 +193,14 @@ function torrentInSwarm(x,y){
  }
  return false;
 }
-function steerTorrent(e,step){
+// plan=false reuses this Torrent's last target, separation and cover choice (no swarm scans);
+// updateSiegeSwarm replans each Torrent at most every planInterval, plansPerFrame at a time.
+function steerTorrent(e,step,plan=true){
  const A=GAME.enemyCombat.artillery,dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy),ux=d?dx/d:Math.cos(e.phase),uy=d?dy/d:Math.sin(e.phase);
- const radius=Math.max(A.bandMin,Math.min(A.range,d));let tx=p.x+ux*radius,ty=p.y+uy*radius;
+ if(e.torrentPlanId!==e.id)plan=true;
+ let tx,ty,sx=0,sy=0;
+ if(plan){
+ const radius=Math.max(A.bandMin,Math.min(A.range,d));tx=p.x+ux*radius;ty=p.y+uy*radius;
  // Prefer the closest supported band point. If none is available, go to the
  // nearest known group rather than park alone on an unsupported range ring.
  if(!torrentInSwarm(tx,ty)){
@@ -208,12 +213,7 @@ function steerTorrent(e,step){
   }
   if(best<Infinity){tx=bandX;ty=bandY;}else if(group){tx=group.x;ty=group.y;}
  }
- let mx=tx-e.x,my=ty-e.y,len=Math.hypot(mx,my);
- const speed=(d<A.bandMin?A.retreatSpeed*p.speed:e.speed)*(time<e.stasisUntil?e.stasisFactor:1),travel=speed*step;
- if(len){const f=Math.min(1,travel/len);mx*=f;my*=f;}
- // Soft local separation, bounded by the same movement budget. Project it back
- // into the band when already there; it cannot cancel the radial chase/retreat.
- const R=A.swarmRadius,cx=Math.floor(e.x/R),cy=Math.floor(e.y/R);let sx=0,sy=0;
+ const R=A.swarmRadius,cx=Math.floor(e.x/R),cy=Math.floor(e.y/R);
  for(let i=cx-1;i<=cx+1;i++)for(let j=cy-1;j<=cy+1;j++){
   const b=torrentCells.get(i*65536+j);if(!b)continue;
   for(const q of b.torrents){
@@ -222,20 +222,28 @@ function steerTorrent(e,step){
    if(n<A.spacing){const a=n?0:(e.id<q.id?0:Math.PI),f=(A.spacing-n)/A.spacing;sx+=(n?x/n:Math.cos(a))*f;sy+=(n?y/n:Math.sin(a))*f;}
   }
  }
+ e.torrentPlanId=e.id;e.torrentPlanAt=time;e.torrentTx=tx;e.torrentTy=ty;e.torrentSx=sx;e.torrentSy=sy;
+ }else{tx=e.torrentTx;ty=e.torrentTy;sx=e.torrentSx;sy=e.torrentSy;}
+ let mx=tx-e.x,my=ty-e.y,len=Math.hypot(mx,my);
+ const speed=(d<A.bandMin?A.retreatSpeed*p.speed:e.speed)*(time<e.stasisUntil?e.stasisFactor:1),travel=speed*step;
+ if(len){const f=Math.min(1,travel/len);mx*=f;my*=f;}
+ // Soft local separation, bounded by the same movement budget. Project it back
+ // into the band when already there; it cannot cancel the radial chase/retreat.
  len=Math.hypot(sx,sy);if(len){const f=travel/Math.max(1,len);sx*=f;sy*=f;
   // Radial motion has priority outside the band; spacing is tangential there.
   const radial=sx*ux+sy*uy;if(d<A.bandMin||d>A.range){sx-=radial*ux;sy-=radial*uy;}
   let x=e.x+mx+sx,y=e.y+my+sy;
   if(d>=A.bandMin&&d<=A.range){const r=Math.hypot(x-p.x,y-p.y),clamp=Math.max(A.bandMin,Math.min(A.range,r));if(r){x=p.x+(x-p.x)*clamp/r;y=p.y+(y-p.y)*clamp/r;}}
   // Do not leave valid cover solely to improve spacing.
-  if(!torrentInSwarm(e.x+mx,e.y+my)||torrentInSwarm(x,y)){mx=x-e.x;my=y-e.y;}
+  if(plan)e.torrentSpace=!torrentInSwarm(e.x+mx,e.y+my)||torrentInSwarm(x,y);
+  if(e.torrentSpace){mx=x-e.x;my=y-e.y;}
  }
  len=Math.hypot(mx,my);if(len>travel&&len){mx*=travel/len;my*=travel/len;}
  torrentMove.x=e.x+mx;torrentMove.y=e.y+my;
 }
 function updateSiegeSwarm(dt){
  const list=enemies,player=p,px=p.x,py=p.y,tick=aiTick,sqrt=Math.sqrt,mark=markGridDirty,resolve=resolveRocks,shots=hostile,now=time,sine=swarmSine,live=liveVortices,pull=applyNabPull;
- const huge=list.length>30000,dense=list.length>10000;let torrentFieldReady=false;
+ const huge=list.length>30000,dense=list.length>10000;let torrentFieldReady=false;torrentPlans=GAME.enemyCombat.artillery.plansPerFrame;
  // OVR: enemies inside the bubble keep real time; everything outside runs on the dilated world clock.
  const bubbleOn=liveOVR.active&&!chronoActive(),bubbleBoost=bubbleOn?1/Math.max(.001,liveOVR.speed):1;
  // Tunables hoisted out of the per-enemy loop.
@@ -255,7 +263,7 @@ function updateSiegeSwarm(dt){
   if(e.knockTime>0){e.knockTime=Math.max(0,e.knockTime-step);e.x+=e.knockX*step;e.y+=e.knockY*step;const drag=Math.exp(-step*knockDrag);e.knockX*=drag;e.knockY*=drag;}
   else{
    const d=sqrt(d2)||1;let ux=dx/d,uy=dy/d,stutter=.85+Math.max(0,sine[((now*5+e.phase)*325.949)&2047])*.3;
-   if(e.type===7){if(!torrentFieldReady){rebuildTorrentField();torrentFieldReady=true;}steerTorrent(e,step);}
+   if(e.type===7){if(!torrentFieldReady){torrentFieldReady=true;if(now>=torrentFieldNext){rebuildTorrentField();torrentFieldNext=now+GAME.enemyCombat.artillery.planInterval;}}const plan=e.torrentPlanId!==e.id||torrentPlans>0&&now-e.torrentPlanAt>=GAME.enemyCombat.artillery.planInterval;if(plan)torrentPlans--;steerTorrent(e,step,plan);}
    else if(e.prime&&e.primeState==='evade'){ux=e.evadeX;uy=e.evadeY;stutter=1.6;}
    else if(e.formation){const g=e.formation,fx=g.x+e.formationOffsetX-e.x,fy=g.y+e.formationOffsetY-e.y,fd=sqrt(fx*fx+fy*fy)||1;if(g.type===1){ux=dx/d+fx/fd*.35;uy=dy/d+fy/fd*.35;}else{ux=fx/fd;uy=fy/fd;stutter*=Math.min(1,fd/18);}}
    else if(e.type===4&&d<OR[4]||e.type===6&&d<OR[6]){const sign=e.id%2?1:-1,tx=ux;ux=-uy*.85*sign-tx*.25;uy=tx*.85*sign-uy*.25;}
