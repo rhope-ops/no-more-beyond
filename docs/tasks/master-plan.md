@@ -37,7 +37,9 @@ Prompt (GPT, only if Tyler wakes it): > No More Beyond: read AGENTS.md, CLAUDE.m
 | T21 | Values/curves for [APPROVED] mechanics without numbers; split into WORKER rows | DESIGN | – | TODO |
 | T22 | Card review + missing Legendary/Mythic/Omniversal cards in the Card Editor; sync | CLAUDE | T21 | TODO |
 | T32 | First run DSH-only (D24b): DSH for the first run, SLC root from the post-run screen; ships with the opening cinematic | CLAUDE | opening cinematic | TODO |
-| T35 | Interim review: `gpt/interim` → main (smoke, equiv_scenarios vs main, bench pairs), merge, deploy v57 | CLAUDE | – | ACTIVE claude/cool-gauss-lmkgtz |
+| T35 | Interim review: `gpt/interim` → main (smoke, equiv_scenarios vs main, bench pairs), merge, deploy v57 | CLAUDE | – | DONE (merge on main, `docs/audit/t35-review.md`) |
+| T37 | NAM fuel economy: after T12, one enhanced NAM (75 NVN) needs ≈ 400–600 collected ordinary kills; Tyler reports NAM "stops pulling after wave 1". Answer D29, then apply | DESIGN | – | WAIT-TYLER |
+| T38 | Difficulty follow-up: playtest D28 (enemy HP on the spawn clock); if still too tanky, choose from D28 options | TYLER | T35 | TODO |
 
 ## Branches (Nov 5)
 
@@ -59,6 +61,8 @@ Each has a provisional default already built or listed; changing one is a small 
 - **D26e** the T29 capstones replace Materiel Breach, Overpressure, Vector Seam, Event Horizon (default yes; keep any?).
 - **D26f** T29 costs: placeholders sized before T26; at T26 income the first T29 capstone (138) comes in ~6 normal runs, under the 8–12 target. Default: T29 costs ×1.5 (root 9, tiers 6/12/21, merge 45, capstone 75 → first capstone 207).
 - **D26g** Opening Armory offers weapons only (OVR stays a draft card); DAB once its root is owned (default).
+- **D28** (T35) Enemy HP growth after T13: HP kept real run time while spawns (and EXP) slowed, kills at 3:00 −38%. Built default: HP reads s(t) (`GAME.probeHealth.clock:'schedule'`; −25% at 3:00, −33% at 5:00, same from 10:00; bosses too). Options: keep; `'run'` (pre-T35); lower the 2.2 HP base in `power.js`; raise BMR base damage.
+- **D29** (T35) NAM fuel: enhanced NAM 75 NVN vs T12 income (~0.125 NVN per ordinary kill). Options: lower the NAM cost (O-04 provisional); with too little NVN, throw the free base form instead of refusing (changes D24); raise NAM-specific income (siphon share). Note: the ChatGPT Site is a separate origin, so its save has no nodes and NAM is the base form (never pulls) there.
 - **D27** Echo income (T26): see design.md §4 Echoes; confirm the target (first capstone in 8–12 normal runs, full tree 50+).
 
 ## Log
@@ -66,3 +70,4 @@ Each has a provisional default already built or listed; changing one is a small 
 - 2026-11-05 Plan regenerated (Claude Code) for the interim: old queue archived; open rows carried over; T30/T34/T28 opened to GPT (GPT-OK); branch audit above.
 - 2026-11-05 v56 (Claude Code): previewer perf (no backdrop blur, baked vignette, solid BMR trails, ring re-res on settle, zoom cap 3.5); idle enemies 10–17 HP (1–2 BMR rounds), BMR auto-fires within 70 u, weapons cycle in order; Node Field preview in game (`node-field.html`); menu theme decodes before the run prefetch. Merged to main with gpt/interim (T25c bench results); gpt/interim fast-forwarded to main.
 - 2026-11-06 T36 DONE (GPT), runtime `a210a05`: ordered T12/T13/T14 merge commits, T25b/c Reserve effects/root costs retained. Smoke + focused/regression/stress checks PASS. Eight-minute immortal seed-11 run: 96,884 kills, 17 Echoes vs recorded T26 21 (−19%, above expected <10%); no retuning. BMR 2/3 valid pairs, mixed 0/3; device performance remains open. Audit `docs/audit/T36-integration.md`; NMB Site v42 published successfully for testing: https://no-more-beyond.saeraneth.chatgpt.site.
+- 2026-11-07 T35 DONE (Claude Code): gpt/interim (T12–T14, T36) merged to main with the Torrent planning bound (mixed-4000 sim +80% → +7%), 3 oversized PNGs dropped, round tails by aggression, PROVISIONAL D28; smoke PASS; scenarios saves/skills/ovr EQUIVALENT, bosses/finale/cards/draw DIFFERENT as intended. Deploy v57. Plan relabelled for the orchestrator/worker setup.

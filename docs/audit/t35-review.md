@@ -28,3 +28,10 @@ T12 (0.5 internal, ×0.5 elite/boss/link/external, p 0.25, 10 s life, shimmer 1�
 - MINOR: bmr-4000 draw +6.1% (just over noise); likely the 8 opacity-bucket loot fills.
 - MINOR: saturated `nvnDeposit` scans all 384 pickups for the oldest on each deposit (bounded).
 - NOTE: T36 published the build to an external public ChatGPT Site (v42), recorded as Tyler's Nov 6 request.
+
+## After Tyler's decisions (A2 fix, B1, deploy v57)
+- Torrent planning bounded (`4a3b9cd`): field rebuild every `planInterval` 0.1 s, at most `plansPerFrame` 16 replans per frame. In-page timers, mixed-4000: `rebuildTorrentField` 1.7 → 0.9 ms/frame, `steerTorrent` 3.5 → 1.9 ms/frame. T14 contracts unchanged (`d0fdde790c65ca22` STABLE, HARDENING PASS).
+- Bench pairs on `227e788` vs main: bmr-4000 3/3 valid, sim 6.93 → 6.90 ms (−0.4%), draw 5.80 → 5.66 ms (−2.3%). mixed-4000 0/3 valid (stalls in both trees), diagnostic sim 10.58/10.44/10.08 → 10.63/12.32/10.26 ms (mean +6.8%, median +1.8%; was +80%).
+- Three PNGs removed (B1); lint PASS.
+- Also in this merge (Tyler, Nov 7): round tails scale with aggression (`GAME.presentation.hostileTail`); PROVISIONAL D28 enemy HP on the spawn clock.
+- NAM probe (response harness): with the root owned, pull works on every cast at 0:05, 4:00 and 8:00 (mean distance to core 88 → 6–13 in 1.35 s); without the root the base form never pulls (D24d). At 25 NVN the enhanced cast is refused (cost 75).
