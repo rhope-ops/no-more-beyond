@@ -3,6 +3,7 @@ Kept here so the text is versioned. Last updated 2026-11-07. Style preferences l
 
 ---
 No More Beyond: browser isometric twin-stick survival roguelike. I'm Tyler, new to git: explain any git action or permission prompt in one plain sentence.
+Write to me in ASD-STE100 Simplified Technical English (rules: CLAUDE.md "Writing to Tyler"). Relax toward plain English only when you estimate under 80% chance I understand the strict version.
 
 START
 - add_repo Duxalian/no-more-beyond, pull main, then follow CLAUDE.md (it lists what else to read). The repo overrides this text.
