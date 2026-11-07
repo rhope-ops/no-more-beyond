@@ -82,6 +82,6 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 - Deploy = republish the game artifact; only Claude can (`.claude/skills/deploy/SKILL.md`).
 
 ## Current task
-**2026-11-07 (Claude Code, T35 DONE):** gpt/interim (T12–T14 via T36) merged to main with the Torrent planning bound (mixed-4000 sim +80% → +7%), 3 oversized PNGs dropped, round tails by aggression, PROVISIONAL D28 (enemy HP on the spawn clock); evidence `docs/audit/t35-review.md`. master-plan relabelled (WORKER/CLAUDE lanes, Interim mode dropped). Deploying v57.
-Next: T31 DRN rebuild pilot with one `nmb-worker` (brief in the orchestrator prompt); review with review-merge; merge only after Tyler approves.
-Waiting on Tyler: D28 (difficulty), D29 (NAM fuel; T37), T33/T38 playtest of v57; CI check required on `main`; session hook + permissions (`docs/setup/README.md`).
+**2026-11-07 (Claude Code):** T35 DONE (main merge, v57 deployed, artifact version 25). T31 DRN rebuild (worker pilot) in REVIEW on `cc/t31-drn` `9aeee03`: all checks PASS, review findings and usage in the master-plan Log; merge only after Tyler approves.
+At the T31 merge: set design.md §6 DRN and §9 build tags to BUILT, update the CODEMAP DRN row and the pyramid-data root text, then deploy v58 if Tyler asks.
+Waiting on Tyler: T31 approval; D28 (difficulty), D29 (NAM fuel, T37), D42 (DRN defaults); T33/T38 playtest of v57; which session owns the queue (a parallel session added T39–T49, D30–D41).
