@@ -2,6 +2,9 @@
 
 Read `AGENTS.md` (handoff, lanes, checks, tools) before starting or handing off. Claude also reads `docs/claude-context.md` (how Tyler works, decisions gotten wrong before).
 
+## Writing to Tyler
+Write chat replies, summaries, PR descriptions and handoff notes for Tyler in ASD-STE100 Simplified Technical English: approved words with one meaning each, project names (BMR, NVN, git, branch) as technical names, active voice, imperative for steps, one instruction per sentence, procedural sentences ≤20 words, descriptive sentences ≤25 words, paragraphs ≤6 sentences. Relax a sentence toward plain English only when you estimate under 80% chance Tyler understands the strict STE version; relax the minimum needed. Repo docs, code comments and in-game text keep their own rules.
+
 ## Sources of truth
 - `CODEMAP.md`: where each system lives. `card-art.js` is huge; search it, don't read it whole.
 - `docs/design.md`: gameplay rules, tagged [BUILT], [APPROVED] or [OPEN]. Implement [APPROVED]; raise [OPEN] items with options instead of deciding them. If code and design.md disagree, report it rather than picking one.
