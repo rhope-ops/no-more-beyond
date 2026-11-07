@@ -1,0 +1,7 @@
+Failed to create /home/agent/.cache/mesa_shader_cache for shader cache (Read-only file system)---disabling.
+Failed to create /home/agent/.cache/mesa_shader_cache_db for shader cache (Read-only file system)---disabling.
+Traceback (most recent call last):
+  File "/tmp/nmb-t36-egl.py", line 55, in <module>
+    assert peak_difference>late_difference>0,(peak_difference,late_difference)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (0, 0)

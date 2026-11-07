@@ -30,7 +30,8 @@ const GAME = {
   powerCurve:[[0,250],[180,1000],[360,6000],[540,30000],[720,200000],[900,1000000]],
   giants:{limit:48,monolithScale:8,colossusScale:16,monolithHp:80,colossusHp:350},
   dpsTiers:[{name:'BASE',at:0},{name:'KILO',at:1000},{name:'MEGA',at:1000000},{name:'GIGA',at:1000000000},{name:'TERA',at:1000000000000},{name:'PETA',at:1000000000000000},{name:'EXA',at:1000000000000000000}],
-  presentation:{nick:'Signal',hostileGlowLimit:600,hostileCore:.3,pilotScale:.22,flourishSwarm:1500,distantSpirePixels:55,palette:{thermal:'#53d5e3',phase:'#73dce9',channel:'#53cddd',hostile:'#e29b90'}},
+  presentation:{nick:'Signal',hostileGlowLimit:600,hostileCore:.3,hostileTail:{min:3,sniper:27,other:9}, // tail length behind each round: min at aggression 0 (a dot), up to sniper/other at full aggression (Tyler, Nov 7)
+  pilotScale:.22,flourishSwarm:1500,distantSpirePixels:55,palette:{thermal:'#53d5e3',phase:'#73dce9',channel:'#53cddd',hostile:'#e29b90'}},
   // Tactical Neon palette (docs/art-style.md): every colour has one owner.
   palette:{sys:'#41e6ff',sysDeep:'#0e5f6b',danger:'#ff4d1f',dangerCore:'#fff1e8',bone:'#e8dcc8',violet:'#a98bff',obsidian:'#0b0d12',obsidianLit:'#171b24',obsidianHi:'#1f2530',
     ground:'#44464a',vit:'#5cf2b0',ovr:'#8fb7ff',nvn:'#c8a6ff',nvnText:'#ead8ff',lvl:'#dfe6ff',omni:'#f6fbff',innate:['#f6a2ac','#f4d48c','#ace4ba','#9cdce6','#c3b0ed','#f6a2ac']},
@@ -161,14 +162,20 @@ const GAME = {
     {id:5,nick:'Vector',name:'Interceptor probe',weight:.16,unlock:20,radius:7,hp:22,speed:160,color:'#3c2b32',role:'Intermittent bursts of speed'}
   ],
   bosses:[{id:0,nick:'Breaker',hp:2200,speed:105,radius:38,role:'Locked crimson lane charge',windup:.95},{id:1,nick:'Crown',hp:2900,speed:48,radius:44,role:'Annular siege blast and radial emitters',windup:1.2},{id:2,nick:'Weaver',hp:2500,speed:67,radius:42,role:'Probe replication and converging red faultlines',windup:1.45}],
-  probeHealth:{min:.75,max:1.3},
+  probeHealth:{min:.75,max:1.3,clock:'schedule'}, // PROVISIONAL D28 (T35): enemy HP growth reads the T13 spawn clock s(t), 'run' = real run time (pre-T35)
+  
   elites:{nick:'Numeral',unlockKills:null,chance:.025,stepKills:120,chanceStep:.004,maxChance:.07,health:4,scale:1.35,threshold:5000,hold:10,smoothing:3,chancePerDoubling:.01},
   spireTypes:[{nick:'Basalt Hive',type:-1,color:'#eb7842',shape:0},{nick:'Shiver Foundry',type:0,color:'#8de5ce',shape:1},{nick:'Scythe Needle',type:1,color:'#dcdf7d',shape:2},{nick:'Prism Forge',type:2,color:'#e5a977',shape:3},{nick:'Vector Crucible',type:5,color:'#ed8172',shape:4}],
-  spires:{maxLive:24,liveEvery:45,healthSeconds:240,minimumSustain:18,rubbleSeconds:6,nick:'Needle',firstKillThreshold:25,baseThresholdStep:35,stepPerHive:15,riseTime:3,hatchInterval:.08,hatchBatch:40},
+  spires:{maxLive:24,liveEvery:45,healthSeconds:240,minimumSustain:18,rubbleSeconds:6,nick:'Needle',firstKillThreshold:25,baseThresholdStep:35,stepPerHive:15,riseTime:3,hatchInterval:.08,hatchBatch:40,megaAt:180,
+   schedule:[[0,0],[60,60],[300,180],[600,600]], // Normal: spawn age, not combat/stat/reward age
+   earlyTorrents:{first:90,until:180,interval:20,min:3,max:6,limit:27},
+   spawn:{densityStart:10,densitySeconds:110,densityGain:4,
+    pulseMin:.3,pulseBase:1.1,pulseDecay:.007,pulseMax:24,pulseBaseSize:3,pulseGrowth:.12,pendingLimit:500,
+    hatchBase:2,hatchGain:8,hatchLateGain:3,hatchLateStart:240,hatchLateSeconds:480}},
   upgradeNicks:{'Longer sweep':'SWP Reach','Broad sweep':'SWP Width','Orbital relay':'SWP Tempo','Longer slice':'SLC Reach','Wider incision':'SLC Width','Rapid convergence':'SLC Tempo','Heavy thought':'BMR Power','Nervous system':'BMR Tempo','Split intention':'BMR Split','Hollow point':'BMR Pierce','Longer stride':'Stride','Borrowed body':'Vitality','Gravity of grief':'Magnet','Quiet repair':'Regen','Bone lattice':'Armor','Cruel precision':'Crit','Long arc':'NAM Reach','Event horizon':'NAM Horizon','Fast reactor':'NAM Tempo','Critical mass':'NAM Power'}
 };
 
-GAME.nevenite={capacity:100,starting:100,costs:{SLC:30,CLR:50,NAM:75,SWP:25,OVR:100},lootLimit:384,manualNAM:true}; // costs provisional: design doc: Resources, NVN; open item O-04
+GAME.nevenite={capacity:100,starting:100,costs:{SLC:30,CLR:50,NAM:75,SWP:25,OVR:100},lootLimit:384,dropProbability:.25,lifetime:10,mergeCell:48,shimmerStart:.4,shimmerHz:1,shimmerEndHz:6,manualNAM:true}; // costs provisional: design doc: Resources, NVN; open item O-04
 
 // Approved OVR resource and timing contract.
 GAME.abilities.overdrive={name:"Overdrive",nick:"OVR",key:"O",capacity:2,nvnCost:100,rechargeRatio:3,minWorldSpeed:.01,rampExponent:8}; // aiming speed is GAME.shared.chrono.scale. the OVR bubble (radius GAME.hud.bubbleRatio x the HUD ring) both draws the Time Echo edge and decides what is slowed (live-interface.js liveBubbleContains)
@@ -183,9 +190,9 @@ GAME.enemyCombat={
  // type 7, synchronized volleys (design §11, O-34 provisional). B = live Batteries in fire range. One shared beat; one hex field centred on the player.
  // walk: safe pocket at walkBase + floor(B/walkEvery) cells along a meandering route, capped at walkReach x the distance walked during the telegraph.
  // pocket: SLC-only pocket at pocketBase + floor(B/pocketEvery) cells, every cell before it dangerous, capped at the player's SLC range. Warnings stay red.
- artillery:{interval:4.6,telegraph:1.5,impact:.35,hex:19,ringsBase:2,densityBase:.3,densityPerBattery:.06,densityCap:.97,
+ artillery:{interval:10,intervalIntelligence:2,range:880,bandMin:704,retreatSpeed:.9,spacing:220,swarmRadius:300,swarmCount:3,planInterval:.1,plansPerFrame:16,telegraph:1.5,impact:.35,hex:19,ringsBase:2,densityBase:.3,densityPerBattery:.06,densityCap:.97,
    walkBase:3,walkEvery:3,walkReach:.7,pocketBase:7,pocketEvery:4,damage:27,invulnerable:.6,alertAt:6,cellLimit:4096},
- orbitRange:{4:390,6:330,7:550}, // ranged types circle the player inside this distance
+ orbitRange:{4:390,6:330}, // ranged types circle the player inside this distance
  separationForce:4,knockDrag:3,
  commanders:{max:2,earlyInterval:75,lateInterval:55,lateAt:240,jitter:20}, // command-field elites
  shields:{regenDelay:3,regenRate:.12,rebuildEvery:.25},primeTick:.1
@@ -261,7 +268,7 @@ GAME.response={
  names:['VERY LOW','LOW','MEDIUM','HIGH','VERY HIGH','EXTREME','CRITICAL'],thresholds:[0,.5,1,1.5,2.2,3.2,4.5],
  rise:4,fall:1.2,killWindow:3,velocityWindow:.25,expectedKills:6,killGrowthSeconds:120,scoreHeadroom:1.3,
  extraSpawns:18,spawnGrowthSeconds:120,spawnGrowthExponent:1.5,birthsPerFrame:8,maintenance:128,rangedLimit:128,screenDistance:70,armorCap:.8,armor:[0,.35,0,0,.45,.35,0,.65],counters:[null,'DRN','CLR',null,'SWP','DRN','NAM','SWP'],rewardBonus:.18,eventInterval:32,eventFrequency:2,eventSize:12,eventSizeGain:2,eventTypes:[1,4,6,7],flank:.55,scatter:.4,interceptLead:.7,
- nvn:{internal:1,eliteInternal:5,bossInternal:25,conclave:30,eliteExternal:12,primeExternal:35,bossExternal:80,link:6,internalRate:.08,externalRate:24,regen:5,regenDelay:4,siphonHold:.12},
+ nvn:{internal:.5,eliteInternal:2.5,bossInternal:12.5,conclave:15,eliteExternal:6,primeExternal:17.5,bossExternal:40,link:3,internalRate:.08,externalRate:24,regen:5,regenDelay:4,siphonHold:.12},
  nam:{pullSpeed:160,smallRadius:6,slow:.75,eliteResistance:.65,primeResistance:.97,bossResistance:.99,damagePerNVN:6,radiusPerNVN:.012,maxExplosionScale:2.5},
  conclave:{initial:6,initialWindow:1,ageSeconds:12,linksPerSecond:2,brainGrowth:1.1,growthExponent:1.6,capacityLimit:96,brainLimit:60000,depth:8,range:400,scan:16,cellScans:32,thinkInterval:.2,recovery:4,health:1.12,damage:1.25,orbit:70,fluidity:2,drawLinks:96},
  shield:{vulnerabilities:{2:'CLR'},normalDegrees:120,eliteDegrees:210,primeDegrees:280,turn:1.4,intelligenceTurn:8,regenDelay:3,regenFraction:.35,broken:3},

@@ -1,0 +1,10 @@
+{
+  "reference": "10fb74d1505494fdbbbcfc386912cd88c27b84af",
+  "branch": "gpt/t14-torrent-kiting",
+  "files": {
+    "catalog.js": "cf52cdf74b7f7066d49af429a92d6200ead96ea88ab20188615ce8abb24e22c2",
+    "system-world.js": "16e007fe837b3248c307a9ea8169da559c23f0d747147982f1f17767687e8d10",
+    "tests/hardening/torrent_behavior.js": "09f384e36ab025abc36168f7515f69747f0f6936bc1b414038deca7c256f60ff",
+    "tests/response/checks.js": "9600e3e108edccbe046fd19c1031f62227bc890c58028b1932a7d1c01bd47ce4"
+  }
+}

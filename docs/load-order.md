@@ -9,13 +9,13 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 
 | # | File | KB | Functions | Wraps |
 |---|---|---|---|---|
-| 1 | `bench.js` | 18 | 16 | 0 |
+| 1 | `bench.js` | 19 | 16 | 0 |
 | 2 | `xeno-relic.js` | 5 | 6 | 0 |
 | 3 | `xeno-game.js` | 2 | 4 | 0 |
 | 4 | `card-art.js` | 261 | 1 | 1 |
 | 5 | `recursive-fractal.js` | 3 | 3 | 0 |
 | 6 | `start-fractal.js` | 3 | 3 | 0 |
-| 7 | `catalog.js` | 31 | 0 | 0 |
+| 7 | `catalog.js` | 32 | 0 | 0 |
 | 8 | `neon-art.js` | 28 | 33 | 0 |
 | 9 | `terrain.js` | 30 | 36 | 1 |
 | 10 | `tuning.js` | 9 | 16 | 0 |
@@ -49,7 +49,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 38 | `astral.js` | 9 | 12 | 0 |
 | 39 | `adaptive-swarm.js` | 6 | 16 | 0 |
 | 40 | `editor-copy.js` | 46 | 0 | 0 |
-| 41 | `nevenite.js` | 11 | 21 | 1 |
+| 41 | `nevenite.js` | 13 | 24 | 1 |
 | 42 | `fidelity.js` | 8 | 9 | 0 |
 | 43 | `live-optics.mjs` | 6 | 1 | 0 |
 | 44 | `live-interface.js` | 7 | 17 | 0 |
@@ -61,14 +61,14 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 50 | `weapon-drn.js` | 9 | 16 | 0 |
 | 51 | `weapon-clr.js` | 10 | 20 | 0 |
 | 52 | `system-response.js` | 21 | 33 | 0 |
-| 53 | `system-world.js` | 40 | 49 | 0 |
+| 53 | `system-world.js` | 48 | 57 | 0 |
 | 54 | `system-combat.js` | 7 | 17 | 0 |
 | 55 | `system-bosses.js` | 14 | 8 | 0 |
 | 56 | `system-saves.js` | 6 | 8 | 0 |
 | 57 | `system-ui.js` | 9 | 11 | 0 |
 | 58 | `system-music.js` | 10 | 18 | 0 |
 | 59 | `system-sfx.js` | 9 | 7 | 0 |
-| 60 | `index.html (inline core)` | 38 | 53 | 0 |
+| 60 | `index.html (inline core)` | 39 | 53 | 0 |
 
 Imported ES modules: `music/game-adapter.mjs`, `music/engine.mjs`, `music/session.mjs`, `music/config.mjs`, `music/digest.mjs`
 

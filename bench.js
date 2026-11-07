@@ -67,6 +67,8 @@
   // nodes=all (explicit URL/CLI only, T25b): every permanent node owned for the run, so capstone and node effects are
   // measured. Diagnostic; it replaces meta.skills in memory for the page's lifetime (the bench never ends a run or saves).
   const allNodes = params.get('nodes') === 'all';
+  // Diagnostic saturated field: freeze representative shimmer ages, never normal play.
+  const pickupLoad = Math.min(384, Math.max(0, Math.floor(+params.get('pickups') || 0)));
   // CSS only: leave simulation, drawing, GPU submission and HUD updates running.
   // Important overrides also cover nodes created later and inline Chrono filter writes.
   const LAYER_CSS = {
@@ -196,6 +198,13 @@
     }
     if (typeof rebuildEnemyGrid === 'function') rebuildEnemyGrid();
     s.zoom = zoomFor(s); holdZoom(s.zoom);
+    if(pickupLoad){
+      nvnLoot.length=0;nvnCells.clear();
+      for(let i=0;i<Math.min(pickupLoad,NVN.limit);i++){
+        const x=p.x+((i%24)-11.5)*8,y=p.y+(Math.floor(i/24)-7.5)*8;
+        nvnLoot.push({x,y,dropX:x,dropY:y,value:1,key:i,age:4+5.5*i/pickupLoad,serial:i+1,attract:false,flySpeed:0});
+      }
+    }
     mouse.down = s.fire && s.excluded!=='BLK';
   }
 
@@ -208,6 +217,7 @@
     if (typeof swarmGovernor !== 'undefined') swarmGovernor.cosmeticsTried = true; // and cosmetic shedding
     if (state !== 'play') state = 'play';
     holdZoom(s.zoom);                      // camera fixed at the scenario zoom
+    if(pickupLoad){p.nvn=NVN.capacity;for(let i=0;i<nvnLoot.length;i++)nvnLoot[i].age=4+5.5*i/pickupLoad;}
     const t = performance.now() / 1000;    // sweep aim in a slow circle so shots hit varied targets
     mouse.x = W / 2 + Math.cos(t * 0.8) * 220; mouse.y = H / 2 + Math.sin(t * 0.8) * 160;
     mouse.down = s.fire && s.excluded!=='BLK';
@@ -263,6 +273,7 @@
         gpuMs: swarmGpuSnapshot().ms, gpuTimer: swarmGpuSnapshot(),
         hudMs: typeof NMBHUD!=='undefined'&&NMBHUD.model?NMBHUD.model().ms:null,
         swpCasts:s.swpCasts,swpPeak:s.swpPeak,swpStress:!!s.swpStress,
+        pickupLoad, pickups:nvnLoot.length,
         weapons: RING_WEAPONS.filter(k=>hasWeapon(k)), excluded: s.excluded||null,
         probes: Math.round(avg(pop)), projectiles: bullets.length + hostile.length,
         renderer: typeof gpuSwarm !== 'undefined' && gpuSwarm && !gpuSwarm.isContextLost() ? 'WebGL2' : 'Canvas',

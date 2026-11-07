@@ -1,0 +1,499 @@
+{
+  "note": "Curve: actual update, fixed world timestep, no RAF/drawing, empty permanent skills, earned drafts, nearest emerged target with held BMR, movement=loop rotates inputs at 0.15 rad/s; movement=loot heads to nearest un-attracted EXP or nearest target if none, using 8-direction WASD; optional SLC only, other manual weapons unused. Landing retained; runClock excludes landing but precedes first hostile. Optional healing restores health after accepted hits; never use it as survival/competence evidence. No FPS/CPU-performance claim. Natural deaths censor remaining windows.",
+  "revision": "fdcd878c5d4bb4708a262766ae020d8b902745e7",
+  "sourceFingerprint": "282cb961664522ce6754b0290f74c1945f90eaf3ee91491796b3aae30d513d4e",
+  "fixtureFingerprint": "c1b26036bc9b3f57e8e052ce2957fa312a2befe9f727a604b1a6a1a1fbf166b9",
+  "options": {
+    "curve": true,
+    "seconds": 30.0,
+    "dt": 0.016666666666666666,
+    "policy": "focused",
+    "movement": "loot",
+    "immortal": true,
+    "slc": true
+  },
+  "runs": [
+    {
+      "seed": 11,
+      "policy": "focused",
+      "movement": "loot",
+      "immortal": true,
+      "slc": true,
+      "secondsRequested": 30,
+      "clock": 29.999999999999577,
+      "state": "play",
+      "level": 4,
+      "kills": 94,
+      "firstSpawn": 3.5833333333333255,
+      "firstTorrent": null,
+      "peakAlive": 144,
+      "peakHostile": 0,
+      "budgetTicks": 0,
+      "birthBinSeconds": 15,
+      "birthBins": [
+        {
+          "from": 0,
+          "to": 15,
+          "counts": [
+            46,
+            3,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "from": 15,
+          "to": 29.999999999999577,
+          "counts": [
+            146,
+            28,
+            0,
+            0,
+            0,
+            15,
+            0,
+            0
+          ]
+        }
+      ],
+      "earlyTorrentGroups": [],
+      "earlyTorrentBorn": 0,
+      "configuration": {
+        "spires": {
+          "maxLive": 24,
+          "liveEvery": 45,
+          "healthSeconds": 240,
+          "minimumSustain": 18,
+          "rubbleSeconds": 6,
+          "nick": "Needle",
+          "firstKillThreshold": 25,
+          "baseThresholdStep": 35,
+          "stepPerHive": 15,
+          "riseTime": 3,
+          "hatchInterval": 0.08,
+          "hatchBatch": 40,
+          "megaAt": 180,
+          "schedule": [
+            [
+              0,
+              0
+            ],
+            [
+              60,
+              60
+            ],
+            [
+              300,
+              180
+            ],
+            [
+              600,
+              600
+            ]
+          ],
+          "earlyTorrents": {
+            "first": 90,
+            "until": 180,
+            "interval": 20,
+            "min": 3,
+            "max": 6,
+            "limit": 27
+          },
+          "spawn": {
+            "densityStart": 10,
+            "densitySeconds": 110,
+            "densityGain": 4,
+            "pulseMin": 0.3,
+            "pulseBase": 1.1,
+            "pulseDecay": 0.007,
+            "pulseMax": 24,
+            "pulseBaseSize": 3,
+            "pulseGrowth": 0.12,
+            "pendingLimit": 500,
+            "hatchBase": 2,
+            "hatchGain": 8,
+            "hatchLateGain": 3,
+            "hatchLateStart": 240,
+            "hatchLateSeconds": 480
+          },
+          "doors": {
+            "normal": {
+              "split": 0.45,
+              "hold": 0.2,
+              "retract": 0.5
+            },
+            "boss": {
+              "split": 0.45,
+              "hold": 0.4,
+              "retract": 0.9
+            },
+            "mega": {
+              "split": 0.8,
+              "hold": 0.6,
+              "retract": 1.4
+            },
+            "exitDuration": 0.65
+          }
+        },
+        "probes": [
+          {
+            "id": 0,
+            "nick": "Shiver",
+            "unlock": 0,
+            "weight": 0.52,
+            "hp": 25,
+            "speed": 100
+          },
+          {
+            "id": 1,
+            "nick": "Scythe",
+            "unlock": 0,
+            "weight": 0.2,
+            "hp": 14,
+            "speed": 128
+          },
+          {
+            "id": 2,
+            "nick": "Rampart",
+            "unlock": 45,
+            "weight": 0.1,
+            "hp": 75,
+            "speed": 74
+          },
+          {
+            "id": 3,
+            "nick": "The Watcher",
+            "unlock": 600,
+            "weight": 0,
+            "hp": 2100,
+            "speed": 109
+          },
+          {
+            "id": 4,
+            "nick": "Lancer",
+            "unlock": 12,
+            "weight": 0.025,
+            "hp": 30,
+            "speed": 90
+          },
+          {
+            "id": 5,
+            "nick": "Vector",
+            "unlock": 20,
+            "weight": 0.08,
+            "hp": 22,
+            "speed": 160
+          },
+          {
+            "id": 6,
+            "nick": "Hierarch",
+            "unlock": 35,
+            "weight": 0.025,
+            "hp": 44,
+            "speed": 94
+          },
+          {
+            "id": 7,
+            "nick": "Torrent",
+            "unlock": 65,
+            "weight": 0.008,
+            "hp": 100,
+            "speed": 66
+          }
+        ],
+        "artillery": {
+          "interval": 4.6,
+          "telegraph": 1.5,
+          "impact": 0.35,
+          "hex": 19,
+          "ringsBase": 2,
+          "densityBase": 0.3,
+          "densityPerBattery": 0.06,
+          "densityCap": 0.97,
+          "walkBase": 3,
+          "walkEvery": 3,
+          "walkReach": 0.7,
+          "pocketBase": 7,
+          "pocketEvery": 4,
+          "damage": 27,
+          "invulnerable": 0.6,
+          "alertAt": 6,
+          "cellLimit": 4096
+        },
+        "orbitRange": {
+          "4": 390,
+          "6": 330,
+          "7": 550
+        },
+        "nvn": {
+          "internal": 0.5,
+          "eliteInternal": 2.5,
+          "bossInternal": 12.5,
+          "conclave": 15,
+          "eliteExternal": 6,
+          "primeExternal": 17.5,
+          "bossExternal": 40,
+          "link": 3,
+          "internalRate": 0.08,
+          "externalRate": 24,
+          "regen": 5,
+          "regenDelay": 4,
+          "siphonHold": 0.12
+        },
+        "nevenite": {
+          "capacity": 100,
+          "starting": 100,
+          "costs": {
+            "SLC": 30,
+            "CLR": 50,
+            "NAM": 75,
+            "SWP": 25,
+            "OVR": 100
+          },
+          "lootLimit": 384,
+          "dropProbability": 0.25,
+          "lifetime": 10,
+          "mergeCell": 48,
+          "shimmerStart": 0.4,
+          "shimmerHz": 1,
+          "shimmerEndHz": 6,
+          "manualNAM": true
+        },
+        "collection": {
+          "pulsePeriod": 30,
+          "xpPulseSpeed": 1500,
+          "xpArenaSpeed": 620,
+          "xpArenaReach": 1.1,
+          "transitMultiplier": 1.2,
+          "transitPerRank": 0.2,
+          "arenaTransitPerRank": 0.1,
+          "nvnBaseSpeed": 620,
+          "nvnArenaBonus": 400,
+          "playerSpeedFactor": 1.5,
+          "acceleration": 2200
+        }
+      },
+      "initialNVN": 100,
+      "finalNVN": 19.734434895483773,
+      "fieldNVN": 0,
+      "deposited": 9.734434895483776,
+      "collected": 9.734434895483773,
+      "spent": 90,
+      "retiredNVN": 0,
+      "ledgerError": 0,
+      "dropLedgerError": 3.552713678800501e-15,
+      "born": [
+        192,
+        31,
+        0,
+        0,
+        0,
+        15,
+        0,
+        0
+      ],
+      "dead": [
+        89,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "spawnHP": 16548.389587403868,
+      "expDropped": 17.4286744888889,
+      "expCollected": 17.4286744888889,
+      "hpDamage": 490,
+      "owned": [
+        "BLK",
+        "SLC",
+        "SWP",
+        "NAM"
+      ],
+      "paths": {
+        "BLK": {
+          "force": 0,
+          "generation": 0,
+          "recurrence": 1
+        },
+        "SLC": {
+          "force": 0,
+          "generation": 0,
+          "recurrence": 0
+        },
+        "SWP": {
+          "force": 0,
+          "generation": 0,
+          "recurrence": 0
+        },
+        "NAM": {
+          "force": 0,
+          "generation": 0,
+          "recurrence": 0
+        },
+        "DRN": {
+          "force": 0,
+          "generation": 0,
+          "recurrence": 0
+        },
+        "CLR": {
+          "force": 0,
+          "generation": 0,
+          "recurrence": 0
+        }
+      },
+      "drafts": [
+        {
+          "clock": 5.616666666666652,
+          "id": "acquire_SWP"
+        },
+        {
+          "clock": 9.283333333333374,
+          "id": "BLK_recurrence"
+        },
+        {
+          "clock": 15.916666666667037,
+          "id": "acquire_NAM"
+        }
+      ],
+      "volleys": [],
+      "windows": [
+        {
+          "clock": 0,
+          "born": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "dead": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "deposited": 0,
+          "collected": 0,
+          "spent": 0,
+          "retiredNVN": 0,
+          "expDropped": 0,
+          "expCollected": 0,
+          "spawnHP": 0,
+          "damage": 0,
+          "hpDamage": 0,
+          "level": 1,
+          "kills": 0,
+          "alive": 0,
+          "nvn": 100,
+          "hp": 100,
+          "intelligence": 0,
+          "liveHives": 0,
+          "torrentDistanceMedian": null,
+          "interval": 0,
+          "spawnPerSecond": null,
+          "intervalBorn": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "intervalDead": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "spawnedHpPerSecond": null,
+          "dealtDps": null
+        },
+        {
+          "clock": 29.999999999999577,
+          "born": [
+            192,
+            31,
+            0,
+            0,
+            0,
+            15,
+            0,
+            0
+          ],
+          "dead": [
+            89,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "deposited": 9.734434895483776,
+          "collected": 9.734434895483773,
+          "spent": 90,
+          "retiredNVN": 0,
+          "expDropped": 17.4286744888889,
+          "expCollected": 17.4286744888889,
+          "spawnHP": 16548.389587403868,
+          "damage": 7931.044840218578,
+          "hpDamage": 490,
+          "level": 4,
+          "kills": 94,
+          "alive": 144,
+          "nvn": 19.734434895483773,
+          "hp": 100,
+          "intelligence": 0.16666666666666666,
+          "liveHives": 1,
+          "torrentDistanceMedian": null,
+          "interval": 29.999999999999577,
+          "spawnPerSecond": 7.9333333333334455,
+          "intervalBorn": [
+            192,
+            31,
+            0,
+            0,
+            0,
+            15,
+            0,
+            0
+          ],
+          "intervalDead": [
+            89,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "spawnedHpPerSecond": 551.6129862468034,
+          "dealtDps": 264.36816134062303
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

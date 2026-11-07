@@ -1,0 +1,12 @@
+{
+  "working": {
+    "phases": {
+      "ownerId": 1,
+      "replacementId": 2,
+      "markers": 14,
+      "lines": 0
+    },
+    "errors": [],
+    "digest": "bf39162dcfd2059d"
+  }
+}

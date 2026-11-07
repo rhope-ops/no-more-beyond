@@ -1,0 +1,46 @@
+{
+  "reference": "10fb74d",
+  "jobs": 1,
+  "viewport": "1280x720",
+  "startupAdapter": "existing tools/bench_pairs.py --once: queue 64, navigation timeout 120 s",
+  "sourceFingerprint": "2392af87297f30e765e980851a40e44532899037c3447ed3d260f71249f82919",
+  "runs": [
+    {
+      "scenario": "mixed-4000",
+      "pair": 1,
+      "tree": "reference",
+      "exitCode": 0,
+      "files": [
+        "t14-mixed-4000-1-reference-v54.json"
+      ]
+    },
+    {
+      "scenario": "mixed-4000",
+      "pair": 1,
+      "tree": "working",
+      "exitCode": 0,
+      "files": [
+        "t14-mixed-4000-1-working-v54.json"
+      ]
+    },
+    {
+      "scenario": "bmr-4000",
+      "pair": 1,
+      "tree": "reference",
+      "exitCode": 0,
+      "files": [
+        "t14-bmr-4000-1-reference-v54.json"
+      ]
+    },
+    {
+      "scenario": "bmr-4000",
+      "pair": 1,
+      "tree": "working",
+      "exitCode": 0,
+      "files": [
+        "t14-bmr-4000-1-working-v54.json"
+      ]
+    }
+  ],
+  "complete": true
+}

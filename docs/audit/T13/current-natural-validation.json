@@ -1,0 +1,56 @@
+{
+  "reference": "10fb74d1505494fdbbbcfc386912cd88c27b84af",
+  "candidate": "dae209e347fdc3d6687a7622c21ce24e2dbae273",
+  "fixtureEqual": true,
+  "sourceFingerprints": {
+    "before": "bbab812245ed4a1b8fc47637bb8efb59d25ea93ca76851e499ae2ed2532c41f4",
+    "after": "1799eed58557efe916343e23ff9d40ff7e07500000b8b3e6b922e234c3d1666b"
+  },
+  "seeds": [
+    {
+      "seed": 11,
+      "beforeDeath": 104.04999999999538,
+      "afterDeath": 114.81666666666143,
+      "firstTorrent": 90.06666666666284,
+      "firstVolleyCount": 6,
+      "earlyTorrentBorn": 12,
+      "groupSizes": [
+        6,
+        6
+      ],
+      "firstMinuteEqual": true
+    },
+    {
+      "seed": 29,
+      "beforeDeath": 104.79999999999534,
+      "afterDeath": 151.5833333333461,
+      "firstTorrent": 90.06666666666284,
+      "firstVolleyCount": 5,
+      "earlyTorrentBorn": 16,
+      "groupSizes": [
+        5,
+        6,
+        5
+      ],
+      "firstMinuteEqual": true
+    },
+    {
+      "seed": 47,
+      "beforeDeath": 102.23333333332882,
+      "afterDeath": 142.25000000000534,
+      "firstTorrent": 90.01666666666284,
+      "firstVolleyCount": 4,
+      "earlyTorrentBorn": 13,
+      "groupSizes": [
+        4,
+        6,
+        3
+      ],
+      "firstMinuteEqual": true
+    }
+  ],
+  "beforeMedian": 104.04999999999538,
+  "afterMedian": 142.25000000000534,
+  "survivalTarget": 180,
+  "survivalTargetMet": false
+}

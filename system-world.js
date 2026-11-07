@@ -2,7 +2,49 @@
    Functions named X__Module are former wrapper layers, called in their original nesting order by X. */
 function spireHeight(r){if(r.ringRidge)return r.h;let h=hives.get(hiveKey(r));return h?12+(r.h-12)*smooth(Math.min(1,h.rise/(h.opening?2.4:GAME.spires.riseTime))):8+r.seed*10}
 
-function updateHives(dt){if(designFinalBoss)return;const S=GAME.spires,cap=Math.min(S.maxLive,1+Math.floor(roundElapsed()/S.liveEvery)),live=[...hives.values()].filter(h=>!h.destroyed).length,threshold=nextKillEruption;if(live>=cap)nextKillEruption=Infinity;swarmBirthScale=1+4*Math.min(1,Math.max(0,(time-10)/110));if(kills>=nextKillEruption){let choices=rocks.filter(r=>!hives.has(hiveKey(r))&&!isSpentSpire(r)&&Math.hypot(r.x-p.x,r.y-p.y)<1500/cameraZoom);if(choices.length){choices.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));awakenSpire(choices[Math.floor(Math.random()*Math.min(3,choices.length))]);nextKillEruption+=GAME.spires.baseThresholdStep+hives.size*GAME.spires.stepPerHive}}activeHiveCount=0;for(const h of hives.values()){if(h.destroyed)continue;h.rise+=dt;if(!h.broken&&h.rise>=(h.opening?2.4:GAME.spires.riseTime)){h.broken=true;h.brokenAt=time;if(visible(h.r.x,h.r.y,h.r.h+100)){shake=Math.max(shake,14);sfx('spireDoor')}}if(!h.broken||time-h.brokenAt<spireDoorDelay(h.r)||Math.hypot(h.r.x-p.x,h.r.y-p.y)>1900/cameraZoom)continue;activeHiveCount++;h.pulse-=dt;if(h.pulse<=0){h.pulse=Math.max(.3,1.1-time*.007);let density=1+4*Math.min(1,Math.max(0,(time-10)/110)),n=h.burst||Math.floor(Math.min(24,3+Math.floor(time*.12))*density);h.burst=0;h.pending=Math.min(500,h.pending+n);if(visible(h.r.x,h.r.y,h.r.h+100))burst(h.r.x+h.r.r*.25,h.r.y+h.r.r*.25,'#839ba0',1)}h.hatchTimer-=dt;let allowed=h.hatchTimer<=0?Math.min(Math.min(GAME.spires.hatchBatch,2+Math.floor(8*Math.min(1,Math.max(0,(time-10)/110))*(1+3*Math.min(1,Math.max(0,(time-240)/480))))),h.pending,spawnBudget,Math.max(0,GAME.shared.limits.crawlersPerHive-h.crawlers),SWARM_LIMIT-enemies.length):0;if(allowed)h.hatchTimer=GAME.spires.hatchInterval;for(let i=0;i<allowed;i++)makeEnemy(false,h.r);h.pending-=allowed;spawnBudget-=allowed;};if(live>=cap)nextKillEruption=threshold;}
+// One authored spawn-age curve; world timers, combat stats and rewards keep their clocks.
+function spawnScheduleClock(t=roundElapsed()){
+ const points=GAME.spires.schedule;t=Math.max(0,t);
+ for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i];if(t<=b[0])return a[1]+(t-a[0])*((b[1]-a[1])/(b[0]-a[0]));}
+ const last=points.at(-1);return last[1]+t-last[0];
+}
+// Reserve part of this Needle's existing hatch admission, never add extra births.
+function earlyTorrentGroupSize(h,available){
+ const C=GAME.spires.earlyTorrents,t=roundElapsed(),left=C.limit-(p.earlyTorrentBorn||0);
+ if(t<C.first||t>=C.until||t<(p.earlyTorrentNextAt??C.first)||available<C.min||left<C.min||h.r.spawnRole==='boss'||h.r.finalSpire||!designRoster(h.r).includes(7))return 0;
+ const max=Math.min(C.max,available,left),count=C.min+Math.floor(Math.random()*(max-C.min+1));
+ p.earlyTorrentBorn=(p.earlyTorrentBorn||0)+count;p.earlyTorrentNextAt=t+C.interval;return count;
+}
+function spawnDensity(t){const C=GAME.spires.spawn;return 1+C.densityGain*Math.min(1,Math.max(0,(t-C.densityStart)/C.densitySeconds));}
+function updateHives(dt){
+ if(designFinalBoss)return;
+ const S=GAME.spires,C=S.spawn,scheduled=spawnScheduleClock(),cap=Math.min(S.maxLive,1+Math.floor(scheduled/S.liveEvery)),live=[...hives.values()].filter(h=>!h.destroyed).length,threshold=nextKillEruption;
+ if(live>=cap)nextKillEruption=Infinity;
+ swarmBirthScale=spawnDensity(scheduled);
+ if(kills>=nextKillEruption){
+  let choices=rocks.filter(r=>!hives.has(hiveKey(r))&&!isSpentSpire(r)&&Math.hypot(r.x-p.x,r.y-p.y)<1500/cameraZoom);
+  if(choices.length){choices.sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y));awakenSpire(choices[Math.floor(Math.random()*Math.min(3,choices.length))]);nextKillEruption+=S.baseThresholdStep+hives.size*S.stepPerHive;}
+ }
+ activeHiveCount=0;
+ for(const h of hives.values()){
+  if(h.destroyed)continue;h.rise+=dt;
+  if(!h.broken&&h.rise>=(h.opening?2.4:S.riseTime)){h.broken=true;h.brokenAt=time;if(visible(h.r.x,h.r.y,h.r.h+100)){shake=Math.max(shake,14);sfx('spireDoor');}}
+  if(!h.broken||time-h.brokenAt<spireDoorDelay(h.r)||Math.hypot(h.r.x-p.x,h.r.y-p.y)>1900/cameraZoom)continue;
+  activeHiveCount++;h.pulse-=dt;
+  if(h.pulse<=0){
+   h.pulse=Math.max(C.pulseMin,C.pulseBase-scheduled*C.pulseDecay);
+   const n=h.burst||Math.floor(Math.min(C.pulseMax,C.pulseBaseSize+Math.floor(scheduled*C.pulseGrowth))*spawnDensity(scheduled));h.burst=0;h.pending=Math.min(C.pendingLimit,h.pending+n);
+   if(visible(h.r.x,h.r.y,h.r.h+100))burst(h.r.x+h.r.r*.25,h.r.y+h.r.r*.25,'#839ba0',1);
+  }
+  h.hatchTimer-=dt;
+  const allowed=h.hatchTimer<=0?Math.min(Math.min(S.hatchBatch,C.hatchBase+Math.floor(C.hatchGain*Math.min(1,Math.max(0,(scheduled-C.densityStart)/C.densitySeconds))*(1+C.hatchLateGain*Math.min(1,Math.max(0,(scheduled-C.hatchLateStart)/C.hatchLateSeconds))))),h.pending,spawnBudget,Math.max(0,GAME.shared.limits.crawlersPerHive-h.crawlers),SWARM_LIMIT-enemies.length):0;
+  if(allowed)h.hatchTimer=S.hatchInterval;
+  const torrents=earlyTorrentGroupSize(h,allowed);
+  for(let i=0;i<allowed;i++)makeEnemy(false,h.r,i<torrents?7:null);
+  h.pending-=allowed;spawnBudget-=allowed;
+ }
+ if(live>=cap)nextKillEruption=threshold;
+}
 
 function wallRadius(){const w=GAME.abilities.drone.wall;return (Math.min(w.max,p.drnRange*w.range)*Math.min(1,droneAge/w.grow))*(p?.designOrbitRadius||1);}
 function closestRelicLoot__base(x,y){
@@ -110,11 +152,98 @@ function updateConvergenceWorld(dt){
 function updateSiegeWorld(dt){
  updateSiegeBosses(dt);if(designFinalBoss){const r=rocks.find(r=>r.finalSpire);if(r){const h=hives.get(hiveKey(r));if(h)h.rise=Math.min(GAME.spires.riseTime,(time-r.designBorn)*GAME.spires.riseTime/1.6);if(time-r.designBorn>3.4&&!r.designTransformed){r.designTransformed=true;r.r=0;r.h=0;if(h)for(const key of h.bodyCells||[]){const bucket=spireBodyGrid.get(key);if(bucket){const i=bucket.indexOf(r);if(i>=0)bucket.splice(i,1);}}floorDirty=true;}}return;}
  const t=roundElapsed(),at=[180,420,660,810];if(siegeBossIndex<at.length&&t>=at[siegeBossIndex]){const a=siegeBossIndex*2.399+1.4,q={x:Math.cos(a)*700,y:Math.sin(a)*700,r:40,h:270,seed:.98-siegeBossIndex*.011,spawnRole:'boss',bossKind:siegeBossIndex%3};rocks.push(q);awakenSpire(q);siegeBossIndex++;}
- if(t>=180&&!p.megaCreated){p.megaCreated=true;for(let i=0;i<6;i++){const a=i*Math.PI/3,q={x:Math.cos(a)*(RING.wall+180),y:Math.sin(a)*(RING.wall+180),r:110,h:460,seed:.81+i*.01,mega:true};rocks.push(q);awakenSpire(q);const h=hives.get(hiveKey(q));if(h){h.rise=4;h.broken=true;h.brokenAt=time-2;}}floorDirty=true;}
+ if(spawnScheduleClock(t)>=GAME.spires.megaAt&&!p.megaCreated){p.megaCreated=true;for(let i=0;i<6;i++){const a=i*Math.PI/3,q={x:Math.cos(a)*(RING.wall+180),y:Math.sin(a)*(RING.wall+180),r:110,h:460,seed:.81+i*.01,mega:true};rocks.push(q);awakenSpire(q);const h=hives.get(hiveKey(q));if(h){h.rise=4;h.broken=true;h.brokenAt=time-2;}}floorDirty=true;}
+}
+// Torrent planning uses a coarse spatial snapshot, built lazily only when a Torrent
+// actually thinks. Buckets/anchors are reused to the population high-water mark;
+// no per-Torrent all-enemy scan, persistent owner pointers or new frame objects.
+const torrentCells=new Map(),torrentCellPool=[],torrentAnchors=[];
+let torrentCellUsed=0,torrentAnchorCount=0,torrentFieldNext=0,torrentPlans=0;
+const torrentMove={x:0,y:0};
+function resetTorrentField(){torrentCells.clear();torrentCellUsed=torrentAnchorCount=0;torrentFieldNext=0;for(const b of torrentCellPool){b.units.length=b.torrents.length=0;}}
+function rebuildTorrentField(){
+ torrentCells.clear();torrentCellUsed=0;torrentAnchorCount=0;
+ const size=GAME.enemyCombat.artillery.swarmRadius;
+ for(const e of enemies){
+  if(e.hp<=0||e.emerge>0||e.captured||e.bossKind>=0)continue;
+  const x=Math.floor(e.x/size),y=Math.floor(e.y/size),key=x*65536+y;
+  let b=torrentCells.get(key);
+  if(!b){b=torrentCellPool[torrentCellUsed];if(!b)torrentCellPool[torrentCellUsed]={units:[],torrents:[],x:0,y:0};b=torrentCellPool[torrentCellUsed++];b.units.length=b.torrents.length=0;b.x=b.y=0;torrentCells.set(key,b);}
+  if(e.type===7)b.torrents.push(e);else{b.units.push(e);b.x+=e.x;b.y+=e.y;}
+ }
+ for(let i=torrentCellUsed;i<torrentCellPool.length;i++){torrentCellPool[i].units.length=0;torrentCellPool[i].torrents.length=0;}
+ // A cell centroid is a cheap group candidate; exact circular membership below
+ // includes adjacent cells. Singleton cells can therefore identify boundary groups.
+ // Validate each projected band candidate once for this planning snapshot, not
+ // once per Torrent (dense support cells otherwise repeat the same failed scan).
+ for(let i=0;i<torrentCellUsed;i++){
+  const b=torrentCellPool[i];if(!b.units.length)continue;
+  const x=b.x/b.units.length,y=b.y/b.units.length;
+  if(!torrentInSwarm(x,y))continue;
+  let a=torrentAnchors[torrentAnchorCount];if(!a)torrentAnchors[torrentAnchorCount]={x:0,y:0,bandX:0,bandY:0,band:false};a=torrentAnchors[torrentAnchorCount++];a.x=x;a.y=y;
+  const A=GAME.enemyCombat.artillery,dx=x-p.x,dy=y-p.y,r=Math.hypot(dx,dy),clamp=Math.max(A.bandMin,Math.min(A.range,r));
+  a.bandX=p.x+(r?dx/r:1)*clamp;a.bandY=p.y+(r?dy/r:0)*clamp;a.band=torrentInSwarm(a.bandX,a.bandY);
+ }
+}
+function torrentInSwarm(x,y){
+ const A=GAME.enemyCombat.artillery,R=A.swarmRadius,cx=Math.floor(x/R),cy=Math.floor(y/R);let count=0;
+ for(let i=cx-1;i<=cx+1;i++)for(let j=cy-1;j<=cy+1;j++){
+  const b=torrentCells.get(i*65536+j);if(!b)continue;
+  for(const q of b.units)if(q.hp>0&&!q.captured&&q.emerge<=0&&(q.x-x)**2+(q.y-y)**2<=R*R&&++count>=A.swarmCount)return true;
+ }
+ return false;
+}
+// plan=false reuses this Torrent's last target, separation and cover choice (no swarm scans);
+// updateSiegeSwarm replans each Torrent at most every planInterval, plansPerFrame at a time.
+function steerTorrent(e,step,plan=true){
+ const A=GAME.enemyCombat.artillery,dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy),ux=d?dx/d:Math.cos(e.phase),uy=d?dy/d:Math.sin(e.phase);
+ if(e.torrentPlanId!==e.id)plan=true;
+ let tx,ty,sx=0,sy=0;
+ if(plan){
+ const radius=Math.max(A.bandMin,Math.min(A.range,d));tx=p.x+ux*radius;ty=p.y+uy*radius;
+ // Prefer the closest supported band point. If none is available, go to the
+ // nearest known group rather than park alone on an unsupported range ring.
+ if(!torrentInSwarm(tx,ty)){
+  let best=Infinity,any=Infinity,bandX=0,bandY=0,group=null;
+  for(let i=0;i<torrentAnchorCount;i++){
+   const a=torrentAnchors[i],dist=(a.x-e.x)**2+(a.y-e.y)**2;
+   if(dist<any){any=dist;group=a;}
+   const bd=(a.bandX-e.x)**2+(a.bandY-e.y)**2;
+   if(a.band&&bd<best){best=bd;bandX=a.bandX;bandY=a.bandY;}
+  }
+  if(best<Infinity){tx=bandX;ty=bandY;}else if(group){tx=group.x;ty=group.y;}
+ }
+ const R=A.swarmRadius,cx=Math.floor(e.x/R),cy=Math.floor(e.y/R);
+ for(let i=cx-1;i<=cx+1;i++)for(let j=cy-1;j<=cy+1;j++){
+  const b=torrentCells.get(i*65536+j);if(!b)continue;
+  for(const q of b.torrents){
+   if(q===e||q.hp<=0||q.captured||q.emerge>0)continue;
+   const x=e.x-q.x,y=e.y-q.y,n=Math.hypot(x,y);
+   if(n<A.spacing){const a=n?0:(e.id<q.id?0:Math.PI),f=(A.spacing-n)/A.spacing;sx+=(n?x/n:Math.cos(a))*f;sy+=(n?y/n:Math.sin(a))*f;}
+  }
+ }
+ e.torrentPlanId=e.id;e.torrentPlanAt=time;e.torrentTx=tx;e.torrentTy=ty;e.torrentSx=sx;e.torrentSy=sy;
+ }else{tx=e.torrentTx;ty=e.torrentTy;sx=e.torrentSx;sy=e.torrentSy;}
+ let mx=tx-e.x,my=ty-e.y,len=Math.hypot(mx,my);
+ const speed=(d<A.bandMin?A.retreatSpeed*p.speed:e.speed)*(time<e.stasisUntil?e.stasisFactor:1),travel=speed*step;
+ if(len){const f=Math.min(1,travel/len);mx*=f;my*=f;}
+ // Soft local separation, bounded by the same movement budget. Project it back
+ // into the band when already there; it cannot cancel the radial chase/retreat.
+ len=Math.hypot(sx,sy);if(len){const f=travel/Math.max(1,len);sx*=f;sy*=f;
+  // Radial motion has priority outside the band; spacing is tangential there.
+  const radial=sx*ux+sy*uy;if(d<A.bandMin||d>A.range){sx-=radial*ux;sy-=radial*uy;}
+  let x=e.x+mx+sx,y=e.y+my+sy;
+  if(d>=A.bandMin&&d<=A.range){const r=Math.hypot(x-p.x,y-p.y),clamp=Math.max(A.bandMin,Math.min(A.range,r));if(r){x=p.x+(x-p.x)*clamp/r;y=p.y+(y-p.y)*clamp/r;}}
+  // Do not leave valid cover solely to improve spacing.
+  if(plan)e.torrentSpace=!torrentInSwarm(e.x+mx,e.y+my)||torrentInSwarm(x,y);
+  if(e.torrentSpace){mx=x-e.x;my=y-e.y;}
+ }
+ len=Math.hypot(mx,my);if(len>travel&&len){mx*=travel/len;my*=travel/len;}
+ torrentMove.x=e.x+mx;torrentMove.y=e.y+my;
 }
 function updateSiegeSwarm(dt){
  const list=enemies,player=p,px=p.x,py=p.y,tick=aiTick,sqrt=Math.sqrt,mark=markGridDirty,resolve=resolveRocks,shots=hostile,now=time,sine=swarmSine,live=liveVortices,pull=applyNabPull;
- const huge=list.length>30000,dense=list.length>10000;
+ const huge=list.length>30000,dense=list.length>10000;let torrentFieldReady=false;torrentPlans=GAME.enemyCombat.artillery.plansPerFrame;
  // OVR: enemies inside the bubble keep real time; everything outside runs on the dilated world clock.
  const bubbleOn=liveOVR.active&&!chronoActive(),bubbleBoost=bubbleOn?1/Math.max(.001,liveOVR.speed):1;
  // Tunables hoisted out of the per-enemy loop.
@@ -128,17 +257,18 @@ function updateSiegeSwarm(dt){
   if(RESPONSE.intelligence||e.response.intelligence||e.response.link||e.type===6||e.reflector||e.elite||e.prime){
    // Ordinary linked I=0 units have no intervening attack/recruit callbacks. Fuse the two
    // position writes with movement; preserve the original floating-point operation order.
-   if(responseDeferMove(e,step)){moveX=responseMove.x;moveY=responseMove.y;}
-   else{responseSteer(e,step);moveX=e.x;moveY=e.y;}
+   if(e.type!==7&&responseDeferMove(e,step)){moveX=responseMove.x;moveY=responseMove.y;}
+   else{responseSteer(e,step);if(e.type===7){e.x=moveX;e.y=moveY;}else{moveX=e.x;moveY=e.y;}}
   }
   if(e.knockTime>0){e.knockTime=Math.max(0,e.knockTime-step);e.x+=e.knockX*step;e.y+=e.knockY*step;const drag=Math.exp(-step*knockDrag);e.knockX*=drag;e.knockY*=drag;}
   else{
    const d=sqrt(d2)||1;let ux=dx/d,uy=dy/d,stutter=.85+Math.max(0,sine[((now*5+e.phase)*325.949)&2047])*.3;
-   if(e.prime&&e.primeState==='evade'){ux=e.evadeX;uy=e.evadeY;stutter=1.6;}
+   if(e.type===7){if(!torrentFieldReady){torrentFieldReady=true;if(now>=torrentFieldNext){rebuildTorrentField();torrentFieldNext=now+GAME.enemyCombat.artillery.planInterval;}}const plan=e.torrentPlanId!==e.id||torrentPlans>0&&now-e.torrentPlanAt>=GAME.enemyCombat.artillery.planInterval;if(plan)torrentPlans--;steerTorrent(e,step,plan);}
+   else if(e.prime&&e.primeState==='evade'){ux=e.evadeX;uy=e.evadeY;stutter=1.6;}
    else if(e.formation){const g=e.formation,fx=g.x+e.formationOffsetX-e.x,fy=g.y+e.formationOffsetY-e.y,fd=sqrt(fx*fx+fy*fy)||1;if(g.type===1){ux=dx/d+fx/fd*.35;uy=dy/d+fy/fd*.35;}else{ux=fx/fd;uy=fy/fd;stutter*=Math.min(1,fd/18);}}
-   else if(e.type===4&&d<OR[4]||e.type===6&&d<OR[6]||e.type===7&&d<OR[7]){const sign=e.id%2?1:-1,tx=ux;ux=-uy*.85*sign-tx*.25;uy=tx*.85*sign-uy*.25;}
+   else if(e.type===4&&d<OR[4]||e.type===6&&d<OR[6]){const sign=e.id%2?1:-1,tx=ux;ux=-uy*.85*sign-tx*.25;uy=tx*.85*sign-uy*.25;}
    if(e.type===1){const z=sine[((now*7+e.phase)*325.949)&2047]*.8,ox=ux;ux-=uy*z;uy+=ox*z;}if(e.type===1||e.type===5)stutter*=1.2;
-   const speed=e.speed*(now<e.stasisUntil?e.stasisFactor:1);e.x=moveX+ux*speed*stutter*step;e.y=moveY+uy*speed*stutter*step;e.fire-=step;
+   const speed=e.speed*(now<e.stasisUntil?e.stasisFactor:1);if(e.type===7){e.x=torrentMove.x;e.y=torrentMove.y;}else{e.x=moveX+ux*speed*stutter*step;e.y=moveY+uy*speed*stutter*step;}e.fire-=step;
    if(d<fireRange&&e.fire<=0){
     if(e.type===4&&shots.length<hostileLimit){shots.push({x:e.x,y:e.y,vx:(dx+RESPONSE.vx*e.response.intelligence*.5)/Math.max(1,Math.hypot(dx+RESPONSE.vx*e.response.intelligence*.5,dy+RESPONSE.vy*e.response.intelligence*.5))*SN.speed,vy:(dy+RESPONSE.vy*e.response.intelligence*.5)/Math.max(1,Math.hypot(dx+RESPONSE.vx*e.response.intelligence*.5,dy+RESPONSE.vy*e.response.intelligence*.5))*SN.speed,life:SN.life,age:0,kind:'sniper',sourceId:e.id,responseDamage:responseDamageFactor(e)});e.fire=(SN.interval+(e.id%5)*SN.jitter)/(e.elite||e.prime?GAME.response.elite.fireRate:1);}
     else if(e.type===6){fireConclave(e);e.fire=(e.formation?Math.max(CO.minInterval,CO.formationInterval-(time-e.formation.born)%CO.formationInterval):CO.interval)/(e.elite||e.prime?GAME.response.elite.fireRate:1);}
@@ -163,12 +293,13 @@ function drawConvergenceHostiles(){
  const n=hostile.length;if(!n)return;
  const glow=n<=GAME.presentation.hostileGlowLimit,z=cameraZoom,px=p?.x||0,py=p?.y||0,hw=W/2+40,hh=H/2+40;
  const sniper=new Path2D(),pulse=new Path2D(),other=new Path2D();let ns=0,np=0,no=0;
+ const T=GAME.presentation.hostileTail,I=Math.max(0,Math.min(1,RESPONSE.intelligence||0)),ts=T.min+(T.sniper-T.min)*I,to=T.min+(T.other-T.min)*I;
  for(let i=0;i<n;i++){const b=hostile[i],dx=b.x-px,dy=b.y-py;
   if(Math.abs(.866*(dx-dy)*z)>=hw||Math.abs(.5*(dx+dy)*z)>=hh)continue; // same test as visible(x,y,40)
   if(b.kind==='pulse'){pulse.moveTo(b.x+3,b.y);pulse.arc(b.x,b.y,3,0,Math.PI*2);np++;continue;}
   const d=Math.hypot(b.vx,b.vy)||1,ux=b.vx/d,uy=b.vy/d;
-  if(b.kind==='sniper'){sniper.moveTo(b.x-ux*27,b.y-uy*27);sniper.lineTo(b.x+ux*3,b.y+uy*3);ns++;}
-  else{other.moveTo(b.x-ux*9,b.y-uy*9);other.lineTo(b.x+ux*3,b.y+uy*3);no++;}
+  if(b.kind==='sniper'){sniper.moveTo(b.x-ux*ts,b.y-uy*ts);sniper.lineTo(b.x+ux*3,b.y+uy*3);ns++;}
+  else{other.moveTo(b.x-ux*to,b.y-uy*to);other.lineTo(b.x+ux*3,b.y+uy*3);no++;}
  }
  ctx.save();
  const P=GAME.palette,pass=(path,count,width)=>{if(!count)return;const core=width/z;if(glow){ctx.strokeStyle=P.danger+'55';ctx.lineWidth=core*2.6;ctx.stroke(path);}ctx.strokeStyle=P.danger;ctx.lineWidth=core;ctx.stroke(path);ctx.strokeStyle=P.dangerCore;ctx.lineWidth=core*GAME.presentation.hostileCore;ctx.stroke(path);};
@@ -176,7 +307,7 @@ function drawConvergenceHostiles(){
  ctx.restore();
 }
 /* ---------- Synchronized artillery (design §11, values GAME.enemyCombat.artillery) ----------
-   Every Battery in fire range attacks on one shared beat; each volley is one flat-top hex field centred on the player.
+   Every emerged Torrent inside its artillery range attacks on one shared beat; each volley is one flat-top hex field centred on the player.
    Cells live in artilleryShells as {x,y,radius,age,duration,hit,volley}; age runs on the world clock (real time inside the OVR bubble).
    Damage tests the exact hexagon the player stands in, once per volley. */
 const HEXDIR=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]],artilleryVolleys=[],artilleryDanger=new Map();
@@ -184,12 +315,12 @@ let artilleryClock=0,artilleryVolleyId=0,artilleryLastAlert=0;
 function hexDist(q,r){return (Math.abs(q)+Math.abs(r)+Math.abs(q+r))/2}
 
 const artilleryCellPool=[],artilleryVolleyPool=[];
-function resetResponseArtillery(){if(typeof document!=='undefined')warmArtilleryGPU();while(artilleryShells.length)artilleryCellPool.push(artilleryShells.pop());while(artilleryVolleys.length){const v=artilleryVolleys.pop();v.bats.length=v.batIds.length=0;artilleryVolleyPool.push(v);}artilleryClock=GAME.enemyCombat.artillery.interval;}
+function resetResponseArtillery(){resetTorrentField();if(typeof document!=='undefined')warmArtilleryGPU();while(artilleryShells.length)artilleryCellPool.push(artilleryShells.pop());while(artilleryVolleys.length){const v=artilleryVolleys.pop();v.bats.length=v.batIds.length=0;artilleryVolleyPool.push(v);}artilleryClock=artilleryInterval();}
 function artilleryCell(v,x,y,duration){if(artilleryShells.length>=GAME.enemyCombat.artillery.cellLimit)return false;const s=artilleryCellPool.pop()||{};Object.assign(s,{x,y,radius:GAME.enemyCombat.artillery.hex,age:0,duration,hit:false,volley:v.id});artilleryShells.push(s);return true;}
 function fireArtilleryVolley(){
  if(artilleryShells.length||artilleryVolleys.length)return;const A=GAME.enemyCombat.artillery,C=GAME.response.artillery,I=RESPONSE.intelligence;
  const v=artilleryVolleyPool.pop()||{bats:[],batIds:[]};v.bats.length=v.batIds.length=0;let count=0,elites=0;
- for(const e of enemies)if(e.type===7&&e.hp>0&&e.emerge<=0&&!e.captured){count++;if(e.elite||e.prime)elites++;if(v.bats.length<24){v.bats.push(e);v.batIds.push(e.id);}}
+ for(const e of enemies)if(e.type===7&&e.hp>0&&e.emerge<=0&&!e.captured&&(e.x-p.x)**2+(e.y-p.y)**2<=A.range*A.range){count++;if(e.elite||e.prime)elites++;if(v.bats.length<24){v.bats.push(e);v.batIds.push(e.id);}}
  if(!count){artilleryVolleyPool.push(v);return;}
  const warning=Math.max(I>=C.highIntelligence?C.escapeWarning:C.fastWarning,A.telegraph*(1-I*.55)*(1-Math.min(.35,elites/count*.35))),probe=I>.15&&Math.random()<I*(1-RESPONSE.learning*.5);
  Object.assign(v,{id:++artilleryVolleyId,cx:p.x,cy:p.y,age:0,struck:false,count,intelligence:I,damageFactor:1+(GAME.response.elite.damageMultiplier-1)*elites/count,warning,probe,followed:!probe,followAt:Math.min(C.probeDelay,warning*.4),life:warning+A.impact});artilleryVolleys.push(v);
@@ -230,8 +361,9 @@ function fireArtilleryField(v){
  for(let i=artilleryShells.length-1;i>=0;i--){const cell=artilleryShells[i];if(cell.volley===v.id&&designInsideHex(px-cell.x,py-cell.y,cell.radius)){artilleryShells.splice(i,1);artilleryCellPool.push(cell);}}
  v.cx=originX;v.cy=originY;v.safeX=originX+S*1.5*tq;v.safeY=originY+S*Math.sqrt(3)*(tr+tq/2);v.life=Math.max(v.life,v.age+duration+A.impact);v.followed=true;
 }
+function artilleryInterval(){const A=GAME.enemyCombat.artillery;return A.interval-A.intervalIntelligence*Math.max(0,Math.min(1,RESPONSE.intelligence));}
 function updateArtillery(dt){
- const A=GAME.enemyCombat.artillery;artilleryClock-=dt;if(artilleryClock<=0){artilleryClock=A.interval/(1+RESPONSE.intelligence);fireArtilleryVolley();}
+ const A=GAME.enemyCombat.artillery;artilleryClock-=dt;if(artilleryClock<=0){artilleryClock=artilleryInterval();fireArtilleryVolley();}
  for(const v of artilleryVolleys){v.age+=dt;if(!v.followed&&v.age>=v.followAt)fireArtilleryField(v);}
  for(let i=artilleryShells.length-1;i>=0;i--){const s=artilleryShells[i],step=liveOVR.active?liveBubbleBoost(s.x-p.x,s.y-p.y)*dt:dt;s.age+=step;
   if(!s.hit&&s.age>=s.duration){s.hit=true;sfx('artilleryImpact');const v=artilleryVolleys.find(v=>v.id===s.volley);if(v&&!v.struck&&p.inv<=0&&designInsideHex(p.x-s.x,p.y-s.y,s.radius)){v.struck=true;receivePlayerDamage(A.damage*(1+v.intelligence*GAME.response.artillery.damageScale)*v.damageFactor,true,v.cx,v.cy);p.inv=A.invulnerable;if(p.hp<=0)finish(false);}}

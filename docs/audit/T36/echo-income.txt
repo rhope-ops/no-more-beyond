@@ -1,0 +1,4 @@
+formula: floor(kills/20000) capped at 8 + floor(seconds/36) + 8 on victory
+ seed  min     kills  lvl   kill  time  win  echoes
+   11    3    26,135   18      1     5    0       6
+   11    8    96,884   27      4    13    0      17

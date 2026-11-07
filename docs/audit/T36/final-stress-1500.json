@@ -1,0 +1,76 @@
+{
+  "enemies": 1500,
+  "medianSimMs": 1.5,
+  "p95SimMs": 7.7999999998137355,
+  "p95DrawMs": 50,
+  "heapBytes": 22848746,
+  "links": 76,
+  "telegraphs": 24,
+  "artilleryCells": 1026,
+  "cores": 4,
+  "invalid": false,
+  "limits": {
+    "telegraphs": 24,
+    "cells": 4096,
+    "cores": 32
+  },
+  "sampledAllocationBytes": [
+    [
+      "responseInitEnemy",
+      328056
+    ],
+    [
+      "hypot",
+      170764
+    ],
+    [
+      "drawEnemyStates",
+      163928
+    ],
+    [
+      "update__base",
+      131164
+    ],
+    [
+      "updateSiegeSwarm",
+      131100
+    ],
+    [
+      "assign",
+      98328
+    ],
+    [
+      "vnoise",
+      70564
+    ],
+    [
+      "drawBase",
+      65984
+    ],
+    [
+      "drawRingGroundFX",
+      65696
+    ],
+    [
+      "fireConclave",
+      65588
+    ],
+    [
+      "responseSteer",
+      63360
+    ],
+    [
+      "set",
+      57384
+    ]
+  ],
+  "massDeathCleanup": {
+    "before": 1500,
+    "remaining": 0,
+    "pickups": 258,
+    "limit": 384,
+    "afterExpiry": 0,
+    "recycled": 258
+  },
+  "harness": "Allocation sampling excludes initial spawn setup. Deterministic 240-step CPU workload, 1500 enemies, 300 initial rifle casts, high intelligence, elite telegraphs and enhanced NAM fields; not device FPS."
+}

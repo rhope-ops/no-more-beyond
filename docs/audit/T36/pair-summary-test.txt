@@ -1,0 +1,1 @@
+PAIR SUMMARY PASS: invalid counterpart excludes whole pair; no valid pairs gives null timings; raw evidence preserved.

@@ -145,3 +145,13 @@ Functional check: `python3 tests/perf/bench_layers.py` runs the full production
 pass and checks independent URL flags, late SVG nodes, inline Chrono writes,
 ordinary-play isolation and the keyboard chooser. It saves raw observations to
 `docs/audit/T05-layers.json`; SwiftShader numbers do not diagnose the device GPU.
+
+T12 pickup-load diagnostic: `python3 tools/bench.py bmr-4000 --pickups 384 --label t12-pickups` (or `#bench=bmr-4000&pickups=384`). Seeds a fixed field
+near the player, holds fuel full and freezes ages across 4–9.5 s so every
+measured frame exercises the bounded crystal renderer, including shimmer.
+Rows report `pickupLoad` and final `pickups`; require both to equal 384.
+This deliberately holds decay ages; it measures sustained maintenance/drawing,
+not natural drop rates, lifetime correctness, collection or device FPS. Compare
+with an identical benchmark adapter on the reference tree; retain invalid
+attempts under the usual validity rules. Without the parameter, fixtures and
+normal play are unchanged.

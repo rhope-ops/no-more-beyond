@@ -1,0 +1,43 @@
+{
+  "base": "ec60972",
+  "mergedMain": "f05947c",
+  "smoke": "PASS before changes, after changes, after main merge",
+  "economy": {
+    "contracts": 9,
+    "repeatDigest": "141259f57ddd956d",
+    "ordinaryDrops": 983,
+    "ordinaryDeaths": 4000
+  },
+  "flight": {
+    "contracts": 23,
+    "repeatDigest": "6ac5981494bf2af6"
+  },
+  "response": {
+    "passed": 58,
+    "failed": 0
+  },
+  "equivalence": {
+    "result": "EQUIVALENT",
+    "digest": "345df92156a212f6",
+    "reference": "ec60972"
+  },
+  "bench": {
+    "defaultViewport": "1280x720",
+    "defaultResult": "Both baseline and candidate INVALID on both attempts; no performance equivalence claim",
+    "reducedViewport": "640x360@1",
+    "reducedResult": "VALID baseline and candidate, one serial pair, diagnostic only",
+    "before": {
+      "simMs": 12.94,
+      "drawMs": 8.43,
+      "gpuMs": 28.120193308510647
+    },
+    "after": {
+      "simMs": 9.38,
+      "drawMs": 5.6,
+      "gpuMs": 28.316775890109902
+    },
+    "pickups": "Canonical BMR enemies are invulnerable; no sustained pickup workload"
+  },
+  "baselineRuntimeFingerprint": "5953b47318360dbb8c31ba7d01d518f3dcf2356a757a9f613c1c4b42cc5b6b7d",
+  "candidateRuntimeFingerprint": "77c726b1922a84dc0bf61168f38bf92bc403448ec9c9e91015c8ab83f8ae50b9"
+}

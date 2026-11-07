@@ -1,0 +1,126 @@
+{
+  "working": {
+    "phases": {
+      "range-admits-only-live-emerged-unheld-torrents": {
+        "pass": true,
+        "count": 1
+      },
+      "out-of-range-only-does-not-fire": {
+        "pass": true
+      },
+      "beat--1": {
+        "pass": true,
+        "seconds": [
+          10,
+          20,
+          30
+        ],
+        "intervals": [
+          10,
+          10
+        ]
+      },
+      "beat-0": {
+        "pass": true,
+        "seconds": [
+          10,
+          20,
+          30
+        ],
+        "intervals": [
+          10,
+          10
+        ]
+      },
+      "beat-0.5": {
+        "pass": true,
+        "seconds": [
+          9,
+          18,
+          27
+        ],
+        "intervals": [
+          9,
+          9
+        ]
+      },
+      "beat-1": {
+        "pass": true,
+        "seconds": [
+          8.016666666666667,
+          16.033333333333335,
+          24.05
+        ],
+        "intervals": [
+          8.016666666666667,
+          8.016666666666666
+        ]
+      },
+      "beat-2": {
+        "pass": true,
+        "seconds": [
+          8.016666666666667,
+          16.033333333333335,
+          24.05
+        ],
+        "intervals": [
+          8.016666666666667,
+          8.016666666666666
+        ]
+      },
+      "radial-approach-and-band-hold": {
+        "pass": true
+      },
+      "chase-215-running": {
+        "pass": true,
+        "before": 650,
+        "after": 638.1750000000001
+      },
+      "chase-215-firing": {
+        "pass": true,
+        "before": 650,
+        "after": 651.72
+      },
+      "chase-430-running": {
+        "pass": true,
+        "before": 650,
+        "after": 626.35
+      },
+      "chase-430-firing": {
+        "pass": true,
+        "before": 650,
+        "after": 653.44
+      },
+      "swarm-membership-exact-across-cells-and-states": {
+        "pass": true
+      },
+      "isolated-in-band-torrent-seeks-nearest-group": {
+        "pass": true
+      },
+      "empty-swarm-is-finite-and-still-retreats": {
+        "pass": true
+      },
+      "soft-spacing-separates-coincident-torrents": {
+        "pass": true
+      },
+      "actual-owner-retreat-ignores-linked-orbit-and-stutter": {
+        "pass": true
+      },
+      "stasis-and-knockback-preserved": {
+        "pass": true
+      },
+      "seeded-band-spacing-swarm-acceptance": {
+        "pass": true,
+        "medianDistance": 800,
+        "bandFraction": 1,
+        "swarmFraction": 1,
+        "medianNearest": 409.39015141673895
+      },
+      "rebuild-reuses-buckets-and-does-not-retain-retired-owners": {
+        "pass": true
+      }
+    },
+    "errors": [],
+    "digest": "d0fdde790c65ca22"
+  }
+}

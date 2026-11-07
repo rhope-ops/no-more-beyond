@@ -1,0 +1,3 @@
+bmr-4000      attempt 1 VALID    3.3 fps  p95   433.3 ms  p99   483.3 ms  worst   483.3 ms (callback 483.40 ms)  sim  12.25 ms  draw  11.91 ms  4000 probes  WebGL2 100%  GPU 93.53907446808512 ms
+  refresh ~3.3 Hz; 1/2/3+ intervals 98.0/2.0/0.0%
+saved bench/results/t36-nodes-pickups-20261106-v56.json

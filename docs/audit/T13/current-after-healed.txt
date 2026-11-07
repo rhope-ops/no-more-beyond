@@ -1,0 +1,24 @@
+NMB_CURVE_PROGRESS {"seed":11,"clock":0,"alive":0,"level":1,"kills":0}
+NMB_CURVE_PROGRESS {"seed":11,"clock":29.999999999999577,"alive":0,"level":1,"kills":18}
+NMB_CURVE_PROGRESS {"seed":11,"clock":59.999999999997875,"alive":135,"level":1,"kills":36}
+NMB_CURVE_PROGRESS {"seed":11,"clock":89.99999999999618,"alive":514,"level":5,"kills":173}
+NMB_CURVE_PROGRESS {"seed":11,"clock":119.99999999999447,"alive":2197,"level":5,"kills":350}
+NMB_CURVE_PROGRESS {"seed":11,"clock":150.0000000000115,"alive":6991,"level":7,"kills":792}
+NMB_CURVE_PROGRESS {"seed":11,"clock":180.00000000003539,"alive":17587,"level":8,"kills":1466}
+NMB_CURVE_PROGRESS {"seed":11,"clock":210.00000000005926,"alive":31660,"level":9,"kills":1994}
+NMB_CURVE_PROGRESS {"seed":11,"clock":240.00000000008313,"alive":44359,"level":11,"kills":3215}
+NMB_CURVE_PROGRESS {"seed":11,"clock":270.0000000000831,"alive":45000,"level":11,"kills":3493}
+NMB_CURVE_PROGRESS {"seed":11,"clock":300,"alive":45000,"level":12,"kills":4832}
+{"seed": 11, "policy": "first", "immortal": true, "state": "play", "clock": 300, "level": 12, "kills": 4832, "firstTorrent": 90.06666666666284, "deposited": 5160.6936919422915, "collected": 1290, "spent": 1290, "budgetTicks": 3279, "ledgerError": 0, "dropLedgerError": 1.3642420526593924e-11, "nvnLedgerError": null}
+seed 11 | window seconds | births/s | Shiver | Scythe | Rampart | The Watcher | Lancer | Vector | Hierarch | Torrent
+11 | 0.00–30.00 | 0.600 | 17 | 1 | 0 | 0 | 0 | 0 | 0 | 0
+11 | 30.00–60.00 | 5.100 | 130 | 18 | 5 | 0 | 0 | 0 | 0 | 0
+11 | 60.00–90.00 | 17.200 | 310 | 12 | 126 | 0 | 68 | 0 | 0 | 0
+11 | 90.00–120.00 | 62.000 | 1370 | 20 | 61 | 0 | 351 | 0 | 46 | 12
+11 | 120.00–150.00 | 174.533 | 4309 | 28 | 0 | 0 | 751 | 0 | 145 | 3
+11 | 150.00–180.00 | 375.667 | 9397 | 28 | 0 | 0 | 1121 | 0 | 713 | 11
+11 | 180.00–210.00 | 486.700 | 8538 | 4 | 0 | 1 | 1283 | 0 | 28 | 4747
+11 | 210.00–240.00 | 464.000 | 8074 | 0 | 0 | 0 | 1203 | 0 | 0 | 4643
+11 | 240.00–270.00 | 30.633 | 540 | 0 | 0 | 0 | 70 | 0 | 0 | 309
+11 | 270.00–300.00 | 44.633 | 775 | 0 | 0 | 0 | 143 | 0 | 0 | 421
+saved docs/audit/T13/current-after-healed.json

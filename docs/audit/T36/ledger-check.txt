@@ -1,0 +1,6 @@
+progress seed=11 sim=0s wall=28s level=1 kills=0 alive=0 hp=100
+progress seed=11 sim=30s wall=28s level=4 kills=94 alive=144 hp=100
+{"seed": 11, "policy": "focused", "immortal": true, "state": "play", "clock": 29.999999999999577, "level": 4, "kills": 94, "firstTorrent": null, "deposited": 9.734434895483776, "collected": 9.734434895483773, "spent": 90, "budgetTicks": 0, "ledgerError": 0, "dropLedgerError": 3.552713678800501e-15, "nvnLedgerError": null}
+seed 11 | window seconds | births/s | Shiver | Scythe | Rampart | The Watcher | Lancer | Vector | Hierarch | Torrent
+11 | 0.00–30.00 | 7.933 | 192 | 31 | 0 | 0 | 0 | 15 | 0 | 0
+saved docs/audit/T36/ledger-check.json

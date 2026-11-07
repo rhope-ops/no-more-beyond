@@ -1,0 +1,9 @@
+progress seed=11 sim=0s wall=27s level=1 kills=0 alive=0 hp=100
+progress seed=11 sim=30s wall=28s level=6 kills=265 alive=27 hp=100
+progress seed=11 sim=60s wall=29s level=9 kills=1454 alive=417 hp=100
+progress seed=11 sim=90s wall=32s level=12 kills=5181 alive=1695 hp=100
+progress seed=11 sim=120s wall=36s level=16 kills=14397 alive=2641 hp=100
+progress seed=11 sim=150s wall=45s level=19 kills=27254 alive=3614 hp=100
+progress seed=11 sim=180s wall=58s level=22 kills=42029 alive=5280 hp=100
+progress seed=11 sim=210s wall=103s level=24 kills=58321 alive=26342 hp=100
+progress seed=11 sim=240s wall=216s level=25 kills=70883 alive=45000 hp=100

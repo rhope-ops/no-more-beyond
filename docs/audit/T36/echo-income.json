@@ -1,0 +1,24 @@
+[
+ {
+  "seed": 11,
+  "minute": 3.0,
+  "clock": 180.00000000003539,
+  "kills": 26135,
+  "level": 18,
+  "killTerm": 1,
+  "timeTerm": 5,
+  "victory": 0,
+  "echoes": 6
+ },
+ {
+  "seed": 11,
+  "minute": 8.0,
+  "clock": 479.9999999998921,
+  "kills": 96884,
+  "level": 27,
+  "killTerm": 4,
+  "timeTerm": 13,
+  "victory": 0,
+  "echoes": 17
+ }
+]

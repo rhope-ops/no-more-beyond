@@ -1,0 +1,32 @@
+✔ schema: reject drafts in game, invalid assets, duplicate layers and section gaps (5.361627ms)
+✔ portable integrity checks match Node SHA-256 for known and multiblock inputs (53.074492ms)
+✔ published/draft share layers and correctly bounded section memory (1.280969ms)
+✔ one audio clock schedules every layer identically through eight loop cycles (223.222319ms)
+✔ seeking while paused preserves pause; playback seek aligns every source (17.990281ms)
+✔ pending start cannot resurrect playback after stop/restart (9.94342ms)
+✔ asset corruption rejects loading and retry is possible (52.301627ms)
+✔ native-style fetchers are called without the engine as their receiver (2.246695ms)
+✔ slow next section buffers all layers together and user pause cancels auto-resume (10.984748ms)
+✔ aggression rises/falls with hold/deadband and bar-quantized changes (0.885273ms)
+✔ pause/cards/Chrono change mix without changing audio rate; overrides are independent (0.25243ms)
+✔ overlapping suspension reasons and boss handoff are idempotent (0.329877ms)
+✔ named future modifiers use neutral defaults and explicit normalized inputs (3.020389ms)
+✔ draft/publish/restore preserve history and reject stale publication (0.949069ms)
+✔ local asset selection supports the artifact without private site access (4.319387ms)
+✔ solo is transient and never contaminates saved layer overrides (0.173401ms)
+✔ game adapter handles state immediately, bounds updates and retains the shared effects context (6.178437ms)
+✔ a previous fade cannot stop a new run (27.641379ms)
+✔ run end releases decoded buffers and cancels old loads while allowing a new run (49.87642ms)
+✔ variants validate: frames must match, one take open from the start, at most six (1.259818ms)
+✔ takes rotate without immediate repeats and unlock by run time (0.680325ms)
+✔ engine decodes one take per layer, rotates on reload, skips silent gated layers and decodes serially (136.203813ms)
+✔ per-layer smoothing overrides track smoothing; explicit fades override both (0.808478ms)
+✔ hold repeats a section, release jumps on the next bar line, loopFrom skips the intro on wrap (48.172488ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 881.159523
