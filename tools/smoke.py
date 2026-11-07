@@ -6,7 +6,9 @@
 Drives the game with real keyboard and mouse input in headless Chromium:
 BLK (hold LMB), SLC (Space), SWP (RMB aim / drag / LMB), NAM (Q), DRN (R), CLR (double
 LMB + hold) and OVR (O). Fails if any page error occurs, the run never starts,
-or any weapon deals no damage. Exit code 0 = pass.
+or any weapon deals no damage. Also checks the CLAUDE.md invariants that are cheap to read: NAM never
+automated, Interdict boss-only, red artillery warnings (GAME.palette.danger), LVL 1 start with BMR + SLC
+(or DSH) and no draft before an earned level-up; all-caps HUD text is reported as WARN. Exit code 0 = pass.
 """
 import functools
 import http.server
@@ -16,6 +18,8 @@ import time
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+from browser import launch
 
 ROOT = Path(__file__).resolve().parent.parent
 W, H = 640, 360
@@ -37,6 +41,9 @@ def serve():
 SETUP = """() => {
   sound = false; meta.settings.musicVolume = 0;  // music has its own check (tests/music); keeps decode off the weapon timing
   start(); drop = 0;
+  // Start-state invariants, read before the setup below changes anything (CLAUDE.md constraints).
+  window.__smokeStart = {level, state, owned: WEAPON_KEYS.filter(k => hasWeapon(k)),
+    dsh: typeof p.dsh !== 'undefined' || !!p.unlocked?.DSH};
   if (typeof openingDraftPending !== 'undefined') openingDraftPending = false;
   need = Infinity;
   for (const k of RING_WEAPONS) acquireWeapon(k);
@@ -169,6 +176,23 @@ DRAFT_CHECK = """() => {
 }"""
 
 
+# Every string the HUD model draws on the canvas (dock, ring, notices, critical, tier, phase, DPS, clock).
+HUD_TEXT = """() => { const m = NMBHUD.model(), out = [];
+  const add = v => { if (typeof v === 'string' && v) out.push(v); else if (v && typeof v === 'object') Object.values(v).forEach(add); };
+  add(m.dock); add(m.ring); add(m.notices); add(m.critical); add(m.tier); add(m.phase); add(m.dps); add(m.clock);
+  return out; }"""
+
+
+def danger_hue(hex_colour):
+    """Hue in degrees if the colour is a saturated red (hue within 20 deg of 0, saturation >= .6), else None."""
+    r, g, b = (int(hex_colour[i:i + 2], 16) / 255 for i in (1, 3, 5))
+    hi, lo = max(r, g, b), min(r, g, b)
+    if hi == 0 or (hi - lo) / hi < .6:
+        return None
+    h = (60 * ((g - b) / (hi - lo)) % 360) if hi == r else 120 if hi == g else 240
+    return h if h <= 20 or h >= 340 else None
+
+
 def main():
     shots = None
     if "--shots" in sys.argv:
@@ -176,7 +200,7 @@ def main():
     srv = serve()
     errors, failures = [], []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(args=["--mute-audio", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+        browser = launch(pw.chromium)
         page = browser.new_page(viewport={"width": W, "height": H})
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("console", lambda m: errors.append("console.error: " + m.text) if m.type == "error" else None)
@@ -200,10 +224,20 @@ def main():
           namAutomation: RING_CARDS.some(u => u.automation && u.weapon === 'NAM') || convergenceAutos.includes('NAM'),
           nvnCosts: JSON.stringify(NVN.costs) === JSON.stringify(GAME.nevenite.costs),
           interdictBossOnly: JSON.stringify(GAME.commandAuras.bossOnly) === '["Interdict"]',
+          danger: GAME.palette.danger,
+          start: window.__smokeStart,
         })""")
         if rules["namAutomation"]: failures.append("NAM Automation is offered (design: NAM is never automated)")
         if not rules["nvnCosts"]: failures.append("NVN costs differ from GAME.nevenite.costs")
         if not rules["interdictBossOnly"]: failures.append("Interdict is not boss-only")
+        hue = danger_hue(rules["danger"])
+        if hue is None: failures.append(f"artillery warning colour GAME.palette.danger {rules['danger']} is not a saturated red")
+        st = rules["start"]
+        if st["level"] != 1: failures.append(f"run starts at LVL {st['level']}, not 1")
+        if st["state"] != "play": failures.append(f"run starts in state {st['state']!r} (first draft must wait for an earned level-up)")
+        # BMR is built in (WEAPON_KEYS lists only draftable weapons), so the kit is SLC alone, or DSH alone on a first-ever run.
+        if set(st["owned"]) - {"SLC"} or not (st["owned"] == ["SLC"] or st["dsh"]):
+            failures.append(f"starting weapons {st['owned']} are not BMR + SLC (or DSH on the first-ever run)")
         before = totals()
         # BLK: hold LMB
         mouse.move(CX + 60, CY); mouse.down(); time.sleep(2.5); mouse.up(); snap("blk")
@@ -235,6 +269,7 @@ def main():
         # OVR: press O
         kb.down("o"); time.sleep(0.2); kb.up("o"); time.sleep(2.0); snap("ovr")
         after = totals()
+        hud_text = page.evaluate(HUD_TEXT)
         stats = page.evaluate("({version: GAME.version, enemies: enemies.length, time: +time.toFixed(2), simMs: +perf.simMs.toFixed(2), drawMs: +perf.drawMs.toFixed(2), dpsText: NMBHUD.model().dps, dock: NMBHUD.model().dock.join(' | '), ring: NMBHUD.model().ring})")
         draft = page.evaluate(DRAFT_CHECK)
         browser.close()
@@ -256,6 +291,9 @@ def main():
         failures.append(f"{len(errors)} page error(s)")
     failures += ["draft: " + d for d in draft]
     print("drafting:", "ok" if not draft else draft)
+    lower = sorted({s for s in hud_text if s != s.upper()})
+    # WARN, not FAIL, until Tyler rules on unit suffixes such as the DPS "k" (all-caps rule, design.md §2).
+    print("all-caps HUD:", "ok" if not lower else "WARN lowercase in " + ", ".join(repr(s) for s in lower[:8]))
     if failures:
         print("SMOKE FAIL:", "; ".join(failures))
         sys.exit(1)

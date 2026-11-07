@@ -18,14 +18,14 @@ Read `AGENTS.md` (handoff, lanes, checks, tools) before starting or handing off.
 - **FPS first.** Every new weapon, effect, enemy or object is pooled, bounded and profiled (in-game Shift+P panel, `tools/drawprof.py`) before it ships. Cut visual fidelity before frame rate.
 - **Git safety** per `AGENTS.md`: never force-push shared branches or rewrite their history.
 - In-game text is all caps, except the opening cinematic text (design.md §2).
-- Tyler-set invariants that code must keep (details in design.md): Interdict is boss-only; artillery warnings are distinctly red, and red is reserved for danger; runs start at LVL 1 and the first weapon draft needs an earned level-up; NAM requires NVN and is never automated; SWP aiming shows min/max radius outlines with a fixed centre (design.md §6 "Active targeting").
+- Tyler-set invariants that code must keep (details in design.md): Interdict is boss-only; artillery warnings are distinctly red, and red is reserved for danger; runs start at LVL 1 with BMR + SLC (DSH replaces SLC only on a player's very first run) and the first weapon draft needs an earned level-up; NAM requires NVN and is never automated; SWP aiming shows min/max radius outlines with a fixed centre (design.md §6 "Active targeting").
 
 ## Code conventions
 - Static site, no build step; `index.html` defines load order.
 - Change the file that owns the system and delete what it replaces; don't add wrapper layers (legacy wrappers are being removed, `docs/code-review.md`).
 - Tunable numbers live in `catalog.js` (`GAME`), not inline. Keep game logic separate from canvas/DOM drawing; the game may move to an engine later.
-- `python3 tools/smoke.py` passes before every commit that touches game code (other checks: `AGENTS.md`).
+- Before committing game or tool code, run `python3 tools/check.py` (add `--refactor` when behavior must not change). It picks smoke, equiv and bench from the diff; `tools/smoke.py` also guards the invariants above.
 - Bump `GAME.version` only when publishing a build; Tyler tags releases.
 
 ## Tools
-Prefer a script over repeating agent steps. Promote a script into `tools/` when it measures, checks, syncs or converts something you'd do again; one-offs stay in the scratchpad. A promoted tool has a docstring (usage, what its numbers do and don't mean), argparse flags, a free port, `BROWSER_ARGS` from `tools/equiv_scenarios.py` for any browser launch (without them canvas falls back to CPU raster and costs read ~10x high), and a row in the `AGENTS.md` Tools table in the same commit.
+Prefer a script over repeating agent steps. Promote a script into `tools/` when it measures, checks, syncs or converts something you'd do again; one-offs stay in the scratchpad. A promoted tool has a docstring (usage, what its numbers do and don't mean), argparse flags, a free port, browser launches through `launch()` in `tools/browser.py` (its flags keep canvas on the software GPU; without them costs read ~10x high), and a row in the `AGENTS.md` Tools table in the same commit.

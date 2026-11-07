@@ -66,7 +66,7 @@ class Server:
         self.thread.join()
 
 
-BROWSER_ARGS = ["--mute-audio", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+from browser import BROWSER_ARGS  # re-exported: other tools import it from here
 
 
 async def evaluate(browser, url, script, *, init=None, viewport=None):

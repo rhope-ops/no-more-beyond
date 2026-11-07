@@ -24,9 +24,10 @@ Only Claude can touch claude.ai artifacts (Card Editor, Visual Tuner, Music Desk
 ## Resume
 1. Pull the branch you will work on. Other sessions push too.
 2. Read Current task below, then pick from `docs/tasks/master-plan.md` (its queue rules say how). Finish or undo any half-done step named in Current task first.
-3. `python3 tools/smoke.py` must pass before you change anything, so you know any later failure is yours.
+3. `python3 tools/smoke.py` must pass before you change anything, so you know any later failure is yours. Cloud sessions without the NMB validation setup: `pip install playwright==1.63.0` and `export PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers` (Chromium is preinstalled there).
 
 ## Checks (pick by what changed)
+`python3 tools/check.py [--refactor] [--perf]` applies these rules to your diff and runs them one at a time (`--dry-run` shows the plan).
 - Any game code: `python3 tools/smoke.py` prints SMOKE PASS.
 - Refactor (behavior meant to stay the same): also `python3 tools/equiv.py --ref <ref>` prints EQUIVALENT, plus `tools/equiv_scenarios.py --ref <ref>` for saves, bosses, finale, cards, OVR or drawing. Smoke alone once passed broken behavior (253f6d9).
 - Per-frame or performance-sensitive code: `python3 tools/bench.py bmr-4000` vs `bench/README.md`; under 5% is noise.
@@ -35,11 +36,12 @@ Only Claude can touch claude.ai artifacts (Card Editor, Visual Tuner, Music Desk
 Commit what passes before your context or usage runs out; uncommitted work is lost. Replace Current task (max 8 lines: what is done, what is half-done, the next command, blockers) and move the old text to `docs/handoff-history.md`. Never append a log here.
 
 ## Tools (tools/)
-Check this before writing a script; extend a tool with a flag rather than copy it. Each tool's docstring has usage.
+Check this before writing a script; extend a tool with a flag rather than copy it. Each tool's docstring has usage. `python3 tools/check.py --lint` fails if a tool is missing here.
 
 | Tool | Use |
 |---|---|
-| smoke.py | Load, start a run, fire every weapon, check drafting rules |
+| check.py | Runs the checks a diff needs (lint, smoke, `--refactor` equiv/scenarios, perf pairs); `--dry-run` shows the plan |
+| smoke.py | Load, start a run, fire every weapon, check drafting rules and the CLAUDE.md invariants (start kit, red warnings, NAM, Interdict; all-caps as WARN) |
 | equiv.py | Seeded deterministic run; compares behavior against another commit |
 | equiv_scenarios.py | Seeded scenario comparison (saves, bosses, finale, cards, OVR, draw); owns `BROWSER_ARGS` |
 | bench.py | Headless benchmark: `layers` pass, `--off` presentation exclusion, SWP diagnostics (bench/README.md), `--nodes all` |
@@ -50,12 +52,19 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 | echo_income.py | Echoes banked at chosen minutes from a balance_sim report; candidate rates via flags |
 | node_field.py | Builds `node-field.html` from `previews/node-previewer.html`; `--check` fails if stale. Run before each deploy |
 | screens.py | Screenshots of the start screen and sub-screens, or a preview with `--preview` |
-| sync_cards.py | Card Editor sync (`.claude/skills/sync-cards/SKILL.md`) |
+| sync_cards.py | Card Editor sync (`.claude/skills/sync-cards/SKILL.md`); `--writeback` builds the ArtifactData version batch |
+| audit_cards.py / card_rows.py | Audit editor records against real `takeOffer` transitions / measure active Card Editor rows |
+| decisions.py | Which decision-ledger bullets (Q1–119 etc.) are written into design.md; `--approved --missing` |
 | codemap.py | Regenerate CODEMAP.md tables after moving code |
 | layers.py / flatten.py / chains.py / live_fn.py / deadcode.py | Wrapper-layer cleanup: find/delete dead layers, flatten chains, inspect live functions, remove unreferenced code |
+| staticchain.py / extract.py / alias.py / htmlscripts.py | Consolidation: wrapper chain → named functions, move a live definition to its owner, collapse aliases, locate inline scripts |
+| jsedit.py / merge_helpers.py | Helper modules for editing minified legacy files and hand-merging chains (imported, not run) |
 | cloud-setup.sh | Setup script for the Claude Code cloud environment |
 | music/mixlive.py | In-game music vs SFX loudness, idle and while BMR fires; target music about +2 dB over effects |
 | music/mixcheck.py | Offline music-manifest loudness and spectrum per game state |
+| music/claude_tracks.py / claude_runs.py / claude_song.py / claude_synth.py / claude_sfx.py | Claude's offline music and SFX synthesis (tracks, run tracks + start theme, shared layers, toolkit, SFX samples) |
+| music/compress_assets.py / audit_assets.py / preflight.py | FLAC → Opus + manifests; verify the runtime pack; one-command music handoff check |
+| music/build_desk.py / serve.py / originality.py | Build the Music Desk previewer; local server with ES-module MIME types; melody originality check |
 
 ## Environment limits
 - Pushing tags and editing GitHub releases is blocked; Tyler does those.
@@ -63,4 +72,4 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 
 ## Current task
 **2026-11-05 (Claude Code, interim handoff):** v56 deployed (T25a–c node tree and NVN roots, T26 Echo income, Node Field preview). Claude is capped until Monday Nov 9; GPT works alone on `gpt/interim` with widened rights (`docs/tasks/master-plan.md` "Interim mode"; remove this line after Nov 9). First GPT rows: T36 (integrate T12–T14), then T30 node field build. Claude's first job back: T35, review `gpt/interim` into main and answer GPT's provisional decisions.
-**2026-11-07 (Claude Code):** instruction files restructured (history → `docs/handoff-history.md`, sync/deploy/brief procedures → `.claude/skills/`). Open for Tyler: (1) CLAUDE.md said runs start with BLK + SLC, design.md §6 [APPROVED] says the first run has DSH, not SLC (T32), so the kit was dropped from CLAUDE.md; (2) "Interdict is boss-only" has no matching line in design.md; confirm and add it there; (3) T28 still to reconcile SWP aiming copy.
+**2026-11-07 (Claude Code):** tooling: `tools/check.py` (diff → checks, lints), `tools/browser.py` (one launcher), smoke invariant checks, `sync_cards.py --writeback`, `tools/decisions.py` (Q1–119 reconciled; design.md §0 updated). Earlier: instruction files restructured (history → `docs/handoff-history.md`, sync/deploy/brief procedures → `.claude/skills/`). Open for Tyler: (1) design.md §9 O-18 extends Interdict to more elite tiers on higher difficulties; Tyler said "boss only" on Nov 7: keep or drop the difficulty extension? (2) the HUD DPS readout is lowercase ("1.52k"); smoke reports it as WARN until Tyler rules on unit suffixes; (3) T28 still to reconcile SWP aiming copy.
