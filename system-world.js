@@ -185,11 +185,15 @@ function rebuildTorrentField(){
   a.bandX=p.x+(r?dx/r:1)*clamp;a.bandY=p.y+(r?dy/r:0)*clamp;a.band=torrentInSwarm(a.bandX,a.bandY);
  }
 }
+// Centre cell first: it holds most units within R, so the usual true answer exits
+// after a few checks (mixed-4000: 53 → ~5 units scanned per call). Same boolean result.
+const torrentRing=[0,0,-1,-1,-1,0,-1,1,0,-1,0,1,1,-1,1,0,1,1];
 function torrentInSwarm(x,y){
- const A=GAME.enemyCombat.artillery,R=A.swarmRadius,cx=Math.floor(x/R),cy=Math.floor(y/R);let count=0;
- for(let i=cx-1;i<=cx+1;i++)for(let j=cy-1;j<=cy+1;j++){
-  const b=torrentCells.get(i*65536+j);if(!b)continue;
-  for(const q of b.units)if(q.hp>0&&!q.captured&&q.emerge<=0&&(q.x-x)**2+(q.y-y)**2<=R*R&&++count>=A.swarmCount)return true;
+ const A=GAME.enemyCombat.artillery,R=A.swarmRadius,R2=R*R,need=A.swarmCount,cx=Math.floor(x/R),cy=Math.floor(y/R);let count=0;
+ for(let k=0;k<18;k+=2){
+  const b=torrentCells.get((cx+torrentRing[k])*65536+cy+torrentRing[k+1]);if(!b)continue;
+  const u=b.units;
+  for(let n=0;n<u.length;n++){const q=u[n];if(q.hp>0&&!q.captured&&q.emerge<=0&&(q.x-x)**2+(q.y-y)**2<=R2&&++count>=need)return true;}
  }
  return false;
 }
@@ -213,12 +217,14 @@ function steerTorrent(e,step,plan=true){
   }
   if(best<Infinity){tx=bandX;ty=bandY;}else if(group){tx=group.x;ty=group.y;}
  }
- const R=A.swarmRadius,cx=Math.floor(e.x/R),cy=Math.floor(e.y/R);
+ const R=A.swarmRadius,S2=(A.spacing*1.000001)**2,cx=Math.floor(e.x/R),cy=Math.floor(e.y/R);
  for(let i=cx-1;i<=cx+1;i++)for(let j=cy-1;j<=cy+1;j++){
   const b=torrentCells.get(i*65536+j);if(!b)continue;
   for(const q of b.torrents){
-   if(q===e||q.hp<=0||q.captured||q.emerge>0)continue;
-   const x=e.x-q.x,y=e.y-q.y,n=Math.hypot(x,y);
+   const x=e.x-q.x,y=e.y-q.y;
+   // Squared pre-reject (padded so float rounding never drops a pair hypot would keep).
+   if(x*x+y*y>=S2||q===e||q.hp<=0||q.captured||q.emerge>0)continue;
+   const n=Math.hypot(x,y);
    if(n<A.spacing){const a=n?0:(e.id<q.id?0:Math.PI),f=(A.spacing-n)/A.spacing;sx+=(n?x/n:Math.cos(a))*f;sy+=(n?y/n:Math.sin(a))*f;}
   }
  }

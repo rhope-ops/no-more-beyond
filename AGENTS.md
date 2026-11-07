@@ -58,7 +58,7 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 | bench.py | Headless benchmark: `layers` pass, `--off` presentation exclusion, SWP diagnostics (bench/README.md), `--nodes all` |
 | bench_pairs.py | Three alternating reference/current pairs; all samples and source fingerprint kept; means use valid matched pairs only; `--report-only` recomputes without browsers |
 | drawprof.py | Per-draw-function cost, sim/draw, population mix, terrain bakes; `--canonical --allocations --readbacks`, `--view WxH@dpr`, `--root`, `--cpu` |
-| simprof.py | Fixed-step simulation CPU comparison with strict state equality; separate from RAF/GPU |
+| simprof.py | Fixed-step simulation CPU comparison with strict state equality; `--loose` for intended behavior changes, `--time fn,...` per-function ms/tick; separate from RAF/GPU |
 | balance_sim.py | Seeded early-curve report: 30 s family, HP/EXP and NVN ledgers |
 | echo_income.py | Echoes banked at chosen minutes from a balance_sim report; candidate rates via flags |
 | node_field.py | Builds `node-field.html` from `previews/node-previewer.html`; `--check` fails if stale. Run before each deploy |
