@@ -679,7 +679,7 @@ Uncommon, sporadic drops starting around 48 seconds, with long random gaps and a
 > * Enemy size follows the hitbox: on-screen size is a fixed multiple of each probe's radius (`GAME.art.probeSize`), so size reads threat.
 > * Edges are the art: fills transparent or near black, 1-1.5 px edges at every zoom.
 > * The player is a placeholder Innate diamond (the Innate rarity's pastel spectrum, white edges, gentle hover) until a CC0 rigged 3D character replaces it. **[APPROVED]** The real character must have correct proportions, a real walk cycle in the move direction, and torso and rifle turning together toward the cursor.
-> * Weapon effects, menus, cards and the opening still use the previous art; converting them is tracked in `docs/tasks/art-overhaul.md`.
+> * Weapon effects, menus, cards and the opening still use the previous art; converting them is tracked in `docs/tasks/archive/art-overhaul.md`.
 
 ### Camera [BUILT] [OPEN O-02]
 Camera distance follows simulated time, real visible population and exceptional DPS; exceptional DPS can accelerate the reveal. It starts close enough to recognize shapes; each wider stage must reveal real threat, not empty ground. Widest dramatic view near 12:00.

@@ -1,6 +1,6 @@
 # CC environment check (2026-11-03)
 
-Brief: `docs/tasks/cc-env-check.md`. Commit tested: `main` @ `6e6fae7` (`GAME.version` 53). One browser job at a time.
+Brief: `docs/tasks/archive/cc-env-check.md`. Commit tested: `main` @ `6e6fae7` (`GAME.version` 53). One browser job at a time.
 
 ## Results
 | # | Command | Result | Numbers |

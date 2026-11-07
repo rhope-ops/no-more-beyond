@@ -5,18 +5,189 @@ Moved out of AGENTS.md on 2026-11-03 to keep the per-session read short. Newest 
 | Lane | Owner | Branch | Files |
 |---|---|---|---|
 | Consolidation, weapons, gameplay | Claude | `main` | `weapon-*.js`, `drafting.js`, `catalog.js`, the index.html inline script, all legacy gameplay files, `tools/` except `sync_cards.py` |
-| Card faces (plan 2.9, 2.10) | GPT (Codex) | done, merged 2026-10-30 | `docs/tasks/2.9-2.10-card-faces.md` |
-| Behavior coverage | GPT (Codex) | done, merged 2026-10-30 | `docs/tasks/coverage-scenarios.md` |
-| Conformance and performance audit | GPT (Codex) | done, merged 2026-10-30 | `docs/tasks/conformance-audit.md`; reports in `docs/audit/` |
-| Card Editor rows from the game | GPT (Codex) | `gpt/card-rows` → pull request | See `docs/tasks/card-rows.md` (new files only) |
+| Card faces (plan 2.9, 2.10) | GPT (Codex) | done, merged 2026-10-30 | `docs/tasks/archive/2.9-2.10-card-faces.md` |
+| Behavior coverage | GPT (Codex) | done, merged 2026-10-30 | `docs/tasks/archive/coverage-scenarios.md` |
+| Conformance and performance audit | GPT (Codex) | done, merged 2026-10-30 | `docs/tasks/archive/conformance-audit.md`; reports in `docs/audit/` |
+| Card Editor rows from the game | GPT (Codex) | `gpt/card-rows` → pull request | See `docs/tasks/archive/card-rows.md` (new files only) |
 | Targeted legacy retirement check | GPT (Codex) | done, merged 2026-10-30 | User-assigned check of `card-copy.js`, `ring.js`, `design.js`; retain live code and record findings |
 | Opening preview (GPT's visual take) | GPT (Codex) | `gpt/opening-preview` | `previews/opening-gpt.html` (new file only; no game code, no design doc) |
-| Art overhaul "Tactical Neon" | Claude | merged to `main` 2026-10-31 | `docs/tasks/art-overhaul.md` is the checklist; style rules in `docs/art-style.md`; visual reference `previews/art-style.html` |
-| Design-doc review + art follow-ups (2026-10-31) | GPT (Codex) | `gpt/art-followups` → pull request | Review `docs/design.md`, then the "Next for the GPT session" list in `docs/tasks/art-overhaul.md`. May edit `hud-ring.js`, `neon-art.js`, `GAME.hud`/`GAME.art`/`GAME.spires` in `catalog.js`, and the spawn/crawl code named in that list. |
+| Art overhaul "Tactical Neon" | Claude | merged to `main` 2026-10-31 | `docs/tasks/archive/art-overhaul.md` is the checklist; style rules in `docs/art-style.md`; visual reference `previews/art-style.html` |
+| Design-doc review + art follow-ups (2026-10-31) | GPT (Codex) | `gpt/art-followups` → pull request | Review `docs/design.md`, then the "Next for the GPT session" list in `docs/tasks/archive/art-overhaul.md`. May edit `hud-ring.js`, `neon-art.js`, `GAME.hud`/`GAME.art`/`GAME.spires` in `catalog.js`, and the spawn/crawl code named in that list. |
 | Opening preview (Claude's visual take) | Claude | `main` | `previews/opening-claude.html` (new file only; no game code, no design doc) |
-| Pending design decisions with Tyler (Nov 2) | GPT (Codex) | `gpt/design-decisions-nov2` → pull request | `docs/tasks/design-decisions-nov2.md`; docs/design.md small edits + changelog only |
+| Pending design decisions with Tyler (Nov 2) | GPT (Codex) | `gpt/design-decisions-nov2` → pull request | `docs/tasks/archive/design-decisions-nov2.md`; docs/design.md small edits + changelog only |
 
 ## Older Current-task updates
+
+### code-review.md "Plan and progress" (moved 2026-11-07; T-series → docs/tasks/master-plan.md)
+
+- [x] T03a: mapped all 41 PR #20 review removals to superseding decisions or retained/restored clauses, restored unsuperseded Hierarch/DRN/NAM details, and integrated current main. Evidence and validation: `docs/audit/pr20-removal-map.md`.
+- [x] T04 benchmark validity: rAF-aligned spike counts, worst/refresh-interval reporting, explicit invalidity reasons and one retained retry; regression commands and raw evidence in `docs/audit/T04-bench-validity.md`.
+- [x] T09: EXP/NVN pickup flight clock, nondecreasing acceleration/speed floor, full-pool field retention and pooled-state reset; validation/evidence in `docs/audit/T09-pickup-flight.md`.
+- [x] T08e authorized evidence preparation: corrected 30 s final-family/HP/EXP/NVN report, source/ledger/repeat checks,46 grouped missing-value items and17 conflicts. Candidate values remain unselected; T08 DESIGN/T03 dependency is unchanged. See `docs/audit/T08-evidence.md`.
+- [x] T27 conventional SWP implementation: 27 stable missile/input/pool/OVR/clock contracts; 58 response contracts; smoke; unaffected weapons and saved SWP IDs exactly match main16d74be (`f944cf7152496fe7`). Performance/review evidence: `docs/tasks/t27-swp-missiles.md`, PR #37 (BMR sim+5.36% unresolved; stress624 peak/drawer1.075 ms); no full legacy-SWP equivalence claim.
+
+- [x] Draw-lag task 3 implementation/checks: private pooled math cache, shared empty sound options and deferred ordinary linked-unit position writes preserve exact state. Smoke, b02e42c equivalence, 58 contracts, strict graph/cache traces and both required 3-pair matrices pass their assertions. Isolated mixed CPU -21.2%; canonical mixed sim +8.6% remains unresolved, with no whole-game speedup claim. Evidence: `docs/audit/frame-spikes-performance.md`.
+
+- [x] Draw-lag task 2: six minus-one arsenal scenes, real owned-weapon metadata, bounded asynchronous optional swarm GPU queries and separate HUD CPU reporting. Ownership/lifecycle tests, smoke/equivalence/draw and three mixed benchmark pairs checked; no weapon look changed. Evidence: `docs/audit/frame-spikes.md`.
+
+- [x] Draw-lag follow-up task 1: bounded preceding-frame spike attribution, direct draw-call timings, Shift+P/bench output; smoke, simulation/draw equivalence, focused recorder tests and three alternating BMR pairs pass. Readback/allocation evidence and restricted-file needs: `docs/audit/frame-spikes.md`.
+
+- [ ] Block 0 final acceptance (Nov 3): main merged; SLC shadow regression repaired with a failing-before/passing-after test. All seven working scenarios stable/error-free, five of seven comparisons to requested `0bb52b1` pass; label drift and broken cards reference investigated. Three alternating benchmark pairs: simMs -17.7%, drawMs +21.0% (cause unresolved). Block 1 held; see `docs/audit/block-0-review.md`.
+
+- [x] November 2 Claude merge review: PRs #7, #8, #9 and #11 merged; #5 closed (already on main; rows re-measured, 5/44 cards changed); #10 music held (+238 MB binaries). Headless bmr-4000 after #8/#9: sim +6.4%, draw +21% vs 5d6156f. Needs real-device Shift+B. Card Editor write-back held pending Force policies, O-37 NAM migration and O-07.
+
+- [x] November 1 merge preparation: source 62393fc retained; available Hierarch/enemy decisions and provisional OVR timing reconciled; user-supplied Segments 1–12 and recovered Segments 13–16 reconciled; Segment 17/O-49/O-50 conflicts explicitly tracked in `docs/tasks/archive/design-review-merge-prep.md`. All supplied segments reconciled; unresolved decisions remain explicit.
+
+- [x] November 1 DRN elite-first targeting regardless of family, immune-target behavior, conventional base/NVN enhancement, perfect following and no missile interception recorded online. Health/distance ordering remains O-44. Next: CLR.
+
+- [x] November 1 NAM base grenade/NVN magnetism, detonation fuel/conservation, collision, automatic detonation and Mythic-only extra cores recorded; SWP rapid feedback/provisional stages and shorter later barrage impact times recorded. Next: DRN; implementation/editor migration pending.
+
+- [x] November 1 SWP/DRN targeting attribution corrected; boundary waste/two overlays, reactive red→amber/yellow→green interception and conventional free pre-NVN active recorded online. Next: NAM. No gameplay/card changes.
+
+- [x] November 1 final SWP passive/flat activation/elite targeting/ground-boundary decisions recorded online; smart-versus-dumb boundary handling and awareness scope remain explicit handoff questions.
+
+- [x] November 1 SLC base charge/sequential recovery, paid Interdict truncation, valid-destination shimmer and no DSH fallback recorded. Reported hit-based NVN refund remains unverified migration work.
+
+- [x] November 1 duplicate draft-card catalog removed from design; shared contracts/limits and deprecated Automation concept retained. GEN broadened to generative functionality. Node appendix awaits §9 review.
+
+- [x] November 1 shared PWR-damage/GEN-activation-speed/AUX-enhancement rules and BMR refinements recorded; armor status and card-doc ownership boundary flagged.
+
+- [x] November 1 editor-minimum/offset ceiling, universal and post-cap one-stat repeatables, fixed transformative power and display-name mapping recorded online; values remain O-07/O-47.
+
+- [x] November 1 exclusive Mythics/specific recipes/drafted acquisition and ordinary minimum-tier direction recorded online; O-46 recipes and O-47 tier/offset details remain open.
+
+- [x] November 1 PWR/GEN/AUX labels, removal of orphan time gates, two paired Mythics per weapon and cross-weapon Omniversal prerequisites recorded online; implementation/editor migration pending.
+
+- [x] November 1 SWP prototype geometry/interception feedback and slight DRN motion/no per-interception fuel decisions recorded online; visual pass still pending.
+
+- [x] November 1 SWP fixed payload/cost, random footprint-only targeting, optional interception upgrade and DRN projectile-destroying perimeter recorded online; side progression remains O-45.
+
+- [x] November 1 NVN economy/DRN barrier/SWP missile redesign and Automation deprecation recorded online; implementation and card migration pending O-44/O-45.
+
+- [x] November 1 mouse bindings/99% provisional slowdown/difficulty-only scaling recorded online; CLR confirmation and controller mappings remain O-43. No gameplay change or local check this checkpoint.
+
+- [x] November 1 aiming/dash-safety/discovery-reward decisions recorded; O-43 bindings/slowdown and O-44 DRN proposal remain unresolved.
+
+- [x] November 1 DSH/tutorial continuity, first-mission SLC affordability and space-only skip recorded; exact conditions remain in O-41/O-42.
+
+- [x] November 1 opening/Needle/NVN-activation redesign recorded; implementation remains pending O-41/O-42 and the design-review backlog.
+
+- [x] November 1 opening mission-record continuity decisions recorded; implementation remains on the design-review backlog.
+
+- [x] November 1 extracted NVN definition recorded: total collected, excluding starting fuel.
+
+- [x] November 1 mission dating: start date, local day/month, fictional year after 2200 recorded; exact year remains open.
+
+- [x] November 1 opening diagnostic review: previous mission date plus duration approved; prototype/integration distinction recorded in design-review backlog.
+
+- [x] November 1 design review §2 combat-clock start recorded; opening implementation remains pending.
+- [x] November 1 design review §1 decisions recorded; further discussion tracked in `docs/tasks/archive/design-review-2026-11-01.md`. This is documentation review, not another cleanup block.
+
+Each item is committed separately. A session that stops mid-way resumes from the first unchecked item.
+
+**1. Quick wins**
+- [x] 1.1 Smoke test (`tools/smoke.py`): loads, starts a run, casts every weapon, checks for errors and damage
+- [x] 1.2 Single-owner, write-on-change ability dock and DPS readout (56 → 2.8 DOM writes/frame; removed 3 dock layers and 2 dead `updateDps` wrappers)
+- [x] 1.3 Cached number formatters
+- [x] 1.4 Stale constants removed: NVN costs live only in `GAME.nevenite.costs`; `GAME.version` set once in `catalog.js` (8 overrides removed)
+- [x] 1.5 Dead `#qa` code removed (14.9 KB across 11 files)
+- [x] 1.6 NAM Automation removed at its source (design.js), plus the v36 shim that stripped it at runtime; smoke test now guards it
+
+**2. Three-path weapon split** (one owning file per weapon and for drafting; delete superseded layers)
+- [x] 2.1 Path/rank data model: `GAME.paths` in `catalog.js`; gaps listed in design doc open items O-07, O-09 and O-13
+- [x] 2.2 Drafting module: `drafting.js` owns cards, eligibility, offers, taking cards, stat gains and path ranks; superseded drafting code removed from `design.js`, `ring.js`, `convergence.js`, `siege.js`, `pressure.js`, `refinement.js`, `expansion.js`, `progression.js` (`tools/deadcode.py`)
+- [x] 2.3–2.8 One weapon at a time into `weapon-<w>.js` (`tools/extract.py` moves live definitions; chains consolidated by hand)
+  - [x] BLK (`weapon-blk.js`: rifle fire, volley emit with 3 layers merged, rifle echoes, hits, fracture, ricochet)
+  - [x] SLC (`weapon-slc.js`: releaseSlice gate + cast merged from 2 layers, targeting, shadows, echoes, drawing)
+  - [x] SWP (`weapon-swp.js`: input, volleys, paths, recasts, charges; queueConvergenceSweep, randomSweepVolley, sweepBudget, updateOrbital merged from their layers; 4 aliases collapsed)
+  - [x] NAM (`weapon-nam.js`: 22 functions moved; captureNab, castConvergenceNAM, detonateNab, repeatConvergenceNAM, drawArsenal chains made static with `tools/staticchain.py`)
+  - [x] DRN (`weapon-drn.js`: 22 functions; deployDrone's 3 dead layers removed; hunter and update aliases collapsed; triggerAutoDrone keeps the convergence hunter it always used)
+  - [x] CLR (`weapon-clr.js`: 22 functions; fireCLR is one function (NVN gate + designCLR); cancelCLR, clrDirection, leftWeaponDown made static)
+- [x] 2.9 (code done by GPT, merged; Claude still runs the real card sync to pull subtitles from the Card Editor) Card face catch-up with the Card Editor (design doc: Presentation, Cards): carry the per-card `subtitle` field through `tools/sync_cards.py` into `editor-copy.js`, draw it under the card name in the draft cards, and apply the fixed three-row stat area. Re-sync cards afterward.
+- [x] 2.10 (done by GPT, merged; Omniversal display-only until O-29) Rarity rename and new tiers in game (design doc Section 8): Planetary…Cosmic labels; Omniversal as tier 6 with its transcendent-light halo (performance-checked, reduced-motion safe) once O-29 is decided; Innate spectrum card. Update `tools/sync_cards.py` rarity names. Until then, sync shows tier 6 cards as Cosmic and flags them.
+
+**Dead-layer removal (all systems):** `tools/layers.py` removed 88 globals' dead layers (layers a later install replaced without keeping). Zero remain.
+
+**2b. Consolidate remaining systems** (one per session)
+- [x] Run setup: `start()` in `index.html` now calls each module's named step in the original order (16 wrapper layers flattened by `tools/flatten.py`)
+- [x] Enemies: `makeEnemy()` in `index.html` runs the design and siege gates, the base, then one decorate step per module (8 wrapper layers removed; seeded 1,500-spawn comparison identical)
+- [x] Draw pipeline (`draw` flattened earlier; drawing chains moved with their weapons and systems)
+- [x] Saves and progression (`system-saves.js`: loadMeta's 5 layers static; save-migration snapshots are named globals; 5 save fixtures load identically to 948e786)
+- [x] World, bosses and finale (`system-world.js`, `system-bosses.js`)
+- **Result:** no install-time wrapper chains remain (35 converted). About 80 functions are still assigned at startup instead of declared; moving them is cleanup, not layering.
+
+**2c. Targeted legacy retirement check (2026-10-30)**
+- [x] Run `deadcode.py unreferenced` on `card-copy.js`, `ring.js` and `design.js`, and `layers.py report`: no removals identified in those files. `card-copy.js` remains on the live card-rendering path (including `cardCopyRank` consumers in the editor overlay and Xenoform faces); 270 rendered rank cases confirmed usage and identical text. Retained the file and script tag. The layer tool's separate `siege.js` declaration candidate is outside this check's requested files and was not removed. See `AGENTS.md` for evidence and handoff.
+
+**3.** Adaptive-resolution hysteresis. Real-device data now exists (bench/README.md "Real device"): late game dropped quality to 70–75% while draw cost 15 ms/frame. Fix the draw cost first (5.1), then retune `adaptResolution` (performance.js) so it doesn't oscillate.
+
+**4. Easy tweaking (next, 2026-10-30)** — goal: the user changes a number and previews it in seconds.
+- [x] 4.1 (`tuning.js`, Shift+T) Live tuning panel (developer key): edits any `GAME.*` value in-game, applies on next run/immediately, persists in localStorage, exports a diff to paste into chat. Bounded, no per-frame cost when closed.
+- [~] 4.2 Inline numbers → `catalog.js`: sweep `weapon-*.js`, `system-*.js`, `drafting.js` for hard-coded tunables (damage, radii, timings, colours) and move them to `GAME`; equivalence must hold.
+  - [x] All six weapons (`GAME.abilities.*`), drafting (`GAME.families`, `GAME.drafting`, `GAME.mythics`), legendaries (`GAME.legends`), hybrids (`GAME.hybrids`), combat (`GAME.player`, OVR), enemy attacks and swarm movement (`GAME.enemyCombat`, hoisted out of the hot loop). Chrono is one value (`GAME.shared.chrono.scale`).
+  - [x] Boss attack geometry/timing/escorts, ordinary rarity staging, Echo rewards/history, engine budgets, arena/automation/elite defaults and per-run weapon timing ownership (2026-10-31). Values retain the effective runtime defaults.
+  - [x] Legacy skill-node gains reviewed in Block 0.1: 97 unreachable node calls and their bonuses retired; 62 current gain coefficients plus utility-effect parameters moved unchanged into `GAME.permanentNodes.gains`. Refund metadata retained. Card Editor wording review remains Claude-owned; drawing/presentation constants are separate. See `docs/audit/block-0-node-gains.md`.
+  - [x] Block 0.1 first pass: relocate 57 current permanent-node gain coefficients into `GAME.permanentNodes.gains` without changing values; independent-node equivalence coverage and remaining legacy review are documented in `docs/audit/block-0-node-gains.md`.
+  - Resolved: CLR/NAM current timings are derived from player ranks/nodes without writing into `GAME`; saved CLR/aura tuning paths migrate. The dead `ringLimits`/`upgradeCaps` tables are gone and engine budgets have one live owner. `siegeRankLimit` caps only precision/fortune/accumulation while `draftAllowed` caps all seven families. The older capture/mass observations are historical; current NAM migration is tracked in `docs/tasks/combat-card-migration.md`. The unused SVG HUD module group was retired in Block 0.3; the current HUD is `hud-ring.js`.
+- [x] 4.3 Live owner chains consolidated; Block 0.2 re-reviewed and folded safe residual helpers. Remaining simulation/clock, cache/search, art-fallback boundaries and startup API bindings are explicitly retained with evidence in `docs/audit/rebuild-readiness-2026-10-31.md`; they are not additional nested wrapper implementations. Further tree/card/module migration is separately deferred.
+- [x] 4.4 Justified legacy owner moves complete; Block 0.2 re-review retains explicit subsystem boundaries: progression, save writing, offer UI, Spires, critical/manual-aim formulas and bosses now have clear owners. Remaining coherent legacy subsystems, schema snapshots, art fallbacks and live card-copy providers have explicit evidence-based deferrals in `docs/audit/rebuild-readiness-2026-10-31.md`. Claude handles the later card-text migration; no live provider retired.
+- [x] 4.5 CODEMAP regenerated after each owner move; cache keys updated.
+
+**5. Performance and fixes**
+- [~] 5.1 (v47: enemy-shot halo skipped above `GAME.presentation.hostileGlowLimit` = 600 shots; headless microbench at 1,800 shots: 13.4 → 6.1 ms per draw at 1080p, 16.7 → 7.6 ms at 4K, −54%; the single-pass rewrite alone saved nothing, the halo was the whole cost; pixel-identical below the limit. Next suspect: swarm draw.) Late-game draw cost (15 ms/frame at 7–10k enemies + 1,800 enemy shots on a 4K screen). Use the user's Shift+P draw breakdown; suspects: v39 enemy-shot halo (second wide stroke), swarm draw. Prefer reduced fidelity over frame loss.
+- [~] 5.2 Current-art mixed/stress CPU and allocation profiles complete; shared artillery geometry removes duplicated work. Larger collision/grid/specialization proposals have measured, explicit deferrals in the rebuild audit. Original GPT audit top items (docs/audit/performance.md): batch canvas state changes; specialise common enemy update; BLK broad-phase; dirty-list grid; DRN (partly done in v42).
+- [~] 5.3 Allocation review complete for rebuild readiness; mixed artillery temporary sampling improves, with pooling/scratch/count proposals explicitly deferred by cost and reentrancy/reset risks in the rebuild audit. Original review items: pool sniper/reflection projectiles, scratch buffers for other `ringList` callers, pool NAM cores and sweep descriptors, replace `.filter().length` counters.
+
+
+A full rewrite is not recommended: the game works, and incremental consolidation removes most of the cost with far less regression risk.
+
+**Opening design documentation (2026-10-30, separate from code cleanup)**
+- [x] Save Tyler's approved opening sequence, title/diagnostics, HUD reveal and skip behavior to `docs/design.md` (§2, with related references); design commit `e451f108aa27cc3ae8a17bdaba1871a43a8224be`. O-30–O-32 hold unresolved implementation decisions. Documentation only; no game implementation, preview deployment or runtime checks performed.
+
+**Design decisions and art follow-ups (2026-10-31, GPT)**
+- [x] Record Tyler's approved combat/intelligence/presentation decisions, with status tags and unresolved tuning separated.
+- [x] Focused source audit of NAM, Conclave, shields, artillery, final boss, OVR and art follow-up gaps (`docs/audit/design-review-2026-10-31.md`).
+- [x] Complete section-by-section source/check review of remaining sections; manual visual/audio/balance acceptance is separate in the audit.
+- [x] HUD clearance and player-resolution fix, rendered at close/normal zoom and DPR 1/1.5/2; real-device acceptance remains O-22.
+- [x] Normal Spire doors/base emergence; provisional ominous boss/Mega variants implemented in combat-response branch, with playtest timing still open.
+
+**Approved combat systems (GPT, October 31, 2026)**
+- [x] Implement the approved response, defense, NAM, artillery and boss mechanics with marked provisional base values; see `docs/tasks/archive/combat-response.md`.
+- [x] Implement normal Spire doors and live base emergence, plus provisional ominous boss/Mega staging.
+- [x] Add explicit behavior contracts and bounded high-intelligence workload; report performance and remaining stale conformance checks.
+- [ ] Real-device playtest, balance calibration and Card Editor migration/sync by Claude before release.
+
+- [x] Combat integration follow-up (2026-10-31): enforce stripped-unit recovery across brains; validate artillery escape resources/terrain/Interdict and extend provisional warnings. Diagnostics and remaining performance/playability work: `docs/audit/combat-response/integration-review.md`.
+
+- [x] Hardware maximum-upgrade/doubled-emission sprite capacity sweep (RTX 3080, near-4K), including true invulnerability confirmation and raw sprite counts. See `docs/audit/sprite-capacity-2026-10-31.md`; no production enemy cap changed.
+
+**Earlier priority (Tyler, 2026-10-31; disposition below):** Sprite-capacity results are withdrawn from gameplay planning because the test conditions were rejected. Resume cleanup for balance/card readiness: 4.2 tuning/default versus run-state ownership, competing caps, then 4.3/4.4 consolidation, reliable regression baseline and representative performance work.
+
+**Cleanup checkpoint (2026-10-31):** boss spawn chain folded, live boss attacks moved into `system-bosses.js`, pause behavior moved into its UI owner, first-load menu fractal fixed. 46 targeted checks pass; seven repeated scenario pairs match `49fc53a`; conformance 76 PASS / four explicit MANUAL Force-policy reviews / zero FAIL. Remaining 4.3/4.4 legacy work and 5.3 allocation work are still open.
+
+- [x] Consolidation round 2: declared `levelCost` in its owner; folded finale, powerup, sound and record-run chains (six helpers removed, 26 to 20 precise declarations in weapon/system owners). Baseline `a8393b7` equivalence and repeated scenarios pass. Evidence: `docs/audit/consolidation-round2-2026-10-31.md`.
+
+- [x] Rebuild block 1 save compatibility: single owner, exact six-read/intermediate-write traces match `a47036f` across twelve fixtures; repeat investment/refunds idempotent. See `docs/audit/rebuild-readiness-2026-10-31.md`.
+
+- [x] Rebuild block 1 UI/world chains and justified owner moves: offers/bank/performance/pause, Spire ownership, terrain/style/wall/radius, save writing, critical/manual-aim formulas and rank admission consolidated; two verified dead renderers removed. Remaining clock/cache/fallback/compatibility bindings have concrete evidence and deferrals in the rebuild audit. No card-copy retirement.
+
+- [x] Confirmed artillery walking-route defect: test the complete route against live terrain rather than only the starting bucket; regression reproduced before fix. NAM manual admission/payment ledger added. 53 focused checks, smoke and unaffected basic equivalence pass.
+
+- [x] Rebuild block 2 current-art profiling: controlled 600-enemy mixed scene and separate 4,000-enemy diagnostic, repeat-state/ledger checks, allocation review, exact warning/impact pixels and contemporary alternating rifle comparison. No device FPS/capacity or causal simulation-speedup claim. See the rebuild audit for noisy sample ranges and retained slow samples.
+- [x] Confirmed duplicate artillery geometry removed; coordinate caching rejected after higher sampled allocation. No balance, collision, targeting, resource or committed-attack change in the renderer.
+
+**Current handoff:** engineering readiness is checked against the final validation/evidence in `docs/audit/rebuild-readiness-2026-10-31.md`. Remaining work is Claude review/card migration, explicit balance decisions, human/device acceptance and Claude publication. Historical unchecked proposals above are not silently counted as implemented; their readiness dispositions are in the audit.
+
+- [x] Final readiness checks: smoke; 55 focused checks; seven repeated reference scenarios; basic equivalence; twelve save traces; six exact artillery pixel phases; conformance; early-fractal lifecycle; normal-start resource ledger and localhost link. Detailed references, noisy performance samples, manual reviews and next-stage gates are in the rebuild audit.
+
+**Additional isolated hardening (user-authorized unattended block):** baseline smoke/55 checks pass; a new repeat-stable DRN subsystem trace/profile isolates reflection/sniper allocation. Work is tracked in `docs/tasks/archive/isolated-hardening.md`; this reopens measured work without changing the parent readiness checkpoint or card/balance decisions.
+
+- [x] Additional isolated DRN hardening: measured object/Set reuse, first-hit candidate query, exact repeated traces, eight lifecycle contracts, 6,000-query oracle, 12,000 grid operations, smoke/basic/broad equivalence and required rifle benchmark. Evidence in `docs/audit/isolated-hardening/README.md`. Confirmed recycled-owner/role-registry and WebGL restoration defects fixed; lifecycle evidence complete in the same audit.
+
+- [x] Isolated lifecycle checkpoint: repeated response recycling, unique Prime/shield registry, Battery owner IDs, native context restoration, sixty active restarts, large-target collision. Final smoke/55 checks, broad repeated equivalence, saves/pixels/conformance pass. Basic late-run digest intentionally differs; test-only legacy Prime variant proves cause. PR #9 awaits Claude review.
+
+- [x] T05 compositor layer exclusions: bench-only CSS flags, baseline + six swarm rows, Shift+B chooser, copied flag IDs and CLI --off. Browser checks PASS; candidate causes and limits in `docs/audit/T05-layer-flags.md`.
+
 
 ### Moved from AGENTS.md on 2026-11-07 (Nov 3–5 updates)
 ### v52 deploy note (main)
@@ -29,7 +200,7 @@ Moved out of AGENTS.md on 2026-11-03 to keep the per-session read short. Newest 
 
 **Update 2026-11-03 ~15:40 CT (Claude, menus):** In-game menu pass in new `menus.css` (loaded last; all caps, cyan outline actions, clipped corners, ON/OFF switches, tick sliders, history active tab, white apex nodes, keycap controls legend replacing the stale automation text). Claude's independent redesign: `previews/menu-claude.html`, published as artifact https://claude.ai/artifact/38VVvxdsCx5UzDCKZLhmq5 (drop-site ring menu, restyled 96-node tree from Appendix A, records chart, grouped settings, held-clock pause, results per §2). Tyler compares; nothing from the preview is in the game yet. v53 not deployed.
 
-**Update 2026-11-03 ~14:30 CT (Claude, v53 not deployed):** PR #13 (Block 0) **merged** (`cac3ac7`, smoke PASS, `b02e42c` EQUIVALENT). Its blockers were explained: skills diff = main's Acquisition label; cards crash = the reference contained the `ifp` bug; "+21% draw" = terrain warm-up racing the bench start (3/39 chunks baked; equal 1.32 vs 1.33 ms after warm-up). `d234560`: terrain floor keeps detailed chunks and fills only missing tiles from LOD1 (fixes Tyler's black flicker), seam overlap, look-ahead bake (`GAME.terrain.nearZoom/seam`); Hierarch halo + external NVN overlays baked to stamps (`neon-art.js`), cached `rgba()`; Chrono vignette cached; bench waits for warm-up (`NMBLoad.after`) and adds `mixed-4000` (Shift+5). Audio: start-screen theme published (`menuTrack: no-more-beyond`), hover-glass remade smooth (no 7 Hz beating, 14 ms attack, LP 3.2 kHz), SFX bus trim `GAME.sfx.trim=.35` (-9 dB): BMR fire -25.6 vs music -23.5 dB RMS. **GPT next:** `docs/tasks/draw-lag-followup.md` (frame spikes, arsenal draw attribution, mixed-4000 sim +36%), then Block 1. **Tyler next:** playtest, Shift+B (now 5 scenarios) and Shift+P during Hierarch/arsenal lag. Bump `GAME.version` to 53 at deploy.
+**Update 2026-11-03 ~14:30 CT (Claude, v53 not deployed):** PR #13 (Block 0) **merged** (`cac3ac7`, smoke PASS, `b02e42c` EQUIVALENT). Its blockers were explained: skills diff = main's Acquisition label; cards crash = the reference contained the `ifp` bug; "+21% draw" = terrain warm-up racing the bench start (3/39 chunks baked; equal 1.32 vs 1.33 ms after warm-up). `d234560`: terrain floor keeps detailed chunks and fills only missing tiles from LOD1 (fixes Tyler's black flicker), seam overlap, look-ahead bake (`GAME.terrain.nearZoom/seam`); Hierarch halo + external NVN overlays baked to stamps (`neon-art.js`), cached `rgba()`; Chrono vignette cached; bench waits for warm-up (`NMBLoad.after`) and adds `mixed-4000` (Shift+5). Audio: start-screen theme published (`menuTrack: no-more-beyond`), hover-glass remade smooth (no 7 Hz beating, 14 ms attack, LP 3.2 kHz), SFX bus trim `GAME.sfx.trim=.35` (-9 dB): BMR fire -25.6 vs music -23.5 dB RMS. **GPT next:** `docs/tasks/archive/draw-lag-followup.md` (frame spikes, arsenal draw attribution, mixed-4000 sim +36%), then Block 1. **Tyler next:** playtest, Shift+B (now 5 scenarios) and Shift+P during Hierarch/arsenal lag. Bump `GAME.version` to 53 at deploy.
 
 
 ### Current task
@@ -76,7 +247,7 @@ Main zoom/settling/COPY preserved; post-merge smoke and single BMR harness check
 
 **GPT docs-decision checkpoint, Nov 2:** `gpt/design-decisions-nov2`, draft PR #12. Review prep requested. Latest #7 NULL=14:50 (890 s), code still 895 pending Claude. Vulnerable linked two-body Hierarch pair/shield, no protected stage/minimum wait; berserk +100%; HP/shield/severance/ownership OPEN. Main e625352 music/archive changes preserved in two-parent integration. Static remote-snapshot docs checks pass; smoke BLOCKED (cloud no Python Playwright/browser, shell GitHub credentials absent). Automatic review rejected dependency installation pending user permission; no bypass, PR remains draft. Evidence docs/audit/design-decisions-nov2-review-checks.md; continuation prompt latest override updated. Artillery matrix/interceptor FPS profiling PENDING. No gameplay/card/editor/deploy/main merge. Preserve Claude audio handoff below.
 
-**Update 2026-11-02 ~07:30 CT:** v51 published (artifact version 15). The new soundtrack is in game: `system-music.js` replaced RingMusic and the boss stinger. Each run plays a random track (Core Collapse newest / Kaleidoscope / Tidal Dominion), and Siege Mind plays after Indivisible emerges. Aiming speed is 0.5% (v50). The old placeholder .ogg files and superseded song versions are deleted. Smoke sets music volume 0, because headless music decoding (2 cores) caused 50–270 ms frame spikes and made the CLR timing flaky; real-device check pending. GPT brief for Tyler's decisions: `docs/tasks/design-decisions-nov2.md`. Equivalence reference: `fa73d35`.
+**Update 2026-11-02 ~07:30 CT:** v51 published (artifact version 15). The new soundtrack is in game: `system-music.js` replaced RingMusic and the boss stinger. Each run plays a random track (Core Collapse newest / Kaleidoscope / Tidal Dominion), and Siege Mind plays after Indivisible emerges. Aiming speed is 0.5% (v50). The old placeholder .ogg files and superseded song versions are deleted. Smoke sets music volume 0, because headless music decoding (2 cores) caused 50–270 ms frame spikes and made the CLR timing flaky; real-device check pending. GPT brief for Tyler's decisions: `docs/tasks/archive/design-decisions-nov2.md`. Equivalence reference: `fa73d35`.
 
 **Update 2026-11-02 05:50 CT (Tyler present):** v49 published to the live game artifact (version 13, 96 files; same file set loaded locally with 0 page errors and 0 404s). Aiming speed is now 1% (`GAME.shared.chrono.scale` .01; Tyler accepts 0.5% too, which can be tried in Shift+T). PR #10 music merged as Ogg Opus 96 kbps (216 MB FLAC → 85 MB; FLACs gitignored; `tools/music/compress_assets.py`). **Equivalence reference is now `01a61e0`.** Still open: real-device Shift+B for the +6%/+21% headless cost, O-48/O-49/rest of O-50, and the card write-back decisions.
 
@@ -94,12 +265,12 @@ Main zoom/settling/COPY preserved; post-merge smoke and single BMR harness check
 ### Previous handoff (GPT, Nov 1)
 
 **GPT merge preparation, November 1, 2026. Branch `gpt/design-review-merge-prep`, source `gpt/design-review-nov1` at `62393fc`.**
-Documentation reconciliation complete against the user-supplied initial/Segments 1–12 summary and recovered Segments 13–16. Source summary archived under `docs/audit/design-review-conversation-summary-2026-11-01.txt`; preparation evidence/scope: `docs/tasks/design-review-merge-prep.md`. Fetched and merged origin/main (already ancestor). This turn edits documentation only; cumulative PR to main inherits earlier engineering and must be reviewed accordingly. Nine enemy names/roles, CLR obstruction and moving charge, provisional OVR 2s / 10-to-5s post-end simulation cooldown, cross-system restrictions, separate limited SWP counter-missile pool, artillery/aggression/Bulwarks and permanent Hierarch enslavement/fusion recorded. Preserve internal IDs; no card values invented. O-48 = six unanswered Segment 17 questions; O-49 = NAM/Hierarch migration conflicts; O-50 = CLR/aim/OVR/interception/artillery/aggression inconsistencies. Existing approvals retained; implementation/card migration/human acceptance remain future work. Baseline smoke PASS and source equivalence digest 57434db69b158a82 EQUIVALENT; final smoke PASS, documentation scope/decision coverage PASS, git diff --check PASS. Next: Claude reviews PR, resolves explicit decisions with Tyler, implements and migrates editor separately. No main push/merge, publication, Card Editor sync or version change. Historical engineering handoffs follow.
+Documentation reconciliation complete against the user-supplied initial/Segments 1–12 summary and recovered Segments 13–16. Source summary archived under `docs/audit/design-review-conversation-summary-2026-11-01.txt`; preparation evidence/scope: `docs/tasks/archive/design-review-merge-prep.md`. Fetched and merged origin/main (already ancestor). This turn edits documentation only; cumulative PR to main inherits earlier engineering and must be reviewed accordingly. Nine enemy names/roles, CLR obstruction and moving charge, provisional OVR 2s / 10-to-5s post-end simulation cooldown, cross-system restrictions, separate limited SWP counter-missile pool, artillery/aggression/Bulwarks and permanent Hierarch enslavement/fusion recorded. Preserve internal IDs; no card values invented. O-48 = six unanswered Segment 17 questions; O-49 = NAM/Hierarch migration conflicts; O-50 = CLR/aim/OVR/interception/artillery/aggression inconsistencies. Existing approvals retained; implementation/card migration/human acceptance remain future work. Baseline smoke PASS and source equivalence digest 57434db69b158a82 EQUIVALENT; final smoke PASS, documentation scope/decision coverage PASS, git diff --check PASS. Next: Claude reviews PR, resolves explicit decisions with Tyler, implements and migrates editor separately. No main push/merge, publication, Card Editor sync or version change. Historical engineering handoffs follow.
 
 ### Previous: PR #9 isolated hardening (historical)
 **GPT isolated hardening completed, November 1, 2026. Branch `gpt/isolated-hardening`, PR #9 targeting `gpt/combat-systems`.**
 
-- Isolated worktree `.venv/isolated-hardening`; parent checkout/PR #8 unchanged. Baseline `371cba8`, DRN-only refactor checkpoint `f2f52e0`. Scope complete: `docs/tasks/isolated-hardening.md`; durable evidence `docs/audit/isolated-hardening/README.md`.
+- Isolated worktree `.venv/isolated-hardening`; parent checkout/PR #8 unchanged. Baseline `371cba8`, DRN-only refactor checkpoint `f2f52e0`. Scope complete: `docs/tasks/archive/isolated-hardening.md`; durable evidence `docs/audit/isolated-hardening/README.md`.
 - Bounded DRN object/Set reuse and first-hit query preserve exact old order; dense trace, eight contracts, 6,000-query oracle, 12,000 grid operations and strict basic/broad equivalence passed before intentional defect fixes. Controlled profiles reduce dense temporary allocations; no device FPS or capacity claim.
 - Confirmed fail-before/pass-after fixes: duplicate/demoted/recycled Prime/shield registration, recycled Battery warning-line ownership, and accumulating WebGL restoration listeners/invalid old-context texture references. Existing numerical limits and card/balance values unchanged. Unique Prime slot accounting can deliberately change late-run populations/RNG decisions within the old limits.
 - Final smoke PASS; 55 response checks; eight pool/three registry contracts; all seven broad scenarios repeated and equivalent to `371cba8`; twelve save traces and six artillery pixel phases match. Conformance 76 PASS/four MANUAL/zero blocking failures. 240-cycle response recycling repeated; large-collision fixture matches original; five native GL restores and sixty active restarts pass lifecycle checks.
@@ -166,9 +337,9 @@ Documentation reconciliation complete against the user-supplied initial/Segments
 
 - Tyler explicitly expanded the task to implement the approved systems, allowing marked provisional base-system tuning where discussion/balance is unfinished. This authorizes the gameplay owner changes on this branch beyond the old art-only lane. Never push main or sync Card Editor.
 - Implemented: performance-relative aggression + additional Spire spawning; randomized distributed swarm events; tier/progress HUD and alert routing; intelligence tactics and elite telegraphs; Conclave recruitment/takeovers/linked defenses/recovery; finite internal/external NVN; non-capturing NAM siphon/pull/explosion; Bulwark coverage/regen/CLR bypass; arena-wide adaptive Batteries; run-average final boss with high-tier contraction/damage/deadline; damaging OVR collapse; normal and provisional boss/Mega Spire doors/base emergence.
-- Owner module: `system-response.js` with explicit calls from existing owners, no install-time wrappers. Values in `GAME.response`; doors in `GAME.spires.doors`. All new numeric defaults are provisional. Full implementation notes, budgets, card migrations and validation: `docs/tasks/combat-response.md`.
+- Owner module: `system-response.js` with explicit calls from existing owners, no install-time wrappers. Values in `GAME.response`; doors in `GAME.spires.doors`. All new numeric defaults are provisional. Full implementation notes, budgets, card migrations and validation: `docs/tasks/archive/combat-response.md`.
 - NAM uses finite per-unit extractable reserves. Depleted survivors can be relinked without minting NVN. Siphoning blocks regeneration through the active core lifetime, even on slow frames. Boss health uses run-average intelligence and the time baseline, not instantaneous end DPS. Existing shield-break vulnerability and Interdict remain.
-- Validation: 37 targeted checks PASS; SMOKE PASS; all seven broad scenarios pass in a single-observation run; bounded high-intelligence stress passes (81 links, 24 telegraphs, 547 cells, four NAM cores). Same five stale conformance limit failures. Paired CPU evidence and screenshots are in `docs/tasks/combat-response.md` and `docs/audit/combat-response/`.
+- Validation: 37 targeted checks PASS; SMOKE PASS; all seven broad scenarios pass in a single-observation run; bounded high-intelligence stress passes (81 links, 24 telegraphs, 547 cells, four NAM cores). Same five stale conformance limit failures. Paired CPU evidence and screenshots are in `docs/tasks/archive/combat-response.md` and `docs/audit/combat-response/`.
 - Test: `tests/response/run.py`; stress: `tests/response/stress.py`. Use the bundled Python and `.venv/testdeps`/`.venv/browsers` environment from retained setup. Required smoke and broader scenario checks also run. Gameplay intentionally differs from `12651fe`; do not claim old-reference equivalence for this redesign. Keep that reference for unrelated refactors until Claude establishes a new baseline after merge.
 - Existing conformance still reports the same five retired count/force-limit checks; do not clamp gameplay to obsolete test limits or overwrite committed design-rules reports. Boss and NVN fixtures now test the approved behavior.
 - Card Editor source/generated copy are untouched. Claude must migrate capture/mass wording, NAM stat rows, repeat/projectile specialization text and CLR/Delta P interactions before release. O-39's aggression-exclusive resource is still exploratory and was not implemented.
@@ -204,7 +375,7 @@ Documentation reconciliation complete against the user-supplied initial/Segments
 
 - **State:** the Tactical Neon art overhaul is merged to `main` as **v48** (fast-forward from `art/tactical-neon`). The live game artifact is still **v47**: only Claude can republish it (deploy happens after Tyler's playtest). Playtest build: https://claude.ai/artifact/9Lr5xDczuzxQi8Us1JRgDM.
 - **First step: review `docs/design.md`.** Read it end to end against the code on `main`. Report (do not silently fix) every place where the doc and the code disagree, every rule tagged [BUILT] that is not actually built, and anything unclear, as a list in your pull request description (or `docs/audit/design-review-2026-10-31.md`, a new file). Pay most attention to what changed in the last two days: §7 OVR, §10 Spires (new arch spawning rule), §11 synchronized artillery, §13 art direction and HUD, §16 register (O-34, O-35, O-36). `docs/changelog.md` lists exactly what changed and when.
-- **Then:** the "Next for the GPT session" list in `docs/tasks/art-overhaul.md`: (1) HUD overlaps the player's `LVL` text at the opening zoom and the player model is blurry; (2) Spire arch spawning; (3) list candidate critical alerts for O-35. Raise [OPEN] items (O-35, O-36) to Tyler; do not decide them.
+- **Then:** the "Next for the GPT session" list in `docs/tasks/archive/art-overhaul.md`: (1) HUD overlaps the player's `LVL` text at the opening zoom and the player model is blurry; (2) Spire arch spawning; (3) list candidate critical alerts for O-35. Raise [OPEN] items (O-35, O-36) to Tyler; do not decide them.
 - **Updating your existing branches** (`gpt/card-rows`, `gpt/opening-preview`, or a new `gpt/art-followups`):
   1. `git fetch origin` then `git checkout gpt/<topic>`.
   2. `git merge origin/main` (merge, never rebase: that rewrites pushed history). New branch: `git checkout -b gpt/art-followups origin/main`.

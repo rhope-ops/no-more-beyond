@@ -8,11 +8,15 @@ Read `AGENTS.md` (handoff, lanes, checks, tools) before starting or handing off.
 - Card Editor → `data/cards.json`: card names, text and per-rank values. Never invent card numbers in code; flag placeholders in the design.md register.
 - Visual Tuner and the approved references (`previews/art-style.html`, the Xenoform Relic card): match them, don't reinterpret.
 
+## Artifacts (claude.ai; Claude only)
+Card Editor https://claude.ai/artifact/JkGapn3T6BUoDoqzxrJjzn (db `cards`) · Visual Tuner https://claude.ai/artifact/W4qK4BGnFxVDbQLPajvQaj (db `items`) · Music Desk https://claude.ai/artifact/EaZyg5t7sNsiAr4jSeeWBV · Game https://claude.ai/artifact/5SYtKy7zodWE1Kc9jdKRMx · Node Previewer https://claude.ai/artifact/NGzBxqkgAiwQsjdjpx1Cqn. Older `claude.ai/code/artifact/<uuid>` links name the same artifacts.
+
 ## Procedures (skills; in claude.ai, read the file)
 - "sync cards" → `.claude/skills/sync-cards/SKILL.md`
 - "sync visuals" → `.claude/skills/sync-visuals/SKILL.md`
 - deploy → `.claude/skills/deploy/SKILL.md`
 - delegating to GPT or the cloud lane → `.claude/skills/write-brief/SKILL.md`
+- reviewing or merging another agent's branch → `.claude/skills/review-merge/SKILL.md`
 
 ## Constraints
 - **FPS first.** Every new weapon, effect, enemy or object is pooled, bounded and profiled (in-game Shift+P panel, `tools/drawprof.py`) before it ships. Cut visual fidelity before frame rate.

@@ -1,6 +1,6 @@
 # Conformance and performance audit
 
-This branch adds measurement tools and reports. It changes no game code or source-of-truth design/card data. `AGENTS.md`, `CLAUDE.md`, `CODEMAP.md` and `docs/tasks/conformance-audit.md` define the lane. The final verification record identifies the exact main revision tested.
+This branch adds measurement tools and reports. It changes no game code or source-of-truth design/card data. `AGENTS.md`, `CLAUDE.md`, `CODEMAP.md` and `docs/tasks/archive/conformance-audit.md` define the lane. The final verification record identifies the exact main revision tested.
 
 Run from the repository root with Python 3.12+, Playwright and its Chromium browser installed:
 

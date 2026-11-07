@@ -1,0 +1,26 @@
+# Runs tools/check.py on every PR and on pushes to gpt/interim: repo lints always, smoke when game or
+# test-tool files changed. Benchmarks are skipped (shared runners make timings noise); equiv runs locally
+# with --refactor. Make it required: GitHub → Settings → Branches → main rule → "Require status checks" → "check".
+name: check
+on:
+  pull_request:
+  push:
+    branches: [gpt/interim]
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Playwright 1.63 + Chromium (matches GPT and the cloud setup)
+        run: |
+          python -m pip install -q "playwright==1.63.0"
+          python -m playwright install --with-deps chromium
+      - name: tools/check.py
+        run: python tools/check.py --base "$(git merge-base HEAD origin/main)" --no-perf

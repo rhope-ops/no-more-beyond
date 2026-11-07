@@ -1,6 +1,6 @@
 # CC brief: deploy v53 for Tyler's playtest
 
-Tyler asked for this deploy (2026-11-03). Run `docs/tasks/cc-env-check.md` first in the same session; deploy only if
+Tyler asked for this deploy (2026-11-03). Run `docs/tasks/archive/cc-env-check.md` first in the same session; deploy only if
 smoke and equivalence pass there.
 
 State: `main` already has `GAME.version` 53 and `?v=53` cache tags on every file changed since the v52 deploy

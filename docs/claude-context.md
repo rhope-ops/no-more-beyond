@@ -1,7 +1,7 @@
 # Working context for Claude (both lanes): No More Beyond
 Moved from the claude.ai Project doc "NMB Context" on 2026-11-03 so the claude.ai session and the Claude Code lane read
 the same rules. This file is the source; the Project doc only points here. Durable lessons and decisions that aren't
-obvious from the code. Live status always comes from AGENTS.md "Current task" and docs/code-review.md.
+obvious from the code. Live status always comes from AGENTS.md "Current task" and docs/tasks/master-plan.md.
 Edit with small find-and-replace after a pull, like any doc.
 
 ## Working with Tyler

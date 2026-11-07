@@ -27,12 +27,13 @@ Only Claude can touch claude.ai artifacts (Card Editor, Visual Tuner, Music Desk
 3. `python3 tools/smoke.py` must pass before you change anything, so you know any later failure is yours. Cloud sessions without the NMB validation setup: `pip install playwright==1.63.0` and `export PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers` (Chromium is preinstalled there).
 
 ## Checks (pick by what changed)
-`python3 tools/check.py [--refactor] [--perf]` applies these rules to your diff and runs them one at a time (`--dry-run` shows the plan).
+`python3 tools/check.py [--refactor] [--perf]` applies these rules to your diff and runs them one at a time (`--dry-run` shows the plan). GitHub Actions (`.github/workflows/check.yml`) runs it with `--no-perf` on every PR and on pushes to `gpt/interim`; equiv and bench stay local.
 - Any game code: `python3 tools/smoke.py` prints SMOKE PASS.
 - Refactor (behavior meant to stay the same): also `python3 tools/equiv.py --ref <ref>` prints EQUIVALENT, plus `tools/equiv_scenarios.py --ref <ref>` for saves, bosses, finale, cards, OVR or drawing. Smoke alone once passed broken behavior (253f6d9).
 - Per-frame or performance-sensitive code: `python3 tools/bench.py bmr-4000` vs `bench/README.md`; under 5% is noise.
 
 ## Handoff
+Evidence: commit a summary (tables, digests, commands) under `docs/audit/`; attach raw JSON/logs over 500 KB to the PR instead. `docs/audit/` is already 26 MB and every session clones it; `check.py` enforces the limit.
 Commit what passes before your context or usage runs out; uncommitted work is lost. Replace Current task (max 8 lines: what is done, what is half-done, the next command, blockers) and move the old text to `docs/handoff-history.md`. Never append a log here.
 
 ## Tools (tools/)
@@ -55,7 +56,7 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 | sync_cards.py | Card Editor sync (`.claude/skills/sync-cards/SKILL.md`); `--writeback` builds the ArtifactData version batch |
 | audit_cards.py / card_rows.py | Audit editor records against real `takeOffer` transitions / measure active Card Editor rows |
 | decisions.py | Which decision-ledger bullets (Q1–119 etc.) are written into design.md; `--approved --missing` |
-| codemap.py | Regenerate CODEMAP.md tables after moving code |
+| codemap.py | Regenerate `docs/load-order.md` (load order, wrapper chains) after adding/reordering files; `--check` |
 | layers.py / flatten.py / chains.py / live_fn.py / deadcode.py | Wrapper-layer cleanup: find/delete dead layers, flatten chains, inspect live functions, remove unreferenced code |
 | staticchain.py / extract.py / alias.py / htmlscripts.py | Consolidation: wrapper chain → named functions, move a live definition to its owner, collapse aliases, locate inline scripts |
 | jsedit.py / merge_helpers.py | Helper modules for editing minified legacy files and hand-merging chains (imported, not run) |
@@ -72,4 +73,4 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 
 ## Current task
 **2026-11-05 (Claude Code, interim handoff):** v56 deployed (T25a–c node tree and NVN roots, T26 Echo income, Node Field preview). Claude is capped until Monday Nov 9; GPT works alone on `gpt/interim` with widened rights (`docs/tasks/master-plan.md` "Interim mode"; remove this line after Nov 9). First GPT rows: T36 (integrate T12–T14), then T30 node field build. Claude's first job back: T35, review `gpt/interim` into main and answer GPT's provisional decisions.
-**2026-11-07 (Claude Code):** tooling: `tools/check.py` (diff → checks, lints), `tools/browser.py` (one launcher), smoke invariant checks, `sync_cards.py --writeback`, `tools/decisions.py` (Q1–119 reconciled; design.md §0 updated). Earlier: instruction files restructured (history → `docs/handoff-history.md`, sync/deploy/brief procedures → `.claude/skills/`). Resolved Nov 7: Interdict extends to elites on higher difficulties; lowercase numeric suffixes (DPS "1.52k") are allowed, and smoke now fails on any other lowercase HUD text. Open: T28 still to reconcile SWP aiming copy.
+**2026-11-07 (Claude Code):** instruction restructure, check tooling (`tools/check.py`, CI workflow, smoke invariants, `sync_cards.py --writeback`, `decisions.py`), 22 finished briefs → `docs/tasks/archive/`, code-review checklist → history, generated load order → `docs/load-order.md`, artifact links in CLAUDE.md, review-merge skill. Waiting on Tyler: make the CI check required on `main`; approve the proposed SessionStart hook + permissions allowlist (a .claude settings file; agents are blocked from writing it). Open: T28 SWP aiming copy.

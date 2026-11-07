@@ -80,7 +80,7 @@ Tyler decides; you propose. For each item give 2–3 options with trade-offs (nu
 
 ### New-chat handoff
 - Numbered alert inventory now has stable review IDs #1–43, separate phase/boss/readiness variants. Preserve IDs on replacement/retirement; append future IDs. #43 is approved replacement cadence for current runtime #29.
-- Continuation prompt: `docs/tasks/design-decisions-nov2-next-chat.md`. Tyler's immediate priority remains alert replacement review before any other document decisions. No new gameplay decision in this indexing checkpoint.
+- Continuation prompt: `docs/tasks/archive/design-decisions-nov2-next-chat.md`. Tyler's immediate priority remains alert replacement review before any other document decisions. No new gameplay decision in this indexing checkpoint.
 
 ### Latest checkpoint: numbered alert replacements / swarm-warning priority
 - [APPROVED] Tyler, Nov 2: exact replacements and removals saved in alert inventory checkpoint; #1–43 preserved, #44 tagged-card integration and #45 VIT nominal recovery appended. #6 omitted/unreviewed, not removed. #30–43 review continues.

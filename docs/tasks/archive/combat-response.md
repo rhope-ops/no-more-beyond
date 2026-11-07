@@ -4,7 +4,7 @@ User authorized code implementation on October 31, 2026, including provisional v
 
 ## Current engineering checkpoint
 
-The subsequent rebuild-readiness work consolidates saves/UI/world ownership, fixes walking escape paths that missed middle-route terrain, and removes duplicate artillery drawing geometry. Current validation and all remaining structural/performance deferrals are in [the rebuild audit](../audit/rebuild-readiness-2026-10-31.md). The original validation numbers below are historical; final executable conformance has 76 passes and four explicit manual Force-policy reviews, zero failures. The broader source-rule manual inventory, human/device acceptance and provisional balance remain separate. Card Editor migration remains Claude-only via [the exact checklist](combat-card-migration.md).
+The subsequent rebuild-readiness work consolidates saves/UI/world ownership, fixes walking escape paths that missed middle-route terrain, and removes duplicate artillery drawing geometry. Current validation and all remaining structural/performance deferrals are in [the rebuild audit](../../audit/rebuild-readiness-2026-10-31.md). The original validation numbers below are historical; final executable conformance has 76 passes and four explicit manual Force-policy reviews, zero failures. The broader source-rule manual inventory, human/device acceptance and provisional balance remain separate. Card Editor migration remains Claude-only via [the exact checklist](../combat-card-migration.md).
 
 ## Implemented
 
@@ -57,7 +57,7 @@ The integration follow-up validates candidate escape pockets against SLC charge/
 - High-intelligence 4,000-enemy workload: 81 live links, 24 elite telegraphs, 547 artillery cells and four NAM fields exercised without invalid coordinates, capture flags or budget overflow. CPU median **2.8 ms**, p95 **16.1 ms**, excluding drawing. The tail is close to a frame budget; real-device high-intelligence playtesting is required before release.
 - The same five stale conformance checks remain; no new conformance failures were observed.
 
-Screenshots: [Conclave/NAM](../audit/combat-response/conclave-nam.png), [artillery](../audit/combat-response/artillery.png), [doors](../audit/combat-response/spire-doors.png). Raw validation summary: [validation.json](../audit/combat-response/validation.json).
+Screenshots: [Conclave/NAM](../../audit/combat-response/conclave-nam.png), [artillery](../../audit/combat-response/artillery.png), [doors](../../audit/combat-response/spire-doors.png). Raw validation summary: [validation.json](../../audit/combat-response/validation.json).
 
 Run `tests/response/run.py` for the new behavior contracts and `tests/response/stress.py` for the bounded high-intelligence CPU workload. The existing smoke and scenario suites remain required. Old-reference equivalence is intentionally not expected for this gameplay redesign; it remains appropriate for unrelated refactors.
 
@@ -67,5 +67,5 @@ The existing conformance suite still has five retired limit failures (`limits`, 
 
 - Fixed cross-brain recruitment bypassing a stripped defender's recovery window.
 - Added executable artillery escape checks and provisional warning floor described above. Existing markers remain fixed and retain launch intelligence.
-- Added full-run scripted diagnostics, separate staged boss diagnostics, draw/heap allocation sampling, and two focused regressions. Detailed evidence and limitations: [integration review](../audit/combat-response/integration-review.md).
-- Exact Claude-only editor checklist: [combat-card-migration.md](combat-card-migration.md). Source/generated cards remain untouched.
+- Added full-run scripted diagnostics, separate staged boss diagnostics, draw/heap allocation sampling, and two focused regressions. Detailed evidence and limitations: [integration review](../../audit/combat-response/integration-review.md).
+- Exact Claude-only editor checklist: [combat-card-migration.md](../combat-card-migration.md). Source/generated cards remain untouched.

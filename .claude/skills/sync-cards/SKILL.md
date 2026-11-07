@@ -6,7 +6,7 @@ description: Sync card names, text, per-rank values and design notes from the Ca
 
 The Card Editor is the only source of card names, text and per-rank values. `editor-copy.js` is generated; never hand-edit it.
 
-1. Read the `cards` collection from the Card Editor artifact (ArtifactData; no export needed) into a scratch folder, then run `python3 tools/sync_cards.py <folder>`.
+1. Read the `cards` collection from the Card Editor (https://claude.ai/artifact/JkGapn3T6BUoDoqzxrJjzn) with ArtifactData `list` and `out_dir` (no export needed; page with `query.cursor`) into a scratch folder, then run `python3 tools/sync_cards.py <folder>`.
 2. Read the whole report: every changed card **and every design note**. The notes field at the bottom of each card is Tyler's instructions to you.
 3. Carry changes into gameplay, not just text. A changed before/after stat row, rarity, max rank or a note asking for a mechanic change means updating the owning code and `GAME` values. Stat rows are display values at a fixed test baseline: derive the underlying change (e.g. the per-rank multiplier) from them.
 4. Ask instead of guessing when a change or note is ambiguous, contradicts `docs/design.md`, or needs an [OPEN] decision. Before "fixing" code, check which side is stale: in one audit ~86% of 973 mismatches were stale editor rows.

@@ -8,10 +8,15 @@ Usage:
   python3 tools/check.py --perf             # force the benchmark pairs even if no per-frame file changed
   python3 tools/check.py --dry-run          # print the plan only
   python3 tools/check.py --lint             # only the fast repo lints (no browser)
+  python3 tools/check.py --no-perf          # CI: skip benchmark pairs (shared runners make timings noise)
 
 Plan rules:
   lint      always: every chromium.launch uses BROWSER_ARGS (tools/browser.py); every tools/*.py is in the
-            AGENTS.md Tools table and every table row names a real tool; node-field.html is current.
+            AGENTS.md Tools table and every table row names a real tool; node-field.html is current;
+            docs/load-order.md is current; relative markdown links in live docs exist (history, archive and audit docs are skipped: they
+            may cite files that no longer exist), and backticked `docs/...`/`tools/...`/`.claude/...` paths
+            exist in the instruction files (briefs are skipped: they name files a task will create); no
+            changed file under docs/ is over 500 KB (raw evidence goes in the PR, a summary in the repo).
   smoke     any game file changed (root *.js/*.mjs/*.css/*.html, data/, assets/, audio/, music/), or a
             browser test tool (smoke, equiv*, browser, bench*) changed, so a broken checker is caught too.
   equiv     --refactor: tools/equiv.py --ref BASE must print EQUIVALENT.
@@ -47,7 +52,32 @@ def changed(base):
     return sorted(files)
 
 
-def lint():
+EVIDENCE_LIMIT = 500 * 1024
+INSTRUCTIONS = {"CLAUDE.md", "AGENTS.md", "CODEMAP.md", "docs/claude-context.md", "docs/tasks/claude-code-instructions.md",
+                "docs/tasks/claude-project-instructions.md", "docs/tasks/gpt-project-instructions.md"}
+HISTORY = re.compile(r"^docs/(audit|tasks/archive|music)/|^docs/(handoff-history|changelog)\.md$")
+
+
+def dead_links():
+    """Relative markdown links and backticked repo paths in live docs that point at nothing."""
+    out = []
+    for f in sorted(ROOT.rglob("*.md")):
+        rel = f.relative_to(ROOT).as_posix()
+        if ".git" in f.parts or HISTORY.match(rel) or rel.startswith(("previews/", "node_modules/")):
+            continue
+        text = f.read_text(encoding="utf-8")
+        for target in re.findall(r"\]\(([^)\s#]+)(?:#[^)]*)?\)", text):
+            if not re.match(r"[a-z]+:", target) and not (f.parent / target).exists():
+                out.append(f"{rel}: broken link {target}")
+        if rel not in INSTRUCTIONS and not rel.startswith(".claude/"):
+            continue
+        for path in set(re.findall(r"`((?:docs|tools|\.claude)/[\w./-]+\.\w+)`", text)):
+            if "<" not in path and "*" not in path and not (ROOT / path).exists():
+                out.append(f"{rel}: names {path}, which does not exist")
+    return out
+
+
+def lint(files=()):
     problems = []
     for f in sorted(TOOLS.rglob("*.py")):
         for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
@@ -72,6 +102,13 @@ def lint():
         problems.append(f"AGENTS.md Tools table names tools/{t}, which does not exist")
     for t in sorted({t for t in named if named.count(t) > 1}):
         problems.append(f"AGENTS.md Tools table lists {t} more than once")
+    problems += dead_links()
+    for f in files:  # raw evidence bloats every clone; keep a summary in the repo, the raw file in the PR
+        path = ROOT / f
+        if f.startswith("docs/") and path.is_file() and path.stat().st_size > EVIDENCE_LIMIT:
+            problems.append(f"{f}: {path.stat().st_size // 1024} KB > {EVIDENCE_LIMIT // 1024} KB; commit a summary, attach the raw file to the PR")
+    if sh(PY, "tools/codemap.py", "--check").returncode:
+        problems.append("docs/load-order.md is stale: run python3 tools/codemap.py")
     if (TOOLS / "node_field.py").exists() and sh(PY, "tools/node_field.py", "--check").returncode:
         problems.append("node-field.html is stale: run python3 tools/node_field.py")
     return problems
@@ -93,6 +130,7 @@ def main():
     ap.add_argument("--refactor", action="store_true", help="behaviour must stay identical: add equiv checks")
     ap.add_argument("--perf", action="store_true", help="always run the benchmark pairs")
     ap.add_argument("--lint", action="store_true", help="only the fast lints")
+    ap.add_argument("--no-perf", action="store_true", help="never run benchmark pairs (CI)")
     ap.add_argument("--dry-run", action="store_true", help="print the plan, run nothing")
     a = ap.parse_args()
 
@@ -107,7 +145,7 @@ def main():
             plan.append(("equiv", ["tools/equiv.py", "--ref", base], "EQUIVALENT"))
             if any(SCENARIO.match(f) for f in files):
                 plan.append(("scenarios", ["tools/equiv_scenarios.py", "--ref", base, "--jobs", "1"], None))
-        if a.perf or any(PERF.match(f) for f in files):
+        if a.perf or (not a.no_perf and any(PERF.match(f) for f in files)):
             plan.append(("perf", ["tools/bench_pairs.py", "--ref", base, "--jobs", "1"], None))
 
     print(f"base {base[:12]}; {len(files)} changed file(s), {len(game)} game file(s)")
@@ -117,7 +155,7 @@ def main():
             print(f"  {n}: python3 {' '.join(args)}")
         return 0
 
-    problems = lint()
+    problems = lint(files)
     print("\n== lint")
     print("\n".join(problems) if problems else "ok")
     results = {"lint": not problems}

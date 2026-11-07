@@ -1,6 +1,6 @@
 # Deploy v53 (2026-11-03, Claude Code)
 
-Brief: `docs/tasks/cc-deploy-v53.md`. Tyler gave the go in the session. Precondition from `cc-env-check` (PR #14):
+Brief: `docs/tasks/archive/cc-deploy-v53.md`. Tyler gave the go in the session. Precondition from `cc-env-check` (PR #14):
 smoke PASS, `equiv --ref b02e42c` EQUIVALENT, both on main `6e6fae7` (`GAME.version` 53).
 
 ## Artifact

@@ -95,4 +95,4 @@ Exact combat values await balance work. O-37 through O-39 track new tuning and e
 
 ## Implementation follow-through
 
-The approved systems described above are now implemented on `gpt/combat-systems`, stacked on the art fix. Historical findings above describe the pre-implementation source. Current mechanics, provisional settings, validation and remaining Card Editor work are recorded in `docs/tasks/combat-response.md`. No old-reference equivalence is claimed for intentional gameplay changes.
+The approved systems described above are now implemented on `gpt/combat-systems`, stacked on the art fix. Historical findings above describe the pre-implementation source. Current mechanics, provisional settings, validation and remaining Card Editor work are recorded in `docs/tasks/archive/combat-response.md`. No old-reference equivalence is claimed for intentional gameplay changes.
