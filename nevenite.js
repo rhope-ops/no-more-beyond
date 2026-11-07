@@ -5,7 +5,7 @@ let nvnPulse=0,nvnFailure=0,nvnCatalog=null,nvnBatchStamp=-1,nvnDropSerial=0;
 // Permanent cost cuts (T25b): SLC Lean Vector, NAM Clean Burn, SWP Support Yield.
 const NVN_NODE_CUTS={SLC:'slcLeanVector',NAM:'namCleanBurn',SWP:'swpSupportYield'};
 // D24a: SWP, NAM and CLR cost NVN only in their enhanced form, i.e. once their root is bought; the base form is free.
-const NVN_ROOTS={SWP:'swpActivation',NAM:'namActivation',CLR:'clrActivation'};
+const NVN_ROOTS={SWP:'swpActivation',NAM:'namActivation',CLR:'clrActivation',DRN:'drnActivation'};
 function nvnEnhanced(key){const r=NVN_ROOTS[key];return !r||designNode(r)>0;}
 function nvnCost(key){if(!nvnEnhanced(key))return 0;let c=NVN.costs[key]||0;if(key==='SLC'&&p?.pathRanks)c*=slcCostFactor();const cut=NVN_NODE_CUTS[key];return cut&&c?c*(1-designGain(cut)):c;}
 function nvnCosts(){const out={};for(const k in NVN.costs)out[k]=nvnCost(k);return out;}
@@ -42,7 +42,7 @@ function nvnDrawLoot(){
  if(!count)return;ctx.fillStyle='#b99cf2';for(let bucket=0;bucket<8;bucket++){let any=false;ctx.beginPath();for(let i=0;i<count;i++)if(nvnDrawBuckets[i]===bucket){any=true;const x=nvnDrawBuffer[i*2],y=nvnDrawBuffer[i*2+1];ctx.moveTo(x,y-3*z);ctx.lineTo(x+2*z,y);ctx.lineTo(x,y+3*z);ctx.lineTo(x-2*z,y);ctx.closePath();}if(any){ctx.globalAlpha=bucket/7;ctx.fill();}}ctx.globalAlpha=1;
 }
 function nvnCooldown(key){return key==='SWP'?Math.max(0,100-laserEnergy)/100*p.sweepCooldown:key==='SLC'?((p.sliceCharges||0)>0?0:p.sliceRecharge||p.dash):key==='NAM'?p.nabCd:key==='DRN'?p.drnCd:p.pathCd;}
-function nvnUsable(key){return hasWeapon(key)&&nvnCooldown(key)<=.00001&&nvnCan(key)&&(key!=='SWP'||!liveOVR.active)&&(key!=='NAM'||namCores.length<SIEGE.coreLimit);}
+function nvnUsable(key){return hasWeapon(key)&&nvnCooldown(key)<=.00001&&nvnCan(key)&&(key!=='SWP'&&key!=='DRN'||!liveOVR.active)&&(key!=='NAM'||namCores.length<SIEGE.coreLimit);}
 function nvnUpdate(dt){
  if(!p||state!=='play'||drop>0)return;nvnCells.clear();const ui=dt/Math.max(.001,timeScale());nvnFailure=Math.max(0,nvnFailure-ui);
  // Passive Recovery (N2): NVN per simulation second, never past capacity.
