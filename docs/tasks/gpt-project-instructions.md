@@ -22,7 +22,7 @@ EVERY SESSION
 
 HARD RULES
 - Never push to main, force-push, rebase pushed work or rewrite history. Before each push: git merge-base --is-ancestor origin/main HEAD.
-- [OPEN O-nn] = don't decide. Ship the simplest provisional behaviour, mark it "// PROVISIONAL O-nn" in GAME (catalog.js), log the question in docs/tasks/gpt-questions.md with 2–3 options, and continue.
+- [OPEN O-nn] = don't decide. Ship the simplest provisional behaviour, mark it "// PROVISIONAL O-nn" in GAME (catalog.js), log the question in docs/tasks/archive/gpt-questions.md with 2–3 options, and continue.
 - Never invent card per-rank values; never edit Card Editor data, generated card copy, audio/music or GAME.version. Art drawers, terrain and previews/ only for GPT-OK rows.
 - Code: change the owning file (CODEMAP.md); no wrapper layers; delete what you replace; tunables in GAME; game logic separate from drawing.
 - FPS first: every new object type pooled and capped; no per-frame allocation in hot paths.

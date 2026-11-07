@@ -3,7 +3,7 @@
 
 Usage:
   python3 tools/decisions.py                         # default ledger: docs/tasks/design-decisions-nov3.md
-  python3 tools/decisions.py --ledger docs/tasks/design-decisions-nov2.md
+  python3 tools/decisions.py --ledger docs/tasks/archive/design-decisions-nov2.md
   python3 tools/decisions.py --missing --threshold .45   # only bullets below the threshold
   python3 tools/decisions.py --approved              # only decision bullets ([APPROVED]/[HOLD] or a Q number)
   python3 tools/decisions.py --json out.json

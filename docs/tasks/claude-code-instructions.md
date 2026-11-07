@@ -23,8 +23,7 @@ claude.ai Project or its docs. So the claude.ai session writes a brief; Claude C
    `tools/equiv_scenarios.py`, `tools/bench.py` alternating pairs, `tools/drawprof.py`, `tools/screens.py`,
    `tools/music/mixlive.py`. Report in the PR (or a new `cc/<topic>` PR for main) with before/after numbers.
 2. **Delegated code changes** from a brief: refactors, tool work, perf fixes with a measurable target, tests.
-3. **GPT PR pre-review**: run the PR's checks and post the results as a PR comment so the claude.ai session can merge
-   from the report instead of re-running everything.
+3. **GPT PR review and merge**: `.claude/skills/review-merge/SKILL.md`; merge only when Tyler asks.
 4. **Card sync**, **visual sync** and **deploys** (deploy only when the brief says Tyler asked): follow
    `.claude/skills/sync-cards`, `sync-visuals` and `deploy`. Anything ambiguous, contradicting design.md or needing an
    [OPEN] decision is listed in the PR, not decided.

@@ -1,7 +1,7 @@
 # Working context for Claude (both lanes): No More Beyond
 Moved from the claude.ai Project doc "NMB Context" on 2026-11-03 so the claude.ai session and the Claude Code lane read
 the same rules. This file is the source; the Project doc only points here. Durable lessons and decisions that aren't
-obvious from the code. Live status always comes from AGENTS.md "Current task" and docs/code-review.md.
+obvious from the code. Live status always comes from AGENTS.md "Current task" and docs/tasks/master-plan.md.
 Edit with small find-and-replace after a pull, like any doc.
 
 ## Working with Tyler
@@ -29,7 +29,7 @@ Edit with small find-and-replace after a pull, like any doc.
 - **Claude Code lane (cloud env "NMB validation"):** checks, delegated code, card sync, visual sync and deploys from briefs; see `docs/tasks/claude-code-instructions.md`. Has the artifact and artifact-database tools (probe, Nov 3); cannot see the claude.ai Project.
 
 ## GPT
-- Engineering backlog on `gpt/*` branches; no claude.ai or artifact access. Brief format: `.claude/skills/write-brief/SKILL.md`. Standing instructions: `docs/tasks/gpt-project-instructions.md`.
+- Paused from Nov 9 (Tyler, Nov 7): Claude works alone. When active: engineering backlog on `gpt/*` branches; no claude.ai or artifact access. Brief format: `.claude/skills/write-brief/SKILL.md`. Standing instructions: `docs/tasks/gpt-project-instructions.md`.
 
 ## Long-term direction
 - Browser build for now; Tyler plans to move the game to a real game engine later (no timeline). Favor choices that port: tunables in GAME (catalog.js), card data in data/cards.json, rules in docs/design.md, and game logic kept separate from canvas/DOM drawing. Avoid browser-only tricks in gameplay logic unless the FPS win is measured.

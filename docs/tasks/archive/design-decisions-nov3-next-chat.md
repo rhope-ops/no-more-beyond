@@ -10,7 +10,7 @@ Q102–105 percentage armor, BMR ignores a PERCENT of armor, Rampart blocks walk
 
 Q109 default SWP click RMB only when no other weapon is being triggered; drag increases radius, LMB confirms, later RMB cancels. Optional hold/drag/release mode in Controls. Beyond max range but inside arena clamps nearest legal point to cursor; outside-arena waste/rejection retained. Rejected targeting stays open (Q110). Controller deferred until keyboard/mouse stable; difficulty uses fixed aim-speed presets, values via testing.
 
-Next: follow docs/tasks/design-review-policy-handoff-2026-11-03.md. No unresolved clarification remains from Q1–119. Reconcile older owner/register summaries against the authoritative latest ledger, then Claude reviews PR and runs branch-current smoke. Claude supplies boss/biome proposals and editor migration; engineering implementation and balance are separate authorized blocks. Do not resume engineering in this docs session or invent card/rank values.
+Next: follow docs/tasks/archive/design-review-policy-handoff-2026-11-03.md. No unresolved clarification remains from Q1–119. Reconcile older owner/register summaries against the authoritative latest ledger, then Claude reviews PR and runs branch-current smoke. Claude supplies boss/biome proposals and editor migration; engineering implementation and balance are separate authorized blocks. Do not resume engineering in this docs session or invent card/rank values.
 
 Preserve earlier Hierarch no-cascade/funded-link/CLR-vs-NAM corrections, two-body recovery/inheritance, OVR dome/clipped SWP blast/full-disk back-loaded expanding collapse, DRN/SLC rules, current main artillery changes and all explicit progression/OVR normalization holds. No art/audio/previews/Card Editor/deploy/version edits.
 

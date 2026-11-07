@@ -130,7 +130,7 @@ No flashing faster than 3 per second over large areas (photosensitivity). `prefe
 
 ## 8. Cost rules this style is designed around
 
-The style is mostly thin edges and empty interiors, which is the cheapest thing a GPU can draw: little overdraw, and the same atlas stamps reused. See `docs/tasks/art-overhaul.md` §3 for the full rules (baked atlases, instancing, SDF rings, digit atlas, three LOD tiers, zero per-frame allocation).
+The style is mostly thin edges and empty interiors, which is the cheapest thing a GPU can draw: little overdraw, and the same atlas stamps reused. See `docs/tasks/archive/art-overhaul.md` §3 for the full rules (baked atlases, instancing, SDF rings, digit atlas, three LOD tiers, zero per-frame allocation).
 
 ## 8a. Terrain
 
