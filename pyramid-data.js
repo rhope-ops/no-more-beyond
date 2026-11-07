@@ -37,7 +37,7 @@ const PYRAMID_DATA={"cost":{"root":6,"tiers":[4,8,14,24],"cap":60},"weapons":[{"
  ["Deep Siphon","+15% siphon rate.","B6","REMAPPED",1]],"AUX":[["Quick Deployment","-5% cooldown.","A3","KEPT",1],
  ["Long Throw","+15% throw range.","B2","KEPT",1],
  ["Support Recovery","-5% cooldown.","B5","REMAPPED",1],
- ["Clean Burn","-10% NAM NVN cost.","","NEW",1]],"cap":["Event Horizon","After the explosion, the core keeps pulling for 2 s at 50% strength (no damage, no siphon). Outside OVR rules unchanged.",1]},{"key":"drn","group":"DRN","root":["Activation","Unlocks DRN's NVN-enabled active perimeter (§6 DRN). Lands with the DRN rebuild (D24e).",1],"PWR":[["Sniper Energy","+15% sniper damage.","A1","KEPT",1],
+ ["Clean Burn","-10% NAM NVN cost.","","NEW",1]],"cap":["Event Horizon","After the explosion, the core keeps pulling for 2 s at 50% strength (no damage, no siphon). Outside OVR rules unchanged.",1]},{"key":"drn","group":"DRN","root":["Activation","Enhanced DRN perimeter replaces the free timed one: 20 NVN, then 4 NVN/s while up; toggled; 280 DPS, 25% slow, destroys ordinary rounds.",1],"PWR":[["Sniper Energy","+15% sniper damage.","A1","KEPT",1],
  ["Wall Energy","+15% perimeter laser damage.","B1","KEPT",1],
  ["Heavy Payload","+15% sniper and laser damage.","A4+B4","MERGED",1],
  ["Longshot Array","+20% sniper and laser damage.","A6+B6","MERGED",1]],"GEN":[["Quick Shot","-5% sniper interval.","A3","KEPT",1],

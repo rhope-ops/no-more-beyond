@@ -154,7 +154,7 @@ Evidence: seeded auto-play on v54 (`docs/audit/T08-evidence.md`, `T08-curves.md`
 | Starting NVN | Today's 100 stays until the approved zero start (§4, O-42) is built. The 3-minute budget above counts earned NVN only. | Avoids changing two economy values at once. | — |
 | Pickup flight | Built (T09): an attracted EXP or NVN pickup flies at max(620, 1.5 × player speed stat) and accelerates at 2,200 per s², on the player's clock. | Already measured: collected in 0.23–0.33 s while the player flees. | — |
 
-## 3. Controls and Chrono [BUILT: Move, BMR, SLC, SWP, CLR binding, Chrono; per-row tags below; NAM/DRN controls, CLR mobile charge and aim movement lock pending]
+## 3. Controls and Chrono [BUILT: Move, BMR, SLC, SWP, CLR binding, Chrono; per-row tags below; NAM controls, CLR mobile charge and aim movement lock pending]
 This table owns every input. Unless individually revised, entries describe existing inputs; the approved mouse flow below retains release-to-fire for SLC and revises the other aimed controls; remaining controller/CLR details are O-43. Weapon sheets (§6) do not repeat inputs. BMR is the Block Materiel Rifle (internal id `BLK` until a save migration renames it).
 
 | Action | Input | Notes |
@@ -165,7 +165,7 @@ This table owns every input. Unless individually revised, entries describe exist
 | DSH / SLC | DSH: tap Space; SLC: hold Space, release | **[APPROVED]** DSH triggers instantly and cannot be cancelled; movement direction/facing fallback and no Chrono. SLC specifically uses Space to aim and Space release to fire, never left-click; right-click cancels it. Unlock/replacement rules are in §6/§9. |
 | SWP | Click RMB to trigger; drag adjusts radius; LMB confirms; RMB cancels | **[APPROVED latest — Q109–110; BUILT (weapon-swp.js; `swpHoldRelease` option)]** Default is click, not hold, and starts only when no other weapon is being triggered. Any subsequent RMB cancels rather than starting another cast. Optional Controls toggle: hold RMB, drag, release to cast. Rejected wholly outside targeting stays open without payment. §6 owns range clamping; immediate LMB casts the minimum-radius strike area at the selected center (Q109 clarified). |
 | NAM | Q to enter aim; LMB confirms, RMB cancels | **[APPROVED revision; not implemented]** Releasing Q does neither. Preview placement and current upgrade-adjusted pull/siphon radius (fixed within cast), then throw. |
-| DRN | R toggles active | **[APPROVED redesign; not implemented]** Toggle the NVN-draining barrier; no aim preview. Passive sniper behavior is owned by §6. |
+| DRN | R toggles active | **[BUILT — T31]** Toggle the NVN-draining barrier; no aim preview. Passive sniper behavior is owned by §6. |
 | CLR | Double-click LMB to begin charging | **[APPROVED]** Retain the double-click binding unless playtesting calls for another key. BMR is interrupted while charging; full charge remains cancellable. Exact subsequent confirmation/charge-hold sequence remains O-43. |
 | OVR | O | §7. |
 | Upgrade bank | C (rebindable) | Open and drain all banked selections. |
@@ -224,12 +224,12 @@ Recovered at the end of a run, including a retired run, and spent on permanent n
 ## 5. Weapon rules
 Rules shared by all six weapons. Each weapon's specifics are on its sheet (§6).
 
-### NVN activation [APPROVED; BUILT for BMR, SLC, SWP, NAM, CLR (T25c, D24); DRN with T31]
+### NVN activation [APPROVED; BUILT for BMR, SLC, SWP, NAM, CLR (T25c, D24) and DRN (T31)]
 All six weapons continue to exist before their NVN upgrade. Each weapon gains its NVN effects through the first node of its permanent tree (§9); without it, each base weapon still counters its intended enemy, but less effectively. NVN activation generally adds damage and a significant edge against that counter. Drafted paths improve the currently available base form and support enhanced mechanics after activation; first-run drafts must not invest solely in unavailable effects. Base forms, activated effects and exact counter interactions remain O-41; no new per-rank numbers are implied.
 > * **D24 (Tyler, Nov 4) [BUILT T25c]:** once a weapon's root is bought, its enhanced form **replaces** the base form: every cast pays its NVN cost, and without enough NVN the cast does not happen. Without the root the base form is free. Values in `GAME.permanentNodes.roots` and `GAME.nevenite.costs`.
 > * **BMR:** +10% damage and 10% armor penetration (the target's armor value ×0.9) over the base rifle; BMR never pays NVN.
 > * **SLC:** the root turns DSH into SLC (30 NVN). Final rule: the very first run is DSH-only and SLC is bought on the post-run upgrade screen. Until the opening cinematic ships (T32), every save has SLC's root granted (not stored, never refunded).
-> * **SWP:** enhanced 25 NVN, ×2 missile damage, blast 18 (base 12). **NAM:** base bomb free (throw, delay, explosion; no pull or siphon); enhanced 75 NVN with pull, siphon and the fuel-scaled explosion. **CLR:** base free; enhanced 50 NVN and destroys external NVN in the sector, nearest first: 100% on the first enemy, 25 points less on each next (75/50/25/0%); regeneration then waits the normal delay. Cards later lower the step to 5%, or 0% with Mythic/Omniversal (T22). **DRN:** with its rebuild (T31).
+> * **SWP:** enhanced 25 NVN, ×2 missile damage, blast 18 (base 12). **NAM:** base bomb free (throw, delay, explosion; no pull or siphon); enhanced 75 NVN with pull, siphon and the fuel-scaled explosion. **CLR:** base free; enhanced 50 NVN and destroys external NVN in the sector, nearest first: 100% on the first enemy, 25 points less on each next (75/50/25/0%); regeneration then waits the normal delay. Cards later lower the step to 5%, or 0% with Mythic/Omniversal (T22). **DRN (T31):** conventional perimeter free (5 s up, 10 s recharge); enhanced 20 NVN activation + 4 NVN/s, toggled, 280 DPS + 25% slow, destroys ordinary rounds, 1 s shutdown cooldown.
 
 ### Upgrade paths [BUILT structure; APPROVED naming revision not implemented]
 The path names are **PWR / GEN / AUX** everywhere in current player-facing design, replacing Force / Generation / Recurrence respectively. Runtime labels, editor cards and generated copy require coordinated migration; internal IDs/save compatibility must be preserved or migrated explicitly.
@@ -373,7 +373,7 @@ Against Hierarch, hitting the brain siphons its network; hitting a subordinate s
 
 **Values and upgrades:** base damage, siphon rates, resistance curves, shared fuse duration and uncapped explosion-growth coefficients require balance work (O-37). **[APPROVED — Tyler, Nov 2]** Claude may migrate confirmed capture/mass wording now to siphoned NVN and fuel-enhanced explosion damage/radius, distinguishing pull radius (upgradeable, fixed within a cast) from uncapped fuel-driven explosion radius and preserving one ordinary core with additional cores only through an explicit Mythic. Hold individual effects/rows requiring replacement designs or new values, including ordinary extra-core gains, repeated-collapse effects and projectile-conversion values; these are not approved by this wording migration. Capture/mass-based cards and permanent-node effects need migration against this model. Do not invent replacement card values or silently retain capture-based mechanics. Card values remain owned by the Card Editor. NAM is never automated.
 
-### DRN, Drone Array [APPROVED redesign; not implemented]
+### DRN, Drone Array [APPROVED; BUILT T31 (Nov 7) with D42 defaults PROVISIONAL; pending: sniper stop during OVR, drone collapse visual on OVR entry]
 - Passive target order: elite with highest current health (furthest breaks ties); then ranged; then nearest ordinary enemy. Can target immune enemies; no automatic immunity detection.
 - Drones sit around a circle and form a closed polygon of straight links, dynamically configured by total drone count. Perfect player following/no lag retained. **[APPROVED — Tyler, T27 bulk answers (O-41–44); copied Nov 7 (T28)]** Base: three drones with closed triangular links, radius 150; upgrades are editor-owned.
 - Conventional pre-NVN perimeter: free timed deployment and cooldown, damage only. Enhanced perimeter: activation fee + ongoing NVN drain, toggled; cooldown begins at shutdown and is BRIEF, strictly <2 s. **[APPROVED — Tyler, T27 bulk answers (O-41–44); copied Nov 7 (T28)]** Conventional: free 5 s deployment, 10 s recharge starting when it ends. Enhanced: 20 NVN activation + 4 NVN per simulation second (100 fuel = 20 s before other gains/reductions), 1 s shutdown cooldown. Deployment, drain and recovery follow world simulation time, including aim slowdown.
@@ -386,7 +386,7 @@ Against Hierarch, hitting the brain siphons its network; hitting a subordinate s
 Passive sniper remains free. Enhanced active pays a flat activation fee and ongoing drain, has empty-fuel off latch and no per-interception fee; separate Automation deprecated. Links damage/slow crossing enemies and destroy ordinary rounds; no artillery missile/ground-zone interception or non-crossing inside-origin protection. Shared path roles §5; orbit cards/nodes require editor migration, no new values inferred.
 
 
-**Base form and NVN activation:** before permanent NVN activation, DRN provides the free sniper and a conventional damaging laser perimeter. The first permanent node adds the NVN-linked enhanced barrier, projectile destruction and stronger damage/slowing. This follows the shared base/enhanced structure (§5), with paid enhanced activation/drain under §4. Base active cadence/duration are not yet specified; no new fuel cost or node values are invented here.
+**Base form and NVN activation:** before permanent NVN activation, DRN provides the free sniper and a conventional damaging laser perimeter. The first permanent node adds the NVN-linked enhanced barrier, projectile destruction and stronger damage/slowing. This follows the shared base/enhanced structure (§5), with paid enhanced activation/drain under §4. Base values: O-44 (bullets above).
 
 **Retained DRN presentation — Tyler, Nov 1–2:** Drones fan out into a complete perimeter around the player and interlock via NVN links, visually akin to Hierarch links. Slight rotation/adjustment is allowed without creating tracking gaps. Drones hover above the ground so enemies/projectiles visibly pass beneath the bodies; effective barriers lie in the links. Upgrades increase potency; no values are chosen here. Passive sniper and active barrier coexist.
 
@@ -476,7 +476,7 @@ Roll only among ordinary qualities at or above the authored minimum, retaining t
 
 Full node roster: Appendix A. Values are initial and subject to the balance pass (O-12).
 
-### T24 tree overhaul [APPROVED — Tyler, Nov 4 (D13–D20); T25a BUILT: data, Skills screen, full-refund migration, OVR card gate; T25b BUILT: capstones, Reserve, Second Wind and new/remapped node effects; T25c BUILT: five NVN roots (D24); still pending: DRN root and Low Drain (T31)]
+### T24 tree overhaul [APPROVED — Tyler, Nov 4 (D13–D20); T25a BUILT: data, Skills screen, full-refund migration, OVR card gate; T25b BUILT: capstones, Reserve, Second Wind and new/remapped node effects; T25c BUILT: five NVN roots (D24); T31 BUILT: DRN root and Low Drain]
 Every weapon's tree is a pyramid of three branches meeting at an Omniversal-tier capstone; a separate utility tree holds OVR's node. Preview: `previews/node-tree-t24.html`. T25 replaces the [BUILT] two-route tree above and Appendix A's legacy roster with this; until it ships, the [BUILT] tree describes the game.
 > * **Weapon pyramid (per weapon, 14 nodes):** root = the weapon's NVN activation (keeps the [APPROVED] first-node rule; SLC's root turns DSH into SLC). Three branches rise from the root: **PWR / GEN / AUX** (answers O-15: routes follow PWR / GEN / AUX, with the weapon-specific assignments of §5). Each branch is a chain of four nodes; tier 1 needs the root, each later tier needs the one below; tier 4 is the branch mastery. **The capstone needs all three masteries (D13).** One rank per node.
 > * **Capstone:** a permanent, run-defining effect on that weapon, active from the start of every run once bought. Distinct from in-run Mythic and Omniversal cards, which stay drafted per run with their card prerequisites (§5). **[PROVISIONAL — D16]** The six capstones in Appendix A are built as written; Tyler reviews them after playtesting.
@@ -997,8 +997,8 @@ Each weapon: two routes (A and B) and one shared apex (P). A1 to A3 and B1 to B3
 | C5 | Crystal Transit | +20% pickup travel speed |
 | C6 | Collection Pulse | Every 30 s, attract all EXP and NVN on the field |
 
-### T24 roster [APPROVED — Tyler, Nov 4; capstones provisional (D16); BUILT T25a/T25b except NVN roots and DRN Low Drain]
-Replaces the legacy tables above when T25 ships (§9 "T24 tree overhaul"). **Build status (T25b, Nov 4):** every row below has its effect in game except the six NVN roots (O-41; open questions D24 in `docs/tasks/master-plan.md`) and DRN Low Drain (no perimeter drain exists until DRN's enhanced perimeter is built). SWP Support Yield and Starting Reserve are built but act only once SWP costs NVN and runs start below full NVN. Interpretations made while building the capstones and new nodes: D25. Slots: Root, PWR1–4, GEN1–4, AUX1–4 (4 = mastery), Capstone. "From" cites the legacy code; merged values are the sums of the old nodes; "new" nodes have no legacy source (approved, D17).
+### T24 roster [APPROVED — Tyler, Nov 4; capstones provisional (D16); BUILT T25a/T25b; NVN roots T25c; DRN root and Low Drain T31]
+Replaces the legacy tables above when T25 ships (§9 "T24 tree overhaul"). **Build status (T25b, Nov 4):** every row below has its effect in game except the six NVN roots (O-41; open questions D24 in `docs/tasks/master-plan.md`) and DRN Low Drain (no perimeter drain exists until DRN's enhanced perimeter is built). **Update:** five NVN roots built in T25c; the DRN root and Low Drain built in T31 (Nov 7). SWP Support Yield and Starting Reserve are built but act only once SWP costs NVN and runs start below full NVN. Interpretations made while building the capstones and new nodes: D25. Slots: Root, PWR1–4, GEN1–4, AUX1–4 (4 = mastery), Capstone. "From" cites the legacy code; merged values are the sums of the old nodes; "new" nodes have no legacy source (approved, D17).
 
 ### BMR
 | Slot | Node | Effect | From |
@@ -1077,7 +1077,7 @@ Removed (refunded): B3 Aligned Support (tied to deprecated Automation); B6 Susta
 ### DRN
 | Slot | Node | Effect | From |
 | :---- | :---- | :---- | :---- |
-| Root | NVN Activation | Unlocks DRN's NVN-enabled active perimeter (§6 DRN, O-41). | new |
+| Root | NVN Activation | Unlocks DRN's NVN-enabled active perimeter (§6 DRN, O-41): 20 NVN + 4 NVN/s, toggled (T31). | new |
 | PWR1 | Sniper Energy | +15% sniper damage | A1 |
 | PWR2 | Wall Energy | +15% perimeter laser damage | B1 |
 | PWR3 | Heavy Payload | +15% sniper and laser damage | A4+B4 merged |
