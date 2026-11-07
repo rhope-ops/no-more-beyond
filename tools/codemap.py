@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Regenerate the generated sections of CODEMAP.md from the source.
+"""Regenerate the generated tables in docs/load-order.md (linked from CODEMAP.md) from the source.
 
-Run from the repo root:  python3 tools/codemap.py
+Run from the repo root:  python3 tools/codemap.py [--check]   (--check: exit 1 if the tables are stale)
 
-It rewrites everything between the GENERATED markers in CODEMAP.md:
+It rewrites everything between the GENERATED markers in docs/load-order.md:
 load order, per-file size and function counts, and the override chains
 (which files wrap which functions, in the order they are installed).
-Hand-written sections outside the markers are left untouched.
+Hand-written text outside the markers, and all of CODEMAP.md, are left untouched.
 """
 import re
+import sys
 from pathlib import Path
 from htmlscripts import game_core_match
 
@@ -109,12 +110,16 @@ def build():
 
 
 def main():
-    path = ROOT / "CODEMAP.md"
+    path = ROOT / "docs" / "load-order.md"
     text = path.read_text()
     a, b = text.index(BEGIN) + len(BEGIN), text.index(END)
-    path.write_text(text[:a] + "\n" + build() + "\n" + text[b:])
-    print("CODEMAP.md regenerated")
+    new = text[:a] + "\n" + build() + "\n" + text[b:]
+    if "--check" in sys.argv:
+        print("docs/load-order.md " + ("current" if new == text else "STALE: run python3 tools/codemap.py"))
+        return 0 if new == text else 1
+    path.write_text(new)
+    print("docs/load-order.md regenerated")
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -91,7 +91,7 @@ Q91–94 approve previously proposed density/VIT critical routing, aggression-de
 | 37 | RDY: DRN | Right | Sufficient NVN AND completed cooldown/recharge; notice on transition whichever completes last, not cooldown alone with insufficient fuel. |
 | 38 | RDY: CLR | Right | Sufficient NVN AND completed cooldown/recharge; notice on transition whichever completes last, not cooldown alone with insufficient fuel. |
 | 39 | RDY: OVR | Right | Sufficient NVN AND completed cooldown/recharge; notice on transition whichever completes last, not cooldown alone with insufficient fuel. |
-| 42 | BLOCKED: {ABILITY} | Left | OVR-disabled attempts or SLC inside Interdict; replaces DISABLED. |
+| 42 | BLOCKED: {ABILITY} | Left | OVR-disabled attempts; replaces DISABLED. Exception (T27 O-41, Tyler; copied Nov 7): SLC refused because the player is inside Interdict shows exactly DISABLED: SLC. |
 | 51 | BLOCKED: SWP | Left | Wholly outside selection specifically; no cost/cooldown. Stable trigger retained separately from ID 42. |
 
 ## Opening guidance (suspended, not retired)

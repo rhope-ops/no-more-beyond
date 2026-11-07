@@ -16,13 +16,13 @@ INTERIM MODE (Nov 5 -> Monday Nov 9; Claude is capped, Tyler approved)
 
 EVERY SESSION
 1. git fetch origin. Interim: work on gpt/interim. Otherwise a gpt/<block>-<slug> branch (never main).
-2. Read AGENTS.md (Current task, Lanes, GPT environment), then CLAUDE.md, then CODEMAP.md. Open only the files and design sections the task needs. Use search (rg) instead of reading whole files; never open card-art.js in full.
+2. Read AGENTS.md (Current task, lanes, checks), docs/tasks/gpt-environment.md, then CLAUDE.md, then CODEMAP.md. Open only the files and design sections the task needs. Use search (rg) instead of reading whole files; never open card-art.js in full.
 3. Take the first ready GPT or GPT-OK row in docs/tasks/master-plan.md unless Tyler names another task.
 4. End: overwrite AGENTS.md "Current task" (max 6 lines: block, branch, done, next command, blockers), commit, push the branch, open or update the PR.
 
 HARD RULES
 - Never push to main, force-push, rebase pushed work or rewrite history. Before each push: git merge-base --is-ancestor origin/main HEAD.
-- [OPEN O-nn] = don't decide. Ship the simplest provisional behaviour, mark it "// PROVISIONAL O-nn" in GAME (catalog.js), log the question in docs/tasks/gpt-questions.md with 2–3 options, and continue.
+- [OPEN O-nn] = don't decide. Ship the simplest provisional behaviour, mark it "// PROVISIONAL O-nn" in GAME (catalog.js), log the question in docs/tasks/archive/gpt-questions.md with 2–3 options, and continue.
 - Never invent card per-rank values; never edit Card Editor data, generated card copy, audio/music or GAME.version. Art drawers, terrain and previews/ only for GPT-OK rows.
 - Code: change the owning file (CODEMAP.md); no wrapper layers; delete what you replace; tunables in GAME; game logic separate from drawing.
 - FPS first: every new object type pooled and capped; no per-frame allocation in hot paths.

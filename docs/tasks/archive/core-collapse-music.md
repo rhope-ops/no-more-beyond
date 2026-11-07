@@ -6,7 +6,7 @@
 
 Branch: `gpt/core-collapse-music`. Base: `5d6156f43695e283cee605ad13ed837cf3be4bf3`.
 
-Read [the complete Claude handoff](../music/claude-handoff.md) first. It records the user's approved scope, actual implementation, game hook call sites, editor/storage contract, validation, asset delivery and remaining blockers.
+Read [the complete Claude handoff](../../music/claude-handoff.md) first. It records the user's approved scope, actual implementation, game hook call sites, editor/storage contract, validation, asset delivery and remaining blockers.
 
 ## Completed
 
@@ -29,4 +29,4 @@ Read [the complete Claude handoff](../music/claude-handoff.md) first. It records
 
 ## Validation limit
 
-Windows headless game check now prints SMOKE PASS. Music preflight passes 19 tests and full decoding/hash/byte/frame/channel checks for all 32 included assets. Existing game hooks remain unchanged; Claude still owns game/music integration and audio-enabled performance validation. Earlier browser audition evidence remains in [validation.json](../music/validation.json).
+Windows headless game check now prints SMOKE PASS. Music preflight passes 19 tests and full decoding/hash/byte/frame/channel checks for all 32 included assets. Existing game hooks remain unchanged; Claude still owns game/music integration and audio-enabled performance validation. Earlier browser audition evidence remains in [validation.json](../../music/validation.json).

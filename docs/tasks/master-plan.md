@@ -1,6 +1,6 @@
 # Master plan (regenerated Nov 5)
 
-The queue every agent picks from. Previous queue (T01–T32, decisions D1–D26, full log to Nov 5): `docs/tasks/master-plan-archive-2026-11-05.md`.
+The queue every agent picks from. Previous queue (T01–T32, decisions D1–D26, full log to Nov 5): `docs/tasks/archive/master-plan-archive-2026-11-05.md`.
 
 ## Interim mode: Claude is capped until Monday (Nov 9)
 
