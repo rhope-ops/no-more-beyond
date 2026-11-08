@@ -133,7 +133,8 @@ td b{letter-spacing:.08em;text-transform:uppercase;color:var(--text);font-weight
   <div class="sum" id="sum"></div>
   <section class="notes">
     <div class="note"><h3>The screen</h3>
-      <p>The arena in the middle is the game itself: the player, the Shivers and the HUD ring are drawn by the game's own art and HUD code (catalog.js, neon-art.js, hud-ring.js), so what you see is what a run looks like. VIT, NVN, cost flags, SLC charges and the OVR arc follow the owned nodes.</p>
+      <p>The arena in the middle is the game itself: the player, the enemies and the HUD ring are drawn by the game's own art and HUD code (catalog.js, neon-art.js, hud-ring.js), so what you see is what a run looks like. VIT, NVN, cost flags, SLC charges and the OVR arc follow the owned nodes.</p>
+      <p>Weapons that are off cooldown wait in a queue. One is picked at random; the enemy family it counters (design §11) walks in as a small, weak group, and the weapon fires once the group is in position. DAB and OVR join the queue once their roots are integrated.</p>
       <p>Nodes are stars: dim points until integrated, then four-pointed and lit in their tree's colour. Lines join them like a star chart. Only the first node of each tree carries a name; hover or select any node for the rest.</p></div>
     <div class="note"><h3>Moving around</h3>
       <p>Wheel or pinch zooms toward the cursor; drag pans; F or the Fit button frames the whole field. Hold Shift (or the right mouse button) and drag to tilt and turn the arena and see the fight from another angle; double-click empty space to snap back.</p>
@@ -418,17 +419,53 @@ async function loadHud(){
 }
 function hudNotice(t,s){try{HUD&&HUD.notice(t,s,'level');}catch(e){}}
 
-// ================= Idle combat (bounded pools; Shivers only) =================
+// ================= Idle combat (bounded pools): a cooldown queue of weapons, each shown against the family it counters =================
+// Weapons off cooldown wait in a ready queue. When the arena is clear, one is picked at random from the queue; its counter family
+// (design §11 "Families" table) spawns as a low-HP group, walks into position, and the weapon fires once it is in position.
 const ENEMY_MAX=26,ROUND_MAX=140,FX_MAX=64,SHARD_MAX=120,MISSILE_MAX=24;
-const enemies=[],rounds=[],fxs=[],shards=[],missiles=[];let drones=null,ovr=0,spawnT=.4,castT=1.2,stream=null,eid=0,kills=0;
+const enemies=[],rounds=[],fxs=[],shards=[],missiles=[];let drones=null,ovr=0,stream=null,eid=0,kills=0;
 const P={vit:100,vmax:100,nvn:40,nmax:100,phase:0,wind:0,hurt:0,ovrCd:0};
 const atlas=[],giantAtlas=[];let atlasOK=false;
 const WEAPONS=['BMR','CLR','DAB','SLC','SWP','NAM','DRN','OVR'];
 const enhanced=w=>rankOf(w+'.root')>0;
-const ARENA=232,SPAWN=258,ENEMY_HP=13,BMR_CLOSE=70;let cycle=0;      // ground units: visible floor radius, spawn ring
+const ARENA=232,SPAWN=258;      // ground units: visible floor radius, spawn ring
+// Previewer-only art ids for families the game has no probe id for yet (GAME.art.families maps 6 to Hierarch, 7 to Torrent).
+const FAM={shiver:0,scythe:1,rampart:2,lancer:4,vector:5,hierarch:6,torrent:7,monolith:8};
+const EXTRA_PROBES=[{id:6,radius:9,speed:70},{id:7,radius:8,speed:80},{id:8,radius:14,speed:40}];
+// Encounter per weapon. cd: preview cooldown (s, not game values). fam: counter families (one picked per encounter).
+// n: group size; form: cluster | line | ring; hold: standoff distance where the group stops (0 = walks in); at: fire when the lead enemy is this close.
+// SLC (repositioning), DAB and OVR have no counter row in §11: SLC slices a Scythe knot, DAB clears a Shiver column, OVR slows a Vector rush for BMR.
+const ENC={
+ BMR:{cd:2.5,fam:['shiver'],n:4,form:'cluster',spread:34,hold:0,at:150,hp:14},
+ CLR:{cd:5,fam:['rampart','monolith'],n:4,form:'cluster',spread:20,hold:118,at:122,hp:10},
+ DAB:{cd:9,fam:['shiver'],n:6,form:'line',spread:24,hold:0,at:90,hp:10},
+ SLC:{cd:4,fam:['scythe'],n:3,form:'cluster',spread:16,hold:0,at:125,hp:10},
+ SWP:{cd:7,fam:['lancer','torrent'],n:5,form:'cluster',spread:40,hold:150,at:156,hp:10},
+ NAM:{cd:8,fam:['hierarch'],n:6,form:'cluster',spread:24,hold:115,at:121,hp:10},
+ DRN:{cd:9,fam:['scythe','vector'],n:5,form:'ring',spread:0,hold:0,at:200,hp:10},
+ OVR:{cd:8,fam:['vector'],n:5,form:'ring',spread:0,hold:0,at:160,hp:14}
+};
+const cd={};for(const w of WEAPONS)cd[w]=0;
+let enc=null,encGap=.6,lastW='';
 function rnd(){return Math.random();}
-function spawn(){if(enemies.length>=ENEMY_MAX)return;const a=rnd()*6.283,def=GAME.probes[0];
- enemies.push({id:eid++,x:Math.cos(a)*SPAWN,y:Math.sin(a)*SPAWN,hp:ENEMY_HP*(.8+rnd()*.5),sp:def.speed*.72*(.9+rnd()*.2),r:def.radius,hit:0,born:0});}
+const avail=w=>(w!=='OVR'&&w!=='DAB')||rankOf(w+'.root')>0;
+const readyQueue=()=>WEAPONS.filter(w=>avail(w)&&cd[w]<=0);
+function probeDef(type){return GAME.probes.find(p=>p.id===type)||EXTRA_PROBES.find(p=>p.id===type)||GAME.probes[0];}
+function spawnAt(type,x,y,hp,hold){if(enemies.length>=ENEMY_MAX)return null;const def=probeDef(type);
+ const e={id:eid++,type,x,y,hp,sp:def.speed*.72*(.95+rnd()*.1),r:def.radius,hit:0,born:0,hold};enemies.push(e);return e;}
+function startEncounter(){
+ const q=readyQueue();if(!q.length)return;const pool=q.length>1?q.filter(w=>w!==lastW):q,w=pool[Math.floor(rnd()*pool.length)];lastW=w;
+ const E=ENC[w],fam=E.fam[Math.floor(rnd()*E.fam.length)],type=FAM[fam],a=rnd()*6.283,ids=[];
+ const n=fam==='monolith'?2:E.n; // Monoliths are large: two make a readable wall
+ for(let i=0;i<n;i++){let x,y;
+  if(E.form==='ring'){const b=a+i/n*6.283;x=Math.cos(b)*SPAWN;y=Math.sin(b)*SPAWN;}
+  else if(E.form==='line'){const r=SPAWN+i*E.spread;x=Math.cos(a)*r;y=Math.sin(a)*r;}
+  else{const b=i/n*6.283+rnd(),r=i?E.spread*(.55+.45*rnd()):0;x=Math.cos(a)*SPAWN+Math.cos(b)*r;y=Math.sin(a)*SPAWN+Math.sin(b)*r;}
+  // NAM: a Hierarch leads its Shivers (§11: NAM aimed at the brain)
+  const e=spawnAt(fam==='hierarch'&&i?FAM.shiver:type,x,y,E.hp,E.hold);if(e)ids.push(e.id);}
+ enc={w,ids:new Set(ids),fired:false,t:0};
+}
+function encAlive(){if(!enc)return[];const out=[];for(const e of enemies)if(e.hp>0&&enc.ids.has(e.id))out.push(e);return out;}
 function nearest(x=0,y=0,max=1e9){let b=null,d=max*max;for(const e of enemies){if(e.hp<=0)continue;const q=(e.x-x)**2+(e.y-y)**2;if(q<d&&Math.hypot(e.x,e.y)<ARENA+8){d=q;b=e;}}return b;}
 function hit(e,d){if(!e||e.hp<=0)return;e.hp-=d;e.hit=.08;if(e.hp<=0){die(e);}}
 function die(e){kills++;P.nvn=Math.min(P.nmax,P.nvn+1.5);hv.xp+=1;if(hv.xp>=hv.need){hv.xp=0;hv.level=hv.level>=99?1:hv.level+1;hv.need=Math.round(8+hv.level*2);}
@@ -436,26 +473,37 @@ function die(e){kills++;P.nvn=Math.min(P.nmax,P.nvn+1.5);hv.xp+=1;if(hv.xp>=hv.n
  fx('pop',e.x,e.y,10,'#e8dcc8',{life:.22});}
 function fx(type,x,y,r,col,extra){if(fxs.length>=FX_MAX)fxs.shift();fxs.push({type,x,y,r,col,t:0,life:.45,...extra});}
 function area(x,y,r,d){for(const e of enemies)if(e.hp>0&&(e.x-x)**2+(e.y-y)**2<=r*r)hit(e,d);}
-function cast(fxT){
- const avail=WEAPONS.filter(w=>(w!=='OVR'&&w!=='DAB')||rankOf(w+'.root')>0);const w=avail[cycle++%avail.length],t=nearest();if(!t&&w!=='DRN'&&w!=='OVR')return;
- const enh=enhanced(w),m=(1+(fxT.dmg[w]||0))*(enh?1.25:1),cost=weaponCost(w);if(enh&&cost){if(P.nvn<cost)return;P.nvn-=cost;}
- const col=enh?'#c8a6ff':'#41e6ff';
- if(w==='BMR'){stream={t:1.3,acc:0,m};}
+function centroid(g){let x=0,y=0;for(const e of g){x+=e.x;y+=e.y;}return{x:x/g.length,y:y/g.length};}
+// Fire weapon w at its encounter group g. Without NVN for the enhanced form, the base form fires (design §6: base weapons still counter).
+function cast(w,g,fxT){
+ const cost=weaponCost(w);let enh=enhanced(w);if(enh&&cost){if(P.nvn<cost)enh=false;else P.nvn-=cost;}
+ const m=(1+(fxT.dmg[w]||0))*(enh?1.25:1),col=enh?'#c8a6ff':'#41e6ff',t=g.length?centroid(g):{x:0,y:0};
+ if(w==='BMR'){stream={t:1.4,acc:0,m};}
  else if(w==='CLR'){const a=Math.atan2(t.y,t.x),R2=150,half=rad(GAME.fx?.clr?.angle||32)/2;for(const e of enemies){const d=Math.hypot(e.x,e.y);let da=Math.atan2(e.y,e.x)-a;da=Math.atan2(Math.sin(da),Math.cos(da));if(d<R2&&Math.abs(da)<half)hit(e,55*m);}fx('cone',0,0,R2,col,{a,half,life:.45});}
- else if(w==='SLC'){const a=Math.atan2(t.y,t.x);fx('slash',0,0,0,col,{tx:t.x,ty:t.y,life:.5});area(t.x,t.y,38,48*m);fx('blast',t.x,t.y,38,col,{life:.55});}
- else if(w==='SWP'){const n=8+(rankOf('SWP.B3')?4:0);for(let i=0;i<n&&missiles.length<MISSILE_MAX;i++){const a=rnd()*6.283,r=Math.sqrt(rnd())*46;missiles.push({x:t.x+Math.cos(a)*r,y:t.y+Math.sin(a)*r,t:0,due:.75+i*.025,r:enh?18:12,m,col});}}
+ else if(w==='SLC'){fx('slash',0,0,0,col,{tx:t.x,ty:t.y,life:.5});area(t.x,t.y,38,48*m);fx('blast',t.x,t.y,38,col,{life:.55});}
+ else if(w==='SWP'){const n=8+(rankOf('SWP.B3')?4:0);for(let i=0;i<n&&missiles.length<MISSILE_MAX;i++){const e=g[i%g.length],a=rnd()*6.283,r=i<g.length?rnd()*4:Math.sqrt(rnd())*46,cx=i<g.length?e.x:t.x,cy=i<g.length?e.y:t.y;missiles.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,t:0,due:.75+i*.025,r:enh?18:12,m,col});}}
  else if(w==='NAM'){fx('nam',t.x,t.y,56,col,{life:1.5,m,enh});}
  else if(w==='DRN'){drones={t:4.2,zap:0,m,col};}
- else if(w==='OVR'){if(P.ovrCd<=0){ovr=hOVR.capacity;P.ovrCd=hOVR.capacity*3;}}
+ else if(w==='OVR'){ovr=hOVR.capacity;stream={t:hOVR.capacity,acc:0,m:1+(fxT.dmg.BMR||0)};}
  else if(w==='DAB'){const a=Math.atan2(t.y,t.x),len=230,wd=22;for(const e of enemies){const al=e.x*Math.cos(a)+e.y*Math.sin(a),pe=Math.abs(-e.x*Math.sin(a)+e.y*Math.cos(a));if(al>0&&al<len&&pe<wd)hit(e,140*m);}fx('beam',0,0,len,'#f6fbff',{a,wd,life:.6});}
+ cd[w]=ENC[w].cd;
+}
+function runEncounter(dt,f){
+ for(const w of WEAPONS)cd[w]=Math.max(0,cd[w]-dt);P.ovrCd=cd.OVR;
+ // the next group waits until the last weapon's effects are over, so each kill belongs to the weapon shown
+ const busy=drones||stream||missiles.length||ovr>0||fxs.some(q=>q.type==='nam'&&!q.done);
+ if(!enc){if(!busy)encGap-=dt;if(encGap<=0)startEncounter();return;}
+ enc.t+=dt;const g=encAlive();
+ if(!enc.fired){const lead=g.reduce((d,e)=>Math.min(d,Math.hypot(e.x,e.y)),1e9),E=ENC[enc.w];
+  if(g.length&&lead<=E.at){cast(enc.w,g,f);enc.fired=true;enc.t=0;}}
+ // the encounter ends when its group is gone (killed, or reached the player); survivors stop holding and walk in
+ if(!g.length||enc.t>(enc.fired?4:12)){for(const e of g)e.hold=0;if(drones)drones.t=Math.min(drones.t,.5);enc=null;encGap=.5+rnd()*.4;}
 }
 function step(dt){
  const f=totals();P.vmax=Math.round(100*(1+f.vit));P.nmax=Math.round(100*(1+f.nvnCap));const regen=1.5+f.regen*8,guard=f.guard;
- P.vit=Math.min(P.vmax,P.vit+regen*dt);P.nvn=Math.min(P.nmax,P.nvn+(.6+f.nvnRegen*10)*dt);P.phase+=dt;P.wind=Math.max(0,P.wind-dt);P.ovrCd=Math.max(0,P.ovrCd-dt);
+ P.vit=Math.min(P.vmax,P.vit+regen*dt);P.nvn=Math.min(P.nmax,P.nvn+(.6+f.nvnRegen*10)*dt);P.phase+=dt;P.wind=Math.max(0,P.wind-dt);
  const active=ovr>0;ovr=Math.max(0,ovr-dt);const wdt=dt*(active?.25:1);
- spawnT-=dt;if(spawnT<=0){spawn();spawnT=.55+rnd()*.55;}
- castT-=dt;if(castT<=0){cast(f);castT=1.2+rnd()*.8;}
- if(!stream&&nearest(0,0,BMR_CLOSE))stream={t:.6,acc:0,m:1+(f.dmg.BMR||0)};
+ runEncounter(dt,f);
  if(stream){stream.t-=dt;stream.acc+=dt;while(stream.acc>.06&&rounds.length<ROUND_MAX){stream.acc-=.06;const t=nearest();if(!t)break;const a=Math.atan2(t.y,t.x)+(rnd()-.5)*.1;rounds.push({x:Math.cos(a)*10,y:Math.sin(a)*10,vx:Math.cos(a)*620,vy:Math.sin(a)*620,life:.5,d:9*stream.m});}if(stream.t<=0)stream=null;}
  for(let i=rounds.length-1;i>=0;i--){const b=rounds[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;let done=b.life<=0;if(!done)for(const e of enemies)if(e.hp>0&&(e.x-b.x)**2+(e.y-b.y)**2<(e.r+3)**2){hit(e,b.d);done=true;break;}if(done){rounds[i]=rounds[rounds.length-1];rounds.pop();}}
  for(let i=missiles.length-1;i>=0;i--){const m=missiles[i];m.t+=dt;if(m.t>=m.due){area(m.x,m.y,m.r*1.6,22*m.m);fx('blast',m.x,m.y,m.r*1.6,m.col,{life:.32});missiles[i]=missiles[missiles.length-1];missiles.pop();}}
@@ -464,7 +512,7 @@ function step(dt){
  for(let i=fxs.length-1;i>=0;i--)if(fxs[i].t>=fxs[i].life){fxs[i]=fxs[fxs.length-1];fxs.pop();}
  for(let i=shards.length-1;i>=0;i--){const s=shards[i];s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vz-=420*dt;s.z=Math.max(0,s.z+s.vz*dt);s.r+=s.w*dt;if(s.t>=s.life){shards[i]=shards[shards.length-1];shards.pop();}}
  for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(e.hp<=0){enemies[i]=enemies[enemies.length-1];enemies.pop();continue;}e.born+=dt;e.hit=Math.max(0,e.hit-dt);const d=Math.hypot(e.x,e.y);
-  e.x-=e.x/d*e.sp*wdt;e.y-=e.y/d*e.sp*wdt;
+  if(!(e.hold&&d<=e.hold)){e.x-=e.x/d*e.sp*wdt;e.y-=e.y/d*e.sp*wdt;}
   if(d<12){const dmg=Math.max(1,8-guard);P.vit-=dmg;hp.hitAt=hv.elapsed;hp.hitFromX=e.x;hp.hitFromY=e.y;e.hp=0;die(e);kills--;if(P.vit<=0){if(rankOf('FINAL')){P.vit=1;P.wind=2;fx('blast',0,0,60,'#f6fbff',{life:.8});}else P.vit=P.vmax;}}}
  // HUD state follows the owned nodes
  hp.max=P.vmax;hp.hp=Math.max(0,Math.round(P.vit));hp.nvn=Math.round(P.nvn);hp.nvnCap=P.nmax;hp.ovrOwned=rankOf('OVR.root')>0;
@@ -549,7 +597,7 @@ function drawBodies(time){
  let drawn=false;const frame=Math.floor(time*.011)%4;
  for(const e of order){const q=proj(e.x,e.y);if(!drawn&&q.Y>0){drawPlayer(time);drawn=true;}
   const X=c.X+q.X*s,Y=c.Y+q.Y*s,fade=Math.min(1,e.born/.35);
-  const cnv=atlasOK?atlas[0]?.[(Math.round(Math.atan2(-e.y,-e.x)/(Math.PI/6))+12)%12*4+(frame+e.id%4)%4]:null;
+  const cnv=atlasOK?atlas[e.type]?.[(Math.round(Math.atan2(-e.y,-e.x)/(Math.PI/6))+12)%12*4+(frame+e.id%4)%4]:null;
   if(cnv){const z=s*(cnv.renderScale||1);ctx.globalAlpha=fade;ctx.drawImage(cnv,X-cnv.anchorX*z,Y-cnv.anchorY*z,cnv.width*z,cnv.height*z);ctx.globalAlpha=1;
    if(e.hit>0){ctx.fillStyle='#f7efcb';ctx.fillRect(X-2*s,Y-2*s,4*s,4*s);}}
   else{ctx.fillStyle='#e8dcc8';ctx.fillRect(X-2,Y-8,4,8);}}
@@ -727,7 +775,7 @@ $('qs').innerHTML=[
 
 // ================= Boot =================
 new ResizeObserver(resize).observe(screen);resize();
-try{NEON.buildProbeAtlas(atlas,giantAtlas);atlasOK=!!atlas[0]?.[0];}catch(e){console.warn('probe atlas',e);}
+try{GAME.art.families[8]={art:'monolith'};GAME.probes.push(...EXTRA_PROBES.filter(x=>!GAME.probes.some(p=>p.id===x.id)));NEON.buildProbeAtlas(atlas,giantAtlas);atlasOK=!!atlas[0]?.[0];}catch(e){console.warn('probe atlas',e);}
 loadHud();
 // Example state: BMR root and both BMR branches owned, so the field opens with a path in progress.
 for(const id of ['BMR.root','BMR.A1','BMR.A2','BMR.B1','SRV.root','SRV.01'])st.owned.set(id,1);
