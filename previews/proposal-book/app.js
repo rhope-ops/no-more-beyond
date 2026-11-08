@@ -36,13 +36,17 @@ const order = lead.weaponOrder || [];
 groups.sort((a, b) => (order.indexOf(a.key) + 1 || 99) - (order.indexOf(b.key) + 1 || 99));
 for (const g of groups) {
   out.push(`<div class="pb-group" id="w-${E(g.key)}"><h3>${E(g.title || g.key)}</h3>${g.doc ? `<p class="pb-doc"><b>MECHANICS (FIXED)</b> ${E(g.doc)}</p>` : ''}`);
-  for (const p of (g.proposals || []).slice().sort((a, b) => a.rank - b.rank)) out.push(PB.card(Object.assign({}, p, { tag: p.tag || '' })));
+  const sorted = (g.proposals || []).slice().sort((a, b) => a.rank - b.rank), isOld = p => /^(ORIGINAL|KEEP)$/.test(p.tag || '');
+  const card = p => PB.card(Object.assign({}, p, { tag: p.tag || '', tiers: p.tiers || PB.TIERS }));
+  for (const p of sorted.filter(p => !isOld(p))) out.push(card(p));
+  const old = sorted.filter(isOld);
+  if (old.length) out.push(`<details class="pb-more"><summary>SHOW EARLIER VERSIONS (${old.length})</summary>${old.map(card).join('')}</details>`);
   out.push('</div>');
 }
 out.push('</section>');
 
 out.push('<section id="final"><h2>FINAL WEAPON</h2>');
-for (const p of by('final')) { if (p.intro) out.push(`<p class="lede">${E(p.intro)}</p>`); for (const q of (p.proposals || []).slice().sort((a, b) => a.rank - b.rank)) { const extra = `<h5>KILL MECHANIC</h5><p>${E(q.kill_mechanic)}</p><h5>ROLE AND GAP</h5><p>${E(q.role)} <b>GAP:</b> ${E(q.gap_filled)}</p><h5>SKILL PATHS</h5>${PB.table(q.paths)}`; out.push(PB.card(q, extra)) } }
+for (const p of by('final')) { if (p.intro) out.push(`<p class="lede">${E(p.intro)}</p>`); for (let q of (p.proposals || []).slice().sort((a, b) => a.rank - b.rank)) { q = Object.assign({ tiers: PB.TIERS }, q); const extra = `<h5>KILL MECHANIC</h5><p>${E(q.kill_mechanic)}</p><h5>ROLE AND GAP</h5><p>${E(q.role)} <b>GAP:</b> ${E(q.gap_filled)}</p><h5>SKILL PATHS</h5>${PB.table(q.paths)}`; out.push(PB.card(q, extra)) } }
 out.push('</section>');
 
 out.push('<section id="terrain"><h2>TERRAIN</h2>');
@@ -85,8 +89,8 @@ const arch = parts.flatMap(p => (p.archive || []).map(a => Object.assign({ from:
 out.push('<section id="archive"><h2>SAVED EFFECTS AND ARCHIVE</h2><p class="lede">SAVED: EFFECTS TYLER WANTS KEPT FOR ANOTHER USE. ARCHIVED: EARLIER VERSIONS KEPT FOR COMPARISON.</p>');
 for (const kind of ['saved', 'archived']) {
   const list = arch.filter(a => (a.kind || 'archived') === kind); if (!list.length) continue;
-  out.push(`<h3>${kind === 'saved' ? 'SAVED FOR LATER' : 'ARCHIVED VERSIONS'}</h3>`);
-  for (const a of list) out.push(PB.card(Object.assign({ badge: kind === 'saved' ? 'SAVED' : 'ARCHIVE', tag: a.for || a.from }, a), a.note ? `<p class="pb-doc"><b>NOTE</b> ${E(a.note)}</p>` : ''));
+  const cards = list.map(a => PB.card(Object.assign({ badge: kind === 'saved' ? 'SAVED' : 'ARCHIVE', tag: a.for || a.from }, a), a.note ? `<p class="pb-doc"><b>NOTE</b> ${E(a.note)}</p>` : '')).join('');
+  out.push(kind === 'saved' ? `<h3>SAVED FOR LATER</h3>${cards}` : `<details class="pb-more"><summary>ARCHIVED VERSIONS (${list.length})</summary>${cards}</details>`);
 }
 out.push('</section>');
 

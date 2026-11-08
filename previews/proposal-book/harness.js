@@ -184,6 +184,14 @@ function ctrlBar(st) {
     const s = document.createElement('select'); PB.DIFF.forEach(d => { const o = document.createElement('option'); o.value = o.textContent = d; s.appendChild(o) });
     s.onchange = () => { st.difficulty = s.value; st.t = 0; st.state = {}; st.el.dispatchEvent(new CustomEvent('pb-difficulty', { detail: s.value, bubbles: true })) }; bar.appendChild(s); st.diffSel = s;
   }
+  const tiers = st.opts.tiers || (st.el.dataset.tiers ? st.el.dataset.tiers.split('|') : null);
+  if (tiers) { // effect lock: tick one box to repeat that tier; untick to let the stage cycle naturally
+    const grp = document.createElement('span'); grp.className = 'pb-lock'; grp.textContent = 'REPEAT ';
+    const boxes = tiers.map((name, i) => { const l = document.createElement('label'), c = document.createElement('input'); c.type = 'checkbox'; c.id = `lock-${st.id}-${i}`;
+      c.onchange = () => { boxes.forEach(b => { if (b !== c) b.checked = false }); st.tier = c.checked ? name : null; st.tierIndex = c.checked ? i : -1; st.t = 0; st.state = {} };
+      l.appendChild(c); l.append(' ' + name); grp.appendChild(l); return c });
+    st.tier = null; st.tierIndex = -1; st.tiers = tiers; bar.appendChild(grp);
+  }
   if (st.opts.scrub) {
     const max = st.opts.scrub.max || 900, rate = st.opts.scrub.rate || 60;
     const r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = max; r.step = 1; r.value = 0; r.className = 'pb-scrub';
@@ -221,7 +229,7 @@ function frame(now) {
     const dt = rdt * st.slow; st.t += dt;
     if (st.opts.loop && st.t > st.opts.loop) { st.t -= st.opts.loop; st.state = {} }
     if (st.scrubEl) { if (st.playing) { st.clock += rdt * st.scrubRate; if (st.clock > st.scrubMax) st.clock = 0; st.scrubEl.value = st.clock } const c = Math.floor(st.clock); st.clockEl.textContent = String(Math.floor(c / 60)).padStart(2, '0') + ':' + String(c % 60).padStart(2, '0') }
-    const ctx = st.ctx, o = { w, h, dpr: dprAll, slow: st.slow, difficulty: st.difficulty, clock: st.clock || 0, state: st.state, el: st.el, id: st.id };
+    const ctx = st.ctx, o = { w, h, dpr: dprAll, slow: st.slow, difficulty: st.difficulty, clock: st.clock || 0, state: st.state, el: st.el, id: st.id, tier: st.tier || null, tierIndex: st.tierIndex == null ? -1 : st.tierIndex };
     ctx.setTransform(dprAll, 0, 0, dprAll, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     if (st.opts.bg !== false) PB.ground(ctx, o);
     const t0 = performance.now();
@@ -232,6 +240,10 @@ function frame(now) {
   if (msTick > .5) { msTick = 0; for (const st of live) if (st.msEl) st.msEl.textContent = st.ms.toFixed(2) + ' MS' }
 }
 requestAnimationFrame(frame);
+
+/** tier helper for stages that cycle tiers: returns the locked tier index when a REPEAT box is ticked, else the natural one */
+PB.TIERS = ['RANK 1', 'RANK 10', 'LEGENDARY', 'MYTHIC'];
+PB.tierOf = (o, natural) => o.tierIndex >= 0 ? o.tierIndex : natural;
 
 /* ---------- text helpers (all caps in canvas labels) ---------- */
 PB.label = (ctx, txt, x, y, color = PB.TOK.text, size = 11, align = 'left') => { ctx.font = `600 ${size}px NMB,"Barlow Semi Condensed","Arial Narrow",sans-serif`; ctx.textAlign = align; ctx.fillStyle = color; ctx.fillText(String(txt).toUpperCase(), x, y); ctx.textAlign = 'left' };
@@ -478,7 +490,8 @@ PB.esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;'
 PB.table = obj => '<table class="pb-spec">' + Object.entries(obj || {}).map(([k, v]) => `<tr><th>${PB.esc(k.replace(/_/g, ' ').toUpperCase())}</th><td>${PB.esc(typeof v === 'object' ? JSON.stringify(v) : v)}</td></tr>`).join('') + '</table>';
 PB.card = (p, extra = '') => `<article class="pb-card" id="${PB.esc(p.stage || p.id)}">
   <header><span class="pb-rank r${p.rank || 0}">${p.rank ? '#' + p.rank : PB.esc(p.badge || '')}</span><h4>${PB.esc(p.name)}</h4>${p.tag ? `<span class="pb-tag">${PB.esc(p.tag)}</span>` : ''}</header>
-  <div class="pb-stage" data-stage="${PB.esc(p.stage)}"${p.difficulty ? ` data-difficulty="${PB.esc(p.difficulty)}"` : ''}></div>
-  <div class="pb-body">${p.rationale ? `<p class="pb-why">${PB.esc(p.rationale)}</p>` : ''}${p.why_rank ? `<p class="pb-rankwhy"><b>RANK REASON</b> ${PB.esc(p.why_rank)}</p>` : ''}
-  ${PB.table(p.specs)}${p.cost ? `<h5>COST</h5>${PB.table(p.cost)}` : ''}${p.risks ? `<p class="pb-risk"><b>RISKS</b> ${PB.esc(p.risks)}</p>` : ''}${extra}</div></article>`;
+  <div class="pb-stage" data-stage="${PB.esc(p.stage)}"${p.difficulty ? ` data-difficulty="${PB.esc(p.difficulty)}"` : ''}${p.tiers ? ` data-tiers="${PB.esc(p.tiers.join('|'))}"` : ''}></div>
+  <div class="pb-body">${p.rationale ? `<p class="pb-why">${PB.esc(p.rationale)}</p>` : ''}
+  <details class="pb-det"><summary>SPECS, COST AND RANK REASON</summary>${p.why_rank ? `<p class="pb-rankwhy"><b>RANK REASON</b> ${PB.esc(p.why_rank)}</p>` : ''}
+  ${PB.table(p.specs)}${p.cost ? `<h5>COST</h5>${PB.table(p.cost)}` : ''}${p.risks ? `<p class="pb-risk"><b>RISKS</b> ${PB.esc(p.risks)}</p>` : ''}${extra}</details></div></article>`;
 })();

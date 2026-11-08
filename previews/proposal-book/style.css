@@ -38,3 +38,9 @@ h3{font-size:19px;letter-spacing:.12em;color:var(--sys);margin:30px 0 6px}h4{mar
 .pb-matrix tr.bad td{color:var(--amber)}
 @media (max-width:640px){.pb-hero h1{font-size:30px}.pb-spec th{width:96px}.pb-canvas{height:280px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.pb-det{margin-top:6px}.pb-det>summary,.pb-more>summary{cursor:pointer;font-size:12px;letter-spacing:.14em;color:var(--dim);padding:6px 0;font-weight:600}
+.pb-det>summary:hover,.pb-more>summary:hover{color:var(--text)}
+.pb-more{border-top:1px dashed var(--line-hi);margin:10px 0}.pb-more>summary{font-size:13px;color:var(--sys)}
+.pb-lock{display:inline-flex;flex-wrap:wrap;gap:4px 10px;align-items:center;color:var(--faint);letter-spacing:.1em;font-size:11px}
+.pb-lock label{display:inline-flex;gap:4px;align-items:center;color:var(--dim);cursor:pointer}.pb-lock input{accent-color:var(--sys);margin:0}
