@@ -9,6 +9,37 @@
    "proposals": [
     {
      "rank": 1,
+     "name": "PLUMB COLUMNS",
+     "stage": "w2-swp-2",
+     "rationale": "Missiles fall as long vertical needles of light. At impact a cyan column stabs into the ground and collapses, and an etched ring with four ticks stays for 1.5 s as a footprint record.",
+     "why_rank": "Tyler's pick for SWP's regular missiles (Nov 8). Strong vertical read from any angle, and the etched ring leaves a short record of where damage landed.",
+     "specs": {
+      "charge_fire": "Aim: same dashed outlines and drag ring. Fire: ripple ring only, then 16 tall streaks climb with long tails (0.45 of the fall).",
+      "travel": "Each missile returns plumb, with no slant, as a column up to 700 units tall. Columns shorten as they near the ground.",
+      "impact": "A column of pale light (170 units) stabs down and collapses in 0.4 s. An etched ring (1.4 x blast radius) with four outward ticks holds for 1.5 s.",
+      "kill": "Killed enemies lift as one thin vertical line (0.7 s, no gravity) that fades. Column plus lift lines are the only vertical forms, so kills read as light leaving the field.",
+      "ranks": "Rank 1: thin columns, one ring. Ranks 2 to 10: tails lengthen, ring gets 4 ticks, NVN payload makes ring and halo purple.",
+      "legendary": "Inner etched ring at 55 % radius, and a diamond head on each column.",
+      "mythic": "Omni outer ring expanding after the column, omni-white column cores."
+     },
+     "cost": {
+      "particle_cap": 180,
+      "draw_passes": 4,
+      "cached_layers": 2,
+      "swarm_2000": "Tall columns stack and read as a comb of light; use a short tail when the footprint is 180.",
+      "est_ms": 1.4
+     },
+     "risks": "Sixteen tall lines in 0.45 s may flash a large screen area. Keep tails short or lower the column height at Mythic if it fails the 3 Hz area rule.",
+     "matrix": {
+      "shape": "column",
+      "verb": "pierce",
+      "color": "sys; nvn payload",
+      "audio": "launch ripple, rolling impacts"
+     },
+     "tag": "TYLER PICK"
+    },
+    {
+     "rank": 2,
      "name": "TRACER RAIN",
      "stage": "w2-swp-1",
      "rationale": "Keep the reserved language: thin cyan tracer streaks climb from the backpack, leave the screen, then fall in a slanted rain. Each strike is a fast ground ring at the true blast size (12 conventional, 18 NVN). The footprint stays the star of the shot: dashed min and max outlines, fixed centre cross, and a drag ring.",
@@ -35,37 +66,8 @@
       "verb": "descend",
       "color": "sys; nvn payload",
       "audio": "launch ripple, rolling impacts"
-     }
-    },
-    {
-     "rank": 2,
-     "name": "PLUMB COLUMNS",
-     "stage": "w2-swp-2",
-     "rationale": "Missiles fall as long vertical needles of light. At impact a cyan column stabs into the ground and collapses, and an etched ring with four ticks stays for 1.5 s as a footprint record.",
-     "why_rank": "Strong vertical read from any camera angle, and the etched rings leave a short-lived map of where damage landed. Ranked second because the tall columns raise screen coverage when all 16 land in one second.",
-     "specs": {
-      "charge_fire": "Aim: same dashed outlines and drag ring. Fire: ripple ring only, then 16 tall streaks climb with long tails (0.45 of the fall).",
-      "travel": "Each missile returns plumb, with no slant, as a column up to 700 units tall. Columns shorten as they near the ground.",
-      "impact": "A column of pale light (170 units) stabs down and collapses in 0.4 s. An etched ring (1.4 x blast radius) with four outward ticks holds for 1.5 s.",
-      "kill": "Killed enemies lift as one thin vertical line (0.7 s, no gravity) that fades. Column plus lift lines are the only vertical forms, so kills read as light leaving the field.",
-      "ranks": "Rank 1: thin columns, one ring. Ranks 2 to 10: tails lengthen, ring gets 4 ticks, NVN payload makes ring and halo purple.",
-      "legendary": "Inner etched ring at 55 % radius, and a diamond head on each column.",
-      "mythic": "Omni outer ring expanding after the column, omni-white column cores."
      },
-     "cost": {
-      "particle_cap": 180,
-      "draw_passes": 4,
-      "cached_layers": 2,
-      "swarm_2000": "Tall columns stack and read as a comb of light; use a short tail when the footprint is 180.",
-      "est_ms": 1.4
-     },
-     "risks": "Sixteen tall lines in 0.45 s may flash a large screen area. Keep tails short or lower the column height at Mythic if it fails the 3 Hz area rule.",
-     "matrix": {
-      "shape": "column",
-      "verb": "pierce",
-      "color": "sys; nvn payload",
-      "audio": "launch ripple, rolling impacts"
-     }
+     "tag": "ORIGINAL"
     },
     {
      "rank": 3,
@@ -75,7 +77,7 @@
      "why_rank": "Makes the footprint and its density visible as a pattern, which helps players learn to size it. Ranked third because arcs from all directions are busier than a single slant and read less like artillery.",
      "specs": {
       "charge_fire": "Aim: dashed outlines and drag ring. Fire: launch ripple and 16 climbing streaks with a diamond head.",
-      "travel": "Each missile re-enters on a long arc from a different bearing (16 bearings round the site), so the shot looks like a dome of paths closing on the target.",
+      "travel": "Round 2: the approach angle is narrowed. All 16 missiles re-enter from one side, in a cone of about 30 degrees, on a long arc, instead of from 16 bearings round the site.",
       "impact": "Small ring at blast radius plus four short ticks. A stitch line joins impact n to impact n-1 and fades in 1.2 s.",
       "kill": "Killed enemies leave one cyan fleck each; the stitch lines carry the read, not the flecks.",
       "ranks": "Rank 1: ring and ticks. Ranks 2 to 10: stitch line appears and the payload turns purple.",
@@ -95,7 +97,8 @@
       "verb": "stitch",
       "color": "sys; nvn payload",
       "audio": "launch ripple, rolling impacts"
-     }
+     },
+     "tag": "ORIGINAL"
     },
     {
      "rank": 4,
@@ -119,13 +122,14 @@
       "swarm_2000": "Shards cover the floor under a dense swarm and can hide ground hexes; cut lifetime to 0.8 s if they do.",
       "est_ms": 1.5
      },
-     "risks": "Resting shards sit on the ground plane, where hostile artillery hexes also sit. They must stay small, cyan and short-lived, or the red read suffers.",
+     "risks": "Resting shards sit on the ground plane, where hostile artillery hexes also sit. They must stay small, cyan and short-lived, or the red read suffers. Its projectile motion is saved as the Torrent enemy projectile (see ARCHIVE).",
      "matrix": {
       "shape": "shard",
       "verb": "crystallize",
       "color": "sys; nvn payload",
       "audio": "launch ripple, rolling impacts"
-     }
+     },
+     "tag": "ORIGINAL"
     }
    ]
   },
@@ -136,6 +140,37 @@
    "proposals": [
     {
      "rank": 1,
+     "name": "LENS COLLAPSE",
+     "stage": "w2-nam-2",
+     "rationale": "Concentric purple rings fall inward like a gravity lens while short streaks stretch the bodies toward the centre. The core is a pinpoint with a flat accretion ring. At the fuse, all rings snap in and a blast ring answers.",
+     "why_rank": "Tyler's pick for NAM (Nov 8). Rings are the only field form, so it reads best in a dense swarm. Round 2 speeds up the base-rank inward pulse (rings now fall at about 2.4 x the old rate at Rank 1, easing to the Rank 10 and Mythic rate).",
+     "specs": {
+      "charge_fire": "Aim: dashed cyan landing circle. Throw: prism core arcs with a dotted trail.",
+      "travel": "4 to 12 rings fall toward the core at an accelerating rate. Streaks of 14 units lean along the pull on every sixth body.",
+      "impact": "Rings collapse, then a purple ring and an offset second ring expand to the fuel-set radius.",
+      "kill": "Bodies in the blast give purple flecks. Pulled bodies are stretched by a radial streak.",
+      "ranks": "Rank 1: 4 rings. Rank 10: 9 rings.",
+      "legendary": "Doubled rings with four ticks on every second ring.",
+      "mythic": "Omni inner ring, two cores 0.45 s apart."
+     },
+     "cost": {
+      "particle_cap": 180,
+      "draw_passes": 4,
+      "cached_layers": 1,
+      "swarm_2000": "Rings are the only field form, so it reads in 2,000 bodies; streaks carry the pull.",
+      "est_ms": 1.4
+     },
+     "risks": "A set of rings may read as OVR's dome. Keep the field flat on the ground and never dome-shaped.",
+     "matrix": {
+      "shape": "ring",
+      "verb": "collapse",
+      "color": "nvn",
+      "audio": "suction hum, detonation"
+     },
+     "tag": "TYLER PICK"
+    },
+    {
+     "rank": 2,
      "name": "SPIRAL WELL",
      "stage": "w2-nam-1",
      "rationale": "The thrown core is a purple wire sphere. After landing, a circular field shows its edge with 30 degree ticks, and spiral arms wind in with motes sliding down them. The core swells as fuel builds, and a fuse arc fills round it.",
@@ -162,37 +197,8 @@
       "verb": "spiral",
       "color": "nvn",
       "audio": "suction hum, detonation"
-     }
-    },
-    {
-     "rank": 2,
-     "name": "LENS COLLAPSE",
-     "stage": "w2-nam-2",
-     "rationale": "Concentric purple rings fall inward like a gravity lens while short streaks stretch the bodies toward the centre. The core is a pinpoint with a flat accretion ring. At the fuse, all rings snap in and a blast ring answers.",
-     "why_rank": "Cleanest to read in a dense swarm since it uses only rings, and it needs no per-arm maths. Ranked second because a ring set can look like the existing OVR dilate dome at a glance.",
-     "specs": {
-      "charge_fire": "Aim: dashed cyan landing circle. Throw: prism core arcs with a dotted trail.",
-      "travel": "4 to 12 rings fall toward the core at an accelerating rate. Streaks of 14 units lean along the pull on every sixth body.",
-      "impact": "Rings collapse, then a purple ring and an offset second ring expand to the fuel-set radius.",
-      "kill": "Bodies in the blast give purple flecks. Pulled bodies are stretched by a radial streak.",
-      "ranks": "Rank 1: 4 rings. Rank 10: 9 rings.",
-      "legendary": "Doubled rings with four ticks on every second ring.",
-      "mythic": "Omni inner ring, two cores 0.45 s apart."
      },
-     "cost": {
-      "particle_cap": 180,
-      "draw_passes": 4,
-      "cached_layers": 1,
-      "swarm_2000": "Rings are the only field form, so it reads in 2,000 bodies; streaks carry the pull.",
-      "est_ms": 1.4
-     },
-     "risks": "A set of rings may read as OVR's dome. Keep the field flat on the ground and never dome-shaped.",
-     "matrix": {
-      "shape": "ring",
-      "verb": "collapse",
-      "color": "nvn",
-      "audio": "suction hum, detonation"
-     }
+     "tag": "ORIGINAL"
     },
     {
      "rank": 3,
@@ -222,7 +228,8 @@
       "verb": "siphon",
       "color": "nvn",
       "audio": "suction hum, detonation"
-     }
+     },
+     "tag": "ORIGINAL"
     },
     {
      "rank": 4,
@@ -252,9 +259,26 @@
       "verb": "etch",
       "color": "nvn",
       "audio": "suction hum, detonation"
-     }
+     },
+     "tag": "ORIGINAL"
     }
    ]
+  }
+ ],
+ "archive": [
+  {
+   "kind": "saved",
+   "name": "TORRENT PROJECTILE (FROM SHARD BLOOM)",
+   "stage": "w2-saved-torrent",
+   "for": "TORRENT ENEMY PROJECTILES",
+   "rationale": "Tyler, Nov 8: Shard Bloom's projectiles and explosions are how he imagined the Torrent's artillery projectiles, without the petals. The small wiggle and rotation give them a non-human strangeness.",
+   "note": "Enemy effect, so red is correct: vermilion body #ff4d1f with a white-hot core #fff1e8. Shells fall slanted with a fading helix sway and a spinning cross head, and land on red hex telegraph cells (hex outline, smooth progress fill, expanding red centre dot). The explosion is a vermilion ring with a white-hot inner ring on the hex. No petals and no shards.",
+   "specs": {
+    "projectile": "Slanted fall from offscreen, 1.0 s, 22 rad of spin, helix sway of 5 units fading to zero.",
+    "telegraph": "Flat-top hexes, 1.5 s smooth fill, centre dot grows to 55 % of the cell.",
+    "impact": "Two rings (vermilion, white-hot) to 18 units in 0.3 s, fading in 0.6 s; hex fades in 0.4 s.",
+    "cost": "4 draw passes, 9 shells per volley, no particle pool, est_ms 2.3"
+   }
   }
  ],
  "open": [

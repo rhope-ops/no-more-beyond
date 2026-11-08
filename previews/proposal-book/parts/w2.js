@@ -119,7 +119,7 @@ function swpDraw(V) {
       if (lt < .4) { const s = lt / .4, z = 8 + s * s * 540; S.hx[i] = SX(cam, PLX, PLX); S.hy[i] = SY(cam, PLX, PLX, z); S.ax[i] = S.hx[i]; S.ay[i] = SY(cam, PLX, PLX, Math.max(8, z - 40 - 160 * s)); S.vis[i] = 1; }
       else if (lt < 1.4) {
         const s = lt - .4, s2 = Math.max(0, s - TL[V]), h = ((i * 37) % 11) / 11; let ox, oy;
-        if (V === 1 || V === 4) { ox = -26 + h * 10; oy = 26 - h * 10; } else if (V === 2) { ox = oy = 0; } else { const a = i * TAU / 16 + .3; ox = Math.cos(a) * 260; oy = Math.sin(a) * 260; }
+        if (V === 1 || V === 4) { ox = -26 + h * 10; oy = 26 - h * 10; } else if (V === 2) { ox = oy = 0; } else { const a = 2.36 + (i / 15 - .5) * .5; ox = Math.cos(a) * 260; oy = Math.sin(a) * 260; }
         let wob = V === 4 ? Math.sin(s * 14 + i) * 5 * (1 - s) : 0, wob2 = V === 4 ? Math.sin(s2 * 14 + i) * 5 * (1 - s2) : 0;
         const xw = S.tx[i] + ox * (1 - s) + wob, yw = S.ty[i] + oy * (1 - s) - wob, x2 = S.tx[i] + ox * (1 - s2) + wob2, y2 = S.ty[i] + oy * (1 - s2) - wob2;
         S.hx[i] = SX(cam, xw, yw); S.hy[i] = SY(cam, xw, yw, Z0[V] * Math.pow(1 - s, 1.5)); S.ax[i] = SX(cam, x2, y2); S.ay[i] = SY(cam, x2, y2, Z0[V] * Math.pow(1 - s2, 1.5)); S.vis[i] = 1;
@@ -226,7 +226,7 @@ function namDraw(V) {
           PB.stamp(ctx, T.nvn, sxc, syc, rc * k * 5 + 8, .5); sphere(ctx, cam, x, y, rc, rc, ph, ph === 3 ? T.omni : T.nvnText);
         } else if (V === 2) { /* contracting lens rings */
           const m = [4, 7, 9, 12][ph]; ctx.strokeStyle = T.nvn; ctx.globalAlpha = .65 * ap; ctx.beginPath();
-          for (let q = 0; q < m; q++) { const f = fract(q / m - t * .4), r = PR * Math.pow(f, 1.6) + rc * .5; ell(ctx, cam, x, y, r); if (ph >= 2) { ell(ctx, cam, x, y, r * .94); if (q % 2 === 0) for (let w = 0; w < 4; w++) { const a = w * 1.5708 + t * .3; seg(ctx, cam, x + Math.cos(a) * r, y + Math.sin(a) * r, 0, x + Math.cos(a) * r * 1.1, y + Math.sin(a) * r * 1.1, 0); } } }
+          for (let q = 0; q < m; q++) { const f = fract(q / m - t * [.95, .6, .4, .4][ph]), r = PR * Math.pow(f, 1.6) + rc * .5; ell(ctx, cam, x, y, r); if (ph >= 2) { ell(ctx, cam, x, y, r * .94); if (q % 2 === 0) for (let w = 0; w < 4; w++) { const a = w * 1.5708 + t * .3; seg(ctx, cam, x + Math.cos(a) * r, y + Math.sin(a) * r, 0, x + Math.cos(a) * r * 1.1, y + Math.sin(a) * r * 1.1, 0); } } }
           ctx.stroke();
           if (ph === 3) { ctx.strokeStyle = T.omni; ctx.globalAlpha = .9; ctx.beginPath(); ell(ctx, cam, x, y, rc * 2.2); ctx.stroke(); }
           ctx.strokeStyle = T.nvnText; ctx.globalAlpha = .55 * ap; ctx.beginPath();
@@ -290,4 +290,50 @@ PB.stage('w2-nam-1', namDraw(1), OPT);
 PB.stage('w2-nam-2', namDraw(2), OPT);
 PB.stage('w2-nam-3', namDraw(3), OPT);
 PB.stage('w2-nam-4', namDraw(4), OPT);
+
+/* saved effect: Shard Bloom motion recoloured as enemy artillery (Torrent), no petals */
+const HEXR = 19, HX = new Float32Array(37), HY = new Float32Array(37);
+(function () { let n = 0; for (let q = -3; q <= 3; q++) for (let r = -3; r <= 3; r++) { if (Math.abs(q + r) > 3) continue; HX[n] = HEXR * 1.5 * q * 1.04; HY[n] = HEXR * 1.7320508 * (r + q / 2) * 1.04; n++; } })();
+function hexP(ctx, c, x, y, R, sc) { for (let q = 0; q < 6; q++) { const a = q * 1.0472, px = x + Math.cos(a) * R * sc, py = y + Math.sin(a) * R * sc; q ? ctx.lineTo(SX(c, px, py), SY(c, px, py, 0)) : ctx.moveTo(SX(c, px, py), SY(c, px, py, 0)); } ctx.closePath(); }
+function torrentDraw(t, dt, ctx, o) {
+  const cam = PB.cam(o, o.h / 330, 0, 14), k = cam.k, vol = Math.floor(t / 4.6), u = t - vol * 4.6;
+  ctx.lineCap = 'round'; ctx.lineWidth = 1.4;
+  /* pass 1 + 2: hex outlines and progress fills */
+  ctx.strokeStyle = T.danger; ctx.fillStyle = T.danger;
+  for (let pass = 0; pass < 2; pass++) {
+    if (!pass) ctx.beginPath();
+    for (let i = 0; i < 9; i++) {
+      const idx = (vol * 11 + i * 5) % 37, x = HX[idx], y = HY[idx], p = cl((u - .2) / 1.5, 0, 1), post = u - 1.7;
+      if (u < .2 || post > .4) continue;
+      if (pass) { ctx.globalAlpha = .4 * (post > 0 ? 1 - post / .4 : p); ctx.beginPath(); hexP(ctx, cam, x, y, HEXR, .96 * (post > 0 ? 1 : EO(p))); ctx.fill(); ctx.beginPath(); const dr = HEXR * .55 * (post > 0 ? 1 : p); ell(ctx, cam, x, y, dr); ctx.globalAlpha = .9 * (post > 0 ? 1 - post / .4 : 1); ctx.fillStyle = T.danger; ctx.fill(); }
+      else hexP(ctx, cam, x, y, HEXR, .96);
+    }
+    if (!pass) { ctx.globalAlpha = .9; ctx.stroke(); }
+  }
+  ctx.globalAlpha = 1;
+  /* pass 3: projectiles, wiggle + rotation, vermilion body + white-hot core */
+  ctx.strokeStyle = T.danger; ctx.lineWidth = 3; ctx.beginPath();
+  for (let pass = 0; pass < 2; pass++) {
+    if (pass) { ctx.stroke(); ctx.strokeStyle = T.dangerCore; ctx.lineWidth = 1.2; ctx.beginPath(); }
+    for (let i = 0; i < 9; i++) {
+      const s = u - .7 - (i % 3) * .03; if (s < 0 || s > 1) continue; const idx = (vol * 11 + i * 5) % 37, s2 = Math.max(0, s - .07), wob = Math.sin(s * 14 + i) * 5 * (1 - s), wob2 = Math.sin(s2 * 14 + i) * 5 * (1 - s2);
+      const xw = HX[idx] - 26 * (1 - s) + wob, yw = HY[idx] + 26 * (1 - s) - wob, x2 = HX[idx] - 26 * (1 - s2) + wob2, y2 = HY[idx] + 26 * (1 - s2) - wob2, hx = SX(cam, xw, yw), hy = SY(cam, xw, yw, 560 * Math.pow(1 - s, 1.5));
+      ctx.moveTo(hx, hy); ctx.lineTo(SX(cam, x2, y2), SY(cam, x2, y2, 560 * Math.pow(1 - s2, 1.5)));
+      const a = s * 22 + i, L = 3.5; ctx.moveTo(hx - Math.cos(a) * L, hy - Math.sin(a) * L); ctx.lineTo(hx + Math.cos(a) * L, hy + Math.sin(a) * L); ctx.moveTo(hx - Math.sin(a) * L, hy + Math.cos(a) * L); ctx.lineTo(hx + Math.sin(a) * L, hy - Math.cos(a) * L);
+    }
+  }
+  ctx.stroke();
+  /* pass 4: explosion rings (white-hot run, then vermilion ring) */
+  for (let i = 0; i < 9; i++) {
+    const ti = u - 1.7 - (i % 3) * .03; if (ti < 0 || ti > .6) continue; const idx = (vol * 11 + i * 5) % 37, e = EO(ti / .3), f = 1 - ti / .6;
+    ctx.globalAlpha = f; ctx.lineWidth = 1.6; ctx.strokeStyle = T.danger; ctx.beginPath(); ell(ctx, cam, HX[idx], HY[idx], 6 + 12 * e); ctx.stroke();
+    ctx.strokeStyle = T.dangerCore; ctx.lineWidth = 1.2; ctx.beginPath(); ell(ctx, cam, HX[idx], HY[idx], 3 + 6 * e); ctx.stroke();
+    PB.stamp(ctx, T.danger, SX(cam, HX[idx], HY[idx]), SY(cam, HX[idx], HY[idx], 2), 20 * k, .5 * f);
+  }
+  ctx.globalAlpha = 1;
+  PB.player(ctx, cam, 0, 0, t);
+  PB.label(ctx, 'TORRENT PROJECTILE · ENEMY ARTILLERY', 14, 22, T.danger, 12);
+  PB.label(ctx, 'VOLLEY ' + (vol + 1) + ' · RED HEX · WIGGLE AND SPIN', 14, 40, T.dim, 10);
+}
+PB.stage('w2-saved-torrent', torrentDraw, { h: 340, loop: 13.8 });
 })();
