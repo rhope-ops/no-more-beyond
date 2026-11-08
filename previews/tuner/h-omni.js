@@ -146,7 +146,7 @@ function collapseHeads(box,key){let shut={};try{shut=JSON.parse(LS.get('shut')||
 function omniParamFilter(q){OMNI.navq=q;if(BYKEY[state.cur].sparse)filterRows()}
 
 /* ---------- selection: which stage shows ---------- */
-const frameHint=()=>'Live game. Click inside to play (` is the dev pause). Values apply at once; press Restart game for values read only at load.';
+const frameHint=()=>'Live game. Click inside to play (` is the dev pause). Values apply at once; press Restart for values read only at load.';
 function ensureCards(){if(OMNI.cards)return;const f=document.createElement('iframe');f.id='cf';f.title='Card Editor';f.src='cards/index.html';$('stage').appendChild(f);OMNI.cards=f}
 function omniSelect(it){const fr=usesFrame(it),sx=it.kind==='sfx',cd=it.kind==='cards';document.body.classList.toggle('cards-mode',cd);if(cd)ensureCards();if(OMNI.cards)OMNI.cards.hidden=!cd;$('cv').hidden=!!it.sparse||cd;document.querySelectorAll('.omni-ctl').forEach(e=>e.hidden=!fr);$('c-inspect').hidden=!(it.kind==='screen'||it.kind==='theme');
   if(fr){ensureFrame();OMNI.frame.hidden=false;if(it.screen&&it.screen!==OMNI.screen)goScreen(it.screen);$('hint').textContent=OMNI.inspect?'Inspect is on: click any element in the game to tune it.':frameHint()}else if(OMNI.frame){if(!OMNI.frame.hidden&&OMNI.loaded&&gev('state')==='play')gev('togglePause()');OMNI.frame.hidden=true;if(OMNI.inspect)setInspect(false)} // a hidden run pauses (no sound, no CPU)
