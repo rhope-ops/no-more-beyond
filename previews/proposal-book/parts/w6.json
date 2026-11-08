@@ -1,0 +1,140 @@
+{
+ "id": "w6",
+ "section": "terrain",
+ "biomes": [
+  {
+   "key": "VOLCANIC",
+   "name": "CINDER CALDERA",
+   "stage": "w6-volcanic",
+   "rationale": "A cooled crust of raised ash plates breaks apart from the middle band outward. A cool grey lattice of seams, ring segments and conduits shows underneath. Cinder cones become vent machines. The caldera wall is the enclosing ring. Ember stays a dim brown thread inside crust cracks only, and fades out as the crust peels, so no red appears except for danger.",
+   "stages": [
+    {
+     "t": "00:00",
+     "name": "INERT CALDERA",
+     "desc": "Full crust of dark ash plates with stepped edges. Four cinder cones. A few dim brown cracks. No machinery visible."
+    },
+    {
+     "t": "03:00",
+     "name": "HAIRLINE SEAMS",
+     "desc": "The first 8% of plates lift away. Faint hex seams show under the crust. Ember cracks reach full dim."
+    },
+    {
+     "t": "06:00",
+     "name": "CRUST SPLITS",
+     "desc": "A band at mid radius opens. The outer ring starts to show as thin double arcs. Ember threads fade as the crust thins."
+    },
+    {
+     "t": "09:00",
+     "name": "PLATES SURFACE",
+     "desc": "Half of the crust is gone. Cool grey conduits link the rings. Two cones reveal vent machines. The wall shows a seam line."
+    },
+    {
+     "t": "12:00",
+     "name": "RING SEGMENTS WAKE",
+     "desc": "Most plates are gone. All four ring machines show with plate panels. Pulse packets start to run along the arcs."
+    },
+    {
+     "t": "14:30",
+     "name": "LATTICE REVEALED",
+     "desc": "Only islands of crust remain. The full lattice, the central hex iris and the vents show. Up to 24 pulses run on the rings."
+    }
+   ],
+   "specs": {
+    "palette": "Crust plates #312E2B to #4F4A45 (L* 20 to 33), substrate #2F3338, machinery lines #58646E with highlights #7E8D99, ember #7A5642 at 0.55 alpha in cracks only, wall #3A3632 to #5A544E. Matches the Visual Tuner volcanic defaults but ember is dimmer and browner than the tuner #B2522C.",
+    "surface": "Hex plates (24 u) with seeded vertex jitter so edges are irregular and never repeat. Each plate has a peel threshold: random plus a bias toward the mid-radius band. A raised side face (2 px) gives relief with no implied wall. Small ash pits ride on plates.",
+    "machinery": "Substrate holds a hex seam grid, 4 segmented double-line rings (0.3, 0.55, 0.8, 0.965 of the arena radius), 12 dashed spokes, 4 vent machines under the cones and a 4-step hex iris at the centre. Each part has a reveal point from 0.22 to 0.8 of full strength.",
+    "ring_edge": "Caldera wall: a noisy 3-step stepped ridge outside radius 1.02, ash grey with a pale rim line. Beyond it, three darker jagged bedrock shelves. A machinery seam line shows inside the wall from about 9:00.",
+    "separation_from_enemies": "Ground and plates stay at L* 20 to 33. Substrate is L* about 21. Obsidian hulls (L* 4) with bone or violet rims read against both. Machinery is cool grey, low contrast, never bone or violet. No red or orange anywhere except the dim brown ember, which is gone by the last stage.",
+    "camera_zoom_interaction": "Zoom in (1.2): plate texture and ember cracks only, the lattice is too large to read. Zoom out (0.42): rings and spokes read as one machine. The same machinery strength also scales with zoom through GAME.terrain machZoom (0.5) and machRun (0.28), so reveal is the larger of clock and zoom."
+   },
+   "cost": {
+    "cached_layers": "6 stage layers (one per stage), baked one per frame, shared by all viewers of the stage",
+    "draw_passes": "2 layer blits during a crossfade (1 otherwise), up to 24 pulse stamps, 1 swarm pass, 1 HUD plate",
+    "animated_elements": "up to 24 pulse packets on ring arcs and spokes; nothing else moves",
+    "memory_estimate": "6 layers x w x h x 4 bytes x dpr^2; about 7 MB per stage at 900 x 380, dpr 1; 14 MB at dpr 2",
+    "est_ms": "0.8 ms average, measured headless (one-off bake frame up to about 12 ms, spread one layer per frame)"
+   },
+   "risks": "Six full-view layers cost memory on large screens. Mitigate by baking three layers (current, next, previous) and one layer per frame. In the game, layers become chunk bakes under the existing terrain chunk system. Peeling plates by clock means the crust looks different from the tuner at 15:00. The ember colour needs Tyler's eye so that it reads as heat but not as danger."
+  },
+  {
+   "key": "LUNAR",
+   "name": "IMPACT BASIN",
+   "stage": "w6-lunar",
+   "rationale": "Grey regolith sheets slip away in big hex slabs, as if the basin floor were shifting. Crater bowls turn out to be ring machines and the crater rim is the enclosing ring. This is the closest match to the approved Ashen Relic ground, so it is the lowest risk biome.",
+   "stages": [
+    {
+     "t": "00:00",
+     "name": "INERT BASIN",
+     "desc": "Cratered regolith slabs, scattered small craters, a raised rim ridge. Nothing artificial."
+    },
+    {
+     "t": "03:00",
+     "name": "FAINT PLATE GRID",
+     "desc": "A few slabs slip. A faint hex plate grid shows in the gaps. The craters still look natural."
+    },
+    {
+     "t": "06:00",
+     "name": "REGOLITH SLIPS",
+     "desc": "A mid-radius band of slabs is gone. Thin concentric arcs show in the dark floor beneath."
+    },
+    {
+     "t": "09:00",
+     "name": "CHANNELS OPEN",
+     "desc": "Half of the surface is gone. Conduits join the rings. The two largest craters show nested rings."
+    },
+    {
+     "t": "12:00",
+     "name": "CRATER RINGS TURN",
+     "desc": "All crater bowls show segmented ring machines with panels. Pulse packets run along them."
+    },
+    {
+     "t": "14:30",
+     "name": "BASIN MACHINE REVEALED",
+     "desc": "Islands of regolith remain. The full lattice, the central hex iris and the rim seam line show."
+    }
+   ],
+   "specs": {
+    "palette": "Regolith slabs #3A3C40 to #4E5155 (L* 25 to 34), substrate #2E3237, machinery lines #5B6773 with highlights #8695A2, rim ridge #45484C to #62666A. Neutral grey, no warm tint.",
+    "surface": "Larger hex slabs (30 u) with low vertex jitter, so edges read as fractured regolith. Small rimmed craters and rocks sit on slabs and vanish with them. Four big craters stay until late, then their bowls turn into ring machines.",
+    "machinery": "Same lattice grammar as volcanic with different placement: the four landmark craters hold nested rings and 8 spokes each (r 70, 52, 40, 30), plus the global rings, 12 spokes and centre iris. Rilles are not drawn, to keep the layer count at 6.",
+    "ring_edge": "Crater rim: noisy 3-step ejecta ridge with a pale rim line, then dark stepped shelves. Rim seam line from about 9:00.",
+    "separation_from_enemies": "Same bands as volcanic. Slabs L* 25 to 34, substrate L* about 21. Hulls (L* 4) with bone or violet rims separate at every stage. No warm hue, so no confusion with danger. Machinery has no bone or violet tint.",
+    "camera_zoom_interaction": "Zoom in: slab edges and small craters. Zoom out: crater rings and the global rings merge into one concentric machine. Reveal is the larger of clock and zoom, as in volcanic."
+   },
+   "cost": {
+    "cached_layers": "6 stage layers (one per stage), baked one per frame, shared by all viewers of the stage",
+    "draw_passes": "2 layer blits during a crossfade (1 otherwise), up to 24 pulse stamps, 1 swarm pass, 1 HUD plate",
+    "animated_elements": "up to 24 pulse packets on ring arcs and spokes; nothing else moves",
+    "memory_estimate": "About 7 MB per stage at 900 x 380, dpr 1; 14 MB at dpr 2",
+    "est_ms": "0.5 ms average, measured headless (one-off bake frame up to about 12 ms, spread one layer per frame)"
+   },
+   "risks": "Lunar and the current default ground are close, so the early stages must not look like a different game. Too many concentric rings may read as a target or as a shield. The grid is also uniform, so large flat views may look dull before 6:00."
+  }
+ ],
+ "open": [
+  {
+   "q": "How does reveal combine zoom and run progress?",
+   "options": [
+    "Larger of the two (as drafted, easy to read)",
+    "Product of the two (reveals only when zoomed out late in the run)",
+    "Zoom only for the faint grid, clock only for the rings"
+   ]
+  },
+  {
+   "q": "How much of the crust or regolith should remain at 14:30?",
+   "options": [
+    "About 5% islands (as drafted)",
+    "None, a clean lattice",
+    "About 30%, so the world still looks natural"
+   ]
+  },
+  {
+   "q": "Should ember in volcanic cracks pulse with the machinery?",
+   "options": [
+    "No, it stays static and fades (as drafted)",
+    "Yes, a very slow breathing glow",
+    "No ember at all, to keep the red rule absolute"
+   ]
+  }
+ ]
+}
