@@ -17,7 +17,7 @@ const wob = a => 1 + .04 * Math.sin(3 * a + 1) + .025 * Math.sin(7 * a + 2) + .0
 
 const BIO = {
   v: { key: 'v', low: '#312e2b', high: '#4f4a45', sub: '#2f3338', rimLo: '#3a3632', rimHi: '#5a544e', shelf: ['#1d1b1a', '#161514', '#0f0e0e'],
-       ember: '#8a5f47', mach: '#58646e', machHi: '#7e8d99', hexS: 24, jit: 5 },
+       ember: PB.mix('#8a5f47', '#3a3632', .5), mach: '#58646e', machHi: '#7e8d99', hexS: 24, jit: 5 },
   l: { key: 'l', low: '#3a3c40', high: '#4e5155', sub: '#2e3237', rimLo: '#45484c', rimHi: '#62666a', shelf: ['#1b1c1e', '#141517', '#0e0f10'],
        ember: null, mach: '#5b6773', machHi: '#8695a2', hexS: 30, jit: 3 }
 };
@@ -107,13 +107,13 @@ function paintLayer(g, o, b, idx) {
     if (p.th <= d) continue;
     g.fillStyle = '#17181a'; g.beginPath(); pathPoly(g, c, p.pts, true, 2.2); g.fill();
     g.fillStyle = PB.mix(lo, hi, .15 + p.sh * .7); g.beginPath(); pathPoly(g, c, p.pts, true); g.fill();
-    g.strokeStyle = 'rgba(14,14,15,.8)'; g.lineWidth = 1; g.stroke();
+    g.strokeStyle = 'rgba(14,16,19,.85)'; g.lineWidth = 1; g.stroke();
   }
   if (b.ember) {   // dim desaturated ember deep in cracks between neighbouring plates, only while crust still covers
     const e = clamp(1 - d * 1.05, 0, 1) * clamp(d * 9 + .35, 0, 1);
     if (e > .02) {
-      g.strokeStyle = PB.rgba(b.ember, .8 * e); g.lineWidth = 1.4; g.beginPath();
-      for (const p of geom.plates) if (p.th > d) for (let k = 0; k < 6; k++) { const a = p.pts[k], z = p.pts[(k + 1) % 6]; if (hash(a[0] + z[0], a[1] + z[1], 8) < .2) pathPoly(g, c, [a, z], false) }
+      g.strokeStyle = PB.rgba(b.ember, .35 * e); g.lineWidth = 1.2; g.beginPath();
+      for (const p of geom.plates) if (p.th > d) for (let k = 0; k < 6; k++) { const a = p.pts[k], z = p.pts[(k + 1) % 6]; if (hash(a[0] + z[0], a[1] + z[1], 8) < .035) pathPoly(g, c, [a, z], false) }
       g.stroke();
     }
   }
