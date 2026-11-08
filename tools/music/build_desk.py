@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Build the Music Desk previewer and a compact publish folder for it.
+"""Build the Music Studio previewer (artifact "NMB Music Studio", formerly the Music Desk) and a compact publish folder for it.
 
   python3 tools/music/build_desk.py [--out .venv/desk]
 
-The page inlines the game's own music modules (digest, config, engine, session) and the SFX A/B module, so the desk
-plays music with the game's engine and rules. An artifact version holds at most 511 files and 256 MiB, so the desk does not
+The page inlines the game's own music modules (digest, config, engine, session), so the studio plays music with the
+game's engine and rules. Sound effects are not on the studio: they live in audio/sfx/ (samples.json + Opus files) for the
+Omniversal Tuner. An artifact version holds at most 511 files and 256 MiB, so the desk does not
 publish the game's 8-bar section files: for each track it joins sections into two audition sections per layer take
 (boss: approach + fight; other tracks: one joined section per take), re-encodes them as Ogg Opus at 56 kbps (the game keeps 96 kbps) with short names under OUT/a/<n>/, and writes desk manifests to
 OUT/m/. The game's files and manifests are untouched. Publish OUT with the Artifact tool's `root` and the printed list.
@@ -49,10 +50,10 @@ CATALOG = {'tracks': [
      'versions': [v('claude-r1', 'draft', 'data/music/ergosphere.claude-r1.json', 'First draft (kept; r2 deleted).', 'r1')]},
     {'id': 'indivisible', 'parts': ['Approach (held)', 'Call', 'March', 'Charge', 'Siege', 'Climax'], 'title': 'Indivisible', 'group': 'Boss', 'role': 'boss', 'author': 'Claude', 'sectionNames': ['Approach (held)', 'Fight'],
      'versions': [v('claude-r3', 'draft', 'data/music/indivisible.claude-r3.json', 'Rebuilt from scratch as a war-like call to power. One theme only (a brass call on D-A-D), no counter-motifs; war drums, martial snare, galloping strings, male chant holding long notes. 140 BPM, D minor. Approach kept.', 'r3')]},
-    {'id': 'no-more-beyond', 'parts': ['Reach', 'Turn', 'Return'], 'title': 'No More Beyond', 'group': 'Start screen', 'role': 'menu', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r2', 'draft', 'data/music/no-more-beyond.claude-r2.json', 'Darker: E minor with a flat-five shadow and an unresolved ending chord, a low swell every 8 bars, softer and lower stars. 84 BPM, 68.6 s loop.', 'r2')]},
     {'id': 'the-long-fall', 'parts': ['Fall', 'Fall', 'Fall'], 'title': 'The Long Fall', 'group': 'Start screen', 'role': 'menu', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r1', 'draft', 'data/music/the-long-fall.claude-r1.json', 'Second start-screen option: falling, dreaming, staring into the abyss. 70 BPM, D minor, 82 s loop, not dynamic. The bass only falls (D C Bb A G F Eb, then A back to D); felt piano drifts down each chord; choir "oo" and dark pad; a very quiet endless falling tone.', 'r1')]},
+     'versions': [v('claude-r1', 'in game', 'data/music/the-long-fall.published.json', 'Start-screen theme from Nov 8 (Tyler). Also plays on the run-end screen: falling, dreaming, staring into the abyss. 70 BPM, D minor, 82 s loop, not dynamic. The bass only falls (D C Bb A G F Eb, then A back to D); felt piano drifts down each chord; choir "oo" and dark pad; a very quiet endless falling tone.', 'r1')]},
+    {'id': 'no-more-beyond', 'parts': ['Reach', 'Turn', 'Return'], 'title': 'No More Beyond', 'group': 'Start screen', 'role': 'menu', 'author': 'Claude', 'sectionNames': ['Full loop'],
+     'versions': [v('claude-r2', 'former', 'data/music/no-more-beyond.claude-r2.json', 'Start-screen theme Nov 3 to Nov 8; replaced by The Long Fall. Darker: E minor with a flat-five shadow and an unresolved ending chord, a low swell every 8 bars, softer and lower stars. 84 BPM, 68.6 s loop.', 'r2')]},
 ]}
 
 
@@ -154,20 +155,9 @@ def main():
                 dest.write_text(json.dumps(dm, separators=(',', ':')))
                 print(tr['id'], len(list((out / 'a' / code).glob('*.ogg'))), 'files', flush=True)
             ver['manifest'] = f"m/{tr['id']}.{ver['revision']}.json"
-    # SFX samples with short names
-    sfx = json.loads((ROOT / 'audio/sfx/samples.json').read_text())
-    (out / 's').mkdir(exist_ok=True)
-    for k, x in sfx.items():
-        shutil.copy(ROOT / 'audio/sfx' / x['file'], out / 's' / f'{k}.ogg')
-        x['file'] = f'{k}.ogg'
-    (out / 's/samples.json').write_text(json.dumps(sfx))
+    shutil.rmtree(out / 's', ignore_errors=True)  # SFX samples left over from the Music Desk
     engine = '\n'.join(module(p) for p in ['music/digest.mjs', 'music/config.mjs', 'music/engine.mjs', 'music/session.mjs'])
     page = (DESK / 'desk.template.html').read_text(encoding='utf-8')
-    sfxblock = re.search(r"  sfx:\{base:'audio/sfx/',.*?namFullSize:\d+\},", (ROOT / 'catalog.js').read_text(encoding='utf-8'), re.S).group(0)
-    shim = ("var audioCtx=null,sound=true,state='menu',meta={settings:{effectsVolume:.8}};"
-            "var NMBLoad={track:(id,label,p)=>p,after:f=>Promise.resolve().then(f)};"  # the game's load bar (index.html); the Desk has none
-            "var GAME={" + sfxblock.replace("base:'audio/sfx/'", "base:'s/'").replace("ui:true", "ui:false") + "};\n")
-    page = page.replace('/*SFX_GAME*/', shim + (ROOT / 'system-sfx.js').read_text(encoding='utf-8'))
     page = page.replace('/*ENGINE*/', engine).replace('/*CATALOG*/', json.dumps(cat))
     (DESK / 'index.html').write_text(page, encoding='utf-8')
     files = sorted(str(p.relative_to(out)) for p in out.rglob('*') if p.is_file() and p.suffix in ('.ogg', '.json'))

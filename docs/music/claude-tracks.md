@@ -66,7 +66,9 @@ Limits: the reference line is a non-ML extraction of a dense mix (Demucs weights
 
 Perihelion grows 3.9 dB from start to peak; the shipped tracks stay within 0.1 dB across those states.
 
-## Music Desk (previewer)
+## Music Studio (previewer; was Music Desk)
+**Nov 8:** renamed Music Studio and rebuilt in Tactical Neon: library on the left (click a track; notes count per track), transport with version chips, part buttons (keys 1–8) and A/B swap (X), mixer rows (solo, mute, WAV, takes, Keep/Change/Cut with a coloured edge, note), game state on the right. Keys: Space play/stop, ↑↓ track, ←→ version, Esc clear solo and mutes. The SFX tab is gone: sound effects belong to the Omniversal Tuner and stay in `audio/sfx/` (`samples.json` + Opus files). Current artifact: CLAUDE.md. The notes below describe the earlier Desk.
+
 Artifact: https://claude.ai/artifact/2UsQzBsG9CBVwagBC6rxjT. Source `previews/claude-audio/desk.template.html`; `python3 tools/music/build_desk.py` inlines the game's music modules and writes `index.html` plus the publish file list (`.opus` must be published with contentType `audio/ogg`, in batches under 255 files).
 - Song and version pickers, compare-and-switch (A ⇄ B keeps the position and game state), section jumps.
 - Simulator: aggression, run time, health, elites, Chrono, OVR, pause, card screen, kill burst, elite spawn; boss controls for boss scores. Presets.

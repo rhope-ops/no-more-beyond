@@ -12,7 +12,7 @@ Write chat replies, summaries, PR descriptions and handoff notes for Tyler in AS
 - Visual Tuner and the approved references (`previews/art-style.html`, the Xenoform Relic card): match them, don't reinterpret.
 
 ## Artifacts (claude.ai; Claude only)
-Card Editor https://claude.ai/artifact/JkGapn3T6BUoDoqzxrJjzn (db `cards`) · Visual Tuner https://claude.ai/artifact/W4qK4BGnFxVDbQLPajvQaj (db `items`) · Music Desk https://claude.ai/artifact/EaZyg5t7sNsiAr4jSeeWBV · Game https://claude.ai/artifact/5SYtKy7zodWE1Kc9jdKRMx · Node Previewer https://claude.ai/artifact/NGzBxqkgAiwQsjdjpx1Cqn. Older `claude.ai/code/artifact/<uuid>` links name the same artifacts.
+Card Editor https://claude.ai/artifact/JkGapn3T6BUoDoqzxrJjzn (db `cards`) · Visual Tuner https://claude.ai/artifact/W4qK4BGnFxVDbQLPajvQaj (db `items`) · Music Studio https://claude.ai/artifact/EaZyg5t7sNsiAr4jSeeWBV (formerly Music Desk; music only) · Game https://claude.ai/artifact/5SYtKy7zodWE1Kc9jdKRMx · Node Previewer https://claude.ai/artifact/NGzBxqkgAiwQsjdjpx1Cqn. Older `claude.ai/code/artifact/<uuid>` links name the same artifacts.
 
 ## Procedures (skills; in claude.ai, read the file)
 - "sync cards" → `.claude/skills/sync-cards/SKILL.md`

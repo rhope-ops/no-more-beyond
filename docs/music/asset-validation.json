@@ -19,6 +19,7 @@
     "roche-limit.claude-r3.json",
     "syzygy.claude-r1.json",
     "the-long-fall.claude-r1.json",
+    "the-long-fall.published.json",
     "tidal-lock.claude-r3.json"
   ],
   "method": "SHA-256, exact byte count, complete decode; exact frames for FLAC, within 3 ms (engine tolerance) for Opus",
