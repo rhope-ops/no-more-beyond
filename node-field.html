@@ -63,6 +63,10 @@ button:disabled{opacity:.4;cursor:default;--edge:var(--line);--bgc:transparent;b
 .legend span{display:flex;gap:7px;align-items:center;white-space:nowrap}
 kbd{font:600 10px/1 var(--font);letter-spacing:.1em;border:1px solid var(--line-hi);padding:3px 5px;color:var(--text);min-width:20px;text-align:center}
 .tools{right:max(28px,env(safe-area-inset-right,0px));bottom:22px;display:flex;gap:6px}
+.wtog{left:max(28px,env(safe-area-inset-left,0px));top:132px;display:flex;flex-wrap:wrap;gap:5px;max-width:300px}
+.wtog button{padding:6px 8px;font-size:10.5px;letter-spacing:.14em}
+.wtog button[aria-pressed="false"]{color:var(--faint);border-color:var(--line);text-decoration:line-through}
+@media (max-width:980px){.wtog{top:auto;bottom:calc(38% + 84px);max-width:none;right:16px}}
 .tools button{padding:7px 10px;font-size:11px}
 .toast{left:50%;top:22px;transform:translateX(-50%);font-size:11px;letter-spacing:.22em;color:var(--dim);white-space:nowrap}
 @media (max-width:980px){
@@ -122,6 +126,7 @@ td b{letter-spacing:.08em;text-transform:uppercase;color:var(--text);font-weight
   <div class="chrome legend" aria-hidden="true">
     <span><kbd>CLICK</kbd>Inspect</span><span><kbd>2× CLICK</kbd>Integrate path</span><span><kbd>WHEEL</kbd>Zoom</span><span><kbd>F</kbd>Fit</span>
   </div>
+  <div class="chrome wtog" id="wtog" role="group" aria-label="Weapons in the queue"></div>
   <div class="chrome tools"><button id="snd" type="button" aria-pressed="true">Sound on</button><button id="fit" type="button">Fit</button></div>
   <div class="chrome toast" id="toast" aria-hidden="true"></div>
   <div class="armory" id="armory" hidden role="dialog" aria-modal="true" aria-labelledby="armTitle">
@@ -139,7 +144,7 @@ td b{letter-spacing:.08em;text-transform:uppercase;color:var(--text);font-weight
   <section class="notes">
     <div class="note"><h3>The screen</h3>
       <p>The arena in the middle is the game itself: the player, the enemies, the HUD ring and the skill bar are drawn by the game's own art and HUD code (catalog.js, neon-art.js, hud-ring.js), and the NAM, CLR and SLC effects are ported from the game's weapon files. VIT, NVN, NVN costs, SLC charges, cooldowns and the OVR arc follow the owned nodes.</p>
-      <p>Weapons that are off cooldown wait in a queue. One is picked at random; the enemy family it counters (design §11) rushes in as a small, weak group, and the weapon fires early enough to land on it. SLC carries the player into the group, and the arena follows the player there: the floor is a window over endless ground. DAB and OVR join the queue once their roots are integrated.</p>
+      <p>Weapons that are off cooldown wait in a queue. One is picked at random; the enemy family it counters (design §11) rushes in as a small, weak pack (2-3 pack types per weapon, mixed families, staggered arrivals), and the weapon fires early enough to land on it. Lancers shoot red rounds: SLC waits until they are about to land, then slices into the shooters. Torrents barrage the player from the rim: SWP's counter-missiles cancel three sites (amber, then green), the player steps to a safe cell, then the salvo answers. For OVR an elite telegraphs a red ground lane and the player steps out of it. SLC, NAM and SWP open with Chrono, the game's aim slowdown. The weapon buttons under the title take a weapon out of the queue. SLC carries the player into the group, and the arena follows the player there: the floor is a window over endless ground. DAB and OVR join the queue once their roots are integrated.</p>
       <p>The sky: a background galaxy turns behind the arena; the node field sits on near-black space; Westerlund 1 (lower right) is placed from its catalogued members, with Wd1-243 drawn as it is now, a white A3 hypergiant (~8,500 K) in its cool phase.</p>
       <p>Nodes are stars: dim points until integrated, then four-pointed and lit in their tree's colour. Lines join them like a star chart. Only the first node of each tree carries a name; hover or select any node for the rest.</p></div>
     <div class="note"><h3>Moving around</h3>
@@ -448,7 +453,7 @@ const HUD_ENV={
  roundElapsed:()=>30,neonUI:()=>1,cameraZoom:1, // the previewer scales player and ring together
 mouse:{x:0,y:0},mouseWorld:()=>({x:hv.aimX,y:hv.aimY}),
  hasWeapon:k=>CARRIED.includes(k),nvnUsable:k=>hp.nvn+1e-8>=weaponCost(k),nvnCost:k=>weaponCost(k),
- nvnCooldown:k=>k==='SLC'?(P.slc>0?0:P.slcRe):cd[k]||0,dockNames:['SWP','SLC','NAM','DRN','CLR'],get dockMaximum(){return[ENC.SWP.cd,hp.dashCooldown,ENC.NAM.cd,ENC.DRN.cd,ENC.CLR.cd]},autoEnabled:()=>false,
+ nvnCooldown:k=>k==='SLC'?(P.slc>0?0:P.slcRe):cd[k]||0,dockNames:['SWP','SLC','NAM','DRN','CLR'],get dockMaximum(){return[ENC_CD.SWP,hp.dashCooldown,ENC_CD.NAM,ENC_CD.DRN,ENC_CD.CLR]},autoEnabled:()=>false,
  sfx:()=>null,get innerWidth(){return HUD_W},get innerHeight(){return HUD_H},get devicePixelRatio(){return hudDPR},
  requestAnimationFrame:f=>{hudFrame=f;return 1},
  document:{createElement:t=>{const c=document.createElement(t);if(t==='canvas'&&!hudCanvas&&hudWant){hudCanvas=c;hudWant=false;}return c},body:{append(){}}},
@@ -474,83 +479,169 @@ async function loadHud(){
 }
 function hudNotice(t,s){try{HUD&&HUD.notice(t,s,'level');}catch(e){}}
 
-// ================= Idle combat (bounded pools): a cooldown queue of weapons, each shown against the family it counters =================
-// Weapons off cooldown wait in a ready queue. When the last weapon's effects are over, one is picked at random from the queue; its counter
-// family (design.md §11 "Families" table) spawns as a small low-HP group, walks into position, and the weapon fires once the group is there.
-const ENEMY_MAX=26,ROUND_MAX=160,FX_MAX=96,SHARD_MAX=120,MISSILE_MAX=48;
-const enemies=[],rounds=[],fxs=[],shards=[],missiles=[];let ovr=0,stream=null,eid=0,kills=0;
+// ================= Idle combat (bounded pools): a cooldown queue of weapons, each shown against the packs it counters =================
+// Weapons off cooldown (and switched on in the toggle row) wait in a ready queue. When the last weapon's effects are over, one is picked at
+// random; one of its 2-3 pack types (design.md §11 counters) spawns with staggered, jittered arrivals and mixed families, and the weapon fires
+// so its effect lands on the pack. SLC, NAM and SWP open with Chrono (the game's aim slowdown, GAME.shared.chrono.scale) for a moment.
+const ENEMY_MAX=30,ROUND_MAX=160,FX_MAX=110,SHARD_MAX=120,MISSILE_MAX=48,HOSTILE_MAX=60,CELL_MAX=16;
+const enemies=[],rounds=[],fxs=[],shards=[],missiles=[],hostiles=[],cells=[],lanes=[];let ovr=0,stream=null,eid=0,kills=0;
 const P={vit:100,vmax:100,nvn:40,nmax:100,phase:0,wind:0,hurt:0,ovrCd:0,slc:1,slcRe:0};
-const pl={x:0,y:0,wait:0};            // the player: at the centre, except while SLC carries it out and it walks back
-const WALK=230;                       // preview walk speed back to the centre (ground units/s)
+const pl={x:0,y:0,wait:0,inv:0,move:null}; // the player: at the floor's centre, except while SLC carries it or it steps out of danger
+const WALK=230;                       // preview walk speed (ground units/s)
 const atlas=[],giantAtlas=[];let atlasOK=false;
 const WEAPONS=['BMR','CLR','DAB','SLC','SWP','NAM','DRN','OVR'];
+const ON={};for(const w of WEAPONS)ON[w]=true;      // weapon toggles
 const enhanced=w=>rankOf(w+'.root')>0;
 const SPAWN=ARENA+30;                 // ground units: spawn ring just outside the rim
-// Previewer-only art ids for families the game has no probe id for yet (GAME.art.families maps 6 to Hierarch and 7 to Torrent; 8 is added at boot).
-const FAM={shiver:0,scythe:1,rampart:2,lancer:4,vector:5,hierarch:6,torrent:7,monolith:8};
-const EXTRA_PROBES=[{id:6,radius:9,speed:70},{id:7,radius:8,speed:80},{id:8,radius:14,speed:40}];
-// Encounter per weapon, at the game's weapon sizes. cd: preview cooldown (s, not game values). fam: counter families (one per encounter).
-// SLC (repositioning), DAB and OVR have no counter row in §11: SLC cuts into a Scythe knot, DAB clears a Shiver column, OVR slows a Vector rush for BMR.
-// n: group size; form: cluster | line | ring. Enemies never stop (Tyler, Nov 8): each weapon fires early by tau seconds (its delay to impact:
-// CLR charge, SWP fall, NAM flight + fuse, SLC telegraph) so the effect lands when the group's centre is `at` ground units from the player.
-const ENEMY_SPEED=1.15; // x the game's probe speed (was 0.72)
-const ENC={
- BMR:{cd:2.5,fam:['shiver'],n:4,form:'cluster',spread:40,at:300,tau:0,hp:14},
- CLR:{cd:5,fam:['rampart','monolith'],n:4,form:'cluster',spread:26,at:230,tau:.9,hp:10},
- DAB:{cd:9,fam:['shiver'],n:6,form:'line',spread:40,at:200,tau:0,hp:10},
- SLC:{cd:4,fam:['scythe'],n:3,form:'cluster',spread:30,at:200,tau:.35,hp:10},
- SWP:{cd:7,fam:['lancer','torrent'],n:5,form:'cluster',spread:60,at:240,tau:.75,hp:10},
- NAM:{cd:8,fam:['hierarch'],n:6,form:'cluster',spread:40,at:190,tau:2.05,hp:10},
- DRN:{cd:9,fam:['scythe','vector'],n:5,form:'ring',spread:0,at:300,tau:0,hp:.8},  // the turning perimeter only brushes each enemy for ~0.1 s
- OVR:{cd:8,fam:['vector'],n:5,form:'ring',spread:0,at:400,tau:0,hp:9}   // Vectors are fast: OVR starts at the rim, one BMR round each
+const ENEMY_SPEED=1.15;               // x the game's probe speed
+// Previewer-only art ids for families the game has no probe id for yet (GAME.art.families maps 6 to Hierarch and 7 to Torrent; 8 and 9 are added at boot).
+const FAM={shiver:0,scythe:1,rampart:2,lancer:4,vector:5,hierarch:6,torrent:7,monolith:8,stalker:9};
+const EXTRA_PROBES=[{id:6,radius:9,speed:70},{id:7,radius:8,speed:80},{id:8,radius:14,speed:40},{id:9,radius:7,speed:120}];
+const HOST={speed:300,burst:3,gap:.12,every:3,dmg:6};   // Lancer bursts: 3 rounds 0.12 s apart every 3 s (D40c); speed and damage are preview values
+const rnd=()=>Math.random(),choose=a=>a[Math.floor(rnd()*a.length)],jit=(v,k)=>v*(1-k+2*k*rnd());
+// ---- pack builders: each returns {spawns:[{fam,a,r,lat,delay,hp,beh,hold,elite}], at, tau, kind}. a: spawn angle, r: radius past the spawn ring,
+// lat: sideways offset. beh: rush (wobbles in), weave (Scythe bursts), orbit (Vector circling in), dash (Stalker), hold (ranged: keeps its distance).
+function SP(fam,a,o={}){return{fam,a,r:o.r||0,lat:o.lat||0,delay:o.delay||0,hp:o.hp||10,beh:o.beh||(fam==='scythe'?'weave':fam==='vector'?'orbit':fam==='stalker'?'dash':'rush'),hold:o.hold||0,elite:o.elite,snipe:o.snipe};}
+function arcOf(n,a,span,fam,o={}){const out=[];for(let i=0;i<n;i++){const u=n>1?i/(n-1)-.5:0;out.push(S(typeof fam==='function'?fam(i):fam,a+u*span+(rnd()-.5)*span*.25,{...o,r:(o.r||0)+rnd()*40,delay:(o.delay||0)+rnd()*.7}));}return out;}
+const PACKS={
+ BMR:[()=>{const a=rnd()*6.283;return{spawns:arcOf(5+Math.floor(rnd()*3),a,rad(70),'shiver',{hp:14}),at:300};},
+      ()=>{const a=rnd()*6.283,b=a+rad(jit(70,.3));return{spawns:[...arcOf(3,a,rad(30),'shiver',{hp:14}),...arcOf(2,b,rad(20),'scythe',{hp:14,delay:.4})],at:300};},
+      ()=>{const a=rnd()*6.283;return{spawns:[...arcOf(3,a,rad(40),'shiver',{hp:14}),SP('vector',a+rad(60),{hp:14,delay:.3}),SP('vector',a-rad(60),{hp:14,delay:.6})],at:320};}],
+ CLR:[()=>{const a=rnd()*6.283;return{spawns:arcOf(4,a,rad(22),'rampart',{beh:'march'}),at:230,tau:.9};},
+      ()=>{const a=rnd()*6.283;return{spawns:[SP('monolith',a,{beh:'march'}),SP('rampart',a+rad(8),{r:50,beh:'march'}),SP('rampart',a-rad(8),{r:50,beh:'march'}),SP('shiver',a+rad(4),{r:95,beh:'march'}),SP('shiver',a-rad(5),{r:110,beh:'march'})],at:230,tau:.9};},
+      ()=>{const a=rnd()*6.283;return{spawns:arcOf(5,a,rad(24),i=>i%2?'scythe':'rampart',{beh:'march'}),at:230,tau:.9};}],
+ DAB:[()=>{const a=rnd()*6.283,n=6;return{spawns:Array.from({length:n},(_,i)=>SP('shiver',a,{r:i*42,lat:(rnd()-.5)*14,beh:'march'})),at:200};},
+      ()=>{const a=rnd()*6.283,n=7;return{spawns:Array.from({length:n},(_,i)=>S(i%3===2?'scythe':'shiver',a,{r:i*36,lat:Math.sin(i*1.3)*24,beh:'march'})),at:200};},
+      ()=>{const a=rnd()*6.283,n=8;return{spawns:Array.from({length:n},(_,i)=>S(i<2?'rampart':'shiver',a,{r:Math.floor(i/2)*55+rnd()*20,lat:(i%2?1:-1)*(10+Math.floor(i/2)*9),beh:'march'})),at:200};}],
+ SLC:[()=>{const a=rnd()*6.283,n=3+Math.floor(rnd()*2);return{spawns:arcOf(n,a,rad(22),'lancer',{beh:'hold',hold:jit(250,.08)}),kind:'dodge'};},
+      ()=>{const a=rnd()*6.283;return{spawns:[...arcOf(3,a,rad(18),'lancer',{beh:'hold',hold:260}),SP('shiver',a,{r:-20,lat:-8,beh:'escort',hold:150}),SP('shiver',a,{r:-10,lat:9,beh:'escort',hold:165})],kind:'dodge'};},
+      ()=>{const a=rnd()*6.283;return{spawns:[...arcOf(2,a,rad(16),'lancer',{beh:'hold',hold:245}),SP('stalker',a+rad(11),{beh:'hold',hold:232,delay:.3}),SP('stalker',a-rad(11),{beh:'hold',hold:232,delay:.5})],kind:'dodge'};}],
+ SWP:[()=>barragePack(1),()=>barragePack(2),
+      ()=>{const a=rnd()*6.283;return{spawns:[...arcOf(4,a,rad(30),'lancer',{beh:'hold',hold:330}),...arcOf(2,a,rad(14),'torrent',{beh:'hold',hold:380,r:30})],at:0,kind:'battery'};}],
+ NAM:[()=>{const a=rnd()*6.283;return{spawns:[SP('hierarch',a,{beh:'march'}),...arcOf(5,a,rad(16),'shiver',{beh:'march',r:20})],at:190,tau:2.05};},
+      ()=>{const a=rnd()*6.283,b=a+rad(jit(40,.2));return{spawns:[SP('hierarch',(a+b)/2,{beh:'march',r:30}),...arcOf(3,a,rad(10),'shiver',{beh:'march'}),...arcOf(3,b,rad(10),'scythe',{beh:'march'})],at:190,tau:2.05};},
+      ()=>{const a=rnd()*6.283;return{spawns:arcOf(8,a,rad(24),i=>i%3?'shiver':'scythe',{beh:'march',r:10}),at:190,tau:2.05};}],
+ DRN:[()=>{const a=rnd()*6.283;return{spawns:[...Array.from({length:5},(_,i)=>S(rnd()<.5?'scythe':'vector',a+i*1.257+(rnd()-.5)*.4,{hp:.8,delay:rnd()*.6})),...stragglers(3)],at:300};},
+      ()=>{const a=rnd()*6.283;return{spawns:[...Array.from({length:4},(_,i)=>SP('vector',a+i*1.571,{hp:.8,delay:i*.2})),...stragglers(2)],at:300};},
+      ()=>{const a=rnd()*6.283;return{spawns:[...arcOf(3,a,rad(26),'scythe',{hp:.8}),...arcOf(3,a+Math.PI,rad(26),'scythe',{hp:.8}),...stragglers(2)],at:300};}],
+ OVR:[()=>{const a=rnd()*6.283;return{spawns:[SP('lancer',a,{elite:1,hp:40,beh:'hold',hold:300}),...Array.from({length:3},(_,i)=>SP('vector',a+rad(70)*(i-1),{hp:9,delay:.3+i*.2}))],kind:'lane'};},
+      ()=>{const a=rnd()*6.283;return{spawns:[SP('lancer',a,{elite:1,hp:40,beh:'hold',hold:300}),...arcOf(3,a+rad(90),rad(40),'scythe',{hp:9,delay:.4})],kind:'lane'};}]
 };
+// DRN stragglers: ranged units that hang back for the passive sniper (§11: Lancers are countered by DRN passive within its reach)
+function stragglers(n){const a=rnd()*6.283;return Array.from({length:n},(_,i)=>SP('lancer',a+i*2.1,{beh:'hold',hold:jit(350,.08),snipe:1,delay:.4+i*.3}));}
+// SWP barrage pack: Torrents scatter along the rim in 1 or 2 sectors. One strike site each; the counter-missile pool (3) cancels 3,
+// and 3-5 more sites always land (Tyler, Nov 8), so the player must step to a cancelled (green) cell or out of the pattern.
+const COUNTER_POOL=3;
+function barragePack(sectors){const extra=3+Math.floor(rnd()*3),n=COUNTER_POOL+extra,a=rnd()*6.283,out=[];
+ for(let i=0;i<n;i++){const sec=sectors>1&&i%2?a+rad(jit(120,.2)):a;out.push(SP('torrent',sec+(rnd()-.5)*rad(sectors>1?36:54),{beh:'hold',hold:jit(370,.04),delay:rnd()*.9}));}
+ return{spawns:out,kind:'barrage'};}
+const ENC_CD={BMR:2.5,CLR:5,DAB:9,SLC:4,SWP:7,NAM:8,DRN:9,OVR:8};  // preview cooldowns (s), not game values
 const cd={};for(const w of WEAPONS)cd[w]=0;
-let enc=null,encGap=.6,lastW='';
+let enc=null,encGap=.6,lastW='',chrono=null,chronoLook=0,rejoin=null;
+const CHRONO_W=new Set(['SLC','NAM','SWP']),CHRONO_AIM=.35;  // real seconds of aim; the world runs at GAME.shared.chrono.scale meanwhile
 const BUSY_FX=new Set(['nam','namFly','decoy','dabsweep']);
-function rnd(){return Math.random();}
-const avail=w=>((w!=='OVR'&&w!=='DAB')||rankOf(w+'.root')>0)&&(w!=='SLC'||P.slc>=1);
+const avail=w=>ON[w]&&((w!=='OVR'&&w!=='DAB')||rankOf(w+'.root')>0)&&(w!=='SLC'||P.slc>=1);
 const readyQueue=()=>WEAPONS.filter(w=>avail(w)&&cd[w]<=0);
 function probeDef(type){return GAME.probes.find(p=>p.id===type)||EXTRA_PROBES.find(p=>p.id===type)||GAME.probes[0];}
-function spawnAt(type,x,y,hp,hold){if(enemies.length>=ENEMY_MAX)return null;const def=probeDef(type);
- const e={id:eid++,type,x,y,hp,sp:def.speed*ENEMY_SPEED*(.95+rnd()*.1),r:def.radius,hit:0,born:0,hold};enemies.push(e);return e;}
+function spawnAt(sp){if(enemies.length>=ENEMY_MAX)return null;const type=FAM[sp.fam],def=probeDef(type),a=sp.a,r=SPAWN+sp.r;
+ const e={id:eid++,type,x:pl.x+Math.cos(a)*r-Math.sin(a)*sp.lat,y:pl.y+Math.sin(a)*r+Math.cos(a)*sp.lat,hp:sp.hp,sp:def.speed*ENEMY_SPEED*(.92+rnd()*.16),r:def.radius*(sp.elite?GAME.elites.scale:1),
+  hit:0,born:0,beh:sp.beh,hold:sp.hold,elite:sp.elite,snipe:sp.snipe,ph:rnd()*6.283,dir:rnd()<.5?1:-1,fire:1+rnd()*1.5,burst:0};enemies.push(e);return e;}
 function startEncounter(){
- const q=readyQueue();if(!q.length)return;const pool=q.length>1?q.filter(w=>w!==lastW):q,w=pool[Math.floor(rnd()*pool.length)];lastW=w;
- const E=ENC[w],fam=E.fam[Math.floor(rnd()*E.fam.length)],type=FAM[fam],a=rnd()*6.283,ids=[];
- const n=fam==='monolith'?2:E.n; // Monoliths are large: two make a readable wall
- for(let i=0;i<n;i++){let x,y;
-  if(E.form==='ring'){const b=a+i/n*6.283;x=Math.cos(b)*SPAWN;y=Math.sin(b)*SPAWN;}
-  else if(E.form==='line'){const r=SPAWN+i*E.spread;x=Math.cos(a)*r;y=Math.sin(a)*r;}
-  else{const b=i/n*6.283+rnd(),r=i?E.spread*(.55+.45*rnd()):0;x=Math.cos(a)*SPAWN+Math.cos(b)*r;y=Math.sin(a)*SPAWN+Math.sin(b)*r;}
-  // NAM: a Hierarch leads its Shivers (§11: NAM aimed at the brain)
-  const e=spawnAt(fam==='hierarch'&&i?FAM.shiver:type,x,y,E.hp,0);if(e)ids.push(e.id);}
- enc={w,ids:new Set(ids),fired:false,t:0};
+ const q=readyQueue();if(!q.length)return;const pool=q.length>1?q.filter(w=>w!==lastW):q,w=choose(pool);lastW=w;
+ const pack=choose(PACKS[w])();enc={w,pack,ids:new Set(),pending:pack.spawns.slice().sort((x,y)=>x.delay-y.delay),fired:false,t:0,phase:0};
 }
 function encAlive(){if(!enc)return[];const out=[];for(const e of enemies)if(e.hp>0&&enc.ids.has(e.id))out.push(e);return out;}
 function centroid(g){let x=0,y=0;for(const e of g){x+=e.x;y+=e.y;}return{x:x/g.length,y:y/g.length};}
+const distP=e=>Math.hypot(e.x-pl.x,e.y-pl.y);
+// fire weapon w on group g: CHRONO_W weapons aim first (Chrono), the rest release at once
+function fire(w,g,f,tau=0){if(CHRONO_W.has(w)){chrono={t:CHRONO_AIM,w,f,tau};}else cast(w,g,f,tau);enc.fired=true;enc.t=0;}
 function runEncounter(dt,f){
  for(const w of WEAPONS)cd[w]=Math.max(0,cd[w]-dt);
- // the next group waits until the last weapon's effects are over and the player is home, so each kill belongs to the weapon shown
- const busy=stream||charge||clrHold||slcQueue.length||missiles.length||ovr>0||drn.t>0||drn.hunterT>0||pl.x||pl.y||fxs.some(q=>BUSY_FX.has(q.type));
+ const busy=stream||charge||clrHold||chrono||slcQueue.length||missiles.length||ovr>0||drn.t>0||drn.hunterT>0||pl.x||pl.y||pl.move||rejoin||cells.length||lanes.length||fxs.some(q=>BUSY_FX.has(q.type));
  if(!enc){if(!busy)encGap-=dt;if(encGap<=0)startEncounter();return;}
- enc.t+=dt;const g=encAlive();
- if(!enc.fired&&g.length){const E=ENC[enc.w],c=centroid(g),sp=g.reduce((a,e)=>a+e.sp,0)/g.length; // fire so the effect lands with the group's centre at E.at
-  if(Math.hypot(c.x,c.y)-sp*E.tau<=E.at){cast(enc.w,g,f,E.tau);enc.fired=true;enc.t=0;}}
+ enc.t+=dt;while(enc.pending.length&&enc.pending[0].delay<=enc.t){const e=spawnAt(enc.pending.shift());if(e)enc.ids.add(e.id);}
+ const g=encAlive(),K=enc.pack.kind,arrived=g.length&&!enc.pending.length&&g.every(e=>e.beh!=='hold'||distP(e)<=e.hold+4);
+ if(!enc.fired&&g.length){
+  if(K==='dodge'){ // SLC: wait for a hostile round about to land, then aim (Chrono) and slice into the shooters
+   const near=hostiles.some(h=>{const dx=pl.x-h.x,dy=pl.y-h.y,d=Math.hypot(dx,dy);return d<70&&(dx*h.vx+dy*h.vy)>0;});if(near||enc.t>9)fire('SLC',g,f);}
+  else if(K==='barrage'){if(arrived&&!enc.phase){enc.phase=1;startBarrage(g);} else if(enc.phase===1&&!cells.length&&!pl.move){fire('SWP',g,f);}}
+  else if(K==='battery'){if(arrived&&enc.t>1.2)fire('SWP',g,f);}
+  else if(K==='lane'){const el=g.find(e=>e.elite);if(el&&distP(el)<=el.hold+4&&!enc.phase){enc.phase=1;startLane(el);ovr=wp.OVR.cap;P.theft=0;P.ovrCd=wp.OVR.cap*wp.OVR.recharge;ovrHeld.clear();cd.OVR=Math.max(ENC_CD.OVR,P.ovrCd);
+    stream={t:wp.OVR.cap+1.5,acc:0,m:1+(f.dmg.BMR||0),heat:0,rail:0};enc.fired=true;enc.t=0;}}
+  else{const c=centroid(g.map(e=>({x:e.x-pl.x,y:e.y-pl.y}))),sp=g.reduce((a,e)=>a+e.sp,0)/g.length,P0=enc.pack;
+   if(!enc.pending.length&&Math.hypot(c.x,c.y)-sp*(P0.tau||0)<=P0.at)fire(enc.w,g,f,P0.tau||0);}}
  else if(!g.length&&stream&&(enc.w==='BMR'||enc.w==='OVR'))stream=null;
- // the encounter ends when its group is gone (killed, or reached the player); survivors stop holding and walk in
- if(!g.length||enc.t>(enc.fired?5:14)){for(const e of g)e.hold=0;if(drn.t>0)drn.t=Math.min(drn.t,.5);enc=null;encGap=.5+rnd()*.4;}
+ // the encounter ends when its pack is gone; a pack that outlasts its weapon gives up holding and rushes
+ if((!g.length&&!enc.pending.length)||enc.t>(enc.fired?6:16)){for(const e of g){e.beh='rush';e.hold=0;}if(drn.t>.45)drn.t=.45;enc=null;encGap=.5+rnd()*.5;}
 }
-// SLC charges recharge in series (game: one dashCooldown per charge); the player walks home after an arrival.
+// Chrono (design §3; GAME.fx.chrono): while the player aims SLC, NAM or SWP the world nearly stops; the cast releases when the aim ends.
+function stepChrono(dt){const F=GAME.fx.chrono;chronoLook=chrono?Math.min(1,chronoLook+dt/F.ease):Math.max(0,chronoLook-dt/F.ease);
+ if(!chrono)return dt;chrono.t-=dt;if(chrono.t<=0){const c=chrono;chrono=null;const g=encAlive();if(g.length)cast(c.w,g,c.f,c.tau);return dt;}
+ return dt*GAME.shared.chrono.scale;}
+// ---- ranged enemies: hostile rounds (neon red, the danger colour) and the player's dodge
+function shoot(e){if(hostiles.length>=HOSTILE_MAX)return;const dx=pl.x-e.x,dy=pl.y-e.y,d=Math.hypot(dx,dy)||1,a=Math.atan2(dy,dx)+(rnd()-.5)*.05;
+ hostiles.push({x:e.x+dx/d*e.r,y:e.y+dy/d*e.r,vx:Math.cos(a)*HOST.speed,vy:Math.sin(a)*HOST.speed,life:(d+80)/HOST.speed,t:0});}
+function stepHostiles(dt){
+ for(const e of enemies){if(e.hp<=0||e.born<.5||!(e.type===FAM.lancer||e.type===FAM.stalker)||e.elite)continue;if(e.beh==='hold'&&distP(e)>e.hold+30)continue;
+  e.fire-=dt;if(e.fire<=0){if(!e.burst)e.burst=HOST.burst;shoot(e);e.burst--;e.fire=e.burst>0?HOST.gap:HOST.every*(.8+rnd()*.4);}}
+ for(let i=hostiles.length-1;i>=0;i--){const h=hostiles[i];h.x+=h.vx*dt;h.y+=h.vy*dt;h.t+=dt;h.life-=dt;let gone=h.life<=0;
+  if(!gone&&(h.x-pl.x)**2+(h.y-pl.y)**2<64){gone=true;if(pl.inv<=0)hurt(HOST.dmg,h.x-h.vx,h.y-h.vy);}
+  if(gone){hostiles[i]=hostiles[hostiles.length-1];hostiles.pop();}}}
+function hurt(dmg,fx_,fy_){P.vit-=Math.max(1,dmg-totals().guard);hp.hitAt=hv.elapsed;hp.hitFromX=fx_;hp.hitFromY=fy_;if(P.vit<=0){if(rankOf('FINAL')){P.vit=1;P.wind=2;fx('blast',pl.x,pl.y,60,'#f6fbff',{life:.8});}else P.vit=P.vmax;}}
+// ---- SWP barrage: hex strike sites around the player (GAME.enemyCombat.artillery: hex 19, telegraph 1.5 s, impact 0.35 s); counter-missiles
+// launch at once, reach the sites offscreen within 0.2 s, flash amber 0.2 s, bright green 0.2 s, then stay faint green (design §6 SWP, O-45).
+const HEXR=()=>GAME.enemyCombat?.artillery?.hex||19;
+function hexCells(n){const R=HEXR(),w=R*Math.sqrt(3),out=[[0,0]];for(let ring=1;out.length<n&&ring<4;ring++){const ring_=[];
+  for(let k=0;k<6*ring;k++){const a=k/(6*ring)*6.283+Math.PI/6;ring_.push([Math.cos(a)*w*ring,Math.sin(a)*w*ring]);}ring_.sort(()=>rnd()-.5);for(const c of ring_){if(out.length>=n)break;out.push(c);}}
+ return out;}
+function startBarrage(g){const A=GAME.enemyCombat?.artillery||{},n=g.length,pts=hexCells(n),tel=A.telegraph||1.5;
+ g.forEach((e,i)=>{if(cells.length<CELL_MAX)cells.push({x:pl.x+pts[i][0],y:pl.y+pts[i][1],age:0,dur:tel+rnd()*.15,src:e.id,cut:-1,hit:false});});
+ // counter-missiles: COUNTER_POOL random sites; launches are visible, interception is offscreen
+ const idx=cells.map((_,i)=>i).sort(()=>rnd()-.5).slice(0,COUNTER_POOL);for(const i of idx){cells[i].cut=.08+rnd()*.12;fx('counter',pl.x,pl.y,0,'#9dffb0',{life:.22,a:-Math.PI/2+(rnd()-.5)*.9});}
+ // the player steps to the nearest cancelled cell, or just outside the pattern if that is closer
+ const safe=cells.filter(c=>c.cut>=0).map(c=>({x:c.x,y:c.y}));let far=0;for(const c of cells)far=Math.max(far,Math.hypot(c.x-pl.x,c.y-pl.y));
+ const out=Math.atan2(-pl.y,-pl.x);safe.push({x:pl.x+Math.cos(out)*(far+HEXR()*2.2),y:pl.y+Math.sin(out)*(far+HEXR()*2.2)});
+ safe.sort((p,q)=>Math.hypot(p.x-pl.x,p.y-pl.y)-Math.hypot(q.x-pl.x,q.y-pl.y));pl.move={x:safe[0].x,y:safe[0].y,delay:.45};}
+const inHex=(x,y,c)=>{const R=HEXR(),dx=Math.abs(x-c.x),dy=Math.abs(y-c.y);return dy<=R*.866&&dx*.866+dy*.5<=R*.866;};
+function stepCells(dt){const A=GAME.enemyCombat?.artillery||{},imp=A.impact||.35;
+ for(let i=cells.length-1;i>=0;i--){const c=cells[i];c.age+=dt;
+  if(!c.hit&&c.age>=c.dur){c.hit=true;if(c.cut<0||c.age<c.cut){if(inHex(pl.x,pl.y,c)&&pl.inv<=0)hurt(12,c.x,c.y);}}
+  if(c.age>=c.dur+imp){cells[i]=cells[cells.length-1];cells.pop();}}}
+// ---- OVR: an elite telegraphs a ground lane (red: danger), the player steps out while OVR slows the world, BMR clears the pack
+function startLane(el){const a=Math.atan2(pl.y-el.y,pl.x-el.x),W2=34;lanes.push({x:el.x,y:el.y,a,w:W2,len:760,age:0,dur:1.1,fire:.45,src:el.id,hit:false});
+ const nx=-Math.sin(a),ny=Math.cos(a),side=rnd()<.5?1:-1,k=W2/2+30;pl.move={x:pl.x+nx*k*side,y:pl.y+ny*k*side,delay:.05};}
+function inLane(L,x,y){const dx=x-L.x,dy=y-L.y,al=dx*Math.cos(L.a)+dy*Math.sin(L.a),pe=-dx*Math.sin(L.a)+dy*Math.cos(L.a);return al>0&&al<L.len&&Math.abs(pe)<L.w/2;}
+function stepLanes(dt){for(let i=lanes.length-1;i>=0;i--){const L=lanes[i],src=enemies.find(e=>e.id===L.src&&e.hp>0);L.age+=dt;
+  if(!src&&L.age<L.dur){lanes.splice(i,1);continue;} // the elite died first: no beam
+  if(!L.hit&&L.age>=L.dur){L.hit=true;if(inLane(L,pl.x,pl.y)&&pl.inv<=0)hurt(30,L.x,L.y);for(const e of enemies)if(e.hp>0&&e.id!==L.src&&inLane(L,e.x,e.y))hit(e,30);}
+  if(L.age>=L.dur+L.fire)lanes.splice(i,1);}}
+// ---- enemy motion (toward the player). Each family moves its own way so packs read as alive, not scripted.
+function moveEnemy(e,dt){if(e.stun>0)return;let dx=pl.x-e.x,dy=pl.y-e.y;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+ let sp=e.sp*(e.slow>0?(wp.DRN.enh?.75:.7):1),vx=dx,vy=dy;e.ph+=dt;
+ if(e.cap){const q=e.cap;e.cap=null;const cx=q.x-e.x,cy=q.y-e.y,cd_=Math.hypot(cx,cy);if(cd_>1){const v=Math.min(cd_,q.pull*dt);e.x+=cx/cd_*v;e.y+=cy/cd_*v;}return;} // held by NAM
+ if(e.beh==='hold'||e.beh==='escort'){const gap=d-e.hold;if(gap<=0){vx=-dy*e.dir;vy=dx*e.dir;sp*=.08;}else if(gap<40){const k=gap/40;vx=dx*k-dy*e.dir*(1-k)*.3;vy=dy*k+dx*e.dir*(1-k)*.3;}}
+ else if(e.beh==='weave'){const w=Math.sin(e.ph*2.6)*.55;vx=dx*Math.cos(w)-dy*Math.sin(w);vy=dy*Math.cos(w)+dx*Math.sin(w);sp*=.55+.9*Math.max(0,Math.sin(e.ph*5.2));}
+ else if(e.beh==='orbit'){const k=d>120?.55:.85;vx=dx*k-dy*e.dir*(1-k)*1.6;vy=dy*k+dx*e.dir*(1-k)*1.6;}
+ else if(e.beh==='dash'){const cyc=e.ph%1.6;sp*=cyc<.28?3.2:.35;vx=dx-dy*e.dir*.6;vy=dy+dx*e.dir*.6;if(d<e.hold){vx=-dy*e.dir;vy=dx*e.dir;}}
+ else if(e.beh==='rush'){const w=Math.sin(e.ph*1.7+e.id)*.22;vx=dx*Math.cos(w)-dy*Math.sin(w);vy=dy*Math.cos(w)+dx*Math.sin(w);}
+ // 'march': straight in (packs a weapon leads on: CLR, DAB, NAM)
+ const n=Math.hypot(vx,vy)||1;e.x+=vx/n*sp*dt;e.y+=vy/n*sp*dt;}
+// SLC charges recharge in series (game: one dashCooldown per charge).
 function stepPlayer(dt){
  const max=wp.SLC.charges;if(P.slc<max){P.slcRe-=dt;if(P.slcRe<=0){P.slc++;P.slcRe=P.slc<max?hp.dashCooldown:0;}}else P.slcRe=0;
- // After an SLC arrival the arena follows the player (Tyler, Nov 8): the world slides so the player is back at the floor's centre.
- // The floor stays put and a world-fixed ground grid scrolls under it, so the arena reads as a window over endless ground.
- if(slcQueue.length||!(pl.x||pl.y))return;if((pl.wait-=dt)>0)return;const d=Math.hypot(pl.x,pl.y);
- if(d<1){shiftWorld(-pl.x,-pl.y);return;}const k=Math.min(1,dt*5),v=Math.max(Math.min(d,WALK*dt),d*k);shiftWorld(-pl.x/d*v,-pl.y/d*v);}
+ pl.inv=Math.max(0,pl.inv-dt);
+ // stepping out of danger (barrage, elite lane): the player walks at full speed (game: player time is not slowed by OVR)
+ if(pl.move){if((pl.move.delay-=dt)>0)return;const dx=pl.move.x-pl.x,dy=pl.move.y-pl.y,d=Math.hypot(dx,dy),v=WALK*dt;if(d<=v){pl.x=pl.move.x;pl.y=pl.move.y;pl.move=null;pl.wait=.5;}else{pl.x+=dx/d*v;pl.y+=dy/d*v;}return;}
+ // rejoin: once the player is off-centre and settled, the arena and HUD catch up in one quick eased glide (a short teleport, ~0.28 s)
+ if(rejoin){rejoin.t+=dt;const u=Math.min(1,rejoin.t/rejoin.dur),e_=1-Math.pow(1-u,3),tx=-rejoin.x*e_,ty=-rejoin.y*e_;shiftWorld(tx-rejoin.done.x,ty-rejoin.done.y);rejoin.done={x:tx,y:ty};
+  if(u>=1){pl.x=pl.y=0;fx('rejoin',0,0,RIM,'#41e6ff',{life:.45});rejoin=null;}return;}
+ if(slcQueue.length||cells.length||lanes.length||!(pl.x||pl.y))return;if((pl.wait-=dt)>0)return;
+ rejoin={x:pl.x,y:pl.y,t:0,dur:.28,done:{x:0,y:0}};fx('rejoinFrom',0,0,RIM,'#41e6ff',{life:.32});}
 const wo={x:0,y:0}; // accumulated world offset (drives the ground grid)
 function shiftWorld(dx,dy){wo.x+=dx;wo.y+=dy;pl.x+=dx;pl.y+=dy;if(Math.abs(pl.x)<1e-6)pl.x=0;if(Math.abs(pl.y)<1e-6)pl.y=0;
- for(const L of [enemies,rounds,shards,missiles])for(const o of L){o.x+=dx;o.y+=dy;}
- for(const f of fxs){f.x+=dx;f.y+=dy;if(f.tx!=null){f.tx+=dx;f.ty+=dy;}}
- for(const q of slcQueue)if(q.aim){q.aim.x+=dx;q.aim.y+=dy;}for(const h of drn.hunt||[]){h.x+=dx;h.y+=dy;}}
+ for(const L of [enemies,rounds,shards,missiles,hostiles,cells,lanes])for(const o of L){o.x+=dx;o.y+=dy;}
+ for(const f of fxs){if(f.type==='rejoin')continue;f.x+=dx;f.y+=dy;if(f.tx!=null){f.tx+=dx;f.ty+=dy;}}
+ for(const q of slcQueue)if(q.aim){q.aim.x+=dx;q.aim.y+=dy;}for(const h of drn.hunt||[]){h.x+=dx;h.y+=dy;}if(pl.move){pl.move.x+=dx;pl.move.y+=dy;}}
 function nearest(x=0,y=0,max=1e9){let b=null,d=max*max;for(const e of enemies){if(e.hp<=0)continue;const q=(e.x-x)**2+(e.y-y)**2;if(q<d&&Math.hypot(e.x,e.y)<ARENA+8){d=q;b=e;}}return b;}
 function hit(e,d){if(!e||e.hp<=0)return;if(e.mark>0)d*=1.15;if(wp.DRN.cage&&drn.t>0&&insidePoly(e.x,e.y,dronePts()))d*=1.25;
  if(ovr>0&&wp.OVR.stasis){ovrHeld.set(e,(ovrHeld.get(e)||0)+d);e.hit=.08;return;} // Stasis Release: damage is held until OVR ends
@@ -580,7 +671,9 @@ function WP(){const A=GAME.abilities,F=GAME.fx||{},D=A.drone,b=A.block,c=A.path,
  OVR:{cap:O.capacity,bubble:44*(GAME.hud?.ring?.zoom||1.6)*(GAME.hud?.bubbleRatio||1.5)*(own('OVR.A2')?1.15:1),speed:own('OVR.A1')?.22:.25,recharge:O.rechargeRatio*(own('OVR.B1')?.9:1),debt:own('OVR.M'),theft:capOn('OVR',1),stasis:capOn('OVR',2)}};}
 let wp=WP(),drn={t:0,snipe:1,shots:0,hunt:[]},clrHold=null,charge=null,slcQueue=[],ovrHeld=new Map();
 const DRN_COL=()=>wp.DRN.enh?'#c8a6ff':'#41e6ff';
-function dronePts(){const D=wp.DRN,a0=GAME.abilities.drone.angle+P.phase*D.spin,out=[];for(let k=0;k<D.count;k++){const a=a0+k*6.283/D.count;out.push([Math.cos(a)*D.r,Math.sin(a)*D.r]);}return out;}
+// Deploy and collapse (game GAME.abilities.drone.grow 0.4 s): the drones fly out from their orbit to the perimeter radius and fold back in at the end.
+function droneK(){const G=GAME.abilities.drone.grow||.4;if(drn.t<=0)return 0;const u=Math.min(1,(drn.age||0)/G,drn.t/G);return 1-Math.pow(1-u,3);}
+function dronePts(){const D=wp.DRN,a0=GAME.abilities.drone.angle+P.phase*D.spin,R=D.orbit+(D.r-D.orbit)*droneK(),out=[];for(let k=0;k<D.count;k++){const a=a0+k*6.283/D.count;out.push([Math.cos(a)*R,Math.sin(a)*R]);}return out;}
 function segD2(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1))),x=px-ax-dx*t,y=py-ay-dy*t;return x*x+y*y;}
 function insidePoly(x,y,pts){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const [xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c;}return c;}
 function cone(a,reach,half,d,carry,col){ // CLR: energy falls by (1-carry) per enemy in front (D34a), nearest first
@@ -588,16 +681,16 @@ function cone(a,reach,half,d,carry,col){ // CLR: energy falls by (1-carry) per e
  hitL.sort((p,q)=>p[0]-q[0]);let k=1;for(const [,e] of hitL){hit(e,d*k);if(wp.CLR.stun)e.stun=.5;if(e.hp<=0&&wp.CLR.cascade)rupture(e.x,e.y,d*k*.3,2,col);k*=carry;}fx('clr',0,0,reach,col,{a,half,hits:hitL.slice(0,8).map(([r,e])=>({d:r,x:e.x,y:e.y})),life:GAME.abilities.path.beamLife||.6});}
 function rupture(x,y,d,depth,col){const near=[];for(const e of enemies)if(e.hp>0&&(e.x-x)**2+(e.y-y)**2<(70*DK)**2)near.push(e);fx('blast',x,y,70*DK,col,{life:.3});
  for(const e of near){hit(e,d);if(e.hp<=0&&depth>1)rupture(e.x,e.y,d,depth-1,col);}}
-// Fire weapon w at its encounter group g. Without NVN for the enhanced form, the base form fires (design §6: base weapons still counter).
+// Release weapon w on group g. Without NVN for the enhanced form, the base form fires (design §6: base weapons still counter).
 // Where enemy e will be after tau seconds of walking straight at the player (enemies run at the centre).
-const ahead=(e,tau)=>{const d=Math.hypot(e.x,e.y)||1,k=Math.max(.05,1-e.sp*tau/d);return{x:e.x*k,y:e.y*k};};
+const ahead=(e,tau)=>{const dx=e.x-pl.x,dy=e.y-pl.y,d=Math.hypot(dx,dy)||1,k=e.beh==='hold'?1:Math.max(.05,1-e.sp*tau/d);return{x:pl.x+dx*k,y:pl.y+dy*k};};
 function cast(w,g,fxT,tau=0){
  wp=WP();const t=g.length?centroid(g.map(e=>ahead(e,tau))):{x:1,y:0};
  let enh=enhanced(w);const cost=weaponCost(w);if(enh&&cost){if(P.nvn<cost)enh=false;else P.nvn-=cost;}
  const m=(1+(fxT.dmg[w]||0))*(enh?1.25:1),col=enh?'#c8a6ff':'#41e6ff',X=wp[w];
  if(w==='BMR'){stream={t:4,acc:0,m,heat:0,rail:0};}
  else if(w==='CLR'){charge={t:0,dur:X.charge,a:Math.atan2(t.y,t.x),m,col};}
- else if(w==='SLC'){P.slc=Math.max(0,P.slc-1);if(!P.slcRe)P.slcRe=hp.dashCooldown;for(let i=0;i<Math.min(X.charges,P.slc+1);i++)slcQueue.push({t:.35+i*.35,m,col,aim:i?null:{x:t.x,y:t.y}});}
+ else if(w==='SLC'){P.slc=Math.max(0,P.slc-1);if(!P.slcRe)P.slcRe=hp.dashCooldown;for(let i=0;i<Math.min(X.charges,P.slc+1);i++)slcQueue.push({t:.02+i*.35,m,col,aim:i?null:{x:t.x,y:t.y}});}
  else if(w==='SWP'){const tx=t.x,ty=t.y,ang=Math.atan2(ty,tx);for(let i=0;i<X.n&&missiles.length<MISSILE_MAX;i++){let x,y;
    if(X.creep){const u=i/(X.n-1)-.5;x=tx+Math.cos(ang)*u*X.foot*2;y=ty+Math.sin(ang)*u*X.foot*2;}
    else if(i<g.length){const q=ahead(g[i],.75+i*.025);x=q.x+(rnd()-.5)*4;y=q.y+(rnd()-.5)*4;}   // one missile on each target, the rest scatter across the footprint
@@ -607,7 +700,7 @@ function cast(w,g,fxT,tau=0){
  else if(w==='DRN'){if(!X.hunter)drn.t=X.life;else drn.hunt=Array.from({length:X.count},()=>({x:0,y:0,cd:0}));drn.hunterT=X.hunter?X.life:0;}
  else if(w==='OVR'){ovr=X.cap;P.theft=0;P.ovrCd=X.cap*X.recharge;ovrHeld.clear();stream={t:4,acc:0,m:1+(fxT.dmg.BMR||0),heat:0,rail:0};}
  else if(w==='DAB'){const a=Math.atan2(t.y,t.x);if(X.sweep)fx('dabsweep',0,0,X.len,'#f6fbff',{a:a-rad(45),life:1.5,m});else dab(a,m);}
- cd[w]=Math.max(ENC[w].cd,w==='OVR'?P.ovrCd:0);
+ cd[w]=Math.max(ENC_CD[w],w==='OVR'?P.ovrCd:0);
 }
 function dab(a,m){const X=wp.DAB;let kills0=kills;for(const e of enemies){const al=e.x*Math.cos(a)+e.y*Math.sin(a),pe=Math.abs(-e.x*Math.sin(a)+e.y*Math.cos(a)),half=X.wd/2*(1+(X.flare-1)*Math.max(0,al)/X.len);
   if(al>0&&al<X.len&&pe<half)hit(e,140*m*(X.front&&al<X.len/2?1.2:1));}
@@ -617,27 +710,29 @@ function dab(a,m){const X=wp.DAB;let kills0=kills;for(const e of enemies){const 
 // SLC (game sliceCast): the player translates to the target in one step; the route cuts, the arrival blasts and pushes survivors to its edge.
 function slcArrive(q){const X=wp.SLC,g=encAlive(),from=[pl.x,pl.y],t=q.aim&&g.length?centroid(g):q.aim||nearest(pl.x,pl.y,X.range);if(!t)return;
  let tx=t.x,ty=t.y;{const dx=tx-from[0],dy=ty-from[1],d=Math.hypot(dx,dy);if(d>X.range){tx=from[0]+dx/d*X.range;ty=from[1]+dy/d*X.range;}}
- pl.x=tx;pl.y=ty;pl.wait=.35;
+ pl.x=tx;pl.y=ty;pl.wait=.45;pl.inv=GAME.abilities.slice.invulnerable;
  fx('slash',from[0],from[1],X.blast,q.col,{tx,ty,life:GAME.abilities.slice.effectLife});
- if(X.wake)for(const e of enemies)if(e.hp>0&&segD2(e.x,e.y,from[0],from[1],tx,ty)<(e.r+GAME.abilities.slice.width)**2)hit(e,48*q.m*.2);
+ for(const e of enemies)if(e.hp>0&&segD2(e.x,e.y,from[0],from[1],tx,ty)<(e.r+GAME.abilities.slice.width*2)**2)hit(e,48*q.m*(X.wake?1.2:1)); // the route cuts (game sliceCast); Wake Cut adds 20%
  const k0=kills;for(const e of enemies){if(e.hp<=0)continue;const dx=e.x-tx,dy=e.y-ty,d=Math.hypot(dx,dy);if(d<=X.blast){hit(e,48*q.m*(e.shock>0?1.3:1));if(e.hp>0&&d>0.01){const k=(X.blast+e.r)/d;e.x=tx+dx*k;e.y=ty+dy*k;if(X.shock)e.shock=2;}}} // D32a: push to the blast edge
  if(X.decoy)fx('decoy',from[0],from[1],X.blast,q.col,{life:3,m:q.m});
  if(X.chain&&kills>k0&&(q.hop||0)<4){const n=nearest(tx,ty,300*DK);if(n)slcQueue.push({t:.12,m:q.m*.7,col:q.col,hop:(q.hop||0)+1,aim:{x:n.x,y:n.y}});}}
 function step(dt){
  const f=totals();wp=WP();P.vmax=Math.round(100*(1+f.vit));P.nmax=Math.round(100*(1+f.nvnCap));const regen=1.5+f.regen*8,guard=f.guard;
  P.vit=Math.min(P.vmax,P.vit+regen*dt);P.nvn=Math.min(P.nmax,P.nvn+(.6+f.nvnRegen*10)*dt);P.phase+=dt;P.wind=Math.max(0,P.wind-dt);P.ovrCd=Math.max(0,P.ovrCd-dt);
+ const rdt=dt;dt=stepChrono(rdt); // Chrono: the world nearly stops while the player aims
  const active=ovr>0;ovr=Math.max(0,ovr-dt);const wdt=dt*(active?wp.OVR.speed:1);
  if(active&&ovr<=0){ // OVR ends: stasis damage lands, temporal debt slows the enemies inside
   for(const [e,d] of ovrHeld)if(e.hp>0)hit(e,d*1.3);ovrHeld.clear();if(wp.OVR.debt)for(const e of enemies)if(Math.hypot(e.x,e.y)<wp.OVR.bubble)e.slow=Math.max(e.slow||0,2);}
- runEncounter(dt,f);stepPlayer(dt);
+ runEncounter(wdt,f);stepPlayer(rdt);stepHostiles(wdt);stepCells(wdt);stepLanes(wdt);
  // BMR: stream, fan, pierce, heat (Hot Barrel), rail (Rail Conversion), saturation
  const B=wp.BMR;
  if(stream){stream.t-=dt;stream.acc+=dt;stream.heat=Math.min(1,stream.heat+dt/7.5);const iv=B.interval/(B.hot?1+.15*stream.heat:1);
   if(B.rail){stream.rail+=dt;if(stream.rail>=.5){stream.rail-=.5;const t=nearest();if(t){const a=Math.atan2(t.y,t.x);for(const e of enemies)if(e.hp>0&&segD2(e.x,e.y,0,0,Math.cos(a)*B.range,Math.sin(a)*B.range)<(e.r+3)**2)hit(e,9*stream.m*B.dmg*.5/iv*1.3);fx('rail',0,0,B.range,'#f6fbff',{a,life:.25});}}stream.acc=0;}
-  while(stream.acc>iv&&rounds.length<ROUND_MAX){stream.acc-=iv;const t=nearest();if(!t)break;const a0=Math.atan2(t.y,t.x);
-   for(let k=0;k<B.rounds;k++){const a=a0+(rnd()-.5)*B.fan,sp=GAME.abilities.block.speed*DK;rounds.push({x:pl.x+Math.cos(a)*10,y:pl.y+Math.sin(a)*10,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:B.range/sp,d:9*stream.m*B.dmg*B.roundDmg,p:B.pierce,hits:[]});}}
+  while(stream.acc>iv&&rounds.length<ROUND_MAX){stream.acc-=iv;const t=nearest(pl.x,pl.y);if(!t)break;const a0=Math.atan2(t.y-pl.y,t.x-pl.x),MZ=GAME.art.playerSize*1.6;
+   fx('muzzle',pl.x+Math.cos(a0)*MZ,pl.y+Math.sin(a0)*MZ,0,'#fff',{life:Math.max(.05,GAME.abilities.block.muzzleFlash*1.4)});
+   for(let k=0;k<B.rounds;k++){const a=a0+(rnd()-.5)*B.fan,sp=GAME.abilities.block.speed*DK;rounds.push({age:0,x:pl.x+Math.cos(a)*MZ,y:pl.y+Math.sin(a)*MZ,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:B.range/sp,d:9*stream.m*B.dmg*B.roundDmg,p:B.pierce,hits:[]});}}
   if(stream.t<=0)stream=null;}
- for(let i=rounds.length-1;i>=0;i--){const b=rounds[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;let done=b.life<=0;
+ for(let i=rounds.length-1;i>=0;i--){const b=rounds[i];b.age=(b.age||0)+dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;let done=b.life<=0;
   if(!done)for(const e of enemies)if(e.hp>0&&!b.hits.includes(e)&&(e.x-b.x)**2+(e.y-b.y)**2<(e.r+3)**2){
    const f2=B.focus?Math.min(1.25,1+.05*(e.focus||0)):1;e.focus=(e.focus||0)+1;e.focusT=.5;hit(e,b.d*f2);b.hits.push(e);
    if(e.hp<=0&&B.shatter&&rounds.length<ROUND_MAX-2)for(const s of [-.5,.5]){const a=Math.atan2(b.vy,b.vx)+s;rounds.push({x:b.x,y:b.y,vx:Math.cos(a)*200,vy:Math.sin(a)*200,life:.15,d:b.d*.3,p:1,hits:[e],frag:1});}
@@ -658,16 +753,16 @@ function step(dt){
    if(S2.cluster)for(let k=0;k<3;k++){const a=rnd()*6.283,x=m.x+Math.cos(a)*m.r*1.4,y=m.y+Math.sin(a)*m.r*1.4;area(x,y,6*DK,22*m.m*.25);fx('blast',x,y,6*DK,m.col,{life:.25});}
    missiles[i]=missiles[missiles.length-1];missiles.pop();}}
  // DRN: rotating linked perimeter (game spin), links damage what they touch; passive sniper from the orbit drones; Hunter Swarm
- const D=wp.DRN;drn.t=Math.max(0,drn.t-dt);drn.snipe-=dt;
- if(drn.t>0){const pts=dronePts(),n=pts.length;for(const e of enemies){if(e.hp<=0)continue;let touch=false;for(let k=0;k<n&&!touch;k++){const [ax,ay]=pts[k],[bx,by]=pts[(k+1)%n];touch=segD2(e.x,e.y,ax,ay,bx,by)<(e.r+D.width)**2;}
+ const D=wp.DRN;if(drn.t>0)drn.age=(drn.age||0)+dt;else drn.age=0;drn.t=Math.max(0,drn.t-dt);drn.snipe-=dt;
+ if(drn.t>0&&droneK()>.6){const pts=dronePts(),n=pts.length;for(const e of enemies){if(e.hp<=0)continue;let touch=false;for(let k=0;k<n&&!touch;k++){const [ax,ay]=pts[k],[bx,by]=pts[(k+1)%n];touch=segD2(e.x,e.y,ax,ay,bx,by)<(e.r+D.width)**2;}
    if(touch){hit(e,(D.enh?28:14)*dt*(1+(f.dmg.DRN||0)));if(D.enh)e.slow=Math.max(e.slow||0,.1);if(D.arc&&rnd()<dt*4){const o=nearest(e.x,e.y,60*DK*2);if(o&&o!==e){hit(o,4);fx('snipe',e.x,e.y,0,DRN_COL(),{tx:o.x,ty:o.y,life:.12,flat:1});}}}
    if(D.cage){const inn=insidePoly(e.x,e.y,pts);if(e.cageIn===undefined)e.cageIn=inn;else if(inn!==e.cageIn){const d=Math.hypot(e.x,e.y)||1,k=e.cageIn?.97:1.03;e.x*=k;e.y*=k;}}}}
  if(drn.hunterT>0){drn.hunterT-=dt;for(const h of drn.hunt){const t=nearest(h.x,h.y,600*DK);if(t){const dx=t.x-h.x,dy=t.y-h.y,d=Math.hypot(dx,dy)||1;h.x+=dx/d*Math.min(d,160*dt);h.y+=dy/d*Math.min(d,160*dt);h.cd-=dt;if(d<40&&h.cd<=0){h.cd=D.sniper;hit(t,30*D.sniperDmg);fx('snipe',h.x,h.y,0,DRN_COL(),{tx:t.x,ty:t.y,life:.16});}}}if(drn.hunterT<=0)drn.hunt=[];}
- else if(drn.snipe<=0&&!active&&enc&&enc.w==='DRN'){drn.snipe=D.sniper;const t=nearest(0,0,GAME.abilities.drone.range*GAME.abilities.drone.sniper.range*DK*2);if(t){const shots=D.twin&&++drn.shots%4===0?2:1;
+ else if(drn.snipe<=0&&!active&&enc&&enc.w==='DRN'){drn.snipe=Math.min(D.sniper,.9);const t=enemies.find(e=>e.hp>0&&e.snipe&&e.born>.6&&Math.hypot(e.x,e.y)<ARENA)||nearest(0,0,GAME.abilities.drone.range*GAME.abilities.drone.sniper.range*DK*2);if(t){const shots=D.twin&&++drn.shots%4===0?2:1;
    for(let s=0;s<shots;s++){const a=P.phase*.5+(drn.shots%D.count)*6.283/D.count,dx=Math.cos(a)*D.orbit,dy=Math.sin(a)*D.orbit;hit(t,15*D.sniperDmg);if(D.mark)t.mark=3;fx('snipe',dx,dy,0,DRN_COL(),{tx:t.x,ty:t.y+s*2,life:.16});}}}
  // NAM: pull (enhanced), fuse, Implosion, Afterglow, Singularity, Fission
  for(const q of fxs){q.t+=dt;if(q.type==='namFly'){if(!q.done&&q.t>=q.life){q.done=true;fx('nam',q.tx,q.ty,q.r,q.col,{life:(q.X.hold?6:q.X.fuse)+.2,m:q.m,enh:q.enh,X:q.X});}}
-  else if(q.type==='nam'){const X=q.X;if(q.enh&&q.t<q.life-.2)for(const e of enemies){const dx=q.x-e.x,dy=q.y-e.y,d=Math.hypot(dx,dy);if(d<q.r&&d>4){e.x+=dx/d*44*dt;e.y+=dy/d*44*dt;}}
+  else if(q.type==='nam'){const X=q.X,C=GAME.response.nam;if(q.enh&&q.t<q.life-.2)for(const e of enemies){const d=Math.hypot(q.x-e.x,q.y-e.y);if(e.hp>0&&d<q.r){const res=e.elite?C.eliteResistance:0;e.cap={x:q.x,y:q.y,pull:(e.r<=C.smallRadius?C.pullSpeed*2:C.pullSpeed)*(1-res)};}}
    if(!q.done&&q.t>=q.life-.2){q.done=true;const mult=X.hold?1.5:q.child?.4:1;area(q.x,q.y,q.r,60*q.m*mult);fx('namBurst',q.x,q.y,q.r,q.col,{life:GAME.abilities.nab.burst.life});
     if(X.implode)for(const e of enemies){const dx=q.x-e.x,dy=q.y-e.y,d=Math.hypot(dx,dy);if(e.hp>0&&d<q.r*1.6&&d>1){const k=Math.min(d,60*DK)/d;e.x+=dx*k;e.y+=dy*k;}}
     if(X.glow)fx('field',q.x,q.y,q.r,q.col,{life:1.5});
@@ -680,8 +775,8 @@ function step(dt){
  for(let i=shards.length-1;i>=0;i--){const s=shards[i];s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vz-=420*dt;s.z=Math.max(0,s.z+s.vz*dt);s.r+=s.w*dt;if(s.t>=s.life){shards[i]=shards[shards.length-1];shards.pop();}}
  for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(e.hp<=0){enemies[i]=enemies[enemies.length-1];enemies.pop();continue;}e.born+=dt;e.hit=Math.max(0,e.hit-dt);
   e.stun=Math.max(0,(e.stun||0)-dt);e.slow=Math.max(0,(e.slow||0)-dt);e.mark=Math.max(0,(e.mark||0)-dt);e.shock=Math.max(0,(e.shock||0)-dt);if((e.focusT=(e.focusT||0)-dt)<=0)e.focus=0;
-  const d=Math.hypot(e.x,e.y),sp=e.stun>0||e.hold&&d<=e.hold?0:e.sp*(e.slow>0?(wp.DRN.enh?.75:.7):1);e.x-=e.x/d*sp*wdt;e.y-=e.y/d*sp*wdt;
-  if(d<12){const dmg=Math.max(1,8-guard);P.vit-=dmg;hp.hitAt=hv.elapsed;hp.hitFromX=e.x;hp.hitFromY=e.y;e.hp=0;die(e);kills--;if(P.vit<=0){if(rankOf('FINAL')){P.vit=1;P.wind=2;fx('blast',0,0,60,'#f6fbff',{life:.8});}else P.vit=P.vmax;}}}
+  moveEnemy(e,wdt);
+  if(e.beh!=='hold'&&distP(e)<12+e.r*.5){if(pl.inv<=0)hurt(8,e.x,e.y);e.hp=0;die(e);kills--;}}
  // HUD state follows the owned nodes
  hp.max=P.vmax;hp.hp=Math.max(0,Math.round(P.vit));hp.nvn=Math.round(P.nvn);hp.nvnCap=P.nmax;hp.ovrOwned=rankOf('OVR.root')>0;
  hp.sliceMaxCharges=wp.SLC.charges;P.slc=Math.min(P.slc,wp.SLC.charges);hp.sliceCharges=P.slc;hp.sliceRecharge=P.slcRe;hp.x=pl.x;hp.y=pl.y;hp.dashCooldown=GAME.abilities.slice.cooldown*(rankOf('SLC.B1')?.85:1);
@@ -792,10 +887,12 @@ function drawArena(time){
    if(F.glow>0){ctx.globalCompositeOperation='lighter';NEON.glow(ctx,f.tx,f.ty,R*1.2,C,F.glow*k);ctx.globalCompositeOperation='source-over';}}
   else if(f.type==='pop'){ctx.globalCompositeOperation='lighter';ctx.fillStyle='#fff7e8';ctx.globalAlpha=a*.7;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1-u*.4),0,6.283);ctx.fill();ctx.globalCompositeOperation='source-over';}
   ctx.globalAlpha=1;}
+ drawDanger(s,time);
  // BMR rounds (GAME.fx.bmr look: bone body, white core, fading trail), at muzzle height
  const B=GAME.fx?.bmr||{len:9,width:2,core:.6,trail:26};ctx.lineCap='round';
  for(const b of rounds){const v=Math.hypot(b.vx,b.vy),ux=b.vx/v,uy=b.vy/v;const tx=b.x-ux*(B.len+B.trail),ty=b.y-uy*(B.len+B.trail);
-  ctx.strokeStyle='rgba(240,230,212,.5)';ctx.lineWidth=B.width/s*1.2;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=B.width*B.core/s;ctx.beginPath();ctx.moveTo(b.x-ux*B.len,b.y-uy*B.len);ctx.lineTo(b.x,b.y);ctx.stroke();}
+  ctx.strokeStyle='rgba(240,230,212,.5)';ctx.lineWidth=B.width/s*1.2;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=B.width*B.core/s;ctx.beginPath();ctx.moveTo(b.x-ux*B.len,b.y-uy*B.len);ctx.lineTo(b.x,b.y);ctx.stroke();
+  if((b.age||0)<.05){const k=1-b.age/.05;ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(255,250,235,${.7*k})`;ctx.lineWidth=B.width*2.4/s;ctx.beginPath();ctx.moveTo(b.x-ux*B.len*.6,b.y-uy*B.len*.6);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.globalCompositeOperation='source-over';}}
  ctx.lineCap='butt';
  // DRN linked perimeter
  if(drn.t>0){const pts=dronePts(),F=GAME.fx?.drn||{linkW:1.6};ctx.beginPath();ctx.moveTo(...pts[0]);for(const q of pts.slice(1))ctx.lineTo(...q);ctx.closePath();
@@ -835,14 +932,62 @@ function drawClr(b,s){const F=GAME.fx.clr,PL=GAME.palette,rg=NEON.rgba,a=b.a,Rg=
 function drawScreenFx(time){const s=S(),o=toScreen(0,0),sp=(x,y)=>{const q=proj(x,y);return{X:o.X+q.X*s,Y:o.Y+q.Y*s};},t=time/1000,PL=GAME.palette;ctx.setTransform(DPR,0,0,DPR,0,0);
  for(const f of fxs){
   if(f.type==='slash'){const k=1-f.t/f.life,n=GAME.fx.slc.after;for(let i=0;i<n;i++){const u=(i+1)/(n+1);drawPlayer(time,f.x+(f.tx-f.x)*u,f.y+(f.ty-f.y)*u,.35*k*(.4+u*.6));}ctx.setTransform(DPR,0,0,DPR,0,0);}
+  else if(f.type==='muzzle'){const c=sp(f.x,f.y),k=1-f.t/f.life;ctx.globalCompositeOperation='lighter';NEON.glow(ctx,c.X,c.Y-4*s,9+6*s,'#fff6dc',.9*k);ctx.fillStyle=`rgba(255,255,255,${k})`;ctx.beginPath();ctx.arc(c.X,c.Y-4*s,1.6+1.2*s,0,6.283);ctx.fill();ctx.globalCompositeOperation='source-over';}
+  else if(f.type==='counter'){const c=sp(f.x,f.y),u=f.t/f.life,x=c.X+Math.cos(f.a)*u*40*s,y=c.Y-18*s-u*190*s;ctx.strokeStyle=`rgba(157,255,176,${1-u*.6})`;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x-Math.cos(f.a)*8*s,y+26*s);ctx.lineTo(x,y);ctx.stroke();ctx.globalCompositeOperation='lighter';NEON.glow(ctx,x,y,7,'#9dffb0',.8);ctx.globalCompositeOperation='source-over';}
   else if(f.type==='namFly'){const u=Math.min(1,f.t/f.life),a=sp(f.x,f.y),b=sp(f.tx,f.ty),x=a.X+(b.X-a.X)*u,y=a.Y+(b.Y-a.Y)*u-Math.sin(u*Math.PI)*70*s;
    ctx.globalCompositeOperation='lighter';NEON.glow(ctx,x,y,22*Math.max(.6,s),'#dffff4',.8);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#dffff4';ctx.beginPath();ctx.arc(x,y,2.8,0,6.283);ctx.fill();}
   else if(f.type==='nam'){const c=sp(f.x,f.y),cr=3+Math.sin(t*30)*.8;ctx.fillStyle='#fff';ctx.beginPath();for(let k=0;k<8;k++){const a=k/8*6.283+t*6,r=k%2?cr*.5:cr*1.8;k?ctx.lineTo(c.X+Math.cos(a)*r,c.Y+Math.sin(a)*r):ctx.moveTo(c.X+Math.cos(a)*r,c.Y+Math.sin(a)*r);}ctx.closePath();ctx.fill();
    ctx.globalCompositeOperation='lighter';NEON.glow(ctx,c.X,c.Y,30,PL.nvn,GAME.fx.nam.glow*1.4);ctx.globalCompositeOperation='source-over';}}
+ drawHostiles(sp,s);
  for(const q of slcQueue)if(q.aim){const e=sp(q.aim.x,q.aim.y),F=GAME.fx.slc,sh=F.shimmer,ph=t*3;ctx.save();ctx.translate(e.X,e.Y);ctx.lineWidth=1.2;ctx.setLineDash([4,3]);
   for(let k=0;k<3;k++){const r=12+k*5+Math.sin(ph+k)*2*sh;ctx.strokeStyle=PL.sys;ctx.globalAlpha=(.7-k*.2)*(.6+.4*Math.sin(ph*2+k*2)*sh);ctx.lineDashOffset=ph*8*(k%2?1:-1);ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r*1.4,0);ctx.lineTo(0,r);ctx.lineTo(-r*1.4,0);ctx.closePath();ctx.stroke();}
   ctx.setLineDash([]);ctx.restore();ctx.globalAlpha=1;}
 }
+// ===== Danger and movement looks.
+// Barrage hexes follow the game's artillery telegraph (system-world.js drawConvergenceArtillery): faint fill, a progress fill growing to the rim, a pulsing
+// vermilion rim and a white-hot centre mark; impact pulses the rim twice and fades in place. Cancelled sites flash amber, then bright green, then stay faint green.
+function hexPath(x,y,R){ctx.moveTo(x+R,y);for(let i=1;i<6;i++){const a=i*Math.PI/3;ctx.lineTo(x+Math.cos(a)*R,y+Math.sin(a)*R);}ctx.closePath();}
+function drawDanger(s,time){const PL=GAME.palette,R=HEXR(),imp=GAME.enemyCombat?.artillery?.impact||.35,t=time/1000,pulse=.7+.3*Math.sin(t*6.283*2);
+ // threat lines from each Torrent to its site, while the telegraph runs
+ ctx.strokeStyle='rgba(255,77,31,.4)';ctx.lineWidth=1/s;ctx.setLineDash([6/s,5/s]);ctx.lineDashOffset=-t*30/s;ctx.beginPath();
+ for(const c of cells){if(c.hit||c.cut>=0&&c.age>c.cut)continue;const e=enemies.find(q=>q.id===c.src&&q.hp>0);if(e){ctx.moveTo(e.x,e.y);ctx.lineTo(c.x,c.y);}}ctx.stroke();ctx.setLineDash([]);
+ for(const c of cells){const pr=Math.min(1,c.age/c.dur);
+  if(c.cut>=0&&c.age>=c.cut){const k=c.age-c.cut,col=k<.2?'255,176,46':k<.4?'93,255,138':'93,255,138',a=k<.4?.9:.35;ctx.beginPath();hexPath(c.x,c.y,R);ctx.fillStyle=`rgba(${col},${k<.4?.22:.07})`;ctx.fill();ctx.strokeStyle=`rgba(${col},${a})`;ctx.lineWidth=(k<.4?2:1.2)/s;ctx.stroke();continue;}
+  if(!c.hit){ctx.beginPath();hexPath(c.x,c.y,R);ctx.fillStyle=`rgba(255,77,31,${(.08+.10*pr).toFixed(3)})`;ctx.fill();ctx.globalAlpha=pulse;ctx.strokeStyle=PL.danger;ctx.lineWidth=1.6/s;ctx.stroke();ctx.globalAlpha=1;
+   if(pr>.02){ctx.beginPath();hexPath(c.x,c.y,R*pr);ctx.fillStyle=`rgba(255,77,31,${(.22*pulse).toFixed(3)})`;ctx.fill();}
+   ctx.fillStyle=PL.dangerCore;ctx.beginPath();ctx.moveTo(c.x,c.y-4);ctx.lineTo(c.x+3.5,c.y+2.5);ctx.lineTo(c.x-3.5,c.y+2.5);ctx.closePath();ctx.fill();}
+  else{const q=Math.min(1,(c.age-c.dur)/imp),pz=.5+.5*Math.cos(q*6.283*2),fade=(1-q)*(1-q);ctx.beginPath();hexPath(c.x,c.y,R*.97);ctx.fillStyle=`rgba(255,77,31,${(.22*fade*pz).toFixed(3)})`;ctx.fill();
+   ctx.strokeStyle=`rgba(255,77,31,${fade.toFixed(3)})`;ctx.lineWidth=(1.6+2.2*pz)/s;ctx.stroke();ctx.strokeStyle=`rgba(255,241,232,${(fade*pz).toFixed(3)})`;ctx.lineWidth=(.8+pz)/s;ctx.setLineDash([R*1.2,R*4.8]);ctx.lineDashOffset=-q*R*6;ctx.stroke();ctx.setLineDash([]);}}
+ // elite lane: red ground telegraph with a progress fill, then the beam
+ for(const L of lanes){ctx.save();ctx.translate(L.x,L.y);ctx.rotate(L.a);const u=Math.min(1,L.age/L.dur);
+  if(L.age<L.dur){ctx.fillStyle='rgba(255,77,31,.08)';ctx.fillRect(0,-L.w/2,L.len,L.w);ctx.fillStyle=`rgba(255,77,31,${.18*pulse})`;ctx.fillRect(0,-L.w/2*u,L.len,L.w*u);ctx.strokeStyle=PL.danger;ctx.globalAlpha=pulse;ctx.lineWidth=1.4/s;ctx.strokeRect(0,-L.w/2,L.len,L.w);ctx.globalAlpha=1;}
+  else{const k=1-(L.age-L.dur)/L.fire;ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(255,77,31,${.5*k})`;ctx.fillRect(0,-L.w/2,L.len,L.w);ctx.fillStyle=`rgba(255,241,232,${.8*k})`;ctx.fillRect(0,-L.w*.12,L.len,L.w*.24);ctx.globalCompositeOperation='source-over';}
+  ctx.restore();}
+ // rejoin: a ghost of the floor's rim stays where the arena was; the arena flashes as it lands on the player
+ for(const f of fxs){if(f.type!=='rejoinFrom'&&f.type!=='rejoin')continue;const u=f.t/f.life,k=1-u;ctx.globalCompositeOperation='lighter';
+  if(f.type==='rejoinFrom'){for(const sc of [1,.72]){ctx.strokeStyle=`rgba(65,230,255,${.28*k*sc})`;ctx.lineWidth=(1.4*sc)/s;ctx.beginPath();ctx.arc(f.x,f.y,f.r*sc,0,6.283);ctx.stroke();}}
+  else{ctx.strokeStyle=`rgba(170,240,255,${.5*k})`;ctx.lineWidth=(2.4*k+.6)/s;ctx.beginPath();ctx.arc(0,0,f.r*(.9+.1*u),0,6.283);ctx.stroke();ctx.fillStyle=`rgba(65,230,255,${.06*k})`;ctx.beginPath();ctx.arc(0,0,f.r,0,6.283);ctx.fill();}
+  ctx.globalCompositeOperation='source-over';}}
+// Hostile rounds: neon red, drawn above bodies (design §11: they take visual priority), tail per GAME.presentation.hostileTail.
+function drawHostiles(sp,s){const T=(GAME.presentation?.hostileTail?.other||9)*1.6;ctx.lineCap='round';ctx.globalCompositeOperation='lighter';
+ for(const h of hostiles){const v=Math.hypot(h.vx,h.vy)||1,a=sp(h.x,h.y),b=sp(h.x-h.vx/v*T,h.y-h.vy/v*T),lift=6*s;ctx.strokeStyle='rgba(255,77,31,.9)';ctx.lineWidth=Math.max(1.6,2.6*s);ctx.beginPath();ctx.moveTo(b.X,b.Y-lift);ctx.lineTo(a.X,a.Y-lift);ctx.stroke();
+  ctx.strokeStyle='#fff1e8';ctx.lineWidth=Math.max(.8,1*s);ctx.beginPath();ctx.moveTo((a.X+b.X)/2,(a.Y+b.Y)/2-lift);ctx.lineTo(a.X,a.Y-lift);ctx.stroke();NEON.glow(ctx,a.X,a.Y-lift,8,'#ff4d1f',.5);}
+ ctx.globalCompositeOperation='source-over';ctx.lineCap='butt';}
+// Chrono overlay (live-interface.js drawChronoOverlay, GAME.fx.chrono): the world cools and desaturates, a vignette closes in, and a slowed clock ring
+// ticks around the player. Drawn before the HUD and the node field, which stay crisp as in the game.
+function drawChrono(time){const k=chronoLook;if(k<=0)return;const F=GAME.fx.chrono,PL=GAME.palette;ctx.setTransform(DPR,0,0,DPR,0,0);
+ ctx.globalCompositeOperation='saturation';ctx.fillStyle=`rgba(128,128,128,${(F.desat*k).toFixed(3)})`;ctx.fillRect(0,0,W,H);
+ ctx.globalCompositeOperation='source-over';ctx.fillStyle=`rgba(2,16,24,${(F.cool*.6*k).toFixed(3)})`;ctx.fillRect(0,0,W,H);
+ const gr=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);gr.addColorStop(0,'rgba(2,10,14,0)');gr.addColorStop(1,`rgba(2,20,28,${(F.vignette*k).toFixed(3)})`);ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+ groundSet();const s=S(),R=F.ringR,al=F.ringAlpha*k;ctx.translate(pl.x,pl.y);ctx.strokeStyle=NEON.rgba(PL.sys,al*.5);ctx.lineWidth=1/s;ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.stroke();
+ ctx.strokeStyle=NEON.rgba(PL.sys,al);ctx.beginPath();const n=F.ringTicks;for(let i=0;i<n;i++){const a=i/n*6.283-Math.PI/2,l=i%Math.max(1,Math.round(n/12))===0?6:2.5;ctx.moveTo(Math.cos(a)*R,Math.sin(a)*R);ctx.lineTo(Math.cos(a)*(R-l),Math.sin(a)*(R-l));}ctx.stroke();
+ const ha=P.phase*1.5-Math.PI/2;ctx.strokeStyle=NEON.rgba('#ffffff',al);ctx.lineWidth=1.6/s;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(ha)*(R-4),Math.sin(ha)*(R-4));ctx.stroke();
+ // the aim being held: NAM throw arc and blast radius, SWP footprint (SLC shows its own route and diamonds)
+ if(chrono){const g=encAlive();if(g.length){const c=centroid(g.map(e=>ahead(e,chrono.tau||0))),X=wp[chrono.w];ctx.setTransform(1,0,0,1,0,0);groundSet();ctx.strokeStyle='#b3e2e1';ctx.lineWidth=1.5/s;
+  if(chrono.w==='NAM'){ctx.beginPath();ctx.moveTo(pl.x,pl.y);ctx.lineTo(c.x,c.y);ctx.setLineDash([6/s,5/s]);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=.6;ctx.beginPath();ctx.arc(c.x,c.y,X.r,0,6.283);ctx.stroke();ctx.globalAlpha=1;}
+  else if(chrono.w==='SWP'){ctx.globalAlpha=.55;ctx.setLineDash([4/s,4/s]);ctx.beginPath();ctx.arc(c.x,c.y,Math.max(GAME.abilities.sweep.footMin,Math.min(GAME.abilities.sweep.footMax,Math.max(...g.map(e=>Math.hypot(e.x-c.x,e.y-c.y)))+20)),0,6.283);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
+  else if(chrono.w==='SLC'){ctx.strokeStyle='#a7edf1';ctx.lineWidth=1.8/s;ctx.beginPath();ctx.moveTo(pl.x,pl.y);ctx.lineTo(c.x,c.y);ctx.stroke();ctx.globalAlpha=.45;ctx.beginPath();ctx.arc(c.x,c.y,wp.SLC.blast,0,6.283);ctx.stroke();ctx.globalAlpha=1;}}}
+ ctx.setTransform(DPR,0,0,DPR,0,0);}
 const order=[];
 function drawBodies(time){
  // upright pass (the game's sprites), back to front; the arena basis gives each foot point, sprites stand upright
@@ -852,7 +997,7 @@ function drawBodies(time){
  const pq=proj(pl.x,pl.y);for(const e of order){const q=proj(e.x,e.y);if(!drawn&&q.Y>pq.Y){drawPlayer(time);drawn=true;}
   const X=c.X+q.X*s,Y=c.Y+q.Y*s,fade=Math.min(1,e.born/.35);
   const cnv=atlasOK?atlas[e.type]?.[(Math.round(Math.atan2(-e.y,-e.x)/(Math.PI/6))+12)%12*4+(frame+e.id%4)%4]:null;
-  if(cnv){const z=s*(cnv.renderScale||1);ctx.globalAlpha=fade;ctx.drawImage(cnv,X-cnv.anchorX*z,Y-cnv.anchorY*z,cnv.width*z,cnv.height*z);ctx.globalAlpha=1;
+  if(cnv){const z=s*(cnv.renderScale||1)*(e.elite?GAME.elites.scale:1);ctx.globalAlpha=fade;ctx.drawImage(cnv,X-cnv.anchorX*z,Y-cnv.anchorY*z,cnv.width*z,cnv.height*z);ctx.globalAlpha=1;
    if(e.hit>0){ctx.fillStyle='#f7efcb';ctx.fillRect(X-2*s,Y-2*s,4*s,4*s);}}
   else{ctx.fillStyle='#e8dcc8';ctx.fillRect(X-2,Y-8,4,8);}}
  if(!drawn)drawPlayer(time);
@@ -935,7 +1080,7 @@ function drawField(time){
   ctx.fillStyle='rgba(4,7,11,.82)';ctx.fillRect(x-6,h.Y-11,tw+12,22);ctx.strokeStyle='rgba(223,229,232,.22)';ctx.strokeRect(x-6+.5,h.Y-11+.5,tw+11,21);ctx.fillStyle='#dfe5e8';ctx.textAlign='left';ctx.fillText(t,x,h.Y+.5);ctx.letterSpacing='0px';}
 }
 function draw(time){
- basis();drawSky(time);drawArena(time);drawBodies(time);drawHud();drawField(time);drawSkillBar();
+ basis();drawSky(time);drawArena(time);drawBodies(time);drawChrono(time);drawHud();drawField(time);drawSkillBar();
 }
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -1033,9 +1178,13 @@ $('qs').innerHTML=[
  'D26g · Opening Armory (Drafting capstone): does the special selection also offer OVR (an ability card) and DAB before its root is bought? Proposal: weapons only, DAB only once its root is owned; OVR stays a draft card.'
 ].map(q=>`<li>${esc(q)}</li>`).join('');
 
+// ================= Weapon toggles: switch weapons out of the queue to watch specific ones =================
+{const box=document.getElementById('wtog');for(const w of WEAPONS){const b=document.createElement('button');b.type='button';b.textContent=w;b.setAttribute('aria-pressed','true');b.title='Include '+w+' in the queue';
+ b.addEventListener('click',()=>{ON[w]=!ON[w];b.setAttribute('aria-pressed',String(ON[w]));sfx('uiClick');});box.append(b);}}
+
 // ================= Boot =================
 new ResizeObserver(resize).observe(screen);resize();
-try{GAME.art.families[8]={art:'monolith'};GAME.probes.push(...EXTRA_PROBES.filter(x=>!GAME.probes.some(p=>p.id===x.id)));NEON.buildProbeAtlas(atlas,giantAtlas);atlasOK=!!atlas[0]?.[0];}catch(e){console.warn('probe atlas',e);}
+try{GAME.art.families[8]={art:'monolith'};GAME.art.families[9]={art:'stalker'};GAME.probes.push(...EXTRA_PROBES.filter(x=>!GAME.probes.some(p=>p.id===x.id)));NEON.buildProbeAtlas(atlas,giantAtlas);atlasOK=!!atlas[0]?.[0];}catch(e){console.warn('probe atlas',e);}
 loadHud();
 // Example state: BMR root and both BMR branches owned, so the field opens with a path in progress.
 for(const id of ['BMR.root','BMR.A1','BMR.A2','BMR.B1','SRV.root','SRV.01'])st.owned.set(id,1);
