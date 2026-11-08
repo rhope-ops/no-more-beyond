@@ -1,0 +1,117 @@
+{
+ "id": "w5",
+ "section": "final",
+ "intro": "Tyler decided on Nov 7 that the final weapon is the '?' slot (key UNK, angle 0, between DRN and OVR). These are two brainstorm options, not decisions. Both aim at the same gap: a mid-range, delayed, area-denial weapon that punishes enemies that move through a place, instead of enemies the player aims at. That role has no owner yet. BMR shoots, SLC cuts a line, SWP bombards a chosen spot, NAM pulls, DRN guards a ring, CLR and DAB clear a sector or band, OVR slows time. Nothing yet sets a trap, and the Stalker (design.md section 11: 'No new dedicated counter approved') is the one family whose dash through the player's space nothing punishes. Both options obey the NVN rule of section 5: base form free, root replaces it with an NVN form that pays NVN per cast and does not fire without it. All numbers are PROVISIONAL placeholders for the Card Editor.",
+ "proposals": [
+  {
+   "rank": 1,
+   "name": "STITCH",
+   "stage": "w5-fw-1",
+   "kill_mechanic": "Each cast throws a chain of pins that land in a zigzag at mid range (about 105 u out). A thin filament arms between the pins for 0.5 s. Then the chain zips shut and the filament cuts every body it sweeps. A body that crosses an armed filament, such as a Stalker dash, sets off the zip early.",
+   "role": "Mid-range trap line. The player places a net across the enemy approach and the swarm walks into it. It rewards reading enemy lanes, and it is the first weapon that punishes movement instead of position.",
+   "gap_filled": "No weapon is placed, delayed and tripped by contact. The shape (tether) and verb (stitch) are new. It answers the Stalker: a dash that ends inside or across the net is cut mid-move. It is not SLC (the player does not travel), not SWP (no falling shells, no splash circle) and not DAB (a thin line, not a band). Proposed as the Stalker counter in design.md section 11 (OPEN: Tyler decides).",
+   "paths": {
+    "PWR": "Wider and harder-cutting filament; the zip kills elite armor sooner (damage and cut width).",
+    "GEN": "More pins per chain (4 to 8), more chains in flight, shorter cooldown between casts, longer reach.",
+    "AUX": "Lower NVN cost per cast; longer arm window held at no cost; milestone 9 lets the filament trip on enemy projectiles too."
+   },
+   "specs": {
+    "charge_fire": "Fire throws the chain. Pins fly out in 0.3 s and land as a zigzag chord perpendicular to the aim. Pin cores are NVN purple (enhanced form); filament is cyan. Base cost shown at rank 1 is one chain per 1.1 s. Audio: soft thrown-latch click per pin.",
+    "travel": "Pins travel in an eased arc from the player to their cells in 0.3 s. The filament draws itself between pins as they land, dim and thin so it reads as armed, not as an attack.",
+    "impact": "Zip: the pins slide toward the centre line (chord shortens to 55%) over 0.36 s and the filament thickens and brightens to white-cyan. Bodies on the line die as the line passes them.",
+    "kill": "Per-body test against the live segments (width 8 u at rank 1, growing with PWR). Killed bodies leave a short cross-shaped tick that rises and fades. Ticks come from the 180-particle budget.",
+    "ranks": "Rank 1: 4 pins, 3 segments, 1.1 s cadence. Rank 10: 8 pins, 7 segments, 0.55 s cadence, up to 3 chains in flight. Filament stays cyan; density and chain count grow. Milestones 3 / 6 / 9: second chain, wider zip, projectile trip (PROVISIONAL).",
+    "legendary": "A second line layer: every pin also links to the pin two places along (a crossed lattice), so the zip cuts a net, not a line. Gold-free; crisp extra facets only.",
+    "mythic": "Omni-white filament core. Pins link three places along as well (a dense lattice), and each zip leaves a short white afterline. Colour only changes; the chain budget is the same."
+   },
+   "cost": {
+    "particle_cap": "180 kill ticks (engine particle budget); 4 chains x 8 pins pooled",
+    "draw_passes": 4,
+    "cached_layers": "swarm probe sprites, pin halo stamps (cyan, purple, omni)",
+    "swarm_2000": "Reads well: the swarm piles up at the net line and a bright zipping line removes a visible stripe. Many thin lines stay readable because the body pass is dim and only the zip is bright. Mockup simulates 1,400 bodies and draws a stride-culled 700 sprites.",
+    "est_ms": "2.5 ms measured over the full 10 s loop (SwiftShader, 1,400 bodies, 700 sprites drawn)"
+   },
+   "risks": "Placement needs aim, so it adds one more aimed weapon; it needs a plain cast cue or players will not learn the trip. Segment test is per body per segment (bounded: 4 chains x up to 20 segments, bounding-box reject first). A swarm that does not cross the line makes it idle, so GEN must also widen the net.",
+   "rationale": "Fills the largest hole in the roster (a Stalker answer and a trap) with the simplest idea: a net the swarm runs into. Strong cerebral read: a thin cyan line becomes the kill. Fits the tether/stitch language, which no one owns.",
+   "why_rank": "Strongest fit to a clear design hole (Stalker counter), the easiest mechanic to explain in one sentence, and the cheapest to draw.",
+   "matrix": {
+    "shape": "tether",
+    "verb": "stitch",
+    "color": "sys; pins nvn; mythic omni",
+    "audio": "latch click per pin, rising thread whine while arming, soft zip snap"
+   }
+  },
+  {
+   "rank": 2,
+   "name": "WAKE GLYPHS",
+   "stage": "w5-fw-2",
+   "kill_mechanic": "While the player moves, dormant glyphs drop on the ground behind them. A glyph arms after 0.4 s. An enemy that steps on an armed glyph sets it off after a short delay. Its pulse ripples to every dormant glyph within chain range, and each one fires a cutting ring.",
+   "role": "Passive rear-guard and area denial. It protects the path the player just walked, so it punishes pursuit: chasers and Stalkers that dash in behind the player run over a trail of glyphs.",
+   "gap_filled": "No weapon is dropped by movement or chains from one point to the next. The shape (glyph) and verb (ripple) are new. It answers the Stalker by covering exactly where Stalkers dash to (behind the player). It is not NAM (no pull or sphere), not SWP (no player-chosen barrage) and not OVR (no dome). Mid-range: the trail is 20 to 100 u behind the player.",
+   "paths": {
+    "PWR": "Heavier cutting ring: more damage per ring and a larger ring radius.",
+    "GEN": "More glyphs on the trail, shorter spacing, a second echo ring, longer chain range.",
+    "AUX": "Lower NVN cost per drop; glyphs last longer; milestone 9: glyphs also arm when a projectile crosses them."
+   },
+   "specs": {
+    "charge_fire": "Fire is automatic with movement: one glyph per 24 u of travel (cost per drop). Glyph is a small diamond with a cross bar on the ground; NVN purple halo when armed. Audio: faint tick on drop, rising tone on arm.",
+    "travel": "The glyph does not fly. The pulse travels between glyphs as a delay of 0.09 s plus distance / 420 u/s, so the chain reads as a wave running along the trail.",
+    "impact": "Each glyph fires a ring that grows to the cut radius in 0.34 s (28 u at rank 1, 44 u at rank 10). From rank 6 a second, smaller echo ring follows 0.2 s later.",
+    "kill": "The ring front kills every body it passes (cumulative per ring, 40 rings pooled). Kill ticks rise from each body.",
+    "ranks": "Rank 1: cap 7 glyphs, chain range 45 u, 5.3 s life. Rank 10: cap 16 glyphs, chain range 90 u, 8 s life, echo ring. Cyan only; density grows (PROVISIONAL).",
+    "legendary": "Second line layer: each glyph gets a nested outer diamond and a thread links neighbouring glyphs, so the trail reads as one machine. Larger cap and cut radius.",
+    "mythic": "Omni-white glyph lines and rings; chain range jumps to 120 u so a single trip lights the whole trail at once."
+   },
+   "cost": {
+    "particle_cap": "180 kill ticks; 24 glyphs and 40 rings pooled",
+    "draw_passes": 4,
+    "cached_layers": "swarm probe sprites, glyph halo stamps (purple, cyan, omni)",
+    "swarm_2000": "Reads well in the wake of the player; a rippling chain is easy to see. A fast player drops sparse glyphs, so the effect fades when standing still (by design). Mockup simulates 1,400 bodies and draws a stride-culled 700 sprites.",
+    "est_ms": "1.5 ms measured over the full 10 s loop (SwiftShader, 1,400 bodies, 700 sprites drawn)"
+   },
+   "risks": "Weakest when the player stands still or kites in a line (a Stalker still arrives from the front). Players may find the trail hard to place on purpose. Per-frame glyph-versus-body test (24 glyphs x 2,000 bodies) and ring tests are bounded but heavier than option 1 at high GEN. Needs a clear HUD cue for NVN cost per drop.",
+   "rationale": "Turns movement, which every other weapon ignores, into damage. Strong swarm fantasy (a bright chain running along your wake). Closer to a passive build than option 1.",
+   "why_rank": "Good gap and a nice visual, but it depends on how the player moves and it answers the Stalker only when the Stalker dashes behind. Option 1 works wherever the player aims.",
+   "matrix": {
+    "shape": "glyph",
+    "verb": "ripple",
+    "color": "sys; armed glyph nvn; mythic omni",
+    "audio": "drop tick, arm tone, chained pulse that rises along the trail"
+   }
+  }
+ ],
+ "open": [
+  {
+   "q": "Does the final weapon need NVN to fire at all, like the other weapons after their root? (NVN rule of section 5 says root replaces base form.)",
+   "options": [
+    "Yes: root replaces the base form and every cast pays NVN (matches D24)",
+    "Base net is free forever; NVN only adds the enhanced effects (matches BMR)",
+    "Free to place, NVN paid only when the net zips or the glyph chain fires"
+   ]
+  },
+  {
+   "q": "Should the final weapon be the official Stalker counter (design.md section 11 currently says no counter approved)?",
+   "options": [
+    "Yes: the weapon trips on dashes and the Stalker row names it",
+    "No: keep it general; Stalkers remain uncountered",
+    "Yes, but only at NVN root (base form does not trip on dashes)"
+   ]
+  },
+  {
+   "q": "Is the final weapon aimed, automatic, or both?",
+   "options": [
+    "Aimed cast like SWP (press to place)",
+    "Automatic at a set cadence like DRN",
+    "Automatic by default, with a press to place early"
+   ]
+  },
+  {
+   "q": "Where does the weapon unlock and when may it be drafted (it needs a first capstone before the final node)?",
+   "options": [
+    "Unlocked after the first capstone of any weapon",
+    "Unlocked after both capstones of one weapon",
+    "Unlocked after all weapon roots are bought"
+   ]
+  }
+ ]
+}
