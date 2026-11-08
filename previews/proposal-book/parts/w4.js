@@ -72,7 +72,7 @@ function ovr(style, title) {
     sw.draw(ctx, cam, { cap: 1200 });
     const pc = PB.iso(cam, S.px, S.py, 0), rx = Rb * 1.2247 * k, ry = Rb * .7071 * k, lv = [.4, 1, 1.15, 1.3][ph];
     /* ghost echoes of the dilated world (echo style): sprite blits, capped */
-    if (style === 'echo' && Rb > 20) {
+    if ((style === 'echo' || style === 'loom' || style === 'ribbon') && Rb > 20) {
       let g = 0; ctx.globalAlpha = .28;
       for (let i = 0; i < sw.n && g < 60; i += 6) {
         if (!al[i]) continue; const dx = sx[i] - S.px, dy = sy[i] - S.py, d = Math.hypot(dx, dy);
@@ -86,11 +86,30 @@ function ovr(style, title) {
     if (gA > .003) { ctx.fillStyle = PB.rgba(T.ovr, gA); ctx.beginPath(); ctx.rect(0, 0, o.w, o.h); if (Rb > 1) { ctx.moveTo(pc[0] + rx, pc[1]); ctx.ellipse(pc[0], pc[1], rx, ry, 0, 0, TAU, true) } ctx.fill('evenodd') }
     if (lt >= end && lt < end + .7) { ctx.fillStyle = PB.rgba(T.ovr, .26 * (1 - (lt - end) / .7)); ctx.beginPath(); PB.isoEllipse(ctx, cam, S.px, S.py, Rd); ctx.fill() }
     ctx.lineJoin = 'round';
+    const rib = style === 'ribbon', loom = style === 'loom';
+    if (rib && Rb > 1) {
+      const H = [8, 14, 18, 22][ph] * Rb / OVR_RB, ns = 24, off = lt * .3;
+      ctx.fillStyle = PB.rgba(T.ovr, .1 + .03 * ph); ctx.beginPath();
+      for (let e = 0; e < ns; e++) { const a0 = off + e / ns * TAU, a1 = a0 + TAU / ns, c0 = Math.cos(a0) * Rb, s0 = Math.sin(a0) * Rb, c1 = Math.cos(a1) * Rb, s1 = Math.sin(a1) * Rb, A = PB.iso(cam, S.px + c0, S.py + s0, 0), B = PB.iso(cam, S.px + c1, S.py + s1, 0), C = PB.iso(cam, S.px + c1, S.py + s1, H), D = PB.iso(cam, S.px + c0, S.py + s0, H); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.lineTo(D[0], D[1]); ctx.closePath() }
+      ctx.fill();
+    }
     if (Rb > 1) {
       const nE = [2, 4, 5, 6][ph];
       /* pass 2: ovr edge */
       ctx.strokeStyle = PB.rgba(T.ovr, .95); ctx.lineWidth = 1.4; ctx.beginPath();
-      if (style === 'echo') {
+      if (loom || rib) {
+        const n = 18, ns = 24, off = lt * .3;
+        if (loom) {
+          const sN = [3, 5, 6, 8][ph], amp = [1.2, 2.2, 2.8, 3.4][ph];
+          for (let e = 0; e < n; e++) for (let q = 0; q < sN; q++) {
+            const so = (q - (sN - 1) / 2) * 1.7, a0 = off + e / n * TAU, da = TAU / n;
+            for (let j = 0; j <= 8; j++) { const u = j / 8, sn = Math.sin(u * Math.PI), w = so * (.2 + .8 * sn) + amp * sn * Math.sin(u * 14 - lt * 9 + q * 1.7 + e), a = a0 + u * da, p = PB.iso(cam, S.px + Math.cos(a) * (Rb + w), S.py + Math.sin(a) * (Rb + w), 4); j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]) }
+          }
+        } else {
+          const H = [8, 14, 18, 22][ph] * Rb / OVR_RB, am = [.8, 1.8, 2.6, 3.2][ph] * Rb / OVR_RB;
+          for (let e = 0; e < ns; e++) for (let j = 0; j <= 6; j++) { const u = j / 6, a = off + (e + u) / ns * TAU, z = H + am * Math.sin(u * 9 - lt * 4 + e) * Math.sin(u * Math.PI), p = PB.iso(cam, S.px + Math.cos(a) * Rb, S.py + Math.sin(a) * Rb, z); j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]) }
+        }
+      } else if (style === 'echo') {
         ctx.ellipse(pc[0], pc[1], rx, ry, 0, 0, TAU);
         for (let j = 1; j <= nE; j += 2) { const q = 1 + .045 * j; ctx.moveTo(pc[0] + j * 1.8 + rx * q, pc[1]); ctx.ellipse(pc[0] + j * 1.8, pc[1], rx * q, ry * q, 0, 0, TAU) }
         const nt = [24, 36, 48, 60][ph], off = lt * .8;
@@ -112,7 +131,14 @@ function ovr(style, title) {
       ctx.stroke();
       /* pass 3: sys accents (hue split, inward pulses, facets, collapse front) */
       ctx.strokeStyle = PB.rgba(T.sys, .7); ctx.lineWidth = 1; ctx.beginPath();
-      if (style === 'echo') {
+      if (loom) {
+        if (ph >= 1) { const n = 18, off = lt * .3, sN = [3, 5, 6, 8][ph] >> 1, amp = [1.2, 2.2, 2.8, 3.4][ph];
+        for (let e = 0; e < n; e++) for (let q = 0; q < sN; q++) { const a0 = off + e / n * TAU, da = TAU / n; for (let j = 0; j <= 8; j++) { const u = j / 8, sn = Math.sin(u * Math.PI), w = amp * sn * Math.sin(u * 14 + lt * 9 + q * 2.3 + e), a = a0 + u * da, p = PB.iso(cam, S.px + Math.cos(a) * (Rb + w), S.py + Math.sin(a) * (Rb + w), 4); j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]) } } }
+      } else if (rib) {
+        const ns = 24, off = lt * .3, H = [8, 14, 18, 22][ph] * Rb / OVR_RB;
+        for (let e = 0; e < ns; e++) { const a0 = off + e / ns * TAU, a1 = a0 + TAU / ns, A = PB.iso(cam, S.px + Math.cos(a0) * Rb, S.py + Math.sin(a0) * Rb, 0); ctx.moveTo(A[0], A[1]); const B = PB.iso(cam, S.px + Math.cos(a0) * Rb, S.py + Math.sin(a0) * Rb, H); ctx.lineTo(B[0], B[1]) }
+        for (let j = 0; j <= 72; j++) { const a = off + j / 72 * TAU, p = PB.iso(cam, S.px + Math.cos(a) * Rb, S.py + Math.sin(a) * Rb, 0); j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]) }
+      } else if (style === 'echo') {
         for (let j = 2; j <= nE; j += 2) { const q = 1 + .045 * j; ctx.moveTo(pc[0] - j * 1.8 + rx * q, pc[1]); ctx.ellipse(pc[0] - j * 1.8, pc[1], rx * q, ry * q, 0, 0, TAU) }
         for (let m = 0; m < 3; m++) { const q = 1.7 - .7 * frac(lt * .7 + m / 3); ctx.moveTo(pc[0] + rx * q, pc[1]); ctx.ellipse(pc[0], pc[1], rx * q, ry * q, 0, 0, TAU) }
       } else if (style === 'lattice') {
@@ -145,6 +171,8 @@ function ovr(style, title) {
 function nR(ph) { return [3, 5, 6, 8][ph] }
 PB.stage('w4-ovr-1', ovr('echo', 'OVR · TIME ECHO DOME'), { h: 380 });
 PB.stage('w4-ovr-2', ovr('lattice', 'OVR · STASIS LATTICE'), { h: 380 });
+PB.stage('w4-ovr-4', ovr('loom', 'OVR · ECHO DOME · LOOM PERIMETER'), { h: 380 });
+PB.stage('w4-ovr-5', ovr('ribbon', 'OVR · ECHO DOME · RIBBON PERIMETER'), { h: 380 });
 PB.stage('w4-ovr-3', ovr('ripple', 'OVR · DILATION RIPPLE'), { h: 380 });
 
 /* ============================== DAB ============================== */

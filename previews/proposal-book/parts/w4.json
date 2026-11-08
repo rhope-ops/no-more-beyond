@@ -9,6 +9,68 @@
    "proposals": [
     {
      "rank": 1,
+     "name": "Time Echo Dome \u00b7 Loom Perimeter",
+     "stage": "w4-ovr-4",
+     "rationale": "Time Echo Dome with the old noisy echo rings and ticks removed. The perimeter is a loom: tight strands that cross and pinch at 18 nodes, so the edge reads as one living, layered band. Fire comes from motion and layering; the hue stays ice blue.",
+     "why_rank": "Tyler asked for a fiery, tightly layered edge. Strands that cross at nodes give that without the old scatter, and the shape stays a dome.",
+     "specs": {
+      "charge_fire": "Activation: no wind-up. A white pulse leaves the player and the edge ring grows from zero to full radius in 0.35 s. Cost is paid once; no continuous effect.",
+      "travel": "Hold: 3 to 8 ice-blue strands (offset 1.7 units apart) travel around the perimeter, cross at 18 nodes and wave out of phase. From rank 10 a cyan counter-strand set runs the other way. Ghost echoes of near-edge enemies and the faint outside grade stay from the base.",
+      "impact": "Enemies slide outward in front of the edge and stack in a ring just outside it. Needles are not pushed and are not marked.",
+      "kill": "Collapse: the edge shrinks over 0.85 s, a flat disk fill marks the uniform damage area (modestly larger than the bubble), a cyan front ring runs out from the player, and each enemy dies when the front reaches it. Kills are short white-blue streaks that fly outward.",
+      "ranks": "Rank 1: 3 strands, small wave. Rank 10: 5 strands plus cyan counter-strands, wider wave.",
+      "legendary": "6 strands, wider wave, 12-sided facet ring and spokes (second line layer).",
+      "mythic": "Omni-white inner rim and 8 starburst lines on top of the perimeter, omni halo on the player, strand count at its highest (Omniversal tier)."
+     },
+     "cost": {
+      "particle_cap": 180,
+      "draw_passes": 4,
+      "cached_layers": 1,
+      "swarm_2000": "Edge ring stays the brightest object; the 60 echo ghosts are capped so a 2,000 swarm does not become noise. Mockup shows 1,200 dummies; measured under heavy machine load (best sample).",
+      "est_ms": 1.8
+     },
+     "risks": "Many near-parallel strands can shimmer at a distance; keep the amplitude small. Borrowed from the DRN Loom Threads effect.",
+     "matrix": {
+      "shape": "filament",
+      "verb": "weave",
+      "color": "ovr",
+      "audio": "time-stretch swell with a woven shimmer"
+     },
+     "tag": "REFINED"
+    },
+    {
+     "rank": 2,
+     "name": "Time Echo Dome \u00b7 Ribbon Perimeter",
+     "stage": "w4-ovr-5",
+     "rationale": "Time Echo Dome with a ribbon curtain standing on the perimeter: a translucent wall with a waving top edge, ground line and posts. It reads as a layered, rippling flame-like wall made of ice-blue light.",
+     "why_rank": "Gives the most solid wall of the two, but it hides more of the pushed-out ring than the loom does.",
+     "specs": {
+      "charge_fire": "Activation: no wind-up. A white pulse leaves the player and the edge ring grows from zero to full radius in 0.35 s. Cost is paid once; no continuous effect.",
+      "travel": "Hold: a 24-panel curtain of 8 to 22 units high, a waving ice-blue top edge, a cyan ground line and posts. Ghost echoes and the outside grade stay from the base.",
+      "impact": "Enemies slide outward in front of the edge and stack in a ring just outside it. Needles are not pushed and are not marked.",
+      "kill": "Collapse: the edge shrinks over 0.85 s, a flat disk fill marks the uniform damage area (modestly larger than the bubble), a cyan front ring runs out from the player, and each enemy dies when the front reaches it. Kills are short white-blue streaks that fly outward.",
+      "ranks": "Rank 1: low curtain (8). Rank 10: taller curtain (14), larger wave.",
+      "legendary": "Curtain height 18, wave 2.6, 12-sided facet ring and spokes.",
+      "mythic": "Omni-white inner rim and 8 starburst lines on top of the perimeter, omni halo on the player, strand count at its highest (Omniversal tier)."
+     },
+     "cost": {
+      "particle_cap": 180,
+      "draw_passes": 4,
+      "cached_layers": 1,
+      "swarm_2000": "Edge ring stays the brightest object; the 60 echo ghosts are capped so a 2,000 swarm does not become noise. Mockup shows 1,200 dummies; measured under heavy machine load (best sample).",
+      "est_ms": 1.8
+     },
+     "risks": "A tall curtain can hide enemies behind it at this camera angle. Borrowed from the DRN Ribbon Veil effect.",
+     "matrix": {
+      "shape": "ribbon",
+      "verb": "dilate",
+      "color": "ovr",
+      "audio": "time-stretch swell with a soft cloth-like flutter"
+     },
+     "tag": "REFINED"
+    },
+    {
+     "rank": 3,
      "name": "Time Echo Dome",
      "stage": "w4-ovr-1",
      "rationale": "Keeps the approved Time Echo baseline (art-style 9a) and gives it the new geometry: the dome grows from zero at the player, echo rings trail the edge in split hues, and the interior stays clear.",
@@ -35,10 +97,11 @@
       "verb": "dilate",
       "color": "ovr",
       "audio": "time-stretch swell"
-     }
+     },
+     "tag": "ORIGINAL"
     },
     {
-     "rank": 2,
+     "rank": 4,
      "name": "Stasis Lattice",
      "stage": "w4-ovr-2",
      "rationale": "A wireframe hemisphere grows from the player. Frost crosses mark the frozen enemies outside. It looks like a glass dome rather than a ring.",
@@ -65,10 +128,11 @@
       "verb": "dilate",
       "color": "ovr",
       "audio": "glassy time-stretch swell, crystalline hum"
-     }
+     },
+     "tag": "ORIGINAL"
     },
     {
-     "rank": 3,
+     "rank": 5,
      "name": "Dilation Ripple",
      "stage": "w4-ovr-3",
      "rationale": "No dome wall. Ground ripples run outward and slow as they leave, which shows the time gradient. A real-time clock hand sweeps inside while the world clock hand outside barely moves.",
@@ -95,7 +159,8 @@
       "verb": "ripple",
       "color": "ovr",
       "audio": "slowing pulse tones"
-     }
+     },
+     "tag": "ORIGINAL"
     }
    ]
   },
@@ -106,36 +171,6 @@
    "proposals": [
     {
      "rank": 1,
-     "name": "Inverted Rift Band",
-     "stage": "w4-dab-1",
-     "rationale": "The blast is a dark strip with a bright omni rim, as the design says. A crest runs out to full length in 0.1 s. Unshielded enemies die as the crest passes; shields glow NVN purple and survive.",
-     "why_rank": "Matches the approved 'inverted dark core with bright rim' most directly and stays readable over 2,000 enemies because only the rim is bright.",
-     "specs": {
-      "charge_fire": "Fire: instant. A cyan muzzle halo at the player and the cursor cross. No aim state, no wind-up.",
-      "travel": "Band 900 x 120 world units. The crest races out in 0.1 s. Dark core, 2 omni rim lines, sys filaments that stream along the band. A Needle shortens the band at its position and the end cap sits at the Needle.",
-      "impact": "Rim flashes at the crest. Shielded enemies show a purple ring pulse and keep living.",
-      "kill": "Unshielded enemies in the band are pulled to the centre line and shrink into white streaks. 180 particles at most.",
-      "ranks": "Rank 1: plain rim, 2 filaments. Rank 10: 3 rim pairs and 6 filaments. Width stays 120.",
-      "legendary": "Shield Rupture: shielded enemies in the band lose their ring in a purple shard burst. Chevron notches along both rims (second line layer).",
-      "mythic": "Sweeping Annihilation: the band sweeps 60 degrees over 1.5 s. Omni centre seam and 14 chevrons."
-     },
-     "cost": {
-      "particle_cap": 180,
-      "draw_passes": 4,
-      "cached_layers": 0,
-      "swarm_2000": "Dark strip against a bright swarm reads at once; the omni rim stays above the sprites. Mockup shows 1,200 dummies; measured under heavy machine load (best sample).",
-      "est_ms": 2.9
-     },
-     "risks": "Dark fill can hide enemies for 1.3 s. Fade-out must stay under 1.3 s. A 2,000 swarm may bury the filaments.",
-     "matrix": {
-      "shape": "band",
-      "verb": "annihilate",
-      "color": "inverted dark core, omni rim",
-      "audio": "low implosion, hiss"
-     }
-    },
-    {
-     "rank": 2,
      "name": "Collapsing Jaws",
      "stage": "w4-dab-2",
      "rationale": "The two rims close inward onto the centre line after the crest and leave a thin white seam that fades. It reads as antimatter collapsing space.",
@@ -162,7 +197,39 @@
       "verb": "collapse",
       "color": "inverted dark core, omni rim",
       "audio": "low implosion, rising hiss, closing thud"
-     }
+     },
+     "tag": "TYLER PICK"
+    },
+    {
+     "rank": 2,
+     "name": "Inverted Rift Band",
+     "stage": "w4-dab-1",
+     "rationale": "The blast is a dark strip with a bright omni rim, as the design says. A crest runs out to full length in 0.1 s. Unshielded enemies die as the crest passes; shields glow NVN purple and survive.",
+     "why_rank": "Matches the approved 'inverted dark core with bright rim' most directly and stays readable over 2,000 enemies because only the rim is bright.",
+     "specs": {
+      "charge_fire": "Fire: instant. A cyan muzzle halo at the player and the cursor cross. No aim state, no wind-up.",
+      "travel": "Band 900 x 120 world units. The crest races out in 0.1 s. Dark core, 2 omni rim lines, sys filaments that stream along the band. A Needle shortens the band at its position and the end cap sits at the Needle.",
+      "impact": "Rim flashes at the crest. Shielded enemies show a purple ring pulse and keep living.",
+      "kill": "Unshielded enemies in the band are pulled to the centre line and shrink into white streaks. 180 particles at most.",
+      "ranks": "Rank 1: plain rim, 2 filaments. Rank 10: 3 rim pairs and 6 filaments. Width stays 120.",
+      "legendary": "Shield Rupture: shielded enemies in the band lose their ring in a purple shard burst. Chevron notches along both rims (second line layer).",
+      "mythic": "Sweeping Annihilation: the band sweeps 60 degrees over 1.5 s. Omni centre seam and 14 chevrons."
+     },
+     "cost": {
+      "particle_cap": 180,
+      "draw_passes": 4,
+      "cached_layers": 0,
+      "swarm_2000": "Dark strip against a bright swarm reads at once; the omni rim stays above the sprites. Mockup shows 1,200 dummies; measured under heavy machine load (best sample).",
+      "est_ms": 2.9
+     },
+     "risks": "Dark fill can hide enemies for 1.3 s. Fade-out must stay under 1.3 s. A 2,000 swarm may bury the filaments.",
+     "matrix": {
+      "shape": "band",
+      "verb": "annihilate",
+      "color": "inverted dark core, omni rim",
+      "audio": "low implosion, hiss"
+     },
+     "tag": "ORIGINAL"
     },
     {
      "rank": 3,
@@ -192,7 +259,8 @@
       "verb": "annihilate",
       "color": "inverted dark core, omni rim",
       "audio": "glass crack, low implosion, hiss"
-     }
+     },
+     "tag": "ORIGINAL"
     }
    ]
   }
@@ -214,5 +282,6 @@
     "45 degrees over 2.5 s"
    ]
   }
- ]
+ ],
+ "archive": []
 }
