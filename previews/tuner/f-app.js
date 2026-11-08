@@ -1,6 +1,6 @@
 /* ================= state, UI, checks, shared save ================= */
 const state={vals:{},saved:{},approved:{},ver:0,cur:'enemy-shiver',db:null,dbReady:false,lastBake:null,lastMach:0};
-const view={terrain:'lunar',zoom:1,time:240,count:160,cvd:'',tier:1,nvn:0,shield:0,links:4,camX:0,camY:-900};
+const view={version:'pick',terrain:'lunar',zoom:1,time:240,count:160,cvd:'',tier:1,nvn:0,shield:0,links:4,camX:0,camY:-900};
 const $=id=>document.getElementById(id);
 const LS={get(k){try{return localStorage.getItem('nmbt-'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('nmbt-'+k,v)}catch(e){}}};
 for(const it of ITEMS)state.vals[it.key]=defaults(it);
@@ -13,8 +13,8 @@ function norm(k,v){const d=defaults(BYKEY[k]);return Object.fromEntries(Object.k
 /* ---------- nav ---------- */
 function buildNav(){const nav=$('nav');const groups={};for(const it of ITEMS)(groups[it.group]=groups[it.group]||[]).push(it);
   for(const[name,list]of Object.entries(groups)){const gd=document.createElement('div');gd.className='group';gd.innerHTML=`<div class="cap">${name}</div>`;
-    for(const it of list){const b=document.createElement('button');b.className='item';b.id='nav-'+it.key;b.dataset.key=it.key;b.innerHTML=`<i class="sw"></i><span>${it.name}</span><em class="st" hidden></em>`;b.onclick=()=>select(it.key);gd.appendChild(b)}nav.appendChild(gd)}}
-function refreshNav(){for(const it of ITEMS){const b=$('nav-'+it.key);if(!b)continue;b.setAttribute('aria-current',it.key===state.cur?'true':'false');const sw=b.querySelector('.sw'),st=b.querySelector('.st');
+    for(const it of list){if(PICK_OF[it.key])continue;const b=document.createElement('button');b.className='item';b.id='nav-'+it.key;b.dataset.key=it.key;b.innerHTML=`<i class="sw"></i><span>${it.name}</span><em class="st" hidden></em>`;b.onclick=()=>select(VERSION_PAIRS[it.key]&&view.version==='game'?VERSION_PAIRS[it.key]:it.key);gd.appendChild(b)}nav.appendChild(gd)}}
+function refreshNav(){for(const it of ITEMS){const b=$('nav-'+it.key);if(!b)continue;b.setAttribute('aria-current',it.key===state.cur||PICK_OF[state.cur]===it.key?'true':'false');const sw=b.querySelector('.sw'),st=b.querySelector('.st');
   const v=state.vals[it.key];sw.style.color=it.kind==='states'?LOCKED.nvn:it.kind==='enemy'?P()[v.role]:it.kind==='fx'||it.kind==='module'?(it.swatch||LOCKED.sys):it.kind==='terrain'?v.high:it.kind==='palette'?P().bone:'#9aa6b3';
   if(it.kind==='combat'){st.hidden=true;continue}const d=isDirty(it.key),ap=state.approved[it.key];st.hidden=!(d||ap);st.className='st'+(d?' dirty':ap?' ap':'');st.textContent=d?'Edited':ap?'v'+ap+' ✓':''}}
 
@@ -28,9 +28,13 @@ function buildParams(){const it=BYKEY[state.cur],box=$('params');box.innerHTML='
     if(p.type==='color')row.innerHTML=`<label for="${id}">${p.label}</label><input type="color" id="${id}" value="${v[p.k]}"><output>${v[p.k].slice(1)}</output>`;
     else if(p.type==='select')row.innerHTML=`<label for="${id}">${p.label}</label><select id="${id}">${p.opts.map(([a,b])=>`<option value="${a}"${a===v[p.k]?' selected':''}>${b}</option>`).join('')}</select><output></output>`;
     else row.innerHTML=`<label for="${id}">${p.label}</label><input type="range" id="${id}" min="${p.min}" max="${p.max}" step="${p.step}" value="${v[p.k]}"><output>${fmt(v[p.k],p.step)}</output>`;
-    const inp=row.querySelector('input,select'),out=row.querySelector('output');
-    inp.addEventListener('input',()=>{const val=p.type==='color'||p.type==='select'?inp.value:parseFloat(inp.value);v[p.k]=val;if(p.type==='color')out.textContent=val.slice(1);else if(!p.type)out.textContent=fmt(val,p.step);row.classList.toggle('changed',!same(val,base[p.k]));changed(it)});
-    box.appendChild(row)}}
+    const inp=row.querySelector('input,select'),out=row.querySelector('output'),dflt=p.def;
+    const undo=document.createElement('button');undo.type='button';undo.className='undo';undo.title='Reset '+p.label+' to default';undo.setAttribute('aria-label',undo.title);undo.textContent='\u21BA';row.appendChild(undo);
+    const sync=()=>{undo.disabled=same(v[p.k],dflt)};
+    const show=val=>{if(p.type==='color')out.textContent=val.slice(1);else if(!p.type)out.textContent=fmt(val,p.step);row.classList.toggle('changed',!same(val,base[p.k]));sync()};
+    inp.addEventListener('input',()=>{const val=p.type==='color'||p.type==='select'?inp.value:parseFloat(inp.value);v[p.k]=val;show(val);changed(it)});
+    undo.addEventListener('click',()=>{v[p.k]=dflt;inp.value=dflt;show(dflt);changed(it)});
+    sync();box.appendChild(row)}}
 const fmt=(v,s)=>s>=1?String(Math.round(v)):s>=.1?v.toFixed(1):v.toFixed(2);
 let checkTimer=0;
 function changed(it){if(it.kind==='palette')applyPalette();if(it.kind==='enemy'||it.kind==='palette'||it.kind==='states')state.ver++;refreshNav();clearTimeout(checkTimer);checkTimer=setTimeout(renderChecks,180)}
@@ -73,8 +77,12 @@ function select(key){state.cur=key;LS.set('cur',key);const it=BYKEY[key];$('titl
   $('c-terrain').hidden=!(it.kind==='enemy'||it.kind==='fx'||it.kind==='combat'||it.kind==='palette'||it.kind==='states');document.querySelectorAll('.st-ctl').forEach(e=>e.hidden=!(it.kind==='enemy'));$('c-zoom').hidden=!(it.kind==='terrain'||it.kind==='fx'||it.kind==='combat');$('c-time').hidden=!(it.kind==='terrain'||it.kind==='combat'||it.kind==='enemy');$('c-count').hidden=it.kind!=='combat';
   if(it.kind==='terrain'&&view.terrain!==it.biome){}
   $('hint').textContent={enemy:'Ranks: Standard · Numeral · Innumeral · Prime. Bottom: true game size at three zooms.',fx:'Loops automatically. Ground is dimmed 25% so effects read.',terrain:'Drag to pan. Zoom out and move run time to see the machinery surface. Map shows the whole arena.',palette:'Palette changes apply to every enemy.',combat:'Everything together. Aggression, NVN and shields rise with run time. Change ground, zoom, run time and crowd size above.',states:'Rows: rank, aggression tier, external NVN and shield, Hierarch links. Values apply to every family.'}[it.kind];
+  {const pair=VERSION_PAIRS[key]||PICK_OF[key];$('c-ver').hidden=!pair;if(pair){const isGame=!!PICK_OF[key];view.version=isGame?'game':'pick';document.querySelectorAll('#c-ver button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.v==='game')===isGame)))}}
   buildParams();refreshNav();renderChecks();loadHistory()}
-function bindView(){const tsel=$('v-terrain');TERRS.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=TNAME[k];tsel.appendChild(o)});
+function swapVersion(v){const k=state.cur,pick=PICK_OF[k]||k,game=VERSION_PAIRS[pick];if(!game)return;const want=v||(view.version==='game'?'pick':'game');if((want==='game')!==!!PICK_OF[k])select(want==='game'?game:pick)}
+function bindView(){document.querySelectorAll('#c-ver button').forEach(b=>b.onclick=()=>swapVersion(b.dataset.v));
+  addEventListener('keydown',e=>{if((e.key==='v'||e.key==='V')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement&&document.activeElement.tagName||''))swapVersion()});
+const tsel=$('v-terrain');TERRS.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=TNAME[k];tsel.appendChild(o)});
   [['v-tier','tier',1],['v-nvn','nvn',100],['v-shield','shield',100],['v-links','links',1]].forEach(([id,k,sc])=>$(id).value=Math.round(view[k]*sc));
   const saved=LS.get('view');if(saved)try{Object.assign(view,JSON.parse(saved))}catch(e){}
   tsel.value=view.terrain;$('v-tier').value=view.tier;$('v-nvn').value=Math.round(view.nvn*100);$('v-shield').value=Math.round(view.shield*100);$('v-links').value=view.links;$('v-zoom').value=view.zoom;$('v-time').value=view.time;$('v-count').value=view.count;$('v-cvd').value=view.cvd;

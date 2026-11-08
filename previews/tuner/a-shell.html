@@ -48,7 +48,13 @@ select,input[type=text]{background:var(--panel2);color:var(--fg);border:1px soli
 /* panel */
 aside{border-left:1px solid var(--line);background:var(--panel);overflow:auto;display:flex;flex-direction:column}
 section{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
-.row{display:grid;grid-template-columns:96px minmax(0,1fr) 46px;align-items:center;gap:8px}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr) 46px 22px;align-items:center;gap:8px}
+.seg{display:inline-flex;border:1px solid var(--line2)}.seg button{all:unset;cursor:pointer;font:600 11px var(--display);letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;color:var(--dim)}.seg button[aria-pressed="true"]{background:#0e3a44;color:#dffaff}.seg button:focus-visible{outline:1px solid var(--sys)}
+.kbd{font:600 10px var(--display);color:var(--faint);border:1px solid var(--line2);padding:0 4px}
+.row .undo{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;font:600 13px var(--display);color:var(--dim);border:1px solid var(--line2)}
+.row .undo:hover{color:var(--fg);border-color:var(--sys)}
+.row .undo:focus-visible{outline:1px solid var(--sys)}
+.row .undo:disabled{opacity:.25;cursor:default;border-color:transparent}
 .row label{font:500 12px var(--display);letter-spacing:.06em;text-transform:uppercase;color:#aab5c0;line-height:1.15}
 .row output{font:500 12px var(--display);font-variant-numeric:tabular-nums;text-align:right;color:var(--fg)}
 .row.changed label{color:var(--warn)}
@@ -109,6 +115,7 @@ button.b:disabled{opacity:.45;cursor:default}
       <div class="role" id="role"></div>
     </div>
     <div class="bar" id="viewbar">
+      <div class="ctl" id="c-ver" hidden><label>Version</label><div class="seg" role="group" aria-label="Effect version"><button type="button" data-v="pick" aria-pressed="true">Pick</button><button type="button" data-v="game" aria-pressed="false">Current game</button></div><span class="kbd">V</span></div>
       <div class="ctl" id="c-terrain"><label for="v-terrain">Ground</label><select id="v-terrain"></select></div>
       <div class="ctl" id="c-zoom"><label for="v-zoom">Zoom</label><input id="v-zoom" type="range" min="0.3" max="2.6" step="0.01" value="1"><output id="o-zoom">1.00×</output></div>
       <div class="ctl" id="c-time"><label for="v-time">Run time</label><input id="v-time" type="range" min="0" max="900" step="5" value="240"><output id="o-time">4:00</output></div>

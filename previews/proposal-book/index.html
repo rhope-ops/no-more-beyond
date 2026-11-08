@@ -127,6 +127,21 @@ PB.ground = (ctx, o, opt = {}) => {
   ctx.drawImage(g, 0, 0, o.w, o.h);
 };
 
+/* ---------- player: the game's Innate diamond (ported verbatim from neon-art.js bakePlayer/drawPlayer, Nov 8) ----------
+   Size s = GAME.art.playerSize (9). Baked once per size and resolution; shadow, bob and draw match the game. */
+const GP_INNATE=['#f6a2ac','#f4d48c','#ace4ba','#9cdce6','#c3b0ed','#f6a2ac'],gpBake=new Map();
+function gpPoly(g,pts){g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath()}
+function gamePlayerBake(s,scale){const key=s+'|'+scale;if(gpBake.has(key))return gpBake.get(key);const S=Math.ceil(s*3.2),px=Math.ceil(S*scale),c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d'),x=S/2,y=S*.82,col=GP_INNATE;g.scale(px/S,px/S);
+  const T=[x,y-s*2.4],L=[x-s*.78,y-s*1.15],B=[x,y-s*.1],R=[x+s*.78,y-s*1.15],M=[x,y-s*1.15];
+  let fill;try{fill=g.createConicGradient(-Math.PI/2,M[0],M[1]);col.forEach((k,i)=>fill.addColorStop(i/(col.length-1),k))}catch(e){fill=g.createLinearGradient(L[0],0,R[0],0);col.forEach((k,i)=>fill.addColorStop(i/(col.length-1),k))}
+  for(const [pts,sh] of [[[T,L,M],'rgba(255,255,255,.18)'],[[T,M,R],'rgba(0,0,0,.10)'],[[L,B,M],'rgba(0,0,0,.22)'],[[M,B,R],'rgba(0,0,0,.38)']]){gpPoly(g,pts);g.fillStyle=fill;g.fill();g.fillStyle=sh;g.fill()}
+  g.lineJoin='miter';g.strokeStyle='#f7f9ff';g.lineWidth=Math.max(1,s*.06);gpPoly(g,[T,L,B,R]);g.stroke();
+  g.globalAlpha=.55;g.lineWidth=Math.max(.6,s*.03);g.beginPath();g.moveTo(L[0],L[1]);g.lineTo(R[0],R[1]);g.moveTo(T[0],T[1]);g.lineTo(B[0],B[1]);g.stroke();g.globalAlpha=1;
+  if(gpBake.size>=24)gpBake.delete(gpBake.keys().next().value);const b={c,S,ox:x,oy:y};gpBake.set(key,b);return b}
+/** draw at (x,y) in the current transform (upright, not iso-skewed), like the game's drawPlayer */
+function gamePlayer(g,x,y,s,clock,alpha){const t=g.getTransform(),res=Math.max(Math.hypot(t.a,t.b),Math.hypot(t.c,t.d)),scale=Math.max(.5,Math.ceil(res*2)/2),b=gamePlayerBake(Math.max(6,Math.round(s)),scale);
+  g.save();g.translate(x,y);if(alpha!=null)g.globalAlpha=alpha;g.fillStyle='rgba(0,0,0,.42)';g.beginPath();g.ellipse(0,0,s*.55,s*.2,0,0,Math.PI*2);g.fill();
+  g.drawImage(b.c,-b.ox,-b.oy-s*.25+Math.sin(clock/.6)*s*.08,b.S,b.S);g.restore()}
 /* ---------- player and enemy dummies (baked sprites, neon-art family language simplified) ---------- */
 const FAM = { shiver: ['bone', 1.0], scythe: ['bone', .9], vector: ['bone', .8], stalker: ['bone', .95], lancer: ['violet', 1.0], torrent: ['violet', 1.15], rampart: ['bone', 1.4], monolith: ['bone', 2.2], hierarch: ['violet', 1.5] };
 PB.FAMILIES = Object.keys(FAM);
@@ -146,12 +161,8 @@ PB.probe = (fam = 'shiver', rank = 0, px = 14) => PB.cached(`probe${fam}${rank}$
   if (rank >= 2) { g.strokeStyle = PB.rgba(rim, .7); g.lineWidth = 1; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; g.beginPath(); g.moveTo(cx + Math.cos(a) * s * 1.05, cy + Math.sin(a) * s * 1.05); g.lineTo(cx + Math.cos(a) * s * 1.2, cy + Math.sin(a) * s * 1.2); g.stroke() } }
 });
 PB.player = (ctx, cam, x, y, t = 0, scale = 1) => {
-  const s = PB.iso(cam, x, y, 4 + Math.sin(t * 3) * 1.2), r = 7 * scale;
-  PB.stamp(ctx, PB.TOK.sys, s[0], s[1], r * 2.4, .28);
-  const sh = PB.iso(cam, x, y); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(sh[0], sh[1], r * .9, r * .45, 0, 0, TAU); ctx.fill();
-  const gr = ctx.createLinearGradient(s[0] - r, s[1] - r, s[0] + r, s[1] + r); gr.addColorStop(0, '#f6a2ac'); gr.addColorStop(.33, '#f4d48c'); gr.addColorStop(.66, '#9cdce6'); gr.addColorStop(1, '#c3b0ed');
-  ctx.fillStyle = gr; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2;
-  ctx.beginPath(); ctx.moveTo(s[0], s[1] - r * 1.3); ctx.lineTo(s[0] + r * .7, s[1]); ctx.lineTo(s[0], s[1] + r * .9); ctx.lineTo(s[0] - r * .7, s[1]); ctx.closePath(); ctx.fill(); ctx.stroke();
+  const s = PB.iso(cam, x, y, 0); PB.stamp(ctx, PB.TOK.sys, s[0], s[1] - 9 * scale, 9 * scale * 2.2, .16);
+  gamePlayer(ctx, s[0], s[1], 9 * scale, t);
 };
 
 /* ---------- dummy swarm ---------- */
