@@ -8,9 +8,11 @@ function setPath(o,p,v){for(let i=0;i<p.length-1;i++){if(o==null)return false;o=
 const effVal=(it,k)=>{const v=state.vals[it.key];return v&&k in v?v[k]:it.base[k]};
 const usesFrame=it=>it.kind==='game'||it.kind==='theme'||it.kind==='screen';
 const gev=s=>{try{return OMNI.win.eval(s)}catch(e){return undefined}};
+// GAME is a top-level const in catalog.js: it lives in the frame's script scope, not on its window object.
+const gameObj=w=>{try{return w.eval('typeof GAME=="object"?GAME:null')}catch(e){return null}};
 
 /* ---------- applying values: live game frame, and the page's own SFX engine ---------- */
-OMNI.onCatalog=win=>{for(const it of ITEMS){if(!it.sparse)continue;for(const[k,v]of Object.entries(state.vals[it.key]||{}))if(k.startsWith('GAME.'))setPath(win.GAME,pathOf(k),v)}};
+OMNI.onCatalog=win=>{const G=gameObj(win);if(!G)return;for(const it of ITEMS){if(!it.sparse)continue;for(const[k,v]of Object.entries(state.vals[it.key]||{}))if(k.startsWith('GAME.'))setPath(G,pathOf(k),v)}};
 function sheetFile(sh){return sh.href?decodeURIComponent(sh.href.split('?')[0].split('/').pop()):'index.html'}
 function walkRules(rules,fn,W){for(const r of rules){if(r.cssRules&&!r.selectorText){if(r.media&&W&&!W.matchMedia(r.media.mediaText||'all').matches)continue;walkRules(r.cssRules,fn,W)}else if(r.style)fn(r)}}
 function cssKey(k){const a=k.split('|');return{file:a[1],sel:a.slice(2,-1).join('|'),prop:a[a.length-1]}}
@@ -23,7 +25,7 @@ function textNode(k){const a=k.split('|'),idx=+a.pop(),sel=a.slice(1).join('|');
 function applyText(k,val){const n=OMNI.win&&textNode(k);if(!n){OMNI.missing.add(k);return}OMNI.missing.delete(k);if(!(k in OMNI.textBase))OMNI.textBase[k]=n.nodeValue;n.nodeValue=val&&val.to!=null?val.to:OMNI.textBase[k]}
 function gameSfxDef(){return OMNI.loaded?gev('typeof SFX_DEF==="object"?SFX_DEF:null'):null}
 function applyKey(it,k,val){
-  if(k.startsWith('GAME.')){const p=pathOf(k);if(OMNI.loaded&&OMNI.win.GAME){if(setPath(OMNI.win.GAME,p,val))OMNI.missing.delete(k);else OMNI.missing.add(k)}
+  if(k.startsWith('GAME.')){const p=pathOf(k);const G=OMNI.loaded&&gameObj(OMNI.win);if(G){if(setPath(G,p,val))OMNI.missing.delete(k);else OMNI.missing.add(k)}
     if(p[0]==='sfx'){setPath(SFXE.GAME,p,val);if(p[1]==='trim'&&OMNI.ctx)try{SFXE.sfxEffectsVolume(.8)}catch(e){}}}
   else if(k.startsWith('SFX_DEF.')){const p=pathOf(k);setPath(SFXE.SFX_DEF,p,val);const d=gameSfxDef();if(d)setPath(d,p,val)}
   else if(!OMNI.loaded)return;else if(k.startsWith('css|'))applyCss(it,k,val);else if(k.startsWith('text|'))applyText(k,val)}
@@ -35,19 +37,21 @@ function applyAllText(){if(!OMNI.loaded)return;for(const it of ITEMS)if(it.kind=
 /* ---------- the live game frame ---------- */
 function ensureFrame(){if(OMNI.frame)return;const f=document.createElement('iframe');f.id='gf';f.title='Live game';f.src='game/index.html';f.setAttribute('allow','autoplay');
   f.addEventListener('load',async()=>{OMNI.win=f.contentWindow;OMNI.cssBase={};OMNI.textBase={};OMNI.missing.clear();for(const k in OMNI.applied)OMNI.applied[k]=new Set();
-    OMNI.loaded=true;await wait(250);omniApplyAll();if(OMNI.inspect)inspectAttach();$('gf-status').textContent='';const next=OMNI.pending||OMNI.screen;OMNI.pending=null;goScreen(next);renderChecks()});
+    await wait(250);OMNI.loaded=true;omniApplyAll();if(OMNI.inspect)inspectAttach();$('gf-status').textContent='';const next=OMNI.pending||OMNI.screen;OMNI.pending=null;goScreen(next);renderChecks()});
   $('stage').appendChild(f);OMNI.frame=f;layoutFrame()}
 function reloadGame(next){if(!OMNI.frame)return ensureFrame();OMNI.loaded=false;OMNI.pending=next||OMNI.screen;OMNI.sel=null;$('gf-status').textContent='Loading the game…';try{OMNI.frame.contentWindow.location.reload()}catch(e){OMNI.frame.src='game/index.html'}}
 function layoutFrame(){const f=OMNI.frame;if(!f)return;const r=$('stage').getBoundingClientRect();if(OMNI.size==='stage'){Object.assign(f.style,{width:'100%',height:'100%',transform:'none',left:'0',top:'0'});return}
   const[w,h]=OMNI.size.split('x').map(Number),s=Math.min(r.width/w,r.height/h);Object.assign(f.style,{width:w+'px',height:h+'px',transform:`scale(${s})`,left:((r.width-w*s)/2)+'px',top:((r.height-h*s)/2)+'px'})}
 new ResizeObserver(()=>layoutFrame()).observe($('stage'));
-async function goScreen(id){OMNI.screen=id;LS.set('screen',id);$('v-screen').value=id;if(!OMNI.loaded){OMNI.pending=id;return}
+async function goScreen(id){OMNI.screen=id;LS.set('screen',id);$('v-screen').value=id;const tok=OMNI.nav=(OMNI.nav||0)+1;if(!OMNI.loaded){OMNI.pending=id;return}
   const W=OMNI.win,click=i=>{const b=W.document.getElementById(i);if(b)b.click()};
   if(gev('state')!=='menu')return reloadGame(id);
   for(const b of['skills-back','history-back','settings-back']){const e=W.document.getElementById(b);if(e&&e.offsetParent)e.click()}
   if(id==='skills')click('open-skills');else if(id==='history')click('open-history');else if(id==='settings')click('open-settings');
-  else if(id!=='menu'){gev('start()');await wait(900);if(id==='pause'||id==='end'){W.dispatchEvent(new W.KeyboardEvent('keydown',{code:'Escape',key:'Escape',bubbles:true}));await wait(400);if(id==='end')click('retire')}
-    if(id==='draft')gev('typeof levelUp==="function"&&levelUp()')}
+  else if(id!=='menu'){gev('start();drop=0');await wait(700); // drop=0 skips the landing intro so the screen opens at once
+    if(tok!==OMNI.nav)return; // a newer screen request took over
+    if(id==='pause'||id==='end'){gev('togglePause()');await wait(300);if(id==='end')click('retire')}
+    if(id==='draft')gev('xp=Math.max(xp,need);openBank()')}
   setTimeout(applyAllText,400);setTimeout(applyAllText,1500)}
 
 /* ---------- inspector: click an element in the game to tune it ---------- */
@@ -134,7 +138,7 @@ function omniParamFilter(q){OMNI.navq=q;if(BYKEY[state.cur].sparse)filterRows()}
 /* ---------- selection: which stage shows ---------- */
 const frameHint=()=>'Live game. Click inside to play (` is the dev pause). Values apply at once; press Restart game for values read only at load.';
 function omniSelect(it){const fr=usesFrame(it),sx=it.kind==='sfx';$('cv').hidden=!!it.sparse;document.querySelectorAll('.omni-ctl').forEach(e=>e.hidden=!fr);$('c-inspect').hidden=!(it.kind==='screen'||it.kind==='theme');
-  if(fr){ensureFrame();OMNI.frame.hidden=false;if(it.screen&&it.screen!==OMNI.screen)goScreen(it.screen);$('hint').textContent=OMNI.inspect?'Inspect is on: click any element in the game to tune it.':frameHint()}else if(OMNI.frame){OMNI.frame.hidden=true;if(OMNI.inspect)setInspect(false)}
+  if(fr){ensureFrame();OMNI.frame.hidden=false;if(it.screen&&it.screen!==OMNI.screen)goScreen(it.screen);$('hint').textContent=OMNI.inspect?'Inspect is on: click any element in the game to tune it.':frameHint()}else if(OMNI.frame){if(!OMNI.frame.hidden&&OMNI.loaded&&gev('state')==='play')gev('togglePause()');OMNI.frame.hidden=true;if(OMNI.inspect)setInspect(false)} // a hidden run pauses (no sound, no CPU)
   $('s-el').hidden=!(it.kind==='screen'||it.kind==='theme');renderElement();
   $('sfxpad').hidden=!sx;if(sx){buildPad(it);$('hint').textContent='Sounds play with the game\'s own SFX engine and the values in the panel.'}
   $('perf').textContent='';$('note-claude').value=(OMNI.notes[it.key]||{}).note||''}

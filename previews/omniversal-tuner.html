@@ -49,7 +49,13 @@ select,input[type=text]{background:var(--panel2);color:var(--fg);border:1px soli
 /* panel */
 aside{border-left:1px solid var(--line);background:var(--panel);overflow:auto;display:flex;flex-direction:column}
 section{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
-.row{display:grid;grid-template-columns:96px minmax(0,1fr) 46px;align-items:center;gap:8px}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr) 46px 22px;align-items:center;gap:8px}
+.seg{display:inline-flex;border:1px solid var(--line2)}.seg button{all:unset;cursor:pointer;font:600 11px var(--display);letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;color:var(--dim)}.seg button[aria-pressed="true"]{background:#0e3a44;color:#dffaff}.seg button:focus-visible{outline:1px solid var(--sys)}
+.kbd{font:600 10px var(--display);color:var(--faint);border:1px solid var(--line2);padding:0 4px}
+.row .undo{all:unset;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;font:600 13px var(--display);color:var(--dim);border:1px solid var(--line2)}
+.row .undo:hover{color:var(--fg);border-color:var(--sys)}
+.row .undo:focus-visible{outline:1px solid var(--sys)}
+.row .undo:disabled{opacity:.25;cursor:default;border-color:transparent}
 .row label{font:500 12px var(--display);letter-spacing:.06em;text-transform:uppercase;color:#aab5c0;line-height:1.15}
 .row output{font:500 12px var(--display);font-variant-numeric:tabular-nums;text-align:right;color:var(--fg)}
 .row.changed label{color:var(--warn)}
@@ -152,6 +158,7 @@ textarea.notes{width:100%;box-sizing:border-box;background:var(--panel2);color:v
       <div class="role" id="role"></div>
     </div>
     <div class="bar" id="viewbar">
+      <div class="ctl" id="c-ver" hidden><label>Version</label><div class="seg" role="group" aria-label="Effect version"><button type="button" data-v="pick" aria-pressed="true">Current</button><button type="button" data-v="game" aria-pressed="false">Last version</button></div><span class="kbd">V</span></div>
       <div class="ctl" id="c-terrain"><label for="v-terrain">Ground</label><select id="v-terrain"></select></div>
       <div class="ctl" id="c-zoom"><label for="v-zoom">Zoom</label><input id="v-zoom" type="range" min="0.3" max="2.6" step="0.01" value="1"><output id="o-zoom">1.00×</output></div>
       <div class="ctl" id="c-time"><label for="v-time">Run time</label><input id="v-time" type="range" min="0" max="900" step="5" value="240"><output id="o-time">4:00</output></div>
@@ -629,6 +636,1261 @@ function drawArenaEdge(g,W,H,key,p,zoom,cx,cy,machA){const X=W/2-cx*zoom,Y=H/2-c
   if(machA>.02){g.strokeStyle=rgba(p.mach,clamp(machA*1.3,0,1));g.lineWidth=Math.max(.6,zoom*.9);g.beginPath();for(let i=0;i<360;i++){const a=i/360*TAU,rr=R*wob(a)-band*.45,l=(i%6===0?12:4)*zoom;g.moveTo(X+Math.cos(a)*rr,Y+Math.sin(a)*rr);g.lineTo(X+Math.cos(a)*(rr-l),Y+Math.sin(a)*(rr-l))}g.stroke()}
   g.restore()}
 function bakeTerrain(key,p){return getWorld(key,p)}
+/* ================= module registry (Nov 8): plug-in items with their own scene =================
+   A module file registers one tunable item: registerModule({key, group, name, role, params, draw, loop, swatch}).
+   draw(t, dt, ctx, o) has the proposal-book stage signature: o = {w, h, dpr, state, p (current slider values), tier, tierIndex}.
+   A module item behaves like any other item: sliders, presets, approval and version history in the db.
+   Weapon effects use it first (w-*.js); enemies and terrain can move onto it later the same way.
+   PB below is the proposal-book kit (iso camera, baked probes, swarm, pooled rounds, glow stamps), copied from
+   previews/proposal-book/harness.js so ported stages run with minimal changes. */
+/* ---------- player: the game's Innate diamond (ported verbatim from neon-art.js bakePlayer/drawPlayer, Nov 8) ----------
+   Size s = GAME.art.playerSize (9). Baked once per size and resolution; shadow, bob and draw match the game. */
+const GP_INNATE=['#f6a2ac','#f4d48c','#ace4ba','#9cdce6','#c3b0ed','#f6a2ac'],gpBake=new Map();
+function gpPoly(g,pts){g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath()}
+function gamePlayerBake(s,scale){const key=s+'|'+scale;if(gpBake.has(key))return gpBake.get(key);const S=Math.ceil(s*3.2),px=Math.ceil(S*scale),c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d'),x=S/2,y=S*.82,col=GP_INNATE;g.scale(px/S,px/S);
+  const T=[x,y-s*2.4],L=[x-s*.78,y-s*1.15],B=[x,y-s*.1],R=[x+s*.78,y-s*1.15],M=[x,y-s*1.15];
+  let fill;try{fill=g.createConicGradient(-Math.PI/2,M[0],M[1]);col.forEach((k,i)=>fill.addColorStop(i/(col.length-1),k))}catch(e){fill=g.createLinearGradient(L[0],0,R[0],0);col.forEach((k,i)=>fill.addColorStop(i/(col.length-1),k))}
+  for(const [pts,sh] of [[[T,L,M],'rgba(255,255,255,.18)'],[[T,M,R],'rgba(0,0,0,.10)'],[[L,B,M],'rgba(0,0,0,.22)'],[[M,B,R],'rgba(0,0,0,.38)']]){gpPoly(g,pts);g.fillStyle=fill;g.fill();g.fillStyle=sh;g.fill()}
+  g.lineJoin='miter';g.strokeStyle='#f7f9ff';g.lineWidth=Math.max(1,s*.06);gpPoly(g,[T,L,B,R]);g.stroke();
+  g.globalAlpha=.55;g.lineWidth=Math.max(.6,s*.03);g.beginPath();g.moveTo(L[0],L[1]);g.lineTo(R[0],R[1]);g.moveTo(T[0],T[1]);g.lineTo(B[0],B[1]);g.stroke();g.globalAlpha=1;
+  if(gpBake.size>=24)gpBake.delete(gpBake.keys().next().value);const b={c,S,ox:x,oy:y};gpBake.set(key,b);return b}
+/** draw at (x,y) in the current transform (upright, not iso-skewed), like the game's drawPlayer */
+function gamePlayer(g,x,y,s,clock,alpha){const t=g.getTransform(),res=Math.max(Math.hypot(t.a,t.b),Math.hypot(t.c,t.d)),scale=Math.max(.5,Math.ceil(res*2)/2),b=gamePlayerBake(Math.max(6,Math.round(s)),scale);
+  g.save();g.translate(x,y);if(alpha!=null)g.globalAlpha=alpha;g.fillStyle='rgba(0,0,0,.42)';g.beginPath();g.ellipse(0,0,s*.55,s*.2,0,0,Math.PI*2);g.fill();
+  g.drawImage(b.c,-b.ox,-b.oy-s*.25+Math.sin(clock/.6)*s*.08,b.S,b.S);g.restore()}
+const MODULES=[];
+function registerModule(m){MODULES.push(m);return m}
+/* pick module -> current-game fx item, for the PICK / CURRENT GAME version switch (Tyler, Nov 8) */
+const VERSION_PAIRS={'wfx-bmr':'fx-bmr','wfx-slc':'fx-slc','wfx-swp':'fx-swp','wfx-nam':'fx-nam','wfx-drn':'fx-drn','wfx-clr':'fx-clr','wfx-ovr':'fx-ovr'};
+const PICK_OF=Object.fromEntries(Object.entries(VERSION_PAIRS).map(([a,b])=>[b,a]));
+/* called by d-items once R/C/SEL/H exist: adds the shared Preview controls */
+function finishModule(m){const it=Object.assign({kind:'module',swatch:null},m,{group:'Weapon effects'});it.params=(typeof m.params==='function'?m.params():(m.params||[])).concat(m.tiers===false?[]:[H('Preview'),SEL('tier','Repeat tier',[['-1','Cycle all'],['0','Rank 1'],['1','Rank 10'],['2','Legendary'],['3','Mythic']],'-1')]);return it}
+const MODSTATE=new Map();
+function sceneModule(g,W,H,t,it,p,dt){let s=MODSTATE.get(it.key);const tier=+p.tier;
+  if(!s||s.tier!==tier||s.ver!==state.ver){s={t:0,state:{},tier,ver:state.ver};MODSTATE.set(it.key,s)}
+  s.t+=dt;if(it.loop&&s.t>it.loop){s.t-=it.loop;s.state={}}
+  const o={w:W,h:H,dpr:1,state:s.state,p,tier:tier>=0?PB.TIERS[tier]:null,tierIndex:tier,slow:1,clock:0,id:it.key};
+  g.save();PB.ground(g,o);it.draw(s.t,dt,g,o);g.restore()}
+const PB=(function(){
+const PB={};
+'use strict';
+
+
+const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
+PB.TAU = TAU; PB.clamp = clamp; PB.lerp = lerp;
+PB.ease = { out: t => 1 - Math.pow(1 - clamp(t, 0, 1), 3), inOut: t => { t = clamp(t, 0, 1); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2 }, in: t => Math.pow(clamp(t, 0, 1), 3) };
+function rng(seed) { let s = (Math.floor(seed) % 2147483646) + 1; return () => (s = (s * 16807) % 2147483647) / 2147483647 }
+PB.rng = rng;
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c };
+PB.mk = mk;
+
+/* ---------- palette (catalog.js GAME.palette; amber/safe from the Visual Tuner LOCKED set) ---------- */
+PB.TOK = {
+  sys: '#41e6ff', sysDeep: '#0e5f6b', danger: '#ff4d1f', dangerCore: '#fff1e8', bone: '#e8dcc8', violet: '#a98bff',
+  obsidian: '#0b0d12', obsidianLit: '#171b24', obsidianHi: '#1f2530', ground: '#44464a', groundLow: '#2e3033', groundHigh: '#5c5f63',
+  seam: '#58646e', vit: '#5cf2b0', ovr: '#8fb7ff', nvn: '#c8a6ff', nvnText: '#ead8ff', lvl: '#dfe6ff', omni: '#f6fbff',
+  amber: '#ffb43a', safe: '#5cf2b0', bg: '#05070a', text: '#dfe5e8', dim: '#8f989e', gold: '#f4d48c'
+};
+function hexRgb(h) { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255] }
+PB.rgba = (h, a) => { const c = hexRgb(h); return `rgba(${c[0]},${c[1]},${c[2]},${a})` };
+PB.mix = (a, b, t) => { const A = hexRgb(a), B = hexRgb(b); return '#' + [0, 1, 2].map(i => clamp(Math.round(lerp(A[i], B[i], t)), 0, 255).toString(16).padStart(2, '0')).join('') };
+PB.DIFF = ['NORMAL', 'D+1', 'D+2', 'D+3'];
+
+/* ---------- iso camera (game input mapping: world x = sy + sx/1.732, y = sy - sx/1.732) ---------- */
+PB.cam = (o, k, ox = 0, oy = 0) => ({ cx: o.w / 2 + ox, cy: o.h / 2 + oy, k });
+PB.iso = (c, x, y, z = 0) => [c.cx + (x - y) * .8660254 * c.k, c.cy + ((x + y) * .5 - z) * c.k];
+PB.isoEllipse = (ctx, c, x, y, r, z = 0) => { const s = PB.iso(c, x, y, z); ctx.ellipse(s[0], s[1], Math.max(.1, r * 1.2247449 * c.k), Math.max(.1, r * .7071068 * c.k), 0, 0, TAU) };
+PB.isoPoly = (ctx, c, pts, z = 0) => { for (let i = 0; i < pts.length; i++) { const s = PB.iso(c, pts[i][0], pts[i][1], z); i ? ctx.lineTo(s[0], s[1]) : ctx.moveTo(s[0], s[1]) } };
+/** screen-space angle of a world direction (for orienting sprites) */
+PB.isoAngle = a => Math.atan2((Math.cos(a) + Math.sin(a)) * .5, (Math.cos(a) - Math.sin(a)) * .8660254);
+
+/* ---------- cached layers ---------- */
+const cache = new Map();
+PB.cached = (key, w, h, paint) => { let c = cache.get(key); if (!c) { c = mk(w, h); paint(c.getContext('2d'), c); cache.set(key, c) } return c };
+/** pre-baked additive halo stamp (art-style §4: glow is a stamp, never a live blur) */
+PB.halo = (color, r = 32) => PB.cached('halo' + color + r, r * 2, r * 2, g => { const gr = g.createRadialGradient(r, r, 0, r, r, r); gr.addColorStop(0, PB.rgba(color, .9)); gr.addColorStop(.35, PB.rgba(color, .35)); gr.addColorStop(1, PB.rgba(color, 0)); g.fillStyle = gr; g.fillRect(0, 0, r * 2, r * 2) });
+PB.stamp = (ctx, color, x, y, size, alpha = .35) => { const h = PB.halo(color); ctx.globalAlpha = alpha; ctx.drawImage(h, x - size, y - size, size * 2, size * 2); ctx.globalAlpha = 1 };
+
+/** default dark ground: lunar basalt plate with iso grid, cached per size */
+PB.ground = (ctx, o, opt = {}) => {
+  const key = 'ground' + o.w + 'x' + o.h + (opt.tint || '');
+  const g = PB.cached(key, o.w * o.dpr, o.h * o.dpr, (x, cv) => {
+    x.scale(o.dpr, o.dpr); x.fillStyle = PB.TOK.bg; x.fillRect(0, 0, o.w, o.h);
+    const c = PB.cam(o, opt.k || 1), R = rng(7);
+    x.fillStyle = opt.tint || '#15171a'; x.beginPath(); PB.isoEllipse(x, c, 0, 0, Math.max(o.w, o.h) * .62 / (opt.k || 1)); x.fill();
+    for (let i = 0; i < 260; i++) { const a = R() * TAU, d = Math.sqrt(R()) * o.w * .55, s = PB.iso(c, Math.cos(a) * d, Math.sin(a) * d); x.fillStyle = PB.rgba(i % 3 ? PB.TOK.groundLow : PB.TOK.groundHigh, .25 + R() * .25); x.fillRect(s[0], s[1], 1 + R() * 2, 1) }
+    x.strokeStyle = PB.rgba(PB.TOK.seam, .14); x.lineWidth = 1; x.beginPath();
+    const n = 14, st = o.w / n / (opt.k || 1);
+    for (let i = -n; i <= n; i++) { let a = PB.iso(c, i * st, -n * st), b = PB.iso(c, i * st, n * st); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); a = PB.iso(c, -n * st, i * st); b = PB.iso(c, n * st, i * st); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]) }
+    x.stroke();
+  });
+  ctx.drawImage(g, 0, 0, o.w, o.h);
+};
+
+/* ---------- player and enemy dummies (baked sprites, neon-art family language simplified) ---------- */
+const FAM = { shiver: ['bone', 1.0], scythe: ['bone', .9], vector: ['bone', .8], stalker: ['bone', .95], lancer: ['violet', 1.0], torrent: ['violet', 1.15], rampart: ['bone', 1.4], monolith: ['bone', 2.2], hierarch: ['violet', 1.5] };
+PB.FAMILIES = Object.keys(FAM);
+PB.probe = (fam = 'shiver', rank = 0, px = 14) => PB.cached(`probe${fam}${rank}${px}`, px * 2, px * 2, g => {
+  const [role, sz] = FAM[fam] || FAM.shiver, s = px * .8 * Math.min(1, sz) * (1 + rank * .08), cx = px, cy = px;
+  const rim = PB.TOK[role];
+  g.lineJoin = 'miter'; g.fillStyle = PB.TOK.obsidian; g.strokeStyle = rim; g.lineWidth = Math.max(1, px / 10);
+  g.beginPath();
+  if (fam === 'scythe' || fam === 'vector') { g.moveTo(cx, cy - s); g.lineTo(cx + s * .8, cy + s * .7); g.lineTo(cx, cy + s * .25); g.lineTo(cx - s * .8, cy + s * .7) }
+  else if (fam === 'rampart' || fam === 'monolith') { g.moveTo(cx, cy - s); g.lineTo(cx + s * .8, cy); g.lineTo(cx, cy + s * .7); g.lineTo(cx - s * .8, cy); g.moveTo(cx - s * .95, cy - s * .55); g.lineTo(cx + s * .95, cy - s * .55) }
+  else if (fam === 'torrent') { g.moveTo(cx, cy - s * .7); g.lineTo(cx + s * .9, cy); g.lineTo(cx, cy + s * .7); g.lineTo(cx - s * .9, cy) }
+  else { g.moveTo(cx, cy - s); g.lineTo(cx + s * .55, cy); g.lineTo(cx, cy + s); g.lineTo(cx - s * .55, cy) }
+  g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = PB.TOK.obsidianHi; g.beginPath(); g.moveTo(cx, cy - s * .8); g.lineTo(cx + s * .3, cy); g.lineTo(cx, cy + s * .1); g.fill();
+  g.fillStyle = PB.TOK.danger; const eyes = rank + 1;   // sensors: narrow red diamonds (small red detail only)
+  for (let i = 0; i < eyes; i++) { const ex = cx + (i - (eyes - 1) / 2) * s * .22, ey = cy - s * .05; g.beginPath(); g.moveTo(ex, ey - 1.6); g.lineTo(ex + .9, ey); g.lineTo(ex, ey + 1.6); g.lineTo(ex - .9, ey); g.fill() }
+  if (rank >= 2) { g.strokeStyle = PB.rgba(rim, .7); g.lineWidth = 1; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; g.beginPath(); g.moveTo(cx + Math.cos(a) * s * 1.05, cy + Math.sin(a) * s * 1.05); g.lineTo(cx + Math.cos(a) * s * 1.2, cy + Math.sin(a) * s * 1.2); g.stroke() } }
+});
+PB.player = (ctx, cam, x, y, t = 0, scale = 1) => {
+  const s = PB.iso(cam, x, y, 0); PB.stamp(ctx, PB.TOK.sys, s[0], s[1] - 9 * scale, 9 * scale * 2.2, .16);
+  gamePlayer(ctx, s[0], s[1], 9 * scale, t);
+};
+
+/* ---------- dummy swarm ---------- */
+PB.Swarm = class {
+  constructor(n, opt = {}) {
+    this.n = n; this.cap = n; this.R = opt.radius || 260; this.inner = opt.inner || 40; this.speed = opt.speed || 22; this.seed = opt.seed || 3;
+    this.x = new Float32Array(n); this.y = new Float32Array(n); this.vx = new Float32Array(n); this.vy = new Float32Array(n);
+    this.hp = new Float32Array(n); this.fam = new Uint8Array(n); this.rank = new Uint8Array(n); this.alive = new Uint8Array(n);
+    this.mix = opt.mix || { shiver: .5, scythe: .12, vector: .1, lancer: .12, torrent: .06, rampart: .06, stalker: .04 };
+    this.reset();
+  }
+  reset() {
+    const R = rng(this.seed), keys = Object.keys(this.mix), w = keys.map(k => this.mix[k]), sum = w.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < this.n; i++) {
+      const a = R() * TAU, d = this.inner + Math.sqrt(R()) * (this.R - this.inner);
+      this.x[i] = Math.cos(a) * d; this.y[i] = Math.sin(a) * d; this.vx[i] = this.vy[i] = 0; this.hp[i] = 1; this.alive[i] = 1;
+      let u = R() * sum, k = 0; while (u > w[k] && k < keys.length - 1) { u -= w[k]; k++ }
+      this.fam[i] = PB.FAMILIES.indexOf(keys[k]); const rr = R(); this.rank[i] = rr > .985 ? 2 : rr > .94 ? 1 : 0;
+    }
+    this.count = this.n;
+  }
+  /** seek a target point with simple jitter; set speed 0 to freeze */
+  update(dt, tx = 0, ty = 0, speed = this.speed) {
+    for (let i = 0; i < this.n; i++) {
+      if (!this.alive[i]) continue; const dx = tx - this.x[i], dy = ty - this.y[i], d = Math.hypot(dx, dy) || 1;
+      if (d < 18) continue; this.x[i] += dx / d * speed * dt + this.vx[i] * dt; this.y[i] += dy / d * speed * dt + this.vy[i] * dt;
+      this.vx[i] *= .9; this.vy[i] *= .9;
+    }
+  }
+  kill(i) { if (this.alive[i]) { this.alive[i] = 0; this.count-- } }
+  /** nearest live enemy index within r of (x,y), or -1 */
+  nearest(x, y, r = 1e9) { let b = -1, bd = r * r; for (let i = 0; i < this.n; i++) { if (!this.alive[i]) continue; const d = (this.x[i] - x) ** 2 + (this.y[i] - y) ** 2; if (d < bd) { bd = d; b = i } } return b }
+  /** draw up to cap sprites (stride cull), back to front by iso depth bucket */
+  draw(ctx, cam, opt = {}) {
+    const cap = opt.cap || 2000, px = opt.px || Math.max(5, Math.round(10 * cam.k)), stride = Math.max(1, Math.ceil(this.n / cap)); // stable subset: index-based, so kills never reshuffle which sprites draw
+    let drawn = 0;
+    for (let i = 0; i < this.n; i++) {
+      if (!this.alive[i] || i % stride) continue;
+      const s = PB.iso(cam, this.x[i], this.y[i], 3), sp = PB.probe(PB.FAMILIES[this.fam[i]], this.rank[i], 14);
+      ctx.drawImage(sp, s[0] - px, s[1] - px * 1.2, px * 2, px * 2); drawn++;
+    }
+    return drawn;
+  }
+};
+
+/* ---------- pooled hostile rounds ---------- */
+PB.Bullets = class {
+  constructor(cap = 1200) { this.cap = cap; this.x = new Float32Array(cap); this.y = new Float32Array(cap); this.vx = new Float32Array(cap); this.vy = new Float32Array(cap); this.life = new Float32Array(cap); this.r = new Float32Array(cap); this.ax = new Float32Array(cap); this.ay = new Float32Array(cap); this.kind = new Uint8Array(cap); this.n = 0 }
+  clear() { this.n = 0 }
+  add(x, y, vx, vy, life = 6, r = 4, ax = 0, ay = 0, kind = 0) { if (this.n >= this.cap) return -1; const i = this.n++; this.x[i] = x; this.y[i] = y; this.vx[i] = vx; this.vy[i] = vy; this.life[i] = life; this.r[i] = r; this.ax[i] = ax; this.ay[i] = ay; this.kind[i] = kind; return i }
+  update(dt, steer) {
+    for (let i = 0; i < this.n; i++) {
+      if (steer && this.kind[i] === 1) steer(this, i, dt);
+      if (this.kind[i] !== 1) { this.vx[i] += this.ax[i] * dt; this.vy[i] += this.ay[i] * dt } this.x[i] += this.vx[i] * dt; this.y[i] += this.vy[i] * dt; this.life[i] -= dt;
+      if (this.life[i] <= 0) { const j = --this.n; this.x[i] = this.x[j]; this.y[i] = this.y[j]; this.vx[i] = this.vx[j]; this.vy[i] = this.vy[j]; this.life[i] = this.life[j]; this.r[i] = this.r[j]; this.ax[i] = this.ax[j]; this.ay[i] = this.ay[j]; this.kind[i] = this.kind[j]; i-- }
+    }
+  }
+  hit(x, y, r) { for (let i = 0; i < this.n; i++) { const d = this.r[i] + r; if ((this.x[i] - x) ** 2 + (this.y[i] - y) ** 2 < d * d) return true } return false }
+  /** two batched passes: vermilion body, white-hot core (art-style: danger reads in greyscale) */
+  draw(ctx, cam) {
+    if (!this.n) return; const k = cam.k;
+    ctx.lineCap = 'round';
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.strokeStyle = pass ? PB.TOK.dangerCore : PB.TOK.danger; ctx.beginPath();
+      for (let i = 0; i < this.n; i++) {
+        const sp = Math.hypot(this.vx[i], this.vy[i]) || 1, L = Math.min(10, sp * .05) + 2, s = PB.iso(cam, this.x[i], this.y[i], 4), e = PB.iso(cam, this.x[i] - this.vx[i] / sp * L, this.y[i] - this.vy[i] / sp * L, 4);
+        ctx.moveTo(s[0], s[1]); ctx.lineTo(e[0], e[1]);
+      }
+      ctx.lineWidth = pass ? Math.max(1, this.r[0] * k * .55) : Math.max(2, this.r[0] * k * 1.6); ctx.stroke();
+    }
+  }
+};
+
+
+/** tier helper for stages that cycle tiers: returns the locked tier index when a REPEAT box is ticked, else the natural one */
+PB.TIERS = ['RANK 1', 'RANK 10', 'LEGENDARY', 'MYTHIC'];
+PB.tierOf = (o, natural) => o.tierIndex >= 0 ? o.tierIndex : natural;
+
+/* ---------- text helpers (all caps in canvas labels) ---------- */
+PB.label = (ctx, txt, x, y, color = PB.TOK.text, size = 11, align = 'left') => { ctx.font = `600 ${size}px NMB,"Barlow Semi Condensed","Arial Narrow",sans-serif`; ctx.textAlign = align; ctx.fillStyle = color; ctx.fillText(String(txt).toUpperCase(), x, y); ctx.textAlign = 'left' };
+PB.meter = (ctx, x, y, w, v, color, label) => { ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(x, y, w, 4); ctx.fillStyle = color; ctx.fillRect(x, y, w * clamp(v, 0, 1), 4); if (label) PB.label(ctx, label, x, y - 4, color, 10) };
+
+/* scenes keep the proposal book's look (Tyler, Nov 8): its dark ground, iso grid and palette, not the tuner terrain */
+return PB})();
+/* Visual Tuner module: BMR Needle Rail (ported from proposal-book stage w1-bmr-5 / w1-bmr-6). Defaults reproduce the book look. */
+(function () {
+'use strict';
+
+const T = PB.TOK, TAU = Math.PI * 2, PH = ['RANK 1', 'RANK 10', 'LEGENDARY', 'MYTHIC'], LOOP = 16, PHL = 4;
+const eo = u => { u = u < 0 ? 0 : u > 1 ? 1 : u; return 1 - (1 - u) * (1 - u) * (1 - u) };
+const hash = i => { const s = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return s - Math.floor(s) };
+const D4 = [4, 5], NODASH = [];
+const C_SYS = T.sys, C_NVN = T.nvn, C_OMNI = T.omni;
+const rg = PB.rgba;
+let PX = 0, PY = 0;
+function sc(cam, x, y, z) { PX = cam.cx + (x - y) * .8660254 * cam.k; PY = cam.cy + ((x + y) * .5 - (z || 0)) * cam.k }
+function seg(ctx, cam, x0, y0, x1, y1, z) { sc(cam, x0, y0, z); ctx.moveTo(PX, PY); sc(cam, x1, y1, z); ctx.lineTo(PX, PY) }
+function ell(ctx, cam, x, y, r, z) { sc(cam, x, y, z); const rx = r * 1.2247449 * cam.k; ctx.moveTo(PX + rx, PY); ctx.ellipse(PX, PY, rx, Math.max(.1, r * .7071068 * cam.k), 0, 0, TAU) }
+function fig(ctx, cam, x, y, a, col) {
+  ctx.strokeStyle = rg(col || C_SYS, a); ctx.lineWidth = 1.2; ctx.beginPath(); ell(ctx, cam, x, y, 6, 0); seg(ctx, cam, x, y, x, y, 0);
+  sc(cam, x, y, 0); ctx.moveTo(PX, PY); sc(cam, x, y, 15); ctx.lineTo(PX, PY);
+  ctx.moveTo(PX, PY - 4 * cam.k); ctx.lineTo(PX + 3 * cam.k, PY); ctx.lineTo(PX, PY + 4 * cam.k); ctx.lineTo(PX - 3 * cam.k, PY); ctx.closePath(); ctx.stroke();
+}
+
+/* ---------- shared pools ---------- */
+class Rig { // swarm + spatial grid + delayed respawn queue
+  constructor(n, seed, R, speed, spawn) {
+    this.n = n; this.R = R; this.sw = new PB.Swarm(n, { radius: R, inner: 40, seed, speed }); this.spawn = spawn;
+    this.q = new Int32Array(n + 1); this.qt = new Float32Array(n + 1); this.qh = 0; this.qn = 0;
+    this.cs = 40; this.off = R + 120; this.G = Math.ceil(2 * this.off / this.cs);
+    this.cstart = new Int32Array(this.G * this.G + 2); this.cidx = new Int32Array(n); this.cell = new Int32Array(n);
+  }
+  reset() { this.sw.reset(); this.qh = this.qn = 0; for (let i = 0; i < this.n; i++) this.sw.hp[i] = 1 + this.sw.rank[i] }
+  gc(v) { const c = Math.floor((v + this.off) / this.cs); return c < 0 ? 0 : c >= this.G ? this.G - 1 : c }
+  build() {
+    const s = this.sw, G = this.G, cs = this.cstart; cs.fill(0);
+    for (let i = 0; i < this.n; i++) { if (!s.alive[i]) continue; const c = this.gc(s.y[i]) * G + this.gc(s.x[i]); this.cell[i] = c; cs[c + 1]++ }
+    for (let c = 0; c < G * G; c++) cs[c + 1] += cs[c];
+    const fill = this._f || (this._f = new Int32Array(G * G)); fill.fill(0);
+    for (let i = 0; i < this.n; i++) { if (!s.alive[i]) continue; const c = this.cell[i]; this.cidx[cs[c] + fill[c]++] = i }
+  }
+  kill(i, t) { const s = this.sw; if (!s.alive[i]) return; s.kill(i); this.q[(this.qh + this.qn) % (this.n + 1)] = i; this.qt[(this.qh + this.qn) % (this.n + 1)] = t; this.qn++ }
+  revive(t) {
+    const s = this.sw;
+    while (this.qn && t - this.qt[this.qh] > 1.3) { const i = this.q[this.qh]; this.qh = (this.qh + 1) % (this.n + 1); this.qn--; this.spawn(s, i, this.R); s.alive[i] = 1; s.count++; s.hp[i] = 1 + s.rank[i] }
+  }
+}
+function spawnFar(s, i, R) { const a = (Math.random() - .5) * 2.4, d = R * (.55 + .45 * Math.random()); s.x[i] = Math.cos(a) * d; s.y[i] = Math.sin(a) * d }
+function spawnRim(s, i, R) { const a = Math.random() * TAU, d = R * (.8 + .2 * Math.random()); s.x[i] = Math.cos(a) * d; s.y[i] = Math.sin(a) * d }
+
+class Pts { // sparks/shards, cap 180 = engine particle budget (design.md 15)
+  constructor(cap) { this.cap = cap; this.x = new Float32Array(cap); this.y = new Float32Array(cap); this.vx = new Float32Array(cap); this.vy = new Float32Array(cap); this.l = new Float32Array(cap); this.h = 0 }
+  clear() { this.l.fill(0) }
+  add(x, y, vx, vy, l) { const i = this.h; this.h = (i + 1) % this.cap; this.x[i] = x; this.y[i] = y; this.vx[i] = vx; this.vy[i] = vy; this.l[i] = l }
+  draw(ctx, cam, dt, col, alpha) {
+    const kx = .8660254 * cam.k, ky = .5 * cam.k, d = 1 - 3 * dt;
+    ctx.strokeStyle = rg(col, alpha); ctx.lineWidth = 1.4; ctx.beginPath();
+    for (let i = 0; i < this.cap; i++) {
+      if (this.l[i] <= 0) continue; this.l[i] -= dt; this.x[i] += this.vx[i] * dt; this.y[i] += this.vy[i] * dt; this.vx[i] *= d; this.vy[i] *= d;
+      const sx = cam.cx + (this.x[i] - this.y[i]) * kx, sy = cam.cy + (this.x[i] + this.y[i]) * ky - 8 * cam.k;
+      ctx.moveTo(sx, sy); ctx.lineTo(sx - (this.vx[i] - this.vy[i]) * kx * .05, sy - (this.vx[i] + this.vy[i]) * ky * .05);
+    }
+    ctx.stroke();
+  }
+}
+class Marks { // short impact glyphs; kinds 0 ellipse 1 diamond 2 chevron 3 cross 4 break
+  constructor(cap) { this.cap = cap; this.x = new Float32Array(cap); this.y = new Float32Array(cap); this.a = new Float32Array(cap); this.age = new Float32Array(cap).fill(9); this.kind = new Uint8Array(cap); this.h = 0 }
+  clear() { this.age.fill(9) }
+  add(x, y, kind, a) { const i = this.h; this.h = (i + 1) % this.cap; this.x[i] = x; this.y[i] = y; this.kind[i] = kind; this.a[i] = a || 0; this.age[i] = 0 }
+  draw(ctx, cam, dt, col, alpha, sz, life) {
+    const k = cam.k * sz; ctx.strokeStyle = rg(col, alpha); ctx.lineWidth = 1.2; ctx.beginPath();
+    for (let i = 0; i < this.cap; i++) {
+      if (this.age[i] > life) continue; this.age[i] += dt; const u = this.age[i] / life, kd = this.kind[i], s = (3 + u * (kd === 4 ? 14 : 8)) * k;
+      sc(cam, this.x[i], this.y[i], 8); const x = PX, y = PY;
+      if (kd === 0) { ctx.moveTo(x + s * 1.2, y); ctx.ellipse(x, y, s * 1.2, s * .7, 0, 0, TAU) }
+      else if (kd === 1) { ctx.moveTo(x, y - s); ctx.lineTo(x + s, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s, y); ctx.closePath() }
+      else if (kd === 2) { const c = Math.cos(this.a[i]), sn = Math.sin(this.a[i]), tx = x + (c - sn) * .866 * s * 1.2, ty = y + (c + sn) * .5 * s * 1.2, bx = -(c - sn) * .866 * s, by = -(c + sn) * .5 * s, px = -(-sn - c) * .866 * s * .8, py = -(-sn + c) * .5 * s * .8; ctx.moveTo(tx + bx + px, ty + by + py); ctx.lineTo(tx, ty); ctx.lineTo(tx + bx - px, ty + by - py) }
+      else if (kd === 3) { ctx.moveTo(x - s, y - s * .6); ctx.lineTo(x + s, y + s * .6); ctx.moveTo(x + s, y - s * .6); ctx.lineTo(x - s, y + s * .6) }
+      else { ctx.moveTo(x + s * 1.2, y); ctx.ellipse(x, y, s * 1.2, s * .7, 0, 0, TAU); ctx.moveTo(x - s * 1.6, y); ctx.lineTo(x - s * 2.2, y); ctx.moveTo(x + s * 1.6, y); ctx.lineTo(x + s * 2.2, y); ctx.moveTo(x, y - s * 1.0); ctx.lineTo(x, y - s * 1.5); ctx.moveTo(x, y + s * 1.0); ctx.lineTo(x, y + s * 1.5) }
+    }
+    ctx.stroke();
+  }
+}
+const SPEED = 1250, RANGE = 560, BR = 280, PLX = -330, PLY = 0, CAP = 420, LC = 110, GL = .8;
+const BP = { fan: [1, 5, 7, 9], pierce: [1, 6, 8, 10], rate: [11.8, 18, 18, 22], dmg: [.34, .5, .55, .7] };
+const BODY = [16, 40, 90, 130], TRAIL = [70, 160, 300, 420], WID = [2.4, 1.8, 1.6, 1.6], ETCH = [.01, .1, .18, .28];
+function hud(ctx, o, ph, detail, n) {
+  PB.label(ctx, PH[ph], 12, 22, ph === 3 ? C_OMNI : C_SYS, 14); PB.label(ctx, detail, 12, 38, T.dim, 10);
+  for (let i = 0; i < 4; i++) { ctx.fillStyle = i === ph ? (ph === 3 ? C_OMNI : C_SYS) : 'rgba(255,255,255,.12)'; ctx.fillRect(o.w - 12 - (4 - i) * 22, 14, 18, 3) }
+  PB.label(ctx, 'DUMMIES ' + n, o.w - 12, 34, T.dim, 10, 'right');
+}
+const M = { N: 0 }; // pools (rebuilt when the dummy count slider moves)
+function pools(N) {
+  M.N = N; M.rig = new Rig(N, 24, BR, 6, spawnFar);
+  M.rx = new Float32Array(CAP); M.ry = new Float32Array(CAP); M.ux = new Float32Array(CAP); M.uy = new Float32Array(CAP); M.ox = new Float32Array(CAP); M.oy = new Float32Array(CAP); M.age = new Float32Array(CAP);
+  M.eflag = new Uint8Array(CAP); M.pcT = new Float32Array(48); M.pcA = new Float32Array(48); M.pl = new Int8Array(CAP); M.rid = new Int32Array(CAP); M.hitBy = new Int32Array(N);
+  M.lx0 = new Float32Array(LC); M.ly0 = new Float32Array(LC); M.lx1 = new Float32Array(LC); M.ly1 = new Float32Array(LC); M.lage = new Float32Array(LC).fill(9); M.lflag = new Uint8Array(LC);
+  M.pt = new Pts(180); M.mk = new Marks(96);
+}
+function killFx(pt, mk, x, y, n, lifeS) { for (let j = 0; j < n; j++) { const a = Math.random() * TAU, v = 40 + Math.random() * 70; pt.add(x, y, Math.cos(a) * v, Math.sin(a) * v, (.35 + Math.random() * .2) * lifeS) } mk.add(x, y, 4, 0) }
+
+registerModule({
+  key: 'wfx-bmr', group: 'Weapon effects \u00b7 picks', name: 'BMR \u00b7 Needle Rail', loop: 16,
+  role: 'Fast needle rounds in a tight 0.3 rad fan. The filament grows from a slug at Rank 1 into a Lance Etch lance at Mythic. Turn Postcognition on to add one shadow BMR that replays each shot 0.33 s later.',
+  params: () => [
+    H('Round'), R('len', 'Body length scale', .5, 2, .05, 1), R('trail', 'Streak length scale', .5, 2, .05, 1), R('width', 'Line width scale', .5, 2, .05, 1),
+    R('spread', 'Fan spread (rad)', .1, .6, .01, .3), R('rate', 'Fire rate scale', .5, 1.5, .05, 1), R('count', 'Round count scale', .5, 1.5, .05, 1),
+    H('Escalation'), R('esc', 'Lance Etch escalation', 0, 1, .01, 1), R('after', 'Afterimage (ground etch) strength', 0, 3, .05, 1), R('glow', 'Muzzle glow', 0, 2, .05, 1),
+    H('Impact and kill'), R('imp', 'Impact mark size', .5, 2, .05, 1), R('burst', 'Kill burst size', 0, 2, .1, 1), R('burstT', 'Burst duration', .5, 2, .05, 1),
+    H('Postcognition and scene'), SEL('postcog', 'Postcognition', [['0', 'Off'], ['1', 'On']], '0'), R('echo', 'Echo strength', .2, 1.5, .05, 1), R('swarm', 'Dummies', 300, 2000, 100, 1500)
+  ],
+  draw(t, dt, ctx, o) {
+    const P = o.p, pc = +P.postcog === 1, N = Math.max(100, Math.min(2000, Math.round(P.swarm / 100) * 100));
+    if (M.N !== N) pools(N);
+    const rig = M.rig, rx = M.rx, ry = M.ry, ux = M.ux, uy = M.uy, ox = M.ox, oy = M.oy, age = M.age, eflag = M.eflag, pl = M.pl, rid = M.rid, hitBy = M.hitBy;
+    const lx0 = M.lx0, ly0 = M.ly0, lx1 = M.lx1, ly1 = M.ly1, lage = M.lage, lflag = M.lflag, pt = M.pt, mk = M.mk, pcT = M.pcT, pcA = M.pcA;
+    const S = o.state;
+    if (!S.init) { S.init = 1; rig.reset(); S.rn = 0; S.ser = 1; S.pch = S.pcn = 0; S.lh = 0; lflag.fill(0); hitBy.fill(0); lage.fill(9); pt.clear(); mk.clear(); S.cd = 0; S.shots = 0; S.mz = 0 }
+    let rn = S.rn, ser = S.ser, pch = S.pch, pcn = S.pcn;
+    const addLine = (a, b, c, d, f) => { const i = S.lh; lflag[i] = f || 0; S.lh = (i + 1) % LC; lx0[i] = a; ly0[i] = b; lx1[i] = c; ly1[i] = d; lage[i] = 0 };
+    const ph = PB.tierOf(o, Math.min(PHL - 1, (t / 4) | 0)), esc = P.esc, mix = (a, b) => a + (b - a) * esc;
+    const fanN = Math.max(1, Math.min(12, Math.round(BP.fan[ph] * P.count))), rate = BP.rate[ph] * P.rate, dmg = BP.dmg[ph], spread = P.spread, dly = .33;
+    const bodyL = mix(BODY[0], BODY[ph]) * P.len, trailL = mix(TRAIL[0], TRAIL[ph]) * P.trail, lw = mix(WID[0], WID[ph]) * P.width, lineLife = ETCH[ph] * P.after * esc;
+    const sw = rig.sw, G = rig.G, lifeS = P.burstT;
+    const k = Math.min(.92, o.h / 470, o.w / 960), cam = PB.cam(o, k, 40, 30);
+    sw.update(dt, PLX, PLY); rig.revive(t); rig.build();
+    const aim = .3 * Math.sin(t * .9), ca = Math.cos(aim), sa = Math.sin(aim), mxp = PLX + ca * 12, myp = PLY + sa * 12;
+    S.cd -= dt; S.mz = Math.max(0, S.mz - dt * 9);
+    let guard = 0;
+    while (S.cd <= 0 && guard++ < 4) {
+      S.cd += 1 / rate; S.shots++; S.mz = 1;
+      for (let j = 0; j < fanN && rn < CAP; j++) {
+        const an = aim + (fanN > 1 ? (j / (fanN - 1) - .5) * spread : 0), i = rn++;
+        rx[i] = ox[i] = mxp; ry[i] = oy[i] = myp; ux[i] = Math.cos(an); uy[i] = Math.sin(an); age[i] = 0; pl[i] = BP.pierce[ph]; rid[i] = ++ser; eflag[i] = 0;
+      }
+      if (pc && ph >= 2 && pcn < 48) { const q = (pch + pcn++) % 48; pcT[q] = t + dly; pcA[q] = aim }
+    }
+    while (pcn && t >= pcT[pch]) { /* Postcognition: one shadow BMR on the same muzzle replays the recorded aim */
+      const a0 = pcA[pch]; pch = (pch + 1) % 48; pcn--;
+      for (let j = 0; j < fanN && rn < CAP; j++) { const an = a0 + (fanN > 1 ? (j / (fanN - 1) - .5) * spread : 0), i = rn++, bx = PLX + Math.cos(a0) * 12, by = PLY + Math.sin(a0) * 12; rx[i] = ox[i] = bx; ry[i] = oy[i] = by; ux[i] = Math.cos(an); uy[i] = Math.sin(an); age[i] = 0; pl[i] = BP.pierce[ph]; rid[i] = ++ser; eflag[i] = 1 }
+    }
+    const cstart = rig.cstart, cidx = rig.cidx, sp = SPEED * dt;
+    for (let i = 0; i < rn; i++) {
+      const x0 = rx[i], y0 = ry[i], x1 = x0 + ux[i] * sp, y1 = y0 + uy[i] * sp, gx = rig.gc((x0 + x1) / 2), gy = rig.gc((y0 + y1) / 2);
+      let dead = false;
+      scan: for (let cy = gy - 1; cy <= gy + 1; cy++) {
+        if (cy < 0 || cy >= G) continue;
+        for (let cx = gx - 1; cx <= gx + 1; cx++) {
+          if (cx < 0 || cx >= G) continue; const c = cy * G + cx;
+          for (let p = cstart[c]; p < cstart[c + 1]; p++) {
+            const e = cidx[p]; if (!sw.alive[e] || hitBy[e] === rid[i]) continue;
+            const ex = sw.x[e] - x0, ey = sw.y[e] - y0, pj = ex * ux[i] + ey * uy[i];
+            if (pj < -6 || pj > sp + 6 || Math.abs(ex * uy[i] - ey * ux[i]) > 10) continue;
+            hitBy[e] = rid[i]; sw.hp[e] -= eflag[i] ? dmg * .6 : dmg; const ang = Math.atan2(uy[i], ux[i]);
+            mk.add(sw.x[e], sw.y[e], eflag[i] ? 3 : (ph >= 2 ? 3 : 1), ang);
+            pt.add(sw.x[e], sw.y[e], ux[i] * 160 + (Math.random() - .5) * 90, uy[i] * 160 + (Math.random() - .5) * 90, .25 * lifeS);
+            if (sw.hp[e] <= 0) { killFx(pt, mk, sw.x[e], sw.y[e], Math.round(3 * P.burst), lifeS); rig.kill(e, t) }
+            if (--pl[i] <= 0) { dead = true; rx[i] = sw.x[e]; ry[i] = sw.y[e]; break scan }
+          }
+        }
+      }
+      if (!dead) { rx[i] = x1; ry[i] = y1; age[i] += dt; if (age[i] * SPEED > RANGE) dead = true }
+      if (dead) { if (eflag[i]) addLine(ox[i], oy[i], rx[i], ry[i], 1); else if (ph >= 1 && lineLife > .005) addLine(ox[i], oy[i], rx[i], ry[i], 0); const j = --rn; if (i !== j) { eflag[i] = eflag[j]; rx[i] = rx[j]; ry[i] = ry[j]; ux[i] = ux[j]; uy[i] = uy[j]; ox[i] = ox[j]; oy[i] = oy[j]; age[i] = age[j]; pl[i] = pl[j]; rid[i] = rid[j] } i-- }
+    }
+    S.rn = rn; S.ser = ser; S.pch = pch; S.pcn = pcn;
+    /* ---- draw ---- */
+    sw.draw(ctx, cam, { cap: 2000 });
+    const kx = .8660254 * k, ky = .5 * k, cx0 = cam.cx, cy0 = cam.cy, Z = 7 * k;
+    ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
+    /* pass 1: dim streaks, brief ground afterimage, Legendary twin layer */
+    ctx.strokeStyle = rg(C_SYS, .4); ctx.lineWidth = 1; ctx.beginPath();
+    for (let i = 0; i < LC; i++) { const LL = lflag[i] ? GL : lineLife; if (lage[i] > LL) continue; lage[i] += dt; if (lflag[i]) continue; if (lage[i] > LL * .5 && (i & 1)) continue; seg(ctx, cam, lx0[i], ly0[i], lx1[i], ly1[i], 7) }
+    for (let i = 0; i < rn; i++) {
+      if (eflag[i]) continue;
+      const L = Math.min(Math.hypot(rx[i] - ox[i], ry[i] - oy[i]), trailL);
+      const sx = cx0 + (rx[i] - ry[i]) * kx, sy = cy0 + (rx[i] + ry[i]) * ky - Z, dx = (ux[i] - uy[i]) * kx * L, dy = (ux[i] + uy[i]) * ky * L; ctx.moveTo(sx - dx, sy - dy); ctx.lineTo(sx, sy);
+      if (ph >= 2) { const nx = -uy[i] * 3.5, ny = ux[i] * 3.5, L2 = L * .6; seg(ctx, cam, rx[i] + nx - ux[i] * L2, ry[i] + ny - uy[i] * L2, rx[i] + nx, ry[i] + ny, 7); seg(ctx, cam, rx[i] - nx - ux[i] * L2, ry[i] - ny - uy[i] * L2, rx[i] - nx, ry[i] - ny, 7) }
+    }
+    ctx.stroke();
+    /* pass 2: bright needle bodies */
+    ctx.strokeStyle = rg(C_SYS, 1); ctx.beginPath(); ctx.lineWidth = lw; if (ph === 0 || esc < .3) ctx.lineCap = 'round';
+    for (let i = 0; i < rn; i++) { if (eflag[i]) continue; const L = Math.min(bodyL, Math.hypot(rx[i] - ox[i], ry[i] - oy[i]) + 1); seg(ctx, cam, rx[i] - ux[i] * L, ry[i] - uy[i] * L, rx[i], ry[i], 7) }
+    ctx.stroke(); ctx.lineCap = 'butt';
+    /* pass 3: NVN thread (Legendary, Mythic) then omni core (Mythic) */
+    if (ph >= 2) {
+      ctx.lineWidth = 1; ctx.strokeStyle = rg(C_NVN, .95); ctx.beginPath();
+      for (let i = 0; i < rn; i++) { if (eflag[i]) continue; const L = Math.min(30, Math.hypot(rx[i] - ox[i], ry[i] - oy[i]) + 1); seg(ctx, cam, rx[i] - ux[i] * L, ry[i] - uy[i] * L, rx[i], ry[i], 7.5) }
+      ctx.stroke();
+      if (ph === 3) { ctx.lineWidth = 1.6; ctx.strokeStyle = C_OMNI; ctx.beginPath(); for (let i = 0; i < rn; i++) if (!eflag[i]) { const L = Math.min(6, Math.hypot(rx[i] - ox[i], ry[i] - oy[i]) + 1); seg(ctx, cam, rx[i] - ux[i] * L, ry[i] - uy[i] * L, rx[i], ry[i], 7.5) } ctx.stroke() }
+    }
+    /* ghost pass (Postcognition echoes): Lance Etch afterimage look */
+    if (pc) {
+      const ea = Math.min(1, .5 * P.echo); ctx.strokeStyle = rg(C_SYS, ea); ctx.lineWidth = 1.2; ctx.beginPath();
+      for (let i = 0; i < LC; i++) if (lflag[i] && lage[i] < GL) seg(ctx, cam, lx0[i], ly0[i], lx1[i], ly1[i], 0);
+      for (let i = 0; i < rn; i++) if (eflag[i]) { const L = Math.min(Math.hypot(rx[i] - ox[i], ry[i] - oy[i]), 260); seg(ctx, cam, rx[i] - ux[i] * L, ry[i] - uy[i] * L, rx[i], ry[i], 7) }
+      ctx.stroke(); ctx.strokeStyle = rg(C_NVN, Math.min(1, .8 * P.echo)); ctx.beginPath();
+      for (let i = 0; i < rn; i++) if (eflag[i]) { const L = Math.min(20, Math.hypot(rx[i] - ox[i], ry[i] - oy[i]) + 1); seg(ctx, cam, rx[i] - ux[i] * L, ry[i] - uy[i] * L, rx[i], ry[i], 7.5) }
+      ctx.stroke();
+    }
+    /* pass 4: impact marks and shards */
+    mk.draw(ctx, cam, dt, ph === 3 ? C_OMNI : C_SYS, .95, P.imp, .26 * lifeS); pt.draw(ctx, cam, dt, ph >= 2 ? C_NVN : C_SYS, .9);
+    fig(ctx, cam, PLX, PLY, .95, C_SYS); if (pc && ph >= 2) fig(ctx, cam, PLX, PLY, .6, C_NVN);
+    sc(cam, mxp, myp, 8); if (S.mz > 0 && P.glow > 0) PB.stamp(ctx, ph === 3 ? C_OMNI : C_SYS, PX, PY, (10 + 12 * S.mz) * P.glow, Math.min(1, .6 * S.mz * P.glow));
+    hud(ctx, o, ph, 'NEEDLE RAIL' + (pc ? ' + POSTCOGNITION' : '') + ' \u00b7 ' + fanN + ' ROUND' + (fanN > 1 ? 'S' : '') + ' IN ' + spread.toFixed(2) + ' RAD FAN \u00b7 PIERCE ' + BP.pierce[ph] + (pc && ph >= 2 ? ' \u00b7 ECHO 0.33 S' : ''), sw.count);
+  }
+});
+})();
+/* Tuner module: CLR · Fracture Chain (proposal book pick). Two-edge climber, sleek ticks, near-full cue, cracks and energy chain. */
+(function () {
+'use strict';
+const T = PB.TOK, TAU = Math.PI * 2, rgba = PB.rgba, clamp = PB.clamp;
+const PL = 5;
+let CX = 0, CY = 0, K = 1, Q = null;
+const SX = (x, y) => CX + (x - y) * .8660254 * K, SY = (x, y, z) => CY + ((x + y) * .5 - (z || 0)) * K;
+let rs = 987654; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+const SWC = {};
+/* ---------- pooled effect helpers ---------- */
+class Flash {                                                    // ring buffer of additive stamps
+  constructor(cap) { this.cap = cap; this.x = new Float32Array(cap); this.y = new Float32Array(cap); this.z = new Float32Array(cap); this.life = new Float32Array(cap); this.max = new Float32Array(cap); this.sz = new Float32Array(cap); this.w = 0 }
+  add(x, y, z, life, sz) { const i = this.w++ % this.cap; this.x[i] = x; this.y[i] = y; this.z[i] = z; this.life[i] = this.max[i] = life; this.sz[i] = sz }
+  draw(ctx, dt, col, a) { for (let i = 0; i < this.cap; i++) { if (this.life[i] <= 0) continue; this.life[i] -= dt; if (this.life[i] <= 0) continue; PB.stamp(ctx, col, SX(this.x[i], this.y[i]), SY(this.x[i], this.y[i], this.z[i]), this.sz[i], a * this.life[i] / this.max[i]) } }
+}
+class Shards {                                                   // short debris lines with gravity
+  constructor(cap) { this.cap = cap; this.n = 0; this.w = 0; this.x = new Float32Array(cap); this.y = new Float32Array(cap); this.z = new Float32Array(cap); this.vx = new Float32Array(cap); this.vy = new Float32Array(cap); this.vz = new Float32Array(cap); this.a = new Float32Array(cap); this.life = new Float32Array(cap) }
+  add(x, y, z, sp, vz, life) { const i = this.n < this.cap ? this.n++ : (this.w++ % this.cap), a = rnd() * TAU, s = sp * (.4 + rnd() * .8); this.x[i] = x; this.y[i] = y; this.z[i] = z; this.vx[i] = Math.cos(a) * s; this.vy[i] = Math.sin(a) * s; this.vz[i] = vz * (.5 + rnd()); this.a[i] = a; this.life[i] = life }
+  burst(x, y, k, sp, life) { for (let j = 0; j < k; j++) this.add(x, y, 3, sp, 40, life) }
+  update(dt) { for (let i = 0; i < this.n; i++) { this.life[i] -= dt; if (this.life[i] <= 0) { const j = --this.n; this.x[i] = this.x[j]; this.y[i] = this.y[j]; this.z[i] = this.z[j]; this.vx[i] = this.vx[j]; this.vy[i] = this.vy[j]; this.vz[i] = this.vz[j]; this.a[i] = this.a[j]; this.life[i] = this.life[j]; i--; continue } this.x[i] += this.vx[i] * dt; this.y[i] += this.vy[i] * dt; this.vz[i] -= 140 * dt; this.z[i] = Math.max(0, this.z[i] + this.vz[i] * dt) } }
+  draw(ctx, col, lw, alpha) { if (!this.n) return; ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.globalAlpha = alpha; ctx.beginPath(); for (let i = 0; i < this.n; i++) { const c = Math.cos(this.a[i]) * 4, s = Math.sin(this.a[i]) * 4; ctx.moveTo(SX(this.x[i], this.y[i]), SY(this.x[i], this.y[i], this.z[i])); ctx.lineTo(SX(this.x[i] + c, this.y[i] + s), SY(this.x[i] + c, this.y[i] + s, this.z[i])) } ctx.stroke(); ctx.globalAlpha = 1 }
+}
+class Rings {                                                    // expanding ground ellipses (one stroke batch)
+  constructor(cap) { this.cap = cap; this.w = 0; this.x = new Float32Array(cap); this.y = new Float32Array(cap); this.r = new Float32Array(cap); this.vr = new Float32Array(cap); this.life = new Float32Array(cap) }
+  add(x, y, r, vr, life) { const i = this.w++ % this.cap; this.x[i] = x; this.y[i] = y; this.r[i] = r; this.vr[i] = vr; this.life[i] = life }
+  draw(ctx, dt, col, lw, alpha) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.globalAlpha = alpha; ctx.beginPath(); for (let i = 0; i < this.cap; i++) { if (this.life[i] <= 0) continue; this.life[i] -= dt; if (this.life[i] <= 0) continue; this.r[i] += this.vr[i] * dt; const sx = SX(this.x[i], this.y[i]), sy = SY(this.x[i], this.y[i], 0); ctx.moveTo(sx + this.r[i] * 1.2247 * K, sy); ctx.ellipse(sx, sy, this.r[i] * 1.2247 * K, this.r[i] * .7071 * K, 0, 0, TAU) } ctx.stroke(); ctx.globalAlpha = 1 }
+}
+class Segs {                                                     // short-lived segments (stitches, columns)
+  constructor(cap) { this.cap = cap; this.w = 0; this.a = new Float32Array(cap); this.b = new Float32Array(cap); this.c = new Float32Array(cap); this.d = new Float32Array(cap); this.life = new Float32Array(cap) }
+  add(a, b, c, d, life) { const i = this.w++ % this.cap; this.a[i] = a; this.b[i] = b; this.c[i] = c; this.d[i] = d; this.life[i] = life }
+}
+const HUD = (ctx, o, p, sub, kills, name, col) => {
+  PB.label(ctx, ['RANK 1', 'RANK 10', 'LEGENDARY', 'MYTHIC'][p] + (sub ? ' · ' + sub[p] : ''), 12, 18, col, 11);
+  PB.label(ctx, 'KILLS ' + kills, o.w - 12, 18, T.dim, 10, 'right');
+  for (let i = 0; i < 4; i++) { ctx.fillStyle = i === p ? col : 'rgba(255,255,255,.14)'; ctx.fillRect(12 + i * 22, o.h - 14, 18, 3) }
+  PB.label(ctx, name, o.w - 12, o.h - 10, T.dim, 10, 'right');
+};
+const sprDrone = col => PB.cached('w3drone' + col, 28, 28, g => { g.fillStyle = T.obsidian; g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); g.moveTo(14, 3); g.lineTo(22, 14); g.lineTo(14, 25); g.lineTo(6, 14); g.closePath(); g.fill(); g.stroke(); g.fillStyle = col; g.beginPath(); g.arc(14, 14, 2.2, 0, TAU); g.fill() });
+
+
+const NB = 16, BC = 72, CHA = [.35, .62, .8, .98], CRE = [360, 390, 420, 450], CE0 = [1, 1.5, 2.1, 2.8], CAIM = [-2.356, -1.75, -2.95, -2.356], CRN = [9, 13, 18, 24];
+function clrNew() {
+  const sw = SWC.s || (SWC.s = new PB.Swarm(1700, { radius: 400, inner: 30, seed: 5 })), N = sw.n;
+  const S = { sw, lastP: -1, lt: 0, kills: 0, fired: false, c: 0, aim: 0, ha: 0, R: 0, E0: 1, FT: 1.9, p: 0, binD: new Float32Array(NB * BC), binE: new Float32Array(NB * BC), binI: new Int16Array(NB * BC), binN: new Uint8Array(NB), en: new Float32Array(N),
+    sh: new Uint8Array(N), qi: new Int16Array(800), qt: new Float32Array(800), qn: 0, cam: { cx: 0, cy: 0, k: .62 }, fl: new Flash(64), shd: new Shards(170), pg: new Rings(24), cr: new Float32Array(28 * 18), nc: 9 };
+  for (let i = 0; i < N; i++) S.sh[i] = sw.fam[i] === 6 && i % 2 === 0 ? 1 : 0;
+  return S;
+}
+function clrFire(S, lt) {
+  const sw = S.sw, N = sw.n, x = sw.x, y = sw.y, ha = S.ha, R = S.R, aim = S.aim; S.binN.fill(0); S.qn = 0; S.en.fill(0);
+  for (let i = 0; i < N; i++) {
+    if (!sw.alive[i]) continue; const dx = x[i], dy = y[i], d = Math.sqrt(dx * dx + dy * dy); if (d > R || d < 8) continue;
+    let da = Math.atan2(dy, dx) - aim; da = Math.atan2(Math.sin(da), Math.cos(da)); if (da < -ha || da > ha) continue;
+    const b = Math.min(NB - 1, ((da + ha) / (2 * ha) * NB) | 0), base = b * BC; let m = S.binN[b]; if (m >= BC) continue;
+    let j = m; while (j > 0 && S.binD[base + j - 1] > d) { S.binD[base + j] = S.binD[base + j - 1]; S.binI[base + j] = S.binI[base + j - 1]; j-- }
+    S.binD[base + j] = d; S.binI[base + j] = i; S.binN[b] = m + 1;
+  }
+  for (let b = 0; b < NB; b++) {
+    let e = S.E0; const base = b * BC;
+    for (let j = 0; j < S.binN[b]; j++) {
+      const i = S.binI[base + j]; S.binE[base + j] = e; S.en[i] = e;
+      if (S.sh[i]) { S.pg.add(x[i], y[i], 4, 90, .35); e *= .6 }  // shield eats energy, ring breaks
+      if (e >= .16 && S.qn < 800) { S.qi[S.qn] = i; S.qt[S.qn++] = lt + S.binD[base + j] / R * .12 }
+      e *= .85;
+    }
+  }
+}
+function clrKills(S, lt) {
+  const sw = S.sw; for (let q = 0; q < S.qn; q++) {
+    if (S.qt[q] > lt) continue; const i = S.qi[q]; S.qi[q] = S.qi[S.qn - 1]; S.qt[q] = S.qt[S.qn - 1]; S.qn--; q--;
+    if (!sw.alive[i]) continue; S.kills++; S.fl.add(sw.x[i], sw.y[i], 4, .35, 16 + S.en[i] * 8); S.shd.burst(sw.x[i], sw.y[i], 2, 70, .6); sw.kill(i);
+  }
+}
+/* sector outline paths, world -> iso */
+function sectorPath(ctx, aim, ha, R, fill) {
+  ctx.moveTo(SX(0, 0), SY(0, 0, 0));
+  for (let j = 0; j <= 14; j++) { const a = aim - ha + j / 14 * 2 * ha, x = Math.cos(a) * R, y = Math.sin(a) * R; ctx.lineTo(SX(x, y), SY(x, y, 0)) }
+  ctx.closePath();
+}
+function arcAt(ctx, aim, ha, r) { for (let j = 0; j <= 14; j++) { const a = aim - ha + j / 14 * 2 * ha, x = Math.cos(a) * r, y = Math.sin(a) * r; j ? ctx.lineTo(SX(x, y), SY(x, y, 0)) : ctx.moveTo(SX(x, y), SY(x, y, 0)) } }
+
+/* two-edge climber: sleek ticks, 1/2 = two bars, 3/4 = three bars, near-full cue */
+function climb2(ctx, S, c, lt, col) {
+  const R = S.R, len = c * R, gap = Q.tickGap, chg = Q.charge;
+  for (let side = -1; side <= 1; side += 2) {
+    const ea = S.aim + side * S.ha, ca = Math.cos(ea), sa = Math.sin(ea), ia = ea - side * Math.PI / 2, ci = Math.cos(ia), si = Math.sin(ia);
+    ctx.strokeStyle = rgba(col, .9); ctx.lineWidth = Q.climbW; ctx.beginPath(); ctx.moveTo(SX(0, 0), SY(0, 0, 0)); ctx.lineTo(SX(ca * len, sa * len), SY(ca * len, sa * len, 0)); ctx.stroke();
+    ctx.strokeStyle = rgba(col, .6); ctx.lineWidth = 1; ctx.beginPath();
+    for (let r = gap, i = 0; r <= R; r += gap, i++) { if (r > len) break; const L = i % 3 === 2 ? Q.tickLong : Q.tickLen, x = ca * r, y = sa * r; ctx.moveTo(SX(x, y), SY(x, y, 0)); ctx.lineTo(SX(x + ci * L, y + si * L), SY(x + ci * L, y + si * L, 0)) }
+    ctx.stroke();
+    for (let m = 0; m < 2; m++) {
+      const f = m ? .75 : .5, r = R * f, on = c >= f; ctx.strokeStyle = rgba(on ? T.omni : col, on ? 1 : .3); ctx.lineWidth = on ? 1.4 : 1; ctx.beginPath();
+      for (let b = 0; b < m + 2; b++) { const rr = r + (b - (m + 1) / 2) * 4, x = ca * rr, y = sa * rr; ctx.moveTo(SX(x, y), SY(x, y, 0)); ctx.lineTo(SX(x + ci * Q.markLen, y + si * Q.markLen), SY(x + ci * Q.markLen, y + si * Q.markLen, 0)) }
+      ctx.stroke();
+      if (on) { const age = lt - (.3 + f * chg); if (age < .4) PB.stamp(ctx, T.omni, SX(ca * r + ci * 6, sa * r + si * 6), SY(ca * r + ci * 6, sa * r + si * 6, 0), 14 + age * 30, .6 * (1 - age / .4) * Q.glow) }
+    }
+    PB.stamp(ctx, col, SX(ca * len, sa * len), SY(ca * len, sa * len, 0), 11, .5 * Q.glow);
+  }
+  if (c > Q.nearAt) {
+    const k = clamp((c - Q.nearAt) / Math.max(.02, 1 - Q.nearAt), 0, 1) * Q.nearAmt; ctx.strokeStyle = rgba(T.omni, Math.min(1, .5 * k)); ctx.lineWidth = 1; ctx.beginPath(); sectorPath(ctx, S.aim, S.ha * .93, S.R * .96); ctx.stroke();
+    ctx.strokeStyle = rgba(col, Math.min(1, .55 * k)); ctx.lineWidth = 1 + Q.edgeW * k; ctx.beginPath(); sectorPath(ctx, S.aim, S.ha, S.R); ctx.stroke();
+  }
+}
+/* sorted-bin ray segments, energy tiered into 3 stroke passes */
+function rays(ctx, S, f, jag, t) {
+  for (let tier = 0; tier < 3; tier++) {
+    ctx.beginPath(); let any = false;
+    for (let b = 0; b < NB; b++) {
+      const base = b * BC, n = S.binN[b], ang = S.aim - S.ha + (b + .5) / NB * 2 * S.ha, ca = Math.cos(ang), sa = Math.sin(ang); let r0 = 0, e = S.E0;
+      for (let j = 0; j <= n; j++) {
+        const r1 = j < n ? S.binD[base + j] : S.R, ee = e, tt = ee >= .55 * S.E0 ? 0 : ee >= .22 * S.E0 ? 1 : 2;
+        if (tt === tier) {
+          if (jag && j < n) { const i = S.binI[base + j], x0 = ca * r0, y0 = sa * r0, x1 = S.sw.x[i], y1 = S.sw.y[i], h1 = Math.sin(i * 12.9898 + b * 78.233) * 43758.5453, h2 = Math.sin(i * 39.346 + b * 11.135) * 24634.6345, mx = (x0 + x1) / 2 + ((h1 - Math.floor(h1)) - .5) * 12 * jag, my = (y0 + y1) / 2 + ((h2 - Math.floor(h2)) - .5) * 12 * jag; ctx.moveTo(SX(x0, y0), SY(x0, y0, 2)); ctx.lineTo(SX(mx, my), SY(mx, my, 2)); ctx.lineTo(SX(x1, y1), SY(x1, y1, 2)) }
+          else { ctx.moveTo(SX(ca * r0, sa * r0), SY(ca * r0, sa * r0, 2)); ctx.lineTo(SX(ca * r1, sa * r1), SY(ca * r1, sa * r1, 2)) }
+          any = true;
+        }
+        if (j < n) { e *= S.sh[S.binI[base + j]] ? .6 : 1; e *= .85 } r0 = r1;
+      }
+    }
+    if (any) { ctx.lineWidth = [2.6, 1.6, .9][tier]; ctx.globalAlpha = [.95, .7, .4][tier] * f; ctx.strokeStyle = tier === 0 && S.p === 3 ? T.omni : T.sys; ctx.stroke() }
+  }
+  ctx.globalAlpha = 1;
+}
+function shieldRings(ctx, S) {
+  const sw = S.sw, N = sw.n; ctx.strokeStyle = rgba(T.sys, .55); ctx.lineWidth = 1; ctx.beginPath(); let c = 0;
+  for (let i = 0; i < N && c < 70; i++) { if (!S.sh[i] || !sw.alive[i]) continue; const sx = SX(sw.x[i], sw.y[i]), sy = SY(sw.x[i], sw.y[i], 3); ctx.moveTo(sx + 9, sy); ctx.ellipse(sx, sy, 9, 6, 0, 0, TAU); c++ }
+  ctx.stroke();
+}
+
+function buildCracks(S, p) {
+  const n = Math.min(26, Math.round(CRN[p] * Q.cracks)); S.nc = n; S.cl = Q.crackLen; S.ckey = Q.cracks + '|' + Q.crackLen + '|' + p;
+  rs = 31337 + p * 17;
+  for (let j = 0; j < n; j++) {
+    const a = S.aim + ((j + .5) / n * 2 - 1) * S.ha * .97; let da = 0;
+    for (let v = 0; v < 9; v++) { da += (rnd() - .5) * .05; const r = S.R * Q.crackLen * v / 8; S.cr[(j * 9 + v) * 2] = Math.cos(a + da) * r; S.cr[(j * 9 + v) * 2 + 1] = Math.sin(a + da) * r }
+  }
+}
+registerModule({
+  key: 'wfx-clr', group: 'Weapon effects · picks', name: 'CLR · Fracture Chain', loop: 20,
+  role: 'A charged sector with a climber on both edges and clean ticks. Cracks etch as you charge; near full charge a tighter outline shows the extra damage. Release flashes the cracks and an energy chain through the enemies. Use Repeat tier to hold one rank.',
+  params: () => [
+    H('Sector edges'), R('edgeW', 'Sector edge width', .5, 3, .05, 1), R('climbW', 'Climber width', .8, 3, .05, 1.6),
+    H('Ticks and marks'), R('tickLen', 'Tick length', 2, 12, .5, 4.5), R('tickLong', 'Long tick length', 4, 16, .5, 8), R('tickGap', 'Tick spacing', 15, 60, 1, 30), R('markLen', 'Mark length (1/2, 3/4)', 6, 24, .5, 13),
+    H('Near-full cue'), R('nearAt', 'Cue starts at charge', .5, .98, .01, .85), R('nearAmt', 'Cue strength', 0, 2, .05, 1),
+    H('Release'), R('charge', 'Charge time (s)', .5, 2.5, .05, 1.5), R('flash', 'Flash strength', 0, 1.5, .05, 1), R('dur', 'Flash duration', .5, 1.5, .05, 1),
+    H('Fracture chain'), R('cracks', 'Crack count', .5, 2, .05, 1), R('crackLen', 'Crack length', .5, 1.2, .02, 1), R('jag', 'Chain jag', 0, 2, .05, 1), R('glow', 'Glow strength', 0, 2, .05, 1)
+  ],
+  draw(t, dt, ctx, o) {
+    Q = o.p; const st = o.state; if (!st.s) st.s = clrNew(); const S = st.s, sw = S.sw;
+    const lk = o.tierIndex >= 0, p = PB.tierOf(o, Math.min(3, (t / PL) | 0)), lt = lk ? t % PL : t - p * PL;
+    if (S.lt > lt) S.lastP = -1; S.lt = lt;
+    CX = o.w / 2; CY = o.h / 2 + 70; K = .62; S.cam.cx = CX; S.cam.cy = CY; S.p = p;
+    const FT = S.FT = .4 + Q.charge;
+    if (S.lastP !== p) { S.lastP = p; sw.reset(); S.kills = 0; S.fired = false; S.aim = CAIM[p]; S.ha = CHA[p]; S.R = CRE[p]; S.E0 = CE0[p]; S.qn = 0; S.shd.n = 0; buildCracks(S, p) }
+    else if (S.ckey !== Q.cracks + '|' + Q.crackLen + '|' + p) buildCracks(S, p);
+    const c = lt < .3 ? 0 : lt < FT ? clamp((lt - .3) / Q.charge, 0, 1) : 0;
+    if (lt < FT) sw.update(dt, 0, 0, 10);
+    if (!S.fired && lt >= FT) { S.fired = true; clrFire(S, lt); for (let j = 0; j < S.nc * 2; j++) { const v = 1 + ((rnd() * 8) | 0), jj = (rnd() * S.nc) | 0; S.shd.add(S.cr[(jj * 9 + v) * 2], S.cr[(jj * 9 + v) * 2 + 1], 2, 30, 90, .8) } }
+    if (S.fired) clrKills(S, lt); S.shd.update(dt);
+    sw.draw(ctx, S.cam, { cap: 1300 });
+    ctx.globalCompositeOperation = 'lighter';
+    shieldRings(ctx, S);
+    const fa = lt - FT, dur = Q.dur;
+    if (lt < FT) {
+      const n = S.nc, reach = c * 8; ctx.strokeStyle = rgba(T.sys, .55); ctx.lineWidth = 1; ctx.beginPath();
+      for (let j = 0; j < n; j++) for (let v = 0; v < 9; v++) { if (v > reach + 1) break; const w = v <= reach ? 1 : reach - (v - 1), x = S.cr[(j * 9 + v) * 2], y = S.cr[(j * 9 + v) * 2 + 1], px = S.cr[(j * 9 + Math.max(0, v - 1)) * 2], py = S.cr[(j * 9 + Math.max(0, v - 1)) * 2 + 1], ex = px + (x - px) * Math.min(1, w), ey = py + (y - py) * Math.min(1, w); v ? ctx.lineTo(SX(ex, ey), SY(ex, ey, 0)) : ctx.moveTo(SX(0, 0), SY(0, 0, 0)) }
+      ctx.stroke();
+      ctx.strokeStyle = rgba(T.sys, .3); ctx.lineWidth = Q.edgeW; ctx.beginPath(); sectorPath(ctx, S.aim, S.ha, S.R); ctx.stroke();
+      climb2(ctx, S, c, lt, T.sys);
+    } else if (fa < 1.7 * dur) {
+      const f = Math.exp(-fa * 4 / dur) * Q.flash, g = clamp(1 - fa / (1.6 * dur), 0, 1), n = S.nc;
+      ctx.strokeStyle = rgba(p === 3 ? T.omni : T.sys, clamp(.35 + .6 * f, 0, 1)); ctx.lineWidth = 1.2 + f * 1.4; ctx.beginPath();
+      for (let j = 0; j < n; j++) for (let v = 0; v < 9; v++) v ? ctx.lineTo(SX(S.cr[(j * 9 + v) * 2], S.cr[(j * 9 + v) * 2 + 1]), SY(S.cr[(j * 9 + v) * 2], S.cr[(j * 9 + v) * 2 + 1], 0)) : ctx.moveTo(SX(0, 0), SY(0, 0, 0));
+      ctx.stroke();
+      rays(ctx, S, g, Q.jag, t);
+      if (p >= 2) { ctx.strokeStyle = rgba(T.sys, .4 * g); ctx.lineWidth = Q.edgeW; ctx.beginPath(); sectorPath(ctx, S.aim, S.ha, S.R); ctx.stroke() }
+    } else { ctx.strokeStyle = rgba(T.sys, .12); ctx.lineWidth = 1; ctx.beginPath(); sectorPath(ctx, S.aim, S.ha, S.R); ctx.stroke() }
+    S.pg.draw(ctx, dt, T.sys, 1.3, .7 * Math.min(1, Q.glow)); S.fl.draw(ctx, dt, p === 3 ? T.omni : T.sys, .7 * Q.glow);
+    ctx.globalCompositeOperation = 'source-over';
+    S.shd.draw(ctx, T.bone, 1, .8);
+    PB.player(ctx, S.cam, 0, 0, t);
+    PB.meter(ctx, o.w / 2 - 60, o.h - 22, 120, lt < FT ? c : 0, T.sys, lt < FT ? 'CHARGE' : 'RELEASED');
+    HUD(ctx, o, p, ['FULL CHARGE', 'FULL CHARGE', 'FULL CHARGE', 'FULL CHARGE'], S.kills, 'FRACTURE CHAIN', T.sys);
+  }
+});
+})();
+/* DAB · Collapsing Jaws (proposal book W4, Tyler pick). Visuals only: band 900 x 120, shields pass, Needles cut. */
+(function () {
+'use strict';
+const T = PB.TOK, TAU = Math.PI * 2, E = PB.ease, frac = v => v - Math.floor(v);
+const DAB_PH = 5.2, PHN = ['RANK 1', 'RANK 10', 'LEGENDARY', 'MYTHIC'], PHC = [T.sys, T.sys, T.lvl, T.omni], SUB = ['SHIELDS PASS', 'SHIELDS PASS', 'SHIELD RUPTURE', 'SWEEPING ANNIHILATION'];
+class Pool {
+  constructor(c) { this.c = c; this.n = 0; this.x = new Float32Array(c); this.y = new Float32Array(c); this.vx = new Float32Array(c); this.vy = new Float32Array(c); this.l = new Float32Array(c); this.m = new Float32Array(c) }
+  add(x, y, vx, vy, l) { if (this.n >= this.c) return; const i = this.n++; this.x[i] = x; this.y[i] = y; this.vx[i] = vx; this.vy[i] = vy; this.l[i] = this.m[i] = l }
+  step(dt) { for (let i = 0; i < this.n;) { this.l[i] -= dt; if (this.l[i] <= 0) { const j = --this.n; this.x[i] = this.x[j]; this.y[i] = this.y[j]; this.vx[i] = this.vx[j]; this.vy[i] = this.vy[j]; this.l[i] = this.l[j]; this.m[i] = this.m[j]; continue } this.x[i] += this.vx[i] * dt; this.y[i] += this.vy[i] * dt; i++ } }
+  path(ctx, cam, len) { for (let i = 0; i < this.n; i++) { const s = PB.iso(cam, this.x[i], this.y[i], 3 + 5 * (this.l[i] / this.m[i])), dx = (this.vx[i] - this.vy[i]) * .866 * cam.k * len, dy = (this.vx[i] + this.vy[i]) * .5 * cam.k * len; ctx.moveTo(s[0], s[1]); ctx.lineTo(s[0] - dx, s[1] - dy) } }
+}
+registerModule({
+  key: 'wfx-dab', group: 'Weapon effects · picks', name: 'DAB · Collapsing Jaws',
+  role: 'DAB fires an instant dark band with a bright rim; the rims close onto the centre line as unshielded enemies annihilate. Sliders change band size, jaw timing, rim, core, kill flash and glow.',
+  params: () => [
+    H('Band'), R('len', 'Band length', 400, 1200, 10, 900), R('hw', 'Half width', 30, 90, 1, 60), R('crest', 'Crest time (s)', .03, .4, .01, .1), R('life', 'Total life (s)', .6, 3, .05, 1.3),
+    H('Jaws'), R('jaw', 'Jaw close time (s)', .1, 1.2, .01, .5), R('hold', 'Full-strength hold (s)', .1, 1.2, .01, .5),
+    H('Rim and core'), R('rimW', 'Rim width', .6, 4, .05, 1.5), R('rimA', 'Rim brightness', .3, 1, .01, .95), R('core', 'Dark core opacity', 0, 1, .01, .9), R('fil', 'Filaments (x)', 0, 2, .05, 1),
+    H('Kill and glow'), R('flash', 'Kill flash streaks', 0, 2, .05, 1), R('halo', 'Rim and muzzle glow', 0, 2, .05, 1), R('sweep', 'Mythic sweep (rad)', 0, 1, .02, .5)
+  ],
+  draw(t, dt, ctx, o) {
+    const S = o.state, P = o.p, N = 1200, HW = P.hw;
+    if (!S.sw) { S.sw = new PB.Swarm(N, { radius: 300, inner: 20, seed: 5, speed: 8 }); S.sh = new Uint8Array(N); S.sf = new Float32Array(N); S.P = new Pool(180); S.ph = -1 }
+    const sw = S.sw, cyc = (t / DAB_PH) | 0, ph = PB.tierOf(o, cyc & 3), lt = t % DAB_PH, tF = .8;
+    if (cyc !== S.ph) { S.ph = cyc; sw.reset(); for (let i = 0; i < N; i++) { sw.x[i] += 300; sw.y[i] -= 300; S.sf[i] = -9; S.sh[i] = ((i * 2654435761) >>> 0) % 100 < 14 ? 1 : 0 } S.P.n = 0; S.a0 = -.85 + [.12, -.16, .2, 0][ph]; S.needle = (ph === 1 || ph === 2) ? 640 * P.len / 900 : 0 }
+    const k = Math.min(.5, o.w * .62 / 1100, o.h / 780), cam = { cx: o.w * .16, cy: o.h * .5 + 6, k };
+    const sweep = ph === 3, u = lt - tF, dur = sweep ? P.life + .3 : P.life, cT = P.crest;
+    const a = sweep ? S.a0 - P.sweep + 2 * P.sweep * E.inOut(Math.min(1, Math.max(0, u / 1.5))) : S.a0;
+    const aim = u < 0 ? S.a0 + .25 * Math.sin(lt * 3) : a;
+    const len = S.needle ? S.needle : P.len, crest = u < 0 ? 0 : len * Math.min(1, u / cT);
+    const dx = Math.cos(aim), dy = Math.sin(aim), nx = -dy, ny = dx;
+    sw.update(dt, 0, 0);
+    const X = sw.x, Y = sw.y, al = sw.alive;
+    if (u >= 0 && u < (sweep ? 1.6 : cT + .04)) {
+      for (let i = 0; i < sw.n; i++) {
+        if (!al[i]) continue; const s = X[i] * dx + Y[i] * dy, p = X[i] * nx + Y[i] * ny;
+        if (s < 0 || s > crest || Math.abs(p) > HW) continue;
+        if (S.sh[i]) { if (ph === 2) { S.sh[i] = 0; S.sf[i] = lt; for (let q = 0; q < 3; q++) S.P.add(X[i], Y[i], (Math.random() - .5) * 120, (Math.random() - .5) * 120, .45) } else S.sf[i] = lt; continue }
+        if (P.flash > 0 && (i & 1) === 0) S.P.add(X[i], Y[i], -nx * p * 3 + dx * 20, -ny * p * 3 + dy * 20, .5);
+        sw.kill(i);
+      }
+    }
+    S.P.step(dt);
+    sw.draw(ctx, cam, { cap: N });
+    const hold = P.hold, fade = u < 0 ? 0 : u < hold ? 1 : Math.max(0, 1 - E.in((u - hold) / Math.max(.05, dur - hold)));
+    const hwv = u > cT ? HW * Math.max(.04, 1 - E.in((u - cT) / P.jaw)) : HW, e = [1, 3, 4, 5][ph], gl = P.halo;
+    if (fade > .01) {
+      const L = crest;
+      ctx.fillStyle = `rgba(1,2,5,${(P.core * fade).toFixed(3)})`; ctx.beginPath();
+      PB.isoPoly(ctx, cam, [[nx * hwv, ny * hwv], [dx * L + nx * hwv, dy * L + ny * hwv], [dx * L - nx * hwv, dy * L - ny * hwv], [-nx * hwv, -ny * hwv]], 2);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = PB.rgba(T.omni, P.rimA * fade); ctx.lineWidth = P.rimW + (ph === 3 ? .6 : 0); ctx.beginPath();
+      for (let sd = -1; sd <= 1; sd += 2) { const q0 = PB.iso(cam, nx * hwv * sd, ny * hwv * sd, 2), q1 = PB.iso(cam, dx * L + nx * hwv * sd, dy * L + ny * hwv * sd, 2); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]) }
+      { const q = PB.iso(cam, dx * L + nx * hwv, dy * L + ny * hwv, 2), r = PB.iso(cam, dx * L - nx * hwv, dy * L - ny * hwv, 2); ctx.moveTo(q[0], q[1]); ctx.lineTo(r[0], r[1]) }
+      if (ph >= 1) for (let m = 1; m < e; m++) { const o2 = hwv * (1 - m * .16); for (let sd = -1; sd <= 1; sd += 2) { const q0 = PB.iso(cam, nx * o2 * sd, ny * o2 * sd, 2), q1 = PB.iso(cam, dx * L * (1 - m * .03) + nx * o2 * sd, dy * L * (1 - m * .03) + ny * o2 * sd, 2); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]) } }
+      if (ph === 3) { const q0 = PB.iso(cam, 0, 0, 2), q1 = PB.iso(cam, dx * L, dy * L, 2); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]) }
+      S.P.path(ctx, cam, .05 * P.flash);
+      if (S.needle) { const q0 = PB.iso(cam, dx * S.needle, dy * S.needle, 0), q1 = PB.iso(cam, dx * S.needle, dy * S.needle, 34); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]) }
+      ctx.stroke();
+      ctx.strokeStyle = PB.rgba(T.sys, .75 * fade); ctx.lineWidth = 1; ctx.beginPath();
+      const nf = Math.round([2, 4, 6, 8][ph] * P.fil);
+      for (let m = 0; m < nf; m++) { const w = (m / (nf - 1 || 1) * 1.4 - .7) * hwv * .9, ph0 = frac(u * 2 + m * .21); for (let s2 = 0; s2 < 6; s2++) { const s = (s2 / 6 + ph0 / 6) * L; if (s > L) continue; const q0 = PB.iso(cam, dx * s + nx * w, dy * s + ny * w, 2), q1 = PB.iso(cam, dx * (s + 40) + nx * w, dy * (s + 40) + ny * w, 2); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]) } }
+      if (ph >= 2) { const nch = ph === 3 ? 14 : 9; for (let c = 1; c <= nch; c++) { const s = c / (nch + 1) * L, w = hwv; const q0 = PB.iso(cam, dx * s + nx * w, dy * s + ny * w, 2), q1 = PB.iso(cam, dx * (s + 26) + nx * w * .5, dy * (s + 26) + ny * w * .5, 2); ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]); const r0 = PB.iso(cam, dx * s - nx * w, dy * s - ny * w, 2), r1 = PB.iso(cam, dx * (s + 26) - nx * w * .5, dy * (s + 26) - ny * w * .5, 2); ctx.moveTo(r0[0], r0[1]); ctx.lineTo(r1[0], r1[1]) } }
+      ctx.stroke();
+      const hc = PB.iso(cam, dx * crest, dy * crest, 2), hm = PB.iso(cam, 0, 0, 2);
+      PB.stamp(ctx, T.omni, hc[0], hc[1], 22 + 8 * ph, Math.min(1, .55 * fade * gl)); PB.stamp(ctx, T.sys, hm[0], hm[1], 34, Math.min(1, .5 * fade * gl));
+      if (ph >= 2) { const hs = PB.iso(cam, dx * crest * .5, dy * crest * .5, 2); PB.stamp(ctx, T.omni, hs[0], hs[1], 40, Math.min(1, .18 * fade * gl)) }
+    }
+    ctx.strokeStyle = PB.rgba(T.nvn, .85); ctx.lineWidth = 1; ctx.beginPath();
+    let gs = 0;
+    for (let i = 0; i < sw.n && gs < 160; i++) {
+      if (!al[i] || !S.sh[i]) { if (al[i] && S.sf[i] > 0 && lt - S.sf[i] < .5 && ph === 2) { const q = PB.iso(cam, X[i], Y[i], 3), r = 5 + (lt - S.sf[i]) * 40; ctx.moveTo(q[0] + r, q[1]); ctx.ellipse(q[0], q[1], r, r * .58, 0, 0, TAU); gs++ } continue }
+      const q = PB.iso(cam, X[i], Y[i], 3), r = 6 + (lt - S.sf[i] < .5 && lt >= S.sf[i] ? 3 * Math.sin((lt - S.sf[i]) * 20) : 0); ctx.moveTo(q[0] + r, q[1]); ctx.ellipse(q[0], q[1], r, r * .58, 0, 0, TAU); gs++;
+    }
+    ctx.stroke();
+    const pp = PB.iso(cam, 0, 0, 3); PB.stamp(ctx, T.sys, pp[0], pp[1], 14, .6); ctx.fillStyle = T.sys; ctx.beginPath(); ctx.arc(pp[0], pp[1], 2.8, 0, TAU); ctx.fill();
+    if (u < .25) { const cp = PB.iso(cam, dx * 330, dy * 330, 0); ctx.strokeStyle = PB.rgba(T.lvl, .6); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cp[0] - 6, cp[1]); ctx.lineTo(cp[0] + 6, cp[1]); ctx.moveTo(cp[0], cp[1] - 6); ctx.lineTo(cp[0], cp[1] + 6); ctx.stroke(); PB.label(ctx, 'CURSOR', cp[0] + 9, cp[1] - 6, T.dim, 9) }
+    PB.label(ctx, 'DAB · COLLAPSING JAWS', 12, 18, T.dim, 10);
+    PB.label(ctx, PHN[ph], o.w - 12, 20, PHC[ph], 14, 'right');
+    PB.label(ctx, SUB[ph] + (S.needle ? ' · NEEDLE CUT' : ''), o.w - 12, 34, T.dim, 10, 'right');
+  }
+});
+})();
+/* Tuner module: DRN · Loom Threads (proposal book pick). Ribbon Veil curtain links + Dashed Perimeter rotating interior. */
+(function () {
+'use strict';
+const T = PB.TOK, TAU = Math.PI * 2, rgba = PB.rgba, clamp = PB.clamp;
+const PL = 5, NODASH = [];
+let CX = 0, CY = 0, K = 1, Q = null;
+const SX = (x, y) => CX + (x - y) * .8660254 * K, SY = (x, y, z) => CY + ((x + y) * .5 - (z || 0)) * K;
+let rs = 987654; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
+const SWC = {};
+/* ---------- pooled effect helpers ---------- */
+class Flash {                                                    // ring buffer of additive stamps
+  constructor(cap) { this.cap = cap; this.x = new Float32Array(cap); this.y = new Float32Array(cap); this.z = new Float32Array(cap); this.life = new Float32Array(cap); this.max = new Float32Array(cap); this.sz = new Float32Array(cap); this.w = 0 }
+  add(x, y, z, life, sz) { const i = this.w++ % this.cap; this.x[i] = x; this.y[i] = y; this.z[i] = z; this.life[i] = this.max[i] = life; this.sz[i] = sz }
+  draw(ctx, dt, col, a) { for (let i = 0; i < this.cap; i++) { if (this.life[i] <= 0) continue; this.life[i] -= dt; if (this.life[i] <= 0) continue; PB.stamp(ctx, col, SX(this.x[i], this.y[i]), SY(this.x[i], this.y[i], this.z[i]), this.sz[i], a * this.life[i] / this.max[i]) } }
+}
+class Shards {                                                   // short debris lines with gravity
+  constructor(cap) { this.cap = cap; this.n = 0; this.w = 0; this.x = new Float32Array(cap); this.y = new Float32Array(cap); this.z = new Float32Array(cap); this.vx = new Float32Array(cap); this.vy = new Float32Array(cap); this.vz = new Float32Array(cap); this.a = new Float32Array(cap); this.life = new Float32Array(cap) }
+  add(x, y, z, sp, vz, life) { const i = this.n < this.cap ? this.n++ : (this.w++ % this.cap), a = rnd() * TAU, s = sp * (.4 + rnd() * .8); this.x[i] = x; this.y[i] = y; this.z[i] = z; this.vx[i] = Math.cos(a) * s; this.vy[i] = Math.sin(a) * s; this.vz[i] = vz * (.5 + rnd()); this.a[i] = a; this.life[i] = life }
+  burst(x, y, k, sp, life) { for (let j = 0; j < k; j++) this.add(x, y, 3, sp, 40, life) }
+  update(dt) { for (let i = 0; i < this.n; i++) { this.life[i] -= dt; if (this.life[i] <= 0) { const j = --this.n; this.x[i] = this.x[j]; this.y[i] = this.y[j]; this.z[i] = this.z[j]; this.vx[i] = this.vx[j]; this.vy[i] = this.vy[j]; this.vz[i] = this.vz[j]; this.a[i] = this.a[j]; this.life[i] = this.life[j]; i--; continue } this.x[i] += this.vx[i] * dt; this.y[i] += this.vy[i] * dt; this.vz[i] -= 140 * dt; this.z[i] = Math.max(0, this.z[i] + this.vz[i] * dt) } }
+  draw(ctx, col, lw, alpha) { if (!this.n) return; ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.globalAlpha = alpha; ctx.beginPath(); for (let i = 0; i < this.n; i++) { const c = Math.cos(this.a[i]) * 4, s = Math.sin(this.a[i]) * 4; ctx.moveTo(SX(this.x[i], this.y[i]), SY(this.x[i], this.y[i], this.z[i])); ctx.lineTo(SX(this.x[i] + c, this.y[i] + s), SY(this.x[i] + c, this.y[i] + s, this.z[i])) } ctx.stroke(); ctx.globalAlpha = 1 }
+}
+class Rings {                                                    // expanding ground ellipses (one stroke batch)
+  constructor(cap) { this.cap = cap; this.w = 0; this.x = new Float32Array(cap); this.y = new Float32Array(cap); this.r = new Float32Array(cap); this.vr = new Float32Array(cap); this.life = new Float32Array(cap) }
+  add(x, y, r, vr, life) { const i = this.w++ % this.cap; this.x[i] = x; this.y[i] = y; this.r[i] = r; this.vr[i] = vr; this.life[i] = life }
+  draw(ctx, dt, col, lw, alpha) { ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.globalAlpha = alpha; ctx.beginPath(); for (let i = 0; i < this.cap; i++) { if (this.life[i] <= 0) continue; this.life[i] -= dt; if (this.life[i] <= 0) continue; this.r[i] += this.vr[i] * dt; const sx = SX(this.x[i], this.y[i]), sy = SY(this.x[i], this.y[i], 0); ctx.moveTo(sx + this.r[i] * 1.2247 * K, sy); ctx.ellipse(sx, sy, this.r[i] * 1.2247 * K, this.r[i] * .7071 * K, 0, 0, TAU) } ctx.stroke(); ctx.globalAlpha = 1 }
+}
+class Segs {                                                     // short-lived segments (stitches, columns)
+  constructor(cap) { this.cap = cap; this.w = 0; this.a = new Float32Array(cap); this.b = new Float32Array(cap); this.c = new Float32Array(cap); this.d = new Float32Array(cap); this.life = new Float32Array(cap) }
+  add(a, b, c, d, life) { const i = this.w++ % this.cap; this.a[i] = a; this.b[i] = b; this.c[i] = c; this.d[i] = d; this.life[i] = life }
+}
+const HUD = (ctx, o, p, sub, kills, name, col) => {
+  PB.label(ctx, ['RANK 1', 'RANK 10', 'LEGENDARY', 'MYTHIC'][p] + (sub ? ' · ' + sub[p] : ''), 12, 18, col, 11);
+  PB.label(ctx, 'KILLS ' + kills, o.w - 12, 18, T.dim, 10, 'right');
+  for (let i = 0; i < 4; i++) { ctx.fillStyle = i === p ? col : 'rgba(255,255,255,.14)'; ctx.fillRect(12 + i * 22, o.h - 14, 18, 3) }
+  PB.label(ctx, name, o.w - 12, o.h - 10, T.dim, 10, 'right');
+};
+const sprDrone = col => PB.cached('w3drone' + col, 28, 28, g => { g.fillStyle = T.obsidian; g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); g.moveTo(14, 3); g.lineTo(22, 14); g.lineTo(14, 25); g.lineTo(6, 14); g.closePath(); g.fill(); g.stroke(); g.fillStyle = col; g.beginPath(); g.arc(14, 14, 2.2, 0, TAU); g.fill() });
+
+
+const DN = [3, 5, 6, 6], DRATE = [1.7, 2.2, 2.8, 3.4], DSUB = ['CONVENTIONAL', 'NVN ENHANCED', 'NVN ENHANCED', 'NVN ENHANCED'];
+const RH = [7, 14, 20, 24], RA = [.8, 1.8, 2.6, 3.2];
+function drnNew() {
+  const sw = SWC.s || (SWC.s = new PB.Swarm(1500, { radius: 310, inner: 70, seed: 11 }));
+  return { sw, p: -1, lt: 0, kills: 0, sn: .9, shot: 0, ht: new Float32Array(1500), dx: new Float32Array(12), dy: new Float32Array(12), sx: new Float32Array(12), sy: new Float32Array(12), ix: new Float32Array(12), iy: new Float32Array(12), tx: 0, ty: 0, bk: 0, bl: 0, bmax: .22, cam: { cx: 0, cy: 0, k: .78 },
+    fl: new Flash(56), sh: new Shards(150), pg: new Rings(16), sti: new Segs(40) };
+}
+function drnKill(S, i) { const sw = S.sw; S.kills++; S.sh.burst(sw.x[i], sw.y[i], 3, 55, .55); S.pg.add(sw.x[i], sw.y[i], 2, 40, .25); const a = rnd() * TAU; sw.x[i] = Math.cos(a) * 302; sw.y[i] = Math.sin(a) * 302; sw.hp[i] = 1; S.ht[i] = 0 }
+function drnStep(S, dt, n, rad, dep, enh, rate) {
+  const sw = S.sw, N = sw.n, x = sw.x, y = sw.y, hp = sw.hp, ht = S.ht, lo = rad * Math.cos(Math.PI / n) - 9, hi = rad + 9;
+  for (let i = 0; i < N; i++) {
+    const px = x[i], py = y[i], r = Math.sqrt(px * px + py * py) || 1; let sp = 24;
+    if (dep > .98 && r > lo && r < hi) {
+      for (let k = 0; k < n; k++) {
+        const k2 = k + 1 === n ? 0 : k + 1, ax = S.dx[k], ay = S.dy[k], bx = S.dx[k2] - ax, by = S.dy[k2] - ay;
+        let u = ((px - ax) * bx + (py - ay) * by) / (bx * bx + by * by); u = u < 0 ? 0 : u > 1 ? 1 : u;
+        const qx = ax + bx * u - px, qy = ay + by * u - py;
+        if (qx * qx + qy * qy < 81) {
+          if (enh) sp *= .75; ht[i] -= dt;
+          if (ht[i] <= 0) { ht[i] = .1; hp[i] -= rate * .1; S.fl.add(px, py, 5, .2, 13); if (hp[i] <= 0) { drnKill(S, i); sp = 0 } }
+          break;
+        }
+      }
+    }
+    if (r < 24) { drnKill(S, i); continue }
+    x[i] = px - px / r * sp * dt; y[i] = py - py / r * sp * dt;
+  }
+}
+function innerPts(S, n, rad, sc, ang) { for (let k = 0; k < n; k++) { const a = ang + k * TAU / n, x = Math.cos(a) * rad * sc, y = Math.sin(a) * rad * sc; S.ix[k] = SX(x, y); S.iy[k] = SY(x, y, 11) } }
+function poly0(ctx, S, n, z) { for (let k = 0; k < n; k++) { const x = SX(S.dx[k], S.dy[k]), y = SY(S.dx[k], S.dy[k], z); k ? ctx.lineTo(x, y) : ctx.moveTo(x, y) } ctx.closePath() }
+/* Ribbon Veil curtain */
+function curtain(ctx, S, p, t, n, col, dep) {
+  const a = clamp(dep * 1.2 - .2, 0, 1); if (a <= 0) return; const H = RH[p] * Q.curH * dep, am = RA[p] * Q.wave, ns = Q.streaks | 0;
+  ctx.fillStyle = col; ctx.globalAlpha = (.1 + .03 * p) * Q.curA * a; ctx.beginPath();
+  for (let e = 0; e < n; e++) { const e2 = (e + 1) % n, ax = S.dx[e], ay = S.dy[e], bx = S.dx[e2], by = S.dy[e2]; ctx.moveTo(SX(ax, ay), SY(ax, ay, 0)); ctx.lineTo(SX(bx, by), SY(bx, by, 0)); ctx.lineTo(SX(bx, by), SY(bx, by, H)); ctx.lineTo(SX(ax, ay), SY(ax, ay, H)); ctx.closePath() }
+  ctx.fill(); ctx.globalAlpha = 1;
+  ctx.strokeStyle = rgba(col, .45 * a); ctx.lineWidth = 1; ctx.beginPath();
+  poly0(ctx, S, n, 0); for (let e = 0; e < n; e++) { ctx.moveTo(SX(S.dx[e], S.dy[e]), SY(S.dx[e], S.dy[e], 0)); ctx.lineTo(S.sx[e], S.sy[e]) }
+  if (p >= 1) for (let e = 0; e < n; e++) { const e2 = (e + 1) % n; for (let j = 0; j < ns; j++) { const u = ((j / ns) + t * .25) % 1, x = S.dx[e] + (S.dx[e2] - S.dx[e]) * u, y = S.dy[e] + (S.dy[e2] - S.dy[e]) * u; ctx.moveTo(SX(x, y), SY(x, y, 0)); ctx.lineTo(SX(x, y), SY(x, y, H * (.5 + .5 * Math.sin(u * 20 + t * 3)))) } }
+  ctx.stroke();
+  ctx.strokeStyle = rgba(col, .95 * a); ctx.lineWidth = 1.5; ctx.beginPath();
+  for (let e = 0; e < n; e++) { const e2 = (e + 1) % n; for (let j = 0; j <= 10; j++) { const u = j / 10, x = S.dx[e] + (S.dx[e2] - S.dx[e]) * u, y = S.dy[e] + (S.dy[e2] - S.dy[e]) * u, z = H + am * Math.sin(u * 9 - t * 4 + e) * Math.sin(u * Math.PI); j ? ctx.lineTo(SX(x, y), SY(x, y, z)) : ctx.moveTo(SX(x, y), SY(x, y, z)) } }
+  ctx.stroke();
+  if (p >= 2) { ctx.setLineDash([4, 5]); ctx.lineDashOffset = -t * 30; ctx.strokeStyle = rgba(col, .5 * Q.midLine * a); ctx.lineWidth = 1; ctx.beginPath(); poly0(ctx, S, n, H * .5); ctx.stroke(); ctx.setLineDash(NODASH) }
+  if (p === 3) { ctx.strokeStyle = rgba(T.omni, .85 * a); ctx.lineWidth = .9; ctx.beginPath(); poly0(ctx, S, n, H + am + 1); ctx.stroke(); for (let e = 0; e < n; e++) PB.stamp(ctx, T.omni, S.sx[e], SY(S.dx[e], S.dy[e], H), 9, .55 * Q.glow) }
+}
+/* Dashed Perimeter interior */
+function interior(ctx, S, p, t, n, rad, col, dep) {
+  const a = clamp(dep * 1.2 - .2, 0, 1); if (a <= 0) return; const q = [.45, .7, .85, 1][p] * Q.inAlpha, spin = Q.spin;
+  innerPts(S, n, rad, Q.inScale, -spin * t * Q.inSpin); ctx.strokeStyle = rgba(col, Math.min(1, .6 * a * q)); ctx.lineWidth = 1; ctx.beginPath();
+  for (let k = 0; k < n; k++) k ? ctx.lineTo(S.ix[k], S.iy[k]) : ctx.moveTo(S.ix[k], S.iy[k]); ctx.closePath(); ctx.stroke();
+  ctx.strokeStyle = rgba(col, Math.min(1, .22 * a * q)); ctx.beginPath(); for (let k = 0; k < n; k++) { ctx.moveTo(S.sx[k], S.sy[k]); ctx.lineTo(S.ix[k], S.iy[k]) } ctx.stroke();
+  if (p >= 2) { innerPts(S, n, rad, Q.inScale * .52, spin * t * 1.3); ctx.strokeStyle = rgba(col, Math.min(1, .5 * a * Q.inAlpha)); ctx.beginPath(); for (let k = 0; k < n; k++) k ? ctx.lineTo(S.ix[k], S.iy[k]) : ctx.moveTo(S.ix[k], S.iy[k]); ctx.closePath(); ctx.stroke() }
+}
+registerModule({
+  key: 'wfx-drn', group: 'Weapon effects · picks', name: 'DRN · Loom Threads', loop: 20,
+  role: 'Drones turn at a fixed spin and link with a rising veil curtain; a counter-rotating inner polygon turns inside. Sliders change size, spin, curtain, interior and sniper look. Use Repeat tier to hold Rank 1, Rank 10, Legendary or Mythic.',
+  params: () => [
+    H('Perimeter'), R('radius', 'Radius', 100, 220, 1, 150), R('spin', 'Spin (rad/s)', .2, 3.2, .05, 1.6), R('extra', 'Extra drones', 0, 4, 1, 0), R('drone', 'Drone size', 10, 28, 1, 16),
+    H('Link curtain'), R('curH', 'Curtain height', .3, 2, .05, 1), R('curA', 'Curtain alpha', .2, 2.5, .05, 1), R('streaks', 'Streaks per link', 0, 10, 1, 6), R('wave', 'Top-edge wave', 0, 2, .05, 1), R('midLine', 'Mid line (Leg+)', 0, 1.5, .05, 1),
+    H('Interior'), R('inScale', 'Inner polygon size', .25, .9, .01, .58), R('inSpin', 'Inner counter-spin', 0, 2, .05, .7), R('inAlpha', 'Inner alpha', 0, 1.6, .05, 1),
+    H('Colour and sniper'), R('nvn', 'NVN tint strength', 0, 1, .02, 1), R('snW', 'Sniper tracer width', .5, 4, .1, 1.3), R('snT', 'Sniper interval (s)', 1, 6, .05, 2.52), R('glow', 'Glow strength', 0, 2, .05, 1)
+  ],
+  draw(t, dt, ctx, o) {
+    Q = o.p; const st = o.state; if (!st.s) st.s = drnNew(); const S = st.s, sw = S.sw;
+    const lk = o.tierIndex >= 0, p = PB.tierOf(o, Math.min(3, (t / PL) | 0)), lt = lk ? t % PL : t - p * PL, n = Math.min(10, DN[p] + (Q.extra | 0)), enh = p > 0;
+    const col = enh ? PB.mix(T.sys, T.nvn, Q.nvn) : T.sys, glow = Q.glow, RAD0 = Q.radius;
+    CX = o.w / 2; CY = o.h / 2 + 6; K = .78 * Math.min(1, 150 / RAD0 * 1.3); S.cam.cx = CX; S.cam.cy = CY; S.cam.k = K;
+    if (S.lt > lt) S.p = -1; S.lt = lt;
+    if (S.p !== p) { S.p = p; sw.reset(); S.ht.fill(0); S.kills = 0; S.sn = .9 }
+    const dep = PB.ease.out(lt / .8), rad = RAD0 * dep;
+    for (let k = 0; k < n; k++) { const a = Q.spin * t + k * TAU / n; S.dx[k] = Math.cos(a) * rad; S.dy[k] = Math.sin(a) * rad; S.sx[k] = SX(S.dx[k], S.dy[k]); S.sy[k] = SY(S.dx[k], S.dy[k], 11) }
+    drnStep(S, dt, n, rad, dep, enh, DRATE[p]); S.sh.update(dt);
+    S.sn -= dt;
+    if (S.sn <= 0 && dep > .9) {
+      S.sn = Q.snT;
+      for (let tries = 0; tries < 6; tries++) { const a = rnd() * TAU, d = 190 + rnd() * 80, j = sw.nearest(Math.cos(a) * d, Math.sin(a) * d, 45); if (j >= 0) { S.tx = sw.x[j]; S.ty = sw.y[j]; S.bk = S.shot++ % n; S.bmax = S.bl = p === 3 ? .5 : .24; sw.hp[j] = 0; drnKill(S, j); S.pg.add(S.tx, S.ty, 3, 150, .35); S.fl.add(S.tx, S.ty, 4, .3, 34); break } }
+    }
+    sw.draw(ctx, S.cam, { cap: 1100 });
+    S.sh.draw(ctx, T.bone, 1, .8);
+    ctx.globalCompositeOperation = 'lighter';
+    curtain(ctx, S, p, t, n, col, dep); interior(ctx, S, p, t, n, rad, col, dep);
+    S.pg.draw(ctx, dt, T.sys, 1, .6 * Math.min(1, glow));
+    S.fl.draw(ctx, dt, col, .4 * glow);
+    ctx.globalCompositeOperation = 'source-over'; const spr = sprDrone(col), ds = Q.drone;
+    ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); for (let k = 0; k < n; k++) { const gx = SX(S.dx[k], S.dy[k]), gy = SY(S.dx[k], S.dy[k], 0); ctx.moveTo(gx + 6, gy); ctx.ellipse(gx, gy, 6, 3, 0, 0, TAU) } ctx.fill();
+    ctx.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < n; k++) PB.stamp(ctx, col, S.sx[k], S.sy[k], ds * .875, (.3 + (S.sn < .3 && k === S.shot % n ? .5 : 0)) * glow);
+    ctx.globalCompositeOperation = 'source-over';
+    for (let k = 0; k < n; k++) ctx.drawImage(spr, S.sx[k] - ds / 2, S.sy[k] - ds / 2, ds, ds);
+    if (p === 3) { ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = T.omni; ctx.lineWidth = 1; ctx.beginPath(); for (let k = 0; k < n; k++) { ctx.moveTo(S.sx[k] + ds * .44, S.sy[k]); ctx.arc(S.sx[k], S.sy[k], ds * .44, 0, TAU) } ctx.stroke(); ctx.globalCompositeOperation = 'source-over' }
+    if (S.bl > 0) {
+      S.bl -= dt; const f = S.bl / S.bmax, bx = S.sx[S.bk % n], by = S.sy[S.bk % n], ex = SX(S.tx, S.ty), ey = SY(S.tx, S.ty, 4), w = Q.snW;
+      ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+      ctx.strokeStyle = rgba(T.sys, .22 * f * glow); ctx.lineWidth = 4 * w; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.strokeStyle = rgba(T.sys, .95 * f); ctx.lineWidth = w; ctx.beginPath();
+      if (p >= 2) { const nx = (ey - by), ny = -(ex - bx), L = Math.hypot(nx, ny) || 1, ox = nx / L * 2, oy = ny / L * 2; ctx.moveTo(bx + ox, by + oy); ctx.lineTo(ex + ox, ey + oy); ctx.moveTo(bx - ox, by - oy); ctx.lineTo(ex - ox, ey - oy) } else { ctx.moveTo(bx, by); ctx.lineTo(ex, ey) }
+      ctx.stroke();
+      if (p === 3) { ctx.strokeStyle = rgba(T.omni, .9 * f); ctx.lineWidth = .6 * w; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex + (ex - bx) * .35, ey + (ey - by) * .35); ctx.stroke() }
+      ctx.lineCap = 'butt'; ctx.globalCompositeOperation = 'source-over';
+    }
+    HUD(ctx, o, p, DSUB, S.kills, 'LOOM THREADS', col);
+  }
+});
+})();
+/* wfx-nam: NAM · Lens Collapse (proposal book W2 pick, Tyler Nov 8; base-rank inward pulse sped up). Defaults reproduce the book stage. */
+(function(){
+const T=PB.TOK,TAU=Math.PI*2,cl=PB.clamp,lerp=PB.lerp,EO=PB.ease.out;
+const PHN=['RANK 1','RANK 10','LEGENDARY','MYTHIC'],PHS=6.5,DASH=[5,5],NODASH=[];
+const SX=(c,x,y)=>c.cx+(x-y)*.8660254*c.k,SY=(c,x,y,z)=>c.cy+((x+y)*.5-(z||0))*c.k;
+function ell(ctx,c,x,y,r,z){const sx=SX(c,x,y),sy=SY(c,x,y,z),rx=Math.max(.3,r*1.2247449*c.k),ry=Math.max(.2,r*.7071068*c.k);ctx.moveTo(sx+rx,sy);ctx.ellipse(sx,sy,rx,ry,0,0,TAU)}
+function seg(ctx,c,x0,y0,z0,x1,y1,z1){ctx.moveTo(SX(c,x0,y0),SY(c,x0,y0,z0));ctx.lineTo(SX(c,x1,y1),SY(c,x1,y1,z1))}
+const fract=v=>v-Math.floor(v);
+function Pool(cap){this.c=cap;this.h=0;this.x=new Float32Array(cap);this.y=new Float32Array(cap);this.z=new Float32Array(cap);this.vx=new Float32Array(cap);this.vy=new Float32Array(cap);this.vz=new Float32Array(cap);this.l=new Float32Array(cap);this.m=new Float32Array(cap)}
+Pool.prototype.add=function(x,y,z,vx,vy,vz,life){const i=this.h;this.h=(this.h+1)%this.c;this.x[i]=x;this.y[i]=y;this.z[i]=z;this.vx[i]=vx;this.vy[i]=vy;this.vz[i]=vz;this.l[i]=this.m[i]=life};
+Pool.prototype.step=function(dt){for(let i=0;i<this.c;i++){if(this.l[i]<=0)continue;this.l[i]-=dt;this.x[i]+=this.vx[i]*dt;this.y[i]+=this.vy[i]*dt;this.z[i]+=this.vz[i]*dt;this.vz[i]-=120*dt;if(this.z[i]<0){this.z[i]=0;this.vz[i]=0;this.vx[i]*=.2;this.vy[i]*=.2}}};
+function core3(ctx,cam,x,y,z,r,t,col){const top=z+r*1.3,bot=z-r*1.3,a0=t*1.2;ctx.strokeStyle=col;ctx.beginPath();for(let q=0;q<4;q++){const a=a0+q*1.5708,b=a+1.5708,ex=x+Math.cos(a)*r*.8,ey=y+Math.sin(a)*r*.8,fx=x+Math.cos(b)*r*.8,fy=y+Math.sin(b)*r*.8;seg(ctx,cam,x,y,top,ex,ey,z);seg(ctx,cam,x,y,bot,ex,ey,z);seg(ctx,cam,ex,ey,z,fx,fy,z)}ctx.stroke()}
+registerModule({
+  key:'wfx-nam',group:'Weapon effects · picks',name:'NAM · Lens Collapse',loop:26,
+  role:'NAM lands as a prism core. Purple rings fall inward over the pull circle like a gravity lens, streaks lean bodies toward the centre, and at the fuse the rings collapse into a blast that grows with siphoned fuel. Sliders change the core, the rings, the inward speed at Rank 1 and at max, the streaks, the blast and the glow.',
+  params:()=>[
+    H('Core'),R('coreMul','Core size',.5,2,.05,1),R('fuseArc','Fuse arc strength',0,1,.01,.9),
+    H('Lens rings'),R('ringMul','Ring count (x)',.5,1.5,.05,1),R('spacing','Ring spacing curve',1,3,.05,1.6),R('ringAlpha','Field edge and ring strength',0,1,.01,.65),R('ringW','Ring width',.6,2.5,.05,1),
+    H('Inward pulse'),R('pulse1','Pulse speed, Rank 1',.1,2,.01,.95),R('pulseMax','Pulse speed, max',.1,2,.01,.4),R('pullMul','Pull radius (x)',.6,1.6,.05,1),
+    H('Streaks'),R('streak','Body streak strength',0,1,.01,.55),
+    H('Collapse'),R('fuse','Fuse time (s)',1,4,.05,2.2),R('blastMul','Blast size (x)',.5,1.6,.05,1),R('flash','Flash size (x)',.3,2,.05,1),R('glow','Glow',0,1,.01,.7)
+  ],
+  draw(t,dt,ctx,o){
+    const P=o.p;let S=o.state;
+    if(!S.sw){S.sw=new PB.Swarm(1400,{radius:215,inner:20,speed:3,seed:23});S.pl=new Pool(180);S.cyc=-1;S.cx=new Float32Array(2);S.cy=new Float32Array(2);S.ts=new Float32Array(2);S.lt=new Float32Array(2);S.dtm=new Float32Array(2);S.F=new Float32Array(2);S.dn=new Uint8Array(2);S.Bl=new Float32Array(2);S.sx0=new Float32Array(2);S.sy0=new Float32Array(2);S.kc=0}
+    const nat=Math.min(3,(t/PHS)|0),ph=PB.tierOf(o,nat),cyc=o.tierIndex>=0?Math.floor(t/PHS):nat,u=t-cyc*PHS,PR=[70,110,130,130][ph]*P.pullMul,nC=ph===3?2:1,rate=ph===3?.7:.35;
+    if(cyc!==S.cyc){S.cyc=cyc;S.sw.reset();S.F.fill(0);S.dn.fill(0);S.kc=0;S.cx[0]=8;S.cy[0]=8;S.sx0[0]=S.sy0[0]=-190;S.ts[0]=.6;S.lt[0]=1.4;S.cx[1]=58;S.cy[1]=-32;S.sx0[1]=8;S.sy0[1]=8;S.ts[1]=1.05;S.lt[1]=1.85}
+    S.dtm[0]=S.lt[0]+P.fuse;S.dtm[1]=S.lt[1]+P.fuse;
+    const spd=ph===0?P.pulse1:ph===1?lerp(P.pulse1,P.pulseMax,.636):P.pulseMax;
+    const cam=PB.cam(o,o.h/500,0,6),k=cam.k,sw=S.sw,Pl=S.pl;sw.update(dt,0,0);Pl.step(dt);
+    for(let j=0;j<sw.n;j++){
+      if(!sw.alive[j])continue;let bc=-1,bd=PR;
+      for(let c=0;c<nC;c++){if(u<S.lt[c]||S.dn[c])continue;const d=Math.hypot(sw.x[j]-S.cx[c],sw.y[j]-S.cy[c]);if(d<bd){bd=d;bc=c}}
+      if(bc<0)continue;S.F[bc]+=rate*dt;
+      const res=sw.rank[j]===0?1:sw.rank[j]===1?.35:.04;
+      if(bd>5){const st=62*res*dt;sw.x[j]+=(S.cx[bc]-sw.x[j])/bd*st;sw.y[j]+=(S.cy[bc]-sw.y[j])/bd*st}
+    }
+    for(let c=0;c<nC;c++)if(!S.dn[c]&&u>=S.dtm[c]){
+      S.dn[c]=1;const Bl=30*(1+.012*S.F[c])*P.blastMul;S.Bl[c]=Bl;const B2=Bl*Bl;
+      for(let j=0;j<sw.n;j++){if(!sw.alive[j])continue;const dx=sw.x[j]-S.cx[c],dy=sw.y[j]-S.cy[c],d2=dx*dx+dy*dy;if(d2>=B2)continue;sw.kill(j);
+        if((S.kc++&3)===0){const d=Math.sqrt(d2)+1;Pl.add(sw.x[j],sw.y[j],4,dx/d*50,dy/d*50,60+(j%5)*12,.8)}}
+    }
+    sw.draw(ctx,cam,{cap:700});
+    ctx.lineCap='round';ctx.lineWidth=1;
+    if(u<S.ts[0]){ctx.globalAlpha=.35;ctx.strokeStyle=T.sys;ctx.setLineDash(DASH);ctx.beginPath();ell(ctx,cam,S.cx[0],S.cy[0],PR);ctx.stroke();ctx.setLineDash(NODASH)}
+    for(let c=0;c<nC;c++){
+      const x=S.cx[c],y=S.cy[c],F=S.F[c],rc=(4+Math.sqrt(F)*.55)*P.coreMul,lt=S.lt[c],det=S.dtm[c],fz=cl((u-lt)/(det-lt),0,1);
+      if(u>=S.ts[c]&&u<lt){
+        const s=(u-S.ts[c])/(lt-S.ts[c]),px=lerp(S.sx0[c],x,s),py=lerp(S.sy0[c],y,s),z=6+70*4*s*(1-s);
+        ctx.strokeStyle=T.nvn;ctx.globalAlpha=.5;ctx.beginPath();for(let q=1;q<=7;q++){const s2=Math.max(0,s-q*.05),X=lerp(S.sx0[c],x,s2),Y=lerp(S.sy0[c],y,s2),Z=6+280*s2*(1-s2);seg(ctx,cam,X,Y,Z,X,Y,Z+.01)}ctx.lineWidth=2;ctx.stroke();ctx.lineWidth=1;
+        ctx.globalAlpha=1;PB.stamp(ctx,T.nvn,SX(cam,px,py),SY(cam,px,py,z),14,.6);core3(ctx,cam,px,py,z,3.5,t,T.nvnText);
+      }else if(u>=lt&&u<det){
+        const ap=cl((u-lt)/.3,0,1),sxc=SX(cam,x,y),syc=SY(cam,x,y,rc),m=Math.max(2,Math.min(18,Math.round([4,7,9,12][ph]*P.ringMul)));
+        ctx.strokeStyle=T.nvn;ctx.globalAlpha=P.ringAlpha*ap;ctx.lineWidth=P.ringW;ctx.beginPath();
+        for(let q=0;q<m;q++){const f=fract(q/m-t*spd),r=PR*Math.pow(f,P.spacing)+rc*.5;ell(ctx,cam,x,y,r);if(ph>=2){ell(ctx,cam,x,y,r*.94);if(q%2===0)for(let w=0;w<4;w++){const a=w*1.5708+t*.3;seg(ctx,cam,x+Math.cos(a)*r,y+Math.sin(a)*r,0,x+Math.cos(a)*r*1.1,y+Math.sin(a)*r*1.1,0)}}}
+        ctx.stroke();ctx.lineWidth=1;
+        if(ph===3){ctx.strokeStyle=T.omni;ctx.globalAlpha=.9;ctx.beginPath();ell(ctx,cam,x,y,rc*2.2);ctx.stroke()}
+        ctx.strokeStyle=T.nvnText;ctx.globalAlpha=P.streak*ap;ctx.beginPath();
+        for(let j=0;j<sw.n;j+=6){if(!sw.alive[j])continue;const dx=sw.x[j]-x,dy=sw.y[j]-y,d=Math.hypot(dx,dy);if(d>PR||d<8)continue;const L=Math.min(14,d*.5);seg(ctx,cam,sw.x[j],sw.y[j],1,sw.x[j]+dx/d*L,sw.y[j]+dy/d*L,1)}
+        ctx.stroke();ctx.globalAlpha=1;
+        PB.stamp(ctx,ph===3?T.omni:T.nvn,sxc,syc,rc*k*4+8,P.glow);
+        ctx.strokeStyle=T.nvnText;ctx.beginPath();ctx.ellipse(sxc,syc,rc*k*1.8,rc*k*.6,0,0,TAU);ctx.moveTo(sxc+rc*k*1.2,syc);ctx.ellipse(sxc,syc,rc*k*1.2,rc*k*.35,0,0,TAU);ctx.stroke();
+        ctx.globalAlpha=P.fuseArc;ctx.beginPath();ctx.arc(sxc,syc,rc*k+6,-1.5708,-1.5708+TAU*fz);ctx.stroke();ctx.globalAlpha=1;
+      }
+      const td=u-det;
+      if(td>=0&&td<.9){
+        const Bl=S.Bl[c],p=cl(td/.45,0,1),e=EO(p),f=1-td/.9,sxc=SX(cam,x,y),syc=SY(cam,x,y,2);
+        ctx.strokeStyle=T.nvn;ctx.lineWidth=1.6;ctx.globalAlpha=f;ctx.beginPath();
+        ell(ctx,cam,x,y,Bl*e);ell(ctx,cam,x,y,Bl*cl((td-.1)/.45,0,1));
+        if(ph>=2)ell(ctx,cam,x,y,Bl*.6*cl((td-.1)/.4,0,1)+.2);
+        ctx.stroke();
+        ctx.strokeStyle=ph===3?T.omni:T.nvnText;ctx.lineWidth=1.4;ctx.globalAlpha=f;ctx.beginPath();ell(ctx,cam,x,y,Bl*e*.45);ctx.stroke();ctx.globalAlpha=1;ctx.lineWidth=1;
+        PB.stamp(ctx,ph===3?T.omni:T.nvn,sxc,syc,Bl*k*2.2*(.4+e)*P.flash,.6*f);
+      }
+    }
+    ctx.globalAlpha=.9;ctx.strokeStyle=T.nvnText;ctx.lineWidth=1.2;ctx.beginPath();
+    for(let i=0;i<Pl.c;i++){if(Pl.l[i]<=0)continue;const f=Pl.l[i]/Pl.m[i],sx=SX(cam,Pl.x[i],Pl.y[i]),sy=SY(cam,Pl.x[i],Pl.y[i],Pl.z[i]),a=i*1.3,L=(2+4*f)*k*1.2;ctx.moveTo(sx-Math.cos(a)*L,sy-Math.sin(a)*L*.5);ctx.lineTo(sx+Math.cos(a)*L,sy+Math.sin(a)*L*.5)}
+    ctx.stroke();ctx.globalAlpha=1;
+    PB.player(ctx,cam,-190,-190,t);
+    PB.label(ctx,'NAM · LENS COLLAPSE',14,22,T.sys,12);PB.label(ctx,PHN[ph],14,41,ph===3?T.omni:T.nvnText,17);
+    for(let i=0;i<4;i++){ctx.fillStyle=i===ph?T.sys:'rgba(65,230,255,.2)';ctx.fillRect(14+i*26,50,22,3)}
+    const Fm=S.F[0]+S.F[1];PB.meter(ctx,14,o.h-22,130,Fm/420,T.nvn,'FUEL '+Math.round(Fm)+' · BLAST X'+(1+.012*Fm/nC).toFixed(1));
+  }
+});
+})();
+/* OVR · Time Echo Dome (proposal book W4 pick). Perimeter: Loom (default) or Ribbon. Visuals only. */
+(function () {
+'use strict';
+const T = PB.TOK, TAU = Math.PI * 2, E = PB.ease, frac = v => v - Math.floor(v);
+const OVR_PH = 6.5, HOLD = [1.8, 3, 3.5, 4.2], PHN = ['RANK 1', 'RANK 10', 'LEGENDARY', 'MYTHIC'], PHC = [T.sys, T.sys, T.lvl, T.omni];
+class Pool {
+  constructor(c) { this.c = c; this.n = 0; this.x = new Float32Array(c); this.y = new Float32Array(c); this.vx = new Float32Array(c); this.vy = new Float32Array(c); this.l = new Float32Array(c); this.m = new Float32Array(c) }
+  add(x, y, vx, vy, l) { if (this.n >= this.c) return; const i = this.n++; this.x[i] = x; this.y[i] = y; this.vx[i] = vx; this.vy[i] = vy; this.l[i] = this.m[i] = l }
+  step(dt) { for (let i = 0; i < this.n;) { this.l[i] -= dt; if (this.l[i] <= 0) { const j = --this.n; this.x[i] = this.x[j]; this.y[i] = this.y[j]; this.vx[i] = this.vx[j]; this.vy[i] = this.vy[j]; this.l[i] = this.l[j]; this.m[i] = this.m[j]; continue } this.x[i] += this.vx[i] * dt; this.y[i] += this.vy[i] * dt; i++ } }
+  path(ctx, cam, len) { for (let i = 0; i < this.n; i++) { const s = PB.iso(cam, this.x[i], this.y[i], 3 + 5 * (this.l[i] / this.m[i])), dx = (this.vx[i] - this.vy[i]) * .866 * cam.k * len, dy = (this.vx[i] + this.vy[i]) * .5 * cam.k * len; ctx.moveTo(s[0], s[1]); ctx.lineTo(s[0] - dx, s[1] - dy) } }
+}
+registerModule({
+  key: 'wfx-ovr', group: 'Weapon effects · picks', name: 'OVR · Time Echo Dome',
+  role: 'The OVR bubble grows from the player, pushes enemies out, then collapses with a damage front. Pick a Loom or Ribbon perimeter; sliders change dome size, perimeter layering, echoes and the collapse front.',
+  params: () => [
+    H('Dome'), SEL('perimeter', 'Perimeter', [['loom', 'Loom'], ['ribbon', 'Ribbon']], 'loom'),
+    R('grow', 'Growth time (s)', .1, 1, .01, .35), R('rb', 'Dome radius', 60, 160, 1, 100),
+    H('Loom perimeter'), R('strandAdd', 'Strands (+/- per tier)', -2, 4, 1, 0), R('nodes', 'Pinch nodes', 8, 32, 1, 18), R('pinch', 'Pinch depth', 0, 1, .01, .8),
+    R('amp', 'Wave amplitude', .2, 2.5, .05, 1), R('spacing', 'Strand spacing', .8, 3, .05, 1.7), R('flicker', 'Flicker speed', 2, 20, .5, 9),
+    H('Ribbon perimeter'), R('panels', 'Panels', 8, 48, 1, 24), R('height', 'Curtain height', .4, 2, .05, 1), R('wave', 'Top-edge wave', 0, 3, .05, 1),
+    H('Echo and glow'), R('ghost', 'Interior echo strength', 0, .6, .01, .28), R('grade', 'World grade', 0, 2, .05, 1), R('glow', 'Ice-blue glow', 0, 2, .05, 1),
+    H('Collapse'), R('frontW', 'Front width', .8, 5, .1, 1.8), R('frontSpeed', 'Front speed', 250, 1000, 10, 560)
+  ],
+  draw(t, dt, ctx, o) {
+    const S = o.state, P = o.p, style = P.perimeter || 'loom', loom = style !== 'ribbon', rib = !loom;
+    if (!S.sw) { S.sw = new PB.Swarm(1200, { radius: 250, inner: 34, seed: 11, speed: 28 }); S.ph = -1; S.P = new Pool(180); S.wc = 0; S.px = 0; S.py = 0 }
+    const sw = S.sw, cyc = (t / OVR_PH) | 0, ph = PB.tierOf(o, cyc & 3), lt = t % OVR_PH;
+    if (cyc !== S.ph) { S.ph = cyc; sw.reset(); S.P.n = 0; S.wc = 0 }
+    const RB = P.rb, k = Math.min(o.w / 930, (o.h - 24) / 360), cam = PB.cam(o, k, 0, 6);
+    const tOn = .5, ex = P.grow, end = tOn + HOLD[ph];
+    let Rb = 0, ws = 1;
+    if (lt >= tOn && lt < tOn + ex) Rb = RB * E.out((lt - tOn) / ex);
+    else if (lt >= tOn + ex && lt < end) Rb = RB * (1 + .025 * Math.sin(lt * 9));
+    else if (lt >= end) Rb = RB * (1 - E.inOut((lt - end) / .85));
+    if (lt >= tOn && lt < end - .5) ws = .01; else if (lt >= end - .5 && lt < end) ws = .01 + .99 * E.inOut((lt - (end - .5)) / .5);
+    S.wc += dt * ws; S.px = 16 * Math.cos(lt * 1.6); S.py = 16 * Math.sin(lt * 1.6);
+    sw.update(dt * ws, S.px, S.py);
+    const sx = sw.x, sy = sw.y, al = sw.alive;
+    if (Rb > 1 && lt < end) { const rr = Rb + 5; for (let i = 0; i < sw.n; i++) { if (!al[i]) continue; let dx = sx[i] - S.px, dy = sy[i] - S.py; const d2 = dx * dx + dy * dy; if (d2 < rr * rr) { let d = Math.sqrt(d2); if (d < .01) { dx = 1; dy = 0; d = 1 } sx[i] = S.px + dx / d * rr; sy[i] = S.py + dy / d * rr } } }
+    const Rd = RB * (1.3 + .03 * ph), fr = lt >= end ? (lt - end) * P.frontSpeed : 0, fMax = Math.min(fr, Rd), tail = Math.max(.6, Rd / P.frontSpeed + .1);
+    if (lt >= end && lt < end + tail) { for (let i = 0; i < sw.n; i++) { if (!al[i]) continue; const dx = sx[i] - S.px, dy = sy[i] - S.py; if (dx * dx + dy * dy <= fMax * fMax) { if ((i & 3) === 0) { const d = Math.hypot(dx, dy) || 1; S.P.add(sx[i], sy[i], dx / d * 90, dy / d * 90, .5) } sw.kill(i) } } }
+    S.P.step(dt);
+    sw.draw(ctx, cam, { cap: 1200 });
+    const pc = PB.iso(cam, S.px, S.py, 0), rx = Rb * 1.2247 * k, ry = Rb * .7071 * k, lv = [.4, 1, 1.15, 1.3][ph], gl = P.glow;
+    if (Rb > 20 && P.ghost > 0) {
+      let g = 0; ctx.globalAlpha = P.ghost;
+      for (let i = 0; i < sw.n && g < 60; i += 6) { if (!al[i]) continue; const dx = sx[i] - S.px, dy = sy[i] - S.py, d = Math.hypot(dx, dy); if (d > Rb * 1.5) continue; const q = PB.iso(cam, S.px + dx * .82, S.py + dy * .82, 3), px = Math.max(5, Math.round(10 * k)), sp = PB.probe(PB.FAMILIES[sw.fam[i]], sw.rank[i], 14); ctx.drawImage(sp, q[0] - px - 3, q[1] - px * 1.2, px * 2, px * 2); g++ }
+      ctx.globalAlpha = 1;
+    }
+    const gA = (1 - ws) * .12 * lv * P.grade;
+    if (gA > .003) { ctx.fillStyle = PB.rgba(T.ovr, Math.min(1, gA)); ctx.beginPath(); ctx.rect(0, 0, o.w, o.h); if (Rb > 1) { ctx.moveTo(pc[0] + rx, pc[1]); ctx.ellipse(pc[0], pc[1], rx, ry, 0, 0, TAU, true) } ctx.fill('evenodd') }
+    if (lt >= end && lt < end + .7) { ctx.fillStyle = PB.rgba(T.ovr, .26 * gl * (1 - (lt - end) / .7)); ctx.beginPath(); PB.isoEllipse(ctx, cam, S.px, S.py, Rd); ctx.fill() }
+    ctx.lineJoin = 'round';
+    const hS = [8, 14, 18, 22][ph] * P.height * Math.max(Rb, 1) / RB, aS = [.8, 1.8, 2.6, 3.2][ph] * P.wave * Math.max(Rb, 1) / RB;
+    if (rib && Rb > 1) {
+      const ns = P.panels | 0, off = lt * .3;
+      ctx.fillStyle = PB.rgba(T.ovr, Math.min(1, (.1 + .03 * ph) * gl)); ctx.beginPath();
+      for (let e = 0; e < ns; e++) { const a0 = off + e / ns * TAU, a1 = a0 + TAU / ns, A = PB.iso(cam, S.px + Math.cos(a0) * Rb, S.py + Math.sin(a0) * Rb, 0), B = PB.iso(cam, S.px + Math.cos(a1) * Rb, S.py + Math.sin(a1) * Rb, 0), C = PB.iso(cam, S.px + Math.cos(a1) * Rb, S.py + Math.sin(a1) * Rb, hS), D = PB.iso(cam, S.px + Math.cos(a0) * Rb, S.py + Math.sin(a0) * Rb, hS); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.lineTo(C[0], C[1]); ctx.lineTo(D[0], D[1]); ctx.closePath() }
+      ctx.fill();
+    }
+    if (Rb > 1) {
+      const n = P.nodes | 0, ns = P.panels | 0, off = lt * .3, sN = Math.max(1, Math.min(12, [3, 5, 6, 8][ph] + (P.strandAdd | 0))), amp = [1.2, 2.2, 2.8, 3.4][ph] * P.amp, pin = P.pinch;
+      ctx.strokeStyle = PB.rgba(T.ovr, Math.min(1, .95 * (.5 + .5 * gl))); ctx.lineWidth = rib ? 1.5 : 1.4; ctx.beginPath();
+      if (loom) {
+        for (let e = 0; e < n; e++) for (let q = 0; q < sN; q++) {
+          const so = (q - (sN - 1) / 2) * P.spacing, a0 = off + e / n * TAU, da = TAU / n;
+          for (let j = 0; j <= 8; j++) { const u = j / 8, sn = Math.sin(u * Math.PI), w = so * (1 - pin * (1 - sn)) + amp * sn * Math.sin(u * 14 - lt * P.flicker + q * 1.7 + e), a = a0 + u * da, p = PB.iso(cam, S.px + Math.cos(a) * (Rb + w), S.py + Math.sin(a) * (Rb + w), 4); j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]) }
+        }
+      } else {
+        for (let e = 0; e < ns; e++) for (let j = 0; j <= 6; j++) { const u = j / 6, a = off + (e + u) / ns * TAU, z = hS + aS * Math.sin(u * 9 - lt * 4 + e) * Math.sin(u * Math.PI), p = PB.iso(cam, S.px + Math.cos(a) * Rb, S.py + Math.sin(a) * Rb, z); j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]) }
+      }
+      ctx.stroke();
+      ctx.strokeStyle = PB.rgba(T.sys, .7); ctx.lineWidth = 1; ctx.beginPath();
+      if (loom) {
+        if (ph >= 1) { const sC = sN >> 1; for (let e = 0; e < n; e++) for (let q = 0; q < sC; q++) { const a0 = off + e / n * TAU, da = TAU / n; for (let j = 0; j <= 8; j++) { const u = j / 8, sn = Math.sin(u * Math.PI), w = amp * sn * Math.sin(u * 14 + lt * P.flicker + q * 2.3 + e), a = a0 + u * da, p = PB.iso(cam, S.px + Math.cos(a) * (Rb + w), S.py + Math.sin(a) * (Rb + w), 4); j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]) } } }
+      } else {
+        for (let e = 0; e < ns; e++) { const a0 = off + e / ns * TAU, A = PB.iso(cam, S.px + Math.cos(a0) * Rb, S.py + Math.sin(a0) * Rb, 0), B = PB.iso(cam, S.px + Math.cos(a0) * Rb, S.py + Math.sin(a0) * Rb, hS); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]) }
+        for (let j = 0; j <= 72; j++) { const a = off + j / 72 * TAU, p = PB.iso(cam, S.px + Math.cos(a) * Rb, S.py + Math.sin(a) * Rb, 0); j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]) }
+      }
+      if (ph >= 2) { const nf = ph === 3 ? 24 : 12; for (let i = 0; i <= nf; i++) { const a = i / nf * TAU, p = PB.iso(cam, S.px + Math.cos(a) * Rb * .93, S.py + Math.sin(a) * Rb * .93, 0); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]) } for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + .26, p = PB.iso(cam, S.px + Math.cos(a) * Rb * .93, S.py + Math.sin(a) * Rb * .93, 0); ctx.moveTo(pc[0], pc[1]); ctx.lineTo(p[0], p[1]) } }
+      ctx.stroke();
+    }
+    if (lt >= end && lt < end + .7 && fr < Rd + 40) { ctx.strokeStyle = PB.rgba(T.sys, Math.min(1, .9 * gl)); ctx.lineWidth = P.frontW; ctx.beginPath(); PB.isoEllipse(ctx, cam, S.px, S.py, Math.min(fr, Rd + 10)); ctx.stroke() }
+    ctx.strokeStyle = PB.rgba(T.omni, .9); ctx.lineWidth = 1.3; ctx.beginPath();
+    S.P.path(ctx, cam, .04);
+    if (ph === 3 && Rb > 1) { ctx.moveTo(pc[0] + rx * .985, pc[1]); ctx.ellipse(pc[0], pc[1], rx * .985, ry * .985, 0, 0, TAU); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + lt, p = PB.iso(cam, S.px + Math.cos(a) * Rb * 1.12, S.py + Math.sin(a) * Rb * 1.12, 0); ctx.moveTo(pc[0], pc[1]); ctx.lineTo(p[0], p[1]) } }
+    ctx.stroke();
+    if (Rb > 1 || lt < end + .5) PB.stamp(ctx, ph === 3 ? T.omni : T.ovr, pc[0], pc[1], 18 + Rb * .18 * k, Math.min(1, .35 * gl));
+    ctx.fillStyle = T.sys; ctx.beginPath(); ctx.arc(pc[0], pc[1] - 3 * k, 2.4, 0, TAU); ctx.fill();
+    PB.meter(ctx, 12, o.h - 14, 120, 1 - (lt >= tOn && lt < end ? (lt - tOn) / HOLD[ph] : 0), T.ovr, 'COUNTDOWN (REAL TIME) ' + HOLD[ph] + ' S');
+    PB.label(ctx, 'OVR · TIME ECHO DOME · ' + (loom ? 'LOOM' : 'RIBBON'), 12, 18, T.dim, 10);
+    PB.label(ctx, PHN[ph], o.w - 12, 20, PHC[ph], 14, 'right');
+  }
+});
+})();
+/* Tuner module: SLC · Ripple Snap (proposal book w11-slc-4..6, round 3). Ring silhouettes along the aim, snap dash, path damage flashes,
+   Ring Ripple arrival. SEL 'formula' switches the silhouette-count formula. Defaults reproduce the book look. */
+(function () {
+'use strict';
+const T = PB.TOK, TAU = Math.PI * 2, CY = 2.6, PHD = 5.2, TA = 1.3, BE = 93;
+const NRIP = [1, 3, 4, 5], DMG = [.5, 1.3, 1.5, 2.2];
+const FSP = [28, 30, 36], FN = [[1, 9], [2, 10], [2, 8]], FNAME = ['CONSTANT SPACING', 'LOADING STACK', 'SPEED COMPRESS'];
+const eo = u => { u = u < 0 ? 0 : u > 1 ? 1 : u; return 1 - (1 - u) * (1 - u) * (1 - u) };
+const cl = (v, a, b) => v < a ? a : v > b ? b : v;
+const hash = i => { const s = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return s - Math.floor(s) };
+const rg = PB.rgba, D4 = [4, 5], ND = [];
+const hyst = (cur, x) => cur < 0 || x > cur + .7 || x < cur - .7 ? Math.round(x) : cur;
+let PX = 0, PY = 0;
+function sc(cam, x, y, z) { PX = cam.cx + (x - y) * .8660254 * cam.k; PY = cam.cy + ((x + y) * .5 - (z || 0)) * cam.k }
+function seg(ctx, cam, x0, y0, x1, y1) { sc(cam, x0, y0, 0); ctx.moveTo(PX, PY); sc(cam, x1, y1, 0); ctx.lineTo(PX, PY) }
+function ell(ctx, cam, x, y, r) { sc(cam, x, y, 0); const rx = r * 1.2247449 * cam.k; ctx.moveTo(PX + rx, PY); ctx.ellipse(PX, PY, rx, Math.max(.1, r * .7071068 * cam.k), 0, 0, TAU) }
+function wp(i) { const a = i * 2.399 + .4, r = 95 + 55 * Math.sin(i * 1.7 + 1); return [Math.cos(a) * r, Math.sin(a) * r * .9] }
+function figSprite(col) {
+  return PB.cached('wslcfig' + col, 90, 90, g => {
+    const S = 3; g.scale(S, S); g.translate(15, 22); g.strokeStyle = col; g.lineWidth = 1.1; g.lineJoin = 'miter';
+    g.beginPath(); g.ellipse(0, 0, 7.35, 4.24, 0, 0, TAU); g.moveTo(0, 0); g.lineTo(0, -15);
+    g.moveTo(0, -19); g.lineTo(3.2, -15); g.lineTo(0, -11); g.lineTo(-3.2, -15); g.closePath();
+    g.moveTo(12.2, 0); g.ellipse(0, 0, 12.2, 7.07, 0, 0, TAU); g.stroke();
+  });
+}
+function fig(ctx, cam, x, y, col, a, sz) {
+  if (a <= .01) return; sc(cam, x, y, 0); const s = cam.k / 3 * 1.4 * (sz || 1); ctx.globalAlpha = a > 1 ? 1 : a;
+  ctx.drawImage(figSprite(col), PX - 45 * s, PY - 66 * s, 90 * s, 90 * s); ctx.globalAlpha = 1;
+}
+class Pts {
+  constructor(cap) { this.cap = cap; this.x = new Float32Array(cap); this.y = new Float32Array(cap); this.vx = new Float32Array(cap); this.vy = new Float32Array(cap); this.l = new Float32Array(cap); this.h = 0 }
+  clear() { this.l.fill(0) }
+  add(x, y, vx, vy, l) { const i = this.h; this.h = (i + 1) % this.cap; this.x[i] = x; this.y[i] = y; this.vx[i] = vx; this.vy[i] = vy; this.l[i] = l }
+  draw(ctx, cam, dt, col) {
+    const kx = .8660254 * cam.k, ky = .5 * cam.k, d = 1 - 3 * dt; ctx.strokeStyle = rg(col, .9); ctx.lineWidth = 1.3; ctx.beginPath();
+    for (let i = 0; i < this.cap; i++) {
+      if (this.l[i] <= 0) continue; this.l[i] -= dt; this.x[i] += this.vx[i] * dt; this.y[i] += this.vy[i] * dt; this.vx[i] *= d; this.vy[i] *= d;
+      const sx = cam.cx + (this.x[i] - this.y[i]) * kx, sy = cam.cy + (this.x[i] + this.y[i]) * ky - 6 * cam.k;
+      ctx.moveTo(sx, sy); ctx.lineTo(sx - (this.vx[i] - this.vy[i]) * kx * .05, sy - (this.vx[i] + this.vy[i]) * ky * .05);
+    }
+    ctx.stroke();
+  }
+}
+class Brk {
+  constructor(cap) { this.cap = cap; this.x = new Float32Array(cap); this.y = new Float32Array(cap); this.age = new Float32Array(cap).fill(9); this.h = 0 }
+  clear() { this.age.fill(9) }
+  add(x, y) { const i = this.h; this.h = (i + 1) % this.cap; this.x[i] = x; this.y[i] = y; this.age[i] = 0 }
+  draw(ctx, cam, dt, col, str) {
+    ctx.strokeStyle = rg(col, Math.min(1, .95 * str)); ctx.lineWidth = 1.2; ctx.beginPath();
+    for (let i = 0; i < this.cap; i++) {
+      if (this.age[i] > .26) continue; this.age[i] += dt; const s = (3 + this.age[i] / .26 * 14) * cam.k * str; sc(cam, this.x[i], this.y[i], 6);
+      ctx.moveTo(PX + s * 1.2, PY); ctx.ellipse(PX, PY, s * 1.2, s * .7, 0, 0, TAU);
+      ctx.moveTo(PX - s * 1.6, PY); ctx.lineTo(PX - s * 2.2, PY); ctx.moveTo(PX + s * 1.6, PY); ctx.lineTo(PX + s * 2.2, PY); ctx.moveTo(PX, PY - s); ctx.lineTo(PX, PY - s * 1.5); ctx.moveTo(PX, PY + s); ctx.lineTo(PX, PY + s * 1.5);
+    }
+    ctx.stroke();
+  }
+}
+
+/* one persistent rig (the module has a single instance) */
+const N = 1200, sw = new PB.Swarm(N, { radius: 260, inner: 40, seed: 110, speed: 22 });
+const qi = new Int32Array(N + 1), qt = new Float32Array(N + 1); let qh = 0, qn = 0;
+const PC = 320, pe = new Int32Array(PC), qx0 = new Float32Array(PC), qy0 = new Float32Array(PC), qx1 = new Float32Array(PC), qy1 = new Float32Array(PC); let pn = 0;
+const RC = 128, re = new Int32Array(RC), rtm = new Float32Array(RC); let rn = 0;
+const U = new Float32Array(14), UA = new Float32Array(14); let nH = -1;
+const pts = new Pts(120), brk = new Brk(96), A = [0, 0], B = [0, 0], Bp = [0, 0];
+const colFor = (ph, i) => ph >= 2 && i % 2 === 1 ? T.nvn : ph === 3 && i % 3 === 0 ? T.omni : T.sys;
+
+registerModule({
+  key: 'wfx-slc', group: 'Weapon effects · picks', name: 'SLC · Ripple Snap', loop: 20.8,
+  role: 'Slice: ring silhouettes load along the aim, the figure snaps through them and explodes through each, the whole path damages, and a Ring Ripple blast pushes enemies to the edge. Pick a silhouette-count formula and tune it. Silhouettes are visual only.',
+  params: () => [
+    H('Silhouette count formula'),
+    SEL('formula', 'Formula', [['0', 'Constant spacing'], ['1', 'Loading stack'], ['2', 'Speed compress']], '0'),
+    R('spacing', 'Spacing, units (0 = formula default 28 / 30 / 36)', 0, 60, 1, 0),
+    R('minN', 'Min silhouettes (0 = formula default)', 0, 8, 1, 0),
+    R('maxN', 'Max silhouettes (0 = formula default 9 / 10 / 8)', 0, 12, 1, 0),
+    R('sweep', 'Aim sweep time, s', .5, 1.2, .05, 1),
+    H('Silhouettes'),
+    R('silSize', 'Size', .5, 2, .05, 1), R('silAlpha', 'Alpha', .1, 1, .02, .62), R('fade', 'Fade and ease speed', .3, 3, .05, 1),
+    H('Snap'),
+    R('dash', 'Dash time, s', .08, .4, .01, .16), R('snapW', 'Snap line width', .4, 5, .1, 2.6),
+    H('Arrival'),
+    R('ripBonus', 'Ripple count offset', -2, 4, 1, 0), R('leadW', 'Lead ring width', .5, 5, .1, 2), R('reach', 'Ring and push time, s', .1, .6, .01, .25),
+    H('Reads'),
+    R('pushRead', 'Push trails (0 = book look)', 0, 1, .05, 0), R('pathFlash', 'Path hit flash strength', 0, 2, .05, 1), R('glow', 'Glow strength', 0, 2, .05, 1)
+  ],
+  draw(t, dt, ctx, o) {
+    const S = o.state, p = o.p, F = +p.formula | 0, TR = +p.dash, reach = +p.reach, glow = +p.glow, pf = +p.pathFlash;
+    const sp0 = +p.spacing || FSP[F], mn = Math.max(1, +p.minN || FN[F][0]), mx = Math.max(mn, Math.min(12, +p.maxN || FN[F][1]));
+    const tPass = u => TR * (1 - Math.pow(1 - u, 1 / 3));
+    if (!S.init) { S.init = 1; sw.reset(); for (let i = 0; i < N; i++) sw.hp[i] = 1 + sw.rank[i]; qh = qn = 0; pn = 0; rn = 0; pts.clear(); brk.clear(); S.rel = -1; S.rt0 = 0; S.done = -1; S.jc = -1; S.nF = 0; S.f = F; nH = -1; U.fill(0); UA.fill(0) }
+    if (S.f !== F) { S.f = F; nH = -1; U.fill(0); UA.fill(0) }
+    const ph = PB.tierOf(o, Math.min(3, (t / PHD) | 0)), j = Math.floor(t / CY), ct = t - j * CY, a = wp(j), b = wp(j + 1);
+    if (S.jc !== j) { // aim sweeps short -> long on even slices, long -> short on odd ones
+      S.jc = j; if (j === 0 || S.bx === undefined) { S.cx = a[0]; S.cy = a[1] } else { S.cx = S.bx; S.cy = S.by }
+      let ux = b[0] - S.cx, uy = b[1] - S.cy, ul = Math.hypot(ux, uy); if (ul < 20) { ux = 1; uy = 0; ul = 1 } ux /= ul; uy /= ul;
+      const d1 = j % 2 === 0 ? 250 : 70; let bx = S.cx + ux * d1, by = S.cy + uy * d1, bl = Math.hypot(bx, by);
+      if (bl > 230) { const m = Math.hypot(S.cx, S.cy); ux = m < 30 ? 1 : -S.cx / m; uy = m < 30 ? 0 : -S.cy / m; bx = S.cx + ux * d1; by = S.cy + uy * d1; bl = Math.hypot(bx, by); if (bl > 230) { bx *= 230 / bl; by *= 230 / bl } }
+      S.dx = ux; S.dy = uy; S.bx = bx; S.by = by; S.d1 = Math.hypot(bx - S.cx, by - S.cy); S.d0 = j % 2 === 0 ? 40 : Math.min(250, S.d1 + 150);
+    }
+    A[0] = S.cx; A[1] = S.cy; B[0] = S.bx; B[1] = S.by;
+    const k = Math.min(1.15, o.h / 390, o.w / 700), cam = PB.cam(o, k, 0, 20), aim = ct < TA;
+    const dnow = S.d0 + (S.d1 - S.d0) * cl(ct / +p.sweep, 0, 1);
+    Bp[0] = A[0] + S.dx * dnow; Bp[1] = A[1] + S.dy * dnow;
+    const rt = aim ? -1 : ct - TA, ff = aim ? 0 : rt >= TR ? 1 : 1 - Math.pow(1 - rt / TR, 3);
+    const px = A[0] + (Bp[0] - A[0]) * ff, py = A[1] + (Bp[1] - A[1]) * ff;
+    sw.update(dt, px, py, aim ? .11 : 22);
+    while (qn && t - qt[qh] > 1.3) { const e = qi[qh]; qh = (qh + 1) % (N + 1); qn--; const aa = Math.random() * TAU, d = 210 + 50 * Math.random(); sw.x[e] = Math.cos(aa) * d; sw.y[e] = Math.sin(aa) * d; sw.alive[e] = 1; sw.count++; sw.hp[e] = 1 + sw.rank[e] }
+    const kill = e => { if (!sw.alive[e]) return; sw.kill(e); const q = (qh + qn) % (N + 1); qi[q] = e; qt[q] = t; qn++; brk.add(sw.x[e], sw.y[e]); const n5 = Math.round(5 * pf); for (let m = 0; m < n5; m++) { const aa = Math.random() * TAU, s = 40 + Math.random() * 60; pts.add(sw.x[e], sw.y[e], Math.cos(aa) * s, Math.sin(aa) * s, .3 + Math.random() * .2) } };
+    const ex = aim ? Bp[0] : B[0], ey = aim ? Bp[1] : B[1], dx = ex - A[0], dy = ey - A[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+
+    if (!aim && S.rel !== j) { // release: path damage list, push list
+      S.rel = j; S.rt0 = t; pn = 0; rn = 0; const L2 = L * L, dm = DMG[ph];
+      for (let e = 0; e < N; e++) {
+        if (!sw.alive[e]) continue; const x = sw.x[e], y = sw.y[e];
+        let u = ((x - A[0]) * dx + (y - A[1]) * dy) / L2; u = u < 0 ? 0 : u > 1 ? 1 : u; const cx = A[0] + dx * u - x, cy = A[1] + dy * u - y;
+        if (cx * cx + cy * cy < 144 && rn < RC) { re[rn] = e; rtm[rn++] = tPass(u) }
+        const bx = x - ex, by = y - ey, d2 = bx * bx + by * by;
+        if (d2 < 7225 && pn < PC) { const d = Math.sqrt(d2) || 1, i = pn++; sw.hp[e] -= dm; pe[i] = e; qx0[i] = x; qy0[i] = y; qx1[i] = ex + bx / d * BE; qy1[i] = ey + by / d * BE }
+      }
+    }
+    for (let i = 0; i < rn; i++) if (rtm[i] >= 0 && rt >= rtm[i]) { const e = re[i]; rtm[i] = -1; if (sw.alive[e]) { sw.hp[e] -= .9; if (sw.hp[e] <= 0) kill(e); else brk.add(sw.x[e], sw.y[e]) } }
+    const ar = rt - TR;
+    if (ar >= 0 && ar < reach) { const f = eo(ar / reach); for (let i = 0; i < pn; i++) { const e = pe[i]; if (sw.alive[e]) { sw.x[e] = qx0[i] + (qx1[i] - qx0[i]) * f; sw.y[e] = qy0[i] + (qy1[i] - qy0[i]) * f } } }
+    else if (ar >= reach && S.done !== j) { S.done = j; for (let i = 0; i < pn; i++) { const e = pe[i]; if (sw.alive[e] && sw.hp[e] <= 0) kill(e) } }
+
+    sw.draw(ctx, cam, { cap: N });
+    if (aim) { ctx.fillStyle = 'rgba(0,8,14,.2)'; ctx.fillRect(0, 0, o.w, o.h) }
+    ctx.lineCap = 'butt'; ctx.lineJoin = 'miter'; ctx.lineWidth = 1;
+    let n = 0; const nr = cl(NRIP[ph] + (+p.ripBonus | 0), 0, 8), omni = ph === 3, sa = +p.silAlpha, ss = +p.silSize, lc = omni ? T.omni : T.sys;
+
+    if (aim) { // silhouette count formula (visual only; never scales damage)
+      nH = cl(hyst(nH, dnow / sp0), mn, mx);
+      const ld = F === 1 ? cl(Math.floor((ct - .1) / .085), 0, nH) : nH, ei = Math.min(1, dt * 12 * +p.fade), ea = Math.min(1, dt * 10 * +p.fade);
+      for (let i = 1; i <= 12; i++) {
+        const on = i <= ld, tu = F === 0 ? Math.min(.94, i * sp0 / Math.max(1, dnow)) : F === 1 ? i / (nH + 1) : 1 - Math.pow(1 - i / (nH + 1), 1.6);
+        if (UA[i] < .03) U[i] = tu; else U[i] += (tu - U[i]) * ei; UA[i] += ((on ? 1 : 0) - UA[i]) * ea;
+      }
+      n = ld; S.nF = ld;
+    } else n = S.nF;
+
+    if (aim) {
+      const al = Math.min(1, ct / .15);
+      ctx.setLineDash(D4); ctx.lineDashOffset = -t * 30; ctx.strokeStyle = rg(T.sys, .5 * al); ctx.beginPath();
+      seg(ctx, cam, A[0] + nx * 12, A[1] + ny * 12, ex + nx * 12, ey + ny * 12); seg(ctx, cam, A[0] - nx * 12, A[1] - ny * 12, ex - nx * 12, ey - ny * 12);
+      ell(ctx, cam, ex, ey, 85); ctx.stroke();
+      ctx.strokeStyle = rg(T.sys, .7 * al); ctx.beginPath(); ell(ctx, cam, ex, ey, 85 * (.55 + .1 * Math.sin(t * 5))); ctx.stroke(); ctx.setLineDash(ND);
+      if (F === 0) { ctx.strokeStyle = rg(T.sys, .4 * al); ctx.beginPath(); for (let d = sp0; d < dnow; d += sp0) { const x = A[0] + S.dx * d, y = A[1] + S.dy * d; seg(ctx, cam, x + nx * 4, y + ny * 4, x - nx * 4, y - ny * 4) } ctx.stroke() }
+      if (F === 2) { ctx.strokeStyle = rg(T.sys, .45 * al); ctx.beginPath(); for (let i = 1; i <= 12; i++) { if (UA[i] < .05) continue; const u = U[i], l = (.012 + .05 * u) * dnow, x = A[0] + dx * u, y = A[1] + dy * u; seg(ctx, cam, x, y, x + dx / L * l, y + dy / L * l) } ctx.stroke() }
+      if (F === 1) { ctx.strokeStyle = rg(T.sys, .9); ctx.beginPath(); for (let i = 1; i <= n; i++) { const m = ct - (.1 + (i - 1) * .085 + .085); if (m > 0 && m < .15) ell(ctx, cam, A[0] + dx * U[i], A[1] + dy * U[i], 8 + 24 * m / .15) } ctx.stroke() }
+      for (let i = 1; i <= 12; i++) {
+        const ap = UA[i]; if (ap < .02) continue; const pul = .8 + .2 * Math.sin(t * 6 + i);
+        fig(ctx, cam, A[0] + dx * U[i], A[1] + dy * U[i], colFor(ph, i), sa * ap * pul / .62 * .62, ss * (.7 + .3 * ap));
+      }
+      fig(ctx, cam, ex, ey, T.sys, .55 * al, 1.05); sc(cam, ex, ey, 0); PB.stamp(ctx, T.sys, PX, PY - 6 * k, 38 * k, .22 * al * glow);
+      fig(ctx, cam, A[0], A[1], T.sys, 1, 1);
+    } else {
+      const sn = TR * .6;
+      if (rt < sn) { const u = 1 - rt / sn; ctx.strokeStyle = rg(lc, u); ctx.lineWidth = +p.snapW * u + .8; ctx.beginPath(); seg(ctx, cam, A[0], A[1], ex, ey); ctx.stroke(); ctx.lineWidth = 1 }
+      if (rt < .18) { ctx.strokeStyle = rg(T.sys, 1 - rt / .18); ctx.lineWidth = 1.6; ctx.beginPath(); ell(ctx, cam, A[0], A[1], 40 * (1 - eo(rt / .18)) + 2); ctx.stroke(); ctx.lineWidth = 1 }
+      for (let i = 1; i <= n; i++) {
+        const u = U[i], X = A[0] + dx * u, Y = A[1] + dy * u, age = rt - tPass(u), col = colFor(ph, i);
+        if (age < 0) { fig(ctx, cam, X, Y, col, sa, ss); continue }
+        const m = age / .5; if (m >= 1) continue; const e1 = eo(m), fd = 1 - m;
+        fig(ctx, cam, X, Y, col, sa * 1.13 * (1 - m * 1.6), ss * (1 + e1 * .5));
+        ctx.strokeStyle = rg(col, .95 * fd); ctx.lineWidth = 1.6; ctx.beginPath(); ell(ctx, cam, X, Y, 12 + 22 * e1); ctx.stroke(); ctx.lineWidth = 1;
+        if (nr > 1) { ctx.strokeStyle = rg(col, .6 * fd); ctx.beginPath(); for (let r = 1; r < Math.min(nr, 4); r++) { const w = eo(m - r * .08); if (w > 0) ell(ctx, cam, X, Y, (12 + 22 * w) * (1 - r * .15)) } ctx.stroke() }
+        if (omni) { ctx.strokeStyle = rg(T.omni, .9 * fd); ctx.beginPath(); ell(ctx, cam, X, Y, 6 + 14 * e1); ctx.stroke() }
+      }
+      if (ar >= 0) {
+        const fade = 1 - cl((ar - reach) / .5, 0, 1), ef = eo(ar / reach), rs = reach / .25;
+        ctx.lineWidth = +p.leadW; ctx.strokeStyle = rg(lc, .95 * fade); ctx.beginPath(); ell(ctx, cam, B[0], B[1], BE * ef); ctx.stroke(); ctx.lineWidth = 1;
+        ctx.strokeStyle = rg(T.sys, .6 * fade); ctx.beginPath(); for (let i = 1; i <= nr; i++) { const u = eo((ar - i * .045 * rs) / reach); if (u > 0) ell(ctx, cam, B[0], B[1], BE * u * (1 - i * .09)) } ctx.stroke();
+        if (ph >= 2) { ctx.strokeStyle = rg(T.sys, .4 * fade); ctx.setLineDash(D4); ctx.beginPath(); for (let i = 0; i <= nr; i++) { const u = eo((ar - (i * .045 + .03) * rs) / reach); if (u > 0) ell(ctx, cam, B[0], B[1], BE * u * (1.05 - i * .09)) } ctx.stroke(); ctx.setLineDash(ND) }
+        if (+p.pushRead > 0) { const fl = 1 - cl((ar - reach - .05) / .6, 0, 1), st = Math.max(1, Math.ceil(pn / 70)); ctx.strokeStyle = rg(T.sys, .75 * fl * +p.pushRead); ctx.beginPath(); for (let i = 0; i < pn; i += st) { const e = pe[i]; if (sw.alive[e]) seg(ctx, cam, qx0[i], qy0[i], sw.x[e], sw.y[e]) } ctx.stroke() }
+        if (ph >= 2 && ar < .6) { const u = ar / .6; ctx.strokeStyle = rg(T.nvn, .9 * (1 - u)); ctx.lineWidth = 1.2; ctx.beginPath(); ell(ctx, cam, B[0], B[1], BE * (.35 + .5 * eo(u * 2))); ctx.stroke(); ctx.lineWidth = 1 }
+        if (ar < .35) { const u = ar / .35; sc(cam, B[0], B[1], 6); PB.stamp(ctx, lc, PX, PY, (80 * (1 - u * .5)) * k + 20, .7 * (1 - u) * glow) }
+        if (ar > .1) { ctx.strokeStyle = rg(T.sys, .35 * (1 - cl((ar - .1) / .7, 0, 1))); ctx.beginPath(); ell(ctx, cam, B[0], B[1], BE); ctx.stroke() }
+      }
+      if (rt < TR + .05) {
+        ctx.strokeStyle = rg(T.sys, .8); ctx.lineWidth = 2; ctx.beginPath(); const q = 1 - Math.pow(1 - cl((rt - .035) / TR, 0, 1), 3); seg(ctx, cam, A[0] + (ex - A[0]) * q, A[1] + (ey - A[1]) * q, px, py); ctx.stroke(); ctx.lineWidth = 1;
+        sc(cam, px, py, 0); PB.stamp(ctx, T.sys, PX, PY - 8 * k, 30 * k, .6 * glow);
+      }
+      fig(ctx, cam, px, py, T.sys, 1, 1);
+    }
+    if (pf > 0) brk.draw(ctx, cam, dt, omni ? T.omni : T.sys, pf); pts.draw(ctx, cam, dt, ph >= 2 ? T.nvn : T.sys);
+    PB.label(ctx, PB.TIERS[ph], 12, 22, omni ? T.omni : T.sys, 14);
+    PB.label(ctx, FNAME[F] + (aim ? ' - AIM' : ar < 0 ? ' - RELEASE' : ' - ARRIVAL'), 12, 38, T.dim, 10);
+    PB.label(ctx, 'SILHOUETTES ' + n + (F === 1 && aim ? '/' + nH : '') + ' - D = ' + Math.round(aim ? dnow : S.d1) + ' U', 12, 56, aim ? T.sys : T.text, 13);
+  }
+});
+})();
+/* wfx-swp: SWP · Plumb Columns (proposal book W2 pick, Tyler Nov 8). Defaults reproduce the book stage. */
+(function(){
+const T=PB.TOK,TAU=Math.PI*2,cl=PB.clamp,lerp=PB.lerp,EO=PB.ease.out;
+const PHN=['RANK 1','RANK 10','LEGENDARY','MYTHIC'],PHS=6.5,DASH=[5,5],NODASH=[],CEN=10,PLX=-190;
+const SX=(c,x,y)=>c.cx+(x-y)*.8660254*c.k,SY=(c,x,y,z)=>c.cy+((x+y)*.5-(z||0))*c.k;
+function ell(ctx,c,x,y,r,z){const sx=SX(c,x,y),sy=SY(c,x,y,z),rx=Math.max(.3,r*1.2247449*c.k),ry=Math.max(.2,r*.7071068*c.k);ctx.moveTo(sx+rx,sy);ctx.ellipse(sx,sy,rx,ry,0,0,TAU)}
+function seg(ctx,c,x0,y0,z0,x1,y1,z1){ctx.moveTo(SX(c,x0,y0),SY(c,x0,y0,z0));ctx.lineTo(SX(c,x1,y1),SY(c,x1,y1,z1))}
+function Pool(cap){this.c=cap;this.h=0;this.x=new Float32Array(cap);this.y=new Float32Array(cap);this.z=new Float32Array(cap);this.vz=new Float32Array(cap);this.l=new Float32Array(cap);this.m=new Float32Array(cap)}
+Pool.prototype.add=function(x,y,z,vz,life){const i=this.h;this.h=(this.h+1)%this.c;this.x[i]=x;this.y[i]=y;this.z[i]=z;this.vz[i]=vz;this.l[i]=this.m[i]=life};
+Pool.prototype.step=function(dt){for(let i=0;i<this.c;i++){if(this.l[i]<=0)continue;this.l[i]-=dt;this.z[i]+=this.vz[i]*dt}};
+registerModule({
+  key:'wfx-swp',group:'Weapon effects · picks',name:'SWP · Plumb Columns',loop:26,
+  role:'SWP missiles climb offscreen, then fall plumb as tall light columns. Each strike stabs a pale column, etches a ring with four ticks, and lifts the killed enemies as thin lines. Sliders change the column, the fall, the etched ring, the footprint outlines, the NVN tint and the glow.',
+  params:()=>[
+    H('Column'),R('colW','Column width',.8,4,.1,2),R('colH','Column height',60,260,5,170),R('trailW','Fall trail width',.6,3,.05,1.2),R('tail','Fall trail length',.1,.9,.01,.45),
+    H('Fall'),R('fall','Fall time (s)',.5,2,.05,1),
+    H('Etched ring'),R('ringMul','Ring size (x blast)',.8,2.4,.05,1.4),R('tickOut','Tick length',1,2.2,.05,1.5),R('ringHold','Ring hold (s)',.6,3,.05,1.5),
+    H('Footprint'),R('outline','Min/max outline strength',0,1,.01,.3),R('fpStrength','Footprint ring strength',0,1.5,.01,1),
+    H('Look'),R('nvn','NVN payload tint',0,1,.01,1),R('glow','Impact glow',0,1,.01,.55),R('headGlow','Missile glow',0,1,.01,.6),
+    H('Kill'),R('liftH','Kill line length',4,40,1,16),R('lift','Kill line speed',20,260,5,110)
+  ],
+  draw(t,dt,ctx,o){
+    const P=o.p;let S=o.state;
+    if(!S.sw){S.sw=new PB.Swarm(1300,{radius:210,inner:30,speed:5,seed:13});S.pl=new Pool(180);S.cyc=-1;S.tx=new Float32Array(16);S.ty=new Float32Array(16);S.L=new Float32Array(16);S.T=new Float32Array(16);S.dn=new Uint8Array(16);S.hx=new Float32Array(16);S.hy=new Float32Array(16);S.ax=new Float32Array(16);S.ay=new Float32Array(16);S.vis=new Uint8Array(16)}
+    const nat=Math.min(3,(t/PHS)|0),ph=PB.tierOf(o,nat),cyc=o.tierIndex>=0?Math.floor(t/PHS):nat,u=t-cyc*PHS,R=[60,115,150,180][ph],b=ph?18:12,fall=P.fall;
+    if(cyc!==S.cyc){S.cyc=cyc;S.sw.reset();S.dn.fill(0);for(let i=0;i<16;i++){const a=i*2.39996+ph*.9,r=R*Math.sqrt((i+.5)/16);S.tx[i]=CEN+Math.cos(a)*r;S.ty[i]=CEN+Math.sin(a)*r;S.L[i]=.9+((i*7)%16)*.03}}
+    for(let i=0;i<16;i++)S.T[i]=S.L[i]+.4+fall;
+    const cam=PB.cam(o,o.h/500,0,6),k=cam.k,sw=S.sw,Pl=S.pl;sw.update(dt,0,0);Pl.step(dt);
+    for(let i=0;i<16;i++)if(!S.dn[i]&&u>=S.T[i]){S.dn[i]=1;const bx=S.tx[i],by=S.ty[i],b2=b*b;for(let j=0;j<sw.n;j++){if(!sw.alive[j])continue;const dx=sw.x[j]-bx,dy=sw.y[j]-by;if(dx*dx+dy*dy>=b2)continue;sw.kill(j);Pl.add(sw.x[j],sw.y[j],0,P.lift,.7)}}
+    sw.draw(ctx,cam,{cap:700});
+    ctx.lineWidth=1;ctx.strokeStyle=T.sys;ctx.lineCap='round';
+    const fade=u<1?1:Math.max(0,1-(u-1)/.5);
+    if(fade>0&&P.outline>0){ctx.globalAlpha=P.outline*fade;ctx.setLineDash(DASH);ctx.beginPath();ell(ctx,cam,CEN,CEN,45);ell(ctx,cam,CEN,CEN,180);if(u<.9)seg(ctx,cam,PLX,PLX,0,CEN,CEN,0);ctx.stroke();ctx.setLineDash(NODASH)}
+    const ra=u<.9?lerp(45,R,EO(u/.8)):R;
+    ctx.globalAlpha=(u<1?.9:cl(.65-(u-1)*.2,.12,.65))*P.fpStrength;ctx.beginPath();ell(ctx,cam,CEN,CEN,ra);
+    seg(ctx,cam,CEN-6,CEN,0,CEN+6,CEN,0);seg(ctx,cam,CEN,CEN-6,0,CEN,CEN+6,0);
+    if(u>=.9)for(let i=0;i<16;i++)if(u<S.T[i]){seg(ctx,cam,S.tx[i]-2.5,S.ty[i],0,S.tx[i]+2.5,S.ty[i],0);seg(ctx,cam,S.tx[i],S.ty[i]-2.5,0,S.tx[i],S.ty[i]+2.5,0)}
+    ctx.stroke();ctx.globalAlpha=1;
+    const colG=ph?PB.mix(T.sys,T.nvn,P.nvn):T.sys,colC=ph===3?T.omni:ph?PB.mix('#d8fbff',T.nvnText,P.nvn):'#d8fbff';
+    ctx.strokeStyle=colG;
+    if(u>=.9&&u<1.35){const p=(u-.9)/.45;ctx.globalAlpha=1-p;ctx.beginPath();ell(ctx,cam,PLX,PLX,8+26*EO(p));ctx.stroke()}
+    const lf=P.ringHold;
+    for(let i=0;i<16;i++){
+      const ti=u-S.T[i];if(ti<0||ti>lf)continue;const x=S.tx[i],y=S.ty[i],f=1-ti/lf,e=EO(cl(ti/.26,0,1));
+      ctx.globalAlpha=f;ctx.strokeStyle=colG;ctx.lineWidth=1.2;ctx.beginPath();
+      const rg=b*P.ringMul;ell(ctx,cam,x,y,rg*(.5+.5*e));
+      for(let q=0;q<4;q++){const a=q*1.5708+.785;seg(ctx,cam,x+Math.cos(a)*rg,y+Math.sin(a)*rg,0,x+Math.cos(a)*rg*P.tickOut,y+Math.sin(a)*rg*P.tickOut,0)}
+      if(ph>=2)ell(ctx,cam,x,y,rg*.55);if(ph===3)ell(ctx,cam,x,y,rg*1.9*e);
+      ctx.stroke();
+      ctx.strokeStyle=colC;ctx.lineWidth=P.colW;ctx.beginPath();const pc=cl(ti/.4,0,1);seg(ctx,cam,x,y,0,x,y,P.colH*(1-pc*pc)*(ti<.4?1:0));ctx.stroke();
+      PB.stamp(ctx,colG,SX(cam,x,y),SY(cam,x,y,2),(b*2.4+6)*k*(1-ti/lf*.5),P.glow*f);
+    }
+    for(let i=0;i<16;i++){
+      const lt=u-S.L[i];S.vis[i]=0;if(lt<0)continue;
+      if(lt<.4){const s=lt/.4,z=8+s*s*540;S.hx[i]=SX(cam,PLX,PLX);S.hy[i]=SY(cam,PLX,PLX,z);S.ax[i]=S.hx[i];S.ay[i]=SY(cam,PLX,PLX,Math.max(8,z-40-160*s));S.vis[i]=1}
+      else if(lt<.4+fall){const s=(lt-.4)/fall,s2=Math.max(0,s-P.tail);S.hx[i]=SX(cam,S.tx[i],S.ty[i]);S.hy[i]=SY(cam,S.tx[i],S.ty[i],700*Math.pow(1-s,1.5));S.ax[i]=S.hx[i];S.ay[i]=SY(cam,S.tx[i],S.ty[i],700*Math.pow(1-s2,1.5));S.vis[i]=1}
+    }
+    const nl=ph===0?1:ph===1?2:3;ctx.strokeStyle=T.sys;
+    for(let l=0;l<nl;l++){ctx.globalAlpha=l?.5:.9;ctx.lineWidth=l?1:P.trailW*(ph?1.33:1);ctx.beginPath();const off=(l-(nl-1)/2)*2.4;for(let i=0;i<16;i++)if(S.vis[i]){ctx.moveTo(S.hx[i]+off,S.hy[i]);ctx.lineTo(S.ax[i]+off,S.ay[i])}ctx.stroke()}
+    ctx.globalAlpha=.9;ctx.lineWidth=1.2;ctx.beginPath();
+    for(let i=0;i<Pl.c;i++){if(Pl.l[i]<=0)continue;const f=Pl.l[i]/Pl.m[i],sx=SX(cam,Pl.x[i],Pl.y[i]),sy=SY(cam,Pl.x[i],Pl.y[i],Pl.z[i]);ctx.moveTo(sx,sy);ctx.lineTo(sx,sy-P.liftH*k*f)}
+    ctx.stroke();
+    ctx.fillStyle=colC;
+    for(let i=0;i<16;i++)if(S.vis[i]){PB.stamp(ctx,ph?PB.mix(T.sys,T.nvn,P.nvn):T.sys,S.hx[i],S.hy[i],8+ph*1.5,P.headGlow);if(ph>=2){ctx.beginPath();ctx.moveTo(S.hx[i],S.hy[i]-2.8);ctx.lineTo(S.hx[i]+1.8,S.hy[i]);ctx.lineTo(S.hx[i],S.hy[i]+2.8);ctx.lineTo(S.hx[i]-1.8,S.hy[i]);ctx.fill()}else ctx.fillRect(S.hx[i]-1,S.hy[i]-1,2,2)}
+    ctx.globalAlpha=1;PB.player(ctx,cam,PLX,PLX,t);
+    PB.label(ctx,'SWP · PLUMB COLUMNS',14,22,T.sys,12);PB.label(ctx,PHN[ph],14,41,ph===3?T.omni:T.nvnText,17);
+    for(let i=0;i<4;i++){ctx.fillStyle=i===ph?T.sys:'rgba(65,230,255,.2)';ctx.fillRect(14+i*26,50,22,3)}
+  }
+});
+})();
 /* ================= item registry: every tunable thing, its parameters and defaults ================= */
 const R=(k,label,min,max,step,def)=>({k,label,min,max,step,def});
 const C=(k,label,def)=>({k,label,type:'color',def});
@@ -676,6 +1938,7 @@ const ITEMS=[
 ];
 function MACH(tint,plates,_){return[H('Machinery'),C('mach','Machinery tint',tint),...(plates?[R('plates','Buried plates',0,30,1,plates)]:[]),R('hexSeam','Hex plate seams',0,1,.02,.35),...REVEAL(.05,.5,.28,.72)]}
 function REVEAL(base,zoom,run,max){return[H('Reveal'),R('machBase','Always visible',0,.6,.01,base),R('machZoom','Zoom-out reveal',0,1,.01,zoom),R('machRun','Run-time reveal',0,1,.01,run),R('machMax','Reveal cap',.1,1,.01,max)]}
+{const ORDER=['wfx-bmr','wfx-slc','wfx-swp','wfx-nam','wfx-drn','wfx-clr','wfx-ovr','wfx-dab'],mods=MODULES.map(finishModule).sort((a,b)=>(ORDER.indexOf(a.key)+1||99)-(ORDER.indexOf(b.key)+1||99)),at=ITEMS.findIndex(i=>i.group==='Weapon effects');ITEMS.splice(at<0?ITEMS.length:at,0,...mods)}
 const BYKEY=Object.fromEntries(ITEMS.map(i=>[i.key,i]));
 const defaults=it=>it.sparse?{}:Object.fromEntries(it.params.filter(p=>p.k).map(p=>[p.k,p.def]));
 const RANKS=['Standard','Numeral','Innumeral','Prime'];
@@ -739,9 +2002,8 @@ const glowCache=new Map();
 function glowStamp(col){let c=glowCache.get(col);if(c)return c;c=mk(64,64);const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,rgba(col,.9));q.addColorStop(.35,rgba(col,.35));q.addColorStop(1,rgba(col,0));g.fillStyle=q;g.fillRect(0,0,64,64);glowCache.set(col,c);return c}
 function glow(g,x,y,r,col,a){if(a<=0||r<=0)return;const o=g.globalCompositeOperation,al=g.globalAlpha;g.globalCompositeOperation='lighter';g.globalAlpha=al*a;g.drawImage(glowStamp(col),x-r,y-r,r*2,r*2);g.globalCompositeOperation=o;g.globalAlpha=al}
 const hash=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
-function drawPlayer(g,x,y,s,alpha){g.save();g.globalAlpha=alpha==null?1:alpha;g.fillStyle='rgba(0,0,0,.42)';g.beginPath();g.ellipse(x,y+s*.15,s*.55,s*.2,0,0,TAU);g.fill();
-  const T=[x,y-s*1.9],L=[x-s*.55,y-s*.75],B=[x,y],Rr=[x+s*.55,y-s*.75];facet(g,[T,L,B],'#c9e8ef');facet(g,[T,Rr,B],'#8fc4d2');g.lineJoin='miter';facet(g,[T,L,B,Rr],null,'#ffffff',Math.max(.6,s*.1));
-  g.strokeStyle=P().sys;g.lineWidth=Math.max(.5,s*.07);g.beginPath();g.moveTo(T[0],T[1]);g.lineTo(B[0],B[1]);g.stroke();g.restore()}
+/* player: the game's Innate diamond (shared gamePlayer in c2-modules.js, ported from neon-art.js) */
+function drawPlayer(g,x,y,s,alpha){gamePlayer(g,x,y,s,performance.now()/1000,alpha==null?1:alpha)}
 function enemyVals(fam){return state.vals['enemy-'+fam]}
 function needle(g,x,y,dx,dy,len,lw){const c=P();g.lineCap='round';g.strokeStyle=c.danger;g.lineWidth=lw*1.6;g.beginPath();g.moveTo(x-dx*len,y-dy*len);g.lineTo(x,y);g.stroke();g.strokeStyle=c.dangerCore;g.lineWidth=lw*.6;g.beginPath();g.moveTo(x-dx*len*.6,y-dy*len*.6);g.lineTo(x,y);g.stroke();glow(g,x,y,len*.9,c.danger,.35)}
 function hexPath(g,x,y,r){g.beginPath();for(let i=0;i<6;i++){const a=i/6*TAU;i?g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r):g.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath()}
@@ -775,12 +2037,17 @@ function sceneStates(g,W,H,t){drawGround(g,W,H,view.terrain,state.vals['terrain-
     if(fam==='hierarch')hierLinks(g,x,y-r*p.size*p.height*.62,r*p.size*rankScale(rank),p,t,st.links);drawEnemy(g,fam,p,rank,x,y,r,Math.max(1,r*.16),t,Object.assign({t},st));label(g,String(lab(k)),x,y0+rh-8,'#8d99a6',10,'center')}})}
 /* ---------- FX scene ---------- */
 const fxTargets=[[210,-60],[250,20],[300,-20],[340,55],[280,80],[230,-110],[360,-70],[320,120]];
-function sceneFX(g,W,H,t,it){const p=state.vals[it.key],z=view.zoom*1.25,cx=150,cy=0;
+/* LAST VERSION scenes (current game effects that have a new pick): same stage as the picks so the two compare 1:1 —
+   the proposal book's neutral iso grid, the player at the centre and a slow swarm pathing toward the player. */
+const lastSwarm=new Map();
+function lastStage(G,W,H,t,key){const o={w:W,h:H,dpr:1};PB.ground(G,o);let s=lastSwarm.get(key);if(!s){s={sw:new PB.Swarm(1100,{radius:300,inner:60,speed:9,seed:11}),t};lastSwarm.set(key,s)}
+  const dt=Math.min(.05,Math.max(0,t-s.t));s.t=t;s.sw.update(dt,0,0);if(s.sw.count<300)s.sw.reset();s.sw.draw(G,PB.cam(o,H/700),{cap:1100})}
+function sceneFX(g,W,H,t,it){const p=state.vals[it.key],last=!!PICK_OF[it.key],z=last?H/700*1.25:view.zoom*1.25,cx=last?0:150,cy=0;
   const buf=it.fx==='ovr'?offscreen(W,H):null,G=buf?buf.getContext('2d'):g;if(buf){G.setTransform(1,0,0,1,0,0);G.clearRect(0,0,W,H)}
-  drawGround(G,W,H,view.terrain,state.vals['terrain-'+view.terrain],z,view.time,cx,cy,{edge:false,dim:.25});
+  if(last)lastStage(G,W,H,t,it.key);else drawGround(G,W,H,view.terrain,state.vals['terrain-'+view.terrain],z,view.time,cx,cy,{edge:false,dim:.25});
   worldBegin(G,W,H,z,cx,cy);
   const FX=FXDRAW[it.fx];const mods=FX.targets?FX.targets(t,p):null;const sp=enemyVals('shiver');
-  fxTargets.forEach((q,i)=>{const m=mods&&mods[i];if(m&&m.hide)return;const x=m?m.x:q[0],y=m?m.y:q[1];G.save();G.translate(x,y);G.scale(1/z,1/z);drawCrowd(G,'shiver',0,0,0,5.5*z,t,{});G.restore()});
+  fxTargets.forEach((q,i)=>{const m=mods&&mods[i];if(m&&m.hide)return;const x=m?m.x:q[0],y=m?m.y:q[1];G.save();G.translate(x,y);G.scale(1/z,1/z);if(last){const r=Math.max(5,10*z*.8);G.drawImage(PB.probe('shiver',0,14),-r,-r*1.2,r*2,r*2)}else drawCrowd(G,'shiver',0,0,0,5.5*z,t,{});G.restore()});
   const pl=FX.player?FX.player(t,p):[0,0];if(!FX.noPlayer)drawPlayer(G,pl[0],pl[1],9);
   if(it.fx==='chrono'){G.restore();chronoComposite(G,W,H,t,p);worldBegin(G,W,H,z,cx,cy)}if(!buf)FX.draw(G,t,p,z);G.restore();
   if(buf){ovrComposite(g,buf,W,H,t,p,z,cx,cy)}}
@@ -1068,7 +2335,7 @@ function swpmInset(g,t,p,z,M){const c=P(),m=g.getTransform(),dpr=m.a/z,s=5,w=210
   const xb=x0+w*.73;g.translate(xb,yA);g.scale(s/2,s/2);swpmDraw(g,M,p,0,0,hash(Math.floor(t*24)),false);g.restore();g.restore()}
 /* ================= state, UI, checks, shared save ================= */
 const state={vals:{},saved:{},approved:{},ver:0,cur:'enemy-shiver',db:null,dbReady:false,lastBake:null,lastMach:0};
-const view={terrain:'lunar',zoom:1,time:240,count:160,cvd:'',tier:1,nvn:0,shield:0,links:4,camX:0,camY:-900};
+const view={version:'pick',terrain:'lunar',zoom:1,time:240,count:160,cvd:'',tier:1,nvn:0,shield:0,links:4,camX:0,camY:-900};
 const $=id=>document.getElementById(id);
 const LS={get(k){try{return localStorage.getItem('nmbt-'+k)}catch(e){return null}},set(k,v){try{localStorage.setItem('nmbt-'+k,v)}catch(e){}}};
 for(const it of ITEMS)state.vals[it.key]=defaults(it);
@@ -1086,13 +2353,13 @@ function buildNav(){const nav=$('nav-items');const secs={};for(const it of ITEMS
   for(const[sec,groups]of Object.entries(secs)){const sd=document.createElement('details');sd.className='sec';sd.open=open[sec]!==false;sd.dataset.sec=sec;
     sd.innerHTML=`<summary>${sec}<em class="st" hidden></em></summary>`;sd.addEventListener('toggle',()=>{open[sec]=sd.open;LS.set('open',JSON.stringify(open))});
     for(const[name,list]of Object.entries(groups)){const gd=document.createElement('div');gd.className='group';if(name!==sec)gd.innerHTML=`<div class="cap">${name}</div>`;
-      for(const it of list){const b=document.createElement('button');b.className='item';b.id='nav-'+it.key;b.dataset.key=it.key;b.dataset.q=(it.name+' '+it.group+' '+it.key+' '+(it.sparse?it.params.filter(p=>p.k).map(p=>p.k+' '+p.label).join(' '):'')).toLowerCase();
-        b.innerHTML=`<i class="sw"></i><span>${it.name}</span><em class="st" hidden></em>`;b.onclick=()=>select(it.key);gd.appendChild(b)}sd.appendChild(gd)}nav.appendChild(sd)}
+      for(const it of list){if(PICK_OF[it.key])continue;const b=document.createElement('button');b.className='item';b.id='nav-'+it.key;b.dataset.key=it.key;b.dataset.q=(it.name+' '+it.group+' '+it.key+' '+(it.sparse?it.params.filter(p=>p.k).map(p=>p.k+' '+p.label).join(' '):'')).toLowerCase();
+        b.innerHTML=`<i class="sw"></i><span>${it.name}</span><em class="st" hidden></em>`;b.onclick=()=>select(VERSION_PAIRS[it.key]&&view.version==='game'?VERSION_PAIRS[it.key]:it.key);gd.appendChild(b)}sd.appendChild(gd)}nav.appendChild(sd)}
   $('nav-q').addEventListener('input',()=>{const q=$('nav-q').value.trim().toLowerCase();for(const b of nav.querySelectorAll('.item'))b.hidden=!!q&&!b.dataset.q.includes(q);
     for(const g of nav.querySelectorAll('.group'))g.hidden=![...g.querySelectorAll('.item')].some(b=>!b.hidden);for(const d of nav.querySelectorAll('details.sec')){const any=[...d.querySelectorAll('.item')].some(b=>!b.hidden);d.hidden=!any;if(q&&any)d.open=true}
     omniParamFilter(q)})}
-function refreshNav(){for(const it of ITEMS){const b=$('nav-'+it.key);if(!b)continue;b.setAttribute('aria-current',it.key===state.cur?'true':'false');const sw=b.querySelector('.sw'),st=b.querySelector('.st');
-  const v=state.vals[it.key];sw.style.color=it.sparse?({game:'#9aa6b3',theme:LOCKED.sys,screen:LOCKED.sys,sfx:LOCKED.amber}[it.kind]):it.kind==='states'?LOCKED.nvn:it.kind==='enemy'?P()[v.role]:it.kind==='fx'?LOCKED.sys:it.kind==='terrain'?v.high:it.kind==='palette'?P().bone:'#9aa6b3';
+function refreshNav(){for(const it of ITEMS){const b=$('nav-'+it.key);if(!b)continue;b.setAttribute('aria-current',it.key===state.cur||PICK_OF[state.cur]===it.key?'true':'false');const sw=b.querySelector('.sw'),st=b.querySelector('.st');
+  const v=state.vals[it.key];sw.style.color=it.sparse?({game:'#9aa6b3',theme:LOCKED.sys,screen:LOCKED.sys,sfx:LOCKED.amber}[it.kind]):it.kind==='states'?LOCKED.nvn:it.kind==='enemy'?P()[v.role]:it.kind==='fx'||it.kind==='module'?(it.swatch||LOCKED.sys):it.kind==='terrain'?v.high:it.kind==='palette'?P().bone:'#9aa6b3';
   if(it.kind==='combat'){st.hidden=true;continue}const d=isDirty(it.key),ap=state.approved[it.key];st.hidden=!(d||ap);st.className='st'+(d?' dirty':ap?' ap':'');st.textContent=d?'Edited':ap?'v'+ap+' ✓':''}
   for(const sd of document.querySelectorAll('details.sec')){const n=[...sd.querySelectorAll('.item')].filter(b=>isDirty(b.dataset.key)).length,st=sd.querySelector('summary .st');st.hidden=!n;st.className='st dirty';st.textContent=n+' edited'}}
 
@@ -1106,9 +2373,13 @@ function buildParams(){const it=BYKEY[state.cur],box=$('params');box.innerHTML='
     if(p.type==='color')row.innerHTML=`<label for="${id}">${p.label}</label><input type="color" id="${id}" value="${v[p.k]}"><output>${v[p.k].slice(1)}</output>`;
     else if(p.type==='select')row.innerHTML=`<label for="${id}">${p.label}</label><select id="${id}">${p.opts.map(([a,b])=>`<option value="${a}"${a===v[p.k]?' selected':''}>${b}</option>`).join('')}</select><output></output>`;
     else row.innerHTML=`<label for="${id}">${p.label}</label><input type="range" id="${id}" min="${p.min}" max="${p.max}" step="${p.step}" value="${v[p.k]}"><output>${fmt(v[p.k],p.step)}</output>`;
-    const inp=row.querySelector('input,select'),out=row.querySelector('output');
-    inp.addEventListener('input',()=>{const val=p.type==='color'||p.type==='select'?inp.value:parseFloat(inp.value);v[p.k]=val;if(p.type==='color')out.textContent=val.slice(1);else if(!p.type)out.textContent=fmt(val,p.step);row.classList.toggle('changed',!same(val,base[p.k]));changed(it)});
-    box.appendChild(row)}}
+    const inp=row.querySelector('input,select'),out=row.querySelector('output'),dflt=p.def;
+    const undo=document.createElement('button');undo.type='button';undo.className='undo';undo.title='Reset '+p.label+' to default';undo.setAttribute('aria-label',undo.title);undo.textContent='\u21BA';row.appendChild(undo);
+    const sync=()=>{undo.disabled=same(v[p.k],dflt)};
+    const show=val=>{if(p.type==='color')out.textContent=val.slice(1);else if(!p.type)out.textContent=fmt(val,p.step);row.classList.toggle('changed',!same(val,base[p.k]));sync()};
+    inp.addEventListener('input',()=>{const val=p.type==='color'||p.type==='select'?inp.value:parseFloat(inp.value);v[p.k]=val;show(val);changed(it)});
+    undo.addEventListener('click',()=>{v[p.k]=dflt;inp.value=dflt;show(dflt);changed(it)});
+    sync();box.appendChild(row)}}
 const fmt=(v,s)=>s>=1?String(Math.round(v)):s>=.1?v.toFixed(1):v.toFixed(2);
 let checkTimer=0;
 function changed(it){if(it.sparse)omniChanged(it);if(it.kind==='palette')applyPalette();if(it.kind==='enemy'||it.kind==='palette'||it.kind==='states')state.ver++;refreshNav();clearTimeout(checkTimer);checkTimer=setTimeout(renderChecks,180)}
@@ -1128,7 +2399,7 @@ function renderChecks(){const it=BYKEY[state.cur],el=$('checks'),c=P(),out=[];
   if(it.kind==='enemy'){const v=state.vals[it.key],rim=hexRgb(c[v.role]);for(const k of TERRS){const{m,hi}=groundOf(k),rr=ratio(rim,hi),hr=ratio(hull,m);out.push(chk(rr>=4.5&&hr>=1.8?'pass':rr>=3&&hr>=1.5?'warn':'fail',`${TNAME[k]}: rim vs bright ground · hull vs ground`,`${rr.toFixed(1)} · ${hr.toFixed(1)}`))}
     const w=Math.min(...TERRS.map(k=>ratio(rim,groundOf(k).hi)));out.push(chk(grade(v.rim*1.5,1.25,1),'Rim line at close zoom (px; style §4 asks 1.5)',(v.rim*1.5).toFixed(2)));
     out.push(chk('pass','Sensors use the danger colour (locked)','—'));if(it.fam==='hierarch')out.push(chk(grade(v.linkAlpha,.35,.2),'Links readable enough to aim NAM at',v.linkAlpha.toFixed(2)))}
-  if(it.kind==='fx'){const v=state.vals[it.key],sy=hexRgb(LOCKED.sys),w=Math.min(dE(sy,D),dE(sy,D,'protan'),dE(sy,D,'deutan'));out.push(chk(grade(w,45,35),'Friendly cyan vs danger, worst vision (ΔE)',w.toFixed(0)));
+  if(it.kind==='fx'||it.kind==='module'){const v=state.vals[it.key],sy=hexRgb(LOCKED.sys),w=Math.min(dE(sy,D),dE(sy,D,'protan'),dE(sy,D,'deutan'));out.push(chk(grade(w,45,35),'Friendly cyan vs danger, worst vision (ΔE)',w.toFixed(0)));
     if(it.fx==='drn'){const lc=hexRgb(mixHex(LOCKED.sys,LOCKED.nvn,v.linkHue)),wv=Math.min(dE(lc,vio),dE(lc,vio,'protan'),dE(lc,vio,'deutan'));out.push(chk(grade(wv,30,18),'Barrier link vs violet enemy rim, worst vision (ΔE)',wv.toFixed(0)));const wd=Math.min(dE(lc,D),dE(lc,D,'protan'),dE(lc,D,'deutan'));out.push(chk(grade(wd,45,35),'Barrier link vs danger (ΔE)',wd.toFixed(0)))}
     const add={chrono:2,bmr:v.glow*20,clr:v.glow*10,swp:v.glow*v.missiles,drn:v.glow*v.drones*2,nam:v.glow*6,ovr:3,slc:v.glow*3,dsh:0,swpm:v.glow*Math.min(120,state.vals['fx-swp'].missiles)}[it.fx]||0;if(it.fx==='swpm'){out.push(chk(grade(v.len,8,6),'Body length at 1× zoom (px; readable silhouette)',v.len.toFixed(1)));out.push(chk('pass','Pre-baked stamps: 2 drawImage per missile, no per-frame paths','2'));const hb=hexRgb('#c9d6de');out.push(chk(grade(dE(hb,D),45,35),'Hull vs danger (never reads as red)',dE(hb,D).toFixed(0)))}if(it.fx==='chrono')out.push(chk(grade(v.desat,.6,.8,false),'World stays readable while aiming (desaturation)',v.desat.toFixed(2)));out.push(chk(grade(add,24,48,false),'Additive glow stamps per frame (rough budget)',Math.round(add)));
     if(it.fx==='ovr')out.push(chk('warn','Canvas approximation. The game uses one WebGL pass (art-style §9a); match the feel, not the pixels','—'))}
@@ -1149,11 +2420,16 @@ function renderChecks(){const it=BYKEY[state.cur],el=$('checks'),c=P(),out=[];
 
 /* ---------- selection and view controls ---------- */
 function select(key){state.cur=key;LS.set('cur',key);const it=BYKEY[key];$('title').textContent=it.name;$('role').textContent=it.role;
-  $('c-terrain').hidden=!(it.kind==='enemy'||it.kind==='fx'||it.kind==='combat'||it.kind==='palette'||it.kind==='states');document.querySelectorAll('.st-ctl').forEach(e=>e.hidden=!(it.kind==='enemy'));$('c-zoom').hidden=!(it.kind==='terrain'||it.kind==='fx'||it.kind==='combat');$('c-time').hidden=!(it.kind==='terrain'||it.kind==='combat'||it.kind==='enemy');$('c-count').hidden=it.kind!=='combat';
+  $('c-terrain').hidden=!!PICK_OF[key]||!(it.kind==='enemy'||it.kind==='fx'||it.kind==='combat'||it.kind==='palette'||it.kind==='states');document.querySelectorAll('.st-ctl').forEach(e=>e.hidden=!(it.kind==='enemy'));$('c-zoom').hidden=!!PICK_OF[key]||!(it.kind==='terrain'||it.kind==='fx'||it.kind==='combat');$('c-time').hidden=!(it.kind==='terrain'||it.kind==='combat'||it.kind==='enemy');$('c-count').hidden=it.kind!=='combat';
   if(it.kind==='terrain'&&view.terrain!==it.biome){}
   $('hint').textContent={enemy:'Ranks: Standard · Numeral · Innumeral · Prime. Bottom: true game size at three zooms.',fx:'Loops automatically. Ground is dimmed 25% so effects read.',terrain:'Drag to pan. Zoom out and move run time to see the machinery surface. Map shows the whole arena.',palette:'Palette changes apply to every enemy.',combat:'Everything together. Aggression, NVN and shields rise with run time. Change ground, zoom, run time and crowd size above.',states:'Rows: rank, aggression tier, external NVN and shield, Hierarch links. Values apply to every family.'}[it.kind]||'';
+  {const pair=VERSION_PAIRS[key]||PICK_OF[key];$('c-ver').hidden=!pair;if(pair){const isGame=!!PICK_OF[key];view.version=isGame?'game':'pick';document.querySelectorAll('#c-ver button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.v==='game')===isGame)))}}
+  if(PICK_OF[key])$('hint').textContent='Last version: the effect as it is in the game now. Press V to compare with Current.';else if(VERSION_PAIRS[key])$('hint').textContent='Current: the new pick. Press V to compare with the last version.';
   omniSelect(it);buildParams();refreshNav();renderChecks();loadHistory()}
-function bindView(){const tsel=$('v-terrain');TERRS.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=TNAME[k];tsel.appendChild(o)});
+function swapVersion(v){const k=state.cur,pick=PICK_OF[k]||k,game=VERSION_PAIRS[pick];if(!game)return;const want=v||(view.version==='game'?'pick':'game');if((want==='game')!==!!PICK_OF[k])select(want==='game'?game:pick)}
+function bindView(){document.querySelectorAll('#c-ver button').forEach(b=>b.onclick=()=>swapVersion(b.dataset.v));
+  addEventListener('keydown',e=>{if((e.key==='v'||e.key==='V')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement&&document.activeElement.tagName||''))swapVersion()});
+const tsel=$('v-terrain');TERRS.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=TNAME[k];tsel.appendChild(o)});
   [['v-tier','tier',1],['v-nvn','nvn',100],['v-shield','shield',100],['v-links','links',1]].forEach(([id,k,sc])=>$(id).value=Math.round(view[k]*sc));
   const saved=LS.get('view');if(saved)try{Object.assign(view,JSON.parse(saved))}catch(e){}
   tsel.value=view.terrain;$('v-tier').value=view.tier;$('v-nvn').value=Math.round(view.nvn*100);$('v-shield').value=Math.round(view.shield*100);$('v-links').value=view.links;$('v-zoom').value=view.zoom;$('v-time').value=view.time;$('v-count').value=view.count;$('v-cvd').value=view.cvd;
@@ -1202,7 +2478,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=window.__T!=null?window.__T:reduced?2.2:now/1000;const it=BYKEY[state.cur],t0=performance.now();
   g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.filter='none';
   if(it.sparse){requestAnimationFrame(frame);return}
-  try{if(it.kind==='enemy'||it.kind==='palette')sceneEnemy(g,W,Hh,t,it.kind==='palette'?BYKEY['enemy-shiver']:it);else if(it.kind==='fx')sceneFX(g,W,Hh,t,it);else if(it.kind==='states')sceneStates(g,W,Hh,t);else if(it.kind==='terrain'){const r=sceneTerrain(g,W,Hh,t,it);$('perf').dataset.mach=r.mach.toFixed(2)}else sceneCombat(g,W,Hh,t,dt)}
+  try{if(it.kind==='enemy'||it.kind==='palette')sceneEnemy(g,W,Hh,t,it.kind==='palette'?BYKEY['enemy-shiver']:it);else if(it.kind==='fx')sceneFX(g,W,Hh,t,it);else if(it.kind==='module')sceneModule(g,W,Hh,t,it,state.vals[it.key],dt);else if(it.kind==='states')sceneStates(g,W,Hh,t);else if(it.kind==='terrain'){const r=sceneTerrain(g,W,Hh,t,it);$('perf').dataset.mach=r.mach.toFixed(2)}else sceneCombat(g,W,Hh,t,dt)}
   catch(e){g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#000';g.fillRect(0,0,W,Hh);label(g,'Render error: '+e.message,16,30,'#ff8a6a',13);console.error(e)}
   if(it.kind==='palette'){g.setTransform(dpr,0,0,dpr,0,0);paletteRow(g,W,Hh,t)}
   acc+=performance.now()-t0;frames++;if(frames>=20){const ms=acc/frames,ex=it.kind==='terrain'?` · machinery ${Math.round(+$('perf').dataset.mach*100)}%`:'';$('perf').textContent=`draw ${ms.toFixed(1)} ms${ex}`;acc=0;frames=0}
@@ -1220,9 +2496,11 @@ function setPath(o,p,v){for(let i=0;i<p.length-1;i++){if(o==null)return false;o=
 const effVal=(it,k)=>{const v=state.vals[it.key];return v&&k in v?v[k]:it.base[k]};
 const usesFrame=it=>it.kind==='game'||it.kind==='theme'||it.kind==='screen';
 const gev=s=>{try{return OMNI.win.eval(s)}catch(e){return undefined}};
+// GAME is a top-level const in catalog.js: it lives in the frame's script scope, not on its window object.
+const gameObj=w=>{try{return w.eval('typeof GAME=="object"?GAME:null')}catch(e){return null}};
 
 /* ---------- applying values: live game frame, and the page's own SFX engine ---------- */
-OMNI.onCatalog=win=>{for(const it of ITEMS){if(!it.sparse)continue;for(const[k,v]of Object.entries(state.vals[it.key]||{}))if(k.startsWith('GAME.'))setPath(win.GAME,pathOf(k),v)}};
+OMNI.onCatalog=win=>{const G=gameObj(win);if(!G)return;for(const it of ITEMS){if(!it.sparse)continue;for(const[k,v]of Object.entries(state.vals[it.key]||{}))if(k.startsWith('GAME.'))setPath(G,pathOf(k),v)}};
 function sheetFile(sh){return sh.href?decodeURIComponent(sh.href.split('?')[0].split('/').pop()):'index.html'}
 function walkRules(rules,fn,W){for(const r of rules){if(r.cssRules&&!r.selectorText){if(r.media&&W&&!W.matchMedia(r.media.mediaText||'all').matches)continue;walkRules(r.cssRules,fn,W)}else if(r.style)fn(r)}}
 function cssKey(k){const a=k.split('|');return{file:a[1],sel:a.slice(2,-1).join('|'),prop:a[a.length-1]}}
@@ -1235,7 +2513,7 @@ function textNode(k){const a=k.split('|'),idx=+a.pop(),sel=a.slice(1).join('|');
 function applyText(k,val){const n=OMNI.win&&textNode(k);if(!n){OMNI.missing.add(k);return}OMNI.missing.delete(k);if(!(k in OMNI.textBase))OMNI.textBase[k]=n.nodeValue;n.nodeValue=val&&val.to!=null?val.to:OMNI.textBase[k]}
 function gameSfxDef(){return OMNI.loaded?gev('typeof SFX_DEF==="object"?SFX_DEF:null'):null}
 function applyKey(it,k,val){
-  if(k.startsWith('GAME.')){const p=pathOf(k);if(OMNI.loaded&&OMNI.win.GAME){if(setPath(OMNI.win.GAME,p,val))OMNI.missing.delete(k);else OMNI.missing.add(k)}
+  if(k.startsWith('GAME.')){const p=pathOf(k);const G=OMNI.loaded&&gameObj(OMNI.win);if(G){if(setPath(G,p,val))OMNI.missing.delete(k);else OMNI.missing.add(k)}
     if(p[0]==='sfx'){setPath(SFXE.GAME,p,val);if(p[1]==='trim'&&OMNI.ctx)try{SFXE.sfxEffectsVolume(.8)}catch(e){}}}
   else if(k.startsWith('SFX_DEF.')){const p=pathOf(k);setPath(SFXE.SFX_DEF,p,val);const d=gameSfxDef();if(d)setPath(d,p,val)}
   else if(!OMNI.loaded)return;else if(k.startsWith('css|'))applyCss(it,k,val);else if(k.startsWith('text|'))applyText(k,val)}
@@ -1247,19 +2525,21 @@ function applyAllText(){if(!OMNI.loaded)return;for(const it of ITEMS)if(it.kind=
 /* ---------- the live game frame ---------- */
 function ensureFrame(){if(OMNI.frame)return;const f=document.createElement('iframe');f.id='gf';f.title='Live game';f.src='game/index.html';f.setAttribute('allow','autoplay');
   f.addEventListener('load',async()=>{OMNI.win=f.contentWindow;OMNI.cssBase={};OMNI.textBase={};OMNI.missing.clear();for(const k in OMNI.applied)OMNI.applied[k]=new Set();
-    OMNI.loaded=true;await wait(250);omniApplyAll();if(OMNI.inspect)inspectAttach();$('gf-status').textContent='';const next=OMNI.pending||OMNI.screen;OMNI.pending=null;goScreen(next);renderChecks()});
+    await wait(250);OMNI.loaded=true;omniApplyAll();if(OMNI.inspect)inspectAttach();$('gf-status').textContent='';const next=OMNI.pending||OMNI.screen;OMNI.pending=null;goScreen(next);renderChecks()});
   $('stage').appendChild(f);OMNI.frame=f;layoutFrame()}
 function reloadGame(next){if(!OMNI.frame)return ensureFrame();OMNI.loaded=false;OMNI.pending=next||OMNI.screen;OMNI.sel=null;$('gf-status').textContent='Loading the game…';try{OMNI.frame.contentWindow.location.reload()}catch(e){OMNI.frame.src='game/index.html'}}
 function layoutFrame(){const f=OMNI.frame;if(!f)return;const r=$('stage').getBoundingClientRect();if(OMNI.size==='stage'){Object.assign(f.style,{width:'100%',height:'100%',transform:'none',left:'0',top:'0'});return}
   const[w,h]=OMNI.size.split('x').map(Number),s=Math.min(r.width/w,r.height/h);Object.assign(f.style,{width:w+'px',height:h+'px',transform:`scale(${s})`,left:((r.width-w*s)/2)+'px',top:((r.height-h*s)/2)+'px'})}
 new ResizeObserver(()=>layoutFrame()).observe($('stage'));
-async function goScreen(id){OMNI.screen=id;LS.set('screen',id);$('v-screen').value=id;if(!OMNI.loaded){OMNI.pending=id;return}
+async function goScreen(id){OMNI.screen=id;LS.set('screen',id);$('v-screen').value=id;const tok=OMNI.nav=(OMNI.nav||0)+1;if(!OMNI.loaded){OMNI.pending=id;return}
   const W=OMNI.win,click=i=>{const b=W.document.getElementById(i);if(b)b.click()};
   if(gev('state')!=='menu')return reloadGame(id);
   for(const b of['skills-back','history-back','settings-back']){const e=W.document.getElementById(b);if(e&&e.offsetParent)e.click()}
   if(id==='skills')click('open-skills');else if(id==='history')click('open-history');else if(id==='settings')click('open-settings');
-  else if(id!=='menu'){gev('start()');await wait(900);if(id==='pause'||id==='end'){W.dispatchEvent(new W.KeyboardEvent('keydown',{code:'Escape',key:'Escape',bubbles:true}));await wait(400);if(id==='end')click('retire')}
-    if(id==='draft')gev('typeof levelUp==="function"&&levelUp()')}
+  else if(id!=='menu'){gev('start();drop=0');await wait(700); // drop=0 skips the landing intro so the screen opens at once
+    if(tok!==OMNI.nav)return; // a newer screen request took over
+    if(id==='pause'||id==='end'){gev('togglePause()');await wait(300);if(id==='end')click('retire')}
+    if(id==='draft')gev('xp=Math.max(xp,need);openBank()')}
   setTimeout(applyAllText,400);setTimeout(applyAllText,1500)}
 
 /* ---------- inspector: click an element in the game to tune it ---------- */
@@ -1346,7 +2626,7 @@ function omniParamFilter(q){OMNI.navq=q;if(BYKEY[state.cur].sparse)filterRows()}
 /* ---------- selection: which stage shows ---------- */
 const frameHint=()=>'Live game. Click inside to play (` is the dev pause). Values apply at once; press Restart game for values read only at load.';
 function omniSelect(it){const fr=usesFrame(it),sx=it.kind==='sfx';$('cv').hidden=!!it.sparse;document.querySelectorAll('.omni-ctl').forEach(e=>e.hidden=!fr);$('c-inspect').hidden=!(it.kind==='screen'||it.kind==='theme');
-  if(fr){ensureFrame();OMNI.frame.hidden=false;if(it.screen&&it.screen!==OMNI.screen)goScreen(it.screen);$('hint').textContent=OMNI.inspect?'Inspect is on: click any element in the game to tune it.':frameHint()}else if(OMNI.frame){OMNI.frame.hidden=true;if(OMNI.inspect)setInspect(false)}
+  if(fr){ensureFrame();OMNI.frame.hidden=false;if(it.screen&&it.screen!==OMNI.screen)goScreen(it.screen);$('hint').textContent=OMNI.inspect?'Inspect is on: click any element in the game to tune it.':frameHint()}else if(OMNI.frame){if(!OMNI.frame.hidden&&OMNI.loaded&&gev('state')==='play')gev('togglePause()');OMNI.frame.hidden=true;if(OMNI.inspect)setInspect(false)} // a hidden run pauses (no sound, no CPU)
   $('s-el').hidden=!(it.kind==='screen'||it.kind==='theme');renderElement();
   $('sfxpad').hidden=!sx;if(sx){buildPad(it);$('hint').textContent='Sounds play with the game\'s own SFX engine and the values in the panel.'}
   $('perf').textContent='';$('note-claude').value=(OMNI.notes[it.key]||{}).note||''}

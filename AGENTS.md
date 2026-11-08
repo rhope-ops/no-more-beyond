@@ -84,8 +84,7 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 - Deploy = republish the game artifact; only Claude can (`.claude/skills/deploy/SKILL.md`).
 
 ## Current task
-**2026-11-08 (Claude Code):** v59 deployed (artifact version 27): NVN drop on every ordinary kill (D29), start 0 NVN (T51), DRN OVR fix (T50). Tyler answered 41 questions (design.md "[APPROVED — Tyler, Nov 7]" lines; master-plan T50–T53).
-Waiting on Tyler: v59 playtest (T33/T38: D28 HP 1.76, NAM ≈ 150 kills early); D43 per-node feedback on Node Previewer v7 (94 PLACEHOLDER nodes), which blocks T30 (T30a on `cc/t30a-field-data` must be rebuilt on the approved nodes; T30a + T30b deploy together).
-Next ready: T07 (CLAUDE: merge main into `gpt/T07-atlas-mipmaps`, checks + bench pairs, merge if PASS); then WORKER rows T40 (SLC arrival), T42 (CLR), T43 (BMR fan), T44 (SWP counters), T45 (aim controls), one worker at a time.
-Flag: D26f ×1.0 puts the first capstone at ~6 runs vs the D27 target 8–12; settle at the T30a rebuild.
-Music (claude.ai, Nov 8): Redshift, Accretion, Lightcone removed. Drafts on the Music Desk, none in a rotation: r2 of Magnetar, Roche Limit, Parallax, Penumbra, Barycenter; r1+r2 A/B of Quasar, Syzygy, Ergosphere (`tools/music/claude_fusion.py`). Syzygy = Tyler's favourite, likely boss music (why it works: docs/music/claude-tracks.md). Waiting on his Desk notes.
+**2026-11-08 (Claude Code, `claude/zealous-bohr-2vlaj3`):** Visual Tuner became the **NMB Omniversal Tuner** (same URL and db): Visuals + Sound effects + Game values (every GAME branch) + Menus & screens (live game copy, inspector, theme vars, menu text); snapshots with A/B and a diff table; per-item notes. Music stays on the Music Desk (Tyler). Build `tools/build_tuner.py` (`--test`), export `tools/sync_tuner.py`, skill `sync-tuner` (replaces sync-visuals).
+Tuner source now includes the weapon pick modules from `claude/proposal-book` (live Tuner was built from it; only `previews/tuner/*` + `docs/proposals/tuner-modules.md` taken). When proposal-book merges: keep this branch's `previews/tuner/*`, drop its `build.sh` and `visual-tuner.html`.
+Earlier today (v59, artifact v27) and its open items: see `docs/handoff-history.md` "Nov 8 Current task". Waiting on Tyler: v59 playtest, D43 Node Previewer notes, Desk notes on the Nov 8 drafts. Next ready: T07, then WORKER rows T40–T45.
+Option for Tyler: drop the Music Desk SFX tab and its 50 `s/` files (frees 50 of 511 files for music).

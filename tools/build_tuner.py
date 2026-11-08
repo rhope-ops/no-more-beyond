@@ -6,7 +6,7 @@
   python3 tools/build_tuner.py --check         # exit 1 if previews/omniversal-tuner.html is stale
   python3 tools/build_tuner.py --test [--shots DIR]   # build, serve the publish set on a free port, load it headless
 
-The page is assembled from previews/tuner/ (a-shell.html + the JS parts in name order). The build embeds, as data:
+The page is assembled from previews/tuner/ (a-shell.html + the JS parts: b, c, w-*, d, e, f, h, each in name order). The build embeds, as data:
   - GAME as catalog.js leaves it (node evaluates catalog.js): the defaults of every "Game values" item;
   - SFX_DEF from system-sfx.js: the defaults of every "Sound effects" item;
   - every CSS custom property declared on :root in the game's stylesheets and index.html: the "Theme" item;
@@ -73,7 +73,8 @@ def build(out):
               "var GAME={sfx:JSON.parse(JSON.stringify(OMNI_DATA.game.sfx))};GAME.sfx.base='game/audio/sfx/';GAME.sfx.ui=false;\n"
               + sfx_src +
               "\nreturn{GAME,SFX_DEF,sfx,sfxStop,sfxInit,sfxEffectsVolume,sfxBuffers,sfxVoices,get loading(){return sfxLoading},setCtx(c){audioCtx=c}};})();\n")
-    parts = sorted(p for p in SRC.glob('*.js') if p.name[0] in 'bcdefghij' and p.name != 'omni-hook.js')
+    order = 'bcwdefgh'  # core, terrain, modules, weapon pick modules (w-*), items, scenes, app, omni runtime
+    parts = sorted((p for p in SRC.glob('*.js') if p.name[0] in order and p.name != 'omni-hook.js'), key=lambda p: (order.index(p.name[0]), p.name))
     shell = (SRC / 'a-shell.html').read_text(encoding='utf-8')
     page = (shell + '<script>\nconst OMNI_DATA=' + json.dumps(data, separators=(',', ':')) + ';\n' + engine
             + ''.join(p.read_text(encoding='utf-8') for p in parts) + '</script>\n')
@@ -106,7 +107,11 @@ def test(out, shots):
     from browser import launch
     from playwright.sync_api import sync_playwright
     site = Path(tempfile.mkdtemp(prefix='omni-site-'))
-    shutil.copy(out / 'index.html', site / 'index.html')
+    # claude.ai wraps the page in this skeleton (charset, viewport, [hidden] rule); serve it the same way
+    skel = ('<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">'
+            '<style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}'
+            'img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n')
+    (site / 'index.html').write_text(skel + (out / 'index.html').read_text(encoding='utf-8') + '\n</body></html>', encoding='utf-8')
     for pub, src in json.loads((out / 'files.json').read_text()).items():
         (site / pub).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(ROOT / src, site / pub)
@@ -170,9 +175,13 @@ def steps(pg, port, shot, notes, errors):
         for sid in ['menu', 'skills', 'history', 'settings', 'hud', 'pause', 'end', 'draft']:
             pg.evaluate(f"()=>select('ui-{sid}')"); pg.wait_for_timeout(500)
             wait_loaded(pg); pg.wait_for_timeout(2200)
-            note(f"{sid}: state={pg.evaluate('()=>OMNI.win.eval(`state`)')}")
+            st = pg.evaluate('()=>OMNI.win.eval(`state`)')
+            note(f'{sid}: state={st}')
+            want = {'pause': 'pause', 'draft': 'upgrade', 'hud': 'play', 'menu': 'menu'}.get(sid)
+            if want and st != want:
+                errors.append(f'screen {sid} did not open (state {st})')
             shot(pg, f'3-screen-{sid}')
-        pg.evaluate("()=>select('ui-theme')"); pg.wait_for_timeout(2500)
+        pg.evaluate("()=>select('ui-theme')"); pg.wait_for_timeout(500); wait_loaded(pg); pg.wait_for_timeout(1500)
         css = pg.evaluate("""()=>{const it=BYKEY['ui-theme'],p=it.params.find(q=>q.k&&q.k.includes('--mn-sys'));if(!p)return 'no --mn-sys';state.vals[it.key][p.k]='#ff00ff';changed(it);
             return OMNI.win.getComputedStyle(OMNI.win.document.documentElement).getPropertyValue('--mn-sys').trim()}""")
         note(f'theme --mn-sys -> {css}')
@@ -180,7 +189,7 @@ def steps(pg, port, shot, notes, errors):
             errors.append('theme edit did not reach the live game: ' + css)
         shot(pg, '4-theme')
         pg.evaluate("()=>{const it=BYKEY['ui-theme'];state.vals[it.key]={};changed(it)}")
-        pg.evaluate("()=>{select('ui-menu');setInspect(true)}"); pg.wait_for_timeout(2500)
+        pg.evaluate("()=>{select('ui-menu');setInspect(true)}"); pg.wait_for_timeout(500); wait_loaded(pg); pg.wait_for_timeout(1500)
         el = pg.evaluate("()=>{const e=OMNI.win.document.querySelector('#start');pickElement(e);return document.getElementById('el-body').querySelectorAll('.row').length}")
         note(f'inspector rows for #start: {el}')
         shot(pg, '5-inspect')

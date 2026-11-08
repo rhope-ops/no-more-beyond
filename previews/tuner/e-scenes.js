@@ -3,9 +3,8 @@ const glowCache=new Map();
 function glowStamp(col){let c=glowCache.get(col);if(c)return c;c=mk(64,64);const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,rgba(col,.9));q.addColorStop(.35,rgba(col,.35));q.addColorStop(1,rgba(col,0));g.fillStyle=q;g.fillRect(0,0,64,64);glowCache.set(col,c);return c}
 function glow(g,x,y,r,col,a){if(a<=0||r<=0)return;const o=g.globalCompositeOperation,al=g.globalAlpha;g.globalCompositeOperation='lighter';g.globalAlpha=al*a;g.drawImage(glowStamp(col),x-r,y-r,r*2,r*2);g.globalCompositeOperation=o;g.globalAlpha=al}
 const hash=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
-function drawPlayer(g,x,y,s,alpha){g.save();g.globalAlpha=alpha==null?1:alpha;g.fillStyle='rgba(0,0,0,.42)';g.beginPath();g.ellipse(x,y+s*.15,s*.55,s*.2,0,0,TAU);g.fill();
-  const T=[x,y-s*1.9],L=[x-s*.55,y-s*.75],B=[x,y],Rr=[x+s*.55,y-s*.75];facet(g,[T,L,B],'#c9e8ef');facet(g,[T,Rr,B],'#8fc4d2');g.lineJoin='miter';facet(g,[T,L,B,Rr],null,'#ffffff',Math.max(.6,s*.1));
-  g.strokeStyle=P().sys;g.lineWidth=Math.max(.5,s*.07);g.beginPath();g.moveTo(T[0],T[1]);g.lineTo(B[0],B[1]);g.stroke();g.restore()}
+/* player: the game's Innate diamond (shared gamePlayer in c2-modules.js, ported from neon-art.js) */
+function drawPlayer(g,x,y,s,alpha){gamePlayer(g,x,y,s,performance.now()/1000,alpha==null?1:alpha)}
 function enemyVals(fam){return state.vals['enemy-'+fam]}
 function needle(g,x,y,dx,dy,len,lw){const c=P();g.lineCap='round';g.strokeStyle=c.danger;g.lineWidth=lw*1.6;g.beginPath();g.moveTo(x-dx*len,y-dy*len);g.lineTo(x,y);g.stroke();g.strokeStyle=c.dangerCore;g.lineWidth=lw*.6;g.beginPath();g.moveTo(x-dx*len*.6,y-dy*len*.6);g.lineTo(x,y);g.stroke();glow(g,x,y,len*.9,c.danger,.35)}
 function hexPath(g,x,y,r){g.beginPath();for(let i=0;i<6;i++){const a=i/6*TAU;i?g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r):g.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath()}
@@ -39,12 +38,17 @@ function sceneStates(g,W,H,t){drawGround(g,W,H,view.terrain,state.vals['terrain-
     if(fam==='hierarch')hierLinks(g,x,y-r*p.size*p.height*.62,r*p.size*rankScale(rank),p,t,st.links);drawEnemy(g,fam,p,rank,x,y,r,Math.max(1,r*.16),t,Object.assign({t},st));label(g,String(lab(k)),x,y0+rh-8,'#8d99a6',10,'center')}})}
 /* ---------- FX scene ---------- */
 const fxTargets=[[210,-60],[250,20],[300,-20],[340,55],[280,80],[230,-110],[360,-70],[320,120]];
-function sceneFX(g,W,H,t,it){const p=state.vals[it.key],z=view.zoom*1.25,cx=150,cy=0;
+/* LAST VERSION scenes (current game effects that have a new pick): same stage as the picks so the two compare 1:1 —
+   the proposal book's neutral iso grid, the player at the centre and a slow swarm pathing toward the player. */
+const lastSwarm=new Map();
+function lastStage(G,W,H,t,key){const o={w:W,h:H,dpr:1};PB.ground(G,o);let s=lastSwarm.get(key);if(!s){s={sw:new PB.Swarm(1100,{radius:300,inner:60,speed:9,seed:11}),t};lastSwarm.set(key,s)}
+  const dt=Math.min(.05,Math.max(0,t-s.t));s.t=t;s.sw.update(dt,0,0);if(s.sw.count<300)s.sw.reset();s.sw.draw(G,PB.cam(o,H/700),{cap:1100})}
+function sceneFX(g,W,H,t,it){const p=state.vals[it.key],last=!!PICK_OF[it.key],z=last?H/700*1.25:view.zoom*1.25,cx=last?0:150,cy=0;
   const buf=it.fx==='ovr'?offscreen(W,H):null,G=buf?buf.getContext('2d'):g;if(buf){G.setTransform(1,0,0,1,0,0);G.clearRect(0,0,W,H)}
-  drawGround(G,W,H,view.terrain,state.vals['terrain-'+view.terrain],z,view.time,cx,cy,{edge:false,dim:.25});
+  if(last)lastStage(G,W,H,t,it.key);else drawGround(G,W,H,view.terrain,state.vals['terrain-'+view.terrain],z,view.time,cx,cy,{edge:false,dim:.25});
   worldBegin(G,W,H,z,cx,cy);
   const FX=FXDRAW[it.fx];const mods=FX.targets?FX.targets(t,p):null;const sp=enemyVals('shiver');
-  fxTargets.forEach((q,i)=>{const m=mods&&mods[i];if(m&&m.hide)return;const x=m?m.x:q[0],y=m?m.y:q[1];G.save();G.translate(x,y);G.scale(1/z,1/z);drawCrowd(G,'shiver',0,0,0,5.5*z,t,{});G.restore()});
+  fxTargets.forEach((q,i)=>{const m=mods&&mods[i];if(m&&m.hide)return;const x=m?m.x:q[0],y=m?m.y:q[1];G.save();G.translate(x,y);G.scale(1/z,1/z);if(last){const r=Math.max(5,10*z*.8);G.drawImage(PB.probe('shiver',0,14),-r,-r*1.2,r*2,r*2)}else drawCrowd(G,'shiver',0,0,0,5.5*z,t,{});G.restore()});
   const pl=FX.player?FX.player(t,p):[0,0];if(!FX.noPlayer)drawPlayer(G,pl[0],pl[1],9);
   if(it.fx==='chrono'){G.restore();chronoComposite(G,W,H,t,p);worldBegin(G,W,H,z,cx,cy)}if(!buf)FX.draw(G,t,p,z);G.restore();
   if(buf){ovrComposite(g,buf,W,H,t,p,z,cx,cy)}}

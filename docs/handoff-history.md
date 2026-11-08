@@ -18,6 +18,13 @@ Moved out of AGENTS.md on 2026-11-03 to keep the per-session read short. Newest 
 
 ## Older Current-task updates
 
+### Nov 8 Current task (moved 2026-11-08, Omniversal Tuner session)
+**2026-11-08 (Claude Code):** v59 deployed (artifact version 27): NVN drop on every ordinary kill (D29), start 0 NVN (T51), DRN OVR fix (T50). Tyler answered 41 questions (design.md "[APPROVED — Tyler, Nov 7]" lines; master-plan T50–T53).
+Waiting on Tyler: v59 playtest (T33/T38: D28 HP 1.76, NAM ≈ 150 kills early); D43 per-node feedback on Node Previewer v7 (94 PLACEHOLDER nodes), which blocks T30 (T30a on `cc/t30a-field-data` must be rebuilt on the approved nodes; T30a + T30b deploy together).
+Next ready: T07 (CLAUDE: merge main into `gpt/T07-atlas-mipmaps`, checks + bench pairs, merge if PASS); then WORKER rows T40 (SLC arrival), T42 (CLR), T43 (BMR fan), T44 (SWP counters), T45 (aim controls), one worker at a time.
+Flag: D26f ×1.0 puts the first capstone at ~6 runs vs the D27 target 8–12; settle at the T30a rebuild.
+Music (claude.ai, Nov 8): Redshift, Accretion, Lightcone removed. Drafts on the Music Desk, none in a rotation: r2 of Magnetar, Roche Limit, Parallax, Penumbra, Barycenter; r1+r2 A/B of Quasar, Syzygy, Ergosphere (`tools/music/claude_fusion.py`). Syzygy = Tyler's favourite, likely boss music (why it works: docs/music/claude-tracks.md). Waiting on his Desk notes.
+
 ### code-review.md "Plan and progress" (moved 2026-11-07; T-series → docs/tasks/master-plan.md)
 
 - [x] T03a: mapped all 41 PR #20 review removals to superseding decisions or retained/restored clauses, restored unsuperseded Hierarch/DRN/NAM details, and integrated current main. Evidence and validation: `docs/audit/pr20-removal-map.md`.

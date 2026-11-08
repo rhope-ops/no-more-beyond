@@ -45,6 +45,7 @@ const ITEMS=[
 ];
 function MACH(tint,plates,_){return[H('Machinery'),C('mach','Machinery tint',tint),...(plates?[R('plates','Buried plates',0,30,1,plates)]:[]),R('hexSeam','Hex plate seams',0,1,.02,.35),...REVEAL(.05,.5,.28,.72)]}
 function REVEAL(base,zoom,run,max){return[H('Reveal'),R('machBase','Always visible',0,.6,.01,base),R('machZoom','Zoom-out reveal',0,1,.01,zoom),R('machRun','Run-time reveal',0,1,.01,run),R('machMax','Reveal cap',.1,1,.01,max)]}
+{const ORDER=['wfx-bmr','wfx-slc','wfx-swp','wfx-nam','wfx-drn','wfx-clr','wfx-ovr','wfx-dab'],mods=MODULES.map(finishModule).sort((a,b)=>(ORDER.indexOf(a.key)+1||99)-(ORDER.indexOf(b.key)+1||99)),at=ITEMS.findIndex(i=>i.group==='Weapon effects');ITEMS.splice(at<0?ITEMS.length:at,0,...mods)}
 const BYKEY=Object.fromEntries(ITEMS.map(i=>[i.key,i]));
 const defaults=it=>it.sparse?{}:Object.fromEntries(it.params.filter(p=>p.k).map(p=>[p.k,p.def]));
 const RANKS=['Standard','Numeral','Innumeral','Prime'];
