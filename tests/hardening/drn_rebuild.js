@@ -122,6 +122,14 @@ testDrn('sniper-fires-free-and-follows-ovr',()=>{
  liveOVR.active=true;droneLife=0;designSnipers.length=0;liveOVR.active=false;check(convergenceHunter(),'sniper unaffected by an OVR cycle');
  return {};
 });
+testDrn('ovr-holds-sniper-and-docks-drones',()=>{
+ cameraZoom=1;foe(100,0);designSnipers.length=0;
+ liveOVR.active=true;tick(1);check(drnOvrAt>=0,'OVR start recorded for the drone collapse');
+ p.hunterTimer=0;updatePressureBeforeDesign(DT);check(designSnipers.length===0,'no sniper shot during OVR');
+ liveOVR.active=false;tick(1);check(drnOvrAt===-1,'collapse cleared after OVR');
+ p.hunterTimer=0;updatePressureBeforeDesign(DT);check(designSnipers.length===1,'sniper resumes on its own after OVR');
+ return {};
+});
 testDrn('ovr-stops-active-perimeter-and-needs-reactivation',()=>{
  enhance();check(deployDrone(),'deploy');const nvn=p.nvn;liveOVR.active=true;tick(1);check(droneLife===0&&!drnEnhanced,'perimeter stopped');near(p.nvn,nvn,1e-12,'drain stopped');
  check(!deployDrone(),'cannot activate during OVR');liveOVR.active=false;tick(30);check(droneLife===0,'does not resume');near(p.nvn,nvn,1e-12,'still no drain');

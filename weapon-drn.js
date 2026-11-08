@@ -4,7 +4,7 @@
    State: droneLife > 0 means the perimeter is up (Infinity while enhanced); droneAge drives the grow-in; p.drnCd is the recharge. */
 function beginDroneAim(){cancelAim();mouse.down=false;return deployDrone();}
 function buildDroneArt(){if(droneSprite)return;droneSprite=document.createElement('canvas');droneSprite.width=droneSprite.height=80;let g=droneSprite.getContext('2d');g.translate(40,40);for(let i=0;i<4;i++){g.save();g.rotate(i*Math.PI/2);g.fillStyle='#516e78';g.fillRect(10,-4,21,8);g.fillStyle='#bcddd6';g.fillRect(24,-7,7,14);g.fillStyle='#75f8df';g.fillRect(30,-3,4,6);g.restore()}g.fillStyle='#152c36';g.strokeStyle='#a8ded7';g.lineWidth=2;g.beginPath();g.moveTo(0,-15);g.lineTo(15,0);g.lineTo(0,15);g.lineTo(-15,0);g.closePath();g.fill();g.stroke();g.fillStyle='#b9fff4';g.fillRect(-4,-4,8,8);landingScorch=document.createElement('canvas');landingScorch.width=landingScorch.height=200;g=landingScorch.getContext('2d');g.translate(100,100);g.fillStyle='#07070ae0';g.beginPath();for(let i=0;i<16;i++){let a=i*Math.PI/8,r=35+hash(i,91)*12;g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.closePath();g.fill();for(let i=0;i<12;i++){let a=i*2.399;g.strokeStyle=i%3?'#492b26':'#b46738';g.lineWidth=i%3?2:1;g.beginPath();g.moveTo(Math.cos(a)*24,Math.sin(a)*24);g.lineTo(Math.cos(a+.1)*55,Math.sin(a+.1)*55);g.lineTo(Math.cos(a)*90,Math.sin(a)*90);g.stroke()}}
-let drnEnhanced=false,drnStep=0,drnDt=1/60;
+let drnEnhanced=false,drnStep=0,drnDt=1/60,drnOvrAt=-1; // drnOvrAt: real time (elapsed) when OVR started, -1 outside OVR
 // Pooled geometry: one vertex per drone (capped by GAME.abilities.drone.drawLimit), links join neighbours.
 const drnVx=new Float64Array(64),drnVy=new Float64Array(64);
 // Effective drone count: the base array plus every drone a card adds beyond the legacy single drone (p.drnCount starts at 1).
@@ -77,6 +77,7 @@ function endDronePerimeter(){
 }
 function updateDrone(dt){
  if(!p)return;const D=GAME.abilities.drone;drnDt=dt; // the passive sniper is timed in design.js (p.hunterTimer) and keeps running in every state
+ if(liveOVR.active){if(drnOvrAt<0)drnOvrAt=elapsed;}else drnOvrAt=-1;
  if(droneLife<=0)drnEnhanced=false;
  if(droneLife<=0)p.drnCd=Math.max(0,p.drnCd-liveCooldownDt(dt)); // conventional recharge starts when deployment ends
  if(droneLife>0){
@@ -92,7 +93,9 @@ function updateDrone(dt){
 }
 function drawDrone(){
  if(!p||!hasWeapon('DRN'))return;const D=GAME.abilities.drone,modes=[];
- if(droneLife<=0)modes.push([D.sniper.orbit,time*D.sniper.spin,.8,false]);
+ // OVR: the drones collapse onto the player over D.ovrCollapse s, then stay docked (hidden) until OVR ends
+ const dock=drnOvrAt<0?1:Math.max(0,1-(elapsed-drnOvrAt)/D.ovrCollapse);if(!dock)return;
+ if(droneLife<=0)modes.push([D.sniper.orbit*dock,time*D.sniper.spin,.8*Math.max(.4,dock),false]);
  else modes.push([wallRadius(),D.angle,1,true]);
  if(p.designClosingLife>0)modes.push([wallRadius()*p.designClosingLife/D.convergentOrbit.life,D.angle,1,true]);
  // Visual Tuner fx-drn defaults (GAME.fx.drn): a deployed perimeter is a linked polygon (outer glow + shimmering dashed core); drones are faceted diamonds with a white eye hovering over a ground shadow.
@@ -107,7 +110,7 @@ function drawDrone(){
 }
 // Legacy card hook: Recurrence's "orbits" milestone has no meaning for the perimeter; kept harmless (smoke and card tests read it).
 function drnOrbits(){return milestoneValue('DRN','recurrence','orbits',2);}
-function resetDrone(){entryHeard=false;const d=GAME.abilities.drone;droneLife=droneAge=droneAngle=droneTick=droneFireTick=0;drnEnhanced=false;drnStep=0;p.drnDamage=d.damage;p.drnRange=d.range;p.drnWidth=d.width;p.drnCooldown=d.cooldown;p.drnCd=0;p.drnDuration=d.duration;p.drnFire=0;p.drnFireDuration=d.fireDuration;buildDroneArt();}
+function resetDrone(){entryHeard=false;drnOvrAt=-1;const d=GAME.abilities.drone;droneLife=droneAge=droneAngle=droneTick=droneFireTick=0;drnEnhanced=false;drnStep=0;p.drnDamage=d.damage;p.drnRange=d.range;p.drnWidth=d.width;p.drnCooldown=d.cooldown;p.drnCd=0;p.drnDuration=d.duration;p.drnFire=0;p.drnFireDuration=d.fireDuration;buildDroneArt();}
 // R: deploy (conventional: free and timed; enhanced: pays the activation, drains NVN) or, while the enhanced perimeter is up, toggle it off.
 function deployDrone(){
  if(!hasWeapon('DRN')||state!=='play'||drop>0||liveOVR.active)return false;const D=GAME.abilities.drone;drnAim=false;
