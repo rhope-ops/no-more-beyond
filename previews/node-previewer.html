@@ -57,10 +57,14 @@ button:disabled{opacity:.4;cursor:default;--edge:var(--line);--bgc:transparent;b
 .msg{font-size:11.5px;letter-spacing:.16em;color:var(--gold);min-height:1.2em}
 .chip.PLACEHOLDER{color:#e8d38a}.chip{display:inline-block;font-size:10.5px;letter-spacing:.16em;padding:1px 7px;border:1px solid currentColor}
 .KEPT{color:var(--sys)} .MERGED{color:var(--bone)} .REMAPPED{color:var(--gold)} .NEW{color:var(--nvn)} .BUILT{color:var(--sys)} .PENDING{color:var(--dim)}
-.legend{left:max(28px,env(safe-area-inset-left,0px));bottom:22px;display:grid;grid-template-columns:repeat(4,max-content);gap:9px 22px;font-size:11px;letter-spacing:.14em;color:var(--dim)}
+.legend{left:max(28px,env(safe-area-inset-left,0px));bottom:22px;display:grid;grid-template-columns:repeat(2,max-content);gap:9px 22px;font-size:11px;letter-spacing:.14em;color:var(--dim)}
 .legend span{display:flex;gap:7px;align-items:center;white-space:nowrap}
 kbd{font:600 10px/1 var(--font);letter-spacing:.1em;border:1px solid var(--line-hi);padding:3px 5px;color:var(--text);min-width:20px;text-align:center}
 .tools{right:max(28px,env(safe-area-inset-right,0px));bottom:22px;display:flex;gap:6px}
+.wtog{left:max(28px,env(safe-area-inset-left,0px));top:132px;display:flex;flex-wrap:wrap;gap:5px;max-width:300px}
+.wtog button{padding:6px 8px;font-size:10.5px;letter-spacing:.14em}
+.wtog button[aria-pressed="false"]{color:var(--faint);border-color:var(--line);text-decoration:line-through}
+@media (max-width:980px){.wtog{top:auto;bottom:calc(38% + 84px);max-width:none;right:16px}}
 .tools button{padding:7px 10px;font-size:11px}
 .toast{left:50%;top:22px;transform:translateX(-50%);font-size:11px;letter-spacing:.22em;color:var(--dim);white-space:nowrap}
 @media (max-width:980px){
@@ -117,6 +121,7 @@ td b{letter-spacing:.08em;text-transform:uppercase;color:var(--text);font-weight
   <div class="chrome legend" aria-hidden="true">
     <span><kbd>CLICK</kbd>Inspect</span><span><kbd>2× CLICK</kbd>Integrate path</span><span><kbd>WHEEL</kbd>Zoom</span><span><kbd>DRAG</kbd>Pan</span>
   </div>
+  <div class="chrome wtog" id="wtog" role="group" aria-label="Weapons in the queue"></div>
   <div class="chrome tools"><button id="snd" type="button" aria-pressed="true">Sound on</button><button id="fit" type="button">Fit</button></div>
   <div class="chrome toast" id="toast" aria-hidden="true"></div>
   <div class="armory" id="armory" hidden role="dialog" aria-modal="true" aria-labelledby="armTitle">
@@ -133,10 +138,12 @@ td b{letter-spacing:.08em;text-transform:uppercase;color:var(--text);font-weight
   <div class="sum" id="sum"></div>
   <section class="notes">
     <div class="note"><h3>The screen</h3>
-      <p>The arena in the middle is the game itself: the player, the Shivers and the HUD ring are drawn by the game's own art and HUD code (catalog.js, neon-art.js, hud-ring.js), so what you see is what a run looks like. VIT, NVN, cost flags, SLC charges and the OVR arc follow the owned nodes.</p>
+      <p>The arena in the middle is the game itself: the player, the enemies, the HUD ring and the skill bar are drawn by the game's own art and HUD code (catalog.js, neon-art.js, hud-ring.js), and the NAM, CLR and SLC effects are ported from the game's weapon files. VIT, NVN, NVN costs, SLC charges, cooldowns and the OVR arc follow the owned nodes.</p>
+      <p>Weapons that are off cooldown wait in a queue. One is picked at random; the enemy family it counters (design §11) rushes in as a small, weak pack (2-3 pack types per weapon, mixed families, staggered arrivals), and the weapon fires early enough to land on it. Lancers shoot red rounds: SLC waits until they are about to land, then slices into the shooters. Torrents barrage the player from the rim: SWP's counter-missiles cancel three sites (amber, then green), the player steps to a safe cell, then the salvo answers. For OVR an elite telegraphs a red ground lane and the player steps out of it. SLC, NAM and SWP open with Chrono, the game's aim slowdown. The weapon buttons under the title take a weapon out of the queue. SLC carries the player into the group, and the arena follows the player there: the floor is a window over endless ground. DAB and OVR join the queue once their roots are integrated.</p>
+      <p>The sky: the inside of Westerlund 1 as a tactical sensor view (Tyler, Nov 8). The cluster core sits behind the arena; two mirrored spiral streams flow into it from above and below; a small black hole turns at the core; Wd1-243, the luminous blue variable, breathes slowly at upper left. No red: red is reserved for danger. K turns the backdrop off, O the overlay.</p>
       <p>Nodes are stars: dim points until integrated, then four-pointed and lit in their tree's colour. Lines join them like a star chart. Only the first node of each tree carries a name; hover or select any node for the rest.</p></div>
     <div class="note"><h3>Moving around</h3>
-      <p>Wheel or pinch zooms toward the cursor; drag pans; F or the Fit button frames the whole field. Hold Shift (or the right mouse button) and drag to tilt and turn the arena and see the fight from another angle; double-click empty space to snap back.</p>
+      <p>Wheel or pinch zooms toward the cursor; drag pans; F or the Fit button frames the whole field. The view keeps the game's default perspective (tilt is off for now).</p>
       <p>Sounds: the game's hover (Hover glass, Tyler's pick on the Music Desk), click, Purchase on integration and Keystone on capstones. Audio starts after the first click.</p></div>
     <div class="note"><h3>Buying and refunding</h3>
       <p>Double-click any node to integrate it with every missing prerequisite, if the Echoes cover the whole path (the inspector shows the path cost). Refund returns the node and every owned node that depends on it, at full value. SLC's root is granted (D24b) and cannot be refunded.</p></div>
@@ -237,7 +244,11 @@ const NODES=[],BY={};
 const R={core:300,sub:352,t:[414,472,530],merge:592,cap:656,ut:[414,470,526,582],umerge:642,final:712};
 const LAT={br:36,cap:46,ubr:38};
 const rad=a=>a*Math.PI/180;
-function place(r,ang,lat){const a=rad(ang),x=Math.cos(a)*r,y=Math.sin(a)*r;return{x:x-Math.sin(a)*lat,y:y+Math.cos(a)*lat};}
+// Arena floor radius (ground units). Game weapons reach 300-470 (SLC 300, CLR 360, NAM 260 + 110, BMR 468), so the floor holds them (Tyler, Nov 8).
+const ARENA=400,RIM=ARENA+26,FIELD_GAP=96;
+// The rim seen in the default view is an ellipse (ground basis: x 1.2247, y 0.7071). Every tree starts FIELD_GAP outside it, so no star or label sits on the floor.
+function rimR(a){return 1/Math.hypot(Math.cos(a)/(RIM*1.2247),Math.sin(a)/(RIM*.7071));}
+function place(r,ang,lat){const a=rad(ang),rr=r+Math.max(0,rimR(a)+FIELD_GAP-R.core),x=Math.cos(a)*rr,y=Math.sin(a)*rr;return{x:x-Math.sin(a)*lat,y:y+Math.cos(a)*lat};}
 function add(o){if(TREES.find(t=>t.key===o.tree)?.ghost)o.ghost=true;o.hov=0;NODES.push(o);BY[o.id]=o;return o;}
 for(const T of TREES){
  const rootId=T.key+'.root';
@@ -295,8 +306,12 @@ function sfx(name){if(name==='uiHover')name='hoverGlass';const d=SFX[name];if(!d
 const screen=document.getElementById('screen'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const cam={x:0,y:0,z:1,tz:1,tx:0,ty:0,fit:1,yaw:45,el:35.264,tyaw:45,tel:35.264};
+// Tilt is off for now (Tyler, Nov 8): the view stays on the game's default projection (yaw 45°, elevation 35.26° = the game's ground
+// transform .866/.5, ISO_A/ISO_B in hud-ring.js). Pan and zoom stay on. Set ALLOW_TILT to true to bring the 3D turn back.
+const ALLOW_TILT=false,ALLOW_PAN=true;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function fitScale(){return Math.min(W/1600,H/1540);}
+let FIELD_EXT=900,FIELD_EX=900,FIELD_EY=800;
+function fitScale(){let ex=0,ey=0;for(const n of NODES){ex=Math.max(ex,Math.abs(n.x));ey=Math.max(ey,Math.abs(n.y));}FIELD_EXT=Math.max(ex,ey);FIELD_EX=ex;FIELD_EY=ey;return Math.max(.05,Math.min(W/(2*ex+200),(H-(W>=980?2*BAR_H:0)-40)/(2*ey)));} // the skill bar keeps the bottom BAR_H px clear
 function resize(){const r=screen.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);if(r.width===W&&r.height===H&&d===DPR)return;DPR=d;W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cam.fit=fitScale();skyDirty=true;}
 const S=()=>cam.fit*cam.z;                       // field unit -> CSS px
 const toScreen=(x,y)=>({X:W/2+(x-cam.x)*S(),Y:H/2+(y-cam.y)*S()});
@@ -307,91 +322,251 @@ function basis(){const y=rad(cam.yaw),e=Math.sin(rad(cam.el));BA=[K*Math.cos(y),
 const ARENA_LIFT=Math.cos(rad(35.264));
 const proj=(x,y)=>({X:BA[0]*x+BA[2]*y,Y:BA[1]*x+BA[3]*y});  // ground -> field units (centre-relative)
 
-// ================= Sky: rendered once per size with a WebGL fragment shader, then drawn as one image =================
-const sky=document.createElement('canvas');let skyDirty=true,skyLBV={x:.72,y:.70},skyBuilt=false;
-const SKY_FS=`precision highp float;uniform vec2 R;uniform vec2 O;uniform float A;
-float h(vec2 p){p=fract(p*vec2(234.34,435.345));p+=dot(p,p+34.23);return fract(p.x*p.y);}
+// ================= Sky: Westerlund 1 seen from inside the cluster (Tyler, Nov 8; design.md §9 "Backdrop revision") =================
+// A sensor rendering of a real sky. Static layers are baked once per size (WebGL fragment shader, then drawn as images);
+// the per-frame path only blits images and a few strokes. Red is reserved for danger: nothing here may fall in hue 345-30.
+const SKY={
+ seed:1138,                  // all randomness (shader hashes, star lists) comes from this; same seed = same sky
+ enabled:true,               // false draws the plain fallback fill and skips the bake (key K, or ?sky=0)
+ overlay:true,               // tactical overlay: range rings, spiral guides, LBV reticle + label (key O)
+ overlayAlpha:.07,           // line alpha of the overlay (--sys cyan); the reticle and label use 3.5x this
+ tier:'auto',                // 'auto' | 'high' | 'med' | 'low' (?tier=low). auto: down one step if mean frame > 17.5 ms over 2 s, up after 10 s < 14 ms
+ spiral:{
+  a:.16,                     // log spiral r = a*e^(b*theta), r in screen-height units
+  b:.60,                     // growth per radian (pitch)
+  arms:2,                    // arms, mirrored 180 deg apart
+  rot:-1.2217,               // angle of the first arm at r = a (rad, counter-clockwise, y up): -70 deg = first arm leaves to the right, sweeps up
+  widthBase:.03,             // arm half-width at the core (screen heights)
+  widthGrowth:.17,           // arm half-width gained per unit of radius (arms widen with distance)
+  fade:.62,                  // distance (screen heights) at which arm emission has fallen to 1/e
+  flowPeriod:180,            // seconds for one inward flow cycle
+  flowTheta:Math.PI/2,       // rotation per cycle (rad); the copy also shrinks by e^(-b*flowTheta). PI is exact for 2 arms but shrinks the copy to 0.15x at b=.6 (arms leave the texture); see report
+  intensity:.56,             // arm emission gain
+  filament:1,                // 1 = curl/fbm filaments along the arms, 0 = smooth (tier low forces 0)
+  stars:.30,                 // star density on the arms (per cell, scaled by arm density)
+ },
+ stars:{far:5200,mid:900,bright:60,fore:10},  // star counts: far field (faint), mid, bright (unspiked), foreground with spikes (max 12)
+ dust:1,                     // dust lane strength (1 = default; stars behind lanes dim and turn amber)
+ coreCap:.010,               // max relative luminance of the base sky under the arena ellipse (arms: .35x); sky_check gates the summed backdrop at p99 <= .040 (danger red >= 3.5:1)
+ lbv:{x:.32,y:.18,          // Wd1-243 position (Tyler, Nov 8 comment: a bit up and left of .36/.22), fraction of the screen (clear of title top-left, inspector top-right)
+  size:250,                  // stamp diameter, CSS px
+  period:60,                 // breath period, s (allowed 40-90)
+  amp:.12},                  // breath amplitude, fraction (allowed .10-.15)
+ twinkle:{share:.012,minPeriod:3,maxPeriod:9,keepOut:1.15}, // share of all stars that twinkle (<.05), slow, never inside keepOut x the arena ellipse
+ parallax:{base:1,lbv:1,fore:2.2},  // drift multipliers against the pan/tilt drift of the base layer (base, arms, overlay and extras move together; the LBV stamp follows lbv)
+ arenaDim:.2,                // multiply under the arena (screen space, follows the arena): the streams flow all the way to the core but stay inside the luminance budget
+ extras:true,                // one amber hypergiant and one warm supergiant, stars only (far field)
+ hole:{on:true,              // small black hole at the vortex core, behind the arena centre (Tyler, Nov 8 comments)
+  r:34,shadow:6,              // accretion disk outer radius and shadow radius, CSS px
+  tilt:-.5,incl:.32,          // disk position angle (rad) and inclination squash (1 = face-on)
+  spin:1,streaks:70},         // disk turn rate as a multiple of the dust flow rate (spiral.flowTheta per flowPeriod); seeded streaks
+ label:'WD1-243 // LBV',
+};
+{const q=new URLSearchParams(location.search);if(q.get('sky')==='0')SKY.enabled=false;if(['high','med','low'].includes(q.get('tier')))SKY.tier=q.get('tier');}
+const sky=document.createElement('canvas'),skyOv=document.createElement('canvas'),skyDim=document.createElement('canvas'),skyArm=document.createElement('canvas'),skyLbvC=document.createElement('canvas');
+let skyDirty=true,skyBuilt=false,skyLayers=false,skyDetailTier=-1,skyRebakeT=-1e9,skyArmE=1,skyEll={x:1,y:1};
+const SKY_TIERS=['low','med','high'];let skyAuto=2;   // auto tier index (tools force a tier with ?tier=high)
+const skyStamp={fore:[],tw:[],ex:[]},skyFore=[],skyExtra=[];
+let skyHole=null,skyTw=null,skyOvStale=false;
+document.fonts?.load('600 11px NMB').then(()=>{skyOvStale=true;}).catch(()=>{});   // the overlay label is baked, so bake it again once the font is ready
+const skyMon={prev:0,s2:0,n2:0,t2:0,s10:0,n10:0,t10:0,last:-1e9};
+function skyTierIdx(){const t=SKY.tier;return t==='auto'?skyAuto:Math.max(0,SKY_TIERS.indexOf(t));}
+function skyRng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+// auto tier: rAF intervals measured from the time argument; cuts only protect the 60 FPS floor
+function skyMonitor(time){const m=skyMon,dt=time-m.prev;m.prev=time;
+ if(SKY.tier!=='auto'||dt<=0||dt>250){m.n2=m.n10=0;return;}
+ if(!m.n2){m.t2=m.t10=time;m.s2=m.s10=m.n2=m.n10=0;}
+ m.s2+=dt;m.n2++;m.s10+=dt;m.n10++;
+ if(time-m.t2>=2000){const mean=m.s2/m.n2;m.s2=m.n2=0;m.t2=time;
+  if(mean>17.5&&skyAuto>0&&time-m.last>=10000){skyAuto--;m.last=time;m.s10=m.n10=0;m.t10=time;}}
+ if(time-m.t10>=10000){const mean=m.s10/Math.max(1,m.n10);m.s10=m.n10=0;m.t10=time;
+  if(mean<14&&skyAuto<2&&time-m.last>=10000){skyAuto++;m.last=time;}}}
+const SKY_FS=`precision highp float;
+uniform vec2 R,uEll,uVig;uniform vec3 uStar;
+uniform float M,uSeed,uK,uHs,uCap,uDust,uCoreSt,uExt,uA,uB,uRot,uP,uW0,uWg,uFade,uFil,uOct,uInt,uArmSt;
+const float PI=3.14159265;
+float h(vec2 p){p=fract((p+uSeed)*vec2(234.34,435.345));p+=dot(p,p+34.23);return fract(p.x*p.y);}
 vec2 h2(vec2 p){float n=h(p);return vec2(n,h(p+n*17.13));}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),u.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),u.x),u.y);}
-float fbm(vec2 p){float s=0.,a=.5;mat2 m=mat2(1.62,1.18,-1.18,1.62);for(int i=0;i<7;i++){s+=a*vn(p);p=m*p+vec2(3.1,1.7);a*=.5;}return s;}
-float fbm4(vec2 p){float s=0.,a=.5;mat2 m=mat2(1.62,1.18,-1.18,1.62);for(int i=0;i<4;i++){s+=a*vn(p);p=m*p+vec2(3.1,1.7);a*=.5;}return s;}
-vec3 tcol(float t){ // stellar colour by temperature rank: red supergiant -> blue
- vec3 c=mix(vec3(1.,.55,.32),vec3(1.,.83,.62),smoothstep(0.,.18,t));c=mix(c,vec3(1.,.97,.92),smoothstep(.18,.45,t));c=mix(c,vec3(.86,.92,1.),smoothstep(.45,.75,t));return mix(c,vec3(.62,.75,1.),smoothstep(.75,1.,t));}
-vec3 stars(vec2 px,float cell,float prob,float gain,float spikes,float seed,float boost){
- vec2 g=px/cell,id=floor(g);vec3 c=vec3(0.);
- for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 cid=id+vec2(float(x),float(y));if(h(cid+seed)>prob*boost)continue;
+float fbmN(vec2 p,float oc){float s=0.,a=.5,n=0.;mat2 m=mat2(1.62,1.18,-1.18,1.62);for(int i=0;i<7;i++){if(float(i)>=oc)break;s+=a*vn(p);n+=a;p=m*p+vec2(3.1,1.7);a*=.5;}return s/max(n,.001);}
+float lum(vec3 c){return dot(c,vec3(.2126,.7152,.0722));}
+// stellar colour: temperature rank (0 cool .. 1 hot) remapped into the palette: amber, warm white, pale cyan, --sys, --ovr. No red.
+vec3 starCol(float t){vec3 c=mix(vec3(1.,.78,.40),vec3(1.,.93,.82),smoothstep(.04,.22,t));c=mix(c,vec3(.80,.94,1.),smoothstep(.22,.48,t));c=mix(c,vec3(.42,.90,1.),smoothstep(.5,.8,t));return mix(c,vec3(.56,.72,1.),smoothstep(.84,1.,t)*.8);}
+// keep every pixel out of hue 345..30 (red is reserved for danger)
+vec3 noRed(vec3 c){float mx=max(c.r,max(c.g,c.b));if(c.r<mx)return c;if(c.b<=c.g)c.g=max(c.g,c.b+.82*(c.r-c.b));else c.b=max(c.b,c.g+.45*(c.r-c.g));return c;}
+vec3 stars(vec2 px,float cell,float prob,float gain,float pw,float seed,float sig2,float hot){
+ vec2 id=floor(px/cell);vec3 c=vec3(0.);
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 cid=id+vec2(float(x),float(y));if(h(cid+seed)>prob)continue;
   vec2 pos=(cid+.15+.7*h2(cid*1.37+seed))*cell;vec2 d=px-pos;float r2=dot(d,d);
-  float m=pow(h(cid*3.17+seed),7.)*gain+.02*gain;float t=h(cid*7.71+seed*1.3);
-  float psf=exp(-r2/1.1)+.18*exp(-r2/9.)+.012/(1.+r2*.02);
-  float sp=0.;if(spikes>0.&&m>gain*.25){float L=spikes*sqrt(m/gain);sp=(exp(-abs(d.y)*1.6)*exp(-abs(d.x)/L)+exp(-abs(d.x)*1.6)*exp(-abs(d.y)/L))*.35;}
-  c+=tcol(t)*m*(psf+sp);}
+  float m=pow(h(cid*3.17+seed),pw)*gain+.04*gain;float t=clamp(h(cid*7.71+seed*1.3)+hot,0.,1.);
+  c+=starCol(t)*m*(exp(-r2/(2.*sig2))+.10*exp(-r2/(8.*sig2)));}
  return c;}
+vec3 baseSky(vec2 px,vec2 q){
+ float rc=length(q*vec2(1.,1.25));
+ vec3 col=vec3(.0028,.0035,.0075)+vec3(.0035,.0045,.010)*fbmN(q*.7+3.,3.)+vec3(.0050,.0038,.0026)*smoothstep(.45,.8,fbmN(q*.6+11.,3.));
+ vec2 w=vec2(fbmN(q*1.4+vec2(1.7,9.2),3.),fbmN(q*1.4+vec2(8.3,2.8),3.));
+ float rg=1.-abs(2.*fbmN(q*2.3+w*1.8+3.,5.)-1.);float lane=smoothstep(.66,.94,rg);
+ float cl=smoothstep(.40,.78,fbmN(q*1.1+w+9.,3.));
+ float tau=(lane*1.15+cl*.45)*uDust;
+ // dust glows faintly: amber-brown on the lane flanks, desaturated violet in the clouds (never red)
+ col+=vec3(.012,.0085,.0045)*smoothstep(.5,.66,rg)*(1.-lane)*uDust+vec3(.0065,.0055,.014)*cl*uDust;
+ float tr=exp(-tau*2.2);
+ // cluster core: unresolved hot-star light, teal-led
+ vec3 glow=vec3(.10,.34,.52)*(.55*exp(-pow(rc/.26,2.))+.22*exp(-rc/.5))+vec3(.17,.15,.34)*.16*exp(-rc/.8);
+ col+=glow*exp(-tau*.8);
+ // stars: three layers; hot stars crowd the core; dust dims them and turns them amber
+ float boost=1.+uCoreSt*exp(-rc*rc/.09);float hot=.26*exp(-rc*rc/.12);float sig2=.5*uK*uK;
+ vec3 st=stars(px,3.2*uK,min(.9,uStar.x*boost),.30,4.,1.,sig2,hot)*(.65+.7*fbmN(q*2.+w,2.));
+ st+=stars(px,8.*uK,min(.9,uStar.y*boost),.8,5.,7.,sig2*1.3,hot);
+ st+=stars(px,26.*uK,min(.9,uStar.z),2.2,6.,13.,sig2*1.7,hot*.5);
+ st=mix(st,vec3(1.,.78,.42)*lum(st),clamp(tau*.55,0.,.7))*tr;
+ return col+st;}
+void armGeom(vec2 q,out float r,out float s,out float dp,out float aw){
+ r=max(length(q),1e-3);s=log(r/uA)/uB;float psi=atan(q.y,q.x)-s-uRot;dp=mod(psi+uP*.5,uP)-uP*.5;aw=clamp((uW0+uWg*r)/r,.05,1.1);}
+vec3 armSky(vec2 px,vec2 q){
+ float r,s,dp,aw;armGeom(q,r,s,dp,aw);
+ float dq=dp+(fbmN(vec2(s*.9,dp*1.2)+7.,3.)-.5)*.9*aw*uFil;
+ float env=exp(-pow(dq/aw,2.));
+ float fade=exp(-r/uFade)*smoothstep(uExt,uExt*.78,max(abs(q.x),abs(q.y)));
+ float ridge=1.;
+ if(uFil>0.){float f=fbmN(vec2(s*3.2,dq/aw*2.4)+vec2(5.,2.),uOct);ridge=.18+1.35*pow(1.-abs(2.*f-1.),3.);ridge*=.7+.6*fbmN(vec2(s*9.,dq/aw*6.)+vec2(1.,2.),max(1.,uOct-1.));}
+ float d=env*fade*ridge;
+ vec3 e=mix(vec3(.10,.42,.60),vec3(.34,.28,.60),smoothstep(.25,1.,r))*d;
+ e+=vec3(.9,.62,.28)*.05*exp(-pow(dq/(aw*2.1),2.))*fade*(1.-env);
+ // arm stars (unresolved cluster members riding the streams)
+ float cellp=5.*uK;vec2 id=floor(px/cellp);
+ for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 cid=id+vec2(float(x),float(y));float hv=h(cid+3.);if(hv>uArmSt)continue;
+  vec2 pos=(cid+.15+.7*h2(cid*1.37+3.))*cellp;vec2 qq=(pos/R-.5)*2.*uExt;float r2,s2,d2,a2;armGeom(qq,r2,s2,d2,a2);
+  float dn=exp(-pow(d2/a2,2.))*exp(-r2/uFade);if(hv>uArmSt*dn)continue;
+  vec2 dd=px-pos;float m=pow(h(cid*3.17+3.),3.)*.9+.1;e+=mix(vec3(.55,.9,1.),vec3(1.,.93,.82),h(cid*5.1))*m*exp(-dot(dd,dd)/(2.*uK*uK*1.3))*dn*1.2;}
+ return e*uInt;}
+vec3 lbvSky(vec2 px){
+ vec2 d=px-R*.5;vec2 v=d/(R.x*.5);float r=length(v);float ang=-.55;vec2 e=mat2(cos(ang),-sin(ang),sin(ang),cos(ang))*v;float ax=abs(e.x);
+ float sr=length(e*vec2(1.,1.25));float na=atan(e.y,e.x);float n=fbmN(vec2(na*1.6,sr*7.)+3.,4.);
+ float shell=exp(-pow((sr-.22)/.05,2.))*(.45+.9*n)+exp(-pow((sr-.30)/.10,2.))*.25*n;
+ float lobe=exp(-pow(e.y/(.05+.10*ax),2.))*smoothstep(.07,.2,ax)*exp(-ax/.38)*(.5+n);
+ float core=exp(-dot(d,d)/(2.*.5*uK*uK))+.35*exp(-r/.045)+.10*exp(-r/.2);
+ vec3 c=vec3(.88,.98,1.)*core*1.4+vec3(.14,.55,.75)*shell*.32+vec3(.34,.40,.90)*lobe*.26+vec3(.40,.28,.65)*shell*shell*.08;
+ return c*smoothstep(1.,.75,r);}
 void main(){
- vec2 px=gl_FragCoord.xy+O;vec2 uv=px/R.y;vec2 q=uv-vec2(.5*R.x/R.y,.5);float S=A;
- // deep background: faint warm/cool gradient with large-scale structure
- vec3 col=vec3(.0035,.0045,.009)+vec3(.006,.004,.012)*fbm4(uv*1.3);
- // diffuse emission clouds (domain-warped): H-alpha rose, O-III teal, reflection blue; dust absorbs
- vec2 w=vec2(fbm(uv*1.15+vec2(1.7,9.2)),fbm(uv*1.15+vec2(8.3,2.8)));
- float n1=fbm(uv*1.6+w*2.3),n2=fbm(uv*2.4-w*1.7+5.),dust=fbm(uv*3.6+w*3.+11.);
- float mR=smoothstep(.48,.9,n1)*smoothstep(1.25,.2,length(q-vec2(.55,.15))),mT=smoothstep(.5,.92,n2)*smoothstep(1.3,.3,length(q-vec2(-.65,-.25)));
- col+=vec3(.55,.09,.16)*mR*mR*1.3+vec3(.95,.35,.42)*pow(mR,4.)*.9;
- col+=vec3(.04,.30,.36)*mT*mT*1.1+vec3(.25,.75,.8)*pow(mT,4.)*.6;
- col+=vec3(.08,.12,.28)*smoothstep(.35,.9,fbm(uv*.9+w))*.55;
- // spiral galaxy (the cosmic swirl): inclined disc, log-spiral arms, bulge, dust lanes, HII knots, resolved stars
- vec2 gc=vec2(.15*R.x/R.y,.30);vec2 gp=uv-gc;float ga=-.42;gp=mat2(cos(ga),-sin(ga),sin(ga),cos(ga))*gp;gp.y/=.5;
- float gr=length(gp)/(.36*S),gth=atan(gp.y,gp.x);float warp=fbm(gp*9.+2.)*.9-.45;
- float sph=gth-log(gr+.04)*1.7;float arm=pow(.5+.5*cos(2.*sph+warp),4.);float arm2=pow(.5+.5*cos(2.*(sph+.38)+warp*1.2),7.);
- float disc=exp(-gr*3.4)*smoothstep(1.25,.6,gr);float bulge=exp(-pow(gr/.075,.85));
- float clump=fbm(gp*48.+7.);float lane=smoothstep(.55,.95,arm2)*smoothstep(.1,.35,gr)*(.6+.7*fbm(gp*30.));
- vec3 gal=vec3(.42,.58,1.)*arm*disc*(.45+1.1*clump)*1.9+vec3(1.,.86,.62)*disc*.55+vec3(1.,.78,.52)*bulge*3.2+vec3(1.,.9,.75)*exp(-pow(gr/.22,1.2))*.9;
- float knots=pow(max(0.,vn(gp*90.)-.55)*2.2,3.)*arm*disc*smoothstep(.12,.3,gr);gal+=vec3(1.,.32,.55)*knots*3.;
- gal+=stars(px,2.6,.16,1.6,0.,3.,1.)*arm*disc*smoothstep(.1,.3,gr)*2.;
- gal*=1.-.88*lane*smoothstep(1.2,.2,gr);
- col+=gal;
- // foreground dust filaments across the field: absorption first, then a faint rim where they catch light
- float fil=smoothstep(.52,.78,dust)*smoothstep(.95,.4,abs(q.y+.12*sin(q.x*2.)));col*=1.-.75*fil;col+=vec3(.05,.035,.06)*smoothstep(.5,.55,dust)*(1.-fil)*.6;
- // Westerlund 1: a dense knot of hot blue giants, yellow hypergiants and red supergiants
- vec2 wc=vec2(.80*R.x/R.y,.24);float wd=length(uv-wc);float wk=exp(-wd*wd/.006);
- col+=vec3(.15,.2,.35)*exp(-wd*wd/.03)*.6;
- col+=stars(px,7.,.55,2.2,10.,41.,1.)*wk*1.8;col+=stars(px,24.,.65,6.,14.,57.,1.)*smoothstep(.16,.0,wd);
- // Wd1-243, the luminous blue variable: brilliant core, halo, diffraction spikes, ejected shell and a blue reflection glow on the dust
- vec2 lc=wc+vec2(.035,.028);vec2 ld=(uv-lc)*R.y;float lr=length(ld);
- float core=exp(-lr*lr/14.)*14.+exp(-lr/9.)*2.2+60./(1.+lr*lr*.08)*.05;
- float spk=0.;for(int k=0;k<4;k++){float a=float(k)*.7854+.18;vec2 e=vec2(cos(a),sin(a));float al=abs(dot(ld,e)),pe=abs(dot(ld,vec2(-e.y,e.x)));spk+=exp(-pe*pe/.7)*exp(-al/(k==0||k==2?55.:32.))*(k==0||k==2?.9:.45);}
- float sr=length((uv-lc)*vec2(1.,1.18)*mat2(cos(.5),-sin(.5),sin(.5),cos(.5)))*R.y;float ang=atan(ld.y,ld.x);
- float shell=exp(-pow((sr-46.)/7.,2.))*(.55+.8*fbm4(vec2(ang*3.,sr*.05)))+exp(-pow((sr-62.)/14.,2.))*.35*fbm4(vec2(ang*5.,1.));
- col+=vec3(.75,.88,1.)*core+vec3(.7,.85,1.)*spk+vec3(.35,.45,1.)*shell*.55+vec3(.75,.45,1.)*shell*shell*.25;
- col+=vec3(.06,.12,.32)*exp(-lr/220.)*(.6+fbm(uv*6.)*.9);
- // field stars: faint dust of stars, mid, and a few bright ones with spikes
- col+=stars(px,2.2,.12,.32,0.,1.,1.)*(.6+.8*fbm4(uv*2.+w));
- col+=stars(px,6.,.35,.9,0.,7.,1.);col+=stars(px,38.,.22,3.,10.,13.,1.);col+=stars(px,140.,.3,7.,18.,19.,1.);
- // filmic tone map with a little extra contrast, then dither
- col*=1.25;col=col/(1.+col*.82);col=pow(col,vec3(.92));col=smoothstep(0.,1.,col)*.35+col*.65;
- col+=(h(px+.37)-.5)/255.;gl_FragColor=vec4(col,1.);}`;
-function buildSky(){
- // Size: the screen plus a 10% margin each side for parallax, capped so one bake stays quick on integrated GPUs.
- const k=Math.min(DPR,1.5),w=Math.min(3600,Math.round(W*1.2*k)),hh=Math.min(2600,Math.round(H*1.2*k));if(w<2||hh<2)return;
- const gc=document.createElement('canvas');gc.width=w;gc.height=hh;const gl=gc.getContext('webgl',{preserveDrawingBuffer:true,antialias:false});
- sky.width=w;sky.height=hh;const sg=sky.getContext('2d');
- if(!gl){sg.fillStyle='#020306';sg.fillRect(0,0,w,hh);skyBuilt=true;return;}
+ vec2 px=gl_FragCoord.xy;vec3 col;
+ if(M<.5){vec2 q=(px-R*.5)/uHs;col=baseSky(px,q);
+  col=col/(1.+col*.9);
+  col*=1.-.55*clamp((length(px-R*.5)/uK-uVig.x)/(uVig.y-uVig.x),0.,1.);   // the old vignette, baked in
+  float rE=length(q/uEll);float lin=lum(pow(col,vec3(2.2)));float capL=mix(uCap,1.,smoothstep(.95,1.9,rE));if(lin>capL)col*=pow(capL/lin,1./2.2);
+  col=noRed(col)+(h(px+.37)-.5)/255.;}
+ else if(M<1.5){vec2 q=(px/R-.5)*2.*uExt;col=armSky(px,q);
+  float rE=length(q/uEll);float lin=lum(pow(col,vec3(2.2)));float capL=.2+0.*rE;if(lin>capL)col*=pow(capL/lin,1./2.2);
+  col=noRed(col);}
+ else col=noRed(lbvSky(px));
+ gl_FragColor=vec4(clamp(col,0.,1.),1.);}`;
+// One WebGL context bakes every shader layer (strips, so no single draw call trips a GPU watchdog); free() loses it afterwards.
+function skyGL(){
+ const gc=document.createElement('canvas');gc.width=gc.height=16;const gl=gc.getContext('webgl',{preserveDrawingBuffer:true,antialias:false});if(!gl)return null;
  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o;};
  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,SKY_FS));gl.linkProgram(pr);gl.useProgram(pr);
  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
- gl.uniform2f(gl.getUniformLocation(pr,'R'),w,hh);gl.uniform2f(gl.getUniformLocation(pr,'O'),0,0);gl.uniform1f(gl.getUniformLocation(pr,'A'),Math.max(.8,Math.min(1.3,w/hh/1.6)));
- // render in strips so no single draw call runs long enough to trip a GPU watchdog
- gl.enable(gl.SCISSOR_TEST);const strips=6;for(let i=0;i<strips;i++){const y0=Math.floor(hh*i/strips),y1=Math.floor(hh*(i+1)/strips);gl.scissor(0,y0,w,y1-y0);gl.viewport(0,0,w,hh);gl.drawArrays(gl.TRIANGLES,0,3);gl.flush();}
- sg.drawImage(gc,0,0);gl.getExtension('WEBGL_lose_context')?.loseContext();
- skyLBV={x:.80+.035*hh/w,y:1-(.24+.028)};skyBuilt=true;
+ const loc={},U=(n,...v)=>{loc[n]??=gl.getUniformLocation(pr,n);gl['uniform'+v.length+'f'](loc[n],...v);};
+ return{U,free(){gl.getExtension('WEBGL_lose_context')?.loseContext();},
+  pass(w,hh,target,set){gc.width=w;gc.height=hh;gl.viewport(0,0,w,hh);U('R',w,hh);set(U);
+   gl.enable(gl.SCISSOR_TEST);const strips=6;for(let i=0;i<strips;i++){const y0=Math.floor(hh*i/strips),y1=Math.floor(hh*(i+1)/strips);gl.scissor(0,y0,w,y1-y0);gl.drawArrays(gl.TRIANGLES,0,3);gl.flush();}gl.disable(gl.SCISSOR_TEST);
+   target.width=w;target.height=hh;target.getContext('2d').drawImage(gc,0,0);}};
 }
-// a handful of bright stars that scintillate over the baked sky (cheap: 2 quads each)
-const glints=[];{let s=99;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<34;i++)glints.push({x:r(),y:r(),p:r()*6.3,f:.4+r()*1.2,m:.3+r()*.7,t:r()});}
-let glintStamp=null;function bakeGlint(){const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d'),m=24;
- let gr=g.createRadialGradient(m,m,0,m,m,m);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.08,'rgba(220,235,255,.85)');gr.addColorStop(.3,'rgba(150,190,255,.12)');gr.addColorStop(1,'rgba(150,190,255,0)');g.fillStyle=gr;g.fillRect(0,0,48,48);
- g.globalCompositeOperation='lighter';for(const [w,h] of [[48,1.2],[1.2,48]]){gr=g.createLinearGradient(m-w/2,m-h/2,m+w/2,m+h/2);gr.addColorStop(0,'rgba(200,225,255,0)');gr.addColorStop(.5,'rgba(230,240,255,.7)');gr.addColorStop(1,'rgba(200,225,255,0)');g.fillStyle=gr;g.fillRect(m-w/2,m-h/2,w,h);}glintStamp=c;}
+// small Canvas2D stamps: a soft point and ONE spike style everywhere (thin 4-point cross, 1 CSS px, fading out)
+function skyStarStamp(L,glow,col,sc){const n=Math.ceil((Math.max(L,glow)+3)*2*sc),m=n/2,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),rgb=col.join(',');
+ const gr=g.createRadialGradient(m,m,0,m,m,glow*sc);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.14,`rgba(${rgb},.8)`);gr.addColorStop(.5,`rgba(${rgb},.16)`);gr.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=gr;g.fillRect(0,0,n,n);
+ if(L>0){g.globalCompositeOperation='lighter';g.lineWidth=sc;for(let i=0;i<2;i++){const x0=i?m:m-L*sc,x1=i?m:m+L*sc,y0=i?m-L*sc:m,y1=i?m+L*sc:m,lg=g.createLinearGradient(x0,y0,x1,y1);lg.addColorStop(0,`rgba(${rgb},0)`);lg.addColorStop(.5,'rgba(255,255,255,.8)');lg.addColorStop(1,`rgba(${rgb},0)`);g.strokeStyle=lg;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();}}
+ return{c,w:n/sc};}
+const SKY_COLS=[[150,235,255],[255,244,224],[255,228,150],[150,185,255]];   // --sys-led cyan, warm white, amber, --ovr
+// everything except the base image: L2 arms, LBV stamp, foreground + twinkle + extra stamps, overlay paths. Depends on the tier.
+function skyBakeDetail(P,G){
+ const tier=skyTierIdx(),sp=SKY.spiral,rnd=skyRng(SKY.seed*7+3),H=G.H,W_=G.W,spikes=tier>0?1:0,sc=Math.min(DPR,2);
+ // L2: arms in a square texture (diffuse, so 1536 px (max 2048) and upscaled); domain half-extent E in screen heights
+ const T=Math.min(tier===0?1024:tier===1?2048:4096,2**Math.ceil(Math.log2(Math.max(256,2*Math.min(2.6,.5*Math.hypot(W_/H,1)*Math.exp(sp.b*sp.flowTheta/2)*1.05)*H*Math.min(DPR,1.5))))),E=Math.min(2.6,.5*Math.hypot(W_/H,1)*Math.exp(sp.b*sp.flowTheta/2)*1.05);skyArmE=E;
+ P.pass(T,T,skyArm,U=>{U('M',1);U('uSeed',G.seedU);U('uK',Math.max(.5,T/(2*E*H)));U('uExt',E);U('uA',sp.a);U('uB',sp.b);U('uRot',sp.rot);U('uP',2*Math.PI/sp.arms);U('uW0',sp.widthBase);U('uWg',sp.widthGrowth);U('uFade',sp.fade);
+  U('uFil',tier>0&&sp.filament?1:0);U('uOct',tier===2?6:3);U('uInt',sp.intensity);U('uArmSt',sp.stars*.35);U('uCap',SKY.coreCap);U('uEll',G.ex/H,G.ey/H);});
+ // L4: Wd1-243 stamp (shell + bipolar lobes + hot point), spikes drawn over it
+ const SZ=Math.round(SKY.lbv.size*G.k);
+ P.pass(SZ,SZ,skyLbvC,U=>{U('M',2);U('uSeed',G.seedU);U('uK',G.k);});
+ if(spikes){const g=skyLbvC.getContext('2d'),m=SZ/2,L=SZ*.30;g.globalCompositeOperation='lighter';g.lineWidth=G.k;
+  for(let i=0;i<2;i++){const x0=i?m:m-L,x1=i?m:m+L,y0=i?m-L:m,y1=i?m+L:m,lg=g.createLinearGradient(x0,y0,x1,y1);lg.addColorStop(0,'rgba(150,235,255,0)');lg.addColorStop(.5,'rgba(235,252,255,.6)');lg.addColorStop(1,'rgba(150,235,255,0)');g.strokeStyle=lg;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();}}
+ // L5: foreground stars (max 12), small PSF + short thin spikes; outside the arena, away from the LBV and the UI corners
+ const nF=Math.min(12,SKY.stars.fore),ex=G.ex*SKY.twinkle.keepOut,ey=G.ey*SKY.twinkle.keepOut;skyFore.length=0;skyStamp.fore.length=0;
+ for(let i=0,tries=0;i<nF&&tries<400;tries++){const x=.04+.92*rnd(),y=.05+.9*rnd(),r1=rnd(),r2=rnd(),r3=rnd();
+  const ax=(x-.5)*W_/ex,ay=(y-.5)*H/ey;if(ax*ax+ay*ay<1.3||Math.hypot((x-SKY.lbv.x)*W_/H,y-SKY.lbv.y)<.14||(x<.22&&y<.2)||(x>.72&&y<.55))continue;
+  const st=skyStarStamp(spikes?7+11*r1*r1:0,3.5+2.5*r1,SKY_COLS[r2<.55?0:r2<.8?1:r2<.9?3:2],sc);skyStamp.fore.push(st);skyFore.push({x,y,s:st});i++;}
+ // twinkle subset: a few tiny stamps, slow, only outside the keep-out ellipse (drawn on tier high only)
+ const tot=SKY.stars.far+SKY.stars.mid+SKY.stars.bright,nT=tier===2?Math.min(Math.floor(tot*Math.min(SKY.twinkle.share,.049)),400):0;
+ skyTw={n:0,x:new Float32Array(nT),y:new Float32Array(nT),ph:new Float32Array(nT),per:new Float32Array(nT),amp:new Float32Array(nT),c:new Uint8Array(nT)};
+ if(!skyStamp.tw.length)for(const col of SKY_COLS)skyStamp.tw.push(skyStarStamp(0,3,col,sc));
+ for(let i=0,tries=0;i<nT&&tries<nT*6;tries++){const x=rnd(),y=rnd(),ax=(x-.5)*W_/ex,ay=(y-.5)*H/ey,r1=rnd(),r2=rnd(),r3=rnd(),r4=rnd();if(ax*ax+ay*ay<1)continue;
+  const k=skyTw.n++;skyTw.x[k]=x;skyTw.y[k]=y;skyTw.ph[k]=r1*6.2832;skyTw.per[k]=SKY.twinkle.minPeriod+r2*(SKY.twinkle.maxPeriod-SKY.twinkle.minPeriod);skyTw.amp[k]=.25+.5*r3*r3;skyTw.c[k]=r4<.6?0:r4<.85?1:r4<.95?3:2;i++;}
+ // extras: one amber hypergiant (amber, never red)
+ skyExtra.length=0;skyStamp.ex.length=0;
+ if(SKY.extras){const hy=skyStarStamp(spikes?16:0,7,[255,228,150],sc);skyStamp.ex.push(hy);skyExtra.push({x:.83,y:.80,s:hy});
+  const st=skyStarStamp(spikes?10:0,4,[255,226,170],sc);skyStamp.ex.push(st);skyExtra.push({x:.18,y:.62,s:st});
+  }
+ // black hole (Tyler, Nov 8 comment): a small inclined accretion disk that turns with the dust flow, a dark shadow and a thin photon ring.
+ // Disk: soft glow + seeded streaks (they make the turning visible). Cap: the shadow and the ring. Amber/warm white/pale cyan only (no red).
+ skyHole=null;
+ if(SKY.hole.on){const B=SKY.hole,R=Math.round(B.r*sc),n=2*R+2,d=document.createElement('canvas');d.width=d.height=n;const g=d.getContext('2d'),m=n/2,r0=B.shadow*sc;
+  const gr=g.createRadialGradient(m,m,r0,m,m,R);gr.addColorStop(0,'rgba(235,250,255,.36)');gr.addColorStop(.18,'rgba(255,232,176,.20)');gr.addColorStop(.55,'rgba(255,224,154,.07)');gr.addColorStop(1,'rgba(255,224,154,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(m,m,R,0,6.2832);g.fill();g.globalCompositeOperation='lighter';g.lineWidth=sc;
+  for(let i=0;i<B.streaks;i++){const rr=r0*1.3+(R-r0*1.3)*Math.pow(rnd(),1.6),a0=rnd()*6.2832,len=.4+rnd()*1.4,al=.06+.20*(1-rr/R);
+   g.strokeStyle=rnd()<.3?`rgba(190,240,255,${al.toFixed(3)})`:`rgba(255,232,176,${al.toFixed(3)})`;g.beginPath();g.arc(m,m,rr,a0,a0+len);g.stroke();}
+  const cn=Math.ceil(r0*2.6)*2,c=document.createElement('canvas');c.width=c.height=cn;const h=c.getContext('2d'),cm=cn/2;
+  h.fillStyle='#000';h.beginPath();h.arc(cm,cm,r0,0,6.2832);h.fill();h.strokeStyle='rgba(255,240,210,.6)';h.lineWidth=sc;h.beginPath();h.arc(cm,cm,r0*1.12,0,6.2832);h.stroke();
+  skyHole={disk:d,cap:c,w:n/sc,cw:cn/sc};}
+ skyDetailTier=tier;
+}
+// L6 tactical overlay, baked once into skyOv (= base + strokes) in core-relative CSS px: faint range rings and log-spiral guides that start
+// outside the arena ellipse (nothing is added under the arena), a thin reticle and a label on the LBV. Rebaked when the font arrives.
+function skyBakeOverlay(G){
+ const g=skyOv.getContext('2d'),sp=SKY.spiral,H=G.H,k=G.k,tw=2*Math.PI,P2=new Path2D(),G1=new Path2D(),G2=new Path2D(),RT=new Path2D();
+ skyOv.width=sky.width;skyOv.height=sky.height;g.drawImage(sky,0,0);
+ for(const m of [1.55,2.3,3.2]){P2.moveTo(G.ex*m,0);P2.ellipse(0,0,G.ex*m,G.ey*m,0,0,tw);}
+ for(let i=0;i<24;i++){const a=i/24*tw,c=Math.cos(a),s=Math.sin(a);P2.moveTo(c*G.ex*3.2,s*G.ey*3.2);P2.lineTo(c*(G.ex*3.2+(i%6?5:10)),s*(G.ey*3.2+(i%6?3:6)));}
+ for(let j=0;j<2*sp.arms;j++){const p=j%2?G2:G1,th0=sp.rot+j*Math.PI/sp.arms;let f=true;for(let r=.28;r<1.6;r*=1.045){const th=th0+Math.log(r/sp.a)/sp.b,x=Math.cos(th)*r*H,y=-Math.sin(th)*r*H;if(f){p.moveTo(x,y);f=false;}else p.lineTo(x,y);}}
+ for(const sx of [-1,1])for(const sy of [-1,1]){RT.moveTo(sx*16,sy*9);RT.lineTo(sx*16,sy*16);RT.lineTo(sx*9,sy*16);}
+ RT.moveTo(16,-16);RT.lineTo(34,-34);RT.lineTo(40,-34);
+ const a=SKY.overlayAlpha,ox=(G.W*.5+G.W*.1)*k,oy=(H*.5+H*.1)*k,L=SKY.lbv;
+ g.lineWidth=1;g.setTransform(k,0,0,k,ox,oy);
+ g.strokeStyle=`rgba(65,230,255,${a})`;g.stroke(P2);g.stroke(G1);g.strokeStyle=`rgba(65,230,255,${a*.5})`;g.stroke(G2);
+ g.setTransform(k,0,0,k,(L.x*G.W+G.W*.1)*k,(L.y*H+H*.1)*k);g.strokeStyle=g.fillStyle=`rgba(65,230,255,${Math.min(1,a*3.5)})`;g.stroke(RT);
+ g.font=`600 11px ${FONT}`;g.letterSpacing='2px';g.textBaseline='middle';g.fillText(SKY.label,46,-34);
+ skyOvStale=false;
+}
+function buildSky(){
+ // Size: the screen plus a 10% margin each side for parallax, capped (uniformly) so one bake stays quick on integrated GPUs.
+ const k=Math.min(DPR,1.5,4800/(1.2*W),2800/(1.2*H)),w=Math.round(W*1.2*k),hh=Math.round(H*1.2*k);if(w<2||hh<2)return;
+ sky.width=w;sky.height=hh;const sg=sky.getContext('2d');let P=null;skyLayers=false;skyStamp.tw.length=0;
+ try{P=skyGL();}catch(e){console.warn('sky',e);}
+ if(!P){sg.fillStyle='#010204';sg.fillRect(0,0,w,hh);skyBuilt=true;return;}
+ const fit=fitScale(),ex=1.2247*(ARENA+26)*fit,ey=ex*.5774,sk=SKY.stars,area=w*hh,pr=(n,c)=>n*c*c/area;
+ const G={k,W,H,ex,ey,seedU:(SKY.seed%1000)*.137};
+ try{
+  P.pass(w,hh,sky,U=>{U('M',0);U('uSeed',G.seedU);U('uK',k);U('uHs',H*k);U('uCap',SKY.coreCap);U('uDust',SKY.dust);U('uCoreSt',3);U('uEll',ex/H,ey/H);U('uVig',Math.min(W,H)*.35,Math.max(W,H)*.75);
+   U('uStar',pr(sk.far,3.2*k),pr(sk.mid,8*k),pr(sk.bright,26*k));});
+  skyEll.x=ex;skyEll.y=ey;skyGeom=G;skyBakeDetail(P,G);skyBakeOverlay(G);skyBakeDim();skyLayers=true;
+ }catch(e){console.warn('sky',e);sg.fillStyle='#010204';sg.fillRect(0,0,w,hh);}
+ P.free();skyBuilt=true;skyRebakeT=skyMon.prev;
+}
+let skyGeom=null;
+function skyRebake(){const P=skyGL();if(!P)return;try{skyBakeDetail(P,skyGeom);}catch(e){console.warn('sky',e);}P.free();}
+const skyClamp=(v,m)=>v<-m?-m:v>m?m:v;
+// L2 is drawn every frame (smooth flow): two copies of the baked arm layer a half cycle apart, each rotated and shrunk along the
+// log spiral (self-similar, so the arms stay put while their content flows inward), cross-faded
+function skyArmDraw(u,w,cx,cy){if(w<.01)return;const sp=SKY.spiral,a=sp.flowTheta*u,sc=Math.exp(-sp.b*sp.flowTheta*u)*DPR,c=Math.cos(a)*sc,s=Math.sin(a)*sc,e=skyArmE*H;
+ ctx.globalAlpha=w;ctx.setTransform(c,s,-s,c,cx*DPR,cy*DPR);ctx.drawImage(skyArm,-e,-e,2*e,2*e);}
+// arena dimmer: 1 outside 1.6x the arena ellipse, SKY.arenaDim inside it; drawn with 'multiply' over base + arms
+function skyBakeDim(){const n=256,g=skyDim.getContext('2d');skyDim.width=skyDim.height=n;const gr=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2),m=Math.round(255*SKY.arenaDim);
+ gr.addColorStop(0,`rgb(${m},${m},${m})`);gr.addColorStop(.5,`rgb(${m},${m},${m})`);gr.addColorStop(.8,'#fff');gr.addColorStop(1,'#fff');g.fillStyle=gr;g.fillRect(0,0,n,n);}
 
 // ================= The game's HUD ring (hud-ring.js), run unchanged inside a small sandboxed scope =================
-// Only three edits to the source text: the top readouts and skill bar are not drawn (no run in progress), and the ground
-// transform reads the previewer's camera basis so the ring stays on the floor when the arena is tilted.
+// Two copies run. The ring copy draws the ground ring and notices around the player (the top readouts and skill bar are cut, and the ground
+// transform reads the previewer's camera basis so the ring stays on the floor when the arena is tilted). The bar copy draws only the game's
+// skill bar, bottom centre of the screen as in a run. Both read the same state: owned nodes set costs, capacity, charges and the OVR arc;
+// the weapon queue sets cooldowns.
 const HUD_W=1100,HUD_H=420;let HUD=null,hudFrame=null,hudCanvas=null,hudDPR=1;
 const hp={x:0,y:0,hp:100,max:100,shellHP:0,nvn:40,sliceCharges:1,sliceMaxCharges:1,sliceRecharge:0,dashCooldown:2.8,ovrOwned:false,hitAt:-1e9,hitFromX:0,hitFromY:0};
 const hOVR={active:false,elapsed:0,capacity:2,ready:true,recharge:0};
@@ -401,34 +576,228 @@ const HUD_ENV={
  liveOVR:hOVR,liveWorldSpeed:()=>hOVR.active?.25:1,get NVN(){return{capacity:hp.nvnCap||100}},drop:0,pickupNoticeUntil:0,pickupNotice:'',kills:0,
  roundElapsed:()=>30,neonUI:()=>1,cameraZoom:1, // the previewer scales player and ring together
 mouse:{x:0,y:0},mouseWorld:()=>({x:hv.aimX,y:hv.aimY}),
- hasWeapon:k=>!!weaponCost(k)||k==='SLC',nvnUsable:k=>hp.nvn+1e-8>=weaponCost(k),nvnCost:k=>weaponCost(k),
+ hasWeapon:k=>CARRIED.includes(k),nvnUsable:k=>hp.nvn+1e-8>=weaponCost(k),nvnCost:k=>weaponCost(k),
+ nvnCooldown:k=>k==='SLC'?(P.slc>0?0:P.slcRe):cd[k]||0,dockNames:['SWP','SLC','NAM','DRN','CLR'],get dockMaximum(){return[ENC_CD.SWP,hp.dashCooldown,ENC_CD.NAM,ENC_CD.DRN,ENC_CD.CLR]},autoEnabled:()=>false,
  sfx:()=>null,get innerWidth(){return HUD_W},get innerHeight(){return HUD_H},get devicePixelRatio(){return hudDPR},
  requestAnimationFrame:f=>{hudFrame=f;return 1},
  document:{createElement:t=>{const c=document.createElement(t);if(t==='canvas'&&!hudCanvas&&hudWant){hudCanvas=c;hudWant=false;}return c},body:{append(){}}},
  __basis:()=>BA
 };
 let hudWant=false;
-function weaponCost(k){const own=id=>rankOf(id)>0;return k==='SLC'?(own('SLC.root')?Math.round(30*(own('SLC.B2')?.9:1)):0):k==='CLR'?(own('CLR.root')?50:0):k==='NAM'?(own('NAM.root')?75:0):k==='SWP'?(own('SWP.root')?25:0):k==='DRN'?(own('DRN.root')?20:0):0;}
+const CARRIED=['BMR','BLK','SLC','SWP','NAM','DRN','CLR'];   // every base weapon is in the preview rotation
+// NVN per cast once the weapon's root is integrated (game nvnCost: GAME.nevenite.costs); Lean Dilation cuts OVR 15%. DAB's 90 is its node text.
+function weaponCost(k){if(k==='BMR'||k==='BLK'||!rankOf(k+'.root'))return 0;if(k==='DAB')return 90;
+ return Math.round((GAME.nevenite?.costs?.[k]||0)*(k==='OVR'&&rankOf('OVR.B2')?.85:1)*(k==='SLC'&&rankOf('SLC.M')&&hv.time-(P.lastSlc??-9)<3?.5:1));} // Lean Dilation; Vector Memory
+const BAR_H=120;let BAR=null,barFrame=null,barCanvas=null,barWant=false;
+const BAR_ENV=Object.defineProperties({},Object.getOwnPropertyDescriptors(HUD_ENV));
+Object.defineProperties(BAR_ENV,{innerWidth:{get:()=>Math.round(W)},innerHeight:{get:()=>BAR_H},devicePixelRatio:{get:()=>DPR},
+ requestAnimationFrame:{value:f=>{barFrame=f;return 1}},
+ document:{value:{createElement:t=>{const c=document.createElement(t);if(t==='canvas'&&!barCanvas&&barWant){barCanvas=c;barWant=false;}return c},body:{append(){}}}}});
 async function loadHud(){
- try{let src=await (await fetch('game/hud-ring.js')).text();
-  const edits=[['drawTop(dt);drawBar(dt,st.nvn);',''],['function groundAt(sx,sy,Z){g.setTransform(DPR*ISO_A*Z,DPR*ISO_B*Z,-DPR*ISO_A*Z,DPR*ISO_B*Z,DPR*sx,DPR*sy)}','function groundAt(sx,sy,Z){const b=__basis();g.setTransform(DPR*b[0]*Z,DPR*b[1]*Z,DPR*b[2]*Z,DPR*b[3]*Z,DPR*sx,DPR*sy)}']];
+ try{const src0=await (await fetch('game/hud-ring.js')).text();let src=src0;
+  const FRAME='detect(st);drawRing(st,sx,sy);drawNotices(dt,sx,sy);drawTop(dt);drawBar(dt,st.nvn);';
+  const edits=[[FRAME,'detect(st);drawRing(st,sx,sy);drawNotices(dt,sx,sy);'],['function groundAt(sx,sy,Z){g.setTransform(DPR*ISO_A*Z,DPR*ISO_B*Z,-DPR*ISO_A*Z,DPR*ISO_B*Z,DPR*sx,DPR*sy)}','function groundAt(sx,sy,Z){const b=__basis();g.setTransform(DPR*b[0]*Z,DPR*b[1]*Z,DPR*b[2]*Z,DPR*b[3]*Z,DPR*sx,DPR*sy)}']];
   for(const [a,b] of edits){if(!src.includes(a))throw Error('hud-ring.js changed: '+a.slice(0,40));src=src.replace(a,b);}
   HUD=new Function('env','with(env){'+src+'\nreturn NMBHUD;}')(HUD_ENV);hudWant=true;HUD.install();
+  BAR=new Function('env','with(env){'+src0.replace(FRAME,'drawBar(dt,st.nvn);')+'\nreturn NMBHUD;}')(BAR_ENV);barWant=true;BAR.install();
  }catch(e){console.warn('HUD ring unavailable',e);HUD=null;}
 }
 function hudNotice(t,s){try{HUD&&HUD.notice(t,s,'level');}catch(e){}}
 
-// ================= Idle combat (bounded pools; Shivers only) =================
-const ENEMY_MAX=26,ROUND_MAX=160,FX_MAX=96,SHARD_MAX=120,MISSILE_MAX=48;
-const enemies=[],rounds=[],fxs=[],shards=[],missiles=[];let ovr=0,spawnT=.4,castT=1.2,stream=null,eid=0,kills=0;
-const P={vit:100,vmax:100,nvn:40,nmax:100,phase:0,wind:0,hurt:0,ovrCd:0};
+// ================= Idle combat (bounded pools): a cooldown queue of weapons, each shown against the packs it counters =================
+// Weapons off cooldown (and switched on in the toggle row) wait in a ready queue. When the last weapon's effects are over, one is picked at
+// random; one of its 2-3 pack types (design.md §11 counters) spawns with staggered, jittered arrivals and mixed families, and the weapon fires
+// so its effect lands on the pack. SLC, NAM and SWP open with Chrono (the game's aim slowdown, GAME.shared.chrono.scale) for a moment.
+const ENEMY_MAX=30,ROUND_MAX=160,FX_MAX=110,SHARD_MAX=120,MISSILE_MAX=48,HOSTILE_MAX=60,CELL_MAX=16;
+const enemies=[],rounds=[],fxs=[],shards=[],missiles=[],hostiles=[],cells=[],lanes=[];let ovr=0,stream=null,eid=0,kills=0;
+const P={vit:100,vmax:100,nvn:40,nmax:100,phase:0,wind:0,hurt:0,ovrCd:0,slc:1,slcRe:0};
+const pl={x:0,y:0,vx:0,vy:0,wait:0,inv:0,move:null}; // the player: at the floor's centre, except while SLC carries it or it steps out of danger
+const WALK=230;                       // preview walk speed (ground units/s)
 const atlas=[],giantAtlas=[];let atlasOK=false;
 const WEAPONS=['BMR','CLR','DAB','SLC','SWP','NAM','DRN','OVR'];
+const ON={};for(const w of WEAPONS)ON[w]=true;      // weapon toggles
 const enhanced=w=>rankOf(w+'.root')>0;
-const ARENA=232,SPAWN=258,ENEMY_HP=13,BMR_CLOSE=70;let cycle=0;      // ground units: visible floor radius, spawn ring
-function rnd(){return Math.random();}
-function spawn(){if(enemies.length>=ENEMY_MAX)return;const a=rnd()*6.283,def=GAME.probes[0];
- enemies.push({id:eid++,x:Math.cos(a)*SPAWN,y:Math.sin(a)*SPAWN,hp:ENEMY_HP*(.8+rnd()*.5),sp:def.speed*.72*(.9+rnd()*.2),r:def.radius,hit:0,born:0});}
+const SPAWN=ARENA+30;                 // ground units: spawn ring just outside the rim
+const ENEMY_SPEED=1.15;               // x the game's probe speed
+// Previewer-only art ids for families the game has no probe id for yet (GAME.art.families maps 6 to Hierarch and 7 to Torrent; 8 and 9 are added at boot).
+const FAM={shiver:0,scythe:1,rampart:2,lancer:4,vector:5,hierarch:6,torrent:7,monolith:8,stalker:9};
+const EXTRA_PROBES=[{id:6,radius:9,speed:70},{id:7,radius:8,speed:80},{id:8,radius:14,speed:40},{id:9,radius:7,speed:120}];
+const HOST={speed:300,burst:3,gap:.12,every:3,dmg:6};   // Lancer bursts: 3 rounds 0.12 s apart every 3 s (D40c); speed and damage are preview values
+const rnd=()=>Math.random(),choose=a=>a[Math.floor(rnd()*a.length)],jit=(v,k)=>v*(1-k+2*k*rnd());
+// ---- pack builders: each returns {spawns:[{fam,a,r,lat,delay,hp,beh,hold,elite}], at, tau, kind}. a: spawn angle, r: radius past the spawn ring,
+// lat: sideways offset. beh: rush (wobbles in), weave (Scythe bursts), orbit (Vector circling in), dash (Stalker), hold (ranged: keeps its distance).
+function SP(fam,a,o={}){return{fam,a,r:o.r||0,lat:o.lat||0,delay:o.delay||0,hp:o.hp||10,beh:o.beh||(fam==='scythe'?'weave':fam==='vector'?'orbit':fam==='stalker'?'dash':'rush'),hold:o.hold||0,elite:o.elite,snipe:o.snipe};}
+function arcOf(n,a,span,fam,o={}){const out=[];for(let i=0;i<n;i++){const u=n>1?i/(n-1)-.5:0;out.push(SP(typeof fam==='function'?fam(i):fam,a+u*span+(rnd()-.5)*span*.25,{...o,r:(o.r||0)+rnd()*40,delay:(o.delay||0)+rnd()*.7}));}return out;}
+const PACKS={
+ BMR:[()=>{const a=rnd()*6.283;return{spawns:arcOf(5+Math.floor(rnd()*3),a,rad(70),'shiver',{hp:14}),at:300};},
+      ()=>{const a=rnd()*6.283,b=a+rad(jit(70,.3));return{spawns:[...arcOf(3,a,rad(30),'shiver',{hp:14}),...arcOf(2,b,rad(20),'scythe',{hp:14,delay:.4})],at:300};},
+      ()=>{const a=rnd()*6.283;return{spawns:[...arcOf(3,a,rad(40),'shiver',{hp:14}),SP('vector',a+rad(60),{hp:14,delay:.3}),SP('vector',a-rad(60),{hp:14,delay:.6})],at:320};}],
+ CLR:[()=>{const a=rnd()*6.283;return{spawns:arcOf(4,a,rad(18),'rampart',{beh:'march'}),at:230,tau:.9};},
+      ()=>{const a=rnd()*6.283;return{spawns:[SP('monolith',a,{beh:'march'}),SP('rampart',a+rad(8),{r:50,beh:'march'}),SP('rampart',a-rad(8),{r:50,beh:'march'}),SP('shiver',a+rad(4),{r:95,beh:'march'}),SP('shiver',a-rad(5),{r:110,beh:'march'})],at:230,tau:.9};},
+      ()=>{const a=rnd()*6.283;return{spawns:arcOf(5,a,rad(24),i=>i%2?'scythe':'rampart',{beh:'march'}),at:230,tau:.9};}],
+ DAB:[()=>{const a=rnd()*6.283,n=6;return{spawns:Array.from({length:n},(_,i)=>SP('shiver',a,{r:i*42,lat:(rnd()-.5)*14,beh:'march'})),at:200};},
+      ()=>{const a=rnd()*6.283,n=7;return{spawns:Array.from({length:n},(_,i)=>SP(i%3===2?'scythe':'shiver',a,{r:i*36,lat:Math.sin(i*1.3)*24,beh:'march'})),at:200};},
+      ()=>{const a=rnd()*6.283,n=8;return{spawns:Array.from({length:n},(_,i)=>SP(i<2?'rampart':'shiver',a,{r:Math.floor(i/2)*55+rnd()*20,lat:(i%2?1:-1)*(10+Math.floor(i/2)*9),beh:'march'})),at:200};}],
+ SLC:[()=>{const a=rnd()*6.283,n=3+Math.floor(rnd()*2);return{spawns:arcOf(n,a,rad(22),'lancer',{beh:'hold',hold:jit(250,.08)}),kind:'dodge'};},
+      ()=>{const a=rnd()*6.283;return{spawns:[...arcOf(3,a,rad(18),'lancer',{beh:'hold',hold:260}),SP('shiver',a,{r:-20,lat:-8,beh:'escort',hold:150}),SP('shiver',a,{r:-10,lat:9,beh:'escort',hold:165})],kind:'dodge'};},
+      ()=>{const a=rnd()*6.283;return{spawns:[...arcOf(2,a,rad(16),'lancer',{beh:'hold',hold:245}),SP('stalker',a+rad(11),{beh:'hold',hold:232,delay:.3}),SP('stalker',a-rad(11),{beh:'hold',hold:232,delay:.5})],kind:'dodge'};}],
+ SWP:[()=>torrentGroup(.5,0),()=>torrentGroup(.95,0),()=>torrentGroup(.8,2)],
+ NAM:[()=>{const a=rnd()*6.283;return{spawns:[SP('hierarch',a,{beh:'march'}),...arcOf(5,a,rad(16),'shiver',{beh:'march',r:20})],at:190,tau:2.05};},
+      ()=>{const a=rnd()*6.283,b=a+rad(jit(40,.2));return{spawns:[SP('hierarch',(a+b)/2,{beh:'march',r:30}),...arcOf(3,a,rad(10),'shiver',{beh:'march'}),...arcOf(3,b,rad(10),'scythe',{beh:'march'})],at:190,tau:2.05};},
+      ()=>{const a=rnd()*6.283;return{spawns:arcOf(8,a,rad(24),i=>i%3?'shiver':'scythe',{beh:'march',r:10}),at:190,tau:2.05};}],
+ DRN:[()=>{const a=rnd()*6.283;return{spawns:Array.from({length:5},(_,i)=>SP(rnd()<.5?'scythe':'vector',a+i*1.257+(rnd()-.5)*.4,{hp:.8,delay:rnd()*.6})),at:300};},
+      ()=>{const a=rnd()*6.283;return{spawns:Array.from({length:4},(_,i)=>SP('vector',a+i*1.571,{hp:.8,delay:i*.2})),at:300};},
+      ()=>{const a=rnd()*6.283;return{spawns:[...arcOf(3,a,rad(26),'scythe',{hp:.8}),...arcOf(3,a+Math.PI,rad(26),'scythe',{hp:.8})],at:300};},
+      ()=>passivePack(3+Math.floor(rnd()*2)),()=>passivePack(2+Math.floor(rnd()*2))],   // passive: ranged units only, the sniper takes them
+ OVR:[()=>{const a=rnd()*6.283;return{spawns:[SP('lancer',a,{elite:1,hp:40,beh:'hold',hold:300}),...Array.from({length:3},(_,i)=>SP('vector',a+rad(70)*(i-1),{hp:9,delay:.3+i*.2}))],kind:'lane'};},
+      ()=>{const a=rnd()*6.283;return{spawns:[SP('lancer',a,{elite:1,hp:40,beh:'hold',hold:300}),...arcOf(3,a+rad(90),rad(40),'scythe',{hp:9,delay:.4})],kind:'lane'};}]
+};
+// Base NAM (no root): one fixed pack, a tight 2x3 Shiver block marching straight in; the free blast (no pull) lands on all of it.
+function NAM_BASE(){const a=rnd()*6.283,out=[];for(const r of [0,26])for(const lat of [-18,0,18])out.push(SP('shiver',a,{r,lat,beh:'march'}));return{spawns:out,at:190,tau:2.05};}
+// DRN passive pack: ranged units hang back inside the sniper's reach (§11: Lancers are countered by DRN passive); the perimeter stays folded.
+function passivePack(n){const a=rnd()*6.283;return{spawns:Array.from({length:n},(_,i)=>SP('lancer',a+i*jit(.9,.3),{beh:'hold',hold:jit(340,.08),snipe:1,delay:i*.35})),kind:'passive'};}
+// SWP Torrent group: one group per encounter, its size varying with the counter pool (always 3-5 more Torrents than counter-missiles, Tyler Nov 8)
+// and its spread varying but never wider than one SWP footprint (game footMax 180, less the blast margin), so one salvo answers the barrage.
+function torrentGroup(spread,lancers){const W=WP().SWP,A=GAME.abilities.sweep,n=W.counters+3+Math.floor(rnd()*3),a=rnd()*6.283,H=jit(365,.04),R=(A.footMax-W.blast*1.5)*spread,out=[];
+ for(let i=0;i<n+lancers;i++){const r=R*Math.sqrt(rnd()),t=rnd()*6.283,dr=Math.cos(t)*r,dl=Math.sin(t)*r;
+  out.push(SP(i<n?'torrent':'lancer',a+dl/H,{beh:'hold',hold:H+dr,r:dr,delay:rnd()*.8}));}
+ return{spawns:out,kind:'barrage'};}
+const ENC_CD={BMR:2.5,CLR:5,DAB:9,SLC:4,SWP:7,NAM:8,DRN:9,OVR:8};  // preview cooldowns (s), not game values
+const cd={};for(const w of WEAPONS)cd[w]=0;
+let enc=null,encGap=.6,lastW='',chrono=null,chronoLook=0,rejoin=null;
+const CHRONO_W=new Set(['SLC','NAM','SWP']),CHRONO_AIM=.35;  // real seconds of aim; the world runs at GAME.shared.chrono.scale meanwhile
+const BUSY_FX=new Set(['nam','namFly','decoy','dabsweep']);
+const avail=w=>ON[w]&&((w!=='OVR'&&w!=='DAB')||rankOf(w+'.root')>0)&&(w!=='SLC'||P.slc>=1);
+const readyQueue=()=>WEAPONS.filter(w=>avail(w)&&cd[w]<=0);
+function probeDef(type){return GAME.probes.find(p=>p.id===type)||EXTRA_PROBES.find(p=>p.id===type)||GAME.probes[0];}
+function spawnAt(sp){if(enemies.length>=ENEMY_MAX)return null;const type=FAM[sp.fam],def=probeDef(type),a=sp.a,r=SPAWN+sp.r;
+ const e={id:eid++,type,x:pl.x+Math.cos(a)*r-Math.sin(a)*sp.lat,y:pl.y+Math.sin(a)*r+Math.cos(a)*sp.lat,hp:sp.hp,sp:def.speed*ENEMY_SPEED*(.92+rnd()*.16),r:def.radius*(sp.elite?GAME.elites.scale:1),
+  hit:0,born:0,beh:sp.beh,hold:sp.hold,elite:sp.elite,snipe:sp.snipe,ph:rnd()*6.283,dir:enc?enc.dir:1,fire:1+rnd()*1.5,burst:0};enemies.push(e);return e;}
+function startEncounter(){
+ const q=readyQueue();if(!q.length)return;const pool=q.length>1?q.filter(w=>w!==lastW):q,w=choose(pool);lastW=w;
+ const pack=(w==='NAM'&&!rankOf('NAM.root')?NAM_BASE:choose(PACKS[w]))();enc={w,pack,dir:rnd()<.5?1:-1,ids:new Set(),pending:pack.spawns.slice().sort((x,y)=>x.delay-y.delay),fired:false,t:0,phase:0};
+}
+function encAlive(){if(!enc)return[];const out=[];for(const e of enemies)if(e.hp>0&&enc.ids.has(e.id))out.push(e);return out;}
+function centroid(g){let x=0,y=0;for(const e of g){x+=e.x;y+=e.y;}return{x:x/g.length,y:y/g.length};}
+const distP=e=>Math.hypot(e.x-pl.x,e.y-pl.y);
+// fire weapon w on group g: CHRONO_W weapons aim first (Chrono), the rest release at once
+// SWP footprint: the targets' spread plus a blast margin, clamped to the game's footMin..footMax (45..180). The aim drags it out from footMin.
+function footFor(g){const A=GAME.abilities.sweep,c=centroid(g);let r=0;for(const e of g)r=Math.max(r,Math.hypot(e.x-c.x,e.y-c.y));return Math.max(A.footMin,Math.min(A.footMax,r+wp.SWP.blast*1.5));}
+// The targets one salvo can cover: walk around the player by angle from the first target and keep those that fit one footprint.
+function swpCluster(g){const A=GAME.abilities.sweep,s0=g.slice().sort((p,q)=>Math.atan2(p.y-pl.y,p.x-pl.x)-Math.atan2(q.y-pl.y,q.x-pl.x));let best=[];
+ for(let i=0;i<s0.length;i++){const grp=[s0[i]];for(const e of s0)if(e!==s0[i]&&Math.hypot(e.x-s0[i].x,e.y-s0[i].y)<=A.footMax*1.7)grp.push(e);
+  while(grp.length>1){const c=centroid(grp);let far=0,fi=0;grp.forEach((e,k)=>{const d=Math.hypot(e.x-c.x,e.y-c.y);if(d>far){far=d;fi=k;}});if(far+wp.SWP.blast*1.5<=A.footMax)break;grp.splice(fi,1);}
+  if(grp.length>best.length)best=grp;}
+ return best;}
+function slcTarget(g){const sh=g.filter(e=>e.beh==='hold');return centroid(sh.length?sh:g);} // SLC goes for the shooters
+function fire(w,g,f,tau=0){if(CHRONO_W.has(w)){chrono={t:CHRONO_AIM,w,f,tau,ids:new Set(g.map(e=>e.id)),foot:w==='SWP'?footFor(g):0};}else cast(w,g,f,tau);enc.fired=true;enc.t=0;}
+function runEncounter(dt,f){
+ for(const w of WEAPONS)cd[w]=Math.max(0,cd[w]-dt);
+ const busy=stream||charge||clrHold||chrono||slcQueue.length||missiles.length||ovr>0||drn.t>0||drn.hunterT>0||pl.x||pl.y||pl.move||rejoin||cells.length||lanes.length||fxs.some(q=>BUSY_FX.has(q.type));
+ if(!enc){if(!busy)encGap-=dt;if(encGap<=0)startEncounter();return;}
+ enc.t+=dt;while(enc.pending.length&&enc.pending[0].delay<=enc.t){const e=spawnAt(enc.pending.shift());if(e)enc.ids.add(e.id);}
+ const g=encAlive(),K=enc.pack.kind,arrived=g.length&&!enc.pending.length&&g.every(e=>e.beh!=='hold'||distP(e)<=e.hold+4);
+ if((!enc.fired||K==='barrage'||K==='battery')&&g.length){
+  if(K==='dodge'){ // SLC: wait for a hostile round about to land, then aim (Chrono) and slice into the shooters
+   const near=hostiles.some(h=>{const dx=pl.x-h.x,dy=pl.y-h.y,d=Math.hypot(dx,dy);return d<70&&(dx*h.vx+dy*h.vy)>0;});if(near||enc.t>9)fire('SLC',g,f);}
+  else if(K==='barrage'){if(arrived&&!enc.phase){enc.phase=1;startBarrage(g.filter(e=>e.type===FAM.torrent));} else if(enc.phase===1&&!cells.length&&!pl.move&&!chrono&&!missiles.length&&(!enc.fired||enc.t>.4)){fire('SWP',swpCluster(g),f);}}
+  else if(K==='passive'){if(arrived){enc.fired=true;enc.t=0;cd.DRN=ENC_CD.DRN;}}
+  else if(enc.fired){}
+  else if(K==='lane'){const el=g.find(e=>e.elite);if(el&&distP(el)<=el.hold+4&&!enc.phase){enc.phase=1;startLane(el);ovr=wp.OVR.cap;if(wp.OVR.echo)pl.inv=Math.max(pl.inv,1);P.theft=0;P.ovrCd=wp.OVR.cap*wp.OVR.recharge;ovrHeld.clear();cd.OVR=Math.max(ENC_CD.OVR,P.ovrCd);
+    stream={t:6,acc:0,m:1+(f.dmg.BMR||0),heat:0,rail:0};enc.fired=true;enc.t=0;}}  // BMR runs until the pack is down (cut when it is empty)
+  else{const c=centroid(g.map(e=>({x:e.x-pl.x,y:e.y-pl.y}))),sp=g.reduce((a,e)=>a+e.sp,0)/g.length,P0=enc.pack;
+   if(!enc.pending.length&&Math.hypot(c.x,c.y)-sp*(P0.tau||0)<=P0.at)fire(enc.w,g,f,P0.tau||0);}}
+ else if(!g.length&&stream&&(enc.w==='BMR'||enc.w==='OVR'))stream=null;
+ // the encounter ends when its pack is gone; a pack that outlasts its weapon gives up holding and rushes
+ if((!g.length&&!enc.pending.length)||enc.t>(enc.fired?6:16)){for(const e of g){e.beh='rush';e.hold=0;}if(drn.t>.45)drn.t=.45;enc=null;encGap=.5+rnd()*.5;}
+}
+// Chrono (design §3; GAME.fx.chrono): while the player aims SLC, NAM or SWP the world nearly stops; the cast releases when the aim ends.
+function stepChrono(dt){const F=GAME.fx.chrono;chronoLook=chrono?Math.min(1,chronoLook+dt/F.ease):Math.max(0,chronoLook-dt/F.ease);
+ if(!chrono)return dt;chrono.t-=dt;if(chrono.t<=0){const c=chrono;chrono=null;const g=encAlive().filter(e=>c.ids.has(e.id));if(g.length)cast(c.w,g,c.f,c.tau,c.foot);return dt;}
+ return dt*GAME.shared.chrono.scale;}
+// ---- ranged enemies: hostile rounds (neon red, the danger colour) and the player's dodge
+function shoot(e){if(hostiles.length>=HOSTILE_MAX)return;const dx=pl.x-e.x,dy=pl.y-e.y,d=Math.hypot(dx,dy)||1,a=Math.atan2(dy,dx)+(rnd()-.5)*.05;
+ hostiles.push({x:e.x+dx/d*e.r,y:e.y+dy/d*e.r,vx:Math.cos(a)*HOST.speed,vy:Math.sin(a)*HOST.speed,life:(d+80)/HOST.speed,t:0});}
+function stepHostiles(dt){
+ for(const e of enemies){if(e.hp<=0||e.born<.5||!(e.type===FAM.lancer||e.type===FAM.stalker)||e.elite)continue;if(e.beh==='hold'&&distP(e)>e.hold+30)continue;
+  e.fire-=dt;if(e.fire<=0){if(!e.burst)e.burst=HOST.burst;shoot(e);e.burst--;e.fire=e.burst>0?HOST.gap:HOST.every*(.8+rnd()*.4);}}
+ for(let i=hostiles.length-1;i>=0;i--){const h=hostiles[i];h.x+=h.vx*dt;h.y+=h.vy*dt;h.t+=dt;h.life-=dt;let gone=h.life<=0;
+  if(!gone&&(h.x-pl.x)**2+(h.y-pl.y)**2<64){gone=true;if(pl.inv<=0)hurt(HOST.dmg,h.x-h.vx,h.y-h.vy);}
+  if(gone){hostiles[i]=hostiles[hostiles.length-1];hostiles.pop();}}}
+// The preview player never takes damage (Tyler, Nov 8): it evades. A hit that still lands is only counted (P.hits), so a test can catch a failed dodge.
+function hurt(){P.hits=(P.hits||0)+1;}
+// ---- SWP barrage: hex strike sites around the player (GAME.enemyCombat.artillery: hex 19, telegraph 1.5 s, impact 0.35 s); counter-missiles
+// launch at once, reach the sites offscreen within 0.2 s, flash amber 0.2 s, bright green 0.2 s, then stay faint green (design §6 SWP, O-45).
+const HEXR=()=>GAME.enemyCombat?.artillery?.hex||19;
+// Flat-top hex lattice (vertex at 0°, as the game draws it): axial (q,r) -> x = 1.5R q, y = √3 R (r + q/2); neighbours are √3 R apart.
+const HEX_DIRS=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+function hexLattice(n){const R=HEXR(),pos=(q,r)=>({q,r,x:1.5*R*q,y:Math.sqrt(3)*R*(r+q/2)}),out=[pos(0,0)],key=new Set(['0,0']);
+ for(let ring=1;out.length<n&&ring<4;ring++){const ringCells=[];let q=HEX_DIRS[4][0]*ring,r=HEX_DIRS[4][1]*ring;
+  for(let side=0;side<6;side++)for(let k=0;k<ring;k++){ringCells.push(pos(q,r));q+=HEX_DIRS[side][0];r+=HEX_DIRS[side][1];}
+  ringCells.sort(()=>rnd()-.5);for(const c of ringCells){if(out.length>=n)break;out.push(c);key.add(c.q+','+c.r);}}
+ return out;}
+const hexNear=(a,b)=>Math.abs(Math.hypot(a.x-b.x,a.y-b.y)-Math.sqrt(3)*HEXR())<1;
+function startBarrage(g){const A=GAME.enemyCombat?.artillery||{},n=Math.min(CELL_MAX,g.length),lat=hexLattice(n),tel=A.telegraph||1.5;
+ for(let i=0;i<n;i++)cells.push({x:pl.x+lat[i].x,y:pl.y+lat[i].y,age:0,dur:tel+rnd()*.15,src:g[i].id,cut:-1,hit:false});
+ // counter-missiles cancel one connected patch (Tyler, Nov 8: a safe net of 3-5 adjacent cells, at least 3 touching each other); at least 3 sites still land
+ const k=Math.max(0,Math.min(wp.SWP.counters,cells.length-3)),ring1=cells.filter((c,i)=>i&&hexNear(c,cells[0]));const patch=[];
+ if(k&&ring1.length){patch.push(ring1[Math.floor(rnd()*ring1.length)]);
+  while(patch.length<k){let best=null,bs=-1;for(const c of cells){if(patch.includes(c))continue;const t=patch.filter(p=>hexNear(p,c)).length;if(t>bs||t===bs&&rnd()<.5){bs=t;best=c;}}if(!best||bs<1)break;patch.push(best);}}
+ for(const c of patch){c.cut=.08+rnd()*.12;fx('counter',pl.x,pl.y,0,'#9dffb0',{life:.22,a:-Math.PI/2+(rnd()-.5)*.9});}
+ // the player eases onto the patch cell that touches the most of the patch (nearest first), or out of the pattern if there is no patch
+ let goal=null;if(patch.length){patch.sort((p,q)=>patch.filter(o=>hexNear(o,q)).length-patch.filter(o=>hexNear(o,p)).length||Math.hypot(p.x-pl.x,p.y-pl.y)-Math.hypot(q.x-pl.x,q.y-pl.y));goal=patch[0];}
+ else{let far=0;for(const c of cells)far=Math.max(far,Math.hypot(c.x-pl.x,c.y-pl.y));const o=Math.atan2(-pl.y,-pl.x);goal={x:pl.x+Math.cos(o)*(far+HEXR()*2.2),y:pl.y+Math.sin(o)*(far+HEXR()*2.2)};}
+ pl.move={x:goal.x,y:goal.y,delay:.45};}
+const inHex=(x,y,c)=>{const R=HEXR(),dx=Math.abs(x-c.x),dy=Math.abs(y-c.y);return dy<=R*.866&&dx*.866+dy*.5<=R*.866;};
+function stepCells(dt){const A=GAME.enemyCombat?.artillery||{},imp=A.impact||.35;
+ for(let i=cells.length-1;i>=0;i--){const c=cells[i];c.age+=dt;
+  if(!c.hit&&c.age>=c.dur){c.hit=true;if(c.cut<0||c.age<c.cut){if(inHex(pl.x,pl.y,c)&&pl.inv<=0)hurt(12,c.x,c.y);}}
+  if(c.age>=c.dur+imp){cells[i]=cells[cells.length-1];cells.pop();}}}
+// ---- OVR: an elite telegraphs a ground lane (red: danger), the player steps out while OVR slows the world, BMR clears the pack
+function startLane(el){const a=Math.atan2(pl.y-el.y,pl.x-el.x),W2=34;lanes.push({x:el.x,y:el.y,a,w:W2,len:760,age:0,dur:1.1,fire:.45,src:el.id,hit:false});
+ const nx=-Math.sin(a),ny=Math.cos(a),side=rnd()<.5?1:-1,k=W2/2+30;pl.move={x:pl.x+nx*k*side,y:pl.y+ny*k*side,delay:.05};}
+function inLane(L,x,y){const dx=x-L.x,dy=y-L.y,al=dx*Math.cos(L.a)+dy*Math.sin(L.a),pe=-dx*Math.sin(L.a)+dy*Math.cos(L.a);return al>0&&al<L.len&&Math.abs(pe)<L.w/2;}
+function stepLanes(dt){for(let i=lanes.length-1;i>=0;i--){const L=lanes[i],src=enemies.find(e=>e.id===L.src&&e.hp>0);L.age+=dt;
+  if(!src&&L.age<L.dur){lanes.splice(i,1);continue;} // the elite died first: no beam
+  if(!L.hit&&L.age>=L.dur){L.hit=true;if(inLane(L,pl.x,pl.y)&&pl.inv<=0)hurt(30,L.x,L.y);for(const e of enemies)if(e.hp>0&&e.id!==L.src&&inLane(L,e.x,e.y))hit(e,30);}
+  if(L.age>=L.dur+L.fire)lanes.splice(i,1);}}
+// ---- enemy motion (toward the player). Each family moves its own way so packs read as alive, not scripted.
+function moveEnemy(e,dt){if(e.stun>0)return;let dx=pl.x-e.x,dy=pl.y-e.y;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
+ let sp=e.sp*(e.slow>0?(wp.DRN.enh?.75:.7):1),vx=dx,vy=dy;e.ph+=dt;
+ if(e.cap){const q=e.cap;e.cap=null;const cx=q.x-e.x,cy=q.y-e.y,cd_=Math.hypot(cx,cy);if(cd_>1){const v=Math.min(cd_,q.pull*dt);e.x+=cx/cd_*v;e.y+=cy/cd_*v;}return;} // held by NAM
+ if(e.beh==='hold'||e.beh==='escort'){const gap=d-e.hold;if(gap<=0){vx=-dy*e.dir;vy=dx*e.dir;sp*=.08;}else if(gap<40){const k=gap/40;vx=dx*k-dy*e.dir*(1-k)*.3;vy=dy*k+dx*e.dir*(1-k)*.3;sp*=Math.max(.08,k);}} // ease into the stop: no fast sideways slide
+ else if(e.beh==='weave'){const w=Math.sin(e.ph*2.6)*.55;vx=dx*Math.cos(w)-dy*Math.sin(w);vy=dy*Math.cos(w)+dx*Math.sin(w);sp*=.55+.9*Math.max(0,Math.sin(e.ph*5.2));}
+ else if(e.beh==='orbit'){const k=d>120?.55:.85;vx=dx*k-dy*e.dir*(1-k)*1.6;vy=dy*k+dx*e.dir*(1-k)*1.6;}
+ else if(e.beh==='dash'){const cyc=e.ph%1.6;sp*=cyc<.28?3.2:.35;vx=dx-dy*e.dir*.6;vy=dy+dx*e.dir*.6;if(d<e.hold){vx=-dy*e.dir;vy=dx*e.dir;}}
+ else if(e.beh==='rush'){const w=Math.sin(e.ph*1.7+e.id)*.22;vx=dx*Math.cos(w)-dy*Math.sin(w);vy=dy*Math.cos(w)+dx*Math.sin(w);}
+ // 'march': straight in (packs a weapon leads on: CLR, DAB, NAM)
+ const n=Math.hypot(vx,vy)||1;e.x+=vx/n*sp*dt;e.y+=vy/n*sp*dt;}
+// SLC charges recharge in series (game: one dashCooldown per charge).
+// Evasion (Tyler, Nov 8): a red round whose path passes within 16 of the player in the next 0.45 s (world time) pushes the player across its path.
+function dodgeVel(){let x=0,y=0;if(enc&&enc.w==='SLC')return null; // SLC encounters: the player never steps aside; the slice is the dodge (Tyler, Nov 8)
+ for(const h of hostiles){const rx=pl.x-h.x,ry=pl.y-h.y,v2=h.vx*h.vx+h.vy*h.vy||1,t=(rx*h.vx+ry*h.vy)/v2;if(t<0||t>.45)continue;
+  const cx=rx-h.vx*t,cy=ry-h.vy*t,c=Math.hypot(cx,cy);if(c>16)continue;const v=Math.sqrt(v2),nx=-h.vy/v,ny=h.vx/v,side=(cx*nx+cy*ny)>=0?1:-1,w=1-c/16;x+=nx*side*w;y+=ny*side*w;}
+ const m=Math.hypot(x,y);return m?{x:x/m*WALK*1.25,y:y/m*WALK*1.25}:null;}
+// SLC charges recharge in series (game: one dashCooldown per charge). The player moves with smoothed velocity: steps ease in and out.
+function stepPlayer(dt){
+ const max=wp.SLC.charges;if(P.slc<max){P.slcRe-=dt;if(P.slcRe<=0){P.slc++;P.slcRe=P.slc<max?hp.dashCooldown:0;}}else P.slcRe=0;
+ pl.inv=Math.max(0,pl.inv-dt);
+ // rejoin: once the player is off-centre and settled, the arena and HUD catch up in one quick eased glide (a short teleport, ~0.28 s)
+ if(rejoin){rejoin.t+=dt;const u=Math.min(1,rejoin.t/rejoin.dur),e_=1-Math.pow(1-u,3),tx=-rejoin.x*e_,ty=-rejoin.y*e_;shiftWorld(tx-rejoin.done.x,ty-rejoin.done.y);rejoin.done={x:tx,y:ty};
+  if(u>=1){pl.x=pl.y=0;fx('rejoin',0,0,RIM,'#41e6ff',{life:.45});rejoin=null;}return;}
+ let tx=0,ty=0,act=false;const mul=(stream?wp.BMR.moveSlow:1)*(charge?wp.CLR.mobile:1);
+ if(pl.move){act=true;if((pl.move.delay-=dt)<=0){const dx=pl.move.x-pl.x,dy=pl.move.y-pl.y,d=Math.hypot(dx,dy);
+   if(d<1.5&&Math.hypot(pl.vx,pl.vy)<25){pl.move=null;pl.wait=.5;}else{const sp=Math.min(WALK*mul,d*6);tx=dx/d*sp;ty=dy/d*sp;}}}
+ const dv=dodgeVel();if(dv){tx+=dv.x;ty+=dv.y;act=true;pl.wait=.6;}
+ const k=Math.min(1,dt*12);pl.vx+=(tx-pl.vx)*k;pl.vy+=(ty-pl.vy)*k;pl.x+=pl.vx*dt;pl.y+=pl.vy*dt;
+ if(act||Math.hypot(pl.vx,pl.vy)>3)return;pl.vx=pl.vy=0;
+ if(slcQueue.length||cells.length||lanes.length||!(pl.x||pl.y))return;if((pl.wait-=dt)>0)return;
+ rejoin={x:pl.x,y:pl.y,t:0,dur:.28,done:{x:0,y:0}};fx('rejoinFrom',0,0,RIM,'#41e6ff',{life:.32});}
+const wo={x:0,y:0}; // accumulated world offset (drives the ground grid)
+function shiftWorld(dx,dy){wo.x+=dx;wo.y+=dy;pl.x+=dx;pl.y+=dy;if(Math.abs(pl.x)<1e-6)pl.x=0;if(Math.abs(pl.y)<1e-6)pl.y=0;
+ for(const L of [enemies,rounds,shards,missiles,hostiles,cells,lanes])for(const o of L){o.x+=dx;o.y+=dy;}
+ for(const f of fxs){if(f.type==='rejoin')continue;f.x+=dx;f.y+=dy;if(f.tx!=null){f.tx+=dx;f.ty+=dy;}}
+ for(const q of slcQueue)if(q.aim){q.aim.x+=dx;q.aim.y+=dy;}for(const h of drn.hunt||[]){h.x+=dx;h.y+=dy;}if(pl.move){pl.move.x+=dx;pl.move.y+=dy;}}
 function nearest(x=0,y=0,max=1e9){let b=null,d=max*max;for(const e of enemies){if(e.hp<=0)continue;const q=(e.x-x)**2+(e.y-y)**2;if(q<d&&Math.hypot(e.x,e.y)<ARENA+8){d=q;b=e;}}return b;}
 function hit(e,d){if(!e||e.hp<=0)return;if(e.mark>0)d*=1.15;if(wp.DRN.cage&&drn.t>0&&insidePoly(e.x,e.y,dronePts()))d*=1.25;
  if(ovr>0&&wp.OVR.stasis){ovrHeld.set(e,(ovrHeld.get(e)||0)+d);e.hit=.08;return;} // Stasis Release: damage is held until OVR ends
@@ -445,78 +814,92 @@ function WP(){const A=GAME.abilities,F=GAME.fx||{},D=A.drone,b=A.block,c=A.path,
  const steady=own('BMR.B2');
  return{
  BMR:{dmg:(own('BMR.root')?1.1:1)*(own('BMR.A1')?1.2:1),interval:b.interval*(own('BMR.A1')?1.05:1)*1.6,fan:(capOn('BMR',2)?rad(120):b.maxSpread)*(steady?.7:1),
-  range:b.speed*b.life*DK*(steady?1.2:1)*(capOn('BMR',2)?.6:1),pierce:1+(own('BMR.A3')?2:0),shatter:own('BMR.A2'),hot:own('BMR.B1'),focus:own('BMR.M'),rail:capOn('BMR',1),rounds:capOn('BMR',2)?3:1,roundDmg:capOn('BMR',2)?.45:1},
+  range:b.speed*b.life*DK*(steady?1.2:1)*(capOn('BMR',2)?.6:1),pierce:1+(own('BMR.A3')?2:0),shatter:own('BMR.A2'),hot:own('BMR.B1'),focus:own('BMR.M'),rail:capOn('BMR',1),rounds:capOn('BMR',2)?3:1,roundDmg:capOn('BMR',2)?.45:1,
+  moveSlow:own('BMR.B3')?.75:.5},   // walk speed while firing (Recoil Harness: 50% less slow; the base 0.5 is a preview value)
  CLR:{reach:c.range*DK,half:rad((F.clr?.angle||32)+(own('CLR.B2')?15:0))/2,charge:.9*(own('CLR.B1')?.85:1)+(own('CLR.A2')?.5:0),dmg:(own('CLR.A2')?1.25:1),carry:.85+(own('CLR.A1')?.1:0),
-  after:own('CLR.A3'),stun:own('CLR.M'),held:capOn('CLR',1),cascade:capOn('CLR',2)},
- DAB:{len:900*DK*(own('DAB.B1')?1.25:1),wd:120*DK,flare:own('DAB.B2')?1.3:1,front:own('DAB.A1'),residue:own('DAB.A2'),debt:own('DAB.A3'),echo:own('DAB.M'),sweep:capOn('DAB',2)},
- SLC:{range:s.range*DK,blast:s.blastRadius*DK*(own('SLC.A1')?1.25:1),wake:own('SLC.A2'),shock:own('SLC.A3'),charges:own('SLC.B3')?2:1,chain:capOn('SLC',1),decoy:capOn('SLC',2)},
+  after:own('CLR.A3'),stun:own('CLR.M'),held:capOn('CLR',1),cascade:capOn('CLR',2),mobile:own('CLR.B3')?1.25:1},
+ DAB:{len:900*DK*(own('DAB.B1')?1.25:1),wd:120*DK,flare:own('DAB.B2')?1.3:1,front:own('DAB.A1'),residue:own('DAB.A2'),debt:own('DAB.A3'),echo:own('DAB.M'),sweep:capOn('DAB',2),cd:own('DAB.B3')?.85:1},
+ SLC:{range:s.range*DK,blast:s.blastRadius*DK*(own('SLC.A1')?1.25:1),wake:own('SLC.A2'),shock:own('SLC.A3'),charges:own('SLC.B3')?2:1,chain:capOn('SLC',1),decoy:capOn('SLC',2),exitInv:own('SLC.B2')?.4:0,memory:own('SLC.M')},
  SWP:{n:Math.min(24,w.missiles+(own('SWP.B2')?3:0)),blast:(own('SWP.root')?w.enhancedBlast:w.blast)*DK,foot:(w.footMin+w.footMax)/2*DK,tight:own('SWP.B1'),dmg:(own('SWP.root')?w.enhancedDamage:1)*(own('SWP.A1')?1.2:1),
-  overlap:own('SWP.A2'),shrapnel:own('SWP.A3'),cluster:capOn('SWP',1),creep:capOn('SWP',2)},
- NAM:{r:n.radius*DK*(own('NAM.B1')?1.2:1),fuse:n.pullDuration*.75+(own('NAM.B3')?.5:0),dmg:own('NAM.A1')?1.2:1,implode:own('NAM.A2'),glow:own('NAM.A3'),pull:own('NAM.root'),hold:capOn('NAM',1),fission:capOn('NAM',2)},
+  overlap:own('SWP.A2'),shrapnel:own('SWP.A3'),cluster:capOn('SWP',1),creep:capOn('SWP',2),
+  counters:3+(own('SWP.M')?2:0),cd:own('SWP.B3')?.85:1},   // counter pool: base 3 (design §6 SWP, D36), Interceptor Rack +2
+ NAM:{r:n.radius*DK*(own('NAM.B1')?1.2:1),fuse:n.pullDuration*.75+(own('NAM.B3')?.5:0),dmg:own('NAM.A1')?1.2:1,implode:own('NAM.A2'),glow:own('NAM.A3'),pull:own('NAM.root'),hold:capOn('NAM',1),fission:capOn('NAM',2),siphon:2*(own('NAM.B2')?1.25:1),overflow:own('NAM.M')},
  DRN:{count:D.drones+(own('DRN.B3')?1:0),r:D.radius*DK*(own('DRN.B1')?1.15:1),spin:D.spin||0,life:D.duration,enh:own('DRN.root'),sniper:D.sniper.interval*.18*(own('DRN.M')?1/1.3:1),sniperDmg:own('DRN.A1')?1.25:1,
   mark:own('DRN.A2'),twin:own('DRN.A3'),arc:own('DRN.B2'),cage:capOn('DRN',1),hunter:capOn('DRN',2),width:D.width,orbit:D.sniper.orbit},
- OVR:{cap:O.capacity,bubble:44*(GAME.hud?.ring?.zoom||1.6)*(GAME.hud?.bubbleRatio||1.5)*(own('OVR.A2')?1.15:1),speed:own('OVR.A1')?.22:.25,recharge:O.rechargeRatio*(own('OVR.B1')?.9:1),debt:own('OVR.M'),theft:capOn('OVR',1),stasis:capOn('OVR',2)}};}
+ OVR:{cap:O.capacity,bubble:44*(GAME.hud?.ring?.zoom||1.6)*(GAME.hud?.bubbleRatio||1.5)*(own('OVR.A2')?1.15:1),speed:own('OVR.A1')?.22:.25,recharge:O.rechargeRatio*(own('OVR.B1')?.9:1),debt:own('OVR.M'),theft:capOn('OVR',1),stasis:capOn('OVR',2),frozen:own('OVR.A3'),echo:own('OVR.B3')}};}
 let wp=WP(),drn={t:0,snipe:1,shots:0,hunt:[]},clrHold=null,charge=null,slcQueue=[],ovrHeld=new Map();
 const DRN_COL=()=>wp.DRN.enh?'#c8a6ff':'#41e6ff';
-function dronePts(){const D=wp.DRN,a0=GAME.abilities.drone.angle+P.phase*D.spin,out=[];for(let k=0;k<D.count;k++){const a=a0+k*6.283/D.count;out.push([Math.cos(a)*D.r,Math.sin(a)*D.r]);}return out;}
+// Deploy and collapse (game GAME.abilities.drone.grow 0.4 s): the drones fly out from their orbit to the perimeter radius and fold back in at the end.
+function droneK(){const G=GAME.abilities.drone.grow||.4;if(drn.t<=0)return 0;const u=Math.min(1,(drn.age||0)/G,drn.t/G);return 1-Math.pow(1-u,3);}
+function dronePts(){const D=wp.DRN,a0=GAME.abilities.drone.angle+P.phase*D.spin,R=D.orbit+(D.r-D.orbit)*droneK(),out=[];for(let k=0;k<D.count;k++){const a=a0+k*6.283/D.count;out.push([Math.cos(a)*R,Math.sin(a)*R]);}return out;}
 function segD2(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1))),x=px-ax-dx*t,y=py-ay-dy*t;return x*x+y*y;}
 function insidePoly(x,y,pts){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const [xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c;}return c;}
 function cone(a,reach,half,d,carry,col){ // CLR: energy falls by (1-carry) per enemy in front (D34a), nearest first
  const hitL=[];for(const e of enemies){if(e.hp<=0)continue;const r=Math.hypot(e.x,e.y);let da=Math.atan2(e.y,e.x)-a;da=Math.atan2(Math.sin(da),Math.cos(da));if(r<reach&&Math.abs(da)<half)hitL.push([r,e]);}
- hitL.sort((p,q)=>p[0]-q[0]);let k=1;for(const [,e] of hitL){hit(e,d*k);if(wp.CLR.stun)e.stun=.5;if(e.hp<=0&&wp.CLR.cascade)rupture(e.x,e.y,d*k*.3,2,col);k*=carry;}fx('cone',0,0,reach,col,{a,half,life:.45});}
+ hitL.sort((p,q)=>p[0]-q[0]);let k=1;for(const [,e] of hitL){hit(e,d*k);if(wp.CLR.stun)e.stun=.5;if(e.hp<=0&&wp.CLR.cascade)rupture(e.x,e.y,d*k*.3,2,col);k*=carry;}fx('clr',0,0,reach,col,{a,half,hits:hitL.slice(0,8).map(([r,e])=>({d:r,x:e.x,y:e.y})),life:GAME.abilities.path.beamLife||.6});}
 function rupture(x,y,d,depth,col){const near=[];for(const e of enemies)if(e.hp>0&&(e.x-x)**2+(e.y-y)**2<(70*DK)**2)near.push(e);fx('blast',x,y,70*DK,col,{life:.3});
  for(const e of near){hit(e,d);if(e.hp<=0&&depth>1)rupture(e.x,e.y,d,depth-1,col);}}
-function cast(fxT){
- wp=WP();const avail=WEAPONS.filter(w=>(w!=='OVR'&&w!=='DAB')||rankOf(w+'.root')>0);const w=avail[cycle++%avail.length],t=nearest();if(!t&&w!=='DRN'&&w!=='OVR')return;
- const enh=enhanced(w),m=(1+(fxT.dmg[w]||0))*(enh?1.25:1),cost=weaponCost(w);if(enh&&cost){if(P.nvn<cost)return;P.nvn-=cost;}
- const col=enh?'#c8a6ff':'#41e6ff',X=wp[w];
- if(w==='BMR'){stream={t:1.3,acc:0,m,heat:0,rail:0};}
+// Release weapon w on group g. Without NVN for the enhanced form, the base form fires (design §6: base weapons still counter).
+// Where enemy e will be after tau seconds of walking straight at the player (enemies run at the centre).
+const ahead=(e,tau)=>{const dx=e.x-pl.x,dy=e.y-pl.y,d=Math.hypot(dx,dy)||1,k=e.beh==='hold'?1:Math.max(.05,1-e.sp*tau/d);return{x:pl.x+dx*k,y:pl.y+dy*k};};
+function cast(w,g,fxT,tau=0,foot=0){
+ wp=WP();const t=g.length?centroid(g.map(e=>ahead(e,tau))):{x:1,y:0};
+ let enh=enhanced(w);const cost=weaponCost(w);if(enh&&cost){if(P.nvn<cost)enh=false;else P.nvn-=cost;}
+ const m=(1+(fxT.dmg[w]||0))*(enh?1.25:1),col=enh?'#c8a6ff':'#41e6ff',X=wp[w];
+ if(w==='BMR'){stream={t:4,acc:0,m,heat:0,rail:0};}
  else if(w==='CLR'){charge={t:0,dur:X.charge,a:Math.atan2(t.y,t.x),m,col};}
- else if(w==='SLC'){for(let i=0;i<X.charges;i++)slcQueue.push({t:i*.35,m,col});}
- else if(w==='SWP'){const tx=t.x,ty=t.y,ang=Math.atan2(ty,tx);for(let i=0;i<X.n&&missiles.length<MISSILE_MAX;i++){let x,y;
-   if(X.creep){const u=i/(X.n-1)-.5;x=tx+Math.cos(ang)*u*X.foot*2;y=ty+Math.sin(ang)*u*X.foot*2;}
-   else{const a=rnd()*6.283,r=(X.tight?.75:1)*X.foot*.25+X.foot*.75*(X.tight?rnd()**1.6:Math.sqrt(rnd()));x=tx+Math.cos(a)*r;y=ty+Math.sin(a)*r;}
+ else if(w==='SLC'){P.slc=Math.max(0,P.slc-1);if(!P.slcRe)P.slcRe=hp.dashCooldown;for(let i=0;i<Math.min(X.charges,P.slc+1);i++)slcQueue.push({t:.02+i*.35,m,col,aim:i?null:{x:t.x,y:t.y}});}
+ else if(w==='SWP'){const tx=t.x,ty=t.y,ang=Math.atan2(ty-pl.y,tx-pl.x),FT=foot||X.foot;for(let i=0;i<X.n&&missiles.length<MISSILE_MAX;i++){let x,y;
+   if(X.creep){const u=i/(X.n-1)-.5;x=tx+Math.cos(ang)*u*FT*2;y=ty+Math.sin(ang)*u*FT*2;}
+   else if(i<g.length){const q=ahead(g[i],.75+i*.025);x=q.x+(rnd()-.5)*4;y=q.y+(rnd()-.5)*4;}   // one missile on each target, the rest scatter across the footprint
+   else{const a=rnd()*6.283,r=(X.tight?.75:1)*FT*.25+FT*.75*(X.tight?rnd()**1.6:Math.sqrt(rnd()));x=tx+Math.cos(a)*r;y=ty+Math.sin(a)*r;}
    missiles.push({x,y,t:0,due:.75+(X.creep?i*1.2/X.n:i*.025),r:X.blast,m:m*X.dmg,col});}}
- else if(w==='NAM'){fx('nam',t.x,t.y,X.r,col,{life:(X.hold?6:X.fuse)+.2,m:m*X.dmg,enh:X.pull,X});}
+ else if(w==='NAM'){fx('namFly',pl.x,pl.y,X.r,col,{tx:t.x,ty:t.y,life:GAME.abilities.nab.flight,m:m*X.dmg,enh:X.pull,X});}
  else if(w==='DRN'){if(!X.hunter)drn.t=X.life;else drn.hunt=Array.from({length:X.count},()=>({x:0,y:0,cd:0}));drn.hunterT=X.hunter?X.life:0;}
- else if(w==='OVR'){if(P.ovrCd<=0){ovr=X.cap;P.theft=0;P.ovrCd=X.cap*X.recharge;ovrHeld.clear();}}
+ else if(w==='OVR'){ovr=X.cap;P.theft=0;P.ovrCd=X.cap*X.recharge;ovrHeld.clear();stream={t:4,acc:0,m:1+(fxT.dmg.BMR||0),heat:0,rail:0};}
  else if(w==='DAB'){const a=Math.atan2(t.y,t.x);if(X.sweep)fx('dabsweep',0,0,X.len,'#f6fbff',{a:a-rad(45),life:1.5,m});else dab(a,m);}
+ cd[w]=Math.max(ENC_CD[w]*(wp[w].cd||1),w==='OVR'?P.ovrCd:0);if(w==='SLC')P.lastSlc=hv.time;
 }
 function dab(a,m){const X=wp.DAB;let kills0=kills;for(const e of enemies){const al=e.x*Math.cos(a)+e.y*Math.sin(a),pe=Math.abs(-e.x*Math.sin(a)+e.y*Math.cos(a)),half=X.wd/2*(1+(X.flare-1)*Math.max(0,al)/X.len);
   if(al>0&&al<X.len&&pe<half)hit(e,140*m*(X.front&&al<X.len/2?1.2:1));}
  if(X.debt)P.nvn=Math.min(P.nmax,P.nvn+Math.min(15,kills-kills0));
  fx('beam',0,0,X.len,'#f6fbff',{a,wd:X.wd,flare:X.flare,life:.6});if(X.residue)fx('lane',0,0,X.len,'#c8a6ff',{a,wd:X.wd,flare:X.flare,life:2,m});
  if(X.echo&&kills-kills0>=20)setTimeout(()=>dab(a,m*.4),500);}
-function slcArrive(q){const X=wp.SLC,t=nearest(0,0,X.range);if(!t)return;
- const from=q.from||[0,0],tx=t.x,ty=t.y;fx('slash',from[0],from[1],0,q.col,{tx,ty,life:.5});
- if(X.wake)for(const e of enemies)if(e.hp>0&&segD2(e.x,e.y,from[0],from[1],tx,ty)<(e.r+GAME.abilities.slice.width)**2)hit(e,48*q.m*.2);
+// SLC (game sliceCast): the player translates to the target in one step; the route cuts, the arrival blasts and pushes survivors to its edge.
+function slcArrive(q){const X=wp.SLC,g=encAlive(),from=[pl.x,pl.y],t=q.aim&&g.length?slcTarget(g):q.aim||nearest(pl.x,pl.y,X.range);if(!t)return;
+ let tx=t.x,ty=t.y;{const dx=tx-from[0],dy=ty-from[1],d=Math.hypot(dx,dy);if(d>X.range){tx=from[0]+dx/d*X.range;ty=from[1]+dy/d*X.range;}}
+ pl.x=tx;pl.y=ty;pl.vx=pl.vy=0;pl.wait=.45;pl.inv=GAME.abilities.slice.invulnerable+wp.SLC.exitInv;
+ fx('slash',from[0],from[1],X.blast,q.col,{tx,ty,life:GAME.abilities.slice.effectLife});
+ for(const e of enemies)if(e.hp>0&&segD2(e.x,e.y,from[0],from[1],tx,ty)<(e.r+GAME.abilities.slice.width*2)**2)hit(e,48*q.m*(X.wake?1.2:1)); // the route cuts (game sliceCast); Wake Cut adds 20%
  const k0=kills;for(const e of enemies){if(e.hp<=0)continue;const dx=e.x-tx,dy=e.y-ty,d=Math.hypot(dx,dy);if(d<=X.blast){hit(e,48*q.m*(e.shock>0?1.3:1));if(e.hp>0&&d>0.01){const k=(X.blast+e.r)/d;e.x=tx+dx*k;e.y=ty+dy*k;if(X.shock)e.shock=2;}}} // D32a: push to the blast edge
- fx('blast',tx,ty,X.blast,q.col,{life:.55});
  if(X.decoy)fx('decoy',from[0],from[1],X.blast,q.col,{life:3,m:q.m});
- if(X.chain&&kills>k0&&(q.hop||0)<4){const n=nearest(tx,ty,300*DK);if(n)slcQueue.push({t:.12,m:q.m*.7,col:q.col,hop:(q.hop||0)+1,from:[tx,ty]});}}
+ if(X.chain&&kills>k0&&(q.hop||0)<4){const n=nearest(tx,ty,300*DK);if(n)slcQueue.push({t:.12,m:q.m*.7,col:q.col,hop:(q.hop||0)+1,aim:{x:n.x,y:n.y}});}}
 function step(dt){
  const f=totals();wp=WP();P.vmax=Math.round(100*(1+f.vit));P.nmax=Math.round(100*(1+f.nvnCap));const regen=1.5+f.regen*8,guard=f.guard;
  P.vit=Math.min(P.vmax,P.vit+regen*dt);P.nvn=Math.min(P.nmax,P.nvn+(.6+f.nvnRegen*10)*dt);P.phase+=dt;P.wind=Math.max(0,P.wind-dt);P.ovrCd=Math.max(0,P.ovrCd-dt);
+ const rdt=dt;dt=stepChrono(rdt); // Chrono: the world nearly stops while the player aims
  const active=ovr>0;ovr=Math.max(0,ovr-dt);const wdt=dt*(active?wp.OVR.speed:1);
+ if(active&&ovr<=0&&wp.OVR.frozen)for(let i=hostiles.length-1;i>=0;i--)if(Math.hypot(hostiles[i].x-pl.x,hostiles[i].y-pl.y)<wp.OVR.bubble)hostiles.splice(i,1); // Frozen Rounds
  if(active&&ovr<=0){ // OVR ends: stasis damage lands, temporal debt slows the enemies inside
   for(const [e,d] of ovrHeld)if(e.hp>0)hit(e,d*1.3);ovrHeld.clear();if(wp.OVR.debt)for(const e of enemies)if(Math.hypot(e.x,e.y)<wp.OVR.bubble)e.slow=Math.max(e.slow||0,2);}
- spawnT-=dt;if(spawnT<=0){spawn();spawnT=.55+rnd()*.55;}
- castT-=dt;if(castT<=0){cast(f);castT=1.2+rnd()*.8;}
+ runEncounter(wdt,f);stepPlayer(rdt);stepHostiles(wdt);stepCells(wdt);stepLanes(wdt);
  // BMR: stream, fan, pierce, heat (Hot Barrel), rail (Rail Conversion), saturation
- const B=wp.BMR;if(!stream&&nearest(0,0,BMR_CLOSE))stream={t:.6,acc:0,m:1+(f.dmg.BMR||0),heat:0,rail:0};
+ const B=wp.BMR;
  if(stream){stream.t-=dt;stream.acc+=dt;stream.heat=Math.min(1,stream.heat+dt/7.5);const iv=B.interval/(B.hot?1+.15*stream.heat:1);
   if(B.rail){stream.rail+=dt;if(stream.rail>=.5){stream.rail-=.5;const t=nearest();if(t){const a=Math.atan2(t.y,t.x);for(const e of enemies)if(e.hp>0&&segD2(e.x,e.y,0,0,Math.cos(a)*B.range,Math.sin(a)*B.range)<(e.r+3)**2)hit(e,9*stream.m*B.dmg*.5/iv*1.3);fx('rail',0,0,B.range,'#f6fbff',{a,life:.25});}}stream.acc=0;}
-  while(stream.acc>iv&&rounds.length<ROUND_MAX){stream.acc-=iv;const t=nearest();if(!t)break;const a0=Math.atan2(t.y,t.x);
-   for(let k=0;k<B.rounds;k++){const a=a0+(rnd()-.5)*B.fan,sp=GAME.abilities.block.speed*DK;rounds.push({x:Math.cos(a)*10,y:Math.sin(a)*10,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:B.range/sp,d:9*stream.m*B.dmg*B.roundDmg,p:B.pierce,hits:[]});}}
+  while(stream.acc>iv&&rounds.length<ROUND_MAX){stream.acc-=iv;const t=nearest(pl.x,pl.y);if(!t)break;const a0=Math.atan2(t.y-pl.y,t.x-pl.x),MZ=GAME.art.playerSize*1.6;
+   fx('muzzle',pl.x+Math.cos(a0)*MZ,pl.y+Math.sin(a0)*MZ,0,'#fff',{life:Math.max(.05,GAME.abilities.block.muzzleFlash*1.4)});
+   for(let k=0;k<B.rounds;k++){const a=a0+(rnd()-.5)*B.fan,sp=GAME.abilities.block.speed*DK;rounds.push({age:0,x:pl.x+Math.cos(a)*MZ,y:pl.y+Math.sin(a)*MZ,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:B.range/sp,d:9*stream.m*B.dmg*B.roundDmg,p:B.pierce,hits:[]});}}
   if(stream.t<=0)stream=null;}
- for(let i=rounds.length-1;i>=0;i--){const b=rounds[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;let done=b.life<=0;
+ for(let i=rounds.length-1;i>=0;i--){const b=rounds[i];b.age=(b.age||0)+dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;let done=b.life<=0;
   if(!done)for(const e of enemies)if(e.hp>0&&!b.hits.includes(e)&&(e.x-b.x)**2+(e.y-b.y)**2<(e.r+3)**2){
    const f2=B.focus?Math.min(1.25,1+.05*(e.focus||0)):1;e.focus=(e.focus||0)+1;e.focusT=.5;hit(e,b.d*f2);b.hits.push(e);
    if(e.hp<=0&&B.shatter&&rounds.length<ROUND_MAX-2)for(const s of [-.5,.5]){const a=Math.atan2(b.vy,b.vx)+s;rounds.push({x:b.x,y:b.y,vx:Math.cos(a)*200,vy:Math.sin(a)*200,life:.15,d:b.d*.3,p:1,hits:[e],frag:1});}
    if(b.hits.length>=b.p){done=true;break;}}
   if(done){rounds[i]=rounds[rounds.length-1];rounds.pop();}}
  // CLR: visible charge, then the cone; Aftershock, Held Limit channel, Cascade ruptures
- if(charge){charge.t+=dt;if(charge.t>=charge.dur){const C=wp.CLR,t=nearest(),a=t?Math.atan2(t.y,t.x):charge.a,d=55*charge.m*C.dmg,col=charge.col;
+ if(charge){charge.t+=dt;if(charge.t>=charge.dur){const C=wp.CLR,g_=encAlive(),t=g_.length?centroid(g_):nearest(),a=t?Math.atan2(t.y-pl.y,t.x-pl.x):charge.a, // release on the pack's centre, not its nearest edge
+   d=55*charge.m*C.dmg,col=charge.col;
    if(C.held)clrHold={t:3,a,d:d*.4,tick:0,col};else{cone(a,C.reach,C.half,d,C.carry,col);if(C.after)setTimeout(()=>cone(a,C.reach,C.half,d*.3,C.carry,col),400);}
    charge=null;}}
  if(clrHold){clrHold.t-=dt;clrHold.tick-=dt;const t=nearest();if(t)clrHold.a+=Math.atan2(Math.sin(Math.atan2(t.y,t.x)-clrHold.a),Math.cos(Math.atan2(t.y,t.x)-clrHold.a))*Math.min(1,dt*3);
@@ -530,16 +913,19 @@ function step(dt){
    if(S2.cluster)for(let k=0;k<3;k++){const a=rnd()*6.283,x=m.x+Math.cos(a)*m.r*1.4,y=m.y+Math.sin(a)*m.r*1.4;area(x,y,6*DK,22*m.m*.25);fx('blast',x,y,6*DK,m.col,{life:.25});}
    missiles[i]=missiles[missiles.length-1];missiles.pop();}}
  // DRN: rotating linked perimeter (game spin), links damage what they touch; passive sniper from the orbit drones; Hunter Swarm
- const D=wp.DRN;drn.t=Math.max(0,drn.t-dt);drn.snipe-=dt;
- if(drn.t>0){const pts=dronePts(),n=pts.length;for(const e of enemies){if(e.hp<=0)continue;let touch=false;for(let k=0;k<n&&!touch;k++){const [ax,ay]=pts[k],[bx,by]=pts[(k+1)%n];touch=segD2(e.x,e.y,ax,ay,bx,by)<(e.r+D.width)**2;}
+ const D=wp.DRN;if(drn.t>0)drn.age=(drn.age||0)+dt;else drn.age=0;drn.t=Math.max(0,drn.t-dt);drn.snipe-=dt;
+ if(drn.t>0&&droneK()>.6){const pts=dronePts(),n=pts.length;for(const e of enemies){if(e.hp<=0)continue;let touch=false;for(let k=0;k<n&&!touch;k++){const [ax,ay]=pts[k],[bx,by]=pts[(k+1)%n];touch=segD2(e.x,e.y,ax,ay,bx,by)<(e.r+D.width)**2;}
    if(touch){hit(e,(D.enh?28:14)*dt*(1+(f.dmg.DRN||0)));if(D.enh)e.slow=Math.max(e.slow||0,.1);if(D.arc&&rnd()<dt*4){const o=nearest(e.x,e.y,60*DK*2);if(o&&o!==e){hit(o,4);fx('snipe',e.x,e.y,0,DRN_COL(),{tx:o.x,ty:o.y,life:.12,flat:1});}}}
    if(D.cage){const inn=insidePoly(e.x,e.y,pts);if(e.cageIn===undefined)e.cageIn=inn;else if(inn!==e.cageIn){const d=Math.hypot(e.x,e.y)||1,k=e.cageIn?.97:1.03;e.x*=k;e.y*=k;}}}}
  if(drn.hunterT>0){drn.hunterT-=dt;for(const h of drn.hunt){const t=nearest(h.x,h.y,600*DK);if(t){const dx=t.x-h.x,dy=t.y-h.y,d=Math.hypot(dx,dy)||1;h.x+=dx/d*Math.min(d,160*dt);h.y+=dy/d*Math.min(d,160*dt);h.cd-=dt;if(d<40&&h.cd<=0){h.cd=D.sniper;hit(t,30*D.sniperDmg);fx('snipe',h.x,h.y,0,DRN_COL(),{tx:t.x,ty:t.y,life:.16});}}}if(drn.hunterT<=0)drn.hunt=[];}
- else if(drn.snipe<=0&&!active){drn.snipe=D.sniper;const t=nearest(0,0,GAME.abilities.drone.range*GAME.abilities.drone.sniper.range*DK*2);if(t){const shots=D.twin&&++drn.shots%4===0?2:1;
+ else if(drn.snipe<=0&&!active&&enc&&enc.w==='DRN'&&enc.pack.kind==='passive'){drn.snipe=Math.min(D.sniper,.9);const t=enemies.find(e=>e.hp>0&&e.snipe&&e.born>.6&&Math.hypot(e.x,e.y)<ARENA)||nearest(0,0,GAME.abilities.drone.range*GAME.abilities.drone.sniper.range*DK*2);if(t){const shots=D.twin&&++drn.shots%4===0?2:1;
    for(let s=0;s<shots;s++){const a=P.phase*.5+(drn.shots%D.count)*6.283/D.count,dx=Math.cos(a)*D.orbit,dy=Math.sin(a)*D.orbit;hit(t,15*D.sniperDmg);if(D.mark)t.mark=3;fx('snipe',dx,dy,0,DRN_COL(),{tx:t.x,ty:t.y+s*2,life:.16});}}}
  // NAM: pull (enhanced), fuse, Implosion, Afterglow, Singularity, Fission
- for(const q of fxs){q.t+=dt;if(q.type==='nam'){const X=q.X;if(q.enh&&q.t<q.life-.2)for(const e of enemies){const dx=q.x-e.x,dy=q.y-e.y,d=Math.hypot(dx,dy);if(d<q.r&&d>4){e.x+=dx/d*44*dt;e.y+=dy/d*44*dt;}}
-   if(!q.done&&q.t>=q.life-.2){q.done=true;const mult=X.hold?1.5:q.child?.4:1;area(q.x,q.y,q.r,60*q.m*mult);fx('blast',q.x,q.y,q.r,q.col,{life:.5});
+ for(const q of fxs){q.t+=dt;if(q.type==='namFly'){if(!q.done&&q.t>=q.life){q.done=true;fx('nam',q.tx,q.ty,q.r,q.col,{life:(q.X.hold?6:q.X.fuse)+.2,m:q.m,enh:q.enh,X:q.X});}}
+  else if(q.type==='nam'){const X=q.X,C=GAME.response.nam; // only the enhanced core pulls and siphons (game weapon-nam.js; Tyler, Nov 8)
+   if(q.enh&&q.t<q.life-.2)for(const e of enemies){const d=Math.hypot(q.x-e.x,q.y-e.y);if(e.hp>0&&d<q.r){const res=e.elite?C.eliteResistance:0;e.cap={x:q.x,y:q.y,pull:(e.r<=C.smallRadius?C.pullSpeed*2:C.pullSpeed)*(1-res)};
+    {const g=X.siphon*dt,room=P.nmax-P.nvn;P.nvn+=Math.min(g,Math.max(0,room));if(X.overflow&&g>room)q.fuel=(q.fuel||0)+g-Math.max(0,room);}}}
+   if(!q.done&&q.t>=q.life-.2){q.done=true;const mult=(X.hold?1.5:q.child?.4:1)*(1+(q.fuel||0)*.05); /* Overflow fuel: +5% per NVN */ area(q.x,q.y,q.r,60*q.m*mult);fx('namBurst',q.x,q.y,q.r,q.col,{life:GAME.abilities.nab.burst.life});
     if(X.implode)for(const e of enemies){const dx=q.x-e.x,dy=q.y-e.y,d=Math.hypot(dx,dy);if(e.hp>0&&d<q.r*1.6&&d>1){const k=Math.min(d,60*DK)/d;e.x+=dx*k;e.y+=dy*k;}}
     if(X.glow)fx('field',q.x,q.y,q.r,q.col,{life:1.5});
     if(X.fission&&!q.child)for(let k=0;k<3;k++){const a=rnd()*6.283;fx('nam',q.x+Math.cos(a)*220*DK,q.y+Math.sin(a)*220*DK,q.r*.6,q.col,{life:1.2,m:q.m,enh:true,X,child:1});}}}
@@ -551,11 +937,11 @@ function step(dt){
  for(let i=shards.length-1;i>=0;i--){const s=shards[i];s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vz-=420*dt;s.z=Math.max(0,s.z+s.vz*dt);s.r+=s.w*dt;if(s.t>=s.life){shards[i]=shards[shards.length-1];shards.pop();}}
  for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(e.hp<=0){enemies[i]=enemies[enemies.length-1];enemies.pop();continue;}e.born+=dt;e.hit=Math.max(0,e.hit-dt);
   e.stun=Math.max(0,(e.stun||0)-dt);e.slow=Math.max(0,(e.slow||0)-dt);e.mark=Math.max(0,(e.mark||0)-dt);e.shock=Math.max(0,(e.shock||0)-dt);if((e.focusT=(e.focusT||0)-dt)<=0)e.focus=0;
-  const d=Math.hypot(e.x,e.y),sp=e.stun>0?0:e.sp*(e.slow>0?(wp.DRN.enh?.75:.7):1);e.x-=e.x/d*sp*wdt;e.y-=e.y/d*sp*wdt;
-  if(d<12){const dmg=Math.max(1,8-guard);P.vit-=dmg;hp.hitAt=hv.elapsed;hp.hitFromX=e.x;hp.hitFromY=e.y;e.hp=0;die(e);kills--;if(P.vit<=0){if(rankOf('FINAL')){P.vit=1;P.wind=2;fx('blast',0,0,60,'#f6fbff',{life:.8});}else P.vit=P.vmax;}}}
+  moveEnemy(e,wdt);
+  if(e.beh!=='hold'&&distP(e)<12+e.r*.5){if(pl.inv<=0)hurt(8,e.x,e.y);e.hp=0;die(e);kills--;}}
  // HUD state follows the owned nodes
  hp.max=P.vmax;hp.hp=Math.max(0,Math.round(P.vit));hp.nvn=Math.round(P.nvn);hp.nvnCap=P.nmax;hp.ovrOwned=rankOf('OVR.root')>0;
- hp.sliceMaxCharges=wp.SLC.charges;hp.sliceCharges=wp.SLC.charges;hp.dashCooldown=GAME.abilities.slice.cooldown*(rankOf('SLC.B1')?.85:1);
+ hp.sliceMaxCharges=wp.SLC.charges;P.slc=Math.min(P.slc,wp.SLC.charges);hp.sliceCharges=P.slc;hp.sliceRecharge=P.slcRe;hp.x=pl.x;hp.y=pl.y;hp.dashCooldown=GAME.abilities.slice.cooldown*(rankOf('SLC.B1')?.85:1);
  hOVR.active=ovr>0;hOVR.capacity=wp.OVR.cap;hOVR.elapsed=hOVR.capacity-ovr;hOVR.ready=!hOVR.active&&P.ovrCd<=0;hOVR.recharge=hOVR.capacity*wp.OVR.recharge-P.ovrCd;
  const t=nearest();if(t){hv.aimX=t.x;hv.aimY=t.y;}
 }
@@ -582,41 +968,79 @@ const BLOOMS=[];function bloom(n){if(BLOOMS.length>24)BLOOMS.shift();BLOOMS.push
 const FONT='NMB,"Barlow Semi Condensed","Arial Narrow",sans-serif';
 let hover=null,hoverT=0;
 function drawSky(time){
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+ if(!SKY.enabled){ctx.fillStyle='#010204';ctx.fillRect(0,0,W,H);return;}   // old fallback fill, no bake
+ skyMonitor(time);
  if(skyDirty&&W>0){skyDirty=false;buildSky();}
- ctx.setTransform(DPR,0,0,DPR,0,0);if(!skyBuilt){ctx.fillStyle='#010204';ctx.fillRect(0,0,W,H);return;} // the baked sky always covers the screen (10% margin, 9% max drift)
- // parallax: the sky sits far away, so it drifts a little with pan and turns slightly with tilt
- const sw=W*1.2,sh=H*1.2,px=-cam.x*S()*.035+(cam.yaw-45)*1.6,py=-cam.y*S()*.035+(cam.el-35.264)*1.4;
- const ox=Math.round((W-sw)/2+Math.max(-W*.09,Math.min(W*.09,px))),oy=Math.round((H-sh)/2+Math.max(-H*.09,Math.min(H*.09,py)));
- ctx.drawImage(sky,ox,oy,sw,sh);
- // Wd1-243 is a variable: its glow breathes over ~7 s
- if(!glintStamp)bakeGlint();const lx=ox+skyLBV.x*sw,ly=oy+skyLBV.y*sh,pulse=reduce?.5:.5+.5*Math.sin(time*.0009);
- ctx.globalCompositeOperation='lighter';let gr=ctx.createRadialGradient(lx,ly,0,lx,ly,90);gr.addColorStop(0,`rgba(170,200,255,${.16+.12*pulse})`);gr.addColorStop(.3,`rgba(110,140,255,${.05+.05*pulse})`);gr.addColorStop(1,'rgba(90,120,255,0)');ctx.fillStyle=gr;ctx.fillRect(lx-90,ly-90,180,180);
- for(const s of glints){const a=reduce?s.m*.6:s.m*(.45+.55*Math.sin(time*.001*s.f*3+s.p))**2,sz=10+s.t*16;ctx.globalAlpha=a;ctx.drawImage(glintStamp,ox+s.x*sw-sz/2,oy+s.y*sh-sz/2,sz,sz);}
+ else if(skyLayers&&skyDetailTier!==skyTierIdx()&&time-skyRebakeT>=10000){skyRebakeT=time;skyRebake();}
+ if(!skyBuilt){ctx.fillStyle='#010204';ctx.fillRect(0,0,W,H);return;} // the baked sky always covers the screen (10% margin, 9% max drift)
+ if(skyLayers&&skyOvStale)skyBakeOverlay(skyGeom);
+ // parallax: the sky sits far away, so it drifts a little with pan and turns slightly with tilt; each layer drifts by its own factor
+ const sw=W*1.2,sh=H*1.2,dx=-cam.x*S()*.035+(cam.yaw-45)*1.6,dy=-cam.y*S()*.035+(cam.el-35.264)*1.4,PX=SKY.parallax,mx=W*.09,my=H*.09;
+ const bx=skyClamp(dx*PX.base,mx),by=skyClamp(dy*PX.base,my);
+ ctx.drawImage(skyLayers&&SKY.overlay?skyOv:sky,Math.round((W-sw)/2+bx),Math.round((H-sh)/2+by),sw,sh);
+ if(!skyLayers)return;
+ const cx=W/2+bx,cy=H/2+by;ctx.globalCompositeOperation='lighter';
+ if(reduce)skyArmDraw(0,1,cx,cy);
+ else{const sp=SKY.spiral,u=((time/1000/sp.flowPeriod)%1+1)%1,sa=Math.sin(Math.PI*u),ca=Math.cos(Math.PI*u);skyArmDraw(u,sa*sa,cx,cy);skyArmDraw((u+.5)%1,ca*ca,cx,cy);}
+ ctx.globalAlpha=1;ctx.setTransform(DPR,0,0,DPR,0,0);
+ {const a=toScreen(0,0),dw=4*skyEll.x*cam.z,dh=4*skyEll.y*cam.z;ctx.globalCompositeOperation='multiply';ctx.drawImage(skyDim,a.X-dw/2,a.Y-dh/2,dw,dh);}
+ ctx.globalCompositeOperation='lighter';
+ // extras, then L4 Wd1-243 (slow breath), L5 foreground stars, twinkle subset
+ const ex=skyExtra,fx=PX.fore*dx,fy=PX.fore*dy;
+ for(let i=0;i<ex.length;i++){const e=ex[i],w=e.s.w,c=e.s.c,h=w*c.height/c.width;ctx.drawImage(c,e.x*W+bx-w/2,e.y*H+by-h/2,w,h);}
+ // black hole: the whole disk, then the shadow and photon ring, then the disk's near half again so it passes in front of the shadow
+ if(skyHole){const B=SKY.hole,hb=skyHole,hx=cx,hy=cy,sp=SKY.spiral,ang=reduce?0:B.spin*sp.flowTheta*time/1000/sp.flowPeriod,hw=hb.w/2;
+  ctx.save();ctx.translate(hx,hy);ctx.rotate(B.tilt);ctx.scale(1,B.incl);ctx.rotate(ang);ctx.drawImage(hb.disk,-hw,-hw,hb.w,hb.w);ctx.restore();
+  ctx.globalCompositeOperation='source-over';ctx.drawImage(hb.cap,hx-hb.cw/2,hy-hb.cw/2,hb.cw,hb.cw);ctx.globalCompositeOperation='lighter';
+  ctx.save();ctx.translate(hx,hy);ctx.rotate(B.tilt);ctx.beginPath();ctx.rect(-hw,0,hb.w,hw);ctx.clip();ctx.scale(1,B.incl);ctx.rotate(ang);ctx.drawImage(hb.disk,-hw,-hw,hb.w,hb.w);ctx.restore();}
+ const L=SKY.lbv,lx=L.x*W+skyClamp(dx*PX.lbv,mx),ly=L.y*H+skyClamp(dy*PX.lbv,my);
+ ctx.globalAlpha=reduce?1:(1+L.amp*Math.sin(6.2832*time/1000/L.period))/(1+L.amp);ctx.drawImage(skyLbvC,lx-L.size/2,ly-L.size/2,L.size,L.size);
+ ctx.globalAlpha=1;const fr=skyFore;
+ for(let i=0;i<fr.length;i++){const f=fr[i],w=f.s.w;ctx.drawImage(f.s.c,f.x*W+skyClamp(fx,mx*2)-w/2,f.y*H+skyClamp(fy,my*2)-w/2,w,w);}
+ const tw=skyTw;
+ if(tw&&tw.n){const t=time/1000,tc=skyStamp.tw;
+  for(let i=0;i<tw.n;i++){ctx.globalAlpha=tw.amp[i]*(reduce?.7:.55+.45*Math.sin(6.2832*t/tw.per[i]+tw.ph[i]));ctx.drawImage(tc[tw.c[i]].c,tw.x[i]*W+bx-4,tw.y[i]*H+by-4,8,8);}}
  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
- // vignette for depth
- if(vig.width!==Math.round(W)||vig.height!==Math.round(H)){vig.width=Math.round(W);vig.height=Math.round(H);const v=vig.getContext('2d');gr=v.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.55)');v.fillStyle=gr;v.fillRect(0,0,W,H);}
- ctx.drawImage(vig,0,0,W,H);
 }
-const vig=document.createElement('canvas');
 function groundSet(){const s=S()*DPR,c=toScreen(0,0);ctx.setTransform(BA[0]*s,BA[1]*s,BA[2]*s,BA[3]*s,c.X*DPR,c.Y*DPR);}
 function drawArena(time){
  groundSet();const s=S();
  // space made solid: a dark glass disc; the sky shows through it, with engraved rings, a turning square-within-square and a lit rim
- const D=ARENA+26;let g=ctx.createRadialGradient(0,0,10,0,0,D);g.addColorStop(0,'rgba(10,22,32,.82)');g.addColorStop(.7,'rgba(6,14,22,.72)');g.addColorStop(1,'rgba(4,10,16,.35)');
+ // Floor (Tyler, Nov 8): nearly opaque, so the sky barely shows through. The inner square clears the HUD ring and its labels
+ // (ring R 44 x zoom 1.6 = 70 ground units, labels to ~95); the outer square's corners ride its circle as it turns; the rim fades out like the edge of real space.
+ const D=RIM,HI=126,HO=HI*Math.SQRT2,RO=HO*Math.SQRT2,tt=reduce?0:time;
+ let g=ctx.createRadialGradient(0,0,10,0,0,D);g.addColorStop(0,'rgba(5,11,17,.96)');g.addColorStop(.86,'rgba(4,9,14,.94)');g.addColorStop(.97,'rgba(3,7,11,.55)');g.addColorStop(1,'rgba(3,7,11,0)');
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,D,0,6.283);ctx.fill();
- const lw=1/s;ctx.lineWidth=lw;ctx.strokeStyle='rgba(65,230,255,.10)';for(const r of [60,120,180])ctx.beginPath(),ctx.arc(0,0,r,0,6.283),ctx.stroke();
- ctx.strokeStyle='rgba(65,230,255,.045)';ctx.beginPath();for(let k=0;k<24;k++){const a=k/24*6.283;ctx.moveTo(Math.cos(a)*24,Math.sin(a)*24);ctx.lineTo(Math.cos(a)*D,Math.sin(a)*D);}ctx.stroke();
- ctx.save();ctx.rotate(reduce?0:time*.00012);ctx.strokeStyle='rgba(65,230,255,.30)';ctx.lineWidth=1.2/s;ctx.strokeRect(-118,-118,236,236);ctx.rotate(Math.PI/4+(reduce?0:-time*.00024));ctx.strokeStyle='rgba(200,166,255,.24)';ctx.strokeRect(-84,-84,168,168);ctx.restore();
- ctx.strokeStyle='rgba(65,230,255,.55)';ctx.lineWidth=1.4/s;ctx.beginPath();ctx.arc(0,0,D,0,6.283);ctx.stroke();ctx.strokeStyle='rgba(65,230,255,.10)';ctx.lineWidth=7/s;ctx.beginPath();ctx.arc(0,0,D+3,0,6.283);ctx.stroke();
+ ctx.lineWidth=1/s;ctx.strokeStyle='rgba(65,230,255,.08)';for(const r of [HI,(RO+ARENA)/2,ARENA])ctx.beginPath(),ctx.arc(0,0,r,0,6.283),ctx.stroke();
+ ctx.strokeStyle='rgba(65,230,255,.04)';ctx.beginPath();for(let k=0;k<24;k++){const a=k/24*6.283;ctx.moveTo(Math.cos(a)*24,Math.sin(a)*24);ctx.lineTo(Math.cos(a)*ARENA,Math.sin(a)*ARENA);}ctx.stroke();
+ // world-fixed ground grid: small crosses every 64 units, offset by the world shift, fading toward the rim
+ {const G=64,ox=((wo.x%G)+G)%G,oy=((wo.y%G)+G)%G,c=4;ctx.save();ctx.beginPath();ctx.arc(0,0,ARENA,0,6.283);ctx.clip();
+  const gg=ctx.createRadialGradient(0,0,0,0,0,ARENA);gg.addColorStop(0,'rgba(140,200,220,.18)');gg.addColorStop(1,'rgba(140,200,220,0)');ctx.strokeStyle=gg;ctx.lineWidth=1/s;ctx.beginPath();
+  for(let x=-ARENA-G+ox;x<=ARENA+G;x+=G)for(let y=-ARENA-G+oy;y<=ARENA+G;y+=G){ctx.moveTo(x-c,y);ctx.lineTo(x+c,y);ctx.moveTo(x,y-c);ctx.lineTo(x,y+c);}ctx.stroke();ctx.restore();}
+ // the outer square's circle: its corners touch it at every angle (half-diagonal = RO)
+ ctx.strokeStyle='rgba(65,230,255,.17)';ctx.lineWidth=1/s;ctx.beginPath();ctx.arc(0,0,RO,0,6.283);ctx.stroke();
+ ctx.save();ctx.rotate(tt*.00012);ctx.strokeStyle='rgba(65,230,255,.30)';ctx.lineWidth=1.2/s;ctx.strokeRect(-HO,-HO,HO*2,HO*2);
+ ctx.fillStyle='rgba(65,230,255,.55)';for(const [x,y] of [[HO,HO],[-HO,HO],[HO,-HO],[-HO,-HO]]){ctx.beginPath();ctx.arc(x,y,2.2/s,0,6.283);ctx.fill();}
+ ctx.rotate(Math.PI/4-tt*.00036);ctx.strokeStyle='rgba(200,166,255,.24)';ctx.strokeRect(-HI,-HI,HI*2,HI*2);ctx.restore();
+ // the rim: no hard edge, a faint drifting seam with a soft glow either side
+ ctx.globalCompositeOperation='lighter';g=ctx.createRadialGradient(0,0,D*.9,0,0,D*1.12);g.addColorStop(0,'rgba(65,230,255,0)');g.addColorStop(.42,'rgba(110,200,255,.05)');g.addColorStop(1,'rgba(65,230,255,0)');
+ ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,D*1.12,0,6.283);ctx.arc(0,0,D*.9,0,6.283,true);ctx.fill();
+ ctx.strokeStyle='rgba(170,225,255,.13)';ctx.lineWidth=.8/s;ctx.setLineDash([26/s,14/s,4/s,14/s]);ctx.lineDashOffset=-tt*.004/s;ctx.beginPath();ctx.arc(0,0,D,0,6.283);ctx.stroke();
+ ctx.strokeStyle='rgba(170,225,255,.05)';ctx.setLineDash([3/s,9/s]);ctx.lineDashOffset=tt*.002/s;ctx.beginPath();ctx.arc(0,0,D+9+3*Math.sin(tt*.0007),0,6.283);ctx.stroke();ctx.setLineDash([]);
+ ctx.globalCompositeOperation='source-over';
  if(ovr>0){const r=wp.OVR.bubble;ctx.fillStyle='rgba(143,183,255,.10)';ctx.beginPath();ctx.arc(0,0,r,0,6.283);ctx.fill();ctx.strokeStyle='rgba(143,183,255,.6)';ctx.lineWidth=1.4/s;ctx.stroke();}
+ for(const q of slcQueue)if(q.aim){const b=q.aim,R=wp.SLC.blast;ctx.lineCap='round';ctx.strokeStyle='#164f6860';ctx.lineWidth=5/s;ctx.beginPath();ctx.moveTo(pl.x,pl.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.strokeStyle='#a7edf1';ctx.lineWidth=1.8/s;ctx.stroke();ctx.lineCap='butt';
+  ctx.strokeStyle='#a4e8ec';ctx.globalAlpha=.45;ctx.lineWidth=1.8/s;ctx.beginPath();ctx.arc(b.x,b.y,R,0,6.283);ctx.stroke();ctx.globalAlpha=1;}
  if(charge){const C=wp.CLR,k=Math.min(1,charge.t/charge.dur);ctx.strokeStyle=charge.col;ctx.globalAlpha=.35+.5*k;ctx.lineWidth=1.2/s;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,C.reach*k,charge.a-C.half,charge.a+C.half);ctx.closePath();ctx.stroke();ctx.globalAlpha=1;}
  // floor effects (ground plane)
  for(const f of fxs){const u=f.t/f.life,a=Math.max(0,1-u);ctx.globalAlpha=a;
   if(f.type==='cone'){ctx.fillStyle=f.col;ctx.globalAlpha=.22*a;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,f.r,f.a-f.half,f.a+f.half);ctx.closePath();ctx.fill();ctx.globalAlpha=a;ctx.strokeStyle=f.col;ctx.lineWidth=1.6/s;ctx.stroke();
    ctx.strokeStyle='#ffffff';ctx.globalAlpha=a*.7;ctx.beginPath();for(let r=20;r<f.r;r+=18){ctx.moveTo(Math.cos(f.a-f.half)*r,Math.sin(f.a-f.half)*r);ctx.arc(0,0,r,f.a-f.half,f.a+f.half);}ctx.lineWidth=.8/s;ctx.stroke();}
   else if(f.type==='blast'){ctx.globalCompositeOperation='lighter';const r=f.r*(.35+.65*Math.sqrt(u));ctx.strokeStyle=f.col;ctx.lineWidth=(2.4*a+.6)/s;ctx.beginPath();ctx.arc(f.x,f.y,r,0,6.283);ctx.stroke();ctx.fillStyle=f.col;ctx.globalAlpha=a*a*.18;ctx.fill();ctx.globalCompositeOperation='source-over';}
-  else if(f.type==='nam'){const r=f.r*(f.t<.3?f.t/.3:1);ctx.globalAlpha=1;ctx.strokeStyle=f.col;ctx.lineWidth=1.3/s;ctx.beginPath();ctx.arc(f.x,f.y,r,0,6.283);ctx.stroke();ctx.fillStyle=f.enh?'rgba(200,166,255,.08)':'rgba(65,230,255,.05)';ctx.fill();
-   ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.t*2.2);ctx.globalAlpha=.6;ctx.setLineDash([4/s*2,7/s*2]);ctx.beginPath();ctx.arc(0,0,r*.72,0,6.283);ctx.stroke();ctx.setLineDash([]);ctx.restore();}
+  else if(f.type==='nam'){ctx.globalAlpha=1;drawNamField(f,s,time);}
+  else if(f.type==='namBurst'){ctx.globalAlpha=1;drawNamBurst(f,s);}
+  else if(f.type==='clr'){ctx.globalAlpha=1;drawClr(f,s);}
   else if(f.type==='beam'||f.type==='lane'){const fl=f.flare||1,w0=f.wd*.5,w1=w0*fl;ctx.save();ctx.rotate(f.a);ctx.beginPath();ctx.moveTo(10,-w0);ctx.lineTo(f.r,-w1);ctx.lineTo(f.r,w1);ctx.lineTo(10,w0);ctx.closePath();
    if(f.type==='lane'){ctx.fillStyle='rgba(200,166,255,'+(.10*a)+')';ctx.fill();ctx.setLineDash([5/s,6/s]);ctx.strokeStyle='rgba(200,166,255,.5)';ctx.lineWidth=1/s;ctx.stroke();ctx.setLineDash([]);}
    else{ctx.fillStyle='rgba(6,4,14,'+(.9*a)+')';ctx.fill();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='#e7dcff';ctx.lineWidth=1.6/s;ctx.stroke();ctx.strokeStyle='rgba(200,166,255,.45)';ctx.lineWidth=5/s;ctx.stroke();}ctx.restore();}
@@ -625,32 +1049,129 @@ function drawArena(time){
   else if(f.type==='shard'){ctx.strokeStyle=f.col;ctx.lineWidth=1/s;ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(f.x+Math.cos(f.a)*f.r*u,f.y+Math.sin(f.a)*f.r*u);ctx.stroke();}
   else if(f.type==='field'){ctx.fillStyle=f.col;ctx.globalAlpha=.10*a;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.fill();ctx.globalAlpha=.4*a;ctx.strokeStyle=f.col;ctx.lineWidth=1/s;ctx.setLineDash([3/s,5/s]);ctx.stroke();ctx.setLineDash([]);}
   else if(f.type==='decoy'){ctx.strokeStyle=f.col;ctx.globalAlpha=.6;ctx.lineWidth=1.2/s;ctx.beginPath();ctx.arc(f.x,f.y,6+3*Math.sin(f.t*12),0,6.283);ctx.stroke();}
-  else if(f.type==='slash'){ctx.globalCompositeOperation='lighter';ctx.strokeStyle=f.col;ctx.lineWidth=(4*a+.6)/s;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(f.tx,f.ty);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=(1.4*a)/s;ctx.stroke();ctx.globalCompositeOperation='source-over';}
+  else if(f.type==='slash'){const F=GAME.fx.slc,C=GAME.palette.sys,t=f.t/f.life,k=1-t,R=f.r,gr=ctx.createLinearGradient(f.x,f.y,f.tx,f.ty);gr.addColorStop(0,C+'00');gr.addColorStop(1,C);
+   ctx.globalAlpha=.85*k;ctx.strokeStyle=gr;ctx.lineCap='round';ctx.lineWidth=F.width/s;ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(f.tx,f.ty);ctx.stroke();
+   ctx.globalAlpha=.9*k;ctx.strokeStyle='#fff';ctx.lineWidth=F.width*.3/s;ctx.beginPath();ctx.moveTo(f.x+(f.tx-f.x)*.3,f.y+(f.ty-f.y)*.3);ctx.lineTo(f.tx,f.ty);ctx.stroke();ctx.lineCap='butt';
+   const r=Math.sqrt(.3+.7*t);ctx.globalAlpha=k;ctx.strokeStyle=C;ctx.lineWidth=(3-t*2)*1.4/s;ctx.beginPath();ctx.arc(f.tx,f.ty,R*r,0,6.283);ctx.stroke();
+   if(t<.3){ctx.globalAlpha=.7*(1-t/.3);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(f.tx,f.ty,R*.4,0,6.283);ctx.fill();}
+   if(F.glow>0){ctx.globalCompositeOperation='lighter';NEON.glow(ctx,f.tx,f.ty,R*1.2,C,F.glow*k);ctx.globalCompositeOperation='source-over';}}
   else if(f.type==='pop'){ctx.globalCompositeOperation='lighter';ctx.fillStyle='#fff7e8';ctx.globalAlpha=a*.7;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1-u*.4),0,6.283);ctx.fill();ctx.globalCompositeOperation='source-over';}
   ctx.globalAlpha=1;}
+ drawDanger(s,time);
  // BMR rounds (GAME.fx.bmr look: bone body, white core, fading trail), at muzzle height
  const B=GAME.fx?.bmr||{len:9,width:2,core:.6,trail:26};ctx.lineCap='round';
  for(const b of rounds){const v=Math.hypot(b.vx,b.vy),ux=b.vx/v,uy=b.vy/v;const tx=b.x-ux*(B.len+B.trail),ty=b.y-uy*(B.len+B.trail);
-  ctx.strokeStyle='rgba(240,230,212,.5)';ctx.lineWidth=B.width/s*1.2;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=B.width*B.core/s;ctx.beginPath();ctx.moveTo(b.x-ux*B.len,b.y-uy*B.len);ctx.lineTo(b.x,b.y);ctx.stroke();}
+  ctx.strokeStyle='rgba(240,230,212,.5)';ctx.lineWidth=B.width/s*1.2;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=B.width*B.core/s;ctx.beginPath();ctx.moveTo(b.x-ux*B.len,b.y-uy*B.len);ctx.lineTo(b.x,b.y);ctx.stroke();
+  if((b.age||0)<.05){const k=1-b.age/.05;ctx.globalCompositeOperation='lighter';ctx.strokeStyle=`rgba(255,250,235,${.7*k})`;ctx.lineWidth=B.width*2.4/s;ctx.beginPath();ctx.moveTo(b.x-ux*B.len*.6,b.y-uy*B.len*.6);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.globalCompositeOperation='source-over';}}
  ctx.lineCap='butt';
  // DRN linked perimeter
  if(drn.t>0){const pts=dronePts(),F=GAME.fx?.drn||{linkW:1.6};ctx.beginPath();ctx.moveTo(...pts[0]);for(const q of pts.slice(1))ctx.lineTo(...q);ctx.closePath();
   if(wp.DRN.cage){ctx.fillStyle=DRN_COL();ctx.globalAlpha=.07;ctx.fill();ctx.globalAlpha=1;}
   ctx.globalCompositeOperation='lighter';ctx.strokeStyle=DRN_COL();ctx.globalAlpha=.5;ctx.lineWidth=F.linkW/s;ctx.setLineDash([6/s,5/s]);ctx.lineDashOffset=-P.phase*30/s;ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
 }
+// ===== Weapon looks ported from the game (weapon-nam.js drawNamField/drawNamBurst, weapon-clr.js drawCLR, weapon-slc.js drawDashVision; GAME.fx).
+// The game draws a unit circle squashed to the iso ellipse; here the ground transform does that, so radii are ground units and line widths divide by the zoom s.
+function namBolt(x0,y0,x1,y1,seg,amp,al,lw,seed){ctx.strokeStyle=NEON.rgba(GAME.palette.nvnText,al);ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(x0,y0);const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;for(let i=1;i<seg;i++){const f=i/seg,j=(((Math.sin((i*7.3+seed*1.7))*43758.5453)%1)-.5)*amp*Math.sin(f*Math.PI);ctx.lineTo(x0+dx*f+nx*j,y0+dy*f+ny*j);}ctx.lineTo(x1,y1);ctx.stroke();}
+function drawNamField(n,s,time){const F=GAME.fx.nam,PL=GAME.palette,R=n.r,t=time/1000,nv=PL.nvn,hot=PL.nvnText,rg=NEON.rgba;
+ ctx.save();ctx.translate(n.x,n.y);
+ const band=ctx.createRadialGradient(0,0,R*(1-F.edgeW),0,0,R*(1+F.edgeW*.35));band.addColorStop(0,rg(nv,0));band.addColorStop(.72,rg(nv,.42*F.edgeGlow));band.addColorStop(.86,rg(hot,.75*F.edgeGlow));band.addColorStop(1,rg(nv,0));
+ ctx.fillStyle=rg(nv,.07);ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.fill();ctx.fillStyle=band;ctx.beginPath();ctx.arc(0,0,R*(1+F.edgeW*.35),0,6.283);ctx.fill();
+ ctx.strokeStyle=rg(hot,.85*F.edgeGlow);ctx.lineWidth=1.6/s;ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.stroke();
+ for(let k=0;k<F.ripples;k++){const ph=((t*F.rippleSpeed+k/F.ripples)%1+1)%1;ctx.strokeStyle=rg(nv,(1-ph)*.55*F.edgeGlow);ctx.lineWidth=(1.4-ph)/s;ctx.beginPath();ctx.arc(0,0,R*(1-ph*.42),0,6.283);ctx.stroke();}
+ ctx.lineWidth=1.3/s;for(let k=0;k<F.motes;k++){const h=((k*.6180339)%1),ph=((t+h*.7)/.7)%1,a=h*6.283*7+ph*F.swirl*4,r=R*(1-ph*ph)*(.55+((k*.37)%1)*.45);ctx.strokeStyle=rg(nv,.25+.65*ph);ctx.beginPath();ctx.moveTo(Math.cos(a-.35)*r*1.15,Math.sin(a-.35)*r*1.15);ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r);ctx.stroke();}
+ ctx.restore();
+ // crackling arcs to enemies being siphoned (enhanced NAM only: the base core does not pull or siphon, D24d)
+ if(F.arcs>0&&n.enh){let budget=6;const tick=Math.floor(t*14);for(const e of enemies){if(budget<=0)break;if(e.hp<=0||(e.x-n.x)**2+(e.y-n.y)**2>R*R||((e.id*13+tick)%7)>2+F.arcs*3)continue;budget--;namBolt(e.x,e.y,n.x,n.y,7,14/s,.85*F.arcs,1.4/s,tick+e.id);}}}
+function drawNamBurst(b,s){const F=GAME.fx.nam,PL=GAME.palette,t=b.t/b.life,R1=b.r*(.2+Math.pow(Math.max(0,t),.6)*.8),f=Math.max(0,1-t),rg=NEON.rgba;ctx.save();ctx.translate(b.x,b.y);
+ if(t<.2){ctx.fillStyle=rg('#ffffff',F.flash*(1-t/.2));ctx.beginPath();ctx.arc(0,0,R1*.8,0,6.283);ctx.fill();}ctx.fillStyle=rg(PL.nvn,.28*f*F.flash);ctx.beginPath();ctx.arc(0,0,R1,0,6.283);ctx.fill();
+ const n=F.teeth;ctx.beginPath();for(let k=0;k<=n*2;k++){const a=k/(n*2)*6.283,r=R1*(k%2?.88:1.04+((k*.618)%1)*.08);k?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.strokeStyle=rg(PL.nvnText,f);ctx.lineWidth=(3-t*2)*1.4/s;ctx.stroke();
+ ctx.lineWidth=1.6/s;for(let k=0;k<F.shards;k++){const a=((k*2.399)%6.283),r0=R1*(.6+((k*.37)%1)*.3),r1=r0+b.r*.18*f;ctx.strokeStyle=rg(k%3?PL.nvn:'#ffffff',f*.9);ctx.beginPath();ctx.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);ctx.lineTo(Math.cos(a)*r1,Math.sin(a)*r1);ctx.stroke();}
+ ctx.restore();ctx.globalCompositeOperation='lighter';NEON.glow(ctx,b.x,b.y,R1*1.1,PL.nvn,F.glow*f);ctx.globalCompositeOperation='source-over';}
+function clrCone(x,y,a,r0,r1,half){ctx.beginPath();ctx.arc(x,y,r1,a-half,a+half);ctx.arc(x,y,r0,a+half,a-half,true);ctx.closePath();}
+function drawClr(b,s){const F=GAME.fx.clr,PL=GAME.palette,rg=NEON.rgba,a=b.a,Rg=b.r,half=b.half,u=b.t/b.life,hold=u<.18?1:Math.pow(1-(u-.18)/.82,1.4);
+ let I=1,d0=0;const segs=[];for(const h of b.hits){segs.push([d0,h.d,I]);I*=F.carry;d0=h.d;}segs.push([d0,Rg,I]);const fl=hold*F.flash,hot=NEON.mixHex(PL.sys,'#ffffff',.6);
+ for(const[r0,r1,ii]of segs){clrCone(0,0,a,r0,r1,half);ctx.fillStyle=rg(hot,fl*(.5+.45*ii));ctx.fill();}
+ if(u<.12){clrCone(0,0,a,0,Rg,half);ctx.fillStyle=rg('#ffffff',(1-u/.12)*F.flash);ctx.fill();}
+ ctx.strokeStyle=rg('#ffffff',.95*hold);ctx.lineWidth=3.2/s;ctx.beginPath();ctx.arc(0,0,Rg,a-half,a+half);ctx.stroke();
+ ctx.globalCompositeOperation='lighter';for(let i=0;i<=8;i++){const an=a-half+2*half*i/8;NEON.glow(ctx,Math.cos(an)*Rg,Math.sin(an)*Rg,22,PL.sys,.7*hold);}
+ for(const h of b.hits){NEON.glow(ctx,h.x,h.y,22,'#ffffff',F.glow*hold);}ctx.globalCompositeOperation='source-over';
+ for(const h of b.hits)for(let j=0;j<F.vapor;j+=2){const an=((h.x*7.7+j*2.39)%6.283),sp=(14+((j*37+h.y)%28))*Math.pow(u,.6),px=h.x+Math.cos(an)*sp,py=h.y+Math.sin(an)*sp,ps=Math.max(.8,2.4*(1-u))/s*.7;ctx.fillStyle=rg(j%3?PL.nvn:PL.nvnText,(1-u)*.95);ctx.fillRect(px-ps/2,py-ps/2,ps,ps);}
+ for(const sd of[-1,1]){const an=a+sd*half;ctx.strokeStyle=rg(PL.sys,.95*hold);ctx.lineWidth=1.8/s;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(an)*Rg,Math.sin(an)*Rg);ctx.stroke();}
+ ctx.globalCompositeOperation='lighter';NEON.glow(ctx,0,0,34,'#ffffff',F.glow*hold);ctx.globalCompositeOperation='source-over';}
+// Upright (screen) parts: SLC afterimages and destination diamonds, NAM core in flight and its spinning star core.
+function drawScreenFx(time){const s=S(),o=toScreen(0,0),sp=(x,y)=>{const q=proj(x,y);return{X:o.X+q.X*s,Y:o.Y+q.Y*s};},t=time/1000,PL=GAME.palette;ctx.setTransform(DPR,0,0,DPR,0,0);
+ for(const f of fxs){
+  if(f.type==='slash'){const k=1-f.t/f.life,n=GAME.fx.slc.after;for(let i=0;i<n;i++){const u=(i+1)/(n+1);drawPlayer(time,f.x+(f.tx-f.x)*u,f.y+(f.ty-f.y)*u,.35*k*(.4+u*.6));}ctx.setTransform(DPR,0,0,DPR,0,0);}
+  else if(f.type==='muzzle'){const c=sp(f.x,f.y),k=1-f.t/f.life;ctx.globalCompositeOperation='lighter';NEON.glow(ctx,c.X,c.Y-4*s,9+6*s,'#fff6dc',.9*k);ctx.fillStyle=`rgba(255,255,255,${k})`;ctx.beginPath();ctx.arc(c.X,c.Y-4*s,1.6+1.2*s,0,6.283);ctx.fill();ctx.globalCompositeOperation='source-over';}
+  else if(f.type==='counter'){const c=sp(f.x,f.y),u=f.t/f.life,x=c.X+Math.cos(f.a)*u*40*s,y=c.Y-18*s-u*190*s;ctx.strokeStyle=`rgba(157,255,176,${1-u*.6})`;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x-Math.cos(f.a)*8*s,y+26*s);ctx.lineTo(x,y);ctx.stroke();ctx.globalCompositeOperation='lighter';NEON.glow(ctx,x,y,7,'#9dffb0',.8);ctx.globalCompositeOperation='source-over';}
+  else if(f.type==='namFly'){const u=Math.min(1,f.t/f.life),a=sp(f.x,f.y),b=sp(f.tx,f.ty),x=a.X+(b.X-a.X)*u,y=a.Y+(b.Y-a.Y)*u-Math.sin(u*Math.PI)*70*s;
+   ctx.globalCompositeOperation='lighter';NEON.glow(ctx,x,y,22*Math.max(.6,s),'#dffff4',.8);ctx.globalCompositeOperation='source-over';ctx.fillStyle='#dffff4';ctx.beginPath();ctx.arc(x,y,2.8,0,6.283);ctx.fill();}
+  else if(f.type==='nam'){const c=sp(f.x,f.y),cr=3+Math.sin(t*30)*.8;ctx.fillStyle='#fff';ctx.beginPath();for(let k=0;k<8;k++){const a=k/8*6.283+t*6,r=k%2?cr*.5:cr*1.8;k?ctx.lineTo(c.X+Math.cos(a)*r,c.Y+Math.sin(a)*r):ctx.moveTo(c.X+Math.cos(a)*r,c.Y+Math.sin(a)*r);}ctx.closePath();ctx.fill();
+   ctx.globalCompositeOperation='lighter';NEON.glow(ctx,c.X,c.Y,30,PL.nvn,GAME.fx.nam.glow*1.4);ctx.globalCompositeOperation='source-over';}}
+ drawHostiles(sp,s);
+ for(const q of slcQueue)if(q.aim){const e=sp(q.aim.x,q.aim.y),F=GAME.fx.slc,sh=F.shimmer,ph=t*3;ctx.save();ctx.translate(e.X,e.Y);ctx.lineWidth=1.2;ctx.setLineDash([4,3]);
+  for(let k=0;k<3;k++){const r=12+k*5+Math.sin(ph+k)*2*sh;ctx.strokeStyle=PL.sys;ctx.globalAlpha=(.7-k*.2)*(.6+.4*Math.sin(ph*2+k*2)*sh);ctx.lineDashOffset=ph*8*(k%2?1:-1);ctx.beginPath();ctx.moveTo(0,-r);ctx.lineTo(r*1.4,0);ctx.lineTo(0,r);ctx.lineTo(-r*1.4,0);ctx.closePath();ctx.stroke();}
+  ctx.setLineDash([]);ctx.restore();ctx.globalAlpha=1;}
+}
+// ===== Danger and movement looks.
+// Barrage hexes follow the game's artillery telegraph (system-world.js drawConvergenceArtillery): faint fill, a progress fill growing to the rim, a pulsing
+// vermilion rim and a white-hot centre mark; impact pulses the rim twice and fades in place. Cancelled sites flash amber, then bright green, then stay faint green.
+function hexPath(x,y,R){ctx.moveTo(x+R,y);for(let i=1;i<6;i++){const a=i*Math.PI/3;ctx.lineTo(x+Math.cos(a)*R,y+Math.sin(a)*R);}ctx.closePath();}
+function drawDanger(s,time){const PL=GAME.palette,R=HEXR(),imp=GAME.enemyCombat?.artillery?.impact||.35,t=time/1000,pulse=.7+.3*Math.sin(t*6.283*2);
+ // threat lines from each Torrent to its site, while the telegraph runs
+ ctx.strokeStyle='rgba(255,77,31,.4)';ctx.lineWidth=1/s;ctx.setLineDash([6/s,5/s]);ctx.lineDashOffset=-t*30/s;ctx.beginPath();
+ for(const c of cells){if(c.hit||c.cut>=0&&c.age>c.cut)continue;const e=enemies.find(q=>q.id===c.src&&q.hp>0);if(e){ctx.moveTo(e.x,e.y);ctx.lineTo(c.x,c.y);}}ctx.stroke();ctx.setLineDash([]);
+ for(const c of cells){const pr=Math.min(1,c.age/c.dur);
+  if(c.cut>=0&&c.age>=c.cut){const k=c.age-c.cut,col=k<.2?'255,176,46':k<.4?'93,255,138':'93,255,138',a=k<.4?.9:.35;ctx.beginPath();hexPath(c.x,c.y,R);ctx.fillStyle=`rgba(${col},${k<.4?.22:.07})`;ctx.fill();ctx.strokeStyle=`rgba(${col},${a})`;ctx.lineWidth=(k<.4?2:1.2)/s;ctx.stroke();continue;}
+  if(!c.hit){ctx.beginPath();hexPath(c.x,c.y,R);ctx.fillStyle=`rgba(255,77,31,${(.08+.10*pr).toFixed(3)})`;ctx.fill();ctx.globalAlpha=pulse;ctx.strokeStyle=PL.danger;ctx.lineWidth=1.6/s;ctx.stroke();ctx.globalAlpha=1;
+   if(pr>.02){ctx.beginPath();hexPath(c.x,c.y,R*pr);ctx.fillStyle=`rgba(255,77,31,${(.22*pulse).toFixed(3)})`;ctx.fill();}
+   ctx.fillStyle=PL.dangerCore;ctx.beginPath();ctx.moveTo(c.x,c.y-4);ctx.lineTo(c.x+3.5,c.y+2.5);ctx.lineTo(c.x-3.5,c.y+2.5);ctx.closePath();ctx.fill();}
+  else{const q=Math.min(1,(c.age-c.dur)/imp),pz=.5+.5*Math.cos(q*6.283*2),fade=(1-q)*(1-q);ctx.beginPath();hexPath(c.x,c.y,R*.97);ctx.fillStyle=`rgba(255,77,31,${(.22*fade*pz).toFixed(3)})`;ctx.fill();
+   ctx.strokeStyle=`rgba(255,77,31,${fade.toFixed(3)})`;ctx.lineWidth=(1.6+2.2*pz)/s;ctx.stroke();ctx.strokeStyle=`rgba(255,241,232,${(fade*pz).toFixed(3)})`;ctx.lineWidth=(.8+pz)/s;ctx.setLineDash([R*1.2,R*4.8]);ctx.lineDashOffset=-q*R*6;ctx.stroke();ctx.setLineDash([]);}}
+ // elite lane: red ground telegraph with a progress fill, then the beam
+ for(const L of lanes){ctx.save();ctx.translate(L.x,L.y);ctx.rotate(L.a);const u=Math.min(1,L.age/L.dur);
+  if(L.age<L.dur){ctx.fillStyle='rgba(255,77,31,.08)';ctx.fillRect(0,-L.w/2,L.len,L.w);ctx.fillStyle=`rgba(255,77,31,${.18*pulse})`;ctx.fillRect(0,-L.w/2*u,L.len,L.w*u);ctx.strokeStyle=PL.danger;ctx.globalAlpha=pulse;ctx.lineWidth=1.4/s;ctx.strokeRect(0,-L.w/2,L.len,L.w);ctx.globalAlpha=1;}
+  else{const k=1-(L.age-L.dur)/L.fire;ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(255,77,31,${.5*k})`;ctx.fillRect(0,-L.w/2,L.len,L.w);ctx.fillStyle=`rgba(255,241,232,${.8*k})`;ctx.fillRect(0,-L.w*.12,L.len,L.w*.24);ctx.globalCompositeOperation='source-over';}
+  ctx.restore();}
+ // rejoin: a ghost of the floor's rim stays where the arena was; the arena flashes as it lands on the player
+ for(const f of fxs){if(f.type!=='rejoinFrom'&&f.type!=='rejoin')continue;const u=f.t/f.life,k=1-u;ctx.globalCompositeOperation='lighter';
+  if(f.type==='rejoinFrom'){for(const sc of [1,.72]){ctx.strokeStyle=`rgba(65,230,255,${.28*k*sc})`;ctx.lineWidth=(1.4*sc)/s;ctx.beginPath();ctx.arc(f.x,f.y,f.r*sc,0,6.283);ctx.stroke();}}
+  else{ctx.strokeStyle=`rgba(170,240,255,${.5*k})`;ctx.lineWidth=(2.4*k+.6)/s;ctx.beginPath();ctx.arc(0,0,f.r*(.9+.1*u),0,6.283);ctx.stroke();ctx.fillStyle=`rgba(65,230,255,${.06*k})`;ctx.beginPath();ctx.arc(0,0,f.r,0,6.283);ctx.fill();}
+  ctx.globalCompositeOperation='source-over';}}
+// Hostile rounds: neon red, drawn above bodies (design §11: they take visual priority), tail per GAME.presentation.hostileTail.
+function drawHostiles(sp,s){const T=(GAME.presentation?.hostileTail?.other||9)*1.6;ctx.lineCap='round';ctx.globalCompositeOperation='lighter';
+ for(const h of hostiles){const v=Math.hypot(h.vx,h.vy)||1,a=sp(h.x,h.y),b=sp(h.x-h.vx/v*T,h.y-h.vy/v*T),lift=6*s;ctx.strokeStyle='rgba(255,77,31,.9)';ctx.lineWidth=Math.max(1.6,2.6*s);ctx.beginPath();ctx.moveTo(b.X,b.Y-lift);ctx.lineTo(a.X,a.Y-lift);ctx.stroke();
+  ctx.strokeStyle='#fff1e8';ctx.lineWidth=Math.max(.8,1*s);ctx.beginPath();ctx.moveTo((a.X+b.X)/2,(a.Y+b.Y)/2-lift);ctx.lineTo(a.X,a.Y-lift);ctx.stroke();NEON.glow(ctx,a.X,a.Y-lift,8,'#ff4d1f',.5);}
+ ctx.globalCompositeOperation='source-over';ctx.lineCap='butt';}
+// Chrono overlay (live-interface.js drawChronoOverlay, GAME.fx.chrono): the world cools and desaturates, a vignette closes in, and a slowed clock ring
+// ticks around the player. Drawn before the HUD and the node field, which stay crisp as in the game.
+function drawChrono(time){const k=chronoLook;if(k<=0)return;const F=GAME.fx.chrono,PL=GAME.palette;ctx.setTransform(DPR,0,0,DPR,0,0);
+ ctx.globalCompositeOperation='saturation';ctx.fillStyle=`rgba(128,128,128,${(F.desat*k).toFixed(3)})`;ctx.fillRect(0,0,W,H);
+ ctx.globalCompositeOperation='source-over';ctx.fillStyle=`rgba(2,16,24,${(F.cool*.6*k).toFixed(3)})`;ctx.fillRect(0,0,W,H);
+ const gr=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);gr.addColorStop(0,'rgba(2,10,14,0)');gr.addColorStop(1,`rgba(2,20,28,${(F.vignette*k).toFixed(3)})`);ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+ groundSet();const s=S(),R=F.ringR,al=F.ringAlpha*k;ctx.translate(pl.x,pl.y);ctx.strokeStyle=NEON.rgba(PL.sys,al*.5);ctx.lineWidth=1/s;ctx.beginPath();ctx.arc(0,0,R,0,6.283);ctx.stroke();
+ ctx.strokeStyle=NEON.rgba(PL.sys,al);ctx.beginPath();const n=F.ringTicks;for(let i=0;i<n;i++){const a=i/n*6.283-Math.PI/2,l=i%Math.max(1,Math.round(n/12))===0?6:2.5;ctx.moveTo(Math.cos(a)*R,Math.sin(a)*R);ctx.lineTo(Math.cos(a)*(R-l),Math.sin(a)*(R-l));}ctx.stroke();
+ const ha=P.phase*1.5-Math.PI/2;ctx.strokeStyle=NEON.rgba('#ffffff',al);ctx.lineWidth=1.6/s;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(ha)*(R-4),Math.sin(ha)*(R-4));ctx.stroke();
+ // the aim being held: NAM throw arc and blast radius, SWP footprint (SLC shows its own route and diamonds)
+ if(chrono){const g=encAlive().filter(e=>chrono.ids.has(e.id));if(g.length){const c=chrono.w==='SLC'?slcTarget(g):centroid(g.map(e=>ahead(e,chrono.tau||0))),X=wp[chrono.w];ctx.setTransform(1,0,0,1,0,0);groundSet();ctx.strokeStyle='#b3e2e1';ctx.lineWidth=1.5/s;
+  if(chrono.w==='NAM'){ctx.beginPath();ctx.moveTo(pl.x,pl.y);ctx.lineTo(c.x,c.y);ctx.setLineDash([6/s,5/s]);ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=.6;ctx.beginPath();ctx.arc(c.x,c.y,X.r,0,6.283);ctx.stroke();ctx.globalAlpha=1;}
+  else if(chrono.w==='SWP'){ctx.globalAlpha=.55;ctx.setLineDash([4/s,4/s]);ctx.beginPath();{const A=GAME.abilities.sweep,u=1-Math.max(0,chrono.t)/CHRONO_AIM;ctx.arc(c.x,c.y,A.footMin+(chrono.foot-A.footMin)*(1-Math.pow(1-u,3)),0,6.283);}ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;}
+  else if(chrono.w==='SLC'){ctx.strokeStyle='#a7edf1';ctx.lineWidth=1.8/s;ctx.beginPath();ctx.moveTo(pl.x,pl.y);ctx.lineTo(c.x,c.y);ctx.stroke();ctx.globalAlpha=.45;ctx.beginPath();ctx.arc(c.x,c.y,wp.SLC.blast,0,6.283);ctx.stroke();ctx.globalAlpha=1;}}}
+ ctx.setTransform(DPR,0,0,DPR,0,0);}
 const order=[];
 function drawBodies(time){
  // upright pass (the game's sprites), back to front; the arena basis gives each foot point, sprites stand upright
  const s=S(),c=toScreen(0,0);ctx.setTransform(DPR,0,0,DPR,0,0);
  order.length=0;for(const e of enemies)order.push(e);order.sort((a,b)=>proj(a.x,a.y).Y-proj(b.x,b.y).Y);
  let drawn=false;const frame=Math.floor(time*.011)%4;
- for(const e of order){const q=proj(e.x,e.y);if(!drawn&&q.Y>0){drawPlayer(time);drawn=true;}
+ const pq=proj(pl.x,pl.y);for(const e of order){const q=proj(e.x,e.y);if(!drawn&&q.Y>pq.Y){drawPlayer(time);drawn=true;}
   const X=c.X+q.X*s,Y=c.Y+q.Y*s,fade=Math.min(1,e.born/.35);
-  const cnv=atlasOK?atlas[0]?.[(Math.round(Math.atan2(-e.y,-e.x)/(Math.PI/6))+12)%12*4+(frame+e.id%4)%4]:null;
-  if(cnv){const z=s*(cnv.renderScale||1);ctx.globalAlpha=fade;ctx.drawImage(cnv,X-cnv.anchorX*z,Y-cnv.anchorY*z,cnv.width*z,cnv.height*z);ctx.globalAlpha=1;
+  const cnv=atlasOK?atlas[e.type]?.[(Math.round(Math.atan2(-e.y,-e.x)/(Math.PI/6))+12)%12*4+(frame+e.id%4)%4]:null;
+  if(cnv){const z=s*(cnv.renderScale||1)*(e.elite?GAME.elites.scale:1);ctx.globalAlpha=fade;ctx.drawImage(cnv,X-cnv.anchorX*z,Y-cnv.anchorY*z,cnv.width*z,cnv.height*z);ctx.globalAlpha=1;
    if(e.hit>0){ctx.fillStyle='#f7efcb';ctx.fillRect(X-2*s,Y-2*s,4*s,4*s);}}
   else{ctx.fillStyle='#e8dcc8';ctx.fillRect(X-2,Y-8,4,8);}}
  if(!drawn)drawPlayer(time);
+ drawScreenFx(time);ctx.setTransform(DPR,0,0,DPR,0,0);
  // death shards (bone), SWP missiles arcing in, drones
  ctx.fillStyle='#e8dcc8';for(const sh of shards){const q=proj(sh.x,sh.y),X=c.X+q.X*s,Y=c.Y+(q.Y-sh.z*ARENA_LIFT)*s,a=1-sh.t/sh.life;ctx.globalAlpha=a;ctx.save();ctx.translate(X,Y);ctx.rotate(sh.r);ctx.beginPath();ctx.moveTo(0,-2.4*s);ctx.lineTo(1.4*s,1.2*s);ctx.lineTo(-1.4*s,1.2*s);ctx.closePath();ctx.fill();ctx.restore();}ctx.globalAlpha=1;
  for(const m of missiles){const k=Math.min(1,m.t/m.due),q=proj(m.x*k,m.y*k),h=Math.sin(k*Math.PI)*120*(1-k*.2)+14*(1-k),X=c.X+q.X*s,Y=c.Y+(q.Y-h)*s;
@@ -662,9 +1183,9 @@ function drawBodies(time){
   ctx.fillStyle='#0b0d12';ctx.strokeStyle=drones.col;ctx.lineWidth=1.2*s;ctx.beginPath();ctx.moveTo(X,Y-r);ctx.lineTo(X+r*.8,Y);ctx.lineTo(X,Y+r);ctx.lineTo(X-r*.8,Y);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(X-.8*s,Y-.8*s,1.6*s,1.6*s);}
  for(const f of fxs)if(f.type==='snipe'){const a=proj(f.x,f.y),b=proj(f.tx,f.ty),u=1-f.t/f.life;ctx.globalAlpha=u;ctx.strokeStyle=f.col;ctx.lineWidth=1.3*s;ctx.beginPath();ctx.moveTo(c.X+a.X*s,c.Y+(a.Y-18)*s);ctx.lineTo(c.X+b.X*s,c.Y+(b.Y-8)*s);ctx.stroke();ctx.globalAlpha=1;}
 }
-function drawPlayer(time){const s=S(),c=toScreen(0,0);
+function drawPlayer(time,ax,ay,alpha){const s=S(),o=toScreen(0,0),pq=proj(ax??pl.x,ay??pl.y),c={X:o.X+pq.X*s,Y:o.Y+pq.Y*s};
  // NEON.drawPlayer draws in upright screen units at the foot point (the game undoes the iso transform first)
- ctx.save();ctx.setTransform(s*DPR,0,0,s*DPR,c.X*DPR,c.Y*DPR);if(P.wind>0)ctx.globalAlpha=.85+.15*Math.sin(time*.045);
+ ctx.save();ctx.setTransform(s*DPR,0,0,s*DPR,c.X*DPR,c.Y*DPR);if(P.wind>0)ctx.globalAlpha=.85+.15*Math.sin(time*.045);if(alpha!=null)ctx.globalAlpha=alpha;
  try{NEON.drawPlayer(ctx,GAME.art.playerSize,time/1000);}catch(e){ctx.fillStyle='#e8dcc8';ctx.fillRect(-4,-20,8,20);}
  ctx.restore();}
 function drawHud(){
@@ -672,8 +1193,11 @@ function drawHud(){
  // keep the ring's text crisp when zoomed in: re-render at a stepped resolution
  const want=Math.min(2,Math.max(1,Math.ceil(DPR*s*2)/2));if(want!==hudDPR&&Math.abs(cam.z-cam.tz)<.01)hudDPR=want;
  const f=hudFrame;hudFrame=null;try{f(performance.now());}catch(e){console.warn(e);HUD=null;return;}
- if(!hudCanvas)return;const c=toScreen(0,0);ctx.setTransform(DPR,0,0,DPR,0,0);ctx.drawImage(hudCanvas,c.X-HUD_W/2*s,c.Y-HUD_H/2*s,HUD_W*s,HUD_H*s);
+ if(!hudCanvas)return;const o=toScreen(0,0),pq=proj(pl.x,pl.y),c={X:o.X+pq.X*s,Y:o.Y+pq.Y*s};ctx.setTransform(DPR,0,0,DPR,0,0);ctx.drawImage(hudCanvas,c.X-HUD_W/2*s,c.Y-HUD_H/2*s,HUD_W*s,HUD_H*s);
 }
+// The game's skill bar, bottom centre (hidden under 980 px, where the inspector takes the bottom of the screen).
+function drawSkillBar(){if(!BAR||!barFrame||W<980)return;const f=barFrame;barFrame=null;try{f(performance.now());}catch(e){console.warn(e);BAR=null;return;}
+ if(barCanvas){ctx.setTransform(DPR,0,0,DPR,0,0);ctx.drawImage(barCanvas,0,H-BAR_H,W,BAR_H);}}
 function linkEnds(a,b,ra,rb){const dx=b.X-a.X,dy=b.Y-a.Y,d=Math.hypot(dx,dy)||1;return[a.X+dx/d*ra,a.Y+dy/d*ra,b.X-dx/d*rb,b.Y-dy/d*rb,d];}
 function drawField(time){
  const s=S(),k=Math.max(.55,Math.min(1.6,s/.62)); // star size follows zoom gently
@@ -726,13 +1250,13 @@ function drawField(time){
   ctx.fillStyle='rgba(4,7,11,.82)';ctx.fillRect(x-6,h.Y-11,tw+12,22);ctx.strokeStyle='rgba(223,229,232,.22)';ctx.strokeRect(x-6+.5,h.Y-11+.5,tw+11,21);ctx.fillStyle='#dfe5e8';ctx.textAlign='left';ctx.fillText(t,x,h.Y+.5);ctx.letterSpacing='0px';}
 }
 function draw(time){
- basis();drawSky(time);drawArena(time);drawBodies(time);drawHud();drawField(time);
+ basis();drawSky(time);drawArena(time);drawBodies(time);drawChrono(time);drawHud();drawField(time);drawSkillBar();
 }
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  // camera easing
  cam.z+=(cam.tz-cam.z)*.18;cam.x+=(cam.tx-cam.x)*.18;cam.y+=(cam.ty-cam.y)*.18;cam.yaw+=(cam.tyaw-cam.yaw)*.12;cam.el+=(cam.tel-cam.el)*.12;
- hv.elapsed+=dt;hv.time+=dt;step(dt);draw(now);requestAnimationFrame(loop);}
+ requestAnimationFrame(loop);hv.elapsed+=dt;hv.time+=dt;try{step(dt);draw(now);}catch(e){if(!loop.err){loop.err=1;console.error('frame',e);}}}
 
 // ================= Input: pick, pan, zoom, tilt, keys =================
 function pick(X,Y){let b=null,d=(18*Math.max(.8,S()/.62))**2;for(const n of NODES){if(n.ghost&&n.kind!=='root')continue;if(n.X===undefined)continue;const q=(n.X-X)**2+(n.Y-Y)**2;if(q<d){d=q;b=n;}}return b;}
@@ -741,10 +1265,10 @@ const local=ev=>{const r=cv.getBoundingClientRect();return{X:ev.clientX-r.left,Y
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',ev=>{audioUnlock();screen.focus({preventScroll:true});cv.setPointerCapture(ev.pointerId);const q=local(ev);ptrs.set(ev.pointerId,q);moved=false;
  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.X-b.X,a.Y-b.Y),z:cam.tz};drag=null;return;}
- drag={X:q.X,Y:q.Y,tx:cam.tx,ty:cam.ty,yaw:cam.tyaw,el:cam.tel,tilt:ev.shiftKey||ev.button===2||ev.altKey};});
+ drag={X:q.X,Y:q.Y,tx:cam.tx,ty:cam.ty,yaw:cam.tyaw,el:cam.tel,tilt:ev.shiftKey||ev.button===2||ev.altKey};if(!ALLOW_TILT&&drag.tilt||!ALLOW_PAN&&!drag.tilt)drag.still=true;});
 cv.addEventListener('pointermove',ev=>{const q=local(ev);if(ptrs.has(ev.pointerId))ptrs.set(ev.pointerId,q);
  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.X-b.X,a.Y-b.Y);zoomAt((a.X+b.X)/2,(a.Y+b.Y)/2,pinch.z*d/pinch.d);return;}
- if(drag){const dx=q.X-drag.X,dy=q.Y-drag.Y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved){screen.classList.add('grab');
+ if(drag){const dx=q.X-drag.X,dy=q.Y-drag.Y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved&&!drag.still){screen.classList.add('grab');
   if(drag.tilt){cam.tyaw=drag.yaw+dx*.35;cam.tel=Math.max(12,Math.min(90,drag.el-dy*.25));}else{cam.tx=drag.tx-dx/S();cam.ty=drag.ty-dy/S();}}return;}
  const n=pick(q.X,q.Y),id=n?n.id:null;if(id!==hover){hover=id;if(n&&!n.ghost)sfx('uiHover');}cv.style.cursor=n?'pointer':'default';});
 function endPtr(ev){ptrs.delete(ev.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size){screen.classList.remove('grab');
@@ -752,14 +1276,16 @@ function endPtr(ev){ptrs.delete(ev.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('pointerleave',()=>{if(!drag){hover=null;}});
 cv.addEventListener('dblclick',ev=>{const q=local(ev),n=pick(q.X,q.Y);if(n){st.sel=n.id;buyPath(n.id);ui();}else{cam.tyaw=45;cam.tel=35.264;}});
-function zoomAt(X,Y,z){z=Math.max(.7,Math.min(3.5,z));const f=toField(X,Y);cam.tz=z;
+function zoomAt(X,Y,z){z=Math.max(.7,Math.min(6,z));const f=toField(X,Y);cam.tz=z;
  // keep the field point under the cursor fixed (solve against the target zoom)
+ if(!ALLOW_PAN){cam.tx=cam.ty=0;return;} // zoom about the arena's centre
  const s=cam.fit*z;cam.tx=f.x-(X-W/2)/s;cam.ty=f.y-(Y-H/2)/s;clampPan();}
-function clampPan(){const lim=760;cam.tx=Math.max(-lim,Math.min(lim,cam.tx));cam.ty=Math.max(-lim,Math.min(lim,cam.ty));}
+function clampPan(){const lim=FIELD_EXT;cam.tx=Math.max(-lim,Math.min(lim,cam.tx));cam.ty=Math.max(-lim,Math.min(lim,cam.ty));}
 cv.addEventListener('wheel',ev=>{ev.preventDefault();const q=local(ev);zoomAt(q.X,q.Y,cam.tz*Math.exp(-ev.deltaY*.0015));},{passive:false});
 function fitView(){cam.tz=1;cam.tx=0;cam.ty=0;cam.tyaw=45;cam.tel=35.264;}
 screen.addEventListener('keydown',ev=>{const n=BY[st.sel];
  if(ev.key==='f'||ev.key==='F'){fitView();return;}
+ if(ev.key==='k'||ev.key==='K'){SKY.enabled=!SKY.enabled;if(SKY.enabled&&!skyBuilt)skyDirty=true;return;}if(ev.key==='o'||ev.key==='O'){SKY.overlay=!SKY.overlay;return;}   // backdrop and overlay toggles
  if(ev.key==='+'||ev.key==='='){zoomAt(W/2,H/2,cam.tz*1.25);return;}if(ev.key==='-'){zoomAt(W/2,H/2,cam.tz/1.25);return;}
  if(!n)return;if(ev.key==='Enter'){buyPath(n.id);ui();ev.preventDefault();return;}if(ev.key==='Backspace'||ev.key==='Delete'){refund(n.id);ui();ev.preventDefault();return;}
  const dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[ev.key];if(!dir)return;ev.preventDefault();let b=null,best=1e9;
@@ -823,13 +1349,17 @@ $('qs').innerHTML=[
  'D26g · Opening Armory (Drafting capstone): does the special selection also offer OVR (an ability card) and DAB before its root is bought? Proposal: weapons only, DAB only once its root is owned; OVR stays a draft card.'
 ].map(q=>`<li>${esc(q)}</li>`).join('');
 
+// ================= Weapon toggles: switch weapons out of the queue to watch specific ones =================
+{const box=document.getElementById('wtog');for(const w of WEAPONS){const b=document.createElement('button');b.type='button';b.textContent=w;b.setAttribute('aria-pressed','true');b.title='Include '+w+' in the queue';
+ b.addEventListener('click',()=>{ON[w]=!ON[w];b.setAttribute('aria-pressed',String(ON[w]));sfx('uiClick');});box.append(b);}}
+
 // ================= Boot =================
 new ResizeObserver(resize).observe(screen);resize();
-try{NEON.buildProbeAtlas(atlas,giantAtlas);atlasOK=!!atlas[0]?.[0];}catch(e){console.warn('probe atlas',e);}
+try{GAME.art.families[8]={art:'monolith'};GAME.art.families[9]={art:'stalker'};GAME.probes.push(...EXTRA_PROBES.filter(x=>!GAME.probes.some(p=>p.id===x.id)));NEON.buildProbeAtlas(atlas,giantAtlas);atlasOK=!!atlas[0]?.[0];}catch(e){console.warn('probe atlas',e);}
 loadHud();
 // Example state: BMR root and both BMR branches owned, so the field opens with a path in progress.
 for(const id of ['BMR.root','BMR.A1','BMR.A2','BMR.B1','SRV.root','SRV.01'])st.owned.set(id,1);
 ui();requestAnimationFrame(loop);
-window.__nodePreviewer={st,cam,NODES,openArmory};
+window.__nodePreviewer={st,cam,NODES,openArmory,SKY};
 })();
 </script>

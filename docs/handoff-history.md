@@ -16,6 +16,12 @@ Moved out of AGENTS.md on 2026-11-03 to keep the per-session read short. Newest 
 | Opening preview (Claude's visual take) | Claude | `main` | `previews/opening-claude.html` (new file only; no game code, no design doc) |
 | Pending design decisions with Tyler (Nov 2) | GPT (Codex) | `gpt/design-decisions-nov2` → pull request | `docs/tasks/archive/design-decisions-nov2.md`; docs/design.md small edits + changelog only |
 
+## AGENTS.md Current task, replaced 2026-11-08 (Wd1 backdrop)
+**2026-11-08 (Claude Code):** v59 deployed (artifact version 27): NVN drop on every ordinary kill (D29), start 0 NVN (T51), DRN OVR fix (T50). Tyler answered 41 questions (design.md "[APPROVED — Tyler, Nov 7]" lines; master-plan T50–T53).
+Waiting on Tyler: v59 playtest (T33/T38: D28 HP 1.76, NAM ≈ 150 kills early); D43 per-node feedback on Node Previewer v7 (94 PLACEHOLDER nodes), which blocks T30 (T30a on `cc/t30a-field-data` must be rebuilt on the approved nodes; T30a + T30b deploy together).
+Next ready: T07 (CLAUDE: merge main into `gpt/T07-atlas-mipmaps`, checks + bench pairs, merge if PASS); then WORKER rows T40 (SLC arrival), T42 (CLR), T43 (BMR fan), T44 (SWP counters), T45 (aim controls), one worker at a time.
+Flag: D26f ×1.0 puts the first capstone at ~6 runs vs the D27 target 8–12; settle at the T30a rebuild.
+
 ## Older Current-task updates
 
 ### code-review.md "Plan and progress" (moved 2026-11-07; T-series → docs/tasks/master-plan.md)

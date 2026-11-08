@@ -62,6 +62,7 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 | balance_sim.py | Seeded early-curve report: 30 s family, HP/EXP and NVN ledgers |
 | echo_income.py | Echoes banked at chosen minutes from a balance_sim report; candidate rates via flags |
 | node_field.py | Builds `node-field.html` from `previews/node-previewer.html`; `--check` fails if stale. Run before each deploy |
+| sky_check.py | Node Previewer backdrop: red-hue band vs `GAME.palette.danger`, arena luminance/contrast, bake and per-frame ms, seed digest, screenshots (3 sizes + busy) |
 | screens.py | Screenshots of the start screen and sub-screens, or a preview with `--preview` |
 | sync_cards.py | Card Editor sync (`.claude/skills/sync-cards/SKILL.md`); `--writeback` builds the ArtifactData version batch |
 | audit_cards.py / card_rows.py | Audit editor records against real `takeOffer` transitions / measure active Card Editor rows |
@@ -87,3 +88,8 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 Waiting on Tyler: playtest of the v62 menu; review of the other 9 boards on the canvas (Schemas field, History, Settings, Loading, Draft, Pause, Results, Armory); those screens keep their old names until then.
 Still open from before: v59 playtest (T33/T38), D43 node feedback (blocks T30), T07 merge, WORKER rows T40–T45.
 Music (claude.ai, Nov 8, round 3): drafts on the Music Desk, none in a rotation; one version each (Roche Limit r3, Penumbra r3, Quasar r3, Core Collapse r3, Kaleidoscope r4, Tidal Lock r3, Null Grid r3, Magnetar/Parallax/Barycenter r2, Syzygy/Ergosphere r1) The Long Fall is the start-screen theme (published Nov 8; also on the run-end screen). Music Studio (renamed Desk) redone in Tactical Neon, SFX tab removed (SFX stay in audio/sfx/ for the Omniversal Tuner). Composition guides: docs/music/claude-tracks.md (Why Syzygy works, Why Perihelion works, What Tyler muted). Waiting on his Studio notes.
+**2026-11-08 (Claude Code, branch `claude/epic-euler-ikjral`): Westerlund 1 backdrop for the Node Previewer, built; waiting on Tyler's visual review and playtest. Do not deploy before that.**
+Done: worker `cc/wd1-sky` (964e466) merged in; Claude review fixed the black core under the arena (`SKY.coreCap` 0 → .010) and removed a `navigator.webdriver` branch (tools pass `?tier=high`). `node-field.html` rebuilt.
+Checks: `tools/sky_check.py` SKY CHECK PASS (red px 0 at 1280/1920/2560, backdrop p99 under arena .033 ≤ .040, SEED SAME, drawSky ms ≤ old sky at every size); `check.py --no-perf` smoke ok, lint ok.
+Node Previewer artifact v18 (1794146813-e180) carries the sky; previews/node-previewer.html = that page (it includes the claude.ai lane's 13:55 combat changes from `claude/sleepy-carson-ghgno4`; merge that branch with care). Review artifact deleted. Next: Tyler's review of the screenshots and Shift+B on the 144 Hz machine; then deploy per `.claude/skills/deploy/SKILL.md` (node-field.html changes; no game code). Open: arena chrome lines push the floor p99 to .05 (info only).
+Previous Current task (v59–v61, T07 next, D43 wait) is in `docs/handoff-history.md`.
