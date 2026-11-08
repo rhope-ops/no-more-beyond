@@ -4,7 +4,7 @@ description: Publish a new game build to the game artifact. Use when Tyler says 
 ---
 # Deploy
 
-Deploy only from `main`. When files `index.html` loads changed on `main` since the live build and smoke passes, ask Tyler at session end: deploy vN now? (Tyler, Nov 8: the game artifact is where he playtests.) No answer or hold: name the waiting build in a status file with an `AWAITING MERGE OK` line.
+Deploy only from `main`. When files `index.html` loads changed on `main` since the live build and smoke passes, ask Tyler at session end: deploy vN now? (Tyler, Nov 8: the game artifact is where he playtests.) No answer or hold: write `AWAITING DEPLOY OK: vN` in a `docs/status/` file; the next session asks again.
 
 1. Bump `GAME.version` once in `catalog.js` (commit it to main, or on a `cc/deploy-vNN` PR if you can't merge).
 2. `python3 tools/node_field.py --check` and `python3 tools/smoke.py` pass.

@@ -66,9 +66,12 @@ def branch_table():
 def held_line(branch):
     """The `AWAITING MERGE OK: <branch> ...` line in docs/status/, if this branch waits for Tyler."""
     import pathlib
-    for f in sorted(pathlib.Path('docs/status').glob('*.md')):
+    import re
+    top = pathlib.Path(git('rev-parse', '--show-toplevel'))
+    pat = re.compile(r'AWAITING MERGE OK:\s*`?' + re.escape(branch) + r'`?(\s|$)')
+    for f in sorted((top / 'docs/status').glob('*.md')):
         for line in f.read_text(encoding='utf-8').splitlines():
-            if 'AWAITING MERGE OK' in line and branch in line:
+            if pat.search(line):
                 return f'{f}: {line.strip()}'
     return None
 

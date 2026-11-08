@@ -4,7 +4,7 @@ Read `AGENTS.md` (handoff, lanes, checks, tools) before starting or handing off.
 
 ## Start every session
 1. Pull `main` and read every file in `docs/status/` (one file per open workstream).
-2. Run `python3 tools/branches.py`. For each `AWAITING MERGE OK` line in `docs/status/`, ask Tyler that question first. For any other OPEN branch whose work is finished, tell Tyler and offer to merge it.
+2. Run `python3 tools/branches.py`. For each `AWAITING MERGE OK` or `AWAITING DEPLOY OK` line in `docs/status/`, ask Tyler that question first. For any other OPEN branch whose work is finished, tell Tyler and offer to merge it.
 
 ## Finish every session (Tyler, Nov 8)
 A session is not done until its work is on `main` (or waits for Tyler's answer, step 3) and every artifact it changed matches `main`. Before the last reply:

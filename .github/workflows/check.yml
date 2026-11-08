@@ -27,9 +27,10 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           # push: compare with the commit before the push (main's own merge-base is HEAD, an empty diff)
-          if [ "${{ github.event_name }}" = push ] && [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+          if [ "${{ github.event_name }}" = push ] && [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             base="$BEFORE"
           else
             base="$(git merge-base HEAD origin/main)"
+            [ "$base" = "$(git rev-parse HEAD)" ] && base=HEAD~1   # manual run on main: check the last commit
           fi
           python tools/check.py --base "$base" --no-perf
