@@ -1,6 +1,6 @@
 /* Gameplay registry: stable IDs/nicknames and tunable counts for rapid iteration. */
 const GAME = {
-  version: 60,
+  version: 61,
   weaponLabels:{BLK:'BMR'}, // player-facing names where an internal key differs (BMR = Block Materiel Rifle; internal id stays BLK until a save migration)
   // Tactical Neon HUD (hud-ring.js; docs/art-style.md §5a/§5b). Ring angles are ground degrees; R/w in ground units at ring.zoom (fixed on screen at every camera zoom).
   // The OVR bubble radius = bubbleRatio x the ring's on-screen radius, centred on the ring (art-style §9a: 66 vs 44).
@@ -111,7 +111,8 @@ const GAME = {
     // DRN Drone Array (T31; design.md section 6, O-44 values). Perimeter = closed polygon of `drones` drones on a circle of `radius`.
     drone:{name:'DRN',nick:'DRN',range:190,width:5,damage:42, // range = sniper search base, width = link half-width, damage = card-scaling reference (p.drnDamage / damage)
      cooldown:10,duration:5,shutdownCooldown:1, // conventional: 5 s up, 10 s recharge from the end. Enhanced: 1 s after shutdown
-     drones:3,radius:150,grow:.4,angle:-Math.PI/2,drawLimit:24, // base drone count and circle radius; grow-in seconds; polygon rotation (fixed, no tracking lag); count cap
+     drones:3,radius:150,grow:.4,angle:-Math.PI/2,spin:1.6,drawLimit:24, // spin: polygon turn rate, rad per simulation second (Tyler, Nov 8, Node Previewer look; replaces D42e fixed polygon)
+     // base drone count and circle radius; grow-in seconds; polygon rotation (fixed, no tracking lag); count cap
      dps:140,enhancedDps:280,hitInterval:.1,slow:.25, // damage per second while a link touches an enemy (before shared scaling); per-enemy hit interval; enhanced slow while touching
      drain:4,searchPad:60,slowStepLimit:4, // enhanced NVN per simulation second (activation = nevenite.costs.DRN); grid search padding; largest step (in speed x dt) the slow may undo
      sniper:{range:1.7,speed:1000,maxLife:1.5,lifePad:50,damage:5,orbit:28,spin:.5, // passive sniper shots from the idle drones

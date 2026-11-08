@@ -5,7 +5,8 @@ function near(a,b,tol,msg){check(Math.abs(a-b)<=tol,msg+' (got '+a+', want '+b+'
 function resetDrn(){
  __equivReset();fresh();equip();meta.skills={};p.x=p.y=0;p.inv=1e9;p.sharedCrit=0;p.DRNCrit=0;p.nvn=100;
  enemies.length=0;clearSpatialGrid();hostile.length=0;designSnipers.length=0;designReflections.length=0;artilleryShells.length=0;rocks.length=0;
- liveOVR.active=false;liveOVR.ready=true;droneLife=0;droneAge=0;p.drnCd=0;p.drnCount=1;p.designClosingLife=0;
+ liveOVR.active=false;liveOVR.ready=true;droneLife=0;droneAge=0;p.drnCd=0;p.drnCount=1;p.designClosingLife=0;GAME.abilities.drone.spin=0; // geometry tests hold the polygon still; spin is tested on its own
+ 
  check(state==='play'&&hasWeapon('DRN'),'DRN equipped');
 }
 function testDrn(name,fn){resetDrn();const value=fn();results[name]={pass:true,...value};}
@@ -24,6 +25,10 @@ testDrn('base-triangle-radius-150-closed',()=>{
  p.x=500;p.y=-200;tick(1);droneVertices();for(let i=0;i<3;i++)near(Math.hypot(drnVx[i]-p.x,drnVy[i]-p.y),150,1e-9,'perfect following');
  p.drnCount=3;check(droneCount()===5&&droneLinkCount(5)===5,'polygon follows count');
  return {sides:sides.map(num)};
+});
+testDrn('polygon-turns-at-spin',()=>{
+ GAME.abilities.drone.spin=1.6;time=0;const a0=droneAngle0();time=.5;const a1=droneAngle0();
+ near(a1-a0,.8,1e-9,'polygon turned spin x 0.5 s');near(a0,GAME.abilities.drone.angle,1e-12,'starts at the base angle');GAME.abilities.drone.spin=0;return {};
 });
 testDrn('conventional-5s-up-10s-recharge-from-end',()=>{
  check(deployDrone(),'deploy');check(!deployDrone(),'no redeploy while up');let up=0;while(droneLife>0&&up<2000){tick(1);up++;}

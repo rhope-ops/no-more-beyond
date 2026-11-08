@@ -137,8 +137,7 @@ td b{letter-spacing:.08em;text-transform:uppercase;color:var(--text);font-weight
   <div class="sum" id="sum"></div>
   <section class="notes">
     <div class="note"><h3>The screen</h3>
-      <p>The arena in the middle is the game itself: the player, the enemies and the HUD ring are drawn by the game's own art and HUD code (catalog.js, neon-art.js, hud-ring.js), so what you see is what a run looks like. VIT, NVN, cost flags, SLC charges and the OVR arc follow the owned nodes.</p>
-      <p>Weapons that are off cooldown wait in a queue. One is picked at random; the enemy family it counters (design §11) walks in as a small, weak group, and the weapon fires once the group is in position. DAB and OVR join the queue once their roots are integrated.</p>
+      <p>The arena in the middle is the game itself: the player, the Shivers and the HUD ring are drawn by the game's own art and HUD code (catalog.js, neon-art.js, hud-ring.js), so what you see is what a run looks like. VIT, NVN, cost flags, SLC charges and the OVR arc follow the owned nodes.</p>
       <p>Nodes are stars: dim points until integrated, then four-pointed and lit in their tree's colour. Lines join them like a star chart. Only the first node of each tree carries a name; hover or select any node for the rest.</p></div>
     <div class="note"><h3>Moving around</h3>
       <p>Wheel or pinch zooms toward the cursor; drag pans; F or the Fit button frames the whole field. Hold Shift (or the right mouse button) and drag to tilt and turn the arena and see the fight from another angle; double-click empty space to snap back.</p>
@@ -423,105 +422,145 @@ async function loadHud(){
 }
 function hudNotice(t,s){try{HUD&&HUD.notice(t,s,'level');}catch(e){}}
 
-// ================= Idle combat (bounded pools): a cooldown queue of weapons, each shown against the family it counters =================
-// Weapons off cooldown wait in a ready queue. When the arena is clear, one is picked at random from the queue; its counter family
-// (design §11 "Families" table) spawns as a low-HP group, walks into position, and the weapon fires once it is in position.
-const ENEMY_MAX=26,ROUND_MAX=140,FX_MAX=64,SHARD_MAX=120,MISSILE_MAX=24;
-const enemies=[],rounds=[],fxs=[],shards=[],missiles=[];let drones=null,ovr=0,stream=null,eid=0,kills=0;
+// ================= Idle combat (bounded pools; Shivers only) =================
+const ENEMY_MAX=26,ROUND_MAX=160,FX_MAX=96,SHARD_MAX=120,MISSILE_MAX=48;
+const enemies=[],rounds=[],fxs=[],shards=[],missiles=[];let ovr=0,spawnT=.4,castT=1.2,stream=null,eid=0,kills=0;
 const P={vit:100,vmax:100,nvn:40,nmax:100,phase:0,wind:0,hurt:0,ovrCd:0};
 const atlas=[],giantAtlas=[];let atlasOK=false;
 const WEAPONS=['BMR','CLR','DAB','SLC','SWP','NAM','DRN','OVR'];
 const enhanced=w=>rankOf(w+'.root')>0;
-const ARENA=232,SPAWN=258;      // ground units: visible floor radius, spawn ring
-// Previewer-only art ids for families the game has no probe id for yet (GAME.art.families maps 6 to Hierarch, 7 to Torrent).
-const FAM={shiver:0,scythe:1,rampart:2,lancer:4,vector:5,hierarch:6,torrent:7,monolith:8};
-const EXTRA_PROBES=[{id:6,radius:9,speed:70},{id:7,radius:8,speed:80},{id:8,radius:14,speed:40}];
-// Encounter per weapon. cd: preview cooldown (s, not game values). fam: counter families (one picked per encounter).
-// n: group size; form: cluster | line | ring; hold: standoff distance where the group stops (0 = walks in); at: fire when the lead enemy is this close.
-// SLC (repositioning), DAB and OVR have no counter row in §11: SLC slices a Scythe knot, DAB clears a Shiver column, OVR slows a Vector rush for BMR.
-const ENC={
- BMR:{cd:2.5,fam:['shiver'],n:4,form:'cluster',spread:34,hold:0,at:150,hp:14},
- CLR:{cd:5,fam:['rampart','monolith'],n:4,form:'cluster',spread:20,hold:118,at:122,hp:10},
- DAB:{cd:9,fam:['shiver'],n:6,form:'line',spread:24,hold:0,at:90,hp:10},
- SLC:{cd:4,fam:['scythe'],n:3,form:'cluster',spread:16,hold:0,at:125,hp:10},
- SWP:{cd:7,fam:['lancer','torrent'],n:5,form:'cluster',spread:40,hold:150,at:156,hp:10},
- NAM:{cd:8,fam:['hierarch'],n:6,form:'cluster',spread:24,hold:115,at:121,hp:10},
- DRN:{cd:9,fam:['scythe','vector'],n:5,form:'ring',spread:0,hold:0,at:200,hp:10},
- OVR:{cd:8,fam:['vector'],n:5,form:'ring',spread:0,hold:0,at:160,hp:14}
-};
-const cd={};for(const w of WEAPONS)cd[w]=0;
-let enc=null,encGap=.6,lastW='';
+const ARENA=232,SPAWN=258,ENEMY_HP=13,BMR_CLOSE=70;let cycle=0;      // ground units: visible floor radius, spawn ring
 function rnd(){return Math.random();}
-const avail=w=>(w!=='OVR'&&w!=='DAB')||rankOf(w+'.root')>0;
-const readyQueue=()=>WEAPONS.filter(w=>avail(w)&&cd[w]<=0);
-function probeDef(type){return GAME.probes.find(p=>p.id===type)||EXTRA_PROBES.find(p=>p.id===type)||GAME.probes[0];}
-function spawnAt(type,x,y,hp,hold){if(enemies.length>=ENEMY_MAX)return null;const def=probeDef(type);
- const e={id:eid++,type,x,y,hp,sp:def.speed*.72*(.95+rnd()*.1),r:def.radius,hit:0,born:0,hold};enemies.push(e);return e;}
-function startEncounter(){
- const q=readyQueue();if(!q.length)return;const pool=q.length>1?q.filter(w=>w!==lastW):q,w=pool[Math.floor(rnd()*pool.length)];lastW=w;
- const E=ENC[w],fam=E.fam[Math.floor(rnd()*E.fam.length)],type=FAM[fam],a=rnd()*6.283,ids=[];
- const n=fam==='monolith'?2:E.n; // Monoliths are large: two make a readable wall
- for(let i=0;i<n;i++){let x,y;
-  if(E.form==='ring'){const b=a+i/n*6.283;x=Math.cos(b)*SPAWN;y=Math.sin(b)*SPAWN;}
-  else if(E.form==='line'){const r=SPAWN+i*E.spread;x=Math.cos(a)*r;y=Math.sin(a)*r;}
-  else{const b=i/n*6.283+rnd(),r=i?E.spread*(.55+.45*rnd()):0;x=Math.cos(a)*SPAWN+Math.cos(b)*r;y=Math.sin(a)*SPAWN+Math.sin(b)*r;}
-  // NAM: a Hierarch leads its Shivers (§11: NAM aimed at the brain)
-  const e=spawnAt(fam==='hierarch'&&i?FAM.shiver:type,x,y,E.hp,E.hold);if(e)ids.push(e.id);}
- enc={w,ids:new Set(ids),fired:false,t:0};
-}
-function encAlive(){if(!enc)return[];const out=[];for(const e of enemies)if(e.hp>0&&enc.ids.has(e.id))out.push(e);return out;}
+function spawn(){if(enemies.length>=ENEMY_MAX)return;const a=rnd()*6.283,def=GAME.probes[0];
+ enemies.push({id:eid++,x:Math.cos(a)*SPAWN,y:Math.sin(a)*SPAWN,hp:ENEMY_HP*(.8+rnd()*.5),sp:def.speed*.72*(.9+rnd()*.2),r:def.radius,hit:0,born:0});}
 function nearest(x=0,y=0,max=1e9){let b=null,d=max*max;for(const e of enemies){if(e.hp<=0)continue;const q=(e.x-x)**2+(e.y-y)**2;if(q<d&&Math.hypot(e.x,e.y)<ARENA+8){d=q;b=e;}}return b;}
-function hit(e,d){if(!e||e.hp<=0)return;e.hp-=d;e.hit=.08;if(e.hp<=0){die(e);}}
+function hit(e,d){if(!e||e.hp<=0)return;if(e.mark>0)d*=1.15;if(wp.DRN.cage&&drn.t>0&&insidePoly(e.x,e.y,dronePts()))d*=1.25;
+ if(ovr>0&&wp.OVR.stasis){ovrHeld.set(e,(ovrHeld.get(e)||0)+d);e.hit=.08;return;} // Stasis Release: damage is held until OVR ends
+ e.hp-=d;e.hit=.08;if(e.hp<=0){die(e);if(ovr>0&&wp.OVR.theft&&(P.theft=(P.theft||0)+.1)<=2)ovr+=.1;}}
 function die(e){kills++;P.nvn=Math.min(P.nmax,P.nvn+1.5);hv.xp+=1;if(hv.xp>=hv.need){hv.xp=0;hv.level=hv.level>=99?1:hv.level+1;hv.need=Math.round(8+hv.level*2);}
  for(let i=0;i<7&&shards.length<SHARD_MAX;i++){const a=rnd()*6.283,s=40+rnd()*90;shards.push({x:e.x,y:e.y,z:6+rnd()*8,vx:Math.cos(a)*s,vy:Math.sin(a)*s,vz:60+rnd()*90,t:0,life:.45+rnd()*.35,r:rnd()*6.28,w:(rnd()-.5)*14});}
  fx('pop',e.x,e.y,10,'#e8dcc8',{life:.22});}
 function fx(type,x,y,r,col,extra){if(fxs.length>=FX_MAX)fxs.shift();fxs.push({type,x,y,r,col,t:0,life:.45,...extra});}
 function area(x,y,r,d){for(const e of enemies)if(e.hp>0&&(e.x-x)**2+(e.y-y)**2<=r*r)hit(e,d);}
-function centroid(g){let x=0,y=0;for(const e of g){x+=e.x;y+=e.y;}return{x:x/g.length,y:y/g.length};}
-// Fire weapon w at its encounter group g. Without NVN for the enhanced form, the base form fires (design §6: base weapons still counter).
-function cast(w,g,fxT){
- const cost=weaponCost(w);let enh=enhanced(w);if(enh&&cost){if(P.nvn<cost)enh=false;else P.nvn-=cost;}
- const m=(1+(fxT.dmg[w]||0))*(enh?1.25:1),col=enh?'#c8a6ff':'#41e6ff',t=g.length?centroid(g):{x:0,y:0};
- if(w==='BMR'){stream={t:1.4,acc:0,m};}
- else if(w==='CLR'){const a=Math.atan2(t.y,t.x),R2=150,half=rad(GAME.fx?.clr?.angle||32)/2;for(const e of enemies){const d=Math.hypot(e.x,e.y);let da=Math.atan2(e.y,e.x)-a;da=Math.atan2(Math.sin(da),Math.cos(da));if(d<R2&&Math.abs(da)<half)hit(e,55*m);}fx('cone',0,0,R2,col,{a,half,life:.45});}
- else if(w==='SLC'){fx('slash',0,0,0,col,{tx:t.x,ty:t.y,life:.5});area(t.x,t.y,38,48*m);fx('blast',t.x,t.y,38,col,{life:.55});}
- else if(w==='SWP'){const n=8+(rankOf('SWP.B3')?4:0);for(let i=0;i<n&&missiles.length<MISSILE_MAX;i++){const e=g[i%g.length],a=rnd()*6.283,r=i<g.length?rnd()*4:Math.sqrt(rnd())*46,cx=i<g.length?e.x:t.x,cy=i<g.length?e.y:t.y;missiles.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,t:0,due:.75+i*.025,r:enh?18:12,m,col});}}
- else if(w==='NAM'){fx('nam',t.x,t.y,56,col,{life:1.5,m,enh});}
- else if(w==='DRN'){drones={t:4.2,zap:0,m,col};}
- else if(w==='OVR'){ovr=hOVR.capacity;stream={t:hOVR.capacity,acc:0,m:1+(fxT.dmg.BMR||0)};}
- else if(w==='DAB'){const a=Math.atan2(t.y,t.x),len=230,wd=22;for(const e of enemies){const al=e.x*Math.cos(a)+e.y*Math.sin(a),pe=Math.abs(-e.x*Math.sin(a)+e.y*Math.cos(a));if(al>0&&al<len&&pe<wd)hit(e,140*m);}fx('beam',0,0,len,'#f6fbff',{a,wd,life:.6});}
- cd[w]=ENC[w].cd;
+// ===== Weapon demo (Nov 8): sizes and counts come from the game (GAME.abilities, GAME.fx) at the game's own scale (DK=1, the same ground units as the player sprite and HUD ring), so
+// sizes match a run; every owned node changes the value its text names (D43 placeholders included), live. Bounded pools only.
+const DK=1,own=id=>rankOf(id)>0,capOn=(w,i)=>st.equip[w]===w+'.C'+i;
+function WP(){const A=GAME.abilities,F=GAME.fx||{},D=A.drone,b=A.block,c=A.path,s=A.slice,w=A.sweep,n=A.nab,O=A.overdrive;
+ const steady=own('BMR.B2');
+ return{
+ BMR:{dmg:(own('BMR.root')?1.1:1)*(own('BMR.A1')?1.2:1),interval:b.interval*(own('BMR.A1')?1.05:1)*1.6,fan:(capOn('BMR',2)?rad(120):b.maxSpread)*(steady?.7:1),
+  range:b.speed*b.life*DK*(steady?1.2:1)*(capOn('BMR',2)?.6:1),pierce:1+(own('BMR.A3')?2:0),shatter:own('BMR.A2'),hot:own('BMR.B1'),focus:own('BMR.M'),rail:capOn('BMR',1),rounds:capOn('BMR',2)?3:1,roundDmg:capOn('BMR',2)?.45:1},
+ CLR:{reach:c.range*DK,half:rad((F.clr?.angle||32)+(own('CLR.B2')?15:0))/2,charge:.9*(own('CLR.B1')?.85:1)+(own('CLR.A2')?.5:0),dmg:(own('CLR.A2')?1.25:1),carry:.85+(own('CLR.A1')?.1:0),
+  after:own('CLR.A3'),stun:own('CLR.M'),held:capOn('CLR',1),cascade:capOn('CLR',2)},
+ DAB:{len:900*DK*(own('DAB.B1')?1.25:1),wd:120*DK,flare:own('DAB.B2')?1.3:1,front:own('DAB.A1'),residue:own('DAB.A2'),debt:own('DAB.A3'),echo:own('DAB.M'),sweep:capOn('DAB',2)},
+ SLC:{range:s.range*DK,blast:s.blastRadius*DK*(own('SLC.A1')?1.25:1),wake:own('SLC.A2'),shock:own('SLC.A3'),charges:own('SLC.B3')?2:1,chain:capOn('SLC',1),decoy:capOn('SLC',2)},
+ SWP:{n:Math.min(24,w.missiles+(own('SWP.B2')?3:0)),blast:(own('SWP.root')?w.enhancedBlast:w.blast)*DK,foot:(w.footMin+w.footMax)/2*DK,tight:own('SWP.B1'),dmg:(own('SWP.root')?w.enhancedDamage:1)*(own('SWP.A1')?1.2:1),
+  overlap:own('SWP.A2'),shrapnel:own('SWP.A3'),cluster:capOn('SWP',1),creep:capOn('SWP',2)},
+ NAM:{r:n.radius*DK*(own('NAM.B1')?1.2:1),fuse:n.pullDuration*.75+(own('NAM.B3')?.5:0),dmg:own('NAM.A1')?1.2:1,implode:own('NAM.A2'),glow:own('NAM.A3'),pull:own('NAM.root'),hold:capOn('NAM',1),fission:capOn('NAM',2)},
+ DRN:{count:D.drones+(own('DRN.B3')?1:0),r:D.radius*DK*(own('DRN.B1')?1.15:1),spin:D.spin||0,life:D.duration,enh:own('DRN.root'),sniper:D.sniper.interval*.18*(own('DRN.M')?1/1.3:1),sniperDmg:own('DRN.A1')?1.25:1,
+  mark:own('DRN.A2'),twin:own('DRN.A3'),arc:own('DRN.B2'),cage:capOn('DRN',1),hunter:capOn('DRN',2),width:D.width,orbit:D.sniper.orbit},
+ OVR:{cap:O.capacity,bubble:44*(GAME.hud?.ring?.zoom||1.6)*(GAME.hud?.bubbleRatio||1.5)*(own('OVR.A2')?1.15:1),speed:own('OVR.A1')?.22:.25,recharge:O.rechargeRatio*(own('OVR.B1')?.9:1),debt:own('OVR.M'),theft:capOn('OVR',1),stasis:capOn('OVR',2)}};}
+let wp=WP(),drn={t:0,snipe:1,shots:0,hunt:[]},clrHold=null,charge=null,slcQueue=[],ovrHeld=new Map();
+const DRN_COL=()=>wp.DRN.enh?'#c8a6ff':'#41e6ff';
+function dronePts(){const D=wp.DRN,a0=GAME.abilities.drone.angle+P.phase*D.spin,out=[];for(let k=0;k<D.count;k++){const a=a0+k*6.283/D.count;out.push([Math.cos(a)*D.r,Math.sin(a)*D.r]);}return out;}
+function segD2(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1))),x=px-ax-dx*t,y=py-ay-dy*t;return x*x+y*y;}
+function insidePoly(x,y,pts){let c=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const [xi,yi]=pts[i],[xj,yj]=pts[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c;}return c;}
+function cone(a,reach,half,d,carry,col){ // CLR: energy falls by (1-carry) per enemy in front (D34a), nearest first
+ const hitL=[];for(const e of enemies){if(e.hp<=0)continue;const r=Math.hypot(e.x,e.y);let da=Math.atan2(e.y,e.x)-a;da=Math.atan2(Math.sin(da),Math.cos(da));if(r<reach&&Math.abs(da)<half)hitL.push([r,e]);}
+ hitL.sort((p,q)=>p[0]-q[0]);let k=1;for(const [,e] of hitL){hit(e,d*k);if(wp.CLR.stun)e.stun=.5;if(e.hp<=0&&wp.CLR.cascade)rupture(e.x,e.y,d*k*.3,2,col);k*=carry;}fx('cone',0,0,reach,col,{a,half,life:.45});}
+function rupture(x,y,d,depth,col){const near=[];for(const e of enemies)if(e.hp>0&&(e.x-x)**2+(e.y-y)**2<(70*DK)**2)near.push(e);fx('blast',x,y,70*DK,col,{life:.3});
+ for(const e of near){hit(e,d);if(e.hp<=0&&depth>1)rupture(e.x,e.y,d,depth-1,col);}}
+function cast(fxT){
+ wp=WP();const avail=WEAPONS.filter(w=>(w!=='OVR'&&w!=='DAB')||rankOf(w+'.root')>0);const w=avail[cycle++%avail.length],t=nearest();if(!t&&w!=='DRN'&&w!=='OVR')return;
+ const enh=enhanced(w),m=(1+(fxT.dmg[w]||0))*(enh?1.25:1),cost=weaponCost(w);if(enh&&cost){if(P.nvn<cost)return;P.nvn-=cost;}
+ const col=enh?'#c8a6ff':'#41e6ff',X=wp[w];
+ if(w==='BMR'){stream={t:1.3,acc:0,m,heat:0,rail:0};}
+ else if(w==='CLR'){charge={t:0,dur:X.charge,a:Math.atan2(t.y,t.x),m,col};}
+ else if(w==='SLC'){for(let i=0;i<X.charges;i++)slcQueue.push({t:i*.35,m,col});}
+ else if(w==='SWP'){const tx=t.x,ty=t.y,ang=Math.atan2(ty,tx);for(let i=0;i<X.n&&missiles.length<MISSILE_MAX;i++){let x,y;
+   if(X.creep){const u=i/(X.n-1)-.5;x=tx+Math.cos(ang)*u*X.foot*2;y=ty+Math.sin(ang)*u*X.foot*2;}
+   else{const a=rnd()*6.283,r=(X.tight?.75:1)*X.foot*.25+X.foot*.75*(X.tight?rnd()**1.6:Math.sqrt(rnd()));x=tx+Math.cos(a)*r;y=ty+Math.sin(a)*r;}
+   missiles.push({x,y,t:0,due:.75+(X.creep?i*1.2/X.n:i*.025),r:X.blast,m:m*X.dmg,col});}}
+ else if(w==='NAM'){fx('nam',t.x,t.y,X.r,col,{life:(X.hold?6:X.fuse)+.2,m:m*X.dmg,enh:X.pull,X});}
+ else if(w==='DRN'){if(!X.hunter)drn.t=X.life;else drn.hunt=Array.from({length:X.count},()=>({x:0,y:0,cd:0}));drn.hunterT=X.hunter?X.life:0;}
+ else if(w==='OVR'){if(P.ovrCd<=0){ovr=X.cap;P.theft=0;P.ovrCd=X.cap*X.recharge;ovrHeld.clear();}}
+ else if(w==='DAB'){const a=Math.atan2(t.y,t.x);if(X.sweep)fx('dabsweep',0,0,X.len,'#f6fbff',{a:a-rad(45),life:1.5,m});else dab(a,m);}
 }
-function runEncounter(dt,f){
- for(const w of WEAPONS)cd[w]=Math.max(0,cd[w]-dt);P.ovrCd=cd.OVR;
- // the next group waits until the last weapon's effects are over, so each kill belongs to the weapon shown
- const busy=drones||stream||missiles.length||ovr>0||fxs.some(q=>q.type==='nam'&&!q.done);
- if(!enc){if(!busy)encGap-=dt;if(encGap<=0)startEncounter();return;}
- enc.t+=dt;const g=encAlive();
- if(!enc.fired){const lead=g.reduce((d,e)=>Math.min(d,Math.hypot(e.x,e.y)),1e9),E=ENC[enc.w];
-  if(g.length&&lead<=E.at){cast(enc.w,g,f);enc.fired=true;enc.t=0;}}
- // the encounter ends when its group is gone (killed, or reached the player); survivors stop holding and walk in
- if(!g.length||enc.t>(enc.fired?4:12)){for(const e of g)e.hold=0;if(drones)drones.t=Math.min(drones.t,.5);enc=null;encGap=.5+rnd()*.4;}
-}
+function dab(a,m){const X=wp.DAB;let kills0=kills;for(const e of enemies){const al=e.x*Math.cos(a)+e.y*Math.sin(a),pe=Math.abs(-e.x*Math.sin(a)+e.y*Math.cos(a)),half=X.wd/2*(1+(X.flare-1)*Math.max(0,al)/X.len);
+  if(al>0&&al<X.len&&pe<half)hit(e,140*m*(X.front&&al<X.len/2?1.2:1));}
+ if(X.debt)P.nvn=Math.min(P.nmax,P.nvn+Math.min(15,kills-kills0));
+ fx('beam',0,0,X.len,'#f6fbff',{a,wd:X.wd,flare:X.flare,life:.6});if(X.residue)fx('lane',0,0,X.len,'#c8a6ff',{a,wd:X.wd,flare:X.flare,life:2,m});
+ if(X.echo&&kills-kills0>=20)setTimeout(()=>dab(a,m*.4),500);}
+function slcArrive(q){const X=wp.SLC,t=nearest(0,0,X.range);if(!t)return;
+ const from=q.from||[0,0],tx=t.x,ty=t.y;fx('slash',from[0],from[1],0,q.col,{tx,ty,life:.5});
+ if(X.wake)for(const e of enemies)if(e.hp>0&&segD2(e.x,e.y,from[0],from[1],tx,ty)<(e.r+GAME.abilities.slice.width)**2)hit(e,48*q.m*.2);
+ const k0=kills;for(const e of enemies){if(e.hp<=0)continue;const dx=e.x-tx,dy=e.y-ty,d=Math.hypot(dx,dy);if(d<=X.blast){hit(e,48*q.m*(e.shock>0?1.3:1));if(e.hp>0&&d>0.01){const k=(X.blast+e.r)/d;e.x=tx+dx*k;e.y=ty+dy*k;if(X.shock)e.shock=2;}}} // D32a: push to the blast edge
+ fx('blast',tx,ty,X.blast,q.col,{life:.55});
+ if(X.decoy)fx('decoy',from[0],from[1],X.blast,q.col,{life:3,m:q.m});
+ if(X.chain&&kills>k0&&(q.hop||0)<4){const n=nearest(tx,ty,300*DK);if(n)slcQueue.push({t:.12,m:q.m*.7,col:q.col,hop:(q.hop||0)+1,from:[tx,ty]});}}
 function step(dt){
- const f=totals();P.vmax=Math.round(100*(1+f.vit));P.nmax=Math.round(100*(1+f.nvnCap));const regen=1.5+f.regen*8,guard=f.guard;
- P.vit=Math.min(P.vmax,P.vit+regen*dt);P.nvn=Math.min(P.nmax,P.nvn+(.6+f.nvnRegen*10)*dt);P.phase+=dt;P.wind=Math.max(0,P.wind-dt);
- const active=ovr>0;ovr=Math.max(0,ovr-dt);const wdt=dt*(active?.25:1);
- runEncounter(dt,f);
- if(stream){stream.t-=dt;stream.acc+=dt;while(stream.acc>.06&&rounds.length<ROUND_MAX){stream.acc-=.06;const t=nearest();if(!t)break;const a=Math.atan2(t.y,t.x)+(rnd()-.5)*.1;rounds.push({x:Math.cos(a)*10,y:Math.sin(a)*10,vx:Math.cos(a)*620,vy:Math.sin(a)*620,life:.5,d:9*stream.m});}if(stream.t<=0)stream=null;}
- for(let i=rounds.length-1;i>=0;i--){const b=rounds[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;let done=b.life<=0;if(!done)for(const e of enemies)if(e.hp>0&&(e.x-b.x)**2+(e.y-b.y)**2<(e.r+3)**2){hit(e,b.d);done=true;break;}if(done){rounds[i]=rounds[rounds.length-1];rounds.pop();}}
- for(let i=missiles.length-1;i>=0;i--){const m=missiles[i];m.t+=dt;if(m.t>=m.due){area(m.x,m.y,m.r*1.6,22*m.m);fx('blast',m.x,m.y,m.r*1.6,m.col,{life:.32});missiles[i]=missiles[missiles.length-1];missiles.pop();}}
- if(drones){drones.t-=dt;drones.zap-=dt;if(drones.zap<=0){drones.zap=.4;for(let k=0;k<3;k++){const a=P.phase*1.6+k*2.094,dx=Math.cos(a)*62,dy=Math.sin(a)*62,t=nearest(dx,dy,200);if(t){hit(t,15*drones.m);fx('snipe',dx,dy,0,drones.col,{tx:t.x,ty:t.y,life:.16});}}}if(drones.t<=0)drones=null;}
- for(const q of fxs){q.t+=dt;if(q.type==='nam'){if(q.enh&&q.t<q.life-.2)for(const e of enemies){const dx=q.x-e.x,dy=q.y-e.y,d=Math.hypot(dx,dy);if(d<q.r&&d>4){e.x+=dx/d*44*dt;e.y+=dy/d*44*dt;}}if(!q.done&&q.t>=q.life-.2){q.done=true;area(q.x,q.y,q.r,60*q.m);fx('blast',q.x,q.y,q.r,q.col,{life:.5});}}}
+ const f=totals();wp=WP();P.vmax=Math.round(100*(1+f.vit));P.nmax=Math.round(100*(1+f.nvnCap));const regen=1.5+f.regen*8,guard=f.guard;
+ P.vit=Math.min(P.vmax,P.vit+regen*dt);P.nvn=Math.min(P.nmax,P.nvn+(.6+f.nvnRegen*10)*dt);P.phase+=dt;P.wind=Math.max(0,P.wind-dt);P.ovrCd=Math.max(0,P.ovrCd-dt);
+ const active=ovr>0;ovr=Math.max(0,ovr-dt);const wdt=dt*(active?wp.OVR.speed:1);
+ if(active&&ovr<=0){ // OVR ends: stasis damage lands, temporal debt slows the enemies inside
+  for(const [e,d] of ovrHeld)if(e.hp>0)hit(e,d*1.3);ovrHeld.clear();if(wp.OVR.debt)for(const e of enemies)if(Math.hypot(e.x,e.y)<wp.OVR.bubble)e.slow=Math.max(e.slow||0,2);}
+ spawnT-=dt;if(spawnT<=0){spawn();spawnT=.55+rnd()*.55;}
+ castT-=dt;if(castT<=0){cast(f);castT=1.2+rnd()*.8;}
+ // BMR: stream, fan, pierce, heat (Hot Barrel), rail (Rail Conversion), saturation
+ const B=wp.BMR;if(!stream&&nearest(0,0,BMR_CLOSE))stream={t:.6,acc:0,m:1+(f.dmg.BMR||0),heat:0,rail:0};
+ if(stream){stream.t-=dt;stream.acc+=dt;stream.heat=Math.min(1,stream.heat+dt/7.5);const iv=B.interval/(B.hot?1+.15*stream.heat:1);
+  if(B.rail){stream.rail+=dt;if(stream.rail>=.5){stream.rail-=.5;const t=nearest();if(t){const a=Math.atan2(t.y,t.x);for(const e of enemies)if(e.hp>0&&segD2(e.x,e.y,0,0,Math.cos(a)*B.range,Math.sin(a)*B.range)<(e.r+3)**2)hit(e,9*stream.m*B.dmg*.5/iv*1.3);fx('rail',0,0,B.range,'#f6fbff',{a,life:.25});}}stream.acc=0;}
+  while(stream.acc>iv&&rounds.length<ROUND_MAX){stream.acc-=iv;const t=nearest();if(!t)break;const a0=Math.atan2(t.y,t.x);
+   for(let k=0;k<B.rounds;k++){const a=a0+(rnd()-.5)*B.fan,sp=GAME.abilities.block.speed*DK;rounds.push({x:Math.cos(a)*10,y:Math.sin(a)*10,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:B.range/sp,d:9*stream.m*B.dmg*B.roundDmg,p:B.pierce,hits:[]});}}
+  if(stream.t<=0)stream=null;}
+ for(let i=rounds.length-1;i>=0;i--){const b=rounds[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;let done=b.life<=0;
+  if(!done)for(const e of enemies)if(e.hp>0&&!b.hits.includes(e)&&(e.x-b.x)**2+(e.y-b.y)**2<(e.r+3)**2){
+   const f2=B.focus?Math.min(1.25,1+.05*(e.focus||0)):1;e.focus=(e.focus||0)+1;e.focusT=.5;hit(e,b.d*f2);b.hits.push(e);
+   if(e.hp<=0&&B.shatter&&rounds.length<ROUND_MAX-2)for(const s of [-.5,.5]){const a=Math.atan2(b.vy,b.vx)+s;rounds.push({x:b.x,y:b.y,vx:Math.cos(a)*200,vy:Math.sin(a)*200,life:.15,d:b.d*.3,p:1,hits:[e],frag:1});}
+   if(b.hits.length>=b.p){done=true;break;}}
+  if(done){rounds[i]=rounds[rounds.length-1];rounds.pop();}}
+ // CLR: visible charge, then the cone; Aftershock, Held Limit channel, Cascade ruptures
+ if(charge){charge.t+=dt;if(charge.t>=charge.dur){const C=wp.CLR,t=nearest(),a=t?Math.atan2(t.y,t.x):charge.a,d=55*charge.m*C.dmg,col=charge.col;
+   if(C.held)clrHold={t:3,a,d:d*.4,tick:0,col};else{cone(a,C.reach,C.half,d,C.carry,col);if(C.after)setTimeout(()=>cone(a,C.reach,C.half,d*.3,C.carry,col),400);}
+   charge=null;}}
+ if(clrHold){clrHold.t-=dt;clrHold.tick-=dt;const t=nearest();if(t)clrHold.a+=Math.atan2(Math.sin(Math.atan2(t.y,t.x)-clrHold.a),Math.cos(Math.atan2(t.y,t.x)-clrHold.a))*Math.min(1,dt*3);
+  if(clrHold.tick<=0){clrHold.tick=.25;cone(clrHold.a,wp.CLR.reach,wp.CLR.half,clrHold.d*.25,wp.CLR.carry,clrHold.col);}if(clrHold.t<=0)clrHold=null;}
+ // SLC casts (charges, chain hops)
+ for(let i=slcQueue.length-1;i>=0;i--){const q=slcQueue[i];q.t-=dt;if(q.t<=0){slcQueue.splice(i,1);slcArrive(q);}}
+ // SWP impacts: blast (enhanced 18 vs 12), Overlap Fuse, Shrapnel, Cluster Warheads
+ for(let i=missiles.length-1;i>=0;i--){const m=missiles[i];m.t+=dt;if(m.t>=m.due){const S2=wp.SWP;area(m.x,m.y,m.r,22*m.m);fx('blast',m.x,m.y,m.r,m.col,{life:.32});
+   if(S2.overlap&&missiles.some(o=>o!==m&&(o.x-m.x)**2+(o.y-m.y)**2<m.r*m.r)){area(m.x,m.y,m.r,22*m.m*1.5);fx('blast',m.x,m.y,m.r*1.3,'#ffffff',{life:.3});}
+   if(S2.shrapnel)for(let k=0;k<4;k++){const a=rnd()*6.283;fx('shard',m.x,m.y,40*DK,m.col,{a,life:.2});area(m.x+Math.cos(a)*40*DK,m.y+Math.sin(a)*40*DK,3,22*m.m*.15);}
+   if(S2.cluster)for(let k=0;k<3;k++){const a=rnd()*6.283,x=m.x+Math.cos(a)*m.r*1.4,y=m.y+Math.sin(a)*m.r*1.4;area(x,y,6*DK,22*m.m*.25);fx('blast',x,y,6*DK,m.col,{life:.25});}
+   missiles[i]=missiles[missiles.length-1];missiles.pop();}}
+ // DRN: rotating linked perimeter (game spin), links damage what they touch; passive sniper from the orbit drones; Hunter Swarm
+ const D=wp.DRN;drn.t=Math.max(0,drn.t-dt);drn.snipe-=dt;
+ if(drn.t>0){const pts=dronePts(),n=pts.length;for(const e of enemies){if(e.hp<=0)continue;let touch=false;for(let k=0;k<n&&!touch;k++){const [ax,ay]=pts[k],[bx,by]=pts[(k+1)%n];touch=segD2(e.x,e.y,ax,ay,bx,by)<(e.r+D.width)**2;}
+   if(touch){hit(e,(D.enh?28:14)*dt*(1+(f.dmg.DRN||0)));if(D.enh)e.slow=Math.max(e.slow||0,.1);if(D.arc&&rnd()<dt*4){const o=nearest(e.x,e.y,60*DK*2);if(o&&o!==e){hit(o,4);fx('snipe',e.x,e.y,0,DRN_COL(),{tx:o.x,ty:o.y,life:.12,flat:1});}}}
+   if(D.cage){const inn=insidePoly(e.x,e.y,pts);if(e.cageIn===undefined)e.cageIn=inn;else if(inn!==e.cageIn){const d=Math.hypot(e.x,e.y)||1,k=e.cageIn?.97:1.03;e.x*=k;e.y*=k;}}}}
+ if(drn.hunterT>0){drn.hunterT-=dt;for(const h of drn.hunt){const t=nearest(h.x,h.y,600*DK);if(t){const dx=t.x-h.x,dy=t.y-h.y,d=Math.hypot(dx,dy)||1;h.x+=dx/d*Math.min(d,160*dt);h.y+=dy/d*Math.min(d,160*dt);h.cd-=dt;if(d<40&&h.cd<=0){h.cd=D.sniper;hit(t,30*D.sniperDmg);fx('snipe',h.x,h.y,0,DRN_COL(),{tx:t.x,ty:t.y,life:.16});}}}if(drn.hunterT<=0)drn.hunt=[];}
+ else if(drn.snipe<=0&&!active){drn.snipe=D.sniper;const t=nearest(0,0,GAME.abilities.drone.range*GAME.abilities.drone.sniper.range*DK*2);if(t){const shots=D.twin&&++drn.shots%4===0?2:1;
+   for(let s=0;s<shots;s++){const a=P.phase*.5+(drn.shots%D.count)*6.283/D.count,dx=Math.cos(a)*D.orbit,dy=Math.sin(a)*D.orbit;hit(t,15*D.sniperDmg);if(D.mark)t.mark=3;fx('snipe',dx,dy,0,DRN_COL(),{tx:t.x,ty:t.y+s*2,life:.16});}}}
+ // NAM: pull (enhanced), fuse, Implosion, Afterglow, Singularity, Fission
+ for(const q of fxs){q.t+=dt;if(q.type==='nam'){const X=q.X;if(q.enh&&q.t<q.life-.2)for(const e of enemies){const dx=q.x-e.x,dy=q.y-e.y,d=Math.hypot(dx,dy);if(d<q.r&&d>4){e.x+=dx/d*44*dt;e.y+=dy/d*44*dt;}}
+   if(!q.done&&q.t>=q.life-.2){q.done=true;const mult=X.hold?1.5:q.child?.4:1;area(q.x,q.y,q.r,60*q.m*mult);fx('blast',q.x,q.y,q.r,q.col,{life:.5});
+    if(X.implode)for(const e of enemies){const dx=q.x-e.x,dy=q.y-e.y,d=Math.hypot(dx,dy);if(e.hp>0&&d<q.r*1.6&&d>1){const k=Math.min(d,60*DK)/d;e.x+=dx*k;e.y+=dy*k;}}
+    if(X.glow)fx('field',q.x,q.y,q.r,q.col,{life:1.5});
+    if(X.fission&&!q.child)for(let k=0;k<3;k++){const a=rnd()*6.283;fx('nam',q.x+Math.cos(a)*220*DK,q.y+Math.sin(a)*220*DK,q.r*.6,q.col,{life:1.2,m:q.m,enh:true,X,child:1});}}}
+  else if(q.type==='field')for(const e of enemies)if((e.x-q.x)**2+(e.y-q.y)**2<q.r*q.r)e.slow=Math.max(e.slow||0,.1);
+  else if(q.type==='lane'&&(q.tick=(q.tick||0)-dt)<=0){q.tick=.25;for(const e of enemies){const al=e.x*Math.cos(q.a)+e.y*Math.sin(q.a),pe=Math.abs(-e.x*Math.sin(q.a)+e.y*Math.cos(q.a));if(al>0&&al<q.r&&pe<q.wd/2)hit(e,140*q.m*.1*.25);}}
+  else if(q.type==='dabsweep'){const a=q.a+rad(90)*Math.min(1,q.t/q.life);if((q.tick=(q.tick||0)-dt)<=0){q.tick=.1;dab(a,q.m*.6*.15);}}
+  else if(q.type==='decoy'){for(const e of enemies){const dx=q.x-e.x,dy=q.y-e.y,d=Math.hypot(dx,dy)||1;if(d<160){e.x+=dx/d*20*dt;e.y+=dy/d*20*dt;}}if(!q.done&&q.t>=q.life-.05){q.done=true;area(q.x,q.y,q.r,48*q.m);fx('blast',q.x,q.y,q.r,q.col,{life:.5});}}}
  for(let i=fxs.length-1;i>=0;i--)if(fxs[i].t>=fxs[i].life){fxs[i]=fxs[fxs.length-1];fxs.pop();}
  for(let i=shards.length-1;i>=0;i--){const s=shards[i];s.t+=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vz-=420*dt;s.z=Math.max(0,s.z+s.vz*dt);s.r+=s.w*dt;if(s.t>=s.life){shards[i]=shards[shards.length-1];shards.pop();}}
- for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(e.hp<=0){enemies[i]=enemies[enemies.length-1];enemies.pop();continue;}e.born+=dt;e.hit=Math.max(0,e.hit-dt);const d=Math.hypot(e.x,e.y);
-  if(!(e.hold&&d<=e.hold)){e.x-=e.x/d*e.sp*wdt;e.y-=e.y/d*e.sp*wdt;}
+ for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(e.hp<=0){enemies[i]=enemies[enemies.length-1];enemies.pop();continue;}e.born+=dt;e.hit=Math.max(0,e.hit-dt);
+  e.stun=Math.max(0,(e.stun||0)-dt);e.slow=Math.max(0,(e.slow||0)-dt);e.mark=Math.max(0,(e.mark||0)-dt);e.shock=Math.max(0,(e.shock||0)-dt);if((e.focusT=(e.focusT||0)-dt)<=0)e.focus=0;
+  const d=Math.hypot(e.x,e.y),sp=e.stun>0?0:e.sp*(e.slow>0?(wp.DRN.enh?.75:.7):1);e.x-=e.x/d*sp*wdt;e.y-=e.y/d*sp*wdt;
   if(d<12){const dmg=Math.max(1,8-guard);P.vit-=dmg;hp.hitAt=hv.elapsed;hp.hitFromX=e.x;hp.hitFromY=e.y;e.hp=0;die(e);kills--;if(P.vit<=0){if(rankOf('FINAL')){P.vit=1;P.wind=2;fx('blast',0,0,60,'#f6fbff',{life:.8});}else P.vit=P.vmax;}}}
  // HUD state follows the owned nodes
  hp.max=P.vmax;hp.hp=Math.max(0,Math.round(P.vit));hp.nvn=Math.round(P.nvn);hp.nvnCap=P.nmax;hp.ovrOwned=rankOf('OVR.root')>0;
- hp.sliceMaxCharges=1;hp.dashCooldown=2.8*(rankOf('SLC.B1')?.95:1);
- hOVR.active=ovr>0;hOVR.elapsed=hOVR.capacity-ovr;hOVR.ready=!hOVR.active&&P.ovrCd<=0;hOVR.recharge=hOVR.capacity*3-P.ovrCd;hOVR.capacity=2+(rankOf('OVR.A2')?.25:0);
+ hp.sliceMaxCharges=wp.SLC.charges;hp.sliceCharges=wp.SLC.charges;hp.dashCooldown=GAME.abilities.slice.cooldown*(rankOf('SLC.B1')?.85:1);
+ hOVR.active=ovr>0;hOVR.capacity=wp.OVR.cap;hOVR.elapsed=hOVR.capacity-ovr;hOVR.ready=!hOVR.active&&P.ovrCd<=0;hOVR.recharge=hOVR.capacity*wp.OVR.recharge-P.ovrCd;
  const t=nearest();if(t){hv.aimX=t.x;hv.aimY=t.y;}
 }
 
@@ -573,7 +612,8 @@ function drawArena(time){
  ctx.strokeStyle='rgba(65,230,255,.045)';ctx.beginPath();for(let k=0;k<24;k++){const a=k/24*6.283;ctx.moveTo(Math.cos(a)*24,Math.sin(a)*24);ctx.lineTo(Math.cos(a)*D,Math.sin(a)*D);}ctx.stroke();
  ctx.save();ctx.rotate(reduce?0:time*.00012);ctx.strokeStyle='rgba(65,230,255,.30)';ctx.lineWidth=1.2/s;ctx.strokeRect(-118,-118,236,236);ctx.rotate(Math.PI/4+(reduce?0:-time*.00024));ctx.strokeStyle='rgba(200,166,255,.24)';ctx.strokeRect(-84,-84,168,168);ctx.restore();
  ctx.strokeStyle='rgba(65,230,255,.55)';ctx.lineWidth=1.4/s;ctx.beginPath();ctx.arc(0,0,D,0,6.283);ctx.stroke();ctx.strokeStyle='rgba(65,230,255,.10)';ctx.lineWidth=7/s;ctx.beginPath();ctx.arc(0,0,D+3,0,6.283);ctx.stroke();
- if(ovr>0){ctx.fillStyle='rgba(143,183,255,.09)';ctx.beginPath();ctx.arc(0,0,D,0,6.283);ctx.fill();}
+ if(ovr>0){const r=wp.OVR.bubble;ctx.fillStyle='rgba(143,183,255,.10)';ctx.beginPath();ctx.arc(0,0,r,0,6.283);ctx.fill();ctx.strokeStyle='rgba(143,183,255,.6)';ctx.lineWidth=1.4/s;ctx.stroke();}
+ if(charge){const C=wp.CLR,k=Math.min(1,charge.t/charge.dur);ctx.strokeStyle=charge.col;ctx.globalAlpha=.35+.5*k;ctx.lineWidth=1.2/s;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,C.reach*k,charge.a-C.half,charge.a+C.half);ctx.closePath();ctx.stroke();ctx.globalAlpha=1;}
  // floor effects (ground plane)
  for(const f of fxs){const u=f.t/f.life,a=Math.max(0,1-u);ctx.globalAlpha=a;
   if(f.type==='cone'){ctx.fillStyle=f.col;ctx.globalAlpha=.22*a;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,f.r,f.a-f.half,f.a+f.half);ctx.closePath();ctx.fill();ctx.globalAlpha=a;ctx.strokeStyle=f.col;ctx.lineWidth=1.6/s;ctx.stroke();
@@ -581,7 +621,14 @@ function drawArena(time){
   else if(f.type==='blast'){ctx.globalCompositeOperation='lighter';const r=f.r*(.35+.65*Math.sqrt(u));ctx.strokeStyle=f.col;ctx.lineWidth=(2.4*a+.6)/s;ctx.beginPath();ctx.arc(f.x,f.y,r,0,6.283);ctx.stroke();ctx.fillStyle=f.col;ctx.globalAlpha=a*a*.18;ctx.fill();ctx.globalCompositeOperation='source-over';}
   else if(f.type==='nam'){const r=f.r*(f.t<.3?f.t/.3:1);ctx.globalAlpha=1;ctx.strokeStyle=f.col;ctx.lineWidth=1.3/s;ctx.beginPath();ctx.arc(f.x,f.y,r,0,6.283);ctx.stroke();ctx.fillStyle=f.enh?'rgba(200,166,255,.08)':'rgba(65,230,255,.05)';ctx.fill();
    ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.t*2.2);ctx.globalAlpha=.6;ctx.setLineDash([4/s*2,7/s*2]);ctx.beginPath();ctx.arc(0,0,r*.72,0,6.283);ctx.stroke();ctx.setLineDash([]);ctx.restore();}
-  else if(f.type==='beam'){ctx.save();ctx.rotate(f.a);ctx.fillStyle=`rgba(6,4,14,${.9*a})`;ctx.fillRect(10,-f.wd*.5,f.r,f.wd);ctx.globalCompositeOperation='lighter';ctx.strokeStyle='#e7dcff';ctx.lineWidth=1.6/s;ctx.strokeRect(10,-f.wd*.5,f.r,f.wd);ctx.strokeStyle='rgba(200,166,255,.45)';ctx.lineWidth=5/s;ctx.strokeRect(10,-f.wd*.5,f.r,f.wd);ctx.restore();}
+  else if(f.type==='beam'||f.type==='lane'){const fl=f.flare||1,w0=f.wd*.5,w1=w0*fl;ctx.save();ctx.rotate(f.a);ctx.beginPath();ctx.moveTo(10,-w0);ctx.lineTo(f.r,-w1);ctx.lineTo(f.r,w1);ctx.lineTo(10,w0);ctx.closePath();
+   if(f.type==='lane'){ctx.fillStyle='rgba(200,166,255,'+(.10*a)+')';ctx.fill();ctx.setLineDash([5/s,6/s]);ctx.strokeStyle='rgba(200,166,255,.5)';ctx.lineWidth=1/s;ctx.stroke();ctx.setLineDash([]);}
+   else{ctx.fillStyle='rgba(6,4,14,'+(.9*a)+')';ctx.fill();ctx.globalCompositeOperation='lighter';ctx.strokeStyle='#e7dcff';ctx.lineWidth=1.6/s;ctx.stroke();ctx.strokeStyle='rgba(200,166,255,.45)';ctx.lineWidth=5/s;ctx.stroke();}ctx.restore();}
+  else if(f.type==='dabsweep'){const ang=f.a+rad(90)*Math.min(1,f.t/f.life),X=wp.DAB;ctx.save();ctx.rotate(ang);ctx.globalCompositeOperation='lighter';ctx.strokeStyle='#e7dcff';ctx.lineWidth=1.6/s;ctx.strokeRect(10,-X.wd/2,X.len,X.wd);ctx.restore();}
+  else if(f.type==='rail'){ctx.globalCompositeOperation='lighter';ctx.strokeStyle='#fff';ctx.lineWidth=(3*a+.5)/s;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(f.a)*f.r,Math.sin(f.a)*f.r);ctx.stroke();ctx.globalCompositeOperation='source-over';}
+  else if(f.type==='shard'){ctx.strokeStyle=f.col;ctx.lineWidth=1/s;ctx.beginPath();ctx.moveTo(f.x,f.y);ctx.lineTo(f.x+Math.cos(f.a)*f.r*u,f.y+Math.sin(f.a)*f.r*u);ctx.stroke();}
+  else if(f.type==='field'){ctx.fillStyle=f.col;ctx.globalAlpha=.10*a;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.283);ctx.fill();ctx.globalAlpha=.4*a;ctx.strokeStyle=f.col;ctx.lineWidth=1/s;ctx.setLineDash([3/s,5/s]);ctx.stroke();ctx.setLineDash([]);}
+  else if(f.type==='decoy'){ctx.strokeStyle=f.col;ctx.globalAlpha=.6;ctx.lineWidth=1.2/s;ctx.beginPath();ctx.arc(f.x,f.y,6+3*Math.sin(f.t*12),0,6.283);ctx.stroke();}
   else if(f.type==='slash'){ctx.globalCompositeOperation='lighter';ctx.strokeStyle=f.col;ctx.lineWidth=(4*a+.6)/s;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(f.tx,f.ty);ctx.stroke();ctx.strokeStyle='#fff';ctx.lineWidth=(1.4*a)/s;ctx.stroke();ctx.globalCompositeOperation='source-over';}
   else if(f.type==='pop'){ctx.globalCompositeOperation='lighter';ctx.fillStyle='#fff7e8';ctx.globalAlpha=a*.7;ctx.beginPath();ctx.arc(f.x,f.y,f.r*(1-u*.4),0,6.283);ctx.fill();ctx.globalCompositeOperation='source-over';}
   ctx.globalAlpha=1;}
@@ -591,7 +638,9 @@ function drawArena(time){
   ctx.strokeStyle='rgba(240,230,212,.5)';ctx.lineWidth=B.width/s*1.2;ctx.beginPath();ctx.moveTo(tx,ty);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.strokeStyle='#ffffff';ctx.lineWidth=B.width*B.core/s;ctx.beginPath();ctx.moveTo(b.x-ux*B.len,b.y-uy*B.len);ctx.lineTo(b.x,b.y);ctx.stroke();}
  ctx.lineCap='butt';
  // DRN linked perimeter
- if(drones){const pts=[0,1,2].map(k=>{const a=P.phase*1.6+k*2.094;return[Math.cos(a)*62,Math.sin(a)*62];});ctx.globalCompositeOperation='lighter';ctx.strokeStyle=drones.col;ctx.globalAlpha=.5;ctx.lineWidth=1.6/s;ctx.setLineDash([6/s,5/s]);ctx.lineDashOffset=-P.phase*30/s;ctx.beginPath();ctx.moveTo(...pts[0]);ctx.lineTo(...pts[1]);ctx.lineTo(...pts[2]);ctx.closePath();ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
+ if(drn.t>0){const pts=dronePts(),F=GAME.fx?.drn||{linkW:1.6};ctx.beginPath();ctx.moveTo(...pts[0]);for(const q of pts.slice(1))ctx.lineTo(...q);ctx.closePath();
+  if(wp.DRN.cage){ctx.fillStyle=DRN_COL();ctx.globalAlpha=.07;ctx.fill();ctx.globalAlpha=1;}
+  ctx.globalCompositeOperation='lighter';ctx.strokeStyle=DRN_COL();ctx.globalAlpha=.5;ctx.lineWidth=F.linkW/s;ctx.setLineDash([6/s,5/s]);ctx.lineDashOffset=-P.phase*30/s;ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
 }
 const order=[];
 function drawBodies(time){
@@ -601,7 +650,7 @@ function drawBodies(time){
  let drawn=false;const frame=Math.floor(time*.011)%4;
  for(const e of order){const q=proj(e.x,e.y);if(!drawn&&q.Y>0){drawPlayer(time);drawn=true;}
   const X=c.X+q.X*s,Y=c.Y+q.Y*s,fade=Math.min(1,e.born/.35);
-  const cnv=atlasOK?atlas[e.type]?.[(Math.round(Math.atan2(-e.y,-e.x)/(Math.PI/6))+12)%12*4+(frame+e.id%4)%4]:null;
+  const cnv=atlasOK?atlas[0]?.[(Math.round(Math.atan2(-e.y,-e.x)/(Math.PI/6))+12)%12*4+(frame+e.id%4)%4]:null;
   if(cnv){const z=s*(cnv.renderScale||1);ctx.globalAlpha=fade;ctx.drawImage(cnv,X-cnv.anchorX*z,Y-cnv.anchorY*z,cnv.width*z,cnv.height*z);ctx.globalAlpha=1;
    if(e.hit>0){ctx.fillStyle='#f7efcb';ctx.fillRect(X-2*s,Y-2*s,4*s,4*s);}}
   else{ctx.fillStyle='#e8dcc8';ctx.fillRect(X-2,Y-8,4,8);}}
@@ -611,10 +660,11 @@ function drawBodies(time){
  for(const m of missiles){const k=Math.min(1,m.t/m.due),q=proj(m.x*k,m.y*k),h=Math.sin(k*Math.PI)*120*(1-k*.2)+14*(1-k),X=c.X+q.X*s,Y=c.Y+(q.Y-h)*s;
   const q2=proj(m.x*Math.max(0,k-.04),m.y*Math.max(0,k-.04)),h2=Math.sin(Math.max(0,k-.04)*Math.PI)*120*(1-(k-.04)*.2)+14*(1-k+.04),X2=c.X+q2.X*s,Y2=c.Y+(q2.Y-h2)*s;
   ctx.strokeStyle='rgba(65,230,255,.55)';ctx.lineWidth=1.2*s;ctx.beginPath();ctx.moveTo(X2,Y2);ctx.lineTo(X,Y);ctx.stroke();ctx.fillStyle='#e9fbff';ctx.fillRect(X-1.2*s,Y-1.2*s,2.4*s,2.4*s);}
- if(drones)for(let k=0;k<3;k++){const a=P.phase*1.6+k*2.094,q=proj(Math.cos(a)*62,Math.sin(a)*62),X=c.X+q.X*s,Y=c.Y+(q.Y-GAME.fx?.drn?.hover||8)*s-10*s,r=4.2*s;
+ const dpos=drn.t>0?dronePts():drn.hunterT>0?drn.hunt.map(h=>[h.x,h.y]):Array.from({length:wp.DRN.count},(_,k)=>{const a=P.phase*.5+k*6.283/wp.DRN.count;return[Math.cos(a)*wp.DRN.orbit,Math.sin(a)*wp.DRN.orbit];});
+ for(const [dx,dy] of dpos){const q=proj(dx,dy),X=c.X+q.X*s,Y=c.Y+(q.Y-(GAME.fx?.drn?.hover||8))*s-10*s,r=4.2*s;const drones={col:DRN_COL()};
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(c.X+q.X*s,c.Y+q.Y*s,r,r*.4,0,0,6.283);ctx.fill();
   ctx.fillStyle='#0b0d12';ctx.strokeStyle=drones.col;ctx.lineWidth=1.2*s;ctx.beginPath();ctx.moveTo(X,Y-r);ctx.lineTo(X+r*.8,Y);ctx.lineTo(X,Y+r);ctx.lineTo(X-r*.8,Y);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#fff';ctx.fillRect(X-.8*s,Y-.8*s,1.6*s,1.6*s);}
- for(const f of fxs)if(f.type==='snipe'){const a=proj(Math.cos(0)*0+f.x,f.y),b=proj(f.tx,f.ty),u=1-f.t/f.life;ctx.globalAlpha=u;ctx.strokeStyle=f.col;ctx.lineWidth=1.3*s;ctx.beginPath();ctx.moveTo(c.X+a.X*s,c.Y+(a.Y-18)*s);ctx.lineTo(c.X+b.X*s,c.Y+(b.Y-8)*s);ctx.stroke();ctx.globalAlpha=1;}
+ for(const f of fxs)if(f.type==='snipe'){const a=proj(f.x,f.y),b=proj(f.tx,f.ty),u=1-f.t/f.life;ctx.globalAlpha=u;ctx.strokeStyle=f.col;ctx.lineWidth=1.3*s;ctx.beginPath();ctx.moveTo(c.X+a.X*s,c.Y+(a.Y-18)*s);ctx.lineTo(c.X+b.X*s,c.Y+(b.Y-8)*s);ctx.stroke();ctx.globalAlpha=1;}
 }
 function drawPlayer(time){const s=S(),c=toScreen(0,0);
  // NEON.drawPlayer draws in upright screen units at the foot point (the game undoes the iso transform first)
@@ -779,7 +829,7 @@ $('qs').innerHTML=[
 
 // ================= Boot =================
 new ResizeObserver(resize).observe(screen);resize();
-try{GAME.art.families[8]={art:'monolith'};GAME.probes.push(...EXTRA_PROBES.filter(x=>!GAME.probes.some(p=>p.id===x.id)));NEON.buildProbeAtlas(atlas,giantAtlas);atlasOK=!!atlas[0]?.[0];}catch(e){console.warn('probe atlas',e);}
+try{NEON.buildProbeAtlas(atlas,giantAtlas);atlasOK=!!atlas[0]?.[0];}catch(e){console.warn('probe atlas',e);}
 loadHud();
 // Example state: BMR root and both BMR branches owned, so the field opens with a path in progress.
 for(const id of ['BMR.root','BMR.A1','BMR.A2','BMR.B1','SRV.root','SRV.01'])st.owned.set(id,1);

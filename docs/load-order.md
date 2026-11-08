@@ -58,7 +58,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 47 | `weapon-slc.js` | 10 | 14 | 0 |
 | 48 | `weapon-swp.js` | 22 | 35 | 0 |
 | 49 | `weapon-nam.js` | 15 | 29 | 0 |
-| 50 | `weapon-drn.js` | 14 | 24 | 0 |
+| 50 | `weapon-drn.js` | 14 | 25 | 0 |
 | 51 | `weapon-clr.js` | 10 | 20 | 0 |
 | 52 | `system-response.js` | 21 | 33 | 0 |
 | 53 | `system-world.js` | 48 | 57 | 0 |

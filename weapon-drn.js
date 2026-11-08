@@ -9,16 +9,18 @@ let drnEnhanced=false,drnStep=0,drnDt=1/60,drnOvrAt=-1; // drnOvrAt: real time (
 const drnVx=new Float64Array(64),drnVy=new Float64Array(64);
 // Effective drone count: the base array plus every drone a card adds beyond the legacy single drone (p.drnCount starts at 1).
 function droneCount(){const D=GAME.abilities.drone;return Math.min(D.drawLimit,D.drones+Math.max(0,Math.floor(p?.drnCount||1)-1));}
+// Polygon rotation now: GAME.abilities.drone.angle plus spin x simulation time (Tyler, Nov 8: the turning triangle of the Node Previewer).
+function droneAngle0(){const D=GAME.abilities.drone;return D.angle+(D.spin||0)*time;}
 function droneLinkCount(n){return n>=3?n:n===2?1:0;}
 function droneVertices(){
  const D=GAME.abilities.drone,n=droneCount(),r=wallRadius();
- for(let i=0;i<n;i++){const a=D.angle+i*Math.PI*2/n;drnVx[i]=p.x+Math.cos(a)*r;drnVy[i]=p.y+Math.sin(a)*r;}
+ const a0=droneAngle0();for(let i=0;i<n;i++){const a=a0+i*Math.PI*2/n;drnVx[i]=p.x+Math.cos(a)*r;drnVy[i]=p.y+Math.sin(a)*r;}
  return n;
 }
 // True when a point lies inside the closed polygon (Kill Box). Analytic: no arrays, no per-frame allocation.
 function droneInside(x,y){
  const n=droneCount(),r=wallRadius();if(n<3||r<=0)return false;
- const dx=x-p.x,dy=y-p.y,sector=Math.PI*2/n,a=Math.atan2(dy,dx)-GAME.abilities.drone.angle,m=((a%sector)+sector)%sector-sector/2;
+ const dx=x-p.x,dy=y-p.y,sector=Math.PI*2/n,a=Math.atan2(dy,dx)-droneAngle0(),m=((a%sector)+sector)%sector-sector/2;
  return Math.hypot(dx,dy)*Math.cos(m)<=r*Math.cos(Math.PI/n);
 }
 // Sniper target order (design.md section 6): the elite with the highest current health (furthest breaks ties), then the nearest ranged
@@ -96,15 +98,15 @@ function drawDrone(){
  // OVR: the drones collapse onto the player over D.ovrCollapse s, then stay docked (hidden) until OVR ends
  const dock=drnOvrAt<0?1:Math.max(0,1-(elapsed-drnOvrAt)/D.ovrCollapse);if(!dock)return;
  if(droneLife<=0)modes.push([D.sniper.orbit*dock,time*D.sniper.spin,.8*Math.max(.4,dock),false]);
- else modes.push([wallRadius(),D.angle,1,true]);
- if(p.designClosingLife>0)modes.push([wallRadius()*p.designClosingLife/D.convergentOrbit.life,D.angle,1,true]);
+ else modes.push([wallRadius(),droneAngle0(),1,true]);
+ if(p.designClosingLife>0)modes.push([wallRadius()*p.designClosingLife/D.convergentOrbit.life,droneAngle0(),1,true]);
  // Visual Tuner fx-drn defaults (GAME.fx.drn): a deployed perimeter is a linked polygon (outer glow + shimmering dashed core); drones are faceted diamonds with a white eye hovering over a ground shadow.
- const F=GAME.fx.drn,P=GAME.palette,lc=NEON.mixHex(P.sys,P.nvn,F.linkHue),z=1/cameraZoom,shadow=new Path2D(),hull=new Path2D(),eye=new Path2D(),pts=[];ctx.save();
+ const F=GAME.fx.drn,P=GAME.palette,z=1/cameraZoom,shadow=new Path2D(),hull=new Path2D(),eye=new Path2D(),pts=[];ctx.save();
  for(const [r,angle,scale,linked] of modes){const count=droneCount(),h=F.hover*scale;pts.length=0;
   for(let i=0;i<count;i++){const a=angle+i*Math.PI*2/count,q=screenPoint(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r),x=q.x,y=q.y-h,s=scale;pts.push(x,y);
    shadow.moveTo(q.x+4*s,q.y);shadow.ellipse(q.x,q.y,4*s,1.6*s,0,0,Math.PI*2);hull.moveTo(x,y-6*s);hull.lineTo(x-3.5*s,y);hull.lineTo(x,y+4*s);hull.lineTo(x+3.5*s,y);hull.closePath();eye.rect(x-.8*s,y-1.6*s,1.6*s,1.6*s)}
-  if(linked&&count>1){const link=new Path2D(),links=droneLinkCount(count);for(let i=0;i<links;i++){const k=(i+1)%count;link.moveTo(pts[i*2],pts[i*2+1]);link.lineTo(pts[k*2],pts[k*2+1])}ctx.lineCap='round';ctx.strokeStyle=lc;ctx.globalAlpha=.5;ctx.lineWidth=F.linkW*1.8;ctx.stroke(link);
-   ctx.strokeStyle=NEON.mixHex(lc,'#ffffff',.5);ctx.globalAlpha=.9;ctx.lineWidth=F.linkW*.6;if(F.shimmer>0){ctx.setLineDash([6,4+8*(1-F.shimmer)]);ctx.lineDashOffset=-elapsed*30}ctx.stroke(link);ctx.setLineDash([]);ctx.globalAlpha=1}
+  if(linked&&count>1){const link=new Path2D(),links=droneLinkCount(count);for(let i=0;i<links;i++){const k=(i+1)%count;link.moveTo(pts[i*2],pts[i*2+1]);link.lineTo(pts[k*2],pts[k*2+1])}// Node Previewer look (Tyler, Nov 8): one additive dashed link, marching; NVN colour while enhanced
+   ctx.globalCompositeOperation='lighter';ctx.strokeStyle=drnEnhanced?P.nvn:P.sys;ctx.globalAlpha=.5;ctx.lineWidth=F.linkW;ctx.setLineDash([6,5]);ctx.lineDashOffset=-elapsed*30;ctx.stroke(link);ctx.setLineDash([]);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
   if(F.glow>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=F.glow;for(let i=0;i<count;i++)ctx.drawImage(relicGlow,pts[i*2]-8*scale,pts[i*2+1]-8*scale,16*scale,16*scale);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}}
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fill(shadow);ctx.fillStyle='#0b1418';ctx.fill(hull);ctx.strokeStyle=P.sys;ctx.lineWidth=1.2*z;ctx.lineJoin='miter';ctx.stroke(hull);ctx.fillStyle='#ffffff';ctx.fill(eye);ctx.restore();
 }
