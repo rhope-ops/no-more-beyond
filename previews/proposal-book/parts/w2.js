@@ -39,8 +39,8 @@ function swpDraw(V) {
       S.tx = new Float32Array(16); S.ty = new Float32Array(16); S.L = new Float32Array(16); S.T = new Float32Array(16); S.dn = new Uint8Array(16); S.ord = new Uint8Array(16);
       S.hx = new Float32Array(16); S.hy = new Float32Array(16); S.ax = new Float32Array(16); S.ay = new Float32Array(16); S.vis = new Uint8Array(16);
     }
-    const ph = Math.min(3, (t / PHS) | 0), u = t - ph * PHS, R = [60, 115, 150, 180][ph], b = ph ? 18 : 12;
-    if (ph !== S.ph) {
+    const nat = Math.min(3, (t / PHS) | 0), ph = PB.tierOf(o, nat), cyc = o.tierIndex >= 0 ? Math.floor(t / PHS) : nat, u = t - cyc * PHS, R = [60, 115, 150, 180][ph], b = ph ? 18 : 12;
+    if (cyc !== S.cyc) { S.cyc = cyc;
       S.ph = ph; S.sw.reset(); S.dn.fill(0);
       for (let i = 0; i < 16; i++) { const a = i * 2.39996 + ph * .9, r = R * Math.sqrt((i + .5) / 16); S.tx[i] = CEN + Math.cos(a) * r; S.ty[i] = CEN + Math.sin(a) * r; S.L[i] = .9 + ((i * 7) % 16) * .03; S.T[i] = S.L[i] + 1.4; S.ord[i] = i; }
       S.ord.sort((a, c) => S.T[a] - S.T[c]);
@@ -176,8 +176,8 @@ function namDraw(V) {
       S.sw = new PB.Swarm(1400, { radius: 215, inner: 20, speed: 3, seed: 21 + V }); S.pl = new Pool(180, 120); S.ph = -1;
       S.cx = new Float32Array(2); S.cy = new Float32Array(2); S.ts = new Float32Array(2); S.lt = new Float32Array(2); S.dtm = new Float32Array(2); S.F = new Float32Array(2); S.dn = new Uint8Array(2); S.Bl = new Float32Array(2); S.sx0 = new Float32Array(2); S.sy0 = new Float32Array(2); S.kc = 0;
     }
-    const ph = Math.min(3, (t / PHS) | 0), u = t - ph * PHS, PR = [70, 110, 130, 130][ph], nC = ph === 3 ? 2 : 1, arms = [3, 5, 5, 7][ph], rate = ph === 3 ? .7 : .35;
-    if (ph !== S.ph) {
+    const nat = Math.min(3, (t / PHS) | 0), ph = PB.tierOf(o, nat), cyc = o.tierIndex >= 0 ? Math.floor(t / PHS) : nat, u = t - cyc * PHS, PR = [70, 110, 130, 130][ph], nC = ph === 3 ? 2 : 1, arms = [3, 5, 5, 7][ph], rate = ph === 3 ? .7 : .35;
+    if (cyc !== S.cyc) { S.cyc = cyc;
       S.ph = ph; S.sw.reset(); S.F.fill(0); S.dn.fill(0); S.kc = 0;
       S.cx[0] = 8; S.cy[0] = 8; S.sx0[0] = S.sy0[0] = -190; S.ts[0] = .6; S.lt[0] = 1.4; S.dtm[0] = 3.6;
       S.cx[1] = 58; S.cy[1] = -32; S.sx0[1] = 8; S.sy0[1] = 8; S.ts[1] = 1.05; S.lt[1] = 1.85; S.dtm[1] = 4.05;
