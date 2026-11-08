@@ -1,11 +1,11 @@
-# Runs tools/check.py on every PR and on pushes to gpt/interim: repo lints always, smoke when game or
+# Runs tools/check.py on every PR and on pushes to main and gpt/interim: repo lints always, smoke when game or
 # test-tool files changed. Benchmarks are skipped (shared runners make timings noise); equiv runs locally
 # with --refactor. Make it required: GitHub → Settings → Branches → main rule → "Require status checks" → "check".
 name: check
 on:
   pull_request:
   push:
-    branches: [gpt/interim]
+    branches: [main, gpt/interim]
   workflow_dispatch:
 jobs:
   check:
@@ -23,4 +23,13 @@ jobs:
           python -m pip install -q "playwright==1.63.0"
           python -m playwright install --with-deps chromium
       - name: tools/check.py
-        run: python tools/check.py --base "$(git merge-base HEAD origin/main)" --no-perf
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # push: compare with the commit before the push (main's own merge-base is HEAD, an empty diff)
+          if [ "${{ github.event_name }}" = push ] && [ -n "$BEFORE" ] && [ "$BEFORE" != 0000000000000000000000000000000000000000 ]; then
+            base="$BEFORE"
+          else
+            base="$(git merge-base HEAD origin/main)"
+          fi
+          python tools/check.py --base "$base" --no-perf

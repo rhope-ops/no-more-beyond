@@ -4,6 +4,7 @@
 Usage:
   python3 tools/branches.py               # every remote branch vs origin/main (fetches first)
   python3 tools/branches.py --session     # this checkout: uncommitted, unpushed, not on main; exit 1 if any
+                                          # (HELD, exit 0: pushed, and docs/status/ has `AWAITING MERGE OK: <branch>`)
   python3 tools/branches.py --stop-hook   # Claude Code Stop hook (.claude/settings.json); reads hook JSON on stdin
   python3 tools/branches.py --no-fetch    # use the refs you already have (offline, faster)
 
@@ -16,7 +17,7 @@ What the numbers mean: "ahead" counts commits on the branch that main lacks, mer
 main commits the branch lacks. They say nothing about whether the work is good or still wanted; the branch's
 status file or PR says that. The stop hook blocks a session's first stop when its work is not committed, pushed and on
 main, so the agent either finishes (CLAUDE.md "Finish every session") or says in its close report why not; the second
-stop always passes (stop_hook_active).
+stop always passes (stop_hook_active). A pushed branch with an `AWAITING MERGE OK` status line does not block.
 """
 import argparse
 import json
@@ -62,7 +63,17 @@ def branch_table():
     return rows
 
 
-def session_problems():
+def held_line(branch):
+    """The `AWAITING MERGE OK: <branch> ...` line in docs/status/, if this branch waits for Tyler."""
+    import pathlib
+    for f in sorted(pathlib.Path('docs/status').glob('*.md')):
+        for line in f.read_text(encoding='utf-8').splitlines():
+            if 'AWAITING MERGE OK' in line and branch in line:
+                return f'{f}: {line.strip()}'
+    return None
+
+
+def session_problems(allow_held=False):
     probs = []
     dirty = git('status', '--porcelain')
     if dirty:
@@ -82,8 +93,11 @@ def session_problems():
         else:
             probs.append(f'branch {branch} is not pushed')
     if subprocess.run(['git', 'merge-base', '--is-ancestor', 'HEAD', 'origin/main']).returncode:
+        held = held_line(branch)
+        if held and allow_held:
+            return probs  # pushed and waiting for Tyler's answer: allowed
         n = int(git('rev-list', '--count', 'origin/main..HEAD'))
-        probs.append(f'{n} commit(s) on {branch} not on origin/main')
+        probs.append(f'{n} commit(s) on {branch} not on origin/main' + (f' (HELD: {held})' if held else ''))
     return probs
 
 
@@ -103,7 +117,7 @@ def main():
             return 0
         if not a.no_fetch:
             fetch()
-        probs = session_problems()
+        probs = session_problems(allow_held=True)
         if probs:
             print(json.dumps({'decision': 'block', 'reason':
                 'Work is not finished: ' + '; '.join(probs) + '. Follow CLAUDE.md "Finish every session": commit, '
@@ -114,10 +128,14 @@ def main():
     if not a.no_fetch:
         fetch()
     if a.session:
-        probs = session_problems()
+        probs = session_problems(allow_held=True)
+        branch = git('rev-parse', '--abbrev-ref', 'HEAD')
+        held = held_line(branch)
         for p in probs:
             print('NOT DONE:', p)
-        print('SESSION DONE: everything is on origin/main' if not probs else '')
+        if not probs:
+            on_main = not subprocess.run(['git', 'merge-base', '--is-ancestor', 'HEAD', 'origin/main']).returncode
+            print('SESSION DONE: everything is on origin/main' if on_main else f'HELD: {held}')
         return 1 if probs else 0
 
     rows = branch_table()

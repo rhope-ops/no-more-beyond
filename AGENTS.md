@@ -9,7 +9,7 @@ On 2026-10-30 a force-push rewrote `main` after a bad merge. GitHub now blocks f
 - Before pushing to `main`, confirm `git merge-base --is-ancestor origin/main HEAD`.
 
 ## Who pushes where
-- **Claude** (claude.ai or Claude Code) merges its own work to `main` at the end of every session without being asked (Tyler, Nov 8): run the checks, merge with a merge commit, update the artifacts. Exceptions and steps: `CLAUDE.md` "Finish every session". A PR is optional; use one when you want CI on the branch first.
+- **Claude** (claude.ai or Claude Code) merges its own work to `main` at the end of every session (Tyler, Nov 8): checks, a fresh review, a merge commit, then the artifacts. Code, tools and docs merge without asking; deploys and design/visual/audio changes wait for Tyler's yes. Steps: `CLAUDE.md` "Finish every session". A PR is optional; use one when you want CI on the branch first.
 - **Sonnet workers** push only their own `cc/<topic>` branch; the orchestrator reviews and merges it in the same session.
 - **GPT (Codex)** never pushes to `main`. It works on `gpt/<topic>` branches; Claude reviews and merges.
 - If you need a change in another lane's files, write the need in your brief or PR instead of making it.
@@ -27,7 +27,7 @@ The orchestrator may start `nmb-worker` subagents without asking, for `WORKER` r
 - Keep for the orchestrator: merges and conflict choices, design/[OPEN] work, artifacts (Card Editor, Tuner, Music Studio, deploys), `GAME.version`, card data, perf/bench runs.
 - Give the brief in the subagent prompt (write-brief format); a file under `docs/tasks/` only for multi-session tasks. Start each worker with `isolation: "worktree"`.
 - One worker at a time by default. Two may run only when their allowed files do not overlap (`catalog.js` and `index.html` count as overlap). The workspace has 2 cores: browser checks run one at a time, and bench runs only when no worker is active.
-- Review every worker branch with `.claude/skills/review-merge/SKILL.md` before merging; the worker does not grade its own work. Log per delegated task in the master plan: first-attempt check pass, review findings by severity.
+- Review every worker branch with `.claude/skills/review-merge/SKILL.md` before merging; the worker does not grade its own work, and the first read comes from a fresh reviewer subagent (diff + brief only). Log per delegated task in the master plan: first-attempt check pass, review findings by severity.
 
 Only Claude can touch claude.ai artifacts (Omniversal Tuner incl. the Card Editor, Music Studio, game deploys). Finished lanes: `docs/handoff-history.md`.
 
@@ -52,6 +52,7 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 | Tool | Use |
 |---|---|
 | branches.py | Remote branches vs main (MERGED / IN-MAIN = safe to delete, OPEN = not merged); `--session` checks this checkout; `--stop-hook` is the Claude Code Stop hook |
+| worker_guard.py | PreToolUse hook for `nmb-worker`: blocks push to main, force-push, rebase, reset --hard; `--test` self-test |
 | check.py | Runs the checks a diff needs (lint, smoke, `--refactor` equiv/scenarios, perf pairs); `--dry-run` shows the plan |
 | smoke.py | Load, start a run, fire every weapon, check drafting rules and the CLAUDE.md invariants (start kit, red warnings, NAM, Interdict, all-caps HUD) |
 | equiv.py | Seeded deterministic run; compares behavior against another commit |

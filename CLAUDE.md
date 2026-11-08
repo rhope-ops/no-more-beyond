@@ -4,18 +4,21 @@ Read `AGENTS.md` (handoff, lanes, checks, tools) before starting or handing off.
 
 ## Start every session
 1. Pull `main` and read every file in `docs/status/` (one file per open workstream).
-2. Run `python3 tools/branches.py`. If a branch is OPEN and its work is finished, tell Tyler before new work; offer to merge it.
+2. Run `python3 tools/branches.py`. For each `AWAITING MERGE OK` line in `docs/status/`, ask Tyler that question first. For any other OPEN branch whose work is finished, tell Tyler and offer to merge it.
 
-## Finish every session (Tyler, Nov 8: standing permission, no need to ask)
-A session is not done until its work is on `main` and every artifact it changed matches `main`. Before the last reply:
+## Finish every session (Tyler, Nov 8)
+A session is not done until its work is on `main` (or waits for Tyler's answer, step 3) and every artifact it changed matches `main`. Before the last reply:
 1. **Commit and push** everything that passes. Uncommitted work is lost when the container ends.
 2. **Check**: `python3 tools/check.py --base origin/main`.
-3. **Merge** your branch into `main` (merge commit; `AGENTS.md` "Git safety"). Do not wait for Tyler to ask. Hold only when (a) Tyler said hold, (b) the work is one of two or more alternatives he must choose between, (c) checks fail and you cannot fix them, or (d) it decides an [OPEN] item. A held branch gets a `docs/status/` file that names the decision.
-4. **Artifacts**: republish from `main` each artifact whose source changed (table in "Artifacts" below). An artifact published from a branch means that branch merges in the same session. Game deploys follow `.claude/skills/deploy/SKILL.md`.
+3. **Review**: a fresh reviewer that gets only the diff (`git diff origin/main...HEAD`) and the brief, not your conclusions. Claude Code: an `Agent` subagent (general-purpose). claude.ai: review it yourself and label the result "self-review". Fix MAJOR findings, then check again.
+4. **Merge** your branch into `main` (merge commit; `AGENTS.md` "Git safety"), then republish from `main` each artifact whose source changed ("Artifacts" below). An artifact published from a branch means that branch merges in the same session.
+   - **Merge without asking**: code, tools, tests, docs, previews whose look did not change.
+   - **Ask Tyler first** (report the review, then one question: Merge / Hold / Change first): a game deploy (`.claude/skills/deploy/SKILL.md`); a visual, art or audio change (art-lane files in `AGENTS.md`, `GAME.art`/`palette`/`music`/`sfx`, a preview's look); any [OPEN] or [APPROVED]-wording change in `docs/design.md`. One answer covers the merge, the artifacts and the deploy.
+   - **Hold** when (a) Tyler said hold, (b) the work is one of two or more alternatives he must choose between, (c) checks fail and you cannot fix them, or (d) Tyler did not answer the question. A held branch is pushed and gets `docs/status/<topic>.md` with the line `AWAITING MERGE OK: <branch> — <what to decide>`; the next session asks again.
 5. **Status**: create, update or delete your `docs/status/<topic>.md`; set master-plan rows. Merge and push again if this changed files.
-6. **Confirm**: `python3 tools/branches.py --session` prints SESSION DONE (or the held reason is in the status file).
+6. **Confirm**: `python3 tools/branches.py --session` prints SESSION DONE, or HELD with the status line from step 4.
 7. **Close report** to Tyler, these five lines: Committed (commits) · On main (merge commit) · Artifacts (name, old → new version) · Not done (and why) · Next (a paste-ready prompt).
-Near the usage cap, do steps 1, 3, 5 and 7 first with what passes. In Claude Code a Stop hook (`.claude/settings.json`) blocks the first stop while work is off `main`.
+Near the usage cap, do steps 1, 4, 5 and 7 first with what passes. In Claude Code a Stop hook (`.claude/settings.json`) blocks the first stop while work is uncommitted, unpushed, or off `main` without an `AWAITING MERGE OK` line. Git terms for Tyler: `docs/git-basics.md`.
 
 ## Writing to Tyler
 Write chat replies, summaries, PR descriptions and handoff notes for Tyler in ASD-STE100 Simplified Technical English: approved words with one meaning each, project names (BMR, NVN, git, branch) as technical names, active voice, imperative for steps, one instruction per sentence, procedural sentences ≤20 words, descriptive sentences ≤25 words, paragraphs ≤6 sentences. Relax a sentence toward plain English only when you estimate under 80% chance Tyler understands the strict STE version; relax the minimum needed. Repo docs, code comments and in-game text keep their own rules.

@@ -20,4 +20,4 @@ LIMITS
 - Before heavy work give a size/time estimate. Near the usage cap: commit what passes, update your docs/status/ file, give me a paste-ready prompt. Start a fresh chat per task.
 
 END OF EVERY CHAT
-- Follow CLAUDE.md "Finish every session": commit, push, merge to main, republish the artifacts the change feeds, update docs/status/, then the five-line close report. Do not wait for me to ask for the merge.
+- Follow CLAUDE.md "Finish every session": commit, push, review, merge to main, republish the artifacts the change feeds, update docs/status/, then the five-line close report. Merge code and docs without asking; ask me first before a game deploy or a visual, audio or design change.
