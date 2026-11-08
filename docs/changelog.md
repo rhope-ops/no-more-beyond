@@ -1,5 +1,9 @@
 # Design document changelog
 
+## November 8, 2026: proposal-book inputs — final weapon slot, boss roster, move kit, Consumption
+
+[APPROVED — Tyler, Nov 7; recorded for the proposal book, not implemented] (1) The final weapon is the "?" placeholder slot on the Node Previewer (east, between DRN and OVR); the proposal book's two options are brainstorm options for it, not choices. (2) Bosses are one enemy family at Innumeral rank. The titles Breaker, Crown, Weaver and Watcher stay (Watcher returns; this supersedes "Watcher removed" in §11 and O-03). Each title has two similar versions, A and B: 8 bosses. (3) Each version's move kit: 2 CORE moves shared by A and B of that title, 1 UNIQUE move and 1 ULTIMATE move (also unique). The kit is modular so higher difficulty can add moves later. (4) On spawn a boss pulls in all enemies on the field and consumes their NVN to fuel its power; enemy spawning stops until the boss dies. Open follow-ups (power scaling, EXP for consumed enemies, Indivisible scope, tier names, version selection, ultimate trigger, Indivisible bands) are in the proposal book's OPEN ITEMS and §16. Proposals: `previews/proposal-book/` (contract `docs/proposals/style-contract.md`). No game code changed.
+
 ## November 3, 2026: Q109 SWP minimum-radius clarification
 
 [APPROVED — Tyler; docs only] Immediate LMB after SWP trigger casts the smallest strike-area footprint/minimum radius at the selected center, not minimum distance from player. Updates owner/control/register wording, decision ledger and handoffs; no remaining focused clarification from Q1–119. Numeric bounds remain unchosen. No gameplay/card/art/audio/version changes; smoke NOT RUN, PR draft.

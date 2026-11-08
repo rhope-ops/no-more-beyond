@@ -1,0 +1,170 @@
+{
+ "id": "lead",
+ "section": "lead",
+ "weaponOrder": [
+  "BMR",
+  "SLC",
+  "SWP",
+  "NAM",
+  "DRN",
+  "CLR",
+  "OVR",
+  "DAB"
+ ],
+ "weaponsLede": "Every weapon on the design.md \u00a76\u20137 weapon sheets: BMR, SLC, SWP, NAM, DRN, CLR, OVR and DAB (approved Nov 7). DSH is not a weapon sheet (it is SLC's first-run mobility), so it has no VFX package here. Mechanics stay as the sheets state; only visuals and animation change. Proposals are sorted most to least recommended.",
+ "matrix": [
+  {
+   "row": "RESERVED BMR",
+   "owner": "BMR",
+   "shape": "slug",
+   "verb": "stream",
+   "color": "sys",
+   "audio": "sharp crack, unpitched thud"
+  },
+  {
+   "row": "RESERVED SLC",
+   "owner": "SLC",
+   "shape": "seam",
+   "verb": "blink",
+   "color": "sys",
+   "audio": "air cut, arrival boom"
+  },
+  {
+   "row": "RESERVED SWP",
+   "owner": "SWP",
+   "shape": "tracer",
+   "verb": "descend",
+   "color": "sys; NVN payload nvn",
+   "audio": "launch ripple, rolling impacts"
+  },
+  {
+   "row": "RESERVED NAM",
+   "owner": "NAM",
+   "shape": "sphere",
+   "verb": "spiral",
+   "color": "nvn",
+   "audio": "suction hum, detonation"
+  },
+  {
+   "row": "RESERVED DRN",
+   "owner": "DRN",
+   "shape": "polygon",
+   "verb": "rotate",
+   "color": "sys; nvn when enhanced",
+   "audio": "servo whine, sniper crack"
+  },
+  {
+   "row": "RESERVED CLR",
+   "owner": "CLR",
+   "shape": "sector",
+   "verb": "flash",
+   "color": "sys/omni",
+   "audio": "rising charge tone, crack"
+  },
+  {
+   "row": "RESERVED OVR",
+   "owner": "OVR",
+   "shape": "dome",
+   "verb": "dilate",
+   "color": "ovr",
+   "audio": "time-stretch swell"
+  },
+  {
+   "row": "RESERVED DAB",
+   "owner": "DAB",
+   "shape": "band",
+   "verb": "annihilate",
+   "color": "inverted dark core, omni rim",
+   "audio": "low implosion, hiss"
+  },
+  {
+   "row": "RESERVED ARTILLERY",
+   "owner": "ARTILLERY",
+   "shape": "hex",
+   "verb": "fill",
+   "color": "danger",
+   "audio": "none (visual only)"
+  },
+  {
+   "row": "RESERVED BOSS TELEGRAPH",
+   "owner": "BOSS TELEGRAPH",
+   "shape": "wedge",
+   "verb": "fill",
+   "color": "danger",
+   "audio": "threat alert"
+  },
+  {
+   "row": "RESERVED CONSUMPTION",
+   "owner": "CONSUMPTION",
+   "shape": "filament",
+   "verb": "convey",
+   "color": "omni filament, nvn beads",
+   "audio": "rising choral drone, bead ticks"
+  }
+ ],
+ "open": [
+  {
+   "id": "PB-01",
+   "q": "NVN consumed during Consumption: how does it turn into boss power?",
+   "options": [
+    "Scaled with cap: boss power +X% per 100 NVN consumed, capped (for example at +60%); a crowded field makes a harder boss, but bounded.",
+    "Flat: every boss gets the same power-up; Consumption is presentation and a field reset, and the NVN total only changes the visual charge.",
+    "Hybrid: flat base power-up plus a capped bonus that only adds shield HP (not damage), so the player's answer is CLR/DAB."
+   ]
+  },
+  {
+   "id": "PB-02",
+   "q": "Do consumed enemies give EXP to the player?",
+   "options": [
+    "No EXP: the boss takes everything; the player levels only from the boss reward.",
+    "Partial EXP: a fraction (for example 25%) drops as crystals at the field edge when Consumption ends.",
+    "Full EXP banked and paid out on boss death, so killing the boss returns the field's value."
+   ]
+  },
+  {
+   "id": "PB-03",
+   "q": "Does Consumption apply to the Indivisible? (Mockups assume yes.) design.md \u00a711 now says existing enemies keep fighting at 15:00 and Hierarchs may recruit them.",
+   "options": [
+    "Yes: the Indivisible consumes the whole field at 15:00; this replaces the 'existing enemies keep fighting' rule.",
+    "No: keep the \u00a711 rule; the Indivisible fights alongside the surviving swarm.",
+    "Partial: it consumes only enemies within a radius or only ordinary ranks; elites and Hierarch networks stay."
+   ]
+  },
+  {
+   "id": "PB-04",
+   "q": "Difficulty tier names for the move kit selector (mockups use NORMAL, D+1, D+2, D+3).",
+   "options": [
+    "Numbered tiers D+1..D+n (matches the Indivisible deadline formula's D).",
+    "Named tiers (to be chosen) with a fixed number of add-on moves per tier.",
+    "Tie add-ons to run-average intelligence tiers instead of difficulty."
+   ]
+  },
+  {
+   "id": "PB-05",
+   "q": "Boss cadence with Watcher back and A/B versions: how is each boss picked at 3/6/9/12 min? (O-03 approved random Breaker/Crown/Weaver, no consecutive repeat.)",
+   "options": [
+    "Random title among 4 (no consecutive repeat), then random version A or B.",
+    "Version B only from 9:00 (B as the later, harder form).",
+    "Version follows run-average intelligence at spawn (A below a threshold, B above)."
+   ]
+  },
+  {
+   "id": "PB-06",
+   "q": "Ultimate trigger rule for all bosses.",
+   "options": [
+    "HP threshold (for example first crossing of 50% and 20% HP).",
+    "NVN charge full (charge from Consumption plus time; damage to the weak point drains it).",
+    "Both: HP threshold enables it; NVN charge full fires it."
+   ]
+  },
+  {
+   "id": "PB-07",
+   "q": "Indivisible versions I, II, III by run-average intelligence: where are the band edges?",
+   "options": [
+    "Equal thirds of the intelligence range.",
+    "Bands at the aggression tier names (LOW\u2013MEDIUM / HIGH\u2013VERY HIGH / EXTREME\u2013CRITICAL).",
+    "Set after the T33 playtest data."
+   ]
+  }
+ ]
+}
