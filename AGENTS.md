@@ -82,8 +82,7 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 - Deploy = republish the game artifact; only Claude can (`.claude/skills/deploy/SKILL.md`).
 
 ## Current task
-**2026-11-08 (Claude Code):** v59 deployed (artifact version 27): NVN drop on every ordinary kill (D29), start 0 NVN (T51), DRN OVR fix (T50). Tyler answered 41 questions (design.md "[APPROVED — Tyler, Nov 7]" lines; master-plan T50–T53).
-Waiting on Tyler: v59 playtest (T33/T38: D28 HP 1.76, NAM ≈ 150 kills early); D43 per-node feedback on Node Previewer v7 (94 PLACEHOLDER nodes), which blocks T30 (T30a on `cc/t30a-field-data` must be rebuilt on the approved nodes; T30a + T30b deploy together).
-Next ready: T07 (CLAUDE: merge main into `gpt/T07-atlas-mipmaps`, checks + bench pairs, merge if PASS); then WORKER rows T40 (SLC arrival), T42 (CLR), T43 (BMR fan), T44 (SWP counters), T45 (aim controls), one worker at a time.
-Flag: D26f ×1.0 puts the first capstone at ~6 runs vs the D27 target 8–12; settle at the T30a rebuild.
+**2026-11-08 (claude.ai):** v62 = main menu redesign (Tactical Neon, approved on the Design canvas "NMB Menus — Tactical Neon Redesign", board Main menu; spec design.md §13 "Main menu redesign"). New loop `assets/menu-fractal.mp4` (renderer `tools/fractal/jdz.c`), golden-ratio sigil (the Node Previewer arena uses the same spec), Innate diamond as the period, names NEW MEMORY / SCHEMAS / OLD MEMORIES / CONFIGURATIONS, `meta.lifetimeKills`, keys ENTER/S/H/O. Deployed to the game artifact.
+Waiting on Tyler: playtest of the v62 menu; review of the other 9 boards on the canvas (Schemas field, History, Settings, Loading, Draft, Pause, Results, Armory); those screens keep their old names until then.
+Still open from before: v59 playtest (T33/T38), D43 node feedback (blocks T30), T07 merge, WORKER rows T40–T45.
 Music (claude.ai, Nov 8, round 3): drafts on the Music Desk, none in a rotation; one version each (Roche Limit r3, Penumbra r3, Quasar r3, Core Collapse r3, Kaleidoscope r4, Tidal Lock r3, Null Grid r3, Magnetar/Parallax/Barycenter r2, Syzygy/Ergosphere r1) + menu option The Long Fall. Composition guides: docs/music/claude-tracks.md (Why Syzygy works, Why Perihelion works, What Tyler muted). Waiting on his Desk notes.
