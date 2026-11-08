@@ -136,19 +136,19 @@
    "endFrame": 1209600,
    "assets": {
     "bed": {
-     "file": "bed-0-base-22f267ccba3b.opus",
+     "file": "bed-0-base-22f267ccba3b.ogg",
      "frames": 1209600,
      "bytes": 335660,
      "sha256": "22f267ccba3bd88ced47d056399f28d8364db308c064c298fc80e7968d5c0be6"
     },
     "motif": {
-     "file": "motif-0-base-2f6e01b834e9.opus",
+     "file": "motif-0-base-2f6e01b834e9.ogg",
      "frames": 1209600,
      "bytes": 431929,
      "sha256": "2f6e01b834e9739e3644cdd1af7ba037fe2cbd4cb336bfadfad9d636c76cc6c9"
     },
     "fall": {
-     "file": "fall-0-base-589769a4bc00.opus",
+     "file": "fall-0-base-589769a4bc00.ogg",
      "frames": 1209600,
      "bytes": 472667,
      "sha256": "589769a4bc006ac7dbdf031d094a3ccc23e60fcb78ae56d37c88ffee08768930"
@@ -161,19 +161,19 @@
    "endFrame": 2419200,
    "assets": {
     "bed": {
-     "file": "bed-1-base-54ce10f174c5.opus",
+     "file": "bed-1-base-54ce10f174c5.ogg",
      "frames": 1209600,
      "bytes": 342477,
      "sha256": "54ce10f174c56d8fb13dda623497021500a0f0a080251ee07c7ac3106f29c7f3"
     },
     "motif": {
-     "file": "motif-1-base-8bbe5735a54c.opus",
+     "file": "motif-1-base-8bbe5735a54c.ogg",
      "frames": 1209600,
      "bytes": 408964,
      "sha256": "8bbe5735a54c7c795ccc481fef4ac84a6b6c628100d1d5cbb646a598c5e62adb"
     },
     "fall": {
-     "file": "fall-1-base-bb634f8fb8ba.opus",
+     "file": "fall-1-base-bb634f8fb8ba.ogg",
      "frames": 1209600,
      "bytes": 466213,
      "sha256": "bb634f8fb8ba99af93f5b677277413210af51e3f59308b0320bebffffa4f0387"
@@ -186,19 +186,19 @@
    "endFrame": 3628800,
    "assets": {
     "bed": {
-     "file": "bed-2-base-c1b036078080.opus",
+     "file": "bed-2-base-c1b036078080.ogg",
      "frames": 1209600,
      "bytes": 338026,
      "sha256": "c1b0360780805a61bab89c80709ed5097c7af2bfd21534b858ae4060e6f63a4c"
     },
     "motif": {
-     "file": "motif-2-base-6f2663f2fca3.opus",
+     "file": "motif-2-base-6f2663f2fca3.ogg",
      "frames": 1209600,
      "bytes": 403126,
      "sha256": "6f2663f2fca3a1c93f248ecf1ba8e48ea0157f576e2dadc409d4fd429b6785bb"
     },
     "fall": {
-     "file": "fall-2-base-a36c1efb6b07.opus",
+     "file": "fall-2-base-a36c1efb6b07.ogg",
      "frames": 1209600,
      "bytes": 462012,
      "sha256": "a36c1efb6b07f565d834f52ea1146481e5120878bf50febe273fb1ba8ff63975"
@@ -215,5 +215,5 @@
   "holdSeconds": 1.2
  },
  "author": "Claude",
- "note": "Draft. Original composition; see docs/music/claude-tracks.md. Published as the start-screen theme (Tyler, Nov 8)."
+ "note": "Draft. Original composition; see docs/music/claude-tracks.md. Published as the start-screen theme (Tyler, Nov 8). Audio files use .ogg names (same Ogg Opus bytes): the artifact publisher does not accept .opus."
 }

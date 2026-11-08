@@ -1,6 +1,6 @@
 {
   "result": "PASS",
-  "verifiedAssets": 2259,
+  "verifiedAssets": 2268,
   "manifests": [
     "barycenter.claude-r2.json",
     "core-collapse.claude-r3.json",
@@ -85,8 +85,8 @@
       "bytes": 29387832
     },
     "the-long-fall": {
-      "assets": 9,
-      "bytes": 3661074
+      "assets": 18,
+      "bytes": 7322148
     },
     "tidal-lock": {
       "assets": 120,
