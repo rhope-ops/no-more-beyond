@@ -28,12 +28,12 @@ claude.ai Project or its docs. So the claude.ai session writes a brief; Claude C
 2. **Delegated code changes** from a brief: refactors, tool work, perf fixes with a measurable target, tests.
 3. **Worker and GPT branch review and merge**: `.claude/skills/review-merge/SKILL.md`; merge only when Tyler asks.
 4. **Card sync**, **visual sync** and **deploys** (deploy only when the brief says Tyler asked): follow
-   `.claude/skills/sync-cards`, `sync-visuals` and `deploy`. Anything ambiguous, contradicting design.md or needing an
+   `.claude/skills/sync-cards`, `sync-tuner` and `deploy`. Anything ambiguous, contradicting design.md or needing an
    [OPEN] decision is listed in the PR, not decided.
 
 ## What it does not do
 - No design decisions, card numbers it wasn't given, art/audio taste calls, or [OPEN] items: list candidates.
-- No artifact writes outside item 4 (Card Editor, Visual Tuner record-of-port, game deploy). No new artifacts
+- No artifact writes outside item 4 (Card Editor, Omniversal Tuner record-of-port, game deploy). No new artifacts
   except preview pages a brief asks for.
 - Merges to `main` only when Tyler asks; no edits in GPT's open branches. Lanes and git safety in `AGENTS.md` apply.
 - It can't read the claude.ai Project. Durable working rules it needs must be in the repo (CLAUDE.md, AGENTS.md,

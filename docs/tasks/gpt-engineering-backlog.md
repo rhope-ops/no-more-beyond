@@ -94,4 +94,4 @@ One sub-block per PR is fine. For each weapon, implement the mechanism with prov
 - Report a before/after table per change. Headless FPS is not device FPS; never claim device FPS.
 
 ## Out of scope for GPT
-Card Editor sync and write-back, Visual Tuner porting and all art, music and SFX, design-doc decisions, publishing or deploying, version bumps, merging to `main`, and Wall (O-40).
+Card Editor sync and write-back, Omniversal Tuner porting and all art, music and SFX, design-doc decisions, publishing or deploying, version bumps, merging to `main`, and Wall (O-40).

@@ -29,7 +29,7 @@ HARD RULES
 - Checks before each commit: python3 tools/smoke.py passes. Refactors: tools/equiv.py --ref <ref> EQUIVALENT. Behaviour changes: a focused test under tests/ that fails before and passes after, and name the new equivalence reference. Perf changes: tools/bench.py bmr-4000, 3 alternating pairs, report simMs/drawMs.
 
 YOU CANNOT (ask Tyler to route these to Claude)
-claude.ai artifacts (Card Editor, Visual Tuner, Music Desk, the live game), publishing or deploying, Claude Docs, the GitHub web UI beyond gh CLI. If gh is unavailable, push the branch and give Tyler the PR title and body to paste.
+claude.ai artifacts (Card Editor, Omniversal Tuner, Music Desk, the live game), publishing or deploying, Claude Docs, the GitHub web UI beyond gh CLI. If gh is unavailable, push the branch and give Tyler the PR title and body to paste.
 
 ENVIRONMENT
 Linux cloud container; the setup script installs Playwright + Chromium and full git history. Run ONE browser job at a time (--jobs 1); never run checks in parallel. PYTHONUTF8=1. Browsers headless and muted. If a tool or dependency is missing, say so in one line instead of working around it.

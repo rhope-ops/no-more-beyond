@@ -29,7 +29,7 @@ The orchestrator may start `nmb-worker` subagents without asking, for `WORKER` r
 - One worker at a time by default. Two may run only when their allowed files do not overlap (`catalog.js` and `index.html` count as overlap). The workspace has 2 cores: browser checks run one at a time, and bench runs only when no worker is active.
 - Review every worker branch with `.claude/skills/review-merge/SKILL.md` before merging; the worker does not grade its own work. Log per delegated task in the master plan: first-attempt check pass, review findings by severity.
 
-Only Claude can touch claude.ai artifacts (Card Editor, Visual Tuner, Music Studio, game deploys). Finished lanes: `docs/handoff-history.md`.
+Only Claude can touch claude.ai artifacts (Omniversal Tuner incl. the Card Editor, Music Studio, game deploys). Finished lanes: `docs/handoff-history.md`.
 
 ## Resume
 1. Pull the branch you will work on. Other sessions push too.
@@ -64,6 +64,9 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 | node_field.py | Builds `node-field.html` from `previews/node-previewer.html`; `--check` fails if stale. Run before each deploy |
 | sky_check.py | Node Previewer backdrop: red-hue band vs `GAME.palette.danger`, arena luminance/contrast, bake and per-frame ms, seed digest, screenshots (3 sizes + busy) |
 | screens.py | Screenshots of the start screen and sub-screens, or a preview with `--preview` |
+| build_tuner.py | Build the Omniversal Tuner page + publish folder (`.venv/omni`, live game copy); `--check` stale, `--test` drives it headless |
+| game_docs.py | Map each GAME value to its catalog.js comment and the Tuner's hand-written description (`previews/tuner/game-docs/`); `--missing` lists undocumented values |
+| sync_tuner.py | Write approved Tuner values (GAME, SFX_DEF, CSS, menu text) into the source; node read-back; `--dry-run`, `--writeback` |
 | sync_cards.py | Card Editor sync (`.claude/skills/sync-cards/SKILL.md`); `--writeback` builds the ArtifactData version batch |
 | audit_cards.py / card_rows.py | Audit editor records against real `takeOffer` transitions / measure active Card Editor rows |
 | decisions.py | Which decision-ledger bullets (Q1–119 etc.) are written into design.md; `--approved --missing` |
@@ -83,6 +86,8 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 - Deploy = republish the game artifact; only Claude can (`.claude/skills/deploy/SKILL.md`).
 
 ## Current task
+**2026-11-08 (Claude Code, `claude/zealous-bohr-2vlaj3`):** Visual Tuner replaced by the **NMB Omniversal Tuner** https://claude.ai/artifact/5cRQcoBWpbrGfjos73ZVCn (new URL; the old db was empty; Desk SFX notes copied into `notes`): Visuals + Sound effects + Game values (every GAME branch) + Menus & screens (live game copy, inspector, theme vars, menu text); snapshots with A/B and a diff table; per-item notes. Music stays on the Music Desk (Tyler). Build `tools/build_tuner.py` (`--test`), export `tools/sync_tuner.py`, skill `sync-tuner` (replaces sync-visuals).
+Tuner v2 (published): Card Editor merged in (Cards section; db copied 61 cards + 103 versions; old Card Editor URL retired, do not edit there), play bar, collapsible groups and headings, Game values in categories, alphabetical, 1428/1429 described (`previews/tuner/game-docs/`, 77 marked unclear), game copy on v63. Tuner source now includes the weapon pick modules from `claude/proposal-book` (live Tuner was built from it; only `previews/tuner/*` + `docs/proposals/tuner-modules.md` taken). When proposal-book merges: keep this branch's `previews/tuner/*`, drop its `build.sh` and `visual-tuner.html`.
 **2026-11-08 (claude.ai):** v62 = main menu redesign (Tactical Neon, approved on the Design canvas "NMB Menus — Tactical Neon Redesign", board Main menu; spec design.md §13 "Main menu redesign"). New loop `assets/menu-fractal.mp4` (renderer `tools/fractal/jdz.c`), golden-ratio sigil (the Node Previewer arena uses the same spec), Innate diamond as the period, names NEW MEMORY / SCHEMAS / OLD MEMORIES / CONFIGURATIONS, `meta.lifetimeKills`, keys ENTER/S/H/O. Deployed to the game artifact.
 **2026-11-08 (claude.ai):** v63 = The Long Fall is the start-screen theme (also on the run-end screen); No More Beyond retired from the deploy. Deployed to the game artifact (version 1794173362-7292, 302 files). The artifact publisher refuses `.opus` names, so the published manifest points at `.ogg` copies (deploy skill step 3).
 Waiting on Tyler: playtest of the v62 menu; review of the other 9 boards on the canvas (Schemas field, History, Settings, Loading, Draft, Pause, Results, Armory); those screens keep their old names until then.
