@@ -6,7 +6,7 @@ let siegeArtReady=typeof Image==='undefined',siegeExterior=null,siegeSurface=nul
 const siegePilotPose={dir:0,bob:0,lean:0},siegePilotMuzzle={x:0,y:0,sx:0,sy:0,dir:0};
 function preloadSiegeArt(){
  if(typeof Image==='undefined')return;const sources=[['spires','spires-v28.webp'],['bosses','bosses-v28.webp'],['ground','ground-v28.webp']];let left=sources.length;
- const complete=()=>{if(--left!==0)return;siegeArtReady=true;siegeSurface=siegeExterior=null;buildSiegeArt();if(relicReady){$('start').disabled=false;$('start').innerHTML='01 / NEW GAME<small>Fall into the field</small>';}};
+ const complete=()=>{if(--left!==0)return;siegeArtReady=true;siegeSurface=siegeExterior=null;buildSiegeArt();if(relicReady){$('start').disabled=false;setStartPlate(...START_PLATE);}};
  for(const [key,file] of sources){const img=new Image();img.onload=()=>{siegeArt[key]=img;complete();};img.onerror=complete;img.src='art/'+file;}
 }
 function siegePolygon(g,pts,fill,stroke){g.beginPath();for(const q of pts)g.lineTo(q[0],q[1]);g.closePath();if(fill){g.fillStyle=fill;g.fill();}if(stroke){g.strokeStyle=stroke;g.stroke();}}

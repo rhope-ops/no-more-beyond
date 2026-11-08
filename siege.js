@@ -110,7 +110,7 @@ function installSiege(){
 }
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
-function startBeforeSiege(){if(!siegeArtReady){$('start').disabled=true;$('start').innerHTML='PREPARING FIELD<small>Loading surface and optical geometry</small>';return false;}return true;}
+function startBeforeSiege(){if(!siegeArtReady){$('start').disabled=true;setStartPlate('PREPARING FIELD','LOADING SURFACE AND OPTICAL GEOMETRY');return false;}return true;}
 function startAfterSiege(){if(state!=='play')return;siegeBosses.length=0;siegeBossIndex=siegeBossKills=siegeBreachBirths=0;siegeXpIssued=siegePressureClock=siegeBreachClock=0;siegeKillRate=2;siegeKillsAt=0;levelQueueActive=false;p.firing=p.running=false;p.gaitPhase=0;p.moveX=p.moveY=0;p.masteredFamily=false;p.globalConvergence=1;normalizeSiegeBuild(p);ringTerrain?.forEach((r,i)=>{if(!r.opening&&!r.ringRidge&&!r.spawnRole&&i%6===4)r.spawnRole='elite';});updateSiegeControlCopy();}
 
 /* initPressureUI() steps from this module (formerly a wrapper layer); called in order by initPressureUI(). */
