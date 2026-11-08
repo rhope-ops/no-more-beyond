@@ -292,7 +292,7 @@ function hazardPath(ctx, cam, h) {
 /** telegraph look: red outline + smooth progress fill; active: filled red with white core edge */
 PB.drawHazard = (ctx, cam, h, t) => {
   if (t < h.tt || t > h.t1) return;
-  if (h.shape === 'sweep') { const u = clamp((t - h.t0) / Math.max(.01, h.t1 - h.t0), 0, 1); h.cur = h.follow != null ? h.cur : lerp(h.a0, h.a1, u) }
+  if (h.shape === 'sweep' && h.cur == null) h.cur = h.a0;
   hazardPath(ctx, cam, h);
   if (t < h.t0) { const u = (t - h.tt) / Math.max(.01, h.t0 - h.tt); ctx.fillStyle = PB.rgba(PB.TOK.danger, .08 + .22 * u); ctx.fill(); ctx.strokeStyle = PB.rgba(PB.TOK.danger, .55 + .45 * Math.sin(t * TAU * 2) ** 2); ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]); ctx.stroke(); ctx.setLineDash([]) }
   else { ctx.fillStyle = PB.rgba(PB.TOK.danger, .62); ctx.fill(); ctx.strokeStyle = PB.TOK.dangerCore; ctx.lineWidth = 1.4; ctx.stroke() }
@@ -333,6 +333,7 @@ PB.MoveSim = class {
     const pl = this.player;
     this.B.update(dt, (B, i, d) => { const a = Math.atan2(B.vy[i], B.vx[i]), want = Math.atan2(pl.y - B.y[i], pl.x - B.x[i]), da = Math.atan2(Math.sin(want - a), Math.cos(want - a)), turn = B.ax[i] * D2R * d, na = a + clamp(da, -turn, turn), sp = Math.hypot(B.vx[i], B.vy[i]); B.vx[i] = Math.cos(na) * sp; B.vy[i] = Math.sin(na) * sp; });
     // homing rounds (kind 1) store their turn rate (deg/s) in ax; update() skips acceleration for them
+    for (const h of this.H) if (h.shape === 'sweep' && h.follow == null) h.cur = lerp(h.a0, h.a1, clamp((this.t - h.t0) / Math.max(.01, h.t1 - h.t0), 0, 1));
     let hit = this.B.hit(pl.x, pl.y, 5);
     if (!hit) for (const h of this.H) if (this.t >= h.t0 && this.t <= h.t1 && hazardHit(h, pl.x, pl.y, 5)) { hit = true; break }
     if (hit && !this.wasHit) this.hitsLoop++; this.wasHit = hit;
