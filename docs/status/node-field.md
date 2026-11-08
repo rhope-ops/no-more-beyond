@@ -1,0 +1,4 @@
+# Node field (T30) and Node Previewer
+- On main (Nov 8 cleanup merge): Westerlund 1 sky (`tools/sky_check.py` PASS), click an owned capstone to make it active, OVR root 18, SLC encounters without sidestep. Artifact: see the close report of the Nov 8 cleanup for the live version.
+- Waiting on Tyler: visual review of the sky and Shift+B on the 144 Hz machine; D43 per-node feedback (94 PLACEHOLDER nodes).
+- Held branch `cc/t30a-field-data` (`56ae6d4`): T30a data/saves. Rebuild on the approved nodes after D43; deploy T30a + T30b together.

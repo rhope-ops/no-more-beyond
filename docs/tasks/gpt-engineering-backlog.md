@@ -6,7 +6,7 @@
 Owner: GPT (Codex). Written by Claude, 2026-11-03, for Tyler. Claude works on design, art, audio, cards and deploys in parallel. This file is the whole job: work the blocks in order, one branch and one pull request per block.
 
 ## Ground rules (read once per session)
-- **Start:** `git fetch origin`, branch `gpt/<block-id>-<slug>` from the latest `origin/main` (or from your previous block's branch if that PR is still open; say so in the PR). Read `AGENTS.md` (Current task + Lanes), `CLAUDE.md`, `CODEMAP.md`, then only the design sections your block cites.
+- **Start:** `git fetch origin`, branch `gpt/<block-id>-<slug>` from the latest `origin/main` (or from your previous block's branch if that PR is still open; say so in the PR). Read `AGENTS.md` (Lanes), every file in `docs/status/`, `CLAUDE.md`, `CODEMAP.md`, then only the design sections your block cites.
 - **Source of truth:** `docs/design.md`. Implement only text tagged **[APPROVED]**. An **[OPEN O-nn]** item is a stop sign: don't decide it. Use the simplest provisional behaviour that doesn't block other work, and log the question (see Questions below).
 - **Numbers:** card per-rank values come only from the Card Editor (Claude). Never invent them. Every new tunable goes in `GAME` (`catalog.js`) under the system's own key, with the comment `// PROVISIONAL O-nn` when the design leaves it open. List every provisional value in the PR description.
 - **Lane:** don't edit Claude-lane files (AGENTS.md "Lanes"). A new enemy family that needs art gets a `GAME.art.families` entry pointing at the nearest existing drawer; Claude replaces the art when it ports the Visual Tuner. Never touch audio, music, card copy, Card Editor data or `GAME.version`.
@@ -14,7 +14,7 @@ Owner: GPT (Codex). Written by Claude, 2026-11-03, for Tyler. Claude works on de
 - **FPS first:** every new object type is pooled and bounded (a hard cap in `GAME`, a draw budget, zero per-frame allocation in hot paths). Reduced fidelity beats lost frames.
 - **Checks per commit:** smoke passes (`.venv/run_smoke.py`). Refactors: `tools/equiv.py --ref <reference>` prints EQUIVALENT. Behaviour changes: add or extend a focused test under `tests/` that fails before and passes after, and name the new equivalence reference in the PR. Performance-sensitive changes: `tools/bench.py bmr-4000`, 3 alternating pairs against the branch base, and report simMs/drawMs (under 5% is noise). `git diff --check` is clean.
 - **Git:** never push to `main`, never force-push, never rewrite pushed history. Before every push, `git merge-base --is-ancestor origin/main HEAD` must succeed (merge main in if not; don't rebase pushed work).
-- **Handoff:** at the end of every session, overwrite AGENTS.md "Current task" with at most 6 lines (block, branch, what's done, the next command, blockers). Commit and push what passes; uncommitted work is lost.
+- **Handoff:** at the end of every session, overwrite your `docs/status/gpt-<topic>.md` with at most 6 lines (block, branch, what's done, the next command, blockers). Commit and push what passes; uncommitted work is lost.
 
 ## Questions (don't stop the whole run for one)
 Append each question to `docs/tasks/archive/gpt-questions.md` with: block id, design § and O-number, 2–3 options with trade-offs, and the provisional choice you shipped. Then continue with the next item. Tyler answers in batches through Claude.

@@ -2,6 +2,21 @@
 
 Read `AGENTS.md` (handoff, lanes, checks, tools) before starting or handing off. Claude also reads `docs/claude-context.md` (how Tyler works, decisions gotten wrong before).
 
+## Start every session
+1. Pull `main` and read every file in `docs/status/` (one file per open workstream).
+2. Run `python3 tools/branches.py`. If a branch is OPEN and its work is finished, tell Tyler before new work; offer to merge it.
+
+## Finish every session (Tyler, Nov 8: standing permission, no need to ask)
+A session is not done until its work is on `main` and every artifact it changed matches `main`. Before the last reply:
+1. **Commit and push** everything that passes. Uncommitted work is lost when the container ends.
+2. **Check**: `python3 tools/check.py --base origin/main`.
+3. **Merge** your branch into `main` (merge commit; `AGENTS.md` "Git safety"). Do not wait for Tyler to ask. Hold only when (a) Tyler said hold, (b) the work is one of two or more alternatives he must choose between, (c) checks fail and you cannot fix them, or (d) it decides an [OPEN] item. A held branch gets a `docs/status/` file that names the decision.
+4. **Artifacts**: republish from `main` each artifact whose source changed (table in "Artifacts" below). An artifact published from a branch means that branch merges in the same session. Game deploys follow `.claude/skills/deploy/SKILL.md`.
+5. **Status**: create, update or delete your `docs/status/<topic>.md`; set master-plan rows. Merge and push again if this changed files.
+6. **Confirm**: `python3 tools/branches.py --session` prints SESSION DONE (or the held reason is in the status file).
+7. **Close report** to Tyler, these five lines: Committed (commits) · On main (merge commit) · Artifacts (name, old → new version) · Not done (and why) · Next (a paste-ready prompt).
+Near the usage cap, do steps 1, 3, 5 and 7 first with what passes. In Claude Code a Stop hook (`.claude/settings.json`) blocks the first stop while work is off `main`.
+
 ## Writing to Tyler
 Write chat replies, summaries, PR descriptions and handoff notes for Tyler in ASD-STE100 Simplified Technical English: approved words with one meaning each, project names (BMR, NVN, git, branch) as technical names, active voice, imperative for steps, one instruction per sentence, procedural sentences ≤20 words, descriptive sentences ≤25 words, paragraphs ≤6 sentences. Relax a sentence toward plain English only when you estimate under 80% chance Tyler understands the strict STE version; relax the minimum needed. Repo docs, code comments and in-game text keep their own rules.
 
@@ -12,6 +27,7 @@ Write chat replies, summaries, PR descriptions and handoff notes for Tyler in AS
 - Omniversal Tuner visuals and the approved references (`previews/art-style.html`, the Xenoform Relic card): match them, don't reinterpret.
 
 ## Artifacts (claude.ai; Claude only)
+Source → artifact (republish when the source changes on `main`): `previews/node-previewer.html` → Node Previewer (then `tools/node_field.py`; `node-field.html` ships with the game) · `previews/tuner/**`, `previews/card-editor/**` → Omniversal Tuner (`tools/build_tuner.py`) · `tools/music/build_desk.py` output → Music Studio · game files `index.html` loads → Game (deploy skill).
 Card Editor: inside the Omniversal Tuner (Cards section; db `cards` there; old https://claude.ai/artifact/JkGapn3T6BUoDoqzxrJjzn is retired) · Omniversal Tuner https://claude.ai/artifact/5cRQcoBWpbrGfjos73ZVCn (visuals, SFX, game values, menus, cards; db `items`, `snapshots`, `notes`, `cards`; replaces the Visual Tuner https://claude.ai/artifact/W4qK4BGnFxVDbQLPajvQaj, whose db was empty) · Music Studio https://claude.ai/artifact/EaZyg5t7sNsiAr4jSeeWBV (formerly Music Desk; music only) · Game https://claude.ai/artifact/5SYtKy7zodWE1Kc9jdKRMx · Node Previewer https://claude.ai/artifact/NGzBxqkgAiwQsjdjpx1Cqn. Older `claude.ai/code/artifact/<uuid>` links name the same artifacts.
 
 ## Procedures (skills; in claude.ai, read the file)

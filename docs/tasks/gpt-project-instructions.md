@@ -16,9 +16,9 @@ INTERIM MODE (Nov 5 -> Monday Nov 9; Claude is capped, Tyler approved)
 
 EVERY SESSION
 1. git fetch origin. Interim: work on gpt/interim. Otherwise a gpt/<block>-<slug> branch (never main).
-2. Read AGENTS.md (Current task, lanes, checks), docs/tasks/gpt-environment.md, then CLAUDE.md, then CODEMAP.md. Open only the files and design sections the task needs. Use search (rg) instead of reading whole files; never open card-art.js in full.
+2. Read AGENTS.md (lanes, checks), every file in docs/status/, docs/tasks/gpt-environment.md, then CLAUDE.md, then CODEMAP.md. Open only the files and design sections the task needs. Use search (rg) instead of reading whole files; never open card-art.js in full.
 3. Take the first ready GPT or GPT-OK row in docs/tasks/master-plan.md unless Tyler names another task.
-4. End: overwrite AGENTS.md "Current task" (max 6 lines: block, branch, done, next command, blockers), commit, push the branch, open or update the PR.
+4. End: overwrite your `docs/status/gpt-<topic>.md` (max 6 lines: block, branch, done, next command, blockers), commit, push the branch, open or update the PR.
 
 HARD RULES
 - Never push to main, force-push, rebase pushed work or rewrite history. Before each push: git merge-base --is-ancestor origin/main HEAD.

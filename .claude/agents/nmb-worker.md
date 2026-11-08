@@ -16,7 +16,7 @@ Rules:
 - Tunables go in `catalog.js` (`GAME`). Change the file that owns the system; do not add wrapper layers. Pool and bound new per-frame objects.
 - Run `python3 tools/check.py --no-perf` (add `--refactor` when behavior must not change) before each commit. Run browser checks one at a time. The orchestrator runs perf/bench.
 - Commit in small steps. Push your branch: `git push -u origin cc/<topic>`. Never push `main`, never force-push, never rebase pushed commits.
-- Do not edit `AGENTS.md` "Current task", `docs/tasks/master-plan.md`, artifacts, `GAME.version` or `data/cards.json`.
+- Do not edit `docs/status/`, `docs/tasks/master-plan.md`, artifacts, `GAME.version` or `data/cards.json`.
 
 Report (your final message, plain and short):
 - branch and last commit;

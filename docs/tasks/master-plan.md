@@ -4,7 +4,7 @@ The queue every agent picks from. Previous queue (T01–T32, decisions D1–D26,
 
 ## How the queue works
 
-**Pick:** the first `TODO` row whose lane is yours and whose `Needs` are `DONE`. **Claim:** set `ACTIVE <branch>` in your first commit. **Finish:** run the checks, set `DONE <commit>` (interim branch) or `REVIEW <PR>`, add one Log line (date, task, result, numbers), then end your reply with a paste-ready prompt for each lane that has a ready row. **Blocked on Tyler:** `WAIT-TYLER`, question under Decisions, move on.
+**Pick:** the first `TODO` row whose lane is yours and whose `Needs` are `DONE`. **Claim:** set `ACTIVE <branch>` in your first commit. **Finish:** run the checks, merge to main (`CLAUDE.md` "Finish every session"), set `DONE <commit>` (or `HELD <reason>`), add one Log line (date, task, result, numbers), then end your reply with a paste-ready prompt for each lane that has a ready row. **Blocked on Tyler:** `WAIT-TYLER`, question under Decisions, move on.
 
 Prompt (Claude Code orchestrator): > No More Beyond: read CLAUDE.md, AGENTS.md (including "Delegation"), docs/claude-context.md, then docs/tasks/master-plan.md. Take the first ready CLAUDE row yourself; delegate the first ready WORKER row to one `nmb-worker` (isolation "worktree", brief in the prompt), then review its branch with `.claude/skills/review-merge/SKILL.md`.
 
@@ -14,7 +14,7 @@ Prompt (GPT, only if Tyler wakes it): > No More Beyond: read AGENTS.md, CLAUDE.m
 
 | Lane | Who | Gets |
 |---|---|---|
-| CLAUDE | Claude Code orchestrator (cloud, Opus) | Queue, review/merge to main, artifacts (Card Editor, Tuner, Music Desk, deploys), card/visual sync, perf/bench, `GAME.version`, small code tasks (< ~30 min). |
+| CLAUDE | Claude Code orchestrator (cloud, Opus) | Queue, review/merge to main, artifacts (Omniversal Tuner with the Card Editor, Music Studio, Node Previewer, deploys), card/visual sync, perf/bench, `GAME.version`, small code tasks (< ~30 min). |
 | WORKER | Sonnet `nmb-worker` subagent, started by the orchestrator | One brief-ready code task (> ~30 min, allowed files, measurable done criteria) on its own `cc/<topic>` branch; AGENTS.md "Delegation". GPT may take one only if Tyler wakes it. |
 | DESIGN | Claude + Tyler | Values, specs, previews, design.md decisions. |
 | TYLER | Tyler | Approvals, playtests, device benches, GitHub settings, branch deletes. |
@@ -23,14 +23,14 @@ Prompt (GPT, only if Tyler wakes it): > No More Beyond: read AGENTS.md, CLAUDE.m
 
 | ID | Task | Lane | Needs | Status |
 |---|---|---|---|---|
-| T01 | Branch cleanup: delete the branches listed in "Branches" below; turn on "Automatically delete head branches" | TYLER | – | TODO |
+| T01 | Branch cleanup: delete every MERGED / IN-MAIN branch `tools/branches.py` lists; turn on "Automatically delete head branches" | TYLER | – | TODO |
 | T06 | Shift+B per T05 layer flag + one Chrome trace on v55; paste results | TYLER | – | TODO |
 | T33 | Playtest [T36 NMB Site](https://no-more-beyond.saeraneth.chatgpt.site) (game v56 + T12 NVN economy, T13 spawn curve, T14 Torrents, T25c NVN roots, T26 Echo income); note anything off | TYLER | – | TODO |
 | T36 | Integrate T12, T13, T14 into `gpt/interim` in that order (merge commits). Resolve conflicts keeping both sides: T25b node effects (Reserve N1–N3 NVN gains, capstones) and T12's 0.5 NVN / p 0.25 / 10 s pickups. Note: T13's spawn clock lowers kills before 5:00, so rerun `tools/balance_sim.py --curve --seconds 480 --seeds 11 --immortal --slc --movement loot --policy focused` and `tools/echo_income.py` and log the Echo change (the T26 income is time-led, so expect under 10%). Checks per task brief + smoke | GPT | – | DONE a210a05 |
 | T07 | Zoom aliasing (mipmapped atlas): merge `gpt/interim` into `gpt/T07-atlas-mipmaps` (91 behind), rerun its checks, merge into `gpt/interim` if smoke PASS; native GPU gate stays for Tyler's Shift+B. Nov 7 (Tyler): orchestrator merges main into it, checks + bench, merges to main if PASS | CLAUDE | – | TODO |
 | T30 | Node field build (phased brief: `docs/tasks/cc-t30-node-field.md`, T30a data/saves → T30b screen → T30c capstone switch → T34) (spec = T29 proposal, design.md §9 "T29 node field", Node Previewer https://claude.ai/artifact/NGzBxqkgAiwQsjdjpx1Cqn): replace the tabbed pyramids (`design.js`, `pyramid-data.js`, `menus.css` §7) and the v56 stop-gap (`node-field.html`, built by `tools/node_field.py`, opened by the Skills button `#skills-field`; delete all three and its AGENTS.md tools row when the real screen ships) with the T29 field exactly as the Node Previewer shows it (`previews/node-previewer.html`; same layout, constellation stars, root-only labels, zoom/pan/tilt, hover/purchase/keystone sounds, idle arena drawn by `NEON`/`NMBHUD`); tree data from the previewer's TREES/UTIL; full-refund migration (D19 rule, schema 34 → 35); capstone switching from the pause menu (D26b proposal); Opening Armory (T34). Pool and bound the arena; profile the screen with `tools/bench.py`-style timing (it is a menu, but must hold 144 Hz). Node effects: keep every T24 effect whose node survives; new nodes without an effect are listed EFFECT PENDING in the inspector | WORKER | – | WAIT-TYLER (D43 per-node feedback; then rebase T30a data on the approved nodes: `cc/t30a-field-data` `56ae6d4`; deploy T30a+T30b together) |
 | T34 | Opening Armory (Drafting capstone, design.md §9 T29): run-start selection of every weapon not carried, Innate face, cards shrunk to fit one screen; first earned level-up draft excludes owned weapons. Default for D26g: weapons only, DAB only once its root is owned | WORKER | T30 | TODO |
-| T28 | SWP canonical copy: write the values Tyler approved in `docs/tasks/t27-swp-missiles.md` into design.md §3/§6 SWP (copy only, no new values); list held SWP card offers for T22 | CLAUDE | – | DONE (Nov 7, Claude Code; see AGENTS.md history) |
+| T28 | SWP canonical copy: write the values Tyler approved in `docs/tasks/archive/t27-swp-missiles.md` into design.md §3/§6 SWP (copy only, no new values); list held SWP card offers for T22 | CLAUDE | – | DONE (Nov 7, Claude Code; see AGENTS.md history) |
 | T31 | DRN rebuild (D24e): sniper + linked triangle perimeter (design.md §6 DRN, O-44 values), replacing the legacy laser orbit; DRN root (20 NVN + 4 NVN/s) and Low Drain land with it | WORKER | – | DONE 9b5f13d (main; v58) |
 | T18 | DAB spec: design.md §6 entry with activation, values relative to CLR/SWP, shield rule (D3) | DESIGN | – | DONE (Tyler approved D30 Nov 7; design.md §6 DAB) |
 | T19 | DAB build (`weapon-dab.js`), pooled + profiled; after T30 (Tyler, Nov 7) | WORKER | T18, T30 | TODO |
@@ -58,15 +58,8 @@ Prompt (GPT, only if Tyler wakes it): > No More Beyond: read AGENTS.md, CLAUDE.m
 | T53 | First-run tutorial (Q13, Nov 7): first run ends with exactly the Echoes for the SLC root + BMR root; those two first, then the rest unlocks; SLC root no longer granted (D24b) | CLAUDE | T32, T30 | TODO |
 | T54 | SWP passive counter-missiles in game (design.md §6 SWP, D36 + Nov 8 patch rule): base pool 3, Interceptor Rack +2, shared 6 s recovery; cancel one connected patch of sites (≥3 touching) next to the player's cell, at least 3 sites still land; amber 0.2 s → green 0.2 s → faint green; pooled and profiled (Shift+P) before it ships. Look reference: Node Previewer barrage | CLAUDE | – | REVIEW (claude/sleepy-carson-ghgno4; smoke T54 checks) |
 
-## Branches (Nov 5)
-
-| Branch | State | Action |
-|---|---|---|
-| `claude/kind-mendel-i41sdp`, `claude/kind-mendel-i41sdp-roots`, `claude/v55-interim` | merged (PR #51, #52, v55 release PR) | delete |
-| `claude/friendly-newton-yp9ljr` | identical to an older main, no own commits | delete |
-| `gpt/t12-nvn-economy`, `gpt/t13-spawn-curve`, `gpt/t14-torrent-kiting` | integrated into `gpt/interim` by T36 (original PRs #40/#46/#48) | T36 integration complete; Tyler handles branch cleanup under T01 |
-| `gpt/review-t27-queue` | docs-only review evidence for T27 (merged Nov 4); 60 behind | delete (the evidence is in PR #37's audit) |
-| `gpt/T07-atlas-mipmaps` | draft PR #32, 91 behind | keep: T07 row |
+## Branches
+Live list: `python3 tools/branches.py`. Nov 8 cleanup: `claude/epic-euler-ikjral` (with `cc/wd1-sky`), `claude/adoring-euler-2gl8uo`, `claude/sleepy-carson-ghgno4`, `claude/zealous-bohr-2vlaj3`, `claude/proposal-book` (= `claude/upbeat-wright-eehdac`) merged to main. Held: `claude/design-tokens` vs `claude/gifted-ritchie-x91nu6` (`docs/status/design-tokens.md`), `cc/t30a-field-data` (D43), `gpt/T07-atlas-mipmaps` (T07; no common history with main after the Oct 30 rewrite). Every other branch is MERGED or IN-MAIN: Tyler deletes them (T01).
 
 ## Decisions for Tyler
 
@@ -84,7 +77,7 @@ Each has a provisional default already built or listed; changing one is a small 
 - **D27** Echo income (T26): see design.md §4 Echoes; confirm the target (first capstone in 8–12 normal runs, full tree 50+).
 - **D30a–g** (T18) DAB spec: activation, base form, geometry, damage, cooldown, interactions, draft placement; proposal + alternatives in design.md §6 "DAB". T19 waits on these.
 - **D31** Zero starting NVN (design.md §4) before the opening/discovery flow (T32): build now (early runs start empty) or wait for T32 (default: wait).
-- **D32–D41** (T21) numbers T40–T49 need, each with a default and an alternative: `docs/tasks/t21-values.md`.
+- **D32–D41** (T21) numbers T40–T49 need, each with a default and an alternative: `docs/tasks/archive/t21-values.md`.
 - **D43** (T30) Filler nodes: Tyler chose entirely new designs (Nov 7). 94 PLACEHOLDER nodes in Node Previewer v7; give feedback per node (name, effect, number). T30a data follows the result.
 - **D42** [APPROVED Nov 7: defaults a–e kept; written into design.md §6 DRN] (T31 DRN, worker defaults in `cc/t31-drn`): **a** sniper pace kept at the pre-T31 2.52 s (`sniper.interval` 14 × Deploy Again scaling) vs the new 10 s cooldown (1.8 s, +40% sniper rate); **b** Convergent Orbit pulse = one 0.1 s hit × 35% (≈ 4.9 base vs legacy 14.7, −67%) vs 1 s × 35% (49, +233%); **c** drone count 3 + (cards − 1) vs card count literally (1 drone at start); **d** Persistent Array acts on the conventional 5 s only (enhanced is toggled) vs also lengthening the 1 s shutdown; **e** small choices: sniper on-screen rule kept, fixed polygon (no rotation), link half-width 5, closing pulse also on OVR/empty-NVN end. Dead legacy card hooks for T22: Recurrence "orbits", `p.drnDuration`, DRN mythic rings.
 

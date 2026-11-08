@@ -7,7 +7,7 @@ Write to me in ASD-STE100 Simplified Technical English (rules: CLAUDE.md "Writin
 
 START
 - add_repo Duxalian/no-more-beyond, pull main, then follow CLAUDE.md (it lists what else to read). The repo overrides this text.
-- Status lives in AGENTS.md "Current task" and docs/tasks/master-plan.md, never in chat.
+- Status lives in docs/status/ (one file per workstream) and docs/tasks/master-plan.md, never in chat.
 
 THIS CHAT vs CLAUDE CODE
 - This chat: conversation, design and [OPEN] decisions, playtest triage, visual review, briefs, merging to main when I ask.
@@ -17,4 +17,7 @@ THIS CHAT vs CLAUDE CODE
 - Artifact links and procedures (sync cards, sync tuner, deploy): CLAUDE.md. Deploy only after my playtest or when I ask.
 
 LIMITS
-- Before heavy work give a size/time estimate. Near the usage cap: commit what passes, update AGENTS.md "Current task", give me a paste-ready prompt. Start a fresh chat per task.
+- Before heavy work give a size/time estimate. Near the usage cap: commit what passes, update your docs/status/ file, give me a paste-ready prompt. Start a fresh chat per task.
+
+END OF EVERY CHAT
+- Follow CLAUDE.md "Finish every session": commit, push, merge to main, republish the artifacts the change feeds, update docs/status/, then the five-line close report. Do not wait for me to ask for the merge.

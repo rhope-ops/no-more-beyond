@@ -3,7 +3,7 @@
 Tyler, Nov 8: tune the proposal-book weapon picks in the Visual Tuner like the other items; keep the proposal book's look (dark ground, iso grid, book palette); leave the system modular for enemies and terrain later.
 
 ## How a module works
-- One file per item: `previews/tuner/w-<weapon>.js`. `previews/tuner/build.sh` concatenates every `w-*.js` after `c2-modules.js` and before `d-items.js`.
+- One file per item: `previews/tuner/w-<weapon>.js`. `tools/build_tuner.py` adds every `w-*.js` after `c2-modules.js` and before `d-items.js`.
 - The file calls `registerModule({...})` once:
 ```js
 registerModule({
@@ -31,4 +31,4 @@ registerModule({
 - Enemies or terrain later: same `registerModule`, another group name.
 
 ## Check
-`sh previews/tuner/build.sh`, then load `previews/visual-tuner.html` (local HTTP server; Playwright with `tools/browser.py` flags; block fonts.googleapis.com or screenshots wait on fonts; capture with CDP `Page.captureScreenshot`), call `select('wfx-…')` in the page, confirm 0 page errors and the `#perf` text (`draw N ms`).
+`python3 tools/build_tuner.py`, then load `previews/omniversal-tuner.html` (local HTTP server; Playwright with `tools/browser.py` flags; block fonts.googleapis.com or screenshots wait on fonts; capture with CDP `Page.captureScreenshot`), call `select('wfx-…')` in the page, confirm 0 page errors and the `#perf` text (`draw N ms`).

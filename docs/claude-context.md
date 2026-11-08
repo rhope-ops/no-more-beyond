@@ -1,7 +1,7 @@
 # Working context for Claude (both lanes): No More Beyond
 Moved from the claude.ai Project doc "NMB Context" on 2026-11-03 so the claude.ai session and the Claude Code lane read
 the same rules. This file is the source; the Project doc only points here. Durable lessons and decisions that aren't
-obvious from the code. Live status always comes from AGENTS.md "Current task" and docs/tasks/master-plan.md.
+obvious from the code. Live status always comes from `docs/status/` and docs/tasks/master-plan.md.
 Edit with small find-and-replace after a pull, like any doc.
 
 ## Working with Tyler
@@ -25,7 +25,7 @@ Edit with small find-and-replace after a pull, like any doc.
 - 2026-11-03: a headless "+21% draw" was the bench starting before terrain warm-up finished, not a regression. Before blaming code for a perf delta, check what the measurement window contains (bakes, loads, warm-up). Headless CPU canvas exaggerates fill cost and hides GPU cost; use it for code-change comparisons only.
 
 ## Who does what
-- **claude.ai session (Cowork):** conversation with Tyler, design and [OPEN] decisions, playtest triage, visual review, briefs, the claude.ai Project. Either Claude lane merges to main when Tyler asks.
+- **claude.ai session (Cowork):** conversation with Tyler, design and [OPEN] decisions, playtest triage, visual review, briefs, the claude.ai Project. Either Claude lane merges its work to main at the end of every session (CLAUDE.md "Finish every session").
 - **Claude Code lane (cloud env "NMB validation", Opus):** the orchestrator. Runs the queue, delegates code rows to Sonnet workers (`AGENTS.md` "Delegation"), reviews and merges, checks, card sync, visual sync and deploys; see `docs/tasks/claude-code-instructions.md`. Has the artifact and artifact-database tools (probe, Nov 3); cannot see the claude.ai Project.
 - **Why this split (Nov 7):** long build/review sessions would fill the design chat; the cloud lane has the cached test stack. Workers cost ~10–15k tokens each to start, so small tasks stay with the orchestrator. Same-family review is less independent than GPT review was; for independent visual takes, a worker can build its own preview without seeing Claude's, or Tyler can wake GPT for preview-only work.
 

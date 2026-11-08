@@ -26,21 +26,21 @@ claude.ai Project or its docs. So the claude.ai session writes a brief; Claude C
    `tools/equiv_scenarios.py`, `tools/bench.py` alternating pairs, `tools/drawprof.py`, `tools/screens.py`,
    `tools/music/mixlive.py`. Report in the PR (or a new `cc/<topic>` PR for main) with before/after numbers.
 2. **Delegated code changes** from a brief: refactors, tool work, perf fixes with a measurable target, tests.
-3. **Worker and GPT branch review and merge**: `.claude/skills/review-merge/SKILL.md`; merge only when Tyler asks.
-4. **Card sync**, **visual sync** and **deploys** (deploy only when the brief says Tyler asked): follow
+3. **Worker and GPT branch review and merge**: `.claude/skills/review-merge/SKILL.md`; merge in the same session when the review passes.
+4. **Card sync**, **tuner sync** and **deploys** (at session end per `CLAUDE.md` "Finish every session"): follow
    `.claude/skills/sync-cards`, `sync-tuner` and `deploy`. Anything ambiguous, contradicting design.md or needing an
    [OPEN] decision is listed in the PR, not decided.
 
 ## What it does not do
 - No design decisions, card numbers it wasn't given, art/audio taste calls, or [OPEN] items: list candidates.
-- No artifact writes outside item 4 (Card Editor, Omniversal Tuner record-of-port, game deploy). No new artifacts
-  except preview pages a brief asks for.
-- Merges to `main` only when Tyler asks; no edits in GPT's open branches. Lanes and git safety in `AGENTS.md` apply.
+- Artifact writes: item 4 and republishing an artifact whose source changed (`CLAUDE.md` "Artifacts"). No new
+  artifacts except preview pages a brief asks for.
+- Merges its own work to `main` at session end (`CLAUDE.md` "Finish every session"); no edits in GPT's open branches. Lanes and git safety in `AGENTS.md` apply.
 - It can't read the claude.ai Project. Durable working rules it needs must be in the repo (CLAUDE.md, AGENTS.md,
   this file).
 
 ## Branches and PRs
-- Branch `cc/<topic>` from current `main`; one PR per brief. Title starts with `CC:`.
+- Branch `cc/<topic>` from current `main` (or the branch the session was given). A PR is optional; title starts with `CC:`.
 - PR body: what ran, exact commands, results table (before -> after, % change, noise note), anything not done, and
   the next command to resume.
 

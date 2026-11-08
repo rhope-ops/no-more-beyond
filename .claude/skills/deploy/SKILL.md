@@ -1,10 +1,10 @@
 ---
 name: deploy
-description: Publish a new game build to the game artifact. Use only when Tyler asks for a deploy (directly or via a brief), after the work is merged to main.
+description: Publish a new game build to the game artifact. Use at the end of any session that merged game-file changes to main (CLAUDE.md "Finish every session"), or when Tyler asks.
 ---
 # Deploy
 
-Deploy only after Tyler's playtest when he asks, and only from `main`.
+Deploy only from `main`. Deploy at session end when files `index.html` loads changed on `main` since the live build and smoke passes (Tyler, Nov 8: the game artifact is where he playtests). Skip only when Tyler said hold; then name the held build in the status file.
 
 1. Bump `GAME.version` once in `catalog.js` (commit it to main, or on a `cc/deploy-vNN` PR if you can't merge).
 2. `python3 tools/node_field.py --check` and `python3 tools/smoke.py` pass.
