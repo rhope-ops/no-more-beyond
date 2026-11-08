@@ -1,0 +1,2181 @@
+{
+  "schemaVersion": 1,
+  "id": "barycenter",
+  "title": "Barycenter",
+  "revision": "claude-r1",
+  "parentRevision": null,
+  "status": "draft",
+  "bpm": 175,
+  "bars": 64,
+  "sampleRate": 44100,
+  "frames": 3870720,
+  "assetBase": "../../audio/music/barycenter/",
+  "layers": [
+    {
+      "id": "kick",
+      "label": "Kick",
+      "role": "Two-step kick in the drops, half-time elsewhere",
+      "channels": 1,
+      "pan": 0.0,
+      "gainDb": -3.0,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            0.8
+          ],
+          [
+            0.3,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            0.7
+          ],
+          [
+            20,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.4405
+    },
+    {
+      "id": "snare",
+      "label": "Snare",
+      "role": "Drum-and-bass backbeat (2 and 4), half-time on 3; snare-roll builds and fills into drops",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -6.59,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            0.8
+          ],
+          [
+            0.3,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            0.7
+          ],
+          [
+            20,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.97
+    },
+    {
+      "id": "break",
+      "label": "Break",
+      "role": "Ghost-snare break in the drops; chopped jungle take from 4:00",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -7.96,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.45,
+            0
+          ],
+          [
+            0.7,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            0
+          ],
+          [
+            150,
+            0
+          ],
+          [
+            210,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        },
+        "modifiers": {
+          "kills": {
+            "defaultInput": 0,
+            "curve": [
+              [
+                0,
+                0.75
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          }
+        }
+      },
+      "enabled": true,
+      "peak": 0.97
+    },
+    {
+      "id": "hats",
+      "label": "Hats",
+      "role": "Off-beat hats and shakers; ride take from 3:00",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -6.0,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            0.6
+          ],
+          [
+            0.4,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            3600,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0.5,
+          "cards": 0.5,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.97
+    },
+    {
+      "id": "sub",
+      "label": "Sub",
+      "role": "Sine sub on the roots, locked to the kick",
+      "channels": 1,
+      "pan": 0.0,
+      "gainDb": -2.0,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            3600,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0.7,
+          "cards": 0.7,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.2071
+    },
+    {
+      "id": "bass",
+      "label": "Bass",
+      "role": "Bass; takes change at roll (0:00), reese (3:20), growl (8:00)",
+      "channels": 1,
+      "pan": 0.0,
+      "gainDb": -7.0,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.15,
+            0.45
+          ],
+          [
+            0.5,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            0
+          ],
+          [
+            25,
+            0
+          ],
+          [
+            55,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.2808
+    },
+    {
+      "id": "chords",
+      "label": "Piano",
+      "role": "Rolled piano chords and off-beat upper notes over a soft pad",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -10.0,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0.7
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            3600,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 1,
+          "cards": 1,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.6466
+    },
+    {
+      "id": "arp",
+      "label": "Arp",
+      "role": "Synthwave sequence; second pattern later in the run",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -15.0,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            0.5
+          ],
+          [
+            0.5,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            0
+          ],
+          [
+            80,
+            0
+          ],
+          [
+            120,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0.45,
+          "cards": 0.45,
+          "chrono": 1,
+          "emergence": 1
+        },
+        "modifiers": {
+          "chrono": {
+            "defaultInput": 0,
+            "curve": [
+              [
+                0,
+                1
+              ],
+              [
+                1,
+                0.5
+              ]
+            ]
+          }
+        }
+      },
+      "enabled": true,
+      "peak": 0.4488
+    },
+    {
+      "id": "lead",
+      "label": "Liquid lead",
+      "role": "Gliding liquid lead; anticipation take after 2:00, soaring take after 7:00; muffles at low health",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -8.0,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.18,
+            0
+          ],
+          [
+            0.35,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            0
+          ],
+          [
+            40,
+            0
+          ],
+          [
+            70,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        },
+        "modifiers": {
+          "health": {
+            "defaultInput": 1,
+            "curve": [
+              [
+                0,
+                0.55
+              ],
+              [
+                0.35,
+                1
+              ]
+            ]
+          }
+        }
+      },
+      "enabled": true,
+      "peak": 0.6339
+    },
+    {
+      "id": "voice",
+      "label": "Stabs",
+      "role": "Bright side-chained chord stabs in the drops",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -12.09,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.15,
+            0.45
+          ],
+          [
+            0.5,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            0
+          ],
+          [
+            25,
+            0
+          ],
+          [
+            55,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.97,
+      "smoothingSeconds": 0.4
+    },
+    {
+      "id": "heavy",
+      "label": "Heavy",
+      "role": "The theme an octave down, driven; kill bursts and high health",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -11.0,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            0
+          ],
+          [
+            0.55,
+            0
+          ],
+          [
+            0.85,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            0
+          ],
+          [
+            300,
+            0
+          ],
+          [
+            360,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        },
+        "modifiers": {
+          "kills": {
+            "defaultInput": 0,
+            "curve": [
+              [
+                0,
+                0.45
+              ],
+              [
+                0.6,
+                1
+              ]
+            ]
+          },
+          "health": {
+            "defaultInput": 1,
+            "curve": [
+              [
+                0,
+                0.3
+              ],
+              [
+                0.6,
+                0.8
+              ],
+              [
+                0.9,
+                1
+              ]
+            ]
+          }
+        }
+      },
+      "enabled": true,
+      "peak": 0.7167,
+      "smoothingSeconds": 0.18
+    },
+    {
+      "id": "tension",
+      "label": "Tension",
+      "role": "Dominant pulse and a widening semitone cluster; rises as health falls",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -11.0,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            3600,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        },
+        "modifiers": {
+          "health": {
+            "defaultInput": 1,
+            "curve": [
+              [
+                0,
+                1
+              ],
+              [
+                0.3,
+                0.85
+              ],
+              [
+                0.5,
+                0
+              ],
+              [
+                1,
+                0
+              ]
+            ]
+          }
+        }
+      },
+      "enabled": true,
+      "peak": 0.3721,
+      "smoothingSeconds": 1.0
+    },
+    {
+      "id": "chrono",
+      "label": "Chrono",
+      "role": "Frozen chords sagging in pitch and spreading heartbeats while aiming in slowed time",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -12.0,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            3600,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        },
+        "modifiers": {
+          "chrono": {
+            "defaultInput": 0,
+            "curve": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          }
+        }
+      },
+      "enabled": true,
+      "peak": 0.5774,
+      "smoothingSeconds": 0.25
+    },
+    {
+      "id": "ovr",
+      "label": "Overdrive",
+      "role": "Endless rising tone over a pumping low fifth during OVR",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -12.0,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            3600,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        },
+        "modifiers": {
+          "ovr": {
+            "defaultInput": 0,
+            "curve": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                1
+              ]
+            ]
+          }
+        }
+      },
+      "enabled": true,
+      "peak": 0.4584,
+      "smoothingSeconds": 0.25
+    },
+    {
+      "id": "fx",
+      "label": "FX",
+      "role": "Crashes and impacts on each drop, risers into them, downlifters out",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -3.13,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            0.4
+          ],
+          [
+            0.6,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            0.5
+          ],
+          [
+            60,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 0,
+          "cards": 0,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.97
+    }
+  ],
+  "sections": [
+    {
+      "id": "s0",
+      "startFrame": 0,
+      "endFrame": 483840,
+      "assets": {
+        "kick": {
+          "file": "kick-0-base-b6c00ee76aec.opus",
+          "frames": 483840,
+          "bytes": 243315,
+          "sha256": "b6c00ee76aeced2cdd9d156fa93aaa760ead616cf1150817772fad5a1215aefb"
+        },
+        "snare": {
+          "file": "snare-0-base-e7a1f5d14680.opus",
+          "frames": 483840,
+          "bytes": 104294,
+          "sha256": "e7a1f5d14680f6aac68842a21b9478c4bfefca28108a32a278d798da81673f5a"
+        },
+        "break": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "break-0-base-30d07e289006.opus",
+              "frames": 483840,
+              "bytes": 12187,
+              "sha256": "30d07e289006370dd9ac73592977e4e8170f38deb973972cbce9ea10bc191302"
+            },
+            {
+              "id": "chop",
+              "file": "break-0-chop-65bdde8c1e3b.opus",
+              "frames": 483840,
+              "bytes": 12191,
+              "sha256": "65bdde8c1e3b390d277a4c7f3d7743878ffb6272585735a8c4c2820c6bb1b51a",
+              "minSeconds": 240
+            }
+          ]
+        },
+        "hats": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "hats-0-base-457feb1090d7.opus",
+              "frames": 483840,
+              "bytes": 170832,
+              "sha256": "457feb1090d7846f51e47bfe08d93aa3a4942db9a42aae5d0f50fc0fd3f91545"
+            },
+            {
+              "id": "ride",
+              "file": "hats-0-ride-433c27d47f3c.opus",
+              "frames": 483840,
+              "bytes": 170883,
+              "sha256": "433c27d47f3c8c0fc0d627fab7c3774a9f8eb19bac7e480bec0efbfca8596c77",
+              "minSeconds": 180
+            }
+          ]
+        },
+        "sub": {
+          "file": "sub-0-base-57a59fe52962.opus",
+          "frames": 483840,
+          "bytes": 265027,
+          "sha256": "57a59fe52962f7078ba0ebafff9bb718653622f83ede845706069ed84197480b"
+        },
+        "bass": {
+          "variants": [
+            {
+              "id": "roll",
+              "file": "bass-0-roll-51126c454c81.opus",
+              "frames": 483840,
+              "bytes": 244252,
+              "sha256": "51126c454c81f4745b70402586abfa4e59daa714ea0cbed57f5dac75a6f4d9dd"
+            },
+            {
+              "id": "reese",
+              "file": "bass-0-reese-ddda875ef162.opus",
+              "frames": 483840,
+              "bytes": 201871,
+              "sha256": "ddda875ef1621c467a409a008e6e5bd4dd0d69d3e057e86e66ad95fc12a7b141",
+              "minSeconds": 200
+            },
+            {
+              "id": "growl",
+              "file": "bass-0-growl-866e806f066f.opus",
+              "frames": 483840,
+              "bytes": 190832,
+              "sha256": "866e806f066faba944eea587e419ef057ca9ce1e89dd37ae17f8e0126c4c7fab",
+              "minSeconds": 480
+            }
+          ]
+        },
+        "chords": {
+          "file": "chords-0-base-f93dc1277b24.opus",
+          "frames": 483840,
+          "bytes": 155897,
+          "sha256": "f93dc1277b244f39e310fea1eab7a94f6ba7be39499bbc76acb3683991e06f8e"
+        },
+        "arp": {
+          "variants": [
+            {
+              "id": "up",
+              "file": "arp-0-up-e3eef3773bd1.opus",
+              "frames": 483840,
+              "bytes": 207593,
+              "sha256": "e3eef3773bd17c1cf0b621a8acef6f400dc2c5f8e65a3237060e256b5a07629c"
+            },
+            {
+              "id": "wide",
+              "file": "arp-0-wide-9a51d45a42d8.opus",
+              "frames": 483840,
+              "bytes": 227658,
+              "sha256": "9a51d45a42d84680d410e823fa77477054c71fe820f6c1729546a6c479d93b68",
+              "minSeconds": 300
+            }
+          ]
+        },
+        "lead": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "lead-0-base-a2aa71743b3d.opus",
+              "frames": 483840,
+              "bytes": 50714,
+              "sha256": "a2aa71743b3ddbee53d07d742f964341ca24e8164c7558dec0faa32d7f4b0355"
+            },
+            {
+              "id": "vary",
+              "file": "lead-0-vary-c2ebc7737f57.opus",
+              "frames": 483840,
+              "bytes": 51058,
+              "sha256": "c2ebc7737f57327f0a4d148df8e26facf8a17b19d515030d760c1efde0467c41",
+              "minSeconds": 120
+            },
+            {
+              "id": "soar",
+              "file": "lead-0-soar-319590954046.opus",
+              "frames": 483840,
+              "bytes": 49323,
+              "sha256": "319590954046a171446b412c5c3c50bb7bf02f4b03ac1115d2d4efb2c7146209",
+              "minSeconds": 420
+            }
+          ]
+        },
+        "voice": {
+          "file": "voice-0-base-76b3be25e367.opus",
+          "frames": 483840,
+          "bytes": 36568,
+          "sha256": "76b3be25e36794b05055bc3b5dca0496a9c54ddad307fdb6045d70fe6ed46f5e"
+        },
+        "heavy": {
+          "file": "heavy-0-base-b59ae557e5fb.opus",
+          "frames": 483840,
+          "bytes": 27425,
+          "sha256": "b59ae557e5fbbf9ed00bf83271230b683639002c3dba3ba770754aa0837eca0a"
+        },
+        "tension": {
+          "file": "tension-0-base-685f06a88acd.opus",
+          "frames": 483840,
+          "bytes": 158116,
+          "sha256": "685f06a88acd642f9b7977293cfcc68ed9371b1102f820a855bce29edc792432"
+        },
+        "chrono": {
+          "file": "chrono-0-base-6914c3e823ee.opus",
+          "frames": 483840,
+          "bytes": 181275,
+          "sha256": "6914c3e823eea52fe5e5ee257cccd0a296656b96879d1d18bb404b1fbd244f49"
+        },
+        "ovr": {
+          "file": "ovr-0-base-898f549ae48e.opus",
+          "frames": 483840,
+          "bytes": 137735,
+          "sha256": "898f549ae48e7b6425ed69ae8aeed7d456dee2d5c7054f1362c8b1434e4fbe04"
+        },
+        "fx": {
+          "file": "fx-0-base-1292a0afd0f4.opus",
+          "frames": 483840,
+          "bytes": 69214,
+          "sha256": "1292a0afd0f40ec8c49ec98c93a0ab27f8afe268f0158fe31ffa8c2ef00b8d38"
+        }
+      }
+    },
+    {
+      "id": "s1",
+      "startFrame": 483840,
+      "endFrame": 967680,
+      "assets": {
+        "kick": {
+          "file": "kick-1-base-fc897b8a54d5.opus",
+          "frames": 483840,
+          "bytes": 256086,
+          "sha256": "fc897b8a54d5c33e36ea9297fbce0b0dd33ddc27106db01de06dfeba2ad4a34f"
+        },
+        "snare": {
+          "file": "snare-1-base-2b25161205ea.opus",
+          "frames": 483840,
+          "bytes": 115152,
+          "sha256": "2b25161205ea1682f744eae313e0c690dba5a8c8b0914d15df580bdb674a3a48"
+        },
+        "break": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "break-1-base-19228be232b1.opus",
+              "frames": 483840,
+              "bytes": 129955,
+              "sha256": "19228be232b188f3ea7e2e43d99324c68bb278be2be0fbfd52436c1f285dfb3c"
+            },
+            {
+              "id": "chop",
+              "file": "break-1-chop-bddf90f2d00a.opus",
+              "frames": 483840,
+              "bytes": 132211,
+              "sha256": "bddf90f2d00a714a5623a4c3a4e1d2b7d4859731ca646e11ee3e1798d40b2fea",
+              "minSeconds": 240
+            }
+          ]
+        },
+        "hats": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "hats-1-base-8d8a75da2179.opus",
+              "frames": 483840,
+              "bytes": 149365,
+              "sha256": "8d8a75da2179d6aebd0cb43ab3355ad2cda30197777d1ec6b4ff273ec75148b0"
+            },
+            {
+              "id": "ride",
+              "file": "hats-1-ride-927c48d98feb.opus",
+              "frames": 483840,
+              "bytes": 177276,
+              "sha256": "927c48d98feb417ad26f3b0ba47b3563b6448ea514f6f66e9841741772d9ec61",
+              "minSeconds": 180
+            }
+          ]
+        },
+        "sub": {
+          "file": "sub-1-base-1055ff5c5510.opus",
+          "frames": 483840,
+          "bytes": 265084,
+          "sha256": "1055ff5c5510b8fd981cf7b5c2d13eb12175c56263a48b8f0428738c2f362508"
+        },
+        "bass": {
+          "variants": [
+            {
+              "id": "roll",
+              "file": "bass-1-roll-aa6c36195132.opus",
+              "frames": 483840,
+              "bytes": 244238,
+              "sha256": "aa6c361951327740f146f30c74405d1ece16bf0a32504ae4f5c632ba3e225773"
+            },
+            {
+              "id": "reese",
+              "file": "bass-1-reese-ede1b4da996b.opus",
+              "frames": 483840,
+              "bytes": 204103,
+              "sha256": "ede1b4da996b9ce091497703d32bf7938dc3b24f34e8ccc7ecd925240e8dcf7c",
+              "minSeconds": 200
+            },
+            {
+              "id": "growl",
+              "file": "bass-1-growl-eaed2c3322cc.opus",
+              "frames": 483840,
+              "bytes": 191089,
+              "sha256": "eaed2c3322cc8294a542c98f484b6db6c13e52d8b9b3a890cf09384238671d2b",
+              "minSeconds": 480
+            }
+          ]
+        },
+        "chords": {
+          "file": "chords-1-base-ef472810f7a6.opus",
+          "frames": 483840,
+          "bytes": 156583,
+          "sha256": "ef472810f7a640e60945e7cb799be468e914043d286cd716d3f0e64ad33a8408"
+        },
+        "arp": {
+          "variants": [
+            {
+              "id": "up",
+              "file": "arp-1-up-9ad285565e1e.opus",
+              "frames": 483840,
+              "bytes": 207939,
+              "sha256": "9ad285565e1eff59c264d1fdb89a5af5b31d1c0c6048003225f014f2a1ea50a8"
+            },
+            {
+              "id": "wide",
+              "file": "arp-1-wide-e1677c825bfe.opus",
+              "frames": 483840,
+              "bytes": 227265,
+              "sha256": "e1677c825bfe621ba703db450485b5326042b8e30a2a25371eca169371419288",
+              "minSeconds": 300
+            }
+          ]
+        },
+        "lead": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "lead-1-base-e0fd900a48d0.opus",
+              "frames": 483840,
+              "bytes": 175145,
+              "sha256": "e0fd900a48d03c416d8b41e07b679d253062ab007ef1055958beb51ee87f2144"
+            },
+            {
+              "id": "vary",
+              "file": "lead-1-vary-04b5db4b35f1.opus",
+              "frames": 483840,
+              "bytes": 178445,
+              "sha256": "04b5db4b35f15bfd0e62e0dfc40b948e94ce27166c7a406e7d6693f8a2942416",
+              "minSeconds": 120
+            },
+            {
+              "id": "soar",
+              "file": "lead-1-soar-73bc90065749.opus",
+              "frames": 483840,
+              "bytes": 175145,
+              "sha256": "73bc90065749f496a88483a5d1b0be98b28f9d1267bed541039f53e2a0ede9a4",
+              "minSeconds": 420
+            }
+          ]
+        },
+        "voice": {
+          "file": "voice-1-base-03747a9cd71e.opus",
+          "frames": 483840,
+          "bytes": 162018,
+          "sha256": "03747a9cd71e0fa502c3a7671cfa01d6326c76e36e84781645c98b7579f79144"
+        },
+        "heavy": {
+          "file": "heavy-1-base-c27700adfb2b.opus",
+          "frames": 483840,
+          "bytes": 2630,
+          "sha256": "c27700adfb2bac24d2917d9b5eb58b91f10f9c393e6e11903d129584a4ec7447"
+        },
+        "tension": {
+          "file": "tension-1-base-2379433541f6.opus",
+          "frames": 483840,
+          "bytes": 158310,
+          "sha256": "2379433541f682318d9c44b4d17f536e9e34b46d80fea9e115f603ec49d08612"
+        },
+        "chrono": {
+          "file": "chrono-1-base-4190e9bd5489.opus",
+          "frames": 483840,
+          "bytes": 180798,
+          "sha256": "4190e9bd548974ae234793e3371a4483f917163ac4ca6e0c8c00235a268733af"
+        },
+        "ovr": {
+          "file": "ovr-1-base-c32f2cb79d21.opus",
+          "frames": 483840,
+          "bytes": 136753,
+          "sha256": "c32f2cb79d212ebad881d38e2a5e100b3e18af72adc63578f29c72b2d596755b"
+        },
+        "fx": {
+          "file": "fx-1-base-3230118f88b1.opus",
+          "frames": 483840,
+          "bytes": 92926,
+          "sha256": "3230118f88b1adc51fd189f13a96684613b75101582a64ad8f7b212374b40e48"
+        }
+      }
+    },
+    {
+      "id": "s2",
+      "startFrame": 967680,
+      "endFrame": 1451520,
+      "assets": {
+        "kick": {
+          "file": "kick-2-base-2e0c019ee87e.opus",
+          "frames": 483840,
+          "bytes": 256583,
+          "sha256": "2e0c019ee87e3f430221ebf43a86cec9bf852f943fea1614602e26c5c0d0450d"
+        },
+        "snare": {
+          "file": "snare-2-base-21544d2d5dd1.opus",
+          "frames": 483840,
+          "bytes": 115153,
+          "sha256": "21544d2d5dd1f76970b664563495225d23c40c48e3622c966bc870c39c97b7f7"
+        },
+        "break": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "break-2-base-fbdf0fb217c5.opus",
+              "frames": 483840,
+              "bytes": 131373,
+              "sha256": "fbdf0fb217c5873572a2706882cbb78cba1cfa179ac7f62892b3f1f134a3204b"
+            },
+            {
+              "id": "chop",
+              "file": "break-2-chop-9c12e3a0c754.opus",
+              "frames": 483840,
+              "bytes": 133622,
+              "sha256": "9c12e3a0c754f47ef825c426fe938cf34d394cba8cab410de5346907689b4840",
+              "minSeconds": 240
+            }
+          ]
+        },
+        "hats": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "hats-2-base-7c4e3cf23b5c.opus",
+              "frames": 483840,
+              "bytes": 149274,
+              "sha256": "7c4e3cf23b5cd780b8c2989348543bae75095620419f79e9eecab31f557c368c"
+            },
+            {
+              "id": "ride",
+              "file": "hats-2-ride-33db062ecc6a.opus",
+              "frames": 483840,
+              "bytes": 177308,
+              "sha256": "33db062ecc6a6899bfb5d674ee65ef7e82c8dc0ac4364deafdb98740ed02d491",
+              "minSeconds": 180
+            }
+          ]
+        },
+        "sub": {
+          "file": "sub-2-base-67d19e043aa7.opus",
+          "frames": 483840,
+          "bytes": 265157,
+          "sha256": "67d19e043aa740ac0a61e795f3f6910d26f39381ec76f11afb24a0b398c2d25c"
+        },
+        "bass": {
+          "variants": [
+            {
+              "id": "roll",
+              "file": "bass-2-roll-5157db7e471c.opus",
+              "frames": 483840,
+              "bytes": 244231,
+              "sha256": "5157db7e471c16801173f47007cbfe95a68e4e8f62fb1fae7223ef50cdfafda9"
+            },
+            {
+              "id": "reese",
+              "file": "bass-2-reese-85fe0615dfce.opus",
+              "frames": 483840,
+              "bytes": 203957,
+              "sha256": "85fe0615dfce01faa32b0840120df113e85928fcfda82eae8762e04fe56ede95",
+              "minSeconds": 200
+            },
+            {
+              "id": "growl",
+              "file": "bass-2-growl-9c82ff6eeae8.opus",
+              "frames": 483840,
+              "bytes": 190976,
+              "sha256": "9c82ff6eeae8cd36f10ae112ae98e0349e19e8561d71e233605dd494e9f98705",
+              "minSeconds": 480
+            }
+          ]
+        },
+        "chords": {
+          "file": "chords-2-base-41a92bfc3ac2.opus",
+          "frames": 483840,
+          "bytes": 156713,
+          "sha256": "41a92bfc3ac248118738f6776bf449fb18ceae63fbdfc6277a4581808afb1ac8"
+        },
+        "arp": {
+          "variants": [
+            {
+              "id": "up",
+              "file": "arp-2-up-1941f44d8b6c.opus",
+              "frames": 483840,
+              "bytes": 207922,
+              "sha256": "1941f44d8b6c8520f9bca23e4803da840eeb16070aad3853bf2c7d170e10f115"
+            },
+            {
+              "id": "wide",
+              "file": "arp-2-wide-aa95c4e70700.opus",
+              "frames": 483840,
+              "bytes": 227245,
+              "sha256": "aa95c4e70700c7761ecb7f96b48226514e6806634e4266a5c3763862d0e470f1",
+              "minSeconds": 300
+            }
+          ]
+        },
+        "lead": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "lead-2-base-120708f5ec87.opus",
+              "frames": 483840,
+              "bytes": 175074,
+              "sha256": "120708f5ec8761dc84ff5c8d8e25c815efd637c5dd8e43092592916239001b98"
+            },
+            {
+              "id": "vary",
+              "file": "lead-2-vary-ab3f39e485cb.opus",
+              "frames": 483840,
+              "bytes": 176054,
+              "sha256": "ab3f39e485cb93e40359796f5885fbcc977742f0087f5f7892cd822009d6840e",
+              "minSeconds": 120
+            },
+            {
+              "id": "soar",
+              "file": "lead-2-soar-7919bc740790.opus",
+              "frames": 483840,
+              "bytes": 175075,
+              "sha256": "7919bc740790d09b65be7352a50e6d924a111d3046d19241f4382812a2532405",
+              "minSeconds": 420
+            }
+          ]
+        },
+        "voice": {
+          "file": "voice-2-base-45a37b024a96.opus",
+          "frames": 483840,
+          "bytes": 162979,
+          "sha256": "45a37b024a96bcb5b023d1ef105757b760507ef17f070adc9a7dec7ea4878bb1"
+        },
+        "heavy": {
+          "file": "heavy-2-base-8dff7ce93e39.opus",
+          "frames": 483840,
+          "bytes": 2630,
+          "sha256": "8dff7ce93e393352ca4dc704d4425dc72dc48e1bed06e3618ae8f3dcf96c28b5"
+        },
+        "tension": {
+          "file": "tension-2-base-1de23dfdc9bc.opus",
+          "frames": 483840,
+          "bytes": 158264,
+          "sha256": "1de23dfdc9bc4fef4bd69febb602119e8eebc98c5d3e0d6e1a7a3cca42ff2324"
+        },
+        "chrono": {
+          "file": "chrono-2-base-03c8132d1b5f.opus",
+          "frames": 483840,
+          "bytes": 180798,
+          "sha256": "03c8132d1b5f566c9789fc6b7ea1fd49e0cd196d522b38e62aaea02fab5f9f69"
+        },
+        "ovr": {
+          "file": "ovr-2-base-a0b0a4a06d49.opus",
+          "frames": 483840,
+          "bytes": 136750,
+          "sha256": "a0b0a4a06d49d845f52887475b2caadcafd7dd38a7a86122e51e464033f631e0"
+        },
+        "fx": {
+          "file": "fx-2-base-e4a7906e70a7.opus",
+          "frames": 483840,
+          "bytes": 2630,
+          "sha256": "e4a7906e70a7cf2c25b2a06169e5f0905f65cc4bded573501dd47865f389ca53"
+        }
+      }
+    },
+    {
+      "id": "s3",
+      "startFrame": 1451520,
+      "endFrame": 1935360,
+      "assets": {
+        "kick": {
+          "file": "kick-3-base-e5505a1675f9.opus",
+          "frames": 483840,
+          "bytes": 256376,
+          "sha256": "e5505a1675f90a7e50653e362994f7809babff36d75af25a2326df2dc8bba6fa"
+        },
+        "snare": {
+          "file": "snare-3-base-e64a108fa72c.opus",
+          "frames": 483840,
+          "bytes": 115641,
+          "sha256": "e64a108fa72c5f1c87ec30cb9115fa25ff3482ac843ee72bdb084dc5982680b9"
+        },
+        "break": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "break-3-base-44b9c4d21dfc.opus",
+              "frames": 483840,
+              "bytes": 131373,
+              "sha256": "44b9c4d21dfcb7f9c94a2415dda4aeb36d9fb2898f8294a4743c8c734de529f1"
+            },
+            {
+              "id": "chop",
+              "file": "break-3-chop-472af88ae621.opus",
+              "frames": 483840,
+              "bytes": 133622,
+              "sha256": "472af88ae621f3150cc4fe42e3c7c97d6e918d3ebfdfd166922e07dc7364f8eb",
+              "minSeconds": 240
+            }
+          ]
+        },
+        "hats": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "hats-3-base-dc0fd8031797.opus",
+              "frames": 483840,
+              "bytes": 149278,
+              "sha256": "dc0fd80317978e1558aad31c231d94b86cb6626d3f618d1f2229cbfb116f0dda"
+            },
+            {
+              "id": "ride",
+              "file": "hats-3-ride-9bbceb94ba6b.opus",
+              "frames": 483840,
+              "bytes": 177312,
+              "sha256": "9bbceb94ba6ba9af5c85baaa058b2150fab12029020a5c4f5c7204ce9ca6324e",
+              "minSeconds": 180
+            }
+          ]
+        },
+        "sub": {
+          "file": "sub-3-base-3ee844100471.opus",
+          "frames": 483840,
+          "bytes": 265156,
+          "sha256": "3ee8441004712687475b4f49c6cd3325dd629e2e0c78139c1060e3bd66532ce5"
+        },
+        "bass": {
+          "variants": [
+            {
+              "id": "roll",
+              "file": "bass-3-roll-8bdff6bb13d7.opus",
+              "frames": 483840,
+              "bytes": 244234,
+              "sha256": "8bdff6bb13d71d25771d0d9cbfe4d627d2d1048136916b94ddad8d406a0d82cc"
+            },
+            {
+              "id": "reese",
+              "file": "bass-3-reese-a38efec20abd.opus",
+              "frames": 483840,
+              "bytes": 204082,
+              "sha256": "a38efec20abdce78d3b13703dff54ffa7ce62f818c277539efeadb5e1474b90e",
+              "minSeconds": 200
+            },
+            {
+              "id": "growl",
+              "file": "bass-3-growl-268f81349cc9.opus",
+              "frames": 483840,
+              "bytes": 191207,
+              "sha256": "268f81349cc9f439a06d9a1d62a320336a53881f8402c7dcd9b7606046be5be4",
+              "minSeconds": 480
+            }
+          ]
+        },
+        "chords": {
+          "file": "chords-3-base-f6c4151749ed.opus",
+          "frames": 483840,
+          "bytes": 155220,
+          "sha256": "f6c4151749ed1ad97ec445e6173fbb11db2b91a21e83409e214bcc16a5bb5a0f"
+        },
+        "arp": {
+          "variants": [
+            {
+              "id": "up",
+              "file": "arp-3-up-997cc925a6c4.opus",
+              "frames": 483840,
+              "bytes": 207891,
+              "sha256": "997cc925a6c48d272d7d6d1d389b3da9efab3462b2340b3a7e8cd1464fc81d20"
+            },
+            {
+              "id": "wide",
+              "file": "arp-3-wide-43fb7fe6c630.opus",
+              "frames": 483840,
+              "bytes": 227251,
+              "sha256": "43fb7fe6c63077cf5f2ae1cda9dc5eba68cc042100f641f6be59e0fefcba78dc",
+              "minSeconds": 300
+            }
+          ]
+        },
+        "lead": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "lead-3-base-03d3f9b81817.opus",
+              "frames": 483840,
+              "bytes": 175463,
+              "sha256": "03d3f9b818173449e36e6739fdd24e39dadb08ee71b14bec96a9006d5c832e4f"
+            },
+            {
+              "id": "vary",
+              "file": "lead-3-vary-568010e89424.opus",
+              "frames": 483840,
+              "bytes": 176021,
+              "sha256": "568010e8942406c5bd03e1a547393e197e2a559a585b31955657c9649d5dc9ca",
+              "minSeconds": 120
+            },
+            {
+              "id": "soar",
+              "file": "lead-3-soar-b59e058f460e.opus",
+              "frames": 483840,
+              "bytes": 175463,
+              "sha256": "b59e058f460eb82ebf173367bbb6aeec083bfef8008f0cbedbbecde8bce99a1d",
+              "minSeconds": 420
+            }
+          ]
+        },
+        "voice": {
+          "file": "voice-3-base-9ea4d1b4f49b.opus",
+          "frames": 483840,
+          "bytes": 162207,
+          "sha256": "9ea4d1b4f49be824f84441e52ac86767dc4dcc0c5f1613631d8c4b04f1edfb23"
+        },
+        "heavy": {
+          "file": "heavy-3-base-673c3b3b3f8c.opus",
+          "frames": 483840,
+          "bytes": 2630,
+          "sha256": "673c3b3b3f8cb55caec290e56d5024eaadd94c6abb4b5553a71ef045c68b446b"
+        },
+        "tension": {
+          "file": "tension-3-base-15645222d1af.opus",
+          "frames": 483840,
+          "bytes": 158306,
+          "sha256": "15645222d1af29bef9331eadc1aa163f43401d9a52909efa29aa1a4117c63a36"
+        },
+        "chrono": {
+          "file": "chrono-3-base-a99552783222.opus",
+          "frames": 483840,
+          "bytes": 180803,
+          "sha256": "a9955278322209a5aabb98326c4fdc01b8a43b4667ecab52757847fa284f1f34"
+        },
+        "ovr": {
+          "file": "ovr-3-base-ea3f7be79ec7.opus",
+          "frames": 483840,
+          "bytes": 136752,
+          "sha256": "ea3f7be79ec783e0541f4782d788b15f192c4698bf1cac2c2309701696a87514"
+        },
+        "fx": {
+          "file": "fx-3-base-416650eb9e0f.opus",
+          "frames": 483840,
+          "bytes": 44234,
+          "sha256": "416650eb9e0f0bc727851578a7cb05a9a18a890b2a67dc0894527c9b6129b5ae"
+        }
+      }
+    },
+    {
+      "id": "s4",
+      "startFrame": 1935360,
+      "endFrame": 2419200,
+      "assets": {
+        "kick": {
+          "file": "kick-4-base-0f7759885cda.opus",
+          "frames": 483840,
+          "bytes": 2630,
+          "sha256": "0f7759885cda3e1f1db0d1d33a8d9476d613d624488e536ef59df401e9038bbd"
+        },
+        "snare": {
+          "file": "snare-4-base-603c1a77b8ba.opus",
+          "frames": 483840,
+          "bytes": 14004,
+          "sha256": "603c1a77b8ba0a04b1e583109ac3573c662276f1b002ffe3db7d0f96a562a628"
+        },
+        "break": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "break-4-base-8a57893468f1.opus",
+              "frames": 483840,
+              "bytes": 13033,
+              "sha256": "8a57893468f148edcefddb3b2aeef66a76167a0f05c56c3f179b7d5ee0fbae07"
+            },
+            {
+              "id": "chop",
+              "file": "break-4-chop-ae764ed12023.opus",
+              "frames": 483840,
+              "bytes": 12927,
+              "sha256": "ae764ed120233c770755097c88384f0645a92c761e1eac7714c7155ecee3b52e",
+              "minSeconds": 240
+            }
+          ]
+        },
+        "hats": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "hats-4-base-ea1ea83f622f.opus",
+              "frames": 483840,
+              "bytes": 11170,
+              "sha256": "ea1ea83f622f50acec1649142be71191596829e5e8095a0b711c834dc72c227d"
+            },
+            {
+              "id": "ride",
+              "file": "hats-4-ride-0d9495f7cbc5.opus",
+              "frames": 483840,
+              "bytes": 12224,
+              "sha256": "0d9495f7cbc54fc6024b9cdb8cc1929a2fa2df71f224ebf801b776586b792045",
+              "minSeconds": 180
+            }
+          ]
+        },
+        "sub": {
+          "file": "sub-4-base-7e2be0d3a848.opus",
+          "frames": 483840,
+          "bytes": 265020,
+          "sha256": "7e2be0d3a848f7392c0207427eea24f09f5772e212521d2c64809a93ad265d28"
+        },
+        "bass": {
+          "variants": [
+            {
+              "id": "roll",
+              "file": "bass-4-roll-928ea30c18ac.opus",
+              "frames": 483840,
+              "bytes": 16227,
+              "sha256": "928ea30c18ace1aed33b37753bc9cc5a9524ed66ef12019b02c578988985b2c7"
+            },
+            {
+              "id": "reese",
+              "file": "bass-4-reese-c1777ac3c3df.opus",
+              "frames": 483840,
+              "bytes": 10383,
+              "sha256": "c1777ac3c3dffb0a2acd124f3654d8d9ec2f03091c884ba46a5aec28f63ccd3d",
+              "minSeconds": 200
+            },
+            {
+              "id": "growl",
+              "file": "bass-4-growl-4eb103ec42fe.opus",
+              "frames": 483840,
+              "bytes": 15264,
+              "sha256": "4eb103ec42fee9aacfe311d01967dece3060775b01f6f341d90411d5459f76a0",
+              "minSeconds": 480
+            }
+          ]
+        },
+        "chords": {
+          "file": "chords-4-base-c179c5fad01b.opus",
+          "frames": 483840,
+          "bytes": 156077,
+          "sha256": "c179c5fad01bc1416bd67e849c71953666d489e1ba657e7faee10d7fa45143ab"
+        },
+        "arp": {
+          "variants": [
+            {
+              "id": "up",
+              "file": "arp-4-up-a17f78ccd8d1.opus",
+              "frames": 483840,
+              "bytes": 207973,
+              "sha256": "a17f78ccd8d16d624857b1aaea8a8c0f8ed0d1c6c476f7fe74cd11afc0ea8ce8"
+            },
+            {
+              "id": "wide",
+              "file": "arp-4-wide-f9c386a1fc61.opus",
+              "frames": 483840,
+              "bytes": 226811,
+              "sha256": "f9c386a1fc616c11b4c175befe8f23fc8bac70078cd168f5295918133795e5a2",
+              "minSeconds": 300
+            }
+          ]
+        },
+        "lead": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "lead-4-base-021929f5eb36.opus",
+              "frames": 483840,
+              "bytes": 63173,
+              "sha256": "021929f5eb36d1bc7b97116114a824cd05e261518a1f6d340355b8ddab8f2eca"
+            },
+            {
+              "id": "vary",
+              "file": "lead-4-vary-574f706fc833.opus",
+              "frames": 483840,
+              "bytes": 62807,
+              "sha256": "574f706fc8331a1de6b5e25218e68ce63887b34e4101198b50451592c16336f2",
+              "minSeconds": 120
+            },
+            {
+              "id": "soar",
+              "file": "lead-4-soar-7fe35a4f1911.opus",
+              "frames": 483840,
+              "bytes": 64279,
+              "sha256": "7fe35a4f191155be139be0c33fe2bc73e9f24c0892d952ceda0be64723e8262a",
+              "minSeconds": 420
+            }
+          ]
+        },
+        "voice": {
+          "file": "voice-4-base-7cfc7068385a.opus",
+          "frames": 483840,
+          "bytes": 49288,
+          "sha256": "7cfc7068385aeafe0fade776ebe12dd8ba61495d4ae9ad19c81fb277646b7e63"
+        },
+        "heavy": {
+          "file": "heavy-4-base-61d23dfc5043.opus",
+          "frames": 483840,
+          "bytes": 2876,
+          "sha256": "61d23dfc5043b1e136f8d63c82ad035f5ce4497577fbd2ecc45ba3cf003fb2ff"
+        },
+        "tension": {
+          "file": "tension-4-base-ca78dfca508d.opus",
+          "frames": 483840,
+          "bytes": 158259,
+          "sha256": "ca78dfca508d2ed9b8254115361242812e65bff6752a852884b2ac5ae761a179"
+        },
+        "chrono": {
+          "file": "chrono-4-base-f512c2c9fd27.opus",
+          "frames": 483840,
+          "bytes": 180801,
+          "sha256": "f512c2c9fd275d2a8d5b01264eed5bdf76d67bb49de1b854603e9a037f2cf7c3"
+        },
+        "ovr": {
+          "file": "ovr-4-base-d5c597f5daaf.opus",
+          "frames": 483840,
+          "bytes": 136754,
+          "sha256": "d5c597f5daafde3270e41b17ff2539400f5738d2281d965cf5b77771ab466175"
+        },
+        "fx": {
+          "file": "fx-4-base-ab9150fcfad3.opus",
+          "frames": 483840,
+          "bytes": 39018,
+          "sha256": "ab9150fcfad35a160d4a251fa381f437b78cc045ca0c0408c785f6fe8488aac3"
+        }
+      }
+    },
+    {
+      "id": "s5",
+      "startFrame": 2419200,
+      "endFrame": 2903040,
+      "assets": {
+        "kick": {
+          "file": "kick-5-base-7eeacdc41027.opus",
+          "frames": 483840,
+          "bytes": 123217,
+          "sha256": "7eeacdc41027efe57af141104339c39ab3548aedd001f0137ab570d469a39d80"
+        },
+        "snare": {
+          "file": "snare-5-base-c189f5fa439b.opus",
+          "frames": 483840,
+          "bytes": 63253,
+          "sha256": "c189f5fa439b957f557693e793c59c686d61ca5517f79e2ae4285028c5a26946"
+        },
+        "break": {
+          "file": "break-5-base-bb25e04328b0.opus",
+          "frames": 483840,
+          "bytes": 2630,
+          "sha256": "bb25e04328b095fd7a9a584f0f205a3ba780574c2d5a47dfbed67af45b855bdf"
+        },
+        "hats": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "hats-5-base-3d01788bd205.opus",
+              "frames": 483840,
+              "bytes": 88942,
+              "sha256": "3d01788bd20573681ffde700e9474279b84c2c5ddf5db49afec07232834dc63c"
+            },
+            {
+              "id": "ride",
+              "file": "hats-5-ride-abff51add3ac.opus",
+              "frames": 483840,
+              "bytes": 88943,
+              "sha256": "abff51add3ac6f8aead118f5f3fe0f4fd88cc1806df0831097702e5d3caf0bdf",
+              "minSeconds": 180
+            }
+          ]
+        },
+        "sub": {
+          "file": "sub-5-base-72631fa6d3bb.opus",
+          "frames": 483840,
+          "bytes": 263828,
+          "sha256": "72631fa6d3bb3330d3ad9c1eef75f753e5ec90382e6c506629d69550c7ce654e"
+        },
+        "bass": {
+          "file": "bass-5-roll-f5917dccad89.opus",
+          "frames": 483840,
+          "bytes": 202348,
+          "sha256": "f5917dccad89b7089a66ed62c934fbdd0f7821c09c0b7cc0f1f6c0459a091d63"
+        },
+        "chords": {
+          "file": "chords-5-base-ff194180c313.opus",
+          "frames": 483840,
+          "bytes": 160594,
+          "sha256": "ff194180c31382e4d20df47174c146f45634b8da17a48bbbc65bbecd0f0a36d5"
+        },
+        "arp": {
+          "variants": [
+            {
+              "id": "up",
+              "file": "arp-5-up-e18560ff8022.opus",
+              "frames": 483840,
+              "bytes": 207208,
+              "sha256": "e18560ff8022a8e66c7b2101449cab88ff07f6471f203121f6a0420129959a16"
+            },
+            {
+              "id": "wide",
+              "file": "arp-5-wide-ac6b77e590e3.opus",
+              "frames": 483840,
+              "bytes": 225476,
+              "sha256": "ac6b77e590e37ba24047ec13975424ea0d685d381da6840bb6712a8ed724eade",
+              "minSeconds": 300
+            }
+          ]
+        },
+        "lead": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "lead-5-base-c346f179b4e2.opus",
+              "frames": 483840,
+              "bytes": 181100,
+              "sha256": "c346f179b4e2527e8e8d5570765d7b0f6fa409e49efd99e6e8c167cf207ede9a"
+            },
+            {
+              "id": "vary",
+              "file": "lead-5-vary-98f4e4b724bf.opus",
+              "frames": 483840,
+              "bytes": 183405,
+              "sha256": "98f4e4b724bf83272e1d58fa58b66136cd0e13f7d27cbcb493b537a92267c6d0",
+              "minSeconds": 120
+            },
+            {
+              "id": "soar",
+              "file": "lead-5-soar-583dc9ad57bc.opus",
+              "frames": 483840,
+              "bytes": 181100,
+              "sha256": "583dc9ad57bc33811c747d400da325f60ef36ca1960d3553197f69ae3a4ae16c",
+              "minSeconds": 420
+            }
+          ]
+        },
+        "voice": {
+          "file": "voice-5-base-5b923d1fcf7c.opus",
+          "frames": 483840,
+          "bytes": 2630,
+          "sha256": "5b923d1fcf7c83dd7fdfc7b228dc01e430d27ef4958e7a65f773c936174fbb87"
+        },
+        "heavy": {
+          "file": "heavy-5-base-4de20ed6be84.opus",
+          "frames": 483840,
+          "bytes": 2630,
+          "sha256": "4de20ed6be84c44faa59771ded07da34846542b61cfb5a5e5fd0f91714a28c24"
+        },
+        "tension": {
+          "file": "tension-5-base-27f7c9481102.opus",
+          "frames": 483840,
+          "bytes": 158311,
+          "sha256": "27f7c948110241fc4edfe04b39f1d8a2b270150a99039543541ce6e777707769"
+        },
+        "chrono": {
+          "file": "chrono-5-base-5aedea57e404.opus",
+          "frames": 483840,
+          "bytes": 182987,
+          "sha256": "5aedea57e40419c55d1f9392a53df852686078d54e7a1c784fb02df9c0965163"
+        },
+        "ovr": {
+          "file": "ovr-5-base-dc33fbb8027f.opus",
+          "frames": 483840,
+          "bytes": 136984,
+          "sha256": "dc33fbb8027f1c5f689e7a4f62cfc2a12b546176dd12a024675086ddbb12c1d5"
+        },
+        "fx": {
+          "file": "fx-5-base-230ff155a7a5.opus",
+          "frames": 483840,
+          "bytes": 32934,
+          "sha256": "230ff155a7a5a4b566a17df8ba722317770ea0932e6144c8784490395c28e7ef"
+        }
+      }
+    },
+    {
+      "id": "s6",
+      "startFrame": 2903040,
+      "endFrame": 3386880,
+      "assets": {
+        "kick": {
+          "file": "kick-6-base-a3c3cd5f387b.opus",
+          "frames": 483840,
+          "bytes": 256086,
+          "sha256": "a3c3cd5f387ba12858b36b17d02d5eeb24122f0eb487aecc505f35876cd1e5c8"
+        },
+        "snare": {
+          "file": "snare-6-base-a3f95ae53895.opus",
+          "frames": 483840,
+          "bytes": 115481,
+          "sha256": "a3f95ae53895c0a9491edd9e543724fe8ea917427e51d197d5cf289de42df6c9"
+        },
+        "break": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "break-6-base-7188f5963cb1.opus",
+              "frames": 483840,
+              "bytes": 129955,
+              "sha256": "7188f5963cb15165907c60d78af5d5d46d12d1df21bc315ccff336c239da4848"
+            },
+            {
+              "id": "chop",
+              "file": "break-6-chop-53195c210b99.opus",
+              "frames": 483840,
+              "bytes": 132211,
+              "sha256": "53195c210b99d4d96a6951f063f63a677d3ad5718fde80df8a2b449f3e4f7de5",
+              "minSeconds": 240
+            }
+          ]
+        },
+        "hats": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "hats-6-base-7c34f2697872.opus",
+              "frames": 483840,
+              "bytes": 149253,
+              "sha256": "7c34f26978727c88fcec9db7b686a733713d4358be19b93b649fd409561bce13"
+            },
+            {
+              "id": "ride",
+              "file": "hats-6-ride-948e97748ef9.opus",
+              "frames": 483840,
+              "bytes": 177272,
+              "sha256": "948e97748ef9dad97539c45391f74e262d240445ada5d94c2057dca4ee7360bc",
+              "minSeconds": 180
+            }
+          ]
+        },
+        "sub": {
+          "file": "sub-6-base-ecf79d9877b0.opus",
+          "frames": 483840,
+          "bytes": 263861,
+          "sha256": "ecf79d9877b09807cf1c61b594f21824aa9913a40f8917940df3d72385912d76"
+        },
+        "bass": {
+          "variants": [
+            {
+              "id": "roll",
+              "file": "bass-6-roll-3e3ada47687e.opus",
+              "frames": 483840,
+              "bytes": 242187,
+              "sha256": "3e3ada47687e8b8668a8aeab2cb7c6eef69a6211a40d64a3f7c61771d20714b3"
+            },
+            {
+              "id": "reese",
+              "file": "bass-6-reese-9cb6b1ac8fc2.opus",
+              "frames": 483840,
+              "bytes": 201954,
+              "sha256": "9cb6b1ac8fc29a7a0562f9b9bc2f4f7f664765e5928824f8ce53c1deb6ee2a49",
+              "minSeconds": 200
+            },
+            {
+              "id": "growl",
+              "file": "bass-6-growl-83aad477999f.opus",
+              "frames": 483840,
+              "bytes": 195313,
+              "sha256": "83aad477999fe5382568da907d99decdc9f8968edbfd1e4ea1b411d9dffb0e75",
+              "minSeconds": 480
+            }
+          ]
+        },
+        "chords": {
+          "file": "chords-6-base-cc431c6359db.opus",
+          "frames": 483840,
+          "bytes": 158215,
+          "sha256": "cc431c6359dbc0d5f2155c84c2ffa10372bece20adc14b7d78217ff4e87576b4"
+        },
+        "arp": {
+          "variants": [
+            {
+              "id": "up",
+              "file": "arp-6-up-cba816643dbf.opus",
+              "frames": 483840,
+              "bytes": 207547,
+              "sha256": "cba816643dbf81d3b10f44b458a3cdd7aa0ec974d05efd10e9beaeb0bfbfe633"
+            },
+            {
+              "id": "wide",
+              "file": "arp-6-wide-db6811c24c50.opus",
+              "frames": 483840,
+              "bytes": 225919,
+              "sha256": "db6811c24c50a060b2b292cbdc4594042d845da36bcbf5dffacee78b58f87331",
+              "minSeconds": 300
+            }
+          ]
+        },
+        "lead": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "lead-6-base-22258fec5a28.opus",
+              "frames": 483840,
+              "bytes": 180721,
+              "sha256": "22258fec5a28da95cfbccdf31250f53dc21e58d0ba0ff9311b390ffa19a0643c"
+            },
+            {
+              "id": "vary",
+              "file": "lead-6-vary-ea3dea3d2094.opus",
+              "frames": 483840,
+              "bytes": 180874,
+              "sha256": "ea3dea3d20945c97fa4ffcc6ae4e49e0f6f879f294048807e772cb96d0b9ff87",
+              "minSeconds": 120
+            },
+            {
+              "id": "soar",
+              "file": "lead-6-soar-1cdbc684c966.opus",
+              "frames": 483840,
+              "bytes": 169852,
+              "sha256": "1cdbc684c9668d6b132078b913e5b33444bf8a705a482d7acfa46e62f0de8845",
+              "minSeconds": 420
+            }
+          ]
+        },
+        "voice": {
+          "file": "voice-6-base-962e32409365.opus",
+          "frames": 483840,
+          "bytes": 167190,
+          "sha256": "962e3240936552672ecf4b3350870a4334ccb3a0d73138d8675da8a1e4e0a66b"
+        },
+        "heavy": {
+          "file": "heavy-6-base-53840f3ccfc6.opus",
+          "frames": 483840,
+          "bytes": 167971,
+          "sha256": "53840f3ccfc6012b85e7430298bcc5fff033707d152f1a00ec34b5622c64652f"
+        },
+        "tension": {
+          "file": "tension-6-base-eadf0927ad46.opus",
+          "frames": 483840,
+          "bytes": 158265,
+          "sha256": "eadf0927ad4605bf1bd163eaa6534c6b032596fd790e9585eaa26c2c9a1c3370"
+        },
+        "chrono": {
+          "file": "chrono-6-base-7575048a5c96.opus",
+          "frames": 483840,
+          "bytes": 183004,
+          "sha256": "7575048a5c96923f5452cbfd07c3f459d9c6e03e03fd0d44ccc7ff7a081b7545"
+        },
+        "ovr": {
+          "file": "ovr-6-base-ad231f1a565d.opus",
+          "frames": 483840,
+          "bytes": 136987,
+          "sha256": "ad231f1a565d782c9e715f4952a3b9f92586fffc46e5fe5969c35a3701a9d6d4"
+        },
+        "fx": {
+          "file": "fx-6-base-b4a56ca7513d.opus",
+          "frames": 483840,
+          "bytes": 48366,
+          "sha256": "b4a56ca7513d6da63f878761a51c9bd3c30efe5d1378ede2f0f1230087e8fb57"
+        }
+      }
+    },
+    {
+      "id": "s7",
+      "startFrame": 3386880,
+      "endFrame": 3870720,
+      "assets": {
+        "kick": {
+          "file": "kick-7-base-bbe4ac8bdbe3.opus",
+          "frames": 483840,
+          "bytes": 256873,
+          "sha256": "bbe4ac8bdbe39f82dcdbe73670b63100e4679d43c1eba3bcd39eb5dc0269b60e"
+        },
+        "snare": {
+          "file": "snare-7-base-46e3b53aab95.opus",
+          "frames": 483840,
+          "bytes": 115641,
+          "sha256": "46e3b53aab950168f5835ac4a4d892c9e497a3d45cd935e47bfefd60fd789c64"
+        },
+        "break": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "break-7-base-6ed6333b71e6.opus",
+              "frames": 483840,
+              "bytes": 131373,
+              "sha256": "6ed6333b71e65cb57eccf5bfe2d249bcf2841b6e66c349a3d524f2a7a3410fe9"
+            },
+            {
+              "id": "chop",
+              "file": "break-7-chop-6a9d0c4eb156.opus",
+              "frames": 483840,
+              "bytes": 133622,
+              "sha256": "6a9d0c4eb1568282b7539c5123f22a2cd2999e9793afc030061145cce1e2d4e4",
+              "minSeconds": 240
+            }
+          ]
+        },
+        "hats": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "hats-7-base-4c19c05017b0.opus",
+              "frames": 483840,
+              "bytes": 149274,
+              "sha256": "4c19c05017b0207267dddacd93ce8fed82487f2d8011bfe9a632017e1226c421"
+            },
+            {
+              "id": "ride",
+              "file": "hats-7-ride-efaee26719cc.opus",
+              "frames": 483840,
+              "bytes": 177311,
+              "sha256": "efaee26719cc7ceafcc935473da43d4511e21fe16c07f16efa651bc88aa72269",
+              "minSeconds": 180
+            }
+          ]
+        },
+        "sub": {
+          "file": "sub-7-base-a0215e848f83.opus",
+          "frames": 483840,
+          "bytes": 265230,
+          "sha256": "a0215e848f83e969d9fee7897fa34d58db03a03f1f1f417d4baab0c8476c4075"
+        },
+        "bass": {
+          "variants": [
+            {
+              "id": "roll",
+              "file": "bass-7-roll-79eab917fc87.opus",
+              "frames": 483840,
+              "bytes": 244227,
+              "sha256": "79eab917fc87a74d3a11d5e5aac21b4e15d3691179008d4249f896f1f7473aee"
+            },
+            {
+              "id": "reese",
+              "file": "bass-7-reese-1ee99da48fcf.opus",
+              "frames": 483840,
+              "bytes": 203954,
+              "sha256": "1ee99da48fcfd732db1797a0139358dbeb37a85daa890a7e9cdb02b2d68bbb47",
+              "minSeconds": 200
+            },
+            {
+              "id": "growl",
+              "file": "bass-7-growl-57fb9bd92a1f.opus",
+              "frames": 483840,
+              "bytes": 191093,
+              "sha256": "57fb9bd92a1f45834f7a70548b57edf1814953f6612711f84798d1dd65669eb4",
+              "minSeconds": 480
+            }
+          ]
+        },
+        "chords": {
+          "file": "chords-7-base-3da9d57dae76.opus",
+          "frames": 483840,
+          "bytes": 156725,
+          "sha256": "3da9d57dae7653b0f2a0e43c9177180eabe299ede6dcb048c85fe8bf212cdae5"
+        },
+        "arp": {
+          "variants": [
+            {
+              "id": "up",
+              "file": "arp-7-up-f8fedc71bed0.opus",
+              "frames": 483840,
+              "bytes": 207873,
+              "sha256": "f8fedc71bed00fd9ed76ff091682e40e0b11f1f08de23e822dd0b6eac6feba04"
+            },
+            {
+              "id": "wide",
+              "file": "arp-7-wide-65473ff4aaca.opus",
+              "frames": 483840,
+              "bytes": 227230,
+              "sha256": "65473ff4aaca8cfb2f1373d7597ae5f51c96290b898c414582e5e8c87d6c018c",
+              "minSeconds": 300
+            }
+          ]
+        },
+        "lead": {
+          "variants": [
+            {
+              "id": "base",
+              "file": "lead-7-base-cdc24a003354.opus",
+              "frames": 483840,
+              "bytes": 173956,
+              "sha256": "cdc24a0033548b8d452a86091611c5628e95578ef799cd974c4ff87a6ca8a2bb"
+            },
+            {
+              "id": "vary",
+              "file": "lead-7-vary-f2e1982b4628.opus",
+              "frames": 483840,
+              "bytes": 173955,
+              "sha256": "f2e1982b4628f6ed83846bcb4000eac5bc4e4da4ea74a0e61039c0b3d4b41a49",
+              "minSeconds": 120
+            },
+            {
+              "id": "soar",
+              "file": "lead-7-soar-9088035eccdd.opus",
+              "frames": 483840,
+              "bytes": 170639,
+              "sha256": "9088035eccdda697a8c44521cf000f9ad5c167be57d0de701dafe7c067bc3959",
+              "minSeconds": 420
+            }
+          ]
+        },
+        "voice": {
+          "file": "voice-7-base-7a899987ed95.opus",
+          "frames": 483840,
+          "bytes": 162958,
+          "sha256": "7a899987ed952b163858d5f7f40d98b71cacb848e5a715b20007f898b715885a"
+        },
+        "heavy": {
+          "file": "heavy-7-base-e1871f73b2d0.opus",
+          "frames": 483840,
+          "bytes": 166373,
+          "sha256": "e1871f73b2d049b644b2d9637e2a16f02f71ba6e0371a02c119cf01fa135f9fc"
+        },
+        "tension": {
+          "file": "tension-7-base-f38e81851908.opus",
+          "frames": 483840,
+          "bytes": 158315,
+          "sha256": "f38e81851908e7d5059f4851343b7b44bc1d768b8952af63e496cf23959688f5"
+        },
+        "chrono": {
+          "file": "chrono-7-base-ab76de918dfa.opus",
+          "frames": 483840,
+          "bytes": 180812,
+          "sha256": "ab76de918dfa9044ba52f1f12ba242de13b16c33b62b18d890de857e184768cb"
+        },
+        "ovr": {
+          "file": "ovr-7-base-13288e0a25bd.opus",
+          "frames": 483840,
+          "bytes": 136735,
+          "sha256": "13288e0a25bdd8c5b912bdb66fc1a82554740113eeb255decdcc68a7a89aa61e"
+        },
+        "fx": {
+          "file": "fx-7-base-7aaed898d0fb.opus",
+          "frames": 483840,
+          "bytes": 44168,
+          "sha256": "7aaed898d0fb888cd37a70cd73ff2109c6ca6a91f3f0ca64bf618c788107eb20"
+        }
+      }
+    }
+  ],
+  "transition": {
+    "fadeInSeconds": 1.5,
+    "fadeOutSeconds": 2.5,
+    "smoothingSeconds": 0.8,
+    "quantizeBeats": 1,
+    "deadband": 0.05,
+    "holdSeconds": 1.2
+  },
+  "author": "Claude",
+  "note": "Draft. Original composition; see docs/music/claude-tracks.md."
+}

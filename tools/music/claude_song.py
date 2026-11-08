@@ -289,19 +289,6 @@ def lead_metal(song, m, d, v, seed):
     return np.stack([x, np.roll(x, 220)]) * v * 0.9
 
 
-def lead_doppler(song, m, d, v, seed):
-    """Redshift: a vowel-filtered saw whose pitch drops at the end of every note, like a source speeding away."""
-    dur = d * song.beat
-    n = int((dur + 0.25) * SR)
-    t = np.arange(n) / SR
-    drop = np.clip((t - dur * 0.55) / max(0.05, dur * 0.5), 0, 1) ** 1.5 * 2.0
-    f = S.hz(m) * 2 ** (-drop / 12)
-    o = S.saw_osc(f, 0) + S.saw_osc(f * 1.006, 0.4)
-    x = S.bp(o, 900, 2.5) + S.bp(o, 1600, 3) * 0.6 + S.lp(o, 2800) * 0.3
-    x = x * S.adsr(n, 0.003, 0.1, 0.8, 0.12, gate=dur) * v * 0.8
-    return np.stack([x, np.roll(x, 300)])
-
-
 def lead_bell(song, m, d, v, seed):
     """Heliopause: FM bell attack over a short gated saw body: crystalline, not a supersaw anthem."""
     dur = d * song.beat
@@ -342,10 +329,6 @@ def pad_gate(song, notes, length, seed, cutoff):
     return x * gate
 
 
-def pad_vowel(song, notes, length, seed, cutoff):
-    return S.choir(notes, length * song.beat, 'eh', seed=seed, attack=0.3) * 0.7
-
-
 def pad_square(song, notes, length, seed, cutoff):
     dur = length * song.beat
     n = int((dur + 0.5) * SR)
@@ -369,7 +352,6 @@ def pluck_square(song, m, dur_b, vel=1.0, seed=0, width=0.3):
 
 PALETTES = {
     'metal': dict(lead=lead_metal, pad=pad_drone, pluck=pluck_metal),
-    'doppler': dict(lead=lead_doppler, pad=pad_vowel),
     'bell': dict(lead=lead_bell, pad=pad_gate),
     'square': dict(lead=lead_square, pad=pad_square, pluck=pluck_square),
 }
@@ -429,8 +411,6 @@ def run_track(spec):
         oh, chh = S.hat(0.22, 4, 7500, 0.5), S.hat(0.05, 5, 9500, 0.3)
         if spec.get('palette') == 'metal':
             oh, chh = S.bp(S.hat(0.12, 4, 6000, 0.9), 3200, 3) * 1.5, S.bp(S.hat(0.04, 5, 7000, 0.9), 5200, 4) * 1.3
-        elif spec.get('palette') == 'doppler':  # shaker instead of hats
-            oh, chh = S.hp(S.hat(0.09, 4, 9000, 0.0), 5000) * 0.8, S.hp(S.hat(0.05, 5, 11000, 0.0), 6000) * 0.8
         for st in range(48 * 16):
             beat, sub = st // 4, st % 4
             kind = plan[beat // 32]

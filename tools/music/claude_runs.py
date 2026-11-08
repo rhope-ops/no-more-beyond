@@ -527,44 +527,6 @@ def tidal_lock():
     return song
 
 
-# ---------------------------------------------------------------- Redshift (original)
-# 168 BPM drum and bass, F# minor. Everything receding at speed: two-step drums, reese, a hook that sprints up and
-# lands short; the lift moves up a whole step (G# minor) like a shift in frequency.
-RS_HARM = {
-    'home': [(42, [57, 61, 66]), (38, [57, 62, 66]), (40, [56, 59, 64]), (37, [56, 61, 64])],
-    'lift': [(44, [59, 63, 68]), (40, [59, 64, 68]), (42, [58, 61, 66]), (39, [58, 63, 66])],
-    'tense': [(37, [56, 61, 68]), (37, [57, 62, 66]), (37, [56, 61, 65]), (37, [54, 57, 61])],
-}
-RS_HOOK = [
-    [(0, 73, 2), (2, 76, 2), (4, 78, 3), (7, 81, 2), (9, 80, 2), (11, 78, 3), (14, 76, 2), (16, 78, 6)],
-    [(0, 74, 2), (2, 78, 2), (4, 81, 3), (7, 83, 2), (9, 81, 2), (11, 78, 3), (14, 81, 2), (16, 85, 4), (20, 83, 2), (22, 81, 3), (25, 78, 3), (28, 76, 4)],
-    [(0, 71, 2), (2, 76, 2), (4, 80, 3), (7, 83, 2), (9, 81, 2), (11, 80, 3), (14, 78, 2), (16, 76, 6)],
-    [(0, 73, 2), (2, 76, 2), (4, 80, 3), (7, 85, 2), (9, 83, 2), (11, 80, 3), (14, 78, 2), (16, 76, 4), (20, 77, 2), (22, 78, 6)],
-]
-
-
-def rs_hook(kind, c, version):
-    return RS_HOOK[c] if kind == 'home' else shifted(RS_HOOK[c], 2) if kind == 'lift' else []
-
-
-def rs_answer(kind, c, version, hooked):
-    m = [(24, 69, 1), (25, 71, 1), (26, 73, 2), (28, 66, 4)] if version == 'base' else [(24, 73, 1), (25, 76, 1), (26, 78, 2), (28, 73, 4)]
-    k = 2 if kind == 'lift' else 0
-    if hooked:
-        return shifted(m, k) if c in (0, 2) else []
-    return shifted(m, k - 12)
-
-
-def redshift():
-    return run_track(dict(id='redshift', title='Redshift', bpm=168, plan=['home', 'home', 'lift', 'lift', 'tense', 'home'], harm=RS_HARM,
-                          hook=rs_hook, answer=rs_answer, hook_sections=[1, 2, 3, 5], heavy_sections={2, 3, 5},
-                          dom={'home': 37, 'lift': 39, 'tense': 37}, rub=(1, 0), drums='twostep', palette='doppler',
-                          kick=dict(punch=1.1, length=0.36, tone=45, click=0.85, drive=2.4),
-                          basses=[('reese', 0), ('step', 150), ('roll', 420)],
-                          arps=[('up', [0, 1, 2, 1], 4, 0), ('three', [0, 2, 1], 4, 280)],
-                          scale_pcs={'home': [6, 8, 9, 11, 1, 2, 4, 5], 'lift': [8, 10, 11, 1, 3, 4, 6, 7]}))
-
-
 # ---------------------------------------------------------------- Heliopause (original)
 # 147 BPM trance anthem, G minor turning to B-flat major: the edge where the sun's wind stops and interstellar space
 # begins. The lift reuses the hook cells in a new order over a major progression, so the same tune turns hopeful.
@@ -705,7 +667,7 @@ def menu_theme():
     return song
 
 
-SONGS = {'core-collapse': core_collapse, 'kaleidoscope': kaleidoscope, 'tidal-lock': tidal_lock, 'redshift': redshift,
+SONGS = {'core-collapse': core_collapse, 'kaleidoscope': kaleidoscope, 'tidal-lock': tidal_lock,
          'heliopause': heliopause, 'null-grid': null_grid, 'no-more-beyond': menu_theme}
 
 

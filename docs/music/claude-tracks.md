@@ -91,7 +91,6 @@ Tyler: re-imagine Core Collapse, Kaleidoscope and Tidal Dominion (renamed **Tida
 | Core Collapse | 160, E minor | Hook falls in leaps and claws back; fall sections drop a major third; chromatic-slide answer | 72.0 s | −20.0 / −23.7 dB |
 | Kaleidoscope | 144, G modal | One melody in scale degrees, played in Dorian, Lydian and Phrygian | 80.0 s | −19.9 / −23.7 |
 | Tidal Lock | 140, B minor | Long swelling hook over a dotted tide bass; flood sections rise a fifth; choir pad | 82.3 s | −20.0 / −23.7 |
-| Redshift | 168, F♯ minor | Drum and bass: two-step, reese; lift up a whole step | 68.6 s | −19.5 / −23.7 |
 | Heliopause | 147, G minor → B♭ major | Trance anthem; the lift replays the hook cells in a new order over a major progression | 78.4 s | −20.0 / −23.8 |
 | Null Grid | 180, C minor | GW-inspired: pedal bass under moving chords, square-wave bursts, drumless "void" breakdown | 64.0 s | −20.1 / −23.8 |
 | Indivisible (boss) | 175, D minor | Held approach, fight loop; fixed foe motif vs climbing hero; layers enter at each sixth of the deadline | 65.8 s | −19.0 at SUPERCRITICAL |
@@ -138,10 +137,42 @@ Originality: all three new lines PASS against both reference melodies (longest s
 | Kaleidoscope | r3 | r2 "sounds like end-credit music": now 150 BPM with full-time drums (half-time only for 4 bars of Apart), driven 16th cellos, a stabbing syncopated theme; radio voices, Apart, Burn, Star kept. |
 | Indivisible | r3 | Rebuilt from scratch: a war-like call to power. One theme (brass call on D-A-D), no counter-motifs (hero, heavy hero, foe motif, hope line and siren removed). 11 layers (was 16): kick, war drums (taiko ensemble), martial snare, sub, galloping strings, brass section, male chant (long notes only), high brass, shield-broken stabs, Approach (kept), FX. 140 BPM, D minor with a Phrygian E-flat. Escalation: snare at warning 1, high brass at 2 (half) and SUPERCRITICAL (full), war drums full at CRITICAL. |
 | Core Collapse | r2 | Own palette: industrial. Folded FM lead, grinding fifth drone instead of a chord pad, metal clank backbeat and hats, metallic arp. |
-| Redshift | r2 | Own palette: lead notes drop in pitch as they end (a source speeding away), vowel-filtered lead and pad, shakers. |
 | Heliopause | r2 | Own palette: FM bell lead, trance-gated chords. |
 | Null Grid | r2 | 180 -> 140 BPM (-22%); darker square lead with a sub octave, square pad and plucks, heavier kick. |
 | No More Beyond | r2 | Darker: E minor with a flat-five shadow, unresolved minor-major seventh ending, a low swell every 8 bars; stars sparser (35% -> 20%), an octave lower, filtered and 4 dB quieter. |
 Palettes live in `claude_song.PALETTES` (lead, pad, pluck per track; drums switch on `palette`). New synth voice: `brass_section` (4 detuned, time-offset players).
 SFX from the Desk notes: SLC blast = displaced mass ejected outward; SWP missiles shorter and muffled (modelled on the counter-missile); DRN deploy abstract (rising whine that pulses and swirls); Needle wakes = vast low horn with presence; Conclave link = detuned tones converging as a charge swells; elite spawn removed (hook, definition and sample).
 Desk: one button per 8-bar part plus a scrub bar to skip anywhere (engine.seek).
+
+## Nov 8: ten drum-and-bass x synthwave drafts (claude_fusion.py)
+Tyler: remove Redshift (done: manifest, audio, spec, Desk). Perihelion stays the gold standard for a loop that can repeat. Ten new songs from the lessons below, not from Perihelion's material: a hint of drum and bass (Pendulum, Matrix & Futurebound), fast and frenetic, still synthwave. Inspirations (technique only): Hans Zimmer, Ilan Bluestone, Royksopp, Maduk, Dimension, Koven. At least two with a powerful choir in the manner of Masayoshi Soken's "Away" (FFXVI): rolling drums, organ, a massed choir that turns terror into triumph.
+
+**Lessons applied (from Tyler's notes, Nov 2-3):**
+1. One theme per track, no counter-motifs (Indivisible r2: "hero and heavy hero aren't really good"). Other layers are rhythm, harmony, texture or doublings of the theme.
+2. Each track has its own palette, key, progression and groove (Heliopause/Redshift: "blend together", "a faster Perihelion"). No track reuses Perihelion's i-VI-VII-V progression, its supersaw lead, its call-and-answer cells or its D#-E rub.
+3. Combat energy: never mournful, airy or "end-credit" (Kaleidoscope r2).
+4. No sped-up feel (Null Grid r1, "like the game at 3x speed"): at 160-175 BPM the drums run, while the theme, chords and voices move in quarters and halves (half time).
+5. Every loop ends on a chord that leads into its first bar (why Perihelion repeats well).
+
+| Track | BPM, key | Technique / concept | Theme voice | Loop |
+|---|---|---|---|---|
+| Accretion | 175, B minor | Pendulum: hammered repeated-note riff, off-beat rave stabs, talking growl bass; lift +2 | Rave hoover | 87.8 s |
+| Magnetar (choir) | 168, D minor + Phrygian E-flat | "Away": choir chant in the dread sections, the full choir sings the theme over rolling drums and organ, the same theme turns major (Rebirth) | Massed choir | 91.4 s |
+| Roche Limit | 175, E minor | Dimension / M&F: syncopated vocal chops that fall and leap, tearing reese, relative-major "Ring" lift | Vocal chops | 87.8 s |
+| Parallax | 160, B-flat minor | Ilan Bluestone: breakbeat trance, long emotional line, 3-against-4 pluck sequence, gated chords | Trance pluck lead | 96.0 s |
+| Penumbra | 168, F-sharp Dorian | Royksopp: half-time synthwave drums with a big snare room, squelching analog sequence, drum-and-bass break in the drops | Vocoder voice | 91.4 s |
+| Barycenter | 175, F minor | Koven / Maduk: liquid DnB, rolled piano, descending Fm Eb Db C, bright side-chained stabs | Gliding liquid lead | 87.8 s |
+| Quasar | 160, G minor + Phrygian A-flat | Darksynth x jungle: galloping sequenced bass, chopped breaks, brass hits | Distorted saw | 96.0 s |
+| Syzygy | 168, C minor | Zimmer x DnB: 16th string ostinato, four-note theme held long, braams, endless rising tone, lament bass C Bb Ab G | Synth brass | 91.4 s |
+| Ergosphere (choir) | 175, C-sharp minor | "Away", haunting: high choir sings the theme in long notes over a held "oo" choir and a male drone; tom rolls into the drops | Massed choir | 87.8 s |
+| Lightcone (choir) | 175, G-sharp minor | Pendulum x "Away": choir in hammered syllables over power chords; chant and organ in builds | Massed choir | 87.8 s |
+
+All: 64 bars = eight 8-bar sections, 14-16 layers, ~22 takes, 25-29 MB of Opus each (~270 MB for the ten). Drum modes per section: two-step, rolling, half time, build (snare roll 8ths -> 16ths -> 32nds) or none. Signals as the other run tracks (`claude_runs.run_rules`); Chrono = frozen chords sagging in pitch with spreading heartbeats; OVR = an endless rising tone over a pumping fifth (both new, not Perihelion's).
+
+New instruments (`claude_fusion.py`): hoover, talking FM growl, reese with a comb "tear", felt piano, mixed choir (`singers`: female formants from G3, male below, consonant onsets k/t/d/m/n/s, sung syllables), vocal chop, 16-band vocoder, bowed strings, darksynth saw, liquid lead, trance pluck, CS-80-style synth brass, chord stab, poly brass pad, power chord, braam, Shepard tone, DnB snare.
+
+**Originality** (`originality.py` method, Perihelion's five lines as the reference; FAIL at a shared run of 6 intervals): all ten PASS, longest shared run 3-5. Roche Limit r0 failed at 6 (its rising arpeggio matched Perihelion's cell B contour) and was rewritten before rendering. Between the new themes the longest shared run is 6 (stepwise lines), most pairs 3-5.
+
+**Mix** (`mixcheck.py`, after a drum trim of kick -2.5, snare -3, FX -2.5, break -1.5 and -0.5 dB on all layers): peak state -20.0 to -20.6 dB RMS with peaks 0.83-0.95 (Perihelion -19.9 dB, 0.75). The bass band sits 2-5 dB above Perihelion's, which is normal for drum and bass. Not heard by Claude: Tyler's listen on the Desk is the real check.
+
+**Desk:** an artifact version holds at most 511 files and 256 MiB. Run and menu tracks now play one joined audition section per take (was two halves), Desk audio is Opus 56 kbps (the game keeps 96 kbps), and Heliopause (cut by Tyler on the Desk, Nov 3) is off the Desk; its draft stays in data/music. The part buttons and scrub bar are unchanged. Fixed: the Desk failed to play ("NMBLoad is not defined") since system-sfx.js began to use the game's load bar; build_desk now stubs it.

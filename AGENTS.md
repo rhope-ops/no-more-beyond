@@ -73,7 +73,7 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 | cloud-setup.sh | Setup script for the Claude Code cloud environment |
 | music/mixlive.py | In-game music vs SFX loudness, idle and while BMR fires; target music about +2 dB over effects |
 | music/mixcheck.py | Offline music-manifest loudness and spectrum per game state |
-| music/claude_tracks.py / claude_runs.py / claude_song.py / claude_synth.py / claude_sfx.py | Claude's offline music and SFX synthesis (tracks, run tracks + start theme, shared layers, toolkit, SFX samples) |
+| music/claude_tracks.py / claude_runs.py / claude_song.py / claude_fusion.py / claude_synth.py / claude_sfx.py | Claude's offline music and SFX synthesis (tracks, run tracks + start theme, shared layers, Nov 8 drum-and-bass x synthwave batch, toolkit, SFX samples) |
 | music/compress_assets.py / audit_assets.py / preflight.py | FLAC → Opus + manifests; verify the runtime pack; one-command music handoff check |
 | music/build_desk.py / serve.py / originality.py | Build the Music Desk previewer; local server with ES-module MIME types; melody originality check |
 
@@ -86,3 +86,4 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 Waiting on Tyler: v59 playtest (T33/T38: D28 HP 1.76, NAM ≈ 150 kills early); D43 per-node feedback on Node Previewer v7 (94 PLACEHOLDER nodes), which blocks T30 (T30a on `cc/t30a-field-data` must be rebuilt on the approved nodes; T30a + T30b deploy together).
 Next ready: T07 (CLAUDE: merge main into `gpt/T07-atlas-mipmaps`, checks + bench pairs, merge if PASS); then WORKER rows T40 (SLC arrival), T42 (CLR), T43 (BMR fan), T44 (SWP counters), T45 (aim controls), one worker at a time.
 Flag: D26f ×1.0 puts the first capstone at ~6 runs vs the D27 target 8–12; settle at the T30a rebuild.
+Music (claude.ai, Nov 8): Redshift removed; 10 draft run tracks (`tools/music/claude_fusion.py`, drum and bass x synthwave, 3 with choir) on the Music Desk, not in any rotation. Waiting on Tyler's Desk notes; approved tracks then join `inRunRotation` (no deploy before his listen).

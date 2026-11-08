@@ -18,6 +18,9 @@ def main():
      got=len(decoded)//(layers[id]['channels']*2);tol=0 if p.suffix=='.flac' else int(.003*m['sampleRate']);assert abs(got-a['frames'])<=tol,(p,got,a['frames'])  # Opus: within the engine's 3 ms duration check
      checked[key]={'sha256':a['sha256'],'frames':a['frames'],'channels':layers[id]['channels'],'bytes':a['bytes']}
  assert checked and manifests
- report={'result':'PASS','verifiedAssets':len(checked),'manifests':manifests,'method':'SHA-256, exact byte count, complete decode; exact frames for FLAC, within 3 ms (engine tolerance) for Opus','assets':checked}
+ per={}
+ for k,v in checked.items():t=per.setdefault(k.split('/')[0],{'assets':0,'bytes':0});t['assets']+=1;t['bytes']+=v['bytes']
+ # Per-track totals only (hashes live in the manifests); the per-asset list passed the 500 KB doc limit at 19 manifests (Nov 8).
+ report={'result':'PASS','verifiedAssets':len(checked),'manifests':manifests,'method':'SHA-256, exact byte count, complete decode; exact frames for FLAC, within 3 ms (engine tolerance) for Opus','tracks':per}
  (ROOT/'docs/music/asset-validation.json').write_text(json.dumps(report,indent=2)+'\n');print(f'PASS: all {len(checked)} assets across {len(manifests)} manifests match hashes and exact decoded frames/channels.')
 if __name__=='__main__':main()

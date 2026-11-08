@@ -47,15 +47,6 @@
       "approvedForGameRelease": false
     },
     {
-      "id": "redshift",
-      "title": "Redshift",
-      "author": "Claude",
-      "role": "run",
-      "draft": "redshift.claude-r2.json",
-      "listeningStatus": "audition",
-      "approvedForGameRelease": false
-    },
-    {
       "id": "heliopause",
       "title": "Heliopause",
       "author": "Claude",
@@ -70,6 +61,96 @@
       "author": "Claude",
       "role": "run",
       "draft": "null-grid.claude-r2.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "accretion",
+      "title": "Accretion",
+      "author": "Claude",
+      "role": "run",
+      "draft": "accretion.claude-r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "magnetar",
+      "title": "Magnetar",
+      "author": "Claude",
+      "role": "run",
+      "draft": "magnetar.claude-r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "roche-limit",
+      "title": "Roche Limit",
+      "author": "Claude",
+      "role": "run",
+      "draft": "roche-limit.claude-r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "parallax",
+      "title": "Parallax",
+      "author": "Claude",
+      "role": "run",
+      "draft": "parallax.claude-r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "penumbra",
+      "title": "Penumbra",
+      "author": "Claude",
+      "role": "run",
+      "draft": "penumbra.claude-r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "barycenter",
+      "title": "Barycenter",
+      "author": "Claude",
+      "role": "run",
+      "draft": "barycenter.claude-r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "quasar",
+      "title": "Quasar",
+      "author": "Claude",
+      "role": "run",
+      "draft": "quasar.claude-r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "syzygy",
+      "title": "Syzygy",
+      "author": "Claude",
+      "role": "run",
+      "draft": "syzygy.claude-r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "ergosphere",
+      "title": "Ergosphere",
+      "author": "Claude",
+      "role": "run",
+      "draft": "ergosphere.claude-r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
+    },
+    {
+      "id": "lightcone",
+      "title": "Lightcone",
+      "author": "Claude",
+      "role": "run",
+      "draft": "lightcone.claude-r1.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
