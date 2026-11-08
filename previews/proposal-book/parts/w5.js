@@ -168,6 +168,130 @@ function s2(t, dt, ctx, o) {
   hud(ctx, o, p, st, 'WAKE GLYPHS · CAP ' + cap + ' · CHAIN ' + chainR + ' U');
 }
 
+/* ============ ROUND 2 ============
+   Both new options cost NVN per cast, counter no enemy family, and act on the whole swarm. NVN meter is display only. */
+function nvnMeter(ctx, o, st, cost) { PB.meter(ctx, 12, o.h - 14, 110, st.nvn / 100, T.nvn, 'NVN ' + Math.round(st.nvn) + ' · COST ' + cost) }
+function cycle(t) { const idx = Math.min(3, Math.floor(t / 2.5)); return [idx, t - idx * 2.5] }
+
+/* OPTION 3: EVENT FRONT (wavefront + expand). A charged pulse at the player sends a gravity-wave front across the field. */
+function s3(t, dt, ctx, o) {
+  const R = 250, st = o.state;
+  if (!st.sw) { Object.assign(st, mkState(R, 38)); st.nvn = 100; st.fired = -1 }
+  const p = phase(t), rank = p[1], tier = p[2], myth = p[3], cam = camFor(o, R), sw = st.sw, [idx, lt] = cycle(t);
+  const harm = myth ? 4 : tier ? 3 : rank > 5 ? 3 : 1, gap = .22, rmax = 230 + rank * 3, spd = rmax / 1.25, w = 10 + rank;
+  sw.update(dt, 0, 0, 38); refill(st, R, 20); ageTicks(st, dt); st.nvn = Math.min(100, st.nvn + 18 * dt);
+  if (lt >= .6 && st.fired !== idx + Math.floor(t / 10) * 4) { st.fired = idx + Math.floor(t / 10) * 4; st.nvn = Math.max(0, st.nvn - 60) }
+  const fl = lt - .6; // seconds since the front left the player
+  if (fl > 0) for (let h = 0; h < harm; h++) {
+    const r = (fl - h * gap) * spd; if (r < 0 || r > rmax) continue;
+    for (let i = 0; i < sw.n; i++) { if (!sw.alive[i]) continue; const d = Math.hypot(sw.x[i], sw.y[i]); if (d < r && d > r - w) killAt(st, i) }
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  sw.draw(ctx, cam, { cap: 700 }); player(ctx, cam, 0, 0);
+  const pl = PB.iso(cam, 0, 0, 5);
+  if (lt < .6) { const u = lt / .6, r = (1 - u) * 60 + 6; PB.stamp(ctx, T.nvn, pl[0], pl[1], 10 + u * 22, .5 + u * .4); ctx.strokeStyle = T.nvn; ctx.lineWidth = 1.2; ctx.beginPath(); for (let q = 0; q < 3; q++) { const rr = r * (1 + q * .5); ctx.moveTo(pl[0] + rr * 1.2247 * cam.k, pl[1]); ctx.ellipse(pl[0], pl[1], rr * 1.2247 * cam.k, rr * .7071 * cam.k, 0, 0, TAU) } ctx.globalAlpha = .3 + u * .5; ctx.stroke(); ctx.globalAlpha = 1 }
+  for (let pass = 0; pass < 2; pass++) { // passes 2 and 3: front body (with trailing echoes and spokes), front core
+    ctx.beginPath(); let any = false;
+    for (let h = 0; h < harm; h++) {
+      const r = (fl - h * gap) * spd; if (fl < 0 || r < 0 || r > rmax) continue; any = true;
+      const trail = pass === 0 ? 3 : 1;
+      for (let e = 0; e < trail; e++) { const re = r - e * 9; if (re < 2) break; ctx.moveTo(pl[0] + re * 1.2247 * cam.k, pl[1]); ctx.ellipse(pl[0], pl[1], re * 1.2247 * cam.k, re * .7071 * cam.k, 0, 0, TAU) }
+      if (tier >= 2 && pass === 0) for (let a = 0; a < 24; a++) { const an = a / 24 * TAU + h * .13, A = PB.iso(cam, Math.cos(an) * (r - 24), Math.sin(an) * (r - 24), 0), B = PB.iso(cam, Math.cos(an) * r, Math.sin(an) * r, 0); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]) }
+    }
+    if (!any) continue;
+    const fade = 1 - Math.max(0, Math.min(1, (fl * spd - rmax * .8) / (rmax * .2 + 1)));
+    if (pass === 0) { ctx.strokeStyle = T.sys; ctx.lineWidth = 6; ctx.globalAlpha = .2 * fade } else { ctx.strokeStyle = myth ? T.omni : T.lvl; ctx.lineWidth = 1.6; ctx.globalAlpha = .95 * fade }
+    ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  drawTicks(ctx, cam, st, tier ? T.lvl : T.sys);
+  hud(ctx, o, p, st, 'EVENT FRONT · ' + harm + ' FRONT' + (harm > 1 ? 'S' : '') + ' · REACH ' + Math.round(rmax) + ' U'); nvnMeter(ctx, o, st, 60);
+}
+
+/* OPTION 4: HELIX BORE (helix + burrow). A drill head bores a straight tunnel through the swarm; counter-rotating strands wall it for a moment. */
+function s4(t, dt, ctx, o) {
+  const R = 250, st = o.state;
+  if (!st.sw) { Object.assign(st, mkState(R, 38)); st.nvn = 100; st.fired = -1 }
+  const p = phase(t), rank = p[1], tier = p[2], myth = p[3], cam = camFor(o, R), sw = st.sw, [idx, lt] = cycle(t);
+  const nb = tier ? 3 : rank > 5 ? 2 : 1, strands = myth ? 5 : tier ? 4 : rank > 5 ? 3 : 2, L = 300 + rank * 8 + tier * 20, rho = 8 + rank * .8 + tier * 2, tube = rho + 5;
+  sw.update(dt, 0, 0, 38); refill(st, R, 20); ageTicks(st, dt); st.nvn = Math.min(100, st.nvn + 18 * dt);
+  const key = idx + Math.floor(t / 10) * 4; if (lt >= .5 && st.fired !== key) { st.fired = key; st.nvn = Math.max(0, st.nvn - 50) }
+  const fl = lt - .5, head = fl < 0 ? 0 : Math.min(L, fl / .35 * L), live = fl >= 0 && fl < 1.4, fade = fl < 0 ? 1 : Math.max(0, 1 - Math.max(0, fl - .9) / .5);
+  const a0 = .7 + (idx + Math.floor(t / 10) * 4) * 1.7, ang = b => a0 + (b === 0 ? 0 : b === 1 ? 2.1 : -2.1);
+  if (live) for (let b = 0; b < nb; b++) { // kill: anything inside the tube up to the head
+    const ux = Math.cos(ang(b)), uy = Math.sin(ang(b));
+    for (let i = 0; i < sw.n; i++) { if (!sw.alive[i]) continue; const al = sw.x[i] * ux + sw.y[i] * uy; if (al < 0 || al > head) continue; const pe = -sw.x[i] * uy + sw.y[i] * ux; if (pe * pe < tube * tube) killAt(st, i) }
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  sw.draw(ctx, cam, { cap: 700 }); player(ctx, cam, 0, 0);
+  const pl = PB.iso(cam, 0, 0, 5);
+  if (lt < .5) { const u = lt / .5; PB.stamp(ctx, T.nvn, pl[0], pl[1], 8 + u * 18, .4 + u * .5) }
+  const N = 20;
+  for (let pass = 0; pass < 2; pass++) { // passes 2 and 3: strands body, strands core (+ cage rings and axis at legendary / mythic)
+    if (!live || fade <= 0) break; ctx.beginPath();
+    for (let b = 0; b < nb; b++) {
+      const ux = Math.cos(ang(b)), uy = Math.sin(ang(b)), nx = -uy, ny = ux;
+      for (let s = 0; s < strands; s++) {
+        const ph0 = s / strands * TAU, dir = (s & 1) && tier ? -1 : 1;
+        for (let i = 0; i <= N; i++) {
+          const al = i / N * head, ph = ph0 + dir * (al * .09 - t * 9), off = Math.cos(ph) * rho, z = Math.sin(ph) * rho * .8 + 5, sc = PB.iso(cam, ux * al + nx * off, uy * al + ny * off, z);
+          i ? ctx.lineTo(sc[0], sc[1]) : ctx.moveTo(sc[0], sc[1]);
+        }
+      }
+      if (tier >= 2 && pass === 0) for (let c = 1; c * 40 < head; c++) { const al = c * 40; for (let q = 0; q <= 10; q++) { const ph = q / 10 * TAU, sc = PB.iso(cam, ux * al - uy * Math.cos(ph) * rho * 1.4, uy * al + ux * Math.cos(ph) * rho * 1.4, Math.sin(ph) * rho * 1.1 + 5); q ? ctx.lineTo(sc[0], sc[1]) : ctx.moveTo(sc[0], sc[1]) } }
+      if (myth && pass === 1) { const A = PB.iso(cam, 0, 0, 5), B = PB.iso(cam, ux * head, uy * head, 5); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]) }
+    }
+    if (pass === 0) { ctx.strokeStyle = T.sys; ctx.lineWidth = 3.5; ctx.globalAlpha = .3 * fade } else { ctx.strokeStyle = myth ? T.omni : T.lvl; ctx.lineWidth = 1.2; ctx.globalAlpha = .95 * fade }
+    ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  if (live && head > 0) for (let b = 0; b < nb; b++) { const sc = PB.iso(cam, Math.cos(ang(b)) * head, Math.sin(ang(b)) * head, 5); PB.stamp(ctx, T.nvn, sc[0], sc[1], 14, .9 * fade); PB.stamp(ctx, myth ? T.omni : T.sys, sc[0], sc[1], 8, .9 * fade) }
+  drawTicks(ctx, cam, st, tier ? T.lvl : T.sys);
+  hud(ctx, o, p, st, 'HELIX BORE · ' + nb + ' BORE' + (nb > 1 ? 'S' : '') + ' · ' + strands + ' STRANDS · LENGTH ' + Math.round(L) + ' U'); nvnMeter(ctx, o, st, 50);
+}
+
+/* OPTION 5: CONSTELLATION (star + lock). The weapon marks bodies across the swarm, links them into a chart, then closes it: every marked body dies in the same instant. */
+function s5(t, dt, ctx, o) {
+  const R = 250, st = o.state;
+  if (!st.sw) { Object.assign(st, mkState(R, 38)); st.nvn = 100; st.key = -1; st.mk = new Int16Array(32); st.mn = 0; st.flag = new Uint8Array(1400); st.mx = new Float32Array(32); st.my = new Float32Array(32); st.closed = false; st.ct = 0 }
+  const p = phase(t), rank = p[1], tier = p[2], myth = p[3], cam = camFor(o, R), sw = st.sw, [idx, lt] = cycle(t);
+  const N = myth ? 30 : tier ? 22 : Math.round(6 + (rank - 1) * .9), nei = myth ? 18 : tier ? 10 : 0;
+  sw.update(dt, 0, 0, 38); refill(st, R, 20); ageTicks(st, dt); st.nvn = Math.min(100, st.nvn + 18 * dt);
+  const key = idx + Math.floor(t / 10) * 4;
+  if (st.key !== key) { st.key = key; st.flag.fill(0); st.mn = 0; st.closed = false; st.nvn = Math.max(0, st.nvn - 45) }
+  if (!st.closed) {
+    const want = Math.min(N, Math.floor(Math.max(0, lt - .15) / .8 * N));
+    for (let tries = 0; st.mn < want && tries < 24; tries++) { const i = Math.floor(st.rng() * sw.n); if (sw.alive[i] && !st.flag[i] && Math.hypot(sw.x[i], sw.y[i]) < 230) { st.flag[i] = 1; st.mk[st.mn++] = i } }
+    for (let q = 0; q < st.mn; q++) { const i = st.mk[q]; if (!sw.alive[i]) continue; st.mx[q] = sw.x[i]; st.my[q] = sw.y[i] }
+    if (lt >= 1.1 && st.mn) {
+      st.closed = true; st.ct = t;
+      for (let q = 0; q < st.mn; q++) { const i = st.mk[q], x = st.mx[q], y = st.my[q]; if (sw.alive[i]) killAt(st, i);
+        if (nei) for (let j = 0; j < sw.n; j++) if (sw.alive[j] && (sw.x[j] - x) ** 2 + (sw.y[j] - y) ** 2 < nei * nei) killAt(st, j) }
+    }
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  sw.draw(ctx, cam, { cap: 700 }); player(ctx, cam, 0, 0);
+  const fl = st.closed ? Math.max(0, 1 - (t - st.ct) / .45) : 1, pl = PB.iso(cam, 0, 0, 5);
+  for (let pass = 0; pass < 2 && st.mn > 0 && fl > 0; pass++) { // passes 2 and 3: chart links, then core links and stars
+    ctx.beginPath();
+    for (let q = 0; q < st.mn; q++) {
+      const A = PB.iso(cam, st.mx[q], st.my[q], 6);
+      if (q === 0) { if (!st.closed) { ctx.moveTo(pl[0], pl[1]); ctx.lineTo(A[0], A[1]) } }
+      else { let b1 = -1, b2 = -1, d1 = 1e9, d2 = 1e9;
+        for (let r = 0; r < q; r++) { const d = (st.mx[r] - st.mx[q]) ** 2 + (st.my[r] - st.my[q]) ** 2; if (d < d1) { d2 = d1; b2 = b1; d1 = d; b1 = r } else if (d < d2) { d2 = d; b2 = r } }
+        const B = PB.iso(cam, st.mx[b1], st.my[b1], 6); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]);
+        if (tier >= 2 && b2 >= 0) { const C = PB.iso(cam, st.mx[b2], st.my[b2], 6); ctx.moveTo(A[0], A[1]); ctx.lineTo(C[0], C[1]) } }
+      if (pass === 1) { const L = 6; ctx.moveTo(A[0], A[1] - L); ctx.lineTo(A[0] + L * .3, A[1] - L * .3); ctx.lineTo(A[0] + L, A[1]); ctx.lineTo(A[0] + L * .3, A[1] + L * .3); ctx.lineTo(A[0], A[1] + L); ctx.lineTo(A[0] - L * .3, A[1] + L * .3); ctx.lineTo(A[0] - L, A[1]); ctx.lineTo(A[0] - L * .3, A[1] - L * .3); ctx.closePath() }
+    }
+    if (pass === 0) { ctx.strokeStyle = T.sys; ctx.lineWidth = st.closed ? 5 : 2.5; ctx.globalAlpha = (st.closed ? .35 : .22) * fl } else { ctx.strokeStyle = st.closed || myth ? (myth ? T.omni : T.lvl) : T.sys; ctx.lineWidth = st.closed ? 1.8 : 1; ctx.globalAlpha = .9 * fl }
+    ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  if (!st.closed) for (let q = 0; q < st.mn; q++) { const s2 = PB.iso(cam, st.mx[q], st.my[q], 6); PB.stamp(ctx, T.nvn, s2[0], s2[1], 8, .7) }
+  drawTicks(ctx, cam, st, tier ? T.lvl : T.sys);
+  hud(ctx, o, p, st, 'CONSTELLATION · ' + N + ' MARKS · CLOSE AT 1.1 S'); nvnMeter(ctx, o, st, 45);
+}
+
 PB.stage('w5-fw-1', s1, { loop: 10, h: 380 });
 PB.stage('w5-fw-2', s2, { loop: 10, h: 380 });
+PB.stage('w5-fw-3', s3, { loop: 10, h: 380 });
+PB.stage('w5-fw-4', s4, { loop: 10, h: 380 });
+PB.stage('w5-fw-5', s5, { loop: 10, h: 380 });
 })();

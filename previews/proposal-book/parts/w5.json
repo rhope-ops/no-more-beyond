@@ -1,20 +1,123 @@
 {
  "id": "w5",
  "section": "final",
- "intro": "Tyler decided on Nov 7 that the final weapon is the '?' slot (key UNK, angle 0, between DRN and OVR). These are two brainstorm options, not decisions. Both aim at the same gap: a mid-range, delayed, area-denial weapon that punishes enemies that move through a place, instead of enemies the player aims at. That role has no owner yet. BMR shoots, SLC cuts a line, SWP bombards a chosen spot, NAM pulls, DRN guards a ring, CLR and DAB clear a sector or band, OVR slows time. Nothing yet sets a trap, and the Stalker (design.md section 11: 'No new dedicated counter approved') is the one family whose dash through the player's space nothing punishes. Both options obey the NVN rule of section 5: base form free, root replaces it with an NVN form that pays NVN per cast and does not fire without it. All numbers are PROVISIONAL placeholders for the Card Editor.",
+ "intro": "Round 2 (Tyler, Nov 8). The final weapon is the '?' slot (key UNK, angle 0, between DRN and OVR). Answered: it costs NVN (design.md section 5: root replaces the base form, no cast without NVN) and it is not a dedicated counter to any enemy family. Round 1 (STITCH, WAKE GLYPHS) and EVENT FRONT (overlaps the OVR collapse front) are archived. Two options remain: one active drill (HELIX BORE) and one marking weapon (CONSTELLATION). They are options, not decisions. All numbers are PROVISIONAL placeholders for the Card Editor.",
  "proposals": [
   {
    "rank": 1,
+   "tag": "NEW",
+   "name": "HELIX BORE",
+   "stage": "w5-fw-4",
+   "kill_mechanic": "A charged drill head bores a straight tunnel from the player to about 380 u in 0.35 s. Counter-rotating strands wall the tunnel for about a second and cut every body inside the tube. Higher ranks bore up to 3 tunnels at once in a fan. Every cast pays NVN.",
+   "role": "Deep penetration. It cuts a corridor through the thickest part of the swarm and lets the player move through it. It rewards aiming at the densest line of bodies.",
+   "gap_filled": "The matrix has no helix or burrow. BMR needle and SWP column pierce for a moment and leave nothing. The bore drills, then leaves a rotating strand wall for a second, which reads as a machine eating through the swarm. It is not SLC (no player travel) and not a family counter.",
+   "nvn_cost": "Provisional: 50 NVN per cast, paid at charge release. Extra bores in the fan are free. AUX lowers cost and lengthens the strand wall.",
+   "paths": {
+    "PWR": "Damage and a wider tube (more bodies per cut).",
+    "GEN": "More bores per cast (1 to 3), longer tunnel, more strands, shorter charge.",
+    "AUX": "Lower NVN cost; longer strand wall; milestone 9: bodies killed in the tube feed back a small NVN return."
+   },
+   "specs": {
+    "charge_fire": "Cast gathers an NVN purple core at the muzzle for 0.5 s, then the head fires along the aim. Audio: rising drill whine, then a dense rotary roar that fades.",
+    "travel": "The head runs out to full length in 0.35 s. Two (rank 1) to five (Mythic) cyan strands wind around the axis, drawn as helices with an iso depth offset. The head carries a purple core.",
+    "impact": "Bodies inside the tube (radius about 13 u at rank 1) are cut as the head passes. The strand wall then lingers about 1 s and cuts anything that moves into the tube.",
+    "kill": "Rising cross ticks along the tunnel (180-particle budget). The fading wall shows where the swarm was cut.",
+    "ranks": "Rank 1: 1 bore, 2 strands, length 308 u, tube 13 u. Rank 10: 2 bores, 3 strands, length 380 u, tube 21 u. Cyan only, density grows (PROVISIONAL). Milestones 3 / 6 / 9: strand, second bore, NVN return.",
+    "legendary": "Second line layer: a counter-rotating fourth strand and cage hoops every 40 u along the tunnel, plus a third bore. Gold-free.",
+    "mythic": "Omni-white axis line and strand cores, five strands. Brightness and count only."
+   },
+   "cost": {
+    "particle_cap": "180 kill ticks (engine particle budget); 3 bores x 5 strands x 20 samples computed per frame, no pools beyond the ticks",
+    "draw_passes": 4,
+    "cached_layers": "swarm probe sprites, head halo stamps (purple, cyan, omni)",
+    "swarm_2000": "Reads well: a bright tube through the crowd leaves a visible lane. Cost scales with bores x strands, not with the swarm (one cheap test per body per bore).",
+    "est_ms": "1.3 ms measured over the full 10 s loop (SwiftShader, 1,400 bodies, 700 sprites drawn)"
+   },
+   "risks": "Likely reads as a laser or a piercing shot unless the strand wall and the helix are clearly visible. Narrow, so low value against sparse enemies. Three bores at once may cover too much. Needs careful strand count: more than 5 turns into a ribbon.",
+   "rationale": "Gives an active, aimed capstone that feels like heavy machinery boring through a xenoform. The helix is a clean hard-sci-fi shape and the lingering wall adds a short window the player can use.",
+   "why_rank": "Active, aimed and visually distinct (a drilling helix with a lingering strand wall). Option 2 is more cerebral but its read depends on the player seeing the chart.",
+   "matrix": {
+    "shape": "helix",
+    "verb": "burrow",
+    "color": "sys; head nvn; mythic omni",
+    "audio": "drill whine, rotary roar, fading hiss"
+   }
+  },
+  {
+   "rank": 2,
+   "tag": "NEW",
+   "name": "CONSTELLATION",
+   "stage": "w5-fw-5",
+   "kill_mechanic": "The weapon marks bodies spread across the swarm (6 at rank 1) over about 0.8 s. Each mark is a small star, and each new star links to its nearest earlier star, so a chart builds up. At 1.1 s the chart closes and every marked body dies in the same instant. Every cast pays NVN.",
+   "role": "Precision execution at range. It picks bodies from all over the field, not the nearest ones, so it removes spread-out threats the other weapons miss. It rewards a clear read of the swarm; it is a cast-and-wait weapon, not a stream.",
+   "gap_filled": "No weapon marks targets and kills them together. The kill is linked and simultaneous, not a travelling shot, area, pull, or ring. Shape star and verb lock are free in the matrix. It counters no family: it takes random bodies of any family.",
+   "nvn_cost": "Provisional: 45 NVN per cast, paid when marking starts (no cast without it). Marks are free. AUX lowers the cost.",
+   "paths": {
+    "PWR": "Damage on close and a small kill radius around each marked body (removes clumps).",
+    "GEN": "More marks per cast (6 to 14), faster marking, shorter cooldown.",
+    "AUX": "Lower NVN cost; marked bodies cannot use abilities while marked; milestone 9 refunds NVN per mark that was an elite."
+   },
+   "specs": {
+    "charge_fire": "Cast sweeps a faint line out to the first mark, then stars light on bodies one by one. NVN purple halos sit on each star. Audio: soft rising tick per mark, one clear chime pitch step each.",
+    "travel": "Nothing flies. The chart links draw between stars as each mark lands (thin cyan lines, dim). Marked bodies keep moving, so the chart stretches and bends with the swarm.",
+    "impact": "At close all links flash white-cyan and thicken for 0.2 s, then fade over 0.45 s. All marked bodies die together on the flash frame.",
+    "kill": "Cross ticks rise from every dead body at once (180-particle budget). The simultaneous burst is the readable signal.",
+    "ranks": "Rank 1: 6 marks. Rank 10: 14 marks. Cyan only, chart density grows (PROVISIONAL). Milestones 3 / 6 / 9: more marks, faster marking, elite refund.",
+    "legendary": "Second line layer: each star also links to its second-nearest earlier star, so the chart becomes a mesh; 22 marks and a 10 u kill radius around each. Gold-free.",
+    "mythic": "Omni-white links and stars, 30 marks, 18 u kill radius around each mark. Brightness and count only."
+   },
+   "cost": {
+    "particle_cap": "180 kill ticks (engine particle budget); 32 marks pooled",
+    "draw_passes": 4,
+    "cached_layers": "swarm probe sprites, mark halo stamps (purple)",
+    "swarm_2000": "Reads well: bright links across the field and one synchronized burst. The link search is at most 30 x 30 distance tests; the neighbour kill is 30 marks x the swarm only at close.",
+    "est_ms": "2.2 ms measured over the full 10 s loop (SwiftShader, 1,400 bodies, 700 sprites drawn)"
+   },
+   "risks": "A 1.1 s wait may feel slow in a fast fight, and marked bodies may die to other weapons first. The chart can look like a wiring diagram and clutter in a dense field. Random mark choice may feel unfair; a fixed choice rule (nearest to player? densest? highest rank?) is open. Not a boss tool unless elites are favoured.",
+   "rationale": "Matches the cerebral theme: the weapon reads the machine swarm, charts it, and closes the chart. Cosmic and star-map language, clean and light to draw.",
+   "why_rank": "Most distinct from every current weapon, but riskier to feel good: the wait and the target rule decide it.",
+   "matrix": {
+    "shape": "star",
+    "verb": "lock",
+    "color": "sys; marks nvn; mythic omni",
+    "audio": "rising tick per mark, one clear chime on close"
+   }
+  }
+ ],
+ "open": [
+  {
+   "q": "Is the final weapon aimed, automatic, or both?",
+   "options": [
+    "Aimed cast (press to fire, like SWP)",
+    "Automatic at a set cadence like DRN, using NVN as the limit",
+    "Automatic by default, with a press to fire early"
+   ]
+  },
+  {
+   "q": "Where does the weapon unlock (it sits on the tree between DRN and OVR)?",
+   "options": [
+    "After the first capstone of any weapon",
+    "After both capstones of one weapon",
+    "After all weapon roots are bought"
+   ]
+  },
+  {
+   "q": "Does the final weapon accept the shared NVN reserve rules (cooldown, regen) or have its own?",
+   "options": [
+    "Shared NVN pool and regen only",
+    "Shared pool plus a long fixed cooldown",
+    "Own small charge meter fed by kills"
+   ]
+  }
+ ],
+ "archive": [
+  {
+   "kind": "archived",
    "name": "STITCH",
    "stage": "w5-fw-1",
-   "kill_mechanic": "Each cast throws a chain of pins that land in a zigzag at mid range (about 105 u out). A thin filament arms between the pins for 0.5 s. Then the chain zips shut and the filament cuts every body it sweeps. A body that crosses an armed filament, such as a Stalker dash, sets off the zip early.",
-   "role": "Mid-range trap line. The player places a net across the enemy approach and the swarm walks into it. It rewards reading enemy lanes, and it is the first weapon that punishes movement instead of position.",
-   "gap_filled": "No weapon is placed, delayed and tripped by contact. The shape (tether) and verb (stitch) are new. It answers the Stalker: a dash that ends inside or across the net is cut mid-move. It is not SLC (the player does not travel), not SWP (no falling shells, no splash circle) and not DAB (a thin line, not a band). Proposed as the Stalker counter in design.md section 11 (OPEN: Tyler decides).",
-   "paths": {
-    "PWR": "Wider and harder-cutting filament; the zip kills elite armor sooner (damage and cut width).",
-    "GEN": "More pins per chain (4 to 8), more chains in flight, shorter cooldown between casts, longer reach.",
-    "AUX": "Lower NVN cost per cast; longer arm window held at no cost; milestone 9 lets the filament trip on enemy projectiles too."
-   },
+   "for": "FINAL WEAPON",
+   "rationale": "Fills the largest hole in the roster (a Stalker answer and a trap) with the simplest idea: a net the swarm runs into. Strong cerebral read: a thin cyan line becomes the kill. Fits the tether/stitch language, which no one owns.",
+   "note": "Round 1; Tyler disliked both, Nov 8",
    "specs": {
     "charge_fire": "Fire throws the chain. Pins fly out in 0.3 s and land as a zigzag chord perpendicular to the aim. Pin cores are NVN purple (enhanced form); filament is cyan. Base cost shown at rank 1 is one chain per 1.1 s. Audio: soft thrown-latch click per pin.",
     "travel": "Pins travel in an eased arc from the player to their cells in 0.3 s. The filament draws itself between pins as they land, dim and thin so it reads as armed, not as an attack.",
@@ -23,36 +126,15 @@
     "ranks": "Rank 1: 4 pins, 3 segments, 1.1 s cadence. Rank 10: 8 pins, 7 segments, 0.55 s cadence, up to 3 chains in flight. Filament stays cyan; density and chain count grow. Milestones 3 / 6 / 9: second chain, wider zip, projectile trip (PROVISIONAL).",
     "legendary": "A second line layer: every pin also links to the pin two places along (a crossed lattice), so the zip cuts a net, not a line. Gold-free; crisp extra facets only.",
     "mythic": "Omni-white filament core. Pins link three places along as well (a dense lattice), and each zip leaves a short white afterline. Colour only changes; the chain budget is the same."
-   },
-   "cost": {
-    "particle_cap": "180 kill ticks (engine particle budget); 4 chains x 8 pins pooled",
-    "draw_passes": 4,
-    "cached_layers": "swarm probe sprites, pin halo stamps (cyan, purple, omni)",
-    "swarm_2000": "Reads well: the swarm piles up at the net line and a bright zipping line removes a visible stripe. Many thin lines stay readable because the body pass is dim and only the zip is bright. Mockup simulates 1,400 bodies and draws a stride-culled 700 sprites.",
-    "est_ms": "2.5 ms measured over the full 10 s loop (SwiftShader, 1,400 bodies, 700 sprites drawn)"
-   },
-   "risks": "Placement needs aim, so it adds one more aimed weapon; it needs a plain cast cue or players will not learn the trip. Segment test is per body per segment (bounded: 4 chains x up to 20 segments, bounding-box reject first). A swarm that does not cross the line makes it idle, so GEN must also widen the net.",
-   "rationale": "Fills the largest hole in the roster (a Stalker answer and a trap) with the simplest idea: a net the swarm runs into. Strong cerebral read: a thin cyan line becomes the kill. Fits the tether/stitch language, which no one owns.",
-   "why_rank": "Strongest fit to a clear design hole (Stalker counter), the easiest mechanic to explain in one sentence, and the cheapest to draw.",
-   "matrix": {
-    "shape": "tether",
-    "verb": "stitch",
-    "color": "sys; pins nvn; mythic omni",
-    "audio": "latch click per pin, rising thread whine while arming, soft zip snap"
    }
   },
   {
-   "rank": 2,
+   "kind": "archived",
    "name": "WAKE GLYPHS",
    "stage": "w5-fw-2",
-   "kill_mechanic": "While the player moves, dormant glyphs drop on the ground behind them. A glyph arms after 0.4 s. An enemy that steps on an armed glyph sets it off after a short delay. Its pulse ripples to every dormant glyph within chain range, and each one fires a cutting ring.",
-   "role": "Passive rear-guard and area denial. It protects the path the player just walked, so it punishes pursuit: chasers and Stalkers that dash in behind the player run over a trail of glyphs.",
-   "gap_filled": "No weapon is dropped by movement or chains from one point to the next. The shape (glyph) and verb (ripple) are new. It answers the Stalker by covering exactly where Stalkers dash to (behind the player). It is not NAM (no pull or sphere), not SWP (no player-chosen barrage) and not OVR (no dome). Mid-range: the trail is 20 to 100 u behind the player.",
-   "paths": {
-    "PWR": "Heavier cutting ring: more damage per ring and a larger ring radius.",
-    "GEN": "More glyphs on the trail, shorter spacing, a second echo ring, longer chain range.",
-    "AUX": "Lower NVN cost per drop; glyphs last longer; milestone 9: glyphs also arm when a projectile crosses them."
-   },
+   "for": "FINAL WEAPON",
+   "rationale": "Turns movement, which every other weapon ignores, into damage. Strong swarm fantasy (a bright chain running along your wake). Closer to a passive build than option 1.",
+   "note": "Round 1; Tyler disliked both, Nov 8",
    "specs": {
     "charge_fire": "Fire is automatic with movement: one glyph per 24 u of travel (cost per drop). Glyph is a small diamond with a cross bar on the ground; NVN purple halo when armed. Audio: faint tick on drop, rising tone on arm.",
     "travel": "The glyph does not fly. The pulse travels between glyphs as a delay of 0.09 s plus distance / 420 u/s, so the chain reads as a wave running along the trail.",
@@ -61,57 +143,24 @@
     "ranks": "Rank 1: cap 7 glyphs, chain range 45 u, 5.3 s life. Rank 10: cap 16 glyphs, chain range 90 u, 8 s life, echo ring. Cyan only; density grows (PROVISIONAL).",
     "legendary": "Second line layer: each glyph gets a nested outer diamond and a thread links neighbouring glyphs, so the trail reads as one machine. Larger cap and cut radius.",
     "mythic": "Omni-white glyph lines and rings; chain range jumps to 120 u so a single trip lights the whole trail at once."
-   },
-   "cost": {
-    "particle_cap": "180 kill ticks; 24 glyphs and 40 rings pooled",
-    "draw_passes": 4,
-    "cached_layers": "swarm probe sprites, glyph halo stamps (purple, cyan, omni)",
-    "swarm_2000": "Reads well in the wake of the player; a rippling chain is easy to see. A fast player drops sparse glyphs, so the effect fades when standing still (by design). Mockup simulates 1,400 bodies and draws a stride-culled 700 sprites.",
-    "est_ms": "1.5 ms measured over the full 10 s loop (SwiftShader, 1,400 bodies, 700 sprites drawn)"
-   },
-   "risks": "Weakest when the player stands still or kites in a line (a Stalker still arrives from the front). Players may find the trail hard to place on purpose. Per-frame glyph-versus-body test (24 glyphs x 2,000 bodies) and ring tests are bounded but heavier than option 1 at high GEN. Needs a clear HUD cue for NVN cost per drop.",
-   "rationale": "Turns movement, which every other weapon ignores, into damage. Strong swarm fantasy (a bright chain running along your wake). Closer to a passive build than option 1.",
-   "why_rank": "Good gap and a nice visual, but it depends on how the player moves and it answers the Stalker only when the Stalker dashes behind. Option 1 works wherever the player aims.",
-   "matrix": {
-    "shape": "glyph",
-    "verb": "ripple",
-    "color": "sys; armed glyph nvn; mythic omni",
-    "audio": "drop tick, arm tone, chained pulse that rises along the trail"
    }
-  }
- ],
- "open": [
-  {
-   "q": "Does the final weapon need NVN to fire at all, like the other weapons after their root? (NVN rule of section 5 says root replaces base form.)",
-   "options": [
-    "Yes: root replaces the base form and every cast pays NVN (matches D24)",
-    "Base net is free forever; NVN only adds the enhanced effects (matches BMR)",
-    "Free to place, NVN paid only when the net zips or the glyph chain fires"
-   ]
   },
   {
-   "q": "Should the final weapon be the official Stalker counter (design.md section 11 currently says no counter approved)?",
-   "options": [
-    "Yes: the weapon trips on dashes and the Stalker row names it",
-    "No: keep it general; Stalkers remain uncountered",
-    "Yes, but only at NVN root (base form does not trip on dashes)"
-   ]
-  },
-  {
-   "q": "Is the final weapon aimed, automatic, or both?",
-   "options": [
-    "Aimed cast like SWP (press to place)",
-    "Automatic at a set cadence like DRN",
-    "Automatic by default, with a press to place early"
-   ]
-  },
-  {
-   "q": "Where does the weapon unlock and when may it be drafted (it needs a first capstone before the final node)?",
-   "options": [
-    "Unlocked after the first capstone of any weapon",
-    "Unlocked after both capstones of one weapon",
-    "Unlocked after all weapon roots are bought"
-   ]
+   "kind": "archived",
+   "name": "EVENT FRONT",
+   "stage": "w5-fw-3",
+   "for": "FINAL WEAPON",
+   "rationale": "Cosmic scale made simple: a gravity wave leaves the machine pilot. Hard sci-fi (a pressure front through a medium), minimal, and very cheap to draw. It crowns the arsenal as the one weapon that is not aimed at anything.",
+   "note": "Round 2; overlaps OVR collapse front",
+   "specs": {
+    "charge_fire": "Hold the cast for 0.6 s. Three NVN purple rings contract onto the player while a purple halo grows. Release launches the front. Audio: deep rising swell, then a single low pressure thud.",
+    "travel": "A thin bright ellipse (iso circle) expands from the player with 3 faint trailing echo lines behind it. It fades over the last 20% of reach.",
+    "impact": "Bodies inside the front die as the line passes them. The front does not slow or bend; it is a clean line the player can read.",
+    "kill": "Each killed body leaves a small rising cross tick (180-particle budget). Kills run outward in a ring, so the cleared disc is the visible result.",
+    "ranks": "Rank 1: 1 front, reach 233 u, width 11 u. Rank 10: 3 fronts, reach 260 u, width 20 u. Cyan only, growing in density and line count (PROVISIONAL). Milestones 3 / 6 / 9: second front, wider front, NVN refund.",
+    "legendary": "Second line layer: 24 radial spokes trail inside each front, so the wave reads as a standing lattice. Gold-free.",
+    "mythic": "Omni-white front core and a fourth front; spokes stay. Only brightness and count change; the budget is the same."
+   }
   }
  ]
 }
