@@ -62,6 +62,7 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 | balance_sim.py | Seeded early-curve report: 30 s family, HP/EXP and NVN ledgers |
 | echo_income.py | Echoes banked at chosen minutes from a balance_sim report; candidate rates via flags |
 | node_field.py | Builds `node-field.html` from `previews/node-previewer.html`; `--check` fails if stale. Run before each deploy |
+| sky_check.py | Node Previewer backdrop: red-hue band vs `GAME.palette.danger`, arena luminance/contrast, bake and per-frame ms, seed digest, screenshots (3 sizes + busy) |
 | screens.py | Screenshots of the start screen and sub-screens, or a preview with `--preview` |
 | sync_cards.py | Card Editor sync (`.claude/skills/sync-cards/SKILL.md`); `--writeback` builds the ArtifactData version batch |
 | audit_cards.py / card_rows.py | Audit editor records against real `takeOffer` transitions / measure active Card Editor rows |
