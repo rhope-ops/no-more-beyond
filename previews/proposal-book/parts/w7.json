@@ -1,0 +1,140 @@
+{
+ "id": "w7",
+ "section": "terrain",
+ "biomes": [
+  {
+   "key": "EARTH-LIKE",
+   "name": "Dormant Riverlands",
+   "stage": "w7-earth",
+   "rationale": "Muted green-brown ground with rivers, terraced hills and outcrops. Hex plates lift out of the soil in the order a buried machine would wake: river conduits first, hill terraces next, then rings. The ridge edge stays organic and gains a dashed steel rim late in the run.",
+   "stages": [
+    {
+     "t": "00:00",
+     "name": "INERT GROUND",
+     "desc": "Quiet riverlands. Only faint hex seams show in the soil."
+    },
+    {
+     "t": "03:00",
+     "name": "PLATE SEAMS",
+     "desc": "14% of plates open, near rivers and hill centres. Cool steel shows below."
+    },
+    {
+     "t": "06:00",
+     "name": "RIVERBED CONDUITS",
+     "desc": "32% open. Conduits run under the riverbeds and the first rings show."
+    },
+    {
+     "t": "09:00",
+     "name": "TERRACE RINGS",
+     "desc": "52% open. Concentric dashed rings show under the hill terraces."
+    },
+    {
+     "t": "12:00",
+     "name": "OPEN LATTICE",
+     "desc": "76% open. A continuous plate lattice links all landmarks."
+    },
+    {
+     "t": "14:30",
+     "name": "FULL ENGINE",
+     "desc": "97% open. Radial spokes, rings and a hub show. The ridge edge gains a steel rim."
+    }
+   ],
+   "specs": {
+    "palette": "Ground low #2b3029, high #575e4f (L* 19 to 39). Grass #7d8a6a at low alpha, lichen #5e6a4a and #6d6650, stream bed #7d7866, ridge #4e5548. Greens stay grey (chroma low, hue olive). Far from VIT mint #5cf2b0 and player cyan.",
+    "surface": "Gradient disc, 2,600 grit flecks, 16 lichen blotches, 3 rivers with branches, 5 terraced hills, 12 outcrops, 700 grass ticks. Fixed seed, painted once.",
+    "machinery": "Hex plate field (cell 20 u). Plates open when their threshold is below the deconstruction value; thresholds mix noise and distance to rivers and hills. Floor is #1b1f23 with steel seams #58646e and #8f9ba3, dashed rings at 60, 120, 180, 240, 285 u, 16 spokes, conduits under rivers, hub at the centre.",
+    "ring_edge": "Organic ridge with a wobble of 3.5% radius, jagged dark shelves outside. A dashed steel rim fades in with the run (0 to 50% alpha).",
+    "separation_from_enemies": "Enemy hulls (L* 4) keep a 15+ L* step under ground and under machinery floor. Rims stay bone or violet; machinery uses only cool grey steel. No red, no orange, no violet, no bone in terrain. Checked with 220 dummies at 00:00, 06:00, 12:00 and 14:30.",
+    "camera_zoom_interaction": "Layers are pre-rendered at one scale. In the game, bake the machinery layer at the zoomed-out scale and raise its alpha with zoom: far zoom adds about 30% of the reveal, run time adds the rest. No per-frame detail."
+   },
+   "cost": {
+    "cached_layers": 8,
+    "draw_passes": "2 full-screen blits (3 in a crossfade) + up to 220 enemy sprites + 20 pulse dots",
+    "animated_elements": "20 pulse squares on ring seams; nothing else moves",
+    "memory_estimate": "8 canvases (surface, machinery, 6 stage layers) at view size: about 11 MB at 900 x 380 and DPR 1, about 44 MB at DPR 2",
+    "est_ms": "0.69 ms steady (headless); first frame about 25 ms while 8 layers bake, so pre-bake during load"
+   },
+   "risks": "Ground and machinery both mid-dark: tune floor so hull rims stay the separator. Plates opening near the player could look like holes and imply a pit, so the game must keep them flat with a lit lip. Tuner terrain param names (rivers, hills, outcrops, mach) cover this look; a plate-opening parameter is new."
+  },
+  {
+   "key": "VENUSIAN",
+   "name": "Sulfur Corona",
+   "stage": "w7-venus",
+   "rationale": "Ochre-brown plains with wind-streaked ridges, pancake domes, canali and coronae. The coronae are the ring machines: plates open around them first, then along the canali. The rim is a corona wall with a steel dashed edge late in the run.",
+   "stages": [
+    {
+     "t": "00:00",
+     "name": "SULFUR PLAINS",
+     "desc": "Quiet plains with wind streaks. Only faint hex seams show."
+    },
+    {
+     "t": "03:00",
+     "name": "DOME VENTS",
+     "desc": "14% of plates open around domes and corona centres. Steel shows below."
+    },
+    {
+     "t": "06:00",
+     "name": "CANALI CONDUITS",
+     "desc": "32% open. Conduits run under the canali."
+    },
+    {
+     "t": "09:00",
+     "name": "CORONA RINGS",
+     "desc": "52% open. Concentric rings show around the coronae."
+    },
+    {
+     "t": "12:00",
+     "name": "RING ENGINE",
+     "desc": "76% open. The lattice links domes, canali and coronae."
+    },
+    {
+     "t": "14:30",
+     "name": "CORONA AWAKE",
+     "desc": "97% open. Spokes, rings and the hub show. The corona wall gains a steel rim."
+    }
+   ],
+   "specs": {
+    "palette": "Ground low #3a3127, high #6b5a43 (L* 21 to 39). Streaks #a78f68 at 10 to 30% alpha, corona rim #6a5a45, haze #a08a5e. Sulfur stays a dull ochre: no bright yellow, so it stays far from SWP amber #ffb43a.",
+    "surface": "Gradient disc, 2,600 grit flecks, 4 ridge belts, 2 canali, 2 coronae with arc bands, 5 dome clusters with shadows, 120 wind streaks. Fixed seed, painted once.",
+    "machinery": "Same hex plate field as Earth-like, with thresholds biased to corona centres, domes and canali. Floor and steel are cool grey, which contrasts with the warm ground and reads as artificial.",
+    "ring_edge": "Corona wall: smooth wobble of 2% radius, jagged dark shelves outside. A dashed steel rim fades in with the run.",
+    "separation_from_enemies": "Same steel palette as Earth-like. Warm ground has no bone-white or violet. Hull step is 15+ L*. Checked with 220 dummies at 00:00, 06:00, 12:00 and 14:30.",
+    "camera_zoom_interaction": "Same as Earth-like: machinery layer baked at far zoom, alpha rises with zoom-out and run time. Haze layer (tuner param) can add depth at far zoom."
+   },
+   "cost": {
+    "cached_layers": 8,
+    "draw_passes": "2 full-screen blits (3 in a crossfade) + up to 220 enemy sprites + 20 pulse dots",
+    "animated_elements": "20 pulse squares on ring seams; nothing else moves",
+    "memory_estimate": "8 canvases (surface, machinery, 6 stage layers) at view size: about 11 MB at 900 x 380 and DPR 1, about 44 MB at DPR 2",
+    "est_ms": "0.43 ms steady (headless); first frame about 25 ms while 8 layers bake, so pre-bake during load"
+   },
+   "risks": "Warm ground near amber: keep streaks dull and low alpha. Domes are raised shapes and must not read as obstacles; keep them low-contrast. Hex plate opening is new to the tuner."
+  }
+ ],
+ "open": [
+  {
+   "q": "How should plates open: all at once per stage, or one plate at a time with a short lift animation?",
+   "options": [
+    "Pre-rendered stage layers with a 30 s crossfade (cheapest, shown here)",
+    "Per-plate fade using a coarse plate mask redrawn every 5 s",
+    "Plates open only when the player is far away, then freeze"
+   ]
+  },
+  {
+   "q": "Should the machinery deepen with camera zoom as well as run time?",
+   "options": [
+    "Run time only",
+    "Run time plus a zoom-out bonus up to 30% (matches design.md)",
+    "Zoom only, with a fixed cap per stage"
+   ]
+  },
+  {
+   "q": "Biome hazards and modifiers (O-51): Claude proposes them separately. Should machinery stages tie to them?",
+   "options": [
+    "No, visuals only",
+    "Yes, a later stage can gate a modifier",
+    "Defer until the O-51 proposals exist"
+   ]
+  }
+ ]
+}
