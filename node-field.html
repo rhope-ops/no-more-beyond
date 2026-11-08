@@ -577,7 +577,7 @@ function runEncounter(dt,f){
   else if(K==='battery'){if(arrived&&enc.t>1.2&&!chrono&&!missiles.length)fire('SWP',swpCluster(g),f);}
   else if(enc.fired){}
   else if(K==='lane'){const el=g.find(e=>e.elite);if(el&&distP(el)<=el.hold+4&&!enc.phase){enc.phase=1;startLane(el);ovr=wp.OVR.cap;P.theft=0;P.ovrCd=wp.OVR.cap*wp.OVR.recharge;ovrHeld.clear();cd.OVR=Math.max(ENC_CD.OVR,P.ovrCd);
-    stream={t:wp.OVR.cap+1.5,acc:0,m:1+(f.dmg.BMR||0),heat:0,rail:0};enc.fired=true;enc.t=0;}}
+    stream={t:6,acc:0,m:1+(f.dmg.BMR||0),heat:0,rail:0};enc.fired=true;enc.t=0;}}  // BMR runs until the pack is down (cut when it is empty)
   else{const c=centroid(g.map(e=>({x:e.x-pl.x,y:e.y-pl.y}))),sp=g.reduce((a,e)=>a+e.sp,0)/g.length,P0=enc.pack;
    if(!enc.pending.length&&Math.hypot(c.x,c.y)-sp*(P0.tau||0)<=P0.at)fire(enc.w,g,f,P0.tau||0);}}
  else if(!g.length&&stream&&(enc.w==='BMR'||enc.w==='OVR'))stream=null;
@@ -629,7 +629,7 @@ function stepLanes(dt){for(let i=lanes.length-1;i>=0;i--){const L=lanes[i],src=e
 function moveEnemy(e,dt){if(e.stun>0)return;let dx=pl.x-e.x,dy=pl.y-e.y;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;
  let sp=e.sp*(e.slow>0?(wp.DRN.enh?.75:.7):1),vx=dx,vy=dy;e.ph+=dt;
  if(e.cap){const q=e.cap;e.cap=null;const cx=q.x-e.x,cy=q.y-e.y,cd_=Math.hypot(cx,cy);if(cd_>1){const v=Math.min(cd_,q.pull*dt);e.x+=cx/cd_*v;e.y+=cy/cd_*v;}return;} // held by NAM
- if(e.beh==='hold'||e.beh==='escort'){const gap=d-e.hold;if(gap<=0){vx=-dy*e.dir;vy=dx*e.dir;sp*=.08;}else if(gap<40){const k=gap/40;vx=dx*k-dy*e.dir*(1-k)*.3;vy=dy*k+dx*e.dir*(1-k)*.3;}}
+ if(e.beh==='hold'||e.beh==='escort'){const gap=d-e.hold;if(gap<=0){vx=-dy*e.dir;vy=dx*e.dir;sp*=.08;}else if(gap<40){const k=gap/40;vx=dx*k-dy*e.dir*(1-k)*.3;vy=dy*k+dx*e.dir*(1-k)*.3;sp*=Math.max(.08,k);}} // ease into the stop: no fast sideways slide
  else if(e.beh==='weave'){const w=Math.sin(e.ph*2.6)*.55;vx=dx*Math.cos(w)-dy*Math.sin(w);vy=dy*Math.cos(w)+dx*Math.sin(w);sp*=.55+.9*Math.max(0,Math.sin(e.ph*5.2));}
  else if(e.beh==='orbit'){const k=d>120?.55:.85;vx=dx*k-dy*e.dir*(1-k)*1.6;vy=dy*k+dx*e.dir*(1-k)*1.6;}
  else if(e.beh==='dash'){const cyc=e.ph%1.6;sp*=cyc<.28?3.2:.35;vx=dx-dy*e.dir*.6;vy=dy+dx*e.dir*.6;if(d<e.hold){vx=-dy*e.dir;vy=dx*e.dir;}}
