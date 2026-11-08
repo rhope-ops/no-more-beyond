@@ -74,7 +74,7 @@ function detect(st){
   if(st.ovr.owned&&!prev.ovrActive&&st.ovr.active)notice('OVR ENGAGED','TIME DILATION · '+st.ovr.cap.toFixed(2)+'S','ovr');prev.ovrActive=st.ovr.active;
   const low=st.vit/st.vMax<=.25&&st.vit>0;if(low&&!prev.low)notice('VIT CRITICAL',pad3(st.vit),'danger');prev.low=low;
   if(st.shield>0&&prev.shield<=0)notice('ADAPTIVE SHIELD',pad3(st.shield)+' ABSORB','shield');prev.shield=st.shield;
-  if(level>prev.level)notice('LVL '+pad3(level),'LEVEL UP','level');prev.level=level;
+  if(level>prev.level)notice('LVL '+pad3(level),'','level');prev.level=level;
   // pickups keep using the game's pickup notice (left side, system colour)
   const pick=elapsed<pickupNoticeUntil?pickupNotice:'';if(pick&&pick!==prev.notice)notice(pick,'','level');prev.notice=pick;
   // insertion and landing (formerly the centre notice line): game-state alerts

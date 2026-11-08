@@ -257,7 +257,7 @@ The material below retains the original source snapshot and decision trail. Cons
 | 12 | OVR ENGAGED / TIME DILATION {duration} | OVR transitions from inactive to active. |
 | 13 | VIT CRITICAL / {vitality} | Living player crosses from above 25% vitality to 25% or lower; can retrigger after recovery. |
 | 14 | ADAPTIVE SHIELD / {amount} ABSORB | Player shield changes from zero/nonpositive to positive. |
-| 15 | LVL {level} / LEVEL UP | Player level increases; latest observed level is displayed. |
+| 15 | LVL {level} | Player level increases; latest observed level is displayed on the left notice channel. "LEVEL UP" subtext removed (Tyler, Nov 8). |
 | 16 | {CARD NAME} / INTEGRATED | Player selects and integrates a draft card. |
 | 17 | MENDING / 3% VIT PER SECOND | Mending power-up collected. |
 | 18 | OVERCHARGE / DAMAGE ×2 | Overcharge power-up collected. |
