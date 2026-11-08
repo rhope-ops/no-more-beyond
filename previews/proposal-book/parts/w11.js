@@ -62,14 +62,21 @@ class Brk { // break rings (kill read), cap 96
   }
 }
 
+const FNAME = ['CONSTANT SPACING', 'LOADING STACK', 'SPEED COMPRESS'];
+const FNOTE = ['N = ROUND(D / 28)', 'LOADS ONE BY ONE, CAP ROUND(D / 30)', 'N = ROUND(D / 36), GAPS SHRINK TO B'];
 const VNAME = ['RIPPLE SNAP', 'WAKE BURST', 'FRACTURE RIPPLE'];
 const VNOTE = ['RING SILHOUETTES POP AS RINGS', 'WAKE EXPLOSIONS CHASE THE DASH', 'FACET SILHOUETTES SHATTER, PUSH TRAILS SHOW'];
 
-function make(v) {
+/* F: -1 hybrid (round 2); 0 distance spacing, 1 charge loading, 2 speed compression (round 3, silhouette-count formulas) */
+const FSP = [28, 30, 36], FN = [[1, 9], [2, 10], [2, 8]];
+function hyst(cur, x) { return cur < 0 || x > cur + .7 || x < cur - .7 ? Math.round(x) : cur }
+function make(v, F) {
+  F = F === undefined ? -1 : F;
   const N = 1200, sw = new PB.Swarm(N, { radius: 260, inner: 40, seed: 110 + v, speed: 22 }), TR = TRV[v];
   const qi = new Int32Array(N + 1), qt = new Float32Array(N + 1); let qh = 0, qn = 0;
   const PC = 320, pe = new Int32Array(PC), qx0 = new Float32Array(PC), qy0 = new Float32Array(PC), qx1 = new Float32Array(PC), qy1 = new Float32Array(PC); let pn = 0;
   const RC = 128, re = new Int32Array(RC), rtm = new Float32Array(RC); let rn = 0;
+  const U = new Float32Array(14), UA = new Float32Array(14); let nH = -1;
   const pts = new Pts(120), brk = new Brk(96), A = [0, 0], B = [0, 0], Bp = [0, 0];
   const kill = (e, t) => { if (!sw.alive[e]) return; sw.kill(e); const k = (qh + qn) % (N + 1); qi[k] = e; qt[k] = t; qn++; brk.add(sw.x[e], sw.y[e]); const n = v === 2 ? 3 : 5; for (let j = 0; j < n; j++) { const a = Math.random() * TAU, s = (v === 2 ? 22 : 40) + Math.random() * 60; pts.add(sw.x[e], sw.y[e], Math.cos(a) * s, Math.sin(a) * s, .3 + Math.random() * .2) } };
   const revive = t => { while (qn && t - qt[qh] > 1.3) { const e = qi[qh]; qh = (qh + 1) % (N + 1); qn--; const a = Math.random() * TAU, d = 210 + 50 * Math.random(); sw.x[e] = Math.cos(a) * d; sw.y[e] = Math.sin(a) * d; sw.alive[e] = 1; sw.count++; sw.hp[e] = 1 + sw.rank[e] } };
@@ -80,12 +87,24 @@ function make(v) {
 
   return (t, dt, ctx, o) => {
     const S = o.state;
-    if (!S.init) { S.init = 1; sw.reset(); for (let i = 0; i < N; i++) sw.hp[i] = 1 + sw.rank[i]; qh = qn = 0; pn = 0; rn = 0; pts.clear(); brk.clear(); S.rel = -1; S.rt0 = 0; S.done = -1 }
-    const ph = Math.min(3, (t / PHD) | 0), j = Math.floor(t / CY), ct = t - j * CY, a = wp(j), b = wp(j + 1);
+    if (!S.init) { S.init = 1; sw.reset(); for (let i = 0; i < N; i++) sw.hp[i] = 1 + sw.rank[i]; qh = qn = 0; pn = 0; rn = 0; pts.clear(); brk.clear(); S.rel = -1; S.rt0 = 0; S.done = -1; S.jc = -1; S.nF = 0; nH = -1; U.fill(0); UA.fill(0) }
+    const ph = PB.tierOf(o, Math.min(3, (t / PHD) | 0)), j = Math.floor(t / CY), ct = t - j * CY, a = wp(j), b = wp(j + 1);
     A[0] = a[0]; A[1] = a[1]; B[0] = b[0]; B[1] = b[1];
+    if (F >= 0) { // aim sweeps short -> long on even slices, long -> short on odd ones
+      if (S.jc !== j) {
+        S.jc = j; if (j === 0 || S.bx === undefined) { S.cx = a[0]; S.cy = a[1] } else { S.cx = S.bx; S.cy = S.by }
+        let ux = b[0] - S.cx, uy = b[1] - S.cy, ul = Math.hypot(ux, uy); if (ul < 20) { ux = 1; uy = 0; ul = 1 } ux /= ul; uy /= ul;
+        let d1 = j % 2 === 0 ? 250 : 70, bx = S.cx + ux * d1, by = S.cy + uy * d1, bl = Math.hypot(bx, by);
+        if (bl > 230) { const m = Math.hypot(S.cx, S.cy); ux = m < 30 ? 1 : -S.cx / m; uy = m < 30 ? 0 : -S.cy / m; bx = S.cx + ux * d1; by = S.cy + uy * d1; bl = Math.hypot(bx, by); if (bl > 230) { bx *= 230 / bl; by *= 230 / bl } }
+        S.dx = ux; S.dy = uy; S.bx = bx; S.by = by; S.d1 = Math.hypot(bx - S.cx, by - S.cy); S.d0 = j % 2 === 0 ? 40 : Math.min(250, S.d1 + 150);
+      }
+      A[0] = S.cx; A[1] = S.cy; B[0] = S.bx; B[1] = S.by;
+    }
     const k = Math.min(1.15, o.h / 390, o.w / 700), cam = PB.cam(o, k, 0, 20), aim = ct < TA;
     const g = aim ? eo(ct / .45) : 1, fa = .45 + .55 * g; // aim point glides out so the silhouettes spread
     Bp[0] = A[0] + (B[0] - A[0]) * fa; Bp[1] = A[1] + (B[1] - A[1]) * fa;
+    const dnow = F >= 0 ? S.d0 + (S.d1 - S.d0) * cl(ct, 0, 1) : 0;
+    if (F >= 0) { Bp[0] = A[0] + S.dx * dnow; Bp[1] = A[1] + S.dy * dnow }
     const rt = aim ? -1 : ct - TA, ff = aim ? 0 : rt >= TR ? 1 : 1 - Math.pow(1 - rt / TR, 3);
     const px = A[0] + (Bp[0] - A[0]) * ff, py = A[1] + (Bp[1] - A[1]) * ff;
     sw.update(dt, px, py, aim ? .11 : 22); revive(t);
@@ -101,7 +120,7 @@ function make(v) {
         if (d2 < 7225 && pn < PC) { const d = Math.sqrt(d2) || 1, i = pn++; sw.hp[e] -= dm; pe[i] = e; qx0[i] = x; qy0[i] = y; qx1[i] = ex + bx / d * BE; qy1[i] = ey + by / d * BE }
       }
     }
-    for (let i = 0; i < rn; i++) if (rtm[i] >= 0 && rt >= rtm[i]) { const e = re[i]; rtm[i] = -1; if (sw.alive[e]) { sw.hp[e] -= .6; if (sw.hp[e] <= 0) kill(e, t) } }
+    for (let i = 0; i < rn; i++) if (rtm[i] >= 0 && rt >= rtm[i]) { const e = re[i]; rtm[i] = -1; if (sw.alive[e]) { sw.hp[e] -= F >= 0 ? .9 : .6; if (sw.hp[e] <= 0) kill(e, t); else brk.add(sw.x[e], sw.y[e]) } }
     const ar = rt - TR; // arrival time
     if (ar >= 0 && ar < .25) { const f = eo(ar / .25); for (let i = 0; i < pn; i++) { const e = pe[i]; if (sw.alive[e]) { sw.x[e] = qx0[i] + (qx1[i] - qx0[i]) * f; sw.y[e] = qy0[i] + (qy1[i] - qy0[i]) * f } } }
     else if (ar >= .25 && S.done !== j) { S.done = j; for (let i = 0; i < pn; i++) { const e = pe[i]; if (sw.alive[e] && sw.hp[e] <= 0) kill(e, t) } }
@@ -109,7 +128,19 @@ function make(v) {
     sw.draw(ctx, cam, { cap: N });
     if (aim) { ctx.fillStyle = 'rgba(0,8,14,.2)'; ctx.fillRect(0, 0, o.w, o.h) } // Chrono 0.5%: world nearly frozen, dimmed
     ctx.lineCap = 'butt'; ctx.lineJoin = 'miter'; ctx.lineWidth = 1;
-    const n = NSIL[ph], nr = NRIP[ph], sp = SPOK[ph], omni = ph === 3;
+    let n = NSIL[ph];
+    if (F >= 0) { // silhouette count formula: visual only, never scales damage
+      if (aim) {
+        const sp0 = FSP[F], mn = FN[F][0], mx = FN[F][1]; nH = cl(hyst(nH, dnow / sp0), mn, mx);
+        const ld = F === 1 ? cl(Math.floor((ct - .1) / .085), 0, nH) : nH, ei = Math.min(1, dt * 12), ea = Math.min(1, dt * 10);
+        for (let i = 1; i <= 12; i++) {
+          const on = i <= ld, tu = F === 0 ? Math.min(.94, i * sp0 / Math.max(1, dnow)) : F === 1 ? i / (nH + 1) : 1 - Math.pow(1 - i / (nH + 1), 1.6);
+          if (UA[i] < .03) U[i] = tu; else U[i] += (tu - U[i]) * ei; UA[i] += ((on ? 1 : 0) - UA[i]) * ea;
+        }
+        n = ld; S.nF = ld;
+      } else n = S.nF;
+    } else for (let i = 1; i <= n; i++) U[i] = i / (n + 1);
+    const nr = NRIP[ph], sp = SPOK[ph], omni = ph === 3;
 
     /* ---------------- AIM ---------------- */
     if (aim) {
@@ -120,8 +151,11 @@ function make(v) {
       ctx.strokeStyle = rg(T.sys, .7 * al); ctx.beginPath(); ell(ctx, cam, ex, ey, 85 * (.55 + .1 * Math.sin(t * 5))); ctx.stroke(); ctx.setLineDash(ND);
       if (v === 1) { ctx.strokeStyle = rg(T.sys, .3 * al); ctx.beginPath(); for (let i = 0; i <= 12; i++) { const s = i / 12; seg(ctx, cam, A[0] + dx * s + nx * 8, A[1] + dy * s + ny * 8, A[0] + dx * s - nx * 8, A[1] + dy * s - ny * 8) } ctx.stroke() }
       if (v === 2) { ctx.strokeStyle = rg(T.sys, .35 * al); ctx.beginPath(); for (let i = 0; i < 6; i++) { const a0 = i * TAU / 6, a1 = (i + 1) * TAU / 6; seg(ctx, cam, ex + Math.cos(a0) * 52, ey + Math.sin(a0) * 52, ex + Math.cos(a1) * 52, ey + Math.sin(a1) * 52) } ctx.stroke() }
-      for (let i = 1; i <= n; i++) {
-        const u = i / (n + 1), ap = cl((ct - (.05 + .035 * i)) / .12, 0, 1), pul = .8 + .2 * Math.sin(t * 6 + i);
+      if (F === 0) { ctx.strokeStyle = rg(T.sys, .4 * al); ctx.beginPath(); for (let d = FSP[0]; d < dnow; d += FSP[0]) { const x = A[0] + S.dx * d, y = A[1] + S.dy * d; seg(ctx, cam, x + nx * 4, y + ny * 4, x - nx * 4, y - ny * 4) } ctx.stroke() }
+      if (F === 2) { ctx.strokeStyle = rg(T.sys, .45 * al); ctx.beginPath(); for (let i = 1; i <= n; i++) { const u = U[i], l = (.012 + .05 * u) * dnow, x = A[0] + dx * u, y = A[1] + dy * u; seg(ctx, cam, x, y, x + dx / L * l, y + dy / L * l) } ctx.stroke() }
+      if (F === 1) { ctx.strokeStyle = rg(T.sys, .9); ctx.beginPath(); for (let i = 1; i <= n; i++) { const m = ct - (.1 + (i - 1) * .085 + .085); if (m > 0 && m < .15) ell(ctx, cam, A[0] + dx * U[i], A[1] + dy * U[i], 8 + 24 * m / .15) } ctx.stroke() }
+      for (let i = 1; i <= (F >= 0 ? 12 : n); i++) {
+        const u = U[i], ap = F >= 0 ? UA[i] : cl((ct - (.05 + .035 * i)) / .12, 0, 1), pul = .8 + .2 * Math.sin(t * 6 + i); if (ap < .02) continue;
         fig(ctx, cam, A[0] + dx * u, A[1] + dy * u, v, colFor(ph, i), .62 * ap * pul, .7 + .3 * ap);
       }
       fig(ctx, cam, ex, ey, v, T.sys, .55 * al, 1.05); sc(cam, ex, ey, 0); PB.stamp(ctx, T.sys, PX, PY - 6 * k, 38 * k, .22 * al);
@@ -142,7 +176,7 @@ function make(v) {
       if (rt < .18 && v !== 1) { ctx.strokeStyle = rg(T.sys, 1 - rt / .18); ctx.lineWidth = 1.6; ctx.beginPath(); ell(ctx, cam, A[0], A[1], 40 * (1 - eo(rt / .18)) + 2); ctx.stroke(); ctx.lineWidth = 1 }
       if (v === 1 && rt < .2) { ctx.strokeStyle = rg(T.sys, 1 - rt / .2); ctx.lineWidth = 1.6; ctx.beginPath(); ell(ctx, cam, A[0], A[1], 30 * (1 - eo(rt / .2)) + 2); seg(ctx, cam, A[0] - nx * 16, A[1] - ny * 16, A[0] + nx * 16, A[1] + ny * 16); ctx.stroke(); ctx.lineWidth = 1 }
       for (let i = 1; i <= n; i++) { // silhouettes: wait, then explode as the dash passes (B: the explosion catches up behind)
-        const u = i / (n + 1), X = A[0] + dx * u, Y = A[1] + dy * u, age = rt - tPass(u) - lag(u), col = colFor(ph, i);
+        const u = U[i], X = A[0] + dx * u, Y = A[1] + dy * u, age = rt - tPass(u) - lag(u), col = colFor(ph, i);
         if (age < 0) { fig(ctx, cam, X, Y, v, col, .62, 1); continue }
         const m = age / (v === 0 ? .5 : v === 1 ? .38 : .55); if (m >= 1) continue; const e1 = eo(m), fd = 1 - m;
         if (v === 0) { // ring silhouette explodes outward as concentric rings and fades
@@ -197,8 +231,9 @@ function make(v) {
 
     /* HUD */
     PB.label(ctx, PH[ph], 12, 22, omni ? T.omni : T.sys, 14);
-    PB.label(ctx, VNAME[v] + ' - ' + VNOTE[v], 12, 38, T.dim, 10);
-    PB.label(ctx, aim ? 'AIM - CHRONO 0.5% - ' + n + ' SILHOUETTES' : ar < 0 ? 'RELEASE - DASH THROUGH SILHOUETTES' : 'ARRIVAL - R 85 - PUSH TO EDGE IN 0.25 S', 12, 52, aim ? T.sys : T.text, 10);
+    PB.label(ctx, F >= 0 ? FNAME[F] + ' - ' + FNOTE[F] : VNAME[v] + ' - ' + VNOTE[v], 12, 38, T.dim, 10);
+    if (F >= 0) { const dd = aim ? dnow : S.d1; PB.label(ctx, 'SILHOUETTES ' + n + (F === 1 && aim ? '/' + nH : '') + ' - D = ' + Math.round(dd) + ' U', 12, 70, aim ? T.sys : T.text, 13); PB.meter(ctx, 12, 88, 140, dd / 260, T.sys, 'RANGE 260'); PB.label(ctx, 'PATH DAMAGE: ALL ENEMIES ON THE LINE. SILHOUETTES: NONE', 12, 112, T.dim, 10) }
+    PB.label(ctx, aim ? 'AIM - CHRONO 0.5% - ' + n + ' SILHOUETTES' : ar < 0 ? (F >= 0 ? 'RELEASE - SLICE HITS EVERYTHING ON THE PATH' : 'RELEASE - DASH THROUGH SILHOUETTES') : 'ARRIVAL - R 85 - PUSH TO EDGE IN 0.25 S', 12, 52, aim ? T.sys : T.text, 10);
     for (let i = 0; i < 4; i++) { ctx.fillStyle = i === ph ? (ph === 3 ? T.omni : T.sys) : 'rgba(255,255,255,.12)'; ctx.fillRect(o.w - 12 - (4 - i) * 22, 14, 18, 3) }
     PB.label(ctx, 'DUMMIES ' + sw.count, o.w - 12, 34, T.dim, 10, 'right');
   };
@@ -207,4 +242,7 @@ const SO = { loop: LOOP, h: 440, slow: true };
 PB.stage('w11-slc-1', make(0), SO);
 PB.stage('w11-slc-2', make(1), SO);
 PB.stage('w11-slc-3', make(2), SO);
+PB.stage('w11-slc-4', make(0, 0), SO);
+PB.stage('w11-slc-5', make(0, 1), SO);
+PB.stage('w11-slc-6', make(0, 2), SO);
 })();

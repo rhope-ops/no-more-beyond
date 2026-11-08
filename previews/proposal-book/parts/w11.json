@@ -4,11 +4,113 @@
  "groups": [
   {
    "key": "SLC",
-   "title": "SLC — SLICE (ROUND 2 HYBRIDS)",
-   "doc": "Damaging teleport. Hold Space to aim at 0.5% Chrono, release to translate instantly and explode on arrival (blast radius 85). Movable enemies are pushed to the blast edge (85 + body radius) over 0.25 s. The aim preview shows the narrow damaging route and the arrival blast. One charge at base, sequential recovery. NVN-enabled. The HUD shows SLC segments.",
+   "title": "SLC — SLICE (ROUND 3 FORMULAS + ROUND 2 HYBRIDS)",
+   "doc": "Damaging teleport. Hold Space to aim at 0.5% Chrono, release to translate instantly and explode on arrival (blast radius 85). Movable enemies are pushed to the blast edge (85 + body radius) over 0.25 s. The aim preview shows the narrow damaging route and the arrival blast. One charge at base, sequential recovery. NVN-enabled. The HUD shows SLC segments. The slice damages every enemy on its whole path, plus the arrival blast. Silhouettes are visual only and never add damage.",
    "proposals": [
     {
      "rank": 1,
+     "tag": "NEW",
+     "name": "CONSTANT SPACING",
+     "stage": "w11-slc-4",
+     "rationale": "The count is a ruler. Longer slice, more silhouettes, same spacing. The stack grows toward the destination while the player aims, which shows how much movement is pending.",
+     "why_rank": "Best first test: density is the same at every range, the rule is one line, and the player can count distance in silhouettes.",
+     "specs": {
+      "charge_fire": "Hold to aim at 0.5% Chrono. The aim point moves and the silhouettes fade in or out at fixed 28 u slots. A tick ruler, dashed route edges (the damage path), a dashed 85 u ring and a breathing inner ring show the move.",
+      "formula": "n = clamp(round(d / 28), 1, 9). Silhouette i sits at i x 28 u from the origin. Provisional: spacing 28 u, min 1, max 9. A tick ruler every 28 u shows the spacing.",
+      "short_vs_long": "Short aim (d = 40): 1 silhouette, one tick. Long aim (d = 260, max range): 9 silhouettes at 28 u spacing, one tick per silhouette.",
+      "update": "Slots are fixed on the line, so lengthening the aim only adds a silhouette at the far end and none moves. Hysteresis: n changes only when d / 28 passes 0.7 beyond the held count. Each silhouette fades in or out over about 0.1 s and eases to its slot, so the count never flickers.",
+      "travel": "Same as RIPPLE SNAP: the figure crosses in 0.16 s with a snap line and afterimage. Each silhouette pops as the figure passes. The slice damages every enemy on the whole path; silhouettes deal no damage.",
+      "impact": "Arrival blast radius 85, lead ring to 93 u in 0.25 s with the push, ripples behind it. Cyan flashes mark each enemy hit along the path.",
+      "kill": "Enemies on the path take hits as the figure passes (cyan flash, break ring on death). Pushed kills break at the edge. The silhouette count never changes the damage.",
+      "ranks": "Count follows the formula at every rank; rank only adds ripples and echo rings (rank 1: 1 ripple, rank 10: 3).",
+      "legendary": "Dashed second ripple set. Alternate silhouettes and the arrival intake ring are NVN purple.",
+      "mythic": "Every third silhouette is omni white. Lead ring and flash are omni."
+     },
+     "cost": {
+      "particle_cap": 120,
+      "draw_passes": 4,
+      "cached_layers": 6,
+      "swarm_2000": "Fixed slots and one tick path. Ten silhouettes at most; they are cached sprite blits. Reads as a clean line in a dense swarm.",
+      "est_ms": 2.3
+     },
+     "risks": "A very long aim shows 9 silhouettes and may crowd the route in a dense swarm. The count may be misread as damage: the HUD and rule must say it is visual only.",
+     "matrix": {
+      "shape": "ring",
+      "verb": "expand",
+      "color": "sys, NVN for alternate silhouettes, omni at Mythic",
+      "audio": "Air snap on release, soft pops in sequence, arrival boom."
+     }
+    },
+    {
+     "rank": 2,
+     "tag": "NEW",
+     "name": "LOADING STACK",
+     "stage": "w11-slc-5",
+     "rationale": "The move loads like a spring. Each new silhouette lands with a ring flash, so holding the aim feels like winding up.",
+     "why_rank": "Strongest sense of pending movement: the stack charges while Space is held. More complex than a fixed rule, and the count depends on hold time.",
+     "specs": {
+      "charge_fire": "Hold to aim at 0.5% Chrono. Silhouettes load one by one from the origin up to a cap set by distance, each with a small ring flash. Route edges and the destination rings match RIPPLE SNAP.",
+      "formula": "cap = clamp(round(d / 30), 2, 10). loaded = min(cap, floor((hold - 0.1 s) / 0.085 s)). The count shown is the loaded count. Silhouettes spread evenly along the line at i / (cap + 1). Provisional: spacing 30 u, load rate 11.8 per second.",
+      "short_vs_long": "Short aim (d = 40): cap 2: two silhouettes load in 0.27 s. Long aim (d = 260, max range): cap 9 to 10: the stack loads in about 0.9 s, one silhouette every 0.085 s with a ring flash each.",
+      "update": "The stack loads from the origin to the destination while the button is held. If the aim shortens, extra silhouettes fade out (cap drops, with hysteresis of 0.7). If it lengthens, the cap rises and loading continues. A release before the stack finishes shows only the loaded silhouettes, so a fast tap reads as a short, light move.",
+      "travel": "Same as RIPPLE SNAP: the figure crosses in 0.16 s with a snap line and afterimage. Each silhouette pops as the figure passes. The slice damages every enemy on the whole path; silhouettes deal no damage.",
+      "impact": "Arrival blast radius 85, lead ring to 93 u in 0.25 s with the push, ripples behind it. Cyan flashes mark each enemy hit along the path.",
+      "kill": "Enemies on the path take hits as the figure passes (cyan flash, break ring on death). Pushed kills break at the edge. The silhouette count never changes the damage.",
+      "ranks": "Count follows the formula at every rank; rank only adds ripples and echo rings (rank 1: 1 ripple, rank 10: 3).",
+      "legendary": "Dashed second ripple set. Alternate silhouettes and the arrival intake ring are NVN purple.",
+      "mythic": "Every third silhouette is omni white. Lead ring and flash are omni."
+     },
+     "cost": {
+      "particle_cap": 120,
+      "draw_passes": 4,
+      "cached_layers": 6,
+      "swarm_2000": "Same as version 1 plus one flash path. Loading flashes are short rings.",
+      "est_ms": 2.1
+     },
+     "risks": "Players who tap Space see few silhouettes and may think the move is weaker; it is not. A rate of 11.8 per second must be tuned so long aims finish loading in about 1 s.",
+     "matrix": {
+      "shape": "ring",
+      "verb": "expand",
+      "color": "sys, NVN for alternate silhouettes, omni at Mythic",
+      "audio": "Air snap on release, soft pops in sequence, arrival boom."
+     }
+    },
+    {
+     "rank": 3,
+     "tag": "NEW",
+     "name": "SPEED COMPRESS",
+     "stage": "w11-slc-6",
+     "rationale": "The stack shows speed, not distance. Silhouettes bunch toward the destination and carry speed lines, like frames of a fast move.",
+     "why_rank": "Best motion-blur read: the silhouettes bunch and accelerate toward B. Slots move during the aim, so it is the busiest to read.",
+     "specs": {
+      "charge_fire": "Hold to aim at 0.5% Chrono. Silhouettes bunch toward the destination with short speed lines. Slots ease smoothly as the count changes.",
+      "formula": "speed = d / 0.16 s. n = clamp(round(d / 36), 2, 8). Slot position u = 1 - (1 - i / (n + 1))^1.6, so gaps shrink toward the destination. Provisional: 36 u per silhouette, min 2, max 8, exponent 1.6.",
+      "short_vs_long": "Short aim (d = 40): 2 silhouettes, small gaps, short speed lines. Long aim (d = 260, max range): 8 silhouettes bunched toward the destination, with long speed lines.",
+      "update": "Count uses the same hysteresis as version 1. Because every position depends on n, each silhouette eases to its new slot at about 12 per second while it fades in or out, so the line stretches smoothly. Short speed lines trail each silhouette toward the destination and grow with range.",
+      "travel": "Same as RIPPLE SNAP: the figure crosses in 0.16 s with a snap line and afterimage. Each silhouette pops as the figure passes. The slice damages every enemy on the whole path; silhouettes deal no damage.",
+      "impact": "Arrival blast radius 85, lead ring to 93 u in 0.25 s with the push, ripples behind it. Cyan flashes mark each enemy hit along the path.",
+      "kill": "Enemies on the path take hits as the figure passes (cyan flash, break ring on death). Pushed kills break at the edge. The silhouette count never changes the damage.",
+      "ranks": "Count follows the formula at every rank; rank only adds ripples and echo rings (rank 1: 1 ripple, rank 10: 3).",
+      "legendary": "Dashed second ripple set. Alternate silhouettes and the arrival intake ring are NVN purple.",
+      "mythic": "Every third silhouette is omni white. Lead ring and flash are omni."
+     },
+     "cost": {
+      "particle_cap": 120,
+      "draw_passes": 4,
+      "cached_layers": 6,
+      "swarm_2000": "One speed-line path plus the sprites. Slots move, so allow for easing cost (negligible).",
+      "est_ms": 2.3
+     },
+     "risks": "Moving slots can look busy while the aim sweeps. The speed lines must stay thin and cyan, not like hostile tracers.",
+     "matrix": {
+      "shape": "ring",
+      "verb": "expand",
+      "color": "sys, NVN for alternate silhouettes, omni at Mythic",
+      "audio": "Air snap on release, soft pops in sequence, arrival boom."
+     }
+    },
+    {
+     "rank": 4,
      "tag": "NEW",
      "name": "RIPPLE SNAP",
      "stage": "w11-slc-1",
@@ -39,7 +141,7 @@
      }
     },
     {
-     "rank": 2,
+     "rank": 5,
      "tag": "NEW",
      "name": "WAKE BURST",
      "stage": "w11-slc-2",
@@ -59,7 +161,7 @@
       "draw_passes": 4,
       "cached_layers": 6,
       "swarm_2000": "The wake ribbon is a single path with a moving stamp. The zigzag is one path. Bursts are short and stay inside the route, so a swarm does not hide them.",
-      "est_ms": 2.1
+      "est_ms": 2.3
      },
      "risks": "A moving wave with delay could look like a hostile sweep. It stays cyan and thin. The 0.10 s lag must feel like catching up, not like a late hit: tune with a player test. Fold Shear's zigzag edge may read as spikes.",
      "matrix": {
@@ -70,7 +172,7 @@
      }
     },
     {
-     "rank": 3,
+     "rank": 6,
      "tag": "NEW",
      "name": "FRACTURE RIPPLE",
      "stage": "w11-slc-3",
@@ -105,18 +207,18 @@
  ],
  "open": [
   {
-   "q": "How many character silhouettes should the aim show at base, and may the count grow with rank?",
+   "q": "Which silhouette-count formula should the game use (more silhouettes never add damage)?",
    "options": [
-    "Fixed 3 at every rank (cleanest read)",
-    "3 at rank 1 growing to 10 at Mythic (shown here)",
-    "Spaced by distance (one per 40 u)"
+    "CONSTANT SPACING: count = distance / 28 (simple ruler)",
+    "LOADING STACK: loads while Space is held, capped by distance",
+    "SPEED COMPRESS: count from implied speed, gaps shrink toward the target"
    ]
   },
   {
-   "q": "Do the silhouette bursts deal damage, or are they pure visuals over the route damage?",
+   "q": "Should the silhouette count also change with card rank?",
    "options": [
-    "Visual only; the route damage stays narrow",
-    "Each burst damages a small radius (about 20 u)"
+    "No: the formula decides at every rank",
+    "Yes: raise the max count slightly per rank (visual only)"
    ]
   }
  ]
