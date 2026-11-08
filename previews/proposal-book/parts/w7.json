@@ -3,138 +3,196 @@
  "section": "terrain",
  "biomes": [
   {
-   "key": "EARTH-LIKE",
-   "name": "Dormant Riverlands",
-   "stage": "w7-earth",
-   "rationale": "Muted green-brown ground with rivers, terraced hills and outcrops. Hex plates lift out of the soil in the order a buried machine would wake: river conduits first, hill terraces next, then rings. The ridge edge stays organic and gains a dashed steel rim late in the run.",
+   "key": "BASIN-CALDERA",
+   "name": "Basin Caldera",
+   "stage": "w7-basin-caldera",
+   "tag": "NEW",
+   "rationale": "Fuses the lunar impact basin and the volcanic caldera. One grey crust with stepped basin terraces, a central caldera pit, cinder cones, craters and ejecta rays. Lit hexagons grow from the caldera wall and the cones, so the network seems to wake from the volcano's roots. The caldera wall is the enclosing ring.",
    "stages": [
     {
      "t": "00:00",
-     "name": "INERT GROUND",
-     "desc": "Quiet riverlands. Only faint hex seams show in the soil."
+     "name": "INERT BASIN",
+     "desc": "Quiet grey crust. Only faint hex seams show. No Needles yet."
     },
     {
      "t": "03:00",
-     "name": "PLATE SEAMS",
-     "desc": "14% of plates open, near rivers and hill centres. Cool steel shows below."
+     "name": "FIRST LIT HEXAGONS",
+     "desc": "10% of hexagons are lit, in clusters near the caldera wall and the cones. Needle 1 rises at 02:30 with 0 lit neighbours."
     },
     {
      "t": "06:00",
-     "name": "RIVERBED CONDUITS",
-     "desc": "32% open. Conduits run under the riverbeds and the first rings show."
+     "name": "CALDERA WALL WAKES",
+     "desc": "22% lit. The clusters join along the wall. Needle 2 rises at 05:30. Needle 1 starts to gain lit neighbours."
     },
     {
      "t": "09:00",
-     "name": "TERRACE RINGS",
-     "desc": "52% open. Concentric dashed rings show under the hill terraces."
+     "name": "NETWORK RINGS",
+     "desc": "36% lit. The first rings close and stay. Needle 3 rises at 08:30."
     },
     {
      "t": "12:00",
-     "name": "OPEN LATTICE",
-     "desc": "76% open. A continuous plate lattice links all landmarks."
+     "name": "NEEDLE GRID HOT",
+     "desc": "50% lit. Needle 1 shows 2 lit neighbours, Needle 2 shows 4, Needle 3 shows 5. The rings pulse."
     },
     {
      "t": "14:30",
-     "name": "FULL ENGINE",
-     "desc": "97% open. Radial spokes, rings and a hub show. The ridge edge gains a steel rim."
+     "name": "BASIN POWERED",
+     "desc": "62% lit. Needles show 2, 4 and 6 lit neighbours. All five rings and the wall seam are powered."
     }
    ],
    "specs": {
-    "palette": "Ground low #2b3029, high #575e4f (L* 19 to 39). Grass #7d8a6a at low alpha, lichen #5e6a4a and #6d6650, stream bed #7d7866, ridge #4e5548. Greens stay grey (chroma low, hue olive). Far from VIT mint #5cf2b0 and player cyan.",
-    "surface": "Gradient disc, 2,600 grit flecks, 16 lichen blotches, 3 rivers with branches, 5 terraced hills, 12 outcrops, 700 grass ticks. Fixed seed, painted once.",
-    "machinery": "Hex plate field (cell 20 u). Plates open when their threshold is below the deconstruction value; thresholds mix noise and distance to rivers and hills. Floor is #1b1f23 with steel seams #58646e and #8f9ba3, dashed rings at 60, 120, 180, 240, 285 u, 16 spokes, conduits under rivers, hub at the centre.",
-    "ring_edge": "Organic ridge with a wobble of 3.5% radius, jagged dark shelves outside. A dashed steel rim fades in with the run (0 to 50% alpha).",
-    "separation_from_enemies": "Enemy hulls (L* 4) keep a 15+ L* step under ground and under machinery floor. Rims stay bone or violet; machinery uses only cool grey steel. No red, no orange, no violet, no bone in terrain. Checked with 220 dummies at 00:00, 06:00, 12:00 and 14:30.",
-    "camera_zoom_interaction": "Layers are pre-rendered at one scale. In the game, bake the machinery layer at the zoomed-out scale and raise its alpha with zoom: far zoom adds about 30% of the reveal, run time adds the rest. No per-frame detail."
+    "palette": "Ground low #3a3c40, high #4e5155 (L* 26 to 34). Rim #5a5e63. Terraces and craters use darker and lighter greys only. Dim desaturated ember #6d5c50 at 22% alpha in a few hairline cracks near the wall, never orange or red. Ember cracks vanish under lit hexagons.",
+    "surface": "Radial gradient disc, 2,600 grit flecks, 44 ejecta rays, 3 stepped basin terraces, caldera pit, 16 craters, 3 cinder cones. Fixed seed, painted once.",
+    "machinery": "Hex plate field (cell 20 u, about 250 cells). A plate lights when its threshold is below the stage value. Thresholds mix noise with distance to the caldera wall, cones and large craters, so lit hexagons grow as connected clusters. The lit plate shows the machinery floor with a pale steel rim and cool inner tint.",
+    "blend_into_surface": "Hexagons next to a lit one darken 12% and gain a cool seam, and each lit hexagon gets a soft 5 px shadow before its sharp lip. Stage 0 already carries 7% hex seams across the whole crust, so the pattern grows out of the surface.",
+    "needle_threat_indicator": "Needles rise from a hexagon: the plate under the Needle opens at spawn, then the Needle rises over 25 s. Count the lit hexagons that touch the Needle's base (0 to 6). More lit neighbours means a stronger, more dangerous Needle. The mockup shows three Needles whose neighbour counts end at 2, 4 and 6, with a THREAT label and six pips on each.",
+    "network_rings": "Five dashed steel rings (60, 120, 180, 240, 285 u). A ring appears when 18% of the hexagons in its band are lit, and reaches full strength at 53%. Lit hexagons only grow, so a ring never leaves. Pulses run on the rings, only over lit hexagons.",
+    "ring_edge": "Stepped caldera wall and crater rim (3 bands, wobble of 3% radius), jagged dark shelves outside. A dashed steel rim fades in with lit share.",
+    "separation_from_enemies": "Lit hexagons use steel #8f9ba3 to #dfe9ef on floor #1b1f23 to #3a4249: cool, low chroma. No red (red hex cells mean enemy artillery), no violet, no bone, no cyan. Enemy hulls (L* 4) with bone or violet rims keep a clear step on ground and on machinery floor. Needles use obsidian with a bone rim, like enemy structures, so players read them as enemy objects. Checked with 220 dummies at 03:20, 07:00, 10:40 and 14:50.",
+    "camera_zoom_interaction": "Layers bake at one scale. In the game, bake the lit-hexagon layer at the far zoom scale and raise its alpha with zoom-out. The network and rings gain about 30% extra from zoom, and the run adds the rest. Needle threat labels scale with the camera."
    },
    "cost": {
-    "cached_layers": 8,
-    "draw_passes": "2 full-screen blits (3 in a crossfade) + up to 220 enemy sprites + 20 pulse dots",
-    "animated_elements": "20 pulse squares on ring seams; nothing else moves",
-    "memory_estimate": "8 canvases (surface, machinery, 6 stage layers) at view size: about 11 MB at 900 x 380 and DPR 1, about 44 MB at DPR 2",
-    "est_ms": "0.69 ms steady (headless); first frame about 25 ms while 8 layers bake, so pre-bake during load"
+    "cached_layers": "8 canvases (surface, machinery floor, 6 stage layers) at view size: about 11 MB at 900 x 380, DPR 1",
+    "draw_passes": "2 full-view blits (3 in a crossfade), 3 needle sprites (about 8 path fills each), up to 220 enemy sprites, 20 pulse dots, 3 threat labels",
+    "animated_elements": "20 pulse squares on rings; 3 needle rises (25 s each, once per run); threat pips update with the lit count",
+    "memory_estimate": "about 11 MB at DPR 1, about 44 MB at DPR 2",
+    "est_ms": "0.45 ms steady (headless); first frame 30 to 80 ms while 8 layers bake, so pre-bake during load"
    },
-   "risks": "Ground and machinery both mid-dark: tune floor so hull rims stay the separator. Plates opening near the player could look like holes and imply a pit, so the game must keep them flat with a lit lip. Tuner terrain param names (rivers, hills, outcrops, mach) cover this look; a plate-opening parameter is new."
+   "risks": "Gray on gray: lit hexagons must stay cooler and brighter than the crust, or the network will not read. Lit hexagons near the player could look like pits, so the game keeps them flat with a lit lip. Threat pips are a mockup aid. The game could show threat by hexagon glow only. Needle count and spawn times here are placeholders. Dim ember must stay brown, or danger red may blur."
   },
   {
-   "key": "VENUSIAN",
-   "name": "Sulfur Corona",
-   "stage": "w7-venus",
-   "rationale": "Ochre-brown plains with wind-streaked ridges, pancake domes, canali and coronae. The coronae are the ring machines: plates open around them first, then along the canali. The rim is a corona wall with a steel dashed edge late in the run.",
+   "key": "RIVERLANDS-CORONA",
+   "name": "Riverlands Corona",
+   "stage": "w7-riverlands-corona",
+   "tag": "NEW",
+   "rationale": "Fuses the earth-like and venusian worlds. The west holds desaturated green-brown riverlands and terraced hills. The east holds ochre plains with coronae and pancake domes. Rivers flow east and darken into canali that feed the coronae. This keeps the Dormant Riverlands reveal that Tyler liked, and the coronae become ring machines.",
    "stages": [
     {
      "t": "00:00",
-     "name": "SULFUR PLAINS",
-     "desc": "Quiet plains with wind streaks. Only faint hex seams show."
+     "name": "INERT RIVERLANDS",
+     "desc": "Quiet riverlands and plains. Only faint hex seams show. No Needles yet."
     },
     {
      "t": "03:00",
-     "name": "DOME VENTS",
-     "desc": "14% of plates open around domes and corona centres. Steel shows below."
+     "name": "FIRST LIT HEXAGONS",
+     "desc": "10% of hexagons are lit, along the rivers, around the hills and the coronae. Needle 1 rises at 02:30 with 0 lit neighbours."
     },
     {
      "t": "06:00",
-     "name": "CANALI CONDUITS",
-     "desc": "32% open. Conduits run under the canali."
+     "name": "RIVER CONDUITS",
+     "desc": "22% lit. Clusters follow the river beds. Needle 2 rises at 05:30. Needle 1 starts to gain lit neighbours."
     },
     {
      "t": "09:00",
      "name": "CORONA RINGS",
-     "desc": "52% open. Concentric rings show around the coronae."
+     "desc": "36% lit. The first rings close around the coronae and the centre, and stay. Needle 3 rises at 08:30."
     },
     {
      "t": "12:00",
-     "name": "RING ENGINE",
-     "desc": "76% open. The lattice links domes, canali and coronae."
+     "name": "NETWORK HOT",
+     "desc": "50% lit. Needle 1 shows 2 lit neighbours, Needle 2 shows 3 or 4, Needle 3 shows 5. The rings pulse."
     },
     {
      "t": "14:30",
-     "name": "CORONA AWAKE",
-     "desc": "97% open. Spokes, rings and the hub show. The corona wall gains a steel rim."
+     "name": "FIELD POWERED",
+     "desc": "62% lit. Needles show 2, 4 and 6 lit neighbours. All five rings and the lit edge are powered."
     }
    ],
    "specs": {
-    "palette": "Ground low #3a3127, high #6b5a43 (L* 21 to 39). Streaks #a78f68 at 10 to 30% alpha, corona rim #6a5a45, haze #a08a5e. Sulfur stays a dull ochre: no bright yellow, so it stays far from SWP amber #ffb43a.",
-    "surface": "Gradient disc, 2,600 grit flecks, 4 ridge belts, 2 canali, 2 coronae with arc bands, 5 dome clusters with shadows, 120 wind streaks. Fixed seed, painted once.",
-    "machinery": "Same hex plate field as Earth-like, with thresholds biased to corona centres, domes and canali. Floor and steel are cool grey, which contrasts with the warm ground and reads as artificial.",
-    "ring_edge": "Corona wall: smooth wobble of 2% radius, jagged dark shelves outside. A dashed steel rim fades in with the run.",
-    "separation_from_enemies": "Same steel palette as Earth-like. Warm ground has no bone-white or violet. Hull step is 15+ L*. Checked with 220 dummies at 00:00, 06:00, 12:00 and 14:30.",
-    "camera_zoom_interaction": "Same as Earth-like: machinery layer baked at far zoom, alpha rises with zoom-out and run time. Haze layer (tuner param) can add depth at far zoom."
+    "palette": "West ground #2b3029 to #575e4f (L* 19 to 39), east ground #3a3127 to #6b5a43 (L* 21 to 39), blended with one linear gradient across the arena. Greens stay grey-olive, ochre stays dull: no bright sulfur, no mint, no amber. Streaks #a78f68 at 28% alpha.",
+    "surface": "Linear gradient disc, 2,600 grit flecks that change colour west to east, 14 lichen blotches, 3 rivers, 4 terraced hills, 2 coronae with arc bands, 4 dome clusters, 12 outcrops. Fixed seed, painted once.",
+    "machinery": "Same hex plate field as Basin Caldera. Thresholds follow distance to river points, hills, coronae and domes. Floor and steel are cool grey, which reads as artificial next to both warm and green ground.",
+    "blend_into_surface": "Same feathering as Basin Caldera. The cool steel hexagon also sits on the colour gradient, so it reads the same in the green west and the ochre east. Rivers and canali are one channel: the bed colour shifts from stone to dark ochre along the flow.",
+    "needle_threat_indicator": "Needles rise from a hexagon: the plate under the Needle opens at spawn, then the Needle rises over 25 s. Count the lit hexagons that touch the Needle's base (0 to 6). More lit neighbours means a stronger, more dangerous Needle. The mockup shows three Needles whose neighbour counts end at 2, 4 and 6, with a THREAT label and six pips on each.",
+    "network_rings": "Five dashed steel rings (60, 120, 180, 240, 285 u). A ring appears when 18% of the hexagons in its band are lit, and reaches full strength at 53%. Lit hexagons only grow, so a ring never leaves. Pulses run on the rings, only over lit hexagons. The rings centre on the arena, and the coronae show their own arcs on the surface, so lit rings echo them.",
+    "ring_edge": "Organic ridge in the west that grows into a corona wall in the east (wobble of 3% radius), jagged dark shelves outside. A dashed steel rim fades in with lit share.",
+    "separation_from_enemies": "Lit hexagons use steel #8f9ba3 to #dfe9ef on floor #1b1f23 to #3a4249: cool, low chroma. No red (red hex cells mean enemy artillery), no violet, no bone, no cyan. Enemy hulls (L* 4) with bone or violet rims keep a clear step on ground and on machinery floor. Needles use obsidian with a bone rim, like enemy structures, so players read them as enemy objects. Warm ochre carries no bone-white. Checked with 220 dummies at 03:20, 07:00, 10:40 and 14:50.",
+    "camera_zoom_interaction": "Same as Basin Caldera. Bake the lit layer at far zoom, raise alpha with zoom-out. Haze can add depth at far zoom."
    },
    "cost": {
-    "cached_layers": 8,
-    "draw_passes": "2 full-screen blits (3 in a crossfade) + up to 220 enemy sprites + 20 pulse dots",
-    "animated_elements": "20 pulse squares on ring seams; nothing else moves",
-    "memory_estimate": "8 canvases (surface, machinery, 6 stage layers) at view size: about 11 MB at 900 x 380 and DPR 1, about 44 MB at DPR 2",
-    "est_ms": "0.43 ms steady (headless); first frame about 25 ms while 8 layers bake, so pre-bake during load"
+    "cached_layers": "8 canvases (surface, machinery floor, 6 stage layers) at view size: about 11 MB at 900 x 380, DPR 1",
+    "draw_passes": "2 full-view blits (3 in a crossfade), 3 needle sprites (about 8 path fills each), up to 220 enemy sprites, 20 pulse dots, 3 threat labels",
+    "animated_elements": "20 pulse squares on rings; 3 needle rises (25 s each, once per run); threat pips update with the lit count",
+    "memory_estimate": "about 11 MB at DPR 1, about 44 MB at DPR 2",
+    "est_ms": "0.55 ms steady (headless); first frame 30 to 80 ms while 8 layers bake, so pre-bake during load"
    },
-   "risks": "Warm ground near amber: keep streaks dull and low alpha. Domes are raised shapes and must not read as obstacles; keep them low-contrast. Hex plate opening is new to the tuner."
+   "risks": "Warm ochre sits near SWP amber: keep it dull and low alpha. Domes and hills are raised shapes and must stay low-contrast so they do not imply obstacles. The gradient must stay inside L* 20 to 40. The two-half layout may look like two biomes, so the river-to-canali link must stay visible. Needle count and times are placeholders."
   }
  ],
  "open": [
   {
-   "q": "How should plates open: all at once per stage, or one plate at a time with a short lift animation?",
+   "q": "What world-type names do the fused terrains get? Tyler named four types: volcanic, lunar, earth-like, venusian.",
    "options": [
-    "Pre-rendered stage layers with a 30 s crossfade (cheapest, shown here)",
-    "Per-plate fade using a coarse plate mask redrawn every 5 s",
-    "Plates open only when the player is far away, then freeze"
+    "Keep the four old names; each fused terrain covers two (Basin Caldera = lunar + volcanic, Riverlands Corona = earth-like + venusian)",
+    "New names: BASIN-CALDERA and RIVERLANDS-CORONA replace the four",
+    "Keep both names as sub-types, choose one at random"
    ]
   },
   {
-   "q": "Should the machinery deepen with camera zoom as well as run time?",
+   "q": "Does a biome pool of 2 replace the pool of 4 (O-51)? Pool and unlock rules are still open.",
+   "options": [
+    "Pool of 2 replaces 4 (random only, equal chance)",
+    "Pool of 4: each fused terrain with two palette variants",
+    "Pool of 2 now, add more later"
+   ]
+  },
+  {
+   "q": "How should the Needle threat indicator read in the game?",
+   "options": [
+    "Lit neighbour count only (glow on the hexagons, no text)",
+    "Lit neighbours plus a small pip row above the Needle",
+    "Lit neighbours plus a pip row only when the camera is near"
+   ]
+  },
+  {
+   "q": "Should the lit-neighbour count be fixed per Needle or grow with the run?",
+   "options": [
+    "Grows with the run (as shown: threat rises as the network powers up)",
+    "Fixed at spawn from the Needle's tier",
+    "Starts from the tier and also grows"
+   ]
+  },
+  {
+   "q": "Should machinery also deepen with camera zoom as well as run time?",
    "options": [
     "Run time only",
     "Run time plus a zoom-out bonus up to 30% (matches design.md)",
-    "Zoom only, with a fixed cap per stage"
+    "Zoom only, with a cap per stage"
    ]
   },
   {
-   "q": "Biome hazards and modifiers (O-51): Claude proposes them separately. Should machinery stages tie to them?",
+   "q": "Biome hazards and modifiers (O-51) are proposed separately. Should lit-hexagon stages tie to them?",
    "options": [
     "No, visuals only",
     "Yes, a later stage can gate a modifier",
     "Defer until the O-51 proposals exist"
    ]
+  }
+ ],
+ "archive": [
+  {
+   "kind": "archived",
+   "name": "EARTH-LIKE: Dormant Riverlands (ROUND 1)",
+   "stage": "w7-earth",
+   "for": "Round 1 terrain",
+   "rationale": "Muted green-brown ground with rivers, terraced hills and outcrops. Hex plates lift out of the soil in the order a buried machine would wake: river conduits first, hill terraces next, then rings. The ridge edge stays organic and gains a dashed steel rim late in the run.",
+   "note": "Round 1; fused in round 2",
+   "specs": {
+    "palette": "Ground low #2b3029, high #575e4f (L* 19 to 39). Grass #7d8a6a at low alpha, lichen #5e6a4a and #6d6650, stream bed #7d7866, ridge #4e5548. Greens stay grey (chroma low, hue olive). Far from VIT mint #5cf2b0 and player cyan.",
+    "machinery": "Hex plate field (cell 20 u). Plates open when their threshold is below the deconstruction value; thresholds mix noise and distance to rivers and hills. Floor is #1b1f23 with steel seams #58646e and #8f9ba3, dashed rings at 60, 120, 180, 240, 285 u, 16 spokes, conduits under rivers, hub at the centre."
+   }
+  },
+  {
+   "kind": "archived",
+   "name": "VENUSIAN: Sulfur Corona (ROUND 1)",
+   "stage": "w7-venus",
+   "for": "Round 1 terrain",
+   "rationale": "Ochre-brown plains with wind-streaked ridges, pancake domes, canali and coronae. The coronae are the ring machines: plates open around them first, then along the canali. The rim is a corona wall with a steel dashed edge late in the run.",
+   "note": "Round 1; fused in round 2",
+   "specs": {
+    "palette": "Ground low #3a3127, high #6b5a43 (L* 21 to 39). Streaks #a78f68 at 10 to 30% alpha, corona rim #6a5a45, haze #a08a5e. Sulfur stays a dull ochre: no bright yellow, so it stays far from SWP amber #ffb43a.",
+    "machinery": "Same hex plate field as Earth-like, with thresholds biased to corona centres, domes and canali. Floor and steel are cool grey, which contrasts with the warm ground and reads as artificial."
+   }
   }
  ]
 }
