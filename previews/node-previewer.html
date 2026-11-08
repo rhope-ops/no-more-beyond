@@ -115,7 +115,7 @@ td b{letter-spacing:.08em;text-transform:uppercase;color:var(--text);font-weight
     <div class="row"><label for="budget">Start</label><input id="budget" type="number" min="0" step="10" value="400"><button id="refundAll" class="warn" type="button">Refund all</button></div></div>
   <aside class="chrome insp" id="insp" aria-live="polite"></aside>
   <div class="chrome legend" aria-hidden="true">
-    <span><kbd>CLICK</kbd>Inspect</span><span><kbd>2× CLICK</kbd>Integrate path</span><span><kbd>WHEEL</kbd>Zoom</span><span><kbd>DRAG</kbd>Pan</span>
+    <span><kbd>CLICK</kbd>Inspect</span><span><kbd>2× CLICK</kbd>Integrate path</span><span><kbd>WHEEL</kbd>Zoom</span><span><kbd>F</kbd>Fit</span>
   </div>
   <div class="chrome tools"><button id="snd" type="button" aria-pressed="true">Sound on</button><button id="fit" type="button">Fit</button></div>
   <div class="chrome toast" id="toast" aria-hidden="true"></div>
@@ -138,7 +138,7 @@ td b{letter-spacing:.08em;text-transform:uppercase;color:var(--text);font-weight
       <p>The sky: a background galaxy turns behind the arena; the node field sits on near-black space; Westerlund 1 (lower right) is placed from its catalogued members, with Wd1-243 drawn as it is now, a white A3 hypergiant (~8,500 K) in its cool phase.</p>
       <p>Nodes are stars: dim points until integrated, then four-pointed and lit in their tree's colour. Lines join them like a star chart. Only the first node of each tree carries a name; hover or select any node for the rest.</p></div>
     <div class="note"><h3>Moving around</h3>
-      <p>Wheel or pinch zooms toward the cursor; drag pans; F or the Fit button frames the whole field. Hold Shift (or the right mouse button) and drag to tilt and turn the arena and see the fight from another angle; double-click empty space to snap back.</p>
+      <p>Wheel or pinch zooms on the arena; F or the Fit button frames the whole field. The view uses the game's default perspective. Pan and tilt are off for now.</p>
       <p>Sounds: the game's hover (Hover glass, Tyler's pick on the Music Desk), click, Purchase on integration and Keystone on capstones. Audio starts after the first click.</p></div>
     <div class="note"><h3>Buying and refunding</h3>
       <p>Double-click any node to integrate it with every missing prerequisite, if the Echoes cover the whole path (the inspector shows the path cost). Refund returns the node and every owned node that depends on it, at full value. SLC's root is granted (D24b) and cannot be refunded.</p></div>
@@ -301,6 +301,9 @@ function sfx(name){if(name==='uiHover')name='hoverGlass';const d=SFX[name];if(!d
 const screen=document.getElementById('screen'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const cam={x:0,y:0,z:1,tz:1,tx:0,ty:0,fit:1,yaw:45,el:35.264,tyaw:45,tel:35.264};
+// Camera moves off for now (Tyler, Nov 8): the view stays on the game's default projection (yaw 45°, elevation 35.26° = the game's ground
+// transform .866/.5, ISO_A/ISO_B in hud-ring.js) and centred on the arena; zoom stays. Set these to true to bring tilt and pan back.
+const ALLOW_TILT=false,ALLOW_PAN=false;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let FIELD_EXT=900,FIELD_EX=900,FIELD_EY=800;
 function fitScale(){let ex=0,ey=0;for(const n of NODES){ex=Math.max(ex,Math.abs(n.x));ey=Math.max(ey,Math.abs(n.y));}FIELD_EXT=Math.max(ex,ey);FIELD_EX=ex;FIELD_EY=ey;return Math.max(.05,Math.min(W/(2*ex+200),(H-(W>=980?2*BAR_H:0)-40)/(2*ey)));} // the skill bar keeps the bottom BAR_H px clear
@@ -942,10 +945,10 @@ const local=ev=>{const r=cv.getBoundingClientRect();return{X:ev.clientX-r.left,Y
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('pointerdown',ev=>{audioUnlock();screen.focus({preventScroll:true});cv.setPointerCapture(ev.pointerId);const q=local(ev);ptrs.set(ev.pointerId,q);moved=false;
  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.X-b.X,a.Y-b.Y),z:cam.tz};drag=null;return;}
- drag={X:q.X,Y:q.Y,tx:cam.tx,ty:cam.ty,yaw:cam.tyaw,el:cam.tel,tilt:ev.shiftKey||ev.button===2||ev.altKey};});
+ drag={X:q.X,Y:q.Y,tx:cam.tx,ty:cam.ty,yaw:cam.tyaw,el:cam.tel,tilt:ev.shiftKey||ev.button===2||ev.altKey};if(!ALLOW_TILT&&drag.tilt||!ALLOW_PAN&&!drag.tilt)drag.still=true;});
 cv.addEventListener('pointermove',ev=>{const q=local(ev);if(ptrs.has(ev.pointerId))ptrs.set(ev.pointerId,q);
  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.X-b.X,a.Y-b.Y);zoomAt((a.X+b.X)/2,(a.Y+b.Y)/2,pinch.z*d/pinch.d);return;}
- if(drag){const dx=q.X-drag.X,dy=q.Y-drag.Y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved){screen.classList.add('grab');
+ if(drag){const dx=q.X-drag.X,dy=q.Y-drag.Y;if(Math.abs(dx)+Math.abs(dy)>4)moved=true;if(moved&&!drag.still){screen.classList.add('grab');
   if(drag.tilt){cam.tyaw=drag.yaw+dx*.35;cam.tel=Math.max(12,Math.min(90,drag.el-dy*.25));}else{cam.tx=drag.tx-dx/S();cam.ty=drag.ty-dy/S();}}return;}
  const n=pick(q.X,q.Y),id=n?n.id:null;if(id!==hover){hover=id;if(n&&!n.ghost)sfx('uiHover');}cv.style.cursor=n?'pointer':'default';});
 function endPtr(ev){ptrs.delete(ev.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size){screen.classList.remove('grab');
@@ -955,6 +958,7 @@ cv.addEventListener('pointerleave',()=>{if(!drag){hover=null;}});
 cv.addEventListener('dblclick',ev=>{const q=local(ev),n=pick(q.X,q.Y);if(n){st.sel=n.id;buyPath(n.id);ui();}else{cam.tyaw=45;cam.tel=35.264;}});
 function zoomAt(X,Y,z){z=Math.max(.7,Math.min(6,z));const f=toField(X,Y);cam.tz=z;
  // keep the field point under the cursor fixed (solve against the target zoom)
+ if(!ALLOW_PAN){cam.tx=cam.ty=0;return;} // zoom about the arena's centre
  const s=cam.fit*z;cam.tx=f.x-(X-W/2)/s;cam.ty=f.y-(Y-H/2)/s;clampPan();}
 function clampPan(){const lim=FIELD_EXT;cam.tx=Math.max(-lim,Math.min(lim,cam.tx));cam.ty=Math.max(-lim,Math.min(lim,cam.ty));}
 cv.addEventListener('wheel',ev=>{ev.preventDefault();const q=local(ev);zoomAt(q.X,q.Y,cam.tz*Math.exp(-ev.deltaY*.0015));},{passive:false});
