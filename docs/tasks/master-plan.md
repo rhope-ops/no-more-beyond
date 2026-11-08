@@ -38,11 +38,11 @@ Prompt (GPT, only if Tyler wakes it): > No More Beyond: read AGENTS.md, CLAUDE.m
 | T22 | Card review + missing Legendary/Mythic/Omniversal cards in the Card Editor; sync | CLAUDE | T21 | TODO |
 | T32 | First run DSH-only (D24b): DSH for the first run, SLC root from the post-run screen; ships with the opening cinematic | CLAUDE | opening cinematic | TODO |
 | T35 | Interim review: `gpt/interim` → main (smoke, equiv_scenarios vs main, bench pairs), merge, deploy v57 | CLAUDE | – | DONE (merge on main, `docs/audit/t35-review.md`) |
-| T37 | NAM fuel economy: after T12, one enhanced NAM (75 NVN) needs ≈ 400–600 collected ordinary kills; Tyler reports NAM "stops pulling after wave 1". Nov 7: no fallback; retune NVN income so one NAM ≈ 150–200 kills. Drop-rate table measured (Log); Tyler picks the rate, then apply | DESIGN | – | WAIT-TYLER (drop-rate pick) |
+| T37 | NAM fuel economy: after T12, one enhanced NAM (75 NVN) needs ≈ 400–600 collected ordinary kills; Tyler reports NAM "stops pulling after wave 1". Nov 7: no fallback; retune NVN income so one NAM ≈ 150–200 kills. Drop-rate table measured (Log); Tyler picks the rate, then apply | DESIGN | – | DONE (Nov 8: `dropProbability` 1, value 0.5; v59) |
 | T38 | Difficulty follow-up: playtest D28 (enemy HP on the spawn clock); if still too tanky, choose from D28 options | TYLER | T35 | TODO |
 | T39 | design.md build tags match code (Nov 7 audit): §3 header and SWP row, §6 SWP "Active targeting", §6 NAM header | CLAUDE | – | DONE (work/nov7) |
 | T40 | SLC arrival: displace movable enemies, validate the destination (terrain, Needles, immune enemies), Interdict refusal + `DISABLED: SLC` (§6 SLC; D32) | WORKER | – | TODO |
-| T41 | NAM conformity: siphon external NVN only (Nov 2 correction), no explosion-scale cap (`GAME.response.nam.maxExplosionScale` 2.5; D33), one core per cast unless a Mythic grants more; `namCasts` card list for T22. Coordinate with T37 (NAM fuel, D29) | WORKER | T37 | TODO |
+| T41 | NAM conformity (T37 done): siphon external NVN only (Nov 2 correction), no explosion-scale cap (`GAME.response.nam.maxExplosionScale` 2.5; D33), one core per cast unless a Mythic grants more; `namCasts` card list for T22. Coordinate with T37 (NAM fuel, D29) | WORKER | T37 | TODO |
 | T42 | CLR revision: falloff per obstructing enemy (50%-obscured rule), Needles block CLR + preview, shield 100% unless reduced (§6 CLR; D34) | WORKER | – | TODO |
 | T43 | BMR tight fan + the fan-widening milestone (§6 BMR; D35) | WORKER | – | TODO |
 | T44 | SWP passive interception (counter pool, amber → green, profile O-45), `OUT-OF-BOUNDS` label, elite delayed second barrage, pocket rule behind a GAME flag (O-50), `docs/audit/artillery-matrix.md` (D36: ≥ 3 counters, 6 s recovery, no card: comes with SWP) | WORKER | – | TODO |
@@ -53,7 +53,7 @@ Prompt (GPT, only if Tyler wakes it): > No More Beyond: read AGENTS.md, CLAUDE.m
 | T49 | Hierarch rebuild (O-48/49, D41), aura links, intelligence probability model; alerts (stable ids, serial queue, `DELEGATION: NULL`, swarm copy); Indivisible deadline at every intelligence level | WORKER | T47 | TODO |
 
 | T50 | DRN OVR gaps (D41 answer Nov 7): sniper stops during OVR, drones collapse onto the player as OVR starts (§6 DRN, §7) | CLAUDE | – | DONE (main, Nov 8) |
-| T51 | Zero starting NVN now (D31 answer Nov 7): `GAME.nevenite.starting` 0, smoke/fixtures updated | CLAUDE | T37 | TODO |
+| T51 | Zero starting NVN now (D31 answer Nov 7): `GAME.nevenite.starting` 0, smoke/fixtures updated | CLAUDE | T37 | DONE (v59) |
 | T52 | Baseline round tests (Tyler, Nov 7, Q33): scripted runs at several real upgrade states (no nodes, roots, half tree, full tree; card loadouts), report round length, kills, average damage per weapon; basis for node strength, NVN shields (D39b) and difficulty | WORKER | T30 | TODO |
 | T53 | First-run tutorial (Q13, Nov 7): first run ends with exactly the Echoes for the SLC root + BMR root; those two first, then the rest unlocks; SLC root no longer granted (D24b) | CLAUDE | T32, T30 | TODO |
 

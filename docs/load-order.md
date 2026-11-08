@@ -15,7 +15,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 4 | `card-art.js` | 261 | 1 | 1 |
 | 5 | `recursive-fractal.js` | 3 | 3 | 0 |
 | 6 | `start-fractal.js` | 3 | 3 | 0 |
-| 7 | `catalog.js` | 33 | 0 | 0 |
+| 7 | `catalog.js` | 34 | 0 | 0 |
 | 8 | `neon-art.js` | 28 | 33 | 0 |
 | 9 | `terrain.js` | 30 | 36 | 1 |
 | 10 | `tuning.js` | 9 | 16 | 0 |

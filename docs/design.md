@@ -192,7 +192,7 @@ This table owns every input. Unless individually revised, entries describe exist
 
 ## 4. Resources
 ### Nevenite (NVN) [BUILT]
-**[APPROVED — Tyler, Nov 7]** D31: runs start with 0 NVN, built now (not with T32). D29: NVN income is retuned around NAM: one enhanced NAM (75 NVN) should take about 150–200 ordinary kills of collected NVN (a good NAM kills 50+). Drop-rate measurements: master-plan Log, Nov 7.
+**[APPROVED — Tyler, Nov 7]** D31: runs start with 0 NVN, built now (not with T32). D29: NVN income is retuned around NAM: one enhanced NAM (75 NVN) should take about 150–200 ordinary kills of collected NVN (a good NAM kills 50+). Drop-rate measurements: master-plan Log, Nov 8. **[APPROVED — Tyler, Nov 8]** Every ordinary kill drops its 0.5 internal NVN (`dropProbability` 1, was 0.25): about 150 kills per NAM before 2:00 in the bot test; start NVN 0 (built v59).
 NVN is the in-run fuel for manual power casts. Destroyed enemies drop NVN pickups alongside EXP, at a lower rate than EXP. Each enemy's NVN value is rolled once and conserved when pickups merge; NVN yield is independent of EXP.
 
 > * **[APPROVED activation-cost revision; not implemented]** Activated weapon/ability skills other than BMR pay a flat activation cost, including SWP and DRN. DRN retains its toggled duration and previously approved ongoing drain in addition to the activation fee, preventing costless rapid on/off projectile-defense abuse. Passive attacks do not cost NVN. Previously approved free human DSH is distinct from the NVN-enabled skill forms; this statement does not silently revoke that rule.

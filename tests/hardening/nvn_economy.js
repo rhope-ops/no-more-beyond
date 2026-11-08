@@ -14,7 +14,7 @@ testEconomy('ordinary-probability-and-conserved-rolled-value',()=>{
   if(after>before){count++;total+=reserve;nearValue(after-before,reserve,'drop value');}
   nvnDrop(e);nearValue(nvnLoot[0]?.value||0,after,'duplicate death credit');
  }}finally{Math.random=random;}
- check(count>850&&count<1150,'not approximately 25% of ordinary deaths');nearValue(nvnLoot[0].value,total,'merged sum');return {count,total};
+ const want=4000*GAME.nevenite.dropProbability;check(Math.abs(count-want)<=Math.max(150,want*.04),'drop count not approximately GAME.nevenite.dropProbability of ordinary deaths');nearValue(nvnLoot[0].value,total,'merged sum');return {count,total};
 });
 testEconomy('guaranteed-reserves-and-unchanged-costs',()=>{
  const N=GAME.response.nvn;for(const [key,value] of Object.entries({eliteInternal:2.5,bossInternal:12.5,conclave:15,eliteExternal:6,primeExternal:17.5,bossExternal:40,link:3}))nearValue(N[key],value,key);
