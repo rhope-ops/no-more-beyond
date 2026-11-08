@@ -56,6 +56,7 @@ Prompt (GPT, only if Tyler wakes it): > No More Beyond: read AGENTS.md, CLAUDE.m
 | T51 | Zero starting NVN now (D31 answer Nov 7): `GAME.nevenite.starting` 0, smoke/fixtures updated | CLAUDE | T37 | DONE (v59) |
 | T52 | Baseline round tests (Tyler, Nov 7, Q33): scripted runs at several real upgrade states (no nodes, roots, half tree, full tree; card loadouts), report round length, kills, average damage per weapon; basis for node strength, NVN shields (D39b) and difficulty | WORKER | T30 | TODO |
 | T53 | First-run tutorial (Q13, Nov 7): first run ends with exactly the Echoes for the SLC root + BMR root; those two first, then the rest unlocks; SLC root no longer granted (D24b) | CLAUDE | T32, T30 | TODO |
+| T54 | SWP passive counter-missiles in game (design.md §6 SWP, D36 + Nov 8 patch rule): base pool 3, Interceptor Rack +2, shared 6 s recovery; cancel one connected patch of sites (≥3 touching) next to the player's cell, at least 3 sites still land; amber 0.2 s → green 0.2 s → faint green; pooled and profiled (Shift+P) before it ships. Look reference: Node Previewer barrage | CLAUDE | – | REVIEW (claude/sleepy-carson-ghgno4; smoke T54 checks) |
 
 ## Branches (Nov 5)
 

@@ -173,6 +173,22 @@ DRAFT_CHECK = """() => {
     for (const e of row) e.hp = 0;
     } catch (err) { out.push('D24 check threw: ' + err.message); }
     meta.skills = saved; start(); drop = 0; }
+  // T54 SWP counter-missiles (design §6 SWP, D36; Tyler Nov 8): one connected patch, at least 3 sites land, no damage on a cancelled site.
+  { try { start(); drop = 0; p.loadoutChosen = true; acquireWeapon('SWP'); resetSwpCounters(); artilleryShells.length = 0; artilleryClock = 99;
+    const C = GAME.abilities.sweep.counters, S = GAME.enemyCombat.artillery.hex, step = S * Math.sqrt(3), field = id => { const v = {id}; for (let q = -2; q <= 2; q++) for (let r = -2; r <= 2; r++) if (hexDist(q, r) <= 2) artilleryCell(v, p.x + S * 1.5 * q, p.y + S * Math.sqrt(3) * (r + q / 2), 1); return v; };
+    const v = field(9001), n = artilleryShells.length, got = swpInterceptField(v), cut = artilleryShells.filter(c => c.cut >= 0);
+    const touches = c => cut.filter(o => o !== c && Math.abs(Math.hypot(o.x - c.x, o.y - c.y) - step) < 1).length;
+    if (got !== C.pool || cut.length !== C.pool) out.push('T54 cancelled ' + cut.length + ' of pool ' + C.pool);
+    if (cut.filter(c => touches(c) >= 2).length < 3) out.push('T54 patch not touching: ' + cut.map(touches));
+    if (n - cut.length < C.minLand) out.push('T54 fewer than minLand sites left');
+    const safe = cut[0]; p.x = safe.x; p.y = safe.y; p.inv = 0; const hp0 = p.hp = p.max; updateArtillery(1.2);
+    if (p.hp !== hp0) out.push('T54 player hit on a cancelled site ' + (hp0 - p.hp));
+    artilleryShells.length = 0; if (swpCounter.left !== 0) out.push('T54 pool not spent ' + swpCounter.left); updateArtillery(C.recovery);
+    if (swpCounter.left !== swpCounterPool()) out.push('T54 pool did not recover ' + swpCounter.left);
+    artilleryShells.length = 0; liveOVR.active = true; const v2 = field(9002); if (swpInterceptField(v2)) out.push('T54 intercepted during OVR'); liveOVR.active = false;
+    artilleryShells.length = 0; p.unlocked.SWP = false; const v3 = field(9003); if (swpInterceptField(v3)) out.push('T54 intercepted without SWP');
+    } catch (err) { out.push('T54 check threw: ' + err.message); }
+    artilleryShells.length = 0; liveOVR.active = false; start(); drop = 0; }
   return out;
 }"""
 

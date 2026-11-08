@@ -27,6 +27,8 @@ Plan rules:
 
 Exit code 0 only if every check that ran passed. Browser checks run one at a time.
 """
+import os
+import tempfile
 import argparse, re, subprocess, sys
 from pathlib import Path
 
@@ -146,7 +148,7 @@ def main():
             if any(SCENARIO.match(f) for f in files):
                 plan.append(("scenarios", ["tools/equiv_scenarios.py", "--ref", base, "--jobs", "1"], None))
         if a.perf or (not a.no_perf and any(PERF.match(f) for f in files)):
-            plan.append(("perf", ["tools/bench_pairs.py", "--ref", base, "--jobs", "1"], None))
+            plan.append(("perf", ["tools/bench_pairs.py", "--ref", base, "--jobs", "1", "--json", os.path.join(tempfile.gettempdir(), "check-bench.json")], None))  # bench_pairs requires --json
 
     print(f"base {base[:12]}; {len(files)} changed file(s), {len(game)} game file(s)")
     print("plan: lint" + "".join(f", {n}" for n, _, _ in plan))

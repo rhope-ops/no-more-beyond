@@ -128,6 +128,8 @@ const GAME = {
      ricochet:{radius:250,damage:.35,life:.4}, // Ricochet Lattice node
      fragments:{limit:1600,perFrame:120,spread:.32,life:.5}}, // Short Division children (budgeted per frame)
     sweep: {name:'SWP',nick:'SWP',range:600,width:14,cooldown:9,energy:100,
+      counters:{pool:3,recovery:6,travel:.2,amber:.2,green:.2,minLand:3}, // T54 passive counter-missiles (design §6 SWP, D36; Nov 8 patch rule): base pool, shared recovery s, interceptor travel s (sim time), amber/green flash s, sites that always land
+      
      missiles:16,damage:60,blast:12,enhancedBlast:18,enhancedDamage:2,enhancedCost:25,
      footMin:45,footMax:180,footSides:[8,12,16,24,32,48],returnTime:1,
      // Compatibility data for saved orbital node IDs; no automatic enemy casts.

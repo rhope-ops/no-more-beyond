@@ -56,12 +56,12 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 45 | `hud-ring.js` | 21 | 29 | 0 |
 | 46 | `weapon-blk.js` | 6 | 12 | 0 |
 | 47 | `weapon-slc.js` | 10 | 14 | 0 |
-| 48 | `weapon-swp.js` | 22 | 35 | 0 |
+| 48 | `weapon-swp.js` | 25 | 39 | 0 |
 | 49 | `weapon-nam.js` | 15 | 29 | 0 |
 | 50 | `weapon-drn.js` | 14 | 25 | 0 |
 | 51 | `weapon-clr.js` | 10 | 20 | 0 |
 | 52 | `system-response.js` | 21 | 33 | 0 |
-| 53 | `system-world.js` | 48 | 57 | 0 |
+| 53 | `system-world.js` | 49 | 57 | 0 |
 | 54 | `system-combat.js` | 7 | 17 | 0 |
 | 55 | `system-bosses.js` | 14 | 8 | 0 |
 | 56 | `system-saves.js` | 7 | 10 | 0 |
