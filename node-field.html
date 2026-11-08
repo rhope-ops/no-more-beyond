@@ -462,7 +462,8 @@ mouse:{x:0,y:0},mouseWorld:()=>({x:hv.aimX,y:hv.aimY}),
 let hudWant=false;
 const CARRIED=['BMR','BLK','SLC','SWP','NAM','DRN','CLR'];   // every base weapon is in the preview rotation
 // NVN per cast once the weapon's root is integrated (game nvnCost: GAME.nevenite.costs); Lean Dilation cuts OVR 15%. DAB's 90 is its node text.
-function weaponCost(k){if(k==='BMR'||k==='BLK'||!rankOf(k+'.root'))return 0;if(k==='DAB')return 90;return Math.round((GAME.nevenite?.costs?.[k]||0)*(k==='OVR'&&rankOf('OVR.B2')?.85:1));}
+function weaponCost(k){if(k==='BMR'||k==='BLK'||!rankOf(k+'.root'))return 0;if(k==='DAB')return 90;
+ return Math.round((GAME.nevenite?.costs?.[k]||0)*(k==='OVR'&&rankOf('OVR.B2')?.85:1)*(k==='SLC'&&rankOf('SLC.M')&&hv.time-(P.lastSlc??-9)<3?.5:1));} // Lean Dilation; Vector Memory
 const BAR_H=120;let BAR=null,barFrame=null,barCanvas=null,barWant=false;
 const BAR_ENV=Object.defineProperties({},Object.getOwnPropertyDescriptors(HUD_ENV));
 Object.defineProperties(BAR_ENV,{innerWidth:{get:()=>Math.round(W)},innerHeight:{get:()=>BAR_H},devicePixelRatio:{get:()=>DPR},
@@ -527,12 +528,13 @@ const PACKS={
  OVR:[()=>{const a=rnd()*6.283;return{spawns:[SP('lancer',a,{elite:1,hp:40,beh:'hold',hold:300}),...Array.from({length:3},(_,i)=>SP('vector',a+rad(70)*(i-1),{hp:9,delay:.3+i*.2}))],kind:'lane'};},
       ()=>{const a=rnd()*6.283;return{spawns:[SP('lancer',a,{elite:1,hp:40,beh:'hold',hold:300}),...arcOf(3,a+rad(90),rad(40),'scythe',{hp:9,delay:.4})],kind:'lane'};}]
 };
+// Base NAM (no root): one fixed pack, a tight 2x3 Shiver block marching straight in; the free blast (no pull) lands on all of it.
+function NAM_BASE(){const a=rnd()*6.283,out=[];for(const r of [0,26])for(const lat of [-18,0,18])out.push(SP('shiver',a,{r,lat,beh:'march'}));return{spawns:out,at:190,tau:2.05};}
 // DRN stragglers: ranged units that hang back for the passive sniper (§11: Lancers are countered by DRN passive within its reach)
 function stragglers(n){const a=rnd()*6.283;return Array.from({length:n},(_,i)=>SP('lancer',a+i*2.1,{beh:'hold',hold:jit(350,.08),snipe:1,delay:.4+i*.3}));}
-// SWP barrage pack: Torrents scatter along the rim in 1 or 2 sectors. One strike site each; the counter-missile pool (3) cancels 3,
+// SWP barrage pack: Torrents scatter along the rim in 1 or 2 sectors. One strike site each; the counter-missile pool (wp.SWP.counters) cancels that many,
 // and 3-5 more sites always land (Tyler, Nov 8), so the player must step to a cancelled (green) cell or out of the pattern.
-const COUNTER_POOL=3;
-function barragePack(sectors){const extra=3+Math.floor(rnd()*3),n=COUNTER_POOL+extra,a=rnd()*6.283,out=[];
+function barragePack(sectors){const extra=3+Math.floor(rnd()*3),n=WP().SWP.counters+extra,a=rnd()*6.283,out=[];
  for(let i=0;i<n;i++){const sec=sectors>1&&i%2?a+rad(jit(120,.2)):a;out.push(SP('torrent',sec+(rnd()-.5)*rad(sectors>1?36:54),{beh:'hold',hold:jit(370,.04),delay:rnd()*.9}));}
  return{spawns:out,kind:'barrage'};}
 const ENC_CD={BMR:2.5,CLR:5,DAB:9,SLC:4,SWP:7,NAM:8,DRN:9,OVR:8};  // preview cooldowns (s), not game values
@@ -548,7 +550,7 @@ function spawnAt(sp){if(enemies.length>=ENEMY_MAX)return null;const type=FAM[sp.
   hit:0,born:0,beh:sp.beh,hold:sp.hold,elite:sp.elite,snipe:sp.snipe,ph:rnd()*6.283,dir:enc?enc.dir:1,fire:1+rnd()*1.5,burst:0};enemies.push(e);return e;}
 function startEncounter(){
  const q=readyQueue();if(!q.length)return;const pool=q.length>1?q.filter(w=>w!==lastW):q,w=choose(pool);lastW=w;
- const pack=choose(PACKS[w])();enc={w,pack,dir:rnd()<.5?1:-1,ids:new Set(),pending:pack.spawns.slice().sort((x,y)=>x.delay-y.delay),fired:false,t:0,phase:0};
+ const pack=(w==='NAM'&&!rankOf('NAM.root')?NAM_BASE:choose(PACKS[w]))();enc={w,pack,dir:rnd()<.5?1:-1,ids:new Set(),pending:pack.spawns.slice().sort((x,y)=>x.delay-y.delay),fired:false,t:0,phase:0};
 }
 function encAlive(){if(!enc)return[];const out=[];for(const e of enemies)if(e.hp>0&&enc.ids.has(e.id))out.push(e);return out;}
 function centroid(g){let x=0,y=0;for(const e of g){x+=e.x;y+=e.y;}return{x:x/g.length,y:y/g.length};}
@@ -576,7 +578,7 @@ function runEncounter(dt,f){
   else if(K==='barrage'){if(arrived&&!enc.phase){enc.phase=1;startBarrage(g);} else if(enc.phase===1&&!cells.length&&!pl.move&&!chrono&&!missiles.length&&(!enc.fired||enc.t>.4)){fire('SWP',swpCluster(g),f);}}
   else if(K==='battery'){if(arrived&&enc.t>1.2&&!chrono&&!missiles.length)fire('SWP',swpCluster(g),f);}
   else if(enc.fired){}
-  else if(K==='lane'){const el=g.find(e=>e.elite);if(el&&distP(el)<=el.hold+4&&!enc.phase){enc.phase=1;startLane(el);ovr=wp.OVR.cap;P.theft=0;P.ovrCd=wp.OVR.cap*wp.OVR.recharge;ovrHeld.clear();cd.OVR=Math.max(ENC_CD.OVR,P.ovrCd);
+  else if(K==='lane'){const el=g.find(e=>e.elite);if(el&&distP(el)<=el.hold+4&&!enc.phase){enc.phase=1;startLane(el);ovr=wp.OVR.cap;if(wp.OVR.echo)pl.inv=Math.max(pl.inv,1);P.theft=0;P.ovrCd=wp.OVR.cap*wp.OVR.recharge;ovrHeld.clear();cd.OVR=Math.max(ENC_CD.OVR,P.ovrCd);
     stream={t:6,acc:0,m:1+(f.dmg.BMR||0),heat:0,rail:0};enc.fired=true;enc.t=0;}}  // BMR runs until the pack is down (cut when it is empty)
   else{const c=centroid(g.map(e=>({x:e.x-pl.x,y:e.y-pl.y}))),sp=g.reduce((a,e)=>a+e.sp,0)/g.length,P0=enc.pack;
    if(!enc.pending.length&&Math.hypot(c.x,c.y)-sp*(P0.tau||0)<=P0.at)fire(enc.w,g,f,P0.tau||0);}}
@@ -606,8 +608,8 @@ function hexCells(n){const R=HEXR(),w=R*Math.sqrt(3),out=[[0,0]];for(let ring=1;
  return out;}
 function startBarrage(g){const A=GAME.enemyCombat?.artillery||{},n=g.length,pts=hexCells(n),tel=A.telegraph||1.5;
  g.forEach((e,i)=>{if(cells.length<CELL_MAX)cells.push({x:pl.x+pts[i][0],y:pl.y+pts[i][1],age:0,dur:tel+rnd()*.15,src:e.id,cut:-1,hit:false});});
- // counter-missiles: COUNTER_POOL random sites; launches are visible, interception is offscreen
- const idx=cells.map((_,i)=>i).sort(()=>rnd()-.5).slice(0,COUNTER_POOL);for(const i of idx){cells[i].cut=.08+rnd()*.12;fx('counter',pl.x,pl.y,0,'#9dffb0',{life:.22,a:-Math.PI/2+(rnd()-.5)*.9});}
+ // counter-missiles: wp.SWP.counters random sites; launches are visible, interception is offscreen
+ const idx=cells.map((_,i)=>i).sort(()=>rnd()-.5).slice(0,Math.max(0,Math.min(wp.SWP.counters,cells.length-3))); // at least 3 sites always landfor(const i of idx){cells[i].cut=.08+rnd()*.12;fx('counter',pl.x,pl.y,0,'#9dffb0',{life:.22,a:-Math.PI/2+(rnd()-.5)*.9});}
  // the player steps to the nearest cancelled cell, or just outside the pattern if that is closer
  const safe=cells.filter(c=>c.cut>=0).map(c=>({x:c.x,y:c.y}));let far=0;for(const c of cells)far=Math.max(far,Math.hypot(c.x-pl.x,c.y-pl.y));
  const out=Math.atan2(-pl.y,-pl.x);safe.push({x:pl.x+Math.cos(out)*(far+HEXR()*2.2),y:pl.y+Math.sin(out)*(far+HEXR()*2.2)});
@@ -641,7 +643,7 @@ function stepPlayer(dt){
  const max=wp.SLC.charges;if(P.slc<max){P.slcRe-=dt;if(P.slcRe<=0){P.slc++;P.slcRe=P.slc<max?hp.dashCooldown:0;}}else P.slcRe=0;
  pl.inv=Math.max(0,pl.inv-dt);
  // stepping out of danger (barrage, elite lane): the player walks at full speed (game: player time is not slowed by OVR)
- if(pl.move){if((pl.move.delay-=dt)>0)return;const dx=pl.move.x-pl.x,dy=pl.move.y-pl.y,d=Math.hypot(dx,dy),v=WALK*dt;if(d<=v){pl.x=pl.move.x;pl.y=pl.move.y;pl.move=null;pl.wait=.5;}else{pl.x+=dx/d*v;pl.y+=dy/d*v;}return;}
+ if(pl.move){if((pl.move.delay-=dt)>0)return;const dx=pl.move.x-pl.x,dy=pl.move.y-pl.y,d=Math.hypot(dx,dy),v=WALK*dt*(stream?wp.BMR.moveSlow:1)*(charge?wp.CLR.mobile:1);if(d<=v){pl.x=pl.move.x;pl.y=pl.move.y;pl.move=null;pl.wait=.5;}else{pl.x+=dx/d*v;pl.y+=dy/d*v;}return;}
  // rejoin: once the player is off-centre and settled, the arena and HUD catch up in one quick eased glide (a short teleport, ~0.28 s)
  if(rejoin){rejoin.t+=dt;const u=Math.min(1,rejoin.t/rejoin.dur),e_=1-Math.pow(1-u,3),tx=-rejoin.x*e_,ty=-rejoin.y*e_;shiftWorld(tx-rejoin.done.x,ty-rejoin.done.y);rejoin.done={x:tx,y:ty};
   if(u>=1){pl.x=pl.y=0;fx('rejoin',0,0,RIM,'#41e6ff',{life:.45});rejoin=null;}return;}
@@ -668,17 +670,19 @@ function WP(){const A=GAME.abilities,F=GAME.fx||{},D=A.drone,b=A.block,c=A.path,
  const steady=own('BMR.B2');
  return{
  BMR:{dmg:(own('BMR.root')?1.1:1)*(own('BMR.A1')?1.2:1),interval:b.interval*(own('BMR.A1')?1.05:1)*1.6,fan:(capOn('BMR',2)?rad(120):b.maxSpread)*(steady?.7:1),
-  range:b.speed*b.life*DK*(steady?1.2:1)*(capOn('BMR',2)?.6:1),pierce:1+(own('BMR.A3')?2:0),shatter:own('BMR.A2'),hot:own('BMR.B1'),focus:own('BMR.M'),rail:capOn('BMR',1),rounds:capOn('BMR',2)?3:1,roundDmg:capOn('BMR',2)?.45:1},
+  range:b.speed*b.life*DK*(steady?1.2:1)*(capOn('BMR',2)?.6:1),pierce:1+(own('BMR.A3')?2:0),shatter:own('BMR.A2'),hot:own('BMR.B1'),focus:own('BMR.M'),rail:capOn('BMR',1),rounds:capOn('BMR',2)?3:1,roundDmg:capOn('BMR',2)?.45:1,
+  moveSlow:own('BMR.B3')?.75:.5},   // walk speed while firing (Recoil Harness: 50% less slow; the base 0.5 is a preview value)
  CLR:{reach:c.range*DK,half:rad((F.clr?.angle||32)+(own('CLR.B2')?15:0))/2,charge:.9*(own('CLR.B1')?.85:1)+(own('CLR.A2')?.5:0),dmg:(own('CLR.A2')?1.25:1),carry:.85+(own('CLR.A1')?.1:0),
-  after:own('CLR.A3'),stun:own('CLR.M'),held:capOn('CLR',1),cascade:capOn('CLR',2)},
- DAB:{len:900*DK*(own('DAB.B1')?1.25:1),wd:120*DK,flare:own('DAB.B2')?1.3:1,front:own('DAB.A1'),residue:own('DAB.A2'),debt:own('DAB.A3'),echo:own('DAB.M'),sweep:capOn('DAB',2)},
- SLC:{range:s.range*DK,blast:s.blastRadius*DK*(own('SLC.A1')?1.25:1),wake:own('SLC.A2'),shock:own('SLC.A3'),charges:own('SLC.B3')?2:1,chain:capOn('SLC',1),decoy:capOn('SLC',2)},
+  after:own('CLR.A3'),stun:own('CLR.M'),held:capOn('CLR',1),cascade:capOn('CLR',2),mobile:own('CLR.B3')?1.25:1},
+ DAB:{len:900*DK*(own('DAB.B1')?1.25:1),wd:120*DK,flare:own('DAB.B2')?1.3:1,front:own('DAB.A1'),residue:own('DAB.A2'),debt:own('DAB.A3'),echo:own('DAB.M'),sweep:capOn('DAB',2),cd:own('DAB.B3')?.85:1},
+ SLC:{range:s.range*DK,blast:s.blastRadius*DK*(own('SLC.A1')?1.25:1),wake:own('SLC.A2'),shock:own('SLC.A3'),charges:own('SLC.B3')?2:1,chain:capOn('SLC',1),decoy:capOn('SLC',2),exitInv:own('SLC.B2')?.4:0,memory:own('SLC.M')},
  SWP:{n:Math.min(24,w.missiles+(own('SWP.B2')?3:0)),blast:(own('SWP.root')?w.enhancedBlast:w.blast)*DK,foot:(w.footMin+w.footMax)/2*DK,tight:own('SWP.B1'),dmg:(own('SWP.root')?w.enhancedDamage:1)*(own('SWP.A1')?1.2:1),
-  overlap:own('SWP.A2'),shrapnel:own('SWP.A3'),cluster:capOn('SWP',1),creep:capOn('SWP',2)},
- NAM:{r:n.radius*DK*(own('NAM.B1')?1.2:1),fuse:n.pullDuration*.75+(own('NAM.B3')?.5:0),dmg:own('NAM.A1')?1.2:1,implode:own('NAM.A2'),glow:own('NAM.A3'),pull:own('NAM.root'),hold:capOn('NAM',1),fission:capOn('NAM',2)},
+  overlap:own('SWP.A2'),shrapnel:own('SWP.A3'),cluster:capOn('SWP',1),creep:capOn('SWP',2),
+  counters:3+(own('SWP.M')?2:0),cd:own('SWP.B3')?.85:1},   // counter pool: base 3 (design §6 SWP, D36), Interceptor Rack +2
+ NAM:{r:n.radius*DK*(own('NAM.B1')?1.2:1),fuse:n.pullDuration*.75+(own('NAM.B3')?.5:0),dmg:own('NAM.A1')?1.2:1,implode:own('NAM.A2'),glow:own('NAM.A3'),pull:own('NAM.root'),hold:capOn('NAM',1),fission:capOn('NAM',2),siphon:2*(own('NAM.B2')?1.25:1),overflow:own('NAM.M')},
  DRN:{count:D.drones+(own('DRN.B3')?1:0),r:D.radius*DK*(own('DRN.B1')?1.15:1),spin:D.spin||0,life:D.duration,enh:own('DRN.root'),sniper:D.sniper.interval*.18*(own('DRN.M')?1/1.3:1),sniperDmg:own('DRN.A1')?1.25:1,
   mark:own('DRN.A2'),twin:own('DRN.A3'),arc:own('DRN.B2'),cage:capOn('DRN',1),hunter:capOn('DRN',2),width:D.width,orbit:D.sniper.orbit},
- OVR:{cap:O.capacity,bubble:44*(GAME.hud?.ring?.zoom||1.6)*(GAME.hud?.bubbleRatio||1.5)*(own('OVR.A2')?1.15:1),speed:own('OVR.A1')?.22:.25,recharge:O.rechargeRatio*(own('OVR.B1')?.9:1),debt:own('OVR.M'),theft:capOn('OVR',1),stasis:capOn('OVR',2)}};}
+ OVR:{cap:O.capacity,bubble:44*(GAME.hud?.ring?.zoom||1.6)*(GAME.hud?.bubbleRatio||1.5)*(own('OVR.A2')?1.15:1),speed:own('OVR.A1')?.22:.25,recharge:O.rechargeRatio*(own('OVR.B1')?.9:1),debt:own('OVR.M'),theft:capOn('OVR',1),stasis:capOn('OVR',2),frozen:own('OVR.A3'),echo:own('OVR.B3')}};}
 let wp=WP(),drn={t:0,snipe:1,shots:0,hunt:[]},clrHold=null,charge=null,slcQueue=[],ovrHeld=new Map();
 const DRN_COL=()=>wp.DRN.enh?'#c8a6ff':'#41e6ff';
 // Deploy and collapse (game GAME.abilities.drone.grow 0.4 s): the drones fly out from their orbit to the perimeter radius and fold back in at the end.
@@ -710,7 +714,7 @@ function cast(w,g,fxT,tau=0,foot=0){
  else if(w==='DRN'){if(!X.hunter)drn.t=X.life;else drn.hunt=Array.from({length:X.count},()=>({x:0,y:0,cd:0}));drn.hunterT=X.hunter?X.life:0;}
  else if(w==='OVR'){ovr=X.cap;P.theft=0;P.ovrCd=X.cap*X.recharge;ovrHeld.clear();stream={t:4,acc:0,m:1+(fxT.dmg.BMR||0),heat:0,rail:0};}
  else if(w==='DAB'){const a=Math.atan2(t.y,t.x);if(X.sweep)fx('dabsweep',0,0,X.len,'#f6fbff',{a:a-rad(45),life:1.5,m});else dab(a,m);}
- cd[w]=Math.max(ENC_CD[w],w==='OVR'?P.ovrCd:0);
+ cd[w]=Math.max(ENC_CD[w]*(wp[w].cd||1),w==='OVR'?P.ovrCd:0);if(w==='SLC')P.lastSlc=hv.time;
 }
 function dab(a,m){const X=wp.DAB;let kills0=kills;for(const e of enemies){const al=e.x*Math.cos(a)+e.y*Math.sin(a),pe=Math.abs(-e.x*Math.sin(a)+e.y*Math.cos(a)),half=X.wd/2*(1+(X.flare-1)*Math.max(0,al)/X.len);
   if(al>0&&al<X.len&&pe<half)hit(e,140*m*(X.front&&al<X.len/2?1.2:1));}
@@ -720,7 +724,7 @@ function dab(a,m){const X=wp.DAB;let kills0=kills;for(const e of enemies){const 
 // SLC (game sliceCast): the player translates to the target in one step; the route cuts, the arrival blasts and pushes survivors to its edge.
 function slcArrive(q){const X=wp.SLC,g=encAlive(),from=[pl.x,pl.y],t=q.aim&&g.length?slcTarget(g):q.aim||nearest(pl.x,pl.y,X.range);if(!t)return;
  let tx=t.x,ty=t.y;{const dx=tx-from[0],dy=ty-from[1],d=Math.hypot(dx,dy);if(d>X.range){tx=from[0]+dx/d*X.range;ty=from[1]+dy/d*X.range;}}
- pl.x=tx;pl.y=ty;pl.wait=.45;pl.inv=GAME.abilities.slice.invulnerable;
+ pl.x=tx;pl.y=ty;pl.wait=.45;pl.inv=GAME.abilities.slice.invulnerable+wp.SLC.exitInv;
  fx('slash',from[0],from[1],X.blast,q.col,{tx,ty,life:GAME.abilities.slice.effectLife});
  for(const e of enemies)if(e.hp>0&&segD2(e.x,e.y,from[0],from[1],tx,ty)<(e.r+GAME.abilities.slice.width*2)**2)hit(e,48*q.m*(X.wake?1.2:1)); // the route cuts (game sliceCast); Wake Cut adds 20%
  const k0=kills;for(const e of enemies){if(e.hp<=0)continue;const dx=e.x-tx,dy=e.y-ty,d=Math.hypot(dx,dy);if(d<=X.blast){hit(e,48*q.m*(e.shock>0?1.3:1));if(e.hp>0&&d>0.01){const k=(X.blast+e.r)/d;e.x=tx+dx*k;e.y=ty+dy*k;if(X.shock)e.shock=2;}}} // D32a: push to the blast edge
@@ -731,6 +735,7 @@ function step(dt){
  P.vit=Math.min(P.vmax,P.vit+regen*dt);P.nvn=Math.min(P.nmax,P.nvn+(.6+f.nvnRegen*10)*dt);P.phase+=dt;P.wind=Math.max(0,P.wind-dt);P.ovrCd=Math.max(0,P.ovrCd-dt);
  const rdt=dt;dt=stepChrono(rdt); // Chrono: the world nearly stops while the player aims
  const active=ovr>0;ovr=Math.max(0,ovr-dt);const wdt=dt*(active?wp.OVR.speed:1);
+ if(active&&ovr<=0&&wp.OVR.frozen)for(let i=hostiles.length-1;i>=0;i--)if(Math.hypot(hostiles[i].x-pl.x,hostiles[i].y-pl.y)<wp.OVR.bubble)hostiles.splice(i,1); // Frozen Rounds
  if(active&&ovr<=0){ // OVR ends: stasis damage lands, temporal debt slows the enemies inside
   for(const [e,d] of ovrHeld)if(e.hp>0)hit(e,d*1.3);ovrHeld.clear();if(wp.OVR.debt)for(const e of enemies)if(Math.hypot(e.x,e.y)<wp.OVR.bubble)e.slow=Math.max(e.slow||0,2);}
  runEncounter(wdt,f);stepPlayer(rdt);stepHostiles(wdt);stepCells(wdt);stepLanes(wdt);
@@ -773,8 +778,10 @@ function step(dt){
    for(let s=0;s<shots;s++){const a=P.phase*.5+(drn.shots%D.count)*6.283/D.count,dx=Math.cos(a)*D.orbit,dy=Math.sin(a)*D.orbit;hit(t,15*D.sniperDmg);if(D.mark)t.mark=3;fx('snipe',dx,dy,0,DRN_COL(),{tx:t.x,ty:t.y+s*2,life:.16});}}}
  // NAM: pull (enhanced), fuse, Implosion, Afterglow, Singularity, Fission
  for(const q of fxs){q.t+=dt;if(q.type==='namFly'){if(!q.done&&q.t>=q.life){q.done=true;fx('nam',q.tx,q.ty,q.r,q.col,{life:(q.X.hold?6:q.X.fuse)+.2,m:q.m,enh:q.enh,X:q.X});}}
-  else if(q.type==='nam'){const X=q.X,C=GAME.response.nam;if(q.enh&&q.t<q.life-.2)for(const e of enemies){const d=Math.hypot(q.x-e.x,q.y-e.y);if(e.hp>0&&d<q.r){const res=e.elite?C.eliteResistance:0;e.cap={x:q.x,y:q.y,pull:(e.r<=C.smallRadius?C.pullSpeed*2:C.pullSpeed)*(1-res)};}}
-   if(!q.done&&q.t>=q.life-.2){q.done=true;const mult=X.hold?1.5:q.child?.4:1;area(q.x,q.y,q.r,60*q.m*mult);fx('namBurst',q.x,q.y,q.r,q.col,{life:GAME.abilities.nab.burst.life});
+  else if(q.type==='nam'){const X=q.X,C=GAME.response.nam; // only the enhanced core pulls and siphons (game weapon-nam.js; Tyler, Nov 8)
+   if(q.enh&&q.t<q.life-.2)for(const e of enemies){const d=Math.hypot(q.x-e.x,q.y-e.y);if(e.hp>0&&d<q.r){const res=e.elite?C.eliteResistance:0;e.cap={x:q.x,y:q.y,pull:(e.r<=C.smallRadius?C.pullSpeed*2:C.pullSpeed)*(1-res)};
+    {const g=X.siphon*dt,room=P.nmax-P.nvn;P.nvn+=Math.min(g,Math.max(0,room));if(X.overflow&&g>room)q.fuel=(q.fuel||0)+g-Math.max(0,room);}}}
+   if(!q.done&&q.t>=q.life-.2){q.done=true;const mult=(X.hold?1.5:q.child?.4:1)*(1+(q.fuel||0)*.05); /* Overflow fuel: +5% per NVN */ area(q.x,q.y,q.r,60*q.m*mult);fx('namBurst',q.x,q.y,q.r,q.col,{life:GAME.abilities.nab.burst.life});
     if(X.implode)for(const e of enemies){const dx=q.x-e.x,dy=q.y-e.y,d=Math.hypot(dx,dy);if(e.hp>0&&d<q.r*1.6&&d>1){const k=Math.min(d,60*DK)/d;e.x+=dx*k;e.y+=dy*k;}}
     if(X.glow)fx('field',q.x,q.y,q.r,q.col,{life:1.5});
     if(X.fission&&!q.child)for(let k=0;k<3;k++){const a=rnd()*6.283;fx('nam',q.x+Math.cos(a)*220*DK,q.y+Math.sin(a)*220*DK,q.r*.6,q.col,{life:1.2,m:q.m,enh:true,X,child:1});}}}
