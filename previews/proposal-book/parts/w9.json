@@ -1880,14 +1880,14 @@
    "name": "PARALLAX PINCER",
    "spec": {
     "trigger": "boss NVN charge full (observation charge; refills at 1% per second)",
-    "duration": "10.4 s",
+    "duration": "11.0 s",
     "cooldown": "60 s (spends the charge)",
     "telegraph": "red wall rows drawn 2.4 s ahead (longest in the kit)",
     "pattern": "3 pincers of 2 round walls (440 wide, 56 u gap) closing from opposite sides: east-west, north-south, east-west again; the gap column or row moves 90 u or 60 u each time",
     "safe_path": "hold the first gap row, slide 90 u west into the second gap, 60 u north into the third",
     "window": "1.0 s after the last wall: both lenses misalign",
     "weak_point": "front iris, r 10",
-    "window_reason": "Ultimate payoff: 1.0 s because three pincers were threaded",
+    "window_reason": "Ultimate payoff: 1.0 s (core and unique 0.6 s) because three pincers were threaded; highest-reward window in the kit",
     "precision": "hit-box r 10 for 1.0 s",
     "punish": "DAB (long band along the open iris)",
     "fail": "wall round hit: 25% VIT",
@@ -1898,7 +1898,7 @@
     "trigger": "wtc-parallax-lock"
    },
    "sim": {
-    "dur": 10.4,
+    "dur": 11.0,
     "boss": [
      [
       0,
@@ -1906,7 +1906,7 @@
       0
      ],
      [
-      10.4,
+      11.0,
       0,
       0
      ]
@@ -1938,7 +1938,7 @@
       90
      ],
      [
-      10.4,
+      11.0,
       -90,
       90
      ]
@@ -2141,7 +2141,7 @@
     ],
     "window": [
      9.3,
-     9.9
+     10.3
     ],
     "weak": {
      "dx": 0,

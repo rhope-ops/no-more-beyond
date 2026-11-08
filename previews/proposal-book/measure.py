@@ -47,11 +47,11 @@ def main():
         for i in ids:
             pg.evaluate("""id=>{const el=document.querySelector(`[data-stage="${id}"]`);const p=el.closest('.pb-pane');
               if(p&&!p.classList.contains('on')){const b=document.querySelector(`.pb-tab[data-tab="${p.dataset.pane}"]`);b&&b.click()}
-              el.scrollIntoView({block:'center'})}""", i)
+              el.scrollIntoView({block:'center',behavior:'instant'})}""", i)
             pg.wait_for_timeout(int(a.secs * 1000))
             st = pg.evaluate('PB.stats()').get(i)
             if not st or not st.get('frames'):  # first stage after load can miss the observer callback: retry once
-                pg.evaluate("id=>{window.scrollTo(0,0);document.querySelector(`[data-stage=\"${id}\"]`).scrollIntoView({block:'center'})}", i)
+                pg.evaluate("id=>{window.scrollTo(0,0);document.querySelector(`[data-stage=\"${id}\"]`).scrollIntoView({block:'center',behavior:'instant'})}", i)
                 pg.wait_for_timeout(int(a.secs * 1000))
                 st = pg.evaluate('PB.stats()').get(i)
             res[i] = st
