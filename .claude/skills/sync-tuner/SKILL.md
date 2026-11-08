@@ -4,7 +4,7 @@ description: Port approved Omniversal Tuner versions into the game (game values,
 ---
 # Tuner sync
 
-Omniversal Tuner: https://claude.ai/artifact/W4qK4BGnFxVDbQLPajvQaj (was the Visual Tuner; same URL and database).
+Omniversal Tuner: https://claude.ai/artifact/5cRQcoBWpbrGfjos73ZVCn (replaces the Visual Tuner https://claude.ai/artifact/W4qK4BGnFxVDbQLPajvQaj; its db was empty, nothing migrated).
 Source `previews/tuner/`, built by `python3 tools/build_tuner.py` into `previews/omniversal-tuner.html` plus the publish
 folder `.venv/omni/` (page + `files.json`, the game copy the Tuner runs live).
 
@@ -31,5 +31,5 @@ files. Profile with `tools/drawprof.py` as above. Record the port with an `updat
 
 ## Publish (Tuner page changes)
 `python3 tools/build_tuner.py --test` must print TEST PASS. Read the artifact first, then publish
-`.venv/omni/index.html` to the URL above with `files` = `.venv/omni/files.json` and capabilities `{"db":{}}`
-(declared already; omit to keep). Report each item as: approved + ported / approved + not ported (why) / not approved.
+`.venv/omni/index.html` to the URL above with `files` = `.venv/omni/files.json` (`.opus` entries carry
+`contentType: audio/ogg`); capabilities `{"db":{}}` are stored, so omit them on a republish. Report each item as: approved + ported / approved + not ported (why) / not approved.

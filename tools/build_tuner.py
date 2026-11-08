@@ -94,8 +94,10 @@ def build(out):
     rel = lambda p: str(p.relative_to(ROOT))
     fmap = {'game/' + f: f for f in files if f not in ('index.html', 'data/music/index.json')}
     fmap.update({'game/index.html': rel(g / 'index.html'), 'game/omni-hook.js': rel(g / 'omni-hook.js'), 'game/data/music/index.json': rel(g / 'data/music/index.json')})
+    # the artifact service needs an explicit type for .opus (the game artifact serves them as audio/ogg)
+    fmap = {k: ({'from': v, 'contentType': 'audio/ogg'} if v.endswith('.opus') else v) for k, v in fmap.items()}
     (out / 'files.json').write_text(json.dumps(fmap, indent=1))
-    size = sum((ROOT / s).stat().st_size for s in fmap.values()) + len(page.encode())
+    size = sum((ROOT / (s['from'] if isinstance(s, dict) else s)).stat().st_size for s in fmap.values()) + len(page.encode())
     print(f'page {len(page.encode()) / 1024:.0f} KB; {len(fmap) + 1} files, {size / 1048576:.1f} MiB (limits 511 files / 256 MiB); '
           f'GAME leaves embedded, {len(data["sfxdef"] or {})} SFX, {len(data["theme"])} theme vars')
     return page, files
@@ -114,7 +116,7 @@ def test(out, shots):
     (site / 'index.html').write_text(skel + (out / 'index.html').read_text(encoding='utf-8') + '\n</body></html>', encoding='utf-8')
     for pub, src in json.loads((out / 'files.json').read_text()).items():
         (site / pub).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(ROOT / src, site / pub)
+        shutil.copy(ROOT / (src['from'] if isinstance(src, dict) else src), site / pub)
     mimetypes.add_type('text/javascript', '.mjs')
     class Quiet(http.server.SimpleHTTPRequestHandler):
         def log_message(self, *a):
