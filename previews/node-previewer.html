@@ -112,7 +112,7 @@ td b{letter-spacing:.08em;text-transform:uppercase;color:var(--text);font-weight
 @media (prefers-reduced-motion:reduce){.icard{transition:none}}
 </style>
 
-<section class="screen" id="screen" tabindex="0" aria-label="Node field. Arrow keys move the selection, Enter integrates the node with its prerequisites, Backspace refunds it, plus and minus zoom, F fits the view.">
+<section class="screen" id="screen" tabindex="0" aria-label="Node field. Arrow keys move the selection, Enter integrates the node with its prerequisites or makes an owned capstone active, Backspace refunds it, plus and minus zoom, F fits the view.">
   <canvas id="cv"></canvas>
   <div class="chrome title"><div class="eyebrow">No More Beyond / Permanent architecture</div><h1>Integration field</h1><div class="sub">T29 approved · placeholder nodes for review · Node previewer</div></div>
   <div class="chrome echo"><span class="k">Echoes</span><b id="echo">0</b>
@@ -146,7 +146,7 @@ td b{letter-spacing:.08em;text-transform:uppercase;color:var(--text);font-weight
       <p>Wheel or pinch zooms toward the cursor; drag pans; F or the Fit button frames the whole field. The view keeps the game's default perspective (tilt is off for now).</p>
       <p>Sounds: the game's hover (Hover glass, Tyler's pick on the Music Desk), click, Purchase on integration and Keystone on capstones. Audio starts after the first click.</p></div>
     <div class="note"><h3>Buying and refunding</h3>
-      <p>Double-click any node to integrate it with every missing prerequisite, if the Echoes cover the whole path (the inspector shows the path cost). Refund returns the node and every owned node that depends on it, at full value. SLC's root is granted (D24b) and cannot be refunded.</p></div>
+      <p>Double-click any node to integrate it with every missing prerequisite, if the Echoes cover the whole path (the inspector shows the path cost). Refund returns the node and every owned node that depends on it, at full value. SLC's root is granted (D24b) and cannot be refunded. The OVR root costs 18, three times another root. Own both capstones of a tree and click one to make it active; the gold ring marks it.</p></div>
   </section>
   <section class="note"><h3>Proposed capstones</h3><div class="tbl"><table id="caps"></table></div></section>
   <section class="note"><h3 id="treeTitle">Tree nodes</h3><div class="treepick" id="pick" role="toolbar" aria-label="Tree"></div><div class="tbl" style="margin-top:8px"><table id="nodes"></table></div></section>
@@ -160,7 +160,7 @@ td b{letter-spacing:.08em;text-transform:uppercase;color:var(--text);font-weight
 (()=>{
 'use strict';
 // ================= Data (T29 proposal). Costs provisional, sized to T26 income. =================
-const COST={root:6,t:[4,8,14],merge:30,cap:50,uroot:6,ut:[3,5,8,12],umerge:24,final:60};
+const COST={root:6,ovrRoot:18,t:[4,8,14],merge:30,cap:50,uroot:6,ut:[3,5,8,12],umerge:24,final:60};
 // node: [name, effect, source, fx]  fx keys: vit, guard, regen, nvnStart, nvnCap, nvnRegen, speed, exp, reach, dmg:{W:x}
 const N=(name,eff,src='NEW',fx={},max=1)=>({name,eff,src,fx,max});
 const TREES=[
@@ -252,7 +252,7 @@ function place(r,ang,lat){const a=rad(ang),rr=r+Math.max(0,rimR(a)+FIELD_GAP-R.c
 function add(o){if(TREES.find(t=>t.key===o.tree)?.ghost)o.ghost=true;o.hov=0;NODES.push(o);BY[o.id]=o;return o;}
 for(const T of TREES){
  const rootId=T.key+'.root';
- add({id:rootId,tree:T.key,slot:T.label+' · root · NVN activation',kind:'root',cost:T.granted?0:COST.root,granted:!!T.granted,req:T.parent?[T.parent+'.root']:[],...T.root,...place(T.key==='BMR'?R.core:R.sub,T.angle,0)});
+ add({id:rootId,tree:T.key,slot:T.label+' · root · NVN activation',kind:'root',cost:T.granted?0:T.key==='OVR'?COST.ovrRoot:COST.root,granted:!!T.granted,req:T.parent?[T.parent+'.root']:[],...T.root,...place(T.key==='BMR'?R.core:R.sub,T.angle,0)});
  ['A','B'].forEach((b,bi)=>T[b].forEach((n,i)=>add({id:`${T.key}.${b}${i+1}`,tree:T.key,slot:`${T.label} · ${bi?'control':'power'} ${i+1}`,kind:'node',cost:COST.t[i],req:[i?`${T.key}.${b}${i}`:rootId],...n,...place(R.t[i],T.angle,bi?LAT.br:-LAT.br)})));
  add({id:T.key+'.M',tree:T.key,slot:T.label+' · merge',kind:'merge',cost:COST.merge,req:[T.key+'.A3',T.key+'.B3'],...T.merge,...place(R.merge,T.angle,0)});
  T.caps.forEach((c,i)=>add({id:`${T.key}.C${i+1}`,tree:T.key,slot:T.label+' · capstone '+'AB'[i],kind:'cap',cost:COST.cap,req:[T.key+'.M'],...c,...place(R.cap,T.angle,i?LAT.cap:-LAT.cap)}));
@@ -281,6 +281,7 @@ const pathCost=p=>p.reduce((s,n)=>s+costAt(n,0),0);
 function dependents(id){const out=new Set();(function walk(i){for(const d of DEPS[i]||[])if(rankOf(d)>0&&!out.has(d)){out.add(d);walk(d);}})(id);return [...out];}
 function refundValue(ids){let s=0;for(const id of ids){const n=BY[id];if(n.granted)continue;for(let i=0;i<rankOf(id);i++)s+=costAt(n,i);}return s;}
 function stateOf(n){if(n.ghost)return 'ghost';if(rankOf(n.id)>0)return 'owned';if(!reqMet(n))return 'locked';return echoes()>=costAt(n,0)?'ready':'poor';}
+function setActive(n){if(n.kind!=='cap'||!rankOf(n.id)||st.equip[n.tree]===n.id)return false;st.equip[n.tree]=n.id;st.msg='Active capstone';sfx('keystone');hudNotice('CAPSTONE ACTIVE',n.name.toUpperCase());return true;}
 function fixEquip(){for(const T of TREES){const a=T.key+'.C1',b=T.key+'.C2',e=st.equip[T.key];if(e&&!rankOf(e))delete st.equip[T.key];if(!st.equip[T.key]){if(rankOf(a))st.equip[T.key]=a;else if(rankOf(b))st.equip[T.key]=b;}}}
 function buyPath(id){
  if(BY[id].ghost){st.msg='Placeholder: the final weapon is not decided yet';sfx('disabled');return;}
@@ -1272,10 +1273,10 @@ cv.addEventListener('pointermove',ev=>{const q=local(ev);if(ptrs.has(ev.pointerI
   if(drag.tilt){cam.tyaw=drag.yaw+dx*.35;cam.tel=Math.max(12,Math.min(90,drag.el-dy*.25));}else{cam.tx=drag.tx-dx/S();cam.ty=drag.ty-dy/S();}}return;}
  const n=pick(q.X,q.Y),id=n?n.id:null;if(id!==hover){hover=id;if(n&&!n.ghost)sfx('uiHover');}cv.style.cursor=n?'pointer':'default';});
 function endPtr(ev){ptrs.delete(ev.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size){screen.classList.remove('grab');
- if(drag&&!moved){const q=local(ev),n=pick(q.X,q.Y);if(n){st.sel=n.id;st.tree=isUtil(n.tree)?'UTIL':n.tree;st.msg='';sfx('uiClick');ui();}}drag=null;}}
+ if(drag&&!moved){const q=local(ev),n=pick(q.X,q.Y);if(n){st.sel=n.id;st.tree=isUtil(n.tree)?'UTIL':n.tree;st.msg='';if(!setActive(n))sfx('uiClick');ui();}}drag=null;}}
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('pointerleave',()=>{if(!drag){hover=null;}});
-cv.addEventListener('dblclick',ev=>{const q=local(ev),n=pick(q.X,q.Y);if(n){st.sel=n.id;buyPath(n.id);ui();}else{cam.tyaw=45;cam.tel=35.264;}});
+cv.addEventListener('dblclick',ev=>{const q=local(ev),n=pick(q.X,q.Y);if(n){st.sel=n.id;if(!(n.kind==='cap'&&rankOf(n.id)))buyPath(n.id);ui();}else{cam.tyaw=45;cam.tel=35.264;}});
 function zoomAt(X,Y,z){z=Math.max(.7,Math.min(6,z));const f=toField(X,Y);cam.tz=z;
  // keep the field point under the cursor fixed (solve against the target zoom)
  if(!ALLOW_PAN){cam.tx=cam.ty=0;return;} // zoom about the arena's centre
@@ -1287,7 +1288,7 @@ screen.addEventListener('keydown',ev=>{const n=BY[st.sel];
  if(ev.key==='f'||ev.key==='F'){fitView();return;}
  if(ev.key==='k'||ev.key==='K'){SKY.enabled=!SKY.enabled;if(SKY.enabled&&!skyBuilt)skyDirty=true;return;}if(ev.key==='o'||ev.key==='O'){SKY.overlay=!SKY.overlay;return;}   // backdrop and overlay toggles
  if(ev.key==='+'||ev.key==='='){zoomAt(W/2,H/2,cam.tz*1.25);return;}if(ev.key==='-'){zoomAt(W/2,H/2,cam.tz/1.25);return;}
- if(!n)return;if(ev.key==='Enter'){buyPath(n.id);ui();ev.preventDefault();return;}if(ev.key==='Backspace'||ev.key==='Delete'){refund(n.id);ui();ev.preventDefault();return;}
+ if(!n)return;if(ev.key==='Enter'){if(!setActive(n))buyPath(n.id);ui();ev.preventDefault();return;}if(ev.key==='Backspace'||ev.key==='Delete'){refund(n.id);ui();ev.preventDefault();return;}
  const dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[ev.key];if(!dir)return;ev.preventDefault();let b=null,best=1e9;
  for(const q of NODES){if(q===n||(q.ghost&&q.kind!=='root'))continue;const dx=q.x-n.x,dy=q.y-n.y,along=dx*dir[0]+dy*dir[1];if(along<=0)continue;const s=along+2*Math.abs(dx*dir[1]-dy*dir[0]);if(s<best){best=s;b=q;}}
  if(b){st.sel=b.id;st.tree=isUtil(b.tree)?'UTIL':b.tree;st.msg='';sfx('uiHover');ui();}});
@@ -1315,15 +1316,14 @@ function ui(){const n=BY[st.sel],p=pathTo(n.id),pc=pathCost(p),deps=rankOf(n.id)
  $('insp').innerHTML=`<div class="slot">${esc(n.slot)}</div><h2>${esc(n.name||'?')}</h2><div class="eff">${esc(n.eff)}</div>
   <dl class="kv"><dt>Cost</dt><dd>${n.granted?'GRANTED':costAt(n,0)+' ECHOES'}${n.max>1?' · '+n.max+' RANKS, +2 PER RANK':''}</dd><dt>Rank</dt><dd>${rankOf(n.id)} / ${n.max}</dd><dt>Needs</dt><dd>${esc(reqTxt)}</dd>
   <dt>Path</dt><dd>${p.length?p.length+' NODE'+(p.length>1?'S':'')+' · '+pc+' ECHOES':'OWNED'}</dd><dt>Source</dt><dd><span class="chip ${n.src}">${esc(n.src)}</span></dd>
-  ${isCap?`<dt>Active</dt><dd>${eq?'EQUIPPED':rankOf(n.id)?'OWNED, NOT EQUIPPED':'—'}</dd>`:''}</dl>
+  ${isCap?`<dt>Active</dt><dd>${eq?'ACTIVE':rankOf(n.id)?'OWNED · CLICK TO MAKE ACTIVE':'—'}</dd>`:''}</dl>
   <div class="acts">${p.length&&!n.ghost?`<button class="primary" id="bPath" data-silent="1" ${pc<=echoes()?'':'disabled'}>${p.length>1?'Integrate path':'Integrate'}</button>`:''}
   ${rankOf(n.id)&&n.max>1&&rankOf(n.id)<n.max?`<button id="bRank" data-silent="1">+1 rank · ${costAt(n,rankOf(n.id))}</button>`:''}
-  ${isCap&&rankOf(n.id)&&!eq?`<button id="bEq">Equip</button>`:''}
   ${n.id==='DRF.M'?`<button id="bArm">Preview run start</button>`:''}
   ${rankOf(n.id)&&!n.granted?`<button class="warn" id="bRef" data-silent="1">Refund ${deps.length>1?deps.length+' nodes':''} · ${rv}</button>`:''}</div>
   <div class="msg" role="status">${esc(st.msg)}</div>
-  ${isCap?`<div class="slot">Paired with ${esc(other.name.toUpperCase())}. One capstone active per tree.</div>`:''}`;
- $('bPath')&&($('bPath').onclick=()=>{buyPath(n.id);ui();});$('bRank')&&($('bRank').onclick=()=>{addRank(n.id);ui();});$('bEq')&&($('bEq').onclick=()=>{st.equip[n.tree]=n.id;st.msg='Equipped';ui();});
+  ${isCap?`<div class="slot">Paired with ${esc(other.name.toUpperCase())}. One capstone active per tree; own both and click one to make it active (between runs).</div>`:''}`;
+ $('bPath')&&($('bPath').onclick=()=>{buyPath(n.id);ui();});$('bRank')&&($('bRank').onclick=()=>{addRank(n.id);ui();});
  $('bRef')&&($('bRef').onclick=()=>{refund(n.id);ui();});$('bArm')&&($('bArm').onclick=openArmory);
  $('echo').textContent=echoes();
  const wt=COST.root+2*(COST.t[0]+COST.t[1]+COST.t[2])+COST.merge,uT=COST.uroot+3*(COST.ut.reduce((a,b)=>a+b,0))+COST.umerge;let all=0;for(const q of NODES)if(!q.granted&&!q.ghost)all+=q.cost;
@@ -1342,9 +1342,6 @@ $('budget').addEventListener('input',e=>{st.budget=Math.max(0,+e.target.value||0
 $('refundAll').addEventListener('click',()=>{const v=refundValue([...st.owned.keys()]);for(const id of [...st.owned.keys()])if(!BY[id].granted)st.owned.delete(id);st.equip={};st.msg=`Refunded everything · ${v} Echoes returned`;ui();});
 $('qs').innerHTML=[
  'D43 · Every PLACEHOLDER node (94) waits for per-node feedback: name, effect and numbers. T30 starts after it.',
- 'OVR root cost · design.md (D26d, Nov 7): the OVR root costs much more than other roots. This preview still charges 6, like every root.',
- 'SLC root · design.md (D19 and first run, Nov 7): no free nodes; the first run ends with exactly enough Echoes for the SLC and BMR roots, bought first, then the rest unlocks. This preview grants the SLC root (D24b) and has no first-run gate.',
- 'Capstone switch · design.md (D26b/c, Nov 7): own both capstones, switch only between runs with a toggle on the field. This preview picks the active capstone by itself and has no toggle.',
  'Demo strength · the arena uses smaller damage bonuses than some node texts state (+15% for +20% texts), and a few text-only nodes add +5%. Judge nodes by their text, not the arena.'
 ].map(q=>`<li>${esc(q)}</li>`).join('');
 
