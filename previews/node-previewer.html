@@ -134,7 +134,7 @@ td b{letter-spacing:.08em;text-transform:uppercase;color:var(--text);font-weight
   <section class="notes">
     <div class="note"><h3>The screen</h3>
       <p>The arena in the middle is the game itself: the player, the enemies, the HUD ring and the skill bar are drawn by the game's own art and HUD code (catalog.js, neon-art.js, hud-ring.js), and the NAM, CLR and SLC effects are ported from the game's weapon files. VIT, NVN, NVN costs, SLC charges, cooldowns and the OVR arc follow the owned nodes.</p>
-      <p>Weapons that are off cooldown wait in a queue. One is picked at random; the enemy family it counters (design §11) walks in as a small, weak group, and the weapon fires once the group is in position. SLC carries the player into the group, then the player walks back. DAB and OVR join the queue once their roots are integrated.</p>
+      <p>Weapons that are off cooldown wait in a queue. One is picked at random; the enemy family it counters (design §11) rushes in as a small, weak group, and the weapon fires early enough to land on it. SLC carries the player into the group, and the arena follows the player there: the floor is a window over endless ground. DAB and OVR join the queue once their roots are integrated.</p>
       <p>The sky: a background galaxy turns behind the arena; the node field sits on near-black space; Westerlund 1 (lower right) is placed from its catalogued members, with Wd1-243 drawn as it is now, a white A3 hypergiant (~8,500 K) in its cool phase.</p>
       <p>Nodes are stars: dim points until integrated, then four-pointed and lit in their tree's colour. Lines join them like a star chart. Only the first node of each tree carries a name; hover or select any node for the rest.</p></div>
     <div class="note"><h3>Moving around</h3>
@@ -482,17 +482,19 @@ const SPAWN=ARENA+30;                 // ground units: spawn ring just outside t
 const FAM={shiver:0,scythe:1,rampart:2,lancer:4,vector:5,hierarch:6,torrent:7,monolith:8};
 const EXTRA_PROBES=[{id:6,radius:9,speed:70},{id:7,radius:8,speed:80},{id:8,radius:14,speed:40}];
 // Encounter per weapon, at the game's weapon sizes. cd: preview cooldown (s, not game values). fam: counter families (one per encounter).
-// n: group size; form: cluster | line | ring; hold: standoff distance where the group stops (0 = walks in); at: fire when the lead enemy is this close.
 // SLC (repositioning), DAB and OVR have no counter row in §11: SLC cuts into a Scythe knot, DAB clears a Shiver column, OVR slows a Vector rush for BMR.
+// n: group size; form: cluster | line | ring. Enemies never stop (Tyler, Nov 8): each weapon fires early by tau seconds (its delay to impact:
+// CLR charge, SWP fall, NAM flight + fuse, SLC telegraph) so the effect lands when the group's centre is `at` ground units from the player.
+const ENEMY_SPEED=1.15; // x the game's probe speed (was 0.72)
 const ENC={
- BMR:{cd:2.5,fam:['shiver'],n:4,form:'cluster',spread:40,hold:0,at:300,hp:14},
- CLR:{cd:5,fam:['rampart','monolith'],n:4,form:'cluster',spread:26,hold:255,at:262,hp:10},
- DAB:{cd:9,fam:['shiver'],n:6,form:'line',spread:40,hold:0,at:200,hp:10},
- SLC:{cd:4,fam:['scythe'],n:3,form:'cluster',spread:30,hold:0,at:270,hp:10},
- SWP:{cd:7,fam:['lancer','torrent'],n:5,form:'cluster',spread:60,hold:330,at:337,hp:10},
- NAM:{cd:8,fam:['hierarch'],n:6,form:'cluster',spread:40,hold:225,at:232,hp:10},
- DRN:{cd:9,fam:['scythe','vector'],n:5,form:'ring',spread:0,hold:0,at:300,hp:.8},  // the turning perimeter only brushes each enemy for ~0.1 s
- OVR:{cd:8,fam:['vector'],n:5,form:'ring',spread:0,hold:0,at:330,hp:14}
+ BMR:{cd:2.5,fam:['shiver'],n:4,form:'cluster',spread:40,at:300,tau:0,hp:14},
+ CLR:{cd:5,fam:['rampart','monolith'],n:4,form:'cluster',spread:26,at:230,tau:.9,hp:10},
+ DAB:{cd:9,fam:['shiver'],n:6,form:'line',spread:40,at:200,tau:0,hp:10},
+ SLC:{cd:4,fam:['scythe'],n:3,form:'cluster',spread:30,at:200,tau:.35,hp:10},
+ SWP:{cd:7,fam:['lancer','torrent'],n:5,form:'cluster',spread:60,at:240,tau:.75,hp:10},
+ NAM:{cd:8,fam:['hierarch'],n:6,form:'cluster',spread:40,at:190,tau:2.05,hp:10},
+ DRN:{cd:9,fam:['scythe','vector'],n:5,form:'ring',spread:0,at:300,tau:0,hp:.8},  // the turning perimeter only brushes each enemy for ~0.1 s
+ OVR:{cd:8,fam:['vector'],n:5,form:'ring',spread:0,at:400,tau:0,hp:9}   // Vectors are fast: OVR starts at the rim, one BMR round each
 };
 const cd={};for(const w of WEAPONS)cd[w]=0;
 let enc=null,encGap=.6,lastW='';
@@ -502,7 +504,7 @@ const avail=w=>((w!=='OVR'&&w!=='DAB')||rankOf(w+'.root')>0)&&(w!=='SLC'||P.slc>
 const readyQueue=()=>WEAPONS.filter(w=>avail(w)&&cd[w]<=0);
 function probeDef(type){return GAME.probes.find(p=>p.id===type)||EXTRA_PROBES.find(p=>p.id===type)||GAME.probes[0];}
 function spawnAt(type,x,y,hp,hold){if(enemies.length>=ENEMY_MAX)return null;const def=probeDef(type);
- const e={id:eid++,type,x,y,hp,sp:def.speed*.72*(.95+rnd()*.1),r:def.radius,hit:0,born:0,hold};enemies.push(e);return e;}
+ const e={id:eid++,type,x,y,hp,sp:def.speed*ENEMY_SPEED*(.95+rnd()*.1),r:def.radius,hit:0,born:0,hold};enemies.push(e);return e;}
 function startEncounter(){
  const q=readyQueue();if(!q.length)return;const pool=q.length>1?q.filter(w=>w!==lastW):q,w=pool[Math.floor(rnd()*pool.length)];lastW=w;
  const E=ENC[w],fam=E.fam[Math.floor(rnd()*E.fam.length)],type=FAM[fam],a=rnd()*6.283,ids=[];
@@ -512,7 +514,7 @@ function startEncounter(){
   else if(E.form==='line'){const r=SPAWN+i*E.spread;x=Math.cos(a)*r;y=Math.sin(a)*r;}
   else{const b=i/n*6.283+rnd(),r=i?E.spread*(.55+.45*rnd()):0;x=Math.cos(a)*SPAWN+Math.cos(b)*r;y=Math.sin(a)*SPAWN+Math.sin(b)*r;}
   // NAM: a Hierarch leads its Shivers (§11: NAM aimed at the brain)
-  const e=spawnAt(fam==='hierarch'&&i?FAM.shiver:type,x,y,E.hp,E.hold);if(e)ids.push(e.id);}
+  const e=spawnAt(fam==='hierarch'&&i?FAM.shiver:type,x,y,E.hp,0);if(e)ids.push(e.id);}
  enc={w,ids:new Set(ids),fired:false,t:0};
 }
 function encAlive(){if(!enc)return[];const out=[];for(const e of enemies)if(e.hp>0&&enc.ids.has(e.id))out.push(e);return out;}
@@ -523,8 +525,8 @@ function runEncounter(dt,f){
  const busy=stream||charge||clrHold||slcQueue.length||missiles.length||ovr>0||drn.t>0||drn.hunterT>0||pl.x||pl.y||fxs.some(q=>BUSY_FX.has(q.type));
  if(!enc){if(!busy)encGap-=dt;if(encGap<=0)startEncounter();return;}
  enc.t+=dt;const g=encAlive();
- if(!enc.fired){const E=ENC[enc.w],lead=g.reduce((d,e)=>Math.min(d,Math.hypot(e.x,e.y)),1e9),set=E.hold?g.every(e=>Math.hypot(e.x,e.y)<=E.hold+1):lead<=E.at; // a holding group fires once all of it has stopped
-  if(g.length&&set){cast(enc.w,g,f);enc.fired=true;enc.t=0;}}
+ if(!enc.fired&&g.length){const E=ENC[enc.w],c=centroid(g),sp=g.reduce((a,e)=>a+e.sp,0)/g.length; // fire so the effect lands with the group's centre at E.at
+  if(Math.hypot(c.x,c.y)-sp*E.tau<=E.at){cast(enc.w,g,f,E.tau);enc.fired=true;enc.t=0;}}
  else if(!g.length&&stream&&(enc.w==='BMR'||enc.w==='OVR'))stream=null;
  // the encounter ends when its group is gone (killed, or reached the player); survivors stop holding and walk in
  if(!g.length||enc.t>(enc.fired?5:14)){for(const e of g)e.hold=0;if(drn.t>0)drn.t=Math.min(drn.t,.5);enc=null;encGap=.5+rnd()*.4;}
@@ -532,8 +534,15 @@ function runEncounter(dt,f){
 // SLC charges recharge in series (game: one dashCooldown per charge); the player walks home after an arrival.
 function stepPlayer(dt){
  const max=wp.SLC.charges;if(P.slc<max){P.slcRe-=dt;if(P.slcRe<=0){P.slc++;P.slcRe=P.slc<max?hp.dashCooldown:0;}}else P.slcRe=0;
- if(slcQueue.length||!(pl.x||pl.y))return;if((pl.wait-=dt)>0)return;const d=Math.hypot(pl.x,pl.y),v=Math.min(d,WALK*dt);
- if(d<=v+.01){pl.x=pl.y=0;return;}pl.x-=pl.x/d*v;pl.y-=pl.y/d*v;}
+ // After an SLC arrival the arena follows the player (Tyler, Nov 8): the world slides so the player is back at the floor's centre.
+ // The floor stays put and a world-fixed ground grid scrolls under it, so the arena reads as a window over endless ground.
+ if(slcQueue.length||!(pl.x||pl.y))return;if((pl.wait-=dt)>0)return;const d=Math.hypot(pl.x,pl.y);
+ if(d<1){shiftWorld(-pl.x,-pl.y);return;}const k=Math.min(1,dt*5),v=Math.max(Math.min(d,WALK*dt),d*k);shiftWorld(-pl.x/d*v,-pl.y/d*v);}
+const wo={x:0,y:0}; // accumulated world offset (drives the ground grid)
+function shiftWorld(dx,dy){wo.x+=dx;wo.y+=dy;pl.x+=dx;pl.y+=dy;if(Math.abs(pl.x)<1e-6)pl.x=0;if(Math.abs(pl.y)<1e-6)pl.y=0;
+ for(const L of [enemies,rounds,shards,missiles])for(const o of L){o.x+=dx;o.y+=dy;}
+ for(const f of fxs){f.x+=dx;f.y+=dy;if(f.tx!=null){f.tx+=dx;f.ty+=dy;}}
+ for(const q of slcQueue)if(q.aim){q.aim.x+=dx;q.aim.y+=dy;}for(const h of drn.hunt||[]){h.x+=dx;h.y+=dy;}}
 function nearest(x=0,y=0,max=1e9){let b=null,d=max*max;for(const e of enemies){if(e.hp<=0)continue;const q=(e.x-x)**2+(e.y-y)**2;if(q<d&&Math.hypot(e.x,e.y)<ARENA+8){d=q;b=e;}}return b;}
 function hit(e,d){if(!e||e.hp<=0)return;if(e.mark>0)d*=1.15;if(wp.DRN.cage&&drn.t>0&&insidePoly(e.x,e.y,dronePts()))d*=1.25;
  if(ovr>0&&wp.OVR.stasis){ovrHeld.set(e,(ovrHeld.get(e)||0)+d);e.hit=.08;return;} // Stasis Release: damage is held until OVR ends
@@ -572,8 +581,10 @@ function cone(a,reach,half,d,carry,col){ // CLR: energy falls by (1-carry) per e
 function rupture(x,y,d,depth,col){const near=[];for(const e of enemies)if(e.hp>0&&(e.x-x)**2+(e.y-y)**2<(70*DK)**2)near.push(e);fx('blast',x,y,70*DK,col,{life:.3});
  for(const e of near){hit(e,d);if(e.hp<=0&&depth>1)rupture(e.x,e.y,d,depth-1,col);}}
 // Fire weapon w at its encounter group g. Without NVN for the enhanced form, the base form fires (design §6: base weapons still counter).
-function cast(w,g,fxT){
- wp=WP();const t=g.length?centroid(g):{x:1,y:0};
+// Where enemy e will be after tau seconds of walking straight at the player (enemies run at the centre).
+const ahead=(e,tau)=>{const d=Math.hypot(e.x,e.y)||1,k=Math.max(.05,1-e.sp*tau/d);return{x:e.x*k,y:e.y*k};};
+function cast(w,g,fxT,tau=0){
+ wp=WP();const t=g.length?centroid(g.map(e=>ahead(e,tau))):{x:1,y:0};
  let enh=enhanced(w);const cost=weaponCost(w);if(enh&&cost){if(P.nvn<cost)enh=false;else P.nvn-=cost;}
  const m=(1+(fxT.dmg[w]||0))*(enh?1.25:1),col=enh?'#c8a6ff':'#41e6ff',X=wp[w];
  if(w==='BMR'){stream={t:4,acc:0,m,heat:0,rail:0};}
@@ -581,7 +592,7 @@ function cast(w,g,fxT){
  else if(w==='SLC'){P.slc=Math.max(0,P.slc-1);if(!P.slcRe)P.slcRe=hp.dashCooldown;for(let i=0;i<Math.min(X.charges,P.slc+1);i++)slcQueue.push({t:.35+i*.35,m,col,aim:i?null:{x:t.x,y:t.y}});}
  else if(w==='SWP'){const tx=t.x,ty=t.y,ang=Math.atan2(ty,tx);for(let i=0;i<X.n&&missiles.length<MISSILE_MAX;i++){let x,y;
    if(X.creep){const u=i/(X.n-1)-.5;x=tx+Math.cos(ang)*u*X.foot*2;y=ty+Math.sin(ang)*u*X.foot*2;}
-   else if(i<g.length){x=g[i].x+(rnd()-.5)*4;y=g[i].y+(rnd()-.5)*4;}   // one missile on each target, the rest scatter across the footprint
+   else if(i<g.length){const q=ahead(g[i],.75+i*.025);x=q.x+(rnd()-.5)*4;y=q.y+(rnd()-.5)*4;}   // one missile on each target, the rest scatter across the footprint
    else{const a=rnd()*6.283,r=(X.tight?.75:1)*X.foot*.25+X.foot*.75*(X.tight?rnd()**1.6:Math.sqrt(rnd()));x=tx+Math.cos(a)*r;y=ty+Math.sin(a)*r;}
    missiles.push({x,y,t:0,due:.75+(X.creep?i*1.2/X.n:i*.025),r:X.blast,m:m*X.dmg,col});}}
  else if(w==='NAM'){fx('namFly',pl.x,pl.y,X.r,col,{tx:t.x,ty:t.y,life:GAME.abilities.nab.flight,m:m*X.dmg,enh:X.pull,X});}
@@ -730,6 +741,10 @@ function drawArena(time){
  ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,D,0,6.283);ctx.fill();
  ctx.lineWidth=1/s;ctx.strokeStyle='rgba(65,230,255,.08)';for(const r of [HI,(RO+ARENA)/2,ARENA])ctx.beginPath(),ctx.arc(0,0,r,0,6.283),ctx.stroke();
  ctx.strokeStyle='rgba(65,230,255,.04)';ctx.beginPath();for(let k=0;k<24;k++){const a=k/24*6.283;ctx.moveTo(Math.cos(a)*24,Math.sin(a)*24);ctx.lineTo(Math.cos(a)*ARENA,Math.sin(a)*ARENA);}ctx.stroke();
+ // world-fixed ground grid: small crosses every 64 units, offset by the world shift, fading toward the rim
+ {const G=64,ox=((wo.x%G)+G)%G,oy=((wo.y%G)+G)%G,c=4;ctx.save();ctx.beginPath();ctx.arc(0,0,ARENA,0,6.283);ctx.clip();
+  const gg=ctx.createRadialGradient(0,0,0,0,0,ARENA);gg.addColorStop(0,'rgba(140,200,220,.18)');gg.addColorStop(1,'rgba(140,200,220,0)');ctx.strokeStyle=gg;ctx.lineWidth=1/s;ctx.beginPath();
+  for(let x=-ARENA-G+ox;x<=ARENA+G;x+=G)for(let y=-ARENA-G+oy;y<=ARENA+G;y+=G){ctx.moveTo(x-c,y);ctx.lineTo(x+c,y);ctx.moveTo(x,y-c);ctx.lineTo(x,y+c);}ctx.stroke();ctx.restore();}
  // the outer square's circle: its corners touch it at every angle (half-diagonal = RO)
  ctx.strokeStyle='rgba(65,230,255,.17)';ctx.lineWidth=1/s;ctx.beginPath();ctx.arc(0,0,RO,0,6.283);ctx.stroke();
  ctx.save();ctx.rotate(tt*.00012);ctx.strokeStyle='rgba(65,230,255,.30)';ctx.lineWidth=1.2/s;ctx.strokeRect(-HO,-HO,HO*2,HO*2);
