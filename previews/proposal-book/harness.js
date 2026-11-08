@@ -141,10 +141,10 @@ PB.Swarm = class {
   nearest(x, y, r = 1e9) { let b = -1, bd = r * r; for (let i = 0; i < this.n; i++) { if (!this.alive[i]) continue; const d = (this.x[i] - x) ** 2 + (this.y[i] - y) ** 2; if (d < bd) { bd = d; b = i } } return b }
   /** draw up to cap sprites (stride cull), back to front by iso depth bucket */
   draw(ctx, cam, opt = {}) {
-    const cap = opt.cap || 2000, px = opt.px || Math.max(5, Math.round(10 * cam.k)), stride = Math.max(1, Math.ceil(this.count / cap));
-    let k = 0, drawn = 0;
+    const cap = opt.cap || 2000, px = opt.px || Math.max(5, Math.round(10 * cam.k)), stride = Math.max(1, Math.ceil(this.n / cap)); // stable subset: index-based, so kills never reshuffle which sprites draw
+    let drawn = 0;
     for (let i = 0; i < this.n; i++) {
-      if (!this.alive[i]) continue; if ((k++ % stride) !== 0) continue;
+      if (!this.alive[i] || i % stride) continue;
       const s = PB.iso(cam, this.x[i], this.y[i], 3), sp = PB.probe(PB.FAMILIES[this.fam[i]], this.rank[i], 14);
       ctx.drawImage(sp, s[0] - px, s[1] - px * 1.2, px * 2, px * 2); drawn++;
     }
