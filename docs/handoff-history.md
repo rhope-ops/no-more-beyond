@@ -405,3 +405,10 @@ Waiting on Tyler: T31 approval; D28 (difficulty), D29 (NAM fuel, T37), D42 (DRN 
 Half-done: T30a (node field data/saves) delegated to nmb-worker on `cc/t30a-field-data`; review it with `.claude/skills/review-merge/SKILL.md` (also run the hardening fixtures; check.py does not run them).
 No CLAUDE row is ready: T22 waits on T21, T32 on the opening cinematic. T07 is a merge/review of a GPT branch (orchestrator work, not a worker row); Tyler to confirm.
 Waiting on Tyler: D29 (NAM fuel, T37/T41), D28 amount after the T38 playtest of v58, D30–D41, D26b–g; which session owns the queue.
+
+### 2026-11-08 (moved from Current task by claude.ai at v62)
+**2026-11-08 (Claude Code):** v59 deployed (artifact version 27): NVN drop on every ordinary kill (D29), start 0 NVN (T51), DRN OVR fix (T50). Tyler answered 41 questions (design.md "[APPROVED — Tyler, Nov 7]" lines; master-plan T50–T53).
+Waiting on Tyler: v59 playtest (T33/T38: D28 HP 1.76, NAM ≈ 150 kills early); D43 per-node feedback on Node Previewer v7 (94 PLACEHOLDER nodes), which blocks T30 (T30a on `cc/t30a-field-data` must be rebuilt on the approved nodes; T30a + T30b deploy together).
+Next ready: T07 (CLAUDE: merge main into `gpt/T07-atlas-mipmaps`, checks + bench pairs, merge if PASS); then WORKER rows T40 (SLC arrival), T42 (CLR), T43 (BMR fan), T44 (SWP counters), T45 (aim controls), one worker at a time.
+Flag: D26f ×1.0 puts the first capstone at ~6 runs vs the D27 target 8–12; settle at the T30a rebuild.
+Music (claude.ai, Nov 8): Redshift, Accretion, Lightcone removed. Drafts on the Music Desk, none in a rotation: r2 of Magnetar, Roche Limit, Parallax, Penumbra, Barycenter; r1+r2 A/B of Quasar, Syzygy, Ergosphere (`tools/music/claude_fusion.py`). Syzygy = Tyler's favourite, likely boss music (why it works: docs/music/claude-tracks.md). Waiting on his Desk notes.
