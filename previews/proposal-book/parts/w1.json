@@ -1,0 +1,294 @@
+{
+ "id": "w1",
+ "section": "weapons",
+ "groups": [
+  {
+   "key": "BMR",
+   "title": "BMR · BLOCK MATERIEL RIFLE",
+   "doc": "Fast aimed rounds: 32 damage, 1 pierce, cycle 0.085 s at base. Tight fan of 0.3 rad: extra rounds share and overlap that arc, and only a milestone widens it. Pierce, range, projectile count and attack speed grow with upgrades. NVN is never required; permanent NVN enhancement adds damage and a percent of armor penetration. Firing slows movement.",
+   "proposals": [
+    {
+     "rank": 1,
+     "tag": "TYLER PICK",
+     "name": "NEEDLE RAIL",
+     "stage": "w1-bmr-5",
+     "rationale": "Tyler's pick, refined. It starts with Slug Stream's firing look: a short bright slug on a thin streak that leaves the front of the player, outside the silhouette. Nothing sticks out behind the player. The afterimage is gone (it is saved for Postcognition). Each rank step then grows the needle until Mythic looks like Lance Etch.",
+     "why_rank": "Tyler chose this line. It keeps the clean slug start, and the rank path ends on the look Tyler imagined for max rank and Legendary.",
+     "specs": {
+      "charge_fire": "Rounds start 12 u in front of the player, outside the silhouette. Small muzzle stamp. No trail, ring or line behind the barrel.",
+      "travel": "Rank 1: 16 u slug (2.4 px round cap), 70 u streak. Rank 10: 40 u needle, 160 u streak. Legendary: 90 u filament, 300 u streak. Mythic: 130 u lance filament, 420 u streak, the Lance Etch look.",
+      "impact": "Diamond node on each pierced enemy at Rank 1 and 10. X scar at Legendary and Mythic, as on Lance Etch.",
+      "kill": "Three shards and a break ring.",
+      "ranks": "Escalation is the length of the filament: it grows each step from slug to lance. The ground afterimage is toned way down: none at Rank 1, 0.1 s at Rank 10, 0.18 s at Legendary, 0.28 s at Mythic (Lance Etch holds 0.8 s). Real values come from the Card Editor.",
+      "legendary": "Second line layer: twin side lines. Purple NVN thread in the filament. Brief faint ground etch (0.18 s).",
+      "mythic": "Omni core in the lance head and omni scars. Ground etch 0.28 s."
+     },
+     "cost": {
+      "particle_cap": 180,
+      "draw_passes": 4,
+      "cached_layers": 1,
+      "swarm_2000": "Same lane as Needle Rail. Echo rounds add a dim second set of thin lines. Measured on a loaded machine; numbers read high, compare only.",
+      "est_ms": 2.3
+     },
+     "risks": "The brief ground etch is the only trace left behind. Remove it if it still reads as an afterimage.",
+     "matrix": {
+      "shape": "needle",
+      "verb": "pierce",
+      "color": "sys, NVN thread when enhanced, omni core at Mythic",
+      "audio": "Dry crack at Rank 1 that thins to a high zip. Soft scrape under the lance at Mythic."
+     }
+    },
+    {
+     "rank": 2,
+     "tag": "NEW",
+     "name": "NEEDLE RAIL + POSTCOGNITION",
+     "stage": "w1-bmr-6",
+     "rationale": "Postcognition (BMR Legendary card: a quantum-isolated BMR fires repeated rounds after 0.33 s, GAME.paths.postcognitionDelay = .33) on top of the refined Needle Rail. Tyler wrote \"precognition\"; the assumption here is that he means Postcognition, because that card replays shots (precognition is a draft-rarity card). The echo shows only at Legendary and Mythic, as the card is Legendary. Echoes use the Lance Etch afterimage look.",
+     "why_rank": "Shows the saved Lance Etch afterimage doing its job: a replay that reads as a memory, not as a second weapon.",
+     "specs": {
+      "charge_fire": "Same as the refined Needle Rail. Each shot is recorded with its aim.",
+      "travel": "After 0.33 s each recorded shot replays in the same direction as an afterimage: thin dim filament (up to 260 u) with a purple NVN core, fired from the same muzzle as the original by one shadow BMR drawn on top of the real one.",
+      "impact": "Echo hits leave an X scar. Echo damage is shown as 60% of the original (placeholder; the card owns the value).",
+      "kill": "Three shards and a break ring, same as the base.",
+      "ranks": "Rank 1 and Rank 10 show the base weapon without echoes. Echoes start at Legendary. Real values come from the Card Editor.",
+      "legendary": "Echoes appear 0.33 s behind the original, with a ground etch that lingers 0.8 s.",
+      "mythic": "Echoes stay the same, and the base weapon adds omni cores."
+     },
+     "cost": {
+      "particle_cap": 180,
+      "draw_passes": 4,
+      "cached_layers": 1,
+      "swarm_2000": "Same lane as Needle Rail. Echo rounds add a dim second set of thin lines. Measured on a loaded machine; numbers read high, compare only.",
+      "est_ms": 3.0
+     },
+     "risks": "Echo rounds double the live round count at high fan. They use the same 420-round pool and the 180 particle cap. Echoes and Mythic lance both use long lines, so the lane may get dense.",
+     "matrix": {
+      "shape": "needle",
+      "verb": "pierce",
+      "color": "sys, NVN echo core, omni core at Mythic",
+      "audio": "Each crack is followed 0.33 s later by a softer, lower copy with a faint reverse swell."
+     }
+    },
+    {
+     "rank": 3,
+     "tag": "NEW",
+     "name": "SLUG STREAM + POSTCOGNITION",
+     "stage": "w1-bmr-7",
+     "rationale": "Postcognition (BMR Legendary card: a quantum-isolated BMR fires repeated rounds after 0.33 s, GAME.paths.postcognitionDelay = .33) on top of Slug Stream. Tyler wrote \"precognition\"; the assumption here is that he means Postcognition, because that card replays shots (precognition is a draft-rarity card). The echo shows only at Legendary and Mythic, as the card is Legendary. Echoes use the Lance Etch afterimage look.",
+     "why_rank": "Shows the saved Lance Etch afterimage doing its job: a replay that reads as a memory, not as a second weapon.",
+     "specs": {
+      "charge_fire": "Same as Slug Stream. Each shot is recorded with its aim.",
+      "travel": "After 0.33 s each recorded shot replays in the same direction as an afterimage: thin dim filament (up to 260 u) with a purple NVN core, fired from the same muzzle as the original by one shadow BMR drawn on top of the real one.",
+      "impact": "Echo hits leave an X scar. Echo damage is shown as 60% of the original (placeholder; the card owns the value).",
+      "kill": "Three shards and a break ring, same as the base.",
+      "ranks": "Rank 1 and Rank 10 show the base weapon without echoes. Echoes start at Legendary. Real values come from the Card Editor.",
+      "legendary": "Echoes appear 0.33 s behind the original, with a ground etch that lingers 0.8 s.",
+      "mythic": "Echoes stay the same, and the base weapon adds omni cores."
+     },
+     "cost": {
+      "particle_cap": 180,
+      "draw_passes": 4,
+      "cached_layers": 1,
+      "swarm_2000": "Same lane as Needle Rail. Echo rounds add a dim second set of thin lines. Measured on a loaded machine; numbers read high, compare only.",
+      "est_ms": 3.2
+     },
+     "risks": "Echo rounds double the live round count at high fan. They use the same 420-round pool and the 180 particle cap. Slug rounds stay short, so the echoes are easy to tell from the originals.",
+     "matrix": {
+      "shape": "slug",
+      "verb": "stream",
+      "color": "sys, NVN echo core, omni core at Mythic",
+      "audio": "Each crack is followed 0.33 s later by a softer, lower copy with a faint reverse swell."
+     }
+    },
+    {
+     "rank": 4,
+     "name": "SLUG STREAM",
+     "stage": "w1-bmr-1",
+     "rationale": "Keeps the current language: compact cyan slugs with a short bright body and one long dim streak. It reads as a fast, heavy rifle round and it needs the fewest new shapes.",
+     "why_rank": "Best fit with the BUILT look and the cheapest to port. The streak is the only trail, so a 9-round fan still reads as nine clean lines inside a swarm.",
+     "specs": {
+      "charge_fire": "Barrel flash: a cyan stamp at the muzzle that decays in 0.1 s, plus a short flick. No charge. The player keeps a firing pose.",
+      "travel": "Slug body 16 u long, 3 px round cap, over a 70 u dim streak (1 px). Streak grows with rank. The fan stays 0.3 rad wide: extra rounds overlap inside it.",
+      "impact": "Small chevron tick on the enemy, pointing along the round, plus two forward sparks. One mark per pierced enemy, so pierce reads as a row of ticks.",
+      "kill": "Enemy breaks into 3 cyan shards and a short break ring with four tick marks. No fill, no flash.",
+      "ranks": "Rank 1: one slug, pierce 1. Rank 10: 5-round fan, pierce 6, longer streak, faster cadence. Placeholder counts for the mockup only (rank 10: 5 rounds, pierce 6; Legendary 7, pierce 8; Mythic 9, pierce 10). Real values come from the Card Editor.",
+      "legendary": "Adds a second line layer: two thin twin streaks at +/-3.5 u beside each slug. NVN-enhanced rounds get a purple core thread (armor penetration).",
+      "mythic": "Adds an omni-white core on every slug and omni impact ticks. The purple thread stays."
+     },
+     "cost": {
+      "particle_cap": 180,
+      "draw_passes": 4,
+      "cached_layers": 0,
+      "swarm_2000": "Nine thin streaks plus ticks. Each pierced enemy gets one 8 px mark; the lane stays readable at 2,000 enemies. Measured on a machine at load 17 to 20 on 4 cores, so numbers read high; use them to compare.",
+      "est_ms": 2.5
+     },
+     "risks": "Dense 9-round fans merge into a cyan wedge at Mythic. Twin layer may need a cap on how many streaks are drawn (cull the outer rounds).",
+     "matrix": {
+      "shape": "slug",
+      "verb": "stream",
+      "color": "sys, NVN thread when enhanced, omni core at Mythic",
+      "audio": "Sharp crack per round, unpitched thud on impact. Pitch rises a little by rank."
+     },
+     "tag": "ORIGINAL"
+    },
+    {
+     "rank": 5,
+     "name": "NEEDLE RAIL (ORIGINAL)",
+     "stage": "w1-bmr-2",
+     "rationale": "Rounds are hair-thin needles. Each pierced enemy lights a node on a rail line that stays on the ground for 0.25 s, so pierce depth is drawn as a line you can read.",
+     "why_rank": "It shows pierce better than any other option, which matters most once pierce grows. It is thinner than the BUILT look, so it needs a visibility check in a swarm.",
+     "specs": {
+      "charge_fire": "Muzzle flick of one thin line along the barrel and a small stamp. No charge.",
+      "travel": "Needle 36 u long, 1.4 px, with a 120 u dim trail. When the round ends, the full path stays as a ground rail for 0.25 s.",
+      "impact": "Diamond node on each pierced enemy. The rail passes through the nodes like a thread through beads.",
+      "kill": "Three shards and a break ring. The rail line brightens once for the killed enemy.",
+      "ranks": "Rank 1: one needle, one node. Rank 10: 5 needles, rails overlap into a lattice, up to 6 nodes per rail. Placeholder counts for the mockup only (rank 10: 5 rounds, pierce 6; Legendary 7, pierce 8; Mythic 9, pierce 10). Real values come from the Card Editor.",
+      "legendary": "Second line layer: twin side lines on each needle. Purple NVN thread inside the needle.",
+      "mythic": "Omni core on the needle and omni nodes. The rail flashes omni once at the last node."
+     },
+     "cost": {
+      "particle_cap": 180,
+      "draw_passes": 4,
+      "cached_layers": 1,
+      "swarm_2000": "Rails read as thin cyan filaments through the swarm. Nodes are the only marks, so noise stays low. Measured on a machine at load 17 to 20 on 4 cores, so numbers read high; use them to compare.",
+      "est_ms": 2.0
+     },
+     "risks": "Thin lines can lose to a dense swarm at small zoom. Rails add a 110-segment pool that must stay capped.",
+     "matrix": {
+      "shape": "needle",
+      "verb": "pierce",
+      "color": "sys, NVN thread when enhanced, omni core at Mythic",
+      "audio": "High thin zip, soft tick per node (rate-limited to 12 per second)."
+     },
+     "tag": "ORIGINAL"
+    },
+    {
+     "rank": 6,
+     "name": "LANCE ETCH",
+     "stage": "w1-bmr-4",
+     "rationale": "Each round is a bright head on a long filament. The whole path is etched into the ground for 0.8 s, so a sustained burst draws a glowing hatch on the field.",
+     "why_rank": "Strongest sense of sustained fire, but the ground etch can fight the terrain read and the swarm. Last because it adds the most visual noise.",
+     "specs": {
+      "charge_fire": "Muzzle stamp and a thin filament that starts at the barrel.",
+      "travel": "130 u bright filament (1.6 px) with a 420 u dim trail. At the end of the round the full path stays on the ground for 0.8 s.",
+      "impact": "Small X scar on each enemy hit.",
+      "kill": "Three shards and a break ring.",
+      "ranks": "Rank 1: one lance. Rank 10: 5-round fan, the hatch overlaps. Placeholder counts for the mockup only (rank 10: 5 rounds, pierce 6; Legendary 7, pierce 8; Mythic 9, pierce 10). Real values come from the Card Editor.",
+      "legendary": "Second line layer: twin side lines. Purple NVN thread inside the filament.",
+      "mythic": "Omni core in the filament head; omni scars."
+     },
+     "cost": {
+      "particle_cap": 180,
+      "draw_passes": 4,
+      "cached_layers": 1,
+      "swarm_2000": "Etched lines pile up behind the swarm. They read as a lane, but they lower contrast on the ground. Measured on a machine at load 17 to 20 on 4 cores, so numbers read high; use them to compare.",
+      "est_ms": 3.0
+     },
+     "risks": "Ground etch must stay dimmer than terrain seams. Needs a hard cap on etch segments (110 here).",
+     "matrix": {
+      "shape": "filament",
+      "verb": "etch",
+      "color": "sys, NVN thread when enhanced, omni core at Mythic",
+      "audio": "Soft sizzle with each crack; a faint scrape as the etch fades."
+     },
+     "tag": "ORIGINAL"
+    }
+   ]
+  }
+ ],
+ "open": [],
+ "archive": [
+  {
+   "kind": "saved",
+   "name": "TICK RING (FROM CHEVRON RATCHET)",
+   "stage": "w1-bmr-tick",
+   "for": "OPEN EFFECT: CANDIDATE BOSS COOLDOWN OR DURATION INDICATOR",
+   "rationale": "A 12-tick ring around the character. It ticked once per shot on Chevron Ratchet. Tyler wants to keep it as an open effect. Here it fills tick by tick as a cooldown, then drains as a duration.",
+   "note": "[OPEN] Not assigned to any boss or weapon. Chevron Ratchet itself is removed from BMR.",
+   "specs": {
+    "look": "12 ticks on an iso ellipse, 1.4 px cyan. Lit ticks reach out 3 u further. The newest tick is omni white.",
+    "use": "Cooldown fills clockwise over 6 s in the mockup; duration drains the same way."
+   }
+  },
+  {
+   "kind": "saved",
+   "name": "LANCE ETCH AFTERIMAGE",
+   "stage": "w1-bmr-4",
+   "for": "POSTCOGNITION",
+   "rationale": "Lance Etch's long dim filament and 0.8 s ground etch read as a memory of the shot. It is the look used for the Postcognition echo.",
+   "note": "Shown here as the full original Lance Etch. The Postcognition stages reuse the afterimage.",
+   "specs": {
+    "look": "130 u bright filament, 420 u dim trail, path etched on the ground for 0.8 s, X scars.",
+    "use": "Postcognition echo rounds, 0.33 s after the original shot."
+   }
+  },
+  {
+   "kind": "archived",
+   "name": "SEAM BLINK",
+   "stage": "w1-slc-1",
+   "for": "SLC",
+   "rationale": "A hairline seam cuts the ground from start to destination. The seam lips open and close in 0.22 s. At the arrival, rings and radial cracks reach the blast edge together with the push.",
+   "note": "Round 1; replaced by the round-2 hybrids",
+   "specs": {
+    "charge_fire": "Aiming: a dashed seam with two edge lines (the narrow route), a dashed 85 u arrival ring and a faint phantom figure at the destination. Release: the seam goes solid.",
+    "travel": "Instant. A 1 to 4 px seam flashes from A to B and its lips open and close. A fading phantom stays at A for 0.4 s.",
+    "impact": "Ring front reaches 93 u (85 + body) in 0.25 s with the push. Radial cracks grow to the edge. A cyan stamp flashes at B.",
+    "kill": "Enemies pushed to the edge that die break into shards and a break ring on the edge. Enemies on the route break as the seam passes.",
+    "ranks": "Rank 1: one ring, 6 cracks. Rank 10: two rings, 12 cracks. Edge 93 u at every rank; only line density grows.",
+    "legendary": "Adds a hex facet edge (two hex lines) and a purple NVN intake ring. Four rings, 16 cracks.",
+    "mythic": "Adds an omni lead ring and an omni flash at B. Five rings, 24 cracks."
+   }
+  },
+  {
+   "kind": "archived",
+   "name": "RING RIPPLE",
+   "stage": "w1-slc-3",
+   "for": "SLC",
+   "rationale": "No hard seam. The route is a chain of seven small rings that light from A to B. A ring collapses at A, and concentric ripples roll out from B to the blast edge.",
+   "note": "Round 1; replaced by the round-2 hybrids",
+   "specs": {
+    "charge_fire": "Aiming: seven small ring marks along the route, a dashed 85 u ring and a dashed inner ring that breathes.",
+    "travel": "A ring at A collapses in 0.18 s. The seven route rings light in order from A to B, then expand and fade.",
+    "impact": "A thick lead ring reaches 93 u in 0.25 s. Thin ripples follow with 0.045 s delay each.",
+    "kill": "Shards and a break ring at the edge for enemies killed by the push.",
+    "ranks": "Rank 1: lead ring and 1 ripple. Rank 10: 3 ripples. Edge 93 u at every rank.",
+    "legendary": "Adds a dashed second ripple set and a purple NVN intake ring. 5 ripples.",
+    "mythic": "Adds an omni lead ring and omni flash. 6 ripples."
+   }
+  },
+  {
+   "kind": "archived",
+   "name": "FOLD SHEAR",
+   "stage": "w1-slc-2",
+   "for": "SLC",
+   "rationale": "The route is a creased ribbon. On release it folds shut onto B in 0.2 s, then unfolds as a zigzag star that pushes enemies to the edge.",
+   "note": "Round 1; replaced by the round-2 hybrids",
+   "specs": {
+    "charge_fire": "Aiming: a creased ribbon (two edges and 12 crease lines) along the route, a dashed 85 u ring and a phantom figure at B.",
+    "travel": "The crease lines slide toward B while the ribbon narrows. A 2.5 px seam flashes once.",
+    "impact": "A zigzag ring (alternate radius 93 u and 67 u) unfolds to the edge in 0.25 s with spokes.",
+    "kill": "Shards and a break ring on the zigzag edge.",
+    "ranks": "Rank 1: 6 folds. Rank 10: 12 folds and an inner zigzag. Edge 93 u.",
+    "legendary": "Adds an outer second zigzag layer. 16 folds, purple NVN intake ring.",
+    "mythic": "Adds an omni zigzag and omni flash. 24 folds."
+   }
+  },
+  {
+   "kind": "archived",
+   "name": "PRISM SHATTER",
+   "stage": "w1-slc-4",
+   "for": "SLC",
+   "rationale": "The figure shatters into shards that fly to B and rebuild there. The arrival is a crown of crystal shards that fly to the edge and break.",
+   "note": "Round 1; replaced by the round-2 hybrids",
+   "specs": {
+    "charge_fire": "Aiming: a dashed route, a dashed hex ring (85 u) and a phantom figure at B.",
+    "travel": "Ten triangle shards fly from A to B in 0.22 s with spread that closes. A phantom stays at A for 0.35 s.",
+    "impact": "8 to 40 shards fly from B to the 93 u edge in 0.25 s, then break into fragments (shared particle budget).",
+    "kill": "Shards plus a break ring on the edge; fragments use the same 180 particle pool.",
+    "ranks": "Rank 1: 8 shards. Rank 10: 16 shards and a hex edge. Edge 93 u.",
+    "legendary": "28 shards (half shown), purple NVN shards on alternate slots.",
+    "mythic": "40 shards, omni shards every third slot."
+   }
+  }
+ ]
+}

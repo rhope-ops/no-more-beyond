@@ -1,0 +1,307 @@
+{
+ "id": "w2",
+ "section": "weapons",
+ "groups": [
+  {
+   "key": "SWP",
+   "title": "SWP, backpack micro-missile artillery",
+   "doc": "SWP fires 16 missiles per salvo, 60 base damage each, blast radius 12 (conventional) or 18 (NVN-enhanced, 25 NVN, double damage). The player sets a fixed centre (range 600), then drags a footprint radius of 45 to 180 and confirms with LMB. Missiles leave the backpack, go offscreen, then return and hit in 1 s of world simulation time. Spreading the payload thins damage density; resizing changes neither count nor cost. Passive counter-missiles launch upward and resolve offscreen with no explosion (hostile hexes go amber 0.2 s, bright green 0.2 s, faint green). Visuals only: the proposals below change no number.",
+   "proposals": [
+    {
+     "rank": 1,
+     "name": "PLUMB COLUMNS",
+     "stage": "w2-swp-2",
+     "rationale": "Missiles fall as long vertical needles of light. At impact a cyan column stabs into the ground and collapses, and an etched ring with four ticks stays for 1.5 s as a footprint record.",
+     "why_rank": "Tyler's pick for SWP's regular missiles (Nov 8). Strong vertical read from any angle, and the etched ring leaves a short record of where damage landed.",
+     "specs": {
+      "charge_fire": "Aim: same dashed outlines and drag ring. Fire: ripple ring only, then 16 tall streaks climb with long tails (0.45 of the fall).",
+      "travel": "Each missile returns plumb, with no slant, as a column up to 700 units tall. Columns shorten as they near the ground.",
+      "impact": "A column of pale light (170 units) stabs down and collapses in 0.4 s. An etched ring (1.4 x blast radius) with four outward ticks holds for 1.5 s.",
+      "kill": "Killed enemies lift as one thin vertical line (0.7 s, no gravity) that fades. Column plus lift lines are the only vertical forms, so kills read as light leaving the field.",
+      "ranks": "Rank 1: thin columns, one ring. Ranks 2 to 10: tails lengthen, ring gets 4 ticks, NVN payload makes ring and halo purple.",
+      "legendary": "Inner etched ring at 55 % radius, and a diamond head on each column.",
+      "mythic": "Omni outer ring expanding after the column, omni-white column cores."
+     },
+     "cost": {
+      "particle_cap": 180,
+      "draw_passes": 4,
+      "cached_layers": 2,
+      "swarm_2000": "Tall columns stack and read as a comb of light; use a short tail when the footprint is 180.",
+      "est_ms": 1.4
+     },
+     "risks": "Sixteen tall lines in 0.45 s may flash a large screen area. Keep tails short or lower the column height at Mythic if it fails the 3 Hz area rule.",
+     "matrix": {
+      "shape": "column",
+      "verb": "pierce",
+      "color": "sys; nvn payload",
+      "audio": "launch ripple, rolling impacts"
+     },
+     "tag": "TYLER PICK"
+    },
+    {
+     "rank": 2,
+     "name": "TRACER RAIN",
+     "stage": "w2-swp-1",
+     "rationale": "Keep the reserved language: thin cyan tracer streaks climb from the backpack, leave the screen, then fall in a slanted rain. Each strike is a fast ground ring at the true blast size (12 conventional, 18 NVN). The footprint stays the star of the shot: dashed min and max outlines, fixed centre cross, and a drag ring.",
+     "why_rank": "Closest to the current game and to the approved SWP row. Reads in a 2,000-enemy swarm because 16 streaks are the only vertical lines on screen and the rings show the exact blast size, so players can judge footprint density.",
+     "specs": {
+      "charge_fire": "Aim: dashed outlines at radius 45 and 180, drag ring grows from the minimum, 16 small site crosses appear on LMB. Fire: a launch ripple ring on the ground at the player, 16 streaks climb in 0.4 s staggered over 0.45 s. Shots stay in simulation time.",
+      "travel": "Streaks leave the top edge, then each re-enters as a slanted 1.2 px line with a short tail, 1.0 s from edge to ground. Slant is the same for all, so the rain reads as one volley.",
+      "impact": "A cyan ring grows to the blast radius in 0.26 s while a pale cross flashes and a small halo stamp fades. The ring is purple when the NVN payload is on.",
+      "kill": "Each enemy inside the blast breaks into two short cyan flecks that rise and fall (pooled, 180 max). No other effect marks the kill, so the swarm stays readable.",
+      "ranks": "Rank 1: one thin streak, cyan rings. Ranks 2 to 10: trail widens, a second parallel line appears from rank 6, NVN payload turns head and ring purple at radius 18. Footprint is the player's choice and is shown at 60 and 115.",
+      "legendary": "A second ring wave at 1.7 x blast radius, a faint 4-point scar diamond at each site, and a third trail line. Crisp structure only; no gold.",
+      "mythic": "Omni-white impact cores, a third ring wave at 2.6 x blast radius and a three-line trail. The footprint is drawn at the 180 maximum."
+     },
+     "cost": {
+      "particle_cap": 180,
+      "draw_passes": 4,
+      "cached_layers": 2,
+      "swarm_2000": "Sixteen thin streaks and sixteen rings never merge into the swarm; flecks cap at 180.",
+      "est_ms": 2.2
+     },
+     "risks": "Rings are small at radius 12 (about 10 px). The purple payload ring must stay legible against purple-rimmed enemies; cap check at 2,000 is still open.",
+     "matrix": {
+      "shape": "tracer",
+      "verb": "descend",
+      "color": "sys; nvn payload",
+      "audio": "launch ripple, rolling impacts"
+     },
+     "tag": "ORIGINAL"
+    },
+    {
+     "rank": 3,
+     "name": "ARC LATTICE",
+     "stage": "w2-swp-3",
+     "rationale": "Missiles return on curved ballistic arcs from every side of the footprint. After each impact a thin cyan line stitches it to the previous one, so the 16 strikes draw a web over the footprint.",
+     "why_rank": "Makes the footprint and its density visible as a pattern, which helps players learn to size it. Ranked third because arcs from all directions are busier than a single slant and read less like artillery.",
+     "specs": {
+      "charge_fire": "Aim: dashed outlines and drag ring. Fire: launch ripple and 16 climbing streaks with a diamond head.",
+      "travel": "Round 2: the approach angle is narrowed. All 16 missiles re-enter from one side, in a cone of about 30 degrees, on a long arc, instead of from 16 bearings round the site.",
+      "impact": "Small ring at blast radius plus four short ticks. A stitch line joins impact n to impact n-1 and fades in 1.2 s.",
+      "kill": "Killed enemies leave one cyan fleck each; the stitch lines carry the read, not the flecks.",
+      "ranks": "Rank 1: ring and ticks. Ranks 2 to 10: stitch line appears and the payload turns purple.",
+      "legendary": "Skip links join impact n to n-2, making a double lattice.",
+      "mythic": "A closing line joins the last and first impact and every site links to the centre, drawing a star web. Omni-white head cores."
+     },
+     "cost": {
+      "particle_cap": 180,
+      "draw_passes": 4,
+      "cached_layers": 2,
+      "swarm_2000": "Thin stitch lines vanish into a dense swarm; the arcs and the web still show the footprint shape.",
+      "est_ms": 1.6
+     },
+     "risks": "Lines from many bearings cross the player and the swarm; the web must not read as the CONSUMPTION filament (it is flat, short-lived and never carries enemies).",
+     "matrix": {
+      "shape": "lattice",
+      "verb": "stitch",
+      "color": "sys; nvn payload",
+      "audio": "launch ripple, rolling impacts"
+     },
+     "tag": "ORIGINAL"
+    },
+    {
+     "rank": 4,
+     "name": "SHARD BLOOM",
+     "stage": "w2-swp-4",
+     "rationale": "Missiles corkscrew down with a small sway. Each strike opens a flat bloom of pointed petals at ground level, and killed enemies leave cyan shards on the ground for 1.5 s.",
+     "why_rank": "Strongest kill trail of the four, since shards persist and show the blast. Ranked last because ground shards add clutter and a 1.6 s lifetime is the longest of the set.",
+     "specs": {
+      "charge_fire": "Aim: dashed outlines and drag ring. Fire: launch ripple, tight 16-streak climb.",
+      "travel": "Slanted descent with a small helix sway (5 units, fading to the target).",
+      "impact": "A flat bloom of 4 petals (Rank 1), 6 (Rank 10), 8 (Legendary) opens to 2 x blast radius in 0.26 s and fades in 1.1 s.",
+      "kill": "Each kill drops two cyan shards that fall, bounce once and rest for 1.5 s (pooled, 180 max).",
+      "ranks": "Rank 1: 4 petals. Rank 10: 6 petals and a purple payload.",
+      "legendary": "8 petals and an inner ring.",
+      "mythic": "8 petals with omni cores and a persistent shard field."
+     },
+     "cost": {
+      "particle_cap": 180,
+      "draw_passes": 4,
+      "cached_layers": 2,
+      "swarm_2000": "Shards cover the floor under a dense swarm and can hide ground hexes; cut lifetime to 0.8 s if they do.",
+      "est_ms": 1.5
+     },
+     "risks": "Resting shards sit on the ground plane, where hostile artillery hexes also sit. They must stay small, cyan and short-lived, or the red read suffers. Its projectile motion is saved as the Torrent enemy projectile (see ARCHIVE).",
+     "matrix": {
+      "shape": "shard",
+      "verb": "crystallize",
+      "color": "sys; nvn payload",
+      "audio": "launch ripple, rolling impacts"
+     },
+     "tag": "ORIGINAL"
+    }
+   ]
+  },
+  {
+   "key": "NAM",
+   "title": "NAM, Nevenium Arc Bomb",
+   "doc": "NAM is a thrown grenade with an NVN enhancement. Basic and enhanced NAM share throw, fuse delay, explosion. The enhancement adds a pull and siphon field of fixed radius around the landing point: it slows and pulls enemies toward the centre, big enemies resist, reaching the centre never kills. Siphoned external NVN becomes fuel; blast radius and damage grow linearly and without a cap (400 fuel gives x5.8 radius). One core per cast; a Mythic adds a second core thrown slightly later, with double extraction where fields overlap. Manual cast only, never automated. Visuals only: the proposals below change no number.",
+   "proposals": [
+    {
+     "rank": 1,
+     "name": "LENS COLLAPSE",
+     "stage": "w2-nam-2",
+     "rationale": "Concentric purple rings fall inward like a gravity lens while short streaks stretch the bodies toward the centre. The core is a pinpoint with a flat accretion ring. At the fuse, all rings snap in and a blast ring answers.",
+     "why_rank": "Tyler's pick for NAM (Nov 8). Rings are the only field form, so it reads best in a dense swarm. Round 2 speeds up the base-rank inward pulse (rings now fall at about 2.4 x the old rate at Rank 1, easing to the Rank 10 and Mythic rate).",
+     "specs": {
+      "charge_fire": "Aim: dashed cyan landing circle. Throw: prism core arcs with a dotted trail.",
+      "travel": "4 to 12 rings fall toward the core at an accelerating rate. Streaks of 14 units lean along the pull on every sixth body.",
+      "impact": "Rings collapse, then a purple ring and an offset second ring expand to the fuel-set radius.",
+      "kill": "Bodies in the blast give purple flecks. Pulled bodies are stretched by a radial streak.",
+      "ranks": "Rank 1: 4 rings. Rank 10: 9 rings.",
+      "legendary": "Doubled rings with four ticks on every second ring.",
+      "mythic": "Omni inner ring, two cores 0.45 s apart."
+     },
+     "cost": {
+      "particle_cap": 180,
+      "draw_passes": 4,
+      "cached_layers": 1,
+      "swarm_2000": "Rings are the only field form, so it reads in 2,000 bodies; streaks carry the pull.",
+      "est_ms": 1.4
+     },
+     "risks": "A set of rings may read as OVR's dome. Keep the field flat on the ground and never dome-shaped.",
+     "matrix": {
+      "shape": "ring",
+      "verb": "collapse",
+      "color": "nvn",
+      "audio": "suction hum, detonation"
+     },
+     "tag": "TYLER PICK"
+    },
+    {
+     "rank": 2,
+     "name": "SPIRAL WELL",
+     "stage": "w2-nam-1",
+     "rationale": "The thrown core is a purple wire sphere. After landing, a circular field shows its edge with 30 degree ticks, and spiral arms wind in with motes sliding down them. The core swells as fuel builds, and a fuse arc fills round it.",
+     "why_rank": "Keeps the reserved sphere and spiral language, reads as a circular field around a thrown point from the first frame, and is the clearest way to show 'blast grows with fuel'.",
+     "specs": {
+      "charge_fire": "Aim: dashed cyan landing circle at the pull radius. Throw: wire sphere arcs from the player, with a dotted purple trail.",
+      "travel": "Core lands and the field fades in over 0.3 s: edge ring, 3 to 7 spiral arms turning inward, motes on each arm.",
+      "impact": "A purple ring grows to the fuel-set radius in 0.45 s, a pale inner ring follows, a halo stamp flashes. Radius = base x (1 + 0.012 x fuel).",
+      "kill": "Bodies inside the radius burst into purple motes (pooled, strided to the 180 cap). Pulled bodies show a short outward wake as they slide.",
+      "ranks": "Rank 1: 3 arms, radius 70. Rank 10: 5 arms, radius 110. Pull radius is fixed during a cast.",
+      "legendary": "Counter-turning second arm layer and a sphere with extra latitude and diagonal meridians.",
+      "mythic": "Two cores, the second thrown 0.45 s later and 50 units off the first. Omni-white sphere core, 7 arms, double extraction."
+     },
+     "cost": {
+      "particle_cap": 180,
+      "draw_passes": 4,
+      "cached_layers": 1,
+      "swarm_2000": "The ground field and arms stay readable; the wake lines are strided (every 7th body).",
+      "est_ms": 1.3
+     },
+     "risks": "Spiral arms and ground-sliding bodies resemble nothing in CONSUMPTION, but keep arms short of the outer ring edge so the field stays one circle.",
+     "matrix": {
+      "shape": "sphere",
+      "verb": "spiral",
+      "color": "nvn",
+      "audio": "suction hum, detonation"
+     },
+     "tag": "ORIGINAL"
+    },
+    {
+     "rank": 3,
+     "name": "ORBIT BEADS",
+     "stage": "w2-nam-3",
+     "rationale": "Purple beads circle the core on shrinking orbits, turning in alternate directions. More beads mean more fuel. At the fuse the beads fly outward as a ring and carry the blast.",
+     "why_rank": "Makes the stored fuel countable: bead count rises with rank and with Mythic. Ranked third because beads are small and read less well at the far edge of a large field.",
+     "specs": {
+      "charge_fire": "Aim: dashed cyan landing circle. Throw: prism core arcs.",
+      "travel": "The pull edge is a ticked ring; 2 to 3 inner orbits shrink 40 % over the fuse while beads orbit at speeds that rise toward the core.",
+      "impact": "Beads release as a ring that expands to the fuel-set radius, with a purple ring behind it.",
+      "kill": "Killed bodies burst into purple flecks (strided).",
+      "ranks": "Rank 1: 2 orbits, 8 to 12 beads each. Rank 10: 3 orbits, 14 beads.",
+      "legendary": "More beads on three orbits and a prism core.",
+      "mythic": "Omni beads, two cores 0.45 s apart."
+     },
+     "cost": {
+      "particle_cap": 180,
+      "draw_passes": 4,
+      "cached_layers": 1,
+      "swarm_2000": "Beads are 2 px dots, fine in a swarm; the outer ring does the field read.",
+      "est_ms": 2.3
+     },
+     "risks": "Beads in orbit could read as enemy tick rings; keep them purple and larger than a tick mark.",
+     "matrix": {
+      "shape": "orbit",
+      "verb": "siphon",
+      "color": "nvn",
+      "audio": "suction hum, detonation"
+     },
+     "tag": "ORIGINAL"
+    },
+    {
+     "rank": 4,
+     "name": "GLYPH SEAL",
+     "stage": "w2-nam-4",
+     "rationale": "The field is an engraved ring on the ground. Its 24 segments light clockwise as fuel builds, spokes slide inward, and inner glyph rings turn against each other. At the fuse the lit ring expands as the blast.",
+     "why_rank": "The ring doubles as a fuel gauge and fuse timer, so players read when it will blow. Ranked last because a segmented ring is thin and slow to light at Rank 1.",
+     "specs": {
+      "charge_fire": "Aim: dashed cyan landing circle. Throw: prism core arcs.",
+      "travel": "The ring fills clockwise over the fuse; 12 spokes of short dashes slide inward; 1 to 3 inner glyph rings turn in alternate directions.",
+      "impact": "The 24 lit segments expand outward, still turning, to the fuel-set radius, with a pale ring inside.",
+      "kill": "Killed bodies burst into purple flecks (strided).",
+      "ranks": "Rank 1: one inner ring. Rank 10: two.",
+      "legendary": "Three inner glyph rings.",
+      "mythic": "Omni lit segments, two cores 0.45 s apart."
+     },
+     "cost": {
+      "particle_cap": 180,
+      "draw_passes": 4,
+      "cached_layers": 1,
+      "swarm_2000": "Segments are thin lines; dense swarms hide the unlit part, so the lit part must stay bright.",
+      "est_ms": 1.8
+     },
+     "risks": "Reads as a progress ring, which the UI also uses. Keep it on the ground plane, never as a HUD overlay.",
+     "matrix": {
+      "shape": "glyph",
+      "verb": "etch",
+      "color": "nvn",
+      "audio": "suction hum, detonation"
+     },
+     "tag": "ORIGINAL"
+    }
+   ]
+  }
+ ],
+ "archive": [
+  {
+   "kind": "saved",
+   "name": "TORRENT PROJECTILE (FROM SHARD BLOOM)",
+   "stage": "w2-saved-torrent",
+   "for": "TORRENT ENEMY PROJECTILES",
+   "rationale": "Tyler, Nov 8: Shard Bloom's projectiles and explosions are how he imagined the Torrent's artillery projectiles, without the petals. The small wiggle and rotation give them a non-human strangeness.",
+   "note": "Enemy effect, so red is correct: vermilion body #ff4d1f with a white-hot core #fff1e8. Shells fall slanted with a fading helix sway and a spinning cross head, and land on red hex telegraph cells (hex outline, smooth progress fill, expanding red centre dot). The explosion is a vermilion ring with a white-hot inner ring on the hex. No petals and no shards.",
+   "specs": {
+    "projectile": "Slanted fall from offscreen, 1.0 s, 22 rad of spin, helix sway of 5 units fading to zero.",
+    "telegraph": "Flat-top hexes, 1.5 s smooth fill, centre dot grows to 55 % of the cell.",
+    "impact": "Two rings (vermilion, white-hot) to 18 units in 0.3 s, fading in 0.6 s; hex fades in 0.4 s.",
+    "cost": "4 draw passes, 9 shells per volley, no particle pool, est_ms 2.3"
+   }
+  }
+ ],
+ "open": [
+  {
+   "q": "Should SWP's 16 missiles all land inside one second, or should the footprint stagger the impacts across the cooldown?",
+   "options": [
+    "All inside about 0.45 s (as mocked up)",
+    "Stagger over about 1.5 s to cut the screen flash"
+   ]
+  },
+  {
+   "q": "How long should the NAM fuse show on screen?",
+   "options": [
+    "Fixed 2.2 s placeholder (as mocked up)",
+    "Take the value from the Card Editor when O-37 closes"
+   ]
+  },
+  {
+   "q": "Should killed enemies show a persistent mark (SWP shards, etched rings)?",
+   "options": [
+    "Yes, 1 to 1.5 s",
+    "No, flecks only"
+   ]
+  }
+ ]
+}

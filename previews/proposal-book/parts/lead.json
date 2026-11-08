@@ -1,0 +1,143 @@
+{
+ "id": "lead",
+ "section": "lead",
+ "weaponOrder": [
+  "BMR",
+  "SLC",
+  "SWP",
+  "NAM",
+  "DRN",
+  "CLR",
+  "OVR",
+  "DAB"
+ ],
+ "weaponsLede": "Round 2 (Tyler, Nov 8): each weapon shows Tyler's pick and the refinements he asked for first; earlier versions stay below for comparison or move to ARCHIVE. DSH is not a weapon sheet. Mechanics stay as the sheets state; only visuals change.",
+ "matrix": [
+  {
+   "row": "RESERVED BMR",
+   "owner": "BMR",
+   "shape": "slug",
+   "verb": "stream",
+   "color": "sys",
+   "audio": "sharp crack, unpitched thud"
+  },
+  {
+   "row": "RESERVED SLC",
+   "owner": "SLC",
+   "shape": "seam",
+   "verb": "blink",
+   "color": "sys",
+   "audio": "air cut, arrival boom"
+  },
+  {
+   "row": "RESERVED SWP",
+   "owner": "SWP",
+   "shape": "tracer",
+   "verb": "descend",
+   "color": "sys; NVN payload nvn",
+   "audio": "launch ripple, rolling impacts"
+  },
+  {
+   "row": "RESERVED NAM",
+   "owner": "NAM",
+   "shape": "sphere",
+   "verb": "spiral",
+   "color": "nvn",
+   "audio": "suction hum, detonation"
+  },
+  {
+   "row": "RESERVED DRN",
+   "owner": "DRN",
+   "shape": "polygon",
+   "verb": "rotate",
+   "color": "sys; nvn when enhanced",
+   "audio": "servo whine, sniper crack"
+  },
+  {
+   "row": "RESERVED CLR",
+   "owner": "CLR",
+   "shape": "sector",
+   "verb": "flash",
+   "color": "sys/omni",
+   "audio": "rising charge tone, crack"
+  },
+  {
+   "row": "RESERVED OVR",
+   "owner": "OVR",
+   "shape": "dome",
+   "verb": "dilate",
+   "color": "ovr",
+   "audio": "time-stretch swell"
+  },
+  {
+   "row": "RESERVED DAB",
+   "owner": "DAB",
+   "shape": "band",
+   "verb": "annihilate",
+   "color": "inverted dark core, omni rim",
+   "audio": "low implosion, hiss"
+  },
+  {
+   "row": "RESERVED ARTILLERY",
+   "owner": "ARTILLERY",
+   "shape": "hex",
+   "verb": "fill",
+   "color": "danger",
+   "audio": "none (visual only)"
+  },
+  {
+   "row": "RESERVED BOSS TELEGRAPH",
+   "owner": "BOSS TELEGRAPH",
+   "shape": "wedge",
+   "verb": "fill",
+   "color": "danger",
+   "audio": "threat alert"
+  },
+  {
+   "row": "RESERVED CONSUMPTION",
+   "owner": "CONSUMPTION",
+   "shape": "filament",
+   "verb": "convey",
+   "color": "omni filament, nvn beads",
+   "audio": "rising choral drone, bead ticks"
+  }
+ ],
+ "open": [
+  {
+   "id": "PB-04",
+   "q": "Difficulty tier names for the move kit selector (mockups use NORMAL, D+1, D+2, D+3).",
+   "options": [
+    "Numbered tiers D+1..D+n (matches the Indivisible deadline formula's D).",
+    "Named tiers (to be chosen) with a fixed number of add-on moves per tier.",
+    "Tie add-ons to run-average intelligence tiers instead of difficulty."
+   ]
+  },
+  {
+   "id": "PB-05",
+   "q": "Which title and which version (A or B) spawns at 3/6/9/12 min? (O-03 approved random Breaker/Crown/Weaver, no consecutive repeat; Watcher is back. The pre-spawn alert ANOMALY: NVN CONCENTRATION is answered.)",
+   "options": [
+    "Random title among 4 (no consecutive repeat), then random version A or B.",
+    "Version B only from 9:00 (B as the later, harder form).",
+    "Version follows run-average intelligence at spawn (A below a threshold, B above)."
+   ]
+  },
+  {
+   "id": "PB-06",
+   "q": "Ultimate trigger rule for all bosses. (NVN source answered: bosses leak NVN pickups when damaged.)",
+   "options": [
+    "HP threshold (for example first crossing of 50% and 20% HP).",
+    "NVN charge full (charge from Consumption plus time; damage to the weak point drains it).",
+    "Both: HP threshold enables it; NVN charge full fires it."
+   ]
+  },
+  {
+   "id": "PB-07",
+   "q": "Indivisible versions I, II, III by run-average intelligence: where are the band edges?",
+   "options": [
+    "Equal thirds of the intelligence range.",
+    "Bands at the aggression tier names (LOW\u2013MEDIUM / HIGH\u2013VERY HIGH / EXTREME\u2013CRITICAL).",
+    "Set after the T33 playtest data."
+   ]
+  }
+ ]
+}

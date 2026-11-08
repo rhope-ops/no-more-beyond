@@ -1,0 +1,46 @@
+{
+ "id": "w6",
+ "section": "terrain",
+ "open": [
+  {
+   "q": "How does reveal combine zoom and run progress?",
+   "options": [
+    "Larger of the two (as drafted, easy to read)",
+    "Product of the two (reveals only when zoomed out late in the run)",
+    "Zoom only for the faint grid, clock only for the rings"
+   ]
+  },
+  {
+   "q": "How much of the crust or regolith should remain at 14:30?",
+   "options": [
+    "About 5% islands (as drafted)",
+    "None, a clean lattice",
+    "About 30%, so the world still looks natural"
+   ]
+  },
+  {
+   "q": "Should ember in volcanic cracks pulse with the machinery?",
+   "options": [
+    "No, it stays static and fades (as drafted)",
+    "Yes, a very slow breathing glow",
+    "No ember at all, to keep the red rule absolute"
+   ]
+  }
+ ],
+ "archive": [
+  {
+   "kind": "archived",
+   "name": "VOLCANIC: CINDER CALDERA (ROUND 1)",
+   "stage": "w6-volcanic",
+   "rationale": "A cooled crust of raised ash plates breaks apart from the middle band outward. A cool grey lattice of seams, ring segments and conduits shows underneath. Cinder cones become vent machines. The caldera wall is the enclosing ring. Ember stays a dim brown thread inside crust cracks only, and fades out as the crust peels, so no red appears except for danger.",
+   "note": "Round 1. Tyler, Nov 8: fuse with the other round-1 terrain; see TERRAIN for the fused hex-network versions."
+  },
+  {
+   "kind": "archived",
+   "name": "LUNAR: IMPACT BASIN (ROUND 1)",
+   "stage": "w6-lunar",
+   "rationale": "Grey regolith sheets slip away in big hex slabs, as if the basin floor were shifting. Crater bowls turn out to be ring machines and the crater rim is the enclosing ring. This is the closest match to the approved Ashen Relic ground, so it is the lowest risk biome.",
+   "note": "Round 1. Tyler, Nov 8: fuse with the other round-1 terrain; see TERRAIN for the fused hex-network versions."
+  }
+ ]
+}

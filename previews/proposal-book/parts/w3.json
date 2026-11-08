@@ -1,0 +1,309 @@
+{
+ "id": "w3",
+ "section": "weapons",
+ "archive": [
+  {
+   "kind": "saved",
+   "name": "LATTICE ETCH CELLS",
+   "stage": "w3-clr-5",
+   "for": "BOSS VISUAL (TBD)",
+   "rationale": "The terrain cell effect from Lattice Etch: ground cells fill outward, then light by remaining energy, and short columns rise on the brightest cells. Shown alone, without swarm or player.",
+   "note": "Cyan is a preview colour. As a boss effect its colour role is undecided; it must not use danger red unless it is a telegraph.",
+   "specs": {
+    "cells": "up to 700 cells of 26 u",
+    "passes": 4,
+    "loop": "6 s"
+   }
+  }
+ ],
+ "groups": [
+  {
+   "key": "DRN",
+   "title": "DRN, Drone Array",
+   "doc": "Three or more drones orbit the player at radius 150 and link into a closed polygon that turns at 1.6 rad/s. Links draw as one additive dashed line (NVN purple while enhanced), have half-width 5, and slow touching enemies by 25% when enhanced. The passive sniper fires every 2.52 s and is free. Mechanics stay as the sheet states; only visuals change.",
+   "proposals": [
+    {
+     "tag": "ORIGINAL",
+     "rank": 2,
+     "name": "Dashed Perimeter, Layered",
+     "stage": "w3-drn-1",
+     "rationale": "Keeps the approved Node Previewer look: drones turn at 1.6 rad/s and one additive dashed line joins them. Escalation adds line layers, never new hues, so the perimeter stays one readable shape in a 2,000-enemy swarm.",
+     "why_rank": "Matches the approved look, cheapest to build, and the ring keeps one silhouette from rank 1 to Mythic.",
+     "specs": {
+      "charge_fire": "Deploy: drones slide out from the player to radius 150 in 0.8 s and the dashed link fades in. Sniper (2.52 s pace, always cyan): a drone pre-glows 0.3 s, then one thin tracer.",
+      "travel": "No projectile travel for the perimeter; it turns with the drones. Sniper tracer is instant, 0.24 s afterimage.",
+      "impact": "Enemy touching a link: small cyan stamp spark every 0.1 s hit tick. Enhanced adds a slow tick (enemy sprite drifts at 75% speed).",
+      "kill": "Kill: 3 bone shard lines and a one-frame ground ring. Pooled (shards 150, rings 16).",
+      "ranks": "Rank 1: triangle, conventional cyan, 10-wide additive band plus dashed core. Rank 10: more drones (count shown is illustrative from 3 + cards \u2212 1), NVN purple, pulses ride the links in the spin direction.",
+      "legendary": "Adds a second line layer: a counter-rotating inner polygon at 58% radius with faint spokes to each drone.",
+      "mythic": "Adds a second, tighter dashed line in omni white over the core, omni rims on the drones, and a double-rail sniper tracer with an omni core and long afterimage."
+     },
+     "cost": {
+      "particle_cap": 150,
+      "draw_passes": 4,
+      "cached_layers": 2,
+      "swarm_2000": "Reads as one clean ring over the swarm; dashes keep the line visible against dense bone and violet rims.",
+      "est_ms": 2.2
+     },
+     "risks": "Inner polygon at Legendary may read as a second perimeter and hide the true damage line. Mitigation: it stays at 58% opacity and thinner.",
+     "matrix": {
+      "shape": "polygon",
+      "verb": "rotate",
+      "color": "sys; nvn when enhanced; omni Mythic",
+      "audio": "servo whine, sniper crack"
+     }
+    },
+    {
+     "tag": "TYLER PICK",
+     "rank": 1,
+     "name": "Loom Threads",
+     "stage": "w3-drn-2",
+     "rationale": "Tyler's pick, round 2. The links are Ribbon Veil's curtain (rising veil with waving top edge and sliding streaks), and inside the perimeter a counter-rotating inner polygon with spokes turns from the Dashed Perimeter interior. The old thread and stitch interlink moves to OVR.",
+     "why_rank": "Tyler's pick: the veil gives the strongest link read and the turning interior gives the perimeter depth.",
+     "specs": {
+      "charge_fire": "Deploy: the curtain unfurls from the ground as the drones reach radius 150, and the inner polygon turns up with it. Sniper (2.52 s pace, always cyan): a drone pre-glows 0.3 s, then one thin tracer.",
+      "travel": "Streaks slide along each link; the inner polygon counter-rotates at about 0.7 of the perimeter spin. No projectile travel.",
+      "impact": "Link contact sparks stay on the ground line. Enhanced adds the 75% speed drift.",
+      "kill": "Kill: 3 shard lines and a one-frame ground ring.",
+      "ranks": "Rank 1: low curtain, faint inner polygon. Rank 10: higher curtain, streaks, inner polygon with spokes, NVN purple. Drone count is illustrative.",
+      "legendary": "Mid-height dashed line on the curtain plus a second, smaller inner polygon turning the other way.",
+      "mythic": "Omni selvage on the curtain top edge, omni drone posts, and a double-rail omni-core sniper tracer."
+     },
+     "cost": {
+      "particle_cap": 150,
+      "draw_passes": 4,
+      "cached_layers": 1,
+      "swarm_2000": "Curtain covers some sprites behind near links; the inner polygon stays thin and readable.",
+      "est_ms": 1.8
+     },
+     "risks": "Curtain can hide sprites at Mythic height and implies a barrier height. The inner polygon may read as a second perimeter.",
+     "matrix": {
+      "shape": "filament",
+      "verb": "stitch",
+      "color": "sys; nvn when enhanced; omni Mythic",
+      "audio": "servo whine, soft cloth snap, sniper crack"
+     }
+    },
+    {
+     "tag": "ORIGINAL",
+     "rank": 3,
+     "name": "Prism Fold",
+     "stage": "w3-drn-3",
+     "rationale": "The perimeter keeps its dashed line and gains faint triangular faces that fold open in turn, with one lit face sweeping round. Escalation nests folded polygons inside, each half a facet out of phase.",
+     "why_rank": "Good rarity ladder (more facets) but the faces can imply an inside-area effect.",
+     "specs": {
+      "charge_fire": "Deploy: faces unfold from the player outward with the radius.",
+      "travel": "A lit face sweeps round the polygon at 2.2 faces per second.",
+      "impact": "Link contact as in the baseline; the faces carry no damage.",
+      "kill": "Kill as in the baseline.",
+      "ranks": "Rank 1: triangle with 3 faces. Rank 10: more faces, one nested polygon, NVN purple.",
+      "legendary": "Two to three nested folded polygons, giving a diamond lattice.",
+      "mythic": "Omni crease line follows the lit face; omni stamp on its drone."
+     },
+     "cost": {
+      "particle_cap": 150,
+      "draw_passes": 4,
+      "cached_layers": 2,
+      "swarm_2000": "Face fills at 4% to 17% alpha stay under the swarm sprites' rims; only the sweep is visible.",
+      "est_ms": 1.9
+     },
+     "risks": "Faces could be read as a damage zone. Mitigation: keep fill under 17% and put the sweep on the dashed line.",
+     "matrix": {
+      "shape": "prism",
+      "verb": "fold",
+      "color": "sys; nvn when enhanced; omni Mythic",
+      "audio": "servo whine, soft facet click, sniper crack"
+     }
+    },
+    {
+     "tag": "KEEP",
+     "rank": 4,
+     "name": "Ribbon Veil",
+     "stage": "w3-drn-4",
+     "rationale": "The links rise into a low curtain of light between the drones, with a waving top edge and sliding streaks. Escalation raises the curtain and adds a mid-height dashed line.",
+     "why_rank": "Most visible and most dramatic, but the curtain implies a barrier height the game does not have.",
+     "specs": {
+      "charge_fire": "Deploy: the curtain unfurls from the ground up as the drones reach radius 150.",
+      "travel": "Streaks slide along each link at 0.25 links per second.",
+      "impact": "Enemies pass through the curtain base; contact sparks stay on the ground line.",
+      "kill": "Kill as in the baseline.",
+      "ranks": "Rank 1: 7-unit curtain, shallow wave. Rank 10: 14 units, streaks, NVN purple.",
+      "legendary": "20 units with a mid-height dashed line.",
+      "mythic": "24 units with an omni selvage on the top edge and omni drone posts."
+     },
+     "cost": {
+      "particle_cap": 150,
+      "draw_passes": 4,
+      "cached_layers": 1,
+      "swarm_2000": "The curtain covers enemies behind the near links in iso view; at Mythic height it can hide sprites.",
+      "est_ms": 2
+     },
+     "risks": "Curtain occludes the swarm and fights the 'drones hover, enemies pass beneath' note in the sheet. Keep it under 24 units and under 14% alpha.",
+     "matrix": {
+      "shape": "ribbon",
+      "verb": "unfurl",
+      "color": "sys; nvn when enhanced; omni Mythic",
+      "audio": "servo whine, soft cloth snap, sniper crack"
+     }
+    }
+   ]
+  },
+  {
+   "key": "CLR",
+   "title": "CLR, Concurrent Limit Removal",
+   "doc": "Charge a sector with a line climbing one edge past tick marks, with distinct 1/2 and 3/4 marks. On release one flash passes instantly through the whole sector. Energy drops at each obstructing enemy and 85% carries on. CLR is the shield breaker. Mechanics stay as the sheet states; only visuals change.",
+   "proposals": [
+    {
+     "tag": "ORIGINAL",
+     "rank": 2,
+     "name": "Sector Flash, Layered",
+     "stage": "w3-clr-1",
+     "rationale": "Keeps the approved presentation: a charged sector outline, a line climbing one edge past ticks, distinct 1/2 and 3/4 marks, then one flash through the whole sector. Rays show the 85% carry as they thin after each enemy.",
+     "why_rank": "Matches the approved Nov 3 presentation exactly and is the cheapest to build.",
+     "specs": {
+      "charge_fire": "Charge: sector outline, edge climber with ticks every 30 u; 1/2 mark = two bars, 3/4 mark = bar with pointer; each flares omni when passed. Release: whole sector fills at once.",
+      "travel": "Instant. The flash covers the full sector in one frame; energy rays show carry.",
+      "impact": "Rays are drawn in 3 width tiers from enemy to enemy; each obstructing enemy cuts the ray to 85%. Shield rings break (ring pings) and cost extra energy.",
+      "kill": "Kills pop within 0.12 s outward by distance (readability only, not travel). 2 shards and a stamp per kill.",
+      "ranks": "Rank 1: 40-degree arc, plain flash. Rank 10: wider arc and more energy, so rays reach deeper. Arc, reach and energy shown are illustrative.",
+      "legendary": "Concentric arc echoes at 1/2 and 3/4 reach flash with the release.",
+      "mythic": "Omni-white flash fill, omni edge and omni core on the strongest ray tier."
+     },
+     "cost": {
+      "particle_cap": 170,
+      "draw_passes": 4,
+      "cached_layers": 0,
+      "swarm_2000": "One bright sector over the swarm; the cleared wedge is the readable result.",
+      "est_ms": 1.9
+     },
+     "risks": "Full-sector fill is bright. Keep the decay under 3 Hz and avoid white above 0.5 alpha for more than 0.15 s.",
+     "matrix": {
+      "shape": "sector",
+      "verb": "flash",
+      "color": "sys; omni Mythic",
+      "audio": "rising charge tone, crack"
+     }
+    },
+    {
+     "tag": "TYLER PICK",
+     "rank": 1,
+     "name": "Fracture Chain",
+     "stage": "w3-clr-2",
+     "rationale": "The ground cracks as you charge; on release the cracks flash and a jagged energy chain runs through the enemies in each lane. Shows 'energy drops per enemy' as a chain that thins.",
+     "why_rank": "Best at showing carry per enemy, but the chain makes the flash look less like one sector burst.",
+     "specs": {
+      "charge_fire": "Charge: cracks etch outward as a climber rises on BOTH side edges. Ticks are short, clean bars; 1/2 = two bars, 3/4 = three bars, no arrow. Near full charge (above 85%) a tighter faint inner outline and brighter edges show the extra damage; no flash. Release: all cracks flash at once.",
+      "travel": "Instant; the chain between enemies forms in one frame.",
+      "impact": "Zig-zag chain segments, three width tiers by remaining energy; shield rings break as in #1.",
+      "kill": "Kills pop by distance; ground-plate shards lift at crack points.",
+      "ranks": "Rank 1: 9 cracks. Rank 10: 13 cracks and a wider arc. Counts are illustrative.",
+      "legendary": "18 cracks and a faint arc outline.",
+      "mythic": "24 cracks, omni crack core, omni top chain tier."
+     },
+     "cost": {
+      "particle_cap": 170,
+      "draw_passes": 4,
+      "cached_layers": 0,
+      "swarm_2000": "Chains thread through the swarm and stay readable; crack count is the main cost.",
+      "est_ms": 2.2
+     },
+     "risks": "Jagged chain can read as 'lightning'. Keep cracks straight-ish and thin. The near-full cue is subtle and may need tuning for visibility.",
+     "matrix": {
+      "shape": "fracture",
+      "verb": "shatter",
+      "color": "sys; omni Mythic",
+      "audio": "rising charge tone, glass-crack release"
+     }
+    },
+    {
+     "tag": "ORIGINAL",
+     "rank": 3,
+     "name": "Petal Bloom",
+     "stage": "w3-clr-3",
+     "rationale": "Closed buds sit in the sector while you charge; on release every petal opens through its lane at once. Petal count rises with rank.",
+     "why_rank": "A pleasing rarity ladder, but the organic form is far from the hard-sci-fi language.",
+     "specs": {
+      "charge_fire": "Charge: bud outlines grow with the edge climber; 1/2 and 3/4 marks as in #1. Release: all petals open in one frame with a short overshoot.",
+      "travel": "Instant bloom, 0.3 s overshoot settle.",
+      "impact": "Rays inside petals show the 85% carry; shields break as in #1.",
+      "kill": "Kills as in #1.",
+      "ranks": "Rank 1: 5 petals. Rank 10: 7 petals, wider arc.",
+      "legendary": "9 petals plus an inner petal outline.",
+      "mythic": "11 petals with omni fill and omni rays."
+     },
+     "cost": {
+      "particle_cap": 170,
+      "draw_passes": 4,
+      "cached_layers": 0,
+      "swarm_2000": "Petal outlines read as one fan; fills stay under 0.5 alpha.",
+      "est_ms": 2.3
+     },
+     "risks": "Floral shape clashes with the cerebral machine theme. Tyler call.",
+     "matrix": {
+      "shape": "petal",
+      "verb": "unfurl",
+      "color": "sys; omni Mythic",
+      "audio": "rising charge tone, soft bloom crack"
+     }
+    },
+    {
+     "tag": "ORIGINAL",
+     "rank": 4,
+     "name": "Lattice Etch",
+     "stage": "w3-clr-4",
+     "rationale": "Ground cells fill the sector as you charge. On release they all light by the energy that reached them, and killed enemies raise short columns. Cell size shrinks with rank.",
+     "why_rank": "Clear energy read per cell, but it hides the 'one flash' feel behind a grid.",
+     "specs": {
+      "charge_fire": "Charge: cells outline outward as the edge climber rises; 1/2 and 3/4 marks as in #1. Release: every cell lights at once.",
+      "travel": "Instant; cells fade over 1.2 s.",
+      "impact": "Cell brightness = remaining energy in 3 tiers. Shield rings break as in #1.",
+      "kill": "Columns rise over each killed enemy for 0.55 s.",
+      "ranks": "Rank 1: 40 u cells. Rank 10: 32 u cells and a wider arc.",
+      "legendary": "26 u cells.",
+      "mythic": "22 u cells, omni top tier."
+     },
+     "cost": {
+      "particle_cap": 170,
+      "draw_passes": 4,
+      "cached_layers": 0,
+      "swarm_2000": "Cells sit under the swarm and give a clean map of the cleared area.",
+      "est_ms": 2.7
+     },
+     "risks": "Up to 700 cells per frame; cap in code. Grid is easy to confuse with terrain seams.",
+     "matrix": {
+      "shape": "grid",
+      "verb": "etch",
+      "color": "sys; omni Mythic",
+      "audio": "rising charge tone, crack, soft tick"
+     }
+    }
+   ]
+  }
+ ],
+ "open": [
+  {
+   "q": "Should DRN link visuals show enhanced (NVN) state only by colour, or also by shape?",
+   "options": [
+    "Colour only (purple dashes), as in the Node Previewer",
+    "Colour plus an extra line layer while enhanced",
+    "Colour plus pulses riding the links"
+   ]
+  },
+  {
+   "q": "Should a higher CLR rank show a visibly higher energy carry (85% rays that thin slower)?",
+   "options": [
+    "No: carry stays 85%, ranks only add damage and arc",
+    "Yes: rays visibly thin slower at upgraded ranks",
+    "Only at Legendary and Mythic"
+   ]
+  },
+  {
+   "q": "Should CLR show any NVN purple (it costs 50 NVN)?",
+   "options": [
+    "No, stay cyan and omni",
+    "Purple only on the edge climber while paid with NVN",
+    "Purple second line layer at Legendary"
+   ]
+  }
+ ]
+}
