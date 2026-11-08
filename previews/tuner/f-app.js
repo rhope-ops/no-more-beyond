@@ -17,11 +17,12 @@ function buildNav(){const nav=$('nav-items');const secs={};for(const it of ITEMS
   let open={};try{open=JSON.parse(LS.get('open')||'{}')}catch(e){}
   for(const[sec,groups]of Object.entries(secs)){const sd=document.createElement('details');sd.className='sec';sd.open=open[sec]!==false;sd.dataset.sec=sec;
     sd.innerHTML=`<summary>${sec}<em class="st" hidden></em></summary>`;sd.addEventListener('toggle',()=>{open[sec]=sd.open;LS.set('open',JSON.stringify(open))});
-    for(const[name,list]of Object.entries(groups)){const gd=document.createElement('div');gd.className='group';if(name!==sec)gd.innerHTML=`<div class="cap">${name}</div>`;
+    for(const[name,list]of Object.entries(groups)){const gk=sec+'/'+name,gd=document.createElement(name!==sec?'details':'div');gd.className='group';
+      if(name!==sec){gd.open=open[gk]!==false;gd.innerHTML=`<summary class="cap">${name}</summary>`;gd.addEventListener('toggle',()=>{open[gk]=gd.open;LS.set('open',JSON.stringify(open))})}
       for(const it of list){if(PICK_OF[it.key])continue;const b=document.createElement('button');b.className='item';b.id='nav-'+it.key;b.dataset.key=it.key;b.dataset.q=(it.name+' '+it.group+' '+it.key+' '+(it.sparse?it.params.filter(p=>p.k).map(p=>p.k+' '+p.label).join(' '):'')).toLowerCase();
         b.innerHTML=`<i class="sw"></i><span>${it.name}</span><em class="st" hidden></em>`;b.onclick=()=>select(VERSION_PAIRS[it.key]&&view.version==='game'?VERSION_PAIRS[it.key]:it.key);gd.appendChild(b)}sd.appendChild(gd)}nav.appendChild(sd)}
   $('nav-q').addEventListener('input',()=>{const q=$('nav-q').value.trim().toLowerCase();for(const b of nav.querySelectorAll('.item'))b.hidden=!!q&&!b.dataset.q.includes(q);
-    for(const g of nav.querySelectorAll('.group'))g.hidden=![...g.querySelectorAll('.item')].some(b=>!b.hidden);for(const d of nav.querySelectorAll('details.sec')){const any=[...d.querySelectorAll('.item')].some(b=>!b.hidden);d.hidden=!any;if(q&&any)d.open=true}
+    for(const g of nav.querySelectorAll('.group')){const any=[...g.querySelectorAll('.item')].some(b=>!b.hidden);g.hidden=!any;if(q&&any&&g.tagName==='DETAILS')g.open=true}for(const d of nav.querySelectorAll('details.sec')){const any=[...d.querySelectorAll('.item')].some(b=>!b.hidden);d.hidden=!any;if(q&&any)d.open=true}
     omniParamFilter(q)})}
 function refreshNav(){for(const it of ITEMS){const b=$('nav-'+it.key);if(!b)continue;b.setAttribute('aria-current',it.key===state.cur||PICK_OF[state.cur]===it.key?'true':'false');const sw=b.querySelector('.sw'),st=b.querySelector('.st');
   const v=state.vals[it.key];sw.style.color=it.sparse?({game:'#9aa6b3',theme:LOCKED.sys,screen:LOCKED.sys,sfx:LOCKED.amber}[it.kind]):it.kind==='states'?LOCKED.nvn:it.kind==='enemy'?P()[v.role]:it.kind==='fx'||it.kind==='module'?(it.swatch||LOCKED.sys):it.kind==='terrain'?v.high:it.kind==='palette'?P().bone:'#9aa6b3';
@@ -44,7 +45,8 @@ function buildParams(){const it=BYKEY[state.cur],box=$('params');box.innerHTML='
     const show=val=>{if(p.type==='color')out.textContent=val.slice(1);else if(!p.type)out.textContent=fmt(val,p.step);row.classList.toggle('changed',!same(val,base[p.k]));sync()};
     inp.addEventListener('input',()=>{const val=p.type==='color'||p.type==='select'?inp.value:parseFloat(inp.value);v[p.k]=val;show(val);changed(it)});
     undo.addEventListener('click',()=>{v[p.k]=dflt;inp.value=dflt;show(dflt);changed(it)});
-    sync();box.appendChild(row)}}
+    sync();box.appendChild(row)}
+  collapseHeads(box,it.key)}
 const fmt=(v,s)=>s>=1?String(Math.round(v)):s>=.1?v.toFixed(1):v.toFixed(2);
 let checkTimer=0;
 function changed(it){if(it.sparse)omniChanged(it);if(it.kind==='palette')applyPalette();if(it.kind==='enemy'||it.kind==='palette'||it.kind==='states')state.ver++;refreshNav();clearTimeout(checkTimer);checkTimer=setTimeout(renderChecks,180)}
@@ -113,7 +115,7 @@ async function connect(){let db=null;try{db=window.claude&&window.claude.use?awa
     if(first){applyPalette();state.ver++;const n=snap.size;setStatus(n?`Loaded ${n} saved item${n>1?'s':''}.`:'Connected. Nothing saved yet: these are the defaults.');first=false;state.dbReady=true;buildParams();renderChecks();loadHistory()}omniApplyAll();refreshNav()},
     e=>{clearTimeout(timer);setStatus('Could not read saved items: '+(e.message||e.code),true)})}
 let histKey=null;
-async function loadHistory(){const it=BYKEY[state.cur],h=$('hist');if(it.kind==='combat')return;if(!state.db){h.innerHTML='<div class="empty">History appears here once the shared save connects.</div>';return}
+async function loadHistory(){const it=BYKEY[state.cur],h=$('hist');if(it.kind==='combat'||it.kind==='cards')return;if(!state.db){h.innerHTML='<div class="empty">History appears here once the shared save connects.</div>';return}
   histKey=it.key;try{const snap=await state.db.collection('items/'+it.key+'/versions').orderBy('n','desc').limit(30).get();if(histKey!==it.key)return;
     if(snap.empty){h.innerHTML='<div class="empty">No saved versions yet. Save one to start the history; mark one Approved for Claude to port into the game.</div>';return}
     const ap=state.approved[it.key];h.innerHTML='';for(const d of snap.docs){const x=d.data(),row=document.createElement('div');row.className='hv'+(x.n===ap?' ap':'');
@@ -142,7 +144,7 @@ for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,()=>{if(drag
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=window.__T!=null?window.__T:reduced?2.2:now/1000;const it=BYKEY[state.cur],t0=performance.now();
   g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.filter='none';
-  if(it.sparse){requestAnimationFrame(frame);return}
+  if(it.sparse||it.kind==='cards'){requestAnimationFrame(frame);return}
   try{if(it.kind==='enemy'||it.kind==='palette')sceneEnemy(g,W,Hh,t,it.kind==='palette'?BYKEY['enemy-shiver']:it);else if(it.kind==='fx')sceneFX(g,W,Hh,t,it);else if(it.kind==='module')sceneModule(g,W,Hh,t,it,state.vals[it.key],dt);else if(it.kind==='states')sceneStates(g,W,Hh,t);else if(it.kind==='terrain'){const r=sceneTerrain(g,W,Hh,t,it);$('perf').dataset.mach=r.mach.toFixed(2)}else sceneCombat(g,W,Hh,t,dt)}
   catch(e){g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#000';g.fillRect(0,0,W,Hh);label(g,'Render error: '+e.message,16,30,'#ff8a6a',13);console.error(e)}
   if(it.kind==='palette'){g.setTransform(dpr,0,0,dpr,0,0);paletteRow(g,W,Hh,t)}

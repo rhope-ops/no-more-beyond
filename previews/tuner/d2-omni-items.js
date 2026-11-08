@@ -2,7 +2,7 @@
    Built from OMNI_DATA (tools/build_tuner.py embeds GAME as catalog.js leaves it, SFX_DEF and the :root theme vars).
    These items are "sparse": their saved params hold only the values that differ from the game's current source, keyed by
    path (GAME.a.b, SFX_DEF.bmr.g, css|file|selector|prop, text|selector|node). tools/sync_tuner.py writes approved ones back. */
-const OMNI_GROUPS={game:'Game values',ui:'Menus & screens',sfx:'Sound effects'};
+const OMNI_GROUPS={ui:'Menus & screens',sfx:'Sound effects',cards:'Cards'};
 const HEXC=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 function leafParam(k,label,v){const t=typeof v;
   if(t==='boolean')return{k,label,type:'bool',def:v};
@@ -13,14 +13,39 @@ function leafParam(k,label,v){const t=typeof v;
 function walkLeaves(obj,prefix,label,out,depth){for(const[k,v]of Object.entries(obj)){const p=prefix+'.'+k,l=label?label+'.'+k:k;
   if(v&&typeof v==='object'){if(depth<1&&!Array.isArray(v)&&Object.keys(v).length>3)out.push({type:'head',label:l});walkLeaves(v,p,l,out,depth+1)}
   else{const q=leafParam(p,l,v);if(q)out.push(q)}}return out}
+/* Game values: one item per top-level GAME branch, filed under a category, alphabetical. Sound has its own section. */
+const GAME_CATS=[['Weapons & abilities',{abilities:['Weapon abilities','Each weapon\'s numbers: damage, cooldowns, NVN costs, ranges, charges.'],shared:['Shared weapon rules','Rules every weapon uses, such as the chrono (aiming) time scale.'],
+    weaponLabels:['Weapon labels','Player-facing weapon names where the internal id differs (BLK shows as BMR).'],weaponThresholds:['Weapon unlock thresholds','When each weapon becomes available.'],automation:['Automation','Automation cards: which weapons can fire on their own and how.']}],
+  ['Player & run',{player:['Player','Player damage floor, damage reduction cap and DPS readout easing.'],progression:['Levels & EXP','Level-up costs and EXP pacing.'],powerCurve:['Power curve','How fast player power is expected to grow over a run.'],round:['Run timing','Run length and timing rules.'],
+    nevenite:['NVN resource','NVN capacity, start amount, drop rate, pickup life and per-weapon costs.'],powerups:['Power-ups','Power-up pickups and their effects.'],powerupPacing:['Power-up pacing','How often power-ups appear.'],dpsTiers:['DPS readout tiers','DPS thresholds and the tier label the HUD shows.']}],
+  ['Cards & drafting',{drafting:['Drafting rules','How offers are built: forced specials, rerolls, gates.'],compoundDraft:['Compound draft','Card families and variant counts in the draft pool.'],paths:['Upgrade paths','Force / Generation / Recurrence path ranks and milestones per weapon.'],
+    mythics:['Mythic cards','Mythic card effect values.'],hybrids:['Hybrid cards','Hybrid card effect values.'],legends:['Legendary cards','Legendary card effect values.'],rarityNicks:['Rarity names','Display names of card rarity tiers.'],upgradeNicks:['Upgrade names','Short display names of upgrades.']}],
+  ['Permanent skills',{permanentNodes:['Permanent nodes','The permanent skill tree: node costs, ranks and effects bought with Echoes.']}],
+  ['Enemies',{probes:['Enemy types','Each enemy type: health, speed, damage, size and behaviour numbers.'],families:['Enemy families','Family-level rules shared by enemy types.'],ranks:['Enemy ranks','Rank steps (Standard to Prime): scale and stat multipliers.'],
+    elites:['Elites','Elite enemies: spawn rules and bonuses.'],giants:['Giants','Giant enemies.'],enemyCombat:['Enemy combat','Enemy attacks: projectiles, telegraphs, artillery.'],swarmTuning:['Swarm density','Enemy population caps and spawn pacing.'],
+    commandAuras:['Command auras','Command auras (Interdict and others): who carries them and what they do.'],response:['Adaptive response','How the swarm adapts to the player: aggression, counters, escalation.']}],
+  ['Bosses & Needles',{bosses:['Bosses','Boss stats and phases.'],bossCombat:['Boss combat','Boss attacks and patterns.'],spires:['Needles (spawning)','Needle (spire) spawning: rise, doors, emergence.'],spireTypes:['Needle types','Normal, boss and mega Needle variants.']}],
+  ['World & camera',{enclosure:['Arena enclosure','The enclosing machine: arena radius, wall, reveal time and budgets.'],terrain:['Terrain','Terrain bakes, biomes and machinery reveal.'],camera:['Camera','Camera zoom with DPS and run time.']}],
+  ['Look & HUD',{art:['Art (drawers)','Drawer tunables for enemies and objects (art-style.md).'],fx:['Weapon effects','Weapon effect looks: trails, glows, budgets.'],palette:['Game palette','Game colours (the Visuals palette item is the art-direction view).'],
+    presentation:['Presentation','Screen-level presentation: shake, flashes, flourishes.'],hud:['HUD','HUD ring layout, notices, damage arcs and run phase labels.']}],
+  ['Audio',{music:['Music engine','Music engine rules (tracks are tuned on the Music Desk).']}]];
+const GAME_META={};GAME_CATS.forEach(([cat,m])=>{for(const[k,[n,r]]of Object.entries(m))GAME_META[k]={cat,name:n,role:r}});
+const natCmp=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
+const humanize=k=>k.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/^./,c=>c.toUpperCase());
+function docOf(path){let q=path;while(q){if(OMNI_DATA.docs[q])return OMNI_DATA.docs[q];q=q.slice(0,Math.max(0,q.lastIndexOf('.')))}return''}
+function gameParams(k,v){const root='GAME.'+k;if(!v||typeof v!=='object'){const q=leafParam(root,k,v);return q?[Object.assign(q,{desc:docOf(root)})]:[]}
+  const top=[],groups=[];
+  for(const key of Object.keys(v).sort(natCmp)){const x=v[key];
+    if(x&&typeof x==='object'){const leaves=[];(function walk(o,p,l){for(const kk of Object.keys(o)){const y=o[kk],pp=p+'.'+kk,ll=l?l+'.'+kk:kk;if(y&&typeof y==='object')walk(y,pp,ll);else{const q=leafParam(pp,ll,y);if(q)leaves.push(Object.assign(q,{desc:docOf(pp)}))}}})(x,root+'.'+key,'');
+      leaves.sort((a,b)=>natCmp(a.label,b.label));if(leaves.length)groups.push({type:'head',label:key,desc:docOf(root+'.'+key)},...leaves)}
+    else{const q=leafParam(root+'.'+key,key,x);if(q)top.push(Object.assign(q,{desc:docOf(root+'.'+key)}))}}
+  return top.length&&groups.length?[{type:'head',label:'General'},...top,...groups]:[...top,...groups]}
 const OMNI_ITEMS=[];
-/* Game values: one item per top-level GAME branch (sound has its own group). */
-const GAME_ROLES={hud:'HUD ring, notices, phases.',camera:'Camera zoom and follow.',palette:'Game palette (the Visuals palette item is the art-direction view of it).',art:'Drawer tunables (art-style).',
-  fx:'Weapon effect tunables.',terrain:'Terrain bakes and reveal.',abilities:'Weapon numbers.',shared:'Shared rules: chrono and more.',probes:'Enemy families.',bosses:'Bosses.',player:'Player.',nevenite:'NVN resource.',drafting:'Drafting rules.',progression:'Levels and EXP.'};
-for(const[k,v]of Object.entries(OMNI_DATA.game)){if(k==='version'||k==='sfx')continue;
-  const params=v&&typeof v==='object'?walkLeaves(v,'GAME.'+k,'',[],0):[leafParam('GAME.'+k,k,v)].filter(Boolean);if(!params.some(p=>p.k))continue;
-  OMNI_ITEMS.push({key:'game-'+k,group:OMNI_GROUPS.game,name:k,kind:'game',sparse:true,params,
-    role:(GAME_ROLES[k]||'catalog.js GAME.'+k+'.')+' Changes apply to the live game at once; values read only at load need "Restart game". Approved versions are written into catalog.js.'})}
+{const gi=[];for(const[k,v]of Object.entries(OMNI_DATA.game)){if(k==='version'||k==='sfx')continue;const params=gameParams(k,v);if(!params.some(p=>p.k))continue;
+  const m=GAME_META[k]||{cat:'Other',name:humanize(k),role:''};
+  gi.push({key:'game-'+k,group:m.cat,name:m.name,kind:'game',sparse:true,params,branch:k,
+    role:(m.role||'catalog.js GAME.'+k+'.')+' Changes reach the live game at once; values read only at load need Restart.'})}
+  const order=GAME_CATS.map(c=>c[0]).concat('Other');gi.sort((a,b)=>order.indexOf(a.group)-order.indexOf(b.group)||natCmp(a.name,b.name));OMNI_ITEMS.push(...gi)}
 /* Menus and screens */
 OMNI_ITEMS.push({key:'ui-theme',group:OMNI_GROUPS.ui,name:'Theme colours',kind:'theme',sparse:true,screen:'menu',
   role:'Every CSS colour variable the menus and HUD use (:root). Pick a screen above to see it. Approved versions are written into the stylesheet that declares each variable.',
@@ -52,4 +77,5 @@ for(const[g,list]of SFX_ITEM_GROUPS){const ids=list.filter(id=>OMNI_DATA.sfxdef&
     role:'Per-sound gain, retrigger gap and jitter (system-sfx.js SFX_DEF). Press a sound to hear it with the game\'s engine; the pad has stress tests. Approved versions are written into system-sfx.js.'})}
 {const rest=Object.keys(OMNI_DATA.sfxdef||{}).filter(k=>!SFX_KNOWN.has(k));if(rest.length){const it=OMNI_ITEMS.find(i=>i.key==='sfx-interface');
   for(const id of rest){const d=OMNI_DATA.sfxdef[id];it.sounds.push(id);it.params.push({type:'head',label:id,play:id});for(const[p,l,mn,mx,st]of SFX_PROPS)if(p in d)it.params.push({k:`SFX_DEF.${id}.${p}`,label:l,type:'num',def:d[p],min:mn,max:Math.max(mx,d[p]),step:st})}}}
+OMNI_ITEMS.push({key:'cards',group:OMNI_GROUPS.cards,name:'Card Editor',kind:'cards',params:[],role:'Card names, text, per-rank values and design notes. The editor saves its own versions; "sync cards" carries them into the game.'});
 for(const it of OMNI_ITEMS){it.base={};for(const p of it.params)if(p.k)it.base[p.k]=p.def;ITEMS.push(it);BYKEY[it.key]=it}

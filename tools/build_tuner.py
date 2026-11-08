@@ -11,7 +11,8 @@ The page is assembled from previews/tuner/ (a-shell.html + the JS parts: b, c, w
   - SFX_DEF from system-sfx.js: the defaults of every "Sound effects" item;
   - every CSS custom property declared on :root in the game's stylesheets and index.html: the "Theme" item;
   - system-sfx.js itself, wrapped in a closure, so the SFX tab plays sounds with the game's own engine.
-The publish folder holds index.html (the page) and game/ (a copy of the game with previews/tuner/omni-hook.js inserted
+The publish folder holds index.html (the page), cards/index.html (the Card Editor, previews/card-editor/, run in a
+frame on the Tuner's database) and game/ (a copy of the game with previews/tuner/omni-hook.js inserted
 after catalog.js, and a music index with empty rotations: music is tuned on the Music Desk, not here). Each game file is
 listed in OUT/files.json as {published path: repo path}; publish the page with that map as the Artifact `files`.
 The numbers printed (files, MiB) are the publish size against the artifact limits (511 files / 256 MiB per version).
@@ -66,6 +67,9 @@ def build(out):
     files = game_files()
     data = json.loads(subprocess.run(['node', '-e', NODE_EVAL, str(ROOT / 'catalog.js'), str(ROOT / 'system-sfx.js')], capture_output=True, text=True, check=True).stdout)
     data['theme'] = theme_vars(files)
+    sys.path.insert(0, str(ROOT / 'tools'))
+    from game_docs import describe
+    data['docs'] = {k: v for k, v in describe().items() if v}  # hand-written (previews/tuner/game-docs/) or catalog.js comment
     sfx_src = (ROOT / 'system-sfx.js').read_text(encoding='utf-8')
     # The game's SFX engine in its own scope; the shim stands in for the game globals it reads.
     engine = ("const SFXE=(()=>{var audioCtx=null,sound=true,state='menu',meta={settings:{effectsVolume:.8}};"
@@ -88,12 +92,18 @@ def build(out):
     tag = re.search(r'<script src="catalog\.js[^"]*"></script>', html).group(0)
     (g / 'index.html').write_text(html.replace(tag, tag + '<script src="omni-hook.js"></script>', 1), encoding='utf-8')
     (g / 'omni-hook.js').write_text((SRC / 'omni-hook.js').read_text(encoding='utf-8'), encoding='utf-8')
+    # Card Editor: its own page in cards/, sharing the Tuner's window.claude (db `cards`) through the parent frame
+    ce = (ROOT / 'previews/card-editor/index.html').read_text(encoding='utf-8')
+    shim = ('<script>/* Omniversal Tuner: use the parent page\'s capabilities (same db) */try{if(!window.claude&&window.parent!==window&&window.parent.claude)'
+            'window.claude={use:n=>window.parent.claude.use(n)}}catch(e){}</script>')
+    (out / 'cards').mkdir(exist_ok=True)
+    (out / 'cards/index.html').write_text(ce.replace('<body>', '<body>' + shim, 1), encoding='utf-8')
     idx = json.loads((ROOT / 'data/music/index.json').read_text())
     idx.update(inRunRotation=[], bossRotation=[], bossScore=None, menuTrack=None, note='Omniversal Tuner copy: no music (tuned on the Music Desk).')
     (g / 'data/music/index.json').write_text(json.dumps(idx, indent=1))
     rel = lambda p: str(p.relative_to(ROOT))
     fmap = {'game/' + f: f for f in files if f not in ('index.html', 'data/music/index.json')}
-    fmap.update({'game/index.html': rel(g / 'index.html'), 'game/omni-hook.js': rel(g / 'omni-hook.js'), 'game/data/music/index.json': rel(g / 'data/music/index.json')})
+    fmap.update({'cards/index.html': rel(out / 'cards/index.html'), 'game/index.html': rel(g / 'index.html'), 'game/omni-hook.js': rel(g / 'omni-hook.js'), 'game/data/music/index.json': rel(g / 'data/music/index.json')})
     # the artifact service needs an explicit type for .opus (the game artifact serves them as audio/ogg)
     fmap = {k: ({'from': v, 'contentType': 'audio/ogg'} if v.endswith('.opus') else v) for k, v in fmap.items()}
     (out / 'files.json').write_text(json.dumps(fmap, indent=1))
@@ -202,6 +212,27 @@ def steps(pg, port, shot, notes, errors):
         shot(pg, '6-sfx')
         pg.evaluate("()=>{showAB('A')}"); pg.wait_for_timeout(300); pg.evaluate("()=>{showAB('working');document.getElementById('diff').open=true;renderDiff()}")
         note('diff: ' + pg.evaluate("()=>document.getElementById('diff-n').textContent"))
+        # play bar: Start, Pause, Stop
+        pg.evaluate("()=>select('ui-menu')"); pg.wait_for_timeout(500); wait_loaded(pg); pg.wait_for_timeout(1500)
+        seq = []
+        for btn, want in (('pb-start', 'play'), ('pb-pause', 'pause'), ('pb-pause', 'play'), ('pb-stop', 'menu')):
+            pg.evaluate(f"()=>document.getElementById('{btn}').click()"); pg.wait_for_timeout(1500); wait_loaded(pg); pg.wait_for_timeout(1500)
+            st = pg.evaluate('()=>OMNI.win.eval(`state`)'); seq.append(f'{btn}->{st}')
+            if st != want:
+                errors.append(f'play bar {btn}: state {st}, want {want}')
+        note('play bar: ' + ', '.join(seq))
+        # folding: every nav group and panel heading folds
+        n = pg.evaluate("()=>{select('game-abilities');const h=[...document.querySelectorAll('#params .sub.fold')];if(!h.length)return 'no headings';h[0].click();const r=h[0].nextElementSibling.classList.contains('folded');h[0].click();return [h.length,r,document.querySelectorAll('details.group').length]}")
+        note(f'fold: {n}')
+        d = pg.evaluate("()=>[document.querySelectorAll('#params .row .desc:not(.none)').length,document.querySelectorAll('#params .row .desc.none').length]")
+        note(f'abilities rows with description / without: {d}')
+        # Card Editor
+        pg.evaluate("()=>select('cards')"); pg.wait_for_timeout(6000)
+        t = pg.evaluate("()=>{const f=document.getElementById('cf');return f&&f.contentDocument?f.contentDocument.title:'no frame'}")
+        note(f'card editor frame title: {t}')
+        if 'Card Editor' not in t:
+            errors.append('card editor did not load: ' + t)
+        shot(pg, '7-cards')
 
 
 def main():

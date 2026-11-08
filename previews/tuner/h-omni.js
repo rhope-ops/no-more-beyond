@@ -103,7 +103,7 @@ function toHex(s){if(!s)return null;s=String(s).trim();if(HEXC.test(s)){return s
 
 /* ---------- params panel for sparse items ---------- */
 function omniRow(it,p,v){const id='p-'+it.key+'-'+p.k.replace(/[^\w]/g,'_'),row=document.createElement('div'),val=p.k in v?v[p.k]:p.def;row.className='row o'+(same(val,it.base[p.k])?'':' changed');
-  row.dataset.q=(p.label+' '+p.k).toLowerCase();row.dataset.k=p.k;
+  row.dataset.q=(p.label+' '+p.k+' '+(p.desc||'')).toLowerCase();row.dataset.k=p.k;
   const set=x=>{if(same(x,it.base[p.k]))delete v[p.k];else v[p.k]=x;row.classList.toggle('changed',!same(x,it.base[p.k]));changed(it)};
   const lab=`<label for="${id}" title="${esc(p.k)}">${esc(p.label)}</label>`;
   if(p.type==='num'){const lo=Math.min(p.min,val),hi=Math.max(p.max,val);row.innerHTML=lab+`<input type="range" id="${id}" min="${lo}" max="${hi}" step="${p.step}" value="${val}"><input type="number" class="num" step="${p.step}" value="${val}" aria-label="${esc(p.label)} value">`;
@@ -113,7 +113,10 @@ function omniRow(it,p,v){const id='p-'+it.key+'-'+p.k.replace(/[^\w]/g,'_'),row=
   else if(p.type==='color'){row.innerHTML=lab+`<input type="color" id="${id}" value="${toHex(val)||'#000000'}"><input type="text" class="num" value="${esc(val)}">`;const c=row.querySelector('[type=color]'),t=row.querySelector('.num');c.oninput=()=>{t.value=c.value;set(c.value)};t.onchange=()=>{const h=toHex(t.value);if(h)c.value=h;set(t.value.trim())}}
   else if(p.type==='css'){row.innerHTML=lab;row.appendChild(cssValInput(val,x=>set(x===''?it.base[p.k]:x)))}
   else{row.innerHTML=lab+`<input type="text" id="${id}" class="wide" value="${esc(val)}">`;row.querySelector('input').onchange=e=>set(e.target.value)}
-  const rs=document.createElement('button');rs.className='rs';rs.title='Back to the game\'s current value: '+String(it.base[p.k]);rs.textContent='↺';rs.onclick=()=>{delete v[p.k];changed(it);buildParams()};row.appendChild(rs);return row}
+  const rs=document.createElement('button');rs.className='rs';rs.title='Back to the game\'s current value: '+String(it.base[p.k]);rs.textContent='↺';rs.onclick=()=>{delete v[p.k];changed(it);buildParams()};row.appendChild(rs);
+  if(p.desc){const d=document.createElement('small');d.className='desc'+(p.desc.endsWith('(unclear)')?' unclear':'');d.textContent=p.desc.length>160?p.desc.slice(0,157)+'…':p.desc;d.title=p.desc;row.appendChild(d)}
+  else if(it.kind==='game'){const d=document.createElement('small');d.className='desc none';d.textContent='No description yet.';row.appendChild(d)}
+  return row}
 function buildOmniParams(it,box){const v=state.vals[it.key]||(state.vals[it.key]={}),n=it.params.filter(p=>p.k).length;
   const bar=document.createElement('div');bar.className='pbar';bar.innerHTML=`<input type="search" id="pq" placeholder="${it.kind==='screen'?'Filter overrides':'Filter '+n+' values'}"><label class="lock"><input type="checkbox" id="pchg">Changed only</label>`;box.appendChild(bar);
   $('pq').value=OMNI.pq;$('pchg').checked=OMNI.pchg;$('pq').oninput=()=>{OMNI.pq=$('pq').value;filterRows()};$('pchg').onchange=()=>{OMNI.pchg=$('pchg').checked;filterRows()};
@@ -125,19 +128,27 @@ function buildOmniParams(it,box){const v=state.vals[it.key]||(state.vals[it.key]
       const rs=document.createElement('button');rs.className='rs';rs.title='Remove this change';rs.textContent='↺';rs.onclick=()=>{delete v[k];changed(it);buildParams();renderElement()};row.appendChild(rs);box.appendChild(row)}
     filterRows();return}
   const frag=document.createDocumentFragment();let head=null;
-  for(const p of it.params){if(p.type==='head'){head=document.createElement('div');head.className='sub';head.textContent=p.label;
+  for(const p of it.params){if(p.type==='head'){head=document.createElement('div');head.className='sub';head.textContent=p.label;if(p.desc)head.title=p.desc;
       if(p.play){const b=document.createElement('button');b.className='play';b.textContent='▶ Play';b.onclick=()=>playSfx(p.play);head.appendChild(b)}frag.appendChild(head);continue}
     frag.appendChild(omniRow(it,p,v))}
-  box.appendChild(frag);filterRows()}
+  box.appendChild(frag);collapseHeads(box,it.key);filterRows()}
 function filterRows(){const q=(OMNI.pq||'').trim().toLowerCase(),nq=OMNI.navq,box=$('params');let lastHead=null,headShow=false;
   for(const el of box.children){if(el.classList.contains('sub')){if(lastHead)lastHead.hidden=!headShow;lastHead=el;headShow=false;continue}if(!el.dataset.k)continue;
     const show=(!q||el.dataset.q.includes(q))&&(!nq||el.dataset.q.includes(nq)||BYKEY[state.cur].name.toLowerCase().includes(nq))&&(!OMNI.pchg||el.classList.contains('changed'));el.hidden=!show;if(show)headShow=true}
   if(lastHead)lastHead.hidden=!headShow}
+/* Every sub-heading in the panel folds the rows under it; folded state is remembered per item. */
+function collapseHeads(box,key){let shut={};try{shut=JSON.parse(LS.get('shut')||'{}')}catch(e){}
+  const heads=[...box.children].filter(e=>e.classList.contains('sub'));
+  const apply=h=>{const on=!!shut[key+'|'+h.dataset.label];h.classList.toggle('shut',on);h.setAttribute('aria-expanded',String(!on));let n=h.nextElementSibling;while(n&&!n.classList.contains('sub')){n.classList.toggle('folded',on);n=n.nextElementSibling}};
+  for(const h of heads){if(!h.nextElementSibling||h.nextElementSibling.classList.contains('sub'))continue;h.dataset.label=h.firstChild?h.firstChild.textContent:h.textContent;h.classList.add('fold');h.tabIndex=0;h.setAttribute('role','button');
+    const tog=e=>{if(e.target.closest('button'))return;const k=key+'|'+h.dataset.label;shut[k]=!shut[k];if(!shut[k])delete shut[k];LS.set('shut',JSON.stringify(shut));apply(h)};
+    h.addEventListener('click',tog);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(e)}});apply(h)}}
 function omniParamFilter(q){OMNI.navq=q;if(BYKEY[state.cur].sparse)filterRows()}
 
 /* ---------- selection: which stage shows ---------- */
 const frameHint=()=>'Live game. Click inside to play (` is the dev pause). Values apply at once; press Restart game for values read only at load.';
-function omniSelect(it){const fr=usesFrame(it),sx=it.kind==='sfx';$('cv').hidden=!!it.sparse;document.querySelectorAll('.omni-ctl').forEach(e=>e.hidden=!fr);$('c-inspect').hidden=!(it.kind==='screen'||it.kind==='theme');
+function ensureCards(){if(OMNI.cards)return;const f=document.createElement('iframe');f.id='cf';f.title='Card Editor';f.src='cards/index.html';$('stage').appendChild(f);OMNI.cards=f}
+function omniSelect(it){const fr=usesFrame(it),sx=it.kind==='sfx',cd=it.kind==='cards';document.body.classList.toggle('cards-mode',cd);if(cd)ensureCards();if(OMNI.cards)OMNI.cards.hidden=!cd;$('cv').hidden=!!it.sparse||cd;document.querySelectorAll('.omni-ctl').forEach(e=>e.hidden=!fr);$('c-inspect').hidden=!(it.kind==='screen'||it.kind==='theme');
   if(fr){ensureFrame();OMNI.frame.hidden=false;if(it.screen&&it.screen!==OMNI.screen)goScreen(it.screen);$('hint').textContent=OMNI.inspect?'Inspect is on: click any element in the game to tune it.':frameHint()}else if(OMNI.frame){if(!OMNI.frame.hidden&&OMNI.loaded&&gev('state')==='play')gev('togglePause()');OMNI.frame.hidden=true;if(OMNI.inspect)setInspect(false)} // a hidden run pauses (no sound, no CPU)
   $('s-el').hidden=!(it.kind==='screen'||it.kind==='theme');renderElement();
   $('sfxpad').hidden=!sx;if(sx){buildPad(it);$('hint').textContent='Sounds play with the game\'s own SFX engine and the values in the panel.'}
@@ -173,7 +184,7 @@ function omniChecks(it){const v=norm(it.key,state.vals[it.key]),keys=Object.keys
   return out}
 
 /* ---------- snapshots: whole-tuner versions for A/B comparison ---------- */
-function allVals(src){const o={};for(const it of ITEMS){if(it.kind==='combat')continue;const x=src(it);o[it.key]=norm(it.key,x==null?defaults(it):x)}return o}
+function allVals(src){const o={};for(const it of ITEMS){if(it.kind==='combat'||it.kind==='cards')continue;const x=src(it);o[it.key]=norm(it.key,x==null?defaults(it):x)}return o}
 const PSEUDO={working:['Working (unsaved edits)',()=>allVals(it=>OMNI.mode==='working'?state.vals[it.key]:(OMNI.working||state.vals)[it.key])],
   source:['Game source (defaults)',()=>allVals(it=>defaults(it))],saved:['Latest saved versions',()=>allVals(it=>state.saved[it.key]&&state.saved[it.key].params)],
   approved:['Approved versions',()=>allVals(it=>state.saved[it.key]&&state.saved[it.key].approvedParams)]};
@@ -182,14 +193,14 @@ function snapName(id){return PSEUDO[id]?PSEUDO[id][0]:((OMNI.snaps.find(x=>x.id=
 function fillSnapSelects(){for(const[sid,def]of[['snap-a','source'],['snap-b','working']]){const s=$(sid),cur=s.value||LS.get(sid)||def;
   s.innerHTML=Object.entries(PSEUDO).map(([k,[l]])=>`<option value="${k}">${esc(l)}</option>`).join('')+(OMNI.snaps.length?'<optgroup label="Snapshots">'+OMNI.snaps.map(x=>`<option value="${x.id}">${esc(x.name)} · ${new Date(x.savedAt).toLocaleDateString()}</option>`).join('')+'</optgroup>':'');
   s.value=[...s.options].some(o=>o.value===cur)?cur:def}}
-function loadVals(vals){for(const it of ITEMS){if(it.kind==='combat')continue;state.vals[it.key]=it.sparse?Object.assign({},vals[it.key]||{}):norm(it.key,vals[it.key])}applyPalette();state.ver++;omniApplyAll();buildParams();refreshNav();renderChecks();renderElement()}
+function loadVals(vals){for(const it of ITEMS){if(it.kind==='combat'||it.kind==='cards')continue;state.vals[it.key]=it.sparse?Object.assign({},vals[it.key]||{}):norm(it.key,vals[it.key])}applyPalette();state.ver++;omniApplyAll();buildParams();refreshNav();renderChecks();renderElement()}
 function showAB(which){const id=which==='working'?null:$(which==='A'?'snap-a':'snap-b').value;
   if(which==='working'||id==='working'){if(OMNI.mode!=='working'&&OMNI.working){loadVals(OMNI.working);OMNI.working=null}OMNI.mode='working'}
   else{const vals=snapVals(id);if(!vals)return;if(OMNI.mode==='working')OMNI.working=JSON.parse(JSON.stringify(state.vals));loadVals(vals);OMNI.mode=which}
   for(const[b,m]of[['ab-a','A'],['ab-b','B'],['ab-w','working']])$(b).setAttribute('aria-pressed',OMNI.mode===m);document.body.classList.toggle('viewing',OMNI.mode!=='working');$('btn-save').disabled=OMNI.mode!=='working'||!state.db;
   $('ab-status').textContent=OMNI.mode==='working'?'Showing your working values. Press X to flip A and B.':`Showing ${OMNI.mode}: ${snapName(id)}. Edits here are not kept; press "Working" to go back.`}
 function renderDiff(){const a=snapVals($('snap-a').value),b=snapVals($('snap-b').value),box=$('diff-body');LS.set('snap-a',$('snap-a').value);LS.set('snap-b',$('snap-b').value);if(!a||!b){box.innerHTML='';return}
-  const rows=[];for(const it of ITEMS){if(it.kind==='combat')continue;const A=a[it.key]||{},B=b[it.key]||{},keys=new Set([...Object.keys(A),...Object.keys(B)]);
+  const rows=[];for(const it of ITEMS){if(it.kind==='combat'||it.kind==='cards')continue;const A=a[it.key]||{},B=b[it.key]||{},keys=new Set([...Object.keys(A),...Object.keys(B)]);
     for(const k of keys){const dv=it.sparse?it.base[k]:undefined,x=k in A?A[k]:dv,y=k in B?B[k]:dv;if(same(x,y))continue;const p=it.params.find(q=>q.k===k);rows.push([it,p?p.label:k,x,y])}}
   const f=x=>x==null?'—':typeof x==='object'?(x.to!=null?x.to:JSON.stringify(x)):typeof x==='number'?String(+x.toFixed(4)):String(x);
   $('diff-n').textContent=rows.length+' different';
@@ -210,7 +221,16 @@ $('btn-default').onclick=()=>{const it=BYKEY[state.cur];state.vals[it.key]=defau
 $('note').addEventListener('keydown',e=>{if(e.key==='Enter')save()});
 $('v-screen').innerHTML=SCREENS.map(([id,n])=>`<option value="${id}">${n}</option>`).join('');$('v-screen').value=OMNI.screen;$('v-screen').onchange=()=>goScreen($('v-screen').value);
 $('v-fsize').value=OMNI.size;$('v-fsize').onchange=()=>{OMNI.size=$('v-fsize').value;LS.set('fsize',OMNI.size);layoutFrame()};
-$('v-restart').onclick=()=>reloadGame(OMNI.screen);$('v-inspect').onclick=()=>setInspect(!OMNI.inspect);
+/* play bar: Start (new run, or resume), Pause / Resume, Stop (end the run, back to the main menu), Restart (reload with every current value) */
+$('pb-start').onclick=()=>{if(!OMNI.loaded)return;const st=gev('state');if(st==='pause')gev('togglePause()');else if(st==='menu'){OMNI.screen='hud';$('v-screen').value='hud';LS.set('screen','hud');gev('start()')}else reloadAndRun()};
+$('pb-pause').onclick=()=>{if(!OMNI.loaded)return;const st=gev('state');if(st==='play'||st==='pause')gev('togglePause()')};
+$('pb-stop').onclick=()=>{OMNI.screen='menu';reloadGame('menu')};
+$('pb-restart').onclick=()=>reloadAndRun();
+function reloadAndRun(){OMNI.screen='hud';$('v-screen').value='hud';reloadGame('hud')}
+setInterval(()=>{if(!OMNI.frame||OMNI.frame.hidden)return;const st=OMNI.loaded?gev('state'):'loading',t=OMNI.loaded?gev('typeof roundElapsed==="function"?roundElapsed():0'):0,
+  lbl={play:'Playing',pause:'Paused',menu:'Main menu',upgrade:'Drafting',end:'Run over',loading:'Loading',settings:'Settings'}[st]||String(st||'');
+  $('pb-state').textContent=lbl+(st==='play'||st==='pause'||st==='upgrade'?' · '+Math.floor((t||0)/60)+':'+String(Math.floor((t||0)%60)).padStart(2,'0'):'');
+  $('pb-pause').textContent=st==='pause'?'Resume':'Pause';$('pb-pause').disabled=!(st==='play'||st==='pause');$('pb-start').textContent=st==='pause'?'Resume':'Start';$('pb-start').disabled=st==='play'||st==='upgrade'},500);$('v-inspect').onclick=()=>setInspect(!OMNI.inspect);
 $('btn-snap').onclick=saveSnap;$('ab-a').onclick=()=>showAB('A');$('ab-b').onclick=()=>showAB('B');$('ab-w').onclick=()=>showAB('working');
 $('snap-a').onchange=$('snap-b').onchange=()=>{renderDiff();if(OMNI.mode==='A'||OMNI.mode==='B')showAB(OMNI.mode)};$('diff').addEventListener('toggle',renderDiff);
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,select,textarea'))return;if(e.key==='x'||e.key==='X'){showAB(OMNI.mode==='A'?'B':'A');e.preventDefault()}
