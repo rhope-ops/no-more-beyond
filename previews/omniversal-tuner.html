@@ -1,9 +1,10 @@
-<title>NMB Visual Tuner</title>
+<title>NMB Omniversal Tuner</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&family=Barlow:wght@400;500&display=swap">
 <style>
-/* Layout: three-pane instrument rack. Item list | live stage | tuning panel. Stacks to one column on phones.
+/* NMB Omniversal Tuner. Three-pane instrument rack: item list | live stage (canvas scenes, the live game, or the SFX pad) | tuning panel.
+   Stacks to one column on phones.
    Single dark look on purpose: the game is dark and colours must be judged against it. */
 :root{
   --bg:#07090c; --panel:#0d1116; --panel2:#121821; --line:#1f2834; --line2:#2c3846;
@@ -15,7 +16,7 @@
 }
 html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--body);margin:0}
-.app{display:grid;grid-template-columns:220px minmax(0,1fr) 330px;height:100%;min-height:0;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr) 360px;height:100%;min-height:0;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 .cap{font:600 11px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 /* list */
 nav{border-right:1px solid var(--line);background:var(--panel);overflow:auto;padding-block:14px;display:flex;flex-direction:column;gap:14px}
@@ -80,11 +81,51 @@ button.b:disabled{opacity:.45;cursor:default}
 .status{font-size:12px;color:var(--dim);min-height:1.2em}
 .status.err{color:#ff8a6a}
 .empty{font-size:12px;color:var(--faint)}
-@media (max-width:1100px){.app{grid-template-columns:190px minmax(0,1fr) 290px}}
+
+/* nav sections and search */
+.navq{padding:0 12px}.navq input{width:100%;box-sizing:border-box}
+details.sec{border-top:1px solid var(--line)}details.sec>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:9px 16px;font:600 12px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--fg)}
+details.sec>summary::-webkit-details-marker{display:none}details.sec>summary::before{content:'▸';color:var(--dim);font-size:10px}details.sec[open]>summary::before{content:'▾'}
+details.sec>summary .st{margin-left:auto}details.sec .group{padding-bottom:8px}
+#nav-items{display:flex;flex-direction:column}
+/* live game frame and SFX pad */
+.stage iframe{position:absolute;border:0;transform-origin:0 0;background:#000}
+.stage iframe[hidden],.stage canvas[hidden]{display:none}
+#gf-status{position:absolute;left:12px;top:10px;font:500 11px var(--display);letter-spacing:.1em;text-transform:uppercase;color:#9aa6b3;pointer-events:none}
+#sfxpad{position:absolute;inset:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:radial-gradient(circle at 50% 30%,#0e151d,#05070a)}
+#sfxpad[hidden]{display:none}
+#pad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pb{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line2);font:600 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--fg)}
+.pb small{font:500 10px var(--display);letter-spacing:.1em;color:var(--dim)}.pb:hover{border-color:var(--warn)}.pb:active{background:#2a2410}.pb:focus-visible{outline:1px solid var(--warn)}
+.pb.test{border-style:dashed;color:var(--warn)}
+#pad-voices{display:flex;flex-wrap:wrap;gap:6px}.vm{position:relative;min-width:96px;height:18px;border:1px solid var(--line2);background:var(--panel)}
+.vm i{position:absolute;inset:0 auto 0 0;background:#3d3417}.vm em{position:relative;font:500 10px var(--display);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:#c4ced8;padding:0 6px;line-height:18px}
+/* sparse params */
+.pbar{display:flex;gap:10px;align-items:center;position:sticky;top:0;background:var(--panel);padding:2px 0 6px;z-index:1}.pbar input[type=search]{flex:1;min-width:0}
+.row.o{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 62px 18px}
+.row.o label{word-break:break-word;font-size:11px}
+.row .num{width:100%;box-sizing:border-box;background:var(--panel2);color:var(--fg);border:1px solid var(--line2);font:500 11px var(--display);font-variant-numeric:tabular-nums;padding:3px 4px}
+.row .wide{grid-column:span 2}.row .cssv{grid-column:span 2;display:flex;gap:4px}.row .cssv input[type=text]{flex:1;min-width:0}.row .cssv input[type=color]{width:30px;flex:none}
+.row .rs{all:unset;cursor:pointer;color:var(--faint);text-align:center;font-size:13px}.row .rs:hover{color:var(--warn)}.row:not(.changed) .rs{visibility:hidden}
+.row .note{grid-column:span 2;font-size:11px;color:var(--dim)}.row .src{grid-column:1/-1;font-size:10px;color:var(--faint);margin-top:-4px;word-break:break-all}
+.row.txt textarea{grid-column:span 2;background:var(--panel2);color:var(--fg);border:1px solid var(--line2);font:500 12px var(--body);resize:vertical}
+.sub .play{all:unset;cursor:pointer;float:right;color:var(--warn);font:600 10px var(--display);letter-spacing:.12em}.sub .play:hover{color:var(--fg)}
+.lnk{all:unset;cursor:pointer;color:var(--sys);margin-left:6px}.lnk:hover{text-decoration:underline}
+.elh{display:flex;flex-direction:column;gap:4px}.elh b{font:600 13px var(--display);letter-spacing:.06em}.elh small{font-size:10px;color:var(--faint);word-break:break-all}.elh .b{align-self:flex-start}
+button.b[aria-pressed="true"]{background:#0e3a44;border-color:#1f7d8f;color:#dffaff}
+/* snapshots */
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ab label{display:flex;flex-direction:column;gap:3px;font:600 10px var(--display);letter-spacing:.14em;color:var(--dim)}.ab select{width:100%}
+.snaprow{display:flex;gap:8px}.snaprow input{flex:1;min-width:0}
+#diff summary{cursor:pointer;font:600 10px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}#diff-n{margin-left:6px;color:var(--warn)}
+#diff-body{max-height:300px;overflow:auto;margin-top:6px}#diff-body table{width:100%;border-collapse:collapse;font-size:11px}#diff-body th{text-align:left;color:var(--dim);font:600 9px var(--display);letter-spacing:.12em;text-transform:uppercase;position:sticky;top:0;background:var(--panel)}
+#diff-body td{padding:3px 4px;border-top:1px solid var(--line);word-break:break-word;font-variant-numeric:tabular-nums}#diff-body tr[data-key]{cursor:pointer}#diff-body tr[data-key]:hover td{background:var(--panel2)}
+body.viewing .stage{box-shadow:inset 0 0 0 2px var(--warn)}
+textarea.notes{width:100%;box-sizing:border-box;background:var(--panel2);color:var(--fg);border:1px solid var(--line2);font:500 12px var(--body);resize:vertical}
+@media (max-width:1100px){.app{grid-template-columns:200px minmax(0,1fr) 310px}}
 @media (max-width:820px){
   html,body{height:auto}
   .app{display:flex;flex-direction:column;height:auto;padding-left:0;padding-right:0}
-  nav{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;overflow-x:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  nav{border-right:0;border-bottom:1px solid var(--line);max-height:45vh;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .brand{display:none}
   .group{flex:none}
   .group .cap{padding:0 8px 4px}
@@ -101,7 +142,9 @@ button.b:disabled{opacity:.45;cursor:default}
 </svg>
 <div class="app">
   <nav id="nav" aria-label="Items to tune">
-    <div class="brand"><b>Visual Tuner</b><span>No More Beyond · Tactical Neon</span></div>
+    <div class="brand"><b>Omniversal Tuner</b><span>No More Beyond · visuals · sound · game · menus</span></div>
+    <div class="navq"><input type="search" id="nav-q" placeholder="Search items and values" aria-label="Search items and values"></div>
+    <div id="nav-items"></div>
   </nav>
   <main>
     <div class="bar">
@@ -117,12 +160,18 @@ button.b:disabled{opacity:.45;cursor:default}
       <div class="ctl st-ctl"><label for="v-nvn">Ext. NVN</label><input id="v-nvn" type="range" min="0" max="100" step="5" value="60"><output id="o-nvn">60%</output></div>
       <div class="ctl st-ctl"><label for="v-shield">Shield</label><input id="v-shield" type="range" min="0" max="100" step="5" value="0"><output id="o-shield">0%</output></div>
       <div class="ctl st-ctl"><label for="v-links">Links</label><input id="v-links" type="range" min="0" max="12" step="1" value="4"><output id="o-links">4</output></div>
+      <div class="ctl omni-ctl"><label for="v-screen">Screen</label><select id="v-screen"></select></div>
+      <div class="ctl omni-ctl"><label for="v-fsize">Window</label><select id="v-fsize"><option value="1600x900">1600 × 900</option><option value="1920x1080">1920 × 1080</option><option value="2560x1263">2560 × 1263 (Tyler)</option><option value="1280x720">1280 × 720</option><option value="stage">Fill the stage</option></select></div>
+      <div class="ctl omni-ctl"><button class="b" id="v-restart" title="Reload the live game with every current value">Restart game</button></div>
+      <div class="ctl omni-ctl" id="c-inspect"><button class="b" id="v-inspect" aria-pressed="false" title="Click an element in the game to tune it (Esc ends)">Inspect</button></div>
       <div class="ctl"><label for="v-cvd">Vision</label><select id="v-cvd"><option value="">Normal</option><option value="protan">Red-weak</option><option value="deutan">Green-weak</option></select></div>
     </div>
-    <div class="stage" id="stage"><canvas id="cv"></canvas><div class="hint" id="hint"></div><div class="perf" id="perf"></div></div>
+    <div class="stage" id="stage"><canvas id="cv"></canvas><div id="gf-status"></div>
+      <div id="sfxpad" hidden><div class="ctl"><label for="pad-size">Explosion size (NAM, SLC)</label><input id="pad-size" type="range" min="0" max="1" step="0.05" value="0.5"></div><div id="pad-grid"></div><div class="cap">Live voices</div><div id="pad-voices"></div></div><div class="hint" id="hint"></div><div class="perf" id="perf"></div></div>
   </main>
   <aside id="panel">
     <section id="s-params"><div class="cap">Tuning</div><div id="params"></div></section>
+    <section id="s-el" hidden><div class="cap">Element</div><div id="el-body"></div></section>
     <section id="s-checks"><div class="cap">Style checks</div><div class="checks" id="checks"></div></section>
     <section id="s-save">
       <div class="cap">Shared save</div>
@@ -136,10 +185,107 @@ button.b:disabled{opacity:.45;cursor:default}
       <div class="status" id="status">Connecting to shared save…</div>
       <div class="sub">History</div>
       <div class="hist" id="hist"><div class="empty">No saved versions yet. Save one to start the history; mark one Approved for Claude to port into the game.</div></div>
+      <label class="sub" for="note-claude">Notes for Claude (kept with this item) <span id="note-saved"></span></label>
+      <textarea id="note-claude" class="notes" rows="2" placeholder="What to change next, and why"></textarea>
+    </section>
+    <section id="s-snap">
+      <div class="cap">Snapshots · compare</div>
+      <div class="snaprow"><input type="text" id="snap-name" placeholder="Name a snapshot of every item"><button class="b" id="btn-snap" disabled>Save snapshot</button></div>
+      <div class="ab"><label for="snap-a">A<select id="snap-a"></select></label><label for="snap-b">B<select id="snap-b"></select></label></div>
+      <div class="btns"><button class="b" id="ab-a" aria-pressed="false">Show A</button><button class="b" id="ab-b" aria-pressed="false">Show B</button><button class="b" id="ab-w" aria-pressed="true">Working</button></div>
+      <div class="status" id="ab-status">Showing your working values. Press X to flip A and B.</div>
+      <details id="diff"><summary>Differences A vs B<span id="diff-n"></span></summary><div id="diff-body"></div></details>
     </section>
   </aside>
 </div>
 <script>
+const OMNI_DATA={"game":{"version":61,"weaponLabels":{"BLK":"BMR"},"hud":{"ring":{"R":44,"w":2.6,"zoom":1.6,"levelTextGap":12,"slcGap":6.6,"slcTextGap":12.5,"V":[-100,0],"N":[90,190],"O":[25,65],"L":[-160,-112],"S":[-26,-4]},"bubbleRatio":1.5,"notices":{"life":3,"step":13,"rightStart":23,"leftStart":37},"critical":{"life":3.6,"hold":1.5},"damageArc":{"life":1.1,"gap":11,"span":16,"width":2.4},"phases":[[0,"CONTACT"],[240,"ENCIRCLEMENT"],[480,"REVELATION"],[720,"DISCHARGE"]]},"enclosure":{"nick":"The Enclosing Machine","radius":1280,"wall":1380,"revealAt":720,"auraLimit":8,"auraCell":256,"shadowBudget":28,"numberBudget":64},"compoundDraft":{"families":["PWR","Multiplicity","Precision","Vitality","Plating","Mobility","Assimilation","Precognition"],"weaponVariants":16,"sharedVariants":5,"hybrids":4,"mythics":6,"legendaries":12,"affinityPerCard":0.2,"affinityMaximum":3},"commandAuras":{"bossOnly":["Interdict"],"nick":"Command Fields","ordinaryGap":[75,95],"ordinaryNearbyLimit":2,"hybridAt":480,"kinds":["Anchor","Frenzy","Sanctum","Null"],"sanctumBreakSeconds":5},"camera":{"nick":"Beyond View","dpsWindow":1.2,"minZoom":0.42,"damageScale":500,"zoomStrength":0.6,"peakDps":100000000,"peakTime":720},"swarmTuning":{"speedMultiplier":1.3,"separationGap":5,"maximumCasts":8,"clrAngle":40,"clrMaxAngle":170},"weaponThresholds":[10000,100000,1000000,100000000,10000000000,1000000000000],"round":{"duration":900,"watcherAt":600,"finaleSeconds":11},"sfx":{"base":"audio/sfx/","categories":{"weapon":{"voices":10,"perFrame":3},"hit":{"voices":6,"perFrame":2},"blast":{"voices":4,"perFrame":1},"enemy":{"voices":6,"perFrame":2},"death":{"voices":6,"perFrame":2},"alert":{"voices":2,"perFrame":1},"time":{"voices":3,"perFrame":2},"ui":{"voices":3,"perFrame":2}},"hover":"hoverGlass","ui":true,"trim":0.35,"densityPerShot":10,"densityHighPass":320,"namFullSize":40},"music":{"aggressionRelease":40,"decodeConcurrency":1,"killBurstFull":30,"killBurstDecay":1.6,"elitesFull":4,"eliteSpawnHold":5,"bossApproachAt":890,"menuFadeSeconds":1.5},"powerCurve":[[0,250],[180,1000],[360,6000],[540,30000],[720,200000],[900,1000000]],"giants":{"limit":48,"monolithScale":8,"colossusScale":16,"monolithHp":80,"colossusHp":350},"dpsTiers":[{"name":"BASE","at":0},{"name":"KILO","at":1000},{"name":"MEGA","at":1000000},{"name":"GIGA","at":1000000000},{"name":"TERA","at":1000000000000},{"name":"PETA","at":1000000000000000},{"name":"EXA","at":1000000000000000000}],"presentation":{"nick":"Signal","hostileGlowLimit":600,"hostileCore":0.3,"hostileTail":{"min":3,"sniper":27,"other":9},"pilotScale":0.22,"flourishSwarm":1500,"distantSpirePixels":55,"palette":{"thermal":"#53d5e3","phase":"#73dce9","channel":"#53cddd","hostile":"#e29b90"}},"palette":{"sys":"#41e6ff","sysDeep":"#0e5f6b","danger":"#ff4d1f","dangerCore":"#fff1e8","bone":"#e8dcc8","violet":"#a98bff","obsidian":"#0b0d12","obsidianLit":"#171b24","obsidianHi":"#1f2530","ground":"#44464a","vit":"#5cf2b0","ovr":"#8fb7ff","nvn":"#c8a6ff","nvnText":"#ead8ff","lvl":"#dfe6ff","omni":"#f6fbff","innate":["#f6a2ac","#f4d48c","#ace4ba","#9cdce6","#c3b0ed","#f6a2ac"]},"art":{"nick":"Ashen Relic / Obsidian Array","pilotFacings":8,"probeTypes":8,"spireStages":4,"blackHoleFrames":16,"crawlerDraw":128,"plateDebrisDraw":36,"openingZoom":2.35,"playerSize":9,"probeSize":{"normal":3.5,"giant":2.5},"spireWidth":{"normal":0.69,"boss":0.66},"families":{"0":{"art":"shiver"},"1":{"art":"scythe"},"2":{"art":"rampart"},"3":{"art":"hierarch"},"4":{"art":"lancer"},"5":{"art":"vector"},"6":{"art":"hierarch"},"7":{"art":"torrent"},"default":{"art":"shiver"}},"enemies":{"shiver":{"role":"bone","size":1,"height":2.5,"width":1,"rim":1,"facet":1,"eye":1},"scythe":{"role":"bone","size":1,"height":1.25,"width":1.5,"rim":1,"facet":1,"eye":1,"flair":0.45},"vector":{"role":"bone","size":1,"height":5.4,"width":1,"rim":1,"facet":1,"eye":1,"fin":1,"sweep":0.9},"stalker":{"role":"violet","size":1,"height":2.2,"width":1.05,"rim":1,"facet":1,"eye":1,"notch":0.3,"claw":0.5},"lancer":{"role":"violet","size":1.05,"height":2.3,"width":1,"rim":1,"facet":1,"eye":1,"lance":1.2,"visor":0.8},"hierarch":{"role":"violet","size":1.15,"height":2.4,"width":1,"rim":1,"facet":1,"eye":1,"tiers":2,"crown":1.05,"spread":0.55,"node":1,"linkAlpha":0.55},"monolith":{"role":"bone","size":1.8,"height":2,"width":1.5,"rim":1,"facet":1,"eye":1,"arc":2.9,"reach":1.8,"dist":1.1,"field":0.55},"rampart":{"role":"bone","size":1.3,"height":1.9,"width":1,"rim":1,"facet":1,"eye":1,"plateW":1.35,"plateT":0.5,"dip":0.7,"plateY":0.15},"torrent":{"role":"violet","size":1,"height":2.2,"width":0.85,"rim":1,"facet":1,"eye":1,"prong":0.9,"gap":0.35}},"states":{"s1":1.12,"s2":1.25,"s3":1.4,"outerGap":0.2,"outerAlpha":0.6,"ringAlpha":0.8,"ringTicks2":12,"ringSpeed2":0.35,"ringTicks3":24,"ringSpeed3":0.7,"flareLen":0.4,"flareGlow":0.2,"core":1,"motes":7,"moteSpeed":0.6,"dotZoom":4,"shieldCol":"#2f7bff","shell":0.85,"shellGap":0.14,"haloSize":1.05,"haloLift":0.32,"hgBase":0.35,"hgPer":0.055,"hgSize":0.025,"hgPulse":0.4,"hgRate":0.02,"haloGlow":0.45,"overlayBudget":96,"dotBudget":600},"needle":{"smoke":30,"smokeSize":1.8,"smokeLife":1.3,"smokeAlpha":0.7,"debris":12,"debrisKick":1,"seamGlow":0.6,"shake":0.35,"budget":160}},"fx":{"swp":{"overlay":0.45,"glow":0.45,"blastLife":0.28,"glowLimit":120,"body":{"len":11,"width":2.6,"nose":0.3,"fins":0.7,"band":0.8,"outline":0.7},"exhaust":{"trail":24,"trailW":1.6,"flame":4,"flicker":0.45,"glow":0.35},"launch":{"puffs":6,"puffSize":9,"puffLife":0.4,"flash":0.6,"ascent":0.12,"pack":18},"path":{"apex":380,"enter":0.72,"fan":0.4,"cone":6,"margin":40},"preview":{"count":6,"loop":1,"alpha":0.55,"arc":0.35}},"ovr":{"echoes":3,"spread":0.025,"desat":0.55,"freeze":0.35},"slc":{"shimmer":0.6,"width":5,"after":5,"glow":0.5},"drn":{"hover":8,"linkW":1.6,"linkHue":0.35,"shimmer":0.5,"glow":0.35},"bmr":{"len":9,"width":2,"core":0.6,"trail":26,"glow":0.35,"glowLimit":120},"clr":{"angle":32,"charge":1,"ticks":1,"ladder":2.4,"minor":20,"markLen":11,"flash":0.9,"carry":0.8,"vapor":14,"glow":0.65,"life":0.45},"nam":{"radius":95,"swirl":2.2,"motes":90,"edgeGlow":0.75,"edgeW":0.16,"ripples":3,"rippleSpeed":0.9,"teeth":26,"arcs":0.75,"blast":120,"shards":18,"flash":0.8,"glow":0.55},"chrono":{"desat":0.45,"cool":0.22,"vignette":0.45,"ringR":46,"ringTicks":60,"ringAlpha":0.55,"trail":0.5,"ease":0.12}},"terrain":{"biome":"volcanic","zoomNear":1.2,"zoomFar":0.42,"chunkLimit":64,"bakesPerFrame":1,"warmRadius":520,"nearZoom":0.55,"seam":0.6,"volcanic":{"low":"#312e2b","high":"#5e5953","variation":0.75,"grit":0.5,"ash":"#9a9690","crustCover":0.55,"crack":2.6,"sulfur":8,"sulfurCol":"#b9ae6a","ember":"#b2522c","emberGlow":0.32,"emberCover":0.35,"macroA":"#141210","macroB":"#8d8780","macro":0.34,"flows":5,"cones":6,"coneSize":1,"pits":4,"fissures":6,"mach":"#4f4b48","hexSeam":0.35,"machBase":0.05,"machZoom":0.5,"machRun":0.28,"machMax":0.72,"edge":"#4a4440","edgeOrganic":0.75,"edgeGlow":0.18,"haze":0.05,"hazeCol":"#6b5f58","seed":11}},"progression":{"xpModel":"kill-earned","killReward":{"base":0.18,"atEnd":0.32},"levelCurve":{"level":60,"finalXp":626000,"exponent":3.88,"minimum":2},"nick":"Echoes","startingCurrency":3,"targetLevel":100,"bankHotkey":"C","firstLegendary":240,"firstMythic":480,"initialXp":12,"killsPerEcho":20000,"echoKillCap":8,"secondsPerEcho":36,"victoryBonus":8,"historyLimit":50,"mutationHistoryLimit":100,"legacyEchoBonus":{"memory":0.1,"salvage":0.2},"skillRanks":1,"skillNodes":107,"skillClusters":7,"treeSchema":34},"permanentNodes":{"gains":{"blkDenseRounds":0.15,"blkBroadRounds":0.25,"blkImpactMass":0.15,"blkCycleRate":0.05,"blkPiercingThought":1,"blkRapidCycling":0.05,"blkLongBarrel":0.15,"blkMuzzleEnergy":0.15,"blkThroughput":0.1,"blkExtendedBallistics":0.2,"slcArrivalForce":0.15,"slcBlastEnvelope":0.2,"slcCuttingEdge":0.35,"slcTerminalForce":0.35,"slcLongVector":0.1,"slcWiderCut":0.1,"slcFarReach":0.15,"slcQuickRecovery":0.05,"slcRecoveryRate":0.05,"slcLeanVector":0.1,"slcPhaseArrival":0.4,"swpWarhead":0.15,"swpFocusedWarhead":0.35,"swpFastAlignment":0.05,"swpRapidRetargeting":0.05,"swpBlastShaping":0.1,"swpLongMeridian":0.25,"swpSecondRack":4,"swpFastReturn":0.1,"swpFarIncision":0.15,"swpSupportYield":0.1,"swpWideBracket":0.2,"namCollapseForce":0.15,"namCorePressure":0.35,"namPullField":0.1,"namPersistentPull":0.15,"namExpandedHorizon":0.1,"namQuickDeployment":0.05,"namLongThrow":0.15,"namSupportRecovery":0.05,"namDenseCore":0.2,"namDeepSiphon":0.15,"namCleanBurn":0.1,"drnSniperEnergy":0.15,"drnWallEnergy":0.15,"drnHeavyPayload":0.15,"drnLongshotArray":0.2,"drnQuickShot":0.05,"drnOrbitRadius":0.1,"drnRapidAcquisition":0.05,"drnLongSight":0.15,"drnDeployAgain":0.05,"drnLowDrain":0.1,"drnPersistentArray":0.15,"clrRuptureEnergy":0.15,"clrReleaseEnergy":0.1,"clrPressureGain":0.35,"clrLongRupture":0.15,"clrWideRupture":0.1,"clrFarRupture":0.15,"clrBroadFront":0.1,"clrReadyRupture":0.05,"clrShieldPressure":0.15,"clrFractureGain":0.15,"clrProjectionMastery":0.2,"utilityPossibility":1,"utilityRevision":1,"utilityErasure":1,"utilityPlatedFrame":1,"utilityVitalFrame":0.1,"utilityReinforcedFrame":0.1,"utilityRecoveryCycle":0.25,"utilityAssimilationReserve":0.05,"utilityExperienceReserve":0.05,"utilityCollectionReach":0.1,"utilityLightFrame":0.05,"utilityForesight":0.1,"utilityStartingReserve":0.1,"utilityPassiveRecovery":0.1,"utilityActiveRecovery":0.05},"effects":{"blkMaterielBreach":{"damage":0.5},"slcVectorSeam":{"damage":0.5,"life":2,"limit":3},"swpClusterWarheads":{"count":3,"damage":0.25,"blast":6,"delay":0.12},"swpScorchTrace":{"damage":0.15,"life":1,"tick":0.25,"limit":96},"namEventHorizon":{"life":2,"strength":0.5},"drnKillBox":{"damage":0.25},"clrOverpressure":{"life":3,"damage":0.3},"utilitySecondWind":{"vit":1,"immune":2}},"roots":{"blkActivation":{"damage":0.1,"armorPen":0.1},"slcActivation":{"granted":true,"firstRunDash":false},"swpActivation":{"damage":2,"blast":18},"namActivation":{},"drnActivation":{},"clrActivation":{"nvnFirst":1,"nvnStep":0.25,"limit":48}},"utility":{"glancingImpactFactor":0.9,"failsafeShell":{"duration":1,"rankDuration":0.25,"cooldown":30},"collection":{"pulsePeriod":30,"xpPulseSpeed":1500,"xpArenaSpeed":620,"xpArenaReach":1.1,"transitMultiplier":1.2,"transitPerRank":0.2,"arenaTransitPerRank":0.1,"nvnBaseSpeed":620,"nvnArenaBonus":400,"playerSpeedFactor":1.5,"acceleration":2200}}},"rarityNicks":["Common","Uncommon","Rare","Epic","Legendary","Mythic"],"abilities":{"drone":{"name":"DRN","nick":"DRN","range":190,"width":5,"damage":42,"cooldown":10,"duration":5,"shutdownCooldown":1,"drones":3,"radius":150,"grow":0.4,"angle":-1.5707963267948966,"spin":1.6,"drawLimit":24,"dps":140,"enhancedDps":280,"hitInterval":0.1,"slow":0.25,"drain":4,"searchPad":60,"slowStepLimit":4,"sniper":{"range":1.7,"speed":1000,"maxLife":1.5,"lifePad":50,"damage":5,"orbit":28,"spin":0.5,"interval":14},"intercept":{"pad":6,"reflect":{"speed":460,"life":1.5,"limit":1800}},"ovrCollapse":0.25,"convergentOrbit":{"damage":0.35,"life":0.3},"fireDuration":3},"block":{"name":"BLK","nick":"BLK","damage":32,"interval":0.085,"projectiles":1,"speed":720,"life":0.65,"maxVolley":16,"widthScale":0.45,"maxWidth":2.5,"spreadPerRound":0.055,"maxSpread":0.5,"railDamage":2.5,"railPierce":2,"muzzleFlash":0.045,"penetratorDamage":1.2,"echo":{"offset":13,"flash":0.07},"ricochet":{"radius":250,"damage":0.35,"life":0.4},"fragments":{"limit":1600,"perFrame":120,"spread":0.32,"life":0.5}},"sweep":{"name":"SWP","nick":"SWP","range":600,"width":14,"cooldown":9,"energy":100,"missiles":16,"damage":60,"blast":12,"enhancedBlast":18,"enhancedDamage":2,"enhancedCost":25,"footMin":45,"footMax":180,"footSides":[8,12,16,24,32,48],"returnTime":1,"auto":{"cooldown":18,"links":4,"firstDelay":0.35}},"slice":{"name":"SLC","nick":"SLC","range":300,"width":5,"cooldown":5,"damage":470,"blastRadius":85,"blastDamage":280,"minRecharge":0.1,"maxRefund":0.9,"invulnerable":0.8,"effectLife":0.4,"returnVector":{"damage":0.25,"window":0.6},"shadows":{"limit":64,"minRange":0.6,"rangeSpread":0.4,"duration":0.45,"durationSpread":0.25}},"path":{"name":"CLR","nick":"CLR","range":360,"width":65,"damage":640,"cooldown":9,"duration":5,"minStrength":0.08,"baseDamage":0.35,"beamLife":0.6,"doubleClick":{"window":0.3,"distance":40},"aftershock":{"limit":12,"damage":0.65,"delay":0.17},"mythicRepeats":2,"pressureLance":{"fullCharge":0.99,"length":1.25,"width":3,"damage":0.25},"field":{"grow":0.45,"push":6}},"nab":{"name":"NAM","nick":"NAM","range":260,"radius":110,"cooldown":14,"damage":18,"damagePerUnit":1.8,"flight":0.55,"pullDuration":2,"xpReduction":0,"massDamage":8,"massExponent":0.5,"captureTick":0.05,"castLimit":12,"coresPerSide":16,"wallInset":4,"manualSpread":{"angle":2.399,"maxRadius":0.9,"step":0.45},"knock":{"captured":{"offset":24,"speed":540,"time":0.65},"nearby":{"speed":420,"time":0.5}},"burst":{"life":0.6,"limit":8},"shake":{"manual":22,"auto":5},"resonance":{"max":20,"duration":2},"mythic":{"cycles":2,"radius":1.12,"delay":0.2},"tidalWake":{"radius":1.25,"damage":0.2},"repeat":{"age":1.45,"radiusCap":1.5},"thermalJets":{"count":3,"width":22,"duration":4,"damage":40}},"overdrive":{"name":"Overdrive","nick":"OVR","key":"O","capacity":2,"nvnCost":100,"rechargeRatio":3,"minWorldSpeed":0.01,"rampExponent":8}},"shared":{"chrono":{"nick":"Chrono","scale":0.005},"xp":{"nick":"Fragments","pickupRadius":120,"normal":1,"heavy":3,"boss":30},"overcharge":{"nick":"Over","duration":12,"multiplier":2},"limits":{"primeLimit":16,"formationLimit":28,"artilleryLimit":32,"sweepLimit":48,"echoLimit":128,"bossLimit":4,"coreLimit":32,"shotLimit":1600,"breachBatch":32,"critOverflow":0.1,"enemies":60000,"particles":180,"fxPerFrame":40,"powerups":4,"crawlersPerHive":100,"birthsPerFrame":120,"loot":768,"lootCell":16,"deathCleanupPerFrame":768}},"powerupPacing":{"firstDropAfter":15,"earlyFactor":0.4,"rampSeconds":120,"earlyGap":18,"lateGap":10,"jitter":8},"powerups":[{"id":"mending","nick":"MENDING","color":"#a8d8bd","duration":8},{"id":"overcharge","nick":"OVERCHARGE","color":"#ead4a1","duration":10},{"id":"magnet","nick":"MAGNET","color":"#8bcedd","duration":0},{"id":"surge","nick":"REACTOR SURGE","color":"#b1badd","duration":6}],"ranks":["Standard","Numeral","Innumeral","Prime","Indivisible"],"automation":{"damage":0.25,"NAM":{"radius":0.55,"reach":0.5},"SWP":{"geometry":0.6},"DRN":{"reach":0.7},"CLR":{"reach":0.65,"arc":0.7}},"probes":[{"id":0,"nick":"Shiver","name":"Worker probe","weight":0.44,"unlock":0,"radius":8,"hp":20,"speed":100,"color":"#253335","role":"Relentless baseline pursuit"},{"id":1,"nick":"Scythe","name":"Scout probe","weight":0.34,"unlock":0,"radius":6,"hp":14,"speed":128,"color":"#303735","role":"Small, faster pursuer"},{"id":2,"nick":"Rampart","name":"Armored probe","weight":0.18,"unlock":0,"radius":11,"hp":55,"speed":74,"color":"#3b3335","role":"Slow, durable body"},{"id":3,"nick":"The Watcher","name":"Command probe","weight":0,"unlock":600,"radius":40,"hp":2100,"speed":109,"color":"#46343f","role":"Ten-minute command threat; does not end the run"},{"id":4,"nick":"Lancer","name":"Emitter probe","weight":0.045,"unlock":12,"radius":9,"hp":30,"speed":90,"color":"#322c42","role":"Ranged probe; circles and fires"},{"id":5,"nick":"Vector","name":"Interceptor probe","weight":0.16,"unlock":20,"radius":7,"hp":22,"speed":160,"color":"#3c2b32","role":"Intermittent bursts of speed"}],"bosses":[{"id":0,"nick":"Breaker","hp":2200,"speed":105,"radius":38,"role":"Locked crimson lane charge","windup":0.95},{"id":1,"nick":"Crown","hp":2900,"speed":48,"radius":44,"role":"Annular siege blast and radial emitters","windup":1.2},{"id":2,"nick":"Weaver","hp":2500,"speed":67,"radius":42,"role":"Probe replication and converging red faultlines","windup":1.45}],"probeHealth":{"min":0.75,"max":1.3,"clock":"schedule","base":1.76},"elites":{"nick":"Numeral","unlockKills":null,"chance":0.025,"stepKills":120,"chanceStep":0.004,"maxChance":0.07,"health":4,"scale":1.35,"threshold":5000,"hold":10,"smoothing":3,"chancePerDoubling":0.01},"spireTypes":[{"nick":"Basalt Hive","type":-1,"color":"#eb7842","shape":0},{"nick":"Shiver Foundry","type":0,"color":"#8de5ce","shape":1},{"nick":"Scythe Needle","type":1,"color":"#dcdf7d","shape":2},{"nick":"Prism Forge","type":2,"color":"#e5a977","shape":3},{"nick":"Vector Crucible","type":5,"color":"#ed8172","shape":4}],"spires":{"maxLive":24,"liveEvery":45,"healthSeconds":240,"minimumSustain":18,"rubbleSeconds":6,"nick":"Needle","firstKillThreshold":25,"baseThresholdStep":35,"stepPerHive":15,"riseTime":3,"hatchInterval":0.08,"hatchBatch":40,"megaAt":180,"schedule":[[0,0],[60,60],[300,180],[600,600]],"earlyTorrents":{"first":90,"until":180,"interval":20,"min":3,"max":6,"limit":27},"spawn":{"densityStart":10,"densitySeconds":110,"densityGain":4,"pulseMin":0.3,"pulseBase":1.1,"pulseDecay":0.007,"pulseMax":24,"pulseBaseSize":3,"pulseGrowth":0.12,"pendingLimit":500,"hatchBase":2,"hatchGain":8,"hatchLateGain":3,"hatchLateStart":240,"hatchLateSeconds":480},"doors":{"normal":{"split":0.45,"hold":0.2,"retract":0.5},"boss":{"split":0.45,"hold":0.4,"retract":0.9},"mega":{"split":0.8,"hold":0.6,"retract":1.4},"exitDuration":0.65}},"upgradeNicks":{"Longer sweep":"SWP Reach","Broad sweep":"SWP Width","Orbital relay":"SWP Tempo","Longer slice":"SLC Reach","Wider incision":"SLC Width","Rapid convergence":"SLC Tempo","Heavy thought":"BMR Power","Nervous system":"BMR Tempo","Split intention":"BMR Split","Hollow point":"BMR Pierce","Longer stride":"Stride","Borrowed body":"Vitality","Gravity of grief":"Magnet","Quiet repair":"Regen","Bone lattice":"Armor","Cruel precision":"Crit","Long arc":"NAM Reach","Event horizon":"NAM Horizon","Fast reactor":"NAM Tempo","Critical mass":"NAM Power"},"nevenite":{"capacity":100,"starting":0,"costs":{"SLC":30,"CLR":50,"NAM":75,"SWP":25,"DRN":20,"OVR":100},"lootLimit":384,"dropProbability":1,"lifetime":10,"mergeCell":48,"shimmerStart":0.4,"shimmerHz":1,"shimmerEndHz":6,"manualNAM":true},"enemyCombat":{"contactDamage":{"normal":14,"elite":24,"prime":28,"giant":40},"contactInvulnerable":0.65,"contactShake":10,"fireRange":780,"hostileLimit":1800,"sniper":{"speed":205,"life":4,"interval":2.8,"jitter":0.1},"conclave":{"interval":3.4,"formationInterval":3.8,"minInterval":0.2},"artillery":{"interval":10,"intervalIntelligence":2,"range":880,"bandMin":704,"retreatSpeed":0.9,"spacing":220,"swarmRadius":300,"swarmCount":3,"planInterval":0.1,"plansPerFrame":16,"telegraph":1.5,"impact":0.35,"hex":19,"ringsBase":2,"densityBase":0.3,"densityPerBattery":0.06,"densityCap":0.97,"walkBase":3,"walkEvery":3,"walkReach":0.7,"pocketBase":7,"pocketEvery":4,"damage":27,"invulnerable":0.6,"alertAt":6,"cellLimit":4096},"orbitRange":{"4":390,"6":330},"separationForce":4,"knockDrag":3,"commanders":{"max":2,"earlyInterval":75,"lateInterval":55,"lateAt":240,"jitter":20},"shields":{"regenDelay":3,"regenRate":0.12,"rebuildEvery":0.25},"primeTick":0.1},"player":{"minDamage":0.12,"reductionCap":0.75,"dpsRise":0.2,"dpsFall":0.625},"families":{"precision":{"critPerPower":0.02,"critDamagePerPower":0.2,"baseCrit":0.05,"baseCritDamage":2,"critCap":1},"assimilation":{"xpPerPower":0.07},"accumulation":{"baseMagnet":120,"maxBonus":2.4,"rate":0.32},"fortune":{"luckPerPower":0.12},"mobility":{"speedPerPower":0.065},"vitality":{"maxPerPower":25,"regenPerPower":0.45,"healPerPower":40},"plating":{"armorPerPower":0.9,"percentPerPower":0.035,"percentCap":0.55},"overflow":{"powerPerPower":0.08},"rankCaps":{"precision":10,"accumulation":5,"fortune":10,"vitality":6,"plating":5,"mobility":4,"assimilation":10}},"drafting":{"specialEvery":3,"rarity":{"earlyLevel":12,"midLevel":25,"earlyCap":2,"midCap":3,"lateCap":4,"ordinaryCap":3},"offerWeight":{"max":3,"perRank":0.2,"guidedPerRank":0.35,"shared":1.15},"automationFirstDelay":0.1,"accumulationLegendRank":5,"accumulationLegendMagnet":2,"arenaCollectionRadius":3},"mythics":{"BLK":{"damage":1.5},"SLC":{"shadows":12},"SWP":{"autoPower":2,"range":2},"NAM":{"damage":2,"perUnit":2},"DRN":{"count":3,"countCap":24,"damage":2}},"hybrids":{"orbitalCage":{"rings":2,"radius":1.4,"radiusStep":0.45,"autoScale":0.7,"damage":4,"delay":0.12,"delayStep":0.18},"tidalShear":{"width":1.6}},"legends":{"terminalBloom":{"blastPerEnemy":0.05},"longGoodbye":{"range":2,"charges":2},"eventHorizon":{"radiusGain":[2,1.5]},"tidalLock":{"growthPerProjectile":0.01},"refraction":{"paths":[1,3,5,7],"secondary":[1,0.333,0.666,1],"mythicPaths":12,"targets":2,"delay":0.12,"stagger":0.1,"power":0.65},"shortDivision":{"children":[0,2,3,5],"parentDamage":[0,0.25,0.5,0.75],"extraGenerations":[0,0,1,2]}},"paths":{"ranks":10,"milestoneRanks":[3,6,9],"capstone":3,"order":["force","generation","recurrence"],"force":{"power":0.2,"reach":0.045,"width":0.05,"slcBlast":0.04,"namPerUnit":0.2},"generation":{"BLK":{"stat":"count"},"NAM":{"stat":"namCasts"},"DRN":{"stat":"drnCount"},"CLR":{"stat":"clrAftershocks"},"SLC":{"milestoneOnly":true},"SWP":{"milestoneOnly":true}},"recurrence":{"tempo":0.94},"milestones":{"BLK":{"force":{"pierce":[1,1,1]},"recurrence":{"extraRoundEvery":[20,12,8]}},"SLC":{"force":{"nvnCostCut":[0.05,0.05,0.05]},"generation":{"echoes":[1,2,3]},"recurrence":{"refundPerEnemy":[0.01,0.02,0.03]}},"SWP":{"generation":{"recasts":[1,2,3]},"recurrence":{"charges":[2,3,4]}},"NAM":{"recurrence":{"pull":[0.33,0.33,0.33]}},"DRN":{"recurrence":{"orbits":[3,4,5]}},"CLR":{"recurrence":{"chargeTime":[1.17,0.84,0.5]}}},"legendaryUnlock":{"longGoodbye":["SLC","generation"],"refraction":["SWP","generation"],"eventHorizon":["NAM","force"],"tidalLock":["NAM","generation"],"diffraction":["DRN","generation"],"deltaP":["CLR","force"]},"baseChargeTime":1.5,"postcognitionDelay":0.33,"slcEcho":{"damage":0.5,"delay":0.15}},"response":{"names":["VERY LOW","LOW","MEDIUM","HIGH","VERY HIGH","EXTREME","CRITICAL"],"thresholds":[0,0.5,1,1.5,2.2,3.2,4.5],"rise":4,"fall":1.2,"killWindow":3,"velocityWindow":0.25,"expectedKills":6,"killGrowthSeconds":120,"scoreHeadroom":1.3,"extraSpawns":18,"spawnGrowthSeconds":120,"spawnGrowthExponent":1.5,"birthsPerFrame":8,"maintenance":128,"rangedLimit":128,"screenDistance":70,"armorCap":0.8,"armor":[0,0.35,0,0,0.45,0.35,0,0.65],"counters":[null,"DRN","CLR",null,"SWP","DRN","NAM","SWP"],"rewardBonus":0.18,"eventInterval":32,"eventFrequency":2,"eventSize":12,"eventSizeGain":2,"eventTypes":[1,4,6,7],"flank":0.55,"scatter":0.4,"interceptLead":0.7,"nvn":{"internal":0.5,"eliteInternal":2.5,"bossInternal":12.5,"conclave":15,"eliteExternal":6,"primeExternal":17.5,"bossExternal":40,"link":3,"internalRate":0.08,"externalRate":24,"regen":5,"regenDelay":4,"siphonHold":0.12},"nam":{"pullSpeed":160,"smallRadius":6,"slow":0.75,"eliteResistance":0.65,"primeResistance":0.97,"bossResistance":0.99,"damagePerNVN":6,"radiusPerNVN":0.012,"maxExplosionScale":2.5},"conclave":{"initial":6,"initialWindow":1,"ageSeconds":12,"linksPerSecond":2,"brainGrowth":1.1,"growthExponent":1.6,"capacityLimit":96,"brainLimit":60000,"depth":8,"range":400,"scan":16,"cellScans":32,"thinkInterval":0.2,"recovery":4,"health":1.12,"damage":1.25,"orbit":70,"fluidity":2,"drawLinks":96},"shield":{"vulnerabilities":{"2":"CLR"},"normalDegrees":120,"eliteDegrees":210,"primeDegrees":280,"turn":1.4,"intelligenceTurn":8,"regenDelay":3,"regenFraction":0.35,"broken":3},"elite":{"limit":24,"fireRate":1.25,"damageMultiplier":1.3,"armorBonus":0.1,"speedMultiplier":1.12,"range":650,"interval":7,"prediction":0.3,"warning":1.2,"speed":1.5,"radius":42,"slamRadius":85,"damage":24,"invulnerable":0.5,"fade":0.3},"artillery":{"escapeWarning":1.2,"reactionTime":0.3,"probeDelay":0.35,"prediction":0.65,"fastWarning":0.45,"highIntelligence":0.6666666666666666,"learningRate":0.15,"damageScale":3},"boss":{"highIntelligence":0.5,"healthIntelligence":1.5,"deadline":180,"contraction":0.65,"grace":30,"pulseInterval":8,"damageFraction":0.04},"ovr":{"damage":140,"innerRatio":0.88,"outerRatio":1.12}},"bossCombat":{"initialDelay":2,"spawnX":80,"spawnY":65,"emergeSeconds":2.4,"noticeSeconds":2.5,"crownShield":2.2,"shield":1.5,"initialShieldLastHit":-20,"chargeHitRadius":0.65,"annulusInner":95,"annulusOuter":245,"faultCount":3,"faultRange":350,"faultHalfWidth":17,"chargeDamage":34,"fieldDamage":28,"attackInvulnerable":0.7,"hitShake":8,"crownStandOff":300,"standOff":160,"collisionRadius":0.6,"attackRange":650,"chargeRange":520,"chargeStrikeSeconds":0.4,"strikeSeconds":0.28,"chargeRecovery":1.9,"recovery":2.2,"huntDelay":1.6,"radialShots":12,"radialOrigin":60,"radialSpeed":190,"radialLife":5,"replicationCount":28,"replicationAngle":2.399,"replicationRadius":80,"contactDamage":24,"contactInvulnerable":0.65,"escortLimit":48,"escortBase":16,"escortGrowthSeconds":90,"escortGrowth":4,"escortTypes":[0,1,2,4,6,7],"primeEscorts":3,"primeEscortSeconds":240,"escortRadius":100,"escortSpacing":20}},"sfxdef":{"bmr":{"s":"bmr","c":"weapon","g":0.9,"gap":0.028,"f":0.18,"d":1},"bmrHit":{"s":"bmr-hit","c":"hit","g":0.45,"gap":0.03,"f":0.25,"d":1},"slcRelease":{"s":"slc-release","c":"weapon","g":0.95,"gap":0.08,"p":0.03},"slcBlast":{"s":"slc-blast","c":"blast","g":0.9,"gap":0.08,"body":[140,40,0.25,0.5]},"chronoIn":{"s":"chrono-in","c":"time","g":0.8,"gap":0.15},"chronoHold":{"s":"chrono-hold","c":"time","g":0.45,"gap":0.15},"chronoOut":{"s":"chrono-out","c":"time","g":0.7,"gap":0.1},"swpFire":{"s":"swp-fire","c":"weapon","g":0.85,"gap":0.12},"swpCounter":{"s":"swp-counter","c":"weapon","g":0.5,"gap":0.12,"p":0.04},"namThrow":{"s":"nam-throw","c":"weapon","g":0.85,"gap":0.1},"namPull":{"s":"nam-pull","c":"blast","g":0.8,"gap":0.2},"namSiphon":{"s":"nam-siphon","c":"hit","g":0.35,"gap":0.35,"p":0.04},"namDetonation":{"s":"nam-detonation","c":"blast","g":1,"gap":0.12,"size":1,"body":[70,22,1.2,0.6]},"drnDeploy":{"s":"drn-deploy","c":"weapon","g":0.75,"gap":0.4},"drnLaser":{"s":"drn-laser","c":"hit","g":0.4,"gap":0.09,"f":0.2},"drnSniper":{"s":"drn-sniper","c":"weapon","g":0.65,"gap":0.06,"p":0.03},"clrCharge":{"s":"clr-charge","c":"weapon","g":0.6,"gap":0.2},"clrRelease":{"s":"clr-release","c":"blast","g":1,"gap":0.12},"ovrOn":{"s":"ovr-on","c":"time","g":0.9,"gap":0.3},"ovrCollapse":{"s":"ovr-collapse","c":"blast","g":0.9,"gap":0.3},"dsh":{"s":"dsh","c":"weapon","g":0.7,"gap":0.08,"p":0.04},"spireDoor":{"s":"spire-door","c":"enemy","g":0.7,"gap":0.25},"spireSpawn":{"s":"spire-spawn","c":"enemy","g":0.35,"gap":0.12,"f":0.2},"death":{"s":"death","c":"death","g":0.45,"gap":0.03,"p":0.08,"f":0.2},"deathElite":{"s":"death-elite","c":"blast","g":0.8,"gap":0.12,"p":0.04},"deathBoss":{"s":"death-boss","c":"blast","g":1,"gap":2},"telegraph":{"s":"telegraph","c":"alert","g":0.85,"gap":0.35},"artilleryWarn":{"s":"artillery-warn","c":"alert","g":0.8,"gap":0.8},"artilleryImpact":{"s":"artillery-impact","c":"blast","g":0.9,"gap":0.3},"bulwarkHit":{"s":"bulwark-hit","c":"hit","g":0.35,"gap":0.06,"p":0.05},"bulwarkBreak":{"s":"bulwark-break","c":"enemy","g":0.8,"gap":0.1},"conclaveLink":{"s":"conclave-link","c":"enemy","g":0.4,"gap":0.2,"p":0.04},"indivisibleEmerge":{"s":"indivisible-emerge","c":"blast","g":1,"gap":5},"hoverGlass":{"s":"hover-glass","c":"ui","g":0.27,"gap":0.035,"p":0.02},"hoverSheen":{"s":"hover-sheen","c":"ui","g":0.4,"gap":0.035,"p":0.02},"hoverCrystal":{"s":"hover-crystal","c":"ui","g":0.4,"gap":0.035,"p":0.02},"hoverGlint":{"s":"hover-glint","c":"ui","g":0.4,"gap":0.035,"p":0.02},"cardHover":{"s":"card-hover","c":"ui","g":0.5,"gap":0.06},"uiTick":{"s":"ui-tick","c":"ui","g":0.35,"gap":0.04},"uiClick":{"s":"ui-click","c":"ui","g":0.55,"gap":0.05},"purchase":{"s":"purchase","c":"ui","g":0.75,"gap":0.1},"keystone":{"s":"keystone","c":"ui","g":0.9,"gap":0.3},"disabled":{"s":"disabled","c":"alert","g":0.7,"gap":0.3},"alert":{"s":"alert","c":"alert","g":0.7,"gap":0.5},"ready":{"s":"ready","c":"ui","g":0.5,"gap":0.25},"pickup":{"s":"pickup","c":"ui","g":0.6,"gap":0.08},"hurt":{"s":"hurt","c":"hit","g":0.7,"gap":0.12},"landing":{"s":"landing","c":"blast","g":0.9,"gap":1}},"theme":[{"file":"menus.css","name":"--mn-sys","value":"#41e6ff"},{"file":"menus.css","name":"--mn-glow","value":"rgba(65,230,255,.14)"},{"file":"menus.css","name":"--mn-text","value":"#dfe5e8"},{"file":"menus.css","name":"--mn-dim","value":"#8f989e"},{"file":"menus.css","name":"--mn-faint","value":"#5d666c"},{"file":"menus.css","name":"--mn-line","value":"rgba(223,229,232,.16)"},{"file":"menus.css","name":"--mn-line-hi","value":"rgba(223,229,232,.34)"},{"file":"menus.css","name":"--mn-echo","value":"#f6fbff"},{"file":"menus.css","name":"--mn-danger","value":"#ff4d1f"},{"file":"menus.css","name":"--mn-plate","value":"rgba(10,13,16,.78)"},{"file":"ring.css","name":"--ink","value":"#071219"},{"file":"ring.css","name":"--panel","value":"#0d1c24"},{"file":"ring.css","name":"--line","value":"#334e53"},{"file":"ring.css","name":"--mint","value":"#9ac9b8"},{"file":"ring.css","name":"--text","value":"#d8e7df"},{"file":"ring.css","name":"--muted","value":"#8aa6a3"}]};
+const SFXE=(()=>{var audioCtx=null,sound=true,state='menu',meta={settings:{effectsVolume:.8}};var NMBLoad={track:(id,label,p)=>p,after:f=>Promise.resolve().then(f)};var GAME={sfx:JSON.parse(JSON.stringify(OMNI_DATA.game.sfx))};GAME.sfx.base='game/audio/sfx/';GAME.sfx.ui=false;
+/* Sound effects owner (Claude, Nov 2 2026). Replaces arsenal.js synthesizeSound/warmSounds/soundBank and
+   system-combat.js playWeaponSound/blockSoundCache.
+   Hybrid (Tyler's pick): each sound is a small rendered sample (audio/sfx/, built by tools/music/claude_sfx.py, listed in
+   samples.json) plus a cheap live layer: filter or pitch variation and, for explosions, a size-scaled sine body.
+   FPS first: per-category voice caps (the oldest voice is faded and stolen), per-frame trigger budgets, minimum retrigger
+   gaps, and BMR/hit density control (each shot gets quieter and a rising high-pass keeps dense fire out of the music's
+   kick and sub range). Samples decode once, off the main thread, when the audio context first exists. */
+// s: sample key; c: category; g: gain; gap: min seconds between triggers of this sound; p: pitch jitter (0 = unpitched,
+// never shifted); f: low-pass jitter; d: density bus; body: [startHz, endHz, seconds, level] scaled by opts.size.
+const SFX_DEF={
+ bmr:{s:'bmr',c:'weapon',g:.9,gap:.028,f:.18,d:1},bmrHit:{s:'bmr-hit',c:'hit',g:.45,gap:.03,f:.25,d:1},
+ slcRelease:{s:'slc-release',c:'weapon',g:.95,gap:.08,p:.03},slcBlast:{s:'slc-blast',c:'blast',g:.9,gap:.08,body:[140,40,.25,.5]},
+ // Chrono: every aiming skill (SLC, NAM, BMR laser, CLR, path) shares it; played by sfxTick on chronoActive() changes.
+ chronoIn:{s:'chrono-in',c:'time',g:.8,gap:.15},chronoHold:{s:'chrono-hold',c:'time',g:.45,gap:.15},chronoOut:{s:'chrono-out',c:'time',g:.7,gap:.1},
+ swpFire:{s:'swp-fire',c:'weapon',g:.85,gap:.12},swpCounter:{s:'swp-counter',c:'weapon',g:.5,gap:.12,p:.04}, // swpCounter: for player counter-missiles; not hooked yet
+ namThrow:{s:'nam-throw',c:'weapon',g:.85,gap:.1},namPull:{s:'nam-pull',c:'blast',g:.8,gap:.2},namSiphon:{s:'nam-siphon',c:'hit',g:.35,gap:.35,p:.04},
+ namDetonation:{s:'nam-detonation',c:'blast',g:1,gap:.12,size:1,body:[70,22,1.2,.6]},
+ drnDeploy:{s:'drn-deploy',c:'weapon',g:.75,gap:.4},drnLaser:{s:'drn-laser',c:'hit',g:.4,gap:.09,f:.2},drnSniper:{s:'drn-sniper',c:'weapon',g:.65,gap:.06,p:.03},
+ clrCharge:{s:'clr-charge',c:'weapon',g:.6,gap:.2},clrRelease:{s:'clr-release',c:'blast',g:1,gap:.12},
+ ovrOn:{s:'ovr-on',c:'time',g:.9,gap:.3},ovrCollapse:{s:'ovr-collapse',c:'blast',g:.9,gap:.3},
+ dsh:{s:'dsh',c:'weapon',g:.7,gap:.08,p:.04},
+ spireDoor:{s:'spire-door',c:'enemy',g:.7,gap:.25},spireSpawn:{s:'spire-spawn',c:'enemy',g:.35,gap:.12,f:.2},
+ // Deaths: one shared shatter for every ordinary enemy; elites and Hierarch brains; bosses.
+ death:{s:'death',c:'death',g:.45,gap:.03,p:.08,f:.2},deathElite:{s:'death-elite',c:'blast',g:.8,gap:.12,p:.04},deathBoss:{s:'death-boss',c:'blast',g:1,gap:2},
+ telegraph:{s:'telegraph',c:'alert',g:.85,gap:.35},
+ artilleryWarn:{s:'artillery-warn',c:'alert',g:.8,gap:.8},artilleryImpact:{s:'artillery-impact',c:'blast',g:.9,gap:.3},
+ bulwarkHit:{s:'bulwark-hit',c:'hit',g:.35,gap:.06,p:.05},bulwarkBreak:{s:'bulwark-break',c:'enemy',g:.8,gap:.1},
+ conclaveLink:{s:'conclave-link',c:'enemy',g:.4,gap:.2,p:.04},indivisibleEmerge:{s:'indivisible-emerge',c:'blast',g:1,gap:5},
+ // Hover proposals (Tyler picks one on the Desk; uiHover plays GAME.sfx.hover).
+ hoverGlass:{s:'hover-glass',c:'ui',g:.27,gap:.035,p:.02},hoverSheen:{s:'hover-sheen',c:'ui',g:.4,gap:.035,p:.02},
+ hoverCrystal:{s:'hover-crystal',c:'ui',g:.4,gap:.035,p:.02},hoverGlint:{s:'hover-glint',c:'ui',g:.4,gap:.035,p:.02},
+ cardHover:{s:'card-hover',c:'ui',g:.5,gap:.06},uiTick:{s:'ui-tick',c:'ui',g:.35,gap:.04},uiClick:{s:'ui-click',c:'ui',g:.55,gap:.05},
+ purchase:{s:'purchase',c:'ui',g:.75,gap:.1},keystone:{s:'keystone',c:'ui',g:.9,gap:.3},
+ disabled:{s:'disabled',c:'alert',g:.7,gap:.3},alert:{s:'alert',c:'alert',g:.7,gap:.5},ready:{s:'ready',c:'ui',g:.5,gap:.25},
+ pickup:{s:'pickup',c:'ui',g:.6,gap:.08},hurt:{s:'hurt',c:'hit',g:.7,gap:.12},landing:{s:'landing',c:'blast',g:.9,gap:1}
+};
+let sfxSeed=12345;const sfxRand=()=>((sfxSeed=(Math.imul(sfxSeed,1664525)+1013904223)>>>0)/4294967296); // own RNG: sound never shifts gameplay's Math.random
+let audioMaster=null,sfxDensityBus=null,sfxDensityHP=null,sfxLoading=null,sfxFrame=-1;
+const sfxBuffers=new Map(),sfxLast=new Map(),sfxVoices={},sfxFrameCount={},sfxRate={};
+// Bus and sample loading. Called whenever audioCtx exists (New Game, or the menu's first click); idempotent.
+function sfxInit(){
+ if(!audioCtx)return false;
+ if(!audioMaster){audioMaster=audioCtx.createGain();audioMaster.gain.value=(meta.settings.effectsVolume??.8)*(GAME.sfx.trim??1);const lim=audioCtx.createDynamicsCompressor();
+  lim.threshold.value=-15;lim.knee.value=18;lim.ratio.value=8;lim.attack.value=.002;lim.release.value=.14;audioMaster.connect(lim);lim.connect(audioCtx.destination);
+  sfxDensityHP=audioCtx.createBiquadFilter();sfxDensityHP.type='highpass';sfxDensityHP.frequency.value=60;sfxDensityHP.Q.value=.6;sfxDensityBus=audioCtx.createGain();sfxDensityBus.connect(sfxDensityHP);sfxDensityHP.connect(audioMaster);}
+ if(!sfxLoading)NMBLoad.track('sfx','LOADING SOUND',sfxLoading=fetch(GAME.sfx.base+'samples.json').then(r=>r.json()).then(async man=>{for(const [k,a] of Object.entries(man)){try{const b=await (await fetch(GAME.sfx.base+a.file)).arrayBuffer();sfxBuffers.set(k,await audioCtx.decodeAudioData(b));}catch{}}}).catch(()=>{}));
+ return true;
+}
+function sfxReset(){sfxChronoOn=false;sfxChronoIn=sfxChronoHold=null;for(const c in sfxVoices)for(const v of sfxVoices[c])sfxRelease(v,true);sfxLast.clear();for(const k in sfxRate)sfxRate[k]=0;sfxInit();}
+function sfxRelease(v,stop=false,fade=.008){if(v.done)return;v.done=true;if(stop){try{const t=audioCtx.currentTime;v.out.gain.cancelScheduledValues(t);v.out.gain.setTargetAtTime(0,t,fade);v.src.stop(t+fade*6)}catch{}}const list=sfxVoices[v.c],i=list?list.indexOf(v):-1;if(i>=0)list.splice(i,1);}
+// Play a sound. opts: size 0..1 (explosions), level (gain multiplier), loop (until sfxStop), delay and fadeIn (seconds). Returns the voice (for sfxStop) or null.
+function sfx(name,opts={}){
+ if(!sound||!audioCtx)return null;if(!audioMaster)sfxInit();
+ if(name==='uiHover')name=GAME.sfx.hover;const D=SFX_DEF[name],buf=D&&sfxBuffers.get(D.s);if(!buf)return null;const C=GAME.sfx.categories[D.c],now=audioCtx.currentTime;
+ const frame=Math.floor(performance.now()/16.7);if(frame!==sfxFrame){sfxFrame=frame;for(const k in sfxFrameCount)sfxFrameCount[k]=0;}
+ if(now-(sfxLast.get(name)??-1)<D.gap||(sfxFrameCount[D.c]||0)>=C.perFrame)return null;
+ const list=sfxVoices[D.c]??=[];for(let i=list.length-1;i>=0;i--)if(list[i].end<=now)sfxRelease(list[i]);
+ if(list.length>=C.voices)sfxRelease(list[0],true);
+ sfxLast.set(name,now);sfxFrameCount[D.c]=(sfxFrameCount[D.c]||0)+1;
+ let level=D.g*(opts.level??1),dest=audioMaster;
+ if(D.d){const dt=Math.max(0,now-(sfxRate[name+'t']??now));sfxRate[name+'t']=now;const r=sfxRate[name]=(sfxRate[name]||0)*Math.exp(-dt/.5)+2; // ~triggers per second
+  level/=Math.sqrt(1+r/GAME.sfx.densityPerShot);sfxDensityHP.frequency.setTargetAtTime(60+Math.min(GAME.sfx.densityHighPass,r*9),now,.08);dest=sfxDensityBus;}
+ const at=now+(opts.delay||0),out=audioCtx.createGain();if(opts.fadeIn){out.gain.setValueAtTime(0,at);out.gain.linearRampToValueAtTime(level,at+opts.fadeIn);}else out.gain.value=level;out.connect(dest);const src=audioCtx.createBufferSource();src.buffer=buf;
+ const size=Math.max(0,Math.min(1,opts.size??.5));if(D.p)src.playbackRate.value=1+(sfxRand()*2-1)*D.p;if(D.size)src.playbackRate.value=1.08-size*.16;
+ let head=src;if(D.f){const f=audioCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=6000*(1+(sfxRand()*2-1)*D.f);f.Q.value=.5;src.connect(f);head=f;}head.connect(out);src.loop=!!opts.loop;src.start(at);
+ if(D.body){const [f0,f1,len,lv]=D.body,o=audioCtx.createOscillator(),g=audioCtx.createGain(),L=len*(.6+.8*size);o.frequency.setValueAtTime(f0*(1-.3*size),now);o.frequency.exponentialRampToValueAtTime(f1,now+L*.7);
+  g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(lv*(.4+.6*size),now+.004);g.gain.exponentialRampToValueAtTime(.0001,now+L);o.connect(g).connect(out);o.start(now);o.stop(now+L);}
+ const v={src,out,c:D.c,end:opts.loop?Infinity:at+buf.duration/src.playbackRate.value+.05,done:false};list.push(v);src.onended=()=>sfxRelease(v);return v;
+}
+function sfxStop(v,fade){if(v&&!v.done)sfxRelease(v,true,fade);}
+// Chrono: time slows as any aim starts (in, then a held drone fading in), and snaps back on release (out).
+let sfxChronoOn=false,sfxChronoIn=null,sfxChronoHold=null;
+function sfxTick(){const on=state==='play'&&chronoActive();if(on===sfxChronoOn)return;sfxChronoOn=on;
+ if(on){sfxChronoIn=sfx('chronoIn');sfxChronoHold=sfx('chronoHold',{loop:true,delay:.9,fadeIn:1.2});}
+ else{sfxStop(sfxChronoIn,.06);sfxStop(sfxChronoHold,.08);sfxChronoIn=sfxChronoHold=null;sfx('chronoOut');}}
+function sfxEffectsVolume(v){if(audioMaster)audioMaster.gain.setTargetAtTime(v*(GAME.sfx.trim??1),audioCtx.currentTime,.03);}
+// UI: hover, click and scroll ticks for every button and scroll area, from one delegated listener each.
+if(typeof document!=='undefined'&&GAME.sfx.ui!==false){ // the Music Desk turns these off
+ let lastHover=null;
+ document.addEventListener('pointerover',e=>{const b=e.target.closest?.('button,.skill-node,[role=button]');if(b&&b!==lastHover&&!b.disabled){lastHover=b;sfx(b.classList.contains('card')?'cardHover':'uiHover');}else if(!b)lastHover=null;},true);
+ document.addEventListener('click',e=>{const b=e.target.closest?.('button,[role=button]');if(b&&!b.disabled)sfx('uiClick');},true);
+ document.addEventListener('wheel',e=>{if(state!=='play'&&e.target.closest?.('.overlay,.panel'))sfx('uiTick');},{capture:true,passive:true});
+}
+
+return{GAME,SFX_DEF,sfx,sfxStop,sfxInit,sfxEffectsVolume,sfxBuffers,sfxVoices,get loading(){return sfxLoading},setCtx(c){audioCtx=c}};})();
 'use strict';
 /* ================= colour math ================= */
 const TAU=Math.PI*2, clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
@@ -531,8 +677,63 @@ const ITEMS=[
 function MACH(tint,plates,_){return[H('Machinery'),C('mach','Machinery tint',tint),...(plates?[R('plates','Buried plates',0,30,1,plates)]:[]),R('hexSeam','Hex plate seams',0,1,.02,.35),...REVEAL(.05,.5,.28,.72)]}
 function REVEAL(base,zoom,run,max){return[H('Reveal'),R('machBase','Always visible',0,.6,.01,base),R('machZoom','Zoom-out reveal',0,1,.01,zoom),R('machRun','Run-time reveal',0,1,.01,run),R('machMax','Reveal cap',.1,1,.01,max)]}
 const BYKEY=Object.fromEntries(ITEMS.map(i=>[i.key,i]));
-const defaults=it=>Object.fromEntries(it.params.filter(p=>p.k).map(p=>[p.k,p.def]));
+const defaults=it=>it.sparse?{}:Object.fromEntries(it.params.filter(p=>p.k).map(p=>[p.k,p.def]));
 const RANKS=['Standard','Numeral','Innumeral','Prime'];
+/* ================= Omniversal items: game values, menus and screens, sound effects =================
+   Built from OMNI_DATA (tools/build_tuner.py embeds GAME as catalog.js leaves it, SFX_DEF and the :root theme vars).
+   These items are "sparse": their saved params hold only the values that differ from the game's current source, keyed by
+   path (GAME.a.b, SFX_DEF.bmr.g, css|file|selector|prop, text|selector|node). tools/sync_tuner.py writes approved ones back. */
+const OMNI_GROUPS={game:'Game values',ui:'Menus & screens',sfx:'Sound effects'};
+const HEXC=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+function leafParam(k,label,v){const t=typeof v;
+  if(t==='boolean')return{k,label,type:'bool',def:v};
+  if(t==='string')return{k,label,type:HEXC.test(v)?'color':'str',def:v};
+  if(t!=='number'||v===null)return null;
+  const dec=Number.isInteger(v)?0:Math.min(3,(String(v).split('.')[1]||'').length),step=dec?Math.pow(10,-dec):1,a=Math.abs(v);
+  const hi=v===0?1:Math.max(dec?1:10,a*3);return{k,label,type:'num',def:v,min:v<0?-hi:0,max:hi,step}}
+function walkLeaves(obj,prefix,label,out,depth){for(const[k,v]of Object.entries(obj)){const p=prefix+'.'+k,l=label?label+'.'+k:k;
+  if(v&&typeof v==='object'){if(depth<1&&!Array.isArray(v)&&Object.keys(v).length>3)out.push({type:'head',label:l});walkLeaves(v,p,l,out,depth+1)}
+  else{const q=leafParam(p,l,v);if(q)out.push(q)}}return out}
+const OMNI_ITEMS=[];
+/* Game values: one item per top-level GAME branch (sound has its own group). */
+const GAME_ROLES={hud:'HUD ring, notices, phases.',camera:'Camera zoom and follow.',palette:'Game palette (the Visuals palette item is the art-direction view of it).',art:'Drawer tunables (art-style).',
+  fx:'Weapon effect tunables.',terrain:'Terrain bakes and reveal.',abilities:'Weapon numbers.',shared:'Shared rules: chrono and more.',probes:'Enemy families.',bosses:'Bosses.',player:'Player.',nevenite:'NVN resource.',drafting:'Drafting rules.',progression:'Levels and EXP.'};
+for(const[k,v]of Object.entries(OMNI_DATA.game)){if(k==='version'||k==='sfx')continue;
+  const params=v&&typeof v==='object'?walkLeaves(v,'GAME.'+k,'',[],0):[leafParam('GAME.'+k,k,v)].filter(Boolean);if(!params.some(p=>p.k))continue;
+  OMNI_ITEMS.push({key:'game-'+k,group:OMNI_GROUPS.game,name:k,kind:'game',sparse:true,params,
+    role:(GAME_ROLES[k]||'catalog.js GAME.'+k+'.')+' Changes apply to the live game at once; values read only at load need "Restart game". Approved versions are written into catalog.js.'})}
+/* Menus and screens */
+OMNI_ITEMS.push({key:'ui-theme',group:OMNI_GROUPS.ui,name:'Theme colours',kind:'theme',sparse:true,screen:'menu',
+  role:'Every CSS colour variable the menus and HUD use (:root). Pick a screen above to see it. Approved versions are written into the stylesheet that declares each variable.',
+  params:(()=>{const out=[];let f='';for(const t of OMNI_DATA.theme){if(t.file!==f){f=t.file;out.push({type:'head',label:f})}out.push({k:`css|${t.file}|:root|${t.name}`,label:t.name,type:'css',def:t.value})}return out})()});
+const SCREENS=[['menu','Main menu','The start screen: title, copy, menu buttons, legend.'],['skills','Skills','Permanent architecture: weapon pyramids and the utility tree.'],['history','History','Recent runs and personal records.'],
+  ['settings','Settings','Signal settings.'],['hud','HUD (in a run)','The in-run HUD. The run starts at once; play it to see live states.'],['draft','Draft cards','The adaptation draft (a level-up opens it).'],
+  ['pause','Pause','Signal held.'],['end','Results','The end screen after a run.']];
+for(const[id,name,role]of SCREENS)OMNI_ITEMS.push({key:'ui-'+id,group:OMNI_GROUPS.ui,name,kind:'screen',sparse:true,screen:id,params:[],
+  role:role+' Turn on Inspect, then click any element to edit its colours, type, spacing or text. Approved versions are written into the CSS rule and index.html text they came from.'});
+/* Sound effects: the bus (GAME.sfx) and one item per group of SFX_DEF sounds. */
+const SFX_PROPS=[['g','Gain',0,1.5,.01],['gap','Retrigger gap s',0,2,.005],['p','Pitch jitter',0,.2,.005],['f','Low-pass jitter',0,.5,.01],['size','Size',0,1,.05]];
+const SFX_ITEM_GROUPS=[['Weapons',['bmr','bmrHit','chronoIn','chronoHold','chronoOut','slcRelease','slcBlast','swpFire','swpCounter','namThrow','namPull','namSiphon','namDetonation','drnDeploy','drnLaser','drnSniper','clrCharge','clrRelease','ovrOn','ovrCollapse','dsh']],
+  ['Enemies',['telegraph','artilleryWarn','artilleryImpact','spireDoor','spireSpawn','bulwarkHit','bulwarkBreak','conclaveLink','indivisibleEmerge','death','deathElite','deathBoss']],
+  ['Interface',['hoverGlass','hoverSheen','hoverCrystal','hoverGlint','cardHover','uiTick','uiClick','purchase','keystone','ready','disabled','alert','pickup','hurt','landing']]];
+const SFX_LABEL={bmr:'BMR fire',bmrHit:'BMR hit',chronoIn:'Chrono in',chronoHold:'Chrono hold',chronoOut:'Chrono out',slcRelease:'SLC release',slcBlast:'SLC blast',swpFire:'SWP missiles',swpCounter:'SWP counter',namThrow:'NAM throw',namPull:'NAM pull',namSiphon:'NAM siphon',namDetonation:'NAM detonation',
+  drnDeploy:'DRN deploy',drnLaser:'DRN laser',drnSniper:'DRN sniper',clrCharge:'CLR charge',clrRelease:'CLR release',ovrOn:'OVR on',ovrCollapse:'OVR collapse',dsh:'DSH',telegraph:'Threat alert',artilleryWarn:'Artillery warning',artilleryImpact:'Artillery impact',spireDoor:'Needle doors',spireSpawn:'Needle wakes',
+  bulwarkHit:'Shield hit',bulwarkBreak:'Shield break',conclaveLink:'Conclave link',indivisibleEmerge:'Indivisible emerges',death:'Death (ordinary)',deathElite:'Death (elite)',deathBoss:'Death (boss)',hoverGlass:'Hover: glass',hoverSheen:'Hover: sheen',hoverCrystal:'Hover: crystal',hoverGlint:'Hover: glint',
+  cardHover:'Card hover',uiTick:'Scroll tick',uiClick:'Click',purchase:'Purchase',keystone:'Keystone',ready:'Weapon ready',disabled:'"Disabled" alert',alert:'Danger alert',pickup:'Power-up',hurt:'Player hit',landing:'Landing'};
+{const bus=walkLeaves(OMNI_DATA.game.sfx,'GAME.sfx','',[],0).filter(p=>!p.k||!/\.(base|ui)$/.test(p.k)),hv=bus.find(p=>p.k==='GAME.sfx.hover');
+  if(hv)Object.assign(hv,{type:'select',opts:Object.keys(OMNI_DATA.sfxdef||{}).filter(k=>/^hover/.test(k)).map(k=>[k,SFX_LABEL[k]||k])});
+  OMNI_ITEMS.push({key:'sfx-bus',group:OMNI_GROUPS.sfx,name:'Mix & voices',kind:'sfx',sparse:true,sounds:[],params:bus,
+    role:'The SFX bus (GAME.sfx): trim under the player\'s slider, the hover sound, voice caps and per-frame budgets per category, BMR density control. Approved versions are written into catalog.js.'})}
+const SFX_KNOWN=new Set();
+for(const[g,list]of SFX_ITEM_GROUPS){const ids=list.filter(id=>OMNI_DATA.sfxdef&&OMNI_DATA.sfxdef[id]);ids.forEach(i=>SFX_KNOWN.add(i));const params=[];
+  for(const id of ids){const d=OMNI_DATA.sfxdef[id];params.push({type:'head',label:SFX_LABEL[id]||id,play:id});
+    for(const[p,l,mn,mx,st]of SFX_PROPS)if(p in d)params.push({k:`SFX_DEF.${id}.${p}`,label:l,type:'num',def:d[p],min:mn,max:Math.max(mx,d[p]),step:st});
+    if(Array.isArray(d.body))['Body start Hz','Body end Hz','Body seconds','Body level'].forEach((l,i)=>params.push(Object.assign(leafParam(`SFX_DEF.${id}.body.${i}`,l,d.body[i]),{})))}
+  OMNI_ITEMS.push({key:'sfx-'+g.toLowerCase(),group:OMNI_GROUPS.sfx,name:g,kind:'sfx',sparse:true,sounds:ids,params,
+    role:'Per-sound gain, retrigger gap and jitter (system-sfx.js SFX_DEF). Press a sound to hear it with the game\'s engine; the pad has stress tests. Approved versions are written into system-sfx.js.'})}
+{const rest=Object.keys(OMNI_DATA.sfxdef||{}).filter(k=>!SFX_KNOWN.has(k));if(rest.length){const it=OMNI_ITEMS.find(i=>i.key==='sfx-interface');
+  for(const id of rest){const d=OMNI_DATA.sfxdef[id];it.sounds.push(id);it.params.push({type:'head',label:id,play:id});for(const[p,l,mn,mx,st]of SFX_PROPS)if(p in d)it.params.push({k:`SFX_DEF.${id}.${p}`,label:l,type:'num',def:d[p],min:mn,max:Math.max(mx,d[p]),step:st})}}}
+for(const it of OMNI_ITEMS){it.base={};for(const p of it.params)if(p.k)it.base[p.k]=p.def;ITEMS.push(it);BYKEY[it.key]=it}
 /* ================= scenes ================= */
 const glowCache=new Map();
 function glowStamp(col){let c=glowCache.get(col);if(c)return c;c=mk(64,64);const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,rgba(col,.9));q.addColorStop(.35,rgba(col,.35));q.addColorStop(1,rgba(col,0));g.fillStyle=q;g.fillRect(0,0,64,64);glowCache.set(col,c);return c}
@@ -875,18 +1076,28 @@ function applyPalette(){PAL=Object.assign({},LOCKED,state.vals.palette)}
 applyPalette();
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const isDirty=k=>{const base=state.saved[k]?state.saved[k].params:defaults(BYKEY[k]);return!same(norm(k,state.vals[k]),norm(k,base))};
-function norm(k,v){const d=defaults(BYKEY[k]);return Object.fromEntries(Object.keys(d).map(x=>[x,v&&x in v?v[x]:d[x]]))}
+function norm(k,v){const it=BYKEY[k];if(it.sparse){const o={};for(const x of Object.keys(v||{}).sort()){const y=v[x];if(y==null)continue;if(y&&typeof y==='object'&&'to' in y){if(y.to!==y.from)o[x]=y;continue}if(!(x in it.base)||!same(y,it.base[x]))o[x]=y}return o}
+  const d=defaults(it);return Object.fromEntries(Object.keys(d).map(x=>[x,v&&x in v?v[x]:d[x]]))}
 
 /* ---------- nav ---------- */
-function buildNav(){const nav=$('nav');const groups={};for(const it of ITEMS)(groups[it.group]=groups[it.group]||[]).push(it);
-  for(const[name,list]of Object.entries(groups)){const gd=document.createElement('div');gd.className='group';gd.innerHTML=`<div class="cap">${name}</div>`;
-    for(const it of list){const b=document.createElement('button');b.className='item';b.id='nav-'+it.key;b.dataset.key=it.key;b.innerHTML=`<i class="sw"></i><span>${it.name}</span><em class="st" hidden></em>`;b.onclick=()=>select(it.key);gd.appendChild(b)}nav.appendChild(gd)}}
+const SECTION=it=>it.sparse?it.group:'Visuals';
+function buildNav(){const nav=$('nav-items');const secs={};for(const it of ITEMS){const s=SECTION(it);(secs[s]=secs[s]||{});(secs[s][it.group]=secs[s][it.group]||[]).push(it)}
+  let open={};try{open=JSON.parse(LS.get('open')||'{}')}catch(e){}
+  for(const[sec,groups]of Object.entries(secs)){const sd=document.createElement('details');sd.className='sec';sd.open=open[sec]!==false;sd.dataset.sec=sec;
+    sd.innerHTML=`<summary>${sec}<em class="st" hidden></em></summary>`;sd.addEventListener('toggle',()=>{open[sec]=sd.open;LS.set('open',JSON.stringify(open))});
+    for(const[name,list]of Object.entries(groups)){const gd=document.createElement('div');gd.className='group';if(name!==sec)gd.innerHTML=`<div class="cap">${name}</div>`;
+      for(const it of list){const b=document.createElement('button');b.className='item';b.id='nav-'+it.key;b.dataset.key=it.key;b.dataset.q=(it.name+' '+it.group+' '+it.key+' '+(it.sparse?it.params.filter(p=>p.k).map(p=>p.k+' '+p.label).join(' '):'')).toLowerCase();
+        b.innerHTML=`<i class="sw"></i><span>${it.name}</span><em class="st" hidden></em>`;b.onclick=()=>select(it.key);gd.appendChild(b)}sd.appendChild(gd)}nav.appendChild(sd)}
+  $('nav-q').addEventListener('input',()=>{const q=$('nav-q').value.trim().toLowerCase();for(const b of nav.querySelectorAll('.item'))b.hidden=!!q&&!b.dataset.q.includes(q);
+    for(const g of nav.querySelectorAll('.group'))g.hidden=![...g.querySelectorAll('.item')].some(b=>!b.hidden);for(const d of nav.querySelectorAll('details.sec')){const any=[...d.querySelectorAll('.item')].some(b=>!b.hidden);d.hidden=!any;if(q&&any)d.open=true}
+    omniParamFilter(q)})}
 function refreshNav(){for(const it of ITEMS){const b=$('nav-'+it.key);if(!b)continue;b.setAttribute('aria-current',it.key===state.cur?'true':'false');const sw=b.querySelector('.sw'),st=b.querySelector('.st');
-  const v=state.vals[it.key];sw.style.color=it.kind==='states'?LOCKED.nvn:it.kind==='enemy'?P()[v.role]:it.kind==='fx'?LOCKED.sys:it.kind==='terrain'?v.high:it.kind==='palette'?P().bone:'#9aa6b3';
-  if(it.kind==='combat'){st.hidden=true;continue}const d=isDirty(it.key),ap=state.approved[it.key];st.hidden=!(d||ap);st.className='st'+(d?' dirty':ap?' ap':'');st.textContent=d?'Edited':ap?'v'+ap+' ✓':''}}
+  const v=state.vals[it.key];sw.style.color=it.sparse?({game:'#9aa6b3',theme:LOCKED.sys,screen:LOCKED.sys,sfx:LOCKED.amber}[it.kind]):it.kind==='states'?LOCKED.nvn:it.kind==='enemy'?P()[v.role]:it.kind==='fx'?LOCKED.sys:it.kind==='terrain'?v.high:it.kind==='palette'?P().bone:'#9aa6b3';
+  if(it.kind==='combat'){st.hidden=true;continue}const d=isDirty(it.key),ap=state.approved[it.key];st.hidden=!(d||ap);st.className='st'+(d?' dirty':ap?' ap':'');st.textContent=d?'Edited':ap?'v'+ap+' ✓':''}
+  for(const sd of document.querySelectorAll('details.sec')){const n=[...sd.querySelectorAll('.item')].filter(b=>isDirty(b.dataset.key)).length,st=sd.querySelector('summary .st');st.hidden=!n;st.className='st dirty';st.textContent=n+' edited'}}
 
 /* ---------- params panel ---------- */
-function buildParams(){const it=BYKEY[state.cur],box=$('params');box.innerHTML='';const v=state.vals[it.key],base=state.saved[it.key]?state.saved[it.key].params:defaults(it);
+function buildParams(){const it=BYKEY[state.cur],box=$('params');box.innerHTML='';if(it.sparse){$('s-save').hidden=false;buildOmniParams(it,box);return}const v=state.vals[it.key],base=state.saved[it.key]?state.saved[it.key].params:defaults(it);
   if(it.kind==='palette'){const lk=document.createElement('div');lk.className='checks';lk.innerHTML='<div class="sub">Locked by the style rules</div>'+[['sys','Player and friendly'],['danger','Danger: shots, telegraphs'],['nvn','NVN resource and links'],['ovr','OVR']].map(([k,l])=>`<div class="lock"><i style="background:${LOCKED[k]}"></i>${l} <span style="margin-left:auto;font-variant-numeric:tabular-nums">${LOCKED[k]}</span></div>`).join('');box.appendChild(lk)}
   if(it.kind==='combat'){box.innerHTML='<div class="empty">Nothing to tune here. Use the view controls above the stage; every item\'s current values are used.</div>';$('s-save').hidden=true;return}
   $('s-save').hidden=false;
@@ -900,7 +1111,7 @@ function buildParams(){const it=BYKEY[state.cur],box=$('params');box.innerHTML='
     box.appendChild(row)}}
 const fmt=(v,s)=>s>=1?String(Math.round(v)):s>=.1?v.toFixed(1):v.toFixed(2);
 let checkTimer=0;
-function changed(it){if(it.kind==='palette')applyPalette();if(it.kind==='enemy'||it.kind==='palette'||it.kind==='states')state.ver++;refreshNav();clearTimeout(checkTimer);checkTimer=setTimeout(renderChecks,180)}
+function changed(it){if(it.sparse)omniChanged(it);if(it.kind==='palette')applyPalette();if(it.kind==='enemy'||it.kind==='palette'||it.kind==='states')state.ver++;refreshNav();clearTimeout(checkTimer);checkTimer=setTimeout(renderChecks,180)}
 
 /* ---------- style checks ---------- */
 const chk=(lvl,text,val)=>`<div class="chk"><b class="${lvl}">${lvl==='pass'?'PASS':lvl==='warn'?'WATCH':'FAIL'}</b><span>${text}</span><em>${val}</em></div>`;
@@ -933,14 +1144,15 @@ function renderChecks(){const it=BYKEY[state.cur],el=$('checks'),c=P(),out=[];
     const sc=hexRgb(v.shieldCol),sy2=hexRgb(LOCKED.sys),ws=Math.min(dE(sc,sy2),dE(sc,sy2,'protan'),dE(sc,sy2,'deutan')),wvv=Math.min(dE(sc,vio),dE(sc,vio,'protan'),dE(sc,vio,'deutan')),wd=Math.min(dE(sc,D),dE(sc,D,'protan'),dE(sc,D,'deutan'));out.push(chk(grade(ws,30,20),'Shield blue vs player cyan, worst vision (ΔE)',ws.toFixed(0)));out.push(chk(grade(wvv,25,15),'Shield blue vs violet rim, worst vision (ΔE)',wvv.toFixed(0)));out.push(chk(grade(wd,45,35),'Shield blue vs danger (ΔE)',wd.toFixed(0)));
     out.push(chk(grade(v.hgBase,.25,.12),'Hierarch halo readable with no links',v.hgBase.toFixed(2)));out.push(chk(grade(v.hgBase+v.hgPer*12,1,1.3,false),'Halo at 12 links (1.0 = full strength)',(v.hgBase+v.hgPer*12).toFixed(2)));out.push(chk('pass','Rings, glows and NVN draw live only for ranks 2+, Hierarchs and units with NVN; bodies stay cached sprites','—'))}
   if(it.kind==='combat'){const{m,hi}=groundOf(view.terrain);out.push(chk(grade(ratio(hull,m),1.8,1.5),`Hull vs ${TNAME[view.terrain]} ground`,ratio(hull,m).toFixed(2)+':1'));out.push(chk(grade(dE(D,m,'protan'),45,35),'Danger vs ground, red-weak (ΔE)',dE(D,m,'protan').toFixed(0)));out.push(chk('pass','Amber/green interception flashes are feedback, not warnings (§6 SWP)','—'))}
+  if(it.sparse)out.push(...omniChecks(it));
   el.innerHTML=out.join('')||'<div class="empty">No checks for this item.</div>'}
 
 /* ---------- selection and view controls ---------- */
 function select(key){state.cur=key;LS.set('cur',key);const it=BYKEY[key];$('title').textContent=it.name;$('role').textContent=it.role;
   $('c-terrain').hidden=!(it.kind==='enemy'||it.kind==='fx'||it.kind==='combat'||it.kind==='palette'||it.kind==='states');document.querySelectorAll('.st-ctl').forEach(e=>e.hidden=!(it.kind==='enemy'));$('c-zoom').hidden=!(it.kind==='terrain'||it.kind==='fx'||it.kind==='combat');$('c-time').hidden=!(it.kind==='terrain'||it.kind==='combat'||it.kind==='enemy');$('c-count').hidden=it.kind!=='combat';
   if(it.kind==='terrain'&&view.terrain!==it.biome){}
-  $('hint').textContent={enemy:'Ranks: Standard · Numeral · Innumeral · Prime. Bottom: true game size at three zooms.',fx:'Loops automatically. Ground is dimmed 25% so effects read.',terrain:'Drag to pan. Zoom out and move run time to see the machinery surface. Map shows the whole arena.',palette:'Palette changes apply to every enemy.',combat:'Everything together. Aggression, NVN and shields rise with run time. Change ground, zoom, run time and crowd size above.',states:'Rows: rank, aggression tier, external NVN and shield, Hierarch links. Values apply to every family.'}[it.kind];
-  buildParams();refreshNav();renderChecks();loadHistory()}
+  $('hint').textContent={enemy:'Ranks: Standard · Numeral · Innumeral · Prime. Bottom: true game size at three zooms.',fx:'Loops automatically. Ground is dimmed 25% so effects read.',terrain:'Drag to pan. Zoom out and move run time to see the machinery surface. Map shows the whole arena.',palette:'Palette changes apply to every enemy.',combat:'Everything together. Aggression, NVN and shields rise with run time. Change ground, zoom, run time and crowd size above.',states:'Rows: rank, aggression tier, external NVN and shield, Hierarch links. Values apply to every family.'}[it.kind]||'';
+  omniSelect(it);buildParams();refreshNav();renderChecks();loadHistory()}
 function bindView(){const tsel=$('v-terrain');TERRS.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=TNAME[k];tsel.appendChild(o)});
   [['v-tier','tier',1],['v-nvn','nvn',100],['v-shield','shield',100],['v-links','links',1]].forEach(([id,k,sc])=>$(id).value=Math.round(view[k]*sc));
   const saved=LS.get('view');if(saved)try{Object.assign(view,JSON.parse(saved))}catch(e){}
@@ -954,10 +1166,10 @@ function bindView(){const tsel=$('v-terrain');TERRS.forEach(k=>{const o=document
 const setStatus=(t,err)=>{const s=$('status');s.textContent=t;s.classList.toggle('err',!!err)};
 async function connect(){let db=null;try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
   if(!db){setStatus('Shared save is unavailable in this view. You can still tune; open the artifact on claude.ai while signed in to save.',true);$('btn-save').disabled=true;return}
-  state.db=db;let first=true;const timer=setTimeout(()=>{if(first)setStatus('Shared save is slow to answer. Tuning still works; try saving in a moment.',true)},10000);
+  state.db=db;omniConnect(db);let first=true;const timer=setTimeout(()=>{if(first)setStatus('Shared save is slow to answer. Tuning still works; try saving in a moment.',true)},10000);
   db.collection('items').onSnapshot(snap=>{clearTimeout(timer);for(const d of snap.docs){const x=d.data();if(!x||!BYKEY[d.id])continue;const wasDirty=isDirty(d.id);state.saved[d.id]=x;state.approved[d.id]=x.approved||0;
       if(first||!wasDirty){state.vals[d.id]=norm(d.id,x.params)}}
-    if(first){applyPalette();state.ver++;const n=snap.size;setStatus(n?`Loaded ${n} saved item${n>1?'s':''}.`:'Connected. Nothing saved yet: these are the defaults.');first=false;state.dbReady=true;buildParams();renderChecks();loadHistory()}refreshNav()},
+    if(first){applyPalette();state.ver++;const n=snap.size;setStatus(n?`Loaded ${n} saved item${n>1?'s':''}.`:'Connected. Nothing saved yet: these are the defaults.');first=false;state.dbReady=true;buildParams();renderChecks();loadHistory()}omniApplyAll();refreshNav()},
     e=>{clearTimeout(timer);setStatus('Could not read saved items: '+(e.message||e.code),true)})}
 let histKey=null;
 async function loadHistory(){const it=BYKEY[state.cur],h=$('hist');if(it.kind==='combat')return;if(!state.db){h.innerHTML='<div class="empty">History appears here once the shared save connects.</div>';return}
@@ -976,7 +1188,7 @@ async function save(){const it=BYKEY[state.cur];if(!state.db||saving||it.kind===
     await state.db.doc('items/'+it.key).set({key:it.key,kind:it.kind,name:it.name,params,version:n,note,updatedAt:now,approved:(cur&&cur.approved)||0,approvedParams:(cur&&cur.approvedParams)||null});
     state.saved[it.key]=Object.assign({},cur,{params,version:n,note});$('note').value='';setStatus(`Saved ${it.name} as v${n}.`);buildParams();refreshNav();loadHistory()}
   catch(e){setStatus('Save failed: '+(e.message||e.code)+'. Your sliders are unchanged; try again.',true)}finally{saving=false;$('btn-save').disabled=false}}
-async function approve(key,x){try{await state.db.doc('items/'+key).update({approved:x.n,approvedParams:x.params,approvedAt:new Date().toISOString()});state.approved[key]=x.n;setStatus(`${BYKEY[key].name} v${x.n} marked Approved. Claude ports approved versions on "sync visuals".`);refreshNav();loadHistory()}
+async function approve(key,x){try{await state.db.doc('items/'+key).update({approved:x.n,approvedParams:x.params,approvedAt:new Date().toISOString()});state.approved[key]=x.n;setStatus(`${BYKEY[key].name} v${x.n} marked Approved. Claude ports approved versions into the game on "sync tuner".`);refreshNav();loadHistory()}
   catch(e){setStatus('Approve failed: '+(e.message||e.code),true)}}
 
 /* ---------- loop ---------- */
@@ -989,6 +1201,7 @@ for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,()=>{if(drag
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=window.__T!=null?window.__T:reduced?2.2:now/1000;const it=BYKEY[state.cur],t0=performance.now();
   g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.filter='none';
+  if(it.sparse){requestAnimationFrame(frame);return}
   try{if(it.kind==='enemy'||it.kind==='palette')sceneEnemy(g,W,Hh,t,it.kind==='palette'?BYKEY['enemy-shiver']:it);else if(it.kind==='fx')sceneFX(g,W,Hh,t,it);else if(it.kind==='states')sceneStates(g,W,Hh,t);else if(it.kind==='terrain'){const r=sceneTerrain(g,W,Hh,t,it);$('perf').dataset.mach=r.mach.toFixed(2)}else sceneCombat(g,W,Hh,t,dt)}
   catch(e){g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#000';g.fillRect(0,0,W,Hh);label(g,'Render error: '+e.message,16,30,'#ff8a6a',13);console.error(e)}
   if(it.kind==='palette'){g.setTransform(dpr,0,0,dpr,0,0);paletteRow(g,W,Hh,t)}
@@ -997,10 +1210,219 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=wind
 function paletteRow(g,W,H,t){const n=FAMS.length,y=H*.29,r=Math.min(W/n/6.5,H*.035);g.save();g.beginPath();g.rect(0,0,W,H*.58);g.clip();g.fillStyle='#000';g.fillRect(0,0,W,H*.58);drawGround(g,W,H*.58,view.terrain,state.vals['terrain-'+view.terrain],1.4,view.time,0,0,{edge:false,dim:.35});g.restore();label(g,'Every family with the current palette',16,24,'#c4ced8',12);
   FAMS.forEach((f,i)=>{const x=W*(i+.5)/n,p=enemyVals(f);drawEnemy(g,f,p,1,x,y+Math.sin(t*1.4+i)*r*.08,r,Math.max(1,r*.16),t*.4);label(g,BYKEY['enemy-'+f].name,x,H*.52,'#8d99a6',10,'center')})}
 
+/* ================= Omniversal runtime: live game frame, sparse params, inspector, SFX pad, snapshots, boot ================= */
+const OMNI={win:null,frame:null,loaded:false,pending:null,applied:{},cssBase:{},textBase:{},missing:new Set(),screen:LS.get('screen')||'hud',inspect:false,sel:null,
+  size:LS.get('fsize')||'1600x900',pq:'',navq:'',pchg:false,ctx:null,mode:'working',working:null,snaps:[],notes:{}};
+window.OMNI=OMNI;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const pathOf=k=>k.split('.').slice(1);
+function setPath(o,p,v){for(let i=0;i<p.length-1;i++){if(o==null)return false;o=o[p[i]]}if(o==null||typeof o!=='object'||!(p[p.length-1] in o))return false;o[p[p.length-1]]=v;return true}
+const effVal=(it,k)=>{const v=state.vals[it.key];return v&&k in v?v[k]:it.base[k]};
+const usesFrame=it=>it.kind==='game'||it.kind==='theme'||it.kind==='screen';
+const gev=s=>{try{return OMNI.win.eval(s)}catch(e){return undefined}};
+
+/* ---------- applying values: live game frame, and the page's own SFX engine ---------- */
+OMNI.onCatalog=win=>{for(const it of ITEMS){if(!it.sparse)continue;for(const[k,v]of Object.entries(state.vals[it.key]||{}))if(k.startsWith('GAME.'))setPath(win.GAME,pathOf(k),v)}};
+function sheetFile(sh){return sh.href?decodeURIComponent(sh.href.split('?')[0].split('/').pop()):'index.html'}
+function walkRules(rules,fn,W){for(const r of rules){if(r.cssRules&&!r.selectorText){if(r.media&&W&&!W.matchMedia(r.media.mediaText||'all').matches)continue;walkRules(r.cssRules,fn,W)}else if(r.style)fn(r)}}
+function cssKey(k){const a=k.split('|');return{file:a[1],sel:a.slice(2,-1).join('|'),prop:a[a.length-1]}}
+function cssRule(file,sel,prop){const doc=OMNI.win&&OMNI.win.document;if(!doc)return null;let hit=null,any=null;
+  for(const sh of doc.styleSheets){if(sheetFile(sh)!==file)continue;let rules;try{rules=sh.cssRules}catch(e){continue}walkRules(rules,r=>{if(r.selectorText===sel){any=r;if(r.style.getPropertyValue(prop))hit=r}})}return hit||any}
+function applyCss(it,k,val){const{file,sel,prop}=cssKey(k),r=cssRule(file,sel,prop);if(!r){OMNI.missing.add(k);return}OMNI.missing.delete(k);
+  if(!(k in OMNI.cssBase))OMNI.cssBase[k]={v:r.style.getPropertyValue(prop).trim(),p:r.style.getPropertyPriority(prop)};const b=OMNI.cssBase[k];if(!(k in it.base))it.base[k]=b.v;
+  if(val==null||val===b.v){if(b.v)r.style.setProperty(prop,b.v,b.p);else r.style.removeProperty(prop)}else r.style.setProperty(prop,val,b.p)}
+function textNode(k){const a=k.split('|'),idx=+a.pop(),sel=a.slice(1).join('|');let el=null;try{el=OMNI.win.document.querySelector(sel)}catch(e){}const n=el&&el.childNodes[idx];return n&&n.nodeType===3?n:null}
+function applyText(k,val){const n=OMNI.win&&textNode(k);if(!n){OMNI.missing.add(k);return}OMNI.missing.delete(k);if(!(k in OMNI.textBase))OMNI.textBase[k]=n.nodeValue;n.nodeValue=val&&val.to!=null?val.to:OMNI.textBase[k]}
+function gameSfxDef(){return OMNI.loaded?gev('typeof SFX_DEF==="object"?SFX_DEF:null'):null}
+function applyKey(it,k,val){
+  if(k.startsWith('GAME.')){const p=pathOf(k);if(OMNI.loaded&&OMNI.win.GAME){if(setPath(OMNI.win.GAME,p,val))OMNI.missing.delete(k);else OMNI.missing.add(k)}
+    if(p[0]==='sfx'){setPath(SFXE.GAME,p,val);if(p[1]==='trim'&&OMNI.ctx)try{SFXE.sfxEffectsVolume(.8)}catch(e){}}}
+  else if(k.startsWith('SFX_DEF.')){const p=pathOf(k);setPath(SFXE.SFX_DEF,p,val);const d=gameSfxDef();if(d)setPath(d,p,val)}
+  else if(!OMNI.loaded)return;else if(k.startsWith('css|'))applyCss(it,k,val);else if(k.startsWith('text|'))applyText(k,val)}
+function omniChanged(it){const v=state.vals[it.key]||{},keys=new Set([...Object.keys(v),...(OMNI.applied[it.key]||[])]);
+  for(const k of keys)applyKey(it,k,k in v?v[k]:k.startsWith('css|')||k.startsWith('text|')?null:it.base[k]);OMNI.applied[it.key]=new Set(Object.keys(v))}
+function omniApplyAll(){for(const it of ITEMS)if(it.sparse)omniChanged(it)}
+function applyAllText(){if(!OMNI.loaded)return;for(const it of ITEMS)if(it.kind==='screen'||it.kind==='theme')for(const[k,v]of Object.entries(state.vals[it.key]||{}))if(k.startsWith('text|'))applyText(k,v)}
+
+/* ---------- the live game frame ---------- */
+function ensureFrame(){if(OMNI.frame)return;const f=document.createElement('iframe');f.id='gf';f.title='Live game';f.src='game/index.html';f.setAttribute('allow','autoplay');
+  f.addEventListener('load',async()=>{OMNI.win=f.contentWindow;OMNI.cssBase={};OMNI.textBase={};OMNI.missing.clear();for(const k in OMNI.applied)OMNI.applied[k]=new Set();
+    OMNI.loaded=true;await wait(250);omniApplyAll();if(OMNI.inspect)inspectAttach();$('gf-status').textContent='';const next=OMNI.pending||OMNI.screen;OMNI.pending=null;goScreen(next);renderChecks()});
+  $('stage').appendChild(f);OMNI.frame=f;layoutFrame()}
+function reloadGame(next){if(!OMNI.frame)return ensureFrame();OMNI.loaded=false;OMNI.pending=next||OMNI.screen;OMNI.sel=null;$('gf-status').textContent='Loading the game…';try{OMNI.frame.contentWindow.location.reload()}catch(e){OMNI.frame.src='game/index.html'}}
+function layoutFrame(){const f=OMNI.frame;if(!f)return;const r=$('stage').getBoundingClientRect();if(OMNI.size==='stage'){Object.assign(f.style,{width:'100%',height:'100%',transform:'none',left:'0',top:'0'});return}
+  const[w,h]=OMNI.size.split('x').map(Number),s=Math.min(r.width/w,r.height/h);Object.assign(f.style,{width:w+'px',height:h+'px',transform:`scale(${s})`,left:((r.width-w*s)/2)+'px',top:((r.height-h*s)/2)+'px'})}
+new ResizeObserver(()=>layoutFrame()).observe($('stage'));
+async function goScreen(id){OMNI.screen=id;LS.set('screen',id);$('v-screen').value=id;if(!OMNI.loaded){OMNI.pending=id;return}
+  const W=OMNI.win,click=i=>{const b=W.document.getElementById(i);if(b)b.click()};
+  if(gev('state')!=='menu')return reloadGame(id);
+  for(const b of['skills-back','history-back','settings-back']){const e=W.document.getElementById(b);if(e&&e.offsetParent)e.click()}
+  if(id==='skills')click('open-skills');else if(id==='history')click('open-history');else if(id==='settings')click('open-settings');
+  else if(id!=='menu'){gev('start()');await wait(900);if(id==='pause'||id==='end'){W.dispatchEvent(new W.KeyboardEvent('keydown',{code:'Escape',key:'Escape',bubbles:true}));await wait(400);if(id==='end')click('retire')}
+    if(id==='draft')gev('typeof levelUp==="function"&&levelUp()')}
+  setTimeout(applyAllText,400);setTimeout(applyAllText,1500)}
+
+/* ---------- inspector: click an element in the game to tune it ---------- */
+const PROPS=['color','background-color','background','border-color','font-size','font-weight','letter-spacing','line-height','opacity','padding','margin','gap','border-radius','text-shadow','box-shadow','width','max-width'];
+const BASIC=new Set(['color','background-color','font-size','letter-spacing','opacity','padding','margin']);
+function splitSel(s){const out=[];let d=0,cur='';for(const c of s){if(c==='('||c==='[')d++;if(c===')'||c===']')d--;if(c===','&&!d){out.push(cur.trim());cur=''}else cur+=c}if(cur.trim())out.push(cur.trim());return out}
+function specificity(sel){const s=sel.replace(/:(not|is|has)\(([^)]*)\)/g,' $2 ').replace(/:where\([^)]*\)/g,''),a=(s.match(/#[\w-]+/g)||[]).length,b=(s.match(/\.[\w-]+|\[[^\]]+\]|:(?!:)[\w-]+/g)||[]).length,
+  c=(s.replace(/#[\w-]+|\.[\w-]+|\[[^\]]+\]|::?[\w-]+/g,' ').match(/(^|[\s>+~])[a-z][\w-]*/gi)||[]).length;return a*1e4+b*100+c}
+function matchedRules(el){const W=OMNI.win,out=[];let order=0;for(const sh of W.document.styleSheets){let rules;try{rules=sh.cssRules}catch(e){continue}const file=sheetFile(sh);
+  walkRules(rules,r=>{order++;if(!r.selectorText)return;let best=-1;for(const part of splitSel(r.selectorText)){try{if(el.matches(part))best=Math.max(best,specificity(part))}catch(e){}}if(best>=0)out.push({r,file,sel:r.selectorText,spec:best,order})},W)}return out}
+function winning(el,prop,rules){let w=null;for(const m of rules){const v=m.r.style.getPropertyValue(prop);if(!v)continue;const imp=m.r.style.getPropertyPriority(prop)==='important'?1:0,score=[imp,m.spec,m.order];
+  if(!w||score[0]>w.score[0]||(score[0]===w.score[0]&&(score[1]>w.score[1]||(score[1]===w.score[1]&&score[2]>w.score[2]))))w={m,v:v.trim(),score}}
+  const inl=el.style.getPropertyValue(prop);if(inl)return{inline:true,v:inl.trim()};return w}
+function cssPath(el){const W=OMNI.win,parts=[];while(el&&el.nodeType===1&&el.tagName!=='HTML'&&el.tagName!=='BODY'){if(el.id){parts.unshift('#'+W.CSS.escape(el.id));break}let s=el.tagName.toLowerCase();const p=el.parentElement;
+  if(p){const sib=[...p.children].filter(c=>c.tagName===el.tagName);if(sib.length>1)s+=`:nth-of-type(${sib.indexOf(el)+1})`}parts.unshift(s);el=p}return parts.join(' > ')}
+let hl=null,hlSel=null;
+function hlBox(doc,col){const d=doc.createElement('div');d.style.cssText=`position:fixed;pointer-events:none;z-index:2147483647;outline:1px solid ${col};background:${col}1a;transition:all .05s`;doc.body.appendChild(d);return d}
+function place(d,el){const r=el.getBoundingClientRect();Object.assign(d.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',display:'block'})}
+const inspectEv={move(e){if(!hl)hl=hlBox(e.target.ownerDocument,'#41e6ff');if(e.target!==hl)place(hl,e.target)},
+  click(e){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();pickElement(e.target)},stop(e){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation()}};
+function inspectAttach(){const d=OMNI.win&&OMNI.win.document;if(!d)return;d.addEventListener('mousemove',inspectEv.move,true);d.addEventListener('click',inspectEv.click,true);for(const t of['mousedown','mouseup','pointerdown','pointerup','dblclick','contextmenu'])d.addEventListener(t,inspectEv.stop,true)}
+function inspectDetach(){const d=OMNI.win&&OMNI.win.document;if(!d)return;d.removeEventListener('mousemove',inspectEv.move,true);d.removeEventListener('click',inspectEv.click,true);for(const t of['mousedown','mouseup','pointerdown','pointerup','dblclick','contextmenu'])d.removeEventListener(t,inspectEv.stop,true);if(hl){hl.remove();hl=null}}
+function setInspect(on){OMNI.inspect=on;$('v-inspect').setAttribute('aria-pressed',on);if(on)inspectAttach();else inspectDetach();$('hint').textContent=on?'Inspect is on: click any element in the game to tune it. The game ignores clicks until you turn Inspect off.':frameHint()}
+function pickElement(el){OMNI.sel=el;if(!hlSel||hlSel.ownerDocument!==el.ownerDocument)hlSel=hlBox(el.ownerDocument,'#f4c35a');place(hlSel,el);renderElement();$('s-el').scrollIntoView({block:'nearest'})}
+function cssValInput(val,onset){const w=document.createElement('span');w.className='cssv';const t=document.createElement('input');t.type='text';t.value=val||'';t.spellcheck=false;w.appendChild(t);
+  const hx=toHex(val);if(hx){const c=document.createElement('input');c.type='color';c.value=hx;c.oninput=()=>{t.value=c.value;onset(c.value)};w.appendChild(c);t.addEventListener('change',()=>{const h=toHex(t.value);if(h)c.value=h})}
+  t.addEventListener('change',()=>onset(t.value.trim()));return w}
+function renderElement(){const box=$('el-body'),el=OMNI.sel,it=BYKEY[state.cur];if(!el||!el.isConnected){box.innerHTML='<div class="empty">Turn on Inspect above the stage, then click an element in the game.</div>';return}
+  const W=OMNI.win,sel=cssPath(el),rules=matchedRules(el),cs=W.getComputedStyle(el),v=state.vals[it.key]||(state.vals[it.key]={});box.innerHTML='';
+  const h=document.createElement('div');h.className='elh';h.innerHTML=`<b>${esc(el.tagName.toLowerCase())}${el.id?'#'+esc(el.id):''}${el.classList.length?'.'+esc([...el.classList].join('.')):''}</b><small>${esc(sel)}</small>`;box.appendChild(h);
+  const up=document.createElement('button');up.className='b';up.textContent='Select parent';up.onclick=()=>{if(el.parentElement&&el.parentElement.tagName!=='BODY')pickElement(el.parentElement)};h.appendChild(up);
+  // text
+  [...el.childNodes].forEach((n,i)=>{if(n.nodeType!==3||!n.nodeValue.trim())return;const k=`text|${sel}|${i}`,from=k in OMNI.textBase?OMNI.textBase[k]:n.nodeValue,row=document.createElement('div');row.className='row o txt'+(v[k]&&v[k].to!==from?' changed':'');
+    row.innerHTML=`<label>Text</label>`;const t=document.createElement('textarea');t.rows=2;t.value=n.nodeValue;t.oninput=()=>{v[k]={from,to:t.value};row.classList.toggle('changed',t.value!==from);changed(it);buildParams()};row.appendChild(t);box.appendChild(row)});
+  // styles
+  const sub=document.createElement('div');sub.className='sub';sub.textContent='Styles (the rule that wins)';box.appendChild(sub);
+  const target=rules.filter(m=>m.file).sort((a,b)=>b.spec-a.spec||b.order-a.order)[0];
+  for(const prop of PROPS){const w=winning(el,prop,rules);if(!w&&!BASIC.has(prop))continue;const row=document.createElement('div');row.className='row o css';
+    const src=w&&!w.inline?w.m:target,k=src?`css|${src.file}|${src.sel}|${prop}`:null,cur=k&&k in v?v[k]:w?w.v:'';if(k&&k in v)row.classList.add('changed');
+    row.innerHTML=`<label title="${esc(prop)}">${esc(prop)}</label>`;
+    if(w&&w.inline){row.innerHTML+=`<span class="note">${esc(w.v)} · set inline by markup or code: not exportable here</span>`;box.appendChild(row);continue}
+    if(!k){row.innerHTML+=`<span class="note">no CSS rule matches this element</span>`;box.appendChild(row);continue}
+    row.appendChild(cssValInput(cur||'',val=>{if(!(k in it.base)){const r=src.r;it.base[k]=r.style.getPropertyValue(prop).trim()}if(val===''||val===it.base[k])delete v[k];else v[k]=val;changed(it);buildParams();renderElement()}));
+    const s=document.createElement('small');s.className='src';s.textContent=(w?'':'adds to ')+src.file+' › '+src.sel+(w?'':' · now '+cs.getPropertyValue(prop));row.appendChild(s);
+    const vr=(cur||'').match(/var\((--[\w-]+)/);if(vr){const a=document.createElement('button');a.className='lnk';a.textContent='Theme: '+vr[1];a.onclick=()=>{select('ui-theme');$('pq').value=vr[1];OMNI.pq=vr[1];filterRows()};s.appendChild(a)}
+    box.appendChild(row)}}
+function toHex(s){if(!s)return null;s=String(s).trim();if(HEXC.test(s)){return s.length===4?'#'+s.slice(1).split('').map(c=>c+c).join(''):s.toLowerCase()}
+  const m=s.match(/^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/);if(m)return'#'+[m[1],m[2],m[3]].map(x=>(+x).toString(16).padStart(2,'0')).join('');return null}
+
+/* ---------- params panel for sparse items ---------- */
+function omniRow(it,p,v){const id='p-'+it.key+'-'+p.k.replace(/[^\w]/g,'_'),row=document.createElement('div'),val=p.k in v?v[p.k]:p.def;row.className='row o'+(same(val,it.base[p.k])?'':' changed');
+  row.dataset.q=(p.label+' '+p.k).toLowerCase();row.dataset.k=p.k;
+  const set=x=>{if(same(x,it.base[p.k]))delete v[p.k];else v[p.k]=x;row.classList.toggle('changed',!same(x,it.base[p.k]));changed(it)};
+  const lab=`<label for="${id}" title="${esc(p.k)}">${esc(p.label)}</label>`;
+  if(p.type==='num'){const lo=Math.min(p.min,val),hi=Math.max(p.max,val);row.innerHTML=lab+`<input type="range" id="${id}" min="${lo}" max="${hi}" step="${p.step}" value="${val}"><input type="number" class="num" step="${p.step}" value="${val}" aria-label="${esc(p.label)} value">`;
+    const r=row.querySelector('[type=range]'),n=row.querySelector('.num');r.oninput=()=>{n.value=r.value;set(parseFloat(r.value))};n.onchange=()=>{const x=parseFloat(n.value);if(!isFinite(x))return;if(x>+r.max)r.max=x;if(x<+r.min)r.min=x;r.value=x;set(x)}}
+  else if(p.type==='bool'){row.innerHTML=lab+`<input type="checkbox" id="${id}"${val?' checked':''}><span></span>`;row.querySelector('input').onchange=e=>set(e.target.checked)}
+  else if(p.type==='select'){row.innerHTML=lab+`<select id="${id}">${p.opts.map(([a,b])=>`<option value="${esc(a)}"${a===val?' selected':''}>${esc(b)}</option>`).join('')}</select><span></span>`;row.querySelector('select').onchange=e=>set(e.target.value)}
+  else if(p.type==='color'){row.innerHTML=lab+`<input type="color" id="${id}" value="${toHex(val)||'#000000'}"><input type="text" class="num" value="${esc(val)}">`;const c=row.querySelector('[type=color]'),t=row.querySelector('.num');c.oninput=()=>{t.value=c.value;set(c.value)};t.onchange=()=>{const h=toHex(t.value);if(h)c.value=h;set(t.value.trim())}}
+  else if(p.type==='css'){row.innerHTML=lab;row.appendChild(cssValInput(val,x=>set(x===''?it.base[p.k]:x)))}
+  else{row.innerHTML=lab+`<input type="text" id="${id}" class="wide" value="${esc(val)}">`;row.querySelector('input').onchange=e=>set(e.target.value)}
+  const rs=document.createElement('button');rs.className='rs';rs.title='Back to the game\'s current value: '+String(it.base[p.k]);rs.textContent='↺';rs.onclick=()=>{delete v[p.k];changed(it);buildParams()};row.appendChild(rs);return row}
+function buildOmniParams(it,box){const v=state.vals[it.key]||(state.vals[it.key]={}),n=it.params.filter(p=>p.k).length;
+  const bar=document.createElement('div');bar.className='pbar';bar.innerHTML=`<input type="search" id="pq" placeholder="${it.kind==='screen'?'Filter overrides':'Filter '+n+' values'}"><label class="lock"><input type="checkbox" id="pchg">Changed only</label>`;box.appendChild(bar);
+  $('pq').value=OMNI.pq;$('pchg').checked=OMNI.pchg;$('pq').oninput=()=>{OMNI.pq=$('pq').value;filterRows()};$('pchg').onchange=()=>{OMNI.pchg=$('pchg').checked;filterRows()};
+  if(it.kind==='screen'){const keys=Object.keys(v);if(!keys.length){const e=document.createElement('div');e.className='empty';e.textContent='No changes on this screen yet. Turn on Inspect and click an element in the game.';box.appendChild(e)}
+    for(const k of keys.sort()){const row=document.createElement('div');row.className='row o changed';row.dataset.q=k.toLowerCase();row.dataset.k=k;
+      if(k.startsWith('text|')){row.innerHTML=`<label title="${esc(k)}">Text</label><span class="note">“${esc(v[k].from.trim())}” → “${esc(v[k].to.trim())}”</span>`}
+      else{const{file,sel,prop}=cssKey(k);row.innerHTML=`<label title="${esc(file+' › '+sel)}">${esc(prop)}</label>`;row.appendChild(cssValInput(v[k],x=>{if(x===''||x===it.base[k])delete v[k];else v[k]=x;changed(it);buildParams()}));
+        const s=document.createElement('small');s.className='src';s.textContent=file+' › '+sel;row.appendChild(s)}
+      const rs=document.createElement('button');rs.className='rs';rs.title='Remove this change';rs.textContent='↺';rs.onclick=()=>{delete v[k];changed(it);buildParams();renderElement()};row.appendChild(rs);box.appendChild(row)}
+    filterRows();return}
+  const frag=document.createDocumentFragment();let head=null;
+  for(const p of it.params){if(p.type==='head'){head=document.createElement('div');head.className='sub';head.textContent=p.label;
+      if(p.play){const b=document.createElement('button');b.className='play';b.textContent='▶ Play';b.onclick=()=>playSfx(p.play);head.appendChild(b)}frag.appendChild(head);continue}
+    frag.appendChild(omniRow(it,p,v))}
+  box.appendChild(frag);filterRows()}
+function filterRows(){const q=(OMNI.pq||'').trim().toLowerCase(),nq=OMNI.navq,box=$('params');let lastHead=null,headShow=false;
+  for(const el of box.children){if(el.classList.contains('sub')){if(lastHead)lastHead.hidden=!headShow;lastHead=el;headShow=false;continue}if(!el.dataset.k)continue;
+    const show=(!q||el.dataset.q.includes(q))&&(!nq||el.dataset.q.includes(nq)||BYKEY[state.cur].name.toLowerCase().includes(nq))&&(!OMNI.pchg||el.classList.contains('changed'));el.hidden=!show;if(show)headShow=true}
+  if(lastHead)lastHead.hidden=!headShow}
+function omniParamFilter(q){OMNI.navq=q;if(BYKEY[state.cur].sparse)filterRows()}
+
+/* ---------- selection: which stage shows ---------- */
+const frameHint=()=>'Live game. Click inside to play (` is the dev pause). Values apply at once; press Restart game for values read only at load.';
+function omniSelect(it){const fr=usesFrame(it),sx=it.kind==='sfx';$('cv').hidden=!!it.sparse;document.querySelectorAll('.omni-ctl').forEach(e=>e.hidden=!fr);$('c-inspect').hidden=!(it.kind==='screen'||it.kind==='theme');
+  if(fr){ensureFrame();OMNI.frame.hidden=false;if(it.screen&&it.screen!==OMNI.screen)goScreen(it.screen);$('hint').textContent=OMNI.inspect?'Inspect is on: click any element in the game to tune it.':frameHint()}else if(OMNI.frame){OMNI.frame.hidden=true;if(OMNI.inspect)setInspect(false)}
+  $('s-el').hidden=!(it.kind==='screen'||it.kind==='theme');renderElement();
+  $('sfxpad').hidden=!sx;if(sx){buildPad(it);$('hint').textContent='Sounds play with the game\'s own SFX engine and the values in the panel.'}
+  $('perf').textContent='';$('note-claude').value=(OMNI.notes[it.key]||{}).note||''}
+
+/* ---------- SFX pad ---------- */
+async function ensureSfx(){if(!OMNI.ctx){OMNI.ctx=new AudioContext({sampleRate:44100});SFXE.setCtx(OMNI.ctx);SFXE.sfxInit()}await OMNI.ctx.resume();await SFXE.loading}
+async function playSfx(id){await ensureSfx();const size=+$('pad-size').value;
+  if(id==='@chrono'){const a=SFXE.sfx('chronoIn'),h=SFXE.sfx('chronoHold',{loop:true,delay:.9,fadeIn:1.2});setTimeout(()=>{SFXE.sfxStop(a,.06);SFXE.sfxStop(h,.08);SFXE.sfx('chronoOut')},3000);return}
+  if(id==='@siphon'){let k=0;const iv=setInterval(()=>{SFXE.sfx('namSiphon');if(++k>=6)clearInterval(iv)},350);return}
+  if(id==='@rapid12'||id==='@rapid33'){const per=id==='@rapid12'?12:33;let k=0;const iv=setInterval(()=>{SFXE.sfx('bmr');if(k%2)SFXE.sfx('bmrHit');if(++k>=per*2)clearInterval(iv)},1000/per);return}
+  if(id==='@deaths'){let k=0;const iv=setInterval(()=>{for(let j=0;j<4;j++)SFXE.sfx('death');if(++k>=15)clearInterval(iv)},66);return}
+  SFXE.sfx(id,{size})}
+function buildPad(it){const pad=$('pad-grid'),ids=it.key==='sfx-bus'?Object.keys(SFXE.SFX_DEF):it.sounds;
+  const tests=it.key==='sfx-weapons'||it.key==='sfx-bus'?[['@rapid12','BMR rapid fire 2 s (12/s)'],['@rapid33','BMR swarm fire 2 s (33/s)'],['@chrono','Chrono: in, hold 3 s, out'],['@siphon','NAM siphon 2 s']]:it.key==='sfx-enemies'?[['@deaths','Mass kill: 60 deaths in 1 s']]:[];
+  pad.innerHTML=tests.map(([id,l])=>`<button class="pb test" data-fx="${id}">${esc(l)}</button>`).join('')+ids.map(id=>`<button class="pb" data-fx="${id}"><b>${esc(SFX_LABEL[id]||id)}</b><small>${esc(SFXE.SFX_DEF[id].c)} · gain ${(+SFXE.SFX_DEF[id].g).toFixed(2)}</small></button>`).join('');
+  pad.querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>playSfx(b.dataset.fx))}
+setInterval(()=>{if($('sfxpad').hidden)return;const C=SFXE.GAME.sfx.categories;$('pad-voices').innerHTML=Object.entries(C).map(([k,c])=>{const n=(SFXE.sfxVoices[k]||[]).filter(v=>!v.done).length;return`<span class="vm"><i style="width:${Math.min(100,n/c.voices*100)}%"></i><em>${k} ${n}/${c.voices}</em></span>`}).join('')+`<span class="vm"><em>${SFXE.sfxBuffers.size} samples loaded</em></span>`},250);
+
+/* ---------- checks for sparse items ---------- */
+const INVARIANTS=[['GAME.shared.chrono.scale','Chrono aiming time scale is 0.5% (Tyler, Nov 2; design.md §3)'],['GAME.nevenite.manualNAM','NAM needs NVN and is never automated (CLAUDE.md)']];
+function parseCol(s){const h=toHex(s);return h?hexRgb(h):null}
+function omniChecks(it){const v=norm(it.key,state.vals[it.key]),keys=Object.keys(v),out=[];
+  out.push(chk(keys.length?'warn':'pass',keys.length?'Values that differ from the game\'s source (they export when approved)':'Matches the game\'s source',String(keys.length)));
+  for(const[k,txt]of INVARIANTS)if(k in v)out.push(chk('fail',txt+'. Changing it needs Tyler\'s explicit decision',String(v[k])));
+  const miss=keys.filter(k=>OMNI.missing.has(k));if(miss.length)out.push(chk('warn','Not found in the running game (code may build it at run time); sync will report these',String(miss.length)));
+  if(usesFrame(it)&&!OMNI.loaded)out.push(chk('warn','Live game is still loading','—'));
+  const texts=keys.filter(k=>k.startsWith('text|')),lower=texts.filter(k=>v[k].to!==v[k].to.toUpperCase());if(texts.length)out.push(chk(lower.length?'warn':'pass','In-game text is all caps (CLAUDE.md; the opening cinematic and unit suffixes are the only exceptions)',lower.length?lower.length+' not caps':'all caps'));
+  const D=hexRgb(LOCKED.danger),reds=keys.filter(k=>{const c=typeof v[k]==='string'&&parseCol(v[k]);return c&&Math.min(dE(c,D),dE(c,D,'protan'),dE(c,D,'deutan'))<30});
+  if(it.kind!=='sfx'&&keys.some(k=>typeof v[k]==='string'&&parseCol(v[k])))out.push(chk(reds.length?'warn':'pass','Red is reserved for danger: changed colours vs danger (ΔE < 30 = too close)',reds.length?reds.length+' close to red':'clear'));
+  if(it.kind==='sfx'){const loud=Object.entries(SFXE.SFX_DEF).filter(([,d])=>d.g>1.2).map(([k])=>k);out.push(chk(loud.length?'warn':'pass','Gains above 1.2 can clip under the bus limiter',loud.length?loud.join(', '):'none'));
+    const tv=Object.values(SFXE.GAME.sfx.categories).reduce((a,c)=>a+c.voices,0);out.push(chk(grade(tv,48,64,false),'Total voice cap across categories (FPS and mix budget; source 40)',String(tv)))}
+  return out}
+
+/* ---------- snapshots: whole-tuner versions for A/B comparison ---------- */
+function allVals(src){const o={};for(const it of ITEMS){if(it.kind==='combat')continue;const x=src(it);o[it.key]=norm(it.key,x==null?defaults(it):x)}return o}
+const PSEUDO={working:['Working (unsaved edits)',()=>allVals(it=>OMNI.mode==='working'?state.vals[it.key]:(OMNI.working||state.vals)[it.key])],
+  source:['Game source (defaults)',()=>allVals(it=>defaults(it))],saved:['Latest saved versions',()=>allVals(it=>state.saved[it.key]&&state.saved[it.key].params)],
+  approved:['Approved versions',()=>allVals(it=>state.saved[it.key]&&state.saved[it.key].approvedParams)]};
+function snapVals(id){if(PSEUDO[id])return PSEUDO[id][1]();const s=OMNI.snaps.find(x=>x.id===id);return s?allVals(it=>s.vals[it.key]):null}
+function snapName(id){return PSEUDO[id]?PSEUDO[id][0]:((OMNI.snaps.find(x=>x.id===id)||{}).name||id)}
+function fillSnapSelects(){for(const[sid,def]of[['snap-a','source'],['snap-b','working']]){const s=$(sid),cur=s.value||LS.get(sid)||def;
+  s.innerHTML=Object.entries(PSEUDO).map(([k,[l]])=>`<option value="${k}">${esc(l)}</option>`).join('')+(OMNI.snaps.length?'<optgroup label="Snapshots">'+OMNI.snaps.map(x=>`<option value="${x.id}">${esc(x.name)} · ${new Date(x.savedAt).toLocaleDateString()}</option>`).join('')+'</optgroup>':'');
+  s.value=[...s.options].some(o=>o.value===cur)?cur:def}}
+function loadVals(vals){for(const it of ITEMS){if(it.kind==='combat')continue;state.vals[it.key]=it.sparse?Object.assign({},vals[it.key]||{}):norm(it.key,vals[it.key])}applyPalette();state.ver++;omniApplyAll();buildParams();refreshNav();renderChecks();renderElement()}
+function showAB(which){const id=which==='working'?null:$(which==='A'?'snap-a':'snap-b').value;
+  if(which==='working'||id==='working'){if(OMNI.mode!=='working'&&OMNI.working){loadVals(OMNI.working);OMNI.working=null}OMNI.mode='working'}
+  else{const vals=snapVals(id);if(!vals)return;if(OMNI.mode==='working')OMNI.working=JSON.parse(JSON.stringify(state.vals));loadVals(vals);OMNI.mode=which}
+  for(const[b,m]of[['ab-a','A'],['ab-b','B'],['ab-w','working']])$(b).setAttribute('aria-pressed',OMNI.mode===m);document.body.classList.toggle('viewing',OMNI.mode!=='working');$('btn-save').disabled=OMNI.mode!=='working'||!state.db;
+  $('ab-status').textContent=OMNI.mode==='working'?'Showing your working values. Press X to flip A and B.':`Showing ${OMNI.mode}: ${snapName(id)}. Edits here are not kept; press "Working" to go back.`}
+function renderDiff(){const a=snapVals($('snap-a').value),b=snapVals($('snap-b').value),box=$('diff-body');LS.set('snap-a',$('snap-a').value);LS.set('snap-b',$('snap-b').value);if(!a||!b){box.innerHTML='';return}
+  const rows=[];for(const it of ITEMS){if(it.kind==='combat')continue;const A=a[it.key]||{},B=b[it.key]||{},keys=new Set([...Object.keys(A),...Object.keys(B)]);
+    for(const k of keys){const dv=it.sparse?it.base[k]:undefined,x=k in A?A[k]:dv,y=k in B?B[k]:dv;if(same(x,y))continue;const p=it.params.find(q=>q.k===k);rows.push([it,p?p.label:k,x,y])}}
+  const f=x=>x==null?'—':typeof x==='object'?(x.to!=null?x.to:JSON.stringify(x)):typeof x==='number'?String(+x.toFixed(4)):String(x);
+  $('diff-n').textContent=rows.length+' different';
+  box.innerHTML=rows.length?`<table><thead><tr><th>Item</th><th>Value</th><th>A</th><th>B</th></tr></thead><tbody>${rows.slice(0,400).map(([it,l,x,y])=>`<tr data-key="${it.key}"><td>${esc(it.name)}</td><td>${esc(l)}</td><td>${esc(f(x))}</td><td>${esc(f(y))}</td></tr>`).join('')}</tbody></table>${rows.length>400?'<div class="empty">First 400 shown.</div>':''}`:'<div class="empty">A and B are the same.</div>';
+  box.querySelectorAll('tr[data-key]').forEach(tr=>tr.onclick=()=>select(tr.dataset.key))}
+async function saveSnap(){if(!state.db)return;const name=$('snap-name').value.trim()||'Snapshot '+new Date().toLocaleString(),id='s'+Date.now(),vals=PSEUDO.working[1]();
+  try{await state.db.doc('snapshots/'+id).set({name,savedAt:new Date().toISOString(),vals});$('snap-name').value='';$('ab-status').textContent=`Saved snapshot "${name}" (every item). Pick it as A or B to compare.`}
+  catch(e){$('ab-status').textContent='Snapshot failed: '+(e.message||e.code)}}
+function omniConnect(db){db.collection('snapshots').onSnapshot(s=>{OMNI.snaps=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>b.savedAt<a.savedAt?-1:1);fillSnapSelects();renderDiff()},()=>{});
+  db.collection('notes').onSnapshot(s=>{for(const d of s.docs)OMNI.notes[d.id]=d.data();const it=BYKEY[state.cur];if(document.activeElement!==$('note-claude'))$('note-claude').value=(OMNI.notes[it.key]||{}).note||''},()=>{});$('btn-snap').disabled=false}
+let noteTimer=0;$('note-claude').addEventListener('input',()=>{const key=state.cur,txt=$('note-claude').value;clearTimeout(noteTimer);$('note-saved').textContent='';noteTimer=setTimeout(async()=>{if(!state.db)return;
+  try{await state.db.doc('notes/'+key).set({note:txt.slice(0,2000),at:new Date().toISOString()});OMNI.notes[key]={note:txt};$('note-saved').textContent='Saved'}catch(e){$('note-saved').textContent='Not saved'}},800)});
+
 /* ---------- boot ---------- */
 buildNav();bindView();$('btn-save').onclick=save;
 $('btn-revert').onclick=()=>{const it=BYKEY[state.cur];state.vals[it.key]=norm(it.key,state.saved[it.key]?state.saved[it.key].params:defaults(it));changed(it);buildParams();setStatus(state.saved[it.key]?'Reverted to the last saved version.':'Nothing saved yet; showing defaults.')};
-$('btn-default').onclick=()=>{const it=BYKEY[state.cur];state.vals[it.key]=defaults(it);changed(it);buildParams();setStatus('Reset to the starting defaults (not saved).')};
+$('btn-default').onclick=()=>{const it=BYKEY[state.cur];state.vals[it.key]=defaults(it);changed(it);buildParams();renderElement();setStatus(it.sparse?'Back to the game\'s source values (not saved).':'Reset to the starting defaults (not saved).')};
 $('note').addEventListener('keydown',e=>{if(e.key==='Enter')save()});
+$('v-screen').innerHTML=SCREENS.map(([id,n])=>`<option value="${id}">${n}</option>`).join('');$('v-screen').value=OMNI.screen;$('v-screen').onchange=()=>goScreen($('v-screen').value);
+$('v-fsize').value=OMNI.size;$('v-fsize').onchange=()=>{OMNI.size=$('v-fsize').value;LS.set('fsize',OMNI.size);layoutFrame()};
+$('v-restart').onclick=()=>reloadGame(OMNI.screen);$('v-inspect').onclick=()=>setInspect(!OMNI.inspect);
+$('btn-snap').onclick=saveSnap;$('ab-a').onclick=()=>showAB('A');$('ab-b').onclick=()=>showAB('B');$('ab-w').onclick=()=>showAB('working');
+$('snap-a').onchange=$('snap-b').onchange=()=>{renderDiff();if(OMNI.mode==='A'||OMNI.mode==='B')showAB(OMNI.mode)};$('diff').addEventListener('toggle',renderDiff);
+addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,select,textarea'))return;if(e.key==='x'||e.key==='X'){showAB(OMNI.mode==='A'?'B':'A');e.preventDefault()}
+  if(e.key==='Escape'&&OMNI.inspect)setInspect(false)});
+fillSnapSelects();
 const start=LS.get('cur');select(start&&BYKEY[start]?start:'enemy-shiver');resize();requestAnimationFrame(frame);connect();
 </script>

@@ -1,9 +1,10 @@
-<title>NMB Visual Tuner</title>
+<title>NMB Omniversal Tuner</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@400;500;600&family=Barlow:wght@400;500&display=swap">
 <style>
-/* Layout: three-pane instrument rack. Item list | live stage | tuning panel. Stacks to one column on phones.
+/* NMB Omniversal Tuner. Three-pane instrument rack: item list | live stage (canvas scenes, the live game, or the SFX pad) | tuning panel.
+   Stacks to one column on phones.
    Single dark look on purpose: the game is dark and colours must be judged against it. */
 :root{
   --bg:#07090c; --panel:#0d1116; --panel2:#121821; --line:#1f2834; --line2:#2c3846;
@@ -15,7 +16,7 @@
 }
 html,body{height:100%}
 body{background:var(--bg);color:var(--fg);font:14px/1.45 var(--body);margin:0}
-.app{display:grid;grid-template-columns:220px minmax(0,1fr) 330px;height:100%;min-height:0;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr) 360px;height:100%;min-height:0;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 .cap{font:600 11px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 /* list */
 nav{border-right:1px solid var(--line);background:var(--panel);overflow:auto;padding-block:14px;display:flex;flex-direction:column;gap:14px}
@@ -80,11 +81,51 @@ button.b:disabled{opacity:.45;cursor:default}
 .status{font-size:12px;color:var(--dim);min-height:1.2em}
 .status.err{color:#ff8a6a}
 .empty{font-size:12px;color:var(--faint)}
-@media (max-width:1100px){.app{grid-template-columns:190px minmax(0,1fr) 290px}}
+
+/* nav sections and search */
+.navq{padding:0 12px}.navq input{width:100%;box-sizing:border-box}
+details.sec{border-top:1px solid var(--line)}details.sec>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;padding:9px 16px;font:600 12px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--fg)}
+details.sec>summary::-webkit-details-marker{display:none}details.sec>summary::before{content:'▸';color:var(--dim);font-size:10px}details.sec[open]>summary::before{content:'▾'}
+details.sec>summary .st{margin-left:auto}details.sec .group{padding-bottom:8px}
+#nav-items{display:flex;flex-direction:column}
+/* live game frame and SFX pad */
+.stage iframe{position:absolute;border:0;transform-origin:0 0;background:#000}
+.stage iframe[hidden],.stage canvas[hidden]{display:none}
+#gf-status{position:absolute;left:12px;top:10px;font:500 11px var(--display);letter-spacing:.1em;text-transform:uppercase;color:#9aa6b3;pointer-events:none}
+#sfxpad{position:absolute;inset:0;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:radial-gradient(circle at 50% 30%,#0e151d,#05070a)}
+#sfxpad[hidden]{display:none}
+#pad-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pb{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line2);font:600 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--fg)}
+.pb small{font:500 10px var(--display);letter-spacing:.1em;color:var(--dim)}.pb:hover{border-color:var(--warn)}.pb:active{background:#2a2410}.pb:focus-visible{outline:1px solid var(--warn)}
+.pb.test{border-style:dashed;color:var(--warn)}
+#pad-voices{display:flex;flex-wrap:wrap;gap:6px}.vm{position:relative;min-width:96px;height:18px;border:1px solid var(--line2);background:var(--panel)}
+.vm i{position:absolute;inset:0 auto 0 0;background:#3d3417}.vm em{position:relative;font:500 10px var(--display);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:#c4ced8;padding:0 6px;line-height:18px}
+/* sparse params */
+.pbar{display:flex;gap:10px;align-items:center;position:sticky;top:0;background:var(--panel);padding:2px 0 6px;z-index:1}.pbar input[type=search]{flex:1;min-width:0}
+.row.o{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 62px 18px}
+.row.o label{word-break:break-word;font-size:11px}
+.row .num{width:100%;box-sizing:border-box;background:var(--panel2);color:var(--fg);border:1px solid var(--line2);font:500 11px var(--display);font-variant-numeric:tabular-nums;padding:3px 4px}
+.row .wide{grid-column:span 2}.row .cssv{grid-column:span 2;display:flex;gap:4px}.row .cssv input[type=text]{flex:1;min-width:0}.row .cssv input[type=color]{width:30px;flex:none}
+.row .rs{all:unset;cursor:pointer;color:var(--faint);text-align:center;font-size:13px}.row .rs:hover{color:var(--warn)}.row:not(.changed) .rs{visibility:hidden}
+.row .note{grid-column:span 2;font-size:11px;color:var(--dim)}.row .src{grid-column:1/-1;font-size:10px;color:var(--faint);margin-top:-4px;word-break:break-all}
+.row.txt textarea{grid-column:span 2;background:var(--panel2);color:var(--fg);border:1px solid var(--line2);font:500 12px var(--body);resize:vertical}
+.sub .play{all:unset;cursor:pointer;float:right;color:var(--warn);font:600 10px var(--display);letter-spacing:.12em}.sub .play:hover{color:var(--fg)}
+.lnk{all:unset;cursor:pointer;color:var(--sys);margin-left:6px}.lnk:hover{text-decoration:underline}
+.elh{display:flex;flex-direction:column;gap:4px}.elh b{font:600 13px var(--display);letter-spacing:.06em}.elh small{font-size:10px;color:var(--faint);word-break:break-all}.elh .b{align-self:flex-start}
+button.b[aria-pressed="true"]{background:#0e3a44;border-color:#1f7d8f;color:#dffaff}
+/* snapshots */
+.ab{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ab label{display:flex;flex-direction:column;gap:3px;font:600 10px var(--display);letter-spacing:.14em;color:var(--dim)}.ab select{width:100%}
+.snaprow{display:flex;gap:8px}.snaprow input{flex:1;min-width:0}
+#diff summary{cursor:pointer;font:600 10px var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}#diff-n{margin-left:6px;color:var(--warn)}
+#diff-body{max-height:300px;overflow:auto;margin-top:6px}#diff-body table{width:100%;border-collapse:collapse;font-size:11px}#diff-body th{text-align:left;color:var(--dim);font:600 9px var(--display);letter-spacing:.12em;text-transform:uppercase;position:sticky;top:0;background:var(--panel)}
+#diff-body td{padding:3px 4px;border-top:1px solid var(--line);word-break:break-word;font-variant-numeric:tabular-nums}#diff-body tr[data-key]{cursor:pointer}#diff-body tr[data-key]:hover td{background:var(--panel2)}
+body.viewing .stage{box-shadow:inset 0 0 0 2px var(--warn)}
+textarea.notes{width:100%;box-sizing:border-box;background:var(--panel2);color:var(--fg);border:1px solid var(--line2);font:500 12px var(--body);resize:vertical}
+@media (max-width:1100px){.app{grid-template-columns:200px minmax(0,1fr) 310px}}
 @media (max-width:820px){
   html,body{height:auto}
   .app{display:flex;flex-direction:column;height:auto;padding-left:0;padding-right:0}
-  nav{border-right:0;border-bottom:1px solid var(--line);flex-direction:row;overflow-x:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  nav{border-right:0;border-bottom:1px solid var(--line);max-height:45vh;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
   .brand{display:none}
   .group{flex:none}
   .group .cap{padding:0 8px 4px}
@@ -101,7 +142,9 @@ button.b:disabled{opacity:.45;cursor:default}
 </svg>
 <div class="app">
   <nav id="nav" aria-label="Items to tune">
-    <div class="brand"><b>Visual Tuner</b><span>No More Beyond · Tactical Neon</span></div>
+    <div class="brand"><b>Omniversal Tuner</b><span>No More Beyond · visuals · sound · game · menus</span></div>
+    <div class="navq"><input type="search" id="nav-q" placeholder="Search items and values" aria-label="Search items and values"></div>
+    <div id="nav-items"></div>
   </nav>
   <main>
     <div class="bar">
@@ -117,12 +160,18 @@ button.b:disabled{opacity:.45;cursor:default}
       <div class="ctl st-ctl"><label for="v-nvn">Ext. NVN</label><input id="v-nvn" type="range" min="0" max="100" step="5" value="60"><output id="o-nvn">60%</output></div>
       <div class="ctl st-ctl"><label for="v-shield">Shield</label><input id="v-shield" type="range" min="0" max="100" step="5" value="0"><output id="o-shield">0%</output></div>
       <div class="ctl st-ctl"><label for="v-links">Links</label><input id="v-links" type="range" min="0" max="12" step="1" value="4"><output id="o-links">4</output></div>
+      <div class="ctl omni-ctl"><label for="v-screen">Screen</label><select id="v-screen"></select></div>
+      <div class="ctl omni-ctl"><label for="v-fsize">Window</label><select id="v-fsize"><option value="1600x900">1600 × 900</option><option value="1920x1080">1920 × 1080</option><option value="2560x1263">2560 × 1263 (Tyler)</option><option value="1280x720">1280 × 720</option><option value="stage">Fill the stage</option></select></div>
+      <div class="ctl omni-ctl"><button class="b" id="v-restart" title="Reload the live game with every current value">Restart game</button></div>
+      <div class="ctl omni-ctl" id="c-inspect"><button class="b" id="v-inspect" aria-pressed="false" title="Click an element in the game to tune it (Esc ends)">Inspect</button></div>
       <div class="ctl"><label for="v-cvd">Vision</label><select id="v-cvd"><option value="">Normal</option><option value="protan">Red-weak</option><option value="deutan">Green-weak</option></select></div>
     </div>
-    <div class="stage" id="stage"><canvas id="cv"></canvas><div class="hint" id="hint"></div><div class="perf" id="perf"></div></div>
+    <div class="stage" id="stage"><canvas id="cv"></canvas><div id="gf-status"></div>
+      <div id="sfxpad" hidden><div class="ctl"><label for="pad-size">Explosion size (NAM, SLC)</label><input id="pad-size" type="range" min="0" max="1" step="0.05" value="0.5"></div><div id="pad-grid"></div><div class="cap">Live voices</div><div id="pad-voices"></div></div><div class="hint" id="hint"></div><div class="perf" id="perf"></div></div>
   </main>
   <aside id="panel">
     <section id="s-params"><div class="cap">Tuning</div><div id="params"></div></section>
+    <section id="s-el" hidden><div class="cap">Element</div><div id="el-body"></div></section>
     <section id="s-checks"><div class="cap">Style checks</div><div class="checks" id="checks"></div></section>
     <section id="s-save">
       <div class="cap">Shared save</div>
@@ -136,6 +185,16 @@ button.b:disabled{opacity:.45;cursor:default}
       <div class="status" id="status">Connecting to shared save…</div>
       <div class="sub">History</div>
       <div class="hist" id="hist"><div class="empty">No saved versions yet. Save one to start the history; mark one Approved for Claude to port into the game.</div></div>
+      <label class="sub" for="note-claude">Notes for Claude (kept with this item) <span id="note-saved"></span></label>
+      <textarea id="note-claude" class="notes" rows="2" placeholder="What to change next, and why"></textarea>
+    </section>
+    <section id="s-snap">
+      <div class="cap">Snapshots · compare</div>
+      <div class="snaprow"><input type="text" id="snap-name" placeholder="Name a snapshot of every item"><button class="b" id="btn-snap" disabled>Save snapshot</button></div>
+      <div class="ab"><label for="snap-a">A<select id="snap-a"></select></label><label for="snap-b">B<select id="snap-b"></select></label></div>
+      <div class="btns"><button class="b" id="ab-a" aria-pressed="false">Show A</button><button class="b" id="ab-b" aria-pressed="false">Show B</button><button class="b" id="ab-w" aria-pressed="true">Working</button></div>
+      <div class="status" id="ab-status">Showing your working values. Press X to flip A and B.</div>
+      <details id="diff"><summary>Differences A vs B<span id="diff-n"></span></summary><div id="diff-body"></div></details>
     </section>
   </aside>
 </div>

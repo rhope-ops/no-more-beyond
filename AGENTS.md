@@ -29,7 +29,7 @@ The orchestrator may start `nmb-worker` subagents without asking, for `WORKER` r
 - One worker at a time by default. Two may run only when their allowed files do not overlap (`catalog.js` and `index.html` count as overlap). The workspace has 2 cores: browser checks run one at a time, and bench runs only when no worker is active.
 - Review every worker branch with `.claude/skills/review-merge/SKILL.md` before merging; the worker does not grade its own work. Log per delegated task in the master plan: first-attempt check pass, review findings by severity.
 
-Only Claude can touch claude.ai artifacts (Card Editor, Visual Tuner, Music Desk, game deploys). Finished lanes: `docs/handoff-history.md`.
+Only Claude can touch claude.ai artifacts (Card Editor, Omniversal Tuner, Music Desk, game deploys). Finished lanes: `docs/handoff-history.md`.
 
 ## Resume
 1. Pull the branch you will work on. Other sessions push too.
@@ -63,6 +63,8 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 | echo_income.py | Echoes banked at chosen minutes from a balance_sim report; candidate rates via flags |
 | node_field.py | Builds `node-field.html` from `previews/node-previewer.html`; `--check` fails if stale. Run before each deploy |
 | screens.py | Screenshots of the start screen and sub-screens, or a preview with `--preview` |
+| build_tuner.py | Build the Omniversal Tuner page + publish folder (`.venv/omni`, live game copy); `--check` stale, `--test` drives it headless |
+| sync_tuner.py | Write approved Tuner values (GAME, SFX_DEF, CSS, menu text) into the source; node read-back; `--dry-run`, `--writeback` |
 | sync_cards.py | Card Editor sync (`.claude/skills/sync-cards/SKILL.md`); `--writeback` builds the ArtifactData version batch |
 | audit_cards.py / card_rows.py | Audit editor records against real `takeOffer` transitions / measure active Card Editor rows |
 | decisions.py | Which decision-ledger bullets (Q1–119 etc.) are written into design.md; `--approved --missing` |

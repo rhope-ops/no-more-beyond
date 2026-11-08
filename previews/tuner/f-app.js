@@ -8,18 +8,28 @@ function applyPalette(){PAL=Object.assign({},LOCKED,state.vals.palette)}
 applyPalette();
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const isDirty=k=>{const base=state.saved[k]?state.saved[k].params:defaults(BYKEY[k]);return!same(norm(k,state.vals[k]),norm(k,base))};
-function norm(k,v){const d=defaults(BYKEY[k]);return Object.fromEntries(Object.keys(d).map(x=>[x,v&&x in v?v[x]:d[x]]))}
+function norm(k,v){const it=BYKEY[k];if(it.sparse){const o={};for(const x of Object.keys(v||{}).sort()){const y=v[x];if(y==null)continue;if(y&&typeof y==='object'&&'to' in y){if(y.to!==y.from)o[x]=y;continue}if(!(x in it.base)||!same(y,it.base[x]))o[x]=y}return o}
+  const d=defaults(it);return Object.fromEntries(Object.keys(d).map(x=>[x,v&&x in v?v[x]:d[x]]))}
 
 /* ---------- nav ---------- */
-function buildNav(){const nav=$('nav');const groups={};for(const it of ITEMS)(groups[it.group]=groups[it.group]||[]).push(it);
-  for(const[name,list]of Object.entries(groups)){const gd=document.createElement('div');gd.className='group';gd.innerHTML=`<div class="cap">${name}</div>`;
-    for(const it of list){const b=document.createElement('button');b.className='item';b.id='nav-'+it.key;b.dataset.key=it.key;b.innerHTML=`<i class="sw"></i><span>${it.name}</span><em class="st" hidden></em>`;b.onclick=()=>select(it.key);gd.appendChild(b)}nav.appendChild(gd)}}
+const SECTION=it=>it.sparse?it.group:'Visuals';
+function buildNav(){const nav=$('nav-items');const secs={};for(const it of ITEMS){const s=SECTION(it);(secs[s]=secs[s]||{});(secs[s][it.group]=secs[s][it.group]||[]).push(it)}
+  let open={};try{open=JSON.parse(LS.get('open')||'{}')}catch(e){}
+  for(const[sec,groups]of Object.entries(secs)){const sd=document.createElement('details');sd.className='sec';sd.open=open[sec]!==false;sd.dataset.sec=sec;
+    sd.innerHTML=`<summary>${sec}<em class="st" hidden></em></summary>`;sd.addEventListener('toggle',()=>{open[sec]=sd.open;LS.set('open',JSON.stringify(open))});
+    for(const[name,list]of Object.entries(groups)){const gd=document.createElement('div');gd.className='group';if(name!==sec)gd.innerHTML=`<div class="cap">${name}</div>`;
+      for(const it of list){const b=document.createElement('button');b.className='item';b.id='nav-'+it.key;b.dataset.key=it.key;b.dataset.q=(it.name+' '+it.group+' '+it.key+' '+(it.sparse?it.params.filter(p=>p.k).map(p=>p.k+' '+p.label).join(' '):'')).toLowerCase();
+        b.innerHTML=`<i class="sw"></i><span>${it.name}</span><em class="st" hidden></em>`;b.onclick=()=>select(it.key);gd.appendChild(b)}sd.appendChild(gd)}nav.appendChild(sd)}
+  $('nav-q').addEventListener('input',()=>{const q=$('nav-q').value.trim().toLowerCase();for(const b of nav.querySelectorAll('.item'))b.hidden=!!q&&!b.dataset.q.includes(q);
+    for(const g of nav.querySelectorAll('.group'))g.hidden=![...g.querySelectorAll('.item')].some(b=>!b.hidden);for(const d of nav.querySelectorAll('details.sec')){const any=[...d.querySelectorAll('.item')].some(b=>!b.hidden);d.hidden=!any;if(q&&any)d.open=true}
+    omniParamFilter(q)})}
 function refreshNav(){for(const it of ITEMS){const b=$('nav-'+it.key);if(!b)continue;b.setAttribute('aria-current',it.key===state.cur?'true':'false');const sw=b.querySelector('.sw'),st=b.querySelector('.st');
-  const v=state.vals[it.key];sw.style.color=it.kind==='states'?LOCKED.nvn:it.kind==='enemy'?P()[v.role]:it.kind==='fx'?LOCKED.sys:it.kind==='terrain'?v.high:it.kind==='palette'?P().bone:'#9aa6b3';
-  if(it.kind==='combat'){st.hidden=true;continue}const d=isDirty(it.key),ap=state.approved[it.key];st.hidden=!(d||ap);st.className='st'+(d?' dirty':ap?' ap':'');st.textContent=d?'Edited':ap?'v'+ap+' ✓':''}}
+  const v=state.vals[it.key];sw.style.color=it.sparse?({game:'#9aa6b3',theme:LOCKED.sys,screen:LOCKED.sys,sfx:LOCKED.amber}[it.kind]):it.kind==='states'?LOCKED.nvn:it.kind==='enemy'?P()[v.role]:it.kind==='fx'?LOCKED.sys:it.kind==='terrain'?v.high:it.kind==='palette'?P().bone:'#9aa6b3';
+  if(it.kind==='combat'){st.hidden=true;continue}const d=isDirty(it.key),ap=state.approved[it.key];st.hidden=!(d||ap);st.className='st'+(d?' dirty':ap?' ap':'');st.textContent=d?'Edited':ap?'v'+ap+' ✓':''}
+  for(const sd of document.querySelectorAll('details.sec')){const n=[...sd.querySelectorAll('.item')].filter(b=>isDirty(b.dataset.key)).length,st=sd.querySelector('summary .st');st.hidden=!n;st.className='st dirty';st.textContent=n+' edited'}}
 
 /* ---------- params panel ---------- */
-function buildParams(){const it=BYKEY[state.cur],box=$('params');box.innerHTML='';const v=state.vals[it.key],base=state.saved[it.key]?state.saved[it.key].params:defaults(it);
+function buildParams(){const it=BYKEY[state.cur],box=$('params');box.innerHTML='';if(it.sparse){$('s-save').hidden=false;buildOmniParams(it,box);return}const v=state.vals[it.key],base=state.saved[it.key]?state.saved[it.key].params:defaults(it);
   if(it.kind==='palette'){const lk=document.createElement('div');lk.className='checks';lk.innerHTML='<div class="sub">Locked by the style rules</div>'+[['sys','Player and friendly'],['danger','Danger: shots, telegraphs'],['nvn','NVN resource and links'],['ovr','OVR']].map(([k,l])=>`<div class="lock"><i style="background:${LOCKED[k]}"></i>${l} <span style="margin-left:auto;font-variant-numeric:tabular-nums">${LOCKED[k]}</span></div>`).join('');box.appendChild(lk)}
   if(it.kind==='combat'){box.innerHTML='<div class="empty">Nothing to tune here. Use the view controls above the stage; every item\'s current values are used.</div>';$('s-save').hidden=true;return}
   $('s-save').hidden=false;
@@ -33,7 +43,7 @@ function buildParams(){const it=BYKEY[state.cur],box=$('params');box.innerHTML='
     box.appendChild(row)}}
 const fmt=(v,s)=>s>=1?String(Math.round(v)):s>=.1?v.toFixed(1):v.toFixed(2);
 let checkTimer=0;
-function changed(it){if(it.kind==='palette')applyPalette();if(it.kind==='enemy'||it.kind==='palette'||it.kind==='states')state.ver++;refreshNav();clearTimeout(checkTimer);checkTimer=setTimeout(renderChecks,180)}
+function changed(it){if(it.sparse)omniChanged(it);if(it.kind==='palette')applyPalette();if(it.kind==='enemy'||it.kind==='palette'||it.kind==='states')state.ver++;refreshNav();clearTimeout(checkTimer);checkTimer=setTimeout(renderChecks,180)}
 
 /* ---------- style checks ---------- */
 const chk=(lvl,text,val)=>`<div class="chk"><b class="${lvl}">${lvl==='pass'?'PASS':lvl==='warn'?'WATCH':'FAIL'}</b><span>${text}</span><em>${val}</em></div>`;
@@ -66,14 +76,15 @@ function renderChecks(){const it=BYKEY[state.cur],el=$('checks'),c=P(),out=[];
     const sc=hexRgb(v.shieldCol),sy2=hexRgb(LOCKED.sys),ws=Math.min(dE(sc,sy2),dE(sc,sy2,'protan'),dE(sc,sy2,'deutan')),wvv=Math.min(dE(sc,vio),dE(sc,vio,'protan'),dE(sc,vio,'deutan')),wd=Math.min(dE(sc,D),dE(sc,D,'protan'),dE(sc,D,'deutan'));out.push(chk(grade(ws,30,20),'Shield blue vs player cyan, worst vision (ΔE)',ws.toFixed(0)));out.push(chk(grade(wvv,25,15),'Shield blue vs violet rim, worst vision (ΔE)',wvv.toFixed(0)));out.push(chk(grade(wd,45,35),'Shield blue vs danger (ΔE)',wd.toFixed(0)));
     out.push(chk(grade(v.hgBase,.25,.12),'Hierarch halo readable with no links',v.hgBase.toFixed(2)));out.push(chk(grade(v.hgBase+v.hgPer*12,1,1.3,false),'Halo at 12 links (1.0 = full strength)',(v.hgBase+v.hgPer*12).toFixed(2)));out.push(chk('pass','Rings, glows and NVN draw live only for ranks 2+, Hierarchs and units with NVN; bodies stay cached sprites','—'))}
   if(it.kind==='combat'){const{m,hi}=groundOf(view.terrain);out.push(chk(grade(ratio(hull,m),1.8,1.5),`Hull vs ${TNAME[view.terrain]} ground`,ratio(hull,m).toFixed(2)+':1'));out.push(chk(grade(dE(D,m,'protan'),45,35),'Danger vs ground, red-weak (ΔE)',dE(D,m,'protan').toFixed(0)));out.push(chk('pass','Amber/green interception flashes are feedback, not warnings (§6 SWP)','—'))}
+  if(it.sparse)out.push(...omniChecks(it));
   el.innerHTML=out.join('')||'<div class="empty">No checks for this item.</div>'}
 
 /* ---------- selection and view controls ---------- */
 function select(key){state.cur=key;LS.set('cur',key);const it=BYKEY[key];$('title').textContent=it.name;$('role').textContent=it.role;
   $('c-terrain').hidden=!(it.kind==='enemy'||it.kind==='fx'||it.kind==='combat'||it.kind==='palette'||it.kind==='states');document.querySelectorAll('.st-ctl').forEach(e=>e.hidden=!(it.kind==='enemy'));$('c-zoom').hidden=!(it.kind==='terrain'||it.kind==='fx'||it.kind==='combat');$('c-time').hidden=!(it.kind==='terrain'||it.kind==='combat'||it.kind==='enemy');$('c-count').hidden=it.kind!=='combat';
   if(it.kind==='terrain'&&view.terrain!==it.biome){}
-  $('hint').textContent={enemy:'Ranks: Standard · Numeral · Innumeral · Prime. Bottom: true game size at three zooms.',fx:'Loops automatically. Ground is dimmed 25% so effects read.',terrain:'Drag to pan. Zoom out and move run time to see the machinery surface. Map shows the whole arena.',palette:'Palette changes apply to every enemy.',combat:'Everything together. Aggression, NVN and shields rise with run time. Change ground, zoom, run time and crowd size above.',states:'Rows: rank, aggression tier, external NVN and shield, Hierarch links. Values apply to every family.'}[it.kind];
-  buildParams();refreshNav();renderChecks();loadHistory()}
+  $('hint').textContent={enemy:'Ranks: Standard · Numeral · Innumeral · Prime. Bottom: true game size at three zooms.',fx:'Loops automatically. Ground is dimmed 25% so effects read.',terrain:'Drag to pan. Zoom out and move run time to see the machinery surface. Map shows the whole arena.',palette:'Palette changes apply to every enemy.',combat:'Everything together. Aggression, NVN and shields rise with run time. Change ground, zoom, run time and crowd size above.',states:'Rows: rank, aggression tier, external NVN and shield, Hierarch links. Values apply to every family.'}[it.kind]||'';
+  omniSelect(it);buildParams();refreshNav();renderChecks();loadHistory()}
 function bindView(){const tsel=$('v-terrain');TERRS.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=TNAME[k];tsel.appendChild(o)});
   [['v-tier','tier',1],['v-nvn','nvn',100],['v-shield','shield',100],['v-links','links',1]].forEach(([id,k,sc])=>$(id).value=Math.round(view[k]*sc));
   const saved=LS.get('view');if(saved)try{Object.assign(view,JSON.parse(saved))}catch(e){}
@@ -87,10 +98,10 @@ function bindView(){const tsel=$('v-terrain');TERRS.forEach(k=>{const o=document
 const setStatus=(t,err)=>{const s=$('status');s.textContent=t;s.classList.toggle('err',!!err)};
 async function connect(){let db=null;try{db=window.claude&&window.claude.use?await window.claude.use('db'):null}catch(e){db=null}
   if(!db){setStatus('Shared save is unavailable in this view. You can still tune; open the artifact on claude.ai while signed in to save.',true);$('btn-save').disabled=true;return}
-  state.db=db;let first=true;const timer=setTimeout(()=>{if(first)setStatus('Shared save is slow to answer. Tuning still works; try saving in a moment.',true)},10000);
+  state.db=db;omniConnect(db);let first=true;const timer=setTimeout(()=>{if(first)setStatus('Shared save is slow to answer. Tuning still works; try saving in a moment.',true)},10000);
   db.collection('items').onSnapshot(snap=>{clearTimeout(timer);for(const d of snap.docs){const x=d.data();if(!x||!BYKEY[d.id])continue;const wasDirty=isDirty(d.id);state.saved[d.id]=x;state.approved[d.id]=x.approved||0;
       if(first||!wasDirty){state.vals[d.id]=norm(d.id,x.params)}}
-    if(first){applyPalette();state.ver++;const n=snap.size;setStatus(n?`Loaded ${n} saved item${n>1?'s':''}.`:'Connected. Nothing saved yet: these are the defaults.');first=false;state.dbReady=true;buildParams();renderChecks();loadHistory()}refreshNav()},
+    if(first){applyPalette();state.ver++;const n=snap.size;setStatus(n?`Loaded ${n} saved item${n>1?'s':''}.`:'Connected. Nothing saved yet: these are the defaults.');first=false;state.dbReady=true;buildParams();renderChecks();loadHistory()}omniApplyAll();refreshNav()},
     e=>{clearTimeout(timer);setStatus('Could not read saved items: '+(e.message||e.code),true)})}
 let histKey=null;
 async function loadHistory(){const it=BYKEY[state.cur],h=$('hist');if(it.kind==='combat')return;if(!state.db){h.innerHTML='<div class="empty">History appears here once the shared save connects.</div>';return}
@@ -109,7 +120,7 @@ async function save(){const it=BYKEY[state.cur];if(!state.db||saving||it.kind===
     await state.db.doc('items/'+it.key).set({key:it.key,kind:it.kind,name:it.name,params,version:n,note,updatedAt:now,approved:(cur&&cur.approved)||0,approvedParams:(cur&&cur.approvedParams)||null});
     state.saved[it.key]=Object.assign({},cur,{params,version:n,note});$('note').value='';setStatus(`Saved ${it.name} as v${n}.`);buildParams();refreshNav();loadHistory()}
   catch(e){setStatus('Save failed: '+(e.message||e.code)+'. Your sliders are unchanged; try again.',true)}finally{saving=false;$('btn-save').disabled=false}}
-async function approve(key,x){try{await state.db.doc('items/'+key).update({approved:x.n,approvedParams:x.params,approvedAt:new Date().toISOString()});state.approved[key]=x.n;setStatus(`${BYKEY[key].name} v${x.n} marked Approved. Claude ports approved versions on "sync visuals".`);refreshNav();loadHistory()}
+async function approve(key,x){try{await state.db.doc('items/'+key).update({approved:x.n,approvedParams:x.params,approvedAt:new Date().toISOString()});state.approved[key]=x.n;setStatus(`${BYKEY[key].name} v${x.n} marked Approved. Claude ports approved versions into the game on "sync tuner".`);refreshNav();loadHistory()}
   catch(e){setStatus('Approve failed: '+(e.message||e.code),true)}}
 
 /* ---------- loop ---------- */
@@ -122,6 +133,7 @@ for(const ev of['pointerup','pointercancel'])cv.addEventListener(ev,()=>{if(drag
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=window.__T!=null?window.__T:reduced?2.2:now/1000;const it=BYKEY[state.cur],t0=performance.now();
   g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;g.globalCompositeOperation='source-over';g.filter='none';
+  if(it.sparse){requestAnimationFrame(frame);return}
   try{if(it.kind==='enemy'||it.kind==='palette')sceneEnemy(g,W,Hh,t,it.kind==='palette'?BYKEY['enemy-shiver']:it);else if(it.kind==='fx')sceneFX(g,W,Hh,t,it);else if(it.kind==='states')sceneStates(g,W,Hh,t);else if(it.kind==='terrain'){const r=sceneTerrain(g,W,Hh,t,it);$('perf').dataset.mach=r.mach.toFixed(2)}else sceneCombat(g,W,Hh,t,dt)}
   catch(e){g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#000';g.fillRect(0,0,W,Hh);label(g,'Render error: '+e.message,16,30,'#ff8a6a',13);console.error(e)}
   if(it.kind==='palette'){g.setTransform(dpr,0,0,dpr,0,0);paletteRow(g,W,Hh,t)}
@@ -130,9 +142,3 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;const t=wind
 function paletteRow(g,W,H,t){const n=FAMS.length,y=H*.29,r=Math.min(W/n/6.5,H*.035);g.save();g.beginPath();g.rect(0,0,W,H*.58);g.clip();g.fillStyle='#000';g.fillRect(0,0,W,H*.58);drawGround(g,W,H*.58,view.terrain,state.vals['terrain-'+view.terrain],1.4,view.time,0,0,{edge:false,dim:.35});g.restore();label(g,'Every family with the current palette',16,24,'#c4ced8',12);
   FAMS.forEach((f,i)=>{const x=W*(i+.5)/n,p=enemyVals(f);drawEnemy(g,f,p,1,x,y+Math.sin(t*1.4+i)*r*.08,r,Math.max(1,r*.16),t*.4);label(g,BYKEY['enemy-'+f].name,x,H*.52,'#8d99a6',10,'center')})}
 
-/* ---------- boot ---------- */
-buildNav();bindView();$('btn-save').onclick=save;
-$('btn-revert').onclick=()=>{const it=BYKEY[state.cur];state.vals[it.key]=norm(it.key,state.saved[it.key]?state.saved[it.key].params:defaults(it));changed(it);buildParams();setStatus(state.saved[it.key]?'Reverted to the last saved version.':'Nothing saved yet; showing defaults.')};
-$('btn-default').onclick=()=>{const it=BYKEY[state.cur];state.vals[it.key]=defaults(it);changed(it);buildParams();setStatus('Reset to the starting defaults (not saved).')};
-$('note').addEventListener('keydown',e=>{if(e.key==='Enter')save()});
-const start=LS.get('cur');select(start&&BYKEY[start]?start:'enemy-shiver');resize();requestAnimationFrame(frame);connect();
