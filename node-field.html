@@ -330,7 +330,7 @@ const SKY={
   fade:.62,                  // distance (screen heights) at which arm emission has fallen to 1/e
   flowPeriod:180,            // seconds for one inward flow cycle
   flowTheta:Math.PI/2,       // rotation per cycle (rad); the copy also shrinks by e^(-b*flowTheta). PI is exact for 2 arms but shrinks the copy to 0.15x at b=.6 (arms leave the texture); see report
-  intensity:.46,             // arm emission gain
+  intensity:.56,             // arm emission gain
   filament:1,                // 1 = curl/fbm filaments along the arms, 0 = smooth (tier low forces 0)
   stars:.30,                 // star density on the arms (per cell, scaled by arm density)
  },
@@ -343,16 +343,20 @@ const SKY={
   amp:.12},                  // breath amplitude, fraction (allowed .10-.15)
  twinkle:{share:.012,minPeriod:3,maxPeriod:9,keepOut:1.15}, // share of all stars that twinkle (<.05), slow, never inside keepOut x the arena ellipse
  parallax:{base:1,lbv:1,fore:2.2},  // drift multipliers against the pan/tilt drift of the base layer (base, arms, overlay and extras move together; the LBV stamp follows lbv)
- compMs:250,                 // the base + two arm copies + overlay composite is rebuilt this often (ms); the flow is far slower, so a frame is one blit
- extras:true,                // one amber hypergiant, one cool supergiant with a cometary nebula (far field)
+ arenaDim:.5,                // multiply under the arena (screen space, follows the arena): the streams flow all the way to the core but stay inside the luminance budget
+ extras:true,                // one amber hypergiant and one warm supergiant, stars only (far field)
+ hole:{on:true,              // small black hole at the vortex core, behind the arena centre (Tyler, Nov 8 comments)
+  r:34,shadow:6,              // accretion disk outer radius and shadow radius, CSS px
+  tilt:-.5,incl:.32,          // disk position angle (rad) and inclination squash (1 = face-on)
+  spin:1,streaks:70},         // disk turn rate as a multiple of the dust flow rate (spiral.flowTheta per flowPeriod); seeded streaks
  label:'WD1-243 // LBV',
 };
 {const q=new URLSearchParams(location.search);if(q.get('sky')==='0')SKY.enabled=false;if(['high','med','low'].includes(q.get('tier')))SKY.tier=q.get('tier');}
-const sky=document.createElement('canvas'),skyOv=document.createElement('canvas'),skyComp=document.createElement('canvas'),skyArm=document.createElement('canvas'),skyLbvC=document.createElement('canvas');
+const sky=document.createElement('canvas'),skyOv=document.createElement('canvas'),skyDim=document.createElement('canvas'),skyArm=document.createElement('canvas'),skyLbvC=document.createElement('canvas');
 let skyDirty=true,skyBuilt=false,skyLayers=false,skyDetailTier=-1,skyRebakeT=-1e9,skyArmE=1,skyEll={x:1,y:1};
 const SKY_TIERS=['low','med','high'];let skyAuto=2;   // auto tier index (tools force a tier with ?tier=high)
 const skyStamp={fore:[],tw:[],ex:[]},skyFore=[],skyExtra=[];
-let skyTw=null,skyOvStale=false,skyCompDirty=true,skyCompT=-1e9,skyCompOv=false;
+let skyHole=null,skyTw=null,skyOvStale=false;
 document.fonts?.load('600 11px NMB').then(()=>{skyOvStale=true;}).catch(()=>{});   // the overlay label is baked, so bake it again once the font is ready
 const skyMon={prev:0,s2:0,n2:0,t2:0,s10:0,n10:0,t10:0,last:-1e9};
 function skyTierIdx(){const t=SKY.tier;return t==='auto'?skyAuto:Math.max(0,SKY_TIERS.indexOf(t));}
@@ -414,7 +418,7 @@ vec3 armSky(vec2 px,vec2 q){
  float env=exp(-pow(dq/aw,2.));
  float fade=exp(-r/uFade)*smoothstep(uExt,uExt*.78,max(abs(q.x),abs(q.y)));
  float ridge=1.;
- if(uFil>0.){float f=fbmN(vec2(s*3.2,dq/aw*2.4)+vec2(5.,2.),uOct);ridge=.30+1.1*pow(1.-abs(2.*f-1.),2.);ridge*=.7+.6*fbmN(vec2(s*9.,dq/aw*6.)+vec2(1.,2.),max(1.,uOct-1.));}
+ if(uFil>0.){float f=fbmN(vec2(s*3.2,dq/aw*2.4)+vec2(5.,2.),uOct);ridge=.18+1.35*pow(1.-abs(2.*f-1.),3.);ridge*=.7+.6*fbmN(vec2(s*9.,dq/aw*6.)+vec2(1.,2.),max(1.,uOct-1.));}
  float d=env*fade*ridge;
  vec3 e=mix(vec3(.10,.42,.60),vec3(.34,.28,.60),smoothstep(.25,1.,r))*d;
  e+=vec3(.9,.62,.28)*.05*exp(-pow(dq/(aw*2.1),2.))*fade*(1.-env);
@@ -441,7 +445,7 @@ void main(){
   float rE=length(q/uEll);float lin=lum(pow(col,vec3(2.2)));float capL=mix(uCap,1.,smoothstep(.95,1.9,rE));if(lin>capL)col*=pow(capL/lin,1./2.2);
   col=noRed(col)+(h(px+.37)-.5)/255.;}
  else if(M<1.5){vec2 q=(px/R-.5)*2.*uExt;col=armSky(px,q);
-  float rE=length(q/uEll);float lin=lum(pow(col,vec3(2.2)));float capL=mix(uCap*.35,.2,smoothstep(2.2,3.8,rE));if(lin>capL)col*=pow(capL/lin,1./2.2);
+  float rE=length(q/uEll);float lin=lum(pow(col,vec3(2.2)));float capL=.2+0.*rE;if(lin>capL)col*=pow(capL/lin,1./2.2);
   col=noRed(col);}
  else col=noRed(lbvSky(px));
  gl_FragColor=vec4(clamp(col,0.,1.),1.);}`;
@@ -467,7 +471,7 @@ const SKY_COLS=[[150,235,255],[255,244,224],[255,228,150],[150,185,255]];   // -
 function skyBakeDetail(P,G){
  const tier=skyTierIdx(),sp=SKY.spiral,rnd=skyRng(SKY.seed*7+3),H=G.H,W_=G.W,spikes=tier>0?1:0,sc=Math.min(DPR,2);
  // L2: arms in a square texture (diffuse, so 1536 px (max 2048) and upscaled); domain half-extent E in screen heights
- const T=tier===0?768:1536,E=Math.min(2.6,.5*Math.hypot(W_/H,1)*Math.exp(sp.b*sp.flowTheta/2)*1.05);skyArmE=E;
+ const T=Math.min(tier===0?1024:tier===1?2048:4096,2**Math.ceil(Math.log2(Math.max(256,2*Math.min(2.6,.5*Math.hypot(W_/H,1)*Math.exp(sp.b*sp.flowTheta/2)*1.05)*H*Math.min(DPR,1.5))))),E=Math.min(2.6,.5*Math.hypot(W_/H,1)*Math.exp(sp.b*sp.flowTheta/2)*1.05);skyArmE=E;
  P.pass(T,T,skyArm,U=>{U('M',1);U('uSeed',G.seedU);U('uK',Math.max(.5,T/(2*E*H)));U('uExt',E);U('uA',sp.a);U('uB',sp.b);U('uRot',sp.rot);U('uP',2*Math.PI/sp.arms);U('uW0',sp.widthBase);U('uWg',sp.widthGrowth);U('uFade',sp.fade);
   U('uFil',tier>0&&sp.filament?1:0);U('uOct',tier===2?6:3);U('uInt',sp.intensity);U('uArmSt',sp.stars*.35);U('uCap',SKY.coreCap);U('uEll',G.ex/H,G.ey/H);});
  // L4: Wd1-243 stamp (shell + bipolar lobes + hot point), spikes drawn over it
@@ -486,13 +490,22 @@ function skyBakeDetail(P,G){
  if(!skyStamp.tw.length)for(const col of SKY_COLS)skyStamp.tw.push(skyStarStamp(0,3,col,sc));
  for(let i=0,tries=0;i<nT&&tries<nT*6;tries++){const x=rnd(),y=rnd(),ax=(x-.5)*W_/ex,ay=(y-.5)*H/ey,r1=rnd(),r2=rnd(),r3=rnd(),r4=rnd();if(ax*ax+ay*ay<1)continue;
   const k=skyTw.n++;skyTw.x[k]=x;skyTw.y[k]=y;skyTw.ph[k]=r1*6.2832;skyTw.per[k]=SKY.twinkle.minPeriod+r2*(SKY.twinkle.maxPeriod-SKY.twinkle.minPeriod);skyTw.amp[k]=.25+.5*r3*r3;skyTw.c[k]=r4<.6?0:r4<.85?1:r4<.95?3:2;i++;}
- // extras: one amber hypergiant and one cool supergiant with a faint cometary nebula (amber, never red)
+ // extras: one amber hypergiant (amber, never red)
  skyExtra.length=0;skyStamp.ex.length=0;
  if(SKY.extras){const hy=skyStarStamp(spikes?16:0,7,[255,228,150],sc);skyStamp.ex.push(hy);skyExtra.push({x:.83,y:.80,s:hy});
-  const w=Math.round(190*sc),hh=Math.round(96*sc),c=document.createElement('canvas');c.width=w;c.height=hh;const g=c.getContext('2d');g.translate(w*.5,hh*.5);g.rotate(-.5);g.scale(1,.38);
-  const gr=g.createRadialGradient(-w*.12,0,0,-w*.12,0,w*.42);gr.addColorStop(0,'rgba(255,232,160,.22)');gr.addColorStop(.5,'rgba(255,232,160,.07)');gr.addColorStop(1,'rgba(255,232,160,0)');g.fillStyle=gr;g.fillRect(-w,-w,2*w,2*w);
-  g.setTransform(1,0,0,1,0,0);const dot=skyStarStamp(spikes?10:0,4,[255,226,170],sc);g.globalCompositeOperation='lighter';g.drawImage(dot.c,w*.5-dot.c.width/2,hh*.5-dot.c.height/2);
-  skyStamp.ex.push({c,w:w/sc});skyExtra.push({x:.18,y:.62,s:{c,w:w/sc}});}
+  const st=skyStarStamp(spikes?10:0,4,[255,226,170],sc);skyStamp.ex.push(st);skyExtra.push({x:.18,y:.62,s:st});
+  }
+ // black hole (Tyler, Nov 8 comment): a small inclined accretion disk that turns with the dust flow, a dark shadow and a thin photon ring.
+ // Disk: soft glow + seeded streaks (they make the turning visible). Cap: the shadow and the ring. Amber/warm white/pale cyan only (no red).
+ skyHole=null;
+ if(SKY.hole.on){const B=SKY.hole,R=Math.round(B.r*sc),n=2*R+2,d=document.createElement('canvas');d.width=d.height=n;const g=d.getContext('2d'),m=n/2,r0=B.shadow*sc;
+  const gr=g.createRadialGradient(m,m,r0,m,m,R);gr.addColorStop(0,'rgba(235,250,255,.36)');gr.addColorStop(.18,'rgba(255,232,176,.20)');gr.addColorStop(.55,'rgba(255,224,154,.07)');gr.addColorStop(1,'rgba(255,224,154,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(m,m,R,0,6.2832);g.fill();g.globalCompositeOperation='lighter';g.lineWidth=sc;
+  for(let i=0;i<B.streaks;i++){const rr=r0*1.3+(R-r0*1.3)*Math.pow(rnd(),1.6),a0=rnd()*6.2832,len=.4+rnd()*1.4,al=.06+.20*(1-rr/R);
+   g.strokeStyle=rnd()<.3?`rgba(190,240,255,${al.toFixed(3)})`:`rgba(255,232,176,${al.toFixed(3)})`;g.beginPath();g.arc(m,m,rr,a0,a0+len);g.stroke();}
+  const cn=Math.ceil(r0*2.6)*2,c=document.createElement('canvas');c.width=c.height=cn;const h=c.getContext('2d'),cm=cn/2;
+  h.fillStyle='#000';h.beginPath();h.arc(cm,cm,r0,0,6.2832);h.fill();h.strokeStyle='rgba(255,240,210,.6)';h.lineWidth=sc;h.beginPath();h.arc(cm,cm,r0*1.12,0,6.2832);h.stroke();
+  skyHole={disk:d,cap:c,w:n/sc,cw:cn/sc};}
  skyDetailTier=tier;
 }
 // L6 tactical overlay, baked once into skyOv (= base + strokes) in core-relative CSS px: faint range rings and log-spiral guides that start
@@ -514,8 +527,8 @@ function skyBakeOverlay(G){
 }
 function buildSky(){
  // Size: the screen plus a 10% margin each side for parallax, capped (uniformly) so one bake stays quick on integrated GPUs.
- const k=Math.min(DPR,1.5,3600/(1.2*W),2600/(1.2*H)),w=Math.round(W*1.2*k),hh=Math.round(H*1.2*k);if(w<2||hh<2)return;
- sky.width=w;sky.height=hh;const sg=sky.getContext('2d');let P=null;skyLayers=false;skyStamp.tw.length=0;skyCompDirty=true;
+ const k=Math.min(DPR,1.5,4800/(1.2*W),2800/(1.2*H)),w=Math.round(W*1.2*k),hh=Math.round(H*1.2*k);if(w<2||hh<2)return;
+ sky.width=w;sky.height=hh;const sg=sky.getContext('2d');let P=null;skyLayers=false;skyStamp.tw.length=0;
  try{P=skyGL();}catch(e){console.warn('sky',e);}
  if(!P){sg.fillStyle='#010204';sg.fillRect(0,0,w,hh);skyBuilt=true;return;}
  const fit=fitScale(),ex=1.2247*(ARENA+26)*fit,ey=ex*.5774,sk=SKY.stars,area=w*hh,pr=(n,c)=>n*c*c/area;
@@ -523,23 +536,20 @@ function buildSky(){
  try{
   P.pass(w,hh,sky,U=>{U('M',0);U('uSeed',G.seedU);U('uK',k);U('uHs',H*k);U('uCap',SKY.coreCap);U('uDust',SKY.dust);U('uCoreSt',3);U('uEll',ex/H,ey/H);U('uVig',Math.min(W,H)*.35,Math.max(W,H)*.75);
    U('uStar',pr(sk.far,3.2*k),pr(sk.mid,8*k),pr(sk.bright,26*k));});
-  skyEll.x=ex;skyEll.y=ey;skyGeom=G;skyBakeDetail(P,G);skyBakeOverlay(G);skyComp.width=w;skyComp.height=hh;skyLayers=true;
+  skyEll.x=ex;skyEll.y=ey;skyGeom=G;skyBakeDetail(P,G);skyBakeOverlay(G);skyBakeDim();skyLayers=true;
  }catch(e){console.warn('sky',e);sg.fillStyle='#010204';sg.fillRect(0,0,w,hh);}
  P.free();skyBuilt=true;skyRebakeT=skyMon.prev;
 }
 let skyGeom=null;
-function skyRebake(){const P=skyGL();if(!P)return;try{skyBakeDetail(P,skyGeom);}catch(e){console.warn('sky',e);}P.free();skyCompDirty=true;}
+function skyRebake(){const P=skyGL();if(!P)return;try{skyBakeDetail(P,skyGeom);}catch(e){console.warn('sky',e);}P.free();}
 const skyClamp=(v,m)=>v<-m?-m:v>m?m:v;
-// the composite (base [+ overlay] + two arm copies) is rebuilt every SKY.compMs: the flow is far slower than that, and a frame then costs one blit
-function skyArmDraw(g,u,w,k){if(w<.01)return;const sp=SKY.spiral,a=sp.flowTheta*u,sc=Math.exp(-sp.b*sp.flowTheta*u)*k,c=Math.cos(a)*sc,s=Math.sin(a)*sc,e=skyArmE*H;
- g.globalAlpha=w;g.setTransform(c,s,-s,c,skyComp.width/2,skyComp.height/2);g.drawImage(skyArm,-e,-e,2*e,2*e);}
-function skyCompose(time,ov){
- const g=skyComp.getContext('2d'),k=skyGeom.k;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.globalCompositeOperation='copy';g.drawImage(ov?skyOv:sky,0,0);g.globalCompositeOperation='lighter';
- // L2: spiral streams. Two copies of the baked arm layer a half cycle apart, each rotated and shrunk along the log spiral (self-similar), cross-faded
- if(reduce)skyArmDraw(g,0,1,k);
- else{const sp=SKY.spiral,u=((time/1000/sp.flowPeriod)%1+1)%1,sa=Math.sin(Math.PI*u),ca=Math.cos(Math.PI*u);skyArmDraw(g,u,sa*sa,k);skyArmDraw(g,(u+.5)%1,ca*ca,k);}
- g.globalAlpha=1;g.globalCompositeOperation='source-over';skyCompT=time;skyCompOv=ov;skyCompDirty=false;
-}
+// L2 is drawn every frame (smooth flow): two copies of the baked arm layer a half cycle apart, each rotated and shrunk along the
+// log spiral (self-similar, so the arms stay put while their content flows inward), cross-faded
+function skyArmDraw(u,w,cx,cy){if(w<.01)return;const sp=SKY.spiral,a=sp.flowTheta*u,sc=Math.exp(-sp.b*sp.flowTheta*u)*DPR,c=Math.cos(a)*sc,s=Math.sin(a)*sc,e=skyArmE*H;
+ ctx.globalAlpha=w;ctx.setTransform(c,s,-s,c,cx*DPR,cy*DPR);ctx.drawImage(skyArm,-e,-e,2*e,2*e);}
+// arena dimmer: 1 outside 1.6x the arena ellipse, SKY.arenaDim inside it; drawn with 'multiply' over base + arms
+function skyBakeDim(){const n=256,g=skyDim.getContext('2d');skyDim.width=skyDim.height=n;const gr=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2),m=Math.round(255*SKY.arenaDim);
+ gr.addColorStop(0,`rgb(${m},${m},${m})`);gr.addColorStop(.5,`rgb(${m},${m},${m})`);gr.addColorStop(.8,'#fff');gr.addColorStop(1,'#fff');g.fillStyle=gr;g.fillRect(0,0,n,n);}
 
 // ================= The game's HUD ring (hud-ring.js), run unchanged inside a small sandboxed scope =================
 // Only three edits to the source text: the top readouts and skill bar are not drawn (no run in progress), and the ground
@@ -740,16 +750,26 @@ function drawSky(time){
  if(skyDirty&&W>0){skyDirty=false;buildSky();}
  else if(skyLayers&&skyDetailTier!==skyTierIdx()&&time-skyRebakeT>=10000){skyRebakeT=time;skyRebake();}
  if(!skyBuilt){ctx.fillStyle='#010204';ctx.fillRect(0,0,W,H);return;} // the baked sky always covers the screen (10% margin, 9% max drift)
- if(skyLayers){if(skyOvStale)skyBakeOverlay(skyGeom);const ov=SKY.overlay;if(skyCompDirty||ov!==skyCompOv||(!reduce&&(time<skyCompT||time-skyCompT>=SKY.compMs)))skyCompose(time,ov);}
+ if(skyLayers&&skyOvStale)skyBakeOverlay(skyGeom);
  // parallax: the sky sits far away, so it drifts a little with pan and turns slightly with tilt; each layer drifts by its own factor
  const sw=W*1.2,sh=H*1.2,dx=-cam.x*S()*.035+(cam.yaw-45)*1.6,dy=-cam.y*S()*.035+(cam.el-35.264)*1.4,PX=SKY.parallax,mx=W*.09,my=H*.09;
  const bx=skyClamp(dx*PX.base,mx),by=skyClamp(dy*PX.base,my);
- ctx.drawImage(skyLayers?skyComp:sky,Math.round((W-sw)/2+bx),Math.round((H-sh)/2+by),sw,sh);
+ ctx.drawImage(skyLayers&&SKY.overlay?skyOv:sky,Math.round((W-sw)/2+bx),Math.round((H-sh)/2+by),sw,sh);
  if(!skyLayers)return;
+ const cx=W/2+bx,cy=H/2+by;ctx.globalCompositeOperation='lighter';
+ if(reduce)skyArmDraw(0,1,cx,cy);
+ else{const sp=SKY.spiral,u=((time/1000/sp.flowPeriod)%1+1)%1,sa=Math.sin(Math.PI*u),ca=Math.cos(Math.PI*u);skyArmDraw(u,sa*sa,cx,cy);skyArmDraw((u+.5)%1,ca*ca,cx,cy);}
+ ctx.globalAlpha=1;ctx.setTransform(DPR,0,0,DPR,0,0);
+ {const a=toScreen(0,0),dw=4*skyEll.x*cam.z,dh=4*skyEll.y*cam.z;ctx.globalCompositeOperation='multiply';ctx.drawImage(skyDim,a.X-dw/2,a.Y-dh/2,dw,dh);}
  ctx.globalCompositeOperation='lighter';
  // extras, then L4 Wd1-243 (slow breath), L5 foreground stars, twinkle subset
  const ex=skyExtra,fx=PX.fore*dx,fy=PX.fore*dy;
  for(let i=0;i<ex.length;i++){const e=ex[i],w=e.s.w,c=e.s.c,h=w*c.height/c.width;ctx.drawImage(c,e.x*W+bx-w/2,e.y*H+by-h/2,w,h);}
+ // black hole: the whole disk, then the shadow and photon ring, then the disk's near half again so it passes in front of the shadow
+ if(skyHole){const B=SKY.hole,hb=skyHole,hx=cx,hy=cy,sp=SKY.spiral,ang=reduce?0:B.spin*sp.flowTheta*time/1000/sp.flowPeriod,hw=hb.w/2;
+  ctx.save();ctx.translate(hx,hy);ctx.rotate(B.tilt);ctx.scale(1,B.incl);ctx.rotate(ang);ctx.drawImage(hb.disk,-hw,-hw,hb.w,hb.w);ctx.restore();
+  ctx.globalCompositeOperation='source-over';ctx.drawImage(hb.cap,hx-hb.cw/2,hy-hb.cw/2,hb.cw,hb.cw);ctx.globalCompositeOperation='lighter';
+  ctx.save();ctx.translate(hx,hy);ctx.rotate(B.tilt);ctx.beginPath();ctx.rect(-hw,0,hb.w,hw);ctx.clip();ctx.scale(1,B.incl);ctx.rotate(ang);ctx.drawImage(hb.disk,-hw,-hw,hb.w,hb.w);ctx.restore();}
  const L=SKY.lbv,lx=L.x*W+skyClamp(dx*PX.lbv,mx),ly=L.y*H+skyClamp(dy*PX.lbv,my);
  ctx.globalAlpha=reduce?1:(1+L.amp*Math.sin(6.2832*time/1000/L.period))/(1+L.amp);ctx.drawImage(skyLbvC,lx-L.size/2,ly-L.size/2,L.size,L.size);
  ctx.globalAlpha=1;const fr=skyFore;

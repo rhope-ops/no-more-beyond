@@ -14,7 +14,7 @@ Numbers:
 - RED: share of backdrop-only pixels (drawSky, no arena) with saturation >= --sat, brightness >= --val and a hue
   inside the danger band. The band is GAME.palette.danger's hue (12 deg today) minus --below / plus --above
   degrees (default 345..30). FAIL if any pixel is in the band. Danger red belongs to enemy projectiles/telegraphs.
-- CONTRAST: relative luminance (WCAG) under the arena floor (radius ARENA, inside the lit rim). 'sky p99' is drawSky
+- CONTRAST: relative luminance (WCAG), worst of t = 0/45/90/135 s, under the arena floor (radius ARENA, inside the lit rim). 'sky p99' is drawSky
   alone and is the gate: <= --cap (0.040) gives GAME.palette.danger >= 3.5:1. 'arena p99' adds the arena floor (glass
   disc, engraved rings) with no fighting (fx, rounds, enemies, OVR and CLR charge cleared); it is info, because the
   engraved rings alone reach about .035 and they are arena chrome, not backdrop. Ratios use arena p99 (conservative).
@@ -180,9 +180,15 @@ async def run_view(pw, url, view, o, busy=False):
                 if abs(lum(*[v / 255 for v in a[i:i + 3]]) - lum(*[v / 255 for v in c[i:i + 3]])) > .01:
                     moved += 1
         res['flicker'] = moved / max(1, tot)
-        A = await pg.evaluate(JS_ARENA, 0)
-        Ls = sorted(lum(r / 255, g / 255, bb / 255) for r, g, bb in A['sky'])
-        L = sorted(lum(r / 255, g / 255, bb / 255) for r, g, bb in A['comp'])
+        Ls = L = None   # the streams flow, so the worst of four flow phases counts
+        for t in (0, 45000, 90000, 135000):
+            A = await pg.evaluate(JS_ARENA, t)
+            ls = sorted(lum(r / 255, g / 255, bb / 255) for r, g, bb in A['sky'])
+            lc = sorted(lum(r / 255, g / 255, bb / 255) for r, g, bb in A['comp'])
+            if Ls is None or ls[int(len(ls) * .99)] > Ls[int(len(Ls) * .99)]:
+                Ls = ls
+            if L is None or lc[int(len(lc) * .99)] > L[int(len(L) * .99)]:
+                L = lc
         p99 = L[int(len(L) * .99)]
         res['arena'] = {'p50': L[len(L) // 2], 'p99': p99, 'max': L[-1], 'skyP50': Ls[len(Ls) // 2], 'skyP99': Ls[int(len(Ls) * .99)], 'skyMax': Ls[-1],
                         'ratios': {k: (hexlum(v) + .05) / (p99 + .05) for k, v in info['palette'].items() if v}}
