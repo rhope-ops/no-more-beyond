@@ -1,5 +1,9 @@
 # Design document changelog
 
+## November 8, 2026 (later): boss selection, terrain pool, SLC path damage
+
+[APPROVED — Tyler, Nov 8] O-56: boss title and version A/B are random; intelligence scales projectile count, cast speed, cooldown, telegraph size, health. O-51 (part): 2 fused terrains for now. SLC deals damage along its path; aim silhouettes are visual only with a dynamic count. The BMR card shown with afterimages is Postcognition (confirmed). The tick ring stays an open effect for another ability.
+
 ## November 8, 2026: Tyler's answers to O-52–O-58; level-up notice
 
 [APPROVED — Tyler, Nov 8] O-52: Consumption is thematic, not a 1:1 NVN-to-power transfer. O-53: consumed enemies add their EXP value to the boss's reward on death. O-54: the Indivisible does not consume on spawn. O-55 (part): bosses leak NVN as they take damage. O-56 (part): pre-spawn alert `ANOMALY: NVN CONCENTRATION`; the selection rule stays open. O-57: not yet. O-58 (part): the final weapon costs NVN and is not a dedicated counter. HUD: the level-up notice shows only `LVL XXX` on the left channel (the `LEVEL UP` subtext is removed; code changed in `hud-ring.js`). Proposal-book round 2 (weapon picks, SLC hybrids, fused hex-network terrains, new final-weapon options) follows in `previews/proposal-book/`.
