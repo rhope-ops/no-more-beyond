@@ -30,7 +30,7 @@ function preloadRelicArt(){
  }
  function finishRelicLoad(){
   relicReady=true;relicArtApplied=false;
-  if(state==='menu'){$('start').disabled=false;$('start').innerHTML='01 / NEW GAME<small>Fall into the field</small>';}
+  if(state==='menu'){$('start').disabled=false;setStartPlate(...START_PLATE);}
   floorDirty=sceneDirty=true;
  }
 }
@@ -274,7 +274,7 @@ function installRelic(){
 }
 
 /* start() steps from this module (formerly a wrapper layer); called in order by start(). */
-function startBeforeRelic(){if(!relicReady){$('start').disabled=true;$('start').innerHTML='PREPARING FIELD<small>Loading armor and machine geometry</small>';return false;}
+function startBeforeRelic(){if(!relicReady){$('start').disabled=true;setStartPlate('PREPARING FIELD','LOADING ARMOR AND MACHINE GEOMETRY');return false;}
   applyRelicArt();return true;}
 function startAfterRelic(){resetRelicLoot();relicCrawlers.length=0;relicHUDAt=-1;
   cameraZoom=cameraTarget=pressureCamera=RELIC.startZoom;pressureStage=0;p.rifleFlash=0;

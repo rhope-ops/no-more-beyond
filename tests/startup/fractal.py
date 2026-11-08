@@ -18,7 +18,7 @@ try:
   try:page.wait_for_function("document.querySelector('.start-fractal .fractal-video')?.currentTime>0",timeout=30000)
   except Exception:
    print(page.evaluate("JSON.stringify({events:startupEvents,root:document.documentElement.dataset,host:document.querySelector('.start-fractal')?.dataset,video:[...document.querySelectorAll('.fractal-video')].map(v=>({src:v.currentSrc,paused:v.paused,ready:v.readyState,network:v.networkState,error:v.error?.message})),hidden:document.hidden})"),flush=True);print(errors,flush=True);raise
-  r=page.evaluate("({events:startupEvents,video:performance.getEntriesByType('resource').filter(e=>e.name.includes('julia-deep-1.mp4')).map(e=>({start:e.startTime,end:e.responseEnd,size:e.transferSize})),time:document.querySelector('.fractal-video').currentTime})");r['errors']=errors
+  r=page.evaluate("({events:startupEvents,video:performance.getEntriesByType('resource').filter(e=>e.name.includes('menu-fractal.mp4')).map(e=>({start:e.startTime,end:e.responseEnd,size:e.transferSize})),time:document.querySelector('.fractal-video').currentTime})");r['errors']=errors
   if '--assert-early' in sys.argv:
    page.evaluate('NMBStartFractal.setPaused(true)');page.wait_for_function("document.querySelector('.fractal-video').paused")
    page.evaluate('NMBStartFractal.setPaused(false)');page.wait_for_function("!document.querySelector('.fractal-video').paused")

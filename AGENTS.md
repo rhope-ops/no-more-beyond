@@ -24,12 +24,12 @@ On 2026-10-30 a force-push rewrote `main` after a bad merge. GitHub now blocks f
 ### Delegation (Tyler, Nov 7)
 The orchestrator may start `nmb-worker` subagents without asking, for `WORKER` rows in the master plan.
 - Delegate a task only if it takes over ~30 min and has allowed files and measurable done criteria. Do smaller tasks yourself (a worker spends ~10–15k tokens reading rules before it starts).
-- Keep for the orchestrator: merges and conflict choices, design/[OPEN] work, artifacts (Card Editor, Tuner, Music Desk, deploys), `GAME.version`, card data, perf/bench runs.
+- Keep for the orchestrator: merges and conflict choices, design/[OPEN] work, artifacts (Card Editor, Tuner, Music Studio, deploys), `GAME.version`, card data, perf/bench runs.
 - Give the brief in the subagent prompt (write-brief format); a file under `docs/tasks/` only for multi-session tasks. Start each worker with `isolation: "worktree"`.
 - One worker at a time by default. Two may run only when their allowed files do not overlap (`catalog.js` and `index.html` count as overlap). The workspace has 2 cores: browser checks run one at a time, and bench runs only when no worker is active.
 - Review every worker branch with `.claude/skills/review-merge/SKILL.md` before merging; the worker does not grade its own work. Log per delegated task in the master plan: first-attempt check pass, review findings by severity.
 
-Only Claude can touch claude.ai artifacts (Omniversal Tuner incl. the Card Editor, Music Desk, game deploys). Finished lanes: `docs/handoff-history.md`.
+Only Claude can touch claude.ai artifacts (Omniversal Tuner incl. the Card Editor, Music Studio, game deploys). Finished lanes: `docs/handoff-history.md`.
 
 ## Resume
 1. Pull the branch you will work on. Other sessions push too.
@@ -78,7 +78,7 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 | music/mixcheck.py | Offline music-manifest loudness and spectrum per game state |
 | music/claude_tracks.py / claude_runs.py / claude_song.py / claude_fusion.py / claude_synth.py / claude_sfx.py | Claude's offline music and SFX synthesis (tracks, run tracks + start theme, shared layers, Nov 8 drum-and-bass x synthwave batch, toolkit, SFX samples) |
 | music/compress_assets.py / audit_assets.py / preflight.py | FLAC → Opus + manifests; verify the runtime pack; one-command music handoff check |
-| music/build_desk.py / serve.py / originality.py | Build the Music Desk previewer; local server with ES-module MIME types; melody originality check |
+| music/build_desk.py / serve.py / originality.py | Build the Music Studio previewer (formerly Music Desk); local server with ES-module MIME types; melody originality check |
 
 ## Environment limits
 - Pushing tags and editing GitHub releases is blocked; Tyler does those.
@@ -87,5 +87,8 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 ## Current task
 **2026-11-08 (Claude Code, `claude/zealous-bohr-2vlaj3`):** Visual Tuner replaced by the **NMB Omniversal Tuner** https://claude.ai/artifact/5cRQcoBWpbrGfjos73ZVCn (new URL; the old db was empty; Desk SFX notes copied into `notes`): Visuals + Sound effects + Game values (every GAME branch) + Menus & screens (live game copy, inspector, theme vars, menu text); snapshots with A/B and a diff table; per-item notes. Music stays on the Music Desk (Tyler). Build `tools/build_tuner.py` (`--test`), export `tools/sync_tuner.py`, skill `sync-tuner` (replaces sync-visuals).
 Tuner source now includes the weapon pick modules from `claude/proposal-book` (live Tuner was built from it; only `previews/tuner/*` + `docs/proposals/tuner-modules.md` taken). When proposal-book merges: keep this branch's `previews/tuner/*`, drop its `build.sh` and `visual-tuner.html`.
-Earlier today (v59, artifact v27) and its open items: see `docs/handoff-history.md` "Nov 8 Current task". Waiting on Tyler: v59 playtest, D43 Node Previewer notes, Desk notes on the Nov 8 drafts. Next ready: T07, then WORKER rows T40–T45.
-Option for Tyler: drop the Music Desk SFX tab and its 50 `s/` files (frees 50 of 511 files for music).
+**2026-11-08 (claude.ai):** v62 = main menu redesign (Tactical Neon, approved on the Design canvas "NMB Menus — Tactical Neon Redesign", board Main menu; spec design.md §13 "Main menu redesign"). New loop `assets/menu-fractal.mp4` (renderer `tools/fractal/jdz.c`), golden-ratio sigil (the Node Previewer arena uses the same spec), Innate diamond as the period, names NEW MEMORY / SCHEMAS / OLD MEMORIES / CONFIGURATIONS, `meta.lifetimeKills`, keys ENTER/S/H/O. Deployed to the game artifact.
+**2026-11-08 (claude.ai):** v63 = The Long Fall is the start-screen theme (also on the run-end screen); No More Beyond retired from the deploy. Deployed to the game artifact (version 1794173362-7292, 302 files). The artifact publisher refuses `.opus` names, so the published manifest points at `.ogg` copies (deploy skill step 3).
+Waiting on Tyler: playtest of the v62 menu; review of the other 9 boards on the canvas (Schemas field, History, Settings, Loading, Draft, Pause, Results, Armory); those screens keep their old names until then.
+Still open from before: v59 playtest (T33/T38), D43 node feedback (blocks T30), T07 merge, WORKER rows T40–T45.
+Music (claude.ai, Nov 8, round 3): drafts on the Music Desk, none in a rotation; one version each (Roche Limit r3, Penumbra r3, Quasar r3, Core Collapse r3, Kaleidoscope r4, Tidal Lock r3, Null Grid r3, Magnetar/Parallax/Barycenter r2, Syzygy/Ergosphere r1) The Long Fall is the start-screen theme (published Nov 8; also on the run-end screen). Music Studio (renamed Desk) redone in Tactical Neon, SFX tab removed (SFX stay in audio/sfx/ for the Omniversal Tuner). Composition guides: docs/music/claude-tracks.md (Why Syzygy works, Why Perihelion works, What Tyler muted). Waiting on his Studio notes.

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Build the Music Desk previewer and a compact publish folder for it.
+"""Build the Music Studio previewer (artifact "NMB Music Studio", formerly the Music Desk) and a compact publish folder for it.
 
   python3 tools/music/build_desk.py [--out .venv/desk]
 
-The page inlines the game's own music modules (digest, config, engine, session) and the SFX A/B module, so the desk
-plays music with the game's engine and rules. An artifact version holds at most 511 files and 256 MiB, so the desk does not
+The page inlines the game's own music modules (digest, config, engine, session), so the studio plays music with the
+game's engine and rules. Sound effects are not on the studio: they live in audio/sfx/ (samples.json + Opus files) for the
+Omniversal Tuner. An artifact version holds at most 511 files and 256 MiB, so the desk does not
 publish the game's 8-bar section files: for each track it joins sections into two audition sections per layer take
 (boss: approach + fight; other tracks: one joined section per take), re-encodes them as Ogg Opus at 56 kbps (the game keeps 96 kbps) with short names under OUT/a/<n>/, and writes desk manifests to
 OUT/m/. The game's files and manifests are untouched. Publish OUT with the Artifact tool's `root` and the printed list.
@@ -23,34 +24,36 @@ CATALOG = {'tracks': [
     {'id': 'perihelion', 'parts': ['Home', 'Home', 'Lift', 'Lift', 'Tension', 'Climax'], 'title': 'Perihelion', 'group': 'Run tracks', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
      'versions': [v('claude-r1b', 'in game', 'data/music/perihelion.published.json', 'Approved Nov 2. 150 BPM, A minor with a raised fourth; elite alarm cut per your note.', 'r1b')]},
     {'id': 'core-collapse', 'parts': ['Home', 'Home', 'Fall', 'Fall', 'Tension', 'Home'], 'title': 'Core Collapse', 'group': 'Run tracks', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r2', 'draft', 'data/music/core-collapse.claude-r2.json', 'Own palette now: industrial. Folded FM lead, grinding low fifth drone instead of a chord pad, metallic clank backbeat and hats, metallic arp. Same melody. 160 BPM, E minor.', 'r2')]},
-    {'id': 'kaleidoscope', 'parts': ['Drift', 'Voices', 'Voices', 'Apart', 'Burn', 'Star'], 'title': 'Kaleidoscope', 'group': 'Run tracks', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r3', 'draft', 'data/music/kaleidoscope.claude-r3.json', 'Combat take on the Bradbury concept (your note: r2 was end-credit music). 150 BPM, full-time drums, driven 16th cellos, a stabbing theme; the radio voices, Apart, Burn and Star remain. E-flat minor.', 'r3')]},
+     'versions': [v('claude-r3', 'draft', 'data/music/core-collapse.claude-r3.json', "Only the Answer layer changed (you muted it in r2): a falling chord-tone figure below the hook on a round low pluck, only in the hook's gaps. Everything else as r2. 160 BPM, E minor.", 'r3')]},
+    {'id': 'kaleidoscope', 'parts': ['White', 'Spectrum', 'Spectrum', 'Scatter', 'Burn', 'Spectrum'], 'title': 'Kaleidoscope', 'group': 'Run tracks', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
+     'versions': [v('claude-r4', 'draft', 'data/music/kaleidoscope.claude-r4.json', 'Fractal light through a prism. Kept: the cellos, theme, strings, drums and Burn with its roar. Removed: radio voices, debris, sonar, clicks. New: Prism (one glass tone splits into each chord), Facets (an arpeggio that repeats one shape inside itself), tight hats. Ends in E-flat minor. 150 BPM.', 'r4')]},
     {'id': 'tidal-lock', 'parts': ['Still', 'Tide', 'Tide', 'Surge', 'Wave', 'Tide'], 'title': 'Tidal Lock', 'group': 'Run tracks', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r2', 'draft', 'data/music/tidal-lock.claude-r2.json', 'Remade with Mountains techniques (not its notes). 126 BPM, C-sharp minor. A clock that never stops, pipe organ, C# held under the whole song (the locked face), and a wave that swells and breaks every 4 bars.', 'r2')]},
+     'versions': [v('claude-r3', 'draft', 'data/music/tidal-lock.claude-r3.json', 'Only the wave changed: less noise wash, a tonal sweep inside it and a darker, quieter crash. 126 BPM, C-sharp minor.', 'r3')]},
     # Heliopause: cut by Tyler on the Desk (Nov 3); its draft stays in data/music but is off the Desk (256 MiB artifact limit).
     {'id': 'null-grid', 'parts': ['Grid', 'Grid', 'Surge', 'Surge', 'Void', 'Grid'], 'title': 'Null Grid', 'group': 'Run tracks', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r2', 'draft', 'data/music/null-grid.claude-r2.json', 'Slowed from 180 to 140 BPM (-22%); darker square lead with a sub octave, square pad and plucks, heavier kick. C minor.', 'r2')]},
+     'versions': [v('claude-r3', 'draft', 'data/music/null-grid.claude-r3.json', 'Hook angrier, heavier, darker: a saw an octave under the square lead, a pitch scoop on each note, lower filter, hard drive; the Heavy layer uses the same sound. Same notes. 140 BPM, C minor.', 'r3')]},
     {'id': 'magnetar', 'parts': ['Dread', 'Build', 'Fire', 'Fire', 'Dread', 'Rebirth', 'Rebirth', 'Fire'], 'title': 'Magnetar', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
      'versions': [v('claude-r2', 'draft', 'data/music/magnetar.claude-r2.json', 'Rebirth fixed: the middle choir part now takes its note from the chord (r1 sang C-sharp over C major). The organ doubling of the theme is gone; a low cello counter-line moves while the choir holds and holds while it moves. 168 BPM, D minor.', 'r2')]},
-    {'id': 'roche-limit', 'parts': ['Groove', 'Call', 'Drop', 'Drop', 'Break', 'Build', 'Lift', 'Climax'], 'title': 'Roche Limit', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r2', 'draft', 'data/music/roche-limit.claude-r2.json', 'Rebuilt around the r1 Break (kept as it was). The choir sings the theme in long notes; a dark saw answers in its gaps; the Break voices carry into the build; the lift is the home chords a minor third up. No vocal chops, stabs or major Ring. 175 BPM, E minor.', 'r2')]},
+    {'id': 'roche-limit', 'parts': ['Break', 'Build', 'Drop', 'Drop', 'Break', 'Build', 'Drop', 'Climax'], 'title': 'Roche Limit', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
+     'versions': [v('claude-r3', 'draft', 'data/music/roche-limit.claude-r3.json', 'The whole song is Break -> Build -> drop, twice. Break and Build as in r2; the drops stay in E minor (no lift) with the choir theme, the dark-saw answer, and a braam, impact and crash on each drop. 175 BPM.', 'r3')]},
     {'id': 'parallax', 'parts': ['Groove', 'Call', 'Drop', 'Drop', 'Break', 'Build', 'Lift', 'Climax'], 'title': 'Parallax', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
      'versions': [v('claude-r2', 'draft', 'data/music/parallax.claude-r2.json', 'Darker: Bbm Gb Ebm F, dark supersaw lead, dark brass, lower sequence, reese and growl. From 5:00 a second lead (distorted saw, an octave under) moves against the theme in the last two sections (set Run time to 5:00+ to hear it). 160 BPM.', 'r2')]},
     {'id': 'penumbra', 'parts': ['Groove', 'Call', 'Drop', 'Drop', 'Low', 'Build', 'Drop', 'Climax'], 'title': 'Penumbra', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r2', 'draft', 'data/music/penumbra.claude-r2.json', 'Rebuilt, serious: F-sharp minor (F#m E D E), a low vocoder voice makes the call in long notes, a dark FM bell answers in the gaps, slow dark sequence, reese. 168 BPM.', 'r2')]},
+     'versions': [v('claude-r3', 'draft', 'data/music/penumbra.claude-r3.json', 'Only the bass changed (you muted it in r2): one round low note per kick, low-passed. 168 BPM, F-sharp minor.', 'r3')]},
     {'id': 'barycenter', 'parts': ['Groove', 'Call', 'Drop', 'Drop', 'Break', 'Build', 'Lift', 'Climax'], 'title': 'Barycenter', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
      'versions': [v('claude-r2', 'draft', 'data/music/barycenter.claude-r2.json', 'Sections 1-5 as r1. Build and lift darker: plain minor triads Bbm Fm Db C, dark brass instead of piano there, lower and darker stabs, lift theme lowered to the home register. 175 BPM, F minor.', 'r2')]},
     {'id': 'quasar', 'parts': ['Groove', 'Call', 'Drop', 'Drop', 'Build', 'Surge', 'Drop', 'Climax'], 'title': 'Quasar', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r1', 'draft', 'data/music/quasar.claude-r1.json', 'First draft (your note: almost perfect).', 'r1'), v('claude-r2', 'draft', 'data/music/quasar.claude-r2.json', 'Darker and heavier: Phrygian A-flat in every home phrase, riff an octave lower on a darker saw, palm-muted power chords in the drops, growl bass from the start, lower sub, heavier kick, low brass doubling.', 'r2')]},
+     'versions': [v('claude-r3', 'draft', 'data/music/quasar.claude-r3.json', 'r2 with a new bass only (you muted it): one held low note per chord with a slow filter swell.', 'r3')]},
     {'id': 'syzygy', 'parts': ['Groove', 'Call', 'Drop', 'Drop', 'Rise', 'Build', 'Drop', 'Climax'], 'title': 'Syzygy', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r1', 'draft', 'data/music/syzygy.claude-r1.json', 'First draft (your note: best of the batch).', 'r1'), v('claude-r2', 'draft', 'data/music/syzygy.claude-r2.json', 'r1 plus a moving low line: cellos under the theme hold while it moves and move in 8ths through its long notes, falling while it rises. Every other layer is the same audio as r1 (mute "Low line" to hear r1).', 'r2')]},
+     'versions': [v('claude-r1', 'draft', 'data/music/syzygy.claude-r1.json', 'Your favourite; likely boss music.', 'r1')]},
     {'id': 'ergosphere', 'parts': ['Groove', 'Build', 'Drop', 'Drop', 'Groove', 'Build', 'Lift', 'Climax'], 'title': 'Ergosphere', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r1', 'draft', 'data/music/ergosphere.claude-r1.json', 'First draft.', 'r1'), v('claude-r2', 'draft', 'data/music/ergosphere.claude-r2.json', 'r1 plus a soprano descant above the theme (chord tones, half-bar steps, rests where the theme is high). The middle choir part now takes its note from the chord (r1 sometimes sang B-sharp over G-sharp minor).', 'r2')]},
+     'versions': [v('claude-r1', 'draft', 'data/music/ergosphere.claude-r1.json', 'First draft (kept; r2 deleted).', 'r1')]},
     {'id': 'indivisible', 'parts': ['Approach (held)', 'Call', 'March', 'Charge', 'Siege', 'Climax'], 'title': 'Indivisible', 'group': 'Boss', 'role': 'boss', 'author': 'Claude', 'sectionNames': ['Approach (held)', 'Fight'],
      'versions': [v('claude-r3', 'draft', 'data/music/indivisible.claude-r3.json', 'Rebuilt from scratch as a war-like call to power. One theme only (a brass call on D-A-D), no counter-motifs; war drums, martial snare, galloping strings, male chant holding long notes. 140 BPM, D minor. Approach kept.', 'r3')]},
+    {'id': 'the-long-fall', 'parts': ['Fall', 'Fall', 'Fall'], 'title': 'The Long Fall', 'group': 'Start screen', 'role': 'menu', 'author': 'Claude', 'sectionNames': ['Full loop'],
+     'versions': [v('claude-r1', 'in game', 'data/music/the-long-fall.published.json', 'Start-screen theme from Nov 8 (Tyler). Also plays on the run-end screen: falling, dreaming, staring into the abyss. 70 BPM, D minor, 82 s loop, not dynamic. The bass only falls (D C Bb A G F Eb, then A back to D); felt piano drifts down each chord; choir "oo" and dark pad; a very quiet endless falling tone.', 'r1')]},
     {'id': 'no-more-beyond', 'parts': ['Reach', 'Turn', 'Return'], 'title': 'No More Beyond', 'group': 'Start screen', 'role': 'menu', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r2', 'draft', 'data/music/no-more-beyond.claude-r2.json', 'Darker: E minor with a flat-five shadow and an unresolved ending chord, a low swell every 8 bars, softer and lower stars. 84 BPM, 68.6 s loop.', 'r2')]},
+     'versions': [v('claude-r2', 'former', 'data/music/no-more-beyond.claude-r2.json', 'Start-screen theme Nov 3 to Nov 8; replaced by The Long Fall. Darker: E minor with a flat-five shadow and an unresolved ending chord, a low swell every 8 bars, softer and lower stars. 84 BPM, 68.6 s loop.', 'r2')]},
 ]}
 
 
@@ -152,20 +155,9 @@ def main():
                 dest.write_text(json.dumps(dm, separators=(',', ':')))
                 print(tr['id'], len(list((out / 'a' / code).glob('*.ogg'))), 'files', flush=True)
             ver['manifest'] = f"m/{tr['id']}.{ver['revision']}.json"
-    # SFX samples with short names
-    sfx = json.loads((ROOT / 'audio/sfx/samples.json').read_text())
-    (out / 's').mkdir(exist_ok=True)
-    for k, x in sfx.items():
-        shutil.copy(ROOT / 'audio/sfx' / x['file'], out / 's' / f'{k}.ogg')
-        x['file'] = f'{k}.ogg'
-    (out / 's/samples.json').write_text(json.dumps(sfx))
+    shutil.rmtree(out / 's', ignore_errors=True)  # SFX samples left over from the Music Desk
     engine = '\n'.join(module(p) for p in ['music/digest.mjs', 'music/config.mjs', 'music/engine.mjs', 'music/session.mjs'])
     page = (DESK / 'desk.template.html').read_text(encoding='utf-8')
-    sfxblock = re.search(r"  sfx:\{base:'audio/sfx/',.*?namFullSize:\d+\},", (ROOT / 'catalog.js').read_text(encoding='utf-8'), re.S).group(0)
-    shim = ("var audioCtx=null,sound=true,state='menu',meta={settings:{effectsVolume:.8}};"
-            "var NMBLoad={track:(id,label,p)=>p,after:f=>Promise.resolve().then(f)};"  # the game's load bar (index.html); the Desk has none
-            "var GAME={" + sfxblock.replace("base:'audio/sfx/'", "base:'s/'").replace("ui:true", "ui:false") + "};\n")
-    page = page.replace('/*SFX_GAME*/', shim + (ROOT / 'system-sfx.js').read_text(encoding='utf-8'))
     page = page.replace('/*ENGINE*/', engine).replace('/*CATALOG*/', json.dumps(cat))
     (DESK / 'index.html').write_text(page, encoding='utf-8')
     files = sorted(str(p.relative_to(out)) for p in out.rglob('*') if p.is_file() and p.suffix in ('.ogg', '.json'))

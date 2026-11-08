@@ -2,7 +2,7 @@
    Score list: data/music/index.json. inRunRotation = one random published track per run. bossRotation = one random boss
    score: it fades in at GAME.music.bossApproachAt (the DELEGATION: NULL alert) on its held approach section while the run
    track fades out, then moves into the fight on the next bar after Indivisible is fully emerged. With no boss score the
-   run track simply keeps playing. menuTrack plays on the start screen after the first click or key press.
+   run track simply keeps playing. menuTrack plays on the start screen, its sub-screens and the run-end screen, after the first click or key press.
    Engine, mix policy and loading: music/*.mjs. This file only reads game state and calls the adapter.
    Music never blocks gameplay: any load/decode failure logs one warning and the run continues silently. */
 const MUSIC={index:'data/music/index.json',tick:.1};
@@ -71,19 +71,20 @@ function musicUpdate(dt){
  if(musicBoss){try{musicBoss.api.update({...s,emerging:!musicBossLive},now);}catch(e){musicWarn(e.message);}}
 }
 function musicDeveloperPaused(active){for(const m of [musicRun,musicBoss])m?.api.developerPaused(active);}
-// Start screen theme. Browsers only allow sound after a click or key press, so the first one on the menu creates the audio
+// Start screen theme (also on the run-end screen). Browsers only allow sound after a click or key press, so the first one on the menu creates the audio
 // context (the same one New Game uses). Leaving the menu fades the theme out.
+const musicMenuScreen=()=>state==='menu'||state==='end'; // start screen, its sub-screens (they keep state 'menu') and the run-end screen
 function musicMenuTick(){
- if(state==='menu'&&audioCtx&&!musicMuted()){
+ if(musicMenuScreen()&&audioCtx&&!musicMuted()){
   // the theme is fetched and decoded first; the run track's prefetch waits for it, so the two never share decode slots
   if(musicMenu?.api)musicPrefetch();
-  if(!musicMenu){musicMenu={api:null};musicIndex().then(index=>index.menuTrack?musicApi(index.menuTrack):null).then(api=>{if(!api||musicMenu?.api!==null||state!=='menu'){if(!api)musicMenu=null;return;}musicMenu.api=api;api.combatClockStarted('menu')?.catch?.(e=>musicWarn(e.message));}).catch(e=>{musicMenu=null;musicWarn(e.message);});}
+  if(!musicMenu){musicMenu={api:null};musicIndex().then(index=>index.menuTrack?musicApi(index.menuTrack):null).then(api=>{if(!api||musicMenu?.api!==null||!musicMenuScreen()){if(!api)musicMenu=null;return;}musicMenu.api=api;api.combatClockStarted('menu')?.catch?.(e=>musicWarn(e.message));}).catch(e=>{musicMenu=null;musicWarn(e.message);});}
   else if(musicMenu.api)try{musicMenu.api.update({simulationSeconds:0,aggression:0,volume:musicVolume()},performance.now()/1000);}catch(e){musicWarn(e.message);}
  }else if(musicMenu){const api=musicMenu.api;musicMenu=null;if(api){api.session.handedOff=true;api.engine.fadeOut(GAME.music.menuFadeSeconds).then(()=>api.engine.release()).catch(()=>api.engine.release());}}
 }
 if(typeof document!=='undefined'){
  document.addEventListener('visibilitychange',()=>{for(const m of [musicRun,musicBoss,musicMenu])m?.api?.visibilityChanged(document.hidden);});
- const wake=()=>{if(state==='menu'&&!audioCtx&&!musicMuted()){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();}catch{}musicMenuTick();}}; // start now, not on the next 250 ms tick
+ const wake=()=>{if(musicMenuScreen()&&!audioCtx&&!musicMuted()){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();}catch{}musicMenuTick();}}; // start now, not on the next 250 ms tick
  addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true);setInterval(musicMenuTick,250);
  // warm the index and the engine modules before the first click, so the theme only waits on its own audio
  setTimeout(()=>{if(!musicMuted()){musicIndex().catch(()=>{});import('./music/game-adapter.mjs').catch(()=>{});}},0);

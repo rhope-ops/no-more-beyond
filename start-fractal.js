@@ -1,36 +1,33 @@
-/* Menu integration for Recursive Fractal Animation. No gameplay-frame work. */
+/* Start screen runtime (Tactical Neon redesign, Nov 8). No gameplay-frame work.
+   - Scales the fixed 1600x900 menu stage to the window (--tn-scale).
+   - Plays the title's fractal loop (assets/menu-fractal.mp4: seamless 8 s Julia deep zoom into the alpha fixed point,
+     rendered by tools/fractal/jdz.c) only while the menu is visible, motion is not quiet and reduced motion is off.
+   The fractal, sigil and Innate diamond are positioned in CSS on the title's period (menus.css §3). */
 (()=>{
+  const STAGE_W=1600,STAGE_H=900,SRC='assets/menu-fractal.mp4?v=1',POSTER='assets/menu-fractal.jpg?v=1';
   function install(){
-    const menu=document.getElementById('menu');if(!menu||!window.NMBRecursiveFractal)return;
-    const host=document.createElement('div');host.className='start-fractal';host.setAttribute('aria-hidden','true');menu.prepend(host);
-    const heading=menu.querySelector('h1'),walker=heading?document.createTreeWalker(heading,NodeFilter.SHOW_TEXT):null;
-    let text,periodNode=null,periodOffset=-1;
-    while(walker&&(text=walker.nextNode())){const offset=text.textContent.lastIndexOf('.');if(offset>=0){periodNode=text;periodOffset=offset;}}
-    const range=periodNode?document.createRange():null,measure=document.createElement('canvas').getContext('2d');
-    if(range){range.setStart(periodNode,periodOffset);range.setEnd(periodNode,periodOffset+1);}
-    let destroyed=false;
-    function position(){
-      if(destroyed||!range)return;
-      const box=range.getBoundingClientRect(),bounds=host.getBoundingClientRect();if(!box.width||!box.height)return;
-      const style=getComputedStyle(periodNode.parentElement),size=parseFloat(style.fontSize);
-      measure.font=style.fontStyle+' '+style.fontWeight+' '+style.fontSize+' '+style.fontFamily;
-      const metrics=measure.measureText('.'),ascent=metrics.fontBoundingBoxAscent??size*.8,descent=metrics.fontBoundingBoxDescent??size*.2,scale=box.height/(ascent+descent);
-      // Center on the period's visible ink, rather than the full-height text line box.
-      const x=box.left+(-metrics.actualBoundingBoxLeft+metrics.actualBoundingBoxRight)/2-bounds.left;
-      const y=box.top+(ascent+(metrics.actualBoundingBoxDescent-metrics.actualBoundingBoxAscent)/2)*scale-bounds.top;
-      host.style.setProperty('--fractal-center-x',x+'px');host.style.setProperty('--fractal-center-y',y+'px');host.dataset.anchorReady='true';
-      host.dataset.anchorX=x;host.dataset.anchorY=y;
+    const menu=document.getElementById('menu'),stage=menu&&menu.querySelector('.tn-stage'),host=menu&&menu.querySelector('.start-fractal');
+    if(!menu||!stage||!host)return;
+    function fit(){const s=Math.min(innerWidth/STAGE_W,innerHeight/STAGE_H);stage.style.setProperty('--tn-scale',String(Math.max(.2,s)));}
+    fit();addEventListener('resize',fit);
+    const video=document.createElement('video');video.className='fractal-video';video.muted=true;video.defaultMuted=true;video.loop=true;video.playsInline=true;
+    video.preload='auto';video.disablePictureInPicture=true;video.setAttribute('aria-hidden','true');video.poster=POSTER;video.src=SRC;host.append(video);
+    video.addEventListener('loadeddata',()=>{host.dataset.ready='true';});
+    video.addEventListener('playing',()=>{host.dataset.mediaState='playing';});
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+    let enabled=true,paused=false,destroyed=false;
+    function visible(){return !menu.hidden&&!menu.classList.contains('hidden')&&menu.getAttribute('aria-hidden')!=='true'&&getComputedStyle(menu).display!=='none';}
+    function sync(){
+      if(destroyed)return;const root=document.documentElement.dataset;
+      const run=enabled&&!paused&&visible()&&!reduce.matches&&root.signalMotion!=='quiet'&&root.developerPause!=='true'&&document.visibilityState!=='hidden';
+      if(run){const p=video.play();if(p&&p.catch)p.catch(()=>{});}else video.pause();
     }
-    const layout=new ResizeObserver(position);layout.observe(menu);if(heading)layout.observe(heading);
-    document.fonts?.ready.then(position);document.fonts?.addEventListener('loadingdone',position);
-    // Common rank 2 is the exact motion profile used in the approved card viewer.
-    const animation=NMBRecursiveFractal.mount(host,{tier:0,rank:2,color:'#99c5bf',opacity:.13,active:false});
-    let enabled=true,paused=false;
-    function sync(){position();animation.activate(enabled&&!paused&&!menu.hidden&&!menu.classList.contains('hidden')&&menu.getAttribute('aria-hidden')!=='true'&&getComputedStyle(menu).display!=='none'&&document.documentElement.dataset.signalMotion!=='quiet'&&document.documentElement.dataset.developerPause!=='true');}
     const observer=new MutationObserver(sync);observer.observe(menu,{attributes:true,attributeFilter:['class','style','hidden','aria-hidden']});
     observer.observe(document.documentElement,{attributes:true,attributeFilter:['data-signal-motion','data-developer-pause']});
-    window.NMBStartFractal={setEnabled(value){enabled=!!value;host.hidden=!enabled;sync();},setPaused(value){paused=!!value;sync();},destroy(){destroyed=true;observer.disconnect();layout.disconnect();document.fonts?.removeEventListener('loadingdone',position);animation.destroy();host.remove();}};
-    window.addEventListener('pagehide',()=>animation.activate(false));window.addEventListener('pageshow',sync);sync();
+    reduce.addEventListener?.('change',sync);document.addEventListener('visibilitychange',sync);
+    window.NMBStartFractal={setEnabled(value){enabled=!!value;host.hidden=!enabled;sync();},setPaused(value){paused=!!value;sync();},
+      destroy(){destroyed=true;observer.disconnect();removeEventListener('resize',fit);video.pause();video.removeAttribute('src');video.load();video.remove();}};
+    window.addEventListener('pagehide',()=>video.pause());window.addEventListener('pageshow',sync);sync();
   }
   if(document.getElementById('menu'))install();else if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
 })();

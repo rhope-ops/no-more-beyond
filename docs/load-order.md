@@ -14,14 +14,14 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 3 | `xeno-game.js` | 2 | 4 | 0 |
 | 4 | `card-art.js` | 261 | 1 | 1 |
 | 5 | `recursive-fractal.js` | 3 | 3 | 0 |
-| 6 | `start-fractal.js` | 3 | 3 | 0 |
+| 6 | `start-fractal.js` | 2 | 4 | 0 |
 | 7 | `catalog.js` | 34 | 0 | 0 |
 | 8 | `neon-art.js` | 28 | 33 | 0 |
 | 9 | `terrain.js` | 30 | 36 | 1 |
 | 10 | `tuning.js` | 9 | 16 | 0 |
 | 11 | `arsenal.js` | 1 | 4 | 0 |
 | 12 | `performance.js` | 14 | 26 | 0 |
-| 13 | `progression.js` | 5 | 7 | 0 |
+| 13 | `progression.js` | 6 | 9 | 0 |
 | 14 | `expansion.js` | 7 | 8 | 0 |
 | 15 | `camera.js` | 0 | 3 | 0 |
 | 16 | `cataclysm.js` | 4 | 10 | 0 |
@@ -64,7 +64,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 53 | `system-world.js` | 48 | 57 | 0 |
 | 54 | `system-combat.js` | 7 | 17 | 0 |
 | 55 | `system-bosses.js` | 14 | 8 | 0 |
-| 56 | `system-saves.js` | 6 | 8 | 0 |
+| 56 | `system-saves.js` | 7 | 10 | 0 |
 | 57 | `system-ui.js` | 9 | 11 | 0 |
 | 58 | `system-music.js` | 10 | 18 | 0 |
 | 59 | `system-sfx.js` | 9 | 7 | 0 |
