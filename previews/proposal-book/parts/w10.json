@@ -1,0 +1,3325 @@
+{
+ "id": "w10",
+ "section": "indivisible",
+ "intro": "The Indivisible is a self-replicating machine mind at cosmic scale. It comes in three versions picked by the run-average intelligence (the band edges are OPEN). I MONAD is one body that acts on the present. II DYAD divides into two linked halves that time actions against each other. III LATTICE copies itself into six satellites and leads its shots. Each version has its own kit (13 moves in total), its own Consumption spawn sequence and its own wall severity. Every sim shows a safe path with PATH HITS 0. The mockups assume Consumption applies to the Indivisible (OPEN).",
+ "versions": [
+  {
+   "key": "I",
+   "name": "I · MONAD · LOW INTELLIGENCE",
+   "silhouette": "One faceted seed about 96 wide: an obsidian octahedron with a double omni rim, one vertical aperture behind two shutter plates, three small red sensors on the upper facet and one slow 12-tick ring. One body, one thing to read.",
+   "weak_point": "The aperture at the body centre, r 11. The two shutter plates slide apart for the window.",
+   "specs": {
+    "identity": "One process, one body. It acts on what it senses now: no aim-ahead and no overlapping patterns. Every move is large, slow and fully telegraphed with wide corridors. It teaches the three shapes the later versions use: gap, spoke, collapse.",
+    "intelligence_band": "Proposal: run-average intelligence in the lowest third of the tier ladder (VERY LOW to LOW). Band edges are OPEN.",
+    "deadline_and_contraction": "T = max(60, 180 - 10D - 10I) s. A wall of 24 omni plates stands at the arena edge. Its radius follows the elapsed fraction of T (Q106); severity for I: the wall ends at 78% of its start radius. Each density notice (T/6 steps) lights one more plate row and sounds once. The last 10% of T: plates brighten (under 3 Hz). At 0.00 s: white blast, blackout, SIGNAL: LOST. The Consumption card shows the wall arming.",
+    "shield_and_auras": "Shield: 3x window on every vent (the move windows), then it rebuilds. Auras (proposal): Interdict only, drawn as an omni ring around the body that stops SLC at its edge. Higher difficulty adds Anchor first."
+   },
+   "consume": {
+    "stage": "w10-consume-1",
+    "name": "I · TERRACED FEED",
+    "rationale": "Stepped root filaments with right-angle terraces: the plainest conveyance, matching a mind with one process. The enemies ride single file, lift, and drain into the base of the seed.",
+    "specs": {
+     "style": "terrace (12 root filaments)",
+     "sequence": "roots extend 0.7 s, enemies convey and drain NVN to 4.2 s, field empty, charge arc closes, then the 24-plate wall arms",
+     "boss_charge": "NVN arc around the body fills with the consumed share",
+     "text": "FIELD EMPTY · SPAWNING OFF UNTIL BOSS DIES"
+    },
+    "cost": {
+     "particle_cap": "0 (no particles; sprite subset cap 360 from the Consumption helper)",
+     "draw_passes": "1 filament stroke, 1 density batch, <=360 sprite blits, 1 bead fill, boss: 1 halo stamp + 6-10 path ops, wall: 1 path of 24 arcs",
+     "cached_layers": "enemy probes, halo stamp",
+     "swarm_2000": "2,000 enemies in typed arrays; strided sprites, density strokes carry the rest",
+     "est_ms": "0.6 (steady, headless, 2,000 enemies)"
+    },
+    "matrix": {
+     "shape": "filament",
+     "verb": "convey",
+     "color": "omni filament, nvn beads",
+     "audio": "one rising choral note, bead ticks at 12 per s"
+    }
+   },
+   "kit": {
+    "title": "INDIVISIBLE",
+    "version": "I"
+   }
+  },
+  {
+   "key": "II",
+   "name": "II · DYAD · MID INTELLIGENCE",
+   "silhouette": "Two mirrored halves about 96 wide in total, joined by a thin omni seam. Each half has its own eye pair and its own tick ring (two rings, turning opposite ways). In the window the halves part and the seam core shows.",
+   "weak_point": "The seam core between the halves, r 10. The halves part about 17 u in the window.",
+   "specs": {
+    "identity": "A mind that divides and keeps one core. It runs two linked processes and times them against each other: two emitters, two walls, two rings. It cuts off the first safe spot with the second action.",
+    "intelligence_band": "Proposal: the middle third of the tier ladder (MEDIUM to HIGH). Band edges are OPEN.",
+    "deadline_and_contraction": "Same formula and wall as I. Severity for II: the wall ends at 64% of its start radius, and it moves in two steps per notice (a fast close, then a hold), so the arena narrows in beats. Plates flash omni (under 3 Hz) in the last 10% of T. At 0.00 s: white blast, blackout, SIGNAL: LOST.",
+    "shield_and_auras": "Shield: 3x window on every vent. Auras (proposal): Interdict plus Anchor, shown as two thin omni rings around the halves. The ultimate adds a Sanctum fracture the player must break first."
+   },
+   "consume": {
+    "stage": "w10-consume-2",
+    "name": "II · BRAIDED FEED",
+    "rationale": "Two interleaved root braids: each half of the Dyad owns one strand, and enemies ride both braids in pairs to the seam. Two voices in the audio beat against each other.",
+    "specs": {
+     "style": "braid (16 root filaments in two phase-opposed strands)",
+     "sequence": "roots extend 0.7 s, enemies convey to the seam and drain NVN to 4.2 s, field empty, charge arc closes, wall arms",
+     "boss_charge": "NVN arc around the pair fills",
+     "text": "FIELD EMPTY · SPAWNING OFF UNTIL BOSS DIES"
+    },
+    "cost": {
+     "particle_cap": "0 (no particles; sprite subset cap 360 from the Consumption helper)",
+     "draw_passes": "1 filament stroke, 1 density batch, <=360 sprite blits, 1 bead fill, boss: 1 halo stamp + 6-10 path ops, wall: 1 path of 24 arcs",
+     "cached_layers": "enemy probes, halo stamp",
+     "swarm_2000": "2,000 enemies in typed arrays; strided sprites, density strokes carry the rest",
+     "est_ms": "1.1 (steady, headless, 2,000 enemies)"
+    },
+    "matrix": {
+     "shape": "filament",
+     "verb": "convey",
+     "color": "omni filament, nvn beads",
+     "audio": "two-voice choral drone a fifth apart, beating at the seam, bead ticks"
+    }
+   },
+   "kit": {
+    "title": "INDIVISIBLE",
+    "version": "II"
+   }
+  },
+  {
+   "key": "III",
+   "name": "III · LATTICE · HIGH INTELLIGENCE",
+   "silhouette": "A hexagonal core inside six replica satellites that orbit on thin omni links, with a 24-tick outer ring and a 12-tick inner ring turning opposite ways. In the window the links drop and the satellites flare outward from the lit core.",
+   "weak_point": "The hex core, r 10. The satellites flare from r 46 to r 62 in the window.",
+   "specs": {
+    "identity": "A tessellating mind that predicts. It copies itself as satellites, leads its shots along the player's velocity, and cuts the arena into cells. Safe cells shift, so the player cannot stay in the same cell twice.",
+    "intelligence_band": "Proposal: the top third of the tier ladder (VERY HIGH to CRITICAL). Band edges are OPEN.",
+    "deadline_and_contraction": "Same formula as I and II. Severity for III: the wall ends at 50% of its start radius and closes in six steps, one per density notice (T/6). Each step flashes the plates once and the cell grid on the ground shifts one row. At 0.00 s: white blast, blackout, SIGNAL: LOST.",
+    "shield_and_auras": "Shield: 3x window on every vent; the ultimate needs a shield break before its window. Auras (proposal): Interdict, Anchor and Null (one weapon suppressed until the aura fractures under fire). Aura links show as omni lines to each satellite."
+   },
+   "consume": {
+    "stage": "w10-consume-3",
+    "name": "III · LATTICE FEED",
+    "rationale": "Many fine dendrite roots, plus a faint grid of scan lines that sweeps the field while the roots extend. The lattice measures the field, then harvests it.",
+    "specs": {
+     "style": "dendrite (24 root filaments) combined with a scan-line grid overlay in the boss art",
+     "sequence": "scan lines and roots extend, enemies convey and drain NVN to 4.2 s, field empty, charge arc closes, wall arms in six steps",
+     "boss_charge": "NVN arc around the lattice fills",
+     "text": "FIELD EMPTY · SPAWNING OFF UNTIL BOSS DIES"
+    },
+    "cost": {
+     "particle_cap": "0 (no particles; sprite subset cap 360 from the Consumption helper)",
+     "draw_passes": "1 filament stroke, 1 density batch, <=360 sprite blits, 1 bead fill, boss: 1 halo stamp + 6-10 path ops, scan overlay: 1 path of 14 lines (first 3.2 s only)",
+     "cached_layers": "enemy probes, halo stamp",
+     "swarm_2000": "2,000 enemies in typed arrays; strided sprites, density strokes carry the rest",
+     "est_ms": "1.1 (steady, headless, 2,000 enemies)"
+    },
+    "matrix": {
+     "shape": "filament",
+     "verb": "convey",
+     "color": "omni filament, nvn beads",
+     "audio": "a stacked multi-voice choral chord, grid ticks, bead ticks"
+    }
+   },
+   "kit": {
+    "title": "INDIVISIBLE",
+    "version": "III"
+   }
+  }
+ ],
+ "moves": [
+  {
+   "id": "ind-1-m1",
+   "title": "INDIVISIBLE",
+   "version": "I",
+   "slot": "core",
+   "name": "MONAD PULSE",
+   "spec": {
+    "telegraph": "red ring on the ground around the body, 1.05 s before each pulse",
+    "pattern": "3 pulses, 1.6 s apart. 28 rounds per ring, speed 90 u/s. One gap per ring: 48, 44 and 40 deg wide, centred 80, 120 and 160 deg",
+    "safe_path": "Stand in the first gap at r 95. After pulse 1 passes, slide 63 u along the ring into the overlap of gaps 2 and 3, then hold",
+    "window": "0.6 s from 4.6 s: the shutters open once the third pulse has left",
+    "weak_point": "aperture at the body centre, r 11",
+    "precision": "hit-box r 11 for 0.6 s",
+    "punish": "BMR: the aimed stream passes the open shutters from the gap position",
+    "fail": "a round hit takes 12% VIT and knocks 90 u outward. Damage is a placeholder.",
+    "rationale": "Teaches the Indivisible grammar first: one slow ring, one visible gap, one step. Low intelligence means no aim-ahead and no overlap with other patterns."
+   },
+   "matrix": {
+    "pattern": "ind-gapped-pulse",
+    "trigger": "ind-shutter-vent"
+   },
+   "sim": {
+    "dur": 7.4,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      7.4,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.15,
+      "t1": 1.2,
+      "shape": "ring",
+      "r0": 22,
+      "r1": 62
+     },
+     {
+      "t0": 1.75,
+      "t1": 2.8,
+      "shape": "ring",
+      "r0": 22,
+      "r1": 62
+     },
+     {
+      "t0": 3.35,
+      "t1": 4.4,
+      "shape": "ring",
+      "r0": 22,
+      "r1": 62
+     }
+    ],
+    "emit": [
+     {
+      "t": 1.2,
+      "prim": "ring",
+      "n": 28,
+      "speed": 90,
+      "life": 5,
+      "r": 4,
+      "gap": 80,
+      "gapW": 48
+     },
+     {
+      "t": 2.8,
+      "prim": "ring",
+      "n": 28,
+      "speed": 90,
+      "life": 5,
+      "r": 4,
+      "gap": 120,
+      "gapW": 44
+     },
+     {
+      "t": 4.4,
+      "prim": "ring",
+      "n": 28,
+      "speed": 90,
+      "life": 5,
+      "r": 4,
+      "gap": 160,
+      "gapW": 40
+     }
+    ],
+    "window": [
+     4.6,
+     5.2
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": 0,
+     "z": 34,
+     "r": 11
+    },
+    "path": [
+     [
+      0,
+      -24,
+      96
+     ],
+     [
+      2.4,
+      -24,
+      96
+     ],
+     [
+      2.6,
+      -36,
+      84
+     ],
+     [
+      2.7,
+      -42,
+      84
+     ],
+     [
+      2.9,
+      -54,
+      72
+     ],
+     [
+      3,
+      -60,
+      72
+     ],
+     [
+      3.2,
+      -72,
+      60
+     ],
+     [
+      7.4,
+      -72,
+      60
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ind-1-m2",
+   "title": "INDIVISIBLE",
+   "version": "I",
+   "slot": "core",
+   "name": "SPOKE LOCK",
+   "spec": {
+    "telegraph": "6 red lanes 48 wide x 380 from the body, 0.95 s, before each of 3 locks",
+    "pattern": "3 locks at 1.8, 3.4 and 5.0 s. Each fires 6 lanes 60 deg apart for 0.45 s. The spoke set turns to 0, 30 then 15 deg",
+    "safe_path": "Stand between two spokes at r 115. The safe wedge moves with the set: slide 15 u after the first lock and hold",
+    "window": "0.5 s from 5.5 s: the spokes retract and the aperture cools open",
+    "weak_point": "aperture, r 11",
+    "precision": "hit-box r 11 for 0.5 s",
+    "punish": "SWP: missiles land on the body while the spokes are retracted",
+    "fail": "lane contact takes 15% VIT and no knock. Damage is a placeholder.",
+    "rationale": "A lane move with a wide wedge between spokes. The boss does not track: the wedge is the same size every lock."
+   },
+   "matrix": {
+    "pattern": "ind-spoke-lock",
+    "trigger": "ind-aperture-cooldown"
+   },
+   "sim": {
+    "dur": 6.8,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      6.8,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.85,
+      "t1": 1.8,
+      "shape": "lane",
+      "a": 0,
+      "w": 48,
+      "len": 380
+     },
+     {
+      "t0": 0.85,
+      "t1": 1.8,
+      "shape": "lane",
+      "a": 60,
+      "w": 48,
+      "len": 380
+     },
+     {
+      "t0": 0.85,
+      "t1": 1.8,
+      "shape": "lane",
+      "a": 120,
+      "w": 48,
+      "len": 380
+     },
+     {
+      "t0": 0.85,
+      "t1": 1.8,
+      "shape": "lane",
+      "a": 180,
+      "w": 48,
+      "len": 380
+     },
+     {
+      "t0": 0.85,
+      "t1": 1.8,
+      "shape": "lane",
+      "a": 240,
+      "w": 48,
+      "len": 380
+     },
+     {
+      "t0": 0.85,
+      "t1": 1.8,
+      "shape": "lane",
+      "a": 300,
+      "w": 48,
+      "len": 380
+     },
+     {
+      "t0": 2.45,
+      "t1": 3.4,
+      "shape": "lane",
+      "a": 30,
+      "w": 48,
+      "len": 380
+     },
+     {
+      "t0": 2.45,
+      "t1": 3.4,
+      "shape": "lane",
+      "a": 90,
+      "w": 48,
+      "len": 380
+     },
+     {
+      "t0": 2.45,
+      "t1": 3.4,
+      "shape": "lane",
+      "a": 150,
+      "w": 48,
+      "len": 380
+     },
+     {
+      "t0": 2.45,
+      "t1": 3.4,
+      "shape": "lane",
+      "a": 210,
+      "w": 48,
+      "len": 380
+     },
+     {
+      "t0": 2.45,
+      "t1": 3.4,
+      "shape": "lane",
+      "a": 270,
+      "w": 48,
+      "len": 380
+     },
+     {
+      "t0": 2.45,
+      "t1": 3.4,
+      "shape": "lane",
+      "a": 330,
+      "w": 48,
+      "len": 380
+     },
+     {
+      "t0": 4.05,
+      "t1": 5.0,
+      "shape": "lane",
+      "a": 15,
+      "w": 48,
+      "len": 380
+     },
+     {
+      "t0": 4.05,
+      "t1": 5.0,
+      "shape": "lane",
+      "a": 75,
+      "w": 48,
+      "len": 380
+     },
+     {
+      "t0": 4.05,
+      "t1": 5.0,
+      "shape": "lane",
+      "a": 135,
+      "w": 48,
+      "len": 380
+     },
+     {
+      "t0": 4.05,
+      "t1": 5.0,
+      "shape": "lane",
+      "a": 195,
+      "w": 48,
+      "len": 380
+     },
+     {
+      "t0": 4.05,
+      "t1": 5.0,
+      "shape": "lane",
+      "a": 255,
+      "w": 48,
+      "len": 380
+     },
+     {
+      "t0": 4.05,
+      "t1": 5.0,
+      "shape": "lane",
+      "a": 315,
+      "w": 48,
+      "len": 380
+     }
+    ],
+    "emit": [
+     {
+      "t": 1.8,
+      "prim": "lane",
+      "ang": 0,
+      "w": 48,
+      "len": 380,
+      "tele": 0,
+      "active": 0.45
+     },
+     {
+      "t": 1.8,
+      "prim": "lane",
+      "ang": 60,
+      "w": 48,
+      "len": 380,
+      "tele": 0,
+      "active": 0.45
+     },
+     {
+      "t": 1.8,
+      "prim": "lane",
+      "ang": 120,
+      "w": 48,
+      "len": 380,
+      "tele": 0,
+      "active": 0.45
+     },
+     {
+      "t": 1.8,
+      "prim": "lane",
+      "ang": 180,
+      "w": 48,
+      "len": 380,
+      "tele": 0,
+      "active": 0.45
+     },
+     {
+      "t": 1.8,
+      "prim": "lane",
+      "ang": 240,
+      "w": 48,
+      "len": 380,
+      "tele": 0,
+      "active": 0.45
+     },
+     {
+      "t": 1.8,
+      "prim": "lane",
+      "ang": 300,
+      "w": 48,
+      "len": 380,
+      "tele": 0,
+      "active": 0.45
+     },
+     {
+      "t": 3.4,
+      "prim": "lane",
+      "ang": 30,
+      "w": 48,
+      "len": 380,
+      "tele": 0,
+      "active": 0.45
+     },
+     {
+      "t": 3.4,
+      "prim": "lane",
+      "ang": 90,
+      "w": 48,
+      "len": 380,
+      "tele": 0,
+      "active": 0.45
+     },
+     {
+      "t": 3.4,
+      "prim": "lane",
+      "ang": 150,
+      "w": 48,
+      "len": 380,
+      "tele": 0,
+      "active": 0.45
+     },
+     {
+      "t": 3.4,
+      "prim": "lane",
+      "ang": 210,
+      "w": 48,
+      "len": 380,
+      "tele": 0,
+      "active": 0.45
+     },
+     {
+      "t": 3.4,
+      "prim": "lane",
+      "ang": 270,
+      "w": 48,
+      "len": 380,
+      "tele": 0,
+      "active": 0.45
+     },
+     {
+      "t": 3.4,
+      "prim": "lane",
+      "ang": 330,
+      "w": 48,
+      "len": 380,
+      "tele": 0,
+      "active": 0.45
+     },
+     {
+      "t": 5.0,
+      "prim": "lane",
+      "ang": 15,
+      "w": 48,
+      "len": 380,
+      "tele": 0,
+      "active": 0.45
+     },
+     {
+      "t": 5.0,
+      "prim": "lane",
+      "ang": 75,
+      "w": 48,
+      "len": 380,
+      "tele": 0,
+      "active": 0.45
+     },
+     {
+      "t": 5.0,
+      "prim": "lane",
+      "ang": 135,
+      "w": 48,
+      "len": 380,
+      "tele": 0,
+      "active": 0.45
+     },
+     {
+      "t": 5.0,
+      "prim": "lane",
+      "ang": 195,
+      "w": 48,
+      "len": 380,
+      "tele": 0,
+      "active": 0.45
+     },
+     {
+      "t": 5.0,
+      "prim": "lane",
+      "ang": 255,
+      "w": 48,
+      "len": 380,
+      "tele": 0,
+      "active": 0.45
+     },
+     {
+      "t": 5.0,
+      "prim": "lane",
+      "ang": 315,
+      "w": 48,
+      "len": 380,
+      "tele": 0,
+      "active": 0.45
+     }
+    ],
+    "window": [
+     5.5,
+     6.0
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": 0,
+     "z": 34,
+     "r": 11
+    },
+    "path": [
+     [
+      0,
+      -90,
+      -78
+     ],
+     [
+      2.4,
+      -90,
+      -78
+     ],
+     [
+      2.6,
+      -78,
+      -90
+     ],
+     [
+      6.8,
+      -78,
+      -90
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ind-1-m3",
+   "title": "INDIVISIBLE",
+   "version": "I",
+   "slot": "unique",
+   "name": "COLLAPSE PRESS",
+   "spec": {
+    "telegraph": "red band at r 232-250, 0.7 s before each ring",
+    "pattern": "3 closing rings, 1.6 s apart. 40 rounds each start at r 240 and reach the body in 2.2 s. One 64 deg gap per ring, centred 90, 130 and 170 deg",
+    "safe_path": "Stand in gap 1 at r 99. After ring 1 collapses, slide 57 u into the overlap of gaps 2 and 3, then hold",
+    "window": "0.5 s from 6.4 s: the body recoils after the last ring dies into it",
+    "weak_point": "aperture, r 11",
+    "precision": "hit-box r 11 for 0.5 s",
+    "punish": "CLR: the charged sector breaks the recoil shield for follow-up",
+    "fail": "a round hit takes 12% VIT and knocks inward 60 u. Damage is a placeholder.",
+    "rationale": "Mirrors the arena wall: rounds close on the body, the player sits in the gap. Rounds die at the body, so there is no exit pass."
+   },
+   "matrix": {
+    "pattern": "ind-collapse-press",
+    "trigger": "ind-collapse-recoil"
+   },
+   "sim": {
+    "dur": 7.6,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      7.6,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.2,
+      "t1": 0.9,
+      "shape": "ring",
+      "r0": 232,
+      "r1": 250
+     },
+     {
+      "t0": 1.8,
+      "t1": 2.5,
+      "shape": "ring",
+      "r0": 232,
+      "r1": 250
+     },
+     {
+      "t0": 3.4,
+      "t1": 4.1,
+      "shape": "ring",
+      "r0": 232,
+      "r1": 250
+     }
+    ],
+    "emit": [
+     {
+      "t": 0.9,
+      "prim": "converge",
+      "n": 40,
+      "R": 240,
+      "time": 2.2,
+      "to": "boss",
+      "gap": 90,
+      "gapW": 64,
+      "r": 4
+     },
+     {
+      "t": 2.5,
+      "prim": "converge",
+      "n": 40,
+      "R": 240,
+      "time": 2.2,
+      "to": "boss",
+      "gap": 130,
+      "gapW": 64,
+      "r": 4
+     },
+     {
+      "t": 4.1,
+      "prim": "converge",
+      "n": 40,
+      "R": 240,
+      "time": 2.2,
+      "to": "boss",
+      "gap": 170,
+      "gapW": 64,
+      "r": 4
+     }
+    ],
+    "window": [
+     6.4,
+     6.9
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": 0,
+     "z": 34,
+     "r": 11
+    },
+    "path": [
+     [
+      0,
+      -42,
+      90
+     ],
+     [
+      2.3,
+      -42,
+      90
+     ],
+     [
+      2.5,
+      -54,
+      78
+     ],
+     [
+      2.7,
+      -66,
+      66
+     ],
+     [
+      2.9,
+      -78,
+      54
+     ],
+     [
+      3,
+      -78,
+      48
+     ],
+     [
+      7.6,
+      -78,
+      48
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ind-1-m4",
+   "title": "INDIVISIBLE",
+   "version": "I",
+   "slot": "ultimate",
+   "name": "EVENT HORIZON",
+   "spec": {
+    "telegraph": "2.5 s red ring at r 276-300, then each ring and the final disc outline 1.2 s before they fire",
+    "pattern": "6 closing rings of 48 rounds, 1 per second, 3.0 s from r 300 to the body. Gap narrows 100 to 60 deg while its centre walks +25 deg per ring (60 to 185). Then a 0.6 s singularity disc r 80 at the body",
+    "safe_path": "Stay at r 95 inside the walking gap: three slides of 37, 40 and 29 u while the gap narrows, then hold outside r 85 for the disc",
+    "window": "1.4 s from 10.7 s",
+    "window_reason": "ultimate reward: the whole shield vents after the singularity burst, so the 3x window runs longer than the 0.3-0.8 s of normal moves",
+    "weak_point": "aperture, r 11, fully open",
+    "precision": "hit-box r 11 for 1.4 s",
+    "punish": "CLR first (charged sector), then BMR for the rest of the window",
+    "trigger": "deadline fraction: 50% of T elapsed (once)",
+    "duration": "13 s",
+    "cooldown": "none: once per encounter",
+    "fail": "a ring hit takes 15% VIT; the disc takes 40% VIT. Damage is a placeholder.",
+    "rationale": "The arena wall made into an attack. It fires at the mid-point of the deadline, so a slow kill gets pressed while the clock is already half spent."
+   },
+   "matrix": {
+    "pattern": "ind-horizon-rings",
+    "trigger": "ind-singularity-vent"
+   },
+   "sim": {
+    "dur": 13,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      13,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.1,
+      "t1": 2.6,
+      "shape": "ring",
+      "r0": 276,
+      "r1": 300
+     }
+    ],
+    "emit": [
+     {
+      "t": 2.6,
+      "prim": "converge",
+      "n": 48,
+      "R": 300,
+      "time": 3.0,
+      "to": "boss",
+      "gap": 60,
+      "gapW": 100,
+      "r": 4
+     },
+     {
+      "t": 3.6,
+      "prim": "converge",
+      "n": 48,
+      "R": 300,
+      "time": 3.0,
+      "to": "boss",
+      "gap": 85,
+      "gapW": 92,
+      "r": 4
+     },
+     {
+      "t": 4.6,
+      "prim": "converge",
+      "n": 48,
+      "R": 300,
+      "time": 3.0,
+      "to": "boss",
+      "gap": 110,
+      "gapW": 84,
+      "r": 4
+     },
+     {
+      "t": 5.6,
+      "prim": "converge",
+      "n": 48,
+      "R": 300,
+      "time": 3.0,
+      "to": "boss",
+      "gap": 135,
+      "gapW": 76,
+      "r": 4
+     },
+     {
+      "t": 6.6,
+      "prim": "converge",
+      "n": 48,
+      "R": 300,
+      "time": 3.0,
+      "to": "boss",
+      "gap": 160,
+      "gapW": 68,
+      "r": 4
+     },
+     {
+      "t": 7.6,
+      "prim": "converge",
+      "n": 48,
+      "R": 300,
+      "time": 3.0,
+      "to": "boss",
+      "gap": 185,
+      "gapW": 60,
+      "r": 4
+     },
+     {
+      "t": 8.4,
+      "prim": "annulus",
+      "r0": 0,
+      "r1": 80,
+      "tele": 1.2,
+      "active": 0.6
+     }
+    ],
+    "window": [
+     10.7,
+     12.1
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": 0,
+     "z": 34,
+     "r": 11
+    },
+    "path": [
+     [
+      0,
+      -18,
+      96
+     ],
+     [
+      4.7,
+      -18,
+      96
+     ],
+     [
+      4.8,
+      -24,
+      96
+     ],
+     [
+      5,
+      -36,
+      84
+     ],
+     [
+      5.1,
+      -42,
+      84
+     ],
+     [
+      5.2,
+      -48,
+      78
+     ],
+     [
+      5.7,
+      -48,
+      78
+     ],
+     [
+      5.8,
+      -54,
+      78
+     ],
+     [
+      6,
+      -66,
+      66
+     ],
+     [
+      6.2,
+      -78,
+      54
+     ],
+     [
+      6.8,
+      -78,
+      54
+     ],
+     [
+      7,
+      -90,
+      42
+     ],
+     [
+      7.2,
+      -90,
+      30
+     ],
+     [
+      13,
+      -90,
+      30
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ind-2-m1",
+   "title": "INDIVISIBLE",
+   "version": "II",
+   "slot": "core",
+   "name": "TWIN SPIRAL",
+   "spec": {
+    "telegraph": "2 red circles r 26 at the halves, 0.8 s",
+    "pattern": "2 volleys at 1.0 and 3.2 s. Each half spirals 3 arms at 6 shots/s per arm for 1.6 s, speed 80, turning +45 and -45 deg/s. Volley 2 turns 40 deg",
+    "safe_path": "Hold the shared uncovered wedge (48 deg) at r 140. After volley 1 passes, slide 108 u into the rotated wedge",
+    "window": "0.6 s from 5.0 s: the halves part after volley 2 leaves",
+    "weak_point": "seam core between the halves, r 10",
+    "precision": "hit-box r 10 for 0.6 s",
+    "punish": "SLC: a damaging teleport through the opening seam",
+    "fail": "a round hit takes 10% VIT and knocks 70 u. Damage is a placeholder.",
+    "rationale": "Two mirrored emitters make a shared safe wedge only if the player reads both. Mid intelligence aims the second volley to cut off the first wedge."
+   },
+   "matrix": {
+    "pattern": "ind-twin-spiral",
+    "trigger": "ind-seam-open"
+   },
+   "sim": {
+    "dur": 7.2,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      7.2,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.2,
+      "t1": 1.0,
+      "shape": "circle",
+      "x": 40,
+      "y": -40,
+      "r": 26
+     },
+     {
+      "t0": 0.2,
+      "t1": 1.0,
+      "shape": "circle",
+      "x": -40,
+      "y": 40,
+      "r": 26
+     },
+     {
+      "t0": 2.4,
+      "t1": 3.2,
+      "shape": "circle",
+      "x": 40,
+      "y": -40,
+      "r": 26
+     },
+     {
+      "t0": 2.4,
+      "t1": 3.2,
+      "shape": "circle",
+      "x": -40,
+      "y": 40,
+      "r": 26
+     }
+    ],
+    "emit": [
+     {
+      "t": 1.0,
+      "prim": "spiral",
+      "ox": 40,
+      "oy": -40,
+      "arms": 3,
+      "rate": 6,
+      "dur": 1.6,
+      "turn": 45,
+      "speed": 80,
+      "ang": 0,
+      "r": 4
+     },
+     {
+      "t": 1.0,
+      "prim": "spiral",
+      "ox": -40,
+      "oy": 40,
+      "arms": 3,
+      "rate": 6,
+      "dur": 1.6,
+      "turn": -45,
+      "speed": 80,
+      "ang": 72,
+      "r": 4
+     },
+     {
+      "t": 3.2,
+      "prim": "spiral",
+      "ox": 40,
+      "oy": -40,
+      "arms": 3,
+      "rate": 6,
+      "dur": 1.6,
+      "turn": 45,
+      "speed": 80,
+      "ang": 40,
+      "r": 4
+     },
+     {
+      "t": 3.2,
+      "prim": "spiral",
+      "ox": -40,
+      "oy": 40,
+      "arms": 3,
+      "rate": 6,
+      "dur": 1.6,
+      "turn": -45,
+      "speed": 80,
+      "ang": 112,
+      "r": 4
+     }
+    ],
+    "window": [
+     5.0,
+     5.6
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": 0,
+     "z": 34,
+     "r": 10
+    },
+    "path": [
+     [
+      0,
+      132,
+      -66
+     ],
+     [
+      3.4,
+      132,
+      -66
+     ],
+     [
+      3.63,
+      132,
+      -52
+     ],
+     [
+      3.85,
+      132,
+      -39
+     ],
+     [
+      4.08,
+      132,
+      -25
+     ],
+     [
+      4.3,
+      132,
+      -12
+     ],
+     [
+      4.53,
+      132,
+      2
+     ],
+     [
+      4.75,
+      132,
+      15
+     ],
+     [
+      4.97,
+      132,
+      29
+     ],
+     [
+      5.2,
+      132,
+      42
+     ],
+     [
+      7.2,
+      132,
+      42
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ind-2-m2",
+   "title": "INDIVISIBLE",
+   "version": "II",
+   "slot": "core",
+   "name": "MIRROR PINCER",
+   "spec": {
+    "telegraph": "red wall lines with the gap left unlit, 0.9 s, at x = -220 and +220",
+    "pattern": "3 wall pairs at 0.9, 2.5 and 4.1 s. Each wall is 480 wide, 14 u spacing, speed 90, 76 u gap. Gap heights (-60 / +60), (+40 / -40), (-30 / +70)",
+    "safe_path": "Stand at x = -100 (left wall first, right wall 3.5 s later). Step 54, 18 then 61 u between gaps",
+    "window": "0.6 s from 6.6 s: the last pair crosses at the body and the seam core opens",
+    "weak_point": "seam core, r 10",
+    "precision": "hit-box r 10 for 0.6 s",
+    "punish": "DAB: the long band cuts the crossing line of both walls",
+    "fail": "a wall round hit takes 10% VIT and knocks sideways 80 u. Damage is a placeholder.",
+    "rationale": "Two halves, two walls, two different gaps. The player trades one gap for the other in the time between the walls."
+   },
+   "matrix": {
+    "pattern": "ind-mirror-pincer",
+    "trigger": "ind-wall-crossing"
+   },
+   "sim": {
+    "dur": 7.6,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      7.6,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.0,
+      "t1": 0.9,
+      "shape": "lane",
+      "x": -220,
+      "y": -240,
+      "a": 90,
+      "w": 14,
+      "len": 142.0
+     },
+     {
+      "t0": 0.0,
+      "t1": 0.9,
+      "shape": "lane",
+      "x": -220,
+      "y": -22.0,
+      "a": 90,
+      "w": 14,
+      "len": 262.0
+     },
+     {
+      "t0": 0.0,
+      "t1": 0.9,
+      "shape": "lane",
+      "x": 220,
+      "y": -240,
+      "a": 90,
+      "w": 14,
+      "len": 262.0
+     },
+     {
+      "t0": 0.0,
+      "t1": 0.9,
+      "shape": "lane",
+      "x": 220,
+      "y": 98.0,
+      "a": 90,
+      "w": 14,
+      "len": 142.0
+     },
+     {
+      "t0": 1.6,
+      "t1": 2.5,
+      "shape": "lane",
+      "x": -220,
+      "y": -240,
+      "a": 90,
+      "w": 14,
+      "len": 242.0
+     },
+     {
+      "t0": 1.6,
+      "t1": 2.5,
+      "shape": "lane",
+      "x": -220,
+      "y": 78.0,
+      "a": 90,
+      "w": 14,
+      "len": 162.0
+     },
+     {
+      "t0": 1.6,
+      "t1": 2.5,
+      "shape": "lane",
+      "x": 220,
+      "y": -240,
+      "a": 90,
+      "w": 14,
+      "len": 162.0
+     },
+     {
+      "t0": 1.6,
+      "t1": 2.5,
+      "shape": "lane",
+      "x": 220,
+      "y": -2.0,
+      "a": 90,
+      "w": 14,
+      "len": 242.0
+     },
+     {
+      "t0": 3.2,
+      "t1": 4.1,
+      "shape": "lane",
+      "x": -220,
+      "y": -240,
+      "a": 90,
+      "w": 14,
+      "len": 172.0
+     },
+     {
+      "t0": 3.2,
+      "t1": 4.1,
+      "shape": "lane",
+      "x": -220,
+      "y": 8.0,
+      "a": 90,
+      "w": 14,
+      "len": 232.0
+     },
+     {
+      "t0": 3.2,
+      "t1": 4.1,
+      "shape": "lane",
+      "x": 220,
+      "y": -240,
+      "a": 90,
+      "w": 14,
+      "len": 272.0
+     },
+     {
+      "t0": 3.2,
+      "t1": 4.1,
+      "shape": "lane",
+      "x": 220,
+      "y": 108.0,
+      "a": 90,
+      "w": 14,
+      "len": 132.0
+     }
+    ],
+    "emit": [
+     {
+      "t": 0.9,
+      "prim": "wall",
+      "ang": 0,
+      "width": 480,
+      "spacing": 14,
+      "start": 220,
+      "gapAt": -60,
+      "gapW": 76,
+      "speed": 90,
+      "r": 4
+     },
+     {
+      "t": 0.9,
+      "prim": "wall",
+      "ang": 180,
+      "width": 480,
+      "spacing": 14,
+      "start": 220,
+      "gapAt": -60,
+      "gapW": 76,
+      "speed": 90,
+      "r": 4
+     },
+     {
+      "t": 2.5,
+      "prim": "wall",
+      "ang": 0,
+      "width": 480,
+      "spacing": 14,
+      "start": 220,
+      "gapAt": 40,
+      "gapW": 76,
+      "speed": 90,
+      "r": 4
+     },
+     {
+      "t": 2.5,
+      "prim": "wall",
+      "ang": 180,
+      "width": 480,
+      "spacing": 14,
+      "start": 220,
+      "gapAt": 40,
+      "gapW": 76,
+      "speed": 90,
+      "r": 4
+     },
+     {
+      "t": 4.1,
+      "prim": "wall",
+      "ang": 0,
+      "width": 480,
+      "spacing": 14,
+      "start": 220,
+      "gapAt": -30,
+      "gapW": 76,
+      "speed": 90,
+      "r": 4
+     },
+     {
+      "t": 4.1,
+      "prim": "wall",
+      "ang": 180,
+      "width": 480,
+      "spacing": 14,
+      "start": 220,
+      "gapAt": -70,
+      "gapW": 76,
+      "speed": 90,
+      "r": 4
+     }
+    ],
+    "window": [
+     6.6,
+     7.2
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": 0,
+     "z": 34,
+     "r": 10
+    },
+    "path": [
+     [
+      0,
+      -96,
+      -36
+     ],
+     [
+      2.8,
+      -96,
+      -36
+     ],
+     [
+      3.02,
+      -96,
+      -22
+     ],
+     [
+      3.25,
+      -96,
+      -9
+     ],
+     [
+      3.48,
+      -96,
+      5
+     ],
+     [
+      3.7,
+      -96,
+      18
+     ],
+     [
+      3.9,
+      -96,
+      18
+     ],
+     [
+      4.05,
+      -96,
+      27
+     ],
+     [
+      4.2,
+      -96,
+      36
+     ],
+     [
+      4.5,
+      -96,
+      36
+     ],
+     [
+      4.7,
+      -96,
+      24
+     ],
+     [
+      4.8,
+      -102,
+      18
+     ],
+     [
+      4.95,
+      -102,
+      9
+     ],
+     [
+      5.1,
+      -102,
+      0
+     ],
+     [
+      5.3,
+      -114,
+      -12
+     ],
+     [
+      5.4,
+      -114,
+      -18
+     ],
+     [
+      7.6,
+      -114,
+      -18
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ind-2-m3",
+   "title": "INDIVISIBLE",
+   "version": "II",
+   "slot": "unique",
+   "name": "SEAM FISSION",
+   "spec": {
+    "telegraph": "red circles r 40 at each half, 0.8 s before each release",
+    "pattern": "3 releases at 2.4, 4.0 and 5.8 s. Each half parks 8 rounds on a ring r 36, holds 1.2-1.4 s, then releases outward at 100 u/s, twisted 0, +22.5 and -22.5 deg",
+    "safe_path": "Hold the pocket between both ray bundles at r 145, angle 240 deg (corridor about 40 u). No step needed; the parked rings show the rays early",
+    "window": "0.6 s from 6.0 s: the halves rejoin after the third release",
+    "weak_point": "seam core, r 10",
+    "precision": "hit-box r 10 for 0.6 s",
+    "punish": "SWP: missiles on the rejoin point",
+    "fail": "a ray hit takes 10% VIT and knocks 60 u. Damage is a placeholder.",
+    "rationale": "The self-replicating idea: the body divides, each half arms its own ring, then the two fields overlap into a lattice of rays."
+   },
+   "matrix": {
+    "pattern": "ind-seam-fission",
+    "trigger": "ind-halves-rejoin"
+   },
+   "sim": {
+    "dur": 8.0,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      8.0,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.2,
+      "t1": 1.0,
+      "shape": "circle",
+      "x": 40,
+      "y": -40,
+      "r": 40
+     },
+     {
+      "t0": 2.0,
+      "t1": 2.8,
+      "shape": "circle",
+      "x": 40,
+      "y": -40,
+      "r": 40
+     },
+     {
+      "t0": 3.6,
+      "t1": 4.4,
+      "shape": "circle",
+      "x": 40,
+      "y": -40,
+      "r": 40
+     },
+     {
+      "t0": 0.2,
+      "t1": 1.0,
+      "shape": "circle",
+      "x": -40,
+      "y": 40,
+      "r": 40
+     },
+     {
+      "t0": 2.0,
+      "t1": 2.8,
+      "shape": "circle",
+      "x": -40,
+      "y": 40,
+      "r": 40
+     },
+     {
+      "t0": 3.6,
+      "t1": 4.4,
+      "shape": "circle",
+      "x": -40,
+      "y": 40,
+      "r": 40
+     }
+    ],
+    "emit": [
+     {
+      "t": 1.0,
+      "prim": "orbitRelease",
+      "ox": 40,
+      "oy": -40,
+      "n": 8,
+      "R": 36,
+      "hold": 1.4,
+      "speed": 100,
+      "twist": 0,
+      "life": 4,
+      "r": 4
+     },
+     {
+      "t": 1.0,
+      "prim": "orbitRelease",
+      "ox": -40,
+      "oy": 40,
+      "n": 8,
+      "R": 36,
+      "hold": 1.4,
+      "speed": 100,
+      "twist": 0,
+      "life": 4,
+      "r": 4
+     },
+     {
+      "t": 2.8,
+      "prim": "orbitRelease",
+      "ox": 40,
+      "oy": -40,
+      "n": 8,
+      "R": 36,
+      "hold": 1.2,
+      "speed": 100,
+      "twist": 22.5,
+      "life": 4,
+      "r": 4
+     },
+     {
+      "t": 2.8,
+      "prim": "orbitRelease",
+      "ox": -40,
+      "oy": 40,
+      "n": 8,
+      "R": 36,
+      "hold": 1.2,
+      "speed": 100,
+      "twist": 22.5,
+      "life": 4,
+      "r": 4
+     },
+     {
+      "t": 4.4,
+      "prim": "orbitRelease",
+      "ox": 40,
+      "oy": -40,
+      "n": 8,
+      "R": 36,
+      "hold": 1.2,
+      "speed": 100,
+      "twist": -22.5,
+      "life": 4,
+      "r": 4
+     },
+     {
+      "t": 4.4,
+      "prim": "orbitRelease",
+      "ox": -40,
+      "oy": 40,
+      "n": 8,
+      "R": 36,
+      "hold": 1.2,
+      "speed": 100,
+      "twist": -22.5,
+      "life": 4,
+      "r": 4
+     }
+    ],
+    "window": [
+     6.0,
+     6.6
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": 0,
+     "z": 34,
+     "r": 10
+    },
+    "path": [
+     [
+      0,
+      -72,
+      -126
+     ],
+     [
+      8,
+      -72,
+      -126
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ind-2-m4",
+   "title": "INDIVISIBLE",
+   "version": "II",
+   "slot": "ultimate",
+   "name": "RESONANT BANDS",
+   "spec": {
+    "telegraph": "2.4 s red bands (the first phase), then 0.9 s outlines for each later phase",
+    "pattern": "5 concentric bands 44 wide (r 60-280). Bands 0, 2, 4 flash lethal 0.55 s at 2.7 s, bands 1, 3 at 4.2 s, bands 0, 2, 4 at 5.7 s, bands 1, 3 at 7.2 s. Then a disc r 0-170 for 0.7 s at 9.0 s",
+    "safe_path": "Shuffle between band 3 and band 4, 30 u each time (r 222, 252, 222, 252) and hold in band 4 for the disc",
+    "window": "1.5 s from 10.0 s",
+    "window_reason": "ultimate reward: both halves discharge their stored charge at once, so the 3x window runs longer than normal moves",
+    "weak_point": "seam core, r 10, fully open",
+    "precision": "hit-box r 10 for 1.5 s",
+    "punish": "CLR first (charged sector), then BMR",
+    "trigger": "NVN charge full: the consumed reserve fills the boss charge at 8% per s from spawn (full at 12.5 s)",
+    "duration": "12.2 s",
+    "cooldown": "charge refills at 2% per s (50 s)",
+    "fail": "a band hit takes 25% VIT with no knock. Damage is a placeholder.",
+    "rationale": "Resonance between the halves: odd and even bands trade turns. Uses the Consumption reserve as its charge, so a fast Consumption means an early ultimate."
+   },
+   "matrix": {
+    "pattern": "ind-resonant-bands",
+    "trigger": "ind-resonance-peak"
+   },
+   "sim": {
+    "dur": 12.2,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      12.2,
+      0,
+      0
+     ]
+    ],
+    "tele": [],
+    "emit": [
+     {
+      "t": 0.3,
+      "prim": "annulus",
+      "r0": 60,
+      "r1": 104,
+      "tele": 2.4,
+      "active": 0.55
+     },
+     {
+      "t": 0.3,
+      "prim": "annulus",
+      "r0": 148,
+      "r1": 192,
+      "tele": 2.4,
+      "active": 0.55
+     },
+     {
+      "t": 0.3,
+      "prim": "annulus",
+      "r0": 236,
+      "r1": 280,
+      "tele": 2.4,
+      "active": 0.55
+     },
+     {
+      "t": 3.3,
+      "prim": "annulus",
+      "r0": 104,
+      "r1": 148,
+      "tele": 0.9,
+      "active": 0.55
+     },
+     {
+      "t": 3.3,
+      "prim": "annulus",
+      "r0": 192,
+      "r1": 236,
+      "tele": 0.9,
+      "active": 0.55
+     },
+     {
+      "t": 4.8,
+      "prim": "annulus",
+      "r0": 60,
+      "r1": 104,
+      "tele": 0.9,
+      "active": 0.55
+     },
+     {
+      "t": 4.8,
+      "prim": "annulus",
+      "r0": 148,
+      "r1": 192,
+      "tele": 0.9,
+      "active": 0.55
+     },
+     {
+      "t": 4.8,
+      "prim": "annulus",
+      "r0": 236,
+      "r1": 280,
+      "tele": 0.9,
+      "active": 0.55
+     },
+     {
+      "t": 6.3,
+      "prim": "annulus",
+      "r0": 104,
+      "r1": 148,
+      "tele": 0.9,
+      "active": 0.55
+     },
+     {
+      "t": 6.3,
+      "prim": "annulus",
+      "r0": 192,
+      "r1": 236,
+      "tele": 0.9,
+      "active": 0.55
+     },
+     {
+      "t": 7.8,
+      "prim": "annulus",
+      "r0": 0,
+      "r1": 170,
+      "tele": 1.2,
+      "active": 0.7
+     }
+    ],
+    "window": [
+     10.0,
+     11.5
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": 0,
+     "z": 34,
+     "r": 10
+    },
+    "path": [
+     [
+      0,
+      0,
+      -222
+     ],
+     [
+      3.4,
+      0,
+      -222
+     ],
+     [
+      3.65,
+      0,
+      -237
+     ],
+     [
+      3.9,
+      0,
+      -252
+     ],
+     [
+      5,
+      0,
+      -252
+     ],
+     [
+      5.25,
+      0,
+      -237
+     ],
+     [
+      5.5,
+      0,
+      -222
+     ],
+     [
+      6.4,
+      0,
+      -222
+     ],
+     [
+      6.65,
+      0,
+      -237
+     ],
+     [
+      6.9,
+      0,
+      -252
+     ],
+     [
+      12.2,
+      0,
+      -252
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ind-3-m1",
+   "title": "INDIVISIBLE",
+   "version": "III",
+   "slot": "core",
+   "name": "GRID CUT",
+   "spec": {
+    "telegraph": "every lane outlines red 1.0 s before it fires",
+    "pattern": "4 waves, 1.6 s apart. Lanes 30 wide x 600 on a 100 u grid, active 0.5 s. Verticals x = +-50, +-150, then horizontals y = -100, 0, 100, then a cross of both sets, then the first set offset again",
+    "safe_path": "Stay inside one 70 u cell near r 135. Slide 17 u to the next cell centre after wave 3 and slide back after wave 4",
+    "window": "0.6 s from 6.8 s: the lattice opens at the core",
+    "weak_point": "hex core, r 10",
+    "precision": "hit-box r 10 for 0.6 s",
+    "punish": "DRN: the perimeter reaches the open core from the cell",
+    "fail": "lane contact takes 15% VIT and knocks 50 u. Damage is a placeholder.",
+    "rationale": "High intelligence cuts the arena into cells and moves the cell centres. Safe cells are always one slide away, never the same cell twice."
+   },
+   "matrix": {
+    "pattern": "ind-lattice-grid",
+    "trigger": "ind-lattice-open"
+   },
+   "sim": {
+    "dur": 8.0,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      8.0,
+      0,
+      0
+     ]
+    ],
+    "tele": [],
+    "emit": [
+     {
+      "t": 0.3,
+      "prim": "lane",
+      "ang": 90,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       -150,
+       -300
+      ]
+     },
+     {
+      "t": 0.3,
+      "prim": "lane",
+      "ang": 90,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       -50,
+       -300
+      ]
+     },
+     {
+      "t": 0.3,
+      "prim": "lane",
+      "ang": 90,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       50,
+       -300
+      ]
+     },
+     {
+      "t": 0.3,
+      "prim": "lane",
+      "ang": 90,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       150,
+       -300
+      ]
+     },
+     {
+      "t": 1.9,
+      "prim": "lane",
+      "ang": 0,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       -300,
+       -100
+      ]
+     },
+     {
+      "t": 1.9,
+      "prim": "lane",
+      "ang": 0,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       -300,
+       0
+      ]
+     },
+     {
+      "t": 1.9,
+      "prim": "lane",
+      "ang": 0,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       -300,
+       100
+      ]
+     },
+     {
+      "t": 3.5,
+      "prim": "lane",
+      "ang": 90,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       -100,
+       -300
+      ]
+     },
+     {
+      "t": 3.5,
+      "prim": "lane",
+      "ang": 90,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       0,
+       -300
+      ]
+     },
+     {
+      "t": 3.5,
+      "prim": "lane",
+      "ang": 90,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       100,
+       -300
+      ]
+     },
+     {
+      "t": 3.5,
+      "prim": "lane",
+      "ang": 0,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       -300,
+       -150
+      ]
+     },
+     {
+      "t": 3.5,
+      "prim": "lane",
+      "ang": 0,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       -300,
+       -50
+      ]
+     },
+     {
+      "t": 3.5,
+      "prim": "lane",
+      "ang": 0,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       -300,
+       50
+      ]
+     },
+     {
+      "t": 3.5,
+      "prim": "lane",
+      "ang": 0,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       -300,
+       150
+      ]
+     },
+     {
+      "t": 5.1,
+      "prim": "lane",
+      "ang": 90,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       -150,
+       -300
+      ]
+     },
+     {
+      "t": 5.1,
+      "prim": "lane",
+      "ang": 90,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       -50,
+       -300
+      ]
+     },
+     {
+      "t": 5.1,
+      "prim": "lane",
+      "ang": 90,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       50,
+       -300
+      ]
+     },
+     {
+      "t": 5.1,
+      "prim": "lane",
+      "ang": 90,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       150,
+       -300
+      ]
+     },
+     {
+      "t": 5.1,
+      "prim": "lane",
+      "ang": 0,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       -300,
+       -100
+      ]
+     },
+     {
+      "t": 5.1,
+      "prim": "lane",
+      "ang": 0,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       -300,
+       0
+      ]
+     },
+     {
+      "t": 5.1,
+      "prim": "lane",
+      "ang": 0,
+      "w": 30,
+      "len": 600,
+      "tele": 1.0,
+      "active": 0.5,
+      "from": [
+       -300,
+       100
+      ]
+     }
+    ],
+    "window": [
+     6.8,
+     7.4
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": 0,
+     "z": 34,
+     "r": 10
+    },
+    "path": [
+     [
+      0,
+      -18,
+      -132
+     ],
+     [
+      4.1,
+      -18,
+      -132
+     ],
+     [
+      4.3,
+      -30,
+      -120
+     ],
+     [
+      5.1,
+      -30,
+      -120
+     ],
+     [
+      5.3,
+      -18,
+      -132
+     ],
+     [
+      8,
+      -18,
+      -132
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ind-3-m2",
+   "title": "INDIVISIBLE",
+   "version": "III",
+   "slot": "core",
+   "name": "REPLICA VOLLEY",
+   "spec": {
+    "telegraph": "red circle r 12 on each firing satellite, 0.7 s",
+    "pattern": "6 replica satellites orbit the body at r 72, 36 deg/s. 3 volleys at 1.5, 3.0 and 4.5 s: the 3 satellites on the far side each fire a 5-round 30 deg fan at 160 u/s, aimed ahead along the player's current strafe",
+    "safe_path": "Strafe around the body at r 150 (47 u/s) and reverse at each volley, so the lead aim misses",
+    "window": "0.6 s from 5.8 s: the satellites align and the core shows",
+    "weak_point": "hex core, r 10",
+    "precision": "hit-box r 10 for 0.6 s",
+    "punish": "SLC: teleport behind the lead aim to the core",
+    "fail": "a round hit takes 8% VIT and knocks 40 u. Damage is a placeholder.",
+    "rationale": "Prediction is the high-intelligence tell. The sim computes the lead from the path velocity; the safe path reverses at each lock, as the telegraph shows."
+   },
+   "matrix": {
+    "pattern": "ind-replica-volley",
+    "trigger": "ind-satellite-align"
+   },
+   "sim": {
+    "dur": 7.0,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      7.0,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.8,
+      "t1": 1.5,
+      "shape": "circle",
+      "x": 65.8,
+      "y": 29.3,
+      "r": 12
+     },
+     {
+      "t0": 0.8,
+      "t1": 1.5,
+      "shape": "circle",
+      "x": 7.5,
+      "y": 71.6,
+      "r": 12
+     },
+     {
+      "t0": 0.8,
+      "t1": 1.5,
+      "shape": "circle",
+      "x": 58.2,
+      "y": -42.3,
+      "r": 12
+     },
+     {
+      "t0": 2.3,
+      "t1": 3.0,
+      "shape": "circle",
+      "x": 68.5,
+      "y": 22.2,
+      "r": 12
+     },
+     {
+      "t0": 2.3,
+      "t1": 3.0,
+      "shape": "circle",
+      "x": 15.0,
+      "y": 70.4,
+      "r": 12
+     },
+     {
+      "t0": 2.3,
+      "t1": 3.0,
+      "shape": "circle",
+      "x": 53.5,
+      "y": -48.2,
+      "r": 12
+     },
+     {
+      "t0": 3.8,
+      "t1": 4.5,
+      "shape": "circle",
+      "x": 22.2,
+      "y": 68.5,
+      "r": 12
+     },
+     {
+      "t0": 3.8,
+      "t1": 4.5,
+      "shape": "circle",
+      "x": 70.4,
+      "y": 15.0,
+      "r": 12
+     },
+     {
+      "t0": 3.8,
+      "t1": 4.5,
+      "shape": "circle",
+      "x": -48.2,
+      "y": 53.5,
+      "r": 12
+     }
+    ],
+    "emit": [
+     {
+      "t": 1.5,
+      "prim": "fan",
+      "from": [
+       65.8,
+       29.3
+      ],
+      "n": 5,
+      "spread": 30,
+      "speed": 160,
+      "aim": true,
+      "ang": 16.8,
+      "r": 4
+     },
+     {
+      "t": 1.5,
+      "prim": "fan",
+      "from": [
+       7.5,
+       71.6
+      ],
+      "n": 5,
+      "spread": 30,
+      "speed": 160,
+      "aim": true,
+      "ang": 15.2,
+      "r": 4
+     },
+     {
+      "t": 1.5,
+      "prim": "fan",
+      "from": [
+       58.2,
+       -42.3
+      ],
+      "n": 5,
+      "spread": 30,
+      "speed": 160,
+      "aim": true,
+      "ang": 16.9,
+      "r": 4
+     },
+     {
+      "t": 3.0,
+      "prim": "fan",
+      "from": [
+       68.5,
+       22.2
+      ],
+      "n": 5,
+      "spread": 30,
+      "speed": 160,
+      "aim": true,
+      "ang": -16.3,
+      "r": 4
+     },
+     {
+      "t": 3.0,
+      "prim": "fan",
+      "from": [
+       15.0,
+       70.4
+      ],
+      "n": 5,
+      "spread": 30,
+      "speed": 160,
+      "aim": true,
+      "ang": -17.1,
+      "r": 4
+     },
+     {
+      "t": 3.0,
+      "prim": "fan",
+      "from": [
+       53.5,
+       -48.2
+      ],
+      "n": 5,
+      "spread": 30,
+      "speed": 160,
+      "aim": true,
+      "ang": 345.8,
+      "r": 4
+     },
+     {
+      "t": 4.5,
+      "prim": "fan",
+      "from": [
+       22.2,
+       68.5
+      ],
+      "n": 5,
+      "spread": 30,
+      "speed": 160,
+      "aim": true,
+      "ang": 15.6,
+      "r": 4
+     },
+     {
+      "t": 4.5,
+      "prim": "fan",
+      "from": [
+       70.4,
+       15.0
+      ],
+      "n": 5,
+      "spread": 30,
+      "speed": 160,
+      "aim": true,
+      "ang": 17.0,
+      "r": 4
+     },
+     {
+      "t": 4.5,
+      "prim": "fan",
+      "from": [
+       -48.2,
+       53.5
+      ],
+      "n": 5,
+      "spread": 30,
+      "speed": 160,
+      "aim": true,
+      "ang": 13.4,
+      "r": 4
+     }
+    ],
+    "window": [
+     5.8,
+     6.4
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": 0,
+     "z": 34,
+     "r": 10
+    },
+    "path": [
+     [
+      0.0,
+      -141.0,
+      -51.3
+     ],
+     [
+      0.5,
+      -131.2,
+      -72.7
+     ],
+     [
+      1.0,
+      -118.2,
+      -92.3
+     ],
+     [
+      1.5,
+      -102.3,
+      -109.7
+     ],
+     [
+      2.0,
+      -118.2,
+      -92.3
+     ],
+     [
+      2.5,
+      -131.2,
+      -72.7
+     ],
+     [
+      3.0,
+      -141.0,
+      -51.3
+     ],
+     [
+      3.5,
+      -131.2,
+      -72.7
+     ],
+     [
+      4.0,
+      -118.2,
+      -92.3
+     ],
+     [
+      4.5,
+      -102.3,
+      -109.7
+     ],
+     [
+      5.0,
+      -118.2,
+      -92.3
+     ],
+     [
+      5.5,
+      -131.2,
+      -72.7
+     ],
+     [
+      6.0,
+      -141.0,
+      -51.3
+     ],
+     [
+      6.5,
+      -147.2,
+      -28.6
+     ],
+     [
+      7.0,
+      -149.9,
+      -5.2
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ind-3-m3",
+   "title": "INDIVISIBLE",
+   "version": "III",
+   "slot": "unique",
+   "name": "FRACTAL SPLIT",
+   "spec": {
+    "telegraph": "red ring r 20-36 on the body, 0.9 s per salvo",
+    "pattern": "2 salvos at 1.2 and 3.2 s (second turned 25.7 deg). 7 parents at 100 u/s burst after 1.0 s into 3 children (70 deg fan, 110 u/s); each child bursts after 0.8 s into 3 grandchildren (50 deg fan). 91 rounds per salvo",
+    "safe_path": "Stay outside the first burst at r 160, angle 265 deg, and nudge 6 u between salvos",
+    "window": "0.6 s from 5.4 s: replication peak, the core is exposed after the last burst",
+    "weak_point": "hex core, r 10",
+    "precision": "hit-box r 10 for 0.6 s",
+    "punish": "NAM: the pull grenade gathers the burst ring away from the player",
+    "fail": "a round hit takes 8% VIT and knocks 40 u. Damage is a placeholder.",
+    "rationale": "Self-replication as bullets: each round copies itself twice. Counts stay bounded (about 91 per salvo) and the geometry stays a fan tree."
+   },
+   "matrix": {
+    "pattern": "ind-fractal-split",
+    "trigger": "ind-replication-peak"
+   },
+   "sim": {
+    "dur": 7.0,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      7.0,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.3,
+      "t1": 1.2,
+      "shape": "ring",
+      "r0": 20,
+      "r1": 36
+     },
+     {
+      "t0": 2.3,
+      "t1": 3.2,
+      "shape": "ring",
+      "r0": 20,
+      "r1": 36
+     }
+    ],
+    "emit": [
+     {
+      "t": 1.2,
+      "prim": "ind-split",
+      "n": 7,
+      "ang": 0,
+      "speed": 100,
+      "gens": [
+       {
+        "after": 1.0,
+        "k": 3,
+        "spread": 70,
+        "speed": 110
+       },
+       {
+        "after": 0.8,
+        "k": 3,
+        "spread": 50,
+        "speed": 110
+       }
+      ],
+      "tail": 3,
+      "r": 4
+     },
+     {
+      "t": 3.2,
+      "prim": "ind-split",
+      "n": 7,
+      "ang": 25.7,
+      "speed": 100,
+      "gens": [
+       {
+        "after": 1.0,
+        "k": 3,
+        "spread": 70,
+        "speed": 110
+       },
+       {
+        "after": 0.8,
+        "k": 3,
+        "spread": 50,
+        "speed": 110
+       }
+      ],
+      "tail": 3,
+      "r": 4
+     }
+    ],
+    "window": [
+     5.4,
+     6.0
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": 0,
+     "z": 34,
+     "r": 10
+    },
+    "path": [
+     [
+      0,
+      -18,
+      -162
+     ],
+     [
+      2.9,
+      -18,
+      -162
+     ],
+     [
+      3,
+      -24,
+      -162
+     ],
+     [
+      7,
+      -24,
+      -162
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ind-3-m4",
+   "title": "INDIVISIBLE",
+   "version": "III",
+   "slot": "unique",
+   "name": "ARC SWEEP",
+   "spec": {
+    "telegraph": "red sector (72 deg) per beam, 0.9 s",
+    "pattern": "2 phases. Phase 1 at 1.0 s: 3 beams 120 deg apart turn +72 deg over 2.0 s. Phase 2 at 4.0 s: 3 beams from 120, 240 and 0 deg turn -72 deg. Beam 26 wide x 300",
+    "safe_path": "Hold the lee wedge at r 95, angle 345 deg. When phase 2 starts, slide 48 u into the new wedge",
+    "window": "0.6 s from 7.0 s: the beams flare out and the core vents",
+    "weak_point": "hex core, r 10",
+    "precision": "hit-box r 10 for 0.6 s",
+    "punish": "CLR: charged sector through the venting core",
+    "fail": "beam contact takes 18% VIT and no knock. Damage is a placeholder.",
+    "rationale": "A sweeping beam with no safe radius: the player reads the swept sector, waits in the lee and crosses once."
+   },
+   "matrix": {
+    "pattern": "ind-arc-sweep",
+    "trigger": "ind-sweep-flare"
+   },
+   "sim": {
+    "dur": 8.2,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      8.2,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 1.0,
+      "t1": 1.9,
+      "shape": "sector",
+      "a": 36.0,
+      "half": 36,
+      "len": 300
+     },
+     {
+      "t0": 1.0,
+      "t1": 1.9,
+      "shape": "sector",
+      "a": 156.0,
+      "half": 36,
+      "len": 300
+     },
+     {
+      "t0": 1.0,
+      "t1": 1.9,
+      "shape": "sector",
+      "a": 276.0,
+      "half": 36,
+      "len": 300
+     },
+     {
+      "t0": 4.0,
+      "t1": 4.9,
+      "shape": "sector",
+      "a": 84.0,
+      "half": 36,
+      "len": 300
+     },
+     {
+      "t0": 4.0,
+      "t1": 4.9,
+      "shape": "sector",
+      "a": 204.0,
+      "half": 36,
+      "len": 300
+     },
+     {
+      "t0": 4.0,
+      "t1": 4.9,
+      "shape": "sector",
+      "a": -36.0,
+      "half": 36,
+      "len": 300
+     }
+    ],
+    "emit": [
+     {
+      "t": 1.0,
+      "prim": "ind-arcsweep",
+      "a0": 0,
+      "a1": 72,
+      "sweep": 2.0,
+      "tele": 0.9,
+      "w": 26,
+      "len": 300,
+      "steps": 18
+     },
+     {
+      "t": 1.0,
+      "prim": "ind-arcsweep",
+      "a0": 120,
+      "a1": 192,
+      "sweep": 2.0,
+      "tele": 0.9,
+      "w": 26,
+      "len": 300,
+      "steps": 18
+     },
+     {
+      "t": 1.0,
+      "prim": "ind-arcsweep",
+      "a0": 240,
+      "a1": 312,
+      "sweep": 2.0,
+      "tele": 0.9,
+      "w": 26,
+      "len": 300,
+      "steps": 18
+     },
+     {
+      "t": 4.0,
+      "prim": "ind-arcsweep",
+      "a0": 120,
+      "a1": 48,
+      "sweep": 2.0,
+      "tele": 0.9,
+      "w": 26,
+      "len": 300,
+      "steps": 18
+     },
+     {
+      "t": 4.0,
+      "prim": "ind-arcsweep",
+      "a0": 240,
+      "a1": 168,
+      "sweep": 2.0,
+      "tele": 0.9,
+      "w": 26,
+      "len": 300,
+      "steps": 18
+     },
+     {
+      "t": 4.0,
+      "prim": "ind-arcsweep",
+      "a0": 0,
+      "a1": -72,
+      "sweep": 2.0,
+      "tele": 0.9,
+      "w": 26,
+      "len": 300,
+      "steps": 18
+     }
+    ],
+    "window": [
+     7.0,
+     7.6
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": 0,
+     "z": 34,
+     "r": 10
+    },
+    "path": [
+     [
+      0,
+      90,
+      -24
+     ],
+     [
+      3.8,
+      90,
+      -24
+     ],
+     [
+      4,
+      90,
+      -12
+     ],
+     [
+      4.2,
+      90,
+      0
+     ],
+     [
+      4.4,
+      90,
+      12
+     ],
+     [
+      4.6,
+      90,
+      24
+     ],
+     [
+      8.2,
+      90,
+      24
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ind-3-m5",
+   "title": "INDIVISIBLE",
+   "version": "III",
+   "slot": "ultimate",
+   "name": "HEX FRACTURE",
+   "spec": {
+    "telegraph": "2.5 s red wedges (first phase), then 1.0 s outlines for each later phase",
+    "pattern": "8 wedges of 45 deg (r 300). Even wedges fire 0.6 s at 2.8 s, odd at 4.4 s, even at 6.0 s, odd at 7.6 s. Then an outer ring r 120-330 for 0.7 s at 9.4 s",
+    "safe_path": "Stand in the wedge that is dark this phase, r 100, and slide 24-30 u across the boundary each phase. Hold inside r 92 for the outer ring",
+    "window": "1.4 s from 10.5 s",
+    "window_reason": "ultimate reward: all six satellites and the core vent, so the 3x window runs longer than normal moves",
+    "weak_point": "hex core, r 10, fully open",
+    "precision": "hit-box r 10 for 1.4 s",
+    "punish": "CLR first (charged sector), then BMR and SWP together",
+    "trigger": "HP threshold: 60% and again at 25% (each once)",
+    "duration": "13 s",
+    "cooldown": "none: once per threshold",
+    "fail": "a wedge hit takes 25% VIT; the outer ring takes 40% VIT. Damage is a placeholder.",
+    "rationale": "The lattice flips between two halves of the circle. Two uses make a three-phase fight: opening, the 60% fracture, the 25% fracture."
+   },
+   "matrix": {
+    "pattern": "ind-hex-fracture",
+    "trigger": "ind-fracture-peak"
+   },
+   "sim": {
+    "dur": 13.0,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      13.0,
+      0,
+      0
+     ]
+    ],
+    "tele": [],
+    "emit": [
+     {
+      "t": 0.3,
+      "prim": "sector",
+      "ang": 0,
+      "half": 22.5,
+      "len": 300,
+      "tele": 2.5,
+      "active": 0.6
+     },
+     {
+      "t": 0.3,
+      "prim": "sector",
+      "ang": 90,
+      "half": 22.5,
+      "len": 300,
+      "tele": 2.5,
+      "active": 0.6
+     },
+     {
+      "t": 0.3,
+      "prim": "sector",
+      "ang": 180,
+      "half": 22.5,
+      "len": 300,
+      "tele": 2.5,
+      "active": 0.6
+     },
+     {
+      "t": 0.3,
+      "prim": "sector",
+      "ang": 270,
+      "half": 22.5,
+      "len": 300,
+      "tele": 2.5,
+      "active": 0.6
+     },
+     {
+      "t": 3.4,
+      "prim": "sector",
+      "ang": 45,
+      "half": 22.5,
+      "len": 300,
+      "tele": 1.0,
+      "active": 0.6
+     },
+     {
+      "t": 3.4,
+      "prim": "sector",
+      "ang": 135,
+      "half": 22.5,
+      "len": 300,
+      "tele": 1.0,
+      "active": 0.6
+     },
+     {
+      "t": 3.4,
+      "prim": "sector",
+      "ang": 225,
+      "half": 22.5,
+      "len": 300,
+      "tele": 1.0,
+      "active": 0.6
+     },
+     {
+      "t": 3.4,
+      "prim": "sector",
+      "ang": 315,
+      "half": 22.5,
+      "len": 300,
+      "tele": 1.0,
+      "active": 0.6
+     },
+     {
+      "t": 5.0,
+      "prim": "sector",
+      "ang": 0,
+      "half": 22.5,
+      "len": 300,
+      "tele": 1.0,
+      "active": 0.6
+     },
+     {
+      "t": 5.0,
+      "prim": "sector",
+      "ang": 90,
+      "half": 22.5,
+      "len": 300,
+      "tele": 1.0,
+      "active": 0.6
+     },
+     {
+      "t": 5.0,
+      "prim": "sector",
+      "ang": 180,
+      "half": 22.5,
+      "len": 300,
+      "tele": 1.0,
+      "active": 0.6
+     },
+     {
+      "t": 5.0,
+      "prim": "sector",
+      "ang": 270,
+      "half": 22.5,
+      "len": 300,
+      "tele": 1.0,
+      "active": 0.6
+     },
+     {
+      "t": 6.6,
+      "prim": "sector",
+      "ang": 45,
+      "half": 22.5,
+      "len": 300,
+      "tele": 1.0,
+      "active": 0.6
+     },
+     {
+      "t": 6.6,
+      "prim": "sector",
+      "ang": 135,
+      "half": 22.5,
+      "len": 300,
+      "tele": 1.0,
+      "active": 0.6
+     },
+     {
+      "t": 6.6,
+      "prim": "sector",
+      "ang": 225,
+      "half": 22.5,
+      "len": 300,
+      "tele": 1.0,
+      "active": 0.6
+     },
+     {
+      "t": 6.6,
+      "prim": "sector",
+      "ang": 315,
+      "half": 22.5,
+      "len": 300,
+      "tele": 1.0,
+      "active": 0.6
+     },
+     {
+      "t": 8.2,
+      "prim": "annulus",
+      "r0": 120,
+      "r1": 330,
+      "tele": 1.2,
+      "active": 0.7
+     }
+    ],
+    "window": [
+     10.5,
+     11.9
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": 0,
+     "z": 34,
+     "r": 10
+    },
+    "path": [
+     [
+      0,
+      -54,
+      -84
+     ],
+     [
+      3.5,
+      -54,
+      -84
+     ],
+     [
+      3.6,
+      -48,
+      -90
+     ],
+     [
+      3.7,
+      -48,
+      -90
+     ],
+     [
+      3.95,
+      -33,
+      -90
+     ],
+     [
+      4.2,
+      -18,
+      -90
+     ],
+     [
+      5.1,
+      -18,
+      -90
+     ],
+     [
+      5.35,
+      -33,
+      -90
+     ],
+     [
+      5.6,
+      -48,
+      -90
+     ],
+     [
+      5.7,
+      -48,
+      -90
+     ],
+     [
+      5.8,
+      -54,
+      -84
+     ],
+     [
+      6.7,
+      -54,
+      -84
+     ],
+     [
+      6.8,
+      -48,
+      -90
+     ],
+     [
+      6.9,
+      -48,
+      -90
+     ],
+     [
+      7.15,
+      -33,
+      -90
+     ],
+     [
+      7.4,
+      -18,
+      -90
+     ],
+     [
+      13,
+      -18,
+      -90
+     ]
+    ]
+   }
+  }
+ ],
+ "kits": [
+  {
+   "title": "INDIVISIBLE",
+   "version": "I",
+   "slots": {
+    "core": [
+     "ind-1-m1",
+     "ind-1-m2"
+    ],
+    "unique": [
+     "ind-1-m3"
+    ],
+    "ultimate": [
+     "ind-1-m4"
+    ]
+   },
+   "difficultyAddons": {}
+  },
+  {
+   "title": "INDIVISIBLE",
+   "version": "II",
+   "slots": {
+    "core": [
+     "ind-2-m1",
+     "ind-2-m2"
+    ],
+    "unique": [
+     "ind-2-m3"
+    ],
+    "ultimate": [
+     "ind-2-m4"
+    ]
+   },
+   "difficultyAddons": {}
+  },
+  {
+   "title": "INDIVISIBLE",
+   "version": "III",
+   "slots": {
+    "core": [
+     "ind-3-m1",
+     "ind-3-m2"
+    ],
+    "unique": [
+     "ind-3-m3",
+     "ind-3-m4"
+    ],
+    "ultimate": [
+     "ind-3-m5"
+    ]
+   },
+   "difficultyAddons": {}
+  }
+ ],
+ "open": [
+  {
+   "q": "Does Consumption apply to the Indivisible? The mockups assume yes. The deadline timer would start after the field is empty.",
+   "options": [
+    "Yes, full Consumption at spawn, then the deadline starts (as shown)",
+    "Yes, but the Needle skips the drain and only the pull plays (shorter)",
+    "No: the Needle already absorbed the field; the Indivisible rises into an empty arena"
+   ]
+  },
+  {
+   "q": "Where are the intelligence band edges for I, II and III?",
+   "options": [
+    "Equal thirds of the tier ladder (as shown)",
+    "Wider middle: low 2 tiers, mid 3, high 2",
+    "Match the deadline tiers (10 s per tier): one version per 3 tiers"
+   ]
+  },
+  {
+   "q": "How should the arena wall close?",
+   "options": [
+    "Smooth, linear in the elapsed fraction of T",
+    "Stepped, one step per density notice (T/6)",
+    "Mixed by version: smooth I, two-beat II, stepped III (as shown)"
+   ]
+  },
+  {
+   "q": "Which rule fires each ultimate?",
+   "options": [
+    "Mixed (as shown): deadline fraction I, NVN charge II, HP threshold III",
+    "One rule for all: HP thresholds",
+    "One rule for all: deadline fractions (T/2 and 5T/6)"
+   ]
+  },
+  {
+   "q": "Which auras does each version carry besides Interdict?",
+   "options": [
+    "I none, II Anchor, III Anchor + Null (as shown)",
+    "All versions the same pack, difficulty adds auras",
+    "Chosen from the existing elite pool at random per run"
+   ]
+  },
+  {
+   "q": "All fail-result damage values are placeholders. Who sets them?",
+   "options": [
+    "Tyler sets them after the roster is approved",
+    "Use the existing Breaker/Crown/Weaver values as a base",
+    "Tune from a playtest once the moves are built"
+   ]
+  }
+ ]
+}
