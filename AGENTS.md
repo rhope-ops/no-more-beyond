@@ -82,7 +82,8 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 - Deploy = republish the game artifact; only Claude can (`.claude/skills/deploy/SKILL.md`).
 
 ## Current task
-**2026-11-08 (Claude Code):** v59 deployed (artifact version 27): NVN drop on every ordinary kill (D29), start 0 NVN (T51), DRN OVR fix (T50). Tyler answered 41 questions (design.md "[APPROVED — Tyler, Nov 7]" lines; master-plan T50–T53).
-Waiting on Tyler: v59 playtest (T33/T38: D28 HP 1.76, NAM ≈ 150 kills early); D43 per-node feedback on Node Previewer v7 (94 PLACEHOLDER nodes), which blocks T30 (T30a on `cc/t30a-field-data` must be rebuilt on the approved nodes; T30a + T30b deploy together).
-Next ready: T07 (CLAUDE: merge main into `gpt/T07-atlas-mipmaps`, checks + bench pairs, merge if PASS); then WORKER rows T40 (SLC arrival), T42 (CLR), T43 (BMR fan), T44 (SWP counters), T45 (aim controls), one worker at a time.
-Flag: D26f ×1.0 puts the first capstone at ~6 runs vs the D27 target 8–12; settle at the T30a rebuild.
+**2026-11-08 (Claude Code, branch `claude/epic-euler-ikjral`): Westerlund 1 backdrop for the Node Previewer.** Setup and render-path report done; waiting on Tyler's go-ahead after the size estimate.
+Plan: replace `SKY_FS`/`buildSky`/`drawSky` in `previews/node-previewer.html` (WebGL bake once per size, Canvas2D per frame); one `SKY` config object; L0–L6 per Tyler's brief; tiers new (previewer has none); off-toggle; rebuild `node-field.html` with `tools/node_field.py`.
+New tool: `tools/sky_check.py` (red-hue sample vs `GAME.palette.danger`, arena contrast ≥3:1, bake/frame ms, seed digest, screenshots 1280×720/1920×1080/2560×1440).
+Code goes to one `nmb-worker` (worktree, `cc/wd1-sky`); Claude reviews. No deploy until Tyler's playtest.
+Previous Current task (v59–v61, T07 next, D43 wait) is in `docs/handoff-history.md`.
