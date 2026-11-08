@@ -403,7 +403,8 @@ const hv={level:1,xp:0,need:10,elapsed:0,time:0,aimX:1,aimY:0};
 const HUD_ENV={
  get p(){return hp},get state(){return 'play'},get level(){return hv.level},get xp(){return hv.xp},get need(){return hv.need},get elapsed(){return hv.elapsed},get time(){return hv.time},
  liveOVR:hOVR,liveWorldSpeed:()=>hOVR.active?.25:1,get NVN(){return{capacity:hp.nvnCap||100}},drop:0,pickupNoticeUntil:0,pickupNotice:'',kills:0,
- roundElapsed:()=>30,neonUI:()=>1,mouse:{x:0,y:0},mouseWorld:()=>({x:hv.aimX,y:hv.aimY}),
+ roundElapsed:()=>30,neonUI:()=>1,cameraZoom:1, // the previewer scales player and ring together
+mouse:{x:0,y:0},mouseWorld:()=>({x:hv.aimX,y:hv.aimY}),
  hasWeapon:k=>!!weaponCost(k)||k==='SLC',nvnUsable:k=>hp.nvn+1e-8>=weaponCost(k),nvnCost:k=>weaponCost(k),
  sfx:()=>null,get innerWidth(){return HUD_W},get innerHeight(){return HUD_H},get devicePixelRatio(){return hudDPR},
  requestAnimationFrame:f=>{hudFrame=f;return 1},
