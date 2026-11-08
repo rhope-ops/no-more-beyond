@@ -65,20 +65,11 @@
       "approvedForGameRelease": false
     },
     {
-      "id": "accretion",
-      "title": "Accretion",
-      "author": "Claude",
-      "role": "run",
-      "draft": "accretion.claude-r1.json",
-      "listeningStatus": "audition",
-      "approvedForGameRelease": false
-    },
-    {
       "id": "magnetar",
       "title": "Magnetar",
       "author": "Claude",
       "role": "run",
-      "draft": "magnetar.claude-r1.json",
+      "draft": "magnetar.claude-r2.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -87,7 +78,7 @@
       "title": "Roche Limit",
       "author": "Claude",
       "role": "run",
-      "draft": "roche-limit.claude-r1.json",
+      "draft": "roche-limit.claude-r2.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -96,7 +87,7 @@
       "title": "Parallax",
       "author": "Claude",
       "role": "run",
-      "draft": "parallax.claude-r1.json",
+      "draft": "parallax.claude-r2.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -105,7 +96,7 @@
       "title": "Penumbra",
       "author": "Claude",
       "role": "run",
-      "draft": "penumbra.claude-r1.json",
+      "draft": "penumbra.claude-r2.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -114,7 +105,7 @@
       "title": "Barycenter",
       "author": "Claude",
       "role": "run",
-      "draft": "barycenter.claude-r1.json",
+      "draft": "barycenter.claude-r2.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -123,7 +114,7 @@
       "title": "Quasar",
       "author": "Claude",
       "role": "run",
-      "draft": "quasar.claude-r1.json",
+      "draft": "quasar.claude-r2.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -132,7 +123,7 @@
       "title": "Syzygy",
       "author": "Claude",
       "role": "run",
-      "draft": "syzygy.claude-r1.json",
+      "draft": "syzygy.claude-r2.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -141,16 +132,7 @@
       "title": "Ergosphere",
       "author": "Claude",
       "role": "run",
-      "draft": "ergosphere.claude-r1.json",
-      "listeningStatus": "audition",
-      "approvedForGameRelease": false
-    },
-    {
-      "id": "lightcone",
-      "title": "Lightcone",
-      "author": "Claude",
-      "role": "run",
-      "draft": "lightcone.claude-r1.json",
+      "draft": "ergosphere.claude-r2.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },

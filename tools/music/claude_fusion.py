@@ -17,7 +17,7 @@ Lessons from Tyler's notes that shape every track here:
 Structure: 64 bars = eight 8-bar sections (groove, call, drop, drop, break, rise, lift, climax are the usual roles).
 Layers (max 16) react to the same game signals as the other run tracks (claude_runs.run_rules).
 
-  python3 tools/music/claude_tracks.py accretion --revision claude-r1
+  python3 tools/music/claude_tracks.py magnetar --revision claude-r2   (name@r1 keys rebuild kept first drafts)
 """
 import numpy as np
 import claude_synth as S
@@ -32,24 +32,6 @@ RNG = np.random.default_rng
 # ============================================================ instruments (new for this batch)
 def _st(fn, n):
     return np.stack([fn(0), fn(1)]).astype(np.float32)
-
-
-def hoover(m, dur, v=1.0, seed=0):
-    """Rave hoover stab/lead: detuned saws plus a sub-octave saw, scooping up into pitch, chorused. (2, n)."""
-    n = int((dur + 0.25) * SR)
-    t = np.arange(n) / SR
-    rng = RNG(seed)
-    f = S.hz(m) * 2 ** ((-4.0 * np.exp(-t / 0.035) - 0.6 * np.clip((t - dur) / 0.2, 0, 1)) / 12)
-
-    def ch(c):
-        acc = np.zeros(n, np.float32)
-        for k, cents in enumerate((-22, -9, 4, 17, 29) if c else (-27, -14, -3, 11, 24)):
-            acc += S.saw_osc(f * 2 ** (cents / 1200), rng.random())
-        acc += 0.6 * S.saw_osc(f * 0.5, rng.random())
-        cut = 1300 + 4200 * np.exp(-t / 0.18)
-        return S.lp(acc / 4, cut, 1.3)
-    x = _st(ch, n) * S.adsr(n, 0.004, 0.25, 0.75, 0.15, gate=dur)
-    return S.sat(x * v * 1.3, 1.8)
 
 
 def growl(m, dur, rate=4.0, v=1.0, seed=0, vowel_lo=450, vowel_hi=1500):
@@ -227,13 +209,13 @@ def strings(m, dur, v=1.0, seed=0, attack=0.02, bright=1.0):
     return (out * S.adsr(n, attack, 0.15, 0.8, 0.25, gate=dur) * v / 2).astype(np.float32)
 
 
-def darksaw(m, dur, v=1.0, seed=0, glide_from=None):
+def darksaw(m, dur, v=1.0, seed=0, glide_from=None, cut=900, env=3800):
     """Distorted mono saw lead (darksynth): two saws an octave apart, filter env, hard drive, short slap delay. (2, n)."""
     n = int((dur + 0.2) * SR)
     t = np.arange(n) / SR
     o = S.mono_saw(m, n / SR, seed=seed, sub=0.0, glide_from=glide_from, glide=0.04, unison=3, detune=0.12)
     o = o + 0.5 * S.mono_saw(m - 12, n / SR, seed=seed + 5, unison=1)
-    x = S.sat(S.lp(o, 900 + 3800 * np.exp(-t / 0.2), 1.4) * S.adsr(n, 0.003, 0.2, 0.8, 0.1, gate=dur), 3.0) * v * 0.8
+    x = S.sat(S.lp(o, cut + env * np.exp(-t / 0.2), 1.4) * S.adsr(n, 0.003, 0.2, 0.8, 0.1, gate=dur), 3.0) * v * 0.8
     return np.stack([x, np.roll(x, int(0.011 * SR))]).astype(np.float32)
 
 
@@ -518,13 +500,12 @@ def fusion_track(spec):
                         S.place(b, T.bass_note(song, r + oc, 0.22, 0.85 if st % 2 else 0.7, st, 650, 2200, 2.2), song.s(base + st / 4))
         return T.finish(song, b, 1) * duck_hard[: song.loop_n]
 
-    pal = spec['chords']
-
     def v_chords(_):
         b = song.buf(2)
         for i, ch in enumerate(chs):
             md = modes[ch['sec']]
             notes = ch['notes']
+            pal = spec.get('chords_by_kind', {}).get(ch['kind'], spec['chords'])
             if pal == 'stab':  # off-beat 8th stabs in drops, held chord elsewhere
                 if md in ('dnb', 'roll'):
                     for st in spec.get('stab_steps', (2, 6, 10, 14, 18, 22, 26, 30)):
@@ -589,10 +570,8 @@ def fusion_track(spec):
 
     lead_name = spec['lead']
 
-    def lead_voice(s, m, d, v, seed):
+    def lead_voice(s, m, d, v, seed, h=None):
         dur = d * B
-        if lead_name == 'hoover':
-            return hoover(m, dur, v, seed)
         if lead_name == 'vox':
             return vox(m, dur, v, seed, ('ah', 'eh', 'oh', 'ah')[seed % 4])
         if lead_name == 'vocoder':
@@ -603,13 +582,15 @@ def fusion_track(spec):
         if lead_name == 'pluck':
             return trance_pluck(m, dur, v, seed)
         if lead_name == 'darksaw':
-            return darksaw(m, dur, v, seed)
+            return darksaw(m, dur, v, seed, cut=spec.get('lead_cut', 900))
+        if lead_name == 'saw':  # supersaw lead (Perihelion's voice), darker filter
+            return T.lead_note(s, m, d, v, seed, spec.get('bright', 0.7))
         if lead_name == 'brass':
             return synth_brass(m, dur, v, seed)
         if lead_name == 'choir':  # theme sung by the full choir: melody, a third below, and the men an octave down
             con, vw = syllable(spec['syllables'][seed % len(spec['syllables'])])
             top, a = singers(m, dur, vw, seed, 6, 0.06, 0.5, con)
-            mid, _ = singers(spec['third'](m), dur, vw, seed + 500, 5, 0.06, 0.5, con)
+            mid, _ = singers(h if h is not None else spec['third'](m), dur, vw, seed + 500, 5, 0.06, 0.5, con)
             low, _ = singers(m - 12 if m - 12 >= 50 else m - 12, dur, vw, seed + 900, 6, 0.06, 0.5, con)
             n = max(top.shape[1], mid.shape[1], low.shape[1])
             out = np.zeros((2, n), np.float32)
@@ -617,6 +598,9 @@ def fusion_track(spec):
                 out[:, : x.shape[1]] += x * g
             return out * v * 0.8, a
         raise ValueError(lead_name)
+
+    def chord_at(t):
+        return next(c for c in chs if c['beat'] <= t + 1e-6 < c['beat'] + c['len'])
 
     def theme_ev(version):
         ev = []
@@ -628,10 +612,10 @@ def fusion_track(spec):
                 if version == 'vary' and c in (1, 3):
                     cells = anticipate(cells)
                 up = 12 if version == 'soar' and c in (1, 3) and sec == spec['theme_sections'][-1] and lead_name != 'choir' else 0
-                ev += cells_to_events(cells, sec * 32 + c * 8, up=up)
+                ev += cells_to_events(cells, sec * 32 + c * 8, up=up + spec.get('theme_shift', 0))
                 if version == 'soar' and sec in spec['theme_sections'][-2:] and lead_name != 'choir':
                     pcs = {n % 12 for n in spec['harm'][kind][c][1]} | set(spec.get('scale_pcs', {}).get(kind, []))
-                    ev += [(t, third_below(m, pcs), d, v * 0.5) for t, m, d, v in cells_to_events(cells, sec * 32 + c * 8, up=up)]
+                    ev += [(t, third_below(m, pcs), d, v * 0.5) for t, m, d, v in cells_to_events(cells, sec * 32 + c * 8, up=up + spec.get('theme_shift', 0))]
         return ev
 
     def v_lead(version):
@@ -640,9 +624,14 @@ def fusion_track(spec):
             b = song.buf(2)
             ev = theme_ev(version)
             for i, (t, m, d, v) in enumerate(ev):
-                x, a = lead_voice(song, m, d, v, i)
+                h = chord_third(m, chord_at(t)['notes']) if spec.get('chord_thirds') else None
+                x, a = lead_voice(song, m, d, v, i, h)
                 S.place(b, x, song.s(t) - a)
-            if version == 'soar':  # a high descant pedal on each cell's first note in the last two theme sections
+            if spec.get('descant'):  # sopranos above the theme: chord tones, a half bar each, resting when the theme is too high
+                for j, (t, m, d) in enumerate(descant_events(theme_ev('base'), chord_at, spec['theme_sections'])):
+                    x, a = singers(m, d * B * 0.97, 'oo', 9000 + j, 5, 0.18, 0.6, '', 1.0)
+                    S.place(b, x * spec.get('descant_gain', 0.5), song.s(t) - a)
+            if version == 'soar' and not spec.get('descant'):  # a high descant pedal on each cell's first note in the last two theme sections
                 for sec in spec['theme_sections'][-2:]:
                     for c in range(4):
                         cells = spec['theme'](plan[sec], c, 'base') or []
@@ -671,6 +660,43 @@ def fusion_track(spec):
             return S.reverb(b, 0.3, 2.5, 5000)[:, : song.loop_n] * D ** 0.6
         b = line(song, ev, lambda s, m, d, v, seed: S.sat(darksaw(m, d * B, v, seed) * 1.2, 2.2))
         return S.reverb(b, 0.2, 1.8, 7000)[:, : song.loop_n] * D ** 0.7
+
+    def v_counter(_):  # a second line: moves while the theme holds, holds while it moves, an octave or more away
+        ev = []
+        for sec, kind in enumerate(plan):
+            if sec in spec.get('counter_sections', spec['theme_sections']):
+                for c in range(4):
+                    ev += cells_to_events(spec['counter'](kind, c) or [], sec * 32 + c * 8, vel=0.9)
+        cv = spec.get('counter_voice', 'cello')
+        b = song.buf(2)
+        for i, (t, m, d, v) in enumerate(ev):
+            if cv == 'cello':
+                x = S.stereo(S.cello(m, d * B, i, 0.9, 0.06) + 0.35 * S.cello(m - 12, d * B, i + 300, 0.7, 0.08), 0.15 * (-1) ** i)
+            elif cv == 'brass':
+                x = S.brass_section(m, d * B, i, 4, 1.1, 0.03, 1.3)
+            else:
+                x = darksaw(m, d * B, v, i, cut=spec.get('counter_cut', 700), env=2400)
+            S.place(b, x * v, song.s(t))
+        return T.finish(song, b, 2, lambda x: S.reverb(x, spec.get('counter_room', 0.35), 3.0, 5000)) * D ** 0.5
+
+    def v_answer(_):  # call and response: a short figure in the gaps the theme leaves
+        ev = []
+        for sec, kind in enumerate(plan):
+            hooked = sec in spec['theme_sections']
+            for c in range(4):
+                ch = chs[sec * 4 + c]
+                ev += cells_to_events(spec['answer'](kind, c, ch['notes'], hooked) or [], sec * 32 + c * 8, vel=0.85)
+        av = spec.get('answer_voice', 'fm')
+        b = song.buf(2)
+        for i, (t, m, d, v) in enumerate(ev):
+            if av == 'fm':
+                x = S.stereo(_fm_pluck(m, d * B + 0.25, v, i), 0.35 * (-1) ** i)
+            elif av == 'darksaw':
+                x = darksaw(m, d * B, v, i, cut=1100, env=3000)
+            else:
+                x = S.stereo(T.pluck(song, m, d, v, i, 0.4), 0.3 * (-1) ** i)
+            S.place(b, x, song.s(t))
+        return T.finish(song, b, 2, lambda x: S.reverb(S.delay(x, B, 0.75, 0.35, 0.25), 0.3, 2.6, 6000)) * D ** 0.5
 
     def v_tension(_):  # low-health layer: the dominant pulsing in 8ths under a slowly widening semitone cluster
         b = song.buf(2)
@@ -729,7 +755,7 @@ def fusion_track(spec):
     RR = run_rules()
 
     def L(*a, gainDb=0.0, **k):  # -0.5 dB on every layer, with the drum cuts below: peak ~0.8 at Perihelion's loudness
-        song.layer(*a, gainDb=gainDb - 0.5, **k)
+        song.layer(*a, gainDb=gainDb - 0.5 + spec.get('trim', 0.0), **k)
     quiet = dict(pause=0, cards=0)
     L('kick', 'Kick', 'Two-step kick in the drops, half-time elsewhere', 1, RR['pulse'], [('base', 0, 1, v_kick)], gainDb=-1.0)
     L('snare', 'Snare', 'Drum-and-bass backbeat (2 and 4), half-time on 3; snare-roll builds and fills into drops', 2, RR['pulse'], [('base', 0, 1, v_snare)], gainDb=-5.5)
@@ -746,7 +772,15 @@ def fusion_track(spec):
       RR['hook'], [('base', 0, 1, v_lead), ('vary', 120, 1, v_lead), ('soar', 420, 1, v_lead)], gainDb=spec.get('lead_gain', -6))
     if spec.get('voice'):
         L('voice', spec.get('voice_label', 'Voices'), spec.get('voice_role', 'Choir'), 2, spec.get('voice_rules', RR['answer']), [('base', 0, 1, v_voice)], gainDb=spec.get('voice_gain', -6), smoothing=.4)
-    L('heavy', 'Heavy', 'The theme an octave down, driven; kill bursts and high health', 2, RR['heavy'], [('base', 0, 1, v_heavy)], gainDb=-9, smoothing=.18)
+    if spec.get('counter'):
+        late = T.rules(((0, 0), (.3, 0), (.5, 1)), ((0, 0), (300, 0), (330, 1)), quiet)
+        L('counter', spec.get('counter_label', 'Counter-line'), spec.get('counter_role', 'Second line against the theme'), 2,
+          late if spec.get('counter_late') else RR['hook'], [('base', 0, 1, v_counter)], gainDb=spec.get('counter_gain', -10), smoothing=.3)
+    if spec.get('answer'):
+        L('answer', spec.get('answer_label', 'Answer'), spec.get('answer_role', 'Call and response in the gaps of the theme'), 2, RR['answer'], [('base', 0, 1, v_answer)],
+          gainDb=spec.get('answer_gain', -10), smoothing=.2)
+    if spec.get('heavy', 'saw'):
+        L('heavy', 'Heavy', 'The theme an octave down, driven; kill bursts and high health', 2, RR['heavy'], [('base', 0, 1, v_heavy)], gainDb=-9, smoothing=.18)
     L('tension', 'Tension', 'Dominant pulse and a widening semitone cluster; rises as health falls', 2, RR['tension'], [('base', 0, 1, v_tension)], gainDb=-9, smoothing=1.0)
     L('chrono', 'Chrono', 'Frozen chords sagging in pitch and spreading heartbeats while aiming in slowed time', 2, RR['chrono'], [('base', 0, 1, v_chrono)], gainDb=-10, smoothing=.25)
     L('ovr', 'Overdrive', 'Endless rising tone over a pumping low fifth during OVR', 2, RR['ovr'], [('base', 0, 1, v_ovr)], gainDb=-10, smoothing=.25)
@@ -755,6 +789,41 @@ def fusion_track(spec):
     song.hook_events = theme_ev
     song.answer_events = lambda v='base': []
     return song
+
+
+def chord_third(m, notes):
+    """Harmony note for the choir's middle part: the nearest chord tone 3-5 semitones below m (2 if nothing else)."""
+    pcs = {n % 12 for n in notes}
+    for k in (3, 4, 5, 2):
+        if (m - k) % 12 in pcs:
+            return m - k
+    return m - 12
+
+
+def descant_events(theme, chord_at, sections, top=86, step=2.0):
+    """Soprano descant above a theme: one chord tone per half bar, at least a minor third above every theme note
+    sounding then, at most `top`, nearest to the previous descant note; rests where no such tone exists. Repeats merge."""
+    out, prev = [], None
+    for sec in sections:
+        for k in range(16):
+            t0 = sec * 32 + k * step
+            sounding = [m for t, m, d, _ in theme if t < t0 + step and t + d > t0]
+            if not sounding:
+                prev = None
+                continue
+            lo = max(sounding) + 3
+            pcs = {n % 12 for n in chord_at(t0)['notes']}
+            cand = [m for m in range(lo, top + 1) if m % 12 in pcs]
+            if not cand:
+                prev = None
+                continue
+            m = min(cand, key=lambda x: abs(x - (prev if prev is not None else cand[0])))
+            if out and prev == m and abs(out[-1][0] + out[-1][2] - t0) < 1e-6:
+                out[-1] = (out[-1][0], m, out[-1][2] + step)
+            else:
+                out.append((t0, m, step))
+            prev = m
+    return out
 
 
 def anticipate(cells):
@@ -861,46 +930,6 @@ def sh(cells, k):
 
 
 # ============================================================ the ten tracks
-# ---------------------------------------------------------------- 1. Accretion (Pendulum)
-# 175 BPM, B minor. Matter spiralling into a black hole, heating as it falls. Hammering repeated-note riff on a
-# hoover, off-beat rave stabs, a talking growl bass in the drops; synthwave octave bass under the half-time sections.
-# The lift goes up a whole step (C# minor); the climax ends on F# so the loop falls back into B minor.
-AC_HARM = {
-    'home': [(35, [59, 62, 66]), (31, [59, 62, 67]), (38, [57, 62, 66]), (33, [57, 61, 64])],
-    'cad': [(35, [59, 62, 66]), (31, [59, 62, 67]), (38, [57, 62, 66]), (42, [58, 61, 66])],
-    'break': [(31, [59, 62, 66]), (40, [59, 64, 67]), (31, [59, 62, 66]), (42, [58, 61, 66])],
-    'lift': [(37, [61, 64, 68]), (33, [61, 64, 69]), (40, [59, 64, 68]), (35, [59, 63, 66])],
-}
-AC_THEME = [
-    [(0, 78, 2), (2, 78, 1), (3, 83, 3), (6, 81, 2), (8, 78, 2), (10, 76, 1), (11, 78, 3), (14, 74, 2), (16, 71, 2), (18, 74, 2), (20, 76, 4)],
-    [(0, 79, 2), (2, 79, 1), (3, 83, 3), (6, 81, 2), (8, 79, 2), (10, 78, 1), (11, 79, 3), (14, 76, 2), (16, 74, 2), (18, 76, 2), (20, 78, 2), (22, 79, 2), (24, 81, 6)],
-    [(0, 78, 2), (2, 78, 1), (3, 81, 3), (6, 78, 2), (8, 74, 2), (10, 73, 1), (11, 74, 3), (14, 69, 2), (16, 71, 2), (18, 73, 2), (20, 74, 4)],
-    [(0, 76, 2), (2, 76, 1), (3, 81, 3), (6, 79, 2), (8, 76, 2), (10, 73, 2), (12, 76, 2), (14, 78, 2), (16, 73, 2), (18, 74, 2), (20, 76, 2), (22, 73, 2), (24, 78, 6)],
-]
-
-
-def ac_theme(kind, c, version):
-    if kind in ('home', 'cad'):
-        cell = AC_THEME[c]
-        if kind == 'cad' and c == 3:  # over F#: the riff cadences through A# back to the tonic's fifth
-            cell = [(0, 78, 2), (2, 78, 1), (3, 82, 3), (6, 81, 2), (8, 78, 2), (10, 76, 2), (12, 73, 2), (14, 78, 2), (16, 82, 2), (18, 81, 2), (20, 78, 2), (22, 73, 2), (24, 78, 6)]
-        return cell
-    if kind == 'lift':
-        return sh(AC_THEME[c], 2)
-    return []
-
-
-def accretion():
-    return fusion_track(dict(
-        id='accretion', title='Accretion', bpm=175, plan=['home', 'home', 'home', 'cad', 'break', 'lift', 'lift', 'cad'], harm=AC_HARM,
-        drums=['half', 'half', 'dnb', 'roll', 'build', 'half', 'dnb', 'roll'], theme=ac_theme, theme_sections=[1, 2, 3, 5, 6, 7], heavy_sections={3, 6, 7},
-        lead='hoover', lead_label='Hoover riff', lead_role='Hammering repeated-note riff on a rave hoover', chords='stab', chords_label='Rave stabs', chords_role='Off-beat chord stabs in drops, synth brass in half-time',
-        bass=[('octave', 0), ('growl', 150), ('reese', 420)], growl_rate=1.0,
-        arp=[('up', [0, 1, 2, 3, 2, 1], 4, 12, 'pluck', 0), ('wide', [0, 2, 4, 1, 3, 5], 4, 12, 'pluck', 300)],
-        dom={'home': 42, 'cad': 42, 'break': 42, 'lift': 44}, scale_pcs={'home': [11, 1, 2, 4, 6, 7, 9], 'cad': [11, 1, 2, 4, 6, 7, 9, 10], 'lift': [1, 3, 4, 6, 8, 9, 11]},
-        kick=dict(punch=1.2, length=0.32, tone=52, click=1.0, drive=2.6)))
-
-
 # ---------------------------------------------------------------- 2. Magnetar (choir; "Away" technique)
 # 168 BPM, D minor with the Phrygian E-flat. A dead star's field tearing at everything; the choir is its voice.
 # Terror to triumph inside one loop: a chanted dread (Dm Eb Dm C), the theme sung by the full choir over rolling
@@ -930,137 +959,6 @@ def mg_theme(kind, c, version):
     return MG_THEME[c] if kind == 'fire' else MG_REBIRTH[c] if kind == 'rebirth' else []
 
 
-def magnetar():
-    pcs = {0, 2, 4, 5, 7, 9, 10, 1}
-    return fusion_track(dict(
-        id='magnetar', title='Magnetar', bpm=168, plan=['dread', 'dread', 'fire', 'fire', 'dread', 'rebirth', 'rebirth', 'fire'], harm=MG_HARM,
-        drums=['half', 'build', 'dnb', 'roll', 'half', 'build', 'dnb', 'roll'], theme=mg_theme, theme_sections=[2, 3, 5, 6, 7], heavy_sections={3, 6, 7},
-        lead='choir', lead_label='Choir theme', lead_role='The theme sung by the full choir (melody, a third below, men an octave down)',
-        syllables=['dah', 'mah', 'reh', 'oh', 'nah', 'teh', 'ah', 'kee'], third=third_in(pcs),
-        chords='organ', chords_label='Organ', chords_role='Pipe organ: principal in the half-time sections, full organ in the drops', chords_gain=-10,
-        bass=[('reese', 0), ('growl', 200), ('octave', 450)], tear=0.7, growl_rate=0.5,
-        arp=[('up', [0, 1, 2, 1], 4, 0, 'fm', 0), ('three', [0, 2, 1], 4, 12, 'fm', 300)], arp_gain=-15,
-        perc=lambda s, c, m: tom_rolls(s, c, m), perc_label='Rolling drums', perc_role='Tom rolls into each drop, taiko on drop downbeats, war-drum ostinato in half time', perc_gain=-6,
-        voice=lambda s, c, m, v: chant_layer(s, c, {0, 1, 4}, [(0, 2, 1.0), (3, 2, .7), (6, 2, .85), (8, 4, 1.0), (14, 2, .7)], ['dah', 'kah', 'mah', 'reh', 'oh']),
-        voice_label='Choir chant', voice_role='The choir chanting chord tones on syllables in the dread sections (no tune of its own)', voice_gain=-5,
-        heavy='organ', lead_gain=-3, dom={'dread': 45, 'fire': 45, 'rebirth': 45}, snare=(200, 6500),
-        kick=dict(punch=1.25, length=0.38, tone=48, click=0.8, drive=2.4)))
-
-
-# ---------------------------------------------------------------- 3. Roche Limit (Dimension / Matrix & Futurebound)
-# 175 BPM, E minor. A moon torn into a ring. Syncopated vocal-chop theme, a huge tearing reese in the drops,
-# side-chained pluck stabs; the "ring" section turns to the relative major (G D Em C) for the euphoric lift.
-RL_HARM = {
-    'home': [(40, [59, 64, 67]), (36, [60, 64, 67]), (45, [60, 64, 69]), (35, [59, 63, 66])],
-    'ring': [(43, [59, 62, 67]), (38, [57, 62, 66]), (40, [59, 64, 67]), (36, [60, 64, 67])],
-    'break': [(36, [60, 64, 67, 71]), (36, [60, 64, 67, 71]), (45, [60, 64, 69]), (35, [59, 63, 66])],
-}
-RL_THEME = [  # falls from the top in thirds and steps, then leaps back up (the moon breaking and the pieces flung out)
-    [(0, 83, 2), (2, 79, 2), (4, 78, 3), (7, 76, 3), (10, 79, 2), (12, 76, 2), (14, 71, 2), (16, 74, 6), (22, 76, 2), (24, 79, 4), (28, 78, 4)],
-    [(0, 84, 2), (2, 79, 2), (4, 76, 3), (7, 79, 3), (10, 81, 2), (12, 79, 2), (14, 76, 2), (16, 72, 6), (22, 76, 2), (24, 79, 8)],
-    [(0, 81, 2), (2, 76, 2), (4, 74, 3), (7, 72, 3), (10, 76, 2), (12, 72, 2), (14, 69, 2), (16, 71, 6), (22, 72, 2), (24, 76, 4), (28, 74, 4)],
-    [(0, 83, 2), (2, 78, 2), (4, 75, 3), (7, 78, 3), (10, 81, 2), (12, 78, 2), (14, 75, 2), (16, 71, 8), (24, 75, 2), (26, 78, 2), (28, 81, 4)],
-]
-RL_RING = [
-    [(0, 86, 2), (2, 83, 2), (4, 79, 3), (7, 81, 3), (10, 83, 2), (12, 79, 2), (14, 74, 2), (16, 76, 6), (22, 79, 2), (24, 83, 8)],
-    [(0, 86, 2), (2, 81, 2), (4, 78, 3), (7, 81, 3), (10, 85, 2), (12, 81, 2), (14, 78, 2), (16, 74, 6), (22, 78, 2), (24, 81, 8)],
-    [(0, 83, 2), (2, 79, 2), (4, 76, 3), (7, 79, 3), (10, 83, 2), (12, 79, 2), (14, 76, 2), (16, 71, 6), (22, 76, 2), (24, 79, 8)],
-    [(0, 84, 2), (2, 79, 2), (4, 76, 3), (7, 79, 3), (10, 84, 2), (12, 83, 2), (14, 79, 2), (16, 76, 4), (20, 78, 4), (24, 76, 8)],
-]
-
-
-def rl_theme(kind, c, version):
-    return RL_THEME[c] if kind == 'home' else RL_RING[c] if kind == 'ring' else []
-
-
-def roche_limit():
-    return fusion_track(dict(
-        id='roche-limit', title='Roche Limit', bpm=175, plan=['home', 'home', 'home', 'home', 'break', 'ring', 'ring', 'home'], harm=RL_HARM,
-        drums=['half', 'half', 'roll', 'roll', 'none', 'build', 'roll', 'dnb'], theme=rl_theme, theme_sections=[1, 2, 3, 5, 6, 7], heavy_sections={3, 6, 7},
-        lead='vox', lead_label='Vocal chops', lead_role='Syncopated theme on pitched vocal chops', chords='stab', stab_steps=(0, 3, 6, 10, 12, 16, 19, 22, 26, 28),
-        chords_label='Pluck stabs', chords_role='Side-chained chord stabs in the drops, held synth brass elsewhere',
-        bass=[('reese', 0), ('roll', 200), ('growl', 460)], tear=0.9, growl_rate=0.5, arp_in_break=True,
-        arp=[('up', [0, 1, 2, 3], 4, 12, 'pluck', 0), ('down', [3, 2, 1, 0, 2, 1], 4, 12, 'pluck', 320)],
-        voice=lambda s, c, m, v: held_choir(s, c, {4}, 'ah', 12), voice_label='Ring voices', voice_role='Held high voices in the breakdown only', voice_gain=-8,
-        dom={'home': 47, 'ring': 50, 'break': 47}, scale_pcs={'home': [4, 6, 7, 9, 11, 0, 2, 3], 'ring': [7, 9, 11, 0, 2, 4, 6]}))
-
-
-# ---------------------------------------------------------------- 4. Parallax (Ilan Bluestone)
-# 160 BPM breakbeat trance, B-flat minor. The same stars seen from two places: a 3-against-4 pluck sequence drifts
-# against the beat; the theme is a long, emotional line on a trance pluck lead. Bbm Db Ab Gb; the lift is
-# Ebm Gb Db F and ends on F so the loop returns to B-flat minor.
-PX_HARM = {
-    'home': [(46, [58, 61, 65]), (37, [56, 61, 65]), (44, [56, 60, 63]), (42, [58, 61, 66])],
-    'lift': [(39, [58, 63, 66]), (42, [58, 61, 66]), (37, [56, 61, 65]), (41, [57, 60, 65])],
-}
-PX_THEME = [
-    [(0, 77, 6), (6, 75, 2), (8, 73, 4), (12, 70, 4), (16, 72, 6), (22, 73, 2), (24, 75, 8)],
-    [(0, 77, 6), (6, 80, 2), (8, 77, 4), (12, 75, 4), (16, 73, 6), (22, 75, 2), (24, 77, 8)],
-    [(0, 75, 6), (6, 72, 2), (8, 75, 4), (12, 80, 4), (16, 78, 6), (22, 77, 2), (24, 75, 8)],
-    [(0, 73, 6), (6, 75, 2), (8, 77, 4), (12, 78, 4), (16, 77, 8), (24, 75, 4), (28, 73, 4)],
-]
-PX_LIFT = [
-    [(0, 78, 6), (6, 75, 2), (8, 73, 4), (12, 70, 4), (16, 75, 6), (22, 78, 2), (24, 82, 8)],
-    [(0, 78, 6), (6, 82, 2), (8, 78, 4), (12, 77, 4), (16, 73, 6), (22, 75, 2), (24, 78, 8)],
-    [(0, 77, 6), (6, 73, 2), (8, 77, 4), (12, 80, 4), (16, 82, 6), (22, 80, 2), (24, 77, 8)],
-    [(0, 81, 6), (6, 79, 2), (8, 77, 4), (12, 72, 4), (16, 77, 8), (24, 79, 4), (28, 81, 4)],
-]
-
-
-def px_theme(kind, c, version):
-    return PX_THEME[c] if kind == 'home' else PX_LIFT[c] if kind == 'lift' else []
-
-
-def parallax():
-    return fusion_track(dict(
-        id='parallax', title='Parallax', bpm=160, plan=['home', 'home', 'home', 'home', 'lift', 'lift', 'home', 'lift'], harm=PX_HARM,
-        drums=['half', 'roll', 'dnb', 'roll', 'none', 'build', 'roll', 'dnb'], theme=px_theme, theme_sections=[1, 2, 3, 5, 6, 7], heavy_sections={6, 7},
-        lead='pluck', lead_label='Trance lead', lead_role='Long emotional line on a trance pluck lead', lead_delay=0.75, chords='gate',
-        chords_label='Gated chords', chords_role='Trance-gated chords with a 3-step accent', arp_in_break=True,
-        bass=[('roll', 0), ('reese', 240), ('octave', 480)],
-        arp=[('three', [0, 1, 2], 4, 12, 'pluck', 0), ('five', [0, 2, 1, 3, 2], 4, 12, 'pluck', 300)], arp_gain=-11, arp_delay=1.0,
-        dom={'home': 41, 'lift': 41}, scale_pcs={'home': [10, 0, 1, 3, 5, 6, 8], 'lift': [3, 5, 6, 8, 10, 11, 1, 9]},
-        kick=dict(punch=1.1, length=0.38, tone=49, click=0.8, drive=2.2)))
-
-
-# ---------------------------------------------------------------- 5. Penumbra (Royksopp)
-# 168 BPM, F-sharp minor with the Dorian major fourth (B). Half-time synthwave drums with a gated snare room, a
-# drum-and-bass break underneath in the drops. A robot voice (vocoder) sings the theme; a squelching analog sequence
-# and a dark brass pad. F#m A E B; the lift (D E F#m C#) ends on C# into F-sharp minor.
-PN_HARM = {
-    'home': [(42, [57, 61, 66]), (45, [57, 61, 64]), (40, [56, 59, 64]), (47, [59, 63, 66])],
-    'lift': [(38, [57, 62, 66]), (40, [56, 59, 64]), (42, [57, 61, 66]), (37, [56, 61, 65])],
-}
-PN_THEME = [
-    [(0, 73, 4), (4, 73, 2), (6, 76, 2), (8, 78, 4), (12, 76, 2), (14, 73, 2), (16, 71, 8), (24, 69, 4), (28, 71, 4)],
-    [(0, 73, 4), (4, 73, 2), (6, 76, 2), (8, 81, 4), (12, 80, 2), (14, 76, 2), (16, 78, 8), (24, 76, 8)],
-    [(0, 71, 4), (4, 71, 2), (6, 76, 2), (8, 80, 4), (12, 78, 2), (14, 76, 2), (16, 75, 8), (24, 76, 8)],
-    [(0, 75, 4), (4, 75, 2), (6, 78, 2), (8, 83, 4), (12, 81, 2), (14, 78, 2), (16, 78, 4), (20, 76, 4), (24, 73, 8)],
-]
-PN_LIFT = [
-    [(0, 74, 4), (4, 74, 2), (6, 78, 2), (8, 81, 4), (12, 78, 2), (14, 74, 2), (16, 76, 8), (24, 78, 8)],
-    [(0, 76, 4), (4, 76, 2), (6, 80, 2), (8, 83, 4), (12, 80, 2), (14, 76, 2), (16, 78, 8), (24, 80, 8)],
-    [(0, 78, 4), (4, 78, 2), (6, 81, 2), (8, 85, 4), (12, 83, 2), (14, 81, 2), (16, 80, 8), (24, 78, 8)],
-    [(0, 77, 4), (4, 77, 2), (6, 80, 2), (8, 85, 4), (12, 83, 2), (14, 80, 2), (16, 77, 4), (20, 75, 4), (24, 73, 8)],
-]
-
-
-def pn_theme(kind, c, version):
-    return PN_THEME[c] if kind == 'home' else PN_LIFT[c] if kind == 'lift' else []
-
-
-def penumbra():
-    return fusion_track(dict(
-        id='penumbra', title='Penumbra', bpm=168, plan=['home', 'home', 'home', 'home', 'lift', 'lift', 'home', 'lift'], harm=PN_HARM,
-        drums=['half', 'half', 'roll', 'roll', 'half', 'build', 'dnb', 'roll'], theme=pn_theme, theme_sections=[1, 2, 3, 4, 6, 7], heavy_sections={6, 7},
-        lead='vocoder', lead_label='Robot voice', lead_role='The theme sung by a vocoder voice', chords='brass', pad_cut=1300,
-        chords_label='Dark brass', chords_role='Synthwave poly brass with a slow filter swell', snare_room=0.45, snare=(190, 5200),
-        bass=[('octave', 0), ('reese', 200), ('growl', 460)], growl_rate=0.5,
-        arp=[('squelch', [0, 1, 2, 1, 0, 2, 3, 2], 4, 0, 'squelch', 0), ('squelch2', [0, 2, 1, 3], 4, 12, 'squelch', 300)], arp_gain=-12,
-        dom={'home': 49, 'lift': 49}, scale_pcs={'home': [6, 8, 9, 11, 1, 3, 4], 'lift': [6, 8, 9, 11, 1, 2, 4, 5]},
-        kick=dict(punch=1.3, length=0.45, tone=46, click=0.6, drive=2.2)))
-
-
 # ---------------------------------------------------------------- 6. Barycenter (Koven / Maduk)
 # 175 BPM liquid drum and bass, F minor. Two bodies orbiting a point neither occupies. Rolled piano chords, rolling
 # liquid bass, bright Koven-style stabs in the drops; the theme is a gliding liquid lead. Fm Eb Db C (the descent
@@ -1087,25 +985,26 @@ def bc_theme(kind, c, version):
     return BC_THEME[c] if kind == 'home' else BC_LIFT[c] if kind == 'lift' else []
 
 
-def barycenter():
-    return fusion_track(dict(
+def barycenter(**over):
+    return fusion_track({**dict(
         id='barycenter', title='Barycenter', bpm=175, plan=['home', 'home', 'home', 'home', 'home', 'lift', 'lift', 'home'], harm=BC_HARM,
         drums=['half', 'roll', 'dnb', 'roll', 'none', 'build', 'roll', 'dnb'], theme=bc_theme, theme_sections=[1, 2, 3, 5, 6, 7], heavy_sections={6, 7},
         lead='liquid', lead_label='Liquid lead', lead_role='Gliding liquid lead', chords='piano', chords_label='Piano', chords_role='Rolled piano chords and off-beat upper notes over a soft pad',
         chords_gain=-8, bass=[('roll', 0), ('reese', 200), ('growl', 480)], growl_rate=0.5, arp_in_break=True,
         arp=[('up', [0, 1, 2, 3, 2, 1, 0, 3], 4, 12, 'fm', 0), ('wide', [0, 3, 1, 2], 4, 24, 'fm', 300)],
         voice=lambda s, c, m, v: _stab_layer(s, c, m), voice_label='Stabs', voice_role='Bright side-chained chord stabs in the drops', voice_rules=run_rules()['drive'], voice_gain=-11,
-        dom={'home': 48, 'lift': 48}, scale_pcs={'home': [5, 7, 8, 10, 0, 1, 3, 4], 'lift': [8, 10, 0, 1, 3, 5, 7, 4]}))
+        dom={'home': 48, 'lift': 48}, scale_pcs={'home': [5, 7, 8, 10, 0, 1, 3, 4], 'lift': [8, 10, 0, 1, 3, 5, 7, 4]}), **over})
 
 
-def _stab_layer(song, chs, modes):
+def _stab_layer(song, chs, modes, dark=()):
     b = song.buf(2)
     for i, ch in enumerate(chs):
         if modes[ch['sec']] not in ('dnb', 'roll'):
             continue
         for st in (0, 3, 6, 10, 14, 16, 19, 22, 26, 30):
             if st < ch['len'] * 4:
-                S.place(b, stab_chord([m + 12 for m in ch['notes'][1:]], 0.14, 0.9 if st % 16 == 0 else 0.7, i * 3 + st, 7000), song.s(ch['beat'] + st / 4))
+                lift = 0 if ch['kind'] in dark else 12
+                S.place(b, stab_chord([m + lift for m in ch['notes'][1:]], 0.14, 0.9 if st % 16 == 0 else 0.7, i * 3 + st, 3200 if ch['kind'] in dark else 7000), song.s(ch['beat'] + st / 4))
     return T.finish(song, b, 2, lambda x: S.reverb(S.delay(x, song.beat, 0.75, 0.3, 0.2), 0.25, 2.2, 7000))
 
 
@@ -1147,8 +1046,8 @@ def _brass_hits(song, chs, modes):
     return T.finish(song, b, 2, lambda x: S.reverb(x, 0.3, 2.0, 5000))
 
 
-def quasar():
-    return fusion_track(dict(
+def quasar(**over):
+    return fusion_track({**dict(
         id='quasar', title='Quasar', bpm=160, plan=['home', 'home', 'home', 'phry', 'surge', 'surge', 'phry', 'home'], harm=QS_HARM,
         drums=['half', 'roll', 'dnb', 'roll', 'build', 'roll', 'dnb', 'roll'], theme=qs_theme, theme_sections=[1, 2, 3, 5, 6, 7], heavy_sections={3, 6, 7},
         lead='darksaw', lead_label='Saw riff', lead_role='Distorted saw riff', chords='brass', pad_cut=1100, chords_label='Dark pad', chords_role='Low synth brass bed',
@@ -1156,7 +1055,7 @@ def quasar():
         arp=[('up', [0, 1, 2, 3, 2, 1], 4, 12, 'squelch', 0), ('climb', [0, 1, 2, 3, 4, 5, 4, 3], 4, 12, 'squelch', 300)], arp_gain=-14,
         voice=lambda s, c, m, v: _brass_hits(s, c, m), voice_label='Brass hits', voice_role='Brass stabs on the accents in the drops', voice_rules=run_rules()['drive'], voice_gain=-10,
         dom={'home': 50, 'phry': 50, 'surge': 43}, scale_pcs={'home': [7, 9, 10, 0, 2, 3, 5, 6], 'phry': [7, 8, 10, 0, 2, 3, 5, 6], 'surge': [0, 2, 3, 5, 7, 8, 10, 11]},
-        kick=dict(punch=1.3, length=0.42, tone=47, click=0.9, drive=3.0)))
+        kick=dict(punch=1.3, length=0.42, tone=47, click=0.9, drive=3.0)), **over})
 
 
 # ---------------------------------------------------------------- 8. Syzygy (Hans Zimmer x drum and bass)
@@ -1185,8 +1084,8 @@ def sz_theme(kind, c, version):
     return SZ_THEME[c] if kind == 'home' else SZ_RISE[c] if kind == 'rise' else []
 
 
-def syzygy():
-    return fusion_track(dict(
+def syzygy(**over):
+    return fusion_track({**dict(
         id='syzygy', title='Syzygy', bpm=168, plan=['home', 'home', 'home', 'home', 'rise', 'rise', 'home', 'home'], harm=SZ_HARM,
         drums=['half', 'half', 'dnb', 'roll', 'half', 'build', 'dnb', 'roll'], theme=sz_theme, theme_sections=[1, 2, 3, 4, 5, 6, 7], heavy_sections={3, 6, 7},
         lead='brass', lead_label='Synth brass theme', lead_role='Four-note theme held long on CS-80-style synth brass', chords='strings', chords_gain=-7,
@@ -1195,7 +1094,7 @@ def syzygy():
         arp=[('up', [0, 1, 2, 1], 4, 12, 'fm', 0), ('three', [0, 2, 1], 4, 24, 'fm', 300)], arp_gain=-15,
         perc=lambda s, c, m: _taiko_hits(s, c, m), perc_label='Taiko', perc_role='Taiko on every bar, doubled into the drops', perc_gain=-7,
         heavy='brass', low=31, dom={'home': 43, 'rise': 43}, scale_pcs={'home': [0, 2, 3, 5, 7, 8, 10, 11], 'rise': [8, 10, 0, 1, 3, 5, 7, 2, 11]},
-        kick=dict(punch=1.25, length=0.4, tone=46, click=0.7, drive=2.4)))
+        kick=dict(punch=1.25, length=0.4, tone=46, click=0.7, drive=2.4)), **over})
 
 
 def _taiko_hits(song, chs, modes):
@@ -1245,9 +1144,9 @@ def eg_theme(kind, c, version):
     return []
 
 
-def ergosphere():
+def ergosphere(**over):
     pcs = {1, 3, 4, 6, 8, 9, 11, 0}
-    return fusion_track(dict(
+    return fusion_track({**dict(
         id='ergosphere', title='Ergosphere', bpm=175, plan=['home', 'home', 'home', 'cad', 'home', 'lift', 'lift', 'cad'], harm=EG_HARM,
         drums=['half', 'build', 'roll', 'dnb', 'half', 'build', 'roll', 'dnb'], theme=eg_theme, theme_sections=[1, 2, 3, 5, 6, 7], heavy_sections={3, 6, 7},
         lead='choir', lead_label='Choir theme', lead_role='The theme sung by the full choir in long notes', syllables=['oh', 'ah', 'moh', 'eh', 'nah', 'oo'], third=third_in(pcs),
@@ -1257,61 +1156,268 @@ def ergosphere():
         perc=lambda s, c, m: tom_rolls(s, c, m), perc_label='Rolling drums', perc_role='Tom rolls into each drop, taiko on drop downbeats', perc_gain=-7,
         voice=lambda s, c, m, v: held_choir(s, c, set(range(8)), 'oo', 0, male_drone=True), voice_label='Haunting voices',
         voice_role='Held high choir "oo" and a low male drone under the whole song', voice_rules=run_rules()['pad'], voice_gain=-9,
-        heavy='saw', lead_gain=-3, dom={'home': 44, 'cad': 44, 'lift': 47}))
+        heavy='saw', lead_gain=-3, dom={'home': 44, 'cad': 44, 'lift': 47}), **over})
 
 
-# ---------------------------------------------------------------- 10. Lightcone (choir; Pendulum x "Away")
-# 175 BPM, G-sharp minor. Every future a beam of light can reach. The choir sings the theme in hammered syllables
-# over distorted power chords and drum and bass; it chants in the builds; an organ holds the half-time sections.
-# G#m C#m F# B; the climax ends E F# G#m D# so the loop falls back into G-sharp minor.
-LC_HARM = {
-    'home': [(44, [59, 63, 68]), (37, [61, 64, 68]), (42, [61, 66, 70]), (35, [59, 63, 66])],
-    'cad': [(44, [59, 63, 68]), (40, [59, 64, 68]), (42, [61, 66, 70]), (39, [58, 63, 67])],
+# ============================================================ Nov 8, round 2 (Tyler's notes on the first drafts)
+# Tyler allowed Perihelion's working parts (a minor-third lift, the answer figure in the theme's gaps, the supersaw
+# lead). Counter-lines follow the rules in docs/music/claude-tracks.md: an octave away, opposite rhythm and direction,
+# a different sound, quieter than the theme, never on top of another melody.
+
+# ---------------------------------------------------------------- Magnetar r2
+# Rebirth discord: the choir's middle part took a fixed D-minor third and sang C-sharp over C major (chord_thirds
+# now picks it from the chord). The organ doubling of the theme (full stops add fifths) is gone; in its place, a low
+# cello line moves while the choir holds and holds while it moves.
+MG_COUNTER = {
+    'fire': [
+        [(0, 62, 8), (8, 60, 4), (12, 57, 2), (14, 58, 2), (16, 57, 2), (18, 53, 2), (20, 55, 4), (24, 57, 2), (26, 53, 2), (28, 50, 4)],
+        [(0, 58, 8), (8, 57, 4), (12, 53, 2), (14, 55, 2), (16, 53, 2), (18, 50, 2), (20, 53, 4), (24, 55, 2), (26, 57, 2), (28, 58, 4)],
+        [(0, 55, 8), (8, 57, 4), (12, 58, 2), (14, 57, 2), (16, 55, 2), (18, 53, 2), (20, 50, 4), (24, 52, 2), (26, 53, 2), (28, 55, 4)],
+        [(0, 57, 4), (4, 52, 4), (8, 57, 2), (10, 59, 2), (12, 61, 4), (16, 62, 4), (20, 64, 4), (24, 61, 4), (28, 57, 4)]],
+    'rebirth': [
+        [(0, 53, 8), (8, 55, 4), (12, 57, 2), (14, 55, 2), (16, 53, 2), (18, 52, 2), (20, 50, 4), (24, 48, 2), (26, 50, 2), (28, 52, 4)],
+        [(0, 48, 8), (8, 52, 4), (12, 55, 2), (14, 53, 2), (16, 52, 2), (18, 50, 2), (20, 48, 4), (24, 50, 2), (26, 52, 2), (28, 53, 4)],
+        [(0, 50, 8), (8, 53, 4), (12, 58, 2), (14, 57, 2), (16, 55, 2), (18, 53, 2), (20, 50, 4), (24, 52, 2), (26, 53, 2), (28, 52, 4)],
+        [(0, 57, 4), (4, 52, 4), (8, 57, 2), (10, 59, 2), (12, 61, 4), (16, 62, 4), (20, 64, 4), (24, 61, 4), (28, 57, 4)]],
 }
-LC_THEME = [
-    [(0, 75, 2), (2, 75, 2), (4, 80, 4), (8, 78, 2), (10, 75, 2), (12, 71, 4), (16, 73, 2), (18, 75, 2), (20, 78, 4), (24, 75, 8)],
-    [(0, 76, 2), (2, 76, 2), (4, 80, 4), (8, 78, 2), (10, 76, 2), (12, 73, 4), (16, 75, 2), (18, 76, 2), (20, 80, 4), (24, 78, 8)],
-    [(0, 73, 2), (2, 73, 2), (4, 78, 4), (8, 76, 2), (10, 73, 2), (12, 70, 4), (16, 73, 2), (18, 76, 2), (20, 78, 4), (24, 82, 8)],
-    [(0, 75, 2), (2, 75, 2), (4, 83, 4), (8, 82, 2), (10, 78, 2), (12, 75, 4), (16, 78, 2), (18, 80, 2), (20, 82, 4), (24, 83, 8)],
-]
-LC_CAD = [
-    LC_THEME[0],
-    [(0, 76, 2), (2, 76, 2), (4, 80, 4), (8, 78, 2), (10, 76, 2), (12, 71, 4), (16, 75, 2), (18, 76, 2), (20, 80, 4), (24, 78, 8)],
-    LC_THEME[2],
-    [(0, 75, 2), (2, 75, 2), (4, 82, 4), (8, 80, 2), (10, 79, 2), (12, 75, 4), (16, 70, 2), (18, 75, 2), (20, 79, 4), (24, 75, 8)],
-]
 
 
-def lc_theme(kind, c, version):
-    return LC_THEME[c] if kind == 'home' else LC_CAD[c] if kind == 'cad' else []
-
-
-def lightcone():
-    pcs = {8, 10, 11, 1, 3, 4, 6, 7}
+def magnetar():
+    pcs = {0, 2, 4, 5, 7, 9, 10, 1}
     return fusion_track(dict(
-        id='lightcone', title='Lightcone', bpm=175, plan=['home', 'home', 'home', 'cad', 'home', 'home', 'home', 'cad'], harm=LC_HARM,
-        drums=['half', 'build', 'dnb', 'roll', 'half', 'build', 'roll', 'dnb'], theme=lc_theme, theme_sections=[2, 3, 6, 7], heavy_sections={3, 6, 7},
-        lead='choir', lead_label='Choir theme', lead_role='The theme sung by the full choir in hammered syllables', syllables=['kah', 'tah', 'dah', 'reh', 'oh', 'mah', 'ah', 'neh'], third=third_in(pcs),
-        chords='power', chords_label='Power chords', chords_role='Distorted palm-muted power chords in the drops, held chords and brass elsewhere', chords_gain=-10,
-        bass=[('growl', 0), ('reese', 220), ('octave', 470)], growl_rate=1.0,
-        arp=[('up', [0, 1, 2, 3, 2, 1], 4, 12, 'pluck', 0), ('wide', [0, 2, 4, 1, 3, 5], 4, 12, 'pluck', 300)], arp_gain=-15,
-        perc=lambda s, c, m: tom_rolls(s, c, m), perc_label='Rolling drums', perc_role='Tom rolls into each drop, taiko on drop downbeats, war-drum ostinato in half time', perc_gain=-7,
-        voice=lambda s, c, m, v: _lc_voice(s, c, m), voice_label='Choir chant + organ', voice_role='Chanted chord tones in the builds; organ under the half-time sections', voice_gain=-6,
-        heavy='saw', lead_gain=-3, dom={'home': 51, 'cad': 51}))
+        id='magnetar', title='Magnetar', bpm=168, plan=['dread', 'dread', 'fire', 'fire', 'dread', 'rebirth', 'rebirth', 'fire'], harm=MG_HARM,
+        drums=['half', 'build', 'dnb', 'roll', 'half', 'build', 'dnb', 'roll'], theme=mg_theme, theme_sections=[2, 3, 5, 6, 7], heavy_sections=set(),
+        lead='choir', lead_label='Choir theme', lead_role='The theme sung by the full choir (melody, a chord tone below, men an octave down)',
+        syllables=['dah', 'mah', 'reh', 'oh', 'nah', 'teh', 'ah', 'kee'], third=third_in(pcs), chord_thirds=True,
+        chords='organ', chords_label='Organ', chords_role='Pipe organ: principal in the half-time sections, full organ in the drops', chords_gain=-10,
+        bass=[('reese', 0), ('growl', 200), ('octave', 450)], tear=0.7, growl_rate=0.5,
+        arp=[('up', [0, 1, 2, 1], 4, 0, 'fm', 0), ('three', [0, 2, 1], 4, 12, 'fm', 300)], arp_gain=-15,
+        perc=lambda s, c, m: tom_rolls(s, c, m), perc_label='Rolling drums', perc_role='Tom rolls into each drop, taiko on drop downbeats, war-drum ostinato in half time', perc_gain=-6,
+        voice=lambda s, c, m, v: chant_layer(s, c, {0, 1, 4}, [(0, 2, 1.0), (3, 2, .7), (6, 2, .85), (8, 4, 1.0), (14, 2, .7)], ['dah', 'kah', 'mah', 'reh', 'oh']),
+        voice_label='Choir chant', voice_role='The choir chanting chord tones on syllables in the dread sections (no tune of its own)', voice_gain=-5,
+        counter=lambda kind, c: MG_COUNTER.get(kind, [[]] * 4)[c], counter_voice='cello', counter_gain=-8,
+        counter_label='Cello counter-line', counter_role='Low cellos: move while the choir holds, hold while it moves, opposite direction',
+        heavy=None, lead_gain=-3, dom={'dread': 45, 'fire': 45, 'rebirth': 45}, snare=(200, 6500),
+        kick=dict(punch=1.25, length=0.38, tone=48, click=0.8, drive=2.4)))
 
 
-def _lc_voice(song, chs, modes):
-    builds = {i for i, m in enumerate(modes) if m in ('build', 'half')}
-    x = chant_layer(song, chs, builds, [(0, 2, 1.0), (2, 2, .7), (4, 4, .9), (10, 2, .7), (12, 4, .9)], ['kah', 'tah', 'dah', 'ah', 'mah', 'reh'])
-    b = song.buf(2)
-    for i, ch in enumerate(chs):
-        if ch['sec'] in builds:
-            S.place(b, S.organ(ch['notes'] + [ch['root'] + 12], ch['len'] * song.beat, 'principal', i) * 0.8, song.s(ch['beat']))
-    return x + T.finish(song, b, 2, lambda y: S.reverb(y, 0.45, 3.5, 5000))
+# ---------------------------------------------------------------- Roche Limit r2 (built around r1's Break)
+# Tyler: the Break is perfect (haunting chorus); the rest was squeaky and weak. The Break (Cmaj7 Cmaj7 Am B, high
+# held choir, brass pad, pluck sequence, no drums) is kept as it was; everything else now grows from it. The theme
+# is sung by the choir in long notes; a dark saw answers in its gaps (Perihelion's call and response); the
+# vocal chops, stabs and the major "Ring" are gone. The lift is the home progression a minor third up (G minor),
+# as in Perihelion. E minor, 175 BPM.
+RL_HARM = {
+    'home': [(40, [59, 64, 67]), (36, [60, 64, 67]), (45, [60, 64, 69]), (35, [59, 63, 66])],
+    'break': [(36, [60, 64, 67, 71]), (36, [60, 64, 67, 71]), (45, [60, 64, 69]), (35, [59, 63, 66])],
+}
+RL_HARM['lift'] = [(r + 3, [m + 3 for m in n]) for r, n in RL_HARM['home']]
+RL_THEME = [  # long sung notes; cells 1 and 3 leave the last bar's second half open for the answer
+    [(0, 71, 6), (6, 74, 2), (8, 76, 8), (16, 79, 6), (22, 78, 2)],
+    [(0, 76, 6), (6, 79, 2), (8, 83, 8), (16, 81, 4), (20, 79, 4), (24, 76, 8)],
+    [(0, 72, 6), (6, 74, 2), (8, 76, 8), (16, 81, 6), (22, 79, 2)],
+    [(0, 78, 6), (6, 75, 2), (8, 78, 8), (16, 81, 4), (20, 78, 4), (24, 78, 4), (28, 75, 4)],
+]
 
 
-SONGS = {'accretion': accretion, 'magnetar': magnetar, 'roche-limit': roche_limit, 'parallax': parallax, 'penumbra': penumbra,
-         'barycenter': barycenter, 'quasar': quasar, 'syzygy': syzygy, 'ergosphere': ergosphere, 'lightcone': lightcone}
+def rl_theme(kind, c, version):
+    return RL_THEME[c] if kind == 'home' else sh(RL_THEME[c], 3) if kind == 'lift' else []
+
+
+def answer_figure(notes, octave=0):
+    """Response in the theme's gap (steps 24-31): up through the chord, a short step back, land on the root."""
+    a, b, c = sorted(notes)[:3]
+    return [(24, a + octave, 2), (26, c + octave, 2), (28, b + octave, 1), (29, a + octave, 3)]
+
+
+def rl_answer(kind, c, notes, hooked):
+    if kind == 'break':
+        return []  # the Break stays as it was
+    if hooked:
+        return answer_figure(notes) if c in (0, 2) else []
+    return answer_figure(notes)
+
+
+def roche_limit():
+    pcs = {4, 6, 7, 9, 11, 0, 2, 3}
+    return fusion_track(dict(
+        id='roche-limit', title='Roche Limit', bpm=175, plan=['home', 'home', 'home', 'home', 'break', 'break', 'lift', 'home'], harm=RL_HARM,
+        drums=['half', 'half', 'roll', 'roll', 'none', 'build', 'roll', 'dnb'], theme=rl_theme, theme_sections=[1, 2, 3, 6, 7], heavy_sections={3, 6, 7},
+        lead='choir', lead_label='Choir theme', lead_role='The theme sung by the choir in long notes', syllables=['ah', 'oh', 'ah', 'eh', 'oh', 'oo'],
+        third=third_in(pcs), chord_thirds=True, lead_gain=-3,
+        answer=rl_answer, answer_voice='darksaw', answer_gain=-9, answer_label='Answer', answer_role='A dark saw answers in the gaps of the theme (call and response)',
+        chords='brass', pad_cut=1400, chords_label='Brass pad', chords_role='Held synthwave brass, the Break\'s pad, under the whole song',
+        bass=[('reese', 0), ('growl', 460)], tear=0.9, growl_rate=0.5, arp_in_break=True,
+        arp=[('up', [0, 1, 2, 3], 4, 12, 'pluck', 0), ('down', [3, 2, 1, 0, 2, 1], 4, 12, 'pluck', 320)],
+        voice=lambda s, c, m, v: held_choir(s, c, {4, 5}, 'ah', 12), voice_label='Break voices', voice_role='The Break\'s held high choir, carried into the build', voice_gain=-8,
+        dom={'home': 47, 'break': 47, 'lift': 50}, scale_pcs={'home': [4, 6, 7, 9, 11, 0, 2, 3], 'lift': [7, 9, 10, 0, 2, 3, 5, 6]}))
+
+
+# ---------------------------------------------------------------- Parallax r2 (darker; a second lead late)
+# Tyler: r1 sounded like a children's racing game. Now: Bbm Gb Ebm F (minor iv, a real V), a darker supersaw lead,
+# dark brass instead of the bright gate, a lower sequence, reese and growl bass. After 5:00 a second lead (a
+# distorted saw, an octave under) enters in the last two sections, moving against the theme. The lift is a minor
+# third up (C-sharp minor), as in Perihelion. 160 BPM breakbeat.
+PX_HARM = {
+    'home': [(46, [58, 61, 65]), (42, [58, 61, 66]), (39, [58, 63, 66]), (41, [57, 60, 65])],
+}
+PX_HARM['break'] = PX_HARM['home']
+PX_HARM['lift'] = [(r + 3, [m + 3 for m in n]) for r, n in PX_HARM['home']]
+PX_THEME = [
+    [(0, 77, 6), (6, 75, 2), (8, 73, 4), (12, 70, 4), (16, 72, 6), (22, 73, 2), (24, 72, 8)],
+    [(0, 78, 6), (6, 77, 2), (8, 73, 4), (12, 70, 4), (16, 73, 6), (22, 75, 2), (24, 77, 8)],
+    [(0, 75, 6), (6, 73, 2), (8, 70, 4), (12, 66, 4), (16, 70, 6), (22, 73, 2), (24, 75, 8)],
+    [(0, 77, 6), (6, 76, 2), (8, 72, 4), (12, 69, 4), (16, 72, 6), (22, 76, 2), (24, 77, 8)],
+]
+PX_COUNTER = [  # rises while the theme falls; moves in the theme's long notes
+    [(0, 58, 4), (4, 61, 4), (8, 65, 2), (10, 63, 2), (12, 61, 4), (16, 65, 4), (20, 68, 4), (24, 65, 8)],
+    [(0, 61, 4), (4, 63, 4), (8, 66, 2), (10, 65, 2), (12, 63, 4), (16, 61, 4), (20, 58, 4), (24, 61, 8)],
+    [(0, 63, 4), (4, 61, 4), (8, 58, 2), (10, 61, 2), (12, 63, 4), (16, 66, 4), (20, 63, 4), (24, 58, 8)],
+    [(0, 60, 4), (4, 57, 4), (8, 60, 2), (10, 64, 2), (12, 65, 4), (16, 64, 4), (20, 60, 4), (24, 57, 8)],
+]
+
+
+def px_theme(kind, c, version):
+    return PX_THEME[c] if kind == 'home' else sh(PX_THEME[c], 3) if kind == 'lift' else []
+
+
+def parallax():
+    return fusion_track(dict(
+        id='parallax', title='Parallax', bpm=160, plan=['home', 'home', 'home', 'home', 'break', 'lift', 'lift', 'home'], harm=PX_HARM,
+        drums=['half', 'roll', 'dnb', 'roll', 'none', 'build', 'roll', 'dnb'], theme=px_theme, theme_sections=[1, 2, 3, 5, 6, 7], heavy_sections={6, 7},
+        lead='saw', bright=0.65, lead_label='Saw lead', lead_role='Long line on a dark supersaw lead', lead_delay=0.75,
+        chords='brass', pad_cut=1300, chords_label='Dark brass', chords_role='Held synthwave brass', arp_in_break=True,
+        bass=[('reese', 0), ('growl', 240), ('octave', 480)], growl_rate=0.5,
+        arp=[('three', [0, 1, 2], 4, 0, 'pluck', 0), ('five', [0, 2, 1, 3, 2], 4, 0, 'squelch', 300)], arp_gain=-12, arp_delay=1.0,
+        counter=lambda kind, c: PX_COUNTER[c] if kind == 'home' else sh(PX_COUNTER[c], 3) if kind == 'lift' else [], counter_sections=[6, 7],
+        counter_voice='saw', counter_cut=800, counter_late=True, counter_gain=-8, counter_label='Second lead (late)',
+        counter_role='From 5:00, a distorted saw an octave under the theme in the last two sections, moving against it',
+        dom={'home': 41, 'break': 41, 'lift': 44}, scale_pcs={'home': [10, 0, 1, 3, 5, 6, 8, 9], 'lift': [1, 3, 4, 6, 8, 9, 11, 0]},
+        kick=dict(punch=1.3, length=0.4, tone=47, click=0.8, drive=2.8)))
+
+
+# ---------------------------------------------------------------- Penumbra r2 (rebuilt: serious; call and response)
+# Tyler: more serious. F-sharp minor, natural (no bright Dorian fourth): F#m E D E, a darker Bm A D C# section,
+# C# at each cadence. A low vocoder voice makes the call in long notes; a dark FM bell answers in the gaps an octave
+# and more above (the answer leads the sections without the call). Slow dark 8th-note sequence, reese and growl.
+PN_HARM = {
+    'home': [(42, [57, 61, 66]), (40, [56, 59, 64]), (38, [57, 62, 66]), (40, [56, 59, 64])],
+    'cad': [(42, [57, 61, 66]), (40, [56, 59, 64]), (38, [57, 62, 66]), (37, [56, 61, 65])],
+    'low': [(47, [59, 62, 66]), (45, [57, 61, 64]), (38, [57, 62, 66]), (37, [56, 61, 65])],
+}
+PN_THEME = [
+    [(0, 61, 4), (4, 61, 2), (6, 64, 2), (8, 66, 8), (16, 64, 4), (20, 61, 4)],
+    [(0, 59, 4), (4, 59, 2), (6, 64, 2), (8, 68, 8), (16, 66, 4), (20, 64, 4), (24, 59, 8)],
+    [(0, 57, 4), (4, 57, 2), (6, 62, 2), (8, 66, 8), (16, 64, 4), (20, 62, 4)],
+    [(0, 59, 4), (4, 59, 2), (6, 64, 2), (8, 68, 8), (16, 71, 4), (20, 68, 4), (24, 64, 8)],
+]
+PN_CAD = [(0, 61, 4), (4, 61, 2), (6, 65, 2), (8, 68, 8), (16, 65, 4), (20, 61, 4), (24, 68, 8)]
+
+
+def pn_theme(kind, c, version):
+    if kind == 'home':
+        return PN_THEME[c]
+    if kind == 'cad':
+        return PN_THEME[c] if c < 3 else PN_CAD
+    return []
+
+
+def pn_answer(kind, c, notes, hooked):
+    if hooked:
+        return answer_figure(notes, 12) if c in (0, 2) else []
+    return answer_figure(notes, 12)
+
+
+def penumbra():
+    return fusion_track(dict(
+        id='penumbra', title='Penumbra', bpm=168, plan=['home', 'home', 'home', 'cad', 'low', 'low', 'home', 'cad'], harm=PN_HARM,
+        drums=['half', 'half', 'roll', 'roll', 'half', 'build', 'dnb', 'roll'], theme=pn_theme, theme_sections=[1, 2, 3, 6, 7], heavy_sections={6, 7},
+        lead='vocoder', vocoder_vowels=[('oh', 'oo'), ('ah', 'oh'), ('oo', 'oh'), ('oh', 'ah')], lead_gain=-4,
+        lead_label='Low voice (call)', lead_role='The call: a low vocoder voice in long notes',
+        answer=pn_answer, answer_voice='fm', answer_gain=-9, answer_label='Bell (answer)', answer_role='A dark FM bell answers in the gaps, an octave and more above',
+        chords='brass', pad_cut=900, chords_label='Dark brass', chords_role='Low synthwave brass with a slow filter swell', snare_room=0.3, snare=(185, 5000),
+        bass=[('reese', 0), ('growl', 240), ('octave', 460)], growl_rate=0.5,
+        arp=[('pulse', [0, 1, 2, 1], 2, 0, 'pluck', 0), ('pulse2', [0, 2, 1, 3], 2, 0, 'fm', 300)], arp_gain=-12,
+        dom={'home': 49, 'cad': 49, 'low': 49}, scale_pcs={'home': [6, 8, 9, 11, 1, 2, 4, 5], 'cad': [6, 8, 9, 11, 1, 2, 4, 5]},
+        kick=dict(punch=1.35, length=0.45, tone=45, click=0.6, drive=2.6)))
+
+
+# ---------------------------------------------------------------- Barycenter r2 (darker build and lift)
+# Tyler: great up to the build; the build and lift were too light. Sections 1-5 are unchanged. The lift is now
+# plain minor triads Bbm Fm Db C (no added sevenths or ninths), dark brass in place of the piano there, lower and
+# darker stabs, and the lift theme sits in the same register as the home theme (it was up to E-flat 6).
+BC_LIFT2 = [
+    [(0, 70, 2), (2, 73, 4), (6, 75, 2), (8, 77, 4), (12, 80, 2), (14, 77, 2), (16, 75, 6), (22, 73, 2), (24, 72, 8)],
+    [(0, 68, 2), (2, 72, 4), (6, 75, 2), (8, 77, 4), (12, 80, 2), (14, 79, 2), (16, 77, 6), (22, 75, 2), (24, 72, 8)],
+    [(0, 68, 2), (2, 73, 4), (6, 77, 2), (8, 80, 4), (12, 82, 2), (14, 80, 2), (16, 77, 6), (22, 75, 2), (24, 73, 8)],
+    [(0, 72, 2), (2, 74, 4), (6, 76, 2), (8, 79, 4), (12, 77, 2), (14, 76, 2), (16, 74, 6), (22, 72, 2), (24, 76, 8)],
+]
+
+
+def barycenter_r2():
+    harm = dict(BC_HARM, lift=[(46, [58, 61, 65]), (41, [56, 60, 65]), (37, [56, 61, 65]), (36, [55, 60, 64])])
+    return barycenter(harm=harm, theme=lambda kind, c, v: BC_THEME[c] if kind == 'home' else BC_LIFT2[c] if kind == 'lift' else [],
+                      chords_by_kind={'lift': 'brass'}, pad_cut=1200,
+                      voice=lambda s, c, m, v: _stab_layer(s, c, m, dark=('lift',)),
+                      scale_pcs={'home': [5, 7, 8, 10, 0, 1, 3, 4], 'lift': [5, 7, 8, 10, 0, 1, 3, 4]})
+
+
+# ---------------------------------------------------------------- Quasar r2 (darker, heavier)
+# Phrygian A-flat in every home phrase (Gm Ab Gm D), the surge in C minor with D-flat; the riff an octave lower on a
+# darker saw; palm-muted power chords chug in the drops; growl bass from the start; lower sub; heavier kick; the
+# heavy layer doubles the riff on low brass.
+def quasar_r2():
+    harm = {'home': QS_HARM['phry'], 'phry': QS_HARM['phry'],
+            'surge': [(48, [60, 63, 67]), (49, [61, 65, 68]), (48, [60, 63, 67]), (43, [59, 62, 67])]}
+    phry = [(0, 67, 2), (2, 72, 2), (4, 75, 2), (6, 80, 4), (10, 79, 2), (12, 75, 2), (14, 72, 2), (16, 75, 4), (20, 79, 2), (22, 80, 4), (26, 79, 2), (28, 75, 4)]
+    cells = [QS_THEME[0], phry, QS_THEME[2], QS_THEME[3]]
+
+    def theme(kind, c, version):
+        if kind in ('home', 'phry'):
+            return cells[c]
+        if kind == 'surge':
+            return sh(cells[(0, 1, 0, 3)[c]], -7 if c == 3 else 5)
+        return []
+    return quasar(harm=harm, theme=theme, theme_shift=-12, lead_cut=600, chords='power', chords_label='Power chords',
+                  chords_role='Palm-muted power chords in the drops, held chord and low brass elsewhere', chords_gain=-9,
+                  bass=[('growl', 0), ('reese', 240), ('gallop', 480)], low=31, heavy='brass',
+                  arp=[('up', [0, 1, 2, 3, 2, 1], 4, 0, 'squelch', 0), ('climb', [0, 1, 2, 3, 4, 5, 4, 3], 4, 0, 'squelch', 300)],
+                  scale_pcs={'home': [7, 8, 10, 0, 2, 3, 5, 6], 'phry': [7, 8, 10, 0, 2, 3, 5, 6], 'surge': [0, 1, 3, 5, 7, 8, 10, 11]},
+                  kick=dict(punch=1.4, length=0.46, tone=44, click=0.9, drive=3.4), trim=1.0)  # +1 dB: peak-state loudness back to r1's
+
+
+# ---------------------------------------------------------------- Syzygy r2 (moving low line)
+# Everything as r1, plus cellos below the theme: they hold while the theme moves, and move in 8ths through the
+# theme's long held note, falling while it rises.
+SZ_COUNTER = {
+    'home': [
+        [(0, 60, 12), (12, 63, 2), (14, 62, 2), (16, 60, 2), (18, 58, 2), (20, 56, 2), (22, 55, 2), (24, 55, 8)],
+        [(0, 58, 12), (12, 62, 2), (14, 63, 2), (16, 65, 2), (18, 63, 2), (20, 62, 2), (22, 58, 2), (24, 55, 8)],
+        [(0, 56, 12), (12, 60, 2), (14, 63, 2), (16, 65, 2), (18, 63, 2), (20, 60, 2), (22, 58, 2), (24, 56, 8)],
+        [(0, 55, 8), (8, 59, 4), (12, 60, 4), (16, 59, 8), (24, 62, 8)]],
+    'rise': [
+        [(0, 56, 12), (12, 60, 2), (14, 58, 2), (16, 56, 2), (18, 55, 2), (20, 53, 2), (22, 51, 2), (24, 51, 8)],
+        [(0, 55, 12), (12, 58, 2), (14, 60, 2), (16, 62, 2), (18, 63, 2), (20, 62, 2), (22, 60, 2), (24, 58, 8)],
+        [(0, 58, 12), (12, 62, 2), (14, 60, 2), (16, 58, 2), (18, 56, 2), (20, 55, 2), (22, 53, 2), (24, 53, 8)],
+        [(0, 62, 8), (8, 60, 4), (12, 59, 4), (16, 55, 8), (24, 50, 8)]],
+}
+
+
+def syzygy_r2():
+    return syzygy(counter=lambda kind, c: SZ_COUNTER[kind][c], counter_voice='cello', counter_gain=-9,
+                  counter_label='Low line (cellos)', counter_role='Cellos under the theme: hold while it moves, move while it holds, opposite direction')
+
+
+def ergosphere_r2():
+    """r1 plus a soprano descant above the theme (chord tones, half-bar steps, rests when the theme is high), and the
+    choir's middle part taken from the chord (r1 sometimes sang B-sharp over G-sharp minor)."""
+    return ergosphere(descant=True, chord_thirds=True, descant_gain=0.5,
+                      lead_role='The theme sung by the full choir in long notes, with a soprano descant above')
+
+
+# Keys ending in @r1 rebuild first drafts that stay on the Desk for comparison; the plain key is the current draft.
+SONGS = {'magnetar': magnetar, 'roche-limit': roche_limit, 'parallax': parallax, 'penumbra': penumbra, 'barycenter': barycenter_r2,
+         'quasar': quasar_r2, 'quasar@r1': quasar, 'syzygy': syzygy_r2, 'syzygy@r1': syzygy, 'ergosphere': ergosphere_r2, 'ergosphere@r1': ergosphere}
 
 
 def _lines(fn):
@@ -1321,4 +1427,4 @@ def _lines(fn):
     return get
 
 
-ORIGINALITY = {k: _lines(v) for k, v in SONGS.items()}
+ORIGINALITY = {k: _lines(v) for k, v in SONGS.items() if '@' not in k}

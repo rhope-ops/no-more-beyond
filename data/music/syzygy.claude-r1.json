@@ -782,32 +782,32 @@
       "endFrame": 504000,
       "assets": {
         "kick": {
-          "file": "kick-0-base-8f1a047b6cfa.opus",
+          "file": "kick-0-base-e9cc053dc3ea.opus",
           "frames": 504000,
-          "bytes": 236225,
-          "sha256": "8f1a047b6cfa3463134badd6039ddb4107aacd9b78b55e02feb2a81a01966332"
+          "bytes": 236209,
+          "sha256": "e9cc053dc3eaf7fd47bcec6d3cc5fcb069a2acd6535b97f39289f3cc204448f3"
         },
         "snare": {
-          "file": "snare-0-base-50faaaea3e2e.opus",
+          "file": "snare-0-base-fdf0706ed85c.opus",
           "frames": 504000,
-          "bytes": 109256,
-          "sha256": "50faaaea3e2ea673d83ea915ac14f2d27cf57af2055fd7bdc972a2f4aedd61fb"
+          "bytes": 109240,
+          "sha256": "fdf0706ed85cd0ca53b58ebabb0199e1cad6d15497aa18500f31d6bb8917e9e8"
         },
         "break": {
           "variants": [
             {
               "id": "base",
-              "file": "break-0-base-486d142e69f8.opus",
+              "file": "break-0-base-d15cd5f9af43.opus",
               "frames": 504000,
-              "bytes": 11910,
-              "sha256": "486d142e69f87a909c92d80be0444d00f07cb9332de959027e65209f6e2c2da5"
+              "bytes": 11894,
+              "sha256": "d15cd5f9af43d4496c15f156ab4852ade7f1ecf5fbb48b9923c80496e53bc98c"
             },
             {
               "id": "chop",
-              "file": "break-0-chop-34ee06f3ad44.opus",
+              "file": "break-0-chop-53374e4862b5.opus",
               "frames": 504000,
-              "bytes": 11925,
-              "sha256": "34ee06f3ad44fef5bdc312263dd100b23118c514a9087502f342e48d5ed274e4",
+              "bytes": 11909,
+              "sha256": "53374e4862b5b60dd80b75e7d5d4182f82615584e4554d40ebc057e43dad8b7a",
               "minSeconds": 240
             }
           ]
@@ -816,81 +816,81 @@
           "variants": [
             {
               "id": "base",
-              "file": "hats-0-base-b1900f272235.opus",
+              "file": "hats-0-base-ac425a12a9a4.opus",
               "frames": 504000,
-              "bytes": 175647,
-              "sha256": "b1900f2722353a67106920105e01a32eb9d60546109f0b3ca074843b5d217224"
+              "bytes": 175631,
+              "sha256": "ac425a12a9a4eaf6e5dd85ef65f8f7f74b406f4ec0e9bbebbdccf623bd56207d"
             },
             {
               "id": "ride",
-              "file": "hats-0-ride-0b71473a3ea2.opus",
+              "file": "hats-0-ride-f0492bd23fb9.opus",
               "frames": 504000,
-              "bytes": 175621,
-              "sha256": "0b71473a3ea234512017d4bf14bc73e773189932ffda340547541796e3590a36",
+              "bytes": 175605,
+              "sha256": "f0492bd23fb99f5cb6dcf82e9d46b0e9055d06861045faca8efb839fd63166a8",
               "minSeconds": 180
             }
           ]
         },
         "perc": {
-          "file": "perc-0-base-ad0bba0520c1.opus",
+          "file": "perc-0-base-2285302909c1.opus",
           "frames": 504000,
-          "bytes": 124871,
-          "sha256": "ad0bba0520c1d74238d7250769832423535cb7b9af49c0940d00e09bea4565fa"
+          "bytes": 124855,
+          "sha256": "2285302909c1a5333a3c09e4662d705e2f38e428ed719b3f38b5894d364da616"
         },
         "sub": {
-          "file": "sub-0-base-8225b102fe7b.opus",
+          "file": "sub-0-base-621ad1582976.opus",
           "frames": 504000,
-          "bytes": 280252,
-          "sha256": "8225b102fe7b2bc0fc4090aaab917f57d2c9df71f785474069ae1388c7d3812f"
+          "bytes": 280236,
+          "sha256": "621ad15829769f8867fbfd3c53253cd14b1a69feb28d36baaee52c3221d74345"
         },
         "bass": {
           "variants": [
             {
               "id": "octave",
-              "file": "bass-0-octave-1dc6b214f46f.opus",
+              "file": "bass-0-octave-5c8268e82092.opus",
               "frames": 504000,
-              "bytes": 249007,
-              "sha256": "1dc6b214f46fe4002c2da972d4bbbf613729172cc4bb5497986e0044b10857e2"
+              "bytes": 248991,
+              "sha256": "5c8268e820922eaa2add074bf27435dece286c4c5a374049bc952451c39a0ff3"
             },
             {
               "id": "reese",
-              "file": "bass-0-reese-69c161def815.opus",
+              "file": "bass-0-reese-f00b5bad665f.opus",
               "frames": 504000,
-              "bytes": 227379,
-              "sha256": "69c161def8156e8d397d8fc8e80c9264130dc1d7327d5cb09c90e74a107bd04d",
+              "bytes": 227363,
+              "sha256": "f00b5bad665f4bfd218f6c5358ef3d6c16b0066c859190ac23aadd17f1117d33",
               "minSeconds": 200
             },
             {
               "id": "growl",
-              "file": "bass-0-growl-4a5899adbd8d.opus",
+              "file": "bass-0-growl-1b8726afa4c4.opus",
               "frames": 504000,
-              "bytes": 226522,
-              "sha256": "4a5899adbd8df4854c3a3c076a4317da95fe818ce40e08b28de688c5ae898183",
+              "bytes": 226506,
+              "sha256": "1b8726afa4c418c23a20c3513f877313ba267dd5e44ac12db49a6d1045165ebc",
               "minSeconds": 460
             }
           ]
         },
         "chords": {
-          "file": "chords-0-base-36ff1ac3c1d6.opus",
+          "file": "chords-0-base-c36ae7c5be6d.opus",
           "frames": 504000,
-          "bytes": 161730,
-          "sha256": "36ff1ac3c1d616d4c4177912d8196d45ae2aa075a819bf93828015b55a901291"
+          "bytes": 161714,
+          "sha256": "c36ae7c5be6dee662a617910bf7ed6250dfc400a086ba37258b407c3627ef0eb"
         },
         "arp": {
           "variants": [
             {
               "id": "up",
-              "file": "arp-0-up-e1e27a5c314f.opus",
+              "file": "arp-0-up-7a716632d22e.opus",
               "frames": 504000,
-              "bytes": 216628,
-              "sha256": "e1e27a5c314fe3ef090861c202550e37083b7c89ba38a5b1ffeb2fdc53e2f898"
+              "bytes": 216612,
+              "sha256": "7a716632d22ee06552b9e7fa5f5538bc4c3f6e4cc60a656ae98c8baea5ea1a1b"
             },
             {
               "id": "three",
-              "file": "arp-0-three-9dcfc3ddd95c.opus",
+              "file": "arp-0-three-644e8c48baeb.opus",
               "frames": 504000,
-              "bytes": 245004,
-              "sha256": "9dcfc3ddd95c513ab55578acaa068408960aa42296a94131cd56d6371f977045",
+              "bytes": 244988,
+              "sha256": "644e8c48baeb5135cd7f298446a8f7e3c7acd3fb7f571fe6579b287487532d41",
               "minSeconds": 300
             }
           ]
@@ -899,58 +899,58 @@
           "variants": [
             {
               "id": "base",
-              "file": "lead-0-base-d95b6f98b00f.opus",
+              "file": "lead-0-base-1457b4f9caab.opus",
               "frames": 504000,
-              "bytes": 52704,
-              "sha256": "d95b6f98b00fb77390a674224b7d084f5e2c3ec2e83819cd009a8446fff932a8"
+              "bytes": 52688,
+              "sha256": "1457b4f9caab51cd8b91b52bc55bad22de1d65b39d400539147281875bf5bffd"
             },
             {
               "id": "vary",
-              "file": "lead-0-vary-adafa02b8179.opus",
+              "file": "lead-0-vary-056c11747cb3.opus",
               "frames": 504000,
-              "bytes": 52383,
-              "sha256": "adafa02b81795542f814e21994fa3d7de2b88bdf3f848955fc2305560bc17a94",
+              "bytes": 52367,
+              "sha256": "056c11747cb3082e3fbe47146d89fecfa806ebb1d7887535157b0508fe6a763d",
               "minSeconds": 120
             },
             {
               "id": "soar",
-              "file": "lead-0-soar-aaf2a01dfaaa.opus",
+              "file": "lead-0-soar-f7527be5f2b5.opus",
               "frames": 504000,
-              "bytes": 54922,
-              "sha256": "aaf2a01dfaaadf36073f39137cc419a381c1604f8797ef0769329f6ad1df2557",
+              "bytes": 54906,
+              "sha256": "f7527be5f2b518b0531803238a3382de574237424a36f2f36c7e0075849d42c4",
               "minSeconds": 420
             }
           ]
         },
         "heavy": {
-          "file": "heavy-0-base-3a30a693713b.opus",
+          "file": "heavy-0-base-15d2ddb6093c.opus",
           "frames": 504000,
-          "bytes": 3367,
-          "sha256": "3a30a693713bb0fbfb4db6c0b93abfeabceabb90c8a543bbf570ce566c6342ad"
+          "bytes": 3351,
+          "sha256": "15d2ddb6093ca3658d7c6f210cd84cf455aa9cb699c620b34ed38753c14acbce"
         },
         "tension": {
-          "file": "tension-0-base-34ea51727963.opus",
+          "file": "tension-0-base-cf8ad1ed6d10.opus",
           "frames": 504000,
-          "bytes": 164470,
-          "sha256": "34ea517279635619576589676c7099ab79ad9ad2b95971be4bab4c768f89aeb4"
+          "bytes": 164454,
+          "sha256": "cf8ad1ed6d10ef19a1025e3ce2e87bc818e25585840dfeccf0b9bf4eec02665f"
         },
         "chrono": {
-          "file": "chrono-0-base-c417019d7241.opus",
+          "file": "chrono-0-base-69262eb557b0.opus",
           "frames": 504000,
-          "bytes": 201024,
-          "sha256": "c417019d72412974abeaca496eff6e407c32b903301501c738c363e8ae48330e"
+          "bytes": 201008,
+          "sha256": "69262eb557b034a49f0c9a52e1f98b89667190cadce66685fb50921ece892e08"
         },
         "ovr": {
-          "file": "ovr-0-base-c60d97c356d2.opus",
+          "file": "ovr-0-base-62fcc9d0fcb6.opus",
           "frames": 504000,
-          "bytes": 143698,
-          "sha256": "c60d97c356d22f2ffb6fff04ea7b7a9a9e9e3e61ca1ed15c5160c31590422df5"
+          "bytes": 143682,
+          "sha256": "62fcc9d0fcb6b282ef14aecca98a635eaa0e260c47d22ac7363e80c5fd625346"
         },
         "fx": {
-          "file": "fx-0-base-e543382a29e8.opus",
+          "file": "fx-0-base-143dad4cd752.opus",
           "frames": 504000,
-          "bytes": 39419,
-          "sha256": "e543382a29e8ba2e44db1bbe2a1c443c96460f56d2e1aa194b8e0f6774053d4c"
+          "bytes": 39403,
+          "sha256": "143dad4cd7526acac645e132068f159a2fb3b58c4a56943faf28b907408ea431"
         }
       }
     },
@@ -960,102 +960,102 @@
       "endFrame": 1008000,
       "assets": {
         "kick": {
-          "file": "kick-1-base-83c5f3ff7891.opus",
+          "file": "kick-1-base-e957d4b337b3.opus",
           "frames": 504000,
-          "bytes": 236216,
-          "sha256": "83c5f3ff789112b3de32443f5f5a405db65c282909e3b1bfe3c08a649dc5515a"
+          "bytes": 236200,
+          "sha256": "e957d4b337b3aa43b94be539de288b18a20b2bd11529dc65d3d434ce59511463"
         },
         "snare": {
-          "file": "snare-1-base-3da7ca987fd8.opus",
+          "file": "snare-1-base-804d76a9db35.opus",
           "frames": 504000,
-          "bytes": 115851,
-          "sha256": "3da7ca987fd833d88198ddb0995438c04a2c03584cd75a2063aa37872483366f"
+          "bytes": 115835,
+          "sha256": "804d76a9db357eade3ac3d9127b5f49fe2c2fe4b1763d71e8cdd68f3e823af9e"
         },
         "break": {
-          "file": "break-1-base-f7982d7f0372.opus",
+          "file": "break-1-base-6ac642376a98.opus",
           "frames": 504000,
-          "bytes": 2749,
-          "sha256": "f7982d7f03720cf9c98880d0741748cbbd0088468b7ecfd0d95bd896bd7c45eb"
+          "bytes": 2733,
+          "sha256": "6ac642376a981b415baed0789a6e2c12cbc52429f88861b8cc427a7f2978a910"
         },
         "hats": {
           "variants": [
             {
               "id": "base",
-              "file": "hats-1-base-fc5c8e924bb0.opus",
+              "file": "hats-1-base-49eeb06268b0.opus",
               "frames": 504000,
-              "bytes": 175574,
-              "sha256": "fc5c8e924bb0dd8d3124e5d6185a14b13da623ffbf71bb17e30c398aeecaff06"
+              "bytes": 175558,
+              "sha256": "49eeb06268b0531862b6824dce8682cd246c6b40d3e4e8ac153d1e946e19acf7"
             },
             {
               "id": "ride",
-              "file": "hats-1-ride-0d7a8cf73621.opus",
+              "file": "hats-1-ride-02640124b3db.opus",
               "frames": 504000,
-              "bytes": 175576,
-              "sha256": "0d7a8cf73621e5b124cf62e91accb536d77600f8bbf1ee1fce80e68e7c272160",
+              "bytes": 175560,
+              "sha256": "02640124b3db380211cbc16d9fddd15125893b2a803728e620d48326f1e2a9f7",
               "minSeconds": 180
             }
           ]
         },
         "perc": {
-          "file": "perc-1-base-9b9226acf1b6.opus",
+          "file": "perc-1-base-e828ced10597.opus",
           "frames": 504000,
-          "bytes": 124738,
-          "sha256": "9b9226acf1b6b2373ad7ffa0651444bef7ab0cbe7700211a482ea5f7e901212c"
+          "bytes": 124722,
+          "sha256": "e828ced105977ddd029e85ae76e608291892eae4c1ce626cec2dc1c266cfd4e0"
         },
         "sub": {
-          "file": "sub-1-base-9aae16712e37.opus",
+          "file": "sub-1-base-e370d9d37e02.opus",
           "frames": 504000,
-          "bytes": 280240,
-          "sha256": "9aae16712e375f0b1b7fbead880fcd2b162d372d9403bbea4f2baae9ed7f9264"
+          "bytes": 280224,
+          "sha256": "e370d9d37e02561599b76b47e6ac245c306c724b6ae81667a66039e0ae0d68e2"
         },
         "bass": {
           "variants": [
             {
               "id": "octave",
-              "file": "bass-1-octave-6e80567b2cc5.opus",
+              "file": "bass-1-octave-a4c42eae7229.opus",
               "frames": 504000,
-              "bytes": 249005,
-              "sha256": "6e80567b2cc55971c7f15b1b9b05c03245df6c610820932a06021cbcfc6c3d15"
+              "bytes": 248989,
+              "sha256": "a4c42eae722969c2f1931bae5ace13d77804faeafd8456c406494e4ccf59469d"
             },
             {
               "id": "reese",
-              "file": "bass-1-reese-e54e1c0251a1.opus",
+              "file": "bass-1-reese-95a98460e1c1.opus",
               "frames": 504000,
-              "bytes": 227387,
-              "sha256": "e54e1c0251a15f390aa46fe753e0034c40de7db64de15dfafdb823171519a583",
+              "bytes": 227371,
+              "sha256": "95a98460e1c1d82132f9125a75ec5816d121e826c095f1f4b1b14330e9b372a7",
               "minSeconds": 200
             },
             {
               "id": "growl",
-              "file": "bass-1-growl-f1b5ecaa9c4e.opus",
+              "file": "bass-1-growl-37cc5abc2f0b.opus",
               "frames": 504000,
-              "bytes": 226477,
-              "sha256": "f1b5ecaa9c4ed636131172901610c28151120459a0a52cfd4ebb0ee515f4e088",
+              "bytes": 226461,
+              "sha256": "37cc5abc2f0b051d4bb2e3a5c361bb0e811d789f09cf1832e2c696b10d773cac",
               "minSeconds": 460
             }
           ]
         },
         "chords": {
-          "file": "chords-1-base-312e563d14e2.opus",
+          "file": "chords-1-base-ef90d45a83c1.opus",
           "frames": 504000,
-          "bytes": 162796,
-          "sha256": "312e563d14e2e243aeaaa7251b67e77f2954f1f04d98823aaf2bd4f4c6b5dcba"
+          "bytes": 162780,
+          "sha256": "ef90d45a83c1b11fde993e67527cbe53002a5acc2107a759be7ede9927be351f"
         },
         "arp": {
           "variants": [
             {
               "id": "up",
-              "file": "arp-1-up-d9aaecbf3003.opus",
+              "file": "arp-1-up-3e75546eb196.opus",
               "frames": 504000,
-              "bytes": 216843,
-              "sha256": "d9aaecbf30036ca351ce7797bb2c87affb96d2f1082d01e3e619d3a1514cd247"
+              "bytes": 216827,
+              "sha256": "3e75546eb1962881ed202a44ce963f4d9c121fd8dc4f2bbf9a5e4698e36bb1c4"
             },
             {
               "id": "three",
-              "file": "arp-1-three-c4ab07a00bee.opus",
+              "file": "arp-1-three-c9cf07ad60a7.opus",
               "frames": 504000,
-              "bytes": 244918,
-              "sha256": "c4ab07a00bee28e187b9d2622a2f825c321bdf99f1671c0b931c16a8f695cd49",
+              "bytes": 244902,
+              "sha256": "c9cf07ad60a76470075b9fecd22378a9b1f04d719139b929d3e227b6373fa6b9",
               "minSeconds": 300
             }
           ]
@@ -1064,58 +1064,58 @@
           "variants": [
             {
               "id": "base",
-              "file": "lead-1-base-1d8bb59f70bb.opus",
+              "file": "lead-1-base-d099f7fbb9af.opus",
               "frames": 504000,
-              "bytes": 180649,
-              "sha256": "1d8bb59f70bb1b18635cd3b261eed5b92652e2b9778c5dabd9e66eb2d19a6019"
+              "bytes": 180633,
+              "sha256": "d099f7fbb9afabe8b5fbd41725a9e5613af43f98f26f4deda9cff5b2b676bdfd"
             },
             {
               "id": "vary",
-              "file": "lead-1-vary-9ae1a4da583c.opus",
+              "file": "lead-1-vary-3ec5d335a8a0.opus",
               "frames": 504000,
-              "bytes": 181160,
-              "sha256": "9ae1a4da583c65633016093c7218dbb6d30caa05dc6b3e413b0203ad3a4e7d8e",
+              "bytes": 181144,
+              "sha256": "3ec5d335a8a02d7ae79d2ca3a90519661c95a3bd194442dda8cc14625eb3f19f",
               "minSeconds": 120
             },
             {
               "id": "soar",
-              "file": "lead-1-soar-1ed20a0217ea.opus",
+              "file": "lead-1-soar-f8b5a7313582.opus",
               "frames": 504000,
-              "bytes": 180650,
-              "sha256": "1ed20a0217ea7ef532126459b75847640cd77c11fcdf3303340f41df6a96d16c",
+              "bytes": 180634,
+              "sha256": "f8b5a731358232fcfd21e9e3deebd469dbb4104078cf0b0339360d2e1a9fb735",
               "minSeconds": 420
             }
           ]
         },
         "heavy": {
-          "file": "heavy-1-base-86fdf8d521b8.opus",
+          "file": "heavy-1-base-22f5bb7f0ae7.opus",
           "frames": 504000,
-          "bytes": 4361,
-          "sha256": "86fdf8d521b866ca8ad1b50ae0ee63c4a98454a37989b0f8def50c111b7a9aa0"
+          "bytes": 4345,
+          "sha256": "22f5bb7f0ae751251d5c5b15800d3250cc28cec2e973a003512876670cacbbe9"
         },
         "tension": {
-          "file": "tension-1-base-c6c510494175.opus",
+          "file": "tension-1-base-5468c1896496.opus",
           "frames": 504000,
-          "bytes": 165351,
-          "sha256": "c6c510494175f1d8767b5b76411ac9ab022a62eb8ad0ab1bdde7d8fb839aa8fd"
+          "bytes": 165335,
+          "sha256": "5468c1896496a9e79123cdcf3825b3199f103f5c51895aeab59a2d0c689d5cfb"
         },
         "chrono": {
-          "file": "chrono-1-base-8c55edc27242.opus",
+          "file": "chrono-1-base-ffba8a485498.opus",
           "frames": 504000,
-          "bytes": 200781,
-          "sha256": "8c55edc272429513d3304e3265fcb66604332739916f21a5ce09a14b3c982206"
+          "bytes": 200765,
+          "sha256": "ffba8a4854981d84d504e90c71bf94f60d8f4408c082157e131940bd899fd54c"
         },
         "ovr": {
-          "file": "ovr-1-base-883b18b578d1.opus",
+          "file": "ovr-1-base-20ef4f47720c.opus",
           "frames": 504000,
-          "bytes": 142443,
-          "sha256": "883b18b578d1523bab674abace00490f91392f5522a7a84c0222ebd8367bec43"
+          "bytes": 142427,
+          "sha256": "20ef4f47720c09db175d17d5d975984ca8d32e6595fab4e7ff7eda178f0d04db"
         },
         "fx": {
-          "file": "fx-1-base-4111c2fa49db.opus",
+          "file": "fx-1-base-a6eeb909b127.opus",
           "frames": 504000,
-          "bytes": 48354,
-          "sha256": "4111c2fa49dbef340bf87c736e32d42e285b40d2595539afde467a297bfb1682"
+          "bytes": 48338,
+          "sha256": "a6eeb909b12735f9c6e65dcf0c0f71dcc72a8fddbe3c1b0bdc1b6272ca02b371"
         }
       }
     },
@@ -1125,32 +1125,32 @@
       "endFrame": 1512000,
       "assets": {
         "kick": {
-          "file": "kick-2-base-fad0c605a1b2.opus",
+          "file": "kick-2-base-fdd8fe8a6a5a.opus",
           "frames": 504000,
-          "bytes": 255476,
-          "sha256": "fad0c605a1b2f448b94ec2a854d1533cc8c3f36cf79093a34b250a1019e7864e"
+          "bytes": 255460,
+          "sha256": "fdd8fe8a6a5a4d434f9a71e94764450874130917beaaaa78d509777813a31548"
         },
         "snare": {
-          "file": "snare-2-base-d71a40084fd1.opus",
+          "file": "snare-2-base-4baa590fad8c.opus",
           "frames": 504000,
-          "bytes": 120007,
-          "sha256": "d71a40084fd17bf3c76f597e365abb7a5e794cedeab70ced95512a83f96d294e"
+          "bytes": 119991,
+          "sha256": "4baa590fad8c557554ca652680121254177bc5307dd50181cd29209ddd0e4a83"
         },
         "break": {
           "variants": [
             {
               "id": "base",
-              "file": "break-2-base-abf249007c0a.opus",
+              "file": "break-2-base-f7aae61c384a.opus",
               "frames": 504000,
-              "bytes": 135657,
-              "sha256": "abf249007c0a25d44103bc078f9dcc50270ffd01d0f9cfd8cd80a31485291c6c"
+              "bytes": 135641,
+              "sha256": "f7aae61c384a00780e84e86be723fe05d17ea06421a55ecb3da3846dabdeea7c"
             },
             {
               "id": "chop",
-              "file": "break-2-chop-3d844eee1ced.opus",
+              "file": "break-2-chop-a761d241c52d.opus",
               "frames": 504000,
-              "bytes": 137913,
-              "sha256": "3d844eee1cedd5bc29a48a113bb64bbdb4ceb7232ae130eb17874d70bf2fd5ae",
+              "bytes": 137897,
+              "sha256": "a761d241c52d958338d1c769547079215f74bbf93dd3dd18f97ec68693ba49d9",
               "minSeconds": 240
             }
           ]
@@ -1159,81 +1159,81 @@
           "variants": [
             {
               "id": "base",
-              "file": "hats-2-base-d6824ed46912.opus",
+              "file": "hats-2-base-474c587f47a6.opus",
               "frames": 504000,
-              "bytes": 154321,
-              "sha256": "d6824ed46912b430d72e6f10e0cae9298d1bba1e849c375734968ac83cbf9eb7"
+              "bytes": 154305,
+              "sha256": "474c587f47a6fba84cd8470976565aeb8b7e7216051a26cb0999e3de5c988402"
             },
             {
               "id": "ride",
-              "file": "hats-2-ride-337a2baa91a3.opus",
+              "file": "hats-2-ride-f5f7c5fe7af6.opus",
               "frames": 504000,
-              "bytes": 184816,
-              "sha256": "337a2baa91a393df41b6ff67a269d3edf0fd0b9dcba09e69e89a2a00838b8827",
+              "bytes": 184800,
+              "sha256": "f5f7c5fe7af659ef4b692fdd02f6007a886c7f9284b06e7ae8ad91855acefd41",
               "minSeconds": 180
             }
           ]
         },
         "perc": {
-          "file": "perc-2-base-98ef31202bbc.opus",
+          "file": "perc-2-base-30e36856e71f.opus",
           "frames": 504000,
-          "bytes": 137692,
-          "sha256": "98ef31202bbc78f7032e7429219a36f36d4f7f24cc46df2293d9c51b481c6da6"
+          "bytes": 137676,
+          "sha256": "30e36856e71f716e76b6e53f1eeecf634b483af1c78a496e386d7b91561d0d40"
         },
         "sub": {
-          "file": "sub-2-base-7fb343fb1ca3.opus",
+          "file": "sub-2-base-9260aa5b4979.opus",
           "frames": 504000,
-          "bytes": 280416,
-          "sha256": "7fb343fb1ca3e2bfea03ff576d5e4e8e9038868539d3dc60a935e0fdef72111b"
+          "bytes": 280400,
+          "sha256": "9260aa5b4979d4e0ac951ed68da4421df6eb63151f242e618451ca384d922a57"
         },
         "bass": {
           "variants": [
             {
               "id": "octave",
-              "file": "bass-2-octave-f91e464653bf.opus",
+              "file": "bass-2-octave-02334e214922.opus",
               "frames": 504000,
-              "bytes": 249066,
-              "sha256": "f91e464653bffc057678a119f26d905ee5aa21776a6eff51c45f2a98b969be80"
+              "bytes": 249050,
+              "sha256": "02334e214922551e5e7fc733b26aef2353ea69c8971b424f87b3b6dff9d3295e"
             },
             {
               "id": "reese",
-              "file": "bass-2-reese-cfb400fe5dda.opus",
+              "file": "bass-2-reese-21b9f8f1a786.opus",
               "frames": 504000,
-              "bytes": 226210,
-              "sha256": "cfb400fe5dda9e3d67f4d953113b9e9ec1fd8bf79e077ffc08482acdcc90e1ce",
+              "bytes": 226194,
+              "sha256": "21b9f8f1a786b8c5bf7b853e3576fdfaa65b25e2caa874e8bc6900f5b96a2fec",
               "minSeconds": 200
             },
             {
               "id": "growl",
-              "file": "bass-2-growl-ca653ee229ff.opus",
+              "file": "bass-2-growl-77281f4fb861.opus",
               "frames": 504000,
-              "bytes": 226314,
-              "sha256": "ca653ee229ffabaa40deede1b62e15f6e9b46089fe65c2497cc44b75b0196931",
+              "bytes": 226298,
+              "sha256": "77281f4fb861c14fcb40c4f57401e6912503fcd23dca815252113e990e0f094d",
               "minSeconds": 460
             }
           ]
         },
         "chords": {
-          "file": "chords-2-base-0efbd6f23b52.opus",
+          "file": "chords-2-base-9570dfbf4822.opus",
           "frames": 504000,
-          "bytes": 161013,
-          "sha256": "0efbd6f23b527a1e317185f330b31b1f076104a2b8f087a4ee5bb93b6fd570ec"
+          "bytes": 160997,
+          "sha256": "9570dfbf4822c1fe413fa946c27cc2407d8ecee275927fc77c2913a6b0e39150"
         },
         "arp": {
           "variants": [
             {
               "id": "up",
-              "file": "arp-2-up-af9bcdd2d26e.opus",
+              "file": "arp-2-up-f6dd2198c3b8.opus",
               "frames": 504000,
-              "bytes": 216070,
-              "sha256": "af9bcdd2d26e2ad3c0d46fe393b5ba6e47d5d13795977688ed19b25d36588f0c"
+              "bytes": 216054,
+              "sha256": "f6dd2198c3b83be3cb6bed927a9496d470d8de1cd457034ae49acf44891fe694"
             },
             {
               "id": "three",
-              "file": "arp-2-three-63517b0c82ff.opus",
+              "file": "arp-2-three-172122bc6d06.opus",
               "frames": 504000,
-              "bytes": 244558,
-              "sha256": "63517b0c82ff6343f3295552f071863faf63f69b9821e0ff0f889279fd5df820",
+              "bytes": 244542,
+              "sha256": "172122bc6d0609be3c930b653ed3a902fec8c0e7e25356dfd6c752131ed544f7",
               "minSeconds": 300
             }
           ]
@@ -1242,58 +1242,58 @@
           "variants": [
             {
               "id": "base",
-              "file": "lead-2-base-f486def58662.opus",
+              "file": "lead-2-base-46d0c7336944.opus",
               "frames": 504000,
-              "bytes": 179020,
-              "sha256": "f486def58662c7c391111dec183a73988dd04eb2e1d108074f4d7d40eba057d2"
+              "bytes": 179004,
+              "sha256": "46d0c73369448c7b596392c5098459f9af6d2f10611629dcac63a0897f4209a7"
             },
             {
               "id": "vary",
-              "file": "lead-2-vary-4921e9b6e234.opus",
+              "file": "lead-2-vary-b06fcbe40d44.opus",
               "frames": 504000,
-              "bytes": 179500,
-              "sha256": "4921e9b6e2342063329642c3f81a0f575825a01a1e8a41b15bf11cb9a9d62745",
+              "bytes": 179484,
+              "sha256": "b06fcbe40d44637ec112ef25de1a365d25dea26f13b9bcbe199d58d9f155fe66",
               "minSeconds": 120
             },
             {
               "id": "soar",
-              "file": "lead-2-soar-799e215852a1.opus",
+              "file": "lead-2-soar-468ba94e1b61.opus",
               "frames": 504000,
-              "bytes": 179020,
-              "sha256": "799e215852a12851a5d6b65bdb56682a87dc1bde35e19a8892fc69aaca801353",
+              "bytes": 179004,
+              "sha256": "468ba94e1b6164a64e5596e92a20b6359d444b25301dcb7252d44e9a8ebea847",
               "minSeconds": 420
             }
           ]
         },
         "heavy": {
-          "file": "heavy-2-base-0edd584b39b1.opus",
+          "file": "heavy-2-base-159711b086bd.opus",
           "frames": 504000,
-          "bytes": 5226,
-          "sha256": "0edd584b39b13f32d6e1f98da6ddcadda61746916af0558f1134bd735da81a34"
+          "bytes": 5210,
+          "sha256": "159711b086bdbf2ce34b83f49142a6067f8da88a204fb0e9da1198c517194f24"
         },
         "tension": {
-          "file": "tension-2-base-af384a34cd63.opus",
+          "file": "tension-2-base-741362b67be6.opus",
           "frames": 504000,
-          "bytes": 164561,
-          "sha256": "af384a34cd6379e04a0822c849b2247c6dd772b99ce68bfa03384b6705448e8c"
+          "bytes": 164545,
+          "sha256": "741362b67be610b75e0a77584e54f76ce9cca0e9cff4467757eb894f672e3a7e"
         },
         "chrono": {
-          "file": "chrono-2-base-eadd7d6a7b05.opus",
+          "file": "chrono-2-base-1101659ccc7b.opus",
           "frames": 504000,
-          "bytes": 200785,
-          "sha256": "eadd7d6a7b057d8200a9f5c709407712ccec9ef4f44a177292bf8c20d30d27af"
+          "bytes": 200769,
+          "sha256": "1101659ccc7b66cb245d79c5c55d88448fd91f554c362f1832b42da34e2f45a4"
         },
         "ovr": {
-          "file": "ovr-2-base-ad94a61ef759.opus",
+          "file": "ovr-2-base-ff31fe9d7997.opus",
           "frames": 504000,
-          "bytes": 142444,
-          "sha256": "ad94a61ef759fbd52e542656dc55710c0eb37552508c17e06a472583266a908d"
+          "bytes": 142428,
+          "sha256": "ff31fe9d799706ce0c67f66e5620a0eb1e9583ba792fdce26fed0b6fc333b86f"
         },
         "fx": {
-          "file": "fx-2-base-fcdfdb587716.opus",
+          "file": "fx-2-base-2256778d0138.opus",
           "frames": 504000,
-          "bytes": 77804,
-          "sha256": "fcdfdb587716a71b0d077911cd1683eac0196627e37bf5dc23e6cbf665da1bd3"
+          "bytes": 77788,
+          "sha256": "2256778d01387d1993b77188dfc7e9adf6f054ac57df73708c15f37bde20969f"
         }
       }
     },
@@ -1303,32 +1303,32 @@
       "endFrame": 2016000,
       "assets": {
         "kick": {
-          "file": "kick-3-base-a2531bd65a4c.opus",
+          "file": "kick-3-base-27016699ac6e.opus",
           "frames": 504000,
-          "bytes": 257606,
-          "sha256": "a2531bd65a4c17f5ce67d708877cf47a6f00f8ce5df6b9efac505f1802e03d0c"
+          "bytes": 257590,
+          "sha256": "27016699ac6e5145b3cb4eea1fdffc0d6a0e7963edc60d36bacc520d34f96493"
         },
         "snare": {
-          "file": "snare-3-base-4a8aee6759f5.opus",
+          "file": "snare-3-base-b95f333cdb17.opus",
           "frames": 504000,
-          "bytes": 120476,
-          "sha256": "4a8aee6759f57533162b89d483ec3957ee60513a0cd39a7b406aa9af88cc76f1"
+          "bytes": 120460,
+          "sha256": "b95f333cdb17acb73a04abb9d6a916da3930732012e7e9c95348e310c7b79c96"
         },
         "break": {
           "variants": [
             {
               "id": "base",
-              "file": "break-3-base-5e93e8cc25e6.opus",
+              "file": "break-3-base-f4ffafd1373a.opus",
               "frames": 504000,
-              "bytes": 136630,
-              "sha256": "5e93e8cc25e6b6b8b6665e4d00270a3cd5cc832c0c101c86c8a90cff5711aa81"
+              "bytes": 136614,
+              "sha256": "f4ffafd1373a1cd6c0c79809a0cbddf05f7c88d7bc7b6a535b046aa794ba9ce7"
             },
             {
               "id": "chop",
-              "file": "break-3-chop-1a7ccdf66129.opus",
+              "file": "break-3-chop-b8a7713bbac2.opus",
               "frames": 504000,
-              "bytes": 139132,
-              "sha256": "1a7ccdf66129a5e5fea044268c89fba6dc1817b477016e151ef7468f8f05902c",
+              "bytes": 139116,
+              "sha256": "b8a7713bbac233c16498d7b77e694b6ddbe15b6b882f8ef39a8127a9f150c168",
               "minSeconds": 240
             }
           ]
@@ -1337,81 +1337,81 @@
           "variants": [
             {
               "id": "base",
-              "file": "hats-3-base-fdc280840b4e.opus",
+              "file": "hats-3-base-b3e735f50d47.opus",
               "frames": 504000,
-              "bytes": 154332,
-              "sha256": "fdc280840b4e4a787ecfc894800702a7eb4e9f64d235c62abc42d3ff1a153fcf"
+              "bytes": 154316,
+              "sha256": "b3e735f50d478cdc14ebde2cbe9a4534cc95519d01a91212d61ff9dec9e58924"
             },
             {
               "id": "ride",
-              "file": "hats-3-ride-a37c15b391d3.opus",
+              "file": "hats-3-ride-c3189664c13e.opus",
               "frames": 504000,
-              "bytes": 184785,
-              "sha256": "a37c15b391d3bc3cfb28eda1e5521617b760d05714b7e964a64220a85b266673",
+              "bytes": 184769,
+              "sha256": "c3189664c13e78fc7920f29cef66929b22eee232d5c5cf086210b7a1aa5cae69",
               "minSeconds": 180
             }
           ]
         },
         "perc": {
-          "file": "perc-3-base-35011871f73d.opus",
+          "file": "perc-3-base-8fbd7ba35992.opus",
           "frames": 504000,
-          "bytes": 137778,
-          "sha256": "35011871f73d619b39c54dc1505cfaead045029edd75ca49e3a9b768484d9712"
+          "bytes": 137762,
+          "sha256": "8fbd7ba3599264cada87c846c48f0edcbbd3630503a1fb8a10844f50062a64bf"
         },
         "sub": {
-          "file": "sub-3-base-6af8e8f83612.opus",
+          "file": "sub-3-base-26d72fb63186.opus",
           "frames": 504000,
-          "bytes": 280338,
-          "sha256": "6af8e8f836127fda834075b5d275741ac24f490890bd8828c01d170aef506c30"
+          "bytes": 280322,
+          "sha256": "26d72fb63186b56a7b4a6e445e1e40ed59b41392d2eb77d05d4b9236a3154761"
         },
         "bass": {
           "variants": [
             {
               "id": "octave",
-              "file": "bass-3-octave-a86727465057.opus",
+              "file": "bass-3-octave-ef0da60353db.opus",
               "frames": 504000,
-              "bytes": 249034,
-              "sha256": "a86727465057f1897ca9a692cdc7e062beff054d2e8e4b32217b77b5b58c62d5"
+              "bytes": 249018,
+              "sha256": "ef0da60353db2105445b34588bb9266bf0523b6ea22f556316a12aac251ee32b"
             },
             {
               "id": "reese",
-              "file": "bass-3-reese-05d354ba8159.opus",
+              "file": "bass-3-reese-6a07d581d5b6.opus",
               "frames": 504000,
-              "bytes": 226143,
-              "sha256": "05d354ba8159147c4b4deb235a5f2617464d724ae3e59916b37de6a01f86623c",
+              "bytes": 226127,
+              "sha256": "6a07d581d5b606c4e743a03bf14c653f9459d9df9b72d761d74754b655075628",
               "minSeconds": 200
             },
             {
               "id": "growl",
-              "file": "bass-3-growl-99c249c6c9d4.opus",
+              "file": "bass-3-growl-06950f738697.opus",
               "frames": 504000,
-              "bytes": 226273,
-              "sha256": "99c249c6c9d48f2a4cd4245730f6e5f7252280c0da9d288a56785b58d1cbe35a",
+              "bytes": 226257,
+              "sha256": "06950f738697e38f940a06e52644aefc4be1a42e1edb3666b02c82484b6ed5e4",
               "minSeconds": 460
             }
           ]
         },
         "chords": {
-          "file": "chords-3-base-e4441bf3714e.opus",
+          "file": "chords-3-base-26c1925a6feb.opus",
           "frames": 504000,
-          "bytes": 159097,
-          "sha256": "e4441bf3714ee868e1f951dc241a82bfffe7a7e85984182088391da762e6c227"
+          "bytes": 159081,
+          "sha256": "26c1925a6feba3fe05c2efd492625f0ec3cccd8af0b459bedd8d57b0b7dc2d48"
         },
         "arp": {
           "variants": [
             {
               "id": "up",
-              "file": "arp-3-up-040b92b57575.opus",
+              "file": "arp-3-up-748257e37699.opus",
               "frames": 504000,
-              "bytes": 216005,
-              "sha256": "040b92b5757593ea76757f39eaac14516dd3c6d1508aef6c7f925decb64f9d45"
+              "bytes": 215989,
+              "sha256": "748257e37699a8d4859a0cb2f4a9f5defcf9b1ea813090565ad7cf6aa55f9517"
             },
             {
               "id": "three",
-              "file": "arp-3-three-b4245295d919.opus",
+              "file": "arp-3-three-e0926e30adc4.opus",
               "frames": 504000,
-              "bytes": 244482,
-              "sha256": "b4245295d919ab89414081308541ba9e97455ca9bb690cfe9abb494137a21734",
+              "bytes": 244466,
+              "sha256": "e0926e30adc496b56775b8ce9a0766e39b149659f31becb734930d5b417ccc20",
               "minSeconds": 300
             }
           ]
@@ -1420,58 +1420,58 @@
           "variants": [
             {
               "id": "base",
-              "file": "lead-3-base-2e1efedb8df1.opus",
+              "file": "lead-3-base-7d7a7109b50c.opus",
               "frames": 504000,
-              "bytes": 179373,
-              "sha256": "2e1efedb8df12e50c297f9cab0b770d74c766850cbe52f513238dffd34736c97"
+              "bytes": 179357,
+              "sha256": "7d7a7109b50c8f709e1eb08575b99413e9fa71168e79fd630ff5b82c0df38219"
             },
             {
               "id": "vary",
-              "file": "lead-3-vary-3c1a4c9a3a3e.opus",
+              "file": "lead-3-vary-9299e2e7a9ef.opus",
               "frames": 504000,
-              "bytes": 180201,
-              "sha256": "3c1a4c9a3a3efb1256e16acf6d30a51e9559ec2346222807f3d60f2e88fb94ac",
+              "bytes": 180185,
+              "sha256": "9299e2e7a9ef7c7232c46856e979ba8946dd46d68c03297dad1bbb8a26d840a8",
               "minSeconds": 120
             },
             {
               "id": "soar",
-              "file": "lead-3-soar-59654998f450.opus",
+              "file": "lead-3-soar-b848d1a5ec26.opus",
               "frames": 504000,
-              "bytes": 179373,
-              "sha256": "59654998f4502ef9acf401953a48cc4cd239ba1fa7f5e4760f923211831dd1d6",
+              "bytes": 179357,
+              "sha256": "b848d1a5ec2680b02a6d0dbed2d734e83361edf3a56bb82be6e7b3340d2933b9",
               "minSeconds": 420
             }
           ]
         },
         "heavy": {
-          "file": "heavy-3-base-0816532969d0.opus",
+          "file": "heavy-3-base-bfcdcc079adf.opus",
           "frames": 504000,
-          "bytes": 164352,
-          "sha256": "0816532969d0b2d9a7ab2a45dea052bc1cb525cc5b1d7e41bdf1c158bcb49319"
+          "bytes": 164336,
+          "sha256": "bfcdcc079adf70ce6b395c3312a0c7db9b531d095ca602521e16c1285fb3c5e3"
         },
         "tension": {
-          "file": "tension-3-base-bb33647b2221.opus",
+          "file": "tension-3-base-cc652bf91595.opus",
           "frames": 504000,
-          "bytes": 165353,
-          "sha256": "bb33647b2221e617e3d1373daeeed78209b2d617fea7289f75ba632bcfc0cf36"
+          "bytes": 165337,
+          "sha256": "cc652bf91595a51a664a5abf54ec4737b94416bfc881a8273737a5963647a9e0"
         },
         "chrono": {
-          "file": "chrono-3-base-891595f4eebf.opus",
+          "file": "chrono-3-base-ed8970282017.opus",
           "frames": 504000,
-          "bytes": 200737,
-          "sha256": "891595f4eebf20aff9ce160d2964c27c6c0eed6d2155ed894ea1b75c39546900"
+          "bytes": 200721,
+          "sha256": "ed897028201720a5aa5cca4d08a3b2f01cb93625488c7685c0950878075ad1c3"
         },
         "ovr": {
-          "file": "ovr-3-base-86b90cfaa397.opus",
+          "file": "ovr-3-base-9d589a0c00c3.opus",
           "frames": 504000,
-          "bytes": 142444,
-          "sha256": "86b90cfaa3972ec517415e2d48b8a3677b948ee303c56eadecd16389d5bae22d"
+          "bytes": 142428,
+          "sha256": "9d589a0c00c3755e0b984a91efe749d4aced72c0ab54c12ef11bec9301546207"
         },
         "fx": {
-          "file": "fx-3-base-1dd0329973ca.opus",
+          "file": "fx-3-base-fbe38be27a69.opus",
           "frames": 504000,
-          "bytes": 45159,
-          "sha256": "1dd0329973cadda0e2d1b076376560cc282105d9841b239bbb448b6c4d8a9ff5"
+          "bytes": 45143,
+          "sha256": "fbe38be27a69f388fe4c60f66f68314609781b9a84f102c6a38d7c310852d9d2"
         }
       }
     },
@@ -1481,32 +1481,32 @@
       "endFrame": 2520000,
       "assets": {
         "kick": {
-          "file": "kick-4-base-d08f47a13a0c.opus",
+          "file": "kick-4-base-be6ae5a26d65.opus",
           "frames": 504000,
-          "bytes": 236221,
-          "sha256": "d08f47a13a0c4e31639873a3875c8b8be5dd30c29cf2bfcf95330ea150b34278"
+          "bytes": 236205,
+          "sha256": "be6ae5a26d65f2c5bbe7fa418bcbe715fe7662a9830ae130829d7cfa81681cb5"
         },
         "snare": {
-          "file": "snare-4-base-eaf80f1183f2.opus",
+          "file": "snare-4-base-f8b9b3278bc1.opus",
           "frames": 504000,
-          "bytes": 116482,
-          "sha256": "eaf80f1183f2e3ef92b6829dcb17398b9b94bef6be5e9762dc8e08a02ed75df6"
+          "bytes": 116466,
+          "sha256": "f8b9b3278bc122d9844f962075c822e46795fbf9a28cf7654ea261fcab93f509"
         },
         "break": {
           "variants": [
             {
               "id": "base",
-              "file": "break-4-base-198f21823ccc.opus",
+              "file": "break-4-base-72809d3218b6.opus",
               "frames": 504000,
-              "bytes": 13032,
-              "sha256": "198f21823ccc76b80466c16a75193a5df637a165d73b11815e568d5609b1d5d2"
+              "bytes": 13016,
+              "sha256": "72809d3218b63deef42052e85c429d1e2b87ac416669288b61a4185df89108f2"
             },
             {
               "id": "chop",
-              "file": "break-4-chop-98658364f158.opus",
+              "file": "break-4-chop-97220f488dac.opus",
               "frames": 504000,
-              "bytes": 13034,
-              "sha256": "98658364f158a04c00af3d7bc763469462adca3b0f6ea73f5b50ea8a89553fb6",
+              "bytes": 13018,
+              "sha256": "97220f488dac674fbad7ef4c1f85fdd5d8ab0f6aad557d7c516a9e4a83bfa291",
               "minSeconds": 240
             }
           ]
@@ -1515,81 +1515,81 @@
           "variants": [
             {
               "id": "base",
-              "file": "hats-4-base-30645cce1bc4.opus",
+              "file": "hats-4-base-8b894935260a.opus",
               "frames": 504000,
-              "bytes": 175331,
-              "sha256": "30645cce1bc4918f79d606c26435781ccb9b7e05d8af3eaf914fa3d45c43d0d6"
+              "bytes": 175315,
+              "sha256": "8b894935260abf6faefbf01394212af517c5f32b08488651368dc839e12d2349"
             },
             {
               "id": "ride",
-              "file": "hats-4-ride-fe35ac4cab72.opus",
+              "file": "hats-4-ride-6104f7328187.opus",
               "frames": 504000,
-              "bytes": 175397,
-              "sha256": "fe35ac4cab72efe146d4382f378f958971aff79eb83ebe31775544f0dd67b6d5",
+              "bytes": 175381,
+              "sha256": "6104f7328187bc652a60998467a6b4b6a213502904b991ce6ee617a972249790",
               "minSeconds": 180
             }
           ]
         },
         "perc": {
-          "file": "perc-4-base-9117f92c9561.opus",
+          "file": "perc-4-base-9b91b38f7a78.opus",
           "frames": 504000,
-          "bytes": 124853,
-          "sha256": "9117f92c956118e8ed5fe01dd8eb6374016d754a45f943dd4c654024b9e7b66d"
+          "bytes": 124837,
+          "sha256": "9b91b38f7a78402ce8ec96db4fa21b084b6b1511908007808f27cbe6cf8d844a"
         },
         "sub": {
-          "file": "sub-4-base-ae6564740243.opus",
+          "file": "sub-4-base-17f69880441e.opus",
           "frames": 504000,
-          "bytes": 278135,
-          "sha256": "ae65647402439e12a7615d6e8f82b20bc40134217acb9b77e020e43314f268f6"
+          "bytes": 278119,
+          "sha256": "17f69880441e9e43e051b246d9de0431e8b8f48b0c93f0e688b65719d74561f9"
         },
         "bass": {
           "variants": [
             {
               "id": "octave",
-              "file": "bass-4-octave-88786258dbff.opus",
+              "file": "bass-4-octave-e71f08d566d9.opus",
               "frames": 504000,
-              "bytes": 249207,
-              "sha256": "88786258dbff562637b6ed0249afd7d46e4f716279ceb54010836fa61ea4fddb"
+              "bytes": 249191,
+              "sha256": "e71f08d566d9c260a55fe3ed8d7b3ffa4916208f0c9e393144f04c526353fe2d"
             },
             {
               "id": "reese",
-              "file": "bass-4-reese-b90ebce76515.opus",
+              "file": "bass-4-reese-4602b57a1c7d.opus",
               "frames": 504000,
-              "bytes": 224885,
-              "sha256": "b90ebce76515b89249bd20bc3fbdc7a5c6a406c9c4b77900489343a0d329f27b",
+              "bytes": 224869,
+              "sha256": "4602b57a1c7df181c0806e6047c770f7960e0610505154e89ef2382647da7432",
               "minSeconds": 200
             },
             {
               "id": "growl",
-              "file": "bass-4-growl-8ad6190ed86e.opus",
+              "file": "bass-4-growl-6a99e26fae4c.opus",
               "frames": 504000,
-              "bytes": 223153,
-              "sha256": "8ad6190ed86e534fe4d335ac3bbd7c7e8f4d6c5c0e1edc8006c5b525d5947159",
+              "bytes": 223137,
+              "sha256": "6a99e26fae4cbe38ec18cc9b2e311abe2f090c12339326342a1d8cf19cdb27a4",
               "minSeconds": 460
             }
           ]
         },
         "chords": {
-          "file": "chords-4-base-6714ec461512.opus",
+          "file": "chords-4-base-1123284f79b4.opus",
           "frames": 504000,
-          "bytes": 162229,
-          "sha256": "6714ec4615129ef2a116d0f037c2f8684548898f76e3ef150f01b3b632cca96c"
+          "bytes": 162213,
+          "sha256": "1123284f79b449a7ca37e37c97399f221edd8ec1da5949522e0672222704840e"
         },
         "arp": {
           "variants": [
             {
               "id": "up",
-              "file": "arp-4-up-aebb1f63e152.opus",
+              "file": "arp-4-up-7dca537bdc57.opus",
               "frames": 504000,
-              "bytes": 215204,
-              "sha256": "aebb1f63e152fa3fdd40a549402a78f55df82dcebd6fce38856cdecab79f7c85"
+              "bytes": 215188,
+              "sha256": "7dca537bdc571d07e974794682917231cf6b4fa644252e015d5d7d4efd44a9d1"
             },
             {
               "id": "three",
-              "file": "arp-4-three-b37e74aeaa79.opus",
+              "file": "arp-4-three-27bbd8902382.opus",
               "frames": 504000,
-              "bytes": 245917,
-              "sha256": "b37e74aeaa79e8ae0d4f4d1993f28b5958e85181702abf2930851902186864b6",
+              "bytes": 245901,
+              "sha256": "27bbd890238236d58a67d353d55c20c3a6b79c81da67c17a8f0363506025bb38",
               "minSeconds": 300
             }
           ]
@@ -1598,58 +1598,58 @@
           "variants": [
             {
               "id": "base",
-              "file": "lead-4-base-2948e0c4fbd5.opus",
+              "file": "lead-4-base-a7937e27899d.opus",
               "frames": 504000,
-              "bytes": 187596,
-              "sha256": "2948e0c4fbd5798ea55b9ff59bc3533eeda8b933b25eeba674610afdd9595b1c"
+              "bytes": 187580,
+              "sha256": "a7937e27899d424afc82cd00ac2fee7a1f1eaa8f3f7ae70f77cbdd740f0aeb48"
             },
             {
               "id": "vary",
-              "file": "lead-4-vary-6297266008a2.opus",
+              "file": "lead-4-vary-3b7cc5acdd47.opus",
               "frames": 504000,
-              "bytes": 187718,
-              "sha256": "6297266008a218e8d8a7de6d9ee1a7b0edf517352855847833faea339fe1af54",
+              "bytes": 187702,
+              "sha256": "3b7cc5acdd4724b697e58ae7b4e4c773d8b368b1552dca51656a8834c59fca90",
               "minSeconds": 120
             },
             {
               "id": "soar",
-              "file": "lead-4-soar-db8ef5e28e3e.opus",
+              "file": "lead-4-soar-74f25efca48f.opus",
               "frames": 504000,
-              "bytes": 187596,
-              "sha256": "db8ef5e28e3ec524377df8fbc6d8afccfb557d8631b999e0d598f062e4eecf57",
+              "bytes": 187580,
+              "sha256": "74f25efca48fbafd90e28c511922a792be30b3d1b5478827ee6ff80c96113829",
               "minSeconds": 420
             }
           ]
         },
         "heavy": {
-          "file": "heavy-4-base-e9104a9abd0b.opus",
+          "file": "heavy-4-base-fc2d59c063f4.opus",
           "frames": 504000,
-          "bytes": 45954,
-          "sha256": "e9104a9abd0b3435980dd3c9a5ca5cacad35cdb1e58c1f3d51161eab4977ef2e"
+          "bytes": 45938,
+          "sha256": "fc2d59c063f40afe6496fa09249653a0e3f5203c7b86d51a70790536d558daf1"
         },
         "tension": {
-          "file": "tension-4-base-975050c459e1.opus",
+          "file": "tension-4-base-6041b90ceffe.opus",
           "frames": 504000,
-          "bytes": 164556,
-          "sha256": "975050c459e1e370e0955f1cf74da92b21f4cf6175f439536066dc9333cd8af8"
+          "bytes": 164540,
+          "sha256": "6041b90ceffe3cf5ef22efbb0b4e2f0dcce0f3dc40e15b3f2f4620ddf9dca428"
         },
         "chrono": {
-          "file": "chrono-4-base-d62bbc6e6250.opus",
+          "file": "chrono-4-base-4272586beb1c.opus",
           "frames": 504000,
-          "bytes": 198511,
-          "sha256": "d62bbc6e62505179f223da0306e1b67cbf744ab6beef703ea0e02958c95076da"
+          "bytes": 198495,
+          "sha256": "4272586beb1c4dea96d23d9aaba4de6b9a0f82bf33455d5ba9620e75dceb6181"
         },
         "ovr": {
-          "file": "ovr-4-base-f87c0bc6ef09.opus",
+          "file": "ovr-4-base-2ce75cb23876.opus",
           "frames": 504000,
-          "bytes": 143580,
-          "sha256": "f87c0bc6ef09edb6c8805c2bc8b5e92d8f441357324edf9c677e1886a90c1fb5"
+          "bytes": 143564,
+          "sha256": "2ce75cb238766e50766a9b4aa44bcec0817deafb23fbbffeae12f79682229d9e"
         },
         "fx": {
-          "file": "fx-4-base-6958387d909d.opus",
+          "file": "fx-4-base-4e3420af16a0.opus",
           "frames": 504000,
-          "bytes": 39509,
-          "sha256": "6958387d909dbe304d48b7688de04e64f54c2e9671e99751e71087bddfac67f4"
+          "bytes": 39493,
+          "sha256": "4e3420af16a0c792a3c13d9cdc67fc6b4f061017dba62740f4e7094db1910443"
         }
       }
     },
@@ -1659,102 +1659,102 @@
       "endFrame": 3024000,
       "assets": {
         "kick": {
-          "file": "kick-5-base-e38131f9293d.opus",
+          "file": "kick-5-base-2932c10cc9bd.opus",
           "frames": 504000,
-          "bytes": 114951,
-          "sha256": "e38131f9293d3e5ae3c2a4d683aed2ad435b1ab406c292a10507e01cfd098973"
+          "bytes": 114935,
+          "sha256": "2932c10cc9bd60bd36fdeadcecbab884b0a43ad50255164ae8f447c045df0e2b"
         },
         "snare": {
-          "file": "snare-5-base-de1175379399.opus",
+          "file": "snare-5-base-0129db6b916d.opus",
           "frames": 504000,
-          "bytes": 73968,
-          "sha256": "de11753793994b21164e903b45dfbb2dc26c1ddeb0d3fb160e5d5726b34df5fa"
+          "bytes": 73952,
+          "sha256": "0129db6b916d3f6eaf0ad4306c1feb3ccdf85cf65cea6dc9d7693f7d065c517b"
         },
         "break": {
-          "file": "break-5-base-5b188d5c8595.opus",
+          "file": "break-5-base-6ac642376a98.opus",
           "frames": 504000,
-          "bytes": 2749,
-          "sha256": "5b188d5c8595129838164d1600b804f7547c1b798f081edb63429b01468ccdde"
+          "bytes": 2733,
+          "sha256": "6ac642376a981b415baed0789a6e2c12cbc52429f88861b8cc427a7f2978a910"
         },
         "hats": {
           "variants": [
             {
               "id": "base",
-              "file": "hats-5-base-e6d2e3f42b30.opus",
+              "file": "hats-5-base-955ee25fc6c3.opus",
               "frames": 504000,
-              "bytes": 102010,
-              "sha256": "e6d2e3f42b3086c36191ad4230e0402322701e17f2342c40df7c9b1146ce2c4f"
+              "bytes": 101994,
+              "sha256": "955ee25fc6c3f55825884f007251669dbe4e046a31d5d1d825c93c555ff20f83"
             },
             {
               "id": "ride",
-              "file": "hats-5-ride-2d7764bf8f39.opus",
+              "file": "hats-5-ride-ed194e2b3c73.opus",
               "frames": 504000,
-              "bytes": 102005,
-              "sha256": "2d7764bf8f39a85c619c885b52a68d2d04b9730215957a63bfd19109a68d1550",
+              "bytes": 101989,
+              "sha256": "ed194e2b3c7327b23ff470b36039c5049f26dc9ba7c70952ae50b192ac72cc52",
               "minSeconds": 180
             }
           ]
         },
         "perc": {
-          "file": "perc-5-base-b536008692b0.opus",
+          "file": "perc-5-base-da9340335345.opus",
           "frames": 504000,
-          "bytes": 132414,
-          "sha256": "b536008692b02bc6ebcff47fd81904e767d4998c6c8d8a0c137683c13099c739"
+          "bytes": 132398,
+          "sha256": "da9340335345c22694209951f89d6488e063137a15815c0df508ded72ff33b28"
         },
         "sub": {
-          "file": "sub-5-base-2a97e5095928.opus",
+          "file": "sub-5-base-34504433f324.opus",
           "frames": 504000,
-          "bytes": 278998,
-          "sha256": "2a97e5095928582142cf38869eb6c556133563bf144f36acdd390629b0b11422"
+          "bytes": 278982,
+          "sha256": "34504433f3248e9fab37e956a03a48d5f8b99a3727e823de9034fb9646801af0"
         },
         "bass": {
           "variants": [
             {
               "id": "octave",
-              "file": "bass-5-octave-e9224b82e5f1.opus",
+              "file": "bass-5-octave-b13dbd8929c0.opus",
               "frames": 504000,
-              "bytes": 224473,
-              "sha256": "e9224b82e5f1cb400a7221f5481d24b8ea7a38241939b616474a9c344d507675"
+              "bytes": 224457,
+              "sha256": "b13dbd8929c0296ab27f5e3f3e1091bed3d433486d6f6ca9ea246c062e64a81e"
             },
             {
               "id": "reese",
-              "file": "bass-5-reese-55307e29274e.opus",
+              "file": "bass-5-reese-7d3c70132ce5.opus",
               "frames": 504000,
-              "bytes": 224735,
-              "sha256": "55307e29274ee05ff15587b3e754c34aa2de651480cdcec7b26171031b0ee324",
+              "bytes": 224719,
+              "sha256": "7d3c70132ce592c1b183bad0616dc35b86163a5cfb96f8d91e545a3202d80119",
               "minSeconds": 200
             },
             {
               "id": "growl",
-              "file": "bass-5-growl-81019cb48175.opus",
+              "file": "bass-5-growl-faed2f467319.opus",
               "frames": 504000,
-              "bytes": 224172,
-              "sha256": "81019cb481754cce31b30d924f4e340c72971659d7a922332c60b1e82a0b50c4",
+              "bytes": 224156,
+              "sha256": "faed2f4673190bec4db120dcfd22184d889c39f00e1641216cee3cc6546f5d63",
               "minSeconds": 460
             }
           ]
         },
         "chords": {
-          "file": "chords-5-base-7efd878d2667.opus",
+          "file": "chords-5-base-93125f72ab5f.opus",
           "frames": 504000,
-          "bytes": 160745,
-          "sha256": "7efd878d2667b4558c4268deb92deaae1df3a2af0d996f30376e341d016192c6"
+          "bytes": 160729,
+          "sha256": "93125f72ab5f26f4a41e990f21acd665302d36d36f4e17d958ff2acb6f1b687d"
         },
         "arp": {
           "variants": [
             {
               "id": "up",
-              "file": "arp-5-up-da8204ca3384.opus",
+              "file": "arp-5-up-1046538fd9ff.opus",
               "frames": 504000,
-              "bytes": 215322,
-              "sha256": "da8204ca3384e85c58c075b27bd117419b6c9d4ec16d463ff0567f54e702ef9b"
+              "bytes": 215306,
+              "sha256": "1046538fd9ff803fe03d49b00d952635e1ba136db8ab76557275ddefe4049fe2"
             },
             {
               "id": "three",
-              "file": "arp-5-three-0f04b3fa63f3.opus",
+              "file": "arp-5-three-2e6c669b5e25.opus",
               "frames": 504000,
-              "bytes": 246526,
-              "sha256": "0f04b3fa63f3034585134b84a9e8bc18c1882c3b1211fe2e1062b2ad5c001859",
+              "bytes": 246510,
+              "sha256": "2e6c669b5e2540d5ce2d46fa62f6fa33bd0f8b877d3db1dea30c527b0a350537",
               "minSeconds": 300
             }
           ]
@@ -1763,58 +1763,58 @@
           "variants": [
             {
               "id": "base",
-              "file": "lead-5-base-db509242eb6b.opus",
+              "file": "lead-5-base-6df3eb0efd80.opus",
               "frames": 504000,
-              "bytes": 186978,
-              "sha256": "db509242eb6b894af7993ba6e8353945708e3a5e0851953a1320ebfa2b08079b"
+              "bytes": 186962,
+              "sha256": "6df3eb0efd80ec230f2eb82c905ad15c4a617fdb8bcb05f8160f111189bc79e8"
             },
             {
               "id": "vary",
-              "file": "lead-5-vary-9eec91f3623e.opus",
+              "file": "lead-5-vary-95e496322c1a.opus",
               "frames": 504000,
-              "bytes": 187843,
-              "sha256": "9eec91f3623eb5623192a362635aa3cc8a4a31eb87418faae4bd80f31ec31ecb",
+              "bytes": 187827,
+              "sha256": "95e496322c1aa0e82eed5ecf8b47721cc517c9724ab555b65ab4eacf7bb5a5b0",
               "minSeconds": 120
             },
             {
               "id": "soar",
-              "file": "lead-5-soar-f0419e4898a5.opus",
+              "file": "lead-5-soar-c8f81f198382.opus",
               "frames": 504000,
-              "bytes": 186977,
-              "sha256": "f0419e4898a5c0cf72aab742cc998ec7455afac1da0a22d84dd078c78a194dd0",
+              "bytes": 186961,
+              "sha256": "c8f81f1983821f2f514fc35e9b00a6b3102b10dfc0a87ade9d58d75adcb7770f",
               "minSeconds": 420
             }
           ]
         },
         "heavy": {
-          "file": "heavy-5-base-a457255782ac.opus",
+          "file": "heavy-5-base-611f4c700ab6.opus",
           "frames": 504000,
-          "bytes": 4987,
-          "sha256": "a457255782ac6fa3e11eeb961d9e85a4ceb06ef3d9294d324fa7f9255d2fdce8"
+          "bytes": 4971,
+          "sha256": "611f4c700ab6d213a91ef970c5c9b0a880f4fe1628e16157806d367ceb6ee339"
         },
         "tension": {
-          "file": "tension-5-base-5853b00ca815.opus",
+          "file": "tension-5-base-b2a165ba9d4a.opus",
           "frames": 504000,
-          "bytes": 165350,
-          "sha256": "5853b00ca815dd488c38d2e0dc17c04d852970d9e39e73716505c391becc4ddc"
+          "bytes": 165334,
+          "sha256": "b2a165ba9d4afdad8d19c9ba460c1fda02f5dc20171ab790ed8fce0135ac0b1f"
         },
         "chrono": {
-          "file": "chrono-5-base-59d67079ebd0.opus",
+          "file": "chrono-5-base-78bed57c8d23.opus",
           "frames": 504000,
-          "bytes": 198373,
-          "sha256": "59d67079ebd041e523af5ad636ad02ae64589a3a14bea90e253903e272b209d9"
+          "bytes": 198357,
+          "sha256": "78bed57c8d238cbaffc33dcaf7b0be4006285414a00307296e6d58d7b234fd35"
         },
         "ovr": {
-          "file": "ovr-5-base-60d2b50e25d8.opus",
+          "file": "ovr-5-base-40e20a42dac3.opus",
           "frames": 504000,
-          "bytes": 143693,
-          "sha256": "60d2b50e25d8707099e69f8ce9ab2d72ef661d27c9cf3f3029272c4352c24751"
+          "bytes": 143677,
+          "sha256": "40e20a42dac3c4f31762c5d2f8298611bbfccfb7cb2ba724b66c4b01af0860b3"
         },
         "fx": {
-          "file": "fx-5-base-ba9acaa761bb.opus",
+          "file": "fx-5-base-335ac3d2bcf4.opus",
           "frames": 504000,
-          "bytes": 48372,
-          "sha256": "ba9acaa761bbdd07d04c0998961ae63f4f69c9fee248f2538c1ac80b5d1d9945"
+          "bytes": 48356,
+          "sha256": "335ac3d2bcf47bf13987a6eab6fe4135f9ecb6fad1ace599652dc14e97039952"
         }
       }
     },
@@ -1824,32 +1824,32 @@
       "endFrame": 3528000,
       "assets": {
         "kick": {
-          "file": "kick-6-base-f0ffe4f4ded1.opus",
+          "file": "kick-6-base-fdd8fe8a6a5a.opus",
           "frames": 504000,
-          "bytes": 255476,
-          "sha256": "f0ffe4f4ded16bfe1befb0a8d0df804c1c61843aed3cd37552de33c549a34712"
+          "bytes": 255460,
+          "sha256": "fdd8fe8a6a5a4d434f9a71e94764450874130917beaaaa78d509777813a31548"
         },
         "snare": {
-          "file": "snare-6-base-be5ff637d5b2.opus",
+          "file": "snare-6-base-a4b93b6163a0.opus",
           "frames": 504000,
-          "bytes": 120455,
-          "sha256": "be5ff637d5b27a14823593e790343a71d7fc58d47f6f400dea4d72d44cb9bb18"
+          "bytes": 120439,
+          "sha256": "a4b93b6163a097bbb3e21d03038b72d6baa5c97be0562ece5ddec8a4c74e6d20"
         },
         "break": {
           "variants": [
             {
               "id": "base",
-              "file": "break-6-base-50b1400da4fd.opus",
+              "file": "break-6-base-4032fe63755e.opus",
               "frames": 504000,
-              "bytes": 135668,
-              "sha256": "50b1400da4fd978c72a78e0d21a1f3d3ea979fec47720d19667b09ef9926ade0"
+              "bytes": 135652,
+              "sha256": "4032fe63755e616f3b2727801c39c2ef35219b93c160bb829e064f47f398d0d3"
             },
             {
               "id": "chop",
-              "file": "break-6-chop-01ae74489441.opus",
+              "file": "break-6-chop-e9734b65ae43.opus",
               "frames": 504000,
-              "bytes": 137932,
-              "sha256": "01ae7448944112590587086f68e0d3bc52f95f03b198583f6e196225852f3149",
+              "bytes": 137916,
+              "sha256": "e9734b65ae43b23c339077d00d5dcb197a94babfdea1aadf899aaf54b7c51aa1",
               "minSeconds": 240
             }
           ]
@@ -1858,81 +1858,81 @@
           "variants": [
             {
               "id": "base",
-              "file": "hats-6-base-1e4421de5c11.opus",
+              "file": "hats-6-base-357c4daec3ce.opus",
               "frames": 504000,
-              "bytes": 154302,
-              "sha256": "1e4421de5c11d10670368bbd1d983aece9410aebf095a9af7c76e0ccfb142a76"
+              "bytes": 154286,
+              "sha256": "357c4daec3ce2351093d8f32b47cda10c72fae7e0d087d2e1a428d6a743fbed5"
             },
             {
               "id": "ride",
-              "file": "hats-6-ride-a08fabffea56.opus",
+              "file": "hats-6-ride-0da6b3e3a0d3.opus",
               "frames": 504000,
-              "bytes": 184831,
-              "sha256": "a08fabffea56618a407c3d75ec0a3f3737d89a8485d26dbde8829b2ad95bbdcd",
+              "bytes": 184815,
+              "sha256": "0da6b3e3a0d393f721983149c19ee67e2ea0d97919c7ff23cdd8aea95348e7a1",
               "minSeconds": 180
             }
           ]
         },
         "perc": {
-          "file": "perc-6-base-e6a5510461b6.opus",
+          "file": "perc-6-base-f67c1cf5f96b.opus",
           "frames": 504000,
-          "bytes": 137772,
-          "sha256": "e6a5510461b6bd9323538424abe84d0b3cdc8217f93fe66ec4d86dd3c611f532"
+          "bytes": 137756,
+          "sha256": "f67c1cf5f96b466606376d791f7543106c9cab5d39f6b76d9ced9ab7d8cee511"
         },
         "sub": {
-          "file": "sub-6-base-b6a8297dd005.opus",
+          "file": "sub-6-base-9260aa5b4979.opus",
           "frames": 504000,
-          "bytes": 280416,
-          "sha256": "b6a8297dd00537042f08ed86461daa44a66c4be643b06f338334f3e4720ddb2c"
+          "bytes": 280400,
+          "sha256": "9260aa5b4979d4e0ac951ed68da4421df6eb63151f242e618451ca384d922a57"
         },
         "bass": {
           "variants": [
             {
               "id": "octave",
-              "file": "bass-6-octave-4e52346a016e.opus",
+              "file": "bass-6-octave-7b639f759b8c.opus",
               "frames": 504000,
-              "bytes": 249070,
-              "sha256": "4e52346a016e3fdd2cb5fcb1972d7aa824e1b7bd3f324e6d186f061b2287552d"
+              "bytes": 249054,
+              "sha256": "7b639f759b8c75d0b2529fe715f4ec10b963e4a7282d68f2507cfede4ee4a65c"
             },
             {
               "id": "reese",
-              "file": "bass-6-reese-35b9eddf96ad.opus",
+              "file": "bass-6-reese-21b9f8f1a786.opus",
               "frames": 504000,
-              "bytes": 226210,
-              "sha256": "35b9eddf96ad210872a42ef24e479fe3c9eace38382196d2d1ba08a5a76037b2",
+              "bytes": 226194,
+              "sha256": "21b9f8f1a786b8c5bf7b853e3576fdfaa65b25e2caa874e8bc6900f5b96a2fec",
               "minSeconds": 200
             },
             {
               "id": "growl",
-              "file": "bass-6-growl-378cde5d4f82.opus",
+              "file": "bass-6-growl-f079eb098f0e.opus",
               "frames": 504000,
-              "bytes": 226359,
-              "sha256": "378cde5d4f8254bc925eda04721f175799b64a229fd0cb9c070469b499d44fb6",
+              "bytes": 226343,
+              "sha256": "f079eb098f0ee8e583681601d627d3b64f3b606045e71c67d75622fa3026b710",
               "minSeconds": 460
             }
           ]
         },
         "chords": {
-          "file": "chords-6-base-3cd2442f7bbd.opus",
+          "file": "chords-6-base-aa3a971f6eac.opus",
           "frames": 504000,
-          "bytes": 164553,
-          "sha256": "3cd2442f7bbd485169decb607b5ee50bb7495a7539936321e67b47dd53c716f6"
+          "bytes": 164537,
+          "sha256": "aa3a971f6eacc070583aec3bff0582b235be62a06815aed36584ca08aa7b216b"
         },
         "arp": {
           "variants": [
             {
               "id": "up",
-              "file": "arp-6-up-f93f057b3ccc.opus",
+              "file": "arp-6-up-ac4bfd5743d4.opus",
               "frames": 504000,
-              "bytes": 215900,
-              "sha256": "f93f057b3cccaf66a86d11ad9061aeafd4463d5f185235d31d37833b8bc1abd2"
+              "bytes": 215884,
+              "sha256": "ac4bfd5743d4ac44afc53206a3b19d3eb39ecd4f4269f1a89d3cf9f7166b5be4"
             },
             {
               "id": "three",
-              "file": "arp-6-three-084a05e77d3a.opus",
+              "file": "arp-6-three-d0fcc55e4080.opus",
               "frames": 504000,
-              "bytes": 244923,
-              "sha256": "084a05e77d3a37bf8b9297b7d66f6294ae6fe246668649d7d67e9a6db62fc884",
+              "bytes": 244907,
+              "sha256": "d0fcc55e4080b252c68eee7a2a0ece2a0d9d40ccd7843e483c54affb25aa8bfc",
               "minSeconds": 300
             }
           ]
@@ -1941,58 +1941,58 @@
           "variants": [
             {
               "id": "base",
-              "file": "lead-6-base-7be977fdd070.opus",
+              "file": "lead-6-base-0bacab66992a.opus",
               "frames": 504000,
-              "bytes": 178764,
-              "sha256": "7be977fdd070719b2f64cfa536188714d7246586b5131f7a3f1fae7c2ff386e6"
+              "bytes": 178748,
+              "sha256": "0bacab66992aacfe8e9e0d34e0aeb95d425e2e5407715a95bba4f55a12ec8273"
             },
             {
               "id": "vary",
-              "file": "lead-6-vary-bd1c498421bb.opus",
+              "file": "lead-6-vary-6117bcc6574a.opus",
               "frames": 504000,
-              "bytes": 179032,
-              "sha256": "bd1c498421bbcc3cba4e56457ec4584a47eda7925c134f6b8ac6304b29bc9272",
+              "bytes": 179016,
+              "sha256": "6117bcc6574a1f7b11650519650bb7043a7354663a55bbded80af16298259eba",
               "minSeconds": 120
             },
             {
               "id": "soar",
-              "file": "lead-6-soar-ba071aca3a5c.opus",
+              "file": "lead-6-soar-8b005a16958b.opus",
               "frames": 504000,
-              "bytes": 169964,
-              "sha256": "ba071aca3a5cb1d8f5e797b10d69cf42673e5b51fcccc350bd9aab0619d0ec1b",
+              "bytes": 169948,
+              "sha256": "8b005a16958b0e1f129aa0743ed218f1a5e38aaf958b72fc89e23568512cd90b",
               "minSeconds": 420
             }
           ]
         },
         "heavy": {
-          "file": "heavy-6-base-c2370bc96a29.opus",
+          "file": "heavy-6-base-9cc768cdbe4f.opus",
           "frames": 504000,
-          "bytes": 164836,
-          "sha256": "c2370bc96a290f95dd9be0f883d38b24238f021cc6a0c5ceb6fe23c220091405"
+          "bytes": 164820,
+          "sha256": "9cc768cdbe4f9dcae8feb6b792e131c1879fb4d49b739861c7370c9fcccc553d"
         },
         "tension": {
-          "file": "tension-6-base-aa5c4af93218.opus",
+          "file": "tension-6-base-c1ed3d7960cb.opus",
           "frames": 504000,
-          "bytes": 164557,
-          "sha256": "aa5c4af93218f90dc4c7dc09a63f61a7d14923caf49b43988cf157c78f16e552"
+          "bytes": 164541,
+          "sha256": "c1ed3d7960cb3654e5e8c8b21d50ea4debe6e598fad6f2931d7560af11958b18"
         },
         "chrono": {
-          "file": "chrono-6-base-76b20348a401.opus",
+          "file": "chrono-6-base-ee19d2ca6c85.opus",
           "frames": 504000,
-          "bytes": 200652,
-          "sha256": "76b20348a401c80158ca3cd0cb9a8fd14241f521e5c030b9b9edc9c9040e3b28"
+          "bytes": 200636,
+          "sha256": "ee19d2ca6c850b58d324d091678cf0398055e1cb69e91700838293c09f6df45d"
         },
         "ovr": {
-          "file": "ovr-6-base-08f1396026c7.opus",
+          "file": "ovr-6-base-d73b81f899e8.opus",
           "frames": 504000,
-          "bytes": 142488,
-          "sha256": "08f1396026c7693e87312df34b30beb0ae09cb1b7b6c18601960c984064d3f30"
+          "bytes": 142472,
+          "sha256": "d73b81f899e86f4c77982ffa3e909a912da44897f3d311846980f48308a07196"
         },
         "fx": {
-          "file": "fx-6-base-be6641b1227f.opus",
+          "file": "fx-6-base-836f46cec3cb.opus",
           "frames": 504000,
-          "bytes": 78247,
-          "sha256": "be6641b1227f0e82b6cb9222d8fc02bea3d5f337855e0c30cb9f4a90d790ae88"
+          "bytes": 78231,
+          "sha256": "836f46cec3cb5f94efcec1db6717e27da1a75740adf9b01c038819a5f2390a3d"
         }
       }
     },
@@ -2002,32 +2002,32 @@
       "endFrame": 4032000,
       "assets": {
         "kick": {
-          "file": "kick-7-base-29bd1a7cfdab.opus",
+          "file": "kick-7-base-d690c61c27c2.opus",
           "frames": 504000,
-          "bytes": 257597,
-          "sha256": "29bd1a7cfdab5f5eefa67c72fcec3f64d6984f54f9f445fe3c9fc424743e113a"
+          "bytes": 257581,
+          "sha256": "d690c61c27c28dc33e902bfc8a79e7cc2fa0a017c67942f2eec7acc395023d34"
         },
         "snare": {
-          "file": "snare-7-base-b493895f111b.opus",
+          "file": "snare-7-base-adf66656c0bb.opus",
           "frames": 504000,
-          "bytes": 120452,
-          "sha256": "b493895f111bb364dae7715421b11590b1e7386e6a24ca427522761776f3f32f"
+          "bytes": 120436,
+          "sha256": "adf66656c0bb47d83acd7755421dcd90fadc0f36b7fa89ae794d43db56f030c6"
         },
         "break": {
           "variants": [
             {
               "id": "base",
-              "file": "break-7-base-96cfbf8dbcd9.opus",
+              "file": "break-7-base-5f30abf9ce75.opus",
               "frames": 504000,
-              "bytes": 136623,
-              "sha256": "96cfbf8dbcd9aa4b745885b61e776b592413a35df1dfb41e315ec3da1b916835"
+              "bytes": 136607,
+              "sha256": "5f30abf9ce753f7ffb9dbf2057cb0308eb1c5a0cf795856d25d8f7842e9861dd"
             },
             {
               "id": "chop",
-              "file": "break-7-chop-eceb419a9b90.opus",
+              "file": "break-7-chop-ff2b83171c7f.opus",
               "frames": 504000,
-              "bytes": 139109,
-              "sha256": "eceb419a9b90373f8907ce90573d09e63277fbf8df0b61d3f8085dd95bd4ee8c",
+              "bytes": 139093,
+              "sha256": "ff2b83171c7fb837e6182aae7ec5ee94bebf83d9c6bc60c2c763ffd4c3b83bb9",
               "minSeconds": 240
             }
           ]
@@ -2036,81 +2036,81 @@
           "variants": [
             {
               "id": "base",
-              "file": "hats-7-base-1c6b95dbf998.opus",
+              "file": "hats-7-base-7b228076700b.opus",
               "frames": 504000,
-              "bytes": 154276,
-              "sha256": "1c6b95dbf998a30633b75cfb283976ffc7c9dfe7461ddde74b91adda90bf38fc"
+              "bytes": 154260,
+              "sha256": "7b228076700b6b43b344b2d5bcb94128514e30f543ec4d03eac54afb2200f3dd"
             },
             {
               "id": "ride",
-              "file": "hats-7-ride-70255c15e778.opus",
+              "file": "hats-7-ride-fa0fc0db672f.opus",
               "frames": 504000,
-              "bytes": 184753,
-              "sha256": "70255c15e7787dba2317fc904c3c0def422be48495911ea08632039b81cfa5e7",
+              "bytes": 184737,
+              "sha256": "fa0fc0db672f897edb8ea2b2fe08050cca844f8873477cca3fbb4aac58790439",
               "minSeconds": 180
             }
           ]
         },
         "perc": {
-          "file": "perc-7-base-7304b36138a2.opus",
+          "file": "perc-7-base-b24e17a74ab1.opus",
           "frames": 504000,
-          "bytes": 137776,
-          "sha256": "7304b36138a2d78cb7b96985ebfa1f8ac916220be72189652c19b20e0b72f698"
+          "bytes": 137760,
+          "sha256": "b24e17a74ab1ea73be514859773a202d3d37f56534897fe7185dc0e646c1dce2"
         },
         "sub": {
-          "file": "sub-7-base-8801c5331387.opus",
+          "file": "sub-7-base-961ceb40f47e.opus",
           "frames": 504000,
-          "bytes": 280335,
-          "sha256": "8801c53313877cc18cb2e2b8411477dcdc529b361e60f8f8086534b447cbfabd"
+          "bytes": 280319,
+          "sha256": "961ceb40f47e76364b7d6b0549f9f6e884e5a5f05c98356733d7bb0139a7960a"
         },
         "bass": {
           "variants": [
             {
               "id": "octave",
-              "file": "bass-7-octave-19aa96091715.opus",
+              "file": "bass-7-octave-3e65925226e6.opus",
               "frames": 504000,
-              "bytes": 249033,
-              "sha256": "19aa960917153ecd28386b4fcf3f834d0af4bf35c563374144df2a281cd5f21b"
+              "bytes": 249017,
+              "sha256": "3e65925226e62274a9b545fd2e1e2dff81a06d38a8809303a3feb77489cd9bf2"
             },
             {
               "id": "reese",
-              "file": "bass-7-reese-2628de0e64b4.opus",
+              "file": "bass-7-reese-23c53335fbe4.opus",
               "frames": 504000,
-              "bytes": 226140,
-              "sha256": "2628de0e64b41fabc987a7583e1f669003e684244e7da60e46775e7ef42248e7",
+              "bytes": 226124,
+              "sha256": "23c53335fbe45c70013727996ef8f8564e2ea77ad184034af033490d57d37287",
               "minSeconds": 200
             },
             {
               "id": "growl",
-              "file": "bass-7-growl-83ca0049257f.opus",
+              "file": "bass-7-growl-59d064752649.opus",
               "frames": 504000,
-              "bytes": 226374,
-              "sha256": "83ca0049257f821f1dc0c26603ea60c505ba8782d415abd8ae1acb6916ebeaef",
+              "bytes": 226358,
+              "sha256": "59d064752649a10a50466456e4e3878b506193707b4b75bbbc12132f43c604ff",
               "minSeconds": 460
             }
           ]
         },
         "chords": {
-          "file": "chords-7-base-bd164b8490dc.opus",
+          "file": "chords-7-base-440d63bee377.opus",
           "frames": 504000,
-          "bytes": 162125,
-          "sha256": "bd164b8490dc7979eecf819248faf3a8f43ddb7e06962cc28e821cf3b585fb6c"
+          "bytes": 162109,
+          "sha256": "440d63bee37700e5c05077f56d053110b65e76698533b560c44842a1fd87f7a4"
         },
         "arp": {
           "variants": [
             {
               "id": "up",
-              "file": "arp-7-up-50f9c22e80ee.opus",
+              "file": "arp-7-up-0bc0c0ab53b4.opus",
               "frames": 504000,
-              "bytes": 215746,
-              "sha256": "50f9c22e80eefea52ccc57f0e85221dc76ffb3faad4ea5b2750c06037e3d5292"
+              "bytes": 215730,
+              "sha256": "0bc0c0ab53b44c7d54bbd24e57aa2e3a7956010ca7be21db433d8c7c8cc3e71b"
             },
             {
               "id": "three",
-              "file": "arp-7-three-8985242e1e6a.opus",
+              "file": "arp-7-three-74c0829551f2.opus",
               "frames": 504000,
-              "bytes": 244668,
-              "sha256": "8985242e1e6a9e4623978c45ffdfa4102f5dbb34085d9bff6c061a7b2e7c8790",
+              "bytes": 244652,
+              "sha256": "74c0829551f2312bb6c0f4618a9d7261f0f1c65f10a684922db7b0064876e1ef",
               "minSeconds": 300
             }
           ]
@@ -2119,58 +2119,58 @@
           "variants": [
             {
               "id": "base",
-              "file": "lead-7-base-c23a1283fed9.opus",
+              "file": "lead-7-base-a4894ff2daf9.opus",
               "frames": 504000,
-              "bytes": 179612,
-              "sha256": "c23a1283fed9cc542b660b84bba81f0d4776da5433e2434c6c112bf12564ac4a"
+              "bytes": 179596,
+              "sha256": "a4894ff2daf97508a4818edddda8870e58437c291413cbd1f56c20e5a4939b4c"
             },
             {
               "id": "vary",
-              "file": "lead-7-vary-8a8efe507116.opus",
+              "file": "lead-7-vary-f44d01f0a7fb.opus",
               "frames": 504000,
-              "bytes": 180277,
-              "sha256": "8a8efe50711688c6f5971d6acebdd9aeb2c3e162db7d6ba1e6bf684b67f4d1a9",
+              "bytes": 180261,
+              "sha256": "f44d01f0a7fb309e126c2af3248a0769e43f1cbe3d469ad4347a12e3e9e548b6",
               "minSeconds": 120
             },
             {
               "id": "soar",
-              "file": "lead-7-soar-9ad9e33ac28f.opus",
+              "file": "lead-7-soar-8d5e9d0f5fec.opus",
               "frames": 504000,
-              "bytes": 178353,
-              "sha256": "9ad9e33ac28fac00a176c4f9b893307426affe300a078544e9de984db0b1fa2f",
+              "bytes": 178337,
+              "sha256": "8d5e9d0f5fec6c2414e09c5f1d08794edba21b6edb8a9248f3f19e6622778b48",
               "minSeconds": 420
             }
           ]
         },
         "heavy": {
-          "file": "heavy-7-base-77db4c5250fd.opus",
+          "file": "heavy-7-base-96c1d23af939.opus",
           "frames": 504000,
-          "bytes": 164151,
-          "sha256": "77db4c5250fd3ac5a661c4bbad4663af191454a87a1d9b0a759cfb4535aca83b"
+          "bytes": 164135,
+          "sha256": "96c1d23af9390a173373644d84c048d36d3f29a3637e880720509d3f815ec76f"
         },
         "tension": {
-          "file": "tension-7-base-383c6d93d617.opus",
+          "file": "tension-7-base-6079fb02b766.opus",
           "frames": 504000,
-          "bytes": 165355,
-          "sha256": "383c6d93d617899a504860570efd164462ac4ebb57b01050569f6c943c7d21cc"
+          "bytes": 165339,
+          "sha256": "6079fb02b766de21c13fb6283e7fa66c3a59070c18928717f12839a97b8cf1dd"
         },
         "chrono": {
-          "file": "chrono-7-base-1a6988501ffa.opus",
+          "file": "chrono-7-base-0b71b742564d.opus",
           "frames": 504000,
-          "bytes": 200798,
-          "sha256": "1a6988501ffa8ceb8082fff43e0bd5f3faf0d7d3c1f4ff45031595f0e642fd1a"
+          "bytes": 200782,
+          "sha256": "0b71b742564d583cceb06b00bf092a2275298582a69080a2379dedb2f9da793b"
         },
         "ovr": {
-          "file": "ovr-7-base-0eff849fd499.opus",
+          "file": "ovr-7-base-f9c465de7a92.opus",
           "frames": 504000,
-          "bytes": 142453,
-          "sha256": "0eff849fd4996bdab41983b8862c02a6ed55c6781a59a981adbe1f8abf2b6cd9"
+          "bytes": 142437,
+          "sha256": "f9c465de7a92dcb6bda14abb312bd21adfd4ff71ec54c87f210f652d86c42486"
         },
         "fx": {
-          "file": "fx-7-base-0f024edf4070.opus",
+          "file": "fx-7-base-69285820a58e.opus",
           "frames": 504000,
-          "bytes": 45387,
-          "sha256": "0f024edf407032b5b8c8ff85ed4d8c56d40826af4e63517c361da6d9002f97af"
+          "bytes": 45371,
+          "sha256": "69285820a58ea83ccf657b9a5c7c324bbcbdba7f0db01e98c763dbde5748f3de"
         }
       }
     }

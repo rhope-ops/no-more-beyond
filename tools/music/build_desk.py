@@ -31,26 +31,22 @@ CATALOG = {'tracks': [
     # Heliopause: cut by Tyler on the Desk (Nov 3); its draft stays in data/music but is off the Desk (256 MiB artifact limit).
     {'id': 'null-grid', 'parts': ['Grid', 'Grid', 'Surge', 'Surge', 'Void', 'Grid'], 'title': 'Null Grid', 'group': 'Run tracks', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
      'versions': [v('claude-r2', 'draft', 'data/music/null-grid.claude-r2.json', 'Slowed from 180 to 140 BPM (-22%); darker square lead with a sub octave, square pad and plucks, heavier kick. C minor.', 'r2')]},
-    {'id': 'accretion', 'parts': ['Groove', 'Call', 'Drop', 'Drop', 'Break', 'Rise', 'Lift', 'Climax'], 'title': 'Accretion', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r1', 'draft', 'data/music/accretion.claude-r1.json', 'Pendulum technique. 175 BPM, B minor. Hammered repeated-note riff on a rave hoover, off-beat rave stabs, talking growl bass in the drops, synthwave octave bass in half time. Lift goes up a whole step.', 'r1')]},
     {'id': 'magnetar', 'parts': ['Dread', 'Build', 'Fire', 'Fire', 'Dread', 'Rebirth', 'Rebirth', 'Fire'], 'title': 'Magnetar', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r1', 'draft', 'data/music/magnetar.claude-r1.json', 'Choir track ("Away" technique). 168 BPM, D minor with a Phrygian E-flat. The full choir sings the theme over rolling drums and organ; it chants in the dread sections; the same theme turns major in Rebirth (terror to triumph).', 'r1')]},
-    {'id': 'roche-limit', 'parts': ['Groove', 'Call', 'Drop', 'Drop', 'Break', 'Build', 'Ring', 'Climax'], 'title': 'Roche Limit', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r1', 'draft', 'data/music/roche-limit.claude-r1.json', 'Dimension / Matrix & Futurebound technique. 175 BPM, E minor. Syncopated vocal-chop theme, a tearing reese, side-chained pluck stabs; the Ring section turns to the relative major for the lift.', 'r1')]},
-    {'id': 'parallax', 'parts': ['Groove', 'Call', 'Drop', 'Drop', 'Break', 'Build', 'Drop', 'Lift'], 'title': 'Parallax', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r1', 'draft', 'data/music/parallax.claude-r1.json', 'Ilan Bluestone technique. 160 BPM breakbeat trance, B-flat minor. A long emotional line on a trance pluck lead, a 3-against-4 pluck sequence, gated chords, rolling liquid bass.', 'r1')]},
-    {'id': 'penumbra', 'parts': ['Groove', 'Call', 'Drop', 'Drop', 'Lift', 'Build', 'Drop', 'Lift'], 'title': 'Penumbra', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r1', 'draft', 'data/music/penumbra.claude-r1.json', 'Royksopp technique. 168 BPM, F-sharp minor (Dorian). A robot voice (vocoder) sings the theme over half-time synthwave drums with a big snare room; a squelching analog sequence; drum-and-bass break in the drops.', 'r1')]},
+     'versions': [v('claude-r2', 'draft', 'data/music/magnetar.claude-r2.json', 'Rebirth fixed: the middle choir part now takes its note from the chord (r1 sang C-sharp over C major). The organ doubling of the theme is gone; a low cello counter-line moves while the choir holds and holds while it moves. 168 BPM, D minor.', 'r2')]},
+    {'id': 'roche-limit', 'parts': ['Groove', 'Call', 'Drop', 'Drop', 'Break', 'Build', 'Lift', 'Climax'], 'title': 'Roche Limit', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
+     'versions': [v('claude-r2', 'draft', 'data/music/roche-limit.claude-r2.json', 'Rebuilt around the r1 Break (kept as it was). The choir sings the theme in long notes; a dark saw answers in its gaps; the Break voices carry into the build; the lift is the home chords a minor third up. No vocal chops, stabs or major Ring. 175 BPM, E minor.', 'r2')]},
+    {'id': 'parallax', 'parts': ['Groove', 'Call', 'Drop', 'Drop', 'Break', 'Build', 'Lift', 'Climax'], 'title': 'Parallax', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
+     'versions': [v('claude-r2', 'draft', 'data/music/parallax.claude-r2.json', 'Darker: Bbm Gb Ebm F, dark supersaw lead, dark brass, lower sequence, reese and growl. From 5:00 a second lead (distorted saw, an octave under) moves against the theme in the last two sections (set Run time to 5:00+ to hear it). 160 BPM.', 'r2')]},
+    {'id': 'penumbra', 'parts': ['Groove', 'Call', 'Drop', 'Drop', 'Low', 'Build', 'Drop', 'Climax'], 'title': 'Penumbra', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
+     'versions': [v('claude-r2', 'draft', 'data/music/penumbra.claude-r2.json', 'Rebuilt, serious: F-sharp minor (F#m E D E), a low vocoder voice makes the call in long notes, a dark FM bell answers in the gaps, slow dark sequence, reese. 168 BPM.', 'r2')]},
     {'id': 'barycenter', 'parts': ['Groove', 'Call', 'Drop', 'Drop', 'Break', 'Build', 'Lift', 'Climax'], 'title': 'Barycenter', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r1', 'draft', 'data/music/barycenter.claude-r1.json', 'Koven / Maduk technique. 175 BPM liquid drum and bass, F minor. Rolled piano, rolling liquid bass, a gliding liquid lead, bright side-chained stabs in the drops. The chords descend without stopping (Fm Eb Db C).', 'r1')]},
+     'versions': [v('claude-r2', 'draft', 'data/music/barycenter.claude-r2.json', 'Sections 1-5 as r1. Build and lift darker: plain minor triads Bbm Fm Db C, dark brass instead of piano there, lower and darker stabs, lift theme lowered to the home register. 175 BPM, F minor.', 'r2')]},
     {'id': 'quasar', 'parts': ['Groove', 'Call', 'Drop', 'Drop', 'Build', 'Surge', 'Drop', 'Climax'], 'title': 'Quasar', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r1', 'draft', 'data/music/quasar.claude-r1.json', 'Darksynth x jungle. 160 BPM, G minor with a Phrygian A-flat. Galloping sequenced bass, chopped jungle breaks, a distorted saw riff, brass hits on the accents.', 'r1')]},
+     'versions': [v('claude-r1', 'draft', 'data/music/quasar.claude-r1.json', 'First draft (your note: almost perfect).', 'r1'), v('claude-r2', 'draft', 'data/music/quasar.claude-r2.json', 'Darker and heavier: Phrygian A-flat in every home phrase, riff an octave lower on a darker saw, palm-muted power chords in the drops, growl bass from the start, lower sub, heavier kick, low brass doubling.', 'r2')]},
     {'id': 'syzygy', 'parts': ['Groove', 'Call', 'Drop', 'Drop', 'Rise', 'Build', 'Drop', 'Climax'], 'title': 'Syzygy', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r1', 'draft', 'data/music/syzygy.claude-r1.json', 'Hans Zimmer technique x drum and bass. 168 BPM, C minor. A 16th string ostinato drives the song; a four-note theme held long on synth brass; braams and an endless rising tone mark each drop; the bass walks down C B-flat A-flat G.', 'r1')]},
+     'versions': [v('claude-r1', 'draft', 'data/music/syzygy.claude-r1.json', 'First draft (your note: best of the batch).', 'r1'), v('claude-r2', 'draft', 'data/music/syzygy.claude-r2.json', 'r1 plus a moving low line: cellos under the theme hold while it moves and move in 8ths through its long notes, falling while it rises. Every other layer is the same audio as r1 (mute "Low line" to hear r1).', 'r2')]},
     {'id': 'ergosphere', 'parts': ['Groove', 'Build', 'Drop', 'Drop', 'Groove', 'Build', 'Lift', 'Climax'], 'title': 'Ergosphere', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r1', 'draft', 'data/music/ergosphere.claude-r1.json', 'Choir track ("Away" technique, haunting). 175 BPM, C-sharp minor. A high choir sings the theme in long notes; a held "oo" choir and a low male drone run under the whole song; sparse piano, tom rolls into each drop, tearing reese.', 'r1')]},
-    {'id': 'lightcone', 'parts': ['Chant', 'Build', 'Drop', 'Drop', 'Chant', 'Build', 'Drop', 'Climax'], 'title': 'Lightcone', 'group': 'Nov 8 batch (drum and bass x synthwave)', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r1', 'draft', 'data/music/lightcone.claude-r1.json', 'Choir track (Pendulum x "Away"). 175 BPM, G-sharp minor. The choir sings the theme in hammered syllables over distorted power chords and drum and bass; it chants over organ in the half-time and build sections.', 'r1')]},
+     'versions': [v('claude-r1', 'draft', 'data/music/ergosphere.claude-r1.json', 'First draft.', 'r1'), v('claude-r2', 'draft', 'data/music/ergosphere.claude-r2.json', 'r1 plus a soprano descant above the theme (chord tones, half-bar steps, rests where the theme is high). The middle choir part now takes its note from the chord (r1 sometimes sang B-sharp over G-sharp minor).', 'r2')]},
     {'id': 'indivisible', 'parts': ['Approach (held)', 'Call', 'March', 'Charge', 'Siege', 'Climax'], 'title': 'Indivisible', 'group': 'Boss', 'role': 'boss', 'author': 'Claude', 'sectionNames': ['Approach (held)', 'Fight'],
      'versions': [v('claude-r3', 'draft', 'data/music/indivisible.claude-r3.json', 'Rebuilt from scratch as a war-like call to power. One theme only (a brass call on D-A-D), no counter-motifs; war drums, martial snare, galloping strings, male chant holding long notes. 140 BPM, D minor. Approach kept.', 'r3')]},
     {'id': 'no-more-beyond', 'parts': ['Reach', 'Turn', 'Return'], 'title': 'No More Beyond', 'group': 'Start screen', 'role': 'menu', 'author': 'Claude', 'sectionNames': ['Full loop'],
@@ -73,14 +69,15 @@ def encode(pcm, ch, dest, bitrate='56k'):
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix('.f32')
     tmp.write_bytes(pcm.astype(np.float32).tobytes())
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', '44100', '-ac', str(ch), '-i', str(tmp), '-c:a', 'libopus', '-b:a', bitrate,
-                    '-vbr', 'on', '-application', 'audio', '-map_metadata', '-1', '-f', 'ogg', str(dest)], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-fflags', '+bitexact', '-f', 'f32le', '-ar', '44100', '-ac', str(ch), '-i', str(tmp), '-c:a', 'libopus', '-b:a', bitrate,
+                    '-vbr', 'on', '-application', 'audio', '-map_metadata', '-1', '-flags:a', '+bitexact', '-f', 'ogg', str(dest)], check=True)
     tmp.unlink()
     data = dest.read_bytes()
     return len(data), hashlib.sha256(data).hexdigest()
 
 
-def desk_manifest(t, mpath, out, code):
+def desk_manifest(t, mpath, out, code, cache):
+    """cache: per-track {source files: desk file entry}, so versions of one track share identical takes."""
     base = (mpath.parent / t['assetBase']).resolve()
     n = len(t['sections'])
     lf = t.get('loopFrom', 0)
@@ -90,7 +87,7 @@ def desk_manifest(t, mpath, out, code):
     d['assetBase'] = f'../a/{code}/'
     if lf:
         d['loopFrom'] = 1
-    secs, k, start = [], 0, 0
+    secs, start = [], 0
     for gi, g in enumerate(groups):
         frames = sum(t['sections'][i]['endFrame'] - t['sections'][i]['startFrame'] for i in g)
         assets = {}
@@ -103,7 +100,7 @@ def desk_manifest(t, mpath, out, code):
                         ids.append(a.get('id'))
             takes = []
             for tid in ids:
-                pcm = []
+                pcm, srcs = [], []
                 meta = None
                 for i in g:
                     e = t['sections'][i]['assets'][l['id']]
@@ -111,11 +108,13 @@ def desk_manifest(t, mpath, out, code):
                     a = next((x for x in opts if x.get('id') == tid), opts[0])
                     meta = meta or next((x for x in opts if x.get('id') == tid), None)
                     pcm.append(decode(base / a['file'], l['channels'])[: t['sections'][i]['endFrame'] - t['sections'][i]['startFrame']])
-                pcm = np.concatenate(pcm)
-                k += 1
-                name = f'{k}.ogg'
-                size, h = encode(pcm, l['channels'], out / 'a' / code / name)
-                x = {'file': name, 'frames': frames, 'bytes': size, 'sha256': h}
+                    srcs.append(a['file'])
+                src = (l['channels'],) + tuple(srcs)
+                if src not in cache:
+                    name = f'{len(cache) + 1}.ogg'
+                    size, h = encode(np.concatenate(pcm), l['channels'], out / 'a' / code / name)
+                    cache[src] = {'file': name, 'bytes': size, 'sha256': h}
+                x = {**cache[src], 'frames': frames}
                 if tid is not None:
                     x['id'] = tid
                 if meta and meta.get('minSeconds'):
@@ -140,13 +139,15 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     cat = json.loads(json.dumps(CATALOG))
     for n, tr in enumerate(cat['tracks']):
+        code, cache = str(n), {}
+        rebuild = not a.only or tr['id'] in a.only.split(',')
+        if rebuild:
+            shutil.rmtree(out / 'a' / code, ignore_errors=True)
         for ver in tr['versions']:
             mpath = ROOT / ver['manifest']
-            code = str(n)
             dest = out / 'm' / f"{tr['id']}.{ver['revision']}.json"
-            if not a.only or tr['id'] in a.only.split(','):
-                shutil.rmtree(out / 'a' / code, ignore_errors=True)
-                dm = desk_manifest(json.loads(mpath.read_text()), mpath, out, code)
+            if rebuild:
+                dm = desk_manifest(json.loads(mpath.read_text()), mpath, out, code, cache)
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_text(json.dumps(dm, separators=(',', ':')))
                 print(tr['id'], len(list((out / 'a' / code).glob('*.ogg'))), 'files', flush=True)

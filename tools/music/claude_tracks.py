@@ -467,7 +467,7 @@ MIX_TRIM_DB = -1.5  # loudness parity with the shipped GPT tracks (~-20 dB RMS a
 
 
 # ---------------------------------------------------------------- build
-def build(song, masters, encode=True, bitrate='96k'):
+def build(song, masters, encode=True, bitrate='96k', revision=None):
     import soundfile as sf
     out_dir = ROOT / 'audio/music' / song.id
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -512,9 +512,9 @@ def build(song, masters, encode=True, bitrate='96k'):
                     a['weight'] = weight
                 if encode:
                     tmp = out_dir / f'{name}.tmp.opus'
-                    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(flac), '-c:a', 'libopus', '-b:a', bitrate, '-vbr', 'on',
+                    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', str(flac), '-fflags', '+bitexact', '-flags:a', '+bitexact', '-c:a', 'libopus', '-b:a', bitrate, '-vbr', 'on',
                                     '-application', 'audio', '-map_metadata', '-1', str(tmp)], check=True)
-                    data = tmp.read_bytes()
+                    data = tmp.read_bytes()  # bitexact: no random Ogg serial, so equal audio gives an equal file shared by revisions
                     h = hashlib.sha256(data).hexdigest()
                     final = out_dir / f'{name}-{h[:12]}.opus'
                     tmp.replace(final)
@@ -533,9 +533,16 @@ def build(song, masters, encode=True, bitrate='96k'):
                 layer[k] = L[k]
         layers.append(layer)
         print(f"  {L['id']:8s} takes/section {[len(s['assets'][L['id']].get('variants', [0])) for s in sections]} peak {peak:.3f}", flush=True)
-    for d in out_dir.glob('*.opus'):  # remove takes no longer referenced
-        if not any(d.name in json.dumps(s['assets']) for s in sections):
-            d.unlink()
+    # Remove takes no other revision of this track still uses (r1 and r2 drafts share one folder; equal takes share a file).
+    keep = json.dumps([s['assets'] for s in sections])
+    for mp in (ROOT / 'data/music').glob(f'{song.id}.*.json'):
+        if revision and mp.name == f'{song.id}.{revision}.json':
+            continue
+        keep += mp.read_text(encoding='utf-8')
+    if encode:
+        for d in out_dir.glob('*.opus'):
+            if d.name not in keep:
+                d.unlink()
     manifest = dict(schemaVersion=1, id=song.id, title=song.title, revision='claude-r1', parentRevision=None, status='draft',
                     bpm=song.bpm, bars=song.bars, sampleRate=SR, frames=song.loop_n, assetBase=f'../../audio/music/{song.id}/',
                     layers=layers, sections=sections,
@@ -561,7 +568,7 @@ def main():
     a = a.parse_args()
     song = SONGS[a.song]()
     print(f'{song.title}: {song.bpm} BPM, {song.bars} bars, {song.loop_n / SR:.2f} s, {len(song.layers)} layers', flush=True)
-    m = build(song, a.masters, not a.no_encode)
+    m = build(song, a.masters, not a.no_encode, revision=a.revision)
     m['revision'] = a.revision
     if not a.no_encode:
         path = ROOT / 'data/music' / f'{song.id}.{a.revision}.json'

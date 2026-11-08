@@ -176,3 +176,29 @@ New instruments (`claude_fusion.py`): hoover, talking FM growl, reese with a com
 **Mix** (`mixcheck.py`, after a drum trim of kick -2.5, snare -3, FX -2.5, break -1.5 and -0.5 dB on all layers): peak state -20.0 to -20.6 dB RMS with peaks 0.83-0.95 (Perihelion -19.9 dB, 0.75). The bass band sits 2-5 dB above Perihelion's, which is normal for drum and bass. Not heard by Claude: Tyler's listen on the Desk is the real check.
 
 **Desk:** an artifact version holds at most 511 files and 256 MiB. Run and menu tracks now play one joined audition section per take (was two halves), Desk audio is Opus 56 kbps (the game keeps 96 kbps), and Heliopause (cut by Tyler on the Desk, Nov 3) is off the Desk; its draft stays in data/music. The part buttons and scrub bar are unchanged. Fixed: the Desk failed to play ("NMBLoad is not defined") since system-sfx.js began to use the game's load bar; build_desk now stubs it.
+
+## Nov 8, round 2: Tyler's notes on the ten drafts
+Removed: Accretion, Lightcone (and the hoover and Lightcone's chant/organ layer). New drafts (r2): Magnetar, Roche Limit, Parallax, Penumbra, Barycenter, Quasar, Syzygy, Ergosphere. Tyler now allows Perihelion's working parts (similar chords, the minor-third lift, call and response, the supersaw lead); still no copied melody.
+
+| Track | Note | r2 |
+|---|---|---|
+| Magnetar | Potential; both Rebirth blocks discordant; add a counter-motif | Cause: the choir's middle part used a fixed D-minor "third below" set that held both C and C#, so it sang C# over C major. Now `chord_thirds` takes it from the chord. Organ doubling of the theme removed (full stops add fifths). Low cello counter-line. |
+| Roche Limit | Break perfect (haunting chorus); build, ring, climax squeaky and weak | Rebuilt around the Break, which is unchanged: choir theme in long notes, dark-saw answer in its gaps, Break voices carried into the build, lift = home a minor third up; vocal chops, stabs and the major Ring removed. |
+| Parallax | Unserious, "a child's racing game"; try a late second lead | Bbm Gb Ebm F, dark supersaw lead, dark brass, lower sequence, reese/growl; second lead (distorted saw, an octave under, against the theme) from 5:00 in the last two sections. |
+| Penumbra | More serious; rework freely with counter-melody or call and response | F-sharp natural minor (F#m E D E), low vocoder call in long notes, dark FM bell answer in the gaps. |
+| Barycenter | Great until the build; build and lift too light | Lift = plain minor triads Bbm Fm Db C, dark brass instead of piano there, darker stabs, lift theme lowered an octave. |
+| Quasar | Almost perfect; show a darker, heavier version | Phrygian Ab throughout, riff an octave lower on a darker saw, power-chord chug, growl from the start, lower sub, heavier kick. r1 kept. |
+| Syzygy | Perfect; best of the batch, likely boss music; draft the moving low line anyway | r1 + cello low line (other layers are the same audio). r1 kept. |
+| Ergosphere | Very good; add a soprano descant | r1 + descant (`descant_events`: chord tones, half-bar steps, a minor third or more above the theme, rests above D6) + chord-taken middle part (r1 sang B# over G#m). r1 kept. |
+
+**Counter-melody rules** (from Tyler's question, Nov 8; used by every counter-line above): at least an octave from the theme; opposite rhythm (moves while the theme holds, holds while it moves); opposite direction; a different sound; about 6 dB under the theme; never on top of another melody; a call-and-response answer plays only in the theme's gaps (Perihelion's answer). Builder: `counter` (+ `counter_late` for a 5:00 unlock) and `answer` layers in `claude_fusion.fusion_track`.
+
+## Why Syzygy works (Tyler, Nov 8: best of the batch, likely boss music). Start here for later tracks.
+1. **The energy comes from rhythm, the emotion from long notes.** A relentless 16th string ostinato and drum-and-bass drums carry the speed; the theme is four notes held long (4-4-4-12 sixteenths). Nothing melodic hurries.
+2. **A tiny theme with one leap.** G-C-D-E-flat: a rising fourth, then steps up to the minor third, held. Easy to recognise in a fight after one hearing; each cell only changes its peak note.
+3. **A lament bass under a minor key.** C, B-flat, A-flat, G (i, i over its 7th, VI, V): the bass walks down a step at a time while the top holds, and every loop ends on G, which pulls back into C minor.
+4. **Few layers, one job each.** Ostinato = motion, brass = theme, taiko = weight, braam + endless rising tone = section marks, sub = floor. No layer competes with the theme.
+5. **Synthwave and film score in one sound.** The theme is CS-80-style synth brass, not an orchestra sample: it bridges the synthwave identity and the Zimmer scale.
+6. **Low weight.** Bass down to G1 (the track sets `low=31`), taiko and braams fill the bottom, so the high parts can stay sparse.
+7. **Drops are marked by events, not by more melody.** A braam and an endless rising tone (Shepard) announce each drop; the theme stays the same.
+For a boss version: the same theme over a held approach (Indivisible's structure), the ostinato speeding from 8ths to 16ths with the deadline warnings.

@@ -1,44 +1,41 @@
 {
   "result": "PASS",
-  "verifiedAssets": 2630,
+  "verifiedAssets": 2440,
   "manifests": [
-    "accretion.claude-r1.json",
-    "barycenter.claude-r1.json",
+    "barycenter.claude-r2.json",
     "core-collapse.claude-r2.json",
     "ergosphere.claude-r1.json",
+    "ergosphere.claude-r2.json",
     "heliopause.claude-r2.json",
     "indivisible.claude-r3.json",
     "kaleidoscope.claude-r3.json",
-    "lightcone.claude-r1.json",
-    "magnetar.claude-r1.json",
+    "magnetar.claude-r2.json",
     "no-more-beyond.claude-r2.json",
     "no-more-beyond.published.json",
     "null-grid.claude-r2.json",
-    "parallax.claude-r1.json",
-    "penumbra.claude-r1.json",
+    "parallax.claude-r2.json",
+    "penumbra.claude-r2.json",
     "perihelion.published.json",
     "quasar.claude-r1.json",
-    "roche-limit.claude-r1.json",
+    "quasar.claude-r2.json",
+    "roche-limit.claude-r2.json",
     "syzygy.claude-r1.json",
+    "syzygy.claude-r2.json",
     "tidal-lock.claude-r2.json"
   ],
   "method": "SHA-256, exact byte count, complete decode; exact frames for FLAC, within 3 ms (engine tolerance) for Opus",
   "tracks": {
-    "accretion": {
-      "assets": 166,
-      "bytes": 25462051
-    },
     "barycenter": {
       "assets": 173,
-      "bytes": 25873405
+      "bytes": 25819033
     },
     "core-collapse": {
       "assets": 144,
       "bytes": 24873285
     },
     "ergosphere": {
-      "assets": 182,
-      "bytes": 28756768
+      "assets": 198,
+      "bytes": 31217337
     },
     "heliopause": {
       "assets": 144,
@@ -52,13 +49,9 @@
       "assets": 119,
       "bytes": 20433176
     },
-    "lightcone": {
-      "assets": 181,
-      "bytes": 27306497
-    },
     "magnetar": {
       "assets": 182,
-      "bytes": 29014734
+      "bytes": 29230654
     },
     "no-more-beyond": {
       "assets": 9,
@@ -69,28 +62,28 @@
       "bytes": 27851051
     },
     "parallax": {
-      "assets": 164,
-      "bytes": 27126163
+      "assets": 172,
+      "bytes": 26877356
     },
     "penumbra": {
-      "assets": 166,
-      "bytes": 26512700
+      "assets": 172,
+      "bytes": 27193987
     },
     "perihelion": {
       "assets": 144,
       "bytes": 25812961
     },
     "quasar": {
-      "assets": 175,
-      "bytes": 29190223
+      "assets": 295,
+      "bytes": 51400601
     },
     "roche-limit": {
-      "assets": 172,
-      "bytes": 25162080
+      "assets": 171,
+      "bytes": 24448961
     },
     "syzygy": {
-      "assets": 174,
-      "bytes": 29390616
+      "assets": 182,
+      "bytes": 30625794
     },
     "tidal-lock": {
       "assets": 120,
