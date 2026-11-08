@@ -487,7 +487,7 @@ function hudNotice(t,s){try{HUD&&HUD.notice(t,s,'level');}catch(e){}}
 const ENEMY_MAX=30,ROUND_MAX=160,FX_MAX=110,SHARD_MAX=120,MISSILE_MAX=48,HOSTILE_MAX=60,CELL_MAX=16;
 const enemies=[],rounds=[],fxs=[],shards=[],missiles=[],hostiles=[],cells=[],lanes=[];let ovr=0,stream=null,eid=0,kills=0;
 const P={vit:100,vmax:100,nvn:40,nmax:100,phase:0,wind:0,hurt:0,ovrCd:0,slc:1,slcRe:0};
-const pl={x:0,y:0,wait:0,inv:0,move:null}; // the player: at the floor's centre, except while SLC carries it or it steps out of danger
+const pl={x:0,y:0,vx:0,vy:0,wait:0,inv:0,move:null}; // the player: at the floor's centre, except while SLC carries it or it steps out of danger
 const WALK=230;                       // preview walk speed (ground units/s)
 const atlas=[],giantAtlas=[];let atlasOK=false;
 const WEAPONS=['BMR','CLR','DAB','SLC','SWP','NAM','DRN','OVR'];
@@ -517,25 +517,26 @@ const PACKS={
  SLC:[()=>{const a=rnd()*6.283,n=3+Math.floor(rnd()*2);return{spawns:arcOf(n,a,rad(22),'lancer',{beh:'hold',hold:jit(250,.08)}),kind:'dodge'};},
       ()=>{const a=rnd()*6.283;return{spawns:[...arcOf(3,a,rad(18),'lancer',{beh:'hold',hold:260}),SP('shiver',a,{r:-20,lat:-8,beh:'escort',hold:150}),SP('shiver',a,{r:-10,lat:9,beh:'escort',hold:165})],kind:'dodge'};},
       ()=>{const a=rnd()*6.283;return{spawns:[...arcOf(2,a,rad(16),'lancer',{beh:'hold',hold:245}),SP('stalker',a+rad(11),{beh:'hold',hold:232,delay:.3}),SP('stalker',a-rad(11),{beh:'hold',hold:232,delay:.5})],kind:'dodge'};}],
- SWP:[()=>barragePack(1),()=>barragePack(2),
-      ()=>{const a=rnd()*6.283;return{spawns:[...arcOf(4,a,rad(30),'lancer',{beh:'hold',hold:330}),...arcOf(2,a,rad(14),'torrent',{beh:'hold',hold:380,r:30})],at:0,kind:'battery'};}],
+ SWP:[()=>torrentGroup(.5,0),()=>torrentGroup(.95,0),()=>torrentGroup(.8,2)],
  NAM:[()=>{const a=rnd()*6.283;return{spawns:[SP('hierarch',a,{beh:'march'}),...arcOf(5,a,rad(16),'shiver',{beh:'march',r:20})],at:190,tau:2.05};},
       ()=>{const a=rnd()*6.283,b=a+rad(jit(40,.2));return{spawns:[SP('hierarch',(a+b)/2,{beh:'march',r:30}),...arcOf(3,a,rad(10),'shiver',{beh:'march'}),...arcOf(3,b,rad(10),'scythe',{beh:'march'})],at:190,tau:2.05};},
       ()=>{const a=rnd()*6.283;return{spawns:arcOf(8,a,rad(24),i=>i%3?'shiver':'scythe',{beh:'march',r:10}),at:190,tau:2.05};}],
- DRN:[()=>{const a=rnd()*6.283;return{spawns:[...Array.from({length:5},(_,i)=>SP(rnd()<.5?'scythe':'vector',a+i*1.257+(rnd()-.5)*.4,{hp:.8,delay:rnd()*.6})),...stragglers(3)],at:300};},
-      ()=>{const a=rnd()*6.283;return{spawns:[...Array.from({length:4},(_,i)=>SP('vector',a+i*1.571,{hp:.8,delay:i*.2})),...stragglers(2)],at:300};},
-      ()=>{const a=rnd()*6.283;return{spawns:[...arcOf(3,a,rad(26),'scythe',{hp:.8}),...arcOf(3,a+Math.PI,rad(26),'scythe',{hp:.8}),...stragglers(2)],at:300};}],
+ DRN:[()=>{const a=rnd()*6.283;return{spawns:Array.from({length:5},(_,i)=>SP(rnd()<.5?'scythe':'vector',a+i*1.257+(rnd()-.5)*.4,{hp:.8,delay:rnd()*.6})),at:300};},
+      ()=>{const a=rnd()*6.283;return{spawns:Array.from({length:4},(_,i)=>SP('vector',a+i*1.571,{hp:.8,delay:i*.2})),at:300};},
+      ()=>{const a=rnd()*6.283;return{spawns:[...arcOf(3,a,rad(26),'scythe',{hp:.8}),...arcOf(3,a+Math.PI,rad(26),'scythe',{hp:.8})],at:300};},
+      ()=>passivePack(3+Math.floor(rnd()*2)),()=>passivePack(2+Math.floor(rnd()*2))],   // passive: ranged units only, the sniper takes them
  OVR:[()=>{const a=rnd()*6.283;return{spawns:[SP('lancer',a,{elite:1,hp:40,beh:'hold',hold:300}),...Array.from({length:3},(_,i)=>SP('vector',a+rad(70)*(i-1),{hp:9,delay:.3+i*.2}))],kind:'lane'};},
       ()=>{const a=rnd()*6.283;return{spawns:[SP('lancer',a,{elite:1,hp:40,beh:'hold',hold:300}),...arcOf(3,a+rad(90),rad(40),'scythe',{hp:9,delay:.4})],kind:'lane'};}]
 };
 // Base NAM (no root): one fixed pack, a tight 2x3 Shiver block marching straight in; the free blast (no pull) lands on all of it.
 function NAM_BASE(){const a=rnd()*6.283,out=[];for(const r of [0,26])for(const lat of [-18,0,18])out.push(SP('shiver',a,{r,lat,beh:'march'}));return{spawns:out,at:190,tau:2.05};}
-// DRN stragglers: ranged units that hang back for the passive sniper (§11: Lancers are countered by DRN passive within its reach)
-function stragglers(n){const a=rnd()*6.283;return Array.from({length:n},(_,i)=>SP('lancer',a+i*2.1,{beh:'hold',hold:jit(350,.08),snipe:1,delay:.4+i*.3}));}
-// SWP barrage pack: Torrents scatter along the rim in 1 or 2 sectors. One strike site each; the counter-missile pool (wp.SWP.counters) cancels that many,
-// and 3-5 more sites always land (Tyler, Nov 8), so the player must step to a cancelled (green) cell or out of the pattern.
-function barragePack(sectors){const extra=3+Math.floor(rnd()*3),n=WP().SWP.counters+extra,a=rnd()*6.283,out=[];
- for(let i=0;i<n;i++){const sec=sectors>1&&i%2?a+rad(jit(120,.2)):a;out.push(SP('torrent',sec+(rnd()-.5)*rad(sectors>1?36:54),{beh:'hold',hold:jit(370,.04),delay:rnd()*.9}));}
+// DRN passive pack: ranged units hang back inside the sniper's reach (§11: Lancers are countered by DRN passive); the perimeter stays folded.
+function passivePack(n){const a=rnd()*6.283;return{spawns:Array.from({length:n},(_,i)=>SP('lancer',a+i*jit(.9,.3),{beh:'hold',hold:jit(340,.08),snipe:1,delay:i*.35})),kind:'passive'};}
+// SWP Torrent group: one group per encounter, its size varying with the counter pool (always 3-5 more Torrents than counter-missiles, Tyler Nov 8)
+// and its spread varying but never wider than one SWP footprint (game footMax 180, less the blast margin), so one salvo answers the barrage.
+function torrentGroup(spread,lancers){const W=WP().SWP,A=GAME.abilities.sweep,n=W.counters+3+Math.floor(rnd()*3),a=rnd()*6.283,H=jit(365,.04),R=(A.footMax-W.blast*1.5)*spread,out=[];
+ for(let i=0;i<n+lancers;i++){const r=R*Math.sqrt(rnd()),t=rnd()*6.283,dr=Math.cos(t)*r,dl=Math.sin(t)*r;
+  out.push(SP(i<n?'torrent':'lancer',a+dl/H,{beh:'hold',hold:H+dr,r:dr,delay:rnd()*.8}));}
  return{spawns:out,kind:'barrage'};}
 const ENC_CD={BMR:2.5,CLR:5,DAB:9,SLC:4,SWP:7,NAM:8,DRN:9,OVR:8};  // preview cooldowns (s), not game values
 const cd={};for(const w of WEAPONS)cd[w]=0;
@@ -575,8 +576,8 @@ function runEncounter(dt,f){
  if((!enc.fired||K==='barrage'||K==='battery')&&g.length){
   if(K==='dodge'){ // SLC: wait for a hostile round about to land, then aim (Chrono) and slice into the shooters
    const near=hostiles.some(h=>{const dx=pl.x-h.x,dy=pl.y-h.y,d=Math.hypot(dx,dy);return d<70&&(dx*h.vx+dy*h.vy)>0;});if(near||enc.t>9)fire('SLC',g,f);}
-  else if(K==='barrage'){if(arrived&&!enc.phase){enc.phase=1;startBarrage(g);} else if(enc.phase===1&&!cells.length&&!pl.move&&!chrono&&!missiles.length&&(!enc.fired||enc.t>.4)){fire('SWP',swpCluster(g),f);}}
-  else if(K==='battery'){if(arrived&&enc.t>1.2&&!chrono&&!missiles.length)fire('SWP',swpCluster(g),f);}
+  else if(K==='barrage'){if(arrived&&!enc.phase){enc.phase=1;startBarrage(g.filter(e=>e.type===FAM.torrent));} else if(enc.phase===1&&!cells.length&&!pl.move&&!chrono&&!missiles.length&&(!enc.fired||enc.t>.4)){fire('SWP',swpCluster(g),f);}}
+  else if(K==='passive'){if(arrived){enc.fired=true;enc.t=0;cd.DRN=ENC_CD.DRN;}}
   else if(enc.fired){}
   else if(K==='lane'){const el=g.find(e=>e.elite);if(el&&distP(el)<=el.hold+4&&!enc.phase){enc.phase=1;startLane(el);ovr=wp.OVR.cap;if(wp.OVR.echo)pl.inv=Math.max(pl.inv,1);P.theft=0;P.ovrCd=wp.OVR.cap*wp.OVR.recharge;ovrHeld.clear();cd.OVR=Math.max(ENC_CD.OVR,P.ovrCd);
     stream={t:6,acc:0,m:1+(f.dmg.BMR||0),heat:0,rail:0};enc.fired=true;enc.t=0;}}  // BMR runs until the pack is down (cut when it is empty)
@@ -599,21 +600,30 @@ function stepHostiles(dt){
  for(let i=hostiles.length-1;i>=0;i--){const h=hostiles[i];h.x+=h.vx*dt;h.y+=h.vy*dt;h.t+=dt;h.life-=dt;let gone=h.life<=0;
   if(!gone&&(h.x-pl.x)**2+(h.y-pl.y)**2<64){gone=true;if(pl.inv<=0)hurt(HOST.dmg,h.x-h.vx,h.y-h.vy);}
   if(gone){hostiles[i]=hostiles[hostiles.length-1];hostiles.pop();}}}
-function hurt(dmg,fx_,fy_){P.vit-=Math.max(1,dmg-totals().guard);hp.hitAt=hv.elapsed;hp.hitFromX=fx_;hp.hitFromY=fy_;if(P.vit<=0){if(rankOf('FINAL')){P.vit=1;P.wind=2;fx('blast',pl.x,pl.y,60,'#f6fbff',{life:.8});}else P.vit=P.vmax;}}
+// The preview player never takes damage (Tyler, Nov 8): it evades. A hit that still lands is only counted (P.hits), so a test can catch a failed dodge.
+function hurt(){P.hits=(P.hits||0)+1;}
 // ---- SWP barrage: hex strike sites around the player (GAME.enemyCombat.artillery: hex 19, telegraph 1.5 s, impact 0.35 s); counter-missiles
 // launch at once, reach the sites offscreen within 0.2 s, flash amber 0.2 s, bright green 0.2 s, then stay faint green (design §6 SWP, O-45).
 const HEXR=()=>GAME.enemyCombat?.artillery?.hex||19;
-function hexCells(n){const R=HEXR(),w=R*Math.sqrt(3),out=[[0,0]];for(let ring=1;out.length<n&&ring<4;ring++){const ring_=[];
-  for(let k=0;k<6*ring;k++){const a=k/(6*ring)*6.283+Math.PI/6;ring_.push([Math.cos(a)*w*ring,Math.sin(a)*w*ring]);}ring_.sort(()=>rnd()-.5);for(const c of ring_){if(out.length>=n)break;out.push(c);}}
+// Flat-top hex lattice (vertex at 0°, as the game draws it): axial (q,r) -> x = 1.5R q, y = √3 R (r + q/2); neighbours are √3 R apart.
+const HEX_DIRS=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+function hexLattice(n){const R=HEXR(),pos=(q,r)=>({q,r,x:1.5*R*q,y:Math.sqrt(3)*R*(r+q/2)}),out=[pos(0,0)],key=new Set(['0,0']);
+ for(let ring=1;out.length<n&&ring<4;ring++){const ringCells=[];let q=HEX_DIRS[4][0]*ring,r=HEX_DIRS[4][1]*ring;
+  for(let side=0;side<6;side++)for(let k=0;k<ring;k++){ringCells.push(pos(q,r));q+=HEX_DIRS[side][0];r+=HEX_DIRS[side][1];}
+  ringCells.sort(()=>rnd()-.5);for(const c of ringCells){if(out.length>=n)break;out.push(c);key.add(c.q+','+c.r);}}
  return out;}
-function startBarrage(g){const A=GAME.enemyCombat?.artillery||{},n=g.length,pts=hexCells(n),tel=A.telegraph||1.5;
- g.forEach((e,i)=>{if(cells.length<CELL_MAX)cells.push({x:pl.x+pts[i][0],y:pl.y+pts[i][1],age:0,dur:tel+rnd()*.15,src:e.id,cut:-1,hit:false});});
- // counter-missiles: wp.SWP.counters random sites; launches are visible, interception is offscreen
- const idx=cells.map((_,i)=>i).sort(()=>rnd()-.5).slice(0,Math.max(0,Math.min(wp.SWP.counters,cells.length-3))); // at least 3 sites always landfor(const i of idx){cells[i].cut=.08+rnd()*.12;fx('counter',pl.x,pl.y,0,'#9dffb0',{life:.22,a:-Math.PI/2+(rnd()-.5)*.9});}
- // the player steps to the nearest cancelled cell, or just outside the pattern if that is closer
- const safe=cells.filter(c=>c.cut>=0).map(c=>({x:c.x,y:c.y}));let far=0;for(const c of cells)far=Math.max(far,Math.hypot(c.x-pl.x,c.y-pl.y));
- const out=Math.atan2(-pl.y,-pl.x);safe.push({x:pl.x+Math.cos(out)*(far+HEXR()*2.2),y:pl.y+Math.sin(out)*(far+HEXR()*2.2)});
- safe.sort((p,q)=>Math.hypot(p.x-pl.x,p.y-pl.y)-Math.hypot(q.x-pl.x,q.y-pl.y));pl.move={x:safe[0].x,y:safe[0].y,delay:.45};}
+const hexNear=(a,b)=>Math.abs(Math.hypot(a.x-b.x,a.y-b.y)-Math.sqrt(3)*HEXR())<1;
+function startBarrage(g){const A=GAME.enemyCombat?.artillery||{},n=Math.min(CELL_MAX,g.length),lat=hexLattice(n),tel=A.telegraph||1.5;
+ for(let i=0;i<n;i++)cells.push({x:pl.x+lat[i].x,y:pl.y+lat[i].y,age:0,dur:tel+rnd()*.15,src:g[i].id,cut:-1,hit:false});
+ // counter-missiles cancel one connected patch (Tyler, Nov 8: a safe net of 3-5 adjacent cells, at least 3 touching each other); at least 3 sites still land
+ const k=Math.max(0,Math.min(wp.SWP.counters,cells.length-3)),ring1=cells.filter((c,i)=>i&&hexNear(c,cells[0]));const patch=[];
+ if(k&&ring1.length){patch.push(ring1[Math.floor(rnd()*ring1.length)]);
+  while(patch.length<k){let best=null,bs=-1;for(const c of cells){if(patch.includes(c))continue;const t=patch.filter(p=>hexNear(p,c)).length;if(t>bs||t===bs&&rnd()<.5){bs=t;best=c;}}if(!best||bs<1)break;patch.push(best);}}
+ for(const c of patch){c.cut=.08+rnd()*.12;fx('counter',pl.x,pl.y,0,'#9dffb0',{life:.22,a:-Math.PI/2+(rnd()-.5)*.9});}
+ // the player eases onto the patch cell that touches the most of the patch (nearest first), or out of the pattern if there is no patch
+ let goal=null;if(patch.length){patch.sort((p,q)=>patch.filter(o=>hexNear(o,q)).length-patch.filter(o=>hexNear(o,p)).length||Math.hypot(p.x-pl.x,p.y-pl.y)-Math.hypot(q.x-pl.x,q.y-pl.y));goal=patch[0];}
+ else{let far=0;for(const c of cells)far=Math.max(far,Math.hypot(c.x-pl.x,c.y-pl.y));const o=Math.atan2(-pl.y,-pl.x);goal={x:pl.x+Math.cos(o)*(far+HEXR()*2.2),y:pl.y+Math.sin(o)*(far+HEXR()*2.2)};}
+ pl.move={x:goal.x,y:goal.y,delay:.45};}
 const inHex=(x,y,c)=>{const R=HEXR(),dx=Math.abs(x-c.x),dy=Math.abs(y-c.y);return dy<=R*.866&&dx*.866+dy*.5<=R*.866;};
 function stepCells(dt){const A=GAME.enemyCombat?.artillery||{},imp=A.impact||.35;
  for(let i=cells.length-1;i>=0;i--){const c=cells[i];c.age+=dt;
@@ -639,14 +649,24 @@ function moveEnemy(e,dt){if(e.stun>0)return;let dx=pl.x-e.x,dy=pl.y-e.y;const d=
  // 'march': straight in (packs a weapon leads on: CLR, DAB, NAM)
  const n=Math.hypot(vx,vy)||1;e.x+=vx/n*sp*dt;e.y+=vy/n*sp*dt;}
 // SLC charges recharge in series (game: one dashCooldown per charge).
+// Evasion (Tyler, Nov 8): a red round whose path passes within 16 of the player in the next 0.45 s (world time) pushes the player across its path.
+function dodgeVel(){let x=0,y=0;if(enc&&enc.pack.kind==='dodge'&&!enc.fired)return null; // SLC's own pack: the slice is the dodge
+ for(const h of hostiles){const rx=pl.x-h.x,ry=pl.y-h.y,v2=h.vx*h.vx+h.vy*h.vy||1,t=(rx*h.vx+ry*h.vy)/v2;if(t<0||t>.45)continue;
+  const cx=rx-h.vx*t,cy=ry-h.vy*t,c=Math.hypot(cx,cy);if(c>16)continue;const v=Math.sqrt(v2),nx=-h.vy/v,ny=h.vx/v,side=(cx*nx+cy*ny)>=0?1:-1,w=1-c/16;x+=nx*side*w;y+=ny*side*w;}
+ const m=Math.hypot(x,y);return m?{x:x/m*WALK*1.25,y:y/m*WALK*1.25}:null;}
+// SLC charges recharge in series (game: one dashCooldown per charge). The player moves with smoothed velocity: steps ease in and out.
 function stepPlayer(dt){
  const max=wp.SLC.charges;if(P.slc<max){P.slcRe-=dt;if(P.slcRe<=0){P.slc++;P.slcRe=P.slc<max?hp.dashCooldown:0;}}else P.slcRe=0;
  pl.inv=Math.max(0,pl.inv-dt);
- // stepping out of danger (barrage, elite lane): the player walks at full speed (game: player time is not slowed by OVR)
- if(pl.move){if((pl.move.delay-=dt)>0)return;const dx=pl.move.x-pl.x,dy=pl.move.y-pl.y,d=Math.hypot(dx,dy),v=WALK*dt*(stream?wp.BMR.moveSlow:1)*(charge?wp.CLR.mobile:1);if(d<=v){pl.x=pl.move.x;pl.y=pl.move.y;pl.move=null;pl.wait=.5;}else{pl.x+=dx/d*v;pl.y+=dy/d*v;}return;}
  // rejoin: once the player is off-centre and settled, the arena and HUD catch up in one quick eased glide (a short teleport, ~0.28 s)
  if(rejoin){rejoin.t+=dt;const u=Math.min(1,rejoin.t/rejoin.dur),e_=1-Math.pow(1-u,3),tx=-rejoin.x*e_,ty=-rejoin.y*e_;shiftWorld(tx-rejoin.done.x,ty-rejoin.done.y);rejoin.done={x:tx,y:ty};
   if(u>=1){pl.x=pl.y=0;fx('rejoin',0,0,RIM,'#41e6ff',{life:.45});rejoin=null;}return;}
+ let tx=0,ty=0,act=false;const mul=(stream?wp.BMR.moveSlow:1)*(charge?wp.CLR.mobile:1);
+ if(pl.move){act=true;if((pl.move.delay-=dt)<=0){const dx=pl.move.x-pl.x,dy=pl.move.y-pl.y,d=Math.hypot(dx,dy);
+   if(d<1.5&&Math.hypot(pl.vx,pl.vy)<25){pl.move=null;pl.wait=.5;}else{const sp=Math.min(WALK*mul,d*6);tx=dx/d*sp;ty=dy/d*sp;}}}
+ const dv=dodgeVel();if(dv){tx+=dv.x;ty+=dv.y;act=true;pl.wait=.6;}
+ const k=Math.min(1,dt*12);pl.vx+=(tx-pl.vx)*k;pl.vy+=(ty-pl.vy)*k;pl.x+=pl.vx*dt;pl.y+=pl.vy*dt;
+ if(act||Math.hypot(pl.vx,pl.vy)>3)return;pl.vx=pl.vy=0;
  if(slcQueue.length||cells.length||lanes.length||!(pl.x||pl.y))return;if((pl.wait-=dt)>0)return;
  rejoin={x:pl.x,y:pl.y,t:0,dur:.28,done:{x:0,y:0}};fx('rejoinFrom',0,0,RIM,'#41e6ff',{life:.32});}
 const wo={x:0,y:0}; // accumulated world offset (drives the ground grid)
@@ -724,7 +744,7 @@ function dab(a,m){const X=wp.DAB;let kills0=kills;for(const e of enemies){const 
 // SLC (game sliceCast): the player translates to the target in one step; the route cuts, the arrival blasts and pushes survivors to its edge.
 function slcArrive(q){const X=wp.SLC,g=encAlive(),from=[pl.x,pl.y],t=q.aim&&g.length?slcTarget(g):q.aim||nearest(pl.x,pl.y,X.range);if(!t)return;
  let tx=t.x,ty=t.y;{const dx=tx-from[0],dy=ty-from[1],d=Math.hypot(dx,dy);if(d>X.range){tx=from[0]+dx/d*X.range;ty=from[1]+dy/d*X.range;}}
- pl.x=tx;pl.y=ty;pl.wait=.45;pl.inv=GAME.abilities.slice.invulnerable+wp.SLC.exitInv;
+ pl.x=tx;pl.y=ty;pl.vx=pl.vy=0;pl.wait=.45;pl.inv=GAME.abilities.slice.invulnerable+wp.SLC.exitInv;
  fx('slash',from[0],from[1],X.blast,q.col,{tx,ty,life:GAME.abilities.slice.effectLife});
  for(const e of enemies)if(e.hp>0&&segD2(e.x,e.y,from[0],from[1],tx,ty)<(e.r+GAME.abilities.slice.width*2)**2)hit(e,48*q.m*(X.wake?1.2:1)); // the route cuts (game sliceCast); Wake Cut adds 20%
  const k0=kills;for(const e of enemies){if(e.hp<=0)continue;const dx=e.x-tx,dy=e.y-ty,d=Math.hypot(dx,dy);if(d<=X.blast){hit(e,48*q.m*(e.shock>0?1.3:1));if(e.hp>0&&d>0.01){const k=(X.blast+e.r)/d;e.x=tx+dx*k;e.y=ty+dy*k;if(X.shock)e.shock=2;}}} // D32a: push to the blast edge
@@ -774,7 +794,7 @@ function step(dt){
    if(touch){hit(e,(D.enh?28:14)*dt*(1+(f.dmg.DRN||0)));if(D.enh)e.slow=Math.max(e.slow||0,.1);if(D.arc&&rnd()<dt*4){const o=nearest(e.x,e.y,60*DK*2);if(o&&o!==e){hit(o,4);fx('snipe',e.x,e.y,0,DRN_COL(),{tx:o.x,ty:o.y,life:.12,flat:1});}}}
    if(D.cage){const inn=insidePoly(e.x,e.y,pts);if(e.cageIn===undefined)e.cageIn=inn;else if(inn!==e.cageIn){const d=Math.hypot(e.x,e.y)||1,k=e.cageIn?.97:1.03;e.x*=k;e.y*=k;}}}}
  if(drn.hunterT>0){drn.hunterT-=dt;for(const h of drn.hunt){const t=nearest(h.x,h.y,600*DK);if(t){const dx=t.x-h.x,dy=t.y-h.y,d=Math.hypot(dx,dy)||1;h.x+=dx/d*Math.min(d,160*dt);h.y+=dy/d*Math.min(d,160*dt);h.cd-=dt;if(d<40&&h.cd<=0){h.cd=D.sniper;hit(t,30*D.sniperDmg);fx('snipe',h.x,h.y,0,DRN_COL(),{tx:t.x,ty:t.y,life:.16});}}}if(drn.hunterT<=0)drn.hunt=[];}
- else if(drn.snipe<=0&&!active&&enc&&enc.w==='DRN'){drn.snipe=Math.min(D.sniper,.9);const t=enemies.find(e=>e.hp>0&&e.snipe&&e.born>.6&&Math.hypot(e.x,e.y)<ARENA)||nearest(0,0,GAME.abilities.drone.range*GAME.abilities.drone.sniper.range*DK*2);if(t){const shots=D.twin&&++drn.shots%4===0?2:1;
+ else if(drn.snipe<=0&&!active&&enc&&enc.w==='DRN'&&enc.pack.kind==='passive'){drn.snipe=Math.min(D.sniper,.9);const t=enemies.find(e=>e.hp>0&&e.snipe&&e.born>.6&&Math.hypot(e.x,e.y)<ARENA)||nearest(0,0,GAME.abilities.drone.range*GAME.abilities.drone.sniper.range*DK*2);if(t){const shots=D.twin&&++drn.shots%4===0?2:1;
    for(let s=0;s<shots;s++){const a=P.phase*.5+(drn.shots%D.count)*6.283/D.count,dx=Math.cos(a)*D.orbit,dy=Math.sin(a)*D.orbit;hit(t,15*D.sniperDmg);if(D.mark)t.mark=3;fx('snipe',dx,dy,0,DRN_COL(),{tx:t.x,ty:t.y+s*2,life:.16});}}}
  // NAM: pull (enhanced), fuse, Implosion, Afterglow, Singularity, Fission
  for(const q of fxs){q.t+=dt;if(q.type==='namFly'){if(!q.done&&q.t>=q.life){q.done=true;fx('nam',q.tx,q.ty,q.r,q.col,{life:(q.X.hold?6:q.X.fuse)+.2,m:q.m,enh:q.enh,X:q.X});}}
