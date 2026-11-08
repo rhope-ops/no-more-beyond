@@ -1,6 +1,6 @@
 /* SAVES system: live behavior consolidated from layered legacy files.
    Functions named X__Module are former wrapper layers, called in their original nesting order by X. */
-function recordRun(win,retired=false){if(runRecorded)return 0;runRecorded=true;const base=Math.min(GAME.progression.echoKillCap??Infinity,Math.floor(kills/GAME.progression.killsPerEcho))+Math.floor(roundElapsed()/GAME.progression.secondsPerEcho)+(win?GAME.progression.victoryBonus:0),earned=Math.floor(base*(1+GAME.progression.legacyEchoBonus.memory*(runSkillRanks.memory||0)+GAME.progression.legacyEchoBonus.salvage*(runSkillRanks.salvage||0)));meta.echoes+=earned;meta.runs.push({date:new Date().toISOString(),kills,seconds:Math.floor(roundElapsed()),level,win:!!win,retired,earned,skills:{...runSkillRanks},mutations:runMutations.slice(-GAME.progression.mutationHistoryLimit)});if(meta.runs.length>GAME.progression.historyLimit)meta.runs.shift();saveMeta();
+function recordRun(win,retired=false){if(runRecorded)return 0;runRecorded=true;const base=Math.min(GAME.progression.echoKillCap??Infinity,Math.floor(kills/GAME.progression.killsPerEcho))+Math.floor(roundElapsed()/GAME.progression.secondsPerEcho)+(win?GAME.progression.victoryBonus:0),earned=Math.floor(base*(1+GAME.progression.legacyEchoBonus.memory*(runSkillRanks.memory||0)+GAME.progression.legacyEchoBonus.salvage*(runSkillRanks.salvage||0)));meta.echoes+=earned;meta.lifetimeKills=lifetimeKills()+kills;meta.runs.push({date:new Date().toISOString(),kills,seconds:Math.floor(roundElapsed()),level,win:!!win,retired,earned,skills:{...runSkillRanks},mutations:runMutations.slice(-GAME.progression.mutationHistoryLimit)});if(meta.runs.length>GAME.progression.historyLimit)meta.runs.shift();saveMeta();
  if(runRecorded){const run=meta.runs.at(-1);if(run){run.swarmMode=swarmGovernor.mode;run.swarmModes=swarmGovernor.modes;run.swarmPeak=swarmGovernor.peakPopulation;run.swarmBudgetLow=swarmGovernor.low;run.swarmBudgetHigh=swarmGovernor.high;saveMeta();}}return earned;}
 
 let ringLegacySkills=[]; // the pre-v26 skill list, captured at install so old saves can be refunded
@@ -10,7 +10,7 @@ function readProgressionSnapshot(){try{return JSON.parse(localStorage.getItem('n
 function loadMeta(){
  const designSnapshot=readProgressionSnapshot(),swarmSnapshot=readProgressionSnapshot(),memorySnapshot=readProgressionSnapshot(),audioSnapshot=readProgressionSnapshot(),previous=readProgressionSnapshot();
  // The innermost load alone marks read/parse failures as unavailable.
- try{let v=JSON.parse(localStorage.getItem('nmb-progression-v1')||'null');if(v&&typeof v==='object'){meta.echoes=Math.max(0,Math.min(1e9,Math.floor(Number(v.echoes)||0)));for(const n of SKILLS)meta.skills[n.id]=Math.max(0,Math.min(n.max,Math.floor(Number(v.skills?.[n.id])||0)));meta.runs=Array.isArray(v.runs)?v.runs.filter(r=>r&&Number.isFinite(r.kills)&&Number.isFinite(r.seconds)&&Number.isFinite(r.level)).slice(-GAME.progression.historyLimit):[];meta.settings.deferUpgrades=v.settings?.deferUpgrades===true;meta.settings.sound=v.settings?.sound!==false;meta.settings.shake=v.settings?.shake!==false;meta.settings.flourishes=v.settings?.flourishes!==false}}catch{saveAvailable=false}
+ try{let v=JSON.parse(localStorage.getItem('nmb-progression-v1')||'null');if(v&&typeof v==='object'){meta.echoes=Math.max(0,Math.min(1e9,Math.floor(Number(v.echoes)||0)));for(const n of SKILLS)meta.skills[n.id]=Math.max(0,Math.min(n.max,Math.floor(Number(v.skills?.[n.id])||0)));meta.runs=Array.isArray(v.runs)?v.runs.filter(r=>r&&Number.isFinite(r.kills)&&Number.isFinite(r.seconds)&&Number.isFinite(r.level)).slice(-GAME.progression.historyLimit):[];if(Number.isFinite(v.lifetimeKills))meta.lifetimeKills=Math.max(0,Math.floor(v.lifetimeKills));meta.settings.deferUpgrades=v.settings?.deferUpgrades===true;meta.settings.sound=v.settings?.sound!==false;meta.settings.shake=v.settings?.shake!==false;meta.settings.flourishes=v.settings?.flourishes!==false}}catch{saveAvailable=false}
  // Legacy pre-Ring refund precedes audio and Memory migration.
  if(previous&&previous.treeSchema!==26&&previous.treeSchema!==30&&previous.treeSchema!==33&&previous.treeSchema!==34){let refund=0;for(const n of ringLegacySkills){const ranks=Math.min(n.max,Math.max(0,previous.skills?.[n.id]||0));for(let i=0;i<ranks;i++)refund+=(n.cost??3+n.ring*3)+i*2;}meta.echoes+=refund;meta.skills={};meta.treeSchema=26;meta.version=28;meta.refundNotice=refund;saveMeta();}else{meta.treeSchema=26;meta.version=28;}meta.settings.musicVolume=previous?.settings?.musicVolume??.65;meta.settings.effectsVolume=previous?.settings?.effectsVolume??.8;meta.settings.shadows=previous?.settings?.shadows!==false;
  meta.settings.swpHoldRelease=audioSnapshot?.settings?.swpHoldRelease===true;
@@ -38,5 +38,13 @@ function finish(win){
 
 function saveMeta(){try{localStorage.setItem('nmb-progression-v1',JSON.stringify(meta));saveAvailable=true}catch{saveAvailable=false}updateMetaStatus()}
 
-function updateMetaStatus(){if(typeof $!=='function')return;$('echo-balance').textContent=meta.echoes+' ECHOES';const ovr=$('legend-ovr');if(ovr)ovr.style.display=rank('utilityOverdrive')?'':'none'; // OVR is listed only once its card can be drafted (D14/D15)
- $('save-state').textContent=saveAvailable?'Progress saved in this browser':'Saving unavailable · progress lasts for this session';}
+// Kills across every run. History keeps only the last GAME.progression.historyLimit runs, so the total is stored on
+// its own (meta.lifetimeKills, from v62); older saves start from the sum of the runs they still hold.
+function lifetimeKills(){return Number.isFinite(meta.lifetimeKills)?meta.lifetimeKills:meta.runs.reduce((s,r)=>s+(r.kills||0),0)}
+// Start screen readouts: Echo balance, schema nodes affordable now (lowest-cost valid path, as the Schemas screen
+// integrates it), and lifetime kills.
+function nodesWithinGrasp(){if(typeof memoryPath!=='function'||typeof SKILLS==='undefined')return 0;let n=0;
+ for(const q of SKILLS){if(rank(q.id)>=q.max)continue;const path=memoryPath(q);if(path.length&&path.reduce((s,x)=>s+skillCost(x),0)<=meta.echoes)n++;}return n}
+function updateMetaStatus(){if(typeof $!=='function')return;const echo=$('echo-balance');if(echo)echo.textContent=meta.echoes.toLocaleString('en-US');
+ const grasp=$('menu-grasp');if(grasp)grasp.textContent=nodesWithinGrasp().toLocaleString('en-US');
+ const gone=$('menu-eliminated');if(gone)gone.textContent=lifetimeKills().toLocaleString('en-US');}
