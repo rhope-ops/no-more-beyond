@@ -89,18 +89,20 @@ function killFx(pt, mk, x, y, n) { for (let j = 0; j < n; j++) { const a = Math.
 const SO = { loop: LOOP, h: 440, slow: true };
 const BP = { fan: [1, 5, 7, 9], pierce: [1, 6, 8, 10], rate: [11.8, 18, 18, 22], dmg: [.34, .5, .55, .7], tl: [1, 1.3, 1.5, 1.7] };
 const SPEED = 1250, RANGE = 560, BR = 280, PLX = -330, PLY = 0;
-function bmr(style, title) {
-  const rig = new Rig(1500, 20 + style, BR, 6, spawnFar), N = 1500, CAP = 220;
+function bmr(style, title, pc) {
+  const rig = new Rig(1500, 20 + style, BR, 6, spawnFar), N = 1500, CAP = 420;
   const rx = new Float32Array(CAP), ry = new Float32Array(CAP), ux = new Float32Array(CAP), uy = new Float32Array(CAP), ox = new Float32Array(CAP), oy = new Float32Array(CAP), age = new Float32Array(CAP);
+  const eflag = new Uint8Array(CAP), pcT = new Float32Array(48), pcA = new Float32Array(48); let pch = 0, pcn = 0;
   const pl = new Int8Array(CAP), rid = new Int32Array(CAP), hitBy = new Int32Array(N);
-  const LC = 110, lx0 = new Float32Array(LC), ly0 = new Float32Array(LC), lx1 = new Float32Array(LC), ly1 = new Float32Array(LC), lage = new Float32Array(LC).fill(9); let lh = 0;
+  const LC = 110, lx0 = new Float32Array(LC), ly0 = new Float32Array(LC), lx1 = new Float32Array(LC), ly1 = new Float32Array(LC), lage = new Float32Array(LC).fill(9), lflag = new Uint8Array(LC); let lh = 0;
   const pt = new Pts(180), mk = new Marks(96); let rn = 0, ser = 1;
-  const lineLife = style === 3 ? .8 : .25;
-  function addLine(a, b, c, d) { const i = lh; lh = (lh + 1) % LC; lx0[i] = a; ly0[i] = b; lx1[i] = c; ly1[i] = d; lage[i] = 0 }
+  const GL = .8;
+  function addLine(a, b, c, d, f) { const i = lh; lflag[i] = f || 0; lh = (lh + 1) % LC; lx0[i] = a; ly0[i] = b; lx1[i] = c; ly1[i] = d; lage[i] = 0 }
   return (t, dt, ctx, o) => {
     const S = o.state;
-    if (!S.init) { S.init = 1; rig.reset(); rn = 0; ser = 1; hitBy.fill(0); lage.fill(9); pt.clear(); mk.clear(); S.cd = 0; S.shots = 0; S.mz = 0 }
+    if (!S.init) { S.init = 1; rig.reset(); rn = 0; ser = 1; pch = pcn = 0; S.side = 1; lflag.fill(0); hitBy.fill(0); lage.fill(9); pt.clear(); mk.clear(); S.cd = 0; S.shots = 0; S.mz = 0 }
     const ph = Math.min(PHL - 1, (t / 4) | 0), fanN = BP.fan[ph], rate = BP.rate[ph], dmg = BP.dmg[ph], tls = BP.tl[ph];
+    const lineLife = style === 3 ? .8 : style === 4 ? [.01, .1, .18, .28][ph] : .25;
     const k = Math.min(.92, o.h / 470, o.w / 960), cam = PB.cam(o, k, 40, 30), sw = rig.sw, G = rig.G;
     sw.update(dt, PLX, PLY); rig.revive(t); rig.build();
     const aim = .3 * Math.sin(t * .9), ca = Math.cos(aim), sa = Math.sin(aim), mxp = PLX + ca * 12, myp = PLY + sa * 12;
@@ -110,8 +112,13 @@ function bmr(style, title) {
       S.cd += 1 / rate; S.shots++; S.mz = 1;
       for (let j = 0; j < fanN && rn < CAP; j++) {
         const an = aim + (fanN > 1 ? (j / (fanN - 1) - .5) * .3 : 0), i = rn++;
-        rx[i] = ox[i] = mxp; ry[i] = oy[i] = myp; ux[i] = Math.cos(an); uy[i] = Math.sin(an); age[i] = 0; pl[i] = BP.pierce[ph]; rid[i] = ++ser;
+        rx[i] = ox[i] = mxp; ry[i] = oy[i] = myp; ux[i] = Math.cos(an); uy[i] = Math.sin(an); age[i] = 0; pl[i] = BP.pierce[ph]; rid[i] = ++ser; eflag[i] = 0;
       }
+      if (pc && ph >= 2 && pcn < 48) { const q = (pch + pcn++) % 48; pcT[q] = t + .33; pcA[q] = aim }
+    }
+    while (pcn && t >= pcT[pch]) { /* Postcognition: replay the recorded aim 0.33 s later, from beside the pilot */
+      const a0 = pcA[pch]; pch = (pch + 1) % 48; pcn--; S.side = -S.side;
+      for (let j = 0; j < fanN && rn < CAP; j++) { const an = a0 + (fanN > 1 ? (j / (fanN - 1) - .5) * .3 : 0), i = rn++, bx = PLX + Math.cos(a0) * 12 - Math.sin(a0) * 13 * S.side, by = PLY + Math.sin(a0) * 12 + Math.cos(a0) * 13 * S.side; rx[i] = ox[i] = bx; ry[i] = oy[i] = by; ux[i] = Math.cos(an); uy[i] = Math.sin(an); age[i] = 0; pl[i] = BP.pierce[ph]; rid[i] = ++ser; eflag[i] = 1 }
     }
     /* step rounds and hit-test through the grid */
     const cstart = rig.cstart, cidx = rig.cidx, sp = SPEED * dt;
@@ -126,8 +133,8 @@ function bmr(style, title) {
             const e = cidx[p]; if (!sw.alive[e] || hitBy[e] === rid[i]) continue;
             const ex = sw.x[e] - x0, ey = sw.y[e] - y0, pj = ex * ux[i] + ey * uy[i];
             if (pj < -6 || pj > sp + 6 || Math.abs(ex * uy[i] - ey * ux[i]) > 10) continue;
-            hitBy[e] = rid[i]; sw.hp[e] -= dmg; const ang = Math.atan2(uy[i], ux[i]);
-            mk.add(sw.x[e], sw.y[e], style === 0 ? 2 : style === 1 ? 1 : style === 2 ? 2 : 3, ang);
+            hitBy[e] = rid[i]; sw.hp[e] -= eflag[i] ? dmg * .6 : dmg; const ang = Math.atan2(uy[i], ux[i]);
+            mk.add(sw.x[e], sw.y[e], eflag[i] ? 3 : style === 0 ? 2 : style === 1 ? 1 : style === 2 ? 2 : style === 4 ? (ph >= 2 ? 3 : 1) : 3, ang);
             pt.add(sw.x[e], sw.y[e], ux[i] * 160 + (Math.random() - .5) * 90, uy[i] * 160 + (Math.random() - .5) * 90, .25);
             if (sw.hp[e] <= 0) { killFx(pt, mk, sw.x[e], sw.y[e], 3); rig.kill(e, t) }
             if (--pl[i] <= 0) { dead = true; rx[i] = sw.x[e]; ry[i] = sw.y[e]; break scan }
@@ -135,7 +142,7 @@ function bmr(style, title) {
         }
       }
       if (!dead) { rx[i] = x1; ry[i] = y1; age[i] += dt; if (age[i] * SPEED > RANGE) dead = true }
-      if (dead) { if (style === 1 || style === 3) addLine(ox[i], oy[i], rx[i], ry[i]); const j = --rn; if (i !== j) { rx[i] = rx[j]; ry[i] = ry[j]; ux[i] = ux[j]; uy[i] = uy[j]; ox[i] = ox[j]; oy[i] = oy[j]; age[i] = age[j]; pl[i] = pl[j]; rid[i] = rid[j] } i-- }
+      if (dead) { if (eflag[i]) addLine(ox[i], oy[i], rx[i], ry[i], 1); else if (style === 1 || style === 3 || (style === 4 && ph >= 1)) addLine(ox[i], oy[i], rx[i], ry[i], 0); const j = --rn; if (i !== j) { eflag[i] = eflag[j]; rx[i] = rx[j]; ry[i] = ry[j]; ux[i] = ux[j]; uy[i] = uy[j]; ox[i] = ox[j]; oy[i] = oy[j]; age[i] = age[j]; pl[i] = pl[j]; rid[i] = rid[j] } i-- }
     }
     /* ---- draw ---- */
     sw.draw(ctx, cam, { cap: 1500 });
@@ -143,10 +150,11 @@ function bmr(style, title) {
     ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
     /* pass 1: dim trails, ground afterlines, legendary twin layer, echo chevrons */
     ctx.strokeStyle = rg(C_SYS, style === 3 ? .5 : .4); ctx.lineWidth = 1; ctx.beginPath();
-    for (let i = 0; i < LC; i++) { if (lage[i] > lineLife) continue; lage[i] += dt; if (lage[i] > lineLife * .5 && (i & 1)) continue; seg(ctx, cam, lx0[i], ly0[i], lx1[i], ly1[i], style === 3 ? 0 : 7) }
+    for (let i = 0; i < LC; i++) { const LL = lflag[i] ? GL : lineLife; if (lage[i] > LL) continue; lage[i] += dt; if (lflag[i]) continue; if (lage[i] > LL * .5 && (i & 1)) continue; seg(ctx, cam, lx0[i], ly0[i], lx1[i], ly1[i], style === 3 ? 0 : 7) }
     for (let i = 0; i < rn; i++) {
+      if (eflag[i]) continue;
       const trav = Math.hypot(rx[i] - ox[i], ry[i] - oy[i]);
-      const L = Math.min(trav, style === 0 ? 70 * tls : style === 1 ? 120 * tls : style === 2 ? 20 : 420) * 1;
+      const L = Math.min(trav, style === 0 ? 70 * tls : style === 1 ? 120 * tls : style === 2 ? 20 : style === 4 ? [70, 160, 300, 420][ph] : 420) * 1;
       if (style === 2) { for (let e = 1; e <= 2; e++) { const d = e * 12; chev(ctx, cam, rx[i] - ux[i] * d, ry[i] - uy[i] * d, ux[i], uy[i], 6 - e) } }
       else { const sx = cx0 + (rx[i] - ry[i]) * kx, sy = cy0 + (rx[i] + ry[i]) * ky - Z, dx = (ux[i] - uy[i]) * kx * L, dy = (ux[i] + uy[i]) * ky * L; ctx.moveTo(sx - dx, sy - dy); ctx.lineTo(sx, sy) }
       if (ph >= 2) { const nx = -uy[i] * 3.5, ny = ux[i] * 3.5, L2 = L * .6; seg(ctx, cam, rx[i] + nx - ux[i] * L2, ry[i] + ny - uy[i] * L2, rx[i] + nx, ry[i] + ny, 7); seg(ctx, cam, rx[i] - nx - ux[i] * L2, ry[i] - ny - uy[i] * L2, rx[i] - nx, ry[i] - ny, 7) }
@@ -154,19 +162,30 @@ function bmr(style, title) {
     ctx.stroke();
     /* pass 2: bright bodies */
     ctx.strokeStyle = rg(C_SYS, 1); ctx.beginPath();
-    if (style === 0) { ctx.lineWidth = 3; ctx.lineCap = 'round' } else if (style === 1) ctx.lineWidth = 1.4; else if (style === 2) ctx.lineWidth = 1.6; else ctx.lineWidth = 1.6;
+    if (style === 0 || (style === 4 && ph === 0)) { ctx.lineWidth = style === 4 ? 2.4 : 3; ctx.lineCap = 'round' } else if (style === 4) ctx.lineWidth = ph === 1 ? 1.8 : 1.6; else if (style === 1) ctx.lineWidth = 1.4; else if (style === 2) ctx.lineWidth = 1.6; else ctx.lineWidth = 1.6;
     for (let i = 0; i < rn; i++) {
+      if (eflag[i]) continue;
       if (style === 2) { chev(ctx, cam, rx[i], ry[i], ux[i], uy[i], 6); continue }
-      const L = style === 0 ? 16 : style === 1 ? 36 * tls : Math.min(130 * tls, Math.hypot(rx[i] - ox[i], ry[i] - oy[i]));
+      const L0 = style === 0 || (style === 4 && ph === 0) ? 16 : style === 4 ? [16, 40, 90, 130][ph] : style === 1 ? 36 * tls : Math.min(130 * tls, Math.hypot(rx[i] - ox[i], ry[i] - oy[i]));
+      const L = Math.min(L0, Math.hypot(rx[i] - ox[i], ry[i] - oy[i]) + 1);
       seg(ctx, cam, rx[i] - ux[i] * L, ry[i] - uy[i] * L, rx[i], ry[i], 7);
     }
     ctx.stroke(); ctx.lineCap = 'butt';
     /* pass 3: accent, NVN thread (Legendary, Mythic = NVN-enhanced) then omni core (Mythic) */
     if (ph >= 2) {
       ctx.lineWidth = 1; ctx.strokeStyle = rg(C_NVN, .95); ctx.beginPath();
-      for (let i = 0; i < rn; i++) { const L = style === 0 ? 14 : style === 2 ? 10 : 30; seg(ctx, cam, rx[i] - ux[i] * L, ry[i] - uy[i] * L, rx[i], ry[i], 7.5) }
+      for (let i = 0; i < rn; i++) { if (eflag[i]) continue; const L = Math.min(style === 0 ? 14 : style === 2 ? 10 : 30, Math.hypot(rx[i] - ox[i], ry[i] - oy[i]) + 1); seg(ctx, cam, rx[i] - ux[i] * L, ry[i] - uy[i] * L, rx[i], ry[i], 7.5) }
       ctx.stroke();
-      if (ph === 3) { ctx.lineWidth = 1.6; ctx.strokeStyle = C_OMNI; ctx.beginPath(); for (let i = 0; i < rn; i++) seg(ctx, cam, rx[i] - ux[i] * 6, ry[i] - uy[i] * 6, rx[i], ry[i], 7.5); ctx.stroke() }
+      if (ph === 3) { ctx.lineWidth = 1.6; ctx.strokeStyle = C_OMNI; ctx.beginPath(); for (let i = 0; i < rn; i++) if (!eflag[i]) { const L = Math.min(6, Math.hypot(rx[i] - ox[i], ry[i] - oy[i]) + 1); seg(ctx, cam, rx[i] - ux[i] * L, ry[i] - uy[i] * L, rx[i], ry[i], 7.5) } ctx.stroke() }
+    }
+    /* ghost pass (Postcognition echoes): Lance Etch afterimage look, dim filament plus a ground etch that lingers 0.8 s */
+    if (pc) {
+      ctx.strokeStyle = rg(C_SYS, .5); ctx.lineWidth = 1.2; ctx.beginPath();
+      for (let i = 0; i < LC; i++) if (lflag[i] && lage[i] < GL) seg(ctx, cam, lx0[i], ly0[i], lx1[i], ly1[i], 0);
+      for (let i = 0; i < rn; i++) if (eflag[i]) { const L = Math.min(Math.hypot(rx[i] - ox[i], ry[i] - oy[i]), 260); seg(ctx, cam, rx[i] - ux[i] * L, ry[i] - uy[i] * L, rx[i], ry[i], 7) }
+      ctx.stroke(); ctx.strokeStyle = rg(C_NVN, .8); ctx.beginPath();
+      for (let i = 0; i < rn; i++) if (eflag[i]) { const L = Math.min(20, Math.hypot(rx[i] - ox[i], ry[i] - oy[i]) + 1); seg(ctx, cam, rx[i] - ux[i] * L, ry[i] - uy[i] * L, rx[i], ry[i], 7.5) }
+      ctx.stroke();
     }
     /* pass 4: impact marks and shards */
     mk.draw(ctx, cam, dt, ph === 3 ? C_OMNI : C_SYS, .95); pt.draw(ctx, cam, dt, ph >= 2 ? C_NVN : C_SYS, .9);
@@ -174,7 +193,7 @@ function bmr(style, title) {
     fig(ctx, cam, PLX, PLY, .95, C_SYS);
     sc(cam, mxp, myp, 8); if (S.mz > 0) PB.stamp(ctx, ph === 3 ? C_OMNI : C_SYS, PX, PY, 10 + 12 * S.mz, .6 * S.mz);
     if (style === 2) { ctx.strokeStyle = rg(C_SYS, .8); ctx.lineWidth = 1; ctx.beginPath(); sc(cam, PLX, PLY, 8); for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + S.shots * TAU / 12, r0 = i === 0 ? 11 : 13; ctx.moveTo(PX + Math.cos(a) * 14 * k * 1.2, PY + Math.sin(a) * 14 * k * .7); ctx.lineTo(PX + Math.cos(a) * (r0 + 3) * k * 1.2, PY + Math.sin(a) * (r0 + 3) * k * .7) } ctx.stroke() }
-    hud(ctx, o, ph, title + ' · ' + fanN + ' ROUND' + (fanN > 1 ? 'S' : '') + ' IN 0.3 RAD FAN · PIERCE ' + BP.pierce[ph], rig);
+    hud(ctx, o, ph, title + ' \u00b7 ' + fanN + ' ROUND' + (fanN > 1 ? 'S' : '') + ' IN 0.3 RAD FAN \u00b7 PIERCE ' + BP.pierce[ph] + (pc && ph >= 2 ? ' \u00b7 + POSTCOGNITION ECHO 0.33 S' : ''), rig);
   };
 }
 function chev(ctx, cam, x, y, ux, uy, s) { // chevron arrowhead in world space
@@ -183,7 +202,21 @@ function chev(ctx, cam, x, y, ux, uy, s) { // chevron arrowhead in world space
 }
 PB.stage('w1-bmr-1', bmr(0, 'SLUG STREAM'), SO);
 PB.stage('w1-bmr-2', bmr(1, 'NEEDLE RAIL'), SO);
-PB.stage('w1-bmr-3', bmr(2, 'CHEVRON RATCHET'), SO);
+PB.stage('w1-bmr-5', bmr(4, 'NEEDLE RAIL REFINED'), SO);
+PB.stage('w1-bmr-6', bmr(4, 'NEEDLE RAIL + POSTCOGNITION', true), SO);
+PB.stage('w1-bmr-7', bmr(0, 'SLUG STREAM + POSTCOGNITION', true), SO);
+/* saved effect: the Chevron Ratchet tick ring, alone around the player (candidate boss cooldown or duration indicator) */
+PB.stage('w1-bmr-tick', (t, dt, ctx, o) => {
+  const k = Math.min(2.2, o.h / 200), cam = PB.cam(o, k, 0, 20), u = t % 12, fill = u < 6 ? u / 6 : 1 - (u - 6) / 6, lit = Math.round(fill * 12);
+  fig(ctx, cam, 0, 0, .95, C_SYS); sc(cam, 0, 0, 8);
+  const cx = PX, cy = PY; ctx.lineWidth = 1.4;
+  for (let i = 0; i < 12; i++) {
+    const a = -Math.PI / 2 + i * TAU / 12, on = i < lit; ctx.strokeStyle = on ? rg(i === lit - 1 ? C_OMNI : C_SYS, 1) : rg(C_SYS, .22);
+    ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * 20 * k * 1.2, cy + Math.sin(a) * 20 * k * .7); ctx.lineTo(cx + Math.cos(a) * (on ? 27 : 24) * k * 1.2, cy + Math.sin(a) * (on ? 27 : 24) * k * .7); ctx.stroke();
+  }
+  PB.label(ctx, u < 6 ? 'COOLDOWN FILLS' : 'DURATION DRAINS', o.w / 2, o.h - 22, T.dim, 11, 'center');
+  PB.label(ctx, 'TICK RING \u00b7 ' + lit + ' / 12', 12, 22, C_SYS, 13);
+}, { loop: 12, h: 260, slow: true });
 PB.stage('w1-bmr-4', bmr(3, 'LANCE ETCH'), SO);
 
 /* ======================= SLC ======================= */
@@ -222,7 +255,7 @@ function slc(style, title, render) {
     render(ctx, cam, A, B, ct, rt, ph, t, pt, S);
     mk.draw(ctx, cam, dt, ph === 3 ? C_OMNI : C_SYS, .95); pt.draw(ctx, cam, dt, ph >= 2 ? C_NVN : C_SYS, .9);
     if (ct < TA || rt > .02) fig(ctx, cam, px, py, .95, C_SYS);
-    hud(ctx, o, ph, title + ' · ARRIVAL BLAST R 85 · PUSH TO EDGE IN 0.25 S', rig);
+    hud(ctx, o, ph, title + ' \u00b7 ARRIVAL BLAST R 85 \u00b7 PUSH TO EDGE IN 0.25 S', rig);
   };
 }
 function flashes(ctx, cam, B, rt, ph) { // omni core (Mythic) and cyan arrival stamp
