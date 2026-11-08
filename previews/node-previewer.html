@@ -645,7 +645,7 @@ function moveEnemy(e,dt){if(e.stun>0)return;let dx=pl.x-e.x,dy=pl.y-e.y;const d=
  const n=Math.hypot(vx,vy)||1;e.x+=vx/n*sp*dt;e.y+=vy/n*sp*dt;}
 // SLC charges recharge in series (game: one dashCooldown per charge).
 // Evasion (Tyler, Nov 8): a red round whose path passes within 16 of the player in the next 0.45 s (world time) pushes the player across its path.
-function dodgeVel(){let x=0,y=0;if(enc&&enc.pack.kind==='dodge'&&!enc.fired)return null; // SLC's own pack: the slice is the dodge
+function dodgeVel(){let x=0,y=0;if(enc&&enc.w==='SLC')return null; // SLC encounters: the player never steps aside; the slice is the dodge (Tyler, Nov 8)
  for(const h of hostiles){const rx=pl.x-h.x,ry=pl.y-h.y,v2=h.vx*h.vx+h.vy*h.vy||1,t=(rx*h.vx+ry*h.vy)/v2;if(t<0||t>.45)continue;
   const cx=rx-h.vx*t,cy=ry-h.vy*t,c=Math.hypot(cx,cy);if(c>16)continue;const v=Math.sqrt(v2),nx=-h.vy/v,ny=h.vx/v,side=(cx*nx+cy*ny)>=0?1:-1,w=1-c/16;x+=nx*side*w;y+=ny*side*w;}
  const m=Math.hypot(x,y);return m?{x:x/m*WALK*1.25,y:y/m*WALK*1.25}:null;}
