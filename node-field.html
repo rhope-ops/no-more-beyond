@@ -308,7 +308,7 @@ let W=0,H=0,DPR=1;
 const cam={x:0,y:0,z:1,tz:1,tx:0,ty:0,fit:1,yaw:45,el:35.264,tyaw:45,tel:35.264};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let FIELD_EXT=900,FIELD_EX=900,FIELD_EY=800;
-function fitScale(){let ex=0,ey=0;for(const n of NODES){ex=Math.max(ex,Math.abs(n.x));ey=Math.max(ey,Math.abs(n.y));}FIELD_EXT=Math.max(ex,ey);FIELD_EX=ex;FIELD_EY=ey;return Math.min(W/(2*ex+200),(H-(W>=980?2*BAR_H:0)-40)/(2*ey));} // the skill bar keeps the bottom BAR_H px clear
+function fitScale(){let ex=0,ey=0;for(const n of NODES){ex=Math.max(ex,Math.abs(n.x));ey=Math.max(ey,Math.abs(n.y));}FIELD_EXT=Math.max(ex,ey);FIELD_EX=ex;FIELD_EY=ey;return Math.max(.05,Math.min(W/(2*ex+200),(H-(W>=980?2*BAR_H:0)-40)/(2*ey)));} // the skill bar keeps the bottom BAR_H px clear
 function resize(){const r=screen.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);if(r.width===W&&r.height===H&&d===DPR)return;DPR=d;W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cam.fit=fitScale();skyDirty=true;}
 const S=()=>cam.fit*cam.z;                       // field unit -> CSS px
 const toScreen=(x,y)=>({X:W/2+(x-cam.x)*S(),Y:H/2+(y-cam.y)*S()});
@@ -375,22 +375,25 @@ void main(){vec2 p=(gl_FragCoord.xy-R*.5)/(R.y*.5),g=vec2(p.x,p.y/.86);float r=l
  vec3 c=vec3(.42,.56,1.)*arm*disc*(.35+1.2*fbm(g*26.+5.))+vec3(1.,.86,.66)*disc*.30+vec3(1.,.80,.58)*bulge*1.5+vec3(1.,.9,.78)*exp(-pow(r/.18,1.3))*.4;
  c+=vec3(1.,.35,.55)*pow(max(0.,vn(g*80.)-.62)*2.6,3.)*arm*disc*smoothstep(.1,.3,r)*1.4;
  c*=(1.-.85*lane)*.5;c=c/(1.+c);gl_FragColor=vec4(c,1.);}`;
-function glBake(fs,w,hh,wd){const out=document.createElement('canvas');out.width=w;out.height=hh;const sg=out.getContext('2d');sg.fillStyle='#010204';sg.fillRect(0,0,w,hh);
- const gc=document.createElement('canvas');gc.width=w;gc.height=hh;const gl=gc.getContext('webgl',{preserveDrawingBuffer:true,antialias:false});if(!gl)return out;
+// Bakes into `out` (sized w x hh). One full-size WebGL canvas lives only for the bake, then is released: phones cap total canvas memory,
+// and a null 2D context would stop the frame loop (Nov 8: black screen).
+function glBake(fs,w,hh,wd,out){out=out||document.createElement('canvas');out.width=w;out.height=hh;const sg=out.getContext('2d');if(!sg)return out;sg.fillStyle='#010204';sg.fillRect(0,0,w,hh);
+ const gc=document.createElement('canvas');gc.width=w;gc.height=hh;let gl=null;try{gl=gc.getContext('webgl',{preserveDrawingBuffer:true,antialias:false});}catch(e){}if(!gl){gc.width=gc.height=1;return out;}
+ try{
  const sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o;};
  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const l=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
  gl.uniform2f(gl.getUniformLocation(pr,'R'),w,hh);gl.uniform2f(gl.getUniformLocation(pr,'WD'),wd[0],wd[1]);
  // render in strips so no single draw call runs long enough to trip a GPU watchdog
  gl.enable(gl.SCISSOR_TEST);const strips=6;for(let i=0;i<strips;i++){const y0=Math.floor(hh*i/strips),y1=Math.floor(hh*(i+1)/strips);gl.scissor(0,y0,w,y1-y0);gl.viewport(0,0,w,hh);gl.drawArrays(gl.TRIANGLES,0,3);gl.flush();}
- sg.drawImage(gc,0,0);gl.getExtension('WEBGL_lose_context')?.loseContext();return out;}
+ sg.drawImage(gc,0,0);}catch(e){console.warn('sky bake',e);}gl.getExtension('WEBGL_lose_context')?.loseContext();gc.width=gc.height=1;return out;}
 const sky=document.createElement('canvas');let skyDirty=true,skyBuilt=false,galaxy=null,wd1=null;
 function buildSky(){
  // Size: the screen plus a 10% margin each side for parallax, capped so one bake stays quick on integrated GPUs.
- const k=Math.min(DPR,1.5),w=Math.min(3600,Math.round(W*1.2*k)),hh=Math.min(2600,Math.round(H*1.2*k));if(w<2||hh<2)return;
+ const k=Math.min(DPR,1.25),w=Math.min(3000,Math.round(W*1.2*k)),hh=Math.min(2400,Math.round(H*1.2*k));if(w<2||hh<2)return;
  // the Galactic plane passes through Westerlund 1's screen spot
  const c=wd1Screen(),wd=[(c.X+W*.1)/(W*1.2)*w,hh-(c.Y+H*.1)/(H*1.2)*hh];
- const img=glBake(SKY_FS,w,hh,wd);sky.width=w;sky.height=hh;sky.getContext('2d').drawImage(img,0,0);
+ glBake(SKY_FS,w,hh,wd,sky);
  if(!galaxy)galaxy=glBake(GAL_FS,1024,1024,[0,0]);if(!wd1)wd1=bakeWd1();skyBuilt=true;
 }
 // ---- Westerlund 1 (Ara, ~3.9 kpc): the most massive young cluster known in the Milky Way. Offsets are arcsec east/north of 16h47m04.0s −45°51′05″,
@@ -694,7 +697,7 @@ const BLOOMS=[];function bloom(n){if(BLOOMS.length>24)BLOOMS.shift();BLOOMS.push
 const FONT='NMB,"Barlow Semi Condensed","Arial Narrow",sans-serif';
 let hover=null,hoverT=0;
 function drawSky(time){
- if(skyDirty&&W>0){skyDirty=false;buildSky();}
+ if(skyDirty&&W>0){skyDirty=false;try{buildSky();}catch(e){console.warn('sky',e);skyBuilt=false;}}
  ctx.setTransform(DPR,0,0,DPR,0,0);if(!skyBuilt){ctx.fillStyle='#010204';ctx.fillRect(0,0,W,H);return;} // the baked sky always covers the screen (10% margin, 9% max drift)
  // parallax: the sky sits far away, so it drifts a little with pan and turns slightly with tilt
  const sw=W*1.2,sh=H*1.2,px=-cam.x*S()*.035+(cam.yaw-45)*1.6,py=-cam.y*S()*.035+(cam.el-35.264)*1.4;
@@ -920,7 +923,7 @@ let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  // camera easing
  cam.z+=(cam.tz-cam.z)*.18;cam.x+=(cam.tx-cam.x)*.18;cam.y+=(cam.ty-cam.y)*.18;cam.yaw+=(cam.tyaw-cam.yaw)*.12;cam.el+=(cam.tel-cam.el)*.12;
- hv.elapsed+=dt;hv.time+=dt;step(dt);draw(now);requestAnimationFrame(loop);}
+ requestAnimationFrame(loop);hv.elapsed+=dt;hv.time+=dt;try{step(dt);draw(now);}catch(e){if(!loop.err){loop.err=1;console.error('frame',e);}}}
 
 // ================= Input: pick, pan, zoom, tilt, keys =================
 function pick(X,Y){let b=null,d=(18*Math.max(.8,S()/.62))**2;for(const n of NODES){if(n.ghost&&n.kind!=='root')continue;if(n.X===undefined)continue;const q=(n.X-X)**2+(n.Y-Y)**2;if(q<d){d=q;b=n;}}return b;}
