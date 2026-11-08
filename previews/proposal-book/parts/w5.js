@@ -3,7 +3,7 @@
 'use strict';
 const T = PB.TOK, TAU = Math.PI * 2, ease = PB.ease;
 const PH = [['RANK 1', 1, 0, 0], ['RANK 10', 10, 1, 0], ['LEGENDARY', 10, 2, 0], ['MYTHIC', 10, 2, 1]]; // label, rank, tier (0 base, 1 ten, 2 legendary), mythic
-const phase = t => PH[Math.min(3, Math.floor(t / 2.5))];
+const phase = (t, o) => PH[PB.tierOf(o, Math.min(3, Math.floor(t / 2.5)))]; // o.tierIndex >= 0 locks one tier (REPEAT box)
 const camFor = (o, R) => PB.cam(o, Math.min(o.w * .44 / (1.2247 * R), (o.h - 36) * .5 / (.7071 * R)), 0, 8);
 
 /* shared: swarm refill (killed dummies re-enter at the field edge) and kill ticks (pool, cap 180 = engine particle budget) */
@@ -47,7 +47,7 @@ function s1(t, dt, ctx, o) {
   const R = 250, st = o.state;
   if (!st.sw) { Object.assign(st, mkState(R, 38)); st.nx = new Float32Array(NN * NP); st.ny = new Float32Array(NN * NP); st.fx = new Float32Array(NN * NP); st.fy = new Float32Array(NN * NP);
     st.cx = new Float32Array(NN * NP); st.cy = new Float32Array(NN * NP); st.np = new Uint8Array(NN); st.ph = new Uint8Array(NN); st.pt = new Float32Array(NN); st.nxt = 0.3; st.ang = 0; st.tr = new Float32Array(1) }
-  const p = phase(t), rank = p[1], tier = p[2], myth = p[3], cam = camFor(o, R), sw = st.sw;
+  const p = phase(t, o), rank = p[1], tier = p[2], myth = p[3], cam = camFor(o, R), sw = st.sw;
   const npins = Math.min(NP, 3 + Math.ceil(rank / 2)), cadence = 1.15 - rank * .06;
   sw.update(dt, 0, 0, 38); refill(st, R, 20); ageTicks(st, dt);
   if (t >= st.nxt) { // spawn a net
@@ -116,7 +116,7 @@ function s2(t, dt, ctx, o) {
   const R = 250, st = o.state;
   if (!st.sw) { Object.assign(st, mkState(R, 46)); st.gx = new Float32Array(NG); st.gy = new Float32Array(NG); st.gt = new Float32Array(NG); st.gs = new Uint8Array(NG); st.gd = new Float32Array(NG); st.gn = 0; st.gi = 0;
     st.rx = new Float32Array(NR); st.ry = new Float32Array(NR); st.rt = new Float32Array(NR); st.rR = new Float32Array(NR); st.rs = new Uint8Array(NR); st.lx = 80; st.ly = 0; st.px = 80; st.py = 0 }
-  const p = phase(t), rank = p[1], tier = p[2], myth = p[3], cam = camFor(o, R), sw = st.sw;
+  const p = phase(t, o), rank = p[1], tier = p[2], myth = p[3], cam = camFor(o, R), sw = st.sw;
   const cap = myth ? 22 : tier === 2 ? 18 : 6 + rank, life = 5 + rank * .3, chainR = (myth ? 120 : 40 + rank * 5), cutR = 28 + rank * 1.6 + tier * 4 + myth * 6;
   const a = t * .75; st.px = Math.cos(a) * 80; st.py = Math.sin(a) * 80;
   sw.update(dt, st.px, st.py, 46); refill(st, R, 20); ageTicks(st, dt);
@@ -171,16 +171,16 @@ function s2(t, dt, ctx, o) {
 /* ============ ROUND 2 ============
    Both new options cost NVN per cast, counter no enemy family, and act on the whole swarm. NVN meter is display only. */
 function nvnMeter(ctx, o, st, cost) { PB.meter(ctx, 12, o.h - 14, 110, st.nvn / 100, T.nvn, 'NVN ' + Math.round(st.nvn) + ' · COST ' + cost) }
-function cycle(t) { const idx = Math.min(3, Math.floor(t / 2.5)); return [idx, t - idx * 2.5] }
+function cycle(t) { const idx = Math.floor(t / 2.5); return [idx, t - idx * 2.5] } // idx counts 2.5 s casts; the tier comes from phase(t, o)
 
 /* OPTION 3: EVENT FRONT (wavefront + expand). A charged pulse at the player sends a gravity-wave front across the field. */
 function s3(t, dt, ctx, o) {
   const R = 250, st = o.state;
   if (!st.sw) { Object.assign(st, mkState(R, 38)); st.nvn = 100; st.fired = -1 }
-  const p = phase(t), rank = p[1], tier = p[2], myth = p[3], cam = camFor(o, R), sw = st.sw, [idx, lt] = cycle(t);
+  const p = phase(t, o), rank = p[1], tier = p[2], myth = p[3], cam = camFor(o, R), sw = st.sw, [idx, lt] = cycle(t);
   const harm = myth ? 4 : tier ? 3 : rank > 5 ? 3 : 1, gap = .22, rmax = 230 + rank * 3, spd = rmax / 1.25, w = 10 + rank;
   sw.update(dt, 0, 0, 38); refill(st, R, 20); ageTicks(st, dt); st.nvn = Math.min(100, st.nvn + 18 * dt);
-  if (lt >= .6 && st.fired !== idx + Math.floor(t / 10) * 4) { st.fired = idx + Math.floor(t / 10) * 4; st.nvn = Math.max(0, st.nvn - 60) }
+  if (lt >= .6 && st.fired !== idx) { st.fired = idx; st.nvn = Math.max(0, st.nvn - 60) }
   const fl = lt - .6; // seconds since the front left the player
   if (fl > 0) for (let h = 0; h < harm; h++) {
     const r = (fl - h * gap) * spd; if (r < 0 || r > rmax) continue;
@@ -211,12 +211,12 @@ function s3(t, dt, ctx, o) {
 function s4(t, dt, ctx, o) {
   const R = 250, st = o.state;
   if (!st.sw) { Object.assign(st, mkState(R, 38)); st.nvn = 100; st.fired = -1 }
-  const p = phase(t), rank = p[1], tier = p[2], myth = p[3], cam = camFor(o, R), sw = st.sw, [idx, lt] = cycle(t);
+  const p = phase(t, o), rank = p[1], tier = p[2], myth = p[3], cam = camFor(o, R), sw = st.sw, [idx, lt] = cycle(t);
   const nb = tier ? 3 : rank > 5 ? 2 : 1, strands = myth ? 5 : tier ? 4 : rank > 5 ? 3 : 2, L = 300 + rank * 8 + tier * 20, rho = 8 + rank * .8 + tier * 2, tube = rho + 5;
   sw.update(dt, 0, 0, 38); refill(st, R, 20); ageTicks(st, dt); st.nvn = Math.min(100, st.nvn + 18 * dt);
-  const key = idx + Math.floor(t / 10) * 4; if (lt >= .5 && st.fired !== key) { st.fired = key; st.nvn = Math.max(0, st.nvn - 50) }
+  const key = idx; if (lt >= .5 && st.fired !== key) { st.fired = key; st.nvn = Math.max(0, st.nvn - 50) }
   const fl = lt - .5, head = fl < 0 ? 0 : Math.min(L, fl / .35 * L), live = fl >= 0 && fl < 1.4, fade = fl < 0 ? 1 : Math.max(0, 1 - Math.max(0, fl - .9) / .5);
-  const a0 = .7 + (idx + Math.floor(t / 10) * 4) * 1.7, ang = b => a0 + (b === 0 ? 0 : b === 1 ? 2.1 : -2.1);
+  const a0 = .7 + (idx) * 1.7, ang = b => a0 + (b === 0 ? 0 : b === 1 ? 2.1 : -2.1);
   if (live) for (let b = 0; b < nb; b++) { // kill: anything inside the tube up to the head
     const ux = Math.cos(ang(b)), uy = Math.sin(ang(b));
     for (let i = 0; i < sw.n; i++) { if (!sw.alive[i]) continue; const al = sw.x[i] * ux + sw.y[i] * uy; if (al < 0 || al > head) continue; const pe = -sw.x[i] * uy + sw.y[i] * ux; if (pe * pe < tube * tube) killAt(st, i) }
@@ -252,10 +252,10 @@ function s4(t, dt, ctx, o) {
 function s5(t, dt, ctx, o) {
   const R = 250, st = o.state;
   if (!st.sw) { Object.assign(st, mkState(R, 38)); st.nvn = 100; st.key = -1; st.mk = new Int16Array(32); st.mn = 0; st.flag = new Uint8Array(1400); st.mx = new Float32Array(32); st.my = new Float32Array(32); st.closed = false; st.ct = 0 }
-  const p = phase(t), rank = p[1], tier = p[2], myth = p[3], cam = camFor(o, R), sw = st.sw, [idx, lt] = cycle(t);
+  const p = phase(t, o), rank = p[1], tier = p[2], myth = p[3], cam = camFor(o, R), sw = st.sw, [idx, lt] = cycle(t);
   const N = myth ? 30 : tier ? 22 : Math.round(6 + (rank - 1) * .9), nei = myth ? 18 : tier ? 10 : 0;
   sw.update(dt, 0, 0, 38); refill(st, R, 20); ageTicks(st, dt); st.nvn = Math.min(100, st.nvn + 18 * dt);
-  const key = idx + Math.floor(t / 10) * 4;
+  const key = idx;
   if (st.key !== key) { st.key = key; st.flag.fill(0); st.mn = 0; st.closed = false; st.nvn = Math.max(0, st.nvn - 45) }
   if (!st.closed) {
     const want = Math.min(N, Math.floor(Math.max(0, lt - .15) / .8 * N));
