@@ -350,10 +350,32 @@ def pluck_square(song, m, dur_b, vel=1.0, seed=0, width=0.3):
     return S.lp(o * S.adsr(n, 0.002, 0.08, 0.2, 0.08, gate=dur_b * song.beat), 1800, 1.0) * vel * 0.6
 
 
+def pluck_dark(song, m, dur_b, vel=1.0, seed=0, width=0.3):
+    """Core Collapse r3 answer: a low, round saw pluck (no metallic FM edge), filter closing fast. Mono."""
+    n = int((dur_b * song.beat + 0.35) * SR)
+    t = np.arange(n) / SR
+    o = S.saw_osc(np.full(n, S.hz(m)), 0.2) + 0.5 * S.pulse_osc(np.full(n, S.hz(m - 12)), 0.4, 0.1)
+    x = S.lp(o, 500 + 1800 * np.exp(-t / 0.12), 1.1) * S.adsr(n, 0.004, 0.25, 0.45, 0.2, gate=dur_b * song.beat)
+    return (S.sat(x * 1.2, 1.6) * vel).astype(np.float32)
+
+
+def lead_square_dark(song, m, d, v, seed):
+    """Null Grid r3: angrier, heavier, darker. The square lead with a saw an octave down under it, a short pitch
+    scoop on each note, a lower filter and hard drive. Same notes as r2."""
+    dur = d * song.beat
+    n = int((dur + 0.25) * SR)
+    t = np.arange(n) / SR
+    f = S.hz(m) * 2 ** (-1.0 * np.exp(-t / 0.025) / 12)
+    a = S.pulse_osc(f, 0.32, 0.1) + 0.8 * S.saw_osc(f * 0.5 * 2 ** (6 / 1200), 0.3) + 0.4 * S.saw_osc(f * 0.5 * 2 ** (-6 / 1200), 0.7)
+    x = S.sat(S.lp(a * S.adsr(n, 0.002, 0.15, 0.75, 0.1, gate=dur), 700 + 2600 * np.exp(-t / 0.14), 1.3) * 1.6, 3.2) * 0.6
+    return np.stack([x, np.roll(x, int(0.009 * SR))]).astype(np.float32) * v
+
+
 PALETTES = {
     'metal': dict(lead=lead_metal, pad=pad_drone, pluck=pluck_metal),
     'bell': dict(lead=lead_bell, pad=pad_gate),
     'square': dict(lead=lead_square, pad=pad_square, pluck=pluck_square),
+    'square_dark': dict(lead=lead_square_dark, pad=pad_square, pluck=pluck_square),
 }
 
 
@@ -525,7 +547,7 @@ def run_track(spec):
         return line(song, hook_ev(version), voice, fx=lambda x: S.reverb(S.delay(x, B, 0.75, 0.33, 0.22), 0.28, 2.6, 6500)) * duck[: song.loop_n] ** 0.5
 
     def v_answer(version):
-        return line(song, answer_ev(version), lambda s, m, d, v, seed: pal.get('pluck', T.pluck)(s, m, d, v, seed, 0.45), ch=1,
+        return line(song, answer_ev(version), lambda s, m, d, v, seed: (spec.get('answer_pluck') or pal.get('pluck', T.pluck))(s, m, d, v, seed, 0.45), ch=1,
                     fx=lambda x: S.delay(x, B, 0.5, 0.35, 0.25).mean(axis=0))
 
     def v_heavy(_):

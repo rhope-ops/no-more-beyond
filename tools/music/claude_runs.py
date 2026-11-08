@@ -7,7 +7,7 @@ chords, fast arpeggiated square leads, deep breakdowns), pulled darker; it is ch
 import numpy as np
 import claude_synth as S
 import claude_tracks as T
-from claude_song import run_track, chords, cells_to_events, line, hits, sub_layer
+from claude_song import run_track, chords, cells_to_events, line, hits, sub_layer, pluck_dark
 
 SR = S.SR
 
@@ -37,19 +37,19 @@ def cc_hook(kind, c, version):
 
 
 def cc_answer(kind, c, version, hooked):
-    k = -4 if kind == 'fall' else 0
-    slide = [(24, 79, 1), (25, 78, 1), (26, 77, 1), (27, 76, 3)] if version == 'base' else [(24, 76, 1), (25, 77, 1), (26, 78, 1), (27, 79, 3)]
-    if c == 2:
-        slide = shifted(slide, -3)
-    if hooked:
-        return shifted(slide, k) if c in (0, 2) else []
-    return shifted(slide, k - 12)
+    """r3 (Tyler: Core Collapse is much better with the r2 answer muted). r2 was a four-note chromatic slide in the
+    hook's own register on a metallic FM pluck. Now: a falling chord tone figure (gravity) below the hook, landing on
+    a held note; a low round pluck. 'rise' claws back up. Hook sections: only in the gaps of cells 1 and 3."""
+    if hooked and c not in (0, 2):
+        return []
+    a, b, t = sorted(CC_HARM[kind][c][1])[:3]
+    return [(24, t, 2), (26, b, 2), (28, a, 4)] if version == 'base' else [(24, a, 2), (26, b, 2), (28, t, 4)]
 
 
 def core_collapse():
     return run_track(dict(id='core-collapse', title='Core Collapse', bpm=160, plan=['home', 'home', 'fall', 'fall', 'tense', 'home'], harm=CC_HARM,
                           hook=cc_hook, answer=cc_answer, hook_sections=[1, 2, 3, 5], heavy_sections={2, 3, 5},
-                          dom={'home': 47, 'fall': 43, 'tense': 47}, rub=(1, 0), drums='four', palette='metal',
+                          dom={'home': 47, 'fall': 43, 'tense': 47}, rub=(1, 0), drums='four', palette='metal', answer_pluck=pluck_dark,
                           kick=dict(punch=1.2, length=0.5, tone=42, click=0.5, drive=3.2),
                           basses=[('roll', 0), ('step', 180), ('reese', 480)],
                           arps=[('up', [0, 1, 2, 1, 0, 2, 1, 2], 4, 0), ('three', [0, 2, 1], 4, 300)],
@@ -114,30 +114,29 @@ def ovr_layer(song, roots):
     return T.finish(song, b, 2, lambda x: S.reverb(x, 0.4, 3.0, 3000))
 
 
-# ---------------------------------------------------------------- Kaleidoscope (r2: Bradbury)
-# Ray Bradbury's "Kaleidoscope": the rocket bursts and the crew fall apart through space, talking by radio until the
-# voices fade one by one; Hollis falls into the atmosphere and burns as a shooting star a boy wishes on.
-# r3 (Tyler: r2 "sounds like end-credit music"): 150 BPM, full-time drums, driven 16th cellos, a rhythmic theme. E-flat minor. A solo cello is Hollis; wordless radio voices answer him from different directions
-# and drop out through "Apart" (the bass line falls chromatically underneath); "Burn" is re-entry over a B-flat pedal;
-# "Star" turns to G-flat major with the theme an octave up, and loops back into the dark.
-KA_PLAN = ['drift', 'voices', 'voices', 'apart', 'burn', 'star']
+# ---------------------------------------------------------------- Kaleidoscope (r4: fractal light through a prism)
+# Tyler (r3): the bones are good, above all the second half of Burn and the first seconds of Voices; the radio voices,
+# debris, sonar and random noises ruined it. r4 keeps the bones (150 BPM, E-flat minor, driven 16th cellos, the cello
+# theme, close strings, the B-flat pedal re-entry "Burn" with its roar) and drops the voices, debris, sonar and radio
+# clicks. New concept: white light split by a prism. One glass tone at each chord fans out into the chord's notes
+# across the stereo field (Prism), and a self-similar arpeggio repeats one 3-note shape inside itself (Facets). Tight
+# 16th hats replace the clicks. The last section returns to E-flat minor (r3 turned to G-flat major).
+KA_PLAN = ['white', 'spectrum', 'spectrum', 'scatter', 'burn', 'spectrum']
 KA_HARM = {
-    'drift': [(39, [63, 66, 70]), (35, [59, 63, 66]), (44, [56, 59, 63]), (46, [58, 63, 65])],
-    'voices': [(39, [63, 66, 70]), (42, [61, 66, 70]), (37, [61, 65, 68]), (35, [59, 63, 66])],
-    'apart': [(39, [63, 66, 70]), (38, [62, 66, 70]), (37, [61, 65, 68]), (36, [60, 63, 66])],
+    'white': [(39, [63, 66, 70]), (35, [59, 63, 66]), (44, [56, 59, 63]), (46, [58, 63, 65])],
+    'spectrum': [(39, [63, 66, 70]), (42, [61, 66, 70]), (37, [61, 65, 68]), (35, [59, 63, 66])],
+    'scatter': [(39, [63, 66, 70]), (38, [62, 66, 70]), (37, [61, 65, 68]), (36, [60, 63, 66])],
     'burn': [(34, [58, 62, 65]), (34, [59, 63, 66]), (34, [58, 62, 65]), (34, [59, 62, 65])],
-    'star': [(42, [61, 66, 70]), (37, [61, 65, 68]), (39, [63, 66, 70]), (35, [59, 63, 66])],
 }
-KA_HOOK = {  # Hollis (r3, combat): repeated-note stabs and syncopated climbs; (16th step, midi, length in 16ths)
-    'voices': [[(0, 63, 2), (2, 63, 1), (3, 70, 2), (6, 66, 3), (10, 68, 2), (12, 66, 2), (14, 68, 2), (16, 70, 4), (20, 73, 2), (22, 70, 2), (24, 68, 3), (28, 66, 4)],
-               [(0, 66, 2), (2, 66, 1), (3, 70, 2), (6, 73, 3), (10, 75, 2), (12, 73, 2), (14, 70, 2), (16, 73, 6), (22, 70, 2), (24, 68, 4), (28, 66, 4)],
-               [(0, 65, 2), (2, 65, 1), (3, 72, 2), (6, 68, 3), (10, 73, 2), (12, 72, 2), (14, 68, 2), (16, 65, 4), (20, 68, 2), (22, 72, 2), (24, 73, 4), (28, 72, 4)],
-               [(0, 66, 2), (2, 66, 1), (3, 71, 2), (6, 75, 3), (10, 73, 2), (12, 71, 2), (14, 70, 2), (16, 66, 6), (22, 63, 2), (24, 65, 4), (28, 63, 4)]],
+KA_HOOK = {  # the cello theme: repeated-note stabs and syncopated climbs; (16th step, midi, length in 16ths)
+    'spectrum': [[(0, 63, 2), (2, 63, 1), (3, 70, 2), (6, 66, 3), (10, 68, 2), (12, 66, 2), (14, 68, 2), (16, 70, 4), (20, 73, 2), (22, 70, 2), (24, 68, 3), (28, 66, 4)],
+                 [(0, 66, 2), (2, 66, 1), (3, 70, 2), (6, 73, 3), (10, 75, 2), (12, 73, 2), (14, 70, 2), (16, 73, 6), (22, 70, 2), (24, 68, 4), (28, 66, 4)],
+                 [(0, 65, 2), (2, 65, 1), (3, 72, 2), (6, 68, 3), (10, 73, 2), (12, 72, 2), (14, 68, 2), (16, 65, 4), (20, 68, 2), (22, 72, 2), (24, 73, 4), (28, 72, 4)],
+                 [(0, 66, 2), (2, 66, 1), (3, 71, 2), (6, 75, 3), (10, 73, 2), (12, 71, 2), (14, 70, 2), (16, 66, 6), (22, 63, 2), (24, 65, 4), (28, 63, 4)]],
 }
-KA_HOOK['apart'] = [[(s, m, l) for s, m, l in cell if s < 16] for cell in KA_HOOK['voices']]  # the phrases break off
-KA_HOOK['star'] = [[(s, m + 12, l) for s, m, l in KA_HOOK['voices'][c]] for c in (1, 2, 0, 3)]  # same chords, reordered for G-flat major
-KA_VOICE = [[(18, 75, 2), (20, 73, 2), (22, 70, 6)], [(17, 78, 3), (20, 77, 2), (22, 73, 6)], [(18, 77, 2), (20, 80, 4), (24, 77, 6)], [(17, 75, 3), (20, 71, 2), (22, 70, 8)]]
-KA_PANS = [-0.7, 0.65, -0.3, 0.35]
+KA_HOOK['scatter'] = [[(s, m, l) for s, m, l in cell if s < 16] for cell in KA_HOOK['spectrum']]  # the phrases break off; the prism answers
+FRACTAL = [a + b for a in (0, 2, 1) for b in (0, 2, 1)]  # one shape inside itself: 0 2 1 | 2 4 3 | 1 3 2
+FRACTAL3 = [a + b for a in (0, 2, 1) for b in FRACTAL]  # the same again, one level deeper (27 steps)
 
 
 def ka_hook(version='base'):
@@ -153,21 +152,13 @@ def ka_hook(version='base'):
     return ev
 
 
-def ka_voices(version='base'):
-    """Radio voices answering Hollis; in Apart they drop out one per chord (4, 3, 2, 1... then none)."""
-    ev = []
-    for sec, kind in enumerate(KA_PLAN):
-        if kind not in ('voices', 'apart', 'star'):
-            continue
-        for c in range(4):
-            if kind == 'apart' and c >= 3 - (version == 'rise'):
-                continue
-            cell = KA_VOICE[c] if version == 'base' else [(s, m + (2 if k == 1 else 0), l) for k, (s, m, l) in enumerate(KA_VOICE[(c + 1) % 4])]
-            if kind == 'star':
-                cell = [(s, m - 12, l) for s, m, l in cell]
-            fade = 1.0 if kind != 'apart' else 1 - 0.28 * c
-            ev += [(t, m, d, v * fade, c) for t, m, d, v in cells_to_events(cell, sec * 32 + c * 8)]
-    return ev
+def glass(m, dur, seed=0):
+    """Clear glass tone: sine plus a quiet third partial, a slow shimmer. Mono."""
+    n = int((dur + 1.0) * SR)
+    t = np.arange(n) / SR
+    f = S.hz(m) * (1 + 0.0015 * np.sin(2 * np.pi * (0.7 + 0.1 * seed) * t))
+    x = S.sine_osc(f, 0.1 * seed) + 0.22 * S.sine_osc(f * 3.0, 0.3) + 0.08 * S.sine_osc(f * 5.01, 0.6)
+    return (x * S.adsr(n, 0.01, 0.6, 0.55, 0.9, gate=dur)).astype(np.float32)
 
 
 def kaleidoscope():
@@ -178,14 +169,14 @@ def kaleidoscope():
     for sec, kind in enumerate(KA_PLAN):
         for bar in range(8):
             b0 = sec * 32 + bar * 4
-            if kind == 'drift' and bar < 2:
+            if kind == 'white' and bar < 2:
                 kick_beats += [b0, b0 + 2]
                 continue
             if kind == 'burn':
                 kick_beats += [b0 + k for k in range(4)] if bar >= 2 else [b0, b0 + 2]
                 snare_beats += [b0 + 1, b0 + 3] if bar >= 4 else [b0 + 2]
                 continue
-            if kind == 'apart' and bar < 4:  # the crew scatter: half-time for four bars
+            if kind == 'scatter' and bar < 4:  # the light scatters: half-time for four bars
                 kick_beats += [b0, b0 + 2.5]
                 snare_beats += [b0 + 2]
                 continue
@@ -206,29 +197,20 @@ def kaleidoscope():
             S.place(b, S.stereo(sn + metal, 0), song.s(bt))
         return T.finish(song, b, 2, lambda x: S.reverb(x, 0.42, 3.8, 5000))
 
-    def v_clicks(version):  # radio data: dry bandpassed ticks with dropouts, never a hi-hat groove
+    def v_hats(version):  # tight, regular 16ths (r3 had random radio clicks here)
         b = song.buf(2)
-        rng = np.random.default_rng(7 if version == 'base' else 8)
-        clk = S.bp(S.hat(0.03, 33, 9000, 0.2), 3800, 4) * 1.4
+        ch_, oh = S.hat(0.04, 5, 9500, 0.3), S.hat(0.18, 4, 7500, 0.5)
         for st in range(48 * 16):
-            beat = st / 4
+            beat, sub = st / 4, st % 4
             kind = KA_PLAN[int(beat // 32)]
-            p = {'drift': .25, 'apart': .35, 'burn': .9}.get(kind, .6)
-            if rng.random() < p:
-                S.place(b, S.stereo(clk * (0.9 if st % 4 == 0 else rng.uniform(.3, .7)), rng.uniform(-.8, .8)), song.s(beat))
-        return T.finish(song, b, 2, lambda x: S.reverb(x, 0.15, 1.0, 9000))
-
-    def v_debris(_):  # tumbling metal: sparse struck-hull hits that turn over in the stereo field
-        b = song.buf(2)
-        rng = np.random.default_rng(12)
-        for sec, kind in enumerate(KA_PLAN):
-            if kind == 'drift':
+            bar = int(beat % 32 // 4)
+            if (kind == 'white' and bar < 2) or (kind == 'scatter' and bar < 4):
                 continue
-            for bar in range(8):
-                for bt in (0.75, 1.5, 3.25) if bar % 2 else (1.25, 3.75):
-                    m = S.bp(S.snare(0.4, 120, 1.0, int(rng.integers(100)), 3000), rng.uniform(700, 1600), 9) * 1.4 * rng.uniform(.5, 1)
-                    S.place(b, S.stereo(m, rng.uniform(-.9, .9)), song.s(sec * 32 + bar * 4 + bt))
-        return T.finish(song, b, 2, lambda x: S.reverb(x, 0.35, 2.6, 4000))
+            if sub == 2:
+                S.place(b, S.stereo(oh * 0.6, 0.2), song.s(beat))
+            elif version == 'base' and sub % 2 == 0 or version == 'full':
+                S.place(b, S.stereo(ch_ * (0.5 if sub == 0 else 0.3), -0.2), song.s(beat))
+        return T.finish(song, b, 2, lambda x: S.reverb(x, 0.1, 0.8, 9000))
 
     def v_sub(_):
         return sub_layer(song, chs, pattern=[0, 2.5, 4, 6.5], length=1.4) * duck[: song.loop_n]
@@ -251,41 +233,45 @@ def kaleidoscope():
                 S.place(b, S.stereo(x, (k - 1) * 0.5), song.s(ch['beat']))
         return T.finish(song, b, 2, lambda x: S.reverb(x, 0.5, 5.0, 3500))
 
-    def v_sonar(version):  # a ping every 3 eighths against the 4/4: the turning glass
+    def v_prism(_):  # one glass tone splits into the chord: the notes fan out in pitch and in the stereo field
         b = song.buf(2)
-        step = 1.5 if version == 'base' else 0.75
-        n = int(1.2 * SR)
-        t = np.arange(n) / SR
+        for i, ch in enumerate(chs):
+            if ch['kind'] == 'burn':
+                continue
+            tones = [m + 24 for m in ch['notes']] + [ch['notes'][0] + 36]
+            n = song.s(ch['len'])
+            t = np.arange(n) / SR
+            split = np.clip(t / (0.75 * B), 0, 1) ** 0.6
+            for k, m in enumerate(tones):
+                f = S.hz(tones[0]) * (S.hz(m) / S.hz(tones[0])) ** split
+                x = (S.sine_osc(f, 0.2 * k) + 0.2 * S.sine_osc(f * 3.0, 0.4 * k)) * S.adsr(n, 0.01, 0.8, 0.5, 0.8, gate=ch['len'] * B * 0.9)
+                pan = (k / (len(tones) - 1) * 2 - 1) * 0.85
+                S.place(b, np.stack([x * np.sqrt(0.5 - 0.5 * pan * split), x * np.sqrt(0.5 + 0.5 * pan * split)]) * 0.25, song.s(ch['beat']))
+        return T.finish(song, b, 2, lambda x: S.reverb(S.delay(x, B, 0.75, 0.4, 0.3), 0.5, 4.5, 8000)) * duck[: song.loop_n] ** 0.5
+
+    def v_facets(version):  # self-similar arpeggio: one 3-note shape repeated inside itself, on glass
+        b = song.buf(2)
+        pat = FRACTAL if version == 'base' else FRACTAL3
         k = 0
-        bt = 0.0
-        while bt < 192:
-            ch = chs[min(len(chs) - 1, int(bt // 8))]
-            m = ch['notes'][k % 3] + 12
-            ping = (S.sine_osc(np.full(n, S.hz(m)), 0) + 0.25 * S.sine_osc(np.full(n, S.hz(m) * 2.76), 0)) * S.expdec(n, 0.35) * 0.35
-            S.place(b, S.stereo(ping, 0.8 * np.sin(k * 0.9)), song.s(bt))
-            k += 1
-            bt += step
-        return T.finish(song, b, 2, lambda x: S.reverb(S.delay(x, B, 1.5, 0.45, 0.35), 0.4, 4.0, 6000)) * duck[: song.loop_n] ** 0.5
+        for ch in chs:
+            if ch['kind'] == 'burn':
+                k += int(ch['len'] * 4)
+                continue
+            tones = [m + 12 for m in ch['notes']] + [m + 24 for m in ch['notes']]
+            for st in range(int(ch['len'] * 4)):
+                m = tones[pat[k % len(pat)] % len(tones)]
+                S.place(b, S.stereo(glass(m, 0.12, k % 7) * (0.5 if st % 4 else 0.7), 0.6 * np.sin(k * 0.7)), song.s(ch['beat'] + st / 4))
+                k += 1
+        return T.finish(song, b, 2, lambda x: S.reverb(S.delay(x, B, 0.75, 0.35, 0.25), 0.3, 2.5, 7000)) * duck[: song.loop_n] ** 0.6
 
     def v_hook(version):
         b = song.buf(2)
         place_events(song, b, ka_hook(version), lambda m, d, v, i: S.sat(S.cello(m, d, i, 1.5, 0.02) * 1.5, 1.8) * v, 0.0)
         return T.finish(song, b, 2, lambda x: S.reverb(S.delay(x, B, 0.75, 0.25, 0.15), 0.2, 2.2, 7000)) * duck[: song.loop_n] ** 0.4
 
-    def v_voices(version):
+    def v_heavy(_):  # the theme an octave down through a driven cello section, and the Burn roar
         b = song.buf(2)
-        for i, (bt, m, d, v, c) in enumerate(ka_voices(version)):
-            x = S.male_choir(m - 12, d * B, ['ah', 'oh', 'eh', 'oo'][c], 70 + i, singers=1, attack=0.05, release=0.25)
-            x = S.radio(x, i, hiss=0.08 + 0.06 * c)
-            S.place(b, S.stereo(x.mean(axis=0) * v, KA_PANS[c]), song.s(bt))
-            sq = S.squelch(0.16, i) * 0.4 * v
-            S.place(b, S.stereo(sq, KA_PANS[c]), song.s(bt) - int(0.1 * SR))
-            S.place(b, S.stereo(sq * 0.7, KA_PANS[c]), song.s(bt + d + 0.1))
-        return T.finish(song, b, 2, lambda x: S.reverb(x, 0.3, 3.0, 5000))
-
-    def v_heavy(_):  # re-entry: the theme an octave down through a burning, driven cello section, plus a roar
-        b = song.buf(2)
-        ev = [(t, m - 12, d, v) for t, m, d, v in ka_hook('base') if KA_PLAN[int(t // 32)] in ('voices', 'star')]
+        ev = [(t, m - 12, d, v) for t, m, d, v in ka_hook('base') if int(t // 32) in (2, 5)]
         place_events(song, b, ev, lambda m, d, v, i: S.sat(S.cello(m, d, 200 + i, 1.4, 0.04) * 1.6, 3.0) * v)
         S.place(b, S.swell(32 * B, 41, 0.97, 150, 6000) * 0.9, song.s(4 * 32))
         return T.finish(song, b, 2, lambda x: S.reverb(x, 0.25, 2.2, 5000)) * duck[: song.loop_n] ** 0.6
@@ -304,36 +290,30 @@ def kaleidoscope():
             S.place(b, S.crash(3.2, 51), song.s(sec * 32))
         S.place(b, S.downlifter(2.4, 52), song.s(3 * 32))
         S.place(b, S.riser(8 * B, 53, 200, 7000), song.s(4 * 32 - 8))
-        n = int(4.5 * SR)  # the falling star: a high streak that bends down and burns out
-        t = np.arange(n) / SR
-        streak = S.sine_osc(S.hz(100) * 2 ** (-2.5 * (t / t[-1]) ** 1.5), 0) * np.exp(-t / 1.6) * 0.35
-        sparks = S.hp(np.random.default_rng(54).standard_normal(n).astype(np.float32), 6000) * np.exp(-t / 0.8) * 0.15
-        S.place(b, np.stack([streak + sparks, np.roll(streak + sparks, 900)]), song.s(5 * 32))
         S.place(b, S.impact(2.6, 55), song.s(5 * 32))
         return T.finish(song, b, 2, lambda x: S.reverb(x, 0.4, 4.0, 7000))
 
     RR = run_rules()
     L = song.layer
-    L('kick', 'Kick', 'Driving kick; half-time while the crew scatter, four-on-the-floor during re-entry', 1, RR['pulse'], [('base', 0, 1, v_kick)], gainDb=1)
+    L('kick', 'Kick', 'Driving kick; half-time while the light scatters, four-on-the-floor in Burn', 1, RR['pulse'], [('base', 0, 1, v_kick)], gainDb=1)
     L('snare', 'Snare', 'Backbeat snare with a metal tail', 2, RR['backbeat'], [('base', 0, 1, v_snare)], gainDb=-6)
-    L('clicks', 'Radio clicks', 'Dry radio data ticks instead of hats; second pattern after 4:00', 2, RR['time'], [('base', 0, 1, v_clicks), ('scatter', 240, 1, v_clicks)], gainDb=-12)
-    L('debris', 'Debris', 'Struck hull fragments tumbling through the stereo field; kill bursts lift it', 2, RR['perc'], [('base', 0, 1, v_debris)], gainDb=-10)
+    L('hats', 'Hats', 'Tight 8th and 16th hats; full 16ths after 4:00', 2, RR['time'], [('base', 0, 1, v_hats), ('full', 240, 1, v_hats)], gainDb=-11)
     L('sub', 'Sub', 'Sine sub on the chord roots', 1, RR['bed'], [('base', 0, 1, v_sub)], gainDb=-1)
     L('drive', 'Cello ostinato', 'Driven cellos in 16ths; octave-leap take after 3:20', 1, RR['drive'], [('base', 0, 1, v_drive), ('busy', 200, 1, v_drive)], gainDb=-6)
-    L('drone', 'Strings', 'Close string sustains; the bass falls chromatically as the crew drift apart', 2, RR['pad'], [('base', 0, 1, v_drone)], gainDb=-9)
-    L('sonar', 'Sonar', 'Pings every three eighths against the beat: the turning glass; doubles speed after 2:00', 2, RR['arp'], [('base', 0, 1, v_sonar), ('fast', 120, 1, v_sonar)], gainDb=-12)
-    L('hook', 'Hollis', "Solo cello: Hollis's theme, stabbing and climbing; phrases break off as the voices fade, then rise an octave as he burns", 2, RR['hook'],
+    L('drone', 'Strings', 'Close string sustains; the bass falls chromatically as the light scatters', 2, RR['pad'], [('base', 0, 1, v_drone)], gainDb=-9)
+    L('prism', 'Prism', 'At each chord one glass tone splits into the chord, fanning out across the stereo field', 2, RR['answer'], [('base', 0, 1, v_prism)], gainDb=-12)
+    L('facets', 'Facets', 'Self-similar glass arpeggio (one 3-note shape inside itself); one level deeper after 2:00', 2, RR['arp'],
+      [('base', 0, 1, v_facets), ('deep', 120, 1, v_facets)], gainDb=-15)
+    L('hook', 'Cello theme', 'Solo cello theme, stabbing and climbing; phrases break off as the light scatters', 2, RR['hook'],
       [('base', 0, 1, v_hook), ('vary', 120, 1, v_hook)], gainDb=-6)
-    L('voices', 'Radio voices', 'Wordless voices answering by radio from four directions; they drop out one by one', 2, RR['answer'],
-      [('base', 0, 1, v_voices), ('rise', 200, 1, v_voices)], gainDb=-9, smoothing=.2)
-    L('heavy', 'Re-entry', 'Burning octave doubling of the theme and the re-entry roar', 2, RR['heavy'], [('base', 0, 1, v_heavy)], gainDb=-10, smoothing=.18)
+    L('heavy', 'Burn', 'Driven octave doubling of the theme and the Burn roar', 2, RR['heavy'], [('base', 0, 1, v_heavy)], gainDb=-10, smoothing=.18)
     L('tension', 'Tension', 'B-flat pedal and a C-flat rub; rises as health falls', 1, RR['tension'],
       [('base', 0, 1, lambda _: tension_layer(song, KA_PLAN, {k: 34 for k in KA_HARM}, (1, 0)))], gainDb=-9, smoothing=1.0)
     L('chrono', 'Chrono', 'Distant held voices while aiming in slowed time', 2, RR['chrono'], [('base', 0, 1, v_chrono)], gainDb=-10, smoothing=.25)
     L('ovr', 'Overdrive', 'Low drone and clock ticks during OVR', 2, RR['ovr'], [('base', 0, 1, lambda _: ovr_layer(song, [chs[s * 4]['root'] for s in range(6)]))], gainDb=-9, smoothing=.25)
-    L('fx', 'FX', 'Crashes, the drift-apart downlifter, re-entry riser and the falling star', 2, RR['fx'], [('base', 0, 1, v_fx)], gainDb=-8)
+    L('fx', 'FX', 'Crashes, the scatter downlifter, the Burn riser and impact', 2, RR['fx'], [('base', 0, 1, v_fx)], gainDb=-8)
     song.hook_events = ka_hook
-    song.answer_events = lambda v: [(t, m, d, vv) for t, m, d, vv, _ in ka_voices(v)]
+    song.answer_events = lambda v='base': []
     return song
 
 
@@ -499,8 +479,21 @@ def tidal_lock():
             for half in (0, 1):
                 start = sec * 32 + half * 16 - 12
                 big = kind in ('surge', 'wave')
-                S.place(b, S.swell(14 * B, 70 + sec * 2 + half, 12 / 14, 150, 9000 if big else 5000) * (1.0 if big else 0.6), song.s(max(0, start)))
-                S.place(b, S.crash(3.6, 80 + sec) * (0.8 if big else 0.4), song.s(sec * 32 + half * 16))
+                # r3 (Tyler: slightly less like a real wave): less noise wash, a tonal resonant sweep and a filter-sweep
+                # chord inside it, and a darker, quieter crash on the break.
+                n = song.s(14)
+                sw = S.swell(14 * B, 70 + sec * 2 + half, 12 / 14, 150, 9000 if big else 5000)
+                u = np.arange(n) / n
+                shape = np.where(u < 12 / 14, (u / (12 / 14)) ** 2.2, np.exp(-(u - 12 / 14) / 0.05)).astype(np.float32)
+                noise = np.random.default_rng(170 + sec * 2 + half).standard_normal((2, n)).astype(np.float32)
+                res = np.stack([S.bp(noise[k], 300 + (2600 if big else 1600) * shape, 6.0) for k in range(2)]) * shape * 0.6
+                saw = sum(S.saw_osc(np.full(n, S.hz(m)), 0.2 * k) for k, m in enumerate((49, 56, 61)))
+                tone = S.stereo(S.lp(saw / 3, 200 + 2200 * shape, 2.0) * shape * 0.35)
+                m_ = min(sw.shape[1], n)
+                wave = sw[:, :m_] * 0.6 + res[:, :m_] + tone[:, :m_]
+                S.place(b, wave * (1.0 if big else 0.6), song.s(max(0, start)))
+                cr = S.crash(3.6, 80 + sec)
+                S.place(b, np.stack([S.lp(c_, 5500) for c_ in S.stereo(cr)]) * (0.55 if big else 0.28), song.s(sec * 32 + half * 16))
         S.place(b, S.impact(3.0, 90), song.s(5 * 32))
         return T.finish(song, b, 2, lambda x: S.reverb(x, 0.4, 4.5, 6000))
 
@@ -597,7 +590,7 @@ def ng_answer(kind, c, version, hooked):
 def null_grid():
     return run_track(dict(id='null-grid', title='Null Grid', bpm=140, plan=['grid', 'grid', 'surge', 'surge', 'void', 'grid'], harm=NG_HARM,
                           hook=ng_hook, answer=ng_answer, hook_sections=[1, 2, 3, 5], heavy_sections={3, 5}, tense=('void',),
-                          dom={'grid': 43, 'surge': 36, 'void': 43}, rub=(-6, 0), drums='four', lead='pulse', pedal=NG_PEDAL, palette='square',
+                          dom={'grid': 43, 'surge': 36, 'void': 43}, rub=(-6, 0), drums='four', lead='pulse', pedal=NG_PEDAL, palette='square_dark',
                           kick=dict(punch=1.2, length=0.5, tone=43, click=0.6, drive=2.8),
                           basses=[('pedal', 0), ('roll', 200), ('reese', 460)],
                           arps=[('chip', [0, 1, 2, 3, 2, 1], 4, 0), ('chip2', [0, 2, 3, 1, 3, 2], 4, 300)],

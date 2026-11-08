@@ -1,27 +1,25 @@
 {
   "result": "PASS",
-  "verifiedAssets": 2440,
+  "verifiedAssets": 2259,
   "manifests": [
     "barycenter.claude-r2.json",
-    "core-collapse.claude-r2.json",
+    "core-collapse.claude-r3.json",
     "ergosphere.claude-r1.json",
-    "ergosphere.claude-r2.json",
     "heliopause.claude-r2.json",
     "indivisible.claude-r3.json",
-    "kaleidoscope.claude-r3.json",
+    "kaleidoscope.claude-r4.json",
     "magnetar.claude-r2.json",
     "no-more-beyond.claude-r2.json",
     "no-more-beyond.published.json",
-    "null-grid.claude-r2.json",
+    "null-grid.claude-r3.json",
     "parallax.claude-r2.json",
-    "penumbra.claude-r2.json",
+    "penumbra.claude-r3.json",
     "perihelion.published.json",
-    "quasar.claude-r1.json",
-    "quasar.claude-r2.json",
-    "roche-limit.claude-r2.json",
+    "quasar.claude-r3.json",
+    "roche-limit.claude-r3.json",
     "syzygy.claude-r1.json",
-    "syzygy.claude-r2.json",
-    "tidal-lock.claude-r2.json"
+    "the-long-fall.claude-r1.json",
+    "tidal-lock.claude-r3.json"
   ],
   "method": "SHA-256, exact byte count, complete decode; exact frames for FLAC, within 3 ms (engine tolerance) for Opus",
   "tracks": {
@@ -31,11 +29,11 @@
     },
     "core-collapse": {
       "assets": 144,
-      "bytes": 24873285
+      "bytes": 25076059
     },
     "ergosphere": {
-      "assets": 198,
-      "bytes": 31217337
+      "assets": 182,
+      "bytes": 28753856
     },
     "heliopause": {
       "assets": 144,
@@ -46,8 +44,8 @@
       "bytes": 11656464
     },
     "kaleidoscope": {
-      "assets": 119,
-      "bytes": 20433176
+      "assets": 108,
+      "bytes": 19588519
     },
     "magnetar": {
       "assets": 182,
@@ -59,35 +57,39 @@
     },
     "null-grid": {
       "assets": 144,
-      "bytes": 27851051
+      "bytes": 27814225
     },
     "parallax": {
       "assets": 172,
       "bytes": 26877356
     },
     "penumbra": {
-      "assets": 172,
-      "bytes": 27193987
+      "assets": 156,
+      "bytes": 23909712
     },
     "perihelion": {
       "assets": 144,
       "bytes": 25812961
     },
     "quasar": {
-      "assets": 295,
-      "bytes": 51400601
+      "assets": 159,
+      "bytes": 25594695
     },
     "roche-limit": {
-      "assets": 171,
-      "bytes": 24448961
+      "assets": 168,
+      "bytes": 22946353
     },
     "syzygy": {
-      "assets": 182,
-      "bytes": 30625794
+      "assets": 174,
+      "bytes": 29387832
+    },
+    "the-long-fall": {
+      "assets": 9,
+      "bytes": 3661074
     },
     "tidal-lock": {
       "assets": 120,
-      "bytes": 25762105
+      "bytes": 25767079
     }
   }
 }

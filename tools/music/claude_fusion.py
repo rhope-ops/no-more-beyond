@@ -61,6 +61,24 @@ def reese(m, dur, v=1.0, seed=0, beat=0.35, tear=0.5):
     return (S.sat(x * S.adsr(n, 0.01, 0.2, 0.9, 0.03, gate=dur), 2.5) * v).astype(np.float32)
 
 
+def round_bass(m, dur, style='analog', seed=0, beat=0.36):
+    """Warm low bass that sits under the mix (Nov 8, Tyler muted the old growl/reese/gallop basses in Penumbra and
+    Quasar): two close saws and a pulse, low-passed near 200-300 Hz with a soft pluck (analog) or a slow swell (deep).
+    No fold, no comb, mild drive: it supports the kick and sub instead of competing with the chords. Mono."""
+    n = int(round((dur + 0.03) * SR))
+    t = np.arange(n) / SR
+    rng = RNG(seed)
+    f = np.full(n, S.hz(m))
+    o = S.saw_osc(f * 2 ** (-4 / 1200), rng.random()) + S.saw_osc(f * 2 ** (4 / 1200), rng.random()) + 0.6 * S.pulse_osc(f, 0.35, rng.random())
+    if style == 'deep':
+        cut = 150 + 110 * (0.5 - 0.5 * np.cos(2 * np.pi * t / (8 * beat))) + 90 * np.minimum(1, t / 0.4)
+        env = S.adsr(n, 0.06, 0.4, 0.95, 0.06, gate=dur)
+    else:
+        cut = 230 + 700 * np.exp(-t / 0.09)
+        env = S.adsr(n, 0.004, 0.25, 0.8, 0.04, gate=dur)
+    return (S.sat(S.lp(o / 2.6, cut, 0.9) * env, 1.3)).astype(np.float32)
+
+
 def octave_bass(song, m, dur_b, v=1.0, seed=0):
     return T.bass_note(song, m, dur_b, v, seed, 520, 2600, 2.6)
 
@@ -493,6 +511,11 @@ def fusion_track(spec):
                 for st in range(n16):
                     if st % 4 in (0, 2, 3):
                         S.place(b, octave_bass(song, r + (12 if st % 16 == 14 else 0), 0.2, 1.0 if st % 4 == 0 else 0.75, st), song.s(base + st / 4))
+            elif style in ('analog', 'deep'):  # one round low note per kick (analog) or per chord (deep), under the sub's octave
+                ons = [ch['beat']] if style == 'deep' else sorted({k for k in kick_beats if base <= k < base + ch['len']} | {base})
+                for i, o in enumerate(ons):
+                    nx = ons[i + 1] if i + 1 < len(ons) else base + ch['len']
+                    S.place(b, round_bass(r, (nx - o) * B * 0.96, style, ch['c'] * 7 + i, B), song.s(o))
             elif style == 'roll':  # liquid: rolling off-beat 16ths that lift to the fifth every other bar
                 for st in range(n16):
                     if st % 4:
@@ -1201,17 +1224,15 @@ def magnetar():
         kick=dict(punch=1.25, length=0.38, tone=48, click=0.8, drive=2.4)))
 
 
-# ---------------------------------------------------------------- Roche Limit r2 (built around r1's Break)
-# Tyler: the Break is perfect (haunting chorus); the rest was squeaky and weak. The Break (Cmaj7 Cmaj7 Am B, high
-# held choir, brass pad, pluck sequence, no drums) is kept as it was; everything else now grows from it. The theme
-# is sung by the choir in long notes; a dark saw answers in its gaps (Perihelion's call and response); the
-# vocal chops, stabs and the major "Ring" are gone. The lift is the home progression a minor third up (G minor),
-# as in Perihelion. E minor, 175 BPM.
+# ---------------------------------------------------------------- Roche Limit r3 (the whole song is Break -> Build -> drop)
+# Tyler (r2): Break and Build amazing, "a perfect buildup to an epic explosion"; the minor-third lift jarred into the
+# climax. r3 is that cycle twice: Break (unchanged: Cmaj7 Cmaj7 Am B, held high choir, brass pad, pluck sequence,
+# no drums), Build (the same chords and voices, snare roll), then two drop sections in E minor with the choir theme,
+# a dark-saw answer in its gaps, a braam, impact and crash on each drop. No lift, no key change. E minor, 175 BPM.
 RL_HARM = {
     'home': [(40, [59, 64, 67]), (36, [60, 64, 67]), (45, [60, 64, 69]), (35, [59, 63, 66])],
     'break': [(36, [60, 64, 67, 71]), (36, [60, 64, 67, 71]), (45, [60, 64, 69]), (35, [59, 63, 66])],
 }
-RL_HARM['lift'] = [(r + 3, [m + 3 for m in n]) for r, n in RL_HARM['home']]
 RL_THEME = [  # long sung notes; cells 1 and 3 leave the last bar's second half open for the answer
     [(0, 71, 6), (6, 74, 2), (8, 76, 8), (16, 79, 6), (22, 78, 2)],
     [(0, 76, 6), (6, 79, 2), (8, 83, 8), (16, 81, 4), (20, 79, 4), (24, 76, 8)],
@@ -1221,7 +1242,7 @@ RL_THEME = [  # long sung notes; cells 1 and 3 leave the last bar's second half 
 
 
 def rl_theme(kind, c, version):
-    return RL_THEME[c] if kind == 'home' else sh(RL_THEME[c], 3) if kind == 'lift' else []
+    return RL_THEME[c] if kind == 'home' else []
 
 
 def answer_figure(notes, octave=0):
@@ -1231,26 +1252,22 @@ def answer_figure(notes, octave=0):
 
 
 def rl_answer(kind, c, notes, hooked):
-    if kind == 'break':
-        return []  # the Break stays as it was
-    if hooked:
-        return answer_figure(notes) if c in (0, 2) else []
-    return answer_figure(notes)
+    return answer_figure(notes) if kind == 'home' and hooked and c in (0, 2) else []
 
 
 def roche_limit():
     pcs = {4, 6, 7, 9, 11, 0, 2, 3}
     return fusion_track(dict(
-        id='roche-limit', title='Roche Limit', bpm=175, plan=['home', 'home', 'home', 'home', 'break', 'break', 'lift', 'home'], harm=RL_HARM,
-        drums=['half', 'half', 'roll', 'roll', 'none', 'build', 'roll', 'dnb'], theme=rl_theme, theme_sections=[1, 2, 3, 6, 7], heavy_sections={3, 6, 7},
+        id='roche-limit', title='Roche Limit', bpm=175, plan=['break', 'break', 'home', 'home', 'break', 'break', 'home', 'home'], harm=RL_HARM,
+        drums=['none', 'build', 'roll', 'roll', 'none', 'build', 'roll', 'dnb'], theme=rl_theme, theme_sections=[2, 3, 6, 7], heavy_sections={2, 3, 6, 7},
         lead='choir', lead_label='Choir theme', lead_role='The theme sung by the choir in long notes', syllables=['ah', 'oh', 'ah', 'eh', 'oh', 'oo'],
-        third=third_in(pcs), chord_thirds=True, lead_gain=-3,
+        third=third_in(pcs), chord_thirds=True, lead_gain=-3, braam=True,
         answer=rl_answer, answer_voice='darksaw', answer_gain=-9, answer_label='Answer', answer_role='A dark saw answers in the gaps of the theme (call and response)',
         chords='brass', pad_cut=1400, chords_label='Brass pad', chords_role='Held synthwave brass, the Break\'s pad, under the whole song',
         bass=[('reese', 0), ('growl', 460)], tear=0.9, growl_rate=0.5, arp_in_break=True,
         arp=[('up', [0, 1, 2, 3], 4, 12, 'pluck', 0), ('down', [3, 2, 1, 0, 2, 1], 4, 12, 'pluck', 320)],
-        voice=lambda s, c, m, v: held_choir(s, c, {4, 5}, 'ah', 12), voice_label='Break voices', voice_role='The Break\'s held high choir, carried into the build', voice_gain=-8,
-        dom={'home': 47, 'break': 47, 'lift': 50}, scale_pcs={'home': [4, 6, 7, 9, 11, 0, 2, 3], 'lift': [7, 9, 10, 0, 2, 3, 5, 6]}))
+        voice=lambda s, c, m, v: held_choir(s, c, {0, 1, 4, 5}, 'ah', 12), voice_label='Break voices', voice_role='The Break\'s held high choir, through Break and Build', voice_gain=-8,
+        dom={'home': 47, 'break': 47}, scale_pcs={'home': [4, 6, 7, 9, 11, 0, 2, 3]}))
 
 
 # ---------------------------------------------------------------- Parallax r2 (darker; a second lead late)
@@ -1328,8 +1345,8 @@ def pn_answer(kind, c, notes, hooked):
     return answer_figure(notes, 12)
 
 
-def penumbra():
-    return fusion_track(dict(
+def penumbra(**over):
+    return fusion_track({**dict(
         id='penumbra', title='Penumbra', bpm=168, plan=['home', 'home', 'home', 'cad', 'low', 'low', 'home', 'cad'], harm=PN_HARM,
         drums=['half', 'half', 'roll', 'roll', 'half', 'build', 'dnb', 'roll'], theme=pn_theme, theme_sections=[1, 2, 3, 6, 7], heavy_sections={6, 7},
         lead='vocoder', vocoder_vowels=[('oh', 'oo'), ('ah', 'oh'), ('oo', 'oh'), ('oh', 'ah')], lead_gain=-4,
@@ -1339,7 +1356,7 @@ def penumbra():
         bass=[('reese', 0), ('growl', 240), ('octave', 460)], growl_rate=0.5,
         arp=[('pulse', [0, 1, 2, 1], 2, 0, 'pluck', 0), ('pulse2', [0, 2, 1, 3], 2, 0, 'fm', 300)], arp_gain=-12,
         dom={'home': 49, 'cad': 49, 'low': 49}, scale_pcs={'home': [6, 8, 9, 11, 1, 2, 4, 5], 'cad': [6, 8, 9, 11, 1, 2, 4, 5]},
-        kick=dict(punch=1.35, length=0.45, tone=45, click=0.6, drive=2.6)))
+        kick=dict(punch=1.35, length=0.45, tone=45, click=0.6, drive=2.6)), **over})
 
 
 # ---------------------------------------------------------------- Barycenter r2 (darker build and lift)
@@ -1366,7 +1383,7 @@ def barycenter_r2():
 # Phrygian A-flat in every home phrase (Gm Ab Gm D), the surge in C minor with D-flat; the riff an octave lower on a
 # darker saw; palm-muted power chords chug in the drops; growl bass from the start; lower sub; heavier kick; the
 # heavy layer doubles the riff on low brass.
-def quasar_r2():
+def quasar_r2(**over):
     harm = {'home': QS_HARM['phry'], 'phry': QS_HARM['phry'],
             'surge': [(48, [60, 63, 67]), (49, [61, 65, 68]), (48, [60, 63, 67]), (43, [59, 62, 67])]}
     phry = [(0, 67, 2), (2, 72, 2), (4, 75, 2), (6, 80, 4), (10, 79, 2), (12, 75, 2), (14, 72, 2), (16, 75, 4), (20, 79, 2), (22, 80, 4), (26, 79, 2), (28, 75, 4)]
@@ -1378,46 +1395,85 @@ def quasar_r2():
         if kind == 'surge':
             return sh(cells[(0, 1, 0, 3)[c]], -7 if c == 3 else 5)
         return []
-    return quasar(harm=harm, theme=theme, theme_shift=-12, lead_cut=600, chords='power', chords_label='Power chords',
+    return quasar(**{**dict(harm=harm, theme=theme, theme_shift=-12, lead_cut=600, chords='power', chords_label='Power chords',
                   chords_role='Palm-muted power chords in the drops, held chord and low brass elsewhere', chords_gain=-9,
                   bass=[('growl', 0), ('reese', 240), ('gallop', 480)], low=31, heavy='brass',
                   arp=[('up', [0, 1, 2, 3, 2, 1], 4, 0, 'squelch', 0), ('climb', [0, 1, 2, 3, 4, 5, 4, 3], 4, 0, 'squelch', 300)],
                   scale_pcs={'home': [7, 8, 10, 0, 2, 3, 5, 6], 'phry': [7, 8, 10, 0, 2, 3, 5, 6], 'surge': [0, 1, 3, 5, 7, 8, 10, 11]},
-                  kick=dict(punch=1.4, length=0.46, tone=44, click=0.9, drive=3.4), trim=1.0)  # +1 dB: peak-state loudness back to r1's
+                  kick=dict(punch=1.4, length=0.46, tone=44, click=0.9, drive=3.4), trim=1.0), **over})  # +1 dB: peak-state loudness back to r1's
 
 
-# ---------------------------------------------------------------- Syzygy r2 (moving low line)
-# Everything as r1, plus cellos below the theme: they hold while the theme moves, and move in 8ths through the
-# theme's long held note, falling while it rises.
-SZ_COUNTER = {
-    'home': [
-        [(0, 60, 12), (12, 63, 2), (14, 62, 2), (16, 60, 2), (18, 58, 2), (20, 56, 2), (22, 55, 2), (24, 55, 8)],
-        [(0, 58, 12), (12, 62, 2), (14, 63, 2), (16, 65, 2), (18, 63, 2), (20, 62, 2), (22, 58, 2), (24, 55, 8)],
-        [(0, 56, 12), (12, 60, 2), (14, 63, 2), (16, 65, 2), (18, 63, 2), (20, 60, 2), (22, 58, 2), (24, 56, 8)],
-        [(0, 55, 8), (8, 59, 4), (12, 60, 4), (16, 59, 8), (24, 62, 8)]],
-    'rise': [
-        [(0, 56, 12), (12, 60, 2), (14, 58, 2), (16, 56, 2), (18, 55, 2), (20, 53, 2), (22, 51, 2), (24, 51, 8)],
-        [(0, 55, 12), (12, 58, 2), (14, 60, 2), (16, 62, 2), (18, 63, 2), (20, 62, 2), (22, 60, 2), (24, 58, 8)],
-        [(0, 58, 12), (12, 62, 2), (14, 60, 2), (16, 58, 2), (18, 56, 2), (20, 55, 2), (22, 53, 2), (24, 53, 8)],
-        [(0, 62, 8), (8, 60, 4), (12, 59, 4), (16, 55, 8), (24, 50, 8)]],
-}
+# ---------------------------------------------------------------- Penumbra r3 / Quasar r3: new bass only
+# Tyler: both were better with the bass muted. Only the bass layer changes (every other take renders to the same file).
+def penumbra_r3():
+    return penumbra(bass=[('analog', 0)], bass_gain=-8)
 
 
-def syzygy_r2():
-    return syzygy(counter=lambda kind, c: SZ_COUNTER[kind][c], counter_voice='cello', counter_gain=-9,
-                  counter_label='Low line (cellos)', counter_role='Cellos under the theme: hold while it moves, move while it holds, opposite direction')
+def quasar_r3():
+    return quasar_r2(bass=[('deep', 0)], bass_gain=-8)
 
 
-def ergosphere_r2():
-    """r1 plus a soprano descant above the theme (chord tones, half-bar steps, rests when the theme is high), and the
-    choir's middle part taken from the chord (r1 sometimes sang B-sharp over G-sharp minor)."""
-    return ergosphere(descant=True, chord_thirds=True, descant_gain=0.5,
-                      lead_role='The theme sung by the full choir in long notes, with a soprano descant above')
+# ---------------------------------------------------------------- The Long Fall (second start-screen option)
+# Falling, dreaming, staring into the abyss. 70 BPM, D minor, 24 bars = 82.3 s, no dynamic layering. Lessons applied:
+# one motif with space; a bass that only falls (D C Bb A G F Eb, then A to turn back to D) so the loop is an endless
+# descent; a felt piano drifting down through each chord; a choir "oo" and dark pad as the bed; a very quiet endless
+# falling tone (Shepard, downward) under everything. Different from No More Beyond (choir motif, stars, beacon).
+LF_PROG = [(38, [62, 65, 69, 76]), (36, [60, 64, 69, 74]), (34, [62, 65, 69, 74]), (33, [62, 64, 69, 76]),
+           (31, [62, 65, 70, 74]), (29, [60, 64, 69, 72]), (27, [62, 67, 70, 74]), (33, [61, 64, 67, 73])]
+LF_MOTIF = [[(0, 81, 6), (6, 77, 6), (12, 76, 12)], [(0, 79, 6), (6, 76, 6), (12, 74, 12)], [(0, 77, 6), (6, 74, 6), (12, 72, 12)],
+            [(0, 76, 6), (6, 74, 6), (12, 69, 12)], [(0, 74, 6), (6, 70, 6), (12, 69, 12)], [(0, 72, 6), (6, 69, 6), (12, 64, 12)],
+            [(0, 74, 6), (6, 70, 6), (12, 67, 12)], [(0, 73, 6), (6, 76, 6), (12, 79, 12)]]
 
 
-# Keys ending in @r1 rebuild first drafts that stay on the Desk for comparison; the plain key is the current draft.
-SONGS = {'magnetar': magnetar, 'roche-limit': roche_limit, 'parallax': parallax, 'penumbra': penumbra, 'barycenter': barycenter_r2,
-         'quasar': quasar_r2, 'quasar@r1': quasar, 'syzygy': syzygy_r2, 'syzygy@r1': syzygy, 'ergosphere': ergosphere_r2, 'ergosphere@r1': ergosphere}
+def long_fall():
+    song = T.Song('the-long-fall', 'The Long Fall', 70, 24, section_bars=8)
+    B = song.beat
+    chs = [dict(sec=k // 8 * 0, kind='fall', c=k % 4, beat=k * 12, len=12, root=r, notes=n) for k, (r, n) in enumerate(LF_PROG)]
+
+    def v_bed(_):
+        b = song.buf(2)
+        for i, ch in enumerate(chs):
+            x, _ = choir_chord([m - 12 for m in ch['notes'][:3]], ch['len'] * B, 'oo', i, 5, 1.5, 2.0, '', 0.7)
+            S.place(b, x * 0.8, song.s(ch['beat']))
+            S.place(b, brass_pad([m - 12 for m in ch['notes']], ch['len'] * B, 0.6, 50 + i, 700), song.s(ch['beat']))
+            n = song.s(ch['len'])
+            drone = S.lp(S.mono_saw(ch['root'], n / SR + 1.5, seed=i, unison=3, detune=0.2), 140, 0.9) * S.adsr(int(round((n / SR + 1.5) * SR)), 1.2, 1, 1, 1.5, gate=n / SR)
+            S.place(b, S.stereo(drone * 0.6), song.s(ch['beat']))
+        return T.finish(song, b, 2, lambda x: S.reverb(x, 0.6, 7.0, 4500))
+
+    def v_motif(_):
+        b = song.buf(2)
+        for i, ch in enumerate(chs):
+            for k, (st, m, ln) in enumerate(LF_MOTIF[i]):
+                S.place(b, piano([m], ln / 4 * B, 0.8 - 0.12 * k, i * 3 + k, bright=0.7), song.s(ch['beat'] + st / 4))
+                S.place(b, piano([m - 12], ln / 4 * B, 0.25, 90 + i * 3 + k, bright=0.5), song.s(ch['beat'] + st / 4 + 6))  # a faint echo an octave below
+        return T.finish(song, b, 2, lambda x: S.reverb(S.delay(x, B, 1.5, 0.45, 0.3), 0.55, 6.5, 6000))
+
+    def v_fall(_):
+        b = song.buf(2)
+        n = song.loop_n
+        u = np.arange(n) / n
+        tone = np.zeros(n, np.float32)
+        for k in range(6):  # six octave-spaced sines, each falling one octave per loop: seamless at the wrap
+            pos = (k - u) % 6 / 6
+            tone += S.sine_osc((55 * 2 ** (pos * 6)).astype(np.float64), k * 0.3) * np.sin(np.pi * pos) ** 2
+        S.place(b, S.stereo(tone * 0.2), 0)
+        for k in range(0, 96, 24):  # a slow breath far below, every six bars
+            S.place(b, S.swell(18 * B, 200 + k, 0.8, 50, 400) * 0.35, song.s(k + 4))
+        return T.finish(song, b, 2, lambda x: S.reverb(x, 0.5, 6.0, 3000))
+
+    R = T.rules
+    always = dict(pause=1, cards=1, chrono=1, emergence=1)
+    song.layer('bed', 'Bed', 'Choir "oo", dark pad and a low drone over a bass that only falls', 2, R(modes=always), [('base', 0, 1, v_bed)], gainDb=-4)
+    song.layer('motif', 'Piano', 'Felt piano drifting down through each chord, a faint echo below; the last chord turns back up', 2, R(modes=always), [('base', 0, 1, v_motif)], gainDb=-7)
+    song.layer('fall', 'Endless fall', 'A very quiet tone that falls forever (Shepard) and a slow breath far below', 2, R(modes=always), [('base', 0, 1, v_fall)], gainDb=-17)
+    song.hook_events = lambda v='base': [(i * 12 + st / 4, m, ln / 4, 1.0) for i in range(8) for st, m, ln in LF_MOTIF[i]]
+    song.answer_events = lambda v='base': []
+    return song
+
+
+SONGS = {'magnetar': magnetar, 'roche-limit': roche_limit, 'parallax': parallax, 'penumbra': penumbra_r3, 'barycenter': barycenter_r2,
+         'quasar': quasar_r3, 'syzygy': syzygy, 'ergosphere': ergosphere, 'the-long-fall': long_fall}
 
 
 def _lines(fn):
@@ -1427,4 +1483,5 @@ def _lines(fn):
     return get
 
 
-ORIGINALITY = {k: _lines(v) for k, v in SONGS.items() if '@' not in k}
+ORIGINALITY = {k: _lines(v) for k, v in SONGS.items() if k != 'the-long-fall'}
+ORIGINALITY['the-long-fall'] = lambda: {'motif': long_fall().hook_events()}

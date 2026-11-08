@@ -202,3 +202,35 @@ Removed: Accretion, Lightcone (and the hoover and Lightcone's chant/organ layer)
 6. **Low weight.** Bass down to G1 (the track sets `low=31`), taiko and braams fill the bottom, so the high parts can stay sparse.
 7. **Drops are marked by events, not by more melody.** A braam and an endless rising tone (Shepard) announce each drop; the theme stays the same.
 For a boss version: the same theme over a held approach (Indivisible's structure), the ostinato speeding from 8ths to 16ths with the deadline warnings.
+
+## Nov 8, round 3 (Tyler's notes on round 2)
+Kept as is: Magnetar r2, Parallax r2, Barycenter r2 (first drafts deleted). Deleted: Syzygy r2 (the low line made it "a bit too noisy": keep r1), Ergosphere r2 (the descant hurt it: keep r1). New:
+| Track | Note | Change |
+|---|---|---|
+| Roche Limit r3 | Break and Build amazing, "perfect buildup to an epic explosion"; the lift jarred into the climax | The song is Break -> Build -> drop, twice. Break and Build as in r2; drops in E minor (no lift, no key change) with the choir theme, the dark-saw answer, braam + impact + crash on each drop. |
+| Penumbra r3 | Better with the bass muted | Only the bass changes: `round_bass('analog')`, one round low note per kick, low-passed near 230 Hz. |
+| Quasar r3 | Better with the bass muted | Only the bass changes: `round_bass('deep')`, one held low note per chord with a slow filter swell. |
+| Core Collapse r3 | Better with Answer muted | Only the answer changes: a falling chord-tone figure below the hook on a round low pluck (was a chromatic slide in the hook's register on a metallic pluck). |
+| Kaleidoscope r4 | Bones good (second half of Burn, start of Voices); voices, debris, sonar and random noises ruin it; make it fractal light through a prism | Kept: cellos, theme, strings, drums, Burn and its roar. Removed: radio voices, debris, sonar, radio clicks, the falling-star streak, the G-flat major ending. New: Prism (a glass tone splits into the chord), Facets (a self-similar arpeggio), tight hats. |
+| Tidal Lock r3 | Wave only slightly less like a real wave | Less noise wash (60%), a resonant sweep and a filtered C# chord inside the swell, a darker and quieter crash. |
+| Null Grid r3 | Hook angrier, heavier, darker | Palette `square_dark`: a saw an octave under the square, a pitch scoop on each note, lower filter, hard drive. The heavy layer uses the same voice. |
+| The Long Fall (menu option) | Another start-screen track: falling, dreaming, staring into the abyss | 70 BPM, D minor, 82 s. The bass only falls (D C Bb A G F Eb, then A back to D); felt piano drifts down each chord; choir "oo" and dark pad; a very quiet endless falling tone. |
+
+**What Tyler muted, and the rule it gives** (less is more):
+- Busy basses (growl, gallop, reese, 16th rolls) under a strong kick and sub: muted in Penumbra and Quasar. A bass should be one round note per kick or per chord unless the track is about the bass.
+- An answer in the hook's own register on a bright, metallic sound (Core Collapse r2): muted. Answers sit below or above the hook, on a softer sound, and only in its gaps.
+- Extra lines added to a finished track (Syzygy low line, Ergosphere descant): "too noisy". A track that works is not improved by one more melodic voice.
+- Random or literal noises (radio voices, debris, sonar, clicks, a too-real wave): they read as sound effects, not music.
+- What he praised: Roche Limit's Break (held high choir over Cmaj7-Am-B, no drums) and Build (the same with a snare roll): space before impact.
+
+## Why Perihelion works (the gold standard for a loop that repeats)
+1. **A progression with a strong pull home.** A minor: Am F G E (i VI VII V) with the major V (G#): every 8 bars the E chord leans back into A minor, and the loop seam is the same move (the climax ends on E, bar 1 is Am).
+2. **Contrast without new material.** The lift plays the same progression a minor third up (Cm Ab Bb G); the tension section holds an E pedal in half time with a snare roll; the climax returns home. Four moods from one idea.
+3. **A hook made of cells.** Four 2-bar cells, one per chord; root and fifth on strong beats, colour notes at cell ends; 40-50% of notes start on off-16ths (it drives without being busy). Cell C repeats cell A a step lower (a sequence, so it is learned fast); cell D cadences.
+4. **Call and response by turns, never on top.** Cells A and C leave their last 9 sixteenths empty; a short 4-note answer on a soft pluck fills exactly that gap. Where there is no hook, the answer leads.
+5. **One signature interval everywhere.** D#->E (sharp four rising into the fifth) is in the answer, the tension layer and the hook's cadence: the track has an identity, not just a tune.
+6. **Synthwave drive with a drum-and-bass hint.** Four-on-the-floor kick, clap on 2 and 4, off-beat open hats; a ghost-snare break joins on top only at high aggression.
+7. **It grows over a run.** Bass takes unlock with time (16th roll, then drum-and-bass step at 3:00, then reese at 8:00); hook anticipation at 2:00 and soaring harmony at 7:00; arp 3-against-4 at 5:00; fills at 6:40. Minute 12 has material minute 1 does not, so 77 s never feels like a short loop.
+8. **Dynamics follow the game.** Layers enter by aggression; +3.9 dB from calm start to peak; low health muffles the hook and raises the tension layer.
+9. **One sound per job.** Supersaw lead with a filter envelope and a 3/16 delay; supersaw pad that ducks under the kick; pulse pluck for the answer and arp; sine sub in quarters with an octave pop on the last beat of each chord.
+Use with "Why Syzygy works": energy from rhythm and emotion from long notes, few layers, a bass that walks, and section changes marked by events rather than by more melody.

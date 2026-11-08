@@ -24,7 +24,7 @@
       "title": "Core Collapse",
       "author": "Claude",
       "role": "run",
-      "draft": "core-collapse.claude-r2.json",
+      "draft": "core-collapse.claude-r3.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -33,7 +33,7 @@
       "title": "Kaleidoscope",
       "author": "Claude",
       "role": "run",
-      "draft": "kaleidoscope.claude-r3.json",
+      "draft": "kaleidoscope.claude-r4.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -42,7 +42,7 @@
       "title": "Tidal Lock",
       "author": "Claude",
       "role": "run",
-      "draft": "tidal-lock.claude-r2.json",
+      "draft": "tidal-lock.claude-r3.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -60,7 +60,7 @@
       "title": "Null Grid",
       "author": "Claude",
       "role": "run",
-      "draft": "null-grid.claude-r2.json",
+      "draft": "null-grid.claude-r3.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -78,7 +78,7 @@
       "title": "Roche Limit",
       "author": "Claude",
       "role": "run",
-      "draft": "roche-limit.claude-r2.json",
+      "draft": "roche-limit.claude-r3.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -96,7 +96,7 @@
       "title": "Penumbra",
       "author": "Claude",
       "role": "run",
-      "draft": "penumbra.claude-r2.json",
+      "draft": "penumbra.claude-r3.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -114,7 +114,7 @@
       "title": "Quasar",
       "author": "Claude",
       "role": "run",
-      "draft": "quasar.claude-r2.json",
+      "draft": "quasar.claude-r3.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -123,7 +123,7 @@
       "title": "Syzygy",
       "author": "Claude",
       "role": "run",
-      "draft": "syzygy.claude-r2.json",
+      "draft": "syzygy.claude-r1.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -132,7 +132,7 @@
       "title": "Ergosphere",
       "author": "Claude",
       "role": "run",
-      "draft": "ergosphere.claude-r2.json",
+      "draft": "ergosphere.claude-r1.json",
       "listeningStatus": "audition",
       "approvedForGameRelease": false
     },
@@ -145,6 +145,15 @@
       "listeningStatus": "approved",
       "approvedForGameRelease": true,
       "published": "no-more-beyond.published.json"
+    },
+    {
+      "id": "the-long-fall",
+      "title": "The Long Fall",
+      "author": "Claude",
+      "role": "menu",
+      "draft": "the-long-fall.claude-r1.json",
+      "listeningStatus": "audition",
+      "approvedForGameRelease": false
     }
   ],
   "inRunRotation": [
