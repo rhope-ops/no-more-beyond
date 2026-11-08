@@ -507,12 +507,12 @@ const PACKS={
  BMR:[()=>{const a=rnd()*6.283;return{spawns:arcOf(5+Math.floor(rnd()*3),a,rad(70),'shiver',{hp:14}),at:300};},
       ()=>{const a=rnd()*6.283,b=a+rad(jit(70,.3));return{spawns:[...arcOf(3,a,rad(30),'shiver',{hp:14}),...arcOf(2,b,rad(20),'scythe',{hp:14,delay:.4})],at:300};},
       ()=>{const a=rnd()*6.283;return{spawns:[...arcOf(3,a,rad(40),'shiver',{hp:14}),SP('vector',a+rad(60),{hp:14,delay:.3}),SP('vector',a-rad(60),{hp:14,delay:.6})],at:320};}],
- CLR:[()=>{const a=rnd()*6.283;return{spawns:arcOf(4,a,rad(22),'rampart',{beh:'march'}),at:230,tau:.9};},
+ CLR:[()=>{const a=rnd()*6.283;return{spawns:arcOf(4,a,rad(18),'rampart',{beh:'march'}),at:230,tau:.9};},
       ()=>{const a=rnd()*6.283;return{spawns:[SP('monolith',a,{beh:'march'}),SP('rampart',a+rad(8),{r:50,beh:'march'}),SP('rampart',a-rad(8),{r:50,beh:'march'}),SP('shiver',a+rad(4),{r:95,beh:'march'}),SP('shiver',a-rad(5),{r:110,beh:'march'})],at:230,tau:.9};},
       ()=>{const a=rnd()*6.283;return{spawns:arcOf(5,a,rad(24),i=>i%2?'scythe':'rampart',{beh:'march'}),at:230,tau:.9};}],
  DAB:[()=>{const a=rnd()*6.283,n=6;return{spawns:Array.from({length:n},(_,i)=>SP('shiver',a,{r:i*42,lat:(rnd()-.5)*14,beh:'march'})),at:200};},
-      ()=>{const a=rnd()*6.283,n=7;return{spawns:Array.from({length:n},(_,i)=>S(i%3===2?'scythe':'shiver',a,{r:i*36,lat:Math.sin(i*1.3)*24,beh:'march'})),at:200};},
-      ()=>{const a=rnd()*6.283,n=8;return{spawns:Array.from({length:n},(_,i)=>S(i<2?'rampart':'shiver',a,{r:Math.floor(i/2)*55+rnd()*20,lat:(i%2?1:-1)*(10+Math.floor(i/2)*9),beh:'march'})),at:200};}],
+      ()=>{const a=rnd()*6.283,n=7;return{spawns:Array.from({length:n},(_,i)=>SP(i%3===2?'scythe':'shiver',a,{r:i*36,lat:Math.sin(i*1.3)*24,beh:'march'})),at:200};},
+      ()=>{const a=rnd()*6.283,n=8;return{spawns:Array.from({length:n},(_,i)=>SP(i<2?'rampart':'shiver',a,{r:Math.floor(i/2)*55+rnd()*20,lat:(i%2?1:-1)*(10+Math.floor(i/2)*9),beh:'march'})),at:200};}],
  SLC:[()=>{const a=rnd()*6.283,n=3+Math.floor(rnd()*2);return{spawns:arcOf(n,a,rad(22),'lancer',{beh:'hold',hold:jit(250,.08)}),kind:'dodge'};},
       ()=>{const a=rnd()*6.283;return{spawns:[...arcOf(3,a,rad(18),'lancer',{beh:'hold',hold:260}),SP('shiver',a,{r:-20,lat:-8,beh:'escort',hold:150}),SP('shiver',a,{r:-10,lat:9,beh:'escort',hold:165})],kind:'dodge'};},
       ()=>{const a=rnd()*6.283;return{spawns:[...arcOf(2,a,rad(16),'lancer',{beh:'hold',hold:245}),SP('stalker',a+rad(11),{beh:'hold',hold:232,delay:.3}),SP('stalker',a-rad(11),{beh:'hold',hold:232,delay:.5})],kind:'dodge'};}],
@@ -521,7 +521,7 @@ const PACKS={
  NAM:[()=>{const a=rnd()*6.283;return{spawns:[SP('hierarch',a,{beh:'march'}),...arcOf(5,a,rad(16),'shiver',{beh:'march',r:20})],at:190,tau:2.05};},
       ()=>{const a=rnd()*6.283,b=a+rad(jit(40,.2));return{spawns:[SP('hierarch',(a+b)/2,{beh:'march',r:30}),...arcOf(3,a,rad(10),'shiver',{beh:'march'}),...arcOf(3,b,rad(10),'scythe',{beh:'march'})],at:190,tau:2.05};},
       ()=>{const a=rnd()*6.283;return{spawns:arcOf(8,a,rad(24),i=>i%3?'shiver':'scythe',{beh:'march',r:10}),at:190,tau:2.05};}],
- DRN:[()=>{const a=rnd()*6.283;return{spawns:[...Array.from({length:5},(_,i)=>S(rnd()<.5?'scythe':'vector',a+i*1.257+(rnd()-.5)*.4,{hp:.8,delay:rnd()*.6})),...stragglers(3)],at:300};},
+ DRN:[()=>{const a=rnd()*6.283;return{spawns:[...Array.from({length:5},(_,i)=>SP(rnd()<.5?'scythe':'vector',a+i*1.257+(rnd()-.5)*.4,{hp:.8,delay:rnd()*.6})),...stragglers(3)],at:300};},
       ()=>{const a=rnd()*6.283;return{spawns:[...Array.from({length:4},(_,i)=>SP('vector',a+i*1.571,{hp:.8,delay:i*.2})),...stragglers(2)],at:300};},
       ()=>{const a=rnd()*6.283;return{spawns:[...arcOf(3,a,rad(26),'scythe',{hp:.8}),...arcOf(3,a+Math.PI,rad(26),'scythe',{hp:.8}),...stragglers(2)],at:300};}],
  OVR:[()=>{const a=rnd()*6.283;return{spawns:[SP('lancer',a,{elite:1,hp:40,beh:'hold',hold:300}),...Array.from({length:3},(_,i)=>SP('vector',a+rad(70)*(i-1),{hp:9,delay:.3+i*.2}))],kind:'lane'};},
@@ -749,7 +749,8 @@ function step(dt){
    if(b.hits.length>=b.p){done=true;break;}}
   if(done){rounds[i]=rounds[rounds.length-1];rounds.pop();}}
  // CLR: visible charge, then the cone; Aftershock, Held Limit channel, Cascade ruptures
- if(charge){charge.t+=dt;if(charge.t>=charge.dur){const C=wp.CLR,t=nearest(),a=t?Math.atan2(t.y,t.x):charge.a,d=55*charge.m*C.dmg,col=charge.col;
+ if(charge){charge.t+=dt;if(charge.t>=charge.dur){const C=wp.CLR,g_=encAlive(),t=g_.length?centroid(g_):nearest(),a=t?Math.atan2(t.y-pl.y,t.x-pl.x):charge.a, // release on the pack's centre, not its nearest edge
+   d=55*charge.m*C.dmg,col=charge.col;
    if(C.held)clrHold={t:3,a,d:d*.4,tick:0,col};else{cone(a,C.reach,C.half,d,C.carry,col);if(C.after)setTimeout(()=>cone(a,C.reach,C.half,d*.3,C.carry,col),400);}
    charge=null;}}
  if(clrHold){clrHold.t-=dt;clrHold.tick-=dt;const t=nearest();if(t)clrHold.a+=Math.atan2(Math.sin(Math.atan2(t.y,t.x)-clrHold.a),Math.cos(Math.atan2(t.y,t.x)-clrHold.a))*Math.min(1,dt*3);
