@@ -47,6 +47,7 @@ def main():
         for i in ids:
             pg.evaluate("""id=>{const el=document.querySelector(`[data-stage="${id}"]`);const p=el.closest('.pb-pane');
               if(p&&!p.classList.contains('on')){const b=document.querySelector(`.pb-tab[data-tab="${p.dataset.pane}"]`);b&&b.click()}
+              for(let d=el.closest('details');d;d=d.parentElement&&d.parentElement.closest('details'))d.open=true;
               el.scrollIntoView({block:'center',behavior:'instant'})}""", i)
             pg.wait_for_timeout(int(a.secs * 1000))
             st = pg.evaluate('PB.stats()').get(i)
