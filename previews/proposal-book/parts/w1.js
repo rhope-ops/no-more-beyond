@@ -101,7 +101,7 @@ function bmr(style, title, pc) {
   return (t, dt, ctx, o) => {
     const S = o.state;
     if (!S.init) { S.init = 1; rig.reset(); rn = 0; ser = 1; pch = pcn = 0; S.side = 1; lflag.fill(0); hitBy.fill(0); lage.fill(9); pt.clear(); mk.clear(); S.cd = 0; S.shots = 0; S.mz = 0 }
-    const ph = Math.min(PHL - 1, (t / 4) | 0), fanN = BP.fan[ph], rate = BP.rate[ph], dmg = BP.dmg[ph], tls = BP.tl[ph];
+    const ph = PB.tierOf(o, Math.min(PHL - 1, (t / 4) | 0)), fanN = BP.fan[ph], rate = BP.rate[ph], dmg = BP.dmg[ph], tls = BP.tl[ph];
     const lineLife = style === 3 ? .8 : style === 4 ? [.01, .1, .18, .28][ph] : .25;
     const k = Math.min(.92, o.h / 470, o.w / 960), cam = PB.cam(o, k, 40, 30), sw = rig.sw, G = rig.G;
     sw.update(dt, PLX, PLY); rig.revive(t); rig.build();
@@ -118,7 +118,7 @@ function bmr(style, title, pc) {
     }
     while (pcn && t >= pcT[pch]) { /* Postcognition: replay the recorded aim 0.33 s later, from beside the pilot */
       const a0 = pcA[pch]; pch = (pch + 1) % 48; pcn--; S.side = -S.side;
-      for (let j = 0; j < fanN && rn < CAP; j++) { const an = a0 + (fanN > 1 ? (j / (fanN - 1) - .5) * .3 : 0), i = rn++, bx = PLX + Math.cos(a0) * 12 - Math.sin(a0) * 13 * S.side, by = PLY + Math.sin(a0) * 12 + Math.cos(a0) * 13 * S.side; rx[i] = ox[i] = bx; ry[i] = oy[i] = by; ux[i] = Math.cos(an); uy[i] = Math.sin(an); age[i] = 0; pl[i] = BP.pierce[ph]; rid[i] = ++ser; eflag[i] = 1 }
+      for (let j = 0; j < fanN && rn < CAP; j++) { const an = a0 + (fanN > 1 ? (j / (fanN - 1) - .5) * .3 : 0), i = rn++, bx = PLX + Math.cos(a0) * 12, by = PLY + Math.sin(a0) * 12; rx[i] = ox[i] = bx; ry[i] = oy[i] = by; ux[i] = Math.cos(an); uy[i] = Math.sin(an); age[i] = 0; pl[i] = BP.pierce[ph]; rid[i] = ++ser; eflag[i] = 1 }
     }
     /* step rounds and hit-test through the grid */
     const cstart = rig.cstart, cidx = rig.cidx, sp = SPEED * dt;
@@ -190,7 +190,7 @@ function bmr(style, title, pc) {
     /* pass 4: impact marks and shards */
     mk.draw(ctx, cam, dt, ph === 3 ? C_OMNI : C_SYS, .95); pt.draw(ctx, cam, dt, ph >= 2 ? C_NVN : C_SYS, .9);
     /* player + muzzle */
-    fig(ctx, cam, PLX, PLY, .95, C_SYS);
+    fig(ctx, cam, PLX, PLY, .95, C_SYS); if (pc && ph >= 2) fig(ctx, cam, PLX, PLY, .6, C_NVN); /* the one shadow BMR, same source */
     sc(cam, mxp, myp, 8); if (S.mz > 0) PB.stamp(ctx, ph === 3 ? C_OMNI : C_SYS, PX, PY, 10 + 12 * S.mz, .6 * S.mz);
     if (style === 2) { ctx.strokeStyle = rg(C_SYS, .8); ctx.lineWidth = 1; ctx.beginPath(); sc(cam, PLX, PLY, 8); for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + S.shots * TAU / 12, r0 = i === 0 ? 11 : 13; ctx.moveTo(PX + Math.cos(a) * 14 * k * 1.2, PY + Math.sin(a) * 14 * k * .7); ctx.lineTo(PX + Math.cos(a) * (r0 + 3) * k * 1.2, PY + Math.sin(a) * (r0 + 3) * k * .7) } ctx.stroke() }
     hud(ctx, o, ph, title + ' \u00b7 ' + fanN + ' ROUND' + (fanN > 1 ? 'S' : '') + ' IN 0.3 RAD FAN \u00b7 PIERCE ' + BP.pierce[ph] + (pc && ph >= 2 ? ' \u00b7 + POSTCOGNITION ECHO 0.33 S' : ''), rig);
@@ -233,7 +233,7 @@ function slc(style, title, render) {
   return (t, dt, ctx, o) => {
     const S = o.state;
     if (!S.init) { S.init = 1; rig.reset(); pn = 0; pt.clear(); mk.clear(); S.rel = -1; S.rt0 = 0; S.done = -1 }
-    const ph = Math.min(PHL - 1, (t / 4) | 0), j = Math.floor(t / C), ct = t - j * C, a = wp(j), b = wp(j + 1);
+    const ph = PB.tierOf(o, Math.min(PHL - 1, (t / 4) | 0)), j = Math.floor(t / C), ct = t - j * C, a = wp(j), b = wp(j + 1);
     A[0] = a[0]; A[1] = a[1]; B[0] = b[0]; B[1] = b[1];
     const k = Math.min(1.15, o.h / 390, o.w / 700), cam = PB.cam(o, k, 0, 20), sw = rig.sw, px = ct < TA ? A[0] : B[0], py = ct < TA ? A[1] : B[1];
     sw.update(dt, px, py); rig.revive(t);

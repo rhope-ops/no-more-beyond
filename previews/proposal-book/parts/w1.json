@@ -47,7 +47,7 @@
      "why_rank": "Shows the saved Lance Etch afterimage doing its job: a replay that reads as a memory, not as a second weapon.",
      "specs": {
       "charge_fire": "Same as the refined Needle Rail. Each shot is recorded with its aim.",
-      "travel": "After 0.33 s each recorded shot replays in the same direction as an afterimage: thin dim filament (up to 260 u) with a purple NVN core, fired from 13 u beside the pilot, alternating sides.",
+      "travel": "After 0.33 s each recorded shot replays in the same direction as an afterimage: thin dim filament (up to 260 u) with a purple NVN core, fired from the same muzzle as the original by one shadow BMR drawn on top of the real one.",
       "impact": "Echo hits leave an X scar. Echo damage is shown as 60% of the original (placeholder; the card owns the value).",
       "kill": "Three shards and a break ring, same as the base.",
       "ranks": "Rank 1 and Rank 10 show the base weapon without echoes. Echoes start at Legendary. Real values come from the Card Editor.",
@@ -78,7 +78,7 @@
      "why_rank": "Shows the saved Lance Etch afterimage doing its job: a replay that reads as a memory, not as a second weapon.",
      "specs": {
       "charge_fire": "Same as Slug Stream. Each shot is recorded with its aim.",
-      "travel": "After 0.33 s each recorded shot replays in the same direction as an afterimage: thin dim filament (up to 260 u) with a purple NVN core, fired from 13 u beside the pilot, alternating sides.",
+      "travel": "After 0.33 s each recorded shot replays in the same direction as an afterimage: thin dim filament (up to 260 u) with a purple NVN core, fired from the same muzzle as the original by one shadow BMR drawn on top of the real one.",
       "impact": "Echo hits leave an X scar. Echo damage is shown as 60% of the original (placeholder; the card owns the value).",
       "kill": "Three shards and a break ring, same as the base.",
       "ranks": "Rank 1 and Rank 10 show the base weapon without echoes. Echoes start at Legendary. Real values come from the Card Editor.",
