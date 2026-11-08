@@ -23,7 +23,7 @@ EDITS = [
      "(window.__sfxm??=fetch('audio/sfx/samples.json').then(r=>r.json())).then(m=>fetch('audio/sfx/'+m[f].file))", 1),
     ('<title>NMB Node Previewer</title>', '<title>NMB Node Field</title>', 1),
     ('</style>', '#to-game{position:fixed;left:16px;bottom:16px;z-index:20;font:600 12px NMB,sans-serif;letter-spacing:.2em;'
-     'color:#41e6ff;background:rgba(4,7,11,.86);border:1px solid rgba(65,230,255,.5);padding:8px 12px;text-decoration:none}\n</style>', 1),
+     'color:#41e6ff;background:rgba(4,7,11,.86);border:1px solid rgba(65,230,255,.5);padding:8px 12px;text-decoration:none}\n.legend{bottom:64px}\n</style>', 1),
     ('<section class="screen" id="screen"', '<a id="to-game" href="index.html">← GAME</a>\n<section class="screen" id="screen"', 1),
 ]
 
