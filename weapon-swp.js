@@ -9,6 +9,25 @@ const swpSample={x:0,y:0};
 
 // Permanent-node geometry (T25b): Long Meridian (cast range), Far Incision + Wide Bracket (max footprint),
 // Blast Shaping (blast radius), Second Rack (+missiles), Fast Return (flight time). Base values: GAME.abilities.sweep.
+// T54 passive counter-missiles (design.md §6 SWP, D36; Tyler Nov 8: one connected safe patch). They come with SWP itself (no card).
+// When a barrage field appears, the pool (GAME.abilities.sweep.counters.pool, + the Interceptor Rack gain once that node exists) launches at
+// once and cancels one connected patch of sites starting from the site nearest the player; at least `minLand` sites still strike. Interceptors
+// reach their sites within `travel` s of simulation time (offscreen, no explosion). The whole pool recovers together `recovery` s after use and
+// reserves nothing. No interception during OVR (§6 OVR). Cancelled cells keep cell.cut = the age at which they turn amber, then green.
+const swpCounter={left:-1,recover:0,launches:[]};
+function swpCounterPool(){return GAME.abilities.sweep.counters.pool+Math.round(designGain('swpInterceptorRack'));}
+function resetSwpCounters(){swpCounter.left=swpCounterPool();swpCounter.recover=0;swpCounter.launches.length=0;}
+function updateSwpCounters(dt){if(swpCounter.left<0)swpCounter.left=swpCounterPool();if(swpCounter.recover>0&&(swpCounter.recover-=dt)<=0)swpCounter.left=swpCounterPool();
+ for(const l of swpCounter.launches)l.t+=dt;while(swpCounter.launches.length&&swpCounter.launches[0].t>.3)swpCounter.launches.shift();}
+function swpInterceptField(v){const C=GAME.abilities.sweep.counters;if(!p||!hasWeapon('SWP')||liveOVR.active||swpCounter.left<=0)return 0;
+ const mine=[];for(const s of artilleryShells)if(s.volley===v.id&&!s.hit&&!(s.cut>=0))mine.push(s);const k=Math.min(swpCounter.left,mine.length-C.minLand);if(k<=0)return 0;
+ const step=GAME.enemyCombat.artillery.hex*Math.sqrt(3),touch=(a,b)=>Math.abs(Math.hypot(a.x-b.x,a.y-b.y)-step)<1,dist=s=>Math.hypot(s.x-p.x,s.y-p.y);
+ let seed=mine[0];for(const s of mine)if(dist(s)<dist(seed))seed=s;const patch=[seed];
+ // grow by the site that touches the most of the patch (nearest the player on a tie), so 3 sites form a touching triangle
+ while(patch.length<k){let best=null,bs=0;for(const s of mine){if(patch.includes(s))continue;let t=0;for(const q of patch)if(touch(q,s))t++;if(t>bs||t&&t===bs&&dist(s)<dist(best)){bs=t;best=s;}}if(!best)break;patch.push(best);}
+ for(const s of patch)s.cut=s.age+C.travel*(.5+.5*Math.random());
+ swpCounter.left-=patch.length;swpCounter.recover=C.recovery;for(let i=0;i<patch.length&&swpCounter.launches.length<8;i++)swpCounter.launches.push({t:0,a:(Math.random()-.5)*.9});
+ return patch.length;}
 function swpRange(){return GAME.abilities.sweep.range*(1+designGain('swpLongMeridian'));}
 function swpFootMax(){return GAME.abilities.sweep.footMax*(1+designGain('swpFarIncision')+designGain('swpWideBracket'));}
 function swpBlast(){return (nvnEnhanced('SWP')?GAME.permanentNodes.roots.swpActivation.blast:GAME.abilities.sweep.blast)*(1+designGain('swpBlastShaping'));} // D24c: enhanced blast 18

@@ -321,8 +321,8 @@ let artilleryClock=0,artilleryVolleyId=0,artilleryLastAlert=0;
 function hexDist(q,r){return (Math.abs(q)+Math.abs(r)+Math.abs(q+r))/2}
 
 const artilleryCellPool=[],artilleryVolleyPool=[];
-function resetResponseArtillery(){resetTorrentField();if(typeof document!=='undefined')warmArtilleryGPU();while(artilleryShells.length)artilleryCellPool.push(artilleryShells.pop());while(artilleryVolleys.length){const v=artilleryVolleys.pop();v.bats.length=v.batIds.length=0;artilleryVolleyPool.push(v);}artilleryClock=artilleryInterval();}
-function artilleryCell(v,x,y,duration){if(artilleryShells.length>=GAME.enemyCombat.artillery.cellLimit)return false;const s=artilleryCellPool.pop()||{};Object.assign(s,{x,y,radius:GAME.enemyCombat.artillery.hex,age:0,duration,hit:false,volley:v.id});artilleryShells.push(s);return true;}
+function resetResponseArtillery(){resetTorrentField();resetSwpCounters();if(typeof document!=='undefined')warmArtilleryGPU();while(artilleryShells.length)artilleryCellPool.push(artilleryShells.pop());while(artilleryVolleys.length){const v=artilleryVolleys.pop();v.bats.length=v.batIds.length=0;artilleryVolleyPool.push(v);}artilleryClock=artilleryInterval();}
+function artilleryCell(v,x,y,duration){if(artilleryShells.length>=GAME.enemyCombat.artillery.cellLimit)return false;const s=artilleryCellPool.pop()||{};Object.assign(s,{x,y,radius:GAME.enemyCombat.artillery.hex,age:0,duration,hit:false,volley:v.id,cut:-1});artilleryShells.push(s);return true;}
 function fireArtilleryVolley(){
  if(artilleryShells.length||artilleryVolleys.length)return;const A=GAME.enemyCombat.artillery,C=GAME.response.artillery,I=RESPONSE.intelligence;
  const v=artilleryVolleyPool.pop()||{bats:[],batIds:[]};v.bats.length=v.batIds.length=0;let count=0,elites=0;
@@ -365,13 +365,15 @@ function fireArtilleryField(v){
  let needed=0;for(const danger of D.values())if(danger)needed++;if(artilleryShells.length+needed>A.cellLimit){v.followed=false;v.followAt=v.age+.05;v.life=Math.max(v.life,v.followAt+duration+A.impact);return;}
  for(const [k,danger] of D){if(!danger)continue;const q=Math.round(k/1024),r=k-q*1024;artilleryCell(v,originX+S*1.5*q,originY+S*Math.sqrt(3)*(r+q/2),duration);}
  for(let i=artilleryShells.length-1;i>=0;i--){const cell=artilleryShells[i];if(cell.volley===v.id&&designInsideHex(px-cell.x,py-cell.y,cell.radius)){artilleryShells.splice(i,1);artilleryCellPool.push(cell);}}
+ swpInterceptField(v); // T54: SWP counter-missiles answer the field as it appears
  v.cx=originX;v.cy=originY;v.safeX=originX+S*1.5*tq;v.safeY=originY+S*Math.sqrt(3)*(tr+tq/2);v.life=Math.max(v.life,v.age+duration+A.impact);v.followed=true;
 }
 function artilleryInterval(){const A=GAME.enemyCombat.artillery;return A.interval-A.intervalIntelligence*Math.max(0,Math.min(1,RESPONSE.intelligence));}
 function updateArtillery(dt){
- const A=GAME.enemyCombat.artillery;artilleryClock-=dt;if(artilleryClock<=0){artilleryClock=artilleryInterval();fireArtilleryVolley();}
+ const A=GAME.enemyCombat.artillery;updateSwpCounters(dt);artilleryClock-=dt;if(artilleryClock<=0){artilleryClock=artilleryInterval();fireArtilleryVolley();}
  for(const v of artilleryVolleys){v.age+=dt;if(!v.followed&&v.age>=v.followAt)fireArtilleryField(v);}
  for(let i=artilleryShells.length-1;i>=0;i--){const s=artilleryShells[i],step=liveOVR.active?liveBubbleBoost(s.x-p.x,s.y-p.y)*dt:dt;s.age+=step;
+  if(!s.hit&&s.age>=s.duration&&s.cut>=0&&s.age>=s.cut)s.hit=true; // T54: an intercepted site never strikes
   if(!s.hit&&s.age>=s.duration){s.hit=true;sfx('artilleryImpact');const v=artilleryVolleys.find(v=>v.id===s.volley);if(v&&!v.struck&&p.inv<=0&&designInsideHex(p.x-s.x,p.y-s.y,s.radius)){v.struck=true;receivePlayerDamage(A.damage*(1+v.intelligence*GAME.response.artillery.damageScale)*v.damageFactor,true,v.cx,v.cy);p.inv=A.invulnerable;if(p.hp<=0)finish(false);}}
   if(s.age>=s.duration+A.impact){artilleryShells.splice(i,1);artilleryCellPool.push(s);}}
  for(let i=artilleryVolleys.length-1;i>=0;i--){const v=artilleryVolleys[i];if(v.followed&&v.age>v.life&&!artilleryShells.some(s=>s.volley===v.id)){RESPONSE.learning+=(Number(v.struck)-RESPONSE.learning)*GAME.response.artillery.learningRate;artilleryVolleys.splice(i,1);v.bats.length=v.batIds.length=0;artilleryVolleyPool.push(v);}}
@@ -449,7 +451,7 @@ function hideArtilleryGPU(){const G=ARTY_GPU;if(G.gl&&!G.gl.isContextLost())size
 // Returns false when the caller must draw the cells with Canvas 2D instead.
 function drawArtilleryGPU(){
  const G=artilleryGPU();if(!G)return false;const gl=G.gl,c=G.canvas,A=GAME.enemyCombat.artillery,imp=A.impact||.35,data=G.data,px0=p.x,py0=p.y;let n=0;
- for(const s of artilleryShells){if(!visible(s.x,s.y,s.radius+10))continue;const dur=s.duration||1,age=s.age||0,o=n*5;
+ for(const s of artilleryShells){if(!visible(s.x,s.y,s.radius+10)||s.cut>=0&&(s.age||0)>=s.cut)continue;const dur=s.duration||1,age=s.age||0,o=n*5; // T54: intercepted cells draw in the 2D pass
   data[o]=s.x-px0;data[o+1]=s.y-py0;data[o+2]=s.radius;
   if(!s.hit&&age<dur){data[o+3]=Math.min(1,age/dur);data[o+4]=-1;}else{data[o+3]=1;data[o+4]=Math.min(1,(age-dur)/imp);}n++;}
  if(!n){hideArtilleryGPU();return true;}
@@ -467,11 +469,18 @@ function drawArtilleryGPU(){
 function drawConvergenceArtillery(){if(!artilleryShells.length){hideArtilleryGPU();return;}const A=GAME.enemyCombat.artillery,P=GAME.palette,z=cameraZoom,TAU=Math.PI*2,t=performance.now()/1000;
  const gpu=drawArtilleryGPU();
  const base=gpu?null:new Path2D(),grow=gpu?null:new Path2D(),tri=gpu?null:new Path2D(),hit=gpu?null:new Path2D();let tele=0,hitQ=-1,meanP=0;
- for(const s of artilleryShells){if(!visible(s.x,s.y,s.radius+10))continue;const dur=s.duration||1,age=s.age||0;
+ const safe=[];for(const s of artilleryShells){if(!visible(s.x,s.y,s.radius+10))continue;const dur=s.duration||1,age=s.age||0;
+  if(s.cut>=0&&age>=s.cut){if(age<dur&&safe.length<16)safe.push(s);continue;}
   if(!s.hit&&age<dur){tele++;if(gpu)continue;const pr=Math.min(1,age/dur);artilleryHex(base,s.x,s.y,s.radius);if(pr>.02)artilleryHex(grow,s.x,s.y,s.radius*pr);
    tri.moveTo(s.x,s.y-4);tri.lineTo(s.x+3.5,s.y+2.5);tri.lineTo(s.x-3.5,s.y+2.5);tri.closePath();meanP+=pr;}
   else if(!gpu){artilleryHex(hit,s.x,s.y,s.radius*.97);hitQ=Math.max(hitQ,Math.min(1,(age-dur)/(A.impact||.35)));}}
  ctx.save();
+ // T54 intercepted sites: amber, bright green, then faint green until their scheduled impact (design §6 SWP, O-45/O-50)
+ if(safe.length){const C=GAME.abilities.sweep.counters;for(const s of safe){const k=s.age-s.cut,col=k<C.amber?'255,176,46':'93,255,138',hot=k<C.amber+C.green,pth=new Path2D();artilleryHex(pth,s.x,s.y,s.radius);
+   ctx.fillStyle='rgba('+col+','+(hot?.22:.07)+')';ctx.fill(pth);ctx.strokeStyle='rgba('+col+','+(hot?.9:.35)+')';ctx.lineWidth=(hot?2:1.2)/z;ctx.stroke(pth);}}
+ // interceptor launches: short streaks climbing off the player's back, gone offscreen within the travel time
+ if(swpCounter.launches.length){ctx.strokeStyle='rgba(157,255,176,.85)';ctx.lineWidth=1.6/z;ctx.beginPath();for(const l of swpCounter.launches){const u=Math.min(1,l.t/.25),c=Math.cos(l.a),sn=Math.sin(l.a),dx=-.7071*c+.7071*sn,dy=-.7071*c-.7071*sn,r0=20+u*260,r1=r0+34;
+   ctx.moveTo(p.x+dx*r0,p.y+dy*r0);ctx.lineTo(p.x+dx*r1,p.y+dy*r1);}ctx.stroke();}
  if(tele){if(!gpu){meanP/=tele;const pulse=.7+.3*Math.sin(t*TAU*2);
    ctx.fillStyle='rgba(255,77,31,'+(.08+.10*meanP).toFixed(3)+')';ctx.fill(base);ctx.fillStyle='rgba(255,77,31,'+(.22*pulse).toFixed(3)+')';ctx.fill(grow);
    ctx.globalAlpha=pulse;ctx.strokeStyle=P.danger;ctx.lineWidth=1.6/z;ctx.stroke(base);ctx.globalAlpha=1;ctx.fillStyle=P.dangerCore;ctx.fill(tri);}
