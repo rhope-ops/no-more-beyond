@@ -38,8 +38,8 @@ function ovr(style, title) {
   return (t, dt, ctx, o) => {
     const S = o.state;
     if (!S.sw) { S.sw = new PB.Swarm(1200, { radius: 250, inner: 34, seed: 11, speed: 28 }); S.ph = -1; S.P = new Pool(180); S.wc = 0; S.px = 0; S.py = 0 }
-    const sw = S.sw, ph = ((t / OVR_PH) | 0) & 3, lt = t % OVR_PH;
-    if (ph !== S.ph) { S.ph = ph; sw.reset(); S.P.n = 0; S.wc = 0 }
+    const sw = S.sw, cyc = (t / OVR_PH) | 0, ph = PB.tierOf(o, cyc & 3), lt = t % OVR_PH;
+    if (cyc !== S.ph) { S.ph = cyc; sw.reset(); S.P.n = 0; S.wc = 0 }
     const k = Math.min(o.w / 930, (o.h - 24) / 360), cam = PB.cam(o, k, 0, 6);
     const tOn = .5, ex = .35, end = tOn + OVR_HOLD[ph];
     let Rb = 0, ws = 1;
@@ -184,9 +184,9 @@ function dab(style, title) {
       S.sw = new PB.Swarm(1200, { radius: 300, inner: 20, seed: 5, speed: 8 }); S.sh = new Uint8Array(1200); S.sf = new Float32Array(1200); S.P = new Pool(180); S.ph = -1; S.zz = new Float32Array(64); S.cr = new Float32Array(24 * 4);
       for (let i = 0; i < 1200; i++) S.sh[i] = ((i * 2654435761) >>> 0) % 100 < 14 ? 1 : 0;
     }
-    const sw = S.sw, ph = ((t / DAB_PH) | 0) & 3, lt = t % DAB_PH, tF = .8;
-    if (ph !== S.ph) {
-      S.ph = ph; sw.reset(); for (let i = 0; i < sw.n; i++) { sw.x[i] += 300; sw.y[i] -= 300; S.sf[i] = -9; S.sh[i] = ((i * 2654435761) >>> 0) % 100 < 14 ? 1 : 0 } S.P.n = 0;
+    const sw = S.sw, cyc = (t / DAB_PH) | 0, ph = PB.tierOf(o, cyc & 3), lt = t % DAB_PH, tF = .8;
+    if (cyc !== S.ph) {
+      S.ph = cyc; sw.reset(); for (let i = 0; i < sw.n; i++) { sw.x[i] += 300; sw.y[i] -= 300; S.sf[i] = -9; S.sh[i] = ((i * 2654435761) >>> 0) % 100 < 14 ? 1 : 0 } S.P.n = 0;
       const R = PB.rng(ph * 17 + 3); S.a0 = -.85 + [.12, -.16, .2, 0][ph]; S.needle = (ph === 1 || ph === 2) ? 640 : 0;
       for (let i = 0; i < 64; i++) S.zz[i] = (R() - .5) * 2;
       for (let i = 0; i < 24; i++) { S.cr[i * 4] = R(); S.cr[i * 4 + 1] = R() < .5 ? -1 : 1; S.cr[i * 4 + 2] = 30 + R() * 90; S.cr[i * 4 + 3] = (R() - .5) * 1.4 }
