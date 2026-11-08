@@ -141,25 +141,14 @@ function links1(ctx, S, p, lt, t, n, rad, col, dep) {
   if (p === 3) { ctx.setLineDash([3, 11]); ctx.lineDashOffset = t * 60; ctx.strokeStyle = rgba(T.omni, .85 * a); ctx.lineWidth = .9; ctx.beginPath(); poly(ctx, S, n, 1); ctx.stroke(); ctx.setLineDash(NODASH) }
 }
 
-/* ---- DRN 2: loom threads (filament + stitch) ---- */
-const LST = [1, 3, 3, 4];
+/* ---- DRN 2: Loom Threads, round 2 = Ribbon Veil curtain (interlink) + Dashed Perimeter interior (counter-rotating inner polygon and spokes) ---- */
 function links2(ctx, S, p, lt, t, n, rad, col, dep) {
-  const a = clamp(dep * 1.2 - .2, 0, 1); if (a <= 0) return; const sN = LST[p], amp = [.6, 1.6, 2, 2.4][p];
-  ctx.strokeStyle = rgba(col, .9 * a); ctx.lineWidth = 1; ctx.beginPath();
-  for (let e = 0; e < n; e++) {
-    const e2 = (e + 1) % n, ax = S.dx[e], ay = S.dy[e], bx = S.dx[e2], by = S.dy[e2], L = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / L, ny = (bx - ax) / L;
-    for (let s = 0; s < sN; s++) {
-      const off = (s - (sN - 1) / 2) * 3;
-      for (let j = 0; j <= 8; j++) { const u = j / 8, w = off + amp * Math.sin(u * Math.PI) * Math.sin(u * 14 - t * 9 + s * 1.7 + e), x = ax + (bx - ax) * u + nx * w, y = ay + (by - ay) * u + ny * w; j ? ctx.lineTo(SX(x, y), SY(x, y, 11)) : ctx.moveTo(SX(x, y), SY(x, y, 11)) }
-    }
-  }
-  ctx.stroke();
-  if (p >= 1 && n >= 5) { ctx.strokeStyle = rgba(col, (p === 1 ? .28 : .5) * a); ctx.beginPath(); for (let k = 0; k < n; k++) { const k2 = (k + 2) % n; ctx.moveTo(S.sx[k], S.sy[k]); ctx.lineTo(S.sx[k2], S.sy[k2]) } ctx.stroke() }
-  // stitches: a short pin thread from the link to the enemy it caught
-  const sg = S.sti; ctx.strokeStyle = rgba(col, .85); ctx.lineWidth = 1; ctx.beginPath();
-  for (let i = 0; i < sg.cap; i++) { if (sg.life[i] <= 0) continue; sg.life[i] -= .016; if (sg.life[i] <= 0) continue; const f = sg.life[i] / .5, x = sg.c[i] + (sg.a[i] - sg.c[i]) * (1 - f * .4), y = sg.d[i] + (sg.b[i] - sg.d[i]) * (1 - f * .4); ctx.moveTo(SX(sg.c[i], sg.d[i]), SY(sg.c[i], sg.d[i], 11)); ctx.lineTo(SX(x, y), SY(x, y, 4)) }
-  ctx.stroke();
-  if (p === 3) { ctx.strokeStyle = rgba(T.omni, .8 * a); ctx.lineWidth = .8; ctx.beginPath(); poly(ctx, S, n, 1); ctx.stroke(); for (let e = 0; e < n; e++) PB.stamp(ctx, T.omni, (S.sx[e] + S.sx[(e + 1) % n]) / 2, (S.sy[e] + S.sy[(e + 1) % n]) / 2, 8, .5 + .3 * Math.sin(t * 5 + e)) }
+  links4(ctx, S, p, lt, t, n, rad, col, dep);
+  const a = clamp(dep * 1.2 - .2, 0, 1); if (a <= 0) return; const q = [.45, .7, .85, 1][p];
+  innerPts(S, n, rad, .58, -1.6 * t * .7); ctx.strokeStyle = rgba(col, .6 * a * q); ctx.lineWidth = 1; ctx.beginPath();
+  for (let k = 0; k < n; k++) k ? ctx.lineTo(S.ix[k], S.iy[k]) : ctx.moveTo(S.ix[k], S.iy[k]); ctx.closePath(); ctx.stroke();
+  ctx.strokeStyle = rgba(col, .22 * a * q); ctx.beginPath(); for (let k = 0; k < n; k++) { ctx.moveTo(S.sx[k], S.sy[k]); ctx.lineTo(S.ix[k], S.iy[k]) } ctx.stroke();
+  if (p >= 2) { innerPts(S, n, rad, .3, 1.6 * t * 1.3); ctx.strokeStyle = rgba(col, .5 * a); ctx.beginPath(); for (let k = 0; k < n; k++) k ? ctx.lineTo(S.ix[k], S.iy[k]) : ctx.moveTo(S.ix[k], S.iy[k]); ctx.closePath(); ctx.stroke() }
 }
 
 /* ---- DRN 3: prism fold (faces and creases) ---- */
@@ -268,6 +257,28 @@ function climb(ctx, S, c, lt, col) {
   }
   PB.stamp(ctx, col, SX(ca * len, sa * len), SY(ca * len, sa * len, 0), 14, .6);
 }
+/* clean double-edge climber (Fracture Chain): both side edges, sleek ticks, 1/2 = two bars, 3/4 = three bars, no arrow */
+function climb2(ctx, S, c, lt, col) {
+  const R = S.R, len = c * R;
+  for (let side = -1; side <= 1; side += 2) {
+    const ea = S.aim + side * S.ha, ca = Math.cos(ea), sa = Math.sin(ea), ia = ea - side * Math.PI / 2, ci = Math.cos(ia), si = Math.sin(ia);
+    ctx.strokeStyle = rgba(col, .9); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(SX(0, 0), SY(0, 0, 0)); ctx.lineTo(SX(ca * len, sa * len), SY(ca * len, sa * len, 0)); ctx.stroke();
+    ctx.strokeStyle = rgba(col, .6); ctx.lineWidth = 1; ctx.beginPath();
+    for (let r = 30, i = 0; r <= R; r += 30, i++) { if (r > len) break; const L = i % 3 === 2 ? 8 : 4.5, x = ca * r, y = sa * r; ctx.moveTo(SX(x, y), SY(x, y, 0)); ctx.lineTo(SX(x + ci * L, y + si * L), SY(x + ci * L, y + si * L, 0)) }
+    ctx.stroke();
+    for (let m = 0; m < 2; m++) {
+      const f = m ? .75 : .5, r = R * f, on = c >= f; ctx.strokeStyle = rgba(on ? T.omni : col, on ? 1 : .3); ctx.lineWidth = on ? 1.4 : 1; ctx.beginPath();
+      for (let b = 0; b < m + 2; b++) { const rr = r + (b - (m + 1) / 2) * 4, x = ca * rr, y = sa * rr; ctx.moveTo(SX(x, y), SY(x, y, 0)); ctx.lineTo(SX(x + ci * 13, y + si * 13), SY(x + ci * 13, y + si * 13, 0)) }
+      ctx.stroke();
+      if (on) { const age = lt - (.3 + f * 1.5); if (age < .4) PB.stamp(ctx, T.omni, SX(ca * r + ci * 6, sa * r + si * 6), SY(ca * r + ci * 6, sa * r + si * 6, 0), 14 + age * 30, .6 * (1 - age / .4)) }
+    }
+    PB.stamp(ctx, col, SX(ca * len, sa * len), SY(ca * len, sa * len, 0), 11, .5);
+  }
+  if (c > .85) {                                                    // near full charge: tighter inner outline and brighter edges (more damage), no flash
+    const k = (c - .85) / .15; ctx.strokeStyle = rgba(T.omni, .5 * k); ctx.lineWidth = 1; ctx.beginPath(); sectorPath(ctx, S.aim, S.ha * .93, S.R * .96); ctx.stroke();
+    ctx.strokeStyle = rgba(col, .55 * k); ctx.lineWidth = 2; ctx.beginPath(); sectorPath(ctx, S.aim, S.ha, S.R); ctx.stroke();
+  }
+}
 /* sorted-bin ray segments, energy tiered into 3 stroke passes */
 function rays(ctx, S, f, jag, t) {
   for (let tier = 0; tier < 3; tier++) {
@@ -350,7 +361,7 @@ PB.stage('w3-clr-2', clrStage('w3-clr-2', 'FRACTURE CHAIN · FRACTURE SHATTER', 
     for (let j = 0; j < n; j++) for (let v = 0; v < 9; v++) { if (v > reach + 1) break; const w = v <= reach ? 1 : reach - (v - 1), x = S.cr[(j * 9 + v) * 2], y = S.cr[(j * 9 + v) * 2 + 1], px = S.cr[(j * 9 + Math.max(0, v - 1)) * 2], py = S.cr[(j * 9 + Math.max(0, v - 1)) * 2 + 1], ex = px + (x - px) * Math.min(1, w), ey = py + (y - py) * Math.min(1, w); v ? ctx.lineTo(SX(ex, ey), SY(ex, ey, 0)) : ctx.moveTo(SX(0, 0), SY(0, 0, 0)) }
     ctx.stroke();
     ctx.strokeStyle = rgba(T.sys, .3); ctx.beginPath(); sectorPath(ctx, S.aim, S.ha, S.R); ctx.stroke();
-    climb(ctx, S, c, lt, T.sys);
+    climb2(ctx, S, c, lt, T.sys);
   },
   fire(ctx, S, p, fa, lt, t) {
     const f = Math.exp(-fa * 4), g = clamp(1 - fa / 1.6, 0, 1), n = CRN[p];
@@ -430,4 +441,31 @@ PB.stage('w3-clr-4', clrStage('w3-clr-4', 'LATTICE ETCH · GRID ETCH', {
     ctx.stroke();
   }
 }), { loop: LOOP, h: 380 });
+
+/* ---- saved effect: LATTICE ETCH CELLS alone (boss visual, colour role undecided; cyan preview) ---- */
+(function () {
+  const cl = new Float32Array(1400), ce = new Float32Array(700); let cn = 0;
+  const G = 26, R = 420, HA = .85, AIM = -2.356;
+  for (let gx = -R; gx <= R; gx += G) for (let gy = -R; gy <= R; gy += G) {
+    const d = Math.hypot(gx, gy); if (d > R || d < 12) continue; let da = Math.atan2(gy, gx) - AIM; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > HA || cn >= 700) continue;
+    cl[cn * 2] = gx; cl[cn * 2 + 1] = gy; ce[cn] = Math.exp(-d / 230) * (.75 + .25 * Math.sin(da * 9)); cn++;
+  }
+  PB.stage('w3-clr-5', (t, dt, ctx, o) => {
+    CX = o.w / 2; CY = o.h / 2 + 90; K = .62; const lt = t % 6, h = G / 2 * .88;
+    const lim = lt < 2.2 ? lt / 2.2 * R : R, fa = lt - 2.2, f = fa > 0 ? Math.exp(-fa * 3.5) : 0, g = fa > 0 ? clamp(1 - fa / 3, 0, 1) : 0;
+    ctx.globalCompositeOperation = 'lighter';
+    for (let tier = 0; tier < 3; tier++) {
+      ctx.fillStyle = T.sys; ctx.globalAlpha = [.5, .3, .15][tier] * (.15 + .85 * f + .25 * g); ctx.beginPath();
+      if (fa > 0) for (let q = 0; q < cn; q++) { const e = ce[q], tt = e >= .5 ? 0 : e >= .2 ? 1 : 2; if (tt !== tier) continue; const x = cl[q * 2], y = cl[q * 2 + 1]; ctx.moveTo(SX(x - h, y - h), SY(x - h, y - h, 0)); ctx.lineTo(SX(x + h, y - h), SY(x + h, y - h, 0)); ctx.lineTo(SX(x + h, y + h), SY(x + h, y + h, 0)); ctx.lineTo(SX(x - h, y + h), SY(x - h, y + h, 0)); ctx.closePath() }
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1; ctx.strokeStyle = rgba(T.sys, fa > 0 ? .25 + .5 * g : .4); ctx.lineWidth = 1; ctx.beginPath();
+    for (let q = 0; q < cn; q++) { const x = cl[q * 2], y = cl[q * 2 + 1]; if (x * x + y * y > lim * lim) continue; ctx.moveTo(SX(x - h, y - h), SY(x - h, y - h, 0)); ctx.lineTo(SX(x + h, y - h), SY(x + h, y - h, 0)); ctx.lineTo(SX(x + h, y + h), SY(x + h, y + h, 0)); ctx.lineTo(SX(x - h, y + h), SY(x - h, y + h, 0)); ctx.closePath() }
+    ctx.stroke();
+    ctx.strokeStyle = rgba(T.sys, .95 * f); ctx.lineWidth = 1.2; ctx.beginPath();            // columns rise on the brightest cells
+    if (fa > 0 && fa < .6) for (let q = 0; q < cn; q += 4) { if (ce[q] < .35) continue; const x = cl[q * 2], y = cl[q * 2 + 1]; ctx.moveTo(SX(x, y), SY(x, y, 0)); ctx.lineTo(SX(x, y), SY(x, y, 30 * ce[q] * (1 - fa / .6))) }
+    ctx.stroke(); ctx.globalCompositeOperation = 'source-over';
+    PB.label(ctx, lt < 2.2 ? 'CELLS FILL OUTWARD' : 'CELLS LIGHT BY ENERGY', 12, 18, T.sys, 11); PB.label(ctx, 'SAVED · BOSS VISUAL (TBD) · COLOUR ROLE UNDECIDED', o.w - 12, o.h - 10, T.dim, 10, 'right');
+  }, { loop: 6, h: 380 });
+})();
 })();

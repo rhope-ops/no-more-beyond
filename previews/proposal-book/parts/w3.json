@@ -1,6 +1,21 @@
 {
  "id": "w3",
  "section": "weapons",
+ "archive": [
+  {
+   "kind": "saved",
+   "name": "LATTICE ETCH CELLS",
+   "stage": "w3-clr-5",
+   "for": "BOSS VISUAL (TBD)",
+   "rationale": "The terrain cell effect from Lattice Etch: ground cells fill outward, then light by remaining energy, and short columns rise on the brightest cells. Shown alone, without swarm or player.",
+   "note": "Cyan is a preview colour. As a boss effect its colour role is undecided; it must not use danger red unless it is a telegraph.",
+   "specs": {
+    "cells": "up to 700 cells of 26 u",
+    "passes": 4,
+    "loop": "6 s"
+   }
+  }
+ ],
  "groups": [
   {
    "key": "DRN",
@@ -8,7 +23,8 @@
    "doc": "Three or more drones orbit the player at radius 150 and link into a closed polygon that turns at 1.6 rad/s. Links draw as one additive dashed line (NVN purple while enhanced), have half-width 5, and slow touching enemies by 25% when enhanced. The passive sniper fires every 2.52 s and is free. Mechanics stay as the sheet states; only visuals change.",
    "proposals": [
     {
-     "rank": 1,
+     "tag": "ORIGINAL",
+     "rank": 2,
      "name": "Dashed Perimeter, Layered",
      "stage": "w3-drn-1",
      "rationale": "Keeps the approved Node Previewer look: drones turn at 1.6 rad/s and one additive dashed line joins them. Escalation adds line layers, never new hues, so the perimeter stays one readable shape in a 2,000-enemy swarm.",
@@ -38,36 +54,38 @@
      }
     },
     {
-     "rank": 2,
+     "tag": "TYLER PICK",
+     "rank": 1,
      "name": "Loom Threads",
      "stage": "w3-drn-2",
-     "rationale": "Each link is a bundle of taut threads that shiver in a travelling wave. When a thread catches an enemy it stitches a short pin line to it. Escalation adds strands, then cross-bracing threads between drones.",
-     "why_rank": "Strong identity and a clear hit read (the stitch), but it departs from the approved single dashed line.",
+     "rationale": "Tyler's pick, round 2. The links are Ribbon Veil's curtain (rising veil with waving top edge and sliding streaks), and inside the perimeter a counter-rotating inner polygon with spokes turns from the Dashed Perimeter interior. The old thread and stitch interlink moves to OVR.",
+     "why_rank": "Tyler's pick: the veil gives the strongest link read and the turning interior gives the perimeter depth.",
      "specs": {
-      "charge_fire": "Deploy: threads draw out from each drone and pull taut. Sniper as in the baseline.",
-      "travel": "Thread bundles wave at 14 rad of phase per link; no projectile travel.",
-      "impact": "A touched enemy gets a stitch: a pin thread from the link point to the enemy that fades in 0.5 s. Slow reads as the thread holding the enemy.",
-      "kill": "Kill: stitch snaps, 3 shard lines and a ring.",
-      "ranks": "Rank 1: one strand. Rank 10: three strands per link, pentagram cross-bracing at low opacity, NVN purple.",
-      "legendary": "Four strands and full-opacity cross-bracing, so the perimeter becomes a star-polygon mesh.",
-      "mythic": "Omni centre strand plus pulsing omni knots at each link midpoint."
+      "charge_fire": "Deploy: the curtain unfurls from the ground as the drones reach radius 150, and the inner polygon turns up with it. Sniper (2.52 s pace, always cyan): a drone pre-glows 0.3 s, then one thin tracer.",
+      "travel": "Streaks slide along each link; the inner polygon counter-rotates at about 0.7 of the perimeter spin. No projectile travel.",
+      "impact": "Link contact sparks stay on the ground line. Enhanced adds the 75% speed drift.",
+      "kill": "Kill: 3 shard lines and a one-frame ground ring.",
+      "ranks": "Rank 1: low curtain, faint inner polygon. Rank 10: higher curtain, streaks, inner polygon with spokes, NVN purple. Drone count is illustrative.",
+      "legendary": "Mid-height dashed line on the curtain plus a second, smaller inner polygon turning the other way.",
+      "mythic": "Omni selvage on the curtain top edge, omni drone posts, and a double-rail omni-core sniper tracer."
      },
      "cost": {
       "particle_cap": 150,
       "draw_passes": 4,
       "cached_layers": 1,
-      "swarm_2000": "Strands blend into one bright band at distance; the stitches are visible only up close.",
-      "est_ms": 2.4
+      "swarm_2000": "Curtain covers some sprites behind near links; the inner polygon stays thin and readable.",
+      "est_ms": 1.8
      },
-     "risks": "Cross-bracing threads suggest damage inside the polygon, which the sheet does not give. Keep them clearly lighter than the links.",
+     "risks": "Curtain can hide sprites at Mythic height and implies a barrier height. The inner polygon may read as a second perimeter.",
      "matrix": {
       "shape": "filament",
       "verb": "stitch",
       "color": "sys; nvn when enhanced; omni Mythic",
-      "audio": "servo whine, soft thread snap, sniper crack"
+      "audio": "servo whine, soft cloth snap, sniper crack"
      }
     },
     {
+     "tag": "ORIGINAL",
      "rank": 3,
      "name": "Prism Fold",
      "stage": "w3-drn-3",
@@ -98,6 +116,7 @@
      }
     },
     {
+     "tag": "KEEP",
      "rank": 4,
      "name": "Ribbon Veil",
      "stage": "w3-drn-4",
@@ -135,7 +154,8 @@
    "doc": "Charge a sector with a line climbing one edge past tick marks, with distinct 1/2 and 3/4 marks. On release one flash passes instantly through the whole sector. Energy drops at each obstructing enemy and 85% carries on. CLR is the shield breaker. Mechanics stay as the sheet states; only visuals change.",
    "proposals": [
     {
-     "rank": 1,
+     "tag": "ORIGINAL",
+     "rank": 2,
      "name": "Sector Flash, Layered",
      "stage": "w3-clr-1",
      "rationale": "Keeps the approved presentation: a charged sector outline, a line climbing one edge past ticks, distinct 1/2 and 3/4 marks, then one flash through the whole sector. Rays show the 85% carry as they thin after each enemy.",
@@ -165,13 +185,14 @@
      }
     },
     {
-     "rank": 2,
+     "tag": "TYLER PICK",
+     "rank": 1,
      "name": "Fracture Chain",
      "stage": "w3-clr-2",
      "rationale": "The ground cracks as you charge; on release the cracks flash and a jagged energy chain runs through the enemies in each lane. Shows 'energy drops per enemy' as a chain that thins.",
      "why_rank": "Best at showing carry per enemy, but the chain makes the flash look less like one sector burst.",
      "specs": {
-      "charge_fire": "Charge: cracks etch outward from the player as the edge climber rises; same 1/2 and 3/4 marks. Release: all cracks flash at once.",
+      "charge_fire": "Charge: cracks etch outward as a climber rises on BOTH side edges. Ticks are short, clean bars; 1/2 = two bars, 3/4 = three bars, no arrow. Near full charge (above 85%) a tighter faint inner outline and brighter edges show the extra damage; no flash. Release: all cracks flash at once.",
       "travel": "Instant; the chain between enemies forms in one frame.",
       "impact": "Zig-zag chain segments, three width tiers by remaining energy; shield rings break as in #1.",
       "kill": "Kills pop by distance; ground-plate shards lift at crack points.",
@@ -184,9 +205,9 @@
       "draw_passes": 4,
       "cached_layers": 0,
       "swarm_2000": "Chains thread through the swarm and stay readable; crack count is the main cost.",
-      "est_ms": 2.3
+      "est_ms": 2.2
      },
-     "risks": "Jagged chain can read as 'lightning'. Keep cracks straight-ish and thin.",
+     "risks": "Jagged chain can read as 'lightning'. Keep cracks straight-ish and thin. The near-full cue is subtle and may need tuning for visibility.",
      "matrix": {
       "shape": "fracture",
       "verb": "shatter",
@@ -195,6 +216,7 @@
      }
     },
     {
+     "tag": "ORIGINAL",
      "rank": 3,
      "name": "Petal Bloom",
      "stage": "w3-clr-3",
@@ -225,6 +247,7 @@
      }
     },
     {
+     "tag": "ORIGINAL",
      "rank": 4,
      "name": "Lattice Etch",
      "stage": "w3-clr-4",
