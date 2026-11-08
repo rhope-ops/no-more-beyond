@@ -73,8 +73,9 @@ function drnStep(S, dt, n, rad, dep, enh, rate) {
 function drnStage(id, name, linkFn, opt) {
   return (t, dt, ctx, o) => {
     const st = o.state; if (!st.s) st.s = drnNew(id); const S = st.s, sw = S.sw;
-    const p = Math.min(3, (t / PL) | 0), lt = t - p * PL, n = DN[p], enh = p > 0, col = enh ? T.nvn : T.sys;
+    const lk = o.tierIndex >= 0, p = PB.tierOf(o, Math.min(3, (t / PL) | 0)), lt = lk ? t % PL : t - p * PL, n = DN[p], enh = p > 0, col = enh ? T.nvn : T.sys;
     CX = o.w / 2; CY = o.h / 2 + 6; K = .78; S.cam.cx = CX; S.cam.cy = CY;
+    if (S.lt > lt) S.p = -1; S.lt = lt;
     if (S.p !== p) { S.p = p; sw.reset(); S.ht.fill(0); S.kills = 0; S.sn = .9 }
     const dep = PB.ease.out(lt / .8), rad = 150 * dep, a0 = 1.6 * t;
     for (let k = 0; k < n; k++) { const a = a0 + k * TAU / n; S.dx[k] = Math.cos(a) * rad; S.dy[k] = Math.sin(a) * rad; S.sx[k] = SX(S.dx[k], S.dy[k]); S.sy[k] = SY(S.dx[k], S.dy[k], 11) }
@@ -307,7 +308,8 @@ function shieldRings(ctx, S) {
 function clrStage(id, name, style) {
   return (t, dt, ctx, o) => {
     const st = o.state; if (!st.s) st.s = clrNew(id); const S = st.s, sw = S.sw;
-    const p = Math.min(3, (t / PL) | 0), lt = t - p * PL;
+    const lk = o.tierIndex >= 0, p = PB.tierOf(o, Math.min(3, (t / PL) | 0)), lt = lk ? t % PL : t - p * PL;
+    if (S.lt > lt) S.lastP = -1; S.lt = lt;
     CX = o.w / 2; CY = o.h / 2 + 70; K = .62; S.cam.cx = CX; S.cam.cy = CY; S.p = S.p === -1 ? -2 : S.p;
     if (S.lastP !== p) { S.lastP = p; sw.reset(); S.kills = 0; S.fired = false; S.aim = CAIM[p]; S.ha = CHA[p]; S.R = CRE[p]; S.E0 = CE0[p]; S.qn = 0; S.shd.n = 0; if (style.init) style.init(S, p) }
     const c = lt < .3 ? 0 : lt < FT ? clamp((lt - .3) / 1.5, 0, 1) : 0;
