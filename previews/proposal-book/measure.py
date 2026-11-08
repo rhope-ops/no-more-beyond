@@ -50,6 +50,10 @@ def main():
               el.scrollIntoView({block:'center'})}""", i)
             pg.wait_for_timeout(int(a.secs * 1000))
             st = pg.evaluate('PB.stats()').get(i)
+            if not st or not st.get('frames'):  # first stage after load can miss the observer callback: retry once
+                pg.evaluate("id=>{window.scrollTo(0,0);document.querySelector(`[data-stage=\"${id}\"]`).scrollIntoView({block:'center'})}", i)
+                pg.wait_for_timeout(int(a.secs * 1000))
+                st = pg.evaluate('PB.stats()').get(i)
             res[i] = st
             print(f'{i:40s} {st["ms"] if st else "-":>8} ms  max {st["max"] if st else "-":>8}  frames {st["frames"] if st else 0}')
         b.close()
