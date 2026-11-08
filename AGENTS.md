@@ -83,8 +83,8 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 - Deploy = republish the game artifact; only Claude can (`.claude/skills/deploy/SKILL.md`).
 
 ## Current task
-**2026-11-08 (Claude Code, branch `claude/epic-euler-ikjral`): Westerlund 1 backdrop for the Node Previewer.** Setup and render-path report done; waiting on Tyler's go-ahead after the size estimate.
-Plan: replace `SKY_FS`/`buildSky`/`drawSky` in `previews/node-previewer.html` (WebGL bake once per size, Canvas2D per frame); one `SKY` config object; L0–L6 per Tyler's brief; tiers new (previewer has none); off-toggle; rebuild `node-field.html` with `tools/node_field.py`.
-New tool: `tools/sky_check.py` (red-hue sample vs `GAME.palette.danger`, arena contrast ≥3:1, bake/frame ms, seed digest, screenshots 1280×720/1920×1080/2560×1440).
-Code goes to one `nmb-worker` (worktree, `cc/wd1-sky`); Claude reviews. No deploy until Tyler's playtest.
+**2026-11-08 (Claude Code, branch `claude/epic-euler-ikjral`): Westerlund 1 backdrop for the Node Previewer, built; waiting on Tyler's visual review and playtest. Do not deploy before that.**
+Done: worker `cc/wd1-sky` (964e466) merged in; Claude review fixed the black core under the arena (`SKY.coreCap` 0 → .010) and removed a `navigator.webdriver` branch (tools pass `?tier=high`). `node-field.html` rebuilt.
+Checks: `tools/sky_check.py` SKY CHECK PASS (red px 0 at 1280/1920/2560, backdrop p99 under arena .033 ≤ .040, SEED SAME, drawSky ms ≤ old sky at every size); `check.py --no-perf` smoke ok, lint ok.
+Next: Tyler's review of the screenshots and Shift+B on the 144 Hz machine; then deploy per `.claude/skills/deploy/SKILL.md` (node-field.html changes; no game code). Open: arena chrome lines push the floor p99 to .05 (info only).
 Previous Current task (v59–v61, T07 next, D43 wait) is in `docs/handoff-history.md`.

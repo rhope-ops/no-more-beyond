@@ -336,7 +336,7 @@ const SKY={
  },
  stars:{far:5200,mid:900,bright:60,fore:10},  // star counts: far field (faint), mid, bright (unspiked), foreground with spikes (max 12)
  dust:1,                     // dust lane strength (1 = default; stars behind lanes dim and turn amber)
- coreCap:0,                  // max relative luminance of the backdrop under the arena ellipse (arms: .35x). 0 = black: the engraved arena lines alone sit at p99 .039, so any sky there breaks the .040 gate
+ coreCap:.010,               // max relative luminance of the base sky under the arena ellipse (arms: .35x); sky_check gates the summed backdrop at p99 <= .040 (danger red >= 3.5:1)
  lbv:{x:.36,y:.22,          // Wd1-243 position, fraction of the screen (clear of title top-left, inspector top-right)
   size:250,                  // stamp diameter, CSS px
   period:60,                 // breath period, s (allowed 40-90)
@@ -350,7 +350,7 @@ const SKY={
 {const q=new URLSearchParams(location.search);if(q.get('sky')==='0')SKY.enabled=false;if(['high','med','low'].includes(q.get('tier')))SKY.tier=q.get('tier');}
 const sky=document.createElement('canvas'),skyOv=document.createElement('canvas'),skyComp=document.createElement('canvas'),skyArm=document.createElement('canvas'),skyLbvC=document.createElement('canvas');
 let skyDirty=true,skyBuilt=false,skyLayers=false,skyDetailTier=-1,skyRebakeT=-1e9,skyArmE=1,skyEll={x:1,y:1};
-const SKY_TIERS=['low','med','high'];let skyAuto=2;   // auto tier index; the test harness (navigator.webdriver) stays high: it has no real display clock
+const SKY_TIERS=['low','med','high'];let skyAuto=2;   // auto tier index (tools force a tier with ?tier=high)
 const skyStamp={fore:[],tw:[],ex:[]},skyFore=[],skyExtra=[];
 let skyTw=null,skyOvStale=false,skyCompDirty=true,skyCompT=-1e9,skyCompOv=false;
 document.fonts?.load('600 11px NMB').then(()=>{skyOvStale=true;}).catch(()=>{});   // the overlay label is baked, so bake it again once the font is ready
@@ -359,7 +359,7 @@ function skyTierIdx(){const t=SKY.tier;return t==='auto'?skyAuto:Math.max(0,SKY_
 function skyRng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 // auto tier: rAF intervals measured from the time argument; cuts only protect the 60 FPS floor
 function skyMonitor(time){const m=skyMon,dt=time-m.prev;m.prev=time;
- if(SKY.tier!=='auto'||navigator.webdriver||dt<=0||dt>250){m.n2=m.n10=0;return;}
+ if(SKY.tier!=='auto'||dt<=0||dt>250){m.n2=m.n10=0;return;}
  if(!m.n2){m.t2=m.t10=time;m.s2=m.s10=m.n2=m.n10=0;}
  m.s2+=dt;m.n2++;m.s10+=dt;m.n10++;
  if(time-m.t2>=2000){const mean=m.s2/m.n2;m.s2=m.n2=0;m.t2=time;

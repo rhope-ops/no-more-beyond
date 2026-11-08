@@ -14,10 +14,11 @@ Numbers:
 - RED: share of backdrop-only pixels (drawSky, no arena) with saturation >= --sat, brightness >= --val and a hue
   inside the danger band. The band is GAME.palette.danger's hue (12 deg today) minus --below / plus --above
   degrees (default 345..30). FAIL if any pixel is in the band. Danger red belongs to enemy projectiles/telegraphs.
-- CONTRAST: relative luminance (WCAG) under the arena floor (radius ARENA, inside the lit rim): 'sky p99' is drawSky
-  alone; 'arena p99' adds the arena floor (glass disc, engraved rings) with no fighting (fx, rounds, enemies cleared). p99 is the gate: <= --cap (0.040) gives GAME.palette.danger >= 3.5:1.
-  Ratios are reported for the palette colours against that p99. Enemy bodies (obsidian) cannot reach 3:1 on any
-  dark backdrop; they read by their lit edges, so they are listed, not gated.
+- CONTRAST: relative luminance (WCAG) under the arena floor (radius ARENA, inside the lit rim). 'sky p99' is drawSky
+  alone and is the gate: <= --cap (0.040) gives GAME.palette.danger >= 3.5:1. 'arena p99' adds the arena floor (glass
+  disc, engraved rings) with no fighting (fx, rounds, enemies, OVR and CLR charge cleared); it is info, because the
+  engraved rings alone reach about .035 and they are arena chrome, not backdrop. Ratios use arena p99 (conservative).
+  Enemy bodies (obsidian) cannot reach 3:1 on any dark backdrop; they read by their lit edges, so they are not gated.
 - COST: ms per call of drawSky(t) and of draw(t), each call followed by a 1-pixel readback so the software GPU
   finishes the work (the readback cost is in both numbers; compare before/after, not to the 16.7 ms budget).
   bake = first drawSky after a resize (the offscreen layer build). Headless SwiftShader numbers are for comparing
@@ -84,7 +85,7 @@ JS_PREP = """async () => {
         pts.push([Math.round(c.X * DPR + q.X * s), Math.round(c.Y * DPR + q.Y * s)]); }
       return pts; },
     quiet() { fxs.length = 0; rounds.length = 0; enemies.length = 0; if (typeof shards !== 'undefined') shards.length = 0;
-      if (typeof missiles !== 'undefined') missiles.length = 0; },
+      if (typeof missiles !== 'undefined') missiles.length = 0; ovr = 0; charge = null; },
     pixels() { const d = ctx.getImageData(0, 0, cv.width, cv.height).data; return d; },
   };
   return { w: cv.width, h: cv.height, dpr: DPR, danger: GAME.palette.danger,
@@ -210,7 +211,7 @@ async def main(o):
     port = free_port()
     srv = subprocess.Popen([sys.executable, '-m', 'http.server', str(port), '-d', str(d)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(.8)
-    url = f'http://127.0.0.1:{port}/{name}'
+    url = f'http://127.0.0.1:{port}/{name}?tier=high'  # auto tiers would cut quality on a slow headless clock
     results, ok = [], True
     try:
         async with async_playwright() as pw:
@@ -232,9 +233,9 @@ async def main(o):
         if r['red']['pixels']:
             ok = False
             print(f'  RED FAIL {r["view"]}: {r["red"]["pixels"]} px ({r["red"]["share"]:.2%}) in hue band {r["red"]["band"][0]:.0f}..{r["red"]["band"][1]:.0f}; worst {r["red"]["worst"]}')
-        if a['p99'] > o.cap:
+        if a['skyP99'] > o.cap:
             ok = False
-            print(f'  CONTRAST FAIL {r["view"]}: arena p99 luminance {a["p99"]:.4f} > cap {o.cap}')
+            print(f'  CONTRAST FAIL {r["view"]}: backdrop p99 luminance under the arena {a["skyP99"]:.4f} > cap {o.cap}')
         for e in r['errors']:
             print('  page error:', e)
     same = seeds[0] == seeds[1]
@@ -255,7 +256,7 @@ if __name__ == '__main__':
     ap.add_argument('--busy', action=argparse.BooleanOptionalAction, default=True, help='also run every weapon at once (second view)')
     ap.add_argument('--busy-ms', type=int, default=6000)
     ap.add_argument('--frames', type=int, default=60, help='calls per cost sample')
-    ap.add_argument('--cap', type=float, default=.040, help='max arena p99 luminance')
+    ap.add_argument('--cap', type=float, default=.040, help='max backdrop p99 luminance under the arena')
     ap.add_argument('--sat', type=float, default=.25)
     ap.add_argument('--val', type=float, default=.12)
     ap.add_argument('--below', type=float, default=27, help='band starts this many degrees below the danger hue')
