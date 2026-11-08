@@ -113,3 +113,10 @@ Open questions: `open: [{"q", "options":[2–3 options]}]`. Never decide an [OPE
 
 ## 11. Move matrix and overlap matrix
 Both are generated in the built page (`#matrices`) from your data; the build fails on clashes. The lead keeps them; workers check their own rows.
+
+## 12. Round 2 (Tyler, Nov 8)
+- Proposals may carry `"tag"`: `TYLER PICK`, `REFINED`, `NEW`, `ORIGINAL` (shown on the card). Rank 1 = the version Tyler should judge first. 1–8 proposals per weapon.
+- Saved effects and replaced versions go in the part JSON `archive` list: `{"kind":"saved"|"archived","name","stage","for":"intended use, e.g. POSTCOGNITION","rationale","note","specs"}`. The stage stays registered so it still plays in the ARCHIVE section.
+- Saved effects so far: Lance Etch afterimage → BMR Postcognition (0.33 s delayed replay); Chevron Ratchet tick ring → open effect (candidate boss cooldown or duration indicator, [OPEN]); Shard Bloom projectile wiggle/rotation (no petals) → Torrent enemy projectiles (enemy, so danger red + white core); Lattice Etch cell → boss visual.
+- Terrain round 2: two fused terrains built on the hex-network reveal (Dormant Riverlands): run progression adds hexagons; Needles rise from a hexagon; the count of lit hexagons adjacent to a Needle's base shows its relative power; rings form when enough hexagons join (the network powering up). Hexagons stay cool machine colours, never red (red hex = enemy artillery).
+- Answered: Consumption is thematic (no 1:1 power), consumed EXP is paid on boss death, bosses leak NVN when damaged, the Indivisible does not consume, final weapon costs NVN and is not a dedicated counter.

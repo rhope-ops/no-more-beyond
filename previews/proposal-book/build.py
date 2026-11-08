@@ -40,7 +40,7 @@ def checks(parts, js):
         if not g:
             errs.append(f'weapon {w}: missing'); continue
         ranks = [p['rank'] for p in g['proposals']]
-        if not 3 <= len(ranks) <= 5: errs.append(f'weapon {w}: {len(ranks)} proposals (need 3-5)')
+        if not 1 <= len(ranks) <= 8: errs.append(f'weapon {w}: {len(ranks)} proposals (need 1-8 after round 2)')
         if sorted(ranks) != list(range(1, len(ranks) + 1)): errs.append(f'weapon {w}: ranks {ranks} not 1..n')
         for p in g['proposals']:
             miss = [k for k in ('charge_fire', 'travel', 'impact', 'kill', 'ranks', 'legendary', 'mythic') if k not in p.get('specs', {})]
@@ -50,7 +50,7 @@ def checks(parts, js):
     for q in fin:
         if len(q.get('paths', {})) != 3: errs.append(f'final #{q.get("rank")}: needs 3 skill paths')
     biomes = [b for p in by('terrain') for b in p.get('biomes', [])]
-    if len(biomes) != 4: errs.append(f'terrain: {len(biomes)} biomes (need 4)')
+    if len(biomes) < 2: errs.append(f'terrain: {len(biomes)} terrains (need >=2 after round 2)')
     for b in biomes:
         if len(b.get('stages', [])) < 5: errs.append(f'terrain {b.get("key")}: {len(b.get("stages", []))} stages (need >=5)')
     moves = {m['id']: m for p in parts for m in p.get('moves', [])}
@@ -120,6 +120,7 @@ def checks(parts, js):
             refs |= {x['stage'] for x in g['proposals']}
         refs |= {q['stage'] for q in p.get('proposals', []) if 'stage' in q}
         refs |= {b['stage'] for b in p.get('biomes', [])}
+        refs |= {a['stage'] for a in p.get('archive', []) if a.get('stage')}
         for T in p.get('titles', []) + p.get('versions', []):
             if T.get('consume'): refs.add(T['consume']['stage'])
     miss = sorted(refs - reg)

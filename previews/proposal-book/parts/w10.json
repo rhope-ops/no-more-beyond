@@ -5,7 +5,7 @@
  "versions": [
   {
    "key": "I",
-   "name": "I · MONAD · LOW INTELLIGENCE",
+   "name": "I \u00b7 MONAD \u00b7 LOW INTELLIGENCE",
    "silhouette": "One faceted seed about 96 wide: an obsidian octahedron with a double omni rim, one vertical aperture behind two shutter plates, three small red sensors on the upper facet and one slow 12-tick ring. One body, one thing to read.",
    "weak_point": "The aperture at the body centre, r 11. The two shutter plates slide apart for the window.",
    "specs": {
@@ -14,30 +14,6 @@
     "deadline_and_contraction": "T = max(60, 180 - 10D - 10I) s. A wall of 24 omni plates stands at the arena edge. Its radius follows the elapsed fraction of T (Q106); severity for I: the wall ends at 78% of its start radius. Each density notice (T/6 steps) lights one more plate row and sounds once. The last 10% of T: plates brighten (under 3 Hz). At 0.00 s: white blast, blackout, SIGNAL: LOST. The Consumption card shows the wall arming.",
     "shield_and_auras": "Shield: 3x window on every vent (the move windows), then it rebuilds. Auras (proposal): Interdict only, drawn as an omni ring around the body that stops SLC at its edge. Higher difficulty adds Anchor first."
    },
-   "consume": {
-    "stage": "w10-consume-1",
-    "name": "I · TERRACED FEED",
-    "rationale": "Stepped root filaments with right-angle terraces: the plainest conveyance, matching a mind with one process. The enemies ride single file, lift, and drain into the base of the seed.",
-    "specs": {
-     "style": "terrace (12 root filaments)",
-     "sequence": "roots extend 0.7 s, enemies convey and drain NVN to 4.2 s, field empty, charge arc closes, then the 24-plate wall arms",
-     "boss_charge": "NVN arc around the body fills with the consumed share",
-     "text": "FIELD EMPTY · SPAWNING OFF UNTIL BOSS DIES"
-    },
-    "cost": {
-     "particle_cap": "0 (no particles; sprite subset cap 360 from the Consumption helper)",
-     "draw_passes": "1 filament stroke, 1 density batch, <=360 sprite blits, 1 bead fill, boss: 1 halo stamp + 6-10 path ops, wall: 1 path of 24 arcs",
-     "cached_layers": "enemy probes, halo stamp",
-     "swarm_2000": "2,000 enemies in typed arrays; strided sprites, density strokes carry the rest",
-     "est_ms": "0.6 (steady, headless, 2,000 enemies)"
-    },
-    "matrix": {
-     "shape": "filament",
-     "verb": "convey",
-     "color": "omni filament, nvn beads",
-     "audio": "one rising choral note, bead ticks at 12 per s"
-    }
-   },
    "kit": {
     "title": "INDIVISIBLE",
     "version": "I"
@@ -45,7 +21,7 @@
   },
   {
    "key": "II",
-   "name": "II · DYAD · MID INTELLIGENCE",
+   "name": "II \u00b7 DYAD \u00b7 MID INTELLIGENCE",
    "silhouette": "Two mirrored halves about 96 wide in total, joined by a thin omni seam. Each half has its own eye pair and its own tick ring (two rings, turning opposite ways). In the window the halves part and the seam core shows.",
    "weak_point": "The seam core between the halves, r 10. The halves part about 17 u in the window.",
    "specs": {
@@ -54,30 +30,6 @@
     "deadline_and_contraction": "Same formula and wall as I. Severity for II: the wall ends at 64% of its start radius, and it moves in two steps per notice (a fast close, then a hold), so the arena narrows in beats. Plates flash omni (under 3 Hz) in the last 10% of T. At 0.00 s: white blast, blackout, SIGNAL: LOST.",
     "shield_and_auras": "Shield: 3x window on every vent. Auras (proposal): Interdict plus Anchor, shown as two thin omni rings around the halves. The ultimate adds a Sanctum fracture the player must break first."
    },
-   "consume": {
-    "stage": "w10-consume-2",
-    "name": "II · BRAIDED FEED",
-    "rationale": "Two interleaved root braids: each half of the Dyad owns one strand, and enemies ride both braids in pairs to the seam. Two voices in the audio beat against each other.",
-    "specs": {
-     "style": "braid (16 root filaments in two phase-opposed strands)",
-     "sequence": "roots extend 0.7 s, enemies convey to the seam and drain NVN to 4.2 s, field empty, charge arc closes, wall arms",
-     "boss_charge": "NVN arc around the pair fills",
-     "text": "FIELD EMPTY · SPAWNING OFF UNTIL BOSS DIES"
-    },
-    "cost": {
-     "particle_cap": "0 (no particles; sprite subset cap 360 from the Consumption helper)",
-     "draw_passes": "1 filament stroke, 1 density batch, <=360 sprite blits, 1 bead fill, boss: 1 halo stamp + 6-10 path ops, wall: 1 path of 24 arcs",
-     "cached_layers": "enemy probes, halo stamp",
-     "swarm_2000": "2,000 enemies in typed arrays; strided sprites, density strokes carry the rest",
-     "est_ms": "1.1 (steady, headless, 2,000 enemies)"
-    },
-    "matrix": {
-     "shape": "filament",
-     "verb": "convey",
-     "color": "omni filament, nvn beads",
-     "audio": "two-voice choral drone a fifth apart, beating at the seam, bead ticks"
-    }
-   },
    "kit": {
     "title": "INDIVISIBLE",
     "version": "II"
@@ -85,7 +37,7 @@
   },
   {
    "key": "III",
-   "name": "III · LATTICE · HIGH INTELLIGENCE",
+   "name": "III \u00b7 LATTICE \u00b7 HIGH INTELLIGENCE",
    "silhouette": "A hexagonal core inside six replica satellites that orbit on thin omni links, with a 24-tick outer ring and a 12-tick inner ring turning opposite ways. In the window the links drop and the satellites flare outward from the lit core.",
    "weak_point": "The hex core, r 10. The satellites flare from r 46 to r 62 in the window.",
    "specs": {
@@ -93,30 +45,6 @@
     "intelligence_band": "Proposal: the top third of the tier ladder (VERY HIGH to CRITICAL). Band edges are OPEN.",
     "deadline_and_contraction": "Same formula as I and II. Severity for III: the wall ends at 50% of its start radius and closes in six steps, one per density notice (T/6). Each step flashes the plates once and the cell grid on the ground shifts one row. At 0.00 s: white blast, blackout, SIGNAL: LOST.",
     "shield_and_auras": "Shield: 3x window on every vent; the ultimate needs a shield break before its window. Auras (proposal): Interdict, Anchor and Null (one weapon suppressed until the aura fractures under fire). Aura links show as omni lines to each satellite."
-   },
-   "consume": {
-    "stage": "w10-consume-3",
-    "name": "III · LATTICE FEED",
-    "rationale": "Many fine dendrite roots, plus a faint grid of scan lines that sweeps the field while the roots extend. The lattice measures the field, then harvests it.",
-    "specs": {
-     "style": "dendrite (24 root filaments) combined with a scan-line grid overlay in the boss art",
-     "sequence": "scan lines and roots extend, enemies convey and drain NVN to 4.2 s, field empty, charge arc closes, wall arms in six steps",
-     "boss_charge": "NVN arc around the lattice fills",
-     "text": "FIELD EMPTY · SPAWNING OFF UNTIL BOSS DIES"
-    },
-    "cost": {
-     "particle_cap": "0 (no particles; sprite subset cap 360 from the Consumption helper)",
-     "draw_passes": "1 filament stroke, 1 density batch, <=360 sprite blits, 1 bead fill, boss: 1 halo stamp + 6-10 path ops, scan overlay: 1 path of 14 lines (first 3.2 s only)",
-     "cached_layers": "enemy probes, halo stamp",
-     "swarm_2000": "2,000 enemies in typed arrays; strided sprites, density strokes carry the rest",
-     "est_ms": "1.1 (steady, headless, 2,000 enemies)"
-    },
-    "matrix": {
-     "shape": "filament",
-     "verb": "convey",
-     "color": "omni filament, nvn beads",
-     "audio": "a stacked multi-voice choral chord, grid ticks, bead ticks"
-    }
    },
    "kit": {
     "title": "INDIVISIBLE",
@@ -3320,6 +3248,26 @@
     "Use the existing Breaker/Crown/Weaver values as a base",
     "Tune from a playtest once the moves are built"
    ]
+  }
+ ],
+ "archive": [
+  {
+   "kind": "archived",
+   "name": "INDIVISIBLE I CONSUMPTION (NOT USED: O-54, NOV 8)",
+   "stage": "w10-consume-1",
+   "note": "Tyler, Nov 8: the Indivisible does not consume enemies on spawn; the player must kill them. Kept for comparison only."
+  },
+  {
+   "kind": "archived",
+   "name": "INDIVISIBLE II CONSUMPTION (NOT USED: O-54, NOV 8)",
+   "stage": "w10-consume-2",
+   "note": "Tyler, Nov 8: the Indivisible does not consume enemies on spawn; the player must kill them. Kept for comparison only."
+  },
+  {
+   "kind": "archived",
+   "name": "INDIVISIBLE III CONSUMPTION (NOT USED: O-54, NOV 8)",
+   "stage": "w10-consume-3",
+   "note": "Tyler, Nov 8: the Indivisible does not consume enemies on spawn; the player must kill them. Kept for comparison only."
   }
  ]
 }

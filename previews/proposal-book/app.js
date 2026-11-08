@@ -36,7 +36,7 @@ const order = lead.weaponOrder || [];
 groups.sort((a, b) => (order.indexOf(a.key) + 1 || 99) - (order.indexOf(b.key) + 1 || 99));
 for (const g of groups) {
   out.push(`<div class="pb-group" id="w-${E(g.key)}"><h3>${E(g.title || g.key)}</h3>${g.doc ? `<p class="pb-doc"><b>MECHANICS (FIXED)</b> ${E(g.doc)}</p>` : ''}`);
-  for (const p of (g.proposals || []).slice().sort((a, b) => a.rank - b.rank)) out.push(PB.card(p));
+  for (const p of (g.proposals || []).slice().sort((a, b) => a.rank - b.rank)) out.push(PB.card(Object.assign({}, p, { tag: p.tag || '' })));
   out.push('</div>');
 }
 out.push('</section>');
@@ -79,6 +79,16 @@ function bossSection(sec, title) {
   out.push('</section>');
 }
 bossSection('bosses', 'BOSSES'); bossSection('indivisible', 'THE INDIVISIBLE');
+
+/* ---------- saved effects and archive ---------- */
+const arch = parts.flatMap(p => (p.archive || []).map(a => Object.assign({ from: p.id }, a)));
+out.push('<section id="archive"><h2>SAVED EFFECTS AND ARCHIVE</h2><p class="lede">SAVED: EFFECTS TYLER WANTS KEPT FOR ANOTHER USE. ARCHIVED: EARLIER VERSIONS KEPT FOR COMPARISON.</p>');
+for (const kind of ['saved', 'archived']) {
+  const list = arch.filter(a => (a.kind || 'archived') === kind); if (!list.length) continue;
+  out.push(`<h3>${kind === 'saved' ? 'SAVED FOR LATER' : 'ARCHIVED VERSIONS'}</h3>`);
+  for (const a of list) out.push(PB.card(Object.assign({ badge: kind === 'saved' ? 'SAVED' : 'ARCHIVE', tag: a.for || a.from }, a), a.note ? `<p class="pb-doc"><b>NOTE</b> ${E(a.note)}</p>` : ''));
+}
+out.push('</section>');
 
 /* ---------- matrices ---------- */
 const rows = [...(lead.matrix || [])];
