@@ -400,3 +400,8 @@ Waiting on Tyler: D28 (difficulty), D29 (NAM fuel; T37), T33/T38 playtest of v57
 **2026-11-07 (Claude Code):** T35 DONE (main merge, v57 deployed, artifact version 25). T31 DRN rebuild (worker pilot) in REVIEW on `cc/t31-drn` `9aeee03`: all checks PASS, review findings and usage in the master-plan Log; merge only after Tyler approves.
 At the T31 merge: set design.md §6 DRN and §9 build tags to BUILT, update the CODEMAP DRN row and the pyramid-data root text, then deploy v58 if Tyler asks.
 Waiting on Tyler: T31 approval; D28 (difficulty), D29 (NAM fuel, T37), D42 (DRN defaults); T33/T38 playtest of v57; which session owns the queue (a parallel session added T39–T49, D30–D41).
+
+**2026-11-07 (Claude Code):** T31 DONE (main `9b5f13d`), D28 base 2.2 → 1.76 (provisional amount), D42 approved, v58 deployed (artifact version 26).
+Half-done: T30a (node field data/saves) delegated to nmb-worker on `cc/t30a-field-data`; review it with `.claude/skills/review-merge/SKILL.md` (also run the hardening fixtures; check.py does not run them).
+No CLAUDE row is ready: T22 waits on T21, T32 on the opening cinematic. T07 is a merge/review of a GPT branch (orchestrator work, not a worker row); Tyler to confirm.
+Waiting on Tyler: D29 (NAM fuel, T37/T41), D28 amount after the T38 playtest of v58, D30–D41, D26b–g; which session owns the queue.
