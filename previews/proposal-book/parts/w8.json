@@ -1,0 +1,2957 @@
+{
+ "id": "w8",
+ "section": "bosses",
+ "titles": [
+  {
+   "key": "BREAKER",
+   "name": "BREAKER",
+   "silhouette": "Low, wide ram hull in an Innumeral body at boss scale (about 110 u long, 62 u wide; the player is 14 u). A twelve-sided obsidian plate narrows to a forward prow with two attached jaw spikes. Pale bone rim, 3 red sensor diamonds on the shoulders, a rotating tick ring at hull height and a flat omni ring on the ground. The long axis always points at the player.",
+   "weak_point": "Rear vent: a small dark slot at the stern, r 9, 31 u behind the hull centre, 12 u up. It lights omni-white during a window. The prow side is armoured, so the player must reach the flank or rear.",
+   "specs": {
+    "hull": "obsidian, bone rim 1.5 px, omni outer ring (A solid, B broken)",
+    "sensor_eyes": "3 small red diamonds (A in a row, B in a descending arc)",
+    "tick_ring": "A 12 ticks clockwise, B 16 ticks counter-clockwise",
+    "marks": "A: three forward chevrons in bone. B: centre keel seam and flank notches in violet",
+    "scale": "hull 110 x 62 u; telegraph lanes 36-56 u wide",
+    "identity": "locks a charge lane, then lunges (design.md section 11); evolved into lanes, walls and arcs"
+   },
+   "consume": {
+    "stage": "w8-consume-breaker",
+    "name": "STRAIGHT SPOKE HARVEST",
+    "rationale": "The Breaker drives straight, so its roots are straight spokes: 14 near-straight filaments lie flat from the hull to the field edge and every enemy rides one in single file. Beads of NVN travel back along the same spokes and the hull veins fill with purple.",
+    "specs": {
+     "method": "14 straight root filaments grow over 0.7 s; each enemy lifts 10 u and rides its nearest spoke to the trunk, delay by distance; NVN beads ride inward; hull veins fill; the field empties",
+     "cost": "2,000 enemies in typed arrays; 360 sprites; 1 filament stroke; 1 density stroke batch; 1 bead pass; 1 halo stamp",
+     "nam_difference": "NAM is a thrown point with a circular spiral field and ground-sliding bodies. This is boss-anchored, field-wide, straight, vertical lift, with no spiral and no circular edge."
+    },
+    "cost": {
+     "particle_cap": "0 particles (beads are parametric, 70 max)",
+     "draw_passes": "4 plus 360 sprite blits",
+     "cached_layers": "probe sprites, ground, halo stamp",
+     "swarm_2000": "reads as straight white roads of single-file bodies; density strokes thicken on the busiest spokes",
+     "est_ms": 0.9
+    },
+    "matrix": {
+     "shape": "filament",
+     "verb": "convey",
+     "color": "omni filament, nvn beads",
+     "audio": "rising choral drone, bead ticks"
+    }
+   },
+   "core": [
+    "brk-c1",
+    "brk-c2"
+   ],
+   "versions": {
+    "A": {
+     "accents": "Precise Breaker. Solid omni ground ring, 12 clockwise ticks, three bone chevrons on the plate, sensor eyes in a straight row. Unique CROSS LOCK, ultimate TERMINAL ARRAY.",
+     "unique": [
+      "brk-a-u"
+     ],
+     "ultimate": [
+      "brk-a-x"
+     ]
+    },
+    "B": {
+     "accents": "Sweeping Breaker. Broken omni ground ring, 16 counter-clockwise ticks, violet keel seam and flank notches, sensor eyes in a descending arc. Unique BREACH SWEEP, ultimate FAULT HAMMER (spends the NVN charge it drained).",
+     "unique": [
+      "brk-b-u"
+     ],
+     "ultimate": [
+      "brk-b-x"
+     ]
+    }
+   }
+  },
+  {
+   "key": "CROWN",
+   "name": "CROWN",
+   "silhouette": "A ring-bodied siege engine in an Innumeral body at boss scale (about 85 u across, 50 u to the prong tips). A thick obsidian ring carries five tall prongs like a crown, with five petal shutters over a central jewel. Pale bone rim, 3 red sensor diamonds on the front arc, a floating tick ring above the prongs and a flat omni ring on the ground. Round, so it has no front.",
+   "weak_point": "Central jewel under the petals: r 10, 28 u up on the axis. The petals lift in a window and the jewel lights omni-white. The player needs an upper angle or a ranged weapon.",
+   "specs": {
+    "hull": "obsidian ring, bone rim 1.5 px, omni outer ring (A solid, B broken)",
+    "sensor_eyes": "3 small red diamonds (A spaced wide, B clustered)",
+    "tick_ring": "A 12 ticks, B 18 ticks, floating at prong height",
+    "marks": "A: omni caps on prong tips. B: bone double line and violet nodes on prong bases",
+    "scale": "ring 85 u across, prongs 50 u out and 34 u high; telegraph rings 40 u wide",
+    "identity": "annular siege blasts and radial emitters (design.md section 11); evolved into radius-reading pulses and rotating wedges"
+   },
+   "consume": {
+    "stage": "w8-consume-crown",
+    "name": "TERRACE HARVEST",
+    "rationale": "The Crown builds in rings, so its roots step in terraces: 20 filaments leave the hull, turn in right angles at 4 radii and continue to the edge. Enemies ride the steps in single file while NVN beads climb back to the throne. The petals open a little as the charge fills.",
+    "specs": {
+     "method": "20 terraced root filaments (4 steps) grow over 0.7 s; each enemy lifts 10 u and rides its nearest branch to the trunk; NVN beads ride inward; ring veins fill; the field empties",
+     "cost": "2,000 enemies in typed arrays; 360 sprites; 1 filament stroke; 1 density stroke batch; 1 bead pass; 1 halo stamp",
+     "nam_difference": "NAM is a thrown point with a circular spiral field. This is boss-anchored, field-wide, stepped straight branches, vertical lift, no spiral and no circular edge."
+    },
+    "cost": {
+     "particle_cap": "0 particles (beads are parametric, 100 max)",
+     "draw_passes": "4 plus 360 sprite blits",
+     "cached_layers": "probe sprites, ground, halo stamp",
+     "swarm_2000": "reads as stepped white roads; the terrace corners make it unlike the Breaker's spokes at a glance",
+     "est_ms": 0.6
+    },
+    "matrix": {
+     "shape": "filament",
+     "verb": "convey",
+     "color": "omni filament, nvn beads",
+     "audio": "rising choral drone, bead ticks"
+    }
+   },
+   "core": [
+    "crn-c1",
+    "crn-c2"
+   ],
+   "versions": {
+    "A": {
+     "accents": "Siege Crown. Solid omni ground ring, 12 ticks, omni caps on the prong tips, sensor eyes spaced wide. Unique CORONA COLLAPSE, ultimate REGALIA EDICT.",
+     "unique": [
+      "crn-a-u"
+     ],
+     "ultimate": [
+      "crn-a-x"
+     ]
+    },
+    "B": {
+     "accents": "Court Crown. Broken omni ground ring, 18 counter-rotating ticks, violet nodes and double bone line on prong bases, sensor eyes clustered. Unique SATELLITE COURT, ultimate CHOIR OF BEAMS (spends the NVN charge it drained).",
+     "unique": [
+      "crn-b-u"
+     ],
+     "ultimate": [
+      "crn-b-x"
+     ]
+    }
+   }
+  }
+ ],
+ "moves": [
+  {
+   "id": "brk-c1",
+   "title": "BREAKER",
+   "slot": "core",
+   "name": "LANE LOCK",
+   "spec": {
+    "telegraph": "red lane outline 40 wide x 620 from the prow, fill grows for 0.9 s, locks on the player line",
+    "pattern": "lane 40 x 620 fires at lock (0.35 s), the Breaker lunges 170 u, then 2 side fans of 9 rounds (spread 50 deg, 140 u/s) leave from the flanks",
+    "safe_path": "sidestep one lane width (56 u, to x +56) before the lock and hold; the lane, the lunge and the fans never reach that side",
+    "window": "0.5 s after the lunge ends: recovery stagger opens the rear vent",
+    "weak_point": "rear vent, r 9, 31 u behind the hull centre, at the stern (shared A/B)",
+    "precision": "hit-box r 9 for 0.5 s; a flank approach is needed",
+    "punish": "BMR from the flank (aimed stream hits the vent); SLC to land behind the hull",
+    "fail": "lane hit: 30% VIT and knock 120; a fan round: 8% VIT",
+    "rationale": "Evolves \"locks a charge lane before lunging\": the lock is a committed choice, never a perfect dodge. The fans punish only players who stand beside the lane."
+   },
+   "matrix": {
+    "pattern": "breaker-lane-lock",
+    "trigger": "breaker-post-lunge-stagger"
+   },
+   "sim": {
+    "dur": 5,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      1.4,
+      0,
+      0
+     ],
+     [
+      1.75,
+      0,
+      170
+     ],
+     [
+      2.7,
+      0,
+      170
+     ],
+     [
+      4,
+      0,
+      0
+     ],
+     [
+      5,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.5,
+      "t1": 1.4,
+      "shape": "lane",
+      "a": 90,
+      "w": 40,
+      "len": 620
+     }
+    ],
+    "emit": [
+     {
+      "t": 1.4,
+      "prim": "lane",
+      "ang": 90,
+      "w": 40,
+      "len": 620,
+      "active": 0.35
+     },
+     {
+      "t": 1.75,
+      "prim": "fan",
+      "n": 9,
+      "spread": 50,
+      "speed": 140,
+      "aim": false,
+      "ang": 155
+     },
+     {
+      "t": 1.75,
+      "prim": "fan",
+      "n": 9,
+      "spread": 50,
+      "speed": 140,
+      "aim": false,
+      "ang": 25
+     }
+    ],
+    "window": [
+     1.9,
+     2.4
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": -31,
+     "r": 9,
+     "z": 12
+    },
+    "path": [
+     [
+      0,
+      0,
+      140
+     ],
+     [
+      0.125,
+      14,
+      140
+     ],
+     [
+      0.25,
+      14,
+      140
+     ],
+     [
+      0.625,
+      56,
+      140
+     ],
+     [
+      1,
+      56,
+      140
+     ],
+     [
+      1.5,
+      56,
+      140
+     ],
+     [
+      1.625,
+      70,
+      140
+     ],
+     [
+      2.375,
+      70,
+      140
+     ],
+     [
+      2.75,
+      70,
+      140
+     ],
+     [
+      3.25,
+      70,
+      140
+     ],
+     [
+      3.375,
+      56,
+      140
+     ],
+     [
+      3.875,
+      56,
+      140
+     ],
+     [
+      4.375,
+      56,
+      140
+     ],
+     [
+      4.5,
+      42,
+      140
+     ],
+     [
+      4.625,
+      42,
+      140
+     ],
+     [
+      5,
+      0,
+      140
+     ]
+    ]
+   }
+  },
+  {
+   "id": "brk-c2",
+   "title": "BREAKER",
+   "slot": "core",
+   "name": "SHOCKLINE",
+   "spec": {
+    "telegraph": "two red lane bands 380 long with a 56 u clear gap between them; 0.9 s, the second band set 1.5 s later",
+    "pattern": "the Breaker stamps twice (y -24, 0.3 s); each stamp throws a shock wall of rounds (14 u apart, 100 u/s) forward across 380 u with a 56 u gap; gap 1 at x 0, gap 2 at x +70",
+    "safe_path": "stand in gap 1 (x 0), let wall 1 pass, then slide to x +56 inside gap 2 (x +42 to +98) in the 1.2 s between the walls; hold",
+    "window": "0.5 s after wall 2: the tread vents heat from the rear",
+    "weak_point": "rear vent, r 9 (shared A/B)",
+    "precision": "hit-box r 9 for 0.5 s",
+    "punish": "BMR (sustained stream through the vent); DRN sniper for long range",
+    "fail": "wall round: 6% VIT per round, stacking up to 24%",
+    "rationale": "Evolves the lunge into a ground-shock language that is still a committed straight push. The gap is drawn as the missing red band, so the safe geometry is the picture."
+   },
+   "matrix": {
+    "pattern": "breaker-shockline",
+    "trigger": "breaker-tread-vent"
+   },
+   "sim": {
+    "dur": 6,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      1.1,
+      0,
+      0
+     ],
+     [
+      1.25,
+      0,
+      -24
+     ],
+     [
+      1.55,
+      0,
+      0
+     ],
+     [
+      2.4,
+      0,
+      0
+     ],
+     [
+      2.55,
+      0,
+      -24
+     ],
+     [
+      2.85,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.5,
+      "t1": 1.4,
+      "shape": "lane",
+      "a": 90,
+      "w": 162.0,
+      "len": 380,
+      "x": -109.0,
+      "y": 0
+     },
+     {
+      "t0": 0.5,
+      "t1": 1.4,
+      "shape": "lane",
+      "a": 90,
+      "w": 162.0,
+      "len": 380,
+      "x": 109.0,
+      "y": 0
+     },
+     {
+      "t0": 1.9,
+      "t1": 2.8,
+      "shape": "lane",
+      "a": 90,
+      "w": 232.0,
+      "len": 380,
+      "x": -74.0,
+      "y": 0
+     },
+     {
+      "t0": 1.9,
+      "t1": 2.8,
+      "shape": "lane",
+      "a": 90,
+      "w": 92.0,
+      "len": 380,
+      "x": 144.0,
+      "y": 0
+     }
+    ],
+    "emit": [
+     {
+      "t": 1.4,
+      "prim": "wall",
+      "ang": 90,
+      "width": 380,
+      "spacing": 14,
+      "start": -2,
+      "speed": 100,
+      "gapAt": 0,
+      "gapW": 56,
+      "life": 6
+     },
+     {
+      "t": 2.8,
+      "prim": "wall",
+      "ang": 90,
+      "width": 380,
+      "spacing": 14,
+      "start": -2,
+      "speed": 100,
+      "gapAt": -70,
+      "gapW": 56,
+      "life": 6
+     }
+    ],
+    "window": [
+     4.3,
+     4.8
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": -31,
+     "r": 9,
+     "z": 12
+    },
+    "path": [
+     [
+      0,
+      0,
+      140
+     ],
+     [
+      0.625,
+      0,
+      140
+     ],
+     [
+      1.375,
+      0,
+      140
+     ],
+     [
+      2.125,
+      0,
+      140
+     ],
+     [
+      2.875,
+      0,
+      140
+     ],
+     [
+      3,
+      14,
+      140
+     ],
+     [
+      3.125,
+      14,
+      140
+     ],
+     [
+      3.5,
+      56,
+      140
+     ],
+     [
+      4.25,
+      56,
+      140
+     ],
+     [
+      5,
+      56,
+      140
+     ],
+     [
+      5.125,
+      42,
+      140
+     ],
+     [
+      5.25,
+      42,
+      140
+     ],
+     [
+      5.625,
+      0,
+      140
+     ],
+     [
+      6,
+      0,
+      140
+     ]
+    ]
+   }
+  },
+  {
+   "id": "brk-a-u",
+   "title": "BREAKER",
+   "slot": "unique",
+   "version": "A",
+   "name": "CROSS LOCK",
+   "spec": {
+    "telegraph": "two red lane rays in an X (45 and 135 deg, 36 wide x 440), 1.3 s; then a second X at 0 and 90 deg, 1.3 s",
+    "pattern": "X 1 fires with a 20-round ring (160 u/s, 70 deg clear arc at 90 deg); X 2 fires with a second ring (clear arc at 45 deg). Lane hit time 0.45 s each",
+    "safe_path": "start in the forward quadrant (90 deg); after ring 1 passes, move to about x +56 (66 deg), between the second X rays at 0 and 90 deg; hold",
+    "window": "0.5 s after ring 2: both jaw servos are spent and the rear vent opens",
+    "weak_point": "rear vent, r 9 (shared A/B)",
+    "precision": "hit-box r 9 for 0.5 s",
+    "punish": "SLC (teleport through the open quadrant to the rear); BMR",
+    "fail": "lane hit: 30% VIT; ring round: 8% VIT",
+    "rationale": "Version A is the precise Breaker: it locks two lanes at once and reads like a gate. The cross moves 45 deg between volleys, so the player must change quadrant, not just step aside."
+   },
+   "matrix": {
+    "pattern": "breaker-cross-lock",
+    "trigger": "breaker-jaw-servo-spent"
+   },
+   "sim": {
+    "dur": 6.2,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      6.2,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.4,
+      "t1": 1.7,
+      "shape": "lane",
+      "a": 45,
+      "w": 36,
+      "len": 440
+     },
+     {
+      "t0": 0.4,
+      "t1": 1.7,
+      "shape": "lane",
+      "a": 135,
+      "w": 36,
+      "len": 440
+     },
+     {
+      "t0": 2.5,
+      "t1": 3.8,
+      "shape": "lane",
+      "a": 0,
+      "w": 36,
+      "len": 440
+     },
+     {
+      "t0": 2.5,
+      "t1": 3.8,
+      "shape": "lane",
+      "a": 90,
+      "w": 36,
+      "len": 440
+     }
+    ],
+    "emit": [
+     {
+      "t": 1.7,
+      "prim": "lane",
+      "ang": 45,
+      "w": 36,
+      "len": 440,
+      "active": 0.45
+     },
+     {
+      "t": 1.7,
+      "prim": "lane",
+      "ang": 135,
+      "w": 36,
+      "len": 440,
+      "active": 0.45
+     },
+     {
+      "t": 1.7,
+      "prim": "ring",
+      "n": 20,
+      "speed": 160,
+      "gap": 90,
+      "gapW": 60,
+      "life": 5
+     },
+     {
+      "t": 3.8,
+      "prim": "lane",
+      "ang": 0,
+      "w": 36,
+      "len": 440,
+      "active": 0.45
+     },
+     {
+      "t": 3.8,
+      "prim": "lane",
+      "ang": 90,
+      "w": 36,
+      "len": 440,
+      "active": 0.45
+     },
+     {
+      "t": 3.8,
+      "prim": "ring",
+      "n": 20,
+      "speed": 160,
+      "gap": 45,
+      "gapW": 60,
+      "life": 5
+     }
+    ],
+    "window": [
+     4.4,
+     4.9
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": -31,
+     "r": 9,
+     "z": 12
+    },
+    "path": [
+     [
+      0,
+      0,
+      140
+     ],
+     [
+      0.5,
+      0,
+      140
+     ],
+     [
+      1,
+      0,
+      140
+     ],
+     [
+      1.5,
+      0,
+      140
+     ],
+     [
+      2.125,
+      0,
+      140
+     ],
+     [
+      2.375,
+      28,
+      140
+     ],
+     [
+      2.5,
+      42,
+      126
+     ],
+     [
+      2.75,
+      42,
+      126
+     ],
+     [
+      2.875,
+      56,
+      126
+     ],
+     [
+      3.5,
+      56,
+      126
+     ],
+     [
+      4.125,
+      56,
+      126
+     ],
+     [
+      4.75,
+      56,
+      126
+     ],
+     [
+      5.375,
+      56,
+      126
+     ],
+     [
+      5.625,
+      28,
+      126
+     ],
+     [
+      5.75,
+      14,
+      140
+     ],
+     [
+      5.875,
+      0,
+      140
+     ],
+     [
+      6.2,
+      0,
+      140
+     ]
+    ]
+   }
+  },
+  {
+   "id": "brk-a-x",
+   "title": "BREAKER",
+   "slot": "ultimate",
+   "version": "A",
+   "name": "TERMINAL ARRAY",
+   "spec": {
+    "telegraph": "longest in the kit: 4 red lane rays (15, 60, 120, 165 deg) for 2.2 s; then 3 rays (0, 90, 140 deg; 90 is the lunge lane) for 1.1 s",
+    "pattern": "volley 1: 4 lanes 36 wide x 460 + 30-round ring (150 u/s, 60 deg clear arc at 90). Volley 2: lanes + the Breaker lunges 200 u down the 56 wide centre lane + ring with a clear arc at 55 deg",
+    "safe_path": "hold the 60-120 deg corridor for volley 1; then move to about 60 deg (x +70) between the 0 and 90 deg rays; hold",
+    "window": "1.3 s: the prow is embedded at the lunge end and the rear vent stays open",
+    "window_reason": "Ultimate: highest-reward window. The Breaker is stuck in the ground after its full lunge, so a longer window is the payoff for reading two volleys.",
+    "weak_point": "rear vent, r 11 while embedded (shared A/B)",
+    "precision": "hit-box r 11 for 1.3 s; stay out of the lunge lane",
+    "punish": "CLR charged sector (rear shot at point blank); OVR to slow the window pace; BMR",
+    "fail": "lane hit: 45% VIT and knock 160; ring round: 10% VIT",
+    "trigger": "Breaker HP 50% (first use). Repeats at HP 20% on D+2 and above",
+    "duration": "7.4 s",
+    "cooldown": "40 s after the move ends",
+    "rationale": "The Breaker at its limit: one gate of four lanes, then a committed final lunge. Two safe corridors are shown by the telegraph itself."
+   },
+   "matrix": {
+    "pattern": "breaker-terminal-array",
+    "trigger": "breaker-prow-embedded"
+   },
+   "sim": {
+    "dur": 7.4,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      4.0,
+      0,
+      0
+     ],
+     [
+      4.5,
+      0,
+      200
+     ],
+     [
+      5.7,
+      0,
+      200
+     ],
+     [
+      7.1,
+      0,
+      0
+     ],
+     [
+      7.4,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.3,
+      "t1": 2.5,
+      "shape": "lane",
+      "a": 15,
+      "w": 36,
+      "len": 460
+     },
+     {
+      "t0": 0.3,
+      "t1": 2.5,
+      "shape": "lane",
+      "a": 60,
+      "w": 36,
+      "len": 460
+     },
+     {
+      "t0": 0.3,
+      "t1": 2.5,
+      "shape": "lane",
+      "a": 120,
+      "w": 36,
+      "len": 460
+     },
+     {
+      "t0": 0.3,
+      "t1": 2.5,
+      "shape": "lane",
+      "a": 165,
+      "w": 36,
+      "len": 460
+     },
+     {
+      "t0": 2.9,
+      "t1": 4.0,
+      "shape": "lane",
+      "a": 0,
+      "w": 36,
+      "len": 460
+     },
+     {
+      "t0": 2.9,
+      "t1": 4.0,
+      "shape": "lane",
+      "a": 140,
+      "w": 36,
+      "len": 460
+     },
+     {
+      "t0": 2.9,
+      "t1": 4.0,
+      "shape": "lane",
+      "a": 90,
+      "w": 56,
+      "len": 620
+     }
+    ],
+    "emit": [
+     {
+      "t": 2.5,
+      "prim": "lane",
+      "ang": 15,
+      "w": 36,
+      "len": 460,
+      "active": 0.5
+     },
+     {
+      "t": 2.5,
+      "prim": "lane",
+      "ang": 60,
+      "w": 36,
+      "len": 460,
+      "active": 0.5
+     },
+     {
+      "t": 2.5,
+      "prim": "lane",
+      "ang": 120,
+      "w": 36,
+      "len": 460,
+      "active": 0.5
+     },
+     {
+      "t": 2.5,
+      "prim": "lane",
+      "ang": 165,
+      "w": 36,
+      "len": 460,
+      "active": 0.5
+     },
+     {
+      "t": 2.5,
+      "prim": "ring",
+      "n": 30,
+      "speed": 150,
+      "gap": 90,
+      "gapW": 60,
+      "life": 5
+     },
+     {
+      "t": 4.0,
+      "prim": "lane",
+      "ang": 0,
+      "w": 36,
+      "len": 460,
+      "active": 0.45
+     },
+     {
+      "t": 4.0,
+      "prim": "lane",
+      "ang": 140,
+      "w": 36,
+      "len": 460,
+      "active": 0.45
+     },
+     {
+      "t": 4.0,
+      "prim": "lane",
+      "ang": 90,
+      "w": 56,
+      "len": 620,
+      "active": 0.45
+     },
+     {
+      "t": 4.0,
+      "prim": "ring",
+      "n": 30,
+      "speed": 150,
+      "gap": 55,
+      "gapW": 60,
+      "life": 5
+     }
+    ],
+    "window": [
+     4.9,
+     6.2
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": -31,
+     "r": 11,
+     "z": 12
+    },
+    "path": [
+     [
+      0,
+      0,
+      140
+     ],
+     [
+      0.625,
+      0,
+      140
+     ],
+     [
+      1.25,
+      0,
+      140
+     ],
+     [
+      1.875,
+      0,
+      140
+     ],
+     [
+      2.625,
+      0,
+      140
+     ],
+     [
+      3.125,
+      56,
+      140
+     ],
+     [
+      3.625,
+      56,
+      140
+     ],
+     [
+      3.75,
+      70,
+      126
+     ],
+     [
+      4.375,
+      70,
+      126
+     ],
+     [
+      5,
+      70,
+      126
+     ],
+     [
+      5.625,
+      70,
+      126
+     ],
+     [
+      6.375,
+      70,
+      126
+     ],
+     [
+      6.5,
+      56,
+      126
+     ],
+     [
+      6.625,
+      56,
+      126
+     ],
+     [
+      6.875,
+      28,
+      126
+     ],
+     [
+      7,
+      14,
+      140
+     ],
+     [
+      7.125,
+      0,
+      140
+     ],
+     [
+      7.4,
+      0,
+      140
+     ]
+    ]
+   }
+  },
+  {
+   "id": "brk-b-u",
+   "title": "BREAKER",
+   "slot": "unique",
+   "version": "B",
+   "name": "BREACH SWEEP",
+   "spec": {
+    "telegraph": "red half-disc sector (200 deg, radius 260) on the front, 1.8 s",
+    "pattern": "a 26 wide arm sweeps -10 to 190 deg in 1.2 s (167 deg/s) across the front half, then a 28-round ring (100 u/s) with an 80 deg clear arc at the rear (230 deg)",
+    "safe_path": "leave the half-disc during the telegraph: walk round to the rear half (about x -70, y -42, behind the hull) and hold there",
+    "window": "0.5 s after the arm stops: the arm joint overheats, rear vent open",
+    "weak_point": "rear vent, r 9 (shared A/B)",
+    "precision": "hit-box r 9 for 0.5 s; the player is already at the rear",
+    "punish": "BMR (aimed stream, no repositioning); NAM to pull stragglers into the line",
+    "fail": "arm hit: 25% VIT and knock 140; ring round: 8% VIT",
+    "rationale": "Version B is the sweeper: one big committed arc. The safe place is the rear, which is also where the weak point is, so the right dodge puts the player in range."
+   },
+   "matrix": {
+    "pattern": "breaker-breach-sweep",
+    "trigger": "breaker-arm-overheat"
+   },
+   "sim": {
+    "dur": 5.8,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      5.8,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.2,
+      "t1": 2.0,
+      "shape": "sector",
+      "a": 90,
+      "half": 100,
+      "len": 260
+     }
+    ],
+    "emit": [
+     {
+      "t": 2.0,
+      "prim": "sweep",
+      "a0": -10,
+      "a1": 190,
+      "w": 26,
+      "len": 260,
+      "active": 1.2
+     },
+     {
+      "t": 3.2,
+      "prim": "ring",
+      "n": 28,
+      "speed": 100,
+      "gap": 230,
+      "gapW": 80,
+      "life": 5
+     }
+    ],
+    "window": [
+     3.4,
+     3.9
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": -31,
+     "r": 9,
+     "z": 12
+    },
+    "path": [
+     [
+      0,
+      0,
+      140
+     ],
+     [
+      0.125,
+      0,
+      126
+     ],
+     [
+      0.25,
+      -14,
+      112
+     ],
+     [
+      0.5,
+      -14,
+      84
+     ],
+     [
+      0.875,
+      -56,
+      42
+     ],
+     [
+      1,
+      -56,
+      28
+     ],
+     [
+      1.125,
+      -70,
+      14
+     ],
+     [
+      1.625,
+      -70,
+      -42
+     ],
+     [
+      2.25,
+      -70,
+      -42
+     ],
+     [
+      2.875,
+      -70,
+      -42
+     ],
+     [
+      3.5,
+      -70,
+      -42
+     ],
+     [
+      4.125,
+      -70,
+      -42
+     ],
+     [
+      4.625,
+      -70,
+      14
+     ],
+     [
+      4.75,
+      -56,
+      28
+     ],
+     [
+      4.875,
+      -56,
+      42
+     ],
+     [
+      5.125,
+      -28,
+      70
+     ],
+     [
+      5.25,
+      -28,
+      84
+     ],
+     [
+      5.375,
+      -14,
+      98
+     ],
+     [
+      5.625,
+      -14,
+      126
+     ],
+     [
+      5.8,
+      0,
+      140
+     ]
+    ]
+   }
+  },
+  {
+   "id": "brk-b-x",
+   "title": "BREAKER",
+   "slot": "ultimate",
+   "version": "B",
+   "name": "FAULT HAMMER",
+   "spec": {
+    "telegraph": "longest in the kit: 3 parallel red columns (x -110, 0, 110; 50 wide x 620) for 2.4 s; later volleys 1.0 s",
+    "pattern": "three volleys of 3 fissure columns (0.45 s each), offset by 55 u between volleys, each with a 40-round ring (140 u/s, clear arc 74 deg). Safe columns: x +56, then +112, then +56",
+    "safe_path": "stand in the x +56 column; after volley 1 slide to +112; after volley 2 slide back to +56; hold",
+    "window": "1.2 s: the Breaker vents the spent NVN charge from the rear",
+    "window_reason": "Ultimate: highest-reward window. It pays out the stored NVN charge, so the vent stays open longer.",
+    "weak_point": "rear vent, r 11 (shared A/B)",
+    "precision": "hit-box r 11 for 1.2 s",
+    "punish": "SWP area missiles into the vent line; BMR; DAB band down the boss axis",
+    "fail": "column hit: 45% VIT and knock 160; ring round: 10% VIT",
+    "trigger": "NVN charge full (Consumption charge plus NVN from kills near the Breaker). Charge resets to 0 after the move",
+    "duration": "8.0 s",
+    "cooldown": "charge refill, about 50 s",
+    "rationale": "Version B spends the NVN it drained at spawn. Parallel columns read at a glance; the player only ever moves one half-column sideways."
+   },
+   "matrix": {
+    "pattern": "breaker-fault-hammer",
+    "trigger": "breaker-nvn-vent"
+   },
+   "sim": {
+    "dur": 8.0,
+    "boss": [
+     [
+      0,
+      0,
+      -150
+     ],
+     [
+      8.0,
+      0,
+      -150
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.3,
+      "t1": 2.7,
+      "shape": "lane",
+      "a": 90,
+      "w": 50,
+      "len": 620,
+      "x": -110,
+      "y": -150
+     },
+     {
+      "t0": 0.3,
+      "t1": 2.7,
+      "shape": "lane",
+      "a": 90,
+      "w": 50,
+      "len": 620,
+      "x": 0,
+      "y": -150
+     },
+     {
+      "t0": 0.3,
+      "t1": 2.7,
+      "shape": "lane",
+      "a": 90,
+      "w": 50,
+      "len": 620,
+      "x": 110,
+      "y": -150
+     },
+     {
+      "t0": 3.1,
+      "t1": 4.1,
+      "shape": "lane",
+      "a": 90,
+      "w": 50,
+      "len": 620,
+      "x": -55,
+      "y": -150
+     },
+     {
+      "t0": 3.1,
+      "t1": 4.1,
+      "shape": "lane",
+      "a": 90,
+      "w": 50,
+      "len": 620,
+      "x": 55,
+      "y": -150
+     },
+     {
+      "t0": 3.1,
+      "t1": 4.1,
+      "shape": "lane",
+      "a": 90,
+      "w": 50,
+      "len": 620,
+      "x": 165,
+      "y": -150
+     },
+     {
+      "t0": 4.5,
+      "t1": 5.5,
+      "shape": "lane",
+      "a": 90,
+      "w": 50,
+      "len": 620,
+      "x": -110,
+      "y": -150
+     },
+     {
+      "t0": 4.5,
+      "t1": 5.5,
+      "shape": "lane",
+      "a": 90,
+      "w": 50,
+      "len": 620,
+      "x": 0,
+      "y": -150
+     },
+     {
+      "t0": 4.5,
+      "t1": 5.5,
+      "shape": "lane",
+      "a": 90,
+      "w": 50,
+      "len": 620,
+      "x": 110,
+      "y": -150
+     }
+    ],
+    "emit": [
+     {
+      "t": 2.7,
+      "prim": "lane",
+      "ang": 90,
+      "w": 50,
+      "len": 620,
+      "ox": -110,
+      "active": 0.45
+     },
+     {
+      "t": 2.7,
+      "prim": "lane",
+      "ang": 90,
+      "w": 50,
+      "len": 620,
+      "ox": 0,
+      "active": 0.45
+     },
+     {
+      "t": 2.7,
+      "prim": "lane",
+      "ang": 90,
+      "w": 50,
+      "len": 620,
+      "ox": 110,
+      "active": 0.45
+     },
+     {
+      "t": 2.7,
+      "prim": "ring",
+      "n": 40,
+      "speed": 140,
+      "gap": 74,
+      "gapW": 44,
+      "life": 5
+     },
+     {
+      "t": 4.1,
+      "prim": "lane",
+      "ang": 90,
+      "w": 50,
+      "len": 620,
+      "ox": -55,
+      "active": 0.45
+     },
+     {
+      "t": 4.1,
+      "prim": "lane",
+      "ang": 90,
+      "w": 50,
+      "len": 620,
+      "ox": 55,
+      "active": 0.45
+     },
+     {
+      "t": 4.1,
+      "prim": "lane",
+      "ang": 90,
+      "w": 50,
+      "len": 620,
+      "ox": 165,
+      "active": 0.45
+     },
+     {
+      "t": 4.1,
+      "prim": "ring",
+      "n": 40,
+      "speed": 140,
+      "gap": 74,
+      "gapW": 44,
+      "life": 5
+     },
+     {
+      "t": 5.5,
+      "prim": "lane",
+      "ang": 90,
+      "w": 50,
+      "len": 620,
+      "ox": -110,
+      "active": 0.45
+     },
+     {
+      "t": 5.5,
+      "prim": "lane",
+      "ang": 90,
+      "w": 50,
+      "len": 620,
+      "ox": 0,
+      "active": 0.45
+     },
+     {
+      "t": 5.5,
+      "prim": "lane",
+      "ang": 90,
+      "w": 50,
+      "len": 620,
+      "ox": 110,
+      "active": 0.45
+     },
+     {
+      "t": 5.5,
+      "prim": "ring",
+      "n": 40,
+      "speed": 140,
+      "gap": 74,
+      "gapW": 44,
+      "life": 5
+     }
+    ],
+    "window": [
+     6.4,
+     7.6
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": -31,
+     "r": 11,
+     "z": 12
+    },
+    "path": [
+     [
+      0,
+      0,
+      140
+     ],
+     [
+      0.5,
+      56,
+      140
+     ],
+     [
+      1.125,
+      56,
+      140
+     ],
+     [
+      1.75,
+      56,
+      140
+     ],
+     [
+      2.375,
+      56,
+      140
+     ],
+     [
+      3,
+      56,
+      140
+     ],
+     [
+      3.5,
+      112,
+      140
+     ],
+     [
+      3.875,
+      112,
+      140
+     ],
+     [
+      4.375,
+      112,
+      140
+     ],
+     [
+      4.875,
+      56,
+      140
+     ],
+     [
+      5.5,
+      56,
+      140
+     ],
+     [
+      6.125,
+      56,
+      140
+     ],
+     [
+      6.75,
+      56,
+      140
+     ],
+     [
+      7.5,
+      56,
+      140
+     ],
+     [
+      8,
+      0,
+      140
+     ]
+    ]
+   }
+  },
+  {
+   "id": "crn-c1",
+   "title": "CROWN",
+   "slot": "core",
+   "name": "SIEGE PULSE",
+   "spec": {
+    "telegraph": "red ring bands (two per pulse, 40 wide) outlined on the ground, 1.0 s per pulse",
+    "pattern": "3 pulses of 2 annulus blasts (0.35 s): pulse 1 bands 50-90 and 130-170; pulse 2 bands 90-130 and 170-210; pulse 3 bands 70-110 and 150-190",
+    "safe_path": "stand in the clear ring between bands: radius 110, then 150, then 130; each step is 20-40 u radially",
+    "window": "0.5 s after pulse 3: the five petals open and show the jewel",
+    "weak_point": "central jewel under the petals, r 10, high on the hull (shared A/B)",
+    "precision": "hit-box r 10; shots need an upper angle (jewel is 28 u up)",
+    "punish": "DRN sniper (long range, precise); CLR (charge through the open petals)",
+    "fail": "band hit: 30% VIT and knock 100",
+    "rationale": "Evolves \"annular siege blasts\": the blast is a ring, and the gap is a ring too. The player learns to read radius, not direction."
+   },
+   "matrix": {
+    "pattern": "crown-siege-pulse",
+    "trigger": "crown-petal-open"
+   },
+   "sim": {
+    "dur": 6.0,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      6,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.4,
+      "t1": 1.4,
+      "shape": "ring",
+      "r0": 50,
+      "r1": 90
+     },
+     {
+      "t0": 0.4,
+      "t1": 1.4,
+      "shape": "ring",
+      "r0": 130,
+      "r1": 170
+     },
+     {
+      "t0": 1.9,
+      "t1": 3.0,
+      "shape": "ring",
+      "r0": 90,
+      "r1": 130
+     },
+     {
+      "t0": 1.9,
+      "t1": 3.0,
+      "shape": "ring",
+      "r0": 170,
+      "r1": 210
+     },
+     {
+      "t0": 3.4,
+      "t1": 4.4,
+      "shape": "ring",
+      "r0": 70,
+      "r1": 110
+     },
+     {
+      "t0": 3.4,
+      "t1": 4.4,
+      "shape": "ring",
+      "r0": 150,
+      "r1": 190
+     }
+    ],
+    "emit": [
+     {
+      "t": 1.4,
+      "prim": "annulus",
+      "r0": 50,
+      "r1": 90,
+      "active": 0.35
+     },
+     {
+      "t": 1.4,
+      "prim": "annulus",
+      "r0": 130,
+      "r1": 170,
+      "active": 0.35
+     },
+     {
+      "t": 3.0,
+      "prim": "annulus",
+      "r0": 90,
+      "r1": 130,
+      "active": 0.35
+     },
+     {
+      "t": 3.0,
+      "prim": "annulus",
+      "r0": 170,
+      "r1": 210,
+      "active": 0.35
+     },
+     {
+      "t": 4.4,
+      "prim": "annulus",
+      "r0": 70,
+      "r1": 110,
+      "active": 0.35
+     },
+     {
+      "t": 4.4,
+      "prim": "annulus",
+      "r0": 150,
+      "r1": 190,
+      "active": 0.35
+     }
+    ],
+    "window": [
+     4.8,
+     5.3
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": 0,
+     "r": 10,
+     "z": 28
+    },
+    "path": [
+     [
+      0,
+      0,
+      140
+     ],
+     [
+      0.125,
+      0,
+      140
+     ],
+     [
+      0.375,
+      0,
+      112
+     ],
+     [
+      0.875,
+      0,
+      112
+     ],
+     [
+      1.5,
+      0,
+      112
+     ],
+     [
+      1.75,
+      28,
+      112
+     ],
+     [
+      2,
+      56,
+      140
+     ],
+     [
+      2.625,
+      56,
+      140
+     ],
+     [
+      3.25,
+      56,
+      140
+     ],
+     [
+      3.375,
+      42,
+      140
+     ],
+     [
+      3.5,
+      28,
+      126
+     ],
+     [
+      4.125,
+      28,
+      126
+     ],
+     [
+      4.75,
+      28,
+      126
+     ],
+     [
+      4.875,
+      14,
+      126
+     ],
+     [
+      5,
+      0,
+      140
+     ],
+     [
+      5.5,
+      0,
+      140
+     ],
+     [
+      6,
+      0,
+      140
+     ]
+    ]
+   }
+  },
+  {
+   "id": "crn-c2",
+   "title": "CROWN",
+   "slot": "core",
+   "name": "PRONG ARRAY",
+   "spec": {
+    "telegraph": "five red lane lines (18 wide x 300) from the prong tips at 45, 117, 189, 261, 333 deg, 0.9 s",
+    "pattern": "5 spiral arms of rounds, 8 per second each, turning 36 deg/s for 2.2 s at 85 u/s; the arms sweep 79 deg, so no spot stays clear, but a 65 deg wedge between two arms turns with them",
+    "safe_path": "stand in the wedge between two arms and turn with it (36 deg/s, about 90 u/s at radius 140); about 50 deg round, then walk back",
+    "window": "0.5 s as the last arm fires: the petals flare for a second look at the jewel",
+    "weak_point": "central jewel, r 10 (shared A/B)",
+    "precision": "hit-box r 10 for 0.5 s",
+    "punish": "DRN (perimeter placement, orbit with the arms); BMR from the wedge",
+    "fail": "round hit: 8% VIT, stacking",
+    "rationale": "Evolves \"radial emitters\". It is the Crown core move that makes the player move with the boss, not around it."
+   },
+   "matrix": {
+    "pattern": "crown-prong-array",
+    "trigger": "crown-petal-flare"
+   },
+   "sim": {
+    "dur": 7.0,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      7,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.5,
+      "t1": 1.4,
+      "shape": "lane",
+      "a": 45,
+      "w": 18,
+      "len": 300
+     },
+     {
+      "t0": 0.5,
+      "t1": 1.4,
+      "shape": "lane",
+      "a": 117,
+      "w": 18,
+      "len": 300
+     },
+     {
+      "t0": 0.5,
+      "t1": 1.4,
+      "shape": "lane",
+      "a": 189,
+      "w": 18,
+      "len": 300
+     },
+     {
+      "t0": 0.5,
+      "t1": 1.4,
+      "shape": "lane",
+      "a": 261,
+      "w": 18,
+      "len": 300
+     },
+     {
+      "t0": 0.5,
+      "t1": 1.4,
+      "shape": "lane",
+      "a": 333,
+      "w": 18,
+      "len": 300
+     }
+    ],
+    "emit": [
+     {
+      "t": 1.4,
+      "prim": "spiral",
+      "arms": 5,
+      "rate": 8,
+      "dur": 2.2,
+      "turn": 36,
+      "ang": 45,
+      "speed": 85,
+      "life": 5
+     }
+    ],
+    "window": [
+     3.1,
+     3.6
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": 0,
+     "r": 10,
+     "z": 28
+    },
+    "path": [
+     [
+      0,
+      0,
+      140
+     ],
+     [
+      0.75,
+      0,
+      140
+     ],
+     [
+      1.125,
+      0,
+      140
+     ],
+     [
+      1.625,
+      0,
+      140
+     ],
+     [
+      2,
+      0,
+      140
+     ],
+     [
+      2.5,
+      0,
+      140
+     ],
+     [
+      2.875,
+      0,
+      140
+     ],
+     [
+      3.375,
+      0,
+      140
+     ],
+     [
+      3.5,
+      -14,
+      140
+     ],
+     [
+      3.625,
+      -14,
+      140
+     ],
+     [
+      3.875,
+      -42,
+      140
+     ],
+     [
+      4,
+      -56,
+      126
+     ],
+     [
+      4.125,
+      -56,
+      126
+     ],
+     [
+      4.25,
+      -70,
+      112
+     ],
+     [
+      4.375,
+      -70,
+      112
+     ],
+     [
+      4.625,
+      -98,
+      84
+     ],
+     [
+      5.125,
+      -98,
+      84
+     ],
+     [
+      5.75,
+      -98,
+      84
+     ],
+     [
+      6.125,
+      -56,
+      98
+     ],
+     [
+      6.375,
+      -28,
+      126
+     ],
+     [
+      6.5,
+      -14,
+      126
+     ],
+     [
+      6.625,
+      0,
+      140
+     ],
+     [
+      7,
+      0,
+      140
+     ]
+    ]
+   }
+  },
+  {
+   "id": "crn-a-u",
+   "title": "CROWN",
+   "slot": "unique",
+   "version": "A",
+   "name": "CORONA COLLAPSE",
+   "spec": {
+    "telegraph": "a red ring at radius 250 (source), then 0.9 s later a second one, plus a red disc r 80 at the centre; 1.0 s each",
+    "pattern": "ring 1: 36 rounds converge on the boss in 2.4 s with a 60 deg corridor at 90 deg; centre blast r 80 as they arrive. Ring 2 follows with its corridor at 35 deg",
+    "safe_path": "stay at radius 140 in the corridor; cross to the 35 deg corridor (about x +70, y +112) after ring 1 has passed radius 140; hold",
+    "window": "0.5 s after the second centre blast: the jewel is bare",
+    "weak_point": "central jewel, r 10 (shared A/B)",
+    "precision": "hit-box r 10",
+    "punish": "NAM (pull the ring into the centre early); SWP missiles into the empty centre",
+    "fail": "round hit: 8% VIT; centre blast: 30% VIT",
+    "rationale": "Version A is the siege crown: everything closes in on the throne. The player must leave a corridor in time, not hide in it."
+   },
+   "matrix": {
+    "pattern": "crown-corona-collapse",
+    "trigger": "crown-jewel-bare"
+   },
+   "sim": {
+    "dur": 6.4,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      6.4,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.4,
+      "t1": 1.4,
+      "shape": "ring",
+      "r0": 236,
+      "r1": 262
+     },
+     {
+      "t0": 2.0,
+      "t1": 3.0,
+      "shape": "ring",
+      "r0": 236,
+      "r1": 262
+     },
+     {
+      "t0": 2.8,
+      "t1": 3.8,
+      "shape": "circle",
+      "r": 80
+     },
+     {
+      "t0": 4.4,
+      "t1": 5.4,
+      "shape": "circle",
+      "r": 80
+     }
+    ],
+    "emit": [
+     {
+      "t": 1.4,
+      "prim": "converge",
+      "to": "boss",
+      "n": 36,
+      "R": 250,
+      "time": 2.4,
+      "gap": 90,
+      "gapW": 60
+     },
+     {
+      "t": 3.0,
+      "prim": "converge",
+      "to": "boss",
+      "n": 36,
+      "R": 250,
+      "time": 2.4,
+      "gap": 35,
+      "gapW": 60,
+      "rot": 5
+     },
+     {
+      "t": 3.8,
+      "prim": "zone",
+      "x": 0,
+      "y": 0,
+      "r": 80,
+      "active": 0.35
+     },
+     {
+      "t": 5.4,
+      "prim": "zone",
+      "x": 0,
+      "y": 0,
+      "r": 80,
+      "active": 0.35
+     }
+    ],
+    "window": [
+     5.8,
+     6.3
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": 0,
+     "r": 10,
+     "z": 28
+    },
+    "path": [
+     [
+      0,
+      0,
+      140
+     ],
+     [
+      0.625,
+      0,
+      140
+     ],
+     [
+      1.25,
+      0,
+      140
+     ],
+     [
+      1.875,
+      0,
+      140
+     ],
+     [
+      2.5,
+      0,
+      140
+     ],
+     [
+      2.625,
+      14,
+      140
+     ],
+     [
+      3,
+      56,
+      112
+     ],
+     [
+      3.125,
+      56,
+      112
+     ],
+     [
+      3.25,
+      70,
+      112
+     ],
+     [
+      3.875,
+      70,
+      112
+     ],
+     [
+      4.5,
+      70,
+      112
+     ],
+     [
+      5.125,
+      70,
+      112
+     ],
+     [
+      5.75,
+      70,
+      112
+     ],
+     [
+      6,
+      42,
+      112
+     ],
+     [
+      6.4,
+      0,
+      140
+     ]
+    ]
+   }
+  },
+  {
+   "id": "crn-a-x",
+   "title": "CROWN",
+   "slot": "ultimate",
+   "version": "A",
+   "name": "REGALIA EDICT",
+   "spec": {
+    "telegraph": "longest in the kit: one huge red annulus (radius 92 to 440) for 2.6 s; the centre eye (radius under 92) stays dark",
+    "pattern": "one annulus blast 92-440 (0.6 s), then a 28-round ring from the centre (80 u/s, 80 deg clear arc at 90 deg)",
+    "safe_path": "run into the dark eye: radius 140 to radius 70 beside the hull; stay in the 90 deg clear arc for the ring; walk out after",
+    "window": "1.2 s: the jewel is directly overhead and the petals stay open",
+    "window_reason": "Ultimate: highest-reward window. The player stands under the jewel after the blast, so a longer window pays for the risk of entering the Crown.",
+    "weak_point": "central jewel, r 12, 28 u up (shared A/B)",
+    "precision": "hit-box r 12 for 1.2 s",
+    "punish": "CLR charged sector (point blank, shield-breaker); SWP; OVR to stretch the window",
+    "fail": "blast hit: 60% VIT; ring round: 10% VIT",
+    "trigger": "Crown HP 40% (first use). Repeats at HP 15% on D+3",
+    "duration": "6.6 s",
+    "cooldown": "45 s after the move ends",
+    "rationale": "The reverse of every Crown rule: the only safe place is next to the boss. The telegraph shows the eye, so the answer is readable, never a guess."
+   },
+   "matrix": {
+    "pattern": "crown-regalia-edict",
+    "trigger": "crown-jewel-overhead"
+   },
+   "sim": {
+    "dur": 6.6,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      6.6,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.3,
+      "t1": 2.9,
+      "shape": "ring",
+      "r0": 92,
+      "r1": 440
+     }
+    ],
+    "emit": [
+     {
+      "t": 2.9,
+      "prim": "annulus",
+      "r0": 92,
+      "r1": 440,
+      "active": 0.6
+     },
+     {
+      "t": 3.5,
+      "prim": "ring",
+      "n": 28,
+      "speed": 80,
+      "gap": 90,
+      "gapW": 80,
+      "life": 6
+     }
+    ],
+    "window": [
+     3.9,
+     5.1
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": 0,
+     "r": 12,
+     "z": 28
+    },
+    "path": [
+     [
+      0,
+      0,
+      140
+     ],
+     [
+      0.625,
+      0,
+      70
+     ],
+     [
+      1.25,
+      0,
+      70
+     ],
+     [
+      1.875,
+      0,
+      70
+     ],
+     [
+      2.5,
+      0,
+      70
+     ],
+     [
+      3.125,
+      0,
+      70
+     ],
+     [
+      3.75,
+      0,
+      70
+     ],
+     [
+      4.375,
+      0,
+      70
+     ],
+     [
+      5,
+      0,
+      70
+     ],
+     [
+      5.625,
+      0,
+      70
+     ],
+     [
+      5.75,
+      0,
+      84
+     ],
+     [
+      5.875,
+      0,
+      84
+     ],
+     [
+      6.125,
+      0,
+      112
+     ],
+     [
+      6.25,
+      0,
+      112
+     ],
+     [
+      6.6,
+      0,
+      140
+     ]
+    ]
+   }
+  },
+  {
+   "id": "crn-b-u",
+   "title": "CROWN",
+   "slot": "unique",
+   "version": "B",
+   "name": "SATELLITE COURT",
+   "spec": {
+    "telegraph": "a red ring band (60-80) around the hull, 0.7 s; then the parked rounds themselves mark the release lines",
+    "pattern": "ring 1: 12 rounds park on a ring at radius 70 for 1.4 s, then fly outward in 12 straight lines (100 u/s). Ring 2: 12 more park for 1.0 s and release twisted 20 deg",
+    "safe_path": "stay outside radius 90; stand about 12 deg beside a release line (x +28), then slide 14 u across when ring 2 parks",
+    "window": "0.5 s after release 2: the satellites are gone and the petals are open",
+    "weak_point": "central jewel, r 10 (shared A/B)",
+    "precision": "hit-box r 10",
+    "punish": "DRN (its orbit crosses the lines safely); OVR to slow the release",
+    "fail": "round hit: 8% VIT",
+    "rationale": "Version B is the court: the Crown holds rounds in orbit and lets them go in one beat. The pause before release is the readable part."
+   },
+   "matrix": {
+    "pattern": "crown-satellite-court",
+    "trigger": "crown-satellites-gone"
+   },
+   "sim": {
+    "dur": 6.4,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      6.4,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.3,
+      "t1": 1.0,
+      "shape": "ring",
+      "r0": 60,
+      "r1": 80
+     }
+    ],
+    "emit": [
+     {
+      "t": 1.0,
+      "prim": "orbitRelease",
+      "n": 12,
+      "R": 70,
+      "hold": 1.4,
+      "twist": 0,
+      "speed": 100,
+      "life": 5
+     },
+     {
+      "t": 3.2,
+      "prim": "orbitRelease",
+      "n": 12,
+      "R": 70,
+      "hold": 1.0,
+      "twist": 20,
+      "speed": 100,
+      "life": 5
+     }
+    ],
+    "window": [
+     4.8,
+     5.3
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": 0,
+     "r": 10,
+     "z": 28
+    },
+    "path": [
+     [
+      0,
+      0,
+      140
+     ],
+     [
+      0.125,
+      0,
+      140
+     ],
+     [
+      0.25,
+      14,
+      140
+     ],
+     [
+      0.5,
+      14,
+      140
+     ],
+     [
+      0.625,
+      28,
+      140
+     ],
+     [
+      1.125,
+      28,
+      140
+     ],
+     [
+      1.625,
+      28,
+      140
+     ],
+     [
+      2.125,
+      28,
+      140
+     ],
+     [
+      2.625,
+      28,
+      140
+     ],
+     [
+      3.125,
+      28,
+      140
+     ],
+     [
+      3.625,
+      28,
+      140
+     ],
+     [
+      4.125,
+      28,
+      140
+     ],
+     [
+      4.625,
+      28,
+      140
+     ],
+     [
+      4.75,
+      14,
+      140
+     ],
+     [
+      5.125,
+      14,
+      140
+     ],
+     [
+      5.625,
+      14,
+      140
+     ],
+     [
+      5.75,
+      0,
+      140
+     ],
+     [
+      6.4,
+      0,
+      140
+     ]
+    ]
+   }
+  },
+  {
+   "id": "crn-b-x",
+   "title": "CROWN",
+   "slot": "ultimate",
+   "version": "B",
+   "name": "CHOIR OF BEAMS",
+   "spec": {
+    "telegraph": "longest in the kit: 5 red lane lines (22 wide x 320) at 54, 126, 198, 270, 342 deg for 2.6 s; the 72 deg wedges between them are the safe zones",
+    "pattern": "the five prong beams sweep +80 deg in 2.0 s, then -80 deg back in 2.0 s (40 deg/s); 4 rings of 20 rounds (90 u/s) leave with their clear arc set where the safe wedge will be",
+    "safe_path": "stand in the wedge between two beams and turn with it: 40 deg/s, about 100 u/s at radius 145; about 60 deg out to 148 deg, then back",
+    "window": "1.2 s: all five prongs are spent and the petals stay open",
+    "window_reason": "Ultimate: highest-reward window. The prongs recharge during this time, so the jewel stays bare longer.",
+    "weak_point": "central jewel, r 12, 28 u up (shared A/B)",
+    "precision": "hit-box r 12 for 1.2 s",
+    "punish": "DRN (orbits with the wedge); CLR from inside the wedge; BMR",
+    "fail": "beam hit: 45% VIT and knock 140; ring round: 10% VIT",
+    "trigger": "NVN charge full (Consumption charge plus NVN from kills near the Crown). Charge resets to 0",
+    "duration": "8.8 s",
+    "cooldown": "charge refill, about 60 s",
+    "rationale": "Version B uses its stored NVN power on a rotating cathedral of beams. It is a pursuit puzzle: the safe place moves smoothly."
+   },
+   "matrix": {
+    "pattern": "crown-choir-beams",
+    "trigger": "crown-prongs-spent"
+   },
+   "sim": {
+    "dur": 8.8,
+    "boss": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      8.8,
+      0,
+      0
+     ]
+    ],
+    "tele": [
+     {
+      "t0": 0.4,
+      "t1": 3.0,
+      "shape": "lane",
+      "a": 54,
+      "w": 22,
+      "len": 320
+     },
+     {
+      "t0": 0.4,
+      "t1": 3.0,
+      "shape": "lane",
+      "a": 126,
+      "w": 22,
+      "len": 320
+     },
+     {
+      "t0": 0.4,
+      "t1": 3.0,
+      "shape": "lane",
+      "a": 198,
+      "w": 22,
+      "len": 320
+     },
+     {
+      "t0": 0.4,
+      "t1": 3.0,
+      "shape": "lane",
+      "a": 270,
+      "w": 22,
+      "len": 320
+     },
+     {
+      "t0": 0.4,
+      "t1": 3.0,
+      "shape": "lane",
+      "a": 342,
+      "w": 22,
+      "len": 320
+     }
+    ],
+    "emit": [
+     {
+      "t": 3.0,
+      "prim": "sweep",
+      "a0": 54,
+      "a1": 134,
+      "w": 22,
+      "len": 320,
+      "active": 2.0
+     },
+     {
+      "t": 3.0,
+      "prim": "sweep",
+      "a0": 126,
+      "a1": 206,
+      "w": 22,
+      "len": 320,
+      "active": 2.0
+     },
+     {
+      "t": 3.0,
+      "prim": "sweep",
+      "a0": 198,
+      "a1": 278,
+      "w": 22,
+      "len": 320,
+      "active": 2.0
+     },
+     {
+      "t": 3.0,
+      "prim": "sweep",
+      "a0": 270,
+      "a1": 350,
+      "w": 22,
+      "len": 320,
+      "active": 2.0
+     },
+     {
+      "t": 3.0,
+      "prim": "sweep",
+      "a0": 342,
+      "a1": 422,
+      "w": 22,
+      "len": 320,
+      "active": 2.0
+     },
+     {
+      "t": 5.0,
+      "prim": "sweep",
+      "a0": 134,
+      "a1": 54,
+      "w": 22,
+      "len": 320,
+      "active": 2.0
+     },
+     {
+      "t": 5.0,
+      "prim": "sweep",
+      "a0": 206,
+      "a1": 126,
+      "w": 22,
+      "len": 320,
+      "active": 2.0
+     },
+     {
+      "t": 5.0,
+      "prim": "sweep",
+      "a0": 278,
+      "a1": 198,
+      "w": 22,
+      "len": 320,
+      "active": 2.0
+     },
+     {
+      "t": 5.0,
+      "prim": "sweep",
+      "a0": 350,
+      "a1": 270,
+      "w": 22,
+      "len": 320,
+      "active": 2.0
+     },
+     {
+      "t": 5.0,
+      "prim": "sweep",
+      "a0": 422,
+      "a1": 342,
+      "w": 22,
+      "len": 320,
+      "active": 2.0
+     },
+     {
+      "t": 3.6,
+      "prim": "ring",
+      "n": 20,
+      "speed": 90,
+      "gap": 159.3,
+      "gapW": 50,
+      "life": 6
+     },
+     {
+      "t": 4.6,
+      "prim": "ring",
+      "n": 20,
+      "speed": 90,
+      "gap": 119.3,
+      "gapW": 50,
+      "life": 6
+     },
+     {
+      "t": 5.6,
+      "prim": "ring",
+      "n": 20,
+      "speed": 90,
+      "gap": 90,
+      "gapW": 50,
+      "life": 6
+     },
+     {
+      "t": 6.4,
+      "prim": "ring",
+      "n": 20,
+      "speed": 90,
+      "gap": 90,
+      "gapW": 50,
+      "life": 6
+     }
+    ],
+    "window": [
+     7.3,
+     8.5
+    ],
+    "weak": {
+     "dx": 0,
+     "dy": 0,
+     "r": 12,
+     "z": 28
+    },
+    "path": [
+     [
+      0,
+      0,
+      140
+     ],
+     [
+      0.75,
+      0,
+      140
+     ],
+     [
+      1.5,
+      0,
+      140
+     ],
+     [
+      2.25,
+      0,
+      140
+     ],
+     [
+      3,
+      0,
+      140
+     ],
+     [
+      3.375,
+      -42,
+      140
+     ],
+     [
+      3.5,
+      -42,
+      140
+     ],
+     [
+      3.75,
+      -70,
+      112
+     ],
+     [
+      3.875,
+      -70,
+      112
+     ],
+     [
+      4,
+      -84,
+      98
+     ],
+     [
+      4.125,
+      -84,
+      98
+     ],
+     [
+      4.375,
+      -112,
+      70
+     ],
+     [
+      5,
+      -112,
+      70
+     ],
+     [
+      5.625,
+      -112,
+      70
+     ],
+     [
+      6,
+      -70,
+      112
+     ],
+     [
+      6.125,
+      -70,
+      112
+     ],
+     [
+      6.25,
+      -56,
+      112
+     ],
+     [
+      6.5,
+      -56,
+      112
+     ],
+     [
+      6.75,
+      -28,
+      112
+     ],
+     [
+      6.875,
+      -14,
+      126
+     ],
+     [
+      7,
+      -14,
+      126
+     ],
+     [
+      7.125,
+      0,
+      140
+     ],
+     [
+      7.875,
+      0,
+      140
+     ],
+     [
+      8.25,
+      0,
+      140
+     ],
+     [
+      8.8,
+      0,
+      140
+     ]
+    ]
+   }
+  }
+ ],
+ "kits": [
+  {
+   "title": "BREAKER",
+   "version": "A",
+   "slots": {
+    "core": [
+     "brk-c1",
+     "brk-c2"
+    ],
+    "unique": [
+     "brk-a-u"
+    ],
+    "ultimate": [
+     "brk-a-x"
+    ]
+   },
+   "difficultyAddons": {}
+  },
+  {
+   "title": "BREAKER",
+   "version": "B",
+   "slots": {
+    "core": [
+     "brk-c1",
+     "brk-c2"
+    ],
+    "unique": [
+     "brk-b-u"
+    ],
+    "ultimate": [
+     "brk-b-x"
+    ]
+   },
+   "difficultyAddons": {}
+  },
+  {
+   "title": "CROWN",
+   "version": "A",
+   "slots": {
+    "core": [
+     "crn-c1",
+     "crn-c2"
+    ],
+    "unique": [
+     "crn-a-u"
+    ],
+    "ultimate": [
+     "crn-a-x"
+    ]
+   },
+   "difficultyAddons": {}
+  },
+  {
+   "title": "CROWN",
+   "version": "B",
+   "slots": {
+    "core": [
+     "crn-c1",
+     "crn-c2"
+    ],
+    "unique": [
+     "crn-b-u"
+    ],
+    "ultimate": [
+     "crn-b-x"
+    ]
+   },
+   "difficultyAddons": {}
+  }
+ ],
+ "open": [
+  {
+   "q": "Should the Breaker keep its long axis aimed at the player during a lane lock, or turn only between moves?",
+   "options": [
+    "Always aimed (current art; the weak point stays behind the hull)",
+    "Turns only between moves (a flank dodge then stays valid for the whole move)",
+    "Aimed until the lock, then fixed (reads as a committed choice)"
+   ]
+  },
+  {
+   "q": "Which ultimate triggers apply to B versions: NVN charge full only, or HP threshold as a backup if the Consumption charge never refills?",
+   "options": [
+    "NVN charge full only (Version B proposals above)",
+    "NVN charge full, with an HP 25% backup trigger",
+    "HP threshold for A and B, NVN charge only changes the timing"
+   ]
+  },
+  {
+   "q": "How does the Crown jewel get hit from the ground: an upper angle only, or may weapons that hit area (SWP, CLR) reach it at any angle?",
+   "options": [
+    "Any weapon, the jewel sits at a fixed 28 u height",
+    "Direct-fire weapons need line of sight over the petals; area weapons reach it",
+    "Only ranged weapons while the petals are open"
+   ]
+  }
+ ]
+}
