@@ -82,7 +82,6 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 - Deploy = republish the game artifact; only Claude can (`.claude/skills/deploy/SKILL.md`).
 
 ## Current task
-**2026-11-08 (Claude Code):** v59 deployed (artifact version 27): NVN drop on every ordinary kill (D29), start 0 NVN (T51), DRN OVR fix (T50). Tyler answered 41 questions (design.md "[APPROVED — Tyler, Nov 7]" lines; master-plan T50–T53).
-Waiting on Tyler: v59 playtest (T33/T38: D28 HP 1.76, NAM ≈ 150 kills early); D43 per-node feedback on Node Previewer v7 (94 PLACEHOLDER nodes), which blocks T30 (T30a on `cc/t30a-field-data` must be rebuilt on the approved nodes; T30a + T30b deploy together).
-Next ready: T07 (CLAUDE: merge main into `gpt/T07-atlas-mipmaps`, checks + bench pairs, merge if PASS); then WORKER rows T40 (SLC arrival), T42 (CLR), T43 (BMR fan), T44 (SWP counters), T45 (aim controls), one worker at a time.
-Flag: D26f ×1.0 puts the first capstone at ~6 runs vs the D27 target 8–12; settle at the T30a rebuild.
+**2026-11-08 (Claude Code, branch `claude/proposal-book`, not merged, not deployed):** Proposal book built and published: https://claude.ai/artifact/4bsJvhTc4F12sGBtD4ss6K (`previews/proposal-book/`; contract `docs/proposals/style-contract.md`). 30 weapon VFX proposals (BMR SLC SWP NAM DRN CLR OVR DAB), 2 final-weapon options, 4 biome terrain packages, 8 boss kits (24 moves), 3 Indivisible kits (13 moves), Consumption mockups. Independent review: 11/11 rules pass, 0 console errors.
+Rebuild: `python3 previews/proposal-book/build.py`; measure: `measure.py` in the same folder. Nov 7 boss decisions are in design.md §11 + changelog; new open items O-52–O-58.
+Waiting on Tyler: picks per weapon, final-weapon choice, O-52–O-58, the book's OPEN ITEMS table. Earlier queue (v59 playtest T33/T38, D43, T07, WORKER rows T40–T45) unchanged: see `docs/handoff-history.md`.
