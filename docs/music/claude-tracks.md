@@ -232,6 +232,8 @@ Tyler heard a Suno render and asked for that production level. Option B: keep ou
 - Mix: zita_rev1 hall reverb (Faust through DawDreamer) applied circularly so the loop seam keeps its tail; pedalboard high-pass, compression and drive per layer.
 - Audition: hook, answer, arp, pad and kick hold one take per candidate patch, RMS-matched; Tyler pins takes in the Music Studio. Chosen sounds then get the musical takes back (vary, soar, rise, three).
 - Loudness matches r1b (mixcheck: -20.1 dB RMS at peak vs -19.9; peak 0.83). Highs are 1-3 dB brighter (sampled hats and crash).
+- Tyler (Nov 8): PRO1 "sounds like a pixel game vibe; different, not necessarily better". Lesson: Surge factory patches read as retro/chiptune here; prefer recorded instruments (pro_sampler) and keep our own synth voices where they already work.
+- The Long Fall claude-pro1: recorded instruments only. Piano takes orig / grand (VCSL Steinway B, CC0) / felt (same, low-passed at 5.2 kHz); Bed takes orig / strings (VSCO-2 viola + cello sections replace the synth brass pad under the original choir and drone) / strings-high (+ violins on the top note). Each recorded take is RMS-matched to the original take.
 
 ## Why Perihelion works (the gold standard for a loop that repeats)
 1. **A progression with a strong pull home.** A minor: Am F G E (i VI VII V) with the major V (G#): every 8 bars the E chord leans back into A minor, and the loop seam is the same move (the climax ends on E, bar 1 is Am).

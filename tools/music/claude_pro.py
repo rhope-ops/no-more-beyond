@@ -1,6 +1,6 @@
-"""Usage: python3 tools/music/claude_pro.py [--revision claude-pro1] [--only LAYER] [--no-encode]
+"""Usage: python3 tools/music/claude_pro.py SONG [--revision claude-pro1] [--only LAYER] [--no-encode]   (SONG: perihelion, the-long-fall)
 
-Perihelion with real instruments: Surge XT patches, CC0 drum samples, zita reverb and bus dynamics.
+perihelion: Perihelion with real instruments: Surge XT patches, CC0 drum samples, zita reverb and bus dynamics.
 Same notes, structure, rules and gains as claude_tracks.perihelion(); only the sounds and the mix change.
 Audition draft: the hook, answer, arp, pad and kick layers carry one take per candidate sound (pin a take in the
 Music Studio to compare); the other layers keep their musical takes.
@@ -25,7 +25,7 @@ def loopfx(b, fn):
     y = fn(np.concatenate([b, b], axis=-1))
     return y[..., n:2 * n]
 
-def build_song():
+def perihelion_pro():
     song = T.perihelion()
     B = song.beat
     beats = lambda ev: [(song.s(t), m, song.s(d), v) for t, m, d, v in ev]
@@ -218,11 +218,74 @@ def build_song():
         if L['id'] in NEW: L['versions'] = NEW[L['id']]
     return song
 
+def long_fall_pro():
+    """The Long Fall with recorded instruments (no synthesizer): Steinway B grand (VCSL, CC0) for the piano and VSCO-2
+    string sections (CC0) under the original choir and drone. Each changed layer keeps the original as take 'orig'
+    (the base take, so levels stay as approved) and adds the recorded version, RMS-matched to it."""
+    import claude_fusion as F, pro_sampler as PS
+    song = F.long_fall()
+    B = song.beat
+    chs = [dict(beat=k * 12, len=12, root=r, notes=n) for k, (r, n) in enumerate(F.LF_PROG)]
+    orig = {L['id']: L['versions'][0][3] for L in song.layers}
+    _db = lambda x: 20 * np.log10(np.sqrt(np.mean(x.astype(np.float64) ** 2)) + 1e-12)
+    ref = {}
+    def level_of(layer):
+        if layer not in ref: ref[layer] = _db(orig[layer]('base'))
+        return ref[layer]
+    def hall(x, mix, t60, damp=5000, pre=30):
+        return loopfx(x, lambda y: fx.zita(y, mix, t60, damp, pre, 120))
+
+    def v_motif(take):
+        if take == 'orig': return orig['motif']('base')
+        piano = PS.bank('piano')
+        b = song.buf(2)
+        for i, ch in enumerate(chs):
+            for k, (st, m, ln) in enumerate(F.LF_MOTIF[i]):
+                S.place(b, piano.note(m, ln / 4 * B, 2.5) * (0.85 - 0.12 * k), song.s(ch['beat'] + st / 4))
+                S.place(b, piano.note(m - 12, ln / 4 * B, 2.5) * 0.28, song.s(ch['beat'] + st / 4 + 6))  # the faint echo an octave below
+        b = T.finish(song, b, 2)
+        b = fx.bus(b, hp=70, lp=5200 if take == 'felt' else 9000)  # 'felt': darker, like a felt-damped piano
+        b = loopfx(b, lambda y: S.delay(y, B, 1.5, 0.4, 0.22))
+        return rms_to(hall(b, 0.42, 6.0, 5500), level_of('motif'))
+
+    def v_bed(take):
+        if take == 'orig': return orig['bed']('base')
+        vc, va, vn = PS.bank('cellos'), PS.bank('violas'), PS.bank('violins')
+        b = song.buf(2)
+        for i, ch in enumerate(chs):
+            d = ch['len'] * B
+            low = [m - 12 for m in ch['notes']]
+            S.place(b, S.stereo(vc.note(ch['root'] + 12, d, 2.0).mean(0) * 0.9, -0.3), song.s(ch['beat']))
+            for k, m in enumerate(low[:3]):
+                S.place(b, S.stereo(va.note(m, d, 2.0).mean(0) * 0.55, -0.1 + 0.15 * k), song.s(ch['beat']))
+            if take == 'strings-high':
+                S.place(b, S.stereo(vn.note(ch['notes'][-1], d, 2.0).mean(0) * 0.35, 0.35), song.s(ch['beat']))
+        strings = fx.bus(T.finish(song, b, 2), hp=60, lp=7000)
+        # keep the original choir and drone; the strings take the place of the synth brass pad
+        keep = song.buf(2)
+        for i, ch in enumerate(chs):
+            x, _ = F.choir_chord([m - 12 for m in ch['notes'][:3]], ch['len'] * B, 'oo', i, 5, 1.5, 2.0, '', 0.7)
+            S.place(keep, x * 0.8, song.s(ch['beat']))
+            n = song.s(ch['len'])
+            drone = S.lp(S.mono_saw(ch['root'], n / SR + 1.5, seed=i, unison=3, detune=0.2), 140, 0.9) * S.adsr(int(round((n / SR + 1.5) * SR)), 1.2, 1, 1, 1.5, gate=n / SR)
+            S.place(keep, S.stereo(drone * 0.6), song.s(ch['beat']))
+        keep = T.finish(song, keep, 2)
+        mix = rms_to(strings, -20) + rms_to(keep, -22)
+        return rms_to(hall(mix, 0.5, 6.5, 4500, 35), level_of('bed'))
+
+    for L in song.layers:
+        if L['id'] == 'motif': L['versions'] = [('orig', 0, 1, v_motif), ('grand', 0, 1, v_motif), ('felt', 0, 1, v_motif)]
+        if L['id'] == 'bed': L['versions'] = [('orig', 0, 1, v_bed), ('strings', 0, 1, v_bed), ('strings-high', 0, 1, v_bed)]
+    return song
+
+
+SONGS = {'perihelion': perihelion_pro, 'the-long-fall': long_fall_pro}
+
 if __name__ == '__main__':
     import argparse, json
-    a = argparse.ArgumentParser(); a.add_argument('--revision', default='claude-pro1'); a.add_argument('--only'); a.add_argument('--no-encode', action='store_true')
+    a = argparse.ArgumentParser(); a.add_argument('song', choices=sorted(SONGS)); a.add_argument('--revision', default='claude-pro1'); a.add_argument('--only'); a.add_argument('--no-encode', action='store_true')
     a = a.parse_args()
-    song = build_song()
+    song = SONGS[a.song]()
     if a.only:
         for L in song.layers:
             if L['id'] == a.only:
@@ -231,6 +294,10 @@ if __name__ == '__main__':
         sys.exit()
     m = T.build(song, str(T.ROOT / '.venv/claude-music-masters'), not a.no_encode, revision=a.revision)
     m['revision'] = a.revision
-    m['note'] = 'Draft (sound test). Perihelion notes and structure with real instruments: Surge XT patches, CC0 drum samples, zita reverb, bus compression. Hook, answer, arp, pad and kick hold one take per candidate sound.'
+    m['status'] = 'draft'
+    if a.song == 'the-long-fall':
+        m['note'] = 'Draft (sound test). The Long Fall with recorded instruments: Steinway B grand piano (VCSL, CC0) and VSCO-2 string sections (CC0) under the original choir and drone, zita hall reverb. Piano and Bed hold the original (orig) and the recorded takes; pin a take to compare.'
+    else:
+        m['note'] = 'Draft (sound test). Perihelion notes and structure with real instruments: Surge XT patches, CC0 drum samples, zita reverb, bus compression. Hook, answer, arp, pad and kick hold one take per candidate sound.'
     p = T.ROOT / 'data/music' / f'{song.id}.{a.revision}.json'
     p.write_text(json.dumps(m, indent=2) + '\n'); print('wrote', p)
