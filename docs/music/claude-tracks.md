@@ -241,13 +241,13 @@ Brief (Tyler): three in-run tracks, synthwave with a hint of drum and bass like 
 | Track | BPM, key | Progression | What it tries, and why |
 |---|---|---|---|
 | Corona (choir) | 168, B minor | Home Bm G Em F#; Break Gmaj7 D/F# Em9 F# | Roche Limit's Break -> Build -> drop, twice (the part Tyler called perfect). Held high choir and strings with no drums, a snare-roll Build, then the choir theme in long notes over rolling drums. The second Break runs over half-time drums, so the frame is not a copy of Roche Limit. Answer: recorded grand piano, below the hook, only in its gaps. |
-| Ecliptic | 175, G-sharp minor | Home G#m F# E D#; lift Bm A G D# | A lament bass that only falls (the Syzygy lesson) under a hook that falls, then leaps up a sixth. The lift goes a minor third up for three chords and keeps the home V (D#), so it falls straight back home (Roche Limit's lift jarred because it did not). Answer: soft FM pluck an octave under the hook. |
+| Ecliptic | 175, G-sharp minor | Home G#m F# E D#; lift Bm A G D# | A lament bass that only falls (the Syzygy lesson) under a hook that falls, then leaps up a sixth. The lift goes a minor third up for three chords and keeps the home V (D#), so it falls straight back home (Roche Limit's lift jarred because it did not). Answer: soft FM pluck an octave under the hook; it moves up a minor third with the hook in the lift. |
 | Zenith | 160, E-flat minor | Home Ebm Cb Gb Bb; low Ebm Ebm/Db Cb Bb | Each hook cell climbs in a dotted 3-3-4 figure to a held peak, then steps down: energy from rhythm, emotion from the held note. The low sections walk the bass down with no hook; the answer leads there (Perihelion rule 4). Answer: low dark saw. |
 
 **Rules applied** (Why Perihelion works, Why Syzygy works, What Tyler muted):
 - One sound and one job per layer. No heavy layer and no counter-line (Tyler called extra lines "too noisy" twice).
 - Call and response by turns: hook cells 0 and 2 end by step 24; the answer plays steps 24-31 only. Measured: 0 overlapping notes in all three tracks (`claude_pro_runs.overlaps`).
-- Bass: one round low note per chord (Corona, Zenith: `deep`) or per kick (Ecliptic: `analog`). No growl, reese or roll unlocks.
+- Bass: one round low note per chord (Corona, Zenith: `deep`) or per kick (Ecliptic: `analog`); in Build sections (no hook) fusion_track holds one reese note per chord. No growl, reese or roll unlocks by run time.
 - Each loop ends on the major V (F#, D#, Bb), which pulls into bar 1.
 
 **Sounds** (Tyler on Perihelion PRO1: Surge factory patches read as a "pixel game vibe"):
@@ -269,6 +269,8 @@ Brief (Tyler): three in-run tracks, synthwave with a hint of drum and bass like 
 | Perihelion r1b | -23.8 | -20.7 | -19.9 | 0.75 | |
 
 **Loop seam fix (affects later renders of every track).** The lossless masters showed a step at the loop seam of up to 0.62 (39 times the layer's normal largest step) in the hook layer. Cause: `pro_fx.bus` (high-pass, compressor) and `claude_tracks.finish`'s reverb ran once over the loop, so their state started from rest at bar 1. Now `claude_pro.loopbus` runs every loop-level bus circularly, and `finish` runs its effect circularly (two loops, keep the second). After the fix the worst seam step is 2.1 times the layer's normal largest step, and it is a sound that starts on bar 1 (downlifter, OVR pulse). The Perihelion and Long Fall PRO1 renders on main were made before this fix; their next rebuild picks it up.
+
+**Studio size.** With the three tracks the Studio build was 268.9 MiB (artifact limit 256 MiB), so Perihelion PRO1 is off the Studio (Tyler's verdict was in); its draft stays in data/music.
 
 **Studio audition.** Pin a Hook take, then a Pad take, at the same position to compare. Takes are sound candidates, so the musical takes (vary, soar) are not in these drafts; the chosen sound gets them back in the next round.
 

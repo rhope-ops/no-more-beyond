@@ -92,7 +92,7 @@
     {
       "id": "break",
       "label": "Break",
-      "role": "Ghost-snare break in the drops; chopped jungle take from 4:00",
+      "role": "Ghost-snare break in the drops (recorded acoustic snare)",
       "channels": 2,
       "pan": 0.0,
       "gainDb": -9.11,
@@ -232,7 +232,7 @@
     {
       "id": "bass",
       "label": "Bass",
-      "role": "One round low note per chord",
+      "role": "One round low note per chord; a held reese per chord in Build sections (no hook there)",
       "channels": 1,
       "pan": 0.0,
       "gainDb": -6.2,
@@ -487,7 +487,7 @@
         }
       },
       "enabled": true,
-      "peak": 0.7491,
+      "peak": 0.7219,
       "smoothingSeconds": 0.4
     },
     {
@@ -863,10 +863,10 @@
           ]
         },
         "voice": {
-          "file": "voice-0-base-fe93c802edf7.opus",
+          "file": "voice-0-base-859b16120ff7.opus",
           "frames": 504000,
-          "bytes": 170257,
-          "sha256": "fe93c802edf7384d73b189d3713262e11b32a9ecf347aa5b499b24d82d88b975"
+          "bytes": 169480,
+          "sha256": "859b16120ff704db403eff3c052e3b5ef956030eb180f3c4d19d67cce32daa3f"
         },
         "answer": {
           "file": "answer-0-base-6c7f22dffccc.opus",
@@ -984,10 +984,10 @@
           ]
         },
         "voice": {
-          "file": "voice-1-base-b24c7cea1fd0.opus",
+          "file": "voice-1-base-5f17995f2f74.opus",
           "frames": 504000,
-          "bytes": 169473,
-          "sha256": "b24c7cea1fd054479e0afd5c0a627221205d3e1d149f41cde0a87f88c0cc50f3"
+          "bytes": 168353,
+          "sha256": "5f17995f2f74dad05adb0dd344eabdc80be501912c15f5250833d94ab90df87a"
         },
         "answer": {
           "file": "answer-1-base-8bb28edeb03e.opus",
@@ -1125,10 +1125,10 @@
           ]
         },
         "voice": {
-          "file": "voice-2-base-dcea16aa7641.opus",
+          "file": "voice-2-base-0792ccd6b954.opus",
           "frames": 504000,
-          "bytes": 136938,
-          "sha256": "dcea16aa7641f5c95459edfb57e26d3a2ed5424fa3ae9571bf122c82910ad3ad"
+          "bytes": 135926,
+          "sha256": "0792ccd6b95475819a460f509b46fd7403e0e83feedc92024118ed254c1b5476"
         },
         "answer": {
           "file": "answer-2-base-8f272d1ccc0b.opus",
@@ -1266,10 +1266,10 @@
           ]
         },
         "voice": {
-          "file": "voice-3-base-9231e9c873f5.opus",
+          "file": "voice-3-base-7c5bc39a0d82.opus",
           "frames": 504000,
-          "bytes": 19323,
-          "sha256": "9231e9c873f5120bc87f97a960bed15ff258f0b97df60932e58fa553558afaec"
+          "bytes": 17952,
+          "sha256": "7c5bc39a0d8270067355af73d6a2e3f288e1d98b70a4d95347d620ffdbf621d8"
         },
         "answer": {
           "file": "answer-3-base-90ed7457d87c.opus",
@@ -1407,10 +1407,10 @@
           ]
         },
         "voice": {
-          "file": "voice-4-base-91a9152cb4bf.opus",
+          "file": "voice-4-base-74816a821603.opus",
           "frames": 504000,
-          "bytes": 170645,
-          "sha256": "91a9152cb4bf98361dfce8a69d2ff94ef2a61754344c73af847aebe2369eae25"
+          "bytes": 170740,
+          "sha256": "74816a821603850d13006fd984ac1dd657adb2b7d9ea5f2f18c848cbdcf3338c"
         },
         "answer": {
           "file": "answer-4-base-cb489c4f37f3.opus",
@@ -1528,10 +1528,10 @@
           ]
         },
         "voice": {
-          "file": "voice-5-base-28a7be3bee2c.opus",
+          "file": "voice-5-base-2cb46de1a360.opus",
           "frames": 504000,
-          "bytes": 167609,
-          "sha256": "28a7be3bee2c80da62927642f3bbcef615f192aa6ca0c5e4560ea230cc370290"
+          "bytes": 168468,
+          "sha256": "2cb46de1a360fcc5d27f4bef0efa6cd26884f6364c602253c777ae27c25ba810"
         },
         "answer": {
           "file": "answer-5-base-8fb268195146.opus",
@@ -1669,10 +1669,10 @@
           ]
         },
         "voice": {
-          "file": "voice-6-base-c8799cd7d4a9.opus",
+          "file": "voice-6-base-f7d6b1d4a0cb.opus",
           "frames": 504000,
-          "bytes": 137152,
-          "sha256": "c8799cd7d4a9850fdc857cc9dd4be6a52f4863e21f21fea55b886d703b9f5fb2"
+          "bytes": 137934,
+          "sha256": "f7d6b1d4a0cbdfd7701830f3d8e435d9a0dcf0d084c124dce7725ff61884d355"
         },
         "answer": {
           "file": "answer-6-base-7918c4323a89.opus",
@@ -1810,10 +1810,10 @@
           ]
         },
         "voice": {
-          "file": "voice-7-base-27a0182727f0.opus",
+          "file": "voice-7-base-1095ecfb3e3b.opus",
           "frames": 504000,
-          "bytes": 18845,
-          "sha256": "27a0182727f0b337f6cd241c5f5d6c655d19d2ae5008035982703d9c6f3fdf70"
+          "bytes": 18155,
+          "sha256": "1095ecfb3e3b55c8cd42625bbaad12a2d40a45cefd7bbaf29362e204c08d05d1"
         },
         "answer": {
           "file": "answer-7-base-7203d07e31ab.opus",

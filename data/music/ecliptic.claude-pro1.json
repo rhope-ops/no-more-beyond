@@ -92,7 +92,7 @@
     {
       "id": "break",
       "label": "Break",
-      "role": "Ghost-snare break in the drops; chopped jungle take from 4:00",
+      "role": "Ghost-snare break in the drops (recorded acoustic snare)",
       "channels": 2,
       "pan": 0.0,
       "gainDb": -9.04,
@@ -232,7 +232,7 @@
     {
       "id": "bass",
       "label": "Bass",
-      "role": "One round low note per kick",
+      "role": "One round low note per kick; a held reese per chord in Build sections (no hook there)",
       "channels": 1,
       "pan": 0.0,
       "gainDb": -5.9,
@@ -441,7 +441,7 @@
       "role": "Soft FM pluck answers in the hook's gaps, below it",
       "channels": 2,
       "pan": 0.0,
-      "gainDb": -6.66,
+      "gainDb": -6.57,
       "rules": {
         "aggression": [
           [
@@ -815,10 +815,10 @@
           ]
         },
         "answer": {
-          "file": "answer-0-base-c9cea99280f6.opus",
+          "file": "answer-0-base-699db8040897.opus",
           "frames": 483840,
-          "bytes": 143691,
-          "sha256": "c9cea99280f6d55a35188c0ea3e6c1eecced73177d386327c0f57d665c0c7dbe"
+          "bytes": 143752,
+          "sha256": "699db80408978b8c576b3eadd8eace4edef5f3b11f52163df160ab798399ac24"
         },
         "tension": {
           "file": "tension-0-base-ca5e86c4588f.opus",
@@ -957,10 +957,10 @@
           ]
         },
         "answer": {
-          "file": "answer-1-base-9acae2ac7d27.opus",
+          "file": "answer-1-base-9725215bb280.opus",
           "frames": 483840,
-          "bytes": 143713,
-          "sha256": "9acae2ac7d279cb223a58dc793e0b6e0a061beff9fd1fe8d064d41509458bb24"
+          "bytes": 143768,
+          "sha256": "9725215bb2804ea8b663ba637e13539e110ac34c4acc3680a61837173674e8a6"
         },
         "tension": {
           "file": "tension-1-base-31b0fa536ee9.opus",
@@ -1099,10 +1099,10 @@
           ]
         },
         "answer": {
-          "file": "answer-2-base-f3a10c2b4fe7.opus",
+          "file": "answer-2-base-213acf141730.opus",
           "frames": 483840,
-          "bytes": 143697,
-          "sha256": "f3a10c2b4fe7629b902e6bbce0aaa5ed369acd1be9503ec891fa3a4d634c33c4"
+          "bytes": 143756,
+          "sha256": "213acf1417304fee5801b3ac512b441eb5da96833038388925f33fc8e1270278"
         },
         "tension": {
           "file": "tension-2-base-f703ab0c7d6f.opus",
@@ -1241,10 +1241,10 @@
           ]
         },
         "answer": {
-          "file": "answer-3-base-bc26528ddadf.opus",
+          "file": "answer-3-base-8512bf356ae8.opus",
           "frames": 483840,
-          "bytes": 143705,
-          "sha256": "bc26528ddadf20f435210b34868497e7f831d79b8115362f2e46b50aa798aba5"
+          "bytes": 143746,
+          "sha256": "8512bf356ae8af61ad90ac43cd5a265b73c53ea1c468bacae509de9f6256793b"
         },
         "tension": {
           "file": "tension-3-base-25cbe7a293c8.opus",
@@ -1383,10 +1383,10 @@
           ]
         },
         "answer": {
-          "file": "answer-4-base-c5bb5d28c2ac.opus",
+          "file": "answer-4-base-39cbf9fe1ef3.opus",
           "frames": 483840,
-          "bytes": 30439,
-          "sha256": "c5bb5d28c2ac0b992891698f25d699ef3c0a32f35212d45afbbcd83e87492f67"
+          "bytes": 30511,
+          "sha256": "39cbf9fe1ef3d5a3292dce92ee84f7c21d09583ef4be795640be6bda48ffe2e9"
         },
         "tension": {
           "file": "tension-4-base-56f4eb931ffd.opus",
@@ -1505,10 +1505,10 @@
           ]
         },
         "answer": {
-          "file": "answer-5-base-8b6df7e9247a.opus",
+          "file": "answer-5-base-c24fbfe14c2a.opus",
           "frames": 483840,
-          "bytes": 121515,
-          "sha256": "8b6df7e9247a335f00257aa9ff6a51b5f755a3ebf84d1a54f96ca3b9f52194c2"
+          "bytes": 121517,
+          "sha256": "c24fbfe14c2af6163254823c08d8b963a07f1c9e2430649517268a0adb54eb52"
         },
         "tension": {
           "file": "tension-5-base-6ab913f9c296.opus",
@@ -1647,10 +1647,10 @@
           ]
         },
         "answer": {
-          "file": "answer-6-base-e6dbd8b2d10d.opus",
+          "file": "answer-6-base-ce5d2d082a96.opus",
           "frames": 483840,
-          "bytes": 143698,
-          "sha256": "e6dbd8b2d10d52a6d2c0ff85df784b990135023b218c1ce7125f211c44224cb3"
+          "bytes": 146720,
+          "sha256": "ce5d2d082a96a8a1768f373ddd14a76aa78dc8b0a415f6db74faa944e2bc3d15"
         },
         "tension": {
           "file": "tension-6-base-50c602cf8693.opus",
@@ -1789,10 +1789,10 @@
           ]
         },
         "answer": {
-          "file": "answer-7-base-bc26528ddadf.opus",
+          "file": "answer-7-base-b1c06ae454a5.opus",
           "frames": 483840,
-          "bytes": 143705,
-          "sha256": "bc26528ddadf20f435210b34868497e7f831d79b8115362f2e46b50aa798aba5"
+          "bytes": 146368,
+          "sha256": "b1c06ae454a5c2e23be4c4626bcbdadc4e0cdc140458f4271a20695cf1f0c021"
         },
         "tension": {
           "file": "tension-7-base-879707a43503.opus",

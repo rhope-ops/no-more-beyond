@@ -1,10 +1,13 @@
 #!/bin/sh
 # Install the pro music toolchain (Surge XT synthesizer as a Python module, DawDreamer, pedalboard) and the CC0 sample packs.
-# Usage: sh tools/music/setup_pro.sh   (about 10 min on 4 CPUs; needs cmake, ninja, g++)
+# Usage: sh tools/music/setup_pro.sh   (about 10 min on 4 CPUs; on Debian/Ubuntu it installs the build tools with apt)
 set -e
-# JUCE's build helper (juceaide) needs the X11 and ALSA headers even for the Python module (fresh machine, Nov 9).
-if [ ! -f /usr/include/X11/extensions/Xrandr.h ] && command -v apt-get >/dev/null; then
-  apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev libasound2-dev
+# Build tools, plus the X11 and ALSA headers that JUCE's build helper (juceaide) needs even for the Python module
+# (fresh machine, Nov 9). apt skips packages that are already installed.
+if command -v apt-get >/dev/null; then
+  SUDO=; [ "$(id -u)" -ne 0 ] && SUDO=sudo
+  $SUDO apt-get update -qq && DEBIAN_FRONTEND=noninteractive $SUDO apt-get install -y -qq cmake ninja-build g++ git pkg-config \
+    libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev libasound2-dev libfreetype6-dev libfontconfig1-dev
 fi
 pip install --break-system-packages -q dawdreamer pedalboard numba soundfile scipy  # numba, soundfile, scipy: claude_synth and pro_kit import them
 SRC=${SURGE_SRC:-$HOME/surge-src}

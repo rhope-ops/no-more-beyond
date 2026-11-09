@@ -22,8 +22,9 @@ def v(rev, status, manifest, note, label='r1'):
 
 CATALOG = {'tracks': [
     {'id': 'perihelion', 'parts': ['Home', 'Home', 'Lift', 'Lift', 'Tension', 'Climax'], 'title': 'Perihelion', 'group': 'Run tracks', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
-     'versions': [v('claude-r1b', 'in game', 'data/music/perihelion.published.json', 'Approved Nov 2. 150 BPM, A minor with a raised fourth; elite alarm cut per your note.', 'r1b'),
-                  v('claude-pro1', 'draft', 'data/music/perihelion.claude-pro1.json', 'Sound test: the same notes with real instruments (Surge XT synthesizer, recorded CC0 drums, hall reverb, bus compression). Pin a take to pick a sound: Hook classic2/anthem/jupiter/uni/sawoct, Answer vhs/simplepw/pulsii/trancy, Arp nice2/the1980s/vhs/trancy, Pad mks70/sawteeth/pad5/legacy, Kick snappy/deep/synth/x0x. Press ← and → to switch between R1B and PRO1 at the same position.', 'pro1')]},
+     'versions': [v('claude-r1b', 'in game', 'data/music/perihelion.published.json', 'Approved Nov 2. 150 BPM, A minor with a raised fourth; elite alarm cut per your note.', 'r1b')]},
+    # Perihelion PRO1 (Surge sound test): off the Studio Nov 9 for the 256 MiB artifact limit; Tyler's verdict was "pixel game vibe,
+    # not necessarily better". The draft stays in data/music.
     {'id': 'core-collapse', 'parts': ['Home', 'Home', 'Fall', 'Fall', 'Tension', 'Home'], 'title': 'Core Collapse', 'group': 'Run tracks', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],
      'versions': [v('claude-r3', 'draft', 'data/music/core-collapse.claude-r3.json', "Only the Answer layer changed (you muted it in r2): a falling chord-tone figure below the hook on a round low pluck, only in the hook's gaps. Everything else as r2. 160 BPM, E minor.", 'r3')]},
     {'id': 'kaleidoscope', 'parts': ['White', 'Spectrum', 'Spectrum', 'Scatter', 'Burn', 'Spectrum'], 'title': 'Kaleidoscope', 'group': 'Run tracks', 'role': 'run', 'author': 'Claude', 'sectionNames': ['Full loop'],

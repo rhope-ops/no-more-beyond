@@ -83,9 +83,11 @@ def _theme(table, kinds, lift=None):
     return f
 
 
-def _answer(table, skip=()):
+def _answer(table, lift=None):
     def f(kind, c, notes, hooked):
-        return table.get(c, []) if kind not in skip else []
+        if lift and kind == lift[0]:  # moves with the hook in the lift
+            return F.sh(table.get(c, []), lift[1])
+        return table.get(c, [])
     return f
 
 
@@ -93,14 +95,14 @@ SPECS = {
     'corona': dict(
         id='corona', trim=0.8, title='Corona', bpm=168, plan=['break', 'break', 'home', 'home', 'break', 'break', 'home', 'home'], harm=CO_HARM,
         drums=['none', 'build', 'roll', 'dnb', 'half', 'build', 'roll', 'dnb'], theme=_theme(CO_THEME, {'home'}), theme_sections=[2, 3, 6, 7],
-        answer=_answer(CO_ANSWER), voice_sections={0, 1, 4, 5}, low=31, dom={'home': 42, 'break': 42},
+        answer=_answer(CO_ANSWER), answer_in_silence=True, voice_sections={0, 1, 4, 5}, low=31, dom={'home': 42, 'break': 42},
         bass=[('deep', 0)], arp=[('up', [0, 1, 2, 3, 2, 1], 4, 12, 'pluck', 0)], arp_gain=-16,
         hooks=['choir', 'strings', 'brass'], pads=['strings', 'brass'], answer_voice='piano', kick='kick-deep', braam=True,
         syllables=['ah', 'oh', 'ah', 'eh', 'oh', 'oo'], scale_pcs={'home': [11, 1, 2, 4, 6, 7, 9, 10]}),
     'ecliptic': dict(
         id='ecliptic', trim=1.1, title='Ecliptic', bpm=175, plan=['home', 'home', 'home', 'home', 'home', 'home', 'lift', 'home'], harm=EC_HARM,
         drums=['half', 'dnb', 'roll', 'dnb', 'none', 'build', 'roll', 'dnb'], theme=_theme(EC_THEME, {'home'}, ('lift', 3)), theme_sections=[1, 2, 3, 6, 7],
-        answer=_answer(EC_ANSWER), dom={'home': 39, 'lift': 39},
+        answer=_answer(EC_ANSWER, ('lift', 3)), dom={'home': 39, 'lift': 39},
         bass=[('analog', 0)], arp=[('up', [0, 1, 2, 1], 4, 12, 'fm', 0)], arp_gain=-16,
         hooks=['supersaw', 'brass', 'strings'], pads=['brass', 'strings', 'gate'], answer_voice='fm', kick='kick-snappy'),
     'zenith': dict(
@@ -135,7 +137,7 @@ def answer_events(name):
     sp = SPECS[name]
     ev = []
     for sec, kind in enumerate(sp['plan']):
-        if sp['drums'][sec] == 'none' and name != 'corona':
+        if sp['drums'][sec] == 'none' and not sp.get('answer_in_silence'):
             continue
         for c in range(4):
             notes = sp['harm'][kind][c][1]
@@ -159,6 +161,7 @@ def build_song(name):
     sp = dict(SPECS[name])
     hooks, pads, av, kick_key = sp.pop('hooks'), sp.pop('pads'), sp.pop('answer_voice'), sp.pop('kick')
     voice_secs = sp.pop('voice_sections', None)
+    sp.pop('answer_in_silence', None)
     sp.update(lead='brass', chords='brass', heavy=None)
     if voice_secs:
         sp['voice'] = lambda s, c, m, v: None  # placeholder; replaced below
@@ -398,7 +401,8 @@ def build_song(name):
     LABEL = {'lead': ('Hook', 'The one theme; takes = candidate sounds (' + ', '.join(hooks) + '); muffles at low health'),
              'chords': ('Pad', 'Held chords; takes = candidate sounds (' + ', '.join(pads) + ')'),
              'answer': ('Answer', {'piano': 'Recorded grand piano', 'fm': 'Soft FM pluck', 'darksaw': 'Low dark saw'}[av] + ' answers in the hook\'s gaps, below it'),
-             'bass': ('Bass', 'One round low note per ' + ('kick' if sp['bass'][0][0] == 'analog' else 'chord')),
+             'bass': ('Bass', 'One round low note per ' + ('kick' if sp['bass'][0][0] == 'analog' else 'chord') + '; a held reese per chord in Build sections (no hook there)'),
+             'break': ('Break', 'Ghost-snare break in the drops (recorded acoustic snare)'),
              'voice': ('Break voices', 'Held high choir in the Breaks, with a quiet air texture')}
     for L in song.layers:
         if L['id'] in NEW:

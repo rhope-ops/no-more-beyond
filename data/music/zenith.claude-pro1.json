@@ -92,7 +92,7 @@
     {
       "id": "break",
       "label": "Break",
-      "role": "Ghost-snare break in the drops; chopped jungle take from 4:00",
+      "role": "Ghost-snare break in the drops (recorded acoustic snare)",
       "channels": 2,
       "pan": 0.0,
       "gainDb": -9.15,
@@ -232,7 +232,7 @@
     {
       "id": "bass",
       "label": "Bass",
-      "role": "One round low note per chord",
+      "role": "One round low note per chord; a held reese per chord in Build sections (no hook there)",
       "channels": 1,
       "pan": 0.0,
       "gainDb": -6.0,
