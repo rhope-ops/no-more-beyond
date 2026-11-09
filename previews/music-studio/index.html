@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Music Studio · 3 layout proposals</title>
+<link rel="stylesheet" href="common.css">
+<style>
+main{max-width:980px;margin:0 auto;padding:16px;display:grid;gap:16px}
+h1{font-size:var(--t5);text-transform:uppercase;letter-spacing:var(--track)}
+h1 i{color:var(--act);font-style:normal}
+p{margin:0}
+.cards{display:grid;gap:12px}
+@media (min-width:820px){.cards{grid-template-columns:repeat(3,1fr)}}
+.card{padding:16px;display:grid;gap:10px;align-content:start}
+.card h2{font-size:var(--t4)}
+.card ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.card .btn{justify-self:start}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:var(--t2)}
+th,td{padding:10px 12px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-size:var(--t1);text-transform:uppercase;letter-spacing:var(--track);color:var(--muted)}
+td.bad{color:var(--cut)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+</style>
+</head>
+<body>
+<main>
+ <div class="top"><h1>NMB <i>·</i> Music Studio</h1><button class="btn" data-theme-toggle aria-pressed="false" aria-label="Light theme"><span>Dark</span></button></div>
+ <p>Three layout proposals for the Music Studio rebuild. All three share one token set and the ICF Companion rules: 44 px minimum controls, 14 px minimum text (16 px body), contrast 4.5:1 or more, one meaning per colour, light and dark themes. Audio is a mock: Play moves the clock and meters only. The chosen layout gets the real engine and the same feedback database.</p>
+ <div class="cards">
+  <section class="panel card"><h2>A · Tabs</h2><p class="muted">ICF Companion pattern.</p>
+   <ul><li>Phone: 4 screens in a bottom tab bar (Tracks, Mix, State, Versions).</li><li>Play and position stay fixed under the header.</li><li>Layer rows: name, level, S, M; details open in place.</li><li>Desktop: 3 columns, verdicts inline in each row.</li></ul>
+   <a class="btn primary" href="a.html">Open A</a></section>
+  <section class="panel card"><h2>B · Player</h2><p class="muted">Music-app pattern.</p>
+   <ul><li>Phone: the track list is home; a mini player stays at the bottom.</li><li>The track opens as its own page with collapsible sections.</li><li>A layer opens in a bottom sheet with previous/next.</li><li>Desktop: list, track, layer detail side by side.</li></ul>
+   <a class="btn primary" href="b.html">Open B</a></section>
+  <section class="panel card"><h2>C · Review</h2><p class="muted">Built around judging layers.</p>
+   <ul><li>A layer map shows all 15 verdicts at a glance.</li><li>One large review card: hear it (solo, in mix, muted), verdict, takes, note.</li><li>Thumb dock: Play and previous/next layer. Solo follows the layer.</li><li>"Next not judged" jumps to the next open layer.</li></ul>
+   <a class="btn primary" href="c.html">Open C</a></section>
+ </div>
+ <section class="panel"><div class="panel-head"><h2>Measured at 390 px (tools/ui_audit.py, dark and light)</h2></div><div class="tbl">
+  <table>
+   <thead><tr><th>Measure</th><th>Current</th><th>A</th><th>B</th><th>C</th></tr></thead>
+   <tbody>
+    <tr><td>Controls under 44 px</td><td class="bad">211 of 221 (95%)</td><td>0 of 67</td><td>0 of 103</td><td>0 of 69</td></tr>
+    <tr><td>Controls under 24 px (WCAG 2.2 AA floor)</td><td class="bad">82</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td>Text under 12 px</td><td class="bad">204 of 307 (66%)</td><td>0</td><td>0</td><td>0</td></tr>
+    <tr><td>Text under 4.5:1 contrast</td><td class="bad">27 (min 3.83)</td><td>0 (min 4.66)</td><td>0 (min 4.66)</td><td>0 (min 4.66)</td></tr>
+    <tr><td>Page height, main screen</td><td class="bad">4,636 px (5.5 screens)</td><td>1,689 px (2.0)</td><td>1,781 px (2.1)</td><td>1,959 px (2.3)</td></tr>
+    <tr><td>Play visible while scrolling</td><td class="bad">No</td><td>Yes (top)</td><td>Yes (bottom)</td><td>Yes (bottom)</td></tr>
+    <tr><td>Taps to judge Hook from load</td><td>1 + scroll 2,000 px</td><td>Tab already on Mix: 2</td><td>3 (track, Hook, verdict)</td><td>2 (tile, verdict)</td></tr>
+    <tr><td>Part names cut off</td><td class="bad">Yes ("1 H…")</td><td>No</td><td>No</td><td>No</td></tr>
+    <tr><td>Light theme</td><td class="bad">No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+   </tbody>
+  </table></div></section>
+ <p class="muted">Not measured: screen reader output, 200% zoom, real phone touch. Current = the template with 15 layers and 9 library rows injected (its live data is not reachable from the build machine).</p>
+</main>
+<script src="data.js"></script>
+<script src="common.js"></script>
+</body>
+</html>

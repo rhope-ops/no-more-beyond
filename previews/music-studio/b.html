@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Music Studio · Proposal B · Player</title>
+<link rel="stylesheet" href="common.css">
+<style>
+/* Proposal B: the music-app pattern. Phone: the track list is home; a mini player stays at the bottom; the track opens as its
+   own page with collapsible sections; a layer opens in a bottom sheet. Desktop (>= 1024 px): list | track | layer detail. */
+:root{--mini:76px}
+body{padding-bottom:calc(var(--mini) + env(safe-area-inset-bottom,0px))}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px 6px 16px;background:var(--bg);border-bottom:1px solid var(--rule)}
+.top h1{font-size:var(--t3);text-transform:uppercase;letter-spacing:var(--track)}
+.top h1 i{color:var(--act);font-style:normal}
+.top .back{display:none}
+.view-track .top .back{display:inline-flex}
+.grp{padding:16px 16px 6px;font-size:var(--t1);text-transform:uppercase;letter-spacing:var(--track);color:var(--muted)}
+.trk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;min-height:64px;padding:10px 16px;text-align:left;background:transparent;border:0;border-top:1px solid var(--rule);color:var(--ink);font:inherit;cursor:pointer}
+.trk[aria-current=true]{background:var(--act-soft);box-shadow:inset 4px 0 var(--act)}
+.trk b{font-size:var(--t3);grid-column:1}.trk small{grid-column:1;color:var(--muted);font-size:var(--t1)}
+.trk .go{grid-row:1/span 2;grid-column:2;color:var(--muted)}
+.trk .go svg{width:18px;height:18px;fill:currentColor}
+/* mini player */
+.mini{position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(var(--mini) + env(safe-area-inset-bottom,0px));padding:0 12px env(safe-area-inset-bottom,0px);
+ display:grid;grid-template-columns:56px minmax(0,1fr) 44px;gap:12px;align-items:center;background:var(--surface);border-top:1px solid var(--rule)}
+.mini .play{width:56px;height:56px;border-radius:50%;padding:0}
+.mini .open{min-width:0;min-height:56px;display:grid;gap:2px;align-content:center;text-align:left;background:transparent;border:0;color:var(--ink);font:inherit;cursor:pointer;padding:0}
+.mini .open b{font-size:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini .open span{font-size:var(--t1);color:var(--muted)}
+.mini .prog{position:absolute;left:0;right:0;top:-1px;height:3px;background:var(--rule)}
+.mini .prog i{display:block;height:100%;background:var(--act);width:0}
+/* track page */
+#track{padding:12px;display:grid;gap:12px}
+.hero{padding:16px;display:grid;gap:12px}
+.hero h2{font-size:var(--t5);text-transform:uppercase;letter-spacing:var(--track)}
+.hero .vers{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hero .vers .btn{text-transform:none;letter-spacing:0;font-size:var(--t2)}
+.transport{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
+.transport .play{width:64px;height:64px;border-radius:50%;padding:0}
+.transport .play svg{width:26px;height:26px}
+.transport .clock{font-size:var(--t1);color:var(--muted)}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px}
+.parts .btn{justify-content:flex-start;text-transform:none;letter-spacing:0;font-size:var(--t2);padding:0 10px}
+.parts .k{color:var(--muted);font-size:var(--t1)}
+details.panel>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:0 16px;cursor:pointer;font-weight:600;font-size:var(--t3)}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin-right:4px;transition:transform .15s}
+details.panel[open]>summary::after{transform:rotate(-135deg)}
+details.panel>summary .muted{font-weight:500;font-size:var(--t1);margin-left:auto;margin-right:12px}
+.pad{padding:4px 16px 16px;display:grid;gap:12px}
+.layer{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px;align-items:center;padding:6px 12px 6px 0;border-top:1px solid var(--rule)}
+.layer .name{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;min-height:52px;padding:4px 0 4px 16px;text-align:left;background:transparent;border:0;color:var(--ink);font:inherit;cursor:pointer}
+.layer .name b{font-size:var(--t3);grid-column:1/-1;display:flex;align-items:center;gap:8px}
+.layer .name .meter{grid-column:1/-1;max-width:140px}
+.layer.v-keep{box-shadow:inset 4px 0 var(--keep)}.layer.v-change{box-shadow:inset 4px 0 var(--change)}.layer.v-cut{box-shadow:inset 4px 0 var(--cut)}
+.layer[aria-current=true] .name{background:var(--act-soft)}
+.mixbar{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px}
+.ver{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--rule)}
+.ver header{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ver p{margin:0}
+.presets,.toggles{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.presets .btn,.toggles .btn{text-transform:none;letter-spacing:0;font-size:var(--t2)}
+.hint{margin:0;font-size:var(--t1)}
+.ab{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+/* layer sheet */
+dialog.sheet{position:fixed;inset:auto 0 0 0;margin:0;width:100%;max-width:none;max-height:86vh;padding:0;border:0;border-top:1px solid var(--ctl);background:var(--surface);color:var(--ink);
+ border-radius:14px 14px 0 0;box-shadow:var(--shadow);overflow:auto;padding-bottom:env(safe-area-inset-bottom,0px)}
+dialog.sheet::backdrop{background:rgba(0,0,0,.55)}
+.detail{display:grid;gap:14px;padding:12px 16px 20px}
+.detail .dhead{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;gap:6px;align-items:center}
+.detail h3{font-size:var(--t4);text-align:center}
+.detail .role{margin:0;color:var(--muted)}
+.detail .sub{font-size:var(--t1);text-transform:uppercase;letter-spacing:var(--track);color:var(--muted)}
+.takes{display:flex;flex-wrap:wrap;gap:6px}
+.takes .btn{text-transform:none;letter-spacing:0;font-size:var(--t2)}
+.detail .sm{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#side{display:none}
+@media (min-width:1024px){
+ body{padding-bottom:var(--mini)}
+ .layout{display:grid;grid-template-columns:300px minmax(0,1fr) 360px;gap:12px;padding:12px;max-width:1500px;margin:0 auto;align-items:start}
+ #home,#track{display:block!important}
+ #track{padding:0}
+ #track>*+*{margin-top:12px}
+ #side{display:block;position:sticky;top:76px}
+ .top .back{display:none!important}
+ .mini{grid-template-columns:56px 340px minmax(0,1fr)}
+ .detail .close-sheet{display:none}
+ .detail .dhead{grid-template-columns:44px minmax(0,1fr) 44px}
+}
+</style>
+</head>
+<body>
+<div class="proposal"><b>Proposal B · Player</b><span>Mini player and layer sheet. Mock audio.</span><a href="index.html">All proposals</a></div>
+<header class="top"><button class="btn back" id="back" aria-label="Back to tracks">‹ Tracks</button><h1>NMB <i>·</i> Music Studio</h1><button class="btn" data-theme-toggle aria-pressed="false" aria-label="Light theme"><span>Dark</span></button></header>
+<div class="layout">
+ <section id="home" class="panel" aria-labelledby="h-lib"><div class="panel-head"><h2 id="h-lib">Tracks</h2><span class="muted" id="lib-count"></span></div><div id="library"></div></section>
+ <section id="track" aria-label="Track" hidden>
+  <div class="panel hero">
+   <h2 id="t-title"></h2>
+   <div class="vers" id="vers" role="group" aria-label="Version"></div>
+   <div class="transport"><button class="btn primary play" id="play-big" aria-label="Play"></button><div><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Song position"><span class="clock" id="clock"></span></div></div>
+   <div class="parts" id="parts" role="group" aria-label="Jump to part"></div>
+  </div>
+  <details class="panel" open id="d-layers"><summary>Layers<span class="muted" id="judged"></span></summary>
+   <div class="mixbar"><button class="btn" id="clear">Clear solo and mutes</button><button class="btn" id="dl-mix">Download mix</button></div>
+   <div id="layers"></div></details>
+  <details class="panel"><summary>Whole track<span class="muted" id="track-v"></span></summary><div class="pad"><div class="seg" id="track-vd"></div><input class="field" id="track-note" placeholder="Notes on the whole track" aria-label="Notes on the whole track"></div></details>
+  <details class="panel"><summary>Game state</summary><div class="pad" id="state"></div></details>
+  <details class="panel"><summary>Versions and A/B</summary><div class="pad"><div class="ab"><select id="compare" class="field" aria-label="Compare with"></select><button class="btn" id="swap">Swap</button></div><div id="versions"></div></div></details>
+ </section>
+ <aside id="side" class="panel" aria-label="Layer detail"><div class="panel-head"><h2>Layer</h2></div><div id="side-detail"></div></aside>
+</div>
+<div class="mini" aria-label="Now playing"><div class="prog" aria-hidden="true"><i id="mini-prog"></i></div>
+ <button class="btn primary play" id="play" aria-label="Play"></button>
+ <button class="open" id="open-track" aria-label="Open the track"><b id="m-title"></b><span id="m-sub"></span></button>
+ <span></span>
+</div>
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title"><div id="sheet-detail"></div></dialog>
+<script src="data.js"></script>
+<script src="common.js"></script>
+<script>
+const {D,S,$,esc,fmt,track,version,len,ICON}=Studio;
+const VD=['Keep','Change','Cut'],wide=matchMedia('(min-width:1024px)');
+let view='home',cur=D.layers[8].id;
+function show(v){view=v;document.body.classList.toggle('view-track',v==='track');if(!wide.matches){$('home').hidden=v!=='home';$('track').hidden=v!=='track';}else{$('home').hidden=$('track').hidden=false;}scrollTo(0,0);}
+wide.addEventListener('change',()=>{show(view);if(wide.matches&&$('sheet').open)$('sheet').close();renderDetail();});
+const vdButtons=(layer,lg)=>{const v=Studio.verdictOf(layer);return VD.map(x=>`<button class="btn${lg?' lg':''}" data-tone="${x.toLowerCase()}" data-v="${x}" aria-pressed="${v===x}"><span class="dot"></span>${x}</button>`).join('');};
+function renderLibrary(){const g={};D.tracks.forEach((t,i)=>(g[t.group]??=[]).push([t,i]));$('lib-count').textContent=D.tracks.length+' tracks';
+ $('library').innerHTML=Object.entries(g).map(([n,l])=>`<div class="grp">${esc(n)}</div>`+l.map(([t,i])=>{const v=t.versions[t.versions.length-1],c=Studio.notesOn(t,v);
+  return `<button class="trk" data-i="${i}" aria-current="${i===S.track}"><b>${esc(t.title)}</b><small>${esc(v.label)} · ${esc(v.status)}${c?` · ${c} notes`:''}</small><span class="go">${ICON.next}</span></button>`}).join('')).join('');
+ $('library').querySelectorAll('.trk').forEach(b=>b.onclick=()=>{if(+b.dataset.i!==S.track)Studio.pickTrack(+b.dataset.i);show('track');});}
+function renderTrack(){const t=track();$('t-title').textContent=t.title;$('m-title').textContent=t.title;
+ $('vers').innerHTML=t.versions.map((v,i)=>`<button class="btn" data-ver="${i}" aria-pressed="${i===S.ver}">${esc(v.label)}</button>`).join('')+`<span class="tag${version().status==='in game'?' live':''}">${esc(version().status)}</span>`;
+ $('vers').querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>Studio.pickVersion(+b.dataset.ver));
+ $('parts').innerHTML=t.parts.map((p,i)=>`<button class="btn" data-p="${i}" aria-pressed="${i===S.part}"><span class="k">${i+1}</span>${esc(p)}</button>`).join('');
+ $('parts').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>Studio.jumpPart(+b.dataset.p));
+ $('compare').innerHTML='<option value="">Compare with…</option>'+D.tracks.flatMap((x,i)=>x.versions.map((y,j)=>`<option value="${i}:${j}">${esc(x.title)} ${esc(y.label)}</option>`)).join('');
+ $('versions').innerHTML=t.versions.map((y,i)=>`<div class="ver"><header><b>${esc(y.label)}</b><span class="tag${y.status==='in game'?' live':''}">${esc(y.status)}</span>${i===S.ver?'<span class="tag">Loaded</span>':''}</header><p>${esc(y.note)}</p></div>`).join('');
+ renderLayers();renderTrackFb();renderLibrary();renderDetail();}
+function renderLayers(){$('layers').innerHTML=D.layers.map(l=>{const v=Studio.verdictOf(l.id);return `<div class="layer${v?' v-'+v.toLowerCase():''}" id="L-${l.id}" aria-current="${wide.matches&&cur===l.id}">
+ <button class="name" data-a="open" aria-haspopup="dialog"><b>${esc(l.label)}${v?`<span class="tag v-${v.toLowerCase()}">${v}</span>`:''}</b><span class="meter" aria-hidden="true"><i></i></span></button>
+ <button class="btn" data-a="solo" aria-pressed="${S.solo===l.id}" aria-label="Solo ${esc(l.label)}">S</button><button class="btn" data-a="mute" aria-pressed="${S.muted.has(l.id)}" aria-label="Mute ${esc(l.label)}">M</button></div>`}).join('');
+ D.layers.forEach(l=>{const r=$('L-'+l.id);r.querySelector('[data-a=open]').onclick=()=>openLayer(l.id);r.querySelector('[data-a=solo]').onclick=()=>Studio.solo(l.id);r.querySelector('[data-a=mute]').onclick=()=>Studio.mute(l.id);});
+ $('judged').textContent=`${Studio.judged()} of ${D.layers.length} judged`;}
+function detailHTML(id){const i=D.layers.findIndex(l=>l.id===id),l=D.layers[i];return `<div class="detail">
+ <div class="dhead"><button class="btn quiet" data-nav="-1" aria-label="Previous layer">${ICON.prev}</button><h3 id="sheet-title">${esc(l.label)}</h3><button class="btn quiet" data-nav="1" aria-label="Next layer">${ICON.next}</button><button class="btn quiet close-sheet" data-close aria-label="Close">${ICON.close}</button></div>
+ <p class="role">${esc(l.role)} <span class="muted">· ${i+1} of ${D.layers.length}</span></p>
+ <div class="sm"><button class="btn lg" data-a="solo" aria-pressed="${S.solo===id}">Solo</button><button class="btn lg" data-a="mute" aria-pressed="${S.muted.has(id)}">Mute</button></div>
+ <span class="sub">Verdict</span><div class="seg">${vdButtons(id,true)}</div>
+ ${l.takes.length?`<span class="sub">Takes (pick one to hold it)</span><div class="takes">${l.takes.map(k=>`<button class="btn" data-take="${esc(k)}" aria-pressed="${S.pinned[id]===k}">${esc(k)}</button>`).join('')}</div>`:''}
+ <input class="field" data-note placeholder="What to change in this layer" aria-label="Note on ${esc(l.label)}" value="${esc(Studio.noteOf(id))}">
+ <button class="btn" data-a="dl">${ICON.dl}Download layer (WAV)</button></div>`;}
+function wireDetail(box,id){const l=D.layers.find(x=>x.id===id);
+ box.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{const i=D.layers.findIndex(x=>x.id===id);openLayer(D.layers[(i+ +b.dataset.nav+D.layers.length)%D.layers.length].id);});
+ box.querySelector('[data-close]').onclick=()=>$('sheet').close();
+ box.querySelector('[data-a=solo]').onclick=()=>Studio.solo(id);box.querySelector('[data-a=mute]').onclick=()=>Studio.mute(id);
+ box.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>Studio.setVerdict(id,b.dataset.v));
+ box.querySelectorAll('[data-take]').forEach(b=>b.onclick=()=>Studio.pin(id,b.dataset.take));
+ box.querySelector('[data-note]').oninput=e=>Studio.setNote(id,e.target.value);
+ box.querySelector('[data-a=dl]').onclick=()=>Studio.say(`${l.label}: WAV download starts (mock).`);}
+function renderDetail(){const box=wide.matches?$('side-detail'):$('sheet-detail');(wide.matches?$('sheet-detail'):$('side-detail')).innerHTML='';box.innerHTML=detailHTML(cur);wireDetail(box,cur);
+ document.querySelectorAll('.layer').forEach(r=>r.setAttribute('aria-current',String(wide.matches&&r.id==='L-'+cur)));}
+function openLayer(id){cur=id;renderDetail();if(!wide.matches&&!$('sheet').open)$('sheet').showModal();}
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))$('sheet').close();});
+function renderTrackFb(){$('track-vd').innerHTML=vdButtons('');$('track-vd').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>Studio.setVerdict('',b.dataset.v));$('track-note').value=Studio.noteOf('');$('track-v').textContent=Studio.verdictOf('');}
+function tick(){$('clock').textContent=`${fmt(S.pos)} / ${fmt(len())}`;const sc=$('scrub');if(document.activeElement!==sc){sc.value=Math.round(S.pos/len()*1000);Studio.fillRange(sc);}
+ $('mini-prog').style.width=(S.pos/len()*100)+'%';$('m-sub').textContent=`${version().label} · part ${S.part+1} ${track().parts[S.part]} · ${fmt(S.pos)}`;
+ $('parts').querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.p===S.part)));
+ D.layers.forEach((l,i)=>{const m=document.querySelector('#L-'+l.id+' .meter i');if(m)m.style.width=Math.round(Studio.level(l,i)*100)+'%';});}
+function playBtns(){for(const id of ['play','play-big']){$(id).innerHTML=S.playing?ICON.stop:ICON.play;$(id).setAttribute('aria-label',S.playing?'Stop':'Play');}}
+$('play').onclick=$('play-big').onclick=()=>Studio.play();$('scrub').oninput=e=>Studio.seek(e.target.value/1000*len());
+$('open-track').onclick=()=>show('track');$('back').onclick=()=>show('home');
+$('clear').onclick=Studio.clearMix;$('dl-mix').onclick=()=>Studio.say('Mix WAV download starts (mock).');$('track-note').oninput=e=>Studio.setNote('',e.target.value);
+$('swap').onclick=()=>{const v=$('compare').value;if(!v)return Studio.say('Pick a track to compare first.');const [i,j]=v.split(':').map(Number),pos=S.pos;Studio.pickTrack(i);Studio.pickVersion(j);Studio.seek(pos);Studio.say('Swapped at the same position.');};
+$('state').innerHTML=Studio.gameStateHTML();Studio.wireGameState($('state'));
+Studio.on(w=>{if(w==='track')renderTrack();else if(w==='verdict'){renderLayers();renderDetail();renderTrackFb();renderLibrary();}else if(w==='mix'){renderLayers();renderDetail();}else if(w==='play')playBtns();tick();});
+renderTrack();playBtns();show(new URLSearchParams(location.search).get('view')||'home');tick();
+</script>
+</body>
+</html>
