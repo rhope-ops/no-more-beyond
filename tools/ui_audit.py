@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measure phone/desktop readability and touch-target rules on a static HTML page (previews, tools, studio pages).
 
-  python3 tools/ui_audit.py PAGE.html [PAGE2.html ...] [--widths 390,1280] [--themes dark,light] [--shots DIR] [--setup JS]
+  python3 tools/ui_audit.py PAGE.html|URL [...] [--widths 390,1280] [--themes dark,light] [--shots DIR] [--setup JS] [--init JS] [--wait MS]
 
 For each page x width x theme it loads the page in headless Chromium (tools/browser.py launch), sets
 <html data-theme=...> when the page supports themes, and reports:
@@ -13,7 +13,8 @@ For each page x width x theme it loads the page in headless Chromium (tools/brow
               >=24 px or >=18.66 px bold uses 3:1). Backgrounds are alpha-blended up the ancestor chain; background
               images and gradients are ignored, so treat this as a token check, not a full WCAG audit.
   overflowX   page wider than the viewport (horizontal scroll).
---setup runs JS after load (for example to open a panel) before measuring. --shots saves a full-page PNG per run.
+--init runs JS before the page's own scripts (for example a stand-in window.claude db); --setup runs JS after load
+(for example to open a panel); --wait sets the pause before measuring. Pages that fetch data need an http URL. --shots saves a full-page PNG per run.
 Numbers are layout facts at one moment; they do not cover screen readers, focus order or zoom.
 """
 import argparse, json, sys
@@ -57,6 +58,8 @@ def main():
     ap.add_argument('--themes', default='dark,light')
     ap.add_argument('--shots', default='')
     ap.add_argument('--setup', default='')
+    ap.add_argument('--init', default='')
+    ap.add_argument('--wait', type=int, default=250)
     ap.add_argument('--json', action='store_true', help='print one JSON object per run')
     a = ap.parse_args()
     out = Path(a.shots) if a.shots else None
@@ -65,20 +68,22 @@ def main():
     with sync_playwright() as pw:
         b = launch(pw.chromium)
         for page_path in a.pages:
-            url = Path(page_path).resolve().as_uri()
+            url = page_path if page_path.startswith('http') else Path(page_path).resolve().as_uri()
             for w in map(int, a.widths.split(',')):
                 for th in a.themes.split(','):
                     pg = b.new_page(viewport={'width': w, 'height': 844 if w < 700 else 900}, device_scale_factor=1)
                     pg.add_init_script(f"try{{localStorage.setItem('ui-audit-theme','{th}')}}catch(e){{}}")
+                    if a.init:
+                        pg.add_init_script(a.init)
                     pg.goto(url)
                     pg.evaluate(f"document.documentElement.dataset.theme='{th}'")
                     if a.setup:
                         pg.evaluate(a.setup)
-                    pg.wait_for_timeout(250)
+                    pg.wait_for_timeout(a.wait)
                     r = pg.evaluate(MEASURE)
-                    tag = f'{Path(page_path).stem} {w}px {th}'
+                    tag = f'{Path(page_path.split('?')[0]).stem} {w}px {th}'
                     if out:
-                        pg.screenshot(path=str(out / f"{Path(page_path).stem}-{w}-{th}.png"), full_page=True)
+                        pg.screenshot(path=str(out / f"{Path(page_path.split('?')[0]).stem}-{w}-{th}.png"), full_page=True)
                     if a.json:
                         print(json.dumps({'run': tag, **r}))
                     else:
