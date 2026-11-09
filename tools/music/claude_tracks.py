@@ -590,5 +590,5 @@ ORIGINALITY_LINES = {'perihelion': lambda: {
 
 
 def originality_lines():
-    import claude_song, claude_runs, claude_fusion, claude_pro_runs
-    return {**ORIGINALITY_LINES, **claude_song.ORIGINALITY, **claude_runs.ORIGINALITY, **claude_fusion.ORIGINALITY, **claude_pro_runs.ORIGINALITY}
+    import claude_song, claude_runs, claude_fusion
+    return {**ORIGINALITY_LINES, **claude_song.ORIGINALITY, **claude_runs.ORIGINALITY, **claude_fusion.ORIGINALITY}

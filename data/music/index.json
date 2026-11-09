@@ -137,33 +137,6 @@
       "approvedForGameRelease": false
     },
     {
-      "id": "corona",
-      "title": "Corona",
-      "author": "Claude",
-      "role": "run",
-      "draft": "corona.claude-pro1.json",
-      "listeningStatus": "audition",
-      "approvedForGameRelease": false
-    },
-    {
-      "id": "ecliptic",
-      "title": "Ecliptic",
-      "author": "Claude",
-      "role": "run",
-      "draft": "ecliptic.claude-pro1.json",
-      "listeningStatus": "audition",
-      "approvedForGameRelease": false
-    },
-    {
-      "id": "zenith",
-      "title": "Zenith",
-      "author": "Claude",
-      "role": "run",
-      "draft": "zenith.claude-pro1.json",
-      "listeningStatus": "audition",
-      "approvedForGameRelease": false
-    },
-    {
       "id": "no-more-beyond",
       "title": "No More Beyond",
       "author": "Claude",
