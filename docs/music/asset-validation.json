@@ -1,6 +1,6 @@
 {
   "result": "PASS",
-  "verifiedAssets": 2268,
+  "verifiedAssets": 2484,
   "manifests": [
     "barycenter.claude-r2.json",
     "core-collapse.claude-r3.json",
@@ -14,6 +14,7 @@
     "null-grid.claude-r3.json",
     "parallax.claude-r2.json",
     "penumbra.claude-r3.json",
+    "perihelion.claude-pro1.json",
     "perihelion.published.json",
     "quasar.claude-r3.json",
     "roche-limit.claude-r3.json",
@@ -69,8 +70,8 @@
       "bytes": 23909712
     },
     "perihelion": {
-      "assets": 144,
-      "bytes": 25812961
+      "assets": 360,
+      "bytes": 63324873
     },
     "quasar": {
       "assets": 159,

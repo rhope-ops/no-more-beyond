@@ -225,6 +225,14 @@ Kept as is: Magnetar r2, Parallax r2, Barycenter r2 (first drafts deleted). Dele
 - Random or literal noises (radio voices, debris, sonar, clicks, a too-real wave): they read as sound effects, not music.
 - What he praised: Roche Limit's Break (held high choir over Cmaj7-Am-B, no drums) and Build (the same with a snare roll): space before impact.
 
+## Pro sound test (Nov 8, Perihelion claude-pro1)
+Tyler heard a Suno render and asked for that production level. Option B: keep our notes, engine and loop, and swap the sound sources.
+- Synths: Surge XT (GPL-3 program; the audio we render is ours) built as the Python module surgepy (`tools/music/setup_pro.sh`). One Surge instance plays a whole layer, so polyphony and release tails are real. `surge_render.octave_offset` undoes a patch's built-in octave shift so notes play at the written register.
+- Drums: CC0 one-shots in `tools/music/kit/` (sources in `kit/SOURCES.md`).
+- Mix: zita_rev1 hall reverb (Faust through DawDreamer) applied circularly so the loop seam keeps its tail; pedalboard high-pass, compression and drive per layer.
+- Audition: hook, answer, arp, pad and kick hold one take per candidate patch, RMS-matched; Tyler pins takes in the Music Studio. Chosen sounds then get the musical takes back (vary, soar, rise, three).
+- Loudness matches r1b (mixcheck: -20.1 dB RMS at peak vs -19.9; peak 0.83). Highs are 1-3 dB brighter (sampled hats and crash).
+
 ## Why Perihelion works (the gold standard for a loop that repeats)
 1. **A progression with a strong pull home.** A minor: Am F G E (i VI VII V) with the major V (G#): every 8 bars the E chord leans back into A minor, and the loop seam is the same move (the climax ends on E, bar 1 is Am).
 2. **Contrast without new material.** The lift plays the same progression a minor third up (Cm Ab Bb G); the tension section holds an E pedal in half time with a snare roll; the climax returns home. Four moods from one idea.
