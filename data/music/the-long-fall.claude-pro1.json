@@ -1,0 +1,333 @@
+{
+  "schemaVersion": 1,
+  "id": "the-long-fall",
+  "title": "The Long Fall",
+  "revision": "claude-pro1",
+  "parentRevision": null,
+  "status": "draft",
+  "bpm": 70,
+  "bars": 24,
+  "sampleRate": 44100,
+  "frames": 3628800,
+  "assetBase": "../../audio/music/the-long-fall/",
+  "layers": [
+    {
+      "id": "bed",
+      "label": "Bed",
+      "role": "Choir \"oo\", dark pad and a low drone over a bass that only falls",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -5.5,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            3600,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 1,
+          "cards": 1,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.5713
+    },
+    {
+      "id": "motif",
+      "label": "Piano",
+      "role": "Felt piano drifting down through each chord, a faint echo below; the last chord turns back up",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -5.2,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            3600,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 1,
+          "cards": 1,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.97
+    },
+    {
+      "id": "fall",
+      "label": "Endless fall",
+      "role": "A very quiet tone that falls forever (Shepard) and a slow breath far below",
+      "channels": 2,
+      "pan": 0.0,
+      "gainDb": -18.5,
+      "rules": {
+        "aggression": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            1
+          ]
+        ],
+        "progress": [
+          [
+            0,
+            1
+          ],
+          [
+            3600,
+            1
+          ]
+        ],
+        "modes": {
+          "running": 1,
+          "pause": 1,
+          "cards": 1,
+          "chrono": 1,
+          "emergence": 1
+        }
+      },
+      "enabled": true,
+      "peak": 0.5062
+    }
+  ],
+  "sections": [
+    {
+      "id": "s0",
+      "startFrame": 0,
+      "endFrame": 1209600,
+      "assets": {
+        "bed": {
+          "variants": [
+            {
+              "id": "orig",
+              "file": "bed-0-orig-22f267ccba3b.opus",
+              "frames": 1209600,
+              "bytes": 335660,
+              "sha256": "22f267ccba3bd88ced47d056399f28d8364db308c064c298fc80e7968d5c0be6"
+            },
+            {
+              "id": "strings",
+              "file": "bed-0-strings-6012101af9ec.opus",
+              "frames": 1209600,
+              "bytes": 335817,
+              "sha256": "6012101af9ec02a6e2f8d23deaae75d8c68987ae2c1c325a1fdd8b521f6abe3a"
+            },
+            {
+              "id": "strings-high",
+              "file": "bed-0-strings-high-2fdeb748f098.opus",
+              "frames": 1209600,
+              "bytes": 349649,
+              "sha256": "2fdeb748f0988398dddaa0d631b2c95d3e611ed91d87075d9f6d59028a3e50eb"
+            }
+          ]
+        },
+        "motif": {
+          "variants": [
+            {
+              "id": "orig",
+              "file": "motif-0-orig-d14aa7e8002a.opus",
+              "frames": 1209600,
+              "bytes": 432032,
+              "sha256": "d14aa7e8002aa6f38f9f4cbb6d7d0c6a525d398ed9c8d2f6ed8cfd77886949be"
+            },
+            {
+              "id": "grand",
+              "file": "motif-0-grand-4dfbd0c6178d.opus",
+              "frames": 1209600,
+              "bytes": 422027,
+              "sha256": "4dfbd0c6178d72fe6081ae95f6c094cab89eacd2cd4241efc58600e63ff48d5e"
+            },
+            {
+              "id": "felt",
+              "file": "motif-0-felt-cc8b510f4605.opus",
+              "frames": 1209600,
+              "bytes": 421489,
+              "sha256": "cc8b510f4605b271727a8a525e8a5c9da053d56ffb8c41fa12a120844696b6d3"
+            }
+          ]
+        },
+        "fall": {
+          "file": "fall-0-base-589769a4bc00.opus",
+          "frames": 1209600,
+          "bytes": 472667,
+          "sha256": "589769a4bc006ac7dbdf031d094a3ccc23e60fcb78ae56d37c88ffee08768930"
+        }
+      }
+    },
+    {
+      "id": "s1",
+      "startFrame": 1209600,
+      "endFrame": 2419200,
+      "assets": {
+        "bed": {
+          "variants": [
+            {
+              "id": "orig",
+              "file": "bed-1-orig-54ce10f174c5.opus",
+              "frames": 1209600,
+              "bytes": 342477,
+              "sha256": "54ce10f174c56d8fb13dda623497021500a0f0a080251ee07c7ac3106f29c7f3"
+            },
+            {
+              "id": "strings",
+              "file": "bed-1-strings-dfab8571f45a.opus",
+              "frames": 1209600,
+              "bytes": 329333,
+              "sha256": "dfab8571f45a4f130d9544d49f6afbb8e109719ce526ecce90ba4592181e1acb"
+            },
+            {
+              "id": "strings-high",
+              "file": "bed-1-strings-high-bf67f0813ced.opus",
+              "frames": 1209600,
+              "bytes": 341036,
+              "sha256": "bf67f0813ced0b2389f97cff7041b9d5e4b3abe81a9167b85477215fa4034ff0"
+            }
+          ]
+        },
+        "motif": {
+          "variants": [
+            {
+              "id": "orig",
+              "file": "motif-1-orig-61cba4bff386.opus",
+              "frames": 1209600,
+              "bytes": 408995,
+              "sha256": "61cba4bff3865d9c97b360ec37c1be548270a631ad422f75480c17128d3f7878"
+            },
+            {
+              "id": "grand",
+              "file": "motif-1-grand-d2607a5bf0fd.opus",
+              "frames": 1209600,
+              "bytes": 427113,
+              "sha256": "d2607a5bf0fd95dd3400d1b113aadc93866c9516ca53f0a55e0ea84c93069c43"
+            },
+            {
+              "id": "felt",
+              "file": "motif-1-felt-d8f120b34ab3.opus",
+              "frames": 1209600,
+              "bytes": 426345,
+              "sha256": "d8f120b34ab361614acc966d185560baf251df21e03019ce38377d3f519edd08"
+            }
+          ]
+        },
+        "fall": {
+          "file": "fall-1-base-bb634f8fb8ba.opus",
+          "frames": 1209600,
+          "bytes": 466213,
+          "sha256": "bb634f8fb8ba99af93f5b677277413210af51e3f59308b0320bebffffa4f0387"
+        }
+      }
+    },
+    {
+      "id": "s2",
+      "startFrame": 2419200,
+      "endFrame": 3628800,
+      "assets": {
+        "bed": {
+          "variants": [
+            {
+              "id": "orig",
+              "file": "bed-2-orig-c1b036078080.opus",
+              "frames": 1209600,
+              "bytes": 338026,
+              "sha256": "c1b0360780805a61bab89c80709ed5097c7af2bfd21534b858ae4060e6f63a4c"
+            },
+            {
+              "id": "strings",
+              "file": "bed-2-strings-5a64ddff8f90.opus",
+              "frames": 1209600,
+              "bytes": 325240,
+              "sha256": "5a64ddff8f9071e7456e468fc40659df4635da7878a730eda617297e09a477b5"
+            },
+            {
+              "id": "strings-high",
+              "file": "bed-2-strings-high-9cbb79951030.opus",
+              "frames": 1209600,
+              "bytes": 337220,
+              "sha256": "9cbb799510303962e41b3f77a3dbf59ba942c01e33cea25a2f9473f0702aa791"
+            }
+          ]
+        },
+        "motif": {
+          "variants": [
+            {
+              "id": "orig",
+              "file": "motif-2-orig-68925dc6f210.opus",
+              "frames": 1209600,
+              "bytes": 403121,
+              "sha256": "68925dc6f210e5de9d94d08cdc0ee592423001cc1d5366e6f10382dae0704fb3"
+            },
+            {
+              "id": "grand",
+              "file": "motif-2-grand-702b110459a4.opus",
+              "frames": 1209600,
+              "bytes": 421968,
+              "sha256": "702b110459a4c9a237319a977390b67ea25aef36658c3adad6a97150b7ffa85b"
+            },
+            {
+              "id": "felt",
+              "file": "motif-2-felt-cdf000e0b9b5.opus",
+              "frames": 1209600,
+              "bytes": 420724,
+              "sha256": "cdf000e0b9b58897417dfe4633331a8ba6798d0e552aa84a973c03db9e54cb54"
+            }
+          ]
+        },
+        "fall": {
+          "file": "fall-2-base-a36c1efb6b07.opus",
+          "frames": 1209600,
+          "bytes": 462012,
+          "sha256": "a36c1efb6b07f565d834f52ea1146481e5120878bf50febe273fb1ba8ff63975"
+        }
+      }
+    }
+  ],
+  "transition": {
+    "fadeInSeconds": 1.5,
+    "fadeOutSeconds": 2.5,
+    "smoothingSeconds": 0.8,
+    "quantizeBeats": 1,
+    "deadband": 0.05,
+    "holdSeconds": 1.2
+  },
+  "author": "Claude",
+  "note": "Draft (sound test). The Long Fall with recorded instruments: Steinway B grand piano (VCSL, CC0) and VSCO-2 string sections (CC0) under the original choir and drone, zita hall reverb. Piano and Bed hold the original (orig) and the recorded takes; pin a take to compare."
+}

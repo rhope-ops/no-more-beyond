@@ -1,5 +1,5 @@
 #!/bin/sh
-# Install the pro music toolchain (Surge XT synthesizer as a Python module, DawDreamer, pedalboard).
+# Install the pro music toolchain (Surge XT synthesizer as a Python module, DawDreamer, pedalboard) and the CC0 sample packs.
 # Usage: sh tools/music/setup_pro.sh   (about 10 min on 2 CPUs; needs cmake, ninja, g++)
 set -e
 pip install --break-system-packages -q dawdreamer pedalboard
@@ -11,3 +11,12 @@ cmake -B build -G Ninja -DSURGE_BUILD_PYTHON_BINDINGS=ON -DCMAKE_BUILD_TYPE=Rele
 cmake --build build --target surgepy -j "$(nproc)"
 mkdir -p /usr/local/share/surge-xt && cp -r resources/data/* /usr/local/share/surge-xt/
 echo "surgepy built in $SRC/build/src/surge-python (export SURGEPY_PATH to use another path)"
+# Recorded instruments (CC0): Steinway B grand from VCSL, string sections from VSCO-2 CE (sparse: only what claude_pro uses).
+S=${NMB_SAMPLES:-$HOME/nmb-samples}; mkdir -p "$S"; cd "$S"
+fetch() {  # repo dir paths...
+  [ -d "$2/.git" ] || GIT_LFS_SKIP_SMUDGE=1 git clone -q --depth 1 --filter=blob:none --no-checkout "https://github.com/$1" "$2"
+  (cd "$2" && git sparse-checkout init --no-cone && shift 2 && git sparse-checkout set --no-cone "$@" && git checkout -q)
+}
+fetch sgossner/VCSL smp-VCSL '/Chordophones/Zithers/Grand Piano, Steinway B/Sus/*_vl2_*' '/Chordophones/Zithers/Grand Piano, Steinway B/Sus/*_vl3_*' '/LICENSE'
+fetch sgossner/VSCO-2-CE smp-VSCO-2-CE '/Strings/Violin Section/susVib/' '/Strings/Viola Section/susvib/' '/Strings/Cello Section/susvib/' '/LICENSE'
+echo "samples in $S (export NMB_SAMPLES to use another path)"

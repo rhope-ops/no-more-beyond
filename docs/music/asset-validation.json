@@ -1,6 +1,6 @@
 {
   "result": "PASS",
-  "verifiedAssets": 2484,
+  "verifiedAssets": 2502,
   "manifests": [
     "barycenter.claude-r2.json",
     "core-collapse.claude-r3.json",
@@ -19,6 +19,7 @@
     "quasar.claude-r3.json",
     "roche-limit.claude-r3.json",
     "syzygy.claude-r1.json",
+    "the-long-fall.claude-pro1.json",
     "the-long-fall.claude-r1.json",
     "the-long-fall.published.json",
     "tidal-lock.claude-r3.json"
@@ -86,8 +87,8 @@
       "bytes": 29387832
     },
     "the-long-fall": {
-      "assets": 18,
-      "bytes": 7322148
+      "assets": 36,
+      "bytes": 14140420
     },
     "tidal-lock": {
       "assets": 120,

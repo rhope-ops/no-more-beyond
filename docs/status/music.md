@@ -3,4 +3,5 @@
 - The Long Fall is the start-screen and run-end theme (v63). SFX stay in `audio/sfx/`, tuned in the Omniversal Tuner.
 - Guides: `docs/music/claude-tracks.md` (Why Syzygy works, Why Perihelion works, What Tyler muted).
 - Pro sound (option B): `perihelion.claude-pro1` draft on the Studio (Surge XT + CC0 drums + zita reverb; `tools/music/claude_pro.py`, setup `tools/music/setup_pro.sh`). Hook/answer/arp/pad/kick have one take per candidate sound.
-- Waiting on Tyler: Studio notes; PRO1 sound picks per layer. Next: rebuild PRO1 with the picks plus the musical takes (vary, soar, rise, three), then apply the chain to other tracks.
+- Tyler on Perihelion PRO1: "pixel game vibe, not necessarily better" (Surge patches). The Long Fall PRO1 (recorded piano and strings, `claude_pro.py the-long-fall`) is on the Studio.
+- Waiting on Tyler: Studio notes; The Long Fall PRO1 picks (Piano orig/grand/felt, Bed orig/strings/strings-high). Next: rebuild PRO1 with the picks plus the musical takes (vary, soar, rise, three), then apply the chain to other tracks.
