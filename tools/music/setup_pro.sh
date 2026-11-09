@@ -1,13 +1,17 @@
 #!/bin/sh
 # Install the pro music toolchain (Surge XT synthesizer as a Python module, DawDreamer, pedalboard) and the CC0 sample packs.
-# Usage: sh tools/music/setup_pro.sh   (about 10 min on 2 CPUs; needs cmake, ninja, g++)
+# Usage: sh tools/music/setup_pro.sh   (about 10 min on 4 CPUs; needs cmake, ninja, g++)
 set -e
-pip install --break-system-packages -q dawdreamer pedalboard
+# JUCE's build helper (juceaide) needs the X11 and ALSA headers even for the Python module (fresh machine, Nov 9).
+if [ ! -f /usr/include/X11/extensions/Xrandr.h ] && command -v apt-get >/dev/null; then
+  apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev libasound2-dev
+fi
+pip install --break-system-packages -q dawdreamer pedalboard numba soundfile scipy  # numba, soundfile, scipy: claude_synth and pro_kit import them
 SRC=${SURGE_SRC:-$HOME/surge-src}
 [ -d "$SRC/.git" ] || GIT_LFS_SKIP_SMUDGE=1 git clone -q --depth 1 https://github.com/surge-synthesizer/surge "$SRC"
 cd "$SRC"
 git submodule update --init --depth 1 --recursive -j 4
-cmake -B build -G Ninja -DSURGE_BUILD_PYTHON_BINDINGS=ON -DCMAKE_BUILD_TYPE=Release
+cmake -B build -G Ninja -DSURGE_BUILD_PYTHON_BINDINGS=ON -DSURGE_BUILD_TESTRUNNER=OFF -DCMAKE_BUILD_TYPE=Release
 cmake --build build --target surgepy -j "$(nproc)"
 mkdir -p /usr/local/share/surge-xt && cp -r resources/data/* /usr/local/share/surge-xt/
 echo "surgepy built in $SRC/build/src/surge-python (export SURGEPY_PATH to use another path)"

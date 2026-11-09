@@ -123,10 +123,14 @@ def finish(song, b, ch, fx=None):
         m = min(tail.shape[-1], song.loop_n - start)
         out[..., start:start + m] += tail[..., :m]
         b = out
+        if fx:
+            b = fx(b)
     else:
         b = S.wrap(b, song.loop_n)
+        if fx:  # circular: process two loops, keep the second, so the seam keeps the effect's tail (Nov 9)
+            n = b.shape[-1]
+            b = fx(np.concatenate([b, b], axis=-1))[..., n:2 * n]
     if fx:
-        b = fx(b)
         if b.ndim == 2 and ch == 1:
             b = b.mean(axis=0)
     return b.astype(np.float32)
@@ -586,5 +590,5 @@ ORIGINALITY_LINES = {'perihelion': lambda: {
 
 
 def originality_lines():
-    import claude_song, claude_runs, claude_fusion
-    return {**ORIGINALITY_LINES, **claude_song.ORIGINALITY, **claude_runs.ORIGINALITY, **claude_fusion.ORIGINALITY}
+    import claude_song, claude_runs, claude_fusion, claude_pro_runs
+    return {**ORIGINALITY_LINES, **claude_song.ORIGINALITY, **claude_runs.ORIGINALITY, **claude_fusion.ORIGINALITY, **claude_pro_runs.ORIGINALITY}

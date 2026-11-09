@@ -1,4 +1,5 @@
-"""Usage: python3 tools/music/claude_pro.py SONG [--revision claude-pro1] [--only LAYER] [--no-encode]   (SONG: perihelion, the-long-fall)
+"""Usage: python3 tools/music/claude_pro.py SONG [--revision claude-pro1] [--only LAYER] [--no-encode]
+SONG: perihelion, the-long-fall, or one of the new pro run tracks in claude_pro_runs.py (corona, ecliptic, zenith).
 
 perihelion: Perihelion with real instruments: Surge XT patches, CC0 drum samples, zita reverb and bus dynamics.
 Same notes, structure, rules and gains as claude_tracks.perihelion(); only the sounds and the mix change.
@@ -24,6 +25,11 @@ def loopfx(b, fn):
     n = b.shape[-1]
     y = fn(np.concatenate([b, b], axis=-1))
     return y[..., n:2 * n]
+
+def loopbus(b, **kw):
+    """pro_fx.bus on a loop, applied circularly (filter and compressor state carry across the seam; Nov 9 fix:
+    a bus applied once started from rest at bar 1 and left a step of up to 0.6 at the loop seam)."""
+    return loopfx(b, lambda y: fx.bus(y, **kw))
 
 def perihelion_pro():
     song = T.perihelion()
@@ -52,7 +58,7 @@ def perihelion_pro():
         k = kit.get(KICKS[take]).mean(0)
         for x in ks: S.place(b, k, x)
         b = T.finish(song, b, 1)
-        return rms_to(fx.bus(b, hp=28, comp=(-14, 3, 8, 90)))
+        return rms_to(loopbus(b, hp=28, comp=(-14, 3, 8, 90)))
 
     def v_clap(_):
         b = song.buf(2)
@@ -65,7 +71,7 @@ def perihelion_pro():
         for k in range(16):
             S.place(b, roll * (0.2 + 0.8 * (k / 15) ** 1.5), song.s(4 * 32 + 28 + k / 4))
         b = T.finish(song, b, 2)
-        b = fx.bus(b, hp=160, comp=(-16, 3, 3, 120))
+        b = loopbus(b, hp=160, comp=(-16, 3, 3, 120))
         return loopfx(b, lambda x: fx.zita(x, 0.2, 1.3, 6500, 12, 300))
 
     def v_hats(version):
@@ -80,13 +86,13 @@ def perihelion_pro():
                 S.place(b, S.stereo(ch.mean(0) * v, -0.25), song.s(st / 4))
                 if version == 'shuffle' and sub == 3 and st % 8 == 7:
                     S.place(b, S.stereo(ch.mean(0) * 0.22, -0.3), song.s(st / 4 + 0.125))
-        b = fx.bus(T.finish(song, b, 2), hp=450, comp=(-18, 2, 2, 60))
+        b = loopbus(T.finish(song, b, 2), hp=450, comp=(-18, 2, 2, 60))
         return loopfx(b, lambda x: fx.zita(x, 0.1, 0.9, 9000, 8, 2000))
 
     def v_break(version):
         b = song.buf(2)
         sn = kit.get('snare-acoustic').mean(0)
-        gh = fx.bus(sn, lp=4500) * 1.0
+        gh = fx.bus(sn, lp=4500)  # one-shot, not a loop
         ride = kit.get('ride').mean(0)
         pat = T.__dict__.get('BREAKS') or {
             'base': [(4, 1), (7, .35), (10, .5), (12, 1), (14, .3), (20, 1), (23, .4), (26, .55), (28, 1), (30, .35), (31, .25)],
@@ -104,7 +110,7 @@ def perihelion_pro():
             if version == 'fills':
                 for k, t in enumerate(toms):
                     S.place(b, S.stereo(kit.pitched(t, -2 * (k % 2)).mean(0) * 0.8, -0.4 + k * 0.1), song.s(sec * 32 + 28 + k / 2))
-        b = fx.bus(T.finish(song, b, 2), hp=120, comp=(-18, 4, 2, 80), sat=4)
+        b = loopbus(T.finish(song, b, 2), hp=120, comp=(-18, 4, 2, 80), sat=4)
         return loopfx(b, lambda x: fx.zita(x, 0.14, 1.1, 7000, 10, 400))
 
     # ---------------- synths (Surge XT)
@@ -132,13 +138,13 @@ def perihelion_pro():
                     for st, oc in [(0, 0), (3, 0), (6, 12), (10, 0), (11, 7), (14, 0), (16, 0), (19, 12), (22, 0), (26, 10), (27, 12), (30, 0)]:
                         ev.append((base + st / 4, root + oc, 0.45, 1.0))
         x = synth(DRIVE[version], ev, 1)
-        x = fx.bus(x, hp=35, lp=5000, comp=(-18, 4, 5, 70))
+        x = loopbus(x, hp=35, lp=5000, comp=(-18, 4, 5, 70))
         return rms_to(x) * duck_hard
 
     PADS = {'mks70': 'Pads/MKS-70 Warm Pad.fxp', 'sawteeth': 'Pads/Sawteeth.fxp', 'pad5': 'Pads/Pad 5.fxp', 'legacy': 'Pads/Legacy.fxp'}
     def v_pad(take):
         ev = [(sec * 32 + c * 8, m, 7.9, 0.75) for sec in range(6) for c, (_, notes) in enumerate(chords(sec)) for m in notes]
-        x = fx.bus(synth(PADS[take], ev), hp=180, lp=9000)
+        x = loopbus(synth(PADS[take], ev), hp=180, lp=9000)
         x = loopfx(x, lambda y: fx.zita(y, 0.32, 3.4, 5000, 25, 300))
         return rms_to(x) * duck
 
@@ -151,27 +157,27 @@ def perihelion_pro():
                 tones = [m + 12 for m in notes]
                 for st in range(32):
                     ev.append((sec * 32 + c * 8 + st / 4, tones[pat[(sec * 32 + c * 8 + st) % 8] % 4], 0.18, 0.85 if st % 4 == 0 else 0.6))
-        x = fx.bus(synth(PLUCKS[take], ev), hp=300)
+        x = loopbus(synth(PLUCKS[take], ev), hp=300)
         x = loopfx(x, lambda y: fx.zita(S.delay(y, B, 0.75, 0.38, 0.26), 0.18, 2.0, 7000, 15, 500))
         return rms_to(x) * duck
 
     LEADS = {'classic2': 'Leads/Classic Lead 2.fxp', 'anthem': 'Polysynths/Anthemish 3.fxp', 'jupiter': 'Polysynths/Super Jupiter.fxp',
              'uni': 'Polysynths/Uni 1.fxp', 'sawoct': 'Leads/Saw Octaves.fxp'}
     def v_hook(take):
-        x = fx.bus(synth(LEADS[take], T.hook_events('base')), hp=220, comp=(-20, 3, 8, 140))
+        x = loopbus(synth(LEADS[take], T.hook_events('base')), hp=220, comp=(-20, 3, 8, 140))
         x = loopfx(x, lambda y: fx.zita(S.delay(y, B, 0.75, 0.3, 0.2), 0.22, 2.6, 6500, 20, 400))
         return rms_to(x) * duck ** 0.5
 
     ANSWERS = {'vhs': 'Plucks/VHS Soundtrack.fxp', 'simplepw': 'Plucks/Simple PW.fxp', 'pulsii': 'Plucks/Pulsii.fxp', 'trancy': 'Plucks/Trancy.fxp'}
     def v_answer(take):
-        x = fx.bus(synth(ANSWERS[take], T.answer_events('base')), hp=250)
+        x = loopbus(synth(ANSWERS[take], T.answer_events('base')), hp=250)
         x = loopfx(x, lambda y: fx.zita(S.delay(y, B, 0.5, 0.33, 0.24), 0.15, 2.0, 7000, 12, 400)).mean(0)
         return rms_to(x)
 
     def v_heavy(_):
         ev = [(t, m - 12, d, v) for t, m, d, v in T.hook_events('base') if int(t // 32) in (2, 3, 5)]
         x = synth('Leads/Classic Lead 1.fxp', ev)
-        x = fx.bus(x, hp=90, comp=(-18, 4, 5, 100), sat=14) + 0.35 * fx.bus(synth(LEADS['classic2'], [(t, m + 24, d, v) for t, m, d, v in ev]), hp=400)
+        x = loopbus(x, hp=90, comp=(-18, 4, 5, 100), sat=14) + 0.35 * loopbus(synth(LEADS['classic2'], [(t, m + 24, d, v) for t, m, d, v in ev]), hp=400)
         x = loopfx(x, lambda y: fx.zita(y, 0.16, 1.8, 7000, 10, 300))
         return rms_to(x) * duck ** 0.7
 
@@ -184,8 +190,8 @@ def perihelion_pro():
             for c in range(4):
                 five = dom + 24
                 rub += [(sec * 32 + c * 8 + 6.5, five - 1, 0.25, 0.5), (sec * 32 + c * 8 + 6.75, five, 1.0, 0.6)]
-        x = fx.bus(synth('Basses/Bass 1.fxp', ev, 1), hp=50, comp=(-18, 3, 5, 80))
-        y = fx.bus(synth(ANSWERS['vhs'], rub, 1), hp=300) * 0.5
+        x = loopbus(synth('Basses/Bass 1.fxp', ev, 1), hp=50, comp=(-18, 3, 5, 80))
+        y = loopbus(synth(ANSWERS['vhs'], rub, 1), hp=300) * 0.5
         return loopfx(rms_to(x) + rms_to(y, TARGET - 6), lambda z: fx.zita(z, 0.22, 2.0, 3500, 15, 200)).mean(0)
 
     def v_fx(_):
@@ -244,7 +250,7 @@ def long_fall_pro():
                 S.place(b, piano.note(m, ln / 4 * B, 2.5) * (0.85 - 0.12 * k), song.s(ch['beat'] + st / 4))
                 S.place(b, piano.note(m - 12, ln / 4 * B, 2.5) * 0.28, song.s(ch['beat'] + st / 4 + 6))  # the faint echo an octave below
         b = T.finish(song, b, 2)
-        b = fx.bus(b, hp=70, lp=5200 if take == 'felt' else 9000)  # 'felt': darker, like a felt-damped piano
+        b = loopbus(b, hp=70, lp=5200 if take == 'felt' else 9000)  # 'felt': darker, like a felt-damped piano
         b = loopfx(b, lambda y: S.delay(y, B, 1.5, 0.4, 0.22))
         return rms_to(hall(b, 0.42, 6.0, 5500), level_of('motif'))
 
@@ -260,7 +266,7 @@ def long_fall_pro():
                 S.place(b, S.stereo(va.note(m, d, 2.0).mean(0) * 0.55, -0.1 + 0.15 * k), song.s(ch['beat']))
             if take == 'strings-high':
                 S.place(b, S.stereo(vn.note(ch['notes'][-1], d, 2.0).mean(0) * 0.35, 0.35), song.s(ch['beat']))
-        strings = fx.bus(T.finish(song, b, 2), hp=60, lp=7000)
+        strings = loopbus(T.finish(song, b, 2), hp=60, lp=7000)
         # keep the original choir and drone; the strings take the place of the synth brass pad
         keep = song.buf(2)
         for i, ch in enumerate(chs):
@@ -280,6 +286,8 @@ def long_fall_pro():
 
 
 SONGS = {'perihelion': perihelion_pro, 'the-long-fall': long_fall_pro}
+import claude_pro_runs as R
+SONGS.update({k: (lambda k=k: R.build_song(k)) for k in R.SPECS})
 
 if __name__ == '__main__':
     import argparse, json
@@ -295,7 +303,9 @@ if __name__ == '__main__':
     m = T.build(song, str(T.ROOT / '.venv/claude-music-masters'), not a.no_encode, revision=a.revision)
     m['revision'] = a.revision
     m['status'] = 'draft'
-    if a.song == 'the-long-fall':
+    if a.song in R.SPECS:
+        m['note'] = R.NOTES[a.song]
+    elif a.song == 'the-long-fall':
         m['note'] = 'Draft (sound test). The Long Fall with recorded instruments: Steinway B grand piano (VCSL, CC0) and VSCO-2 string sections (CC0) under the original choir and drone, zita hall reverb. Piano and Bed hold the original (orig) and the recorded takes; pin a take to compare.'
     else:
         m['note'] = 'Draft (sound test). Perihelion notes and structure with real instruments: Surge XT patches, CC0 drum samples, zita reverb, bus compression. Hook, answer, arp, pad and kick hold one take per candidate sound.'

@@ -235,6 +235,43 @@ Tyler heard a Suno render and asked for that production level. Option B: keep ou
 - Tyler (Nov 8): PRO1 "sounds like a pixel game vibe; different, not necessarily better". Lesson: Surge factory patches read as retro/chiptune here; prefer recorded instruments (pro_sampler) and keep our own synth voices where they already work.
 - The Long Fall claude-pro1: recorded instruments only. Piano takes orig / grand (VCSL Steinway B, CC0) / felt (same, low-passed at 5.2 kHz); Bed takes orig / strings (VSCO-2 viola + cello sections replace the synth brass pad under the original choir and drone) / strings-high (+ violins on the top note). Each recorded take is RMS-matched to the original take.
 
+## Nov 9: three pro-sound run tracks (claude-pro1 drafts)
+Brief (Tyler): three in-run tracks, synthwave with a hint of drum and bass like the Nov 8 tracks he liked (Syzygy, Quasar r3, Barycenter r2, Roche Limit's Break and Build); at least one with the haunting choir; less is more. Builder: `tools/music/claude_pro_runs.py` (structure, kick grid and game rules from `claude_fusion.fusion_track`; sounds swapped). Render: `python3 tools/music/claude_pro.py corona|ecliptic|zenith`.
+
+| Track | BPM, key | Progression | What it tries, and why |
+|---|---|---|---|
+| Corona (choir) | 168, B minor | Home Bm G Em F#; Break Gmaj7 D/F# Em9 F# | Roche Limit's Break -> Build -> drop, twice (the part Tyler called perfect). Held high choir and strings with no drums, a snare-roll Build, then the choir theme in long notes over rolling drums. The second Break runs over half-time drums, so the frame is not a copy of Roche Limit. Answer: recorded grand piano, below the hook, only in its gaps. |
+| Ecliptic | 175, G-sharp minor | Home G#m F# E D#; lift Bm A G D# | A lament bass that only falls (the Syzygy lesson) under a hook that falls, then leaps up a sixth. The lift goes a minor third up for three chords and keeps the home V (D#), so it falls straight back home (Roche Limit's lift jarred because it did not). Answer: soft FM pluck an octave under the hook. |
+| Zenith | 160, E-flat minor | Home Ebm Cb Gb Bb; low Ebm Ebm/Db Cb Bb | Each hook cell climbs in a dotted 3-3-4 figure to a held peak, then steps down: energy from rhythm, emotion from the held note. The low sections walk the bass down with no hook; the answer leads there (Perihelion rule 4). Answer: low dark saw. |
+
+**Rules applied** (Why Perihelion works, Why Syzygy works, What Tyler muted):
+- One sound and one job per layer. No heavy layer and no counter-line (Tyler called extra lines "too noisy" twice).
+- Call and response by turns: hook cells 0 and 2 end by step 24; the answer plays steps 24-31 only. Measured: 0 overlapping notes in all three tracks (`claude_pro_runs.overlaps`).
+- Bass: one round low note per chord (Corona, Zenith: `deep`) or per kick (Ecliptic: `analog`). No growl, reese or roll unlocks.
+- Each loop ends on the major V (F#, D#, Bb), which pulls into bar 1.
+
+**Sounds** (Tyler on Perihelion PRO1: Surge factory patches read as a "pixel game vibe"):
+- Hook takes (same notes, RMS-matched within 0.1 dB): Corona choir / strings / brass; Ecliptic supersaw / brass / strings; Zenith brass / supersaw / strings. "strings" = recorded VSCO-2 violin section with violas an octave under; choir, supersaw and brass are our own voices from claude_fusion and claude_tracks.
+- Pad takes: strings (recorded cello, viola and violin sections) / brass (our brass pad); Ecliptic adds gate (trance-gated brass, synthwave).
+- Drums: CC0 one-shots (`pro_kit`): one kick per track (deep, snappy, synth), sdb snare + synth clap, x0x snare roll in builds, acoustic ghost snare break, sampled hats and ride, big crash on each drop.
+- Surge XT only as texture: `Pads/Ghost Pad.fxp`, one high note per chord, high-passed at 900 Hz, 14 dB under Corona's Break choir.
+- The Long Fall PRO1 picks are still open, so the default instruments do not follow them yet.
+
+**Originality** (`originality.py perihelion SONG`; FAIL at a shared run of 6): longest shared interval run with Perihelion's lines: Corona theme 2, answer 2; Ecliptic theme 2, answer 2; Zenith theme 3, answer 2. Zenith's first draft shared 4 and then 4 again with Perihelion cells B and C (a climb +3 +4 then -2 -2); Zenith's third cell was rewritten to peak on D-flat. Against every other theme in the repo the longest run is 5 (Ecliptic vs Quasar, Zenith vs Magnetar; Zenith was at 6 vs Magnetar until its second cell ended on E-flat).
+
+**Mix** (`mixcheck.py`, engine master .75):
+
+| Track | Start RMS | Mid RMS | Peak RMS | Peak sample | Cards (bed) |
+|---|---|---|---|---|---|
+| Corona | -23.1 | -20.5 | -20.0 | 0.71 | -27.9 |
+| Ecliptic | -22.8 | -20.3 | -20.0 | 0.83 | -27.6 |
+| Zenith | -22.7 | -20.3 | -20.0 | 0.67 | -27.6 |
+| Perihelion r1b | -23.8 | -20.7 | -19.9 | 0.75 | |
+
+**Loop seam fix (affects later renders of every track).** The lossless masters showed a step at the loop seam of up to 0.62 (39 times the layer's normal largest step) in the hook layer. Cause: `pro_fx.bus` (high-pass, compressor) and `claude_tracks.finish`'s reverb ran once over the loop, so their state started from rest at bar 1. Now `claude_pro.loopbus` runs every loop-level bus circularly, and `finish` runs its effect circularly (two loops, keep the second). After the fix the worst seam step is 2.1 times the layer's normal largest step, and it is a sound that starts on bar 1 (downlifter, OVR pulse). The Perihelion and Long Fall PRO1 renders on main were made before this fix; their next rebuild picks it up.
+
+**Studio audition.** Pin a Hook take, then a Pad take, at the same position to compare. Takes are sound candidates, so the musical takes (vary, soar) are not in these drafts; the chosen sound gets them back in the next round.
+
 ## Why Perihelion works (the gold standard for a loop that repeats)
 1. **A progression with a strong pull home.** A minor: Am F G E (i VI VII V) with the major V (G#): every 8 bars the E chord leans back into A minor, and the loop seam is the same move (the climax ends on E, bar 1 is Am).
 2. **Contrast without new material.** The lift plays the same progression a minor third up (Cm Ab Bb G); the tension section holds an E pedal in half time with a snare roll; the climax returns home. Four moods from one idea.

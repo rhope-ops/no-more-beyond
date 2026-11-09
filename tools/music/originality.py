@@ -2,6 +2,7 @@
 """Originality check: compare our hook/answer lines against a reference melody line, in any key.
 
   python3 tools/music/originality.py REF_MELODY.json SONG [--lines hook,answer]
+  python3 tools/music/originality.py perihelion SONG     (reference = each of Perihelion's five lines; worst result shown)
 
 REF_MELODY.json = {"events": [[sixteenth_index, midi], ...]} extracted from a reference recording (kept out of the
 repo; the reference audio is never committed). Checks, per 2-bar window (32 sixteenths):
@@ -88,13 +89,16 @@ def main():
     a.add_argument('song')
     a.add_argument('--lines', default='')
     a = a.parse_args()
-    ref = [tuple(e) for e in json.load(open(a.ref))['events']]
     import claude_tracks as T
+    if a.ref == 'perihelion':
+        refs = [[(int(round(b * 4)), int(m)) for b, m, *_ in v] for v in T.ORIGINALITY_LINES['perihelion']().values()]
+    else:
+        refs = [[tuple(e) for e in json.load(open(a.ref))['events']]]
     lines = T.originality_lines()[a.song]()
     fail = False
     for name in (a.lines.split(',') if a.lines else lines):
         ev = [(int(round(b * 4)), int(m)) for b, m, *_ in lines[name]]
-        rows = compare(ev, ref)
+        ref, rows = max(((r, compare(ev, r)) for r in refs), key=lambda p: max(x['run'] for x in p[1]))
         dens = int(np.median([r['notes'] for r in rows]))
         (r50, r95), (h50, h95) = baseline(ref, dens)
         mr, mh, mb = max(r['run'] for r in rows), max(r['rhythm'] for r in rows), max(r['both'] for r in rows)
