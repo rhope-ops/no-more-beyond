@@ -1,5 +1,5 @@
 """Usage: python3 tools/music/claude_pro.py SONG [--revision claude-pro1] [--only LAYER] [--no-encode]
-SONG: perihelion, the-long-fall, or one of the new pro run tracks in claude_pro_runs.py (corona, ecliptic, zenith).
+SONG: perihelion, the-long-fall. Use only when Tyler explicitly asks for the pro tools (CLAUDE.md "Music").
 
 perihelion: Perihelion with real instruments: Surge XT patches, CC0 drum samples, zita reverb and bus dynamics.
 Same notes, structure, rules and gains as claude_tracks.perihelion(); only the sounds and the mix change.
@@ -286,8 +286,6 @@ def long_fall_pro():
 
 
 SONGS = {'perihelion': perihelion_pro, 'the-long-fall': long_fall_pro}
-import claude_pro_runs as R
-SONGS.update({k: (lambda k=k: R.build_song(k)) for k in R.SPECS})
 
 if __name__ == '__main__':
     import argparse, json
@@ -303,9 +301,7 @@ if __name__ == '__main__':
     m = T.build(song, str(T.ROOT / '.venv/claude-music-masters'), not a.no_encode, revision=a.revision)
     m['revision'] = a.revision
     m['status'] = 'draft'
-    if a.song in R.SPECS:
-        m['note'] = R.NOTES[a.song]
-    elif a.song == 'the-long-fall':
+    if a.song == 'the-long-fall':
         m['note'] = 'Draft (sound test). The Long Fall with recorded instruments: Steinway B grand piano (VCSL, CC0) and VSCO-2 string sections (CC0) under the original choir and drone, zita hall reverb. Piano and Bed hold the original (orig) and the recorded takes; pin a take to compare.'
     else:
         m['note'] = 'Draft (sound test). Perihelion notes and structure with real instruments: Surge XT patches, CC0 drum samples, zita reverb, bus compression. Hook, answer, arp, pad and kick hold one take per candidate sound.'

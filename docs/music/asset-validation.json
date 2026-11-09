@@ -1,11 +1,9 @@
 {
   "result": "PASS",
-  "verifiedAssets": 2942,
+  "verifiedAssets": 2502,
   "manifests": [
     "barycenter.claude-r2.json",
     "core-collapse.claude-r3.json",
-    "corona.claude-pro1.json",
-    "ecliptic.claude-pro1.json",
     "ergosphere.claude-r1.json",
     "heliopause.claude-r2.json",
     "indivisible.claude-r3.json",
@@ -24,8 +22,7 @@
     "the-long-fall.claude-pro1.json",
     "the-long-fall.claude-r1.json",
     "the-long-fall.published.json",
-    "tidal-lock.claude-r3.json",
-    "zenith.claude-pro1.json"
+    "tidal-lock.claude-r3.json"
   ],
   "method": "SHA-256, exact byte count, complete decode; exact frames for FLAC, within 3 ms (engine tolerance) for Opus",
   "tracks": {
@@ -36,14 +33,6 @@
     "core-collapse": {
       "assets": 144,
       "bytes": 25076059
-    },
-    "corona": {
-      "assets": 148,
-      "bytes": 20876123
-    },
-    "ecliptic": {
-      "assets": 150,
-      "bytes": 21136431
     },
     "ergosphere": {
       "assets": 182,
@@ -104,10 +93,6 @@
     "tidal-lock": {
       "assets": 120,
       "bytes": 25767079
-    },
-    "zenith": {
-      "assets": 142,
-      "bytes": 22444317
     }
   }
 }
