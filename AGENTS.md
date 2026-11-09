@@ -66,6 +66,7 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 | node_field.py | Builds `node-field.html` from `previews/node-previewer.html`; `--check` fails if stale. Run before each deploy |
 | sky_check.py | Node Previewer backdrop: red-hue band vs `GAME.palette.danger`, arena luminance/contrast, bake and per-frame ms, seed digest, screenshots (3 sizes + busy) |
 | screens.py | Screenshots of the start screen and sub-screens, or a preview with `--preview` |
+| ui_audit.py | Phone/desktop readability on a page (file or http URL): controls under 44/24 px, text under 12/16 px, text contrast under 4.5:1, horizontal overflow; `--widths`, `--themes`, `--init JS`, `--setup JS`, `--wait MS`, `--shots DIR` |
 | build_tuner.py | Build the Omniversal Tuner page + publish folder (`.venv/omni`, live game copy); `--check` stale, `--test` drives it headless |
 | game_docs.py | Map each GAME value to its catalog.js comment and the Tuner's hand-written description (`previews/tuner/game-docs/`); `--missing` lists undocumented values |
 | sync_tuner.py | Write approved Tuner values (GAME, SFX_DEF, CSS, menu text) into the source; node read-back; `--dry-run`, `--writeback` |
