@@ -27,7 +27,7 @@ main{padding:12px;display:grid;gap:12px}
  padding-bottom:env(safe-area-inset-bottom,0px);background:var(--surface);border-top:1px solid var(--rule)}
 .tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;color:var(--muted);font:600 var(--t1)/1 var(--f);text-transform:uppercase;letter-spacing:var(--track);cursor:pointer;border-top:3px solid transparent}
 .tabbar button[aria-selected=true]{color:var(--ink);border-top-color:var(--act);background:var(--act-soft)}
-.tabbar .count{font-size:var(--t1);color:var(--act)}
+.tabbar .count{font-size:var(--t1);color:inherit}
 /* library */
 .grp{padding:14px 16px 6px;font-size:var(--t1);text-transform:uppercase;letter-spacing:var(--track);color:var(--muted)}
 .trk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;min-height:60px;padding:8px 16px;text-align:left;
@@ -44,7 +44,7 @@ main{padding:12px;display:grid;gap:12px}
 .ab{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
 .ab label{grid-column:1/-1;font-size:var(--t1);text-transform:uppercase;letter-spacing:var(--track);color:var(--muted)}
 .row-actions{display:flex;flex-wrap:wrap;gap:8px}
-.layer{border-top:1px solid var(--rule)}
+.layer{border-top:1px solid var(--rule);scroll-margin-top:var(--hdr,150px)}
 .layer.v-keep{box-shadow:inset 4px 0 var(--keep)}.layer.v-change{box-shadow:inset 4px 0 var(--change)}.layer.v-cut{box-shadow:inset 4px 0 var(--cut)}
 .lhead{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px 44px;gap:6px;align-items:center;padding:8px 12px 8px 16px}
 .lname{min-width:0}
@@ -57,6 +57,11 @@ main{padding:12px;display:grid;gap:12px}
 .takes .btn{text-transform:none;letter-spacing:0;font-size:var(--t2)}
 .sub{font-size:var(--t1);text-transform:uppercase;letter-spacing:var(--track);color:var(--muted)}
 .inline-vd{display:none}
+.review{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.vbar{height:8px;border-radius:4px;background:var(--rule);overflow:hidden;display:flex}
+.vbar i{height:100%}
+.lnav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}
+.lnav .btn{text-transform:none;letter-spacing:0;font-size:var(--t2);padding:0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chev{transition:transform .15s}.layer[data-open=true] .chev{transform:rotate(90deg)}
 /* versions */
 .ver{display:grid;gap:8px;padding:12px 16px;border-top:1px solid var(--rule)}
@@ -102,6 +107,7 @@ main{padding:12px;display:grid;gap:12px}
     <div class="ab"><label for="compare">A/B compare</label><select id="compare" class="field"></select><button id="swap" class="btn">Swap</button></div>
    </div></div>
   <div class="panel"><div class="panel-head"><h2>Layers <span id="judged"></span></h2><div class="row-actions"><button id="clear" class="btn quiet">Clear S/M</button></div></div>
+   <div class="review"><div class="vbar" id="vbar" aria-hidden="true"></div><button id="next-un" class="btn">Next not judged</button></div>
    <div id="layers"></div>
    <div class="pad" style="border-top:1px solid var(--rule)"><span class="sub">Whole track</span><div class="seg" id="track-vd"></div><input class="field" id="track-note" placeholder="Notes on the whole track" aria-label="Notes on the whole track"><button id="dl-mix" class="btn">Download mix (WAV)</button></div>
   </div>
@@ -149,17 +155,29 @@ function renderLayers(){
    <div class="seg">${vdButtons(l.id)}</div>
    ${l.takes.length?`<span class="sub">Takes (pick one to hold it)</span><div class="takes">${l.takes.map(k=>`<button class="btn" data-take="${esc(k)}" aria-pressed="${S.pinned[l.id]===k}">${esc(k)}</button>`).join('')}</div>`:''}
    <input class="field" data-note placeholder="What to change in this layer" aria-label="Note on ${esc(l.label)}" value="${esc(Studio.noteOf(l.id))}">
-   <button class="btn" data-a="dl">${ICON.dl}Download layer (WAV)</button></div></div>`}).join('');
+   <div class="lnav"><button class="btn" data-go="-1" aria-label="Previous layer: ${esc(D.layers[(i+D.layers.length-1)%D.layers.length].label)}">‹ ${esc(D.layers[(i+D.layers.length-1)%D.layers.length].label)}</button><button class="btn" data-a="dl" aria-label="Download ${esc(l.label)} as WAV">${ICON.dl}WAV</button><button class="btn" data-go="1" aria-label="Next layer: ${esc(D.layers[(i+1)%D.layers.length].label)}">${esc(D.layers[(i+1)%D.layers.length].label)} ›</button></div></div></div>`}).join('');
  D.layers.forEach(l=>{const row=$('L-'+l.id);
   row.querySelector('[data-a=solo]').onclick=()=>Studio.solo(l.id);row.querySelector('[data-a=mute]').onclick=()=>Studio.mute(l.id);
-  row.querySelector('[data-a=open]').onclick=e=>{const o=row.dataset.open!=='true';row.dataset.open=o;e.currentTarget.setAttribute('aria-expanded',o);$('B-'+l.id).hidden=!o;};
+  row.querySelector('[data-a=open]').onclick=()=>openRow(l.id,row.dataset.open!=='true');
+  row.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goLayer(l.id,+b.dataset.go));
   row.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{Studio.setVerdict(l.id,b.dataset.v);});
   row.querySelectorAll('[data-take]').forEach(b=>b.onclick=()=>Studio.pin(l.id,b.dataset.take));
   row.querySelector('[data-note]').oninput=e=>Studio.setNote(l.id,e.target.value);
   row.querySelector('[data-a=dl]').onclick=()=>Studio.say(`${l.label}: WAV download starts (mock).`);});
  updateJudged();}
 function renderTrackFb(){$('track-vd').innerHTML=vdButtons('');$('track-vd').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>Studio.setVerdict('',b.dataset.v));$('track-note').value=Studio.noteOf('');}
-function updateJudged(){const n=Studio.judged();$('judged').textContent=`· ${n} of ${D.layers.length} judged`;$('tab-judged').textContent=n?`${n}/${D.layers.length}`:'';}
+// review aids from proposal C: open one layer at a time; Solo follows the layer when you move with Previous/Next
+function openRow(id,open,focus){const row=$('L-'+id);row.dataset.open=open;row.querySelector('[data-a=open]').setAttribute('aria-expanded',open);$('B-'+id).hidden=!open;
+ if(open&&focus){row.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});row.querySelector('[data-a=open]').focus({preventScroll:true});}}
+// moving closes every open row; Solo moves to the new layer when it was on one of them
+function goLayer(from,step,toId){const i=D.layers.findIndex(l=>l.id===from),to=toId||D.layers[(i+step+D.layers.length)%D.layers.length].id;
+ const open=D.layers.filter(l=>$('L-'+l.id).dataset.open==='true').map(l=>l.id);open.forEach(id=>openRow(id,false));
+ openRow(to,true,true);if(S.solo&&S.solo!==to&&(open.includes(S.solo)||S.solo===from))Studio.solo(to);}
+$('next-un').onclick=()=>{const open=D.layers.find(l=>$('L-'+l.id).dataset.open==='true'),start=open?D.layers.indexOf(open):-1;
+ for(let k=1;k<=D.layers.length;k++){const l=D.layers[(start+k)%D.layers.length];if(!Studio.verdictOf(l.id)){if(open)goLayer(open.id,0,l.id);else openRow(l.id,true,true);return;}}
+ Studio.say('Every layer is judged.');};
+function updateJudged(){const n=Studio.judged(),c={keep:0,change:0,cut:0};D.layers.forEach(l=>{const v=Studio.verdictOf(l.id);if(v)c[v.toLowerCase()]++;});
+ $('vbar').innerHTML=Object.entries(c).map(([k,v])=>`<i style="width:${v/D.layers.length*100}%;background:var(--${k})"></i>`).join('');$('judged').textContent=`· ${n} of ${D.layers.length} judged`;$('tab-judged').textContent=n?`${n}/${D.layers.length}`:'';}
 function refreshVerdicts(){D.layers.forEach(l=>{const row=$('L-'+l.id),v=Studio.verdictOf(l.id);row.className='layer'+(v?' v-'+v.toLowerCase():'');
   row.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));const m=row.querySelector('.meta');m.querySelector('.tag')?.remove();if(v)m.insertAdjacentHTML('afterbegin',`<span class="tag v-${v.toLowerCase()}">${v}</span>`);});
  $('track-vd').querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===Studio.verdictOf(''))));updateJudged();renderLibrary();}
@@ -173,7 +191,9 @@ $('swap').onclick=()=>{const v=$('compare').value;if(!v)return Studio.say('Pick 
 $('track-note').oninput=e=>Studio.setNote('',e.target.value);
 $('state').innerHTML=Studio.gameStateHTML();Studio.wireGameState($('state'));
 Studio.on(w=>{if(w==='track')renderTrack();else if(w==='verdict')refreshVerdicts();else if(w==='mix')D.layers.forEach(l=>{const r=$('L-'+l.id);r.querySelector('[data-a=solo]').setAttribute('aria-pressed',String(S.solo===l.id));r.querySelector('[data-a=mute]').setAttribute('aria-pressed',String(S.muted.has(l.id)));r.querySelectorAll('[data-take]').forEach(b=>b.setAttribute('aria-pressed',String(S.pinned[l.id]===b.dataset.take)));});else if(w==='play')playBtn();tick();});
-renderTrack();playBtn();tick();layout();
+// sticky header height, so a row scrolled into view lands below it (ICF: measured --header-height)
+const hdr=()=>document.documentElement.style.setProperty('--hdr',document.querySelector('header.top').offsetHeight+8+'px');addEventListener('resize',hdr);
+renderTrack();playBtn();tick();layout();hdr();
 </script>
 </body>
 </html>
