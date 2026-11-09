@@ -81,9 +81,9 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 | music/mixlive.py | In-game music vs SFX loudness, idle and while BMR fires; target music about +2 dB over effects |
 | music/mixcheck.py | Offline music-manifest loudness and spectrum per game state |
 | music/claude_tracks.py / claude_runs.py / claude_song.py / claude_fusion.py / claude_synth.py / claude_sfx.py | Claude's offline music and SFX synthesis (tracks, run tracks + start theme, shared layers, Nov 8 drum-and-bass x synthwave batch, toolkit, SFX samples) |
-| music/claude_pro.py / surge_render.py / pro_fx.py / pro_kit.py / pro_sampler.py / setup_pro.sh | Pro sound renders (`claude_pro.py SONG`): Surge XT patches (surgepy), recorded CC0 instruments (pro_sampler: Steinway B grand, VSCO-2 string sections), CC0 drums (tools/music/kit/, SOURCES.md), zita reverb and bus compression; setup_pro.sh builds surgepy and fetches the sample packs once per machine (~10 min) |
+| music/claude_pro.py / claude_pro_runs.py / surge_render.py / pro_fx.py / pro_kit.py / pro_sampler.py / setup_pro.sh | Pro sound renders (`claude_pro.py SONG`; run tracks Corona, Ecliptic, Zenith in claude_pro_runs.py): Surge XT patches (surgepy), recorded CC0 instruments (pro_sampler: Steinway B grand, VSCO-2 string sections), CC0 drums (tools/music/kit/, SOURCES.md), zita reverb and bus compression; setup_pro.sh builds surgepy and fetches the sample packs once per machine (~10 min) |
 | music/compress_assets.py / audit_assets.py / preflight.py | FLAC → Opus + manifests; verify the runtime pack; one-command music handoff check |
-| music/build_desk.py / serve.py / originality.py | Build the Music Studio previewer (formerly Music Desk); local server with ES-module MIME types; melody originality check |
+| music/build_desk.py / serve.py / originality.py | Build the Music Studio previewer (formerly Music Desk); local server with ES-module MIME types; melody originality check (`originality.py perihelion SONG` uses Perihelion's five lines as the reference) |
 
 ## Environment limits
 - Pushing tags and editing GitHub releases is blocked; Tyler does those.
