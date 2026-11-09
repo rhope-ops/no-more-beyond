@@ -17,7 +17,7 @@ Edit with small find-and-replace after a pull, like any doc.
 - BMR (Block Materiel Rifle) is the player-facing name everywhere. Internal id stays `BLK`. Don't rename internals.
 - Red is reserved for enemy projectiles, telegraphs and danger. Enemy bodies get only small red details. Ground must never blend with enemies.
 - The approved NAM redesign (pull/siphon/explosion) is APPROVED, not BUILT; legacy capture/mass cards need review through card sync.
-- Music sound sources: the native synth tools (claude_synth/claude_fusion) beat the downloaded pro tools twice (Perihelion PRO1 Nov 8, Corona/Ecliptic/Zenith Nov 9, deleted). Use pro tools only when Tyler explicitly asks (CLAUDE.md "Music").
+- Music sound sources: two pro-tool tests did not beat the native synth tools (claude_synth/claude_fusion): Perihelion PRO1 Nov 8 "not necessarily better", Corona/Ecliptic/Zenith Nov 9 "sound worse" (deleted). Use pro tools only when Tyler explicitly asks (CLAUDE.md "Music").
 - LVL 60 at 15:00 is the progression target. Auto-play reached ~LVL 26 on v44; don't retune card power before he sets O-33 margins.
 
 ## Incidents and the rules they produced

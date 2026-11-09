@@ -47,7 +47,7 @@ Card Editor: inside the Omniversal Tuner (Cards section; db `cards` there; old h
 - Tyler-set invariants that code must keep (details in design.md): Interdict is boss-only at baseline and extends to elite tiers on higher difficulties; artillery warnings are distinctly red, and red is reserved for danger; runs start at LVL 1 with BMR + SLC (DSH replaces SLC only on a player's very first run) and the first weapon draft needs an earned level-up; NAM requires NVN and is never automated; SWP aiming shows min/max radius outlines with a fixed centre (design.md §6 "Active targeting").
 
 ## Music
-- Unless Tyler explicitly asks, do not use the downloaded synthesizers or music tools (Surge XT / surgepy, `pro_sampler` sample banks, `pro_kit`, `pro_fx`, DawDreamer, pedalboard, `tools/music/claude_pro.py`, `setup_pro.sh`). Compose and render with the native tools (`claude_synth`, `claude_fusion`, `claude_tracks`, `claude_song`, `claude_runs`). Tyler, Nov 9: the pro-tool tracks sounded worse than the native renders (`docs/music/claude-tracks.md` "Nov 9").
+- Unless Tyler explicitly asks, do not use the downloaded synthesizers or music tools (Surge XT / surgepy / `surge_render.py`, `pro_sampler` sample banks, `pro_kit`, `pro_fx`, DawDreamer, pedalboard, `tools/music/claude_pro.py`, `setup_pro.sh`). Compose and render with the native tools (`claude_synth`, `claude_fusion`, `claude_tracks`, `claude_song`, `claude_runs`). Tyler, Nov 9: the pro-tool tracks sounded worse than the native renders (`docs/music/claude-tracks.md` "Nov 9").
 
 ## Code conventions
 - Static site, no build step; `index.html` defines load order.

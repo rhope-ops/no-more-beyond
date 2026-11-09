@@ -239,7 +239,7 @@ Tyler heard a Suno render and asked for that production level. Option B: keep ou
 ## Nov 9: three pro-sound run tracks, deleted
 Corona, Ecliptic and Zenith (claude-pro1) were composed on Syzygy/Roche Limit rules and rendered with the pro tools: recorded VSCO-2 strings and Steinway piano (pro_sampler), CC0 drum one-shots (pro_kit), pedalboard/zita buses (pro_fx), a Surge XT texture. Tyler (Nov 9): "overall, these new tracks sound worse. delete them." All three were deleted (code, manifests, audio, Studio).
 
-**Rule (Tyler, Nov 9):** unless Tyler explicitly asks, do not use the downloaded synthesizers or music tools (Surge XT / surgepy, pro_sampler sample banks, pro_kit, pro_fx, DawDreamer, pedalboard, `claude_pro.py`, `setup_pro.sh`). Compose and render with the native tools (`claude_synth`, `claude_fusion`, `claude_tracks`, `claude_song`, `claude_runs`). Two pro tests in a row (Perihelion PRO1, these three) sounded worse than the native renders.
+**Rule (Tyler, Nov 9):** unless Tyler explicitly asks, do not use the downloaded synthesizers or music tools (Surge XT / surgepy, pro_sampler sample banks, pro_kit, pro_fx, DawDreamer, pedalboard, `claude_pro.py`, `setup_pro.sh`). Compose and render with the native tools (`claude_synth`, `claude_fusion`, `claude_tracks`, `claude_song`, `claude_runs`). Two pro tests in a row did not beat the native renders (Perihelion PRO1: "different, not necessarily better"; these three: "sound worse").
 
 Kept from that session because they help native renders too: `claude_tracks.finish` applies its effect circularly, so the loop seam keeps the reverb tail (a non-circular effect left a step at the seam); `originality.py perihelion SONG` checks a theme against Perihelion's five lines.
 
