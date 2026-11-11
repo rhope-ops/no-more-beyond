@@ -22,12 +22,25 @@ On 2026-10-30 a force-push rewrote `main` after a bad merge. GitHub now blocks f
 | Engineering backlog (paused from Nov 9) | GPT (Codex) | When active: per `docs/tasks/gpt-engineering-backlog.md`; environment in `docs/tasks/gpt-environment.md` |
 
 ### Delegation (Tyler, Nov 7)
-The orchestrator may start `nmb-worker` subagents without asking, for `WORKER` rows in the master plan.
+This section is the one source for delegation rules; other files point here. The orchestrator may start `nmb-worker`, `nmb-scout` and `nmb-reviewer` subagents without asking; `nmb-worker` takes `WORKER` rows in the master plan.
+
+**Model routing (Tyler, 2026-11-10).** Pass a model on the Agent call only where this table says so. The orchestrator stays on Opus.
+
+| Work | Agent | Model |
+|---|---|---|
+| Codebase search, file lists, summaries of test or log output | `nmb-scout` (read-only) | haiku |
+| WORKER row from a brief | `nmb-worker` | sonnet |
+| Worker task that failed its checks 2 times, refactor over 5+ files, perf fix | `nmb-worker` | opus (model on the call) |
+| Fresh review of a routine diff | `nmb-reviewer` (read-only) | sonnet |
+| Fresh review of a save migration, a git or hook tool, or an equivalence-critical refactor | `nmb-reviewer` | opus (model on the call) |
+| Merges, conflict choices, design, artifacts | orchestrator | opus |
+
+Write the model in the master-plan Log line of each delegated task, so first-attempt pass rates can be compared by model.
 - Delegate a task only if it takes over ~30 min and has allowed files and measurable done criteria. Do smaller tasks yourself (a worker spends ~10–15k tokens reading rules before it starts).
 - Keep for the orchestrator: merges and conflict choices, design/[OPEN] work, artifacts (Card Editor, Tuner, Music Studio, deploys), `GAME.version`, card data, perf/bench runs.
 - Give the brief in the subagent prompt (write-brief format); a file under `docs/tasks/` only for multi-session tasks. Start each worker with `isolation: "worktree"`.
 - One worker at a time by default. Two may run only when their allowed files do not overlap (`catalog.js` and `index.html` count as overlap). The workspace has 2 cores: browser checks run one at a time, and bench runs only when no worker is active.
-- Review every worker branch with `.claude/skills/review-merge/SKILL.md` before merging; the worker does not grade its own work, and the first read comes from a fresh reviewer subagent (diff + brief only). Log per delegated task in the master plan: first-attempt check pass, review findings by severity.
+- Review every worker branch with `.claude/skills/review-merge/SKILL.md` before merging; the worker does not grade its own work, and the first read comes from a fresh `nmb-reviewer` subagent (diff + brief only; model per the routing table). Log per delegated task in the master plan: first-attempt check pass, review findings by severity.
 
 Only Claude can touch claude.ai artifacts (Omniversal Tuner incl. the Card Editor, Music Studio, game deploys). Finished lanes: `docs/handoff-history.md`.
 
