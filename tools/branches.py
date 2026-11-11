@@ -7,6 +7,7 @@ Usage:
                                           # (HELD, exit 0: pushed, and docs/status/ has `AWAITING MERGE OK: <branch>`)
   python3 tools/branches.py --stop-hook   # Claude Code Stop hook (.claude/settings.json); reads hook JSON on stdin
   python3 tools/branches.py --no-fetch    # use the refs you already have (offline, faster)
+  python3 tools/branches.py --test        # self-test of the session/stop-hook rules in temp repos; prints BRANCHES TEST PASS
 
 Branch states:
   MERGED   no commits outside origin/main: safe to delete (Tyler deletes branches).
@@ -18,6 +19,8 @@ main commits the branch lacks. They say nothing about whether the work is good o
 status file or PR says that. The stop hook blocks a session's first stop when its work is not committed, pushed and on
 main, so the agent either finishes (CLAUDE.md "Finish every session") or says in its close report why not; the second
 stop always passes (stop_hook_active). A pushed branch with an `AWAITING MERGE OK` status line does not block.
+A clean checkout (no uncommitted or untracked paths) whose HEAD is origin/main or an ancestor of it has no work to
+lose, so it does not block even when its branch has no remote copy (read-only session; Tyler, 2026-11-11, item 5A).
 """
 import argparse
 import json
@@ -76,11 +79,17 @@ def held_line(branch):
     return None
 
 
+def on_main():
+    return not subprocess.run(['git', 'merge-base', '--is-ancestor', 'HEAD', 'origin/main']).returncode
+
+
 def session_problems(allow_held=False):
     probs = []
-    dirty = git('status', '--porcelain')
+    dirty = git('status', '--porcelain', '--untracked-files=all')
     if dirty:
         probs.append(f'uncommitted changes in {len(dirty.splitlines())} path(s)')
+    elif on_main():
+        return probs  # clean and every commit is on origin/main: nothing to lose, pushed or not (Tyler, 2026-11-11)
     branch = git('rev-parse', '--abbrev-ref', 'HEAD')
     up = git('rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}', check=False)
     if up:
@@ -95,7 +104,7 @@ def session_problems(allow_held=False):
                 probs.append(f'{n} commit(s) on {branch} not pushed to {remote}')
         else:
             probs.append(f'branch {branch} is not pushed')
-    if subprocess.run(['git', 'merge-base', '--is-ancestor', 'HEAD', 'origin/main']).returncode:
+    if not on_main():
         held = held_line(branch)
         if held and allow_held:
             return probs  # pushed and waiting for Tyler's answer: allowed
@@ -104,13 +113,93 @@ def session_problems(allow_held=False):
     return probs
 
 
+def selftest():
+    """Build a bare origin and a clone in a temp dir, then run --stop-hook (and --session) on each case."""
+    import os
+    import pathlib
+    import tempfile
+    me = os.path.abspath(__file__)
+    env = {**os.environ, 'GIT_AUTHOR_NAME': 't', 'GIT_AUTHOR_EMAIL': 't@t', 'GIT_COMMITTER_NAME': 't',
+           'GIT_COMMITTER_EMAIL': 't@t', 'GIT_CONFIG_GLOBAL': os.devnull, 'GIT_CONFIG_NOSYSTEM': '1'}
+
+    def run(cwd, *args):
+        r = subprocess.run(['git', *args], cwd=cwd, env=env, capture_output=True, text=True)
+        if r.returncode:
+            raise RuntimeError(f"git {' '.join(args)}: {r.stderr.strip()}")
+
+    def commit(cwd, name, text='x'):
+        (pathlib.Path(cwd) / name).write_text(text)
+        run(cwd, 'add', name)
+        run(cwd, 'commit', '-q', '-m', name)
+
+    def hook(cwd, payload='{}', *flags):
+        r = subprocess.run([sys.executable, me, '--no-fetch', *flags], cwd=cwd, env=env, input=payload,
+                           capture_output=True, text=True)
+        return r.stdout.strip(), r.returncode
+
+    fails = 0
+
+    def expect(label, cwd, block, payload='{}'):
+        nonlocal fails
+        out, _ = hook(cwd, payload, '--stop-hook')
+        blocked = '"block"' in out
+        ok = blocked == block
+        fails += not ok
+        print(f"{'ok  ' if ok else 'FAIL'} {label}: {'block' if blocked else 'pass'} (want {'block' if block else 'pass'})")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        origin, w = f'{tmp}/origin.git', f'{tmp}/w'
+        run(tmp, 'init', '-q', '--bare', '-b', 'main', origin)
+        run(tmp, 'clone', '-q', origin, w)
+        run(w, 'checkout', '-q', '-b', 'main')
+        commit(w, 'a.txt')
+        commit(w, 'b.txt')
+        run(w, 'push', '-q', '-u', 'origin', 'main')
+        run(w, 'fetch', '-q', 'origin')
+
+        run(w, 'checkout', '-q', '-b', 'claude/readonly')
+        expect('clean, branch not pushed, HEAD = origin/main', w, block=False)
+        out, rc = hook(w, '{}', '--session')
+        ok = rc == 0 and out.startswith('SESSION DONE')
+        fails += not ok
+        print(f"{'ok  ' if ok else 'FAIL'} --session on the same checkout: rc={rc} {out!r}")
+        run(w, 'checkout', '-q', '-b', 'claude/behind', 'HEAD~1')
+        expect('clean, branch not pushed, HEAD an ancestor of origin/main', w, block=False)
+        run(w, 'checkout', '-q', 'claude/readonly')
+        (pathlib.Path(w) / 'a.txt').write_text('changed')
+        expect('modified file, HEAD = origin/main', w, block=True)
+        run(w, 'checkout', '-q', '--', 'a.txt')
+        (pathlib.Path(w) / 'new' ).mkdir()
+        (pathlib.Path(w) / 'new/untracked.txt').write_text('u')
+        expect('untracked file in a new dir, HEAD = origin/main', w, block=True)
+        (pathlib.Path(w) / 'new/untracked.txt').unlink()
+        commit(w, 'c.txt')
+        expect('one unpushed commit, branch not pushed', w, block=True)
+        expect('one unpushed commit, stop_hook_active', w, block=False, payload='{"stop_hook_active": true}')
+        run(w, 'push', '-q', '-u', 'origin', 'claude/readonly')
+        expect('pushed commit not on origin/main, no AWAITING line', w, block=True)
+        (pathlib.Path(w) / 'docs/status').mkdir(parents=True)
+        (pathlib.Path(w) / 'docs/status/t.md').write_text('AWAITING MERGE OK: claude/readonly \u2014 test\n')
+        run(w, 'add', 'docs')
+        run(w, 'commit', '-q', '-m', 'status')
+        expect('commit not pushed, with AWAITING line', w, block=True)
+        run(w, 'push', '-q')
+        expect('pushed, not on origin/main, with AWAITING line (HELD)', w, block=False)
+
+    print('BRANCHES TEST PASS' if not fails else f'BRANCHES TEST FAIL: {fails} case(s)')
+    return 1 if fails else 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--session', action='store_true', help='check this checkout only; exit 1 if work is not on main')
     ap.add_argument('--stop-hook', action='store_true', help='Claude Code Stop hook mode (JSON on stdin)')
     ap.add_argument('--no-fetch', action='store_true', help='do not fetch origin first')
+    ap.add_argument('--test', action='store_true', help='self-test the session/stop-hook rules in temp repos')
     a = ap.parse_args()
 
+    if a.test:
+        return selftest()
     if a.stop_hook:
         try:
             hook = json.load(sys.stdin)
@@ -137,8 +226,7 @@ def main():
         for p in probs:
             print('NOT DONE:', p)
         if not probs:
-            on_main = not subprocess.run(['git', 'merge-base', '--is-ancestor', 'HEAD', 'origin/main']).returncode
-            print('SESSION DONE: everything is on origin/main' if on_main else f'HELD: {held}')
+            print('SESSION DONE: everything is on origin/main' if on_main() else f'HELD: {held}')
         return 1 if probs else 0
 
     rows = branch_table()
