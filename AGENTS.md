@@ -5,7 +5,7 @@ Any agent (Claude, Codex, a scheduled run) reads this first: how to pick up and 
 ## Git safety
 On 2026-10-30 a force-push rewrote `main` after a bad merge. GitHub now blocks force-pushes to `main`. Other agents' work lives on shared branches, so:
 - Never force-push `main` or another agent's branch, and never rebase, amend or reset commits that someone else may have pulled. Update a branch by merging. If a push is rejected, `git pull origin <branch>` (merge) and push again; if that fails, stop and write the problem in Current task.
-- Only exception: your own `claude/*` or `cc/*` branch whose PR has been merged may be reset to `origin/main` and pushed with `--force-with-lease` before reuse.
+- No exceptions (Tyler, 2026-11-10): to reuse work after a merge, create a new branch; do not reset and force-push an old one. `.claude/settings.json` blocks the common force-push forms for Claude Code; the rule covers every form.
 - Before pushing to `main`, confirm `git merge-base --is-ancestor origin/main HEAD`.
 
 ## Who pushes where

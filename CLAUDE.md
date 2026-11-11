@@ -1,6 +1,8 @@
 # No More Beyond: working rules
 
-Read `AGENTS.md` (handoff, lanes, checks, tools) before starting or handing off. Claude also reads `docs/claude-context.md` (how Tyler works, decisions gotten wrong before).
+@AGENTS.md
+
+The line above imports `AGENTS.md` (handoff, lanes, checks, tools), so Claude Code loads it with this file. Claude also reads `docs/claude-context.md` (how Tyler works, decisions gotten wrong before).
 
 ## Start every session
 1. Pull `main` and read every file in `docs/status/` (one file per open workstream).
@@ -17,11 +19,11 @@ A session is not done until its work is on `main` (or waits for Tyler's answer, 
    - **Hold** when (a) Tyler said hold, (b) the work is one of two or more alternatives he must choose between, (c) checks fail and you cannot fix them, or (d) Tyler did not answer the question. A held branch is pushed and gets `docs/status/<topic>.md` with the line `AWAITING MERGE OK: <branch> — <what to decide>`; the next session asks again.
 5. **Status**: create, update or delete your `docs/status/<topic>.md`; set master-plan rows. Merge and push again if this changed files.
 6. **Confirm**: `python3 tools/branches.py --session` prints SESSION DONE, or HELD with the status line from step 4.
-7. **Close report** to Tyler, these five lines: Committed (commits) · On main (merge commit) · Artifacts (name, old → new version) · Not done (and why) · Next (a paste-ready prompt).
+7. **Close report** to Tyler: the end-of-turn summary in Tyler's personal preferences (Decide, Copy, Resume prompt, then the table). Put the commits and the merge commit on main in the Status row, and add an Artifacts row (name, old → new version) (Tyler, 2026-11-10).
 Near the usage cap, do steps 1, 4, 5 and 7 first with what passes. In Claude Code a Stop hook (`.claude/settings.json`) blocks the first stop while work is uncommitted, unpushed, or off `main` without an `AWAITING MERGE OK` line. Git terms for Tyler: `docs/git-basics.md`.
 
 ## Writing to Tyler
-Write chat replies, summaries, PR descriptions and handoff notes for Tyler in ASD-STE100 Simplified Technical English: approved words with one meaning each, project names (BMR, NVN, git, branch) as technical names, active voice, imperative for steps, one instruction per sentence, procedural sentences ≤20 words, descriptive sentences ≤25 words, paragraphs ≤6 sentences. Relax a sentence toward plain English only when you estimate under 80% chance Tyler understands the strict STE version; relax the minimum needed. Repo docs, code comments and in-game text keep their own rules.
+Follow Tyler's personal preferences for chat replies, summaries, PR descriptions and handoff notes for Tyler (ASD-STE100 Simplified Technical English; project names such as BMR, NVN, git and branch stay as technical names). Repo docs, code comments and in-game text keep their own rules.
 
 ## Sources of truth
 - `CODEMAP.md`: where each system lives. `card-art.js` is huge; search it, don't read it whole.

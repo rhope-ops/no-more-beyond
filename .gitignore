@@ -8,3 +8,5 @@ __pycache__/
 
 # Music masters stay out of git (repo size); commit Opus via tools/music/compress_assets.py
 audio/music/**/*.flac
+CLAUDE.local.md
+.env.*
