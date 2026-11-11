@@ -91,9 +91,9 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 | staticchain.py / extract.py / alias.py / htmlscripts.py | Consolidation: wrapper chain → named functions, move a live definition to its owner, collapse aliases, locate inline scripts |
 | jsedit.py / merge_helpers.py | Helper modules for editing minified legacy files and hand-merging chains (imported, not run) |
 | cloud-setup.sh | Setup script for the Claude Code cloud environment |
-| log_check.py | Check docs/LOG.md against the "Project log" rules (columns, types, times, arcs, evidence); `--test`. From standard_project |
-| timeline.py | Render docs/LOG.md as one self-contained HTML timeline (`"No More Beyond=docs/LOG.md@Duxalian/no-more-beyond" -o FILE`); refuses a log that fails log_check; `--test`. From standard_project |
-| drift.py / sync_baseline.py | Report only: how this repo differs from Duxalian/standard_project (`drift.py`; it imports sync_baseline.py). Never run sync_baseline.py `--apply` here without Tyler: it would migrate AGENTS.md. From standard_project |
+| log_check.py | Check docs/LOG.md against the "Project log" rules (columns, types, times, arcs, evidence); `--test`. From the Duxalian/archimedes_lever baseline |
+| timeline.py | Render docs/LOG.md as one self-contained HTML timeline (`"No More Beyond=docs/LOG.md@Duxalian/no-more-beyond" -o FILE`); refuses a log that fails log_check; `--test`. From the Duxalian/archimedes_lever baseline |
+| drift.py / sync_baseline.py | Report only: how this repo differs from Duxalian/archimedes_lever (`drift.py --owner Tyler`; it imports sync_baseline.py; the baseline says "the owner", this private repo keeps "Tyler"). Never run sync_baseline.py `--apply` here without Tyler: it would migrate AGENTS.md. From the Duxalian/archimedes_lever baseline |
 | music/mixlive.py | In-game music vs SFX loudness, idle and while BMR fires; target music about +2 dB over effects |
 | music/mixcheck.py | Offline music-manifest loudness and spectrum per game state |
 | music/claude_tracks.py / claude_runs.py / claude_song.py / claude_fusion.py / claude_synth.py / claude_sfx.py | Claude's offline music and SFX synthesis (tracks, run tracks + start theme, shared layers, Nov 8 drum-and-bass x synthwave batch, toolkit, SFX samples) |
@@ -110,7 +110,7 @@ Status is one file per open workstream in `docs/status/` (rules in "Handoff"). R
 
 ## Project log
 
-The project log feeds a timeline of milestones, breakthroughs and narratives for readers outside the project (Tyler, 2026-11-11). Decisions still go in their canonical documents (rules above); the log records how the project got there. Section from Duxalian/standard_project.
+The project log feeds a timeline of milestones, breakthroughs and narratives for readers outside the project (Tyler, 2026-11-11). Decisions still go in their canonical documents (rules above); the log records how the project got there. Section from the Duxalian/archimedes_lever baseline.
 
 - Location: docs/LOG.md (this repo is private). If the repo becomes public, move the log to a private place (for example a private Claude doc), because entries can hold environment or security detail.
 - Append an entry in the same turn the event happens. Backfill the same turn if you missed one.
@@ -128,10 +128,10 @@ The project log feeds a timeline of milestones, breakthroughs and narratives for
 
 ## Other agents and hosts
 
-Added 2026-11-11 (Tyler, from Duxalian/standard_project). Additive: the rules above stay as they are; this section maps them to agents that are not Claude.
+Added 2026-11-11 (Tyler, from the baseline; since 2026-11-11 the baseline is Duxalian/archimedes_lever, which replaced Duxalian/standard_project). Additive: the rules above stay as they are; this section maps them to agents that are not Claude.
 
 - Instruction files: Codex, Copilot and Cursor read this AGENTS.md directly; GEMINI.md imports it for Gemini CLI. CLAUDE.md is Claude-only; its start and review steps apply to every agent. Its finish steps apply by lane ("Who pushes where"): the orchestrator merges to main; every other agent pushes only its own branch and stops at HELD.
 - Git hook for every tool: `tools/git-hooks/pre-push` blocks force-pushes (every form), pushes that are not a fast-forward, and deleting main. Install it once per clone: `git config core.hooksPath tools/git-hooks` (the Claude Code SessionStart hook does this when no other hooks path is set). Never push with `--no-verify`.
 - End of turn without the Claude Code Stop hook: the orchestrator runs `python3 tools/branches.py --session` (SESSION DONE or HELD). Any other agent pushes its own branch and writes `docs/status/<topic>.md` with an `AWAITING MERGE OK: <branch>` line.
 - Model tiers (fast, standard, strong), the model per host, and fallbacks for hosts without subagents, hooks or worktrees: [docs/agent-hosts.md](docs/agent-hosts.md).
-- Log tools: `python3 tools/log_check.py` checks docs/LOG.md; `python3 tools/timeline.py "No More Beyond=docs/LOG.md@Duxalian/no-more-beyond" -o /tmp/timeline.html` renders the timeline (keep the output private; it is not a site file). `python3 tools/drift.py` reports how this repo differs from the baseline (report only; tools/sync_baseline.py is there for drift.py, never run it with --apply here without Tyler).
+- Log tools: `python3 tools/log_check.py` checks docs/LOG.md; `python3 tools/timeline.py "No More Beyond=docs/LOG.md@Duxalian/no-more-beyond" -o /tmp/timeline.html` renders the timeline (keep the output private; it is not a site file). `python3 tools/drift.py --owner Tyler` reports how this repo differs from the baseline (report only; tools/sync_baseline.py is there for drift.py, never run it with --apply here without Tyler).

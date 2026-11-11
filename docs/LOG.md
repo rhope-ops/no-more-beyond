@@ -14,7 +14,7 @@ Backfill (2026-11-11): rows before #13 are milestones taken from commit messages
 | art-audio | 2026-10-30 23:32–2026-11-09 07:37 | Art direction, soundtrack and music tools. | Tactical Neon, soundtrack, Music Studio (#3, 5, 10, 11) |
 | agent-workflow | 2026-11-03 16:20–2026-11-07 14:45 | Work moves to a Claude Code lane and Sonnet workers. | Lane deploys; worker pilot done (#6, 7, 8) |
 | tools | 2026-11-08 15:32 | One tuner for visuals, SFX, values, menus and cards. | Omniversal Tuner published (#9) |
-| project-ops | 2026-11-11 10:34–13:55 | Project log for timelines; tools for agents that are not Claude. | Log in this repo; pre-push hook, log/timeline/drift tools (#13, 14) |
+| project-ops | 2026-11-11 10:34–14:21 | Project log for timelines; tools for agents that are not Claude; baseline moved. | Log in this repo; pre-push hook, log/timeline/drift tools; baseline now archimedes_lever (#13, 14, 15) |
 
 ## Log
 
@@ -35,3 +35,4 @@ Backfill (2026-11-11): rows before #13 are milestones taken from commit messages
 | 12 | 2026-11-10 21:38 | milestone | setup | Rules aligned with the baseline | Tyler | - | Commits 0be4f50, 044706f | Agent rules aligned with standard_project |
 | 13 | 2026-11-11 10:34 | decision | project-ops | Project log added | Tyler | The repo had no record of misses or how decisions were reached | standard_project 59cd968; this commit | Decided (Tyler): additive "Project log" section and this file; no full baseline sync, because it would put a second, conflicting rule set above this repo's rules |
 | 14 | 2026-11-11 13:55 | decision | project-ops | Tools for every agent | Tyler | The force-push block and end-of-turn check bound Claude Code only | standard_project 9c4db53; tools/git-hooks/pre-push --test PASS | Decided (Tyler, 3A): additive "Other agents and hosts" section, docs/agent-hosts.md, GEMINI.md, git pre-push hook, log_check, timeline, drift; no existing rule changed |
+| 15 | 2026-11-11 14:21 | decision | project-ops | Baseline moves to Duxalian/archimedes_lever | Tyler | The old baseline repo held Tyler's name and a personal email in its history | archimedes_lever 0efaf34; tools/drift.py --owner Tyler: 31/35 not same | Decided (Tyler, 1A 2A 3A 4A): tools/sync_baseline.py and tools/drift.py now default to archimedes_lever; this repo keeps "Tyler" with --owner Tyler; no AGENTS.md sync |
