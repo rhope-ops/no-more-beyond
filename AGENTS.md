@@ -50,7 +50,7 @@ Only Claude can touch claude.ai artifacts (Omniversal Tuner incl. the Card Edito
 3. `python3 tools/smoke.py` must pass before you change anything, so you know any later failure is yours. Cloud sessions get Playwright 1.63.0 from the "NMB" environment setup script or, in any other environment, from the SessionStart hook `.claude/hooks/session-start.sh`; by hand: `pip install playwright==1.63.0` and `export PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers` (Chromium build 1243 is preinstalled there).
 
 ## Checks (pick by what changed)
-`python3 tools/check.py [--refactor] [--perf]` applies these rules to your diff and runs them one at a time (`--dry-run` shows the plan). GitHub Actions (`.github/workflows/check.yml`) runs it with `--no-perf` on every PR and on pushes to `gpt/interim`; equiv and bench stay local.
+`python3 tools/check.py [--refactor] [--perf]` applies these rules to your diff and runs them one at a time (`--dry-run` shows the plan). GitHub Actions (`.github/workflows/check.yml`) runs it with `--no-perf` on every PR and on manual runs, not on push (Actions minutes, 2026-11-11); equiv and bench stay local.
 - Any game code: `python3 tools/smoke.py` prints SMOKE PASS.
 - Refactor (behavior meant to stay the same): also `python3 tools/equiv.py --ref <ref>` prints EQUIVALENT, plus `tools/equiv_scenarios.py --ref <ref>` for saves, bosses, finale, cards, OVR or drawing. Smoke alone once passed broken behavior (253f6d9).
 - Per-frame or performance-sensitive code: `python3 tools/bench.py bmr-4000` vs `bench/README.md`; under 5% is noise.

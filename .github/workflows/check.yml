@@ -1,11 +1,10 @@
-# Runs tools/check.py on every PR and on pushes to main and gpt/interim: repo lints always, smoke when game or
+# Runs tools/check.py on every PR and on manual runs (not on push: private-repo Actions minutes are limited,
+# Tyler 2026-11-11): repo lints always, smoke when game or
 # test-tool files changed. Benchmarks are skipped (shared runners make timings noise); equiv runs locally
-# with --refactor. Make it required: GitHub → Settings → Branches → main rule → "Require status checks" → "check".
+# with --refactor. A required check applies to PRs only; direct pushes to main get no status. Make it required: GitHub → Settings → Branches → main rule → "Require status checks" → "check".
 name: check
 on:
   pull_request:
-  push:
-    branches: [main, gpt/interim]
   workflow_dispatch:
 jobs:
   check:
