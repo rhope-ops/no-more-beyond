@@ -1,5 +1,17 @@
 {
   "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-start.sh",
+            "timeout": 300
+          }
+        ]
+      }
+    ],
     "Stop": [
       {
         "hooks": [
@@ -13,6 +25,26 @@
     ]
   },
   "permissions": {
+    "allow": [
+      "Bash(python3 tools/smoke.py:*)",
+      "Bash(python3 tools/check.py:*)",
+      "Bash(python3 tools/equiv.py:*)",
+      "Bash(python3 tools/equiv_scenarios.py:*)",
+      "Bash(python3 tools/bench.py:*)",
+      "Bash(python3 tools/bench_pairs.py:*)",
+      "Bash(python3 tools/drawprof.py:*)",
+      "Bash(python3 tools/screens.py:*)",
+      "Bash(python3 tools/decisions.py:*)",
+      "Bash(python3 tools/codemap.py:*)",
+      "Bash(python3 tools/node_field.py --check:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git fetch:*)",
+      "Bash(git branch:*)",
+      "Bash(git merge-base:*)"
+    ],
     "deny": [
       "Bash(git push --force*)",
       "Bash(git push -f*)",

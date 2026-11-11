@@ -17,7 +17,7 @@ On 2026-10-30 a force-push rewrote `main` after a bad merge. GitHub now blocks f
 | Lane | Owner | Files |
 |---|---|---|
 | Design, art, audio, cards, deploy | Claude | `docs/design.md`, `docs/art-style.md`, `previews/**`, `neon-art.js`, `siege-art.js`, `card-art.js`, `hud-ring.js` art, terrain bakes, `GAME.art`/`palette`/`music`/`sfx`/`version` in `catalog.js`, `system-music.js`, `system-sfx.js`, `audio/**`, `data/music/**`, `tools/music/**`, `data/cards.json`, `editor-copy.js`, `card-copy.js`, `tools/sync_cards.py` |
-| Orchestrator: queue, review/merge, checks, syncs, deploys | Claude Code (cloud, env "NMB validation", Opus) | Everything not in the design lane; see `docs/tasks/claude-code-instructions.md` |
+| Orchestrator: queue, review/merge, checks, syncs, deploys | Claude Code (cloud, env "NMB", Opus) | Everything not in the design lane; see `docs/tasks/claude-code-instructions.md` |
 | Worker: one delegated code task | Sonnet subagent `.claude/agents/nmb-worker.md`, started by the orchestrator | Only what its brief allows, on its own `cc/<topic>` branch |
 | Engineering backlog (paused from Nov 9) | GPT (Codex) | When active: per `docs/tasks/gpt-engineering-backlog.md`; environment in `docs/tasks/gpt-environment.md` |
 
@@ -47,7 +47,7 @@ Only Claude can touch claude.ai artifacts (Omniversal Tuner incl. the Card Edito
 ## Resume
 1. Pull the branch you will work on. Other sessions push too.
 2. Read every file in `docs/status/`, then pick from `docs/tasks/master-plan.md` (its queue rules say how). Finish or undo any half-done step named there first.
-3. `python3 tools/smoke.py` must pass before you change anything, so you know any later failure is yours. Cloud sessions without the NMB validation setup: `pip install playwright==1.63.0` and `export PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers` (Chromium is preinstalled there).
+3. `python3 tools/smoke.py` must pass before you change anything, so you know any later failure is yours. Cloud sessions get Playwright 1.63.0 from the "NMB" environment setup script or, in any other environment, from the SessionStart hook `.claude/hooks/session-start.sh`; by hand: `pip install playwright==1.63.0` and `export PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers` (Chromium build 1243 is preinstalled there).
 
 ## Checks (pick by what changed)
 `python3 tools/check.py [--refactor] [--perf]` applies these rules to your diff and runs them one at a time (`--dry-run` shows the plan). GitHub Actions (`.github/workflows/check.yml`) runs it with `--no-perf` on every PR and on pushes to `gpt/interim`; equiv and bench stay local.
