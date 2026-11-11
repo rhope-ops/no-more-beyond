@@ -39,12 +39,12 @@ def git(*args, check=True):
 
 
 def fetch():
-    """One fetch of origin (20 s cap, inside the 30 s Stop hook timeout). Return a short note on how it went."""
+    """One fetch of origin (12 s cap, leaves ~18 s of the 30 s Stop hook timeout for local checks; Tyler 2026-11-11, 8B). Return a short note on how it went."""
     try:
-        r = subprocess.run(['git', 'fetch', '-q', '--prune', 'origin'], capture_output=True, text=True, timeout=20)
+        r = subprocess.run(['git', 'fetch', '-q', '--prune', 'origin'], capture_output=True, text=True, timeout=12)
     except subprocess.TimeoutExpired:
         print('fetch timed out; using local refs', file=sys.stderr)
-        return 'fetch of origin timed out after 20 s'
+        return 'fetch of origin timed out after 12 s'
     except OSError as e:
         return f'fetch of origin failed: {e}'
     return f'fetch of origin failed: {r.stderr.strip() or r.returncode}' if r.returncode else "fetch of origin ran"
@@ -52,7 +52,7 @@ def fetch():
 
 def main_ref_problem(fetch_note):
     """None if origin/main resolves to a commit; else the reason. fetch_note: how the one fetch before it went.
-    No second fetch: two 20 s fetches could pass the 30 s hook timeout, and a killed hook lets the stop pass."""
+    No second fetch: two fetches could pass the 30 s hook timeout, and a killed hook lets the stop pass."""
     if git('rev-parse', '--verify', '-q', 'origin/main^{commit}', check=False):
         return None
     note = fetch_note or 'no fetch: --no-fetch'
