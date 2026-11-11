@@ -1,24 +1,30 @@
 #!/bin/bash
-# Setup script for the "NMB validation" Claude Code cloud environment (claude.ai/code -> environment selector ->
-# New environment -> Setup script). Kept in the repo so changes are versioned; paste the whole file into the field.
+# Setup script for the "NMB" Claude Code cloud environment (claude.ai/code -> environment selector -> settings icon ->
+# Setup script). Kept in the repo so changes are versioned; paste the whole file into the field.
 # Runs as root on Ubuntu 24.04 before Claude Code starts; must exit 0 and finish in about 5 minutes so the
-# environment snapshot is cached (later sessions skip it).
-# Network (environment dialog, Nov 3 UI): Limited + "Allow package managers" (PyPI for pip, Ubuntu archives for apt).
-# Chromium comes from Playwright's own download hosts, not a package manager. If the dialog lets you add domains, add
-#   cdn.playwright.dev   playwright.download.prss.microsoft.com   playwright.azureedge.net
-# otherwise use Full. A blocked download shows as "chromium install failed" in the setup log; the session still starts.
+# environment snapshot is cached (later sessions skip it). Changing the script or the allowed hosts rebuilds the cache.
+# Network: Trusted (default allowlist has PyPI and the Ubuntu archives). No Playwright download hosts are needed:
+# Playwright 1.63.0 uses the image's preinstalled Chromium build 1243 in /opt/pw-browsers (verified 2026-11-10).
+# Sessions in another environment get Playwright from the SessionStart hook .claude/hooks/session-start.sh.
 set -u
 export DEBIAN_FRONTEND=noninteractive PIP_BREAK_SYSTEM_PACKAGES=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 
-# ffmpeg: Opus encode/decode for tools/music (claude_sfx.py, mixcheck.py)
-( apt-get update -qq && apt-get install -y -qq ffmpeg >/dev/null ) || echo "ffmpeg install failed (music tools only)" &
+# ffmpeg: Opus encode/decode for tools/music (claude_sfx.py, mixcheck.py). Skip when the image already has it.
+if ! command -v ffmpeg >/dev/null; then
+  ( apt-get update -qq && apt-get install -y -qq ffmpeg >/dev/null ) || echo "ffmpeg install failed (music tools only)" &
+fi
 
-# Python test + audio stack. Playwright 1.63 matches GPT's environment so results are comparable.
+# Python test + audio stack. Playwright 1.63 matches GPT's environment and the preinstalled Chromium.
 python3 -m pip install -q "playwright==1.63.0" numpy scipy soundfile numba || echo "pip install had errors"
-python3 -m playwright install --with-deps chromium || echo "chromium install failed: check the Playwright hosts in Allowed domains"
 wait
 
-# Report what the session will have (shows in the setup log)
-python3 -c "import playwright; print('playwright', playwright.__version__)" || true
+# Report what the session will have (shows in the setup log). Never download a browser here.
+export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-/opt/pw-browsers}"
+python3 -c "
+from importlib.metadata import version
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b = p.chromium.launch(); print('playwright', version('playwright'), 'chromium', b.version); b.close()
+" || echo "chromium launch failed: check that /opt/pw-browsers has the build Playwright 1.63.0 expects"
 ffmpeg -version 2>/dev/null | head -1 || true
 exit 0

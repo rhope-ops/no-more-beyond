@@ -1,6 +1,6 @@
 #!/bin/bash
 # Cloud sessions: make tools/smoke.py and the other browser checks runnable even when the session did not
-# start in the "NMB validation" environment (whose setup script, tools/cloud-setup.sh, already does this).
+# start in the "NMB" environment (whose setup script, tools/cloud-setup.sh, already does this).
 set -euo pipefail
 if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then exit 0; fi
 cd "${CLAUDE_PROJECT_DIR:-.}"

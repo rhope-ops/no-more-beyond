@@ -11,7 +11,7 @@ START
 
 THIS CHAT vs CLAUDE CODE
 - This chat: conversation, design and [OPEN] decisions, playtest triage, visual review, briefs, merging to main when I ask.
-- Claude Code (claude.ai/code, environment "NMB validation", Opus): runs the queue, gives code tasks to Sonnet worker subagents and reviews them, checks, card/visual sync, deploys. Rules: docs/tasks/claude-code-instructions.md, AGENTS.md "Delegation".
+- Claude Code (claude.ai/code, environment "NMB", Opus): runs the queue, gives code tasks to Sonnet worker subagents and reviews them, checks, card/visual sync, deploys. Rules: docs/tasks/claude-code-instructions.md, AGENTS.md "Delegation".
 - GPT (Codex): paused from Nov 9.
 - "Do X" → Claude Code. "Let's figure out X" → this chat.
 - Artifact links and procedures (sync cards, sync tuner, deploy): CLAUDE.md. Deploy only after my playtest or when I ask.

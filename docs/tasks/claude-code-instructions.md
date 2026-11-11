@@ -10,10 +10,10 @@ cached by the setup script, and each job is one focused session. Probe on 2026-1
 claude.ai Project or its docs. So the claude.ai session writes a brief; Claude Code executes it and reports in a PR.
 
 ## Environment
-- claude.ai/code, environment **NMB validation**: setup script = `tools/cloud-setup.sh` (paste the file). Network
-  **Limited** with **Allow package managers**, plus the three Playwright download hosts if the dialog takes extra
-  domains (`cdn.playwright.dev`, `playwright.download.prss.microsoft.com`, `playwright.azureedge.net`); if it doesn't,
-  **Full**. "Add artifact domains" is not needed for this lane.
+- claude.ai/code, environment **NMB** (renamed from "NMB validation", Tyler 2026-11-10): setup script =
+  `tools/cloud-setup.sh` (paste the file). Network **Trusted** (PyPI and Ubuntu archives are on the default allowlist).
+  No Playwright download hosts: Playwright 1.63.0 uses the image's preinstalled Chromium build 1243 in `/opt/pw-browsers`.
+  Sessions in another environment get Playwright from the SessionStart hook `.claude/hooks/session-start.sh`.
 - Ubuntu 24.04, repo cloned per session. One browser job at a time (`--jobs 1` where a tool has it); headless and muted.
 - Headless is software rendering: use numbers for code-change comparisons only. Tyler's Shift+B / Shift+P are the
   real-device check.
