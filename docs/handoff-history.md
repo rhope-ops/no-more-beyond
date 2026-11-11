@@ -443,3 +443,7 @@ Previous Current task (v59–v61, T07 next, D43 wait) is in `docs/handoff-histor
 **2026-11-08 (Claude Code, branch `claude/proposal-book`, not merged, not deployed):** Proposal book v3 published: https://claude.ai/artifact/4bsJvhTc4F12sGBtD4ss6K (`previews/proposal-book/`; REPEAT tier toggles, folded specs, SLC silhouette formulas, Postcognition single shadow). Visual Tuner v11 published (https://claude.ai/artifact/W4qK4BGnFxVDbQLPajvQaj): module registry `previews/tuner/c2-modules.js` + 8 weapon-pick modules `w-*.js` in group "Weapon effects · picks" (spec `docs/proposals/tuner-modules.md`); old fx items labelled "current game". HUD level notice `LVL XXX` only (hud-ring.js, smoke PASS).
 Next: Tyler tunes/approves picks in the tuner; then sync-visuals ports approvedParams into weapon drawers (FPS profile first). Waiting on Tyler: SLC formula, OVR perimeter, final-weapon pick, O-55/O-57, terrain names, boss review.
 Earlier queue (v59 playtest T33/T38, D43, T07, WORKER rows T40–T45): `docs/handoff-history.md`.
+
+## Cloud environment "NMB" (closed 2026-11-11)
+- Settings read and set in claude.ai/code (Tyler 2026-11-11, decisions 2A 4A): name "NMB"; repo Duxalian/no-more-beyond; network Limited + "Allow package managers", no extra domains (the 3 Playwright download hosts removed); no secrets; no environment variables; setup script = `tools/cloud-setup.sh` (line-for-line match, re-pasted after the comment change).
+- Smoke in an NMB session before the change: SMOKE PASS, Playwright 1.63.0, Chromium build 1243, ffmpeg 6.1.1, audio stack OK.
