@@ -19,7 +19,7 @@ main commits the branch lacks. They say nothing about whether the work is good o
 status file or PR says that. The stop hook blocks a session's first stop when its work is not committed, pushed and on
 main, so the agent either finishes (CLAUDE.md "Finish every session") or says in its close report why not; the second
 stop always passes (stop_hook_active). A pushed branch with an `AWAITING MERGE OK` status line does not block.
-A clean checkout (no uncommitted or untracked paths) whose HEAD is origin/main or an ancestor of it has no work to
+A clean checkout (no uncommitted or untracked paths, no stash) whose HEAD is origin/main or an ancestor of it has no work to
 lose, so it does not block even when its branch has no remote copy (read-only session; Tyler, 2026-11-11, item 5A).
 """
 import argparse
@@ -88,8 +88,8 @@ def session_problems(allow_held=False):
     dirty = git('status', '--porcelain', '--untracked-files=all')
     if dirty:
         probs.append(f'uncommitted changes in {len(dirty.splitlines())} path(s)')
-    elif on_main():
-        return probs  # clean and every commit is on origin/main: nothing to lose, pushed or not (Tyler, 2026-11-11)
+    elif on_main() and not git('stash', 'list'):
+        return probs  # clean, no stash, every commit on origin/main: nothing to lose, pushed or not (Tyler, 2026-11-11)
     branch = git('rev-parse', '--abbrev-ref', 'HEAD')
     up = git('rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}', check=False)
     if up:
@@ -119,7 +119,8 @@ def selftest():
     import pathlib
     import tempfile
     me = os.path.abspath(__file__)
-    env = {**os.environ, 'GIT_AUTHOR_NAME': 't', 'GIT_AUTHOR_EMAIL': 't@t', 'GIT_COMMITTER_NAME': 't',
+    drop = ('GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE')
+    env = {**{k: v for k, v in os.environ.items() if k not in drop}, 'GIT_AUTHOR_NAME': 't', 'GIT_AUTHOR_EMAIL': 't@t', 'GIT_COMMITTER_NAME': 't',
            'GIT_COMMITTER_EMAIL': 't@t', 'GIT_CONFIG_GLOBAL': os.devnull, 'GIT_CONFIG_NOSYSTEM': '1'}
 
     def run(cwd, *args):
@@ -173,6 +174,10 @@ def selftest():
         (pathlib.Path(w) / 'new/untracked.txt').write_text('u')
         expect('untracked file in a new dir, HEAD = origin/main', w, block=True)
         (pathlib.Path(w) / 'new/untracked.txt').unlink()
+        (pathlib.Path(w) / 'a.txt').write_text('stashed')
+        run(w, 'stash', '-q')
+        expect('clean, branch not pushed, HEAD = origin/main, one stash', w, block=True)
+        run(w, 'stash', 'drop', '-q')
         commit(w, 'c.txt')
         expect('one unpushed commit, branch not pushed', w, block=True)
         expect('one unpushed commit, stop_hook_active', w, block=False, payload='{"stop_hook_active": true}')
