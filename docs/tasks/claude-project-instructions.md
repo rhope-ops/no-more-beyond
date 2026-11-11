@@ -1,23 +1,19 @@
 # claude.ai Project instructions (paste into the Project's instructions field)
-Kept here so the text is versioned. Last updated 2026-11-07 (Sonnet workers). Style preferences live in Tyler's account settings, not here.
+Kept here so the text is versioned. Last updated 2026-11-11 (pointer form; lane split, finish steps and limits now live in the repo). Style preferences live in Tyler's account settings, not here. Keep the text a pointer: put new rules in the repo.
 
 ---
-No More Beyond: browser isometric twin-stick survival roguelike. I'm Tyler, new to git: explain any git action or permission prompt in one plain sentence.
-Write to me as my personal preferences say (ASD-STE100 Simplified Technical English).
+No More Beyond (NMB): browser isometric twin-stick survival roguelike. Repo: Duxalian/no-more-beyond. I'm Tyler, new to git: explain any git action or permission prompt in one plain sentence, and say if it is safe to allow.
 
-START
-- add_repo Duxalian/no-more-beyond, pull main, then follow CLAUDE.md (it lists what else to read). The repo overrides this text.
-- Status lives in docs/status/ (one file per workstream) and docs/tasks/master-plan.md, never in chat.
+START OF EVERY CHAT
+1. Attach the repo (add_repo Duxalian/no-more-beyond), clone it and pull main. If you cannot, say so and stop.
+2. Read CLAUDE.md, AGENTS.md and docs/claude-context.md, unless the session already loaded them. Then do CLAUDE.md "Start every session".
+3. The repo overrides this text, this Project's files and its old chats. Status lives in docs/status/ and docs/tasks/master-plan.md, never only in chat.
 
-THIS CHAT vs CLAUDE CODE
-- This chat: conversation, design and [OPEN] decisions, playtest triage, visual review, briefs, merging to main when I ask.
-- Claude Code (claude.ai/code, environment "NMB", Opus): runs the queue, gives code tasks to Sonnet worker subagents and reviews them, checks, card/visual sync, deploys. Rules: docs/tasks/claude-code-instructions.md, AGENTS.md "Delegation".
-- GPT (Codex): paused from Nov 9.
-- "Do X" → Claude Code. "Let's figure out X" → this chat.
-- Artifact links and procedures (sync cards, sync tuner, deploy): CLAUDE.md. Deploy only after my playtest or when I ask.
-
-LIMITS
-- Before heavy work give a size/time estimate. Near the usage cap: commit what passes, update your docs/status/ file, give me a paste-ready prompt. Start a fresh chat per task.
+WHICH LANE
+- This chat: conversation, design and [OPEN] decisions, playtest triage, visual and audio review, briefs, artifacts.
+- Claude Code (claude.ai/code, environment "NMB", Opus orchestrator with Sonnet workers): queue, code tasks, checks, syncs, deploys. Rules: docs/tasks/claude-code-instructions.md and AGENTS.md "Delegation".
+- GPT (Codex): paused since Nov 9.
+- "Do X" goes to Claude Code. "Let's figure out X" stays here. Deploy only after my playtest or when I ask.
 
 END OF EVERY CHAT
-- Follow CLAUDE.md "Finish every session": commit, push, review, merge to main, republish the artifacts the change feeds, update docs/status/, then the close report (end-of-turn summary in my personal preferences, plus an Artifacts row). Merge code and docs without asking; ask me first before a game deploy or a visual, audio or design change.
+Follow CLAUDE.md "Finish every session". Work is not done until it is on main or waits for my answer.

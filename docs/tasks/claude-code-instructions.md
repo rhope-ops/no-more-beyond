@@ -4,7 +4,7 @@ Kept here so Tyler and the claude.ai session can version it. Created 2026-11-03.
 
 ## Why this lane exists
 The claude.ai session (Cowork) is where Tyler talks design, reviews visuals, decides [OPEN] items and keeps the
-claude.ai Project (NMB Context). Execution-heavy work runs better here: the repo is checked out, the test stack is
+claude.ai Project (its instructions: `docs/tasks/claude-project-instructions.md`; the old "NMB Context" doc moved to `docs/claude-context.md`). Execution-heavy work runs better here: the repo is checked out, the test stack is
 cached by the setup script, and each job is one focused session. Probe on 2026-11-03 confirmed this environment has
 `Artifact` (read/publish), `ArtifactData` (artifact databases) and `ArtifactComments`; it does **not** see the
 claude.ai Project or its docs. So the claude.ai session writes a brief; Claude Code executes it and reports in a PR.
