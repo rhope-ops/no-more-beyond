@@ -9,7 +9,7 @@ const swpSample={x:0,y:0};
 
 // Permanent-node geometry (T25b): Long Meridian (cast range), Far Incision + Wide Bracket (max footprint),
 // Blast Shaping (blast radius), Second Rack (+missiles), Fast Return (flight time). Base values: GAME.abilities.sweep.
-// T54 passive counter-missiles (design.md §6 SWP, D36; Tyler Nov 8: one connected safe patch). They come with SWP itself (no card).
+// T54 passive counter-missiles (design.md §6 SWP, D36; the owner Nov 8: one connected safe patch). They come with SWP itself (no card).
 // When a barrage field appears, the pool (GAME.abilities.sweep.counters.pool, + the Interceptor Rack gain once that node exists) launches at
 // once and cancels one connected patch of sites starting from the site nearest the player; at least `minLand` sites still strike. Interceptors
 // reach their sites within `travel` s of simulation time (offscreen, no explosion). The whole pool recovers together `recovery` s after use and
@@ -48,7 +48,7 @@ function rightDown(e){
  laser=true;mouse.down=false;lastClrClick=-10;
 }
 function swpPointerMove(e){if(!laser||e.clientX===swpAim.screenX&&e.clientY===swpAim.screenY)return;swpAim.tracking=true;swpTrackCursor(e.clientX,e.clientY);}
-// Tyler, Nov 4: the footprint outline always passes through the cursor, clamped between
+// the owner, Nov 4: the footprint outline always passes through the cursor, clamped between
 // the faint min/max outlines. The centre stays fixed; the radius follows the cursor's
 // ground point every frame, so it stays true while the player or camera moves.
 // Until the cursor first moves, the minimum stays (Q109: immediate LMB = minimum footprint).
@@ -105,7 +105,7 @@ function swpExplosion(m){
  if(m.wasted)return;
  if(!m.bomblet){swpScorchAt(m);swpCluster(m);}
  if(!liveOVR.active){hitCircle(m.x,m.y,m.radius,m.damage,'sweep');return;}
- // Falling missiles are exempt from the OVR bubble (Tyler, Nov 4): they land at their site on time.
+ // Falling missiles are exempt from the OVR bubble (the owner, Nov 4): they land at their site on time.
  // The ordinary blast radius and damage remain, but the bubble's interior receives none of that damage.
  ringListInto(swpTargets,m.x,m.y,m.radius);
  for(const e of swpTargets){if(e.hp<=0||e.captured||e.emerge>0||liveBubbleContains(e.x-p.x,e.y-p.y)||(e.x-m.x)**2+(e.y-m.y)**2>=m.radius**2)continue;damageEnemy(e,m.damage,'sweep',m.x,m.y);e.lastHit='sweep';e.hit=.1;}
@@ -225,7 +225,7 @@ function drawOrbitalSweep(){
  let rings=0;for(const m of swpMissiles){if(!m.spent||m.wasted||m.bomblet&&rings++>=F.glowLimit)continue;const x=ox+m.tx,y=oy+m.ty,t=m.age/F.blastLife,r=m.radius*(.4+.6*t);ctx.globalAlpha=(1-t)*F.glow;if(glows<F.glowLimit){ctx.drawImage(swpGlow,x-r*1.4,y-r*.8,r*2.8,r*1.6);glows++;}ctx.globalAlpha=(1-t)*F.overlay;ctx.strokeStyle=GAME.palette.sys;ctx.lineWidth=2/cameraZoom;ctx.beginPath();ctx.ellipse(x,y,r*1.225,r*.707,0,0,Math.PI*2);ctx.stroke();if(t<.35){ctx.globalAlpha=(1-t/.35)*F.glow;ctx.fillStyle='#ffffff';ctx.beginPath();ctx.ellipse(x,y,r*1.225,r*.707,0,0,Math.PI*2);ctx.fill();}}
  ctx.restore();
 }
-// Aim preview (Tyler, Nov 4): ghost missiles loop in real time along the arc onto random spots in the footprint,
+// Aim preview (the owner, Nov 4): ghost missiles loop in real time along the arc onto random spots in the footprint,
 // each ending in a hollow mock blast. Spots re-roll every loop and are not the real impact sites.
 function swpDrawAimPreview(ox,oy,now){
  const F=GAME.fx.swp,Pv=F.preview,P=F.path,a=swpAim,S=GAME.abilities.sweep,lx=.866*(p.x-p.y)-3,ly=.5*(p.x+p.y)-F.launch.pack,cx=.866*(a.x-a.y),cy=.5*(a.x+a.y),h=swpArcHeight(ly,cy,.5*(p.x+p.y)-H/2/cameraZoom-P.margin,P);

@@ -25,7 +25,7 @@ function nvnDeposit(x,y,value,multikill=false){
  if(nvnBatchStamp!==time){nvnCells.clear();nvnBatchStamp=time;}
  const cell=GAME.nevenite.mergeCell,key=Math.floor(x/cell)*65536+Math.floor(y/cell);let g=multikill?nvnCells.get(key):null;
  if(g){g.value+=value;return;}
- // Tyler, Nov 4: at saturation replace the oldest, never merge into an older timer.
+ // the owner, Nov 4: at saturation replace the oldest, never merge into an older timer.
  if(nvnLoot.length>=NVN.limit){let oldest=0;for(let i=1;i<nvnLoot.length;i++)if(nvnLoot[i].serial<nvnLoot[oldest].serial)oldest=i;nvnRetire(oldest);}
  g=nvnPool.pop()||{};Object.assign(g,{x,y,value,key,attract:false,flySpeed:0,dropX:x,dropY:y,age:0,serial:++nvnDropSerial});nvnLoot.push(g);if(multikill)nvnCells.set(key,g);
 }
