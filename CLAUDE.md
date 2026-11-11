@@ -12,7 +12,7 @@ The line above imports `AGENTS.md` (handoff, lanes, checks, tools), so Claude Co
 A session is not done until its work is on `main` (or waits for Tyler's answer, step 3) and every artifact it changed matches `main`. Before the last reply:
 1. **Commit and push** everything that passes. Uncommitted work is lost when the container ends.
 2. **Check**: `python3 tools/check.py --base origin/main`.
-3. **Review**: a fresh reviewer that gets only the diff (`git diff origin/main...HEAD`) and the brief, not your conclusions. Claude Code: an `Agent` subagent (general-purpose). claude.ai: review it yourself and label the result "self-review". Fix MAJOR findings, then check again.
+3. **Review**: a fresh reviewer that gets only the diff (`git diff origin/main...HEAD`) and the brief, not your conclusions. Claude Code: the `nmb-reviewer` subagent (model per `AGENTS.md` "Delegation" routing table). claude.ai: review it yourself and label the result "self-review". Fix MAJOR findings, then check again.
 4. **Merge** your branch into `main` (merge commit; `AGENTS.md` "Git safety"), then republish from `main` each artifact whose source changed ("Artifacts" below). An artifact published from a branch means that branch merges in the same session.
    - **Merge without asking**: code, tools, tests, docs, previews whose look did not change.
    - **Ask Tyler first** (report the review, then one question: Merge / Hold / Change first): a game deploy (`.claude/skills/deploy/SKILL.md`); a visual, art or audio change (art-lane files in `AGENTS.md`, `GAME.art`/`palette`/`music`/`sfx`, a preview's look); any [OPEN] or [APPROVED]-wording change in `docs/design.md`. One answer covers the merge, the artifacts and the deploy.

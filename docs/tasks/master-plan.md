@@ -14,8 +14,8 @@ Prompt (GPT, only if Tyler wakes it): > No More Beyond: read AGENTS.md, CLAUDE.m
 
 | Lane | Who | Gets |
 |---|---|---|
-| CLAUDE | Claude Code orchestrator (cloud, Opus) | Queue, review/merge to main, artifacts (Omniversal Tuner with the Card Editor, Music Studio, Node Previewer, deploys), card/visual sync, perf/bench, `GAME.version`, small code tasks (< ~30 min). |
-| WORKER | Sonnet `nmb-worker` subagent, started by the orchestrator | One brief-ready code task (> ~30 min, allowed files, measurable done criteria) on its own `cc/<topic>` branch; AGENTS.md "Delegation". GPT may take one only if Tyler wakes it. |
+| CLAUDE | Claude Code orchestrator (cloud, Opus) | Queue, review/merge to main, artifacts (Omniversal Tuner with the Card Editor, Music Studio, Node Previewer, deploys), card/visual sync, perf/bench, `GAME.version`, code tasks too small to delegate (AGENTS.md "Delegation"). |
+| WORKER | `nmb-worker` subagent, started by the orchestrator | One brief-ready code task on its own `cc/<topic>` branch; size, model and review rules: AGENTS.md "Delegation". GPT may take one only if Tyler wakes it. |
 | DESIGN | Claude + Tyler | Values, specs, previews, design.md decisions. |
 | TYLER | Tyler | Approvals, playtests, device benches, GitHub settings, branch deletes. |
 

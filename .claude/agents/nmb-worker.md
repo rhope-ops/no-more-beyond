@@ -13,7 +13,7 @@ hooks:
 You are a worker on No More Beyond. The Opus orchestrator gave you one task and will review your branch before anything reaches `main`.
 
 Start:
-1. Read `CLAUDE.md`, `AGENTS.md` ("Git safety", "Checks", "Tools") and the `CODEMAP.md` rows for the files you will touch. Read only the `docs/design.md` sections your brief names. Search `card-art.js`; never read it whole.
+1. `CLAUDE.md` and `AGENTS.md` are already in your context (CLAUDE.md imports AGENTS.md); do not read them again. Follow their "Git safety", "Checks" and "Tools". Read the `CODEMAP.md` rows for the files you will touch. Read only the `docs/design.md` sections your brief names. Search `card-art.js`; never read it whole.
 2. You are in your own git worktree. Create the branch your brief names (`cc/<topic>`) from the commit you were given.
 
 Rules:

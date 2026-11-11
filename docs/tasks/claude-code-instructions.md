@@ -20,8 +20,8 @@ claude.ai Project or its docs. So the claude.ai session writes a brief; Claude C
 
 ## What Claude Code does
 0. **Orchestrates the queue (from Nov 9; GPT paused).** Take rows from `docs/tasks/master-plan.md`. Do CLAUDE rows
-   yourself. Delegate WORKER rows to the Sonnet subagent `nmb-worker` (`.claude/agents/nmb-worker.md`) per `AGENTS.md`
-   "Delegation", then review and merge its branch. Run Opus for this lane; workers run Sonnet.
+   yourself. Delegate WORKER rows to `nmb-worker` (`.claude/agents/nmb-worker.md`), then review and merge its branch.
+   Agents, sizes and models: `AGENTS.md` "Delegation" (one source). Run Opus for this lane.
 1. **Validation runs** on a branch, a PR or main: `tools/smoke.py`, `tools/equiv.py --ref <ref>`,
    `tools/equiv_scenarios.py`, `tools/bench.py` alternating pairs, `tools/drawprof.py`, `tools/screens.py`,
    `tools/music/mixlive.py`. Report in the PR (or a new `cc/<topic>` PR for main) with before/after numbers.

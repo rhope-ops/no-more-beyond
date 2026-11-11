@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""PreToolUse hook for the nmb-worker subagent: blocks git commands a worker must never run.
+"""PreToolUse hook for the nmb-worker and nmb-reviewer subagents: blocks git commands they must never run.
 
 Usage (wired in .claude/agents/nmb-worker.md frontmatter `hooks:`; runs only while that subagent is active):
   python3 tools/worker_guard.py            # reads the hook JSON on stdin
+  python3 tools/worker_guard.py --readonly # nmb-reviewer: also blocks git verbs that change the repo
   python3 tools/worker_guard.py --test     # self-test of the block rules; prints GUARD TEST PASS
 
 Blocks Bash commands that push to main (also a bare push or HEAD while on main), rebase, force-push (--force, -f in
@@ -20,6 +21,9 @@ import sys
 
 SEPARATORS = {';', '&&', '||', '|', '&', '(', ')'}
 GIT_OPTS_WITH_VALUE = {'-C', '-c', '--git-dir', '--work-tree', '--namespace'}
+# --readonly (nmb-reviewer): also block git verbs that change the repo.
+WRITE_VERBS = {'commit', 'add', 'rm', 'mv', 'merge', 'checkout', 'switch', 'restore', 'stash', 'tag', 'apply', 'am',
+               'cherry-pick', 'revert', 'reset', 'push', 'pull', 'clean'}
 
 
 def segments(cmd):
@@ -48,7 +52,7 @@ def current_branch():
     return r.stdout.strip()
 
 
-def check_git(args, branch):
+def check_git(args, branch, readonly=False):
     """args: the words after `git`. Returns a reason to block, or None."""
     i = 0
     while i < len(args) and args[i].startswith('-'):
@@ -56,6 +60,8 @@ def check_git(args, branch):
     if i >= len(args):
         return None
     sub, rest = args[i], args[i + 1:]
+    if readonly and sub in WRITE_VERBS:
+        return f'reviewers are read-only: no git {sub}'
     if sub == 'rebase':
         return 'no rebase; update a branch by merging (AGENTS.md "Git safety")'
     if sub == 'reset' and '--hard' in rest:
@@ -87,11 +93,11 @@ def check_git(args, branch):
     return None
 
 
-def reason(cmd, branch=None):
+def reason(cmd, branch=None, readonly=False):
     for seg in segments(cmd):
         for k, w in enumerate(seg):
             if w == 'git' or w.endswith('/git'):
-                why = check_git(seg[k + 1:], branch if branch is not None else current_branch())
+                why = check_git(seg[k + 1:], branch if branch is not None else current_branch(), readonly)
                 if why:
                     return why
                 break
@@ -112,6 +118,12 @@ def selftest():
     for c in ['git push', 'git push origin HEAD']:     # on main these must block
         if not reason(c, 'main'):
             bad.append(c + ' (on main)')
+    for c in ['git commit -m x', 'git checkout -b y', 'git add .', 'cd a && git merge origin/main']:
+        if not reason(c, 'cc/x', readonly=True):
+            bad.append(c + ' (readonly)')
+    for c in ['git diff origin/main...HEAD', 'git log -p', 'git show HEAD:x', 'git status', 'git fetch origin']:
+        if reason(c, 'cc/x', readonly=True):
+            bad.append(c + ' (readonly allow)')
     for c in bad:
         print('WRONG:', c)
     print('GUARD TEST PASS' if not bad else 'GUARD TEST FAIL')
@@ -121,7 +133,9 @@ def selftest():
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--test', action='store_true', help='run the self-test')
-    if ap.parse_args().test:
+    ap.add_argument('--readonly', action='store_true', help='also block git verbs that change the repo (nmb-reviewer)')
+    opts = ap.parse_args()
+    if opts.test:
         return selftest()
     try:
         hook = json.load(sys.stdin)
@@ -129,7 +143,7 @@ def main():
         return 0
     if hook.get('tool_name') != 'Bash':
         return 0
-    why = reason(hook.get('tool_input', {}).get('command', ''))
+    why = reason(hook.get('tool_input', {}).get('command', ''), readonly=opts.readonly)
     if why:
         print(f'Blocked by tools/worker_guard.py: {why}. Report the need to the orchestrator instead.', file=sys.stderr)
         return 2

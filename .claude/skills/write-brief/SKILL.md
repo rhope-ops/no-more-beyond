@@ -4,7 +4,7 @@ description: Write a task brief for a Sonnet worker (nmb-worker), the Claude Cod
 ---
 # Writing a brief
 
-- **Sonnet worker** (`.claude/agents/nmb-worker.md`): put the brief in the subagent prompt. Write a file `docs/tasks/cc-<topic>.md` only when the task spans more than one session. Rules: `AGENTS.md` "Delegation".
+- **Sonnet worker** (`.claude/agents/nmb-worker.md`): put the brief in the subagent prompt. Write a file `docs/tasks/cc-<topic>.md` only when the task spans more than one session. Size, model and review rules: `AGENTS.md` "Delegation" (one source); name the model in the brief when the routing table says opus.
 - **Claude Code lane / GPT:** one file per job, `docs/tasks/cc-<topic>.md` or `docs/tasks/gpt-<topic>.md`, plus a row in `docs/tasks/master-plan.md`.
 
 Include:
