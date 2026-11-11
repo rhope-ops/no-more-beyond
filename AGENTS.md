@@ -91,7 +91,6 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 | staticchain.py / extract.py / alias.py / htmlscripts.py | Consolidation: wrapper chain → named functions, move a live definition to its owner, collapse aliases, locate inline scripts |
 | jsedit.py / merge_helpers.py | Helper modules for editing minified legacy files and hand-merging chains (imported, not run) |
 | cloud-setup.sh | Setup script for the Claude Code cloud environment |
-| git-hooks/pre-push | Git hook for every tool (installed by `git config core.hooksPath tools/git-hooks`; the SessionStart hook sets it): blocks force-pushes, non-fast-forward pushes and deleting main; chains to an old .git/hooks/pre-push; `--test` self-test. From standard_project |
 | log_check.py | Check docs/LOG.md against the "Project log" rules (columns, types, times, arcs, evidence); `--test`. From standard_project |
 | timeline.py | Render docs/LOG.md as one self-contained HTML timeline (`"No More Beyond=docs/LOG.md@Duxalian/no-more-beyond" -o FILE`); refuses a log that fails log_check; `--test`. From standard_project |
 | drift.py / sync_baseline.py | Report only: how this repo differs from Duxalian/standard_project (`drift.py`; it imports sync_baseline.py). Never run sync_baseline.py `--apply` here without Tyler: it would migrate AGENTS.md. From standard_project |
