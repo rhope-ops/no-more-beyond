@@ -11,8 +11,8 @@ claude.ai Project or its docs. So the claude.ai session writes a brief; Claude C
 
 ## Environment
 - claude.ai/code, environment **NMB** (renamed from "NMB validation", Tyler 2026-11-10): setup script =
-  `tools/cloud-setup.sh` (paste the file). Network **Trusted** (PyPI and Ubuntu archives are on the default allowlist).
-  No Playwright download hosts: Playwright 1.63.0 uses the image's preinstalled Chromium build 1243 in `/opt/pw-browsers`.
+  `tools/cloud-setup.sh` (paste the file). Network **Limited** with "Allow package managers" on and no extra domains (Tyler 2026-11-11; the UI replaced
+  "Trusted" with this; the default list has PyPI and the Ubuntu archives). No Playwright download hosts: Playwright 1.63.0 uses the image's preinstalled Chromium build 1243 in `/opt/pw-browsers`.
   Sessions in another environment get Playwright from the SessionStart hook `.claude/hooks/session-start.sh`.
 - Ubuntu 24.04, repo cloned per session. One browser job at a time (`--jobs 1` where a tool has it); headless and muted.
 - Headless is software rendering: use numbers for code-change comparisons only. Tyler's Shift+B / Shift+P are the
