@@ -187,7 +187,7 @@ const TREES=[
   merge:N('Pair Production','A cast that kills 20 or more enemies fires a free echo blast 0.5 s later at 40% damage.','PLACEHOLDER',{dmg:{DAB:.05}}),
   caps:[N('Shield Rupture','DAB stops ignoring shields: it breaks every NVN shield it crosses and shielded enemies take 50% damage. The anti-swarm cannon becomes the shield breaker.','NEW'),
         N('Sweeping Annihilation','Release holds the blast for 1.5 s while it follows the cursor across up to 90°, 60% damage per enemy per pass. One cast mows a whole flank.','NEW')]},
- // Final weapon, undecided (Tyler, Nov 4): a placeholder with "?" as its first node and the rest in silhouette.
+ // Final weapon, undecided (the owner, Nov 4): a placeholder with "?" as its first node and the rest in silhouette.
  {key:'UNK',label:'?',angle:0,ghost:true,root:N('?','Final weapon, to be decided.','PENDING'),
   A:[N('','','PENDING'),N('','','PENDING'),N('','','PENDING')],B:[N('','','PENDING'),N('','','PENDING'),N('','','PENDING')],
   merge:N('','','PENDING'),caps:[N('','','PENDING'),N('','','PENDING')]},
@@ -227,7 +227,7 @@ const UTIL=[
   br:[[N('Spare Draft','+1 reroll per run.','PLACEHOLDER',{},10),N('Locked Card','Lock one card so it stays through a reroll.','PLACEHOLDER'),N('Boss Bounty','+1 reroll per boss kill.','PLACEHOLDER'),N('Fresh Eyes','The first reroll of each draft is free.','PLACEHOLDER')],
       [N('Veto','+1 banish per run.','PLACEHOLDER',{},10),N('Clean Pool','Banishing a card also removes its lower tiers.','PLACEHOLDER'),N('Elite Veto','+1 banish per 25 elite kills.','PLACEHOLDER'),N('Grudge','Banishes carry into the next run.','PLACEHOLDER')],
       [N('Fortune','+10% weight toward higher rarities.','PLACEHOLDER'),N('Affinity','Cards for weapons you carry are 25% more likely.','PLACEHOLDER'),N('Wild Card','5% chance a draft deals a fourth card one rarity higher.','PLACEHOLDER'),N('Foresight','The draft screen shows the rarities of the next draft.','PLACEHOLDER')]],
-  // Tyler, Nov 5: the Drafting capstone guarantees a weapon at run start (opening armory).
+  // the owner, Nov 5: the Drafting capstone guarantees a weapon at run start (opening armory).
   merge:N('Opening Armory','Every run opens with a special selection: every weapon you do not already carry, all on one screen as Innate cards shrunk to fit. Take one and deploy with it. The first earned level-up draft then deals normally and offers no weapon you already own.','NEW')},
  {key:'SRV',label:'SURVIVAL',angle:90,root:N('Vital Frame','+10% max VIT.','KEPT',{vit:.10}),
   br:[[N('Thick Plating','+15% max VIT.','PLACEHOLDER',{vit:.15}),N('Ablative Layer','The first hit every 10 s deals 50% less.','PLACEHOLDER',{guard:1}),N('Deflector','−15% damage from hostile rounds.','PLACEHOLDER'),N('Last Stand','Below 30% VIT, −20% damage taken.','PLACEHOLDER',{guard:1})],
@@ -249,7 +249,7 @@ const NODES=[],BY={};
 const R={core:300,sub:352,t:[414,472,530],merge:592,cap:656,ut:[414,470,526,582],umerge:642,final:712};
 const LAT={br:36,cap:46,ubr:38};
 const rad=a=>a*Math.PI/180;
-// Arena floor radius (ground units). Game weapons reach 300-470 (SLC 300, CLR 360, NAM 260 + 110, BMR 468), so the floor holds them (Tyler, Nov 8).
+// Arena floor radius (ground units). Game weapons reach 300-470 (SLC 300, CLR 360, NAM 260 + 110, BMR 468), so the floor holds them (the owner, Nov 8).
 const ARENA=400,RIM=ARENA+26,FIELD_GAP=96;
 // The rim seen in the default view is an ellipse (ground basis: x 1.2247, y 0.7071). Every tree starts FIELD_GAP outside it, so no star or label sits on the floor.
 function rimR(a){return 1/Math.hypot(Math.cos(a)/(RIM*1.2247),Math.sin(a)/(RIM*.7071));}
@@ -312,7 +312,7 @@ function sfx(name){if(name==='uiHover')name='hoverGlass';const d=SFX[name];if(!d
 const screen=document.getElementById('screen'),cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let W=0,H=0,DPR=1;
 const cam={x:0,y:0,z:1,tz:1,tx:0,ty:0,fit:1,yaw:45,el:35.264,tyaw:45,tel:35.264};
-// Tilt is off for now (Tyler, Nov 8): the view stays on the game's default projection (yaw 45°, elevation 35.26° = the game's ground
+// Tilt is off for now (the owner, Nov 8): the view stays on the game's default projection (yaw 45°, elevation 35.26° = the game's ground
 // transform .866/.5, ISO_A/ISO_B in hud-ring.js). Pan and zoom stay on. Set ALLOW_TILT to true to bring the 3D turn back.
 const ALLOW_TILT=false,ALLOW_PAN=true;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -328,7 +328,7 @@ function basis(){const y=rad(cam.yaw),e=Math.sin(rad(cam.el));BA=[K*Math.cos(y),
 const ARENA_LIFT=Math.cos(rad(35.264));
 const proj=(x,y)=>({X:BA[0]*x+BA[2]*y,Y:BA[1]*x+BA[3]*y});  // ground -> field units (centre-relative)
 
-// ================= Sky: Westerlund 1 seen from inside the cluster (Tyler, Nov 8; design.md §9 "Backdrop revision") =================
+// ================= Sky: Westerlund 1 seen from inside the cluster (the owner, Nov 8; design.md §9 "Backdrop revision") =================
 // A sensor rendering of a real sky. Static layers are baked once per size (WebGL fragment shader, then drawn as images);
 // the per-frame path only blits images and a few strokes. Red is reserved for danger: nothing here may fall in hue 345-30.
 const SKY={
@@ -354,7 +354,7 @@ const SKY={
  stars:{far:5200,mid:900,bright:60,fore:10},  // star counts: far field (faint), mid, bright (unspiked), foreground with spikes (max 12)
  dust:1,                     // dust lane strength (1 = default; stars behind lanes dim and turn amber)
  coreCap:.010,               // max relative luminance of the base sky under the arena ellipse (arms: .35x); sky_check gates the summed backdrop at p99 <= .040 (danger red >= 3.5:1)
- lbv:{x:.32,y:.18,          // Wd1-243 position (Tyler, Nov 8 comment: a bit up and left of .36/.22), fraction of the screen (clear of title top-left, inspector top-right)
+ lbv:{x:.32,y:.18,          // Wd1-243 position (the owner, Nov 8 comment: a bit up and left of .36/.22), fraction of the screen (clear of title top-left, inspector top-right)
   size:250,                  // stamp diameter, CSS px
   period:60,                 // breath period, s (allowed 40-90)
   amp:.12},                  // breath amplitude, fraction (allowed .10-.15)
@@ -362,7 +362,7 @@ const SKY={
  parallax:{base:1,lbv:1,fore:2.2},  // drift multipliers against the pan/tilt drift of the base layer (base, arms, overlay and extras move together; the LBV stamp follows lbv)
  arenaDim:.2,                // multiply under the arena (screen space, follows the arena): the streams flow all the way to the core but stay inside the luminance budget
  extras:true,                // one amber hypergiant and one warm supergiant, stars only (far field)
- hole:{on:true,              // small black hole at the vortex core, behind the arena centre (Tyler, Nov 8 comments)
+ hole:{on:true,              // small black hole at the vortex core, behind the arena centre (the owner, Nov 8 comments)
   r:34,shadow:6,              // accretion disk outer radius and shadow radius, CSS px
   tilt:-.5,incl:.32,          // disk position angle (rad) and inclination squash (1 = face-on)
   spin:1,streaks:70},         // disk turn rate as a multiple of the dust flow rate (spiral.flowTheta per flowPeriod); seeded streaks
@@ -512,7 +512,7 @@ function skyBakeDetail(P,G){
  if(SKY.extras){const hy=skyStarStamp(spikes?16:0,7,[255,228,150],sc);skyStamp.ex.push(hy);skyExtra.push({x:.83,y:.80,s:hy});
   const st=skyStarStamp(spikes?10:0,4,[255,226,170],sc);skyStamp.ex.push(st);skyExtra.push({x:.18,y:.62,s:st});
   }
- // black hole (Tyler, Nov 8 comment): a small inclined accretion disk that turns with the dust flow, a dark shadow and a thin photon ring.
+ // black hole (the owner, Nov 8 comment): a small inclined accretion disk that turns with the dust flow, a dark shadow and a thin photon ring.
  // Disk: soft glow + seeded streaks (they make the turning visible). Cap: the shadow and the ring. Amber/warm white/pale cyan only (no red).
  skyHole=null;
  if(SKY.hole.on){const B=SKY.hole,R=Math.round(B.r*sc),n=2*R+2,d=document.createElement('canvas');d.width=d.height=n;const g=d.getContext('2d'),m=n/2,r0=B.shadow*sc;
@@ -662,7 +662,7 @@ const PACKS={
 function NAM_BASE(){const a=rnd()*6.283,out=[];for(const r of [0,26])for(const lat of [-18,0,18])out.push(SP('shiver',a,{r,lat,beh:'march'}));return{spawns:out,at:190,tau:2.05};}
 // DRN passive pack: ranged units hang back inside the sniper's reach (§11: Lancers are countered by DRN passive); the perimeter stays folded.
 function passivePack(n){const a=rnd()*6.283;return{spawns:Array.from({length:n},(_,i)=>SP('lancer',a+i*jit(.9,.3),{beh:'hold',hold:jit(340,.08),snipe:1,delay:i*.35})),kind:'passive'};}
-// SWP Torrent group: one group per encounter, its size varying with the counter pool (always 3-5 more Torrents than counter-missiles, Tyler Nov 8)
+// SWP Torrent group: one group per encounter, its size varying with the counter pool (always 3-5 more Torrents than counter-missiles, the owner Nov 8)
 // and its spread varying but never wider than one SWP footprint (game footMax 180, less the blast margin), so one salvo answers the barrage.
 function torrentGroup(spread,lancers){const W=WP().SWP,A=GAME.abilities.sweep,n=W.counters+3+Math.floor(rnd()*3),a=rnd()*6.283,H=jit(365,.04),R=(A.footMax-W.blast*1.5)*spread,out=[];
  for(let i=0;i<n+lancers;i++){const r=R*Math.sqrt(rnd()),t=rnd()*6.283,dr=Math.cos(t)*r,dl=Math.sin(t)*r;
@@ -730,7 +730,7 @@ function stepHostiles(dt){
  for(let i=hostiles.length-1;i>=0;i--){const h=hostiles[i];h.x+=h.vx*dt;h.y+=h.vy*dt;h.t+=dt;h.life-=dt;let gone=h.life<=0;
   if(!gone&&(h.x-pl.x)**2+(h.y-pl.y)**2<64){gone=true;if(pl.inv<=0)hurt(HOST.dmg,h.x-h.vx,h.y-h.vy);}
   if(gone){hostiles[i]=hostiles[hostiles.length-1];hostiles.pop();}}}
-// The preview player never takes damage (Tyler, Nov 8): it evades. A hit that still lands is only counted (P.hits), so a test can catch a failed dodge.
+// The preview player never takes damage (the owner, Nov 8): it evades. A hit that still lands is only counted (P.hits), so a test can catch a failed dodge.
 function hurt(){P.hits=(P.hits||0)+1;}
 // ---- SWP barrage: hex strike sites around the player (GAME.enemyCombat.artillery: hex 19, telegraph 1.5 s, impact 0.35 s); counter-missiles
 // launch at once, reach the sites offscreen within 0.2 s, flash amber 0.2 s, bright green 0.2 s, then stay faint green (design §6 SWP, O-45).
@@ -745,7 +745,7 @@ function hexLattice(n){const R=HEXR(),pos=(q,r)=>({q,r,x:1.5*R*q,y:Math.sqrt(3)*
 const hexNear=(a,b)=>Math.abs(Math.hypot(a.x-b.x,a.y-b.y)-Math.sqrt(3)*HEXR())<1;
 function startBarrage(g){const A=GAME.enemyCombat?.artillery||{},n=Math.min(CELL_MAX,g.length),lat=hexLattice(n),tel=A.telegraph||1.5;
  for(let i=0;i<n;i++)cells.push({x:pl.x+lat[i].x,y:pl.y+lat[i].y,age:0,dur:tel+rnd()*.15,src:g[i].id,cut:-1,hit:false});
- // counter-missiles cancel one connected patch (Tyler, Nov 8: a safe net of 3-5 adjacent cells, at least 3 touching each other); at least 3 sites still land
+ // counter-missiles cancel one connected patch (the owner, Nov 8: a safe net of 3-5 adjacent cells, at least 3 touching each other); at least 3 sites still land
  const k=Math.max(0,Math.min(wp.SWP.counters,cells.length-3)),ring1=cells.filter((c,i)=>i&&hexNear(c,cells[0]));const patch=[];
  if(k&&ring1.length){patch.push(ring1[Math.floor(rnd()*ring1.length)]);
   while(patch.length<k){let best=null,bs=-1;for(const c of cells){if(patch.includes(c))continue;const t=patch.filter(p=>hexNear(p,c)).length;if(t>bs||t===bs&&rnd()<.5){bs=t;best=c;}}if(!best||bs<1)break;patch.push(best);}}
@@ -779,8 +779,8 @@ function moveEnemy(e,dt){if(e.stun>0)return;let dx=pl.x-e.x,dy=pl.y-e.y;const d=
  // 'march': straight in (packs a weapon leads on: CLR, DAB, NAM)
  const n=Math.hypot(vx,vy)||1;e.x+=vx/n*sp*dt;e.y+=vy/n*sp*dt;}
 // SLC charges recharge in series (game: one dashCooldown per charge).
-// Evasion (Tyler, Nov 8): a red round whose path passes within 16 of the player in the next 0.45 s (world time) pushes the player across its path.
-function dodgeVel(){let x=0,y=0;if(enc&&enc.w==='SLC')return null; // SLC encounters: the player never steps aside; the slice is the dodge (Tyler, Nov 8)
+// Evasion (the owner, Nov 8): a red round whose path passes within 16 of the player in the next 0.45 s (world time) pushes the player across its path.
+function dodgeVel(){let x=0,y=0;if(enc&&enc.w==='SLC')return null; // SLC encounters: the player never steps aside; the slice is the dodge (the owner, Nov 8)
  for(const h of hostiles){const rx=pl.x-h.x,ry=pl.y-h.y,v2=h.vx*h.vx+h.vy*h.vy||1,t=(rx*h.vx+ry*h.vy)/v2;if(t<0||t>.45)continue;
   const cx=rx-h.vx*t,cy=ry-h.vy*t,c=Math.hypot(cx,cy);if(c>16)continue;const v=Math.sqrt(v2),nx=-h.vy/v,ny=h.vx/v,side=(cx*nx+cy*ny)>=0?1:-1,w=1-c/16;x+=nx*side*w;y+=ny*side*w;}
  const m=Math.hypot(x,y);return m?{x:x/m*WALK*1.25,y:y/m*WALK*1.25}:null;}
@@ -928,7 +928,7 @@ function step(dt){
    for(let s=0;s<shots;s++){const a=P.phase*.5+(drn.shots%D.count)*6.283/D.count,dx=Math.cos(a)*D.orbit,dy=Math.sin(a)*D.orbit;hit(t,15*D.sniperDmg);if(D.mark)t.mark=3;fx('snipe',dx,dy,0,DRN_COL(),{tx:t.x,ty:t.y+s*2,life:.16});}}}
  // NAM: pull (enhanced), fuse, Implosion, Afterglow, Singularity, Fission
  for(const q of fxs){q.t+=dt;if(q.type==='namFly'){if(!q.done&&q.t>=q.life){q.done=true;fx('nam',q.tx,q.ty,q.r,q.col,{life:(q.X.hold?6:q.X.fuse)+.2,m:q.m,enh:q.enh,X:q.X});}}
-  else if(q.type==='nam'){const X=q.X,C=GAME.response.nam; // only the enhanced core pulls and siphons (game weapon-nam.js; Tyler, Nov 8)
+  else if(q.type==='nam'){const X=q.X,C=GAME.response.nam; // only the enhanced core pulls and siphons (game weapon-nam.js; the owner, Nov 8)
    if(q.enh&&q.t<q.life-.2)for(const e of enemies){const d=Math.hypot(q.x-e.x,q.y-e.y);if(e.hp>0&&d<q.r){const res=e.elite?C.eliteResistance:0;e.cap={x:q.x,y:q.y,pull:(e.r<=C.smallRadius?C.pullSpeed*2:C.pullSpeed)*(1-res)};
     {const g=X.siphon*dt,room=P.nmax-P.nvn;P.nvn+=Math.min(g,Math.max(0,room));if(X.overflow&&g>room)q.fuel=(q.fuel||0)+g-Math.max(0,room);}}}
    if(!q.done&&q.t>=q.life-.2){q.done=true;const mult=(X.hold?1.5:q.child?.4:1)*(1+(q.fuel||0)*.05); /* Overflow fuel: +5% per NVN */ area(q.x,q.y,q.r,60*q.m*mult);fx('namBurst',q.x,q.y,q.r,q.col,{life:GAME.abilities.nab.burst.life});
@@ -1013,7 +1013,7 @@ function groundSet(){const s=S()*DPR,c=toScreen(0,0);ctx.setTransform(BA[0]*s,BA
 function drawArena(time){
  groundSet();const s=S();
  // space made solid: a dark glass disc; the sky shows through it, with engraved rings, a turning square-within-square and a lit rim
- // Floor (Tyler, Nov 8): nearly opaque, so the sky barely shows through. The inner square clears the HUD ring and its labels
+ // Floor (the owner, Nov 8): nearly opaque, so the sky barely shows through. The inner square clears the HUD ring and its labels
  // (ring R 44 x zoom 1.6 = 70 ground units, labels to ~95); the outer square's corners ride its circle as it turns; the rim fades out like the edge of real space.
  // NMB SIGIL (single spec, shared with the menu reticle): anchor A=ARENA. RO=A/PHI (corner circle), HO=RO/sqrt2, HI=HO/sqrt2=A/(2 PHI),
  // RM=RO*sqrt(PHI) half-step ring; ring opacity falls by 1/PHI outward from RO (.17).
