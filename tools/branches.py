@@ -21,7 +21,7 @@ main, so the agent either finishes (CLAUDE.md "Finish every session") or says in
 stop always passes (stop_hook_active). A pushed branch with an `AWAITING MERGE OK` status line does not block.
 A clean checkout (no uncommitted or untracked paths, no stash) whose HEAD is origin/main or an ancestor of it has no work to
 lose, so it does not block even when its branch has no remote copy (read-only session; Tyler, 2026-11-11, item 5A).
-The hook fails closed (Tyler, 2026-11-11, item 7A): when origin/main cannot be resolved, also after one fetch of it, or
+The hook fails closed (Tyler, 2026-11-11, item 7A): when origin/main cannot be resolved, also after the one fetch of origin, or
 when the hook raises an unexpected error, it blocks with exit 2 and the reason on stderr (Claude Code lets a stop pass
 on any other non-zero exit). stop_hook_active still passes. --session reports the same cases as NOT DONE, exit 1.
 """
@@ -39,28 +39,23 @@ def git(*args, check=True):
 
 
 def fetch():
+    """One fetch of origin (20 s cap, inside the 30 s Stop hook timeout). Return a short note on how it went."""
     try:
-        subprocess.run(['git', 'fetch', '-q', '--prune', 'origin'], capture_output=True, timeout=20)
+        r = subprocess.run(['git', 'fetch', '-q', '--prune', 'origin'], capture_output=True, text=True, timeout=20)
     except subprocess.TimeoutExpired:
         print('fetch timed out; using local refs', file=sys.stderr)
+        return 'fetch of origin timed out after 20 s'
+    except OSError as e:
+        return f'fetch of origin failed: {e}'
+    return f'fetch of origin failed: {r.stderr.strip() or r.returncode}' if r.returncode else "fetch of origin ran"
 
 
-def main_ref_problem(allow_fetch):
-    """None if origin/main resolves to a commit; else the reason. Fetches origin main once first if allowed."""
-    def resolves():
-        return bool(git('rev-parse', '--verify', '-q', 'origin/main^{commit}', check=False))
-    if resolves():
+def main_ref_problem(fetch_note):
+    """None if origin/main resolves to a commit; else the reason. fetch_note: how the one fetch before it went.
+    No second fetch: two 20 s fetches could pass the 30 s hook timeout, and a killed hook lets the stop pass."""
+    if git('rev-parse', '--verify', '-q', 'origin/main^{commit}', check=False):
         return None
-    note = 'no fetch: --no-fetch'
-    if allow_fetch:
-        try:
-            r = subprocess.run(['git', 'fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main'],
-                               capture_output=True, text=True, timeout=20)
-            note = 'fetch of origin main ' + (f'failed: {r.stderr.strip() or r.returncode}' if r.returncode else 'ran')
-        except (subprocess.TimeoutExpired, OSError) as e:
-            note = f'fetch of origin main failed: {e}'
-        if resolves():
-            return None
+    note = fetch_note or 'no fetch: --no-fetch'
     return (f'origin/main cannot be resolved ({note}), so the hook cannot tell whether the work is on main. '
             'Fix the remote (git remote -v; git fetch origin main) and run python3 tools/branches.py --session')
 
@@ -226,9 +221,9 @@ def selftest():
         print(f"{'ok  ' if ok else 'FAIL'} --session, origin/main missing: rc={rc} {out[:70]!r}")
         url = f'{tmp}/origin.git'
         run(w, 'remote', 'set-url', 'origin', f'{tmp}/gone.git')
-        expect('origin/main missing, fetch fails', w, block=True, reason='fetch of origin main failed', fetch=True)
+        expect('origin/main missing, fetch fails', w, block=True, reason='fetch of origin failed', fetch=True)
         run(w, 'remote', 'set-url', 'origin', url)
-        expect('origin/main missing, one fetch restores it (HELD)', w, block=False, fetch=True)
+        expect('origin/main missing, the fetch restores it (HELD)', w, block=False, fetch=True)
         expect('unexpected error (payload not an object)', w, block=True, payload='[]', reason='Stop hook error')
 
     print('BRANCHES TEST PASS' if not fails else f'BRANCHES TEST FAIL: {fails} case(s)')
@@ -239,9 +234,7 @@ def stop_hook(hook, no_fetch):
     """Return the hook exit code. Exit 2 + stderr blocks the stop; exit 0 + JSON decision=block also blocks."""
     if not isinstance(hook, dict):
         raise TypeError(f'hook payload is {type(hook).__name__}, not a JSON object')
-    if not no_fetch:
-        fetch()
-    bad = main_ref_problem(not no_fetch)
+    bad = main_ref_problem(None if no_fetch else fetch())
     if bad:
         print(f'Stop blocked: {bad}.', file=sys.stderr)
         return 2
@@ -278,11 +271,10 @@ def main():
                   'python3 tools/branches.py --session, or fix tools/branches.py.', file=sys.stderr)
             return 2
 
-    if not a.no_fetch:
-        fetch()
+    note = None if a.no_fetch else fetch()
     if a.session:
         try:
-            bad = main_ref_problem(not a.no_fetch)
+            bad = main_ref_problem(note)
             probs = [bad] if bad else session_problems(allow_held=True)
         except Exception as e:
             probs = [f'check failed: {type(e).__name__}: {e}']
