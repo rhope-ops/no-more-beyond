@@ -109,7 +109,7 @@ Status is one file per open workstream in `docs/status/` (rules in "Handoff"). R
 
 The project log feeds a timeline of milestones, breakthroughs and narratives for readers outside the project (Tyler, 2026-11-11). Decisions still go in their canonical documents (rules above); the log records how the project got there. Section from Duxalian/standard_project.
 
-- Location: docs/LOG.md, unless "Project rules" names another place. A public repo must name a private place (for example a private Claude doc), because entries can hold environment or security detail.
+- Location: docs/LOG.md (this repo is private). If the repo becomes public, move the log to a private place (for example a private Claude doc), because entries can hold environment or security detail.
 - Append an entry in the same turn the event happens. Backfill the same turn if you missed one.
 - One row per event. Columns, in this order: # | When (CT) | Type | Arc | Topic | Raised by | What the other missed | Evidence | Result.
 - When: `YYYY-MM-DD HH:MM` in America/Chicago. A range: `YYYY-MM-DD HH:MM–HH:MM`. Mark an estimate with `~`.

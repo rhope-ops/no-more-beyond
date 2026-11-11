@@ -21,7 +21,7 @@ Backfill (2026-11-11): rows before #13 are milestones taken from commit messages
 | # | When (CT) | Type | Arc | Topic | Raised by | What the other missed | Evidence | Result |
 |---|---|---|---|---|---|---|---|---|
 | 0 | 2026-10-29 17:32 | milestone | setup | Game imported into the repo | git | - | Commit b2b74d5 | No More Beyond v37 imported from the published artifact |
-| 1 | 2026-10-30 09:43 | milestone | releases | v38 published | git | - | Commit 93e5791 | First version published from the repo |
+| 1 | 2026-10-30 09:43 | milestone | releases | v38 published | git | - | Commit 93e5791 | v38 published; bench and next step recorded |
 | 2 | 2026-10-30 14:32 | milestone | performance | First real-device bench | git | - | Commit ea39337 | Baseline on v40 at 4K 144 Hz |
 | 3 | 2026-10-30 23:32 | milestone | art-audio | Art direction set | git | - | Commit 0697823 | Tactical Neon art direction in design.md; v48 playtest build |
 | 4 | 2026-11-02 06:04 | milestone | releases | v49 published | git | - | Commits 01a61e0, e068a5c | v49 published; music merged as Opus |
