@@ -2,6 +2,8 @@
 # Cloud sessions: make tools/smoke.py and the other browser checks runnable even when the session did not
 # start in the "NMB" environment (whose setup script, tools/cloud-setup.sh, already does this).
 set -euo pipefail
+# Git hooks for every agent (tools/git-hooks/pre-push blocks force-pushes; Tyler 2026-11-11). Only when no other hooks path is set.
+git -C "${CLAUDE_PROJECT_DIR:-.}" config --get core.hooksPath >/dev/null 2>&1 || git -C "${CLAUDE_PROJECT_DIR:-.}" config core.hooksPath tools/git-hooks || true
 if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then exit 0; fi
 cd "${CLAUDE_PROJECT_DIR:-.}"
 
