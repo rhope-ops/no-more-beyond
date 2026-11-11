@@ -64,7 +64,7 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 
 | Tool | Use |
 |---|---|
-| branches.py | Remote branches vs main (MERGED / IN-MAIN = safe to delete, OPEN = not merged); `--session` checks this checkout; `--stop-hook` is the Claude Code Stop hook |
+| branches.py | Remote branches vs main (MERGED / IN-MAIN = safe to delete, OPEN = not merged); `--session` checks this checkout; `--stop-hook` is the Claude Code Stop hook (passes a clean checkout whose HEAD is on origin/main); `--test` self-test |
 | worker_guard.py | PreToolUse hook for `nmb-worker` (push to main, force-push, rebase, reset --hard) and `nmb-reviewer` (`--readonly`: also every git verb that changes the repo); `--test` self-test |
 | check.py | Runs the checks a diff needs (lint, smoke, `--refactor` equiv/scenarios, perf pairs); `--dry-run` shows the plan |
 | smoke.py | Load, start a run, fire every weapon, check drafting rules and the CLAUDE.md invariants (start kit, red warnings, NAM, Interdict, all-caps HUD) |
