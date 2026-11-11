@@ -104,3 +104,21 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 
 ## Current task
 Status is one file per open workstream in `docs/status/` (rules in "Handoff"). Read all of them at session start; `python3 tools/branches.py` lists branches not on `main`.
+
+## Project log
+
+The project log feeds a timeline of milestones, breakthroughs and narratives for readers outside the project (Tyler, 2026-11-11). Decisions still go in their canonical documents (rules above); the log records how the project got there. Section from Duxalian/standard_project.
+
+- Location: docs/LOG.md (this repo is private). If the repo becomes public, move the log to a private place (for example a private Claude doc), because entries can hold environment or security detail.
+- Append an entry in the same turn the event happens. Backfill the same turn if you missed one.
+- One row per event. Columns, in this order: # | When (CT) | Type | Arc | Topic | Raised by | What the other missed | Evidence | Result.
+- When: `YYYY-MM-DD HH:MM` in America/Chicago. A range: `YYYY-MM-DD HH:MM–HH:MM`. Mark an estimate with `~`.
+- Type, one of:
+  - `milestone`: a deliverable exists or a goal is met (first import works, v1 published).
+  - `breakthrough`: a test or idea removes a blocker or changes direction.
+  - `miss`: a wrong assumption, failed test or dead end. Record it honestly for both sides.
+  - `decision`: Tyler decides, or overrules a recommendation. Also record it where this repo's rules say decisions go.
+- Arc: a short kebab-case name for the narrative thread (for example `email-delivery`). Each arc has one row in the Arcs table: Arc | Span | Summary (one sentence) | Outcome.
+- Raised by: who first said it (Tyler, Claude, a named agent or person). "What the other missed": the gap on the other side, or `-`.
+- Evidence: a commit, file, test or measurement. Never chat text alone.
+- If you cannot write to the log (no tool for it), put the full entry in your turn summary under Copy, with "Paste into: project log".

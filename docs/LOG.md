@@ -1,0 +1,36 @@
+# Project log: No More Beyond
+
+Source for a timeline of milestones, breakthroughs and narratives. Rules: AGENTS.md, "Project log". Newest last. Times are America/Chicago.
+
+Backfill (2026-11-11): rows before #13 are milestones taken from commit messages on main only. Misses and decisions from that time were not logged, so they are not here; "Raised by" is `git` where the commit does not say.
+
+## Arcs
+
+| Arc | Span | Summary | Outcome |
+|---|---|---|---|
+| setup | 2026-10-29 17:32–2026-11-10 21:38 | Game moves from an artifact into a repo with rules. | Rules aligned with standard_project (#12) |
+| releases | 2026-10-30 09:43–2026-11-02 06:04 | Regular published game versions. | v38 to v49 published (#1, 4) |
+| performance | 2026-10-30 14:32 | Frame rate measured on real hardware. | 4K 144 Hz baseline (#2) |
+| art-audio | 2026-10-30 23:32–2026-11-09 07:37 | Art direction, soundtrack and music tools. | Tactical Neon, soundtrack, Music Studio (#3, 5, 10, 11) |
+| agent-workflow | 2026-11-03 16:20–2026-11-07 14:45 | Work moves to a Claude Code lane and Sonnet workers. | Lane deploys; worker pilot done (#6, 7, 8) |
+| tools | 2026-11-08 15:32 | One tuner for visuals, SFX, values, menus and cards. | Omniversal Tuner published (#9) |
+| project-ops | 2026-11-11 | Project log for timelines. | Log in this repo (#13) |
+
+## Log
+
+| # | When (CT) | Type | Arc | Topic | Raised by | What the other missed | Evidence | Result |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 2026-10-29 17:32 | milestone | setup | Game imported into the repo | git | - | Commit b2b74d5 | No More Beyond v37 imported from the published artifact |
+| 1 | 2026-10-30 09:43 | milestone | releases | v38 published | git | - | Commit 93e5791 | v38 published; bench and next step recorded |
+| 2 | 2026-10-30 14:32 | milestone | performance | First real-device bench | git | - | Commit ea39337 | Baseline on v40 at 4K 144 Hz |
+| 3 | 2026-10-30 23:32 | milestone | art-audio | Art direction set | git | - | Commit 0697823 | Tactical Neon art direction in design.md; v48 playtest build |
+| 4 | 2026-11-02 06:04 | milestone | releases | v49 published | git | - | Commits 01a61e0, e068a5c | v49 published; music merged as Opus |
+| 5 | 2026-11-02 06:41 | milestone | art-audio | Soundtrack in the game | git | - | Commit b76ba17 | v51 soundtrack integration published |
+| 6 | 2026-11-03 16:20 | milestone | agent-workflow | Claude Code cloud lane set up | git | - | Commit b32459e | Setup script, lane instructions, first brief |
+| 7 | 2026-11-03 17:08 | milestone | agent-workflow | First deploy by the cloud lane | git | - | Commit d752c3a | v53 deployed by Claude Code |
+| 8 | 2026-11-07 14:45 | milestone | agent-workflow | Worker pilot done | git | - | Commit be61b00 | T31 done; v58 deployed |
+| 9 | 2026-11-08 15:32 | milestone | tools | Omniversal Tuner published | git | - | Commit 4fbbdfd | Replaces the Visual Tuner; own URL |
+| 10 | 2026-11-08 15:36 | milestone | art-audio | v63: The Long Fall | git | - | Commits 7069697, e756da0 | New start-screen theme; Music Studio replaces the Music Desk |
+| 11 | 2026-11-09 07:37 | decision | art-audio | Music Studio layout A | Tyler | - | Commit ad12afa | Decided (Tyler, Nov 9): layout A (Tabs) from 3 proposals |
+| 12 | 2026-11-10 21:38 | milestone | setup | Rules aligned with the baseline | Tyler | - | Commits 0be4f50, 044706f | Agent rules aligned with standard_project |
+| 13 | 2026-11-11 10:34 | decision | project-ops | Project log added | Tyler | The repo had no record of misses or how decisions were reached | standard_project 59cd968; this commit | Decided (Tyler): additive "Project log" section and this file; no full baseline sync, because it would put a second, conflicting rule set above this repo's rules |
