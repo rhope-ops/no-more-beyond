@@ -3,7 +3,7 @@
 
 Usage:
     python3 tools/bloat_check.py            # full report
-    python3 tools/bloat_check.py --brief    # one line (the session check-in runs this)
+    python3 tools/bloat_check.py --brief    # one line (run at session start; AGENTS.md "Bloat, drift and assumptions")
     python3 tools/bloat_check.py --time     # also run each timed command in .bloat-audit.json and compare
     python3 tools/bloat_check.py --time --record   # run them and store the new seconds as the baseline
     python3 tools/bloat_check.py --strict   # exit 1 when a budget is over or the audit is due
