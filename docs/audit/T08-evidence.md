@@ -119,7 +119,7 @@ The original legacy JS is byte-identical, and all observed legacy gameplay field
 One concurrent post-main smoke attempt reported NAM damage 0 at game clock 2.58 s (sim 1.75 ms/draw 5.15 ms). No acceptance is claimed from it; serial post-merge smoke/equivalence results are retained in `T08/integration-smoke.txt` and `integration-equiv.txt`. Concurrency is a possible explanation, not a proven causal result. Authored runtime source diff against integration main must remain empty; no game benchmark is
 needed for test-driver/documentation changes and no device speedup is claimed.
 
-T08e is REVIEW in [PR #36](https://github.com/Duxalian/no-more-beyond/pull/36); T08 itself stays TODO/DESIGN and T03-dependent.
+T08e is REVIEW in [PR #36](https://github.com/rhope-ops/no-more-beyond/pull/36); T08 itself stays TODO/DESIGN and T03-dependent.
 After T03 merges, Claude reconciles C01–C17 and chooses/reviews the Normal values
 with Tyler, then writes small design.md edits. Only T08 DONE unblocks T12–T14.
 T17 now has proposal PR #35 and is WAIT-TYLER; no CC implementation row currently qualifies. T01 is ready for Tyler; the existing T17 proposal timing choices also need Tyler, with no choice made here. T24 and T21 retain

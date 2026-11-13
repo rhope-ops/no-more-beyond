@@ -46,4 +46,4 @@ without importing their runtime changes or marking them DONE.
 
 ## Handoff
 
-T09 REVIEW [PR #33](https://github.com/Duxalian/no-more-beyond/pull/33). No GPT TODO row qualifies next: T12–T14 need T08 DONE, T19 needs T18 plus approval, and later blocks need T21. First ready CC task is T17 (proposal before Tyler approval/port); TYLER T01 remains ready. DESIGN T08 and CLAUDE-ONLY T24 await T03 DONE. Review/merge #27 into #20 before T03; #26 precedes #30; #32 stays draft pending its native GPU check.
+T09 REVIEW [PR #33](https://github.com/rhope-ops/no-more-beyond/pull/33). No GPT TODO row qualifies next: T12–T14 need T08 DONE, T19 needs T18 plus approval, and later blocks need T21. First ready CC task is T17 (proposal before Tyler approval/port); TYLER T01 remains ready. DESIGN T08 and CLAUDE-ONLY T24 await T03 DONE. Review/merge #27 into #20 before T03; #26 precedes #30; #32 stays draft pending its native GPU check.

@@ -22,7 +22,7 @@ Tyler approved the implementation plan in this conversation. Arrangement **Core 
 
 ## Audio delivery
 
-Tyler explicitly authorized the 32-asset upload to private `Duxalian/no-more-beyond` on `gpt/core-collapse-music` on November 1, resolving the earlier approval blocker. All 32 manifest-listed FLAC assets are included under `audio/music/core-collapse/`; fresh checkouts need no separate pack.
+Tyler explicitly authorized the 32-asset upload to private `rhope-ops/no-more-beyond` on `gpt/core-collapse-music` on November 1, resolving the earlier approval blocker. All 32 manifest-listed FLAC assets are included under `audio/music/core-collapse/`; fresh checkouts need no separate pack.
 
 The supplied ZIP passed installer SHA-256 and exact byte checks. Music preflight passes 19 tests and full FLAC decoding with exact frame/channel counts for all 32 files. The unchanged game now prints SMOKE PASS in Windows headless Chromium with the retained MIME setup. This is not validation of future game/music hookups or audio-enabled performance. No merge or live publication.
 

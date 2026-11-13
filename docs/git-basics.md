@@ -10,7 +10,7 @@ general advice where they differ.
 |---|---|---|
 | Working tree | The files on disk that are being edited now | Only that machine |
 | Local repository | The history (commits) in `.git/` on that machine | Only that machine |
-| Remote repository | The shared copy on GitHub (`Duxalian/no-more-beyond`) | Everyone with access |
+| Remote repository | The shared copy on GitHub (`rhope-ops/no-more-beyond`) | Everyone with access |
 
 Agents work in cloud containers. A container's working tree and local repository are deleted when the session
 ends, so work that is not pushed is lost. That is why every session must commit and push before it stops.

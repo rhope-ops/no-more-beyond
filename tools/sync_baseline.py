@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Sync a project repo to the current Duxalian/archimedes_lever baseline.
+"""Sync a project repo to the current rhope-ops/archimedes_lever baseline.
 
 Run it from inside the project repo:
     python3 scripts/sync_baseline.py            # dry run: show the diff, write nothing
     python3 scripts/sync_baseline.py --apply    # write the files (commit them yourself)
 
 Options:
-    --baseline PATH_OR_URL   Baseline repo (default: https://github.com/Duxalian/archimedes_lever)
+    --baseline PATH_OR_URL   Baseline repo (default: https://github.com/rhope-ops/archimedes_lever)
     --name, --repo, --purpose   Header values, needed only when the project AGENTS.md has none.
     --owner NAME             Name agents use for the decider (default: the project's "- Owner:" line, else "the owner").
                              A public repo sets a role, for example --owner "the maintainer", so no real name is synced in.
@@ -42,7 +42,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-DEFAULT_BASELINE = "https://github.com/Duxalian/archimedes_lever"
+DEFAULT_BASELINE = "https://github.com/rhope-ops/archimedes_lever"
 RULES_HEADING = "## Project rules"
 COMMANDS_HEADING = "## Commands"
 COPY_FILES = ["scripts/session_checkin.sh", "scripts/sync_baseline.py", "scripts/stop_check.py",
@@ -267,7 +267,7 @@ def main():
             new[".claude/settings.json"] = merge_settings(base / ".claude/settings.json", root / ".claude/settings.json")
         if (base / ".gitignore").exists():
             new[".gitignore"] = merge_lines(base / ".gitignore", root / ".gitignore")
-        new[".baseline"] = f"Duxalian/archimedes_lever {base_sha}\n"
+        new[".baseline"] = f"rhope-ops/archimedes_lever {base_sha}\n"
 
 
         changed = []

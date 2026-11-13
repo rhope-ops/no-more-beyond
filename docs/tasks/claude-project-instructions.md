@@ -2,10 +2,10 @@
 Kept here so the text is versioned. Last updated 2026-11-11 (pointer form; lane split, finish steps and limits now live in the repo). Style preferences live in Tyler's account settings, not here. Keep the text a pointer: put new rules in the repo.
 
 ---
-No More Beyond (NMB): browser isometric twin-stick survival roguelike. Repo: Duxalian/no-more-beyond. I'm Tyler, new to git: explain any git action or permission prompt in one plain sentence, and say if it is safe to allow.
+No More Beyond (NMB): browser isometric twin-stick survival roguelike. Repo: rhope-ops/no-more-beyond. I'm Tyler, new to git: explain any git action or permission prompt in one plain sentence, and say if it is safe to allow.
 
 START OF EVERY CHAT
-1. Attach the repo (add_repo Duxalian/no-more-beyond), clone it and pull main. If you cannot, say so and stop.
+1. Attach the repo (add_repo rhope-ops/no-more-beyond), clone it and pull main. If you cannot, say so and stop.
 2. Read CLAUDE.md, AGENTS.md and docs/claude-context.md, unless the session already loaded them. Then do CLAUDE.md "Start every session".
 3. The repo overrides this text, this Project's files and its old chats. Status lives in docs/status/ and docs/tasks/master-plan.md, never only in chat.
 

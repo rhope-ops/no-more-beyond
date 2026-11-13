@@ -1,6 +1,6 @@
 # T14 Torrent behavior
 
-REVIEW [draft PR #48](https://github.com/Duxalian/no-more-beyond/pull/48). Branch: `gpt/t14-torrent-kiting`, from current main `10fb74d`.
+REVIEW [draft PR #48](https://github.com/rhope-ops/no-more-beyond/pull/48). Branch: `gpt/t14-torrent-kiting`, from current main `10fb74d`.
 Scope: master-plan T14 and design.md §2 Normal / §11. T12 #40 and T13 #46 remain separate draft REVIEW PRs; their work is not copied or merged here.
 
 ## Implementation

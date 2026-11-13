@@ -5,7 +5,7 @@ T08 remains DESIGN and requires T03 DONE. This review reads the corrected PR #27
 candidate `d7f50b6`, not only the older design text on main `d56daa6`. After T03
 merges, Claude must check the resulting diff before treating this as final.
 
-[Source design at this review](https://github.com/Duxalian/no-more-beyond/blob/d7f50b61178b016686c06ef5806d30da562f8486/docs/design.md).
+[Source design at this review](https://github.com/rhope-ops/no-more-beyond/blob/d7f50b61178b016686c06ef5806d30da562f8486/docs/design.md).
 Authority for Q1–119: `docs/tasks/design-decisions-nov3.md` on that same candidate;
 Nov 4 D1–D4/T24–T26 in the queue supersede older conflicting summaries.
 

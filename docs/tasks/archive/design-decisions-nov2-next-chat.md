@@ -9,10 +9,10 @@ LATEST REVIEW-PREPARATION OVERRIDE — Tyler, Nov 2 (read before historical inst
 
 HISTORICAL CONTINUATION PROMPT (latest override above and task checkpoints take precedence)
 
-Continue Tyler's No More Beyond design-decision session in Duxalian/no-more-beyond.
+Continue Tyler's No More Beyond design-decision session in rhope-ops/no-more-beyond.
 
 CURRENT WORK
-- Continue existing branch gpt/design-decisions-nov2 and draft PR #12 to main: https://github.com/Duxalian/no-more-beyond/pull/12. Refresh their status and current main; do not assume they are unchanged. Never create a replacement branch that loses this work.
+- Continue existing branch gpt/design-decisions-nov2 and draft PR #12 to main: https://github.com/rhope-ops/no-more-beyond/pull/12. Refresh their status and current main; do not assume they are unchanged. Never create a replacement branch that loses this work.
 - Immediate priority: review/replace alerts by stable numbers #1–43 in docs/audit/alert-inventory-2026-11-02.md. Tyler requested this review BEFORE any further design questions. Show the numbered table or accept his numbered replacements first. Preserve numbers when editing/retiring entries; append new IDs. #43 describes the approved replacement cadence for runtime #29, not an additional concurrent warning.
 - Read remote AGENTS.md Current task first, then Git safety/Lanes; CLAUDE.md; CODEMAP.md; docs/tasks/archive/design-decisions-nov2.md including ALL latest checkpoints; docs/audit/alert-inventory-2026-11-02.md; current relevant docs/design.md and recent changelog. This continuation prompt is also saved as docs/tasks/archive/design-decisions-nov2-next-chat.md.
 - Treat later explicit decisions as corrections to earlier answers. Brief contains historical OPEN notes superseded by later checkpoints; do not reopen resolved decisions or treat old generic instructions as new tuning decisions. In particular, aim speed is settled at 0.5%, despite older templates saying 0.1%.

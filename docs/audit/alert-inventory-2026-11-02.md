@@ -381,13 +381,13 @@ Next: finish #6, #33–42 and tagged-card eligibility #44; #43 already shares #2
 
 ## Sources
 
-- [hud-ring.js](https://github.com/Duxalian/no-more-beyond/blob/4738cbe6b02c52889bfdc550cece6c84458a9b90/hud-ring.js)
-- [system-world.js](https://github.com/Duxalian/no-more-beyond/blob/4738cbe6b02c52889bfdc550cece6c84458a9b90/system-world.js)
-- [system-response.js](https://github.com/Duxalian/no-more-beyond/blob/4738cbe6b02c52889bfdc550cece6c84458a9b90/system-response.js)
-- [system-ui.js](https://github.com/Duxalian/no-more-beyond/blob/4738cbe6b02c52889bfdc550cece6c84458a9b90/system-ui.js)
-- [system-combat.js](https://github.com/Duxalian/no-more-beyond/blob/4738cbe6b02c52889bfdc550cece6c84458a9b90/system-combat.js)
-- [siege.js](https://github.com/Duxalian/no-more-beyond/blob/4738cbe6b02c52889bfdc550cece6c84458a9b90/siege.js)
-- [relic.js](https://github.com/Duxalian/no-more-beyond/blob/4738cbe6b02c52889bfdc550cece6c84458a9b90/relic.js)
-- [design.js](https://github.com/Duxalian/no-more-beyond/blob/4738cbe6b02c52889bfdc550cece6c84458a9b90/design.js)
-- [catalog.js](https://github.com/Duxalian/no-more-beyond/blob/4738cbe6b02c52889bfdc550cece6c84458a9b90/catalog.js)
-- [nevenite.js](https://github.com/Duxalian/no-more-beyond/blob/4738cbe6b02c52889bfdc550cece6c84458a9b90/nevenite.js)
+- [hud-ring.js](https://github.com/rhope-ops/no-more-beyond/blob/4738cbe6b02c52889bfdc550cece6c84458a9b90/hud-ring.js)
+- [system-world.js](https://github.com/rhope-ops/no-more-beyond/blob/4738cbe6b02c52889bfdc550cece6c84458a9b90/system-world.js)
+- [system-response.js](https://github.com/rhope-ops/no-more-beyond/blob/4738cbe6b02c52889bfdc550cece6c84458a9b90/system-response.js)
+- [system-ui.js](https://github.com/rhope-ops/no-more-beyond/blob/4738cbe6b02c52889bfdc550cece6c84458a9b90/system-ui.js)
+- [system-combat.js](https://github.com/rhope-ops/no-more-beyond/blob/4738cbe6b02c52889bfdc550cece6c84458a9b90/system-combat.js)
+- [siege.js](https://github.com/rhope-ops/no-more-beyond/blob/4738cbe6b02c52889bfdc550cece6c84458a9b90/siege.js)
+- [relic.js](https://github.com/rhope-ops/no-more-beyond/blob/4738cbe6b02c52889bfdc550cece6c84458a9b90/relic.js)
+- [design.js](https://github.com/rhope-ops/no-more-beyond/blob/4738cbe6b02c52889bfdc550cece6c84458a9b90/design.js)
+- [catalog.js](https://github.com/rhope-ops/no-more-beyond/blob/4738cbe6b02c52889bfdc550cece6c84458a9b90/catalog.js)
+- [nevenite.js](https://github.com/rhope-ops/no-more-beyond/blob/4738cbe6b02c52889bfdc550cece6c84458a9b90/nevenite.js)

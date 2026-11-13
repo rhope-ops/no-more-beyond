@@ -2,8 +2,8 @@
 
 **Latest resume, 2026-11-03:** the remaining acceptance sequence below has now been executed twice (initial tree, then repaired tree), followed by runtime labels and all three alternating benchmark pairs. Main `f98368b` merged normally in `4520777`; shadow-completion regression repaired in `01e7e41`. The requested `0bb52b1` reference still fails: skills has main's authorized Acquisition description change, and cards crashes in that reference. All seven repaired working-tree scenarios are stable/error-free; five reference comparisons pass. Canonical drawMs increased 21.0%; a frozen-scene diagnostic measured +3.1% and did not isolate the cause. **Block 0 remains blocked; do not start Block 1.** Read [block-0-review.md](block-0-review.md), [block-0-scenarios.json](block-0-scenarios.json) and [block-0-bench-final.json](block-0-bench-final.json) first. No assertions/timeouts or requested reference were changed. The earlier checkpoint and commands below are preserved as history, not unexecuted work.
 
-Repository `Duxalian/no-more-beyond`, branch `gpt/0-cleanup`, existing PR
-https://github.com/Duxalian/no-more-beyond/pull/13. Block 0 is **not complete**;
+Repository `rhope-ops/no-more-beyond`, branch `gpt/0-cleanup`, existing PR
+https://github.com/rhope-ops/no-more-beyond/pull/13. Block 0 is **not complete**;
 implementation is present, final scenario/performance acceptance remains.
 User requested a stopping point near the session limit. Do not start Block 1 yet.
 

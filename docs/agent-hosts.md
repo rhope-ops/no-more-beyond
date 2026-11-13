@@ -1,6 +1,6 @@
 # Agent hosts and fallbacks: No More Beyond
 
-Copied from Duxalian/standard_project `.claude/orchestration.md` (2026-11-11, Tyler 3A) so agents that are not Claude can work in this repo. This repo's own delegation rules stay authoritative; this file only maps them to other hosts.
+Copied from rhope-ops/standard_project `.claude/orchestration.md` (2026-11-11, Tyler 3A) so agents that are not Claude can work in this repo. This repo's own delegation rules stay authoritative; this file only maps them to other hosts.
 
 ## Tiers
 

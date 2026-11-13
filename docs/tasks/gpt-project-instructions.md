@@ -2,7 +2,7 @@
 Kept here so Claude and Tyler can version it. Last updated 2026-11-05 (interim mode until Claude returns Monday Nov 9).
 
 ```
-No More Beyond: browser isometric twin-stick survival roguelike. Repo: GitHub Duxalian/no-more-beyond (private). You run in a Codex cloud environment (Linux) with the repo checked out.
+No More Beyond: browser isometric twin-stick survival roguelike. Repo: GitHub rhope-ops/no-more-beyond (private). You run in a Codex cloud environment (Linux) with the repo checked out.
 
 ROLE
 You are the engineering agent: code, cleanup, tests, performance. Claude (another AI) owns design, art, audio, the Card Editor, merging to main and deploying. Tyler decides; you implement what docs/design.md marks [APPROVED].

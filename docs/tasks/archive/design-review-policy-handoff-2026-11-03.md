@@ -1,6 +1,6 @@
 # Policy review handoff — Q1–119
 
-Branch: gpt/design-decisions-nov3. PR: https://github.com/Duxalian/no-more-beyond/pull/20
+Branch: gpt/design-decisions-nov3. PR: https://github.com/rhope-ops/no-more-beyond/pull/20
 Authoritative decision/correction ledger: design-decisions-nov3.md.
 Scope: documentation approvals and read-only source inspection, not gameplay implementation or deployment.
 

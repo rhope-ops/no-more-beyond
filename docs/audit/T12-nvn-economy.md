@@ -61,7 +61,7 @@ patch alone does not establish 180 collected NVN by 3:00 or device FPS.
 No Card Editor, visual tuner, deploy, version or design-doc edits.
 
 
-T12 REVIEW [draft PR #40](https://github.com/Duxalian/no-more-beyond/pull/40) with the performance limitations above. Next ready rows:
+T12 REVIEW [draft PR #40](https://github.com/rhope-ops/no-more-beyond/pull/40) with the performance limitations above. Next ready rows:
 GPT T13; DESIGN T18; CLAUDE-ONLY T25 (T24 approval D13–D20 is recorded);
 TYLER T01 (T06 also ready). CC has no ready TODO row: T20 requires
 T12/T13/T14 DONE; T16 is already DONE on current main.

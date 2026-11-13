@@ -4,7 +4,7 @@ Block 0 implementation and the requested acceptance runs are recorded, but the a
 
 Suggested PR title: **Block 0: finish cleanup and runtime labels; fix SLC shadow completion**
 
-Block: 0 Cleanup. Design: §5, §10, §11, §13 (approved runtime naming); Appendix A (existing permanent nodes). Branch: `gpt/0-cleanup`. PR: https://github.com/Duxalian/no-more-beyond/pull/13
+Block: 0 Cleanup. Design: §5, §10, §11, §13 (approved runtime naming); Appendix A (existing permanent nodes). Branch: `gpt/0-cleanup`. PR: https://github.com/rhope-ops/no-more-beyond/pull/13
 Latest main `f98368b` was merged normally in `4520777`; no rebase or history rewrite. Main's exact v52 deploy note remains in AGENTS.md. Repaired runtime source: `01e7e41`; simulation reference remains `b02e42c`. Requested UI reference remains `0bb52b1`; no new passing reference has been substituted.
 
 Done:

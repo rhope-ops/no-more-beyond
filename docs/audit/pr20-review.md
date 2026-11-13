@@ -2,7 +2,7 @@
 
 **Resolved 2026-11-04:** PR #27 (T03a) mapped all 41 rows and restored the unsuperseded rules; merged into #20, and #20 merged to main as `b00cb31`. See the master-plan Log.
 
-**Result: not merged.** PR https://github.com/Duxalian/no-more-beyond/pull/20 (`gpt/design-decisions-nov3` @ 9d9fea1) merges with one conflict (AGENTS.md "Current task", trivial). But its `docs/design.md` diff (+79 / -76 lines) removes text whose opening 60 characters appear nowhere in the merged file. Many are probably rewordings. Some are clearly dropped approved rules: the Hierarch block at main line 482 replaces 25 lines of Nov 2 [APPROVED] text with Nov 3 bullets, and none of these appear in the new file or in `docs/tasks/design-decisions-nov3.md`:
+**Result: not merged.** PR https://github.com/rhope-ops/no-more-beyond/pull/20 (`gpt/design-decisions-nov3` @ 9d9fea1) merges with one conflict (AGENTS.md "Current task", trivial). But its `docs/design.md` diff (+79 / -76 lines) removes text whose opening 60 characters appear nowhere in the merged file. Many are probably rewordings. Some are clearly dropped approved rules: the Hierarch block at main line 482 replaces 25 lines of Nov 2 [APPROVED] text with Nov 3 bullets, and none of these appear in the new file or in `docs/tasks/design-decisions-nov3.md`:
 
 - brain damage-reduction table (3+ links 90%, 2 60%, 1 30%, 0 0%) and "retain linked defenders' physical interception"
 - "A regular Hierarch boosts intelligence of nearby enemies across a very large radius…"
