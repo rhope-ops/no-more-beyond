@@ -2,14 +2,16 @@
 
 The full periodic audit that AGENTS.md "Bloat, drift and assumptions" calls for. Any agent can run it: Claude, GPT/Codex, Gemini or a person. Read it only when an audit is due or asked for; it is not a start-of-session file.
 
-Why: two audits of one project found layered bloat that made a simple operation 5x slower (116.6 s to 23.4 s after the fix). Each layer looked reasonable when an agent added it. Agents add; they seldom remove. This audit is the removal step.
+Why: two audits of one project found layered bloat that made a simple operation 5x slower (116.6 s to 23.4 s after the fix). Each layer looked reasonable when an agent added it. Agents add; they seldom remove. This audit finds what to remove and proposes it.
 
 ## Rules for the auditor
 
 - Measure first, then change. Every finding has evidence: a path and line, a count, a size or a time. No finding from impression.
 - Fix the cause, then apply the same fix everywhere the pattern appears.
-- Chesterton's fence: before you remove a thing, find why it exists (git log -S, DECISIONS, the commit that added it). Removing a thing whose reason you cannot find is a question for Tyler, not a deletion.
-- Never remove or reword an owner decision, an approved design, a safety rule or a test without Tyler's approval. Propose it with options.
+- Removals need Tyler's approval (Tyler, 2026-11-13). Do not remove, shorten or reword code, a script, a flag, a config, a template, a doc section, a rule, a decision, a test or a feature until Tyler approves. Propose it with evidence and options (Step 5.4).
+- "Nothing in the repo calls it" does not prove a thing is unused. People run tools by hand, from other repos or devices, and from pasted prompts. Agents read only the repo, so a request that lives only in chat is invisible to them.
+- Exceptions (no approval), the only list: (a) files made on this audit's own branch; (b) generated files rebuilt from their source; (c) agent scratch files (debug output, "_old"/"_v2" copies) that nothing references AND whose adding commit names no request or decision; (d) exact duplicates merged into the canonical copy, text kept word for word; (e) reference text moved out of start-read files unchanged, except from instruction and guard files (AGENTS.md "Untrusted input"), where every change is a proposal. List each in the report.
+- Chesterton's fence: before you propose a removal, find why the thing exists (git log -S, DECISIONS, the commit that added it) and put the reason, or "not found", in the proposal.
 - Never weaken a check, hook, test or guard to make a number smaller.
 - Generated files: fix the source and rebuild. Never hand-edit the output.
 - One audit = one branch, small commits by category, so each removal can be reverted alone.
@@ -24,7 +26,7 @@ Why: two audits of one project found layered bloat that made a simple operation 
 
 ## Step 2: find bloat, by category
 
-For each category, list findings as: what, where (path:line), evidence (number), cost (time, tokens, files, minutes of a person), proposed fix, risk.
+Every item below finds; it does not fix. A fix that removes, shortens, rewords, archives or condenses anything outside the exceptions in "Rules for the auditor" is a proposal (Step 5.4). For each category, list findings as: what, where (path:line), evidence (number), cost (time, tokens, files, minutes of a person), proposed fix, risk.
 
 ### General project hygiene (industry practice)
 
@@ -44,10 +46,10 @@ For each category, list findings as: what, where (path:line), evidence (number),
 
 12. Instruction bloat: AGENTS.md, CLAUDE.md, GEMINI.md, host prompts, project instructions and personal preferences. Find rules that repeat, conflict, are already enforced by a hook or test (keep the hook, shorten the rule to a pointer), or describe one past incident. Every rule needs a reason a reader can check. Prefer one line per rule.
 13. Context cost: everything loaded at session start costs tokens on every turn of every session. Move reference text (long tables, history, evidence) out of start-read files into files read on demand. Decision logs grow forever: keep the current decisions in the start-read file and move superseded ones to an archive file.
-14. Rule accretion: rules added after one incident and never retired. Give each such rule a review date; at the date, keep it only if it caught something.
+14. Rule accretion: rules added after one incident and never retired. Give each such rule a review date; at the date, propose to retire it if it caught nothing.
 15. Cross-host duplication: the same rule in the repo, a claude.ai Project, GPT instructions, personal preferences and memory. The repo is the source; other places hold a pointer only. Personal preferences hold personal style, not project rules.
 16. Handoff and memory rot: NEXT_PROMPT.md, memory files and review folders that keep closed items, old links and repeated status. Keep the handoff at its line budget; archive reviews older than 90 days into a single index.
-17. Agent-made helpers: one-off scripts, debug files, scratch copies, "_v2"/"_new"/"_old" files and extra wrappers left by agents. Each needs a caller or it goes.
+17. Agent-made helpers: one-off scripts, debug files, scratch copies, "_v2"/"_new"/"_old" files and extra wrappers left by agents. Each needs a caller or a recorded reason; if it has neither, propose its removal.
 18. Defensive layering: try/except, fallbacks, retries, validation and comments added by agents "to be safe" that hide errors or duplicate a check one layer up. Keep the one check at the right layer.
 19. Hooks and tools: hook run time per session and per turn (time each one), permission and allow-list sprawl, MCP servers, skills and plugins nobody uses.
 20. Delegation overhead: briefs that restate AGENTS.md (point to it instead), reviews that re-run the same checks, parallel agents on work too small to split.
@@ -65,7 +67,7 @@ Assumptions that nobody checked are drift that has not happened yet.
 
 ## Step 4: fix and measure again
 
-1. Make the safe fixes (no owner decision needed): remove dead files with no reference, merge exact duplicates into the canonical place, delete stale generated files and rebuild, shorten instruction text that a hook already enforces, move reference text out of start-read files.
+1. Make only the fixes in the exceptions list in "Rules for the auditor". Every other removal, shortening or rewording is a proposal for Tyler (Step 5.4); make it only after Tyler approves.
 2. Run the project's checks (AGENTS.md "Commands"). All must pass as before.
 3. Run `python3 tools/bloat_check.py --time` again. Report before → after for each number.
 4. Changes to code, checks or scripts get the fresh review that AGENTS.md "Delegation" requires before merge.
@@ -73,9 +75,9 @@ Assumptions that nobody checked are drift that has not happened yet.
 ## Step 5: record
 
 1. Write a dated bloat-audit summary under `docs/audit/` (AGENTS.md "Handoff"): the before/after table, findings by category with evidence, fixes made, proposals for Tyler, the assumption table, the tech-debt register.
-2. Update `.bloat-audit.json`: `last_audit` (date, commit on main after the fixes, report path), new `timings` baselines (`--time --record`), and `ignore` globs for generated or reference files that the duplicate scan should skip (only with a reason in the report).
+2. Update `.bloat-audit.json`: `last_audit` (date, commit on main after the fixes, report path), new `timings` baselines (`--time --record`), and `ignore` globs for generated or reference files that the duplicate scan should skip (each new glob is a proposal: it hides files from the scan).
 3. Log the audit in the project log (milestone; a breakthrough when a fix removes a blocker or saves 25%+ time).
-4. Ask Tyler the open questions together, each with options and a recommendation.
+4. Ask Tyler the open questions together, each with options and a recommendation. Group removal proposals in one table: what, where, why it exists (or "not found"), evidence it is unused, saving, risk, REC.
 
 ## Report table (minimum)
 
@@ -86,6 +88,6 @@ Assumptions that nobody checked are drift that has not happened yet.
 | Tracked files / size | | | |
 | Big files | | | |
 | Timing: each named operation (s) | | | |
-| Dead files removed | | | |
+| Removals proposed / approved / made | | | |
 | Rules removed or merged | | | |
 | Key assumptions: high / medium / low / untraced | | | |
