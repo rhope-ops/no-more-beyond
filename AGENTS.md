@@ -66,6 +66,7 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 |---|---|
 | branches.py | Remote branches vs main (MERGED / IN-MAIN = safe to delete, OPEN = not merged); `--session` checks this checkout; `--stop-hook` is the Claude Code Stop hook (passes a clean checkout whose HEAD is on origin/main; fails closed, exit 2, when origin/main is missing or the hook errors); `--test` self-test |
 | worker_guard.py | PreToolUse hook for `nmb-worker` (push to main, force-push, rebase, reset --hard) and `nmb-reviewer` (`--readonly`: also every git verb that changes the repo); `--test` self-test |
+| bloat_check.py | Start-read tokens, duplicate lines, big files, bloat-audit due date (`--brief`, `--time`, `--test`); settings in `.bloat-audit.json`; full audit in `.claude/bloat-audit.md` |
 | check.py | Runs the checks a diff needs (lint, smoke, `--refactor` equiv/scenarios, perf pairs); `--dry-run` shows the plan |
 | smoke.py | Load, start a run, fire every weapon, check drafting rules and the CLAUDE.md invariants (start kit, red warnings, NAM, Interdict, all-caps HUD) |
 | equiv.py | Seeded deterministic run; compares behavior against another commit |
@@ -107,6 +108,19 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 
 ## Current task
 Status is one file per open workstream in `docs/status/` (rules in "Handoff"). Read all of them at session start; `python3 tools/branches.py` lists branches not on `main`.
+
+## Bloat, drift and assumptions
+
+Rule from the Duxalian/archimedes_lever baseline (Tyler, 2026-11-13).
+
+- At session start, run `python3 tools/bloat_check.py --brief`. If it says AUDIT DUE, run `.claude/bloat-audit.md` after the current request in the same session; if that is not possible, put it first in the handoff.
+- One fact, rule or value lives in one place; other places link to it. Before you add a file, rule, script, check or doc section, search for an existing place and extend or replace it.
+- A change removes what it makes obsolete (code, docs, files, rules) in the same commit.
+- Instruction files and host prompts hold rules only, one line each where possible. A rule a hook or test enforces becomes a pointer to it. Reference text goes in files read on demand, not in start-read files.
+- `tools/bloat_check.py` measures start-read tokens, duplicate lines, big files and the audit due date. Budgets, start-read files and timed operations live in `.bloat-audit.json`.
+- Full audit (`.claude/bloat-audit.md`): every 14 days or 30 commits to main, whichever comes first; before a release; and when a timed operation is 25% slower than its baseline (Tyler 1A, 2026-11-13; per-repo values in `.bloat-audit.json`). Report each number before and after.
+- Assumptions: before work of 3+ steps, state the key assumptions (the ones that change the result if wrong), each with its source and a confidence (high / medium / low). Ask Tyler, with options, about each low-confidence key assumption before you build on it. Never present an assumption as a fact.
+- Questions: when the host has a clickable question tool (Claude: AskUserQuestion; tappable options on mobile), also ask with it whenever 1–4 questions are open: 2–4 options each, the recommendation first; a one-option question becomes a confirm (yes / change it). Each question must stand alone.
 
 ## Project log
 
