@@ -8,14 +8,14 @@ The queue every agent picks from. Previous queue (T01–T32, decisions D1–D26,
 
 Prompt (Claude Code orchestrator): > No More Beyond: read CLAUDE.md, AGENTS.md (including "Delegation"), docs/claude-context.md, then docs/tasks/master-plan.md. Take the first ready CLAUDE row yourself; delegate the first ready WORKER row to one `nmb-worker` (isolation "worktree", brief in the prompt), then review its branch with `.claude/skills/review-merge/SKILL.md`.
 
-Prompt (GPT, only if Tyler wakes it): > No More Beyond: read AGENTS.md, CLAUDE.md, then docs/tasks/master-plan.md. Take the WORKER row Tyler names on a `gpt/<topic>` branch from main, run the checks, open a PR, and end with the next prompts per the queue rules.
+Prompt (GPT): removed 2026-11-13; standing instructions archived in docs/tasks/archive/gpt-project-instructions.md.
 
 ## Lanes
 
 | Lane | Who | Gets |
 |---|---|---|
 | CLAUDE | Claude Code orchestrator (cloud, Opus) | Queue, review/merge to main, artifacts (Omniversal Tuner with the Card Editor, Music Studio, Node Previewer, deploys), card/visual sync, perf/bench, `GAME.version`, code tasks too small to delegate (AGENTS.md "Delegation"). |
-| WORKER | `nmb-worker` subagent, started by the orchestrator | One brief-ready code task on its own `cc/<topic>` branch; size, model and review rules: AGENTS.md "Delegation". GPT may take one only if Tyler wakes it. |
+| WORKER | `nmb-worker` subagent, started by the orchestrator | One brief-ready code task on its own branch (AGENTS.md "Who pushes where"); size, model and review rules: AGENTS.md "Delegation". |
 | DESIGN | Claude + Tyler | Values, specs, previews, design.md decisions. |
 | TYLER | Tyler | Approvals, playtests, device benches, GitHub settings, branch deletes. |
 

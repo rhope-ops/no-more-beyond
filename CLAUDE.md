@@ -12,8 +12,8 @@ The line above imports `AGENTS.md` (handoff, lanes, checks, tools), so Claude Co
 A session is not done until its work is on `main` (or waits for Tyler's answer, step 3) and every artifact it changed matches `main`. Before the last reply:
 1. **Commit and push** everything that passes. Uncommitted work is lost when the container ends.
 2. **Check**: `python3 tools/check.py --base origin/main`.
-3. **Review**: a fresh reviewer that gets only the diff (`git diff origin/main...HEAD`) and the brief, not your conclusions. Claude Code: the `nmb-reviewer` subagent (model per `AGENTS.md` "Delegation" routing table). claude.ai: review it yourself and label the result "self-review". Fix MAJOR findings, then check again.
-4. **Merge** your branch into `main` (merge commit; `AGENTS.md` "Git safety"), then republish from `main` each artifact whose source changed ("Artifacts" below). An artifact published from a branch means that branch merges in the same session.
+3. **Review** (it covers the head commit you merge; a fix after a review gets its own review): a fresh reviewer that gets only the diff (`git diff origin/main...HEAD`) and the brief, not your conclusions. Claude Code: the `nmb-reviewer` subagent (model per `AGENTS.md` "Delegation" routing table). claude.ai: review it yourself and label the result "self-review". Fix MAJOR findings, then check again.
+4. **Merge** your branch into `main` through a pull request (merge commit; `AGENTS.md` "Git safety"), then republish from `main` each artifact whose source changed ("Artifacts" below). An artifact published from a branch means that branch merges in the same session.
    - **Merge without asking**: code, tools, tests, docs, previews whose look did not change.
    - **Ask Tyler first** (report the review, then one question: Merge / Hold / Change first): a game deploy (`.claude/skills/deploy/SKILL.md`); a visual, art or audio change (art-lane files in `AGENTS.md`, `GAME.art`/`palette`/`music`/`sfx`, a preview's look); any [OPEN] or [APPROVED]-wording change in `docs/design.md`. One answer covers the merge, the artifacts and the deploy.
    - **Hold** when (a) Tyler said hold, (b) the work is one of two or more alternatives he must choose between, (c) checks fail and you cannot fix them, or (d) Tyler did not answer the question. A held branch is pushed and gets `docs/status/<topic>.md` with the line `AWAITING MERGE OK: <branch> — <what to decide>`; the next session asks again.
@@ -39,7 +39,7 @@ Card Editor: inside the Omniversal Tuner (Cards section; db `cards` there; old h
 - "sync cards" → `.claude/skills/sync-cards/SKILL.md`
 - "sync tuner" or "sync visuals" → `.claude/skills/sync-tuner/SKILL.md`
 - deploy → `.claude/skills/deploy/SKILL.md`
-- delegating to a Sonnet worker, the cloud lane or GPT → `.claude/skills/write-brief/SKILL.md`; rules in `AGENTS.md` "Delegation"; worker definition `.claude/agents/nmb-worker.md`
+- delegating to a Sonnet worker or the cloud lane → `.claude/skills/write-brief/SKILL.md`; rules in `AGENTS.md` "Delegation"; worker definition `.claude/agents/nmb-worker.md`
 - reviewing or merging another agent's branch → `.claude/skills/review-merge/SKILL.md`
 
 ## Constraints
@@ -59,4 +59,4 @@ Card Editor: inside the Omniversal Tuner (Cards section; db `cards` there; old h
 - Bump `GAME.version` only when publishing a build; Tyler tags releases.
 
 ## Tools
-Prefer a script over repeating agent steps. Promote a script into `tools/` when it measures, checks, syncs or converts something you'd do again; one-offs stay in the scratchpad. A promoted tool has a docstring (usage, what its numbers do and don't mean), argparse flags, a free port, browser launches through `launch()` in `tools/browser.py` (its flags keep canvas on the software GPU; without them costs read ~10x high), and a row in the `AGENTS.md` Tools table in the same commit.
+Prefer a script over repeating agent steps. Promote a script into `tools/` when it measures, checks, syncs or converts something you'd do again; one-offs stay in the scratchpad. A promoted tool has a docstring (usage, what its numbers do and don't mean), argparse flags, a free port, browser launches through `launch()` in `tools/browser.py` (its flags keep canvas on the software GPU; without them costs read ~10x high), and a row in the `tools/README.md` table in the same commit.

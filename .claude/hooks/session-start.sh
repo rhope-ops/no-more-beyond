@@ -7,7 +7,7 @@ git -C "${CLAUDE_PROJECT_DIR:-.}" config --get core.hooksPath >/dev/null 2>&1 ||
 if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then exit 0; fi
 cd "${CLAUDE_PROJECT_DIR:-.}"
 
-# Python Playwright, pinned to 1.63.0 to match GPT's environment and the preinstalled Chromium build.
+# Python Playwright, pinned to 1.63.0 to match the preinstalled Chromium build.
 PW_VERSION=1.63.0
 pyhashes="$(python3 -I -c 'import sysconfig; print(sysconfig.get_path("purelib"))')/.session-start.sha256"
 if ! sha256sum --check --status "$pyhashes" 2>/dev/null \

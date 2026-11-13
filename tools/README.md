@@ -1,0 +1,43 @@
+# Tools (tools/)
+
+Moved from AGENTS.md (Tyler, 2026-11-13: start read under 6,000 tokens). Check this before writing a script; extend a tool with a flag rather than copy it. Each tool's docstring has usage. `python3 tools/check.py --lint` fails if a tool is missing from this table.
+
+| Tool | Use |
+|---|---|
+| branches.py | Remote branches vs main (MERGED / IN-MAIN = safe to delete, OPEN = not merged); `--session` checks this checkout; `--stop-hook` is the Claude Code Stop hook (passes a clean checkout whose HEAD is on origin/main; fails closed, exit 2, when origin/main is missing or the hook errors); `--test` self-test |
+| worker_guard.py | PreToolUse hook for `nmb-worker` (push to main, force-push, rebase, reset --hard) and `nmb-reviewer` (`--readonly`: also every git verb that changes the repo); `--test` self-test |
+| bloat_check.py | Start-read tokens, duplicate lines, big files, bloat-audit due date (`--brief`, `--time`, `--test`); settings in `.bloat-audit.json`; full audit in `.claude/bloat-audit.md` |
+| check.py | Runs the checks a diff needs (lint, smoke, `--refactor` equiv/scenarios, perf pairs); `--dry-run` shows the plan |
+| smoke.py | Load, start a run, fire every weapon, check drafting rules and the CLAUDE.md invariants (start kit, red warnings, NAM, Interdict, all-caps HUD) |
+| equiv.py | Seeded deterministic run; compares behavior against another commit |
+| equiv_scenarios.py | Seeded scenario comparison (saves, bosses, finale, cards, OVR, draw); owns `BROWSER_ARGS` |
+| bench.py | Headless benchmark: `layers` pass, `--off` presentation exclusion, SWP diagnostics (bench/README.md), `--nodes all` |
+| bench_pairs.py | Three alternating reference/current pairs; all samples and source fingerprint kept; means use valid matched pairs only; `--report-only` recomputes without browsers |
+| drawprof.py | Per-draw-function cost, sim/draw, population mix, terrain bakes; `--canonical --allocations --readbacks`, `--view WxH@dpr`, `--root`, `--cpu` |
+| simprof.py | Fixed-step simulation CPU comparison with strict state equality; `--loose` for intended behavior changes, `--time fn,...` per-function ms/tick; separate from RAF/GPU |
+| balance_sim.py | Seeded early-curve report: 30 s family, HP/EXP and NVN ledgers |
+| echo_income.py | Echoes banked at chosen minutes from a balance_sim report; candidate rates via flags |
+| node_field.py | Builds `node-field.html` from `previews/node-previewer.html`; `--check` fails if stale. Run before each deploy |
+| sky_check.py | Node Previewer backdrop: red-hue band vs `GAME.palette.danger`, arena luminance/contrast, bake and per-frame ms, seed digest, screenshots (3 sizes + busy) |
+| screens.py | Screenshots of the start screen and sub-screens, or a preview with `--preview` |
+| ui_audit.py | Phone/desktop readability on a page (file or http URL): controls under 44/24 px, text under 12/16 px, text contrast under 4.5:1, horizontal overflow; `--widths`, `--themes`, `--init JS`, `--setup JS`, `--wait MS`, `--shots DIR` |
+| build_tuner.py | Build the Omniversal Tuner page + publish folder (`.venv/omni`, live game copy); `--check` stale, `--test` drives it headless |
+| game_docs.py | Map each GAME value to its catalog.js comment and the Tuner's hand-written description (`previews/tuner/game-docs/`); `--missing` lists undocumented values |
+| sync_tuner.py | Write approved Tuner values (GAME, SFX_DEF, CSS, menu text) into the source; node read-back; `--dry-run`, `--writeback` |
+| sync_cards.py | Card Editor sync (`.claude/skills/sync-cards/SKILL.md`); `--writeback` builds the ArtifactData version batch |
+| audit_cards.py / card_rows.py | Audit editor records against real `takeOffer` transitions / measure active Card Editor rows |
+| decisions.py | Which decision-ledger bullets (Q1–119 etc.) are written into design.md; `--approved --missing` |
+| codemap.py | Regenerate `docs/load-order.md` (load order, wrapper chains) after adding/reordering files; `--check` |
+| layers.py / flatten.py / chains.py / live_fn.py / deadcode.py | Wrapper-layer cleanup: find/delete dead layers, flatten chains, inspect live functions, remove unreferenced code |
+| staticchain.py / extract.py / alias.py / htmlscripts.py | Consolidation: wrapper chain → named functions, move a live definition to its owner, collapse aliases, locate inline scripts |
+| jsedit.py / merge_helpers.py | Helper modules for editing minified legacy files and hand-merging chains (imported, not run) |
+| cloud-setup.sh | Setup script for the Claude Code cloud environment |
+| log_check.py | Check docs/LOG.md against the "Project log" rules (columns, types, times, arcs, evidence); `--test`. From the rhope-ops/archimedes_lever baseline |
+| timeline.py | Render docs/LOG.md as one self-contained HTML timeline (`"No More Beyond=docs/LOG.md@rhope-ops/no-more-beyond" -o FILE`); refuses a log that fails log_check; `--test`. From the rhope-ops/archimedes_lever baseline |
+| music/mixlive.py | In-game music vs SFX loudness, idle and while BMR fires; target music about +2 dB over effects |
+| music/mixcheck.py | Offline music-manifest loudness and spectrum per game state |
+| music/claude_tracks.py / claude_runs.py / claude_song.py / claude_fusion.py / claude_synth.py / claude_sfx.py | Claude's offline music and SFX synthesis (tracks, run tracks + start theme, shared layers, Nov 8 drum-and-bass x synthwave batch, toolkit, SFX samples) |
+| music/claude_pro.py / surge_render.py / pro_fx.py / pro_kit.py / pro_sampler.py / setup_pro.sh | Only when Tyler explicitly asks (CLAUDE.md "Music"). Pro sound renders (`claude_pro.py SONG`): Surge XT patches (surgepy), recorded CC0 instruments (pro_sampler: Steinway B grand, VSCO-2 string sections), CC0 drums (tools/music/kit/, SOURCES.md), zita reverb and bus compression; setup_pro.sh builds surgepy and fetches the sample packs once per machine (~10 min) |
+| music/compress_assets.py / audit_assets.py / preflight.py | FLAC → Opus + manifests; verify the runtime pack; one-command music handoff check |
+| music/build_desk.py / serve.py / originality.py | Build the Music Studio previewer (formerly Music Desk); local server with ES-module MIME types; melody originality check (`originality.py perihelion SONG` uses Perihelion's five lines as the reference) |
+
