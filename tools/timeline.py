@@ -2,16 +2,17 @@
 """Render one or more project logs (docs/LOG.md) as one self-contained HTML timeline page.
 
 Usage:
-    python3 scripts/timeline.py [LOG ...] [-o timeline.html] [--title TEXT]
+    python3 tools/timeline.py [LOG ...] [-o timeline.html] [--title TEXT]
     LOG = path, or LABEL=path, or LABEL=path@owner/repo (commit hashes in Evidence become GitHub links)
     Default: docs/LOG.md
-    python3 scripts/timeline.py --test      # self-test; prints TIMELINE TEST PASS
+    python3 tools/timeline.py --outline story.md [LOG ...]   # Markdown story outline per arc, the source for a deck
+    python3 tools/timeline.py --test      # self-test; prints TIMELINE TEST PASS
 
-The page has: a summary (counts by type and project), the arcs (narratives) with their spans and outcomes, and the
+The page has: a summary (counts by type and project), the arcs (narratives) with their spans, problem, turning point, outcome and lesson, and the
 events newest-first grouped by day, with filters by project, type and arc. Light and dark follow the system and a
 toggle. Each type has a shape and a label, not only a color (milestone square, breakthrough triangle, miss circle,
 decision diamond). No scripts or fonts load from the network.
-Logs are validated with scripts/log_check.py first; a log with findings is refused (fix it, or pass --force).
+Logs are validated with tools/log_check.py first; a log with findings is refused (fix it, or pass --force).
 Public pages: the output holds everything in the log. A public repo's log is private on purpose (AGENTS.md
 "Project log"), so publish a timeline from it only to a private place, or sanitize the log first.
 Standard library only.
@@ -133,7 +134,26 @@ document.getElementById('theme').addEventListener('click',()=>{const r=document.
 """
 
 
-def render(title, arcs, events):
+def log_zone(path):
+    """The time zone a log names in its intro ("Times are <zone>."), or None."""
+    try:
+        m = re.search(r"Times are ([A-Za-z0-9_+/-]+)\.", pathlib.Path(path).read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        return None
+    return m and m.group(1)
+
+
+def zone_note(zones):
+    """One zone for all logs: name it. Mixed zones, or a log that names none beside one that does: say so."""
+    zones = set(zones)
+    if zones == {None} or not zones:
+        return ""
+    if len(zones) == 1:
+        return f" Times are {zones.pop()}."
+    return " Times are each project's local time."
+
+
+def render(title, arcs, events, zones=()):
     e = html.escape
     events = sorted(events, key=lambda x: (x["sort"], x["project"], int(x["num"]) if x["num"].isdigit() else 0), reverse=True)
     projects = sorted({x["project"] for x in events} | {a["project"] for a in arcs})
@@ -142,7 +162,7 @@ def render(title, arcs, events):
     last = max((x["day"] for x in events if x["day"]), default="")
     out = [f"<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>",
            f"<title>{e(title)}</title><style>{CSS}</style></head><body><main>",
-           f"<h1>{e(title)}</h1><p class='sub'>{len(events)} events in {len(projects)} project(s), {e(first)} to {e(last)}. Times are America/Chicago.</p>",
+           f"<h1>{e(title)}</h1><p class='sub'>{len(events)} events in {len(projects)} project(s), {e(first)} to {e(last)}.{e(zone_note(zones))}</p>",
            "<div class='stats'>"]
     for t in TYPE_ORDER:
         out.append(f"<div class='stat {t}'><span class='type'><span class='mark' aria-hidden='true'></span>{t}</span><b>{counts[t]}</b></div>")
@@ -150,7 +170,9 @@ def render(title, arcs, events):
     for a in arcs:
         n = sum(1 for x in events if x["project"] == a["project"] and x["arc"] == a["Arc"])
         out.append(f"<div class='arc'><h3>{e(a['Arc'])} <span class='meta'>· {e(a['project'])} · {n} event{'s' if n != 1 else ''} · {e(a['Span'])}</span></h3>"
-                   f"<p>{e(a['Summary'])} Outcome: {e(a['Outcome'])}</p></div>")
+                   f"<p>{e(a['Summary'])}</p>"
+                   + "".join(f"<p><b>{k}:</b> {e(a.get(k, '-'))}</p>" for k in STORY if a.get(k, "-") not in ("", "-"))
+                   + "</div>")
     out.append("</div></details><h2>Events</h2><div class='bar' role='group' aria-label='Filters'>")
     for p in projects:
         out.append(f"<button type='button' data-filter='project' data-value='{e(p)}' aria-pressed='true'>{e(p)}</button>")
@@ -177,8 +199,40 @@ def render(title, arcs, events):
     return "".join(out)
 
 
-def build(specs, title, force=False):
-    arcs, events, problems = [], [], []
+STORY = ["Problem", "Turning point", "Outcome", "Lesson"]
+
+
+def outline(arcs, events):
+    """Markdown story outline: one section per arc, oldest arc first, ready to turn into 3-4 slides each."""
+    rows = {(x["project"], x["num"]): x for x in events}
+    first = {}
+    for x in events:
+        k = (x["project"], x["arc"])
+        first[k] = min(first.get(k, x["sort"]), x["sort"])
+    out = ["# Story outline", "", "One section per arc, oldest first. Slides: Problem, Turning point, Outcome, Lesson.", ""]
+    for a in sorted(arcs, key=lambda a: first.get((a["project"], a["Arc"]), "~")):  # an arc with no events goes last
+        mine = [x for x in events if x["project"] == a["project"] and x["arc"] == a["Arc"]]
+        counts = ", ".join(f"{sum(1 for x in mine if x['type'] == ty)} {ty}" for ty in sorted(log_check.TYPES))
+        out += [f"## {a['project']}: {a['Arc']}", "", f"{a['Summary']} ({a['Span']}; {counts})", ""]
+        for k in STORY:
+            v = a.get(k, "-")
+            if v in ("", "-"):
+                continue
+            out.append(f"- **{k}:** {v}")
+            if k == "Turning point":
+                for n in log_check.ROW_REF.findall(v):
+                    x = rows.get((a["project"], n))
+                    if x:
+                        out.append(f"  - #{n} ({x['when']}, {x['type']}): {x['topic']}. Result: {x['result']}. Evidence: {x['evidence']}")
+        misses = [x for x in mine if x["type"] == "miss"]
+        if misses:
+            out.append("- **Misses:** " + "; ".join(f"#{x['num']} {x['topic']}" for x in misses))
+        out.append("")
+    return "\n".join(out)
+
+
+def build(specs, title, force=False, as_outline=False):
+    arcs, events, problems, zones = [], [], [], []
     for spec in specs:
         label, path, repo = parse_spec(spec)
         _, found = log_check.check(path)
@@ -186,9 +240,12 @@ def build(specs, title, force=False):
             problems += found
             continue
         a, ev = load(label, path, repo)
+        zones.append(log_zone(path))
         arcs += a
         events += ev
-    return (render(title, arcs, events) if not problems else None), problems
+    if problems:
+        return None, problems
+    return (outline(arcs, events) if as_outline else render(title, arcs, events, zones)), problems
 
 
 def self_test():
@@ -205,8 +262,16 @@ def self_test():
             ("newest first", page and page.index("23:50") < page.index("22:11")),
             ("other repo hash not linked", page and "/commit/59cd968" not in page),
             ("list of commits linked", page and "/commit/1234567" in page and "/commit/89abcde" in page),
+            ("zone from the log", zone_note(["Europe/Berlin", "Europe/Berlin"]) == " Times are Europe/Berlin."
+             and zone_note(["Europe/Berlin", None]) == " Times are each project's local time."
+             and zone_note(["UTC", "Asia/Tokyo"]) == " Times are each project's local time." and zone_note([]) == ""),
             ("no network", page and not re.search(r"(src|href)=['\"]?https?://(?!github\.com/)", page)),
         ]
+        story, _ = build([f"Demo={f}"], "Test", as_outline=True)
+        checks.append(("outline has story fields", story and "**Problem:** Manual import took 2 h." in story
+                       and "#2 (2026-11-11 07:57–08:20, breakthrough)" in story and "**Misses:** #1" in story
+                       and "setup" in story and story.index("setup") < story.index("flow-import")))
+        checks.append(("arc card shows lesson", page and "Lesson:</b> Test the import first" in page))
         bad = pathlib.Path(d, "BAD.md")
         bad.write_text(log_check.GOOD.replace("| miss |", "| oops |"), encoding="utf-8")
         _, probs = build([str(bad)], "Test")
@@ -224,17 +289,19 @@ def main():
     ap.add_argument("-o", "--output", default="timeline.html")
     ap.add_argument("--title", default="Project timeline")
     ap.add_argument("--force", action="store_true", help="render even when log_check finds problems")
+    ap.add_argument("--outline", metavar="FILE", help="write a Markdown story outline per arc instead of the HTML page")
     ap.add_argument("--test", action="store_true")
     a = ap.parse_args()
     if a.test:
         return self_test()
-    page, problems = build(a.logs, a.title, a.force)
+    page, problems = build(a.logs, a.title, a.force, as_outline=bool(a.outline))
     if problems:
         print("\n".join(problems))
         print("TIMELINE: refused; fix the log or pass --force")
         return 1
-    pathlib.Path(a.output).write_text(page, encoding="utf-8")
-    print(f"TIMELINE: wrote {a.output}")
+    target = a.outline or a.output
+    pathlib.Path(target).write_text(page, encoding="utf-8")
+    print(f"TIMELINE: wrote {target}")
     return 0
 
 

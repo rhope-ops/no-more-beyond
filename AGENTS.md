@@ -145,7 +145,9 @@ The project log feeds a timeline of milestones, breakthroughs and narratives for
   - `breakthrough`: a test or idea removes a blocker or changes direction.
   - `miss`: a wrong assumption, failed test or dead end. Record it honestly for both sides.
   - `decision`: Tyler decides, or overrules a recommendation. Also record it where this repo's rules say decisions go.
-- Arc: a short kebab-case name for the narrative thread (for example `email-delivery`). Each arc has one row in the Arcs table: Arc | Span | Summary (one sentence) | Outcome.
+- Arc: a short kebab-case name for the narrative thread (for example `email-delivery`). Each arc has one row in the Arcs table: Arc | Span | Summary (one sentence) | Problem | Turning point | Outcome | Lesson.
+- Story fields (Tyler, 2026-11-13; they feed a narrative deck): Problem = why it mattered and the cost before, with a number where one exists. Turning point = the row(s) that changed direction, as #N. Outcome = the result, before → after. Lesson = what you would tell another team. Each field rests on rows or evidence in the log; write `-` until it is known, never invent. Update the arc row when its arc gets a milestone, breakthrough or miss.
+- Check: `python3 tools/log_check.py`. Story outline: `python3 tools/timeline.py --outline story.md` (one section per arc, the source for a deck).
 - Raised by: who first said it (Tyler, Claude, a named agent or person). "What the other missed": the gap on the other side, or `-`.
 - Evidence: a commit, file, test or measurement. Never chat text alone.
 - If you cannot write to the log (no tool for it), put the full entry in your turn summary under Copy, with "Paste into: project log".
