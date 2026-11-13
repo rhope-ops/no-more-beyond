@@ -10,6 +10,7 @@ On 2026-10-30 a force-push rewrote `main` after a bad merge. GitHub now blocks f
 
 ## Who pushes where
 - **Claude** (claude.ai or Claude Code) merges its own work to `main` at the end of every session (Tyler, Nov 8): checks, a fresh review, a merge commit, then the artifacts. Code, tools and docs merge without asking; deploys and design/visual/audio changes wait for Tyler's yes. Steps: `CLAUDE.md` "Finish every session". A PR is optional; use one when you want CI on the branch first.
+- A host limit (a required branch, or a push or merge the host does not allow without Tyler) wins over this section: do the allowed steps, then report each other step as blocked, with its cause and what unblocks it (Tyler, 2026-11-13).
 - **Sonnet workers** push only their own `cc/<topic>` branch; the orchestrator reviews and merges it in the same session.
 - **GPT (Codex)** never pushes to `main`. It works on `gpt/<topic>` branches; Claude reviews and merges.
 - If you need a change in another lane's files, write the need in your brief or PR instead of making it.
@@ -104,7 +105,6 @@ Check this before writing a script; extend a tool with a flag rather than copy i
 | cloud-setup.sh | Setup script for the Claude Code cloud environment |
 | log_check.py | Check docs/LOG.md against the "Project log" rules (columns, types, times, arcs, evidence); `--test`. From the rhope-ops/archimedes_lever baseline |
 | timeline.py | Render docs/LOG.md as one self-contained HTML timeline (`"No More Beyond=docs/LOG.md@rhope-ops/no-more-beyond" -o FILE`); refuses a log that fails log_check; `--test`. From the rhope-ops/archimedes_lever baseline |
-| drift.py / sync_baseline.py | Report only: how this repo differs from rhope-ops/archimedes_lever (`drift.py --owner Tyler`; it imports sync_baseline.py; the baseline says "the owner", this private repo keeps "Tyler"). Never run sync_baseline.py `--apply` here without Tyler: it would migrate AGENTS.md. From the rhope-ops/archimedes_lever baseline |
 | music/mixlive.py | In-game music vs SFX loudness, idle and while BMR fires; target music about +2 dB over effects |
 | music/mixcheck.py | Offline music-manifest loudness and spectrum per game state |
 | music/claude_tracks.py / claude_runs.py / claude_song.py / claude_fusion.py / claude_synth.py / claude_sfx.py | Claude's offline music and SFX synthesis (tracks, run tracks + start theme, shared layers, Nov 8 drum-and-bass x synthwave batch, toolkit, SFX samples) |
