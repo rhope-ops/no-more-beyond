@@ -7,6 +7,7 @@ On 2026-10-30 a force-push rewrote `main` after a bad merge. GitHub now blocks f
 - Never force-push `main` or another agent's branch, and never rebase, amend or reset commits that someone else may have pulled. Update a branch by merging. If a push is rejected, `git pull origin <branch>` (merge) and push again; if that fails, stop and write the problem in Current task.
 - No exceptions (Tyler, 2026-11-10): to reuse work after a merge, create a new branch; do not reset and force-push an old one. `.claude/settings.json` blocks the common force-push forms for Claude Code; the rule covers every form.
 - Before pushing to `main`, confirm `git merge-base --is-ancestor origin/main HEAD`.
+- Delete a remote branch when all its work is on main (`python3 tools/branches.py`: MERGED or IN-MAIN), stale ones included; never one with unmerged work: list it for Tyler with a recommendation (Tyler, 2026-11-13).
 - `tools/git-hooks/pre-push` blocks force-pushes, non-fast-forward pushes and deleting main (the SessionStart hook installs it; by hand: `git config core.hooksPath tools/git-hooks`). Never push with `--no-verify`.
 
 ## Who pushes where
