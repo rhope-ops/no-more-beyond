@@ -1,6 +1,6 @@
 ---
 name: review-merge
-description: Review another agent's branch or PR (GPT's gpt/* branches, a worker's cc/* branch, an older claude/* branch) and merge it into main when the review passes. Use for "review X", "merge X", or master-plan rows like T35.
+description: Review another agent's branch or PR (a worker's branch, an older cc/*, gpt/* or claude/* branch) and merge it into main when the review passes. Use for "review X", "merge X", or master-plan rows like T35.
 ---
 # Review and merge
 

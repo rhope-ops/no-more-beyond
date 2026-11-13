@@ -6,7 +6,7 @@ description: Publish a new game build to the game artifact. Use when Tyler says 
 
 Deploy only from `main`. When files `index.html` loads changed on `main` since the live build and smoke passes, ask Tyler at session end: deploy vN now? (Tyler, Nov 8: the game artifact is where he playtests.) No answer or hold: write `AWAITING DEPLOY OK: vN` in a `docs/status/` file; the next session asks again.
 
-1. Bump `GAME.version` once in `catalog.js` (commit it to main, or on a `cc/deploy-vNN` PR if you can't merge).
+1. Bump `GAME.version` once in `catalog.js` (commit it to main, or on a `claude/deploy-vNN` PR if you can't merge).
 2. `python3 tools/node_field.py --check` and `python3 tools/smoke.py` pass.
 3. Read the game artifact (https://claude.ai/artifact/5SYtKy7zodWE1Kc9jdKRMx) first, then publish every file `index.html` loads (and nothing unreferenced) to the same URL. If the publish is refused because the artifact changed, merge onto the newer version. The publisher refuses `.opus` names: a newly published music manifest must point at `.ogg` copies of its Opus files (same bytes; see `the-long-fall.published.json`).
 4. Load the published file set and confirm 0 console errors and 0 404s. Headless can't load the live claude.ai page from the cloud env; say that Tyler's first load is the live check.

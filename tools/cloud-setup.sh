@@ -15,7 +15,7 @@ if ! command -v ffmpeg >/dev/null; then
   ( apt-get update -qq && apt-get install -y -qq ffmpeg >/dev/null ) || echo "ffmpeg install failed (music tools only)" &
 fi
 
-# Python test + audio stack. Playwright 1.63 matches GPT's environment and the preinstalled Chromium.
+# Python test + audio stack. Playwright 1.63 matches the preinstalled Chromium.
 python3 -m pip install -q "playwright==1.63.0" numpy scipy soundfile numba || echo "pip install had errors"
 wait
 

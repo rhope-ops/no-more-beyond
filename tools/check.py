@@ -12,7 +12,7 @@ Usage:
 
 Plan rules:
   lint      always: every chromium.launch uses BROWSER_ARGS (tools/browser.py); every tools/*.py is in the
-            AGENTS.md Tools table and every table row names a real tool; node-field.html is current;
+            tools/README.md table and every table row names a real tool; node-field.html is current;
             docs/load-order.md is current; relative markdown links in live docs exist (history, archive and audit docs are skipped: they
             may cite files that no longer exist), and backticked `docs/...`/`tools/...`/`.claude/...` paths
             exist in the instruction files (briefs are skipped: they name files a task will create); no
@@ -56,7 +56,7 @@ def changed(base):
 
 EVIDENCE_LIMIT = 500 * 1024
 INSTRUCTIONS = {"CLAUDE.md", "AGENTS.md", "CODEMAP.md", "docs/claude-context.md", "docs/tasks/claude-code-instructions.md",
-                "docs/tasks/claude-project-instructions.md", "docs/tasks/gpt-project-instructions.md"}
+                "docs/tasks/claude-project-instructions.md"}
 HISTORY = re.compile(r"^docs/(audit|tasks/archive|music)/|^docs/(handoff-history|changelog)\.md$")
 
 
@@ -85,8 +85,7 @@ def lint(files=()):
         for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
             if "chromium.launch(" in line and "BROWSER_ARGS" not in line and f.name != "browser.py":
                 problems.append(f"{f.relative_to(ROOT)}:{n}: chromium.launch without BROWSER_ARGS (use browser.launch)")
-    agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
-    table = agents.split("## Tools", 1)[1].split("\n## ", 1)[0]
+    table = (TOOLS / "README.md").read_text(encoding="utf-8")
     # First cell of each row: "a.py", or "dir/a.py / b.py / c.py" (later names inherit dir/).
     named = []
     for row in table.splitlines():
@@ -99,11 +98,11 @@ def lint(files=()):
     real = {str(f.relative_to(TOOLS)) for f in TOOLS.rglob("*") if f.suffix in (".py", ".sh") and "__pycache__" not in f.parts}
     helpers = {"browser.py"}  # imported library, documented in tools/browser.py, not a command
     for t in sorted(real - set(named) - helpers):
-        problems.append(f"tools/{t}: not in the AGENTS.md Tools table")
+        problems.append(f"tools/{t}: not in the tools/README.md table")
     for t in sorted(set(named) - real):
-        problems.append(f"AGENTS.md Tools table names tools/{t}, which does not exist")
+        problems.append(f"tools/README.md table names tools/{t}, which does not exist")
     for t in sorted({t for t in named if named.count(t) > 1}):
-        problems.append(f"AGENTS.md Tools table lists {t} more than once")
+        problems.append(f"tools/README.md table lists {t} more than once")
     problems += dead_links()
     for f in files:  # raw evidence bloats every clone; keep a summary in the repo, the raw file in the PR
         path = ROOT / f
