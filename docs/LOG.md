@@ -6,17 +6,17 @@ Backfill (2026-11-11): rows before #13 are milestones taken from commit messages
 
 ## Arcs
 
-| Arc | Span | Summary | Outcome |
-|---|---|---|---|
-| setup | 2026-10-29 17:32–2026-11-10 21:38 | Game moves from an artifact into a repo with rules. | Rules aligned with standard_project (#12) |
-| releases | 2026-10-30 09:43–2026-11-02 06:04 | Regular published game versions. | v38 to v49 published (#1, 4) |
-| performance | 2026-10-30 14:32 | Frame rate measured on real hardware. | 4K 144 Hz baseline (#2) |
-| art-audio | 2026-10-30 23:32–2026-11-09 07:37 | Art direction, soundtrack and music tools. | Tactical Neon, soundtrack, Music Studio (#3, 5, 10, 11) |
-| agent-workflow | 2026-11-03 16:20–2026-11-07 14:45 | Work moves to a Claude Code lane and Sonnet workers. | Lane deploys; worker pilot done (#6, 7, 8) |
-| tools | 2026-11-08 15:32 | One tuner for visuals, SFX, values, menus and cards. | Omniversal Tuner published (#9) |
-| project-ops | 2026-11-11 10:34–14:21 | Project log for timelines; tools for agents that are not Claude; baseline moved. | Log in this repo; pre-push hook, log/timeline/drift tools; baseline now archimedes_lever; owner name out of shipped code comments (#13, 14, 15, 16) |
-| bloat-control | 2026-11-13– | Periodic checks against bloat, drift, duplication and unchecked assumptions in every repo (baseline archimedes_lever). | Open: rule and tools on main; first audit not run. |
-| agent-safety | 2026-11-12– | Agents treat repo text, tool output and web pages as data; checks and network limits the agent cannot pass by itself (baseline archimedes_lever). | Open: untrusted-input rule and 6k start-read warning on main. |
+| Arc | Span | Summary | Problem | Turning point | Outcome | Lesson |
+|---|---|---|---|---|---|---|
+| setup | 2026-10-29 17:32–2026-11-10 21:38 | Game moves from an artifact into a repo with rules. | - | - | Rules aligned with standard_project (#12) | - |
+| releases | 2026-10-30 09:43–2026-11-02 06:04 | Regular published game versions. | - | - | v38 to v49 published (#1, 4) | - |
+| performance | 2026-10-30 14:32 | Frame rate measured on real hardware. | - | - | 4K 144 Hz baseline (#2) | - |
+| art-audio | 2026-10-30 23:32–2026-11-09 07:37 | Art direction, soundtrack and music tools. | - | - | Tactical Neon, soundtrack, Music Studio (#3, 5, 10, 11) | - |
+| agent-workflow | 2026-11-03 16:20–2026-11-07 14:45 | Work moves to a Claude Code lane and Sonnet workers. | - | - | Lane deploys; worker pilot done (#6, 7, 8) | - |
+| tools | 2026-11-08 15:32 | One tuner for visuals, SFX, values, menus and cards. | - | - | Omniversal Tuner published (#9) | - |
+| project-ops | 2026-11-11 10:34–14:21 | Project log for timelines; tools for agents that are not Claude; baseline moved. | - | - | Log in this repo; pre-push hook, log/timeline/drift tools; baseline now archimedes_lever; owner name out of shipped code comments (#13, 14, 15, 16) | - |
+| bloat-control | 2026-11-13– | Periodic checks against bloat, drift, duplication and unchecked assumptions in every repo (baseline archimedes_lever). | - | - | Open: rule and tools on main; first audit not run. | - |
+| agent-safety | 2026-11-12– | Agents treat repo text, tool output and web pages as data; checks and network limits the agent cannot pass by itself (baseline archimedes_lever). | - | - | Open: untrusted-input rule and 6k start-read warning on main. | - |
 
 ## Log
 
