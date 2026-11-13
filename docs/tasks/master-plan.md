@@ -15,7 +15,7 @@ Prompt (GPT): removed 2026-11-13; standing instructions archived in docs/tasks/a
 | Lane | Who | Gets |
 |---|---|---|
 | CLAUDE | Claude Code orchestrator (cloud, Opus) | Queue, review/merge to main, artifacts (Omniversal Tuner with the Card Editor, Music Studio, Node Previewer, deploys), card/visual sync, perf/bench, `GAME.version`, code tasks too small to delegate (AGENTS.md "Delegation"). |
-| WORKER | `nmb-worker` subagent, started by the orchestrator | One brief-ready code task on its own `cc/<topic>` branch; size, model and review rules: AGENTS.md "Delegation". GPT may take one only if Tyler wakes it. |
+| WORKER | `nmb-worker` subagent, started by the orchestrator | One brief-ready code task on its own branch (AGENTS.md "Who pushes where"); size, model and review rules: AGENTS.md "Delegation". |
 | DESIGN | Claude + Tyler | Values, specs, previews, design.md decisions. |
 | TYLER | Tyler | Approvals, playtests, device benches, GitHub settings, branch deletes. |
 
