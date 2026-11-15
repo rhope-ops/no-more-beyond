@@ -8,7 +8,7 @@ Usage:
   python3 tools/check.py --perf             # force the benchmark pairs even if no per-frame file changed
   python3 tools/check.py --dry-run          # print the plan only
   python3 tools/check.py --lint             # only the fast repo lints (no browser)
-  python3 tools/check.py --no-perf          # CI: skip benchmark pairs (shared runners make timings noise)
+  python3 tools/check.py --no-perf          # workers: skip benchmark pairs (the orchestrator runs perf)
 
 Plan rules:
   lint      always: every chromium.launch uses BROWSER_ARGS (tools/browser.py); every tools/*.py is in the
@@ -20,8 +20,7 @@ Plan rules:
   smoke     any game file changed (root *.js/*.mjs/*.css/*.html, data/, assets/, audio/, music/), or a
             browser test tool (smoke, equiv*, browser, bench*) changed, so a broken checker is caught too.
   pii-test  tools/pii_guard.py changed: its self-test must print PII GUARD TEST PASS.
-  pii       a .pii-guard file is at the repo root (opt-in; AGENTS.md "Personal data"): pii_guard.py --all (not in
-            GitHub Actions: the workflow's own step scans from the PR base, with the denylist secret).
+  pii       a .pii-guard file is at the repo root (opt-in; AGENTS.md "Personal data"): pii_guard.py --all.
   equiv     --refactor: tools/equiv.py --ref BASE must print EQUIVALENT.
   scenarios --refactor and saves/bosses/finale/cards/OVR/drawing files changed: equiv_scenarios.py --ref BASE.
   perf      per-frame files changed (weapons, world/combat systems, art drawers, terrain, HUD, CSS, index.html)
@@ -134,7 +133,7 @@ def main():
     ap.add_argument("--refactor", action="store_true", help="behaviour must stay identical: add equiv checks")
     ap.add_argument("--perf", action="store_true", help="always run the benchmark pairs")
     ap.add_argument("--lint", action="store_true", help="only the fast lints")
-    ap.add_argument("--no-perf", action="store_true", help="never run benchmark pairs (CI)")
+    ap.add_argument("--no-perf", action="store_true", help="never run benchmark pairs (workers)")
     ap.add_argument("--dry-run", action="store_true", help="print the plan, run nothing")
     a = ap.parse_args()
 
@@ -145,7 +144,7 @@ def main():
     if not a.lint:
         if "tools/pii_guard.py" in files:
             plan.append(("pii-test", ["tools/pii_guard.py", "--test"], "PII GUARD TEST PASS"))
-        if (ROOT / ".pii-guard").is_file() and not os.environ.get("GITHUB_ACTIONS"):  # CI: its own step scans with names
+        if (ROOT / ".pii-guard").is_file():
             plan.append(("pii", ["tools/pii_guard.py", "--all"], "PII GUARD PASS"))
         if game or any(TESTTOOLS.match(f) for f in files):
             plan.append(("smoke", ["tools/smoke.py"], "SMOKE PASS"))
