@@ -1,4 +1,4 @@
 # Personal-data guard opt-in for this repo (tools/pii_guard.py; docs/DECISIONS.md 2026-11-15).
-# Tier: minimum (no profile line). Name denylist: env PII_GUARD_DENYLIST or the Actions secret of that name.
+# Tier: minimum (no profile line). Name denylist: env PII_GUARD_DENYLIST (pii_guard.py --status shows it).
 # Allowed exact strings, one per line, and `skip: <path or glob>` lines. Only the Administrator adds entries.
 # No entries (2026-11-15): every tracked file is scanned.

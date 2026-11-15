@@ -18,7 +18,7 @@ folder `.venv/omni/` (page + `files.json`, the game copy the Tuner runs live).
    code, text rendered by JS) is a manual edit in the owning file, or a question for the Administrator.
 3. Run it without `--dry-run` and with `--writeback <file>`. It writes catalog.js / system-sfx.js / the stylesheets /
    index.html, then re-evaluates the JS with node and restores everything if any value reads back wrong.
-4. Changed values that touch a Administrator-set invariant (CLAUDE.md, the Tuner's FAIL checks) need his explicit decision first.
+4. Changed values that touch an Administrator-set invariant (CLAUDE.md, the Tuner's FAIL checks) need his explicit decision first.
 5. Checks: `python3 tools/check.py` (smoke guards the invariants). Per-frame values (FX budgets, swarm, terrain):
    profile before and after with `tools/drawprof.py` and report the delta (FPS first).
 6. Rebuild the Tuner (`python3 tools/build_tuner.py`) so its defaults match the new source, and republish it

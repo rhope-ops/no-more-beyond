@@ -449,4 +449,4 @@ Earlier queue (v59 playtest T33/T38, D43, T07, WORKER rows T40–T45): `docs/han
 - Smoke in an NMB session before the change: SMOKE PASS, Playwright 1.63.0, Chromium build 1243, ffmpeg 6.1.1, audio stack OK.
 
 ## Personal-data guard (closed 2026-11-15)
-Ported from rhope-ops/RADE 52596ef (minimum tier). 945 name findings in 129 files reworded to "the Administrator" (no allow or skip entries); `.pii-guard` added; the repo secret `PII_GUARD_DENYLIST` exists. `python3 tools/pii_guard.py --all` prints PII GUARD PASS. Decision: `docs/DECISIONS.md` 2026-11-15.
+Ported from rhope-ops/RADE 52596ef (minimum tier). 945 name findings in 129 files reworded to "the Administrator" (no allow or skip entries); `.pii-guard` added; the session variable `PII_GUARD_DENYLIST` is set. `python3 tools/pii_guard.py --all` prints PII GUARD PASS. Decision: `docs/DECISIONS.md` 2026-11-15.
