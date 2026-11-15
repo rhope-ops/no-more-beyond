@@ -5,7 +5,8 @@ and private keys, and names from a denylist that is kept outside the repo.
 Usage:
     python3 tools/pii_guard.py --all             # every tracked file (working tree)
     python3 tools/pii_guard.py --range A..B      # commits in A..B: added lines, messages, author and committer
-    python3 tools/pii_guard.py --push            # pre-push hook mode: reads the hook's stdin lines
+    python3 tools/pii_guard.py --push            # pre-push hook mode: reads the hook's stdin lines; skips commits
+                                                   # already on a remote ref (they were scanned when pushed)
     python3 tools/pii_guard.py FILE ...          # these files
     python3 tools/pii_guard.py --status          # denylist source, entry count and fingerprint (never the names), profile
     --require-denylist                             # fail when no denylist is found (the hook and the Action use it),
@@ -368,7 +369,9 @@ def push_revs(stdin_text, root):
         lsha, rsha = parts[1], parts[3]
         known = not ZERO.match(rsha) and subprocess.run(
             ["git", "cat-file", "-e", rsha + "^{commit}"], cwd=root, capture_output=True).returncode == 0
-        out.append([f"{rsha}..{lsha}"] if known else [lsha, "--not", "--remotes"])
+        # Commits already on a remote ref were scanned when they were pushed: skip them in both cases, so a
+        # merge of the default branch does not rescan its history.
+        out.append([f"{rsha}..{lsha}", "--not", "--remotes"] if known else [lsha, "--not", "--remotes"])
     return out
 
 
@@ -698,6 +701,13 @@ def self_test():
         revs = push_revs(f"refs/heads/main {head} refs/heads/main {z}\n(delete) {z} refs/heads/x {head}\n", d)
         good = revs == [[head, "--not", "--remotes"]]
         print(("ok   " if good else "FAIL ") + f"push lines: {revs}")
+        ok = ok and good
+        known = push_revs(f"refs/heads/b {head} refs/heads/b {base}\n", d)
+        before = [k for _, _, k, _ in scan_commits(known[0], d, ["Alexandra"], set())[0]]
+        run("update-ref", "refs/remotes/origin/main", mid)  # the commit with the name is already on the remote
+        after = [k for _, _, k, _ in scan_commits(known[0], d, ["Alexandra"], set())[0]]
+        good = known == [[f"{base}..{head}", "--not", "--remotes"]] and "name" in before and "name" not in after and "email" in after
+        print(("ok   " if good else "FAIL ") + f"known ref: commits already on a remote are skipped: {sorted(set(before))} -> {sorted(set(after))}")
         ok = ok and good
     print("PII GUARD TEST " + ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
