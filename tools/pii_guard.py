@@ -113,7 +113,7 @@ MAX_BYTES = 2_000_000
 
 
 def mask(kind, s):
-    """Show the kind and a length, never enough to rebuild the value (CI logs may be public)."""
+    """Show the kind and a length, never enough to rebuild the value (logs may be shared)."""
     if kind == "unscanned":
         return s  # a reason, not a value
     if kind in ("name", "secret", "milhost", "marking"):
@@ -735,7 +735,7 @@ def main():
     ap.add_argument("--range", help="scan commits in this range (A..B)")
     ap.add_argument("--push", action="store_true", help="pre-push mode: read the hook's stdin")
     ap.add_argument("--remote", metavar="NAME", help="with --push: the remote being pushed to (the hook's $1)")
-    ap.add_argument("--allow-from", metavar="REF", help="read .pii-guard from this git ref (CI: the PR base), not the tree")
+    ap.add_argument("--allow-from", metavar="REF", help="read .pii-guard from this git ref (for example a pull-request base), not the tree")
     ap.add_argument("--require-denylist", action="store_true", help="fail when no name denylist is found")
     ap.add_argument("--status", action="store_true", help="print the denylist source and entry count, never the names")
     ap.add_argument("--test", action="store_true")
