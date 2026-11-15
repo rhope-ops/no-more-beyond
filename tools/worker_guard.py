@@ -15,10 +15,11 @@ time (eval, a script file) is not seen: it is a seat belt for honest mistakes, n
 
 Read-only file writes (--readonly; the Administrator, 2026-11-15, after a reviewer left scratch files in the checkout):
 blocks output redirection (>, >>, >|, &>) and tee, cp, mv, ln, install, rsync, rm, rmdir, touch, mkdir, truncate,
-sed -i and perl -i when a target path resolves inside the repo (CLAUDE_PROJECT_DIR, else the git top level).
+sed -i/--in-place and perl -i (also after sudo; cp/mv -t DIR) when a target path resolves inside the repo (CLAUDE_PROJECT_DIR, else the git top level).
 /dev/*, /tmp and every path outside the repo stay allowed, so a throwaway copy (cp -r . /tmp/x; cd /tmp/x) still
-works. Relative paths resolve against the hook's cwd and any `cd DIR` earlier in the same command. Writes made by a
-program itself (python3 -c, a script, a tool's --record flag) are not seen.
+works. Paths expand ~ and $VAR and resolve against the hook's cwd and any `cd DIR` earlier in the same command. Not
+seen: writes a program makes itself (python3 -c, a script, a tool's --record flag), bash -c "...", dd of=,
+find -delete, cd -.
 """
 import argparse
 import json
@@ -49,10 +50,14 @@ def repo_root(cwd):
     return os.path.realpath(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip() else None
 
 
+def expand(path):
+    return os.path.expandvars(os.path.expanduser(path))
+
+
 def inside(path, cwd, root):
     if not root or not path or path.startswith('/dev/'):
         return False
-    full = os.path.realpath(os.path.join(cwd, os.path.expanduser(path)))
+    full = os.path.realpath(os.path.join(cwd, expand(path)))
     return full == root or full.startswith(root + os.sep)
 
 
@@ -78,22 +83,35 @@ def write_reason(cmd, cwd, root):
     """Return a reason when a simple command in cmd writes a file inside root, else None."""
     for seg in segments(strip_heredocs(cmd)):
         if seg[0] == 'cd':
-            if len(seg) > 1:
-                cwd = os.path.realpath(os.path.join(cwd, os.path.expanduser(seg[1])))
+            dest = expand(seg[1]) if len(seg) > 1 else os.path.expanduser('~')
+            cwd = os.path.realpath(os.path.join(cwd, dest))
             continue
+        used = set()                 # indexes of redirect operators, their targets and fd numbers
         for k, w in enumerate(seg):
-            if w in REDIRECTS and k + 1 < len(seg) and inside(seg[k + 1], cwd, root):
-                return f'no file writes in the repo ({w} {seg[k + 1]}); write to /tmp instead'
-        words = [w for k, w in enumerate(seg) if w not in REDIRECTS and (k == 0 or seg[k - 1] not in REDIRECTS)
-                 and not w.startswith('>') and not w.endswith('>')]
+            if w not in REDIRECTS and w not in ('>&', '<', '<<', '<<<'):
+                continue
+            used.add(k)
+            if k > 0 and seg[k - 1].isdigit():
+                used.add(k - 1)      # the fd number in 2> or 2>&1 (shlex splits it off)
+            if k + 1 < len(seg):
+                used.add(k + 1)
+                target = seg[k + 1]
+                fd_dup = w == '>&' and (target.isdigit() or target == '-')
+                if w not in ('<', '<<', '<<<') and not fd_dup and inside(target, cwd, root):
+                    return f'no file writes in the repo ({w} {target}); write to /tmp instead'
+        words = [w for k, w in enumerate(seg) if k not in used]
+        while words and os.path.basename(words[0]) in ('sudo', 'command', 'nice', 'time'):
+            words = words[1:]
         if not words:
             continue
         prog = os.path.basename(words[0])
         paths = [w for w in words[1:] if not w.startswith('-')]
-        if prog in IN_PLACE and any(w == '-i' or w.startswith('-i') or w.startswith('-pi') for w in words[1:]):
+        target_dir = [words[k + 2] for k, w in enumerate(words[1:-1]) if w == '-t'] + \
+                     [w.split('=', 1)[1] for w in words[1:] if w.startswith('--target-directory=')]
+        if prog in IN_PLACE and any(w.startswith(('-i', '-pi', '--in-place')) for w in words[1:]):
             targets = paths
         elif prog in WRITE_LAST:
-            targets = paths[-1:]
+            targets = target_dir or paths[-1:]
         elif prog in WRITE_ALL:
             targets = paths
         else:
@@ -202,15 +220,20 @@ def selftest():
     for c in ['git diff origin/main...HEAD', 'git log -p', 'git show HEAD:x', 'git status', 'git fetch origin']:
         if reason(c, 'cc/x', readonly=True):
             bad.append(c + ' (readonly allow)')
+    os.environ.update(CLAUDE_PROJECT_DIR='/repo', TMPDIR='/tmp', HOME='/home/u')
     root, cwd = '/repo', '/repo/tools'
     wblock = ['grep x y > a1', 'git show HEAD:x >> /repo/a2', 'git diff | tee out.txt', 'cp /tmp/x .', 'mv /tmp/a ../b',
               'rm a1 a2', 'touch new.md', 'mkdir scratch', "sed -i 's/a/b/' f.md", 'perl -pi -e s/a/b/ f.md',
               'cd /tmp && echo x > /repo/f', 'echo x &> log.txt', 'cd .. && echo x>f',
-              "python3 - <<'EOF'\nprint(1)\nEOF\necho done > out.md"]
+              "python3 - <<'EOF'\nprint(1)\nEOF\necho done > out.md",
+              'cd /tmp && echo x > $CLAUDE_PROJECT_DIR/a', 'cd /tmp && cd $CLAUDE_PROJECT_DIR && echo > a',
+              'sudo rm a1', 'cp -t . /tmp/x', "sed --in-place 's/a/b/' f.md", 'echo x >& a1', 'rm a1 2>/dev/null']
     wallow = ['git diff > /tmp/d.diff', 'cp -r /repo /tmp/copy', 'cd /tmp/copy && echo x > f && rm f',
               'python3 tools/check.py 2>&1 | tail -3', 'git log 2>/dev/null', 'grep -n "a > b" f.md', "sed -n 1,5p f.md",
               'ls > /dev/null', 'echo hi >&2', 'cat a 2>&1 >/tmp/x', 'rm -rf /tmp/copy',
-              "python3 - <<'EOF'\nprint(1 > 0)\nrm = 3\nEOF\ngit status", 'cat <<EOF > /tmp/n\nx > y\nEOF']
+              "python3 - <<'EOF'\nprint(1 > 0)\nrm = 3\nEOF\ngit status", 'cat <<EOF > /tmp/n\nx > y\nEOF',
+              'cp -r . /tmp/x 2>/dev/null && cd /tmp/x', 'cp -r . /tmp/x 2>&1 | tail -1', 'rm -rf /tmp/x 2>/dev/null',
+              'mkdir -p /tmp/x 2>/dev/null', 'git diff > $TMPDIR/d', 'cd; echo x > a', 'sort < f.md > /tmp/s']
     for c in wblock:
         if not write_reason(c, cwd, root):
             bad.append(c + ' (write block)')
