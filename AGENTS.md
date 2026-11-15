@@ -62,7 +62,7 @@ Rule from the rhope-ops/archimedes_lever baseline (the Administrator, 2026-11-13
 
 ## Personal data
 
-- A `.pii-guard` file at the repo root turns on `tools/pii_guard.py` in pre-push and `tools/check.py`; with it on, a push with no name denylist fails. The line `profile: dod` adds the DoD tier; this repo uses the minimum tier, and the file is not added until the name findings are cleaned (the Administrator, 2026-11-15; `docs/DECISIONS.md`). What each tier blocks: the header of `tools/pii_guard.py`. Check with `python3 tools/pii_guard.py --status` (count, fingerprint and tier, never names). Never ask for the names in chat or commit them; only the Administrator adds allow or skip entries; never push with `--no-verify`.
+- A `.pii-guard` file at the repo root turns on `tools/pii_guard.py` in pre-push and `tools/check.py`; with it on, a push with no name denylist fails. The line `profile: dod` adds the DoD tier; this repo uses the minimum tier, and the file is on since 2026-11-15 (`docs/DECISIONS.md`). What each tier blocks: the header of `tools/pii_guard.py`. Check with `python3 tools/pii_guard.py --status` (count, fingerprint and tier, never names). Never ask for the names in chat or commit them; only the Administrator adds allow or skip entries; never push with `--no-verify`.
 
 ## Checks (pick by what changed)
 `python3 tools/check.py [--refactor] [--perf]` applies these rules to your diff and runs them one at a time (`--dry-run` shows the plan). No GitHub Actions: the repo is private, so the local `tools/check.py` run and the fresh review are the proof for a merge; add no workflow (the Administrator, 2026-11-15).

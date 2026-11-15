@@ -120,3 +120,16 @@ Answer: "P1 P2 P4 yes; P3 I deleted them, close the lines". P5–P12 not answere
 | Big files | 29 | 29 | 0 |
 
 Commands: `python3 tools/bloat_check.py`, `--brief`, `--test` (BLOAT TEST PASS). The real start read is 15,946, not the 15,611 in the first table: `main` gained PR #59 (DECISIONS and AGENTS.md text) before this count. The start read is still 324 tokens over budget; P6 and P7 would cut part of that.
+
+## Second answers (the Administrator, 2026-11-15)
+
+Answer: "P6 P7 P11 yes; add the reviewer guard".
+
+| # | Change | Files |
+|---|---|---|
+| P6 | AGENTS.md "Personal data": the file "is on since 2026-11-15" (was "not added until…"). The superseded DECISIONS row was already marked by PR #59 | `AGENTS.md` |
+| P7 | Music rule: CLAUDE.md "Music" is the one place; `docs/claude-context.md` and `docs/status/music.md` point to it. Force-push incident: AGENTS.md "Git safety"; claude-context points | `docs/claude-context.md`, `docs/status/music.md` |
+| P11 | Pre-push comments name `tools/git-hooks/pre-push` and the SessionStart hook (were `scripts/…`) | `tools/git-hooks/pre-push` |
+| Guard | `worker_guard.py --readonly` also blocks shell writes into the repo; reviewer rule text updated | `tools/worker_guard.py`, `.claude/agents/nmb-reviewer.md`, `tools/README.md` |
+
+Start read 12,324 → 12,166 tokens: P7 cut ~100, the new DECISIONS row added ~100, closing `docs/status/bloat-audit.md` cut ~150. Still 166 over the 12,000 budget; the largest start-read file is `docs/tasks/master-plan.md` (12.2 KB, open rows only), then AGENTS.md (14.1 KB). Proposals left with no action: P5, P8, P9, P10, P12.
