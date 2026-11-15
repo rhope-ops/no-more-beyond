@@ -59,6 +59,25 @@ input=$(cat)
 out=$(printf '%s\n' "$input" | check) || { echo "$out" >&2; exit 1; }
 [ -n "$out" ] && echo "$out" >&2
 
+# Personal-data guard: runs only in a repo that opts in with a .pii-guard file at its root (AGENTS.md "Personal data").
+top="$(git rev-parse --show-toplevel)"
+if [ -f "$top/.pii-guard" ]; then
+  guard="$top/tools/pii_guard.py"
+  if [ ! -f "$guard" ]; then
+    echo "pre-push: blocked: .pii-guard is on but tools/pii_guard.py was not found." >&2; exit 1
+  fi
+  pout=$(printf '%s\n' "$input" | python3 "$guard" --push --require-denylist 2>&1); rc=$?
+  [ -n "$pout" ] && printf '%s\n' "$pout" >&2
+  if [ "$rc" -ne 0 ]; then
+    if printf '%s' "$pout" | grep -q "PII GUARD FAIL: no denylist found"; then
+      echo "pre-push: blocked: this session has no name denylist, so the guard cannot check names. Add it (docs/DECISIONS.md \"Name denylist\"), then push again." >&2
+    else
+      echo "pre-push: blocked by pii_guard.py: personal data or a secret is in this push (listed above, masked). Remove it, then push again." >&2
+    fi
+    exit 1
+  fi
+fi
+
 # Chain to a pre-push hook the repo already had in .git/hooks (for example Git LFS), which core.hooksPath hides.
 old="$(git rev-parse --git-common-dir 2>/dev/null)/hooks/pre-push"
 if [ -x "$old" ] && [ "$(cd "$(dirname "$old")" && pwd -P)/pre-push" != "$(cd "$(dirname "$0")" && pwd -P)/$(basename "$0")" ]; then

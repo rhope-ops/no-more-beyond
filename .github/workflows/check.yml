@@ -33,3 +33,19 @@ jobs:
             [ "$base" = "$(git rev-parse HEAD)" ] && base=HEAD~1   # manual run on main: check the last commit
           fi
           python tools/check.py --base "$base" --no-perf
+      - name: Personal-data scan (tools/pii_guard.py; only when the PR base has a .pii-guard file)
+        env:
+          # Name denylist, one name per line or comma separated: Settings > Secrets and variables > Actions > PII_GUARD_DENYLIST.
+          PII_GUARD_DENYLIST: ${{ secrets.PII_GUARD_DENYLIST }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # Opt-in, tier and allow list come from the PR base, so a PR cannot switch the guard off, lower its tier or widen its allow list.
+          # The script runs from the PR head: a PR that edits tools/pii_guard.py needs a review by hand.
+          ref="${BASE_SHA:-HEAD}"
+          if ! git cat-file -e "$ref:.pii-guard" 2>/dev/null; then echo "no .pii-guard file on $ref: guard not enabled"; exit 0; fi
+          # No secret (not added, or a fork or Dependabot PR) = the check fails: names must be checked (minimum tier, 2026-11-15).
+          if [ -n "$BASE_SHA" ]; then
+            python3 tools/pii_guard.py --require-denylist --all --range "$BASE_SHA..HEAD" --allow-from "$BASE_SHA"
+          else
+            python3 tools/pii_guard.py --require-denylist --all
+          fi

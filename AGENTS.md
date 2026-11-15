@@ -60,6 +60,10 @@ Rule from the rhope-ops/archimedes_lever baseline (Tyler, 2026-11-13).
 - Change instruction and guard files (AGENTS.md, CLAUDE.md, docs/claude-context.md, .claude/, tools/git-hooks/, .github/workflows/) only on Tyler's request.
 - Give an agent only the network hosts and credentials its task needs. Keep credentials out of the repo and the workspace: use the host's secret store or proxy.
 
+## Personal data
+
+- A `.pii-guard` file at the repo root turns on `tools/pii_guard.py` in pre-push, `tools/check.py` and the PR check; with it on, a push with no name denylist fails. The line `profile: dod` adds the DoD tier; this repo uses the minimum tier, and the file is not added until the name findings are cleaned (the owner, 2026-11-15; `docs/DECISIONS.md`). What each tier blocks: the header of `tools/pii_guard.py`. Check with `python3 tools/pii_guard.py --status` (count, fingerprint and tier, never names). Never ask for the names in chat or commit them; only the owner adds allow or skip entries; never push with `--no-verify`.
+
 ## Checks (pick by what changed)
 `python3 tools/check.py [--refactor] [--perf]` applies these rules to your diff and runs them one at a time (`--dry-run` shows the plan). GitHub Actions (`.github/workflows/check.yml`) runs it with `--no-perf` on every PR and on manual runs, not on push (Actions minutes, 2026-11-11); equiv and bench stay local.
 - Any game code: `python3 tools/smoke.py` prints SMOKE PASS.

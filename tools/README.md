@@ -7,6 +7,7 @@ Moved from AGENTS.md (Tyler, 2026-11-13: start read under 6,000 tokens). Check t
 | branches.py | Remote branches vs main (MERGED / IN-MAIN = safe to delete, OPEN = not merged); `--session` checks this checkout; `--stop-hook` is the Claude Code Stop hook (passes a clean checkout whose HEAD is on origin/main; fails closed, exit 2, when origin/main is missing or the hook errors); `--test` self-test |
 | worker_guard.py | PreToolUse hook for `nmb-worker` (push to main, force-push, rebase, reset --hard) and `nmb-reviewer` (`--readonly`: also every git verb that changes the repo); `--test` self-test |
 | bloat_check.py | Start-read tokens, duplicate lines, big files, bloat-audit due date (`--brief`, `--time`, `--test`); settings in `.bloat-audit.json`; full audit in `.claude/bloat-audit.md` |
+| pii_guard.py | Personal-data and secret scan (emails, phones, ID shapes, tokens, denylist names; DoD tier with `profile: dod`); opt-in by `.pii-guard` (AGENTS.md "Personal data"); `--all`, `--range`, `--push`, `--status` (count, fingerprint, tier), `--test` self-test; ported from rhope-ops/RADE |
 | check.py | Runs the checks a diff needs (lint, smoke, `--refactor` equiv/scenarios, perf pairs); `--dry-run` shows the plan |
 | smoke.py | Load, start a run, fire every weapon, check drafting rules and the CLAUDE.md invariants (start kit, red warnings, NAM, Interdict, all-caps HUD) |
 | equiv.py | Seeded deterministic run; compares behavior against another commit |
