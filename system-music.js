@@ -58,7 +58,7 @@ function musicUpdate(dt){
  musicBurst=Math.max(musicBurst*Math.exp(-span/GAME.music.killBurstDecay),Math.max(0,kills-musicKills)/span/GAME.music.killBurstFull);musicKills=kills;
  if(state==='menu'||state==='end'||!p){if(musicRun||musicBoss)musicStop();return;}
  if(musicMuted()){if(musicRun||musicBoss)musicStop();return;}
- if(musicWaiting&&state==='play'){ // from the first frame of the run (the owner, Nov 4); not after the landing
+ if(musicWaiting&&state==='play'){ // from the first frame of the run (the Administrator, Nov 4); not after the landing
  const w=musicWaiting;musicWaiting=null;musicApi(w.id).then(api=>{if(!api||w.runId!==musicRunId)return;musicRun={api,id:w.id};api.combatClockStarted(w.runId)?.catch?.(e=>musicWarn(e.message));});}
  // Approach (DELEGATION: NULL): the run track fades out and the boss score fades in on its held approach section.
  if(!musicBossDone&&roundElapsed()>=GAME.music.bossApproachAt){musicBossDone=true;const id=musicRunId;musicIndex().then(index=>{if(id!==musicRunId||!musicBossPool(index).length)return; // no boss score: keep the run track

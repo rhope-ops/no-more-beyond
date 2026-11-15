@@ -17,7 +17,7 @@ const GAME = {
   // Sound effects (system-sfx.js): voices = concurrent cap per category (oldest stolen), perFrame = triggers per ~16.7 ms frame.
   sfx:{base:'audio/sfx/',categories:{weapon:{voices:10,perFrame:3},hit:{voices:6,perFrame:2},blast:{voices:4,perFrame:1},enemy:{voices:6,perFrame:2},
    death:{voices:6,perFrame:2},alert:{voices:2,perFrame:1},time:{voices:3,perFrame:2},ui:{voices:3,perFrame:2}},
-   hover:'hoverGlass',ui:true,trim:.35, // SFX bus trim on top of the player's slider: -9 dB. the owner, Nov 3: effects sat 6.1 dB over the music while BMR fires (-17.4 vs -23.5 dB RMS); now music sits ~2 dB over
+   hover:'hoverGlass',ui:true,trim:.35, // SFX bus trim on top of the player's slider: -9 dB. the Administrator, Nov 3: effects sat 6.1 dB over the music while BMR fires (-17.4 vs -23.5 dB RMS); now music sits ~2 dB over
    densityPerShot:10,densityHighPass:320, // BMR/hit density: level / sqrt(1 + rate/10); bus high-pass 60 Hz -> 380 Hz as fire rate climbs
    namFullSize:40}, // NVN siphoned for the largest NAM detonation sound
   // Music signals (system-music.js -> named modifier curves in each manifest). Inputs are normalized 0..1.
@@ -25,12 +25,12 @@ const GAME = {
     decodeConcurrency:1, // decodes at a time; 1 keeps a core free for the game (2-core: load spikes 467-733 -> 117-217 ms)
    killBurstFull:30,killBurstDecay:1.6, // kills/s that reads as a full burst; seconds for the burst to fall to 37%
    elitesFull:4,eliteSpawnHold:5, // elites alive for a full 'elites' signal; seconds an elite spawn holds 'elite-spawn' high
-   bossApproachAt:890, // run seconds when the boss score fades in: 14:50, the DELEGATION: NULL alert (the owner, Nov 2)
+   bossApproachAt:890, // run seconds when the boss score fades in: 14:50, the DELEGATION: NULL alert (the Administrator, Nov 2)
    menuFadeSeconds:1.5},
   powerCurve:[[0,250],[180,1000],[360,6000],[540,30000],[720,200000],[900,1000000]],
   giants:{limit:48,monolithScale:8,colossusScale:16,monolithHp:80,colossusHp:350},
   dpsTiers:[{name:'BASE',at:0},{name:'KILO',at:1000},{name:'MEGA',at:1000000},{name:'GIGA',at:1000000000},{name:'TERA',at:1000000000000},{name:'PETA',at:1000000000000000},{name:'EXA',at:1000000000000000000}],
-  presentation:{nick:'Signal',hostileGlowLimit:600,hostileCore:.3,hostileTail:{min:3,sniper:27,other:9}, // tail length behind each round: min at aggression 0 (a dot), up to sniper/other at full aggression (the owner, Nov 7)
+  presentation:{nick:'Signal',hostileGlowLimit:600,hostileCore:.3,hostileTail:{min:3,sniper:27,other:9}, // tail length behind each round: min at aggression 0 (a dot), up to sniper/other at full aggression (the Administrator, Nov 7)
   pilotScale:.22,flourishSwarm:1500,distantSpirePixels:55,palette:{thermal:'#53d5e3',phase:'#73dce9',channel:'#53cddd',hostile:'#e29b90'}},
   // Tactical Neon palette (docs/art-style.md): every colour has one owner.
   palette:{sys:'#41e6ff',sysDeep:'#0e5f6b',danger:'#ff4d1f',dangerCore:'#fff1e8',bone:'#e8dcc8',violet:'#a98bff',obsidian:'#0b0d12',obsidianLit:'#171b24',obsidianHi:'#1f2530',
@@ -41,7 +41,7 @@ const GAME = {
   // spireWidth: NEON.drawSpire unit s as a fraction of the spire's collision radius (base matches main's footprint, ~3r wide).
   art:{nick:'Ashen Relic / Obsidian Array',pilotFacings:8,probeTypes:8,spireStages:4,blackHoleFrames:16,crawlerDraw:128,plateDebrisDraw:36,openingZoom:2.35,
     playerSize:9,probeSize:{normal:3.5,giant:2.5},spireWidth:{normal:.69,boss:.66},
-    // Enemy art (Visual Tuner v1 defaults, approved by the owner Nov 3). Probe id -> family drawer in neon-art.js; role colour comes from GAME.art.enemies[family].role.
+    // Enemy art (Visual Tuner v1 defaults, approved by the Administrator Nov 3). Probe id -> family drawer in neon-art.js; role colour comes from GAME.art.enemies[family].role.
     // Mapping until GPT's roster work adds dedicated ids: Shard->Shiver, Skitter->Scythe, Prism->Rampart, Watcher->Hierarch, Seer->Lancer, Dart->Vector, Conclave->Hierarch, Battery->Torrent.
     families:{0:{art:'shiver'},1:{art:'scythe'},2:{art:'rampart'},3:{art:'hierarch'},4:{art:'lancer'},5:{art:'vector'},6:{art:'hierarch'},7:{art:'torrent'},default:{art:'shiver'}},
     enemies:{shiver:{role:'bone',size:1,height:2.5,width:1,rim:1,facet:1,eye:1},scythe:{role:'bone',size:1,height:1.25,width:1.5,rim:1,facet:1,eye:1,flair:0.45},vector:{role:'bone',size:1,height:5.4,width:1,rim:1,facet:1,eye:1,fin:1,sweep:0.9},stalker:{role:'violet',size:1,height:2.2,width:1.05,rim:1,facet:1,eye:1,notch:0.3,claw:0.5},lancer:{role:'violet',size:1.05,height:2.3,width:1,rim:1,facet:1,eye:1,lance:1.2,visor:0.8},hierarch:{role:'violet',size:1.15,height:2.4,width:1,rim:1,facet:1,eye:1,tiers:2,crown:1.05,spread:0.55,node:1,linkAlpha:0.55},monolith:{role:'bone',size:1.8,height:2,width:1.5,rim:1,facet:1,eye:1,arc:2.9,reach:1.8,dist:1.1,field:0.55},rampart:{role:'bone',size:1.3,height:1.9,width:1,rim:1,facet:1,eye:1,plateW:1.35,plateT:0.5,dip:0.7,plateY:0.15},torrent:{role:'violet',size:1,height:2.2,width:0.85,rim:1,facet:1,eye:1,prong:0.9,gap:0.35}},
@@ -49,10 +49,10 @@ const GAME = {
     states:Object.assign({s1:1.12,s2:1.25,s3:1.4,outerGap:0.2,outerAlpha:0.6,ringAlpha:0.8,ringTicks2:12,ringSpeed2:0.35,ringTicks3:24,ringSpeed3:0.7,flareLen:0.4,flareGlow:0.2,core:1,motes:7,moteSpeed:0.6,dotZoom:4,shieldCol:'#2f7bff',shell:0.85,shellGap:0.14,haloSize:1.05,haloLift:0.32,hgBase:0.35,hgPer:0.055,hgSize:0.025,hgPulse:0.4,hgRate:0.02,haloGlow:0.45},{overlayBudget:96,dotBudget:600})},
   // Weapon presentation (Visual Tuner v1 defaults). Drawing only; gameplay values stay in GAME.abilities.
   fx:{swp:{overlay:.45,glow:.45,blastLife:.28,glowLimit:120,
-   // T16 (the owner approved tuner v10 defaults, Nov 4): baked body/trail stamps, ballistic arc, launch puff, aim preview
+   // T16 (the Administrator approved tuner v10 defaults, Nov 4): baked body/trail stamps, ballistic arc, launch puff, aim preview
    body:{len:11,width:2.6,nose:.3,fins:.7,band:.8,outline:.7},exhaust:{trail:24,trailW:1.6,flame:4,flicker:.45,glow:.35},
    launch:{puffs:6,puffSize:9,puffLife:.4,flash:.6,ascent:.12,pack:18},path:{apex:380,enter:.72,fan:.4,cone:6,margin:40},preview:{count:6,loop:1,alpha:.55,arc:.35}},ovr:{echoes:3,spread:0.025,desat:0.55,freeze:0.35},slc:{shimmer:0.6,width:5,after:5,glow:0.5},drn:{hover:8,linkW:1.6,linkHue:0.35,shimmer:0.5,glow:0.35},bmr:{len:9,width:2,core:0.6,trail:26,glow:0.35,glowLimit:120},clr:{angle:32,charge:1,ticks:1,ladder:2.4,minor:20,markLen:11,flash:0.9,carry:0.8,vapor:14,glow:0.65,life:0.45},nam:{radius:95,swirl:2.2,motes:90,edgeGlow:0.75,edgeW:0.16,ripples:3,rippleSpeed:0.9,teeth:26,arcs:0.75,blast:120,shards:18,flash:0.8,glow:0.55},chrono:{desat:0.45,cool:0.22,vignette:0.45,ringR:46,ringTicks:60,ringAlpha:0.55,trail:0.5,ease:0.12}},
-  // Level terrain (design §10, O-51): hybrid no-repeat construction, one biome for now (the owner: Claude's pick). zoomNear/zoomFar map camera zoom to the machinery reveal.
+  // Level terrain (design §10, O-51): hybrid no-repeat construction, one biome for now (the Administrator: Claude's pick). zoomNear/zoomFar map camera zoom to the machinery reveal.
   terrain:{biome:'volcanic',zoomNear:1.2,zoomFar:.42,chunkLimit:64,bakesPerFrame:1,warmRadius:520,nearZoom:.55,seam:.6,volcanic:{low:'#312e2b',high:'#5e5953',variation:0.75,grit:0.5,ash:'#9a9690',crustCover:0.55,crack:2.6,sulfur:8,sulfurCol:'#b9ae6a',ember:'#b2522c',emberGlow:0.32,emberCover:0.35,macroA:'#141210',macroB:'#8d8780',macro:0.34,flows:5,cones:6,coneSize:1,pits:4,fissures:6,mach:'#4f4b48',hexSeam:0.35,machBase:0.05,machZoom:0.5,machRun:0.28,machMax:0.72,edge:'#4a4440',edgeOrganic:0.75,edgeGlow:0.18,haze:0.05,hazeCol:'#6b5f58',seed:11}},
   progression:{xpModel:'kill-earned',killReward:{base:.18,atEnd:.32},
    // Level curve (user, 2026-10-30): about LVL 60 at 15:00 (raised from 50), fast early, slowing past the halfway mark.
@@ -90,7 +90,7 @@ const GAME = {
     clrOverpressure:{life:3,damage:.30}, // broken-shield hold and damage taken
     utilitySecondWind:{vit:1,immune:2} // once per run
   },
-  // NVN roots (D24, the owner Nov 4). D24a: once a root is bought the enhanced form replaces the base form; it always pays,
+  // NVN roots (D24, the Administrator Nov 4). D24a: once a root is bought the enhanced form replaces the base form; it always pays,
   // and without enough NVN the cast does not happen. Without the root the base form is free. Costs: GAME.nevenite.costs.
   roots:{
     blkActivation:{damage:.10,armorPen:.10}, // D24f: +10% damage, ignores 10% of the target's armor (relative); BMR never pays NVN
@@ -111,7 +111,7 @@ const GAME = {
     // DRN Drone Array (T31; design.md section 6, O-44 values). Perimeter = closed polygon of `drones` drones on a circle of `radius`.
     drone:{name:'DRN',nick:'DRN',range:190,width:5,damage:42, // range = sniper search base, width = link half-width, damage = card-scaling reference (p.drnDamage / damage)
      cooldown:10,duration:5,shutdownCooldown:1, // conventional: 5 s up, 10 s recharge from the end. Enhanced: 1 s after shutdown
-     drones:3,radius:150,grow:.4,angle:-Math.PI/2,spin:1.6,drawLimit:24, // spin: polygon turn rate, rad per simulation second (the owner, Nov 8, Node Previewer look; replaces D42e fixed polygon)
+     drones:3,radius:150,grow:.4,angle:-Math.PI/2,spin:1.6,drawLimit:24, // spin: polygon turn rate, rad per simulation second (the Administrator, Nov 8, Node Previewer look; replaces D42e fixed polygon)
      // base drone count and circle radius; grow-in seconds; polygon rotation (fixed, no tracking lag); count cap
      dps:140,enhancedDps:280,hitInterval:.1,slow:.25, // damage per second while a link touches an enemy (before shared scaling); per-enemy hit interval; enhanced slow while touching
      drain:4,searchPad:60,slowStepLimit:4, // enhanced NVN per simulation second (activation = nevenite.costs.DRN); grid search padding; largest step (in speed x dt) the slow may undo
@@ -119,7 +119,7 @@ const GAME = {
       interval:14}, // sniper pace (design.js): max(0.35, 0.18 x interval x p.drnCooldown/cooldown x Quick Shot/Rapid Acquisition) = 2.52 s with no cards; the old cooldown base keeps the pre-T31 pace
      intercept:{pad:6,reflect:{speed:460,life:1.5,limit:1800}}, // enhanced links destroy ordinary rounds; Diffraction rank 2 reflects them
      ovrCollapse:.25, // seconds (real time) for the drones to collapse onto the player when OVR starts (design.md section 7)
-     convergentOrbit:{damage:.35,life:.3}, // D42b (the owner, Nov 7): closing pulse = one hit interval of perimeter damage x 35%
+     convergentOrbit:{damage:.35,life:.3}, // D42b (the Administrator, Nov 7): closing pulse = one hit interval of perimeter damage x 35%
      fireDuration:3},
     block: {name:'BLK',nick:'BLK',damage:32,interval:.085,projectiles:1,
      speed:720,life:.65,maxVolley:16,widthScale:.45,maxWidth:2.5,spreadPerRound:.055,maxSpread:.5, // volley shape
@@ -169,7 +169,7 @@ const GAME = {
     {id:5,nick:'Vector',name:'Interceptor probe',weight:.16,unlock:20,radius:7,hp:22,speed:160,color:'#3c2b32',role:'Intermittent bursts of speed'}
   ],
   bosses:[{id:0,nick:'Breaker',hp:2200,speed:105,radius:38,role:'Locked crimson lane charge',windup:.95},{id:1,nick:'Crown',hp:2900,speed:48,radius:44,role:'Annular siege blast and radial emitters',windup:1.2},{id:2,nick:'Weaver',hp:2500,speed:67,radius:42,role:'Probe replication and converging red faultlines',windup:1.45}],
-  probeHealth:{min:.75,max:1.3,clock:'schedule',base:1.76}, // PROVISIONAL D28 (T35; the owner Nov 7: lower the base): HP growth reads the T13 spawn clock s(t), 'run' = real run time (pre-T35); base = HP multiplier in power.js enemyHealthScale, 1.76 = -20% vs the pre-D28 2.2 (value provisional, T38 playtest)
+  probeHealth:{min:.75,max:1.3,clock:'schedule',base:1.76}, // PROVISIONAL D28 (T35; the Administrator Nov 7: lower the base): HP growth reads the T13 spawn clock s(t), 'run' = real run time (pre-T35); base = HP multiplier in power.js enemyHealthScale, 1.76 = -20% vs the pre-D28 2.2 (value provisional, T38 playtest)
   
   elites:{nick:'Numeral',unlockKills:null,chance:.025,stepKills:120,chanceStep:.004,maxChance:.07,health:4,scale:1.35,threshold:5000,hold:10,smoothing:3,chancePerDoubling:.01},
   spireTypes:[{nick:'Basalt Hive',type:-1,color:'#eb7842',shape:0},{nick:'Shiver Foundry',type:0,color:'#8de5ce',shape:1},{nick:'Scythe Needle',type:1,color:'#dcdf7d',shape:2},{nick:'Prism Forge',type:2,color:'#e5a977',shape:3},{nick:'Vector Crucible',type:5,color:'#ed8172',shape:4}],
@@ -182,7 +182,7 @@ const GAME = {
   upgradeNicks:{'Longer sweep':'SWP Reach','Broad sweep':'SWP Width','Orbital relay':'SWP Tempo','Longer slice':'SLC Reach','Wider incision':'SLC Width','Rapid convergence':'SLC Tempo','Heavy thought':'BMR Power','Nervous system':'BMR Tempo','Split intention':'BMR Split','Hollow point':'BMR Pierce','Longer stride':'Stride','Borrowed body':'Vitality','Gravity of grief':'Magnet','Quiet repair':'Regen','Bone lattice':'Armor','Cruel precision':'Crit','Long arc':'NAM Reach','Event horizon':'NAM Horizon','Fast reactor':'NAM Tempo','Critical mass':'NAM Power'}
 };
 
-GAME.nevenite={capacity:100,starting:0,costs:{SLC:30,CLR:50,NAM:75,SWP:25,DRN:20,OVR:100},lootLimit:384,dropProbability:1,lifetime:10,mergeCell:48,shimmerStart:.4,shimmerHz:1,shimmerEndHz:6,manualNAM:true}; // starting 0 (D31/T51, the owner Nov 7); dropProbability 1 = every ordinary kill drops its 0.5 internal NVN (D29, the owner Nov 8: ~150 kills per NAM early, docs/tasks/master-plan.md Log). costs provisional: design doc: Resources, NVN; open item O-04
+GAME.nevenite={capacity:100,starting:0,costs:{SLC:30,CLR:50,NAM:75,SWP:25,DRN:20,OVR:100},lootLimit:384,dropProbability:1,lifetime:10,mergeCell:48,shimmerStart:.4,shimmerHz:1,shimmerEndHz:6,manualNAM:true}; // starting 0 (D31/T51, the Administrator Nov 7); dropProbability 1 = every ordinary kill drops its 0.5 internal NVN (D29, the Administrator Nov 8: ~150 kills per NAM early, docs/tasks/master-plan.md Log). costs provisional: design doc: Resources, NVN; open item O-04
 
 // Approved OVR resource and timing contract.
 GAME.abilities.overdrive={name:"Overdrive",nick:"OVR",key:"O",capacity:2,nvnCost:100,rechargeRatio:3,minWorldSpeed:.01,rampExponent:8}; // aiming speed is GAME.shared.chrono.scale. the OVR bubble (radius GAME.hud.bubbleRatio x the HUD ring) both draws the Time Echo edge and decides what is slowed (live-interface.js liveBubbleContains)
@@ -285,7 +285,7 @@ GAME.response={
  ovr:{damage:140,innerRatio:.88,outerRatio:1.12}
 };
 
-// Normal door timing: Tuner T17 (the owner, Nov 4, option a): seam slices .45 s, holds .2 s, doors retract .5 s. Boss/Mega are provisional ominous variants (O-36).
+// Normal door timing: Tuner T17 (the Administrator, Nov 4, option a): seam slices .45 s, holds .2 s, doors retract .5 s. Boss/Mega are provisional ominous variants (O-36).
 GAME.spires.doors={normal:{split:.45,hold:.2,retract:.5},boss:{split:.45,hold:.4,retract:.9},mega:{split:.8,hold:.6,retract:1.4},exitDuration:.65};
 // Needle emergence look (Visual Tuner fx-needle, T17): smoke puffs and debris chips at the base while rising only; seam glow on the arch; shake while rising. budget = smoke+chip draws per frame across all Needles.
 GAME.art.needle={smoke:30,smokeSize:1.8,smokeLife:1.3,smokeAlpha:.7,debris:12,debrisKick:1,seamGlow:.6,shake:.35,budget:160};

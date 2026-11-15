@@ -172,7 +172,7 @@ def report(root, args, today=None):
     over = []
     if s_tok > b["start_read_tokens"]:
         over.append("start read")
-    # Early warning only (never fails --strict): rule growth shows before the hard cap (the owner, 2026-11-13).
+    # Early warning only (never fails --strict): rule growth shows before the hard cap (the Administrator, 2026-11-13).
     warn = "start read over warning" if b.get("start_read_warn_tokens", 0) < s_tok <= b["start_read_tokens"] else ""
     if h_lines > b["handoff_lines"]:
         over.append("handoff")
@@ -187,7 +187,7 @@ def report(root, args, today=None):
         data["timings"] = cfg.get("timings", {})
         (root / CONFIG).write_text(json.dumps(data, indent=2) + "\n")
 
-    tail = f"AUDIT DUE ({due}): ask the owner whether to run .claude/bloat-audit.md" if due else "audit not due"
+    tail = f"AUDIT DUE ({due}): ask the Administrator whether to run .claude/bloat-audit.md" if due else "audit not due"
     if args.brief:
         print(f"bloat:       start read ~{s_tok:,} tokens (budget {b['start_read_tokens']:,}) · duplicate lines "
               f"{len(dups)} · big files {len(big)} · over: {', '.join(over) or 'none'}{' · ' + warn if warn else ''} · {tail}")

@@ -66,7 +66,7 @@ if [ -f "$top/.pii-guard" ]; then
   if [ ! -f "$guard" ]; then
     echo "pre-push: blocked: .pii-guard is on but tools/pii_guard.py was not found." >&2; exit 1
   fi
-  pout=$(printf '%s\n' "$input" | python3 "$guard" --push --require-denylist 2>&1); rc=$?
+  pout=$(printf '%s\n' "$input" | python3 "$guard" --push --remote="$1" --require-denylist 2>&1); rc=$?
   [ -n "$pout" ] && printf '%s\n' "$pout" >&2
   if [ "$rc" -ne 0 ]; then
     if printf '%s' "$pout" | grep -q "PII GUARD FAIL: no denylist found"; then

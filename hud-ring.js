@@ -123,7 +123,7 @@ function drawRing(st,sx,sy){
   for(const q of costs)radialText(q.k+' '+q.c,q.a,R+w/2+5.2,7,P.nvnText,q.ok?.95:.3,Z);
   const ovrTxt=!st.ovr.owned?'':st.ovr.active?'−'+String(Math.round((1-st.ovr.speed)*100)).padStart(2,'0')+'%  '+st.ovr.left.toFixed(2)+'S':st.ovr.ready?'OVR RDY':'OVR '+String(Math.round(st.ovr.charge*100)).padStart(2,'0')+'%';
   if(st.ovr.owned)arcText(ovrTxt,45,T1,8,st.ovr.active?P.ovr:'#9fb0c4',1,Z); // absent until the OVR card is drafted
-  // Clearance above the player's head at the current camera zoom (the owner, Nov 8): the label hugs the
+  // Clearance above the player's head at the current camera zoom (the Administrator, Nov 8): the label hugs the
   // LVL bar when zoomed out and moves out only as far as a zoomed-in player needs.
   const playerTop=GAME.art.playerSize*(2.4+.25+.08)*cameraZoom,
     levelR=Math.max(R+9,(playerTop+H_().ring.levelTextGap*UI)/(Z*.5*Math.SQRT2));
