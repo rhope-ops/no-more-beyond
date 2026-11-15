@@ -114,9 +114,9 @@ Answer: "P1 P2 P4 yes; P3 I deleted them, close the lines". P5–P12 not answere
 
 | Measure | Audit (real count) | After answers | Budget |
 |---|---|---|---|
-| Start read (~tokens) | 15,946 | 12,321 | 12,000 |
+| Start read (~tokens) | 15,946 | 12,324 | 12,000 |
 | `docs/tasks/master-plan.md` | 26,230 bytes | 12,237 bytes | |
 | Duplicate lines | 4,567 | 719 | 20 |
 | Big files | 29 | 29 | 0 |
 
-Commands: `python3 tools/bloat_check.py`, `--brief`, `--test` (BLOAT TEST PASS). The real start read is 15,946, not the 15,611 in the first table: `main` gained PR #59 (DECISIONS and AGENTS.md text) before this count. The start read is still 321 tokens over budget; P6 and P7 would cut part of that.
+Commands: `python3 tools/bloat_check.py`, `--brief`, `--test` (BLOAT TEST PASS). The real start read is 15,946, not the 15,611 in the first table: `main` gained PR #59 (DECISIONS and AGENTS.md text) before this count. The start read is still 324 tokens over budget; P6 and P7 would cut part of that.
