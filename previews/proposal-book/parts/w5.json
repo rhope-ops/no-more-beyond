@@ -1,7 +1,7 @@
 {
  "id": "w5",
  "section": "final",
- "intro": "Round 2 (Tyler, Nov 8). The final weapon is the '?' slot (key UNK, angle 0, between DRN and OVR). Answered: it costs NVN (design.md section 5: root replaces the base form, no cast without NVN) and it is not a dedicated counter to any enemy family. Round 1 (STITCH, WAKE GLYPHS) and EVENT FRONT (overlaps the OVR collapse front) are archived. Two options remain: one active drill (HELIX BORE) and one marking weapon (CONSTELLATION). They are options, not decisions. All numbers are PROVISIONAL placeholders for the Card Editor.",
+ "intro": "Round 2 (the Administrator, Nov 8). The final weapon is the '?' slot (key UNK, angle 0, between DRN and OVR). Answered: it costs NVN (design.md section 5: root replaces the base form, no cast without NVN) and it is not a dedicated counter to any enemy family. Round 1 (STITCH, WAKE GLYPHS) and EVENT FRONT (overlaps the OVR collapse front) are archived. Two options remain: one active drill (HELIX BORE) and one marking weapon (CONSTELLATION). They are options, not decisions. All numbers are PROVISIONAL placeholders for the Card Editor.",
  "proposals": [
   {
    "rank": 1,
@@ -117,7 +117,7 @@
    "stage": "w5-fw-1",
    "for": "FINAL WEAPON",
    "rationale": "Fills the largest hole in the roster (a Stalker answer and a trap) with the simplest idea: a net the swarm runs into. Strong cerebral read: a thin cyan line becomes the kill. Fits the tether/stitch language, which no one owns.",
-   "note": "Round 1; Tyler disliked both, Nov 8",
+   "note": "Round 1; the Administrator disliked both, Nov 8",
    "specs": {
     "charge_fire": "Fire throws the chain. Pins fly out in 0.3 s and land as a zigzag chord perpendicular to the aim. Pin cores are NVN purple (enhanced form); filament is cyan. Base cost shown at rank 1 is one chain per 1.1 s. Audio: soft thrown-latch click per pin.",
     "travel": "Pins travel in an eased arc from the player to their cells in 0.3 s. The filament draws itself between pins as they land, dim and thin so it reads as armed, not as an attack.",
@@ -134,7 +134,7 @@
    "stage": "w5-fw-2",
    "for": "FINAL WEAPON",
    "rationale": "Turns movement, which every other weapon ignores, into damage. Strong swarm fantasy (a bright chain running along your wake). Closer to a passive build than option 1.",
-   "note": "Round 1; Tyler disliked both, Nov 8",
+   "note": "Round 1; the Administrator disliked both, Nov 8",
    "specs": {
     "charge_fire": "Fire is automatic with movement: one glyph per 24 u of travel (cost per drop). Glyph is a small diamond with a cross bar on the ground; NVN purple halo when armed. Audio: faint tick on drop, rising tone on arm.",
     "travel": "The glyph does not fly. The pulse travels between glyphs as a delay of 0.09 s plus distance / 420 u/s, so the chain reads as a wave running along the trail.",

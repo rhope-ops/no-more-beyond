@@ -6,7 +6,7 @@
 
 # Current soundtrack handoff
 
-**The current three-track package supersedes the r1/r2 notes below. Read [soundtrack-handoff.md](../tasks/archive/soundtrack-handoff.md) first.** Core Collapse now auditions Collapse surge; Kaleidoscope has the latest root/fifth theme; Tidal Dominion has Tyler's listening approval and remains unchanged. Current review catalog: `data/music/workshop.json`; local workshop: `previews/sound-workshop/`. Historical Core published/draft files remain regression fixtures, not approved current content. No game hook or release was activated.
+**The current three-track package supersedes the r1/r2 notes below. Read [soundtrack-handoff.md](../tasks/archive/soundtrack-handoff.md) first.** Core Collapse now auditions Collapse surge; Kaleidoscope has the latest root/fifth theme; Tidal Dominion has the Administrator's listening approval and remains unchanged. Current review catalog: `data/music/workshop.json`; local workshop: `previews/sound-workshop/`. Historical Core published/draft files remain regression fixtures, not approved current content. No game hook or release was activated.
 
 The game adapter intentionally accepts only published revisions. Claude must promote the reviewed approved manifest explicitly before hooking it into gameplay; none of the current review drafts should bypass that guard. In the API example below, `approvedPublishedManifestURL` is the URL Claude sets after that promotion.
 
@@ -16,13 +16,13 @@ The game adapter intentionally accepts only published revisions. Claude must pro
 
 ## Read this first
 
-Tyler approved the implementation plan in this conversation. Arrangement **Core Collapse A** is the first track; its in-game identity is **Core Collapse** / `core-collapse`. The user wants a Music Editor artifact similar in workflow to the Card Editor, with independent layers, editable rules, audition, revision history and an explicit publish action. Claude builds that artifact and owns the existing game hooks and live artifact deployment under `AGENTS.md`.
+The Administrator approved the implementation plan in this conversation. Arrangement **Core Collapse A** is the first track; its in-game identity is **Core Collapse** / `core-collapse`. The user wants a Music Editor artifact similar in workflow to the Card Editor, with independent layers, editable rules, audition, revision history and an explicit publish action. Claude builds that artifact and owns the existing game hooks and live artifact deployment under `AGENTS.md`.
 
 **Status:** shared modules, configuration, asset builder, local-file loader, revision operations, development harness and regression tests are implemented. Existing game files have not been changed. This is not a live-game deployment, the completed fifteen-minute arrangement, a finished Music Editor artifact, or a boss-fight score.
 
 ## Audio delivery
 
-Tyler explicitly authorized the 32-asset upload to private `rhope-ops/no-more-beyond` on `gpt/core-collapse-music` on November 1, resolving the earlier approval blocker. All 32 manifest-listed FLAC assets are included under `audio/music/core-collapse/`; fresh checkouts need no separate pack.
+The Administrator explicitly authorized the 32-asset upload to private `rhope-ops/no-more-beyond` on `gpt/core-collapse-music` on November 1, resolving the earlier approval blocker. All 32 manifest-listed FLAC assets are included under `audio/music/core-collapse/`; fresh checkouts need no separate pack.
 
 The supplied ZIP passed installer SHA-256 and exact byte checks. Music preflight passes 19 tests and full FLAC decoding with exact frame/channel counts for all 32 files. The unchanged game now prints SMOKE PASS in Windows headless Chromium with the retained MIME setup. This is not validation of future game/music hookups or audio-enabled performance. No merge or live publication.
 
@@ -119,6 +119,6 @@ Initially the repository's published JSON is the game contract. If the artifact 
 
 - Audio delivery complete: 32 verified FLAC assets included on this branch.
 - Claude builds the artifact UI/storage, wires the owning game hooks, runs game-level checks, merges and republishes.
-- Tyler auditions the new aggression instrument before promoting r2.
+- The Administrator auditions the new aggression instrument before promoting r2.
 - Gameplay aggression/intelligence implementation and its final mappings are separate work; the music simulator is available now.
 - Later: full-session musical development, additional tracks, and an extendable boss-emergence passage once visual timing is known.

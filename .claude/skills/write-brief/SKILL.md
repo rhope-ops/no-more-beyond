@@ -14,6 +14,6 @@ Include:
 - done criteria that can be measured (numbers, test names, PASS lines);
 - checks to run (see `AGENTS.md` "Checks"; workers use `check.py --no-perf`, the orchestrator runs perf);
 - "No design decisions: list candidates with trade-offs";
-- for a file brief only: a one-paragraph paste-ready prompt for Tyler at the end.
+- for a file brief only: a one-paragraph paste-ready prompt for the Administrator at the end.
 
 Workers have no claude.ai Project access and no artifact tools.

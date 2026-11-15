@@ -1,6 +1,5 @@
-# Owner name in shipped code comments
+# Owner name in shipped files
 
-Done: 39 comments in 8 shipped files say "the owner" (merge 588f35a; check.py PASS).
-Waits for the next game deploy (Tyler, 2026-11-11, 2B): the deploy carries these comment changes; republish the Node Previewer then.
-Open with that deploy: 2 visible Node Previewer info lines (previews/node-previewer.html 143 and 147) still name the owner; ask Tyler for the wording.
+Done: no tracked file names the Administrator (personal-data guard PASS, 2026-11-15; `docs/DECISIONS.md`). The Node Previewer info lines are reworded and republished.
+Waits for the next game deploy (the Administrator, 2026-11-11, 2B; 2026-11-15): the deploy carries the comment and text changes in shipped files (`node-field.html`); republish the Music Studio (`tools/music/build_desk.py`) then too.
 Next command: none until the next deploy.

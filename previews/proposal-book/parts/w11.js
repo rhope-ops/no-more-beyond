@@ -1,5 +1,5 @@
 /* W11: SLC round-2 hybrids. Stages w11-slc-1..3. Contract: docs/proposals/style-contract.md.
-   Tyler's brief (Nov 8): Ring Ripple base + Fold Shear snap/travel + Prism Shatter displacement (no projectiles).
+   The Administrator's brief (Nov 8): Ring Ripple base + Fold Shear snap/travel + Prism Shatter displacement (no projectiles).
    Loop 20.8 s = RANK 1 -> RANK 10 -> LEGENDARY -> MYTHIC (5.2 s each = 2 slices). One slice 2.6 s: AIM 1.3 s (Chrono 0.5%), RELEASE, ARRIVAL.
    Pooled typed arrays, glow only via PB.stamp, sprites cached. */
 (function () {

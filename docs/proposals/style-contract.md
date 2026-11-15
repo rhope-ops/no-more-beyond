@@ -70,7 +70,7 @@ Reserved rows (lead; current game language, owners in caps):
 
 Weapon workers: proposal #1 may keep the owner's reserved pair; alternatives may change shape or verb but never to another owner's pair. Two different weapons' proposals may not share a pair either (the lead resolves first-come; check `MATRICES` in the built page).
 
-## 7. Boss roster (Tyler, Nov 7)
+## 7. Boss roster (the Administrator, Nov 7)
 - One enemy family at **Innumeral** rank for all four titles: **BREAKER, CROWN, WEAVER, WATCHER** (Watcher returns; supersedes "Watcher removed" in design.md §11). Each title has versions **A** and **B** = 8 bosses, plus the INDIVISIBLE in 3 versions (I, II, III).
 - Innumeral language (design.md §11 Ranks, art-style §3): obsidian hull, crisp rim, **3 sensor eyes**, a rotating **tick ring**, larger than Numeral, "telegraphed, delayed evasions and committed choices, never perfect dodges". Bosses are Innumeral bodies at boss scale with an omni-white outer rim accent.
 - A and B share title, silhouette, weak-point location and the 2 core moves. B differs by marks/colour accents (rim pattern, tick-ring count, sensor arrangement; no new hues: use omni/bone/violet/obsidian and NVN for drained power) and by its own unique + ultimate.
@@ -98,7 +98,7 @@ Weapon workers: proposal #1 may keep the owner's reserved pair; alternatives may
 - `matrix.pattern` (core pattern, one id) and `matrix.trigger` (window trigger, one id). **No two moves anywhere share the same pattern + trigger pair.** Core moves belong to one title; every unique and ultimate move is unique across all 11 bosses. Patterns are free ids, but reuse the vocabulary: `gapped-ring spiral-arms aimed-fan lane-lunge sweeping-beam wall-gap converging-ring orbit-release homing-pack mine-field annulus-pulse sector-cone cross-beams lattice-grid pincer-walls` + your own (prefix new ids with the title). Triggers: `post-lunge-recovery vent-after-volley core-exposed-mid-emission overheat-after-sweep shield-cycle-gap orbit-alignment pattern-collapse clone-reveal charge-release stagger-on-parry eye-blink tether-snap` + your own.
 
 ## 9. Consumption (boss spawn sequence)
-Tyler, Nov 7: on spawn a boss pulls in **all** enemies on the field and consumes their NVN; spawning stops until the boss dies.
+The Administrator, Nov 7: on spawn a boss pulls in **all** enemies on the field and consumes their NVN; spawning stops until the boss dies.
 - Language (reserved row): **filament + convey**. Branching root filaments lie flat on the ground from boss to field edge; each enemy lifts slightly and rides its branch single file to the trunk; NVN purple beads ride the same branches inward; the boss charge fills; then the field is empty (`FIELD EMPTY · SPAWNING OFF UNTIL BOSS DIES`).
 - Must not resemble NAM: NAM is a thrown point with a circular spiral field, ground-sliding bodies and suction hum. Consumption is boss-anchored, field-wide, straight conveyance on branches, vertical lift, no spiral, no circular field edge, a choral drone and bead ticks.
 - Use `PB.consumeStage(id, {style, accent, art})`; styles: `dendrite` (default), `braid`, `terrace`, `scan`, or build your own in-part with the same cost method. Per title choose one style (A/B share it). Indivisible versions may combine styles.
@@ -114,8 +114,8 @@ Open questions: `open: [{"q", "options":[2–3 options]}]`. Never decide an [OPE
 ## 11. Move matrix and overlap matrix
 Both are generated in the built page (`#matrices`) from your data; the build fails on clashes. The lead keeps them; workers check their own rows.
 
-## 12. Round 2 (Tyler, Nov 8)
-- Proposals may carry `"tag"`: `TYLER PICK`, `REFINED`, `NEW`, `ORIGINAL` (shown on the card). Rank 1 = the version Tyler should judge first. 1–8 proposals per weapon.
+## 12. Round 2 (the Administrator, Nov 8)
+- Proposals may carry `"tag"`: `ADMINISTRATOR PICK`, `REFINED`, `NEW`, `ORIGINAL` (shown on the card). Rank 1 = the version the Administrator should judge first. 1–8 proposals per weapon.
 - Saved effects and replaced versions go in the part JSON `archive` list: `{"kind":"saved"|"archived","name","stage","for":"intended use, e.g. POSTCOGNITION","rationale","note","specs"}`. The stage stays registered so it still plays in the ARCHIVE section.
 - Saved effects so far: Lance Etch afterimage → BMR Postcognition (0.33 s delayed replay); Chevron Ratchet tick ring → open effect (candidate boss cooldown or duration indicator, [OPEN]); Shard Bloom projectile wiggle/rotation (no petals) → Torrent enemy projectiles (enemy, so danger red + white core); Lattice Etch cell → boss visual.
 - Terrain round 2: two fused terrains built on the hex-network reveal (Dormant Riverlands): run progression adds hexagons; Needles rise from a hexagon; the count of lit hexagons adjacent to a Needle's base shows its relative power; rings form when enough hexagons join (the network powering up). Hexagons stay cool machine colours, never red (red hex = enemy artillery).

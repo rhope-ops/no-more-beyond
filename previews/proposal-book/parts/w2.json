@@ -12,7 +12,7 @@
      "name": "PLUMB COLUMNS",
      "stage": "w2-swp-2",
      "rationale": "Missiles fall as long vertical needles of light. At impact a cyan column stabs into the ground and collapses, and an etched ring with four ticks stays for 1.5 s as a footprint record.",
-     "why_rank": "Tyler's pick for SWP's regular missiles (Nov 8). Strong vertical read from any angle, and the etched ring leaves a short record of where damage landed.",
+     "why_rank": "The Administrator's pick for SWP's regular missiles (Nov 8). Strong vertical read from any angle, and the etched ring leaves a short record of where damage landed.",
      "specs": {
       "charge_fire": "Aim: same dashed outlines and drag ring. Fire: ripple ring only, then 16 tall streaks climb with long tails (0.45 of the fall).",
       "travel": "Each missile returns plumb, with no slant, as a column up to 700 units tall. Columns shorten as they near the ground.",
@@ -36,7 +36,7 @@
       "color": "sys; nvn payload",
       "audio": "launch ripple, rolling impacts"
      },
-     "tag": "TYLER PICK"
+     "tag": "ADMINISTRATOR PICK"
     },
     {
      "rank": 2,
@@ -143,7 +143,7 @@
      "name": "LENS COLLAPSE",
      "stage": "w2-nam-2",
      "rationale": "Concentric purple rings fall inward like a gravity lens while short streaks stretch the bodies toward the centre. The core is a pinpoint with a flat accretion ring. At the fuse, all rings snap in and a blast ring answers.",
-     "why_rank": "Tyler's pick for NAM (Nov 8). Rings are the only field form, so it reads best in a dense swarm. Round 2 speeds up the base-rank inward pulse (rings now fall at about 2.4 x the old rate at Rank 1, easing to the Rank 10 and Mythic rate).",
+     "why_rank": "The Administrator's pick for NAM (Nov 8). Rings are the only field form, so it reads best in a dense swarm. Round 2 speeds up the base-rank inward pulse (rings now fall at about 2.4 x the old rate at Rank 1, easing to the Rank 10 and Mythic rate).",
      "specs": {
       "charge_fire": "Aim: dashed cyan landing circle. Throw: prism core arcs with a dotted trail.",
       "travel": "4 to 12 rings fall toward the core at an accelerating rate. Streaks of 14 units lean along the pull on every sixth body.",
@@ -167,7 +167,7 @@
       "color": "nvn",
       "audio": "suction hum, detonation"
      },
-     "tag": "TYLER PICK"
+     "tag": "ADMINISTRATOR PICK"
     },
     {
      "rank": 2,
@@ -271,7 +271,7 @@
    "name": "TORRENT PROJECTILE (FROM SHARD BLOOM)",
    "stage": "w2-saved-torrent",
    "for": "TORRENT ENEMY PROJECTILES",
-   "rationale": "Tyler, Nov 8: Shard Bloom's projectiles and explosions are how he imagined the Torrent's artillery projectiles, without the petals. The small wiggle and rotation give them a non-human strangeness.",
+   "rationale": "The Administrator, Nov 8: Shard Bloom's projectiles and explosions are how he imagined the Torrent's artillery projectiles, without the petals. The small wiggle and rotation give them a non-human strangeness.",
    "note": "Enemy effect, so red is correct: vermilion body #ff4d1f with a white-hot core #fff1e8. Shells fall slanted with a fading helix sway and a spinning cross head, and land on red hex telegraph cells (hex outline, smooth progress fill, expanding red centre dot). The explosion is a vermilion ring with a white-hot inner ring on the hex. No petals and no shards.",
    "specs": {
     "projectile": "Slanted fall from offscreen, 1.0 s, 22 rad of spin, helix sway of 5 units fading to zero.",

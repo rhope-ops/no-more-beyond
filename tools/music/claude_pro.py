@@ -1,5 +1,5 @@
 """Usage: python3 tools/music/claude_pro.py SONG [--revision claude-pro1] [--only LAYER] [--no-encode]
-SONG: perihelion, the-long-fall. Use only when Tyler explicitly asks for the pro tools (CLAUDE.md "Music").
+SONG: perihelion, the-long-fall. Use only when the Administrator explicitly asks for the pro tools (CLAUDE.md "Music").
 
 perihelion: Perihelion with real instruments: Surge XT patches, CC0 drum samples, zita reverb and bus dynamics.
 Same notes, structure, rules and gains as claude_tracks.perihelion(); only the sounds and the mix change.

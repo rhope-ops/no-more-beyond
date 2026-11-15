@@ -65,7 +65,7 @@
    "name": "Riverlands Corona",
    "stage": "w7-riverlands-corona",
    "tag": "NEW",
-   "rationale": "Fuses the earth-like and venusian worlds. The west holds desaturated green-brown riverlands and terraced hills. The east holds ochre plains with coronae and pancake domes. Rivers flow east and darken into canali that feed the coronae. This keeps the Dormant Riverlands reveal that Tyler liked, and the coronae become ring machines.",
+   "rationale": "Fuses the earth-like and venusian worlds. The west holds desaturated green-brown riverlands and terraced hills. The east holds ochre plains with coronae and pancake domes. Rivers flow east and darken into canali that feed the coronae. This keeps the Dormant Riverlands reveal that the Administrator liked, and the coronae become ring machines.",
    "stages": [
     {
      "t": "00:00",
@@ -121,7 +121,7 @@
  ],
  "open": [
   {
-   "q": "What world-type names do the fused terrains get? Tyler named four types: volcanic, lunar, earth-like, venusian.",
+   "q": "What world-type names do the fused terrains get? The Administrator named four types: volcanic, lunar, earth-like, venusian.",
    "options": [
     "Keep the four old names; each fused terrain covers two (Basin Caldera = lunar + volcanic, Riverlands Corona = earth-like + venusian)",
     "New names: BASIN-CALDERA and RIVERLANDS-CORONA replace the four",

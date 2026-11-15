@@ -61,30 +61,30 @@ After caching, the final Torrent contracts retain the same digest. A fresh seria
 | BMR reference | INVALID, ≥500 ms stall | 10.54 / 5.30 |
 | BMR working | VALID | 11.92 / 6.97 |
 
-There is **no fully valid matched final pair**. Invalid timings above are retained diagnostics only: do not compute a final improvement/regression percentage from them. The optimization removes repeated work but has not established performance acceptance; the large prototype mixed cost and draw difference remain open. The PR stays **draft**. Next engineering evidence should attribute mixed CPU/allocations and terrain/draw work using the existing profiler, then obtain valid matched canonical observations or Tyler's device capture. No change to game quality, population limits or balance was selected to make these measurements pass.
+There is **no fully valid matched final pair**. Invalid timings above are retained diagnostics only: do not compute a final improvement/regression percentage from them. The optimization removes repeated work but has not established performance acceptance; the large prototype mixed cost and draw difference remain open. The PR stays **draft**. Next engineering evidence should attribute mixed CPU/allocations and terrain/draw work using the existing profiler, then obtain valid matched canonical observations or the Administrator's device capture. No change to game quality, population limits or balance was selected to make these measurements pass.
 
 ## Held work and unselected candidates
 
 - D8 already lists an alternative range of 1,248 (band 998–1,248). This PR implements the authored 880 / 704–880 default; it does not select the alternative.
 - O-34 warning curves, late-game floors/modifiers, elite follow-up behavior, strategy probabilities and other open design questions are not filled in here. Existing values and presentation remain in place.
-- Candidate follow-up: validate the T12/T13/T14 bundle after review, then repeat the natural survival/curve evidence from T13 and Tyler's device benchmark. T13's survival/rate acceptance failures and T12's performance gate are not resolved by this isolated T14 report.
+- Candidate follow-up: validate the T12/T13/T14 bundle after review, then repeat the natural survival/curve evidence from T13 and the Administrator's device benchmark. T13's survival/rate acceptance failures and T12's performance gate are not resolved by this isolated T14 report.
 - If natural crowds cannot support both the band and cover targets, DESIGN can compare fallback priorities or group-search refinements using measured evidence. No change to the authored targets or a new balance curve is selected.
 - The existing barrage text notice conflicts with the later design retirement rule (Q114–115); that pre-existing alert migration belongs to T21, not this behavior patch.
 
 ## Next queue
 
-After T14 is REVIEW, no GPT TODO is ready: T19 needs T18 and Tyler approval; T23+ needs T21. CC T20 needs T12/T13/T14 DONE. First ready DESIGN is T18 (then T21 and T28); CLAUDE-ONLY T24; TYLER T01 (T06 also ready).
+After T14 is REVIEW, no GPT TODO is ready: T19 needs T18 and the Administrator approval; T23+ needs T21. CC T20 needs T12/T13/T14 DONE. First ready DESIGN is T18 (then T21 and T28); CLAUDE-ONLY T24; ADMINISTRATOR T01 (T06 also ready).
 
 
 Paste-ready prompts for ready lanes:
 
 **DESIGN**
-> No More Beyond: read docs/claude-context.md and docs/tasks/master-plan.md. Take the first ready DESIGN task, expected T18. Record the DAB spec and proposal for Tyler per the task brief, mark the row, and end with the next prompts per the queue rules.
+> No More Beyond: read docs/claude-context.md and docs/tasks/master-plan.md. Take the first ready DESIGN task, expected T18. Record the DAB spec and proposal for the Administrator per the task brief, mark the row, and end with the next prompts per the queue rules.
 
 **CLAUDE-ONLY**
-> No More Beyond: read AGENTS.md, CLAUDE.md, docs/claude-context.md and docs/tasks/master-plan.md. Take the first ready CLAUDE-ONLY task, expected T24: node-tree design and preview for Tyler's approval. Preserve held conflicts, mark the row, and end with the next prompts. Never delegate this lane to GPT.
+> No More Beyond: read AGENTS.md, CLAUDE.md, docs/claude-context.md and docs/tasks/master-plan.md. Take the first ready CLAUDE-ONLY task, expected T24: node-tree design and preview for the Administrator's approval. Preserve held conflicts, mark the row, and end with the next prompts. Never delegate this lane to GPT.
 
-**TYLER**
+**ADMINISTRATOR**
 > No More Beyond: take T01 in docs/tasks/master-plan.md. Review and run the branch-cleanup commands in docs/audit/branch-cleanup-2026-11-04.md and enable GitHub's Automatically delete head branches setting. Mark T01 DONE and refresh the next prompts. T06's device captures are also ready.
 
 No ready GPT or CC implementation prompt: T19 waits for T18 plus approval, T23+ for T21, and T20 for T12/T13/T14 DONE. Review PRs #40/#46/#48 keep their documented gates; REVIEW is not DONE.

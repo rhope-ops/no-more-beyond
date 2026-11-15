@@ -1,12 +1,12 @@
-# CC brief: deploy v53 for Tyler's playtest
+# CC brief: deploy v53 for the Administrator's playtest
 
-Tyler asked for this deploy (2026-11-03). Run `docs/tasks/archive/cc-env-check.md` first in the same session; deploy only if
+The Administrator asked for this deploy (2026-11-03). Run `docs/tasks/archive/cc-env-check.md` first in the same session; deploy only if
 smoke and equivalence pass there.
 
 State: `main` already has `GAME.version` 53 and `?v=53` cache tags on every file changed since the v52 deploy
 (`99b938b`). No code changes in this job. Branch `cc/deploy-v53` only for the report.
 
-What v53 contains (for the report Tyler reads): PR #13 Block 0 cleanup; card labels PWR/GEN/AUX + Acquisition;
+What v53 contains (for the report the Administrator reads): PR #13 Block 0 cleanup; card labels PWR/GEN/AUX + Acquisition;
 terrain flicker fix; Hierarch/NVN overlay stamps; Chrono vignette cache; bench mixed-4000 (Shift+5) + warm-up wait;
 start-screen music, smoother hover sound, SFX -9 dB trim; menu pass (`menus.css`).
 
@@ -22,4 +22,4 @@ Steps:
    loads. Use `tools/screens.py` locally first for the menus; then check the live page.
 5. Report in PR `CC: deploy v53` (`docs/audit/deploy-v53.md`): artifact version id before/after, file count
    before/after, files added/removed, checks, anything skipped. Update AGENTS.md "Current task" in that PR.
-Then tell Tyler: playtest, Shift+B (5 scenarios now), Shift+P during any lag.
+Then tell the Administrator: playtest, Shift+B (5 scenarios now), Shift+P during any lag.

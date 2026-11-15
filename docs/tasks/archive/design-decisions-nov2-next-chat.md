@@ -1,4 +1,4 @@
-LATEST REVIEW-PREPARATION OVERRIDE — Tyler, Nov 2 (read before historical instructions below)
+LATEST REVIEW-PREPARATION OVERRIDE — the Administrator, Nov 2 (read before historical instructions below)
 - Existing branch/PR preserved. Latest remote main e625352 integrated without rewriting history; Claude music/archive work preserved.
 - DELEGATION: NULL is now 14:50 (890 s), superseding 14:55. Runtime bossApproachAt=895 still needs Claude implementation; docs-only PR does not change code.
 - Latest linked-Hierarch decisions: no minimum wait (reserve option), aggression speeds tactical decision, approach continues below 100%; vulnerable throughout, no protected stage; two orbiting linked bodies with lightning-like approach effect/powerful NVN shield, no physical single-body merger. Berserk speed +100%. Shared health/shields/severance/one-body-death/ownership OPEN. Earlier physical-fusion/protected-stage assumptions below are superseded.
@@ -9,17 +9,17 @@ LATEST REVIEW-PREPARATION OVERRIDE — Tyler, Nov 2 (read before historical inst
 
 HISTORICAL CONTINUATION PROMPT (latest override above and task checkpoints take precedence)
 
-Continue Tyler's No More Beyond design-decision session in rhope-ops/no-more-beyond.
+Continue the Administrator's No More Beyond design-decision session in rhope-ops/no-more-beyond.
 
 CURRENT WORK
 - Continue existing branch gpt/design-decisions-nov2 and draft PR #12 to main: https://github.com/rhope-ops/no-more-beyond/pull/12. Refresh their status and current main; do not assume they are unchanged. Never create a replacement branch that loses this work.
-- Immediate priority: review/replace alerts by stable numbers #1–43 in docs/audit/alert-inventory-2026-11-02.md. Tyler requested this review BEFORE any further design questions. Show the numbered table or accept his numbered replacements first. Preserve numbers when editing/retiring entries; append new IDs. #43 describes the approved replacement cadence for runtime #29, not an additional concurrent warning.
+- Immediate priority: review/replace alerts by stable numbers #1–43 in docs/audit/alert-inventory-2026-11-02.md. The Administrator requested this review BEFORE any further design questions. Show the numbered table or accept his numbered replacements first. Preserve numbers when editing/retiring entries; append new IDs. #43 describes the approved replacement cadence for runtime #29, not an additional concurrent warning.
 - Read remote AGENTS.md Current task first, then Git safety/Lanes; CLAUDE.md; CODEMAP.md; docs/tasks/archive/design-decisions-nov2.md including ALL latest checkpoints; docs/audit/alert-inventory-2026-11-02.md; current relevant docs/design.md and recent changelog. This continuation prompt is also saved as docs/tasks/archive/design-decisions-nov2-next-chat.md.
 - Treat later explicit decisions as corrections to earlier answers. Brief contains historical OPEN notes superseded by later checkpoints; do not reopen resolved decisions or treat old generic instructions as new tuning decisions. In particular, aim speed is settled at 0.5%, despite older templates saying 0.1%.
 
 SCOPE AND WORKFLOW
-Docs-only decisions with Tyler. No game-code/card-data/generated-copy edits, Card Editor reads/sync/writes, deployment, version bump or merge to main. Allowed: small targeted replacements in docs/design.md, docs/changelog.md, task brief, and new docs/tasks or docs/audit files. Keep the brief resumable. Tag only explicit answers [APPROVED] or [APPROVED provisional tuning], with "Tyler, Nov 2"; unanswered/ambiguous/tentative items stay OPEN. Historical changelog entries can remain with explicit superseding entries.
-Batch about 5–7 related questions with 2–3 understandable options, trade-offs/numbers where useful, then WAIT. Tyler is a novice developer; calm, concise language. Categories are general, not rigid rules requiring repeated "exception" terminology.
+Docs-only decisions with the Administrator. No game-code/card-data/generated-copy edits, Card Editor reads/sync/writes, deployment, version bump or merge to main. Allowed: small targeted replacements in docs/design.md, docs/changelog.md, task brief, and new docs/tasks or docs/audit files. Keep the brief resumable. Tag only explicit answers [APPROVED] or [APPROVED provisional tuning], with "the Administrator, Nov 2"; unanswered/ambiguous/tentative items stay OPEN. Historical changelog entries can remain with explicit superseding entries.
+Batch about 5–7 related questions with 2–3 understandable options, trade-offs/numbers where useful, then WAIT. The Administrator is a novice developer; calm, concise language. Categories are general, not rigid rules requiring repeated "exception" terminology.
 Commit checkpoints and keep PR description current. Never force-push, amend/rebase pushed history or push main. Refresh main and merge updates without rewriting history; main must be an ancestor before each branch push. Other Claude sessions actively update main. Review overlap and preserve their work. Last integrated main was 4738cbe, but refresh.
 This session used GitHub APIs: local .git/FETCH_HEAD was permission-denied and local checkout is behind. Prefer online GitHub/cloud work; do not test an obsolete local checkout and claim it validates current branch. Non-force GitHub Git-tree/commit/ref APIs can preserve commits and perform reviewed two-parent merges. Verify ancestry and changed-file scope before updating the branch ref.
 Checks so far: added-line whitespace and docs-only scope/ancestry checks, STATIC source inspection only. Branch-current smoke NOT run; no EQUIVALENT, performance, FPS, human balance or visual-acceptance claims. Claude must run current smoke before merge. Main previously fixed NAM smoke's slow-host timing with a bounded detonation wait; preserve that fix.
@@ -55,12 +55,12 @@ OVR/SWP/DRN:
 - Cancelled cells flash amber then bright green, stay faint green until scheduled impact. Exact stage durations remain open. User has seen a generated illustrative storyboard, NOT gameplay or approved final art.
 
 ARTILLERY / TUNING / TEST REQUESTS
-Tyler died to the FIRST barrage: too many cells, impacts far too fast.
+The Administrator died to the FIRST barrage: too many cells, impacts far too fast.
 - First barrage ~9–12 cells TOTAL, 3 s warning at normal world speed. Initial escalation time-based over first two minutes; exact anchor/curve open. Later density follows surviving Torrent count, not an approved fixed total.
-- Warning should approach a FLOOR over the round; elites/intelligence/aggression lower it further. No numeric floor chosen. Tyler requested tests with varied movement, SLC and SWP upgrades, THEN proposed tuning. Test matrix and results are PENDING. Do not select 2.5/2/1.5 s by yourself or claim tests ran.
+- Warning should approach a FLOOR over the round; elites/intelligence/aggression lower it further. No numeric floor chosen. The Administrator requested tests with varied movement, SLC and SWP upgrades, THEN proposed tuning. Test matrix and results are PENDING. Do not select 2.5/2/1.5 s by yourself or claim tests ran.
 - Always preserve a reachable SLC escape pocket when available; extreme intelligence/higher difficulty may require almost perfect execution. Resource/geometry margins open.
 - First barrage + major-escalation alerts approved; exact escalation thresholds/wording open. Boss AND Mega Needle emergence 4 s total; stage breakdown/presentation open. Normal door timing unchanged.
-- Profile automatic interception's PROCESSING demand and explicitly identify any FPS burden. New missile/interception design not implemented, so current runtime cannot measure its cost. Do not fabricate performance evidence; propose/coordinate an authorized isolated harness or implementation task after the alert review. No installing software without Tyler's permission, no touching Claude's gameplay lane.
+- Profile automatic interception's PROCESSING demand and explicitly identify any FPS burden. New missile/interception design not implemented, so current runtime cannot measure its cost. Do not fabricate performance evidence; propose/coordinate an authorized isolated harness or implementation task after the alert review. No installing software without the Administrator's permission, no touching Claude's gameplay lane.
 - Other O-34–O-38 questions remain: warning/density curves, alert priorities/wording, emergence staging, NAM fuel/resistance/growth/limits, OVR damage/geometry, aggression smoothing/rewards/defenses. Test proposed balance against earned builds; artificial maxed builds are diagnostic, not human acceptance. Preserve pooled/bounded effects and accurate damage/NVN accounting.
 
 ALERT REVIEW CONCERNS
@@ -68,7 +68,7 @@ Inventory source main 4738cbe; source-reviewed, not visually/runtime validated. 
 Six Mega events compete for one slot; final boss emits top and left messages. Current artillery notice repeats each barrage with >=6 units, contrary to newly approved cadence. Legacy SPIRE/BATTERIES/SEER/WATCHER copy remains. Boss countdown currently 3 s conflicts with approved 4 s emergence. Approved tutorials/OVR-disabled attempt alerts not implemented. Preserve review numbers when replacing messages.
 Source table distinguishes message alerts, approved pending messages, non-text danger cues and hidden legacy DOM outputs. Do not confuse a current trigger with a newly approved rule.
 
-NEXT AFTER TYLER FINISHES ALERT REVIEW
+NEXT AFTER ADMINISTRATOR FINISHES ALERT REVIEW
 Resume unresolved O-50 only as needed, then remaining O-34–O-38 and O-23. Do not recycle already settled questions.
 Music already selected/built on main: random run track Core Collapse newest / Kaleidoscope / Tidal Dominion; Indivisible Siege Mind. Remaining roles/full-length development/emergence passage and other auditions may be open, BUT another Claude audio-overhaul session is active. Refresh its handoff before asking obsolete music choices or changing its scope.
 End with saved, committed branch work, honest checks/test limitations and an updated task brief/PR, leaving no uncommitted deliverables.

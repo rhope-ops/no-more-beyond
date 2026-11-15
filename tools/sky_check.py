@@ -22,7 +22,7 @@ Numbers:
 - COST: ms per call of drawSky(t) and of draw(t), each call followed by a 1-pixel readback so the software GPU
   finishes the work (the readback cost is in both numbers; compare before/after, not to the 16.7 ms budget).
   bake = first drawSky after a resize (the offscreen layer build). Headless SwiftShader numbers are for comparing
-  code changes only; Tyler's Shift+B is the real-device check.
+  code changes only; the Administrator's Shift+B is the real-device check.
 - SEED: sha256 of the backdrop at t=0 on two separate page loads; SAME or DIFFERENT.
 - FLICKER: share of backdrop pixels under the arena whose luminance moves > 0.01 between t=10 s and t=10.1 s
   (info only: twinkle must stay out of the arena; slow rotation moves a few pixels).

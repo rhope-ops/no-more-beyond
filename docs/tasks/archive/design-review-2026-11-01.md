@@ -44,7 +44,7 @@ Documentation branch: `gpt/design-review-nov1`, based on PR #8. PR #9 remains a 
 - [ ] Preserve meaningful base-form path upgrades and existing counters; NVN activation generally boosts damage/counter effectiveness. Define per-weapon base/enhanced effects O-41.
 - [ ] Implement first-pass SWP PWR damage/blast, GEN missile count, AUX readiness/passive cadence; ordinary range/min-max footprint fixed. Potential Legendary geometry changes unapproved.
 - [ ] Implement first-pass DRN PWR potency, GEN network, AUX fuel efficiency/sniper cadence after path/node/card redesign.
-- [ ] Remove time eligibility gates; suppress orphaned Legendaries until Tyler/Claude assign paths in editor. Rank-10 assigned path unlocks offer eligibility, not an automatic grant.
+- [ ] Remove time eligibility gates; suppress orphaned Legendaries until the Administrator/Claude assign paths in editor. Rank-10 assigned path unlocks offer eligibility, not an automatic grant.
 - [ ] Implement two Mythics per weapon requiring two same-weapon Legendaries; cross-weapon Omniversal from two or more weapons' Mythics only after recipes/rank/coexistence decisions O-46/O-29. Existing Mythic gates must be revised.
 - [ ] Build reviewable SWP visual prototype: approved 8/12/16/24/32/48… side stages, provisional thresholds, minimal interior missile/formation and/or descending silhouette paths. No exact-impact preview or density fill. Random centres inside polygon; edge splash may extend outside.
 - [ ] Interception feedback: after hostile barrage/red markers appear, a brief delay precedes random site cancellation with yellow/amber flash then green safe hexes. Show upward player missiles, no offscreen interception explosion/animation, no replacement sites or survivor retargeting.
@@ -76,10 +76,10 @@ Documentation branch: `gpt/design-review-nov1`, based on PR #8. PR #9 remains a 
 
 No gameplay, Card Editor, publication or version changes are authorized by this review.
 
-Review preference: ask larger batches of related questions so Tyler can answer several decisions together; wait for answers before moving to the next segment.
+Review preference: ask larger batches of related questions so the Administrator can answer several decisions together; wait for answers before moving to the next segment.
 
 ## Execution preference and validation
-Tyler prefers all future repository tweaks online/cloud. This checkpoint uses GitHub tools only; the local checkout remains at the prior checkpoint and must not be overwritten or force-pushed. No new cloud execution session was created. Documentation-only content checks were performed in memory; smoke was not run because no cloud command runner is bound here. Prior local smoke results do not validate this new documentation checkpoint. Gameplay is unchanged.
+The Administrator prefers all future repository tweaks online/cloud. This checkpoint uses GitHub tools only; the local checkout remains at the prior checkpoint and must not be overwritten or force-pushed. No new cloud execution session was created. Documentation-only content checks were performed in memory; smoke was not run because no cloud command runner is bound here. Prior local smoke results do not validate this new documentation checkpoint. Gameplay is unchanged.
 
 - [x] §4 NVN economy direction and linked §6 DRN/SWP redesign recorded; separate Automation deprecated, historical references retained. Next: focused missile/barrier recommendations and decisions, then resume §5 path rules. Values remain open.
 
@@ -110,7 +110,7 @@ Next: §6 CLR, then OVR and remaining document order. DRN answers recorded: high
 
 NAM and SWP decisions remain in design and backlog. NAM one core until an explicit Mythic, grenade before NVN, magnetic after, detonation-only pickups, conserved later death NVN, EXP unchanged/collision respected/no manual detonation. SWP rapid reactive artillery interception, provisional ~0.2 s amber/~0.2 s green stages, shortening barrage times; no passive enemy attacks, boundary waste/two overlays, free conventional active.
 
-Tyler asked whether discussion can continue in regular chat and then be saved through Work. Yes: preserve latest commit/branch, accepted decisions and unresolved items in a compact handoff; Work must fetch current remote and reconcile before committing. Do not assume a regular chat has repository write access. Online-only repository edits persist; no local commands/tests here. PR #7/#8/#9 last checked open/stacked, main 5d6156f; no merges. Keep engineering completion separate from new implementation/human acceptance. Card catalog stays editor-owned; node appendix awaits §9.
+The Administrator asked whether discussion can continue in regular chat and then be saved through Work. Yes: preserve latest commit/branch, accepted decisions and unresolved items in a compact handoff; Work must fetch current remote and reconcile before committing. Do not assume a regular chat has repository write access. Online-only repository edits persist; no local commands/tests here. PR #7/#8/#9 last checked open/stacked, main 5d6156f; no merges. Keep engineering completion separate from new implementation/human acceptance. Card catalog stays editor-owned; node appendix awaits §9.
 
 
 ## Merge preparation from 62393fc

@@ -145,11 +145,11 @@ td b{letter-spacing:.08em;text-transform:uppercase;color:var(--text);font-weight
     <div class="note"><h3>The screen</h3>
       <p>The arena in the middle is the game itself: the player, the enemies, the HUD ring and the skill bar are drawn by the game's own art and HUD code (catalog.js, neon-art.js, hud-ring.js), and the NAM, CLR and SLC effects are ported from the game's weapon files. VIT, NVN, NVN costs, SLC charges, cooldowns and the OVR arc follow the owned nodes.</p>
       <p>Weapons that are off cooldown wait in a queue. One is picked at random; the enemy family it counters (design §11) rushes in as a small, weak pack (2-3 pack types per weapon, mixed families, staggered arrivals), and the weapon fires early enough to land on it. Lancers shoot red rounds: SLC waits until they are about to land, then slices into the shooters. Torrents barrage the player from the rim: SWP's counter-missiles cancel three sites (amber, then green), the player steps to a safe cell, then the salvo answers. For OVR an elite telegraphs a red ground lane and the player steps out of it. SLC, NAM and SWP open with Chrono, the game's aim slowdown. The weapon buttons under the title take a weapon out of the queue. SLC carries the player into the group, and the arena follows the player there: the floor is a window over endless ground. DAB and OVR join the queue once their roots are integrated.</p>
-      <p>The sky: the inside of Westerlund 1 as a tactical sensor view (Tyler, Nov 8). The cluster core sits behind the arena; two mirrored spiral streams flow into it from above and below; a small black hole turns at the core; Wd1-243, the luminous blue variable, breathes slowly at upper left. No red: red is reserved for danger. K turns the backdrop off, O the overlay.</p>
+      <p>The sky: the inside of Westerlund 1 as a tactical sensor view (the Administrator, Nov 8). The cluster core sits behind the arena; two mirrored spiral streams flow into it from above and below; a small black hole turns at the core; Wd1-243, the luminous blue variable, breathes slowly at upper left. No red: red is reserved for danger. K turns the backdrop off, O the overlay.</p>
       <p>Nodes are stars: dim points until integrated, then four-pointed and lit in their tree's colour. Lines join them like a star chart. Only the first node of each tree carries a name; hover or select any node for the rest.</p></div>
     <div class="note"><h3>Moving around</h3>
       <p>Wheel or pinch zooms toward the cursor; drag pans; F or the Fit button frames the whole field. The view keeps the game's default perspective (tilt is off for now).</p>
-      <p>Sounds: the game's hover (Hover glass, Tyler's pick on the Music Desk), click, Purchase on integration and Keystone on capstones. Audio starts after the first click.</p></div>
+      <p>Sounds: the game's hover (Hover glass, the Administrator's pick on the Music Desk), click, Purchase on integration and Keystone on capstones. Audio starts after the first click.</p></div>
     <div class="note"><h3>Buying and refunding</h3>
       <p>Double-click any node to integrate it with every missing prerequisite, if the Echoes cover the whole path (the inspector shows the path cost). Refund returns the node and every owned node that depends on it, at full value. SLC's root is granted (D24b) and cannot be refunded. The OVR root costs 18, three times another root. Own both capstones of a tree and click one to make it active; the gold ring marks it.</p></div>
   </section>
@@ -631,8 +631,8 @@ const EXTRA_PROBES=[{id:6,radius:9,speed:70},{id:7,radius:8,speed:80},{id:8,radi
 const HOST={speed:300,burst:3,gap:.12,every:3,dmg:6};   // Lancer bursts: 3 rounds 0.12 s apart every 3 s (D40c); speed and damage are preview values
 const rnd=()=>Math.random(),choose=a=>a[Math.floor(rnd()*a.length)],jit=(v,k)=>v*(1-k+2*k*rnd());
 // ---- pack builders: each returns {spawns:[{fam,a,r,lat,delay,hp,beh,hold,elite}], at, tau, kind}. a: spawn angle, r: radius past the spawn ring,
-// lat: sideways offset. beh: rush (wobbles in), weave (Scythe bursts), orbit (Vector circling in), dash (Stalker), hold (ranged: keeps its distance).
-function SP(fam,a,o={}){return{fam,a,r:o.r||0,lat:o.lat||0,delay:o.delay||0,hp:o.hp||10,beh:o.beh||(fam==='scythe'?'weave':fam==='vector'?'orbit':fam==='stalker'?'dash':'rush'),hold:o.hold||0,elite:o.elite,snipe:o.snipe};}
+// lat: sideways offset. beh: surge (wobbles in), weave (Scythe bursts), orbit (Vector circling in), dash (Stalker), hold (ranged: keeps its distance).
+function SP(fam,a,o={}){return{fam,a,r:o.r||0,lat:o.lat||0,delay:o.delay||0,hp:o.hp||10,beh:o.beh||(fam==='scythe'?'weave':fam==='vector'?'orbit':fam==='stalker'?'dash':'surge'),hold:o.hold||0,elite:o.elite,snipe:o.snipe};}
 function arcOf(n,a,span,fam,o={}){const out=[];for(let i=0;i<n;i++){const u=n>1?i/(n-1)-.5:0;out.push(SP(typeof fam==='function'?fam(i):fam,a+u*span+(rnd()-.5)*span*.25,{...o,r:(o.r||0)+rnd()*40,delay:(o.delay||0)+rnd()*.7}));}return out;}
 const PACKS={
  BMR:[()=>{const a=rnd()*6.283;return{spawns:arcOf(5+Math.floor(rnd()*3),a,rad(70),'shiver',{hp:14}),at:300};},
@@ -715,7 +715,7 @@ function runEncounter(dt,f){
    if(!enc.pending.length&&Math.hypot(c.x,c.y)-sp*(P0.tau||0)<=P0.at)fire(enc.w,g,f,P0.tau||0);}}
  else if(!g.length&&stream&&(enc.w==='BMR'||enc.w==='OVR'))stream=null;
  // the encounter ends when its pack is gone; a pack that outlasts its weapon gives up holding and rushes
- if((!g.length&&!enc.pending.length)||enc.t>(enc.fired?6:16)){for(const e of g){e.beh='rush';e.hold=0;}if(drn.t>.45)drn.t=.45;enc=null;encGap=.5+rnd()*.5;}
+ if((!g.length&&!enc.pending.length)||enc.t>(enc.fired?6:16)){for(const e of g){e.beh='surge';e.hold=0;}if(drn.t>.45)drn.t=.45;enc=null;encGap=.5+rnd()*.5;}
 }
 // Chrono (design §3; GAME.fx.chrono): while the player aims SLC, NAM or SWP the world nearly stops; the cast releases when the aim ends.
 function stepChrono(dt){const F=GAME.fx.chrono;chronoLook=chrono?Math.min(1,chronoLook+dt/F.ease):Math.max(0,chronoLook-dt/F.ease);
@@ -775,7 +775,7 @@ function moveEnemy(e,dt){if(e.stun>0)return;let dx=pl.x-e.x,dy=pl.y-e.y;const d=
  else if(e.beh==='weave'){const w=Math.sin(e.ph*2.6)*.55;vx=dx*Math.cos(w)-dy*Math.sin(w);vy=dy*Math.cos(w)+dx*Math.sin(w);sp*=.55+.9*Math.max(0,Math.sin(e.ph*5.2));}
  else if(e.beh==='orbit'){const k=d>120?.55:.85;vx=dx*k-dy*e.dir*(1-k)*1.6;vy=dy*k+dx*e.dir*(1-k)*1.6;}
  else if(e.beh==='dash'){const cyc=e.ph%1.6;sp*=cyc<.28?3.2:.35;vx=dx-dy*e.dir*.6;vy=dy+dx*e.dir*.6;if(d<e.hold){vx=-dy*e.dir;vy=dx*e.dir;}}
- else if(e.beh==='rush'){const w=Math.sin(e.ph*1.7+e.id)*.22;vx=dx*Math.cos(w)-dy*Math.sin(w);vy=dy*Math.cos(w)+dx*Math.sin(w);}
+ else if(e.beh==='surge'){const w=Math.sin(e.ph*1.7+e.id)*.22;vx=dx*Math.cos(w)-dy*Math.sin(w);vy=dy*Math.cos(w)+dx*Math.sin(w);}
  // 'march': straight in (packs a weapon leads on: CLR, DAB, NAM)
  const n=Math.hypot(vx,vy)||1;e.x+=vx/n*sp*dt;e.y+=vy/n*sp*dt;}
 // SLC charges recharge in series (game: one dashCooldown per charge).

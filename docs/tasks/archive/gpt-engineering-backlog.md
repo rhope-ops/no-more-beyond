@@ -1,9 +1,9 @@
 # GPT engineering backlog (multi-day)
 
-**Design checkpoint — Tyler, Nov 3:** Read docs/tasks/design-decisions-nov3.md and latest docs/design.md before implementing affected blocks. That checkpoint supersedes older rows below: NAM has no explosion-triggered link severance; partner-link breaks do not cascade; DRN/SWP/SLC controls and defenses updated; separate Wall is Rampart; no Watcher; 3/6/9/12 random nonrepeating bosses and separate final slot. Progression/Echo guarantee HELD. Preserve newer main artillery decisions, not historical SLC-pocket/cap assumptions.
+**Design checkpoint — the Administrator, Nov 3:** Read docs/tasks/design-decisions-nov3.md and latest docs/design.md before implementing affected blocks. That checkpoint supersedes older rows below: NAM has no explosion-triggered link severance; partner-link breaks do not cascade; DRN/SWP/SLC controls and defenses updated; separate Wall is Rampart; no Watcher; 3/6/9/12 random nonrepeating bosses and separate final slot. Progression/Echo guarantee HELD. Preserve newer main artillery decisions, not historical SLC-pocket/cap assumptions.
 
 
-Owner: GPT (Codex). Written by Claude, 2026-11-03, for Tyler. Claude works on design, art, audio, cards and deploys in parallel. This file is the whole job: work the blocks in order, one branch and one pull request per block.
+Owner: GPT (Codex). Written by Claude, 2026-11-03, for the Administrator. Claude works on design, art, audio, cards and deploys in parallel. This file is the whole job: work the blocks in order, one branch and one pull request per block.
 
 ## Ground rules (read once per session)
 - **Start:** `git fetch origin`, branch `gpt/<block-id>-<slug>` from the latest `origin/main` (or from your previous block's branch if that PR is still open; say so in the PR). Read `AGENTS.md` (Lanes), every file in `docs/status/`, `CLAUDE.md`, `CODEMAP.md`, then only the design sections your block cites.
@@ -17,7 +17,7 @@ Owner: GPT (Codex). Written by Claude, 2026-11-03, for Tyler. Claude works on de
 - **Handoff:** at the end of every session, overwrite your `docs/status/gpt-<topic>.md` with at most 6 lines (block, branch, what's done, the next command, blockers). Commit and push what passes; uncommitted work is lost.
 
 ## Questions (don't stop the whole run for one)
-Append each question to `docs/tasks/archive/gpt-questions.md` with: block id, design § and O-number, 2–3 options with trade-offs, and the provisional choice you shipped. Then continue with the next item. Tyler answers in batches through Claude.
+Append each question to `docs/tasks/archive/gpt-questions.md` with: block id, design § and O-number, 2–3 options with trade-offs, and the provisional choice you shipped. Then continue with the next item. The Administrator answers in batches through Claude.
 
 ## PR description template
 ```
@@ -75,7 +75,7 @@ One sub-block per PR is fine. For each weapon, implement the mechanism with prov
 - **4.5 Artillery:** the early provisional tuning (first barrage about 9–12 cells and about 3 s warning, ramping over the first 2 minutes by elapsed time); later density follows the surviving Torrent count; velocity prediction; delayed second barrage from elite Torrents; adjacent hexes never overlap. The guaranteed-SLC-pocket rule conflicts with the newer rule (O-50): keep it behind a `GAME` flag and log the question. Then run the build matrix the design asks for (movement / SLC / SWP upgrade variants) and record escape and readability results plus performance in `docs/audit/artillery-matrix.md`. Don't choose final curve values.
 - **4.6 Intelligence probability model:** behaviours exist at every intelligence level, and higher intelligence makes complex choices more likely; finish committed attacks before switching. Auras need a visible link to charge.
 - **4.7 Indivisible deadline (§11):** a deadline at every intelligence level, with the baseline from full spawn as written; self-destruct is defeat.
-- **Separate Wall removed (Tyler, Nov 3):** existing Rampart owns the role; SLC crosses with valid endpoint. Movement collision/geometry remains O-40; do not add a separate family.
+- **Separate Wall removed (the Administrator, Nov 3):** existing Rampart owns the role; SLC crosses with valid endpoint. Movement collision/geometry remains O-40; do not add a separate family.
 - Tests: a deterministic scenario per family, reserve conservation, the Hierarch link lifecycle, and the artillery first-barrage timing.
 
 ## Block 5 · Presentation and alerts (≈1 day) — §13, `docs/audit/alert-inventory-2026-11-02.md`
@@ -90,7 +90,7 @@ One sub-block per PR is fine. For each weapon, implement the mechanism with prov
 ## Block 7 · Performance (ongoing, ≈1–2 days)
 - **7.0 (pulled forward Nov 3):** `docs/tasks/archive/draw-lag-followup.md`: frame-spike recorder, arsenal draw attribution per weapon, mixed-4000 simulation +36%. Do before Block 1.
 - Plan 5.1–5.3 leftovers: swarm draw cost, pooling of new systems (interceptors, links, barrier segments), and zero-allocation hot paths.
-- Adaptive resolution (plan item 3) needs Tyler's real-device Shift+B/Shift+P numbers. Prepare the change behind a flag and log a question instead of tuning blind.
+- Adaptive resolution (plan item 3) needs the Administrator's real-device Shift+B/Shift+P numbers. Prepare the change behind a flag and log a question instead of tuning blind.
 - Report a before/after table per change. Headless FPS is not device FPS; never claim device FPS.
 
 ## Out of scope for GPT

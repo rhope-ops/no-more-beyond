@@ -169,11 +169,11 @@ function buildPad(it){const pad=$('pad-grid'),ids=it.key==='sfx-bus'?Object.keys
 setInterval(()=>{if($('sfxpad').hidden)return;const C=SFXE.GAME.sfx.categories;$('pad-voices').innerHTML=Object.entries(C).map(([k,c])=>{const n=(SFXE.sfxVoices[k]||[]).filter(v=>!v.done).length;return`<span class="vm"><i style="width:${Math.min(100,n/c.voices*100)}%"></i><em>${k} ${n}/${c.voices}</em></span>`}).join('')+`<span class="vm"><em>${SFXE.sfxBuffers.size} samples loaded</em></span>`},250);
 
 /* ---------- checks for sparse items ---------- */
-const INVARIANTS=[['GAME.shared.chrono.scale','Chrono aiming time scale is 0.5% (Tyler, Nov 2; design.md §3)'],['GAME.nevenite.manualNAM','NAM needs NVN and is never automated (CLAUDE.md)']];
+const INVARIANTS=[['GAME.shared.chrono.scale','Chrono aiming time scale is 0.5% (the Administrator, Nov 2; design.md §3)'],['GAME.nevenite.manualNAM','NAM needs NVN and is never automated (CLAUDE.md)']];
 function parseCol(s){const h=toHex(s);return h?hexRgb(h):null}
 function omniChecks(it){const v=norm(it.key,state.vals[it.key]),keys=Object.keys(v),out=[];
   out.push(chk(keys.length?'warn':'pass',keys.length?'Values that differ from the game\'s source (they export when approved)':'Matches the game\'s source',String(keys.length)));
-  for(const[k,txt]of INVARIANTS)if(k in v)out.push(chk('fail',txt+'. Changing it needs Tyler\'s explicit decision',String(v[k])));
+  for(const[k,txt]of INVARIANTS)if(k in v)out.push(chk('fail',txt+'. Changing it needs the Administrator\'s explicit decision',String(v[k])));
   const miss=keys.filter(k=>OMNI.missing.has(k));if(miss.length)out.push(chk('warn','Not found in the running game (code may build it at run time); sync will report these',String(miss.length)));
   if(usesFrame(it)&&!OMNI.loaded)out.push(chk('warn','Live game is still loading','—'));
   const texts=keys.filter(k=>k.startsWith('text|')),lower=texts.filter(k=>v[k].to!==v[k].to.toUpperCase());if(texts.length)out.push(chk(lower.length?'warn':'pass','In-game text is all caps (CLAUDE.md; the opening cinematic and unit suffixes are the only exceptions)',lower.length?lower.length+' not caps':'all caps'));

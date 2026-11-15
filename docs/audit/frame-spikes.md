@@ -28,7 +28,7 @@ Checks: six real benchmark setup cases PASS (`frame-spikes-arsenal.json`), inclu
 
 Three alternating mixed pairs vs `7e0d1b5`, jobs 1: simMs 22.653 → 23.200 (+2.4%), drawMs 10.030 → 11.033 (+10.0%). This diagnostic feature is not a speedup; retain the draw increase and noisy samples. Full observations: `frame-spikes-task2-bench.json`. Final task-3 verification will repeat both required scenarios on fixed final sources.
 
-Real-device candidates (not conclusions): DRN passive orbit drawing, the independently animated HUD ability bar as ownership grows, and active CLR/NAM raster effects when those are actually triggered. No visual change was made. Tyler should compare the same Shift+B session's six minus-one rows with arsenal-4000, using phase, HUD and swarm-GPU data. New setups do not turn all manual abilities on, and removing BMR removes its workload; this is ownership attribution, not an earned-build or maximum-active-effects test.
+Real-device candidates (not conclusions): DRN passive orbit drawing, the independently animated HUD ability bar as ownership grows, and active CLR/NAM raster effects when those are actually triggered. No visual change was made. The Administrator should compare the same Shift+B session's six minus-one rows with arsenal-4000, using phase, HUD and swarm-GPU data. New setups do not turn all manual abilities on, and removing BMR removes its workload; this is ownership attribution, not an earned-build or maximum-active-effects test.
 
 ## Task 3
 

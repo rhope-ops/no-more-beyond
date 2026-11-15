@@ -3,7 +3,7 @@
 # Setup script). Kept in the repo so changes are versioned; paste the whole file into the field.
 # Runs as root on Ubuntu 24.04 before Claude Code starts; must exit 0 and finish in about 5 minutes so the
 # environment snapshot is cached (later sessions skip it). Changing the script or the allowed hosts rebuilds the cache.
-# Network: Limited + "Allow package managers" on, no extra domains (= default list: PyPI, Ubuntu archives; Tyler 2026-11-11).
+# Network: Limited + "Allow package managers" on, no extra domains (= default list: PyPI, Ubuntu archives; the Administrator 2026-11-11).
 # The UI no longer offers "Trusted"; this is its equivalent. No Playwright download hosts are needed:
 # Playwright 1.63.0 uses the image's preinstalled Chromium build 1243 in /opt/pw-browsers (verified 2026-11-10).
 # Sessions in another environment get Playwright from the SessionStart hook .claude/hooks/session-start.sh.

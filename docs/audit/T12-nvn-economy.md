@@ -2,7 +2,7 @@
 
 Branch `gpt/t12-nvn-economy`, started from current main `ec60972`;
 merged main `f05947c` (T08 evidence) normally, without rewriting history.
-Authority: design.md §2 “Normal difficulty”, T12, D1/D2, and Tyler's Nov 4 answer:
+Authority: design.md §2 “Normal difficulty”, T12, D1/D2, and the Administrator's Nov 4 answer:
 “Replace the oldest pickup with the new drop” at the 384-pickup cap (T12 saturation decision; separate from SWP D11).
 
 ## Behavior
@@ -28,7 +28,7 @@ pickup. Direct deposits (NAM returns) never join the death-drop batch.
 At capacity, the oldest admitted pickup is retired and its object reused for
 the new drop, with a fresh timer/position/flight state. Swap-removal order does
 not determine oldest age. Saturation intentionally loses the replaced value,
-as Tyler selected; ordinary partial collection continues conserving all value.
+as the Administrator selected; ordinary partial collection continues conserving all value.
 
 Pickups expire after 10 simulation seconds, including while fuel is full.
 Pause and stopped simulation preserve the timer; Chrono/OVR slow decay with the
@@ -63,7 +63,7 @@ No Card Editor, visual tuner, deploy, version or design-doc edits.
 
 T12 REVIEW [draft PR #40](https://github.com/rhope-ops/no-more-beyond/pull/40) with the performance limitations above. Next ready rows:
 GPT T13; DESIGN T18; CLAUDE-ONLY T25 (T24 approval D13–D20 is recorded);
-TYLER T01 (T06 also ready). CC has no ready TODO row: T20 requires
+ADMINISTRATOR T01 (T06 also ready). CC has no ready TODO row: T20 requires
 T12/T13/T14 DONE; T16 is already DONE on current main.
 
 ## Resume on current main (Nov 4)
@@ -89,7 +89,7 @@ are retained in `T12/t12-resume-*.json`; final pickup counts must match the
 requested load. Historical invalid observations above remain retained.
 
 Next prompts: GPT T13; DESIGN T18; CLAUDE-ONLY T25 (T24 D13–D20 approved);
-TYLER T01 (T06 also ready). No CC TODO is ready: T20 waits for T12–T14 DONE.
+ADMINISTRATOR T01 (T06 also ready). No CC TODO is ready: T20 waits for T12–T14 DONE.
 
 Full-size 1280×720, WebGL2/SwiftShader, 4,000 probes, 100% quality:
 

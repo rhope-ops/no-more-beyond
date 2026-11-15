@@ -72,7 +72,7 @@
     "ready": {
       "DESIGN": "T18",
       "CLAUDE-ONLY": "T25",
-      "TYLER": "T01"
+      "ADMINISTRATOR": "T01"
     },
     "blocked": {
       "GPT": "T19 needs T18 + approval; T23+ needs T21",

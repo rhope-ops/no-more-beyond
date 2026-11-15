@@ -2,7 +2,7 @@
 
 ## Scope and status
 
-The first pass reviewed owner paths against main at `152bc39` (v48) and recorded Tyler's decisions from the October 31 discussion. The second pass below completes section-by-section source/check review against `6a20dc5`; manual visual/audio/balance acceptance remains separate. The HUD/player fix below is implemented on `gpt/art-followups`; the larger combat redesign remains APPROVED, not BUILT. Simulation behavior is unchanged.
+The first pass reviewed owner paths against main at `152bc39` (v48) and recorded the Administrator's decisions from the October 31 discussion. The second pass below completes section-by-section source/check review against `6a20dc5`; manual visual/audio/balance acceptance remains separate. The HUD/player fix below is implemented on `gpt/art-followups`; the larger combat redesign remains APPROVED, not BUILT. Simulation behavior is unchanged.
 
 ## Verified implementation gaps
 

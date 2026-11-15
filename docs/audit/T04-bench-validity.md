@@ -38,6 +38,6 @@ Final equivalence vs `eca6a6f`: **EQUIVALENT**, both digests `044828a6cb938da1`.
 
 ## Concurrent main update
 
-The required pre-push fetch found main advanced to `c2867b4`. Merged it normally as `d5778ba`, preserving upstream's completed T02 and new T03a/T03 blocker while keeping T04 ACTIVE. No production JavaScript changed upstream; its changes are music archive removal/test fixtures and documentation. All benchmark code/evidence above is unchanged. The next ready GPT row is now T03a, CC is T10, TYLER is T01; DESIGN/CLAUDE-ONLY remain blocked on T03.
+The required pre-push fetch found main advanced to `c2867b4`. Merged it normally as `d5778ba`, preserving upstream's completed T02 and new T03a/T03 blocker while keeping T04 ACTIVE. No production JavaScript changed upstream; its changes are music archive removal/test fixtures and documentation. All benchmark code/evidence above is unchanged. The next ready GPT row is now T03a, CC is T10, ADMINISTRATOR is T01; DESIGN/CLAUDE-ONLY remain blocked on T03.
 
 Post-merge smoke on `d5778ba`: **SMOKE PASS**.

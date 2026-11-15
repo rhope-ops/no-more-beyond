@@ -1,6 +1,6 @@
 # T08 evidence preparation: current baseline and unselected candidates
 
-**Status: preparatory evidence, not T08 completion or Normal approval.** Tyler
+**Status: preparatory evidence, not T08 completion or Normal approval.** The Administrator
 explicitly authorized this GPT work after asking whether T08 could proceed.
 T08 remains DESIGN/T03-dependent. No runtime balance values or design.md edited.
 
@@ -85,7 +85,7 @@ later kills into a “typical 3-minute” estimate. Corrected final-family 30-se
 ## Candidate sheet — nothing selected
 
 D1/D2 are existing decisions. Everything marked candidate below remains a
-proposal for Claude/Tyler to adopt, reject or refine after T03 and human checks.
+proposal for Claude/the Administrator to adopt, reject or refine after T03 and human checks.
 Candidate ranges are experimental comparison points, not authored Normal rules.
 
 | Topic | Unselected candidates / existing direction | Rationale | Measurement that confirms/rejects |
@@ -121,9 +121,9 @@ needed for test-driver/documentation changes and no device speedup is claimed.
 
 T08e is REVIEW in [PR #36](https://github.com/rhope-ops/no-more-beyond/pull/36); T08 itself stays TODO/DESIGN and T03-dependent.
 After T03 merges, Claude reconciles C01–C17 and chooses/reviews the Normal values
-with Tyler, then writes small design.md edits. Only T08 DONE unblocks T12–T14.
-T17 now has proposal PR #35 and is WAIT-TYLER; no CC implementation row currently qualifies. T01 is ready for Tyler; the existing T17 proposal timing choices also need Tyler, with no choice made here. T24 and T21 retain
-their original design/Claude-only dependencies. Main `16d74be` added the independent GPT task T27 (SWP missile redesign) while this evidence was being prepared. It is next ready after T08e; its O-41/O-45 gaps must be raised rather than decided. T16 now depends on T27; T15 is DONE under Tyler's authorization to port tuner defaults.
+with the Administrator, then writes small design.md edits. Only T08 DONE unblocks T12–T14.
+T17 now has proposal PR #35 and is WAIT-ADMINISTRATOR; no CC implementation row currently qualifies. T01 is ready for the Administrator; the existing T17 proposal timing choices also need the Administrator, with no choice made here. T24 and T21 retain
+their original design/Claude-only dependencies. Main `16d74be` added the independent GPT task T27 (SWP missile redesign) while this evidence was being prepared. It is next ready after T08e; its O-41/O-45 gaps must be raised rather than decided. T16 now depends on T27; T15 is DONE under the Administrator's authorization to port tuner defaults.
 
 ## Main update during preparation
 
@@ -143,4 +143,4 @@ The final two three-minute commands reproduce controllers from the preliminary c
 
 **Post-integration serial result:** SMOKE PASS (NAM5744 damage, game clock9.02 s); equivalence vs main16d74be EQUIVALENT `044828a6cb938da1`. No authored runtime source or design.md diff versus integration main. The earlier failed concurrent attempt remains disclosed above; no causal timing/performance claim is inferred from the retry.
 
-**Final queue recheck:** PR #35's Markdown already marks T17 WAIT-TYLER for the 0.70 s versus1.15 s door proposal. This branch copies that row/question rather than asking CC to repeat the proposal; it does not port or select timing. Next GPT remains T27. CC can review/merge #27 into #20 when asked, completing T03 before DESIGN T08.
+**Final queue recheck:** PR #35's Markdown already marks T17 WAIT-ADMINISTRATOR for the 0.70 s versus1.15 s door proposal. This branch copies that row/question rather than asking CC to repeat the proposal; it does not port or select timing. Next GPT remains T27. CC can review/merge #27 into #20 when asked, completing T03 before DESIGN T08.

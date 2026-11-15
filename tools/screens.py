@@ -2,7 +2,7 @@
 """Screenshot the menus: the game's start screen and every sub-screen, or a preview page's screens.
 
   python3 tools/screens.py                          # game: start, skills, history, settings, pause, results
-  python3 tools/screens.py --view 2560x1263@1.5     # Tyler's window size
+  python3 tools/screens.py --view 2560x1263@1.5     # the Administrator's window size
   python3 tools/screens.py --preview menu-claude    # previews/menu-claude.html (screens switched with its go(id))
   python3 tools/screens.py --out /tmp/shots         # default: <scratch>/screens next to the system temp dir
 

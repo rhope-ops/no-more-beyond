@@ -3,7 +3,7 @@
 Written 2026-11-02 by Claude for the audio overhaul. Purpose: extract *techniques* to apply in original writing. No melody, chord progression or rhythm from the reference is transcribed here or used in any project file. The reference audio is not stored in the repository.
 
 ## Method and confidence
-Signal analysis of Tyler's MP3 (librosa 0.11/1.0, 22.05 kHz mono): beat tracking, chroma (pitch-class energy) per 2-bar window, five-band spectrum (sub <60 Hz, bass 60–250, low-mid 250–1k, mid 1–4k, high 4–11k), onset density, autocorrelation of percussive/harmonic parts, and a harmonic-only pitch track.
+Signal analysis of the Administrator's MP3 (librosa 0.11/1.0, 22.05 kHz mono): beat tracking, chroma (pitch-class energy) per 2-bar window, five-band spectrum (sub <60 Hz, bass 60–250, low-mid 250–1k, mid 1–4k, high 4–11k), onset density, autocorrelation of percussive/harmonic parts, and a harmonic-only pitch track.
 
 | Claim type | Confidence |
 |---|---|

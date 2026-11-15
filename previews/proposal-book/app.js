@@ -86,7 +86,7 @@ bossSection('bosses', 'BOSSES'); bossSection('indivisible', 'THE INDIVISIBLE');
 
 /* ---------- saved effects and archive ---------- */
 const arch = parts.flatMap(p => (p.archive || []).map(a => Object.assign({ from: p.id }, a)));
-out.push('<section id="archive"><h2>SAVED EFFECTS AND ARCHIVE</h2><p class="lede">SAVED: EFFECTS TYLER WANTS KEPT FOR ANOTHER USE. ARCHIVED: EARLIER VERSIONS KEPT FOR COMPARISON.</p>');
+out.push('<section id="archive"><h2>SAVED EFFECTS AND ARCHIVE</h2><p class="lede">SAVED: EFFECTS THE ADMINISTRATOR WANTS KEPT FOR ANOTHER USE. ARCHIVED: EARLIER VERSIONS KEPT FOR COMPARISON.</p>');
 for (const kind of ['saved', 'archived']) {
   const list = arch.filter(a => (a.kind || 'archived') === kind); if (!list.length) continue;
   const cards = list.map(a => PB.card(Object.assign({ badge: kind === 'saved' ? 'SAVED' : 'ARCHIVE', tag: a.for || a.from }, a), a.note ? `<p class="pb-doc"><b>NOTE</b> ${E(a.note)}</p>` : '')).join('');
@@ -114,7 +114,7 @@ ${mv.map(m => { const w = winLen(m), bad = mseen[mkey(m)].length > 1 || w == nul
 /* ---------- open items ---------- */
 const open = [...(lead.open || []).map(o => Object.assign({ from: 'LEAD' }, o))];
 for (const p of parts) if (p.id !== 'lead') for (const o of p.open || []) open.push(Object.assign({ from: p.id.toUpperCase() }, o));
-out.push(`<section id="open"><h2>OPEN ITEMS</h2><p class="lede">TYLER DECIDES THESE. AGENTS PROPOSE OPTIONS ONLY.</p><table class="pb-matrix"><tr><th>ID</th><th>FROM</th><th>QUESTION</th><th>OPTIONS</th></tr>
+out.push(`<section id="open"><h2>OPEN ITEMS</h2><p class="lede">THE ADMINISTRATOR DECIDES THESE. AGENTS PROPOSE OPTIONS ONLY.</p><table class="pb-matrix"><tr><th>ID</th><th>FROM</th><th>QUESTION</th><th>OPTIONS</th></tr>
 ${open.map((o, i) => `<tr><td>${E(o.id || 'PB-' + String(i + 1).padStart(2, '0'))}</td><td>${E(o.from)}</td><td>${E(o.q)}</td><td>${(o.options || []).map(x => '· ' + E(x)).join('<br>')}</td></tr>`).join('')}</table></section>`);
 
 $('#book').innerHTML = out.join('\n');

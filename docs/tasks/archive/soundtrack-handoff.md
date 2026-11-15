@@ -6,7 +6,7 @@ Branch `gpt/core-collapse-music`, PR #10. The current review catalog is `data/mu
 
 | Song | Current listening state |
 | --- | --- |
-| Core Collapse | Collapse surge was positively received by Tyler. Its harmonic swells and both aggression choices are preserved unchanged. |
+| Core Collapse | Collapse surge was positively received by the Administrator. Its harmonic swells and both aggression choices are preserved unchanged. |
 | Kaleidoscope | Latest root–fifth–root theme remains a listening draft. |
 | Tidal Dominion | Explicitly approved immediately. All audio, levels, timing and assets are unchanged. |
 | Jovian Mass | New 160 BPM, 48-bar / 72-second layered development of the old slow gravity study. Original motifs, harmonic route and piano-to-bowed character retained; new percussion/pressure foundation. Audition pending. |

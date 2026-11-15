@@ -3847,11 +3847,11 @@
       "line": 367,
       "section": "No More Beyond: Game Design Document / 11. Enemies / Families [BUILT]",
       "sourceStatus": "BUILT",
-      "rule": "| Dart (speed swarm) | Fast encircling rush from many angles. | DRN laser wall |",
+      "rule": "| Dart (speed swarm) | Fast encircling surge from many angles. | DRN laser wall |",
       "checks": [],
       "status": "MANUAL",
       "evidence": {},
-      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Dart (speed swarm) | Fast encircling rush from many angles. | DRN laser wall |; any automated evidence below covers only its stated subcheck."
+      "manual": "Full claim needs manual review (visual/audio quality, compound behavior or no independent check implemented). In a real browser, reproduce and inspect: | Dart (speed swarm) | Fast encircling surge from many angles. | DRN laser wall |; any automated evidence below covers only its stated subcheck."
     },
     {
       "id": "D-368",
