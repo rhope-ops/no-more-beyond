@@ -450,3 +450,14 @@ Earlier queue (v59 playtest T33/T38, D43, T07, WORKER rows T40–T45): `docs/han
 
 ## Personal-data guard (closed 2026-11-15)
 Ported from rhope-ops/RADE 52596ef (minimum tier). 945 name findings in 129 files reworded to "the Administrator" (no allow or skip entries); `.pii-guard` added; the session variable `PII_GUARD_DENYLIST` is set. `python3 tools/pii_guard.py --all` prints PII GUARD PASS. Decision: `docs/DECISIONS.md` 2026-11-15.
+
+## Design tokens (closed 2026-11-15)
+The Administrator deleted both held branches (`claude/design-tokens`, `claude/gifted-ritchie-x91nu6`) and asked to close the lines (bloat audit P3, 2026-11-15). Last status text:
+Two independent runs of the same task. Merge one, then delete the other branch. Do not merge both.
+| | `claude/design-tokens` | `claude/gifted-ritchie-x91nu6` |
+|---|---|---|
+| Tokens / literals moved | 195 tokens, 179 of 2,267 literals | 1,494 of 1,494 game literals (430 left in frozen previews) |
+| Size | 36 files, +6.3k lines | 87 files, +17.6k lines |
+| Checks (per branch) | smoke PASS, equiv EQUIVALENT, pixel diff 0 px | smoke PASS, equiv EQUIVALENT, pixel diff 0 px |
+| Swatch artifact | https://claude.ai/artifact/2GzqTRomJeXSpQJBw2NEsf | https://claude.ai/artifact/SVB3RUjd5EF8WeqXy2LeBx |
+Open items: O-DS1..10 (design-tokens) or OD-M/R/K/W/T (gifted-ritchie). Both conflict with main in AGENTS.md, CLAUDE.md, index.html, menus.css; gifted-ritchie also in the previewer and tuner.
