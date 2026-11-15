@@ -4,8 +4,22 @@
     "commit": "abcbe204ffb1564159e7cc424cb22466f7d4a5c3",
     "report": "docs/audit/bloat-audit-2026-11-15.md"
   },
-  "start_read": [],
   "machine": "Claude Code cloud container, 4 vCPU Intel Xeon 2.10 GHz, 15 GB RAM (times compare only on this machine type)",
+  "start_read": [
+    "docs/claude-context.md",
+    "docs/status/*.md",
+    "docs/tasks/master-plan.md"
+  ],
+  "duplicate_ignore": [
+    "node-field.html",
+    "previews/omniversal-tuner.html",
+    "docs/load-order.md",
+    "previews/proposal-book/index.html",
+    "previews/claude-audio/index.html",
+    "bench/results/**",
+    "docs/audit/**",
+    "docs/music/workshop/*.json"
+  ],
   "timings": {
     "smoke": {
       "cmd": "python3 tools/smoke.py",

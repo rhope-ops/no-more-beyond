@@ -11,9 +11,11 @@ Usage:
 
 It measures:
     start read    lines, bytes and ~tokens (bytes / 4) of the files every session reads first
-                  (AGENTS.md, CLAUDE.md, docs/NEXT_PROMPT.md, docs/DECISIONS.md, plus "start_read" in the config)
+                  (AGENTS.md, CLAUDE.md, docs/NEXT_PROMPT.md, docs/DECISIONS.md, plus "start_read" in the config;
+                  an entry with * or ? is a glob, for example "docs/status/*.md")
     handoff       docs/NEXT_PROMPT.md lines
     duplicates    normalized text lines of 80+ characters found in 2 or more tracked files
+                  (files matching "ignore" or "duplicate_ignore" are skipped)
     big files     tracked files over the size budget
     audit due     days and commits on main since the last full audit (.bloat-audit.json "last_audit")
     timings       (--time) wall time of each named command against its recorded baseline
@@ -22,8 +24,9 @@ It measures:
     {"last_audit": {"date": "YYYY-MM-DD", "commit": "<sha>", "report": "<path>"},
      "every_days": 14, "every_commits": 30,
      "budgets": {"start_read_tokens": 12000, "start_read_warn_tokens": 6000, "handoff_lines": 40, "file_kb": 500, "duplicate_lines": 20},
-     "start_read": [], "ignore": ["ref/**"],
+     "start_read": ["docs/status/*.md"], "ignore": ["ref/**"], "duplicate_ignore": ["bench/results/**"],
      "timings": {"tests": {"cmd": "tests/run.sh", "seconds": 20.8, "max_slowdown": 0.25}}}
+"ignore" hides files from every scan; "duplicate_ignore" only from the duplicate scan (big files still count).
 start_read_warn_tokens only warns (never "over", never fails --strict); set it to the cap to turn the warning off.
 A repo with no .bloat-audit.json (for example right after its first sync) reports AUDIT DUE (never audited): the first
 audit creates the file. Exit 0, unless --strict and something is over (exit 1). Standard library only. Needs git.
@@ -79,7 +82,11 @@ def ignored(rel, cfg):
 def start_read(root, cfg):
     lines = size = 0
     files = []
-    for rel in START_READ + cfg.get("start_read", []):
+    rels = []
+    for entry in START_READ + cfg.get("start_read", []):
+        found = sorted(p.relative_to(root).as_posix() for p in root.glob(entry)) if any(c in entry for c in "*?[") else [entry]
+        rels += [r for r in found if r not in rels]
+    for rel in rels:
         p = root / rel
         if p.is_file():
             b = p.read_bytes()
@@ -167,7 +174,7 @@ def report(root, args, today=None):
     s_lines, s_bytes, s_tok, s_files = start_read(root, cfg)
     hp = root / "docs/NEXT_PROMPT.md"
     h_lines = hp.read_bytes().count(b"\n") if hp.exists() else 0
-    dups = duplicates(root, files)
+    dups = duplicates(root, [f for f in files if not any(fnmatch.fnmatch(f, g) for g in cfg.get("duplicate_ignore", []))])
     big = big_files(root, files, b["file_kb"])
     over = []
     if s_tok > b["start_read_tokens"]:
@@ -226,6 +233,23 @@ def self_test():
         files = scan_files(root, cfg)
         assert len(duplicates(root, files)) == 1, "duplicate across files, case and bullets ignored"
         assert [f for f, _ in big_files(root, files, 2)] == ["big.txt"], "big file"
+        (root / "docs/status").mkdir()
+        (root / "docs/status/a.md").write_text("x" * 400)
+        (root / "docs/status/b.md").write_text("x" * 400)
+        globbed = start_read(root, {**cfg, "start_read": ["docs/status/*.md", "docs/status/a.md"]})
+        assert [r for r, _ in globbed[3]].count("docs/status/a.md") == 1 and globbed[1] >= 800, "start_read glob, no double count"
+        (root / "copy.md").write_text(f"{long}\n")
+        subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+        w = io.StringIO()
+        with contextlib.redirect_stdout(w):
+            (root / CONFIG).write_text(json.dumps({"duplicate_ignore": ["copy.md", "docs/**"], "budgets": {"file_kb": 2}}))
+            report(root, argparse.Namespace(brief=True, time=False, record=False, strict=False))
+        assert "duplicate lines 0" in w.getvalue() and "big files 1" in w.getvalue(), "duplicate_ignore skips dups only"
+        (root / CONFIG).write_text(json.dumps({"budgets": {"file_kb": 2, "start_read_tokens": 10},
+                                               "last_audit": {"date": "2026-01-01"},
+                                               "timings": {"t": {"cmd": "true", "seconds": 5}}}))
+        (root / "copy.md").unlink()
+        subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
         assert "days since" in audit_due(root, cfg, datetime.date(2026, 2, 1)), "due by days"
         assert audit_due(root, cfg, datetime.date(2026, 1, 5)) == "", "not due"
         assert audit_due(root, {**cfg, "last_audit": None}, datetime.date(2026, 1, 5)) == "never audited"

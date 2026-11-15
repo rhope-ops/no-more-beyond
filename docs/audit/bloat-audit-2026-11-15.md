@@ -100,3 +100,23 @@ Questions for the Administrator are in the close report; test candidates: P1 (st
 | TD3 | One-incident rules with no review date (AGENTS.md "Git safety" force-push forms; claude-context "Incidents") | the Administrator | 2026-12-13 |
 | TD4 | Defensive layering not sampled (category 18) | next auditor | next audit |
 | TD5 | 25 commit subjects on main with a denylisted name (history stays) | the Administrator | none (accepted) |
+
+## Answers and changes (the Administrator, 2026-11-15)
+
+Answer: "P1 P2 P4 yes; P3 I deleted them, close the lines". P5–P12 not answered (P6, P7, P11 still need approval for instruction or guard files).
+
+| # | Change | Files |
+|---|---|---|
+| P1 | `start_read` counts `docs/claude-context.md`, `docs/status/*.md`, `docs/tasks/master-plan.md` (new glob support). 12 DONE/DROPPED rows and the Log moved word for word to the archive; a `Needs` ID not in the queue is DONE there | `tools/bloat_check.py`, `.bloat-audit.json`, `docs/tasks/master-plan.md`, `docs/tasks/archive/master-plan-archive-2026-11-15.md` |
+| P2 | New key `duplicate_ignore` (duplicate scan only; `ignore` would also hide big files): 5 generated pages, `bench/results/**`, `docs/audit/**`, `docs/music/workshop/*.json` | `tools/bloat_check.py`, `.bloat-audit.json` |
+| P3 | `docs/status/design-tokens.md` closed (last text in `docs/handoff-history.md`); node-field status line and T30 row say the branch was deleted, T30a is built new | `docs/status/`, `docs/handoff-history.md`, `docs/tasks/master-plan.md` |
+| P4 | T07 DROPPED (archived); T33 is a playtest of the current Game artifact | `docs/tasks/master-plan.md` |
+
+| Measure | Audit (real count) | After answers | Budget |
+|---|---|---|---|
+| Start read (~tokens) | 15,946 | 12,324 | 12,000 |
+| `docs/tasks/master-plan.md` | 26,230 bytes | 12,237 bytes | |
+| Duplicate lines | 4,567 | 719 | 20 |
+| Big files | 29 | 29 | 0 |
+
+Commands: `python3 tools/bloat_check.py`, `--brief`, `--test` (BLOAT TEST PASS). The real start read is 15,946, not the 15,611 in the first table: `main` gained PR #59 (DECISIONS and AGENTS.md text) before this count. The start read is still 324 tokens over budget; P6 and P7 would cut part of that.
