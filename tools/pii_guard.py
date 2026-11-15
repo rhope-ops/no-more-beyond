@@ -153,7 +153,7 @@ def denylist_source():
 MISSING_HELP = ("no denylist found. Add your names (comma or newline separated), never in a repo or a chat: "
                 "a cloud session: environment variable PII_GUARD_DENYLIST in the cloud environment's settings; "
                 "GitHub Actions: repository secret PII_GUARD_DENYLIST; your computer: ~/.config/pii-guard/denylist.txt. "
-                "See docs/DECISIONS.md \"Name denylist\".")
+                "See docs/pii-denylist.md.")
 
 
 WARN_OPTION = "denylist: warn"  # .pii-guard option line; first_use_check.py reads it too
