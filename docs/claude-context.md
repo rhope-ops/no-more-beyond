@@ -17,11 +17,11 @@ Edit with small find-and-replace after a pull, like any doc.
 - BMR (Block Materiel Rifle) is the player-facing name everywhere. Internal id stays `BLK`. Don't rename internals.
 - Red is reserved for enemy projectiles, telegraphs and danger. Enemy bodies get only small red details. Ground must never blend with enemies.
 - The approved NAM redesign (pull/siphon/explosion) is APPROVED, not BUILT; legacy capture/mass cards need review through card sync.
-- Music sound sources: two pro-tool tests did not beat the native synth tools (claude_synth/claude_fusion): Perihelion PRO1 Nov 8 "not necessarily better", Corona/Ecliptic/Zenith Nov 9 "sound worse" (deleted). Use pro tools only when the Administrator explicitly asks (CLAUDE.md "Music").
+- Music sound sources: CLAUDE.md "Music" (two pro-tool tests lost to the native tools, Nov 8 and Nov 9).
 - LVL 60 at 15:00 is the progression target. Auto-play reached ~LVL 26 on v44; don't retune card power before he sets O-33 margins.
 
 ## Incidents and the rules they produced
-- 2026-10-30 a force-push after a bad GPT merge rewrote main (rules: AGENTS.md "Git safety"). Same for artifacts: never force-publish.
+- 2026-10-30 force-push incident: AGENTS.md "Git safety". Artifacts too: never force-publish.
 - A whole-file rewrite of design.md from a stale copy silently erased another session's decision. Rule: pull right before every doc edit, edit with small find-and-replace, check the diff before pushing.
 - 2026-11-03: a headless "+21% draw" was the bench starting before terrain warm-up finished, not a regression. Before blaming code for a perf delta, check what the measurement window contains (bakes, loads, warm-up). Headless CPU canvas exaggerates fill cost and hides GPU cost; use it for code-change comparisons only.
 

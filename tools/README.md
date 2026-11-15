@@ -5,7 +5,7 @@ Moved from AGENTS.md (the Administrator, 2026-11-13: start read under 6,000 toke
 | Tool | Use |
 |---|---|
 | branches.py | Remote branches vs main (MERGED / IN-MAIN = safe to delete, OPEN = not merged); `--session` checks this checkout; `--stop-hook` is the Claude Code Stop hook (passes a clean checkout whose HEAD is on origin/main; fails closed, exit 2, when origin/main is missing or the hook errors); `--test` self-test |
-| worker_guard.py | PreToolUse hook for `nmb-worker` (push to main, force-push, rebase, reset --hard) and `nmb-reviewer` (`--readonly`: also every git verb that changes the repo); `--test` self-test |
+| worker_guard.py | PreToolUse hook for `nmb-worker` (push to main, force-push, rebase, reset --hard) and `nmb-reviewer` (`--readonly`: also every git verb that changes the repo and shell writes into the repo: `>`, `tee`, `cp`/`mv` targets, `rm`, `touch`, `mkdir`, `sed -i`; /tmp stays allowed); `--test` self-test |
 | bloat_check.py | Start-read tokens, duplicate lines, big files, bloat-audit due date (`--brief`, `--time`, `--test`); settings in `.bloat-audit.json`; full audit in `.claude/bloat-audit.md` |
 | pii_guard.py | Personal-data and secret scan (emails, phones, ID shapes, tokens, denylist names; DoD tier with `profile: dod`); opt-in by `.pii-guard` (AGENTS.md "Personal data"); `--all`, `--range`, `--push`, `--status` (count, fingerprint, tier), `--test` self-test; ported from rhope-ops/RADE |
 | check.py | Runs the checks a diff needs (lint, smoke, `--refactor` equiv/scenarios, perf pairs); `--dry-run` shows the plan |

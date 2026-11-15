@@ -3,7 +3,8 @@
 
 Usage (wired in .claude/agents/nmb-worker.md frontmatter `hooks:`; runs only while that subagent is active):
   python3 tools/worker_guard.py            # reads the hook JSON on stdin
-  python3 tools/worker_guard.py --readonly # nmb-reviewer: also blocks git verbs that change the repo
+  python3 tools/worker_guard.py --readonly # nmb-reviewer: also blocks git verbs that change the repo and shell
+                                           # writes into the repo (see "Read-only file writes" below)
   python3 tools/worker_guard.py --test     # self-test of the block rules; prints GUARD TEST PASS
 
 Blocks Bash commands that push to main (also a bare push or HEAD while on main), rebase, force-push (--force, -f in
@@ -11,9 +12,18 @@ grouped flags, +refspec, --force-with-lease), --mirror/--all, reset --hard or de
 simple command into words (quotes respected), so "main" inside a branch name or a commit message is not a match.
 Exit 2 with the reason on stderr blocks the call; exit 0 lets the normal permission flow decide. A command built at run
 time (eval, a script file) is not seen: it is a seat belt for honest mistakes, not a security boundary.
+
+Read-only file writes (--readonly; the Administrator, 2026-11-15, after a reviewer left scratch files in the checkout):
+blocks output redirection (>, >>, >|, &>) and tee, cp, mv, ln, install, rsync, rm, rmdir, touch, mkdir, truncate,
+sed -i/--in-place and perl -i (also after sudo; cp/mv -t DIR) when a target path resolves inside the repo (CLAUDE_PROJECT_DIR, else the git top level).
+/dev/*, /tmp and every path outside the repo stay allowed, so a throwaway copy (cp -r . /tmp/x; cd /tmp/x) still
+works. Paths expand ~ and $VAR and resolve against the hook's cwd and any `cd DIR` earlier in the same command. Not
+seen: writes a program makes itself (python3 -c, a script, a tool's --record flag), bash -c "...", dd of=,
+find -delete, cd -.
 """
 import argparse
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -24,6 +34,92 @@ GIT_OPTS_WITH_VALUE = {'-C', '-c', '--git-dir', '--work-tree', '--namespace'}
 # --readonly (nmb-reviewer): also block git verbs that change the repo.
 WRITE_VERBS = {'commit', 'add', 'rm', 'mv', 'merge', 'checkout', 'switch', 'restore', 'stash', 'tag', 'apply', 'am',
                'cherry-pick', 'revert', 'reset', 'push', 'pull', 'clean'}
+
+
+REDIRECTS = {'>', '>>', '>|', '&>', '&>>'}
+WRITE_LAST = {'cp', 'mv', 'ln', 'install', 'rsync'}             # the last path argument is written
+WRITE_ALL = {'rm', 'rmdir', 'touch', 'mkdir', 'truncate', 'tee'}  # every path argument is written
+IN_PLACE = {'sed', 'perl'}                                       # with -i / -i.bak: every file argument is written
+
+
+def repo_root(cwd):
+    env = os.environ.get('CLAUDE_PROJECT_DIR')
+    if env:
+        return os.path.realpath(env)
+    r = subprocess.run(['git', '-C', cwd, 'rev-parse', '--show-toplevel'], capture_output=True, text=True)
+    return os.path.realpath(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip() else None
+
+
+def expand(path):
+    return os.path.expandvars(os.path.expanduser(path))
+
+
+def inside(path, cwd, root):
+    if not root or not path or path.startswith('/dev/'):
+        return False
+    full = os.path.realpath(os.path.join(cwd, expand(path)))
+    return full == root or full.startswith(root + os.sep)
+
+
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
+
+
+def strip_heredocs(cmd):
+    """Drop heredoc bodies: they are program input (python, text), not shell commands."""
+    out, end = [], None
+    for line in cmd.splitlines():
+        if end is not None:
+            if line.strip() == end:
+                end = None
+            continue
+        out.append(line)
+        m = HEREDOC.search(line)
+        if m:
+            end = m.group(2)
+    return '\n'.join(out)
+
+
+def write_reason(cmd, cwd, root):
+    """Return a reason when a simple command in cmd writes a file inside root, else None."""
+    for seg in segments(strip_heredocs(cmd)):
+        if seg[0] == 'cd':
+            dest = expand(seg[1]) if len(seg) > 1 else os.path.expanduser('~')
+            cwd = os.path.realpath(os.path.join(cwd, dest))
+            continue
+        used = set()                 # indexes of redirect operators, their targets and fd numbers
+        for k, w in enumerate(seg):
+            if w not in REDIRECTS and w not in ('>&', '<', '<<', '<<<'):
+                continue
+            used.add(k)
+            if k > 0 and seg[k - 1].isdigit():
+                used.add(k - 1)      # the fd number in 2> or 2>&1 (shlex splits it off)
+            if k + 1 < len(seg):
+                used.add(k + 1)
+                target = seg[k + 1]
+                fd_dup = w == '>&' and (target.isdigit() or target == '-')
+                if w not in ('<', '<<', '<<<') and not fd_dup and inside(target, cwd, root):
+                    return f'no file writes in the repo ({w} {target}); write to /tmp instead'
+        words = [w for k, w in enumerate(seg) if k not in used]
+        while words and os.path.basename(words[0]) in ('sudo', 'command', 'nice', 'time'):
+            words = words[1:]
+        if not words:
+            continue
+        prog = os.path.basename(words[0])
+        paths = [w for w in words[1:] if not w.startswith('-')]
+        target_dir = [words[k + 2] for k, w in enumerate(words[1:-1]) if w == '-t'] + \
+                     [w.split('=', 1)[1] for w in words[1:] if w.startswith('--target-directory=')]
+        if prog in IN_PLACE and any(w.startswith(('-i', '-pi', '--in-place')) for w in words[1:]):
+            targets = paths
+        elif prog in WRITE_LAST:
+            targets = target_dir or paths[-1:]
+        elif prog in WRITE_ALL:
+            targets = paths
+        else:
+            continue
+        for t in targets:
+            if inside(t, cwd, root):
+                return f'no file writes in the repo ({prog} {t}); work in a copy under /tmp'
+    return None
 
 
 def segments(cmd):
@@ -124,6 +220,26 @@ def selftest():
     for c in ['git diff origin/main...HEAD', 'git log -p', 'git show HEAD:x', 'git status', 'git fetch origin']:
         if reason(c, 'cc/x', readonly=True):
             bad.append(c + ' (readonly allow)')
+    os.environ.update(CLAUDE_PROJECT_DIR='/repo', TMPDIR='/tmp', HOME='/home/u')
+    root, cwd = '/repo', '/repo/tools'
+    wblock = ['grep x y > a1', 'git show HEAD:x >> /repo/a2', 'git diff | tee out.txt', 'cp /tmp/x .', 'mv /tmp/a ../b',
+              'rm a1 a2', 'touch new.md', 'mkdir scratch', "sed -i 's/a/b/' f.md", 'perl -pi -e s/a/b/ f.md',
+              'cd /tmp && echo x > /repo/f', 'echo x &> log.txt', 'cd .. && echo x>f',
+              "python3 - <<'EOF'\nprint(1)\nEOF\necho done > out.md",
+              'cd /tmp && echo x > $CLAUDE_PROJECT_DIR/a', 'cd /tmp && cd $CLAUDE_PROJECT_DIR && echo > a',
+              'sudo rm a1', 'cp -t . /tmp/x', "sed --in-place 's/a/b/' f.md", 'echo x >& a1', 'rm a1 2>/dev/null']
+    wallow = ['git diff > /tmp/d.diff', 'cp -r /repo /tmp/copy', 'cd /tmp/copy && echo x > f && rm f',
+              'python3 tools/check.py 2>&1 | tail -3', 'git log 2>/dev/null', 'grep -n "a > b" f.md', "sed -n 1,5p f.md",
+              'ls > /dev/null', 'echo hi >&2', 'cat a 2>&1 >/tmp/x', 'rm -rf /tmp/copy',
+              "python3 - <<'EOF'\nprint(1 > 0)\nrm = 3\nEOF\ngit status", 'cat <<EOF > /tmp/n\nx > y\nEOF',
+              'cp -r . /tmp/x 2>/dev/null && cd /tmp/x', 'cp -r . /tmp/x 2>&1 | tail -1', 'rm -rf /tmp/x 2>/dev/null',
+              'mkdir -p /tmp/x 2>/dev/null', 'git diff > $TMPDIR/d', 'cd; echo x > a', 'sort < f.md > /tmp/s']
+    for c in wblock:
+        if not write_reason(c, cwd, root):
+            bad.append(c + ' (write block)')
+    for c in wallow:
+        if write_reason(c, cwd, root):
+            bad.append(c + ' (write allow)')
     for c in bad:
         print('WRONG:', c)
     print('GUARD TEST PASS' if not bad else 'GUARD TEST FAIL')
@@ -143,7 +259,11 @@ def main():
         return 0
     if hook.get('tool_name') != 'Bash':
         return 0
-    why = reason(hook.get('tool_input', {}).get('command', ''), readonly=opts.readonly)
+    cmd = hook.get('tool_input', {}).get('command', '')
+    why = reason(cmd, readonly=opts.readonly)
+    if not why and opts.readonly:
+        cwd = hook.get('cwd') or os.getcwd()
+        why = write_reason(cmd, cwd, repo_root(cwd))
     if why:
         print(f'Blocked by tools/worker_guard.py: {why}. Report the need to the orchestrator instead.', file=sys.stderr)
         return 2
