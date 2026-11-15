@@ -1,3 +1,31 @@
 {
-  "start_read": []
+  "last_audit": {
+    "date": "2026-11-15",
+    "commit": "abcbe204ffb1564159e7cc424cb22466f7d4a5c3",
+    "report": "docs/audit/bloat-audit-2026-11-15.md"
+  },
+  "start_read": [],
+  "machine": "Claude Code cloud container, 4 vCPU Intel Xeon 2.10 GHz, 15 GB RAM (times compare only on this machine type)",
+  "timings": {
+    "smoke": {
+      "cmd": "python3 tools/smoke.py",
+      "max_slowdown": 0.25,
+      "seconds": 44.5
+    },
+    "session-checkin": {
+      "cmd": "python3 tools/branches.py && python3 tools/bloat_check.py --brief",
+      "max_slowdown": 0.25,
+      "seconds": 1.5
+    },
+    "check-lint": {
+      "cmd": "python3 tools/check.py --lint",
+      "max_slowdown": 0.25,
+      "seconds": 0.3
+    },
+    "pii-guard-all": {
+      "cmd": "python3 tools/pii_guard.py --all",
+      "max_slowdown": 0.25,
+      "seconds": 7.9
+    }
+  }
 }
