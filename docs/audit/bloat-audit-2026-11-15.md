@@ -13,18 +13,18 @@ Result: no removals made. Every finding outside the audit's own files is a propo
 | Duplicate lines (80+ chars, 2+ files) | 4,567 | 4,567 | 20 |
 | ... without the 5 generated files (P2) | 974 | 974 | |
 | ... without generated files and evidence dirs (P2) | 719 | 719 | |
-| Tracked files / size | 3,433 / 54.8 MB | 3,434 / 54.8 MB | |
+| Tracked files / size | 3,433 / 54.8 MB | 3,435 / 54.8 MB (+ report, status file) | |
 | Big files (> 500 KB) | 29 (35.2 MB; 15 of them in docs/audit, 17.3 MB) | 29 | 0 |
-| Timing: smoke (`tools/smoke.py`) | 44.5 s (first run 54.0 s, cold) | baseline set | +25% |
-| Timing: session check-in (`branches.py` + `bloat_check.py --brief`) | 1.5 s | baseline set | +25% |
-| Timing: check-lint (`check.py --lint`) | 0.3 s | baseline set | +25% |
-| Timing: pii-guard-all (`pii_guard.py --all`) | 7.9 s (first run 15.5 s, cold) | baseline set | +25% |
+| Timing: smoke (`tools/smoke.py`) | 44.5 s (first run 54.0 s, cold) | 47.1 s (+6%, ok) | +25% |
+| Timing: session check-in (`branches.py` + `bloat_check.py --brief`) | 1.5 s | 1.6 s (ok) | +25% |
+| Timing: check-lint (`check.py --lint`) | 0.3 s | 0.3 s (ok) | +25% |
+| Timing: pii-guard-all (`pii_guard.py --all`) | 7.9 s (first run 15.5 s, cold) | 8.6 s (+9%, ok) | +25% |
 | Hooks: SessionStart 0.15 s, Stop hook 0.59 s | | | |
 | Removals proposed / approved / made | 0 / 0 / 0 | 12 / 0 / 0 | |
 | Rules removed or merged | 0 | 0 (4 proposed) | |
 | Key assumptions: high / medium / low / untraced | | 3 / 2 / 3 / 2 | |
 
-No timings existed before this audit, so "after" is the new baseline (`--time --record`). Commands: `python3 tools/bloat_check.py --time`, `git ls-files | wc -l`, `git ls-files -z | xargs -0 du -cb`; the grouped duplicate counts come from `bloat_check.duplicates()` with the exclusions named in P2.
+No timings existed before this audit; "before" is the new baseline (`--time --record`), "after" is a second `--time` run on the branch (no removals, so other numbers are unchanged; re-measured with the same run). Commands: `python3 tools/bloat_check.py --time`, `git ls-files | wc -l`, `git ls-files -z | xargs -0 du -cb`; the grouped duplicate counts come from `bloat_check.duplicates()` with the exclusions named in P2.
 
 ## Findings by category
 
@@ -33,7 +33,7 @@ Format: what · where · evidence · cost · proposed fix · risk. Every fix is 
 1. **Duplication.** (a) Generated pages are tracked and counted: `node-field.html`, `previews/omniversal-tuner.html`, `docs/load-order.md`, `previews/proposal-book/index.html` (built by `previews/proposal-book/build.py`), `previews/claude-audio/index.html` (built by `tools/music/build_desk.py`) · 3,593 of 4,567 duplicate lines · the metric is noise, so a real duplicate is hidden · P2 · low. (b) Evidence JSON (`bench/results/`, `docs/audit/`, `docs/music/workshop/*.json`) repeats user-agent and note lines · 255 lines · noise only · P2. (c) Real copies: tuner modules copy game code (`previews/tuner/c-terrain.js` vs `terrain.js` 105 lines, `b-core.js` vs `neon-art.js` 55), proposal-book parts vs tuner `w-*.js` (~150), `previews/card-editor/index.html` inlines game CSS (`memory.css` 63, `xeno-relic.css` 50, 5 more files ~70) · 719 lines · each game change must be ported by hand (sync-tuner) · P9 · medium. (d) 20 decision lines in `docs/design.md` repeat `docs/tasks/design-decisions-nov3.md` word for word · P10.
 2. **Drift.** `previews/tuner/c-terrain.js` differs from `terrain.js` in 121 lines (`diff` of trimmed lines); the header says it is a parameterised port, so drift is by design, but no check finds when `terrain.js` changes. In P9.
 3. **Dead code and files.** Wrapper-cleanup tools with no caller outside `tools/README.md`: `alias.py`, `flatten.py`, `jsedit.py`, `live_fn.py`, `staticchain.py` (0 references each); `chains.py`, `extract.py`, `merge_helpers.py` (1–3). `docs/load-order.md` counts 5 wraps left in 5 files, so the cleanup they served is almost done · P5. `simprof.py` has 0 callers but is a live profiling tool (CLAUDE.md "FPS first") · keep. Pro music tools (`pro_fx.py`, `pro_sampler.py`, 0 callers) are kept by the CLAUDE.md "Music" rule · keep.
-4. **Stale docs.** (a) `docs/status/design-tokens.md` holds two branches (`claude/design-tokens`, `claude/gifted-ritchie-x91nu6`) that are not on the remote (`git ls-remote --heads origin`: only `main` and one other branch). (b) `docs/status/node-field.md` holds `cc/t30a-field-data` (`56ae6d4`), also not on the remote · P3 · high: the status says "HELD, the Administrator picks one", but the work may be gone. (c) `docs/tasks/master-plan.md` T33, T36, T07 target `gpt/interim` and the GPT lane, removed 2026-11-13; 0 `gpt/*` branches exist · P4. (d) `docs/DECISIONS.md` row "The `.pii-guard` file is not added yet" is superseded by the row above it but not marked · P6.
+4. **Stale docs.** (a) `docs/status/design-tokens.md` holds two branches (`claude/design-tokens`, `claude/gifted-ritchie-x91nu6`) that are not on the remote (`git ls-remote --heads origin`: only `main` and one other branch). (b) `docs/status/node-field.md` holds `cc/t30a-field-data` (`56ae6d4`), also not on the remote · P3 · high: the status says "HELD, the Administrator picks one", but the work may be gone. (c) `docs/tasks/master-plan.md` T07 (TODO) targets `gpt/interim` and `gpt/T07-atlas-mipmaps`, and T33 (TODO) links the GPT-era site; the GPT lane was removed 2026-11-13; 0 `gpt/*` branches exist · P4. (d) `docs/DECISIONS.md` row "The `.pii-guard` file is not added yet" is superseded by the row above it but not marked · P6.
 5. **Layered wrappers.** Game: 5 wraps left (`docs/load-order.md`). Tools: `session-checkin` is 2 calls, 1.5 s; no layering found.
 6. **Performance.** No baseline before; the 4 baselines above are the first. The slowest operation is smoke (44.5 s); the browser run is its main cost. No regression to compare.
 7. **Dependencies.** No package manifest. Playwright 1.63.0 installed = AGENTS.md "Resume" pin. Nothing to remove.
@@ -45,7 +45,7 @@ Format: what · where · evidence · cost · proposed fix · risk. Every fix is 
 13. **Context cost.** `bloat_check.py` counts 3 start-read files; CLAUDE.md "Start every session" and AGENTS.md "Resume" also send every session to `docs/claude-context.md`, all of `docs/status/` and `docs/tasks/master-plan.md`. Real start read ~15.6k tokens, over the 12k budget. Largest part: master-plan.md (6.6k), of which the done rows and the 21-line Log are history · P1.
 14. **Rule accretion.** Rules from one incident (force-push 2026-10-30; design.md stale rewrite) have no review date · tech debt row TD3.
 15. **Cross-host duplication.** The Administrator's personal preferences repeat repo rules on git (no push to default branch, no force-push), reviews and data writes. They are general, not project rules, so the repo copy and the preference copy both stay; no action.
-16. **Handoff and memory rot.** `docs/NEXT_PROMPT.md` does not exist (status lives in `docs/status/`, 6 files, all ≤ 8 lines except `music.md` 9 lines). Stale branch lines: see 4(a), 4(b).
+16. **Handoff and memory rot.** `docs/NEXT_PROMPT.md` does not exist (status lives in `docs/status/`, 6 files before this audit, all ≤ 8 lines except `music.md` 9 lines). Stale branch lines: see 4(a), 4(b).
 17. **Agent-made helpers.** No `_old`, `_v2`, `_new` or `.bak` files tracked (`git ls-files | grep -E '_old|_v2|_new|\.bak'`: 0).
 18. **Defensive layering.** Not sampled in this audit (budget). TD4.
 19. **Hooks and tools.** SessionStart 0.15 s (warm), Stop 0.59 s, pre-push runs the guard in push mode. Allow list 18 entries, deny list 8; no sprawl. 5 skills, 3 agents, all named in CLAUDE.md or AGENTS.md.
@@ -59,7 +59,7 @@ Format: what · where · evidence · cost · proposed fix · risk. Every fix is 
 | P1 | Count the real start read: add `docs/claude-context.md`, `docs/status/*.md`, `docs/tasks/master-plan.md` to `start_read` (needs glob support or one entry per file) | `.bloat-audit.json`, `tools/bloat_check.py` | Tool default list from the baseline kit | 6,561 counted vs ~15,611 read | Honest number; no tokens saved by itself | The number goes over budget | Yes, then P1b: move done rows and the Log of master-plan.md to `docs/tasks/archive/` (~3k tokens) |
 | P2 | Add `ignore` globs for the 5 generated pages and evidence dirs (`bench/results/**`, `docs/audit/**`, `docs/music/workshop/*.json`) | `.bloat-audit.json` | Not found (never set) | 4,567 → 719 duplicate lines | Signal: real duplicates become visible | Hides those files from the duplicate scan only | Yes |
 | P3 | Resolve the missing held branches: ask whoever deleted them, or close the status lines | `docs/status/design-tokens.md`, `docs/status/node-field.md` | Held work waiting for your choice | Branches not on remote; `56ae6d4` not reachable here (shallow clone) | Removes 2 false "waiting" items | Work may be lost; the swatch artifacts still exist | Ask first: did you delete them? |
-| P4 | Close or rewrite T33, T36, T07 (GPT lane, `gpt/interim`) | `docs/tasks/master-plan.md` | GPT lane removed 2026-11-13 | 0 `gpt/*` branches | Fewer false queue rows | The playtest goal of T33 may still matter | Mark T36/T07 dropped; keep T33 as a playtest of the current game |
+| P4 | Close or rewrite T07 and T33 (GPT lane, `gpt/interim`) | `docs/tasks/master-plan.md` | GPT lane removed 2026-11-13 | 0 `gpt/*` branches | Fewer false queue rows | The playtest goal of T33 may still matter | Mark T07 dropped (or rebuild on main); keep T33 as a playtest of the current game |
 | P5 | Retire the wrapper-cleanup tools and the CLAUDE.md:56 phrase | `tools/alias.py`, `flatten.py`, `jsedit.py`, `live_fn.py`, `staticchain.py` (+ maybe `chains.py`, `extract.py`, `merge_helpers.py`), CLAUDE.md:56, `tools/README.md` rows | Wrapper-layer removal (`docs/code-review.md`, v37) | 0 callers; 5 wraps left | 5–8 files, 2 README rows | Needed again for the last 5 wraps | Hold until the last 5 wraps are gone, then remove |
 | P6 | Fix stale guard text: AGENTS.md:65 "not added until…"; mark the superseded DECISIONS row | AGENTS.md, `docs/DECISIONS.md` | Written before the guard turned on (same day) | `.pii-guard` exists; status profile minimum | 1 false rule in start read | None | Yes |
 | P7 | One place for the music rule and the force-push incident; others point | CLAUDE.md, `docs/claude-context.md`, `tools/README.md`, `docs/status/music.md`, AGENTS.md | Each added in a different session | 4 copies / 2 copies | ~150 tokens | A pointer is read less often than a rule | Yes: keep CLAUDE.md "Music" and AGENTS.md "Git safety" |
@@ -77,7 +77,7 @@ Format: what · where · evidence · cost · proposed fix · risk. Every fix is 
 | Start read is ~6.6k tokens | `bloat_check.py` START_READ | tool default | low (real ~15.6k) |
 | `.pii-guard` is not added yet | AGENTS.md:65, DECISIONS row 9 | DECISIONS 2026-11-15 (superseded) | low (stale) |
 | Legacy wrappers are still being removed | CLAUDE.md:56 | `docs/code-review.md` (v37) | medium (5 wraps left) |
-| GPT lane queue rows are live | master-plan T33/T36/T07 | none after 2026-11-13 | untraced (lane removed) |
+| GPT lane queue rows are live | master-plan T33/T07 | none after 2026-11-13 | untraced (lane removed) |
 | Playwright 1.63.0 is the installed version | AGENTS.md "Resume" | installed package 1.63.0 | high |
 | No CI exists; local check.py is the merge proof | AGENTS.md "Checks" | DECISIONS / owner 2026-11-15; no `.github/` | high |
 | Headless FPS does not predict player FPS | `docs/claude-context.md` | 2026-11-03 incident | high |
