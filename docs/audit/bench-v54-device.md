@@ -1,4 +1,4 @@
-# v54 on Tyler's device (Shift+B, 2026-11-04)
+# v54 on the Administrator's device (Shift+B, 2026-11-04)
 
 Chrome, 2272×1311 CSS px at 1.5× (≈3408×1966 rendered, 6.7 MP per full-screen layer), 144 Hz (frame budget 6.94 ms).
 Raw panel output is in the Nov 4 chat; numbers below are derived from it and from `bench.js` / `performance.js`.
@@ -22,5 +22,5 @@ Raw panel output is in the Nov 4 chat; numbers below are derived from it and fro
 ## What to do (tasks T04–T06 in `docs/tasks/master-plan.md`)
 
 - Bench validity (GPT): print `worstMs` and the share of frames at 1/2/3+ refreshes; mark a row INVALID when mean > 1.5 × p95, quality changed, or the tab lost focus; reconcile the spike counter with the rAF list; fail the row on bakes in window.
-- Layer A/B (GPT build, Tyler run): `#bench&off=hudfx,hud,floor,c,chrono,artillery` flags that hide or simplify one layer at a time, run as a single Shift+B pass of `swarm-1500` per flag. The flag that moves `swarm-1500` from ≈90 to ≈144 names the cause. Also capture one Chrome Performance trace (GPU + Compositor tracks) during `swarm-1500`.
+- Layer A/B (GPT build, the Administrator run): `#bench&off=hudfx,hud,floor,c,chrono,artillery` flags that hide or simplify one layer at a time, run as a single Shift+B pass of `swarm-1500` per flag. The flag that moves `swarm-1500` from ≈90 to ≈144 names the cause. Also capture one Chrome Performance trace (GPU + Compositor tracks) during `swarm-1500`.
 - Then fix the named layer (e.g. HUD glows into a cached bitmap, or terrain composed into fewer, larger draws).

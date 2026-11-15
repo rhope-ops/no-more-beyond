@@ -1,6 +1,6 @@
 # Alert inventory — current review November 3, 2026
 
-Current approvals: Tyler's Nov 2 review plus Nov 3 Q1–119 responses/corrections, including latest barrage-alert retirement and ID-specific corrections, stored in docs/tasks/design-decisions-nov3.md.
+Current approvals: the Administrator's Nov 2 review plus Nov 3 Q1–119 responses/corrections, including latest barrage-alert retirement and ID-specific corrections, stored in docs/tasks/design-decisions-nov3.md.
 Source main snapshot for this checkpoint: ecfeecf79519992355b68fa101f00e060296fc72. This is approved design, not runtime validation.
 Stable IDs retained: 1–54. New IDs 51 SWP wholly outside rejection (BLOCKED: SWP), 52 mixed swarm, 53 ORDER, 54 INTELLIGENCE.
 Question numbers in chat are NOT alert IDs. Retired IDs absent from active view. #29 and its #43 cadence policy are now RETIRED (Q114–115); neither is an active barrage text alert.
@@ -62,7 +62,7 @@ Q91–94 approve previously proposed density/VIT critical routing, aggression-de
 | 47 | AGGRESSION DECREASED: {TIER} | Center | Tier decreases. |
 | 32 | ALERT: {UNIT NAME} SWARM | Left | Single-unit-type mass spawn, including Torrent/Lancer; close separate swarm events remain separate/consecutive. Simultaneous multiple swarms follow existing ABBERANT ID52 per latest Q98. |
 | 46 | ANOMALY: {UNIT NAME} SWARM | Left | Single-family coordinated behavior begins. |
-| 52 | ANOMALY: ABBERANT SWARM | Left | Mixed-unit coordination; latest Q98 also identifies simultaneous multiple swarms as ABBERANT, covered here. Exact eligibility/simultaneity window OPEN; do not relabel merely close separate events. Preserve Tyler's spelling. |
+| 52 | ANOMALY: ABBERANT SWARM | Left | Mixed-unit coordination; latest Q98 also identifies simultaneous multiple swarms as ABBERANT, covered here. Exact eligibility/simultaneity window OPEN; do not relabel merely close separate events. Preserve the Administrator's spelling. |
 
 ## Player and temporary surges
 
@@ -91,7 +91,7 @@ Q91–94 approve previously proposed density/VIT critical routing, aggression-de
 | 37 | RDY: DRN | Right | Sufficient NVN AND completed cooldown/recharge; notice on transition whichever completes last, not cooldown alone with insufficient fuel. |
 | 38 | RDY: CLR | Right | Sufficient NVN AND completed cooldown/recharge; notice on transition whichever completes last, not cooldown alone with insufficient fuel. |
 | 39 | RDY: OVR | Right | Sufficient NVN AND completed cooldown/recharge; notice on transition whichever completes last, not cooldown alone with insufficient fuel. |
-| 42 | BLOCKED: {ABILITY} | Left | OVR-disabled attempts; replaces DISABLED. Exception (T27 O-41, Tyler; copied Nov 7): SLC refused because the player is inside Interdict shows exactly DISABLED: SLC. |
+| 42 | BLOCKED: {ABILITY} | Left | OVR-disabled attempts; replaces DISABLED. Exception (T27 O-41, the Administrator; copied Nov 7): SLC refused because the player is inside Interdict shows exactly DISABLED: SLC. |
 | 51 | BLOCKED: SWP | Left | Wholly outside selection specifically; no cost/cooldown. Stable trigger retained separately from ID 42. |
 
 ## Opening guidance (suspended, not retired)
@@ -110,7 +110,7 @@ Source snapshot: main `4738cbe6b02c52889bfdc550cece6c84458a9b90`; design decisio
 
 Stable review numbers **1–50** identify individual message variants. Preserve these numbers when replacing wording, changing triggers or retiring an alert; append future entries with new numbers. They are review references, not new runtime IDs. Number 43 is the approved replacement policy for current alert 29.
 
-## Current grouped review — Tyler, Nov 2
+## Current grouped review — the Administrator, Nov 2
 
 This is the current consolidated decision view. IDs are stable references, **not display order or priority**. Earlier runtime tables and checkpoints below are historical evidence; this view supersedes their outdated OPEN notes and #7 timing. All changes are documentation only and await implementation. The latest approvals below promote #48–50 from tentative proposals to approved density-warning copy; scaled cadence is approved below; difficulty/intelligence reduction coefficients remain partly OPEN.
 
@@ -199,29 +199,29 @@ This is the current consolidated decision view. IDs are stable references, **not
 | 28 | INDIVISIBLE / BREAK THE SHIELD | RETIRED | Duplicate final-boss instruction removed. |
 | 33 | ARENA DISCHARGE / UNAVOIDABLE DAMAGE | RETIRED | Both message and unavoidable-damage mechanic replaced by the approved deadline/cataclysm sequence. |
 
-### Final-boss deadline and outcome — APPROVED, Tyler, Nov 2
-- Every Indivisible encounter has a deadline from **fully spawned**, baseline 180 seconds. Difficulty and intelligence reduce it **separately and additively, not multiplicatively**. **[APPROVED provisional tuning — Tyler, Nov 2, latest]** begin conservatively with **10 seconds per difficulty level** and **10 seconds per intelligence tier**. Prior 5/10/15 alternatives were candidate coefficients, not a progression. Difficulty/intelligence tier boundaries and zero/reference-level mapping still require definition; no mapping to player LVL is approved.
+### Final-boss deadline and outcome — APPROVED, the Administrator, Nov 2
+- Every Indivisible encounter has a deadline from **fully spawned**, baseline 180 seconds. Difficulty and intelligence reduce it **separately and additively, not multiplicatively**. **[APPROVED provisional tuning — the Administrator, Nov 2, latest]** begin conservatively with **10 seconds per difficulty level** and **10 seconds per intelligence tier**. Prior 5/10/15 alternatives were candidate coefficients, not a progression. Difficulty/intelligence tier boundaries and zero/reference-level mapping still require definition; no mapping to player LVL is approved.
 - **[APPROVED provisional tuning]** minimum encounter duration 60 seconds. Provisional rule: T = max(60, 180 − 10D − 10I) seconds, where D and I count difficulty levels and intelligence tiers above their baseline references. Exact reference/tier mappings remain OPEN; no additional multiplier inferred.
-- **[APPROVED — Tyler, Nov 2]** Boss skills, damage and decision making use run-average intelligence snapshotted at spawn; not instantaneous intelligence. No dynamic mid-fight rescale approved.
+- **[APPROVED — the Administrator, Nov 2]** Boss skills, damage and decision making use run-average intelligence snapshotted at spawn; not instantaneous intelligence. No dynamic mid-fight rescale approved.
 - Replace unavoidable damage with timed auto-loss. At expiry a cataclysm causes Indivisible to explode in an overwhelming white blast; black out the screen with a disconnection effect, then show `SIGNAL: LOST` on the normal defeat screen.
 - **[APPROVED]** countdown uses simulation time, including simulation slowdown during aim/OVR. Warning schedule uses the same clock.
 - **[APPROVED]** proportional six-boundary schedule: #48 at T/6, 2T/6, 3T/6; #49 at 4T/6; #50 at 5T/6; terminal defeat at T. There are five notices and then expiry, not six notices plus expiry. Baseline T=180: notices at 30/60/90/120/150 s, expiry 180 s. First warning is not immediate.
-- **[APPROVED clarification — Tyler, Nov 2]** T=60 gives notices at 10/20/30/40/50 s and expiry at 60 s. This is accepted and supersedes the earlier provisional 15 s first-warning lower target; the requirement is that the first notice does not fire instantly.
-- **[APPROVED — Tyler, Nov 2]** Timer/combat increments can be as small as 0.01 s. Boss killed with >0 remaining is victory; boss alive at 0.00 means defeat/cataclysm, no zero-time win or grace. Terminal visual stage timing remains OPEN.
+- **[APPROVED clarification — the Administrator, Nov 2]** T=60 gives notices at 10/20/30/40/50 s and expiry at 60 s. This is accepted and supersedes the earlier provisional 15 s first-warning lower target; the requirement is that the first notice does not fire instantly.
+- **[APPROVED — the Administrator, Nov 2]** Timer/combat increments can be as small as 0.01 s. Boss killed with >0 remaining is victory; boss alive at 0.00 means defeat/cataclysm, no zero-time win or grace. Terminal visual stage timing remains OPEN.
 
-### Presentation — APPROVED, Tyler, Nov 2
-**[APPROVED — Tyler, Nov 2]** Alerts are outside the bubble and occur/animate at simulation speed, including aim/OVR slowdown. Competing alerts flash in series instead of overlapping. Every swarm spawn/coordination event is announced. If that becomes too visually dense, smart combination is a conditional follow-up, not an approved immediate aggregation algorithm. Tyler reaffirmed sequential presentation; do not infer critical preemption/reordering. **[OPEN visual suggestion]** critical notices might use more vibrant neon red, larger text or different flashing; no treatment or value selected. Serial flash/hold duration, ordering across channels and bounded backlog/overflow handling remain OPEN. Logical grouping above is not a chosen priority ordering.
+### Presentation — APPROVED, the Administrator, Nov 2
+**[APPROVED — the Administrator, Nov 2]** Alerts are outside the bubble and occur/animate at simulation speed, including aim/OVR slowdown. Competing alerts flash in series instead of overlapping. Every swarm spawn/coordination event is announced. If that becomes too visually dense, smart combination is a conditional follow-up, not an approved immediate aggregation algorithm. The Administrator reaffirmed sequential presentation; do not infer critical preemption/reordering. **[OPEN visual suggestion]** critical notices might use more vibrant neon red, larger text or different flashing; no treatment or value selected. Serial flash/hold duration, ordering across channels and bounded backlog/overflow handling remain OPEN. Logical grouping above is not a chosen priority ordering.
 
-### Latest related interaction checkpoint — APPROVED, Tyler, Nov 2
+### Latest related interaction checkpoint — APPROVED, the Administrator, Nov 2
 - Boss/Mega emergence spans all four seconds while warnings flash, not a separate warning stage followed by emergence.
 - Active SWP launches/ascent clear bubble formation too quickly for overlap; after going out of sight, missiles take time to return, with upgradeable return speed. Counter-missiles likewise clear formation; OVR still slows their simulation outside the bubble and they continue interception. No new SWP launches during OVR. Earlier tentative destroy-on-contact is superseded.
-- **[APPROVED correction — Tyler, Nov 2]** Passive DRN resumes automatically at OVR end; active DRN requires manual input. Supersedes manual passive restart; no passive restart control/fee added.
+- **[APPROVED correction — the Administrator, Nov 2]** Passive DRN resumes automatically at OVR end; active DRN requires manual input. Supersedes manual passive restart; no passive restart control/fee added.
 - Latest return delay/contact rule is recorded below; phase/upgrade values, interior blast reach/exact contact geometry and visual warning/door choreography remain OPEN. No gameplay or numeric card changes.
 
-### SWP return timing and OVR contact — Tyler, Nov 2
+### SWP return timing and OVR contact — the Administrator, Nov 2
 - **[APPROVED provisional tuning]** Return/strike delay approximately 1.5–2 simulation seconds from disappearing offscreen to impact, to prevent targeted units moving far. Launch instantaneous, ascent extremely fast; no extra 0.2 s burst selected. No per-rank values authored.
 - **[APPROVED]** Descending missiles move slowly at simulation speed outside OVR. If expanding bubble reaches a descending missile, it explodes on contact. If descending missile reaches fully expanded bubble, it also explodes on contact. Initial rapid ascent still clears bubble formation; it does not confer return-leg immunity.
-- **[APPROVED — Tyler, Nov 2]** Normal damaging missile explosion at OVR contact replaces the intended ground impact; normal damage/radius rules, no second ground explosion. Interior blast reach and exact contact geometry OPEN; no new player-damage rule inferred.
+- **[APPROVED — the Administrator, Nov 2]** Normal damaging missile explosion at OVR contact replaces the intended ground impact; normal damage/radius rules, no second ground explosion. Interior blast reach and exact contact geometry OPEN; no new player-damage rule inferred.
 - This resolves the earlier question-only checkpoint: return is descent toward selected SWP ground area, with contact response now explicitly chosen.
 
 ### Latest unanswered alert questions
@@ -257,7 +257,7 @@ The material below retains the original source snapshot and decision trail. Cons
 | 12 | OVR ENGAGED / TIME DILATION {duration} | OVR transitions from inactive to active. |
 | 13 | VIT CRITICAL / {vitality} | Living player crosses from above 25% vitality to 25% or lower; can retrigger after recovery. |
 | 14 | ADAPTIVE SHIELD / {amount} ABSORB | Player shield changes from zero/nonpositive to positive. |
-| 15 | LVL {level} | Player level increases; latest observed level is displayed on the left notice channel. "LEVEL UP" subtext removed (Tyler, Nov 8). |
+| 15 | LVL {level} | Player level increases; latest observed level is displayed on the left notice channel. "LEVEL UP" subtext removed (the Administrator, Nov 8). |
 | 16 | {CARD NAME} / INTEGRATED | Player selects and integrates a draft card. |
 | 17 | MENDING / 3% VIT PER SECOND | Mending power-up collected. |
 | 18 | OVERCHARGE / DAMAGE ×2 | Overcharge power-up collected. |
@@ -315,9 +315,9 @@ The material below retains the original source snapshot and decision trail. Cons
 
 ## Outstanding test work
 
-Tyler requested a movement/SLC/SWP upgrade matrix to propose artillery warning-floor/ramp tuning, with elite/intelligence/aggression modifiers and reachability/readability checks. He also requested processing/FPS profiling of automatic SWP interception (simulation-time flight and aim slowdown). These tests are pending; the redesigned interceptor is not implemented, so current runtime cannot measure its cost. No FPS burden or numeric warning floor is claimed here. Further design questions are paused until Tyler reviews the alert table.
+The Administrator requested a movement/SLC/SWP upgrade matrix to propose artillery warning-floor/ramp tuning, with elite/intelligence/aggression modifiers and reachability/readability checks. He also requested processing/FPS profiling of automatic SWP interception (simulation-time flight and aim slowdown). These tests are pending; the redesigned interceptor is not implemented, so current runtime cannot measure its cost. No FPS burden or numeric warning floor is claimed here. Further design questions are paused until the Administrator reviews the alert table.
 
-## Alert review checkpoint — Tyler, Nov 2
+## Alert review checkpoint — the Administrator, Nov 2
 
 **[APPROVED; pending implementation]** The decisions below supersede the runtime copy/trigger descriptions for these stable IDs. Runtime tables above remain a source snapshot, not the approved final copy. Retired IDs remain reserved; no renumbering. Omitted #6 and #30–43 remain unreviewed, except #43's existing cadence and #29's new copy. No gameplay/card/editor changes made.
 
@@ -352,16 +352,16 @@ Tyler requested a movement/SLC/SWP upgrade matrix to propose artillery warning-f
 | 44 | {CARD NAME}: INTEGRATED | NEW stable ID: specially tagged cards only, no slash. Tag identity/eligibility and overlap with weapon unlock remain OPEN. |
 | 45 | VIT: NOMINAL | NEW stable ID: recovery reaches >=80%, rearming #13. Initial/full-health announcement not approved. |
 
-**[APPROVED] Tyler, Nov 2:** rename the collection upgrade/category **Accumulation → Acquisition** everywhere. Docs use the new category name; implementation/UI/card/editor migration is a separate Claude task. Do not rename generic physical accumulation concepts or internal identifiers without review.
+**[APPROVED] the Administrator, Nov 2:** rename the collection upgrade/category **Accumulation → Acquisition** everywhere. Docs use the new category name; implementation/UI/card/editor migration is a separate Claude task. Do not rename generic physical accumulation concepts or internal identifiers without review.
 
 ### Immediate OPEN review: legacy effect and swarm warnings
 - **#22:** source-confirmed legacy phase1 Failsafe: after a damaging hit that the player survives, grants temporary invulnerability; 30 s cooldown; source formula 1 + 0.25 × (rank − 1) seconds. These are existing source values, not newly approved tuning or Card Editor data. The separate utilityFailsafeShell implementation also grants timed immunity but does not emit this legacy alert. Keep/remove/rename #22 remains OPEN.
-- **#23:** SWARM HORIZON is a camera-zoom-stage notification, triggered by enemy count plus time/DPS gates. It does not announce coordinated swarm behavior. **[APPROVED direction]** Tyler requests separation of camera and swarm notifications; camera wording/retention and behavior-warning design remain OPEN. #30–32 are already distinct event notices, not a hidden second trigger in #23.
+- **#23:** SWARM HORIZON is a camera-zoom-stage notification, triggered by enemy count plus time/DPS gates. It does not announce coordinated swarm behavior. **[APPROVED direction]** the Administrator requests separation of camera and swarm notifications; camera wording/retention and behavior-warning design remain OPEN. #30–32 are already distinct event notices, not a hidden second trigger in #23.
 - **#30–32:** priority review requested. Current code reports units successfully spawned, after spawning, not advance warning of an attack. #30 = type-7 artillery/Torrent; #31 = legacy SEER/type-4 ranged; #32 = other selected families (types 1 and 6). Event interval is about 32–10.7 simulation seconds across current intelligence, not an approved new cadence. Copy, advance-versus-spawn timing, routing, priority, repetition/deduplication and relation to #29 remain OPEN.
 - **Conflict to review:** #7's new DELEGATION: NULL is attached to boss-Needle emergence, whose current schedule differs from phase transitions #3–5. Do not silently change its trigger or move it onto the phase clock.
-- #6 was omitted, not retired. #33–43 still need Tyler's review. Other design questions remain paused.
+- #6 was omitted, not retired. #33–43 still need the Administrator's review. Other design questions remain paused.
 
-## Alert review follow-up — Tyler, Nov 2
+## Alert review follow-up — the Administrator, Nov 2
 
 **[APPROVED; pending implementation]** These later explicit decisions supersede the prior checkpoint's OPEN notes for #7, #22, #23 and swarm copy/timing.
 
@@ -375,7 +375,7 @@ Tyler requested a movement/SLC/SWP upgrade matrix to propose artillery warning-f
 | 32 | ALERT: {UNIT NAME} SWARM | Other swarm spawns; resolve actual spawned unit's approved name, not generic type/family. |
 | 46 | ANOMALY: {UNIT NAME} SWARM | NEW stable ID: coordinated behavior begins. Separate from spawn alert. Use unit name, not unit type. Behavior-event eligibility, multi-name mixed-group formatting, repetition and priority OPEN. |
 
-Tyler's literal template uses {TYPE}; its explicit meaning is the unit's name, represented above as {UNIT NAME}. No generic ARTILLERY/RANGED substitutions. No coordination mechanic, threshold or timing window has been invented. Approved independent behavior for Shiver/Scythe/Vector/Stalker is not replaced with mandatory coordination by this alert rule.
+The Administrator's literal template uses {TYPE}; its explicit meaning is the unit's name, represented above as {UNIT NAME}. No generic ARTILLERY/RANGED substitutions. No coordination mechanic, threshold or timing window has been invented. Approved independent behavior for Shiver/Scythe/Vector/Stalker is not replaced with mandatory coordination by this alert rule.
 
 Next: finish #6, #33–42 and tagged-card eligibility #44; #43 already shares #29's copy/cadence, escalation threshold OPEN. #7/#9 simultaneous scheduling needs presentation decision. Current-branch smoke NOT run; artillery matrix and interceptor FPS profiling pending.
 

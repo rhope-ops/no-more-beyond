@@ -2,7 +2,7 @@
 """Where does a bench frame go? Per-function draw cost, sim/draw totals, population mix and terrain bake state.
 
   python3 tools/drawprof.py bmr-4000 mixed-4000                 # this checkout, 1706x842 @1x
-  python3 tools/drawprof.py mixed-4000 --view 2560x1263@1.5      # Tyler's window size
+  python3 tools/drawprof.py mixed-4000 --view 2560x1263@1.5      # the Administrator's window size
   python3 tools/drawprof.py bmr-4000 --root ../other-tree        # compare another checkout (e.g. a PR worktree)
   python3 tools/drawprof.py mixed-4000 --canonical --allocations --readbacks --cpu --json report.json
   python3 tools/drawprof.py arsenal-4000 --cpu                   # add a CDP sampling profile (top self-time functions)
@@ -10,7 +10,7 @@
 The optional --canonical mode samples CPU/allocations and traces readbacks over the whole canonical measured window; its overhead means these timings are diagnostic, not acceptance evidence.
 
 Wraps every global draw* function for --seconds after the bench's own warm-up (nested calls overlap, so totals exceed
-drawMs), then restores them. Headless uses CPU raster: it shows CPU and fill cost but hides GPU cost; only Tyler's
+drawMs), then restores them. Headless uses CPU raster: it shows CPU and fill cost but hides GPU cost; only the Administrator's
 Shift+B / Shift+P count for player FPS. Use it for code-change comparisons and to find hot draw functions.
 """
 import argparse, asyncio, collections, json, socket, subprocess, sys, time
@@ -114,7 +114,7 @@ def main():
     a = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     a.add_argument('scenarios', nargs='+')
     a.add_argument('--root', default=str(ROOT), help='checkout to serve (default: this repo)')
-    a.add_argument('--view', default='1706x842@1', help='WxH@dpr (Tyler: 2560x1263@1.5)')
+    a.add_argument('--view', default='1706x842@1', help='WxH@dpr (the Administrator: 2560x1263@1.5)')
     a.add_argument('--wait', type=float, default=8, help='seconds before measuring (bench warm-up included)')
     a.add_argument('--seconds', type=float, default=8, help='measurement window')
     a.add_argument('--cpu', action='store_true', help='also record a CDP sampling profile')

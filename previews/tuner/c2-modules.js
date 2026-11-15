@@ -22,7 +22,7 @@ function gamePlayer(g,x,y,s,clock,alpha){const t=g.getTransform(),res=Math.max(M
   g.drawImage(b.c,-b.ox,-b.oy-s*.25+Math.sin(clock/.6)*s*.08,b.S,b.S);g.restore()}
 const MODULES=[];
 function registerModule(m){MODULES.push(m);return m}
-/* pick module -> current-game fx item, for the PICK / CURRENT GAME version switch (Tyler, Nov 8) */
+/* pick module -> current-game fx item, for the PICK / CURRENT GAME version switch (the Administrator, Nov 8) */
 const VERSION_PAIRS={'wfx-bmr':'fx-bmr','wfx-slc':'fx-slc','wfx-swp':'fx-swp','wfx-nam':'fx-nam','wfx-drn':'fx-drn','wfx-clr':'fx-clr','wfx-ovr':'fx-ovr'};
 const PICK_OF=Object.fromEntries(Object.entries(VERSION_PAIRS).map(([a,b])=>[b,a]));
 /* called by d-items once R/C/SEL/H exist: adds the shared Preview controls */
@@ -192,5 +192,5 @@ PB.tierOf = (o, natural) => o.tierIndex >= 0 ? o.tierIndex : natural;
 PB.label = (ctx, txt, x, y, color = PB.TOK.text, size = 11, align = 'left') => { ctx.font = `600 ${size}px NMB,"Barlow Semi Condensed","Arial Narrow",sans-serif`; ctx.textAlign = align; ctx.fillStyle = color; ctx.fillText(String(txt).toUpperCase(), x, y); ctx.textAlign = 'left' };
 PB.meter = (ctx, x, y, w, v, color, label) => { ctx.fillStyle = 'rgba(255,255,255,.08)'; ctx.fillRect(x, y, w, 4); ctx.fillStyle = color; ctx.fillRect(x, y, w * clamp(v, 0, 1), 4); if (label) PB.label(ctx, label, x, y - 4, color, 10) };
 
-/* scenes keep the proposal book's look (Tyler, Nov 8): its dark ground, iso grid and palette, not the tuner terrain */
+/* scenes keep the proposal book's look (the Administrator, Nov 8): its dark ground, iso grid and palette, not the tuner terrain */
 return PB})();

@@ -93,7 +93,7 @@ The earlier "41% lower" comparison against the v37 baseline table was mostly mac
 
 ## Maximum-upgrade sprite capacity (2026-10-31)
 
-The older arsenal scenario does not exercise every weapon. Use [the dedicated capacity benchmark](capacity/README.md) for max upgrades, all manual/automatic triggers and doubled emission counts. Hardware results and fixture limitations: [capacity report](../docs/audit/sprite-capacity-2026-10-31.md). Tyler rejected the test conditions. Its results and enemy-budget recommendations are withdrawn from gameplay planning; benchmark redesign is deferred while code cleanup resumes.
+The older arsenal scenario does not exercise every weapon. Use [the dedicated capacity benchmark](capacity/README.md) for max upgrades, all manual/automatic triggers and doubled emission counts. Hardware results and fixture limitations: [capacity report](../docs/audit/sprite-capacity-2026-10-31.md). The Administrator rejected the test conditions. Its results and enemy-budget recommendations are withdrawn from gameplay planning; benchmark redesign is deferred while code cleanup resumes.
 
 ## Rebuild-readiness comparison (2026-10-31)
 
@@ -102,7 +102,7 @@ Current-art profiling and the exact built-in rifle comparison are recorded in [t
 
 ## Frame-spike and arsenal attribution (Block 7)
 
-Shift+B now runs the existing five scenes plus six all-weapons-minus-one scenes: `arsenal-no-blk` (BMR), `arsenal-no-slc`, `arsenal-no-swp`, `arsenal-no-nam`, `arsenal-no-drn`, `arsenal-no-clr`. A hash such as `#bench=arsenal-no-drn` selects one. The actual owned/excluded ids are saved with each row. Removing BMR also releases held fire. These scenes test ownership/passive drawing; they do not activate every manual weapon or represent a maximum-upgrade build. Compare the rows in one session on Tyler's device before attributing its arsenal draw cost.
+Shift+B now runs the existing five scenes plus six all-weapons-minus-one scenes: `arsenal-no-blk` (BMR), `arsenal-no-slc`, `arsenal-no-swp`, `arsenal-no-nam`, `arsenal-no-drn`, `arsenal-no-clr`. A hash such as `#bench=arsenal-no-drn` selects one. The actual owned/excluded ids are saved with each row. Removing BMR also releases held fire. These scenes test ownership/passive drawing; they do not activate every manual weapon or represent a maximum-upgrade build. Compare the rows in one session on the Administrator's device before attributing its arsenal draw cost.
 
 Results include bounded `spikes` (browser rAF intervals >20 ms during the benchmark), recent records, sim/draw/none counts and phase means. T04 fixes the mismatch with percentiles: the main loop skips callbacks under its 90 Hz cap, so its accepted-frame `rawDt` can span two rAF intervals. Neither clock was clamped or double-counted; they measured different intervals. Bench now feeds the same intervals to both its frame list and spike recorder, and suppresses counting again from the accepted-frame clock. Spike totals cannot exceed `rafOver20`. CPU attribution uses the most recent completed game frame; skipped callbacks have no new game CPU sample. Outside benchmarks Shift+P retains accepted-game-frame intervals, explicitly labelled by `spikes.clock`. `none` means unmeasured work/GC/compositor/GPU/scheduling are candidates, not a diagnosis. The HUD runs in another RAF callback; `hudMs` is its separate smoothed CPU cost. Shift+P/F4 shows this information too.
 

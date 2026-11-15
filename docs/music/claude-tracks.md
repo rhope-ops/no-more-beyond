@@ -1,6 +1,6 @@
 # Claude's soundtrack drafts
 
-Status (Nov 2, evening): **Perihelion approved and the only run track in game**; everything else is a draft. GPT's tracks were deleted from the repository (Tyler, Nov 4). Tyler approves each one before it joins (then its manifest is promoted to `status: "published"`). Builder: `tools/music/claude_tracks.py`; toolkit: `tools/music/claude_synth.py`; checks: `tools/music/originality.py`, `tools/music/mixcheck.py`. Techniques come from `reference-analysis.md`; no reference melody, progression or rhythm is used.
+Status (Nov 2, evening): **Perihelion approved and the only run track in game**; everything else is a draft. GPT's tracks were deleted from the repository (the Administrator, Nov 4). The Administrator approves each one before it joins (then its manifest is promoted to `status: "published"`). Builder: `tools/music/claude_tracks.py`; toolkit: `tools/music/claude_synth.py`; checks: `tools/music/originality.py`, `tools/music/mixcheck.py`. Techniques come from `reference-analysis.md`; no reference melody, progression or rhythm is used.
 
 ## Engine features these tracks use (Nov 2)
 - **Variant takes**: a section's layer can list up to 6 takes. One is chosen and decoded per section load, never the same take twice in a row, and `minSeconds` unlocks takes by run time. Memory stays at one take per layer.
@@ -67,7 +67,7 @@ Limits: the reference line is a non-ML extraction of a dense mix (Demucs weights
 Perihelion grows 3.9 dB from start to peak; the shipped tracks stay within 0.1 dB across those states.
 
 ## Music Studio (previewer; was Music Desk)
-**Nov 9:** rebuilt as layout A "Tabs" for phones (Tyler picked A of three proposals, commit c341385). Phone: Tracks, Mix, State and Versions in a bottom tab bar; Play and position stay fixed under the header. Desktop: 3 columns. Layer rows: S, M and details (verdict, takes, note, WAV, previous/next layer); verdicts sit inline in each row at 1280 px and wider. Review aids: verdict bar, Next not judged, Solo moves with the layer. Light and dark themes. Rules from ICF: controls 44 px or more, text 14 px or more, contrast 4.5:1 or more; check with `python3 tools/ui_audit.py`. Same engine, keys and db `feedback` keys as before.
+**Nov 9:** rebuilt as layout A "Tabs" for phones (the Administrator picked A of three proposals, commit c341385). Phone: Tracks, Mix, State and Versions in a bottom tab bar; Play and position stay fixed under the header. Desktop: 3 columns. Layer rows: S, M and details (verdict, takes, note, WAV, previous/next layer); verdicts sit inline in each row at 1280 px and wider. Review aids: verdict bar, Next not judged, Solo moves with the layer. Light and dark themes. Rules from ICF: controls 44 px or more, text 14 px or more, contrast 4.5:1 or more; check with `python3 tools/ui_audit.py`. Same engine, keys and db `feedback` keys as before.
 **Nov 8:** renamed Music Studio and rebuilt in Tactical Neon: library on the left (click a track; notes count per track), transport with version chips, part buttons (keys 1–8) and A/B swap (X), mixer rows (solo, mute, WAV, takes, Keep/Change/Cut with a coloured edge, note), game state on the right. Keys: Space play/stop, ↑↓ track, ←→ version, Esc clear solo and mutes. The SFX tab is gone: sound effects belong to the Omniversal Tuner and stay in `audio/sfx/` (`samples.json` + Opus files). Current artifact: CLAUDE.md. The notes below describe the earlier Desk.
 
 Artifact: https://claude.ai/artifact/2UsQzBsG9CBVwagBC6rxjT. Source `previews/claude-audio/desk.template.html`; `python3 tools/music/build_desk.py` inlines the game's music modules and writes `index.html` plus the publish file list (`.opus` must be published with contentType `audio/ogg`, in batches under 255 files).
@@ -79,7 +79,7 @@ Artifact: https://claude.ai/artifact/2UsQzBsG9CBVwagBC6rxjT. Source `previews/cl
 ## SFX A/B
 `audio/sfx/` (3 samples, 44 KB total) + `previews/claude-audio/sfx-ab.js`. Nodes per trigger: BMR live 9 vs hybrid 4; NAM live 16 vs hybrid 4; hover live 9 vs hybrid 2. Voice caps: weapon 10, explosion 4, UI 3; per-frame trigger budgets 3/1/2; minimum retrigger gap 28/120/35 ms; the oldest voice is faded and stolen at the cap.
 
-## Open items (Tyler decides)
+## Open items (the Administrator decides)
 0. Resolved Nov 2: SFX method = hybrid; no compression until ship or near a size limit; boss score per deadline escalation; GW track in rotation, darker.
 1. **Chrono vs OVR in the music mode.** `system-music.js` still merges aiming and OVR into one `chrono` mode for GPT's tracks (pre-existing). My tracks use separate `chrono` and `ovr` signals. Options: (a) leave as is; (b) split the mode for every track (changes how GPT's tracks react to OVR); (c) GPT's tracks ignore OVR.
 2. **Indivisible has no explicit phases in code.** Boss music phases are currently: damage dealt (0-100%), shield broken, arena pressure (high-intelligence deadline) and defeat. Options: (a) use these; (b) define phases in the design doc (e.g. health thirds with distinct behaviour) first.
@@ -87,7 +87,7 @@ Artifact: https://claude.ai/artifact/2UsQzBsG9CBVwagBC6rxjT. Source `previews/cl
 4. **SFX method**: live or hybrid (pick on the Desk's SFX tab).
 
 ## Nov 2 evening: the full set (drafts)
-Tyler: re-imagine Core Collapse, Kaleidoscope and Tidal Dominion (renamed **Tidal Lock**) with new melodies; two originals; an Indivisible boss score; a Geometry Wars: Retro Evolved-inspired run track pulled darker; a start-screen theme. Run tracks use `claude_song.run_track` (Perihelion's 15-layer structure without the elite alarm); specs in `tools/music/claude_runs.py`.
+The Administrator: re-imagine Core Collapse, Kaleidoscope and Tidal Dominion (renamed **Tidal Lock**) with new melodies; two originals; an Indivisible boss score; a Geometry Wars: Retro Evolved-inspired run track pulled darker; a start-screen theme. Run tracks use `claude_song.run_track` (Perihelion's 15-layer structure without the elite alarm); specs in `tools/music/claude_runs.py`.
 
 | Track | BPM, key | Concept | Loop | Peak RMS / start RMS |
 |---|---|---|---|---|
@@ -108,7 +108,7 @@ Music Desk moved to a new artifact (the old one held too many files): https://cl
 Desk feedback so far: Perihelion elite alarm cut (done, r1b); SFX: hybrid for BMR and NAM; Chrono aim layer liked.
 
 ## Sound effects catalog (Nov 2 evening)
-Method: hybrid (Tyler). `system-sfx.js` replaced `synthesizeSound`/`warmSounds`/`soundBank` (arsenal.js) and `playWeaponSound`/`blockSoundCache` (system-combat.js); every call site now calls `sfx()` directly. 51 sounds, 52 samples, 544 KB in `audio/sfx/`.
+Method: hybrid (the Administrator). `system-sfx.js` replaced `synthesizeSound`/`warmSounds`/`soundBank` (arsenal.js) and `playWeaponSound`/`blockSoundCache` (system-combat.js); every call site now calls `sfx()` directly. 51 sounds, 52 samples, 544 KB in `audio/sfx/`.
 
 | Group | Sounds (trigger owner) |
 |---|---|
@@ -119,22 +119,22 @@ Method: hybrid (Tyler). `system-sfx.js` replaced `synthesizeSound`/`warmSounds`/
 Limits (`GAME.sfx`): voices weapon 10, hit 6, blast 4, enemy 6, death 6, alert 2, UI 3; triggers per frame 3/2/1/2/2/1/2; per-sound retrigger gaps. BMR and BMR hits: level / sqrt(1 + rate/10) and a bus high-pass 60 -> 380 Hz with fire rate. Variation uses its own RNG, so gameplay random numbers are unchanged with sound on (equiv EQUIVALENT).
 Not hooked yet: SWP interception (no interception event in code), the "XXX DISABLED" copy (pending the alert revision; the sound fires for any critical containing DISABLED), tap-Space DSH (not built).
 
-## Nov 2 night: Tyler's 23 notes (session 4)
+## Nov 2 night: the Administrator's 23 notes (session 4)
 **SFX rework** (all in `system-sfx.js`, recipes in `tools/music/claude_sfx.py`; 50 samples, 648 KB):
 - CHRONO: one shared aim sound for every aiming skill: in (a chord tape-stops while two heartbeats stretch apart), a looping near-still hold, out. `sfxTick()` (main frame) plays it on `chronoActive()` changes. Replaces SLC aim.
-- Remade: BMR (inharmonic energy zap that never forms a chord when dense) and hit, SLC release (heavier), SWP (three jet screams roaring away; `swpCounter` weaker version, unhooked), NAM throw (mortar tube, clank, rush), NAM siphon (soft drain at most every 0.35 s, was ticks up to ~14/s), DRN deploy (rotors and a howling wind), DRN laser/sniper (thick beam, railgun crack), OVR activate (the bubble forming), elite spawn (rumble).
+- Remade: BMR (inharmonic energy zap that never forms a chord when dense) and hit, SLC release (heavier), SWP (three jet screams roaring away; `swpCounter` weaker version, unhooked), NAM throw (mortar tube, clank, whoosh), NAM siphon (soft drain at most every 0.35 s, was ticks up to ~14/s), DRN deploy (rotors and a howling wind), DRN laser/sniper (thick beam, railgun crack), OVR activate (the bubble forming), elite spawn (rumble).
 - Deaths: one shared glass shatter for every ordinary enemy; `deathElite` for elites and Hierarch brains (`e.brain`); `deathBoss` built from the old giant explosion. Per-type and giant deaths removed.
 - Removed: OVR bubble, level up, card reveal, SWP interception. Added: card hover, one-note weapon READY (hud-ring `notice(...,'ready')`), four hover proposals (`GAME.sfx.hover`, default hoverGlass). `GAME.sfx.ui:false` turns off the game's UI listeners (the Music Desk does).
 
-**Music r2 (first batch, Tyler chose these three first):**
+**Music r2 (first batch, the Administrator chose these three first):**
 | Track | Change |
 |---|---|
 | Kaleidoscope r2 | Remade for Bradbury's story, bespoke builder (not `run_track`). 128 BPM half-time, E-flat minor. Solo cello = Hollis; wordless radio voices (male formant voice through a helmet-radio filter, squelch on key-up) answer from four directions and drop out one per chord in Apart while the bass falls chromatically; Burn = re-entry over a B-flat pedal (four-on-the-floor, roar); Star = G-flat major, theme an octave up, a falling-star streak. Radio clicks replace hats; tumbling hull debris replaces the break. |
 | Tidal Lock r2 | Remade with techniques studied from Zimmer's "Mountains" (no notes taken): a clock tick that never stops (quarters, 8ths, 16ths in the wave), pipe organ (additive ranks with chiff), a rocking organ-flute ostinato, swells that break every 4 bars, timpani on the crests. 126 BPM, C-sharp minor; C# is held under the whole song (the locked face) and only the chords move. |
-| Indivisible r2 | Approach and intro unchanged. New male chant (unison octaves plus a fifth on long notes; own melody per section, recalled a step up in the Last Stand) replaces the choir pad and is present from the first fight bar; hero moved from supersaw to brass, heavy hero to driven low brass, rolling bass to driven cellos, so it shares no synth voices with Perihelion. Siren alarm kept for Tyler's listen. |
+| Indivisible r2 | Approach and intro unchanged. New male chant (unison octaves plus a fifth on long notes; own melody per section, recalled a step up in the Last Stand) replaces the choir pad and is present from the first fight bar; hero moved from supersaw to brass, heavy hero to driven low brass, rolling bass to driven cellos, so it shares no synth voices with Perihelion. Siren alarm kept for the Administrator's listen. |
 Originality: all three new lines PASS against both reference melodies (longest shared interval run at or under the random 95th percentile; no pitch+rhythm match above chance).
 
-## Nov 2 late night: Tyler's second listen (rest of the music changes)
+## Nov 2 late night: the Administrator's second listen (rest of the music changes)
 | Track | Revision | Change |
 |---|---|---|
 | Kaleidoscope | r3 | r2 "sounds like end-credit music": now 150 BPM with full-time drums (half-time only for 4 bars of Apart), driven 16th cellos, a stabbing syncopated theme; radio voices, Apart, Burn, Star kept. |
@@ -148,9 +148,9 @@ SFX from the Desk notes: SLC blast = displaced mass ejected outward; SWP missile
 Desk: one button per 8-bar part plus a scrub bar to skip anywhere (engine.seek).
 
 ## Nov 8: ten drum-and-bass x synthwave drafts (claude_fusion.py)
-Tyler: remove Redshift (done: manifest, audio, spec, Desk). Perihelion stays the gold standard for a loop that can repeat. Ten new songs from the lessons below, not from Perihelion's material: a hint of drum and bass (Pendulum, Matrix & Futurebound), fast and frenetic, still synthwave. Inspirations (technique only): Hans Zimmer, Ilan Bluestone, Royksopp, Maduk, Dimension, Koven. At least two with a powerful choir in the manner of Masayoshi Soken's "Away" (FFXVI): rolling drums, organ, a massed choir that turns terror into triumph.
+The Administrator: remove Redshift (done: manifest, audio, spec, Desk). Perihelion stays the gold standard for a loop that can repeat. Ten new songs from the lessons below, not from Perihelion's material: a hint of drum and bass (Pendulum, Matrix & Futurebound), fast and frenetic, still synthwave. Inspirations (technique only): Hans Zimmer, Ilan Bluestone, Royksopp, Maduk, Dimension, Koven. At least two with a powerful choir in the manner of Masayoshi Soken's "Away" (FFXVI): rolling drums, organ, a massed choir that turns terror into triumph.
 
-**Lessons applied (from Tyler's notes, Nov 2-3):**
+**Lessons applied (from the Administrator's notes, Nov 2-3):**
 1. One theme per track, no counter-motifs (Indivisible r2: "hero and heavy hero aren't really good"). Other layers are rhythm, harmony, texture or doublings of the theme.
 2. Each track has its own palette, key, progression and groove (Heliopause/Redshift: "blend together", "a faster Perihelion"). No track reuses Perihelion's i-VI-VII-V progression, its supersaw lead, its call-and-answer cells or its D#-E rub.
 3. Combat energy: never mournful, airy or "end-credit" (Kaleidoscope r2).
@@ -176,12 +176,12 @@ New instruments (`claude_fusion.py`): hoover, talking FM growl, reese with a com
 
 **Originality** (`originality.py` method, Perihelion's five lines as the reference; FAIL at a shared run of 6 intervals): all ten PASS, longest shared run 3-5. Roche Limit r0 failed at 6 (its rising arpeggio matched Perihelion's cell B contour) and was rewritten before rendering. Between the new themes the longest shared run is 6 (stepwise lines), most pairs 3-5.
 
-**Mix** (`mixcheck.py`, after a drum trim of kick -2.5, snare -3, FX -2.5, break -1.5 and -0.5 dB on all layers): peak state -20.0 to -20.6 dB RMS with peaks 0.83-0.95 (Perihelion -19.9 dB, 0.75). The bass band sits 2-5 dB above Perihelion's, which is normal for drum and bass. Not heard by Claude: Tyler's listen on the Desk is the real check.
+**Mix** (`mixcheck.py`, after a drum trim of kick -2.5, snare -3, FX -2.5, break -1.5 and -0.5 dB on all layers): peak state -20.0 to -20.6 dB RMS with peaks 0.83-0.95 (Perihelion -19.9 dB, 0.75). The bass band sits 2-5 dB above Perihelion's, which is normal for drum and bass. Not heard by Claude: the Administrator's listen on the Desk is the real check.
 
-**Desk:** an artifact version holds at most 511 files and 256 MiB. Run and menu tracks now play one joined audition section per take (was two halves), Desk audio is Opus 56 kbps (the game keeps 96 kbps), and Heliopause (cut by Tyler on the Desk, Nov 3) is off the Desk; its draft stays in data/music. The part buttons and scrub bar are unchanged. Fixed: the Desk failed to play ("NMBLoad is not defined") since system-sfx.js began to use the game's load bar; build_desk now stubs it.
+**Desk:** an artifact version holds at most 511 files and 256 MiB. Run and menu tracks now play one joined audition section per take (was two halves), Desk audio is Opus 56 kbps (the game keeps 96 kbps), and Heliopause (cut by the Administrator on the Desk, Nov 3) is off the Desk; its draft stays in data/music. The part buttons and scrub bar are unchanged. Fixed: the Desk failed to play ("NMBLoad is not defined") since system-sfx.js began to use the game's load bar; build_desk now stubs it.
 
-## Nov 8, round 2: Tyler's notes on the ten drafts
-Removed: Accretion, Lightcone (and the hoover and Lightcone's chant/organ layer). New drafts (r2): Magnetar, Roche Limit, Parallax, Penumbra, Barycenter, Quasar, Syzygy, Ergosphere. Tyler now allows Perihelion's working parts (similar chords, the minor-third lift, call and response, the supersaw lead); still no copied melody.
+## Nov 8, round 2: the Administrator's notes on the ten drafts
+Removed: Accretion, Lightcone (and the hoover and Lightcone's chant/organ layer). New drafts (r2): Magnetar, Roche Limit, Parallax, Penumbra, Barycenter, Quasar, Syzygy, Ergosphere. The Administrator now allows Perihelion's working parts (similar chords, the minor-third lift, call and response, the supersaw lead); still no copied melody.
 
 | Track | Note | r2 |
 |---|---|---|
@@ -194,9 +194,9 @@ Removed: Accretion, Lightcone (and the hoover and Lightcone's chant/organ layer)
 | Syzygy | Perfect; best of the batch, likely boss music; draft the moving low line anyway | r1 + cello low line (other layers are the same audio). r1 kept. |
 | Ergosphere | Very good; add a soprano descant | r1 + descant (`descant_events`: chord tones, half-bar steps, a minor third or more above the theme, rests above D6) + chord-taken middle part (r1 sang B# over G#m). r1 kept. |
 
-**Counter-melody rules** (from Tyler's question, Nov 8; used by every counter-line above): at least an octave from the theme; opposite rhythm (moves while the theme holds, holds while it moves); opposite direction; a different sound; about 6 dB under the theme; never on top of another melody; a call-and-response answer plays only in the theme's gaps (Perihelion's answer). Builder: `counter` (+ `counter_late` for a 5:00 unlock) and `answer` layers in `claude_fusion.fusion_track`.
+**Counter-melody rules** (from the Administrator's question, Nov 8; used by every counter-line above): at least an octave from the theme; opposite rhythm (moves while the theme holds, holds while it moves); opposite direction; a different sound; about 6 dB under the theme; never on top of another melody; a call-and-response answer plays only in the theme's gaps (Perihelion's answer). Builder: `counter` (+ `counter_late` for a 5:00 unlock) and `answer` layers in `claude_fusion.fusion_track`.
 
-## Why Syzygy works (Tyler, Nov 8: best of the batch, likely boss music). Start here for later tracks.
+## Why Syzygy works (the Administrator, Nov 8: best of the batch, likely boss music). Start here for later tracks.
 1. **The energy comes from rhythm, the emotion from long notes.** A relentless 16th string ostinato and drum-and-bass drums carry the speed; the theme is four notes held long (4-4-4-12 sixteenths). Nothing melodic hurries.
 2. **A tiny theme with one leap.** G-C-D-E-flat: a rising fourth, then steps up to the minor third, held. Easy to recognise in a fight after one hearing; each cell only changes its peak note.
 3. **A lament bass under a minor key.** C, B-flat, A-flat, G (i, i over its 7th, VI, V): the bass walks down a step at a time while the top holds, and every loop ends on G, which pulls back into C minor.
@@ -206,7 +206,7 @@ Removed: Accretion, Lightcone (and the hoover and Lightcone's chant/organ layer)
 7. **Drops are marked by events, not by more melody.** A braam and an endless rising tone (Shepard) announce each drop; the theme stays the same.
 For a boss version: the same theme over a held approach (Indivisible's structure), the ostinato speeding from 8ths to 16ths with the deadline warnings.
 
-## Nov 8, round 3 (Tyler's notes on round 2)
+## Nov 8, round 3 (the Administrator's notes on round 2)
 Kept as is: Magnetar r2, Parallax r2, Barycenter r2 (first drafts deleted). Deleted: Syzygy r2 (the low line made it "a bit too noisy": keep r1), Ergosphere r2 (the descant hurt it: keep r1). New:
 | Track | Note | Change |
 |---|---|---|
@@ -219,7 +219,7 @@ Kept as is: Magnetar r2, Parallax r2, Barycenter r2 (first drafts deleted). Dele
 | Null Grid r3 | Hook angrier, heavier, darker | Palette `square_dark`: a saw an octave under the square, a pitch scoop on each note, lower filter, hard drive. The heavy layer uses the same voice. |
 | The Long Fall (menu option) | Another start-screen track: falling, dreaming, staring into the abyss | 70 BPM, D minor, 82 s. The bass only falls (D C Bb A G F Eb, then A back to D); felt piano drifts down each chord; choir "oo" and dark pad; a very quiet endless falling tone. |
 
-**What Tyler muted, and the rule it gives** (less is more):
+**What the Administrator muted, and the rule it gives** (less is more):
 - Busy basses (growl, gallop, reese, 16th rolls) under a strong kick and sub: muted in Penumbra and Quasar. A bass should be one round note per kick or per chord unless the track is about the bass.
 - An answer in the hook's own register on a bright, metallic sound (Core Collapse r2): muted. Answers sit below or above the hook, on a softer sound, and only in its gaps.
 - Extra lines added to a finished track (Syzygy low line, Ergosphere descant): "too noisy". A track that works is not improved by one more melodic voice.
@@ -227,19 +227,19 @@ Kept as is: Magnetar r2, Parallax r2, Barycenter r2 (first drafts deleted). Dele
 - What he praised: Roche Limit's Break (held high choir over Cmaj7-Am-B, no drums) and Build (the same with a snare roll): space before impact.
 
 ## Pro sound test (Nov 8, Perihelion claude-pro1)
-Tyler heard a Suno render and asked for that production level. Option B: keep our notes, engine and loop, and swap the sound sources.
+The Administrator heard a Suno render and asked for that production level. Option B: keep our notes, engine and loop, and swap the sound sources.
 - Synths: Surge XT (GPL-3 program; the audio we render is ours) built as the Python module surgepy (`tools/music/setup_pro.sh`). One Surge instance plays a whole layer, so polyphony and release tails are real. `surge_render.octave_offset` undoes a patch's built-in octave shift so notes play at the written register.
 - Drums: CC0 one-shots in `tools/music/kit/` (sources in `kit/SOURCES.md`).
 - Mix: zita_rev1 hall reverb (Faust through DawDreamer) applied circularly so the loop seam keeps its tail; pedalboard high-pass, compression and drive per layer.
-- Audition: hook, answer, arp, pad and kick hold one take per candidate patch, RMS-matched; Tyler pins takes in the Music Studio. Chosen sounds then get the musical takes back (vary, soar, rise, three).
+- Audition: hook, answer, arp, pad and kick hold one take per candidate patch, RMS-matched; the Administrator pins takes in the Music Studio. Chosen sounds then get the musical takes back (vary, soar, rise, three).
 - Loudness matches r1b (mixcheck: -20.1 dB RMS at peak vs -19.9; peak 0.83). Highs are 1-3 dB brighter (sampled hats and crash).
-- Tyler (Nov 8): PRO1 "sounds like a pixel game vibe; different, not necessarily better". Lesson: Surge factory patches read as retro/chiptune here; prefer recorded instruments (pro_sampler) and keep our own synth voices where they already work.
+- The Administrator (Nov 8): PRO1 "sounds like a pixel game vibe; different, not necessarily better". Lesson: Surge factory patches read as retro/chiptune here; prefer recorded instruments (pro_sampler) and keep our own synth voices where they already work.
 - The Long Fall claude-pro1: recorded instruments only. Piano takes orig / grand (VCSL Steinway B, CC0) / felt (same, low-passed at 5.2 kHz); Bed takes orig / strings (VSCO-2 viola + cello sections replace the synth brass pad under the original choir and drone) / strings-high (+ violins on the top note). Each recorded take is RMS-matched to the original take.
 
 ## Nov 9: three pro-sound run tracks, deleted
-Corona, Ecliptic and Zenith (claude-pro1) were composed on Syzygy/Roche Limit rules and rendered with the pro tools: recorded VSCO-2 strings and Steinway piano (pro_sampler), CC0 drum one-shots (pro_kit), pedalboard/zita buses (pro_fx), a Surge XT texture. Tyler (Nov 9): "overall, these new tracks sound worse. delete them." All three were deleted (code, manifests, audio, Studio).
+Corona, Ecliptic and Zenith (claude-pro1) were composed on Syzygy/Roche Limit rules and rendered with the pro tools: recorded VSCO-2 strings and Steinway piano (pro_sampler), CC0 drum one-shots (pro_kit), pedalboard/zita buses (pro_fx), a Surge XT texture. The Administrator (Nov 9): "overall, these new tracks sound worse. delete them." All three were deleted (code, manifests, audio, Studio).
 
-**Rule (Tyler, Nov 9):** unless Tyler explicitly asks, do not use the downloaded synthesizers or music tools (Surge XT / surgepy, pro_sampler sample banks, pro_kit, pro_fx, DawDreamer, pedalboard, `claude_pro.py`, `setup_pro.sh`). Compose and render with the native tools (`claude_synth`, `claude_fusion`, `claude_tracks`, `claude_song`, `claude_runs`). Two pro tests in a row did not beat the native renders (Perihelion PRO1: "different, not necessarily better"; these three: "sound worse").
+**Rule (the Administrator, Nov 9):** unless the Administrator explicitly asks, do not use the downloaded synthesizers or music tools (Surge XT / surgepy, pro_sampler sample banks, pro_kit, pro_fx, DawDreamer, pedalboard, `claude_pro.py`, `setup_pro.sh`). Compose and render with the native tools (`claude_synth`, `claude_fusion`, `claude_tracks`, `claude_song`, `claude_runs`). Two pro tests in a row did not beat the native renders (Perihelion PRO1: "different, not necessarily better"; these three: "sound worse").
 
 Kept from that session because they help native renders too: `claude_tracks.finish` applies its effect circularly, so the loop seam keeps the reverb tail (a non-circular effect left a step at the seam); `originality.py perihelion SONG` checks a theme against Perihelion's five lines.
 

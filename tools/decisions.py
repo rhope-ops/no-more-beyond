@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 STOP = set("""about above after again against because before being below between could does doing during
 each every first from further have having into itself more most other ought same should some such than that
 their theirs them then there these they this those through under until very were what when where which while
-whom with would your remains remain retained retain approved tyler latest earlier exact value values
+whom with would your remains remain retained retain approved administrator latest earlier exact value values
 editor owned invent invented option options""".split())
 
 

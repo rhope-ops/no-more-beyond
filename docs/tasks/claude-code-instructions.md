@@ -1,21 +1,21 @@
 # Claude Code (cloud) lane: validation and delegated code work
 
-Kept here so Tyler and the claude.ai session can version it. Created 2026-11-03.
+Kept here so the Administrator and the claude.ai session can version it. Created 2026-11-03.
 
 ## Why this lane exists
-The claude.ai session (Cowork) is where Tyler talks design, reviews visuals, decides [OPEN] items and keeps the
+The claude.ai session (Cowork) is where the Administrator talks design, reviews visuals, decides [OPEN] items and keeps the
 claude.ai Project (its instructions: `docs/tasks/claude-project-instructions.md`; the old "NMB Context" doc moved to `docs/claude-context.md`). Execution-heavy work runs better here: the repo is checked out, the test stack is
 cached by the setup script, and each job is one focused session. Probe on 2026-11-03 confirmed this environment has
 `Artifact` (read/publish), `ArtifactData` (artifact databases) and `ArtifactComments`; it does **not** see the
 claude.ai Project or its docs. So the claude.ai session writes a brief; Claude Code executes it and reports in a PR.
 
 ## Environment
-- claude.ai/code, environment **NMB** (renamed from "NMB validation", Tyler 2026-11-10): setup script =
-  `tools/cloud-setup.sh` (paste the file). Network **Limited** with "Allow package managers" on and no extra domains (Tyler 2026-11-11; the UI replaced
+- claude.ai/code, environment **NMB** (renamed from "NMB validation", the Administrator 2026-11-10): setup script =
+  `tools/cloud-setup.sh` (paste the file). Network **Limited** with "Allow package managers" on and no extra domains (the Administrator 2026-11-11; the UI replaced
   "Trusted" with this; the default list has PyPI and the Ubuntu archives). No Playwright download hosts: Playwright 1.63.0 uses the image's preinstalled Chromium build 1243 in `/opt/pw-browsers`.
   Sessions in another environment get Playwright from the SessionStart hook `.claude/hooks/session-start.sh`.
 - Ubuntu 24.04, repo cloned per session. One browser job at a time (`--jobs 1` where a tool has it); headless and muted.
-- Headless is software rendering: use numbers for code-change comparisons only. Tyler's Shift+B / Shift+P are the
+- Headless is software rendering: use numbers for code-change comparisons only. The Administrator's Shift+B / Shift+P are the
   real-device check.
 
 ## What Claude Code does

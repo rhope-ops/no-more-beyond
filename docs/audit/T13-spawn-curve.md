@@ -3,7 +3,7 @@
 Branch `gpt/t13-spawn-curve`, from main `f05947c`. T12 is separately in draft
 PR #40; its runtime changes are not a dependency of this task.
 
-Authority: design.md §2 “Normal difficulty”, T13 and Tyler's Nov 4 answer:
+Authority: design.md §2 “Normal difficulty”, T13 and the Administrator's Nov 4 answer:
 “Cap early Torrent births at 27, keeping every group at 3–6” (T13 cap clarification).
 
 ## Behavior-preserving extraction
@@ -126,7 +126,7 @@ Queue reconciliation found T14 already REVIEW in open draft PR #48 on
 `gpt/t14-torrent-kiting` (head `ed7b35d`); copied its status, no runtime merged.
 No GPT TODO is ready: T19 needs T18 + approval; T23+ needs T21.
 Next ready rows: DESIGN T18; CLAUDE-ONLY T25 (T24 D13–D20 approved);
-TYLER T01 (T06 also ready).
+ADMINISTRATOR T01 (T06 also ready).
 No CC TODO is ready: T20 waits for T12/T13/T14 DONE.
 
 

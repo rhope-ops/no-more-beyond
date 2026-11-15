@@ -115,7 +115,7 @@
      "name": "RIPPLE SNAP",
      "stage": "w11-slc-1",
      "rationale": "Ring Ripple is the base. Each silhouette is a figure inside a ring. On release the figure snaps through them in 0.16 s, and every ring silhouette bursts into concentric rings that fade. The arrival is the Ring Ripple lead ring and ripples. Fold Shear gives the snap line and the front-loaded dash.",
-     "why_rank": "Closest to Tyler's base choice. It keeps the soft ring language of the arrival, adds the snap, and reads clearly in a swarm. Lowest build risk.",
+     "why_rank": "Closest to the Administrator's base choice. It keeps the soft ring language of the arrival, adds the snap, and reads clearly in a swarm. Lowest build risk.",
      "specs": {
       "charge_fire": "Hold to aim: Chrono 0.5% freezes the world. Silhouettes of the character, each inside a ring, fade in between origin and destination (3 at rank 1). A dashed 85 u ring and a breathing inner ring mark the destination. Dashed lines mark the narrow route. Release: a bright snap line crosses the whole route.",
       "travel": "The figure crosses the route in 0.16 s (fast start, soft end) with a bright afterimage streak. A ring at the origin collapses in 0.18 s. Each silhouette pops as the figure passes it.",
@@ -146,7 +146,7 @@
      "name": "WAKE BURST",
      "stage": "w11-slc-2",
      "rationale": "Ring Ripple is the base, and Fold Shear drives the travel. The figure dashes first. A creased ribbon wake then chases it and each silhouette bursts behind the dash, so the explosion catches up with the figure. The wave reaches the arrival ring as it opens.",
-     "why_rank": "Strongest answer to Tyler's critical point: the forward dash and the explosive movement catching up behind it. It reads less like Ring Ripple than version 1.",
+     "why_rank": "Strongest answer to the Administrator's critical point: the forward dash and the explosive movement catching up behind it. It reads less like Ring Ripple than version 1.",
      "specs": {
       "charge_fire": "Hold to aim: Chrono 0.5%. Creased silhouettes (a fold mark across the body) fade in along the route, and faint crease ticks mark the route. The dashed 85 u ring and breathing inner ring show the destination. Release: a thick snap line flashes along the route.",
       "travel": "The figure dashes in 0.14 s with a streak. A creased ribbon (two edges and crease lines) stretches between the dash head and an explosion wave 0.10 s behind it. The wave bursts each silhouette as it passes.",
@@ -177,7 +177,7 @@
      "name": "FRACTURE RIPPLE",
      "stage": "w11-slc-3",
      "rationale": "Ring Ripple is the base. Prism Shatter gives only the displacement read: facet silhouettes shatter flat on the ground (no flying shards), and on arrival each pushed enemy leaves a trail from old to new position under a facet crown. The push is the picture.",
-     "why_rank": "Best answer to the displacement read, the one thing Tyler wanted from Prism Shatter. Slightly busier and the least like Ring Ripple.",
+     "why_rank": "Best answer to the displacement read, the one thing the Administrator wanted from Prism Shatter. Slightly busier and the least like Ring Ripple.",
      "specs": {
       "charge_fire": "Hold to aim: Chrono 0.5%. Faceted silhouettes (a hex base plate and a split diamond) fade in along the route. A dashed 85 u ring, a breathing inner ring and a faint inner hex mark the destination. Dashed route edges show the damage path.",
       "travel": "The figure crosses in 0.16 s with a streak and a snap line. Facet silhouettes crack as it passes: six flat triangles open on the ground and fade.",

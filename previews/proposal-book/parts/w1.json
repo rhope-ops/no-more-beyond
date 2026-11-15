@@ -9,11 +9,11 @@
    "proposals": [
     {
      "rank": 1,
-     "tag": "TYLER PICK",
+     "tag": "ADMINISTRATOR PICK",
      "name": "NEEDLE RAIL",
      "stage": "w1-bmr-5",
-     "rationale": "Tyler's pick, refined. It starts with Slug Stream's firing look: a short bright slug on a thin streak that leaves the front of the player, outside the silhouette. Nothing sticks out behind the player. The afterimage is gone (it is saved for Postcognition). Each rank step then grows the needle until Mythic looks like Lance Etch.",
-     "why_rank": "Tyler chose this line. It keeps the clean slug start, and the rank path ends on the look Tyler imagined for max rank and Legendary.",
+     "rationale": "The Administrator's pick, refined. It starts with Slug Stream's firing look: a short bright slug on a thin streak that leaves the front of the player, outside the silhouette. Nothing sticks out behind the player. The afterimage is gone (it is saved for Postcognition). Each rank step then grows the needle until Mythic looks like Lance Etch.",
+     "why_rank": "The Administrator chose this line. It keeps the clean slug start, and the rank path ends on the look the Administrator imagined for max rank and Legendary.",
      "specs": {
       "charge_fire": "Rounds start 12 u in front of the player, outside the silhouette. Small muzzle stamp. No trail, ring or line behind the barrel.",
       "travel": "Rank 1: 16 u slug (2.4 px round cap), 70 u streak. Rank 10: 40 u needle, 160 u streak. Legendary: 90 u filament, 300 u streak. Mythic: 130 u lance filament, 420 u streak, the Lance Etch look.",
@@ -43,7 +43,7 @@
      "tag": "NEW",
      "name": "NEEDLE RAIL + POSTCOGNITION",
      "stage": "w1-bmr-6",
-     "rationale": "Postcognition (BMR Legendary card: a quantum-isolated BMR fires repeated rounds after 0.33 s, GAME.paths.postcognitionDelay = .33) on top of the refined Needle Rail. Tyler wrote \"precognition\"; the assumption here is that he means Postcognition, because that card replays shots (precognition is a draft-rarity card). The echo shows only at Legendary and Mythic, as the card is Legendary. Echoes use the Lance Etch afterimage look.",
+     "rationale": "Postcognition (BMR Legendary card: a quantum-isolated BMR fires repeated rounds after 0.33 s, GAME.paths.postcognitionDelay = .33) on top of the refined Needle Rail. The Administrator wrote \"precognition\"; the assumption here is that he means Postcognition, because that card replays shots (precognition is a draft-rarity card). The echo shows only at Legendary and Mythic, as the card is Legendary. Echoes use the Lance Etch afterimage look.",
      "why_rank": "Shows the saved Lance Etch afterimage doing its job: a replay that reads as a memory, not as a second weapon.",
      "specs": {
       "charge_fire": "Same as the refined Needle Rail. Each shot is recorded with its aim.",
@@ -74,7 +74,7 @@
      "tag": "NEW",
      "name": "SLUG STREAM + POSTCOGNITION",
      "stage": "w1-bmr-7",
-     "rationale": "Postcognition (BMR Legendary card: a quantum-isolated BMR fires repeated rounds after 0.33 s, GAME.paths.postcognitionDelay = .33) on top of Slug Stream. Tyler wrote \"precognition\"; the assumption here is that he means Postcognition, because that card replays shots (precognition is a draft-rarity card). The echo shows only at Legendary and Mythic, as the card is Legendary. Echoes use the Lance Etch afterimage look.",
+     "rationale": "Postcognition (BMR Legendary card: a quantum-isolated BMR fires repeated rounds after 0.33 s, GAME.paths.postcognitionDelay = .33) on top of Slug Stream. The Administrator wrote \"precognition\"; the assumption here is that he means Postcognition, because that card replays shots (precognition is a draft-rarity card). The echo shows only at Legendary and Mythic, as the card is Legendary. Echoes use the Lance Etch afterimage look.",
      "why_rank": "Shows the saved Lance Etch afterimage doing its job: a replay that reads as a memory, not as a second weapon.",
      "specs": {
       "charge_fire": "Same as Slug Stream. Each shot is recorded with its aim.",
@@ -203,7 +203,7 @@
    "name": "TICK RING (FROM CHEVRON RATCHET)",
    "stage": "w1-bmr-tick",
    "for": "OPEN EFFECT: CANDIDATE BOSS COOLDOWN OR DURATION INDICATOR",
-   "rationale": "A 12-tick ring around the character. It ticked once per shot on Chevron Ratchet. Tyler wants to keep it as an open effect. Here it fills tick by tick as a cooldown, then drains as a duration.",
+   "rationale": "A 12-tick ring around the character. It ticked once per shot on Chevron Ratchet. The Administrator wants to keep it as an open effect. Here it fills tick by tick as a cooldown, then drains as a duration.",
    "note": "[OPEN] Not assigned to any boss or weapon. Chevron Ratchet itself is removed from BMR.",
    "specs": {
     "look": "12 ticks on an iso ellipse, 1.4 px cyan. Lit ticks reach out 3 u further. The newest tick is omni white.",

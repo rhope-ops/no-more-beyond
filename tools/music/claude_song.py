@@ -87,7 +87,7 @@ def third_below(m, pcs):
 
 
 # ============================================================ Indivisible (boss score, r3: rebuilt from the ground up)
-# Tyler: "too much going on, clashing sounds; a war-like call to power; no counter-motifs". One theme only: a brass call
+# The Administrator: "too much going on, clashing sounds; a war-like call to power; no counter-motifs". One theme only: a brass call
 # built on the fifth (D-A-D), answered by nothing. Palette is small and shares one key: war drums, martial snare, a
 # galloping low-string ostinato, a brass section, a male chant, sub. 140 BPM, D minor with a Phrygian E-flat for menace.
 # s0 Approach (held while the Needle emerges; kept from r1/r2), then a 40-bar fight loop (68.6 s):
@@ -230,7 +230,7 @@ def indivisible():
                 S.place(b, S.brass_section(ch['root'] + 12, 0.35 * B, 800 + k, 3, 1.3) * 0.6, song.s(ch['beat'] + k))
         return T.finish(song, b, 2, lambda x: S.reverb(x, 0.25, 1.8, 5000))
 
-    def v_approach(_):  # kept from r1/r2 (Tyler: "Approach is amazing")
+    def v_approach(_):  # kept from r1/r2 (the Administrator: "Approach is amazing")
         b = song.buf(2)
         n = song.s(32)
         t = np.arange(n) / SR

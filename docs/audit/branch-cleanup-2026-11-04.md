@@ -27,14 +27,14 @@ Remote branches to delete: each is ancestors of origin/main (`git merge-base --i
 | gpt/legacy-cleanup | ff915f74eda8fe1728c0aa4e9f0341f121b0e19d | merged into main |
 | gpt/card-rows | 69f4b4c80ea8b400b6bdb022e6a6ce3c1589414f | 2 commits, both patch-equivalent to commits in main |
 
-**Status: not yet deleted.** Cloud sessions can push only to their own branch, so the delete must run on Tyler's machine (or GitHub → Branches → trash icon per row):
+**Status: not yet deleted.** Cloud sessions can push only to their own branch, so the delete must run on the Administrator's machine (or GitHub → Branches → trash icon per row):
 
 ```bash
 git push origin --delete art/tactical-neon backup/main-2026-10-30 backup/pre-rewrite-285fc5b cc/artillery-gpu cc/bench-zoom-copy cc/deploy-v53 cc/deploy-v54 cc/env-check gpt/0-cleanup gpt/7-frame-spikes gpt/art-followups gpt/audit gpt/card-faces gpt/combat-systems gpt/coverage gpt/design-decisions-2026-10-31 gpt/design-decisions-nov2 gpt/design-review-merge-prep gpt/design-review-nov1 gpt/isolated-hardening gpt/legacy-cleanup gpt/card-rows gpt/core-collapse-music
 ```
 
-Also in the command: `gpt/core-collapse-music` (Tyler, Nov 4: all GPT music is deleted, not archived).
+Also in the command: `gpt/core-collapse-music` (the Administrator, Nov 4: all GPT music is deleted, not archived).
 
 Kept: `main`; `gpt/design-decisions-nov3` (open draft PR #20); the active `claude/*` working branch.
 
-Best practice going forward: enable GitHub **Settings → General → Automatically delete head branches** (only Tyler can), so a branch disappears when its PR merges.
+Best practice going forward: enable GitHub **Settings → General → Automatically delete head branches** (only the Administrator can), so a branch disappears when its PR merges.

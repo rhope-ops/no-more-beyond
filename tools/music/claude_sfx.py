@@ -399,7 +399,7 @@ DEATHS = {f'death-{k}': (lambda k=k, a=a: death(160 + k, *a)) for k, a in enumer
     (0.9, 1.0, .6, .35), (0.8, 0.9, .4, .45), (0.6, 0.7, .3, .55), (0.85, 1.4, .7, .4)])}
 
 
-# ---------------------------------------------------------------- Nov 2 rework (Tyler's notes)
+# ---------------------------------------------------------------- Nov 2 rework (the Administrator's notes)
 def fm(dur, carrier, ratio, index, tau, idx_tau, f_drop=1.0):
     """Inharmonic FM burst: no stable pitch, so many overlapping copies never form a chord or drone."""
     n = _n(dur)
@@ -462,8 +462,8 @@ def s_nam_throw_v2():
     """'Fire in the hole': mortar tube thoomp, breech clank and a heavy projectile rushing off."""
     tube = S.sat(thump(0.7, 110, 45, 0.12) * 1.4 + S.lp(noise(0.7, 330), 600) * env_exp(0.7, 0.06) * 0.8, 2.0)
     clank = sum(S.bp(noise(0.25, 331 + k), f, 18) * env_exp(0.25, 0.05) for k, f in enumerate([1250, 1890, 2710])) * 0.8
-    rush = hiss(0.7, 1200, 300, 0.35, 334, 1.2) * np.linspace(0.6, 1, _n(0.7)) * 0.5
-    x = tube + rush
+    whoosh = hiss(0.7, 1200, 300, 0.35, 334, 1.2) * np.linspace(0.6, 1, _n(0.7)) * 0.5
+    x = tube + whoosh
     x[: len(clank)] += clank
     return fin(room(x, 0.2, 1.0, 5000))
 
@@ -504,20 +504,20 @@ def s_drn_sniper_v2():
 
 
 def s_chrono_in():
-    """Time slows toward infinity: a shimmering chord tape-stops toward silence, a reversed rush is sucked inward,
+    """Time slows toward infinity: a shimmering chord tape-stops toward silence, a reversed whoosh is sucked inward,
     and two heartbeats stretch apart."""
     n = _n(1.8)
     t = np.arange(n) / SR
     slow = np.exp(-t / 0.45)  # playback speed falling toward zero
     chord = sum(S.saw_osc(f * (0.08 + 0.92 * slow), k * .2) for k, f in enumerate([392.0, 587.3, 784.0, 1174.7])) / 4
     chord = S.lp(chord, 300 + 7000 * slow) * np.minimum(1, t / 0.01) * (0.3 + 0.7 * slow)
-    rush = hiss(1.8, 200, 6000, 1.8, 350, 2.0)[::-1].copy() * np.exp(-t / 0.3) * 0.8
+    whoosh = hiss(1.8, 200, 6000, 1.8, 350, 2.0)[::-1].copy() * np.exp(-t / 0.3) * 0.8
     hb = np.zeros(n, np.float32)
     for at, g in [(0.05, 1.0), (0.55, 0.8), (1.35, 0.55)]:
         b = thump(0.4, 70, 38, 0.1) * g
         i = _n(at)
         hb[i:i + len(b)] += b[: n - i]
-    x = chord * 0.8 + rush + hb * 0.9
+    x = chord * 0.8 + whoosh + hb * 0.9
     return fin(room(np.stack([x, np.roll(x, 300)]), 0.4, 3.0, 4000))
 
 
@@ -638,13 +638,13 @@ def s_hover_glint():
     return fin(room(x, 0.25, 0.6, 9000), 0.5)
 
 
-# ---------------------------------------------------------------- Nov 2 late (Tyler's Desk notes)
+# ---------------------------------------------------------------- Nov 2 late (the Administrator's Desk notes)
 def s_slc_blast_v2():
     """Displaced mass ejecting outward: a deep shove, then debris and air rushing away and widening."""
     n = _n(1.3)
     t = np.arange(n) / SR
     shove = S.sat(thump(1.3, 110, 28, 0.22) * 1.6, 2.2)
-    rush = S.lp(noise(1.3, 501), 6000 * np.exp(-t / 0.35) + 300) * np.minimum(1, t / 0.01) * np.exp(-t / 0.4) * 1.3
+    whoosh = S.lp(noise(1.3, 501), 6000 * np.exp(-t / 0.35) + 300) * np.minimum(1, t / 0.01) * np.exp(-t / 0.4) * 1.3
     rng = R(502)
     grit = np.zeros(n, np.float32)
     for k in range(70):
@@ -653,8 +653,8 @@ def s_slc_blast_v2():
             continue
         g = S.bp(noise(0.04, 510 + k), rng.uniform(800, 4000), 6) * env_exp(0.04, 0.008) * rng.uniform(.3, 1)
         grit[j:j + len(g)] += g
-    L = shove + rush + grit * 0.8
-    Rr = shove + np.roll(rush, 300) + np.roll(grit, 500) * 0.8
+    L = shove + whoosh + grit * 0.8
+    Rr = shove + np.roll(whoosh, 300) + np.roll(grit, 500) * 0.8
     return fin(room(np.stack([L, Rr]), 0.3, 1.6, 5000))
 
 

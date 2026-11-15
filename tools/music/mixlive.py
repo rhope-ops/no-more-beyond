@@ -7,7 +7,7 @@
 Taps the two buses where they reach the audio destination (the SFX limiter is a DynamicsCompressor; everything else
 is music) with AnalyserNodes, starts a real run, and averages RMS over the window. Uses the saved/default volume
 settings (music 0.8, effects 0.55) and GAME.sfx.trim. Nov 3 baseline after the -9 dB trim: music -23.5, BMR fire -25.6.
-Target set by Tyler: music slightly (~2 dB) over effects.
+Target set by the Administrator: music slightly (~2 dB) over effects.
 """
 import argparse, asyncio, json, math, socket, subprocess, sys, time
 from pathlib import Path

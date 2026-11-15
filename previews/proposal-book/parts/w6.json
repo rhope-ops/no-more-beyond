@@ -33,14 +33,14 @@
    "name": "VOLCANIC: CINDER CALDERA (ROUND 1)",
    "stage": "w6-volcanic",
    "rationale": "A cooled crust of raised ash plates breaks apart from the middle band outward. A cool grey lattice of seams, ring segments and conduits shows underneath. Cinder cones become vent machines. The caldera wall is the enclosing ring. Ember stays a dim brown thread inside crust cracks only, and fades out as the crust peels, so no red appears except for danger.",
-   "note": "Round 1. Tyler, Nov 8: fuse with the other round-1 terrain; see TERRAIN for the fused hex-network versions."
+   "note": "Round 1. The Administrator, Nov 8: fuse with the other round-1 terrain; see TERRAIN for the fused hex-network versions."
   },
   {
    "kind": "archived",
    "name": "LUNAR: IMPACT BASIN (ROUND 1)",
    "stage": "w6-lunar",
    "rationale": "Grey regolith sheets slip away in big hex slabs, as if the basin floor were shifting. Crater bowls turn out to be ring machines and the crater rim is the enclosing ring. This is the closest match to the approved Ashen Relic ground, so it is the lowest risk biome.",
-   "note": "Round 1. Tyler, Nov 8: fuse with the other round-1 terrain; see TERRAIN for the fused hex-network versions."
+   "note": "Round 1. The Administrator, Nov 8: fuse with the other round-1 terrain; see TERRAIN for the fused hex-network versions."
   }
  ]
 }

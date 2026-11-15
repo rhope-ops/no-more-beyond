@@ -1,6 +1,6 @@
 # Visual Tuner modules (weapon effects from the proposal book)
 
-Tyler, Nov 8: tune the proposal-book weapon picks in the Visual Tuner like the other items; keep the proposal book's look (dark ground, iso grid, book palette); leave the system modular for enemies and terrain later.
+The Administrator, Nov 8: tune the proposal-book weapon picks in the Visual Tuner like the other items; keep the proposal book's look (dark ground, iso grid, book palette); leave the system modular for enemies and terrain later.
 
 ## How a module works
 - One file per item: `previews/tuner/w-<weapon>.js`. `tools/build_tuner.py` adds every `w-*.js` after `c2-modules.js` and before `d-items.js`.

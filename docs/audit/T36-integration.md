@@ -1,6 +1,6 @@
 # T36 — interim integration and NMB testing build
 
-Authority: master-plan T36 and Tyler's Nov 6 request to integrate, then publish the existing NMB Site for testing. Branch: `gpt/interim`; starting reference: `a4dc716` (v56). Merge T12, T13, T14 in order, preserving T25b/c effects. No main push or history rewrite.
+Authority: master-plan T36 and the Administrator's Nov 6 request to integrate, then publish the existing NMB Site for testing. Branch: `gpt/interim`; starting reference: `a4dc716` (v56). Merge T12, T13, T14 in order, preserving T25b/c effects. No main push or history rewrite.
 
 ## T12 resolution
 
@@ -61,7 +61,7 @@ Both stress workloads PASS with 300 initial rifle casts and four enhanced NAM fi
 
 Three serial alternating reference/current pairs were collected for each scenario at 1280×720, 4,000 probes, quality 100%, WebGL2/SwiftShader. Every attempt and automatic retry is retained. BMR has **2/3 fully valid matched pairs**: sim 10.410 → 9.135 ms (−12.25%), draw 7.105 → 7.440 ms (+4.71%, within the repo’s 5% noise guidance). No causal CPU speedup is claimed. Pair 3's reference is invalid after retry (≥500 ms stall), so the entire pair is excluded from means.
 
-Mixed has **0/3 fully valid matched pairs**: candidate pairs 1/2 are invalid; reference pair 3 is invalid. Diagnostic sim observations are reference 15.16 / 14.13 / 14.18 ms and current 29.80 / 26.68 / 21.44 ms. These are unfavorable but cannot establish a matched regression percentage. T14's performance gate remains open; Tyler's native Shift+B/Shift+P is still needed. No quality, population, balance or validity thresholds were changed to force a result.
+Mixed has **0/3 fully valid matched pairs**: candidate pairs 1/2 are invalid; reference pair 3 is invalid. Diagnostic sim observations are reference 15.16 / 14.13 / 14.18 ms and current 29.80 / 26.68 / 21.44 ms. These are unfavorable but cannot establish a matched regression percentage. T14's performance gate remains open; the Administrator's native Shift+B/Shift+P is still needed. No quality, population, balance or validity thresholds were changed to force a result.
 
 The imported benchmark helper still averaged invalid samples. Fixed `tools/bench_pairs.py` to summarize only fully valid matched pairs and emit null timings when none qualify; `--report-only` recomputes completed reports without browsers. `python3 tests/perf/bench_pairs_summary.py` PASS: invalid counterpart excludes the entire pair, no valid pair yields null, all raw observations/attempts and the input remain unchanged. Original unfiltered output is retained as `T36/bench-pairs-unfiltered.json`; corrected `T36/bench-pairs.json` and `T36/performance-summary.json` are authoritative. This changes postprocessing only; no benchmark or gameplay measurement was rerun/altered.
 
@@ -75,4 +75,4 @@ Published successfully on 2026-11-06 to the existing Site as **Site version 42**
 
 Next ready prompts:
 - GPT: No More Beyond: read AGENTS.md, CLAUDE.md and docs/tasks/master-plan.md; work on gpt/interim and take T07. Preserve T36 and its open performance/device gates.
-- Tyler: Playtest the T36 NMB Site build, run Shift+B and capture Shift+P during lag; confirm D6–D10/D27 from the master plan. T01 branch cleanup is also ready; use its listed commands.
+- The Administrator: Playtest the T36 NMB Site build, run Shift+B and capture Shift+P during lag; confirm D6–D10/D27 from the master plan. T01 branch cleanup is also ready; use its listed commands.

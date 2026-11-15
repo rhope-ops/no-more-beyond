@@ -1,6 +1,6 @@
 # Deploy v53 (2026-11-03, Claude Code)
 
-Brief: `docs/tasks/archive/cc-deploy-v53.md`. Tyler gave the go in the session. Precondition from `cc-env-check` (PR #14):
+Brief: `docs/tasks/archive/cc-deploy-v53.md`. The Administrator gave the go in the session. Precondition from `cc-env-check` (PR #14):
 smoke PASS, `equiv --ref b02e42c` EQUIVALENT, both on main `6e6fae7` (`GAME.version` 53).
 
 ## Artifact
@@ -40,15 +40,15 @@ assets (203 files) were kept server-side (hash in the name = same bytes).
 | Read-back of 8 published files (catalog.js, terrain.js, system-music.js, menus.css, both music JSONs, samples.json, one new .opus) | sha256 identical to local |
 | Published file list | 299 paths = derived set exactly |
 | Mirror of the 299 published files served locally, headless Chromium (`BROWSER_ARGS`) | **0 console errors, 0 warnings, 0 4xx/failed of 198 requests**; start screen visible, `GAME.version` 53; first click loads the menu theme (7 of 9 files in 6 s); New Game → `state` = play; Perihelion 46 files + 49 SFX fetched |
-| Live claude.ai page, headless | **Not possible from this environment**: `claude.ai/api/frame/...` answers 403 without a signed-in session, and the proxy refuses the `*.frame.claudeusercontent.com` tunnel. Tyler's first load is the live check. |
+| Live claude.ai page, headless | **Not possible from this environment**: `claude.ai/api/frame/...` answers 403 without a signed-in session, and the proxy refuses the `*.frame.claudeusercontent.com` tunnel. The Administrator's first load is the live check. |
 
 ## Skipped / for the claude.ai session
-- Live-page console check (above). Ask Tyler to open the artifact with DevTools → Console once; expected empty.
+- Live-page console check (above). Ask the Administrator to open the artifact with DevTools → Console once; expected empty.
 - mixlive read +3.0 dB music-minus-effects (Nov 3 ref +2.0); not acted on (PR #14).
 
-## What v53 contains (for Tyler)
+## What v53 contains (for the Administrator)
 PR #13 Block 0 cleanup; card labels PWR/GEN/AUX + Acquisition; terrain flicker fix; Hierarch/NVN overlay stamps;
 Chrono vignette cache; bench mixed-4000 (Shift+5) + warm-up wait; start-screen music, smoother hover sound, SFX −9 dB
 trim; menu pass (`menus.css`).
 
-**Tyler next:** playtest, Shift+B (5 scenarios), Shift+P during any lag.
+**The Administrator next:** playtest, Shift+B (5 scenarios), Shift+P during any lag.

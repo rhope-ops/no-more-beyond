@@ -148,7 +148,7 @@ DRAFT_CHECK = """() => {
     } catch (err) { out.push('T25b check threw: ' + err.message); }
     meta.skills = saved; start(); drop = 0; }
   const near0 = (a, b) => Math.abs(a - b) < 1e-6;
-  // D24 NVN roots (Tyler, Nov 4): base forms free, enhanced forms replace them once the root is bought and always pay.
+  // D24 NVN roots (the Administrator, Nov 4): base forms free, enhanced forms replace them once the root is bought and always pay.
   { const saved = meta.skills, R = GAME.permanentNodes.roots, C = GAME.nevenite.costs, S = GAME.abilities.sweep;
     const foe = (x, y, extra) => { const e = makeEnemy(); configureProbe(e, 0, false); Object.assign(e, {x, y, emerge: 0, hp: 1e6, maxHp: 1e6, auraMask: 0, ringAuraMask: 0, ringImmune: '', captured: false, shieldHP: 0}, extra || {}); markGridDirty(e); rebuildEnemyGrid(); return e; };
     try {
@@ -173,7 +173,7 @@ DRAFT_CHECK = """() => {
     for (const e of row) e.hp = 0;
     } catch (err) { out.push('D24 check threw: ' + err.message); }
     meta.skills = saved; start(); drop = 0; }
-  // T54 SWP counter-missiles (design §6 SWP, D36; Tyler Nov 8): one connected patch, at least 3 sites land, no damage on a cancelled site.
+  // T54 SWP counter-missiles (design §6 SWP, D36; the Administrator Nov 8): one connected patch, at least 3 sites land, no damage on a cancelled site.
   { try { start(); drop = 0; p.loadoutChosen = true; acquireWeapon('SWP'); resetSwpCounters(); artilleryShells.length = 0; artilleryClock = 99;
     const C = GAME.abilities.sweep.counters, S = GAME.enemyCombat.artillery.hex, step = S * Math.sqrt(3), field = id => { const v = {id}; for (let q = -2; q <= 2; q++) for (let r = -2; r <= 2; r++) if (hexDist(q, r) <= 2) artilleryCell(v, p.x + S * 1.5 * q, p.y + S * Math.sqrt(3) * (r + q / 2), 1); return v; };
     const v = field(9001), n = artilleryShells.length, got = swpInterceptField(v), cut = artilleryShells.filter(c => c.cut >= 0);
@@ -308,7 +308,7 @@ def main():
         failures.append(f"{len(errors)} page error(s)")
     failures += ["draft: " + d for d in draft]
     print("drafting:", "ok" if not draft else draft)
-    # All caps, except numeric unit suffixes such as the DPS "1.52k" (Tyler, Nov 7; design.md §13 typography).
+    # All caps, except numeric unit suffixes such as the DPS "1.52k" (the Administrator, Nov 7; design.md §13 typography).
     lower = sorted({s for s in hud_text if re.sub(r"\d[\d.,]*[kmb]\b", "", s) != re.sub(r"\d[\d.,]*[kmb]\b", "", s).upper()})
     print("all-caps HUD:", "ok" if not lower else "lowercase in " + ", ".join(repr(s) for s in lower[:8]))
     if lower:

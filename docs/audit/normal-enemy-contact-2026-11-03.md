@@ -1,6 +1,6 @@
 # Ordinary enemy contact — source check, November 3, 2026
 
-Requested by Tyler in Q104. Exact current-main snapshot: ecfeecf79519992355b68fa101f00e060296fc72. Read-only source review; no gameplay changes, browser run or runtime smoke. Findings concern ordinary walking/contact, not deliberate SLC/OVR displacement, special boss constraints or deployment acceptance.
+Requested by the Administrator in Q104. Exact current-main snapshot: ecfeecf79519992355b68fa101f00e060296fc72. Read-only source review; no gameplay changes, browser run or runtime smoke. Findings concern ordinary walking/contact, not deliberate SLC/OVR displacement, special boss constraints or deployment acceptance.
 
 ## Finding
 

@@ -22,7 +22,7 @@ Q109 explicit answer: "smallest strike-area; minimum radius." Immediate LMB cast
 
 1. Documentation reconciliation/review: ensure older owner paragraphs, register summaries and engineering briefs use latest ledger. Historical evidence stays historical. This branch makes no implementation claims.
 2. Claude review/merge of PR #20 after branch-current smoke from a credentialed executable runner. Static checks cannot replace runtime smoke; PR stays draft until that gate passes.
-3. Claude design proposals for Tyler: redesigned Indivisible attack roster BEFORE encounter implementation (Q108), and specific mechanics for each biome (Q118). Proposed attacks/hazards are not yet approved.
+3. Claude design proposals for the Administrator: redesigned Indivisible attack roster BEFORE encounter implementation (Q108), and specific mechanics for each biome (Q118). Proposed attacks/hazards are not yet approved.
 4. Claude/Card Editor migration: recipes, path ranks, individual card/stat values and generated copy remain editor-owned; do not invent missing numbers.
 5. Separately scoped engineering blocks implement only approved mechanics with focused behavior tests/equivalence/performance checks as appropriate. Rampart solid collision needs its own tests; ordinary enemies are not implicitly redesigned.
 6. Balance/performance/playtest: economy costs, regeneration, armor/penetration coefficients, exact aura limits, warning/front/display timing, biome support/terrain budgets, real-device acceptance and boss deadline tier mapping. No unsupported FPS or balance claims.

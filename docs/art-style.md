@@ -37,11 +37,11 @@ Danger never relies on hue alone: every danger element also has a **white-hot co
 
 Ground vs. enemy separation is carried by value and edge, not hue: ground L\* 30, obsidian hull L\* 4 (contrast 2.1 : 1), plus a pale rim at L\* 85+ (contrast 7 : 1 against the ground). At wide zoom, where rims are under a pixel, the distant-glyph sprites bake a one-pixel bone or violet outline.
 
-**NVN stays the original HUD purple** (`#c8a6ff`, Tyler's call). It sits close to the ranged-enemy violet (`#a98bff`), so NVN pickups in the world must differ by shape and motion (streaks toward the player), not colour alone.
+**NVN stays the original HUD purple** (`#c8a6ff`, the Administrator's call). It sits close to the ranged-enemy violet (`#a98bff`), so NVN pickups in the world must differ by shape and motion (streaks toward the player), not colour alone.
 
 ## 3. Enemy and player language
 
-**Enemies: first-version design language (chosen by Tyler, October 30).** Symmetric diamond probes: obsidian two-tone facets, a crisp rim in the role colour, a centre seam. Sharpened on request: acute proportions, every blade attached to the body (no floating thorns, no antenna lines or loose rectangles), sensors as narrow red diamonds instead of dots, the Seer's lens ring replaced by a chevron visor.
+**Enemies: first-version design language (chosen by the Administrator, October 30).** Symmetric diamond probes: obsidian two-tone facets, a crisp rim in the role colour, a centre seam. Sharpened on request: acute proportions, every blade attached to the body (no floating thorns, no antenna lines or loose rectangles), sensors as narrow red diamonds instead of dots, the Seer's lens ring replaced by a chevron visor.
 
 | Channel | Tells you | Example |
 |---|---|---|
@@ -53,7 +53,7 @@ Rejected: the "lit metal, asymmetric" revision read as cute rather than menacing
 
 **Final production route (pending):** build the probes and the player as 3D models, bake them into direction sprite sheets at load (enemies) or draw the single player model live, so proportions, lighting and animation are real while runtime cost stays a sprite copy.
 
-**Player: placeholder Innate diamond** (the Innate rarity's pastel spectrum, white edges, gentle hover) until Tyler supplies a CC0 rigged 3D character. Requirements for the real one: correct proportions, a real walk cycle in the move direction, torso and rifle turning together toward the cursor (the rifle never rotates on its own). The current painted sheet has only 8 facings (45° aim steps) and no real walk cycle, so it does not meet this bar either.
+**Player: placeholder Innate diamond** (the Innate rarity's pastel spectrum, white edges, gentle hover) until the Administrator supplies a CC0 rigged 3D character. Requirements for the real one: correct proportions, a real walk cycle in the move direction, torso and rifle turning together toward the cursor (the rifle never rotates on its own). The current painted sheet has only 8 facings (45° aim steps) and no real walk cycle, so it does not meet this bar either.
 
 ## 4. Line language
 
@@ -82,7 +82,7 @@ Ground text never follows the aim. It appears only for one-off moments: a skill 
 
 ## 5a. HUD mapping (every current element)
 
-**Chosen: A, ground ring (Tyler, October 30).** The ring and all of its text lie in the ground plane. Text curves along the ring: on the far half letters stand outward, on the near half inward, so every label reads left to right. Layout in ground angles: VIT −100°…0° (right), SLC segments outside VIT's near end, OVR 25°…65° (south), NVN 90°…190° (left). `XXX NVN`, `XXX VIT` and `LVL XXX` sit inside their bars, slightly smaller, with fixed-width digits so the text never shifts as values change, curved along the ring; each weapon cost is the original HUD's half-triangle flag on the NVN bar's outer edge (vertical edge at the price, curved edge trailing toward empty; solid when affordable, faint otherwise) with its label (`SWP 25`) running radially outward; the shield is a cyan overlay on the VIT bar itself, and while it is up `XXX SHD` mirrors `XXX VIT` on the outside of the bar. SLC never moves, LVL/EXP −160°…−112° (far side). B, C and D remain in the preview for reference only.
+**Chosen: A, ground ring (the Administrator, October 30).** The ring and all of its text lie in the ground plane. Text curves along the ring: on the far half letters stand outward, on the near half inward, so every label reads left to right. Layout in ground angles: VIT −100°…0° (right), SLC segments outside VIT's near end, OVR 25°…65° (south), NVN 90°…190° (left). `XXX NVN`, `XXX VIT` and `LVL XXX` sit inside their bars, slightly smaller, with fixed-width digits so the text never shifts as values change, curved along the ring; each weapon cost is the original HUD's half-triangle flag on the NVN bar's outer edge (vertical edge at the price, curved edge trailing toward empty; solid when affordable, faint otherwise) with its label (`SWP 25`) running radially outward; the shield is a cyan overlay on the VIT bar itself, and while it is up `XXX SHD` mirrors `XXX VIT` on the outside of the bar. SLC never moves, LVL/EXP −160°…−112° (far side). B, C and D remain in the preview for reference only.
 
 | Current element | New treatment |
 |---|---|
@@ -138,7 +138,7 @@ Dark lunar basalt baked once into a 1,024-unit tile: two-hue regolith noise, fai
 
 ## 8b. Terrain candidates
 
-**Chosen: Ashen relic, without the squiggly lines (Tyler, October 30).** Fissures and ridge grooves are removed from it; the machine plates, conduits, ribs and survey arcs remain. The other two stay in the preview for reference only.
+**Chosen: Ashen relic, without the squiggly lines (the Administrator, October 30).** Fissures and ridge grooves are removed from it; the machine plates, conduits, ribs and survey arcs remain. The other two stay in the preview for reference only.
 
 
 All three share the dark basalt base, now with more variation: a very-low-frequency value field so large regions differ, fine grit, two-hue regolith, ridges, fissures, dust and craters. All are baked once and cost one pattern fill.
@@ -165,7 +165,7 @@ All three share the dark basalt base, now with more variation: a very-low-freque
 
 ## 9a. OVR effect proposals
 
-**Chosen: D · Time echo (Tyler, October 30)**, with the bubble collapsed to just outside the player's HUD ring (radius 66 world units vs. the HUD ring's 44, centred on the ring). A, B and C stay in the preview for reference only.
+**Chosen: D · Time echo (the Administrator, October 30)**, with the bubble collapsed to just outside the player's HUD ring (radius 66 world units vs. the HUD ring's 44, centred on the ring). A, B and C stay in the preview for reference only.
 
 
 All four are one WebGL pass over the world layer that only re-samples and re-grades the world image (no painted overlays), share the same engage shockwave and collapse implosion/release, and run only while OVR is visible.
@@ -177,7 +177,7 @@ All four are one WebGL pass over the world layer that only re-samples and re-gra
 | C · Stasis nova | The player becomes a light source: god rays tear outward through a deep-blue duotone world; engage inverts colours behind the shock front | ~17 |
 | D · Time echo | The world outside stutters into hue-split echoes collapsing toward the player, with pulsing chrono rings in the image | ~7 |
 
-Dilation applies to everything **outside** the bubble (Tyler, October 30): enemies, enemy shots, artillery timers and enemy animation outside it run at the dilated speed; anything inside the bubble, like the player, the player's shots and cooldowns, keeps real time. The preview tests each object against the bubble as drawn on screen.
+Dilation applies to everything **outside** the bubble (the Administrator, October 30): enemies, enemy shots, artillery timers and enemy animation outside it run at the dilated speed; anything inside the bubble, like the player, the player's shots and cooldowns, keeps real time. The preview tests each object against the bubble as drawn on screen.
 
 ## 10. Orbit rings behind models
 
@@ -185,7 +185,7 @@ Rings around ranked enemies, bosses and Spires are drawn in two halves: the far 
 
 ## 11. Synchronized artillery (preview demo; gameplay rule pending in design.md)
 
-Requested by Tyler: every artillery enemy fires on one shared beat; the more batteries, the denser the field of adjacent impact hexes. Every volley must leave a partial route to safety on foot and a longer gap reachable only with SLC.
+Requested by the Administrator: every artillery enemy fires on one shared beat; the more batteries, the denser the field of adjacent impact hexes. Every volley must leave a partial route to safety on foot and a longer gap reachable only with SLC.
 
 Preview implementation: one volley every 4.6 s (world clock) with a 1.5 s telegraph. The field is a flat-top hex grid (radius 19 world units) of up to `2 + ceil(batteries / 2)` rings (cap 8), each cell dangerous with probability `0.30 + 0.06 × batteries` (cap 0.97). The player's own cell is always dangerous. A three-cell walking route plus a pocket cell is carved from the player in a random direction; on the opposite side, a three-cell pocket sits seven cells out with every cell between dangerous, so only SLC reaches it in time. Threat lines run from each battery to the volley centre during the telegraph. At six or more batteries the barrage raises a critical alert.
 

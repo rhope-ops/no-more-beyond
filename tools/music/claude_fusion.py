@@ -1,12 +1,12 @@
 """Claude's Nov 8 batch: ten drum-and-bass x synthwave run tracks (two with a massed choir lead, one with a choir chant).
 
-Brief (Tyler, Nov 8): fast, frenetic, a hint of drum and bass (Pendulum, Matrix & Futurebound), still synthwave.
+Brief (the Administrator, Nov 8): fast, frenetic, a hint of drum and bass (Pendulum, Matrix & Futurebound), still synthwave.
 Inspirations for technique only: Hans Zimmer, Ilan Bluestone, Royksopp, Maduk, Dimension, Koven; the choir tracks take
 the technique of Masayoshi Soken's "Away" (rolling drums, organ, a massed choir that turns terror into triumph).
 No melody, progression or rhythm is taken from any reference or from Perihelion; tools/music/originality.py compares
 every theme with Perihelion's lines (see docs/music/claude-tracks.md).
 
-Lessons from Tyler's notes that shape every track here:
+Lessons from the Administrator's notes that shape every track here:
   - one theme per track and no counter-motifs (Indivisible r2 note); other layers are rhythm, harmony or texture;
   - each track has its own palette, key, progression and groove (Heliopause/Redshift "blend together");
   - combat energy, never mournful or airy (Kaleidoscope r2);
@@ -62,7 +62,7 @@ def reese(m, dur, v=1.0, seed=0, beat=0.35, tear=0.5):
 
 
 def round_bass(m, dur, style='analog', seed=0, beat=0.36):
-    """Warm low bass that sits under the mix (Nov 8, Tyler muted the old growl/reese/gallop basses in Penumbra and
+    """Warm low bass that sits under the mix (Nov 8, the Administrator muted the old growl/reese/gallop basses in Penumbra and
     Quasar): two close saws and a pulse, low-passed near 200-300 Hz with a soft pluck (analog) or a slow swell (deep).
     No fold, no comb, mild drive: it supports the kick and sub instead of competing with the chords. Mono."""
     n = int(round((dur + 0.03) * SR))
@@ -1182,8 +1182,8 @@ def ergosphere(**over):
         heavy='saw', lead_gain=-3, dom={'home': 44, 'cad': 44, 'lift': 47}), **over})
 
 
-# ============================================================ Nov 8, round 2 (Tyler's notes on the first drafts)
-# Tyler allowed Perihelion's working parts (a minor-third lift, the answer figure in the theme's gaps, the supersaw
+# ============================================================ Nov 8, round 2 (the Administrator's notes on the first drafts)
+# The Administrator allowed Perihelion's working parts (a minor-third lift, the answer figure in the theme's gaps, the supersaw
 # lead). Counter-lines follow the rules in docs/music/claude-tracks.md: an octave away, opposite rhythm and direction,
 # a different sound, quieter than the theme, never on top of another melody.
 
@@ -1225,7 +1225,7 @@ def magnetar():
 
 
 # ---------------------------------------------------------------- Roche Limit r3 (the whole song is Break -> Build -> drop)
-# Tyler (r2): Break and Build amazing, "a perfect buildup to an epic explosion"; the minor-third lift jarred into the
+# The Administrator (r2): Break and Build amazing, "a perfect buildup to an epic explosion"; the minor-third lift jarred into the
 # climax. r3 is that cycle twice: Break (unchanged: Cmaj7 Cmaj7 Am B, held high choir, brass pad, pluck sequence,
 # no drums), Build (the same chords and voices, snare roll), then two drop sections in E minor with the choir theme,
 # a dark-saw answer in its gaps, a braam, impact and crash on each drop. No lift, no key change. E minor, 175 BPM.
@@ -1271,7 +1271,7 @@ def roche_limit():
 
 
 # ---------------------------------------------------------------- Parallax r2 (darker; a second lead late)
-# Tyler: r1 sounded like a children's racing game. Now: Bbm Gb Ebm F (minor iv, a real V), a darker supersaw lead,
+# The Administrator: r1 sounded like a children's racing game. Now: Bbm Gb Ebm F (minor iv, a real V), a darker supersaw lead,
 # dark brass instead of the bright gate, a lower sequence, reese and growl bass. After 5:00 a second lead (a
 # distorted saw, an octave under) enters in the last two sections, moving against the theme. The lift is a minor
 # third up (C-sharp minor), as in Perihelion. 160 BPM breakbeat.
@@ -1314,7 +1314,7 @@ def parallax():
 
 
 # ---------------------------------------------------------------- Penumbra r2 (rebuilt: serious; call and response)
-# Tyler: more serious. F-sharp minor, natural (no bright Dorian fourth): F#m E D E, a darker Bm A D C# section,
+# The Administrator: more serious. F-sharp minor, natural (no bright Dorian fourth): F#m E D E, a darker Bm A D C# section,
 # C# at each cadence. A low vocoder voice makes the call in long notes; a dark FM bell answers in the gaps an octave
 # and more above (the answer leads the sections without the call). Slow dark 8th-note sequence, reese and growl.
 PN_HARM = {
@@ -1360,7 +1360,7 @@ def penumbra(**over):
 
 
 # ---------------------------------------------------------------- Barycenter r2 (darker build and lift)
-# Tyler: great up to the build; the build and lift were too light. Sections 1-5 are unchanged. The lift is now
+# The Administrator: great up to the build; the build and lift were too light. Sections 1-5 are unchanged. The lift is now
 # plain minor triads Bbm Fm Db C (no added sevenths or ninths), dark brass in place of the piano there, lower and
 # darker stabs, and the lift theme sits in the same register as the home theme (it was up to E-flat 6).
 BC_LIFT2 = [
@@ -1404,7 +1404,7 @@ def quasar_r2(**over):
 
 
 # ---------------------------------------------------------------- Penumbra r3 / Quasar r3: new bass only
-# Tyler: both were better with the bass muted. Only the bass layer changes (every other take renders to the same file).
+# The Administrator: both were better with the bass muted. Only the bass layer changes (every other take renders to the same file).
 def penumbra_r3():
     return penumbra(bass=[('analog', 0)], bass_gain=-8)
 

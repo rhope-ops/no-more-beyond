@@ -10,7 +10,7 @@ Usage:
   python3 tools/branches.py --test        # self-test of the session/stop-hook rules in temp repos; prints BRANCHES TEST PASS
 
 Branch states:
-  MERGED   no commits outside origin/main: safe to delete (Tyler deletes branches).
+  MERGED   no commits outside origin/main: safe to delete (the Administrator deletes branches).
   IN-MAIN  has commits outside main, but its changes are already in main (cherry-picked or redone): safe to delete.
   OPEN     has changes main does not have: merge it, or write in a status file why it waits.
 
@@ -20,8 +20,8 @@ status file or PR says that. The stop hook blocks a session's first stop when it
 main, so the agent either finishes (CLAUDE.md "Finish every session") or says in its close report why not; the second
 stop always passes (stop_hook_active). A pushed branch with an `AWAITING MERGE OK` status line does not block.
 A clean checkout (no uncommitted or untracked paths, no stash) whose HEAD is origin/main or an ancestor of it has no work to
-lose, so it does not block even when its branch has no remote copy (read-only session; Tyler, 2026-11-11, item 5A).
-The hook fails closed (Tyler, 2026-11-11, item 7A): when origin/main cannot be resolved, also after the one fetch of origin, or
+lose, so it does not block even when its branch has no remote copy (read-only session; the Administrator, 2026-11-11, item 5A).
+The hook fails closed (the Administrator, 2026-11-11, item 7A): when origin/main cannot be resolved, also after the one fetch of origin, or
 when the hook raises an unexpected error, it blocks with exit 2 and the reason on stderr (Claude Code lets a stop pass
 on any other non-zero exit). stop_hook_active still passes. --session reports the same cases as NOT DONE, exit 1.
 """
@@ -39,7 +39,7 @@ def git(*args, check=True):
 
 
 def fetch():
-    """One fetch of origin (12 s cap, leaves ~18 s of the 30 s Stop hook timeout for local checks; Tyler 2026-11-11, 8B). Return a short note on how it went."""
+    """One fetch of origin (12 s cap, leaves ~18 s of the 30 s Stop hook timeout for local checks; the Administrator 2026-11-11, 8B). Return a short note on how it went."""
     try:
         r = subprocess.run(['git', 'fetch', '-q', '--prune', 'origin'], capture_output=True, text=True, timeout=12)
     except subprocess.TimeoutExpired:
@@ -85,7 +85,7 @@ def branch_table():
 
 
 def held_line(branch):
-    """The `AWAITING MERGE OK: <branch> ...` line in docs/status/, if this branch waits for Tyler."""
+    """The `AWAITING MERGE OK: <branch> ...` line in docs/status/, if this branch waits for the Administrator."""
     import pathlib
     import re
     top = pathlib.Path(git('rev-parse', '--show-toplevel'))
@@ -107,7 +107,7 @@ def session_problems(allow_held=False):
     if dirty:
         probs.append(f'uncommitted changes in {len(dirty.splitlines())} path(s)')
     elif on_main() and not git('stash', 'list'):
-        return probs  # clean, no stash, every commit on origin/main: nothing to lose, pushed or not (Tyler, 2026-11-11)
+        return probs  # clean, no stash, every commit on origin/main: nothing to lose, pushed or not (the Administrator, 2026-11-11)
     branch = git('rev-parse', '--abbrev-ref', 'HEAD')
     up = git('rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}', check=False)
     if up:
@@ -125,7 +125,7 @@ def session_problems(allow_held=False):
     if not on_main():
         held = held_line(branch)
         if held and allow_held:
-            return probs  # pushed and waiting for Tyler's answer: allowed
+            return probs  # pushed and waiting for the Administrator's answer: allowed
         n = int(git('rev-list', '--count', 'origin/main..HEAD'))
         probs.append(f'{n} commit(s) on {branch} not on origin/main' + (f' (HELD: {held})' if held else ''))
     return probs
@@ -243,7 +243,7 @@ def stop_hook(hook, no_fetch):
         print(json.dumps({'decision': 'block', 'reason':
             'Work is not finished: ' + '; '.join(probs) + '. Follow CLAUDE.md "Finish every session": commit, '
             'push, run the checks, merge to main, update the artifacts the change feeds, update the status file. '
-            'If something must wait on Tyler, say what and why in the close report.'}))
+            'If something must wait on the Administrator, say what and why in the close report.'}))
     return 0
 
 

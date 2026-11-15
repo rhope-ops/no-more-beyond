@@ -1,4 +1,4 @@
-/* DAB · Collapsing Jaws (proposal book W4, Tyler pick). Visuals only: band 900 x 120, shields pass, Needles cut. */
+/* DAB · Collapsing Jaws (proposal book W4, the Administrator pick). Visuals only: band 900 x 120, shields pass, Needles cut. */
 (function () {
 'use strict';
 const T = PB.TOK, TAU = Math.PI * 2, E = PB.ease, frac = v => v - Math.floor(v);

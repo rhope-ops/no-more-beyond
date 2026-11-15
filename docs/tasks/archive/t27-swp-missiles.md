@@ -5,7 +5,7 @@ Queue claim ACTIVE. Deliver a PR after the required decisions and implementation
 
 ## Latest instruction / confirmed behavior
 
-Tyler: take T27, raise O-41/O-45 gaps without deciding them; cover O-41–44 in
+The Administrator: take T27, raise O-41/O-45 gaps without deciding them; cover O-41–44 in
 bulk first, then proceed. Latest explicit O-45 confirmation: spreading the
 fixed payload over a larger footprint thins its damage density. Concentrating
 it permits full overlapping damage. Resizing changes neither count nor cost.
@@ -37,7 +37,7 @@ architecture remains HELD; Claude owns T24–T26 and editor/card definitions.
 
 The O-41–44 answers below are approved. DSH, tutorial, aim presets and DRN are documentation/handoffs here; their implementations are not added to the SWP PR. SWP numerical approvals follow below; visual tuner defaults alone were not used as gameplay specifications.
 
-## Tyler's bulk answers — O-41–44
+## The Administrator's bulk answers — O-41–44
 
 Recorded verbatim selections: 1A; 2B with the qualification below; 3B with
 "upgrades expand them more"; 4A; 5B; 6A; 7B; 8A; 9A; 10A; 11A.
@@ -62,7 +62,7 @@ specified. Existing saves retain SLC; no guessed activation-node grant.
 
 ## T27 numerical and rollout approvals
 
-Tyler approved the proposed package with one replacement: **1 second**, rather
+The Administrator approved the proposed package with one replacement: **1 second**, rather
 than 1.75 seconds, from offscreen to impact (world simulation time).
 
 - 16 missiles; 60 base damage per missile; blast radius12 conventional /18 NVN.
@@ -78,7 +78,7 @@ node IDs remain intact. The old directional-preview hard constraint in CLAUDE.md
 and old orbital descriptions on main are superseded for T27 by these explicit
 instructions and the corrected PR27 ledger; Claude must update canonical copy.
 
-Q72 resolved by Tyler: use the existing visible bubble boundary and matching
+Q72 resolved by the Administrator: use the existing visible bubble boundary and matching
 hemispherical height. Descending contact replaces the ground impact and clips
 damage outside the OVR interior. No separate radius/height is introduced.
 
@@ -105,12 +105,12 @@ Tuner defaults provide cyan/white cores, trails, cached glow and expanding flash
 rings. The approved polygon/radius overlay replaces the tuner's circle and does
 not reveal individual impact samples. Visual foot90/flight.7/blast12 are recorded
 as presentation reference; actual footprint45–180, blast12 and return1 s come
-from Tyler's gameplay approval. T16 still owns missile-body art proposals.
+from the Administrator's gameplay approval. T16 still owns missile-body art proposals.
 
 Claude follow-up (no cross-lane files edited):
 - Update canonical design.md/CLAUDE.md and Card Editor acquisition copy to the
   approved controls, fixed payload and numeric baseline. Main's old directional
-  hard constraint and orbital card claims are superseded by Tyler's instructions.
+  hard constraint and orbital card claims are superseded by the Administrator's instructions.
 - T24/T25 provide the enhanced activation unlock; cost25, damage×2 and blast18
   remain approved but inactive here. No guessed node grant or save migration.
 - Author compatible missile upgrades, blast-growth values and replacements for
@@ -153,7 +153,7 @@ speedup. Reference sim itself spans7.73–9.27 ms; every sample is retained.
 Matrix source fingerprint is before the final cooldown-clock restoration; BMR
 never spends SWP readiness and has OVR off, so that correction does not change
 its workload. Active SWP profiling uses the final clock code. Headless GPU/FPS
-is not player-device evidence; Tyler's later Shift+B remains the device check.
+is not player-device evidence; the Administrator's later Shift+B remains the device check.
 
 Actual SWP stress/allocation profile:
 `python3 tools/drawprof.py swp-stress-4000 --canonical --allocations --cpu --json docs/audit/t27-swp-stress-profile.json`.

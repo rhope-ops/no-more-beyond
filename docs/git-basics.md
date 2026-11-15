@@ -1,6 +1,6 @@
 # Git basics for No More Beyond
 
-For Tyler. Agents do not need this page; their rules are in `AGENTS.md` "Git safety" and `CLAUDE.md`
+For the Administrator. Agents do not need this page; their rules are in `AGENTS.md` "Git safety" and `CLAUDE.md`
 "Finish every session". Adapted from a claude.ai chat (Nov 8); the NMB-specific notes replace that chat's
 general advice where they differ.
 

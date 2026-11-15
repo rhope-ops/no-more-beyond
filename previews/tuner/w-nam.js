@@ -1,4 +1,4 @@
-/* wfx-nam: NAM · Lens Collapse (proposal book W2 pick, Tyler Nov 8; base-rank inward pulse sped up). Defaults reproduce the book stage. */
+/* wfx-nam: NAM · Lens Collapse (proposal book W2 pick, the Administrator Nov 8; base-rank inward pulse sped up). Defaults reproduce the book stage. */
 (function(){
 const T=PB.TOK,TAU=Math.PI*2,cl=PB.clamp,lerp=PB.lerp,EO=PB.ease.out;
 const PHN=['RANK 1','RANK 10','LEGENDARY','MYTHIC'],PHS=6.5,DASH=[5,5],NODASH=[];

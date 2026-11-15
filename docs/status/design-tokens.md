@@ -1,4 +1,4 @@
-# Design tokens: HELD, Tyler picks one of two
+# Design tokens: HELD, the Administrator picks one of two
 Two independent runs of the same task. Merge one, then delete the other branch. Do not merge both.
 | | `claude/design-tokens` | `claude/gifted-ritchie-x91nu6` |
 |---|---|---|

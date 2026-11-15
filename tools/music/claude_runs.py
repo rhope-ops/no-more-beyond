@@ -1,7 +1,7 @@
 """Claude's run tracks after Perihelion (generic builder in claude_song.run_track) and the start-screen theme.
 
 All melodies, progressions and rhythms are original. Re-imaginings take only the concept and name from GPT's archived
-songs (new melodies, Tyler Nov 2). The Geometry Wars-inspired track borrows techniques only (pedal-point bass under moving
+songs (new melodies, the Administrator Nov 2). The Geometry Wars-inspired track borrows techniques only (pedal-point bass under moving
 chords, fast arpeggiated square leads, deep breakdowns), pulled darker; it is checked against that reference too.
 """
 import numpy as np
@@ -37,7 +37,7 @@ def cc_hook(kind, c, version):
 
 
 def cc_answer(kind, c, version, hooked):
-    """r3 (Tyler: Core Collapse is much better with the r2 answer muted). r2 was a four-note chromatic slide in the
+    """r3 (the Administrator: Core Collapse is much better with the r2 answer muted). r2 was a four-note chromatic slide in the
     hook's own register on a metallic FM pluck. Now: a falling chord tone figure (gravity) below the hook, landing on
     a held note; a low round pluck. 'rise' claws back up. Hook sections: only in the gaps of cells 1 and 3."""
     if hooked and c not in (0, 2):
@@ -115,7 +115,7 @@ def ovr_layer(song, roots):
 
 
 # ---------------------------------------------------------------- Kaleidoscope (r4: fractal light through a prism)
-# Tyler (r3): the bones are good, above all the second half of Burn and the first seconds of Voices; the radio voices,
+# The Administrator (r3): the bones are good, above all the second half of Burn and the first seconds of Voices; the radio voices,
 # debris, sonar and random noises ruined it. r4 keeps the bones (150 BPM, E-flat minor, driven 16th cellos, the cello
 # theme, close strings, the B-flat pedal re-entry "Burn" with its roar) and drops the voices, debris, sonar and radio
 # clicks. New concept: white light split by a prism. One glass tone at each chord fans out into the chord's notes
@@ -479,7 +479,7 @@ def tidal_lock():
             for half in (0, 1):
                 start = sec * 32 + half * 16 - 12
                 big = kind in ('surge', 'wave')
-                # r3 (Tyler: slightly less like a real wave): less noise wash, a tonal resonant sweep and a filter-sweep
+                # r3 (the Administrator: slightly less like a real wave): less noise wash, a tonal resonant sweep and a filter-sweep
                 # chord inside it, and a darker, quieter crash on the break.
                 n = song.s(14)
                 sw = S.swell(14 * B, 70 + sec * 2 + half, 12 / 14, 150, 9000 if big else 5000)
@@ -602,7 +602,7 @@ def null_grid():
 # 84 BPM, 24 bars = 68.6 s. Not dynamic: three layers that simply loop. E with a raised fourth (Lydian wonder) that
 # turns to a flat sixth (dread): what waits out there is beautiful and not on our side. The "beyond" motif reaches up a
 # fifth and a major seventh and never resolves; a slow signal pulse ticks underneath like a distant beacon.
-# r2 (Tyler: darker, a hint of vague threats waiting; softer stars): E minor with a flat-five shadow, a Cm7 turn and an
+# r2 (the Administrator: darker, a hint of vague threats waiting; softer stars): E minor with a flat-five shadow, a Cm7 turn and an
 # unresolved minor-major seventh; a low swell every 8 bars; the motif reaches a ninth and falls back onto a dissonance.
 NMB_PROG = [(40, [64, 67, 71, 78]), (40, [64, 67, 70, 74]), (36, [60, 64, 67, 71]), (36, [60, 63, 67, 70]),
             (45, [57, 60, 64, 71]), (47, [59, 62, 65, 69]), (40, [64, 66, 71, 76]), (40, [64, 67, 71, 75])]

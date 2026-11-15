@@ -3244,7 +3244,7 @@
   {
    "q": "All fail-result damage values are placeholders. Who sets them?",
    "options": [
-    "Tyler sets them after the roster is approved",
+    "The Administrator sets them after the roster is approved",
     "Use the existing Breaker/Crown/Weaver values as a base",
     "Tune from a playtest once the moves are built"
    ]
@@ -3255,19 +3255,19 @@
    "kind": "archived",
    "name": "INDIVISIBLE I CONSUMPTION (NOT USED: O-54, NOV 8)",
    "stage": "w10-consume-1",
-   "note": "Tyler, Nov 8: the Indivisible does not consume enemies on spawn; the player must kill them. Kept for comparison only."
+   "note": "The Administrator, Nov 8: the Indivisible does not consume enemies on spawn; the player must kill them. Kept for comparison only."
   },
   {
    "kind": "archived",
    "name": "INDIVISIBLE II CONSUMPTION (NOT USED: O-54, NOV 8)",
    "stage": "w10-consume-2",
-   "note": "Tyler, Nov 8: the Indivisible does not consume enemies on spawn; the player must kill them. Kept for comparison only."
+   "note": "The Administrator, Nov 8: the Indivisible does not consume enemies on spawn; the player must kill them. Kept for comparison only."
   },
   {
    "kind": "archived",
    "name": "INDIVISIBLE III CONSUMPTION (NOT USED: O-54, NOV 8)",
    "stage": "w10-consume-3",
-   "note": "Tyler, Nov 8: the Indivisible does not consume enemies on spawn; the player must kill them. Kept for comparison only."
+   "note": "The Administrator, Nov 8: the Indivisible does not consume enemies on spawn; the player must kill them. Kept for comparison only."
   }
  ]
 }

@@ -12,7 +12,7 @@
      "name": "Time Echo Dome \u00b7 Loom Perimeter",
      "stage": "w4-ovr-4",
      "rationale": "Time Echo Dome with the old noisy echo rings and ticks removed. The perimeter is a loom: tight strands that cross and pinch at 18 nodes, so the edge reads as one living, layered band. Fire comes from motion and layering; the hue stays ice blue.",
-     "why_rank": "Tyler asked for a fiery, tightly layered edge. Strands that cross at nodes give that without the old scatter, and the shape stays a dome.",
+     "why_rank": "The Administrator asked for a fiery, tightly layered edge. Strands that cross at nodes give that without the old scatter, and the shape stays a dome.",
      "specs": {
       "charge_fire": "Activation: no wind-up. A white pulse leaves the player and the edge ring grows from zero to full radius in 0.35 s. Cost is paid once; no continuous effect.",
       "travel": "Hold: 3 to 8 ice-blue strands (offset 1.7 units apart) travel around the perimeter, cross at 18 nodes and wave out of phase. From rank 10 a cyan counter-strand set runs the other way. Ghost echoes of near-edge enemies and the faint outside grade stay from the base.",
@@ -198,7 +198,7 @@
       "color": "inverted dark core, omni rim",
       "audio": "low implosion, rising hiss, closing thud"
      },
-     "tag": "TYLER PICK"
+     "tag": "ADMINISTRATOR PICK"
     },
     {
      "rank": 2,

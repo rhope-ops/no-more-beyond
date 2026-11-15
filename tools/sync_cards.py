@@ -21,7 +21,7 @@ named <card-id>.json) it writes ArtifactData batch files, each a JSON list of up
 <export-dir> and <versions-dir> are ArtifactData reads saved with out_dir (`cards/<id>.json` and
 `cards/<id>/versions/<n>.json`). out_dir files carry no document version: pass each edited card's current
 version (shown in the ArtifactData read result, e.g. "BMR_force ... version 7") as --pin BMR_force=7; the
-set is pinned to it so a concurrent edit by Tyler makes the batch fail instead of being overwritten.
+set is pinned to it so a concurrent edit by the Administrator makes the batch fail instead of being overwritten.
 Version documents match the editor's own: {n, card, note, savedAt}. Pass each batch file's list as `writes`
 in one ArtifactData "batch" call. Nothing is written to the editor by this script.
 
@@ -157,7 +157,7 @@ def find(folder, *names):
 
 def writeback(export_dir, edited_dir, versions_dir, note, out, pins):
     if not note.startswith("Sync:"):
-        sys.exit('--note must start with "Sync:" (the editor History shows it to Tyler)')
+        sys.exit('--note must start with "Sync:" (the editor History shows it to the Administrator)')
     now = datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
     groups, summary = [], []
     for f in sorted(Path(edited_dir).glob("*.json")):

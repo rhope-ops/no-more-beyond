@@ -54,12 +54,12 @@
      }
     },
     {
-     "tag": "TYLER PICK",
+     "tag": "ADMINISTRATOR PICK",
      "rank": 1,
      "name": "Loom Threads",
      "stage": "w3-drn-2",
-     "rationale": "Tyler's pick, round 2. The links are Ribbon Veil's curtain (rising veil with waving top edge and sliding streaks), and inside the perimeter a counter-rotating inner polygon with spokes turns from the Dashed Perimeter interior. The old thread and stitch interlink moves to OVR.",
-     "why_rank": "Tyler's pick: the veil gives the strongest link read and the turning interior gives the perimeter depth.",
+     "rationale": "The Administrator's pick, round 2. The links are Ribbon Veil's curtain (rising veil with waving top edge and sliding streaks), and inside the perimeter a counter-rotating inner polygon with spokes turns from the Dashed Perimeter interior. The old thread and stitch interlink moves to OVR.",
+     "why_rank": "The Administrator's pick: the veil gives the strongest link read and the turning interior gives the perimeter depth.",
      "specs": {
       "charge_fire": "Deploy: the curtain unfurls from the ground as the drones reach radius 150, and the inner polygon turns up with it. Sniper (2.52 s pace, always cyan): a drone pre-glows 0.3 s, then one thin tracer.",
       "travel": "Streaks slide along each link; the inner polygon counter-rotates at about 0.7 of the perimeter spin. No projectile travel.",
@@ -185,7 +185,7 @@
      }
     },
     {
-     "tag": "TYLER PICK",
+     "tag": "ADMINISTRATOR PICK",
      "rank": 1,
      "name": "Fracture Chain",
      "stage": "w3-clr-2",
@@ -238,7 +238,7 @@
       "swarm_2000": "Petal outlines read as one fan; fills stay under 0.5 alpha.",
       "est_ms": 2.3
      },
-     "risks": "Floral shape clashes with the cerebral machine theme. Tyler call.",
+     "risks": "Floral shape clashes with the cerebral machine theme. The Administrator call.",
      "matrix": {
       "shape": "petal",
       "verb": "unfurl",

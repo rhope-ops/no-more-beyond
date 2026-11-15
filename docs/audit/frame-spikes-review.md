@@ -19,7 +19,7 @@ Review needs outside the edited lane: cache/hint run-start visible-size readback
 
 Evidence and all pair/range details: [audit](https://github.com/rhope-ops/no-more-beyond/blob/gpt/7-frame-spikes/docs/audit/frame-spikes.md), [performance](https://github.com/rhope-ops/no-more-beyond/blob/gpt/7-frame-spikes/docs/audit/frame-spikes-performance.md), [canonical observations](https://github.com/rhope-ops/no-more-beyond/blob/gpt/7-frame-spikes/docs/audit/frame-spikes-final-bench.json), [fixed-step observations](https://github.com/rhope-ops/no-more-beyond/blob/gpt/7-frame-spikes/docs/audit/frame-spikes-fixed-sim.json).
 
-Reusable diagnostics follow main's new Tools-first rule: tools/bench_pairs.py, tools/simprof.py and canonical allocation/readback flags on tools/drawprof.py; registered in AGENTS.md. Environment recorded by the observations: Python 3.12, Playwright 1.62, Chromium 154 + SwiftShader. Headless results are code diagnostics, not Tyler's device FPS. Tyler's Shift+B/Shift+P on this branch/build remains the hardware check. Block 1 continues on a separate dependent branch; no merge or deployment requested here.
+Reusable diagnostics follow main's new Tools-first rule: tools/bench_pairs.py, tools/simprof.py and canonical allocation/readback flags on tools/drawprof.py; registered in AGENTS.md. Environment recorded by the observations: Python 3.12, Playwright 1.62, Chromium 154 + SwiftShader. Headless results are code diagnostics, not the Administrator's device FPS. The Administrator's Shift+B/Shift+P on this branch/build remains the hardware check. Block 1 continues on a separate dependent branch; no merge or deployment requested here.
 
 ## Main integration after the recorded matrix
 

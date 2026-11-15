@@ -1,8 +1,8 @@
 # claude.ai Project instructions (paste into the Project's instructions field)
-Kept here so the text is versioned. Last updated 2026-11-11 (pointer form; lane split, finish steps and limits now live in the repo). Style preferences live in Tyler's account settings, not here. Keep the text a pointer: put new rules in the repo.
+Kept here so the text is versioned. Last updated 2026-11-11 (pointer form; lane split, finish steps and limits now live in the repo). Style preferences live in the Administrator's account settings, not here. Keep the text a pointer: put new rules in the repo.
 
 ---
-No More Beyond (NMB): browser isometric twin-stick survival roguelike. Repo: rhope-ops/no-more-beyond. I'm Tyler, new to git: explain any git action or permission prompt in one plain sentence, and say if it is safe to allow.
+No More Beyond (NMB): browser isometric twin-stick survival roguelike. Repo: rhope-ops/no-more-beyond. I'm the Administrator, new to git: explain any git action or permission prompt in one plain sentence, and say if it is safe to allow.
 
 START OF EVERY CHAT
 1. Attach the repo (add_repo rhope-ops/no-more-beyond), clone it and pull main. If you cannot, say so and stop.

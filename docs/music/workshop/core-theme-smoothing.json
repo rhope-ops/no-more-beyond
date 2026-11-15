@@ -1378,5 +1378,5 @@
       "verification": "Final file fully decoded; exact source PCM, frames/channels and SHA-256 verified"
     }
   ],
-  "acceptance": "Envelope continuity and playback verification; listening acceptance remains Tyler's."
+  "acceptance": "Envelope continuity and playback verification; listening acceptance remains the Administrator's."
 }

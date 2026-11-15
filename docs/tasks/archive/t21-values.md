@@ -1,6 +1,6 @@
-# T21: numbers the next build rows need (Claude, Nov 7; for Tyler)
+# T21: numbers the next build rows need (Claude, Nov 7; for the Administrator)
 
-Each row below is an [APPROVED] mechanic whose number is not in `docs/design.md`. The worker builds the **default** as `// PROVISIONAL D3x` in `GAME`, so play can test it; Tyler picks or edits. Card per-rank values stay in the Card Editor (T22). Only one value per line; ratios are against the current base value.
+Each row below is an [APPROVED] mechanic whose number is not in `docs/design.md`. The worker builds the **default** as `// PROVISIONAL D3x` in `GAME`, so play can test it; the Administrator picks or edits. Card per-rank values stay in the Card Editor (T22). Only one value per line; ratios are against the current base value.
 
 | ID | Row | Number | Default | Alternative | Trade-off |
 |---|---|---|---|---|---|
@@ -12,7 +12,7 @@ Each row below is an [APPROVED] mechanic whose number is not in `docs/design.md`
 | D34b | T42 CLR | Shield damage reduction vs CLR | 0% ordinary, 20% elite, +5% per aggression tier above 0 | 0% everywhere until cards add it | design asks for a reduction that grows with elite status and aggression; 0% is the simplest test |
 | D35 | T43 BMR | Tight fan width | fixed at today's cap (`maxSpread` 0.5 rad); extra rounds overlap inside it | 0.3 rad | 0.5 keeps today's coverage; 0.3 is tighter, the milestone then matters more |
 | D36a | T44 SWP | Counter-missile pool (base, when the card is owned) | 4 counters, shared recovery 8 s | 6 counters, 12 s | design: incoming artillery always exceeds counters, so the pool must stay below the smallest barrage |
-| D36b | T44 SWP | Amber / bright green stage times | 0.2 s / 0.2 s, then faint green to impact | 0.1 s / 0.2 s | Tyler's Nov 2 figures; shorter amber gives the escape decision earlier |
+| D36b | T44 SWP | Amber / bright green stage times | 0.2 s / 0.2 s, then faint green to impact | 0.1 s / 0.2 s | the Administrator's Nov 2 figures; shorter amber gives the escape decision earlier |
 | D37 | T45 controls | Movement speed while charging CLR | 60% of normal | 100% | design: "upgrade-modified movement penalty"; 60% leaves room for upgrades |
 | D38 | T46 OVR | Displacement around Needles | push units 1.2× the Needle radius out of the bubble path | stop the bubble at Needles | push keeps the bubble round |
 | D39a | T47 enemies | External NVN reserve by spawn aggression tier (0–6) | 0, 2, 4, 6, 8, 10, 12 NVN | 0, 1, 2, 4, 6, 9, 12 | linear is easy to read; the curve keeps early tiers lean |

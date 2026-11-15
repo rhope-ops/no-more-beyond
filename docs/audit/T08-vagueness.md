@@ -28,17 +28,17 @@ listed rather than treating a whole paragraph as settled by one existing number.
 
 | Gap | Source / blocks | Parameters still needed | Owner / validation |
 |---|---|---|---|
-| G01 | §1 pillars; A002–003 | Which hardware/display/resolution defines the 60 FPS acceptance floor; scale is an ambition, not a mandatory 20–45k population | TYLER + CC; T06/device profile, O-01/O-25 |
+| G01 | §1 pillars; A002–003 | Which hardware/display/resolution defines the 60 FPS acceptance floor; scale is an ambition, not a mandatory 20–45k population | ADMINISTRATOR + CC; T06/device profile, O-01/O-25 |
 | G02 | §2 opening; A004–008 | Individual shot durations inside ~20 s target; capsule exit/free-control timing; movement threshold; needle position/range bounds; probe investigation motion | DESIGN/CC; O-30 storyboard and input timing |
 | G03 | §2 opening; A005–008 | Triangulation timing, whether it has physical collision/damage, sensor-needle submergence; authored Shiver count, release cadence and transition | DESIGN/CC; O-30, no general-roster substitute |
 | G04 | §2 returning/discovery; A009–012 | Durable discovery/retry checkpoint; reveal/pan/return durations, pause/restart sequencing and automatic collection edge cases; later-run start fuel | DESIGN/CC; O-42 persistence/retry contracts |
 | G05 | §2 guidance; A012 | Exact inactivity timer start within approved 3–5 s guidance range; arrow motion/readability | DESIGN/CC; O-30 user guidance |
 | G06 | §2 title/feed; A013–023 | Title fade/pan placement/timing/type treatment; diagnostic scroll rate and font size; sensor baselines/anomalies/copy; initial fictional year >2200; mission autosave cadence; precise skip cut point | DESIGN/CC; O-30/O-31 visual/record tests. Existing wording/date format/iteration semantics are settled |
-| G07 | §2 progression + O-02/O-33 | Normal early spawn and health/EXP curve; operational definition of competent/average/weak builds and survival probability; camera population/time/DPS stages | DESIGN/TYLER; 30 s report + human trials, LVL 2–4 at minute one / LVL 60 at 15:00 remain targets, not measured competence |
-| G08 | §3 Chrono; A024–030 | Fixed difficulty aim-slowdown preset values; future controller mappings and simultaneous-input edge behavior after keyboard/mouse stable | DESIGN/TYLER; O-43. Baseline 0.5%, aggression independence and CLR sequence settled |
+| G07 | §2 progression + O-02/O-33 | Normal early spawn and health/EXP curve; operational definition of competent/average/weak builds and survival probability; camera population/time/DPS stages | DESIGN/ADMINISTRATOR; 30 s report + human trials, LVL 2–4 at minute one / LVL 60 at 15:00 remain targets, not measured competence |
+| G08 | §3 Chrono; A024–030 | Fixed difficulty aim-slowdown preset values; future controller mappings and simultaneous-input edge behavior after keyboard/mouse stable | DESIGN/ADMINISTRATOR; O-43. Baseline 0.5%, aggression independence and CLR sequence settled |
 | G09 | §4 fuel; A031–035 | Lower ordinary drop probability, elite/boss/external scale handling, starting-reserve upgrade values, discovery exception; capacity/reduction limits where editor-owned | DESIGN + editor; O-04/O-42. D1 fixes ordinary base 0.5; costs unchanged; do not reopen D1 |
 | G10 | §4 recovery; A034–035; §8 A092 | Passive generation rate and active rate/value gains, card/node eligibility and stacking | CC/editor; O-05, collection/generation ledgers |
-| G11 | §4/§5 activation; A031/A036; §9 A093 | Base versus NVN-enabled numbers/elite efficiency, first-node cost/prerequisites, migration/reset and first-run guarantee architecture | DESIGN/CC + TYLER; O-41/O-15, **HOLD** on guarantee/architecture until explicit successor decision; T24–T26 owns new tree |
+| G11 | §4/§5 activation; A031/A036; §9 A093 | Base versus NVN-enabled numbers/elite efficiency, first-node cost/prerequisites, migration/reset and first-run guarantee architecture | DESIGN/CC + ADMINISTRATOR; O-41/O-15, **HOLD** on guarantee/architecture until explicit successor decision; T24–T26 owns new tree |
 | G12 | §5 paths; A037–040; §8 A089–092 | Post-cap eligible single stats, values/offer weights and offset application/weights above authored minimum | CC/editor; O-07/O-47. Rank cap 10 and return to ordinary spectrum are settled |
 | G13 | §5 Mythic/Omniversal; A041–046/A088 | Specific Legendary pairs, transformations, card-specific prerequisite ranks, Omniversal recipes/effects and offer weights | CC/editor; O-08/O-29/O-46/T22; no generic max-rank requirement |
 | G14 | §6 BMR; A049 | NVN passive damage/percent-of-armor penetration, fan geometry per upgrade; reviewed base balance | CC/editor + DESIGN; O-12/O-41. Percent versus percentage points already resolved |
@@ -69,11 +69,11 @@ listed rather than treating a whole paragraph as settled by one existing number.
 | G39 | §11 Hierarch fuel; A115–116 | Link/partner allocation amount and capacity scaling from reserve/elite/aggression, NAM link drain, random CLR allocation loss coefficient/sampling and lowest-allocation tie-break; stat weakening curves | DESIGN/CC; O-37/O-49. Brain reduction table 0/30/60/90%, physical interception, ordinary death berserk and +100% movement are retained constraints |
 | G40 | §11 response; A118–119 | Time-normalized DPS/kills expectations, rise/fall/smoothing, spawn/reward/event multipliers, learning probabilities, family tactics/coordination transitions and committed attack durations | DESIGN/CC; O-33/O-38; model-check fixed behavior probabilities at intelligence 0 too |
 | G41 | §11 auras; A120–122 | Link-charge duration, source cap, equal-rank potency comparison/ties, stable suppression/reevaluation, increased counts and Interdict higher-difficulty tiers | DESIGN/CC; O-18. Baseline 1/2/3, elite-rank-first ordering and player-reaching locality settled |
-| G42 | §11 bosses; A123–126 | Ordinary weights/encounter details; Indivisible new attack proposal, shield/auras, intelligence tier/reference table, contraction severity/curve | DESIGN/CC + TYLER; O-03/O-19/Q108. Ordinary schedule and 180−10D−10I / 60 s provisional deadline plus 0.01 s win/lose rule already specified |
+| G42 | §11 bosses; A123–126 | Ordinary weights/encounter details; Indivisible new attack proposal, shield/auras, intelligence tier/reference table, contraction severity/curve | DESIGN/CC + ADMINISTRATOR; O-03/O-19/Q108. Ordinary schedule and 180−10D−10I / 60 s provisional deadline plus 0.01 s win/lose rule already specified |
 | G43 | §12; A127 | Positive paid-cost floor/rounding after multiplicative Surge discount; temporary SURGE: EXP duration; sparse pickup drop probability/gap/lifetime and refresh behavior | DESIGN + editor/CC; O-20. Discount −50%, additive +100% EXP at collection and retained Surge 6 s are settled |
 | G44 | §13 HUD/alerts; A128–131 | Queue bounds, allowed non-swarm summary suffix/copy, simultaneous-swarm qualification, paired shared lifetime and exact critical style; hidden-bar anchor/compass/reveal; real-device HUD geometry acceptance | CC + DESIGN; O-22/O-35/O-42. No new barrage text; occurrence order/two rows/third replaces oldest and ready=affordable+cooled are settled |
 | G45 | §14 audio; A133 | Score structure/stem intensity/transition curves and emergence passage; boss escalation that develops in 60–90 s; native loudness acceptance | CC; O-23/T10. Boss approach time 890 s is already chosen and now implemented; no GPT music decisions |
-| G46 | §15; A134 | Exact simplification thresholds/budgets for new effects and device acceptance matrix; reconcile cosmetic→resolution→new-birth fallback with current controller | CC + TYLER; O-25/T06. Explicitly disclosed safety budgets stay finite; no silent gameplay-output cap |
+| G46 | §15; A134 | Exact simplification thresholds/budgets for new effects and device acceptance matrix; reconcile cosmetic→resolution→new-birth fallback with current controller | CC + ADMINISTRATOR; O-25/T06. Explicitly disclosed safety budgets stay finite; no silent gameplay-output cap |
 
 A135–138 are OPEN-register summaries of the same gaps (G08–46), not additional
 approvals. Appendix A remains a historical roster under O-15; T24 must map every
@@ -85,14 +85,14 @@ number with explicit weapon exceptions; it is not a universal shield-bypass rule
 ## Conflicts and stale summaries to reconcile after T03
 
 These are findings, not silent edits. Clear later authority can fix wording;
-remaining options must be presented to Tyler. No resolved policy is reopened.
+remaining options must be presented to the Administrator. No resolved policy is reopened.
 
 | ID | Conflict / evidence | Authority or next action |
 |---|---|---|
 | C01 | Queue T12 title says 0.1; its spec/T08/D1 say 0.5. D1 fixes ordinary 0.5, costs unchanged | Use D1; reconcile title. This evidence PR leaves design ownership intact |
 | C02 | Queue T18 first paragraph says DAB blocked by NVN shields; D3 and the later same paragraph say pass through, zero shielded-enemy damage | D3 controls. T18 must retain pass-through with shield-damage upgrades, not invent blocking |
 | C03 | T08 names `GAME.world.artillery.interval`; actual owner is `GAME.enemyCombat.artillery.interval`; current beat is 4.6/(1+I), not a fixed 4.6 s | Correct owner/clock in the future brief; distinguish successful volley spacing from clock attempts |
-| C04 | T08's ×1.6 range has no unique current reference: orbitRange[7]=550, common fireRange=780, but actual shared volley has no range admission | Tyler/Claude must define a new artillery range and whether it gates participation; candidates in evidence sheet |
+| C04 | T08's ×1.6 range has no unique current reference: orbitRange[7]=550, common fireRange=780, but actual shared volley has no range admission | the Administrator/Claude must define a new artillery range and whether it gates participation; candidates in evidence sheet |
 | C05 | §6 SWP opening “after telegraphs/very brief delay” vs later instant launch on barrage and ~0.2 s simulation travel | Nov 2 later refinement controls: instant launch, cancel at offscreen arrival. No added response wait |
 | C06 | §3 CLR table still says exact confirmation open, while approved Q27–36 sequence is in the DRN bullet block | Move/reference CLR sequence from its owner; no new input decision. Existing cancel/switch/pause semantics retained |
 | C07 | §7 still calls active clock open after explicit real-time-outside-aim / simulation-during-aim approvals; O-14 echoes it | Reconcile wording only. Duration/cooldown extension normalization remains HELD, so do not select a new curve |
