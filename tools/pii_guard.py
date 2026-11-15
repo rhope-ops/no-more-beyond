@@ -5,15 +5,17 @@ and private keys, and names from a denylist that is kept outside the repo.
 Usage:
     python3 tools/pii_guard.py --all             # every tracked file (working tree)
     python3 tools/pii_guard.py --range A..B      # commits in A..B: added lines, messages, author and committer
-    python3 tools/pii_guard.py --push            # pre-push hook mode: reads the hook's stdin lines; skips commits
-                                                   # already on a remote ref (they were scanned when pushed)
+    python3 tools/pii_guard.py --push [--remote NAME]  # pre-push hook mode: reads the hook's stdin lines; skips
+                                                   # commits already on a remote-tracking ref of NAME (the hook passes
+                                                   # its remote; without --remote, of any remote). Those were scanned
+                                                   # when they were pushed. A URL with no remote name skips nothing.
     python3 tools/pii_guard.py FILE ...          # these files
     python3 tools/pii_guard.py --status          # denylist source, entry count and fingerprint (never the names), profile
-    --require-denylist                             # fail when no denylist is found (the hook and the Action use it),
+    --require-denylist                             # fail when no denylist is found (the hook uses it),
                                                    # or only warn when .pii-guard has the line `denylist: warn`
     python3 tools/pii_guard.py --test            # self-test; prints PII GUARD TEST PASS
 
-Opt-in: the guard runs only in a repo with a `.pii-guard` file at its root (the hook and the Action check for it).
+Opt-in: the guard runs only in a repo with a `.pii-guard` file at its root (the hook and tools/check.py check for it).
 That file lists exact strings that are allowed (one per line, `#` comments), and paths to skip as
 `skip: <path or glob>` lines (for example a public reference text that quotes office contacts), and the option line
 `denylist: warn` (starter tier; kit default since 2026-11-13): with no denylist, --require-denylist warns instead of failing. Only the Administrator adds entries;
@@ -22,12 +24,12 @@ agents never add one to get past a block (AGENTS.md "Personal data").
 Two tiers (the Administrator, 2026-11-15), set in `.pii-guard`:
     minimum    no option line: the checks under "Checks".
     DoD        the option line `profile: dod`: the minimum checks plus the checks under "DoD checks"; a missing
-               denylist always blocks (`denylist: warn` is ignored). In the Action the line is read from the
-               pull-request base (--allow-from), so a pull request cannot lower its own tier.
+               denylist always blocks (`denylist: warn` is ignored). With --allow-from REF the line is read from
+               that ref (for example a pull-request base), so a change cannot lower its own tier.
 
 Name denylist (never committed): one name or word per line, `#` comments, matched whole-word, any case.
-    - env PII_GUARD_DENYLIST: the list itself (newline or comma separated); the GitHub Action reads it from the
-      Actions secret of the same name.
+    - env PII_GUARD_DENYLIST: the list itself (newline or comma separated); a cloud session sets it in the
+      cloud environment's settings.
     - env PII_GUARD_DENYLIST_FILE, else ~/.config/pii-guard/denylist.txt
 With no denylist, names are not checked and the guard says so (exit code unchanged).
 Fingerprint: 8 hex characters of SHA-256 over the list (lower case, no duplicates, sorted). Every copy of the same
@@ -52,7 +54,7 @@ a one-word classification alone on a line is a mark in upper case only (in title
 A tier line in any form other than `profile: dod`, and a `.pii-guard` that is not UTF-8 text, fail the scan: a wrong
 spelling or a wrong file encoding cannot lower the tier in silence. Limit: a line with both the key and the value
 misspelt is not seen as a tier line; `--status` and the result line always print the tier in use.
-Matches are printed masked (names and secrets as a length only), so CI logs do not repeat them. Exit 1 when anything is found.
+Matches are printed masked (names and secrets as a length only), so logs do not repeat them. Exit 1 when anything is found.
 Standard library only. Needs git (except for FILE mode).
 """
 import argparse
@@ -153,7 +155,7 @@ def denylist_source():
 
 MISSING_HELP = ("no denylist found. Add your names (comma or newline separated), never in a repo or a chat: "
                 "a cloud session: environment variable PII_GUARD_DENYLIST in the cloud environment's settings; "
-                "GitHub Actions: repository secret PII_GUARD_DENYLIST; your computer: ~/.config/pii-guard/denylist.txt. "
+                "your computer: ~/.config/pii-guard/denylist.txt. "
                 "See docs/pii-denylist.md.")
 
 
@@ -359,8 +361,10 @@ def scan_commits(revs, root, deny, allow, dod=False):
     return found, len(shas)
 
 
-def push_revs(stdin_text, root):
-    """Turn pre-push stdin lines into rev-list argument lists (one per pushed ref)."""
+def push_revs(stdin_text, root, remote=None):
+    """Turn pre-push stdin lines into rev-list argument lists (one per pushed ref).
+    remote: the hook's remote name; only its remote-tracking refs count as already pushed (None: every remote)."""
+    seen = "--remotes=" + remote if remote else "--remotes"
     out = []
     for line in stdin_text.splitlines():
         parts = line.split()
@@ -371,7 +375,7 @@ def push_revs(stdin_text, root):
             ["git", "cat-file", "-e", rsha + "^{commit}"], cwd=root, capture_output=True).returncode == 0
         # Commits already on a remote ref were scanned when they were pushed: skip them in both cases, so a
         # merge of the default branch does not rescan its history.
-        out.append([f"{rsha}..{lsha}", "--not", "--remotes"] if known else [lsha, "--not", "--remotes"])
+        out.append([f"{rsha}..{lsha}", "--not", seen] if known else [lsha, "--not", seen])
     return out
 
 
@@ -709,6 +713,17 @@ def self_test():
         good = known == [[f"{base}..{head}", "--not", "--remotes"]] and "name" in before and "name" not in after and "email" in after
         print(("ok   " if good else "FAIL ") + f"known ref: commits already on a remote are skipped: {sorted(set(before))} -> {sorted(set(after))}")
         ok = ok and good
+        # With the hook's remote name, only that remote's tracking refs count: a hand-made or other-remote ref does not.
+        run("update-ref", "-d", "refs/remotes/origin/main"); run("update-ref", "refs/remotes/fork/x", mid)
+        own = push_revs(f"refs/heads/b {head} refs/heads/b {base}\n", d, "origin")
+        other = [k for _, _, k, _ in scan_commits(own[0], d, ["Alexandra"], set())[0]]
+        run("update-ref", "refs/remotes/origin/main", mid)
+        same = [k for _, _, k, _ in scan_commits(own[0], d, ["Alexandra"], set())[0]]
+        url = push_revs(f"refs/heads/b {head} refs/heads/b {base}\n", d, "https://example.invalid/r.git")
+        url_kinds = [k for _, _, k, _ in scan_commits(url[0], d, ["Alexandra"], set())[0]]
+        good = own == [[f"{base}..{head}", "--not", "--remotes=origin"]] and "name" in other and "name" not in same and "name" in url_kinds
+        print(("ok   " if good else "FAIL ") + "--remote: only the pushed remote's refs are skipped; other remotes and a URL skip nothing")
+        ok = ok and good
     print("PII GUARD TEST " + ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 
@@ -719,6 +734,7 @@ def main():
     ap.add_argument("--all", action="store_true", help="scan every tracked file")
     ap.add_argument("--range", help="scan commits in this range (A..B)")
     ap.add_argument("--push", action="store_true", help="pre-push mode: read the hook's stdin")
+    ap.add_argument("--remote", metavar="NAME", help="with --push: the remote being pushed to (the hook's $1)")
     ap.add_argument("--allow-from", metavar="REF", help="read .pii-guard from this git ref (CI: the PR base), not the tree")
     ap.add_argument("--require-denylist", action="store_true", help="fail when no name denylist is found")
     ap.add_argument("--status", action="store_true", help="print the denylist source and entry count, never the names")
@@ -755,7 +771,7 @@ def main():
     allow = {v for v in allow if not is_option_line(v)}
     revsets = [[a.range]] if a.range else []
     if a.push:
-        revsets += push_revs(sys.stdin.read(), root)
+        revsets += push_revs(sys.stdin.read(), root, a.remote)
     deletes_only = a.push and not revsets and not (a.all or a.files or a.range)
     if a.require_denylist and not deny and not deletes_only:
         if not warn_only:

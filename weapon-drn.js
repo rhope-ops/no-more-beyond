@@ -9,7 +9,7 @@ let drnEnhanced=false,drnStep=0,drnDt=1/60,drnOvrAt=-1; // drnOvrAt: real time (
 const drnVx=new Float64Array(64),drnVy=new Float64Array(64);
 // Effective drone count: the base array plus every drone a card adds beyond the legacy single drone (p.drnCount starts at 1).
 function droneCount(){const D=GAME.abilities.drone;return Math.min(D.drawLimit,D.drones+Math.max(0,Math.floor(p?.drnCount||1)-1));}
-// Polygon rotation now: GAME.abilities.drone.angle plus spin x simulation time (the owner, Nov 8: the turning triangle of the Node Previewer).
+// Polygon rotation now: GAME.abilities.drone.angle plus spin x simulation time (the Administrator, Nov 8: the turning triangle of the Node Previewer).
 function droneAngle0(){const D=GAME.abilities.drone;return D.angle+(D.spin||0)*time;}
 function droneLinkCount(n){return n>=3?n:n===2?1:0;}
 function droneVertices(){
@@ -105,7 +105,7 @@ function drawDrone(){
  for(const [r,angle,scale,linked] of modes){const count=droneCount(),h=F.hover*scale;pts.length=0;
   for(let i=0;i<count;i++){const a=angle+i*Math.PI*2/count,q=screenPoint(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r),x=q.x,y=q.y-h,s=scale;pts.push(x,y);
    shadow.moveTo(q.x+4*s,q.y);shadow.ellipse(q.x,q.y,4*s,1.6*s,0,0,Math.PI*2);hull.moveTo(x,y-6*s);hull.lineTo(x-3.5*s,y);hull.lineTo(x,y+4*s);hull.lineTo(x+3.5*s,y);hull.closePath();eye.rect(x-.8*s,y-1.6*s,1.6*s,1.6*s)}
-  if(linked&&count>1){const link=new Path2D(),links=droneLinkCount(count);for(let i=0;i<links;i++){const k=(i+1)%count;link.moveTo(pts[i*2],pts[i*2+1]);link.lineTo(pts[k*2],pts[k*2+1])}// Node Previewer look (the owner, Nov 8): one additive dashed link, marching; NVN colour while enhanced
+  if(linked&&count>1){const link=new Path2D(),links=droneLinkCount(count);for(let i=0;i<links;i++){const k=(i+1)%count;link.moveTo(pts[i*2],pts[i*2+1]);link.lineTo(pts[k*2],pts[k*2+1])}// Node Previewer look (the Administrator, Nov 8): one additive dashed link, marching; NVN colour while enhanced
    ctx.globalCompositeOperation='lighter';ctx.strokeStyle=drnEnhanced?P.nvn:P.sys;ctx.globalAlpha=.5;ctx.lineWidth=F.linkW;ctx.setLineDash([6,5]);ctx.lineDashOffset=-elapsed*30;ctx.stroke(link);ctx.setLineDash([]);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
   if(F.glow>0){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=F.glow;for(let i=0;i<count;i++)ctx.drawImage(relicGlow,pts[i*2]-8*scale,pts[i*2+1]-8*scale,16*scale,16*scale);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1}}
  ctx.fillStyle='rgba(0,0,0,.35)';ctx.fill(shadow);ctx.fillStyle='#0b1418';ctx.fill(hull);ctx.strokeStyle=P.sys;ctx.lineWidth=1.2*z;ctx.lineJoin='miter';ctx.stroke(hull);ctx.fillStyle='#ffffff';ctx.fill(eye);ctx.restore();

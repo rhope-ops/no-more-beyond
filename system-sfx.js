@@ -1,6 +1,6 @@
 /* Sound effects owner (Claude, Nov 2 2026). Replaces arsenal.js synthesizeSound/warmSounds/soundBank and
    system-combat.js playWeaponSound/blockSoundCache.
-   Hybrid (the owner's pick): each sound is a small rendered sample (audio/sfx/, built by tools/music/claude_sfx.py, listed in
+   Hybrid (the Administrator's pick): each sound is a small rendered sample (audio/sfx/, built by tools/music/claude_sfx.py, listed in
    samples.json) plus a cheap live layer: filter or pitch variation and, for explosions, a size-scaled sine body.
    FPS first: per-category voice caps (the oldest voice is faded and stolen), per-frame trigger budgets, minimum retrigger
    gaps, and BMR/hit density control (each shot gets quieter and a rising high-pass keeps dense fire out of the music's
@@ -26,7 +26,7 @@ const SFX_DEF={
  artilleryWarn:{s:'artillery-warn',c:'alert',g:.8,gap:.8},artilleryImpact:{s:'artillery-impact',c:'blast',g:.9,gap:.3},
  bulwarkHit:{s:'bulwark-hit',c:'hit',g:.35,gap:.06,p:.05},bulwarkBreak:{s:'bulwark-break',c:'enemy',g:.8,gap:.1},
  conclaveLink:{s:'conclave-link',c:'enemy',g:.4,gap:.2,p:.04},indivisibleEmerge:{s:'indivisible-emerge',c:'blast',g:1,gap:5},
- // Hover proposals (the owner picks one on the Desk; uiHover plays GAME.sfx.hover).
+ // Hover proposals (the Administrator picks one on the Desk; uiHover plays GAME.sfx.hover).
  hoverGlass:{s:'hover-glass',c:'ui',g:.27,gap:.035,p:.02},hoverSheen:{s:'hover-sheen',c:'ui',g:.4,gap:.035,p:.02},
  hoverCrystal:{s:'hover-crystal',c:'ui',g:.4,gap:.035,p:.02},hoverGlint:{s:'hover-glint',c:'ui',g:.4,gap:.035,p:.02},
  cardHover:{s:'card-hover',c:'ui',g:.5,gap:.06},uiTick:{s:'ui-tick',c:'ui',g:.35,gap:.04},uiClick:{s:'ui-click',c:'ui',g:.55,gap:.05},
