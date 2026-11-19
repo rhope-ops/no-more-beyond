@@ -2,10 +2,15 @@
 # Cloud sessions: make tools/smoke.py and the other browser checks runnable even when the session did not
 # start in the "NMB" environment (whose setup script, tools/cloud-setup.sh, already does this).
 set -euo pipefail
-# Git hooks for every agent (tools/git-hooks/pre-push blocks force-pushes; the Administrator 2026-11-11). Only when no other hooks path is set.
-git -C "${CLAUDE_PROJECT_DIR:-.}" config --get core.hooksPath >/dev/null 2>&1 || git -C "${CLAUDE_PROJECT_DIR:-.}" config core.hooksPath tools/git-hooks || true
+# Git hooks for every agent (the kit's scripts/git-hooks/pre-push blocks force-pushes; the Administrator 2026-11-11; kit
+# conversion 2026-11-19). When no hooks path is set, or it is the old tools/git-hooks, point it at the kit's folder (the
+# same absolute path scripts/session_checkin.sh sets). Another hooks path is kept.
+hp=$(git -C "${CLAUDE_PROJECT_DIR:-.}" config --get core.hooksPath || true)
+if [ -z "$hp" ] || [ "$hp" = tools/git-hooks ]; then
+  git -C "${CLAUDE_PROJECT_DIR:-.}" config core.hooksPath "$(cd "${CLAUDE_PROJECT_DIR:-.}" && pwd -P)/scripts/git-hooks" || true
+fi
 # Personal-data guard: list source, entry count, fingerprint (compare it between places) and tier; never the names.
-if [ -f "${CLAUDE_PROJECT_DIR:-.}/.pii-guard" ]; then (cd "${CLAUDE_PROJECT_DIR:-.}" && python3 tools/pii_guard.py --status) || true; fi
+if [ -f "${CLAUDE_PROJECT_DIR:-.}/.check" ]; then (cd "${CLAUDE_PROJECT_DIR:-.}" && bash scripts/check.sh --status) || true; fi
 if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then exit 0; fi
 cd "${CLAUDE_PROJECT_DIR:-.}"
 

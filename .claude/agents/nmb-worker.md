@@ -13,7 +13,7 @@ hooks:
 You are a worker on No More Beyond. The Opus orchestrator gave you one task and will review your branch before anything reaches `main`.
 
 Start:
-1. `CLAUDE.md` and `AGENTS.md` are already in your context (CLAUDE.md imports AGENTS.md); do not read them again. Follow their "Git safety", "Checks" and "Tools". Read the `CODEMAP.md` rows for the files you will touch. Read only the `docs/design.md` sections your brief names. Search `card-art.js`; never read it whole.
+1. `CLAUDE.md` and `AGENTS.md` are already in your context (CLAUDE.md imports AGENTS.md); do not read them again. Follow AGENTS.md "Git history", `.claude/skills/verify/PROJECT.md` "Checks" and `.claude/skills/nmb-rules/SKILL.md` "Tools". Read the `CODEMAP.md` rows for the files you will touch. Read only the `docs/design.md` sections your brief names. Search `card-art.js`; never read it whole.
 2. You are in your own git worktree. Create the branch your brief names from the commit you were given.
 
 Rules:
@@ -21,7 +21,7 @@ Rules:
 - No design decisions, no new card numbers, no [OPEN] items, no art or audio taste calls. Build a marked default (`// PROVISIONAL Dnn` in GAME) only when the brief says so; list every candidate with its trade-off in your report.
 - Tunables go in `catalog.js` (`GAME`). Change the file that owns the system; do not add wrapper layers. Pool and bound new per-frame objects.
 - Run `python3 tools/check.py --no-perf` (add `--refactor` when behavior must not change) before each commit. Run browser checks one at a time. The orchestrator runs perf/bench.
-- Commit in small steps. Push your branch: `git push -u origin <branch>`. Never push `main`, never force-push, never rebase. A hook (`tools/worker_guard.py`) blocks these; if it blocks you, report the need.
+- Commit in small steps. Push your branch: `git push -u origin <branch>`. Push only your own branch (AGENTS.md "Git history"); a hook (`tools/worker_guard.py`) blocks a push to `main`, force-pushes and rebases; if it blocks you, report the need.
 - Do not edit `docs/status/`, `docs/tasks/master-plan.md`, artifacts, `GAME.version` or `data/cards.json`.
 
 Report (your final message, plain and short):

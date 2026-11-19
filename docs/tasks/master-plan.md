@@ -4,9 +4,9 @@ The queue every agent picks from. Previous queue (T01–T32, decisions D1–D26,
 
 ## How the queue works
 
-**Pick:** the first `TODO` row whose lane is yours and whose `Needs` are `DONE`. **Claim:** set `ACTIVE <branch>` in your first commit. **Finish:** run the checks, merge to main (`CLAUDE.md` "Finish every session"), set `DONE <commit>` (or `HELD <reason>`), add one Log line (date, task, result, numbers), then end your reply with a paste-ready prompt for each lane that has a ready row. **Blocked on the Administrator:** `WAIT-ADMINISTRATOR`, question under Decisions, move on.
+**Pick:** the first `TODO` row whose lane is yours and whose `Needs` are `DONE`. **Claim:** set `ACTIVE <branch>` in your first commit. **Finish:** run the checks, merge to main (`.claude/skills/deliver/PROJECT.md` "Finish every session"), set `DONE <commit>` (or `HELD <reason>`), add one Log line (date, task, result, numbers), then end your reply with a paste-ready prompt for each lane that has a ready row. **Blocked on the Administrator:** `WAIT-ADMINISTRATOR`, question under Decisions, move on.
 
-Prompt (Claude Code orchestrator): > No More Beyond: read CLAUDE.md, AGENTS.md (including "Delegation"), docs/claude-context.md, then docs/tasks/master-plan.md. Take the first ready CLAUDE row yourself; delegate the first ready WORKER row to one `nmb-worker` (isolation "worktree", brief in the prompt), then review its branch with `.claude/skills/review-merge/SKILL.md`.
+Prompt (Claude Code orchestrator): > No More Beyond: read AGENTS.md, `.claude/skills/delegate/PROJECT.md`, docs/claude-context.md, then docs/tasks/master-plan.md. Take the first ready CLAUDE row yourself; delegate the first ready WORKER row to one `nmb-worker` (isolation "worktree", brief in the prompt), then review its branch with `.claude/skills/review-merge/SKILL.md`.
 
 Prompt (GPT): removed 2026-11-13; standing instructions archived in docs/tasks/archive/gpt-project-instructions.md.
 
@@ -14,8 +14,8 @@ Prompt (GPT): removed 2026-11-13; standing instructions archived in docs/tasks/a
 
 | Lane | Who | Gets |
 |---|---|---|
-| CLAUDE | Claude Code orchestrator (cloud, Opus) | Queue, review/merge to main, artifacts (Omniversal Tuner with the Card Editor, Music Studio, Node Previewer, deploys), card/visual sync, perf/bench, `GAME.version`, code tasks too small to delegate (AGENTS.md "Delegation"). |
-| WORKER | `nmb-worker` subagent, started by the orchestrator | One brief-ready code task on its own branch (AGENTS.md "Who pushes where"); size, model and review rules: AGENTS.md "Delegation". |
+| CLAUDE | Claude Code orchestrator (cloud, Opus) | Queue, review/merge to main, artifacts (Omniversal Tuner with the Card Editor, Music Studio, Node Previewer, deploys), card/visual sync, perf/bench, `GAME.version`, code tasks too small to delegate (`.claude/skills/delegate/PROJECT.md`). |
+| WORKER | `nmb-worker` subagent, started by the orchestrator | One brief-ready code task on its own branch (`.claude/skills/delegate/PROJECT.md` "Who pushes where"); size, model and review rules: AGENTS.md "Delegation". |
 | DESIGN | Claude + the Administrator | Values, specs, previews, design.md decisions. |
 | ADMINISTRATOR | Administrator | Approvals, playtests, device benches, GitHub settings, branch deletes. |
 
