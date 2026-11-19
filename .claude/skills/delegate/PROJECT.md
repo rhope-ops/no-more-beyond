@@ -2,8 +2,6 @@
 
 Read with `.claude/skills/delegate/SKILL.md`; this file wins over it (AGENTS.md "Kit files"). Moved word for word from the old AGENTS.md ("Who pushes where", the lane table, "Delegation") by the kit conversion of 2026-11-19 (record: docs/reviews/2026-11-19-kit-conversion.md); only file pointers changed. This project uses its own agents `nmb-worker`, `nmb-scout` and `nmb-reviewer` (`.claude/agents/`) in place of the kit's `worker`, `scout` and `reviewer`.
 
-Open for the Administrator (2026-11-19): the "Fresh review of a routine diff" row (sonnet) conflicts with the kit default "Fresh review" (a reviewer on a model tier no lower than the author's); until the Administrator decides, the kit default applies (AGENTS.md "Order of authority").
-
 ## Who pushes where
 - **Sonnet workers** push only their own branch (the host's required branch, else `claude/<topic>`); the orchestrator reviews and merges it in the same session.
 - If you need a change in another lane's files, write the need in your brief or PR instead of making it.
@@ -24,7 +22,7 @@ This file holds the project additions to the kit delegate skill; other project f
 | Codebase search, file lists, summaries of test or log output | `nmb-scout` (read-only) | haiku |
 | WORKER row from a brief | `nmb-worker` | sonnet |
 | Worker task that failed its checks 2 times, refactor over 5+ files, perf fix | `nmb-worker` | opus (model on the call) |
-| Fresh review of a routine diff | `nmb-reviewer` (read-only) | sonnet |
+| Fresh review of a routine diff | `nmb-reviewer` (read-only) | opus (model on the call; the Administrator, 2026-11-19) |
 | Fresh review of a save migration, a git or hook tool, or an equivalence-critical refactor | `nmb-reviewer` | opus (model on the call) |
 | Merges, conflict choices, design, artifacts | orchestrator | opus |
 

@@ -14,4 +14,8 @@ Reviewer: SELF-CHECK by the conversion worker (Opus tier), not a fresh context: 
 | 6 | MINOR | handoff PROJECT.md "Evidence under docs/audit/" vs kit "Handoff" (evidence in docs/reviews/) | Task evidence | Project file names its place; kit text is a default |
 | 7 | MINOR | deliver PROJECT.md "Delete a remote branch when all its work is on main" vs review-merge step 6 "the Administrator deletes them" (both old text) | Branch cleanup | Old inconsistency, kept; for the next audit |
 
-rule-conflict-check: 8b4d9186ef93
+## Update 2026-11-19: approved texts
+
+The Administrator approved the 7 rule texts and D1–D5 on 2026-11-19 (docs/DECISIONS.md). Changed line: "No GitHub Actions" now ends "no workflow runs on pull requests or pushes" (D2), which resolves finding 1; D3 (routine review on opus) resolves finding 2; D1 (status files read through the handoff skill, not counted) resolves finding 3. The earlier hash was 8b4d9186ef93. This record is still a self-check by the conversion worker; a fresh-context conflict check of these lines follows, run by the orchestrator, and its result is added here.
+
+rule-conflict-check: 2d738b7c7e3d
