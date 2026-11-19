@@ -21,26 +21,26 @@ claude.ai Project or its docs. So the claude.ai session writes a brief; Claude C
 ## What Claude Code does
 0. **Orchestrates the queue (from Nov 9).** Take rows from `docs/tasks/master-plan.md`. Do CLAUDE rows
    yourself. Delegate WORKER rows to `nmb-worker` (`.claude/agents/nmb-worker.md`), then review and merge its branch.
-   Agents, sizes and models: `AGENTS.md` "Delegation" (one source). Run Opus for this lane.
+   Agents, sizes and models: `.claude/skills/delegate/PROJECT.md` (one source). Run Opus for this lane.
 1. **Validation runs** on a branch, a PR or main: `tools/smoke.py`, `tools/equiv.py --ref <ref>`,
    `tools/equiv_scenarios.py`, `tools/bench.py` alternating pairs, `tools/drawprof.py`, `tools/screens.py`,
    `tools/music/mixlive.py`. Report in the PR (or a new `cc/<topic>` PR for main) with before/after numbers.
 2. **Delegated code changes** from a brief: refactors, tool work, perf fixes with a measurable target, tests.
 3. **Worker branch review and merge**: `.claude/skills/review-merge/SKILL.md`; merge in the same session when the review passes.
-4. **Card sync**, **tuner sync** and **deploys** (at session end per `CLAUDE.md` "Finish every session"): follow
+4. **Card sync**, **tuner sync** and **deploys** (at session end per `.claude/skills/deliver/PROJECT.md` "Finish every session"): follow
    `.claude/skills/sync-cards`, `sync-tuner` and `deploy`. Anything ambiguous, contradicting design.md or needing an
    [OPEN] decision is listed in the PR, not decided.
 
 ## What it does not do
 - No design decisions, card numbers it wasn't given, art/audio taste calls, or [OPEN] items: list candidates.
-- Artifact writes: item 4 and republishing an artifact whose source changed (`CLAUDE.md` "Artifacts"). No new
+- Artifact writes: item 4 and republishing an artifact whose source changed (`.claude/skills/deliver/PROJECT.md` "Artifacts"). No new
   artifacts except preview pages a brief asks for.
-- Merges its own work to `main` at session end (`CLAUDE.md` "Finish every session"); no edits in another agent's open branches. Lanes and git safety in `AGENTS.md` apply.
+- Merges its own work to `main` at session end (`.claude/skills/deliver/PROJECT.md` "Finish every session"); no edits in another agent's open branches. Lanes (`.claude/skills/delegate/PROJECT.md`) and git safety (`.claude/skills/deliver/PROJECT.md`) apply.
 - It can't read the claude.ai Project. Durable working rules it needs must be in the repo (CLAUDE.md, AGENTS.md,
   this file).
 
 ## Branches and PRs
-- Branch from current `main`: the host's required branch, else `claude/<topic>`. Open a PR (AGENTS.md "Who pushes where"); title starts with `CC:`.
+- Branch from current `main`: the host's required branch, else `claude/<topic>`. Open a PR (`.claude/skills/deliver/PROJECT.md` "Who pushes where"); title starts with `CC:`.
 - PR body: what ran, exact commands, results table (before -> after, % change, noise note), anything not done, and
   the next command to resume.
 
@@ -48,4 +48,4 @@ claude.ai Project or its docs. So the claude.ai session writes a brief; Claude C
 One file per job in `docs/tasks/cc-<topic>.md`; format in `.claude/skills/write-brief/SKILL.md`.
 
 ## Session start
-Follow `AGENTS.md` "Resume", then read the brief.
+Follow `.claude/skills/handoff/PROJECT.md` "Resume", then read the brief.

@@ -1,7 +1,7 @@
 # Git basics for No More Beyond
 
-For the Administrator. Agents do not need this page; their rules are in `AGENTS.md` "Git safety" and `CLAUDE.md`
-"Finish every session". Adapted from a claude.ai chat (Nov 8); the NMB-specific notes replace that chat's
+For the Administrator. Agents do not need this page; their rules are in `.claude/skills/deliver/PROJECT.md` "Git safety" and AGENTS.md
+(`.claude/skills/deliver/PROJECT.md` "Finish every session"). Adapted from a claude.ai chat (Nov 8); the NMB-specific notes replace that chat's
 general advice where they differ.
 
 ## Three places work can be
@@ -42,7 +42,7 @@ ends, so work that is not pushed is lost. That is why every session must commit 
 - Commit is not save-to-server. Only push puts work on GitHub.
 - **Rebase** replays commits on top of another branch and gives them new IDs. **This repo does not rebase**: on
   2026-10-30 a force-push after a bad merge rewrote `main`. Branches here are updated by merging, and force-pushes to
-  `main` are blocked on GitHub. The only exception is an agent's own merged branch (`AGENTS.md` "Git safety").
+  `main` are blocked on GitHub. The only exception is an agent's own merged branch (`.claude/skills/deliver/PROJECT.md` "Git safety").
 - Pull merges at once. To look first: `git fetch origin`, then `git log HEAD..origin/main`.
 
 ## How work moves in this repo

@@ -10,7 +10,7 @@ The tables here are hand-written: update them when a system moves. Load order an
 - **One owner per system.** Weapons live in `weapon-<code>.js`, cross-cutting systems in `system-<name>.js`, drafting in `drafting.js`. The older files (`ring.js`, `design.js`, `siege.js`, ...) still hold data and helpers that the owners call; they no longer patch functions at startup.
 - **Former wrapper layers** are now plain named functions: `X__Module` is the old layer from `module.js`; `X` calls it, which calls the next inner one, in the original order. To change `X`, read `X` and the `X__*` functions in the same file. Folding them into one body is optional cleanup.
 - **Global scope.** Classic scripts share globals (`p`, `enemies`, `GAME`, `state`, `time`, ...). Only `live-*.mjs` and their imports are ES modules. A later script's `function X` declaration overrides an earlier one, and the inline core runs last.
-- **Checks:** `AGENTS.md` "Checks" says which to run for which change.
+- **Checks:** `.claude/skills/verify/PROJECT.md` "Checks" says which to run for which change.
 
 ## Naming: code vs design
 

@@ -17,18 +17,18 @@ Edit with small find-and-replace after a pull, like any doc.
 - BMR (Block Materiel Rifle) is the player-facing name everywhere. Internal id stays `BLK`. Don't rename internals.
 - Red is reserved for enemy projectiles, telegraphs and danger. Enemy bodies get only small red details. Ground must never blend with enemies.
 - The approved NAM redesign (pull/siphon/explosion) is APPROVED, not BUILT; legacy capture/mass cards need review through card sync.
-- Music sound sources: CLAUDE.md "Music" (two pro-tool tests lost to the native tools, Nov 8 and Nov 9).
+- Music sound sources: `.claude/skills/nmb-rules/SKILL.md` "Music" (two pro-tool tests lost to the native tools, Nov 8 and Nov 9).
 - LVL 60 at 15:00 is the progression target. Auto-play reached ~LVL 26 on v44; don't retune card power before he sets O-33 margins.
 
 ## Incidents and the rules they produced
-- 2026-10-30 force-push incident: AGENTS.md "Git safety". Artifacts too: never force-publish.
+- 2026-10-30 force-push incident: `.claude/skills/deliver/PROJECT.md` "Git safety". Artifacts too: never force-publish.
 - A whole-file rewrite of design.md from a stale copy silently erased another session's decision. Rule: pull right before every doc edit, edit with small find-and-replace, check the diff before pushing.
 - 2026-11-03: a headless "+21% draw" was the bench starting before terrain warm-up finished, not a regression. Before blaming code for a perf delta, check what the measurement window contains (bakes, loads, warm-up). Headless CPU canvas exaggerates fill cost and hides GPU cost; use it for code-change comparisons only.
 
 ## Who does what
-- **claude.ai session (Cowork):** conversation with the Administrator, design and [OPEN] decisions, playtest triage, visual review, briefs, the claude.ai Project. Either Claude lane merges its work to main at the end of every session (CLAUDE.md "Finish every session").
-- **Claude Code lane (cloud env "NMB", Opus):** the orchestrator. Runs the queue, delegates code rows to Sonnet workers (`AGENTS.md` "Delegation"), reviews and merges, checks, card sync, visual sync and deploys; see `docs/tasks/claude-code-instructions.md`. Has the artifact and artifact-database tools (probe, Nov 3); cannot see the claude.ai Project.
-- **Why this split (Nov 7):** long build/review sessions would fill the design chat; the cloud lane has the cached test stack. Workers cost tokens to start, so small tasks stay with the orchestrator (size rule: `AGENTS.md` "Delegation"). Same-family review is less independent than GPT review was; for independent visual takes, a worker can build its own preview without seeing Claude's, or the Administrator can wake GPT for preview-only work.
+- **claude.ai session (Cowork):** conversation with the Administrator, design and [OPEN] decisions, playtest triage, visual review, briefs, the claude.ai Project. Either Claude lane merges its work to main at the end of every session (`.claude/skills/deliver/PROJECT.md` "Finish every session").
+- **Claude Code lane (cloud env "NMB", Opus):** the orchestrator. Runs the queue, delegates code rows to Sonnet workers (`.claude/skills/delegate/PROJECT.md`), reviews and merges, checks, card sync, visual sync and deploys; see `docs/tasks/claude-code-instructions.md`. Has the artifact and artifact-database tools (probe, Nov 3); cannot see the claude.ai Project.
+- **Why this split (Nov 7):** long build/review sessions would fill the design chat; the cloud lane has the cached test stack. Workers cost tokens to start, so small tasks stay with the orchestrator (size rule: `.claude/skills/delegate/PROJECT.md`). Same-family review is less independent than GPT review was; for independent visual takes, a worker can build its own preview without seeing Claude's, or the Administrator can wake GPT for preview-only work.
 
 ## Long-term direction
 - Browser build for now; the Administrator plans to move the game to a real game engine later (no timeline). Favor choices that port: tunables in GAME (catalog.js), card data in data/cards.json, rules in docs/design.md, and game logic kept separate from canvas/DOM drawing. Avoid browser-only tricks in gameplay logic unless the FPS win is measured.

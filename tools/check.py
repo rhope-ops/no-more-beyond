@@ -76,7 +76,8 @@ def dead_links():
         if rel not in INSTRUCTIONS and not rel.startswith(".claude/"):
             continue
         for path in set(re.findall(r"`((?:docs|tools|\.claude)/[\w./-]+\.\w+)`", text)):
-            if "<" not in path and "*" not in path and not (ROOT / path).exists():
+            # <name>, * and YYYY-MM-DD (the kit's file-name pattern for dated reviews) mark a pattern, not a path.
+            if "<" not in path and "*" not in path and "YYYY" not in path and not (ROOT / path).exists():
                 out.append(f"{rel}: names {path}, which does not exist")
     return out
 
