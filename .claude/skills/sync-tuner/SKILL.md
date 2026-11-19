@@ -1,6 +1,6 @@
 ---
 name: sync-tuner
-description: Port approved Omniversal Tuner versions into the game (game values, menus and screens, sound effects, and the visual presets). Use when the Administrator or a brief says "sync tuner" or "sync visuals", or asks to port tuner changes into the game.
+description: Port approved Omniversal Tuner versions into the game. Use for "sync tuner" or "sync visuals", or to port tuner changes into the game.
 ---
 # Tuner sync
 

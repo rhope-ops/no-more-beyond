@@ -1,6 +1,6 @@
 ---
 name: write-brief
-description: Write a task brief for a Sonnet worker (nmb-worker) or the Claude Code cloud lane. Use when delegating work to another agent or queueing a row in master-plan.md.
+description: Write a task brief for nmb-worker or the Claude Code cloud lane. Use when delegating work or queueing a master-plan row.
 ---
 # Writing a brief
 

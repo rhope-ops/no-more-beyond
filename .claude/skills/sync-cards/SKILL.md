@@ -1,6 +1,6 @@
 ---
 name: sync-cards
-description: Sync card names, text, per-rank values and design notes from the Card Editor (in the Omniversal Tuner artifact) into data/cards.json and the game. Use when the Administrator or a brief says "sync cards", or a task needs current card values.
+description: Sync card names, text, per-rank values and notes from the Card Editor into data/cards.json and the game. Use for "sync cards" or when a task needs current card values.
 ---
 # Card sync
 

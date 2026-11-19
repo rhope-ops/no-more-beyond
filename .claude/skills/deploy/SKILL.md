@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: Publish a new game build to the game artifact. Use when the Administrator says yes to a deploy (`.claude/skills/deliver/PROJECT.md` step 4 asks him), or when he asks.
+description: Publish a new game build to the game artifact. Use when the Administrator says yes to a deploy, or asks for one.
 ---
 # Deploy
 

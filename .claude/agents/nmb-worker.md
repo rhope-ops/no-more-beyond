@@ -1,6 +1,6 @@
 ---
 name: nmb-worker
-description: Sonnet worker for No More Beyond. Takes one brief-ready code task (WORKER row in docs/tasks/master-plan.md) from the Opus orchestrator, implements it on its own cc/<topic> branch, runs the checks and reports. Not for design decisions, artifacts, merges to main or deploys.
+description: Sonnet worker for No More Beyond: one brief-ready code task (a WORKER row) on its own branch, with checks and a report. No design, artifacts, merges or deploys.
 model: sonnet
 tools: Read, Edit, Write, Bash, Grep, Glob
 hooks:

@@ -1,6 +1,6 @@
 ---
 name: nmb-scout
-description: Read-only Haiku scout for No More Beyond. Use for codebase searches, file lists, and summaries of test, check or log output. Returns a short report with file paths and line numbers. Never edits files or decides anything.
+description: Read-only Haiku scout for No More Beyond: codebase searches, file lists, summaries of test or log output, with paths and line numbers.
 model: haiku
 tools: Read, Grep, Glob
 ---

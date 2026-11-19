@@ -1,6 +1,6 @@
 ---
 name: nmb-rules
-description: Use before you change game code, tools, docs/design.md, art, audio, cards or music in No More Beyond: sources of truth, FPS first, invariants, code and tool rules.
+description: Use before you change game code, tools, design.md, art, audio, cards or music: sources of truth, FPS first, invariants, code and tool rules.
 ---
 
 # No More Beyond: game and tool rules
