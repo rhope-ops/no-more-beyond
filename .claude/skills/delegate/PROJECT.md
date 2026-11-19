@@ -15,7 +15,7 @@ Open for the Administrator (2026-11-19): the "Fresh review of a routine diff" ro
 | Worker: one delegated code task | Sonnet subagent `.claude/agents/nmb-worker.md`, started by the orchestrator | Only what its brief allows, on its own branch |
 
 ### Delegation (the Administrator, Nov 7)
-This section is the one source for delegation rules; other files point here. The orchestrator may start `nmb-worker`, `nmb-scout` and `nmb-reviewer` subagents without asking; `nmb-worker` takes `WORKER` rows in the master plan.
+This file holds the project additions to the kit delegate skill; other project files point here. The orchestrator may start `nmb-worker`, `nmb-scout` and `nmb-reviewer` subagents without asking; `nmb-worker` takes `WORKER` rows in the master plan.
 
 **Model routing (the Administrator, 2026-11-10).** Pass a model on the Agent call only where this table says so. The orchestrator stays on Opus.
 

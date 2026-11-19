@@ -4,9 +4,11 @@
 set -euo pipefail
 # Git hooks for every agent (the kit's scripts/git-hooks/pre-push blocks force-pushes; the Administrator 2026-11-11; kit
 # conversion 2026-11-19). When no hooks path is set, or it is the old tools/git-hooks, point it at the kit's folder (the
-# same absolute path scripts/session_checkin.sh sets). Another hooks path is kept.
+# same absolute path scripts/session_checkin.sh sets). The old folder counts in any form: relative or absolute, with or
+# without a trailing slash. Another hooks path is kept.
 hp=$(git -C "${CLAUDE_PROJECT_DIR:-.}" config --get core.hooksPath || true)
-if [ -z "$hp" ] || [ "$hp" = tools/git-hooks ]; then
+case "${hp%/}" in ''|tools/git-hooks|*/tools/git-hooks) old=1 ;; *) old=0 ;; esac
+if [ "$old" = 1 ]; then
   git -C "${CLAUDE_PROJECT_DIR:-.}" config core.hooksPath "$(cd "${CLAUDE_PROJECT_DIR:-.}" && pwd -P)/scripts/git-hooks" || true
 fi
 # Personal-data guard: list source, entry count, fingerprint (compare it between places) and tier; never the names.

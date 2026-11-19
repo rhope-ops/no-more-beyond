@@ -55,6 +55,14 @@ if [ "${1:-}" = "--test" ]; then
   exit 0
 fi
 
+# Kit conversion (2026-11-19): the kit hook scripts/git-hooks/pre-push replaced this one (it blocks the same pushes and
+# also runs scripts/check.sh and the content check). A clone whose core.hooksPath still names this folder hands every
+# push to it, with stdin and the arguments kept; only the --test mode above stays here. With no kit hook, block.
+kit="$(git rev-parse --show-toplevel)/scripts/git-hooks/pre-push"
+if [ -f "$kit" ]; then exec bash "$kit" "$@"; fi
+echo "pre-push: blocked: scripts/git-hooks/pre-push (the kit hook) was not found." >&2
+exit 1
+
 input=$(cat)
 out=$(printf '%s\n' "$input" | check) || { echo "$out" >&2; exit 1; }
 [ -n "$out" ] && echo "$out" >&2
