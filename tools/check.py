@@ -19,8 +19,6 @@ Plan rules:
             changed file under docs/ is over 500 KB (raw evidence goes in the PR, a summary in the repo).
   smoke     any game file changed (root *.js/*.mjs/*.css/*.html, data/, assets/, audio/, music/), or a
             browser test tool (smoke, equiv*, browser, bench*) changed, so a broken checker is caught too.
-  pii-test  tools/pii_guard.py changed: its self-test must print PII GUARD TEST PASS.
-  pii       a .pii-guard file is at the repo root (opt-in; AGENTS.md "Personal data"): pii_guard.py --all.
   equiv     --refactor: tools/equiv.py --ref BASE must print EQUIVALENT.
   scenarios --refactor and saves/bosses/finale/cards/OVR/drawing files changed: equiv_scenarios.py --ref BASE.
   perf      per-frame files changed (weapons, world/combat systems, art drawers, terrain, HUD, CSS, index.html)
@@ -143,10 +141,6 @@ def main():
     game = [f for f in files if GAME.match(f)]
     plan = []
     if not a.lint:
-        if "tools/pii_guard.py" in files:
-            plan.append(("pii-test", ["tools/pii_guard.py", "--test"], "PII GUARD TEST PASS"))
-        if (ROOT / ".pii-guard").is_file():
-            plan.append(("pii", ["tools/pii_guard.py", "--all"], "PII GUARD PASS"))
         if game or any(TESTTOOLS.match(f) for f in files):
             plan.append(("smoke", ["tools/smoke.py"], "SMOKE PASS"))
         if a.refactor:

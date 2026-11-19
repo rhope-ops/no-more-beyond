@@ -12,15 +12,15 @@
    "max_slowdown": 0.25,
    "seconds": 0.3
   },
-  "pii-guard-all": {
-   "cmd": "python3 tools/pii_guard.py --all",
+  "content-check-all": {
+   "cmd": "bash scripts/check.sh --content --all",
    "max_slowdown": 0.25,
-   "seconds": 7.9
+   "seconds": 6.6
   },
   "session-checkin": {
-   "cmd": "python3 tools/branches.py && python3 tools/bloat_check.py --brief",
+   "cmd": "python3 tools/branches.py && python3 scripts/bloat_check.py --brief",
    "max_slowdown": 0.25,
-   "seconds": 1.5
+   "seconds": 1.2
   },
   "smoke": {
    "cmd": "python3 tools/smoke.py",
