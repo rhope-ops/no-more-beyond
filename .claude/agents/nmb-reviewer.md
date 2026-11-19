@@ -1,7 +1,7 @@
 ---
 name: nmb-reviewer
 description: Fresh read-only reviewer for No More Beyond: gets only a diff and its brief; reports bugs, out-of-scope files, design.md conflicts and missing checks by severity.
-model: sonnet
+model: opus
 tools: Read, Grep, Glob, Bash
 hooks:
   PreToolUse:

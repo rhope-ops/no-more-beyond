@@ -1,94 +1,30 @@
 #!/usr/bin/env bash
-# Git pre-push hook for Claude, any git client, and people.
-# Install once per clone: git config core.hooksPath <the folder of this file> (the SessionStart hook .claude/hooks/session-start.sh does it).
-# Blocks: a push that is not a fast-forward (every force-push form, including --force-with-lease),
-# deleting main or master on the remote, and pushing a remote commit this clone has not fetched.
-# A person who truly needs to override runs the push with --no-verify; agents never do (AGENTS.md "Git safety").
-# Self-test: bash tools/git-hooks/pre-push --test
+# Hand-off only: the old project pre-push hook, kept so a clone whose core.hooksPath still names tools/git-hooks runs the
+# kit hook scripts/git-hooks/pre-push (force-push and main guards, scripts/check.sh, the content check). The old body was
+# removed on 2026-11-19 (docs/DECISIONS.md, D4); .claude/hooks/session-start.sh repoints such a clone to scripts/git-hooks.
+# Every push goes to the kit hook with its stdin and arguments; with no kit hook the push is blocked.
+# Self-test: bash tools/git-hooks/pre-push --test (proves the hand-off and the block in a temporary repo).
 set -u
-zero=0000000000000000000000000000000000000000
-is_zero() { case "$1" in *[!0]*|'') return 1 ;; esac; return 0; }   # all-zero ID: SHA-1 (40) or SHA-256 (64)
-
-check() {  # reads "<local ref> <local sha> <remote ref> <remote sha>" lines; prints findings; returns 1 on a block
-  local blocked=0 lref lsha rref rsha
-  while read -r lref lsha rref rsha; do
-    [ -z "${rref:-}" ] && continue
-    if is_zero "$lsha"; then
-      case "$rref" in
-        refs/heads/main|refs/heads/master) echo "pre-push: blocked: deleting $rref"; blocked=1 ;;
-      esac
-      continue
-    fi
-    is_zero "$rsha" && continue
-    if ! git cat-file -e "$rsha^{commit}" 2>/dev/null; then
-      echo "pre-push: blocked: $rref on the remote has commits this clone does not have. Run: git pull origin ${rref#refs/heads/} (merge), then push again."
-      blocked=1
-    elif ! git merge-base --is-ancestor "$rsha" "$lsha" 2>/dev/null; then
-      echo "pre-push: blocked: push to $rref is not a fast-forward (force-push). Update by merge, then push again."
-      blocked=1
-    fi
-  done
-  return $blocked
-}
-
 if [ "${1:-}" = "--test" ]; then
-  set -e
-  t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
-  git -C "$t" init -q -b main && cd "$t"
-  git -c user.email=t@t -c user.name=t commit -q --allow-empty -m a; a=$(git rev-parse HEAD)
-  git -c user.email=t@t -c user.name=t commit -q --allow-empty -m b; b=$(git rev-parse HEAD)
-  git checkout -q -b side "$a"; git -c user.email=t@t -c user.name=t commit -q --allow-empty -m c; c=$(git rev-parse HEAD)
-  set +e; fails=0
-  run() { local name=$1 want=$2 input=$3 got; out=$(printf '%s\n' "$input" | check); got=$?
-          if [ "$got" = "$want" ]; then echo "ok   $name"; else echo "FAIL $name (exit $got) $out"; fails=1; fi; }
-  run "fast-forward passes"      0 "refs/heads/main $b refs/heads/main $a"
-  run "new branch passes"        0 "refs/heads/x $c refs/heads/x $zero"
-  run "force-push blocked"       1 "refs/heads/main $c refs/heads/main $b"
-  run "delete main blocked"      1 "(delete) $zero refs/heads/main $b"
-  run "delete branch passes"     0 "(delete) $zero refs/heads/x $c"
-  run "unknown remote blocked"   1 "refs/heads/main $b refs/heads/main 1234567890123456789012345678901234567890"
-  z64=0000000000000000000000000000000000000000000000000000000000000000
-  run "sha256: new branch passes"  0 "refs/heads/x $c refs/heads/x $z64"
-  run "sha256: delete branch passes" 0 "(delete) $z64 refs/heads/x $c"
-  run "sha256: delete main blocked"  1 "(delete) $z64 refs/heads/main $b"
-  [ $fails = 0 ] && echo "PRE-PUSH TEST PASS" || { echo "PRE-PUSH TEST FAIL"; exit 1; }
+  self="$(cd "$(dirname "$0")" && pwd -P)/$(basename "$0")"
+  t=$(mktemp -d) && [ -d "$t" ] || { echo "PRE-PUSH HAND-OFF TEST FAIL: no temporary folder"; exit 1; }
+  trap 'rm -rf "$t"' EXIT
+  git -C "$t" init -q && mkdir -p "$t/scripts/git-hooks"
+  # a fake kit hook that records its arguments and stdin, and exits 3
+  printf '%s\n' '#!/usr/bin/env bash' 'printf "%s|" "$@" > "$(dirname "$0")/args"; cat > "$(dirname "$0")/stdin"; exit 3' \
+    > "$t/scripts/git-hooks/pre-push"
+  fails=0
+  (cd "$t" && printf 'line1\n' | bash "$self" origin url); rc=$?
+  if [ "$rc" = 3 ] && [ "$(cat "$t/scripts/git-hooks/args")" = "origin|url|" ] && [ "$(cat "$t/scripts/git-hooks/stdin")" = line1 ]; then
+    echo "ok   hand-off: arguments, stdin and exit code reach the kit hook"
+  else echo "FAIL hand-off (exit $rc)"; fails=1; fi
+  rm "$t/scripts/git-hooks/pre-push"
+  (cd "$t" && printf 'line1\n' | bash "$self" origin url 2>/dev/null); rc=$?
+  if [ "$rc" = 1 ]; then echo "ok   no kit hook: push blocked"; else echo "FAIL no kit hook (exit $rc)"; fails=1; fi
+  [ $fails = 0 ] && echo "PRE-PUSH HAND-OFF TEST PASS" || { echo "PRE-PUSH HAND-OFF TEST FAIL"; exit 1; }
   exit 0
 fi
-
-# Kit conversion (2026-11-19): the kit hook scripts/git-hooks/pre-push replaced this one (it blocks the same pushes and
-# also runs scripts/check.sh and the content check). A clone whose core.hooksPath still names this folder hands every
-# push to it, with stdin and the arguments kept; only the --test mode above stays here. With no kit hook, block.
 kit="$(git rev-parse --show-toplevel)/scripts/git-hooks/pre-push"
 if [ -f "$kit" ]; then exec bash "$kit" "$@"; fi
 echo "pre-push: blocked: scripts/git-hooks/pre-push (the kit hook) was not found." >&2
 exit 1
-
-input=$(cat)
-out=$(printf '%s\n' "$input" | check) || { echo "$out" >&2; exit 1; }
-[ -n "$out" ] && echo "$out" >&2
-
-# Personal-data guard: runs only in a repo that opts in with a .pii-guard file at its root (AGENTS.md "Personal data").
-top="$(git rev-parse --show-toplevel)"
-if [ -f "$top/.pii-guard" ]; then
-  guard="$top/tools/pii_guard.py"
-  if [ ! -f "$guard" ]; then
-    echo "pre-push: blocked: .pii-guard is on but tools/pii_guard.py was not found." >&2; exit 1
-  fi
-  pout=$(printf '%s\n' "$input" | python3 "$guard" --push --remote="$1" --require-denylist 2>&1); rc=$?
-  [ -n "$pout" ] && printf '%s\n' "$pout" >&2
-  if [ "$rc" -ne 0 ]; then
-    if printf '%s' "$pout" | grep -q "PII GUARD FAIL: no denylist found"; then
-      echo "pre-push: blocked: this session has no name denylist, so the guard cannot check names. Add it (docs/pii-denylist.md), then push again." >&2
-    else
-      echo "pre-push: blocked by pii_guard.py: personal data or a secret is in this push (listed above, masked). Remove it, then push again." >&2
-    fi
-    exit 1
-  fi
-fi
-
-# Chain to a pre-push hook the repo already had in .git/hooks (for example Git LFS), which core.hooksPath hides.
-old="$(git rev-parse --git-common-dir 2>/dev/null)/hooks/pre-push"
-if [ -x "$old" ] && [ "$(cd "$(dirname "$old")" && pwd -P)/pre-push" != "$(cd "$(dirname "$0")" && pwd -P)/$(basename "$0")" ]; then
-  printf '%s\n' "$input" | "$old" "$@" || exit $?
-fi
-exit 0
