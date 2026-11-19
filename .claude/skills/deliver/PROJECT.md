@@ -6,12 +6,12 @@ Read with `.claude/skills/deliver/SKILL.md`; this file wins over it (AGENTS.md "
 On 2026-10-30 a force-push rewrote `main` after a bad merge. GitHub now blocks force-pushes to `main`. Other agents' work lives on shared branches, so:
 - Never force-push `main` or another agent's branch, and never rebase, amend or reset commits that someone else may have pulled. Update a branch by merging. If a push is rejected, `git pull origin <branch>` (merge) and push again; if that fails, stop and write the problem in your `docs/status/<topic>.md` file ("Current task" in `.claude/skills/handoff/PROJECT.md`).
 - No exceptions (the Administrator, 2026-11-10): to reuse work after a merge, create a new branch; do not reset and force-push an old one. `.claude/settings.json` blocks the common force-push forms for Claude Code; the rule covers every form.
-- Before pushing to `main`, confirm `git merge-base --is-ancestor origin/main HEAD`.
+- Before merging into `main`, confirm `git merge-base --is-ancestor origin/main HEAD`.
 - Delete a remote branch when all its work is on main (`python3 tools/branches.py`: MERGED or IN-MAIN), stale ones included; never one with unmerged work: list it for the Administrator with a recommendation (the Administrator, 2026-11-13).
 - The kit hook `scripts/git-hooks/pre-push` now does what `tools/git-hooks/pre-push` did (AGENTS.md "Git history").
 
 ## Who pushes where
-- **Claude** (claude.ai or Claude Code) merges its own work to `main` at the end of every session (the Administrator, Nov 8) through a pull request (the Administrator, 2026-11-13): checks, a fresh review, a merge commit, then the artifacts. Code, tools and docs merge without asking when the checks pass and the review finds no MAJOR finding; deploys and design/visual/audio changes wait for the Administrator's yes. Steps: "Finish every session" below.
+- **Claude** (claude.ai or Claude Code) merges its own work to `main` at the end of every session (the Administrator, Nov 8) through a pull request (the Administrator, 2026-11-13): checks, a fresh review, a merge commit, then the artifacts. Code, tools and docs merge without asking only as step 4 below says (a fresh review, not a self-review, with no MAJOR finding, and a change that is not lane C in AGENTS.md "Delivery"); deploys and design/visual/audio changes wait for the Administrator's yes. Steps: "Finish every session" below.
 
 ## Finish every session (the Administrator, Nov 8)
 A session is not done until its work is on `main` (or waits for the Administrator's answer, step 3) and every artifact it changed matches `main`. Before the last reply:
