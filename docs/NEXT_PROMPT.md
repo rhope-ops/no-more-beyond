@@ -4,4 +4,4 @@ Status lives in `docs/status/`, one file per open workstream; read them as `.cla
 
 Open workstreams (2026-11-25): code-size-debt, menus, music, node-field, owner-name, weapon-picks.
 
-Kit (2026-11-25): kit 11.1.0 sync merged (PR #67). Package mode on branch `claude/kit-package-mode` (PR #68, lane C; the fleet coordinator merges it under the Maintainer's 2026-11-24 instruction for the fleet plan). In package mode a fresh checkout needs `scripts/check.sh --kit-install` before the checks (the SessionStart hook does it).
+Kit (2026-11-25): kit 11.1.0 and package mode are on main (PR #67, PR #68). A fresh checkout, or one that pulls PR #68 or later, needs `scripts/check.sh --kit-install` before the checks and the next push (the SessionStart hook does it in Claude Code; a plain git client does not). Until then `scripts/check.sh` shows `FAIL  kit package`, and the lint of `tools/check.py` also reports broken links to the missing kit scripts.
