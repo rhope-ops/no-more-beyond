@@ -1,9 +1,9 @@
 {
  "audit": {
   "last_audit": {
-   "commit": "abcbe204ffb1564159e7cc424cb22466f7d4a5c3",
-   "date": "2026-11-15",
-   "report": "docs/audit/bloat-audit-2026-11-15.md"
+   "commit": "9abcaef77f6f030346d24f29c2dd27d7ab401efc",
+   "date": "2026-11-25",
+   "report": "docs/audit/bloat-audit-2026-11-25.md"
   }
  },
  "timings": {
