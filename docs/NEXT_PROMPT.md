@@ -4,4 +4,4 @@ Status lives in `docs/status/`, one file per open workstream; read them as `.cla
 
 Open workstreams (2026-11-25): code-size-debt, menus, music, node-field, owner-name, weapon-picks.
 
-Kit (2026-11-25): kit 11.1.0 sync on branch `claude/kit-11.1.0-sync` (lane C; the fleet coordinator merges it under the Maintainer's 2026-11-24 instruction for the fleet plan); then package mode in its own lane C pull request.
+Kit (2026-11-25): kit 11.1.0 sync merged (PR #67). Package mode on branch `claude/kit-package-mode` (PR #68, lane C; the fleet coordinator merges it under the Maintainer's 2026-11-24 instruction for the fleet plan). In package mode a fresh checkout needs `scripts/check.sh --kit-install` before the checks (the SessionStart hook does it).
