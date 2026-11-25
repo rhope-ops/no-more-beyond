@@ -1,0 +1,17 @@
+message_id,timestamp,turn,session_id,repo,model,source,agent,agent_id,input_tokens,cache_creation_input_tokens,cache_read_input_tokens,output_tokens,cache_write_1h_tokens,speed,web_search_requests,inference_geo,skill_use
+msg_011ChQ6oLFu3K5guzYyoE4nf,2026-11-25T18:14:05.505Z,1,71f07778-59fa-5182-99ca-50b684957acf,no-more-beyond,claude-sonnet-5-5,main,main,,2,32275,63462,441,32275,standard,0,global,"{""kit-update"":{""slice"":1}}"
+msg_011ChQ6omgMkUe4Lo8tAApBQ,2026-11-25T18:14:10.783Z,1,71f07778-59fa-5182-99ca-50b684957acf,no-more-beyond,claude-sonnet-5-5,main,main,,2,3661,95737,231,3661,standard,0,global,
+msg_011ChQ6pJxnfQRArZZtwPTeY,2026-11-25T18:14:17.258Z,1,71f07778-59fa-5182-99ca-50b684957acf,no-more-beyond,claude-sonnet-5-5,main,main,,2,928,99398,180,928,standard,0,global,
+msg_011ChQ6pi3McfLDHpZRf9f4n,2026-11-25T18:14:22.964Z,1,71f07778-59fa-5182-99ca-50b684957acf,no-more-beyond,claude-sonnet-5-5,main,main,,2,1817,100326,315,1817,standard,0,global,
+msg_011ChQ6qBjVFReLQJqEwDMQB,2026-11-25T18:14:29.330Z,1,71f07778-59fa-5182-99ca-50b684957acf,no-more-beyond,claude-sonnet-5-5,main,main,,2,1306,102143,219,1306,standard,0,global,
+msg_011ChQ6qLiEbb9b4RQ3m3CnN,2026-11-25T18:14:31.840Z,1,71f07778-59fa-5182-99ca-50b684957acf,no-more-beyond,claude-sonnet-5-5,main,main,,2,969,103449,200,969,standard,0,global,
+msg_011ChQ6rn7V793c3vtXVpCAi,2026-11-25T18:14:51.077Z,1,71f07778-59fa-5182-99ca-50b684957acf,no-more-beyond,claude-sonnet-5-5,main,main,,2,2107,104418,256,2107,standard,0,global,
+msg_011ChQ6tery45tmMJgpHwAPB,2026-11-25T18:15:16.049Z,1,71f07778-59fa-5182-99ca-50b684957acf,no-more-beyond,claude-sonnet-5-5,main,main,,1,469,106525,168,469,standard,0,global,
+msg_011ChQ6tn2ajq1frNskNB2vf,2026-11-25T18:15:17.943Z,1,71f07778-59fa-5182-99ca-50b684957acf,no-more-beyond,claude-sonnet-5-5,main,main,,2,785,106994,159,785,standard,0,global,
+msg_011ChQ6tuLNg2KkEA2RRxRNa,2026-11-25T18:15:22.351Z,1,71f07778-59fa-5182-99ca-50b684957acf,no-more-beyond,claude-sonnet-5-5,main,main,,2,962,107779,561,962,standard,0,global,
+msg_011ChQ6vhhgEaWKT8iLvENzn,2026-11-25T18:15:45.566Z,1,71f07778-59fa-5182-99ca-50b684957acf,no-more-beyond,claude-sonnet-5-5,main,main,,2,2428,108741,500,2428,standard,0,global,
+msg_011ChQ6xVS3wy6K1ZsusZonK,2026-11-25T18:16:09.841Z,1,71f07778-59fa-5182-99ca-50b684957acf,no-more-beyond,claude-sonnet-5-5,main,main,,2,529,111169,247,529,standard,0,global,
+msg_011ChQ6zQj64XRzdQsaSEqm2,2026-11-25T18:16:38.801Z,1,71f07778-59fa-5182-99ca-50b684957acf,no-more-beyond,claude-sonnet-5-5,main,main,,2,332,111698,796,332,standard,0,global,
+msg_011ChQ6zyeEjJvTcX73gULF3,2026-11-25T18:16:41.940Z,1,71f07778-59fa-5182-99ca-50b684957acf,no-more-beyond,claude-sonnet-5-5,main,main,,2,841,112030,396,841,standard,0,global,
+msg_011ChQ71DszYZSEqd5AF5ngc,2026-11-25T18:16:45.078Z,1,71f07778-59fa-5182-99ca-50b684957acf,no-more-beyond,claude-sonnet-5-5,main,main,,1,893,112871,20,893,standard,0,global,
+msg_011ChQ71DqmLGubGqcj5TpTx,2026-11-25T18:16:45.660Z,1,71f07778-59fa-5182-99ca-50b684957acf,no-more-beyond,claude-sonnet-5-5,subagent,reviewer,a1eb704e2f5567476,2,8971,6010,145,0,standard,0,global,
