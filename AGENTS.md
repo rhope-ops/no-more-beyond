@@ -58,7 +58,7 @@ These are defaults: how work normally goes here. The method is yours unless the 
 
 ## Commands
 
-- Build: none (static site, no build step; `index.html` defines load order).
+- Build: none (static site, no build step; `index.html` defines load order). Code map: `CODEMAP.md`. Run: `python3 -m http.server 8000`, then open http://localhost:8000 (`README.md`).
 - Test: `scripts/check.sh` (full lane) and `scripts/check.sh --fast` (fast lane); what each runs: the header of `scripts/check.sh`. This project's own tests: `scripts/check.local.sh` (it runs `python3 tools/check.py`, which picks smoke, equiv and bench from the diff).
 - Lint: `python3 tools/check.py --lint`.
 - Production data: not set yet (until it is set, agents treat every data target as production).
