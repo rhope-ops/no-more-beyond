@@ -1,5 +1,7 @@
 # No More Beyond
 
+No More Beyond, a browser game (static site), with its tools, design docs, art, audio and claude.ai artifacts.
+
 Browser-based isometric twin-stick survival roguelike. Carve controllable space through an immense swarm of alien self-replicating machines.
 
 ## Run locally
@@ -28,6 +30,12 @@ Then open http://localhost:8000.
 - **Code navigation:** [`CODEMAP.md`](CODEMAP.md)
 - **Card names, text and per-rank values:** Card Editor
 - **Code:** this repository
+
+## Checks
+
+Run `scripts/check.sh` before a merge. The last line is `CHECK PASS` or `CHECK FAIL`. The header of [`scripts/check.sh`](scripts/check.sh) lists each check.
+
+`scripts/check.sh` runs `python3 tools/check.py`. This script selects the game tests in `tests/` from the changed files. The table in [`tools/README.md`](tools/README.md) lists each tool.
 
 ## Benchmark
 
