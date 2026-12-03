@@ -109,10 +109,15 @@ function showPerfSnapshot(extra=''){
  if(state==='play')togglePause();
  const text=perfSnapshotText()+(extra?'\n'+extra:'');let box=document.getElementById('perf-snapshot');
  if(!box){box=document.createElement('div');box.id='perf-snapshot';box.style.cssText='position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:10000;width:min(760px,92vw);padding:12px;background:#06131af2;border:1px solid #3c6b66;font:12px/1.45 monospace;color:#bfe9df';
-  box.innerHTML='<div style="margin-bottom:6px">PERF SNAPSHOT · COPIED TO CLIPBOARD · ESC OR CLICK OUTSIDE TO CLOSE</div><textarea readonly style="width:100%;height:9.5em;background:#020a0e;color:#e4fff7;border:1px solid #2b4d4a;font:inherit;resize:none"></textarea>';
-  document.body.append(box);addEventListener('pointerdown',e=>{if(!box.contains(e.target))box.remove();},{capture:true,once:true});}
- const area=box.querySelector('textarea');area.value=text;area.focus();area.select();
- try{navigator.clipboard?.writeText(text).catch(()=>document.execCommand('copy'));}catch{try{document.execCommand('copy');}catch{}}
+  box.innerHTML='<div style="margin-bottom:6px">PERF SNAPSHOT · <span class="perf-copy"></span> · ESC OR CLICK OUTSIDE TO CLOSE</div><textarea readonly style="width:100%;height:9.5em;background:#020a0e;color:#e4fff7;border:1px solid #2b4d4a;font:inherit;resize:none"></textarea>';
+  document.body.append(box);
+  // Stays until the panel closes: a click inside (e.g. in the textarea) keeps it open and keeps click-outside working.
+  const close=e=>{if(box.isConnected&&box.contains(e.target))return;box.remove();removeEventListener('pointerdown',close,true);};
+  addEventListener('pointerdown',close,true);}
+ const area=box.querySelector('textarea'),label=box.querySelector('.perf-copy');area.value=text;area.focus();area.select();label.textContent='COPYING';
+ const copied=ok=>{label.textContent=ok?'COPIED TO CLIPBOARD':'SELECT AND COPY BY HAND';};
+ const execCopy=()=>{try{return document.execCommand('copy');}catch{return false;}};
+ try{if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>copied(true),()=>copied(execCopy()));else copied(execCopy());}catch{copied(execCopy());}
 }
 addEventListener('keydown',e=>{
  if(e.code==='Escape'){const b=document.getElementById('perf-snapshot');if(b){b.remove();e.stopImmediatePropagation();}return;}
