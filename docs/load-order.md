@@ -20,7 +20,7 @@ Scripts load in this order, then the inline core in `index.html` runs last. The 
 | 9 | `terrain.js` | 30 | 36 | 1 |
 | 10 | `tuning.js` | 9 | 16 | 0 |
 | 11 | `arsenal.js` | 1 | 4 | 0 |
-| 12 | `performance.js` | 14 | 26 | 0 |
+| 12 | `performance.js` | 15 | 26 | 0 |
 | 13 | `progression.js` | 6 | 9 | 0 |
 | 14 | `expansion.js` | 7 | 8 | 0 |
 | 15 | `camera.js` | 0 | 3 | 0 |
