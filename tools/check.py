@@ -9,25 +9,33 @@ Usage:
   python3 tools/check.py --dry-run          # print the plan only
   python3 tools/check.py --lint             # only the fast repo lints (no browser)
   python3 tools/check.py --no-perf          # workers: skip benchmark pairs (the orchestrator runs perf)
+  python3 tools/check.py --test             # self-test of the plan rules and the git error handling (no browser)
 
 Plan rules:
   lint      always: every chromium.launch uses BROWSER_ARGS (tools/browser.py); every tools/*.py is in the
             tools/README.md table and every table row names a real tool; node-field.html is current;
             docs/load-order.md is current; relative markdown links in live docs exist (history, archive and audit docs are skipped: they
             may cite files that no longer exist), and backticked `docs/...`/`tools/...`/`.claude/...` paths
-            exist in the instruction files (briefs are skipped: they name files a task will create); no
-            changed file under docs/ is over 500 KB (raw evidence goes in the PR, a summary in the repo).
+            exist in the instruction files (briefs are skipped: they name files a task will create); a file
+            .check.lock lists counts as present (in package mode the kit scripts exist only after
+            scripts/check.sh --kit-install); no changed file under docs/ is over 500 KB (raw evidence goes in
+            the PR, a summary in the repo).
   smoke     any game file changed (root *.js/*.mjs/*.css/*.html, data/, assets/, audio/, music/), or a
             browser test tool (smoke, equiv*, browser, bench*) changed, so a broken checker is caught too.
   equiv     --refactor: tools/equiv.py --ref BASE must print EQUIVALENT.
-  scenarios --refactor and saves/bosses/finale/cards/OVR/drawing files changed: equiv_scenarios.py --ref BASE.
+  hardening a root *.js/*.mjs file or tests/hardening/ changed: each tests/hardening/*.js scenario through
+            tests/hardening/run.py (working tree only; projectile_fixture.js is a shared fixture, not a scenario).
+  scenarios saves/bosses/finale/cards/OVR/drawing files changed: equiv_scenarios.py (working tree: no errors and
+            stable); with --refactor: equiv_scenarios.py --ref BASE (and no drift from BASE).
   perf      per-frame files changed (weapons, world/combat systems, art drawers, terrain, HUD, CSS, index.html)
             or --perf: bench_pairs.py --ref BASE (bmr-4000, mixed-4000). Under 5% is noise; headless
             numbers compare code, they are not device FPS.
 
-Exit code 0 only if every check that ran passed. Browser checks run one at a time.
+Exit code 0 only if every check that ran passed. Browser checks run one at a time. A git error (for example a
+--base or origin/main that does not exist) stops the run with exit 1: an empty diff must never pass as "no change".
 """
 import os
+import json
 import tempfile
 import argparse, re, subprocess, sys
 from pathlib import Path
@@ -40,6 +48,8 @@ GAME = re.compile(r"^([^/]+\.(js|mjs|css|html)|(data|assets|audio|music)/.+)$")
 SCENARIO = re.compile(r"^(system-saves|system-bosses|cataclysm|drafting|progression|card-[a-z]+|editor-copy|"
                       r"[a-z-]*art|hud-ring|live-[a-z-]+|system-world|catalog|nevenite)\.(m?js)$|^data/cards\.json$|^tests/")
 TESTTOOLS = re.compile(r"^tools/(smoke|equiv|equiv_scenarios|browser|bench|bench_pairs)\.py$")
+HARDENING = re.compile(r"^[^/]+\.m?js$|^tests/hardening/")
+HARDENING_FIXTURES = {"projectile_fixture.js"}
 PERF = re.compile(r"^(weapon-[a-z]+|system-(world|combat|response)|[a-z-]*art|terrain|hud-ring|live-[a-z-]+|"
                   r"density|fidelity|bench|camera)\.(m?js)$|^[^/]+\.css$|^index\.html$")
 
@@ -48,10 +58,18 @@ def sh(*args, **kw):
     return subprocess.run(args, cwd=ROOT, text=True, capture_output=True, **kw)
 
 
+def git(*args):
+    """Output of a git command; a failed command stops the run (exit 1) instead of reading as an empty result."""
+    p = sh("git", *args)
+    if p.returncode:
+        sys.exit(f"CHECK FAIL: git {' '.join(args)} failed: {p.stderr.strip() or f'exit {p.returncode}'}")
+    return p.stdout
+
+
 def changed(base):
-    files = set(sh("git", "diff", "--name-only", base).stdout.split())
-    files |= set(sh("git", "ls-files", "--others", "--exclude-standard").stdout.split())
-    return sorted(files)
+    files = set(git("diff", "--name-only", base).splitlines())
+    files |= set(git("ls-files", "--others", "--exclude-standard").splitlines())
+    return sorted(f for f in files if f)
 
 
 EVIDENCE_LIMIT = 500 * 1024
@@ -60,22 +78,41 @@ INSTRUCTIONS = {"CLAUDE.md", "AGENTS.md", "CODEMAP.md", "docs/claude-context.md"
 HISTORY = re.compile(r"^docs/(audit|tasks/archive|music)/|^docs/(handoff-history|changelog)\.md$")
 
 
+def lock_files():
+    """Files .check.lock lists. In package mode git does not track them; they exist after scripts/check.sh --kit-install."""
+    try:
+        return set(json.loads((ROOT / ".check.lock").read_text(encoding="utf-8")).get("files", {}))
+    except (OSError, ValueError, AttributeError):
+        return set()
+
+
+def present(path, locked):
+    """True when path exists, or is a repo file that .check.lock lists."""
+    if path.exists():
+        return True
+    try:
+        return Path(os.path.normpath(path)).relative_to(ROOT).as_posix() in locked
+    except ValueError:  # outside the repo
+        return False
+
+
 def dead_links():
     """Relative markdown links and backticked repo paths in live docs that point at nothing."""
     out = []
+    locked = lock_files()
     for f in sorted(ROOT.rglob("*.md")):
         rel = f.relative_to(ROOT).as_posix()
         if ".git" in f.parts or HISTORY.match(rel) or rel.startswith(("previews/", "node_modules/")):
             continue
         text = f.read_text(encoding="utf-8")
         for target in re.findall(r"\]\(([^)\s#]+)(?:#[^)]*)?\)", text):
-            if not re.match(r"[a-z]+:", target) and not (f.parent / target).exists():
+            if not re.match(r"[a-z]+:", target) and not present(f.parent / target, locked):
                 out.append(f"{rel}: broken link {target}")
         if rel not in INSTRUCTIONS and not rel.startswith(".claude/"):
             continue
         for path in set(re.findall(r"`((?:docs|tools|\.claude)/[\w./-]+\.\w+)`", text)):
             # <name>, * and YYYY-MM-DD (the kit's file-name pattern for dated reviews) mark a pattern, not a path.
-            if "<" not in path and "*" not in path and "YYYY" not in path and not (ROOT / path).exists():
+            if "<" not in path and "*" not in path and "YYYY" not in path and not present(ROOT / path, locked):
                 out.append(f"{rel}: names {path}, which does not exist")
     return out
 
@@ -116,14 +153,74 @@ def lint(files=()):
     return problems
 
 
-def run(name, args, ok):
-    print(f"\n== {name}: {' '.join(args)}", flush=True)
-    p = subprocess.run([PY, *args], cwd=ROOT, text=True, capture_output=True)
-    out = p.stdout + p.stderr
-    print("\n".join(out.strip().splitlines()[-6:]))
-    passed = p.returncode == 0 and (ok is None or ok in out)
-    print(f"-> {'PASS' if passed else 'FAIL'}")
+def run(name, cmds, ok):
+    """Run each command of one plan step; the step passes when every command passes."""
+    passed = True
+    for args in cmds:
+        print(f"\n== {name}: {' '.join(args)}", flush=True)
+        p = subprocess.run([PY, *args], cwd=ROOT, text=True, capture_output=True)
+        out = p.stdout + p.stderr
+        print("\n".join(out.strip().splitlines()[-6:]))
+        good = p.returncode == 0 and (ok is None or ok in out)
+        print(f"-> {'PASS' if good else 'FAIL'}")
+        passed &= good
     return passed
+
+
+def make_plan(files, base, refactor=False, perf=False, lint_only=False, no_perf=False):
+    """The checks after lint: (name, [args, ...], text the output must hold or None)."""
+    plan = []
+    if lint_only:
+        return plan
+    game = [f for f in files if GAME.match(f)]
+    if game or any(TESTTOOLS.match(f) for f in files):
+        plan.append(("smoke", [["tools/smoke.py"]], "SMOKE PASS"))
+    if any(HARDENING.match(f) for f in files):
+        out = os.path.join(tempfile.gettempdir(), "check-hardening.json")
+        names = sorted(p.name for p in (ROOT / "tests/hardening").glob("*.js") if p.name not in HARDENING_FIXTURES)
+        plan.append(("hardening", [["tests/hardening/run.py", "--scenario", n, "--json", out] for n in names],
+                     "HARDENING PASS"))
+    if refactor:
+        plan.append(("equiv", [["tools/equiv.py", "--ref", base]], "EQUIVALENT"))
+    if any(SCENARIO.match(f) for f in files):
+        ref = ["--ref", base] if refactor else []
+        plan.append(("scenarios", [["tools/equiv_scenarios.py", *ref, "--jobs", "1"]], None))
+    if perf or (not no_perf and any(PERF.match(f) for f in files)):
+        plan.append(("perf", [["tools/bench_pairs.py", "--ref", base, "--jobs", "1", "--json",
+                               os.path.join(tempfile.gettempdir(), "check-bench.json")]], None))  # bench_pairs requires --json
+    return plan
+
+
+def selftest():
+    """Plan rules and git error handling, without a browser. Prints CHECK SELF-TEST PASS/FAIL."""
+    fails = []
+
+    def case(name, cond):
+        print(("ok    " if cond else "FAIL  ") + name)
+        if not cond:
+            fails.append(name)
+
+    names = lambda files, **kw: [n for n, _, _ in make_plan(files, "BASE", **kw)]
+    bad = subprocess.run([PY, __file__, "--dry-run", "--base", "no-such-ref-for-check-selftest"], cwd=ROOT,
+                         text=True, capture_output=True)
+    case("a base ref that does not exist fails (exit 1), no empty plan",
+         bad.returncode == 1 and "CHECK FAIL: git" in bad.stderr and "plan:" not in bad.stdout)
+    case("a game file change plans smoke and hardening", names(["performance.js"])[:2] == ["smoke", "hardening"])
+    case("a CSS change plans smoke, not hardening", "hardening" not in names(["menus.css"]) and "smoke" in names(["menus.css"]))
+    case("a tests/ change plans scenarios on the working tree",
+         make_plan(["tests/scenarios/saves.js"], "BASE")[-1][:2] == ("scenarios", [["tools/equiv_scenarios.py", "--jobs", "1"]]))
+    case("a save file change plans scenarios without --refactor", "scenarios" in names(["system-saves.js"]))
+    case("--refactor compares the scenarios with BASE",
+         ["--ref", "BASE"] == make_plan(["system-saves.js"], "BASE", refactor=True)[-1][1][0][1:3])
+    case("a docs-only change plans lint only", names(["README.md", "docs/LOG.md"]) == [])
+    case("--lint plans lint only", names(["system-world.js"], lint_only=True) == [])
+    case("the hardening step skips the fixture",
+         all(c[2] not in HARDENING_FIXTURES for c in dict((n, c) for n, c, _ in make_plan(["ring.js"], "B"))["hardening"]))
+    case("a lock-listed file counts as present", present(ROOT / "scripts/check.sh", {"scripts/check.sh"})
+         and present(ROOT / "scripts/no-such-kit-file.py", {"scripts/no-such-kit-file.py"})
+         and not present(ROOT / "scripts/no-such-kit-file.py", set()))
+    print("CHECK SELF-TEST " + ("FAIL: " + "; ".join(fails) if fails else "PASS"))
+    return 1 if fails else 0
 
 
 def main():
@@ -134,27 +231,23 @@ def main():
     ap.add_argument("--lint", action="store_true", help="only the fast lints")
     ap.add_argument("--no-perf", action="store_true", help="never run benchmark pairs (workers)")
     ap.add_argument("--dry-run", action="store_true", help="print the plan, run nothing")
+    ap.add_argument("--test", action="store_true", help="self-test of the plan rules (no browser)")
     a = ap.parse_args()
+    if a.test:
+        return selftest()
 
-    base = a.base or sh("git", "merge-base", "HEAD", "origin/main").stdout.strip() or "HEAD"
+    # No fallback to HEAD: a missing base would make an empty diff and a plan of lint only (a false PASS).
+    base = a.base or git("merge-base", "HEAD", "origin/main").strip()
     files = changed(base)
     game = [f for f in files if GAME.match(f)]
-    plan = []
-    if not a.lint:
-        if game or any(TESTTOOLS.match(f) for f in files):
-            plan.append(("smoke", ["tools/smoke.py"], "SMOKE PASS"))
-        if a.refactor:
-            plan.append(("equiv", ["tools/equiv.py", "--ref", base], "EQUIVALENT"))
-            if any(SCENARIO.match(f) for f in files):
-                plan.append(("scenarios", ["tools/equiv_scenarios.py", "--ref", base, "--jobs", "1"], None))
-        if a.perf or (not a.no_perf and any(PERF.match(f) for f in files)):
-            plan.append(("perf", ["tools/bench_pairs.py", "--ref", base, "--jobs", "1", "--json", os.path.join(tempfile.gettempdir(), "check-bench.json")], None))  # bench_pairs requires --json
+    plan = make_plan(files, base, a.refactor, a.perf, a.lint, a.no_perf)
 
     print(f"base {base[:12]}; {len(files)} changed file(s), {len(game)} game file(s)")
     print("plan: lint" + "".join(f", {n}" for n, _, _ in plan))
     if a.dry_run:
-        for n, args, _ in plan:
-            print(f"  {n}: python3 {' '.join(args)}")
+        for n, cmds, _ in plan:
+            for args in cmds:
+                print(f"  {n}: python3 {' '.join(args)}")
         return 0
 
     problems = lint(files)

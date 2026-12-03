@@ -6,7 +6,7 @@ Moved from AGENTS.md (the Administrator, 2026-11-13: start read under 6,000 toke
 |---|---|
 | branches.py | Remote branches vs main (MERGED / IN-MAIN = safe to delete, OPEN = not merged); `--session` checks this checkout; `--stop-hook` is the Claude Code Stop hook (passes a clean checkout whose HEAD is on origin/main; fails closed, exit 2, when origin/main is missing or the hook errors); `--test` self-test |
 | worker_guard.py | PreToolUse hook for `nmb-worker` (push to main, force-push, rebase, reset --hard) and `nmb-reviewer` (`--readonly`: also every git verb that changes the repo and shell writes into the repo: `>`, `tee`, `cp`/`mv` targets, `rm`, `touch`, `mkdir`, `sed -i`; /tmp stays allowed); `--test` self-test |
-| check.py | Runs the checks a diff needs (lint, smoke, `--refactor` equiv/scenarios, perf pairs); `--dry-run` shows the plan |
+| check.py | Runs the checks a diff needs (lint, smoke, hardening, scenarios, `--refactor` equiv, perf pairs); `--dry-run` shows the plan; `--test` is its self-test |
 | smoke.py | Load, start a run, fire every weapon, check drafting rules and the invariants in `.claude/skills/nmb-rules/SKILL.md` (start kit, red warnings, NAM, Interdict, all-caps HUD) |
 | equiv.py | Seeded deterministic run; compares behavior against another commit |
 | equiv_scenarios.py | Seeded scenario comparison (saves, bosses, finale, cards, OVR, draw); owns `BROWSER_ARGS` |
