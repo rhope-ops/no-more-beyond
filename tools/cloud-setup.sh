@@ -15,8 +15,9 @@ if ! command -v ffmpeg >/dev/null; then
   ( apt-get update -qq && apt-get install -y -qq ffmpeg >/dev/null ) || echo "ffmpeg install failed (music tools only)" &
 fi
 
-# Python test + audio stack. Playwright 1.63 matches the preinstalled Chromium.
-python3 -m pip install -q "playwright==1.63.0" numpy scipy soundfile numba || echo "pip install had errors"
+# Python test + audio stack, pinned. Playwright 1.63 matches the preinstalled Chromium; scipy, soundfile and numba
+# are the versions of docs/audit/cc-env-check.md, numpy the image version (this set installs and imports together, 2026-12-03).
+python3 -m pip install -q "playwright==1.63.0" "numpy==2.5.3" "scipy==1.18.1" "soundfile==0.14.0" "numba==0.68.1" || echo "pip install had errors"
 wait
 
 # Report what the session will have (shows in the setup log). Never download a browser here.

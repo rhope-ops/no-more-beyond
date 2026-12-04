@@ -8,7 +8,8 @@ let ringLegacySkills=[]; // the pre-v26 skill list, captured at install so old s
 // particular, schema-26 investment must be refunded by Memory, never twice.
 function readProgressionSnapshot(){try{return JSON.parse(localStorage.getItem('nmb-progression-v1')||'null');}catch{return null;}}
 function loadMeta(){
- const designSnapshot=readProgressionSnapshot(),swarmSnapshot=readProgressionSnapshot(),memorySnapshot=readProgressionSnapshot(),audioSnapshot=readProgressionSnapshot(),previous=readProgressionSnapshot();
+ // One read before any write; each migration step below reads the same snapshot, in the order kept above.
+ const previous=readProgressionSnapshot(),designSnapshot=previous,swarmSnapshot=previous,memorySnapshot=previous,audioSnapshot=previous;
  // The innermost load alone marks read/parse failures as unavailable.
  try{let v=JSON.parse(localStorage.getItem('nmb-progression-v1')||'null');if(v&&typeof v==='object'){meta.echoes=Math.max(0,Math.min(1e9,Math.floor(Number(v.echoes)||0)));for(const n of SKILLS)meta.skills[n.id]=Math.max(0,Math.min(n.max,Math.floor(Number(v.skills?.[n.id])||0)));meta.runs=Array.isArray(v.runs)?v.runs.filter(r=>r&&Number.isFinite(r.kills)&&Number.isFinite(r.seconds)&&Number.isFinite(r.level)).slice(-GAME.progression.historyLimit):[];if(Number.isFinite(v.lifetimeKills))meta.lifetimeKills=Math.max(0,Math.floor(v.lifetimeKills));meta.settings.deferUpgrades=v.settings?.deferUpgrades===true;meta.settings.sound=v.settings?.sound!==false;meta.settings.shake=v.settings?.shake!==false;meta.settings.flourishes=v.settings?.flourishes!==false}}catch{saveAvailable=false}
  // Legacy pre-Ring refund precedes audio and Memory migration.
