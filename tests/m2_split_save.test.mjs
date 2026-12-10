@@ -41,11 +41,11 @@ const GOLDEN_SEEDS = [20261209, 424242, 991133];
 const GOLDEN_TICKS = 3000;
 const SNAPSHOT_TICKS = new Set([1000, 2000, 3000]);
 
-// Re-baselined Wave A3 Golden Hashes (R30/R31/R32/R6/R17/E13: Soldier scarcity, 2.2x upkeep, supply, salvage clamp, convex exhaustion, counter-adaptation)
+// Re-baselined M2 R2-fix Golden Hashes (R31 rivalDeployedAggro non-Soldier ACT_FIGHT fix, W1 Soldier cap, R28 Director pRepSpd <= 3.0 clamp, R34 Sabotage siege)
 const FROZEN_GOLDEN_HASHES = Object.freeze({
-  20261209: '056b71fb8d21155a9f71b4fe41254fd372b76ea24e679a7451729549b7fb61cd',
-  424242: '16b47ea601fc05b9c16ce8ce81a2048784a591e21d5927c67ec06f8aca2f1249',
-  991133: '9238ddf425a193d32d4b845ca0d98637c1d33a46cb2181bb06e0c7246878fc93'
+  20261209: 'f15a23a43636bbbe6498d8a29ebda00df4429a7a98df25bd8f6c80dfd370feb5',
+  424242: 'c1f45b9688b0ea35c558724020b23ed892da1d4594cc56a4dbd12e38e301a44a',
+  991133: 'ea0f5935de834540268912fc58b3486c9bd1fb3693729c6163b92290c1e825e1'
 });
 
 function createBinaryHasher() {
@@ -676,4 +676,42 @@ check('A20-09 NMBEngine stays <= 268 own properties after 600 ticks (V8 Fast Pro
   );
 });
 
-console.log(`ALL_M2_SPLIT_SAVE_TESTS_PASS (${passed}/9)`);
+// 10. Hostile v: 2 save with omitted/null m2 or m2.rawMods cannot bypass Wave A2 soft-caps (R28/E18)
+check('A20-10 Hostile v:2 save with omitted/null m2 or m2.rawMods recomputes Wave A2 soft-caps & preserves key parity', () => {
+  const base = new NMBEngine(12345);
+  const initKeys = Object.keys(base).length;
+  const raw = base.serialize();
+
+  // Case A: delete d.m2 entirely with inflated d.mods
+  const dA = JSON.parse(raw);
+  delete dA.m2;
+  dA.mods.repMult = 12;
+  dA.mods.combatMult = 12;
+  dA.mods.soldierCombatMult = 12;
+  dA.mods.energyDrainCut = 0.6;
+  dA.mods.harvestFlat = 20;
+  dA.mods.speedBonus = 3.0;
+  const loadedA = NMBEngine.safeLoad(JSON.stringify(dA));
+  assert.ok(loadedA instanceof NMBEngine);
+  assert.ok(loadedA.mods.repMult <= 2.0, `Expected repMult <= 2.0, got ${loadedA.mods.repMult}`);
+  assert.ok(loadedA.mods.combatMult <= 2.2, `Expected combatMult <= 2.2, got ${loadedA.mods.combatMult}`);
+  assert.ok(loadedA.mods.energyDrainCut <= 0.45, `Expected energyDrainCut <= 0.45, got ${loadedA.mods.energyDrainCut}`);
+  assert.ok(loadedA.mods.harvestFlat <= 1.2, `Expected harvestFlat <= 1.2, got ${loadedA.mods.harvestFlat}`);
+  assert.ok(loadedA.mods.speedBonus <= 0.80, `Expected speedBonus <= 0.80, got ${loadedA.mods.speedBonus}`);
+  assert.equal(Object.keys(loadedA).length, initKeys, 'Key parity preserved after omitted-m2 load');
+
+  // Case B: d.m2.rawMods = null with inflated d.mods
+  const dB = JSON.parse(raw);
+  dB.m2.rawMods = null;
+  dB.mods.repMult = 12;
+  dB.mods.combatMult = 12;
+  dB.mods.energyDrainCut = 0.6;
+  const loadedB = NMBEngine.safeLoad(JSON.stringify(dB));
+  assert.ok(loadedB instanceof NMBEngine);
+  assert.ok(loadedB.mods.repMult <= 2.0, `Expected repMult <= 2.0, got ${loadedB.mods.repMult}`);
+  assert.ok(loadedB.mods.combatMult <= 2.2, `Expected combatMult <= 2.2, got ${loadedB.mods.combatMult}`);
+  assert.ok(loadedB.mods.energyDrainCut <= 0.45, `Expected energyDrainCut <= 0.45, got ${loadedB.mods.energyDrainCut}`);
+  assert.equal(Object.keys(loadedB).length, initKeys, 'Key parity preserved after null-rawMods load');
+});
+
+console.log(`ALL_M2_SPLIT_SAVE_TESTS_PASS (${passed}/10)`);

@@ -524,4 +524,79 @@ check('A17-10 Save v: 2 round-trip & strict clamping for Wave A2 m2 state', () =
   assert.ok(clamped.mods.repMult < 2.0, 'Corrupt rawMods must still pass through softCap');
 });
 
-console.log(`ALL_M2_PACING_CARDS_TESTS_PASS (${passed}/10)`);
+// ============================================================================
+// A17-11: Replication Speed Hard Clamp <= 3.0 Near Director (R28)
+// ============================================================================
+check('A17-11 Replication speed hard clamp <= 3.0 near Director (repTimer & repChannel)', () => {
+  const e = new NMBEngine(1337, GAME.presets.standard);
+  advanceToAccumulation(e, 'collection');
+  e.m2.rawMods.repMult = 50;
+  e._recomputeSoftMods();
+  e.activeGambits.overclock_rep = 30;
+  e.energy = e.energyCap;
+  e.energyBrownout = false;
+  const c = e.bivouacs[0];
+  e.spawnProbe(c.x, c.y, CAT_DIRECTOR, 2, 0, OUT_NORMAL);
+
+  // 1) repTimer countdown path
+  const col1 = e.spawnProbe(c.x + 0.001, c.y, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
+  e.repTimer[col1] = 50.0;
+  e.repChannel[col1] = 0;
+
+  // 2) repChannel fast-path
+  const col2 = e.spawnProbe(c.x + 0.001, c.y, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
+  e.repChannel[col2] = 1.0;
+  e.repDuration[col2] = 10.0;
+
+  e.step(0.1);
+  const timerRate = (50.0 - e.repTimer[col1]) / 0.1;
+  const chanRate = (e.repChannel[col2] - 1.0) / 0.1;
+  assert.ok(timerRate <= 3.0001, `repTimer rate near Director exceeded 3.0 hard clamp: ${timerRate.toFixed(4)}`);
+  assert.ok(chanRate <= 3.0001, `repChannel rate near Director exceeded 3.0 hard clamp: ${chanRate.toFixed(4)}`);
+});
+
+// ============================================================================
+// A17-12: Passive Schema Cap Rejection & Twin Budding Soldier Extra Cost (R29/R30)
+// ============================================================================
+check('A17-12 Passive Schema cap rejects phantom effects in _applyCard & draft pool; Twin Budding charges 0.6x soldier extra', () => {
+  const se = new NMBEngine(3030, GAME.presets.standard);
+  advanceToAccumulation(se, 'collection');
+  se.schemaXp = 0;
+  se.appliedXp = 0; // Level 1 -> schemaCap = 5
+  assert.equal(se.getSchemaCap(), 5);
+
+  const schemas = GAME.blueprintPool.filter(c => c.bpKind === 'schema');
+  for (let i = 0; i < 5; i++) se._applyCard(schemas[i]);
+  assert.equal(se.m2.passiveSchemas.length, 5);
+
+  const sixth = schemas[5];
+  const appliedBefore = se.appliedCards.length;
+  const rawModsBefore = { ...se.m2.rawMods };
+  se._applyCard(sixth);
+  assert.equal(se.m2.passiveSchemas.length, 5, 'passiveSchemas must stay capped at 5');
+  assert.equal(se.m2.cardRanks[sixth.id], undefined, 'Rejected schema must not mutate cardRanks');
+  assert.equal(se.appliedCards.length, appliedBefore, 'Rejected schema must not push to appliedCards');
+  assert.deepEqual(se.m2.rawMods, rawModsBefore, 'Rejected schema must not apply phantom rawMods');
+
+  // Exhaust all early Core BPs and verify _getEligiblePoolCards still excludes new Passive Schemas
+  for (const c of GAME.blueprintPool) {
+    if (c.bpKind === 'core' && c.era === 'early') {
+      se.m2.cardRanks[c.id] = c.maxRank || 1;
+      if (c.unique) se.ownedUniqueIds.add(c.id);
+    }
+  }
+  const elig = se._getEligiblePoolCards('blueprint', 0);
+  const leakedNewSchemas = elig.filter(c => c.bpKind === 'schema' && !(se.m2.cardRanks[c.id] > 0));
+  assert.equal(leakedNewSchemas.length, 0, 'Draft pool must never offer new Passive Schemas when at schemaCap');
+
+  // Twin Budding 0.6x soldierRepCostExtra check (MK-I Soldier extra is +0.8 Uncommon -> 0.48 scaled)
+  se.resources.common = 50;
+  se.resources.uncommon = 0.2;
+  assert.equal(se._canAffordRepTierScaled(0, 0.6, false, true), false, 'Twin Soldier must require 0.6x uncommon extra');
+  se.resources.uncommon = 1.0;
+  assert.equal(se._canAffordRepTierScaled(0, 0.6, false, true), true);
+  se._spendRepTierScaled(0, 0.6, false, true);
+  assert.ok(Math.abs(se.resources.uncommon - (1.0 - 0.8 * 0.6)) < 1e-6, 'Twin Soldier must spend 0.6x uncommon extra');
+});
+
+console.log(`ALL_M2_PACING_CARDS_TESTS_PASS (${passed}/12)`);

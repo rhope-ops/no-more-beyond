@@ -518,7 +518,46 @@ import { GAME } from '../src/catalog.js';
   assert.equal(clamped.m2.windowExhaustion, 0);
   assert.equal(clamped.rivals[0].exhaustion, 1);
   assert.equal(clamped.rivals[0].transmutedThisWindow, 6);
-  console.log('PASS 12/12 Save v:2 round-trip & strict clamping');
+  console.log('PASS 12/13 Save v:2 round-trip & strict clamping');
+}
+
+// 13. 10-Seed W1 Rival Self-Exhaustion Sweep (R31, incl. Seed 2002) & R32 Friendly Vassal Filter
+{
+  const sweepSeeds = [1001, 2002, 3003, 4004, 5005, 6006, 7007, 8008, 9009, 10101];
+  for (const seed of sweepSeeds) {
+    const eng = new NMBEngine(seed);
+    eng.skipIntro();
+    eng.chooseDirective('collection');
+    eng.phase = 'accumulation';
+    eng.directiveLocked = true;
+    eng.interactiveCollapse = false;
+    for (let s = 0; s < 1500 && eng.phase === 'accumulation'; s++) {
+      if (eng.miraclePrompt) eng.resolveMiracleChoice('autonomy');
+      if (eng.collapsePrompt) eng.resolveCollapseChoice('assimilate');
+      eng.step(0.1);
+    }
+    assert.equal(eng.phase, 'introspection', `Seed ${seed}: reached W1 introspection`);
+    const maxRvExh = Math.max(0, ...eng.rivals.filter(r => r.alive).map(r => r.exhaustion || 0));
+    assert.equal(maxRvExh, 0, `Seed ${seed}: expected 0 W1 rival self-exhaustion, got ${maxRvExh}`);
+  }
+
+  // R32 must exclude friendly vassal/merged rivals from player counter-adaptation
+  const eVas = new NMBEngine(4242);
+  eVas.phase = 'accumulation';
+  eVas.exhaustion = 0.85;
+  const c0 = eVas.bivouacs[0];
+  const vasRv = eVas.rivals[0];
+  vasRv.alive = true;
+  vasRv.disposition = 'vassal';
+  vasRv.personality = 'curious';
+  vasRv.species = { ...vasRv.species, id: 'eciton' };
+  vasRv.x = c0.x + 0.05;
+  vasRv.y = c0.y;
+  vasRv.raidTarget = null;
+  eVas._tickCounterAdaptation(0.5);
+  assert.equal(vasRv.raidTarget, null, 'Friendly vassal must not be assigned a counter-raid against player');
+  assert.equal(vasRv.personality, 'curious', 'Friendly vassal must not shift to paranoid from player exhaustion');
+  console.log('PASS 13/13 10-seed W1 zero rival self-exhaustion sweep & R32 vassal filter');
 }
 
 console.log('ALL_M2_EXHAUSTION_A18_TESTS_PASS');

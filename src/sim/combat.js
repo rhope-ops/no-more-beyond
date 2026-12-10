@@ -517,7 +517,7 @@ export const combatMethods = {
         const decapMult = this.activeGambits.decapitation > 0 ? 1.65 : 1.0;
         const pLogM = Math.max(1.0, this.logicalMultiplier || 1.0);
         const poolScaleR = Math.pow(rLogM / pLogM, 0.35);
-        const localPower = nearbyPlayerPow * this.mods.combatMult * (this.playerSpecies.combatBias || 1.0) * decapMult;
+        const localPower = nearbyPlayerPow * Math.min(3.5, this.mods.combatMult * (this.playerSpecies.combatBias || 1.0) * decapMult);
         const rivalDefense = Math.max(8, (nearbyRivalDef * poolScaleR + Math.min(20, rA.probes * 0.008)) * rA.power * (rA.mods?.combatMult || 1.0) * 0.55);
         const ratio = localPower / rivalDefense;
         if (ratio > 1.15) {
@@ -601,10 +601,8 @@ export const combatMethods = {
           this.coreHp = Math.min(100, this.coreHp + 0.35 * dt);
           core.hp = this.coreHp;
         }
-        this._tickCounterAdaptation(dt);
-        return;
-      }
-      const coreSiegeR2 = 0.12 * 0.12;
+      } else {
+        const coreSiegeR2 = 0.12 * 0.12;
       const offCapP = GAME.antiSnowball?.offCasteCombatCap ?? 0.30;
       const earlyCapP = GAME.antiSnowball?.earlyCoreLossCapPct ?? 0.25;
       let enemyTotal = 0, enemyPower = 0, defPower = 0;
@@ -637,7 +635,7 @@ export const combatMethods = {
       }
       let pBesieged = false;
       if (enemyTotal >= 3) {
-        const playerDef = Math.max(12, defPower * this.mods.combatMult * (this.playerSpecies.combatBias || 1.0));
+        const playerDef = Math.max(12, defPower * Math.min(3.5, this.mods.combatMult * (this.playerSpecies.combatBias || 1.0)));
         const siegeRatio = enemyPower / playerDef;
         if (siegeRatio > 1.15) {
           pBesieged = true;
@@ -657,6 +655,7 @@ export const combatMethods = {
         core.hp = this.coreHp;
       }
       if (this.m2) this.m2.playerCoreBesieged = pBesieged;
+      }
     }
 
     // Wave A4: Physical Sabotage Siege against Mass-Driver Ring (Route 2) or Forward Relays (Route 3)
@@ -805,6 +804,7 @@ export const combatMethods = {
       for (let r = 0; r < numRivals; r++) {
         const rv = this.rivals[r];
         if (!rv.alive || rv.id === h) continue;
+        if (h === 0 && !this.isRivalHostile(rv)) continue;
         const d2 = _simGeoDist2(rv.x, rv.y, coreH.x, coreH.y);
         if (d2 <= neighR2) {
           neighbors.push({ rv, d2 });

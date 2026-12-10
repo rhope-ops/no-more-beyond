@@ -456,5 +456,51 @@ test('A19-09: E29 Window 11+ continues at 180s with Late Era drafts and no artif
   assert.equal(eng.convergenceState, 'contested');
 });
 
+// 10. R34 / E15 Regression: Physical Sabotage Siege on distant Forward Relay when !hasCoreThreat
+test('A19-10: Route 3 Sabotage Siege damages distant Forward Relay even with zero threat at Home Core (!hasCoreThreat)', () => {
+  const eng = makeStartedEngine(77730);
+  // Clear existing probes so Home Core has zero enemies nearby (!hasCoreThreat)
+  for (let i = 0; i < eng._highWaterSlot; i++) {
+    if (eng.alive[i]) eng.killProbe(i);
+  }
+  eng.bivouacs = [
+    { x: -0.70, y: 0.0, hp: 100, kind: 'core' },
+    { x: 0.40, y: 0.20, hp: 100, kind: 'relay' },
+    { x: 0.48, y: 0.20, hp: 100, kind: 'relay' },
+    { x: 0.56, y: 0.20, hp: 100, kind: 'relay' },
+    { x: 0.64, y: 0.20, hp: 100, kind: 'relay' }
+  ];
+  const sabRv = eng.rivals[0];
+  sabRv.alive = true;
+  sabRv.disposition = 'saboteur';
+  eng.convergenceRoute = 'cognitive';
+  eng.convergenceState = 'sabotage';
+  eng.m2.convergence.sabotageAttackers = [sabRv.id];
+  eng.m2.convergence.sabotagePaused = false;
+  eng.m2.convergence.sabotageDuration = 150;
+  eng.m2.convergence.sabotageElapsed = 0;
+  eng.m2.convergence.assaultCount = 1;
+
+  const sabProbes = [];
+  for (let k = 0; k < 6; k++) {
+    const idx = eng.spawnProbe(0.40, 0.20, 3, 3, sabRv.id, 0);
+    if (idx >= 0) sabProbes.push(idx);
+  }
+  assert.ok(sabProbes.length >= 6, 'Spawned 6 saboteur Soldiers on distant Forward Relay');
+
+  const hpBefore = eng.bivouacs[1].hp;
+  for (let t = 0; t < 20; t++) {
+    for (const idx of sabProbes) {
+      if (eng.alive[idx]) {
+        eng.px[idx] = 0.40;
+        eng.py[idx] = 0.20;
+      }
+    }
+    eng.step(0.1);
+  }
+  const hpAfter = eng.bivouacs[1] ? eng.bivouacs[1].hp : 0;
+  assert.ok(hpAfter < hpBefore - 1, `Expected distant Forward Relay to take physical sabotage damage with !hasCoreThreat (before=${hpBefore}, after=${hpAfter})`);
+});
+
 console.log(`\nWave A4 Victory Routes & Convergence Suite: ${passed}/${passed + failed} PASS`);
 if (failed > 0) process.exit(1);

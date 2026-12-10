@@ -122,7 +122,7 @@ export const economyMethods = {
     if (this.integrationShock > 0) fid -= 0.12;
     const exhPen = GAME.antiSnowball?.exhaustion?.fidelityPenalty ?? 0.20;
     const winX = this.m2 ? (this.m2.windowExhaustion || 0) : 0;
-    if (winX > 0) fid -= exhPen * Math.pow(winX, 1.5);
+    if (winX > 0) fid -= exhPen * winX * Math.sqrt(winX);
     return Math.max(0.03, Math.min(0.95, fid));
   },
 
@@ -331,23 +331,19 @@ export const economyMethods = {
       : GAME.blueprintPool;
     const schemaCap = this.getSchemaCap();
     const schemaCount = this.m2.passiveSchemas.length;
-    const filterFn = (c, ignoreSchemaCap) => {
+    const filterFn = (c) => {
       if (excludeIds && excludeIds.has(c.id)) return false;
       if ((eraMap[c.era] ?? 0) > effRank) return false;
       const curRank = this.m2.cardRanks[c.id] || 0;
       const maxRank = c.maxRank || (c.unique ? 1 : 3);
       if (curRank >= maxRank) return false;
       if (c.unique && this.ownedUniqueIds.has(c.id)) return false;
-      if (!ignoreSchemaCap && poolName === 'blueprint' && c.bpKind === 'schema' && curRank === 0 && schemaCount >= schemaCap) {
+      if (poolName === 'blueprint' && c.bpKind === 'schema' && curRank === 0 && schemaCount >= schemaCap) {
         return false;
       }
       return true;
     };
-    let eligible = src.filter(c => filterFn(c, false));
-    if (poolName === 'blueprint' && eligible.length < 2) {
-      eligible = src.filter(c => filterFn(c, true));
-    }
-    return eligible;
+    return src.filter(filterFn);
   },
 
   _sampleEraPool(eligible, slotsToFill, effRank, baseWeightFn = null) {
@@ -832,6 +828,9 @@ export const economyMethods = {
           tag: card.tag || 'Schema',
           rank: nextRank
         });
+      } else {
+        this.logEvent(`SCHEMA CAP FULL (${this.m2.passiveSchemas.length}/${this.getSchemaCap()}) · ${card.title} SKIPPED`);
+        return;
       }
     } else if (card.pool === 'blueprint' && card.bpType) {
       // Core Blueprint (R29): consumes Memory + 1 of 12 active Core BP slots; over-cap gamble uses exponential + pity
@@ -1333,27 +1332,39 @@ export const economyMethods = {
     if (isSoldier) this._spendSoldierExtra(tIdx, this.resources);
   },
 
-  _canAffordRepTierScaled(tIdx, mult = 1.0, isDirector = false) {
+  _canAffordRepTierScaled(tIdx, mult = 1.0, isDirector = false, isSoldier = false) {
     const table = GAME.repCostByTier;
     const cost = table[Math.min(4, Math.max(0, isDirector ? Math.max(tIdx, 4) : tIdx))];
     if (!cost) return false;
-    if (cost.common && this.resources.common < cost.common * mult) return false;
-    if (cost.uncommon && this.resources.uncommon < cost.uncommon * mult) return false;
-    if (cost.rare && this.resources.rare < cost.rare * mult) return false;
-    if (cost.exotic && this.resources.exotic < cost.exotic * mult) return false;
-    if (cost.nevenite && this.resources.nevenite < cost.nevenite * mult) return false;
+    const extra = isSoldier && GAME.soldierRepCostExtra ? GAME.soldierRepCostExtra[Math.min(4, Math.max(0, tIdx))] : null;
+    const needC = ((cost.common || 0) + (extra?.common || 0)) * mult;
+    const needU = ((cost.uncommon || 0) + (extra?.uncommon || 0)) * mult;
+    const needR = ((cost.rare || 0) + (extra?.rare || 0)) * mult;
+    const needE = ((cost.exotic || 0) + (extra?.exotic || 0)) * mult;
+    const needN = ((cost.nevenite || 0) + (extra?.nevenite || 0)) * mult;
+    if (needC && this.resources.common < needC) return false;
+    if (needU && this.resources.uncommon < needU) return false;
+    if (needR && this.resources.rare < needR) return false;
+    if (needE && this.resources.exotic < needE) return false;
+    if (needN && this.resources.nevenite < needN) return false;
     return true;
   },
 
-  _spendRepTierScaled(tIdx, mult = 1.0, isDirector = false) {
+  _spendRepTierScaled(tIdx, mult = 1.0, isDirector = false, isSoldier = false) {
     const table = GAME.repCostByTier;
     const cost = table[Math.min(4, Math.max(0, isDirector ? Math.max(tIdx, 4) : tIdx))];
     if (!cost) return;
-    if (cost.common) this.resources.common -= cost.common * mult;
-    if (cost.uncommon) this.resources.uncommon -= cost.uncommon * mult;
-    if (cost.rare) this.resources.rare -= cost.rare * mult;
-    if (cost.exotic) this.resources.exotic -= cost.exotic * mult;
-    if (cost.nevenite) this.resources.nevenite -= cost.nevenite * mult;
+    const extra = isSoldier && GAME.soldierRepCostExtra ? GAME.soldierRepCostExtra[Math.min(4, Math.max(0, tIdx))] : null;
+    const needC = ((cost.common || 0) + (extra?.common || 0)) * mult;
+    const needU = ((cost.uncommon || 0) + (extra?.uncommon || 0)) * mult;
+    const needR = ((cost.rare || 0) + (extra?.rare || 0)) * mult;
+    const needE = ((cost.exotic || 0) + (extra?.exotic || 0)) * mult;
+    const needN = ((cost.nevenite || 0) + (extra?.nevenite || 0)) * mult;
+    if (needC) this.resources.common -= needC;
+    if (needU) this.resources.uncommon -= needU;
+    if (needR) this.resources.rare -= needR;
+    if (needE) this.resources.exotic -= needE;
+    if (needN) this.resources.nevenite -= needN;
   },
 
   _harvestProbeNode(i, fac, cat, tier) {

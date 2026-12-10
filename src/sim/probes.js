@@ -549,7 +549,7 @@ export const probesMethods = {
         }
       } else if (f > 0 && f < 32) {
         const cR = catArr[i];
-        const isAggR = roleArr[i] === ROLE_AGGRESSION || actArr[i] === ACT_FIGHT;
+        const isAggR = roleArr[i] === ROLE_AGGRESSION || (cR === CAT_SOLDIER && actArr[i] === ACT_FIGHT);
         if (isAggR || cR === CAT_SOLDIER) {
           const inCovR = this._isInsideFriendlyCoverage(f, px[i], py[i]);
           if (isAggR && !inCovR) m2.rivalDeployedAggro[f]++;
@@ -607,7 +607,8 @@ export const probesMethods = {
     const infraEnergy = Math.max(0, (this.bivouacs?.length || 1) - 1) * 1.25 + (this.caches?.length || 0) * 0.15;
     const exhEnPen = GAME.antiSnowball?.exhaustion?.energyPenalty ?? 0.35;
     const upExtra = (GAME.antiSnowball?.deployedUpkeepMult ?? 2.2) - 1.0;
-    const exhaustEnergyMult = Math.max(0.65, 1 - exhEnPen * Math.pow(m2.windowExhaustion || 0, 1.5));
+    const pWinX = m2.windowExhaustion || 0;
+    const exhaustEnergyMult = Math.max(0.65, 1 - exhEnPen * pWinX * Math.sqrt(pWinX));
     this.energyIn = (1.65 * solarMult + passiveThermal + infraEnergy) * exhaustEnergyMult;
     const depRatio = m2.deployedAggroCount / Math.max(1, this.playerProbeCount);
     const probeUpkeep = Math.sqrt(Math.max(1, this.playerProbeCount)) * 0.24 * (1 + upExtra * depRatio) * Math.max(0.55, 1 - this.mods.energyDrainCut);
@@ -751,7 +752,8 @@ export const probesMethods = {
         const rCacLen = rCaches ? rCaches.length : 0;
         const rRelLen = rRelays ? rRelays.length : 0;
         // Equal-Parity Rival Energy, Deployed 2.2x Upkeep, Live Supply & Exhaustion Overshoot (R30, R31)
-        const rExhMul = Math.max(0.65, 1 - exhEnPen * Math.pow(rv.windowExhaustion || 0, 1.5));
+        const rWinX = rv.windowExhaustion || 0;
+        const rExhMul = Math.max(0.65, 1 - exhEnPen * rWinX * Math.sqrt(rWinX));
         const rPhys = Math.max(1, rv.id < 32 ? this._factionCounts[rv.id] : 1);
         const rDep = rv.id < 32 ? m2.rivalDeployedAggro[rv.id] : 0;
         const rGar = rv.id < 32 ? m2.rivalGarrisonSoldiers[rv.id] : 0;
@@ -1865,8 +1867,10 @@ export const probesMethods = {
         if (this.m2.twinRepCounter >= 3) {
           this.m2.twinRepCounter = 0;
           const twinTierIdx = Math.max(0, Math.min(4, pTier - 1));
-          if (this._canAffordRepTierScaled(twinTierIdx, 0.6)) {
-            this._spendRepTierScaled(twinTierIdx, 0.6);
+          const twinIsDir = pCat === CAT_DIRECTOR;
+          const twinIsSol = pCat === CAT_SOLDIER;
+          if (this._canAffordRepTierScaled(twinTierIdx, 0.6, twinIsDir, twinIsSol)) {
+            this._spendRepTierScaled(twinTierIdx, 0.6, twinIsDir, twinIsSol);
             let tx2 = Math.max(-0.94, Math.min(0.94, cx + 0.0028));
             let ty2 = Math.max(-0.84, Math.min(0.84, cy - 0.0018));
             if (geoGrid && (geoGrid[this._geoIndex(tx2, ty2)] < -0.05 || geoGrid[this._geoIndex(tx2, ty2)] > 0.48)) {
@@ -1959,7 +1963,8 @@ export const probesMethods = {
         if (pCat === CAT_SOLDIER) {
           const rPhysNow = Math.max(1, rv.id < 32 ? this._factionCounts[rv.id] : 1);
           const curMil = rv.id < 32 ? (this.m2.rivalDeployedAggro[rv.id] + this.m2.rivalGarrisonSoldiers[rv.id]) : 0;
-          if (sMult <= 1.0 && curMil + 1 > Math.floor(Math.max(rPhysNow, 0.75 * (rv.peakProbesThisWindow || rPhysNow)) * rvSafe * sMult)) {
+          const effSMult = this.windowNum === 1 ? Math.min(sMult, 1.0) : sMult;
+          if (effSMult <= 1.0 && curMil + 1 > Math.floor(Math.max(rPhysNow, 0.75 * (rv.peakProbesThisWindow || rPhysNow)) * rvSafe * effSMult)) {
             pCat = CAT_COLLECTOR;
           } else {
             if (!rv.res) rv.res = { common: rv.mass || 0, uncommon: 0, rare: 0, exotic: 0, nevenite: 0 };
@@ -2599,7 +2604,7 @@ export const probesMethods = {
                 if (dyD * dyD < dr2 && _simGeoDist2(pxI, pyI, px[j], py[j]) < dr2) { nearDirC = true; break; }
               }
             }
-            const pRepSpd = nearDirC ? pBaseRepSpd * 1.28 : pBaseRepSpd;
+            const pRepSpd = nearDirC ? Math.min(3.0, pBaseRepSpd * 1.28) : pBaseRepSpd;
             const nextCh = rcVal + dt * (pRepSpd > 0.6 ? pRepSpd : 0.6);
             if (nextCh < repDuration[i]) repChannel[i] = nextCh;
             else this._tickPlayerReplication(i, dt, cat, tier, nearDirC, senescence, dir, risk, prio, autonomyBoost);
@@ -2911,7 +2916,7 @@ export const probesMethods = {
 
       // Visible 3D Replication start timer countdown (channeling handled in step 3 fast-path!)
       if (fac === 0 && !isArchiveRecall) {
-        const pRepSpd = nearDir ? pBaseRepSpd * 1.28 : pBaseRepSpd;
+        const pRepSpd = nearDir ? Math.min(3.0, pBaseRepSpd * 1.28) : pBaseRepSpd;
         const nt = repTimer[i] - dt * pRepSpd;
         const clampedNt = nt < -10 ? -10 : nt;
         repTimer[i] = clampedNt;

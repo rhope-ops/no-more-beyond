@@ -388,12 +388,12 @@ export function safeLoadEngine(EngineClass, rawJson) {
       eng.priorityIdx = Math.round(numClamp(data.priorityIdx, 0, 2, 1));
 
       const modBounds = {
-        ratchetExp: [1.0, 2.5], haulMult: [0.4, 12], haulCapFlat: [0, 20], xpRelayMult: [0.2, 12],
-        fidelityFlat: [-0.5, 2.0], repMult: [0.4, 12], xpGainMult: [0.2, 12], diagSpeed: [0.2, 12],
-        combatMult: [0.35, 12], soldierCombatMult: [0.35, 12], surrenderBonus: [0, 10], orbitMult: [0.2, 12],
+        ratchetExp: [1.0, 2.5], haulMult: [0.4, 2.2], haulCapFlat: [0, 20], xpRelayMult: [0.2, 12],
+        fidelityFlat: [-0.5, 0.60], repMult: [0.4, 2.0], xpGainMult: [0.4, 2.2], diagSpeed: [0.2, 12],
+        combatMult: [0.35, 2.2], soldierCombatMult: [0.35, 3.5], surrenderBonus: [0, 10], orbitMult: [0.2, 12],
         directorRadius: [0.05, 0.45], revBonus: [-0.75, 12], aberrRisk: [0, 5], bonusSlots: [0, 40],
-        harvestFlat: [0, 20], ventMult: [0.2, 12], energyDrainCut: [-0.6, 0.6], sensorBonus: [0, 10],
-        speedBonus: [-0.45, 3.0], salvageBonus: [0, 12], masteryXpMult: [0, 12], driftCut: [0, 0.6],
+        harvestFlat: [0, 1.2], ventMult: [0.2, 12], energyDrainCut: [-0.6, 0.45], sensorBonus: [-0.4, 1.2],
+        speedBonus: [-0.45, 0.80], salvageBonus: [0, 12], masteryXpMult: [0, 12], driftCut: [0, 0.6],
         lifespanMult: [0.3, 6.0], chokeBonus: [0, 10], pingCdCut: [0, 0.6], quorumCapMult: [1.0, 4.0],
         shockCut: [0, 0.8], blackBoxLifeMult: [1.0, 4.0], salvageHaulSlow: [0, 0.5], volatileRevBonus: [0, 12]
       };
@@ -455,7 +455,6 @@ export function safeLoadEngine(EngineClass, rawJson) {
           for (const k of Object.keys(eng.m2.rawMods)) {
             eng.m2.rawMods[k] = numClamp(rawM2.rawMods[k], -2, 50, 0);
           }
-          eng._recomputeSoftMods();
         }
         eng.m2.supplyFactor = numClamp(rawM2.supplyFactor, 0, 1, 1);
         eng.m2.transmutedThisWindow = Math.round(numClamp(rawM2.transmutedThisWindow, 0, 6, 0));
@@ -526,6 +525,8 @@ export function safeLoadEngine(EngineClass, rawJson) {
           if (dst.stateHistory.length === 0) dst.stateHistory = ['contested'];
         }
       }
+      // Always recompute Wave A2 soft-capped mods from m2.rawMods (even if data.m2 or rawMods was omitted/null)
+      eng._recomputeSoftMods();
       if (data.directiveMastery && typeof data.directiveMastery === 'object') {
         for (const d of GAME.directives) {
           eng.directiveMastery[d.id] = numClamp(data.directiveMastery[d.id], 0, 1e6, eng.directiveMastery[d.id]);
