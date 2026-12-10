@@ -1,6 +1,6 @@
 # Spec: No More Beyond — Von Neumann Probe Pivot
 
-Status: Draft (Phase A & Phase B refined with Claude Fable 5.2 audit 2026-12-10; M1 Approved 2026-12-09 & Shipped PR #77/#78) · Owner: the Maintainer · Updated: 2026-12-10
+Status: Approved 2026-12-10 (Phase A & Phase B refined with Claude Fable 5.2 audit 2026-12-10; M1 Approved 2026-12-09 & Shipped PR #77/#78) · Owner: the Maintainer · Updated: 2026-12-10
 
 ## Goal
 
