@@ -1219,7 +1219,12 @@ export function bootNMB() {
       // Memory & Blueprints section
       const cap = engine.getEffectiveCapacity ? engine.getEffectiveCapacity() : 100;
       const used = engine.getArchiveUsed ? engine.getArchiveUsed() : 0;
-      elMemStats.textContent = `Memory ${used} / ${cap} · Level ${engine.hivemindLevel} · Relays ${engine.bivouacs.length}`;
+      const frag = Math.round(engine.fragmentationMemory || 0);
+      const coreCnt = engine.archivedBlueprints.length;
+      const maxCore = GAME.memory?.maxCoreBlueprints || 12;
+      const schemaCnt = engine.m2?.passiveSchemas ? engine.m2.passiveSchemas.length : 0;
+      const schemaCap = engine.getSchemaCap ? engine.getSchemaCap() : (4 + (engine.hivemindLevel || 1));
+      elMemStats.textContent = `Memory ${used} / ${cap}${frag > 0 ? ` (${frag} frag)` : ''} · Core ${coreCnt}/${maxCore} · Schemas ${schemaCnt}/${schemaCap} · L${engine.hivemindLevel}`;
       const bpLines = [];
       for (const bp of engine.activeTrials) {
         const diagPct = Math.min(100, Math.max(0, Math.round((bp.diagProgress || 0) * 100)));
@@ -1235,8 +1240,17 @@ export function bootNMB() {
           <button type="button" class="chron-discard-btn" data-discard-trial="${UI_escapeHtml(bp.id)}">Discard (+14 XP)</button>
         </div>`);
       }
-      for (const bp of engine.archivedBlueprints.slice(-4)) {
-        bpLines.push(`<div class="chron-item"><div class="chron-top"><span>${UI_escapeHtml(bp.name)}</span><span class="num" style="color:var(--seaglass);">${bp.cost} Cap</span></div><span class="chron-reason">${UI_escapeHtml(bp.origin)} · ${(bp.efficiency || 1.15).toFixed(2)}× output</span></div>`);
+      const canUnslot = engine.phase === 'introspection' && (engine.m2?.swapsUsedThisIntrospection || 0) < 1;
+      for (const bp of engine.archivedBlueprints.slice(-6)) {
+        const unslotBtn = canUnslot
+          ? `<button type="button" class="unslot-btn" data-unslot-bp="${UI_escapeHtml(bp.id)}">Unslot (20% frag)</button>`
+          : '';
+        bpLines.push(`<div class="chron-item"><div class="chron-top"><span>${UI_escapeHtml(bp.name)}</span><span class="num" style="color:var(--seaglass);">${bp.cost} Cap</span></div><span class="chron-reason">${UI_escapeHtml(bp.origin || bp.bpType || 'Core')} · ${(bp.efficiency || 1.15).toFixed(2)}× output</span>${unslotBtn}</div>`);
+      }
+      if (engine.m2?.passiveSchemas && engine.m2.passiveSchemas.length > 0) {
+        for (const sc of engine.m2.passiveSchemas.slice(-4)) {
+          bpLines.push(`<div class="chron-item"><div class="chron-top"><span>${UI_escapeHtml(sc.title)} ${toRoman(sc.rank || 1)}</span><span class="num" style="color:var(--mist);">0 Cap</span></div><span class="chron-reason">Passive Schema · ${UI_escapeHtml(sc.tag || 'Schema')}</span></div>`);
+        }
       }
       elBpList.innerHTML = bpLines.length ? bpLines.join('') : '<div class="chron-item"><span class="chron-reason">No archived blueprints yet. Select blueprints during Introspection.</span></div>';
 
@@ -1327,13 +1341,25 @@ export function bootNMB() {
 
   if (elBpList) {
     elBpList.addEventListener('click', (e) => {
-      const btn = e.target.closest('[data-discard-trial]');
-      if (!btn) return;
-      unlockAudio();
-      const bpId = btn.getAttribute('data-discard-trial');
-      if (bpId && typeof engine.discardTrial === 'function' && engine.discardTrial(bpId)) {
-        audio.playUiClick?.();
-        renderChronicle();
+      const discardBtn = e.target.closest('[data-discard-trial]');
+      if (discardBtn) {
+        unlockAudio();
+        const bpId = discardBtn.getAttribute('data-discard-trial');
+        if (bpId && typeof engine.discardTrial === 'function' && engine.discardTrial(bpId)) {
+          audio.playUiClick?.();
+          renderChronicle();
+        }
+        return;
+      }
+      const unslotBtn = e.target.closest('[data-unslot-bp]');
+      if (unslotBtn) {
+        unlockAudio();
+        const bpId = unslotBtn.getAttribute('data-unslot-bp');
+        if (bpId && typeof engine.unslotBlueprint === 'function' && engine.unslotBlueprint(bpId)) {
+          audio.playUiClick?.();
+          renderChronicle();
+          if (engine.phase === 'introspection' && !modalIntro.hidden) renderIntroPools();
+        }
       }
     });
   }
@@ -2063,16 +2089,23 @@ export function bootNMB() {
     const t = engine.windowTelemetry || { dominantFunction: 'COLLECTION' };
     const capLabel = pendingCapGain > 0 ? `${baseCap}+${pendingCapGain}` : `${baseCap}`;
     const usedLabel = bpPickedCost > 0 ? `${usedCap}+${bpPickedCost}` : `${usedCap}`;
-    elIntroSummary.textContent = `Weighted by Window ${toRoman(engine.windowNum)} Delegation — dominant focus: ${(t.dominantFunction || 'collection').toLowerCase()} · Memory ${usedLabel} / ${capLabel}`;
+    const fragMem = Math.round(engine.fragmentationMemory || 0);
+    const coreCnt = engine.archivedBlueprints ? engine.archivedBlueprints.length : 0;
+    const maxCore = GAME.memory?.maxCoreBlueprints || 12;
+    const schemaCnt = engine.m2?.passiveSchemas ? engine.m2.passiveSchemas.length : 0;
+    const schemaCap = engine.getSchemaCap ? engine.getSchemaCap() : (4 + (engine.hivemindLevel || 1));
+    const eraLbl = (engine.currentDraftEra || 'early').toUpperCase();
+    elIntroSummary.textContent = `${eraLbl} Era · Window ${toRoman(engine.windowNum)} focus: ${(t.dominantFunction || 'collection').toLowerCase()} · Memory ${usedLabel} / ${capLabel}${fragMem > 0 ? ` (${fragMem} frag)` : ''} · Core ${coreCnt}/${maxCore} · Schemas ${schemaCnt}/${schemaCap}`;
 
     // Update step header indicators
     const stepEls = elIntroSteps ? elIntroSteps.querySelectorAll('[data-step]') : [];
     stepEls.forEach(sp => {
       const sIdx = Number(sp.dataset.step);
       const sKey = INTRO_STAGES[sIdx]?.key;
+      const sList = engine.introspectionPools?.[sKey] || [];
       const sPicks = (engine.introspectionPicks?.[sKey] || []).length;
       sp.classList.toggle('step-active', sIdx === introStageIdx);
-      sp.classList.toggle('step-done', sIdx !== introStageIdx && sPicks >= 2);
+      sp.classList.toggle('step-done', sIdx !== introStageIdx && sPicks >= Math.min(2, sList.length));
     });
 
     elIntroCardDeck.innerHTML = '';
@@ -2099,15 +2132,29 @@ export function bootNMB() {
         ? '<circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.4"/><circle cx="7" cy="7" r="2.8" fill="currentColor"/>'
         : '<circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.2"/>';
 
+      const cardEra = card.era || 'early';
+      const eraCls = cardEra === 'late' ? 'era-badge era-late' : (cardEra === 'mid' ? 'era-badge era-mid' : 'era-badge');
+      const curRank = (engine.m2?.cardRanks && engine.m2.cardRanks[card.id]) || 0;
+      const maxRank = card.maxRank || (card.unique ? 1 : 3);
+      const nextRank = Math.min(maxRank, curRank + 1);
+      const rankHtml = maxRank > 1
+        ? `<span class="rank-pip">Rank ${toRoman(nextRank)}/${toRoman(maxRank)}</span>`
+        : '';
+
       const badgesHtml = `<div class="card-badges">
         <span class="rarity-badge rarity-${raritySlug}">${UI_escapeHtml(rarity)}</span>
+        <span class="${eraCls}">${UI_escapeHtml(cardEra)}</span>
+        ${rankHtml}
         ${card.unique ? '<span class="unique-pip">UNIQUE</span>' : ''}
       </div>`;
 
-      // M3: Compute Blueprint Memory cost & Fidelity % LIVE from current availFreeCap (reflects Pool 2 Memory picks!)
+      // R29: Compute Blueprint Memory cost, Passive Schema chip & live Over-Cap Fidelity % + Pity
       let metaItems = '';
       let liveTradeoff = card.tradeoff || '';
-      if (card.cost > 0 || card.kind === 'blueprint_gamble') {
+      const pityActive = (engine.gambleFailStreak || 0) >= (GAME.memory?.gamblePityThreshold ?? 2);
+      if (card.bpKind === 'schema') {
+        metaItems += `<span class="schema-chip num">0 Mem · Schema ${schemaCnt}/${schemaCap}</span>`;
+      } else if (card.cost > 0 || card.kind === 'blueprint_gamble') {
         let otherBpCost = 0;
         if (st.key === 'blueprint') {
           for (const bIdx of picks) {
@@ -2120,20 +2167,23 @@ export function bootNMB() {
         if (card.cost > 0) {
           metaItems += `<span class="mem-chip num">${card.cost} Mem</span>`;
         }
+        const bpTier = card.tier || (cardEra === 'late' ? 4 : (cardEra === 'mid' ? 3 : 2));
+        const pChance = typeof engine.computeOverCapGambleChance === 'function'
+          ? engine.computeOverCapGambleChance(card.cost || 0, availFreeCap, bpTier, card.cat || 0)
+          : ((card.cost || 0) <= availFreeCap ? 1.0 : Math.max(0.05, availFreeCap / Math.max(1, card.cost || 1)));
+        const fidPct = Math.round(pChance * 100);
         if (card.kind === 'blueprint_gamble') {
-          const fidPct = card.cost <= availFreeCap
-            ? 100
-            : Math.max(12, Math.round((availFreeCap / Math.max(1, card.cost)) * 100));
           const fidCls = fidPct >= 100 ? 'fid-safe' : (fidPct >= 50 ? 'fid-warn' : 'fid-danger');
           const fidLbl = fidPct >= 100 ? '100% Fidelity' : (fidPct >= 50 ? `${fidPct}% Fidelity Gamble` : `${fidPct}% Fidelity Risk`);
           metaItems += `<span class="fidelity-badge ${fidCls} num">${fidLbl}</span>`;
+          if (fidPct < 100 && pityActive) metaItems += '<span class="pity-chip">+15% Pity</span>';
           liveTradeoff = fidPct < 100
             ? `${fidPct}% fidelity — exceeds free Memory (${availFreeCap}/${card.cost}).`
             : '';
         } else if (st.key === 'blueprint' && card.cost > 0 && card.cost > availFreeCap) {
-          const estFid = Math.max(12, Math.round((availFreeCap / Math.max(1, card.cost)) * 100));
-          const fidCls = estFid >= 50 ? 'fid-warn' : 'fid-danger';
-          metaItems += `<span class="fidelity-badge ${fidCls} num">${estFid}% Fidelity · Over Cap</span>`;
+          const fidCls = fidPct >= 50 ? 'fid-warn' : 'fid-danger';
+          metaItems += `<span class="fidelity-badge ${fidCls} num">${fidPct}% Fidelity · Over Cap</span>`;
+          if (pityActive) metaItems += '<span class="pity-chip">+15% Pity</span>';
         }
       }
       const metaHtml = metaItems ? `<div class="card-meta-row">${metaItems}</div>` : '';
@@ -2439,6 +2489,17 @@ export function bootNMB() {
     if (modalDirective.hidden && modalWorld.hidden && (!modalGuide || modalGuide.hidden)) {
       if (inDecision) {
         engine.step(rawDt, dilatedScale);
+      } else if (engine.phase === 'accumulation' && (engine.speedMult || 1) > 1) {
+        // R27: Keep each sim step <= 0.1 s (10 Hz) with max 4 sim steps per rendered frame at 4x
+        const spd = Math.max(1, engine.speedMult || 1);
+        let remSim = Math.min(0.4, rawDt * dilatedScale * spd);
+        let steps = 0;
+        while (remSim > 1e-6 && steps < 4 && engine.phase === 'accumulation' && !engine.miraclePrompt && !engine.collapsePrompt) {
+          const stepSim = remSim > 0.1 ? 0.1 : remSim;
+          engine.step(stepSim / spd, 0);
+          remSim -= stepSim;
+          steps++;
+        }
       } else {
         engine.step(rawDt * dilatedScale, 0);
       }

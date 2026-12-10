@@ -172,6 +172,20 @@ export const saveMethods = {
       convergenceRoute: this.convergenceRoute || null,
       launched: Boolean(this.launched),
       spaceTransition: this.spaceTransition || null,
+      m2: {
+        cardRanks: { ...this.m2.cardRanks },
+        passiveSchemas: this.m2.passiveSchemas.map(s => ({
+          id: s.id,
+          title: s.title,
+          era: s.era || 'early',
+          rarity: s.rarity || 'Core',
+          tag: s.tag || 'Schema',
+          rank: s.rank || 1
+        })),
+        swapsUsedThisIntrospection: this.m2.swapsUsedThisIntrospection || 0,
+        twinRepCounter: this.m2.twinRepCounter || 0,
+        rawMods: { ...this.m2.rawMods }
+      },
       rngState,
       nodeState,
       extraNodes,
@@ -298,6 +312,57 @@ export function safeLoadEngine(EngineClass, rawJson) {
           }
         }
       }
+      // Restore & strictly clamp Wave A2 this.m2 container (R28/R29)
+      if (data.m2 && typeof data.m2 === 'object' && !Array.isArray(data.m2)) {
+        const rawM2 = data.m2;
+        const catalogById = new Map();
+        for (const c of GAME.accumulationPool) catalogById.set(c.id, c);
+        for (const c of GAME.hivemindPool) catalogById.set(c.id, c);
+        for (const c of GAME.blueprintPool) catalogById.set(c.id, c);
+
+        eng.m2.cardRanks = Object.create(null);
+        if (rawM2.cardRanks && typeof rawM2.cardRanks === 'object' && !Array.isArray(rawM2.cardRanks)) {
+          for (const [cid, rVal] of Object.entries(rawM2.cardRanks)) {
+            const card = catalogById.get(cid);
+            if (!card) continue;
+            const maxR = card.maxRank || (card.unique ? 1 : 3);
+            eng.m2.cardRanks[cid] = Math.round(numClamp(rVal, 1, maxR, 1));
+          }
+        }
+
+        const schemaCap = eng.getSchemaCap();
+        const schemaById = new Map(GAME.blueprintPool.filter(c => c.bpKind === 'schema').map(c => [c.id, c]));
+        eng.m2.passiveSchemas = [];
+        const seenSchemas = new Set();
+        if (Array.isArray(rawM2.passiveSchemas)) {
+          for (const s of rawM2.passiveSchemas) {
+            if (eng.m2.passiveSchemas.length >= schemaCap) break;
+            if (!s || typeof s !== 'object' || typeof s.id !== 'string') continue;
+            const def = schemaById.get(s.id);
+            if (!def || seenSchemas.has(def.id)) continue;
+            seenSchemas.add(def.id);
+            const maxR = def.maxRank || 3;
+            eng.m2.passiveSchemas.push({
+              id: def.id,
+              title: def.title,
+              era: def.era || 'early',
+              rarity: def.rarity || 'Core',
+              tag: def.tag || 'Schema',
+              rank: Math.round(numClamp(s.rank, 1, maxR, 1))
+            });
+          }
+        }
+
+        eng.m2.swapsUsedThisIntrospection = Math.round(numClamp(rawM2.swapsUsedThisIntrospection, 0, 1, 0));
+        eng.m2.twinRepCounter = Math.round(numClamp(rawM2.twinRepCounter, 0, 2, 0));
+
+        if (rawM2.rawMods && typeof rawM2.rawMods === 'object' && !Array.isArray(rawM2.rawMods)) {
+          for (const k of Object.keys(eng.m2.rawMods)) {
+            eng.m2.rawMods[k] = numClamp(rawM2.rawMods[k], -2, 50, 0);
+          }
+          eng._recomputeSoftMods();
+        }
+      }
       if (data.directiveMastery && typeof data.directiveMastery === 'object') {
         for (const d of GAME.directives) {
           eng.directiveMastery[d.id] = numClamp(data.directiveMastery[d.id], 0, 1e6, eng.directiveMastery[d.id]);
@@ -314,7 +379,9 @@ export function safeLoadEngine(EngineClass, rawJson) {
         diagProgress: numClamp(bp.diagProgress, 0, 1.0, 0),
         anomalyDelta: numClamp(bp.anomalyDelta, -0.5, 0.5, 0)
       } : null;
-      eng.archivedBlueprints = Array.isArray(data.archivedBlueprints) ? data.archivedBlueprints.map(sanitizeBp).filter(Boolean) : [];
+      eng.archivedBlueprints = Array.isArray(data.archivedBlueprints)
+        ? data.archivedBlueprints.map(sanitizeBp).filter(Boolean).slice(0, GAME.memory.maxCoreBlueprints || 12)
+        : [];
       eng.volatileBuffer = Array.isArray(data.volatileBuffer) ? data.volatileBuffer.map(sanitizeBp).filter(Boolean) : [];
       if (Array.isArray(data.activeTrials)) {
         eng.activeTrials = data.activeTrials.map(sanitizeBp).filter(Boolean).slice(0, GAME.memory.maxActiveTrials);
@@ -439,7 +506,6 @@ export function safeLoadEngine(EngineClass, rawJson) {
           ptr += run;
           val = val ? 0 : 1;
         }
-        eng.fogDirty = true;
       }
       if (eng.bivouacs[0]) eng.revealFog(eng.bivouacs[0].x, eng.bivouacs[0].y, 0.052);
       for (let b = 1; b < eng.bivouacs.length; b++) eng.revealFog(eng.bivouacs[b].x, eng.bivouacs[b].y, 0.044);
@@ -625,11 +691,14 @@ export function safeLoadEngine(EngineClass, rawJson) {
             if (it.kind === 'blueprint_gamble' && typeof it.bpId === 'string') {
               const topBp = eng.volatileBuffer.find(b => b.id === it.bpId);
               if (topBp && !bpSeen.has(`codify_${topBp.id}`)) {
-                const fidelityPct = topBp.cost <= freeCap ? 100 : Math.max(12, Math.round((freeCap / Math.max(1, topBp.cost)) * 100));
+                const p = eng.computeOverCapGambleChance(topBp.cost, freeCap, topBp.tier || 3, topBp.cat || 0);
+                const fidelityPct = Math.round(p * 100);
                 bpOffers.push({
                   id: `codify_${topBp.id}`,
                   pool: 'blueprint',
+                  era: eng.currentDraftEra,
                   rarity: 'Volatile',
+                  bpKind: 'core',
                   bpType: 'Volatile',
                   kind: 'blueprint_gamble',
                   title: `Codify ${topBp.name}`,

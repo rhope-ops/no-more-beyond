@@ -6,6 +6,11 @@ import {
   CARGO_ENERGY, CARGO_SALVAGE
 } from './state.js';
 
+export function softCap(x, k) {
+  if (!Number.isFinite(x) || x <= k || k <= 0) return x;
+  return k + k * (x - k) / x;
+}
+
 export const economyMethods = {
   _seedInitialTrialBlueprint() {
     this.activeTrials = [this._createBlueprint(1, CAT_COLLECTOR, 'TRIAL')];
@@ -35,35 +40,78 @@ export const economyMethods = {
     };
   },
 
+  computeHivemindLevel(totalXp) {
+    const xp = Math.max(0, Number.isFinite(totalXp) ? totalXp : 0);
+    const table = GAME.memory.levelThresholds;
+    if (!Array.isArray(table) || table.length === 0) {
+      return 1 + Math.floor(Math.sqrt(xp / 45));
+    }
+    let lvl = 1;
+    for (let i = 1; i < table.length; i++) {
+      if (xp >= table[i]) lvl = i + 1;
+      else break;
+    }
+    const last = table[table.length - 1];
+    if (xp > last) {
+      const step = GAME.memory.levelStepAboveTable || 200000;
+      lvl = table.length + Math.floor((xp - last) / step);
+    }
+    return lvl;
+  },
+
   getEffectiveCapacity() {
-    this.hivemindLevel = 1 + Math.floor(Math.sqrt(Math.max(0, this.schemaXp + this.appliedXp) / 45));
-    let cap = this.capacityBase + this.capacityCards + this.metaInsights.permanentCapacity + (this.hivemindLevel - 1) * 4;
-    cap += (this.bivouacs.length - 1) * GAME.memory.bivouacCapacityGain;
-    // Director hubs contribute to capacity (exact O(1) counter maintained in spawnProbe/killProbe/fracture)
-    cap += Math.min(8, this._playerDirectorCount) * GAME.memory.directorCapacityGain;
+    this.hivemindLevel = this.computeHivemindLevel(this.schemaXp + this.appliedXp);
+    const capSoftK = GAME.memory.softCaps?.capacityFlat || 80;
+    let cap = this.capacityBase
+      + 10 * (this.hivemindLevel - 1)
+      + Math.max(0, this.bivouacs.length - 1) * GAME.memory.bivouacCapacityGain
+      + Math.min(8, this._playerDirectorCount) * GAME.memory.directorCapacityGain
+      + softCap(this.capacityCards, capSoftK)
+      + (this.metaInsights.permanentCapacity || 0);
     if (this.activeGambits.cannibalize > 0) cap *= 0.75;
     if (this.activeGambits.volatile_compress > 0) cap *= 1.50;
     return Math.max(40, Math.round(cap));
+  },
+
+  _grantFailureSchemaXp(rawXp) {
+    const cap = GAME.memory.maxFailureSchemaXpPerWindow || 40;
+    const used = this.failureSchemaXpThisWindow || 0;
+    const room = Math.max(0, cap - used);
+    const granted = Math.min(room, Math.max(0, Math.round(rawXp || 0)));
+    if (granted > 0) {
+      this.schemaXp += granted;
+      this.failureSchemaXpThisWindow = used + granted;
+    }
+    return granted;
   },
 
   discardTrial(bpId) {
     const idx = this.activeTrials.findIndex(b => b.id === bpId);
     if (idx < 0) return false;
     const bp = this.activeTrials.splice(idx, 1)[0];
-    this.schemaXp += 14;
-    this.logEvent(`TRIAL DISCARDED (${bp.id}) · +14 FAILURE SCHEMA XP`);
+    const granted = this._grantFailureSchemaXp(14);
+    this.logEvent(`TRIAL DISCARDED (${bp.id}) · +${granted} FAILURE SCHEMA XP`);
     return true;
   },
 
   getArchiveUsed() {
     let sum = 0;
-    for (const bp of this.archivedBlueprints) sum += bp.cost;
-    return sum;
+    for (const bp of this.archivedBlueprints) sum += (bp.cost || 0);
+    return sum + Math.round(this.fragmentationMemory || 0);
+  },
+
+  getSchemaCap() {
+    this.getEffectiveCapacity();
+    return (GAME.memory.baseSchemaCap || 4) + Math.max(1, this.hivemindLevel || 1);
+  },
+
+  getCoreBlueprintCount() {
+    return this.archivedBlueprints.length;
   },
 
   getFidelityFor(tier, catIdx, nearDirector = false) {
     const tInfo = GAME.specTiers[Math.min(4, Math.max(0, tier - 1))];
-    const cInfo = GAME.categories[catIdx];
+    const cInfo = GAME.categories[catIdx] || GAME.categories[0];
     const complexity = tInfo.complexity * cInfo.complexityMult;
     const capRatio = this.getEffectiveCapacity() / Math.max(1, complexity);
     const risk = GAME.doctrine.risks[this.riskIdx];
@@ -72,7 +120,63 @@ export const economyMethods = {
     if (this.activeGambits.overclock_rep > 0) fid += GAME.gambits[0].fidelityDelta;
     if (this.weather.solarStormTimer > 0) fid -= 0.14;
     if (this.integrationShock > 0) fid -= 0.12;
-    return Math.max(0.03, Math.min(0.98, fid));
+    return Math.max(0.03, Math.min(0.95, fid));
+  },
+
+  computeOverCapGambleChance(cost, freeCap, bpTier = 3, bpCat = 0) {
+    const c = Math.max(0, Number(cost) || 0);
+    const fc = Math.max(0, Number(freeCap) || 0);
+    if (c <= fc) return 1.0;
+    const over = c - fc;
+    const baseFid = this.getFidelityFor(bpTier, bpCat, false);
+    const pityThresh = GAME.memory.gamblePityThreshold ?? 2;
+    const pityBonus = (this.gambleFailStreak || 0) >= pityThresh ? (GAME.memory.gamblePityBonus ?? 0.15) : 0;
+    const raw = baseFid * Math.exp(-1.2 * over / Math.max(1, c)) + pityBonus;
+    return Math.max(0.05, Math.min(0.95, raw));
+  },
+
+  _recomputeSoftMods() {
+    const rm = this.m2.rawMods;
+    const sc = GAME.memory.softCaps;
+    this.mods.repMult = Math.max(0.40, 1 + softCap(rm.repMult, sc.repMult));
+    this.mods.speedBonus = Math.max(-0.45, softCap(rm.speedBonus, sc.speedBonus));
+    this.mods.harvestFlat = softCap(rm.harvestFlat, sc.harvestFlat);
+    const cEff = Math.max(0.35, 1 + softCap(rm.combatMult, sc.combat));
+    const totalCEff = Math.max(0.35, 1 + softCap(rm.combatMult + rm.soldierCombatMult, sc.combat));
+    this.mods.combatMult = cEff;
+    this.mods.soldierCombatMult = Math.max(0.35, totalCEff / cEff);
+    this.mods.fidelityFlat = softCap(rm.fidelityFlat, sc.fidelityFlat);
+    this.mods.energyDrainCut = Math.max(-0.60, Math.min(0.45, softCap(rm.energyDrainCut, sc.energyDrainCut)));
+    this.mods.haulMult = Math.max(0.40, 1 + softCap(rm.haulMult, sc.haulMult));
+    this.mods.sensorBonus = Math.max(-0.40, softCap(rm.sensorBonus, sc.sensorBonus));
+    this.mods.xpGainMult = Math.max(0.40, 1 + softCap(rm.xpGainMult, sc.xpGainMult));
+  },
+
+  unslotBlueprint(bpId) {
+    if (this.phase !== 'introspection') return false;
+    if ((this.m2.swapsUsedThisIntrospection || 0) >= 1) return false;
+    const idx = this.archivedBlueprints.findIndex(b => b.id === bpId);
+    if (idx < 0) return false;
+    const bp = this.archivedBlueprints.splice(idx, 1)[0];
+    bp.decay = 1.0;
+    this.volatileBuffer.push(bp);
+    const frag = Math.round((bp.cost || 0) * (GAME.memory.fragmentationRate || 0.20));
+    this.fragmentationMemory = (this.fragmentationMemory || 0) + frag;
+    this.m2.swapsUsedThisIntrospection = 1;
+    if (bp.cardId) {
+      const curR = this.m2.cardRanks[bp.cardId] || 0;
+      const card = GAME.blueprintPool.find(c => c.id === bp.cardId);
+      if (card && curR > 0) {
+        const scales = GAME.memory.rankScales || [1.0, 0.6, 0.4];
+        const scale = scales[Math.min(scales.length - 1, curR - 1)] ?? 0.4;
+        if (curR <= 1) delete this.m2.cardRanks[bp.cardId];
+        else this.m2.cardRanks[bp.cardId] = curR - 1;
+        if (card.unique) this.ownedUniqueIds.delete(bp.cardId);
+        if (card.effect) this._revertCardEffect(card.effect, scale);
+      }
+    }
+    this.logEvent(`UNSLOTTED ${bp.name} -> VOLATILE BUFFER (+${frag} FRAGMENTATION)`);
+    return true;
   },
 
   activateGambit(id, free = false) {
@@ -149,9 +253,76 @@ export const economyMethods = {
     return true;
   },
 
+  getEffectiveDraftEraRank(draftEra = this.currentDraftEra) {
+    const eraMap = { early: 0, mid: 1, late: 2 };
+    const baseRank = eraMap[draftEra] ?? 0;
+    this.getEffectiveCapacity();
+    const lvl = this.hivemindLevel || 1;
+    const levelRank = lvl >= 9 ? 2 : (lvl >= 5 ? 1 : 0);
+    return Math.max(baseRank, levelRank);
+  },
+
+  _getEligiblePoolCards(poolName, effRank, excludeIds = null) {
+    const eraMap = { early: 0, mid: 1, late: 2 };
+    const src = poolName === 'accumulation' ? GAME.accumulationPool
+      : poolName === 'hivemind' ? GAME.hivemindPool
+      : GAME.blueprintPool;
+    const schemaCap = this.getSchemaCap();
+    const schemaCount = this.m2.passiveSchemas.length;
+    const filterFn = (c, ignoreSchemaCap) => {
+      if (excludeIds && excludeIds.has(c.id)) return false;
+      if ((eraMap[c.era] ?? 0) > effRank) return false;
+      const curRank = this.m2.cardRanks[c.id] || 0;
+      const maxRank = c.maxRank || (c.unique ? 1 : 3);
+      if (curRank >= maxRank) return false;
+      if (c.unique && this.ownedUniqueIds.has(c.id)) return false;
+      if (!ignoreSchemaCap && poolName === 'blueprint' && c.bpKind === 'schema' && curRank === 0 && schemaCount >= schemaCap) {
+        return false;
+      }
+      return true;
+    };
+    let eligible = src.filter(c => filterFn(c, false));
+    if (poolName === 'blueprint' && eligible.length < 2) {
+      eligible = src.filter(c => filterFn(c, true));
+    }
+    return eligible;
+  },
+
+  _sampleEraPool(eligible, slotsToFill, effRank, baseWeightFn = null) {
+    if (slotsToFill <= 0 || eligible.length === 0) return [];
+    const eraMap = { early: 0, mid: 1, late: 2 };
+    const ew = GAME.memory.eraWeights || { current: 3.0, prev: 1.5, twoBack: 0.5 };
+    const weightFn = (c) => {
+      const diff = Math.max(0, effRank - (eraMap[c.era] ?? 0));
+      const eraW = diff === 0 ? ew.current : (diff === 1 ? ew.prev : ew.twoBack);
+      return eraW * (baseWeightFn ? baseWeightFn(c) : 1.0);
+    };
+    const out = [];
+    const pickedIds = new Set();
+    if (effRank >= 1 && slotsToFill >= 2) {
+      const curEraEligible = eligible.filter(c => (eraMap[c.era] ?? 0) === effRank);
+      const guaranteeCount = Math.min(2, curEraEligible.length, slotsToFill);
+      if (guaranteeCount > 0) {
+        const guaranteed = this._sampleUnique(curEraEligible, guaranteeCount, weightFn);
+        for (const g of guaranteed) {
+          out.push(g);
+          pickedIds.add(g.id);
+        }
+      }
+    }
+    const remSlots = slotsToFill - out.length;
+    if (remSlots > 0) {
+      const rest = eligible.filter(c => !pickedIds.has(c.id));
+      const extra = this._sampleUnique(rest, remSlots, weightFn);
+      for (const e of extra) out.push(e);
+    }
+    return out;
+  },
+
   _enterIntrospection(opts = {}) {
     this.currentDraftEra = opts.era || this.getEraForWindow(this.windowNum);
     this._internal.currentDraftIsBanked = Boolean(opts.isBanked);
+    this.m2.swapsUsedThisIntrospection = 0;
     this.phase = 'introspection';
     this.phaseTime = 0;
     this.pings = [];
@@ -159,6 +330,9 @@ export const economyMethods = {
 
     let contestedCount = 0;
     if (!this._internal.currentDraftIsBanked) {
+      // Clear temporary Fragmentation from previous Introspection swap (R29)
+      this.fragmentationMemory = 0;
+
       // Award Mastery XP using sublinear sqrt(harvested) + window XP delta, capped at +1 Rank per window (M3)
       const windowXpDelta = Math.max(0, (this.schemaXp + this.appliedXp) - (this._internal.windowXpStart || 0));
       const masteryGain = Math.round((18 + Math.sqrt(Math.max(0, this.windowTelemetry.harvested)) * 1.5 + windowXpDelta * 0.02) * (1 + this.mods.masteryXpMult));
@@ -215,24 +389,28 @@ export const economyMethods = {
       return w;
     };
 
-    // Build 3 Introspection Draft Pools — 5 cards each, filtering already-owned unique cards & weighted by Delegation focus
-    const availAcc = GAME.accumulationPool.filter(c => !c.unique || !this.ownedUniqueIds.has(c.id));
-    const availHiv = GAME.hivemindPool.filter(c => !c.unique || !this.ownedUniqueIds.has(c.id));
-    const availBp = GAME.blueprintPool.filter(c => !c.unique || !this.ownedUniqueIds.has(c.id));
+    // R28: Era-gated eligibility with Level 5/9 early-unlock bypass & >=2 current-Era guarantee
+    const effRank = this.getEffectiveDraftEraRank(this.currentDraftEra);
+    const availAcc = this._getEligiblePoolCards('accumulation', effRank);
+    const availHiv = this._getEligiblePoolCards('hivemind', effRank);
+    const availBp = this._getEligiblePoolCards('blueprint', effRank);
 
-    const accOffers = this._sampleUnique(availAcc.length >= 5 ? availAcc : GAME.accumulationPool, 5, cardWeight);
-    const hivOffers = this._sampleUnique(availHiv.length >= 5 ? availHiv : GAME.hivemindPool, 5, cardWeight);
+    const accOffers = this._sampleEraPool(availAcc, Math.min(5, availAcc.length), effRank, cardWeight);
+    const hivOffers = this._sampleEraPool(availHiv, Math.min(5, availHiv.length), effRank, cardWeight);
 
-    // Blueprint Pool: inject up to 2 discovered Volatile Blueprints + fill to 5 from typed Blueprints
+    // Blueprint Pool: inject up to 2 discovered Volatile Blueprints + fill remaining slots up to 5
     const bpOffers = [];
     const freeCap = Math.max(0, this.getEffectiveCapacity() - this.getArchiveUsed());
     for (let b = 0; b < Math.min(2, this.volatileBuffer.length); b++) {
       const topBp = this.volatileBuffer[b];
-      const fidelityPct = topBp.cost <= freeCap ? 100 : Math.max(12, Math.round((freeCap / Math.max(1, topBp.cost)) * 100));
+      const p = this.computeOverCapGambleChance(topBp.cost, freeCap, topBp.tier || 3, topBp.cat || 0);
+      const fidelityPct = Math.round(p * 100);
       bpOffers.push({
         id: `codify_${topBp.id}`,
         pool: 'blueprint',
+        era: this.currentDraftEra,
         rarity: 'Volatile',
+        bpKind: 'core',
         bpType: 'Volatile',
         kind: 'blueprint_gamble',
         title: `Codify ${topBp.name}`,
@@ -242,11 +420,24 @@ export const economyMethods = {
         tradeoff: fidelityPct < 100 ? `${fidelityPct}% fidelity — exceeds free Memory (${freeCap}/${topBp.cost}).` : '',
         bpId: topBp.id,
         cost: topBp.cost,
+        tier: topBp.tier || 3,
+        cat: topBp.cat || 0,
         fidelityPct
       });
     }
-    const staticBps = this._sampleUnique(availBp.length >= 5 ? availBp : GAME.blueprintPool, 5 - bpOffers.length);
+    const staticSlots = Math.max(0, 5 - bpOffers.length);
+    const staticBps = this._sampleEraPool(availBp, Math.min(staticSlots, availBp.length), effRank, cardWeight);
     for (const sbp of staticBps) bpOffers.push(sbp);
+
+    // Pool exhaustion fallback (R28): if < 2 offers in a pool, auto-grant +15 Schema XP per missing pick
+    for (const [pName, offers] of [['accumulation', accOffers], ['hivemind', hivOffers], ['blueprint', bpOffers]]) {
+      if (offers.length < 2) {
+        const missing = 2 - offers.length;
+        const xpBonus = missing * 15;
+        this.schemaXp += xpBonus;
+        this.logEvent(`POOL EXHAUSTED (${pName.toUpperCase()}) · +${xpBonus} SCHEMA XP`);
+      }
+    }
 
     this.introspectionPools = {
       accumulation: accOffers,
@@ -258,16 +449,16 @@ export const economyMethods = {
       hivemind: [],
       blueprint: []
     };
-    // Contract A.6: Guarantee 1 reroll slot (>= 0) per non-empty pool (prefer static BP slot over Volatile gamble slot 0)
+    // R28: If eligible < 6, disable reroll (-1); else guarantee 1 reroll slot per pool
     const bpVolatileCount = bpOffers.filter(c => c.kind === 'blueprint_gamble').length;
-    const bpRerollIdx = bpOffers.length === 0
+    const bpRerollIdx = (availBp.length + bpVolatileCount < 6 || bpOffers.length === 0)
       ? -1
       : (bpOffers.length > bpVolatileCount
         ? bpVolatileCount + Math.floor(this.rng.draft() * (bpOffers.length - bpVolatileCount))
         : Math.floor(this.rng.draft() * bpOffers.length));
     this.introspectionRerolls = {
-      accumulation: accOffers.length > 0 ? Math.floor(this.rng.draft() * accOffers.length) : -1,
-      hivemind: hivOffers.length > 0 ? Math.floor(this.rng.draft() * hivOffers.length) : -1,
+      accumulation: (availAcc.length >= 6 && accOffers.length > 0) ? Math.floor(this.rng.draft() * accOffers.length) : -1,
+      hivemind: (availHiv.length >= 6 && hivOffers.length > 0) ? Math.floor(this.rng.draft() * hivOffers.length) : -1,
       blueprint: bpRerollIdx
     };
 
@@ -275,7 +466,11 @@ export const economyMethods = {
     this.introspectionOffers = [bpOffers[0], hivOffers[0], accOffers[0]];
 
     if (this.autoCycle) {
-      this.introspectionPicks = { accumulation: [0, 1], hivemind: [0, 1], blueprint: [0, 1] };
+      this.introspectionPicks = {
+        accumulation: accOffers.length >= 2 ? [0, 1] : (accOffers.length === 1 ? [0] : []),
+        hivemind: hivOffers.length >= 2 ? [0, 1] : (hivOffers.length === 1 ? [0] : []),
+        blueprint: bpOffers.length >= 2 ? [0, 1] : (bpOffers.length === 1 ? [0] : [])
+      };
       this.confirmIntrospectionPools();
     }
   },
@@ -285,24 +480,24 @@ export const economyMethods = {
     if (!this.introspectionRerolls || this.introspectionRerolls[poolName] !== idx) return false;
     const pool = this.introspectionPools[poolName];
     if (!pool || idx < 0 || idx >= pool.length) return false;
-    const sourcePool = poolName === 'accumulation' ? GAME.accumulationPool
-      : poolName === 'hivemind' ? GAME.hivemindPool
-      : GAME.blueprintPool;
     const shownIds = new Set(pool.map(c => c.id));
-    const currentId = pool[idx].id;
-    // 3-tier exhaustion-safe candidate search
-    let candidates = sourcePool.filter(c => !shownIds.has(c.id) && (!c.unique || !this.ownedUniqueIds.has(c.id)));
-    if (candidates.length === 0) {
-      candidates = sourcePool.filter(c => c.id !== currentId && !c.unique);
-    }
-    if (candidates.length === 0) {
-      candidates = sourcePool.filter(c => c.id !== currentId);
-    }
+    const effRank = this.getEffectiveDraftEraRank(this.currentDraftEra);
+    const candidates = this._getEligiblePoolCards(poolName, effRank, shownIds);
     if (candidates.length === 0) {
       this.introspectionRerolls[poolName] = -1;
       return false;
     }
-    const nextCard = candidates[Math.floor(this.rng.draft() * candidates.length)];
+    const eraMap = { early: 0, mid: 1, late: 2 };
+    const ew = GAME.memory.eraWeights || { current: 3.0, prev: 1.5, twoBack: 0.5 };
+    const picked = this._sampleUnique(candidates, 1, (c) => {
+      const diff = Math.max(0, effRank - (eraMap[c.era] ?? 0));
+      return diff === 0 ? ew.current : (diff === 1 ? ew.prev : ew.twoBack);
+    });
+    const nextCard = picked[0];
+    if (!nextCard) {
+      this.introspectionRerolls[poolName] = -1;
+      return false;
+    }
     pool[idx] = { ...nextCard };
     // Keep legacy introspectionOffers synchronized if slot 0 was rerolled
     if (idx === 0 && this.introspectionOffers && this.introspectionOffers.length === 3) {
@@ -333,9 +528,123 @@ export const economyMethods = {
   },
 
   isIntrospectionReady() {
-    return this.introspectionPicks.accumulation.length === 2
-      && this.introspectionPicks.hivemind.length === 2
-      && this.introspectionPicks.blueprint.length === 2;
+    const needAcc = Math.min(2, this.introspectionPools.accumulation.length);
+    const needHiv = Math.min(2, this.introspectionPools.hivemind.length);
+    const needBp = Math.min(2, this.introspectionPools.blueprint.length);
+    return this.introspectionPicks.accumulation.length === needAcc
+      && this.introspectionPicks.hivemind.length === needHiv
+      && this.introspectionPicks.blueprint.length === needBp;
+  },
+
+  _applyCardEffect(e, scale = 1.0) {
+    const rm = this.m2.rawMods;
+    const coreX = this.bivouacs[0] ? this.bivouacs[0].x : 0;
+    const coreY = this.bivouacs[0] ? this.bivouacs[0].y : 0;
+    if (e.ratchetUnlock) this.mods.ratchetUnlock = true;
+    if (e.ratchetBonus) this.mods.ratchetExp += e.ratchetBonus * scale;
+    if (e.haulMult) rm.haulMult += e.haulMult * scale;
+    if (e.haulCapFlat) this.mods.haulCapFlat += e.haulCapFlat * scale;
+    if (e.xpRelayMult) this.mods.xpRelayMult += e.xpRelayMult * scale;
+    if (e.capacityFlat) this.capacityCards += Math.round(e.capacityFlat * scale);
+    if (e.decayCut) this.decayCut = Math.max(-0.3, Math.min(0.65, this.decayCut + e.decayCut * scale));
+    if (e.fidelityFlat) rm.fidelityFlat += e.fidelityFlat * scale;
+    if (e.repMult) rm.repMult += e.repMult * scale;
+    if (e.xpGainMult) rm.xpGainMult += e.xpGainMult * scale;
+    if (e.diagSpeed) this.mods.diagSpeed += e.diagSpeed * scale;
+    if (e.combatMult) rm.combatMult += e.combatMult * scale;
+    if (e.soldierCombatMult) rm.soldierCombatMult += e.soldierCombatMult * scale;
+    if (e.salvageHaulSlow) this.mods.salvageHaulSlow = Math.max(0, Math.min(0.5, (this.mods.salvageHaulSlow || 0) + e.salvageHaulSlow * scale));
+    if (e.volatileRevBonus) this.mods.volatileRevBonus = (this.mods.volatileRevBonus || 0) + e.volatileRevBonus * scale;
+    if (e.surrenderBonus) this.mods.surrenderBonus += e.surrenderBonus * scale;
+    if (e.orbitMult) this.mods.orbitMult += e.orbitMult * scale;
+    if (e.directorRadius) this.mods.directorRadius = Math.min(0.45, this.mods.directorRadius + GAME.synergy.directorAuraRadius * e.directorRadius * scale);
+    if (e.revBonus) this.mods.revBonus = Math.max(-0.75, this.mods.revBonus + e.revBonus * scale);
+    if (e.aberrRisk) this.mods.aberrRisk += e.aberrRisk * scale;
+    if (e.bonusSlots) this.mods.bonusSlots += Math.max(1, Math.round(e.bonusSlots * scale));
+    if (e.harvestFlat) rm.harvestFlat += e.harvestFlat * scale;
+    if (e.twinBud) this.mods.twinBud = true;
+    if (e.ventMult) this.mods.ventMult += e.ventMult * scale;
+    if (e.energyCapFlat) this.energyCap = Math.min(400, this.energyCap + Math.round(e.energyCapFlat * scale));
+    if (e.nightImmune) this.mods.nightImmune = true;
+    if (e.energyDrainCut) rm.energyDrainCut += e.energyDrainCut * scale;
+    if (e.sensorBonus) rm.sensorBonus += e.sensorBonus * scale;
+    if (e.speedBonus) rm.speedBonus += e.speedBonus * scale;
+    if (e.stormImmune) this.mods.stormImmune = true;
+    if (e.salvageBonus) this.mods.salvageBonus += e.salvageBonus * scale;
+    if (e.wreckSpawnsSoldier) this.mods.wreckSpawnsSoldier = true;
+    if (e.masteryXpMult) this.mods.masteryXpMult += e.masteryXpMult * scale;
+    if (e.driftCut) this.mods.driftCut = Math.min(0.6, this.mods.driftCut + e.driftCut * scale);
+    if (e.fidelityAnchor) this.mods.fidelityAnchor = true;
+    if (e.tameAberrations) this.mods.tameAberrations = true;
+    if (e.autoVentRelay) this.mods.autoVentRelay = true;
+    if (e.lifespanMult) this.mods.lifespanMult = Math.max(0.30, Math.min(4.0, this.mods.lifespanMult + e.lifespanMult * scale));
+    if (e.chokeBonus) this.mods.chokeBonus += e.chokeBonus * scale;
+    if (e.bridgeSpan) this.mods.bridgeSpan = true;
+    if (e.thermalBall) this.mods.thermalBall = true;
+    if (e.skyScoutBoost) this.mods.skyScoutBoost = true;
+    if (e.quarantineSmelt) this.mods.quarantineSmelt = true;
+    if (e.pingCdCut) this.mods.pingCdCut = Math.min(0.6, this.mods.pingCdCut + e.pingCdCut * scale);
+    if (e.vortexLure) this.mods.vortexLure = true;
+    if (e.quorumCapMult) this.mods.quorumCapMult = Math.min(4.0, (this.mods.quorumCapMult || 1.0) * (1 + (e.quorumCapMult - 1) * scale));
+    if (e.shockCut) this.mods.shockCut = Math.min(0.80, (this.mods.shockCut || 0) + e.shockCut * scale);
+    if (e.blackBoxLifeMult) this.mods.blackBoxLifeMult = Math.min(4.0, (this.mods.blackBoxLifeMult || 1.0) * (1 + (e.blackBoxLifeMult - 1) * scale));
+    if (e.addBivouac) {
+      const cnt = Math.max(1, Math.round(e.addBivouac * scale));
+      for (let k = 0; k < cnt; k++) {
+        const pos = this._findNearbyDryLand(coreX, coreY, 0.08, 0.16, 0.02, 0.44);
+        this.bivouacs.push({ x: pos.x, y: pos.y, hp: 100, kind: 'relay' });
+        this.revealFog(pos.x, pos.y, 0.044);
+        this._emitAudio('build_relay', pos.x, pos.y, 1.0, this.bivouacs.length, 0.25);
+      }
+    }
+    if (e.addCaches) {
+      const cnt = Math.max(1, Math.round(e.addCaches * scale));
+      for (let k = 0; k < cnt; k++) {
+        const pos = this._findNearbyDryLand(coreX, coreY, 0.04, 0.11, 0.02, 0.44);
+        this.caches.push({ x: pos.x, y: pos.y, stored: 0, cap: 120, faction: 0 });
+        this.revealFog(pos.x, pos.y, 0.028);
+        this._emitAudio('build_cache', pos.x, pos.y, 0.85, this.caches.length, 0.25);
+      }
+    }
+    if (e.spawnDirectors) {
+      const cnt = Math.max(1, Math.round(e.spawnDirectors * scale));
+      for (let k = 0; k < cnt; k++) {
+        const pos = this._findNearbyDryLand(coreX, coreY, 0.008, 0.022, 0.02, 0.44);
+        this.spawnProbe(pos.x, pos.y, CAT_DIRECTOR, 2, 0, OUT_INSIGHT);
+      }
+    }
+    this._recomputeSoftMods();
+  },
+
+  _revertCardEffect(e, scale = 1.0) {
+    const rm = this.m2.rawMods;
+    if (e.haulMult) rm.haulMult -= e.haulMult * scale;
+    if (e.haulCapFlat) this.mods.haulCapFlat = Math.max(0, this.mods.haulCapFlat - e.haulCapFlat * scale);
+    if (e.xpRelayMult) this.mods.xpRelayMult = Math.max(0.5, this.mods.xpRelayMult - e.xpRelayMult * scale);
+    if (e.capacityFlat) this.capacityCards = Math.max(0, this.capacityCards - Math.round(e.capacityFlat * scale));
+    if (e.decayCut) this.decayCut = Math.max(-0.3, Math.min(0.65, this.decayCut - e.decayCut * scale));
+    if (e.fidelityFlat) rm.fidelityFlat -= e.fidelityFlat * scale;
+    if (e.repMult) rm.repMult -= e.repMult * scale;
+    if (e.xpGainMult) rm.xpGainMult -= e.xpGainMult * scale;
+    if (e.diagSpeed) this.mods.diagSpeed = Math.max(0.5, this.mods.diagSpeed - e.diagSpeed * scale);
+    if (e.combatMult) rm.combatMult -= e.combatMult * scale;
+    if (e.soldierCombatMult) rm.soldierCombatMult -= e.soldierCombatMult * scale;
+    if (e.surrenderBonus) this.mods.surrenderBonus = Math.max(0, this.mods.surrenderBonus - e.surrenderBonus * scale);
+    if (e.orbitMult) this.mods.orbitMult = Math.max(1.0, this.mods.orbitMult - e.orbitMult * scale);
+    if (e.directorRadius) this.mods.directorRadius = Math.max(GAME.synergy.directorAuraRadius, this.mods.directorRadius - GAME.synergy.directorAuraRadius * e.directorRadius * scale);
+    if (e.revBonus) this.mods.revBonus = Math.max(-0.75, this.mods.revBonus - e.revBonus * scale);
+    if (e.aberrRisk) this.mods.aberrRisk = Math.max(0, this.mods.aberrRisk - e.aberrRisk * scale);
+    if (e.harvestFlat) rm.harvestFlat -= e.harvestFlat * scale;
+    if (e.energyCapFlat) this.energyCap = Math.max(40, this.energyCap - Math.round(e.energyCapFlat * scale));
+    if (e.energyDrainCut) rm.energyDrainCut -= e.energyDrainCut * scale;
+    if (e.sensorBonus) rm.sensorBonus -= e.sensorBonus * scale;
+    if (e.speedBonus) rm.speedBonus -= e.speedBonus * scale;
+    if (e.salvageBonus) this.mods.salvageBonus = Math.max(0, this.mods.salvageBonus - e.salvageBonus * scale);
+    if (e.driftCut) this.mods.driftCut = Math.max(0, this.mods.driftCut - e.driftCut * scale);
+    if (e.lifespanMult) this.mods.lifespanMult = Math.max(0.30, Math.min(4.0, this.mods.lifespanMult - e.lifespanMult * scale));
+    if (e.chokeBonus) this.mods.chokeBonus = Math.max(0, this.mods.chokeBonus - e.chokeBonus * scale);
+    if (e.autoVentRelay) this.mods.autoVentRelay = false;
+    this._recomputeSoftMods();
   },
 
   _applyCard(card) {
@@ -344,39 +653,107 @@ export const economyMethods = {
       const bpIdx = this.volatileBuffer.findIndex(b => b.id === card.bpId);
       if (bpIdx >= 0) {
         const bp = this.volatileBuffer.splice(bpIdx, 1)[0];
+        if (this.archivedBlueprints.length >= (GAME.memory.maxCoreBlueprints || 12)) {
+          this.volatileBuffer.push(bp);
+          this.logEvent(`CORE BP SLOTS FULL (${this.archivedBlueprints.length}/${GAME.memory.maxCoreBlueprints || 12}) · ${bp.id} KEPT IN VOLATILE BUFFER`);
+          return;
+        }
         const freeCap = Math.max(0, this.getEffectiveCapacity() - this.getArchiveUsed());
-        const liveFid = bp.cost <= freeCap ? 100 : Math.max(12, Math.round((freeCap / Math.max(1, bp.cost)) * 100));
-        const roll = this.rng.draft() * 100;
-        if (roll <= liveFid) {
+        const p = this.computeOverCapGambleChance(bp.cost, freeCap, bp.tier || 3, bp.cat || 0);
+        const liveFid = Math.round(p * 100);
+        const isOverCap = bp.cost > freeCap;
+        const roll = this.rng.draft();
+        if (!isOverCap || roll <= p) {
+          if (isOverCap) this.gambleFailStreak = 0;
           this.archivedBlueprints.push(bp);
+          if (bp.cardId) {
+            const catCard = GAME.blueprintPool.find(c => c.id === bp.cardId);
+            if (catCard) {
+              const prevR = this.m2.cardRanks[catCard.id] || 0;
+              const scales = GAME.memory.rankScales || [1.0, 0.6, 0.4];
+              const scale = scales[Math.min(scales.length - 1, prevR)] ?? 0.4;
+              this.m2.cardRanks[catCard.id] = Math.min(catCard.maxRank || 1, prevR + 1);
+              if (catCard.unique) this.ownedUniqueIds.add(catCard.id);
+              if (catCard.effect) this._applyCardEffect(catCard.effect, scale);
+            }
+          }
           this.appliedCards.push({ id: card.id, title: bp.name, pool: 'blueprint', tag: 'Volatile', rarity: 'Volatile' });
           this.logEvent(`ARCHIVED ${bp.id} (${bp.name}) · PERMANENT`);
         } else {
-          const failXp = Math.round(bp.cost * 0.25);
-          this.schemaXp += failXp;
+          this.gambleFailStreak = (this.gambleFailStreak || 0) + 1;
+          const failXp = this._grantFailureSchemaXp(Math.round(bp.cost * 0.25));
           this.logEvent(`RETENTION GAMBLE FAILED (${bp.id} @ ${liveFid}%) · +${failXp} FAILURE SCHEMA XP`);
         }
       }
       return;
     }
 
-    // Typed Blueprint archival & live over-cap Fidelity % gamble (M3 / E10)
-    if (card.pool === 'blueprint' && card.bpType) {
-      const freeCap = Math.max(0, this.getEffectiveCapacity() - this.getArchiveUsed());
+    const prevRank = this.m2.cardRanks[card.id] || 0;
+    const maxRank = card.maxRank || (card.unique ? 1 : 3);
+    const scales = GAME.memory.rankScales || [1.0, 0.6, 0.4];
+    const rankScale = scales[Math.min(scales.length - 1, prevRank)] ?? 0.4;
+    const nextRank = Math.min(maxRank, prevRank + 1);
+
+    // Passive Schema (R29): 0 Memory cost, tracked in m2.passiveSchemas up to schemaCap = 4 + Level
+    if (card.pool === 'blueprint' && card.bpKind === 'schema') {
+      const existingSchema = this.m2.passiveSchemas.find(s => s.id === card.id);
+      if (existingSchema) {
+        existingSchema.rank = nextRank;
+      } else if (this.m2.passiveSchemas.length < this.getSchemaCap()) {
+        this.m2.passiveSchemas.push({
+          id: card.id,
+          title: card.title,
+          era: card.era || 'early',
+          rarity: card.rarity || 'Core',
+          tag: card.tag || 'Schema',
+          rank: nextRank
+        });
+      }
+    } else if (card.pool === 'blueprint' && card.bpType) {
+      // Core Blueprint (R29): consumes Memory + 1 of 12 active Core BP slots; over-cap gamble uses exponential + pity
       const cost = card.cost || 16;
+      const bpTier = card.era === 'late' ? 4 : (card.era === 'mid' ? 3 : 2);
+      if (this.archivedBlueprints.length >= (GAME.memory.maxCoreBlueprints || 12)) {
+        this.volatileBuffer.push({
+          id: `BP-${this.bpSeq++}`,
+          cardId: card.id,
+          name: card.title,
+          bpType: card.bpType,
+          era: card.era || 'early',
+          isApex: card.era === 'late',
+          tier: bpTier,
+          cat: 0,
+          cost,
+          efficiency: card.efficiency || 1.2,
+          anomalyDelta: 0,
+          flawed: false,
+          origin: card.bpType,
+          decay: 1.0
+        });
+        this.logEvent(`CORE BP SLOTS FULL (${this.archivedBlueprints.length}/${GAME.memory.maxCoreBlueprints || 12}) · ${card.title} BUFFERED TO VOLATILE`);
+        return;
+      }
+      const freeCap = Math.max(0, this.getEffectiveCapacity() - this.getArchiveUsed());
       if (cost > freeCap) {
-        const liveFid = Math.max(12, Math.round((freeCap / Math.max(1, cost)) * 100));
-        if (this.rng.draft() * 100 > liveFid) {
-          const failXp = Math.round(cost * 0.25);
-          this.schemaXp += failXp;
+        const p = this.computeOverCapGambleChance(cost, freeCap, bpTier, 0);
+        const liveFid = Math.round(p * 100);
+        if (this.rng.draft() > p) {
+          this.gambleFailStreak = (this.gambleFailStreak || 0) + 1;
+          const failXp = this._grantFailureSchemaXp(Math.round(cost * 0.25));
           this.logEvent(`BLUEPRINT OVERFLOW FAILED (${card.title} @ ${liveFid}%) · +${failXp} FAILURE SCHEMA XP`);
           return;
         }
+        this.gambleFailStreak = 0;
       }
       this.archivedBlueprints.push({
         id: `BP-${this.bpSeq++}`,
+        cardId: card.id,
         name: card.title,
         bpType: card.bpType,
+        era: card.era || 'early',
+        isApex: card.era === 'late',
+        tier: bpTier,
+        cat: 0,
         cost,
         efficiency: card.efficiency || 1.2,
         anomalyDelta: 0,
@@ -386,90 +763,20 @@ export const economyMethods = {
       });
     }
 
+    this.m2.cardRanks[card.id] = nextRank;
     if (card.unique) this.ownedUniqueIds.add(card.id);
     this.appliedCards.push({
       id: card.id,
       title: card.title,
       pool: card.pool || 'core',
       tag: card.bpType || card.tag || 'Core',
-      rarity: card.rarity || 'Core'
+      rarity: card.rarity || 'Core',
+      rank: nextRank
     });
 
     if (card.effect) {
-      const e = card.effect;
-      const coreX = this.bivouacs[0] ? this.bivouacs[0].x : 0;
-      const coreY = this.bivouacs[0] ? this.bivouacs[0].y : 0;
-      if (e.ratchetUnlock) this.mods.ratchetUnlock = true;
-      if (e.ratchetBonus) this.mods.ratchetExp += e.ratchetBonus;
-      if (e.haulMult) this.mods.haulMult = Math.max(0.40, this.mods.haulMult + e.haulMult);
-      if (e.haulCapFlat) this.mods.haulCapFlat += e.haulCapFlat;
-      if (e.xpRelayMult) this.mods.xpRelayMult += e.xpRelayMult;
-      if (e.capacityFlat) this.capacityCards += e.capacityFlat;
-      if (e.decayCut) this.decayCut = Math.max(-0.3, Math.min(0.65, this.decayCut + e.decayCut));
-      if (e.fidelityFlat) this.mods.fidelityFlat += e.fidelityFlat;
-      if (e.repMult) this.mods.repMult = Math.max(0.4, this.mods.repMult + e.repMult);
-      if (e.xpGainMult) this.mods.xpGainMult += e.xpGainMult;
-      if (e.diagSpeed) this.mods.diagSpeed += e.diagSpeed;
-      if (e.combatMult) this.mods.combatMult = Math.max(0.35, this.mods.combatMult + e.combatMult);
-      if (e.soldierCombatMult) this.mods.soldierCombatMult = Math.max(0.35, (this.mods.soldierCombatMult || 1.0) + e.soldierCombatMult);
-      if (e.salvageHaulSlow) this.mods.salvageHaulSlow = Math.max(0, Math.min(0.5, (this.mods.salvageHaulSlow || 0) + e.salvageHaulSlow));
-      if (e.volatileRevBonus) this.mods.volatileRevBonus = (this.mods.volatileRevBonus || 0) + e.volatileRevBonus;
-      if (e.surrenderBonus) this.mods.surrenderBonus += e.surrenderBonus;
-      if (e.orbitMult) this.mods.orbitMult += e.orbitMult;
-      if (e.directorRadius) this.mods.directorRadius = Math.min(0.45, this.mods.directorRadius + GAME.synergy.directorAuraRadius * e.directorRadius);
-      if (e.revBonus) this.mods.revBonus = Math.max(-0.75, this.mods.revBonus + e.revBonus);
-      if (e.aberrRisk) this.mods.aberrRisk += e.aberrRisk;
-      if (e.bonusSlots) this.mods.bonusSlots += e.bonusSlots;
-      if (e.harvestFlat) this.mods.harvestFlat += e.harvestFlat;
-      if (e.twinBud) this.mods.twinBud = true;
-      if (e.ventMult) this.mods.ventMult += e.ventMult;
-      if (e.energyCapFlat) this.energyCap = Math.min(400, this.energyCap + e.energyCapFlat);
-      if (e.nightImmune) this.mods.nightImmune = true;
-      if (e.energyDrainCut) this.mods.energyDrainCut = Math.max(-0.6, Math.min(0.6, this.mods.energyDrainCut + e.energyDrainCut));
-      if (e.sensorBonus) this.mods.sensorBonus += e.sensorBonus;
-      if (e.speedBonus) this.mods.speedBonus = Math.max(-0.45, Math.min(3.0, this.mods.speedBonus + e.speedBonus));
-      if (e.stormImmune) this.mods.stormImmune = true;
-      if (e.salvageBonus) this.mods.salvageBonus += e.salvageBonus;
-      if (e.wreckSpawnsSoldier) this.mods.wreckSpawnsSoldier = true;
-      if (e.masteryXpMult) this.mods.masteryXpMult += e.masteryXpMult;
-      if (e.driftCut) this.mods.driftCut = Math.min(0.6, this.mods.driftCut + e.driftCut);
-      if (e.fidelityAnchor) this.mods.fidelityAnchor = true;
-      if (e.tameAberrations) this.mods.tameAberrations = true;
-      if (e.autoVentRelay) this.mods.autoVentRelay = true;
-      if (e.lifespanMult) this.mods.lifespanMult = Math.max(0.30, Math.min(4.0, this.mods.lifespanMult + e.lifespanMult));
-      if (e.chokeBonus) this.mods.chokeBonus += e.chokeBonus;
-      if (e.bridgeSpan) this.mods.bridgeSpan = true;
-      if (e.thermalBall) this.mods.thermalBall = true;
-      if (e.skyScoutBoost) this.mods.skyScoutBoost = true;
-      if (e.quarantineSmelt) this.mods.quarantineSmelt = true;
-      if (e.pingCdCut) this.mods.pingCdCut = Math.min(0.6, this.mods.pingCdCut + e.pingCdCut);
-      if (e.vortexLure) this.mods.vortexLure = true;
-      if (e.quorumCapMult) this.mods.quorumCapMult = Math.min(4.0, (this.mods.quorumCapMult || 1.0) * e.quorumCapMult);
-      if (e.shockCut) this.mods.shockCut = Math.min(0.80, (this.mods.shockCut || 0) + e.shockCut);
-      if (e.blackBoxLifeMult) this.mods.blackBoxLifeMult = Math.min(4.0, (this.mods.blackBoxLifeMult || 1.0) * e.blackBoxLifeMult);
-      if (e.addBivouac) {
-        for (let k = 0; k < e.addBivouac; k++) {
-          const pos = this._findNearbyDryLand(coreX, coreY, 0.08, 0.16, 0.02, 0.44);
-          this.bivouacs.push({ x: pos.x, y: pos.y, hp: 100, kind: 'relay' });
-          this.revealFog(pos.x, pos.y, 0.044);
-          this._emitAudio('build_relay', pos.x, pos.y, 1.0, this.bivouacs.length, 0.25);
-        }
-      }
-      if (e.addCaches) {
-        for (let k = 0; k < e.addCaches; k++) {
-          const pos = this._findNearbyDryLand(coreX, coreY, 0.04, 0.11, 0.02, 0.44);
-          this.caches.push({ x: pos.x, y: pos.y, stored: 0, cap: 120, faction: 0 });
-          this.revealFog(pos.x, pos.y, 0.028);
-          this._emitAudio('build_cache', pos.x, pos.y, 0.85, this.caches.length, 0.25);
-        }
-      }
-      if (e.spawnDirectors) {
-        for (let k = 0; k < e.spawnDirectors; k++) {
-          const pos = this._findNearbyDryLand(coreX, coreY, 0.008, 0.022, 0.02, 0.44);
-          this.spawnProbe(pos.x, pos.y, CAT_DIRECTOR, 2, 0, OUT_INSIGHT);
-        }
-      }
-      this.logEvent(`APPLIED: ${card.title}`);
+      this._applyCardEffect(card.effect, rankScale);
+      this.logEvent(`APPLIED: ${card.title}${nextRank > 1 ? ` ${['I', 'II', 'III'][nextRank - 1]}` : ''}`);
     }
   },
 
@@ -526,6 +833,8 @@ export const economyMethods = {
     this.windowNum++;
     this.directiveLocked = false;
     this.directivePrompt = true;
+    this.failureSchemaXpThisWindow = 0;
+    this.m2.swapsUsedThisIntrospection = 0;
     this._internal.windowXpStart = this.schemaXp + this.appliedXp;
     this.observedFunctions.fill(0);
     this.observedCategories.fill(0);
@@ -789,6 +1098,29 @@ export const economyMethods = {
     if (cost.nevenite) this.resources.nevenite -= cost.nevenite;
   },
 
+  _canAffordRepTierScaled(tIdx, mult = 1.0, isDirector = false) {
+    const table = GAME.repCostByTier;
+    const cost = table[Math.min(4, Math.max(0, isDirector ? Math.max(tIdx, 4) : tIdx))];
+    if (!cost) return false;
+    if (cost.common && this.resources.common < cost.common * mult) return false;
+    if (cost.uncommon && this.resources.uncommon < cost.uncommon * mult) return false;
+    if (cost.rare && this.resources.rare < cost.rare * mult) return false;
+    if (cost.exotic && this.resources.exotic < cost.exotic * mult) return false;
+    if (cost.nevenite && this.resources.nevenite < cost.nevenite * mult) return false;
+    return true;
+  },
+
+  _spendRepTierScaled(tIdx, mult = 1.0, isDirector = false) {
+    const table = GAME.repCostByTier;
+    const cost = table[Math.min(4, Math.max(0, isDirector ? Math.max(tIdx, 4) : tIdx))];
+    if (!cost) return;
+    if (cost.common) this.resources.common -= cost.common * mult;
+    if (cost.uncommon) this.resources.uncommon -= cost.uncommon * mult;
+    if (cost.rare) this.resources.rare -= cost.rare * mult;
+    if (cost.exotic) this.resources.exotic -= cost.exotic * mult;
+    if (cost.nevenite) this.resources.nevenite -= cost.nevenite * mult;
+  },
+
   _harvestProbeNode(i, fac, cat, tier) {
     const dt = this._f64[0];
     this.vx[i] = 0; this.vy[i] = 0; this.ang[i] *= 0.85; this.stuckTimer[i] = 0;
@@ -805,7 +1137,7 @@ export const economyMethods = {
       const chainBonus = isLinkedRatchet ? 1.10 : 1.0;
       const rv = (fac > 0 && fac < 255) ? this.rivals[fac - 1] : null;
       const dir = this._curDir;
-      const dirHarv = fac === 0 ? (dir.harvestMult + this.mods.harvestFlat) : (rv ? rv._dirHarvestMult : 1.0);
+      const dirHarv = fac === 0 ? Math.min(3.0, dir.harvestMult * (1 + this.mods.harvestFlat)) : (rv ? rv._dirHarvestMult : 1.0);
       const effBp = fac === 0 ? this._bpEff : (1.0 + Math.min(1.2, Math.max(0, this.windowNum - 1) * 0.12));
       const tMult = GAME.specTiers[tier - 1].mult;
       const rate = GAME.resources[nd.tier].baseYield * tMult * this.statYield[i] * (cat === CAT_COLLECTOR ? 1.30 : 1.0) * dirHarv * crowdMul * chainBonus * effBp * (this.outcome[i] === OUT_ANOMALY ? 0.65 : 1.0);

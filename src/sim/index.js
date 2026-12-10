@@ -18,6 +18,7 @@ export {
   CARGO_ENERGY, CARGO_SALVAGE
 } from './state.js';
 export { SIM_X_ASPECT, samplePlanetGeography } from './grid.js';
+export { softCap } from './economy.js';
 
 export class NMBEngine {
   constructor(seed = 20261209, config = {}) {
@@ -119,8 +120,8 @@ export class NMBEngine {
         bp.diagnosed = true;
         bp.diagProgress = 1.0;
         if (bp.flawed) {
-          this.schemaXp += 14;
-          this.logEvent(`FLAWED BLUEPRINT DIAGNOSED (${bp.id}) · DISCARDED (+14 FAILURE XP)`);
+          const granted = this._grantFailureSchemaXp(14);
+          this.logEvent(`FLAWED BLUEPRINT DIAGNOSED (${bp.id}) · DISCARDED (+${granted} FAILURE XP)`);
           this.activeTrials.splice(i, 1);
         } else {
           this.activeTrials.splice(i, 1);

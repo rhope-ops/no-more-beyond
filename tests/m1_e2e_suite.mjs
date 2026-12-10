@@ -64,7 +64,7 @@ const CANONICAL_AUDIO_EVENTS = [
 ];
 const CANONICAL_AUDIO_SET = new Set(CANONICAL_AUDIO_EVENTS);
 const VALID_RARITIES = new Set(['Core', 'Specialized', 'Rare', 'Volatile', 'Aberrant']);
-const VALID_BP_TYPES = new Set(['Chassis', 'Protocol', 'Cognition', 'Structure']);
+const VALID_BP_TYPES = new Set(['Chassis', 'Protocol', 'Cognition', 'Structure', 'Schema']);
 const BUNDLE_ORDER = [
   'src/tokens.js',
   'src/catalog.js',
@@ -991,11 +991,11 @@ test(1, 'T1-PAC-02', 'Contemplation blocks pings/gambits/forceDormancy & auto-tr
   assert.equal(e.phase, 'accumulation');
 });
 
-test(1, 'T1-PAC-03', 'Locked window curve [120, 180, 210, 240, 240] resists scaleTier jump', () => {
+test(1, 'T1-PAC-03', 'Locked 10-window curve [105, 120, 135, 135, 150] resists scaleTier jump', () => {
   const e = new NMBEngine(10103, GAME.presets.standard);
-  assert.equal(e.getWindowDuration(), 120);
+  assert.equal(e.getWindowDuration(), 105);
   startWindow1(e, 'collection');
-  const expected = [120, 180, 210, 240, 240];
+  const expected = [105, 120, 135, 135, 150];
   for (let w = 0; w < expected.length; w++) {
     assert.equal(e.windowNum, w + 1);
     assert.equal(e.getWindowDuration(), expected[w], `W${w + 1} duration mismatch`);
@@ -1664,13 +1664,13 @@ test(1, 'T1-MEM-06', 'resolveMiracleChoice (archive/autonomy/field) yields exact
   assert.ok(c.e.hp[c.p] > c.hp0 * 1.4, 'Field choice must buff Apex HP 1.5x');
 });
 
-// --- Area 8: 50 Cards, Reroll & Build Deck (T1-CRD-01..05) ---
-test(1, 'T1-CRD-01', 'Catalog schema: 18+16+16 = 50 unique IDs, valid rarities, bpTypes & effects', () => {
-  assert.equal(GAME.accumulationPool.length, 18);
-  assert.equal(GAME.hivemindPool.length, 16);
-  assert.equal(GAME.blueprintPool.length, 16);
+// --- Area 8: 96 Cards, Reroll & Build Deck (T1-CRD-01..05) ---
+test(1, 'T1-CRD-01', 'Catalog schema: 32+32+32 = 96 unique IDs, valid rarities, bpTypes & effects', () => {
+  assert.equal(GAME.accumulationPool.length, 32);
+  assert.equal(GAME.hivemindPool.length, 32);
+  assert.equal(GAME.blueprintPool.length, 32);
   const all = [...GAME.accumulationPool, ...GAME.hivemindPool, ...GAME.blueprintPool];
-  assert.equal(new Set(all.map(c => c.id)).size, 50);
+  assert.equal(new Set(all.map(c => c.id)).size, 96);
   for (const c of all) {
     assert.ok(VALID_RARITIES.has(c.rarity), `Card ${c.id} invalid rarity '${c.rarity}'`);
     assert.ok(typeof c.title === 'string' && c.title.length >= 3, `Card ${c.id} missing title`);
@@ -1678,7 +1678,11 @@ test(1, 'T1-CRD-01', 'Catalog schema: 18+16+16 = 50 unique IDs, valid rarities, 
     assert.ok(c.effect && Object.keys(c.effect).length > 0, `Card ${c.id} empty effect`);
     if (c.pool === 'blueprint') {
       assert.ok(VALID_BP_TYPES.has(c.bpType), `BP ${c.id} invalid bpType '${c.bpType}'`);
-      assert.ok(c.cost >= 10 && c.cost <= 40, `BP ${c.id} invalid cost ${c.cost}`);
+      if (c.bpKind === 'core') {
+        assert.ok(c.cost >= 16 && c.cost <= 55, `Core BP ${c.id} invalid cost ${c.cost}`);
+      } else {
+        assert.equal(c.cost, 0, `Passive Schema ${c.id} must have 0 cost, got ${c.cost}`);
+      }
     }
   }
 });
@@ -2641,7 +2645,7 @@ test(2, 'T2-E10', 'E10 Oversized Blueprint Fidelity % gamble fails/passes cleanl
     e.forceDormancy();
     const offer = e.introspectionOffers[0];
     assert.equal(offer.kind, 'blueprint_gamble');
-    assert.ok(offer.fidelityPct >= 12 && offer.fidelityPct < 100);
+    assert.ok(offer.fidelityPct >= 5 && offer.fidelityPct < 100);
     const xp0 = e.schemaXp;
     const arch0 = e.archivedBlueprints.length;
     assert.equal(e.chooseIntrospectionCard(0), true);
@@ -2649,7 +2653,7 @@ test(2, 'T2-E10', 'E10 Oversized Blueprint Fidelity % gamble fails/passes cleanl
     if (e.archivedBlueprints.length > arch0) sawPass = true;
     else {
       sawFail = true;
-      assert.ok(e.schemaXp >= xp0 + Math.round(180 * 0.25), 'Failed gamble did not grant 25% Failure schemaXp');
+      assert.ok(e.schemaXp >= xp0 + Math.min(40, Math.round(180 * 0.25)), 'Failed gamble did not grant capped Failure schemaXp');
     }
   }
   assert.ok(sawFail, 'Oversized Blueprint gamble never failed across 25 seeds');
@@ -3020,16 +3024,16 @@ function runWindowAndAudit(e, expectedDur, midTick) {
   };
 }
 
-test(4, 'T4-SCEN-01', 'Calm Explorer (Myrmidon, W1-W3, locked 120/180/210s, organic fog, <3% stuck)', () => {
+test(4, 'T4-SCEN-01', 'Calm Explorer (Myrmidon, W1-W3, locked 105/120/135s, organic fog, <3% stuck)', () => {
   const e = new NMBEngine(401001, { ...GAME.presets.calm, playerSpecies: 'myrmidon' });
   startWindow1(e, 'expansion');
-  const w1 = runWindowAndAudit(e, 120, 600);
+  const w1 = runWindowAndAudit(e, 105, 525);
   assert.equal(e.phase, 'introspection');
   draftIntrospection(e, 'collection', { reroll: true, preferIds: ['acc_long_sonar', 'hiv_compress', 'bp_proto_spread'] });
-  const w2 = runWindowAndAudit(e, 180, 900);
+  const w2 = runWindowAndAudit(e, 120, 600);
   assert.equal(e.phase, 'introspection');
   draftIntrospection(e, 'consolidation', { reroll: true });
-  const w3 = runWindowAndAudit(e, 210, 1050);
+  const w3 = runWindowAndAudit(e, 135, 675);
   assert.equal(e.phase, 'introspection');
 
   const aggMoving = w1.stuck.movingEvaluated + w2.stuck.movingEvaluated + w3.stuck.movingEvaluated;
@@ -3049,16 +3053,16 @@ test(4, 'T4-SCEN-02', 'Hostile Chokepoint Fortress (Melipona, W1-W3, rival struc
   assert.ok(e.energyCap >= 80, `Melipona energyCap ${e.energyCap} < 80`);
   e.setDoctrine(0, 0);
   startWindow1(e, 'collection');
-  const w1 = runWindowAndAudit(e, 120, 600);
+  const w1 = runWindowAndAudit(e, 105, 525);
   assert.equal(e.phase, 'introspection');
   draftIntrospection(e, 'aggression', { preferIds: ['acc_choke_wall', 'acc_bevel', 'hiv_bivouac', 'bp_chassis_aegis'] });
   e.placePriorityPing(e.bivouacs[0].x + 0.08, e.bivouacs[0].y, 2, true);
   e.resources.exotic = Math.max(e.resources.exotic, 10);
   e.activateGambit('cannibalize');
-  const w2 = runWindowAndAudit(e, 180, 900);
+  const w2 = runWindowAndAudit(e, 120, 600);
   assert.equal(e.phase, 'introspection');
   draftIntrospection(e, 'aggression', { preferIds: ['acc_bevel', 'bp_proto_phalanx'] });
-  const w3 = runWindowAndAudit(e, 210, 1050);
+  const w3 = runWindowAndAudit(e, 135, 675);
   assert.notEqual(e.phase, 'core_reset', 'Hostile Fortress suffered premature core_reset');
 
   const rCaches = e.rivals.reduce((s, r) => s + (r.caches ? r.caches.length : 0), 0);
@@ -3112,12 +3116,12 @@ test(4, 'T4-SCEN-03', 'Aberrant Mutation (Crematogaster, volatility 1.6, outcome
 test(4, 'T4-SCEN-04', 'Aerial Sky-Scout Dominance (Polyergus, aerial emergence, fog expansion & collapse)', () => {
   const e = new NMBEngine(404004, { ...GAME.presets.standard, playerSpecies: 'polyergus' });
   startWindow1(e, 'expansion');
-  const w1 = runWindowAndAudit(e, 120, 600);
+  const w1 = runWindowAndAudit(e, 105, 525);
   assert.equal(e.phase, 'introspection');
   e._applyCard(getCardById('acc_sky_doctrine'));
   e._applyCard(getCardById('acc_long_sonar'));
   draftIntrospection(e, 'expansion');
-  const w2 = runWindowAndAudit(e, 180, 900);
+  const w2 = runWindowAndAudit(e, 120, 600);
   if (e.phase === 'introspection') draftIntrospection(e, 'expansion');
   for (let i = 0; i < 600 && e.phase === 'accumulation'; i++) stepSafe(e, 0.1);
   let aerialCount = 0;

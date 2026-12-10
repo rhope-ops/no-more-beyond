@@ -85,8 +85,8 @@ export const combatMethods = {
                 if (foeFrontArr[cCell] >= 3) foeFrontMult = 0.15; else foeFrontArr[cCell]++;
               }
 
-              const myCM = (fac === 0 ? this._playerCombatMult * (cat === CAT_SOLDIER ? (this.mods.soldierCombatMult || 1.0) : 1.0) : (fac > 0 && fac < 255 ? (this._rivalCombatMults[fac - 1] || 1.0) : 1.0));
-              const foeCM = (fJ === 0 ? this._playerCombatMult * (this.cat[j] === CAT_SOLDIER ? (this.mods.soldierCombatMult || 1.0) : 1.0) : (fJ > 0 && fJ < 255 ? (this._rivalCombatMults[fJ - 1] || 1.0) : 1.0));
+              const myCM = Math.min(3.5, fac === 0 ? this._playerCombatMult * (cat === CAT_SOLDIER ? (this.mods.soldierCombatMult || 1.0) : 1.0) : (fac > 0 && fac < 255 ? (this._rivalCombatMults[fac - 1] || 1.0) : 1.0));
+              const foeCM = Math.min(3.5, fJ === 0 ? this._playerCombatMult * (this.cat[j] === CAT_SOLDIER ? (this.mods.soldierCombatMult || 1.0) : 1.0) : (fJ > 0 && fJ < 255 ? (this._rivalCombatMults[fJ - 1] || 1.0) : 1.0));
               // E7 Stalemate escalation: +10% combat attrition per sustained contested window on active node
               let stalemateMult = 1.0;
               const tnC = this.targetNode[i] >= 0 ? this.targetNode[i] : this.targetNode[j];
@@ -99,20 +99,21 @@ export const combatMethods = {
               let foeDmg = (this.cat[j] === CAT_SOLDIER ? 16 : 7) * foeCM * (1 + (this.tier[j] - 1) * 0.28) * foeFrontMult * stalemateMult * dt;
 
               if (inChoke) {
+                // R28: choke defender advantage hard-clamped <= 4:1 (2.6 / 0.65 === 4.0)
                 if (fac === 0 && cat === CAT_SOLDIER && this.mods.chokeBonus > 0) {
-                  myDmg *= (1 + this.mods.chokeBonus);
+                  myDmg *= Math.min(2.6, 1 + this.mods.chokeBonus);
                   foeDmg *= 0.65;
                 } else if (fac > 0 && fac < 255 && cat === CAT_SOLDIER && (rv?.mods?.chokeBonus || 0) > 0) {
-                  myDmg *= (1 + rv.mods.chokeBonus);
+                  myDmg *= Math.min(2.6, 1 + rv.mods.chokeBonus);
                   foeDmg *= 0.65;
                 }
                 if (fJ === 0 && this.cat[j] === CAT_SOLDIER && this.mods.chokeBonus > 0) {
-                  foeDmg *= (1 + this.mods.chokeBonus);
+                  foeDmg *= Math.min(2.6, 1 + this.mods.chokeBonus);
                   myDmg *= 0.65;
                 } else if (fJ > 0 && fJ < 255 && this.cat[j] === CAT_SOLDIER) {
                   const rvJ = this.rivals[fJ - 1];
                   if (rvJ && (rvJ.mods?.chokeBonus || 0) > 0) {
-                    foeDmg *= (1 + rvJ.mods.chokeBonus);
+                    foeDmg *= Math.min(2.6, 1 + rvJ.mods.chokeBonus);
                     myDmg *= 0.65;
                   }
                 }

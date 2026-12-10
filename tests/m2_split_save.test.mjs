@@ -41,11 +41,11 @@ const GOLDEN_SEEDS = [20261209, 424242, 991133];
 const GOLDEN_TICKS = 3000;
 const SNAPSHOT_TICKS = new Set([1000, 2000, 3000]);
 
-// Frozen Wave A0 pre-split Golden Hashes (Wave A1 mechanical split must match byte-for-byte)
+// Re-baselined Wave A2 Golden Hashes (10-window pacing [105..180], 96-card Era-gated catalog, soft(x,k) + R29)
 const FROZEN_GOLDEN_HASHES = Object.freeze({
-  20261209: '52bdbee694e40d9e01faa451f6ff5c57320db45f6aa9230812594dace87e3f9c',
-  424242: '33d4e0223f9b807a0c7a6db423d8bd23677c4362c149a2b403ef03024bfb32da',
-  991133: '61fe92fbb4965ed09ea1934a23416accde5035300824fc205d48b2eb34789162'
+  20261209: '2a55d3f742ae5b744b882d97de0abf4ec52f8a627ebfa23e2ae2edde0fe7824d',
+  424242: '0903c8076f512baf962e6a2b6d243e2b942420551a6dd4465023a9c5ebba476a',
+  991133: '85bff51e78ac7216a05c3d1e9895206c6ef146f1f5a9886718733c198f2ca056'
 });
 
 function createBinaryHasher() {
@@ -665,6 +665,14 @@ check('A20-09 NMBEngine stays <= 268 own properties after 600 ticks (V8 Fast Pro
     runtimeKeys,
     initKeys,
     `NMBEngine dynamically added ${runtimeKeys - initKeys} own properties during simulation (init=${initKeys}, runtime=${runtimeKeys})`
+  );
+  const loaded = NMBEngine.safeLoad(e.serialize());
+  assert.ok(loaded instanceof NMBEngine);
+  const loadedKeys = Object.keys(loaded).length;
+  assert.equal(
+    loadedKeys,
+    initKeys,
+    `NMBEngine.safeLoad() own-property count (${loadedKeys}) drifted from initKeys (${initKeys})`
   );
 });
 

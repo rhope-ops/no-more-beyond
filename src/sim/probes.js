@@ -585,7 +585,7 @@ export const probesMethods = {
     }
     const infraEnergy = Math.max(0, (this.bivouacs?.length || 1) - 1) * 1.25 + (this.caches?.length || 0) * 0.15;
     this.energyIn = 1.65 * solarMult + passiveThermal + infraEnergy;
-    this.energyOut = 0.62 + Math.sqrt(Math.max(1, this.playerProbeCount)) * 0.24 * (1 - this.mods.energyDrainCut) + this.activeTrials.length * 0.16 + this.getEffectiveCapacity() * 0.002;
+    this.energyOut = 0.62 + Math.sqrt(Math.max(1, this.playerProbeCount)) * 0.24 * Math.max(0.55, 1 - this.mods.energyDrainCut) + this.activeTrials.length * 0.16 + this.getEffectiveCapacity() * 0.002;
     this.energyNet = this.energyIn - this.energyOut;
     this.energy = Math.max(0, Math.min(this.energyCap, this.energy + this.energyNet * dt));
     this.energyBrownout = this.energy <= 0.25;
@@ -727,7 +727,7 @@ export const probesMethods = {
       }
     }
     this._rivalFairPhysCap = Math.min(200, Math.floor(950 / Math.max(1, aliveRivalsCnt)));
-    this._playerCombatMult = this.mods.combatMult * dir.combatMult * (this.activeGambits.cannibalize > 0 ? 1.35 : 1.0) * (sp.combatBias || 1.0);
+    this._playerCombatMult = Math.min(3.5, this.mods.combatMult * dir.combatMult * (this.activeGambits.cannibalize > 0 ? 1.35 : 1.0) * (sp.combatBias || 1.0));
     // Boost Common priority sharply when replication is Common-starved (M2)
     this._needByTier[0] = this.resources.common < 22 ? 1.6 : Math.max(0.36, 0.72 - this.resources.common * 0.006);
     this._needByTier[1] = this.resources.uncommon < 10 ? 0.95 : Math.max(0.34, 0.64 - this.resources.uncommon * 0.006);
@@ -1558,7 +1558,8 @@ export const probesMethods = {
     const st = this.stuckTimer[i];
     const emergencyFord = haulingHome && st >= 4.2;
     const spd = baseSpeed * chargeMult * (emergencyFord ? 0.55 : 1.0);
-    const step = (gDist + 0.004) < (spd * dt) ? (gDist + 0.004) : (spd * dt);
+    const rawStep = (gDist + 0.004) < (spd * dt) ? (gDist + 0.004) : (spd * dt);
+    const step = rawStep > 0.0039 ? 0.0039 : rawStep;
     let wDirX = dirX * invXAspect;
     let wDirY = dirY;
     let nextX = pxI + wDirX * step; if (nextX < -0.95) nextX = -0.95; else if (nextX > 0.95) nextX = 0.95;
@@ -1627,7 +1628,7 @@ export const probesMethods = {
       this.repChannel[i] = 0;
       return;
     }
-    const repSpeed = this.mods.repMult * (nearDir ? 1.28 : 1.0) * (this.activeGambits.overclock_rep > 0 ? 2.2 : 1.0) * (this.energyBrownout ? 0.50 : 1.0);
+    const repSpeed = Math.min(3.0, this.mods.repMult * (nearDir ? 1.28 : 1.0) * (this.activeGambits.overclock_rep > 0 ? 2.2 : 1.0) * (this.energyBrownout ? 0.50 : 1.0));
     const geoGrid = this._geoGrid;
     if (this.repChannel[i] > 0) {
       this.repChannel[i] += dt * Math.max(0.6, repSpeed);
@@ -1795,12 +1796,20 @@ export const probesMethods = {
       }
 
       if (this.mods.twinBud && spawnedIdx >= 0 && this.faction[spawnedIdx] === 0 && pOut !== OUT_ANOMALY && pOut !== OUT_ABERRATION) {
-        let tx2 = Math.max(-0.94, Math.min(0.94, cx + 0.0028));
-        let ty2 = Math.max(-0.84, Math.min(0.84, cy - 0.0018));
-        if (geoGrid && (geoGrid[this._geoIndex(tx2, ty2)] < -0.05 || geoGrid[this._geoIndex(tx2, ty2)] > 0.48)) {
-          tx2 = cx; ty2 = cy;
+        this.m2.twinRepCounter = (this.m2.twinRepCounter || 0) + 1;
+        if (this.m2.twinRepCounter >= 3) {
+          this.m2.twinRepCounter = 0;
+          const twinTierIdx = Math.max(0, Math.min(4, pTier - 1));
+          if (this._canAffordRepTierScaled(twinTierIdx, 0.6)) {
+            this._spendRepTierScaled(twinTierIdx, 0.6);
+            let tx2 = Math.max(-0.94, Math.min(0.94, cx + 0.0028));
+            let ty2 = Math.max(-0.84, Math.min(0.84, cy - 0.0018));
+            if (geoGrid && (geoGrid[this._geoIndex(tx2, ty2)] < -0.05 || geoGrid[this._geoIndex(tx2, ty2)] > 0.48)) {
+              tx2 = cx; ty2 = cy;
+            }
+            twinIdx = this.spawnProbe(tx2, ty2, pCat, pTier, 0, OUT_NORMAL, i);
+          }
         }
-        twinIdx = this.spawnProbe(tx2, ty2, pCat, pTier, 0, OUT_NORMAL, i);
       }
 
       if (spawnedIdx >= 0 && this.alive[spawnedIdx] && this.faction[spawnedIdx] === 0 && !this._archiveRecall[spawnedIdx]) {
@@ -2370,9 +2379,9 @@ export const probesMethods = {
     const nodes = this.nodes, nodesLen = nodes.length, vents = this.vents, ventsLen = vents.length;
     const pings = this.pings, pCount = pings.length;
     const bpEff = this._bpEff, tickSeq = this._tickSeq;
-    const pSpeedBase = sp.speedMult * (1 + this.mods.speedBonus);
+    const pSpeedBase = Math.min(2.0, sp.speedMult * (1 + this.mods.speedBonus));
     const pHaulMult = dir.haulCapMult + this.mods.haulCapFlat;
-    const pBaseRepSpd = this.mods.repMult * (this.activeGambits.overclock_rep > 0 ? 2.2 : 1.0) * (this.energyBrownout ? 0.50 : 1.0);
+    const pBaseRepSpd = Math.min(3.0, this.mods.repMult * (this.activeGambits.overclock_rep > 0 ? 2.2 : 1.0) * (this.energyBrownout ? 0.50 : 1.0));
     const localStorm = this.weather.localStorm;
     const localStormActive = localStorm.active;
     const localStormR2 = localStorm.r * localStorm.r;
@@ -2389,7 +2398,7 @@ export const probesMethods = {
     const specTiers = GAME.specTiers;
     const gameRes = GAME.resources;
     const resources = this.resources;
-    const pDirHarv = dir.harvestMult + this.mods.harvestFlat;
+    const pDirHarv = Math.min(3.0, dir.harvestMult * (1 + this.mods.harvestFlat));
     const pRatchet = this.mods.ratchetUnlock;
     const pRatchetExp = this.mods.ratchetExp;
     const pRingExp = GAME.synergy.ringelmannExponent;
@@ -2688,7 +2697,8 @@ export const probesMethods = {
             dirX = wx / norm; dirY = wy / norm;
             const emFord = haulingHome && stuckTimer[i] >= 4.8;
             const spd = emFord ? baseSpeed * 0.55 : baseSpeed;
-            const step = (gDist + 0.004) < (spd * dt) ? (gDist + 0.004) : (spd * dt);
+            const rawStep = (gDist + 0.004) < (spd * dt) ? (gDist + 0.004) : (spd * dt);
+            const step = rawStep > 0.0039 ? 0.0039 : rawStep;
             let wDirX = dirX * invXAspect;
             let wDirY = dirY;
             let nextX = pxI + wDirX * step; if (nextX < -0.95) nextX = -0.95; else if (nextX > 0.95) nextX = 0.95;

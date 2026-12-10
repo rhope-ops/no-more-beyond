@@ -403,6 +403,25 @@ export function initEngineState(seed = 20261209, config = {}) {
     this.metaInsights = { planetsConquered: 0, resets: 0, permanentCapacity: 0, fidelityFloor: 0.5, worldsSeeded: [] };
     this.metaInsights.fidelityFloor = 0;
     this.events = [];
+    // Wave A2+ nested container (adds 1 top-level key -> 258 total <= 268 V8 fast-properties ceiling)
+    this.m2 = {
+      cardRanks: Object.create(null),
+      passiveSchemas: [],
+      swapsUsedThisIntrospection: 0,
+      twinRepCounter: 0,
+      rawMods: {
+        repMult: 0,
+        speedBonus: 0,
+        harvestFlat: 0,
+        combatMult: 0,
+        soldierCombatMult: 0,
+        fidelityFlat: 0,
+        energyDrainCut: 0,
+        haulMult: 0,
+        sensorBonus: 0,
+        xpGainMult: 0
+      }
+    };
 
     this.resetWorld(true);
   }
@@ -733,6 +752,21 @@ export const stateMethods = {
     this.windowTelemetry.dominantFunction = 'COLLECTION';
     this.windowTelemetry.dominantCategory = 'COLLECTOR';
     this.events = []; // concise telemetry log
+    this.m2.cardRanks = Object.create(null);
+    this.m2.passiveSchemas = [];
+    this.m2.swapsUsedThisIntrospection = 0;
+    this.m2.twinRepCounter = 0;
+    const rm = this.m2.rawMods;
+    rm.repMult = 0;
+    rm.speedBonus = 0;
+    rm.harvestFlat = 0;
+    rm.combatMult = 0;
+    rm.soldierCombatMult = 0;
+    rm.fidelityFlat = 0;
+    rm.energyDrainCut = 0;
+    rm.haulMult = 0;
+    rm.sensorBonus = 0;
+    rm.xpGainMult = 0;
 
     this._generateWorld();
     this._curDir = this.getDirective();
@@ -831,7 +865,8 @@ export const stateMethods = {
   },
 
   getWindowDuration() {
-    return GAME.pacing.windowByScale[Math.min(3, Math.max(0, (this.windowNum || 1) - 1))];
+    const arr = GAME.pacing.windowByScale;
+    return arr[Math.min(arr.length - 1, Math.max(0, (this.windowNum || 1) - 1))];
   },
 
   getLogicalPlayerProbes() {
