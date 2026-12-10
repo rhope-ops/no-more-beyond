@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>No More Beyond</title>
+  <style>
+    :root {
+      /* OKLCH tinted deep-space obsidian & warm starlight neutrals (90/10 accent ratio) */
+      --ink-void: oklch(11.5% 0.012 250);
+      --ink-surface: oklch(15% 0.014 248);
+      --starlight: oklch(94.5% 0.008 85);
+      --mist: oklch(74% 0.014 245);
+      --mist-quiet: oklch(69% 0.014 245);
+      --hairline: rgba(240, 238, 233, 0.12);
+      --hairline-strong: rgba(240, 238, 233, 0.26);
+      --border-control: rgba(240, 238, 233, 0.38);
+
+      /* Restrained sRGB-safe semantic accents (C = 0.09-0.14) */
+      --solar: oklch(78% 0.125 78);      /* Active focus, Energy, Nevenite, Apex */
+      --solar-dim: rgba(216, 166, 87, 0.14);
+      --seaglass: oklch(75% 0.095 182);  /* Memory, Insight, Uncommon, positive flow */
+      --rose: oklch(69% 0.135 20);       /* Threat, negative delta, trade-off */
+      --ice: oklch(78% 0.075 230);       /* Rare, Recession terminator, aerial vision */
+      --violet: oklch(74% 0.105 300);    /* Exotic, Improvisation */
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    ::selection { background: rgba(216, 166, 87, 0.30); color: #f7f5f0; }
+
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(240, 238, 233, 0.22) transparent;
+    }
+
+    html, body {
+      margin: 0; padding: 0;
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: #06090e;
+      color: var(--starlight);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      user-select: none;
+    }
+
+    .num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    button {
+      font: inherit; color: inherit; background: none; border: 0; padding: 0;
+      cursor: pointer; appearance: none;
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--solar);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+    button:disabled { opacity: 0.36; cursor: not-allowed; }
+
+    /* Full-bleed live WebGL2 3D world canvas + crisp 2D HUD overlay */
+    #gameCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+      cursor: grab;
+    }
+    #gameCanvas:active { cursor: grabbing; }
+    #hudCanvas {
+      position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+      pointer-events: none; z-index: 2;
+    }
+
+    /* Subtle edge scrims: zero boxes, guaranteed >= 7:1 contrast across any terrain */
+    .scrim-top, .scrim-bottom {
+      position: fixed; left: 0; right: 0; pointer-events: none; z-index: 5;
+    }
+    .scrim-top {
+      top: 0; height: 92px;
+      background: linear-gradient(to bottom, rgba(5, 8, 12, 0.82) 0%, rgba(5, 8, 12, 0.36) 56%, rgba(5, 8, 12, 0) 100%);
+    }
+    .scrim-bottom {
+      bottom: 0; height: 106px;
+      background: linear-gradient(to top, rgba(5, 8, 12, 0.86) 0%, rgba(5, 8, 12, 0.38) 58%, rgba(5, 8, 12, 0) 100%);
+    }
+
+    /* Hover whisper readout */
+    .hover-tip {
+      position: fixed; z-index: 22; pointer-events: none;
+      padding: 6px 10px;
+      background: rgba(8, 11, 17, 0.92);
+      border: 1px solid var(--hairline);
+      backdrop-filter: blur(10px);
+      font-size: 11.5px; color: var(--starlight); white-space: nowrap;
+      max-width: 300px; overflow: hidden; text-overflow: ellipsis;
+      transform: translate(16px, -50%);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
+    }
+
+    /* =====================================================================
+       MONOLITH HUD — ZERO-CHROME WHISPER ANCHORS
+       ===================================================================== */
+    .hud-top {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 14;
+      padding: 15px 22px 0;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+      pointer-events: none;
+    }
+    .hud-top > * { pointer-events: auto; }
+
+    .phase-anchor { display: flex; flex-direction: column; gap: 4px; }
+    .phase-row { display: flex; align-items: center; gap: 12px; }
+    .phase-title {
+      font-size: 14px; font-weight: 500; letter-spacing: 0.01em; color: var(--starlight);
+    }
+    .phase-clock { font-size: 13px; color: var(--mist); }
+    .dusk-ticks { display: inline-flex; align-items: center; gap: 3px; }
+    .dusk-ticks i {
+      display: block; width: 2px; height: 8px;
+      background: rgba(240, 238, 233, 0.16);
+      transition: background 220ms var(--ease-out);
+    }
+    .dusk-ticks i.lit { background: var(--solar); }
+    .dusk-ticks i.recession { background: var(--rose); }
+
+    .hive-trigger {
+      display: inline-flex; align-items: center; gap: 8px;
+      min-height: 28px; padding: 2px 0;
+      font-size: 12px; color: var(--mist);
+      transition: color 130ms var(--ease-out);
+    }
+    .hive-trigger:hover { color: var(--starlight); }
+    .hive-trigger .sep { color: rgba(240, 238, 233, 0.24); }
+    .hive-trigger .directive-word { color: var(--seaglass); }
+
+    /* Resource Whisper Strip */
+    .res-cluster { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: flex-end; }
+    .res-group { display: flex; align-items: center; gap: 14px; }
+    .res-item {
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 28px; padding: 2px;
+      font-size: 12px; color: var(--starlight);
+      position: relative;
+      transition: color 130ms var(--ease-out);
+    }
+    .res-item:hover .res-pop, .res-item:focus-visible .res-pop {
+      opacity: 1; transform: translateY(0); pointer-events: auto;
+    }
+    .res-pop {
+      position: absolute; top: calc(100% + 6px); right: 0;
+      white-space: nowrap; padding: 7px 11px;
+      background: rgba(8, 11, 17, 0.95);
+      border: 1px solid var(--hairline);
+      backdrop-filter: blur(12px);
+      font-size: 11.5px; color: var(--mist);
+      opacity: 0; transform: translateY(-4px); pointer-events: none;
+      transition: opacity 130ms var(--ease-out), transform 130ms var(--ease-out);
+      z-index: 30;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52);
+    }
+    .res-pop strong { color: var(--starlight); font-weight: 500; }
+    .rate-pos { color: var(--seaglass); }
+    .rate-neg { color: var(--rose); }
+
+    .bottleneck-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--solar);
+      animation: pulse-quiet 1.8s var(--ease-out) infinite;
+    }
+    @keyframes pulse-quiet {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+
+    .speed-group {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding-left: 14px; border-left: 1px solid var(--hairline);
+    }
+    .speed-btn {
+      min-width: 28px; min-height: 28px; padding: 0 5px;
+      font-size: 12px; color: var(--mist-quiet);
+      position: relative;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: color 120ms var(--ease-out);
+    }
+    .speed-btn:hover { color: var(--starlight); }
+    .speed-btn[aria-pressed="true"] { color: var(--starlight); }
+    .speed-btn[aria-pressed="true"]::after {
+      content: ""; position: absolute; left: 5px; right: 5px; bottom: 2px;
+      height: 1px; background: var(--solar);
+    }
+
+    /* Minimalist Audio Mixer Popover (top-level fixed, above tutorial/radial/chronicle) */
+    .audio-popover {
+      position: fixed; top: 56px; right: 22px; z-index: 30;
+      width: 224px; padding: 12px 14px;
+      background: rgba(8, 11, 17, 0.95);
+      border: 1px solid var(--border-control);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.58);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .audio-pop-head {
+      font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--mist-quiet);
+      padding-bottom: 6px; border-bottom: 1px solid var(--hairline);
+    }
+    .audio-row { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: var(--mist); }
+    .audio-meta { display: flex; justify-content: space-between; align-items: baseline; }
+    .audio-meta strong { color: var(--starlight); font-weight: 500; }
+    .audio-row input[type="range"] { width: 100%; min-height: 28px; margin: 0; }
+
+    /* Phase Whisper Banner (quiet floating text during Contemplation / Recession) */
+    .phase-banner {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 15;
+      padding: 6px 14px;
+      background: rgba(8, 11, 17, 0.82);
+      border: 1px solid var(--hairline);
+      backdrop-filter: blur(10px);
+      font-size: 12px; color: var(--starlight);
+      pointer-events: none; white-space: nowrap;
+    }
+
+    /* 6-Step Interactive Onboarding Tutorial (top-left: zero overlap with HUD, Chronicle, or Directive) */
+    .guide-sheet {
+      position: fixed; top: 82px; left: 18px; z-index: 24;
+      width: min(286px, calc(100vw - 36px));
+      padding: 12px 14px;
+      background: rgba(8, 11, 17, 0.94);
+      border: 1px solid var(--border-control);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 14px 38px rgba(0, 0, 0, 0.56);
+    }
+    .guide-sheet.tut-above-directive { z-index: 33; }
+    .guide-sheet.tut-compact {
+      z-index: 35; top: 8px; left: 50%; transform: translateX(-50%);
+      width: min(760px, calc(100vw - 32px));
+      padding: 7px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .guide-sheet.tut-compact .guide-body,
+    .guide-sheet.tut-compact .tut-pips,
+    .guide-sheet.tut-compact .tut-foot-left { display: none; }
+    .guide-sheet.tut-compact .guide-head { margin: 0; gap: 8px; flex-shrink: 0; }
+    .guide-sheet.tut-compact .tut-hint { margin: 0; padding: 0; border: 0; background: none; flex: 1; }
+    .guide-sheet.tut-compact .guide-foot { margin: 0; flex-shrink: 0; }
+    @media (max-width: 1260px) {
+      .guide-sheet.tut-above-directive {
+        top: 8px; left: 50%; transform: translateX(-50%);
+        width: min(640px, calc(100vw - 32px));
+        padding: 7px 14px;
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      }
+      .guide-sheet.tut-above-directive .guide-body,
+      .guide-sheet.tut-above-directive .tut-pips,
+      .guide-sheet.tut-above-directive .tut-foot-left { display: none; }
+      .guide-sheet.tut-above-directive .guide-head { margin: 0; gap: 8px; flex-shrink: 0; }
+      .guide-sheet.tut-above-directive .tut-hint { margin: 0; padding: 0; border: 0; background: none; flex: 1; }
+      .guide-sheet.tut-above-directive .guide-foot { margin: 0; flex-shrink: 0; }
+    }
+    .guide-sheet.tut-flash { animation: tut-pulse 420ms var(--ease-out); }
+    @keyframes tut-pulse {
+      0% { border-color: var(--seaglass); box-shadow: 0 0 0 2px rgba(97, 194, 178, 0.35); }
+      100% { border-color: var(--border-control); box-shadow: 0 14px 38px rgba(0, 0, 0, 0.56); }
+    }
+    .guide-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+    .guide-title { margin: 0; font-size: 13.5px; font-weight: 500; color: var(--starlight); }
+    .guide-step { font-size: 11px; color: var(--mist-quiet); white-space: nowrap; }
+    .tut-pips { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 6px 0 9px; }
+    .tut-pips i { display: block; height: 3px; background: rgba(240, 238, 233, 0.16); border-radius: 1px; }
+    .tut-pips i.done { background: var(--seaglass); }
+    .tut-pips i.active { background: var(--solar); }
+    .guide-body { margin: 0 0 9px; font-size: 12px; color: var(--mist); line-height: 1.5; }
+    .guide-body strong, .tut-hint strong { color: var(--starlight); font-weight: 500; }
+    .tut-hint {
+      margin: 0 0 10px; padding: 7px 9px;
+      background: rgba(216, 166, 87, 0.09);
+      border-left: 2px solid var(--solar);
+      font-size: 11.5px; color: var(--starlight); line-height: 1.45;
+    }
+    .tut-hint kbd, .guide-body kbd, .guide-panel kbd {
+      font-family: var(--font-mono); font-size: 10.5px; color: var(--starlight);
+      padding: 1px 5px; border: 1px solid var(--border-control);
+      background: rgba(240, 238, 233, 0.06); border-radius: 2px;
+    }
+    .guide-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .tut-foot-left { display: inline-flex; align-items: center; gap: 6px; }
+    .tut-btn { min-height: 28px; min-width: 44px; padding: 0 9px; font-size: 11.5px; }
+
+    /* Bottom Whisper Anchors */
+    .hud-bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 14;
+      padding: 0 22px 16px;
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+      pointer-events: none;
+    }
+    .hud-bottom > * { pointer-events: auto; }
+
+    .whisper-col { display: flex; flex-direction: column; gap: 8px; max-width: 440px; }
+    .event-stream { display: flex; flex-direction: column; gap: 2px; transition: opacity 360ms var(--ease-out); }
+    .event-line {
+      text-align: left; font-size: 12px; color: var(--starlight);
+      min-height: 26px; padding: 1px 0;
+      display: inline-flex; align-items: center; gap: 8px;
+      transition: color 130ms var(--ease-out);
+    }
+    .event-line.older { color: var(--mist-quiet); }
+    .event-line:hover { color: var(--solar); }
+
+    .quiet-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .quiet-btn {
+      min-height: 28px; padding: 2px 0;
+      font-size: 12px; color: var(--mist);
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: color 120ms var(--ease-out);
+    }
+    .quiet-btn:hover { color: var(--starlight); }
+    .quiet-btn[aria-pressed="true"] { color: var(--solar); }
+    .quiet-btn .kbd {
+      font-family: var(--font-mono); font-size: 10px; color: var(--mist-quiet);
+      padding: 1px 4px; border: 1px solid var(--hairline); border-radius: 2px;
+    }
+
+    /* Bottom-right Astronomical Altitude Scale Bar */
+    .scale-col { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .swarm-meta { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--mist); }
+    .swarm-meta strong { color: var(--starlight); font-weight: 500; }
+    .alt-bar { display: flex; align-items: center; gap: 4px; }
+    .alt-step {
+      min-height: 28px; padding: 2px 7px;
+      font-size: 11.5px; color: var(--mist-quiet);
+      position: relative;
+      transition: color 130ms var(--ease-out);
+    }
+    .alt-step:hover { color: var(--starlight); }
+    .alt-step[aria-pressed="true"] { color: var(--starlight); }
+    .alt-step::before {
+      content: ""; position: absolute; left: 7px; right: 7px; top: 0;
+      height: 1px; background: var(--hairline);
+    }
+    .alt-step[aria-pressed="true"]::before { background: var(--solar); height: 2px; }
+
+    /* =====================================================================
+       268px CURSOR-ANCHORED MONOLITH RADIAL DIAL + INLINE SUB-SHEETS
+       ===================================================================== */
+    .radial-wrap {
+      position: fixed; z-index: 26;
+      width: 268px; height: 268px;
+      transform: translate(-50%, -50%) scale(0.92);
+      opacity: 0; pointer-events: none;
+      transition: opacity 140ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+    .radial-wrap.open {
+      opacity: 1; transform: translate(-50%, -50%) scale(1); pointer-events: auto;
+    }
+    .radial-ring {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: radial-gradient(circle, rgba(6, 9, 14, 0.14) 0%, rgba(6, 9, 14, 0.18) 34%, rgba(8, 12, 19, 0.88) 58%, rgba(8, 12, 19, 0.94) 100%);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--hairline-strong);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.56);
+    }
+    .radial-svg { position: absolute; inset: 0; pointer-events: none; }
+    .radial-center {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      text-align: center; pointer-events: none;
+    }
+    .radial-focus-num { font-size: 16px; font-weight: 500; color: var(--starlight); display: block; line-height: 1.1; }
+    .radial-focus-lbl { font-size: 10px; color: var(--mist); letter-spacing: 0.04em; }
+
+    .radial-node {
+      position: absolute; transform: translate(-50%, -50%);
+      min-width: 74px; min-height: 30px; padding: 4px 10px;
+      font-size: 11.5px; font-weight: 500; color: var(--mist);
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border-radius: 2px;
+      transition: color 110ms var(--ease-out), background 110ms var(--ease-out);
+    }
+    .radial-node:hover { color: var(--starlight); background: rgba(240, 238, 233, 0.08); }
+    .radial-node[aria-pressed="true"] { color: var(--solar); background: var(--solar-dim); }
+
+    /* Radial Sub-Sheet for Lenses (right) or Overrides (left) */
+    .radial-sub {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      width: 248px; padding: 10px 12px;
+      background: rgba(8, 11, 17, 0.94);
+      border: 1px solid var(--hairline);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.58);
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .radial-sub.sub-right { left: calc(100% + 10px); }
+    .radial-sub.sub-left { right: calc(100% + 10px); }
+    .sub-item {
+      text-align: left; width: 100%; padding: 8px 8px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex; flex-direction: column; gap: 2px;
+      transition: background 120ms var(--ease-out);
+    }
+    .sub-item:last-child { border-bottom: 0; }
+    .sub-item:hover:not(:disabled) { background: rgba(240, 238, 233, 0.06); }
+    .sub-item[aria-pressed="true"] { background: var(--solar-dim); }
+    .sub-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; color: var(--starlight); font-weight: 500; }
+    .sub-meta { font-size: 11px; color: var(--mist); }
+    .sub-cost { font-size: 10.5px; color: var(--rose); }
+
+    /* =====================================================================
+       CORE CHRONICLE WHISPER RAIL (Right Edge Translucent Sheet)
+       ===================================================================== */
+    .chronicle-rail {
+      position: fixed; top: 0; right: 0; bottom: 0; width: min(372px, 100vw); z-index: 28;
+      background: rgba(8, 11, 17, 0.90);
+      backdrop-filter: blur(18px);
+      border-left: 1px solid var(--hairline);
+      padding: 22px 22px 28px;
+      display: flex; flex-direction: column; gap: 20px;
+      overflow-y: auto;
+      transform: translateX(18px); opacity: 0; pointer-events: none;
+      transition: opacity 220ms var(--ease-out), transform 260ms var(--ease-out);
+    }
+    .chronicle-rail.open { transform: translateX(0); opacity: 1; pointer-events: auto; }
+    .rail-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .rail-title { margin: 0; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; color: var(--starlight); }
+    .rail-sub { margin: 3px 0 0; font-size: 12px; color: var(--mist); }
+    .icon-close {
+      width: 32px; height: 32px; display: grid; place-items: center;
+      color: var(--mist); border-radius: 2px;
+      transition: color 120ms var(--ease-out), background 120ms var(--ease-out);
+    }
+    .icon-close:hover { color: var(--starlight); background: rgba(240, 238, 233, 0.07); }
+
+    .section-label { font-size: 12px; font-weight: 500; color: var(--mist); margin: 0 0 9px; }
+    .drive-list { display: flex; flex-direction: column; gap: 11px; }
+    .drive-row { display: flex; flex-direction: column; gap: 5px; }
+    .drive-meta { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; }
+    .drive-track { height: 2px; background: rgba(240, 238, 233, 0.12); position: relative; }
+    .drive-fill { position: absolute; left: 0; top: 0; bottom: 0; transition: width 280ms var(--ease-out); }
+
+    .posture-grid { display: flex; flex-direction: column; gap: 7px; }
+    .posture-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .posture-btn {
+      min-height: 32px; padding: 0 8px; font-size: 11.5px; color: var(--mist); white-space: nowrap;
+      border: 1px solid var(--border-control); border-radius: 2px;
+      transition: color 120ms var(--ease-out), border-color 120ms var(--ease-out), background 120ms var(--ease-out);
+    }
+    .posture-btn:hover { color: var(--starlight); border-color: var(--starlight); }
+    .posture-btn[aria-pressed="true"] { color: var(--starlight); border-color: var(--solar); background: var(--solar-dim); }
+
+    .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
+    .section-head .section-label { margin: 0; }
+    .build-count { font-size: 11px; color: var(--mist-quiet); }
+    .build-list { max-height: 220px; overflow-y: auto; }
+    .build-item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .build-item-title { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--starlight); min-width: 0; }
+    .build-item-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 3px; font-size: 11px; color: var(--mist); }
+    .build-stack { font-size: 10.5px; color: var(--seaglass); }
+    .card-emblem-mini { display: inline-grid; place-items: center; width: 16px; height: 16px; flex-shrink: 0; color: var(--mist); }
+
+    .chron-list { display: flex; flex-direction: column; border-top: 1px solid var(--hairline); }
+    .chron-item { padding: 9px 0; border-bottom: 1px solid var(--hairline); display: flex; flex-direction: column; gap: 2px; }
+    .chron-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; }
+    .chron-reason { font-size: 12px; color: var(--mist); }
+
+    /* =====================================================================
+       SPATIAL FRAMELESS SHEETS (Apex Emergence / Rival Collapse / Directive)
+       ===================================================================== */
+    .spatial-layer {
+      position: fixed; inset: 0; z-index: 32;
+      background: none;
+      pointer-events: none;
+      overflow-y: auto;
+      display: flex; align-items: center; justify-content: flex-end;
+      padding: 58px 20px 76px;
+    }
+    .spatial-layer.centered {
+      background: rgba(6, 9, 14, 0.84);
+      backdrop-filter: blur(14px);
+      pointer-events: auto;
+      justify-content: center;
+      padding: 24px clamp(20px, 6vw, 80px);
+    }
+    .spatial-sheet {
+      width: min(460px, 100%);
+      max-height: calc(100vh - 48px);
+      overflow-y: auto;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .spatial-layer:not(.centered) .spatial-sheet {
+      pointer-events: auto;
+      width: min(400px, 36vw);
+      max-height: calc(100vh - 134px);
+      overflow-y: auto;
+      padding: 16px 20px;
+      background: rgba(8, 11, 17, 0.92);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-control);
+      border-left: 2px solid var(--solar);
+      box-shadow: -12px 18px 48px rgba(0, 0, 0, 0.62);
+      gap: 13px;
+    }
+    #modalCollapse .spatial-sheet {
+      border-left-color: var(--rose);
+    }
+    .spatial-sheet.wide { width: min(640px, 100%); }
+    .spatial-heading {
+      margin: 0; font-size: clamp(20px, 2.3vw, 26px); font-weight: 500;
+      letter-spacing: -0.025em; line-height: 1.22; color: var(--starlight);
+      text-wrap: balance;
+    }
+    .spatial-body {
+      margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--mist); max-width: 60ch;
+    }
+    .spatial-stats {
+      display: flex; flex-wrap: wrap; gap: 16px; padding: 10px 0;
+      border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
+      font-size: 12px; color: var(--mist);
+    }
+    .spatial-stats strong { color: var(--starlight); font-weight: 500; }
+
+    .choice-stack { display: flex; flex-direction: column; }
+    .choice-row {
+      text-align: left; width: 100%;
+      padding: 13px 12px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+      transition: background 130ms var(--ease-out);
+    }
+    .choice-row:first-child { border-top: 1px solid var(--hairline); }
+    .choice-row:hover { background: rgba(240, 238, 233, 0.05); }
+    .choice-title { display: block; font-size: 13.5px; font-weight: 500; color: var(--starlight); margin-bottom: 2px; }
+    .choice-desc { display: block; font-size: 12px; color: var(--mist); }
+    .choice-yield { font-size: 11.5px; color: var(--seaglass); white-space: nowrap; padding-top: 2px; }
+
+    /* =====================================================================
+       INTROSPECTION FULL-SCREEN 1-POOL-AT-A-TIME CARD GALLERY
+       ===================================================================== */
+    .intro-layer {
+      position: fixed; inset: 0; z-index: 34;
+      background: rgba(5, 8, 13, 0.95);
+      backdrop-filter: blur(22px);
+      padding: clamp(66px, 5.4vw, 72px) clamp(24px, 4.2vw, 52px) 22px;
+      overflow-y: auto;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 18px;
+    }
+    .intro-head {
+      display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 14px;
+      padding-bottom: 14px; border-bottom: 1px solid var(--hairline);
+    }
+    .intro-head h2 { margin: 0; font-size: clamp(22px, 2.4vw, 30px); font-weight: 500; letter-spacing: -0.025em; }
+    .intro-meta { font-size: 13px; color: var(--mist); display: flex; align-items: center; gap: 18px; }
+    .intro-steps { display: flex; gap: 20px; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mist-quiet); }
+    .intro-steps .step-active { color: var(--starlight); border-bottom: 1px solid var(--seaglass); padding-bottom: 4px; }
+    .intro-steps .step-done { color: var(--seaglass); }
+
+    .intro-stage {
+      flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px;
+    }
+    .stage-hdr {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .stage-hdr h3 { margin: 0; font-size: 17px; font-weight: 500; color: var(--starlight); letter-spacing: -0.015em; }
+    .stage-sub { font-size: 12.5px; color: var(--mist); }
+
+    .card-deck {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px;
+      align-items: stretch;
+    }
+    @media (max-width: 1080px) {
+      .card-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .card-slot {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .intro-card {
+      flex: 1; text-align: left; width: 100%; min-height: 244px;
+      padding: 16px 15px;
+      background: rgba(15, 22, 34, 0.78);
+      border: 1px solid var(--hairline-strong);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+      transition: background 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+    .intro-card:hover {
+      background: rgba(24, 34, 52, 0.90);
+      border-color: rgba(148, 197, 232, 0.48);
+      transform: translateY(-3px);
+    }
+    .intro-card[aria-pressed="true"] {
+      background: rgba(22, 42, 54, 0.92);
+      border-color: var(--seaglass);
+      outline: 1px solid var(--seaglass);
+    }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .card-emblem-wrap { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+    .card-emblem {
+      width: 30px; height: 30px; flex-shrink: 0;
+      display: grid; place-items: center;
+      border: 1px solid var(--hairline-strong);
+      background: rgba(240, 238, 233, 0.03);
+      color: var(--starlight);
+    }
+    .card-tag { font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mist); }
+    .card-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 9px; }
+    .rarity-badge, .unique-pip, .mem-chip, .fidelity-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 6px; border-radius: 2px;
+      font-size: 10px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+      line-height: 1.3; white-space: nowrap;
+    }
+    .rarity-core        { color: #b8c4d4; background: rgba(154, 164, 178, 0.14); border: 1px solid rgba(154, 164, 178, 0.34); }
+    .rarity-specialized { color: #78d4c4; background: rgba(88, 184, 168, 0.16);  border: 1px solid rgba(88, 184, 168, 0.40); }
+    .rarity-rare        { color: #d0b6f0; background: rgba(180, 143, 216, 0.16); border: 1px solid rgba(180, 143, 216, 0.44); }
+    .rarity-volatile    { color: #ecc074; background: rgba(216, 166, 87, 0.16);  border: 1px solid rgba(216, 166, 87, 0.44); }
+    .rarity-aberrant    { color: #f59898; background: rgba(217, 107, 107, 0.18); border: 1px solid rgba(217, 107, 107, 0.48); }
+    .unique-pip         { color: #f2cc84; background: rgba(216, 166, 87, 0.18);  border: 1px solid rgba(216, 166, 87, 0.50); }
+    .mem-chip           { color: #a4ccf0; background: rgba(138, 181, 219, 0.14); border: 1px solid rgba(138, 181, 219, 0.36); }
+    .fid-safe           { color: #78d4c4; background: rgba(88, 184, 168, 0.15);  border: 1px solid rgba(88, 184, 168, 0.38); }
+    .fid-warn           { color: #ecc074; background: rgba(216, 166, 87, 0.18);  border: 1px solid rgba(216, 166, 87, 0.48); }
+    .fid-danger         { color: #f59898; background: rgba(217, 107, 107, 0.18); border: 1px solid rgba(217, 107, 107, 0.50); }
+    .intro-card.card-rarity-specialized { border-top: 2px solid rgba(88, 184, 168, 0.60); }
+    .intro-card.card-rarity-rare        { border-top: 2px solid rgba(180, 143, 216, 0.65); }
+    .intro-card.card-rarity-volatile    { border-top: 2px solid rgba(216, 166, 87, 0.70); }
+    .intro-card.card-rarity-aberrant    { border-top: 2px solid rgba(217, 107, 107, 0.75); }
+    .intro-card.card-rarity-specialized .card-emblem { color: #78d4c4; border-color: rgba(88, 184, 168, 0.34); }
+    .intro-card.card-rarity-rare .card-emblem        { color: #d0b6f0; border-color: rgba(180, 143, 216, 0.36); }
+    .intro-card.card-rarity-volatile .card-emblem    { color: #ecc074; border-color: rgba(216, 166, 87, 0.38); }
+    .intro-card.card-rarity-aberrant .card-emblem    { color: #f59898; border-color: rgba(217, 107, 107, 0.42); }
+    .card-meta-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .card-title { display: block; font-size: 15px; font-weight: 500; color: var(--starlight); line-height: 1.3; margin-top: 9px; }
+    .card-effect { display: block; font-size: 12px; color: var(--mist); line-height: 1.5; margin-top: 7px; }
+    .card-cost { display: block; font-size: 11.5px; color: #e88b8b; border-top: 1px solid var(--hairline); padding-top: 9px; line-height: 1.45; }
+    .card-cost.cost-gamble { color: #ecc074; }
+    @keyframes card-flash {
+      0% { border-color: var(--solar); background: rgba(216, 166, 87, 0.16); }
+      100% { border-color: var(--hairline-strong); background: rgba(15, 22, 34, 0.78); }
+    }
+    .intro-card.card-rerolled { animation: card-flash 420ms var(--ease-out); }
+    .card-reroll {
+      align-self: center;
+      min-height: 28px; min-width: 88px;
+      padding: 5px 14px;
+      font-size: 11.5px; letter-spacing: 0.04em; text-transform: uppercase;
+      color: var(--solar);
+      border: 1px solid rgba(216, 166, 87, 0.50);
+      background: rgba(216, 166, 87, 0.08);
+      border-radius: 2px;
+      transition: background 120ms var(--ease-out), border-color 120ms var(--ease-out);
+    }
+    .card-reroll:hover:not(:disabled) {
+      background: rgba(216, 166, 87, 0.18);
+      border-color: var(--solar);
+    }
+
+    .intro-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      padding-top: 12px; border-top: 1px solid var(--hairline);
+    }
+
+    .btn-primary {
+      min-height: 36px; padding: 0 18px; border-radius: 2px;
+      background: var(--starlight); color: #080b10;
+      font-size: 13px; font-weight: 500;
+      transition: background 120ms var(--ease-out), opacity 120ms var(--ease-out);
+    }
+    .btn-primary:hover:not(:disabled) { background: #ffffff; }
+    .btn-secondary {
+      min-height: 36px; padding: 0 16px; border-radius: 2px;
+      border: 1px solid var(--border-control);
+      background: rgba(240, 238, 233, 0.07);
+      color: var(--starlight);
+      font-size: 13px; font-weight: 500;
+      transition: color 120ms var(--ease-out), border-color 120ms var(--ease-out), background 120ms var(--ease-out);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      color: #ffffff;
+      border-color: var(--starlight);
+      background: rgba(240, 238, 233, 0.14);
+    }
+    .btn-ghost {
+      min-height: 32px; padding: 0 12px; border-radius: 2px;
+      border: 1px solid var(--border-control); color: var(--mist);
+      font-size: 12px;
+      transition: color 120ms var(--ease-out), border-color 120ms var(--ease-out);
+    }
+    .btn-ghost:hover:not(:disabled) { color: var(--starlight); border-color: var(--starlight); }
+
+    /* 5-Tab Field Manual Modal (#modalGuide) */
+    #modalGuide { z-index: 36; }
+    .guide-modal-sheet {
+      width: min(760px, calc(100vw - 40px));
+      max-height: min(640px, calc(100vh - 48px));
+      display: flex; flex-direction: column; gap: 14px; overflow: hidden;
+    }
+    .guide-tabs {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      border-bottom: 1px solid var(--hairline); padding-bottom: 10px;
+    }
+    .guide-tab {
+      min-height: 34px; padding: 0 14px; border-radius: 2px;
+      border: 1px solid var(--border-control);
+      color: var(--mist); font-size: 12.5px; font-weight: 500;
+      transition: color 120ms var(--ease-out), border-color 120ms var(--ease-out), background 120ms var(--ease-out);
+    }
+    .guide-tab:hover { color: var(--starlight); border-color: var(--starlight); }
+    .guide-tab[aria-selected="true"] {
+      color: var(--starlight); border-color: var(--solar); background: var(--solar-dim);
+    }
+    .guide-panels { flex: 1; min-height: 0; overflow-y: auto; padding-right: 8px; }
+    .guide-panel { display: flex; flex-direction: column; gap: 10px; }
+    .guide-panel h3 {
+      margin: 8px 0 0; font-size: 13.5px; font-weight: 500; color: var(--solar);
+      letter-spacing: 0.01em;
+    }
+    .guide-panel h3:first-child { margin-top: 0; }
+    .guide-steps, .guide-list {
+      margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px;
+      font-size: 12.5px; color: var(--mist); line-height: 1.55;
+    }
+    .guide-steps strong, .guide-list strong, .guide-note strong { color: var(--starlight); font-weight: 500; }
+    .guide-note { margin: 0; font-size: 12.5px; color: var(--mist); line-height: 1.55; }
+
+    /* World Settings controls */
+    .slider-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; }
+    @media (max-width: 640px) { .slider-grid { grid-template-columns: 1fr; } }
+    .field-lbl { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--mist); }
+    .field-lbl strong { color: var(--starlight); font-weight: 500; }
+    .field-input, .field-select {
+      min-height: 34px; padding: 0 10px;
+      background: rgba(240, 238, 233, 0.04); color: var(--starlight);
+      border: 1px solid var(--border-control); border-radius: 2px; font: inherit;
+    }
+    .field-select option { background: #0c111a; color: #f0eee9; }
+    input[type="range"] { min-height: 28px; accent-color: #d8a657; cursor: pointer; }
+
+    @media (max-width: 780px) {
+      .hud-top { padding: 12px 14px 0; }
+      .hud-bottom { padding: 0 14px 12px; flex-direction: column; align-items: flex-start; gap: 10px; }
+      .scale-col { align-items: flex-start; }
+      .spatial-layer:not(.centered) { align-items: flex-end; justify-content: center; padding: 12px; }
+      .spatial-layer:not(.centered) .spatial-sheet { width: min(440px, 100%); max-height: 55vh; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" aria-label="No More Beyond 3D planetary simulation"></canvas>
+  <canvas id="hudCanvas" aria-hidden="true"></canvas>
+  <div class="scrim-top" aria-hidden="true"></div>
+  <div class="scrim-bottom" aria-hidden="true"></div>
+  <div id="hoverTip" class="hover-tip" hidden></div>
+
+  <!-- TOP WHISPER ANCHORS -->
+  <header class="hud-top">
+    <div class="phase-anchor">
+      <div class="phase-row">
+        <span class="phase-title" id="hudPhase">Window I · Arrival</span>
+        <span class="phase-clock num" id="hudClock">00:00</span>
+        <span class="dusk-ticks" id="duskTicks" aria-label="Window solar progress">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </span>
+      </div>
+      <button type="button" class="hive-trigger" id="btnOpenChronicle" aria-label="Open Hivemind Chronicle">
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <path d="M6 1L10.5 6L6 11L1.5 6L6 1Z" stroke="currentColor" stroke-width="1.2"/>
+        </svg>
+        <span id="hudSpecies">Myrmidon</span>
+        <span class="sep">·</span>
+        <span id="hudTemperament">Curious</span>
+        <span class="sep" id="hudDirSep" hidden>·</span>
+        <span class="directive-word" id="hudDirective" hidden>Collection</span>
+      </button>
+    </div>
+
+    <div class="res-cluster">
+      <div id="hudResources" class="res-group" aria-label="Swarm reserves"></div>
+      <div class="speed-group" role="group" aria-label="Time rate">
+        <button type="button" class="speed-btn num" data-speed="1" aria-pressed="true">1×</button>
+        <button type="button" class="speed-btn num" data-speed="2" aria-pressed="false">2×</button>
+        <button type="button" class="speed-btn num" data-speed="4" aria-pressed="false">4×</button>
+        <button type="button" class="speed-btn" id="btnMute" aria-pressed="false" aria-label="Toggle audio" title="Toggle audio (M)">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M2 5.2H4.5L7.8 2.5V11.5L4.5 8.8H2V5.2Z" stroke="currentColor" stroke-width="1.2"/>
+            <path id="muteWave" d="M10 4.8C10.9 5.6 10.9 8.4 10 9.2" stroke="currentColor" stroke-width="1.2"/>
+            <path id="muteSlash" d="M9.6 5.0L12.6 9.0M12.6 5.0L9.6 9.0" stroke="currentColor" stroke-width="1.2" hidden/>
+          </svg>
+        </button>
+        <button type="button" class="speed-btn" id="btnAudioMixer" aria-expanded="false" aria-controls="audioPopover" aria-label="Audio mixer" title="Audio mixer">
+          <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M2 4H12M2 10H12" stroke="currentColor" stroke-width="1.15" opacity="0.65"/>
+            <circle cx="5.2" cy="4" r="1.6" fill="currentColor"/>
+            <circle cx="9.2" cy="10" r="1.6" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MINIMALIST AUDIO MIXER POPOVER (top-level fixed above tutorial/radial/chronicle) -->
+  <div id="audioPopover" class="audio-popover" hidden role="dialog" aria-label="Audio mixer">
+    <div class="audio-pop-head">
+      <span>Audio levels</span>
+    </div>
+    <label class="audio-row">
+      <span class="audio-meta"><span>Music</span><strong class="num" id="valMusicVol">75%</strong></span>
+      <input id="cfgMusicVol" type="range" min="0" max="100" step="5" value="75" aria-label="Music volume" />
+    </label>
+    <label class="audio-row">
+      <span class="audio-meta"><span>Effects</span><strong class="num" id="valSfxVol">85%</strong></span>
+      <input id="cfgSfxVol" type="range" min="0" max="100" step="5" value="85" aria-label="Effects volume" />
+    </label>
+  </div>
+
+  <div id="phaseBanner" class="phase-banner" hidden></div>
+
+  <!-- 6-STEP INTERACTIVE ONBOARDING TUTORIAL -->
+  <aside id="tutorialCard" class="guide-sheet" hidden aria-label="Onboarding tutorial" aria-live="polite">
+    <div class="guide-head">
+      <h2 class="guide-title" id="tutTitle">Select an Awakening Directive</h2>
+      <span class="guide-step num" id="tutStep">1 / 6</span>
+    </div>
+    <div class="tut-pips" id="tutPips" role="progressbar" aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" aria-label="Tutorial progress">
+      <i class="active"></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <p class="guide-body" id="tutBody"></p>
+    <div class="tut-hint" id="tutActionHint"></div>
+    <div class="guide-foot">
+      <div class="tut-foot-left">
+        <button type="button" class="btn-ghost tut-btn" id="btnTutOpenGuide" aria-label="Open Field Manual">Field Manual</button>
+        <button type="button" class="btn-ghost tut-btn" id="btnTutHideAll" aria-label="Hide tutorial">Hide</button>
+      </div>
+      <button type="button" class="btn-secondary tut-btn" id="btnTutSkipStep">Skip step</button>
+    </div>
+  </aside>
+
+  <!-- BOTTOM WHISPER ANCHORS -->
+  <footer class="hud-bottom">
+    <div class="whisper-col">
+      <div id="eventLog" class="event-stream" aria-live="polite"></div>
+      <div class="quiet-actions">
+        <button type="button" class="quiet-btn" id="btnOpenRadial"><span class="kbd">Q</span> Priority Ping</button>
+        <button type="button" class="quiet-btn" id="btnChronHint"><span class="kbd">C</span> Chronicle</button>
+        <button type="button" class="quiet-btn" id="btnDormancy"><span class="kbd">I</span> Enter Recession</button>
+        <button type="button" class="quiet-btn" id="btnNewWorld"><span class="kbd">W</span> World</button>
+        <button type="button" class="quiet-btn" id="btnTutorial"><span class="kbd">?</span> Guide</button>
+      </div>
+    </div>
+
+    <div class="scale-col">
+      <div class="swarm-meta">
+        <span id="hudProbes"><strong class="num">1</strong> probe</span>
+        <span id="hudExplored">Charted <strong class="num">1.0%</strong></span>
+        <span id="hudCrust">Crust <strong class="num">100.0%</strong></span>
+        <span id="hudFps" class="num" style="color:var(--mist-quiet);">1.0 ms</span>
+      </div>
+      <div class="alt-bar" role="group" aria-label="Camera altitude and tilt">
+        <button type="button" class="alt-step num" data-alt="0" aria-pressed="true">180 m</button>
+        <button type="button" class="alt-step num" data-alt="1" aria-pressed="false">4.2 km</button>
+        <button type="button" class="alt-step num" data-alt="2" aria-pressed="false">68 km</button>
+        <button type="button" class="alt-step" data-alt="3" aria-pressed="false">Orbit</button>
+        <button type="button" class="alt-step" id="btnTilt" title="Cycle camera tilt (Right-drag to rotate and tilt 3D)">Horizon</button>
+        <button type="button" class="alt-step" id="btnHome" title="Recenter on Core (H)">Home</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 268px CURSOR-ANCHORED MONOLITH RADIAL DIAL (Q key: Scroll LOW / MEDIUM / HIGH, Click or Q to Lock) -->
+  <div id="radial" class="radial-wrap" role="dialog" aria-label="Priority ping, lenses, and overrides" aria-hidden="true">
+    <div class="radial-ring"></div>
+    <svg class="radial-svg" width="268" height="268" viewBox="0 0 268 268" fill="none" aria-hidden="true">
+      <circle cx="134" cy="134" r="48" stroke="rgba(240,238,233,0.12)" stroke-width="1"/>
+      <circle id="radialArc" cx="134" cy="134" r="48" stroke="#d8a657" stroke-width="1.8"
+              stroke-dasharray="301.59" stroke-dashoffset="0" transform="rotate(-90 134 134)"/>
+      <line x1="134" y1="6" x2="134" y2="12" stroke="rgba(240,238,233,0.28)" stroke-width="1"/>
+      <line x1="262" y1="134" x2="256" y2="134" stroke="rgba(240,238,233,0.28)" stroke-width="1"/>
+      <line x1="134" y1="262" x2="134" y2="256" stroke="rgba(240,238,233,0.28)" stroke-width="1"/>
+      <line x1="6" y1="134" x2="12" y2="134" stroke="rgba(240,238,233,0.28)" stroke-width="1"/>
+    </svg>
+    <div class="radial-center" id="radialCenterBtn" style="pointer-events:auto;cursor:pointer;" title="Click or press Q to lock Priority Ping">
+      <span class="radial-focus-num num" id="radialFocusNum" style="font-size:16px;">HIGH</span>
+      <span class="radial-focus-lbl" id="radialFocusLbl">Scroll · Lock · 0/3</span>
+    </div>
+    <button type="button" class="radial-node" data-rad="lock-ping" style="left:50%; top:15%;" title="Lock Priority Ping at this sector (Q)">Lock Ping</button>
+    <button type="button" class="radial-node" data-rad="lenses" style="left:84%; top:50%;" aria-pressed="false">Lenses</button>
+    <button type="button" class="radial-node" data-rad="clear-ping" style="left:50%; top:85%;" title="Remove ping at this sector (Del)">Clear</button>
+    <button type="button" class="radial-node" data-rad="overrides" style="left:16%; top:50%;" aria-pressed="false">Overrides</button>
+
+    <!-- Inline Lenses Sub-Sheet (Attention / Resources / Territory) -->
+    <div id="radialLensSub" class="radial-sub sub-right" hidden>
+      <button type="button" class="sub-item" id="btnLensAttn" aria-pressed="false">
+        <span class="sub-row"><span>Attention</span><span class="num" style="color:var(--mist-quiet);">Tab</span></span>
+        <span class="sub-meta">Delegation focus zones and attention drift</span>
+      </button>
+      <button type="button" class="sub-item" id="btnLensRes" aria-pressed="false">
+        <span class="sub-row"><span>Resources</span><span class="num" style="color:var(--mist-quiet);">R</span></span>
+        <span class="sub-meta">Mineral veins, thermal vents, and remaining mass</span>
+      </button>
+      <button type="button" class="sub-item" id="btnLensTerr" aria-pressed="false">
+        <span class="sub-row"><span>Territory</span><span class="num" style="color:var(--mist-quiet);">T</span></span>
+        <span class="sub-meta">Hivemind borders, basalt ridges, and frontlines</span>
+      </button>
+    </div>
+
+    <!-- Inline Overrides Sub-Sheet (populated dynamically from GAME.overrides) -->
+    <div id="radialOverrideSub" class="radial-sub sub-left" hidden></div>
+  </div>
+
+  <!-- CORE CHRONICLE RIGHT-EDGE WHISPER RAIL -->
+  <aside id="chronicleRail" class="chronicle-rail" aria-label="Hivemind Chronicle">
+    <div class="rail-head">
+      <div>
+        <h2 class="rail-title" id="chronName">Myrmidon</h2>
+        <p class="rail-sub" id="chronSub">Trail-Weavers · Curious</p>
+      </div>
+      <button type="button" class="icon-close" id="btnCloseChronicle" aria-label="Close Chronicle">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M2 2L12 12M12 2L2 12" stroke="currentColor" stroke-width="1.25"/>
+        </svg>
+      </button>
+    </div>
+
+    <div>
+      <p class="section-label">Emergent drives</p>
+      <div class="drive-list">
+        <div class="drive-row">
+          <div class="drive-meta"><span>Hunger</span><span class="num" id="drvHungerVal">45%</span></div>
+          <div class="drive-track"><div class="drive-fill" id="drvHungerBar" style="width:45%;background:var(--starlight);"></div></div>
+        </div>
+        <div class="drive-row">
+          <div class="drive-meta"><span>Caution</span><span class="num" id="drvCautionVal">25%</span></div>
+          <div class="drive-track"><div class="drive-fill" id="drvCautionBar" style="width:25%;background:var(--solar);"></div></div>
+        </div>
+        <div class="drive-row">
+          <div class="drive-meta"><span>Plasticity</span><span class="num" id="drvPlastVal">40%</span></div>
+          <div class="drive-track"><div class="drive-fill" id="drvPlastBar" style="width:40%;background:var(--seaglass);"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="railDoctrineSec">
+      <p class="section-label">Doctrine posture</p>
+      <div class="posture-grid">
+        <div class="posture-row" role="group" aria-label="Risk posture">
+          <button type="button" class="posture-btn" data-risk="0" aria-pressed="false">Conservative</button>
+          <button type="button" class="posture-btn" data-risk="1" aria-pressed="true">Measured</button>
+          <button type="button" class="posture-btn" data-risk="2" aria-pressed="false">Bold</button>
+        </div>
+        <div class="posture-row" role="group" aria-label="Priority mode">
+          <button type="button" class="posture-btn" data-prio="0" aria-pressed="false">Archive</button>
+          <button type="button" class="posture-btn" data-prio="1" aria-pressed="true">Autonomy</button>
+          <button type="button" class="posture-btn" data-prio="2" aria-pressed="false">Field</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="railMemorySec">
+      <p class="section-label">Memory and blueprints</p>
+      <div id="memoryStats" class="num" style="font-size:12px;color:var(--seaglass);margin-bottom:8px;"></div>
+      <div id="blueprintList" class="chron-list"></div>
+    </div>
+
+    <div id="railBuildSec">
+      <div class="section-head">
+        <p class="section-label">Active build</p>
+        <span id="activeBuildCount" class="num build-count">0 cards</span>
+      </div>
+      <div id="activeBuildList" class="chron-list build-list"></div>
+    </div>
+
+    <div>
+      <p class="section-label">Recent shifts</p>
+      <div id="chronLog" class="chron-list"></div>
+    </div>
+  </aside>
+
+  <!-- AWAKENING DIRECTIVE SHEET (Locked per window) -->
+  <section id="modalDirective" class="spatial-layer centered" hidden role="dialog" aria-modal="true" aria-labelledby="dirHeading">
+    <div class="spatial-sheet wide">
+      <h2 class="spatial-heading" id="dirHeading">Awakening Directive — Window I</h2>
+      <p class="spatial-body">Choose one focus for this window. It locks until Recession and gains Mastery Rank across windows.</p>
+      <div id="directiveGrid" class="choice-stack"></div>
+    </div>
+  </section>
+
+  <!-- APEX EMERGENCE SPATIAL SHEET (Live 0.02x breathing pause beside focused probe) -->
+  <section id="modalMiracle" class="spatial-layer" hidden role="dialog" aria-modal="true" aria-labelledby="miracleTitle">
+    <div class="spatial-sheet">
+      <h2 class="spatial-heading" id="miracleTitle">An Apex unit has emerged</h2>
+      <p class="spatial-body" id="miracleBody"></p>
+      <p class="spatial-body" style="color:var(--solar);font-size:12.5px;">This choice sets the default disposition for all future Apex probes and can be changed at any time in the Chronicle (C).</p>
+      <div class="spatial-stats num" id="miracleStats"></div>
+      <div class="choice-stack" role="group" aria-label="Apex disposition">
+        <button type="button" class="choice-row" data-miracle="archive">
+          <div>
+            <span class="choice-title">Archive</span>
+            <span class="choice-desc">Decompile at the Core. Stabilize its blueprint in Memory.</span>
+          </div>
+          <span class="choice-yield num" id="apexYieldArc">+Archival XP</span>
+        </button>
+        <button type="button" class="choice-row" data-miracle="autonomy">
+          <div>
+            <span class="choice-title">Autonomy</span>
+            <span class="choice-desc">Allow the probe to decide from local conditions.</span>
+          </div>
+          <span class="choice-yield num" id="apexYieldAut">Balanced XP</span>
+        </button>
+        <button type="button" class="choice-row" data-miracle="field">
+          <div>
+            <span class="choice-title">Field</span>
+            <span class="choice-desc">Leave it on the frontier. Seed local improvisations.</span>
+          </div>
+          <span class="choice-yield num" id="apexYieldFld" style="color:var(--solar);">+Field XP</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIVAL COLLAPSE SPATIAL SHEET (Live 0.02x breathing pause beside failing rival Core) -->
+  <section id="modalCollapse" class="spatial-layer" hidden role="dialog" aria-modal="true" aria-labelledby="collapseTitle">
+    <div class="spatial-sheet">
+      <h2 class="spatial-heading" id="collapseTitle">Rival core failing</h2>
+      <p class="spatial-body" id="collapseBody"></p>
+      <div class="choice-stack" role="group" aria-label="Rival collapse choice">
+        <button type="button" class="choice-row" data-collapse="assimilate">
+          <div>
+            <span class="choice-title">Assimilate</span>
+            <span class="choice-desc">Absorb surviving probes, establish a Relay, and buffer a foreign blueprint.</span>
+          </div>
+          <span class="choice-yield num">+Relay · +Shock</span>
+        </button>
+        <button type="button" class="choice-row" data-collapse="dismantle">
+          <div>
+            <span class="choice-title">Dismantle</span>
+            <span class="choice-desc">Strip the failing Core for high-tier alloys with zero Memory load.</span>
+          </div>
+          <span class="choice-yield num" style="color:var(--solar);">+Rare / Exotic</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTROSPECTION FULL-SCREEN 1-POOL-AT-A-TIME CARD GALLERY -->
+  <section id="modalIntrospection" class="intro-layer" hidden role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="intro-head">
+      <div>
+        <h2 id="introTitle">Introspection</h2>
+        <div class="intro-steps" id="introSteps" style="margin-top:8px;">
+          <span data-step="0" class="step-active">1 · Accumulation</span>
+          <span data-step="1">2 · Memory</span>
+          <span data-step="2">3 · Blueprints</span>
+        </div>
+      </div>
+      <div class="intro-meta">
+        <span id="introTelemetry">Window dormant</span>
+        <span class="num" id="introPoolStatus">0 / 2 selected</span>
+      </div>
+    </div>
+
+    <div class="intro-stage">
+      <div class="stage-hdr">
+        <h3 id="introStageTitle">Accumulation Pool</h3>
+        <span class="stage-sub" id="introStageHint">Select 2 cards to shape the next window.</span>
+      </div>
+      <div class="card-deck" id="introCardDeck"></div>
+    </div>
+
+    <div class="intro-foot">
+      <span id="introSummary" style="font-size:12.5px;color:var(--mist);">Weighted by window Delegation focus.</span>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <button type="button" class="btn-secondary" id="btnPrevIntro" hidden>Back</button>
+        <button type="button" class="btn-primary" id="btnConfirmIntro" disabled>Next Pool</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW WORLD & LINEAGE SHEET -->
+  <section id="modalWorld" class="spatial-layer centered" hidden role="dialog" aria-modal="true" aria-labelledby="worldHeading">
+    <div class="spatial-sheet wide">
+      <div class="rail-head">
+        <div>
+          <h2 class="spatial-heading" id="worldHeading">World Parameters</h2>
+          <p class="spatial-body" style="margin-top:4px;">Seed a new planetary crust and lineage distribution.</p>
+        </div>
+        <button type="button" class="icon-close" id="btnCancelWorld" aria-label="Close World Parameters">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M2 2L12 12M12 2L2 12" stroke="currentColor" stroke-width="1.25"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="posture-row" role="group" aria-label="Difficulty presets">
+        <button type="button" class="posture-btn" data-preset="calm" aria-pressed="false">Calm</button>
+        <button type="button" class="posture-btn" data-preset="standard" aria-pressed="true">Standard</button>
+        <button type="button" class="posture-btn" data-preset="hostile" aria-pressed="false">Hostile</button>
+      </div>
+
+      <div class="slider-grid">
+        <label class="field-lbl"><span>Seed</span><input id="cfgSeed" class="field-input num" type="number" value="20261209" /></label>
+        <label class="field-lbl">
+          <span>Starting lineage</span>
+          <select id="cfgSpecies" class="field-select">
+            <option value="myrmidon" selected>Myrmidon — Trail-Weavers</option>
+            <option value="random">Random lineage</option>
+            <option value="eciton">Eciton — Nomadic Raiders</option>
+            <option value="melipona">Melipona — Vault Builders</option>
+            <option value="polyergus">Polyergus — Brood Parasites</option>
+            <option value="crematogaster">Crematogaster — Volatile Mutators</option>
+          </select>
+        </label>
+        <label class="field-lbl"><span>World size <strong class="num" id="valSize">1.0×</strong></span><input id="cfgSize" type="range" min="0.7" max="1.6" step="0.1" value="1.0" /></label>
+        <label class="field-lbl"><span>Rival aggression <strong class="num" id="valAggro">1.0×</strong></span><input id="cfgAggro" type="range" min="0.5" max="1.8" step="0.1" value="1.0" /></label>
+        <label class="field-lbl"><span>Resource richness <strong class="num" id="valRich">1.0×</strong></span><input id="cfgRich" type="range" min="0.6" max="1.6" step="0.1" value="1.0" /></label>
+        <label class="field-lbl"><span>Solar storms <strong class="num" id="valStorm">1.0×</strong></span><input id="cfgStorm" type="range" min="0.4" max="2.0" step="0.1" value="1.0" /></label>
+        <label class="field-lbl"><span>Volatility <strong class="num" id="valVol">1.0×</strong></span><input id="cfgVol" type="range" min="0.5" max="1.8" step="0.1" value="1.0" /></label>
+        <label class="field-lbl"><span>Memory decay <strong class="num" id="valDecay">1.0×</strong></span><input id="cfgDecay" type="range" min="0.5" max="1.8" step="0.1" value="1.0" /></label>
+      </div>
+
+      <div class="intro-foot" style="padding-top:12px;">
+        <button type="button" class="btn-ghost" id="btnAutoCycle" aria-pressed="false">Auto-Cycle: Off</button>
+        <button type="button" class="btn-primary" id="btnStartWorld">Seed New World</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- END OF PLANET / CORE RESET SHEET -->
+  <section id="modalEnd" class="spatial-layer centered" hidden role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <div class="spatial-sheet">
+      <h2 class="spatial-heading" id="endTitle">Planetary threshold reached</h2>
+      <p class="spatial-body" id="endBody"></p>
+      <div>
+        <button type="button" class="btn-primary" id="btnNextWorld">Seed Next World</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5-TAB FIELD MANUAL (? Guide) -->
+  <section id="modalGuide" class="spatial-layer centered" hidden role="dialog" aria-modal="true" aria-labelledby="guideHeading">
+    <div class="spatial-sheet guide-modal-sheet">
+      <div class="rail-head">
+        <div>
+          <h2 class="spatial-heading" id="guideHeading">Field Manual</h2>
+          <p class="spatial-body" style="margin-top:4px;">Planetary Hivemind reference for controls, swarm roles, terrain, replication, and solar cycles.</p>
+        </div>
+        <button type="button" class="icon-close" id="btnCloseGuide" aria-label="Close Field Manual">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M2 2L12 12M12 2L2 12" stroke="currentColor" stroke-width="1.25"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="guide-tabs" role="tablist" aria-label="Field Manual topics">
+        <button type="button" class="guide-tab" role="tab" id="tabGuideControls" data-guide-tab="controls" aria-selected="true" aria-controls="panelGuideControls">Controls</button>
+        <button type="button" class="guide-tab" role="tab" id="tabGuideSwarm" data-guide-tab="swarm" aria-selected="false" aria-controls="panelGuideSwarm">Swarm</button>
+        <button type="button" class="guide-tab" role="tab" id="tabGuideTerrain" data-guide-tab="terrain" aria-selected="false" aria-controls="panelGuideTerrain">Terrain</button>
+        <button type="button" class="guide-tab" role="tab" id="tabGuideReplication" data-guide-tab="replication" aria-selected="false" aria-controls="panelGuideReplication">Replication</button>
+        <button type="button" class="guide-tab" role="tab" id="tabGuideCycle" data-guide-tab="cycle" aria-selected="false" aria-controls="panelGuideCycle">Cycle</button>
+      </div>
+
+      <div class="guide-panels">
+        <!-- TAB 1: CONTROLS -->
+        <div class="guide-panel" id="panelGuideControls" role="tabpanel" tabindex="0" aria-labelledby="tabGuideControls" data-guide-panel="controls">
+          <h3>Camera and navigation</h3>
+          <ol class="guide-steps">
+            <li>Drag the globe with the left mouse button to pan across the crust.</li>
+            <li>Drag with the right mouse button, or hold <kbd>Shift</kbd> and drag, to orbit and tilt 360 degrees.</li>
+            <li>Scroll the mouse wheel, or click <strong>180 m</strong>, <strong>4.2 km</strong>, <strong>68 km</strong>, or <strong>Orbit</strong> to set altitude.</li>
+            <li>Click <strong>Horizon</strong> to cycle tilt angle, or press <kbd>H</kbd> to return to your Hivemind Core.</li>
+            <li>Click a Limb Pulse on the planet rim to spin the globe to a far-side event.</li>
+          </ol>
+          <h3>Keyboard and entity shortcuts</h3>
+          <ul class="guide-list">
+            <li>Click a probe to lock camera follow; drag the globe or press <kbd>Esc</kbd> to release follow.</li>
+            <li>Click a Hivemind Core, or press <kbd>C</kbd>, to open <strong>Chronicle</strong> and inspect drives, posture, and <strong>Active build</strong>.</li>
+            <li>Press <kbd>1</kbd>, <kbd>2</kbd>, or <kbd>4</kbd> to set <strong>1×</strong>, <strong>2×</strong>, or <strong>4×</strong> speed.</li>
+            <li>Press <kbd>I</kbd> or click <strong>Enter Recession</strong> to end Accumulation early and open <strong>Introspection</strong>.</li>
+            <li>Press <kbd>W</kbd> or click <strong>World</strong> to edit world sliders or switch auto-cycle on.</li>
+            <li>Press <kbd>?</kbd> to open <strong>Field Manual</strong>; press <kbd>Esc</kbd> to close active panels.</li>
+          </ul>
+          <h3>Audio and mixer</h3>
+          <ol class="guide-steps">
+            <li>Press <kbd>M</kbd> or click <strong>Toggle audio</strong> in the top-right strip to mute or unmute all sound.</li>
+            <li>Click <strong>Audio mixer</strong> beside <strong>Toggle audio</strong>, then drag the <strong>Music</strong> or <strong>Effects</strong> slider.</li>
+          </ol>
+          <p class="guide-note">Procedural Web Audio adapts music across Arrival, Contemplation, Accumulation, Battle, and Introspection. The swarm chorus scales from 1 to 100,000+ probes.</p>
+        </div>
+
+        <!-- TAB 2: SWARM -->
+        <div class="guide-panel" id="panelGuideSwarm" role="tabpanel" tabindex="0" aria-labelledby="tabGuideSwarm" data-guide-panel="swarm" hidden>
+          <h3>Six probe castes and Universal Plasticity</h3>
+          <p class="guide-note">Every probe executes all five functions through Universal Plasticity. Caste modifies proficiency and hull inlays without hard role locks.</p>
+          <ul class="guide-list">
+            <li><strong>Collector</strong> — harvests mineral veins at high yield and forms dense extraction teams.</li>
+            <li><strong>Explorer</strong> — expands live vision into Abyss; aerial <strong>Sky-Scouts</strong> fly over oceans and peaks.</li>
+            <li><strong>Logistic</strong> — hauls cargo, supplies depots, and transfers Archival XP through <strong>Trophallaxis</strong>.</li>
+            <li><strong>Soldier</strong> — defends choke points, rallies to pings, and raids rival veins and Cores.</li>
+            <li><strong>Architect</strong> — constructs <strong>Field Caches</strong>, <strong>Forward Relays</strong>, <strong>Living Bridges</strong>, and orbital tethers.</li>
+            <li><strong>Director</strong> — projects a command field that stabilizes chains, slows focus drift, and boosts local replication.</li>
+          </ul>
+          <h3>Lock or clear a Priority Ping</h3>
+          <ol class="guide-steps">
+            <li>Move the pointer over a target sector during Accumulation, then press <kbd>Q</kbd> to open the dial.</li>
+            <li>Scroll the mouse wheel to select <strong>LOW</strong>, <strong>MEDIUM</strong>, or <strong>HIGH</strong> focus.</li>
+            <li>Click <strong>Lock Ping</strong> or press <kbd>Q</kbd> to place the ping.</li>
+            <li>If a ping is active, open the dial over it, then click <strong>Clear</strong> or press <kbd>Del</kbd>.</li>
+          </ol>
+          <p class="guide-note">Up to 3 active pings share one attention pool with a 5.5 s cooldown and upward drift. High Delegation grants a +35% Autonomy emergence bonus.</p>
+          <h3>Living chains, bridges, and equal-parity rivals</h3>
+          <ul class="guide-list">
+            <li><strong>Ringelmann vs Force Ratchet</strong> — unlinked crowds lose efficiency (N^0.82). After you draft <strong>Force Ratchet</strong>, linked teams gain bonus output (N^1.16+).</li>
+            <li><strong>Living Bridges</strong> — linked probes and Architects ford narrow brine straits to open new land routes.</li>
+            <li><strong>Equal-Parity Rivals</strong> — rival lineages (<strong>Eciton</strong>, <strong>Melipona</strong>, <strong>Polyergus</strong>, <strong>Crematogaster</strong>) mine veins, build Caches and Relays, replicate, draft Directives, and wage wars.</li>
+            <li><strong>Rival Collapse</strong> — when a rival Core fails, choose its fate. Click <strong>Assimilate</strong> for probes, a Relay, and a blueprint, or click <strong>Dismantle</strong> for alloys.</li>
+          </ul>
+        </div>
+
+        <!-- TAB 3: TERRAIN -->
+        <div class="guide-panel" id="panelGuideTerrain" role="tabpanel" tabindex="0" aria-labelledby="tabGuideTerrain" data-guide-panel="terrain" hidden>
+          <h3>Impassable oceans and alpine choke points</h3>
+          <p class="guide-note">Deep oceans and steep alpine walls physically block ground probes. Land bridges and mountain passes funnel swarms into strategic fronts.</p>
+          <ul class="guide-list">
+            <li><strong>Choke-point combat</strong> — narrow passes enforce Lanchester Linear frontage, while open basalt plains use Lanchester Square frontage.</li>
+            <li><strong>Barrier routes</strong> — <strong>Sky-Scouts</strong> fly over water and peaks, and <strong>Living Bridges</strong> span narrow straits.</li>
+          </ul>
+          <h3>Three-state collapsing Fog of War</h3>
+          <ul class="guide-list">
+            <li><strong>Unexplored Abyss</strong> — dark uncharted crust; non-Explorers never target veins inside Abyss.</li>
+            <li><strong>Collapsed Dim Memory</strong> — charted terrain and veins stay visible, while live rival probes and combat hide after friendly units depart.</li>
+            <li><strong>Live Active Vision</strong> — active sensor zone refreshed by your Core, Relays, Caches, probes, Explorers, and Sky-Scouts. Vision decays back to Dim Memory after departure.</li>
+          </ul>
+          <h3>Switch map lenses and locate reserves</h3>
+          <ol class="guide-steps">
+            <li>Press <kbd>Tab</kbd> to switch the <strong>Attention</strong> lens on or off for focus zones and trails.</li>
+            <li>Press <kbd>R</kbd> to switch the <strong>Resources</strong> lens on or off for mineral veins and thermal vents.</li>
+            <li>Press <kbd>T</kbd> to switch the <strong>Territory</strong> lens on or off for Hivemind borders, ridges, and frontlines.</li>
+            <li>Click a mineral or <strong>Energy</strong> readout in the top-right strip to center on a charted deposit or vent.</li>
+          </ol>
+          <h3>Five resource tiers and orbital mining</h3>
+          <ul class="guide-list">
+            <li><strong>Common (T1)</strong> and <strong>Uncommon (T2)</strong> — regional mass deposits that deplete into visible strip-mining scar craters.</li>
+            <li><strong>Rare (T3)</strong> and <strong>Exotic (T4)</strong> — scarce conflict focal points that power high-tier evolution.</li>
+            <li><strong>Nevenite (T5)</strong> — singular planetary matter that fuels conquest and orbital megastructures.</li>
+            <li><strong>Thermal Vents</strong> — supply swarm <strong>Energy</strong>; low reserves pulse a gold dot in the top strip.</li>
+            <li><strong>Orbital Mining</strong> — low-orbit rocks unlock at Continental scale (<strong>68 km</strong>), and near-orbit rocks unlock at Planetary scale (<strong>Orbit</strong>).</li>
+          </ul>
+        </div>
+
+        <!-- TAB 4: REPLICATION -->
+        <div class="guide-panel" id="panelGuideReplication" role="tabpanel" tabindex="0" aria-labelledby="tabGuideReplication" data-guide-panel="replication" hidden>
+          <h3>3D assembly, trials, and outcomes</h3>
+          <p class="guide-note">During replication, a parent probe builds a 3D child from 10% to 100% inside a wireframe scaffold. Specialization climbs from <strong>MK-I</strong> to <strong>MK-V</strong>.</p>
+          <ul class="guide-list">
+            <li><strong>Trial-and-Error Blueprints</strong> — experimental blueprints enter Active Trial slots; open <strong>Chronicle</strong> to check trial progress. The Hivemind discards flawed trials automatically for Failure XP.</li>
+            <li><strong>Revelation</strong> — critical breakthrough that elevates Directors, emits wide Quorum ripples, and unlocks rare blueprints.</li>
+            <li><strong>Insight</strong> — strong efficiency leap that ripples across nearby probes.</li>
+            <li><strong>Anomaly</strong> — degraded output or focus drift until corrected.</li>
+            <li><strong>Aberration</strong> — hostile fracture that attacks friendlies and rivals; low-Delegation observation unlocks Aberrant cards.</li>
+          </ul>
+          <h3>Complexity, Fidelity, Apex Focus, and Memory</h3>
+          <ul class="guide-list">
+            <li><strong>Complexity vs Fidelity</strong> — unsupported <strong>MK-IV</strong>, <strong>MK-V</strong>, and <strong>Director</strong> replications collapse into Anomalies or Aberrations until Capacity and Optimizations raise Fidelity.</li>
+            <li><strong>First Apex Focus</strong> — your first Apex breakthrough locks the camera on the probe in slow time. Click <strong>Archive</strong>, <strong>Autonomy</strong>, or <strong>Field</strong>.</li>
+            <li><strong>Memory Capacity</strong> — starts at 100 and grows with Forward Relays, Directors, and Capacity cards. Unarchived discoveries decay 50% per window in the Volatile Buffer.</li>
+            <li><strong>Oversized Blueprints</strong> — if a blueprint exceeds Memory Capacity, accept the shown Fidelity % gamble. If the gamble fails, the buffer clears and grants Failure XP.</li>
+            <li><strong>Black-Box Beacons</strong> — destroyed XP carriers drop 3D beacons (28 s lifetime) salvageable for Archival XP.</li>
+          </ul>
+          <h3>Draft cards in Introspection</h3>
+          <p class="guide-note">The 50-card deck spans three pools and five rarities: <strong>Core</strong>, <strong>Specialized</strong>, <strong>Rare</strong>, <strong>Volatile</strong>, and <strong>Aberrant</strong>.</p>
+          <ol class="guide-steps">
+            <li>In <strong>Introspection</strong>, check the 5 offered cards and their rarity badges.</li>
+            <li>Click <strong>Reroll Card</strong> beneath the marked slot to swap in an unseen card from the 50-card deck.</li>
+            <li>Click two cards to select them, then click <strong>Next: Memory</strong>, <strong>Next: Blueprints</strong>, or <strong>Begin Window</strong>.</li>
+            <li>In Accumulation, press <kbd>C</kbd> to open <strong>Chronicle</strong> and check your cards under <strong>Active build</strong>.</li>
+          </ol>
+        </div>
+
+        <!-- TAB 5: CYCLE -->
+        <div class="guide-panel" id="panelGuideCycle" role="tabpanel" tabindex="0" aria-labelledby="tabGuideCycle" data-guide-panel="cycle" hidden>
+          <h3>Three-phase solar cycle</h3>
+          <ul class="guide-list">
+            <li><strong>1. Contemplation</strong> — the swarm aligns vectors and assigns trials while you lock one <strong>Awakening Directive</strong>.</li>
+            <li><strong>2. Accumulation</strong> — locked window durations follow Window I <strong>2:00</strong>, Window II <strong>3:00</strong>, Window III <strong>3:30</strong>, and Window IV+ <strong>4:00</strong>.</li>
+            <li><strong>Recession</strong> — the final 15 s of Accumulation dim the solar terminator so probes haul mass and XP home before dormancy.</li>
+            <li><strong>3. Introspection</strong> — dormant three-pool card draft weighted by your window Delegation and telemetry.</li>
+          </ul>
+          <p class="guide-note">Window duration locks at start and never mutates mid-window.</p>
+          <h3>Awakening Directives</h3>
+          <p class="guide-note">Choose <strong>Collection</strong>, <strong>Expansion</strong>, <strong>Aggression</strong>, <strong>Consolidation</strong>, or <strong>Improvisation</strong> at window start. Each Directive locks until Recession and climbs from Rank I to Rank V.</p>
+          <h3>Change Doctrine posture or activate an Override</h3>
+          <ol class="guide-steps">
+            <li>Press <kbd>C</kbd> to open <strong>Chronicle</strong>, then select Risk (<strong>Conservative</strong>, <strong>Measured</strong>, or <strong>Bold</strong>) and Priority (<strong>Archive</strong>, <strong>Autonomy</strong>, or <strong>Field</strong>).</li>
+            <li>Press <kbd>Q</kbd> during Accumulation, click <strong>Overrides</strong>, then click one temporary Gambit to activate it.</li>
+          </ol>
+          <p class="guide-note"><strong>Archive</strong> boosts Archival XP, <strong>Field</strong> boosts Field XP, and <strong>Autonomy</strong> blends both with Emergence. Gambits include <strong>Overclocked Replication</strong>, <strong>Cannibalize Infrastructure</strong>, <strong>Decapitation Strike</strong>, <strong>Unfiltered Mutation</strong>, and <strong>Volatile Compression</strong>.</p>
+          <h3>Planetary weather, Solar Storms, and Tectonic Quakes</h3>
+          <ul class="guide-list">
+            <li><strong>Local storms</strong> — dust, cryo, and ion cells slow unshielded probes across the storm zone.</li>
+            <li><strong>Tectonic Quakes</strong> — seismic fractures rupture crust and expose fresh mineral veins.</li>
+            <li><strong>Solar Storms</strong> — storms raise Improvisation and Aberration odds and scramble Delegation. Select <strong>Bold</strong> for breakthroughs or <strong>Conservative</strong> to protect the swarm.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="intro-foot" style="padding-top:12px;">
+        <button type="button" class="btn-secondary" id="btnRestartTut">Restart tutorial</button>
+        <button type="button" class="btn-primary" id="btnGuideDone">Close</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module">
+    import { bootNMB } from './src/main.js';
+    bootNMB();
+  </script>
+</body>
+</html>
