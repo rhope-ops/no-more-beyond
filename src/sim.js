@@ -4714,7 +4714,7 @@ export class NMBEngine {
                 this._emitAudio('ranged_shot', pxI, pyI, 0.85, tier, 0.14);
               }
               if (visibleClash && this.conflicts && this.conflicts.length < 18 && this.rand() < 0.06) {
-                this.conflicts.push({ x: midX, y: midY, colA: '#8ab5db', colB: '#d96b6b', ttl: 2.2 });
+                this.conflicts.push({ x: midX, y: midY, facA: fac, facB: fJ, colA: '#8ab5db', colB: '#d96b6b', ttl: 2.2 });
                 if (fac === 0 || fJ === 0) {
                   this._pushLimbAlert(midX, midY, '#d96b6b', 'Border skirmish', 'skirmish', 6.5);
                 }
@@ -4900,16 +4900,21 @@ export class NMBEngine {
     } else {
       if (this.repTimer[i] > 0) this.repTimer[i] -= dt * repSpeed;
       // Pick highest affordable replication tier <= parent tier (gracefully drops to MK-I if higher tier alloys scarce, never deadlocks!)
+      const canCloneDirector = cat === CAT_DIRECTOR && (this._catCounts[CAT_DIRECTOR] || 0) < 8 && this._canAffordRepTier(4, true);
       let affordTier = 0;
-      for (let tCand = Math.min(5, tier); tCand >= 1; tCand--) {
-        if (this._canAffordRepTier(tCand - 1, cat === CAT_DIRECTOR && tCand === tier)) {
-          affordTier = tCand;
-          break;
+      if (canCloneDirector) {
+        affordTier = Math.min(5, tier);
+      } else {
+        for (let tCand = Math.min(5, tier); tCand >= 1; tCand--) {
+          if (this._canAffordRepTier(tCand - 1, false)) {
+            affordTier = tCand;
+            break;
+          }
         }
       }
       const onWorkSite = this.action[i] === ACT_HARVEST || this.action[i] === ACT_SIPHON;
       if (this.repTimer[i] <= 0 && affordTier >= 1 && (onWorkSite || this.playerProbeCount < 40 || this.repTimer[i] <= -8.0)) {
-        const spentDirector = cat === CAT_DIRECTOR && affordTier === tier && this._canAffordRepTier(4, true);
+        const spentDirector = canCloneDirector;
         this._spendRepTier(affordTier - 1, spentDirector);
         this.repChannel[i] = 0.01;
         this.action[i] = ACT_REPLICATE;
@@ -4928,7 +4933,7 @@ export class NMBEngine {
         const stormBoost = this.weather.solarStormTimer > 0 ? 1.85 : 1.0;
         const improvChance = 0.14 * risk.improvMod * prio.emergenceMod * dir.improvMult * autonomyBoost * stormBoost * this.config.volatility;
         const roll = this.rand();
-        let pOut = OUT_NORMAL, pCat = (cat === CAT_DIRECTOR && !spentDirector) ? CAT_COLLECTOR : cat, pTier = affordTier, dur = 2.5;
+        let pOut = OUT_NORMAL, pCat = spentDirector ? CAT_DIRECTOR : (cat === CAT_DIRECTOR ? CAT_COLLECTOR : cat), pTier = affordTier, dur = 2.5;
 
         if (roll > fidelity) {
           const aberrChance = (0.35 + this.mods.aberrRisk + this._bpAnom + senescence * 0.45) * risk.aberrMod * (this.activeGambits.unfiltered_mut > 0 ? 2.2 : 1.0);
@@ -4944,11 +4949,11 @@ export class NMBEngine {
           const tExp = dir.id === 'expansion' ? 0.22 : 0.14;
           const tLog = dir.id === 'consolidation' ? 0.22 : 0.16;
           const tSol = dir.id === 'aggression' ? 0.34 : (this.windowNum >= 2 ? 0.24 : 0.18);
-          if (this.playerProbeCount === 2) {
+          if (!spentDirector && this.playerProbeCount === 2) {
             pCat = CAT_EXPLORER;
-          } else if (this.playerProbeCount === 4 && catCounts[CAT_SOLDIER] === 0) {
+          } else if (!spentDirector && this.playerProbeCount === 4 && catCounts[CAT_SOLDIER] === 0) {
             pCat = CAT_SOLDIER;
-          } else if (this.rand() < 0.72 || pCat === CAT_DIRECTOR || (pCat === CAT_LOGISTIC && catCounts[CAT_LOGISTIC] / totP > 0.22)) {
+          } else if (!spentDirector && (this.rand() < 0.72 || pCat === CAT_DIRECTOR || (pCat === CAT_LOGISTIC && catCounts[CAT_LOGISTIC] / totP > 0.22))) {
             const invTot = 1 / totP;
             let bestDef = tCol - catCounts[0] * invTot, pickCat = 0;
             let d = tExp - catCounts[1] * invTot; if (d > bestDef) { bestDef = d; pickCat = 1; }
@@ -6205,7 +6210,7 @@ export class NMBEngine {
         const nt = repTimer[i] - dt * rv._repSpeed;
         if (nt <= 0) {
           repTimer[i] = 0;
-          if ((rv.mass || 0) >= 3 + tier * 2.2) {
+          if ((rv.mass || 0) >= 3 + tier * 2.8) {
             this._tickRivalReplication(i, dt, tier, rv, rvDir, rv.species || rv.archetype);
           }
         } else {

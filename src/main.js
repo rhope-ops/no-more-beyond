@@ -2473,6 +2473,10 @@ export function bootNMB() {
         }
       } else if (engine.phase === 'victory' || engine.phase === 'core_reset') {
         clearDormancyArm();
+        engine.miraclePrompt = null;
+        engine.collapsePrompt = null;
+        closeDialog(modalMiracle);
+        closeDialog(modalCollapse);
         closeRadial();
         closeChronicle();
         closeAudioPopover();
