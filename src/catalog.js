@@ -6,6 +6,7 @@ const OVERRIDES = [
     name: 'Overclocked Replication',
     duration: 30,
     cooldown: 65,
+    exoticCost: 4,
     upside: '2.2× replication speed',
     downside: '−30% fidelity (Anomaly and Aberration surge)',
     repMult: 2.2,
@@ -16,6 +17,7 @@ const OVERRIDES = [
     name: 'Cannibalize Infrastructure',
     duration: 45,
     cooldown: 90,
+    exoticCost: 5,
     upside: '+35% Soldier mass and combat power',
     downside: '−25% Memory capacity until window ends',
     combatMult: 1.35,
@@ -26,6 +28,7 @@ const OVERRIDES = [
     name: 'Decapitation Strike',
     duration: 45,
     cooldown: 95,
+    exoticCost: 6,
     upside: '+65% pressure toward rival core collapse',
     downside: '−35% vein defense and Logistic haul speed',
     surrenderPressure: 1.65,
@@ -36,6 +39,7 @@ const OVERRIDES = [
     name: 'Unfiltered Mutation',
     duration: 50,
     cooldown: 100,
+    exoticCost: 5,
     upside: '3× Revelation odds and 2× Field XP',
     downside: '2.2× Aberration risk; Director stabilization off',
     revelationMult: 3.0,
@@ -47,6 +51,7 @@ const OVERRIDES = [
     name: 'Volatile Compression',
     duration: 60,
     cooldown: 110,
+    exoticCost: 6,
     upside: '+50% temporary Memory capacity',
     downside: '+50% Delegation drift; risk of buffer purge',
     capacityMult: 1.50,
@@ -85,6 +90,15 @@ export const GAME = Object.freeze({
     { tier: 3, label: 'MK-III', mult: 1.85, complexity: 70,  promotionChance: 0.11, bpCost: 70 },
     { tier: 4, label: 'MK-IV',  mult: 2.60, complexity: 125, promotionChance: 0.05, bpCost: 120 },
     { tier: 5, label: 'MK-V',   mult: 3.80, complexity: 210, promotionChance: 0.02, bpCost: 180 }
+  ],
+
+  // Tiered Replication Sinks (MK-I Common -> MK-II Uncommon -> MK-III Rare -> MK-IV Exotic -> MK-V/Director Nevenite)
+  repCostByTier: [
+    { common: 5.2 },
+    { common: 7.4, uncommon: 1.5 },
+    { common: 9.6, uncommon: 2.0, rare: 1.2 },
+    { common: 11.8, rare: 2.2, exotic: 0.8 },
+    { common: 14.0, exotic: 1.4, nevenite: 0.5 }
   ],
 
   // Adaptive Solar-Terminator Window Pacing
@@ -149,9 +163,9 @@ export const GAME = Object.freeze({
     cooldownSec: 5.5,
     autonomyEmergenceBonus: 0.35,
     tiers: [
-      { id: 'low',    label: 'LOW',    delegation: 0.65, pullWeight: 1.6, dispatchShare: 0.16, color: '#7dd3fc' },
-      { id: 'medium', label: 'MEDIUM', delegation: 0.35, pullWeight: 3.2, dispatchShare: 0.30, color: '#38d9c0' },
-      { id: 'high',   label: 'HIGH',   delegation: 0.00, pullWeight: 5.8, dispatchShare: 0.50, color: '#d8a657' }
+      { id: 'low',    label: 'LOW',    delegation: 0.65, focusShare: 0.15, pullWeight: 1.6, dispatchShare: 0.16, color: '#7dd3fc' },
+      { id: 'medium', label: 'MEDIUM', delegation: 0.35, focusShare: 0.30, pullWeight: 3.2, dispatchShare: 0.30, color: '#38d9c0' },
+      { id: 'high',   label: 'HIGH',   delegation: 0.00, focusShare: 0.50, pullWeight: 5.8, dispatchShare: 0.50, color: '#d8a657' }
     ]
   },
 
@@ -166,7 +180,7 @@ export const GAME = Object.freeze({
   // Hivemind Memory Capacity, Decay & Blueprints
   memory: {
     baseCapacity: 100,
-    bivouacCapacityGain: 28,
+    bivouacCapacityGain: 12,
     directorCapacityGain: 14,
     volatileDecayPerWindow: 0.50,
     maxBankedIntrospections: 5,
@@ -254,7 +268,7 @@ export const GAME = Object.freeze({
 
   // Introspection Pool A — Accumulation (18 build-defining cards; 5 offered, pick 2)
   accumulationPool: [
-    { id: 'acc_ratchet',      pool: 'accumulation', rarity: 'Rare',        unique: true,  tag: 'Collection',    cat: 'collector', title: 'Force Ratchet',          desc: 'Dense teams link vertex-to-vertex and scale superlinearly (N^1.16) instead of losing output to crowding.', tradeoff: '',                                           effect: { ratchetUnlock: true, ratchetBonus: 0.08 } },
+    { id: 'acc_ratchet',      pool: 'accumulation', rarity: 'Rare',        unique: true,  tag: 'Collection',    cat: 'collector', title: 'Force Ratchet',          desc: 'Dense teams link vertex-to-vertex and scale superlinearly (N^1.16) instead of losing output to crowding.', tradeoff: '',                                           effect: { ratchetUnlock: true } },
     { id: 'acc_accel_mit',    pool: 'accumulation', rarity: 'Core',        unique: false, tag: 'Replication',   cat: 'collector', title: 'Accelerated Mitosis',    desc: '+45% replication speed across all probe roles.',                                                            tradeoff: '−20% probe lifespan before senescence.',     effect: { repMult: 0.45, lifespanMult: -0.20 } },
     { id: 'acc_deep_bore',    pool: 'accumulation', rarity: 'Core',        unique: false, tag: 'Collection',    cat: 'collector', title: 'Deep-Core Bore',         desc: '+3 harvesting slots per mineral vein and +28% extraction yield.',                                           tradeoff: '',                                           effect: { bonusSlots: 3, harvestFlat: 0.28 } },
     { id: 'acc_twin_bud',     pool: 'accumulation', rarity: 'Rare',        unique: true,  tag: 'Replication',   cat: 'collector', title: 'Twin Budding',           desc: 'Every completed non-failure replication births two probes side by side.',                                   tradeoff: '+25% assembly channel duration.',            effect: { twinBud: true, repMult: -0.12 } },
@@ -263,9 +277,9 @@ export const GAME = Object.freeze({
     { id: 'acc_long_sonar',   pool: 'accumulation', rarity: 'Core',        unique: false, tag: 'Expansion',     cat: 'explorer',  title: 'Long-Range Sweep',       desc: '+50% live sensor radius and +25% Explorer flight and ground speed.',                                        tradeoff: '',                                           effect: { sensorBonus: 0.50, speedBonus: 0.25 } },
     { id: 'acc_troph',        pool: 'accumulation', rarity: 'Core',        unique: false, tag: 'Consolidation', cat: 'logistic',  title: 'Trophallaxis Chain',     desc: '+35% cargo capacity, +28% haul delivery yield, and +25% Archival XP relay.',                                tradeoff: '',                                           effect: { haulMult: 0.28, haulCapFlat: 0.35, xpRelayMult: 0.25 } },
     { id: 'acc_storm_hull',   pool: 'accumulation', rarity: 'Specialized', unique: true,  tag: 'Endurance',     cat: 'explorer',  title: 'Storm-Hardened Hulls',   desc: '+35% probe lifespan; immune to local dust slowdowns; Solar Storms grant +40% speed.',                       tradeoff: '',                                           effect: { stormImmune: true, lifespanMult: 0.35 } },
-    { id: 'acc_bevel',        pool: 'accumulation', rarity: 'Core',        unique: false, tag: 'Aggression',    cat: 'soldier',   title: 'Bevel Phalanx',          desc: '+38% Soldier melee combat power and +25% pressure toward rival Core collapse.',                             tradeoff: '',                                           effect: { combatMult: 0.38, surrenderBonus: 0.25 } },
+    { id: 'acc_bevel',        pool: 'accumulation', rarity: 'Core',        unique: false, tag: 'Aggression',    cat: 'soldier',   title: 'Bevel Phalanx',          desc: '+38% Soldier melee combat power and +25% pressure toward rival Core collapse.',                             tradeoff: '',                                           effect: { soldierCombatMult: 0.38, surrenderBonus: 0.25 } },
     { id: 'acc_choke_wall',   pool: 'accumulation', rarity: 'Specialized', unique: true,  tag: 'Aggression',    cat: 'soldier',   title: 'Pass Bulwark',           desc: 'Soldiers fighting inside mountain passes and coastal choke points deal +45% damage and take −35% damage.',  tradeoff: '',                                           effect: { chokeBonus: 0.45, combatMult: 0.15 } },
-    { id: 'acc_cannibal',     pool: 'accumulation', rarity: 'Specialized', unique: true,  tag: 'Salvage',       cat: 'soldier',   title: 'Husk Reclamation',       desc: 'Recycling fallen enemy wrecks returns +75% alloys and births a MK-II Soldier at the dropoff.',              tradeoff: '−10% haul speed while carrying salvage.',    effect: { salvageBonus: 0.75, wreckSpawnsSoldier: true, haulMult: -0.10 } },
+    { id: 'acc_cannibal',     pool: 'accumulation', rarity: 'Specialized', unique: true,  tag: 'Salvage',       cat: 'soldier',   title: 'Husk Reclamation',       desc: 'Recycling fallen enemy wrecks returns +75% alloys and births a MK-II Soldier at the dropoff.',              tradeoff: '−10% haul speed while carrying salvage.',    effect: { salvageBonus: 0.75, wreckSpawnsSoldier: true, salvageHaulSlow: 0.10 } },
     { id: 'acc_over_metab',   pool: 'accumulation', rarity: 'Volatile',    unique: false, tag: 'High risk',     cat: 'collector', title: 'Overclocked Metabolism', desc: '+45% global swarm movement speed and +45% extraction yield.',                                               tradeoff: '+35% per-probe Energy drain.',               effect: { speedBonus: 0.45, harvestFlat: 0.45, energyDrainCut: -0.35 } },
     { id: 'acc_orbital',      pool: 'accumulation', rarity: 'Rare',        unique: false, tag: 'Orbital',       cat: 'architect', title: 'Low-Orbit Tether',       desc: '+55% low- and near-orbit mining yield and +20 Energy capacity.',                                            tradeoff: '',                                           effect: { orbitMult: 0.55, energyCapFlat: 20 } },
     { id: 'acc_bridge_span',  pool: 'accumulation', rarity: 'Specialized', unique: true,  tag: 'Expansion',     cat: 'architect', title: 'Living Bridge Span',     desc: 'Architects and linked chains ford wider brine straits and construct Field Caches 40% faster.',              tradeoff: '',                                           effect: { bridgeSpan: true, speedBonus: 0.12 } },
@@ -277,14 +291,14 @@ export const GAME = Object.freeze({
   // Introspection Pool B — Memory & Hivemind (16 cards; 5 offered, pick 2)
   hivemindPool: [
     { id: 'hiv_compress',     pool: 'hivemind', rarity: 'Core',        unique: false, tag: 'Capacity',      cat: 'director',  title: 'Deep Lattice',           desc: '+55 Memory capacity and −20% volatile blueprint decay between windows.',                                    tradeoff: '',                                           effect: { capacityFlat: 55, decayCut: 0.20 } },
-    { id: 'hiv_bivouac',      pool: 'hivemind', rarity: 'Core',        unique: false, tag: 'Relay',         cat: 'architect', title: 'Relay Conduit Grid',     desc: 'Deploys a Forward Relay near your frontier (+32 Memory capacity, live vision anchor, +1.25 E/s).',          tradeoff: '',                                           effect: { addBivouac: 1, capacityFlat: 32 } },
+    { id: 'hiv_bivouac',      pool: 'hivemind', rarity: 'Core',        unique: false, tag: 'Relay',         cat: 'architect', title: 'Relay Conduit Grid',     desc: 'Deploys a Forward Relay near your frontier (+32 Memory capacity, live vision anchor, +1.25 E/s).',          tradeoff: '',                                           effect: { addBivouac: 1, capacityFlat: 20 } },
     { id: 'hiv_fidelity',     pool: 'hivemind', rarity: 'Core',        unique: false, tag: 'Fidelity',      cat: 'director',  title: 'Parity Check',           desc: '+24% Replication Fidelity across all tiers and +15% replication speed.',                                    tradeoff: '−10% spontaneous Improvisation rate.',       effect: { fidelityFlat: 0.24, repMult: 0.15, revBonus: -0.10 } },
     { id: 'hiv_trial_loop',   pool: 'hivemind', rarity: 'Core',        unique: false, tag: 'Learning',      cat: 'explorer',  title: 'Adaptive Trial Loop',    desc: '+35% Archival and Field XP gain; experimental blueprints diagnose 45% faster.',                             tradeoff: '',                                           effect: { xpGainMult: 0.35, diagSpeed: 0.45 } },
     { id: 'hiv_director',     pool: 'hivemind', rarity: 'Specialized', unique: false, tag: 'Command',       cat: 'director',  title: 'Director Mandate',       desc: 'Deploys 2 MK-II Director probes at the Core and widens command stabilization fields by +30%.',              tradeoff: '',                                           effect: { spawnDirectors: 2, directorRadius: 0.30 } },
     { id: 'hiv_mastery',      pool: 'hivemind', rarity: 'Specialized', unique: false, tag: 'Mastery',       cat: 'director',  title: 'Directive Mastery',      desc: '+65% Mastery XP toward all five Awakening Directives (accelerated Rank I → V scaling).',                    tradeoff: '',                                           effect: { masteryXpMult: 0.65 } },
     { id: 'hiv_attention',    pool: 'hivemind', rarity: 'Core',        unique: false, tag: 'Delegation',    cat: 'director',  title: 'Wider Attention',        desc: 'Priority Ping cooldown −30% and Delegation focus drifts back 35% slower.',                                  tradeoff: '',                                           effect: { driftCut: 0.35, pingCdCut: 0.30 } },
     { id: 'hiv_anchor',       pool: 'hivemind', rarity: 'Rare',        unique: true,  tag: 'Stability',     cat: 'architect', title: 'Fidelity Anchor',        desc: '+30% probe lifespan; failed MK-IV, MK-V, or Director replications no longer destroy the parent.',           tradeoff: '',                                           effect: { fidelityAnchor: true, fidelityFlat: 0.10, lifespanMult: 0.30 } },
-    { id: 'hiv_vol_over',     pool: 'hivemind', rarity: 'Volatile',    unique: false, tag: 'High risk',     cat: 'explorer',  title: 'Volatile Overdrive',     desc: '+85% Revelation odds whenever the volatile buffer holds an unarchived discovery.',                          tradeoff: '+20% volatile buffer decay at Recession.',   effect: { revBonus: 0.85, decayCut: -0.20 } },
+    { id: 'hiv_vol_over',     pool: 'hivemind', rarity: 'Volatile',    unique: false, tag: 'High risk',     cat: 'explorer',  title: 'Volatile Overdrive',     desc: '+85% Revelation odds whenever the volatile buffer holds an unarchived discovery.',                          tradeoff: '+20% volatile buffer decay at Recession.',   effect: { volatileRevBonus: 0.85, decayCut: -0.20 } },
     { id: 'hiv_fracture',     pool: 'hivemind', rarity: 'Aberrant',    unique: true,  tag: 'Aberrant',      cat: 'soldier',   title: 'Fracture Channeling',    desc: '+50% combat power and +35% Revelation odds; fractured Aberrations attack rivals instead of friendlies.',    tradeoff: '+15% base Aberration fracture rate.',        effect: { combatMult: 0.50, revBonus: 0.35, aberrRisk: 0.15, tameAberrations: true } },
     { id: 'hiv_apex_matrix',  pool: 'hivemind', rarity: 'Rare',        unique: true,  tag: 'Fidelity',      cat: 'director',  title: 'Apex Stabilization',     desc: 'Cuts MK-IV/MK-V replication complexity penalty in half and grants +25 Memory capacity.',                    tradeoff: '',                                           effect: { fidelityFlat: 0.28, capacityFlat: 25 } },
     { id: 'hiv_quorum_sync',  pool: 'hivemind', rarity: 'Specialized', unique: false, tag: 'Command',       cat: 'explorer',  title: 'Quorum Pulse Relay',     desc: 'Explorer Quorum waves recruit twice as many probes and grant +25% Field XP.',                               tradeoff: '',                                           effect: { xpGainMult: 0.25, speedBonus: 0.14, quorumCapMult: 2 } },

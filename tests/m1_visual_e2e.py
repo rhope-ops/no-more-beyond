@@ -11,8 +11,10 @@ import functools
 import hashlib
 import http.server
 import json
+import os
 import re
 import sys
+import tempfile
 import threading
 import time
 from pathlib import Path
@@ -26,15 +28,13 @@ except ImportError:  # pragma: no cover - Pillow is installed in devbox
     Image = None
     ImageStat = None
 
-DEFAULT_BUNDLE = (
-    "/home/antigravity/.gemini/jetski/brain/v1/default/"
-    "jetski_remote_agents_3p_devbox/10723354-db2d-4c3f-be49-6373f0e06f6c/"
-    "nmb_playable_m1.html"
+DEFAULT_BUNDLE = os.environ.get(
+    "NMB_BUNDLE_PATH",
+    str(Path(tempfile.gettempdir()) / "nmb_playable_m1.html"),
 )
-DEFAULT_OUT_DIR = (
-    "/home/antigravity/.gemini/jetski/brain/v1/default/"
-    "jetski_remote_agents_3p_devbox/10723354-db2d-4c3f-be49-6373f0e06f6c/"
-    "m1_verify_screenshots"
+DEFAULT_OUT_DIR = os.environ.get(
+    "NMB_OUT_DIR",
+    str(Path(tempfile.gettempdir()) / "m1_verify_screenshots"),
 )
 FALLBACK_BROWSER_ARGS = [
     "--mute-audio",
@@ -724,7 +724,7 @@ def _execute_scenes(page: Page, harness: VisualHarness, target_url: str, seed: i
               }
               let activeRep = 0;
               for (let i = 0; i < e.maxProbes; i++) if (e.alive[i] && e.repChannel[i] > 0) activeRep++;
-              r.panToWorld(fx, fy, 0.0);
+              r.panToWorld(fx, fy, null);
               r.targetTilt = 0.64;
               r.zoom = r.targetZoom; r.camLon = r.targetLon; r.camLat = r.targetLat; r.camTilt = r.targetTilt;
               return {
@@ -760,15 +760,21 @@ def _execute_scenes(page: Page, harness: VisualHarness, target_url: str, seed: i
             """() => {
               const e = window.__nmb.getEngine();
               const r = window.__nmb.renderer;
-              r.panToWorld(e.bivouacs[0].x, e.bivouacs[0].y, 0.0);
+              r.panToWorld(e.bivouacs[0].x, e.bivouacs[0].y, null);
               r.targetTilt = 0.52;
               r.zoom = r.targetZoom; r.camLon = r.targetLon; r.camLat = r.targetLat; r.camTilt = r.targetTilt;
             }"""
         )
+        # Verify M12: native Tab keeps focus navigation and does NOT toggle Attention lens; A/R/T toggle lenses
+        tab_before = page.evaluate("() => Boolean(window.__nmb.renderer.lensAttention)")
         page.keyboard.press("Tab")
+        tab_after = page.evaluate("() => Boolean(window.__nmb.renderer.lensAttention)")
+        native_tab_ok = (tab_after == tab_before)
+
+        page.keyboard.press("a")
         page.keyboard.press("r")
         page.keyboard.press("t")
-        harness.render_frames(page, 6, 22)
+        harness.render_frames(page, 8, 22)
 
         lens_on = page.evaluate(
             """() => ({
@@ -790,7 +796,7 @@ def _execute_scenes(page: Page, harness: VisualHarness, target_url: str, seed: i
         harness.capture_shot(page, "03_fog_68km_lenses", "03_fog_68km_lenses.png")
 
         # Toggle lenses off cleanly
-        page.keyboard.press("Tab")
+        page.keyboard.press("a")
         page.keyboard.press("r")
         page.keyboard.press("t")
         harness.render_frames(page, 1, 22)
@@ -802,11 +808,12 @@ def _execute_scenes(page: Page, harness: VisualHarness, target_url: str, seed: i
             })"""
         )
         lens_ok = (
-            lens_on["attn"] and lens_on["res"] and lens_on["terr"]
+            native_tab_ok
+            and lens_on["attn"] and lens_on["res"] and lens_on["terr"]
             and lens_on["btnAttn"] == "true" and lens_on["btnRes"] == "true" and lens_on["btnTerr"] == "true"
             and (not lens_off["attn"]) and (not lens_off["res"]) and (not lens_off["terr"])
         )
-        harness.record_check("VIS-13_lenses_keyboard_and_dom", lens_ok, f"on={lens_on}, off={lens_off}")
+        harness.record_check("VIS-13_lenses_keyboard_and_dom", lens_ok, f"nativeTab={native_tab_ok}, on={lens_on}, off={lens_off}")
         fog_ok = (
             fog_stats["explored"] > 0
             and fog_stats["unexplored"] > 0
@@ -875,6 +882,7 @@ def _execute_scenes(page: Page, harness: VisualHarness, target_url: str, seed: i
                 """() => {
                   const e = window.__nmb.getEngine();
                   e.setDoctrine(2, 2);
+                  e.resources.exotic = Math.max(e.resources.exotic, 10);
                   e.activateGambit('unfiltered_mut');
                 }"""
             )
@@ -1067,9 +1075,9 @@ def _verify_audio_contract(page: Page, harness: VisualHarness) -> None:
           const mv = document.getElementById('cfgMusicVol');
           const sv = document.getElementById('cfgSfxVol');
           if (!mv || !sv) return { present: false };
-          mv.value = '0.65';
+          mv.value = '65';
           mv.dispatchEvent(new Event('input', { bubbles: true }));
-          sv.value = '0.80';
+          sv.value = '80';
           sv.dispatchEvent(new Event('input', { bubbles: true }));
           const saved = localStorage.getItem('nmb-audio-prefs-v1');
           let parsed = null;
@@ -1078,9 +1086,18 @@ def _verify_audio_contract(page: Page, harness: VisualHarness) -> None:
             present: true,
             musicVol: window.__nmb?.audio?.musicVolume,
             sfxVol: window.__nmb?.audio?.sfxVolume,
-            persisted: Boolean(parsed)
+            persisted: Boolean(parsed),
+            hasMaster: Boolean(parsed && typeof parsed.masterVolume === 'number' && parsed.masterVolume > 0)
           };
         }"""
+    )
+
+    sliders_ok = (
+        bool(sliders.get("present"))
+        and bool(sliders.get("persisted"))
+        and bool(sliders.get("hasMaster"))
+        and abs(float(sliders.get("musicVol") or 0) - 0.65) < 0.01
+        and abs(float(sliders.get("sfxVol") or 0) - 0.80) < 0.01
     )
 
     harness.metrics["audio"] = {**audio_audit, "mute_ok": mute_ok, "sliders": sliders}
@@ -1092,13 +1109,12 @@ def _verify_audio_contract(page: Page, harness: VisualHarness) -> None:
         and len(audio_audit.get("errors", [])) == 0
         and audio_audit.get("eventsOk") == 19
         and mute_ok
-        and bool(sliders.get("present"))
-        and bool(sliders.get("persisted"))
+        and sliders_ok
     )
     detail = (
         f"present={audio_audit.get('present')}, unlocked={audio_audit.get('unlocked')}, "
         f"ctx={audio_audit.get('ctxState')}, missing={len(audio_audit.get('missing', []))}, "
-        f"events={audio_audit.get('eventsOk')}/19, mute_ok={mute_ok}, sliders={sliders.get('present')}"
+        f"events={audio_audit.get('eventsOk')}/19, mute_ok={mute_ok}, sliders_ok={sliders_ok}"
     )
     harness.record_check("VIS-19_audio_contract_c_and_controls", passed, detail, harness.metrics["audio"])
 
@@ -1113,6 +1129,15 @@ def _run_scene_6_introspection_and_chronicle(page: Page, harness: VisualHarness)
         }"""
     )
     if page.locator("#btnDormancy").count() > 0 and page.locator("#btnDormancy").first.is_visible():
+        # m3 / Polish #6: 1st click arms 2s confirm; 2nd click enters Introspection via phase transition
+        page.locator("#btnDormancy").first.click(timeout=5000)
+        armed_state = page.evaluate(
+            """() => ({
+              phase: window.__nmb.getEngine().phase,
+              armed: document.getElementById('btnDormancy')?.classList.contains('confirm-armed')
+            })"""
+        )
+        harness.metrics["dormancy_confirm_armed"] = armed_state
         page.locator("#btnDormancy").first.click(timeout=5000)
     else:
         page.evaluate("() => window.__nmb.getEngine().forceDormancy()")

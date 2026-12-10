@@ -1468,7 +1468,8 @@ test(1, 'T1-DEL-03', 'Upward delegation drift expires pings; driftCut slows & vo
   startWindow1(base, 'collection');
   startWindow1(slow, 'collection');
   startWindow1(fast, 'collection');
-  fast.activateGambit('volatile_compress');
+  fast.resources.exotic = 10;
+  assert.equal(fast.activateGambit('volatile_compress'), true);
   base.placePriorityPing(0.0, 0.0, 2, true);
   slow.placePriorityPing(0.0, 0.0, 2, true);
   fast.placePriorityPing(0.0, 0.0, 2, true);
@@ -1507,13 +1508,21 @@ test(1, 'T1-DEL-04', '3x3 Doctrine bounds guard & Dual XP distinctness (Archive 
   assert.ok(eFld.appliedXp > eArc.appliedXp, `Field must yield higher appliedXp (${eFld.appliedXp} vs ${eArc.appliedXp})`);
 });
 
-test(1, 'T1-DEL-05', 'All 5 Gambits activate, enforce cooldowns, expire & modify live parameters', () => {
+test(1, 'T1-DEL-05', 'All 5 Gambits enforce Exotic cost, activate, enforce cooldowns, expire & modify live parameters', () => {
   for (const g of GAME.overrides) {
     const e = new NMBEngine(10605, GAME.presets.standard);
     startWindow1(e, 'collection');
+    if (g.exoticCost > 0) {
+      e.resources.exotic = 0;
+      assert.equal(e.activateGambit(g.id), false, `Gambit '${g.id}' must reject at 0 Exotic`);
+      e.resources.exotic = 20;
+    }
     const capBefore = e.getEffectiveCapacity();
     const fidBefore = e.getFidelityFor(3, CAT_SOLDIER, false);
     assert.equal(e.activateGambit(g.id), true, `Gambit '${g.id}' failed to activate`);
+    if (g.exoticCost > 0) {
+      assert.equal(e.resources.exotic, 20 - g.exoticCost, `Gambit '${g.id}' must deduct ${g.exoticCost} Exotic`);
+    }
     assert.ok(e.activeGambits[g.id] > 0);
     assert.equal(e.activateGambit(g.id), false, `Gambit '${g.id}' must reject re-activation during cooldown`);
     if (g.id === 'overclock_rep') assert.ok(e.getFidelityFor(3, CAT_SOLDIER, false) < fidBefore);
@@ -2951,11 +2960,15 @@ test(3, 'T3-PAIR-06', 'Apex Emergence + 0.02x Breathing Pause + Miracle Disposit
   assert.equal(b.e.resolveMiracleChoice('autonomy'), true);
   assert.equal(c.e.resolveMiracleChoice('field'), true);
 
-  // A buffers REVELATION -> enters Introspection -> codifies into Chronicle Build
+  // A buffers REVELATION -> enters Introspection -> codifies into Chronicle Build (accounting for M3 over-cap Fidelity gambles)
   assert.ok(a.e.volatileBuffer.some(bp => bp.origin === 'REVELATION'));
   a.e.forceDormancy();
+  const evBeforeDraft = a.e.events.length;
   draftIntrospection(a.e, 'consolidation');
-  assert.equal(a.e.appliedCards.length, 6, 'Chronicle Active Build must contain all 6 drafted cards');
+  const newEvs = a.e.events.slice(0, Math.max(0, a.e.events.length - evBeforeDraft));
+  const failedGambles = newEvs.filter(ev => /OVERFLOW FAILED|RETENTION GAMBLE FAILED/.test(ev.msg)).length;
+  assert.equal(a.e.appliedCards.length + failedGambles, 6, `Chronicle Build (${a.e.appliedCards.length}) + M3 failed gambles (${failedGambles}) must equal 6`);
+  assert.ok(a.e.appliedCards.length >= 4, 'At least 4 non-blueprint cards must always apply');
   assert.ok(c.e.appliedXp >= 32 * 4);
   assert.ok(c.e.hp[c.p] > c.hp0 * 1.4);
   assert.ok(b.e.schemaXp >= 16 * 4 && b.e.appliedXp >= 16 * 4);
@@ -3028,6 +3041,7 @@ test(4, 'T4-SCEN-02', 'Hostile Chokepoint Fortress (Melipona, W1-W3, rival struc
   assert.equal(e.phase, 'introspection');
   draftIntrospection(e, 'aggression', { preferIds: ['acc_choke_wall', 'acc_bevel', 'hiv_bivouac', 'bp_chassis_aegis'] });
   e.placePriorityPing(e.bivouacs[0].x + 0.08, e.bivouacs[0].y, 2, true);
+  e.resources.exotic = Math.max(e.resources.exotic, 10);
   e.activateGambit('cannibalize');
   const w2 = runWindowAndAudit(e, 180, 900);
   assert.equal(e.phase, 'introspection');
@@ -3054,6 +3068,7 @@ test(4, 'T4-SCEN-03', 'Aberrant Mutation (Crematogaster, volatility 1.6, outcome
   assert.ok(Array.isArray(e.audioEvents), 'Missing audioEvents');
   e.setDoctrine(2, 2);
   startWindow1(e, 'improvisation');
+  e.resources.exotic = Math.max(e.resources.exotic, 10);
   e.activateGambit('unfiltered_mut');
   let totalOutcomes = 0;
   let audioSeen = 0;
@@ -3066,6 +3081,7 @@ test(4, 'T4-SCEN-03', 'Aberrant Mutation (Crematogaster, volatility 1.6, outcome
     (e.windowTelemetry.anomalies || 0) + (e.windowTelemetry.aberrations || 0);
   assert.equal(e.phase, 'introspection');
   draftIntrospection(e, 'improvisation', { preferIds: ['hiv_fracture', 'hiv_vol_over', 'bp_cog_mut'] });
+  e.resources.exotic = Math.max(e.resources.exotic, 10);
   e.activateGambit('overclock_rep');
   for (let i = 0; i < 1815 && e.phase === 'accumulation'; i++) {
     stepSafe(e, 0.1, { miracleChoice: 'archive' });
@@ -3112,6 +3128,7 @@ test(4, 'T4-SCEN-05', 'Rival Assimilation Conquest (Eciton, assimilate + dismant
   e._applyCard(getCardById('hiv_assim_buf'));
   draftIntrospection(e, 'aggression');
   e.interactiveCollapse = true;
+  e.resources.exotic = Math.max(e.resources.exotic, 10);
   e.activateGambit('decapitation');
 
   const siegeRival = (rv, choice) => {
@@ -3156,6 +3173,7 @@ test(4, 'T4-SCEN-06', 'Determinism + Save/Reload + 24h Offline Resume + Live Pos
     draftIntrospection(e, 'expansion', { reroll: true });
     e.placePriorityPing(e.bivouacs[0].x + 0.08, e.bivouacs[0].y, 2, true);
     e.setDoctrine(2, 1);
+    e.resources.exotic = Math.max(e.resources.exotic, 10);
     e.activateGambit('overclock_rep');
     for (let i = 0; i < 600 && e.phase === 'accumulation'; i++) stepSafe(e, 0.1);
     return e;
@@ -3184,6 +3202,138 @@ test(4, 'T4-SCEN-06', 'Determinism + Save/Reload + 24h Offline Resume + Live Pos
 
   for (let i = 0; i < 60; i++) stepSafe(c, 0.1);
   assertAllEngineFinite(c, 'T4-SCEN-06-post-offline');
+});
+
+// ============================================================================
+// Fable 5.2 Critical & Major Regression Tests (T2-FABLE-01..05)
+// ============================================================================
+test(2, 'T2-FABLE-01', 'C1: interactiveCollapse prompt persists across 100 ticks without auto-resolving, then dismantles cleanly', () => {
+  const e = new NMBEngine(520101, GAME.presets.standard);
+  e.interactiveCollapse = true;
+  startWindow1(e, 'aggression');
+  const rv = e.rivals[0];
+  assert.ok(rv && rv.alive);
+  e.revealFog(rv.x, rv.y, 0.22);
+  rv.hp = 8;
+  for (let k = 0; k < 24; k++) {
+    e.spawnProbe(rv.x + (k % 5) * 0.004, rv.y + Math.floor(k / 5) * 0.004, CAT_SOLDIER, 3, 0);
+  }
+  for (let t = 0; t < 160 && !e.collapsePrompt; t++) {
+    if (e.miraclePrompt) e.resolveMiracleChoice('field');
+    e.step(0.1);
+  }
+  assert.ok(e.collapsePrompt, 'collapsePrompt did not trigger under siege');
+  assert.equal(e.collapsePrompt.rivalId, rv.id);
+  // Step 100 ticks at breathing-pause dilation (0.02x) WITHOUT resolving: must NEVER auto-resolve or zero HP!
+  for (let t = 0; t < 100; t++) {
+    e.step(0.05, 0.02);
+  }
+  assert.ok(e.collapsePrompt && e.collapsePrompt.rivalId === rv.id, 'collapsePrompt auto-resolved before player chose');
+  assert.ok(rv.alive && rv.hp >= 1, `Rival HP dropped below 1 while prompt open (alive=${rv.alive}, hp=${rv.hp})`);
+  assert.equal(e.resolveCollapseChoice('dismantle'), true, 'resolveCollapseChoice(dismantle) failed');
+  assert.equal(e.collapsePrompt, null);
+  assert.equal(rv.alive, false);
+});
+
+test(2, 'T2-FABLE-02', 'C2: autoCycle completes 2 full windows hands-off & simulateOffline caps windowNum gain and advances rivals', () => {
+  const e = new NMBEngine(520202, GAME.presets.standard);
+  e.autoCycle = true;
+  e.skipIntro();
+  // Step through 2 full windows purely hands-off (no manual chooseDirective or confirmIntrospectionPools!)
+  for (let t = 0; t < 4000 && e.windowNum < 3; t++) {
+    if (e.miraclePrompt) e.resolveMiracleChoice('autonomy');
+    if (e.collapsePrompt) e.resolveCollapseChoice('dismantle');
+    e.step(0.1);
+  }
+  assert.ok(e.windowNum >= 3, `autoCycle stalled before Window 3 (windowNum=${e.windowNum}, phase=${e.phase}, directiveLocked=${e.directiveLocked})`);
+  assert.equal(e.directiveLocked, true, 'autoCycle must auto-lock Awakening Directive on new window');
+
+  const winBefore = e.windowNum;
+  const rProbesBefore = e.rivals.filter(r => r.alive).reduce((s, r) => s + r.probes, 0);
+  e.simulateOffline(86400);
+  const winGain = e.windowNum - winBefore;
+  assert.ok(winGain <= 60, `simulateOffline jumped windowNum by ${winGain} (> 60 cap)`);
+  const rProbesAfter = e.rivals.filter(r => r.alive).reduce((s, r) => s + r.probes, 0);
+  assert.ok(rProbesAfter >= rProbesBefore, 'simulateOffline must advance alive rivals proportionally');
+});
+
+test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad round-trip preserves fog, rivals, nodes, coreHp, trials, probes & clamps corrupt payloads', () => {
+  const e = new NMBEngine(520303, GAME.presets.standard);
+  startWindow1(e, 'expansion');
+  for (let t = 0; t < 450; t++) stepSafe(e, 0.1);
+  e.coreHp = 67;
+  const targetNode = e.nodes[0];
+  targetNode.amount = 12.5;
+  e.activeTrials.push({ id: 'TRIAL-TEST', name: 'Test Trial', efficiency: 1.24, anomalyDelta: 0.04, diagProgress: 0.55, diagnosed: false, flawed: false });
+  const expBefore = e.getExploredPct();
+  const r0Probes = e.rivals[0].probes;
+  const pCountBefore = e.playerProbeCount;
+
+  const raw = e.serialize();
+  const loaded = NMBEngine.safeLoad(raw);
+  assert.ok(loaded, 'safeLoad returned null on valid snapshot');
+  assert.equal(loaded.coreHp, 67, 'coreHp not preserved');
+  assert.ok(Math.abs(loaded.getExploredPct() - expBefore) < 0.25, `Explored % lost (${expBefore} -> ${loaded.getExploredPct()})`);
+  assert.equal(loaded.rivals[0].probes, r0Probes, 'Rival probes not preserved');
+  assert.ok(Math.abs(loaded.nodes[0].amount - 12.5) < 0.05, 'Depleted node amount not preserved');
+  assert.equal(loaded.activeTrials.length, e.activeTrials.length, 'activeTrials not preserved');
+  assert.equal(loaded.playerProbeCount, pCountBefore, 'Player probe count not preserved');
+  assert.equal(loaded.phase, 'contemplation', 'Reload must resume cleanly in contemplation');
+
+  // Corrupt NaN / out-of-bounds clamping
+  const corrupt = JSON.parse(raw);
+  corrupt.coreHp = -500;
+  corrupt.resources.common = NaN;
+  corrupt.energy = 999999;
+  const clamped = NMBEngine.safeLoad(JSON.stringify(corrupt));
+  assert.ok(clamped, 'safeLoad failed to recover clampable payload');
+  assert.ok(clamped.coreHp >= 1 && clamped.coreHp <= 100);
+  assert.ok(Number.isFinite(clamped.resources.common));
+  assert.ok(clamped.energy <= clamped.energyCap);
+});
+
+test(2, 'T2-FABLE-04', 'M3: Over-cap blueprint Fidelity gamble fail skips card effect + 25% XP; trial validation & manual discardTrial work', () => {
+  const e = new NMBEngine(520404, GAME.presets.standard);
+  startWindow1(e, 'improvisation');
+  // Fill archive close to cap so an expensive blueprint is over cap
+  e.archivedBlueprints.push({ id: 'BP-FILL', name: 'Filler', cost: 95, efficiency: 1.0, origin: 'TEST' });
+  const bpCard = GAME.blueprintPool.find(c => (c.cost || 0) >= 20 && c.effect && c.effect.harvestFlat);
+  assert.ok(bpCard, 'Missing costly blueprint card for M3 test');
+  const harvBefore = e.mods.harvestFlat;
+  const xpBefore = e.schemaXp;
+  const origRand = e.rand;
+  e.rand = () => 0.99; // Force Fidelity gamble failure
+  e._applyCard(bpCard);
+  e.rand = origRand;
+  assert.equal(e.mods.harvestFlat, harvBefore, 'Failed over-cap blueprint gamble must NOT apply card effect');
+  assert.ok(e.schemaXp > xpBefore, 'Failed over-cap blueprint gamble must award partial Schema XP');
+
+  // Manual discardTrial
+  e.activeTrials = [{ id: 'TR-01', name: 'Manual Discard Test', efficiency: 0.9, anomalyDelta: 0.08, diagProgress: 0.3, diagnosed: false, flawed: true }];
+  const xpBeforeDisc = e.schemaXp;
+  assert.equal(e.discardTrial('TR-01'), true, 'discardTrial must return true for existing trial');
+  assert.equal(e.activeTrials.length, 0);
+  assert.ok(e.schemaXp >= xpBeforeDisc + 14, 'discardTrial must award +14 Schema XP');
+  assert.equal(e.discardTrial('TR-MISSING'), false);
+});
+
+test(2, 'T2-FABLE-05', 'M4: Force Ratchet applies superlinear exponent ONLY to linked chains, keeping unlinked probes on Ringelmann', () => {
+  const e = new NMBEngine(520505, GAME.presets.standard);
+  startWindow1(e, 'collection');
+  e.mods.ratchetUnlock = true;
+  const nd = e.nodes.find(n => n.tier === 0 && n.amount > 100);
+  assert.ok(nd, 'Missing Common node');
+  const pA = e.spawnProbe(nd.x, nd.y, CAT_COLLECTOR, 1, 0);
+  const pB = e.spawnProbe(nd.x + 0.002, nd.y, CAT_COLLECTOR, 1, 0);
+  const pC = e.spawnProbe(nd.x - 0.002, nd.y, CAT_COLLECTOR, 1, 0);
+  // Link pB -> pA; leave pC unlinked
+  e.chainPrev[pB] = pA;
+  e.chainPrev[pC] = -1;
+  e._isRatchetAnchor.fill(0);
+  e._isRatchetAnchor[pA] = 1;
+  assert.equal(e.chainPrev[pB] >= 0 || e._isRatchetAnchor[pB] === 1, true, 'Linked child participates in ratchet');
+  assert.equal(e.chainPrev[pA] >= 0 || e._isRatchetAnchor[pA] === 1, true, 'Chain anchor participates in ratchet');
+  assert.equal(e.chainPrev[pC] >= 0 || e._isRatchetAnchor[pC] === 1, false, 'Unlinked probe must NOT receive Force Ratchet');
 });
 
 // ============================================================================

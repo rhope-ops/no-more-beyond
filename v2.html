@@ -123,7 +123,39 @@
     .phase-title {
       font-size: 14px; font-weight: 500; letter-spacing: 0.01em; color: var(--starlight);
     }
-    .phase-clock { font-size: 13px; color: var(--mist); }
+    .phase-clock { font-size: 13px; color: var(--mist); transition: color 240ms var(--ease-out); }
+    .phase-clock.recession { color: var(--solar); font-weight: 500; }
+    .world-fade {
+      position: fixed; inset: 0; z-index: 48;
+      background: #05080d;
+      opacity: 0; pointer-events: none;
+      transition: opacity 220ms var(--ease-out);
+    }
+    .world-fade.active { opacity: 1; }
+    .confirm-armed {
+      position: relative;
+      color: var(--solar) !important;
+      border-color: var(--solar) !important;
+    }
+    .confirm-armed::after {
+      content: "";
+      position: absolute; left: 0; bottom: 0; height: 2px; width: 100%;
+      background: var(--solar);
+      transform-origin: left center;
+      animation: confirm-shrink 2s linear forwards;
+    }
+    @keyframes confirm-shrink {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+    .chron-discard-btn {
+      margin-top: 4px; align-self: flex-start;
+      min-height: 24px; padding: 0 8px; border-radius: 2px;
+      border: 1px solid rgba(217, 107, 107, 0.45);
+      color: #f59898; font-size: 11px;
+      transition: background 120ms var(--ease-out), border-color 120ms var(--ease-out);
+    }
+    .chron-discard-btn:hover { background: rgba(217, 107, 107, 0.14); border-color: var(--rose); }
     .dusk-ticks { display: inline-flex; align-items: center; gap: 3px; }
     .dusk-ticks i {
       display: block; width: 2px; height: 8px;
@@ -759,6 +791,7 @@
   <div class="scrim-top" aria-hidden="true"></div>
   <div class="scrim-bottom" aria-hidden="true"></div>
   <div id="hoverTip" class="hover-tip" hidden></div>
+  <div id="worldFade" class="world-fade" aria-hidden="true"></div>
 
   <!-- TOP WHISPER ANCHORS -->
   <header class="hud-top">
@@ -850,7 +883,7 @@
       <div class="quiet-actions">
         <button type="button" class="quiet-btn" id="btnOpenRadial"><span class="kbd">Q</span> Priority Ping</button>
         <button type="button" class="quiet-btn" id="btnChronHint"><span class="kbd">C</span> Chronicle</button>
-        <button type="button" class="quiet-btn" id="btnDormancy"><span class="kbd">I</span> Enter Recession</button>
+        <button type="button" class="quiet-btn" id="btnDormancy"><span class="kbd">I</span> <span id="btnDormancyLbl">End Window</span></button>
         <button type="button" class="quiet-btn" id="btnNewWorld"><span class="kbd">W</span> World</button>
         <button type="button" class="quiet-btn" id="btnTutorial"><span class="kbd">?</span> Guide</button>
       </div>
@@ -864,10 +897,10 @@
         <span id="hudFps" class="num" style="color:var(--mist-quiet);">1.0 ms</span>
       </div>
       <div class="alt-bar" role="group" aria-label="Camera altitude and tilt">
-        <button type="button" class="alt-step num" data-alt="0" aria-pressed="true">180 m</button>
-        <button type="button" class="alt-step num" data-alt="1" aria-pressed="false">4.2 km</button>
-        <button type="button" class="alt-step num" data-alt="2" aria-pressed="false">68 km</button>
-        <button type="button" class="alt-step" data-alt="3" aria-pressed="false">Orbit</button>
+        <button type="button" class="alt-step" data-alt="0" aria-pressed="true" title="Surface altitude (~180 m)">Surface</button>
+        <button type="button" class="alt-step" data-alt="1" aria-pressed="false" title="Basin altitude (~4.2 km)">Basin</button>
+        <button type="button" class="alt-step" data-alt="2" aria-pressed="false" title="Regional altitude (~68 km)">Region</button>
+        <button type="button" class="alt-step" data-alt="3" aria-pressed="false" title="Planetary orbit view">Orbit</button>
         <button type="button" class="alt-step" id="btnTilt" title="Cycle camera tilt (Right-drag to rotate and tilt 3D)">Horizon</button>
         <button type="button" class="alt-step" id="btnHome" title="Recenter on Core (H)">Home</button>
       </div>
@@ -886,10 +919,10 @@
       <line x1="134" y1="262" x2="134" y2="256" stroke="rgba(240,238,233,0.28)" stroke-width="1"/>
       <line x1="6" y1="134" x2="12" y2="134" stroke="rgba(240,238,233,0.28)" stroke-width="1"/>
     </svg>
-    <div class="radial-center" id="radialCenterBtn" style="pointer-events:auto;cursor:pointer;" title="Click or press Q to lock Priority Ping">
+    <button type="button" class="radial-center" id="radialCenterBtn" style="pointer-events:auto;cursor:pointer;" title="Click or press Q to lock Priority Ping">
       <span class="radial-focus-num num" id="radialFocusNum" style="font-size:16px;">HIGH</span>
       <span class="radial-focus-lbl" id="radialFocusLbl">Scroll · Lock · 0/3</span>
-    </div>
+    </button>
     <button type="button" class="radial-node" data-rad="lock-ping" style="left:50%; top:15%;" title="Lock Priority Ping at this sector (Q)">Lock Ping</button>
     <button type="button" class="radial-node" data-rad="lenses" style="left:84%; top:50%;" aria-pressed="false">Lenses</button>
     <button type="button" class="radial-node" data-rad="clear-ping" style="left:50%; top:85%;" title="Remove ping at this sector (Del)">Clear</button>
@@ -898,7 +931,7 @@
     <!-- Inline Lenses Sub-Sheet (Attention / Resources / Territory) -->
     <div id="radialLensSub" class="radial-sub sub-right" hidden>
       <button type="button" class="sub-item" id="btnLensAttn" aria-pressed="false">
-        <span class="sub-row"><span>Attention</span><span class="num" style="color:var(--mist-quiet);">Tab</span></span>
+        <span class="sub-row"><span>Attention</span><span class="num" style="color:var(--mist-quiet);">A</span></span>
         <span class="sub-meta">Delegation focus zones and attention drift</span>
       </button>
       <button type="button" class="sub-item" id="btnLensRes" aria-pressed="false">
@@ -1173,7 +1206,7 @@
           <ol class="guide-steps">
             <li>Drag the globe with the left mouse button to pan across the crust.</li>
             <li>Drag with the right mouse button, or hold <kbd>Shift</kbd> and drag, to orbit and tilt 360 degrees.</li>
-            <li>Scroll the mouse wheel, or click <strong>180 m</strong>, <strong>4.2 km</strong>, <strong>68 km</strong>, or <strong>Orbit</strong> to set altitude.</li>
+            <li>Scroll the mouse wheel, or click <strong>Surface</strong>, <strong>Basin</strong>, <strong>Region</strong>, or <strong>Orbit</strong> to set altitude.</li>
             <li>Click <strong>Horizon</strong> to cycle tilt angle, or press <kbd>H</kbd> to return to your Hivemind Core.</li>
             <li>Click a Limb Pulse on the planet rim to spin the globe to a far-side event.</li>
           </ol>
@@ -1182,7 +1215,7 @@
             <li>Click a probe to lock camera follow; drag the globe or press <kbd>Esc</kbd> to release follow.</li>
             <li>Click a Hivemind Core, or press <kbd>C</kbd>, to open <strong>Chronicle</strong> and inspect drives, posture, and <strong>Active build</strong>.</li>
             <li>Press <kbd>1</kbd>, <kbd>2</kbd>, or <kbd>4</kbd> to set <strong>1×</strong>, <strong>2×</strong>, or <strong>4×</strong> speed.</li>
-            <li>Press <kbd>I</kbd> or click <strong>Enter Recession</strong> to end Accumulation early and open <strong>Introspection</strong>.</li>
+            <li>Press <kbd>I</kbd> twice, or click <strong>End Window</strong> twice within 2 s, to end Accumulation early and open <strong>Introspection</strong>.</li>
             <li>Press <kbd>W</kbd> or click <strong>World</strong> to edit world sliders or switch auto-cycle on.</li>
             <li>Press <kbd>?</kbd> to open <strong>Field Manual</strong>; press <kbd>Esc</kbd> to close active panels.</li>
           </ul>
@@ -1239,7 +1272,7 @@
           </ul>
           <h3>Switch map lenses and locate reserves</h3>
           <ol class="guide-steps">
-            <li>Press <kbd>Tab</kbd> to switch the <strong>Attention</strong> lens on or off for focus zones and trails.</li>
+            <li>Press <kbd>A</kbd> to switch the <strong>Attention</strong> lens on or off for focus zones and trails.</li>
             <li>Press <kbd>R</kbd> to switch the <strong>Resources</strong> lens on or off for mineral veins and thermal vents.</li>
             <li>Press <kbd>T</kbd> to switch the <strong>Territory</strong> lens on or off for Hivemind borders, ridges, and frontlines.</li>
             <li>Click a mineral or <strong>Energy</strong> readout in the top-right strip to center on a charted deposit or vent.</li>
@@ -1250,7 +1283,7 @@
             <li><strong>Rare (T3)</strong> and <strong>Exotic (T4)</strong> — scarce conflict focal points that power high-tier evolution.</li>
             <li><strong>Nevenite (T5)</strong> — singular planetary matter that fuels conquest and orbital megastructures.</li>
             <li><strong>Thermal Vents</strong> — supply swarm <strong>Energy</strong>; low reserves pulse a gold dot in the top strip.</li>
-            <li><strong>Orbital Mining</strong> — low-orbit rocks unlock at Continental scale (<strong>68 km</strong>), and near-orbit rocks unlock at Planetary scale (<strong>Orbit</strong>).</li>
+            <li><strong>Orbital Mining</strong> — low-orbit rocks unlock at Continental scale (<strong>Region</strong>), and near-orbit rocks unlock at Planetary scale (<strong>Orbit</strong>).</li>
           </ul>
         </div>
 
@@ -1259,7 +1292,7 @@
           <h3>3D assembly, trials, and outcomes</h3>
           <p class="guide-note">During replication, a parent probe builds a 3D child from 10% to 100% inside a wireframe scaffold. Specialization climbs from <strong>MK-I</strong> to <strong>MK-V</strong>.</p>
           <ul class="guide-list">
-            <li><strong>Trial-and-Error Blueprints</strong> — experimental blueprints enter Active Trial slots; open <strong>Chronicle</strong> to check trial progress. The Hivemind discards flawed trials automatically for Failure XP.</li>
+            <li><strong>Trial-and-Error Blueprints</strong> — experimental blueprints enter Active Trial slots; open <strong>Chronicle</strong> to check trial progress or click <strong>Discard</strong> early for Failure XP.</li>
             <li><strong>Revelation</strong> — critical breakthrough that elevates Directors, emits wide Quorum ripples, and unlocks rare blueprints.</li>
             <li><strong>Insight</strong> — strong efficiency leap that ripples across nearby probes.</li>
             <li><strong>Anomaly</strong> — degraded output or focus drift until corrected.</li>
