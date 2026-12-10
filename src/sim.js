@@ -3463,7 +3463,7 @@ export class NMBEngine {
         }
         if (isRepArr[i]) {
           repleteCount++;
-        } else if (repleteCand < 0 && (c === CAT_ARCHITECT || c === CAT_LOGISTIC)) {
+        } else if (repleteCand < 0 && !this._archiveRecall[i] && (c === CAT_ARCHITECT || c === CAT_LOGISTIC)) {
           repleteCand = i;
         }
         const tv = tVent[i];
@@ -4290,6 +4290,18 @@ export class NMBEngine {
       if (this.targetNode[i] < 0 && this.patrolX[i] > 50 && fac === 0 && cat === CAT_EXPLORER) {
         this._assignExplorerFrontier(i);
       }
+      return;
+    }
+    // Archived Apex recall heads strictly to Core (bivouacs[0]); flip wallHand without resetting stuckTimer so emergencyFord (4.2s) can cross narrow barriers, and cleanly decompile if persistently trapped (>= 6.0s).
+    if (fac === 0 && this._archiveRecall && this._archiveRecall[i] === 1) {
+      if (this.stuckTimer[i] >= 6.0) {
+        this.cargo[i] = 0;
+        this.xpCarry[i] = 0;
+        this.killProbe(i);
+        return;
+      }
+      this.wallHand[i] = -(this.wallHand[i] || 1);
+      this._goalF[i] = 0;
       return;
     }
     // Hauling home: only reset stuckTimer if _findBestHome switches to a DIFFERENT reachable depot!
@@ -6780,6 +6792,11 @@ export class NMBEngine {
       power: Math.round((r.power || 1) * 1000) / 1000,
       mods: r.mods || null,
       personality: r.personality,
+      drives: r.drives ? {
+        hunger: Math.round(r.drives.hunger ?? 50),
+        caution: Math.round(r.drives.caution ?? 40),
+        plasticity: Math.round(r.drives.plasticity ?? 45)
+      } : null,
       directive: r.directive,
       relays: Array.isArray(r.relays) ? r.relays.map(rl => ({ x: Math.round(rl.x * 10000) / 10000, y: Math.round(rl.y * 10000) / 10000 })) : [],
       caches: Array.isArray(r.caches) ? r.caches.map(rc => ({ x: Math.round(rc.x * 10000) / 10000, y: Math.round(rc.y * 10000) / 10000, stored: Math.round((rc.stored || 0) * 10) / 10, cap: rc.cap || 120, faction: r.id })) : [],
@@ -6810,6 +6827,7 @@ export class NMBEngine {
       savedAt: Date.now(),
       config: this.config,
       phase: this.phase,
+      phaseTime: Math.round((this.phaseTime || 0) * 100) / 100,
       totalTime: Math.round((this.totalTime || 0) * 100) / 100,
       coreHp: Math.round((this.coreHp ?? 100) * 100) / 100,
       autoCycle: Boolean(this.autoCycle),
@@ -7101,6 +7119,13 @@ export class NMBEngine {
             }
           }
           if (typeof rs.personality === 'string' && GAME.personalities[rs.personality]) rv.personality = rs.personality;
+          if (rs.drives && typeof rs.drives === 'object' && !Array.isArray(rs.drives) && rv.drives) {
+            rv.drives.hunger = Math.round(numClamp(rs.drives.hunger, 0, 100, rv.drives.hunger));
+            rv.drives.caution = Math.round(numClamp(rs.drives.caution, 0, 100, rv.drives.caution));
+            rv.drives.plasticity = Math.round(numClamp(rs.drives.plasticity, 0, 100, rv.drives.plasticity));
+            rv.drives.voracity = rv.drives.hunger;
+            rv.drives.paranoia = rv.drives.caution;
+          }
           if (typeof rs.directive === 'string' && GAME.directives.some(d => d.id === rs.directive)) rv.directive = rs.directive;
           rv.relays = Array.isArray(rs.relays)
             ? rs.relays.filter(rl => rl && Number.isFinite(rl.x) && Number.isFinite(rl.y)).slice(0, 8).map(rl => ({ x: numClamp(rl.x, -0.95, 0.95, rv.x), y: numClamp(rl.y, -0.84, 0.84, rv.y) }))
@@ -7251,10 +7276,14 @@ export class NMBEngine {
           blueprint: clampReroll(pend?.rerolls?.blueprint, bpOffers.length, bpVolCnt)
         };
         eng.introspectionOffers = [bpOffers[0], hivOffers[0], accOffers[0]];
+      } else if (data.phase === 'accumulation' && eng.directiveLocked) {
+        eng.phase = 'accumulation';
+        eng.phaseTime = numClamp(data.phaseTime, 0, Math.max(0, eng.getWindowDuration() - 1), 0);
       } else {
         eng.phase = 'contemplation';
+        eng.phaseTime = 0;
       }
-      eng.phaseTime = 0;
+      if (eng.phase !== 'accumulation') eng.phaseTime = 0;
       return eng;
     } catch (_) {
       return null;

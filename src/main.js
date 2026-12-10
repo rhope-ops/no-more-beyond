@@ -186,9 +186,15 @@ export function bootNMB() {
           const offlineSec = Math.max(0, (Date.now() - (parsed.savedAt || Date.now())) / 1000);
           if (offlineSec > 20) {
             const r = engine.simulateOffline(offlineSec);
-            engine.logEvent(`Offline catch-up — ${r.fullCycles} cycles simulated`);
+            if (r.fullCycles > 0) {
+              engine.logEvent(`Offline catch-up — ${r.fullCycles} cycles simulated`);
+            } else {
+              engine.logEvent(`Offline catch-up — ${Math.round(offlineSec)}s simulated`);
+            }
           }
-          if (
+          if (engine.phase === 'introspection') {
+            bootPendingIntro = true;
+          } else if (
             engine.bankedIntrospections > 0 &&
             !engine.autoCycle &&
             engine.phase !== 'victory' &&
@@ -990,7 +996,11 @@ export function bootNMB() {
       (engine.appliedCards && engine.appliedCards.length > 0) ||
       engine.windowNum >= 2
     );
-    return { hasExplorer, hasDoctrine, hasMemory };
+    const hasBuild = Boolean(
+      (engine.appliedCards && engine.appliedCards.length > 0) ||
+      engine.windowNum >= 2
+    );
+    return { hasExplorer, hasDoctrine, hasMemory, hasBuild };
   }
 
   function applyDisclosure() {
@@ -1010,7 +1020,7 @@ export function bootNMB() {
     if (chronicleOpen && chronicleTarget.type === 'player') {
       railDocSec.hidden = !d.hasDoctrine;
       railMemSec.hidden = !d.hasMemory;
-      if (railBuildSec) railBuildSec.hidden = !d.hasMemory;
+      if (railBuildSec) railBuildSec.hidden = !d.hasBuild;
     }
     return d;
   }
@@ -1197,7 +1207,7 @@ export function bootNMB() {
     const disc = getDisclosureState();
     railDocSec.hidden = !isPlayer || !disc.hasDoctrine;
     railMemSec.hidden = !isPlayer || !disc.hasMemory;
-    if (railBuildSec) railBuildSec.hidden = !isPlayer || !disc.hasMemory;
+    if (railBuildSec) railBuildSec.hidden = !isPlayer || !disc.hasBuild;
 
     let name = '', sub = '', drives = null, chron = [];
     if (isPlayer) {

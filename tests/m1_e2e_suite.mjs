@@ -3189,11 +3189,17 @@ test(4, 'T4-SCEN-06', 'Determinism + Save/Reload + 24h Offline Resume + Live Pos
 
   const c = NMBEngine.safeLoad(a.serialize());
   assert.ok(c, 'safeLoad failed on multi-window snapshot');
+  assert.equal(c.phase, 'accumulation', 'Mid-window accumulation save must resume in accumulation');
   assert.equal(c.windowNum, a.windowNum);
   assert.equal(c.appliedCards.length, a.appliedCards.length);
   assert.equal(c.bivouacs.length, a.bivouacs.length);
   assert.equal(c.caches.length, a.caches.length);
-  for (let i = 0; i < 600 && c.phase === 'accumulation'; i++) stepSafe(c, 0.1);
+  let postReloadTicks = 0;
+  for (let i = 0; i < 600 && c.phase === 'accumulation'; i++) {
+    stepSafe(c, 0.1);
+    postReloadTicks++;
+  }
+  assert.ok(postReloadTicks > 0, 'Post-reload accumulation loop executed 0 ticks');
 
   const t0 = performance.now();
   const off = c.simulateOffline(86400);
@@ -3259,7 +3265,7 @@ test(2, 'T2-FABLE-02', 'C2: autoCycle completes 2 full windows hands-off & simul
   assert.ok(rProbesAfter >= rProbesBefore, 'simulateOffline must advance alive rivals proportionally');
 });
 
-test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad preserves fog, crust%, quake veins, Introspection draft, bpSeq & clamps corrupt lastSeen/coreHp', () => {
+test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad preserves fog, crust%, quake veins, Introspection draft, bpSeq, phaseTime, rival drives & clamps corrupt payloads', () => {
   const e = new NMBEngine(520303, GAME.presets.standard);
   startWindow1(e, 'expansion');
   for (let t = 0; t < 450; t++) stepSafe(e, 0.1);
@@ -3269,12 +3275,13 @@ test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad preserves fog, crust%, quake
   e.bpSeq = 17;
   e.archivedBlueprints.push({ id: 'BP-19', name: 'Saved Schema', cost: 18, efficiency: 1.2, origin: 'TEST' });
   e.activeTrials.push({ id: 'TRIAL-TEST', name: 'Test Trial', efficiency: 1.24, anomalyDelta: 0.04, diagProgress: 0.55, diagnosed: false, flawed: false });
-  // Trigger a quake-spawned vein and populate rival Dim-Memory lastSeen with 0..100 drives
+  // Trigger a quake-spawned vein and populate rival drives + Dim-Memory lastSeen with 0..100 drives
   const corePos = e.bivouacs[0];
   e.nodes.push({
     x: corePos.x, y: corePos.y, tier: 2, amount: 77.5, maxAmount: 100, size: 1.2, maxSlots: 6,
     chokepoint: true, owner: -1, contested: false, contestedWindows: 0, quakeSpawned: true
   });
+  e.rivals[0].drives = { hunger: 82, caution: 64, plasticity: 53, voracity: 82, paranoia: 64 };
   e.rivals[0].lastSeen = {
     hpPct: 88, probes: 420, relays: 2, caches: 3, windowNum: 1, t: 45,
     personality: 'curious', drives: { hunger: 75, caution: 30, plasticity: 62 },
@@ -3282,6 +3289,7 @@ test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad preserves fog, crust%, quake
   };
   const expBefore = e.getExploredPct();
   const crustBefore = e.getCrustRemainingPct();
+  const phaseTimeBefore = e.phaseTime;
   const r0Probes = e.rivals[0].probes;
   const pCountBefore = e.playerProbeCount;
   const totalNodesBefore = e.nodes.length;
@@ -3293,6 +3301,7 @@ test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad preserves fog, crust%, quake
   assert.ok(Math.abs(loaded.getCrustRemainingPct() - crustBefore) < 0.05, `Crust % corrupted on reload (${crustBefore} -> ${loaded.getCrustRemainingPct()})`);
   assert.ok(Math.abs(loaded.getExploredPct() - expBefore) < 0.25, `Explored % lost (${expBefore} -> ${loaded.getExploredPct()})`);
   assert.equal(loaded.rivals[0].probes, r0Probes, 'Rival probes not preserved');
+  assert.deepEqual(loaded.rivals[0].drives, { hunger: 82, caution: 64, plasticity: 53, voracity: 82, paranoia: 64 }, 'Live rival drives not preserved on reload');
   assert.ok(Math.abs(loaded.nodes[0].amount - 12.5) < 0.05, 'Depleted node amount not preserved');
   assert.equal(loaded.nodes.length, totalNodesBefore, 'Quake-spawned extraNodes not preserved on reload');
   const restoredQuake = loaded.nodes.find(nd => nd.quakeSpawned);
@@ -3304,7 +3313,13 @@ test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad preserves fog, crust%, quake
   assert.equal(loaded.activeTrials.length, e.activeTrials.length, 'activeTrials not preserved');
   assert.equal(loaded.playerProbeCount, pCountBefore, 'Player probe count not preserved');
   assert.ok(loaded.bpSeq >= 20, `bpSeq not rebased above loaded BP-19 (got ${loaded.bpSeq})`);
-  assert.equal(loaded.phase, 'contemplation', 'Reload from accumulation must resume cleanly in contemplation');
+  assert.equal(loaded.phase, 'accumulation', 'Mid-window accumulation save with locked directive must resume in accumulation');
+  assert.ok(Math.abs(loaded.phaseTime - phaseTimeBefore) < 0.2, `phaseTime not preserved on reload (${phaseTimeBefore} -> ${loaded.phaseTime})`);
+  const unlockedPayload = JSON.parse(raw);
+  unlockedPayload.directiveLocked = false;
+  const unlockedLoaded = NMBEngine.safeLoad(JSON.stringify(unlockedPayload));
+  assert.equal(unlockedLoaded.phase, 'contemplation', 'Unlocked directive reload must resume in contemplation');
+  assert.equal(unlockedLoaded.phaseTime, 0);
 
   // Mid-Introspection reload must preserve active draft without losing pools/picks
   e.forceDormancy();
