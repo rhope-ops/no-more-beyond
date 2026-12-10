@@ -275,6 +275,71 @@ export const GAME = Object.freeze({
     }
   },
 
+  // Wave A4: Three Victory Routes, Dynamic Split tau Matrix, Sabotage & Phase A Space Stub (R33-R34, E14-E15)
+  convergence: {
+    // Route 1: Hegemonic Assimilation
+    hegemonyPowerShare: 0.50,
+    hegemonyConqueredCores: 6,
+    // Route 2: Metabolic Singularity
+    metabolicMinShare: 0.30,
+    metabolicRivalMult: 2.0,
+    metabolicStreakNeeded: 2,
+    massDriverRingCost: { rare: 30, exotic: 12, nevenite: 3 },
+    massDriverRingHp: 120,
+    // Route 3: Cognitive Divergence
+    cognitiveMinLevel: 10,
+    cognitiveMinRelays: 4,
+    cognitiveMinApexBps: 5,
+    cognitiveMinRevBps: 2,
+    // R34 Dynamic Split tau matrix (keyed by GAME.personalities IDs)
+    splitTau: {
+      ascetic: 1.2,
+      curious: 1.2,
+      architect: 1.2,
+      voracious: 2.0,
+      erratic: 2.0,
+      territorial: 3.0,
+      paranoid: 3.0,
+      hegemon: 4.0,
+      desperate: 5.0
+    },
+    // R34 / E15 Sabotage & Holdouts
+    sabotageEtaCutoff: 0.60,
+    sabotageBaseSpeed: 0.01105,
+    sabotagePauseFrac: 0.50,
+    sabotageMaxAssaults: 2,
+    // R34 Early Space Launch Tether (W6+ + Exotic/Nevenite reserve)
+    launchTetherMinWindow: 6,
+    launchTetherCost: { exotic: 10, nevenite: 2 },
+    // Frozen Phase A -> Phase B route bonus descriptors
+    routeBonuses: {
+      hegemony: {
+        id: 'hegemony',
+        label: 'Hegemonic Assimilation',
+        summary: 'Combat chassis + transferred Foreign Blueprints',
+        bonuses: ['combat_chassis', 'foreign_blueprints']
+      },
+      metabolic: {
+        id: 'metabolic',
+        label: 'Metabolic Singularity',
+        summary: 'Intact planetary crust + pre-built Mass Driver',
+        bonuses: ['intact_crust', 'prebuilt_mass_driver']
+      },
+      cognitive: {
+        id: 'cognitive',
+        label: 'Cognitive Divergence',
+        summary: 'Extra Relay payload + shorter light-lag',
+        bonuses: ['extra_relay_payload', 'shorter_light_lag']
+      },
+      early_launch: {
+        id: 'early_launch',
+        label: 'Early Orbital Launch',
+        summary: 'Early orbital foothold while surface remains contested',
+        bonuses: ['early_orbital_foothold']
+      }
+    }
+  },
+
   // 3x3 Doctrine Matrix — Approved Lexicon: Conservative / Measured / Bold × Archive / Autonomy / Field
   doctrine: {
     risks: [

@@ -1351,6 +1351,57 @@ export function bootNMB() {
     elChronLog.innerHTML = chron.slice(0, 8).map(c =>
       `<div class="chron-item"><div class="chron-top"><span style="color:var(--solar);">${UI_escapeHtml(c.delta)}</span><span class="num" style="color:var(--mist-quiet);">W${c.w} · ${fmtClock(c.t)}</span></div><span class="chron-reason">${UI_escapeHtml(c.reason)}</span></div>`
     ).join('') || '<div class="chron-item"><span class="chron-reason">No temperament shifts recorded yet.</span></div>';
+
+    // Wave A4: Convergence tracker & orbital actions (player Chronicle only)
+    const convSec = document.getElementById('railConvergenceSec');
+    if (convSec) {
+      convSec.hidden = chronicleTarget.type !== 'player';
+      if (chronicleTarget.type === 'player' && typeof engine.getVictoryRouteProgress === 'function') {
+        const prog = engine.getVictoryRouteProgress();
+        const conv = engine.m2?.convergence;
+        const pill = document.getElementById('convStatePill');
+        const stateLabels = {
+          contested: 'Contested',
+          converging: 'Converging',
+          split: 'Dynamic Split',
+          sabotage: conv?.sabotagePaused ? 'Paused 50%' : 'Sabotage Assault',
+          converged: 'Converged'
+        };
+        if (pill) {
+          pill.textContent = engine.launched && engine.convergenceState !== 'converged'
+            ? `${stateLabels[engine.convergenceState] || 'Contested'} · Launched`
+            : (stateLabels[engine.convergenceState] || 'Contested');
+        }
+        const routeList = document.getElementById('convRouteList');
+        if (routeList) {
+          const hegPct = Math.round(prog.hegemony.powerShare * 100);
+          const metPct = Math.round(prog.metabolic.share * 100);
+          const metReq = Math.round(prog.metabolic.requiredShare * 100);
+          routeList.innerHTML = [
+            `<div class="chron-item"><div class="chron-top"><span style="color:var(--solar);">Hegemony</span><span class="num">${prog.hegemony.conqueredCores}/${prog.hegemony.conqueredTarget} Cores · ${hegPct}%</span></div><span class="chron-reason">${prog.hegemony.hostileRivals} hostile rivals remaining</span></div>`,
+            `<div class="chron-item"><div class="chron-top"><span style="color:var(--seaglass);">Metabolic</span><span class="num">${metPct}%/${metReq}% · ${prog.metabolic.streak}/${prog.metabolic.streakTarget}w</span></div><span class="chron-reason">Mass-Driver Ring: ${prog.metabolic.ringBuilt ? 'Online' : 'Unbuilt'}</span></div>`,
+            `<div class="chron-item"><div class="chron-top"><span style="color:var(--mist);">Cognitive</span><span class="num">Lv ${prog.cognitive.level}/${prog.cognitive.levelTarget} · ${prog.cognitive.relays}/${prog.cognitive.relaysTarget}R</span></div><span class="chron-reason">Apex BPs: ${prog.cognitive.apexCount}/${prog.cognitive.apexTarget} (${prog.cognitive.revCount}/${prog.cognitive.revTarget} Rev)</span></div>`
+          ].join('');
+        }
+        const btnRing = document.getElementById('btnBuildRing');
+        const btnTether = document.getElementById('btnLaunchTether');
+        const btnLaunch = document.getElementById('btnCommitLaunch');
+        if (btnRing) {
+          const showRing = !prog.metabolic.ringBuilt && (engine.windowNum >= 3 || engine.discoveredResources?.rare || engine.convergenceState === 'sabotage');
+          btnRing.hidden = !showRing;
+          btnRing.disabled = !engine.canBuildMassDriverRing();
+        }
+        if (btnTether) {
+          const showTether = !conv?.launchTetherUnlocked && engine.windowNum >= (GAME.convergence?.launchTetherMinWindow || 6);
+          btnTether.hidden = !showTether;
+          btnTether.disabled = !engine.canUnlockLaunchTether();
+        }
+        if (btnLaunch) {
+          btnLaunch.hidden = !engine.canCommitSpaceLaunch();
+          btnLaunch.textContent = engine.launched ? 'View Launch Summary' : 'Launch to Space';
+        }
+      }
+    }
   }
 
   if (elBpList) {
@@ -1732,6 +1783,84 @@ export function bootNMB() {
       closeDialog(modalCollapse);
       renderTutorialCard();
     });
+  });
+  function openEndModal(mode) {
+    const elTitle = document.getElementById('endTitle');
+    const elBody = document.getElementById('endBody');
+    const elBonuses = document.getElementById('endRouteBonuses');
+    const btnCont = document.getElementById('btnContinuePlanet');
+    const btnEndLaunch = document.getElementById('btnEndLaunch');
+    if (mode === 'launched' && engine.spaceTransition) {
+      const st = engine.spaceTransition;
+      elTitle.textContent = 'Launch committed';
+      elBody.textContent = `Phase A orbital handoff recorded (${st.routeBonus?.label || 'Orbital Launch'}). Crust remaining: ${st.crustRemainingPct.toFixed(1)}%.`;
+      if (elBonuses) {
+        elBonuses.hidden = false;
+        elBonuses.innerHTML = [
+          `<div class="chron-item"><div class="chron-top"><span style="color:var(--seaglass);">Phase B Route Bonus</span><span class="num">W${st.windowNum} · Lv ${st.level}</span></div><span class="chron-reason">${UI_escapeHtml(st.routeBonus?.summary || '')}</span></div>`,
+          `<div class="chron-item"><div class="chron-top"><span style="color:var(--solar);">Planetary State</span><span class="num">${st.holdouts} Holdouts · ${st.archivedBlueprints} BPs</span></div><span class="chron-reason">Crust mass preserved: ${Math.round(st.crustMass).toLocaleString()}</span></div>`
+        ].join('');
+      }
+      if (btnCont) btnCont.hidden = false;
+      if (btnEndLaunch) btnEndLaunch.hidden = true;
+    } else if (mode === 'victory') {
+      const routeSpec = GAME.convergence?.routeBonuses?.[engine.convergenceRoute || 'hegemony'];
+      elTitle.textContent = routeSpec ? `Convergence complete — ${routeSpec.label}` : 'Planetary threshold reached';
+      elBody.textContent = `${VOICE.victoryLine} Crust remaining: ${engine.getCrustRemainingPct().toFixed(1)}%.`;
+      if (elBonuses) {
+        elBonuses.hidden = !routeSpec;
+        if (routeSpec) {
+          elBonuses.innerHTML = `<div class="chron-item"><div class="chron-top"><span style="color:var(--seaglass);">Phase B Bonus</span><span class="num">${engine.m2?.convergence?.holdoutIds?.length || 0} Holdouts</span></div><span class="chron-reason">${UI_escapeHtml(routeSpec.summary)}</span></div>`;
+        }
+      }
+      if (btnCont) btnCont.hidden = false;
+      if (btnEndLaunch) btnEndLaunch.hidden = Boolean(engine.launched);
+    } else {
+      elTitle.textContent = 'Hivemind Core lost';
+      elBody.textContent = VOICE.coreResetLine;
+      if (elBonuses) elBonuses.hidden = true;
+      if (btnCont) btnCont.hidden = true;
+      if (btnEndLaunch) btnEndLaunch.hidden = true;
+    }
+    openDialog(modalEnd);
+  }
+
+  document.getElementById('btnBuildRing')?.addEventListener('click', () => {
+    unlockAudio();
+    if (engine.buildMassDriverRing?.()) {
+      audio.playUiClick?.();
+      renderChronicle();
+    }
+  });
+  document.getElementById('btnLaunchTether')?.addEventListener('click', () => {
+    unlockAudio();
+    if (engine.unlockLaunchTether?.()) {
+      audio.playUiClick?.();
+      renderChronicle();
+    }
+  });
+  document.getElementById('btnCommitLaunch')?.addEventListener('click', () => {
+    unlockAudio();
+    if (!engine.launched) engine.commitSpaceLaunch?.();
+    if (engine.spaceTransition) {
+      closeChronicle();
+      openEndModal('launched');
+      audio.playVictoryFanfare?.();
+    }
+  });
+  document.getElementById('btnEndLaunch')?.addEventListener('click', () => {
+    unlockAudio();
+    if (!engine.launched) engine.commitSpaceLaunch?.();
+    if (engine.spaceTransition) {
+      openEndModal('launched');
+      audio.playVictoryFanfare?.();
+    }
+  });
+  document.getElementById('btnContinuePlanet')?.addEventListener('click', () => {
+    unlockAudio();
+    engine.continueOnPlanet?.();
+    closeDialog(modalEnd);
+    audio.playUiClick?.();
   });
   document.getElementById('btnNextWorld').addEventListener('click', () => {
     unlockAudio();
@@ -2592,11 +2721,7 @@ export function bootNMB() {
         closeChronicle();
         closeAudioPopover();
         closeGuide(true);
-        document.getElementById('endTitle').textContent = engine.phase === 'victory' ? 'Planetary threshold reached' : 'Hivemind Core lost';
-        document.getElementById('endBody').textContent = engine.phase === 'victory'
-          ? `${VOICE.victoryLine} Crust remaining: ${engine.getCrustRemainingPct().toFixed(1)}%.`
-          : VOICE.coreResetLine;
-        openDialog(modalEnd);
+        openEndModal(engine.phase === 'victory' ? 'victory' : 'core_reset');
         if (engine.phase === 'victory') audio.playVictoryFanfare?.();
         else audio.playCoreReset?.();
       }
@@ -2798,8 +2923,17 @@ export function bootNMB() {
         elDirective.hidden = true;
       }
 
-      // Quiet phase banner during Contemplation / Recession / Solar Storm
-      if (engine.phase === 'contemplation') {
+      // Quiet phase banner during Sabotage / Contemplation / Recession / Solar Storm
+      if (engine.convergenceState === 'sabotage' && engine.m2?.convergence) {
+        const sc = engine.m2.convergence;
+        elBanner.hidden = false;
+        if (sc.sabotagePaused) {
+          elBanner.textContent = 'Convergence paused at 50% — rebuild target structure to resume';
+        } else {
+          const pct = Math.min(100, Math.round((sc.sabotageElapsed / Math.max(1, sc.sabotageDuration)) * 100));
+          elBanner.textContent = `Sabotage assault — defend convergence structure (${pct}%)`;
+        }
+      } else if (engine.phase === 'contemplation') {
         elBanner.hidden = false;
         const idx = Math.floor(engine.phaseTime / 1.4) % VOICE.contemplation.length;
         elBanner.textContent = VOICE.contemplation[idx];

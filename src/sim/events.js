@@ -95,6 +95,7 @@ export const eventsMethods = {
         this.resources[resId] += pulled;
         this.discoveredResources[resId] = true;
         this.windowTelemetry.harvested += pulled;
+        if (this.m2?.convergence) this.m2.convergence.playerWindowMass += pulled;
         if (on.isNearOrbit && on.tier === 4 && this.m2) {
           this.m2.nearOrbitNeveniteThisWindow = (this.m2.nearOrbitNeveniteThisWindow || 0) + pulled;
         }

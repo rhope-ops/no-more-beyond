@@ -212,19 +212,9 @@ export class NMBEngine {
     // Tick Rival Hivemind wars & Voluntary Surrender / Assimilation (R18)
     this._tickRivals(dt);
 
-    // Check Planet Conquest (requires all rival Hiveminds to be eliminated or assimilated — no Window 1 instant-win!)
-    let aliveRivals = 0;
-    for (let r = 0; r < this.rivals.length; r++) if (this.rivals[r].alive) aliveRivals++;
-    if (aliveRivals === 0) {
-      this.orbitalMiningUnlocked = true;
-      this.metaInsights.planetsConquered++;
-      this.metaInsights.permanentCapacity += 20;
-      this.metaInsights.worldsSeeded.push({ seed: this.seed, windows: this.windowNum, crustLeftPct: +this.getCrustRemainingPct().toFixed(1) });
-      this._deferredMiraclePrompt = null;
-      this.phase = 'victory';
-      this.logEvent('PLANET CONQUERED · ORBITAL MINING & SEED LAUNCH UNLOCKED');
-      return;
-    }
+    // Wave A4: Convergence State Machine (3 Victory Routes, Dynamic Split, Sabotage & Holdouts — R33-R34)
+    this._tickConvergence(dt);
+    if (this.phase === 'victory') return;
 
     // Check Core Overrun Reset (E1 / R22)
     if (this.coreHp <= 0) {

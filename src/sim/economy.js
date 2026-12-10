@@ -433,6 +433,9 @@ export const economyMethods = {
         this.m2.nearOrbitNeveniteThisWindow = 1.0;
       }
 
+      // Wave A4: Window-end Metabolic Singularity consolidated mass share evaluation (R33.2)
+      this._evaluateWindowConvergence();
+
       // Equal-Parity Convex Exhaustion End-of-Window Settlement (R31, E13)
       const exCfg = GAME.antiSnowball.exhaustion;
       const settleExhaustion = (curX, curStreak, directive, overshootIntegral, elapsed, facId) => {
@@ -714,6 +717,9 @@ export const economyMethods = {
         this.exhaustion = Math.max(0, prevX - relRec);
         if (prevX - this.exhaustion >= 0.02) this._emitExhaustionPulse(0, 'recovered');
       }
+      if (this.convergenceState === 'sabotage' && this.convergenceRoute === 'cognitive' && this.m2?.convergence?.sabotagePaused && this.getActiveBroadcastRelays() >= GAME.convergence.cognitiveMinRelays) {
+        this._rearmSabotageAfterRebuild();
+      }
     }
     if (e.addCaches) {
       const cnt = Math.max(1, Math.round(e.addCaches * scale));
@@ -960,6 +966,10 @@ export const economyMethods = {
     this.m2.overshootIntegral = 0;
     this.m2.windowElapsed = 0;
     this.m2.playerPeakProbes = Math.max(1, this.playerProbeCount || 1);
+    if (this.m2.convergence) {
+      this.m2.convergence.playerWindowMass = 0;
+      this.m2.convergence.rivalWindowMass = Object.create(null);
+    }
     this._internal.windowXpStart = this.schemaXp + this.appliedXp;
     this.observedFunctions.fill(0);
     this.observedCategories.fill(0);
@@ -1116,6 +1126,7 @@ export const economyMethods = {
         this.resources[resId] += gain;
         this.discoveredResources[resId] = true;
         this.windowTelemetry.harvested += gain;
+        if (this.m2?.convergence) this.m2.convergence.playerWindowMass += gain;
         if (homeCache) {
           homeCache.stored = Math.min(homeCache.cap || 120, (homeCache.stored || 0) + gain);
           if (this.mods.quarantineSmelt) {
@@ -1136,6 +1147,9 @@ export const economyMethods = {
     } else if (fac > 0 && fac < 255 && rv && rv.alive) {
       const rvGain = this.cargo[i] * (rv.mods?.haulMult || 1.0) * (rvSp?.harvestMult || 1.0) * (rvDir?.id === 'collection' ? 1.15 : 1.0);
       rv.mass = (rv.mass || 0) + rvGain;
+      if (this.m2?.convergence) {
+        this.m2.convergence.rivalWindowMass[rv.id] = (this.m2.convergence.rivalWindowMass[rv.id] || 0) + rvGain;
+      }
       if (!rv.res) rv.res = { common: 0, uncommon: 0, rare: 0, exotic: 0, nevenite: 0 };
       const rvTierIdx = Math.min(4, Math.max(0, this.cargoType[i] < 5 ? this.cargoType[i] : 0));
       const rvResId = GAME.resources[rvTierIdx].id;
@@ -1176,6 +1190,9 @@ export const economyMethods = {
         this._pushFloater(pxI, pyI, '+ Forward Relay', '#38d9c0');
         this._emitAudio('build_relay', pxI, pyI, 1.0, this.bivouacs.length, 0.25);
         this.logEvent('Forward Relay Pylon constructed in outer sector', pxI, pyI);
+        if (this.convergenceState === 'sabotage' && this.convergenceRoute === 'cognitive' && this.m2?.convergence?.sabotagePaused && this.getActiveBroadcastRelays() >= GAME.convergence.cognitiveMinRelays) {
+          this._rearmSabotageAfterRebuild();
+        }
       } else if (minBivD2 > 0.0009 && this.caches.length < 24 && (this.resources.common >= 8 || this.resources.uncommon >= 4)
           && (this.action[i] === ACT_HARVEST || this.action[i] === ACT_HAUL)) {
         for (let c = 0; c < this.caches.length; c++) {

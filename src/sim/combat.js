@@ -33,6 +33,13 @@ export const combatMethods = {
         let cellChecks = 0;
         while (j !== -1 && cellChecks < 32) {
           if (j !== i && this.alive[j] && this.faction[j] !== fac) {
+            const fJ0 = this.faction[j];
+            if (fac === 0 && fJ0 > 0 && fJ0 < 255) {
+              const rvJ = this.rivals[fJ0 - 1];
+              if (rvJ && (rvJ.disposition === 'vassal' || rvJ.disposition === 'merged')) { j = gridNext[j]; continue; }
+            } else if (fJ0 === 0 && fac > 0 && fac < 255) {
+              if (rv && (rv.disposition === 'vassal' || rv.disposition === 'merged')) { j = gridNext[j]; continue; }
+            }
             cellChecks++;
             const dxF = px[j] - pxI, dyF = py[j] - pyI;
             const d2 = dxF * dxF + dyF * dyF;
@@ -305,6 +312,9 @@ export const combatMethods = {
       const offscreenHarvest = (offscreenProbes > 0 ? Math.min(320, offscreenProbes * 0.012) : 0.05) * (rSp.repBias || 1.0) * (rPers.repMult || 1.0) * (1 + (rA.mods?.harvestFlat || 0)) * this.config.rivalAggression;
       const offHDt = offscreenHarvest * dt;
       rA.mass = (rA.mass || 0) + offHDt;
+      if (this.m2?.convergence) {
+        this.m2.convergence.rivalWindowMass[rA.id] = (this.m2.convergence.rivalWindowMass[rA.id] || 0) + offHDt;
+      }
       if (!rA.res) rA.res = { common: rA.mass || 0, uncommon: 0, rare: 0, exotic: 0, nevenite: 0 };
       rA.res.common += 0.72 * offHDt;
       rA.res.uncommon += 0.20 * offHDt;
@@ -342,33 +352,41 @@ export const combatMethods = {
       }
 
       // Coordinated Rival Raiding Columns (geodesic distances; W2+ aggressive rivals can raid player border/Core!)
-      rA.raidTimer = (rA.raidTimer ?? 10) - dt;
-      if (rA.raidTimer <= 0) {
-        rA.raidTimer = 14 + this.rng.world() * 10;
-        let bestTgt = null, bestD2 = 0.56 * 0.56;
-        for (let b = 0; b < numRivals; b++) {
-          if (b === a || !this.rivals[b].alive) continue;
-          const d2 = _simGeoDist2(this.rivals[b].x, this.rivals[b].y, rA.x, rA.y);
-          if (d2 < bestD2) { bestD2 = d2; bestTgt = { x: this.rivals[b].x, y: this.rivals[b].y, rivalId: this.rivals[b].id }; }
-        }
-        // In W2+, aggressive/hegemon/voracious rivals also evaluate raiding nearby player Relays or Core
-        if (this.windowNum >= 2 && (rA.personality === 'hegemon' || rA.personality === 'voracious' || rA.personality === 'territorial' || rA.directive === 'aggression')) {
-          const raidPlR2 = 0.48 * 0.48;
-          for (let b = 0; b < this.bivouacs.length; b++) {
-            const bv = this.bivouacs[b];
-            const d2 = _simGeoDist2(bv.x, bv.y, rA.x, rA.y);
-            if (d2 < raidPlR2 && d2 < bestD2) { bestD2 = d2; bestTgt = { x: bv.x, y: bv.y, rivalId: 0 }; }
+      const rAIsFriendly = rA.disposition === 'vassal' || rA.disposition === 'merged';
+      if (rAIsFriendly) {
+        if (rA.raidTarget && rA.raidTarget.rivalId === 0) rA.raidTarget = null;
+      } else if (this.convergenceState === 'sabotage' && rA.disposition === 'saboteur' && !this.m2?.convergence?.sabotagePaused) {
+        const sTgt = this._getSabotageTarget(this.convergenceRoute, rA.x, rA.y);
+        rA.raidTarget = { x: sTgt.x, y: sTgt.y, rivalId: 0, sabotageKind: sTgt.kind };
+      } else {
+        rA.raidTimer = (rA.raidTimer ?? 10) - dt;
+        if (rA.raidTimer <= 0) {
+          rA.raidTimer = 14 + this.rng.world() * 10;
+          let bestTgt = null, bestD2 = 0.56 * 0.56;
+          for (let b = 0; b < numRivals; b++) {
+            if (b === a || !this.rivals[b].alive) continue;
+            const d2 = _simGeoDist2(this.rivals[b].x, this.rivals[b].y, rA.x, rA.y);
+            if (d2 < bestD2) { bestD2 = d2; bestTgt = { x: this.rivals[b].x, y: this.rivals[b].y, rivalId: this.rivals[b].id }; }
           }
-        }
-        if (!bestTgt) {
-          for (let n = 0; n < this.nodes.length; n += 3) {
-            const nd = this.nodes[n];
-            if (nd.tier < 2 || nd.amount <= 0.1) continue;
-            const d2 = _simGeoDist2(nd.x, nd.y, rA.x, rA.y);
-            if (d2 < bestD2) { bestD2 = d2; bestTgt = { x: nd.x, y: nd.y }; }
+          // In W2+, aggressive/hegemon/voracious rivals also evaluate raiding nearby player Relays or Core
+          if (this.windowNum >= 2 && (rA.personality === 'hegemon' || rA.personality === 'voracious' || rA.personality === 'territorial' || rA.directive === 'aggression')) {
+            const raidPlR2 = 0.48 * 0.48;
+            for (let b = 0; b < this.bivouacs.length; b++) {
+              const bv = this.bivouacs[b];
+              const d2 = _simGeoDist2(bv.x, bv.y, rA.x, rA.y);
+              if (d2 < raidPlR2 && d2 < bestD2) { bestD2 = d2; bestTgt = { x: bv.x, y: bv.y, rivalId: 0 }; }
+            }
           }
+          if (!bestTgt) {
+            for (let n = 0; n < this.nodes.length; n += 3) {
+              const nd = this.nodes[n];
+              if (nd.tier < 2 || nd.amount <= 0.1) continue;
+              const d2 = _simGeoDist2(nd.x, nd.y, rA.x, rA.y);
+              if (d2 < bestD2) { bestD2 = d2; bestTgt = { x: nd.x, y: nd.y }; }
+            }
+          }
+          rA.raidTarget = bestTgt;
         }
-        rA.raidTarget = bestTgt;
       }
 
       // Unified O(1) Spatial-Grid Physical Siege Scan around rA's Core (handles BOTH Rival-vs-Rival and Player-vs-Rival physically — M5/M6!)
@@ -606,7 +624,7 @@ export const combatMethods = {
                   defPower += (this.cat[i] === CAT_SOLDIER ? 2.6 * soldierMult : 2.6 * offCapP) * this.logicalMultiplier;
                 } else if (f > 0 && f < 255) {
                   const rvE = this.rivals[f - 1];
-                  if (rvE && rvE.alive) {
+                  if (rvE && rvE.alive && rvE.disposition !== 'vassal' && rvE.disposition !== 'merged') {
                     enemyTotal++;
                     enemyPower += (this.cat[i] === CAT_SOLDIER ? 2.6 : 2.6 * offCapP) * (rvE.logicalMultiplier || 1.0) * (this._rivalCombatMults[f - 1] || 1.0);
                   }
@@ -640,7 +658,66 @@ export const combatMethods = {
       }
       if (this.m2) this.m2.playerCoreBesieged = pBesieged;
     }
+
+    // Wave A4: Physical Sabotage Siege against Mass-Driver Ring (Route 2) or Forward Relays (Route 3)
+    if (this.convergenceState === 'sabotage' && this.m2?.convergence && !this.m2.convergence.sabotagePaused) {
+      this._tickSabotageSiege(dt);
+    }
+
     this._tickCounterAdaptation(dt);
+  },
+
+  _tickSabotageSiege(dt) {
+    const c = this.m2.convergence;
+    const sabR2 = 0.10 * 0.10;
+    const scanTarget = (tx, ty) => {
+      let cnt = 0;
+      let pow = 0;
+      const hw = Math.min(this.maxProbes, this._highWaterSlot);
+      for (let i = 0; i < hw; i++) {
+        if (!this.alive[i]) continue;
+        const f = this.faction[i];
+        if (f <= 0 || f >= 255) continue;
+        const rv = this.rivals[f - 1];
+        if (!rv || !rv.alive || rv.disposition !== 'saboteur') continue;
+        if (_simGeoDist2(this.px[i], this.py[i], tx, ty) < sabR2) {
+          cnt++;
+          pow += (this.cat[i] === CAT_SOLDIER ? 2.4 : 0.8) * (rv.logicalMultiplier || 1.0);
+        }
+      }
+      return { cnt, pow };
+    };
+
+    if (this.convergenceRoute === 'metabolic' && c.massDriverRing.built && !c.massDriverRing.destroyed) {
+      const { cnt, pow } = scanTarget(c.massDriverRing.x, c.massDriverRing.y);
+      if (cnt >= 2) {
+        const dmg = Math.min(20, pow * 0.45) * dt;
+        c.massDriverRing.hp = Math.max(0, c.massDriverRing.hp - dmg);
+        if (c.massDriverRing.hp <= 0) {
+          c.massDriverRing.destroyed = true;
+          c.massDriverRing.built = false;
+          this._pushLimbAlert(c.massDriverRing.x, c.massDriverRing.y, '#d96b6b', 'Mass-Driver Ring destroyed', 'skirmish', 10.0);
+          this.logEvent('MASS-DRIVER RING DESTROYED BY SABOTAGE ASSAULT', c.massDriverRing.x, c.massDriverRing.y);
+        }
+      }
+    } else if (this.convergenceRoute === 'cognitive') {
+      for (let b = this.bivouacs.length - 1; b >= 1; b--) {
+        const bv = this.bivouacs[b];
+        if (!bv || bv.kind !== 'relay') continue;
+        const { cnt, pow } = scanTarget(bv.x, bv.y);
+        if (cnt >= 2) {
+          const dmg = Math.min(20, pow * 0.45) * dt;
+          bv.hp = Math.max(0, (bv.hp ?? 100) - dmg);
+          if (bv.hp <= 0) {
+            const rx = bv.x, ry = bv.y;
+            this.bivouacs.splice(b, 1);
+            this._emitAudio('rival_collapse', rx, ry, 1.0, 0, 0);
+            this._pushLimbAlert(rx, ry, '#d96b6b', 'Forward Relay destroyed', 'skirmish', 8.0);
+            this.logEvent('FORWARD RELAY DESTROYED BY SABOTAGE ASSAULT', rx, ry);
+          }
+        }
+      }
+    }
   },
 
   // R32: Rival Threat Counter-Adaptation (Guarded shift + <= 2 opportunist Eciton/Polyergus raiders)

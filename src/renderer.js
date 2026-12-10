@@ -3160,6 +3160,17 @@ export class NMBRenderer {
       }
     }
 
+    // Wave A4: Planetary Mass-Driver Ring orbital ring (reuses existing 3D line batch -> 0 new GPU draw calls)
+    const mdRing = engine.m2?.convergence?.massDriverRing;
+    if (mdRing && mdRing.built && !mdRing.destroyed) {
+      const ringSab = engine.convergenceState === 'sabotage' && engine.convergenceRoute === 'metabolic';
+      const pulse = ringSab ? (0.55 + 0.45 * Math.sin(t * 7.0)) : 1.0;
+      _rendPushGeodesicRing(
+        this, pushLine, mdRing.x, mdRing.y, 0.068, 0.0065, 36, false,
+        ringSab ? 0.96 : 0.88, ringSab ? 0.34 : 0.76, ringSab ? 0.38 : 0.36, 0.82 * pulse, t * 0.22
+      );
+    }
+
     // --- Tactical Lenses in 3D Lines: Territory (`T`), Attention (`A`), Resources (`R`) ---
     if (this._lensTerritoryFade > 0.01 && core0) {
       const tF = this._lensTerritoryFade;
@@ -3167,8 +3178,13 @@ export class NMBRenderer {
         ? engine.getTerritoryRadius(0, false)
         : Math.min(0.42, 0.075 + Math.sqrt(Math.max(1, engine.playerProbeCount || 1)) * 0.0085);
       _rendPushGeodesicRing(this, pushLine, core0.x, core0.y, pRad, 0.0022, 36, true, 0.35, 0.84, 0.96, 0.78 * tF, t * 0.08);
+      const cogSab = engine.convergenceState === 'sabotage' && engine.convergenceRoute === 'cognitive';
+      const cogPulse = cogSab ? (0.55 + 0.45 * Math.sin(t * 7.0)) : 1.0;
       for (let b = 1; b < engine.bivouacs.length; b++) {
-        _rendPushGeodesicRing(this, pushLine, engine.bivouacs[b].x, engine.bivouacs[b].y, 0.048, 0.0020, 20, false, 0.34, 0.90, 0.82, 0.48 * tF, 0);
+        _rendPushGeodesicRing(
+          this, pushLine, engine.bivouacs[b].x, engine.bivouacs[b].y, 0.048, 0.0020, 20, false,
+          cogSab ? 0.96 : 0.34, cogSab ? 0.34 : 0.90, cogSab ? 0.38 : 0.82, (cogSab ? 0.78 * cogPulse : 0.48) * tF, 0
+        );
       }
       if (engine.rivals) {
         for (let ri = 0; ri < engine.rivals.length; ri++) {
@@ -3759,9 +3775,10 @@ export class NMBRenderer {
         ctx.fillStyle = rv.species?.rivalColor || '#fb7185';
         const rvExh = isLive ? (rv.exhaustion || 0) : (ls ? (ls.exhaustion || 0) : 0);
         const exhTag = rvExh >= 0.05 ? ` · Exh ${Math.round(rvExh * 100)}%` : '';
+        const dispTag = (rv.disposition && rv.disposition !== 'hostile') ? ` [${rv.disposition.toUpperCase()}]` : '';
         const text = isLive
-          ? `${rv.name} · ${hpPct}% Core · ${Math.round(rv.probes || 0).toLocaleString()} probes${exhTag}`
-          : `${rv.name} · ${hpPct}% Core${exhTag}${ls ? ` · last seen W${ls.windowNum}` : ''}`;
+          ? `${rv.name}${dispTag} · ${hpPct}% Core · ${Math.round(rv.probes || 0).toLocaleString()} probes${exhTag}`
+          : `${rv.name}${dispTag} · ${hpPct}% Core${exhTag}${ls ? ` · last seen W${ls.windowNum}` : ''}`;
         ctx.fillText(text, rp.x, rp.y - 12);
         if (this.lensTerritory) {
           ctx.font = '500 9px ui-monospace, SFMono-Regular, Menlo, monospace';

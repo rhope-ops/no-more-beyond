@@ -101,6 +101,7 @@ export const saveMethods = {
       level: Math.round(r.level || 1),
       lastExhaustPulse: r.lastExhaustPulse || null,
       lastSeen: r.lastSeen || null,
+      disposition: r.disposition || 'hostile',
       chronicle: Array.isArray(r.chronicle) ? r.chronicle.slice(0, 12) : []
     }));
 
@@ -209,7 +210,35 @@ export const saveMethods = {
         windowExhaustion: Math.round((this.m2.windowExhaustion || 0) * 1000) / 1000,
         playerPeakProbes: Math.round(this.m2.playerPeakProbes || 1),
         overshootIntegral: Math.round((this.m2.overshootIntegral || 0) * 1000) / 1000,
-        windowElapsed: Math.round((this.m2.windowElapsed || 0) * 100) / 100
+        windowElapsed: Math.round((this.m2.windowElapsed || 0) * 100) / 100,
+        convergence: this.m2.convergence ? {
+          conqueredCores: Math.round(this.m2.convergence.conqueredCores || 0),
+          playerWindowMass: Math.round((this.m2.convergence.playerWindowMass || 0) * 100) / 100,
+          rivalWindowMass: { ...this.m2.convergence.rivalWindowMass },
+          lastConsolidatedShare: Math.round((this.m2.convergence.lastConsolidatedShare || 0) * 10000) / 10000,
+          lastLargestRivalShare: Math.round((this.m2.convergence.lastLargestRivalShare || 0) * 10000) / 10000,
+          metabolicStreak: Math.round(this.m2.convergence.metabolicStreak || 0),
+          massDriverRing: this.m2.convergence.massDriverRing ? {
+            built: Boolean(this.m2.convergence.massDriverRing.built),
+            destroyed: Boolean(this.m2.convergence.massDriverRing.destroyed),
+            hp: Math.round((this.m2.convergence.massDriverRing.hp || 0) * 100) / 100,
+            maxHp: Math.round(this.m2.convergence.massDriverRing.maxHp || GAME.convergence.massDriverRingHp),
+            x: Math.round((this.m2.convergence.massDriverRing.x ?? -0.32) * 10000) / 10000,
+            y: Math.round((this.m2.convergence.massDriverRing.y ?? 0.08) * 10000) / 10000
+          } : null,
+          launchTetherUnlocked: Boolean(this.m2.convergence.launchTetherUnlocked),
+          triggerWindow: Math.round(this.m2.convergence.triggerWindow || 0),
+          splitFrozen: Boolean(this.m2.convergence.splitFrozen),
+          splitResults: Array.isArray(this.m2.convergence.splitResults) ? this.m2.convergence.splitResults.slice(0, 32) : [],
+          sabotageAttackers: Array.isArray(this.m2.convergence.sabotageAttackers) ? this.m2.convergence.sabotageAttackers.slice(0, 32) : [],
+          holdoutIds: Array.isArray(this.m2.convergence.holdoutIds) ? this.m2.convergence.holdoutIds.slice(0, 32) : [],
+          sabotageDuration: Math.round((this.m2.convergence.sabotageDuration || 0) * 100) / 100,
+          sabotageElapsed: Math.round((this.m2.convergence.sabotageElapsed || 0) * 100) / 100,
+          sabotagePaused: Boolean(this.m2.convergence.sabotagePaused),
+          assaultCount: Math.round(this.m2.convergence.assaultCount || 0),
+          convergedAwarded: Boolean(this.m2.convergence.convergedAwarded),
+          stateHistory: Array.isArray(this.m2.convergence.stateHistory) ? this.m2.convergence.stateHistory.slice(-16) : ['contested']
+        } : null
       },
       rngState,
       nodeState,
@@ -282,14 +311,55 @@ export function safeLoadEngine(EngineClass, rawJson) {
       eng.launched = Boolean(data.launched);
       if (data.spaceTransition && typeof data.spaceTransition === 'object' && !Array.isArray(data.spaceTransition)) {
         const st = data.spaceTransition;
-        eng.spaceTransition = {
+        const stRoute = (typeof st.route === 'string' && validConvRoutes.has(st.route)) ? st.route : null;
+        const stConvState = (typeof st.convergenceState === 'string' && validConvStates.has(st.convergenceState))
+          ? st.convergenceState
+          : eng.convergenceState;
+        const bonusKey = stRoute || 'early_launch';
+        const bonusSpec = GAME.convergence.routeBonuses[bonusKey] || GAME.convergence.routeBonuses.early_launch;
+        const safeHoldoutList = Array.isArray(st.holdoutList)
+          ? st.holdoutList.slice(0, 16).filter(h => h && typeof h === 'object').map(h => Object.freeze({
+              id: Math.round(numClamp(h.id, 1, 32, 1)),
+              name: typeof h.name === 'string' ? h.name.slice(0, 48) : 'Rival',
+              speciesId: typeof h.speciesId === 'string' ? h.speciesId.slice(0, 32) : 'eciton',
+              personality: (typeof h.personality === 'string' && GAME.personalities[h.personality]) ? h.personality : 'curious',
+              probes: Math.round(numClamp(h.probes, 0, 1200000, 0)),
+              x: numClamp(h.x, -0.95, 0.95, 0),
+              y: numClamp(h.y, -0.84, 0.84, 0)
+            }))
+          : [];
+        const safeArchivedList = Array.isArray(st.archivedBlueprintList)
+          ? st.archivedBlueprintList.slice(0, 100).filter(bp => bp && typeof bp === 'object').map(bp => Object.freeze({
+              id: typeof bp.id === 'string' ? bp.id.slice(0, 48) : 'BP',
+              name: typeof bp.name === 'string' ? bp.name.slice(0, 64) : 'Blueprint',
+              tier: Math.round(numClamp(bp.tier, 1, 5, 1)),
+              cat: Math.round(numClamp(bp.cat, 0, 5, 0)),
+              origin: typeof bp.origin === 'string' ? bp.origin.slice(0, 32) : 'TRIAL',
+              era: (typeof bp.era === 'string' && validEras.has(bp.era)) ? bp.era : null
+            }))
+          : [];
+        eng.spaceTransition = Object.freeze({
           v: Math.round(numClamp(st.v, 1, 10, 1)),
-          route: (typeof st.route === 'string' && validConvRoutes.has(st.route)) ? st.route : null,
+          seed: (typeof st.seed === 'number' && Number.isFinite(st.seed)) ? (st.seed >>> 0) : eng.seed,
+          windowNum: Math.round(numClamp(st.windowNum, 1, 9999, eng.windowNum)),
+          committedAt: numClamp(st.committedAt, 0, 1e9, eng.totalTime),
+          convergenceState: stConvState,
+          route: stRoute,
+          earlyLaunch: typeof st.earlyLaunch === 'boolean' ? st.earlyLaunch : (stConvState !== 'converged'),
+          routeBonus: Object.freeze({
+            id: bonusSpec.id,
+            label: bonusSpec.label,
+            summary: bonusSpec.summary,
+            bonuses: Object.freeze([...bonusSpec.bonuses])
+          }),
           crustMass: numClamp(st.crustMass, 0, 1e12, 0),
+          crustRemainingPct: numClamp(st.crustRemainingPct, 0, 100, 0),
           level: Math.round(numClamp(st.level, 1, 999, 1)),
-          holdouts: Math.round(numClamp(st.holdouts, 0, 16, 0)),
-          archivedBlueprints: Math.round(numClamp(st.archivedBlueprints, 0, 100, 0))
-        };
+          holdouts: Math.round(numClamp(st.holdouts, 0, 16, safeHoldoutList.length)),
+          holdoutList: Object.freeze(safeHoldoutList),
+          archivedBlueprints: Math.round(numClamp(st.archivedBlueprints, 0, 100, safeArchivedList.length)),
+          archivedBlueprintList: Object.freeze(safeArchivedList)
+        });
       } else {
         eng.spaceTransition = null;
       }
@@ -396,6 +466,65 @@ export function safeLoadEngine(EngineClass, rawJson) {
         eng.m2.playerPeakProbes = Math.round(numClamp(rawM2.playerPeakProbes, 1, 8192, 1));
         eng.m2.overshootIntegral = numClamp(rawM2.overshootIntegral, 0, 1e6, 0);
         eng.m2.windowElapsed = numClamp(rawM2.windowElapsed, 0, 1e6, 0);
+        if (rawM2.convergence && typeof rawM2.convergence === 'object' && !Array.isArray(rawM2.convergence)) {
+          const rc = rawM2.convergence;
+          const dst = eng.m2.convergence;
+          const maxRivalId = Math.max(1, eng.rivals.length);
+          dst.conqueredCores = Math.round(numClamp(rc.conqueredCores, 0, 32, 0));
+          dst.playerWindowMass = numClamp(rc.playerWindowMass, 0, 1e12, 0);
+          dst.rivalWindowMass = Object.create(null);
+          if (rc.rivalWindowMass && typeof rc.rivalWindowMass === 'object' && !Array.isArray(rc.rivalWindowMass)) {
+            for (const [k, v] of Object.entries(rc.rivalWindowMass)) {
+              const rid = Math.round(Number(k));
+              if (Number.isInteger(rid) && rid >= 1 && rid <= maxRivalId) {
+                dst.rivalWindowMass[rid] = numClamp(v, 0, 1e12, 0);
+              }
+            }
+          }
+          dst.lastConsolidatedShare = numClamp(rc.lastConsolidatedShare, 0, 1, 0);
+          dst.lastLargestRivalShare = numClamp(rc.lastLargestRivalShare, 0, 1, 0);
+          dst.metabolicStreak = Math.round(numClamp(rc.metabolicStreak, 0, 99, 0));
+          if (rc.massDriverRing && typeof rc.massDriverRing === 'object' && !Array.isArray(rc.massDriverRing)) {
+            const maxHp = Math.round(numClamp(rc.massDriverRing.maxHp, 50, 500, GAME.convergence.massDriverRingHp));
+            dst.massDriverRing = {
+              built: Boolean(rc.massDriverRing.built),
+              destroyed: Boolean(rc.massDriverRing.destroyed),
+              hp: numClamp(rc.massDriverRing.hp, 0, maxHp, 0),
+              maxHp,
+              x: numClamp(rc.massDriverRing.x, -0.95, 0.95, eng.bivouacs[0]?.x ?? -0.32),
+              y: numClamp(rc.massDriverRing.y, -0.84, 0.84, eng.bivouacs[0]?.y ?? 0.08)
+            };
+          }
+          dst.launchTetherUnlocked = Boolean(rc.launchTetherUnlocked);
+          dst.triggerWindow = Math.round(numClamp(rc.triggerWindow, 0, 9999, 0));
+          dst.splitFrozen = Boolean(rc.splitFrozen);
+          const validOutcomes = new Set(['submit', 'saboteur', 'holdout']);
+          dst.splitResults = Array.isArray(rc.splitResults)
+            ? rc.splitResults.slice(0, 32).filter(s => s && typeof s === 'object').map(s => ({
+                rivalId: Math.round(numClamp(s.rivalId, 1, maxRivalId, 1)),
+                name: typeof s.name === 'string' ? s.name.slice(0, 48) : 'Rival',
+                personality: (typeof s.personality === 'string' && GAME.personalities[s.personality]) ? s.personality : 'curious',
+                tau: numClamp(s.tau, 0.5, 10, 2.0),
+                ratio: numClamp(s.ratio, 0, 1e6, 0),
+                outcome: (typeof s.outcome === 'string' && validOutcomes.has(s.outcome)) ? s.outcome : 'holdout',
+                etaFrac: numClamp(s.etaFrac, 0, 100, 0)
+              }))
+            : [];
+          const sanitizeRivalIds = (arr) => Array.isArray(arr)
+            ? [...new Set(arr.map(x => Math.round(Number(x))).filter(x => Number.isInteger(x) && x >= 1 && x <= maxRivalId))].slice(0, 32)
+            : [];
+          dst.sabotageAttackers = sanitizeRivalIds(rc.sabotageAttackers);
+          dst.holdoutIds = sanitizeRivalIds(rc.holdoutIds);
+          dst.sabotageDuration = numClamp(rc.sabotageDuration, 0, 600, 0);
+          dst.sabotageElapsed = numClamp(rc.sabotageElapsed, 0, 600, 0);
+          dst.sabotagePaused = Boolean(rc.sabotagePaused);
+          dst.assaultCount = Math.round(numClamp(rc.assaultCount, 0, GAME.convergence.sabotageMaxAssaults, 0));
+          dst.convergedAwarded = Boolean(rc.convergedAwarded);
+          dst.stateHistory = Array.isArray(rc.stateHistory)
+            ? rc.stateHistory.filter(s => typeof s === 'string' && validConvStates.has(s)).slice(-16)
+            : ['contested'];
+          if (dst.stateHistory.length === 0) dst.stateHistory = ['contested'];
+        }
       }
       if (data.directiveMastery && typeof data.directiveMastery === 'object') {
         for (const d of GAME.directives) {
@@ -650,6 +779,8 @@ export function safeLoadEngine(EngineClass, rawJson) {
           rv.level = Math.round(numClamp(rs.level, 1, 99, 1));
           rv.lastExhaustPulse = typeof rs.lastExhaustPulse === 'string' ? rs.lastExhaustPulse.slice(0, 32) : null;
           rv.lastSeen = sanitizeLastSeen(rs.lastSeen, rv.personality);
+          const validDisps = new Set(['hostile', 'vassal', 'merged', 'saboteur', 'holdout']);
+          rv.disposition = (typeof rs.disposition === 'string' && validDisps.has(rs.disposition)) ? rs.disposition : 'hostile';
           if (Array.isArray(rs.chronicle)) rv.chronicle = sanitizeChronicle(rs.chronicle);
           if (rv.alive && rv.probes > 0) {
             const wantPhys = Math.min(24, Math.max(1, rv.probes));

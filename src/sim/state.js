@@ -438,7 +438,36 @@ export function initEngineState(seed = 20261209, config = {}) {
       rivalDeployedAggro: new Int32Array(32),
       rivalGarrisonSoldiers: new Int32Array(32),
       rivalCounterRaiders: new Int32Array(32),
-      counterAdaptTimer: 1.5
+      counterAdaptTimer: 1.5,
+      // Wave A4: Convergence State Machine, Victory Routes & Space Stub (0 new top-level keys)
+      convergence: {
+        conqueredCores: 0,
+        playerWindowMass: 0,
+        rivalWindowMass: Object.create(null),
+        lastConsolidatedShare: 0,
+        lastLargestRivalShare: 0,
+        metabolicStreak: 0,
+        massDriverRing: {
+          built: false,
+          destroyed: false,
+          hp: 0,
+          maxHp: GAME.convergence.massDriverRingHp,
+          x: -0.32,
+          y: 0.08
+        },
+        launchTetherUnlocked: false,
+        triggerWindow: 0,
+        splitFrozen: false,
+        splitResults: [],
+        sabotageAttackers: [],
+        holdoutIds: [],
+        sabotageDuration: 0,
+        sabotageElapsed: 0,
+        sabotagePaused: false,
+        assaultCount: 0,
+        convergedAwarded: false,
+        stateHistory: ['contested']
+      }
     };
 
     this.resetWorld(true);
@@ -802,8 +831,40 @@ export const stateMethods = {
     this.m2.rivalGarrisonSoldiers.fill(0);
     this.m2.rivalCounterRaiders.fill(0);
     this.m2.counterAdaptTimer = 1.5;
+    this.m2.convergence = {
+      conqueredCores: 0,
+      playerWindowMass: 0,
+      rivalWindowMass: Object.create(null),
+      lastConsolidatedShare: 0,
+      lastLargestRivalShare: 0,
+      metabolicStreak: 0,
+      massDriverRing: {
+        built: false,
+        destroyed: false,
+        hp: 0,
+        maxHp: GAME.convergence.massDriverRingHp,
+        x: -0.32,
+        y: 0.08
+      },
+      launchTetherUnlocked: false,
+      triggerWindow: 0,
+      splitFrozen: false,
+      splitResults: [],
+      sabotageAttackers: [],
+      holdoutIds: [],
+      sabotageDuration: 0,
+      sabotageElapsed: 0,
+      sabotagePaused: false,
+      assaultCount: 0,
+      convergedAwarded: false,
+      stateHistory: ['contested']
+    };
 
     this._generateWorld();
+    if (this.bivouacs && this.bivouacs[0]) {
+      this.m2.convergence.massDriverRing.x = this.bivouacs[0].x;
+      this.m2.convergence.massDriverRing.y = this.bivouacs[0].y;
+    }
     this._curDir = this.getDirective();
     // Spawn single awakening probe at Hivemind core
     this.spawnProbe(this.bivouacs[0].x + 0.003, this.bivouacs[0].y + 0.002, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
