@@ -1505,8 +1505,8 @@ export function bootNMB() {
   function bindEngine(newEngine, { resetIntro = true } = {}) {
     const swap = () => {
       engine = newEngine;
-      engine.interactiveCollapse = true;
       engine.resetWorld(resetIntro);
+      engine.interactiveCollapse = true;
       engine.setSpeed(1);
       syncSpeedUI(1);
       engine.autoCycle = false;

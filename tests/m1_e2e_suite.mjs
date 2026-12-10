@@ -3277,7 +3277,8 @@ test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad preserves fog, crust%, quake
   });
   e.rivals[0].lastSeen = {
     hpPct: 88, probes: 420, relays: 2, caches: 3, windowNum: 1, t: 45,
-    personality: 'curious', drives: { hunger: 75, caution: 30, plasticity: 62 }, chronicle: ['Scouted']
+    personality: 'curious', drives: { hunger: 75, caution: 30, plasticity: 62 },
+    chronicle: [{ w: 1, t: 45, delta: '+Aggression', reason: 'Border clash' }]
   };
   const expBefore = e.getExploredPct();
   const crustBefore = e.getCrustRemainingPct();
@@ -3297,6 +3298,8 @@ test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad preserves fog, crust%, quake
   const restoredQuake = loaded.nodes.find(nd => nd.quakeSpawned);
   assert.ok(restoredQuake && Math.abs(restoredQuake.amount - 77.5) < 0.05, 'Quake vein amount not preserved');
   assert.deepEqual(loaded.rivals[0].lastSeen.drives, { hunger: 75, caution: 30, plasticity: 62 }, 'lastSeen.drives 0..100 scale corrupted on reload');
+  assert.equal(loaded.rivals[0].lastSeen.chronicle.length, 1);
+  assert.equal(loaded.rivals[0].lastSeen.chronicle[0].delta, '+Aggression');
   assert.ok(loaded.getTerritoryRadius(loaded.rivals[0].id, true) > 0.065, 'getTerritoryRadius(factionId, true) must reflect scouted lastSeen probes');
   assert.equal(loaded.activeTrials.length, e.activeTrials.length, 'activeTrials not preserved');
   assert.equal(loaded.playerProbeCount, pCountBefore, 'Player probe count not preserved');
@@ -3311,7 +3314,7 @@ test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad preserves fog, crust%, quake
   assert.equal(introLoaded.introspectionPools.accumulation.length, 5);
   assert.deepEqual(introLoaded.introspectionPicks.accumulation, [0]);
 
-  // Corrupt NaN / out-of-bounds clamping (including corrupt rv.lastSeen with out-of-bounds drives)
+  // Corrupt NaN / out-of-bounds clamping (including corrupt rv.lastSeen with out-of-bounds drives & malformed chronicle)
   const corrupt = JSON.parse(raw);
   corrupt.coreHp = -500;
   corrupt.resources.common = NaN;
@@ -3319,7 +3322,8 @@ test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad preserves fog, crust%, quake
   if (corrupt.rivals && corrupt.rivals[0]) {
     corrupt.rivals[0].lastSeen = {
       probes: 'bad', relays: -99, hpPct: 999,
-      drives: { hunger: 999, caution: -50, plasticity: NaN }
+      drives: { hunger: 999, caution: -50, plasticity: NaN },
+      chronicle: [null, 'bad', { w: 1, t: 10, delta: '+Caution', reason: 'Retreat' }]
     };
   }
   const clamped = NMBEngine.safeLoad(JSON.stringify(corrupt));
@@ -3329,6 +3333,7 @@ test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad preserves fog, crust%, quake
   assert.ok(clamped.energy <= clamped.energyCap);
   assert.ok(Number.isFinite(clamped.rivals[0].lastSeen.probes) && clamped.rivals[0].lastSeen.hpPct <= 100);
   assert.deepEqual(clamped.rivals[0].lastSeen.drives, { hunger: 100, caution: 0, plasticity: 45 });
+  assert.deepEqual(clamped.rivals[0].lastSeen.chronicle, [{ w: 1, t: 10, delta: '+Caution', reason: 'Retreat' }]);
   const radSanitized = clamped.getTerritoryRadius(clamped.rivals[0].id, true);
   assert.ok(Number.isFinite(radSanitized) && radSanitized > 0.065, `Sanitized Dim-Memory radius invalid: ${radSanitized}`);
 });

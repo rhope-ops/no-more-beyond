@@ -7033,6 +7033,22 @@ export class NMBEngine {
       for (let b = 1; b < eng.bivouacs.length; b++) eng.revealFog(eng.bivouacs[b].x, eng.bivouacs[b].y, 0.044);
       for (const c of eng.caches) eng.revealFog(c.x, c.y, 0.028);
 
+      const sanitizeChronicle = (arr) => {
+        if (!Array.isArray(arr)) return [];
+        const out = [];
+        for (const item of arr) {
+          if (out.length >= 12) break;
+          if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+          out.push({
+            w: Math.round(numClamp(item.w, 1, 9999, eng.windowNum)),
+            t: Math.round(numClamp(item.t, 0, 1e9, 0)),
+            delta: typeof item.delta === 'string' ? item.delta.slice(0, 64) : '',
+            reason: typeof item.reason === 'string' ? item.reason.slice(0, 160) : ''
+          });
+        }
+        return out;
+      };
+
       const sanitizeLastSeen = (ls, fallbackPers) => {
         if (!ls || typeof ls !== 'object' || Array.isArray(ls)) return null;
         return {
@@ -7050,7 +7066,7 @@ export class NMBEngine {
                 plasticity: Math.round(numClamp(ls.drives.plasticity, 0, 100, 45))
               }
             : null,
-          chronicle: Array.isArray(ls.chronicle) ? ls.chronicle.slice(0, 12) : []
+          chronicle: sanitizeChronicle(ls.chronicle)
         };
       };
 
@@ -7091,7 +7107,7 @@ export class NMBEngine {
           rv.assimilatedBy = (typeof rs.assimilatedBy === 'number' && Number.isFinite(rs.assimilatedBy)) ? Math.round(rs.assimilatedBy) : -1;
           rv.dismantled = Boolean(rs.dismantled);
           rv.lastSeen = sanitizeLastSeen(rs.lastSeen, rv.personality);
-          if (Array.isArray(rs.chronicle)) rv.chronicle = rs.chronicle.slice(0, 12);
+          if (Array.isArray(rs.chronicle)) rv.chronicle = sanitizeChronicle(rs.chronicle);
           if (rv.alive && rv.probes > 0) {
             const wantPhys = Math.min(24, Math.max(1, rv.probes));
             const anchors = [{ x: rv.x, y: rv.y }, ...rv.relays];

@@ -1694,7 +1694,7 @@ export class NMBRenderer {
     const wx = lon / Math.PI;
     const wy = lat / LAT_SCALE;
     const fx = (wx + 1.0) * 128.0;
-    const fy = (wy + 0.85) * (191.0 / 1.70);
+    const fy = Math.max(0, Math.min(191, (wy + 0.85) * (191.0 / 1.70)));
     const ix = Math.floor(fx);
     const iy = Math.floor(fy);
     const tx = fx - ix;
