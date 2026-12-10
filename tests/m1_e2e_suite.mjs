@@ -3149,7 +3149,7 @@ test(4, 'T4-SCEN-05', 'Rival Assimilation Conquest (Eciton, assimilate + dismant
     return ok;
   };
 
-  const aliveList = e.rivals.filter(r => r.alive);
+  const aliveList = e.rivals.filter(r => r.alive).sort((a, b) => b.hp - a.hp);
   assert.ok(aliveList.length >= 2);
   assert.equal(siegeRival(aliveList[0], 'assimilate'), true);
   assert.ok(e.integrationShock <= 14, `hiv_assim_buf shock (${e.integrationShock}) > 14`);
@@ -3453,6 +3453,132 @@ test(2, 'T2-FABLE-06', 'Off-site frontier Explorer in >= 40 probe swarm counts r
   }
   assert.equal(sawNegativeTimer, true, 'repTimer never counted negative for off-site mature-swarm Explorer');
   assert.equal(startedRep, true, 'Off-site Explorer failed to trigger -8s replication fallback');
+});
+
+test(2, 'T2-A21-01', 'R36(a): _archiveRecall[i] === 1 skips replication countdown/trigger and clears repChannel', () => {
+  const e = new NMBEngine(210001, GAME.presets.standard);
+  startWindow1(e, 'collection');
+  e.resources.common = 500;
+  e.energy = e.energyCap;
+  const core = e.bivouacs[0];
+  // Spawn an Apex probe far from Core so it will take >3s to return
+  const p = e.spawnProbe(core.x + 0.35, core.y, CAT_COLLECTOR, 3, 0, OUT_REVELATION);
+  assert.ok(p >= 0);
+  e.repChannel[p] = 1.2; // simulate mid-channel before recall
+  e.repTimer[p] = 0.05;
+  e._applyApexDisposition('archive', p, 3, CAT_COLLECTOR, e.px[p], e.py[p], false);
+  assert.equal(e._archiveRecall[p], 1, 'archive disposition must set _archiveRecall[p] = 1');
+  assert.equal(e.repChannel[p], 0, 'archive recall must immediately clear repChannel[p]');
+  const timerBefore = e.repTimer[p];
+  for (let t = 0; t < 25 && e.alive[p]; t++) {
+    stepSafe(e, 0.1);
+    if (e.alive[p] && e._archiveRecall[p] === 1) {
+      assert.equal(e.repChannel[p], 0, 'Recalled Apex must not start replication channel');
+      assert.notEqual(e.action[p], ACT_REPLICATE, 'Recalled Apex must not enter ACT_REPLICATE');
+      assert.equal(e.repTimer[p], timerBefore, 'Recalled Apex must not count down repTimer');
+    }
+  }
+});
+
+test(2, 'T2-A21-02', 'R36(b): _pickNeedTarget uses geodesic _simGeoDist2 & getPingPullRadius(p) across antimeridian', () => {
+  const e = new NMBEngine(210002, GAME.presets.standard);
+  startWindow1(e, 'collection');
+  // Place probe near +1 antimeridian seam, and add a high-tier revealed node across the seam at x = -0.96
+  const p = e.spawnProbe(0.96, 0.0, CAT_COLLECTOR, 1, 0);
+  assert.ok(p >= 0);
+  e.px[p] = 0.96;
+  e.py[p] = 0.0;
+  e.isAerial[p] = 1; // bypass terrain midpoint blocking to isolate pure geodesic + ping-radius math
+  const seamNodeIdx = e.nodes.length;
+  const seamNode = { id: seamNodeIdx, x: -0.96, y: 0.0, tier: 4, amount: 200, maxAmount: 200, maxSlots: 6, owner: -1, contested: false, contestedWindows: 0 };
+  e.nodes.push(seamNode);
+  e._addNodeToGrid(seamNodeIdx, seamNode.x, seamNode.y);
+  e._nodeCounts = new Uint16Array(e.nodes.length);
+  e.revealFog(seamNode.x, seamNode.y, 0.08);
+  e.revealFog(0.96, 0.0, 0.08);
+  e._needByTier = [0, 0.2, 0.4, 0.8, 2.5, 2.5];
+  e._energyUrgency = 0;
+  // Place a HIGH-tier ping across the antimeridian at x = -0.95 (geodesically ~0.09 away, Euclidean 1.91 away)
+  e.pings = [{ x: -0.95, y: 0.0, tierIdx: 2, delegation: 0.1, pullWeight: 4.5, ttl: 20 }];
+  e.targetNode[p] = -1;
+  e._pickNeedTarget(p, 0, CAT_COLLECTOR, e.bivouacs[0].x, e.bivouacs[0].y);
+  assert.equal(e.targetNode[p], seamNodeIdx, `Expected antimeridian seam node ${seamNodeIdx}, got ${e.targetNode[p]}`);
+});
+
+test(2, 'T2-A21-03', 'R36(c): bankedDraftQueue drains sequentially up to 5 with Era stamps & save round-trip', () => {
+  const e = new NMBEngine(210003, GAME.presets.standard);
+  startWindow1(e, 'collection');
+  // Simulate 7 offline windows from W1 -> W8; queue must cap at 5 with exact earning Eras
+  e.simulateOffline(e.getWindowDuration() * 7 + 1);
+  assert.equal(e.bankedDraftQueue.length, 5, 'bankedDraftQueue must cap at maxBankedIntrospections (5)');
+  assert.equal(e.bankedIntrospections, 5);
+  assert.deepEqual(
+    e.bankedDraftQueue.map(x => x.era),
+    ['early', 'early', 'early', 'mid', 'mid'],
+    'Banked drafts must preserve earning Era for W1..W5'
+  );
+  // Save & reload round-trip preserves bankedDraftQueue & currentDraftEra
+  const reloaded = NMBEngine.safeLoad(e.serialize());
+  assert.ok(reloaded, 'v2 safeLoad must succeed');
+  assert.equal(reloaded.bankedDraftQueue.length, 5);
+  assert.deepEqual(reloaded.bankedDraftQueue.map(x => x.era), ['early', 'early', 'early', 'mid', 'mid']);
+
+  // Drain all 5 banked drafts sequentially across consecutive confirmations without double-incrementing windowNum
+  const wBefore = reloaded.windowNum;
+  assert.equal(reloaded.drainNextBankedIntrospection(), true);
+  const seenEras = [];
+  for (let stepIdx = 0; stepIdx < 5; stepIdx++) {
+    assert.equal(reloaded.phase, 'introspection', `Must stay in introspection for banked draft ${stepIdx + 1}`);
+    seenEras.push(reloaded.currentDraftEra);
+    reloaded.pickPoolCard('accumulation', 0);
+    reloaded.pickPoolCard('accumulation', 1);
+    reloaded.pickPoolCard('hivemind', 0);
+    reloaded.pickPoolCard('hivemind', 1);
+    reloaded.pickPoolCard('blueprint', 0);
+    reloaded.pickPoolCard('blueprint', 1);
+    assert.equal(reloaded.confirmIntrospectionPools(), true);
+  }
+  assert.deepEqual(seenEras, ['early', 'early', 'early', 'mid', 'mid']);
+  assert.equal(reloaded.phase, 'contemplation', 'After draining final banked draft, phase must return to contemplation');
+  assert.equal(reloaded.bankedIntrospections, 0);
+  assert.equal(reloaded.windowNum, wBefore, 'Draining banked offline drafts must not double-increment windowNum');
+});
+
+test(2, 'T2-A21-04', 'R36(d): modalCollapse ahead of modalMiracle in BLOCKING_MODALS & simultaneous prompts defer cleanly', () => {
+  // 1. Static contract check on src/main.js BLOCKING_MODALS ordering
+  const mainSrc = fs.readFileSync(path.join(REPO_ROOT, 'src/main.js'), 'utf8');
+  const bmMatch = mainSrc.match(/const\s+BLOCKING_MODALS\s*=\s*\[([^\]]+)\]/);
+  assert.ok(bmMatch, 'BLOCKING_MODALS declaration not found in src/main.js');
+  const bmBody = bmMatch[1];
+  const idxCollapse = bmBody.indexOf('modalCollapse');
+  const idxMiracle = bmBody.indexOf('modalMiracle');
+  assert.ok(idxCollapse >= 0 && idxMiracle >= 0, 'Both modalCollapse and modalMiracle must be in BLOCKING_MODALS');
+  assert.ok(idxCollapse < idxMiracle, 'modalCollapse must precede modalMiracle in BLOCKING_MODALS');
+
+  // 2. Runtime deferral: active miraclePrompt holds rival collapse until miraclePrompt resolves
+  const e = new NMBEngine(210004, { ...GAME.presets.standard, worldSize: 0.8 });
+  startWindow1(e, 'aggression');
+  e.interactiveCollapse = true;
+  const rv = e.rivals.find(r => r.alive);
+  assert.ok(rv);
+  rv.hp = rv.maxHp * 0.25;
+  for (let k = 0; k < 40; k++) {
+    e.spawnProbe(rv.x + (k % 6) * 0.004, rv.y + Math.floor(k / 6) * 0.004, CAT_SOLDIER, 3, 0);
+  }
+  e.miraclePrompt = { probeIdx: 0, x: e.bivouacs[0].x, y: e.bivouacs[0].y, tier: 2, cat: CAT_COLLECTOR };
+  for (let t = 0; t < 20; t++) e.step(0.1, 0.02);
+  assert.equal(e.collapsePrompt, null, 'collapsePrompt must defer while miraclePrompt is open');
+  assert.ok(rv.hp >= 1, 'Rival HP must not drop below 1 while miraclePrompt is open');
+  e.resolveMiracleChoice('autonomy');
+  for (let t = 0; t < 120 && !e.collapsePrompt; t++) e.step(0.1);
+  assert.ok(e.collapsePrompt, 'collapsePrompt must open cleanly after miraclePrompt resolves');
+
+  // 3. Converse: active collapsePrompt defers miraclePrompt until collapsePrompt resolves
+  e._deferredMiraclePrompt = { probeIdx: 0, x: e.bivouacs[0].x, y: e.bivouacs[0].y, tier: 3, cat: CAT_COLLECTOR };
+  assert.equal(e.miraclePrompt, null);
+  e.resolveCollapseChoice('dismantle');
+  assert.ok(e.miraclePrompt, 'Deferred miraclePrompt must promote immediately after collapsePrompt resolves');
+  assert.equal(e._deferredMiraclePrompt, null);
 });
 
 // ============================================================================

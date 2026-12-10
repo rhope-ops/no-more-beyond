@@ -168,57 +168,54 @@ export function bootNMB() {
   const renderer = new NMBRenderer(canvas);
   const audio = new NMBAudio();
 
-  // Safe load or new world (E6: back up corrupt save payload before starting fresh)
-  let engine = null;
+  // Safe load or new world (E6 / E18: archive v1 saves to .v1-backup-<ts> and corrupt payloads to .corrupt-<ts>)
+  const dynSeed = (Math.floor(Math.random() * 900000000) + 100000000) >>> 0;
   let bootPendingIntro = false;
   let bootPendingTerminal = false;
-  try {
-    const raw = localStorage.getItem(GAME.saveKey);
-    if (raw) {
-      engine = NMBEngine.safeLoad(raw);
-      if (engine) {
-        if (engine.phase === 'introspection') {
-          bootPendingIntro = true;
-        } else if (engine.phase === 'victory' || engine.phase === 'core_reset') {
-          bootPendingTerminal = true;
-        } else if (engine.phase === 'accumulation') {
-          const parsed = JSON.parse(raw);
-          const offlineSec = Math.max(0, (Date.now() - (parsed.savedAt || Date.now())) / 1000);
-          let ranOfflineCycles = 0;
-          if (offlineSec > 20) {
-            const r = engine.simulateOffline(offlineSec);
-            ranOfflineCycles = r.fullCycles || 0;
-            if (ranOfflineCycles > 0) {
-              engine.logEvent(`Offline catch-up — ${ranOfflineCycles} cycles simulated`);
-            } else {
-              engine.logEvent(`Offline catch-up — ${Math.round(offlineSec)}s simulated`);
-            }
-          }
-          if (engine.phase === 'introspection') {
-            bootPendingIntro = true;
-          } else if (
-            ranOfflineCycles > 0 &&
-            engine.bankedIntrospections > 0 &&
-            !engine.autoCycle &&
-            engine.phase === 'accumulation' &&
-            !engine.miraclePrompt &&
-            !engine.collapsePrompt
-          ) {
-            engine.bankedIntrospections = Math.max(0, engine.bankedIntrospections - 1);
-            engine._enterIntrospection();
-            bootPendingIntro = true;
-          } else if (engine.phase === 'victory' || engine.phase === 'core_reset') {
-            bootPendingTerminal = true;
+  const loadRes = NMBEngine.loadFromStorage(typeof localStorage !== 'undefined' ? localStorage : null, {
+    saveKey: GAME.saveKey,
+    createFresh: () => new NMBEngine(dynSeed, GAME.presets.standard)
+  });
+  let engine = loadRes.engine || new NMBEngine(dynSeed, GAME.presets.standard);
+  if (loadRes.status === 'v1_backed_up') {
+    engine.logEvent('Previous v1 save archived; initialized v2 world');
+  } else if (loadRes.status === 'loaded' && loadRes.raw) {
+    try {
+      if (engine.phase === 'introspection') {
+        bootPendingIntro = true;
+      } else if (engine.phase === 'victory' || engine.phase === 'core_reset') {
+        bootPendingTerminal = true;
+      } else if (engine.phase === 'accumulation') {
+        const parsed = JSON.parse(loadRes.raw);
+        const offlineSec = Math.max(0, (Date.now() - (parsed.savedAt || Date.now())) / 1000);
+        let ranOfflineCycles = 0;
+        if (offlineSec > 20) {
+          const r = engine.simulateOffline(offlineSec);
+          ranOfflineCycles = r.fullCycles || 0;
+          if (ranOfflineCycles > 0) {
+            engine.logEvent(`Offline catch-up — ${ranOfflineCycles} cycles simulated`);
+          } else {
+            engine.logEvent(`Offline catch-up — ${Math.round(offlineSec)}s simulated`);
           }
         }
-      } else {
-        try { localStorage.setItem(`${GAME.saveKey}.corrupt-${Date.now()}`, raw); } catch (_) {}
+        if (engine.phase === 'introspection') {
+          bootPendingIntro = true;
+        } else if (
+          ranOfflineCycles > 0 &&
+          engine.bankedIntrospections > 0 &&
+          !engine.autoCycle &&
+          engine.phase === 'accumulation' &&
+          !engine.miraclePrompt &&
+          !engine.collapsePrompt
+        ) {
+          if (engine.drainNextBankedIntrospection()) {
+            bootPendingIntro = true;
+          }
+        } else if (engine.phase === 'victory' || engine.phase === 'core_reset') {
+          bootPendingTerminal = true;
+        }
       }
-    }
-  } catch (_) {}
-  if (!engine) {
-    const dynSeed = (Math.floor(Math.random() * 900000000) + 100000000) >>> 0;
-    engine = new NMBEngine(dynSeed, GAME.presets.standard);
+    } catch (_) {}
   }
   const seedInput = document.getElementById('cfgSeed');
   if (seedInput) seedInput.value = String(engine.seed);
@@ -316,8 +313,8 @@ export function bootNMB() {
   const elGuideTabs = modalGuide ? Array.from(modalGuide.querySelectorAll('[data-guide-tab]')) : [];
   const elGuidePanels = modalGuide ? Array.from(modalGuide.querySelectorAll('[data-guide-panel]')) : [];
 
-  // Unified Accessible Modal Dialog Focus Trap & HUD Inert Guard (M12)
-  const BLOCKING_MODALS = [modalGuide, modalIntro, modalWorld, modalDirective, modalEnd, modalMiracle, modalCollapse].filter(Boolean);
+  // Unified Accessible Modal Dialog Focus Trap & HUD Inert Guard (M12 / R36d)
+  const BLOCKING_MODALS = [modalGuide, modalIntro, modalWorld, modalDirective, modalEnd, modalCollapse, modalMiracle].filter(Boolean);
   const dialogPrevFocus = new WeakMap();
 
   function getFocusableIn(container) {
@@ -556,8 +553,7 @@ export function bootNMB() {
               !engine.miraclePrompt &&
               !engine.collapsePrompt
             ) {
-              engine.bankedIntrospections = Math.max(0, engine.bankedIntrospections - 1);
-              engine._enterIntrospection();
+              engine.drainNextBankedIntrospection();
             }
           }
           saveNow();
@@ -2241,7 +2237,11 @@ export function bootNMB() {
     if (engine.confirmIntrospectionPools()) {
       audio.playDirectiveLock?.();
       tutIntroActed = true;
-      closeDialog(modalIntro);
+      if (engine.phase === 'introspection') {
+        openIntrospectionModal();
+      } else {
+        closeDialog(modalIntro);
+      }
       applyDisclosure();
       updateTutorial(true);
       saveNow();
@@ -2507,8 +2507,32 @@ export function bootNMB() {
       renderTutorialCard();
     }
 
+    // Rival Collapse right-docked spatial sheet (center failing rival Core at 0.02x; priority ahead of Apex modal per R36d)
+    if (engine.collapsePrompt && modalCollapse.hidden && modalMiracle.hidden) {
+      closeRadial();
+      closeChronicle();
+      closeAudioPopover();
+      closeGuide(true);
+      const cp = engine.collapsePrompt;
+      if (typeof renderer.focusWorld === 'function') {
+        renderer.focusWorld(cp.x, cp.y, 0.14, 0.68);
+      } else {
+        renderer.panToWorld(cp.x, cp.y, 0.14);
+        renderer.targetTilt = 0.68;
+      }
+      dilatedScale = 0.02;
+      prevInDecision = true;
+      const spName = cp.species?.name || 'Rival';
+      const probeCnt = Math.round(cp.probes || 0).toLocaleString();
+      document.getElementById('collapseTitle').textContent = `${cp.name} core failing`;
+      document.getElementById('collapseBody').textContent = `The ${spName} (${cp.personality}) Hivemind has lost containment integrity with ${probeCnt} probes remaining. Choose whether to assimilate its architecture into Memory or dismantle it for high-tier alloys.`;
+      openDialog(modalCollapse);
+      renderTutorialCard();
+      audio.playRivalCollapse?.('prompt');
+    }
+
     // Apex Emergence right-docked spatial sheet (center live probe with golden 3D spotlight at 0.02x)
-    if (engine.miraclePrompt && modalMiracle.hidden) {
+    if (engine.miraclePrompt && modalMiracle.hidden && !engine.collapsePrompt && modalCollapse.hidden) {
       closeRadial();
       closeChronicle();
       closeAudioPopover();
@@ -2552,30 +2576,6 @@ export function bootNMB() {
       openDialog(modalMiracle);
       renderTutorialCard();
       audio.playApexEmergence?.();
-    }
-
-    // Rival Collapse right-docked spatial sheet (center failing rival Core at 0.02x)
-    if (engine.collapsePrompt && modalCollapse.hidden) {
-      closeRadial();
-      closeChronicle();
-      closeAudioPopover();
-      closeGuide(true);
-      const cp = engine.collapsePrompt;
-      if (typeof renderer.focusWorld === 'function') {
-        renderer.focusWorld(cp.x, cp.y, 0.14, 0.68);
-      } else {
-        renderer.panToWorld(cp.x, cp.y, 0.14);
-        renderer.targetTilt = 0.68;
-      }
-      dilatedScale = 0.02;
-      prevInDecision = true;
-      const spName = cp.species?.name || 'Rival';
-      const probeCnt = Math.round(cp.probes || 0).toLocaleString();
-      document.getElementById('collapseTitle').textContent = `${cp.name} core failing`;
-      document.getElementById('collapseBody').textContent = `The ${spName} (${cp.personality}) Hivemind has lost containment integrity with ${probeCnt} probes remaining. Choose whether to assimilate its architecture into Memory or dismantle it for high-tier alloys.`;
-      openDialog(modalCollapse);
-      renderTutorialCard();
-      audio.playRivalCollapse?.('prompt');
     }
 
     // Render live WebGL2 3D canvas + drive spatially-filtered audio, adaptive music & sim SFX (M11)
