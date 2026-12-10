@@ -157,36 +157,38 @@ export const economyMethods = {
     this.pings = [];
     this._emitAudio('dormancy', this.bivouacs[0]?.x ?? 0, this.bivouacs[0]?.y ?? 0, 1.0, this.windowNum, 0);
 
-    // Award Mastery XP using sublinear sqrt(harvested) + window XP delta, capped at +1 Rank per window (M3)
-    const windowXpDelta = Math.max(0, (this.schemaXp + this.appliedXp) - (this._windowXpStart || 0));
-    const masteryGain = Math.round((18 + Math.sqrt(Math.max(0, this.windowTelemetry.harvested)) * 1.5 + windowXpDelta * 0.02) * (1 + this.mods.masteryXpMult));
-    const prevRank = this.getDirectiveRank(this.windowDirective);
-    const curMastery = this.directiveMastery[this.windowDirective] || 0;
-    const rankCaps = [104, 209, 359, 99999, 99999]; // prevents skipping more than +1 rank per window (thresholds: 35, 105, 210, 360)
-    const nextCap = rankCaps[Math.min(4, Math.max(0, prevRank - 1))];
-    this.directiveMastery[this.windowDirective] = Math.min(nextCap, curMastery + masteryGain);
-    const newRank = this.getDirectiveRank(this.windowDirective);
-    if (newRank > prevRank) {
-      this.logEvent(`DIRECTIVE RANK UP: ${this.windowDirective.toUpperCase()} REACHED RANK ${['I','II','III','IV','V'][newRank - 1]}`);
-    }
-
-    // E7 Stalemate Escalation: track multi-window contested veins
     let contestedCount = 0;
-    for (let n = 0; n < this.nodes.length; n++) {
-      const nd = this.nodes[n];
-      if (nd.contested && nd.amount > 0.1) {
-        nd.contestedWindows = Math.min(10, (nd.contestedWindows || 0) + 1);
-        contestedCount++;
-      } else {
-        nd.contestedWindows = 0;
+    if (!this._currentDraftIsBanked) {
+      // Award Mastery XP using sublinear sqrt(harvested) + window XP delta, capped at +1 Rank per window (M3)
+      const windowXpDelta = Math.max(0, (this.schemaXp + this.appliedXp) - (this._windowXpStart || 0));
+      const masteryGain = Math.round((18 + Math.sqrt(Math.max(0, this.windowTelemetry.harvested)) * 1.5 + windowXpDelta * 0.02) * (1 + this.mods.masteryXpMult));
+      const prevRank = this.getDirectiveRank(this.windowDirective);
+      const curMastery = this.directiveMastery[this.windowDirective] || 0;
+      const rankCaps = [104, 209, 359, 99999, 99999]; // prevents skipping more than +1 rank per window (thresholds: 35, 105, 210, 360)
+      const nextCap = rankCaps[Math.min(4, Math.max(0, prevRank - 1))];
+      this.directiveMastery[this.windowDirective] = Math.min(nextCap, curMastery + masteryGain);
+      const newRank = this.getDirectiveRank(this.windowDirective);
+      if (newRank > prevRank) {
+        this.logEvent(`DIRECTIVE RANK UP: ${this.windowDirective.toUpperCase()} REACHED RANK ${['I','II','III','IV','V'][newRank - 1]}`);
       }
-      nd.contested = false;
-    }
 
-    // Decay Volatile Buffer (R15)
-    const decayRate = Math.max(0.10, GAME.memory.volatileDecayPerWindow * this.config.decayRate * (1 - this.decayCut));
-    for (const bp of this.volatileBuffer) bp.decay -= decayRate;
-    this.volatileBuffer = this.volatileBuffer.filter(bp => bp.decay > 0.05);
+      // E7 Stalemate Escalation: track multi-window contested veins
+      for (let n = 0; n < this.nodes.length; n++) {
+        const nd = this.nodes[n];
+        if (nd.contested && nd.amount > 0.1) {
+          nd.contestedWindows = Math.min(10, (nd.contestedWindows || 0) + 1);
+          contestedCount++;
+        } else {
+          nd.contestedWindows = 0;
+        }
+        nd.contested = false;
+      }
+
+      // Decay Volatile Buffer (R15)
+      const decayRate = Math.max(0.10, GAME.memory.volatileDecayPerWindow * this.config.decayRate * (1 - this.decayCut));
+      for (const bp of this.volatileBuffer) bp.decay -= decayRate;
+      this.volatileBuffer = this.volatileBuffer.filter(bp => bp.decay > 0.05);
+    }
 
     // Compute dominant observed function/category for causal telemetry & pool weighting
     const fNames = ['COLLECTION', 'EXPANSION', 'AGGRESSION', 'CONSOLIDATION', 'IMPROVISATION'];
@@ -473,12 +475,20 @@ export const economyMethods = {
 
   _finishIntrospectionConfirmation() {
     this._syncBankedQueue();
+    if (!this._currentDraftIsBanked && this.bankedDraftQueue.length > 0) {
+      this._pendingWindowAdvance = true;
+    }
     if (this.bankedDraftQueue.length > 0) {
       this.drainNextBankedIntrospection();
       return;
     }
     if (this._currentDraftIsBanked) {
       this._currentDraftIsBanked = false;
+      if (this._pendingWindowAdvance) {
+        this._pendingWindowAdvance = false;
+        this._advanceNextWindow();
+        return;
+      }
       this.directiveLocked = false;
       this.directivePrompt = true;
       this.phase = 'contemplation';

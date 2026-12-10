@@ -379,6 +379,76 @@ check('A20-04 v1 save archives to <saveKey>.v1-backup-<ts> & initializes clean v
   assert.ok(cRes.engine instanceof NMBEngine);
   assert.equal(JSON.parse(corruptStorage.getItem(GAME.saveKey)).v, 2);
 
+  // Partial QuotaExceededError on backup setItem only (v: 1): must preserve original save untouched & report v1_backup_failed
+  const partialQuotaV1 = (() => {
+    const map = new Map([[GAME.saveKey, v1Raw]]);
+    return {
+      getItem(k) { return map.has(k) ? map.get(k) : null; },
+      setItem(k, v) {
+        if (k.includes('.v1-backup-')) throw new Error('QuotaExceededError');
+        map.set(k, String(v));
+      },
+      removeItem(k) { map.delete(k); },
+      keys() { return Array.from(map.keys()); }
+    };
+  })();
+  const pqV1Res = NMBEngine.loadFromStorage(partialQuotaV1, {
+    now: () => 1733850002000,
+    createFresh: () => new NMBEngine(55558, GAME.presets.standard)
+  });
+  assert.equal(pqV1Res.status, 'v1_backup_failed');
+  assert.equal(pqV1Res.backupKey, null);
+  assert.equal(partialQuotaV1.getItem(GAME.saveKey), v1Raw, 'Original v1 save must remain untouched when backup fails');
+  assert.ok(pqV1Res.engine instanceof NMBEngine);
+
+  // Partial QuotaExceededError on backup setItem only (corrupt): must preserve original save untouched & report corrupt_backup_failed
+  const partialQuotaCorrupt = (() => {
+    const map = new Map([[GAME.saveKey, '{bad json']]);
+    return {
+      getItem(k) { return map.has(k) ? map.get(k) : null; },
+      setItem(k, v) {
+        if (k.includes('.corrupt-')) throw new Error('QuotaExceededError');
+        map.set(k, String(v));
+      },
+      removeItem(k) { map.delete(k); },
+      keys() { return Array.from(map.keys()); }
+    };
+  })();
+  const pqCorruptRes = NMBEngine.loadFromStorage(partialQuotaCorrupt, {
+    now: () => 1733850002001,
+    createFresh: () => new NMBEngine(55559, GAME.presets.standard)
+  });
+  assert.equal(pqCorruptRes.status, 'corrupt_backup_failed');
+  assert.equal(pqCorruptRes.backupKey, null);
+  assert.equal(partialQuotaCorrupt.getItem(GAME.saveKey), '{bad json', 'Original corrupt save must remain untouched when backup fails');
+  assert.ok(pqCorruptRes.engine instanceof NMBEngine);
+
+  // Backup key collision at identical now() timestamp must append -1, -2 suffix without overwriting prior backups
+  const v1RawA = JSON.stringify({ v: 1, seed: 111, windowNum: 2 });
+  const v1RawB = JSON.stringify({ v: 1, seed: 222, windowNum: 3 });
+  const v1RawC = JSON.stringify({ v: 1, seed: 333, windowNum: 4 });
+  const tsCol = 1733850003333;
+  const colStorage = makeMockStorage({
+    [GAME.saveKey]: v1RawB,
+    [`${GAME.saveKey}.v1-backup-${tsCol}`]: v1RawA
+  });
+  const colRes1 = NMBEngine.loadFromStorage(colStorage, {
+    now: () => tsCol,
+    createFresh: () => new NMBEngine(55560, GAME.presets.standard)
+  });
+  assert.equal(colRes1.status, 'v1_backed_up');
+  assert.equal(colRes1.backupKey, `${GAME.saveKey}.v1-backup-${tsCol}-1`);
+  assert.equal(colStorage.getItem(`${GAME.saveKey}.v1-backup-${tsCol}`), v1RawA, 'Existing backup must not be overwritten');
+  assert.equal(colStorage.getItem(colRes1.backupKey), v1RawB);
+  colStorage.setItem(GAME.saveKey, v1RawC);
+  const colRes2 = NMBEngine.loadFromStorage(colStorage, {
+    now: () => tsCol,
+    createFresh: () => new NMBEngine(55561, GAME.presets.standard)
+  });
+  assert.equal(colRes2.status, 'v1_backed_up');
+  assert.equal(colRes2.backupKey, `${GAME.saveKey}.v1-backup-${tsCol}-2`);
+  assert.equal(colStorage.getItem(colRes2.backupKey), v1RawC);
+
   // Throwing storage safety
   const throwingStorage = {
     getItem() { throw new Error('QuotaExceededError'); },
@@ -414,6 +484,28 @@ check('A20-05 v2 safeLoad strictly clamps hostile/NaN/out-of-range M2 fields', (
   ];
   bad.currentDraftEra = 'nonsense';
   bad.rngState = { main: NaN, world: 0, combat: -1, swarm: Infinity };
+  // Hostile rival mods, assimilatedBy, node.owner, caches[].faction, and probeHist string-Infinity
+  if (Array.isArray(bad.rivals) && bad.rivals.length > 0) {
+    bad.rivals[0].mods = {
+      ...(bad.rivals[0].mods || {}),
+      combatMult: 1e9,
+      speedBonus: -1e9,
+      repMult: 1e300,
+      harvestFlat: -500
+    };
+    bad.rivals[0].assimilatedBy = 99999;
+  }
+  if (Array.isArray(bad.nodeState) && bad.nodeState.length >= 2) {
+    bad.nodeState[0][1] = 1e9;
+    bad.nodeState[1][1] = -1e9;
+  }
+  bad.caches = [
+    { x: 0, y: 0, stored: 10, cap: 120, faction: 'evil' },
+    { x: 0.01, y: 0.01, stored: 10, cap: 120, faction: 9999 }
+  ];
+  bad.probeHist = new Array(30).fill(0);
+  bad.probeHist[0] = '1e500';
+  bad.probeHist[1] = 12;
 
   const reloaded = NMBEngine.safeLoad(JSON.stringify(bad));
   assert.ok(reloaded instanceof NMBEngine);
@@ -435,6 +527,19 @@ check('A20-05 v2 safeLoad strictly clamps hostile/NaN/out-of-range M2 fields', (
     const v = reloaded.rng[k]();
     assert.ok(Number.isFinite(v) && v >= 0 && v < 1);
   }
+  const maxFac = reloaded.rivals.length;
+  if (reloaded.rivals.length > 0) {
+    assert.ok(reloaded.rivals[0].mods.combatMult >= 0.35 && reloaded.rivals[0].mods.combatMult <= 12);
+    assert.ok(reloaded.rivals[0].mods.speedBonus >= -0.45 && reloaded.rivals[0].mods.speedBonus <= 3.0);
+    assert.ok(reloaded.rivals[0].mods.repMult >= 0.4 && reloaded.rivals[0].mods.repMult <= 12);
+    assert.ok(reloaded.rivals[0].mods.harvestFlat >= 0 && reloaded.rivals[0].mods.harvestFlat <= 20);
+    assert.equal(reloaded.rivals[0].assimilatedBy, maxFac);
+  }
+  assert.equal(reloaded.nodes[0].owner, maxFac);
+  assert.equal(reloaded.nodes[1].owner, -1);
+  assert.equal(reloaded.caches[0].faction, 0);
+  assert.equal(reloaded.caches[1].faction, maxFac);
+  assert.ok(reloaded.playerProbeCount >= 12, `probeHist "1e500" must not wipe valid probe counts (got ${reloaded.playerProbeCount})`);
 });
 
 // 6. Golden-Hash determinism harness (3 seeds x 3,000 ticks)

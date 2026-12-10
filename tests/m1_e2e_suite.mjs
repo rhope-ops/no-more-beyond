@@ -2352,7 +2352,7 @@ test(1, 'T1-BND-01', 'Layer 1 Contract E concatenation compiles cleanly in V8 vm
   new vm.Script(bundled, { filename: 'nmb_playable_m1_inline.js' });
 });
 
-test(1, 'T1-BND-02', 'Layer 2 tokenizer-safe top-level symbol collision audit (0 collisions across 6 modules)', () => {
+test(1, 'T1-BND-02', `Layer 2 tokenizer-safe top-level symbol collision audit (0 collisions across ${BUNDLE_ORDER.length} modules)`, () => {
   const seen = new Map();
   const collisions = [];
   let mainHasBoot = false;
@@ -3489,6 +3489,28 @@ test(2, 'T2-A21-01', 'R36(a): _archiveRecall[i] === 1 skips replication countdow
       assert.equal(e.repTimer[p], timerBefore, 'Recalled Apex must not count down repTimer');
     }
   }
+
+  // Direct _archiveRecall[i] = 1 while repChannel[i] is active near completion must clear repChannel & move toward Core (no freeze)
+  const p2 = e.spawnProbe(core.x + 0.18, core.y, CAT_COLLECTOR, 3, 0, OUT_REVELATION);
+  assert.ok(p2 >= 0);
+  const startX2 = e.px[p2];
+  const startY2 = e.py[p2];
+  const countBefore2 = e.playerProbeCount;
+  e.repDuration[p2] = 2.0;
+  e.repChannel[p2] = 1.99;
+  e._archiveRecall[p2] = 1;
+  for (let t = 0; t < 25 && e.alive[p2]; t++) {
+    stepSafe(e, 0.1);
+    if (e.alive[p2]) {
+      assert.equal(e.repChannel[p2], 0, 'Active repChannel must be cleared immediately when _archiveRecall[i] === 1');
+      assert.notEqual(e.action[p2], ACT_REPLICATE, 'Recalled probe must exit ACT_REPLICATE fast-path');
+    }
+  }
+  assert.ok(e.playerProbeCount <= countBefore2, 'Recalled probe with active repChannel must not replicate');
+  if (e.alive[p2]) {
+    const moved2 = Math.hypot(e.px[p2] - startX2, e.py[p2] - startY2);
+    assert.ok(moved2 > 0.001, `Recalled probe must move back toward Core instead of freezing (moved=${moved2})`);
+  }
 });
 
 test(2, 'T2-A21-02', 'R36(b): _pickNeedTarget uses geodesic _simGeoDist2 & getPingPullRadius(p) across antimeridian', () => {
@@ -3514,6 +3536,22 @@ test(2, 'T2-A21-02', 'R36(b): _pickNeedTarget uses geodesic _simGeoDist2 & getPi
   e.targetNode[p] = -1;
   e._pickNeedTarget(p, 0, CAT_COLLECTOR, e.bivouacs[0].x, e.bivouacs[0].y);
   assert.equal(e.targetNode[p], seamNodeIdx, `Expected antimeridian seam node ${seamNodeIdx}, got ${e.targetNode[p]}`);
+
+  // Ground probe across antimeridian with ocean in interior (|x| <= 0.75) and dry land across the seam (|x| > 0.80)
+  for (let gx = 0; gx < 256; gx++) {
+    const wx = (gx / 128) - 1.0;
+    const h = Math.abs(wx) > 0.80 ? 0.18 : -0.35;
+    for (let gy = 0; gy < 192; gy++) e._geoGrid[gy * 256 + gx] = h;
+  }
+  assert.equal(e._blockedMidpoints(-0.98, 0.0, 0.98, 0.0), 0, '_blockedMidpoints must wrap dx across antimeridian');
+  const pG = e.spawnProbe(0.96, 0.0, CAT_COLLECTOR, 1, 0);
+  assert.ok(pG >= 0);
+  e.px[pG] = 0.96;
+  e.py[pG] = 0.0;
+  e.isAerial[pG] = 0;
+  e.targetNode[pG] = -1;
+  e._pickNeedTarget(pG, 0, CAT_COLLECTOR, e.bivouacs[0].x, e.bivouacs[0].y);
+  assert.equal(e.targetNode[pG], seamNodeIdx, `Ground probe must select wrapped seam node ${seamNodeIdx}, got ${e.targetNode[pG]}`);
 });
 
 test(2, 'T2-A21-03', 'R36(c): bankedDraftQueue drains sequentially up to 5 with Era stamps & save round-trip', () => {
@@ -3534,6 +3572,11 @@ test(2, 'T2-A21-03', 'R36(c): bankedDraftQueue drains sequentially up to 5 with 
   assert.equal(reloaded.bankedDraftQueue.length, 5);
   assert.deepEqual(reloaded.bankedDraftQueue.map(x => x.era), ['early', 'early', 'early', 'mid', 'mid']);
 
+  // Seed a volatile blueprint and snapshot Mastery XP: sequential banked drafts must NOT re-award Mastery XP or decay volatileBuffer
+  reloaded.volatileBuffer.push({ id: 'BP-999', cost: 18, efficiency: 1.2, decay: 0.9, diagProgress: 0, anomalyDelta: 0 });
+  const masteryBefore = reloaded.directiveMastery[reloaded.windowDirective] || 0;
+  const decayBefore = 0.9;
+
   // Drain all 5 banked drafts sequentially across consecutive confirmations without double-incrementing windowNum
   const wBefore = reloaded.windowNum;
   assert.equal(reloaded.drainNextBankedIntrospection(), true);
@@ -3545,14 +3588,43 @@ test(2, 'T2-A21-03', 'R36(c): bankedDraftQueue drains sequentially up to 5 with 
     reloaded.pickPoolCard('accumulation', 1);
     reloaded.pickPoolCard('hivemind', 0);
     reloaded.pickPoolCard('hivemind', 1);
-    reloaded.pickPoolCard('blueprint', 0);
-    reloaded.pickPoolCard('blueprint', 1);
+    // Pick non-codify blueprint cards so BP-999 stays in volatileBuffer and its decay can be asserted
+    const nonCodify = reloaded.introspectionPools.blueprint
+      .map((c, idx) => ({ c, idx }))
+      .filter(x => !x.c.bpId)
+      .slice(0, 2);
+    for (const item of nonCodify) reloaded.pickPoolCard('blueprint', item.idx);
     assert.equal(reloaded.confirmIntrospectionPools(), true);
   }
   assert.deepEqual(seenEras, ['early', 'early', 'early', 'mid', 'mid']);
   assert.equal(reloaded.phase, 'contemplation', 'After draining final banked draft, phase must return to contemplation');
   assert.equal(reloaded.bankedIntrospections, 0);
   assert.equal(reloaded.windowNum, wBefore, 'Draining banked offline drafts must not double-increment windowNum');
+  assert.equal(reloaded.directiveMastery[reloaded.windowDirective] || 0, masteryBefore, 'Banked drafts must not re-award Mastery XP');
+  const bpAfter = reloaded.volatileBuffer.find(b => b.id === 'BP-999');
+  assert.ok(bpAfter, 'BP-999 must remain in volatileBuffer when not codified');
+  assert.equal(bpAfter.decay, decayBefore, 'Banked drafts must not decay volatileBuffer');
+
+  // Live window end while bankedDraftQueue.length > 0 must still advance windowNum after banked drafts finish
+  reloaded.bankedDraftQueue = [{ windowNum: wBefore, era: 'late' }];
+  reloaded.bankedIntrospections = 1;
+  reloaded._enterIntrospection({ isBanked: false });
+  reloaded.pickPoolCard('accumulation', 0);
+  reloaded.pickPoolCard('accumulation', 1);
+  reloaded.pickPoolCard('hivemind', 0);
+  reloaded.pickPoolCard('hivemind', 1);
+  reloaded.pickPoolCard('blueprint', 0);
+  reloaded.pickPoolCard('blueprint', 1);
+  assert.equal(reloaded.confirmIntrospectionPools(), true);
+  assert.equal(reloaded.phase, 'introspection', 'Live confirmation must drain queued banked draft');
+  reloaded.pickPoolCard('accumulation', 0);
+  reloaded.pickPoolCard('accumulation', 1);
+  reloaded.pickPoolCard('hivemind', 0);
+  reloaded.pickPoolCard('hivemind', 1);
+  reloaded.pickPoolCard('blueprint', 0);
+  reloaded.pickPoolCard('blueprint', 1);
+  assert.equal(reloaded.confirmIntrospectionPools(), true);
+  assert.equal(reloaded.windowNum, wBefore + 1, 'Live window end must still advance windowNum after banked drafts drain');
 });
 
 test(2, 'T2-A21-04', 'R36(d): modalCollapse ahead of modalMiracle in BLOCKING_MODALS & simultaneous prompts defer cleanly', () => {

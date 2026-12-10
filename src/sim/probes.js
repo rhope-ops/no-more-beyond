@@ -1623,7 +1623,10 @@ export const probesMethods = {
   },
 
   _tickPlayerReplication(i, dt, cat, tier, nearDir, senescence, dir, risk, prio, autonomyBoost) {
-    if (this._archiveRecall && this._archiveRecall[i] === 1) return;
+    if (this._archiveRecall && this._archiveRecall[i] === 1) {
+      this.repChannel[i] = 0;
+      return;
+    }
     const repSpeed = this.mods.repMult * (nearDir ? 1.28 : 1.0) * (this.activeGambits.overclock_rep > 0 ? 2.2 : 1.0) * (this.energyBrownout ? 0.50 : 1.0);
     const geoGrid = this._geoGrid;
     if (this.repChannel[i] > 0) {
@@ -2458,29 +2461,33 @@ export const probesMethods = {
       // 3. Channeling replication ultra-fast-path (~15 ns/probe! skips goal/move/combat/build)
       const rcVal = repChannel[i];
       if (rcVal > 0) {
-        vx[i] = 0; vy[i] = 0; ang[i] *= 0.85; action[i] = ACT_REPLICATE;
-        stuckTimer[i] = 0; prevCheckX[i] = px[i]; prevCheckY[i] = py[i];
-        if (fac === 0) {
-          let nearDirC = false;
-          if (cat !== CAT_DIRECTOR && dirLen > 0) {
-            const pxI = px[i], pyI = py[i];
-            for (let dj = 0; dj < dirLen; dj++) {
-              const j = directorIds[dj];
-              const dyD = pyI - py[j];
-              if (dyD * dyD < dr2 && _simGeoDist2(pxI, pyI, px[j], py[j]) < dr2) { nearDirC = true; break; }
+        if (fac === 0 && archiveRecall && archiveRecall[i] === 1) {
+          repChannel[i] = 0;
+        } else {
+          vx[i] = 0; vy[i] = 0; ang[i] *= 0.85; action[i] = ACT_REPLICATE;
+          stuckTimer[i] = 0; prevCheckX[i] = px[i]; prevCheckY[i] = py[i];
+          if (fac === 0) {
+            let nearDirC = false;
+            if (cat !== CAT_DIRECTOR && dirLen > 0) {
+              const pxI = px[i], pyI = py[i];
+              for (let dj = 0; dj < dirLen; dj++) {
+                const j = directorIds[dj];
+                const dyD = pyI - py[j];
+                if (dyD * dyD < dr2 && _simGeoDist2(pxI, pyI, px[j], py[j]) < dr2) { nearDirC = true; break; }
+              }
             }
+            const pRepSpd = nearDirC ? pBaseRepSpd * 1.28 : pBaseRepSpd;
+            const nextCh = rcVal + dt * (pRepSpd > 0.6 ? pRepSpd : 0.6);
+            if (nextCh < repDuration[i]) repChannel[i] = nextCh;
+            else this._tickPlayerReplication(i, dt, cat, tier, nearDirC, senescence, dir, risk, prio, autonomyBoost);
+          } else if (rv && rv.alive) {
+            const rSpd = rv._repSpeed;
+            const nextCh = rcVal + dt * (rSpd > 0.6 ? rSpd : 0.6);
+            if (nextCh < repDuration[i]) repChannel[i] = nextCh;
+            else this._tickRivalReplication(i, dt, tier, rv, rivalDirs[fac - 1], rv.species || rv.archetype);
           }
-          const pRepSpd = nearDirC ? pBaseRepSpd * 1.28 : pBaseRepSpd;
-          const nextCh = rcVal + dt * (pRepSpd > 0.6 ? pRepSpd : 0.6);
-          if (nextCh < repDuration[i]) repChannel[i] = nextCh;
-          else this._tickPlayerReplication(i, dt, cat, tier, nearDirC, senescence, dir, risk, prio, autonomyBoost);
-        } else if (rv && rv.alive) {
-          const rSpd = rv._repSpeed;
-          const nextCh = rcVal + dt * (rSpd > 0.6 ? rSpd : 0.6);
-          if (nextCh < repDuration[i]) repChannel[i] = nextCh;
-          else this._tickRivalReplication(i, dt, tier, rv, rivalDirs[fac - 1], rv.species || rv.archetype);
+          continue;
         }
-        continue;
       }
 
       const cgx = probeGx[i], cgy = probeGy[i], cell = probeCell[i];

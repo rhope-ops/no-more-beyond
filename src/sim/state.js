@@ -376,6 +376,7 @@ export function initEngineState(seed = 20261209, config = {}) {
     this.bankedDraftQueue = [];
     this.currentDraftEra = 'early';
     this._currentDraftIsBanked = false;
+    this._pendingWindowAdvance = false;
     this.exhaustion = 0;
     this.aggressionStreak = 0;
     this.gambleFailStreak = 0;
@@ -708,6 +709,7 @@ export const stateMethods = {
     this.bankedDraftQueue = [];
     this.currentDraftEra = 'early';
     this._currentDraftIsBanked = false;
+    this._pendingWindowAdvance = false;
     this._deferredMiraclePrompt = null;
     this.exhaustion = 0;
     this.aggressionStreak = 0;

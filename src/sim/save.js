@@ -276,17 +276,17 @@ export function safeLoadEngine(EngineClass, rawJson) {
       eng.riskIdx = Math.round(numClamp(data.riskIdx, 0, 2, 1));
       eng.priorityIdx = Math.round(numClamp(data.priorityIdx, 0, 2, 1));
 
+      const modBounds = {
+        ratchetExp: [1.0, 2.5], haulMult: [0.4, 12], haulCapFlat: [0, 20], xpRelayMult: [0.2, 12],
+        fidelityFlat: [-0.5, 2.0], repMult: [0.4, 12], xpGainMult: [0.2, 12], diagSpeed: [0.2, 12],
+        combatMult: [0.35, 12], soldierCombatMult: [0.35, 12], surrenderBonus: [0, 10], orbitMult: [0.2, 12],
+        directorRadius: [0.05, 0.45], revBonus: [-0.75, 12], aberrRisk: [0, 5], bonusSlots: [0, 40],
+        harvestFlat: [0, 20], ventMult: [0.2, 12], energyDrainCut: [-0.6, 0.6], sensorBonus: [0, 10],
+        speedBonus: [-0.45, 3.0], salvageBonus: [0, 12], masteryXpMult: [0, 12], driftCut: [0, 0.6],
+        lifespanMult: [0.3, 6.0], chokeBonus: [0, 10], pingCdCut: [0, 0.6], quorumCapMult: [1.0, 4.0],
+        shockCut: [0, 0.8], blackBoxLifeMult: [1.0, 4.0], salvageHaulSlow: [0, 0.5], volatileRevBonus: [0, 12]
+      };
       if (data.mods && typeof data.mods === 'object' && !Array.isArray(data.mods)) {
-        const modBounds = {
-          ratchetExp: [1.0, 2.5], haulMult: [0.4, 12], haulCapFlat: [0, 20], xpRelayMult: [0.2, 12],
-          fidelityFlat: [-0.5, 2.0], repMult: [0.4, 12], xpGainMult: [0.2, 12], diagSpeed: [0.2, 12],
-          combatMult: [0.35, 12], soldierCombatMult: [0.35, 12], surrenderBonus: [0, 10], orbitMult: [0.2, 12],
-          directorRadius: [0.05, 0.45], revBonus: [-0.75, 12], aberrRisk: [0, 5], bonusSlots: [0, 40],
-          harvestFlat: [0, 20], ventMult: [0.2, 12], energyDrainCut: [-0.6, 0.6], sensorBonus: [0, 10],
-          speedBonus: [-0.45, 3.0], salvageBonus: [0, 12], masteryXpMult: [0, 12], driftCut: [0, 0.6],
-          lifespanMult: [0.3, 6.0], chokeBonus: [0, 10], pingCdCut: [0, 0.6], quorumCapMult: [1.0, 4.0],
-          shockCut: [0, 0.8], blackBoxLifeMult: [1.0, 4.0], salvageHaulSlow: [0, 0.5], volatileRevBonus: [0, 12]
-        };
         for (const k of Object.keys(eng.mods)) {
           if (typeof eng.mods[k] === 'boolean' && typeof data.mods[k] === 'boolean') {
             eng.mods[k] = data.mods[k];
@@ -355,6 +355,7 @@ export function safeLoadEngine(EngineClass, rawJson) {
       );
 
       // Restore node depletion & ownership (C3) without overwriting remainingPlanetMass (preserves initial crust scale + offline depletion)
+      const maxFactionId = Math.max(0, eng.rivals.length);
       if (Array.isArray(data.nodeState) && data.nodeState.length > 0) {
         const nCount = Math.min(data.nodeState.length, eng.nodes.length);
         for (let n = 0; n < nCount; n++) {
@@ -362,7 +363,9 @@ export function safeLoadEngine(EngineClass, rawJson) {
           if (Array.isArray(st)) {
             const nd = eng.nodes[n];
             nd.amount = numClamp(st[0], 0, nd.maxAmount || 1e6, nd.amount);
-            nd.owner = (typeof st[1] === 'number' && Number.isFinite(st[1])) ? Math.round(st[1]) : -1;
+            nd.owner = (typeof st[1] === 'number' && Number.isFinite(st[1]))
+              ? Math.round(numClamp(st[1], -1, maxFactionId, -1))
+              : -1;
             nd.contestedWindows = Math.round(numClamp(st[2], 0, 10, 0));
           }
         }
@@ -383,7 +386,9 @@ export function safeLoadEngine(EngineClass, rawJson) {
             size: numClamp(ex.size, 0.6, 2.5, 1.15),
             maxSlots: Math.round(numClamp(ex.maxSlots, 3, 20, 6)),
             chokepoint: true,
-            owner: (typeof ex.owner === 'number' && Number.isFinite(ex.owner)) ? Math.round(ex.owner) : -1,
+            owner: (typeof ex.owner === 'number' && Number.isFinite(ex.owner))
+              ? Math.round(numClamp(ex.owner, -1, maxFactionId, -1))
+              : -1,
             contested: false,
             contestedWindows: Math.round(numClamp(ex.contestedWindows, 0, 10, 0)),
             quakeSpawned: true
@@ -415,7 +420,7 @@ export function safeLoadEngine(EngineClass, rawJson) {
             y: numClamp(c.y, -0.84, 0.84, 0),
             stored: numClamp(c.stored, 0, 1e6, 0),
             cap: numClamp(c.cap, 20, 1e5, 120),
-            faction: c.faction ?? 0
+            faction: Math.round(numClamp(c.faction, 0, maxFactionId, 0))
           }));
       }
 
@@ -495,9 +500,14 @@ export function safeLoadEngine(EngineClass, rawJson) {
           rv.logicalMultiplier = numClamp(rs.logicalMultiplier, 1.0, 8000, 1.0);
           rv.mass = numClamp(rs.mass, 0, 1e9, rv.mass || 0);
           rv.power = numClamp(rs.power, 0.2, 8.0, rv.power || 1.0);
-          if (rs.mods && typeof rs.mods === 'object' && rv.mods) {
+          if (rs.mods && typeof rs.mods === 'object' && !Array.isArray(rs.mods) && rv.mods) {
             for (const mk of Object.keys(rv.mods)) {
-              if (typeof rs.mods[mk] === 'number' && Number.isFinite(rs.mods[mk])) rv.mods[mk] = rs.mods[mk];
+              if (typeof rv.mods[mk] === 'boolean' && typeof rs.mods[mk] === 'boolean') {
+                rv.mods[mk] = rs.mods[mk];
+              } else if (typeof rv.mods[mk] === 'number' && typeof rs.mods[mk] === 'number' && Number.isFinite(rs.mods[mk])) {
+                const b = modBounds[mk];
+                rv.mods[mk] = b ? numClamp(rs.mods[mk], b[0], b[1], rv.mods[mk]) : numClamp(rs.mods[mk], -10, 50, rv.mods[mk]);
+              }
             }
           }
           if (typeof rs.personality === 'string' && GAME.personalities[rs.personality]) rv.personality = rs.personality;
@@ -516,7 +526,9 @@ export function safeLoadEngine(EngineClass, rawJson) {
             ? rs.caches.filter(rc => rc && Number.isFinite(rc.x) && Number.isFinite(rc.y)).slice(0, 12).map(rc => ({ x: numClamp(rc.x, -0.95, 0.95, rv.x), y: numClamp(rc.y, -0.84, 0.84, rv.y), stored: numClamp(rc.stored, 0, 1e5, 0), cap: numClamp(rc.cap, 20, 1e5, 120), faction: rv.id }))
             : [];
           rv.alive = Boolean(rs.alive);
-          rv.assimilatedBy = (typeof rs.assimilatedBy === 'number' && Number.isFinite(rs.assimilatedBy)) ? Math.round(rs.assimilatedBy) : -1;
+          rv.assimilatedBy = (typeof rs.assimilatedBy === 'number' && Number.isFinite(rs.assimilatedBy))
+            ? Math.round(numClamp(rs.assimilatedBy, -1, maxFactionId, -1))
+            : -1;
           rv.dismantled = Boolean(rs.dismantled);
           rv.lastSeen = sanitizeLastSeen(rs.lastSeen, rv.personality);
           if (Array.isArray(rs.chronicle)) rv.chronicle = sanitizeChronicle(rs.chronicle);
@@ -543,14 +555,14 @@ export function safeLoadEngine(EngineClass, rawJson) {
         eng.blackBoxes = [];
         if (eng.cairns && eng.cairns[0]) { eng.cairns[0].mass = 0; eng.cairns[0].husks = 0; }
         let totalWant = 0;
-        for (let k = 0; k < 30; k++) totalWant += Math.max(0, Math.round(Number(data.probeHist[k]) || 0));
+        for (let k = 0; k < 30; k++) totalWant += Math.round(numClamp(data.probeHist[k], 0, 1e6, 0));
         const capSpawn = Math.min(650, totalWant);
         const scale = totalWant > capSpawn && totalWant > 0 ? capSpawn / totalWant : 1.0;
         const anchors = eng.bivouacs.length > 0 ? eng.bivouacs : [{ x: 0, y: 0 }];
         let spawned = 0;
         for (let c = 0; c < 6; c++) {
           for (let t = 0; t < 5; t++) {
-            const rawN = Math.max(0, Math.round(Number(data.probeHist[c * 5 + t]) || 0));
+            const rawN = Math.round(numClamp(data.probeHist[c * 5 + t], 0, 1e6, 0));
             const n = Math.min(capSpawn - spawned, Math.round(rawN * scale));
             for (let k = 0; k < n; k++) {
               const anc = anchors[spawned % anchors.length];
@@ -694,32 +706,49 @@ export function loadFromStorageEngine(EngineClass, storage, {
     if (!raw) {
       return { engine: createFresh ? createFresh() : null, status: 'empty', backupKey: null, raw: null };
     }
-    let parsed = null;
-    try { parsed = JSON.parse(raw); } catch (_) { parsed = null; }
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.v === 1) {
-      const backupKey = `${saveKey}.v1-backup-${now()}`;
+    const pickFreeBackupKey = (baseKey) => {
+      let candidate = baseKey;
+      try {
+        let suffix = 1;
+        while (suffix < 1000) {
+          const existing = storage.getItem(candidate);
+          if (existing === null || existing === undefined) break;
+          candidate = `${baseKey}-${suffix++}`;
+        }
+      } catch (_) {
+        return baseKey;
+      }
+      return candidate;
+    };
+    const archiveAndReset = (prefix, okStatus, failStatus) => {
+      const baseKey = `${saveKey}.${prefix}-${now()}`;
+      const backupKey = pickFreeBackupKey(baseKey);
+      let backedUp = false;
       try {
         storage.setItem(backupKey, raw);
-        storage.removeItem(saveKey);
-      } catch (_) {}
+        backedUp = true;
+      } catch (_) {
+        backedUp = false;
+      }
       const fresh = createFresh ? createFresh() : null;
+      if (!backedUp) {
+        return { engine: fresh, status: failStatus, backupKey: null, raw };
+      }
+      try { storage.removeItem(saveKey); } catch (_) {}
       if (fresh) {
         try { storage.setItem(saveKey, fresh.serialize()); } catch (_) {}
       }
-      return { engine: fresh, status: 'v1_backed_up', backupKey, raw };
+      return { engine: fresh, status: okStatus, backupKey, raw };
+    };
+
+    let parsed = null;
+    try { parsed = JSON.parse(raw); } catch (_) { parsed = null; }
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.v === 1) {
+      return archiveAndReset('v1-backup', 'v1_backed_up', 'v1_backup_failed');
     }
     const loaded = EngineClass.safeLoad(raw);
     if (loaded) {
       return { engine: loaded, status: 'loaded', backupKey: null, raw };
     }
-    const backupKey = `${saveKey}.corrupt-${now()}`;
-    try {
-      storage.setItem(backupKey, raw);
-      storage.removeItem(saveKey);
-    } catch (_) {}
-    const fresh = createFresh ? createFresh() : null;
-    if (fresh) {
-      try { storage.setItem(saveKey, fresh.serialize()); } catch (_) {}
-    }
-    return { engine: fresh, status: 'corrupt_backed_up', backupKey, raw };
+    return archiveAndReset('corrupt', 'corrupt_backed_up', 'corrupt_backup_failed');
   }
