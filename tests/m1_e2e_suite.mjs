@@ -3142,14 +3142,15 @@ test(4, 'T4-SCEN-05', 'Rival Assimilation Conquest (Eciton, assimilate + dismant
       e.step(0.1);
     }
     assert.ok(e.collapsePrompt, `Rival ${rv.id} did not trigger collapsePrompt`);
-    return e.resolveCollapseChoice(choice);
+    const bivBefore = e.bivouacs.length;
+    const ok = e.resolveCollapseChoice(choice);
+    assert.equal(e.bivouacs.length, bivBefore + (choice === 'assimilate' ? 1 : 0));
+    return ok;
   };
 
   const aliveList = e.rivals.filter(r => r.alive);
   assert.ok(aliveList.length >= 2);
-  const biv0 = e.bivouacs.length;
   assert.equal(siegeRival(aliveList[0], 'assimilate'), true);
-  assert.equal(e.bivouacs.length, biv0 + 1);
   assert.ok(e.integrationShock <= 14, `hiv_assim_buf shock (${e.integrationShock}) > 14`);
   assert.notEqual(e.phase, 'victory', 'Defeating 1 rival must not prematurely win the planet');
 
@@ -3257,15 +3258,18 @@ test(2, 'T2-FABLE-02', 'C2: autoCycle completes 2 full windows hands-off & simul
   assert.ok(rProbesAfter >= rProbesBefore, 'simulateOffline must advance alive rivals proportionally');
 });
 
-test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad round-trip preserves fog, rivals, nodes, coreHp, trials, probes & clamps corrupt payloads', () => {
+test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad preserves fog, crust%, quake veins, Introspection draft, bpSeq & clamps corrupt lastSeen/coreHp', () => {
   const e = new NMBEngine(520303, GAME.presets.standard);
   startWindow1(e, 'expansion');
   for (let t = 0; t < 450; t++) stepSafe(e, 0.1);
   e.coreHp = 67;
   const targetNode = e.nodes[0];
   targetNode.amount = 12.5;
+  e.bpSeq = 17;
+  e.archivedBlueprints.push({ id: 'BP-19', name: 'Saved Schema', cost: 18, efficiency: 1.2, origin: 'TEST' });
   e.activeTrials.push({ id: 'TRIAL-TEST', name: 'Test Trial', efficiency: 1.24, anomalyDelta: 0.04, diagProgress: 0.55, diagnosed: false, flawed: false });
   const expBefore = e.getExploredPct();
+  const crustBefore = e.getCrustRemainingPct();
   const r0Probes = e.rivals[0].probes;
   const pCountBefore = e.playerProbeCount;
 
@@ -3273,26 +3277,41 @@ test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad round-trip preserves fog, ri
   const loaded = NMBEngine.safeLoad(raw);
   assert.ok(loaded, 'safeLoad returned null on valid snapshot');
   assert.equal(loaded.coreHp, 67, 'coreHp not preserved');
+  assert.ok(Math.abs(loaded.getCrustRemainingPct() - crustBefore) < 0.05, `Crust % corrupted on reload (${crustBefore} -> ${loaded.getCrustRemainingPct()})`);
   assert.ok(Math.abs(loaded.getExploredPct() - expBefore) < 0.25, `Explored % lost (${expBefore} -> ${loaded.getExploredPct()})`);
   assert.equal(loaded.rivals[0].probes, r0Probes, 'Rival probes not preserved');
   assert.ok(Math.abs(loaded.nodes[0].amount - 12.5) < 0.05, 'Depleted node amount not preserved');
   assert.equal(loaded.activeTrials.length, e.activeTrials.length, 'activeTrials not preserved');
   assert.equal(loaded.playerProbeCount, pCountBefore, 'Player probe count not preserved');
-  assert.equal(loaded.phase, 'contemplation', 'Reload must resume cleanly in contemplation');
+  assert.ok(loaded.bpSeq >= 20, `bpSeq not rebased above loaded BP-19 (got ${loaded.bpSeq})`);
+  assert.equal(loaded.phase, 'contemplation', 'Reload from accumulation must resume cleanly in contemplation');
 
-  // Corrupt NaN / out-of-bounds clamping
+  // Mid-Introspection reload must preserve active draft without losing pools/picks
+  e.forceDormancy();
+  e.pickPoolCard('accumulation', 0);
+  const introLoaded = NMBEngine.safeLoad(e.serialize());
+  assert.equal(introLoaded.phase, 'introspection', 'Reload mid-Introspection lost draft phase');
+  assert.equal(introLoaded.introspectionPools.accumulation.length, 5);
+  assert.deepEqual(introLoaded.introspectionPicks.accumulation, [0]);
+
+  // Corrupt NaN / out-of-bounds clamping (including corrupt rv.lastSeen)
   const corrupt = JSON.parse(raw);
   corrupt.coreHp = -500;
   corrupt.resources.common = NaN;
   corrupt.energy = 999999;
+  if (corrupt.rivals && corrupt.rivals[0]) {
+    corrupt.rivals[0].lastSeen = { probes: 'bad', relays: -99, hpPct: 999 };
+  }
   const clamped = NMBEngine.safeLoad(JSON.stringify(corrupt));
   assert.ok(clamped, 'safeLoad failed to recover clampable payload');
   assert.ok(clamped.coreHp >= 1 && clamped.coreHp <= 100);
   assert.ok(Number.isFinite(clamped.resources.common));
   assert.ok(clamped.energy <= clamped.energyCap);
+  assert.ok(Number.isFinite(clamped.rivals[0].lastSeen.probes) && clamped.rivals[0].lastSeen.hpPct <= 100);
+  assert.ok(Number.isFinite(clamped.getTerritoryRadius(clamped.rivals[0], true)));
 });
 
-test(2, 'T2-FABLE-04', 'M3: Over-cap blueprint Fidelity gamble fail skips card effect + 25% XP; trial validation & manual discardTrial work', () => {
+test(2, 'T2-FABLE-04', 'M3: Over-cap blueprint Fidelity fail skips card effect + 25% XP; Mastery capped +1 rank/window; manual discardTrial works', () => {
   const e = new NMBEngine(520404, GAME.presets.standard);
   startWindow1(e, 'improvisation');
   // Fill archive close to cap so an expensive blueprint is over cap
@@ -3308,6 +3327,11 @@ test(2, 'T2-FABLE-04', 'M3: Over-cap blueprint Fidelity gamble fail skips card e
   assert.equal(e.mods.harvestFlat, harvBefore, 'Failed over-cap blueprint gamble must NOT apply card effect');
   assert.ok(e.schemaXp > xpBefore, 'Failed over-cap blueprint gamble must award partial Schema XP');
 
+  // Mastery rank cap: huge harvest in Window 1 must advance Rank I -> Rank II (<= 104), never skip to Rank III
+  e.windowTelemetry.harvested = 500000;
+  e.forceDormancy();
+  assert.equal(e.getDirectiveRank('improvisation'), 2, `Mastery skipped past Rank II (rank=${e.getDirectiveRank('improvisation')}, xp=${e.directiveMastery.improvisation})`);
+
   // Manual discardTrial
   e.activeTrials = [{ id: 'TR-01', name: 'Manual Discard Test', efficiency: 0.9, anomalyDelta: 0.08, diagProgress: 0.3, diagnosed: false, flawed: true }];
   const xpBeforeDisc = e.schemaXp;
@@ -3317,23 +3341,38 @@ test(2, 'T2-FABLE-04', 'M3: Over-cap blueprint Fidelity gamble fail skips card e
   assert.equal(e.discardTrial('TR-MISSING'), false);
 });
 
-test(2, 'T2-FABLE-05', 'M4: Force Ratchet applies superlinear exponent ONLY to linked chains, keeping unlinked probes on Ringelmann', () => {
+test(2, 'T2-FABLE-05', 'M4: Live simulation Force Ratchet applies superlinear harvest ONLY to linked chains vs unlinked Ringelmann probes', () => {
   const e = new NMBEngine(520505, GAME.presets.standard);
   startWindow1(e, 'collection');
+  // Clear starting probes to isolate exact 3-probe harvesting comparison on one Common vein
+  for (let i = 0; i < e.maxProbes; i++) if (e.alive[i] && e.faction[i] === 0) e.killProbe(i);
   e.mods.ratchetUnlock = true;
-  const nd = e.nodes.find(n => n.tier === 0 && n.amount > 100);
-  assert.ok(nd, 'Missing Common node');
-  const pA = e.spawnProbe(nd.x, nd.y, CAT_COLLECTOR, 1, 0);
-  const pB = e.spawnProbe(nd.x + 0.002, nd.y, CAT_COLLECTOR, 1, 0);
-  const pC = e.spawnProbe(nd.x - 0.002, nd.y, CAT_COLLECTOR, 1, 0);
-  // Link pB -> pA; leave pC unlinked
-  e.chainPrev[pB] = pA;
+  const ndIdx = e.nodes.findIndex(n => n.tier === 0 && n.amount > 200);
+  assert.ok(ndIdx >= 0, 'Missing Common node');
+  const nd = e.nodes[ndIdx];
+  e.revealFog(nd.x, nd.y, 0.10);
+  const pA = e.spawnProbe(nd.x + 0.009, nd.y, CAT_COLLECTOR, 1, 0);
+  const pB = e.spawnProbe(nd.x + 0.010, nd.y, CAT_COLLECTOR, 1, 0);
+  const pC = e.spawnProbe(nd.x - 0.010, nd.y, CAT_COLLECTOR, 1, 0);
+  for (const p of [pA, pB, pC]) {
+    e.statYield[p] = 1.0;
+    e.statCap[p] = 10.0;
+    e.targetNode[p] = ndIdx;
+    e.action[p] = ACT_HARVEST;
+    e.cargo[p] = 0;
+    e.repTimer[p] = 999;
+    e.patrolX[p] = 99;
+  }
+  e.chainPrev[pA] = -1;
+  e.chainPrev[pB] = pA; // Link pB -> pA; leave pC unlinked
   e.chainPrev[pC] = -1;
   e._isRatchetAnchor.fill(0);
-  e._isRatchetAnchor[pA] = 1;
-  assert.equal(e.chainPrev[pB] >= 0 || e._isRatchetAnchor[pB] === 1, true, 'Linked child participates in ratchet');
-  assert.equal(e.chainPrev[pA] >= 0 || e._isRatchetAnchor[pA] === 1, true, 'Chain anchor participates in ratchet');
-  assert.equal(e.chainPrev[pC] >= 0 || e._isRatchetAnchor[pC] === 1, false, 'Unlinked probe must NOT receive Force Ratchet');
+  // Step live simulation so _tickProbesPrep populates _isRatchetAnchor & _nodeHarvCounts and _tickProbes harvests
+  for (let t = 0; t < 5; t++) e.step(0.1);
+  assert.equal(e._isRatchetAnchor[pA], 1, 'Simulation did not mark linked chain anchor pA in _isRatchetAnchor');
+  assert.equal(e._isRatchetAnchor[pC], 0, 'Unlinked probe pC was wrongly marked as ratchet anchor');
+  assert.ok(e.cargo[pA] > e.cargo[pC] * 1.15, `Linked anchor cargo (${e.cargo[pA].toFixed(3)}) did not beat unlinked (${e.cargo[pC].toFixed(3)})`);
+  assert.ok(e.cargo[pB] > e.cargo[pC] * 1.15, `Linked child cargo (${e.cargo[pB].toFixed(3)}) did not beat unlinked (${e.cargo[pC].toFixed(3)})`);
 });
 
 // ============================================================================

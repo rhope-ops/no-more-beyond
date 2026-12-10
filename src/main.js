@@ -176,21 +176,25 @@ export function bootNMB() {
     if (raw) {
       engine = NMBEngine.safeLoad(raw);
       if (engine) {
-        const parsed = JSON.parse(raw);
-        const offlineSec = Math.max(0, (Date.now() - (parsed.savedAt || Date.now())) / 1000);
-        if (offlineSec > 20) {
-          const r = engine.simulateOffline(offlineSec);
-          engine.logEvent(`Offline catch-up — ${r.fullCycles} cycles simulated`);
-        }
-        if (
-          engine.bankedIntrospections > 0 &&
-          !engine.autoCycle &&
-          engine.phase !== 'victory' &&
-          engine.phase !== 'core_reset'
-        ) {
-          engine.bankedIntrospections = Math.max(0, engine.bankedIntrospections - 1);
-          engine._enterIntrospection();
+        if (engine.phase === 'introspection') {
           bootPendingIntro = true;
+        } else {
+          const parsed = JSON.parse(raw);
+          const offlineSec = Math.max(0, (Date.now() - (parsed.savedAt || Date.now())) / 1000);
+          if (offlineSec > 20) {
+            const r = engine.simulateOffline(offlineSec);
+            engine.logEvent(`Offline catch-up — ${r.fullCycles} cycles simulated`);
+          }
+          if (
+            engine.bankedIntrospections > 0 &&
+            !engine.autoCycle &&
+            engine.phase !== 'victory' &&
+            engine.phase !== 'core_reset'
+          ) {
+            engine.bankedIntrospections = Math.max(0, engine.bankedIntrospections - 1);
+            engine._enterIntrospection();
+            bootPendingIntro = true;
+          }
         }
       } else {
         try { localStorage.setItem(`${GAME.saveKey}.corrupt-${Date.now()}`, raw); } catch (_) {}
@@ -517,9 +521,11 @@ export function bootNMB() {
         hiddenAt = 0;
         if (
           awaySec > 5.0 &&
-          engine.phase !== 'intro' &&
-          engine.phase !== 'victory' &&
-          engine.phase !== 'core_reset' &&
+          engine.phase === 'accumulation' &&
+          modalDirective.hidden &&
+          modalIntro.hidden &&
+          modalMiracle.hidden &&
+          modalCollapse.hidden &&
           modalWorld.hidden &&
           (!modalGuide || modalGuide.hidden)
         ) {
@@ -960,7 +966,7 @@ export function bootNMB() {
     );
     const hasDoctrine = Boolean(
       engine.windowNum >= 2 ||
-      engine.miracleSeen ||
+      engine.firstMiracleSeen ||
       engine.miraclePrompt ||
       (engine.resources && engine.resources.exotic >= 1)
     );
@@ -2728,7 +2734,7 @@ export function bootNMB() {
     requestAnimationFrame(frame);
   }
 
-  syncSpeedUI(engine.speed || 1);
+  syncSpeedUI(engine.speedMult || 1);
   syncAutoCycleUI();
   setTiltPreset(1);
   syncDoctrineUI();

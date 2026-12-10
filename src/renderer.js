@@ -986,7 +986,9 @@ uniform mat4 uViewProj;
 uniform float uTime;
 out float vAlpha;
 void main() {
-  gl_Position = uViewProj * vec4(aPos, 1.0);
+  vec4 clip = uViewProj * vec4(aPos, 1.0);
+  clip.z = clip.w * 0.9999;
+  gl_Position = clip;
   gl_PointSize = aSize;
   vAlpha = aBright * (0.72 + 0.28 * sin(uTime * 1.4 + aPos.x * 3.1 + aPos.y * 5.7));
 }`;

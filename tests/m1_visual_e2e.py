@@ -886,7 +886,13 @@ def _execute_scenes(page: Page, harness: VisualHarness, target_url: str, seed: i
                   e.activateGambit('unfiltered_mut');
                 }"""
             )
-            harness.step_sim_with_apex_watch(page, 600)
+            max_apex_steps = int(
+                page.evaluate(
+                    "() => { const e = window.__nmb.getEngine(); return Math.min(600, Math.max(0, Math.floor((e.getWindowDuration() - e.phaseTime - 2.0) * 10))); }"
+                )
+            )
+            if max_apex_steps > 0:
+                harness.step_sim_with_apex_watch(page, max_apex_steps)
             if not harness.apex_captured:
                 page.evaluate(
                     """() => {

@@ -1460,7 +1460,13 @@ export class NMBAudio {
       }
       try {
         if (env && env.gain) {
-          if (typeof env.gain.cancelScheduledValues === 'function') env.gain.cancelScheduledValues(at);
+          if (typeof env.gain.cancelAndHoldAtTime === 'function') {
+            env.gain.cancelAndHoldAtTime(at);
+          } else {
+            const curVal = Number.isFinite(env.gain.value) ? env.gain.value : 0;
+            if (typeof env.gain.cancelScheduledValues === 'function') env.gain.cancelScheduledValues(at);
+            _audSetVal(env.gain, curVal, at);
+          }
           _audSetTarget(env.gain, 0, at, Math.max(0.04, fade * 0.25));
         }
       } catch (_) {}
