@@ -4172,12 +4172,15 @@ export class NMBEngine {
           }
         }
         if (!escaped) {
-          // Marooned on a 1-cell micro-shelf: nudge toward nearest open dry basin cell
+          // Marooned on a 1-cell micro-shelf: local step toward nearest open dry cell (never long-range teleport)
           const refHub = (fac === 0 ? this.bivouacs[0] : this.rivals[fac - 1]) || this.bivouacs[0] || { x: 0, y: 0 };
-          const openDry = this._findDryLandGridNearest(pxI + (refHub.x - pxI) * 0.15, pyI + (refHub.y - pyI) * 0.15, 0.01, 0.42, 16);
+          const hdx = refHub.x - pxI, hdy = refHub.y - pyI;
+          const hlen = Math.sqrt(hdx * hdx + hdy * hdy) || 1;
+          const biasStep = hlen > 0.015 ? 0.015 : hlen;
+          const openDry = this._findDryLandGridNearest(pxI + (hdx / hlen) * biasStep, pyI + (hdy / hlen) * biasStep, 0.01, 0.42, 6);
           const odx = openDry.x - pxI, ody = openDry.y - pyI;
           const olen = Math.sqrt(odx * odx + ody * ody) || 1;
-          if (olen > 0.004) {
+          if (olen > 0.004 && olen <= 0.055) {
             nextX = openDry.x; nextY = openDry.y;
             dirX = odx / olen; dirY = ody / olen;
           } else {
@@ -4895,7 +4898,7 @@ export class NMBEngine {
     if (this.repChannel[i] > 0) {
       this.repChannel[i] += dt * Math.max(0.6, repSpeed);
     } else {
-      this.repTimer[i] -= dt * repSpeed;
+      if (this.repTimer[i] > 0) this.repTimer[i] -= dt * repSpeed;
       // Pick highest affordable replication tier <= parent tier (gracefully drops to MK-I if higher tier alloys scarce, never deadlocks!)
       let affordTier = 0;
       for (let tCand = Math.min(5, tier); tCand >= 1; tCand--) {
@@ -6190,13 +6193,13 @@ export class NMBEngine {
       if (fac === 0) {
         const pRepSpd = nearDir ? pBaseRepSpd * 1.28 : pBaseRepSpd;
         const nt = repTimer[i] - dt * pRepSpd;
-        if (nt <= 0) {
-          repTimer[i] = 0;
-          if (resources.common >= minRepCommon) {
+        const clampedNt = nt < -10 ? -10 : nt;
+        repTimer[i] = clampedNt;
+        if (clampedNt <= 0 && resources.common >= minRepCommon) {
+          const actNow = this.action[i];
+          if (actNow === ACT_HARVEST || actNow === ACT_SIPHON || this.playerProbeCount < 40 || clampedNt <= -8.0) {
             this._tickPlayerReplication(i, dt, cat, tier, nearDir, senescence, dir, risk, prio, autonomyBoost);
           }
-        } else {
-          repTimer[i] = nt;
         }
       } else if (rv && rv.alive) {
         const nt = repTimer[i] - dt * rv._repSpeed;
@@ -7042,9 +7045,9 @@ export class NMBEngine {
           personality: (typeof ls.personality === 'string' && GAME.personalities[ls.personality]) ? ls.personality : fallbackPers,
           drives: (ls.drives && typeof ls.drives === 'object' && !Array.isArray(ls.drives))
             ? {
-                hunger: numClamp(ls.drives.hunger, 0, 1, 0.5),
-                caution: numClamp(ls.drives.caution, 0, 1, 0.4),
-                plasticity: numClamp(ls.drives.plasticity, 0, 1, 0.4)
+                hunger: Math.round(numClamp(ls.drives.hunger, 0, 100, 50)),
+                caution: Math.round(numClamp(ls.drives.caution, 0, 100, 40)),
+                plasticity: Math.round(numClamp(ls.drives.plasticity, 0, 100, 45))
               }
             : null,
           chronicle: Array.isArray(ls.chronicle) ? ls.chronicle.slice(0, 12) : []

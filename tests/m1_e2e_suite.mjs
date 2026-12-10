@@ -28,6 +28,7 @@ import {
   ACT_HARVEST,
   ACT_SIPHON,
   ACT_HAUL,
+  ACT_EXPLORE,
   ACT_FIGHT,
   ACT_REPLICATE,
   samplePlanetGeography
@@ -3268,10 +3269,21 @@ test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad preserves fog, crust%, quake
   e.bpSeq = 17;
   e.archivedBlueprints.push({ id: 'BP-19', name: 'Saved Schema', cost: 18, efficiency: 1.2, origin: 'TEST' });
   e.activeTrials.push({ id: 'TRIAL-TEST', name: 'Test Trial', efficiency: 1.24, anomalyDelta: 0.04, diagProgress: 0.55, diagnosed: false, flawed: false });
+  // Trigger a quake-spawned vein and populate rival Dim-Memory lastSeen with 0..100 drives
+  const corePos = e.bivouacs[0];
+  e.nodes.push({
+    x: corePos.x, y: corePos.y, tier: 2, amount: 77.5, maxAmount: 100, size: 1.2, maxSlots: 6,
+    chokepoint: true, owner: -1, contested: false, contestedWindows: 0, quakeSpawned: true
+  });
+  e.rivals[0].lastSeen = {
+    hpPct: 88, probes: 420, relays: 2, caches: 3, windowNum: 1, t: 45,
+    personality: 'curious', drives: { hunger: 75, caution: 30, plasticity: 62 }, chronicle: ['Scouted']
+  };
   const expBefore = e.getExploredPct();
   const crustBefore = e.getCrustRemainingPct();
   const r0Probes = e.rivals[0].probes;
   const pCountBefore = e.playerProbeCount;
+  const totalNodesBefore = e.nodes.length;
 
   const raw = e.serialize();
   const loaded = NMBEngine.safeLoad(raw);
@@ -3281,6 +3293,11 @@ test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad preserves fog, crust%, quake
   assert.ok(Math.abs(loaded.getExploredPct() - expBefore) < 0.25, `Explored % lost (${expBefore} -> ${loaded.getExploredPct()})`);
   assert.equal(loaded.rivals[0].probes, r0Probes, 'Rival probes not preserved');
   assert.ok(Math.abs(loaded.nodes[0].amount - 12.5) < 0.05, 'Depleted node amount not preserved');
+  assert.equal(loaded.nodes.length, totalNodesBefore, 'Quake-spawned extraNodes not preserved on reload');
+  const restoredQuake = loaded.nodes.find(nd => nd.quakeSpawned);
+  assert.ok(restoredQuake && Math.abs(restoredQuake.amount - 77.5) < 0.05, 'Quake vein amount not preserved');
+  assert.deepEqual(loaded.rivals[0].lastSeen.drives, { hunger: 75, caution: 30, plasticity: 62 }, 'lastSeen.drives 0..100 scale corrupted on reload');
+  assert.ok(loaded.getTerritoryRadius(loaded.rivals[0].id, true) > 0.065, 'getTerritoryRadius(factionId, true) must reflect scouted lastSeen probes');
   assert.equal(loaded.activeTrials.length, e.activeTrials.length, 'activeTrials not preserved');
   assert.equal(loaded.playerProbeCount, pCountBefore, 'Player probe count not preserved');
   assert.ok(loaded.bpSeq >= 20, `bpSeq not rebased above loaded BP-19 (got ${loaded.bpSeq})`);
@@ -3294,13 +3311,16 @@ test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad preserves fog, crust%, quake
   assert.equal(introLoaded.introspectionPools.accumulation.length, 5);
   assert.deepEqual(introLoaded.introspectionPicks.accumulation, [0]);
 
-  // Corrupt NaN / out-of-bounds clamping (including corrupt rv.lastSeen)
+  // Corrupt NaN / out-of-bounds clamping (including corrupt rv.lastSeen with out-of-bounds drives)
   const corrupt = JSON.parse(raw);
   corrupt.coreHp = -500;
   corrupt.resources.common = NaN;
   corrupt.energy = 999999;
   if (corrupt.rivals && corrupt.rivals[0]) {
-    corrupt.rivals[0].lastSeen = { probes: 'bad', relays: -99, hpPct: 999 };
+    corrupt.rivals[0].lastSeen = {
+      probes: 'bad', relays: -99, hpPct: 999,
+      drives: { hunger: 999, caution: -50, plasticity: NaN }
+    };
   }
   const clamped = NMBEngine.safeLoad(JSON.stringify(corrupt));
   assert.ok(clamped, 'safeLoad failed to recover clampable payload');
@@ -3308,7 +3328,9 @@ test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad preserves fog, crust%, quake
   assert.ok(Number.isFinite(clamped.resources.common));
   assert.ok(clamped.energy <= clamped.energyCap);
   assert.ok(Number.isFinite(clamped.rivals[0].lastSeen.probes) && clamped.rivals[0].lastSeen.hpPct <= 100);
-  assert.ok(Number.isFinite(clamped.getTerritoryRadius(clamped.rivals[0], true)));
+  assert.deepEqual(clamped.rivals[0].lastSeen.drives, { hunger: 100, caution: 0, plasticity: 45 });
+  const radSanitized = clamped.getTerritoryRadius(clamped.rivals[0].id, true);
+  assert.ok(Number.isFinite(radSanitized) && radSanitized > 0.065, `Sanitized Dim-Memory radius invalid: ${radSanitized}`);
 });
 
 test(2, 'T2-FABLE-04', 'M3: Over-cap blueprint Fidelity fail skips card effect + 25% XP; Mastery capped +1 rank/window; manual discardTrial works', () => {
@@ -3373,6 +3395,38 @@ test(2, 'T2-FABLE-05', 'M4: Live simulation Force Ratchet applies superlinear ha
   assert.equal(e._isRatchetAnchor[pC], 0, 'Unlinked probe pC was wrongly marked as ratchet anchor');
   assert.ok(e.cargo[pA] > e.cargo[pC] * 1.15, `Linked anchor cargo (${e.cargo[pA].toFixed(3)}) did not beat unlinked (${e.cargo[pC].toFixed(3)})`);
   assert.ok(e.cargo[pB] > e.cargo[pC] * 1.15, `Linked child cargo (${e.cargo[pB].toFixed(3)}) did not beat unlinked (${e.cargo[pC].toFixed(3)})`);
+});
+
+test(2, 'T2-FABLE-06', 'Off-site frontier Explorer in >= 40 probe swarm counts repTimer past -8s and triggers replication fallback', () => {
+  const e = new NMBEngine(520606, GAME.presets.standard);
+  startWindow1(e, 'expansion');
+  const core = e.bivouacs[0];
+  for (let k = 0; k < 42; k++) {
+    const s = e.spawnProbe(core.x, core.y, CAT_COLLECTOR, 1, 0);
+    if (s >= 0) e.repTimer[s] = 999;
+  }
+  assert.ok(e.playerProbeCount >= 40, 'Need >= 40 player probes for mature-swarm off-site budding test');
+  e.resources.common = 500;
+  e.energy = e.energyCap;
+  const scout = e.spawnProbe(core.x, core.y, CAT_EXPLORER, 1, 0);
+  assert.ok(scout >= 0);
+  e.targetNode[scout] = -1;
+  e.patrolX[scout] = core.x + 0.05;
+  e.patrolY[scout] = core.y;
+  e.action[scout] = ACT_EXPLORE;
+  e.repTimer[scout] = 0.05;
+  e.repChannel[scout] = 0;
+
+  let sawNegativeTimer = false;
+  let startedRep = false;
+  for (let t = 0; t < 110; t++) {
+    if (e.action[scout] !== ACT_REPLICATE) e.action[scout] = ACT_EXPLORE;
+    stepSafe(e, 0.1);
+    if (e.repTimer[scout] < -1.0) sawNegativeTimer = true;
+    if (e.repChannel[scout] > 0) { startedRep = true; break; }
+  }
+  assert.equal(sawNegativeTimer, true, 'repTimer never counted negative for off-site mature-swarm Explorer');
+  assert.equal(startedRep, true, 'Off-site Explorer failed to trigger -8s replication fallback');
 });
 
 // ============================================================================

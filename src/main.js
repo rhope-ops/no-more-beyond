@@ -1,7 +1,7 @@
 // Monolith (C) zero-chrome gameplay controller for No More Beyond (Milestone 1).
 import { TOKENS, VOICE } from './tokens.js';
 import { GAME } from './catalog.js';
-import { NMBEngine } from './sim.js';
+import { NMBEngine, CAT_DIRECTOR } from './sim.js';
 import { NMBRenderer } from './renderer.js';
 import { NMBAudio } from './audio.js';
 
@@ -171,6 +171,7 @@ export function bootNMB() {
   // Safe load or new world (E6: back up corrupt save payload before starting fresh)
   let engine = null;
   let bootPendingIntro = false;
+  let bootPendingTerminal = false;
   try {
     const raw = localStorage.getItem(GAME.saveKey);
     if (raw) {
@@ -178,6 +179,8 @@ export function bootNMB() {
       if (engine) {
         if (engine.phase === 'introspection') {
           bootPendingIntro = true;
+        } else if (engine.phase === 'victory' || engine.phase === 'core_reset') {
+          bootPendingTerminal = true;
         } else {
           const parsed = JSON.parse(raw);
           const offlineSec = Math.max(0, (Date.now() - (parsed.savedAt || Date.now())) / 1000);
@@ -194,6 +197,8 @@ export function bootNMB() {
             engine.bankedIntrospections = Math.max(0, engine.bankedIntrospections - 1);
             engine._enterIntrospection();
             bootPendingIntro = true;
+          } else if (engine.phase === 'victory' || engine.phase === 'core_reset') {
+            bootPendingTerminal = true;
           }
         }
       } else {
@@ -522,6 +527,8 @@ export function bootNMB() {
         if (
           awaySec > 5.0 &&
           engine.phase === 'accumulation' &&
+          !engine.miraclePrompt &&
+          !engine.collapsePrompt &&
           modalDirective.hidden &&
           modalIntro.hidden &&
           modalMiracle.hidden &&
@@ -532,7 +539,13 @@ export function bootNMB() {
           const r = engine.simulateOffline(awaySec);
           if (r.fullCycles > 0) {
             engine.logEvent(`Background catch-up — ${r.fullCycles} cycles simulated`);
-            if (engine.bankedIntrospections > 0 && !engine.autoCycle && engine.phase !== 'introspection') {
+            if (
+              engine.bankedIntrospections > 0 &&
+              !engine.autoCycle &&
+              engine.phase === 'accumulation' &&
+              !engine.miraclePrompt &&
+              !engine.collapsePrompt
+            ) {
               engine.bankedIntrospections = Math.max(0, engine.bankedIntrospections - 1);
               engine._enterIntrospection();
             }
@@ -2012,10 +2025,20 @@ export function bootNMB() {
     const baseCap = engine.getEffectiveCapacity ? engine.getEffectiveCapacity() : 100;
     const usedCap = engine.getArchiveUsed ? engine.getArchiveUsed() : 0;
     let pendingCapGain = 0;
+    let curDirCount = 0;
+    for (let i = 0; i < engine.maxProbes; i++) {
+      if (engine.alive[i] && engine.faction[i] === 0 && engine.cat[i] === CAT_DIRECTOR) curDirCount++;
+    }
+    let dirHeadroom = Math.max(0, 8 - curDirCount);
     for (const hIdx of (engine.introspectionPicks?.hivemind || [])) {
       const hc = engine.introspectionPools?.hivemind?.[hIdx];
       if (hc?.effect?.capacityFlat) pendingCapGain += hc.effect.capacityFlat;
       if (hc?.effect?.addBivouac) pendingCapGain += hc.effect.addBivouac * (GAME.memory?.bivouacCapacityGain || 12);
+      if (hc?.effect?.spawnDirectors && dirHeadroom > 0) {
+        const addDirs = Math.min(dirHeadroom, hc.effect.spawnDirectors);
+        pendingCapGain += addDirs * (GAME.memory?.directorCapacityGain || 14);
+        dirHeadroom -= addDirs;
+      }
     }
     const bpPickedCost = (engine.introspectionPicks?.blueprint || []).reduce(
       (acc, bIdx) => acc + (engine.introspectionPools?.blueprint?.[bIdx]?.cost || 0),
@@ -2273,18 +2296,17 @@ export function bootNMB() {
     btn.appendChild(pop);
 
     // Maintain deterministic order: minerals in catalog order, then energy, then memory
-    const energyRec = resBtnMap.get('energy');
-    const memRec = resBtnMap.get('memory');
-    if (key === 'memory') {
-      elResRow.appendChild(btn);
-    } else if (key === 'energy') {
-      if (memRec) elResRow.insertBefore(btn, memRec.btn);
-      else elResRow.appendChild(btn);
-    } else {
-      if (energyRec) elResRow.insertBefore(btn, energyRec.btn);
-      else if (memRec) elResRow.insertBefore(btn, memRec.btn);
-      else elResRow.appendChild(btn);
+    const keyOrder = [...GAME.resources.map(r => r.id), 'energy', 'memory'];
+    const myIdx = keyOrder.indexOf(key);
+    let insertBeforeBtn = null;
+    if (myIdx >= 0) {
+      for (let k = myIdx + 1; k < keyOrder.length; k++) {
+        const nextRec = resBtnMap.get(keyOrder[k]);
+        if (nextRec && nextRec.btn) { insertBeforeBtn = nextRec.btn; break; }
+      }
     }
+    if (insertBeforeBtn) elResRow.insertBefore(btn, insertBeforeBtn);
+    else elResRow.appendChild(btn);
     rec = { btn, valEl, dotEl, rateEl, tailEl };
     resBtnMap.set(key, rec);
     return rec;
@@ -2363,7 +2385,7 @@ export function bootNMB() {
   let lastTs = performance.now();
   let uiAccum = 0;
   let saveAccum = 0;
-  let lastPhase = bootPendingIntro ? 'accumulation' : engine.phase;
+  let lastPhase = (bootPendingIntro || bootPendingTerminal) ? 'accumulation' : engine.phase;
   let lastEventKey = '';
   let lastEventTs = performance.now();
   let dilatedScale = 1.0;
@@ -2436,12 +2458,14 @@ export function bootNMB() {
       if (engine.phase === 'introspection') {
         clearDormancyArm();
         if (engine.autoCycle) {
-          engine.pickPoolCard('accumulation', 0);
-          engine.pickPoolCard('accumulation', 1);
-          engine.pickPoolCard('hivemind', 0);
-          engine.pickPoolCard('hivemind', 1);
-          engine.pickPoolCard('blueprint', 0);
-          engine.pickPoolCard('blueprint', 1);
+          for (const poolName of ['accumulation', 'hivemind', 'blueprint']) {
+            const list = engine.introspectionPools?.[poolName] || [];
+            const picks = engine.introspectionPicks?.[poolName] || [];
+            const need = Math.min(2, list.length);
+            for (let s = 0; s < list.length && picks.length < need; s++) {
+              if (!picks.includes(s)) engine.pickPoolCard(poolName, s);
+            }
+          }
           engine.confirmIntrospectionPools();
         } else {
           audio.playDormancyChime?.();
