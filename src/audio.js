@@ -389,6 +389,7 @@ export class NMBAudio {
     this._cooldowns = new Map();
     this._activeVoices = [];
     this._activeMusicVoices = [];
+    this._eventGainScale = 1.0;
 
     this._loadPrefs();
   }
@@ -1228,6 +1229,36 @@ export class NMBAudio {
     this._resetNodeHandles();
   }
 
+  resetSoundscape() {
+    const now = this.ctx && Number.isFinite(this.ctx.currentTime) ? Math.max(0, this.ctx.currentTime) : 0;
+    for (let i = 0; i < this._activeVoices.length; i++) {
+      const v = this._activeVoices[i];
+      if (v && v.stop) {
+        try { v.stop(now); } catch (_) {}
+      }
+    }
+    this._activeVoices.length = 0;
+    this._releaseMusicVoices(0.25);
+    this._cooldowns.clear();
+    this.currentMusicPhase = 'arrival';
+    this._lastStormLevel = 0;
+    this._recessionElapsed = 0;
+    this._chordIdx = 0;
+    this._stepIdx = 0;
+    this._beatCount = 0;
+    this._musicTimer = 0.08;
+    this._subPulseTimer = 0.25;
+    this._arpTimer = 0.45;
+    this._ostinatoTimer = 0.15;
+    this._grainTimer = 0.35;
+    this._twilightPulseTimer = 0.30;
+    if (this.unlocked && this.ctx && this.ctx.state !== 'closed') {
+      if (this.swarmGain) _audSetTarget(this.swarmGain.gain, 0, now, 0.12);
+      if (this.swarmAirGain) _audSetTarget(this.swarmAirGain.gain, 0, now, 0.12);
+      if (this.stormGain) _audSetTarget(this.stormGain.gain, 0, now, 0.12);
+    }
+  }
+
   // --- Deterministic Voice Management & Scheduling Primitives ---
 
   _canPlaySfx() {
@@ -1367,17 +1398,28 @@ export class NMBAudio {
     const now = Math.max(0, rawNow);
     this._pruneMusicVoices(now);
     if (this._activeMusicVoices.length < AUDIO_MAX_MUSIC_VOICES) return true;
-    if (!stealOldest) return false;
-    let oldestIdx = -1;
+    // Prefer reclaiming voices already fading out from a phase transition
+    let victimIdx = -1;
     for (let i = 0; i < this._activeMusicVoices.length; i++) {
       const v = this._activeMusicVoices[i];
-      if (v.startTime > now) continue;
-      if (oldestIdx < 0 || v.endTime < this._activeMusicVoices[oldestIdx].endTime) {
-        oldestIdx = i;
+      if (v.fading) {
+        if (victimIdx < 0 || v.endTime < this._activeMusicVoices[victimIdx].endTime) {
+          victimIdx = i;
+        }
       }
     }
-    if (oldestIdx < 0) return false;
-    const victim = this._activeMusicVoices.splice(oldestIdx, 1)[0];
+    if (victimIdx < 0) {
+      if (!stealOldest) return false;
+      for (let i = 0; i < this._activeMusicVoices.length; i++) {
+        const v = this._activeMusicVoices[i];
+        if (v.startTime > now) continue;
+        if (victimIdx < 0 || v.endTime < this._activeMusicVoices[victimIdx].endTime) {
+          victimIdx = i;
+        }
+      }
+    }
+    if (victimIdx < 0) return false;
+    const victim = this._activeMusicVoices.splice(victimIdx, 1)[0];
     if (victim && victim.stop) {
       try { victim.stop(now); } catch (_) {}
     }
@@ -1406,6 +1448,55 @@ export class NMBAudio {
         } catch (_) {}
       }
     };
+  }
+
+  _makeVoiceFader(src, env, startTime) {
+    return (t, fadeSec = 0.6) => {
+      const at = Math.max(0, _audFinite(t, 0));
+      const fade = Math.max(0.05, _audFinite(fadeSec, 0.6));
+      if (at < startTime) {
+        this._makeVoiceStopper(src, env, startTime)(at);
+        return;
+      }
+      try {
+        if (env && env.gain) {
+          if (typeof env.gain.cancelAndHoldAtTime === 'function') {
+            env.gain.cancelAndHoldAtTime(at);
+          } else {
+            const curVal = Number.isFinite(env.gain.value) ? env.gain.value : 0;
+            if (typeof env.gain.cancelScheduledValues === 'function') env.gain.cancelScheduledValues(at);
+            _audSetVal(env.gain, curVal, at);
+          }
+          _audSetTarget(env.gain, 0, at, Math.max(0.04, fade * 0.25));
+        }
+      } catch (_) {}
+      try {
+        if (src && typeof src.stop === 'function') {
+          src.stop(at + fade + 0.04);
+        }
+      } catch (_) {}
+    };
+  }
+
+  _releaseMusicVoices(fadeSec = 0.6) {
+    if (!this._activeMusicVoices.length) return;
+    const now = this.ctx && Number.isFinite(this.ctx.currentTime) ? Math.max(0, this.ctx.currentTime) : 0;
+    const fade = Math.max(0.05, _audFinite(fadeSec, 0.6));
+    for (let i = 0; i < this._activeMusicVoices.length; i++) {
+      const v = this._activeMusicVoices[i];
+      if (!v) continue;
+      v.fading = true;
+      if (typeof v.fadeOut === 'function') {
+        try { v.fadeOut(now, fade); } catch (_) {}
+        v.endTime = Math.min(v.endTime, now + fade + 0.05);
+      } else if (typeof v.stop === 'function') {
+        try { v.stop(now); } catch (_) {}
+        v.endTime = now;
+      }
+    }
+    if (this.ctx && Number.isFinite(this.ctx.currentTime)) {
+      this._pruneMusicVoices(now);
+    }
   }
 
   _attachCleanup(src, nodes) {
@@ -1476,7 +1567,11 @@ export class NMBAudio {
     const t0 = now + offset;
     const atk = Math.max(0.002, _audFinite(opts.attack, 0.005));
     const dur = Math.max(atk + 0.008, _audFinite(opts.dur, 0.14));
-    const peak = _audClamp(opts.gain, 0.0002, 0.45, 0.06);
+    const gScale = _audClamp(this._eventGainScale, 0, 1, 1);
+    const peak = _audClamp((opts.gain ?? 0.06) * gScale, 0.0002, 0.45, 0.06 * gScale);
+    const scaledEnvSteps = (gScale < 0.999 && Array.isArray(opts.envSteps))
+      ? opts.envSteps.map(s => [s[0], s[1] * gScale])
+      : opts.envSteps;
 
     try {
       const osc = this.ctx.createOscillator();
@@ -1532,7 +1627,7 @@ export class NMBAudio {
         nodes.push(wetSend);
       }
 
-      const stopTime = this._scheduleGainEnvelope(env, now, t0, atk, dur, peak, opts.envSteps);
+      const stopTime = this._scheduleGainEnvelope(env, now, t0, atk, dur, peak, scaledEnvSteps);
       this._attachCleanup(osc, nodes);
 
       osc.start(t0);
@@ -1584,7 +1679,11 @@ export class NMBAudio {
     const t0 = now + offset;
     const atk = Math.max(0.002, _audFinite(opts.attack, 0.005));
     const dur = Math.max(atk + 0.008, _audFinite(opts.dur, 0.14));
-    const peak = _audClamp(opts.gain, 0.0002, 0.45, 0.06);
+    const gScale = _audClamp(this._eventGainScale, 0, 1, 1);
+    const peak = _audClamp((opts.gain ?? 0.06) * gScale, 0.0002, 0.45, 0.06 * gScale);
+    const scaledEnvSteps = (gScale < 0.999 && Array.isArray(opts.envSteps))
+      ? opts.envSteps.map(s => [s[0], s[1] * gScale])
+      : opts.envSteps;
 
     try {
       const src = this.ctx.createBufferSource();
@@ -1633,7 +1732,7 @@ export class NMBAudio {
         nodes.push(wetSend);
       }
 
-      const stopTime = this._scheduleGainEnvelope(env, now, t0, atk, dur, peak, opts.envSteps);
+      const stopTime = this._scheduleGainEnvelope(env, now, t0, atk, dur, peak, scaledEnvSteps);
       this._attachCleanup(src, nodes);
 
       if (src.loop) src.start(t0);
@@ -1710,7 +1809,9 @@ export class NMBAudio {
       this._activeMusicVoices.push({
         startTime: t0,
         endTime: stopTime,
-        stop: this._makeVoiceStopper(osc, env, t0)
+        fading: false,
+        stop: this._makeVoiceStopper(osc, env, t0),
+        fadeOut: this._makeVoiceFader(osc, env, t0)
       });
       return true;
     } catch (_) {
@@ -1767,7 +1868,9 @@ export class NMBAudio {
       this._activeMusicVoices.push({
         startTime: t0,
         endTime: stopTime,
-        stop: this._makeVoiceStopper(src, env, t0)
+        fading: false,
+        stop: this._makeVoiceStopper(src, env, t0),
+        fadeOut: this._makeVoiceFader(src, env, t0)
       });
       return true;
     } catch (_) {
@@ -2095,10 +2198,17 @@ export class NMBAudio {
     this.currentScaleBand = scaleBand;
 
     if (resolved !== this.currentMusicPhase) {
+      const prevPhase = this.currentMusicPhase;
       this.currentMusicPhase = resolved;
       this._chordIdx = 0;
       this._stepIdx = 0;
       this._beatCount = 0;
+      if (this.unlocked && this.ctx && !this._suspended && this.ctx.state !== 'closed') {
+        this._releaseMusicVoices(0.6);
+        if (resolved === 'recession' && prevPhase !== 'recession' && !this._muted) {
+          this.playRecessionSwell();
+        }
+      }
       if (resolved === 'recession') this._recessionElapsed = 0;
       this._musicTimer = Math.min(this._musicTimer, 0.28);
       this._subPulseTimer = Math.min(this._subPulseTimer, 0.30);
@@ -2376,12 +2486,31 @@ export class NMBAudio {
 
   // --- Structured Simulation Event Router (All 19 Contract A.8 Events) ---
 
-  handleSimEvent(ev, zoom = 0.2) {
+  handleSimEvent(ev, zoom = 0.2, opts = null) {
     if (!this._canPlaySfx() || !ev || typeof ev !== 'object' || typeof ev.type !== 'string') {
       return false;
     }
     const z = _audClamp(zoom, 0, 1, 0.2);
-    const pan = Number.isFinite(ev.x) ? _audClamp(ev.x * 0.45, -0.55, 0.55, 0) : null;
+    const hasPanOverride = opts && typeof opts === 'object' && Number.isFinite(opts.panOverride);
+    const pan = hasPanOverride
+      ? _audClamp(opts.panOverride, -1, 1, 0)
+      : (Number.isFinite(ev.x) ? _audClamp(ev.x * 0.45, -0.55, 0.55, 0) : null);
+    const isGlobal = (
+      ev.type === 'revelation' ||
+      ev.type === 'apex' ||
+      ev.type === 'solar_storm' ||
+      ev.type === 'tectonic_quake' ||
+      ev.type === 'rival_collapse' ||
+      ev.type === 'assimilation' ||
+      ev.type === 'dismantle' ||
+      ev.type === 'dormancy' ||
+      ev.type === 'awakening'
+    );
+    const rawGainScale = (!isGlobal && opts && typeof opts === 'object' && Number.isFinite(opts.gainScale))
+      ? _audClamp(opts.gainScale, 0, 1, 1)
+      : 1.0;
+    if (!isGlobal && rawGainScale <= 0.01) return false;
+
     const evIntensity = _audClamp(ev.intensity, 0.15, 1.0, 0.6);
     const metaObj = (ev.meta && typeof ev.meta === 'object' && !Array.isArray(ev.meta)) ? ev.meta : null;
 
@@ -2420,57 +2549,63 @@ export class NMBAudio {
       0
     );
 
-    switch (ev.type) {
-      case 'rep_start':
-        return this.playReplicationStart(z, pan);
-      case 'rep_complete':
-        return this.playReplicationComplete(evOutcome, evTier1to5, z, pan);
-      case 'insight':
-        return this.playInsightChime(z, pan);
-      case 'revelation':
-        return this.playRevelation();
-      case 'apex':
-        return this.playApexEmergence();
-      case 'aberration':
-        return this.playAberrationFracture(z, pan);
-      case 'harvest':
-        return this.playHarvestTick(evTier0to4, z, pan);
-      case 'melee_clash':
-        return this.playMeleeClash(evIntensity, z, pan);
-      case 'ranged_shot':
-        return this.playRangedShot(evIntensity, z, pan);
-      case 'build_cache':
-        return this.playStructureBuilt('cache', z, pan);
-      case 'build_relay':
-        return this.playStructureBuilt('relay', z, pan);
-      case 'solar_storm':
-        return this.playSolarStormSwell();
-      case 'tectonic_quake':
-        return this.playTectonicQuake();
-      case 'rival_collapse': {
-        const stage = (typeof ev.kind === 'string' && ev.kind)
-          ? ev.kind
-          : ((typeof ev.stage === 'string' && ev.stage)
-            ? ev.stage
-            : ((metaObj && typeof metaObj.kind === 'string' && metaObj.kind)
-              ? metaObj.kind
-              : ((metaObj && typeof metaObj.stage === 'string' && metaObj.stage)
-                ? metaObj.stage
-                : ((typeof ev.meta === 'string' && ev.meta) ? ev.meta : 'prompt'))));
-        return this.playRivalCollapse(stage);
+    const prevScale = this._eventGainScale;
+    this._eventGainScale = isGlobal ? 1.0 : rawGainScale;
+    try {
+      switch (ev.type) {
+        case 'rep_start':
+          return this.playReplicationStart(z, pan);
+        case 'rep_complete':
+          return this.playReplicationComplete(evOutcome, evTier1to5, z, pan);
+        case 'insight':
+          return this.playInsightChime(z, pan);
+        case 'revelation':
+          return this.playRevelation();
+        case 'apex':
+          return this.playApexEmergence();
+        case 'aberration':
+          return this.playAberrationFracture(z, pan);
+        case 'harvest':
+          return this.playHarvestTick(evTier0to4, z, pan);
+        case 'melee_clash':
+          return this.playMeleeClash(evIntensity, z, pan);
+        case 'ranged_shot':
+          return this.playRangedShot(evIntensity, z, pan);
+        case 'build_cache':
+          return this.playStructureBuilt('cache', z, pan);
+        case 'build_relay':
+          return this.playStructureBuilt('relay', z, pan);
+        case 'solar_storm':
+          return this.playSolarStormSwell();
+        case 'tectonic_quake':
+          return this.playTectonicQuake();
+        case 'rival_collapse': {
+          const stage = (typeof ev.kind === 'string' && ev.kind)
+            ? ev.kind
+            : ((typeof ev.stage === 'string' && ev.stage)
+              ? ev.stage
+              : ((metaObj && typeof metaObj.kind === 'string' && metaObj.kind)
+                ? metaObj.kind
+                : ((metaObj && typeof metaObj.stage === 'string' && metaObj.stage)
+                  ? metaObj.stage
+                  : ((typeof ev.meta === 'string' && ev.meta) ? ev.meta : 'prompt'))));
+          return this.playRivalCollapse(stage);
+        }
+        case 'assimilation':
+          return this.playRivalCollapse('assimilate');
+        case 'dismantle':
+          return this.playRivalCollapse('dismantle');
+        case 'salvage':
+          return this.playSalvageChime(evIntensity, z, pan);
+        case 'dormancy':
+          return this.playDormancyChime();
+        case 'awakening':
+          return this.playAwakeningChime();
+        default:
+          return false;
       }
-      case 'assimilation':
-        return this.playRivalCollapse('assimilate');
-      case 'dismantle':
-        return this.playRivalCollapse('dismantle');
-      case 'salvage':
-        return this.playSalvageChime(evIntensity, z, pan);
-      case 'dormancy':
-        return this.playDormancyChime();
-      case 'awakening':
-        return this.playAwakeningChime();
-      default:
-        return false;
+    } finally {
+      this._eventGainScale = prevScale;
     }
   }
 
@@ -3384,6 +3519,50 @@ export class NMBAudio {
         dur: 1.75,
         wet: 0.45,
         pan: 0.15
+      });
+    }
+    return ok;
+  }
+
+  playRecessionSwell() {
+    const granted = this._tryAllocVoices('recession_swell', 6.000, 2, 2, 2);
+    if (!granted) return false;
+    const ok = this._spawnSfxTone({
+      cat: 'recession_swell',
+      priority: 2,
+      type: 'sine',
+      freq: 82.41,
+      endFreq: 61.74,
+      freqDur: 1.50,
+      filterType: 'lowpass',
+      filterFreq: 320,
+      filterEndFreq: 130,
+      filterSweepDur: 1.65,
+      gain: 0.115,
+      offset: 0,
+      attack: 0.48,
+      dur: 1.75,
+      wet: 0.46,
+      pan: -0.12
+    });
+    if (granted >= 2) {
+      this._spawnSfxTone({
+        cat: 'recession_swell',
+        priority: 2,
+        type: 'triangle',
+        freq: 164.81,
+        endFreq: 123.47,
+        freqDur: 1.45,
+        filterType: 'lowpass',
+        filterFreq: 420,
+        filterEndFreq: 160,
+        filterSweepDur: 1.60,
+        gain: 0.068,
+        offset: 0.08,
+        attack: 0.42,
+        dur: 1.68,
+        wet: 0.48,
+        pan: 0.12
       });
     }
     return ok;

@@ -390,99 +390,73 @@ function _rendCreateMeshBuilder() {
   };
 }
 
-// Mesh 0: Collector — Tapered D1 Obsidian Monolith + Metallic Bevel + Glowing Diamond Core + Harvester Nose
+// Shared Tapered-Square Monolith Body (R4 / D6): clean restrained obsidian frustum, slightly narrower/sharper toward prow (+Y), zero protruding limbs.
+function _rendPushMonolithBody(b, sx = 1.0, sy = 1.0, hTop = 0.52) {
+  const base = [[0.56 * sx, -0.46 * sy], [0.38 * sx, 0.62 * sy], [-0.38 * sx, 0.62 * sy], [-0.56 * sx, -0.46 * sy]];
+  const mid  = b.scaleRing(base, 0.88);
+  const top  = b.scaleRing(base, 0.74);
+  b.pushFrustum(base, mid, 0.0, hTop * 0.78, 0, -1, 0);
+  b.pushFrustum(mid, top, hTop * 0.78, hTop, 1, 0, -1);
+  return hTop + 0.012;
+}
+
+// Mesh 0: Collector — Tapered-Square Monolith + Flush Diamond Inlay
 function _rendBuildCollectorMesh() {
   const b = _rendCreateMeshBuilder();
-  const base = [[0.64, 0.04], [0, 0.80], [-0.64, 0.04], [0, -0.64]];
-  const mid  = [[0.54, 0.04], [0, 0.68], [-0.54, 0.04], [0, -0.54]];
-  const top  = [[0.42, 0.04], [0, 0.54], [-0.42, 0.04], [0, -0.42]];
-  b.pushFrustum(base, mid, 0.0, 0.44, 0, -1, 0);
-  b.pushFrustum(mid, top, 0.44, 0.55, 1, 0, -1);
-  // Raised glowing diamond neural core pyramid
-  b.pushPyramid([[0.24, 0.05], [0, 0.34], [-0.24, 0.05], [0, -0.22]], 0.55, [0, 0.06, 0.68], 2);
-  // Forward metallic harvester nose wedge
-  const nL = [-0.18, 0.62, 0.06], nR = [0.18, 0.62, 0.06], nT = [0, 0.66, 0.28], nTip = [0, 0.92, 0.14];
-  const ncx = 0, ncy = 0.70, ncz = 0.14;
-  b.pushTri(nL[0], nL[1], nL[2], nR[0], nR[1], nR[2], nTip[0], nTip[1], nTip[2], 1, ncx, ncy, ncz, false);
-  b.pushTri(nL[0], nL[1], nL[2], nTip[0], nTip[1], nTip[2], nT[0], nT[1], nT[2], 1, ncx, ncy, ncz, false);
-  b.pushTri(nR[0], nR[1], nR[2], nT[0], nT[1], nT[2], nTip[0], nTip[1], nTip[2], 1, ncx, ncy, ncz, false);
+  const z = _rendPushMonolithBody(b, 1.0, 1.0, 0.50);
+  b.pushQuad([0.0, 0.28, z], [-0.22, 0.04, z], [0.0, -0.20, z], [0.22, 0.04, z], 2, 0, 0, 1, true);
   return b.build();
 }
 
-// Mesh 1: Explorer & Sky-Scout — Sleek Needle Fuselage + Swept 3D Delta Wings + Luminous Forward Sensor Keel
+// Mesh 1: Explorer & Sky-Scout — Tapered-Square Monolith + Flush Forward Sensor Keel Line
 function _rendBuildExplorerMesh() {
   const b = _rendCreateMeshBuilder();
-  const base = [[0.34, 0.10], [0, 1.04], [-0.34, 0.10], [0, -0.62]];
-  const top  = b.scaleRing(base, 0.68);
-  b.pushFrustum(base, top, 0.0, 0.38, 0, 0, 0);
-  // Left & Right swept 3D metallic delta wings (closed 6-tri wedges)
-  for (const s of [1, -1]) {
-    const rFT = [s * 0.24,  0.26, 0.22];
-    const rAT = [s * 0.22, -0.44, 0.26];
-    const rFB = [s * 0.26,  0.24, 0.06];
-    const rAB = [s * 0.24, -0.42, 0.06];
-    const tip = [s * 0.96, -0.42, 0.11];
-    const cx = s * 0.42, cy = -0.18, cz = 0.14;
-    b.pushTri(rFT[0], rFT[1], rFT[2], rAT[0], rAT[1], rAT[2], tip[0], tip[1], tip[2], 1, cx, cy, cz, false);
-    b.pushTri(rFB[0], rFB[1], rFB[2], tip[0], tip[1], tip[2], rAB[0], rAB[1], rAB[2], 0, cx, cy, cz, false);
-    b.pushTri(rFT[0], rFT[1], rFT[2], tip[0], tip[1], tip[2], rFB[0], rFB[1], rFB[2], 1, cx, cy, cz, false);
-    b.pushTri(rAT[0], rAT[1], rAT[2], rAB[0], rAB[1], rAB[2], tip[0], tip[1], tip[2], 1, cx, cy, cz, false);
-    b.pushQuad(rFT, rFB, rAB, rAT, 0, cx, cy, cz, false);
-  }
-  // Forward glowing dorsal sensor keel
-  b.pushPyramid([[0.10, 0.18], [0, 0.84], [-0.10, 0.18], [0, -0.20]], 0.38, [0, 0.30, 0.58], 2);
+  const z = _rendPushMonolithBody(b, 0.90, 1.08, 0.44);
+  b.pushQuad([0.052, -0.24, z], [0.036, 0.34, z], [-0.036, 0.34, z], [-0.052, -0.24, z], 2, 0, 0, 1, true);
+  b.pushTri(-0.08, 0.26, z, 0.08, 0.26, z, 0.0, 0.42, z, 2, 0, 0, 1, true);
   return b.build();
 }
 
-// Mesh 2: Logistic & Architect — Chamfered Hexagonal Hull + Twin Raised 3D Glowing Containment/Drafting Bars
+// Mesh 2: Logistic & Architect — Tapered-Square Monolith + Twin Flush Containment/Drafting Bars
 function _rendBuildLogisticMesh() {
   const b = _rendCreateMeshBuilder();
-  const base = [[0.66, 0.30], [0.34, 0.72], [-0.34, 0.72], [-0.66, 0.30], [-0.66, -0.48], [0.66, -0.48]];
-  const top  = b.scaleRing(base, 0.84);
-  b.pushFrustum(base, top, 0.0, 0.46, 0, 1, 0);
-  // Twin raised 3D peaked glowing containment bars on deck
-  b.pushRidgeBar(-0.36, 0.36,  0.10,  0.28, 0.46, 0.62, 2);
-  b.pushRidgeBar(-0.36, 0.36, -0.26, -0.08, 0.46, 0.62, 2);
+  const z = _rendPushMonolithBody(b, 1.04, 0.98, 0.50);
+  b.pushQuad([-0.24, 0.08, z], [0.24, 0.08, z], [0.22, 0.21, z], [-0.22, 0.21, z], 2, 0, 0, 1, true);
+  b.pushQuad([-0.26, -0.20, z], [0.26, -0.20, z], [0.25, -0.07, z], [-0.25, -0.07, z], 2, 0, 0, 1, true);
   return b.build();
 }
 
-// Mesh 3: Soldier — Armored Shield-Wedge Prow + Flanked Metallic Pauldrons + Forward Combat Chevron
+// Mesh 3: Soldier — Tapered-Square Monolith + Flush Forward Combat Chevron
 function _rendBuildSoldierMesh() {
   const b = _rendCreateMeshBuilder();
-  const base = [[0.44, 0.28], [0, 0.98], [-0.44, 0.28], [-0.38, -0.60], [0.38, -0.60]];
-  const top  = b.scaleRing(base, 0.80);
-  b.pushFrustum(base, top, 0.0, 0.52, 0, 0, 0);
-  // Left & Right heavy metallic pauldron armor wedges
-  for (const s of [1, -1]) {
-    const pBot = [[s * 0.38, -0.34], [s * 0.76, -0.22], [s * 0.72, 0.30], [s * 0.38, 0.36]];
-    const pTop = [[s * 0.40, -0.26], [s * 0.64, -0.16], [s * 0.60, 0.22], [s * 0.40, 0.28]];
-    if (s < 0) { pBot.reverse(); pTop.reverse(); }
-    b.pushFrustum(pBot, pTop, 0.08, 0.62, 1, 1, 0);
-  }
-  // Forward luminous melee chevron ridge (twin angled blades meeting at prow)
-  const apex = [0, 0.82, 0.68];
-  const nose = [0, 0.84, 0.52];
-  const ctr  = [0, 0.42, 0.52];
-  const midC = [0, 0.56, 0.58];
-  for (const s of [1, -1]) {
-    const wingOut = [s * 0.28, 0.14, 0.52];
-    const wingIn  = [s * 0.18, 0.12, 0.52];
-    const wingTop = [s * 0.22, 0.20, 0.63];
-    const cx = s * 0.12, cy = 0.44, cz = 0.55;
-    b.pushQuad(nose, wingOut, wingTop, apex, 2, cx, cy, cz, false);
-    b.pushQuad(ctr, wingIn, wingTop, apex, 2, cx, cy, cz, false);
-    b.pushTri(wingOut[0], wingOut[1], wingOut[2], wingIn[0], wingIn[1], wingIn[2], wingTop[0], wingTop[1], wingTop[2], 2, cx, cy, cz, false);
-  }
-  b.pushTri(nose[0], nose[1], nose[2], apex[0], apex[1], apex[2], midC[0], midC[1], midC[2], 2, 0, 0.65, 0.54, false);
+  const z = _rendPushMonolithBody(b, 1.04, 1.04, 0.54);
+  // Crisp forward chevron (two flush angled bars meeting at prow)
+  b.pushQuad([0.0, 0.36, z], [0.0, 0.20, z], [0.26, -0.10, z], [0.30, 0.02, z], 2, 0, 0, 1, true);
+  b.pushQuad([0.0, 0.36, z], [-0.30, 0.02, z], [-0.26, -0.10, z], [0.0, 0.20, z], 2, 0, 0, 1, true);
   return b.build();
 }
 
-// Mesh 4: Director — Double-Nested Stepped Hexagonal Command Monolith + Tall Glowing Neural Crown
+// Mesh 4: Director — Tapered-Square Command Monolith + Flush Hexagonal Crown Inlay
 function _rendBuildDirectorMesh() {
   const b = _rendCreateMeshBuilder();
-  b.pushFrustum(b.regRing(6, 0.74), b.regRing(6, 0.62), 0.0, 0.34, 0, 0, -1);
-  b.pushFrustum(b.regRing(6, 0.54), b.regRing(6, 0.42), 0.34, 0.60, 1, -1, -1);
-  b.pushPyramid(b.regRing(6, 0.36), 0.60, [0, 0, 1.10], 2);
+  const z = _rendPushMonolithBody(b, 1.08, 1.06, 0.60);
+  const outer = b.regRing(6, 0.28, Math.PI / 6);
+  const inner = b.regRing(6, 0.19, Math.PI / 6);
+  for (let i = 0; i < 6; i++) {
+    const j = (i + 1) % 6;
+    b.pushQuad(
+      [inner[i][0], inner[i][1] + 0.04, z],
+      [outer[i][0], outer[i][1] + 0.04, z],
+      [outer[j][0], outer[j][1] + 0.04, z],
+      [inner[j][0], inner[j][1] + 0.04, z],
+      2, 0, 0, 1, true
+    );
+  }
+  const pip = b.regRing(6, 0.075, Math.PI / 6);
+  for (let i = 0; i < 6; i++) {
+    const j = (i + 1) % 6;
+    b.pushTri(0, 0.04, z, pip[i][0], pip[i][1] + 0.04, z, pip[j][0], pip[j][1] + 0.04, z, 2, 0, 0, 1, true);
+  }
   return b.build();
 }
 
@@ -523,11 +497,11 @@ function _rendBuildCoreMesh() {
   return b.build();
 }
 
-// Mesh 6: Counter-Rotating 3D Gyroscope Containment Ring & Elite Floating Halo (18-segment sleek beveled astrolabe band)
+// Mesh 6: Counter-Rotating 3D Gyroscope Containment Ring & Elite Floating Halo (narrow hairline band: obsidian outer, emissive inner rail — M7)
 function _rendBuildRingMesh() {
   const b = _rendCreateMeshBuilder();
-  const segs = 18;
-  const rInner = 0.925, rOuter = 1.020, rMid = 0.972, halfH = 0.044;
+  const segs = 32;
+  const rInner = 0.985, rOuter = 1.000, rMid = 0.9925, halfH = 0.012;
   for (let k = 0; k < segs; k++) {
     const a0 = (k / segs) * REND_TWO_PI;
     const a1 = ((k + 1) / segs) * REND_TWO_PI;
@@ -541,10 +515,10 @@ function _rendBuildRingMesh() {
     const i0 = [c0 * rInner, s0 * rInner, 0.0], i1 = [c1 * rInner, s1 * rInner, 0.0];
     const b0 = [c0 * rMid,   s0 * rMid, -halfH], b1 = [c1 * rMid,   s1 * rMid, -halfH];
 
-    // Outer metallic bevel faces
-    b.pushQuad(o0, o1, t1, t0, 1, rx, ry, rz, false);
-    b.pushQuad(b0, b1, o1, o0, 1, rx, ry, rz, false);
-    // Inner glowing rail faces
+    // Outer obsidian faces (mat 0)
+    b.pushQuad(o0, o1, t1, t0, 0, rx, ry, rz, false);
+    b.pushQuad(b0, b1, o1, o0, 0, rx, ry, rz, false);
+    // Inner emissive hairline rail faces (mat 2)
     b.pushQuad(t0, t1, i1, i0, 2, rx, ry, rz, false);
     b.pushQuad(i0, i1, b1, b0, 2, rx, ry, rz, false);
   }
@@ -760,7 +734,7 @@ void main() {
   gl_Position = uViewProj * vec4(aPos, 1.0);
 }`;
 
-// Rich Planetary Geography + True 3-State RG8 Fog of War + Territory Lens + R19 Tectonic Quake Fissures
+// Rich Planetary Geography Unified on Sim Height Grid (uGeoTex) + True 3-State RG8 Fog + Territory Lens + Recession Terminator + Quake Fissures
 const PLANET_FS = `#version 300 es
 precision highp float;
 in vec3 vPos;
@@ -769,11 +743,13 @@ in vec3 vColor;
 uniform vec3 uSunDir;
 uniform vec3 uCamPos;
 uniform sampler2D uFogTex;
+uniform sampler2D uGeoTex;
 uniform float uStormGlow;
 uniform float uLensTerritory;
 uniform float uSeedPhase;
 uniform float uCamAlt;
 uniform float uTime;
+uniform float uRecession;
 uniform vec4 uQuakeInfo;
 out vec4 fragColor;
 
@@ -808,28 +784,22 @@ float ridged2(vec3 p) {
   return n1 * n1 * 0.62 + n2 * n2 * 0.38;
 }
 
-float fastCrater(vec3 p) {
-  float n = noise3(p);
-  float bowl = smoothstep(0.30, 0.08, n) * -0.44;
-  float rim = exp(-pow((n - 0.32) * 14.0, 2.0)) * 0.24;
-  return bowl + rim;
+float sampleMicroRelief(vec3 P, float detailWeight) {
+  vec3 sP = P + vec3(uSeedPhase * 0.13, -uSeedPhase * 0.09, uSeedPhase * 0.17);
+  float meso = ridged2(sP * 28.0) * 0.16;
+  if (detailWeight > 0.02) {
+    float grain = (noise3(sP * 190.0) - 0.5) * 0.14 + (ridged2(sP * 115.0) - 0.5) * 0.15;
+    meso += grain * detailWeight;
+  }
+  return meso;
 }
 
-float sampleGeography(vec3 P, float detailWeight, out float riverMask) {
-  vec3 sP = P + vec3(uSeedPhase * 0.13, -uSeedPhase * 0.09, uSeedPhase * 0.17);
-  float cont = noise3(sP * 4.2) * 0.65 + noise3(sP * 8.6) * 0.35 - 0.48;
-  float mtnChain = pow(ridged2(sP * 9.5), 1.65) * 0.68;
-  float mesoRidge = ridged2(sP * 32.0) * 0.22;
-  float rWave = abs(noise3(sP * 18.0 + vec3(3.1, -2.4, 5.7)) - 0.5);
-  riverMask = 1.0 - smoothstep(0.012, 0.052, rWave);
-  float macroCrat = fastCrater(sP * 15.0) * 0.28;
-  float h = cont + mtnChain * smoothstep(-0.12, 0.22, cont) + mesoRidge + macroCrat - riverMask * 0.14;
-  if (detailWeight > 0.02) {
-    float microCrat = fastCrater(sP * 82.0) * 0.20;
-    float rockGrain = (noise3(sP * 220.0) - 0.5) * 0.14 + (ridged2(sP * 130.0) - 0.5) * 0.16;
-    h += (microCrat + rockGrain) * detailWeight;
-  }
-  return h;
+vec2 dirToSimUV(vec3 dir) {
+  float lon = atan(dir.x, dir.z);
+  float lat = asin(clamp(dir.y, -1.0, 1.0));
+  float wx = lon / 3.14159265;
+  float wy = lat / 1.626245;
+  return vec2((wx + 1.0) * 0.5, clamp((wy + 0.85) / 1.70, 0.0, 1.0));
 }
 
 void main() {
@@ -838,29 +808,31 @@ void main() {
   vec3 V = normalize(uCamPos - vPos);
   vec3 L = normalize(uSunDir);
 
-  vec3 refUp = abs(P.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
-  vec3 T = normalize(cross(refUp, P));
-  vec3 B = cross(P, T);
-  float detailWeight = 1.0 - smoothstep(0.06, 0.65, uCamAlt);
-  float eps = clamp(uCamAlt * 0.0085, 0.00022, 0.0055);
-  float river0 = 0.0, riverTmp = 0.0;
-  float h0 = sampleGeography(P, detailWeight, river0);
-  float hx = sampleGeography(normalize(P + T * eps), detailWeight, riverTmp);
-  float hy = sampleGeography(normalize(P + B * eps), detailWeight, riverTmp);
-
-  float isWater = 1.0 - smoothstep(-0.08, -0.02, h0);
-  float shore = smoothstep(-0.10, -0.02, h0) * (1.0 - smoothstep(-0.02, 0.07, h0));
-  float bumpStrength = mix(0.0068, 0.0018, detailWeight) * (1.0 - isWater * 0.88);
-  float gradT = ((hx - h0) / eps) * bumpStrength;
-  float gradB = ((hy - h0) / eps) * bumpStrength;
-  N = normalize(N - T * gradT - B * gradB);
-
-  // Spherical UV for 3-State Fog of War (R = explored memory, G = liveVision 0..1)
+  // Authoritative Sim Height Grid lookup (M8: exact 1:1 match with sim passability & 3D vertex mesh!)
   float lon = atan(P.x, P.z);
   float lat = asin(clamp(P.y, -1.0, 1.0));
   float wx = lon / 3.14159265;
   float wy = lat / 1.626245;
   vec2 rawUV = vec2((wx + 1.0) * 0.5, clamp((wy + 0.85) / 1.70, 0.0, 1.0));
+
+  float hGrid = texture(uGeoTex, rawUV).r * 1.50 - 0.50;
+  vec3 refUp = abs(P.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+  vec3 T = normalize(cross(refUp, P));
+  vec3 B = cross(P, T);
+  float detailWeight = 1.0 - smoothstep(0.06, 0.65, uCamAlt);
+  float eps = clamp(uCamAlt * 0.0085, 0.00030, 0.0065);
+  float h0 = hGrid + sampleMicroRelief(P, detailWeight) * 0.18;
+  float hx = (texture(uGeoTex, dirToSimUV(normalize(P + T * eps))).r * 1.50 - 0.50) + sampleMicroRelief(normalize(P + T * eps), detailWeight) * 0.18;
+  float hy = (texture(uGeoTex, dirToSimUV(normalize(P + B * eps))).r * 1.50 - 0.50) + sampleMicroRelief(normalize(P + B * eps), detailWeight) * 0.18;
+
+  // Water (< -0.05) and Alpine Walls (> 0.48) derived strictly from uGeoTex (M8)
+  float isWater = 1.0 - smoothstep(-0.068, -0.038, hGrid);
+  float shore = smoothstep(-0.082, -0.046, hGrid) * (1.0 - smoothstep(-0.046, 0.025, hGrid));
+  float alpineWall = smoothstep(0.455, 0.505, hGrid) * (1.0 - isWater);
+  float bumpStrength = mix(0.0062, 0.0016, detailWeight) * (1.0 - isWater * 0.90);
+  float gradT = ((hx - h0) / eps) * bumpStrength;
+  float gradB = ((hy - h0) / eps) * bumpStrength;
+  N = normalize(N - T * gradT - B * gradB);
 
   vec2 fogRG = texture(uFogTex, rawUV).rg;
   float fogExplored = fogRG.r;
@@ -883,45 +855,45 @@ void main() {
   float hexEdge = 0.5 - max(dot(ag, normalize(vec2(1.0, 1.7320508))), ag.x);
   float edgeLine = 1.0 - smoothstep(0.010, 0.042, hexEdge);
 
-  vec3 deepWater = vec3(0.022, 0.068, 0.118);
+  vec3 deepWater = vec3(0.020, 0.064, 0.114);
   vec3 shoreSilt = vec3(0.072, 0.118, 0.152);
-  vec3 plainCol  = vec3(0.055, 0.084, 0.128);
-  vec3 highland  = vec3(0.105, 0.145, 0.198);
-  vec3 alpineCol = vec3(0.205, 0.258, 0.320);
-  vec3 dryRiver  = vec3(0.040, 0.075, 0.112);
+  vec3 plainCol  = vec3(0.054, 0.082, 0.124);
+  vec3 highland  = vec3(0.105, 0.144, 0.194);
+  vec3 alpineCol = vec3(0.210, 0.262, 0.322);
 
-  vec3 landCol = mix(plainCol, highland, smoothstep(0.05, 0.42, h0));
-  landCol = mix(landCol, alpineCol, smoothstep(0.42, 0.88, h0));
-  landCol = mix(landCol, dryRiver, river0 * 0.65 * (1.0 - isWater));
+  vec3 landCol = mix(plainCol, highland, smoothstep(0.04, 0.36, hGrid));
+  landCol = mix(landCol, alpineCol, smoothstep(0.38, 0.66, hGrid));
   landCol = mix(landCol, shoreSilt, shore * 0.55);
   vec3 baseCol = mix(landCol, deepWater, isWater);
 
   float contourFreq = mix(8.0, 18.0, detailWeight);
-  float cFrac = abs(fract(h0 * contourFreq) - 0.5);
+  float cFrac = abs(fract(hGrid * contourFreq) - 0.5);
   float contourLine = (1.0 - smoothstep(0.0, 0.040, cFrac)) * 0.08 * revealed * (1.0 - isWater) * (0.35 + 0.65 * detailWeight);
 
+  // m7: Recession terminator dims diffuse illumination (1 - 0.45 * uRecession) and warms twilight band
   float ndotl = dot(N, L);
   float day = smoothstep(-0.22, 0.38, ndotl);
-  float diff = max(0.0, ndotl) * 0.96 + 0.24;
+  float recDim = 1.0 - 0.45 * clamp(uRecession, 0.0, 1.0);
+  float diff = (max(0.0, ndotl) * 0.96 + 0.24) * recDim;
   vec3 H = normalize(L + V);
   float specPow = mix(24.0, 72.0, isWater);
-  float specInt = mix(0.20, 0.58, isWater);
+  float specInt = mix(0.20, 0.58, isWater) * recDim;
   float spec = pow(max(0.0, dot(N, H)), specPow) * specInt * day;
 
   vec3 litCol = baseCol * (0.28 + diff * 0.92) + mix(vec3(0.36, 0.58, 0.80), vec3(0.55, 0.84, 0.98), isWater) * spec;
   litCol += vec3(0.28, 0.54, 0.74) * contourLine;
-  float twi = exp(-pow((ndotl + 0.04) * 5.0, 2.0)) * 0.12;
-  litCol += vec3(0.14, 0.42, 0.78) * twi;
+  float twi = exp(-pow((ndotl + 0.04) * 5.0, 2.0)) * (0.12 + 0.14 * uRecession);
+  vec3 twiCol = mix(vec3(0.14, 0.42, 0.78), vec3(0.84, 0.48, 0.22), uRecession * 0.78);
+  litCol += twiCol * twi;
 
-  // Territory Lens terrain highlights: geodesic sector grid + impassable alpine & coastline choke cues
-  if (uLensTerritory > 0.5 && revealed > 0.05) {
+  // Territory Lens terrain highlights: geodesic sector grid + impassable alpine walls & coastline choke cues (1:1 with sim!)
+  if (uLensTerritory > 0.01 && revealed > 0.05) {
     float gLon = 1.0 - smoothstep(0.0, 0.030, abs(fract(wx * 9.0) - 0.5));
     float gLat = 1.0 - smoothstep(0.0, 0.030, abs(fract(wy * 7.5) - 0.5));
     float sectorGrid = clamp(gLon + gLat, 0.0, 1.0);
-    float alpineWall = smoothstep(0.45, 0.56, h0) * (1.0 - isWater);
-    litCol += vec3(0.24, 0.68, 0.88) * sectorGrid * 0.14 * revealed;
-    litCol += vec3(0.84, 0.54, 0.26) * alpineWall * 0.20 * revealed;
-    litCol += vec3(0.22, 0.78, 0.82) * shore * 0.16 * revealed;
+    litCol += vec3(0.24, 0.68, 0.88) * sectorGrid * 0.14 * revealed * uLensTerritory;
+    litCol += vec3(0.84, 0.54, 0.26) * alpineWall * 0.24 * revealed * uLensTerritory;
+    litCol += vec3(0.22, 0.78, 0.82) * shore * 0.16 * revealed * uLensTerritory;
   }
 
   // (a) Unexplored Abyss: deep quiet obsidian shroud (~3.5%)
@@ -964,8 +936,10 @@ void main() {
     }
   }
 
+  // Smooth limb edge fresnel warmed during Recession twilight (m7)
   float fres = pow(1.0 - max(0.0, dot(P, V)), 3.4);
   vec3 limbCol = mix(vec3(0.20, 0.66, 0.96), vec3(0.42, 0.78, 0.92), uStormGlow * 0.40);
+  limbCol = mix(limbCol, vec3(0.90, 0.54, 0.24), clamp(uRecession, 0.0, 1.0) * 0.65);
   finalCol += limbCol * fres * 0.44 * mix(0.22, mix(0.55, 1.0, liveMask), revealed);
 
   fragColor = vec4(finalCol, 1.0);
@@ -987,13 +961,20 @@ precision highp float;
 in vec3 vPos;
 uniform vec3 uCamPos;
 uniform float uStormGlow;
+uniform float uRecession;
+uniform float uInvalidFlash;
 out vec4 fragColor;
 void main() {
   vec3 N = normalize(vPos);
   vec3 V = normalize(uCamPos - vPos);
-  float fres = pow(clamp(1.0 - abs(dot(N, V)), 0.0, 1.0), 3.6);
+  float ndv = abs(dot(N, V));
+  float fres = pow(clamp(1.0 - ndv, 0.0, 1.0), 3.6);
+  float edgeSmooth = smoothstep(0.0, 0.12, ndv);
   vec3 col = mix(vec3(0.22, 0.68, 0.96), vec3(0.45, 0.74, 0.95), uStormGlow * 0.35);
-  fragColor = vec4(col * fres * 0.72, fres * 0.62);
+  col = mix(col, vec3(0.92, 0.54, 0.24), clamp(uRecession, 0.0, 1.0) * 0.62);
+  col = mix(col, vec3(0.96, 0.40, 0.46), clamp(uInvalidFlash, 0.0, 1.0) * 0.78);
+  float boost = 1.0 + clamp(uInvalidFlash, 0.0, 1.0) * 0.65;
+  fragColor = vec4(col * fres * 0.72 * boost * edgeSmooth, fres * 0.62 * boost * edgeSmooth);
 }`;
 
 const STAR_VS = `#version 300 es
@@ -1005,7 +986,9 @@ uniform mat4 uViewProj;
 uniform float uTime;
 out float vAlpha;
 void main() {
-  gl_Position = uViewProj * vec4(aPos, 1.0);
+  vec4 clip = uViewProj * vec4(aPos, 1.0);
+  clip.z = clip.w * 0.9999;
+  gl_Position = clip;
   gl_PointSize = aSize;
   vAlpha = aBright * (0.72 + 0.28 * sin(uTime * 1.4 + aPos.x * 3.1 + aPos.y * 5.7));
 }`;
@@ -1174,21 +1157,23 @@ void main() {
   vec3 col;
 
   if (mt == 0) {
-    vec3 skyTint = mix(vec3(0.03, 0.055, 0.095), vec3(0.11, 0.17, 0.25), skyFill);
-    float spec = pow(max(0.0, dot(N, H)), 38.0) * (0.42 + vTier * 0.24) * smoothstep(-0.18, 0.25, ndotl);
-    vec3 rimCol = mix(vec3(0.42, 0.68, 0.90), vAccent, 0.34 + vTier * 0.42);
-    col = (vHull * (0.36 + sunDiff * 0.96 + bounce) + skyTint * 0.34) * baseAO;
-    col += vec3(0.76, 0.88, 0.98) * spec + rimCol * fres * (0.28 + vTier * 0.26);
+    // M7 / 90-10 restraint: deep matte obsidian hull, rim accent capped at 0.15
+    vec3 skyTint = mix(vec3(0.025, 0.045, 0.078), vec3(0.085, 0.130, 0.190), skyFill);
+    float spec = pow(max(0.0, dot(N, H)), 42.0) * (0.34 + vTier * 0.16) * smoothstep(-0.18, 0.25, ndotl);
+    vec3 rimCol = mix(vec3(0.36, 0.54, 0.72), vAccent, 0.15);
+    col = (vHull * (0.36 + sunDiff * 0.94 + bounce) + skyTint * 0.30) * baseAO;
+    col += vec3(0.72, 0.84, 0.94) * spec + rimCol * fres * (0.18 + vTier * 0.12);
   } else if (mt == 1) {
-    vec3 metal = mix(vHull * 1.95 + vec3(0.14, 0.18, 0.24), vAccent, 0.20 + vTier * 0.36);
-    float spec = pow(max(0.0, dot(N, H)), 64.0) * (0.70 + vTier * 0.26) * smoothstep(-0.20, 0.25, ndotl);
-    vec3 rimCol = mix(vec3(0.72, 0.86, 0.98), vAccent, 0.50);
-    col = (metal * (0.42 + sunDiff * 1.05 + bounce * 1.2)) * baseAO;
-    col += vec3(0.92, 0.96, 1.0) * spec + rimCol * fres * (0.42 + vTier * 0.28);
+    // M7 / 90-10 restraint: brushed dark gunmetal bevel, accent mix capped at 0.06 + vTier * 0.06
+    vec3 metal = mix(vHull * 1.55 + vec3(0.11, 0.14, 0.19), vAccent, 0.06 + vTier * 0.06);
+    float spec = pow(max(0.0, dot(N, H)), 64.0) * (0.58 + vTier * 0.20) * smoothstep(-0.20, 0.25, ndotl);
+    vec3 rimCol = mix(vec3(0.64, 0.78, 0.90), vAccent, 0.15);
+    col = (metal * (0.40 + sunDiff * 1.02 + bounce * 1.1)) * baseAO;
+    col += vec3(0.88, 0.94, 0.99) * spec + rimCol * fres * (0.24 + vTier * 0.14);
   } else if (mt == 2) {
     float pulse = 0.92 + 0.12 * sin(uTime * 3.0 + vPhase);
-    float boost = 1.15 + vTier * 0.22 + max(0.0, vState) * 0.42;
-    float viewShade = 0.80 + 0.20 * max(0.0, dot(N, V));
+    float boost = 1.08 + vTier * 0.20 + max(0.0, vState) * 0.52;
+    float viewShade = 0.82 + 0.18 * max(0.0, dot(N, V));
     col = vAccent * boost * pulse * viewShade;
   } else if (mt == 3) {
     float facetLit = 0.42 + sunDiff * 0.92 + skyFill * 0.26 + bounce * 0.5;
@@ -1335,8 +1320,8 @@ export class NMBRenderer {
     this.dpr = 1;
 
     // Massive planetary camera: 135x continuous zoom (0.022 surface basin -> 2.97 full planet orbit)
-    this.zoom = 0.04;
-    this.targetZoom = 0.04;
+    this.zoom = 0.10;
+    this.targetZoom = 0.10;
     this._coreX = -0.32;
     this._coreY = 0.08;
     this.camLon = this._coreX * Math.PI;
@@ -1352,6 +1337,10 @@ export class NMBRenderer {
     this.lensAttention = false;
     this.lensResources = false;
     this.lensTerritory = false;
+    this._lensTerritoryFade = 0.0;
+    this._lensAttentionFade = 0.0;
+    this._lensResourcesFade = 0.0;
+    this._invalidFlash = 0.0;
     this.hoverWorld = null;
     this.hoveredProbeIdx = -1;
     this.followedProbeIdx = -1;
@@ -1377,6 +1366,8 @@ export class NMBRenderer {
     this._camBasis = { right: [1, 0, 0], back: [0, 0, 1], up: [0, 1, 0], alt: 0.03 };
 
     this._builtSeed = null;
+    this._builtWorldSize = null;
+    this._geoGridRef = null;
     this._terrainCraters = [];
     this._terrainRidges = [];
     this._fogTick = 0;
@@ -1439,18 +1430,22 @@ export class NMBRenderer {
       uSunDir:        gl.getUniformLocation(this._progPlanet, 'uSunDir'),
       uCamPos:        gl.getUniformLocation(this._progPlanet, 'uCamPos'),
       uFogTex:        gl.getUniformLocation(this._progPlanet, 'uFogTex'),
+      uGeoTex:        gl.getUniformLocation(this._progPlanet, 'uGeoTex'),
       uStormGlow:     gl.getUniformLocation(this._progPlanet, 'uStormGlow'),
       uLensTerritory: gl.getUniformLocation(this._progPlanet, 'uLensTerritory'),
       uSeedPhase:     gl.getUniformLocation(this._progPlanet, 'uSeedPhase'),
       uCamAlt:        gl.getUniformLocation(this._progPlanet, 'uCamAlt'),
       uTime:          gl.getUniformLocation(this._progPlanet, 'uTime'),
+      uRecession:     gl.getUniformLocation(this._progPlanet, 'uRecession'),
       uQuakeInfo:     gl.getUniformLocation(this._progPlanet, 'uQuakeInfo')
     };
     this._uAtmo = {
-      uViewProj:  gl.getUniformLocation(this._progAtmo, 'uViewProj'),
-      uCamPos:    gl.getUniformLocation(this._progAtmo, 'uCamPos'),
-      uRadius:    gl.getUniformLocation(this._progAtmo, 'uRadius'),
-      uStormGlow: gl.getUniformLocation(this._progAtmo, 'uStormGlow')
+      uViewProj:     gl.getUniformLocation(this._progAtmo, 'uViewProj'),
+      uCamPos:       gl.getUniformLocation(this._progAtmo, 'uCamPos'),
+      uRadius:       gl.getUniformLocation(this._progAtmo, 'uRadius'),
+      uStormGlow:    gl.getUniformLocation(this._progAtmo, 'uStormGlow'),
+      uRecession:    gl.getUniformLocation(this._progAtmo, 'uRecession'),
+      uInvalidFlash: gl.getUniformLocation(this._progAtmo, 'uInvalidFlash')
     };
     this._uShadow = {
       uViewProj: gl.getUniformLocation(this._progShadow, 'uViewProj')
@@ -1470,6 +1465,12 @@ export class NMBRenderer {
     this._uLine = {
       uViewProj: gl.getUniformLocation(this._progLine, 'uViewProj')
     };
+
+    // Set static texture-unit sampler uniforms ONCE
+    gl.useProgram(this._progPlanet);
+    gl.uniform1i(this._uPlanet.uFogTex, 0);
+    gl.uniform1i(this._uPlanet.uGeoTex, 1);
+    gl.useProgram(null);
 
     // 1. Atmosphere shell
     const atmoSph = createIcosphere(4);
@@ -1602,6 +1603,20 @@ export class NMBRenderer {
     this._fogTexW = 0;
     this._fogTexH = 0;
 
+    // 7b. Unified Sim Height Grid Texture (256 x 192 R8, uploaded once per seed/worldSize — M8)
+    this._geoTex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this._geoTex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    this._geoPixels = new Uint8Array(256 * 192);
+    this._geoPixels.fill(100);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, 192, 0, gl.RED, gl.UNSIGNED_BYTE, this._geoPixels);
+    gl.activeTexture(gl.TEXTURE0);
+
     // 8. Planet Displaced Icosphere VAO
     this._planetVao = gl.createVertexArray();
     this._planetPosVb = gl.createBuffer();
@@ -1672,61 +1687,57 @@ export class NMBRenderer {
   }
 
   _sampleElevation(ux, uy, uz) {
-    const s = this._seedPhase || 0;
-    const f1 = Math.sin(ux * 4.5 + s) * Math.cos(uy * 4.1 - s * 0.7) * Math.sin(uz * 4.8 + s * 0.4);
-    const f2 = Math.sin(ux * 11.2 - s * 1.3) * Math.sin(uy * 11.8 + s) * Math.cos(uz * 10.4);
-    const f3 = Math.cos(ux * 24.0 + uz * 21.0 + s) * Math.sin(uy * 26.0 - s);
-    let h = f1 * 0.014 + f2 * 0.0055 + f3 * 0.0020;
-
-    for (let i = 0; i < this._terrainCraters.length; i++) {
-      const cr = this._terrainCraters[i];
-      const d = Math.hypot(ux - cr.x, uy - cr.y, uz - cr.z);
-      if (d < cr.r * 1.38) {
-        const u = d / cr.r;
-        if (u < 1.0) h -= (1.0 - u * u) * cr.depth;
-        else {
-          const rim = 1.0 - (u - 1.0) / 0.38;
-          h += rim * rim * cr.depth * 0.45;
-        }
-      }
-    }
-    for (let i = 0; i < this._terrainRidges.length; i++) {
-      const rg = this._terrainRidges[i];
-      const d = Math.hypot(ux - rg.x, uy - rg.y, uz - rg.z);
-      if (d < rg.r) {
-        const w = 1.0 - d / rg.r;
-        h += w * w * 0.015;
-      }
-    }
-    return h;
+    const grid = this._geoGridRef;
+    if (!grid) return 0;
+    const lon = Math.atan2(ux, uz);
+    const lat = Math.asin(Math.max(-1, Math.min(1, uy)));
+    const wx = lon / Math.PI;
+    const wy = lat / LAT_SCALE;
+    const fx = (wx + 1.0) * 128.0 - 0.5;
+    const fy = Math.max(0, Math.min(191, ((wy + 0.85) / 1.70) * 192.0 - 0.5));
+    const ix = Math.floor(fx);
+    const iy = Math.floor(fy);
+    const tx = fx - ix;
+    const ty = fy - iy;
+    const gx0 = ((ix % 256) + 256) % 256;
+    const gx1 = (gx0 + 1) & 255;
+    const gy0 = Math.max(0, Math.min(191, iy));
+    const gy1 = Math.max(0, Math.min(191, gy0 + 1));
+    const r0 = gy0 << 8;
+    const r1 = gy1 << 8;
+    const h00 = grid[r0 + gx0], h10 = grid[r0 + gx1];
+    const h01 = grid[r1 + gx0], h11 = grid[r1 + gx1];
+    const h = (h00 + (h10 - h00) * tx) * (1 - ty) + (h01 + (h11 - h01) * tx) * ty;
+    // Clamp ocean surface flat at -0.05 so water reads as a crisp basin while hills/mountains rise smoothly (M8)
+    return (h < -0.05 ? -0.05 : h) * 0.024;
   }
 
   _buildPlanetMesh(engine) {
     const gl = this.gl;
     this._builtSeed = engine.seed;
+    this._builtWorldSize = engine.config?.worldSize ?? 1.0;
+    this._geoGridRef = engine._geoGrid || null;
     const rng = createRng((engine.seed ^ 0x51a7c3) >>> 0);
     this._seedPhase = rng() * 100.0;
 
-    this._terrainCraters = [];
-    for (let i = 0; i < 36; i++) {
-      const u = rng() * 2 - 1;
-      const th = rng() * REND_TWO_PI;
-      const s = Math.sqrt(Math.max(0, 1 - u * u));
-      this._terrainCraters.push({
-        x: s * Math.cos(th), y: u, z: s * Math.sin(th),
-        r: 0.045 + rng() * 0.11,
-        depth: 0.007 + rng() * 0.010
-      });
-    }
-    this._terrainRidges = [];
-    if (engine.ridges) {
-      for (const rg of engine.ridges) {
-        const [x, y, z] = worldToUnitSphere((rg.x1 + rg.x2) * 0.5, (rg.y1 + rg.y2) * 0.5);
-        this._terrainRidges.push({ x, y, z, r: 0.10 });
+    // Upload authoritative 256x192 sim height grid into uGeoTex (R8, texture unit 1 — M8)
+    if (this._geoGridRef && this._geoTex && this._geoPixels) {
+      const grid = this._geoGridRef;
+      const px = this._geoPixels;
+      const len = Math.min(px.length, grid.length);
+      for (let i = 0; i < len; i++) {
+        const norm = (grid[i] + 0.50) / 1.50;
+        px[i] = norm <= 0 ? 0 : (norm >= 1 ? 255 : (norm * 255 + 0.5) | 0);
       }
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, this._geoTex);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 256, 192, gl.RED, gl.UNSIGNED_BYTE, px);
+      gl.activeTexture(gl.TEXTURE0);
     }
 
-    const sph = createIcosphere(5);
+    // Level-6 icosphere (81,920 tris, ~0.017 rad edge) displaced strictly from unified sim height grid (M8)
+    const sph = createIcosphere(6);
     const vCount = sph.positions.length / 3;
     const pos = new Float32Array(sph.positions.length);
     const col = new Float32Array(sph.positions.length);
@@ -1742,7 +1753,7 @@ export class NMBRenderer {
       pos[i * 3 + 1] = uy * R;
       pos[i * 3 + 2] = uz * R;
 
-      const t = Math.max(0, Math.min(1, (h + 0.020) / 0.044));
+      const t = Math.max(0, Math.min(1, (h + 0.004) / 0.022));
       col[i * 3]     = 0.042 + t * 0.095;
       col[i * 3 + 1] = 0.072 + t * 0.130;
       col[i * 3 + 2] = 0.125 + t * 0.175;
@@ -1863,7 +1874,7 @@ export class NMBRenderer {
   }
 
   _updateCameraMatrices() {
-    const zClamped = Number.isFinite(this.zoom) ? Math.max(0, Math.min(1, this.zoom)) : 0.04;
+    const zClamped = Number.isFinite(this.zoom) ? Math.max(0, Math.min(1, this.zoom)) : 0.10;
     const alt = 0.022 * Math.pow(135.0, zClamped);
     const orbitEase = Math.max(0, 1 - Math.max(0, (zClamped - 0.64) / 0.28));
     const rawTilt = Number.isFinite(this.camTilt) ? Math.max(0.0, Math.min(1.30, this.camTilt)) : 0.82;
@@ -1904,8 +1915,11 @@ export class NMBRenderer {
     cb.up[0]    = ux;     cb.up[1]    = uy;     cb.up[2]    = uz;
     cb.alt = alt;
 
+    // M8: Dynamic near/far depth bounds eliminate orbit z-buffer shimmer while preserving 180m surface precision
     const aspect = Math.max(0.1, this.w / Math.max(1, this.h));
-    mat4Perspective(this._proj, 46 * Math.PI / 180, aspect, 0.0025, 60.0);
+    const near = Math.max(0.0025, alt * 0.05);
+    const far = alt + 3.0;
+    mat4Perspective(this._proj, 46 * Math.PI / 180, aspect, near, far);
     mat4LookAt(this._view, ex, ey, ez, tx, ty, tz, upX, upY, upZ);
     mat4Mul(this._vp, this._proj, this._view);
   }
@@ -1968,10 +1982,12 @@ export class NMBRenderer {
     if (cw <= 0.002) return { x: -9999, y: -9999, visible: false, cw: 0 };
     const sx = (cx / cw * 0.5 + 0.5) * this.w;
     const sy = (0.5 - cy / cw * 0.5) * this.h;
+    // m6: Exact spherical horizon test (u · eye >= 1 - extraAlt) prevents past-the-limb label & pick leaks at low altitude
+    const minHorizonDot = 1.0 - Math.max(0.0, extraAlt);
     return {
       x: sx,
       y: sy,
-      visible: dotPE >= 0.96 && cw > 0.002 && sx >= -80 && sx <= this.w + 80 && sy >= -80 && sy <= this.h + 80,
+      visible: dotPE >= minHorizonDot && cw > 0.002 && sx >= -80 && sx <= this.w + 80 && sy >= -80 && sy <= this.h + 80,
       cw
     };
   }
@@ -2018,6 +2034,10 @@ export class NMBRenderer {
     return out;
   }
 
+  flashInvalidPing() {
+    this._invalidFlash = 1.0;
+  }
+
   panToWorld(wx, wy, wantZoom = null) {
     if (!Number.isFinite(wx) || !Number.isFinite(wy)) return;
     this.followedProbeIdx = -1;
@@ -2027,6 +2047,18 @@ export class NMBRenderer {
     if (wantZoom !== null && Number.isFinite(wantZoom)) {
       this.targetZoom = Math.max(0, Math.min(1, wantZoom));
     }
+  }
+
+  easeToHome(wx, wy, wantZoom = 0.10, wantTilt = 0.72) {
+    if (!Number.isFinite(wx) || !Number.isFinite(wy)) return;
+    this.followedProbeIdx = -1;
+    const ll = this._worldToLonLat(wx, wy);
+    this.targetLon = _rendWrapAngle(ll.lon);
+    this.targetLat = Math.max(-REND_MAX_LAT, Math.min(REND_MAX_LAT, ll.lat));
+    this.targetYaw = 0.0;
+    if (Number.isFinite(wantZoom)) this.targetZoom = Math.max(0, Math.min(1, wantZoom));
+    if (Number.isFinite(wantTilt)) this.targetTilt = Math.max(0.0, Math.min(1.28, wantTilt));
+    this._focusBoost = 0.65;
   }
 
   focusWorld(wx, wy, wantZoom = 0.14, wantTilt = 0.68) {
@@ -2105,13 +2137,19 @@ export class NMBRenderer {
 
   zoomAtScreenPoint(sx, sy, deltaZoom) {
     if (!Number.isFinite(deltaZoom)) return;
+    const prevZoom = this.targetZoom;
     const before = this.screenToWorld(sx, sy);
-    const nextZoom = Math.max(0, Math.min(1, this.targetZoom + deltaZoom));
+    const nextZoom = Math.max(0, Math.min(1, prevZoom + deltaZoom));
+    const dz = nextZoom - prevZoom;
     this.targetZoom = nextZoom;
-    if (before.hit && deltaZoom < 0 && nextZoom < 0.80) {
-      const dLon = _rendWrapAngle(before.lon - this.targetLon);
-      this.targetLon = _rendWrapAngle(this.targetLon + dLon * 0.14);
-      this.targetLat = Math.max(-REND_MAX_LAT, Math.min(REND_MAX_LAT, this.targetLat + (before.lat - this.targetLat) * 0.14));
+    // Polish #3: Anchor proportional zoom toward the world coordinate under the cursor
+    if (before.hit && Math.abs(dz) > 1e-5 && nextZoom < 0.85) {
+      const pull = Math.max(-0.22, Math.min(0.28, -dz * 2.8));
+      if (pull > 0) {
+        const dLon = _rendWrapAngle(before.lon - this.targetLon);
+        this.targetLon = _rendWrapAngle(this.targetLon + dLon * pull);
+        this.targetLat = Math.max(-REND_MAX_LAT, Math.min(REND_MAX_LAT, this.targetLat + (before.lat - this.targetLat) * pull));
+      }
     }
   }
 
@@ -2167,7 +2205,17 @@ export class NMBRenderer {
     }
 
     this.resize();
-    if (this._builtSeed !== engine.seed) this._buildPlanetMesh(engine);
+    const curWorldSize = engine.config?.worldSize ?? 1.0;
+    if (this._builtSeed !== engine.seed || this._builtWorldSize !== curWorldSize || this._geoGridRef !== engine._geoGrid) {
+      this._buildPlanetMesh(engine);
+    }
+
+    // Smooth 150ms lens cross-fades & invalid-ping limb flash decay (Polish #2 & Visuals checklist)
+    const fadeStep = Math.min(1.0, dtRender / 0.15);
+    this._lensTerritoryFade += ((this.lensTerritory ? 1.0 : 0.0) - this._lensTerritoryFade) * fadeStep;
+    this._lensAttentionFade += ((this.lensAttention ? 1.0 : 0.0) - this._lensAttentionFade) * fadeStep;
+    this._lensResourcesFade += ((this.lensResources ? 1.0 : 0.0) - this._lensResourcesFade) * fadeStep;
+    if (this._invalidFlash > 0) this._invalidFlash = Math.max(0.0, this._invalidFlash - dtRender * 2.8);
 
     if (engine.bivouacs && engine.bivouacs[0]) {
       this._coreX = engine.bivouacs[0].x;
@@ -2204,7 +2252,7 @@ export class NMBRenderer {
     // NaN firewall
     if (!Number.isFinite(this.camLon) || !Number.isFinite(this.targetLon)) this.camLon = this.targetLon = _rendWrapAngle(this._coreX * Math.PI);
     if (!Number.isFinite(this.camLat) || !Number.isFinite(this.targetLat)) this.camLat = this.targetLat = Math.max(-REND_MAX_LAT, Math.min(REND_MAX_LAT, this._coreY * LAT_SCALE));
-    if (!Number.isFinite(this.zoom) || !Number.isFinite(this.targetZoom)) this.zoom = this.targetZoom = 0.04;
+    if (!Number.isFinite(this.zoom) || !Number.isFinite(this.targetZoom)) this.zoom = this.targetZoom = 0.10;
     if (!Number.isFinite(this.camTilt) || !Number.isFinite(this.targetTilt)) this.camTilt = this.targetTilt = 0.82;
     if (!Number.isFinite(this.camYaw) || !Number.isFinite(this.targetYaw)) this.camYaw = this.targetYaw = 0.0;
 
@@ -2226,7 +2274,7 @@ export class NMBRenderer {
     if (engine.phase === 'intro') {
       const p = Math.min(1, engine.phaseTime / GAME.pacing.introDuration);
       const ease = 1 - Math.pow(1 - p, 3);
-      this.zoom = 0.38 * (1 - ease) + 0.04 * ease;
+      this.zoom = 0.40 * (1 - ease) + 0.10 * ease;
       this.camTilt = 0.72 + ease * 0.10;
       this.camYaw = 0.0;
     }
@@ -2243,9 +2291,17 @@ export class NMBRenderer {
     gl.clearColor(0.012, 0.020, 0.036, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    const winProg = engine.phase === 'accumulation' ? Math.min(1, engine.phaseTime / Math.max(1, engine.getWindowDuration())) : 0.25;
-    const sunAng = this.camLon - 0.85 + winProg * 1.9;
+    // m7: Anchor solar terminator to Core longitude (panning never drags lighting across terrain!) + smooth Recession twilight
+    const winDur = Math.max(1, engine.getWindowDuration());
+    const winProg = engine.phase === 'accumulation' ? Math.min(1, engine.phaseTime / winDur) : 0.25;
+    const coreLon = (this._coreX || -0.32) * Math.PI;
+    const sunAng = coreLon - 0.85 + winProg * 1.9;
     const sunX = Math.sin(sunAng) * 0.88, sunY = 0.38, sunZ = Math.cos(sunAng) * 0.88;
+    const remWin = engine.phase === 'accumulation' ? Math.max(0, winDur - engine.phaseTime) : 99;
+    const twiDur = Math.max(1, GAME.pacing.twilightDuration || 15);
+    const recession = engine.phase === 'accumulation'
+      ? Math.max(0, Math.min(1, 1.0 - remWin / twiDur))
+      : (engine.phase === 'introspection' ? 1.0 : 0.0);
     const stormGlow = (engine.weather && engine.weather.solarStormTimer > 0) ? 1.0 : 0.0;
     const quake = this._getQuakeState(engine);
 
@@ -2262,23 +2318,28 @@ export class NMBRenderer {
     gl.drawArrays(gl.POINTS, 0, this._starCount);
     drawCalls++;
 
-    // === DRAW #2: Deep-Space Obsidian 3D Displaced Planet + True 3-State RG8 Fog ===
+    // === DRAW #2: Deep-Space Obsidian 3D Displaced Planet + Unified Geo Grid + True 3-State RG8 Fog ===
     gl.disable(gl.BLEND);
     gl.enable(gl.DEPTH_TEST);
     gl.depthMask(true);
     gl.enable(gl.CULL_FACE);
     gl.cullFace(gl.BACK);
     gl.frontFace(gl.CCW);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this._fogTex);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, this._geoTex);
+    gl.activeTexture(gl.TEXTURE0);
     gl.useProgram(this._progPlanet);
     gl.uniformMatrix4fv(this._uPlanet.uViewProj, false, this._vp);
     gl.uniform3f(this._uPlanet.uSunDir, sunX, sunY, sunZ);
     gl.uniform3f(this._uPlanet.uCamPos, this._eye[0], this._eye[1], this._eye[2]);
-    gl.uniform1i(this._uPlanet.uFogTex, 0);
     gl.uniform1f(this._uPlanet.uStormGlow, stormGlow);
-    gl.uniform1f(this._uPlanet.uLensTerritory, this.lensTerritory ? 1.0 : 0.0);
+    gl.uniform1f(this._uPlanet.uLensTerritory, this._lensTerritoryFade);
     gl.uniform1f(this._uPlanet.uSeedPhase, this._seedPhase || 0.0);
     gl.uniform1f(this._uPlanet.uCamAlt, this._camBasis.alt || 0.03);
     gl.uniform1f(this._uPlanet.uTime, t);
+    gl.uniform1f(this._uPlanet.uRecession, recession);
     if (quake) {
       gl.uniform4f(this._uPlanet.uQuakeInfo, quake.x, quake.y, quake.r, quake.intensity);
     } else {
@@ -2298,6 +2359,8 @@ export class NMBRenderer {
     gl.uniform3f(this._uAtmo.uCamPos, this._eye[0], this._eye[1], this._eye[2]);
     gl.uniform1f(this._uAtmo.uRadius, 1.042);
     gl.uniform1f(this._uAtmo.uStormGlow, stormGlow);
+    gl.uniform1f(this._uAtmo.uRecession, recession);
+    gl.uniform1f(this._uAtmo.uInvalidFlash, this._invalidFlash);
     gl.bindVertexArray(this._atmoVao);
     gl.drawElements(gl.TRIANGLES, this._atmoCount, gl.UNSIGNED_INT, 0);
     drawCalls++;
@@ -2323,7 +2386,8 @@ export class NMBRenderer {
       lVerts += 2;
     };
 
-    const coreScale  = 0.0046 + Math.pow(this.zoom, 1.28) * 0.015;
+    // M7: Restrained coreScale (0.0022 base -> <= 25% viewport height at 180m so surrounding probes frame clearly!)
+    const coreScale  = 0.0022 + Math.pow(this.zoom, 1.28) * 0.015;
     const resScale   = 0.0024 + Math.pow(this.zoom, 1.28) * 0.0068;
     const probeScale = 0.00145 + Math.pow(this.zoom, 1.30) * 0.0046;
     const sA = this._tmpSurf;
@@ -2537,38 +2601,41 @@ export class NMBRenderer {
       }
     }
 
-    // --- Player & Revealed Rival Structures: Cores (Mesh 5) + 3D Gyro Rings (Mesh 6) + Relays (Mesh 7) + Caches (Mesh 8) + Supply Conduits ---
+    // --- Player & Revealed Rival Structures: Cores (Mesh 5) + XP-Driven 3D Mandala Rings (Mesh 6) + Relays (Mesh 7) + Caches (Mesh 8) ---
     const gyroSpd = engine.phase === 'contemplation' ? 1.35 : 0.42;
     if (core0) {
+      const cumXp = (engine.schemaXp || 0) + (engine.appliedXp || 0);
+      const xpBoost = Math.min(1.0, Math.log10(1 + Math.max(0, cumXp)) / 4.2);
+      const mandalaCount = Math.min(4, 1 + Math.floor((engine.hivemindLevel || 1) / 2));
       this._surfacePosInto(core0.x, core0.y, 0.00025, sA);
       this._pushShadowOrScar(sA[0], sA[1], sA[2], coreScale * 1.42, sA[3], sA[4], sA[5], 0.52, 0, 0, 0, 0);
       this._pushMeshInst(
         REND_MESH_CORE,
         sA[0], sA[1], sA[2], coreScale * 0.82,
         sA[3], sA[4], sA[5], t * 0.06,
-        0, 0, 1.0, 0.85,
-        0.048, 0.074, 0.116, 0.25,
-        0.42, 0.88, 0.98, 0.0
+        0, 0, 1.0, 0.55,
+        0.044, 0.062, 0.092, 0.12 + xpBoost * 0.65,
+        0.42, 0.86, 0.96, 0.0
       );
-      // 2 Counter-Rotating Tilted 3D Gyroscope Containment Rings around Player Core
-      this._surfacePosInto(core0.x, core0.y, 0.00025 + coreScale * 0.96, sB);
-      this._pushMeshInst(
-        REND_MESH_RING,
-        sB[0], sB[1], sB[2], coreScale * 1.08,
-        sB[3], sB[4], sB[5], t * gyroSpd,
-        0.44, 0.24, 1.0, 0.85,
-        0.06, 0.09, 0.14, 0.35,
-        0.44, 0.90, 1.00, 0.5
-      );
-      this._surfacePosInto(core0.x, core0.y, 0.00025 + coreScale * 1.04, sB);
-      this._pushMeshInst(
-        REND_MESH_RING,
-        sB[0], sB[1], sB[2], coreScale * 1.24,
-        sB[3], sB[4], sB[5], -t * gyroSpd * 0.76,
-        -0.38, 0.48, 1.0, 0.85,
-        0.06, 0.09, 0.14, 0.35,
-        0.94, 0.76, 0.36, 2.2
-      );
+      // M7 / R4: State-driven Core Mandala (1..4 narrow astrolabe rings scaling with hivemindLevel)
+      const ringSpecs = [
+        { altM: 0.96, scM: 1.06, spdM:  1.00, p:  0.42, r:  0.22, col: [0.42, 0.88, 0.98] },
+        { altM: 1.04, scM: 1.24, spdM: -0.76, p: -0.38, r:  0.46, col: [0.92, 0.74, 0.34] },
+        { altM: 1.12, scM: 1.44, spdM:  0.54, p:  0.64, r: -0.32, col: [0.34, 0.88, 0.80] },
+        { altM: 1.20, scM: 1.66, spdM: -0.38, p: -0.22, r: -0.58, col: [0.76, 0.62, 0.94] }
+      ];
+      for (let rk = 0; rk < mandalaCount; rk++) {
+        const rs = ringSpecs[rk];
+        this._surfacePosInto(core0.x, core0.y, 0.00025 + coreScale * rs.altM, sB);
+        this._pushMeshInst(
+          REND_MESH_RING,
+          sB[0], sB[1], sB[2], coreScale * rs.scM,
+          sB[3], sB[4], sB[5], t * gyroSpd * rs.spdM,
+          rs.p, rs.r, 1.0, 0.55,
+          0.048, 0.068, 0.102, 0.18 + xpBoost * 0.42,
+          rs.col[0], rs.col[1], rs.col[2], 0.5 + rk * 1.7
+        );
+      }
     }
 
     // Player Forward Relays + 3D Supply Conduits to Core
@@ -3093,48 +3160,55 @@ export class NMBRenderer {
       }
     }
 
-    // --- Tactical Lenses in 3D Lines: Territory (`T`), Attention (`Tab`), Resources (`R`) ---
-    if (this.lensTerritory && core0) {
-      const pRelays = Math.max(0, (engine.bivouacs ? engine.bivouacs.length : 1) - 1);
-      const pRad = Math.min(0.42, 0.075 + Math.sqrt(Math.max(1, engine.playerProbeCount || 1)) * 0.0085 + pRelays * 0.025);
-      _rendPushGeodesicRing(this, pushLine, core0.x, core0.y, pRad, 0.0022, 36, true, 0.35, 0.84, 0.96, 0.78, t * 0.08);
+    // --- Tactical Lenses in 3D Lines: Territory (`T`), Attention (`A`), Resources (`R`) ---
+    if (this._lensTerritoryFade > 0.01 && core0) {
+      const tF = this._lensTerritoryFade;
+      const pRad = typeof engine.getTerritoryRadius === 'function'
+        ? engine.getTerritoryRadius(0, false)
+        : Math.min(0.42, 0.075 + Math.sqrt(Math.max(1, engine.playerProbeCount || 1)) * 0.0085);
+      _rendPushGeodesicRing(this, pushLine, core0.x, core0.y, pRad, 0.0022, 36, true, 0.35, 0.84, 0.96, 0.78 * tF, t * 0.08);
       for (let b = 1; b < engine.bivouacs.length; b++) {
-        _rendPushGeodesicRing(this, pushLine, engine.bivouacs[b].x, engine.bivouacs[b].y, 0.048, 0.0020, 20, false, 0.34, 0.90, 0.82, 0.48, 0);
+        _rendPushGeodesicRing(this, pushLine, engine.bivouacs[b].x, engine.bivouacs[b].y, 0.048, 0.0020, 20, false, 0.34, 0.90, 0.82, 0.48 * tF, 0);
       }
       if (engine.rivals) {
         for (let ri = 0; ri < engine.rivals.length; ri++) {
           const rv = engine.rivals[ri];
           if (!rv.alive || !_rendIsRevealed(engine, rv.x, rv.y)) continue;
           const isLive = _rendIsLive(engine, rv.x, rv.y);
-          const rRad = Math.min(0.38, 0.065 + Math.sqrt(Math.max(1, rv.probes || 1)) * 0.0075 + (rv.relays ? rv.relays.length * 0.02 : 0) + (rv.caches ? rv.caches.length * 0.01 : 0));
+          // M9: Use lastSeen snapshot radius when in Dim Memory (zero live-state leak!)
+          const rRad = typeof engine.getTerritoryRadius === 'function'
+            ? engine.getTerritoryRadius(rv.id, !isLive)
+            : 0.085;
           const rRgb = hexToRgb01(rv.species?.rivalColor || '#d96b6b');
-          _rendPushGeodesicRing(this, pushLine, rv.x, rv.y, rRad, 0.0022, 32, true, rRgb[0], rRgb[1], rRgb[2], isLive ? 0.74 : 0.38, -t * 0.06);
+          _rendPushGeodesicRing(this, pushLine, rv.x, rv.y, rRad, 0.0022, 32, true, rRgb[0], rRgb[1], rRgb[2], (isLive ? 0.74 : 0.38) * tF, -t * 0.06);
           if (rv.relays) {
             for (let rb = 0; rb < rv.relays.length; rb++) {
               const rl = rv.relays[rb];
               if (!_rendIsRevealed(engine, rl.x, rl.y)) continue;
-              _rendPushGeodesicRing(this, pushLine, rl.x, rl.y, 0.042, 0.0020, 16, false, rRgb[0], rRgb[1], rRgb[2], isLive ? 0.46 : 0.24, 0);
+              _rendPushGeodesicRing(this, pushLine, rl.x, rl.y, 0.042, 0.0020, 16, false, rRgb[0], rRgb[1], rRgb[2], (isLive ? 0.46 : 0.24) * tF, 0);
             }
           }
-          // Contested frontline bar between player and nearby rival (strictly gated on Live Vision)
-          const dCore = Math.hypot(rv.x - core0.x, rv.y - core0.y);
-          if (dCore < 0.55) {
-            const mx = (rv.x + core0.x) * 0.5, my = (rv.y + core0.y) * 0.5;
-            let hasFront = isLive && Boolean(rv.raidTarget);
-            if (!hasFront && engine.conflicts) {
-              for (let ci = 0; ci < engine.conflicts.length; ci++) {
-                const cf = engine.conflicts[ci];
-                if (!_rendIsLive(engine, cf.x, cf.y)) continue;
-                if (Math.hypot(cf.x - mx, cf.y - my) < 0.22) { hasFront = true; break; }
+          // M9: Contested frontline bar drawn ONLY at centroid of active live-visible conflicts between the two factions
+          if (engine.conflicts && engine.conflicts.length > 0) {
+            let fxSum = 0, fySum = 0, fCnt = 0;
+            const midX = (rv.x + core0.x) * 0.5, midY = (rv.y + core0.y) * 0.5;
+            for (let ci = 0; ci < engine.conflicts.length; ci++) {
+              const cf = engine.conflicts[ci];
+              if (!_rendIsLive(engine, cf.x, cf.y)) continue;
+              const matchFac = (cf.facA === 0 && cf.facB === rv.id) || (cf.facB === 0 && cf.facA === rv.id);
+              const nearCorridor = cf.facA === undefined && Math.hypot(cf.x - midX, cf.y - midY) < 0.22;
+              if (matchFac || nearCorridor) {
+                fxSum += cf.x; fySum += cf.y; fCnt++;
               }
             }
-            if (hasFront) {
+            if (fCnt > 0) {
+              const cx = fxSum / fCnt, cy = fySum / fCnt;
               const dx = rv.x - core0.x, dy = rv.y - core0.y;
               const dl = Math.hypot(dx, dy) || 1;
-              const px = -dy / dl * 0.055, py = dx / dl * 0.055;
-              const f0 = this._surfacePos(mx - px, my - py, 0.0045);
-              const f1 = this._surfacePos(mx + px, my + py, 0.0045);
-              pushLine(f0[0], f0[1], f0[2], f1[0], f1[1], f1[2], 0.98, 0.46, 0.42, 0.70 + 0.25 * Math.sin(t * 5.0));
+              const px = -dy / dl * 0.048, py = dx / dl * 0.048;
+              const f0 = this._surfacePos(cx - px, cy - py, 0.0045);
+              const f1 = this._surfacePos(cx + px, cy + py, 0.0045);
+              pushLine(f0[0], f0[1], f0[2], f1[0], f1[1], f1[2], 0.98, 0.46, 0.42, (0.70 + 0.25 * Math.sin(t * 5.0)) * tF);
             }
           }
         }
@@ -3147,7 +3221,7 @@ export class NMBRenderer {
           if (!_rendIsRevealed(engine, rxM, ryM)) continue;
           const p0 = this._surfacePos(rg.x1, rg.y1, 0.0055);
           const p1 = this._surfacePos(rg.x2, rg.y2, 0.0055);
-          pushLine(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], 0.88, 0.64, 0.34, 0.68);
+          pushLine(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], 0.88, 0.64, 0.34, 0.68 * tF);
           const dx = rg.x2 - rg.x1, dy = rg.y2 - rg.y1;
           const dl = Math.hypot(dx, dy) || 1;
           const w = (rg.width || 0.02) * 0.7;
@@ -3157,22 +3231,25 @@ export class NMBRenderer {
             const tx = rg.x1 + dx * f, ty = rg.y1 + dy * f;
             const c0 = this._surfacePos(tx - nx, ty - ny, 0.0045);
             const c1 = this._surfacePos(tx + nx, ty + ny, 0.0045);
-            pushLine(c0[0], c0[1], c0[2], c1[0], c1[1], c1[2], 0.88, 0.64, 0.34, 0.48);
+            pushLine(c0[0], c0[1], c0[2], c1[0], c1[1], c1[2], 0.88, 0.64, 0.34, 0.48 * tF);
           }
         }
       }
     }
 
-    if (this.lensAttention) {
-      const basePull = (GAME.delegation && GAME.delegation.pingRadius) || 0.22;
+    if (this._lensAttentionFade > 0.01) {
+      const aF = this._lensAttentionFade;
       if (engine.pings) {
         for (let pi = 0; pi < engine.pings.length; pi++) {
           const p = engine.pings[pi];
           const rgb = hexToRgb01(p.color || '#d8a657');
-          const pullR = basePull * (0.62 + (p.tierIdx || 0) * 0.19);
+          // M9: Authoritative sim pull radius (matches geodesic sim check 1:1!)
+          const pullR = typeof engine.getPingPullRadius === 'function'
+            ? engine.getPingPullRadius(p)
+            : ((GAME.delegation && GAME.delegation.pingRadius) || 0.22);
           const focus = Math.max(0.05, 1.0 - (p.delegation || 0));
-          _rendPushGeodesicRing(this, pushLine, p.x, p.y, pullR, 0.0024, 32, true, rgb[0], rgb[1], rgb[2], 0.72, t * 0.25);
-          _rendPushGeodesicRing(this, pushLine, p.x, p.y, pullR * focus, 0.0032, 24, false, rgb[0], rgb[1], rgb[2], 0.92, -t * 0.35);
+          _rendPushGeodesicRing(this, pushLine, p.x, p.y, pullR, 0.0024, 32, true, rgb[0], rgb[1], rgb[2], 0.72 * aF, t * 0.25);
+          _rendPushGeodesicRing(this, pushLine, p.x, p.y, pullR * focus, 0.0032, 24, false, rgb[0], rgb[1], rgb[2], 0.92 * aF, -t * 0.35);
           const pTop = this._surfacePos(p.x, p.y, 0.024 + (p.tierIdx || 0) * 0.014);
           for (let pk = 0; pk < 3; pk++) {
             const u = (t * 0.9 + pk * 0.333 + pi * 0.2) % 1.0;
@@ -3183,20 +3260,20 @@ export class NMBRenderer {
             const ax1 = core3[0] * (1 - u2) + pTop[0] * u2;
             const ay1 = core3[1] * (1 - u2) + pTop[1] * u2;
             const az1 = core3[2] * (1 - u2) + pTop[2] * u2;
-            pushLine(ax0, ay0, az0, ax1, ay1, az1, rgb[0], rgb[1], rgb[2], 0.92);
+            pushLine(ax0, ay0, az0, ax1, ay1, az1, rgb[0], rgb[1], rgb[2], 0.92 * aF);
           }
         }
       }
       // Director Stabilization Auras
       const dIds = engine._directorIds || [];
-      const dRad = Math.min(0.18, (engine.mods && engine.mods.directorRadius) || (GAME.synergy && GAME.synergy.directorAuraRadius) || 0.18);
+      const dRad = Math.min(0.45, (engine.mods && engine.mods.directorRadius) || (GAME.synergy && GAME.synergy.directorAuraRadius) || 0.18);
       let dShown = 0;
       for (let k = 0; k < dIds.length && dShown < 12; k++) {
         const di = dIds[k];
         if (!engine.alive[di] || engine.faction[di] !== 0) continue;
         dShown++;
-        _rendPushGeodesicRing(this, pushLine, engine.px[di], engine.py[di], dRad, 0.0022, 20, true, 0.96, 0.78, 0.36, 0.44, t * 0.3);
-        _rendPushGeodesicRing(this, pushLine, engine.px[di], engine.py[di], 0.024, 0.0028, 12, false, 0.35, 0.90, 0.84, 0.78, -t * 0.4);
+        _rendPushGeodesicRing(this, pushLine, engine.px[di], engine.py[di], dRad, 0.0022, 20, true, 0.96, 0.78, 0.36, 0.44 * aF, t * 0.3);
+        _rendPushGeodesicRing(this, pushLine, engine.px[di], engine.py[di], 0.024, 0.0028, 12, false, 0.35, 0.90, 0.84, 0.78 * aF, -t * 0.4);
       }
     }
 
@@ -3219,7 +3296,8 @@ export class NMBRenderer {
       }
     }
 
-    if (this.lensResources) {
+    if (this._lensResourcesFade > 0.01) {
+      const rF = this._lensResourcesFade;
       if (engine.nodes) {
         for (let i = 0; i < engine.nodes.length; i++) {
           const nd = engine.nodes[i];
@@ -3227,9 +3305,9 @@ export class NMBRenderer {
           const rgb = REND_RES_RGB[nd.tier] || REND_RES_RGB[0];
           const p0 = this._surfacePos(nd.x, nd.y, 0.001);
           const p1 = this._surfacePos(nd.x, nd.y, 0.008 + (nd.tier || 0) * 0.0055);
-          pushLine(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], rgb[0], rgb[1], rgb[2], 0.72 + (nd.tier || 0) * 0.06);
+          pushLine(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], rgb[0], rgb[1], rgb[2], (0.72 + (nd.tier || 0) * 0.06) * rF);
           if ((nd.tier || 0) >= 2) {
-            _rendPushGeodesicRing(this, pushLine, nd.x, nd.y, 0.014 + nd.tier * 0.004, 0.0018, 12, false, rgb[0], rgb[1], rgb[2], 0.80, 0);
+            _rendPushGeodesicRing(this, pushLine, nd.x, nd.y, 0.014 + nd.tier * 0.004, 0.0018, 12, false, rgb[0], rgb[1], rgb[2], 0.80 * rF, 0);
           }
         }
       }
@@ -3239,8 +3317,8 @@ export class NMBRenderer {
           if (!_rendIsRevealed(engine, vt.x, vt.y)) continue;
           const p0 = this._surfacePos(vt.x, vt.y, 0.001);
           const p1 = this._surfacePos(vt.x, vt.y, 0.014);
-          pushLine(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], 0.98, 0.78, 0.28, 0.85);
-          _rendPushGeodesicRing(this, pushLine, vt.x, vt.y, 0.015, 0.0018, 6, false, 0.98, 0.78, 0.28, 0.78, 0);
+          pushLine(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], 0.98, 0.78, 0.28, 0.85 * rF);
+          _rendPushGeodesicRing(this, pushLine, vt.x, vt.y, 0.015, 0.0018, 6, false, 0.98, 0.78, 0.28, 0.78 * rF, 0);
         }
       }
       if (engine.orbitalNodes && engine.orbitalNodes.length > 0) {
@@ -3258,7 +3336,7 @@ export class NMBRenderer {
             pushLine(
               pA[0], pA[1], pA[2],
               pB[0], pB[1], pB[2],
-              rgb[0], rgb[1], rgb[2], unlocked ? 0.56 : 0.24
+              rgb[0], rgb[1], rgb[2], (unlocked ? 0.56 : 0.24) * rF
             );
           }
         }
@@ -3647,7 +3725,7 @@ export class NMBRenderer {
         ctx.stroke();
         ctx.restore();
       }
-      const hudCoreScale = 0.0046 + Math.pow(this.zoom, 1.28) * 0.015;
+      const hudCoreScale = 0.0022 + Math.pow(this.zoom, 1.28) * 0.015;
       const cpTop = this.worldToScreen(core0.x, core0.y, hudCoreScale * 2.25);
       if (cpTop.visible && this.zoom < 0.70) {
         ctx.fillStyle = TOKENS.limbBright;
@@ -3663,29 +3741,32 @@ export class NMBRenderer {
       }
     }
 
-    // Revealed Rival Core Telemetry Labels (NEVER show raw HP fraction; live -> '% Core · N probes', dim memory -> '% Core')
+    // Revealed Rival Core Telemetry Labels (NEVER leak live state under Dim Memory — read rv.lastSeen only!)
     if (engine.rivals) {
-      const rvCoreScale = 0.0046 + Math.pow(this.zoom, 1.28) * 0.015;
+      const rvCoreScale = 0.0022 + Math.pow(this.zoom, 1.28) * 0.015;
       for (let ri = 0; ri < engine.rivals.length; ri++) {
         const rv = engine.rivals[ri];
         if (!rv.alive || !_rendIsRevealed(engine, rv.x, rv.y)) continue;
         const rp = this.worldToScreen(rv.x, rv.y, rvCoreScale * 2.05);
         if (!rp.visible) continue;
-        const hpPct = Math.max(0, Math.min(100, Math.round((rv.hp / Math.max(1, rv.maxHp || 100)) * 100)));
         const isLive = _rendIsLive(engine, rv.x, rv.y);
+        const ls = rv.lastSeen || null;
+        const hpPct = isLive
+          ? Math.max(0, Math.min(100, Math.round((rv.hp / Math.max(1, rv.maxHp || 100)) * 100)))
+          : (ls ? ls.hpPct : Math.max(0, Math.min(100, Math.round((rv.hp / Math.max(1, rv.maxHp || 100)) * 100))));
         ctx.save();
         ctx.globalAlpha = (isLive ? 0.96 : 0.62) * hudFade;
         ctx.fillStyle = rv.species?.rivalColor || '#fb7185';
         const text = isLive
           ? `${rv.name} · ${hpPct}% Core · ${Math.round(rv.probes || 0).toLocaleString()} probes`
-          : `${rv.name} · ${hpPct}% Core`;
+          : `${rv.name} · ${hpPct}% Core${ls ? ` · last seen W${ls.windowNum}` : ''}`;
         ctx.fillText(text, rp.x, rp.y - 12);
         if (this.lensTerritory) {
           ctx.font = '500 9px ui-monospace, SFMono-Regular, Menlo, monospace';
           ctx.globalAlpha = (isLive ? 0.78 : 0.48) * hudFade;
           const sub = isLive
             ? `${(rv.personality || '').toUpperCase()} · ${(rv.relays ? rv.relays.length : 0)}R ${(rv.caches ? rv.caches.length : 0)}C`
-            : 'LAST KNOWN POSITION';
+            : (ls ? `${(ls.personality || '').toUpperCase()} · ${ls.relays || 0}R ${ls.caches || 0}C (W${ls.windowNum})` : 'LAST KNOWN POSITION');
           ctx.fillText(sub, rp.x, rp.y - 1);
         }
         ctx.restore();
@@ -4430,11 +4511,14 @@ export class NMBRenderer {
         if (!rv.alive || !_rendIsRevealed(engine, rv.x, rv.y)) continue;
         const rp = this.worldToScreen(rv.x, rv.y, 0.004);
         if (rp.visible && Math.hypot(rp.x - sx, rp.y - sy) < 34) {
-          const hpPct = Math.max(0, Math.min(100, Math.round((rv.hp / Math.max(1, rv.maxHp || 100)) * 100)));
           const isLive = _rendIsLive(engine, rv.x, rv.y);
+          const ls = rv.lastSeen || null;
+          const hpPct = isLive
+            ? Math.max(0, Math.min(100, Math.round((rv.hp / Math.max(1, rv.maxHp || 100)) * 100)))
+            : (ls ? ls.hpPct : Math.max(0, Math.min(100, Math.round((rv.hp / Math.max(1, rv.maxHp || 100)) * 100))));
           return isLive
             ? `${rv.name} · ${hpPct}% Core · ${Math.round(rv.probes || 0).toLocaleString()} probes · Click for Chronicle`
-            : `${rv.name} · ${hpPct}% Core (Last Known) · Click for Chronicle`;
+            : `${rv.name} · ${hpPct}% Core (${ls ? `last seen W${ls.windowNum}` : 'Last Known'}) · Click for Chronicle`;
         }
       }
     }

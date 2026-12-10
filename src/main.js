@@ -1,7 +1,7 @@
 // Monolith (C) zero-chrome gameplay controller for No More Beyond (Milestone 1).
 import { TOKENS, VOICE } from './tokens.js';
 import { GAME } from './catalog.js';
-import { NMBEngine } from './sim.js';
+import { NMBEngine, CAT_DIRECTOR } from './sim.js';
 import { NMBRenderer } from './renderer.js';
 import { NMBAudio } from './audio.js';
 
@@ -52,13 +52,13 @@ const UI_TUT_STEPS = [
     guideTab: 'terrain',
     title: 'Switch a Map Lens',
     body: 'Map lenses show swarm focus, mineral veins, and Hivemind borders across the planet. Press a lens key to switch a layer on or off.',
-    hint: 'Press <kbd>Tab</kbd> for <strong>Attention</strong>, <kbd>R</kbd> for <strong>Resources</strong>, or <kbd>T</kbd> for <strong>Territory</strong>.'
+    hint: 'Press <kbd>A</kbd> for <strong>Attention</strong>, <kbd>R</kbd> for <strong>Resources</strong>, or <kbd>T</kbd> for <strong>Territory</strong>.'
   },
   {
     id: 'chronicle',
     guideTab: 'cycle',
     title: 'Open the Chronicle',
-    body: 'The <strong>Chronicle</strong> shows <strong>Emergent drives</strong>, <strong>Doctrine posture</strong>, archived blueprints, and <strong>Active build</strong>.',
+    body: 'The <strong>Chronicle</strong> shows <strong>Emergent drives</strong>, active trials and blueprints, and recent shifts. <strong>Doctrine posture</strong> and <strong>Active build</strong> unlock as your swarm matures.',
     hint: 'Press <kbd>C</kbd> or click <strong>Chronicle</strong>.'
   },
   {
@@ -66,7 +66,7 @@ const UI_TUT_STEPS = [
     guideTab: 'replication',
     title: 'Draft Cards in Introspection',
     body: 'At window dusk, the swarm enters <strong>Introspection</strong>. Select two cards in each pool, or click <strong>Reroll Card</strong> to draw a fresh card.',
-    hint: 'Press <kbd>I</kbd> or click <strong>Enter Recession</strong>, then select or click <strong>Reroll Card</strong>.',
+    hint: 'Press <kbd>I</kbd> twice or click <strong>End Window</strong> twice, then select or click <strong>Reroll Card</strong>.',
     compactHint: 'Select two cards in this pool, or click <strong>Reroll Card</strong>.'
   }
 ];
@@ -168,31 +168,70 @@ export function bootNMB() {
   const renderer = new NMBRenderer(canvas);
   const audio = new NMBAudio();
 
-  // Safe load or new world
+  // Safe load or new world (E6: back up corrupt save payload before starting fresh)
   let engine = null;
+  let bootPendingIntro = false;
+  let bootPendingTerminal = false;
   try {
     const raw = localStorage.getItem(GAME.saveKey);
     if (raw) {
       engine = NMBEngine.safeLoad(raw);
       if (engine) {
-        const parsed = JSON.parse(raw);
-        const offlineSec = Math.max(0, (Date.now() - (parsed.savedAt || Date.now())) / 1000);
-        if (offlineSec > 20) {
-          const r = engine.simulateOffline(offlineSec);
-          engine.logEvent(`Offline catch-up — ${r.fullCycles} cycles simulated`);
+        if (engine.phase === 'introspection') {
+          bootPendingIntro = true;
+        } else if (engine.phase === 'victory' || engine.phase === 'core_reset') {
+          bootPendingTerminal = true;
+        } else if (engine.phase === 'accumulation') {
+          const parsed = JSON.parse(raw);
+          const offlineSec = Math.max(0, (Date.now() - (parsed.savedAt || Date.now())) / 1000);
+          let ranOfflineCycles = 0;
+          if (offlineSec > 20) {
+            const r = engine.simulateOffline(offlineSec);
+            ranOfflineCycles = r.fullCycles || 0;
+            if (ranOfflineCycles > 0) {
+              engine.logEvent(`Offline catch-up — ${ranOfflineCycles} cycles simulated`);
+            } else {
+              engine.logEvent(`Offline catch-up — ${Math.round(offlineSec)}s simulated`);
+            }
+          }
+          if (engine.phase === 'introspection') {
+            bootPendingIntro = true;
+          } else if (
+            ranOfflineCycles > 0 &&
+            engine.bankedIntrospections > 0 &&
+            !engine.autoCycle &&
+            engine.phase === 'accumulation' &&
+            !engine.miraclePrompt &&
+            !engine.collapsePrompt
+          ) {
+            engine.bankedIntrospections = Math.max(0, engine.bankedIntrospections - 1);
+            engine._enterIntrospection();
+            bootPendingIntro = true;
+          } else if (engine.phase === 'victory' || engine.phase === 'core_reset') {
+            bootPendingTerminal = true;
+          }
         }
+      } else {
+        try { localStorage.setItem(`${GAME.saveKey}.corrupt-${Date.now()}`, raw); } catch (_) {}
       }
     }
   } catch (_) {}
   if (!engine) {
-    const dynSeed = Math.floor(Math.random() * 900000000) + 100000000;
+    const dynSeed = (Math.floor(Math.random() * 900000000) + 100000000) >>> 0;
     engine = new NMBEngine(dynSeed, GAME.presets.standard);
   }
   const seedInput = document.getElementById('cfgSeed');
   if (seedInput) seedInput.value = String(engine.seed);
   engine.interactiveCollapse = true;
 
+  function saveNow() {
+    try { localStorage.setItem(GAME.saveKey, engine.serialize()); } catch (_) {}
+  }
+
   // DOM refs
+  const hudTopEl = document.querySelector('.hud-top');
+  const hudBottomEl = document.querySelector('.hud-bottom');
+  const elWorldFade = document.getElementById('worldFade');
   const elPhase = document.getElementById('hudPhase');
   const elClock = document.getElementById('hudClock');
   const elDuskTicks = document.getElementById('duskTicks');
@@ -208,6 +247,9 @@ export function bootNMB() {
   const elEventLog = document.getElementById('eventLog');
   const elBanner = document.getElementById('phaseBanner');
   const elHoverTip = document.getElementById('hoverTip');
+  const btnDormancy = document.getElementById('btnDormancy');
+  const elDormancyLbl = document.getElementById('btnDormancyLbl');
+  const btnStartWorld = document.getElementById('btnStartWorld');
 
   // Chronicle rail
   const chronicleRail = document.getElementById('chronicleRail');
@@ -232,10 +274,13 @@ export function bootNMB() {
   const radialCenterBtn = document.getElementById('radialCenterBtn');
   const radialLensSub = document.getElementById('radialLensSub');
   const radialOverrideSub = document.getElementById('radialOverrideSub');
+  const radBtnLenses = radialEl ? radialEl.querySelector('[data-rad="lenses"]') : null;
+  const radBtnOverrides = radialEl ? radialEl.querySelector('[data-rad="overrides"]') : null;
   let radialOpen = false;
   let radialWorld = {
     x: engine.bivouacs?.[0]?.x ?? 0,
-    y: engine.bivouacs?.[0]?.y ?? 0
+    y: engine.bivouacs?.[0]?.y ?? 0,
+    hit: true
   };
   let radialSubMode = null; // null | 'lenses' | 'overrides'
   let dialedTier = 2; // 0 = LOW, 1 = MEDIUM, 2 = HIGH
@@ -271,6 +316,83 @@ export function bootNMB() {
   const elGuideTabs = modalGuide ? Array.from(modalGuide.querySelectorAll('[data-guide-tab]')) : [];
   const elGuidePanels = modalGuide ? Array.from(modalGuide.querySelectorAll('[data-guide-panel]')) : [];
 
+  // Unified Accessible Modal Dialog Focus Trap & HUD Inert Guard (M12)
+  const BLOCKING_MODALS = [modalGuide, modalIntro, modalWorld, modalDirective, modalEnd, modalMiracle, modalCollapse].filter(Boolean);
+  const dialogPrevFocus = new WeakMap();
+
+  function getFocusableIn(container) {
+    if (!container) return [];
+    const nodes = container.querySelectorAll('button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])');
+    const out = [];
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      if (n.hidden || n.closest('[hidden]')) continue;
+      if (n.offsetParent === null && getComputedStyle(n).position !== 'fixed') continue;
+      out.push(n);
+    }
+    return out;
+  }
+
+  function syncHudInert() {
+    const decisionOpen = Boolean((modalMiracle && !modalMiracle.hidden) || (modalCollapse && !modalCollapse.hidden));
+    if (hudTopEl) hudTopEl.inert = decisionOpen;
+    if (hudBottomEl) hudBottomEl.inert = decisionOpen;
+  }
+
+  function openDialog(el, initialFocusEl = null) {
+    if (!el) return;
+    if (el.hidden) {
+      const prev = document.activeElement;
+      if (prev && prev !== document.body && !el.contains(prev)) {
+        dialogPrevFocus.set(el, prev);
+      }
+      el.hidden = false;
+    }
+    syncHudInert();
+    const target = (initialFocusEl && !initialFocusEl.disabled && !initialFocusEl.hidden)
+      ? initialFocusEl
+      : getFocusableIn(el)[0];
+    if (target && typeof target.focus === 'function') {
+      try { target.focus({ preventScroll: true }); } catch (_) { target.focus(); }
+    }
+  }
+
+  function closeDialog(el) {
+    if (!el || el.hidden) return;
+    el.hidden = true;
+    syncHudInert();
+    const prev = dialogPrevFocus.get(el);
+    dialogPrevFocus.delete(el);
+    if (prev && prev.isConnected && !prev.disabled && !prev.closest('[hidden]') && !prev.closest('[inert]')) {
+      try { prev.focus({ preventScroll: true }); } catch (_) {}
+    }
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    let activeModal = null;
+    for (let i = 0; i < BLOCKING_MODALS.length; i++) {
+      if (!BLOCKING_MODALS[i].hidden) { activeModal = BLOCKING_MODALS[i]; break; }
+    }
+    if (!activeModal) return;
+    const focusables = getFocusableIn(activeModal);
+    if (focusables.length === 0) {
+      e.preventDefault();
+      return;
+    }
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey) {
+      if (document.activeElement === first || !activeModal.contains(document.activeElement)) {
+        e.preventDefault();
+        last.focus();
+      }
+    } else if (document.activeElement === last || !activeModal.contains(document.activeElement)) {
+      e.preventDefault();
+      first.focus();
+    }
+  }, true);
+
   // Audio controls & minimalist popover mixer
   const btnMute = document.getElementById('btnMute');
   const elMuteWave = document.getElementById('muteWave');
@@ -283,14 +405,16 @@ export function bootNMB() {
   const elValSfxVol = document.getElementById('valSfxVol');
 
   function loadAudioPrefs() {
-    const prefs = { muted: false, music: 0.75, sfx: 0.85 };
+    const prefs = { v: 1, muted: false, master: 1.0, music: 0.75, sfx: 0.85 };
     try {
       const raw = localStorage.getItem(UI_AUDIO_PREFS_KEY);
       if (raw) {
         const p = JSON.parse(raw);
         if (typeof p.muted === 'boolean') prefs.muted = p.muted;
+        const mastVal = typeof p.masterVolume === 'number' ? p.masterVolume : p.master;
         const mVal = typeof p.music === 'number' ? p.music : p.musicVolume;
         const sVal = typeof p.sfx === 'number' ? p.sfx : p.sfxVolume;
+        if (typeof mastVal === 'number' && Number.isFinite(mastVal)) prefs.master = Math.max(0, Math.min(1, mastVal));
         if (typeof mVal === 'number' && Number.isFinite(mVal)) prefs.music = Math.max(0, Math.min(1, mVal));
         if (typeof sVal === 'number' && Number.isFinite(sVal)) prefs.sfx = Math.max(0, Math.min(1, sVal));
       }
@@ -299,7 +423,21 @@ export function bootNMB() {
   }
   const audioPrefs = loadAudioPrefs();
   function saveAudioPrefs() {
-    try { localStorage.setItem(UI_AUDIO_PREFS_KEY, JSON.stringify(audioPrefs)); } catch (_) {}
+    try {
+      const master = Number(audioPrefs.master.toFixed(4));
+      const music = Number(audioPrefs.music.toFixed(4));
+      const sfx = Number(audioPrefs.sfx.toFixed(4));
+      localStorage.setItem(UI_AUDIO_PREFS_KEY, JSON.stringify({
+        v: 1,
+        muted: Boolean(audioPrefs.muted),
+        masterVolume: master,
+        musicVolume: music,
+        sfxVolume: sfx,
+        master,
+        music,
+        sfx
+      }));
+    } catch (_) {}
   }
   function syncAudioUI() {
     const mPct = Math.round(audioPrefs.music * 100);
@@ -316,8 +454,7 @@ export function bootNMB() {
     if (elMuteSlash) elMuteSlash.hidden = !audioPrefs.muted;
   }
   function applyAudioPrefs() {
-    audio.setMusicVolume?.(audioPrefs.music);
-    audio.setSfxVolume?.(audioPrefs.sfx);
+    audio.setVolume?.(audioPrefs.master, audioPrefs.music, audioPrefs.sfx);
     if (Boolean(audio.muted) !== Boolean(audioPrefs.muted)) {
       audio.toggleMute();
     }
@@ -384,9 +521,51 @@ export function bootNMB() {
       audio.playUiClick?.();
     });
   }
+  let hiddenAt = 0;
   document.addEventListener('visibilitychange', () => {
-    audio.setSuspended?.(document.hidden);
+    if (document.hidden) {
+      hiddenAt = Date.now();
+      saveNow();
+      audio.setSuspended?.(true);
+    } else {
+      audio.setSuspended?.(false);
+      if (audio.unlocked) audio.unlock();
+      lastTs = performance.now();
+      if (hiddenAt > 0) {
+        const awaySec = Math.max(0, (Date.now() - hiddenAt) / 1000);
+        hiddenAt = 0;
+        if (
+          awaySec > 5.0 &&
+          engine.phase === 'accumulation' &&
+          !engine.miraclePrompt &&
+          !engine.collapsePrompt &&
+          modalDirective.hidden &&
+          modalIntro.hidden &&
+          modalMiracle.hidden &&
+          modalCollapse.hidden &&
+          modalWorld.hidden &&
+          (!modalGuide || modalGuide.hidden)
+        ) {
+          const r = engine.simulateOffline(awaySec);
+          if (r.fullCycles > 0) {
+            engine.logEvent(`Background catch-up — ${r.fullCycles} cycles simulated`);
+            if (
+              engine.bankedIntrospections > 0 &&
+              !engine.autoCycle &&
+              engine.phase === 'accumulation' &&
+              !engine.miraclePrompt &&
+              !engine.collapsePrompt
+            ) {
+              engine.bankedIntrospections = Math.max(0, engine.bankedIntrospections - 1);
+              engine._enterIntrospection();
+            }
+          }
+          saveNow();
+        }
+      }
+    }
   });
+  window.addEventListener('pagehide', saveNow);
 
   // 6-Step Interactive Auto-Detecting Onboarding Tutorial & 5-Tab Field Manual
   const elTutCard = document.getElementById('tutorialCard');
@@ -627,16 +806,15 @@ export function bootNMB() {
     closeChronicle();
     closeAudioPopover();
     setGuideTab(tabKey);
-    modalGuide.hidden = false;
+    const activeTab = elGuideTabs.find(t => t.getAttribute('aria-selected') === 'true') || null;
+    openDialog(modalGuide, activeTab);
     renderTutorialCard();
-    const activeTab = elGuideTabs.find(t => t.getAttribute('aria-selected') === 'true');
-    if (activeTab) activeTab.focus();
     audio.playUiClick?.();
   }
 
   function closeGuide(silent = false) {
     if (!modalGuide || modalGuide.hidden) return;
-    modalGuide.hidden = true;
+    closeDialog(modalGuide);
     renderTutorialCard();
     if (!silent) audio.playUiClick?.();
   }
@@ -800,31 +978,107 @@ export function bootNMB() {
     return false;
   }
 
+  function getDisclosureState() {
+    const hasExplorer = Boolean(
+      (engine._catCounts && engine._catCounts[1] > 0) ||
+      engine.windowNum >= 2 ||
+      (typeof engine.getExploredPct === 'function' && engine.getExploredPct() > 1.5) ||
+      renderer.lensAttention ||
+      renderer.lensResources ||
+      renderer.lensTerritory
+    );
+    const hasDoctrine = Boolean(
+      engine.windowNum >= 2 ||
+      engine.firstMiracleSeen ||
+      engine.miraclePrompt ||
+      (engine.resources && engine.resources.exotic >= 1)
+    );
+    const hasMemory = Boolean(
+      (engine.volatileBuffer && engine.volatileBuffer.length > 0) ||
+      (engine.archivedBlueprints && engine.archivedBlueprints.length > 0) ||
+      (engine.activeTrials && engine.activeTrials.length > 0) ||
+      (engine.appliedCards && engine.appliedCards.length > 0) ||
+      engine.windowNum >= 2
+    );
+    const hasBuild = Boolean(
+      (engine.appliedCards && engine.appliedCards.length > 0) ||
+      engine.windowNum >= 2
+    );
+    return { hasExplorer, hasDoctrine, hasMemory, hasBuild };
+  }
+
+  function applyDisclosure() {
+    const d = getDisclosureState();
+    if (elExplored) elExplored.hidden = !d.hasExplorer;
+    if (elCrust) elCrust.hidden = !d.hasExplorer;
+    if (radBtnLenses) radBtnLenses.hidden = !d.hasExplorer;
+    if (radBtnOverrides) radBtnOverrides.hidden = !d.hasDoctrine;
+    if (!d.hasExplorer && radialSubMode === 'lenses') {
+      radialSubMode = null;
+      radialLensSub.hidden = true;
+    }
+    if (!d.hasDoctrine && radialSubMode === 'overrides') {
+      radialSubMode = null;
+      radialOverrideSub.hidden = true;
+    }
+    if (chronicleOpen && chronicleTarget.type === 'player') {
+      railDocSec.hidden = !d.hasDoctrine;
+      railMemSec.hidden = !d.hasMemory;
+      if (railBuildSec) railBuildSec.hidden = !d.hasBuild;
+    }
+    return d;
+  }
+
+  const overrideBtnMap = new Map();
   function renderRadialOverrides() {
-    radialOverrideSub.innerHTML = '';
     for (const g of GAME.overrides) {
       const active = engine.activeGambits[g.id] || 0;
       const cd = engine.gambitCooldowns[g.id] || 0;
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'sub-item';
-      b.disabled = engine.phase !== 'accumulation' || active > 0 || cd > 0;
-      b.setAttribute('aria-pressed', String(active > 0));
-      const status = active > 0 ? `${Math.ceil(active)}s` : (cd > 0 ? `${Math.ceil(cd)}s cd` : `${g.duration}s`);
-      b.innerHTML = `
-        <span class="sub-row"><span>${g.name}</span><span class="num" style="color:${active > 0 ? 'var(--solar)' : 'var(--mist-quiet)'};">${status}</span></span>
-        <span class="sub-meta">${g.upside}</span>
-        <span class="sub-cost">${g.downside}</span>
-      `;
-      b.addEventListener('click', (e) => {
-        e.stopPropagation();
-        unlockAudio();
-        if (engine.activateGambit(g.id)) {
-          audio.playOverrideActivate?.();
-          renderRadialOverrides();
-        }
-      });
-      radialOverrideSub.appendChild(b);
+      const exoNeed = g.exoticCost || 0;
+      const canAfford = !exoNeed || (engine.resources?.exotic || 0) >= exoNeed;
+      let rec = overrideBtnMap.get(g.id);
+      if (!rec) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sub-item';
+        const row = document.createElement('span');
+        row.className = 'sub-row';
+        const nameEl = document.createElement('span');
+        nameEl.textContent = g.name;
+        const statusEl = document.createElement('span');
+        statusEl.className = 'num';
+        row.appendChild(nameEl);
+        row.appendChild(statusEl);
+        const metaEl = document.createElement('span');
+        metaEl.className = 'sub-meta';
+        metaEl.textContent = g.upside;
+        const costEl = document.createElement('span');
+        costEl.className = 'sub-cost';
+        costEl.textContent = exoNeed > 0 ? `${exoNeed} Exotic · ${g.downside}` : g.downside;
+        b.appendChild(row);
+        b.appendChild(metaEl);
+        b.appendChild(costEl);
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          unlockAudio();
+          if (engine.activateGambit(g.id)) {
+            audio.playOverrideActivate?.();
+            renderRadialOverrides();
+          } else {
+            audio.playCooldownDeny?.();
+          }
+        });
+        radialOverrideSub.appendChild(b);
+        rec = { btn: b, statusEl, costEl };
+        overrideBtnMap.set(g.id, rec);
+      }
+      rec.btn.disabled = engine.phase !== 'accumulation' || active > 0 || cd > 0 || !canAfford;
+      rec.btn.setAttribute('aria-pressed', String(active > 0));
+      const status = active > 0
+        ? `${Math.ceil(active)}s`
+        : (cd > 0 ? `${Math.ceil(cd)}s cd` : (canAfford ? `${g.duration}s` : `${exoNeed} Exotic`));
+      rec.statusEl.textContent = status;
+      rec.statusEl.style.color = active > 0 ? 'var(--solar)' : (canAfford ? 'var(--mist-quiet)' : 'var(--rose)');
     }
   }
 
@@ -832,7 +1086,13 @@ export function bootNMB() {
     if (engine.phase !== 'accumulation') return;
     closeAudioPopover();
     const rect = canvas.getBoundingClientRect();
-    radialWorld = renderer.screenToWorld(clientX - rect.left, clientY - rect.top);
+    const hitRes = renderer.screenToWorld(clientX - rect.left, clientY - rect.top);
+    if (!hitRes || !hitRes.hit) {
+      audio.playCooldownDeny?.();
+      renderer.flashInvalidPing?.();
+      return;
+    }
+    radialWorld = hitRes;
     const margin = 148;
     const rx = Math.max(margin, Math.min(window.innerWidth - margin, clientX));
     const ry = Math.max(margin, Math.min(window.innerHeight - margin, clientY));
@@ -842,6 +1102,7 @@ export function bootNMB() {
     radialSubMode = null;
     radialLensSub.hidden = true;
     radialOverrideSub.hidden = true;
+    applyDisclosure();
     radialEl.classList.add('open');
     radialEl.setAttribute('aria-hidden', 'false');
     syncRadialFocus();
@@ -947,9 +1208,10 @@ export function bootNMB() {
   function renderChronicle() {
     if (!chronicleOpen) return;
     const isPlayer = chronicleTarget.type === 'player';
-    railDocSec.hidden = !isPlayer;
-    railMemSec.hidden = !isPlayer;
-    if (railBuildSec) railBuildSec.hidden = !isPlayer;
+    const disc = getDisclosureState();
+    railDocSec.hidden = !isPlayer || !disc.hasDoctrine;
+    railMemSec.hidden = !isPlayer || !disc.hasMemory;
+    if (railBuildSec) railBuildSec.hidden = !isPlayer || !disc.hasBuild;
 
     let name = '', sub = '', drives = null, chron = [];
     if (isPlayer) {
@@ -965,7 +1227,17 @@ export function bootNMB() {
       const bpLines = [];
       for (const bp of engine.activeTrials) {
         const diagPct = Math.min(100, Math.max(0, Math.round((bp.diagProgress || 0) * 100)));
-        bpLines.push(`<div class="chron-item"><div class="chron-top"><span>Trial: ${UI_escapeHtml(bp.name)}</span><span class="num" style="color:var(--solar);">${diagPct}%</span></div><span class="chron-reason">${bp.diagnosed ? (bp.flawed ? 'Flawed architecture detected' : `Validated (${bp.efficiency.toFixed(2)}×)`) : 'Diagnosing in live field trials'}</span></div>`);
+        const effStr = `${(bp.efficiency || 1.0).toFixed(2)}× eff`;
+        const anomPct = Math.round((bp.anomalyDelta || 0) * 100);
+        const anomStr = `${anomPct >= 0 ? '+' : ''}${anomPct}% anom`;
+        const statusStr = bp.diagnosed
+          ? (bp.flawed ? `Flawed (${effStr}, ${anomStr})` : `Validated (${effStr}, ${anomStr})`)
+          : `Field trial · ${effStr} · ${anomStr}`;
+        bpLines.push(`<div class="chron-item">
+          <div class="chron-top"><span>Trial: ${UI_escapeHtml(bp.name)}</span><span class="num" style="color:var(--solar);">${diagPct}%</span></div>
+          <span class="chron-reason">${UI_escapeHtml(statusStr)}</span>
+          <button type="button" class="chron-discard-btn" data-discard-trial="${UI_escapeHtml(bp.id)}">Discard (+14 XP)</button>
+        </div>`);
       }
       for (const bp of engine.archivedBlueprints.slice(-4)) {
         bpLines.push(`<div class="chron-item"><div class="chron-top"><span>${UI_escapeHtml(bp.name)}</span><span class="num" style="color:var(--seaglass);">${bp.cost} Cap</span></div><span class="chron-reason">${UI_escapeHtml(bp.origin)} · ${(bp.efficiency || 1.15).toFixed(2)}× output</span></div>`);
@@ -1024,13 +1296,20 @@ export function bootNMB() {
     } else {
       const rv = chronicleTarget.rival;
       const sp = rv.species || rv.archetype;
-      const pLbl = GAME.personalities[rv.personality]?.label || rv.personality;
-      const corePct = Math.max(0, Math.min(100, Math.round((rv.hp / Math.max(1, rv.maxHp || 280)) * 100)));
-      const rvProbes = Math.round(rv.probes || 0);
+      const isLive = typeof engine.isLiveVisible === 'function' ? engine.isLiveVisible(rv.x, rv.y) : true;
+      const ls = (!isLive && rv.lastSeen) ? rv.lastSeen : null;
+      const persKey = ls ? ls.personality : rv.personality;
+      const pLbl = GAME.personalities[persKey]?.label || persKey;
+      const corePct = ls
+        ? ls.hpPct
+        : Math.max(0, Math.min(100, Math.round((rv.hp / Math.max(1, rv.maxHp || 280)) * 100)));
+      const rvProbes = Math.round(ls ? (ls.probes || 0) : (rv.probes || 0));
       name = rv.name;
-      sub = `${sp.epithet || sp.name} · ${pLbl} · Core ${corePct}% · ${rvProbes.toLocaleString()} probes`;
-      drives = rv.drives || { hunger: 50, caution: 40, plasticity: 45 };
-      chron = rv.chronicle || [];
+      sub = ls
+        ? `${sp.epithet || sp.name} · ${pLbl} · Core ${corePct}% · ${rvProbes.toLocaleString()} probes · Last seen Window ${toRoman(ls.windowNum || 1)}`
+        : `${sp.epithet || sp.name} · ${pLbl} · Core ${corePct}% · ${rvProbes.toLocaleString()} probes`;
+      drives = (ls && ls.drives) ? ls.drives : (rv.drives || { hunger: 50, caution: 40, plasticity: 45 });
+      chron = (ls && Array.isArray(ls.chronicle)) ? ls.chronicle : (rv.chronicle || []);
     }
 
     elChronName.textContent = name;
@@ -1048,6 +1327,19 @@ export function bootNMB() {
     elChronLog.innerHTML = chron.slice(0, 8).map(c =>
       `<div class="chron-item"><div class="chron-top"><span style="color:var(--solar);">${UI_escapeHtml(c.delta)}</span><span class="num" style="color:var(--mist-quiet);">W${c.w} · ${fmtClock(c.t)}</span></div><span class="chron-reason">${UI_escapeHtml(c.reason)}</span></div>`
     ).join('') || '<div class="chron-item"><span class="chron-reason">No temperament shifts recorded yet.</span></div>';
+  }
+
+  if (elBpList) {
+    elBpList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-discard-trial]');
+      if (!btn) return;
+      unlockAudio();
+      const bpId = btn.getAttribute('data-discard-trial');
+      if (bpId && typeof engine.discardTrial === 'function' && engine.discardTrial(bpId)) {
+        audio.playUiClick?.();
+        renderChronicle();
+      }
+    });
   }
 
   document.getElementById('btnOpenChronicle').addEventListener('click', () => {
@@ -1074,13 +1366,16 @@ export function bootNMB() {
     else openRadialAt(window.innerWidth * 0.54, window.innerHeight * 0.54);
   });
 
-  // Speed & Dormancy
-  function setSimSpeed(s) {
-    unlockAudio();
-    engine.setSpeed(s);
+  // Speed & Two-Step End Window Confirm (C2, m3, Polish #6)
+  function syncSpeedUI(s) {
     document.querySelectorAll('[data-speed]').forEach(b => {
       b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-speed')) === s));
     });
+  }
+  function setSimSpeed(s) {
+    unlockAudio();
+    engine.setSpeed(s);
+    syncSpeedUI(s);
     audio.playUiClick?.();
   }
   document.querySelectorAll('[data-speed]').forEach(btn => {
@@ -1088,15 +1383,37 @@ export function bootNMB() {
       setSimSpeed(Number(btn.getAttribute('data-speed')));
     });
   });
-  document.getElementById('btnDormancy').addEventListener('click', () => {
+
+  let dormancyArmedUntil = 0;
+  function clearDormancyArm() {
+    dormancyArmedUntil = 0;
+    if (btnDormancy) btnDormancy.classList.remove('confirm-armed');
+    if (elDormancyLbl) elDormancyLbl.textContent = 'End Window';
+  }
+  function triggerDormancyConfirm() {
+    if (engine.phase !== 'accumulation') return false;
     unlockAudio();
     closeRadial();
     closeAudioPopover();
-    if (engine.forceDormancy()) {
-      audio.playDormancyChime?.();
-      openIntrospectionModal();
+    const nowMs = performance.now();
+    if (dormancyArmedUntil > nowMs) {
+      clearDormancyArm();
+      // C2 / m3: Only flip engine phase; frame() phase-change branch opens Introspection & plays chime once!
+      return Boolean(engine.forceDormancy());
     }
-  });
+    dormancyArmedUntil = nowMs + 2000;
+    if (btnDormancy) {
+      btnDormancy.classList.remove('confirm-armed');
+      void btnDormancy.offsetWidth;
+      btnDormancy.classList.add('confirm-armed');
+    }
+    if (elDormancyLbl) elDormancyLbl.textContent = 'Confirm End?';
+    audio.playUiClick?.();
+    return false;
+  }
+  if (btnDormancy) {
+    btnDormancy.addEventListener('click', () => { triggerDormancyConfirm(); });
+  }
 
   // Doctrine posture buttons inside Chronicle rail
   document.querySelectorAll('[data-risk]').forEach(btn => {
@@ -1120,7 +1437,7 @@ export function bootNMB() {
     document.querySelectorAll('[data-prio]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-prio')) === engine.priorityIdx)));
   }
 
-  // Astronomical Altitude Scale Bar & Tilt Cycle
+  // Astronomical Altitude Scale Bar & Unified Tilt Presets + Eased Home (m9, Polish #4)
   const ALT_ZOOMS = [0.0, 0.28, 0.56, 0.90];
   const TILT_PRESETS = [
     { label: 'Flat', val: 0.0 },
@@ -1129,12 +1446,31 @@ export function bootNMB() {
   ];
   let tiltIdx = 1;
   const btnTilt = document.getElementById('btnTilt');
+  function setTiltPreset(idx) {
+    tiltIdx = ((idx % TILT_PRESETS.length) + TILT_PRESETS.length) % TILT_PRESETS.length;
+    renderer.targetTilt = TILT_PRESETS[tiltIdx].val;
+    if (btnTilt) btnTilt.textContent = TILT_PRESETS[tiltIdx].label;
+  }
+  function goHome() {
+    unlockAudio();
+    setTiltPreset(1);
+    if (engine.bivouacs[0]) {
+      if (typeof renderer.easeToHome === 'function') {
+        renderer.easeToHome(engine.bivouacs[0].x, engine.bivouacs[0].y, 0.10, TILT_PRESETS[1].val, 0.40);
+      } else {
+        renderer.panToWorld(engine.bivouacs[0].x, engine.bivouacs[0].y, 0.10);
+      }
+    }
+    audio.playUiClick?.();
+    if (engine.phase !== 'intro') {
+      tutCamMoved = true;
+      updateTutorial(true);
+    }
+  }
   if (btnTilt) {
     btnTilt.addEventListener('click', () => {
       unlockAudio();
-      tiltIdx = (tiltIdx + 1) % TILT_PRESETS.length;
-      renderer.targetTilt = TILT_PRESETS[tiltIdx].val;
-      btnTilt.textContent = TILT_PRESETS[tiltIdx].label;
+      setTiltPreset(tiltIdx + 1);
       audio.playUiClick?.();
       if (engine.phase !== 'intro') {
         tutCamMoved = true;
@@ -1155,30 +1491,108 @@ export function bootNMB() {
       }
     });
   });
-  document.getElementById('btnHome').addEventListener('click', () => {
-    unlockAudio();
-    if (engine.bivouacs[0]) {
-      renderer.panToWorld(engine.bivouacs[0].x, engine.bivouacs[0].y, 0.0);
-    }
-    renderer.targetTilt = 0.46;
-    tiltIdx = 1;
-    if (btnTilt) btnTilt.textContent = 'Horizon';
-    audio.playUiClick?.();
-    if (engine.phase !== 'intro') {
-      tutCamMoved = true;
-      updateTutorial(true);
-    }
-  });
+  document.getElementById('btnHome').addEventListener('click', () => { goHome(); });
 
-  // World & Lineage settings sheet
+  // World & Lineage settings sheet + Unified bindEngine() with Fade Transition (m8, M10, Polish #5)
   const btnAuto = document.getElementById('btnAutoCycle');
+  function syncAutoCycleUI() {
+    if (!btnAuto) return;
+    btnAuto.setAttribute('aria-pressed', String(Boolean(engine.autoCycle)));
+    btnAuto.textContent = engine.autoCycle ? 'Auto-Cycle: On' : 'Auto-Cycle: Off';
+  }
   btnAuto.addEventListener('click', () => {
     unlockAudio();
     engine.autoCycle = !engine.autoCycle;
-    btnAuto.setAttribute('aria-pressed', String(engine.autoCycle));
-    btnAuto.textContent = engine.autoCycle ? 'Auto-Cycle: On' : 'Auto-Cycle: Off';
+    syncAutoCycleUI();
     audio.playUiClick?.();
   });
+
+  let startWorldArmedUntil = 0;
+  function clearStartWorldArm() {
+    startWorldArmedUntil = 0;
+    if (btnStartWorld) {
+      btnStartWorld.classList.remove('confirm-armed');
+      btnStartWorld.textContent = 'Seed New World';
+    }
+  }
+
+  function bindEngine(newEngine, { resetIntro = true } = {}) {
+    const swap = () => {
+      engine = newEngine;
+      engine.resetWorld(resetIntro);
+      engine.interactiveCollapse = true;
+      engine.setSpeed(1);
+      syncSpeedUI(1);
+      engine.autoCycle = false;
+      syncAutoCycleUI();
+      renderer.lensAttention = false;
+      renderer.lensResources = false;
+      renderer.lensTerritory = false;
+      syncLenses();
+      setTiltPreset(1);
+      radialWorld = {
+        x: engine.bivouacs?.[0]?.x ?? 0,
+        y: engine.bivouacs?.[0]?.y ?? 0,
+        hit: true
+      };
+      dilatedScale = 1.0;
+      prevInDecision = false;
+      miracleFollowedIdx = -1;
+      combatEnterTimer = 0;
+      combatHoldTimer = 0;
+      musicInCombat = false;
+      lastPhase = engine.phase;
+      lastEventKey = '';
+      lastEventTs = performance.now();
+      clearDormancyArm();
+      clearStartWorldArm();
+      renderer.followedProbeIdx = -1;
+      renderer._camInit = false;
+      if (engine.bivouacs[0]) {
+        renderer.panToWorld(engine.bivouacs[0].x, engine.bivouacs[0].y, 0.10);
+      }
+      renderer.targetTilt = TILT_PRESETS[1].val;
+      audio.resetSoundscape?.();
+      closeRadial();
+      closeChronicle();
+      closeAudioPopover();
+      closeDialog(modalWorld);
+      closeDialog(modalDirective);
+      closeDialog(modalIntro);
+      closeDialog(modalMiracle);
+      closeDialog(modalCollapse);
+      closeDialog(modalEnd);
+      closeGuide(true);
+      resBtnMap.clear();
+      if (elResRow) elResRow.innerHTML = '';
+      overrideBtnMap.clear();
+      if (radialOverrideSub) radialOverrideSub.innerHTML = '';
+      if (seedInput) seedInput.value = String(engine.seed);
+      tutCamAnchor = null;
+      tutCamMoved = false;
+      tutPingLocked = false;
+      tutLensToggled = false;
+      tutChronicleOpened = false;
+      tutIntroActed = false;
+      tutBaseline = {
+        windowNum: engine.windowNum,
+        appliedCount: Array.isArray(engine.appliedCards) ? engine.appliedCards.length : 0
+      };
+      syncDoctrineUI();
+      applyDisclosure();
+      renderTutorialCard();
+      saveNow();
+    };
+    if (elWorldFade) {
+      elWorldFade.classList.add('active');
+      swap();
+      requestAnimationFrame(() => {
+        setTimeout(() => { elWorldFade.classList.remove('active'); }, 180);
+      });
+    } else {
+      swap();
+    }
+  }
 
   function openWorldModal() {
     unlockAudio();
@@ -1186,7 +1600,9 @@ export function bootNMB() {
     closeChronicle();
     closeAudioPopover();
     closeGuide(true);
-    modalWorld.hidden = false;
+    clearStartWorldArm();
+    syncAutoCycleUI();
+    openDialog(modalWorld);
     renderTutorialCard();
     audio.playUiClick?.();
   }
@@ -1194,7 +1610,8 @@ export function bootNMB() {
   document.getElementById('btnNewWorld').addEventListener('click', openWorldModal);
   document.getElementById('btnCancelWorld').addEventListener('click', () => {
     unlockAudio();
-    modalWorld.hidden = true;
+    clearStartWorldArm();
+    closeDialog(modalWorld);
     renderTutorialCard();
     audio.playUiClick?.();
   });
@@ -1225,50 +1642,35 @@ export function bootNMB() {
   ['cfgSize', 'cfgAggro', 'cfgRich', 'cfgStorm', 'cfgVol', 'cfgDecay'].forEach(id => {
     document.getElementById(id).addEventListener('input', syncSliderLabels);
   });
-  document.getElementById('btnStartWorld').addEventListener('click', () => {
-    unlockAudio();
-    const seed = Number(document.getElementById('cfgSeed').value) || Date.now();
-    const cfg = {
-      worldSize: Number(document.getElementById('cfgSize').value),
-      rivalAggression: Number(document.getElementById('cfgAggro').value),
-      richness: Number(document.getElementById('cfgRich').value),
-      stormRate: Number(document.getElementById('cfgStorm').value),
-      volatility: Number(document.getElementById('cfgVol').value),
-      decayRate: Number(document.getElementById('cfgDecay').value),
-      playerSpecies: document.getElementById('cfgSpecies').value || 'myrmidon'
-    };
-    engine = new NMBEngine(seed, cfg);
-    engine.interactiveCollapse = true;
-    engine.resetWorld(true);
-    radialWorld = {
-      x: engine.bivouacs?.[0]?.x ?? 0,
-      y: engine.bivouacs?.[0]?.y ?? 0
-    };
-    dilatedScale = 1.0;
-    prevInDecision = false;
-    miracleFollowedIdx = -1;
-    renderer.followedProbeIdx = -1;
-    renderer._camInit = false;
-    if (engine.bivouacs[0]) {
-      renderer.panToWorld(engine.bivouacs[0].x, engine.bivouacs[0].y, 0.0);
-    }
-    renderer.targetTilt = 0.46;
-    modalWorld.hidden = true;
-    modalDirective.hidden = true;
-    modalIntro.hidden = true;
-    modalMiracle.hidden = true;
-    modalCollapse.hidden = true;
-    modalEnd.hidden = true;
-    closeGuide(true);
-    tutCamAnchor = null;
-    tutBaseline = {
-      windowNum: engine.windowNum,
-      appliedCount: Array.isArray(engine.appliedCards) ? engine.appliedCards.length : 0
-    };
-    syncDoctrineUI();
-    renderTutorialCard();
-    audio.playUiClick?.();
-  });
+  if (btnStartWorld) {
+    btnStartWorld.addEventListener('click', () => {
+      unlockAudio();
+      const nowMs = performance.now();
+      if (engine.windowNum > 1 && startWorldArmedUntil <= nowMs) {
+        startWorldArmedUntil = nowMs + 2000;
+        btnStartWorld.classList.remove('confirm-armed');
+        void btnStartWorld.offsetWidth;
+        btnStartWorld.classList.add('confirm-armed');
+        btnStartWorld.textContent = 'Confirm Reset?';
+        audio.playUiClick?.();
+        return;
+      }
+      clearStartWorldArm();
+      const rawSeed = Number(document.getElementById('cfgSeed').value);
+      const seed = (Number.isFinite(rawSeed) && rawSeed !== 0 ? (rawSeed >>> 0) : (Date.now() >>> 0)) || 1;
+      const cfg = {
+        worldSize: Number(document.getElementById('cfgSize').value),
+        rivalAggression: Number(document.getElementById('cfgAggro').value),
+        richness: Number(document.getElementById('cfgRich').value),
+        stormRate: Number(document.getElementById('cfgStorm').value),
+        volatility: Number(document.getElementById('cfgVol').value),
+        decayRate: Number(document.getElementById('cfgDecay').value),
+        playerSpecies: document.getElementById('cfgSpecies').value || 'myrmidon'
+      };
+      bindEngine(new NMBEngine(seed, cfg), { resetIntro: true });
+      audio.playUiClick?.();
+    });
+  }
 
   // Apex emergence & Rival collapse choice buttons
   document.querySelectorAll('[data-miracle]').forEach(btn => {
@@ -1279,7 +1681,8 @@ export function bootNMB() {
       renderer.followedProbeIdx = -1;
       miracleFollowedIdx = -1;
       audio.playDirectiveLock?.();
-      modalMiracle.hidden = true;
+      closeDialog(modalMiracle);
+      applyDisclosure();
       renderTutorialCard();
     });
   });
@@ -1290,39 +1693,17 @@ export function bootNMB() {
       engine.resolveCollapseChoice(choice);
       renderer.followedProbeIdx = -1;
       audio.playRivalCollapse?.(choice === 'dismantle' ? 'dismantle' : 'assimilate');
-      modalCollapse.hidden = true;
+      closeDialog(modalCollapse);
       renderTutorialCard();
     });
   });
   document.getElementById('btnNextWorld').addEventListener('click', () => {
     unlockAudio();
     const keptMeta = engine.metaInsights;
-    engine = new NMBEngine(engine.seed + 7919, engine.config);
-    engine.interactiveCollapse = true;
-    engine.metaInsights = keptMeta;
-    engine.resetWorld(false);
-    radialWorld = {
-      x: engine.bivouacs?.[0]?.x ?? 0,
-      y: engine.bivouacs?.[0]?.y ?? 0
-    };
-    dilatedScale = 1.0;
-    prevInDecision = false;
-    miracleFollowedIdx = -1;
-    renderer.followedProbeIdx = -1;
-    renderer._camInit = false;
-    if (engine.bivouacs[0]) {
-      renderer.panToWorld(engine.bivouacs[0].x, engine.bivouacs[0].y, 0.0);
-    }
-    renderer.targetTilt = 0.46;
-    modalEnd.hidden = true;
-    closeGuide(true);
-    tutCamAnchor = null;
-    tutBaseline = {
-      windowNum: engine.windowNum,
-      appliedCount: Array.isArray(engine.appliedCards) ? engine.appliedCards.length : 0
-    };
-    syncDoctrineUI();
-    renderTutorialCard();
+    const nextSeed = ((engine.seed + 7919) >>> 0) || 1;
+    const nextEng = new NMBEngine(nextSeed, engine.config);
+    nextEng.metaInsights = keptMeta;
+    bindEngine(nextEng, { resetIntro: false });
     audio.playUiClick?.();
   });
 
@@ -1461,7 +1842,7 @@ export function bootNMB() {
     canvas.style.cursor = '';
   });
 
-  // Scroll: when Priority Ping Radial is open, scroll dials LOW / MEDIUM / HIGH; otherwise zooms 3D camera
+  // Scroll: when Priority Ping Radial is open, scroll dials LOW / MEDIUM / HIGH; otherwise proportional cursor-anchored 3D zoom (m4, Polish #3)
   window.addEventListener('wheel', (e) => {
     if (
       !modalIntro.hidden ||
@@ -1469,8 +1850,7 @@ export function bootNMB() {
       (modalGuide && !modalGuide.hidden) ||
       !modalDirective.hidden ||
       !modalEnd.hidden ||
-      chronicleOpen ||
-      (e.target && e.target.closest && e.target.closest('.spatial-sheet, #audioPopover, #tutorialCard'))
+      (e.target && e.target.closest && e.target.closest('.chronicle-rail, .spatial-sheet, #audioPopover, #tutorialCard'))
     ) return;
     e.preventDefault();
     unlockAudio();
@@ -1486,16 +1866,22 @@ export function bootNMB() {
     const rect = canvas.getBoundingClientRect();
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
-    renderer.zoomAtScreenPoint(sx, sy, e.deltaY > 0 ? 0.055 : -0.055);
-    if (engine.phase !== 'intro') {
-      tutCamMoved = true;
-      updateTutorial(true);
+    const zoomStep = Math.max(-0.06, Math.min(0.06, e.deltaY * 0.0006));
+    if (Math.abs(zoomStep) > 1e-5) {
+      renderer.zoomAtScreenPoint(sx, sy, zoomStep);
+      if (engine.phase !== 'intro') {
+        tutCamMoved = true;
+        updateTutorial(true);
+      }
     }
   }, { passive: false });
 
-  // Keyboard shortcuts
+  // Keyboard shortcuts (M12: native Tab preserved; A toggles Attention; Space/Enter preserved on interactive elements)
   window.addEventListener('keydown', (e) => {
     if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+    if ((e.key === ' ' || e.key === 'Enter') && e.target && e.target.closest && e.target.closest('button, a, [role="tab"]')) {
+      return;
+    }
     unlockAudio();
     if (e.key === 'Escape') {
       const hadOverlay = (modalGuide && !modalGuide.hidden) || !modalWorld.hidden || radialOpen || chronicleOpen || (elAudioPop && !elAudioPop.hidden);
@@ -1504,7 +1890,8 @@ export function bootNMB() {
       closeChronicle();
       closeAudioPopover();
       if (!modalWorld.hidden) {
-        modalWorld.hidden = true;
+        clearStartWorldArm();
+        closeDialog(modalWorld);
         renderTutorialCard();
       }
       if (modalMiracle.hidden) renderer.followedProbeIdx = -1;
@@ -1524,7 +1911,8 @@ export function bootNMB() {
     if (modalGuide && !modalGuide.hidden) return;
     if (!modalWorld.hidden) {
       if (e.key === 'w' || e.key === 'W') {
-        modalWorld.hidden = true;
+        clearStartWorldArm();
+        closeDialog(modalWorld);
         renderTutorialCard();
         audio.playUiClick?.();
       }
@@ -1534,22 +1922,24 @@ export function bootNMB() {
       return;
     }
 
-    if (e.key === 'Tab') {
-      e.preventDefault();
+    if (e.key === 'a' || e.key === 'A') {
       renderer.lensAttention = !renderer.lensAttention;
       syncLenses();
+      applyDisclosure();
       audio.playUiClick?.();
       tutLensToggled = true;
       updateTutorial(true);
     } else if (e.key === 'r' || e.key === 'R') {
       renderer.lensResources = !renderer.lensResources;
       syncLenses();
+      applyDisclosure();
       audio.playUiClick?.();
       tutLensToggled = true;
       updateTutorial(true);
     } else if (e.key === 't' || e.key === 'T') {
       renderer.lensTerritory = !renderer.lensTerritory;
       syncLenses();
+      applyDisclosure();
       audio.playUiClick?.();
       tutLensToggled = true;
       updateTutorial(true);
@@ -1558,7 +1948,7 @@ export function bootNMB() {
         if (radialOpen) lockDialedPing();
         else {
           openRadialAt(lastMouseX, lastMouseY);
-          audio.playUiClick?.();
+          if (radialOpen) audio.playUiClick?.();
         }
       }
     } else if (e.key === 'c' || e.key === 'C') {
@@ -1568,23 +1958,10 @@ export function bootNMB() {
     } else if (e.key === 'w' || e.key === 'W') {
       openWorldModal();
     } else if (e.key === 'i' || e.key === 'I') {
-      closeRadial();
-      closeAudioPopover();
-      if (engine.forceDormancy()) {
-        audio.playDormancyChime?.();
-        openIntrospectionModal();
-      }
+      triggerDormancyConfirm();
     } else if (e.key === 'h' || e.key === 'H') {
       if (modalMiracle.hidden && modalCollapse.hidden && engine.bivouacs[0]) {
-        renderer.panToWorld(engine.bivouacs[0].x, engine.bivouacs[0].y, 0.0);
-        renderer.targetTilt = 0.46;
-        tiltIdx = 1;
-        if (btnTilt) btnTilt.textContent = 'Horizon';
-        audio.playUiClick?.();
-        if (engine.phase !== 'intro') {
-          tutCamMoved = true;
-          updateTutorial(true);
-        }
+        goHome();
       }
     } else if (e.key === 'Backspace' || e.key === 'Delete') {
       if (radialOpen && engine.removePingAt(radialWorld.x, radialWorld.y)) {
@@ -1599,7 +1976,7 @@ export function bootNMB() {
         audio.playUiClick?.();
       } else {
         openRadialAt(window.innerWidth * 0.54, window.innerHeight * 0.54);
-        audio.playUiClick?.();
+        if (radialOpen) audio.playUiClick?.();
       }
     } else if (e.key === '1') {
       setSimSpeed(1);
@@ -1633,13 +2010,13 @@ export function bootNMB() {
         unlockAudio();
         if (engine.chooseDirective(d.id)) {
           audio.playDirectiveLock?.();
-          modalDirective.hidden = true;
+          closeDialog(modalDirective);
           updateTutorial(true);
         }
       });
       elDirGrid.appendChild(b);
     }
-    modalDirective.hidden = false;
+    openDialog(modalDirective);
     renderTutorialCard();
   }
 
@@ -1662,10 +2039,20 @@ export function bootNMB() {
     const baseCap = engine.getEffectiveCapacity ? engine.getEffectiveCapacity() : 100;
     const usedCap = engine.getArchiveUsed ? engine.getArchiveUsed() : 0;
     let pendingCapGain = 0;
+    let curDirCount = 0;
+    for (let i = 0; i < engine.maxProbes; i++) {
+      if (engine.alive[i] && engine.faction[i] === 0 && engine.cat[i] === CAT_DIRECTOR) curDirCount++;
+    }
+    let dirHeadroom = Math.max(0, 8 - curDirCount);
     for (const hIdx of (engine.introspectionPicks?.hivemind || [])) {
       const hc = engine.introspectionPools?.hivemind?.[hIdx];
       if (hc?.effect?.capacityFlat) pendingCapGain += hc.effect.capacityFlat;
-      if (hc?.effect?.addBivouac) pendingCapGain += hc.effect.addBivouac * (GAME.memory?.bivouacCapacityGain || 35);
+      if (hc?.effect?.addBivouac) pendingCapGain += hc.effect.addBivouac * (GAME.memory?.bivouacCapacityGain || 12);
+      if (hc?.effect?.spawnDirectors && dirHeadroom > 0) {
+        const addDirs = Math.min(dirHeadroom, hc.effect.spawnDirectors);
+        pendingCapGain += addDirs * (GAME.memory?.directorCapacityGain || 14);
+        dirHeadroom -= addDirs;
+      }
     }
     const bpPickedCost = (engine.introspectionPicks?.blueprint || []).reduce(
       (acc, bIdx) => acc + (engine.introspectionPools?.blueprint?.[bIdx]?.cost || 0),
@@ -1721,8 +2108,9 @@ export function bootNMB() {
         ${card.unique ? '<span class="unique-pip">UNIQUE</span>' : ''}
       </div>`;
 
-      // Blueprint Memory cost chip & Fidelity % retention gamble badge
+      // M3: Compute Blueprint Memory cost & Fidelity % LIVE from current availFreeCap (reflects Pool 2 Memory picks!)
       let metaItems = '';
+      let liveTradeoff = card.tradeoff || '';
       if (card.cost > 0 || card.kind === 'blueprint_gamble') {
         let otherBpCost = 0;
         if (st.key === 'blueprint') {
@@ -1737,12 +2125,15 @@ export function bootNMB() {
           metaItems += `<span class="mem-chip num">${card.cost} Mem</span>`;
         }
         if (card.kind === 'blueprint_gamble') {
-          const fidPct = typeof card.fidelityPct === 'number'
-            ? card.fidelityPct
-            : (card.cost <= availFreeCap ? 100 : Math.max(12, Math.round((availFreeCap / Math.max(1, card.cost)) * 100)));
+          const fidPct = card.cost <= availFreeCap
+            ? 100
+            : Math.max(12, Math.round((availFreeCap / Math.max(1, card.cost)) * 100));
           const fidCls = fidPct >= 100 ? 'fid-safe' : (fidPct >= 50 ? 'fid-warn' : 'fid-danger');
           const fidLbl = fidPct >= 100 ? '100% Fidelity' : (fidPct >= 50 ? `${fidPct}% Fidelity Gamble` : `${fidPct}% Fidelity Risk`);
           metaItems += `<span class="fidelity-badge ${fidCls} num">${fidLbl}</span>`;
+          liveTradeoff = fidPct < 100
+            ? `${fidPct}% fidelity — exceeds free Memory (${availFreeCap}/${card.cost}).`
+            : '';
         } else if (st.key === 'blueprint' && card.cost > 0 && card.cost > availFreeCap) {
           const estFid = Math.max(12, Math.round((availFreeCap / Math.max(1, card.cost)) * 100));
           const fidCls = estFid >= 50 ? 'fid-warn' : 'fid-danger';
@@ -1751,7 +2142,7 @@ export function bootNMB() {
       }
       const metaHtml = metaItems ? `<div class="card-meta-row">${metaItems}</div>` : '';
       const tradeCls = card.kind === 'blueprint_gamble' ? 'card-cost cost-gamble' : 'card-cost';
-      const tradeHtml = card.tradeoff ? `<span class="${tradeCls}">${UI_escapeHtml(card.tradeoff)}</span>` : '';
+      const tradeHtml = liveTradeoff ? `<span class="${tradeCls}">${UI_escapeHtml(liveTradeoff)}</span>` : '';
 
       btn.innerHTML = `
         <div>
@@ -1850,9 +2241,10 @@ export function bootNMB() {
     if (engine.confirmIntrospectionPools()) {
       audio.playDirectiveLock?.();
       tutIntroActed = true;
-      modalIntro.hidden = true;
+      closeDialog(modalIntro);
+      applyDisclosure();
       updateTutorial(true);
-      try { localStorage.setItem(GAME.saveKey, engine.serialize()); } catch (_) {}
+      saveNow();
     }
   });
 
@@ -1860,52 +2252,129 @@ export function bootNMB() {
     closeRadial();
     closeChronicle();
     closeAudioPopover();
+    clearDormancyArm();
     introStageIdx = 0;
     lastRerolledSlotKey = '';
     const t = engine.windowTelemetry || { harvested: 0, replications: 0, dominantFunction: 'COLLECTION' };
     elIntroTele.textContent = `Window ${toRoman(engine.windowNum)} dormant · ${Math.round(t.harvested || 0).toLocaleString()} harvested · ${t.replications || 0} replicated`;
     renderIntroPools();
-    modalIntro.hidden = false;
+    openDialog(modalIntro);
     renderTutorialCard();
   }
 
-  // Smooth live resource strip with SVG icons, net/s popovers, and silent bottleneck click-to-jump
+  // m2: Cached in-place DOM updates for resource strip (eliminates 8 Hz innerHTML hover/click drops)
+  const resBtnMap = new Map();
+  function ensureResButton(key, svgHtml, labelName) {
+    let rec = resBtnMap.get(key);
+    if (rec) return rec;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'res-item';
+    btn.setAttribute('data-res-jump', key);
+    if (svgHtml) {
+      btn.insertAdjacentHTML('beforeend', svgHtml);
+    }
+    let dotEl = null;
+    if (key === 'memory') {
+      dotEl = document.createElement('span');
+      dotEl.className = 'bottleneck-dot';
+      dotEl.setAttribute('aria-hidden', 'true');
+      btn.appendChild(dotEl);
+    }
+    const valEl = document.createElement('span');
+    valEl.className = key === 'memory' ? '' : 'num';
+    if (key === 'memory') {
+      valEl.style.color = 'var(--solar)';
+      valEl.textContent = 'Memory';
+    }
+    btn.appendChild(valEl);
+    if (key === 'energy') {
+      dotEl = document.createElement('span');
+      dotEl.className = 'bottleneck-dot';
+      dotEl.setAttribute('aria-hidden', 'true');
+      dotEl.hidden = true;
+      btn.appendChild(dotEl);
+    }
+    const pop = document.createElement('span');
+    pop.className = 'res-pop';
+    const strong = document.createElement('strong');
+    strong.textContent = labelName;
+    const sep1 = document.createTextNode(' · ');
+    const rateEl = document.createElement('span');
+    rateEl.className = 'num';
+    const tailEl = document.createElement('span');
+    pop.appendChild(strong);
+    pop.appendChild(sep1);
+    pop.appendChild(rateEl);
+    pop.appendChild(tailEl);
+    btn.appendChild(pop);
+
+    // Maintain deterministic order: minerals in catalog order, then energy, then memory
+    const keyOrder = [...GAME.resources.map(r => r.id), 'energy', 'memory'];
+    const myIdx = keyOrder.indexOf(key);
+    let insertBeforeBtn = null;
+    if (myIdx >= 0) {
+      for (let k = myIdx + 1; k < keyOrder.length; k++) {
+        const nextRec = resBtnMap.get(keyOrder[k]);
+        if (nextRec && nextRec.btn) { insertBeforeBtn = nextRec.btn; break; }
+      }
+    }
+    if (insertBeforeBtn) elResRow.insertBefore(btn, insertBeforeBtn);
+    else elResRow.appendChild(btn);
+    rec = { btn, valEl, dotEl, rateEl, tailEl };
+    resBtnMap.set(key, rec);
+    return rec;
+  }
+
   function renderReserves() {
-    let html = '';
     for (const r of GAME.resources) {
-      if (!engine.discoveredResources[r.id]) continue;
+      const shown = Boolean(engine.discoveredResources[r.id]);
+      const existing = resBtnMap.get(r.id);
+      if (!shown) {
+        if (existing) existing.btn.hidden = true;
+        continue;
+      }
+      const rec = ensureResButton(r.id, RES_SVGS[r.id], r.name);
+      rec.btn.hidden = false;
       const val = Math.floor(engine.resources[r.id]);
       const rate = engine.resRates[r.id] || 0;
-      const rateCls = rate >= 0 ? 'rate-pos' : 'rate-neg';
-      const rateStr = `${rate >= 0 ? '+' : ''}${rate.toFixed(1)}/s`;
       const colCnt = engine.activeCollectors[r.id] || 0;
-      html += `
-        <button type="button" class="res-item" data-res-jump="${r.id}" aria-label="${r.name} ${val.toLocaleString()}">
-          ${RES_SVGS[r.id]}
-          <span class="num">${val.toLocaleString()}</span>
-          <span class="res-pop"><strong>${r.name}</strong> · <span class="num ${rateCls}">${rateStr}</span> · ${colCnt} active</span>
-        </button>`;
+      const valStr = val.toLocaleString();
+      if (rec.valEl.textContent !== valStr) {
+        rec.valEl.textContent = valStr;
+        rec.btn.setAttribute('aria-label', `${r.name} ${valStr}`);
+      }
+      rec.rateEl.className = `num ${rate >= 0 ? 'rate-pos' : 'rate-neg'}`;
+      rec.rateEl.textContent = `${rate >= 0 ? '+' : ''}${rate.toFixed(1)}/s`;
+      rec.tailEl.textContent = ` · ${colCnt} active`;
     }
+
+    const eRec = ensureResButton('energy', RES_SVGS.energy, 'Energy');
+    eRec.btn.hidden = false;
     const ePct = Math.round((engine.energy / Math.max(1, engine.energyCap)) * 100);
     const eSign = engine.energyNet >= 0 ? '+' : '';
-    const eCls = engine.energyNet >= 0 ? 'rate-pos' : 'rate-neg';
-    const eDot = engine.bottlenecks.energyLow ? '<span class="bottleneck-dot" aria-hidden="true"></span>' : '';
-    html += `
-      <button type="button" class="res-item" data-res-jump="energy" aria-label="Energy ${ePct} percent">
-        ${RES_SVGS.energy}
-        <span class="num" style="color:${engine.bottlenecks.energyLow ? 'var(--rose)' : 'var(--solar)'};">${ePct}%</span>
-        ${eDot}
-        <span class="res-pop"><strong>Energy</strong> · <span class="num ${eCls}">${eSign}${engine.energyNet.toFixed(1)}/s</span> · ${Math.round(engine.energy)} / ${Math.round(engine.energyCap)} · click to locate vent</span>
-      </button>`;
-    if (engine.bottlenecks.memoryFull) {
-      html += `
-        <button type="button" class="res-item" data-res-jump="memory" aria-label="Memory nearly full">
-          <span class="bottleneck-dot" aria-hidden="true"></span>
-          <span style="color:var(--solar);">Memory</span>
-          <span class="res-pop"><strong>Memory saturated</strong> · ${engine.getArchiveUsed()} / ${engine.getEffectiveCapacity()} · click to open Chronicle</span>
-        </button>`;
+    const ePctStr = `${ePct}%`;
+    if (eRec.valEl.textContent !== ePctStr) {
+      eRec.valEl.textContent = ePctStr;
+      eRec.btn.setAttribute('aria-label', `Energy ${ePct} percent`);
     }
-    elResRow.innerHTML = html;
+    eRec.valEl.style.color = engine.bottlenecks.energyLow ? 'var(--rose)' : 'var(--solar)';
+    if (eRec.dotEl) eRec.dotEl.hidden = !engine.bottlenecks.energyLow;
+    eRec.rateEl.className = `num ${engine.energyNet >= 0 ? 'rate-pos' : 'rate-neg'}`;
+    eRec.rateEl.textContent = `${eSign}${engine.energyNet.toFixed(1)}/s`;
+    eRec.tailEl.textContent = ` · ${Math.round(engine.energy)} / ${Math.round(engine.energyCap)} · click to locate vent`;
+
+    const memFull = Boolean(engine.bottlenecks.memoryFull);
+    const existingMem = resBtnMap.get('memory');
+    if (memFull) {
+      const mRec = ensureResButton('memory', '', 'Memory saturated');
+      mRec.btn.hidden = false;
+      mRec.btn.setAttribute('aria-label', 'Memory nearly full');
+      mRec.rateEl.textContent = `${engine.getArchiveUsed()} / ${engine.getEffectiveCapacity()}`;
+      mRec.tailEl.textContent = ' · click to open Chronicle';
+    } else if (existingMem) {
+      existingMem.btn.hidden = true;
+    }
   }
 
   elResRow.addEventListener('click', (e) => {
@@ -1930,12 +2399,28 @@ export function bootNMB() {
   let lastTs = performance.now();
   let uiAccum = 0;
   let saveAccum = 0;
-  let lastPhase = engine.phase;
+  let lastPhase = (bootPendingIntro || bootPendingTerminal) ? 'accumulation' : engine.phase;
   let lastEventKey = '';
   let lastEventTs = performance.now();
   let dilatedScale = 1.0;
   let prevInDecision = false;
   let miracleFollowedIdx = -1;
+  let combatEnterTimer = 0;
+  let combatHoldTimer = 0;
+  let musicInCombat = false;
+
+  const GLOBAL_AUDIO_TYPES = new Set([
+    'revelation', 'apex', 'solar_storm', 'tectonic_quake',
+    'rival_collapse', 'assimilation', 'dismantle', 'dormancy', 'awakening'
+  ]);
+
+  function _worldDist2Wrap(x1, y1, x2, y2) {
+    let dx = x2 - x1;
+    if (dx > 1.0) dx -= 2.0;
+    else if (dx < -1.0) dx += 2.0;
+    const dy = y2 - y1;
+    return dx * dx + dy * dy;
+  }
 
   function frame(now) {
     const rawDt = Math.min(0.05, (now - lastTs) / 1000);
@@ -1961,7 +2446,7 @@ export function bootNMB() {
 
     // Defensive sync if decision prompts are resolved programmatically
     if (!engine.miraclePrompt && !modalMiracle.hidden) {
-      modalMiracle.hidden = true;
+      closeDialog(modalMiracle);
       if (miracleFollowedIdx >= 0 && renderer.followedProbeIdx === miracleFollowedIdx) {
         renderer.followedProbeIdx = -1;
       }
@@ -1969,40 +2454,52 @@ export function bootNMB() {
       renderTutorialCard();
     }
     if (!engine.collapsePrompt && !modalCollapse.hidden) {
-      modalCollapse.hidden = true;
+      closeDialog(modalCollapse);
       renderTutorialCard();
     }
 
-    // Trigger Awakening Directive at start of Contemplation
+    // Trigger Awakening Directive at start of Contemplation (C2: auto-pick when autoCycle is active!)
     if (engine.phase === 'contemplation' && engine.directivePrompt && !engine.directiveLocked && modalDirective.hidden && modalIntro.hidden && modalWorld.hidden) {
-      openDirectiveModal();
+      if (engine.autoCycle) {
+        engine.chooseDirective(engine.windowDirective || GAME.directives[0].id);
+      } else {
+        openDirectiveModal();
+      }
     }
 
-    // Handle phase transitions
+    // Handle phase transitions (C2 / m3: sole trigger for opening Introspection modal!)
     if (engine.phase !== lastPhase) {
       if (engine.phase === 'introspection') {
+        clearDormancyArm();
         if (engine.autoCycle) {
-          engine.pickPoolCard('accumulation', 0);
-          engine.pickPoolCard('accumulation', 1);
-          engine.pickPoolCard('hivemind', 0);
-          engine.pickPoolCard('hivemind', 1);
-          engine.pickPoolCard('blueprint', 0);
-          engine.pickPoolCard('blueprint', 1);
+          for (const poolName of ['accumulation', 'hivemind', 'blueprint']) {
+            const list = engine.introspectionPools?.[poolName] || [];
+            const picks = engine.introspectionPicks?.[poolName] || [];
+            const need = Math.min(2, list.length);
+            for (let s = 0; s < list.length && picks.length < need; s++) {
+              if (!picks.includes(s)) engine.pickPoolCard(poolName, s);
+            }
+          }
           engine.confirmIntrospectionPools();
         } else {
           audio.playDormancyChime?.();
           openIntrospectionModal();
         }
       } else if (engine.phase === 'victory' || engine.phase === 'core_reset') {
+        clearDormancyArm();
+        engine.miraclePrompt = null;
+        engine.collapsePrompt = null;
+        closeDialog(modalMiracle);
+        closeDialog(modalCollapse);
         closeRadial();
         closeChronicle();
         closeAudioPopover();
         closeGuide(true);
-        modalEnd.hidden = false;
         document.getElementById('endTitle').textContent = engine.phase === 'victory' ? 'Planetary threshold reached' : 'Hivemind Core lost';
         document.getElementById('endBody').textContent = engine.phase === 'victory'
           ? `${VOICE.victoryLine} Crust remaining: ${engine.getCrustRemainingPct().toFixed(1)}%.`
           : VOICE.coreResetLine;
+        openDialog(modalEnd);
         if (engine.phase === 'victory') audio.playVictoryFanfare?.();
         else audio.playCoreReset?.();
       }
@@ -2052,7 +2549,7 @@ export function bootNMB() {
       document.getElementById('apexYieldArc').textContent = `+${28 * mp.tier} Archival XP`;
       document.getElementById('apexYieldAut').textContent = `+${16 * mp.tier} Both XP`;
       document.getElementById('apexYieldFld').textContent = `+${32 * mp.tier} Field XP`;
-      modalMiracle.hidden = false;
+      openDialog(modalMiracle);
       renderTutorialCard();
       audio.playApexEmergence?.();
     }
@@ -2076,21 +2573,57 @@ export function bootNMB() {
       const probeCnt = Math.round(cp.probes || 0).toLocaleString();
       document.getElementById('collapseTitle').textContent = `${cp.name} core failing`;
       document.getElementById('collapseBody').textContent = `The ${spName} (${cp.personality}) Hivemind has lost containment integrity with ${probeCnt} probes remaining. Choose whether to assimilate its architecture into Memory or dismantle it for high-tier alloys.`;
-      modalCollapse.hidden = false;
+      openDialog(modalCollapse);
       renderTutorialCard();
       audio.playRivalCollapse?.('prompt');
     }
 
-    // Render live WebGL2 3D canvas + drive scale-aware swarm audio, adaptive music & sim SFX
+    // Render live WebGL2 3D canvas + drive spatially-filtered audio, adaptive music & sim SFX (M11)
     renderer.draw(engine, now / 1000);
     const logicalProbes = typeof engine.getLogicalPlayerProbes === 'function'
       ? engine.getLogicalPlayerProbes()
       : (engine.playerProbeCount || 1);
-    const inCombat = Boolean(
-      (engine.fxBursts && engine.fxBursts.length > 0) ||
-      (engine.fxShots && engine.fxShots.length > 0) ||
-      (engine.conflicts && engine.conflicts.length > 0)
-    );
+
+    const camWx = (renderer.camLon || 0) / Math.PI;
+    const camWy = (renderer.camLat || 0) / 1.626245;
+    const core0 = engine.bivouacs && engine.bivouacs[0];
+    let localCombatNow = false;
+    const isNearLiveCombat = (x, y) => {
+      if (typeof engine.isLiveVisible === 'function' && !engine.isLiveVisible(x, y)) return false;
+      if (_worldDist2Wrap(x, y, camWx, camWy) <= 0.35 * 0.35) return true;
+      if (core0 && _worldDist2Wrap(x, y, core0.x, core0.y) <= 0.20 * 0.20) return true;
+      return false;
+    };
+    if (engine.conflicts && engine.conflicts.length > 0) {
+      for (let ci = 0; ci < engine.conflicts.length; ci++) {
+        if (isNearLiveCombat(engine.conflicts[ci].x, engine.conflicts[ci].y)) {
+          localCombatNow = true;
+          break;
+        }
+      }
+    }
+    if (!localCombatNow && engine.fxBursts && engine.fxBursts.length > 0) {
+      for (let bi = 0; bi < engine.fxBursts.length; bi++) {
+        if (isNearLiveCombat(engine.fxBursts[bi].x, engine.fxBursts[bi].y)) {
+          localCombatNow = true;
+          break;
+        }
+      }
+    }
+    if (localCombatNow) {
+      combatEnterTimer = Math.min(2.0, combatEnterTimer + rawDt);
+      combatHoldTimer = 6.0;
+      if (combatEnterTimer >= 1.5) musicInCombat = true;
+    } else {
+      combatEnterTimer = Math.max(0, combatEnterTimer - rawDt * 2.0);
+      if (combatHoldTimer > 0) {
+        combatHoldTimer = Math.max(0, combatHoldTimer - rawDt);
+        if (combatHoldTimer <= 0) musicInCombat = false;
+      } else {
+        musicInCombat = false;
+      }
+    }
+
     const winDurNow = typeof engine.getWindowDuration === 'function'
       ? Math.max(1, engine.getWindowDuration())
       : 120;
@@ -2100,12 +2633,33 @@ export function bootNMB() {
     const inRecessionNow = engine.phase === 'accumulation' && remSecNow <= (GAME.pacing?.twilightDuration ?? 15);
     const solarStormNow = Boolean(engine.weather && engine.weather.solarStormTimer > 0);
 
-    audio.updateSoundscape(rawDt, renderer.zoom, engine.phase, logicalProbes, inCombat, solarStormNow, inRecessionNow);
+    audio.updateSoundscape(rawDt, renderer.zoom, engine.phase, logicalProbes, musicInCombat, solarStormNow, inRecessionNow);
 
     const simAudioEvs = engine.drainAudioEvents?.();
     if (simAudioEvs && simAudioEvs.length) {
+      const hasLiveVis = typeof engine.isLiveVisible === 'function';
       for (let ai = 0; ai < simAudioEvs.length; ai++) {
-        audio.handleSimEvent?.(simAudioEvs[ai], renderer.zoom);
+        const ev = simAudioEvs[ai];
+        if (!ev) continue;
+        if (GLOBAL_AUDIO_TYPES.has(ev.type)) {
+          audio.handleSimEvent?.(ev, renderer.zoom);
+          continue;
+        }
+        const hasPos = Number.isFinite(ev.x) && Number.isFinite(ev.y);
+        if (hasPos && hasLiveVis && !engine.isLiveVisible(ev.x, ev.y)) continue;
+        let gainScale = 1.0;
+        let panOverride = null;
+        if (hasPos) {
+          const dist = Math.sqrt(_worldDist2Wrap(ev.x, ev.y, camWx, camWy));
+          const u = Math.max(0, Math.min(1, (dist - 0.10) / 0.40));
+          gainScale = 1.0 - (u * u * (3 - 2 * u));
+          if (gainScale <= 0.01) continue;
+          const sp = renderer.worldToScreen?.(ev.x, ev.y, 0.002);
+          if (sp && sp.visible) {
+            panOverride = Math.max(-1, Math.min(1, (sp.x / Math.max(1, renderer.w)) * 2 - 1));
+          }
+        }
+        audio.handleSimEvent?.(ev, renderer.zoom, { gainScale, panOverride });
       }
     }
 
@@ -2113,6 +2667,9 @@ export function bootNMB() {
     uiAccum += rawDt;
     if (uiAccum >= 0.125) {
       uiAccum = 0;
+      if (dormancyArmedUntil > 0 && now >= dormancyArmedUntil) clearDormancyArm();
+      if (startWorldArmedUntil > 0 && now >= startWorldArmedUntil) clearStartWorldArm();
+
       const winDur = engine.getWindowDuration();
       const prog = engine.phase === 'accumulation' ? Math.min(1, engine.phaseTime / winDur) : 0;
       const remSec = engine.phase === 'accumulation' ? Math.max(0, winDur - engine.phaseTime) : 0;
@@ -2121,6 +2678,7 @@ export function bootNMB() {
       const phaseNames = { intro: 'Arrival', contemplation: 'Contemplation', accumulation: inRecession ? 'Recession' : 'Accumulation', introspection: 'Introspection', victory: 'Orbital', core_reset: 'Dormant' };
       elPhase.textContent = `Window ${toRoman(engine.windowNum)} · ${phaseNames[engine.phase] || engine.phase}`;
       elClock.textContent = engine.phase === 'accumulation' ? fmtClock(remSec) : fmtClock(engine.phaseTime);
+      elClock.classList.toggle('recession', inRecession);
 
       // 8 solar ticks
       const litCount = Math.round(prog * 8);
@@ -2158,8 +2716,9 @@ export function bootNMB() {
         elBanner.hidden = true;
       }
 
-      // Reserves & rates
+      // Reserves & rates (in-place DOM updates)
       renderReserves();
+      applyDisclosure();
 
       // Swarm summary & altitude scale active state
       const lp = engine.getLogicalPlayerProbes();
@@ -2211,20 +2770,26 @@ export function bootNMB() {
     saveAccum += rawDt;
     if (saveAccum >= 10) {
       saveAccum = 0;
-      try { localStorage.setItem(GAME.saveKey, engine.serialize()); } catch (_) {}
+      saveNow();
     }
 
     requestAnimationFrame(frame);
   }
 
+  syncSpeedUI(engine.speedMult || 1);
+  syncAutoCycleUI();
+  setTiltPreset(1);
   syncDoctrineUI();
   syncLenses();
   syncSliderLabels();
+  applyDisclosure();
   renderTutorialCard();
   window.__nmb = {
     getEngine: () => engine,
     renderer,
     audio,
+    bindEngine,
+    applyDisclosure,
     openRadialAt,
     openChronicle,
     openGuide

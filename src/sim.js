@@ -38,6 +38,21 @@ for (let _sl = 0; _sl < 256; _sl++) {
   SIM_SIN_LUT[_sl] = Math.sin((_sl / 256) * Math.PI * 2);
 }
 const SIM_RAD_TO_LUT = 256 / (Math.PI * 2);
+const SIM_LAT_SCALE = 1.626245;
+export const SIM_X_ASPECT = Math.PI / SIM_LAT_SCALE;
+
+function _simGeoDist2(x1, y1, x2, y2) {
+  let dLon = x2 - x1;
+  if (dLon > 1.0) dLon -= 2.0;
+  else if (dLon < -1.0) dLon += 2.0;
+  const u = (y1 + y2) * (0.5 * SIM_LAT_SCALE);
+  const u2 = u * u;
+  const c = 1.0 - 0.5 * u2 + 0.0416667 * u2 * u2;
+  const cosLat = c > 0.28 ? c : 0.28;
+  const dx = dLon * cosLat * SIM_X_ASPECT;
+  const dy = y2 - y1;
+  return dx * dx + dy * dy;
+}
 
 export const CAT_COLLECTOR = 0;
 export const CAT_EXPLORER = 1;
@@ -234,7 +249,10 @@ export class NMBEngine {
     this._foeIds = [];
     this._catCounts = new Int32Array(6);
     this._nodeCounts = new Uint16Array(1500);
+    this._nodeHarvCounts = new Uint16Array(1500);
     this._ventCounts = new Uint16Array(256);
+    this._isRatchetAnchor = new Uint8Array(N);
+    this._archiveRecall = new Uint8Array(N);
     this._livePlayerSlots = new Int16Array(N);
     this._livePlayerPos = new Int16Array(N);
     this._livePlayerCount = 0;
@@ -271,6 +289,8 @@ export class NMBEngine {
     this._trailGrid = new Uint8Array(gridCells);
     this._chokeFrontP = new Uint8Array(gridCells);
     this._chokeFrontE = new Uint8Array(gridCells);
+    this._trophCellLastT = new Float32Array(gridCells).fill(-10);
+    this._windowXpStart = 0;
 
     // Pre-declare EVERY instance property in constructor (locks V8 Double & Object hidden classes -> 0 wrong-map deopts!)
     this._geoW = SIM_GEO_W;
@@ -442,7 +462,10 @@ export class NMBEngine {
       vortexLure: false,
       quorumCapMult: 1.5,
       shockCut: 0.5,
-      blackBoxLifeMult: 1.5
+      blackBoxLifeMult: 1.5,
+      soldierCombatMult: 1.5,
+      salvageHaulSlow: 0.5,
+      volatileRevBonus: 0.5
     };
     this.pings = [];
     this.pingSeq = 1;
@@ -486,6 +509,10 @@ export class NMBEngine {
   resetWorld(includeIntro = true) {
     this.rand = createRng(this.seed);
     this.alive.fill(0);
+    this._isRatchetAnchor.fill(0);
+    this._archiveRecall.fill(0);
+    this._trophCellLastT.fill(-10);
+    this._windowXpStart = 0;
     this.lastFogX.fill(99);
     this.lastFogY.fill(99);
     this.stuckTimer.fill(0);
@@ -729,6 +756,9 @@ export class NMBEngine {
     m.quorumCapMult = 1.0;
     m.shockCut = 0.0;
     m.blackBoxLifeMult = 1.0;
+    m.soldierCombatMult = 1.0;
+    m.salvageHaulSlow = 0.0;
+    m.volatileRevBonus = 0.0;
 
     // Delegation pings (zero-sum global attention pool)
     this.pings = []; // { id, x, y, delegation (0.05..1.0; lower = more focus), weight }
@@ -845,53 +875,67 @@ export class NMBEngine {
 
   revealFog(wx, wy, rad) {
     const fogW = this.fogW, fogH = this.fogH;
-    const cosLat = Math.max(0.28, Math.cos(wy * 1.626245));
-    const radLon = rad / cosLat;
-    const cx = ((wx + 1.0) * 0.5) * fogW;
+    const latIdx = Math.max(0, Math.min(SIM_GEO_H - 1, Math.floor(((wy + 0.85) / 1.70) * SIM_GEO_H)));
+    const cosLat = Math.max(0.28, SIM_COS_LAT[latIdx]);
+    const lonScale = cosLat * SIM_X_ASPECT;
+    const invLonScale = 1.0 / lonScale;
     const cy = ((wy + 0.85) / 1.70) * fogH;
-    const rx = Math.ceil((radLon * 0.5) * fogW) + 1;
     const ry = Math.ceil((rad / 1.70) * fogH) + 1;
     const y0 = Math.max(0, Math.floor(cy - ry));
     const y1 = Math.min(fogH - 1, Math.ceil(cy + ry));
-    const gx0 = Math.floor(cx - rx);
-    const gx1 = Math.ceil(cx + rx);
     const r2 = rad * rad;
-    const invW2 = 2.0 / fogW;
     const invH17 = 1.70 / fogH;
+    const halfFogW = fogW * 0.5;
     const fog = this.fog;
     const lv = this.liveVision;
+    const litFlag = this._litFlag;
+    const litCells = this._litCells;
+    let litCount = this._litCount;
     let newlyRevealed = 0;
     for (let gy = y0; gy <= y1; gy++) {
       const ny = (gy + 0.5) * invH17 - 0.85;
       const dy = ny - wy;
       const dy2 = dy * dy;
       if (dy2 > r2) continue;
+      const spanLon = Math.sqrt(r2 - dy2) * invLonScale;
+      const minGx = Math.ceil((wx - spanLon + 1.0) * halfFogW - 0.5);
+      const maxGx = Math.floor((wx + spanLon + 1.0) * halfFogW - 0.5);
+      if (maxGx < minGx) continue;
       const rowOff = gy * fogW;
-      for (let gxr = gx0; gxr <= gx1; gxr++) {
-        let gx = gxr;
-        if (gx < 0) gx = ((gx % fogW) + fogW) % fogW;
-        else if (gx >= fogW) gx = gx % fogW;
-        const nx = (gx + 0.5) * invW2 - 1.0;
-        let dLon = nx - wx;
-        if (dLon > 1.0) dLon -= 2.0;
-        else if (dLon < -1.0) dLon += 2.0;
-        const dx = dLon * cosLat;
-        if (dx * dx + dy2 <= r2) {
-          const idx = rowOff + gx;
-          if (fog[idx] === 0) {
-            fog[idx] = 1;
-            newlyRevealed++;
-          }
+      if (maxGx - minGx + 1 >= fogW) {
+        const end = rowOff + fogW;
+        for (let idx = rowOff; idx < end; idx++) {
+          if (fog[idx] === 0) { fog[idx] = 1; newlyRevealed++; }
           if (lv) {
             lv[idx] = 1.0;
-            if (this._litFlag[idx] === 0) {
-              this._litFlag[idx] = 1;
-              this._litCells[this._litCount++] = idx;
-            }
+            if (litFlag[idx] === 0) { litFlag[idx] = 1; litCells[litCount++] = idx; }
+          }
+        }
+      } else if (minGx >= 0 && maxGx < fogW) {
+        const start = rowOff + minGx;
+        const end = rowOff + maxGx;
+        for (let idx = start; idx <= end; idx++) {
+          if (fog[idx] === 0) { fog[idx] = 1; newlyRevealed++; }
+          if (lv) {
+            lv[idx] = 1.0;
+            if (litFlag[idx] === 0) { litFlag[idx] = 1; litCells[litCount++] = idx; }
+          }
+        }
+      } else {
+        for (let gxr = minGx; gxr <= maxGx; gxr++) {
+          let gx = gxr;
+          if (gx < 0) gx = ((gx % fogW) + fogW) % fogW;
+          else if (gx >= fogW) gx = gx % fogW;
+          const idx = rowOff + gx;
+          if (fog[idx] === 0) { fog[idx] = 1; newlyRevealed++; }
+          if (lv) {
+            lv[idx] = 1.0;
+            if (litFlag[idx] === 0) { litFlag[idx] = 1; litCells[litCount++] = idx; }
           }
         }
       }
     }
+    this._litCount = litCount;
     // Expansion Focus Reward: charting new sectors awards Mass & Applied XP!
     if (newlyRevealed > 0 && this.phase === 'accumulation') {
       const mult = this.windowDirective === 'expansion' ? 1.0 : 0.25;
@@ -902,10 +946,10 @@ export class NMBEngine {
   }
 
   _probeFogRadius(i, dir) {
-    // Contract A.1 exact radii: ground probes 0.018, ground Explorers 0.036, Sky-Scouts 0.054; soft sensor cap <= 1.25x
+    // Contract A.1 exact radii: ground probes 0.018, ground Explorers 0.036, Sky-Scouts 0.054; card sensor bonuses scale up to 1.65x
     const baseRad = this.isAerial[i] ? 0.054 : (this.cat[i] === CAT_EXPLORER ? 0.036 : 0.018);
     const rawSensor = (dir.sensorMult + this.mods.sensorBonus) * this.statSensor[i];
-    const sensorMult = Math.max(0.80, Math.min(1.25, 1.0 + (rawSensor - 1.0) * 0.20));
+    const sensorMult = Math.max(0.80, Math.min(1.65, 1.0 + (rawSensor - 1.0) * 0.85));
     return baseRad * sensorMult;
   }
 
@@ -1193,7 +1237,8 @@ export class NMBEngine {
       maxSlots: Math.max(4, Math.round(3.5 + size * 5.0)),
       chokepoint,
       owner,
-      contested: false
+      contested: false,
+      contestedWindows: 0
     });
 
     // Intimate starting basin on a vast 3x continental globe — strictly verified 0.02 <= h <= 0.44
@@ -1240,18 +1285,28 @@ export class NMBEngine {
     }
 
     // Global world mineral deposits strictly on passable dry land (0.02..0.44)
+    // R17 Scarcity: exactly 2-4 Exotic per hemisphere (west/east) and 1-2 Nevenite per planet!
+    const exoticWestCount = 2 + Math.floor(this.rand() * 3);
+    const exoticEastCount = 2 + Math.floor(this.rand() * 3);
+    const neveniteCount = 1 + Math.floor(this.rand() * 2);
+    const scarceStart = totalNodes - (exoticWestCount + exoticEastCount + neveniteCount);
+    const exoticEastStart = totalNodes - (exoticEastCount + neveniteCount);
+    const neveniteStart = totalNodes - neveniteCount;
     for (let i = 18; i < totalNodes; i++) {
       const roll = this.rand();
       let tier = 0;
-      if (i >= totalNodes - 14) tier = 4; // T5 Nevenite (14 rare world focal points)
-      else if (roll > 0.85) tier = 3; // T4 Exotic
-      else if (roll > 0.60) tier = 2; // T3 Rare
-      else if (roll > 0.32) tier = 1; // T2 Uncommon
-      let x = -0.94 + this.rand() * 1.88, y = -0.80 + this.rand() * 1.60;
+      let hemi = 0; // 0 = any, -1 = west (<0), 1 = east (>=0)
+      if (i >= neveniteStart) tier = 4; // T5 Nevenite (1-2 singular planetary focal points)
+      else if (i >= exoticEastStart) { tier = 3; hemi = 1; }
+      else if (i >= scarceStart) { tier = 3; hemi = -1; }
+      else if (roll > 0.72) tier = 2; // T3 Rare
+      else if (roll > 0.36) tier = 1; // T2 Uncommon
+      let x = hemi < 0 ? (-0.94 + this.rand() * 0.90) : (hemi > 0 ? (0.04 + this.rand() * 0.90) : (-0.94 + this.rand() * 1.88));
+      let y = -0.80 + this.rand() * 1.60;
       let foundGlobal = false;
       // Place veins on dry land; concentrate Rare/Exotic/Nevenite near mountain passes & shorelines!
-      for (let tr = 0; tr < 24; tr++) {
-        const tx = -0.94 + this.rand() * 1.88;
+      for (let tr = 0; tr < 28; tr++) {
+        const tx = hemi < 0 ? (-0.94 + this.rand() * 0.90) : (hemi > 0 ? (0.04 + this.rand() * 0.90) : (-0.94 + this.rand() * 1.88));
         const ty = -0.80 + this.rand() * 1.60;
         if (!this._isDryLandPos(tx, ty, 0.02, 0.44)) continue;
         if (tier >= 2 && tr < 14) {
@@ -1264,7 +1319,7 @@ export class NMBEngine {
         const fb = this._findDryLandGridNearest(x, y, 0.02, 0.44, 48);
         x = fb.x; y = fb.y;
       }
-      const baseAmt = [860, 780, 1050, 1280, 1800][tier] * this.config.richness;
+      const baseAmt = [860, 780, 1050, 1450, 2200][tier] * this.config.richness;
       const size = +(0.90 + this.rand() * 1.05 + tier * 0.08).toFixed(2);
       this.nodes.push(makeNode(i, x, y, tier, baseAmt, size, -1, tier >= 2 && this.rand() > 0.35));
     }
@@ -1399,7 +1454,8 @@ export class NMBEngine {
           voracity: persId === 'voracious' ? 75.5 : 45.5,
           paranoia: persId === 'territorial' ? 70.5 : 30.5
         },
-        chronicle: [{ w: 1, t: 0, delta: GAME.personalities[persId]?.label || persId, reason: `${rSpObj.name} awakened (${GAME.personalities[persId]?.label || persId})` }]
+        chronicle: [{ w: 1, t: 0, delta: GAME.personalities[persId]?.label || persId, reason: `${rSpObj.name} awakened (${GAME.personalities[persId]?.label || persId})` }],
+        lastSeen: null
       };
       rvObj.hp = rivalMaxHp;
       rvObj.logicalMultiplier = 1.0;
@@ -1439,7 +1495,8 @@ export class NMBEngine {
         maxSlots: 6,
         chokepoint: false,
         owner: r + 1,
-        contested: false
+        contested: false,
+        contestedWindows: 0
       });
       this._addNodeToGrid(rNodeId);
       // Seed equal-parity rival starter probes (Collector + Architect; expands organically across all 6 castes)
@@ -1614,13 +1671,44 @@ export class NMBEngine {
 
   getEffectiveCapacity() {
     this.hivemindLevel = 1 + Math.floor(Math.sqrt(Math.max(0, this.schemaXp + this.appliedXp) / 45));
-    let cap = this.capacityBase + this.capacityCards + this.metaInsights.permanentCapacity + (this.hivemindLevel - 1) * 12;
+    let cap = this.capacityBase + this.capacityCards + this.metaInsights.permanentCapacity + (this.hivemindLevel - 1) * 4;
     cap += (this.bivouacs.length - 1) * GAME.memory.bivouacCapacityGain;
     // Director hubs contribute to capacity (exact O(1) counter maintained in spawnProbe/killProbe/fracture)
     cap += Math.min(8, this._playerDirectorCount) * GAME.memory.directorCapacityGain;
     if (this.activeGambits.cannibalize > 0) cap *= 0.75;
     if (this.activeGambits.volatile_compress > 0) cap *= 1.50;
     return Math.max(40, Math.round(cap));
+  }
+
+  discardTrial(bpId) {
+    const idx = this.activeTrials.findIndex(b => b.id === bpId);
+    if (idx < 0) return false;
+    const bp = this.activeTrials.splice(idx, 1)[0];
+    this.schemaXp += 14;
+    this.logEvent(`TRIAL DISCARDED (${bp.id}) · +14 FAILURE SCHEMA XP`);
+    return true;
+  }
+
+  getTerritoryRadius(factionId = 0, useLastSeen = false) {
+    if (factionId === 0) {
+      const lp = Math.max(1, this.getLogicalPlayerProbes());
+      const relCnt = Math.max(0, (this.bivouacs ? this.bivouacs.length : 1) - 1);
+      const cacCnt = this.caches ? this.caches.length : 0;
+      return Math.min(0.42, 0.068 + Math.sqrt(lp) * 0.0078 + relCnt * 0.022 + cacCnt * 0.009);
+    }
+    const rv = this.rivals && this.rivals[factionId - 1];
+    if (!rv) return 0.065;
+    const src = (useLastSeen && rv.lastSeen) ? rv.lastSeen : rv;
+    const probes = Math.max(1, src.probes || 1);
+    const relCnt = typeof src.relays === 'number' ? src.relays : (Array.isArray(src.relays) ? src.relays.length : 0);
+    const cacCnt = typeof src.caches === 'number' ? src.caches : (Array.isArray(src.caches) ? src.caches.length : 0);
+    return Math.min(0.38, 0.065 + Math.sqrt(probes) * 0.0075 + relCnt * 0.020 + cacCnt * 0.009);
+  }
+
+  getPingPullRadius(ping) {
+    const base = (GAME.delegation && GAME.delegation.pingRadius) || 0.22;
+    if (!ping) return base;
+    return base * (0.62 + (ping.tierIdx || 0) * 0.19);
   }
 
   getArchiveUsed() {
@@ -1926,8 +2014,9 @@ export class NMBEngine {
     // Edge case E3: synchronously snap Force Ratchet / Tandem links referencing this player probe
     // Rivals & Aberrations never anchor player chains -> strictly O(1) skip!
     if (f === 0) this._detachPlayerLinks(idx);
-    // Edge case E9: drop salvageable Black-Box Signal if carrying unconsolidated XP or high-tier outcome
-    if (f === 0 && (this.xpCarry[idx] > 0.5 || this.outcome[idx] === OUT_REVELATION || this.tier[idx] >= 4)) {
+    // Edge case E9: drop salvageable Black-Box Signal if carrying unconsolidated XP or high-tier outcome (skip on intentional Archive decompile)
+    const intentionalArchive = f === 0 && this._archiveRecall && this._archiveRecall[idx] === 1;
+    if (f === 0 && !intentionalArchive && (this.xpCarry[idx] > 0.5 || this.outcome[idx] === OUT_REVELATION || this.tier[idx] >= 4)) {
       this.blackBoxes.push({
         x: this.px[idx], y: this.py[idx],
         xp: Math.max(8, this.xpCarry[idx] + this.tier[idx] * 6),
@@ -1936,6 +2025,7 @@ export class NMBEngine {
       });
       this._pushLimbAlert(this.px[idx], this.py[idx], '#8ab5db', 'Black-Box Signal', 'blackbox', 10.0);
     }
+    if (this._archiveRecall) this._archiveRecall[idx] = 0;
     // Necrophoresis: expired/fallen player probes add recyclable husk mass to the Scrap Cairn!
     if (f === 0 && this.cairns && this.cairns.length > 0) {
       this.cairns[0].mass += 2.6;
@@ -2007,8 +2097,7 @@ export class NMBEngine {
 
     // Breaking a Closed Loop with a locked Delegation Ping rewards Archival XP
     if (this.antMill) {
-      const amx = this.antMill.x - x, amy = this.antMill.y - y;
-      if (amx * amx + amy * amy < 0.0256) {
+      if (_simGeoDist2(this.antMill.x, this.antMill.y, x, y) < 0.0256) {
         this.antMill = null;
         this.schemaXp += 25;
         this.fxRipples.push({ x, y, r: 0.004, maxR: 0.045, color: '#58b8a8', ttl: 1.0, maxTtl: 1.0 });
@@ -2018,7 +2107,7 @@ export class NMBEngine {
 
     // 3 unique priority slots (one HIGH, one MEDIUM, one LOW):
     // Assigning a tier to a new ping overwrites any older ping holding that tier.
-    this.pings = this.pings.filter(p => p.tierIdx !== clampedTier && ((p.x - x) * (p.x - x) + (p.y - y) * (p.y - y)) >= 0.0081);
+    this.pings = this.pings.filter(p => p.tierIdx !== clampedTier && _simGeoDist2(p.x, p.y, x, y) >= 0.0081);
     if (this.pings.length >= GAME.delegation.maxActivePings) {
       this.pings.shift();
     }
@@ -2061,20 +2150,19 @@ export class NMBEngine {
     for (let k = 0; k < pCnt; k++) {
       const i = slots[k];
       if (!this.alive[i] || this.faction[i] !== 0) continue;
-      if (this.repChannel[i] > 0 || this.isReplete[i]) continue;
+      if (this.repChannel[i] > 0 || this.isReplete[i] || (this._archiveRecall && this._archiveRecall[i] === 1)) continue;
       if (this.cargo[i] > 0.5 && this.action[i] === ACT_HAUL) continue;
-      const dx = this.px[i] - ping.x, dy = this.py[i] - ping.y;
-      candidates.push({ idx: i, d2: dx * dx + dy * dy });
+      candidates.push({ idx: i, d2: _simGeoDist2(this.px[i], this.py[i], ping.x, ping.y) });
     }
     candidates.sort((a, b) => a.d2 - b.d2);
     const maxDispatch = Math.max(2, Math.round(candidates.length * ping.dispatchShare));
-    let nearRevNode = -1, nearRevNodeD2 = 0.24 * 0.24;
-    let nearAnyNode = -1, nearAnyNodeD2 = 0.24 * 0.24;
+    const pullR = this.getPingPullRadius(ping);
+    let nearRevNode = -1, nearRevNodeD2 = Math.max(0.24 * 0.24, pullR * pullR);
+    let nearAnyNode = -1, nearAnyNodeD2 = Math.max(0.24 * 0.24, pullR * pullR);
     for (let n = 0; n < this.nodes.length; n++) {
       const nd = this.nodes[n];
       if (nd.amount <= 0.1) continue;
-      const dx = nd.x - ping.x, dy = nd.y - ping.y;
-      const d2 = dx * dx + dy * dy;
+      const d2 = _simGeoDist2(nd.x, nd.y, ping.x, ping.y);
       if (d2 < nearAnyNodeD2) { nearAnyNodeD2 = d2; nearAnyNode = n; }
       if (d2 < nearRevNodeD2 && this.isRevealed(nd.x, nd.y)) { nearRevNodeD2 = d2; nearRevNode = n; }
     }
@@ -2082,8 +2170,7 @@ export class NMBEngine {
     for (let v = 0; v < this.vents.length; v++) {
       const vt = this.vents[v];
       if (!this.isRevealed(vt.x, vt.y)) continue;
-      const dx = vt.x - ping.x, dy = vt.y - ping.y;
-      const d2 = dx * dx + dy * dy;
+      const d2 = _simGeoDist2(vt.x, vt.y, ping.x, ping.y);
       if (d2 < nearVentD2) { nearVentD2 = d2; nearVent = v; }
     }
 
@@ -2136,7 +2223,7 @@ export class NMBEngine {
   }
 
   removePingAt(x, y) {
-    const idx = this.pings.findIndex(p => ((p.x - x) * (p.x - x) + (p.y - y) * (p.y - y)) < 0.0196);
+    const idx = this.pings.findIndex(p => _simGeoDist2(p.x, p.y, x, y) < 0.0196);
     if (idx >= 0) {
       this.pings.splice(idx, 1);
       return true;
@@ -2145,41 +2232,73 @@ export class NMBEngine {
   }
 
   getGlobalAttentionUsed() {
-    let f = 0;
-    for (const p of this.pings) f += Math.max(0, 1 - p.delegation);
-    return Math.min(1, f);
+    let rawSum = 0;
+    for (let k = 0; k < this.pings.length; k++) {
+      const p = this.pings[k];
+      const spec = GAME.delegation.tiers[p.tierIdx] || GAME.delegation.tiers[2];
+      const baseSpan = Math.max(0.05, 1.0 - spec.delegation);
+      const fracLeft = Math.max(0, Math.min(1, (1.0 - p.delegation) / baseSpan));
+      const share = (spec.focusShare ?? 0.30) * fracLeft;
+      p.effAttention = share;
+      rawSum += share;
+    }
+    if (rawSum > 1.0) {
+      const inv = 1.0 / rawSum;
+      for (let k = 0; k < this.pings.length; k++) this.pings[k].effAttention *= inv;
+      return 1.0;
+    }
+    return rawSum;
   }
 
-  activateGambit(id) {
+  activateGambit(id, free = false) {
     if (this.phase !== 'accumulation') return false;
     const g = GAME.gambits.find(x => x.id === id);
     if (!g || (this.gambitCooldowns[id] || 0) > 0 || (this.activeGambits[id] || 0) > 0) return false;
+    const exoCost = (!free && g.exoticCost) ? g.exoticCost : 0;
+    if (exoCost > 0 && (this.resources.exotic || 0) < exoCost) return false;
+    if (exoCost > 0) this.resources.exotic -= exoCost;
     this.activeGambits[id] = g.duration;
     this.gambitCooldowns[id] = g.cooldown;
-    this.logEvent(`Override active: ${g.name} (${g.duration}s)`, this.bivouacs[0].x, this.bivouacs[0].y);
+    this.logEvent(`Override active: ${g.name} (${g.duration}s${exoCost > 0 ? ` · −${exoCost} Exotic` : ''})`, this.bivouacs[0].x, this.bivouacs[0].y);
     return true;
+  }
+
+  _applyApexDisposition(choice, probeIdx, tier, cat, x, y, updateDoctrine = true) {
+    const validProbe = Number.isInteger(probeIdx) && probeIdx >= 0 && probeIdx < this.maxProbes && this.alive[probeIdx] && this.faction[probeIdx] === 0;
+    if (choice === 'consolidate' || choice === 'archive') {
+      if (updateDoctrine) this.priorityIdx = 0;
+      this.schemaXp += 28 * tier;
+      const bp = this._createBlueprint(tier, cat, 'REVELATION');
+      this.volatileBuffer.push(bp);
+      if (validProbe) {
+        this._archiveRecall[probeIdx] = 1;
+        this.targetNode[probeIdx] = -1;
+        this.targetVent[probeIdx] = -1;
+        this.patrolX[probeIdx] = 99;
+        this._goalF[probeIdx] = 0;
+        const core = this.bivouacs[0];
+        if (core && _simGeoDist2(this.px[probeIdx], this.py[probeIdx], core.x, core.y) <= 0.018 * 0.018) {
+          this.killProbe(probeIdx);
+        }
+      }
+      this.logEvent(`Apex archived — +${28 * tier} Archival XP, ${bp.id} buffered`, x, y);
+    } else if (choice === 'operate' || choice === 'field') {
+      if (updateDoctrine) this.priorityIdx = 2;
+      this.appliedXp += 32 * tier;
+      if (validProbe) this.hp[probeIdx] *= 1.5;
+      this.logEvent(`Apex remains in the field — +${32 * tier} Field XP`, x, y);
+    } else {
+      if (updateDoctrine) this.priorityIdx = 1;
+      this.schemaXp += 16 * tier;
+      this.appliedXp += 16 * tier;
+      this.logEvent('Apex granted Autonomy — balanced Archival and Field XP', x, y);
+    }
   }
 
   resolveMiracleChoice(choice) {
     if (!this.miraclePrompt) return false;
     const { probeIdx, tier, cat, x, y } = this.miraclePrompt;
-    if (choice === 'consolidate' || choice === 'archive') {
-      this.priorityIdx = 0;
-      this.schemaXp += 28 * tier;
-      const bp = this._createBlueprint(tier, cat, 'REVELATION');
-      this.volatileBuffer.push(bp);
-      this.logEvent(`Apex archived — +${28 * tier} Archival XP, ${bp.id} buffered`, x, y);
-    } else if (choice === 'operate' || choice === 'field') {
-      this.priorityIdx = 2;
-      this.appliedXp += 32 * tier;
-      if (this.alive[probeIdx]) this.hp[probeIdx] *= 1.5;
-      this.logEvent(`Apex remains in the field — +${32 * tier} Field XP`, x, y);
-    } else {
-      this.priorityIdx = 1;
-      this.schemaXp += 16 * tier;
-      this.appliedXp += 16 * tier;
-      this.logEvent('Apex granted Autonomy — balanced Archival and Field XP', x, y);
-    }
+    this._applyApexDisposition(choice, probeIdx, tier, cat, x, y, true);
     this.miraclePrompt = null;
     return true;
   }
@@ -2290,13 +2409,30 @@ export class NMBEngine {
     this.pings = [];
     this._emitAudio('dormancy', this.bivouacs[0]?.x ?? 0, this.bivouacs[0]?.y ?? 0, 1.0, this.windowNum, 0);
 
-    // Award Mastery XP to the active Awakening Directive based on window Experience & Harvest!
-    const masteryGain = Math.round((18 + this.windowTelemetry.harvested * 0.25 + (this.schemaXp + this.appliedXp) * 0.12) * (1 + this.mods.masteryXpMult));
+    // Award Mastery XP using sublinear sqrt(harvested) + window XP delta, capped at +1 Rank per window (M3)
+    const windowXpDelta = Math.max(0, (this.schemaXp + this.appliedXp) - (this._windowXpStart || 0));
+    const masteryGain = Math.round((18 + Math.sqrt(Math.max(0, this.windowTelemetry.harvested)) * 1.5 + windowXpDelta * 0.02) * (1 + this.mods.masteryXpMult));
     const prevRank = this.getDirectiveRank(this.windowDirective);
-    this.directiveMastery[this.windowDirective] = (this.directiveMastery[this.windowDirective] || 0) + masteryGain;
+    const curMastery = this.directiveMastery[this.windowDirective] || 0;
+    const rankCaps = [104, 209, 359, 99999, 99999]; // prevents skipping more than +1 rank per window (thresholds: 35, 105, 210, 360)
+    const nextCap = rankCaps[Math.min(4, Math.max(0, prevRank - 1))];
+    this.directiveMastery[this.windowDirective] = Math.min(nextCap, curMastery + masteryGain);
     const newRank = this.getDirectiveRank(this.windowDirective);
     if (newRank > prevRank) {
       this.logEvent(`DIRECTIVE RANK UP: ${this.windowDirective.toUpperCase()} REACHED RANK ${['I','II','III','IV','V'][newRank - 1]}`);
+    }
+
+    // E7 Stalemate Escalation: track multi-window contested veins
+    let contestedCount = 0;
+    for (let n = 0; n < this.nodes.length; n++) {
+      const nd = this.nodes[n];
+      if (nd.contested && nd.amount > 0.1) {
+        nd.contestedWindows = Math.min(10, (nd.contestedWindows || 0) + 1);
+        contestedCount++;
+      } else {
+        nd.contestedWindows = 0;
+      }
+      nd.contested = false;
     }
 
     // Decay Volatile Buffer (R15)
@@ -2316,11 +2452,16 @@ export class NMBEngine {
     const domFunc = fNames[maxF];
     const domCatId = GAME.categories[maxC].id;
     const dirTag = this.windowDirective.toUpperCase();
+    const obsAberr = this.observedAberrations || 0;
     const cardWeight = (card) => {
       let w = 1.0;
       const tUp = (card.tag || '').toUpperCase();
       if (tUp === domFunc || tUp === dirTag) w += 1.8;
       if (card.cat === domCatId) w += 1.0;
+      if (contestedCount > 0 && (tUp === 'AGGRESSION' || tUp === 'IMPROVISATION')) w += Math.min(2.0, contestedCount * 0.45);
+      if (card.rarity === 'Aberrant' || tUp === 'ABERRANT') {
+        w = obsAberr > 0.35 ? (w + 1.6 + Math.min(2.0, obsAberr * 0.4)) : 0.25;
+      }
       return w;
     };
 
@@ -2337,7 +2478,7 @@ export class NMBEngine {
     const freeCap = Math.max(0, this.getEffectiveCapacity() - this.getArchiveUsed());
     for (let b = 0; b < Math.min(2, this.volatileBuffer.length); b++) {
       const topBp = this.volatileBuffer[b];
-      const fidelityPct = topBp.cost <= freeCap ? 100 : Math.max(12, Math.round((freeCap / topBp.cost) * 100));
+      const fidelityPct = topBp.cost <= freeCap ? 100 : Math.max(12, Math.round((freeCap / Math.max(1, topBp.cost)) * 100));
       bpOffers.push({
         id: `codify_${topBp.id}`,
         pool: 'blueprint',
@@ -2464,17 +2605,46 @@ export class NMBEngine {
       const bpIdx = this.volatileBuffer.findIndex(b => b.id === card.bpId);
       if (bpIdx >= 0) {
         const bp = this.volatileBuffer.splice(bpIdx, 1)[0];
+        const freeCap = Math.max(0, this.getEffectiveCapacity() - this.getArchiveUsed());
+        const liveFid = bp.cost <= freeCap ? 100 : Math.max(12, Math.round((freeCap / Math.max(1, bp.cost)) * 100));
         const roll = this.rand() * 100;
-        if (roll <= card.fidelityPct) {
+        if (roll <= liveFid) {
           this.archivedBlueprints.push(bp);
           this.appliedCards.push({ id: card.id, title: bp.name, pool: 'blueprint', tag: 'Volatile', rarity: 'Volatile' });
           this.logEvent(`ARCHIVED ${bp.id} (${bp.name}) · PERMANENT`);
         } else {
-          this.schemaXp += Math.round(bp.cost * 0.25);
-          this.logEvent(`RETENTION GAMBLE FAILED (${bp.id}) · +${Math.round(bp.cost * 0.25)} FAILURE SCHEMA XP`);
+          const failXp = Math.round(bp.cost * 0.25);
+          this.schemaXp += failXp;
+          this.logEvent(`RETENTION GAMBLE FAILED (${bp.id} @ ${liveFid}%) · +${failXp} FAILURE SCHEMA XP`);
         }
       }
       return;
+    }
+
+    // Typed Blueprint archival & live over-cap Fidelity % gamble (M3 / E10)
+    if (card.pool === 'blueprint' && card.bpType) {
+      const freeCap = Math.max(0, this.getEffectiveCapacity() - this.getArchiveUsed());
+      const cost = card.cost || 16;
+      if (cost > freeCap) {
+        const liveFid = Math.max(12, Math.round((freeCap / Math.max(1, cost)) * 100));
+        if (this.rand() * 100 > liveFid) {
+          const failXp = Math.round(cost * 0.25);
+          this.schemaXp += failXp;
+          this.logEvent(`BLUEPRINT OVERFLOW FAILED (${card.title} @ ${liveFid}%) · +${failXp} FAILURE SCHEMA XP`);
+          return;
+        }
+      }
+      this.archivedBlueprints.push({
+        id: `BP-${this.bpSeq++}`,
+        name: card.title,
+        bpType: card.bpType,
+        cost,
+        efficiency: card.efficiency || 1.2,
+        anomalyDelta: 0,
+        flawed: false,
+        origin: card.bpType,
+        decay: 1.0
+      });
     }
 
     if (card.unique) this.ownedUniqueIds.add(card.id);
@@ -2485,25 +2655,6 @@ export class NMBEngine {
       tag: card.bpType || card.tag || 'Core',
       rarity: card.rarity || 'Core'
     });
-
-    // Typed Blueprint archival (CHASSIS / PROTOCOL / COGNITION / STRUCTURE)
-    if (card.pool === 'blueprint' && card.bpType) {
-      const freeCap = Math.max(0, this.getEffectiveCapacity() - this.getArchiveUsed());
-      const cost = card.cost || 16;
-      if (cost <= freeCap) {
-        this.archivedBlueprints.push({
-          id: `BP-${this.bpSeq++}`,
-          name: card.title,
-          bpType: card.bpType,
-          cost,
-          efficiency: card.efficiency || 1.2,
-          anomalyDelta: 0,
-          flawed: false,
-          origin: card.bpType,
-          decay: 1.0
-        });
-      }
-    }
 
     if (card.effect) {
       const e = card.effect;
@@ -2521,6 +2672,9 @@ export class NMBEngine {
       if (e.xpGainMult) this.mods.xpGainMult += e.xpGainMult;
       if (e.diagSpeed) this.mods.diagSpeed += e.diagSpeed;
       if (e.combatMult) this.mods.combatMult = Math.max(0.35, this.mods.combatMult + e.combatMult);
+      if (e.soldierCombatMult) this.mods.soldierCombatMult = Math.max(0.35, (this.mods.soldierCombatMult || 1.0) + e.soldierCombatMult);
+      if (e.salvageHaulSlow) this.mods.salvageHaulSlow = Math.max(0, Math.min(0.5, (this.mods.salvageHaulSlow || 0) + e.salvageHaulSlow));
+      if (e.volatileRevBonus) this.mods.volatileRevBonus = (this.mods.volatileRevBonus || 0) + e.volatileRevBonus;
       if (e.surrenderBonus) this.mods.surrenderBonus += e.surrenderBonus;
       if (e.orbitMult) this.mods.orbitMult += e.orbitMult;
       if (e.directorRadius) this.mods.directorRadius = Math.min(0.45, this.mods.directorRadius + GAME.synergy.directorAuraRadius * e.directorRadius);
@@ -2605,6 +2759,7 @@ export class NMBEngine {
     this.windowNum++;
     this.directiveLocked = false;
     this.directivePrompt = true;
+    this._windowXpStart = this.schemaXp + this.appliedXp;
     this.observedFunctions.fill(0);
     this.observedCategories.fill(0);
     this.observedAberrations = 0;
@@ -2662,6 +2817,10 @@ export class NMBEngine {
 
     this.phase = 'contemplation';
     this.phaseTime = 0;
+    // C2 / R21: Hands-off Auto-Cycle automatically carries forward the active Directive so idle play never stalls
+    if (this.autoCycle) {
+      this.chooseDirective(this.windowDirective);
+    }
     return true;
   }
 
@@ -2733,12 +2892,16 @@ export class NMBEngine {
     }
     if (this.integrationShock > 0) this.integrationShock = this.integrationShock > dt ? this.integrationShock - dt : 0;
 
-    // Tick Delegation upward drift (R9, in-place zero-GC removal)
+    // Tick Delegation upward drift (R9, in-place zero-GC removal) & R19 Solar Storm scramble
     const pings = this.pings;
     if (pings.length > 0) {
       const driftStep = GAME.delegation.baseDriftPerSec * (this.activeGambits.volatile_compress > 0 ? 1.5 : 1.0) * (1 - this.mods.driftCut) * dt;
+      const stormScramble = this.weather.solarStormTimer > 0 && !this.mods.stormImmune;
       for (let k = pings.length - 1; k >= 0; k--) {
-        const nd = pings[k].delegation + driftStep;
+        let nd = pings[k].delegation + driftStep;
+        if (stormScramble) {
+          nd = Math.max(0.0, nd + (this.rand() - 0.5) * 0.30 * dt);
+        }
         if (nd >= 0.99) pings.splice(k, 1);
         else pings[k].delegation = nd;
       }
@@ -2747,17 +2910,63 @@ export class NMBEngine {
     // Tick Weather, Solar Storms & Tectonic Quakes (R19)
     this._tickWeather(dt);
 
-    // Tick Active Blueprints diagnosis (R13)
+    // Tick Active Blueprints diagnosis (R13: auto-discard flawed for Failure XP; move validated to volatileBuffer to free slot)
     const attnUsed = this.getGlobalAttentionUsed();
     for (let i = this.activeTrials.length - 1; i >= 0; i--) {
       const bp = this.activeTrials[i];
       bp.diagProgress += dt * (0.04 + attnUsed * 0.08) * this.mods.diagSpeed;
       if (bp.diagProgress >= 1.0 && !bp.diagnosed) {
         bp.diagnosed = true;
+        bp.diagProgress = 1.0;
         if (bp.flawed) {
           this.schemaXp += 14;
           this.logEvent(`FLAWED BLUEPRINT DIAGNOSED (${bp.id}) · DISCARDED (+14 FAILURE XP)`);
           this.activeTrials.splice(i, 1);
+        } else {
+          this.activeTrials.splice(i, 1);
+          bp.decay = 1.0;
+          this.volatileBuffer.push(bp);
+          this.logEvent(`TRIAL VALIDATED (${bp.id}) · BUFFERED FOR INTROSPECTION (${bp.efficiency.toFixed(2)}×)`);
+        }
+      }
+    }
+
+    // Update Dim Memory lastSeen snapshot whenever a rival Core is under Live Vision (M9)
+    for (let r = 0; r < this.rivals.length; r++) {
+      const rv = this.rivals[r];
+      if (!rv.alive) continue;
+      if (this.isLiveVisible(rv.x, rv.y)) {
+        const hpPct = Math.max(0, Math.min(100, Math.round((rv.hp / Math.max(1, rv.maxHp || 280)) * 100)));
+        if (!rv.lastSeen) {
+          rv.lastSeen = {
+            hpPct,
+            probes: Math.round(rv.probes || 0),
+            relays: rv.relays ? rv.relays.length : 0,
+            caches: rv.caches ? rv.caches.length : 0,
+            personality: rv.personality,
+            drives: rv.drives ? { hunger: rv.drives.hunger, caution: rv.drives.caution, plasticity: rv.drives.plasticity } : null,
+            chronicle: rv.chronicle ? rv.chronicle.slice(0, 8) : [],
+            windowNum: this.windowNum,
+            t: Math.round(this.totalTime)
+          };
+        } else {
+          const ls = rv.lastSeen;
+          ls.hpPct = hpPct;
+          ls.probes = Math.round(rv.probes || 0);
+          ls.relays = rv.relays ? rv.relays.length : 0;
+          ls.caches = rv.caches ? rv.caches.length : 0;
+          ls.personality = rv.personality;
+          if (rv.drives) {
+            if (!ls.drives) ls.drives = { hunger: 50, caution: 40, plasticity: 45 };
+            ls.drives.hunger = rv.drives.hunger;
+            ls.drives.caution = rv.drives.caution;
+            ls.drives.plasticity = rv.drives.plasticity;
+          }
+          if (rv.chronicle && (!ls.chronicle || ls.chronicle.length !== Math.min(8, rv.chronicle.length) || ls.chronicle[0] !== rv.chronicle[0])) {
+            ls.chronicle = rv.chronicle.slice(0, 8);
+          }
+          ls.windowNum = this.windowNum;
+          ls.t = Math.round(this.totalTime);
         }
       }
     }
@@ -2819,8 +3028,8 @@ export class NMBEngine {
       return;
     }
 
-    // Check window end (solar terminator sweep complete)
-    if (this.phaseTime >= this.getWindowDuration()) {
+    // Check window end (solar terminator sweep complete; hold while a blocking decision prompt awaits player choice)
+    if (this.phaseTime >= this.getWindowDuration() && !this.miraclePrompt && !this.collapsePrompt) {
       this._enterIntrospection();
     }
   }
@@ -2962,7 +3171,8 @@ export class NMBEngine {
         maxSlots: Math.max(5, Math.round(3.5 + size * 5.0)),
         chokepoint: true,
         owner: -1,
-        contested: false
+        contested: false,
+        quakeSpawned: true
       });
       this._addNodeToGrid(newId);
     }
@@ -3017,11 +3227,21 @@ export class NMBEngine {
     const px = this.px[i], py = this.py[i];
     const aerial = this.isAerial[i] === 1;
     const stepR = aerial ? 0.16 : 0.085;
+    const core = this.bivouacs[0] || { x: 0, y: 0 };
+    const nearBorder = Math.abs(py) > 0.73 || Math.abs(px) > 0.86;
+    const vSpd2 = this.vx[i] * this.vx[i] + this.vy[i] * this.vy[i];
     const baseAng = (i * 2.39996 + this.totalTime * 0.05);
+    const odx = nearBorder ? (core.x - px) : (px - core.x);
+    const ody = nearBorder ? (core.y - py) : (py - core.y);
+    const olen = Math.sqrt(odx * odx + ody * ody);
+    const outAng = (olen > 0.01 ? Math.atan2(ody, odx) : baseAng) + ((i % 7) - 3) * 0.30;
+    // Prefer correlated forward heading when moving away from map edges so scouts sweep smoothly instead of 180-deg U-turning
+    const fwdAng = (!nearBorder && vSpd2 > 1e-8) ? Math.atan2(this.vy[i], this.vx[i]) : outAng;
     const fog = this.fog, fogW = this.fogW, fogH = this.fogH;
-    // 1. Prefer an unobstructed uncharted fog cell (fog === 0) along 8 deterministic bearings
+    // 1. Prefer an unobstructed uncharted fog cell (fog === 0), scanning forward/flanking bearings first
     for (let k = 0; k < 8; k++) {
-      const ang = baseAng + k * 0.785398;
+      const offset = k === 0 ? 0 : (k === 7 ? 3.141593 : ((k & 1) ? 0.785398 * ((k + 1) >> 1) : -0.785398 * (k >> 1)));
+      const ang = fwdAng + offset;
       const wx = Math.max(-0.92, Math.min(0.92, px + Math.cos(ang) * stepR));
       const wy = Math.max(-0.79, Math.min(0.79, py + Math.sin(ang) * stepR));
       if ((wx - px) * (wx - px) + (wy - py) * (wy - py) < 0.000625) continue;
@@ -3038,16 +3258,9 @@ export class NMBEngine {
         return true;
       }
     }
-    // 2. Push radially outward from Core (or reflect inward near polar/antimeridian borders) onto an unobstructed waypoint >= 0.025 away
-    const core = this.bivouacs[0] || { x: 0, y: 0 };
-    const nearBorder = Math.abs(py) > 0.73 || Math.abs(px) > 0.86;
-    let odx = nearBorder ? (core.x - px) : (px - core.x);
-    let ody = nearBorder ? (core.y - py) : (py - core.y);
-    const olen = Math.sqrt(odx * odx + ody * ody);
-    let outAng = olen > 0.01 ? Math.atan2(ody, odx) : baseAng;
-    outAng += ((i % 7) - 3) * 0.30;
+    // 2. Correlated forward walk (or inward reflection near borders) onto an unobstructed waypoint >= 0.025 away
     for (let k = 0; k < 8; k++) {
-      const a = outAng + (k === 0 ? 0 : (k === 7 ? 3.141593 : ((k & 1) ? 0.785398 * ((k + 1) >> 1) : -0.785398 * (k >> 1))));
+      const a = fwdAng + (k === 0 ? 0 : (k === 7 ? 3.141593 : ((k & 1) ? 0.785398 * ((k + 1) >> 1) : -0.785398 * (k >> 1))));
       const wx = Math.max(-0.92, Math.min(0.92, px + Math.cos(a) * stepR));
       const wy = Math.max(-0.79, Math.min(0.79, py + Math.sin(a) * stepR));
       if ((wx - px) * (wx - px) + (wy - py) * (wy - py) < 0.000625) continue;
@@ -3063,11 +3276,11 @@ export class NMBEngine {
         return true;
       }
     }
-    // 3. Fallback: unobstructed multi-radius step >= 0.022 away in any clear direction around probe
+    // 3. Fallback: unobstructed multi-radius step >= 0.022 away, forward bearings first
     for (let rPass = 0; rPass < 2; rPass++) {
       const rStep = rPass === 0 ? 0.048 : 0.028;
       for (let k = 0; k < 8; k++) {
-        const a = baseAng + k * 0.785398;
+        const a = fwdAng + (k === 0 ? 0 : (k === 7 ? 3.141593 : ((k & 1) ? 0.785398 * ((k + 1) >> 1) : -0.785398 * (k >> 1))));
         const wx = Math.max(-0.92, Math.min(0.92, px + Math.cos(a) * rStep));
         const wy = Math.max(-0.79, Math.min(0.79, py + Math.sin(a) * rStep));
         if ((wx - px) * (wx - px) + (wy - py) * (wy - py) < 0.000484) continue;
@@ -3179,10 +3392,13 @@ export class NMBEngine {
     const nodesLen = this.nodes.length;
     const ventsLen = Math.max(1, this.vents.length);
     if (this._nodeCounts.length < nodesLen) this._nodeCounts = new Uint16Array(nodesLen + 64);
+    if (this._nodeHarvCounts.length < nodesLen) this._nodeHarvCounts = new Uint16Array(nodesLen + 64);
     if (this._ventCounts.length < ventsLen) this._ventCounts = new Uint16Array(ventsLen + 32);
     const nodeCounts = this._nodeCounts;
+    const nodeHarvCounts = this._nodeHarvCounts;
     const ventCounts = this._ventCounts;
     nodeCounts.fill(0, 0, nodesLen);
+    nodeHarvCounts.fill(0, 0, nodesLen);
     ventCounts.fill(0, 0, ventsLen);
 
     const activeIds = this._activeIds;
@@ -3200,6 +3416,7 @@ export class NMBEngine {
     const probeCell = this._probeCell;
     const probeGx = this._probeGx;
     const probeGy = this._probeGy;
+    const isRatchetAnchor = this._isRatchetAnchor;
     gridHead.fill(-1);
     gridMask.fill(0);
     let occCount = 0;
@@ -3209,8 +3426,10 @@ export class NMBEngine {
     let repleteCand = -1;
     let lastAlive = -1;
     const hw = Math.min(this.maxProbes, this._highWaterSlot);
+    isRatchetAnchor.fill(0, 0, hw);
     const alive = this.alive, px = this.px, py = this.py, faction = this.faction;
     const catArr = this.cat, isRepArr = this.isReplete, tVent = this.targetVent, tNode = this.targetNode;
+    const actArr = this.action, chainPrevArr = this.chainPrev, nodesArr = this.nodes;
     const vCountMax = this.vents.length;
     const invW = 0.5 * gW;
     const invH = gH / 1.70;
@@ -3237,9 +3456,14 @@ export class NMBEngine {
         const c = catArr[i];
         catCounts[c]++;
         if (c === CAT_DIRECTOR) directorIds[dLen++] = i;
+        const cp = chainPrevArr[i];
+        if (cp >= 0 && cp < hw && alive[cp] && faction[cp] === 0) {
+          isRatchetAnchor[i] = 1;
+          isRatchetAnchor[cp] = 1;
+        }
         if (isRepArr[i]) {
           repleteCount++;
-        } else if (repleteCand < 0 && (c === CAT_ARCHITECT || c === CAT_LOGISTIC)) {
+        } else if (repleteCand < 0 && !this._archiveRecall[i] && (c === CAT_ARCHITECT || c === CAT_LOGISTIC)) {
           repleteCand = i;
         }
         const tv = tVent[i];
@@ -3248,7 +3472,14 @@ export class NMBEngine {
           totalVentWorkers++;
         } else {
           const tn = tNode[i];
-          if (tn >= 0 && tn < nodesLen) nodeCounts[tn]++;
+          if (tn >= 0 && tn < nodesLen) {
+            nodeCounts[tn]++;
+            if (actArr[i] === ACT_HARVEST) {
+              const ndH = nodesArr[tn];
+              const dnx = ndH.x - px[i], dny = ndH.y - py[i];
+              if (dnx * dnx + dny * dny <= 0.000256) nodeHarvCounts[tn]++;
+            }
+          }
         }
       }
     }
@@ -3292,14 +3523,14 @@ export class NMBEngine {
       repleteCount++;
     }
 
-    // Energy Grid tick
+    // Energy Grid tick (cache passive energy lowered to 0.15 so Thermal Vents matter — M2)
     const termProg = Math.min(1, this.phaseTime / winDur);
     const solarMult = this.weather.solarStormTimer > 0 ? 2.2 : (termProg > 0.68 && !this.mods.nightImmune ? 0.42 : 1.0);
     let passiveThermal = repleteCount * 0.75;
     for (let v = 0; v < this.vents.length; v++) {
       if (this.vents[v].activeRelay) passiveThermal += this.vents[v].output * 0.45 * this.mods.ventMult;
     }
-    const infraEnergy = Math.max(0, (this.bivouacs?.length || 1) - 1) * 1.25 + (this.caches?.length || 0) * 0.55;
+    const infraEnergy = Math.max(0, (this.bivouacs?.length || 1) - 1) * 1.25 + (this.caches?.length || 0) * 0.15;
     this.energyIn = 1.65 * solarMult + passiveThermal + infraEnergy;
     this.energyOut = 0.62 + Math.sqrt(Math.max(1, this.playerProbeCount)) * 0.24 * (1 - this.mods.energyDrainCut) + this.activeTrials.length * 0.16 + this.getEffectiveCapacity() * 0.002;
     this.energyNet = this.energyIn - this.energyOut;
@@ -3332,7 +3563,7 @@ export class NMBEngine {
       }
     }
 
-    // Active trial & archived Volatile blueprint multipliers
+    // Active trial & archived blueprint multipliers (respects bp.decay and typed/flawed efficiency — M3)
     let bpEff = 1.0, bpAnom = 0.0;
     for (let k = 0; k < this.activeTrials.length; k++) {
       bpEff *= this.activeTrials[k].efficiency;
@@ -3340,11 +3571,17 @@ export class NMBEngine {
     }
     for (let k = 0; k < this.archivedBlueprints.length; k++) {
       const bp = this.archivedBlueprints[k];
-      if (bp.origin === 'INSIGHT' || bp.origin === 'REVELATION' || bp.origin === 'ASSIMILATION') {
-        bpEff *= Math.max(1.0, bp.efficiency || 1.15);
+      const dec = Math.max(0.1, Math.min(1.0, bp.decay ?? 1.0));
+      const rawEff = Number.isFinite(bp.efficiency) ? bp.efficiency : 1.15;
+      if (bp.origin === 'INSIGHT' || bp.origin === 'REVELATION' || bp.origin === 'ASSIMILATION' || bp.origin === 'TRIAL') {
+        bpEff *= (1.0 + (rawEff - 1.0) * dec);
+        if (bp.flawed && bp.anomalyDelta) bpAnom += bp.anomalyDelta * dec;
+      } else {
+        // Archived typed blueprints (Chassis / Protocol / Cognition / Structure) contribute scaled permanent efficiency
+        bpEff *= (1.0 + (rawEff - 1.0) * 0.20 * dec);
       }
     }
-    this._bpEff = Math.min(3.5, bpEff);
+    this._bpEff = Math.max(0.55, Math.min(3.5, bpEff));
     this._bpAnom = bpAnom;
 
     // Decay Stigmergic Trails & stamp O(1) _trailGrid
@@ -3438,11 +3675,12 @@ export class NMBEngine {
     }
     this._rivalFairPhysCap = Math.min(200, Math.floor(950 / Math.max(1, aliveRivalsCnt)));
     this._playerCombatMult = this.mods.combatMult * dir.combatMult * (this.activeGambits.cannibalize > 0 ? 1.35 : 1.0) * (sp.combatBias || 1.0);
-    this._needByTier[0] = Math.max(0.36, 0.72 - this.resources.common * 0.006);
-    this._needByTier[1] = Math.max(0.34, 0.64 - this.resources.uncommon * 0.006);
-    this._needByTier[2] = (this.archivedBlueprints.length + this.volatileBuffer.length > 0 || this.resources.rare < 18) ? 0.58 : 0.40;
-    this._needByTier[3] = 0.52;
-    this._needByTier[4] = 0.64;
+    // Boost Common priority sharply when replication is Common-starved (M2)
+    this._needByTier[0] = this.resources.common < 22 ? 1.6 : Math.max(0.36, 0.72 - this.resources.common * 0.006);
+    this._needByTier[1] = this.resources.uncommon < 10 ? 0.95 : Math.max(0.34, 0.64 - this.resources.uncommon * 0.006);
+    this._needByTier[2] = (this.resources.rare < 12 || this.archivedBlueprints.length + this.volatileBuffer.length > 0) ? 0.85 : 0.44;
+    this._needByTier[3] = this.resources.exotic < 8 ? 0.92 : 0.58;
+    this._needByTier[4] = 0.98;
     this._maxVentWorkers = Math.max(1, Math.min(36, Math.ceil(this.playerProbeCount * 0.16)));
     const eRatio = this.energy / Math.max(1, this.energyCap);
     let eUrg = 0;
@@ -3726,7 +3964,7 @@ export class NMBEngine {
     this.action[i] = ACT_FIGHT;
     const gW = this._gridW, gH = this._gridH;
     const gridHead = this._gridHead, gridNext = this._gridNext, gridMask = this._gridMask;
-    const abBit = 1 << 31;
+    const abBit = 1 << 30;
     let best = -1, bestD2 = 0.0256;
     const pxI = this.px[i], pyI = this.py[i];
     let checkedA = 0;
@@ -3913,15 +4151,42 @@ export class NMBEngine {
         nextY = Math.max(-0.85, Math.min(0.85, pyI + (rdy / rlen) * escStep));
         dirX = rdx / rlen; dirY = rdy / rlen;
       } else {
-        // Fallback: pick any open cardinal/diagonal step at 1-cell lookahead so probe NEVER stalls in place
+        // Fallback: pick any open cardinal/diagonal step so probe NEVER stalls in place
         let escaped = false;
         for (let k = 0; k < 8; k++) {
           const ang = (k * 0.785398) + (handed > 0 ? 0.39 : -0.39);
           if (trySlide(Math.cos(ang), Math.sin(ang))) { escaped = true; break; }
         }
         if (!escaped) {
-          nextX = pxI; nextY = pyI;
-          this.stuckTimer[i] += dt * 3.0;
+          // Tight pass fallback: check immediate step cell without 0.009 lookahead
+          for (let k = 0; k < 8; k++) {
+            const ang = (k * 0.785398) + (handed > 0 ? 0.39 : -0.39);
+            const ux = Math.cos(ang), uy = Math.sin(ang);
+            let cx = pxI + ux * step; if (cx < -0.95) cx = -0.95; else if (cx > 0.95) cx = 0.95;
+            let cy = pyI + uy * step; if (cy < -0.85) cy = -0.85; else if (cy > 0.85) cy = 0.85;
+            const ch = geoGrid[this._geoIndex(cx, cy)];
+            if (ch >= minPassH && ch <= maxPassH) {
+              nextX = cx; nextY = cy; dirX = ux; dirY = uy;
+              escaped = true; break;
+            }
+          }
+        }
+        if (!escaped) {
+          // Marooned on a 1-cell micro-shelf: local step toward nearest open dry cell (never long-range teleport)
+          const refHub = (fac === 0 ? this.bivouacs[0] : this.rivals[fac - 1]) || this.bivouacs[0] || { x: 0, y: 0 };
+          const hdx = refHub.x - pxI, hdy = refHub.y - pyI;
+          const hlen = Math.sqrt(hdx * hdx + hdy * hdy) || 1;
+          const biasStep = hlen > 0.015 ? 0.015 : hlen;
+          const openDry = this._findDryLandGridNearest(pxI + (hdx / hlen) * biasStep, pyI + (hdy / hlen) * biasStep, 0.01, 0.42, 6);
+          const odx = openDry.x - pxI, ody = openDry.y - pyI;
+          const olen = Math.sqrt(odx * odx + ody * ody) || 1;
+          if (olen > 0.004 && olen <= 0.055) {
+            nextX = openDry.x; nextY = openDry.y;
+            dirX = odx / olen; dirY = ody / olen;
+          } else {
+            nextX = pxI; nextY = pyI;
+            this.stuckTimer[i] += dt * 3.0;
+          }
         }
       }
     }
@@ -4008,19 +4273,35 @@ export class NMBEngine {
       if (needDetour) {
         if (tnNow >= 0) { this.avoidNode[i] = tnNow; this.targetNode[i] = -1; }
         const baseA = (i * 2.39996 + this.totalTime * 0.9);
-        for (let k = 0; k < 8; k++) {
-          const a = baseA + k * 0.785398;
-          const wx = Math.max(-0.92, Math.min(0.92, nextX + Math.cos(a) * 0.065));
-          const wy = Math.max(-0.79, Math.min(0.79, nextY + Math.sin(a) * 0.065));
-          const h = this._geoGrid[this._geoIndex(wx, wy)];
-          if (h >= 0.0 && h <= 0.45 && this._blockedMidpoints(nextX, nextY, wx, wy) === 0) {
-            this.patrolX[i] = wx; this.patrolY[i] = wy; break;
+        let pickedDet = false;
+        for (let rPass = 0; rPass < 2 && !pickedDet; rPass++) {
+          const detR = rPass === 0 ? 0.065 : 0.030;
+          for (let k = 0; k < 8; k++) {
+            const a = baseA + k * 0.785398;
+            const wx = Math.max(-0.92, Math.min(0.92, nextX + Math.cos(a) * detR));
+            const wy = Math.max(-0.79, Math.min(0.79, nextY + Math.sin(a) * detR));
+            const h = this._geoGrid[this._geoIndex(wx, wy)];
+            if (h >= 0.0 && h <= 0.45 && this._blockedMidpoints(nextX, nextY, wx, wy) === 0) {
+              this.patrolX[i] = wx; this.patrolY[i] = wy; pickedDet = true; break;
+            }
           }
         }
       }
       if (this.targetNode[i] < 0 && this.patrolX[i] > 50 && fac === 0 && cat === CAT_EXPLORER) {
         this._assignExplorerFrontier(i);
       }
+      return;
+    }
+    // Archived Apex recall heads strictly to Core (bivouacs[0]); flip wallHand without resetting stuckTimer so emergencyFord (4.2s) can cross narrow barriers, and cleanly decompile if persistently trapped (>= 6.0s).
+    if (fac === 0 && this._archiveRecall && this._archiveRecall[i] === 1) {
+      if (this.stuckTimer[i] >= 6.0) {
+        this.cargo[i] = 0;
+        this.xpCarry[i] = 0;
+        this.killProbe(i);
+        return;
+      }
+      this.wallHand[i] = -(this.wallHand[i] || 1);
+      this._goalF[i] = 0;
       return;
     }
     // Hauling home: only reset stuckTimer if _findBestHome switches to a DIFFERENT reachable depot!
@@ -4096,11 +4377,20 @@ export class NMBEngine {
 
   _steerProbeMove(i, fac, cat, cgx, cgy, pGeoIdx, flags) {
     const f64 = this._f64;
-    const dt = f64[0], dx = f64[1], dy = f64[2], dist = f64[3], baseSpeed = f64[4];
+    const dt = f64[0], dx = f64[1], dy = f64[2], baseSpeed = f64[4];
     const ridgeF = f64[5], ridgeNX = f64[6], ridgeNY = f64[7];
     const haulingHome = (flags & 1) !== 0;
 
-    let dirX = dx / dist, dirY = dy / dist;
+    const px = this.px, py = this.py, vx = this.vx, vy = this.vy, alive = this.alive;
+    const pxI = px[i], pyI = py[i];
+    const cosLatS = SIM_COS_LAT[pGeoIdx >> 8];
+    const xAspect = SIM_X_ASPECT * (cosLatS > 0.25 ? cosLatS : 0.25);
+    const invXAspect = 1.0 / xAspect;
+    const gDx = dx * xAspect;
+    const gDist = Math.sqrt(gDx * gDx + dy * dy) || 1e-6;
+    const dist = f64[3];
+
+    let dirX = gDx / gDist, dirY = dy / gDist;
     if (ridgeF > 0.15) {
       const sign = (dirX * ridgeNX + dirY * ridgeNY) >= 0 ? 1 : -1;
       dirX = dirX * 0.72 + ridgeNX * sign * 0.28;
@@ -4109,8 +4399,6 @@ export class NMBEngine {
 
     const gW = this._gridW, gH = this._gridH;
     const gridHead = this._gridHead, gridNext = this._gridNext;
-    const px = this.px, py = this.py, vx = this.vx, vy = this.vy, alive = this.alive;
-    const pxI = px[i], pyI = py[i];
     const cell = cgy * gW + cgx;
 
     // O(1) Spatial-Grid Boids Flocking: lean 1-cell fast path in peaceful cells, 3x3 + intercept in contested cells
@@ -4124,10 +4412,10 @@ export class NMBEngine {
       while (j !== -1 && checked < maxBoids) {
         if (j !== i && alive[j]) {
           checked++;
-          const rx = pxI - px[j], ry = pyI - py[j];
+          const rx = (pxI - px[j]) * xAspect, ry = pyI - py[j];
           const d2 = rx * rx + ry * ry;
           if (d2 < 0.00026) {
-            aliX += vx[j]; aliY += vy[j]; aliN++;
+            aliX += vx[j] * xAspect; aliY += vy[j]; aliN++;
             if (d2 > 1e-8 && d2 < 0.000030) {
               const d = Math.sqrt(d2);
               const f = (0.0055 - d) / d;
@@ -4152,11 +4440,11 @@ export class NMBEngine {
           while (j !== -1 && checked < 10) {
             if (j !== i && alive[j]) {
               checked++;
-              const rx = pxI - px[j], ry = pyI - py[j];
+              const rx = (pxI - px[j]) * xAspect, ry = pyI - py[j];
               const d2 = rx * rx + ry * ry;
               if (faction[j] === fac) {
                 if (d2 < 0.00026) {
-                  aliX += vx[j]; aliY += vy[j]; aliN++;
+                  aliX += vx[j] * xAspect; aliY += vy[j]; aliN++;
                   if (d2 > 1e-8 && d2 < 0.000030) {
                     const d = Math.sqrt(d2);
                     const f = (0.0055 - d) / d;
@@ -4220,9 +4508,11 @@ export class NMBEngine {
     const st = this.stuckTimer[i];
     const emergencyFord = haulingHome && st >= 4.2;
     const spd = baseSpeed * chargeMult * (emergencyFord ? 0.55 : 1.0);
-    const step = (dist + 0.004) < (spd * dt) ? (dist + 0.004) : (spd * dt);
-    let nextX = pxI + dirX * step; if (nextX < -0.95) nextX = -0.95; else if (nextX > 0.95) nextX = 0.95;
-    let nextY = pyI + dirY * step; if (nextY < -0.85) nextY = -0.85; else if (nextY > 0.85) nextY = 0.85;
+    const step = (gDist + 0.004) < (spd * dt) ? (gDist + 0.004) : (spd * dt);
+    let wDirX = dirX * invXAspect;
+    let wDirY = dirY;
+    let nextX = pxI + wDirX * step; if (nextX < -0.95) nextX = -0.95; else if (nextX > 0.95) nextX = 0.95;
+    let nextY = pyI + wDirY * step; if (nextY < -0.85) nextY = -0.85; else if (nextY > 0.85) nextY = 0.85;
 
     // Fast inline dry-land pass check (~97% of steps pass immediately; cold wall/bridge handler handles the ~3%!)
     const geoGrid = this._geoGrid;
@@ -4235,25 +4525,26 @@ export class NMBEngine {
       const minPassH = this.chainPrev[i] >= 0 ? bridgeDepth : (emergencyFord ? -0.09 : -0.05);
       const maxPassH = emergencyFord ? 0.52 : 0.48;
       if (ngh < minPassH || ngh > maxPassH) {
-        f64[1] = dirX; f64[2] = dirY; f64[3] = step;
+        const wNorm = Math.sqrt(wDirX * wDirX + wDirY * wDirY) || 1;
+        f64[1] = wDirX / wNorm; f64[2] = wDirY / wNorm; f64[3] = step * wNorm;
         f64[4] = nextX; f64[5] = nextY; f64[6] = minPassH; f64[7] = maxPassH; f64[9] = bridgeDepth;
         this._resolveWallOrBridge(i, fac, cat, nIdxGeo, pGeoIdx, cgx, cgy);
-        dirX = f64[1]; dirY = f64[2]; nextX = f64[4]; nextY = f64[5];
+        wDirX = f64[1] * wNorm; wDirY = f64[2] * wNorm; nextX = f64[4]; nextY = f64[5];
       }
     }
 
-    const vxi = dirX * baseSpeed * chargeMult;
+    const vxi = wDirX * baseSpeed * chargeMult;
     vx[i] = vxi;
-    vy[i] = dirY * baseSpeed * chargeMult;
+    vy[i] = wDirY * baseSpeed * chargeMult;
     px[i] = nextX;
     py[i] = nextY;
-    const aCl = vxi * 8.5;
+    const aCl = vxi * xAspect * 8.5;
     this.ang[i] = aCl < -0.12 ? -0.12 : (aCl > 0.12 ? 0.12 : aCl);
 
     if (!inActiveMelee) {
       const sca = this.stuckCheckAge[i] + dt;
       if (sca >= 0.6) {
-        const mdx = nextX - this.prevCheckX[i], mdy = nextY - this.prevCheckY[i];
+        const mdx = (nextX - this.prevCheckX[i]) * xAspect, mdy = nextY - this.prevCheckY[i];
         const minMove = baseSpeed * sca * 0.35;
         const mm = minMove > 0.0020 ? minMove : 0.0020;
         let nst;
@@ -4289,6 +4580,13 @@ export class NMBEngine {
     this.avoidNode[i] = -1;
     this.prevCheckX[i] = this.px[i];
     this.prevCheckY[i] = this.py[i];
+    if (fac === 0 && this._archiveRecall && this._archiveRecall[i] === 1) {
+      // R12 / M6: Apex Archive recall arrived at Core — decompile probe cleanly without Black-Box drop
+      this.cargo[i] = 0;
+      this.xpCarry[i] = 0;
+      this.killProbe(i);
+      return;
+    }
     if (fac === 0) {
       const srcNode = this.targetNode[i] >= 0 ? this.nodes[this.targetNode[i]] : null;
       const srcVent = this.targetVent[i] >= 0 ? this.vents[this.targetVent[i]] : null;
@@ -4428,7 +4726,7 @@ export class NMBEngine {
                 this._emitAudio('ranged_shot', pxI, pyI, 0.85, tier, 0.14);
               }
               if (visibleClash && this.conflicts && this.conflicts.length < 18 && this.rand() < 0.06) {
-                this.conflicts.push({ x: midX, y: midY, colA: '#8ab5db', colB: '#d96b6b', ttl: 2.2 });
+                this.conflicts.push({ x: midX, y: midY, facA: fac, facB: fJ, colA: '#8ab5db', colB: '#d96b6b', ttl: 2.2 });
                 if (fac === 0 || fJ === 0) {
                   this._pushLimbAlert(midX, midY, '#d96b6b', 'Border skirmish', 'skirmish', 6.5);
                 }
@@ -4444,10 +4742,18 @@ export class NMBEngine {
                 if (foeFrontArr[cCell] >= 3) foeFrontMult = 0.15; else foeFrontArr[cCell]++;
               }
 
-              const myCM = fac === 0 ? this._playerCombatMult : (fac > 0 && fac < 255 ? (this._rivalCombatMults[fac - 1] || 1.0) : 1.0);
-              const foeCM = fJ === 0 ? this._playerCombatMult : (fJ > 0 && fJ < 255 ? (this._rivalCombatMults[fJ - 1] || 1.0) : 1.0);
-              let myDmg = (cat === CAT_SOLDIER ? 22 : 9) * myCM * (1 + (tier - 1) * 0.28) * myFrontMult * dt;
-              let foeDmg = (this.cat[j] === CAT_SOLDIER ? 16 : 7) * foeCM * (1 + (this.tier[j] - 1) * 0.28) * foeFrontMult * dt;
+              const myCM = (fac === 0 ? this._playerCombatMult * (cat === CAT_SOLDIER ? (this.mods.soldierCombatMult || 1.0) : 1.0) : (fac > 0 && fac < 255 ? (this._rivalCombatMults[fac - 1] || 1.0) : 1.0));
+              const foeCM = (fJ === 0 ? this._playerCombatMult * (this.cat[j] === CAT_SOLDIER ? (this.mods.soldierCombatMult || 1.0) : 1.0) : (fJ > 0 && fJ < 255 ? (this._rivalCombatMults[fJ - 1] || 1.0) : 1.0));
+              // E7 Stalemate escalation: +10% combat attrition per sustained contested window on active node
+              let stalemateMult = 1.0;
+              const tnC = this.targetNode[i] >= 0 ? this.targetNode[i] : this.targetNode[j];
+              if (tnC >= 0 && this.nodes[tnC]) {
+                const ndC = this.nodes[tnC];
+                ndC.contested = true;
+                if (ndC.contestedWindows > 0) stalemateMult = 1.0 + Math.min(1.0, ndC.contestedWindows * 0.10);
+              }
+              let myDmg = (cat === CAT_SOLDIER ? 22 : 9) * myCM * (1 + (tier - 1) * 0.28) * myFrontMult * stalemateMult * dt;
+              let foeDmg = (this.cat[j] === CAT_SOLDIER ? 16 : 7) * foeCM * (1 + (this.tier[j] - 1) * 0.28) * foeFrontMult * stalemateMult * dt;
 
               if (inChoke) {
                 if (fac === 0 && cat === CAT_SOLDIER && this.mods.chokeBonus > 0) {
@@ -4505,11 +4811,12 @@ export class NMBEngine {
         const d2 = dbx * dbx + dby * dby;
         if (d2 < minBivD2) minBivD2 = d2;
       }
-      if (minBivD2 > 0.011025 && this.bivouacs.length < 14 && this.resources.common >= 42 && this.resources.uncommon >= 10
+      if (minBivD2 > 0.011025 && this.bivouacs.length < 14 && this.resources.common >= 42 && this.resources.uncommon >= 10 && this.resources.rare >= 6
           && (cat === CAT_ARCHITECT || cat === CAT_EXPLORER || cat === CAT_LOGISTIC)) {
         if (!this._isDryLandPos(pxI, pyI, 0.02, 0.44)) return;
         this.resources.common -= 42;
         this.resources.uncommon -= 10;
+        this.resources.rare -= 6;
         this.bivouacs.push({ x: pxI, y: pyI, hp: 100, kind: 'relay' });
         this.revealFog(pxI, pyI, 0.044);
         this._buildStructCd = 9.0;
@@ -4574,16 +4881,53 @@ export class NMBEngine {
     }
   }
 
+  _canAffordRepTier(tIdx, isDirector = false) {
+    const table = GAME.repCostByTier;
+    const cost = table[Math.min(4, Math.max(0, isDirector ? Math.max(tIdx, 4) : tIdx))];
+    if (!cost) return false;
+    if (cost.common && this.resources.common < cost.common) return false;
+    if (cost.uncommon && this.resources.uncommon < cost.uncommon) return false;
+    if (cost.rare && this.resources.rare < cost.rare) return false;
+    if (cost.exotic && this.resources.exotic < cost.exotic) return false;
+    if (cost.nevenite && this.resources.nevenite < cost.nevenite) return false;
+    return true;
+  }
+
+  _spendRepTier(tIdx, isDirector = false) {
+    const table = GAME.repCostByTier;
+    const cost = table[Math.min(4, Math.max(0, isDirector ? Math.max(tIdx, 4) : tIdx))];
+    if (!cost) return;
+    if (cost.common) this.resources.common -= cost.common;
+    if (cost.uncommon) this.resources.uncommon -= cost.uncommon;
+    if (cost.rare) this.resources.rare -= cost.rare;
+    if (cost.exotic) this.resources.exotic -= cost.exotic;
+    if (cost.nevenite) this.resources.nevenite -= cost.nevenite;
+  }
+
   _tickPlayerReplication(i, dt, cat, tier, nearDir, senescence, dir, risk, prio, autonomyBoost) {
     const repSpeed = this.mods.repMult * (nearDir ? 1.28 : 1.0) * (this.activeGambits.overclock_rep > 0 ? 2.2 : 1.0) * (this.energyBrownout ? 0.50 : 1.0);
-    const repCost = 3 + tier * 2.2;
     const geoGrid = this._geoGrid;
     if (this.repChannel[i] > 0) {
       this.repChannel[i] += dt * Math.max(0.6, repSpeed);
     } else {
-      this.repTimer[i] -= dt * repSpeed;
-      if (this.repTimer[i] <= 0 && this.resources.common >= repCost) {
-        this.resources.common -= repCost;
+      if (this.repTimer[i] > 0) this.repTimer[i] -= dt * repSpeed;
+      // Pick highest affordable replication tier <= parent tier (gracefully drops to MK-I if higher tier alloys scarce, never deadlocks!)
+      const canCloneDirector = cat === CAT_DIRECTOR && (this._catCounts[CAT_DIRECTOR] || 0) < 8 && this._canAffordRepTier(4, true);
+      let affordTier = 0;
+      if (canCloneDirector) {
+        affordTier = Math.min(5, tier);
+      } else {
+        for (let tCand = Math.min(5, tier); tCand >= 1; tCand--) {
+          if (this._canAffordRepTier(tCand - 1, false)) {
+            affordTier = tCand;
+            break;
+          }
+        }
+      }
+      const onWorkSite = this.action[i] === ACT_HARVEST || this.action[i] === ACT_SIPHON;
+      if (this.repTimer[i] <= 0 && affordTier >= 1 && (onWorkSite || this.playerProbeCount < 40 || this.repTimer[i] <= -8.0)) {
+        const spentDirector = canCloneDirector;
+        this._spendRepTier(affordTier - 1, spentDirector);
         this.repChannel[i] = 0.01;
         this.action[i] = ACT_REPLICATE;
 
@@ -4601,7 +4945,7 @@ export class NMBEngine {
         const stormBoost = this.weather.solarStormTimer > 0 ? 1.85 : 1.0;
         const improvChance = 0.14 * risk.improvMod * prio.emergenceMod * dir.improvMult * autonomyBoost * stormBoost * this.config.volatility;
         const roll = this.rand();
-        let pOut = OUT_NORMAL, pCat = cat, pTier = tier, dur = 2.5;
+        let pOut = OUT_NORMAL, pCat = spentDirector ? CAT_DIRECTOR : (cat === CAT_DIRECTOR ? CAT_COLLECTOR : cat), pTier = affordTier, dur = 2.5;
 
         if (roll > fidelity) {
           const aberrChance = (0.35 + this.mods.aberrRisk + this._bpAnom + senescence * 0.45) * risk.aberrMod * (this.activeGambits.unfiltered_mut > 0 ? 2.2 : 1.0);
@@ -4617,11 +4961,11 @@ export class NMBEngine {
           const tExp = dir.id === 'expansion' ? 0.22 : 0.14;
           const tLog = dir.id === 'consolidation' ? 0.22 : 0.16;
           const tSol = dir.id === 'aggression' ? 0.34 : (this.windowNum >= 2 ? 0.24 : 0.18);
-          if (this.playerProbeCount === 2) {
+          if (!spentDirector && this.playerProbeCount === 2) {
             pCat = CAT_EXPLORER;
-          } else if (this.playerProbeCount === 4 && catCounts[CAT_SOLDIER] === 0) {
+          } else if (!spentDirector && this.playerProbeCount === 4 && catCounts[CAT_SOLDIER] === 0) {
             pCat = CAT_SOLDIER;
-          } else if (this.rand() < 0.72 || pCat === CAT_DIRECTOR || (pCat === CAT_LOGISTIC && catCounts[CAT_LOGISTIC] / totP > 0.22)) {
+          } else if (!spentDirector && (this.rand() < 0.72 || pCat === CAT_DIRECTOR || (pCat === CAT_LOGISTIC && catCounts[CAT_LOGISTIC] / totP > 0.22))) {
             const invTot = 1 / totP;
             let bestDef = tCol - catCounts[0] * invTot, pickCat = 0;
             let d = tExp - catCounts[1] * invTot; if (d > bestDef) { bestDef = d; pickCat = 1; }
@@ -4630,19 +4974,25 @@ export class NMBEngine {
             d = 0.10 - catCounts[4] * invTot; if (d > bestDef) { pickCat = 4; }
             pCat = pickCat;
           }
-          const revMult = (1 + this.mods.revBonus) * (this.activeGambits.unfiltered_mut > 0 ? 3.5 : 1.0);
+          // Conditional Volatile Overdrive bonus applies ONLY when volatileBuffer holds an unarchived discovery (M4)
+          const condVolRev = this.volatileBuffer.length > 0 ? (this.mods.volatileRevBonus || 0) : 0;
+          const revMult = (1 + this.mods.revBonus + condVolRev) * (this.activeGambits.unfiltered_mut > 0 ? 3.5 : 1.0);
           const apexUnlocked = this.windowNum >= 2 || (this.totalTime >= 65 && this.playerProbeCount >= 40) || this.activeGambits.unfiltered_mut > 0;
           if (apexUnlocked && this.rand() < improvChance * 0.038 * revMult) {
             pOut = OUT_REVELATION;
-            pTier = Math.min(5, tier + 2);
+            pTier = Math.min(5, affordTier + 2);
             if (catCounts[CAT_DIRECTOR] < 5 && this.rand() < 0.25) pCat = CAT_DIRECTOR;
             dur = 3.6;
           } else if (this.rand() < improvChance) {
             pOut = OUT_INSIGHT;
-            if (this.rand() < GAME.specTiers[tier - 1].promotionChance * 1.5) pTier = Math.min(5, tier + 1);
+            if (this.rand() < GAME.specTiers[affordTier - 1].promotionChance * 1.5 && this._canAffordRepTier(Math.min(4, affordTier), false)) {
+              pTier = Math.min(5, affordTier + 1);
+            }
             dur = 2.0;
           } else {
-            if (this.rand() < GAME.specTiers[tier - 1].promotionChance) pTier = Math.min(5, tier + 1);
+            if (this.rand() < GAME.specTiers[affordTier - 1].promotionChance && this._canAffordRepTier(Math.min(4, affordTier), false)) {
+              pTier = Math.min(5, affordTier + 1);
+            }
             dur = 2.5;
           }
         }
@@ -4697,8 +5047,11 @@ export class NMBEngine {
           this.miraclePrompt = { probeIdx: spawnedIdx, x: cx, y: cy, tier: pTier, cat: pCat };
           this._emitAudio('apex', cx, cy, 1.0, pTier, 0);
           this.logEvent(`Apex ${GAME.categories[pCat].name} (MK-${pTier}) emerged`, cx, cy);
-        } else if (pTier >= 4) {
-          this._emitAudio('apex', cx, cy, 1.0, pTier, 0);
+        } else if (spawnedIdx >= 0) {
+          // R12 / M6: Subsequent Revelations automatically follow the active Doctrine Priority (Archive / Autonomy / Field)
+          const autoChoice = this.priorityIdx === 0 ? 'archive' : (this.priorityIdx === 2 ? 'field' : 'autonomy');
+          this._applyApexDisposition(autoChoice, spawnedIdx, pTier, pCat, cx, cy, false);
+          if (pTier >= 4) this._emitAudio('apex', cx, cy, 1.0, pTier, 0);
         }
       } else if (pOut === OUT_INSIGHT) {
         this.windowTelemetry.insights++;
@@ -4723,11 +5076,11 @@ export class NMBEngine {
         twinIdx = this.spawnProbe(tx2, ty2, pCat, pTier, 0, OUT_NORMAL, i);
       }
 
-      if (spawnedIdx >= 0 && this.faction[spawnedIdx] === 0) {
+      if (spawnedIdx >= 0 && this.alive[spawnedIdx] && this.faction[spawnedIdx] === 0 && !this._archiveRecall[spawnedIdx]) {
         this._findBestHome(spawnedIdx, 0, false);
         this._pickNeedTarget(spawnedIdx, 0, this.cat[spawnedIdx], this._homeX, this._homeY);
       }
-      if (twinIdx >= 0 && this.faction[twinIdx] === 0) {
+      if (twinIdx >= 0 && this.alive[twinIdx] && this.faction[twinIdx] === 0) {
         this._findBestHome(twinIdx, 0, false);
         this._pickNeedTarget(twinIdx, 0, this.cat[twinIdx], this._homeX, this._homeY);
       }
@@ -4737,7 +5090,7 @@ export class NMBEngine {
   _tickRivalReplication(i, dt, tier, rv, rvDir, rvSp) {
     const rPers = GAME.personalities[rv.personality] || GAME.personalities.curious;
     const rRepSpeed = (rv.mods?.repMult || 1.0) * (rvSp?.repBias || 1.0) * (rPers.repMult || 1.0);
-    const rRepCost = 3 + tier * 2.2;
+    const rRepCost = 3 + tier * 2.8;
     if (this.repChannel[i] > 0) {
       this.repChannel[i] += dt * Math.max(0.6, rRepSpeed);
       if (this.repChannel[i] >= this.repDuration[i] && this.repDuration[i] > 0) {
@@ -4791,7 +5144,14 @@ export class NMBEngine {
           : roll < lShare ? CAT_LOGISTIC
           : roll < aShare ? CAT_ARCHITECT
           : roll < 0.96 ? CAT_COLLECTOR : CAT_DIRECTOR;
-        const pTier = Math.min(5, Math.max(tier, 1 + Math.floor(this.windowNum / 2) + (rv.personality === 'architect' ? 1 : 0)));
+        // Equal-parity organic tier promotion gated by promotionChance & extra mass cost (no free window tiers — M6)
+        const promoChance = GAME.specTiers[Math.min(4, Math.max(0, tier - 1))].promotionChance * (rv.personality === 'architect' ? 1.25 : 1.0);
+        let pTier = tier;
+        const nextTierExtra = 4 + tier * 3.5;
+        if (tier < 5 && (rv.mass || 0) >= nextTierExtra && this.rand() < promoChance) {
+          rv.mass -= nextTierExtra;
+          pTier = tier + 1;
+        }
         let pOut = OUT_NORMAL;
         const rAberr = (rvSp?.aberrBias || 1.0) > 1.35 ? 0.04 : 0.012;
         if (rv.probes >= 14 && this.rand() < rAberr) pOut = OUT_ABERRATION;
@@ -4871,26 +5231,33 @@ export class NMBEngine {
     }
 
     if (haulingHome) {
-      const needRefresh = this.action[i] !== ACT_HAUL || this._homeCacheX[i] === 0 || this.stuckTimer[i] >= 1.2;
-      if (needRefresh) {
-        this._findBestHome(i, fac, this.stuckTimer[i] >= 1.2);
-        homeX = this._homeX; homeY = this._homeY;
+      const isArchiveRecall = fac === 0 && this._archiveRecall && this._archiveRecall[i] === 1;
+      if (isArchiveRecall && this.bivouacs[0]) {
+        homeX = this.bivouacs[0].x; homeY = this.bivouacs[0].y;
+        this._homeX = homeX; this._homeY = homeY; this._homeCacheIdx = -1;
+        this._homeCacheX[i] = homeX; this._homeCacheY[i] = homeY; this._homeCacheId[i] = -1;
       } else {
-        homeX = this._homeCacheX[i]; homeY = this._homeCacheY[i];
-        this._homeX = homeX; this._homeY = homeY;
-        this._homeCacheIdx = this._homeCacheId[i];
+        const needRefresh = this.action[i] !== ACT_HAUL || this._homeCacheX[i] === 0 || this.stuckTimer[i] >= 1.2;
+        if (needRefresh) {
+          this._findBestHome(i, fac, this.stuckTimer[i] >= 1.2);
+          homeX = this._homeX; homeY = this._homeY;
+        } else {
+          homeX = this._homeCacheX[i]; homeY = this._homeCacheY[i];
+          this._homeX = homeX; this._homeY = homeY;
+          this._homeCacheIdx = this._homeCacheId[i];
+        }
       }
       this.role[i] = ROLE_CONSOLIDATION;
       this.action[i] = ACT_HAUL;
-      tx = homeX + SIM_SLOT_COS[i] * 0.0042;
-      ty = homeY + SIM_SLOT_SIN[i] * 0.0028;
+      tx = isArchiveRecall ? homeX : (homeX + SIM_SLOT_COS[i] * 0.0042);
+      ty = isArchiveRecall ? homeY : (homeY + SIM_SLOT_SIN[i] * 0.0028);
       if (!this.isAerial[i] && geoGrid) {
         const sh = geoGrid[this._geoIndex(tx, ty)];
         if (sh < -0.05 || sh > 0.48) { tx = homeX; ty = homeY; }
       }
       stopRad = 0.0075;
       const dhx = homeX - pxI, dhy = homeY - pyI;
-      if (dhx * dhx + dhy * dhy <= 0.00011025) flags = 1;
+      if (dhx * dhx + dhy * dhy <= (isArchiveRecall ? 0.000324 : 0.00011025)) flags = 1;
       this._goalTx = tx; this._goalTy = ty; this._goalStopRad = stopRad; this._goalFlags = flags;
       return;
     }
@@ -4976,13 +5343,13 @@ export class NMBEngine {
       for (let r = 0; r < numRivals; r++) {
         const rvC = this.rivals[r];
         if (!rvC.alive || !this.isRevealed(rvC.x, rvC.y)) continue;
-        const drx = rvC.x - pxI, dry = rvC.y - pyI;
-        const d2 = drx * drx + dry * dry;
+        const d2 = _simGeoDist2(rvC.x, rvC.y, pxI, pyI);
         if (d2 < bestRvD2 && (sAerial || !geoGrid || this._blockedMidpoints(pxI, pyI, rvC.x, rvC.y) === 0)) {
           bestRvD2 = d2; siegeRv = rvC;
         }
       }
       if (siegeRv) {
+        this.patrolX[i] = 99; this.patrolY[i] = 99;
         const sAng = i * 2.39996 + this.totalTime * 0.4;
         tx = siegeRv.x + Math.cos(sAng) * 0.012;
         ty = siegeRv.y + Math.sin(sAng) * 0.009;
@@ -4995,32 +5362,42 @@ export class NMBEngine {
         let bestP = null, bestPScore = -1e9;
         for (let pk = 0; pk < pCount; pk++) {
           const p = pings[pk];
-          const pdx = p.x - pxI, pdy = p.y - pyI;
-          const d2 = pdx * pdx + pdy * pdy;
-          if ((d2 < 0.3025 || p.tierIdx === 2) && (sAerial || !geoGrid || this._blockedMidpoints(pxI, pyI, p.x, p.y) <= 1)) {
+          const d2 = _simGeoDist2(p.x, p.y, pxI, pyI);
+          const pullR = this.getPingPullRadius(p);
+          if ((d2 < pullR * pullR || p.tierIdx === 2) && (sAerial || !geoGrid || this._blockedMidpoints(pxI, pyI, p.x, p.y) <= 1)) {
             const sc = p.tierIdx * 2.0 - Math.sqrt(d2) * 3.0;
             if (sc > bestPScore) { bestPScore = sc; bestP = p; }
           }
         }
         if (bestP) {
-          const pdxB = bestP.x - pxI, pdyB = bestP.y - pyI;
-          const pingPullThresh2 = this.patrolX[i] < 50 ? 0.0081 : 0.0016;
-          if (pdxB * pdxB + pdyB * pdyB > pingPullThresh2) {
+          const d2B = _simGeoDist2(bestP.x, bestP.y, pxI, pyI);
+          const pingPullThresh2 = this.patrolX[i] < 50 ? 0.0225 : 0.0049;
+          if (d2B > pingPullThresh2) {
+            this.patrolX[i] = 99;
+            this.patrolY[i] = 99;
             const sAng = i * 2.39996;
-            tx = bestP.x + Math.cos(sAng) * 0.024;
-            ty = bestP.y + Math.sin(sAng) * 0.018;
+            tx = bestP.x + Math.cos(sAng) * 0.010;
+            ty = bestP.y + Math.sin(sAng) * 0.012;
             if (geoGrid && (geoGrid[this._geoIndex(tx, ty)] < -0.05 || geoGrid[this._geoIndex(tx, ty)] > 0.48)) {
               this._clampPassableScalar(bestP.x, bestP.y, pxI, pyI, false);
               tx = this._snapX; ty = this._snapY;
             }
             this.role[i] = ROLE_AGGRESSION; this.action[i] = ACT_FIGHT;
-            this._goalTx = tx; this._goalTy = ty; this._goalStopRad = 0.010; this._goalFlags = 4;
+            this._goalTx = tx; this._goalTy = ty; this._goalStopRad = 0.006; this._goalFlags = 4;
             return;
           }
         }
       }
       if (this.conflicts.length > 0) {
         let bestCf = null, bestCfD2 = 0.0256;
+        if (this.patrolX[i] < 50) {
+          const curPdx = this.patrolX[i] - pxI, curPdy = this.patrolY[i] - pyI;
+          const curPatD2 = curPdx * curPdx + curPdy * curPdy;
+          if (curPatD2 > 0.000144) {
+            const capD2 = Math.max(0.0036, curPatD2 * 0.85);
+            if (capD2 < bestCfD2) bestCfD2 = capD2;
+          }
+        }
         for (let cf = 0; cf < this.conflicts.length; cf++) {
           const cObj = this.conflicts[cf];
           if ((cObj.ttl || 0) <= 1.2) continue;
@@ -5036,6 +5413,8 @@ export class NMBEngine {
             this._clampPassableScalar(tx, ty, pxI, pyI, false);
             tx = this._snapX; ty = this._snapY;
           }
+          // Commit skirmish destination so Soldier follows through after the short visual conflict spark expires
+          this.patrolX[i] = tx; this.patrolY[i] = ty;
           this.role[i] = ROLE_AGGRESSION; this.action[i] = ACT_FIGHT;
           this._goalTx = tx; this._goalTy = ty; this._goalStopRad = 0.012; this._goalFlags = 4;
           return;
@@ -5228,10 +5607,12 @@ export class NMBEngine {
     const tn = this.targetNode[i];
     const nd = tn >= 0 ? this.nodes[tn] : null;
     if (nd && nd.amount > 0) {
-      const crowd = fac === 0 ? (this._nodeCounts[tn] > 1 ? this._nodeCounts[tn] : 1) : 1;
-      const exp = (fac === 0 && this.mods.ratchetUnlock) ? this.mods.ratchetExp : GAME.synergy.ringelmannExponent;
+      const harvN = this._nodeHarvCounts ? this._nodeHarvCounts[tn] : this._nodeCounts[tn];
+      const crowd = fac === 0 ? (harvN > 1 ? harvN : 1) : 1;
+      const isLinkedRatchet = fac === 0 && this.mods.ratchetUnlock && (this.chainPrev[i] >= 0 || (this._isRatchetAnchor && this._isRatchetAnchor[i] === 1));
+      const exp = isLinkedRatchet ? this.mods.ratchetExp : GAME.synergy.ringelmannExponent;
       const crowdMul = crowd === 1 ? 1.0 : Math.pow(crowd, exp - 1);
-      const chainBonus = (fac === 0 && this.chainPrev[i] >= 0 && this.mods.ratchetUnlock) ? 1.10 : 1.0;
+      const chainBonus = isLinkedRatchet ? 1.10 : 1.0;
       const rv = (fac > 0 && fac < 255) ? this.rivals[fac - 1] : null;
       const dir = this._curDir;
       const dirHarv = fac === 0 ? (dir.harvestMult + this.mods.harvestFlat) : (rv ? rv._dirHarvestMult : 1.0);
@@ -5286,36 +5667,41 @@ export class NMBEngine {
         if (bestA >= 0) this.chainPrev[i] = bestA;
       }
     }
-    if (this.trophCd <= 0 && this.cargo[i] > 1.4 && this.playerProbeCount >= 3 && this.fxPulses.length < 18) {
-      let checkedT = 0, transferred = false;
-      for (let oy = -1; oy <= 1 && checkedT < 16 && !transferred; oy++) {
-        const ny = cgy + oy;
-        if (ny < 0 || ny >= gH) continue;
-        for (let ox = -1; ox <= 1 && checkedT < 16 && !transferred; ox++) {
-          const nx = ((cgx + ox) % gW + gW) % gW;
-          let j = this._gridHead[ny * gW + nx];
-          while (j !== -1 && checkedT < 16) {
-            checkedT++;
-            if (j > i && this.alive[j] && this.faction[j] === 0 && this.repChannel[j] === 0
-                && this.cargo[j] < 0.8 && (this.cat[j] === CAT_LOGISTIC || this.action[j] === ACT_HAUL)) {
-              const dxP = this.px[j] - pxI, dyP = this.py[j] - pyI;
-              const d2 = dxP * dxP + dyP * dyP;
-              if (d2 > 1e-6 && d2 < 0.000121) {
-                const xfer = this.cargo[i] * 0.45;
-                this.cargo[i] -= xfer; this.cargo[j] += xfer; this.cargoType[j] = this.cargoType[i];
-                this.trophCd = 1.6;
-                this.fxPulses.push({ x1: pxI, y1: pyI, x2: this.px[j], y2: this.py[j], color: this.cargoType[i] === CARGO_ENERGY ? '#d8a657' : '#58b8a8', ttl: 0.55, maxTtl: 0.55 });
-                transferred = true; break;
+    if (((i + this._tickSeq) & 3) === 0 && this.cargo[i] > 1.4 && this.playerProbeCount >= 3 && this.fxPulses.length < 18) {
+      const tCell = cgy * gW + cgx;
+      const cellReady = !this._trophCellLastT || (this.totalTime - this._trophCellLastT[tCell]) >= 1.6;
+      if (cellReady) {
+        let checkedT = 0, transferred = false;
+        for (let oy = -1; oy <= 1 && checkedT < 16 && !transferred; oy++) {
+          const ny = cgy + oy;
+          if (ny < 0 || ny >= gH) continue;
+          for (let ox = -1; ox <= 1 && checkedT < 16 && !transferred; ox++) {
+            const nx = ((cgx + ox) % gW + gW) % gW;
+            let j = this._gridHead[ny * gW + nx];
+            while (j !== -1 && checkedT < 16) {
+              checkedT++;
+              if (j > i && this.alive[j] && this.faction[j] === 0 && this.repChannel[j] === 0
+                  && this.cargo[j] < 0.8 && (this.cat[j] === CAT_LOGISTIC || this.action[j] === ACT_HAUL)) {
+                const dxP = this.px[j] - pxI, dyP = this.py[j] - pyI;
+                const d2 = dxP * dxP + dyP * dyP;
+                if (d2 > 1e-6 && d2 < 0.000121) {
+                  const xfer = this.cargo[i] * 0.45;
+                  this.cargo[i] -= xfer; this.cargo[j] += xfer; this.cargoType[j] = this.cargoType[i];
+                  if (this._trophCellLastT) this._trophCellLastT[tCell] = this.totalTime;
+                  this.trophCd = 1.6;
+                  this.fxPulses.push({ x1: pxI, y1: pyI, x2: this.px[j], y2: this.py[j], color: this.cargoType[i] === CARGO_ENERGY ? '#d8a657' : '#58b8a8', ttl: 0.55, maxTtl: 0.55 });
+                  transferred = true; break;
+                }
               }
+              j = this._gridNext[j];
             }
-            j = this._gridNext[j];
           }
         }
       }
     }
-    if (this.improvTimer[i] <= 0 && this.fxRipples.length < 10) {
+    if (((i + this._tickSeq) & 3) === 0 && this.improvTimer[i] <= 0 && this.fxRipples.length < 10) {
       const spontRate = 0.014 * risk.improvMod * dir.improvMult * this.config.volatility * (this.weather.solarStormTimer > 0 ? 2.0 : 1.0);
-      if (this.rand() < spontRate * dt) {
+      if (this.rand() < spontRate * dt * 4.0) {
         this.improvTimer[i] = 5.5;
         this.appliedXp += 2.5 * this.mods.xpGainMult;
         this.fxRipples.push({ x: pxI, y: pyI, r: 0.002, maxR: 0.022, color: '#b48fd8', ttl: 1.5, maxTtl: 1.5 });
@@ -5363,10 +5749,6 @@ export class NMBEngine {
         }
       }
     }
-    if (localFocus > 0.15) {
-      this.observedFunctions[this.role[i]] += localFocus * dt;
-      this.observedCategories[cat] += localFocus * dt;
-    }
   }
 
   _tickProbes(dt) {
@@ -5409,8 +5791,9 @@ export class NMBEngine {
     const gridContested = this._gridContested, trailGrid = this._trailGrid;
     const geoGrid = this._geoGrid, geoRidgeF = this._geoRidgeFactor, geoRidgeNX = this._geoRidgeNX, geoRidgeNY = this._geoRidgeNY;
     const rivals = this.rivals, rivalDirs = this._rivalDirs, nodeCounts = this._nodeCounts;
+    const nodeHarvCounts = this._nodeHarvCounts, isRatchetAnchor = this._isRatchetAnchor, archiveRecall = this._archiveRecall;
     const nodes = this.nodes, nodesLen = nodes.length, vents = this.vents, ventsLen = vents.length;
-    const pings = this.pings, pCount = pings.length, pingR2 = GAME.delegation.pingRadius * GAME.delegation.pingRadius;
+    const pings = this.pings, pCount = pings.length;
     const bpEff = this._bpEff, tickSeq = this._tickSeq;
     const pSpeedBase = sp.speedMult * (1 + this.mods.speedBonus);
     const pHaulMult = dir.haulCapMult + this.mods.haulCapFlat;
@@ -5421,6 +5804,8 @@ export class NMBEngine {
     const solarStormSpeed = (this.mods.stormImmune && this.weather.solarStormTimer > 0) ? 1.40 : 1.0;
     const pStormImmune = this.mods.stormImmune;
     const pBrownoutMul = this.energyBrownout ? 0.55 : 1.0;
+    const pSalvageSlow = this.mods.salvageHaulSlow || 0;
+    const minRepCommon = (GAME.repCostByTier && GAME.repCostByTier[0]?.common) || 5.2;
     const vortexActive = this.mods.vortexLure;
     const dr2 = this.mods.directorRadius * this.mods.directorRadius;
     const dirLen = directorIds.length;
@@ -5431,12 +5816,13 @@ export class NMBEngine {
     const resources = this.resources;
     const pDirHarv = dir.harvestMult + this.mods.harvestFlat;
     const pRatchet = this.mods.ratchetUnlock;
-    const pExp = pRatchet ? this.mods.ratchetExp : GAME.synergy.ringelmannExponent;
+    const pRatchetExp = this.mods.ratchetExp;
+    const pRingExp = GAME.synergy.ringelmannExponent;
     const rvEffBp = 1.0 + Math.min(1.2, Math.max(0, this.windowNum - 1) * 0.12);
     const pAppXpMul = 0.22 * prio.appliedXpMult * this.mods.xpGainMult * (this.activeGambits.unfiltered_mut > 0 ? 2.0 : 1.0);
     const pBridgeDepth = this.mods.bridgeSpan ? -0.20 : -0.14;
     const timeWeaveBase = this.totalTime * 2.1;
-    const hasSynergyWork = pRatchet || this.trophCd <= 0 || this.fxRipples.length < 10 || this.wrecks.length > 0 || this.blackBoxes.length > 0 || pCount > 0;
+    const hasSynergyWork = pRatchet || this.playerProbeCount >= 3 || this.fxRipples.length < 10 || this.wrecks.length > 0 || this.blackBoxes.length > 0 || pCount > 0;
     const reqAllowPush = allowRivalPush ? 1 : 0;
     const antMillActive = this.antMill !== null;
 
@@ -5477,8 +5863,8 @@ export class NMBEngine {
           const pxI = px[i], pyI = py[i];
           for (let pk = 0; pk < pCount; pk++) {
             const p = pings[pk];
-            const pdx = pxI - p.x, pdy = pyI - p.y;
-            if (pdx * pdx + pdy * pdy < pingR2) { const lf = 1 - p.delegation; if (lf > localFocusA) localFocusA = lf; }
+            const pullR = this.getPingPullRadius(p);
+            if (_simGeoDist2(pxI, pyI, p.x, p.y) < pullR * pullR) { const lf = 1 - p.delegation; if (lf > localFocusA) localFocusA = lf; }
           }
         }
         this._tickAberrationProbe(i, dt, probeGx[i], probeGy[i], localFocusA);
@@ -5508,8 +5894,8 @@ export class NMBEngine {
             const pxI = px[i], pyI = py[i];
             for (let dj = 0; dj < dirLen; dj++) {
               const j = directorIds[dj];
-              const dxD = pxI - px[j], dyD = pyI - py[j];
-              if (dxD * dxD + dyD * dyD < dr2) { nearDirC = true; break; }
+              const dyD = pyI - py[j];
+              if (dyD * dyD < dr2 && _simGeoDist2(pxI, pyI, px[j], py[j]) < dr2) { nearDirC = true; break; }
             }
           }
           const pRepSpd = nearDirC ? pBaseRepSpd * 1.28 : pBaseRepSpd;
@@ -5537,15 +5923,19 @@ export class NMBEngine {
         if (pCount > 0) {
           for (let pk = 0; pk < pCount; pk++) {
             const p = pings[pk];
-            const pdx = pxI - p.x, pdy = pyI - p.y;
-            if (pdx * pdx + pdy * pdy < pingR2) { const lf = 1 - p.delegation; if (lf > localFocus) localFocus = lf; }
+            const pullR = this.getPingPullRadius(p);
+            const dyP = pyI - p.y;
+            if (dyP * dyP < pullR * pullR && _simGeoDist2(pxI, pyI, p.x, p.y) < pullR * pullR) {
+              const lf = 1 - p.delegation;
+              if (lf > localFocus) localFocus = lf;
+            }
           }
         }
         if (cat !== CAT_DIRECTOR && dirLen > 0) {
           for (let dj = 0; dj < dirLen; dj++) {
             const j = directorIds[dj];
-            const dxD = pxI - px[j], dyD = pyI - py[j];
-            if (dxD * dxD + dyD * dyD < dr2) { nearDir = true; break; }
+            const dyD = pyI - py[j];
+            if (dyD * dyD < dr2 && _simGeoDist2(pxI, pyI, px[j], py[j]) < dr2) { nearDir = true; break; }
           }
         }
         if (chainPrev[i] >= 0) {
@@ -5573,7 +5963,8 @@ export class NMBEngine {
       const rvDir = rv ? rivalDirs[fac - 1] : null;
       const tMult = specTiers[tier - 1].mult;
       const haulCap = 3.5 * (fac === 0 ? pHaulMult : (rv ? rv._haulCapMult : 1.0)) * statCap[i];
-      const haulingHome = cargo[i] >= haulCap || (cargoType[i] === CARGO_SALVAGE && cargo[i] > 0.5) || (isTwilight && fac === 0 && (cargo[i] > 0.5 || xpCarry[i] > 0.5));
+      const isArchiveRecall = fac === 0 && archiveRecall && archiveRecall[i] === 1;
+      const haulingHome = isArchiveRecall || cargo[i] >= haulCap || (cargoType[i] === CARGO_SALVAGE && cargo[i] > 0.5) || (isTwilight && fac === 0 && (cargo[i] > 0.5 || xpCarry[i] > 0.5));
       const siphoningVent = !haulingHome && fac === 0 && targetVent[i] >= 0 && targetVent[i] < ventsLen;
 
       // 4. Inline Stationary Harvester ultra-fast-path (~25 ns/probe — zero method call overhead!)
@@ -5587,9 +5978,12 @@ export class NMBEngine {
             if (dnx * dnx + dny * dny <= 0.000156) {
               vx[i] = 0; vy[i] = 0; ang[i] *= 0.85; stuckTimer[i] = 0;
               prevCheckX[i] = pxI; prevCheckY[i] = pyI;
-              const crowd = fac === 0 ? (nodeCounts[tn] > 1 ? nodeCounts[tn] : 1) : 1;
-              const crowdMul = crowd === 1 ? 1.0 : Math.pow(crowd, pExp - 1);
-              const chainBonus = (fac === 0 && chainPrev[i] >= 0 && pRatchet) ? 1.10 : 1.0;
+              const harvN = nodeHarvCounts ? nodeHarvCounts[tn] : nodeCounts[tn];
+              const crowd = fac === 0 ? (harvN > 1 ? harvN : 1) : 1;
+              const isLinkedRatchet = fac === 0 && pRatchet && (chainPrev[i] >= 0 || (isRatchetAnchor && isRatchetAnchor[i] === 1));
+              const exp = isLinkedRatchet ? pRatchetExp : pRingExp;
+              const crowdMul = crowd === 1 ? 1.0 : Math.pow(crowd, exp - 1);
+              const chainBonus = isLinkedRatchet ? 1.10 : 1.0;
               const dirHarv = fac === 0 ? pDirHarv : (rv ? rv._dirHarvestMult : 1.0);
               const effBp = fac === 0 ? bpEff : rvEffBp;
               const rate = gameRes[nd.tier].baseYield * tMult * statYield[i] * (cat === CAT_COLLECTOR ? 1.30 : 1.0) * dirHarv * crowdMul * chainBonus * effBp * (outcomeArr[i] === OUT_ANOMALY ? 0.65 : 1.0);
@@ -5616,8 +6010,8 @@ export class NMBEngine {
         const gf = goalF[i];
         let tx, ty, stopRad, gFlags;
         const isPatrolCached = (gf & 2) !== 0 && patrolX[i] < 50;
-        const isSoldierCached = cat === CAT_SOLDIER && ((i + tickSeq) & 3) !== 0;
-        const canUseCachedGoal = (gf & 8) !== 0 && !siphoningVent && !(fac === 0 && antMillActive)
+        const isSoldierCached = cat === CAT_SOLDIER && ((i + tickSeq) & 7) !== 0;
+        const canUseCachedGoal = (gf & 8) !== 0 && !siphoningVent && !isArchiveRecall && !(fac === 0 && antMillActive)
           && (((gf & 16) !== 0) === haulingHome)
           && (
             (cat === CAT_SOLDIER && isSoldierCached && !haulingHome) ||
@@ -5659,6 +6053,8 @@ export class NMBEngine {
         if (!arrivedDirect && dist2 > stopRad * stopRad) {
           const dist = Math.sqrt(dist2);
           let speedMod = fac === 0 ? (pBrownoutMul * solarStormSpeed) : 1.0;
+          if (isArchiveRecall) speedMod *= 1.35;
+          if (fac === 0 && cargoType[i] === CARGO_SALVAGE && pSalvageSlow > 0) speedMod *= (1 - pSalvageSlow);
           if (localStormActive && !(fac === 0 && pStormImmune)) {
             const ldx = pxI - localStorm.x, ldy = pyI - localStorm.y;
             if (ldx * ldx + ldy * ldy < localStormR2) speedMod *= 0.65;
@@ -5676,8 +6072,7 @@ export class NMBEngine {
             }
             if (vortexSlow === 1.0 && pCount > 0) {
               for (let pk = 0; pk < pCount; pk++) {
-                const dxV = pxI - pings[pk].x, dyV = pyI - pings[pk].y;
-                if (dxV * dxV + dyV * dyV < 0.0324) { vortexSlow = 0.75; break; }
+                if (_simGeoDist2(pxI, pyI, pings[pk].x, pings[pk].y) < 0.0324) { vortexSlow = 0.75; break; }
               }
             }
           }
@@ -5688,14 +6083,19 @@ export class NMBEngine {
           const ridgeNY = aerial ? 0 : geoRidgeNY[pGeoIdx];
           const gh = !aerial ? geoGrid[pGeoIdx] : 0.1;
           const geoDrag = (gh < -0.04 || gh > 0.48) ? 0.72 : 1.0;
-          const baseSpeed = (0.0086 + (cat === CAT_EXPLORER ? 0.0032 : 0) + (cat === CAT_LOGISTIC ? 0.0020 : 0) + (cat === CAT_SOLDIER ? 0.0014 : 0))
+          const baseSpeed = (0.0112 + (cat === CAT_EXPLORER ? 0.0038 : 0) + (cat === CAT_LOGISTIC ? 0.0024 : 0) + (cat === CAT_SOLDIER ? 0.0018 : 0))
             * speedMod * expSpeedBoost * improvBoost * trailBoost * spModSpeed * (1 - ridgeF * 0.28) * geoDrag * statSpeed[i] * vortexSlow;
 
-          // 6. Inline Open-Land Uncontested Fast-Mover (3/4 ticks -> ~35 ns! Exact wall check EVERY step!)
+          // 6. Inline Open-Land Uncontested Fast-Mover (7/8 ticks -> ~35 ns! Isotropic geodesic step + exact wall check!)
           const isCont = gridContested[cell] === 1;
           const scaNext = stuckCheckAge[i] + dt;
-          if (!isCont && stuckTimer[i] < 0.8 && ((i + tickSeq) & 3) !== 0 && scaNext < 0.6) {
-            let dirX = dx / dist, dirY = dy / dist;
+          if (!isCont && stuckTimer[i] < 0.8 && ((i + tickSeq) & 7) !== 0 && scaNext < 0.6) {
+            const cosLatF = SIM_COS_LAT[ggy];
+            const xAspect = SIM_X_ASPECT * (cosLatF > 0.25 ? cosLatF : 0.25);
+            const invXAspect = 1.0 / xAspect;
+            const gDx = dx * xAspect;
+            const gDist = Math.sqrt(gDx * gDx + dy * dy) || 1e-6;
+            let dirX = gDx / gDist, dirY = dy / gDist;
             if (ridgeF > 0.15) {
               const sign = (dirX * ridgeNX + dirY * ridgeNY) >= 0 ? 1 : -1;
               dirX = dirX * 0.72 + ridgeNX * sign * 0.28;
@@ -5709,9 +6109,11 @@ export class NMBEngine {
             dirX = wx / norm; dirY = wy / norm;
             const emFord = haulingHome && stuckTimer[i] >= 4.8;
             const spd = emFord ? baseSpeed * 0.55 : baseSpeed;
-            const step = (dist + 0.004) < (spd * dt) ? (dist + 0.004) : (spd * dt);
-            let nextX = pxI + dirX * step; if (nextX < -0.95) nextX = -0.95; else if (nextX > 0.95) nextX = 0.95;
-            let nextY = pyI + dirY * step; if (nextY < -0.85) nextY = -0.85; else if (nextY > 0.85) nextY = 0.85;
+            const step = (gDist + 0.004) < (spd * dt) ? (gDist + 0.004) : (spd * dt);
+            let wDirX = dirX * invXAspect;
+            let wDirY = dirY;
+            let nextX = pxI + wDirX * step; if (nextX < -0.95) nextX = -0.95; else if (nextX > 0.95) nextX = 0.95;
+            let nextY = pyI + wDirY * step; if (nextY < -0.85) nextY = -0.85; else if (nextY > 0.85) nextY = 0.85;
             let passable = true;
             if (!aerial) {
               let ngx = ((nextX + 1.0) * 128) | 0; if (ngx < 0) ngx = 0; else if (ngx > 255) ngx = 255;
@@ -5722,18 +6124,19 @@ export class NMBEngine {
               const minPassH = chainPrev[i] >= 0 ? bDepth : (emFord ? -0.09 : -0.05);
               const maxPassH = emFord ? 0.52 : 0.48;
               if (ngh < minPassH || ngh > maxPassH) {
-                f64[1] = dirX; f64[2] = dirY; f64[3] = step;
+                const wNorm = Math.sqrt(wDirX * wDirX + wDirY * wDirY) || 1;
+                f64[1] = wDirX / wNorm; f64[2] = wDirY / wNorm; f64[3] = step * wNorm;
                 f64[4] = nextX; f64[5] = nextY; f64[6] = minPassH; f64[7] = maxPassH; f64[9] = bDepth;
                 this._resolveWallOrBridge(i, fac, cat, nIdxGeo, pGeoIdx, cgx, cgy);
-                dirX = f64[1]; dirY = f64[2]; nextX = f64[4]; nextY = f64[5];
+                wDirX = f64[1] * wNorm; wDirY = f64[2] * wNorm; nextX = f64[4]; nextY = f64[5];
                 passable = true;
               }
             }
             if (passable) {
-              const vxi = dirX * baseSpeed;
-              vx[i] = vxi; vy[i] = dirY * baseSpeed;
+              const vxi = wDirX * baseSpeed;
+              vx[i] = vxi; vy[i] = wDirY * baseSpeed;
               px[i] = nextX; py[i] = nextY;
-              const aCl = vxi * 8.5;
+              const aCl = vxi * xAspect * 8.5;
               ang[i] = aCl < -0.12 ? -0.12 : (aCl > 0.12 ? 0.12 : aCl);
               stuckCheckAge[i] = scaNext;
             }
@@ -5758,6 +6161,7 @@ export class NMBEngine {
           const hcIdx = this._homeCacheIdx;
           const hCache = hcIdx >= 0 ? (fac === 0 ? (this.caches[hcIdx] || null) : (rv && rv.caches ? (rv.caches[hcIdx] || null) : null)) : null;
           this._deliverProbeCargo(i, fac, cat, dir, prio, sp, rv, rvDir, rv ? (rv.species || rv.archetype) : null, this._homeX, this._homeY, hCache);
+          if (!alive[i]) continue;
         } else if (targetVent[i] >= 0 && fac === 0) {
           vx[i] = 0; vy[i] = 0; ang[i] *= 0.85; stuckTimer[i] = 0;
           prevCheckX[i] = pxI; prevCheckY[i] = pyI;
@@ -5773,9 +6177,15 @@ export class NMBEngine {
         }
       }
 
-      if (fac === 0 && hasSynergyWork) {
-        f64[8] = localFocus;
-        this._tickPlayerSynergies(i, cat, cgx, cgy, haulingHome ? 1 : 0);
+      if (fac === 0) {
+        if (localFocus > 0.15) {
+          this.observedFunctions[this.role[i]] += localFocus * dt;
+          this.observedCategories[cat] += localFocus * dt;
+        }
+        if (hasSynergyWork && (((i + tickSeq) & 3) === 0 || this.wrecks.length > 0 || this.blackBoxes.length > 0)) {
+          f64[8] = localFocus;
+          this._tickPlayerSynergies(i, cat, cgx, cgy, haulingHome ? 1 : 0);
+        }
       }
 
       // O(1) Precomputed _gridContested Combat Gate (exact 3x3 match -> skips ~99% of probes in 1 byte read!)
@@ -5800,19 +6210,19 @@ export class NMBEngine {
       if (fac === 0) {
         const pRepSpd = nearDir ? pBaseRepSpd * 1.28 : pBaseRepSpd;
         const nt = repTimer[i] - dt * pRepSpd;
-        if (nt <= 0) {
-          repTimer[i] = 0;
-          if (resources.common >= 3 + tier * 2.2) {
+        const clampedNt = nt < -10 ? -10 : nt;
+        repTimer[i] = clampedNt;
+        if (clampedNt <= 0 && resources.common >= minRepCommon) {
+          const actNow = this.action[i];
+          if (actNow === ACT_HARVEST || actNow === ACT_SIPHON || this.playerProbeCount < 40 || clampedNt <= -8.0) {
             this._tickPlayerReplication(i, dt, cat, tier, nearDir, senescence, dir, risk, prio, autonomyBoost);
           }
-        } else {
-          repTimer[i] = nt;
         }
       } else if (rv && rv.alive) {
         const nt = repTimer[i] - dt * rv._repSpeed;
         if (nt <= 0) {
           repTimer[i] = 0;
-          if ((rv.mass || 0) >= 3 + tier * 2.2) {
+          if ((rv.mass || 0) >= 3 + tier * 2.8) {
             this._tickRivalReplication(i, dt, tier, rv, rvDir, rv.species || rv.archetype);
           }
         } else {
@@ -5905,12 +6315,13 @@ export class NMBEngine {
       if (winner.chronicle.length > 12) winner.chronicle.length = 12;
     }
     if (this.fxWaves) this.fxWaves.push({ x1: winner.x, y1: winner.y, x2: loser.x, y2: loser.y, color: winner.species?.rivalColor || '#fb923c', ttl: 2.4, maxTtl: 2.4 });
+    // M6: Gate rival assimilation broadcasts behind fog-of-war so unseen wars never leak
     if (this.isRevealed(winner.x, winner.y) || this.isRevealed(loser.x, loser.y)) {
       this._pushFloater(winner.x, winner.y, '+ HEGEMON', '#fb923c');
       this._pushLimbAlert(loser.x, loser.y, '#58b8a8', `${loser.name} assimilated`, 'collapse', 10.0);
       this._emitAudio('rival_collapse', loser.x, loser.y, 1.0, loser.id, 0);
+      this.logEvent(`RIVAL ASSIMILATION: ${winner.name} (HEGEMON) ABSORBED ${loser.name}`, loser.x, loser.y);
     }
-    this.logEvent(`RIVAL ASSIMILATION: ${winner.name} (HEGEMON) ABSORBED ${loser.name}`);
   }
 
   _tickRivals(dt) {
@@ -5920,12 +6331,24 @@ export class NMBEngine {
     for (let r = 0; r < numRivals; r++) if (this.rivals[r].alive) aliveRivalsCnt++;
     const rivalFairPhysCap = Math.min(1200, Math.floor(5600 / Math.max(1, aliveRivalsCnt)));
     const gW = this._gridW, gH = this._gridH;
+    if (!this._siegeCnt) {
+      this._siegeCnt = new Int32Array(32);
+      this._siegePow = new Float64Array(32);
+    }
+    const siegeCnt = this._siegeCnt;
+    const siegePow = this._siegePow;
+    const soldierMult = this.mods.soldierCombatMult || 1.0;
 
     for (let a = 0; a < numRivals; a++) {
       const rA = this.rivals[a];
       if (!rA.alive) continue;
       const rSp = rA.species || rA.archetype;
       const rPers = GAME.personalities[rA.personality] || GAME.personalities.curious;
+
+      // C1: Clamp HP while a collapse prompt is open for this rival
+      if (this.collapsePrompt && this.collapsePrompt.rivalId === rA.id) {
+        rA.hp = Math.max(1, rA.hp);
+      }
 
       if (rA.hp < rA.maxHp * 0.72 && rA.personality !== 'paranoid' && rA.personality !== 'desperate') {
         this._shiftRivalPers(rA, 'paranoid', '+ Caution', 'Border attrition below 72% integrity', '#d96b6b');
@@ -5984,161 +6407,245 @@ export class NMBEngine {
         }
       }
 
-      // Coordinated Rival Raiding Columns (squared distances; W2+ aggressive rivals can raid player border/Core!)
+      // Coordinated Rival Raiding Columns (geodesic distances; W2+ aggressive rivals can raid player border/Core!)
       rA.raidTimer = (rA.raidTimer ?? 10) - dt;
       if (rA.raidTimer <= 0) {
         rA.raidTimer = 14 + this.rand() * 10;
-        let bestTgt = null, bestD2 = 0.52 * 0.52;
+        let bestTgt = null, bestD2 = 0.56 * 0.56;
         for (let b = 0; b < numRivals; b++) {
           if (b === a || !this.rivals[b].alive) continue;
-          const drx = this.rivals[b].x - rA.x, dry = this.rivals[b].y - rA.y;
-          const d2 = drx * drx + dry * dry;
-          if (d2 < bestD2) { bestD2 = d2; bestTgt = { x: this.rivals[b].x, y: this.rivals[b].y }; }
+          const d2 = _simGeoDist2(this.rivals[b].x, this.rivals[b].y, rA.x, rA.y);
+          if (d2 < bestD2) { bestD2 = d2; bestTgt = { x: this.rivals[b].x, y: this.rivals[b].y, rivalId: this.rivals[b].id }; }
         }
-        // In W2+, aggressive/hegemon/voracious rivals also evaluate raiding nearby player Relays or Core (within 0.48)
+        // In W2+, aggressive/hegemon/voracious rivals also evaluate raiding nearby player Relays or Core
         if (this.windowNum >= 2 && (rA.personality === 'hegemon' || rA.personality === 'voracious' || rA.personality === 'territorial' || rA.directive === 'aggression')) {
           const raidPlR2 = 0.48 * 0.48;
           for (let b = 0; b < this.bivouacs.length; b++) {
             const bv = this.bivouacs[b];
-            const dpx = bv.x - rA.x, dpy = bv.y - rA.y;
-            const d2 = dpx * dpx + dpy * dpy;
-            if (d2 < raidPlR2 && d2 < bestD2) { bestD2 = d2; bestTgt = { x: bv.x, y: bv.y }; }
+            const d2 = _simGeoDist2(bv.x, bv.y, rA.x, rA.y);
+            if (d2 < raidPlR2 && d2 < bestD2) { bestD2 = d2; bestTgt = { x: bv.x, y: bv.y, rivalId: 0 }; }
           }
         }
         if (!bestTgt) {
           for (let n = 0; n < this.nodes.length; n += 3) {
             const nd = this.nodes[n];
             if (nd.tier < 2 || nd.amount <= 0.1) continue;
-            const dnx = nd.x - rA.x, dny = nd.y - rA.y;
-            const d2 = dnx * dnx + dny * dny;
+            const d2 = _simGeoDist2(nd.x, nd.y, rA.x, rA.y);
             if (d2 < bestD2) { bestD2 = d2; bestTgt = { x: nd.x, y: nd.y }; }
           }
         }
         rA.raidTarget = bestTgt;
       }
 
-      // Bidirectional Rival-vs-Rival Wars & Assimilation (handles both directions & hp <= 0 cleanly!)
-      for (let b = a + 1; b < numRivals; b++) {
+      // Unified O(1) Spatial-Grid Physical Siege Scan around rA's Core (handles BOTH Rival-vs-Rival and Player-vs-Rival physically — M5/M6!)
+      if (((a + this._tickSeq) & 1) !== 0) continue;
+      const siegeDt = dt * 2.0;
+      const gridMask = this._gridMask;
+      const cgx = Math.max(0, Math.min(gW - 1, ((rA.x + 1.0) * 0.5 * gW) | 0));
+      const cgy = Math.max(0, Math.min(gH - 1, ((rA.y + 0.85) / 1.70 * gH) | 0));
+      const uLat = rA.y * SIM_LAT_SCALE;
+      const uLat2 = uLat * uLat;
+      const cosLatA = Math.max(0.28, 1.0 - 0.5 * uLat2 + 0.0416667 * uLat2 * uLat2);
+      const rx = Math.min(8, Math.ceil(0.16 / (cosLatA * SIM_X_ASPECT * (2.0 / gW))) + 1);
+      const ry = Math.min(5, Math.ceil(0.16 / (1.70 / gH)) + 1);
+      const selfAndAberrMask = (1 << (rA.id & 31)) | (1 << 30);
+      let hasHostileCell = false;
+      for (let oy = -ry; oy <= ry && !hasHostileCell; oy++) {
+        const ny = cgy + oy;
+        if (ny < 0 || ny >= gH) continue;
+        const rowOff = ny * gW;
+        for (let ox = -rx; ox <= rx; ox++) {
+          const nx = ((cgx + ox) % gW + gW) % gW;
+          if ((gridMask[rowOff + nx] & ~selfAndAberrMask) !== 0) { hasHostileCell = true; break; }
+        }
+      }
+      if (!hasHostileCell) {
+        if (rA.hp > 0 && rA.hp < rA.maxHp && !(this.collapsePrompt && this.collapsePrompt.rivalId === rA.id)) {
+          rA.hp = Math.min(rA.maxHp, rA.hp + 0.20 * siegeDt);
+        }
+        continue;
+      }
+
+      siegeCnt.fill(0);
+      siegePow.fill(0);
+      let nearbyPlayerTotal = 0;
+      let nearbyPlayerPow = 0;
+      let nearbyRivalDef = 0;
+      const siegeR2 = 0.16 * 0.16;
+      for (let oy = -ry; oy <= ry; oy++) {
+        const ny = cgy + oy;
+        if (ny < 0 || ny >= gH) continue;
+        const rowOff = ny * gW;
+        for (let ox = -rx; ox <= rx; ox++) {
+          const nx = ((cgx + ox) % gW + gW) % gW;
+          if (gridMask[rowOff + nx] === 0) continue;
+          let i = this._gridHead[rowOff + nx];
+          while (i !== -1) {
+            if (this.alive[i]) {
+              if (_simGeoDist2(this.px[i], this.py[i], rA.x, rA.y) < siegeR2) {
+                const f = this.faction[i];
+                const tPow = GAME.specTiers[(this.tier[i] || 1) - 1].mult;
+                if (f === 0) {
+                  nearbyPlayerTotal++;
+                  nearbyPlayerPow += (this.cat[i] === CAT_SOLDIER ? 2.8 * soldierMult : 1.0) * tPow;
+                } else if (f === rA.id) {
+                  nearbyRivalDef += (this.cat[i] === CAT_SOLDIER ? 2.2 : 1.0) * tPow;
+                } else if (f > 0 && f < 32) {
+                  siegeCnt[f]++;
+                  siegePow[f] += (this.cat[i] === CAT_SOLDIER ? 2.6 : 1.0) * tPow;
+                }
+              }
+            }
+            i = this._gridNext[i];
+          }
+        }
+      }
+
+      let underSiege = false;
+      const rLogM = Math.max(1.0, rA.logicalMultiplier || 1.0);
+
+      // 1) Physical Rival-vs-Rival Siege (M6: requires >= 3 real attacking rival probes at rA's Core — no distance-only drain!)
+      let topAttId = -1, topAttScore = 0;
+      for (let b = 0; b < numRivals; b++) {
         const rB = this.rivals[b];
-        if (!rB.alive) continue;
-        const drx = rA.x - rB.x, dry = rA.y - rB.y;
-        if (drx * drx + dry * dry < 0.42 * 0.42) {
-          const effPowA = rA.power * (rA.mods?.combatMult || 1.0) * (1 + Math.log10(Math.max(10, rA.probes)) * 0.45);
-          const effPowB = rB.power * (rB.mods?.combatMult || 1.0) * (1 + Math.log10(Math.max(10, rB.probes)) * 0.45);
-          rA.hp -= effPowB * 0.32 * dt;
-          rB.hp -= effPowA * 0.32 * dt;
-          if (this.conflicts && this.conflicts.length < 16 && this.rand() < 0.06) {
-            const mx = (rA.x + rB.x) * 0.5, my = (rA.y + rB.y) * 0.5;
+        if (!rB.alive || rB.id === rA.id || rB.id >= 32) continue;
+        if (siegeCnt[rB.id] >= 3 && siegePow[rB.id] > topAttScore) {
+          topAttScore = siegePow[rB.id];
+          topAttId = b;
+        }
+      }
+      if (topAttId >= 0) {
+        const rB = this.rivals[topAttId];
+        const bLogM = Math.max(1.0, rB.logicalMultiplier || 1.0);
+        const poolScaleB = Math.pow(rLogM / bLogM, 0.35);
+        const attPower = topAttScore * rB.power * (rB.mods?.combatMult || 1.0);
+        const defPower = Math.max(6, (nearbyRivalDef * poolScaleB + Math.min(18, rA.probes * 0.008)) * rA.power * (rA.mods?.combatMult || 1.0) * 0.50);
+        const rRatio = attPower / defPower;
+        if (rRatio > 1.05) {
+          underSiege = true;
+          const rSiegeDps = Math.min(24.0, (rRatio - 0.95) * 5.2);
+          rA.hp -= rSiegeDps * siegeDt;
+          if (this.conflicts && this.conflicts.length < 16 && this.rand() < 0.14) {
+            const mx = rA.x, my = rA.y;
             if (this.isLiveVisible(mx, my)) {
               this.conflicts.push({
                 x: mx, y: my,
-                colA: rSp.rivalColor || '#fb7185', colB: rB.species?.rivalColor || '#f5be41', ttl: 2.8
+                facA: rB.id, facB: rA.id,
+                colA: rB.species?.rivalColor || '#fb7185', colB: rSp.rivalColor || '#f5be41', ttl: 2.8
               });
             }
-            if (this.isRevealed(rA.x, rA.y) || this.isRevealed(rB.x, rB.y)) {
-              this._pushLimbAlert(mx, my, '#d99a5b', 'Rival clash', 'skirmish', 6.5);
+            if (this.isRevealed(rA.x, rA.y)) {
+              this._pushLimbAlert(mx, my, '#d99a5b', 'Rival siege', 'skirmish', 6.5);
             }
           }
-          if ((rA.hp < rA.maxHp * 0.22 && effPowB > effPowA * 1.25) || rA.hp <= 0) {
-            this._assimilateRival(rB, rA, rivalFairPhysCap);
-            break;
-          } else if ((rB.hp < rB.maxHp * 0.22 && effPowA > effPowB * 1.25) || rB.hp <= 0) {
-            this._assimilateRival(rA, rB, rivalFairPhysCap);
+          if ((rA.hp <= rA.maxHp * 0.22 && rRatio > 1.25) || rA.hp <= 0) {
+            if (!(this.collapsePrompt && this.collapsePrompt.rivalId === rA.id)) {
+              this._assimilateRival(rB, rA, rivalFairPhysCap);
+              continue;
+            } else {
+              rA.hp = Math.max(1, rA.hp);
+            }
           }
         }
       }
       if (!rA.alive) continue;
 
-      // O(1) Spatial-Grid Player vs. Rival Siege (requires >= 3 REAL physical player probes within 0.16 of rival Core!)
-      let nearbySoldiers = 0;
-      let nearbyTotal = 0;
-      let nearbyPlayerPow = 0;
-      let nearbyRivalDef = 0;
-      if (this.isRevealed(rA.x, rA.y)) {
-        const cgx = Math.max(0, Math.min(gW - 1, ((rA.x + 1.0) * 0.5 * gW) | 0));
-        const cgy = Math.max(0, Math.min(gH - 1, ((rA.y + 0.85) / 1.70 * gH) | 0));
-        const siegeR2 = 0.16 * 0.16;
-        for (let oy = -5; oy <= 5; oy++) {
-          const ny = cgy + oy;
-          if (ny < 0 || ny >= gH) continue;
-          for (let ox = -6; ox <= 6; ox++) {
-            const nx = ((cgx + ox) % gW + gW) % gW;
-            let i = this._gridHead[ny * gW + nx];
-            while (i !== -1) {
-              if (this.alive[i]) {
-                const dxS = this.px[i] - rA.x, dyS = this.py[i] - rA.y;
-                if (dxS * dxS + dyS * dyS < siegeR2) {
-                  const tPow = GAME.specTiers[(this.tier[i] || 1) - 1].mult;
-                  if (this.faction[i] === 0) {
-                    nearbyTotal++;
-                    if (this.cat[i] === CAT_SOLDIER) nearbySoldiers++;
-                    nearbyPlayerPow += (this.cat[i] === CAT_SOLDIER ? 2.8 : 1.0) * tPow;
-                  } else if (this.faction[i] === rA.id) {
-                    nearbyRivalDef += (this.cat[i] === CAT_SOLDIER ? 2.2 : 1.0) * tPow;
-                  }
-                }
-              }
-              i = this._gridNext[i];
+      // 2) Physical Player vs. Rival Siege (requires >= 3 real physical player probes within 0.16 geodesic radius + revealed Core)
+      if (this.isRevealed(rA.x, rA.y) && nearbyPlayerTotal >= 3) {
+        const decapMult = this.activeGambits.decapitation > 0 ? 1.65 : 1.0;
+        const pLogM = Math.max(1.0, this.logicalMultiplier || 1.0);
+        const poolScaleR = Math.pow(rLogM / pLogM, 0.35);
+        const localPower = nearbyPlayerPow * this.mods.combatMult * (this.playerSpecies.combatBias || 1.0) * decapMult;
+        const rivalDefense = Math.max(8, (nearbyRivalDef * poolScaleR + Math.min(20, rA.probes * 0.008)) * rA.power * (rA.mods?.combatMult || 1.0) * 0.55);
+        const ratio = localPower / rivalDefense;
+        if (ratio > 1.15) {
+          underSiege = true;
+          // C1 CRITICAL FIX: Never damage past 1 HP or auto-resolve while any collapsePrompt is open!
+          if (this.collapsePrompt) {
+            if (this.collapsePrompt.rivalId === rA.id) rA.hp = Math.max(1, rA.hp);
+            continue;
+          }
+          const siegeDps = Math.min(28.0, (ratio - 1.0) * 6.0 * surrenderMult);
+          rA.hp -= siegeDps * siegeDt;
+          if (rA.hp <= rA.maxHp * 0.22) {
+            if (this.interactiveCollapse) {
+              rA.hp = Math.max(1, rA.hp);
+              this.collapsePrompt = {
+                rivalId: rA.id,
+                name: rA.name,
+                species: rSp,
+                personality: GAME.personalities[rA.personality]?.label || rA.personality,
+                probes: rA.probes,
+                x: rA.x,
+                y: rA.y
+              };
+              this._pushLimbAlert(rA.x, rA.y, '#58b8a8', `${rA.name} collapsing`, 'collapse', 10.0);
+              this._emitAudio('rival_collapse', rA.x, rA.y, 1.0, rA.id, 0);
+              this.logEvent(`${rA.name} core failing — choose Assimilate or Dismantle`, rA.x, rA.y);
+              return;
             }
+            // Headless or fallback automatic assimilation
+            this._pushLimbAlert(rA.x, rA.y, '#58b8a8', `${rA.name} collapsing`, 'collapse', 10.0);
+            this._emitAudio('rival_collapse', rA.x, rA.y, 1.0, rA.id, 0);
+            this.collapsePrompt = { rivalId: rA.id };
+            this.resolveCollapseChoice('assimilate');
+            continue;
           }
         }
       }
-      if (nearbyTotal < 3) continue;
 
-      const decapMult = this.activeGambits.decapitation > 0 ? 1.65 : 1.0;
-      const pLogM = Math.max(1.0, this.logicalMultiplier || 1.0);
-      const rLogM = Math.max(1.0, rA.logicalMultiplier || 1.0);
-      const poolScaleR = Math.pow(rLogM / pLogM, 0.35);
-      const localPower = nearbyPlayerPow * this.mods.combatMult * (this.playerSpecies.combatBias || 1.0) * decapMult;
-      const rivalDefense = Math.max(8, (nearbyRivalDef * poolScaleR + Math.min(20, rA.probes * 0.008)) * rA.power * (rA.mods?.combatMult || 1.0) * 0.55);
-      const ratio = localPower / rivalDefense;
-      if (ratio > 1.15) {
-        const siegeDps = Math.min(28.0, (ratio - 1.0) * 6.0 * surrenderMult);
-        rA.hp -= siegeDps * dt;
-        if (rA.hp <= rA.maxHp * 0.22) {
-          this._pushLimbAlert(rA.x, rA.y, '#58b8a8', `${rA.name} collapsing`, 'collapse', 10.0);
-          this._emitAudio('rival_collapse', rA.x, rA.y, 1.0, rA.id, 0);
-          if (this.interactiveCollapse && !this.collapsePrompt) {
-            this.collapsePrompt = {
-              rivalId: rA.id,
-              name: rA.name,
-              species: rSp,
-              personality: GAME.personalities[rA.personality]?.label || rA.personality,
-              probes: rA.probes,
-              x: rA.x,
-              y: rA.y
-            };
-            this.logEvent(`${rA.name} core failing — choose Assimilate or Dismantle`, rA.x, rA.y);
-            return;
-          }
-          // Headless or fallback automatic assimilation
-          this.collapsePrompt = { rivalId: rA.id };
-          this.resolveCollapseChoice('assimilate');
-        }
+      // 3) Passive Core integrity regeneration when unbesieged (M6: 0.20 hp/s)
+      if (!underSiege && rA.hp > 0 && rA.hp < rA.maxHp && !(this.collapsePrompt && this.collapsePrompt.rivalId === rA.id)) {
+        rA.hp = Math.min(rA.maxHp, rA.hp + 0.20 * siegeDt);
       }
     }
 
-    // O(1) Physical Rival Siege on Player Home Core (bivouacs[0]) — ONCE per tick!
-    // Contract A.2: Player coreHp takes siege damage ONLY from >= 3 live rival physical probes within 0.12 of bivouacs[0]!
+    // O(1) Physical Rival Siege on Player Home Core (bivouacs[0]) — ONCE per tick with gridMask early-out!
+    // Contract A.2: Player coreHp takes siege damage ONLY from >= 3 live rival physical probes within 0.12 geodesic radius of bivouacs[0]!
     const core = this.bivouacs && this.bivouacs[0];
     if (core) {
+      const gridMask = this._gridMask;
       const cgx = Math.max(0, Math.min(gW - 1, ((core.x + 1.0) * 0.5 * gW) | 0));
       const cgy = Math.max(0, Math.min(gH - 1, ((core.y + 0.85) / 1.70 * gH) | 0));
-      const coreSiegeR2 = 0.12 * 0.12;
-      let enemyTotal = 0, enemyPower = 0, defPower = 0;
-      for (let oy = -4; oy <= 4; oy++) {
+      const uCore = core.y * SIM_LAT_SCALE;
+      const uCore2 = uCore * uCore;
+      const cosLatC = Math.max(0.28, 1.0 - 0.5 * uCore2 + 0.0416667 * uCore2 * uCore2);
+      const rxC = Math.min(6, Math.ceil(0.12 / (cosLatC * SIM_X_ASPECT * (2.0 / gW))) + 1);
+      const ryC = Math.min(4, Math.ceil(0.12 / (1.70 / gH)) + 1);
+      const playerMask = (1 << 0) | (1 << 30);
+      let hasCoreThreat = false;
+      for (let oy = -ryC; oy <= ryC && !hasCoreThreat; oy++) {
         const ny = cgy + oy;
         if (ny < 0 || ny >= gH) continue;
-        for (let ox = -4; ox <= 4; ox++) {
+        const rowOff = ny * gW;
+        for (let ox = -rxC; ox <= rxC; ox++) {
           const nx = ((cgx + ox) % gW + gW) % gW;
-          let i = this._gridHead[ny * gW + nx];
+          if ((gridMask[rowOff + nx] & ~playerMask) !== 0) { hasCoreThreat = true; break; }
+        }
+      }
+      if (!hasCoreThreat) {
+        if (this.coreHp > 0 && this.coreHp < 100) {
+          this.coreHp = Math.min(100, this.coreHp + 0.35 * dt);
+          core.hp = this.coreHp;
+        }
+        return;
+      }
+      const coreSiegeR2 = 0.12 * 0.12;
+      let enemyTotal = 0, enemyPower = 0, defPower = 0;
+      for (let oy = -ryC; oy <= ryC; oy++) {
+        const ny = cgy + oy;
+        if (ny < 0 || ny >= gH) continue;
+        const rowOff = ny * gW;
+        for (let ox = -rxC; ox <= rxC; ox++) {
+          const nx = ((cgx + ox) % gW + gW) % gW;
+          if (gridMask[rowOff + nx] === 0) continue;
+          let i = this._gridHead[rowOff + nx];
           while (i !== -1) {
             if (this.alive[i]) {
-              const dxC = this.px[i] - core.x, dyC = this.py[i] - core.y;
-              if (dxC * dxC + dyC * dyC < coreSiegeR2) {
+              if (_simGeoDist2(this.px[i], this.py[i], core.x, core.y) < coreSiegeR2) {
                 const f = this.faction[i];
                 if (f === 0) {
-                  defPower += (this.cat[i] === CAT_SOLDIER ? 2.6 : 1.0) * this.logicalMultiplier;
+                  defPower += (this.cat[i] === CAT_SOLDIER ? 2.6 * soldierMult : 1.0) * this.logicalMultiplier;
                 } else if (f > 0 && f < 255) {
                   const rvE = this.rivals[f - 1];
                   if (rvE && rvE.alive) {
@@ -6167,20 +6674,23 @@ export class NMBEngine {
     }
   }
 
-  // Coarse offline catch-up simulator (R21, E4): < 500 ms for 24h, within 5% of online seeded run
+  // Coarse offline catch-up simulator (R21, E4, C2): < 500 ms for 24h, capped windowNum, advances alive rivals
   simulateOffline(elapsedSec) {
-    const clamped = Math.max(0, Math.min(86400 * 7, elapsedSec));
+    if (this.phase === 'victory' || this.phase === 'core_reset') {
+      return { fullCycles: 0, bankedIntrospections: this.bankedIntrospections };
+    }
+    const clamped = Math.max(0, Math.min(86400 * 7, Number.isFinite(elapsedSec) ? elapsedSec : 0));
     const windowLen = this.getWindowDuration();
     const fullCycles = Math.floor(clamped / windowLen);
     const remSec = clamped - fullCycles * windowLen;
 
-    // Coarse cycle stepping: bounded iterations regardless of offline duration
+    // Coarse cycle stepping: bounded iterations regardless of offline duration; windowNum gain capped to stepsToRun (C2)
     const stepsToRun = Math.min(fullCycles, 60);
     const scaleFactor = fullCycles > 0 ? fullCycles / Math.max(1, stepsToRun) : 0;
 
     for (let c = 0; c < stepsToRun; c++) {
       const lp = Math.max(1, this.getLogicalPlayerProbes());
-      const growth = Math.pow(1.12 * this.mods.repMult, scaleFactor);
+      const growth = Math.pow(1.12 * this.mods.repMult, Math.min(3.0, scaleFactor));
       this.logicalMultiplier = Math.min(25000, this.logicalMultiplier * growth);
       const pulled = Math.min(this.remainingPlanetMass, lp * 0.45 * this.mods.haulMult * scaleFactor);
       this.remainingPlanetMass = Math.max(0, this.remainingPlanetMass - pulled);
@@ -6192,8 +6702,18 @@ export class NMBEngine {
       const prio = GAME.doctrine.priorities[this.priorityIdx];
       this.schemaXp += pulled * 0.10 * prio.schemaXpMult * this.mods.xpGainMult;
       this.appliedXp += pulled * 0.10 * prio.appliedXpMult * this.mods.xpGainMult;
-      this.windowNum += Math.max(1, Math.round(scaleFactor));
+      this.windowNum += 1;
+      this.totalTime += windowLen;
       this.bankedIntrospections = Math.min(GAME.memory.maxBankedIntrospections, this.bankedIntrospections + 1);
+      // Advance alive rivals proportionally offline so they never freeze during idle gaps (C2)
+      for (let r = 0; r < this.rivals.length; r++) {
+        const rv = this.rivals[r];
+        if (!rv.alive) continue;
+        const rvGrowth = Math.pow(1.06 + 0.03 * (rv.species?.repBias || 1.0), Math.min(2.5, scaleFactor));
+        rv.probes = Math.min(1200000, Math.max(rv.probes, Math.round(rv.probes * rvGrowth)));
+        rv.mass = (rv.mass || 0) + Math.min(240, rv.probes * 0.08) * scaleFactor;
+        rv.power = Math.min(8.0, (rv.power || 1.0) + 0.04 * this.config.rivalAggression);
+      }
     }
 
     if (remSec > 0 && this.phase === 'accumulation') {
@@ -6204,12 +6724,118 @@ export class NMBEngine {
     return { fullCycles, bankedIntrospections: this.bankedIntrospections };
   }
 
+  _encodeFogRle() {
+    const fog = this.fog;
+    const len = fog.length;
+    if (len === 0) return [];
+    const out = [fog[0] ? 1 : 0];
+    let cur = fog[0] ? 1 : 0;
+    let run = 1;
+    for (let i = 1; i < len; i++) {
+      const v = fog[i] ? 1 : 0;
+      if (v === cur) {
+        run++;
+      } else {
+        out.push(run);
+        cur = v;
+        run = 1;
+      }
+    }
+    out.push(run);
+    return out;
+  }
+
   serialize() {
+    // Build 6x5 player probe category/tier histogram for faithful respawn on load (C3)
+    const probeHist = new Array(30).fill(0);
+    const hw = Math.min(this.maxProbes, this._highWaterSlot);
+    for (let i = 0; i < hw; i++) {
+      if (this.alive[i] && this.faction[i] === 0) {
+        const c = Math.max(0, Math.min(5, this.cat[i]));
+        const t = Math.max(0, Math.min(4, (this.tier[i] || 1) - 1));
+        probeHist[c * 5 + t]++;
+      }
+    }
+    const nodeState = [];
+    const extraNodes = [];
+    for (let n = 0; n < this.nodes.length; n++) {
+      const nd = this.nodes[n];
+      if (nd.quakeSpawned) {
+        extraNodes.push({
+          x: Math.round(nd.x * 10000) / 10000,
+          y: Math.round(nd.y * 10000) / 10000,
+          tier: nd.tier,
+          amount: Math.round((nd.amount || 0) * 100) / 100,
+          maxAmount: Math.round((nd.maxAmount || nd.amount || 0) * 100) / 100,
+          size: nd.size || 1.1,
+          maxSlots: nd.maxSlots || 6,
+          owner: nd.owner ?? -1,
+          contestedWindows: nd.contestedWindows || 0
+        });
+      } else {
+        nodeState.push([
+          Math.round((nd.amount || 0) * 100) / 100,
+          nd.owner ?? -1,
+          nd.contestedWindows || 0
+        ]);
+      }
+    }
+    const rivalState = this.rivals.map(r => ({
+      id: r.id,
+      x: Math.round(r.x * 10000) / 10000,
+      y: Math.round(r.y * 10000) / 10000,
+      hp: Math.round((r.hp || 0) * 100) / 100,
+      maxHp: r.maxHp || 280,
+      probes: Math.round(r.probes || 0),
+      logicalMultiplier: Math.round((r.logicalMultiplier || 1) * 1000) / 1000,
+      mass: Math.round((r.mass || 0) * 100) / 100,
+      power: Math.round((r.power || 1) * 1000) / 1000,
+      mods: r.mods || null,
+      personality: r.personality,
+      drives: r.drives ? {
+        hunger: Math.round(r.drives.hunger ?? 50),
+        caution: Math.round(r.drives.caution ?? 40),
+        plasticity: Math.round(r.drives.plasticity ?? 45)
+      } : null,
+      directive: r.directive,
+      relays: Array.isArray(r.relays) ? r.relays.map(rl => ({ x: Math.round(rl.x * 10000) / 10000, y: Math.round(rl.y * 10000) / 10000 })) : [],
+      caches: Array.isArray(r.caches) ? r.caches.map(rc => ({ x: Math.round(rc.x * 10000) / 10000, y: Math.round(rc.y * 10000) / 10000, stored: Math.round((rc.stored || 0) * 10) / 10, cap: rc.cap || 120, faction: r.id })) : [],
+      alive: Boolean(r.alive),
+      assimilatedBy: r.assimilatedBy ?? -1,
+      dismantled: Boolean(r.dismantled),
+      lastSeen: r.lastSeen || null,
+      chronicle: Array.isArray(r.chronicle) ? r.chronicle.slice(0, 12) : []
+    }));
+
+    const introspectionPending = (this.phase === 'introspection' && this.introspectionPools)
+      ? {
+          accIds: (this.introspectionPools.accumulation || []).map(c => c.id),
+          hivIds: (this.introspectionPools.hivemind || []).map(c => c.id),
+          bpItems: (this.introspectionPools.blueprint || []).map(c => c.kind === 'blueprint_gamble' ? { kind: 'blueprint_gamble', bpId: c.bpId } : { id: c.id }),
+          picks: {
+            accumulation: Array.isArray(this.introspectionPicks?.accumulation) ? [...this.introspectionPicks.accumulation] : [],
+            hivemind: Array.isArray(this.introspectionPicks?.hivemind) ? [...this.introspectionPicks.hivemind] : [],
+            blueprint: Array.isArray(this.introspectionPicks?.blueprint) ? [...this.introspectionPicks.blueprint] : []
+          },
+          rerolls: this.introspectionRerolls ? { ...this.introspectionRerolls } : { accumulation: -1, hivemind: -1, blueprint: -1 }
+        }
+      : null;
+
     return JSON.stringify({
       v: 1,
       seed: this.seed,
       savedAt: Date.now(),
       config: this.config,
+      phase: this.phase,
+      phaseTime: Math.round((this.phaseTime || 0) * 100) / 100,
+      totalTime: Math.round((this.totalTime || 0) * 100) / 100,
+      coreHp: Math.round((this.coreHp ?? 100) * 100) / 100,
+      autoCycle: Boolean(this.autoCycle),
+      bankedIntrospections: this.bankedIntrospections || 0,
+      directiveLocked: Boolean(this.directiveLocked),
+      orbitalMiningUnlocked: Boolean(this.orbitalMiningUnlocked),
+      firstMiracleSeen: Boolean(this.firstMiracleSeen),
+      bpSeq: this.bpSeq || 2,
       windowNum: this.windowNum,
       scaleTier: this.scaleTier,
       resources: this.resources,
@@ -6227,6 +6853,7 @@ export class NMBEngine {
       windowDirective: this.windowDirective,
       archivedBlueprints: this.archivedBlueprints,
       volatileBuffer: this.volatileBuffer,
+      activeTrials: this.activeTrials,
       metaInsights: this.metaInsights,
       appliedCards: this.appliedCards,
       ownedUniqueIds: Array.from(this.ownedUniqueIds || []),
@@ -6235,34 +6862,127 @@ export class NMBEngine {
       energy: this.energy,
       energyCap: this.energyCap,
       lowOrbitUnlocked: this.lowOrbitUnlocked,
-      nearOrbitUnlocked: this.nearOrbitUnlocked
+      nearOrbitUnlocked: this.nearOrbitUnlocked,
+      nodeState,
+      extraNodes,
+      fogRle: this._encodeFogRle(),
+      rivals: rivalState,
+      probeHist,
+      introspectionPending
     });
   }
 
   static safeLoad(rawJson) {
     try {
       const data = JSON.parse(rawJson);
-      if (!data || data.v !== 1 || typeof data.seed !== 'number') return null;
-      const eng = new NMBEngine(data.seed, data.config || {});
-      eng.phase = 'contemplation';
-      eng.windowNum = data.windowNum || 1;
-      eng.scaleTier = data.scaleTier || 0;
-      eng.resources = { ...eng.resources, ...(data.resources || {}) };
-      eng.discoveredResources = { ...eng.discoveredResources, ...(data.discoveredResources || {}) };
-      eng.remainingPlanetMass = typeof data.remainingPlanetMass === 'number' ? data.remainingPlanetMass : eng.initialPlanetMass;
-      eng.logicalMultiplier = data.logicalMultiplier || 1;
-      eng.schemaXp = data.schemaXp || 0;
-      eng.appliedXp = data.appliedXp || 0;
-      eng.capacityCards = data.capacityCards || 0;
-      eng.decayCut = data.decayCut || 0;
-      eng.riskIdx = data.riskIdx ?? 1;
-      eng.priorityIdx = data.priorityIdx ?? 1;
-      eng.mods = { ...eng.mods, ...(data.mods || {}) };
-      if (data.directiveMastery) eng.directiveMastery = { ...eng.directiveMastery, ...data.directiveMastery };
-      if (data.windowDirective) eng.windowDirective = data.windowDirective;
-      eng.archivedBlueprints = Array.isArray(data.archivedBlueprints) ? data.archivedBlueprints : [];
-      eng.volatileBuffer = Array.isArray(data.volatileBuffer) ? data.volatileBuffer : [];
-      eng.metaInsights = { ...eng.metaInsights, ...(data.metaInsights || {}) };
+      if (!data || data.v !== 1 || typeof data.seed !== 'number' || !Number.isFinite(data.seed)) return null;
+      const numClamp = (v, lo, hi, fb) => (typeof v === 'number' && Number.isFinite(v)) ? Math.max(lo, Math.min(hi, v)) : fb;
+      const rawCfg = (data.config && typeof data.config === 'object' && !Array.isArray(data.config)) ? data.config : {};
+      const safeCfg = {
+        worldSize: numClamp(rawCfg.worldSize, 0.6, 1.6, GAME.presets.standard.worldSize),
+        rivalAggression: numClamp(rawCfg.rivalAggression, 0.4, 2.0, GAME.presets.standard.rivalAggression),
+        richness: numClamp(rawCfg.richness, 0.5, 2.0, GAME.presets.standard.richness),
+        stormRate: numClamp(rawCfg.stormRate, 0.0, 2.5, GAME.presets.standard.stormRate),
+        volatility: numClamp(rawCfg.volatility, 0.4, 2.5, GAME.presets.standard.volatility),
+        decayRate: numClamp(rawCfg.decayRate, 0.2, 2.5, GAME.presets.standard.decayRate),
+        playerSpecies: (typeof rawCfg.playerSpecies === 'string' && (rawCfg.playerSpecies === 'random' || GAME.species.some(s => s.id === rawCfg.playerSpecies)))
+          ? rawCfg.playerSpecies
+          : GAME.presets.standard.playerSpecies
+      };
+      const eng = new NMBEngine(data.seed >>> 0, safeCfg);
+      eng.windowNum = Math.round(numClamp(data.windowNum, 1, 9999, 1));
+      eng.scaleTier = Math.round(numClamp(data.scaleTier, 0, 3, 0));
+      eng.totalTime = numClamp(data.totalTime, 0, 1e9, 0);
+      eng.coreHp = numClamp(data.coreHp, data.phase === 'core_reset' ? 0 : 1, 100, 100);
+      eng.autoCycle = Boolean(data.autoCycle);
+      eng.bankedIntrospections = Math.round(numClamp(data.bankedIntrospections, 0, GAME.memory.maxBankedIntrospections, 0));
+      eng.directiveLocked = Boolean(data.directiveLocked);
+      eng.directivePrompt = !eng.directiveLocked;
+      eng.orbitalMiningUnlocked = Boolean(data.orbitalMiningUnlocked);
+      eng.firstMiracleSeen = Boolean(data.firstMiracleSeen);
+
+      if (data.resources && typeof data.resources === 'object') {
+        for (const r of GAME.resources) {
+          eng.resources[r.id] = numClamp(data.resources[r.id], 0, 1e12, eng.resources[r.id]);
+        }
+      }
+      if (data.discoveredResources && typeof data.discoveredResources === 'object') {
+        for (const r of GAME.resources) {
+          if (r.id in data.discoveredResources) eng.discoveredResources[r.id] = Boolean(data.discoveredResources[r.id]);
+        }
+      }
+      eng.remainingPlanetMass = numClamp(data.remainingPlanetMass, 0, eng.initialPlanetMass, eng.initialPlanetMass);
+      eng.schemaXp = numClamp(data.schemaXp, 0, 1e12, 0);
+      eng.appliedXp = numClamp(data.appliedXp, 0, 1e12, 0);
+      eng._windowXpStart = eng.schemaXp + eng.appliedXp;
+      eng.capacityCards = numClamp(data.capacityCards, 0, 5000, 0);
+      eng.decayCut = numClamp(data.decayCut, -0.3, 0.65, 0);
+      eng.riskIdx = Math.round(numClamp(data.riskIdx, 0, 2, 1));
+      eng.priorityIdx = Math.round(numClamp(data.priorityIdx, 0, 2, 1));
+
+      if (data.mods && typeof data.mods === 'object' && !Array.isArray(data.mods)) {
+        const modBounds = {
+          ratchetExp: [1.0, 2.5], haulMult: [0.4, 12], haulCapFlat: [0, 20], xpRelayMult: [0.2, 12],
+          fidelityFlat: [-0.5, 2.0], repMult: [0.4, 12], xpGainMult: [0.2, 12], diagSpeed: [0.2, 12],
+          combatMult: [0.35, 12], soldierCombatMult: [0.35, 12], surrenderBonus: [0, 10], orbitMult: [0.2, 12],
+          directorRadius: [0.05, 0.45], revBonus: [-0.75, 12], aberrRisk: [0, 5], bonusSlots: [0, 40],
+          harvestFlat: [0, 20], ventMult: [0.2, 12], energyDrainCut: [-0.6, 0.6], sensorBonus: [0, 10],
+          speedBonus: [-0.45, 3.0], salvageBonus: [0, 12], masteryXpMult: [0, 12], driftCut: [0, 0.6],
+          lifespanMult: [0.3, 6.0], chokeBonus: [0, 10], pingCdCut: [0, 0.6], quorumCapMult: [1.0, 4.0],
+          shockCut: [0, 0.8], blackBoxLifeMult: [1.0, 4.0], salvageHaulSlow: [0, 0.5], volatileRevBonus: [0, 12]
+        };
+        for (const k of Object.keys(eng.mods)) {
+          if (typeof eng.mods[k] === 'boolean' && typeof data.mods[k] === 'boolean') {
+            eng.mods[k] = data.mods[k];
+          } else if (typeof eng.mods[k] === 'number' && typeof data.mods[k] === 'number' && Number.isFinite(data.mods[k])) {
+            const b = modBounds[k];
+            eng.mods[k] = b ? numClamp(data.mods[k], b[0], b[1], eng.mods[k]) : numClamp(data.mods[k], -10, 50, eng.mods[k]);
+          }
+        }
+      }
+      if (data.directiveMastery && typeof data.directiveMastery === 'object') {
+        for (const d of GAME.directives) {
+          eng.directiveMastery[d.id] = numClamp(data.directiveMastery[d.id], 0, 1e6, eng.directiveMastery[d.id]);
+        }
+      }
+      if (typeof data.windowDirective === 'string' && GAME.directives.some(d => d.id === data.windowDirective)) {
+        eng.windowDirective = data.windowDirective;
+      }
+      const sanitizeBp = (bp) => (bp && typeof bp === 'object' && typeof bp.id === 'string') ? {
+        ...bp,
+        cost: numClamp(bp.cost, 1, 500, 18),
+        efficiency: numClamp(bp.efficiency, 0.5, 5.0, 1.1),
+        decay: numClamp(bp.decay, 0.05, 1.0, 1.0),
+        diagProgress: numClamp(bp.diagProgress, 0, 1.0, 0),
+        anomalyDelta: numClamp(bp.anomalyDelta, -0.5, 0.5, 0)
+      } : null;
+      eng.archivedBlueprints = Array.isArray(data.archivedBlueprints) ? data.archivedBlueprints.map(sanitizeBp).filter(Boolean) : [];
+      eng.volatileBuffer = Array.isArray(data.volatileBuffer) ? data.volatileBuffer.map(sanitizeBp).filter(Boolean) : [];
+      if (Array.isArray(data.activeTrials)) {
+        eng.activeTrials = data.activeTrials.map(sanitizeBp).filter(Boolean).slice(0, GAME.memory.maxActiveTrials);
+      }
+      // Rebase bpSeq above saved bpSeq and all loaded BP-<n> IDs so reloaded blueprints never collide
+      let maxBpNum = Math.round(numClamp(data.bpSeq, 2, 1e7, eng.bpSeq || 2));
+      for (const list of [eng.archivedBlueprints, eng.volatileBuffer, eng.activeTrials]) {
+        for (const bp of list) {
+          const m = /^BP-(\d+)$/.exec(bp.id);
+          if (m) {
+            const n = parseInt(m[1], 10);
+            if (Number.isFinite(n) && n + 1 > maxBpNum) maxBpNum = n + 1;
+          }
+        }
+      }
+      eng.bpSeq = maxBpNum;
+
+      if (data.metaInsights && typeof data.metaInsights === 'object') {
+        eng.metaInsights = {
+          planetsConquered: Math.round(numClamp(data.metaInsights.planetsConquered, 0, 1e6, 0)),
+          resets: Math.round(numClamp(data.metaInsights.resets, 0, 1e6, 0)),
+          permanentCapacity: numClamp(data.metaInsights.permanentCapacity, 0, 1e5, 0),
+          fidelityFloor: numClamp(data.metaInsights.fidelityFloor, 0, 0.35, 0),
+          worldsSeeded: Array.isArray(data.metaInsights.worldsSeeded) ? data.metaInsights.worldsSeeded.slice(-50) : []
+        };
+      }
       eng.appliedCards = Array.isArray(data.appliedCards)
         ? data.appliedCards
             .filter(c => c && typeof c.id === 'string')
@@ -6277,42 +6997,319 @@ export class NMBEngine {
       eng.ownedUniqueIds = new Set(
         Array.isArray(data.ownedUniqueIds) ? data.ownedUniqueIds.filter(id => typeof id === 'string') : []
       );
+
+      // Restore node depletion & ownership (C3) without overwriting remainingPlanetMass (preserves initial crust scale + offline depletion)
+      if (Array.isArray(data.nodeState) && data.nodeState.length > 0) {
+        const nCount = Math.min(data.nodeState.length, eng.nodes.length);
+        for (let n = 0; n < nCount; n++) {
+          const st = data.nodeState[n];
+          if (Array.isArray(st)) {
+            const nd = eng.nodes[n];
+            nd.amount = numClamp(st[0], 0, nd.maxAmount || 1e6, nd.amount);
+            nd.owner = (typeof st[1] === 'number' && Number.isFinite(st[1])) ? Math.round(st[1]) : -1;
+            nd.contestedWindows = Math.round(numClamp(st[2], 0, 10, 0));
+          }
+        }
+      }
+      if (Array.isArray(data.extraNodes) && data.extraNodes.length > 0) {
+        for (let k = 0; k < data.extraNodes.length && eng.nodes.length < 1400; k++) {
+          const ex = data.extraNodes[k];
+          if (!ex || typeof ex !== 'object' || !Number.isFinite(ex.x) || !Number.isFinite(ex.y)) continue;
+          const newId = eng.nodes.length;
+          const maxAmt = numClamp(ex.maxAmount, 10, 1e6, 1200);
+          eng.nodes.push({
+            id: newId,
+            x: numClamp(ex.x, -0.95, 0.95, 0),
+            y: numClamp(ex.y, -0.84, 0.84, 0),
+            tier: Math.round(numClamp(ex.tier, 0, 4, 2)),
+            amount: numClamp(ex.amount, 0, maxAmt, maxAmt),
+            maxAmount: maxAmt,
+            size: numClamp(ex.size, 0.6, 2.5, 1.15),
+            maxSlots: Math.round(numClamp(ex.maxSlots, 3, 20, 6)),
+            chokepoint: true,
+            owner: (typeof ex.owner === 'number' && Number.isFinite(ex.owner)) ? Math.round(ex.owner) : -1,
+            contested: false,
+            contestedWindows: Math.round(numClamp(ex.contestedWindows, 0, 10, 0)),
+            quakeSpawned: true
+          });
+          eng._addNodeToGrid(newId);
+        }
+      }
+
+      // Restore Bivouacs & Caches
       if (Array.isArray(data.bivouacs) && data.bivouacs.length > 0) {
         const validBiv = data.bivouacs
           .filter(b => b && Number.isFinite(b.x) && Number.isFinite(b.y))
           .map((b, idx) => ({
-            x: b.x,
-            y: b.y,
-            hp: Number.isFinite(b.hp) ? b.hp : 100,
+            x: numClamp(b.x, -0.95, 0.95, 0),
+            y: numClamp(b.y, -0.84, 0.84, 0),
+            hp: numClamp(b.hp, 0, 100, idx === 0 ? eng.coreHp : 100),
             kind: b.kind || (idx === 0 ? 'core' : 'relay')
           }));
         if (validBiv.length > 0) {
+          validBiv[0].hp = eng.coreHp;
           eng.bivouacs = validBiv;
-          eng.revealFog(validBiv[0].x, validBiv[0].y, 0.052);
-          for (let b = 1; b < validBiv.length; b++) eng.revealFog(validBiv[b].x, validBiv[b].y, 0.044);
         }
       }
       if (Array.isArray(data.caches)) {
         eng.caches = data.caches
           .filter(c => c && Number.isFinite(c.x) && Number.isFinite(c.y))
           .map(c => ({
-            x: c.x,
-            y: c.y,
-            stored: Number.isFinite(c.stored) ? c.stored : 0,
-            cap: Number.isFinite(c.cap) && c.cap > 0 ? c.cap : 120,
+            x: numClamp(c.x, -0.95, 0.95, 0),
+            y: numClamp(c.y, -0.84, 0.84, 0),
+            stored: numClamp(c.stored, 0, 1e6, 0),
+            cap: numClamp(c.cap, 20, 1e5, 120),
             faction: c.faction ?? 0
           }));
-        for (const c of eng.caches) eng.revealFog(c.x, c.y, 0.028);
       }
-      if (typeof data.energyCap === 'number' && Number.isFinite(data.energyCap) && data.energyCap >= 40) {
-        eng.energyCap = Math.min(400, data.energyCap);
+
+      // Restore Fog-of-War RLE (C3) before re-lighting live structures/probes
+      if (Array.isArray(data.fogRle) && data.fogRle.length >= 2) {
+        eng.fog.fill(0);
+        eng.liveVision.fill(0);
+        let val = data.fogRle[0] ? 1 : 0;
+        let ptr = 0;
+        const fLen = eng.fog.length;
+        for (let r = 1; r < data.fogRle.length && ptr < fLen; r++) {
+          const run = Math.max(0, Math.min(fLen - ptr, Math.round(Number(data.fogRle[r]) || 0)));
+          if (val === 1 && run > 0) eng.fog.fill(1, ptr, ptr + run);
+          ptr += run;
+          val = val ? 0 : 1;
+        }
+        eng.fogDirty = true;
       }
-      if (typeof data.energy === 'number' && Number.isFinite(data.energy)) {
-        eng.energy = Math.max(0, Math.min(eng.energyCap, data.energy));
+      if (eng.bivouacs[0]) eng.revealFog(eng.bivouacs[0].x, eng.bivouacs[0].y, 0.052);
+      for (let b = 1; b < eng.bivouacs.length; b++) eng.revealFog(eng.bivouacs[b].x, eng.bivouacs[b].y, 0.044);
+      for (const c of eng.caches) eng.revealFog(c.x, c.y, 0.028);
+
+      const sanitizeChronicle = (arr) => {
+        if (!Array.isArray(arr)) return [];
+        const out = [];
+        for (const item of arr) {
+          if (out.length >= 12) break;
+          if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+          out.push({
+            w: Math.round(numClamp(item.w, 1, 9999, eng.windowNum)),
+            t: Math.round(numClamp(item.t, 0, 1e9, 0)),
+            delta: typeof item.delta === 'string' ? item.delta.slice(0, 64) : '',
+            reason: typeof item.reason === 'string' ? item.reason.slice(0, 160) : ''
+          });
+        }
+        return out;
+      };
+
+      const sanitizeLastSeen = (ls, fallbackPers) => {
+        if (!ls || typeof ls !== 'object' || Array.isArray(ls)) return null;
+        return {
+          hpPct: Math.round(numClamp(ls.hpPct, 0, 100, 100)),
+          probes: Math.round(numClamp(ls.probes, 0, 1200000, 1)),
+          relays: Math.round(numClamp(ls.relays, 0, 16, 0)),
+          caches: Math.round(numClamp(ls.caches, 0, 32, 0)),
+          windowNum: Math.round(numClamp(ls.windowNum, 1, 9999, eng.windowNum)),
+          t: Math.round(numClamp(ls.t, 0, 1e9, 0)),
+          personality: (typeof ls.personality === 'string' && GAME.personalities[ls.personality]) ? ls.personality : fallbackPers,
+          drives: (ls.drives && typeof ls.drives === 'object' && !Array.isArray(ls.drives))
+            ? {
+                hunger: Math.round(numClamp(ls.drives.hunger, 0, 100, 50)),
+                caution: Math.round(numClamp(ls.drives.caution, 0, 100, 40)),
+                plasticity: Math.round(numClamp(ls.drives.plasticity, 0, 100, 45))
+              }
+            : null,
+          chronicle: sanitizeChronicle(ls.chronicle)
+        };
+      };
+
+      // Restore Rivals & Reconcile Rival Physical Probes (C3)
+      if (Array.isArray(data.rivals) && data.rivals.length > 0) {
+        const byId = new Map();
+        for (const rs of data.rivals) if (rs && typeof rs.id === 'number') byId.set(rs.id, rs);
+        // Clear default constructor rival probes before repopulating exact saved state
+        for (let p = 0; p < eng._highWaterSlot; p++) {
+          if (eng.alive[p] && eng.faction[p] > 0) eng.killProbe(p);
+        }
+        eng.wrecks = [];
+        for (const rv of eng.rivals) {
+          const rs = byId.get(rv.id);
+          if (!rs) continue;
+          rv.x = numClamp(rs.x, -0.95, 0.95, rv.x);
+          rv.y = numClamp(rs.y, -0.84, 0.84, rv.y);
+          rv.maxHp = numClamp(rs.maxHp, 50, 2000, rv.maxHp || 280);
+          rv.hp = numClamp(rs.hp, 0, rv.maxHp, rv.hp);
+          rv.probes = Math.round(numClamp(rs.probes, 0, 1200000, rv.probes));
+          rv.logicalMultiplier = numClamp(rs.logicalMultiplier, 1.0, 8000, 1.0);
+          rv.mass = numClamp(rs.mass, 0, 1e9, rv.mass || 0);
+          rv.power = numClamp(rs.power, 0.2, 8.0, rv.power || 1.0);
+          if (rs.mods && typeof rs.mods === 'object' && rv.mods) {
+            for (const mk of Object.keys(rv.mods)) {
+              if (typeof rs.mods[mk] === 'number' && Number.isFinite(rs.mods[mk])) rv.mods[mk] = rs.mods[mk];
+            }
+          }
+          if (typeof rs.personality === 'string' && GAME.personalities[rs.personality]) rv.personality = rs.personality;
+          if (rs.drives && typeof rs.drives === 'object' && !Array.isArray(rs.drives) && rv.drives) {
+            rv.drives.hunger = Math.round(numClamp(rs.drives.hunger, 0, 100, rv.drives.hunger));
+            rv.drives.caution = Math.round(numClamp(rs.drives.caution, 0, 100, rv.drives.caution));
+            rv.drives.plasticity = Math.round(numClamp(rs.drives.plasticity, 0, 100, rv.drives.plasticity));
+            rv.drives.voracity = rv.drives.hunger;
+            rv.drives.paranoia = rv.drives.caution;
+          }
+          if (typeof rs.directive === 'string' && GAME.directives.some(d => d.id === rs.directive)) rv.directive = rs.directive;
+          rv.relays = Array.isArray(rs.relays)
+            ? rs.relays.filter(rl => rl && Number.isFinite(rl.x) && Number.isFinite(rl.y)).slice(0, 8).map(rl => ({ x: numClamp(rl.x, -0.95, 0.95, rv.x), y: numClamp(rl.y, -0.84, 0.84, rv.y) }))
+            : [];
+          rv.caches = Array.isArray(rs.caches)
+            ? rs.caches.filter(rc => rc && Number.isFinite(rc.x) && Number.isFinite(rc.y)).slice(0, 12).map(rc => ({ x: numClamp(rc.x, -0.95, 0.95, rv.x), y: numClamp(rc.y, -0.84, 0.84, rv.y), stored: numClamp(rc.stored, 0, 1e5, 0), cap: numClamp(rc.cap, 20, 1e5, 120), faction: rv.id }))
+            : [];
+          rv.alive = Boolean(rs.alive);
+          rv.assimilatedBy = (typeof rs.assimilatedBy === 'number' && Number.isFinite(rs.assimilatedBy)) ? Math.round(rs.assimilatedBy) : -1;
+          rv.dismantled = Boolean(rs.dismantled);
+          rv.lastSeen = sanitizeLastSeen(rs.lastSeen, rv.personality);
+          if (Array.isArray(rs.chronicle)) rv.chronicle = sanitizeChronicle(rs.chronicle);
+          if (rv.alive && rv.probes > 0) {
+            const wantPhys = Math.min(24, Math.max(1, rv.probes));
+            const anchors = [{ x: rv.x, y: rv.y }, ...rv.relays];
+            for (let k = 0; k < wantPhys; k++) {
+              const anc = anchors[k % anchors.length];
+              const ang = k * 2.39996;
+              const catPick = k % 4 === 0 ? CAT_SOLDIER : (k % 5 === 1 ? CAT_EXPLORER : (k % 5 === 2 ? CAT_LOGISTIC : CAT_COLLECTOR));
+              eng.spawnProbe(anc.x + Math.cos(ang) * 0.012, anc.y + Math.sin(ang) * 0.009, catPick, 1, rv.id, OUT_NORMAL);
+            }
+            const actualPhys = rv.id < 32 ? eng._factionCounts[rv.id] : wantPhys;
+            if (actualPhys > 0) rv.logicalMultiplier = Math.min(8000, Math.max(1.0, rv.probes / actualPhys));
+          }
+        }
       }
+
+      // Respawn player probes from saved category/tier histogram (C3)
+      if (Array.isArray(data.probeHist) && data.probeHist.length === 30) {
+        for (let p = 0; p < eng._highWaterSlot; p++) {
+          if (eng.alive[p] && eng.faction[p] === 0) eng.killProbe(p);
+        }
+        eng.blackBoxes = [];
+        if (eng.cairns && eng.cairns[0]) { eng.cairns[0].mass = 0; eng.cairns[0].husks = 0; }
+        let totalWant = 0;
+        for (let k = 0; k < 30; k++) totalWant += Math.max(0, Math.round(Number(data.probeHist[k]) || 0));
+        const capSpawn = Math.min(650, totalWant);
+        const scale = totalWant > capSpawn && totalWant > 0 ? capSpawn / totalWant : 1.0;
+        const anchors = eng.bivouacs.length > 0 ? eng.bivouacs : [{ x: 0, y: 0 }];
+        let spawned = 0;
+        for (let c = 0; c < 6; c++) {
+          for (let t = 0; t < 5; t++) {
+            const rawN = Math.max(0, Math.round(Number(data.probeHist[c * 5 + t]) || 0));
+            const n = Math.min(capSpawn - spawned, Math.round(rawN * scale));
+            for (let k = 0; k < n; k++) {
+              const anc = anchors[spawned % anchors.length];
+              const ang = spawned * 2.39996;
+              const rad = 0.005 + (spawned % 9) * 0.0014;
+              eng.spawnProbe(anc.x + Math.cos(ang) * rad, anc.y + Math.sin(ang) * rad * 0.72, c, t + 1, 0, OUT_NORMAL);
+              spawned++;
+            }
+          }
+        }
+        if (eng.playerProbeCount === 0 && eng.coreHp > 0 && eng.bivouacs[0]) {
+          eng.spawnProbe(eng.bivouacs[0].x + 0.004, eng.bivouacs[0].y + 0.002, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
+        }
+      }
+
+      // Restore logicalMultiplier AFTER respawning probes so overflow never distorts it
+      eng.logicalMultiplier = numClamp(data.logicalMultiplier, 1.0, 25000, 1.0);
+      eng.energyCap = numClamp(data.energyCap, 40, 400, eng.energyCap);
+      eng.energy = numClamp(data.energy, 0, eng.energyCap, eng.energy);
       eng.lowOrbitUnlocked = Boolean(data.lowOrbitUnlocked || eng.scaleTier >= 2);
       eng.nearOrbitUnlocked = Boolean(data.nearOrbitUnlocked || eng.scaleTier >= 3);
-      eng.phase = 'accumulation';
+
+      // C3 / MAJOR #5: Preserve terminal states AND in-progress Introspection drafts without double-applying Mastery XP or decay
+      if (data.phase === 'victory' || data.phase === 'core_reset') {
+        eng.phase = data.phase;
+      } else if (data.phase === 'introspection') {
+        eng.phase = 'introspection';
+        const pend = data.introspectionPending && typeof data.introspectionPending === 'object' ? data.introspectionPending : null;
+        const mapById = (arr) => new Map(arr.map(c => [c.id, c]));
+        const accMap = mapById(GAME.accumulationPool);
+        const hivMap = mapById(GAME.hivemindPool);
+        const bpMap = mapById(GAME.blueprintPool);
+        const fillPool = (savedIds, srcArr, mapObj) => {
+          const out = [];
+          const seen = new Set();
+          if (Array.isArray(savedIds)) {
+            for (const id of savedIds) {
+              const card = typeof id === 'string' ? mapObj.get(id) : null;
+              if (card && !seen.has(card.id) && out.length < 5) { out.push(card); seen.add(card.id); }
+            }
+          }
+          if (out.length < 5) {
+            const avail = srcArr.filter(c => !seen.has(c.id) && (!c.unique || !eng.ownedUniqueIds.has(c.id)));
+            for (const c of eng._sampleUnique(avail.length >= 5 - out.length ? avail : srcArr.filter(x => !seen.has(x.id)), 5 - out.length)) {
+              out.push(c); seen.add(c.id);
+            }
+          }
+          return out;
+        };
+        const accOffers = fillPool(pend?.accIds, GAME.accumulationPool, accMap);
+        const hivOffers = fillPool(pend?.hivIds, GAME.hivemindPool, hivMap);
+        const bpOffers = [];
+        const bpSeen = new Set();
+        const freeCap = Math.max(0, eng.getEffectiveCapacity() - eng.getArchiveUsed());
+        if (Array.isArray(pend?.bpItems)) {
+          for (const it of pend.bpItems) {
+            if (!it || typeof it !== 'object' || bpOffers.length >= 5) continue;
+            if (it.kind === 'blueprint_gamble' && typeof it.bpId === 'string') {
+              const topBp = eng.volatileBuffer.find(b => b.id === it.bpId);
+              if (topBp && !bpSeen.has(`codify_${topBp.id}`)) {
+                const fidelityPct = topBp.cost <= freeCap ? 100 : Math.max(12, Math.round((freeCap / Math.max(1, topBp.cost)) * 100));
+                bpOffers.push({
+                  id: `codify_${topBp.id}`,
+                  pool: 'blueprint',
+                  rarity: 'Volatile',
+                  bpType: 'Volatile',
+                  kind: 'blueprint_gamble',
+                  title: `Codify ${topBp.name}`,
+                  desc: `${topBp.cost} Memory · Archive ${topBp.id} (${topBp.efficiency}× output).`,
+                  tradeoff: fidelityPct < 100 ? `${fidelityPct}% fidelity — exceeds free Memory (${freeCap}/${topBp.cost}).` : '',
+                  bpId: topBp.id,
+                  cost: topBp.cost,
+                  fidelityPct
+                });
+                bpSeen.add(`codify_${topBp.id}`);
+              }
+            } else if (typeof it.id === 'string') {
+              const card = bpMap.get(it.id);
+              if (card && !bpSeen.has(card.id)) { bpOffers.push(card); bpSeen.add(card.id); }
+            }
+          }
+        }
+        if (bpOffers.length < 5) {
+          const availBp = GAME.blueprintPool.filter(c => !bpSeen.has(c.id) && (!c.unique || !eng.ownedUniqueIds.has(c.id)));
+          for (const c of eng._sampleUnique(availBp.length >= 5 - bpOffers.length ? availBp : GAME.blueprintPool.filter(x => !bpSeen.has(x.id)), 5 - bpOffers.length)) {
+            bpOffers.push(c); bpSeen.add(c.id);
+          }
+        }
+        const clampPicks = (arr, maxLen) => Array.isArray(arr)
+          ? [...new Set(arr.map(x => Math.round(Number(x))).filter(x => Number.isInteger(x) && x >= 0 && x < maxLen))].slice(0, 2)
+          : [];
+        const clampReroll = (v, maxLen, minIdx = 0) => (typeof v === 'number' && Number.isInteger(v) && v >= -1 && v < maxLen)
+          ? v
+          : (maxLen > minIdx ? minIdx : (maxLen > 0 ? 0 : -1));
+        const bpVolCnt = bpOffers.filter(c => c.kind === 'blueprint_gamble').length;
+        eng.introspectionPools = { accumulation: accOffers, hivemind: hivOffers, blueprint: bpOffers };
+        eng.introspectionPicks = {
+          accumulation: clampPicks(pend?.picks?.accumulation, accOffers.length),
+          hivemind: clampPicks(pend?.picks?.hivemind, hivOffers.length),
+          blueprint: clampPicks(pend?.picks?.blueprint, bpOffers.length)
+        };
+        eng.introspectionRerolls = {
+          accumulation: clampReroll(pend?.rerolls?.accumulation, accOffers.length, 0),
+          hivemind: clampReroll(pend?.rerolls?.hivemind, hivOffers.length, 0),
+          blueprint: clampReroll(pend?.rerolls?.blueprint, bpOffers.length, bpVolCnt)
+        };
+        eng.introspectionOffers = [bpOffers[0], hivOffers[0], accOffers[0]];
+      } else if (data.phase === 'accumulation' && eng.directiveLocked) {
+        eng.phase = 'accumulation';
+        eng.phaseTime = numClamp(data.phaseTime, 0, Math.max(0, eng.getWindowDuration() - 1), 0);
+      } else {
+        eng.phase = 'contemplation';
+        eng.phaseTime = 0;
+      }
+      if (eng.phase !== 'accumulation') eng.phaseTime = 0;
       return eng;
     } catch (_) {
       return null;

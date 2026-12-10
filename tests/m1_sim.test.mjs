@@ -78,7 +78,10 @@ import { GAME } from '../src/catalog.js';
   e.setDoctrine(2, 2);
   assert.equal(e.riskIdx, 2);
   assert.equal(e.priorityIdx, 2);
+  assert.equal(e.activateGambit('overclock_rep'), false, 'M2: Gambit must reject without Exotic');
+  e.resources.exotic = 10;
   assert.equal(e.activateGambit('overclock_rep'), true);
+  assert.equal(e.resources.exotic, 6, 'M2: overclock_rep deducts 4 Exotic');
   assert.ok(e.activeGambits.overclock_rep > 0);
   console.log('PASS A5 3-Slot Priority Pings, cooldown, Doctrine & Gambits');
 }
