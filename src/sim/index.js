@@ -54,15 +54,15 @@ export class NMBEngine {
     if (this.phase !== 'accumulation') return;
 
     // Rolling 0.5s net/s resource flow & silent bottleneck flags (O(playerCount) via _livePlayerSlots)
-    this._rateTimer += dt;
-    if (this._rateTimer >= 0.5) {
-      const inv = 1 / this._rateTimer;
+    this._internal.rateTimer += dt;
+    if (this._internal.rateTimer >= 0.5) {
+      const inv = 1 / this._internal.rateTimer;
       for (const r of GAME.resources) {
         const inst = (this.resources[r.id] - (this._prevRes[r.id] ?? this.resources[r.id])) * inv;
         this.resRates[r.id] = this.resRates[r.id] * 0.55 + inst * 0.45;
         this._prevRes[r.id] = this.resources[r.id];
       }
-      this._rateTimer = 0;
+      this._internal.rateTimer = 0;
       for (const r of GAME.resources) this.activeCollectors[r.id] = 0;
       const lpSlots = this._livePlayerSlots;
       const lpCnt = this._livePlayerCount;

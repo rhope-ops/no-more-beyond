@@ -19,7 +19,7 @@ export const eventsMethods = {
       }
     }
     if (this.limbAlerts.length >= 8) this.limbAlerts.shift();
-    this.limbAlerts.push({ id: this._limbAlertSeq++, x, y, color, label, kind, ttl });
+    this.limbAlerts.push({ id: this._internal.limbAlertSeq++, x, y, color, label, kind, ttl });
   },
 
   _emitAudio(type, x = null, y = null, intensity = 1.0, meta = 0, minGapSec = 0) {
@@ -28,9 +28,9 @@ export const eventsMethods = {
     const cap = minGapSec > 0 ? 24 : 32;
     if (this.audioEvents.length >= cap) return;
     if (minGapSec > 0) {
-      const last = this._audioLastT[type];
+      const last = this._internal.audioLastT[type];
       if (last !== undefined && (this.totalTime - last) < minGapSec) return;
-      this._audioLastT[type] = this.totalTime;
+      this._internal.audioLastT[type] = this.totalTime;
     }
     this.audioEvents.push({ type, x, y, intensity, meta });
   },

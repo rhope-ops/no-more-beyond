@@ -609,4 +609,63 @@ check('A20-07 src/sim/*.js has 0 circular imports & src/sim.js is a 1-line re-ex
   }
 });
 
-console.log(`ALL_M2_SPLIT_SAVE_TESTS_PASS (${passed}/7)`);
+// 8. Save/reload mid-banked-draft preserves pendingWindowAdvance (M1 Iter 3)
+check('A20-08 Save/reload mid-banked-draft preserves pendingWindowAdvance and advances windowNum', () => {
+  const eng = new NMBEngine(20261209, GAME.presets.standard);
+  eng.skipIntro();
+  eng.chooseDirective('expand');
+  eng.windowNum = 2;
+  eng.bankedDraftQueue = [{ windowNum: 1, era: 'early' }];
+  eng.bankedIntrospections = 1;
+  eng._enterIntrospection();
+  assert.equal(eng.phase, 'introspection');
+  assert.equal(eng._internal.currentDraftIsBanked, false);
+
+  // Confirm live window-end draft -> enters banked draft with pendingWindowAdvance = true
+  eng.introspectionPicks = { accumulation: [0, 1], hivemind: [0, 1], blueprint: [2, 3] };
+  assert.equal(eng.confirmIntrospectionPools(), true);
+  assert.equal(eng.phase, 'introspection');
+  assert.equal(eng.windowNum, 2);
+  assert.equal(eng._internal.currentDraftIsBanked, true);
+  assert.equal(eng._internal.pendingWindowAdvance, true);
+
+  // Save and reload mid-banked-draft
+  const raw = eng.serialize();
+  const parsed = JSON.parse(raw);
+  assert.equal(parsed._pendingWindowAdvance, true);
+  assert.equal(parsed._currentDraftIsBanked, true);
+  const loaded = NMBEngine.safeLoad(raw);
+  assert.ok(loaded instanceof NMBEngine);
+  assert.equal(loaded.phase, 'introspection');
+  assert.equal(loaded.windowNum, 2);
+  assert.equal(loaded._internal.currentDraftIsBanked, true);
+  assert.equal(loaded._internal.pendingWindowAdvance, true);
+
+  // Confirm final banked draft on reloaded engine -> must advance windowNum 2 -> 3
+  loaded.introspectionPicks = { accumulation: [0, 1], hivemind: [0, 1], blueprint: [2, 3] };
+  assert.equal(loaded.confirmIntrospectionPools(), true);
+  assert.equal(loaded.windowNum, 3, 'Expected windowNum to advance 2 -> 3 after confirming final banked draft post-reload');
+  assert.equal(loaded._internal.pendingWindowAdvance, false);
+  assert.equal(loaded._internal.currentDraftIsBanked, false);
+});
+
+// 9. V8 fast-properties headroom guard (<= 268 own properties after 600 ticks)
+check('A20-09 NMBEngine stays <= 268 own properties after 600 ticks (V8 Fast Properties guard)', () => {
+  const e = new NMBEngine(20261209);
+  const initKeys = Object.keys(e).length;
+  e.skipIntro();
+  e.chooseDirective('expand');
+  for (let i = 0; i < 600; i++) e.step(0.1);
+  const runtimeKeys = Object.keys(e).length;
+  assert.ok(
+    runtimeKeys <= 268,
+    `NMBEngine own-property count (${runtimeKeys}) exceeded V8 fast-properties ceiling (268)! Group internal fields into this._internal.`
+  );
+  assert.equal(
+    runtimeKeys,
+    initKeys,
+    `NMBEngine dynamically added ${runtimeKeys - initKeys} own properties during simulation (init=${initKeys}, runtime=${runtimeKeys})`
+  );
+});
+
+console.log(`ALL_M2_SPLIT_SAVE_TESTS_PASS (${passed}/9)`);

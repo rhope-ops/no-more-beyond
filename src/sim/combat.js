@@ -222,12 +222,8 @@ export const combatMethods = {
     for (let r = 0; r < numRivals; r++) if (this.rivals[r].alive) aliveRivalsCnt++;
     const rivalFairPhysCap = Math.min(1200, Math.floor(5600 / Math.max(1, aliveRivalsCnt)));
     const gW = this._gridW, gH = this._gridH;
-    if (!this._siegeCnt) {
-      this._siegeCnt = new Int32Array(32);
-      this._siegePow = new Float64Array(32);
-    }
-    const siegeCnt = this._siegeCnt;
-    const siegePow = this._siegePow;
+    const siegeCnt = this._internal.siegeCnt;
+    const siegePow = this._internal.siegePow;
     const soldierMult = this.mods.soldierCombatMult || 1.0;
 
     for (let a = 0; a < numRivals; a++) {

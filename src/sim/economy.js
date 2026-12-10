@@ -151,16 +151,16 @@ export const economyMethods = {
 
   _enterIntrospection(opts = {}) {
     this.currentDraftEra = opts.era || this.getEraForWindow(this.windowNum);
-    this._currentDraftIsBanked = Boolean(opts.isBanked);
+    this._internal.currentDraftIsBanked = Boolean(opts.isBanked);
     this.phase = 'introspection';
     this.phaseTime = 0;
     this.pings = [];
     this._emitAudio('dormancy', this.bivouacs[0]?.x ?? 0, this.bivouacs[0]?.y ?? 0, 1.0, this.windowNum, 0);
 
     let contestedCount = 0;
-    if (!this._currentDraftIsBanked) {
+    if (!this._internal.currentDraftIsBanked) {
       // Award Mastery XP using sublinear sqrt(harvested) + window XP delta, capped at +1 Rank per window (M3)
-      const windowXpDelta = Math.max(0, (this.schemaXp + this.appliedXp) - (this._windowXpStart || 0));
+      const windowXpDelta = Math.max(0, (this.schemaXp + this.appliedXp) - (this._internal.windowXpStart || 0));
       const masteryGain = Math.round((18 + Math.sqrt(Math.max(0, this.windowTelemetry.harvested)) * 1.5 + windowXpDelta * 0.02) * (1 + this.mods.masteryXpMult));
       const prevRank = this.getDirectiveRank(this.windowDirective);
       const curMastery = this.directiveMastery[this.windowDirective] || 0;
@@ -475,17 +475,17 @@ export const economyMethods = {
 
   _finishIntrospectionConfirmation() {
     this._syncBankedQueue();
-    if (!this._currentDraftIsBanked && this.bankedDraftQueue.length > 0) {
-      this._pendingWindowAdvance = true;
+    if (!this._internal.currentDraftIsBanked && this.bankedDraftQueue.length > 0) {
+      this._internal.pendingWindowAdvance = true;
     }
     if (this.bankedDraftQueue.length > 0) {
       this.drainNextBankedIntrospection();
       return;
     }
-    if (this._currentDraftIsBanked) {
-      this._currentDraftIsBanked = false;
-      if (this._pendingWindowAdvance) {
-        this._pendingWindowAdvance = false;
+    if (this._internal.currentDraftIsBanked) {
+      this._internal.currentDraftIsBanked = false;
+      if (this._internal.pendingWindowAdvance) {
+        this._internal.pendingWindowAdvance = false;
         this._advanceNextWindow();
         return;
       }
@@ -526,7 +526,7 @@ export const economyMethods = {
     this.windowNum++;
     this.directiveLocked = false;
     this.directivePrompt = true;
-    this._windowXpStart = this.schemaXp + this.appliedXp;
+    this._internal.windowXpStart = this.schemaXp + this.appliedXp;
     this.observedFunctions.fill(0);
     this.observedCategories.fill(0);
     this.observedAberrations = 0;

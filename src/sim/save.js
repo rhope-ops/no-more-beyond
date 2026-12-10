@@ -130,7 +130,8 @@ export const saveMethods = {
         era: b.era
       })),
       currentDraftEra: this.currentDraftEra || this.getEraForWindow(this.windowNum),
-      _currentDraftIsBanked: Boolean(this._currentDraftIsBanked),
+      _currentDraftIsBanked: Boolean(this._internal.currentDraftIsBanked),
+      _pendingWindowAdvance: Boolean(this._internal.pendingWindowAdvance),
       directiveLocked: Boolean(this.directiveLocked),
       orbitalMiningUnlocked: Boolean(this.orbitalMiningUnlocked),
       firstMiracleSeen: Boolean(this.firstMiracleSeen),
@@ -224,7 +225,8 @@ export function safeLoadEngine(EngineClass, rawJson) {
       eng.currentDraftEra = (typeof data.currentDraftEra === 'string' && validEras.has(data.currentDraftEra))
         ? data.currentDraftEra
         : eng.getEraForWindow(eng.windowNum);
-      eng._currentDraftIsBanked = Boolean(data._currentDraftIsBanked);
+      eng._internal.currentDraftIsBanked = Boolean(data._currentDraftIsBanked);
+      eng._internal.pendingWindowAdvance = Boolean(data._pendingWindowAdvance);
       eng.exhaustion = numClamp(data.exhaustion, 0, 1, 0);
       eng.aggressionStreak = Math.round(numClamp(data.aggressionStreak, 0, 999, 0));
       eng.gambleFailStreak = Math.round(numClamp(data.gambleFailStreak, 0, 20, 0));
@@ -270,7 +272,7 @@ export function safeLoadEngine(EngineClass, rawJson) {
       eng.remainingPlanetMass = numClamp(data.remainingPlanetMass, 0, eng.initialPlanetMass, eng.initialPlanetMass);
       eng.schemaXp = numClamp(data.schemaXp, 0, 1e12, 0);
       eng.appliedXp = numClamp(data.appliedXp, 0, 1e12, 0);
-      eng._windowXpStart = eng.schemaXp + eng.appliedXp;
+      eng._internal.windowXpStart = eng.schemaXp + eng.appliedXp;
       eng.capacityCards = numClamp(data.capacityCards, 0, 5000, 0);
       eng.decayCut = numClamp(data.decayCut, -0.3, 0.65, 0);
       eng.riskIdx = Math.round(numClamp(data.riskIdx, 0, 2, 1));

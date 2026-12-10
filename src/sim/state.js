@@ -144,8 +144,6 @@ export function initEngineState(seed = 20261209, config = {}) {
     this._highWaterSlot = 0;
     this._interactCd = 0.5;
     this._fogTickCursor = 0;
-    this._fogBand = 0;
-    this._fogBandDt = new Float32Array(4);
     this._structFogCd = 0.5;
     this._tickSeq = 0;
     this._rivalDirs = [];
@@ -174,7 +172,20 @@ export function initEngineState(seed = 20261209, config = {}) {
     this._chokeFrontP = new Uint8Array(gridCells);
     this._chokeFrontE = new Uint8Array(gridCells);
     this._trophCellLastT = new Float32Array(gridCells).fill(-10);
-    this._windowXpStart = 0;
+    // Grouped non-public internal state & scratch buffers (keeps NMBEngine well under V8's 268 fast-property ceiling)
+    this._internal = {
+      currentDraftIsBanked: false,
+      pendingWindowAdvance: false,
+      windowXpStart: 0,
+      limbAlertSeq: 1,
+      audioLastT: Object.create(null),
+      rateTimer: 0.5,
+      cachedDirId: '',
+      cachedDirRank: -1,
+      cachedDirObj: null,
+      siegeCnt: new Int32Array(32),
+      siegePow: new Float64Array(32)
+    };
 
     // Pre-declare EVERY instance property in constructor (locks V8 Double & Object hidden classes -> 0 wrong-map deopts!)
     this._geoW = SIM_GEO_W;
@@ -214,9 +225,6 @@ export function initEngineState(seed = 20261209, config = {}) {
     this._playerCombatMult = 1.5;
     this._bpEff = 1.5;
     this._bpAnom = 0.5;
-    this._cachedDirId = '';
-    this._cachedDirRank = -1;
-    this._cachedDirObj = null;
 
     this.appliedCards = [];
     this.ownedUniqueIds = new Set();
@@ -230,9 +238,7 @@ export function initEngineState(seed = 20261209, config = {}) {
     this.fxPillars = [];
     this.conflicts = [];
     this.limbAlerts = [];
-    this._limbAlertSeq = 1;
     this.audioEvents = [];
-    this._audioLastT = Object.create(null);
     this.trophCd = 0.5;
 
     this.playerSpecies = GAME.species[0];
@@ -245,7 +251,6 @@ export function initEngineState(seed = 20261209, config = {}) {
     this.ridges = [];
     this.resRates = { common: 0.5, uncommon: 0.5, rare: 0.5, exotic: 0.5, nevenite: 0.5 };
     this._prevRes = { common: 12.5, uncommon: 0.5, rare: 0.5, exotic: 0.5, nevenite: 0.5 };
-    this._rateTimer = 0.5;
     this.activeCollectors = { common: 0, uncommon: 0, rare: 0, exotic: 0, nevenite: 0 };
     this.bottlenecks = { energyLow: false, memoryFull: false, replicationStalled: false };
     this.interactiveCollapse = false;
@@ -375,8 +380,6 @@ export function initEngineState(seed = 20261209, config = {}) {
     this.bankedIntrospections = 0;
     this.bankedDraftQueue = [];
     this.currentDraftEra = 'early';
-    this._currentDraftIsBanked = false;
-    this._pendingWindowAdvance = false;
     this.exhaustion = 0;
     this.aggressionStreak = 0;
     this.gambleFailStreak = 0;
@@ -412,7 +415,9 @@ export const stateMethods = {
     this._isRatchetAnchor.fill(0);
     this._archiveRecall.fill(0);
     this._trophCellLastT.fill(-10);
-    this._windowXpStart = 0;
+    this._internal.windowXpStart = 0;
+    this._internal.siegeCnt.fill(0);
+    this._internal.siegePow.fill(0);
     this.lastFogX.fill(99);
     this.lastFogY.fill(99);
     this.stuckTimer.fill(0);
@@ -469,12 +474,10 @@ export const stateMethods = {
     this._tickSeq = 0;
     this._interactCd = 0;
     this._fogTickCursor = 0;
-    this._fogBand = 0;
-    this._fogBandDt.fill(0);
     this._structFogCd = 0;
-    this._cachedDirId = '';
-    this._cachedDirRank = -1;
-    this._cachedDirObj = null;
+    this._internal.cachedDirId = '';
+    this._internal.cachedDirRank = -1;
+    this._internal.cachedDirObj = null;
     this.action.fill(ACT_IDLE);
     this.repChannel.fill(0);
     this.repDuration.fill(2.2);
@@ -508,9 +511,9 @@ export const stateMethods = {
     this.fxPillars = [];  // { x, y, color, ttl, maxTtl }
     this.conflicts = [];  // { x, y, colA, colB, ttl }
     this.limbAlerts = []; // { id, x, y, color, label, kind, ttl } (R20, bounded <= 8)
-    this._limbAlertSeq = 1;
+    this._internal.limbAlertSeq = 1;
     this.audioEvents = []; // Contract A.8 deterministic audio event queue (<= 32, zero RNG)
-    this._audioLastT = Object.create(null);
+    this._internal.audioLastT = Object.create(null);
     this.trophCd = 0;
     this.activeCount = 0;
 
@@ -530,7 +533,7 @@ export const stateMethods = {
     this.ridges = [];
     this.resRates.common = 0; this.resRates.uncommon = 0; this.resRates.rare = 0; this.resRates.exotic = 0; this.resRates.nevenite = 0;
     this._prevRes.common = 12; this._prevRes.uncommon = 0; this._prevRes.rare = 0; this._prevRes.exotic = 0; this._prevRes.nevenite = 0;
-    this._rateTimer = 0;
+    this._internal.rateTimer = 0;
     this.activeCollectors.common = 0; this.activeCollectors.uncommon = 0; this.activeCollectors.rare = 0; this.activeCollectors.exotic = 0; this.activeCollectors.nevenite = 0;
     this.bottlenecks.energyLow = false; this.bottlenecks.memoryFull = false; this.bottlenecks.replicationStalled = false;
     this.interactiveCollapse = false;
@@ -708,8 +711,8 @@ export const stateMethods = {
     this.bankedIntrospections = 0;
     this.bankedDraftQueue = [];
     this.currentDraftEra = 'early';
-    this._currentDraftIsBanked = false;
-    this._pendingWindowAdvance = false;
+    this._internal.currentDraftIsBanked = false;
+    this._internal.pendingWindowAdvance = false;
     this._deferredMiraclePrompt = null;
     this.exhaustion = 0;
     this.aggressionStreak = 0;
@@ -749,8 +752,9 @@ export const stateMethods = {
 
   getDirective(id = this.windowDirective) {
     const rank = this.getDirectiveRank(id);
-    if (id === this._cachedDirId && rank === this._cachedDirRank && this._cachedDirObj) {
-      return this._cachedDirObj;
+    const intl = this._internal;
+    if (id === intl.cachedDirId && rank === intl.cachedDirRank && intl.cachedDirObj) {
+      return intl.cachedDirObj;
     }
     const base = SIM_DIR_MAP[id] || GAME.directives[0];
     const scale = 1 + (rank - 1) * 0.35; // Rank I = 1.0x -> Rank V = 2.4x bonus potency!
@@ -767,9 +771,9 @@ export const stateMethods = {
       improvMult: boost(base.improvMult)
     };
     if (id === this.windowDirective) {
-      this._cachedDirId = id;
-      this._cachedDirRank = rank;
-      this._cachedDirObj = obj;
+      intl.cachedDirId = id;
+      intl.cachedDirRank = rank;
+      intl.cachedDirObj = obj;
     }
     return obj;
   },
@@ -781,7 +785,7 @@ export const stateMethods = {
     this.windowDirective = found.id;
     this.directiveLocked = true;
     this.directivePrompt = false;
-    this._cachedDirId = '';
+    this._internal.cachedDirId = '';
     const rank = this.getDirectiveRank(found.id);
     this.logEvent(`DIRECTIVE LOCKED (W${this.windowNum}): ${found.name} RANK ${['I','II','III','IV','V'][rank - 1]}`);
     return true;
