@@ -6877,7 +6877,19 @@ export class NMBEngine {
       const data = JSON.parse(rawJson);
       if (!data || data.v !== 1 || typeof data.seed !== 'number' || !Number.isFinite(data.seed)) return null;
       const numClamp = (v, lo, hi, fb) => (typeof v === 'number' && Number.isFinite(v)) ? Math.max(lo, Math.min(hi, v)) : fb;
-      const eng = new NMBEngine(data.seed >>> 0, (data.config && typeof data.config === 'object') ? data.config : {});
+      const rawCfg = (data.config && typeof data.config === 'object' && !Array.isArray(data.config)) ? data.config : {};
+      const safeCfg = {
+        worldSize: numClamp(rawCfg.worldSize, 0.6, 1.6, GAME.presets.standard.worldSize),
+        rivalAggression: numClamp(rawCfg.rivalAggression, 0.4, 2.0, GAME.presets.standard.rivalAggression),
+        richness: numClamp(rawCfg.richness, 0.5, 2.0, GAME.presets.standard.richness),
+        stormRate: numClamp(rawCfg.stormRate, 0.0, 2.5, GAME.presets.standard.stormRate),
+        volatility: numClamp(rawCfg.volatility, 0.4, 2.5, GAME.presets.standard.volatility),
+        decayRate: numClamp(rawCfg.decayRate, 0.2, 2.5, GAME.presets.standard.decayRate),
+        playerSpecies: (typeof rawCfg.playerSpecies === 'string' && (rawCfg.playerSpecies === 'random' || GAME.species.some(s => s.id === rawCfg.playerSpecies)))
+          ? rawCfg.playerSpecies
+          : GAME.presets.standard.playerSpecies
+      };
+      const eng = new NMBEngine(data.seed >>> 0, safeCfg);
       eng.windowNum = Math.round(numClamp(data.windowNum, 1, 9999, 1));
       eng.scaleTier = Math.round(numClamp(data.scaleTier, 0, 3, 0));
       eng.totalTime = numClamp(data.totalTime, 0, 1e9, 0);
@@ -6908,10 +6920,24 @@ export class NMBEngine {
       eng.riskIdx = Math.round(numClamp(data.riskIdx, 0, 2, 1));
       eng.priorityIdx = Math.round(numClamp(data.priorityIdx, 0, 2, 1));
 
-      if (data.mods && typeof data.mods === 'object') {
+      if (data.mods && typeof data.mods === 'object' && !Array.isArray(data.mods)) {
+        const modBounds = {
+          ratchetExp: [1.0, 2.5], haulMult: [0.4, 12], haulCapFlat: [0, 20], xpRelayMult: [0.2, 12],
+          fidelityFlat: [-0.5, 2.0], repMult: [0.4, 12], xpGainMult: [0.2, 12], diagSpeed: [0.2, 12],
+          combatMult: [0.35, 12], soldierCombatMult: [0.35, 12], surrenderBonus: [0, 10], orbitMult: [0.2, 12],
+          directorRadius: [0.05, 0.45], revBonus: [-0.75, 12], aberrRisk: [0, 5], bonusSlots: [0, 40],
+          harvestFlat: [0, 20], ventMult: [0.2, 12], energyDrainCut: [-0.6, 0.6], sensorBonus: [0, 10],
+          speedBonus: [-0.45, 3.0], salvageBonus: [0, 12], masteryXpMult: [0, 12], driftCut: [0, 0.6],
+          lifespanMult: [0.3, 6.0], chokeBonus: [0, 10], pingCdCut: [0, 0.6], quorumCapMult: [1.0, 4.0],
+          shockCut: [0, 0.8], blackBoxLifeMult: [1.0, 4.0], salvageHaulSlow: [0, 0.5], volatileRevBonus: [0, 12]
+        };
         for (const k of Object.keys(eng.mods)) {
-          if (typeof eng.mods[k] === 'boolean' && typeof data.mods[k] === 'boolean') eng.mods[k] = data.mods[k];
-          else if (typeof eng.mods[k] === 'number' && typeof data.mods[k] === 'number' && Number.isFinite(data.mods[k])) eng.mods[k] = data.mods[k];
+          if (typeof eng.mods[k] === 'boolean' && typeof data.mods[k] === 'boolean') {
+            eng.mods[k] = data.mods[k];
+          } else if (typeof eng.mods[k] === 'number' && typeof data.mods[k] === 'number' && Number.isFinite(data.mods[k])) {
+            const b = modBounds[k];
+            eng.mods[k] = b ? numClamp(data.mods[k], b[0], b[1], eng.mods[k]) : numClamp(data.mods[k], -10, 50, eng.mods[k]);
+          }
         }
       }
       if (data.directiveMastery && typeof data.directiveMastery === 'object') {

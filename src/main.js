@@ -58,7 +58,7 @@ const UI_TUT_STEPS = [
     id: 'chronicle',
     guideTab: 'cycle',
     title: 'Open the Chronicle',
-    body: 'The <strong>Chronicle</strong> shows <strong>Emergent drives</strong>, <strong>Doctrine posture</strong>, archived blueprints, and <strong>Active build</strong>.',
+    body: 'The <strong>Chronicle</strong> shows <strong>Emergent drives</strong>, active trials and blueprints, and recent shifts. <strong>Doctrine posture</strong> and <strong>Active build</strong> unlock as your swarm matures.',
     hint: 'Press <kbd>C</kbd> or click <strong>Chronicle</strong>.'
   },
   {
@@ -181,13 +181,15 @@ export function bootNMB() {
           bootPendingIntro = true;
         } else if (engine.phase === 'victory' || engine.phase === 'core_reset') {
           bootPendingTerminal = true;
-        } else {
+        } else if (engine.phase === 'accumulation') {
           const parsed = JSON.parse(raw);
           const offlineSec = Math.max(0, (Date.now() - (parsed.savedAt || Date.now())) / 1000);
+          let ranOfflineCycles = 0;
           if (offlineSec > 20) {
             const r = engine.simulateOffline(offlineSec);
-            if (r.fullCycles > 0) {
-              engine.logEvent(`Offline catch-up — ${r.fullCycles} cycles simulated`);
+            ranOfflineCycles = r.fullCycles || 0;
+            if (ranOfflineCycles > 0) {
+              engine.logEvent(`Offline catch-up — ${ranOfflineCycles} cycles simulated`);
             } else {
               engine.logEvent(`Offline catch-up — ${Math.round(offlineSec)}s simulated`);
             }
@@ -195,10 +197,12 @@ export function bootNMB() {
           if (engine.phase === 'introspection') {
             bootPendingIntro = true;
           } else if (
+            ranOfflineCycles > 0 &&
             engine.bankedIntrospections > 0 &&
             !engine.autoCycle &&
-            engine.phase !== 'victory' &&
-            engine.phase !== 'core_reset'
+            engine.phase === 'accumulation' &&
+            !engine.miraclePrompt &&
+            !engine.collapsePrompt
           ) {
             engine.bankedIntrospections = Math.max(0, engine.bankedIntrospections - 1);
             engine._enterIntrospection();

@@ -3329,8 +3329,11 @@ test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad preserves fog, crust%, quake
   assert.equal(introLoaded.introspectionPools.accumulation.length, 5);
   assert.deepEqual(introLoaded.introspectionPicks.accumulation, [0]);
 
-  // Corrupt NaN / out-of-bounds clamping (including corrupt rv.lastSeen with out-of-bounds drives & malformed chronicle)
+  // Corrupt NaN / out-of-bounds clamping (including corrupt config, mods, and rv.lastSeen drives & malformed chronicle)
   const corrupt = JSON.parse(raw);
+  corrupt.config = { worldSize: NaN, richness: -5, rivalAggression: 99, stormRate: -1, playerSpecies: 'invalid' };
+  corrupt.mods.repMult = -5;
+  corrupt.mods.energyDrainCut = 5;
   corrupt.coreHp = -500;
   corrupt.resources.common = NaN;
   corrupt.energy = 999999;
@@ -3343,6 +3346,9 @@ test(2, 'T2-FABLE-03', 'C3: Full serialize/safeLoad preserves fog, crust%, quake
   }
   const clamped = NMBEngine.safeLoad(JSON.stringify(corrupt));
   assert.ok(clamped, 'safeLoad failed to recover clampable payload');
+  assert.ok(Number.isFinite(clamped.config.worldSize) && clamped.config.worldSize >= 0.6);
+  assert.ok(clamped.config.richness >= 0.5 && clamped.config.rivalAggression <= 2.0);
+  assert.ok(clamped.mods.repMult >= 0.4 && clamped.mods.energyDrainCut <= 0.6);
   assert.ok(clamped.coreHp >= 1 && clamped.coreHp <= 100);
   assert.ok(Number.isFinite(clamped.resources.common));
   assert.ok(clamped.energy <= clamped.energyCap);
