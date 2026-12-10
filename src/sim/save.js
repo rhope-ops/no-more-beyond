@@ -84,6 +84,22 @@ export const saveMethods = {
       alive: Boolean(r.alive),
       assimilatedBy: r.assimilatedBy ?? -1,
       dismantled: Boolean(r.dismantled),
+      res: r.res ? {
+        common: Math.round((r.res.common || 0) * 100) / 100,
+        uncommon: Math.round((r.res.uncommon || 0) * 100) / 100,
+        rare: Math.round((r.res.rare || 0) * 100) / 100,
+        exotic: Math.round((r.res.exotic || 0) * 100) / 100,
+        nevenite: Math.round((r.res.nevenite || 0) * 100) / 100
+      } : null,
+      exhaustion: Math.round((r.exhaustion || 0) * 1000) / 1000,
+      windowExhaustion: Math.round((r.windowExhaustion || 0) * 1000) / 1000,
+      aggressionStreak: Math.round(r.aggressionStreak || 0),
+      transmutedThisWindow: Math.round(r.transmutedThisWindow || 0),
+      coreHpLossThisWindow: Math.round((r.coreHpLossThisWindow || 0) * 100) / 100,
+      peakProbesThisWindow: Math.round(r.peakProbesThisWindow || 1),
+      supplyFactor: Math.round((r.supplyFactor ?? 1) * 1000) / 1000,
+      level: Math.round(r.level || 1),
+      lastExhaustPulse: r.lastExhaustPulse || null,
       lastSeen: r.lastSeen || null,
       chronicle: Array.isArray(r.chronicle) ? r.chronicle.slice(0, 12) : []
     }));
@@ -184,7 +200,16 @@ export const saveMethods = {
         })),
         swapsUsedThisIntrospection: this.m2.swapsUsedThisIntrospection || 0,
         twinRepCounter: this.m2.twinRepCounter || 0,
-        rawMods: { ...this.m2.rawMods }
+        rawMods: { ...this.m2.rawMods },
+        supplyFactor: Math.round((this.m2.supplyFactor ?? 1) * 1000) / 1000,
+        transmutedThisWindow: Math.round(this.m2.transmutedThisWindow || 0),
+        coreHpLossThisWindow: Math.round((this.m2.coreHpLossThisWindow || 0) * 100) / 100,
+        nearOrbitNeveniteThisWindow: Math.round((this.m2.nearOrbitNeveniteThisWindow || 0) * 1000) / 1000,
+        huskReclaimCount: Math.round(this.m2.huskReclaimCount || 0),
+        windowExhaustion: Math.round((this.m2.windowExhaustion || 0) * 1000) / 1000,
+        playerPeakProbes: Math.round(this.m2.playerPeakProbes || 1),
+        overshootIntegral: Math.round((this.m2.overshootIntegral || 0) * 1000) / 1000,
+        windowElapsed: Math.round((this.m2.windowElapsed || 0) * 100) / 100
       },
       rngState,
       nodeState,
@@ -362,6 +387,15 @@ export function safeLoadEngine(EngineClass, rawJson) {
           }
           eng._recomputeSoftMods();
         }
+        eng.m2.supplyFactor = numClamp(rawM2.supplyFactor, 0, 1, 1);
+        eng.m2.transmutedThisWindow = Math.round(numClamp(rawM2.transmutedThisWindow, 0, 6, 0));
+        eng.m2.coreHpLossThisWindow = numClamp(rawM2.coreHpLossThisWindow, 0, 100, 0);
+        eng.m2.nearOrbitNeveniteThisWindow = numClamp(rawM2.nearOrbitNeveniteThisWindow, 0, 100, 0);
+        eng.m2.huskReclaimCount = Math.round(numClamp(rawM2.huskReclaimCount, 0, 5, 0));
+        eng.m2.windowExhaustion = numClamp(rawM2.windowExhaustion, 0, 1, 0);
+        eng.m2.playerPeakProbes = Math.round(numClamp(rawM2.playerPeakProbes, 1, 8192, 1));
+        eng.m2.overshootIntegral = numClamp(rawM2.overshootIntegral, 0, 1e6, 0);
+        eng.m2.windowElapsed = numClamp(rawM2.windowElapsed, 0, 1e6, 0);
       }
       if (data.directiveMastery && typeof data.directiveMastery === 'object') {
         for (const d of GAME.directives) {
@@ -544,6 +578,8 @@ export function safeLoadEngine(EngineClass, rawJson) {
                 plasticity: Math.round(numClamp(ls.drives.plasticity, 0, 100, 45))
               }
             : null,
+          exhaustion: numClamp(ls.exhaustion, 0, 1, 0),
+          lastExhaustPulse: typeof ls.lastExhaustPulse === 'string' ? ls.lastExhaustPulse.slice(0, 32) : null,
           chronicle: sanitizeChronicle(ls.chronicle)
         };
       };
@@ -598,6 +634,21 @@ export function safeLoadEngine(EngineClass, rawJson) {
             ? Math.round(numClamp(rs.assimilatedBy, -1, maxFactionId, -1))
             : -1;
           rv.dismantled = Boolean(rs.dismantled);
+          if (rs.res && typeof rs.res === 'object' && !Array.isArray(rs.res)) {
+            if (!rv.res) rv.res = { common: 0, uncommon: 0, rare: 0, exotic: 0, nevenite: 0 };
+            for (const rDef of GAME.resources) {
+              rv.res[rDef.id] = numClamp(rs.res[rDef.id], 0, 1e12, rv.res[rDef.id] || 0);
+            }
+          }
+          rv.exhaustion = numClamp(rs.exhaustion, 0, 1, 0);
+          rv.windowExhaustion = numClamp(rs.windowExhaustion, 0, 1, 0);
+          rv.aggressionStreak = Math.round(numClamp(rs.aggressionStreak, 0, 999, 0));
+          rv.transmutedThisWindow = Math.round(numClamp(rs.transmutedThisWindow, 0, 6, 0));
+          rv.coreHpLossThisWindow = numClamp(rs.coreHpLossThisWindow, 0, rv.maxHp || 2000, 0);
+          rv.peakProbesThisWindow = Math.round(numClamp(rs.peakProbesThisWindow, 1, 8192, 1));
+          rv.supplyFactor = numClamp(rs.supplyFactor, 0, 1, 1);
+          rv.level = Math.round(numClamp(rs.level, 1, 99, 1));
+          rv.lastExhaustPulse = typeof rs.lastExhaustPulse === 'string' ? rs.lastExhaustPulse.slice(0, 32) : null;
           rv.lastSeen = sanitizeLastSeen(rs.lastSeen, rv.personality);
           if (Array.isArray(rs.chronicle)) rv.chronicle = sanitizeChronicle(rs.chronicle);
           if (rv.alive && rv.probes > 0) {

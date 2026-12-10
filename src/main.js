@@ -1327,12 +1327,26 @@ export function bootNMB() {
     const hVal = Math.round(drives.hunger ?? drives.voracity ?? 45);
     const cVal = Math.round(drives.caution ?? drives.paranoia ?? 25);
     const pVal = Math.round(drives.plasticity ?? 40);
+    let exhRatio = 0;
+    if (chronicleTarget.type === 'player') {
+      exhRatio = engine.exhaustion || 0;
+    } else if (chronicleTarget.rival) {
+      const rv = chronicleTarget.rival;
+      const isLive = typeof engine.isLiveVisible === 'function' ? engine.isLiveVisible(rv.x, rv.y) : true;
+      const ls = (!isLive && rv.lastSeen) ? rv.lastSeen : null;
+      exhRatio = ls ? (ls.exhaustion || 0) : (rv.exhaustion || 0);
+    }
+    const exhPct = Math.max(0, Math.min(100, Math.round(exhRatio * 100)));
     document.getElementById('drvHungerVal').textContent = `${hVal}%`;
     document.getElementById('drvHungerBar').style.width = `${hVal}%`;
     document.getElementById('drvCautionVal').textContent = `${cVal}%`;
     document.getElementById('drvCautionBar').style.width = `${cVal}%`;
     document.getElementById('drvPlastVal').textContent = `${pVal}%`;
     document.getElementById('drvPlastBar').style.width = `${pVal}%`;
+    const elExhVal = document.getElementById('drvExhaustVal');
+    const elExhBar = document.getElementById('drvExhaustBar');
+    if (elExhVal) elExhVal.textContent = `${exhPct}%`;
+    if (elExhBar) elExhBar.style.width = `${exhPct}%`;
 
     elChronLog.innerHTML = chron.slice(0, 8).map(c =>
       `<div class="chron-item"><div class="chron-top"><span style="color:var(--solar);">${UI_escapeHtml(c.delta)}</span><span class="num" style="color:var(--mist-quiet);">W${c.w} · ${fmtClock(c.t)}</span></div><span class="chron-reason">${UI_escapeHtml(c.reason)}</span></div>`
@@ -2359,8 +2373,8 @@ export function bootNMB() {
     pop.appendChild(tailEl);
     btn.appendChild(pop);
 
-    // Maintain deterministic order: minerals in catalog order, then energy, then memory
-    const keyOrder = [...GAME.resources.map(r => r.id), 'energy', 'memory'];
+    // Maintain deterministic order: minerals in catalog order, then energy, exhaustion, then memory
+    const keyOrder = [...GAME.resources.map(r => r.id), 'energy', 'exhaustion', 'memory'];
     const myIdx = keyOrder.indexOf(key);
     let insertBeforeBtn = null;
     if (myIdx >= 0) {
@@ -2414,6 +2428,28 @@ export function bootNMB() {
     eRec.rateEl.textContent = `${eSign}${engine.energyNet.toFixed(1)}/s`;
     eRec.tailEl.textContent = ` · ${Math.round(engine.energy)} / ${Math.round(engine.energyCap)} · click to locate vent`;
 
+    const exhVal = engine.exhaustion || 0;
+    const supVal = engine.m2 ? (engine.m2.supplyFactor ?? 1) : 1;
+    const showExh = exhVal >= 0.05 || supVal < 0.95;
+    const existingExh = resBtnMap.get('exhaustion');
+    if (showExh) {
+      const xRec = ensureResButton('exhaustion', '', 'Hivemind Exhaustion');
+      xRec.btn.hidden = false;
+      const xPct = Math.round(exhVal * 100);
+      const sPct = Math.round(supVal * 100);
+      const lbl = `Exh ${xPct}%`;
+      if (xRec.valEl.textContent !== lbl) {
+        xRec.valEl.textContent = lbl;
+        xRec.btn.setAttribute('aria-label', `Exhaustion ${xPct} percent, Supply ${sPct} percent`);
+      }
+      xRec.valEl.style.color = xPct >= 40 ? 'var(--rose)' : 'var(--solar)';
+      xRec.rateEl.className = `num ${xPct >= 40 ? 'rate-neg' : 'rate-pos'}`;
+      xRec.rateEl.textContent = `Supply ${sPct}%`;
+      xRec.tailEl.textContent = ' · click to open Chronicle';
+    } else if (existingExh) {
+      existingExh.btn.hidden = true;
+    }
+
     const memFull = Boolean(engine.bottlenecks.memoryFull);
     const existingMem = resBtnMap.get('memory');
     if (memFull) {
@@ -2433,7 +2469,7 @@ export function bootNMB() {
     unlockAudio();
     audio.playUiClick?.();
     const kind = btn.getAttribute('data-res-jump');
-    if (kind === 'memory') {
+    if (kind === 'memory' || kind === 'exhaustion') {
       openChronicle({ type: 'player' });
     } else if (kind === 'energy' && engine.vents.length > 0) {
       const v = engine.vents.find(vt => engine.isRevealed(vt.x, vt.y)) || engine.vents[0];

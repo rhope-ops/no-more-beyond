@@ -120,7 +120,69 @@ export const economyMethods = {
     if (this.activeGambits.overclock_rep > 0) fid += GAME.gambits[0].fidelityDelta;
     if (this.weather.solarStormTimer > 0) fid -= 0.14;
     if (this.integrationShock > 0) fid -= 0.12;
+    const exhPen = GAME.antiSnowball?.exhaustion?.fidelityPenalty ?? 0.20;
+    const winX = this.m2 ? (this.m2.windowExhaustion || 0) : 0;
+    if (winX > 0) fid -= exhPen * Math.pow(winX, 1.5);
     return Math.max(0.03, Math.min(0.95, fid));
+  },
+
+  getSafeMilitaryShare(level = 1) {
+    const ex = GAME.antiSnowball?.exhaustion;
+    const base = ex ? ex.safeBase : 0.20;
+    const perL = ex ? ex.safePerLevel : 0.04;
+    const minS = ex ? ex.safeMin : 0.24;
+    const maxS = ex ? ex.safeMax : 0.68;
+    return Math.max(minS, Math.min(maxS, base + perL * Math.max(1, level || 1)));
+  },
+
+  _emitExhaustionPulse(factionId, kind) {
+    const text = kind === 'overextended' ? '- Overextended' : '+ Recovered';
+    const color = kind === 'overextended' ? '#fb7185' : '#58b8a8';
+    if (factionId === 0) {
+      const core = this.bivouacs && this.bivouacs[0];
+      if (core && this.fxFloaters) {
+        if (this.fxFloaters.length > 24) this.fxFloaters.shift();
+        this.fxFloaters.push({ x: core.x, y: core.y, text, color, ttl: 2.6, maxTtl: 2.6, liveOnly: false });
+      }
+      return;
+    }
+    const rv = factionId > 0 && this.rivals ? this.rivals[factionId - 1] : null;
+    if (!rv) return;
+    rv.lastExhaustPulse = text;
+    if (this.isLiveVisible(rv.x, rv.y)) {
+      if (this.fxFloaters) {
+        if (this.fxFloaters.length > 24) this.fxFloaters.shift();
+        this.fxFloaters.push({ x: rv.x, y: rv.y, text, color, ttl: 2.6, maxTtl: 2.6, liveOnly: true });
+      }
+      if (rv.lastSeen) rv.lastSeen.lastExhaustPulse = text;
+    }
+  },
+
+  transmuteCommonToUncommon(factionId = 0, units = 1) {
+    const cost = GAME.antiSnowball?.transmuteCommonCost ?? 10;
+    const cap = GAME.antiSnowball?.transmuteCapPerWindow ?? 6;
+    let done = 0;
+    const want = Math.max(0, Math.floor(units || 0));
+    if (factionId === 0) {
+      while (done < want && (this.m2.transmutedThisWindow || 0) < cap && (this.resources.common || 0) >= cost) {
+        this.resources.common -= cost;
+        this.resources.uncommon = (this.resources.uncommon || 0) + 1;
+        this.discoveredResources.uncommon = true;
+        this.m2.transmutedThisWindow = (this.m2.transmutedThisWindow || 0) + 1;
+        done++;
+      }
+      return done;
+    }
+    const rv = factionId > 0 && this.rivals ? this.rivals[factionId - 1] : null;
+    if (!rv || !rv.alive) return 0;
+    if (!rv.res) rv.res = { common: rv.mass || 0, uncommon: 0, rare: 0, exotic: 0, nevenite: 0 };
+    while (done < want && (rv.transmutedThisWindow || 0) < cap && (rv.res.common || 0) >= cost) {
+      rv.res.common -= cost;
+      rv.res.uncommon = (rv.res.uncommon || 0) + 1;
+      rv.transmutedThisWindow = (rv.transmutedThisWindow || 0) + 1;
+      done++;
+    }
+    return done;
   },
 
   computeOverCapGambleChance(cost, freeCap, bpTier = 3, bpCat = 0) {
@@ -362,6 +424,50 @@ export const economyMethods = {
       const decayRate = Math.max(0.10, GAME.memory.volatileDecayPerWindow * this.config.decayRate * (1 - this.decayCut));
       for (const bp of this.volatileBuffer) bp.decay -= decayRate;
       this.volatileBuffer = this.volatileBuffer.filter(bp => bp.decay > 0.05);
+
+      // Safety Valve 4 (R17): 1d Near-Orbit >= 1 Nevenite/window floor
+      if (this.nearOrbitUnlocked && (this.m2.nearOrbitNeveniteThisWindow || 0) < 1.0) {
+        const floorGrant = 1.0 - (this.m2.nearOrbitNeveniteThisWindow || 0);
+        this.resources.nevenite = (this.resources.nevenite || 0) + floorGrant;
+        this.discoveredResources.nevenite = true;
+        this.m2.nearOrbitNeveniteThisWindow = 1.0;
+      }
+
+      // Equal-Parity Convex Exhaustion End-of-Window Settlement (R31, E13)
+      const exCfg = GAME.antiSnowball.exhaustion;
+      const settleExhaustion = (curX, curStreak, directive, overshootIntegral, elapsed, facId) => {
+        const prevX = curX || 0;
+        let streak = directive === 'aggression' ? (curStreak || 0) + 1 : 0;
+        const meanO = elapsed > 0.1 ? (overshootIntegral / elapsed) : 0;
+        const streakMult = Math.min(exCfg.streakMax, 1 + exCfg.streakStep * Math.max(0, streak - 1));
+        const deltaX = exCfg.gainCoeff * meanO * streakMult;
+        let nextX = prevX;
+        if (deltaX > 0) nextX = Math.min(1.0, nextX + deltaX);
+        if (directive !== 'aggression') {
+          nextX = Math.max(0, exCfg.nonAggroDecayMult * nextX - exCfg.nonAggroDecayFlat);
+        } else if (meanO <= 1e-6) {
+          nextX = Math.max(0, exCfg.safeAggroDecayMult * nextX);
+        }
+        if (nextX - prevX >= 0.04) this._emitExhaustionPulse(facId, 'overextended');
+        else if (prevX - nextX >= 0.03) this._emitExhaustionPulse(facId, 'recovered');
+        return { x: nextX, streak };
+      };
+      const pRes = settleExhaustion(
+        this.exhaustion, this.aggressionStreak, this.windowDirective,
+        this.m2.overshootIntegral || 0, this.m2.windowElapsed || 0, 0
+      );
+      this.exhaustion = pRes.x;
+      this.aggressionStreak = pRes.streak;
+      for (let r = 0; r < this.rivals.length; r++) {
+        const rv = this.rivals[r];
+        if (!rv.alive) continue;
+        const rRes = settleExhaustion(
+          rv.exhaustion || 0, rv.aggressionStreak || 0, rv.directive,
+          rv.overshootIntegral || 0, rv.windowElapsed || 0, rv.id
+        );
+        rv.exhaustion = rRes.x;
+        rv.aggressionStreak = rRes.streak;
+      }
     }
 
     // Compute dominant observed function/category for causal telemetry & pool weighting
@@ -545,7 +651,15 @@ export const economyMethods = {
     if (e.haulMult) rm.haulMult += e.haulMult * scale;
     if (e.haulCapFlat) this.mods.haulCapFlat += e.haulCapFlat * scale;
     if (e.xpRelayMult) this.mods.xpRelayMult += e.xpRelayMult * scale;
-    if (e.capacityFlat) this.capacityCards += Math.round(e.capacityFlat * scale);
+    if (e.capacityFlat) {
+      this.capacityCards += Math.round(e.capacityFlat * scale);
+      if (e.capacityFlat > 0) {
+        const prevX = this.exhaustion || 0;
+        const capRec = GAME.antiSnowball?.exhaustion?.capacityCardRecovery ?? 0.03;
+        this.exhaustion = Math.max(0, prevX - capRec);
+        if (prevX - this.exhaustion >= 0.02) this._emitExhaustionPulse(0, 'recovered');
+      }
+    }
     if (e.decayCut) this.decayCut = Math.max(-0.3, Math.min(0.65, this.decayCut + e.decayCut * scale));
     if (e.fidelityFlat) rm.fidelityFlat += e.fidelityFlat * scale;
     if (e.repMult) rm.repMult += e.repMult * scale;
@@ -590,11 +704,15 @@ export const economyMethods = {
     if (e.blackBoxLifeMult) this.mods.blackBoxLifeMult = Math.min(4.0, (this.mods.blackBoxLifeMult || 1.0) * (1 + (e.blackBoxLifeMult - 1) * scale));
     if (e.addBivouac) {
       const cnt = Math.max(1, Math.round(e.addBivouac * scale));
+      const relRec = GAME.antiSnowball?.exhaustion?.relayRecovery ?? 0.04;
       for (let k = 0; k < cnt; k++) {
         const pos = this._findNearbyDryLand(coreX, coreY, 0.08, 0.16, 0.02, 0.44);
         this.bivouacs.push({ x: pos.x, y: pos.y, hp: 100, kind: 'relay' });
         this.revealFog(pos.x, pos.y, 0.044);
         this._emitAudio('build_relay', pos.x, pos.y, 1.0, this.bivouacs.length, 0.25);
+        const prevX = this.exhaustion || 0;
+        this.exhaustion = Math.max(0, prevX - relRec);
+        if (prevX - this.exhaustion >= 0.02) this._emitExhaustionPulse(0, 'recovered');
       }
     }
     if (e.addCaches) {
@@ -835,6 +953,13 @@ export const economyMethods = {
     this.directivePrompt = true;
     this.failureSchemaXpThisWindow = 0;
     this.m2.swapsUsedThisIntrospection = 0;
+    this.m2.windowExhaustion = this.exhaustion || 0;
+    this.m2.transmutedThisWindow = 0;
+    this.m2.coreHpLossThisWindow = 0;
+    this.m2.nearOrbitNeveniteThisWindow = 0;
+    this.m2.overshootIntegral = 0;
+    this.m2.windowElapsed = 0;
+    this.m2.playerPeakProbes = Math.max(1, this.playerProbeCount || 1);
     this._internal.windowXpStart = this.schemaXp + this.appliedXp;
     this.observedFunctions.fill(0);
     this.observedCategories.fill(0);
@@ -861,6 +986,13 @@ export const economyMethods = {
           haulCapFlat: 0, haulMult: 1.0, lifespanMult: 1.0, chokeBonus: 0
         };
       }
+      r.windowExhaustion = r.exhaustion || 0;
+      r.transmutedThisWindow = 0;
+      r.coreHpLossThisWindow = 0;
+      r.overshootIntegral = 0;
+      r.windowElapsed = 0;
+      r.peakProbesThisWindow = Math.max(1, (r.id < 32 ? this._factionCounts[r.id] : 1) || 1);
+      r.level = Math.max(r.level || 1, Math.min(12, Math.round(1 + 0.9 * (this.windowNum - 1))));
       const persPref = (r.personality === 'territorial' || r.personality === 'hegemon' || r.personality === 'paranoid') ? 'aggression'
         : (r.personality === 'voracious' || r.personality === 'desperate') ? 'collection'
         : (r.personality === 'architect' || r.personality === 'ascetic') ? 'consolidation'
@@ -939,20 +1071,39 @@ export const economyMethods = {
         this.fxRipples.push({ x: homeX, y: homeY, r: 0.002, maxR: 0.026, color: '#7dd3fc', ttl: 1.4, maxTtl: 1.4 });
       }
       if (this.cargoType[i] === CARGO_SALVAGE) {
-        const salvageMult = (dir.salvageMult + this.mods.salvageBonus) * this.mods.haulMult * (sp.nomadic ? 1.25 : 1.0);
-        const uncGain = this.cargo[i] * 0.65 * salvageMult;
-        const rarGain = this.cargo[i] * 0.35 * salvageMult;
-        this.resources.uncommon += uncGain;
-        this.resources.rare += rarGain;
-        this.discoveredResources.uncommon = true;
-        this.discoveredResources.rare = true;
+        const meta = this.m2.cargoMeta ? this.m2.cargoMeta[i] : 0;
+        if (this.m2.cargoMeta) this.m2.cargoMeta[i] = 0;
+        const wTier = Math.max(1, Math.min(5, (meta >> 3) || 1));
+        const wCat = meta & 7;
+        const repCost = this._getRepCost(wTier, wCat, wCat === CAT_DIRECTOR);
         this.schemaXp += this.cargo[i] * 0.45 * dir.schemaMult * this.mods.xpGainMult * (sp.parasite ? 1.35 : 1.0);
         if (this.mods.wreckSpawnsSoldier) {
-          const sIdx = this.spawnProbe(homeX + 0.004, homeY + 0.002, CAT_SOLDIER, 2, 0, OUT_NORMAL);
-          if (sIdx >= 0) this._pickNeedTarget(sIdx, 0, CAT_SOLDIER, homeX, homeY);
+          // R30: Husk Reclamation consumes wreck alloy value; every 6 wrecks births 1 MK-I Soldier
+          const needWrecks = GAME.antiSnowball?.huskReclaimWrecksPerSoldier ?? 6;
+          this.m2.huskReclaimCount = (this.m2.huskReclaimCount || 0) + 1;
+          if (this.m2.huskReclaimCount >= needWrecks) {
+            this.m2.huskReclaimCount = 0;
+            const sIdx = this.spawnProbe(homeX + 0.004, homeY + 0.002, CAT_SOLDIER, 1, 0, OUT_NORMAL);
+            if (sIdx >= 0) this._pickNeedTarget(sIdx, 0, CAT_SOLDIER, homeX, homeY);
+            this.logEvent('HUSK RECLAMATION · 6 WRECKS CONSUMED -> MK-I SOLDIER BIRTHED');
+          }
+        } else {
+          // R30: Salvage anti-loop clamp (25% base * (1 + bonuses), hard-clamped <= 60% per resource tier)
+          const baseFrac = GAME.antiSnowball?.salvageBaseFraction ?? 0.25;
+          const hardClamp = GAME.antiSnowball?.salvageHardClamp ?? 0.60;
+          const bonusMult = Math.max(0, 1 + ((dir.salvageMult || 1) - 1) + (this.mods.salvageBonus || 0) + (sp.nomadic ? 0.25 : 0));
+          const keys = ['common', 'uncommon', 'rare', 'exotic', 'nevenite'];
+          for (let rk = 0; rk < keys.length; rk++) {
+            const k = keys[rk];
+            const c = repCost[k] || 0;
+            if (c <= 0) continue;
+            const gain = Math.min(c * hardClamp, c * baseFrac * bonusMult);
+            this.resources[k] = (this.resources[k] || 0) + gain;
+            this.discoveredResources[k] = true;
+          }
+          this.logEvent(`ENEMY WRECK RECYCLED (MK-${wTier} · CLAMPED <=60%)`);
         }
         this._emitAudio('salvage', homeX, homeY, 0.85, 0, 0.20);
-        this.logEvent(`ENEMY WRECK RECYCLED · +${Math.round(uncGain)} UNC +${Math.round(rarGain)} RAR`);
       } else if (this.cargoType[i] === CARGO_ENERGY) {
         const eMult = dir.id === 'consolidation' ? 1.30 : 1.0;
         const eGain = this.cargo[i] * 2.6 * this.mods.haulMult * eMult;
@@ -985,6 +1136,10 @@ export const economyMethods = {
     } else if (fac > 0 && fac < 255 && rv && rv.alive) {
       const rvGain = this.cargo[i] * (rv.mods?.haulMult || 1.0) * (rvSp?.harvestMult || 1.0) * (rvDir?.id === 'collection' ? 1.15 : 1.0);
       rv.mass = (rv.mass || 0) + rvGain;
+      if (!rv.res) rv.res = { common: 0, uncommon: 0, rare: 0, exotic: 0, nevenite: 0 };
+      const rvTierIdx = Math.min(4, Math.max(0, this.cargoType[i] < 5 ? this.cargoType[i] : 0));
+      const rvResId = GAME.resources[rvTierIdx].id;
+      rv.res[rvResId] = (rv.res[rvResId] || 0) + rvGain;
       if (homeCache) homeCache.stored = Math.min(homeCache.cap || 120, (homeCache.stored || 0) + rvGain);
     }
     this.cargo[i] = 0;
@@ -1014,6 +1169,10 @@ export const economyMethods = {
         this.bivouacs.push({ x: pxI, y: pyI, hp: 100, kind: 'relay' });
         this.revealFog(pxI, pyI, 0.044);
         this._buildStructCd = 9.0;
+        const prevX = this.exhaustion || 0;
+        const relRec = GAME.antiSnowball?.exhaustion?.relayRecovery ?? 0.04;
+        this.exhaustion = Math.max(0, prevX - relRec);
+        if (prevX - this.exhaustion >= 0.02) this._emitExhaustionPulse(0, 'recovered');
         this._pushFloater(pxI, pyI, '+ Forward Relay', '#38d9c0');
         this._emitAudio('build_relay', pxI, pyI, 1.0, this.bivouacs.length, 0.25);
         this.logEvent('Forward Relay Pylon constructed in outer sector', pxI, pyI);
@@ -1057,6 +1216,10 @@ export const economyMethods = {
       rv.mass -= 28;
       rv.relays.push({ x: pxI, y: pyI });
       rv.buildStructCd = 9.0;
+      const prevRX = rv.exhaustion || 0;
+      const relRec = GAME.antiSnowball?.exhaustion?.relayRecovery ?? 0.04;
+      rv.exhaustion = Math.max(0, prevRX - relRec);
+      if (prevRX - rv.exhaustion >= 0.02) this._emitExhaustionPulse(rv.id, 'recovered');
       if (this.isLiveVisible(pxI, pyI)) {
         this._pushFloater(pxI, pyI, '+ Rival Relay', rvSp?.rivalColor || '#d96b6b');
       }
@@ -1075,27 +1238,82 @@ export const economyMethods = {
     }
   },
 
-  _canAffordRepTier(tIdx, isDirector = false) {
-    const table = GAME.repCostByTier;
-    const cost = table[Math.min(4, Math.max(0, isDirector ? Math.max(tIdx, 4) : tIdx))];
-    if (!cost) return false;
-    if (cost.common && this.resources.common < cost.common) return false;
-    if (cost.uncommon && this.resources.uncommon < cost.uncommon) return false;
-    if (cost.rare && this.resources.rare < cost.rare) return false;
-    if (cost.exotic && this.resources.exotic < cost.exotic) return false;
-    if (cost.nevenite && this.resources.nevenite < cost.nevenite) return false;
+  _getRepCost(tier, catIdx, isDirector = false) {
+    const tIdx = Math.min(4, Math.max(0, isDirector ? Math.max((tier || 1) - 1, 4) : (tier || 1) - 1));
+    const base = GAME.repCostByTier[tIdx] || {};
+    const out = {
+      common: base.common || 0,
+      uncommon: base.uncommon || 0,
+      rare: base.rare || 0,
+      exotic: base.exotic || 0,
+      nevenite: base.nevenite || 0
+    };
+    if (catIdx === CAT_SOLDIER && GAME.soldierRepCostExtra) {
+      const extra = GAME.soldierRepCostExtra[Math.min(4, Math.max(0, (tier || 1) - 1))];
+      if (extra) {
+        if (extra.common) out.common += extra.common;
+        if (extra.uncommon) out.uncommon += extra.uncommon;
+        if (extra.rare) out.rare += extra.rare;
+        if (extra.exotic) out.exotic += extra.exotic;
+        if (extra.nevenite) out.nevenite += extra.nevenite;
+      }
+    }
+    return out;
+  },
+
+  _canAffordSoldierExtra(tIdx, resObj) {
+    if (!resObj || !GAME.soldierRepCostExtra) return true;
+    const extra = GAME.soldierRepCostExtra[Math.min(4, Math.max(0, tIdx))];
+    if (!extra) return true;
+    if (extra.common && (resObj.common || 0) < extra.common) return false;
+    if (extra.uncommon && (resObj.uncommon || 0) < extra.uncommon) return false;
+    if (extra.rare && (resObj.rare || 0) < extra.rare) return false;
+    if (extra.exotic && (resObj.exotic || 0) < extra.exotic) return false;
+    if (extra.nevenite && (resObj.nevenite || 0) < extra.nevenite) return false;
     return true;
   },
 
-  _spendRepTier(tIdx, isDirector = false) {
+  _spendSoldierExtra(tIdx, resObj) {
+    if (!resObj || !GAME.soldierRepCostExtra) return;
+    const extra = GAME.soldierRepCostExtra[Math.min(4, Math.max(0, tIdx))];
+    if (!extra) return;
+    if (extra.common) resObj.common = Math.max(0, (resObj.common || 0) - extra.common);
+    if (extra.uncommon) resObj.uncommon = Math.max(0, (resObj.uncommon || 0) - extra.uncommon);
+    if (extra.rare) resObj.rare = Math.max(0, (resObj.rare || 0) - extra.rare);
+    if (extra.exotic) resObj.exotic = Math.max(0, (resObj.exotic || 0) - extra.exotic);
+    if (extra.nevenite) resObj.nevenite = Math.max(0, (resObj.nevenite || 0) - extra.nevenite);
+  },
+
+  _canAffordRepTier(tIdx, isDirector = false, isSoldier = false) {
     const table = GAME.repCostByTier;
-    const cost = table[Math.min(4, Math.max(0, isDirector ? Math.max(tIdx, 4) : tIdx))];
+    const effIdx = Math.min(4, Math.max(0, isDirector ? Math.max(tIdx, 4) : tIdx));
+    const cost = table[effIdx];
+    if (!cost) return false;
+    const extra = isSoldier && GAME.soldierRepCostExtra ? GAME.soldierRepCostExtra[Math.min(4, Math.max(0, tIdx))] : null;
+    const needC = (cost.common || 0) + (extra?.common || 0);
+    const needU = (cost.uncommon || 0) + (extra?.uncommon || 0);
+    const needR = (cost.rare || 0) + (extra?.rare || 0);
+    const needE = (cost.exotic || 0) + (extra?.exotic || 0);
+    const needN = (cost.nevenite || 0) + (extra?.nevenite || 0);
+    if (needC && this.resources.common < needC) return false;
+    if (needU && this.resources.uncommon < needU) return false;
+    if (needR && this.resources.rare < needR) return false;
+    if (needE && this.resources.exotic < needE) return false;
+    if (needN && this.resources.nevenite < needN) return false;
+    return true;
+  },
+
+  _spendRepTier(tIdx, isDirector = false, isSoldier = false) {
+    const table = GAME.repCostByTier;
+    const effIdx = Math.min(4, Math.max(0, isDirector ? Math.max(tIdx, 4) : tIdx));
+    const cost = table[effIdx];
     if (!cost) return;
     if (cost.common) this.resources.common -= cost.common;
     if (cost.uncommon) this.resources.uncommon -= cost.uncommon;
     if (cost.rare) this.resources.rare -= cost.rare;
     if (cost.exotic) this.resources.exotic -= cost.exotic;
     if (cost.nevenite) this.resources.nevenite -= cost.nevenite;
+    if (isSoldier) this._spendSoldierExtra(tIdx, this.resources);
   },
 
   _canAffordRepTierScaled(tIdx, mult = 1.0, isDirector = false) {

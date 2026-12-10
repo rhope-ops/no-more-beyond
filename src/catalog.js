@@ -101,6 +101,55 @@ export const GAME = Object.freeze({
     { common: 14.0, exotic: 1.4, nevenite: 0.5 }
   ],
 
+  // Equal-Parity Tiered Soldier Replication Alloy Sinks (R30: Player + Rivals)
+  soldierRepCostExtra: [
+    { uncommon: 0.8 }, // MK-I
+    { uncommon: 1.0 }, // MK-II
+    { rare: 1.2 },     // MK-III
+    { rare: 1.2 },     // MK-IV
+    { rare: 1.2 }      // MK-V
+  ],
+
+  // Equal-Parity Anti-Snowball, Supply, Salvage Clamp & Convex Exhaustion Constants (R6, R17, R30-R32, E13)
+  antiSnowball: {
+    offCasteCombatCap: 0.30,
+    homeDefenseMult: 1.5,
+    earlyCoreLossCapPct: 0.25,
+    transmuteCommonCost: 10,
+    transmuteCapPerWindow: 6,
+    deployedUpkeepMult: 2.2,
+    coreCoverRadius: 0.085,
+    relayCoverRadius: 0.065,
+    salvageBaseFraction: 0.25,
+    salvageHardClamp: 0.60,
+    huskReclaimWrecksPerSoldier: 6,
+    chokeAdvantageCap: 4.0,
+    exhaustion: {
+      safeBase: 0.20,
+      safePerLevel: 0.04,
+      safeMin: 0.24,
+      safeMax: 0.68,
+      gainCoeff: 1.75,
+      streakMax: 1.75,
+      streakStep: 0.25,
+      assimilateLoad: 0.12,
+      dismantleLoad: 0.06,
+      nonAggroDecayMult: 0.50,
+      nonAggroDecayFlat: 0.05,
+      safeAggroDecayMult: 0.85,
+      relayRecovery: 0.04,
+      capacityCardRecovery: 0.03,
+      liveCombatPenalty: 0.25,
+      energyPenalty: 0.35,
+      fidelityPenalty: 0.20,
+      driftPenalty: 0.15,
+      adaptThresholdX: 0.40,
+      adaptPowerRatio: 1.50,
+      coreRaidThresholdX: 0.80,
+      maxOpportunistRaiders: 2
+    }
+  },
+
   // Adaptive Solar-Terminator Window Pacing
   pacing: {
     introDuration: 5.5,
@@ -280,15 +329,15 @@ export const GAME = Object.freeze({
 
   // Dynamic Hivemind Temperaments
   personalities: {
-    curious:     { id: 'curious',     label: 'Curious',     soldierShare: 0.22, explorerShare: 0.34, repMult: 1.00, combatMult: 0.95, pushRange: 0.42 },
-    territorial: { id: 'territorial', label: 'Territorial', soldierShare: 0.44, explorerShare: 0.14, repMult: 0.95, combatMult: 1.18, pushRange: 0.30 },
-    voracious:   { id: 'voracious',   label: 'Hungry',      soldierShare: 0.28, explorerShare: 0.24, repMult: 1.22, combatMult: 1.00, pushRange: 0.48 },
-    ascetic:     { id: 'ascetic',     label: 'Ascetic',     soldierShare: 0.30, explorerShare: 0.18, repMult: 0.88, combatMult: 1.10, pushRange: 0.28 },
-    erratic:     { id: 'erratic',     label: 'Erratic',     soldierShare: 0.36, explorerShare: 0.26, repMult: 1.08, combatMult: 1.05, pushRange: 0.44 },
-    paranoid:    { id: 'paranoid',    label: 'Guarded',     soldierShare: 0.62, explorerShare: 0.08, repMult: 1.05, combatMult: 1.28, pushRange: 0.24 },
-    hegemon:     { id: 'hegemon',     label: 'Hegemon',     soldierShare: 0.52, explorerShare: 0.22, repMult: 1.25, combatMult: 1.32, pushRange: 0.65 },
-    desperate:   { id: 'desperate',   label: 'Desperate',   soldierShare: 0.48, explorerShare: 0.28, repMult: 1.35, combatMult: 1.12, pushRange: 0.58 },
-    architect:   { id: 'architect',   label: 'Methodical',  soldierShare: 0.32, explorerShare: 0.20, repMult: 0.92, combatMult: 1.22, pushRange: 0.36 }
+    curious:     { id: 'curious',     label: 'Curious',     soldierShare: 0.22, soldierShareMult: 0.60, explorerShare: 0.34, repMult: 1.00, combatMult: 0.95, pushRange: 0.42 },
+    territorial: { id: 'territorial', label: 'Territorial', soldierShare: 0.44, soldierShareMult: 1.00, explorerShare: 0.14, repMult: 0.95, combatMult: 1.18, pushRange: 0.30 },
+    voracious:   { id: 'voracious',   label: 'Hungry',      soldierShare: 0.28, soldierShareMult: 0.80, explorerShare: 0.24, repMult: 1.22, combatMult: 1.00, pushRange: 0.48 },
+    ascetic:     { id: 'ascetic',     label: 'Ascetic',     soldierShare: 0.30, soldierShareMult: 0.70, explorerShare: 0.18, repMult: 0.88, combatMult: 1.10, pushRange: 0.28 },
+    erratic:     { id: 'erratic',     label: 'Erratic',     soldierShare: 0.36, soldierShareMult: 0.90, explorerShare: 0.26, repMult: 1.08, combatMult: 1.05, pushRange: 0.44 },
+    paranoid:    { id: 'paranoid',    label: 'Guarded',     soldierShare: 0.62, soldierShareMult: 1.15, explorerShare: 0.08, repMult: 1.05, combatMult: 1.28, pushRange: 0.24 },
+    hegemon:     { id: 'hegemon',     label: 'Hegemon',     soldierShare: 0.52, soldierShareMult: 1.25, explorerShare: 0.22, repMult: 1.25, combatMult: 1.32, pushRange: 0.65 },
+    desperate:   { id: 'desperate',   label: 'Desperate',   soldierShare: 0.48, soldierShareMult: 1.10, explorerShare: 0.28, repMult: 1.35, combatMult: 1.12, pushRange: 0.58 },
+    architect:   { id: 'architect',   label: 'Methodical',  soldierShare: 0.32, soldierShareMult: 0.75, explorerShare: 0.20, repMult: 0.92, combatMult: 1.22, pushRange: 0.36 }
   },
 
   rivalArchetypes: [
@@ -330,7 +379,7 @@ export const GAME = Object.freeze({
     // Mid Era — 6 Unique (maxRank: 1)
     { id: 'acc_twin_bud',       pool: 'accumulation', era: 'mid',   maxRank: 1, unique: true,  rarity: 'Rare',        tag: 'Replication',   cat: 'collector', title: 'Twin Budding',            desc: 'Every 3rd completed non-failure replication births a twin probe at 1.6× total mass.',                      tradeoff: '−8% base replication speed.',               effect: { twinBud: true, repMult: -0.08 } },
     { id: 'acc_choke_wall',     pool: 'accumulation', era: 'mid',   maxRank: 1, unique: true,  rarity: 'Specialized', tag: 'Aggression',    cat: 'soldier',   title: 'Pass Bulwark',            desc: 'Soldiers fighting inside mountain passes and coastal choke points deal +40% damage and take −35% damage.', tradeoff: '',                                          effect: { chokeBonus: 0.40, combatMult: 0.14 } },
-    { id: 'acc_cannibal',       pool: 'accumulation', era: 'mid',   maxRank: 1, unique: true,  rarity: 'Specialized', tag: 'Salvage',       cat: 'soldier',   title: 'Husk Reclamation',        desc: 'Recycling fallen enemy wrecks returns +50% alloys and births a Soldier at the dropoff.',                   tradeoff: '−10% haul speed while carrying salvage.',   effect: { salvageBonus: 0.50, wreckSpawnsSoldier: true, salvageHaulSlow: 0.10 } },
+    { id: 'acc_cannibal',       pool: 'accumulation', era: 'mid',   maxRank: 1, unique: true,  rarity: 'Specialized', tag: 'Salvage',       cat: 'soldier',   title: 'Husk Reclamation',        desc: 'Every 6 salvaged enemy wrecks are consumed to birth a MK-I Soldier at the dropoff.',                         tradeoff: '−10% haul speed while carrying salvage.',   effect: { wreckSpawnsSoldier: true, salvageHaulSlow: 0.10 } },
     { id: 'acc_thermal_ball',   pool: 'accumulation', era: 'mid',   maxRank: 1, unique: true,  rarity: 'Rare',        tag: 'Aggression',    cat: 'soldier',   title: 'Thermal Sink Ball',       desc: 'Swarming Aberrations and high-tier enemy units triggers collective thermal-ball bonus (+60% vs elites).',  tradeoff: '',                                          effect: { thermalBall: true, combatMult: 0.20 } },
     { id: 'acc_sky_doctrine',   pool: 'accumulation', era: 'mid',   maxRank: 1, unique: true,  rarity: 'Specialized', tag: 'Expansion',     cat: 'explorer',  title: 'High-Altitude Wing',      desc: 'Doubles Sky-Scout emergence rate and extends aerial sensor reach by +22%.',                                tradeoff: '',                                          effect: { skyScoutBoost: true, sensorBonus: 0.22 } },
     { id: 'acc_quarantine',     pool: 'accumulation', era: 'mid',   maxRank: 1, unique: true,  rarity: 'Specialized', tag: 'Consolidation', cat: 'logistic',  title: 'Quarantine Smelter',      desc: 'Field Caches passively refine hauled mass into +18% bonus Uncommon and Rare alloys.',                      tradeoff: '',                                          effect: { quarantineSmelt: true, haulMult: 0.18 } },

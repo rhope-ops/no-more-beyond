@@ -256,7 +256,8 @@ export const probesMethods = {
         x: this.px[idx],
         y: this.py[idx],
         alloy: 4 + this.tier[idx] * 2.5,
-        tier: this.tier[idx]
+        tier: this.tier[idx],
+        cat: this.cat[idx]
       });
     }
     if (f === 0) {
@@ -483,9 +484,15 @@ export const probesMethods = {
     const alive = this.alive, px = this.px, py = this.py, faction = this.faction;
     const catArr = this.cat, isRepArr = this.isReplete, tVent = this.targetVent, tNode = this.targetNode;
     const actArr = this.action, chainPrevArr = this.chainPrev, nodesArr = this.nodes;
+    const roleArr = this.role;
     const vCountMax = this.vents.length;
     const invW = 0.5 * gW;
     const invH = gH / 1.70;
+    const m2 = this.m2;
+    m2.deployedAggroCount = 0;
+    m2.garrisonSoldierCount = 0;
+    m2.rivalDeployedAggro.fill(0);
+    m2.rivalGarrisonSoldiers.fill(0);
 
     for (let i = 0; i < hw; i++) {
       if (!alive[i]) continue;
@@ -509,6 +516,12 @@ export const probesMethods = {
         const c = catArr[i];
         catCounts[c]++;
         if (c === CAT_DIRECTOR) directorIds[dLen++] = i;
+        const isAggP = roleArr[i] === ROLE_AGGRESSION || actArr[i] === ACT_FIGHT;
+        if (isAggP || c === CAT_SOLDIER) {
+          const inCov = this._isInsideFriendlyCoverage(0, px[i], py[i]);
+          if (isAggP && !inCov) m2.deployedAggroCount++;
+          else if (c === CAT_SOLDIER && inCov) m2.garrisonSoldierCount++;
+        }
         const cp = chainPrevArr[i];
         if (cp >= 0 && cp < hw && alive[cp] && faction[cp] === 0) {
           isRatchetAnchor[i] = 1;
@@ -533,6 +546,14 @@ export const probesMethods = {
               if (dnx * dnx + dny * dny <= 0.000256) nodeHarvCounts[tn]++;
             }
           }
+        }
+      } else if (f > 0 && f < 32) {
+        const cR = catArr[i];
+        const isAggR = roleArr[i] === ROLE_AGGRESSION || actArr[i] === ACT_FIGHT;
+        if (isAggR || cR === CAT_SOLDIER) {
+          const inCovR = this._isInsideFriendlyCoverage(f, px[i], py[i]);
+          if (isAggR && !inCovR) m2.rivalDeployedAggro[f]++;
+          else if (cR === CAT_SOLDIER && inCovR) m2.rivalGarrisonSoldiers[f]++;
         }
       }
     }
@@ -584,11 +605,26 @@ export const probesMethods = {
       if (this.vents[v].activeRelay) passiveThermal += this.vents[v].output * 0.45 * this.mods.ventMult;
     }
     const infraEnergy = Math.max(0, (this.bivouacs?.length || 1) - 1) * 1.25 + (this.caches?.length || 0) * 0.15;
-    this.energyIn = 1.65 * solarMult + passiveThermal + infraEnergy;
-    this.energyOut = 0.62 + Math.sqrt(Math.max(1, this.playerProbeCount)) * 0.24 * Math.max(0.55, 1 - this.mods.energyDrainCut) + this.activeTrials.length * 0.16 + this.getEffectiveCapacity() * 0.002;
+    const exhEnPen = GAME.antiSnowball?.exhaustion?.energyPenalty ?? 0.35;
+    const upExtra = (GAME.antiSnowball?.deployedUpkeepMult ?? 2.2) - 1.0;
+    const exhaustEnergyMult = Math.max(0.65, 1 - exhEnPen * Math.pow(m2.windowExhaustion || 0, 1.5));
+    this.energyIn = (1.65 * solarMult + passiveThermal + infraEnergy) * exhaustEnergyMult;
+    const depRatio = m2.deployedAggroCount / Math.max(1, this.playerProbeCount);
+    const probeUpkeep = Math.sqrt(Math.max(1, this.playerProbeCount)) * 0.24 * (1 + upExtra * depRatio) * Math.max(0.55, 1 - this.mods.energyDrainCut);
+    this.energyOut = 0.62 + probeUpkeep + this.activeTrials.length * 0.16 + this.getEffectiveCapacity() * 0.002;
+    m2.supplyFactor = Math.max(0, Math.min(1, this.energyIn / Math.max(0.01, this.energyOut)));
     this.energyNet = this.energyIn - this.energyOut;
     this.energy = Math.max(0, Math.min(this.energyCap, this.energy + this.energyNet * dt));
     this.energyBrownout = this.energy <= 0.25;
+
+    // Deployed-Load Overshoot Integration (Player — R31, E13)
+    m2.playerPeakProbes = Math.max(m2.playerPeakProbes || 1, this.playerProbeCount);
+    const pDenom = Math.max(1, this.playerProbeCount, 0.75 * m2.playerPeakProbes);
+    const pLoad = (m2.deployedAggroCount + 0.25 * m2.garrisonSoldierCount) / pDenom;
+    const pSafe = this.getSafeMilitaryShare(this.hivemindLevel);
+    const pOver = m2.playerCoreBesieged ? 0 : Math.max(0, pLoad - pSafe);
+    m2.overshootIntegral += pOver * dt;
+    m2.windowElapsed += dt;
 
     if (this.resources.common < 10 && this.cairns && this.cairns[0] && this.cairns[0].mass >= 4) {
       const take = Math.min(6, this.cairns[0].mass);
@@ -714,6 +750,23 @@ export const probesMethods = {
         const rRelays = rv.relays;
         const rCacLen = rCaches ? rCaches.length : 0;
         const rRelLen = rRelays ? rRelays.length : 0;
+        // Equal-Parity Rival Energy, Deployed 2.2x Upkeep, Live Supply & Exhaustion Overshoot (R30, R31)
+        const rExhMul = Math.max(0.65, 1 - exhEnPen * Math.pow(rv.windowExhaustion || 0, 1.5));
+        const rPhys = Math.max(1, rv.id < 32 ? this._factionCounts[rv.id] : 1);
+        const rDep = rv.id < 32 ? m2.rivalDeployedAggro[rv.id] : 0;
+        const rGar = rv.id < 32 ? m2.rivalGarrisonSoldiers[rv.id] : 0;
+        const rDepRatio = rDep / rPhys;
+        rv.energyIn = (1.65 * solarMult + rRelLen * 1.25 + rCacLen * 0.15) * rExhMul;
+        rv.energyOut = 0.62 + Math.sqrt(rPhys) * 0.24 * (1 + upExtra * rDepRatio);
+        rv.energy = Math.max(0, Math.min(rv.energyCap || 60, (rv.energy ?? 43) + (rv.energyIn - rv.energyOut) * dt));
+        rv.supplyFactor = Math.max(0, Math.min(1, rv.energyIn / Math.max(0.01, rv.energyOut)));
+        rv.peakProbesThisWindow = Math.max(rv.peakProbesThisWindow || 1, rPhys);
+        const rDenom = Math.max(1, rPhys, 0.75 * rv.peakProbesThisWindow);
+        const rLoad = (rDep + 0.25 * rGar) / rDenom;
+        const rSafe = this.getSafeMilitaryShare(rv.level || 1);
+        const rOver = rv.coreBesieged ? 0 : Math.max(0, rLoad - rSafe);
+        rv.overshootIntegral = (rv.overshootIntegral || 0) + rOver * dt;
+        rv.windowElapsed = (rv.windowElapsed || 0) + dt;
         rv._canBuild = rv.buildStructCd <= 0 && ((rCacLen < 8 && rMass >= 8) || (rRelLen < 5 && rMass >= 28 && rv.probes >= 18 + rRelLen * 24));
         if (rCacLen > 0) {
           for (let rc = 0; rc < rCacLen; rc++) {
@@ -1719,6 +1772,18 @@ export const probesMethods = {
             dur = 2.5;
           }
         }
+        // Equal-parity Soldier Uncommon/Rare alloy sink + Core Transmutation auto-valve (R30)
+        if (pCat === CAT_SOLDIER && pOut !== OUT_ABERRATION) {
+          const sIdx = Math.max(0, Math.min(4, pTier - 1));
+          if (!this._canAffordSoldierExtra(sIdx, this.resources) && pTier <= 2) {
+            this.transmuteCommonToUncommon(0, 1);
+          }
+          if (this._canAffordSoldierExtra(sIdx, this.resources)) {
+            this._spendSoldierExtra(sIdx, this.resources);
+          } else {
+            pCat = CAT_COLLECTOR;
+          }
+        }
         this.repPendingOut[i] = pOut;
         this.repPendingCat[i] = pCat;
         this.repPendingTier[i] = pTier;
@@ -1871,11 +1936,13 @@ export const probesMethods = {
         this.repChildX[i] = rcx;
         this.repChildY[i] = rcy;
         const roll = this.rng.improv();
-        const sShare = Math.min(0.48, (rPers.soldierShare || 0.30) + (rvDir?.id === 'aggression' ? 0.10 : 0));
+        const rvSafe = this.getSafeMilitaryShare(rv.level || 1);
+        const sMult = rPers.soldierShareMult ?? 0.80;
+        const sShare = Math.min(0.48, rvSafe * sMult + (this.windowNum >= 2 && rvDir?.id === 'aggression' ? 0.06 : 0));
         const eShare = sShare + (rPers.explorerShare || 0.16) * 0.70;
         const lShare = eShare + 0.12;
         const aShare = lShare + 0.10;
-        const pCat = roll < sShare ? CAT_SOLDIER
+        let pCat = roll < sShare ? CAT_SOLDIER
           : roll < eShare ? CAT_EXPLORER
           : roll < lShare ? CAT_LOGISTIC
           : roll < aShare ? CAT_ARCHITECT
@@ -1888,6 +1955,25 @@ export const probesMethods = {
           rv.mass -= nextTierExtra;
           pTier = tier + 1;
         }
+        // Equal-parity Soldier budget & Uncommon/Rare alloy sink + Core Transmutation auto-valve (R30, R31)
+        if (pCat === CAT_SOLDIER) {
+          const rPhysNow = Math.max(1, rv.id < 32 ? this._factionCounts[rv.id] : 1);
+          const curMil = rv.id < 32 ? (this.m2.rivalDeployedAggro[rv.id] + this.m2.rivalGarrisonSoldiers[rv.id]) : 0;
+          if (sMult <= 1.0 && curMil + 1 > Math.floor(Math.max(rPhysNow, 0.75 * (rv.peakProbesThisWindow || rPhysNow)) * rvSafe * sMult)) {
+            pCat = CAT_COLLECTOR;
+          } else {
+            if (!rv.res) rv.res = { common: rv.mass || 0, uncommon: 0, rare: 0, exotic: 0, nevenite: 0 };
+            const sIdx = Math.max(0, Math.min(4, pTier - 1));
+            if (!this._canAffordSoldierExtra(sIdx, rv.res) && pTier <= 2) {
+              this.transmuteCommonToUncommon(rv.id, 1);
+            }
+            if (this._canAffordSoldierExtra(sIdx, rv.res)) {
+              this._spendSoldierExtra(sIdx, rv.res);
+            } else {
+              pCat = CAT_COLLECTOR;
+            }
+          }
+        }
         let pOut = OUT_NORMAL;
         const rAberr = (rvSp?.aberrBias || 1.0) > 1.35 ? 0.04 : 0.012;
         if (rv.probes >= 14 && this.rng.improv() < rAberr) pOut = OUT_ABERRATION;
@@ -1898,6 +1984,34 @@ export const probesMethods = {
         this.repDuration[i] = pOut === OUT_INSIGHT ? 2.0 : 2.5;
       }
     }
+  },
+
+  _isInsideFriendlyCoverage(fac, x, y) {
+    const coreR = GAME.antiSnowball?.coreCoverRadius ?? 0.085;
+    const relR = GAME.antiSnowball?.relayCoverRadius ?? 0.065;
+    const coreR2 = coreR * coreR;
+    const relR2 = relR * relR;
+    if (fac === 0) {
+      const bvs = this.bivouacs;
+      if (!bvs || bvs.length === 0) return false;
+      if (_simGeoDist2(x, y, bvs[0].x, bvs[0].y) <= coreR2) return true;
+      for (let b = 1; b < bvs.length; b++) {
+        if (_simGeoDist2(x, y, bvs[b].x, bvs[b].y) <= relR2) return true;
+      }
+      return false;
+    }
+    if (fac > 0 && fac < 255) {
+      const rv = this.rivals && this.rivals[fac - 1];
+      if (!rv || !rv.alive) return false;
+      if (_simGeoDist2(x, y, rv.x, rv.y) <= coreR2) return true;
+      const rels = rv.relays;
+      if (rels) {
+        for (let b = 0; b < rels.length; b++) {
+          if (_simGeoDist2(x, y, rels[b].x, rels[b].y) <= relR2) return true;
+        }
+      }
+    }
+    return false;
   },
 
   _handlePlayerSenescence(i, dt, cat, tier, lifeRatio, risk) {

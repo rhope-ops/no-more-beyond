@@ -3757,9 +3757,11 @@ export class NMBRenderer {
         ctx.save();
         ctx.globalAlpha = (isLive ? 0.96 : 0.62) * hudFade;
         ctx.fillStyle = rv.species?.rivalColor || '#fb7185';
+        const rvExh = isLive ? (rv.exhaustion || 0) : (ls ? (ls.exhaustion || 0) : 0);
+        const exhTag = rvExh >= 0.05 ? ` · Exh ${Math.round(rvExh * 100)}%` : '';
         const text = isLive
-          ? `${rv.name} · ${hpPct}% Core · ${Math.round(rv.probes || 0).toLocaleString()} probes`
-          : `${rv.name} · ${hpPct}% Core${ls ? ` · last seen W${ls.windowNum}` : ''}`;
+          ? `${rv.name} · ${hpPct}% Core · ${Math.round(rv.probes || 0).toLocaleString()} probes${exhTag}`
+          : `${rv.name} · ${hpPct}% Core${exhTag}${ls ? ` · last seen W${ls.windowNum}` : ''}`;
         ctx.fillText(text, rp.x, rp.y - 12);
         if (this.lensTerritory) {
           ctx.font = '500 9px ui-monospace, SFMono-Regular, Menlo, monospace';
@@ -4096,7 +4098,7 @@ export class NMBRenderer {
       ctx.textAlign = 'center';
       for (let k = 0; k < engine.fxFloaters.length; k++) {
         const fl = engine.fxFloaters[k];
-        if (!_rendIsRevealed(engine, fl.x, fl.y)) continue;
+        if (fl.liveOnly ? !_rendIsLive(engine, fl.x, fl.y) : !_rendIsRevealed(engine, fl.x, fl.y)) continue;
         const fp = this.worldToScreen(fl.x, fl.y, 0.010);
         if (!fp.visible) continue;
         const u = 1 - Math.max(0, fl.ttl / Math.max(0.01, fl.maxTtl || 1.5));
@@ -4502,7 +4504,8 @@ export class NMBRenderer {
       if (coreP.visible && Math.hypot(coreP.x - sx, coreP.y - sy) < 40) {
         const net = Number.isFinite(engine.energyNet) ? engine.energyNet : 0;
         const sign = net >= 0 ? '+' : '';
-        return `${engine.playerSpecies?.name || 'Myrmidon'} Core · Energy ${Math.round(engine.energy || 0)}/${Math.round(engine.energyCap || 100)} (${sign}${net.toFixed(1)}/s) · Click for Chronicle`;
+        const pExh = Math.round((engine.exhaustion || 0) * 100);
+        return `${engine.playerSpecies?.name || 'Myrmidon'} Core · Energy ${Math.round(engine.energy || 0)}/${Math.round(engine.energyCap || 100)} (${sign}${net.toFixed(1)}/s) · Exhaustion ${pExh}% · Click for Chronicle`;
       }
     }
 
@@ -4516,9 +4519,10 @@ export class NMBRenderer {
           const hpPct = isLive
             ? Math.max(0, Math.min(100, Math.round((rv.hp / Math.max(1, rv.maxHp || 100)) * 100)))
             : (ls ? ls.hpPct : Math.max(0, Math.min(100, Math.round((rv.hp / Math.max(1, rv.maxHp || 100)) * 100))));
+          const rvExh = Math.round((isLive ? (rv.exhaustion || 0) : (ls ? (ls.exhaustion || 0) : 0)) * 100);
           return isLive
-            ? `${rv.name} · ${hpPct}% Core · ${Math.round(rv.probes || 0).toLocaleString()} probes · Click for Chronicle`
-            : `${rv.name} · ${hpPct}% Core (${ls ? `last seen W${ls.windowNum}` : 'Last Known'}) · Click for Chronicle`;
+            ? `${rv.name} · ${hpPct}% Core · ${Math.round(rv.probes || 0).toLocaleString()} probes · Exhaustion ${rvExh}% · Click for Chronicle`
+            : `${rv.name} · ${hpPct}% Core · Exhaustion ${rvExh}% (${ls ? `last seen W${ls.windowNum}` : 'Last Known'}) · Click for Chronicle`;
         }
       }
     }

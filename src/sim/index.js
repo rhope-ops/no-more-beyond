@@ -96,7 +96,9 @@ export class NMBEngine {
     // Tick Delegation upward drift (R9, in-place zero-GC removal) & R19 Solar Storm scramble
     const pings = this.pings;
     if (pings.length > 0) {
-      const driftStep = GAME.delegation.baseDriftPerSec * (this.activeGambits.volatile_compress > 0 ? 1.5 : 1.0) * (1 - this.mods.driftCut) * dt;
+      const driftPen = GAME.antiSnowball?.exhaustion?.driftPenalty ?? 0.15;
+      const exhDriftMult = 1 + driftPen * (this.m2 ? (this.m2.windowExhaustion || 0) : 0);
+      const driftStep = GAME.delegation.baseDriftPerSec * (this.activeGambits.volatile_compress > 0 ? 1.5 : 1.0) * (1 - this.mods.driftCut) * exhDriftMult * dt;
       const stormScramble = this.weather.solarStormTimer > 0 && !this.mods.stormImmune;
       for (let k = pings.length - 1; k >= 0; k--) {
         let nd = pings[k].delegation + driftStep;
@@ -147,6 +149,8 @@ export class NMBEngine {
             personality: rv.personality,
             drives: rv.drives ? { hunger: rv.drives.hunger, caution: rv.drives.caution, plasticity: rv.drives.plasticity } : null,
             chronicle: rv.chronicle ? rv.chronicle.slice(0, 8) : [],
+            exhaustion: Math.round((rv.exhaustion || 0) * 100) / 100,
+            lastExhaustPulse: rv.lastExhaustPulse || null,
             windowNum: this.windowNum,
             t: Math.round(this.totalTime)
           };
@@ -157,6 +161,8 @@ export class NMBEngine {
           ls.relays = rv.relays ? rv.relays.length : 0;
           ls.caches = rv.caches ? rv.caches.length : 0;
           ls.personality = rv.personality;
+          ls.exhaustion = Math.round((rv.exhaustion || 0) * 100) / 100;
+          ls.lastExhaustPulse = rv.lastExhaustPulse || null;
           if (rv.drives) {
             if (!ls.drives) ls.drives = { hunger: 50, caution: 40, plasticity: 45 };
             ls.drives.hunger = rv.drives.hunger;

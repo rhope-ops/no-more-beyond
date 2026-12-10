@@ -420,7 +420,25 @@ export function initEngineState(seed = 20261209, config = {}) {
         haulMult: 0,
         sensorBonus: 0,
         xpGainMult: 0
-      }
+      },
+      // Wave A3: Supply, Safety Valves, Salvage, Convex Exhaustion & R32 scratch (0 new top-level keys)
+      supplyFactor: 1.0,
+      deployedAggroCount: 0,
+      garrisonSoldierCount: 0,
+      transmutedThisWindow: 0,
+      coreHpLossThisWindow: 0,
+      nearOrbitNeveniteThisWindow: 0,
+      huskReclaimCount: 0,
+      cargoMeta: new Uint8Array(N),
+      windowExhaustion: 0,
+      playerPeakProbes: 1,
+      overshootIntegral: 0,
+      windowElapsed: 0,
+      playerCoreBesieged: false,
+      rivalDeployedAggro: new Int32Array(32),
+      rivalGarrisonSoldiers: new Int32Array(32),
+      rivalCounterRaiders: new Int32Array(32),
+      counterAdaptTimer: 1.5
     };
 
     this.resetWorld(true);
@@ -767,6 +785,23 @@ export const stateMethods = {
     rm.haulMult = 0;
     rm.sensorBonus = 0;
     rm.xpGainMult = 0;
+    this.m2.supplyFactor = 1.0;
+    this.m2.deployedAggroCount = 0;
+    this.m2.garrisonSoldierCount = 0;
+    this.m2.transmutedThisWindow = 0;
+    this.m2.coreHpLossThisWindow = 0;
+    this.m2.nearOrbitNeveniteThisWindow = 0;
+    this.m2.huskReclaimCount = 0;
+    this.m2.cargoMeta.fill(0);
+    this.m2.windowExhaustion = 0;
+    this.m2.playerPeakProbes = 1;
+    this.m2.overshootIntegral = 0;
+    this.m2.windowElapsed = 0;
+    this.m2.playerCoreBesieged = false;
+    this.m2.rivalDeployedAggro.fill(0);
+    this.m2.rivalGarrisonSoldiers.fill(0);
+    this.m2.rivalCounterRaiders.fill(0);
+    this.m2.counterAdaptTimer = 1.5;
 
     this._generateWorld();
     this._curDir = this.getDirective();

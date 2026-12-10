@@ -41,11 +41,11 @@ const GOLDEN_SEEDS = [20261209, 424242, 991133];
 const GOLDEN_TICKS = 3000;
 const SNAPSHOT_TICKS = new Set([1000, 2000, 3000]);
 
-// Re-baselined Wave A2 Golden Hashes (10-window pacing [105..180], 96-card Era-gated catalog, soft(x,k) + R29)
+// Re-baselined Wave A3 Golden Hashes (R30/R31/R32/R6/R17/E13: Soldier scarcity, 2.2x upkeep, supply, salvage clamp, convex exhaustion, counter-adaptation)
 const FROZEN_GOLDEN_HASHES = Object.freeze({
-  20261209: '2a55d3f742ae5b744b882d97de0abf4ec52f8a627ebfa23e2ae2edde0fe7824d',
-  424242: '0903c8076f512baf962e6a2b6d243e2b942420551a6dd4465023a9c5ebba476a',
-  991133: '85bff51e78ac7216a05c3d1e9895206c6ef146f1f5a9886718733c198f2ca056'
+  20261209: '056b71fb8d21155a9f71b4fe41254fd372b76ea24e679a7451729549b7fb61cd',
+  424242: '16b47ea601fc05b9c16ce8ce81a2048784a591e21d5927c67ec06f8aca2f1249',
+  991133: '9238ddf425a193d32d4b845ca0d98637c1d33a46cb2181bb06e0c7246878fc93'
 });
 
 function createBinaryHasher() {

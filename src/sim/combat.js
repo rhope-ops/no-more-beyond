@@ -95,8 +95,42 @@ export const combatMethods = {
                 ndC.contested = true;
                 if (ndC.contestedWindows > 0) stalemateMult = 1.0 + Math.min(1.0, ndC.contestedWindows * 0.10);
               }
-              let myDmg = (cat === CAT_SOLDIER ? 22 : 9) * myCM * (1 + (tier - 1) * 0.28) * myFrontMult * stalemateMult * dt;
-              let foeDmg = (this.cat[j] === CAT_SOLDIER ? 16 : 7) * foeCM * (1 + (this.tier[j] - 1) * 0.28) * foeFrontMult * stalemateMult * dt;
+              const offCap = GAME.antiSnowball?.offCasteCombatCap ?? 0.30;
+              const myBase = cat === CAT_SOLDIER ? 22 : 22 * offCap;
+              const foeBase = this.cat[j] === CAT_SOLDIER ? 16 : 16 * offCap;
+              let myDmg = myBase * myCM * (1 + (tier - 1) * 0.28) * myFrontMult * stalemateMult * dt;
+              let foeDmg = foeBase * foeCM * (1 + (this.tier[j] - 1) * 0.28) * foeFrontMult * stalemateMult * dt;
+
+              // R30 Safety Valve 3: 1.5x Home-Field Defense inside own Core radius
+              const homeDef = GAME.antiSnowball?.homeDefenseMult ?? 1.5;
+              const rvJ = (fJ > 0 && fJ < 255) ? this.rivals[fJ - 1] : null;
+              if (fac === 0 && this.bivouacs && this.bivouacs[0]) {
+                const r0 = Math.max(0.068, this.getTerritoryRadius(0));
+                if (_simGeoDist2(pxI, pyI, this.bivouacs[0].x, this.bivouacs[0].y) <= r0 * r0) myDmg *= homeDef;
+              } else if (rv && rv.alive) {
+                const rA = Math.max(0.065, this.getTerritoryRadius(fac));
+                if (_simGeoDist2(pxI, pyI, rv.x, rv.y) <= rA * rA) myDmg *= homeDef;
+              }
+              if (fJ === 0 && this.bivouacs && this.bivouacs[0]) {
+                const r0 = Math.max(0.068, this.getTerritoryRadius(0));
+                if (_simGeoDist2(px[j], py[j], this.bivouacs[0].x, this.bivouacs[0].y) <= r0 * r0) foeDmg *= homeDef;
+              } else if (rvJ && rvJ.alive) {
+                const rB = Math.max(0.065, this.getTerritoryRadius(fJ));
+                if (_simGeoDist2(px[j], py[j], rvJ.x, rvJ.y) <= rB * rB) foeDmg *= homeDef;
+              }
+
+              // R30/R31: Off-Relay Live Supply (0.55 + 0.45*s) & Live Exhaustion (1 - 0.25*X)
+              const liveExhPen = GAME.antiSnowball?.exhaustion?.liveCombatPenalty ?? 0.25;
+              if (fac !== 255 && !this._isInsideFriendlyCoverage(fac, pxI, pyI)) {
+                const sI = fac === 0 ? (this.m2 ? this.m2.supplyFactor : 1) : (rv ? (rv.supplyFactor ?? 1) : 1);
+                const xI = fac === 0 ? (this.exhaustion || 0) : (rv ? (rv.exhaustion || 0) : 0);
+                myDmg *= (0.55 + 0.45 * sI) * (1 - liveExhPen * xI);
+              }
+              if (fJ !== 255 && !this._isInsideFriendlyCoverage(fJ, px[j], py[j])) {
+                const sJ = fJ === 0 ? (this.m2 ? this.m2.supplyFactor : 1) : (rvJ ? (rvJ.supplyFactor ?? 1) : 1);
+                const xJ = fJ === 0 ? (this.exhaustion || 0) : (rvJ ? (rvJ.exhaustion || 0) : 0);
+                foeDmg *= (0.55 + 0.45 * sJ) * (1 - liveExhPen * xJ);
+              }
 
               if (inChoke) {
                 // R28: choke defender advantage hard-clamped <= 4:1 (2.6 / 0.65 === 4.0)
@@ -173,6 +207,9 @@ export const combatMethods = {
     winner.mass = (winner.mass || 0) + (loser.mass || 0) * 0.5;
     winner.power = Math.min(8.0, winner.power * 1.25);
     winner.personality = 'hegemon';
+    const aLoad = GAME.antiSnowball?.exhaustion?.assimilateLoad ?? 0.12;
+    winner.exhaustion = Math.min(1.0, (winner.exhaustion || 0) + aLoad);
+    this._emitExhaustionPulse(winner.id, 'overextended');
     if (!winner.relays) winner.relays = [];
     if (!winner.caches) winner.caches = [];
     if (winner.relays.length < 6 && this._isDryLandPos(loser.x, loser.y, 0.02, 0.44)) {
@@ -266,7 +303,12 @@ export const combatMethods = {
       // Physical Collectors haul into rA.mass; offscreen logical probes (> max(8, physCount)) contribute bounded basin yield
       const offscreenProbes = Math.max(0, rA.probes - Math.max(8, physCount));
       const offscreenHarvest = (offscreenProbes > 0 ? Math.min(320, offscreenProbes * 0.012) : 0.05) * (rSp.repBias || 1.0) * (rPers.repMult || 1.0) * (1 + (rA.mods?.harvestFlat || 0)) * this.config.rivalAggression;
-      rA.mass = (rA.mass || 0) + offscreenHarvest * dt;
+      const offHDt = offscreenHarvest * dt;
+      rA.mass = (rA.mass || 0) + offHDt;
+      if (!rA.res) rA.res = { common: rA.mass || 0, uncommon: 0, rare: 0, exotic: 0, nevenite: 0 };
+      rA.res.common += 0.72 * offHDt;
+      rA.res.uncommon += 0.20 * offHDt;
+      rA.res.rare += 0.08 * offHDt;
       // Integer-clean senescence attrition (rA.probes ALWAYS stays an exact integer!)
       if (rA.probes > 6) {
         rA.senescenceAccum = (rA.senescenceAccum || 0) + rA.probes * 0.0046 * dt;
@@ -292,6 +334,10 @@ export const combatMethods = {
           rA.mass -= 28;
           rA.relays.push({ x: relPos.x, y: relPos.y });
           rA.buildStructCd = 9.0;
+          const prevRX = rA.exhaustion || 0;
+          const relRec = GAME.antiSnowball?.exhaustion?.relayRecovery ?? 0.04;
+          rA.exhaustion = Math.max(0, prevRX - relRec);
+          if (prevRX - rA.exhaustion >= 0.02) this._emitExhaustionPulse(rA.id, 'recovered');
         }
       }
 
@@ -348,6 +394,7 @@ export const combatMethods = {
         }
       }
       if (!hasHostileCell) {
+        rA.coreBesieged = false;
         if (rA.hp > 0 && rA.hp < rA.maxHp && !(this.collapsePrompt && this.collapsePrompt.rivalId === rA.id)) {
           rA.hp = Math.min(rA.maxHp, rA.hp + 0.20 * siegeDt);
         }
@@ -360,6 +407,8 @@ export const combatMethods = {
       let nearbyPlayerPow = 0;
       let nearbyRivalDef = 0;
       const siegeR2 = 0.16 * 0.16;
+      const offCapS = GAME.antiSnowball?.offCasteCombatCap ?? 0.30;
+      const earlyCapPct = GAME.antiSnowball?.earlyCoreLossCapPct ?? 0.25;
       for (let oy = -ry; oy <= ry; oy++) {
         const ny = cgy + oy;
         if (ny < 0 || ny >= gH) continue;
@@ -375,12 +424,12 @@ export const combatMethods = {
                 const tPow = GAME.specTiers[(this.tier[i] || 1) - 1].mult;
                 if (f === 0) {
                   nearbyPlayerTotal++;
-                  nearbyPlayerPow += (this.cat[i] === CAT_SOLDIER ? 2.8 * soldierMult : 1.0) * tPow;
+                  nearbyPlayerPow += (this.cat[i] === CAT_SOLDIER ? 2.8 * soldierMult : 2.8 * offCapS) * tPow;
                 } else if (f === rA.id) {
-                  nearbyRivalDef += (this.cat[i] === CAT_SOLDIER ? 2.2 : 1.0) * tPow;
+                  nearbyRivalDef += (this.cat[i] === CAT_SOLDIER ? 2.2 : 2.2 * offCapS) * tPow;
                 } else if (f > 0 && f < 32) {
                   siegeCnt[f]++;
-                  siegePow[f] += (this.cat[i] === CAT_SOLDIER ? 2.6 : 1.0) * tPow;
+                  siegePow[f] += (this.cat[i] === CAT_SOLDIER ? 2.6 : 2.6 * offCapS) * tPow;
                 }
               }
             }
@@ -412,7 +461,14 @@ export const combatMethods = {
         if (rRatio > 1.05) {
           underSiege = true;
           const rSiegeDps = Math.min(24.0, (rRatio - 0.95) * 5.2);
-          rA.hp -= rSiegeDps * siegeDt;
+          let rawDmg = rSiegeDps * siegeDt;
+          if (this.windowNum <= 2) {
+            const maxLoss = (rA.maxHp || 280) * earlyCapPct;
+            const allow = Math.max(0, maxLoss - (rA.coreHpLossThisWindow || 0));
+            rawDmg = Math.min(rawDmg, allow);
+            rA.coreHpLossThisWindow = (rA.coreHpLossThisWindow || 0) + rawDmg;
+          }
+          rA.hp -= rawDmg;
           if (this.conflicts && this.conflicts.length < 16 && this.rng.combat() < 0.14) {
             const mx = rA.x, my = rA.y;
             if (this.isLiveVisible(mx, my)) {
@@ -451,10 +507,18 @@ export const combatMethods = {
           // C1 / R36d: Never damage past 1 HP or auto-resolve while any collapsePrompt or miraclePrompt is open!
           if (this.collapsePrompt || this.miraclePrompt) {
             rA.hp = Math.max(1, rA.hp);
+            rA.coreBesieged = true;
             continue;
           }
           const siegeDps = Math.min(28.0, (ratio - 1.0) * 6.0 * surrenderMult);
-          rA.hp -= siegeDps * siegeDt;
+          let rawDmg = siegeDps * siegeDt;
+          if (this.windowNum <= 2) {
+            const maxLoss = (rA.maxHp || 280) * earlyCapPct;
+            const allow = Math.max(0, maxLoss - (rA.coreHpLossThisWindow || 0));
+            rawDmg = Math.min(rawDmg, allow);
+            rA.coreHpLossThisWindow = (rA.coreHpLossThisWindow || 0) + rawDmg;
+          }
+          rA.hp -= rawDmg;
           if (rA.hp <= rA.maxHp * 0.22) {
             if (this.interactiveCollapse) {
               rA.hp = Math.max(1, rA.hp);
@@ -470,6 +534,7 @@ export const combatMethods = {
               this._pushLimbAlert(rA.x, rA.y, '#58b8a8', `${rA.name} collapsing`, 'collapse', 10.0);
               this._emitAudio('rival_collapse', rA.x, rA.y, 1.0, rA.id, 0);
               this.logEvent(`${rA.name} core failing — choose Assimilate or Dismantle`, rA.x, rA.y);
+              rA.coreBesieged = true;
               return;
             }
             // Headless or fallback automatic assimilation
@@ -482,6 +547,7 @@ export const combatMethods = {
         }
       }
 
+      rA.coreBesieged = underSiege;
       // 3) Passive Core integrity regeneration when unbesieged (M6: 0.20 hp/s)
       if (!underSiege && rA.hp > 0 && rA.hp < rA.maxHp && !(this.collapsePrompt && this.collapsePrompt.rivalId === rA.id)) {
         rA.hp = Math.min(rA.maxHp, rA.hp + 0.20 * siegeDt);
@@ -512,13 +578,17 @@ export const combatMethods = {
         }
       }
       if (!hasCoreThreat) {
+        if (this.m2) this.m2.playerCoreBesieged = false;
         if (this.coreHp > 0 && this.coreHp < 100) {
           this.coreHp = Math.min(100, this.coreHp + 0.35 * dt);
           core.hp = this.coreHp;
         }
+        this._tickCounterAdaptation(dt);
         return;
       }
       const coreSiegeR2 = 0.12 * 0.12;
+      const offCapP = GAME.antiSnowball?.offCasteCombatCap ?? 0.30;
+      const earlyCapP = GAME.antiSnowball?.earlyCoreLossCapPct ?? 0.25;
       let enemyTotal = 0, enemyPower = 0, defPower = 0;
       for (let oy = -ryC; oy <= ryC; oy++) {
         const ny = cgy + oy;
@@ -533,12 +603,12 @@ export const combatMethods = {
               if (_simGeoDist2(this.px[i], this.py[i], core.x, core.y) < coreSiegeR2) {
                 const f = this.faction[i];
                 if (f === 0) {
-                  defPower += (this.cat[i] === CAT_SOLDIER ? 2.6 * soldierMult : 1.0) * this.logicalMultiplier;
+                  defPower += (this.cat[i] === CAT_SOLDIER ? 2.6 * soldierMult : 2.6 * offCapP) * this.logicalMultiplier;
                 } else if (f > 0 && f < 255) {
                   const rvE = this.rivals[f - 1];
                   if (rvE && rvE.alive) {
                     enemyTotal++;
-                    enemyPower += (this.cat[i] === CAT_SOLDIER ? 2.6 : 1.0) * (rvE.logicalMultiplier || 1.0) * (this._rivalCombatMults[f - 1] || 1.0);
+                    enemyPower += (this.cat[i] === CAT_SOLDIER ? 2.6 : 2.6 * offCapP) * (rvE.logicalMultiplier || 1.0) * (this._rivalCombatMults[f - 1] || 1.0);
                   }
                 }
               }
@@ -547,17 +617,153 @@ export const combatMethods = {
           }
         }
       }
+      let pBesieged = false;
       if (enemyTotal >= 3) {
         const playerDef = Math.max(12, defPower * this.mods.combatMult * (this.playerSpecies.combatBias || 1.0));
         const siegeRatio = enemyPower / playerDef;
         if (siegeRatio > 1.15) {
-          this.coreHp = Math.max(0, this.coreHp - Math.min(18.0, (siegeRatio - 1.0) * 3.8) * dt);
+          pBesieged = true;
+          let rawDmg = Math.min(18.0, (siegeRatio - 1.0) * 3.8) * dt;
+          if (this.windowNum <= 2 && this.m2) {
+            const maxLoss = 100 * earlyCapP;
+            const allow = Math.max(0, maxLoss - (this.m2.coreHpLossThisWindow || 0));
+            rawDmg = Math.min(rawDmg, allow);
+            this.m2.coreHpLossThisWindow = (this.m2.coreHpLossThisWindow || 0) + rawDmg;
+          }
+          this.coreHp = Math.max(0, this.coreHp - rawDmg);
           core.hp = this.coreHp;
           this._pushLimbAlert(core.x, core.y, '#d96b6b', 'Core under siege', 'skirmish', 6.5);
         }
       } else if (enemyTotal === 0 && this.coreHp > 0 && this.coreHp < 100) {
         this.coreHp = Math.min(100, this.coreHp + 0.35 * dt);
         core.hp = this.coreHp;
+      }
+      if (this.m2) this.m2.playerCoreBesieged = pBesieged;
+    }
+    this._tickCounterAdaptation(dt);
+  },
+
+  // R32: Rival Threat Counter-Adaptation (Guarded shift + <= 2 opportunist Eciton/Polyergus raiders)
+  _tickCounterAdaptation(dt) {
+    if (!this.m2) return;
+    this.m2.counterAdaptTimer -= dt;
+    if (this.m2.counterAdaptTimer > 0) return;
+    this.m2.counterAdaptTimer = 2.0;
+
+    const exCfg = GAME.antiSnowball?.exhaustion;
+    const threshX = exCfg?.adaptThresholdX ?? 0.40;
+    const powRatio = exCfg?.adaptPowerRatio ?? 1.50;
+    const coreRaidX = exCfg?.coreRaidThresholdX ?? 0.80;
+    const maxRaiders = exCfg?.maxOpportunistRaiders ?? 2;
+    const numRivals = this.rivals.length;
+    const neighR2 = 0.55 * 0.55;
+
+    // Precompute deployed power for faction 0 and all rivals
+    const getDeployedPow = (fid) => {
+      if (fid === 0) {
+        return (this.m2.deployedAggroCount || 0) * Math.max(1, this.logicalMultiplier || 1) * (this._playerCombatMult || 1);
+      }
+      const rv = this.rivals[fid - 1];
+      if (!rv || !rv.alive) return 0;
+      const dep = fid < 32 ? this.m2.rivalDeployedAggro[fid] : 0;
+      return dep * Math.max(1, rv.logicalMultiplier || 1) * (this._rivalCombatMults[fid - 1] || 1);
+    };
+
+    const getCorePos = (fid) => {
+      if (fid === 0) return this.bivouacs && this.bivouacs[0] ? this.bivouacs[0] : null;
+      const rv = this.rivals[fid - 1];
+      return rv && rv.alive ? rv : null;
+    };
+
+    const pickOuterTarget = (fid, corePos, allowCore) => {
+      if (allowCore) return { x: corePos.x, y: corePos.y };
+      let best = null, bestD2 = -1;
+      if (fid === 0) {
+        for (let b = 1; b < (this.bivouacs ? this.bivouacs.length : 0); b++) {
+          const bv = this.bivouacs[b];
+          const d2 = _simGeoDist2(bv.x, bv.y, corePos.x, corePos.y);
+          if (d2 > bestD2) { bestD2 = d2; best = { x: bv.x, y: bv.y }; }
+        }
+        for (let c = 0; c < (this.caches ? this.caches.length : 0); c++) {
+          const ca = this.caches[c];
+          if (ca.faction !== 0) continue;
+          const d2 = _simGeoDist2(ca.x, ca.y, corePos.x, corePos.y);
+          if (d2 > bestD2) { bestD2 = d2; best = { x: ca.x, y: ca.y }; }
+        }
+      } else {
+        const rv = this.rivals[fid - 1];
+        if (rv) {
+          for (let b = 0; b < (rv.relays ? rv.relays.length : 0); b++) {
+            const rl = rv.relays[b];
+            const d2 = _simGeoDist2(rl.x, rl.y, corePos.x, corePos.y);
+            if (d2 > bestD2) { bestD2 = d2; best = { x: rl.x, y: rl.y }; }
+          }
+          for (let c = 0; c < (rv.caches ? rv.caches.length : 0); c++) {
+            const ca = rv.caches[c];
+            const d2 = _simGeoDist2(ca.x, ca.y, corePos.x, corePos.y);
+            if (d2 > bestD2) { bestD2 = d2; best = { x: ca.x, y: ca.y }; }
+          }
+        }
+      }
+      if (best) return best;
+      // Fallback: outer owned mineral vein (never Core while X <= 0.80)
+      for (let n = 0; n < this.nodes.length; n++) {
+        const nd = this.nodes[n];
+        if (nd.owner !== fid || nd.amount <= 0.1) continue;
+        const d2 = _simGeoDist2(nd.x, nd.y, corePos.x, corePos.y);
+        if (d2 > bestD2) { bestD2 = d2; best = { x: nd.x, y: nd.y }; }
+      }
+      return best;
+    };
+
+    this.m2.rivalCounterRaiders.fill(0);
+    for (let h = 0; h <= numRivals; h++) {
+      const coreH = getCorePos(h);
+      if (!coreH) continue;
+      const xH = h === 0 ? (this.exhaustion || 0) : (coreH.exhaustion || 0);
+      const powH = getDeployedPow(h);
+
+      const neighbors = [];
+      let sumNeighPow = 0;
+      for (let r = 0; r < numRivals; r++) {
+        const rv = this.rivals[r];
+        if (!rv.alive || rv.id === h) continue;
+        const d2 = _simGeoDist2(rv.x, rv.y, coreH.x, coreH.y);
+        if (d2 <= neighR2) {
+          neighbors.push({ rv, d2 });
+          sumNeighPow += getDeployedPow(rv.id);
+        }
+      }
+      if (neighbors.length === 0) continue;
+      const meanNeighPow = sumNeighPow / neighbors.length;
+      const triggered = xH > threshX || (meanNeighPow > 0 && powH > powRatio * meanNeighPow);
+      if (!triggered) continue;
+
+      // Sort opportunists (Eciton / Polyergus) deterministically by geodesic distance, tie-break by id
+      const opps = neighbors
+        .filter(n => {
+          const sid = (n.rv.species || n.rv.archetype)?.id;
+          return sid === 'eciton' || sid === 'polyergus';
+        })
+        .sort((a, b) => (a.d2 - b.d2) || (a.rv.id - b.rv.id));
+
+      const chosenIds = new Set();
+      const allowCore = xH > coreRaidX;
+      const outerTgt = pickOuterTarget(h, coreH, allowCore);
+      for (let k = 0; k < Math.min(maxRaiders, opps.length); k++) {
+        const op = opps[k].rv;
+        chosenIds.add(op.id);
+        if (outerTgt) {
+          op.raidTarget = { x: outerTgt.x, y: outerTgt.y, rivalId: h, counterRaid: true };
+          op.raidTimer = 16;
+          if (h < 32) this.m2.rivalCounterRaiders[h]++;
+        }
+      }
+
+      for (let k = 0; k < neighbors.length; k++) {
+        const nRv = neighbors[k].rv;
+        if (chosenIds.has(nRv.id)) continue;
+        this._shiftRivalPers(nRv, 'paranoid', '+ Guarded', 'Threatened by overextended power', '#d96b6b');
       }
     }
   }

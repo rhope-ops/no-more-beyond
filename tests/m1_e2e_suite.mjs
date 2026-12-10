@@ -1856,6 +1856,7 @@ test(1, 'T1-RIV-04', 'interactiveCollapse sets collapsePrompt; assimilate vs dis
     const e = new NMBEngine(10904, GAME.presets.standard);
     e.interactiveCollapse = true;
     e.phase = 'accumulation';
+    e.windowNum = 3; // R30: W1-2 cap Core HP loss at 25%/window; W3+ allows full Core conquest
     const rv = e.rivals[0];
     e.revealFog(rv.x, rv.y, 0.18);
     for (let k = 0; k < 45; k++) {
@@ -3143,6 +3144,7 @@ test(4, 'T4-SCEN-05', 'Rival Assimilation Conquest (Eciton, assimilate + dismant
   e._applyCard(getCardById('acc_bevel'));
   e._applyCard(getCardById('hiv_assim_buf'));
   draftIntrospection(e, 'aggression');
+  e.windowNum = 3; // R30: W1-2 cap Core HP loss at 25%/window; W3+ allows full Core conquest
   e.interactiveCollapse = true;
   e.resources.exotic = Math.max(e.resources.exotic, 10);
   e.activateGambit('decapitation');

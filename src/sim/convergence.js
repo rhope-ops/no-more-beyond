@@ -102,6 +102,9 @@ export const convergenceMethods = {
       this.discoveredResources.exotic = true;
       if (this.fxWaves) this.fxWaves.push({ x1: rA.x, y1: rA.y, x2: this.bivouacs[0].x, y2: this.bivouacs[0].y, color: '#d8a657', ttl: 2.2, maxTtl: 2.2 });
       this.playerChronicle.unshift({ w: this.windowNum, t: Math.round(this.totalTime), delta: '+ Salvage', reason: `Dismantled ${rA.name} (+${uncGain} Uncommon, +${rarGain} Rare, +${exoGain} Exotic)` });
+      const dLoad = GAME.antiSnowball?.exhaustion?.dismantleLoad ?? 0.06;
+      this.exhaustion = Math.min(1.0, (this.exhaustion || 0) + dLoad);
+      this._emitExhaustionPulse(0, 'overextended');
       this._pushFloater(rA.x, rA.y, `+${rarGain} Rare`, '#d8a657');
       this._emitAudio('dismantle', rA.x, rA.y, 1.0, rA.id, 0);
       this.logEvent(`${rA.name} dismantled — +${uncGain} Uncommon, +${rarGain} Rare, +${exoGain} Exotic`, rA.x, rA.y);
@@ -136,6 +139,9 @@ export const convergenceMethods = {
     }
     this.volatileBuffer.push(this._createBlueprint(3, CAT_SOLDIER, 'ASSIMILATION'));
     this.integrationShock = 22.0 * Math.max(0.2, 1 - (this.mods.shockCut || 0));
+    const aLoad = GAME.antiSnowball?.exhaustion?.assimilateLoad ?? 0.12;
+    this.exhaustion = Math.min(1.0, (this.exhaustion || 0) + aLoad);
+    this._emitExhaustionPulse(0, 'overextended');
     if (this.fxWaves) this.fxWaves.push({ x1: this.bivouacs[0].x, y1: this.bivouacs[0].y, x2: rA.x, y2: rA.y, color: '#58b8a8', ttl: 2.6, maxTtl: 2.6 });
     this.playerChronicle.unshift({ w: this.windowNum, t: Math.round(this.totalTime), delta: '+ Assimilation', reason: `Assimilated ${rA.name} (+Relay, foreign blueprint)` });
     this._pushFloater(this.bivouacs[0].x, this.bivouacs[0].y, '+ Assimilation', '#58b8a8');

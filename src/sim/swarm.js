@@ -294,6 +294,9 @@ export const swarmMethods = {
           const dyW = pyI - wr.y;
           if (dxW * dxW + dyW * dyW < 0.001024) {
             this.cargo[i] = wr.alloy; this.cargoType[i] = CARGO_SALVAGE;
+            if (this.m2 && this.m2.cargoMeta) {
+              this.m2.cargoMeta[i] = ((Math.max(1, Math.min(5, wr.tier || 1)) & 7) << 3) | ((wr.cat || 0) & 7);
+            }
             this.wrecks.splice(wIdx, 1); break;
           }
         }

@@ -662,7 +662,24 @@ export const gridMethods = {
           paranoia: persId === 'territorial' ? 70.5 : 30.5
         },
         chronicle: [{ w: 1, t: 0, delta: GAME.personalities[persId]?.label || persId, reason: `${rSpObj.name} awakened (${GAME.personalities[persId]?.label || persId})` }],
-        lastSeen: null
+        lastSeen: null,
+        res: { common: 18, uncommon: 0, rare: 0, exotic: 0, nevenite: 0 },
+        energy: 43,
+        energyCap: 60,
+        energyIn: 1.6,
+        energyOut: 1.0,
+        supplyFactor: 1.0,
+        exhaustion: 0,
+        windowExhaustion: 0,
+        aggressionStreak: 0,
+        peakProbesThisWindow: Math.round(8 * this.config.rivalAggression),
+        overshootIntegral: 0,
+        windowElapsed: 0,
+        coreBesieged: false,
+        transmutedThisWindow: 0,
+        coreHpLossThisWindow: 0,
+        level: 1,
+        lastExhaustPulse: null
       };
       rvObj.hp = rivalMaxHp;
       rvObj.logicalMultiplier = 1.0;
@@ -706,6 +723,40 @@ export const gridMethods = {
         contestedWindows: 0
       });
       this._addNodeToGrid(rNodeId);
+      // Safety Valve 1 (R30): Guarantee >= 1 dry-land Uncommon vein (>= 40 units) within 1.5x starting territory radius
+      const rvGuarR = 1.5 * this.getTerritoryRadius(r + 1);
+      const rvGuarR2 = rvGuarR * rvGuarR;
+      let hasRvUncommon = false;
+      for (let n = 0; n < this.nodes.length; n++) {
+        const nd = this.nodes[n];
+        if (nd.tier === 1 && nd.amount >= 40 && _simGeoDist2(nd.x, nd.y, rx, ry) <= rvGuarR2) {
+          hasRvUncommon = true;
+          break;
+        }
+      }
+      if (!hasRvUncommon) {
+        const uNodeId = this.nodes.length;
+        let uPos = this._findNearbyDryLand(rx, ry, 0.024, 0.056, 0.02, 0.44);
+        if (_simGeoDist2(uPos.x, uPos.y, rx, ry) > rvGuarR2) {
+          uPos = { x: Math.max(-0.92, Math.min(0.92, rx + 0.014)), y: Math.max(-0.79, Math.min(0.79, ry + 0.010)) };
+        }
+        const uAmt = Math.max(40, 480 * this.config.richness);
+        this.nodes.push({
+          id: uNodeId,
+          x: uPos.x,
+          y: uPos.y,
+          tier: 1,
+          amount: uAmt,
+          maxAmount: uAmt,
+          size: 1.15,
+          maxSlots: 6,
+          chokepoint: false,
+          owner: r + 1,
+          contested: false,
+          contestedWindows: 0
+        });
+        this._addNodeToGrid(uNodeId);
+      }
       // Seed equal-parity rival starter probes (Collector + Architect; expands organically across all 6 castes)
       const rCats = [CAT_COLLECTOR, CAT_ARCHITECT];
       for (let p = 0; p < rCats.length; p++) {
@@ -815,6 +866,44 @@ export const gridMethods = {
           this._geoChoke[rowOff + gx] = 1;
         }
       }
+    }
+
+    // Post-generation Safety Valve 1 verifier (R30): Player Core & every Rival Core MUST have >= 1 Uncommon vein (>= 40) within 1.5x starting territory radius
+    const verifyUncommonNear = (cx, cy, facId) => {
+      const lim = 1.5 * this.getTerritoryRadius(facId);
+      const lim2 = lim * lim;
+      for (let n = 0; n < this.nodes.length; n++) {
+        const nd = this.nodes[n];
+        if (nd.tier === 1 && nd.amount >= 40 && _simGeoDist2(nd.x, nd.y, cx, cy) <= lim2) return;
+      }
+      const uId = this.nodes.length;
+      let uPos = this._findNearbyDryLand(cx, cy, 0.018, Math.min(0.052, lim * 0.65), 0.02, 0.44);
+      if (_simGeoDist2(uPos.x, uPos.y, cx, cy) > lim2) {
+        uPos = { x: cx, y: cy };
+      }
+      const uAmt = Math.max(40, 480 * this.config.richness);
+      this.nodes.push({
+        id: uId,
+        x: uPos.x,
+        y: uPos.y,
+        tier: 1,
+        amount: uAmt,
+        maxAmount: uAmt,
+        size: 1.15,
+        maxSlots: 6,
+        chokepoint: false,
+        owner: facId,
+        contested: false,
+        contestedWindows: 0
+      });
+      this._addNodeToGrid(uId);
+    };
+    if (this.bivouacs && this.bivouacs[0]) {
+      verifyUncommonNear(this.bivouacs[0].x, this.bivouacs[0].y, 0);
+    }
+    for (let r = 0; r < this.rivals.length; r++) {
+      const rv = this.rivals[r];
+      verifyUncommonNear(rv.x, rv.y, rv.id);
     }
   },
 
