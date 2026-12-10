@@ -464,3 +464,8 @@ Open items: O-DS1..10 (design-tokens) or OD-M/R/K/W/T (gifted-ritchie). Both con
 
 ## Bloat audit (closed 2026-11-15)
 First full audit and answers P1–P4, P6, P7, P11 merged; reviewer write guard added. P5, P8, P9, P10, P12 need no action unless the Administrator asks (RECs in `docs/audit/bloat-audit-2026-11-15.md`). Next full audit: 2026-11-29 or 30 commits to main (`python3 tools/bloat_check.py --brief`).
+
+## Spec Update: Phase A (M2) & Phase B (M3) (closed 2026-12-10)
+- Branch `spec/m2-m3-ten-window-space` updated `docs/specs/von-neumann-pivot.md` with the approved 3-round grill decisions for Phase A (10-window 96-card Era curve, equal-parity Soldier scarcity & Exhaustion, 3 Victory Routes with dynamic rival splits, full M2 emergent swarm depth, save v2, PR #78 minors) and Phase B (large Star System M3, 4 Orbital-to-Surface tools, light-lag multi-hop Relays, automated patrols, Dyson Sphere % vs Optimum score).
+- Maintainer approved the spec (`Status: Approved 2026-12-10`) and authorized merging PR #80 and starting Phase A Waves A0–A1 using `docs/handoffs/2026-12-10-m2-m3-new-session.md`.
+
