@@ -1,0 +1,569 @@
+import { GAME } from '../catalog.js';
+import {
+  CAT_COLLECTOR, CAT_EXPLORER, CAT_LOGISTIC, CAT_SOLDIER, CAT_ARCHITECT, CAT_DIRECTOR,
+  OUT_NORMAL, OUT_INSIGHT, OUT_REVELATION, OUT_ANOMALY, OUT_ABERRATION,
+  ACT_IDLE, ACT_HARVEST, ACT_SIPHON, ACT_HAUL, ACT_EXPLORE, ACT_FIGHT, ACT_REPLICATE,
+  CARGO_ENERGY, CARGO_SALVAGE
+} from './state.js';
+import { SIM_LAT_SCALE, SIM_X_ASPECT, _simGeoDist2 } from './grid.js';
+
+export const combatMethods = {
+  _resolveProbeCombat(i, fac, cat, tier, cgx, cgy) {
+    const dt = this._f64[0];
+    const rv = (fac > 0 && fac < 255) ? this.rivals[fac - 1] : null;
+    const gW = this._gridW, gH = this._gridH;
+    const gridHead = this._gridHead, gridNext = this._gridNext, gridMask = this._gridMask;
+    const myBit = fac === 255 ? (1 << 30) : (1 << (fac & 31));
+    const isRareRanged = cat === CAT_SOLDIER && ((tier >= 3 && this.outcome[i] >= OUT_INSIGHT) || (tier >= 2 && (i % 19 === 0)));
+    const er2 = isRareRanged ? 0.003136 : 0.000225;
+    const px = this.px, py = this.py;
+    const pxI = px[i], pyI = py[i];
+    const geoGrid = this._geoGrid, geoChoke = this._geoChoke;
+
+    for (let oy = -1; oy <= 1; oy++) {
+      const ny = cgy + oy;
+      if (ny < 0 || ny >= gH) continue;
+      const rowOff = ny * gW;
+      for (let ox = -1; ox <= 1; ox++) {
+        const nx = ((cgx + ox) % gW + gW) % gW;
+        const nCell = rowOff + nx;
+        // O(1) 1-instruction skip when NO other faction occupies this cell!
+        if ((gridMask[nCell] & ~myBit) === 0) continue;
+        let j = gridHead[nCell];
+        let cellChecks = 0;
+        while (j !== -1 && cellChecks < 32) {
+          if (j !== i && this.alive[j] && this.faction[j] !== fac) {
+            cellChecks++;
+            const dxF = px[j] - pxI, dyF = py[j] - pyI;
+            const d2 = dxF * dxF + dyF * dyF;
+            if (d2 < er2) {
+              this.action[i] = ACT_FIGHT;
+              this.action[j] = ACT_FIGHT;
+              const isMelee = d2 < 0.000256;
+              const midX = (pxI + px[j]) * 0.5;
+              const midY = (pyI + py[j]) * 0.5;
+              const fJ = this.faction[j];
+              const visibleClash = fac === 0 || fJ === 0 || this.isLiveVisible(midX, midY);
+
+              if (isMelee) {
+                const dLen = Math.max(0.0008, Math.sqrt(d2));
+                const rxJ = Math.max(-0.95, Math.min(0.95, px[j] + (dxF / dLen) * 0.0014));
+                const ryJ = Math.max(-0.85, Math.min(0.85, py[j] + (dyF / dLen) * 0.0014));
+                if (this.isAerial[j] || !geoGrid) {
+                  px[j] = rxJ; py[j] = ryJ;
+                } else {
+                  const minJH = this.chainPrev[j] >= 0 ? (fJ === 0 && this.mods.bridgeSpan ? -0.20 : -0.14) : -0.05;
+                  const rh = geoGrid[this._geoIndex(rxJ, ryJ)];
+                  if (rh >= minJH && rh <= 0.48) { px[j] = rxJ; py[j] = ryJ; }
+                }
+                if (visibleClash) {
+                  if (this.fxBursts && this.fxBursts.length < 48 && this.rng.combat() < 0.32) {
+                    this.fxBursts.push({ x: midX, y: midY, color: fac === 0 ? '#7dd3fc' : '#fb7185', ttl: 0.22, maxTtl: 0.22 });
+                  }
+                  this._emitAudio('melee_clash', midX, midY, cat === CAT_SOLDIER ? 0.9 : 0.6, tier, 0.12);
+                }
+              } else if (isRareRanged && visibleClash) {
+                if (this.fxShots && this.fxShots.length < 18 && this.rng.combat() < 0.28) {
+                  this.fxShots.push({ x1: pxI, y1: pyI, x2: px[j], y2: py[j], color: fac === 0 ? '#93c5fd' : '#fb7185', ttl: 0.14, maxTtl: 0.14 });
+                }
+                this._emitAudio('ranged_shot', pxI, pyI, 0.85, tier, 0.14);
+              }
+              if (visibleClash && this.conflicts && this.conflicts.length < 18 && this.rng.combat() < 0.06) {
+                this.conflicts.push({ x: midX, y: midY, facA: fac, facB: fJ, colA: '#8ab5db', colB: '#d96b6b', ttl: 2.2 });
+                if (fac === 0 || fJ === 0) {
+                  this._pushLimbAlert(midX, midY, '#d96b6b', 'Border skirmish', 'skirmish', 6.5);
+                }
+              }
+
+              const inChoke = geoChoke ? geoChoke[this._geoIndex(midX, midY)] === 1 : false;
+              let myFrontMult = 1.0, foeFrontMult = 1.0;
+              if (inChoke && isMelee) {
+                const cCell = cgy * gW + cgx;
+                const myFrontArr = fac === 0 ? this._chokeFrontP : this._chokeFrontE;
+                const foeFrontArr = fJ === 0 ? this._chokeFrontP : this._chokeFrontE;
+                if (myFrontArr[cCell] >= 3) myFrontMult = 0.15; else myFrontArr[cCell]++;
+                if (foeFrontArr[cCell] >= 3) foeFrontMult = 0.15; else foeFrontArr[cCell]++;
+              }
+
+              const myCM = (fac === 0 ? this._playerCombatMult * (cat === CAT_SOLDIER ? (this.mods.soldierCombatMult || 1.0) : 1.0) : (fac > 0 && fac < 255 ? (this._rivalCombatMults[fac - 1] || 1.0) : 1.0));
+              const foeCM = (fJ === 0 ? this._playerCombatMult * (this.cat[j] === CAT_SOLDIER ? (this.mods.soldierCombatMult || 1.0) : 1.0) : (fJ > 0 && fJ < 255 ? (this._rivalCombatMults[fJ - 1] || 1.0) : 1.0));
+              // E7 Stalemate escalation: +10% combat attrition per sustained contested window on active node
+              let stalemateMult = 1.0;
+              const tnC = this.targetNode[i] >= 0 ? this.targetNode[i] : this.targetNode[j];
+              if (tnC >= 0 && this.nodes[tnC]) {
+                const ndC = this.nodes[tnC];
+                ndC.contested = true;
+                if (ndC.contestedWindows > 0) stalemateMult = 1.0 + Math.min(1.0, ndC.contestedWindows * 0.10);
+              }
+              let myDmg = (cat === CAT_SOLDIER ? 22 : 9) * myCM * (1 + (tier - 1) * 0.28) * myFrontMult * stalemateMult * dt;
+              let foeDmg = (this.cat[j] === CAT_SOLDIER ? 16 : 7) * foeCM * (1 + (this.tier[j] - 1) * 0.28) * foeFrontMult * stalemateMult * dt;
+
+              if (inChoke) {
+                if (fac === 0 && cat === CAT_SOLDIER && this.mods.chokeBonus > 0) {
+                  myDmg *= (1 + this.mods.chokeBonus);
+                  foeDmg *= 0.65;
+                } else if (fac > 0 && fac < 255 && cat === CAT_SOLDIER && (rv?.mods?.chokeBonus || 0) > 0) {
+                  myDmg *= (1 + rv.mods.chokeBonus);
+                  foeDmg *= 0.65;
+                }
+                if (fJ === 0 && this.cat[j] === CAT_SOLDIER && this.mods.chokeBonus > 0) {
+                  foeDmg *= (1 + this.mods.chokeBonus);
+                  myDmg *= 0.65;
+                } else if (fJ > 0 && fJ < 255 && this.cat[j] === CAT_SOLDIER) {
+                  const rvJ = this.rivals[fJ - 1];
+                  if (rvJ && (rvJ.mods?.chokeBonus || 0) > 0) {
+                    foeDmg *= (1 + rvJ.mods.chokeBonus);
+                    myDmg *= 0.65;
+                  }
+                }
+              }
+
+              if (this.mods.thermalBall) {
+                if (fac === 0 && (fJ === 255 || this.tier[j] >= 3) && this._hasThermalBallSwarm(j, i)) {
+                  myDmg *= 1.60;
+                  if (this.fxBursts && this.fxBursts.length < 48 && this.rng.combat() < 0.16) {
+                    this.fxBursts.push({ x: px[j], y: py[j], color: '#f59e0b', ttl: 0.24, maxTtl: 0.24 });
+                  }
+                } else if (fJ === 0 && (fac === 255 || tier >= 3) && this._hasThermalBallSwarm(i, j)) {
+                  foeDmg *= 1.60;
+                }
+              }
+
+              this.hp[j] -= myDmg;
+              this.hp[i] -= foeDmg;
+              if (this.hp[j] <= 0) this.killProbe(j);
+              if (this.hp[i] <= 0) this.killProbe(i);
+              return;
+            }
+          }
+          j = gridNext[j];
+        }
+      }
+    }
+  },
+
+  _shiftRivalPers(rA, nextId, deltaText, reason, col = '#d8a657') {
+    if (rA.personality === nextId) return;
+    const prev = GAME.personalities[rA.personality]?.label || rA.personality;
+    rA.personality = nextId;
+    if (!rA.chronicle) rA.chronicle = [];
+    rA.chronicle.unshift({ w: this.windowNum, t: Math.round(this.totalTime), delta: deltaText, reason: `${reason} (${prev} → ${GAME.personalities[nextId].label})` });
+    if (rA.chronicle.length > 12) rA.chronicle.length = 12;
+    if (rA.drives) {
+      if (nextId === 'paranoid') rA.drives.caution = Math.min(100, (rA.drives.caution ?? 30) + 32);
+      if (nextId === 'hegemon') rA.drives.hunger = Math.min(100, (rA.drives.hunger ?? 45) + 30);
+      if (nextId === 'desperate') rA.drives.plasticity = Math.min(100, (rA.drives.plasticity ?? 40) + 35);
+      if (nextId === 'architect') rA.drives.caution = Math.max(15, (rA.drives.caution ?? 30) - 18);
+      rA.drives.voracity = rA.drives.hunger;
+      rA.drives.paranoia = rA.drives.caution;
+    }
+    if (this.isRevealed(rA.x, rA.y)) {
+      this._pushFloater(rA.x, rA.y, deltaText, col);
+      this.logEvent(`${rA.name} shifted: ${prev} → ${GAME.personalities[nextId].label}`, rA.x, rA.y);
+    }
+  },
+
+  _assimilateRival(winner, loser, rivalFairPhysCap) {
+    if (!loser.alive) return;
+    loser.alive = false;
+    loser.hp = 0;
+    loser.assimilatedBy = winner.id;
+    winner.probes = Math.min(1200000, Math.round(winner.probes + Math.round(loser.probes * 0.6)));
+    winner.mass = (winner.mass || 0) + (loser.mass || 0) * 0.5;
+    winner.power = Math.min(8.0, winner.power * 1.25);
+    winner.personality = 'hegemon';
+    if (!winner.relays) winner.relays = [];
+    if (!winner.caches) winner.caches = [];
+    if (winner.relays.length < 6 && this._isDryLandPos(loser.x, loser.y, 0.02, 0.44)) {
+      winner.relays.push({ x: loser.x, y: loser.y });
+    }
+    if (loser.caches && loser.caches.length > 0) {
+      for (let c = 0; c < Math.min(2, loser.caches.length) && winner.caches.length < 10; c++) {
+        winner.caches.push({ x: loser.caches[c].x, y: loser.caches[c].y, stored: 0, cap: loser.caches[c].cap || 120, faction: winner.id });
+      }
+    }
+    // Cleanly reassign or cull loser's physical probes so zero orphaned faction units remain
+    const hw = Math.min(this.maxProbes, this._highWaterSlot);
+    for (let p = 0; p < hw; p++) {
+      if (!this.alive[p] || this.faction[p] !== loser.id) continue;
+      const winPhys = winner.id < 32 ? this._factionCounts[winner.id] : 0;
+      if (winPhys < rivalFairPhysCap) {
+        if (loser.id < 32 && this._factionCounts[loser.id] > 0) this._factionCounts[loser.id]--;
+        this.faction[p] = winner.id;
+        if (winner.id < 32) this._factionCounts[winner.id]++;
+        this.targetNode[p] = -1;
+      } else {
+        const prevW = winner.probes;
+        this.killProbe(p);
+        winner.probes = prevW;
+      }
+    }
+    for (let n = 0; n < this.nodes.length; n++) {
+      if (this.nodes[n].owner === loser.id) this.nodes[n].owner = winner.id;
+    }
+    if (winner.chronicle) {
+      winner.chronicle.unshift({ w: this.windowNum, t: Math.round(this.totalTime), delta: '→ HEGEMON', reason: `Assimilated ${loser.name}` });
+      if (winner.chronicle.length > 12) winner.chronicle.length = 12;
+    }
+    if (this.fxWaves) this.fxWaves.push({ x1: winner.x, y1: winner.y, x2: loser.x, y2: loser.y, color: winner.species?.rivalColor || '#fb923c', ttl: 2.4, maxTtl: 2.4 });
+    // M6: Gate rival assimilation broadcasts behind fog-of-war so unseen wars never leak
+    if (this.isRevealed(winner.x, winner.y) || this.isRevealed(loser.x, loser.y)) {
+      this._pushFloater(winner.x, winner.y, '+ HEGEMON', '#fb923c');
+      this._pushLimbAlert(loser.x, loser.y, '#58b8a8', `${loser.name} assimilated`, 'collapse', 10.0);
+      this._emitAudio('rival_collapse', loser.x, loser.y, 1.0, loser.id, 0);
+      this.logEvent(`RIVAL ASSIMILATION: ${winner.name} (HEGEMON) ABSORBED ${loser.name}`, loser.x, loser.y);
+    }
+  },
+
+  _tickRivals(dt) {
+    const surrenderMult = 1 + this.mods.surrenderBonus + (this.activeGambits.decapitation > 0 ? 0.65 : 0);
+    const numRivals = this.rivals.length;
+    let aliveRivalsCnt = 0;
+    for (let r = 0; r < numRivals; r++) if (this.rivals[r].alive) aliveRivalsCnt++;
+    const rivalFairPhysCap = Math.min(1200, Math.floor(5600 / Math.max(1, aliveRivalsCnt)));
+    const gW = this._gridW, gH = this._gridH;
+    if (!this._siegeCnt) {
+      this._siegeCnt = new Int32Array(32);
+      this._siegePow = new Float64Array(32);
+    }
+    const siegeCnt = this._siegeCnt;
+    const siegePow = this._siegePow;
+    const soldierMult = this.mods.soldierCombatMult || 1.0;
+
+    for (let a = 0; a < numRivals; a++) {
+      const rA = this.rivals[a];
+      if (!rA.alive) continue;
+      const rSp = rA.species || rA.archetype;
+      const rPers = GAME.personalities[rA.personality] || GAME.personalities.curious;
+
+      // C1: Clamp HP while a collapse prompt is open for this rival
+      if (this.collapsePrompt && this.collapsePrompt.rivalId === rA.id) {
+        rA.hp = Math.max(1, rA.hp);
+      }
+
+      if (rA.hp < rA.maxHp * 0.72 && rA.personality !== 'paranoid' && rA.personality !== 'desperate') {
+        this._shiftRivalPers(rA, 'paranoid', '+ Caution', 'Border attrition below 72% integrity', '#d96b6b');
+      } else if ((rA.mass || 0) < 3 && this.windowNum >= 2 && rA.personality !== 'desperate') {
+        this._shiftRivalPers(rA, 'desperate', '+ Plasticity', 'Local reserves depleted; risk escalated', '#d8a657');
+      } else if (this.windowNum >= 3 && rA.hp >= rA.maxHp * 0.96 && rA.personality !== 'hegemon' && rA.personality !== 'architect') {
+        this._shiftRivalPers(rA, 'architect', '− Caution', 'Uncontested expansion steadied architecture', '#58b8a8');
+      }
+
+      // Eciton Nomadic Rivals drift strictly across passable dry land (0.02..0.44)!
+      if (rSp.nomadic && this._geoGrid) {
+        const nx = Math.max(-0.88, Math.min(0.88, rA.x + Math.cos(this.totalTime * 0.12 + a) * 0.0012 * dt));
+        const ny = Math.max(-0.74, Math.min(0.74, rA.y + Math.sin(this.totalTime * 0.15 + a) * 0.0012 * dt));
+        if (this._isDryLandPos(nx, ny, 0.02, 0.44)) {
+          rA.x = nx;
+          rA.y = ny;
+        }
+      }
+
+      // Decision 4A: Equal-Parity Rival Economy, Integer Senescence & E1 Seed Recovery
+      if (!rA.logicalMultiplier) rA.logicalMultiplier = 1.0;
+      const physCount = rA.id < 32 ? this._factionCounts[rA.id] : 0;
+      // Living rival Core deploys replacement seed if all physical probes wiped (mirrors player E1)
+      if (physCount === 0 && rA.hp > 0 && this._freeTop > 8) {
+        this.spawnProbe(rA.x, rA.y, CAT_COLLECTOR, 1, rA.id, OUT_NORMAL);
+      }
+      // Physical Collectors haul into rA.mass; offscreen logical probes (> max(8, physCount)) contribute bounded basin yield
+      const offscreenProbes = Math.max(0, rA.probes - Math.max(8, physCount));
+      const offscreenHarvest = (offscreenProbes > 0 ? Math.min(320, offscreenProbes * 0.012) : 0.05) * (rSp.repBias || 1.0) * (rPers.repMult || 1.0) * (1 + (rA.mods?.harvestFlat || 0)) * this.config.rivalAggression;
+      rA.mass = (rA.mass || 0) + offscreenHarvest * dt;
+      // Integer-clean senescence attrition (rA.probes ALWAYS stays an exact integer!)
+      if (rA.probes > 6) {
+        rA.senescenceAccum = (rA.senescenceAccum || 0) + rA.probes * 0.0046 * dt;
+        const lost = Math.floor(rA.senescenceAccum);
+        if (lost > 0) {
+          rA.senescenceAccum -= lost;
+          rA.probes = Math.max(6, Math.round(rA.probes - lost));
+        }
+      }
+      if (rA.probes < physCount) rA.probes = physCount;
+      rA.probes = Math.round(rA.probes);
+      if (physCount > 0) {
+        rA.logicalMultiplier = Math.min(8000, Math.max(1.0, rA.probes / physCount));
+      }
+      rA.power = Math.max(0.8, rA.power * 0.98 + (rSp.combatBias * rPers.combatMult * this.config.rivalAggression) * 0.02);
+
+      // Dry-land fallback Forward Relay ONLY if a landlocked/cove rival has 0 relays despite maturing
+      if (!rA.relays) rA.relays = [];
+      if (!rA.caches) rA.caches = [];
+      if (rA.relays.length === 0 && rA.probes >= 30 && (rA.mass || 0) >= 28 && (rA.buildStructCd || 0) <= 0) {
+        const relPos = this._findNearbyDryLand(rA.x, rA.y, 0.09, 0.14, 0.02, 0.44);
+        if (this._isDryLandPos(relPos.x, relPos.y, 0.02, 0.44)) {
+          rA.mass -= 28;
+          rA.relays.push({ x: relPos.x, y: relPos.y });
+          rA.buildStructCd = 9.0;
+        }
+      }
+
+      // Coordinated Rival Raiding Columns (geodesic distances; W2+ aggressive rivals can raid player border/Core!)
+      rA.raidTimer = (rA.raidTimer ?? 10) - dt;
+      if (rA.raidTimer <= 0) {
+        rA.raidTimer = 14 + this.rng.world() * 10;
+        let bestTgt = null, bestD2 = 0.56 * 0.56;
+        for (let b = 0; b < numRivals; b++) {
+          if (b === a || !this.rivals[b].alive) continue;
+          const d2 = _simGeoDist2(this.rivals[b].x, this.rivals[b].y, rA.x, rA.y);
+          if (d2 < bestD2) { bestD2 = d2; bestTgt = { x: this.rivals[b].x, y: this.rivals[b].y, rivalId: this.rivals[b].id }; }
+        }
+        // In W2+, aggressive/hegemon/voracious rivals also evaluate raiding nearby player Relays or Core
+        if (this.windowNum >= 2 && (rA.personality === 'hegemon' || rA.personality === 'voracious' || rA.personality === 'territorial' || rA.directive === 'aggression')) {
+          const raidPlR2 = 0.48 * 0.48;
+          for (let b = 0; b < this.bivouacs.length; b++) {
+            const bv = this.bivouacs[b];
+            const d2 = _simGeoDist2(bv.x, bv.y, rA.x, rA.y);
+            if (d2 < raidPlR2 && d2 < bestD2) { bestD2 = d2; bestTgt = { x: bv.x, y: bv.y, rivalId: 0 }; }
+          }
+        }
+        if (!bestTgt) {
+          for (let n = 0; n < this.nodes.length; n += 3) {
+            const nd = this.nodes[n];
+            if (nd.tier < 2 || nd.amount <= 0.1) continue;
+            const d2 = _simGeoDist2(nd.x, nd.y, rA.x, rA.y);
+            if (d2 < bestD2) { bestD2 = d2; bestTgt = { x: nd.x, y: nd.y }; }
+          }
+        }
+        rA.raidTarget = bestTgt;
+      }
+
+      // Unified O(1) Spatial-Grid Physical Siege Scan around rA's Core (handles BOTH Rival-vs-Rival and Player-vs-Rival physically — M5/M6!)
+      if (((a + this._tickSeq) & 1) !== 0) continue;
+      const siegeDt = dt * 2.0;
+      const gridMask = this._gridMask;
+      const cgx = Math.max(0, Math.min(gW - 1, ((rA.x + 1.0) * 0.5 * gW) | 0));
+      const cgy = Math.max(0, Math.min(gH - 1, ((rA.y + 0.85) / 1.70 * gH) | 0));
+      const uLat = rA.y * SIM_LAT_SCALE;
+      const uLat2 = uLat * uLat;
+      const cosLatA = Math.max(0.28, 1.0 - 0.5 * uLat2 + 0.0416667 * uLat2 * uLat2);
+      const rx = Math.min(8, Math.ceil(0.16 / (cosLatA * SIM_X_ASPECT * (2.0 / gW))) + 1);
+      const ry = Math.min(5, Math.ceil(0.16 / (1.70 / gH)) + 1);
+      const selfAndAberrMask = (1 << (rA.id & 31)) | (1 << 30);
+      let hasHostileCell = false;
+      for (let oy = -ry; oy <= ry && !hasHostileCell; oy++) {
+        const ny = cgy + oy;
+        if (ny < 0 || ny >= gH) continue;
+        const rowOff = ny * gW;
+        for (let ox = -rx; ox <= rx; ox++) {
+          const nx = ((cgx + ox) % gW + gW) % gW;
+          if ((gridMask[rowOff + nx] & ~selfAndAberrMask) !== 0) { hasHostileCell = true; break; }
+        }
+      }
+      if (!hasHostileCell) {
+        if (rA.hp > 0 && rA.hp < rA.maxHp && !(this.collapsePrompt && this.collapsePrompt.rivalId === rA.id)) {
+          rA.hp = Math.min(rA.maxHp, rA.hp + 0.20 * siegeDt);
+        }
+        continue;
+      }
+
+      siegeCnt.fill(0);
+      siegePow.fill(0);
+      let nearbyPlayerTotal = 0;
+      let nearbyPlayerPow = 0;
+      let nearbyRivalDef = 0;
+      const siegeR2 = 0.16 * 0.16;
+      for (let oy = -ry; oy <= ry; oy++) {
+        const ny = cgy + oy;
+        if (ny < 0 || ny >= gH) continue;
+        const rowOff = ny * gW;
+        for (let ox = -rx; ox <= rx; ox++) {
+          const nx = ((cgx + ox) % gW + gW) % gW;
+          if (gridMask[rowOff + nx] === 0) continue;
+          let i = this._gridHead[rowOff + nx];
+          while (i !== -1) {
+            if (this.alive[i]) {
+              if (_simGeoDist2(this.px[i], this.py[i], rA.x, rA.y) < siegeR2) {
+                const f = this.faction[i];
+                const tPow = GAME.specTiers[(this.tier[i] || 1) - 1].mult;
+                if (f === 0) {
+                  nearbyPlayerTotal++;
+                  nearbyPlayerPow += (this.cat[i] === CAT_SOLDIER ? 2.8 * soldierMult : 1.0) * tPow;
+                } else if (f === rA.id) {
+                  nearbyRivalDef += (this.cat[i] === CAT_SOLDIER ? 2.2 : 1.0) * tPow;
+                } else if (f > 0 && f < 32) {
+                  siegeCnt[f]++;
+                  siegePow[f] += (this.cat[i] === CAT_SOLDIER ? 2.6 : 1.0) * tPow;
+                }
+              }
+            }
+            i = this._gridNext[i];
+          }
+        }
+      }
+
+      let underSiege = false;
+      const rLogM = Math.max(1.0, rA.logicalMultiplier || 1.0);
+
+      // 1) Physical Rival-vs-Rival Siege (M6: requires >= 3 real attacking rival probes at rA's Core — no distance-only drain!)
+      let topAttId = -1, topAttScore = 0;
+      for (let b = 0; b < numRivals; b++) {
+        const rB = this.rivals[b];
+        if (!rB.alive || rB.id === rA.id || rB.id >= 32) continue;
+        if (siegeCnt[rB.id] >= 3 && siegePow[rB.id] > topAttScore) {
+          topAttScore = siegePow[rB.id];
+          topAttId = b;
+        }
+      }
+      if (topAttId >= 0) {
+        const rB = this.rivals[topAttId];
+        const bLogM = Math.max(1.0, rB.logicalMultiplier || 1.0);
+        const poolScaleB = Math.pow(rLogM / bLogM, 0.35);
+        const attPower = topAttScore * rB.power * (rB.mods?.combatMult || 1.0);
+        const defPower = Math.max(6, (nearbyRivalDef * poolScaleB + Math.min(18, rA.probes * 0.008)) * rA.power * (rA.mods?.combatMult || 1.0) * 0.50);
+        const rRatio = attPower / defPower;
+        if (rRatio > 1.05) {
+          underSiege = true;
+          const rSiegeDps = Math.min(24.0, (rRatio - 0.95) * 5.2);
+          rA.hp -= rSiegeDps * siegeDt;
+          if (this.conflicts && this.conflicts.length < 16 && this.rng.combat() < 0.14) {
+            const mx = rA.x, my = rA.y;
+            if (this.isLiveVisible(mx, my)) {
+              this.conflicts.push({
+                x: mx, y: my,
+                facA: rB.id, facB: rA.id,
+                colA: rB.species?.rivalColor || '#fb7185', colB: rSp.rivalColor || '#f5be41', ttl: 2.8
+              });
+            }
+            if (this.isRevealed(rA.x, rA.y)) {
+              this._pushLimbAlert(mx, my, '#d99a5b', 'Rival siege', 'skirmish', 6.5);
+            }
+          }
+          if ((rA.hp <= rA.maxHp * 0.22 && rRatio > 1.25) || rA.hp <= 0) {
+            if (!(this.collapsePrompt && this.collapsePrompt.rivalId === rA.id)) {
+              this._assimilateRival(rB, rA, rivalFairPhysCap);
+              continue;
+            } else {
+              rA.hp = Math.max(1, rA.hp);
+            }
+          }
+        }
+      }
+      if (!rA.alive) continue;
+
+      // 2) Physical Player vs. Rival Siege (requires >= 3 real physical player probes within 0.16 geodesic radius + revealed Core)
+      if (this.isRevealed(rA.x, rA.y) && nearbyPlayerTotal >= 3) {
+        const decapMult = this.activeGambits.decapitation > 0 ? 1.65 : 1.0;
+        const pLogM = Math.max(1.0, this.logicalMultiplier || 1.0);
+        const poolScaleR = Math.pow(rLogM / pLogM, 0.35);
+        const localPower = nearbyPlayerPow * this.mods.combatMult * (this.playerSpecies.combatBias || 1.0) * decapMult;
+        const rivalDefense = Math.max(8, (nearbyRivalDef * poolScaleR + Math.min(20, rA.probes * 0.008)) * rA.power * (rA.mods?.combatMult || 1.0) * 0.55);
+        const ratio = localPower / rivalDefense;
+        if (ratio > 1.15) {
+          underSiege = true;
+          // C1 / R36d: Never damage past 1 HP or auto-resolve while any collapsePrompt or miraclePrompt is open!
+          if (this.collapsePrompt || this.miraclePrompt) {
+            rA.hp = Math.max(1, rA.hp);
+            continue;
+          }
+          const siegeDps = Math.min(28.0, (ratio - 1.0) * 6.0 * surrenderMult);
+          rA.hp -= siegeDps * siegeDt;
+          if (rA.hp <= rA.maxHp * 0.22) {
+            if (this.interactiveCollapse) {
+              rA.hp = Math.max(1, rA.hp);
+              this.collapsePrompt = {
+                rivalId: rA.id,
+                name: rA.name,
+                species: rSp,
+                personality: GAME.personalities[rA.personality]?.label || rA.personality,
+                probes: rA.probes,
+                x: rA.x,
+                y: rA.y
+              };
+              this._pushLimbAlert(rA.x, rA.y, '#58b8a8', `${rA.name} collapsing`, 'collapse', 10.0);
+              this._emitAudio('rival_collapse', rA.x, rA.y, 1.0, rA.id, 0);
+              this.logEvent(`${rA.name} core failing — choose Assimilate or Dismantle`, rA.x, rA.y);
+              return;
+            }
+            // Headless or fallback automatic assimilation
+            this._pushLimbAlert(rA.x, rA.y, '#58b8a8', `${rA.name} collapsing`, 'collapse', 10.0);
+            this._emitAudio('rival_collapse', rA.x, rA.y, 1.0, rA.id, 0);
+            this.collapsePrompt = { rivalId: rA.id };
+            this.resolveCollapseChoice('assimilate');
+            continue;
+          }
+        }
+      }
+
+      // 3) Passive Core integrity regeneration when unbesieged (M6: 0.20 hp/s)
+      if (!underSiege && rA.hp > 0 && rA.hp < rA.maxHp && !(this.collapsePrompt && this.collapsePrompt.rivalId === rA.id)) {
+        rA.hp = Math.min(rA.maxHp, rA.hp + 0.20 * siegeDt);
+      }
+    }
+
+    // O(1) Physical Rival Siege on Player Home Core (bivouacs[0]) — ONCE per tick with gridMask early-out!
+    // Contract A.2: Player coreHp takes siege damage ONLY from >= 3 live rival physical probes within 0.12 geodesic radius of bivouacs[0]!
+    const core = this.bivouacs && this.bivouacs[0];
+    if (core) {
+      const gridMask = this._gridMask;
+      const cgx = Math.max(0, Math.min(gW - 1, ((core.x + 1.0) * 0.5 * gW) | 0));
+      const cgy = Math.max(0, Math.min(gH - 1, ((core.y + 0.85) / 1.70 * gH) | 0));
+      const uCore = core.y * SIM_LAT_SCALE;
+      const uCore2 = uCore * uCore;
+      const cosLatC = Math.max(0.28, 1.0 - 0.5 * uCore2 + 0.0416667 * uCore2 * uCore2);
+      const rxC = Math.min(6, Math.ceil(0.12 / (cosLatC * SIM_X_ASPECT * (2.0 / gW))) + 1);
+      const ryC = Math.min(4, Math.ceil(0.12 / (1.70 / gH)) + 1);
+      const playerMask = (1 << 0) | (1 << 30);
+      let hasCoreThreat = false;
+      for (let oy = -ryC; oy <= ryC && !hasCoreThreat; oy++) {
+        const ny = cgy + oy;
+        if (ny < 0 || ny >= gH) continue;
+        const rowOff = ny * gW;
+        for (let ox = -rxC; ox <= rxC; ox++) {
+          const nx = ((cgx + ox) % gW + gW) % gW;
+          if ((gridMask[rowOff + nx] & ~playerMask) !== 0) { hasCoreThreat = true; break; }
+        }
+      }
+      if (!hasCoreThreat) {
+        if (this.coreHp > 0 && this.coreHp < 100) {
+          this.coreHp = Math.min(100, this.coreHp + 0.35 * dt);
+          core.hp = this.coreHp;
+        }
+        return;
+      }
+      const coreSiegeR2 = 0.12 * 0.12;
+      let enemyTotal = 0, enemyPower = 0, defPower = 0;
+      for (let oy = -ryC; oy <= ryC; oy++) {
+        const ny = cgy + oy;
+        if (ny < 0 || ny >= gH) continue;
+        const rowOff = ny * gW;
+        for (let ox = -rxC; ox <= rxC; ox++) {
+          const nx = ((cgx + ox) % gW + gW) % gW;
+          if (gridMask[rowOff + nx] === 0) continue;
+          let i = this._gridHead[rowOff + nx];
+          while (i !== -1) {
+            if (this.alive[i]) {
+              if (_simGeoDist2(this.px[i], this.py[i], core.x, core.y) < coreSiegeR2) {
+                const f = this.faction[i];
+                if (f === 0) {
+                  defPower += (this.cat[i] === CAT_SOLDIER ? 2.6 * soldierMult : 1.0) * this.logicalMultiplier;
+                } else if (f > 0 && f < 255) {
+                  const rvE = this.rivals[f - 1];
+                  if (rvE && rvE.alive) {
+                    enemyTotal++;
+                    enemyPower += (this.cat[i] === CAT_SOLDIER ? 2.6 : 1.0) * (rvE.logicalMultiplier || 1.0) * (this._rivalCombatMults[f - 1] || 1.0);
+                  }
+                }
+              }
+            }
+            i = this._gridNext[i];
+          }
+        }
+      }
+      if (enemyTotal >= 3) {
+        const playerDef = Math.max(12, defPower * this.mods.combatMult * (this.playerSpecies.combatBias || 1.0));
+        const siegeRatio = enemyPower / playerDef;
+        if (siegeRatio > 1.15) {
+          this.coreHp = Math.max(0, this.coreHp - Math.min(18.0, (siegeRatio - 1.0) * 3.8) * dt);
+          core.hp = this.coreHp;
+          this._pushLimbAlert(core.x, core.y, '#d96b6b', 'Core under siege', 'skirmish', 6.5);
+        }
+      } else if (enemyTotal === 0 && this.coreHp > 0 && this.coreHp < 100) {
+        this.coreHp = Math.min(100, this.coreHp + 0.35 * dt);
+        core.hp = this.coreHp;
+      }
+    }
+  }
+
+  // Coarse offline catch-up simulator (R21, E4, C2): < 500 ms for 24h, capped windowNum, advances alive rivals
+};

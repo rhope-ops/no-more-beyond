@@ -1,0 +1,725 @@
+import { GAME } from '../catalog.js';
+import {
+  CAT_COLLECTOR, CAT_EXPLORER, CAT_LOGISTIC, CAT_SOLDIER, CAT_ARCHITECT, CAT_DIRECTOR,
+  OUT_NORMAL, OUT_INSIGHT, OUT_REVELATION, OUT_ANOMALY, OUT_ABERRATION
+} from './state.js';
+
+export const saveMethods = {
+  _encodeFogRle() {
+    const fog = this.fog;
+    const len = fog.length;
+    if (len === 0) return [];
+    const out = [fog[0] ? 1 : 0];
+    let cur = fog[0] ? 1 : 0;
+    let run = 1;
+    for (let i = 1; i < len; i++) {
+      const v = fog[i] ? 1 : 0;
+      if (v === cur) {
+        run++;
+      } else {
+        out.push(run);
+        cur = v;
+        run = 1;
+      }
+    }
+    out.push(run);
+    return out;
+  },
+
+  serialize() {
+    // Build 6x5 player probe category/tier histogram for faithful respawn on load (C3)
+    const probeHist = new Array(30).fill(0);
+    const hw = Math.min(this.maxProbes, this._highWaterSlot);
+    for (let i = 0; i < hw; i++) {
+      if (this.alive[i] && this.faction[i] === 0) {
+        const c = Math.max(0, Math.min(5, this.cat[i]));
+        const t = Math.max(0, Math.min(4, (this.tier[i] || 1) - 1));
+        probeHist[c * 5 + t]++;
+      }
+    }
+    const nodeState = [];
+    const extraNodes = [];
+    for (let n = 0; n < this.nodes.length; n++) {
+      const nd = this.nodes[n];
+      if (nd.quakeSpawned) {
+        extraNodes.push({
+          x: Math.round(nd.x * 10000) / 10000,
+          y: Math.round(nd.y * 10000) / 10000,
+          tier: nd.tier,
+          amount: Math.round((nd.amount || 0) * 100) / 100,
+          maxAmount: Math.round((nd.maxAmount || nd.amount || 0) * 100) / 100,
+          size: nd.size || 1.1,
+          maxSlots: nd.maxSlots || 6,
+          owner: nd.owner ?? -1,
+          contestedWindows: nd.contestedWindows || 0
+        });
+      } else {
+        nodeState.push([
+          Math.round((nd.amount || 0) * 100) / 100,
+          nd.owner ?? -1,
+          nd.contestedWindows || 0
+        ]);
+      }
+    }
+    const rivalState = this.rivals.map(r => ({
+      id: r.id,
+      x: Math.round(r.x * 10000) / 10000,
+      y: Math.round(r.y * 10000) / 10000,
+      hp: Math.round((r.hp || 0) * 100) / 100,
+      maxHp: r.maxHp || 280,
+      probes: Math.round(r.probes || 0),
+      logicalMultiplier: Math.round((r.logicalMultiplier || 1) * 1000) / 1000,
+      mass: Math.round((r.mass || 0) * 100) / 100,
+      power: Math.round((r.power || 1) * 1000) / 1000,
+      mods: r.mods || null,
+      personality: r.personality,
+      drives: r.drives ? {
+        hunger: Math.round(r.drives.hunger ?? 50),
+        caution: Math.round(r.drives.caution ?? 40),
+        plasticity: Math.round(r.drives.plasticity ?? 45)
+      } : null,
+      directive: r.directive,
+      relays: Array.isArray(r.relays) ? r.relays.map(rl => ({ x: Math.round(rl.x * 10000) / 10000, y: Math.round(rl.y * 10000) / 10000 })) : [],
+      caches: Array.isArray(r.caches) ? r.caches.map(rc => ({ x: Math.round(rc.x * 10000) / 10000, y: Math.round(rc.y * 10000) / 10000, stored: Math.round((rc.stored || 0) * 10) / 10, cap: rc.cap || 120, faction: r.id })) : [],
+      alive: Boolean(r.alive),
+      assimilatedBy: r.assimilatedBy ?? -1,
+      dismantled: Boolean(r.dismantled),
+      lastSeen: r.lastSeen || null,
+      chronicle: Array.isArray(r.chronicle) ? r.chronicle.slice(0, 12) : []
+    }));
+
+    const introspectionPending = (this.phase === 'introspection' && this.introspectionPools)
+      ? {
+          accIds: (this.introspectionPools.accumulation || []).map(c => c.id),
+          hivIds: (this.introspectionPools.hivemind || []).map(c => c.id),
+          bpItems: (this.introspectionPools.blueprint || []).map(c => c.kind === 'blueprint_gamble' ? { kind: 'blueprint_gamble', bpId: c.bpId } : { id: c.id }),
+          picks: {
+            accumulation: Array.isArray(this.introspectionPicks?.accumulation) ? [...this.introspectionPicks.accumulation] : [],
+            hivemind: Array.isArray(this.introspectionPicks?.hivemind) ? [...this.introspectionPicks.hivemind] : [],
+            blueprint: Array.isArray(this.introspectionPicks?.blueprint) ? [...this.introspectionPicks.blueprint] : []
+          },
+          rerolls: this.introspectionRerolls ? { ...this.introspectionRerolls } : { accumulation: -1, hivemind: -1, blueprint: -1 }
+        }
+      : null;
+
+    this._syncBankedQueue();
+    const rngState = {
+      main: this.rand.getState(),
+      world: this.rng.world.getState(),
+      improv: this.rng.improv.getState(),
+      combat: this.rng.combat.getState(),
+      swarm: this.rng.swarm.getState(),
+      weather: this.rng.weather.getState(),
+      draft: this.rng.draft.getState(),
+      space: this.rng.space.getState()
+    };
+
+    return JSON.stringify({
+      v: 2,
+      seed: this.seed,
+      savedAt: Date.now(),
+      config: this.config,
+      phase: this.phase,
+      phaseTime: Math.round((this.phaseTime || 0) * 100) / 100,
+      totalTime: Math.round((this.totalTime || 0) * 100) / 100,
+      coreHp: Math.round((this.coreHp ?? 100) * 100) / 100,
+      autoCycle: Boolean(this.autoCycle),
+      bankedIntrospections: this.bankedIntrospections || 0,
+      bankedDraftQueue: this.bankedDraftQueue.slice(0, GAME.memory.maxBankedIntrospections).map(b => ({
+        windowNum: b.windowNum,
+        era: b.era
+      })),
+      currentDraftEra: this.currentDraftEra || this.getEraForWindow(this.windowNum),
+      _currentDraftIsBanked: Boolean(this._currentDraftIsBanked),
+      directiveLocked: Boolean(this.directiveLocked),
+      orbitalMiningUnlocked: Boolean(this.orbitalMiningUnlocked),
+      firstMiracleSeen: Boolean(this.firstMiracleSeen),
+      bpSeq: this.bpSeq || 2,
+      windowNum: this.windowNum,
+      scaleTier: this.scaleTier,
+      resources: this.resources,
+      discoveredResources: this.discoveredResources,
+      remainingPlanetMass: this.remainingPlanetMass,
+      logicalMultiplier: this.logicalMultiplier,
+      schemaXp: this.schemaXp,
+      appliedXp: this.appliedXp,
+      capacityCards: this.capacityCards,
+      decayCut: this.decayCut,
+      riskIdx: this.riskIdx,
+      priorityIdx: this.priorityIdx,
+      mods: this.mods,
+      directiveMastery: this.directiveMastery,
+      windowDirective: this.windowDirective,
+      archivedBlueprints: this.archivedBlueprints,
+      volatileBuffer: this.volatileBuffer,
+      activeTrials: this.activeTrials,
+      metaInsights: this.metaInsights,
+      appliedCards: this.appliedCards,
+      ownedUniqueIds: Array.from(this.ownedUniqueIds || []),
+      caches: this.caches,
+      bivouacs: this.bivouacs,
+      energy: this.energy,
+      energyCap: this.energyCap,
+      lowOrbitUnlocked: this.lowOrbitUnlocked,
+      nearOrbitUnlocked: this.nearOrbitUnlocked,
+      exhaustion: this.exhaustion || 0,
+      aggressionStreak: this.aggressionStreak || 0,
+      gambleFailStreak: this.gambleFailStreak || 0,
+      failureSchemaXpThisWindow: this.failureSchemaXpThisWindow || 0,
+      fragmentationMemory: this.fragmentationMemory || 0,
+      convergenceState: this.convergenceState || 'contested',
+      convergenceRoute: this.convergenceRoute || null,
+      launched: Boolean(this.launched),
+      spaceTransition: this.spaceTransition || null,
+      rngState,
+      nodeState,
+      extraNodes,
+      fogRle: this._encodeFogRle(),
+      rivals: rivalState,
+      probeHist,
+      introspectionPending
+    });
+  }
+};
+
+export function safeLoadEngine(EngineClass, rawJson) {
+    try {
+      const data = JSON.parse(rawJson);
+      if (!data || data.v !== 2 || typeof data.seed !== 'number' || !Number.isFinite(data.seed)) return null;
+      const numClamp = (v, lo, hi, fb) => (typeof v === 'number' && Number.isFinite(v)) ? Math.max(lo, Math.min(hi, v)) : fb;
+      const rawCfg = (data.config && typeof data.config === 'object' && !Array.isArray(data.config)) ? data.config : {};
+      const safeCfg = {
+        worldSize: numClamp(rawCfg.worldSize, 0.6, 1.6, GAME.presets.standard.worldSize),
+        rivalAggression: numClamp(rawCfg.rivalAggression, 0.4, 2.0, GAME.presets.standard.rivalAggression),
+        richness: numClamp(rawCfg.richness, 0.5, 2.0, GAME.presets.standard.richness),
+        stormRate: numClamp(rawCfg.stormRate, 0.0, 2.5, GAME.presets.standard.stormRate),
+        volatility: numClamp(rawCfg.volatility, 0.4, 2.5, GAME.presets.standard.volatility),
+        decayRate: numClamp(rawCfg.decayRate, 0.2, 2.5, GAME.presets.standard.decayRate),
+        playerSpecies: (typeof rawCfg.playerSpecies === 'string' && (rawCfg.playerSpecies === 'random' || GAME.species.some(s => s.id === rawCfg.playerSpecies)))
+          ? rawCfg.playerSpecies
+          : GAME.presets.standard.playerSpecies
+      };
+      const eng = new EngineClass(data.seed >>> 0, safeCfg);
+      eng.windowNum = Math.round(numClamp(data.windowNum, 1, 9999, 1));
+      eng.scaleTier = Math.round(numClamp(data.scaleTier, 0, 3, 0));
+      eng.totalTime = numClamp(data.totalTime, 0, 1e9, 0);
+      eng.coreHp = numClamp(data.coreHp, data.phase === 'core_reset' ? 0 : 1, 100, 100);
+      eng.autoCycle = Boolean(data.autoCycle);
+      const validEras = new Set(['early', 'mid', 'late']);
+      eng.bankedDraftQueue = [];
+      if (Array.isArray(data.bankedDraftQueue)) {
+        for (const item of data.bankedDraftQueue) {
+          if (eng.bankedDraftQueue.length >= GAME.memory.maxBankedIntrospections) break;
+          if (!item || typeof item !== 'object') continue;
+          const wn = Math.round(numClamp(item.windowNum, 1, 9999, eng.windowNum));
+          const era = (typeof item.era === 'string' && validEras.has(item.era)) ? item.era : eng.getEraForWindow(wn);
+          eng.bankedDraftQueue.push({ windowNum: wn, era });
+        }
+      }
+      const rawBankedCount = Math.round(numClamp(data.bankedIntrospections, 0, GAME.memory.maxBankedIntrospections, eng.bankedDraftQueue.length));
+      while (eng.bankedDraftQueue.length < rawBankedCount) {
+        eng.bankedDraftQueue.push({ windowNum: eng.windowNum, era: eng.getEraForWindow(eng.windowNum) });
+      }
+      eng.bankedIntrospections = eng.bankedDraftQueue.length;
+      eng.currentDraftEra = (typeof data.currentDraftEra === 'string' && validEras.has(data.currentDraftEra))
+        ? data.currentDraftEra
+        : eng.getEraForWindow(eng.windowNum);
+      eng._currentDraftIsBanked = Boolean(data._currentDraftIsBanked);
+      eng.exhaustion = numClamp(data.exhaustion, 0, 1, 0);
+      eng.aggressionStreak = Math.round(numClamp(data.aggressionStreak, 0, 999, 0));
+      eng.gambleFailStreak = Math.round(numClamp(data.gambleFailStreak, 0, 20, 0));
+      eng.failureSchemaXpThisWindow = numClamp(data.failureSchemaXpThisWindow, 0, 40, 0);
+      eng.fragmentationMemory = numClamp(data.fragmentationMemory, 0, 500, 0);
+      const validConvStates = new Set(['contested', 'converging', 'split', 'sabotage', 'converged']);
+      eng.convergenceState = (typeof data.convergenceState === 'string' && validConvStates.has(data.convergenceState))
+        ? data.convergenceState
+        : 'contested';
+      const validConvRoutes = new Set(['hegemony', 'metabolic', 'cognitive']);
+      eng.convergenceRoute = (typeof data.convergenceRoute === 'string' && validConvRoutes.has(data.convergenceRoute))
+        ? data.convergenceRoute
+        : null;
+      eng.launched = Boolean(data.launched);
+      if (data.spaceTransition && typeof data.spaceTransition === 'object' && !Array.isArray(data.spaceTransition)) {
+        const st = data.spaceTransition;
+        eng.spaceTransition = {
+          v: Math.round(numClamp(st.v, 1, 10, 1)),
+          route: (typeof st.route === 'string' && validConvRoutes.has(st.route)) ? st.route : null,
+          crustMass: numClamp(st.crustMass, 0, 1e12, 0),
+          level: Math.round(numClamp(st.level, 1, 999, 1)),
+          holdouts: Math.round(numClamp(st.holdouts, 0, 16, 0)),
+          archivedBlueprints: Math.round(numClamp(st.archivedBlueprints, 0, 100, 0))
+        };
+      } else {
+        eng.spaceTransition = null;
+      }
+      eng.directiveLocked = Boolean(data.directiveLocked);
+      eng.directivePrompt = !eng.directiveLocked;
+      eng.orbitalMiningUnlocked = Boolean(data.orbitalMiningUnlocked);
+      eng.firstMiracleSeen = Boolean(data.firstMiracleSeen);
+
+      if (data.resources && typeof data.resources === 'object') {
+        for (const r of GAME.resources) {
+          eng.resources[r.id] = numClamp(data.resources[r.id], 0, 1e12, eng.resources[r.id]);
+        }
+      }
+      if (data.discoveredResources && typeof data.discoveredResources === 'object') {
+        for (const r of GAME.resources) {
+          if (r.id in data.discoveredResources) eng.discoveredResources[r.id] = Boolean(data.discoveredResources[r.id]);
+        }
+      }
+      eng.remainingPlanetMass = numClamp(data.remainingPlanetMass, 0, eng.initialPlanetMass, eng.initialPlanetMass);
+      eng.schemaXp = numClamp(data.schemaXp, 0, 1e12, 0);
+      eng.appliedXp = numClamp(data.appliedXp, 0, 1e12, 0);
+      eng._windowXpStart = eng.schemaXp + eng.appliedXp;
+      eng.capacityCards = numClamp(data.capacityCards, 0, 5000, 0);
+      eng.decayCut = numClamp(data.decayCut, -0.3, 0.65, 0);
+      eng.riskIdx = Math.round(numClamp(data.riskIdx, 0, 2, 1));
+      eng.priorityIdx = Math.round(numClamp(data.priorityIdx, 0, 2, 1));
+
+      if (data.mods && typeof data.mods === 'object' && !Array.isArray(data.mods)) {
+        const modBounds = {
+          ratchetExp: [1.0, 2.5], haulMult: [0.4, 12], haulCapFlat: [0, 20], xpRelayMult: [0.2, 12],
+          fidelityFlat: [-0.5, 2.0], repMult: [0.4, 12], xpGainMult: [0.2, 12], diagSpeed: [0.2, 12],
+          combatMult: [0.35, 12], soldierCombatMult: [0.35, 12], surrenderBonus: [0, 10], orbitMult: [0.2, 12],
+          directorRadius: [0.05, 0.45], revBonus: [-0.75, 12], aberrRisk: [0, 5], bonusSlots: [0, 40],
+          harvestFlat: [0, 20], ventMult: [0.2, 12], energyDrainCut: [-0.6, 0.6], sensorBonus: [0, 10],
+          speedBonus: [-0.45, 3.0], salvageBonus: [0, 12], masteryXpMult: [0, 12], driftCut: [0, 0.6],
+          lifespanMult: [0.3, 6.0], chokeBonus: [0, 10], pingCdCut: [0, 0.6], quorumCapMult: [1.0, 4.0],
+          shockCut: [0, 0.8], blackBoxLifeMult: [1.0, 4.0], salvageHaulSlow: [0, 0.5], volatileRevBonus: [0, 12]
+        };
+        for (const k of Object.keys(eng.mods)) {
+          if (typeof eng.mods[k] === 'boolean' && typeof data.mods[k] === 'boolean') {
+            eng.mods[k] = data.mods[k];
+          } else if (typeof eng.mods[k] === 'number' && typeof data.mods[k] === 'number' && Number.isFinite(data.mods[k])) {
+            const b = modBounds[k];
+            eng.mods[k] = b ? numClamp(data.mods[k], b[0], b[1], eng.mods[k]) : numClamp(data.mods[k], -10, 50, eng.mods[k]);
+          }
+        }
+      }
+      if (data.directiveMastery && typeof data.directiveMastery === 'object') {
+        for (const d of GAME.directives) {
+          eng.directiveMastery[d.id] = numClamp(data.directiveMastery[d.id], 0, 1e6, eng.directiveMastery[d.id]);
+        }
+      }
+      if (typeof data.windowDirective === 'string' && GAME.directives.some(d => d.id === data.windowDirective)) {
+        eng.windowDirective = data.windowDirective;
+      }
+      const sanitizeBp = (bp) => (bp && typeof bp === 'object' && typeof bp.id === 'string') ? {
+        ...bp,
+        cost: numClamp(bp.cost, 1, 500, 18),
+        efficiency: numClamp(bp.efficiency, 0.5, 5.0, 1.1),
+        decay: numClamp(bp.decay, 0.05, 1.0, 1.0),
+        diagProgress: numClamp(bp.diagProgress, 0, 1.0, 0),
+        anomalyDelta: numClamp(bp.anomalyDelta, -0.5, 0.5, 0)
+      } : null;
+      eng.archivedBlueprints = Array.isArray(data.archivedBlueprints) ? data.archivedBlueprints.map(sanitizeBp).filter(Boolean) : [];
+      eng.volatileBuffer = Array.isArray(data.volatileBuffer) ? data.volatileBuffer.map(sanitizeBp).filter(Boolean) : [];
+      if (Array.isArray(data.activeTrials)) {
+        eng.activeTrials = data.activeTrials.map(sanitizeBp).filter(Boolean).slice(0, GAME.memory.maxActiveTrials);
+      }
+      // Rebase bpSeq above saved bpSeq and all loaded BP-<n> IDs so reloaded blueprints never collide
+      let maxBpNum = Math.round(numClamp(data.bpSeq, 2, 1e7, eng.bpSeq || 2));
+      for (const list of [eng.archivedBlueprints, eng.volatileBuffer, eng.activeTrials]) {
+        for (const bp of list) {
+          const m = /^BP-(\d+)$/.exec(bp.id);
+          if (m) {
+            const n = parseInt(m[1], 10);
+            if (Number.isFinite(n) && n + 1 > maxBpNum) maxBpNum = n + 1;
+          }
+        }
+      }
+      eng.bpSeq = maxBpNum;
+
+      if (data.metaInsights && typeof data.metaInsights === 'object') {
+        eng.metaInsights = {
+          planetsConquered: Math.round(numClamp(data.metaInsights.planetsConquered, 0, 1e6, 0)),
+          resets: Math.round(numClamp(data.metaInsights.resets, 0, 1e6, 0)),
+          permanentCapacity: numClamp(data.metaInsights.permanentCapacity, 0, 1e5, 0),
+          fidelityFloor: numClamp(data.metaInsights.fidelityFloor, 0, 0.35, 0),
+          worldsSeeded: Array.isArray(data.metaInsights.worldsSeeded) ? data.metaInsights.worldsSeeded.slice(-50) : []
+        };
+      }
+      eng.appliedCards = Array.isArray(data.appliedCards)
+        ? data.appliedCards
+            .filter(c => c && typeof c.id === 'string')
+            .map(c => ({
+              id: c.id,
+              title: String(c.title || c.id),
+              pool: String(c.pool || 'core'),
+              tag: String(c.tag || 'Core'),
+              rarity: String(c.rarity || 'Core')
+            }))
+        : [];
+      eng.ownedUniqueIds = new Set(
+        Array.isArray(data.ownedUniqueIds) ? data.ownedUniqueIds.filter(id => typeof id === 'string') : []
+      );
+
+      // Restore node depletion & ownership (C3) without overwriting remainingPlanetMass (preserves initial crust scale + offline depletion)
+      if (Array.isArray(data.nodeState) && data.nodeState.length > 0) {
+        const nCount = Math.min(data.nodeState.length, eng.nodes.length);
+        for (let n = 0; n < nCount; n++) {
+          const st = data.nodeState[n];
+          if (Array.isArray(st)) {
+            const nd = eng.nodes[n];
+            nd.amount = numClamp(st[0], 0, nd.maxAmount || 1e6, nd.amount);
+            nd.owner = (typeof st[1] === 'number' && Number.isFinite(st[1])) ? Math.round(st[1]) : -1;
+            nd.contestedWindows = Math.round(numClamp(st[2], 0, 10, 0));
+          }
+        }
+      }
+      if (Array.isArray(data.extraNodes) && data.extraNodes.length > 0) {
+        for (let k = 0; k < data.extraNodes.length && eng.nodes.length < 1400; k++) {
+          const ex = data.extraNodes[k];
+          if (!ex || typeof ex !== 'object' || !Number.isFinite(ex.x) || !Number.isFinite(ex.y)) continue;
+          const newId = eng.nodes.length;
+          const maxAmt = numClamp(ex.maxAmount, 10, 1e6, 1200);
+          eng.nodes.push({
+            id: newId,
+            x: numClamp(ex.x, -0.95, 0.95, 0),
+            y: numClamp(ex.y, -0.84, 0.84, 0),
+            tier: Math.round(numClamp(ex.tier, 0, 4, 2)),
+            amount: numClamp(ex.amount, 0, maxAmt, maxAmt),
+            maxAmount: maxAmt,
+            size: numClamp(ex.size, 0.6, 2.5, 1.15),
+            maxSlots: Math.round(numClamp(ex.maxSlots, 3, 20, 6)),
+            chokepoint: true,
+            owner: (typeof ex.owner === 'number' && Number.isFinite(ex.owner)) ? Math.round(ex.owner) : -1,
+            contested: false,
+            contestedWindows: Math.round(numClamp(ex.contestedWindows, 0, 10, 0)),
+            quakeSpawned: true
+          });
+          eng._addNodeToGrid(newId);
+        }
+      }
+
+      // Restore Bivouacs & Caches
+      if (Array.isArray(data.bivouacs) && data.bivouacs.length > 0) {
+        const validBiv = data.bivouacs
+          .filter(b => b && Number.isFinite(b.x) && Number.isFinite(b.y))
+          .map((b, idx) => ({
+            x: numClamp(b.x, -0.95, 0.95, 0),
+            y: numClamp(b.y, -0.84, 0.84, 0),
+            hp: numClamp(b.hp, 0, 100, idx === 0 ? eng.coreHp : 100),
+            kind: b.kind || (idx === 0 ? 'core' : 'relay')
+          }));
+        if (validBiv.length > 0) {
+          validBiv[0].hp = eng.coreHp;
+          eng.bivouacs = validBiv;
+        }
+      }
+      if (Array.isArray(data.caches)) {
+        eng.caches = data.caches
+          .filter(c => c && Number.isFinite(c.x) && Number.isFinite(c.y))
+          .map(c => ({
+            x: numClamp(c.x, -0.95, 0.95, 0),
+            y: numClamp(c.y, -0.84, 0.84, 0),
+            stored: numClamp(c.stored, 0, 1e6, 0),
+            cap: numClamp(c.cap, 20, 1e5, 120),
+            faction: c.faction ?? 0
+          }));
+      }
+
+      // Restore Fog-of-War RLE (C3) before re-lighting live structures/probes
+      if (Array.isArray(data.fogRle) && data.fogRle.length >= 2) {
+        eng.fog.fill(0);
+        eng.liveVision.fill(0);
+        let val = data.fogRle[0] ? 1 : 0;
+        let ptr = 0;
+        const fLen = eng.fog.length;
+        for (let r = 1; r < data.fogRle.length && ptr < fLen; r++) {
+          const run = Math.max(0, Math.min(fLen - ptr, Math.round(Number(data.fogRle[r]) || 0)));
+          if (val === 1 && run > 0) eng.fog.fill(1, ptr, ptr + run);
+          ptr += run;
+          val = val ? 0 : 1;
+        }
+        eng.fogDirty = true;
+      }
+      if (eng.bivouacs[0]) eng.revealFog(eng.bivouacs[0].x, eng.bivouacs[0].y, 0.052);
+      for (let b = 1; b < eng.bivouacs.length; b++) eng.revealFog(eng.bivouacs[b].x, eng.bivouacs[b].y, 0.044);
+      for (const c of eng.caches) eng.revealFog(c.x, c.y, 0.028);
+
+      const sanitizeChronicle = (arr) => {
+        if (!Array.isArray(arr)) return [];
+        const out = [];
+        for (const item of arr) {
+          if (out.length >= 12) break;
+          if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+          out.push({
+            w: Math.round(numClamp(item.w, 1, 9999, eng.windowNum)),
+            t: Math.round(numClamp(item.t, 0, 1e9, 0)),
+            delta: typeof item.delta === 'string' ? item.delta.slice(0, 64) : '',
+            reason: typeof item.reason === 'string' ? item.reason.slice(0, 160) : ''
+          });
+        }
+        return out;
+      };
+
+      const sanitizeLastSeen = (ls, fallbackPers) => {
+        if (!ls || typeof ls !== 'object' || Array.isArray(ls)) return null;
+        return {
+          hpPct: Math.round(numClamp(ls.hpPct, 0, 100, 100)),
+          probes: Math.round(numClamp(ls.probes, 0, 1200000, 1)),
+          relays: Math.round(numClamp(ls.relays, 0, 16, 0)),
+          caches: Math.round(numClamp(ls.caches, 0, 32, 0)),
+          windowNum: Math.round(numClamp(ls.windowNum, 1, 9999, eng.windowNum)),
+          t: Math.round(numClamp(ls.t, 0, 1e9, 0)),
+          personality: (typeof ls.personality === 'string' && GAME.personalities[ls.personality]) ? ls.personality : fallbackPers,
+          drives: (ls.drives && typeof ls.drives === 'object' && !Array.isArray(ls.drives))
+            ? {
+                hunger: Math.round(numClamp(ls.drives.hunger, 0, 100, 50)),
+                caution: Math.round(numClamp(ls.drives.caution, 0, 100, 40)),
+                plasticity: Math.round(numClamp(ls.drives.plasticity, 0, 100, 45))
+              }
+            : null,
+          chronicle: sanitizeChronicle(ls.chronicle)
+        };
+      };
+
+      // Restore Rivals & Reconcile Rival Physical Probes (C3)
+      if (Array.isArray(data.rivals) && data.rivals.length > 0) {
+        const byId = new Map();
+        for (const rs of data.rivals) if (rs && typeof rs.id === 'number') byId.set(rs.id, rs);
+        // Clear default constructor rival probes before repopulating exact saved state
+        for (let p = 0; p < eng._highWaterSlot; p++) {
+          if (eng.alive[p] && eng.faction[p] > 0) eng.killProbe(p);
+        }
+        eng.wrecks = [];
+        for (const rv of eng.rivals) {
+          const rs = byId.get(rv.id);
+          if (!rs) continue;
+          rv.x = numClamp(rs.x, -0.95, 0.95, rv.x);
+          rv.y = numClamp(rs.y, -0.84, 0.84, rv.y);
+          rv.maxHp = numClamp(rs.maxHp, 50, 2000, rv.maxHp || 280);
+          rv.hp = numClamp(rs.hp, 0, rv.maxHp, rv.hp);
+          rv.probes = Math.round(numClamp(rs.probes, 0, 1200000, rv.probes));
+          rv.logicalMultiplier = numClamp(rs.logicalMultiplier, 1.0, 8000, 1.0);
+          rv.mass = numClamp(rs.mass, 0, 1e9, rv.mass || 0);
+          rv.power = numClamp(rs.power, 0.2, 8.0, rv.power || 1.0);
+          if (rs.mods && typeof rs.mods === 'object' && rv.mods) {
+            for (const mk of Object.keys(rv.mods)) {
+              if (typeof rs.mods[mk] === 'number' && Number.isFinite(rs.mods[mk])) rv.mods[mk] = rs.mods[mk];
+            }
+          }
+          if (typeof rs.personality === 'string' && GAME.personalities[rs.personality]) rv.personality = rs.personality;
+          if (rs.drives && typeof rs.drives === 'object' && !Array.isArray(rs.drives) && rv.drives) {
+            rv.drives.hunger = Math.round(numClamp(rs.drives.hunger, 0, 100, rv.drives.hunger));
+            rv.drives.caution = Math.round(numClamp(rs.drives.caution, 0, 100, rv.drives.caution));
+            rv.drives.plasticity = Math.round(numClamp(rs.drives.plasticity, 0, 100, rv.drives.plasticity));
+            rv.drives.voracity = rv.drives.hunger;
+            rv.drives.paranoia = rv.drives.caution;
+          }
+          if (typeof rs.directive === 'string' && GAME.directives.some(d => d.id === rs.directive)) rv.directive = rs.directive;
+          rv.relays = Array.isArray(rs.relays)
+            ? rs.relays.filter(rl => rl && Number.isFinite(rl.x) && Number.isFinite(rl.y)).slice(0, 8).map(rl => ({ x: numClamp(rl.x, -0.95, 0.95, rv.x), y: numClamp(rl.y, -0.84, 0.84, rv.y) }))
+            : [];
+          rv.caches = Array.isArray(rs.caches)
+            ? rs.caches.filter(rc => rc && Number.isFinite(rc.x) && Number.isFinite(rc.y)).slice(0, 12).map(rc => ({ x: numClamp(rc.x, -0.95, 0.95, rv.x), y: numClamp(rc.y, -0.84, 0.84, rv.y), stored: numClamp(rc.stored, 0, 1e5, 0), cap: numClamp(rc.cap, 20, 1e5, 120), faction: rv.id }))
+            : [];
+          rv.alive = Boolean(rs.alive);
+          rv.assimilatedBy = (typeof rs.assimilatedBy === 'number' && Number.isFinite(rs.assimilatedBy)) ? Math.round(rs.assimilatedBy) : -1;
+          rv.dismantled = Boolean(rs.dismantled);
+          rv.lastSeen = sanitizeLastSeen(rs.lastSeen, rv.personality);
+          if (Array.isArray(rs.chronicle)) rv.chronicle = sanitizeChronicle(rs.chronicle);
+          if (rv.alive && rv.probes > 0) {
+            const wantPhys = Math.min(24, Math.max(1, rv.probes));
+            const anchors = [{ x: rv.x, y: rv.y }, ...rv.relays];
+            for (let k = 0; k < wantPhys; k++) {
+              const anc = anchors[k % anchors.length];
+              const ang = k * 2.39996;
+              const catPick = k % 4 === 0 ? CAT_SOLDIER : (k % 5 === 1 ? CAT_EXPLORER : (k % 5 === 2 ? CAT_LOGISTIC : CAT_COLLECTOR));
+              eng.spawnProbe(anc.x + Math.cos(ang) * 0.012, anc.y + Math.sin(ang) * 0.009, catPick, 1, rv.id, OUT_NORMAL);
+            }
+            const actualPhys = rv.id < 32 ? eng._factionCounts[rv.id] : wantPhys;
+            if (actualPhys > 0) rv.logicalMultiplier = Math.min(8000, Math.max(1.0, rv.probes / actualPhys));
+          }
+        }
+      }
+
+      // Respawn player probes from saved category/tier histogram (C3)
+      if (Array.isArray(data.probeHist) && data.probeHist.length === 30) {
+        for (let p = 0; p < eng._highWaterSlot; p++) {
+          if (eng.alive[p] && eng.faction[p] === 0) eng.killProbe(p);
+        }
+        eng.blackBoxes = [];
+        if (eng.cairns && eng.cairns[0]) { eng.cairns[0].mass = 0; eng.cairns[0].husks = 0; }
+        let totalWant = 0;
+        for (let k = 0; k < 30; k++) totalWant += Math.max(0, Math.round(Number(data.probeHist[k]) || 0));
+        const capSpawn = Math.min(650, totalWant);
+        const scale = totalWant > capSpawn && totalWant > 0 ? capSpawn / totalWant : 1.0;
+        const anchors = eng.bivouacs.length > 0 ? eng.bivouacs : [{ x: 0, y: 0 }];
+        let spawned = 0;
+        for (let c = 0; c < 6; c++) {
+          for (let t = 0; t < 5; t++) {
+            const rawN = Math.max(0, Math.round(Number(data.probeHist[c * 5 + t]) || 0));
+            const n = Math.min(capSpawn - spawned, Math.round(rawN * scale));
+            for (let k = 0; k < n; k++) {
+              const anc = anchors[spawned % anchors.length];
+              const ang = spawned * 2.39996;
+              const rad = 0.005 + (spawned % 9) * 0.0014;
+              eng.spawnProbe(anc.x + Math.cos(ang) * rad, anc.y + Math.sin(ang) * rad * 0.72, c, t + 1, 0, OUT_NORMAL);
+              spawned++;
+            }
+          }
+        }
+        if (eng.playerProbeCount === 0 && eng.coreHp > 0 && eng.bivouacs[0]) {
+          eng.spawnProbe(eng.bivouacs[0].x + 0.004, eng.bivouacs[0].y + 0.002, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
+        }
+      }
+
+      // Restore logicalMultiplier AFTER respawning probes so overflow never distorts it
+      eng.logicalMultiplier = numClamp(data.logicalMultiplier, 1.0, 25000, 1.0);
+      eng.energyCap = numClamp(data.energyCap, 40, 400, eng.energyCap);
+      eng.energy = numClamp(data.energy, 0, eng.energyCap, eng.energy);
+      eng.lowOrbitUnlocked = Boolean(data.lowOrbitUnlocked || eng.scaleTier >= 2);
+      eng.nearOrbitUnlocked = Boolean(data.nearOrbitUnlocked || eng.scaleTier >= 3);
+
+      // C3 / MAJOR #5: Preserve terminal states AND in-progress Introspection drafts without double-applying Mastery XP or decay
+      if (data.phase === 'victory' || data.phase === 'core_reset') {
+        eng.phase = data.phase;
+      } else if (data.phase === 'introspection') {
+        eng.phase = 'introspection';
+        const pend = data.introspectionPending && typeof data.introspectionPending === 'object' ? data.introspectionPending : null;
+        const mapById = (arr) => new Map(arr.map(c => [c.id, c]));
+        const accMap = mapById(GAME.accumulationPool);
+        const hivMap = mapById(GAME.hivemindPool);
+        const bpMap = mapById(GAME.blueprintPool);
+        const fillPool = (savedIds, srcArr, mapObj) => {
+          const out = [];
+          const seen = new Set();
+          if (Array.isArray(savedIds)) {
+            for (const id of savedIds) {
+              const card = typeof id === 'string' ? mapObj.get(id) : null;
+              if (card && !seen.has(card.id) && out.length < 5) { out.push(card); seen.add(card.id); }
+            }
+          }
+          if (out.length < 5) {
+            const avail = srcArr.filter(c => !seen.has(c.id) && (!c.unique || !eng.ownedUniqueIds.has(c.id)));
+            for (const c of eng._sampleUnique(avail.length >= 5 - out.length ? avail : srcArr.filter(x => !seen.has(x.id)), 5 - out.length)) {
+              out.push(c); seen.add(c.id);
+            }
+          }
+          return out;
+        };
+        const accOffers = fillPool(pend?.accIds, GAME.accumulationPool, accMap);
+        const hivOffers = fillPool(pend?.hivIds, GAME.hivemindPool, hivMap);
+        const bpOffers = [];
+        const bpSeen = new Set();
+        const freeCap = Math.max(0, eng.getEffectiveCapacity() - eng.getArchiveUsed());
+        if (Array.isArray(pend?.bpItems)) {
+          for (const it of pend.bpItems) {
+            if (!it || typeof it !== 'object' || bpOffers.length >= 5) continue;
+            if (it.kind === 'blueprint_gamble' && typeof it.bpId === 'string') {
+              const topBp = eng.volatileBuffer.find(b => b.id === it.bpId);
+              if (topBp && !bpSeen.has(`codify_${topBp.id}`)) {
+                const fidelityPct = topBp.cost <= freeCap ? 100 : Math.max(12, Math.round((freeCap / Math.max(1, topBp.cost)) * 100));
+                bpOffers.push({
+                  id: `codify_${topBp.id}`,
+                  pool: 'blueprint',
+                  rarity: 'Volatile',
+                  bpType: 'Volatile',
+                  kind: 'blueprint_gamble',
+                  title: `Codify ${topBp.name}`,
+                  desc: `${topBp.cost} Memory · Archive ${topBp.id} (${topBp.efficiency}× output).`,
+                  tradeoff: fidelityPct < 100 ? `${fidelityPct}% fidelity — exceeds free Memory (${freeCap}/${topBp.cost}).` : '',
+                  bpId: topBp.id,
+                  cost: topBp.cost,
+                  fidelityPct
+                });
+                bpSeen.add(`codify_${topBp.id}`);
+              }
+            } else if (typeof it.id === 'string') {
+              const card = bpMap.get(it.id);
+              if (card && !bpSeen.has(card.id)) { bpOffers.push(card); bpSeen.add(card.id); }
+            }
+          }
+        }
+        if (bpOffers.length < 5) {
+          const availBp = GAME.blueprintPool.filter(c => !bpSeen.has(c.id) && (!c.unique || !eng.ownedUniqueIds.has(c.id)));
+          for (const c of eng._sampleUnique(availBp.length >= 5 - bpOffers.length ? availBp : GAME.blueprintPool.filter(x => !bpSeen.has(x.id)), 5 - bpOffers.length)) {
+            bpOffers.push(c); bpSeen.add(c.id);
+          }
+        }
+        const clampPicks = (arr, maxLen) => Array.isArray(arr)
+          ? [...new Set(arr.map(x => Math.round(Number(x))).filter(x => Number.isInteger(x) && x >= 0 && x < maxLen))].slice(0, 2)
+          : [];
+        const clampReroll = (v, maxLen, minIdx = 0) => (typeof v === 'number' && Number.isInteger(v) && v >= -1 && v < maxLen)
+          ? v
+          : (maxLen > minIdx ? minIdx : (maxLen > 0 ? 0 : -1));
+        const bpVolCnt = bpOffers.filter(c => c.kind === 'blueprint_gamble').length;
+        eng.introspectionPools = { accumulation: accOffers, hivemind: hivOffers, blueprint: bpOffers };
+        eng.introspectionPicks = {
+          accumulation: clampPicks(pend?.picks?.accumulation, accOffers.length),
+          hivemind: clampPicks(pend?.picks?.hivemind, hivOffers.length),
+          blueprint: clampPicks(pend?.picks?.blueprint, bpOffers.length)
+        };
+        eng.introspectionRerolls = {
+          accumulation: clampReroll(pend?.rerolls?.accumulation, accOffers.length, 0),
+          hivemind: clampReroll(pend?.rerolls?.hivemind, hivOffers.length, 0),
+          blueprint: clampReroll(pend?.rerolls?.blueprint, bpOffers.length, bpVolCnt)
+        };
+        eng.introspectionOffers = [bpOffers[0], hivOffers[0], accOffers[0]];
+      } else if (data.phase === 'accumulation' && eng.directiveLocked) {
+        eng.phase = 'accumulation';
+        eng.phaseTime = numClamp(data.phaseTime, 0, Math.max(0, eng.getWindowDuration() - 1), 0);
+      } else {
+        eng.phase = 'contemplation';
+        eng.phaseTime = 0;
+      }
+      if (eng.phase !== 'accumulation') eng.phaseTime = 0;
+      if (data.rngState && typeof data.rngState === 'object' && !Array.isArray(data.rngState)) {
+        const rs = data.rngState;
+        const restoreStream = (stream, val) => {
+          if (stream && typeof stream.setState === 'function' && typeof val === 'number' && Number.isFinite(val)) {
+            stream.setState((Math.trunc(val) >>> 0) || 1);
+          }
+        };
+        if (typeof rs.main === 'number' && Number.isFinite(rs.main)) restoreStream(eng.rand, rs.main);
+        for (const key of ['world', 'improv', 'combat', 'swarm', 'weather', 'draft', 'space']) {
+          restoreStream(eng.rng[key], rs[key]);
+        }
+      }
+      return eng;
+    } catch (_) {
+      return null;
+    }
+  }
+
+export function loadFromStorageEngine(EngineClass, storage, {
+    saveKey = GAME.saveKey,
+    now = Date.now,
+    createFresh = null
+  } = {}) {
+    let raw = null;
+    try { raw = storage ? storage.getItem(saveKey) : null; } catch (_) { raw = null; }
+    if (!raw) {
+      return { engine: createFresh ? createFresh() : null, status: 'empty', backupKey: null, raw: null };
+    }
+    let parsed = null;
+    try { parsed = JSON.parse(raw); } catch (_) { parsed = null; }
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.v === 1) {
+      const backupKey = `${saveKey}.v1-backup-${now()}`;
+      try {
+        storage.setItem(backupKey, raw);
+        storage.removeItem(saveKey);
+      } catch (_) {}
+      const fresh = createFresh ? createFresh() : null;
+      if (fresh) {
+        try { storage.setItem(saveKey, fresh.serialize()); } catch (_) {}
+      }
+      return { engine: fresh, status: 'v1_backed_up', backupKey, raw };
+    }
+    const loaded = EngineClass.safeLoad(raw);
+    if (loaded) {
+      return { engine: loaded, status: 'loaded', backupKey: null, raw };
+    }
+    const backupKey = `${saveKey}.corrupt-${now()}`;
+    try {
+      storage.setItem(backupKey, raw);
+      storage.removeItem(saveKey);
+    } catch (_) {}
+    const fresh = createFresh ? createFresh() : null;
+    if (fresh) {
+      try { storage.setItem(saveKey, fresh.serialize()); } catch (_) {}
+    }
+    return { engine: fresh, status: 'corrupt_backed_up', backupKey, raw };
+  }

@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { performance } from 'node:perf_hooks';
 import { GAME } from '../src/catalog.js';
 import {
@@ -453,4 +456,52 @@ check('A20-06 Golden Hash determinism (3 seeds x 3,000 ticks binary SHA-256)', (
   }
 });
 
-console.log(`ALL_M2_SPLIT_SAVE_TESTS_PASS (${passed}/6)`);
+// 7. Static zero-circular-import & 1-line facade check (Wave A1)
+check('A20-07 src/sim/*.js has 0 circular imports & src/sim.js is a 1-line re-export', () => {
+  const __dirname = path.dirname(fileURLToPath(import.meta.url));
+  const repoRoot = path.resolve(__dirname, '..');
+  const simFacade = fs.readFileSync(path.join(repoRoot, 'src/sim.js'), 'utf8').trim();
+  assert.equal(simFacade, "export * from './sim/index.js';", 'src/sim.js must be a 1-line re-export of ./sim/index.js');
+
+  const expectedFiles = [
+    'state.js', 'rng.js', 'grid.js', 'probes.js', 'swarm.js',
+    'combat.js', 'economy.js', 'convergence.js', 'events.js', 'save.js', 'index.js'
+  ];
+  const simDir = path.join(repoRoot, 'src/sim');
+  const graph = new Map();
+  for (const fname of expectedFiles) {
+    const full = path.join(simDir, fname);
+    assert.ok(fs.existsSync(full), `Missing expected module src/sim/${fname}`);
+    const content = fs.readFileSync(full, 'utf8');
+    const deps = [];
+    const re = /^(?:import|export)\s+[\s\S]*?from\s+['"](\.\/[^'"]+)['"]/gm;
+    let m;
+    while ((m = re.exec(content)) !== null) {
+      deps.push(m[1].replace(/^\.\//, ''));
+    }
+    graph.set(fname, deps);
+  }
+
+  // DFS cycle detection (0 = unvisited, 1 = visiting, 2 = done)
+  const color = new Map();
+  const stack = [];
+  function dfs(node) {
+    color.set(node, 1);
+    stack.push(node);
+    for (const next of (graph.get(node) || [])) {
+      const c = color.get(next) || 0;
+      if (c === 1) {
+        const cyc = stack.slice(stack.indexOf(next)).concat(next).join(' -> ');
+        assert.fail(`Circular import detected in src/sim/: ${cyc}`);
+      }
+      if (c === 0) dfs(next);
+    }
+    stack.pop();
+    color.set(node, 2);
+  }
+  for (const fname of expectedFiles) {
+    if ((color.get(fname) || 0) === 0) dfs(fname);
+  }
+});
+
+console.log(`ALL_M2_SPLIT_SAVE_TESTS_PASS (${passed}/7)`);

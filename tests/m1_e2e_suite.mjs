@@ -68,7 +68,17 @@ const VALID_BP_TYPES = new Set(['Chassis', 'Protocol', 'Cognition', 'Structure']
 const BUNDLE_ORDER = [
   'src/tokens.js',
   'src/catalog.js',
-  'src/sim.js',
+  'src/sim/rng.js',
+  'src/sim/state.js',
+  'src/sim/grid.js',
+  'src/sim/events.js',
+  'src/sim/economy.js',
+  'src/sim/probes.js',
+  'src/sim/swarm.js',
+  'src/sim/combat.js',
+  'src/sim/convergence.js',
+  'src/sim/save.js',
+  'src/sim/index.js',
   'src/audio.js',
   'src/renderer.js',
   'src/main.js'
@@ -704,6 +714,7 @@ function withMockAudioContext(mode, fn) {
 function stripModuleSyntax(src) {
   return src
     .replace(/^import\s+[\s\S]*?from\s+['"][^'"]+['"];?\s*$/gm, '')
+    .replace(/^export\s+(?:\*|\{[\s\S]*?\})\s+from\s+['"][^'"]+['"];?\s*$/gm, '')
     .replace(/^export\s+/gm, '');
 }
 

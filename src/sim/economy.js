@@ -1,0 +1,816 @@
+import { GAME } from '../catalog.js';
+import {
+  CAT_COLLECTOR, CAT_EXPLORER, CAT_LOGISTIC, CAT_SOLDIER, CAT_ARCHITECT, CAT_DIRECTOR,
+  OUT_NORMAL, OUT_INSIGHT, OUT_REVELATION, OUT_ANOMALY, OUT_ABERRATION,
+  ACT_IDLE, ACT_HARVEST, ACT_SIPHON, ACT_HAUL, ACT_EXPLORE, ACT_FIGHT, ACT_REPLICATE,
+  CARGO_ENERGY, CARGO_SALVAGE
+} from './state.js';
+
+export const economyMethods = {
+  _seedInitialTrialBlueprint() {
+    this.activeTrials = [this._createBlueprint(1, CAT_COLLECTOR, 'TRIAL')];
+  },
+
+  _createBlueprint(tier, catIdx, origin = 'TRIAL') {
+    const tInfo = GAME.specTiers[Math.min(4, Math.max(0, tier - 1))];
+    const catInfo = GAME.categories[catIdx];
+    // Trial-and-error: not guaranteed to be good!
+    const qualityRoll = this.rng.improv() + (origin === 'REVELATION' ? 0.42 : origin === 'INSIGHT' ? 0.24 : 0);
+    const isFlawed = qualityRoll < 0.34;
+    const eff = isFlawed ? +(0.72 + this.rng.improv() * 0.18).toFixed(2) : +(1.12 + tier * 0.14 + this.rng.improv() * 0.20).toFixed(2);
+    const anomDelta = isFlawed ? +(0.08 + this.rng.improv() * 0.12).toFixed(2) : 0;
+    return {
+      id: `BP-${String(this.bpSeq++).padStart(2, '0')}`,
+      name: `${catInfo.short}-${tInfo.label} ${isFlawed ? 'Drift' : 'Matrix'}`,
+      tier,
+      cat: catIdx,
+      cost: tInfo.bpCost,
+      efficiency: eff,
+      anomalyDelta: anomDelta,
+      flawed: isFlawed,
+      diagnosed: false,
+      diagProgress: 0,
+      decay: 1.0,
+      origin
+    };
+  },
+
+  getEffectiveCapacity() {
+    this.hivemindLevel = 1 + Math.floor(Math.sqrt(Math.max(0, this.schemaXp + this.appliedXp) / 45));
+    let cap = this.capacityBase + this.capacityCards + this.metaInsights.permanentCapacity + (this.hivemindLevel - 1) * 4;
+    cap += (this.bivouacs.length - 1) * GAME.memory.bivouacCapacityGain;
+    // Director hubs contribute to capacity (exact O(1) counter maintained in spawnProbe/killProbe/fracture)
+    cap += Math.min(8, this._playerDirectorCount) * GAME.memory.directorCapacityGain;
+    if (this.activeGambits.cannibalize > 0) cap *= 0.75;
+    if (this.activeGambits.volatile_compress > 0) cap *= 1.50;
+    return Math.max(40, Math.round(cap));
+  },
+
+  discardTrial(bpId) {
+    const idx = this.activeTrials.findIndex(b => b.id === bpId);
+    if (idx < 0) return false;
+    const bp = this.activeTrials.splice(idx, 1)[0];
+    this.schemaXp += 14;
+    this.logEvent(`TRIAL DISCARDED (${bp.id}) · +14 FAILURE SCHEMA XP`);
+    return true;
+  },
+
+  getArchiveUsed() {
+    let sum = 0;
+    for (const bp of this.archivedBlueprints) sum += bp.cost;
+    return sum;
+  },
+
+  getFidelityFor(tier, catIdx, nearDirector = false) {
+    const tInfo = GAME.specTiers[Math.min(4, Math.max(0, tier - 1))];
+    const cInfo = GAME.categories[catIdx];
+    const complexity = tInfo.complexity * cInfo.complexityMult;
+    const capRatio = this.getEffectiveCapacity() / Math.max(1, complexity);
+    const risk = GAME.doctrine.risks[this.riskIdx];
+    let fid = 0.25 + capRatio * 0.42 + this.mods.fidelityFlat + this.metaInsights.fidelityFloor + risk.fidelityMod;
+    if (nearDirector && !(this.activeGambits.unfiltered_mut > 0)) fid += GAME.synergy.directorStabilityBonus;
+    if (this.activeGambits.overclock_rep > 0) fid += GAME.gambits[0].fidelityDelta;
+    if (this.weather.solarStormTimer > 0) fid -= 0.14;
+    if (this.integrationShock > 0) fid -= 0.12;
+    return Math.max(0.03, Math.min(0.98, fid));
+  },
+
+  activateGambit(id, free = false) {
+    if (this.phase !== 'accumulation') return false;
+    const g = GAME.gambits.find(x => x.id === id);
+    if (!g || (this.gambitCooldowns[id] || 0) > 0 || (this.activeGambits[id] || 0) > 0) return false;
+    const exoCost = (!free && g.exoticCost) ? g.exoticCost : 0;
+    if (exoCost > 0 && (this.resources.exotic || 0) < exoCost) return false;
+    if (exoCost > 0) this.resources.exotic -= exoCost;
+    this.activeGambits[id] = g.duration;
+    this.gambitCooldowns[id] = g.cooldown;
+    this.logEvent(`Override active: ${g.name} (${g.duration}s${exoCost > 0 ? ` · −${exoCost} Exotic` : ''})`, this.bivouacs[0].x, this.bivouacs[0].y);
+    return true;
+  },
+
+  forceDormancy() {
+    if (this.phase === 'accumulation') {
+      this._enterIntrospection();
+      return true;
+    }
+    return false;
+  },
+
+  _sampleUnique(arr, count, weightFn = null) {
+    const copy = arr.slice();
+    const out = [];
+    while (out.length < count && copy.length > 0) {
+      if (!weightFn) {
+        const idx = Math.floor(this.rng.draft() * copy.length);
+        out.push(copy.splice(idx, 1)[0]);
+      } else {
+        let totalW = 0;
+        for (const item of copy) totalW += Math.max(0.1, weightFn(item));
+        let r = this.rng.draft() * totalW;
+        let pick = copy.length - 1;
+        for (let k = 0; k < copy.length; k++) {
+          r -= Math.max(0.1, weightFn(copy[k]));
+          if (r <= 0) { pick = k; break; }
+        }
+        out.push(copy.splice(pick, 1)[0]);
+      }
+    }
+    return out;
+  },
+
+  getEraForWindow(w = this.windowNum) {
+    const wn = Number.isFinite(w) ? w : 1;
+    return wn <= 3 ? 'early' : (wn <= 6 ? 'mid' : 'late');
+  },
+
+  _syncBankedQueue() {
+    if (!Array.isArray(this.bankedDraftQueue)) this.bankedDraftQueue = [];
+    const maxBank = GAME.memory.maxBankedIntrospections;
+    if (this.bankedDraftQueue.length > maxBank) {
+      this.bankedDraftQueue.length = maxBank;
+    }
+    const target = Math.min(maxBank, Math.max(0, Math.round(this.bankedIntrospections || 0)));
+    while (this.bankedDraftQueue.length < target) {
+      this.bankedDraftQueue.push({ windowNum: this.windowNum, era: this.getEraForWindow(this.windowNum) });
+    }
+    this.bankedIntrospections = this.bankedDraftQueue.length;
+  },
+
+  drainNextBankedIntrospection() {
+    this._syncBankedQueue();
+    if (this.bankedDraftQueue.length === 0) return false;
+    const next = this.bankedDraftQueue.shift();
+    this.bankedIntrospections = this.bankedDraftQueue.length;
+    this._enterIntrospection({
+      era: next?.era || this.getEraForWindow(next?.windowNum || this.windowNum),
+      bankedWindowNum: next?.windowNum || this.windowNum,
+      isBanked: true
+    });
+    return true;
+  },
+
+  _enterIntrospection(opts = {}) {
+    this.currentDraftEra = opts.era || this.getEraForWindow(this.windowNum);
+    this._currentDraftIsBanked = Boolean(opts.isBanked);
+    this.phase = 'introspection';
+    this.phaseTime = 0;
+    this.pings = [];
+    this._emitAudio('dormancy', this.bivouacs[0]?.x ?? 0, this.bivouacs[0]?.y ?? 0, 1.0, this.windowNum, 0);
+
+    // Award Mastery XP using sublinear sqrt(harvested) + window XP delta, capped at +1 Rank per window (M3)
+    const windowXpDelta = Math.max(0, (this.schemaXp + this.appliedXp) - (this._windowXpStart || 0));
+    const masteryGain = Math.round((18 + Math.sqrt(Math.max(0, this.windowTelemetry.harvested)) * 1.5 + windowXpDelta * 0.02) * (1 + this.mods.masteryXpMult));
+    const prevRank = this.getDirectiveRank(this.windowDirective);
+    const curMastery = this.directiveMastery[this.windowDirective] || 0;
+    const rankCaps = [104, 209, 359, 99999, 99999]; // prevents skipping more than +1 rank per window (thresholds: 35, 105, 210, 360)
+    const nextCap = rankCaps[Math.min(4, Math.max(0, prevRank - 1))];
+    this.directiveMastery[this.windowDirective] = Math.min(nextCap, curMastery + masteryGain);
+    const newRank = this.getDirectiveRank(this.windowDirective);
+    if (newRank > prevRank) {
+      this.logEvent(`DIRECTIVE RANK UP: ${this.windowDirective.toUpperCase()} REACHED RANK ${['I','II','III','IV','V'][newRank - 1]}`);
+    }
+
+    // E7 Stalemate Escalation: track multi-window contested veins
+    let contestedCount = 0;
+    for (let n = 0; n < this.nodes.length; n++) {
+      const nd = this.nodes[n];
+      if (nd.contested && nd.amount > 0.1) {
+        nd.contestedWindows = Math.min(10, (nd.contestedWindows || 0) + 1);
+        contestedCount++;
+      } else {
+        nd.contestedWindows = 0;
+      }
+      nd.contested = false;
+    }
+
+    // Decay Volatile Buffer (R15)
+    const decayRate = Math.max(0.10, GAME.memory.volatileDecayPerWindow * this.config.decayRate * (1 - this.decayCut));
+    for (const bp of this.volatileBuffer) bp.decay -= decayRate;
+    this.volatileBuffer = this.volatileBuffer.filter(bp => bp.decay > 0.05);
+
+    // Compute dominant observed function/category for causal telemetry & pool weighting
+    const fNames = ['COLLECTION', 'EXPANSION', 'AGGRESSION', 'CONSOLIDATION', 'IMPROVISATION'];
+    const cNames = GAME.categories.map(c => c.name.toUpperCase());
+    let maxF = 0, maxC = 0;
+    for (let i = 1; i < 5; i++) if (this.observedFunctions[i] > this.observedFunctions[maxF]) maxF = i;
+    for (let i = 1; i < 6; i++) if (this.observedCategories[i] > this.observedCategories[maxC]) maxC = i;
+    this.windowTelemetry.dominantFunction = fNames[maxF];
+    this.windowTelemetry.dominantCategory = cNames[maxC];
+
+    const domFunc = fNames[maxF];
+    const domCatId = GAME.categories[maxC].id;
+    const dirTag = this.windowDirective.toUpperCase();
+    const obsAberr = this.observedAberrations || 0;
+    const cardWeight = (card) => {
+      let w = 1.0;
+      const tUp = (card.tag || '').toUpperCase();
+      if (tUp === domFunc || tUp === dirTag) w += 1.8;
+      if (card.cat === domCatId) w += 1.0;
+      if (contestedCount > 0 && (tUp === 'AGGRESSION' || tUp === 'IMPROVISATION')) w += Math.min(2.0, contestedCount * 0.45);
+      if (card.rarity === 'Aberrant' || tUp === 'ABERRANT') {
+        w = obsAberr > 0.35 ? (w + 1.6 + Math.min(2.0, obsAberr * 0.4)) : 0.25;
+      }
+      return w;
+    };
+
+    // Build 3 Introspection Draft Pools — 5 cards each, filtering already-owned unique cards & weighted by Delegation focus
+    const availAcc = GAME.accumulationPool.filter(c => !c.unique || !this.ownedUniqueIds.has(c.id));
+    const availHiv = GAME.hivemindPool.filter(c => !c.unique || !this.ownedUniqueIds.has(c.id));
+    const availBp = GAME.blueprintPool.filter(c => !c.unique || !this.ownedUniqueIds.has(c.id));
+
+    const accOffers = this._sampleUnique(availAcc.length >= 5 ? availAcc : GAME.accumulationPool, 5, cardWeight);
+    const hivOffers = this._sampleUnique(availHiv.length >= 5 ? availHiv : GAME.hivemindPool, 5, cardWeight);
+
+    // Blueprint Pool: inject up to 2 discovered Volatile Blueprints + fill to 5 from typed Blueprints
+    const bpOffers = [];
+    const freeCap = Math.max(0, this.getEffectiveCapacity() - this.getArchiveUsed());
+    for (let b = 0; b < Math.min(2, this.volatileBuffer.length); b++) {
+      const topBp = this.volatileBuffer[b];
+      const fidelityPct = topBp.cost <= freeCap ? 100 : Math.max(12, Math.round((freeCap / Math.max(1, topBp.cost)) * 100));
+      bpOffers.push({
+        id: `codify_${topBp.id}`,
+        pool: 'blueprint',
+        rarity: 'Volatile',
+        bpType: 'Volatile',
+        kind: 'blueprint_gamble',
+        title: `Codify ${topBp.name}`,
+        desc: fidelityPct === 100
+          ? `${topBp.cost} Memory · Archive ${topBp.id} permanently (${topBp.efficiency}× output).`
+          : `${topBp.cost} Memory · Archive ${topBp.id} (${topBp.efficiency}× output).`,
+        tradeoff: fidelityPct < 100 ? `${fidelityPct}% fidelity — exceeds free Memory (${freeCap}/${topBp.cost}).` : '',
+        bpId: topBp.id,
+        cost: topBp.cost,
+        fidelityPct
+      });
+    }
+    const staticBps = this._sampleUnique(availBp.length >= 5 ? availBp : GAME.blueprintPool, 5 - bpOffers.length);
+    for (const sbp of staticBps) bpOffers.push(sbp);
+
+    this.introspectionPools = {
+      accumulation: accOffers,
+      hivemind: hivOffers,
+      blueprint: bpOffers
+    };
+    this.introspectionPicks = {
+      accumulation: [],
+      hivemind: [],
+      blueprint: []
+    };
+    // Contract A.6: Guarantee 1 reroll slot (>= 0) per non-empty pool (prefer static BP slot over Volatile gamble slot 0)
+    const bpVolatileCount = bpOffers.filter(c => c.kind === 'blueprint_gamble').length;
+    const bpRerollIdx = bpOffers.length === 0
+      ? -1
+      : (bpOffers.length > bpVolatileCount
+        ? bpVolatileCount + Math.floor(this.rng.draft() * (bpOffers.length - bpVolatileCount))
+        : Math.floor(this.rng.draft() * bpOffers.length));
+    this.introspectionRerolls = {
+      accumulation: accOffers.length > 0 ? Math.floor(this.rng.draft() * accOffers.length) : -1,
+      hivemind: hivOffers.length > 0 ? Math.floor(this.rng.draft() * hivOffers.length) : -1,
+      blueprint: bpRerollIdx
+    };
+
+    // Compatibility alias for existing single-pick headless tests
+    this.introspectionOffers = [bpOffers[0], hivOffers[0], accOffers[0]];
+
+    if (this.autoCycle) {
+      this.introspectionPicks = { accumulation: [0, 1], hivemind: [0, 1], blueprint: [0, 1] };
+      this.confirmIntrospectionPools();
+    }
+  },
+
+  rerollPoolCard(poolName, idx) {
+    if (this.phase !== 'introspection') return false;
+    if (!this.introspectionRerolls || this.introspectionRerolls[poolName] !== idx) return false;
+    const pool = this.introspectionPools[poolName];
+    if (!pool || idx < 0 || idx >= pool.length) return false;
+    const sourcePool = poolName === 'accumulation' ? GAME.accumulationPool
+      : poolName === 'hivemind' ? GAME.hivemindPool
+      : GAME.blueprintPool;
+    const shownIds = new Set(pool.map(c => c.id));
+    const currentId = pool[idx].id;
+    // 3-tier exhaustion-safe candidate search
+    let candidates = sourcePool.filter(c => !shownIds.has(c.id) && (!c.unique || !this.ownedUniqueIds.has(c.id)));
+    if (candidates.length === 0) {
+      candidates = sourcePool.filter(c => c.id !== currentId && !c.unique);
+    }
+    if (candidates.length === 0) {
+      candidates = sourcePool.filter(c => c.id !== currentId);
+    }
+    if (candidates.length === 0) {
+      this.introspectionRerolls[poolName] = -1;
+      return false;
+    }
+    const nextCard = candidates[Math.floor(this.rng.draft() * candidates.length)];
+    pool[idx] = { ...nextCard };
+    // Keep legacy introspectionOffers synchronized if slot 0 was rerolled
+    if (idx === 0 && this.introspectionOffers && this.introspectionOffers.length === 3) {
+      const legacySlot = poolName === 'blueprint' ? 0 : (poolName === 'hivemind' ? 1 : 2);
+      this.introspectionOffers[legacySlot] = pool[0];
+    }
+    // Unselect if that slot was selected
+    const picks = this.introspectionPicks[poolName];
+    const pPos = picks.indexOf(idx);
+    if (pPos >= 0) picks.splice(pPos, 1);
+    this.introspectionRerolls[poolName] = -1;
+    return true;
+  },
+
+  pickPoolCard(poolName, idx) {
+    if (this.phase !== 'introspection') return false;
+    const pool = this.introspectionPools[poolName];
+    const picks = this.introspectionPicks[poolName];
+    if (!pool || !picks || idx < 0 || idx >= pool.length) return false;
+    const pos = picks.indexOf(idx);
+    if (pos >= 0) {
+      picks.splice(pos, 1);
+      return true;
+    }
+    if (picks.length >= 2) picks.shift();
+    picks.push(idx);
+    return true;
+  },
+
+  isIntrospectionReady() {
+    return this.introspectionPicks.accumulation.length === 2
+      && this.introspectionPicks.hivemind.length === 2
+      && this.introspectionPicks.blueprint.length === 2;
+  },
+
+  _applyCard(card) {
+    if (!card) return;
+    if (card.kind === 'blueprint_gamble') {
+      const bpIdx = this.volatileBuffer.findIndex(b => b.id === card.bpId);
+      if (bpIdx >= 0) {
+        const bp = this.volatileBuffer.splice(bpIdx, 1)[0];
+        const freeCap = Math.max(0, this.getEffectiveCapacity() - this.getArchiveUsed());
+        const liveFid = bp.cost <= freeCap ? 100 : Math.max(12, Math.round((freeCap / Math.max(1, bp.cost)) * 100));
+        const roll = this.rng.draft() * 100;
+        if (roll <= liveFid) {
+          this.archivedBlueprints.push(bp);
+          this.appliedCards.push({ id: card.id, title: bp.name, pool: 'blueprint', tag: 'Volatile', rarity: 'Volatile' });
+          this.logEvent(`ARCHIVED ${bp.id} (${bp.name}) · PERMANENT`);
+        } else {
+          const failXp = Math.round(bp.cost * 0.25);
+          this.schemaXp += failXp;
+          this.logEvent(`RETENTION GAMBLE FAILED (${bp.id} @ ${liveFid}%) · +${failXp} FAILURE SCHEMA XP`);
+        }
+      }
+      return;
+    }
+
+    // Typed Blueprint archival & live over-cap Fidelity % gamble (M3 / E10)
+    if (card.pool === 'blueprint' && card.bpType) {
+      const freeCap = Math.max(0, this.getEffectiveCapacity() - this.getArchiveUsed());
+      const cost = card.cost || 16;
+      if (cost > freeCap) {
+        const liveFid = Math.max(12, Math.round((freeCap / Math.max(1, cost)) * 100));
+        if (this.rng.draft() * 100 > liveFid) {
+          const failXp = Math.round(cost * 0.25);
+          this.schemaXp += failXp;
+          this.logEvent(`BLUEPRINT OVERFLOW FAILED (${card.title} @ ${liveFid}%) · +${failXp} FAILURE SCHEMA XP`);
+          return;
+        }
+      }
+      this.archivedBlueprints.push({
+        id: `BP-${this.bpSeq++}`,
+        name: card.title,
+        bpType: card.bpType,
+        cost,
+        efficiency: card.efficiency || 1.2,
+        anomalyDelta: 0,
+        flawed: false,
+        origin: card.bpType,
+        decay: 1.0
+      });
+    }
+
+    if (card.unique) this.ownedUniqueIds.add(card.id);
+    this.appliedCards.push({
+      id: card.id,
+      title: card.title,
+      pool: card.pool || 'core',
+      tag: card.bpType || card.tag || 'Core',
+      rarity: card.rarity || 'Core'
+    });
+
+    if (card.effect) {
+      const e = card.effect;
+      const coreX = this.bivouacs[0] ? this.bivouacs[0].x : 0;
+      const coreY = this.bivouacs[0] ? this.bivouacs[0].y : 0;
+      if (e.ratchetUnlock) this.mods.ratchetUnlock = true;
+      if (e.ratchetBonus) this.mods.ratchetExp += e.ratchetBonus;
+      if (e.haulMult) this.mods.haulMult = Math.max(0.40, this.mods.haulMult + e.haulMult);
+      if (e.haulCapFlat) this.mods.haulCapFlat += e.haulCapFlat;
+      if (e.xpRelayMult) this.mods.xpRelayMult += e.xpRelayMult;
+      if (e.capacityFlat) this.capacityCards += e.capacityFlat;
+      if (e.decayCut) this.decayCut = Math.max(-0.3, Math.min(0.65, this.decayCut + e.decayCut));
+      if (e.fidelityFlat) this.mods.fidelityFlat += e.fidelityFlat;
+      if (e.repMult) this.mods.repMult = Math.max(0.4, this.mods.repMult + e.repMult);
+      if (e.xpGainMult) this.mods.xpGainMult += e.xpGainMult;
+      if (e.diagSpeed) this.mods.diagSpeed += e.diagSpeed;
+      if (e.combatMult) this.mods.combatMult = Math.max(0.35, this.mods.combatMult + e.combatMult);
+      if (e.soldierCombatMult) this.mods.soldierCombatMult = Math.max(0.35, (this.mods.soldierCombatMult || 1.0) + e.soldierCombatMult);
+      if (e.salvageHaulSlow) this.mods.salvageHaulSlow = Math.max(0, Math.min(0.5, (this.mods.salvageHaulSlow || 0) + e.salvageHaulSlow));
+      if (e.volatileRevBonus) this.mods.volatileRevBonus = (this.mods.volatileRevBonus || 0) + e.volatileRevBonus;
+      if (e.surrenderBonus) this.mods.surrenderBonus += e.surrenderBonus;
+      if (e.orbitMult) this.mods.orbitMult += e.orbitMult;
+      if (e.directorRadius) this.mods.directorRadius = Math.min(0.45, this.mods.directorRadius + GAME.synergy.directorAuraRadius * e.directorRadius);
+      if (e.revBonus) this.mods.revBonus = Math.max(-0.75, this.mods.revBonus + e.revBonus);
+      if (e.aberrRisk) this.mods.aberrRisk += e.aberrRisk;
+      if (e.bonusSlots) this.mods.bonusSlots += e.bonusSlots;
+      if (e.harvestFlat) this.mods.harvestFlat += e.harvestFlat;
+      if (e.twinBud) this.mods.twinBud = true;
+      if (e.ventMult) this.mods.ventMult += e.ventMult;
+      if (e.energyCapFlat) this.energyCap = Math.min(400, this.energyCap + e.energyCapFlat);
+      if (e.nightImmune) this.mods.nightImmune = true;
+      if (e.energyDrainCut) this.mods.energyDrainCut = Math.max(-0.6, Math.min(0.6, this.mods.energyDrainCut + e.energyDrainCut));
+      if (e.sensorBonus) this.mods.sensorBonus += e.sensorBonus;
+      if (e.speedBonus) this.mods.speedBonus = Math.max(-0.45, Math.min(3.0, this.mods.speedBonus + e.speedBonus));
+      if (e.stormImmune) this.mods.stormImmune = true;
+      if (e.salvageBonus) this.mods.salvageBonus += e.salvageBonus;
+      if (e.wreckSpawnsSoldier) this.mods.wreckSpawnsSoldier = true;
+      if (e.masteryXpMult) this.mods.masteryXpMult += e.masteryXpMult;
+      if (e.driftCut) this.mods.driftCut = Math.min(0.6, this.mods.driftCut + e.driftCut);
+      if (e.fidelityAnchor) this.mods.fidelityAnchor = true;
+      if (e.tameAberrations) this.mods.tameAberrations = true;
+      if (e.autoVentRelay) this.mods.autoVentRelay = true;
+      if (e.lifespanMult) this.mods.lifespanMult = Math.max(0.30, Math.min(4.0, this.mods.lifespanMult + e.lifespanMult));
+      if (e.chokeBonus) this.mods.chokeBonus += e.chokeBonus;
+      if (e.bridgeSpan) this.mods.bridgeSpan = true;
+      if (e.thermalBall) this.mods.thermalBall = true;
+      if (e.skyScoutBoost) this.mods.skyScoutBoost = true;
+      if (e.quarantineSmelt) this.mods.quarantineSmelt = true;
+      if (e.pingCdCut) this.mods.pingCdCut = Math.min(0.6, this.mods.pingCdCut + e.pingCdCut);
+      if (e.vortexLure) this.mods.vortexLure = true;
+      if (e.quorumCapMult) this.mods.quorumCapMult = Math.min(4.0, (this.mods.quorumCapMult || 1.0) * e.quorumCapMult);
+      if (e.shockCut) this.mods.shockCut = Math.min(0.80, (this.mods.shockCut || 0) + e.shockCut);
+      if (e.blackBoxLifeMult) this.mods.blackBoxLifeMult = Math.min(4.0, (this.mods.blackBoxLifeMult || 1.0) * e.blackBoxLifeMult);
+      if (e.addBivouac) {
+        for (let k = 0; k < e.addBivouac; k++) {
+          const pos = this._findNearbyDryLand(coreX, coreY, 0.08, 0.16, 0.02, 0.44);
+          this.bivouacs.push({ x: pos.x, y: pos.y, hp: 100, kind: 'relay' });
+          this.revealFog(pos.x, pos.y, 0.044);
+          this._emitAudio('build_relay', pos.x, pos.y, 1.0, this.bivouacs.length, 0.25);
+        }
+      }
+      if (e.addCaches) {
+        for (let k = 0; k < e.addCaches; k++) {
+          const pos = this._findNearbyDryLand(coreX, coreY, 0.04, 0.11, 0.02, 0.44);
+          this.caches.push({ x: pos.x, y: pos.y, stored: 0, cap: 120, faction: 0 });
+          this.revealFog(pos.x, pos.y, 0.028);
+          this._emitAudio('build_cache', pos.x, pos.y, 0.85, this.caches.length, 0.25);
+        }
+      }
+      if (e.spawnDirectors) {
+        for (let k = 0; k < e.spawnDirectors; k++) {
+          const pos = this._findNearbyDryLand(coreX, coreY, 0.008, 0.022, 0.02, 0.44);
+          this.spawnProbe(pos.x, pos.y, CAT_DIRECTOR, 2, 0, OUT_INSIGHT);
+        }
+      }
+      this.logEvent(`APPLIED: ${card.title}`);
+    }
+  },
+
+  _finishIntrospectionConfirmation() {
+    this._syncBankedQueue();
+    if (this.bankedDraftQueue.length > 0) {
+      this.drainNextBankedIntrospection();
+      return;
+    }
+    if (this._currentDraftIsBanked) {
+      this._currentDraftIsBanked = false;
+      this.directiveLocked = false;
+      this.directivePrompt = true;
+      this.phase = 'contemplation';
+      this.phaseTime = 0;
+      if (this.autoCycle) {
+        this.chooseDirective(this.windowDirective);
+      }
+      return;
+    }
+    this._advanceNextWindow();
+  },
+
+  confirmIntrospectionPools() {
+    if (this.phase !== 'introspection') return false;
+    for (const poolName of ['accumulation', 'hivemind', 'blueprint']) {
+      for (const idx of this.introspectionPicks[poolName]) {
+        this._applyCard(this.introspectionPools[poolName][idx]);
+      }
+    }
+    this._finishIntrospectionConfirmation();
+    return true;
+  },
+
+  chooseIntrospectionCard(index) {
+    if (this.phase !== 'introspection') return false;
+    const card = this.introspectionOffers[index];
+    if (!card) return false;
+    this._applyCard(card);
+    this._finishIntrospectionConfirmation();
+    return true;
+  },
+
+  _advanceNextWindow() {
+    // Prepare next window (unlock fresh Window Directive choice for next Contemplation)
+    this.windowNum++;
+    this.directiveLocked = false;
+    this.directivePrompt = true;
+    this._windowXpStart = this.schemaXp + this.appliedXp;
+    this.observedFunctions.fill(0);
+    this.observedCategories.fill(0);
+    this.observedAberrations = 0;
+    this.windowTelemetry.harvested = 0;
+    this.windowTelemetry.replications = 0;
+    this.windowTelemetry.insights = 0;
+    this.windowTelemetry.revelations = 0;
+    this.windowTelemetry.anomalies = 0;
+    this.windowTelemetry.aberrations = 0;
+
+    // Assign fresh trial-and-error Blueprint for next Contemplation
+    if (this.activeTrials.length < GAME.memory.maxActiveTrials) {
+      const nextTier = Math.min(5, 1 + Math.floor(this.windowNum / 3));
+      this.activeTrials.push(this._createBlueprint(nextTier, Math.floor(this.rng.improv() * 6), 'TRIAL'));
+    }
+
+    // Rivals ACTUALLY play Introspection between windows: personality-aware Directive + real optimizations!
+    for (const r of this.rivals) {
+      if (!r.alive) continue;
+      if (!r.mods) {
+        r.mods = {
+          harvestFlat: 0, combatMult: 1.0, speedBonus: 0, repMult: 1.0,
+          haulCapFlat: 0, haulMult: 1.0, lifespanMult: 1.0, chokeBonus: 0
+        };
+      }
+      const persPref = (r.personality === 'territorial' || r.personality === 'hegemon' || r.personality === 'paranoid') ? 'aggression'
+        : (r.personality === 'voracious' || r.personality === 'desperate') ? 'collection'
+        : (r.personality === 'architect' || r.personality === 'ascetic') ? 'consolidation'
+        : (r.personality === 'curious') ? 'expansion' : 'improvisation';
+      r.directive = this.rng.world() < 0.55 ? persPref : GAME.directives[Math.floor(this.rng.world() * GAME.directives.length)].id;
+      r.mods.harvestFlat = Math.min(2.4, (r.mods.harvestFlat || 0) + 0.20);
+      r.mods.combatMult = Math.min(3.8, (r.mods.combatMult || 1.0) + 0.18 * this.config.rivalAggression);
+      r.mods.speedBonus = Math.min(0.95, (r.mods.speedBonus || 0) + 0.10);
+      r.mods.repMult = Math.min(3.2, (r.mods.repMult || 1.0) + 0.16);
+      r.mods.haulCapFlat = Math.min(1.5, (r.mods.haulCapFlat || 0) + 0.15);
+      r.mods.haulMult = Math.min(2.5, (r.mods.haulMult || 1.0) + 0.10);
+      r.mods.lifespanMult = Math.min(2.2, (r.mods.lifespanMult || 1.0) + 0.08);
+      if (this.windowNum >= 2 && (r.personality === 'territorial' || r.personality === 'architect' || r.personality === 'paranoid')) {
+        r.mods.chokeBonus = Math.min(0.45, (r.mods.chokeBonus || 0) + 0.15);
+      }
+      r.power = Math.min(8.0, r.power + 0.14 * this.config.rivalAggression);
+      r.probes = Math.min(1200000, Math.round(r.probes * (1.06 + 0.04 * (r.species?.repBias || 1.0))));
+      if (r.chronicle) {
+        const dObj = GAME.directives.find(d => d.id === r.directive);
+        r.chronicle.unshift({ w: this.windowNum, t: Math.round(this.totalTime), delta: `W${this.windowNum} Draft`, reason: `Directive: ${dObj?.name || r.directive}` });
+        if (r.chronicle.length > 12) r.chronicle.length = 12;
+      }
+    }
+
+    // Edge case E1: if zero player probes remain, spawn minimal seed from core
+    if (this.playerProbeCount === 0 && this.coreHp > 0 && this.bivouacs[0]) {
+      this.spawnProbe(this.bivouacs[0].x + 0.004, this.bivouacs[0].y + 0.002, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
+      this.logEvent('CORE RESERVES DEPLOYED · SEED PROBE AWAKENED', this.bivouacs[0].x, this.bivouacs[0].y);
+    }
+
+    this.phase = 'contemplation';
+    this.phaseTime = 0;
+    // C2 / R21: Hands-off Auto-Cycle automatically carries forward the active Directive so idle play never stalls
+    if (this.autoCycle) {
+      this.chooseDirective(this.windowDirective);
+    }
+    return true;
+  },
+
+  _deliverProbeCargo(i, fac, cat, dir, prio, sp, rv, rvDir, rvSp, homeX, homeY, homeCache) {
+    this.vx[i] = 0;
+    this.vy[i] = 0;
+    this.ang[i] *= 0.85;
+    this.stuckTimer[i] = 0;
+    this.avoidNode[i] = -1;
+    this.prevCheckX[i] = this.px[i];
+    this.prevCheckY[i] = this.py[i];
+    if (fac === 0 && this._archiveRecall && this._archiveRecall[i] === 1) {
+      // R12 / M6: Apex Archive recall arrived at Core — decompile probe cleanly without Black-Box drop
+      this.cargo[i] = 0;
+      this.xpCarry[i] = 0;
+      this.killProbe(i);
+      return;
+    }
+    if (fac === 0) {
+      const srcNode = this.targetNode[i] >= 0 ? this.nodes[this.targetNode[i]] : null;
+      const srcVent = this.targetVent[i] >= 0 ? this.vents[this.targetVent[i]] : null;
+      const sx = srcVent ? srcVent.x : (srcNode ? srcNode.x : null);
+      const sy = srcVent ? srcVent.y : (srcNode ? srcNode.y : null);
+      if (sx !== null) {
+        let existing = null;
+        for (let tr = 0; tr < this.trails.length; tr++) {
+          const seg = this.trails[tr];
+          if (((seg.x1 - sx) * (seg.x1 - sx) + (seg.y1 - sy) * (seg.y1 - sy)) < 0.000225 &&
+              ((seg.x2 - homeX) * (seg.x2 - homeX) + (seg.y2 - homeY) * (seg.y2 - homeY)) < 0.0004) {
+            existing = seg; break;
+          }
+        }
+        if (existing) existing.strength = Math.min(1.0, existing.strength + 0.28);
+        else if (this.trails.length < 48) {
+          this.trails.push({ x1: sx, y1: sy, x2: homeX, y2: homeY, strength: 0.45, kind: srcVent ? 'energy' : 'mineral' });
+        }
+      }
+      if (cat === CAT_EXPLORER && srcNode && srcNode.tier >= 1 && !this.quorumBeacon) {
+        this.quorumBeacon = { x: homeX, y: homeY, targetNode: srcNode.id, timer: 4.5, aligned: 0 };
+        this.fxRipples.push({ x: homeX, y: homeY, r: 0.002, maxR: 0.026, color: '#7dd3fc', ttl: 1.4, maxTtl: 1.4 });
+      }
+      if (this.cargoType[i] === CARGO_SALVAGE) {
+        const salvageMult = (dir.salvageMult + this.mods.salvageBonus) * this.mods.haulMult * (sp.nomadic ? 1.25 : 1.0);
+        const uncGain = this.cargo[i] * 0.65 * salvageMult;
+        const rarGain = this.cargo[i] * 0.35 * salvageMult;
+        this.resources.uncommon += uncGain;
+        this.resources.rare += rarGain;
+        this.discoveredResources.uncommon = true;
+        this.discoveredResources.rare = true;
+        this.schemaXp += this.cargo[i] * 0.45 * dir.schemaMult * this.mods.xpGainMult * (sp.parasite ? 1.35 : 1.0);
+        if (this.mods.wreckSpawnsSoldier) {
+          const sIdx = this.spawnProbe(homeX + 0.004, homeY + 0.002, CAT_SOLDIER, 2, 0, OUT_NORMAL);
+          if (sIdx >= 0) this._pickNeedTarget(sIdx, 0, CAT_SOLDIER, homeX, homeY);
+        }
+        this._emitAudio('salvage', homeX, homeY, 0.85, 0, 0.20);
+        this.logEvent(`ENEMY WRECK RECYCLED · +${Math.round(uncGain)} UNC +${Math.round(rarGain)} RAR`);
+      } else if (this.cargoType[i] === CARGO_ENERGY) {
+        const eMult = dir.id === 'consolidation' ? 1.30 : 1.0;
+        const eGain = this.cargo[i] * 2.6 * this.mods.haulMult * eMult;
+        this.energy = Math.min(this.energyCap, this.energy + eGain);
+        this.schemaXp += (this.xpCarry[i] + eGain * 0.08) * prio.schemaXpMult * dir.schemaMult * this.mods.xpGainMult;
+      } else {
+        const tierIdx = Math.min(4, this.cargoType[i]);
+        const resId = GAME.resources[tierIdx].id;
+        const gain = this.cargo[i] * this.mods.haulMult * sp.harvestMult * (this.activeGambits.decapitation > 0 ? 0.65 : 1.0);
+        this.resources[resId] += gain;
+        this.discoveredResources[resId] = true;
+        this.windowTelemetry.harvested += gain;
+        if (homeCache) {
+          homeCache.stored = Math.min(homeCache.cap || 120, (homeCache.stored || 0) + gain);
+          if (this.mods.quarantineSmelt) {
+            const smeltBonus = gain * 0.18;
+            this.resources.uncommon += smeltBonus * 0.65;
+            this.resources.rare += smeltBonus * 0.35;
+            this.discoveredResources.uncommon = true;
+            this.discoveredResources.rare = true;
+          }
+        }
+        if (dir.id === 'collection') {
+          this.resources.common += gain * 0.15;
+          if (tierIdx >= 1) this.resources.uncommon += gain * 0.10;
+        }
+        if (tierIdx === 1 && this.energyCap < 180) this.energyCap = Math.min(180, this.energyCap + gain * 0.35);
+        this.schemaXp += (this.xpCarry[i] + gain * 0.18) * prio.schemaXpMult * dir.schemaMult * this.mods.xpGainMult * this.mods.xpRelayMult * (sp.parasite ? 1.35 : 1.0);
+      }
+    } else if (fac > 0 && fac < 255 && rv && rv.alive) {
+      const rvGain = this.cargo[i] * (rv.mods?.haulMult || 1.0) * (rvSp?.harvestMult || 1.0) * (rvDir?.id === 'collection' ? 1.15 : 1.0);
+      rv.mass = (rv.mass || 0) + rvGain;
+      if (homeCache) homeCache.stored = Math.min(homeCache.cap || 120, (homeCache.stored || 0) + rvGain);
+    }
+    this.cargo[i] = 0;
+    this.xpCarry[i] = 0;
+    this._goalF[i] = 0;
+    this._pickNeedTarget(i, fac, cat, homeX, homeY);
+  },
+
+  _tryBuildStructure(i, fac, cat, pGeoIdx, rv, rvSp) {
+    const pxI = this.px[i], pyI = this.py[i];
+    const sh = this._geoGrid ? this._geoGrid[pGeoIdx] : 0.1;
+    if (sh < 0.02 || sh > 0.44) return;
+
+    if (fac === 0) {
+      let minBivD2 = 99;
+      for (let b = 0; b < this.bivouacs.length; b++) {
+        const dbx = pxI - this.bivouacs[b].x, dby = pyI - this.bivouacs[b].y;
+        const d2 = dbx * dbx + dby * dby;
+        if (d2 < minBivD2) minBivD2 = d2;
+      }
+      if (minBivD2 > 0.011025 && this.bivouacs.length < 14 && this.resources.common >= 42 && this.resources.uncommon >= 10 && this.resources.rare >= 6
+          && (cat === CAT_ARCHITECT || cat === CAT_EXPLORER || cat === CAT_LOGISTIC)) {
+        if (!this._isDryLandPos(pxI, pyI, 0.02, 0.44)) return;
+        this.resources.common -= 42;
+        this.resources.uncommon -= 10;
+        this.resources.rare -= 6;
+        this.bivouacs.push({ x: pxI, y: pyI, hp: 100, kind: 'relay' });
+        this.revealFog(pxI, pyI, 0.044);
+        this._buildStructCd = 9.0;
+        this._pushFloater(pxI, pyI, '+ Forward Relay', '#38d9c0');
+        this._emitAudio('build_relay', pxI, pyI, 1.0, this.bivouacs.length, 0.25);
+        this.logEvent('Forward Relay Pylon constructed in outer sector', pxI, pyI);
+      } else if (minBivD2 > 0.0009 && this.caches.length < 24 && (this.resources.common >= 8 || this.resources.uncommon >= 4)
+          && (this.action[i] === ACT_HARVEST || this.action[i] === ACT_HAUL)) {
+        for (let c = 0; c < this.caches.length; c++) {
+          const dcx = pxI - this.caches[c].x, dcy = pyI - this.caches[c].y;
+          if (dcx * dcx + dcy * dcy < 0.001296) return;
+        }
+        if (!this._isDryLandPos(pxI, pyI, 0.02, 0.44)) return;
+        if (this.resources.common >= 8) this.resources.common -= 8;
+        else this.resources.uncommon -= 4;
+        this.caches.push({ x: pxI, y: pyI, stored: 0, cap: 120, faction: 0 });
+        this.revealFog(pxI, pyI, 0.028);
+        this._buildStructCd = this.mods.bridgeSpan ? 3.0 : 5.0;
+        this._pushFloater(pxI, pyI, '+ Resource Cache', '#d8a657');
+        this._emitAudio('build_cache', pxI, pyI, 0.85, this.caches.length, 0.25);
+        this.logEvent('Field Resource Cache constructed beside active vein', pxI, pyI);
+      }
+      return;
+    }
+
+    // Equal-parity Rival Forward Relays & Field Caches (check all cheap gates BEFORE _isDryLandPos!)
+    if (!rv || !rv.alive) return;
+    if (!rv.relays) rv.relays = [];
+    if (!rv.caches) rv.caches = [];
+    const wantRelay = rv.relays.length < 5 && (rv.mass || 0) >= 28 && rv.probes >= 18 + rv.relays.length * 24
+      && (cat === CAT_ARCHITECT || cat === CAT_LOGISTIC || cat === CAT_EXPLORER);
+    const wantCache = rv.caches.length < 8 && (rv.mass || 0) >= 8
+      && (cat === CAT_ARCHITECT || cat === CAT_LOGISTIC || this.action[i] === ACT_HARVEST || this.action[i] === ACT_HAUL);
+    if (!wantRelay && !wantCache) return;
+
+    let minRelD2 = (pxI - rv.x) * (pxI - rv.x) + (pyI - rv.y) * (pyI - rv.y);
+    for (let rb = 0; rb < rv.relays.length; rb++) {
+      const dxR = pxI - rv.relays[rb].x, dyR = pyI - rv.relays[rb].y;
+      const d2 = dxR * dxR + dyR * dyR;
+      if (d2 < minRelD2) minRelD2 = d2;
+    }
+    if (wantRelay && minRelD2 > 0.009025) {
+      if (!this._isDryLandPos(pxI, pyI, 0.02, 0.44)) return;
+      rv.mass -= 28;
+      rv.relays.push({ x: pxI, y: pyI });
+      rv.buildStructCd = 9.0;
+      if (this.isLiveVisible(pxI, pyI)) {
+        this._pushFloater(pxI, pyI, '+ Rival Relay', rvSp?.rivalColor || '#d96b6b');
+      }
+    } else if (wantCache && minRelD2 > 0.000576) {
+      for (let rc = 0; rc < rv.caches.length; rc++) {
+        const dxC = pxI - rv.caches[rc].x, dyC = pyI - rv.caches[rc].y;
+        if (dxC * dxC + dyC * dyC < 0.001296) return;
+      }
+      if (!this._isDryLandPos(pxI, pyI, 0.02, 0.44)) return;
+      rv.mass -= 8;
+      rv.caches.push({ x: pxI, y: pyI, stored: 0, cap: 120, faction: rv.id });
+      rv.buildStructCd = 5.0;
+      if (this.isLiveVisible(pxI, pyI)) {
+        this._pushFloater(pxI, pyI, '+ Rival Cache', rvSp?.rivalColor || '#d96b6b');
+      }
+    }
+  },
+
+  _canAffordRepTier(tIdx, isDirector = false) {
+    const table = GAME.repCostByTier;
+    const cost = table[Math.min(4, Math.max(0, isDirector ? Math.max(tIdx, 4) : tIdx))];
+    if (!cost) return false;
+    if (cost.common && this.resources.common < cost.common) return false;
+    if (cost.uncommon && this.resources.uncommon < cost.uncommon) return false;
+    if (cost.rare && this.resources.rare < cost.rare) return false;
+    if (cost.exotic && this.resources.exotic < cost.exotic) return false;
+    if (cost.nevenite && this.resources.nevenite < cost.nevenite) return false;
+    return true;
+  },
+
+  _spendRepTier(tIdx, isDirector = false) {
+    const table = GAME.repCostByTier;
+    const cost = table[Math.min(4, Math.max(0, isDirector ? Math.max(tIdx, 4) : tIdx))];
+    if (!cost) return;
+    if (cost.common) this.resources.common -= cost.common;
+    if (cost.uncommon) this.resources.uncommon -= cost.uncommon;
+    if (cost.rare) this.resources.rare -= cost.rare;
+    if (cost.exotic) this.resources.exotic -= cost.exotic;
+    if (cost.nevenite) this.resources.nevenite -= cost.nevenite;
+  },
+
+  _harvestProbeNode(i, fac, cat, tier) {
+    const dt = this._f64[0];
+    this.vx[i] = 0; this.vy[i] = 0; this.ang[i] *= 0.85; this.stuckTimer[i] = 0;
+    this.prevCheckX[i] = this.px[i]; this.prevCheckY[i] = this.py[i];
+    this.action[i] = ACT_HARVEST;
+    const tn = this.targetNode[i];
+    const nd = tn >= 0 ? this.nodes[tn] : null;
+    if (nd && nd.amount > 0) {
+      const harvN = this._nodeHarvCounts ? this._nodeHarvCounts[tn] : this._nodeCounts[tn];
+      const crowd = fac === 0 ? (harvN > 1 ? harvN : 1) : 1;
+      const isLinkedRatchet = fac === 0 && this.mods.ratchetUnlock && (this.chainPrev[i] >= 0 || (this._isRatchetAnchor && this._isRatchetAnchor[i] === 1));
+      const exp = isLinkedRatchet ? this.mods.ratchetExp : GAME.synergy.ringelmannExponent;
+      const crowdMul = crowd === 1 ? 1.0 : Math.pow(crowd, exp - 1);
+      const chainBonus = isLinkedRatchet ? 1.10 : 1.0;
+      const rv = (fac > 0 && fac < 255) ? this.rivals[fac - 1] : null;
+      const dir = this._curDir;
+      const dirHarv = fac === 0 ? (dir.harvestMult + this.mods.harvestFlat) : (rv ? rv._dirHarvestMult : 1.0);
+      const effBp = fac === 0 ? this._bpEff : (1.0 + Math.min(1.2, Math.max(0, this.windowNum - 1) * 0.12));
+      const tMult = GAME.specTiers[tier - 1].mult;
+      const rate = GAME.resources[nd.tier].baseYield * tMult * this.statYield[i] * (cat === CAT_COLLECTOR ? 1.30 : 1.0) * dirHarv * crowdMul * chainBonus * effBp * (this.outcome[i] === OUT_ANOMALY ? 0.65 : 1.0);
+      const pulled = nd.amount < rate * dt ? nd.amount : rate * dt;
+      nd.amount -= pulled;
+      this.remainingPlanetMass = this.remainingPlanetMass > pulled ? this.remainingPlanetMass - pulled : 0;
+      this.cargo[i] += pulled;
+      this.cargoType[i] = nd.tier;
+      if (nd.owner === -1) nd.owner = fac;
+      else if (nd.owner !== fac) nd.contested = true;
+      if (fac === 0) {
+        this.appliedXp += pulled * 0.22 * this._curPrio.appliedXpMult * this.mods.xpGainMult * (this.activeGambits.unfiltered_mut > 0 ? 2.0 : 1.0);
+        this.xpCarry[i] += pulled * 0.12;
+        if (pulled > 0) this._emitAudio('harvest', this.px[i], this.py[i], 0.5 + nd.tier * 0.1, nd.tier, 0.55);
+      }
+    }
+  }
+};

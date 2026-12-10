@@ -1,0 +1,872 @@
+import { GAME } from '../catalog.js';
+import { createRngStreams } from './rng.js';
+
+export const SIM_DIR_MAP = Object.create(null);
+for (let _sdi = 0; _sdi < GAME.directives.length; _sdi++) {
+  SIM_DIR_MAP[GAME.directives[_sdi].id] = GAME.directives[_sdi];
+}
+
+export const SIM_GEO_W = 256;
+export const SIM_GEO_H = 192;
+
+export const SIM_SLOT_COS = new Float32Array(GAME.maxRenderedProbes);
+export const SIM_SLOT_SIN = new Float32Array(GAME.maxRenderedProbes);
+for (let _si = 0; _si < GAME.maxRenderedProbes; _si++) {
+  const _sa = _si * 2.39996;
+  SIM_SLOT_COS[_si] = Math.cos(_sa);
+  SIM_SLOT_SIN[_si] = Math.sin(_sa);
+}
+export const SIM_SIN_LUT = new Float32Array(256);
+for (let _sl = 0; _sl < 256; _sl++) {
+  SIM_SIN_LUT[_sl] = Math.sin((_sl / 256) * Math.PI * 2);
+}
+export const SIM_RAD_TO_LUT = 256 / (Math.PI * 2);
+
+export const CAT_COLLECTOR = 0;
+export const CAT_EXPLORER = 1;
+export const CAT_LOGISTIC = 2;
+export const CAT_SOLDIER = 3;
+export const CAT_ARCHITECT = 4;
+export const CAT_DIRECTOR = 5;
+
+export const OUT_NORMAL = 0;
+export const OUT_INSIGHT = 1;
+export const OUT_REVELATION = 2;
+export const OUT_ANOMALY = 3;
+export const OUT_ABERRATION = 4;
+
+export const ROLE_COLLECTION = 0;
+export const ROLE_EXPANSION = 1;
+export const ROLE_AGGRESSION = 2;
+export const ROLE_CONSOLIDATION = 3;
+export const ROLE_IMPROVISATION = 4;
+
+export const ACT_IDLE = 0;
+export const ACT_HARVEST = 1;
+export const ACT_SIPHON = 2;
+export const ACT_HAUL = 3;
+export const ACT_EXPLORE = 4;
+export const ACT_FIGHT = 5;
+export const ACT_REPLICATE = 6;
+
+export const CARGO_ENERGY = 5;
+export const CARGO_SALVAGE = 6;
+
+export function initEngineState(seed = 20261209, config = {}) {
+    this.seed = seed >>> 0;
+    this.rng = createRngStreams(this.seed);
+    this.rand = this.rng.world;
+    this.config = {
+      ...GAME.presets.standard,
+      ...config
+    };
+
+    // Pooled SoA arrays (zero per-frame GC)
+    const N = GAME.maxRenderedProbes;
+    this.maxProbes = N;
+    this.px = new Float32Array(N);      // normalized surface lon/x in [-1, 1]
+    this.py = new Float32Array(N);      // normalized surface lat/y in [-1, 1]
+    this.vx = new Float32Array(N);
+    this.vy = new Float32Array(N);
+    this.ang = new Float32Array(N);
+    this.hp = new Float32Array(N);
+    this.cargo = new Float32Array(N);
+    this.cargoType = new Uint8Array(N); // 0..4 = T1..T5 material, 5 = Energy
+    this.xpCarry = new Float32Array(N);
+    this.repTimer = new Float32Array(N);
+    this.cat = new Uint8Array(N);       // 0..5 category
+    this.tier = new Uint8Array(N);      // 1..5 (MK-I..MK-V)
+    this.role = new Uint8Array(N);      // 0..4 active task (Universal Plasticity)
+    this.action = new Uint8Array(N);    // 0..6 explicit readable action state
+    this.repChannel = new Float32Array(N); // 0 = idle, >0..repDuration = visible replication assembly channel
+    this.repDuration = new Float32Array(N);
+    this.repChildX = new Float32Array(N);
+    this.repChildY = new Float32Array(N);
+    this.repPendingOut = new Uint8Array(N);
+    this.repPendingCat = new Uint8Array(N);
+    this.repPendingTier = new Uint8Array(N);
+    this.outcome = new Uint8Array(N);   // 0..4 outcome state
+    this.faction = new Uint8Array(N);   // 0 = player, 1..K = rivals, 255 = aberrant hostile
+    this.targetNode = new Int16Array(N);
+    this.targetVent = new Int8Array(N); // -1 if material node, >=0 if siphoning Thermal Vent
+    this.chainPrev = new Int16Array(N); // -1 if unlinked, else index of anchor probe behind
+    this.improvTimer = new Float32Array(N); // >0 while probe is actively improvising / aligned with a ripple
+    this.age = new Float32Array(N);     // elapsed operational age (seconds)
+    this.maxAge = new Float32Array(N);  // finite lifespan (scales with generation, tier, statLife, optimizations)
+    this.gen = new Uint16Array(N);      // generational lineage (GEN 1, 2, 3...)
+    // Heritable per-probe attributes (mutated upward by Improvisation / Insight / Revelation!)
+    this.statYield = new Float32Array(N);
+    this.statSpeed = new Float32Array(N);
+    this.statCap = new Float32Array(N);
+    this.statLife = new Float32Array(N);
+    this.statSensor = new Float32Array(N);
+    this.tandemLeader = new Int16Array(N); // -1 if solo, else index of veteran leader probe
+    this.isReplete = new Uint8Array(N);    // 1 if anchored as a Replete living Energy battery
+    this.isAerial = new Uint8Array(N);     // 1 if high-altitude flying SKY-SCOUT Explorer
+    this.lastFogX = new Float32Array(N);
+    this.lastFogY = new Float32Array(N);
+    this.stuckTimer = new Float32Array(N);
+    this.stuckCheckAge = new Float32Array(N);
+    this.wallHand = new Int8Array(N);
+    this.avoidNode = new Int16Array(N);
+    this.prevCheckX = new Float32Array(N);
+    this.prevCheckY = new Float32Array(N);
+    this.patrolX = new Float32Array(N);
+    this.patrolY = new Float32Array(N);
+    this._homeCacheX = new Float32Array(N);
+    this._homeCacheY = new Float32Array(N);
+    this._homeCacheId = new Int16Array(N);
+    this._probeCell = new Int16Array(N);
+    this._probeGx = new Uint8Array(N);
+    this._probeGy = new Uint8Array(N);
+    this._goalX = new Float32Array(N);
+    this._goalY = new Float32Array(N);
+    this._goalR = new Float32Array(N);
+    this._goalF = new Uint8Array(N);
+    this._boidX = new Float32Array(N);
+    this._boidY = new Float32Array(N);
+    this.alive = new Uint8Array(N);
+    this.activeCount = 0;
+    this._activeIds = [];
+    this._playerIds = [];
+    this._directorIds = [];
+    this._foeIds = [];
+    this._catCounts = new Int32Array(6);
+    this._nodeCounts = new Uint16Array(1500);
+    this._nodeHarvCounts = new Uint16Array(1500);
+    this._ventCounts = new Uint16Array(256);
+    this._isRatchetAnchor = new Uint8Array(N);
+    this._archiveRecall = new Uint8Array(N);
+    this._livePlayerSlots = new Int16Array(N);
+    this._livePlayerPos = new Int16Array(N);
+    this._livePlayerCount = 0;
+    this._playerDirectorCount = 0;
+    this._highWaterSlot = 0;
+    this._interactCd = 0.5;
+    this._fogTickCursor = 0;
+    this._fogBand = 0;
+    this._fogBandDt = new Float32Array(4);
+    this._structFogCd = 0.5;
+    this._tickSeq = 0;
+    this._rivalDirs = [];
+    this._rivalCombatMults = [];
+
+    // Granular Three-State Fog of War grid (256 x 192 across world [-1, 1] x [-0.85, 0.85])
+    this.fogW = 256;
+    this.fogH = 192;
+    this.fog = new Uint8Array(this.fogW * this.fogH);
+    this.liveVision = new Float32Array(this.fogW * this.fogH);
+    this._litCells = new Int32Array(this.fogW * this.fogH);
+    this._litFlag = new Uint8Array(this.fogW * this.fogH);
+    this._litCount = 0;
+
+    // Zero-allocation 64 x 48 spatial hash grid for O(1) boids flocking, trails, choke frontage & massive melee combat
+    this._gridW = 64;
+    this._gridH = 48;
+    const gridCells = this._gridW * this._gridH;
+    this._gridHead = new Int16Array(gridCells);
+    this._gridNext = new Int16Array(N);
+    this._gridMask = new Uint32Array(gridCells);
+    this._gridContested = new Uint8Array(gridCells);
+    this._occCells = new Int16Array(gridCells);
+    this._occCount = 0;
+    this._trailGrid = new Uint8Array(gridCells);
+    this._chokeFrontP = new Uint8Array(gridCells);
+    this._chokeFrontE = new Uint8Array(gridCells);
+    this._trophCellLastT = new Float32Array(gridCells).fill(-10);
+    this._windowXpStart = 0;
+
+    // Pre-declare EVERY instance property in constructor (locks V8 Double & Object hidden classes -> 0 wrong-map deopts!)
+    this._geoW = SIM_GEO_W;
+    this._geoH = SIM_GEO_H;
+    const geoLen = SIM_GEO_W * SIM_GEO_H;
+    this._geoGrid = new Float32Array(geoLen);
+    this._geoGradX = new Float32Array(geoLen);
+    this._geoGradY = new Float32Array(geoLen);
+    this._geoChoke = new Uint8Array(geoLen);
+    this._geoRidgeFactor = new Float32Array(geoLen);
+    this._geoRidgeNX = new Float32Array(geoLen);
+    this._geoRidgeNY = new Float32Array(geoLen);
+    this._nodeGridW = 32;
+    this._nodeGridH = 24;
+    this._nodeGridHead = new Int16Array(32 * 24).fill(-1);
+    this._nodeGridNext = new Int16Array(1500).fill(-1);
+    this._terrainSeedPhase = 0.5;
+    this._homeX = 0.5;
+    this._homeY = 0.5;
+    this._homeCacheIdx = -1;
+    this._snapX = 0.5;
+    this._snapY = 0.5;
+    this._goalTx = 0.5;
+    this._goalTy = 0.5;
+    this._goalStopRad = 0.5;
+    this._goalFlags = 0;
+    this._f64 = new Float64Array(16);
+    this._curDir = GAME.directives[0];
+    this._curRisk = GAME.doctrine.risks[1];
+    this._curPrio = GAME.doctrine.priorities[1];
+    this._curSp = GAME.species[0];
+    this._needByTier = new Float32Array(5);
+    this._totalVentWorkers = 0;
+    this._maxVentWorkers = 1;
+    this._energyUrgency = 0.5;
+    this._rivalFairPhysCap = 400;
+    this._playerCombatMult = 1.5;
+    this._bpEff = 1.5;
+    this._bpAnom = 0.5;
+    this._cachedDirId = '';
+    this._cachedDirRank = -1;
+    this._cachedDirObj = null;
+
+    this.appliedCards = [];
+    this.ownedUniqueIds = new Set();
+    this.orbitalNodes = [];
+    this.fxRipples = [];
+    this.fxPulses = [];
+    this.fxFloaters = [];
+    this.fxShots = [];
+    this.fxBursts = [];
+    this.fxWaves = [];
+    this.fxPillars = [];
+    this.conflicts = [];
+    this.limbAlerts = [];
+    this._limbAlertSeq = 1;
+    this.audioEvents = [];
+    this._audioLastT = Object.create(null);
+    this.trophCd = 0.5;
+
+    this.playerSpecies = GAME.species[0];
+    this.playerPersonality = 'Curious';
+    this.playerDrives = { hunger: 45.5, caution: 25.5, plasticity: 40.5, voracity: 45.5, paranoia: 25.5 };
+    this.playerChronicle = [];
+    this.nodes = [];
+    this.vents = [];
+    this.rivals = [];
+    this.ridges = [];
+    this.resRates = { common: 0.5, uncommon: 0.5, rare: 0.5, exotic: 0.5, nevenite: 0.5 };
+    this._prevRes = { common: 12.5, uncommon: 0.5, rare: 0.5, exotic: 0.5, nevenite: 0.5 };
+    this._rateTimer = 0.5;
+    this.activeCollectors = { common: 0, uncommon: 0, rare: 0, exotic: 0, nevenite: 0 };
+    this.bottlenecks = { energyLow: false, memoryFull: false, replicationStalled: false };
+    this.interactiveCollapse = false;
+    this.collapsePrompt = null;
+    this.cairns = [];
+    this.caches = [];
+    this._buildStructCd = 0.5;
+    this.quorumBeacon = null;
+    this.antMill = null;
+    this.phase = 'intro';
+    this.phaseTime = 0.5;
+    this.totalTime = 0.5;
+    this.windowNum = 1;
+    this.scaleTier = 0;
+    this.speedMult = 1;
+    this.autoCycle = false;
+    this.initialPlanetMass = 2400000.5;
+    this.remainingPlanetMass = 2400000.5;
+    this.resources = { common: 18.5, uncommon: 0.5, rare: 0.5, exotic: 0.5, nevenite: 0.5 };
+    this.discoveredResources = { common: true, uncommon: false, rare: false, exotic: false, nevenite: false };
+    this.lowOrbitUnlocked = false;
+    this.nearOrbitUnlocked = false;
+    this.orbitalMiningUnlocked = false;
+    this.energyCap = 60.5;
+    this.energy = 43.5;
+    this.energyIn = 1.4;
+    this.energyOut = 1.1;
+    this.energyNet = 0.4;
+    this.energyBrownout = false;
+    this.logicalMultiplier = 1.5;
+    this.playerProbeCount = 0;
+    this._factionCounts = new Int32Array(32);
+    this._freeStack = new Int16Array(N);
+    this._freeTop = N;
+    this.pingCooldown = 0.5;
+    this.bivouacs = [];
+    this.coreHp = 100.5;
+    this.schemaXp = 0.5;
+    this.appliedXp = 0.5;
+    this.hivemindLevel = 1;
+    this.capacityBase = GAME.memory.baseCapacity;
+    this.capacityCards = 0;
+    this.decayCut = 0.5;
+    this.integrationShock = 0.5;
+    this.archivedBlueprints = [];
+    this.activeTrials = [];
+    this.volatileBuffer = [];
+    this.blackBoxes = [];
+    this.wrecks = [];
+    this.wreckSeq = 1;
+    this.bpSeq = 1;
+    this.windowDirective = 'collection';
+    this.directiveLocked = false;
+    this.directivePrompt = true;
+    this.directiveMastery = { collection: 0, expansion: 0, aggression: 0, consolidation: 0, improvisation: 0 };
+    this.introspectionPools = { accumulation: [], hivemind: [], blueprint: [] };
+    this.introspectionPicks = { accumulation: [], hivemind: [], blueprint: [] };
+    this.introspectionRerolls = { accumulation: -1, hivemind: -1, blueprint: -1 };
+    this.mods = {
+      ratchetUnlock: false,
+      ratchetExp: GAME.synergy.ratchetExponentBase,
+      haulMult: 1.5,
+      haulCapFlat: 0.5,
+      xpRelayMult: 1.5,
+      fidelityFlat: 0.5,
+      repMult: 1.5,
+      xpGainMult: 1.5,
+      diagSpeed: 1.5,
+      combatMult: 1.5,
+      surrenderBonus: 0.5,
+      orbitMult: 1.5,
+      directorRadius: GAME.synergy.directorAuraRadius,
+      revBonus: 0.5,
+      aberrRisk: 0.5,
+      bonusSlots: 0,
+      harvestFlat: 0.5,
+      twinBud: false,
+      ventMult: 1.5,
+      nightImmune: false,
+      energyDrainCut: 0.5,
+      sensorBonus: 0.5,
+      speedBonus: 0.5,
+      stormImmune: false,
+      salvageBonus: 0.5,
+      wreckSpawnsSoldier: false,
+      masteryXpMult: 0.5,
+      driftCut: 0.5,
+      fidelityAnchor: false,
+      tameAberrations: false,
+      autoVentRelay: false,
+      lifespanMult: 1.5,
+      chokeBonus: 0.5,
+      bridgeSpan: false,
+      thermalBall: false,
+      skyScoutBoost: false,
+      quarantineSmelt: false,
+      pingCdCut: 0.5,
+      vortexLure: false,
+      quorumCapMult: 1.5,
+      shockCut: 0.5,
+      blackBoxLifeMult: 1.5,
+      soldierCombatMult: 1.5,
+      salvageHaulSlow: 0.5,
+      volatileRevBonus: 0.5
+    };
+    this.pings = [];
+    this.pingSeq = 1;
+    this.observedFunctions = [0.5, 0.5, 0.5, 0.5, 0.5];
+    this.observedCategories = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
+    this.observedAberrations = 0.5;
+    this.riskIdx = 1;
+    this.priorityIdx = 1;
+    this.activeGambits = {};
+    this.gambitCooldowns = {};
+    this.firstMiracleSeen = false;
+    this.miraclePrompt = null;
+    this._deferredMiraclePrompt = null;
+    this.weather = {
+      solarStormTimer: 0.5,
+      nextSolarStorm: 48.5,
+      localStorm: { x: 0.2, y: -0.1, r: 0.16, kind: 'dust', active: false, timer: 0.5 },
+      quake: { active: false, x: 0.5, y: 0.5, r: 0.11, timer: 0.5, maxTimer: 4.5 },
+      nextQuake: 58.5
+    };
+    this.trails = [];
+    this.introspectionOffers = [];
+    this.bankedIntrospections = 0;
+    this.bankedDraftQueue = [];
+    this.currentDraftEra = 'early';
+    this._currentDraftIsBanked = false;
+    this.exhaustion = 0;
+    this.aggressionStreak = 0;
+    this.gambleFailStreak = 0;
+    this.failureSchemaXpThisWindow = 0;
+    this.fragmentationMemory = 0;
+    this.convergenceState = 'contested';
+    this.convergenceRoute = null;
+    this.launched = false;
+    this.spaceTransition = null;
+    this.windowTelemetry = {
+      harvested: 0.5,
+      replications: 0,
+      insights: 0,
+      revelations: 0,
+      anomalies: 0,
+      aberrations: 0,
+      assimilations: 0,
+      dominantFunction: 'COLLECTION',
+      dominantCategory: 'COLLECTOR'
+    };
+    this.metaInsights = { planetsConquered: 0, resets: 0, permanentCapacity: 0, fidelityFloor: 0.5, worldsSeeded: [] };
+    this.metaInsights.fidelityFloor = 0;
+    this.events = [];
+
+    this.resetWorld(true);
+  }
+
+export const stateMethods = {
+  resetWorld(includeIntro = true) {
+    this.rng = createRngStreams(this.seed);
+    this.rand = this.rng.world;
+    this.alive.fill(0);
+    this._isRatchetAnchor.fill(0);
+    this._archiveRecall.fill(0);
+    this._trophCellLastT.fill(-10);
+    this._windowXpStart = 0;
+    this.lastFogX.fill(99);
+    this.lastFogY.fill(99);
+    this.stuckTimer.fill(0);
+    this.stuckCheckAge.fill(0);
+    for (let i = 0; i < this.maxProbes; i++) this.wallHand[i] = (i & 1) ? 1 : -1;
+    this.avoidNode.fill(-1);
+    this.prevCheckX.fill(0);
+    this.prevCheckY.fill(0);
+    this.patrolX.fill(99);
+    this.patrolY.fill(99);
+    this._homeCacheX.fill(0);
+    this._homeCacheY.fill(0);
+    this._homeCacheId.fill(-1);
+    this._probeCell.fill(0);
+    this._probeGx.fill(0);
+    this._probeGy.fill(0);
+    this._goalX.fill(0);
+    this._goalY.fill(0);
+    this._goalR.fill(0.0055);
+    this._goalF.fill(0);
+    this._boidX.fill(0);
+    this._boidY.fill(0);
+    this._activeIds.length = 0;
+    this._playerIds.length = 0;
+    this._directorIds.length = 0;
+    this._foeIds.length = 0;
+    this._catCounts.fill(0);
+    this._livePlayerPos.fill(-1);
+    this._livePlayerCount = 0;
+    this._playerDirectorCount = 0;
+    this._highWaterSlot = 0;
+    this._gridHead.fill(-1);
+    this._gridNext.fill(-1);
+    this._gridMask.fill(0);
+    this._gridContested.fill(0);
+    this._occCount = 0;
+    this._litFlag.fill(0);
+    this._litCount = 0;
+    this._trailGrid.fill(0);
+    this._chokeFrontP.fill(0);
+    this._chokeFrontE.fill(0);
+    this._homeX = 0;
+    this._homeY = 0;
+    this._homeCacheIdx = -1;
+    this._snapX = 0;
+    this._snapY = 0;
+    this._goalTx = 0;
+    this._goalTy = 0;
+    this._goalStopRad = 0.0055;
+    this._goalFlags = 0;
+    this._totalVentWorkers = 0;
+    this._rivalDirs.length = 0;
+    this._rivalCombatMults.length = 0;
+    this._tickSeq = 0;
+    this._interactCd = 0;
+    this._fogTickCursor = 0;
+    this._fogBand = 0;
+    this._fogBandDt.fill(0);
+    this._structFogCd = 0;
+    this._cachedDirId = '';
+    this._cachedDirRank = -1;
+    this._cachedDirObj = null;
+    this.action.fill(ACT_IDLE);
+    this.repChannel.fill(0);
+    this.repDuration.fill(2.2);
+    this.repPendingOut.fill(OUT_NORMAL);
+    this.cargoType.fill(0);
+    this.targetVent.fill(-1);
+    this.chainPrev.fill(-1);
+    this.improvTimer.fill(0);
+    this.age.fill(0);
+    this.maxAge.fill(160);
+    this.gen.fill(1);
+    this.statYield.fill(1);
+    this.statSpeed.fill(1);
+    this.statCap.fill(1);
+    this.statLife.fill(1);
+    this.statSensor.fill(1);
+    this.tandemLeader.fill(-1);
+    this.isReplete.fill(0);
+    this.isAerial.fill(0);
+    this.fog.fill(0);
+    this.liveVision.fill(0);
+    this.appliedCards = [];
+    this.ownedUniqueIds = new Set();
+    this.orbitalNodes = [];
+    this.fxRipples = [];
+    this.fxPulses = [];
+    this.fxFloaters = []; // { x, y, text, color, ttl, maxTtl }
+    this.fxShots = [];    // { x1, y1, x2, y2, color, ttl, maxTtl }
+    this.fxBursts = [];   // { x, y, color, ttl, maxTtl }
+    this.fxWaves = [];    // { x1, y1, x2, y2, color, ttl, maxTtl }
+    this.fxPillars = [];  // { x, y, color, ttl, maxTtl }
+    this.conflicts = [];  // { x, y, colA, colB, ttl }
+    this.limbAlerts = []; // { id, x, y, color, label, kind, ttl } (R20, bounded <= 8)
+    this._limbAlertSeq = 1;
+    this.audioEvents = []; // Contract A.8 deterministic audio event queue (<= 32, zero RNG)
+    this._audioLastT = Object.create(null);
+    this.trophCd = 0;
+    this.activeCount = 0;
+
+    // Player Race (Myrmidon by default; Random or any of the 5 Races selectable in World settings)
+    const wantSp = this.config.playerSpecies || 'myrmidon';
+    const pickedSp = wantSp !== 'random' ? GAME.species.find(s => s.id === wantSp) : null;
+    this.playerSpecies = pickedSp || GAME.species[Math.floor(this.rng.world() * GAME.species.length)];
+    this.playerPersonality = 'Curious';
+    this.playerDrives.hunger = 45;
+    this.playerDrives.caution = 25;
+    this.playerDrives.plasticity = 40;
+    this.playerDrives.voracity = 45;
+    this.playerDrives.paranoia = 25;
+    this.playerChronicle = [{ w: 1, t: 0, delta: 'Awakened', reason: `${this.playerSpecies.name} seed awakened (Curious)` }];
+
+    // Basalt terrain ridges, live net/s flow telemetry, silent bottleneck cues, and rival collapse prompt
+    this.ridges = [];
+    this.resRates.common = 0; this.resRates.uncommon = 0; this.resRates.rare = 0; this.resRates.exotic = 0; this.resRates.nevenite = 0;
+    this._prevRes.common = 12; this._prevRes.uncommon = 0; this._prevRes.rare = 0; this._prevRes.exotic = 0; this._prevRes.nevenite = 0;
+    this._rateTimer = 0;
+    this.activeCollectors.common = 0; this.activeCollectors.uncommon = 0; this.activeCollectors.rare = 0; this.activeCollectors.exotic = 0; this.activeCollectors.nevenite = 0;
+    this.bottlenecks.energyLow = false; this.bottlenecks.memoryFull = false; this.bottlenecks.replicationStalled = false;
+    this.interactiveCollapse = false;
+    this.collapsePrompt = null;
+
+    // Living Swarm-Insect Structures & Phenomena
+    this.cairns = [{ x: -0.340, y: 0.094, mass: 0.5, husks: 0 }];
+    this.cairns[0].mass = 0;
+    this.caches = []; // Constructible field Resource Caches: { x, y, stored, cap, faction }
+    this._buildStructCd = 0;
+    this.quorumBeacon = null; // { x, y, targetNode, timer, aligned }
+    this.antMill = null;      // { x, y, r, ttl }
+
+    this.phase = includeIntro ? 'intro' : 'contemplation';
+    this.phaseTime = 0;
+    this.totalTime = 0;
+    this.windowNum = 1;
+    this.scaleTier = 0; // 0=1a Surface, 1=1b Regional, 2=1c Continental (+low orbit), 3=1d Planetary (+near orbit)
+    this.speedMult = 1;
+    this.autoCycle = false;
+
+    // Vast finite planetary mass (2.5x-3x larger continental world!) & 5 resource tiers
+    this.initialPlanetMass = Math.round(2400000 * this.config.worldSize * this.config.richness);
+    this.remainingPlanetMass = this.initialPlanetMass;
+    this.resources.common = 18;
+    this.resources.uncommon = 0;
+    this.resources.rare = 0;
+    this.resources.exotic = 0;
+    this.resources.nevenite = 0;
+    this.discoveredResources = { common: true, uncommon: false, rare: false, exotic: false, nevenite: false };
+    this.lowOrbitUnlocked = false;
+    this.nearOrbitUnlocked = false;
+    this.orbitalMiningUnlocked = false;
+
+    // Option 1B Dedicated Energy Grid (constant drain + solar/thermal vent generation + Replete batteries)
+    this.energyCap = Math.max(40, 60 + (this.playerSpecies.energyCapBonus || 0));
+    this.energy = Math.round(this.energyCap * 0.72);
+    this.energyIn = 1.4;
+    this.energyOut = 1.0;
+    this.energyNet = 0.4;
+    this.energyBrownout = false;
+    this.vents = [];
+
+    this.logicalMultiplier = 1;
+    this.playerProbeCount = 0;
+    this._factionCounts.fill(0);
+    for (let i = 0; i < this.maxProbes; i++) this._freeStack[i] = this.maxProbes - 1 - i;
+    this._freeTop = this.maxProbes;
+    this.pingCooldown = 0;
+    this.bivouacs = [{ x: -0.32, y: 0.08, hp: 100.5, kind: 'core' }];
+    this.bivouacs[0].hp = 100;
+    this.coreHp = 100;
+
+    // Dual Experience & Memory Capacity / Blueprints
+    this.schemaXp = 0;    // Archival XP (from Consolidate)
+    this.appliedXp = 0;   // Field XP (from Operate)
+    this.hivemindLevel = 1;
+    this.capacityBase = GAME.memory.baseCapacity;
+    this.capacityCards = 0;
+    this.decayCut = 0;
+    this.integrationShock = 0; // Temporary anomaly/capacity stress after Assimilation
+
+    this.archivedBlueprints = [];
+    this.activeTrials = [];
+    this.volatileBuffer = [];
+    this.blackBoxes = [];
+    this.wrecks = []; // Fallen enemy/aberrant probes that can be hauled back & recycled
+    this.wreckSeq = 1;
+    this.bpSeq = 1;
+
+    // Locked Window Directive (chosen on every Awakening; gains Mastery XP & Rank I -> V over time!)
+    this.windowDirective = 'collection';
+    this.directiveLocked = false;
+    this.directivePrompt = true;
+    this.directiveMastery = { collection: 0, expansion: 0, aggression: 0, consolidation: 0, improvisation: 0 };
+
+    // 3-Pool Introspection Draft state (5 cards per pool, pick 2 from each, 1 pool at a time + lucky single-card reroll)
+    this.introspectionPools = { accumulation: [], hivemind: [], blueprint: [] };
+    this.introspectionPicks = { accumulation: [], hivemind: [], blueprint: [] };
+    this.introspectionRerolls = { accumulation: -1, hivemind: -1, blueprint: -1 };
+
+    // Modifiers from Optimizations & Blueprints (mutate in place to preserve V8 Double field map!)
+    const m = this.mods;
+    m.ratchetUnlock = false;
+    m.ratchetExp = GAME.synergy.ratchetExponentBase;
+    m.haulMult = 1.0;
+    m.haulCapFlat = 0.0;
+    m.xpRelayMult = 1.0;
+    m.fidelityFlat = 0.0;
+    m.repMult = 1.0;
+    m.xpGainMult = 1.0;
+    m.diagSpeed = 1.0;
+    m.combatMult = 1.0;
+    m.surrenderBonus = 0.0;
+    m.orbitMult = 1.0;
+    m.directorRadius = GAME.synergy.directorAuraRadius;
+    m.revBonus = 0.0;
+    m.aberrRisk = 0.0;
+    m.bonusSlots = 0;
+    m.harvestFlat = 0.0;
+    m.twinBud = false;
+    m.ventMult = 1.0;
+    m.nightImmune = false;
+    m.energyDrainCut = 0.0;
+    m.sensorBonus = 0.0;
+    m.speedBonus = 0.0;
+    m.stormImmune = false;
+    m.salvageBonus = 0.0;
+    m.wreckSpawnsSoldier = false;
+    m.masteryXpMult = 0.0;
+    m.driftCut = 0.0;
+    m.fidelityAnchor = false;
+    m.tameAberrations = false;
+    m.autoVentRelay = false;
+    m.lifespanMult = 1.0;
+    m.chokeBonus = 0.0;
+    m.bridgeSpan = false;
+    m.thermalBall = false;
+    m.skyScoutBoost = false;
+    m.quarantineSmelt = false;
+    m.pingCdCut = 0.0;
+    m.vortexLure = false;
+    m.quorumCapMult = 1.0;
+    m.shockCut = 0.0;
+    m.blackBoxLifeMult = 1.0;
+    m.soldierCombatMult = 1.0;
+    m.salvageHaulSlow = 0.0;
+    m.volatileRevBonus = 0.0;
+
+    // Delegation pings (zero-sum global attention pool)
+    this.pings = []; // { id, x, y, delegation (0.05..1.0; lower = more focus), weight }
+    this.pingSeq = 1;
+    this.observedFunctions.fill(0);
+    this.observedCategories.fill(0);
+    this.observedAberrations = 0;
+
+    // 3x3 Doctrine Matrix & Temporary Gambits (pre-populate keys so zero dynamic property adds!)
+    this.riskIdx = 1;     // 0=low, 1=med, 2=high
+    this.priorityIdx = 1; // 0=consolidate, 1=self-determination, 2=operate
+    this.activeGambits = {};
+    this.gambitCooldowns = {};
+    for (let g = 0; g < GAME.gambits.length; g++) {
+      const gid = GAME.gambits[g].id;
+      this.activeGambits[gid] = 0.5; this.activeGambits[gid] = 0;
+      this.gambitCooldowns[gid] = 0.5; this.gambitCooldowns[gid] = 0;
+    }
+
+    // First-Miracle Camera Focus
+    this.firstMiracleSeen = false;
+    this.miraclePrompt = null; // { probeIdx, x, y, tier, cat }
+
+    // Weather, Solar Storms & Tectonic Quakes (R19)
+    this.weather.solarStormTimer = 0;
+    this.weather.nextSolarStorm = 48 / Math.max(0.2, this.config.stormRate);
+    this.weather.localStorm.x = 0.2;
+    this.weather.localStorm.y = -0.1;
+    this.weather.localStorm.r = 0.16;
+    this.weather.localStorm.kind = 'dust';
+    this.weather.localStorm.active = false;
+    this.weather.localStorm.timer = 0;
+    this.weather.nextLocalStorm = 28 / Math.max(0.2, this.config.stormRate);
+    this.weather.quake.active = false;
+    this.weather.quake.x = 0;
+    this.weather.quake.y = 0;
+    this.weather.quake.r = 0.11;
+    this.weather.quake.timer = 0;
+    this.weather.quake.maxTimer = 4.5;
+    this.weather.nextQuake = 58 / Math.max(0.2, this.config.stormRate);
+
+    // Stigmergic trails (persisted across dormancy)
+    this.trails = []; // { x1, y1, x2, y2, strength, kind }
+
+    // Introspection state & Meta-insights
+    this.introspectionOffers = [];
+    this.bankedIntrospections = 0;
+    this.bankedDraftQueue = [];
+    this.currentDraftEra = 'early';
+    this._currentDraftIsBanked = false;
+    this._deferredMiraclePrompt = null;
+    this.exhaustion = 0;
+    this.aggressionStreak = 0;
+    this.gambleFailStreak = 0;
+    this.failureSchemaXpThisWindow = 0;
+    this.fragmentationMemory = 0;
+    this.convergenceState = 'contested';
+    this.convergenceRoute = null;
+    this.launched = false;
+    this.spaceTransition = null;
+    this.windowTelemetry.harvested = 0;
+    this.windowTelemetry.replications = 0;
+    this.windowTelemetry.insights = 0;
+    this.windowTelemetry.revelations = 0;
+    this.windowTelemetry.anomalies = 0;
+    this.windowTelemetry.aberrations = 0;
+    this.windowTelemetry.assimilations = 0;
+    this.windowTelemetry.dominantFunction = 'COLLECTION';
+    this.windowTelemetry.dominantCategory = 'COLLECTOR';
+    this.events = []; // concise telemetry log
+
+    this._generateWorld();
+    this._curDir = this.getDirective();
+    // Spawn single awakening probe at Hivemind core
+    this.spawnProbe(this.bivouacs[0].x + 0.003, this.bivouacs[0].y + 0.002, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
+    this._seedInitialTrialBlueprint();
+  },
+
+  getDirectiveRank(id = this.windowDirective) {
+    const xp = (this.directiveMastery && this.directiveMastery[id]) || 0;
+    if (xp >= 360) return 5;
+    if (xp >= 210) return 4;
+    if (xp >= 105) return 3;
+    if (xp >= 35) return 2;
+    return 1;
+  },
+
+  getDirective(id = this.windowDirective) {
+    const rank = this.getDirectiveRank(id);
+    if (id === this._cachedDirId && rank === this._cachedDirRank && this._cachedDirObj) {
+      return this._cachedDirObj;
+    }
+    const base = SIM_DIR_MAP[id] || GAME.directives[0];
+    const scale = 1 + (rank - 1) * 0.35; // Rank I = 1.0x -> Rank V = 2.4x bonus potency!
+    const boost = (v) => 1 + (v - 1) * scale;
+    const obj = {
+      ...base,
+      rank,
+      harvestMult: boost(base.harvestMult),
+      sensorMult: boost(base.sensorMult),
+      combatMult: boost(base.combatMult),
+      salvageMult: boost(base.salvageMult),
+      haulCapMult: boost(base.haulCapMult),
+      schemaMult: boost(base.schemaMult),
+      improvMult: boost(base.improvMult)
+    };
+    if (id === this.windowDirective) {
+      this._cachedDirId = id;
+      this._cachedDirRank = rank;
+      this._cachedDirObj = obj;
+    }
+    return obj;
+  },
+
+  chooseDirective(id) {
+    if (this.directiveLocked) return false;
+    const found = SIM_DIR_MAP[id];
+    if (!found) return false;
+    this.windowDirective = found.id;
+    this.directiveLocked = true;
+    this.directivePrompt = false;
+    this._cachedDirId = '';
+    const rank = this.getDirectiveRank(found.id);
+    this.logEvent(`DIRECTIVE LOCKED (W${this.windowNum}): ${found.name} RANK ${['I','II','III','IV','V'][rank - 1]}`);
+    return true;
+  },
+
+  getProbeTargetPos(idx) {
+    if (idx < 0 || idx >= this.maxProbes || !this.alive[idx]) return null;
+    if (this.action[idx] === ACT_HAUL || this.cargo[idx] > 2.2) {
+      const home = this.bivouacs[0];
+      return home ? { x: home.x, y: home.y, label: 'Core' } : null;
+    }
+    if (this.targetVent[idx] >= 0 && this.vents[this.targetVent[idx]]) {
+      const vt = this.vents[this.targetVent[idx]];
+      return { x: vt.x, y: vt.y, label: 'Thermal Vent' };
+    }
+    if (this.targetNode[idx] >= 0 && this.nodes[this.targetNode[idx]]) {
+      const nd = this.nodes[this.targetNode[idx]];
+      return { x: nd.x, y: nd.y, label: GAME.resources[nd.tier].name };
+    }
+    return { x: this.px[idx] + this.vx[idx] * 2.2, y: this.py[idx] + this.vy[idx] * 2.2, label: 'Sector sweep' };
+  },
+
+  getTerritoryRadius(factionId = 0, useLastSeen = false) {
+    if (factionId === 0) {
+      const lp = Math.max(1, this.getLogicalPlayerProbes());
+      const relCnt = Math.max(0, (this.bivouacs ? this.bivouacs.length : 1) - 1);
+      const cacCnt = this.caches ? this.caches.length : 0;
+      return Math.min(0.42, 0.068 + Math.sqrt(lp) * 0.0078 + relCnt * 0.022 + cacCnt * 0.009);
+    }
+    const rv = this.rivals && this.rivals[factionId - 1];
+    if (!rv) return 0.065;
+    const src = (useLastSeen && rv.lastSeen) ? rv.lastSeen : rv;
+    const probes = Math.max(1, src.probes || 1);
+    const relCnt = typeof src.relays === 'number' ? src.relays : (Array.isArray(src.relays) ? src.relays.length : 0);
+    const cacCnt = typeof src.caches === 'number' ? src.caches : (Array.isArray(src.caches) ? src.caches.length : 0);
+    return Math.min(0.38, 0.065 + Math.sqrt(probes) * 0.0075 + relCnt * 0.020 + cacCnt * 0.009);
+  },
+
+  getPingPullRadius(ping) {
+    const base = (GAME.delegation && GAME.delegation.pingRadius) || 0.22;
+    if (!ping) return base;
+    return base * (0.62 + (ping.tierIdx || 0) * 0.19);
+  },
+
+  getWindowDuration() {
+    return GAME.pacing.windowByScale[Math.min(3, Math.max(0, (this.windowNum || 1) - 1))];
+  },
+
+  getLogicalPlayerProbes() {
+    return Math.round(this.playerProbeCount * this.logicalMultiplier);
+  },
+
+  skipIntro() {
+    if (this.phase === 'intro' && this.phaseTime >= GAME.pacing.introSkipAfter) {
+      this.phase = 'contemplation';
+      this.phaseTime = 0;
+      this.logEvent(`${this.playerSpecies.name} UNIT #0001 ONLINE · CONTEMPLATION`);
+      return true;
+    }
+    return false;
+  },
+
+  setSpeed(mult) {
+    if (GAME.pacing.speeds.includes(mult)) this.speedMult = mult;
+  },
+
+  setDoctrine(riskIdx, priorityIdx) {
+    if (riskIdx >= 0 && riskIdx <= 2) this.riskIdx = riskIdx;
+    if (priorityIdx >= 0 && priorityIdx <= 2) this.priorityIdx = priorityIdx;
+  },
+
+  getGlobalAttentionUsed() {
+    let rawSum = 0;
+    for (let k = 0; k < this.pings.length; k++) {
+      const p = this.pings[k];
+      const spec = GAME.delegation.tiers[p.tierIdx] || GAME.delegation.tiers[2];
+      const baseSpan = Math.max(0.05, 1.0 - spec.delegation);
+      const fracLeft = Math.max(0, Math.min(1, (1.0 - p.delegation) / baseSpan));
+      const share = (spec.focusShare ?? 0.30) * fracLeft;
+      p.effAttention = share;
+      rawSum += share;
+    }
+    if (rawSum > 1.0) {
+      const inv = 1.0 / rawSum;
+      for (let k = 0; k < this.pings.length; k++) this.pings[k].effAttention *= inv;
+      return 1.0;
+    }
+    return rawSum;
+  }
+};
