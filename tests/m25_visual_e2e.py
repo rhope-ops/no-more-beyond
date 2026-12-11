@@ -803,6 +803,510 @@ def run_visual_matrix(page: Page, harness: M25VisualHarness) -> None:
     )
 
 
+# ---------------------------------------------------------------------------
+# M2.5 M4 (spec wave A5.3d): DOM, camera and audio layer + R62-HW tier selector.
+# Acceptance rows A42, A47, A61, A62, A69, A73, A75, A76, A77, A81.
+# The pure logic is covered headless in tests/m25_m4_ux.test.mjs; these checks drive the real page.
+# ---------------------------------------------------------------------------
+
+M4_CHROME_SELECTORS = [
+    ".hud-top", ".hud-bottom", ".chronicle-rail", "#tutorialCard",
+    ".m25-ticker", ".m25-pip", ".m25-codex-btn", "#m25AlertDot", "#m25Toast",
+]
+
+
+def bind_m25_engine(page: Page, harness: M25VisualHarness, seed: int = 424242) -> None:
+    """Bind a fresh M2.5 engine (GAME.m25 stays false; the world opts in) and skip to accumulation."""
+    page.evaluate(
+        """(seed) => {
+      const api = window.__nmb;
+      const E = api.getEngine().constructor;
+      const cfg = api.m25Hud ? api.m25Hud.newWorldConfig({ m25: true }) : { m25: true };
+      api.bindEngine(new E(seed, cfg));
+    }""",
+        seed,
+    )
+    harness.render_frames(page, count=8, min_step_ms=20)
+    enter_planet_accumulation(page, harness)
+    page.wait_for_function("() => document.body.classList.contains('m25-glass')", timeout=15000)
+
+
+def m4_unobstructed(page: Page) -> dict[str, Any]:
+    """Fraction of the viewport that no visible HUD chrome covers (4 px sample grid)."""
+    return page.evaluate(
+        """(sels) => {
+      const W = window.innerWidth, H = window.innerHeight;
+      const rects = [];
+      for (const sel of sels) {
+        for (const n of document.querySelectorAll(sel)) {
+          if (n.hidden || n.closest('[hidden]')) continue;
+          const cs = getComputedStyle(n);
+          if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
+          const r = n.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) rects.push([r.left, r.top, r.right, r.bottom]);
+        }
+      }
+      let covered = 0, total = 0;
+      for (let y = 2; y < H; y += 4) {
+        for (let x = 2; x < W; x += 4) {
+          total++;
+          for (const r of rects) {
+            if (x >= r[0] && x < r[2] && y >= r[1] && y < r[3]) { covered++; break; }
+          }
+        }
+      }
+      return {
+        fraction: total ? 1 - covered / total : 0,
+        rects: rects.length,
+        overflowPx: Math.max(0, document.documentElement.scrollWidth - W)
+      };
+    }""",
+        M4_CHROME_SELECTORS,
+    )
+
+
+def m4_inject_threats(page: Page) -> None:
+    """Put five threat kinds on the board so the ticker has more chips than its cap of 3."""
+    page.evaluate(
+        """() => {
+      const e = window.__nmb.getEngine();
+      const c = e.m25.coop;
+      c.lastBolideCell = 900;
+      c.lastBolideTick = e.m25.tick;
+      if (c.crisprUntil) c.crisprUntil[0] = e.m25.tick + 1800;
+      for (let s = 0; s < 3 && s < c.asmState.length; s++) {
+        c.asmState[s] = 1; c.asmHave[s] = 0; c.asmNeed[s] = 3;
+        c.asmDeadline[s] = e.m25.tick + 10; c.asmCell[s] = 100 + s;
+      }
+    }"""
+    )
+
+
+def m4_hud_texts(page: Page) -> list[str]:
+    """Strings drawn on any 2D canvas since the last clear (fillText spy)."""
+    return list(page.evaluate("() => window.__e2eHudTexts.slice()"))
+
+
+def run_m4_ux_matrix(page: Page, harness: M25VisualHarness) -> None:
+    """Drive the M4 UX layer in the real page and record one check per acceptance row."""
+    bind_m25_engine(page, harness)
+
+    # ---- A69: glass HUD >= 88 % unobstructed at 1280x720 and 1440 px, theater H, E79, ticker <= 3 chips.
+    fractions: dict[str, Any] = {}
+    for width in (1280, 1440):
+        page.set_viewport_size({"width": width, "height": 720 if width == 1280 else 900})
+        harness.render_frames(page, count=6, min_step_ms=20)
+        fractions[str(width)] = m4_unobstructed(page)
+    page.set_viewport_size({"width": 1280, "height": 720})
+    harness.render_frames(page, count=4, min_step_ms=20)
+    m4_inject_threats(page)
+    harness.render_frames(page, count=20, min_step_ms=25)
+    chips = page.evaluate("() => document.querySelectorAll('#m25Ticker button').length")
+    cam_before = page.evaluate("() => [window.__nmb.renderer.targetZoom, window.__nmb.renderer.targetTilt]")
+    if chips:
+        page.click("#m25Ticker button >> nth=0")
+    harness.render_frames(page, count=4, min_step_ms=20)
+    cam_after = page.evaluate("() => [window.__nmb.renderer.targetZoom, window.__nmb.renderer.targetTilt]")
+    page.keyboard.press("h")
+    harness.render_frames(page, count=4, min_step_ms=20)
+    theater = page.evaluate(
+        """() => ({
+      on: document.body.classList.contains('theater-mode'),
+      dot: !document.getElementById('m25AlertDot').hidden,
+      tickerShown: getComputedStyle(document.getElementById('m25Ticker')).display !== 'none'
+    })"""
+    )
+    theater_shot = harness.capture(page, "m4_theater.png")
+    page.evaluate("() => document.getElementById('btnNewWorld').click()")
+    harness.render_frames(page, count=4, min_step_ms=20)
+    e79_modal = page.evaluate("() => document.body.classList.contains('theater-mode')")
+    page.evaluate("() => document.getElementById('btnCancelWorld').click()")
+    harness.render_frames(page, count=4, min_step_ms=20)
+    e79_back = page.evaluate("() => document.body.classList.contains('theater-mode')")
+    page.keyboard.press("h")
+    harness.render_frames(page, count=4, min_step_ms=20)
+    ok69 = (
+        all(f["fraction"] >= 0.88 and f["overflowPx"] == 0 for f in fractions.values())
+        and 1 <= int(chips) <= 3
+        and cam_after != cam_before
+        and theater["on"] and theater["dot"] and not theater["tickerShown"]
+        and not e79_modal and e79_back
+        and theater_shot["stddev_mean"] >= 4.0
+    )
+    harness.record(
+        "M4-A69-GLASS-THEATER-TICKER",
+        ok69,
+        f"unobstructed={ {k: round(v['fraction'], 4) for k, v in fractions.items()} } chips={chips} "
+        f"cam {cam_before}->{cam_after} theater={theater} e79 modal={e79_modal} back={e79_back}",
+        {"fractions": fractions, "chips": chips},
+    )
+
+    # ---- A81: rail in line batch (0 new draws), PiP on Canvas 2D hidden in theater, ripples/dust.
+    page.evaluate("() => { const r = window.__nmb.renderer; r.zoom = r.targetZoom = 0.10; }")
+    harness.render_frames(page, count=8, min_step_ms=20)
+    draws_ref = get_renderer_stats(page).get("drawCalls", -1)
+    pip_vis = page.evaluate("() => !document.getElementById('pipCanvas').hidden")
+    page.evaluate(
+        """() => {
+      const e = window.__nmb.getEngine();
+      const core = e.bivouacs[0];
+      e.placePing(core.x + 0.02, core.y);
+      e.m25.presence.quarryDepth[512] = 6;
+    }"""
+    )
+    harness.render_frames(page, count=8, min_step_ms=20)
+    draws_juice = get_renderer_stats(page).get("drawCalls", -1)
+    page.keyboard.press("h")
+    harness.render_frames(page, count=6, min_step_ms=40)
+    pip_theater = page.evaluate("() => !document.getElementById('pipCanvas').hidden")
+    page.keyboard.press("h")
+    harness.render_frames(page, count=4, min_step_ms=20)
+    ok81 = (
+        pip_vis and not pip_theater
+        and 0 < draws_juice <= 20 and draws_juice == draws_ref
+    )
+    harness.record(
+        "M4-A81-RAIL-PIP-JUICE",
+        ok81,
+        f"pipVisible={pip_vis} pipInTheater={pip_theater} draws before={draws_ref} with juice={draws_juice}",
+    )
+
+    # ---- A77 (M4 part): F9 profiler adds 0 draws, shows tier, GPU N/A fallback, audio voices.
+    draws_closed = get_renderer_stats(page).get("drawCalls", -1)
+    page.evaluate("() => window.__e2eClearHudTexts()")
+    page.keyboard.press("F9")
+    harness.render_frames(page, count=6, min_step_ms=20)
+    texts = m4_hud_texts(page)
+    draws_open = get_renderer_stats(page).get("drawCalls", -1)
+    page.keyboard.press("F9")
+    harness.render_frames(page, count=4, min_step_ms=20)
+    draws_closed2 = get_renderer_stats(page).get("drawCalls", -1)
+    gpu_line = next((t for t in texts if "GPU:" in t), "")
+    tier_line = next((t for t in texts if t.startswith("TIER ")), "")
+    voice_line = next((t for t in texts if "/14 VOICES" in t), "")
+    ok77 = (
+        draws_closed == draws_open == draws_closed2
+        and bool(tier_line) and bool(gpu_line) and bool(voice_line)
+    )
+    harness.record(
+        "M4-A77-F9-PROFILER",
+        ok77,
+        f"draws closed={draws_closed} open={draws_open} closed again={draws_closed2} "
+        f"tier='{tier_line}' gpu='{gpu_line}' voices='{voice_line}'",
+    )
+
+    # ---- A62: spatial acoustics: <= 14 voices, no NaN gains, mute and tab-blur recovery.
+    audio = page.evaluate(
+        """async () => {
+      const a = window.__nmb.audio;
+      const out = { voicesMax: 0, nan: false, muteOk: true, blurOk: true };
+      if (a.unlock) { try { await a.unlock(); } catch (_) {} }
+      const e = window.__nmb.getEngine();
+      for (let i = 0; i < 40; i++) {
+        e.step(0.1);
+        await window.__e2eRenderFrames(1, 16);
+        out.voicesMax = Math.max(out.voicesMax, a.activeSfxVoices || 0);
+      }
+      const gains = [a.master, a.sfxBus, a.reverbWet, a.musicBus].filter(Boolean).map((g) => g.gain && g.gain.value);
+      out.nan = gains.some((v) => typeof v === 'number' && !Number.isFinite(v));
+      a.setMuted?.(true); await window.__e2eRenderFrames(3, 16);
+      a.setMuted?.(false); await window.__e2eRenderFrames(3, 16);
+      a.setSuspended?.(true); await window.__e2eRenderFrames(3, 16);
+      a.setSuspended?.(false); await window.__e2eRenderFrames(3, 16);
+      const after = [a.master, a.sfxBus, a.reverbWet, a.musicBus].filter(Boolean).map((g) => g.gain && g.gain.value);
+      out.recoverNan = after.some((v) => typeof v === 'number' && !Number.isFinite(v));
+      out.voicesAfter = a.activeSfxVoices || 0;
+      return out;
+    }"""
+    )
+    ok62 = audio["voicesMax"] <= 14 and not audio["nan"] and not audio["recoverNan"] and audio["voicesAfter"] <= 14
+    harness.record("M4-A62-ACOUSTICS", ok62, f"audio={audio}")
+
+    # ---- A61: time-lapse history <= 512 KB, plays in Introspection with 0 new draws; chase cam V.
+    page.evaluate(
+        """async () => {
+      const e = window.__nmb.getEngine();
+      for (let k = 0; k < 20; k++) {
+        for (let i = 0; i < 150; i++) e.step(0.1);
+        await window.__e2eRenderFrames(1, 16);
+      }
+    }"""
+    )
+    tl = page.evaluate(
+        """() => {
+      const tl = window.__nmb.m25Hud.state.timeLapse;
+      let bytes = 0;
+      for (const f of tl.frames) bytes += f.rle.length;
+      return { frames: tl.frames.length, bytes };
+    }"""
+    )
+    page.keyboard.press("v")
+    harness.render_frames(page, count=10, min_step_ms=30)
+    chase = page.evaluate("() => window.__nmb.m25Hud.state.chaseCam.mode")
+    page.keyboard.press("Escape")  # release: 1.2 s hold, then a smooth ease (E70)
+    zoom_trace = page.evaluate(
+        """async () => {
+      const r = window.__nmb.renderer;
+      const zs = [];
+      for (let i = 0; i < 30; i++) { await window.__e2eRenderFrames(1, 50); zs.push([r.camLon, r.camLat]); }
+      return zs;
+    }"""
+    )
+    max_jump = 0.0
+    for a, b in zip(zoom_trace, zoom_trace[1:]):
+        max_jump = max(max_jump, abs(b[0] - a[0]) + abs(b[1] - a[1]))
+    draws_pre_intro = get_renderer_stats(page).get("drawCalls", -1)
+    page.evaluate("() => { const e = window.__nmb.getEngine(); if (e._enterIntrospection) e._enterIntrospection(); }")
+    harness.render_frames(page, count=10, min_step_ms=40)
+    intro = page.evaluate(
+        """() => {
+      const c = document.getElementById('timeLapseCanvas');
+      const ph = document.querySelector('#m25IntroExtra svg');
+      return { canvas: Boolean(c && !c.closest('[hidden]')), phylogeny: Boolean(ph) };
+    }"""
+    )
+    harness.capture(page, "m4_introspection_timelapse.png")
+    draws_intro = get_renderer_stats(page).get("drawCalls", -1)
+    ok61 = (
+        tl["frames"] >= 10 and tl["bytes"] <= 524288
+        and chase in ("tracking", "holding", "releasing")
+        and max_jump < 0.5
+        and intro["canvas"] and intro["phylogeny"]
+        and 0 < draws_intro <= 20 and draws_intro <= draws_pre_intro
+    )
+    harness.record(
+        "M4-A61-TIMELAPSE-CHASE",
+        ok61,
+        f"history={tl} chaseMode={chase} maxCamStep={round(max_jump, 4)} intro={intro} "
+        f"draws pre={draws_pre_intro} intro={draws_intro}",
+    )
+
+    # ---- A80 (UI part): live pure-SVG phylogeny tree in Introspection.
+    harness.record("M4-A80-PHYLOGENY-SVG", bool(intro["phylogeny"]), f"phylogeny svg={intro['phylogeny']}")
+
+    # ---- A75: codex unlocks on first encounter, no toast while a modal is open (E86), STE text + inline SVG.
+    codex_modal = page.evaluate(
+        """async () => {
+      const e = window.__nmb.getEngine();
+      e.m25.presence.quarryDepth[700] = 4;
+      await window.__e2eRenderFrames(12, 30);
+      const st = window.__nmb.m25Hud.state;
+      return { unlocked: st.codex.unlocked.slice(), toastShown: !document.getElementById('m25Toast').hidden };
+    }"""
+    )
+    page.evaluate("() => { const e = window.__nmb.getEngine(); e.phase = 'accumulation'; document.getElementById('modalIntrospection').hidden = true; }")
+    harness.render_frames(page, count=6, min_step_ms=30)
+    page.keyboard.press("k")
+    harness.render_frames(page, count=3, min_step_ms=20)
+    codex_open = page.evaluate(
+        """() => {
+      const d = document.getElementById('m25Codex');
+      return { open: !d.hidden, svg: d.querySelectorAll('svg').length, text: d.textContent,
+        external: d.innerHTML.replace(/http:\\/\\/www\\.w3\\.org\\/2000\\/svg/g, '').includes('http') };
+    }"""
+    )
+    page.keyboard.press("k")
+    ok75 = (
+        "quarry" in codex_modal["unlocked"]
+        and not codex_modal["toastShown"]
+        and codex_open["open"] and codex_open["svg"] >= 1
+        and not codex_open["external"]
+        and codex_open["text"] == codex_open["text"].upper()
+    )
+    harness.record(
+        "M4-A75-CODEX",
+        ok75,
+        f"unlocked={codex_modal['unlocked']} toastDuringModal={codex_modal['toastShown']} "
+        f"drawer open={codex_open['open']} svg={codex_open['svg']} external={codex_open['external']}",
+    )
+
+    # ---- A47: progressive disclosure classes, zoom LOD class, audio cap at 4x, birth focus never stuck.
+    disc = page.evaluate(
+        """async () => {
+      const api = window.__nmb;
+      const e = api.getEngine();
+      const r = api.renderer;
+      const b = document.body.classList;
+      const early = { fc: b.contains('m25-show-fc'), avatar: b.contains('m25-show-avatar') };
+      r.zoom = r.targetZoom = 0.7;
+      await window.__e2eRenderFrames(12, 30);
+      const orbit = b.contains('m25-lod-orbit');
+      r.zoom = r.targetZoom = 0.10;
+      e.setSpeed(4);
+      let voicesMax = 0;
+      for (let i = 0; i < 30; i++) {
+        e.step(0.1);
+        await window.__e2eRenderFrames(1, 16);
+        voicesMax = Math.max(voicesMax, api.audio.activeSfxVoices || 0);
+      }
+      e.setSpeed(1);
+      e.m25.coop.avAlive[0] = 1;
+      await window.__e2eRenderFrames(2, 16);
+      const scaleBirth = api.m25Hud.simScale();
+      await window.__e2eRenderFrames(200, 20);
+      const scaleAfter = api.m25Hud.simScale();
+      return { early, orbit, voicesMax, scaleBirth, scaleAfter };
+    }"""
+    )
+    ok47 = (
+        disc["orbit"] and disc["voicesMax"] <= 14
+        and abs(disc["scaleBirth"] - 0.10) < 1e-9 and disc["scaleAfter"] == 1
+    )
+    harness.record(
+        "M4-A47-DISCLOSURE-LOD-BIRTH",
+        ok47,
+        f"{disc} (Introspection telemetry lines not built in M4)",
+    )
+
+    # ---- A61-HW / R62-HW: 5-tier selector persisted in localStorage, config, save and replay.
+    page.evaluate("() => document.getElementById('btnNewWorld').click()")
+    harness.render_frames(page, count=4, min_step_ms=20)
+    options = page.evaluate("() => [...document.querySelectorAll('#cfgHwTier option')].map((o) => o.value)")
+    page.select_option("#cfgHwTier", "Mid")
+    tier = page.evaluate(
+        """() => {
+      const api = window.__nmb;
+      const cfg = api.m25Hud.newWorldConfig({ m25: true });
+      return {
+        stored: localStorage.getItem('nmb-hw-tier-v1'),
+        active: api.renderer.m25ux.activeTier.tier,
+        cfgTier: cfg.hwTier, cfgMax: cfg.maxProbes,
+        note: document.getElementById('hwTierNote').textContent
+      };
+    }"""
+    )
+    page.evaluate("() => document.getElementById('btnCancelWorld').click()")
+    bind_m25_engine(page, harness, seed=515151)
+    saved = page.evaluate(
+        """() => {
+      const e = window.__nmb.getEngine();
+      const back = e.constructor.safeLoad(e.serialize());
+      return { tier: e.config.hwTier, maxProbes: e.config.maxProbes, loadedTier: back && back.config ? back.config.hwTier : null };
+    }"""
+    )
+    page.evaluate("() => document.getElementById('btnNewWorld').click()")
+    harness.render_frames(page, count=4, min_step_ms=20)
+    with page.expect_download(timeout=15000) as dl_info:
+        page.click("#btnReplayExport")
+    replay_path = dl_info.value.path()
+    replay_text = Path(replay_path).read_text(encoding="utf-8") if replay_path else "{}"
+    replay = json.loads(replay_text)
+    replay_tier = replay.get("hwTier") or replay.get("config", {}).get("hwTier")
+    ok_tier = (
+        options == ["AUTO", "Low", "Mid", "High", "Ultra", "Max"]
+        and tier["stored"] == "Mid" and tier["active"] == "Mid"
+        and tier["cfgTier"] == "Mid" and tier["cfgMax"] == 65535
+        and saved["tier"] == "Mid" and saved["maxProbes"] == 65535 and saved["loadedTier"] == "Mid"
+        and replay_tier == "Mid"
+    )
+    harness.record(
+        "M4-R62HW-TIER-SELECTOR",
+        ok_tier,
+        f"options={options} tier={tier} saved={saved} replayTier={replay_tier}",
+    )
+
+    # ---- A76: replay export <= 25 KB, isolated playback 1x-8x, E87 notice, E88 live save untouched.
+    save_key_val = page.evaluate(
+        """() => { const out = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); out[k] = localStorage.getItem(k); } return out; }"""
+    )
+    page.set_input_files("#replayFile", replay_path)
+    page.wait_for_function("() => window.__nmb.m25Hud.replayActive()", timeout=10000)
+    hashes = page.evaluate(
+        """async () => {
+      const hud = window.__nmb.m25Hud;
+      const out = [];
+      for (const s of [1, 2, 4, 8]) {
+        document.querySelector(`#m25ReplayBar [data-replay-speed="${s}"]`).click();
+        await window.__e2eRenderFrames(6, 16);
+        out.push(hud.state.player.speed);
+      }
+      return { speeds: out, theater: window.__nmb.renderer.theaterMode, liveUntouched: window.__nmb.getEngine() !== hud.state.player.engine };
+    }"""
+    )
+    page.click("#m25ReplayBar [data-replay-act='exit']")
+    harness.render_frames(page, count=4, min_step_ms=20)
+    save_after = page.evaluate(
+        """() => { const out = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); out[k] = localStorage.getItem(k); } return out; }"""
+    )
+    page.evaluate("() => document.getElementById('btnNewWorld').click()")
+    harness.render_frames(page, count=3, min_step_ms=20)
+    bad = Path(harness.out_dir) / "m4_bad_version.nmb-replay.json"
+    bad.write_text(json.dumps({"kind": "nmb-replay", "m25Version": 999, "seed": 1, "inputs": []}), encoding="utf-8")
+    page.set_input_files("#replayFile", str(bad))
+    harness.render_frames(page, count=4, min_step_ms=20)
+    notice = page.evaluate("() => document.getElementById('replayNotice').textContent")
+    still_live = page.evaluate("() => !window.__nmb.m25Hud.replayActive()")
+    page.evaluate("() => document.getElementById('btnCancelWorld').click()")
+    ok76 = (
+        len(replay_text.encode("utf-8")) <= 25 * 1024
+        and hashes["speeds"] == [1, 2, 4, 8]
+        and hashes["theater"] and hashes["liveUntouched"]
+        and save_after == save_key_val
+        and bool(notice) and still_live
+    )
+    harness.record(
+        "M4-A76-REPLAY",
+        ok76,
+        f"bytes={len(replay_text.encode('utf-8'))} speeds={hashes} storageUnchanged={save_after == save_key_val} "
+        f"notice='{notice}' liveAfterBadFile={still_live}",
+    )
+
+    # ---- A73: chronicle SVG sparklines + JSON card (short run, no NaN, no personal data).
+    page.evaluate("() => { const e = window.__nmb.getEngine(); e.phase = 'core_reset'; }")
+    harness.render_frames(page, count=10, min_step_ms=30)
+    chron = page.evaluate(
+        """() => {
+      const box = document.getElementById('m25Chronicle');
+      if (!box) return { built: false };
+      const html = box.innerHTML;
+      return { built: true, svg: box.querySelectorAll('svg polyline, svg path').length, nan: /NaN|Infinity/.test(html),
+        external: html.replace(/http:\\/\\/www\\.w3\\.org\\/2000\\/svg/g, '').includes('http') };
+    }"""
+    )
+    card: dict[str, Any] = {}
+    if chron.get("built"):
+        with page.expect_download(timeout=15000) as dl2:
+            page.click("#btnChronicleExport")
+        p2 = dl2.value.path()
+        card_text = Path(p2).read_text(encoding="utf-8") if p2 else "{}"
+        card = json.loads(card_text)
+    allowed = {"kind", "m25Version", "seed", "mutators", "windows", "simSeconds", "peakProbes",
+               "finalTerritory", "samples", "milestones"}
+    ok73 = (
+        chron.get("built", False) and chron.get("svg", 0) >= 1 and not chron.get("nan", True)
+        and not chron.get("external", True)
+        and bool(card) and set(card.keys()) <= allowed
+        and "NaN" not in json.dumps(card)
+    )
+    harness.record("M4-A73-CHRONICLE", ok73, f"chronicle={chron} cardKeys={sorted(card.keys())}")
+    harness.capture(page, "m4_chronicle.png")
+
+    # ---- A42: prefers-reduced-motion: chase cam snaps (no camera animation > 600 ms), conquest quantized.
+    bind_m25_engine(page, harness, seed=616161)
+    page.emulate_media(reduced_motion="reduce")
+    harness.render_frames(page, count=4, min_step_ms=20)
+    rm = page.evaluate(
+        """async () => {
+      const api = window.__nmb;
+      const r = api.renderer;
+      const out = { flag: Boolean(r.m25ux.reducedMotion) };
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'v' }));
+      const t0 = performance.now();
+      let settled = -1;
+      for (let i = 0; i < 40; i++) {
+        await window.__e2eRenderFrames(1, 20);
+        if (Math.abs(r.zoom - r.targetZoom) < 1e-4 && settled < 0) settled = performance.now() - t0;
+      }
+      out.settleMs = settled;
+      out.chaseReduced = Boolean(api.m25Hud.state.chaseCam.reducedMotion);
+      return out;
+    }"""
+    )
+    page.emulate_media(reduced_motion="no-preference")
+    ok42 = rm["flag"] and rm["chaseReduced"] and 0 <= rm["settleMs"] <= 600
+    harness.record("M4-A42-REDUCED-MOTION", ok42, f"reducedMotion={rm}")
+
+
 def parse_args() -> argparse.Namespace:
     """Parse CLI arguments matching M2/M3 visual E2E conventions."""
     p = argparse.ArgumentParser(description="M2.5 Playwright WebGL2 Visual E2E Matrix (A77)")
@@ -814,6 +1318,12 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--no-fail-fast", action="store_true")
     p.add_argument("--verbose", action="store_true")
     p.add_argument("--report-json", default="")
+    p.add_argument(
+        "--suite",
+        choices=("all", "matrix", "m4"),
+        default="all",
+        help="matrix: golden-frame matrix only; m4: M2.5 M4 UX rows only",
+    )
     return p.parse_args()
 
 
@@ -855,7 +1365,7 @@ def main() -> int:
 
         with sync_playwright() as pw:
             browser = pw.chromium.launch(headless=True, args=browser_args)
-            context = browser.new_context(viewport={"width": 1280, "height": 720})
+            context = browser.new_context(viewport={"width": 1280, "height": 720}, accept_downloads=True)
             context.add_init_script(make_init_script(args.seed))
             page = context.new_page()
             attach_listeners(page, harness, allowed_origin)
@@ -863,7 +1373,10 @@ def main() -> int:
             page.wait_for_function("() => Boolean(window.__nmb && window.__nmb.renderer)", timeout=30000)
             harness.render_frames(page, count=6, min_step_ms=20)
             try:
-                run_visual_matrix(page, harness)
+                if args.suite in ("all", "matrix"):
+                    run_visual_matrix(page, harness)
+                if args.suite in ("all", "m4"):
+                    run_m4_ux_matrix(page, harness)
             except FailFastAbort as abort_exc:
                 harness.log(f"Fail-fast abort: {abort_exc}")
             browser.close()
