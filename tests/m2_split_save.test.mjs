@@ -41,10 +41,10 @@ const GOLDEN_SEEDS = [20261209, 424242, 991133];
 const GOLDEN_TICKS = 3000;
 const SNAPSHOT_TICKS = new Set([1000, 2000, 3000]);
 
-// Re-baselined Wave A5/A7 Golden Hashes (Phase A R25 sinkCdCount/baseHeatCount & R26 no-silent-fallback fixes)
+// Re-baselined Wave A5/A7 Golden Hashes (Phase A R25 killProbe sink-ball dissolution & R26 fixes)
 const FROZEN_GOLDEN_HASHES = Object.freeze({
-  20261209: '17a4facc314e73d2afb6649cb6301a0c598e1a1f1502692cde9b9ca92ef542f8',
-  424242: 'f250423549031d6049019d40c2b7ea37400ff7cc36dd7f6e2845fb2b34882c1e',
+  20261209: 'd9a90aaccdc345e9eae10c5283d95c0a71ac7bb802b76d41d9e6d250b34dbd7d',
+  424242: '1f728498be93e21bc9124d051a68436ced37463e980d938cdbe334cce97353b9',
   991133: '3cf86d27f64ab52b198b8212c1ada09c8574169215746ec9f58767544bbc68d7'
 });
 

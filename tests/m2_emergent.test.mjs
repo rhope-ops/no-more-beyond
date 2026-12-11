@@ -574,6 +574,69 @@ check('A16-05 Regression R25: Tier-4 Director targetSinkCd ticks smoothly to 0 a
 });
 
 // ============================================================================
+// A16-06: Regression (R25) — Target death dissolves Thermal Sink Ball before LIFO slot reuse
+// ============================================================================
+check('A16-06 Regression R25: killProbe dissolves active Thermal Sink Ball before LIFO slot reuse', () => {
+  const e = makeAccumEngine(20261209);
+  const sw = e.m2.swarm;
+  const core = e.bivouacs[0];
+
+  // 1. Spawn enemy Tier-4 Director and 20 friendly Soldiers to trigger a Thermal Sink Ball
+  const dirIdx = e.spawnProbe(core.x + 0.03, core.y, 5, 4, 1, OUT_NORMAL);
+  e.hp[dirIdx] = 99999;
+  const members = [];
+  for (let k = 0; k < 20; k++) {
+    const pi = e.spawnProbe(core.x + 0.03, core.y, CAT_SOLDIER, 2, 0, OUT_NORMAL);
+    if (pi >= 0) {
+      e.hp[pi] = 9999;
+      members.push(pi);
+    }
+  }
+  e.step(0.01);
+  if (sw.targetBaseHeat[dirIdx] <= 0) sw.baseHeatCount++;
+  sw.targetBaseHeat[dirIdx] = 0.85;
+  const slot = e.tryTriggerThermalSinkBall(dirIdx);
+  assert.ok(slot >= 0, `Thermal Sink Ball must trigger on enemy Tier-4 Director (got ${slot})`);
+  assert.equal(sw.sinkActive[slot], 1, 'Sink slot must be active before target death');
+  assert.equal(sw.sinkTargetId[slot], dirIdx, 'Sink slot must track dirIdx');
+
+  // 2. Kill the target and immediately spawn a friendly Tier-1 Collector (reuses LIFO slot dirIdx)
+  e.killProbe(dirIdx);
+  assert.equal(sw.sinkActive[slot], 0, 'killProbe must immediately dissolve active Thermal Sink Ball targeting dirIdx');
+  assert.equal(sw.sinkTargetId[slot], -1, 'Dissolved sink slot must clear sinkTargetId');
+  assert.equal(sw.activeSinkSlots, 0, 'activeSinkSlots must decrement to 0 on target death');
+  for (const pi of members) {
+    assert.equal(sw.millId[pi], 255, `Member probe ${pi} must be released from dissolved sink ball`);
+  }
+
+  const newCollector = e.spawnProbe(core.x, core.y, CAT_COLLECTOR, 1, 0, OUT_NORMAL);
+  assert.equal(newCollector, dirIdx, 'Newly spawned friendly Tier-1 Collector must reuse freed LIFO slot');
+  // Even if something were to nudge heat, slot is dissolved and must not cook or shut down the friendly probe
+  e.step(0.1);
+  assert.equal(sw.targetShutdownT[newCollector], 0, 'Reused friendly Tier-1 Collector must NOT receive thermal shutdown');
+  assert.equal(sw.targetSinkCd[newCollector], 0, 'Reused friendly Tier-1 Collector must NOT receive sink cooldown');
+  assert.equal(sw.shutdownCount, 0, 'shutdownCount must remain 0');
+  assert.equal(sw.sinkCdCount, 0, 'sinkCdCount must remain 0');
+
+  // 3. Defense-in-depth: even if a sink slot were artificially pointed at an ineligible or same-faction probe,
+  //    _tickThermalSinkBalls must dissolve it cleanly without shutting it down.
+  sw.sinkActive[slot] = 1;
+  sw.activeSinkSlots = 1;
+  sw.sinkTargetId[slot] = newCollector;
+  sw.sinkFaction[slot] = 0;
+  sw.sinkHeat[slot] = 0.99;
+  sw.sinkTtl[slot] = 5.0;
+  e.step(0.1);
+  assert.equal(sw.sinkActive[slot], 0, 'Defense-in-depth must dissolve sink slot pointing at friendly/ineligible probe');
+  assert.equal(sw.targetShutdownT[newCollector], 0, 'Defense-in-depth must prevent shutdown on friendly/ineligible probe');
+  assert.equal(sw.targetSinkCd[newCollector], 0, 'Defense-in-depth must prevent sink cooldown on friendly/ineligible probe');
+  assert.equal(sw.shutdownCount, 0, 'Defense-in-depth must keep shutdownCount at 0');
+  assert.equal(sw.sinkCdCount, 0, 'Defense-in-depth must keep sinkCdCount at 0');
+
+  return `reusedSlot=${newCollector}, dissolvedOnKill=true, defenseInDepth=true`;
+});
+
+// ============================================================================
 // A15/A16 Save v:2 Persistence, Determinism, V8 Fast Properties & <= 0.15 ms/step Perf Budget
 // ============================================================================
 check('A15/A16 Save v:2 round-trip/clamping, determinism, V8 key cap <= 268 & swarm overhead <= 0.15 ms/step', () => {

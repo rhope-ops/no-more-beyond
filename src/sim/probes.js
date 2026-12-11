@@ -304,6 +304,11 @@ export const probesMethods = {
     }
     if (sw) {
       if (sw.millId[idx] !== 255) this._releaseSwarmPool(idx);
+      if (sw.activeSinkSlots > 0) {
+        for (let s = 0; s < sw.sinkPoolSize; s++) {
+          if (sw.sinkActive[s] && sw.sinkTargetId[s] === idx) this._dissolveSinkSlot(s);
+        }
+      }
       if (sw.infectTimer[idx] > 0 && sw.infectCount > 0) sw.infectCount--;
       if (sw.targetShutdownT[idx] > 0 && sw.shutdownCount > 0) sw.shutdownCount--;
       if (sw.targetSinkCd[idx] > 0 && sw.sinkCdCount > 0) sw.sinkCdCount--;
@@ -888,12 +893,11 @@ export const probesMethods = {
       if (this.cargoType[i] === CARGO_SALVAGE && sw && sw.cargoCorrupt[i] > 0) {
         const caches = this.caches;
         const qCap = GAME.swarm.quarantineQueueCap;
-        let hasAnyQ = false, bestQ = -1, bestQScore = 1e9;
+        let bestQ = -1, bestQScore = 1e9;
         if (caches && caches.length > 0) {
           for (let c = 0; c < caches.length; c++) {
             const ch = caches[c];
             if (!ch.isQuarantine) continue;
-            hasAnyQ = true;
             if ((ch.qQueue || 0) >= qCap) continue;
             const sc = (ch.x - pxI) * (ch.x - pxI) + (ch.y - pyI) * (ch.y - pyI) + blkCost(ch.x, ch.y);
             if (sc < bestQScore) { bestQScore = sc; bestQ = c; }

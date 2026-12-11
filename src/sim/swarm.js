@@ -1308,7 +1308,13 @@ export const swarmMethods = {
     if (sw.activeSinkSlots > 0) for (let s = 0; s < sw.sinkPoolSize; s++) {
       if (!sw.sinkActive[s]) continue;
       const tIdx = sw.sinkTargetId[s];
-      if (tIdx < 0 || !this.alive[tIdx] || sw.targetShutdownT[tIdx] > 0) {
+      if (
+        tIdx < 0 ||
+        !this.alive[tIdx] ||
+        sw.targetShutdownT[tIdx] > 0 ||
+        this.faction[tIdx] === sw.sinkFaction[s] ||
+        !(this.faction[tIdx] === 255 || this.tier[tIdx] >= 4 || this.cat[tIdx] === CAT_DIRECTOR)
+      ) {
         this._dissolveSinkSlot(s);
         continue;
       }
