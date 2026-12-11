@@ -82,6 +82,8 @@ export function initM25CoopState(maxFactions = 16) {
     spireDecodedBy: -1,
     spireRelicGranted: false,
     bolideCount: 0,
+    lastBolideCell: -1, // R80 Threat Ticker read-only hint (UI only, not serialized)
+    lastBolideTick: 0,
     // R71 Stigmergic Ecology (pairwise truce/hostility)
     truceActive: new Uint8Array(maxFactions),
     truceHostileLock: new Uint8Array(maxFactions), // windows remaining
@@ -286,7 +288,11 @@ export function resolveBolideImpact(engine, wx, wy, rockIdx, depositMu) {
   m.rockMassMu[rOff + 1] -= takeExo;
   const floorH = Math.max(h0 - 0.12, M25_QUARRY_FLOOR_MIN);
   if (engine._geoGrid) engine._geoGrid[gIdx] = floorH;
-  if (m.coop) m.coop.bolideCount++;
+  if (m.coop) {
+    m.coop.bolideCount++;
+    m.coop.lastBolideCell = c;
+    m.coop.lastBolideTick = m.tick | 0;
+  }
   return { ok: true, cell: c, floorH, depositedMu: takeNvn + takeExo };
 }
 

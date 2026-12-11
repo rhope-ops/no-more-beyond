@@ -493,6 +493,10 @@ export function safeLoadEngine(EngineClass, rawJson) {
         ...(rawCfg.m25 ? { m25: true } : {}),
         ...(typeof rawCfg.maxProbes === 'number' && Number.isFinite(rawCfg.maxProbes)
           ? { maxProbes: Math.round(numClamp(rawCfg.maxProbes, 1024, GAME.m25Config?.stretchMaxProbes || 524288, GAME.m25Config?.maxProbes || 262144)) }
+          : {}),
+        // R62-HW: persisted 5-tier probe selector label (the cap itself is maxProbes above)
+        ...(typeof rawCfg.hwTier === 'string' && ['Low', 'Mid', 'High', 'Ultra', 'Max'].includes(rawCfg.hwTier)
+          ? { hwTier: rawCfg.hwTier }
           : {})
       };
       const eng = new EngineClass(data.seed >>> 0, safeCfg);

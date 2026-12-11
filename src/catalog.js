@@ -73,7 +73,9 @@ export const GAME = Object.freeze({
     engines: true,
     chains: true,
     metamorphosis: true,
-    profiler: true
+    profiler: true,
+    ux: true, // M4 (A5.3d) DOM, camera and HUD layer (R58, R72, R80, R84, R86, R87 UI, R92)
+    acoustics: true // M4 (A5.3d) R73 spatial acoustic ecology in src/audio.js
   }),
   m25Config: Object.freeze({
     maxProbes: 262144, // Default 262,144 real probes (4x 64k spec; stretch up to 524,288)
@@ -88,6 +90,26 @@ export const GAME = Object.freeze({
     flowBfsBudgetPerTick: 256,
     planetMaxDraws: 20,
     spaceMaxDraws: 24
+  }),
+
+  // Phase A.5 (M2.5) Milestone M4 / Wave A5.3d UX tunables (read only when GAME.m25 / config.m25 is on)
+  m25Ux: Object.freeze({
+    timelapse: Object.freeze({ snapshotEverySec: 15, capBytes: 524288, maxFrames: 240, playSec: 10 }), // R72, E69
+    chaseCam: Object.freeze({ zoom: 0.035, tilt: 1.05, releaseSec: 1.2, easeSec: 0.6 }), // R72, E70
+    hud: Object.freeze({
+      topStripPx: 36, bottomStripPx: 40, minUnobstructed: 0.88, // R80 (>= 88% of 1280x720..1440 px)
+      tickerMax: 3, tickerHoldSec: 20, tickerZoom: 0.14, tickerTilt: 0.68
+    }),
+    pip: Object.freeze({ sizePx: 104, autoBelowZoom: 0.16, marginPx: 14, bottomPx: 52 }), // R92, E95
+    lod: Object.freeze({ regionZoom: 0.40, orbitZoom: 0.62 }), // R58 3-tier zoom LOD (matches the altitude bar)
+    disclosure: Object.freeze({ fcVeins: 2, fcProbes: 25, avatarLevel: 4, enginesWindow: 4, enginesLevel: 5 }), // R58
+    birthFocus: Object.freeze({ scale: 0.10, holdSec: 2.5, maxDeferSec: 120 }), // R58, E55
+    replay: Object.freeze({ speeds: Object.freeze([1, 2, 4, 8]), fixedDt: 0.1, maxStepsPerFrame: 80 }), // R87
+    acoustics: Object.freeze({
+      fcWetCut: 0.45, overtoneEverySec: 2.4, quarryChimeEverySec: 0.35, quarryBaseHz: 1318.51,
+      tensionEverySec: 0.5, tensionMaxSemis: 7, quorumEverySec: 0.5, rampSec: 0.03 // R73, E71
+    }),
+    juice: Object.freeze({ rippleSec: 1.6, rippleMaxR: 0.03, dustMax: 24, railLonDeg: Object.freeze([30, 90]), railSegs: 24 }) // R92
   }),
 
   // 5-Tier Resource Ladder
