@@ -1,6 +1,6 @@
 // Phase B Wave B0 — Seamless Zoom-Out Star System WebGL2 + 2D HUD Renderer (R37, A23)
 // Shares NMBRenderer's existing WebGL2 context (`gl`) and 2D overlay (`hudCtx`).
-// Hard GPU draw-call budget: <= 4 draw calls in Waves B0-B1 (<= 24 combined cap).
+// Hard GPU draw-call budget: <= 6 draw calls in Space view (<= 24 combined cap).
 
 import { GAME } from './catalog.js';
 import { ORBIT_SIN_LUT, ORBIT_COS_LUT } from './sim/system/orbits.js';
@@ -10,6 +10,8 @@ const ORBIT_SEGMENTS = 96;
 const MAX_BODY_INSTANCES = 32;
 const MAX_SPACE_LINES = 256;       // Relay links + patrol route segments + ore stream trails
 const MAX_SPACE_ENTITIES = 192;    // Relays (64) + Ore streams (64) + Corsairs (24) + Patrols (32)
+const _wpScratchA = { x: 0, y: 0 };
+const _wpScratchB = { x: 0, y: 0 };
 
 function compileSpaceShader(gl, type, src) {
   const s = gl.createShader(type);
@@ -486,8 +488,8 @@ export class SpaceRenderer {
         for (let w = 0; w < rt.waypoints.length; w++) {
           const wpA = rt.waypoints[w];
           const wpB = rt.waypoints[(w + 1) % rt.waypoints.length];
-          const pA = this._resolveWpCoords(sp, wpA);
-          const pB = this._resolveWpCoords(sp, wpB);
+          const pA = this._resolveWpCoords(sp, wpA, _wpScratchA);
+          const pB = this._resolveWpCoords(sp, wpB, _wpScratchB);
           if (pA && pB) {
             pushSeg(pA.x, pA.y, pB.x, pB.y, 0.42, 0.72, 0.96, 0.34);
           }
@@ -607,19 +609,25 @@ export class SpaceRenderer {
     return drawCalls;
   }
 
-  _resolveWpCoords(sp, wp) {
+  _resolveWpCoords(sp, wp, out = _wpScratchA) {
     if (!wp) return null;
     if (wp.kind === 'relay' && sp.relays && Array.isArray(sp.relays.nodes)) {
       for (let i = 0; i < sp.relays.nodes.length; i++) {
         const nd = sp.relays.nodes[i];
-        if (nd.id === wp.id && nd.alive) return { x: nd.x, y: nd.y };
+        if (nd.id === wp.id && nd.alive) {
+          out.x = nd.x;
+          out.y = nd.y;
+          return out;
+        }
       }
       return null;
     }
     if (sp.bodies) {
       for (let i = 0; i < sp.bodies.length; i++) {
         if (sp.bodies[i].id === wp.id) {
-          return { x: sp.bodyX[i], y: sp.bodyY[i] };
+          out.x = sp.bodyX[i];
+          out.y = sp.bodyY[i];
+          return out;
         }
       }
     }

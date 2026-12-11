@@ -295,9 +295,36 @@ export const spacePatrolMethods = {
     pat.overrideCooldowns[id] = ov.cooldown;
 
     if (id === 'burn_off_window') {
-      // Immediate off-window delta-V launch mass burn recorded in ledger
-      const burnMass = Math.max(15, (this.resources.common || 0) * ov.massBurnFrac * 0.05);
-      sp.ledger.overrideMassBurned += burnMass;
+      // Immediate off-window delta-V launch mass burn deducted from tracked mass so ledger conservation holds (R42)
+      const desiredBurn = Math.max(15, (this.resources.common || 0) * ov.massBurnFrac * 0.05);
+      let remaining = desiredBurn;
+      let actualBurn = 0;
+      const availExtracted = Math.max(0, sp.ledger.surfaceExtractedMass || 0);
+      if (availExtracted > 0 && remaining > 0) {
+        const take = Math.min(availExtracted, remaining);
+        sp.ledger.surfaceExtractedMass = availExtracted - take;
+        actualBurn += take;
+        remaining -= take;
+      }
+      if (remaining > 0) {
+        const homeBody = typeof this.getSpaceBody === 'function' ? this.getSpaceBody(0) : null;
+        if (homeBody) {
+          const isHomeFocused = (sp.focusedPlanetId | 0) === 0;
+          const availHome = isHomeFocused
+            ? Math.max(0, Number.isFinite(this.remainingPlanetMass) ? this.remainingPlanetMass : homeBody.remainingMass)
+            : Math.max(0, homeBody.remainingMass || 0);
+          const take = Math.min(availHome, remaining);
+          if (take > 0) {
+            const nextMass = Math.max(0, availHome - take);
+            homeBody.remainingMass = nextMass;
+            if (isHomeFocused) this.remainingPlanetMass = nextMass;
+            if (sp.planets && sp.planets[0]) sp.planets[0].remainingMass = nextMass;
+            actualBurn += take;
+            remaining -= take;
+          }
+        }
+      }
+      sp.ledger.overrideMassBurned += actualBurn;
       this.logEvent(`SPACE OVERRIDE: ${ov.name.toUpperCase()} (${ov.transitSpeedMult}× TRANSIT, −15% MASS BURN)`);
     } else if (id === 'mass_driver_overload') {
       this.logEvent(`SPACE OVERRIDE: ${ov.name.toUpperCase()} (${ov.throughputMult}× THROUGHPUT, ${ov.aggroMult}× CORSAIR AGGRO)`);

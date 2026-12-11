@@ -263,7 +263,9 @@ export const saveMethods = {
         mods: { ...this.space.mods },
         bodyState: Array.isArray(this.space.bodies) ? this.space.bodies.map(b => ({
           id: b.id | 0,
-          remainingMass: b.remainingMass,
+          remainingMass: (b.id === (this.space.focusedPlanetId | 0) && Number.isFinite(this.remainingPlanetMass))
+            ? Math.max(0, this.remainingPlanetMass)
+            : b.remainingMass,
           owner: b.owner | 0,
           hasMassDriver: Boolean(b.hasMassDriver),
           standingOrder: typeof b.standingOrder === 'string' ? b.standingOrder : 'harvest',
@@ -618,6 +620,11 @@ export function safeLoadEngine(EngineClass, rawJson) {
         for (const c of GAME.accumulationPool) catalogById.set(c.id, c);
         for (const c of GAME.hivemindPool) catalogById.set(c.id, c);
         for (const c of GAME.blueprintPool) catalogById.set(c.id, c);
+        if (GAME.spaceCards) {
+          for (const c of (GAME.spaceCards.accumulation || [])) catalogById.set(c.id, c);
+          for (const c of (GAME.spaceCards.hivemind || [])) catalogById.set(c.id, c);
+          for (const c of (GAME.spaceCards.blueprint || [])) catalogById.set(c.id, c);
+        }
 
         eng.m2.cardRanks = Object.create(null);
         if (rawM2.cardRanks && typeof rawM2.cardRanks === 'object' && !Array.isArray(rawM2.cardRanks)) {
@@ -630,7 +637,10 @@ export function safeLoadEngine(EngineClass, rawJson) {
         }
 
         const schemaCap = eng.getSchemaCap();
-        const schemaById = new Map(GAME.blueprintPool.filter(c => c.bpKind === 'schema').map(c => [c.id, c]));
+        const allBlueprints = GAME.spaceCards?.blueprint
+          ? GAME.blueprintPool.concat(GAME.spaceCards.blueprint)
+          : GAME.blueprintPool;
+        const schemaById = new Map(allBlueprints.filter(c => c.bpKind === 'schema').map(c => [c.id, c]));
         eng.m2.passiveSchemas = [];
         const seenSchemas = new Set();
         if (Array.isArray(rawM2.passiveSchemas)) {
@@ -782,6 +792,7 @@ export function safeLoadEngine(EngineClass, rawJson) {
             }
           }
         }
+        const savedRemainingMass = eng.remainingPlanetMass;
         if (rs.planets && typeof rs.planets === 'object' && !Array.isArray(rs.planets)) {
           for (const key of Object.keys(rs.planets)) {
             const pid = parseInt(key, 10);
@@ -789,19 +800,70 @@ export function safeLoadEngine(EngineClass, rawJson) {
             const srcRec = rs.planets[key];
             if (!srcRec || typeof srcRec !== 'object') continue;
             const dstRec = eng.space.planets[pid];
-            for (const f of Object.keys(dstRec)) {
-              if (typeof srcRec[f] === 'number' && Number.isFinite(srcRec[f])) {
-                dstRec[f] = numClamp(srcRec[f], -1e9, 1e12, dstRec[f]);
-              }
-            }
+            // Identity & Clocks
             dstRec.planetId = pid;
-            dstRec.playerProbes = Math.max(0, Math.round(dstRec.playerProbes));
-            dstRec.playerSoldiers = Math.max(0, Math.min(dstRec.playerProbes, Math.round(dstRec.playerSoldiers)));
-            dstRec.playerDirectors = Math.max(0, Math.min(dstRec.playerProbes, Math.round(dstRec.playerDirectors)));
-            dstRec.playerInfectedCount = Math.max(0, Math.min(dstRec.playerProbes, Math.round(dstRec.playerInfectedCount)));
-            dstRec.rivalTotalProbes = Math.max(0, Math.round(dstRec.rivalTotalProbes));
-            dstRec.rivalInfectedCount = Math.max(0, Math.min(dstRec.rivalTotalProbes, Math.round(dstRec.rivalInfectedCount)));
-            dstRec.rngCursor = (dstRec.rngCursor >>> 0) || 1;
+            dstRec.seed = (Math.round(numClamp(srcRec.seed, 0, 0xFFFFFFFF, dstRec.seed)) >>> 0) || 1;
+            dstRec.lastTick = Math.round(numClamp(srcRec.lastTick, 0, 1e10, dstRec.lastTick));
+            dstRec.rngCursor = (Math.round(numClamp(srcRec.rngCursor, 0, 0xFFFFFFFF, dstRec.rngCursor)) >>> 0) || 1;
+            dstRec.windowNum = Math.round(numClamp(srcRec.windowNum, 1, 100000, dstRec.windowNum));
+            dstRec.convergenceState = Math.round(numClamp(srcRec.convergenceState, 0, 3, dstRec.convergenceState));
+            // Mass & Resources
+            dstRec.initialMass = numClamp(srcRec.initialMass, 1, 1e12, dstRec.initialMass);
+            dstRec.remainingMass = numClamp(srcRec.remainingMass, 0, dstRec.initialMass, dstRec.remainingMass);
+            dstRec.resCommon = numClamp(srcRec.resCommon, 0, 1e12, dstRec.resCommon);
+            dstRec.resUncommon = numClamp(srcRec.resUncommon, 0, 1e12, dstRec.resUncommon);
+            dstRec.resRare = numClamp(srcRec.resRare, 0, 1e12, dstRec.resRare);
+            dstRec.resExotic = numClamp(srcRec.resExotic, 0, 1e12, dstRec.resExotic);
+            dstRec.resNevenite = numClamp(srcRec.resNevenite, 0, 1e12, dstRec.resNevenite);
+            dstRec.energyCap = numClamp(srcRec.energyCap, 1, 2000, dstRec.energyCap);
+            dstRec.energy = numClamp(srcRec.energy, 0, dstRec.energyCap, dstRec.energy);
+            // Player & Rival Probe Counts
+            dstRec.playerProbes = Math.round(numClamp(srcRec.playerProbes, 0, 1400, dstRec.playerProbes));
+            dstRec.playerSoldiers = Math.round(numClamp(srcRec.playerSoldiers, 0, dstRec.playerProbes, dstRec.playerSoldiers));
+            dstRec.playerDirectors = Math.round(numClamp(srcRec.playerDirectors, 0, Math.max(0, dstRec.playerProbes - dstRec.playerSoldiers), dstRec.playerDirectors));
+            dstRec.playerLogicalMult = numClamp(srcRec.playerLogicalMult, 1, 25000, dstRec.playerLogicalMult);
+            dstRec.playerInfectedCount = Math.round(numClamp(srcRec.playerInfectedCount, 0, dstRec.playerProbes, dstRec.playerInfectedCount));
+            dstRec.playerInfectedTimerMean = numClamp(srcRec.playerInfectedTimerMean, 0, 600, dstRec.playerInfectedTimerMean);
+            dstRec.rivalTotalProbes = Math.round(numClamp(srcRec.rivalTotalProbes, 0, 1200000, dstRec.rivalTotalProbes));
+            dstRec.rivalAliveCount = Math.round(numClamp(srcRec.rivalAliveCount, 0, 16, dstRec.rivalAliveCount));
+            dstRec.rivalPowerSum = numClamp(srcRec.rivalPowerSum, 0, 1e6, dstRec.rivalPowerSum);
+            dstRec.rivalInfectedCount = Math.round(numClamp(srcRec.rivalInfectedCount, 0, dstRec.rivalTotalProbes, dstRec.rivalInfectedCount));
+            dstRec.coreMaxHp = numClamp(srcRec.coreMaxHp, 1, 5000, dstRec.coreMaxHp);
+            dstRec.coreHp = numClamp(srcRec.coreHp, 0, dstRec.coreMaxHp, dstRec.coreHp);
+            // Structures & Territory (hard cap 64 prevents hydratePlanet OOM/DoS)
+            dstRec.playerRelays = Math.round(numClamp(srcRec.playerRelays, 0, 64, dstRec.playerRelays));
+            dstRec.playerCaches = Math.round(numClamp(srcRec.playerCaches, 0, 64, dstRec.playerCaches));
+            dstRec.playerQuarantineSmelters = Math.round(numClamp(srcRec.playerQuarantineSmelters, 0, dstRec.playerCaches, dstRec.playerQuarantineSmelters));
+            dstRec.rivalRelays = Math.round(numClamp(srcRec.rivalRelays, 0, 64, dstRec.rivalRelays));
+            dstRec.rivalCaches = Math.round(numClamp(srcRec.rivalCaches, 0, 64, dstRec.rivalCaches));
+            dstRec.territoryShare = numClamp(srcRec.territoryShare, 0, 1, dstRec.territoryShare);
+            dstRec.exploredPct = numClamp(srcRec.exploredPct, 0, 1, dstRec.exploredPct);
+            dstRec.massDriverBuilt = srcRec.massDriverBuilt ? 1 : 0;
+            // Artery 4-Bin Histogram
+            dstRec.arteryBin0 = numClamp(srcRec.arteryBin0, 0, 1e6, dstRec.arteryBin0);
+            dstRec.arteryBin1 = numClamp(srcRec.arteryBin1, 0, 1e6, dstRec.arteryBin1);
+            dstRec.arteryBin2 = numClamp(srcRec.arteryBin2, 0, 1e6, dstRec.arteryBin2);
+            dstRec.arteryBin3 = numClamp(srcRec.arteryBin3, 0, 1e6, dstRec.arteryBin3);
+            // Exhaustion & Assault Continuity
+            dstRec.exhaustion = numClamp(srcRec.exhaustion, 0, 1, dstRec.exhaustion);
+            dstRec.aggressionStreak = Math.round(numClamp(srcRec.aggressionStreak, 0, 1000, dstRec.aggressionStreak));
+            dstRec.assaultActive = srcRec.assaultActive === 1 ? 1 : 0;
+            dstRec.assaultAttackerFaction = Math.round(numClamp(srcRec.assaultAttackerFaction, -1, 32, dstRec.assaultAttackerFaction));
+            dstRec.assaultTargetFaction = Math.round(numClamp(srcRec.assaultTargetFaction, -1, 32, dstRec.assaultTargetFaction));
+            dstRec.assaultStartTick = Math.round(numClamp(srcRec.assaultStartTick, 0, 1e10, dstRec.assaultStartTick));
+            dstRec.assaultResolveTick = Math.round(numClamp(srcRec.assaultResolveTick, 0, 1e10, dstRec.assaultResolveTick));
+            dstRec.assaultAttackerPower = numClamp(srcRec.assaultAttackerPower, 0, 1e9, dstRec.assaultAttackerPower);
+            dstRec.assaultDefenderPower = numClamp(srcRec.assaultDefenderPower, 0, 1e9, dstRec.assaultDefenderPower);
+            dstRec.assaultOutcomeCode = Math.round(numClamp(srcRec.assaultOutcomeCode, 0, 3, dstRec.assaultOutcomeCode));
+            // Orbital Effects & Telemetry
+            dstRec.shadeTimer = numClamp(srcRec.shadeTimer, 0, 600, dstRec.shadeTimer);
+            dstRec.jamTimer = numClamp(srcRec.jamTimer, 0, 600, dstRec.jamTimer);
+            dstRec.crustBurned = numClamp(srcRec.crustBurned, 0, 1e12, dstRec.crustBurned);
+            dstRec.lastHeartbeatTick = Math.round(numClamp(srcRec.lastHeartbeatTick, 0, 1e10, dstRec.lastHeartbeatTick));
+            dstRec.heartbeatLogCount = Math.round(numClamp(srcRec.heartbeatLogCount, 0, 1e9, dstRec.heartbeatLogCount));
+            dstRec.outcomeChecksum = Math.round(numClamp(srcRec.outcomeChecksum, 0, 0xFFFFFFFF, dstRec.outcomeChecksum));
+            dstRec.lastSeenTick = Math.round(numClamp(srcRec.lastSeenTick, 0, 1e10, dstRec.lastSeenTick));
+            dstRec.standingOrder = Math.round(numClamp(srcRec.standingOrder, 0, 10, dstRec.standingOrder));
           }
         }
         if (Array.isArray(rs.inputLog)) {
@@ -818,6 +880,19 @@ export function safeLoadEngine(EngineClass, rawJson) {
         }
         const safeFocus = Math.round(numClamp(rs.focusedPlanetId, 0, Math.max(0, eng.space.bodies.length - 1), 0));
         eng.space.focusedPlanetId = eng.getSpaceBody(safeFocus) ? safeFocus : 0;
+        // Keep focused body remainingMass and eng.remainingPlanetMass synchronized (prevents spaceTransition.crustMass overwrite on reload)
+        const focusedBody = eng.getSpaceBody(eng.space.focusedPlanetId);
+        if (focusedBody && Number.isFinite(focusedBody.remainingMass)) {
+          if (Array.isArray(rs.bodyState) && rs.bodyState.length > 0) {
+            eng.remainingPlanetMass = Math.max(0, focusedBody.remainingMass);
+          } else if (eng.space.focusedPlanetId === 0) {
+            focusedBody.remainingMass = Math.max(0, Math.min(focusedBody.massBudget || eng.initialPlanetMass, savedRemainingMass));
+            eng.remainingPlanetMass = focusedBody.remainingMass;
+          }
+          if (eng.space.planets[focusedBody.id]) {
+            eng.space.planets[focusedBody.id].remainingMass = eng.remainingPlanetMass;
+          }
+        }
         eng._tickSpaceOrbits(0);
 
         // Restore space.ledger
@@ -856,7 +931,7 @@ export function safeLoadEngine(EngineClass, rawJson) {
 
           const validNodeKinds = new Set(['home', 'body', 'relay']);
           if (Array.isArray(sr.nodes) && sr.nodes.length > 0) {
-            dr.nodes = sr.nodes
+            const loadedNodes = sr.nodes
               .slice(0, relCfg.maxNodes)
               .filter(n => n && typeof n === 'object')
               .map(n => ({
@@ -876,6 +951,33 @@ export function safeLoadEngine(EngineClass, rawJson) {
                 routeHops: 0,
                 reachable: false
               }));
+            // Ensure nodes[0] is always Home World (id === 0) so Dijkstra origin is never hijacked
+            const homeIdx = loadedNodes.findIndex(n => n.id === 0);
+            if (homeIdx > 0) {
+              const [homeNode] = loadedNodes.splice(homeIdx, 1);
+              homeNode.kind = 'home';
+              homeNode.bodyId = 0;
+              homeNode.faction = 0;
+              homeNode.alive = true;
+              loadedNodes.unshift(homeNode);
+            } else if (homeIdx === 0) {
+              loadedNodes[0].kind = 'home';
+              loadedNodes[0].bodyId = 0;
+              loadedNodes[0].faction = 0;
+              loadedNodes[0].alive = true;
+            } else {
+              const defaultHome = dr.nodes[0] || {
+                id: 0, kind: 'home', bodyId: 0, faction: 0,
+                x: eng.space.bodyX ? eng.space.bodyX[0] : 0,
+                y: eng.space.bodyY ? eng.space.bodyY[0] : 0,
+                hp: relCfg.relayHp, maxHp: relCfg.relayHp, alive: true,
+                range: relCfg.maxEdgeRange, pinnedPos: false,
+                routeDistSec: 0, routePrev: -1, routeHops: 0, reachable: true
+              };
+              loadedNodes.unshift(defaultHome);
+              if (loadedNodes.length > relCfg.maxNodes) loadedNodes.length = relCfg.maxNodes;
+            }
+            dr.nodes = loadedNodes;
           }
 
           const validTargetTypes = new Set(['body', 'expedition', 'patrol', 'relay']);
@@ -1080,7 +1182,18 @@ export function safeLoadEngine(EngineClass, rawJson) {
             for (const bk of Object.keys(so.o2sLog)) {
               const bid = parseInt(bk, 10);
               if (!Number.isFinite(bid) || !Array.isArray(so.o2sLog[bk])) continue;
-              do2.o2sLog[bid] = so.o2sLog[bk].slice(-o2Cfg.maxO2sLogEntries).filter(e => e && typeof e === 'object').map(e => ({ ...e }));
+              do2.o2sLog[bid] = so.o2sLog[bk]
+                .slice(-o2Cfg.maxO2sLogEntries)
+                .filter(e => e && typeof e === 'object')
+                .map(e => {
+                  const clean = {};
+                  for (const [ek, ev] of Object.entries(e)) {
+                    if (typeof ev === 'number') clean[ek] = numClamp(ev, 0, 1e12, 0);
+                    else if (typeof ev === 'boolean') clean[ek] = ev;
+                    else if (typeof ev === 'string') clean[ek] = ev.slice(0, 64);
+                  }
+                  return clean;
+                });
             }
           }
         }
@@ -1114,7 +1227,18 @@ export function safeLoadEngine(EngineClass, rawJson) {
             dd.activeTrial = null;
           }
           dd.trialHistory = Array.isArray(sd.trialHistory)
-            ? sd.trialHistory.slice(-dCfg.maxTrialHistory).filter(t => t && typeof t === 'object').map(t => ({ ...t }))
+            ? sd.trialHistory
+                .slice(-dCfg.maxTrialHistory)
+                .filter(t => t && typeof t === 'object')
+                .map(t => {
+                  const clean = {};
+                  for (const [tk, tv] of Object.entries(t)) {
+                    if (typeof tv === 'number') clean[tk] = numClamp(tv, 0, 1e12, 0);
+                    else if (typeof tv === 'boolean') clean[tk] = tv;
+                    else if (typeof tv === 'string') clean[tk] = tv.slice(0, 64);
+                  }
+                  return clean;
+                })
             : [];
           if (typeof eng.getDysonScoreSummary === 'function') eng.getDysonScoreSummary();
         }
@@ -1458,10 +1582,19 @@ export function safeLoadEngine(EngineClass, rawJson) {
       } else if (data.phase === 'introspection') {
         eng.phase = 'introspection';
         const pend = data.introspectionPending && typeof data.introspectionPending === 'object' ? data.introspectionPending : null;
+        const spaceUnlocked = Boolean(eng.space?.unlocked);
+        const buildReloadPool = (basePool, spacePool) => {
+          if (!spaceUnlocked) return basePool;
+          const filteredBase = basePool.filter(c => c.era !== 'early' || c.spaceCard);
+          return Array.isArray(spacePool) ? filteredBase.concat(spacePool) : filteredBase;
+        };
+        const accSrc = buildReloadPool(GAME.accumulationPool, GAME.spaceCards?.accumulation);
+        const hivSrc = buildReloadPool(GAME.hivemindPool, GAME.spaceCards?.hivemind);
+        const bpSrc = buildReloadPool(GAME.blueprintPool, GAME.spaceCards?.blueprint);
         const mapById = (arr) => new Map(arr.map(c => [c.id, c]));
-        const accMap = mapById(GAME.accumulationPool);
-        const hivMap = mapById(GAME.hivemindPool);
-        const bpMap = mapById(GAME.blueprintPool);
+        const accMap = mapById(accSrc);
+        const hivMap = mapById(hivSrc);
+        const bpMap = mapById(bpSrc);
         const fillPool = (savedIds, srcArr, mapObj) => {
           const out = [];
           const seen = new Set();
@@ -1479,8 +1612,8 @@ export function safeLoadEngine(EngineClass, rawJson) {
           }
           return out;
         };
-        const accOffers = fillPool(pend?.accIds, GAME.accumulationPool, accMap);
-        const hivOffers = fillPool(pend?.hivIds, GAME.hivemindPool, hivMap);
+        const accOffers = fillPool(pend?.accIds, accSrc, accMap);
+        const hivOffers = fillPool(pend?.hivIds, hivSrc, hivMap);
         const bpOffers = [];
         const bpSeen = new Set();
         const freeCap = Math.max(0, eng.getEffectiveCapacity() - eng.getArchiveUsed());
@@ -1516,8 +1649,8 @@ export function safeLoadEngine(EngineClass, rawJson) {
           }
         }
         if (bpOffers.length < 5) {
-          const availBp = GAME.blueprintPool.filter(c => !bpSeen.has(c.id) && (!c.unique || !eng.ownedUniqueIds.has(c.id)));
-          for (const c of eng._sampleUnique(availBp.length >= 5 - bpOffers.length ? availBp : GAME.blueprintPool.filter(x => !bpSeen.has(x.id)), 5 - bpOffers.length)) {
+          const availBp = bpSrc.filter(c => !bpSeen.has(c.id) && (!c.unique || !eng.ownedUniqueIds.has(c.id)));
+          for (const c of eng._sampleUnique(availBp.length >= 5 - bpOffers.length ? availBp : bpSrc.filter(x => !bpSeen.has(x.id)), 5 - bpOffers.length)) {
             bpOffers.push(c); bpSeen.add(c.id);
           }
         }

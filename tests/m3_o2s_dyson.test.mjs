@@ -408,4 +408,64 @@ function findReachableRivalBody(eng) {
   console.log('PASS T8: v:2 save/reload preserves O2S, Dyson, and Finite Mass Ledger');
 }
 
+// =========================================================================
+// T9: burn_off_window Space Override strict mass conservation (<= 1e-6)
+// =========================================================================
+{
+  const eng = createUnlockedEngine(4011);
+  eng.resources.common = 50000;
+  for (let i = 0; i < 60; i++) eng.step(0.1);
+  const preLed = eng.getMassLedgerSnapshot();
+  assert.ok(Math.abs(preLed.conservationDelta) <= 1e-6, `T9 pre-override delta=${preLed.conservationDelta}`);
+
+  const res = eng.activateSpaceOverride('burn_off_window', true);
+  assert.equal(res.ok, true, 'T9: burn_off_window activation succeeds');
+  const postLed = eng.getMassLedgerSnapshot();
+  assert.ok(postLed.overrideMassBurned > preLed.overrideMassBurned, 'T9: overrideMassBurned increased');
+  assert.ok(Math.abs(postLed.conservationDelta) <= 1e-6, `T9 post-override delta=${postLed.conservationDelta}`);
+
+  // Also test with resources.common === 0 (minimum 15 burn mass)
+  const engZero = createUnlockedEngine(4012);
+  engZero.resources.common = 0;
+  const resZero = engZero.activateSpaceOverride('burn_off_window', true);
+  assert.equal(resZero.ok, true, 'T9: burn_off_window succeeds with 0 common');
+  const ledZero = engZero.getMassLedgerSnapshot();
+  assert.ok(ledZero.overrideMassBurned >= 15, 'T9: minimum 15 burn mass deducted from Home World');
+  assert.ok(Math.abs(ledZero.conservationDelta) <= 1e-6, `T9 zero-common delta=${ledZero.conservationDelta}`);
+  console.log('PASS T9: burn_off_window preserves strict mass conservation (|delta| <= 1e-6)');
+}
+
+// =========================================================================
+// T10: Post-burn Space save/reload with spaceTransition preserves mass conservation
+// =========================================================================
+{
+  const eng = new NMBEngine(555);
+  eng.phase = 'accumulation';
+  eng.launched = true;
+  eng.spaceTransition = {
+    seed: 555,
+    route: 'metabolic',
+    crustMass: eng.initialPlanetMass,
+    routeBonus: { id: 'metabolic', bonuses: ['intact_crust', 'prebuilt_mass_driver'] },
+    archivedBlueprints: 0,
+    holdoutList: []
+  };
+  eng.unlockSpaceSystem(eng.spaceTransition);
+  eng.recordTerrestrialWarBurn(0, 5000);
+  for (let i = 0; i < 100; i++) eng.step(0.1);
+
+  const preLed = eng.getMassLedgerSnapshot();
+  const preRemMass = eng.remainingPlanetMass;
+  assert.ok(preRemMass < eng.initialPlanetMass - 4999, 'T10: Home World mass decreased after war burn');
+  assert.ok(Math.abs(preLed.conservationDelta) <= 1e-6, `T10 pre-save delta=${preLed.conservationDelta}`);
+
+  const loaded = NMBEngine.safeLoad(eng.serialize());
+  assert.ok(loaded, 'T10: safeLoad succeeded');
+  assert.ok(Math.abs(loaded.remainingPlanetMass - preRemMass) <= 1e-6, 'T10: remainingPlanetMass preserved on reload');
+  assert.ok(Math.abs(loaded.getSpaceBody(0).remainingMass - preRemMass) <= 1e-6, 'T10: body[0].remainingMass preserved on reload');
+  const postLed = loaded.getMassLedgerSnapshot();
+  assert.ok(Math.abs(postLed.conservationDelta) <= 1e-6, `T10 post-reload delta=${postLed.conservationDelta}`);
+  console.log('PASS T10: Post-burn Space save/reload with spaceTransition preserves strict mass conservation');
+}
+
 console.log('ALL_M3_O2S_DYSON_TESTS_PASS');

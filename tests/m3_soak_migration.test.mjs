@@ -435,4 +435,77 @@ for (let i = 0; i < SOAK_SEEDS.length; i++) {
   );
 }
 console.log(`PASS T3: 30-min x ${SOAK_SEEDS.length} seeds (${SOAK_TICKS} ticks/seed) soak: 0 NaN, exact mass conservation, 2x bit-identical SHA-256`);
+
+// =========================================================================
+// T4: Hostile space.planets save clamping, hydratePlanet DoS cap & relay origin
+// =========================================================================
+{
+  const base = new NMBEngine(20261209);
+  base.phase = 'accumulation';
+  base.unlockSpaceSystem();
+  const raw = JSON.parse(base.serialize());
+
+  Object.assign(raw.space.planets['1'], {
+    initialMass: -5000,
+    remainingMass: -9999,
+    energy: -999,
+    energyCap: -100,
+    playerLogicalMult: -500,
+    coreHp: -500,
+    coreMaxHp: -100,
+    resCommon: -1e9,
+    playerRelays: 1e9,
+    playerCaches: 1e9,
+    rivalRelays: 1e9,
+    rivalCaches: 1e9,
+    exhaustion: -50,
+    shadeTimer: -99,
+    jamTimer: -99,
+    playerProbes: 1e12,
+    playerSoldiers: 1e12,
+    playerDirectors: 1e12
+  });
+  // Corrupt relays.nodes[0] (remove Home World node id === 0)
+  raw.space.relays.nodes = raw.space.relays.nodes.filter(n => n.id !== 0);
+  // Inject hostile numeric values in o2sLog & trialHistory
+  raw.space.o2s.o2sLog = { '1': [{ tool: 'kinetic_rod', tick: -50, crustBurned: 1e308 }] };
+  raw.space.dyson.trialHistory = [{ id: 'DYS-1', outcome: -5, eta: 1e308 }];
+
+  const loaded = NMBEngine.safeLoad(JSON.stringify(raw));
+  assert.ok(loaded, 'T4: hostile Space save must load cleanly');
+
+  const rec1 = loaded.space.planets[1];
+  assert.ok(rec1.initialMass >= 1, 'T4: initialMass >= 1');
+  assert.ok(rec1.remainingMass >= 0 && rec1.remainingMass <= rec1.initialMass, 'T4: remainingMass in [0, initialMass]');
+  assert.ok(rec1.energyCap >= 1 && rec1.energy >= 0 && rec1.energy <= rec1.energyCap, 'T4: energy in [0, energyCap]');
+  assert.ok(rec1.playerLogicalMult >= 1, 'T4: playerLogicalMult >= 1');
+  assert.ok(rec1.coreMaxHp >= 1 && rec1.coreHp >= 0 && rec1.coreHp <= rec1.coreMaxHp, 'T4: coreHp in [0, coreMaxHp]');
+  assert.ok(rec1.resCommon >= 0, 'T4: resCommon >= 0');
+  assert.ok(rec1.exhaustion >= 0 && rec1.exhaustion <= 1, 'T4: exhaustion in [0, 1]');
+  assert.ok(rec1.shadeTimer >= 0 && rec1.jamTimer >= 0, 'T4: timers >= 0');
+  assert.ok(rec1.playerRelays <= 64 && rec1.playerCaches <= 64, 'T4: player relays/caches capped <= 64');
+  assert.ok(rec1.rivalRelays <= 64 && rec1.rivalCaches <= 64, 'T4: rival relays/caches capped <= 64');
+  assert.ok(rec1.playerProbes >= 0 && rec1.playerProbes <= 1400, 'T4: playerProbes bounded');
+  assert.ok(rec1.playerSoldiers + rec1.playerDirectors <= rec1.playerProbes, 'T4: soldiers + directors <= probes');
+
+  // Verify relays.nodes[0] was restored to Home World (id === 0)
+  assert.equal(loaded.space.relays.nodes[0].id, 0, 'T4: relays.nodes[0] must be Home World (id === 0)');
+  assert.equal(loaded.space.relays.nodes[0].kind, 'home', 'T4: relays.nodes[0].kind must be home');
+
+  // Verify o2sLog and trialHistory numeric fields were clamped
+  assert.ok(loaded.space.o2s.o2sLog[1][0].tick >= 0 && loaded.space.o2s.o2sLog[1][0].crustBurned <= 1e12, 'T4: o2sLog clamped');
+  assert.ok(loaded.space.dyson.trialHistory[0].outcome >= 0 && loaded.space.dyson.trialHistory[0].eta <= 1e12, 'T4: trialHistory clamped');
+
+  // Direct defense-in-depth test of hydratePlanet cap even if record is mutated in memory
+  loaded.space.planets[1].playerRelays = 999999;
+  loaded.space.planets[1].playerCaches = 999999;
+  const t0 = performance.now();
+  loaded.requestPlanetFocus(1);
+  const hydMs = performance.now() - t0;
+  assert.ok(loaded.bivouacs.length <= 64, `T4: hydratePlanet capped bivouacs (${loaded.bivouacs.length} <= 64)`);
+  assert.ok(loaded.caches.length <= 64, `T4: hydratePlanet capped caches (${loaded.caches.length} <= 64)`);
+  assert.ok(hydMs < 50, `T4: hydratePlanet completed in ${hydMs.toFixed(2)}ms (< 50ms)`);
+  console.log(`PASS T4: Hostile space.planets clamping, hydratePlanet DoS cap (${hydMs.toFixed(2)}ms), Home World relay invariant & log sanitization`);
+}
+
 console.log('ALL_M3_SOAK_MIGRATION_TESTS_PASS');

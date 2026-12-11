@@ -383,7 +383,7 @@ export function hydratePlanet(engine, planetId, recordOverride = null) {
   // Always keep bivouacs[0] as planetary anchor so probes.js never dereferences undefined
   const coreX = engine.bivouacs[0] ? engine.bivouacs[0].x : -0.32;
   const coreY = engine.bivouacs[0] ? engine.bivouacs[0].y : 0.08;
-  const targetRelays = Math.max(0, rec.playerRelays | 0);
+  const targetRelays = Math.max(0, Math.min(64, rec.playerRelays | 0));
   const keepLen = Math.max(1, targetRelays);
   if (engine.bivouacs.length > keepLen) {
     engine.bivouacs.length = keepLen;
@@ -395,7 +395,7 @@ export function hydratePlanet(engine, planetId, recordOverride = null) {
   }
   engine.bivouacs[0].active = targetRelays > 0;
   for (let b = 1; b < engine.bivouacs.length; b++) engine.bivouacs[b].active = true;
-  const targetCaches = Math.max(0, rec.playerCaches | 0);
+  const targetCaches = Math.max(0, Math.min(64, rec.playerCaches | 0));
   if (engine.caches.length > targetCaches) {
     engine.caches.length = targetCaches;
   } else {
@@ -448,10 +448,12 @@ export function hydratePlanet(engine, planetId, recordOverride = null) {
     const perRivalProbes = targetAlive > 0 ? Math.floor(rec.rivalTotalProbes / targetAlive) : 0;
     const remProbes = targetAlive > 0 ? (rec.rivalTotalProbes - perRivalProbes * targetAlive) : 0;
     const perRivalPower = targetAlive > 0 ? (rec.rivalPowerSum / targetAlive) : 1.0;
-    const perRelays = targetAlive > 0 ? Math.floor((rec.rivalRelays || 0) / targetAlive) : 0;
-    const remRelays = targetAlive > 0 ? ((rec.rivalRelays || 0) - perRelays * targetAlive) : 0;
-    const perCaches = targetAlive > 0 ? Math.floor((rec.rivalCaches || 0) / targetAlive) : 0;
-    const remCaches = targetAlive > 0 ? ((rec.rivalCaches || 0) - perCaches * targetAlive) : 0;
+    const cappedRivalRelays = Math.max(0, Math.min(64, (rec.rivalRelays || 0) | 0));
+    const cappedRivalCaches = Math.max(0, Math.min(64, (rec.rivalCaches || 0) | 0));
+    const perRelays = targetAlive > 0 ? Math.floor(cappedRivalRelays / targetAlive) : 0;
+    const remRelays = targetAlive > 0 ? (cappedRivalRelays - perRelays * targetAlive) : 0;
+    const perCaches = targetAlive > 0 ? Math.floor(cappedRivalCaches / targetAlive) : 0;
+    const remCaches = targetAlive > 0 ? (cappedRivalCaches - perCaches * targetAlive) : 0;
 
     for (let r = 0; r < engine.rivals.length; r++) {
       const rv = engine.rivals[r];
@@ -503,9 +505,12 @@ export function stepCompressedHeartbeat(rec, dt, globalCtx) {
   const spaceOrbitMult = ctx.spaceOrbitMult ?? 1.0;
   const profile = ctx.resourceProfile || [0.65, 0.22, 0.10, 0.025, 0.005];
 
-  // Advance per-planet deterministic PRNG cursor (zero allocation inline LCG-free Mulberry step via createRng)
-  const prng = createRng((rec.rngCursor >>> 0) || 1);
-  const jitter = 0.98 + prng() * 0.04;
+  // Advance per-planet deterministic PRNG cursor (strict zero-allocation inline Mulberry32 step)
+  let _s = ((rec.rngCursor >>> 0) || 1);
+  _s = (_s + 0x6D2B79F5) >>> 0;
+  let _t = Math.imul(_s ^ (_s >>> 15), 1 | _s);
+  _t = (_t + Math.imul(_t ^ (_t >>> 7), 61 | _t)) ^ _t;
+  const jitter = 0.98 + (((_t ^ (_t >>> 14)) >>> 0) / 4294967296) * 0.04;
 
   // 1. Extraction & Replication using physical cap + logistic overflow matching probes.js (zero Math.pow)
   const pProbes = rec.playerProbes;
@@ -597,7 +602,7 @@ export function stepCompressedHeartbeat(rec, dt, globalCtx) {
     resolvePlanetAssault(rec, tickSeq);
   }
 
-  rec.rngCursor = prng.getState() >>> 0;
+  rec.rngCursor = _s >>> 0;
   rec.lastTick = tickSeq;
   rec.lastHeartbeatTick = tickSeq;
   return rec;

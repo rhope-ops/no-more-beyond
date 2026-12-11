@@ -416,6 +416,62 @@ test('A23-11 Save v:2 round-trip preserves space state & Phase A v:2 save migrat
   assert.ok(migratedLaunched.space.bodies.length >= 13);
 });
 
+// 12. R39 Space Card Save/Reload & Early-Era Surface Exclusion
+test('A23-12 R39 Space card ranks, passive schemas, and Space Introspection offers survive safeLoad without early-era fallback', () => {
+  const eng = makeAccumEngine(987654);
+  eng.unlockSpaceSystem();
+  eng.m2.cardRanks['spc_acc_mass_catapult'] = 2;
+  eng.m2.passiveSchemas.push({
+    id: 'spc_bp_schema_orbit',
+    title: 'Orbital Transit Schema',
+    era: 'late',
+    rarity: 'Core',
+    tag: 'Schema',
+    rank: 2
+  });
+  eng._enterIntrospection();
+  assert.equal(eng.phase, 'introspection');
+  const preAccSpace = eng.introspectionPools.accumulation.filter(c => c.spaceCard).map(c => c.id);
+  const preHivSpace = eng.introspectionPools.hivemind.filter(c => c.spaceCard).map(c => c.id);
+  const preBpSpace = eng.introspectionPools.blueprint.filter(c => c.spaceCard).map(c => c.id);
+
+  const raw = JSON.parse(eng.serialize());
+  const loaded = NMBEngine.safeLoad(JSON.stringify(raw));
+  assert.ok(loaded, 'Space introspection save must load cleanly');
+  assert.equal(loaded.m2.cardRanks['spc_acc_mass_catapult'], 2, 'Space card rank must persist across safeLoad');
+  assert.ok(
+    loaded.m2.passiveSchemas.some(s => s.id === 'spc_bp_schema_orbit' && s.rank === 2),
+    'Space passive schema must persist across safeLoad'
+  );
+  assert.deepEqual(
+    loaded.introspectionPools.accumulation.filter(c => c.spaceCard).map(c => c.id),
+    preAccSpace,
+    'Pending Space accumulation offers must persist'
+  );
+  assert.deepEqual(
+    loaded.introspectionPools.hivemind.filter(c => c.spaceCard).map(c => c.id),
+    preHivSpace,
+    'Pending Space hivemind offers must persist'
+  );
+  assert.deepEqual(
+    loaded.introspectionPools.blueprint.filter(c => c.spaceCard).map(c => c.id),
+    preBpSpace,
+    'Pending Space blueprint offers must persist'
+  );
+
+  // Force fallback refill by clearing saved pending IDs; verify zero early-era surface cards leak in
+  raw.introspectionPending.accIds = [];
+  raw.introspectionPending.hivIds = [];
+  raw.introspectionPending.bpItems = [];
+  const fallbackLoaded = NMBEngine.safeLoad(JSON.stringify(raw));
+  for (const poolName of ['accumulation', 'hivemind', 'blueprint']) {
+    const offers = fallbackLoaded.introspectionPools[poolName];
+    assert.equal(offers.length, 5, `${poolName} fallback must fill 5 offers`);
+    const earlySurface = offers.filter(c => c.era === 'early' && !c.spaceCard);
+    assert.equal(earlySurface.length, 0, `${poolName} Space fallback must not include early-era surface cards`);
+  }
+});
+
 console.log(`\nM3 SPACE CORE SUMMARY: ${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);
 console.log('ALL_M3_SPACE_CORE_TESTS_PASS');
