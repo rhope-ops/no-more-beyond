@@ -6,8 +6,8 @@
 - **Decided 2026-12-11:** A45 test fix (4 offsets, pooled medians, bounds kept); 4A (swarm follows its cell's stance); 5A (swarm pays upkeep by its income share; must pass balance runs, else report); rivals on the swarm wait for the measurement (`claude/m25-rivals-swarm-wip` parked).
 - **Results (worker, 2026-12-11):** m25 e2e 63/63; A45 PASS only after 4A (test fix alone: 3.11%); parity smoke `--m25` converged runs: base 19/20, +4A 17/20, +5A 18/20; T4-PERF-65K p50 +0.012 ms.
 - **Measurements:** CPU `docs/reviews/2026-12-11-probe-budget.md`; real GPU `docs/reviews/2026-12-11-probe-budget-gpu.md`; page https://claude.ai/artifact/CPmZDsTkvpciNYqzJn6UeG.
-- **Waiting for the Maintainer (asked 2026-12-11):** (1) keep 5A at 18/20 or revert; (2) keep 4A risk factors or milder loss factors; (3) A45 one-sided check as the spec words it. Approved for later: "probe scale" stage (fix one sim step per frame first, then rerun the bench page).
-- AWAITING MERGE OK: claude/m25-econ-ripple-a45 — the 3 decisions above and a fresh review with 0 MAJOR.
+- **Decided 2026-12-11 (1A 2A 3A, `docs/DECISIONS.md`):** keep 5A; keep 4A as built, revisit balance in the probe scale stage; A45 APM check one-sided as the spec words it. Approved for later: "probe scale" stage (fix one sim step per frame first, then rerun the bench page).
+- AWAITING MERGE OK: claude/m25-econ-ripple-a45 — a fresh review with 0 MAJOR, then the M2.5 PR.
 
 ---
 

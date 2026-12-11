@@ -1803,7 +1803,8 @@ register('T4-PARITY-5BOT', 4, 'A19,A45', async () => {
   const winGap = Math.abs(medWin[best] - medWin.B5_HandsOff);
   const lowApm = med.Mixed;
   const highApm = medianOf(res.filter(r => r.botId === 'Mixed' && r.apm === 60).map(r => r.score));
-  const apmDelta = lowApm > 0 ? Math.abs(highApm - lowApm) / lowApm : 0;
+  // Spec A45: the 60 inputs/min bot "gains <= 3%" over 6 inputs/min. One-sided (the Maintainer, 2026-12-11): a lower 60-APM score is no gain.
+  const apmDelta = lowApm > 0 ? (highApm - lowApm) / lowApm : 0;
   const ipm = (apm) => medianOf(res.filter(r => r.botId === 'Mixed' && r.apm === apm).map(r => r.inputsPerMin));
   const detail = `medians ${active.concat('B5_HandsOff').map(b => `${b}=${med[b].toFixed(0)}/W${medWin[b]}`).join(' ')}` +
     ` runs/bot=${PARITY_SEEDS.length}x${PARITY_PHASES} best=${best} B5=${(b5Ratio * 100).toFixed(1)}% winGap=${winGap} apm60vs6=${(apmDelta * 100).toFixed(2)}%` +
